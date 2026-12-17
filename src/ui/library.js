@@ -2,7 +2,7 @@ import {isStudy} from '../catalog/restored.js'
 import {stills} from './frames.js'
 import {durationFor} from '../catalog/collection.js'
 import {references,collectionThemes,techniques,techniqueKeys,variations,filters,queryCards,cards,groupKey,isNew,sourceFor,cardCount,playback} from '../catalog/groups.js'
-import {category,names,timecode} from '../i18n/lang.js'
+import {category,names,timecode,version} from '../i18n/lang.js'
 import {icon,engraving} from './icons.js'
 import {featured} from './featured.js'
 import {previews} from './previews.js'
@@ -151,7 +151,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const body='<div class="catalogWrap">'+navigation(fav,recent)+'<div class="catalogMain">'+
       searchLine()+facets(rows)+playbackLine(rows)+collectionControls(rows)+
       '<div class="results" tabindex="0" aria-label="Effects"></div></div></div>'
-    showModal('catalog','Effect library <small class="version">2026.12.1</small>','book',body)
+    showModal('catalog','Effect library <small class="version">'+version+'</small>','book',body)
     results()
     const menu=$('.sections')
     menu.scrollTop=navOffset

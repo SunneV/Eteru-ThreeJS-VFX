@@ -83,6 +83,31 @@ Open **Export** and choose a format for your project.
 
 For a searchable list of preset names, types and descriptions, open **JS** (`J`). You can include IDs, playback modes and durations in the exported JavaScript array.
 
+## Use in Bevy
+
+Open [Conductor chain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4792&view=normal&scene=night) and choose **Export → Engine shaders → Bevy 0.20 · WESL**. Choose a grid and tile size, then click **Export ZIP**. **All four engines** includes the same Bevy 0.20 files.
+
+To try the effect in a new Rust project, run the following commands with Cargo installed.
+
+```sh
+cargo new eteru_vfx_demo
+cd eteru_vfx_demo
+cargo add bevy@0.20
+mkdir assets
+```
+
+Copy the files from the extracted ZIP into the new project.
+
+| ZIP file | Project path |
+| --- | --- |
+| `Bevy/main.rs` | `src/main.rs` |
+| `Bevy/effect.wesl` | `assets/effect.wesl` |
+| `atlas.png` | `assets/atlas.png` |
+
+Run `cargo run` and press **Space** to replay. The material plays a transparent flipbook on a plane. The camera, lighting and motion are baked into the atlas. To change the effect, reopen `project.json` in the generator and export it again.
+
+For **Bevy 0.20+**, keep the `.wesl` extension so Bevy resolves shader imports. The example was tested on **0.20.1**. For **0.18** projects, select **Bevy 0.18 · WGSL (legacy)** and follow the included `Bevy/README.md`. This variant was tested on **0.18.1**.
+
 ## Use in Three.js
 
 Export a **Three.js module** and rename the downloaded file to `effect.mjs`. The module imports `three` from your application. The generator uses Three.js r180 (`three@0.180.0`).

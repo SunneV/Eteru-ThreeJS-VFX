@@ -1,16 +1,24 @@
 // The generated shader uses the same top-left PNG origin as UV0 on a
 // Bevy Rectangle. A single uniform block controls instance playback.
-export function bevy(spec){
+export function bevy(spec,legacy=false){
   const {id,columns,rows,size,pad,frames,loop,interpolate,atlas}=spec
-  const duration=Math.max(.000001,Number(spec.duration)).toFixed(8)
+  const version=legacy?'0.18':'0.20'
+  const language=legacy?'WGSL':'WESL'
+  const file=legacy?'effect.wgsl':'effect.wesl'
+  // Bevy 0.20 passes .wgsl through as plain WGSL. Its imports and
+  // material group constant are resolved only for .wesl assets.
+  const imports=legacy?'#import bevy_pbr::forward_io::VertexOutput':'import bevy_pbr::render::forward_io::VertexOutput;'
+  const group=legacy?'#{MATERIAL_BIND_GROUP}':'constants::MATERIAL_BIND_GROUP'
+  const seconds=Number(Math.max(.000001,spec.duration).toPrecision(7))
+  const duration=Number.isInteger(seconds)?seconds+'.0':String(seconds)
   const shader=`// SPDX-License-Identifier: Apache-2.0
-// Eteru-ThreeJS-VFX #${id}, Bevy 0.18 forward material
-#import bevy_pbr::forward_io::VertexOutput
+// Eteru-ThreeJS-VFX #${id}, Bevy ${version} forward material
+${imports}
 
 // age seconds, seconds per take, repeat, interpolate
-@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> playback: vec4<f32>;
-@group(#{MATERIAL_BIND_GROUP}) @binding(1) var sheet: texture_2d<f32>;
-@group(#{MATERIAL_BIND_GROUP}) @binding(2) var linear_clamp: sampler;
+@group(${group}) @binding(0) var<uniform> playback: vec4<f32>;
+@group(${group}) @binding(1) var sheet: texture_2d<f32>;
+@group(${group}) @binding(2) var linear_clamp: sampler;
 
 const FRAME_COUNT: u32 = ${frames}u;
 const COLUMNS: u32 = ${columns}u;
@@ -45,10 +53,12 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
 }
 `
   const demo=`// SPDX-License-Identifier: Apache-2.0
-// Eteru-ThreeJS-VFX #${id} · copy this example to src/main.rs in a Bevy 0.18 app.
+// Eteru-ThreeJS-VFX #${id} · copy this example to src/main.rs in a Bevy ${version} app.
 use bevy::{
-    prelude::*, reflect::TypePath,
-    render::render_resource::AsBindGroup, shader::ShaderRef,
+    prelude::*,
+    reflect::TypePath,
+    render::{RenderPlugin, render_resource::AsBindGroup},
+    shader::ShaderRef,
 };
 
 #[derive(Asset, AsBindGroup, TypePath, Debug, Clone)]
@@ -61,13 +71,22 @@ struct Flipbook {
 }
 
 impl Material for Flipbook {
-    fn fragment_shader() -> ShaderRef { "effect.wgsl".into() }
-    fn alpha_mode(&self) -> AlphaMode { AlphaMode::Blend }
+    fn fragment_shader() -> ShaderRef {
+        "${file}".into()
+    }
+    fn alpha_mode(&self) -> AlphaMode {
+        AlphaMode::Blend
+    }
 }
 
 fn main() {
     App::new()
-        .add_plugins((DefaultPlugins, MaterialPlugin::<Flipbook>::default()))
+        // Compile the preview pipeline before playing short one-shots.
+        .add_plugins(DefaultPlugins.set(RenderPlugin {
+            synchronous_pipeline_compilation: true,
+            ..default()
+        }))
+        .add_plugins(MaterialPlugin::<Flipbook>::default())
         .add_systems(Startup, setup)
         .add_systems(Update, play)
         .run();
@@ -98,7 +117,9 @@ fn play(
     mut materials: ResMut<Assets<Flipbook>>,
 ) {
     for (_, effect) in materials.iter_mut() {
-        if images.get(&effect.atlas).is_none() { continue; }
+        if images.get(&effect.atlas).is_none() {
+            continue;
+        }
         let p = &mut effect.playback;
         let age = p.x + time.delta_secs();
         p.x = if keys.just_pressed(KeyCode::Space) {
@@ -111,16 +132,19 @@ fn play(
     }
 }
 `
-  const readme=`# Eteru-ThreeJS-VFX #${id} · Bevy 0.18
+  const readme=`# Eteru-ThreeJS-VFX #${id} · Bevy ${version}
 
-The example uses a textured plane with the forward Material pipeline and WGSL.
+The example uses a textured plane with the forward Material pipeline and ${language}.
 Its camera and the lighting of the effect were baked during export.
 
-1. Make a Rust binary project with cargo new eteru_vfx_demo, then enter that directory.
-2. Run cargo add bevy@0.18 with default features.
-3. Copy main.rs into src/main.rs. Create the assets directory.
-4. Copy effect.wgsl to assets/effect.wgsl and the root-level ${atlas} to assets/${atlas}.
-5. Run cargo run and press Space to restart. The timer waits for the PNG to load.
+1. Run \`cargo new eteru_vfx_demo\`, then \`cd eteru_vfx_demo\`.
+2. Run \`cargo add bevy@${version}\` with default features.
+3. Copy \`Bevy/main.rs\` from the ZIP to \`src/main.rs\`. Create an \`assets\` directory.
+4. Copy \`Bevy/${file}\` to \`assets/${file}\` and the root-level \`${atlas}\` to \`assets/${atlas}\`.
+5. Run \`cargo run\` and press Space to restart. The timer waits for the PNG to load.
+
+The standalone preview compiles pipelines synchronously to keep the first
+frames visible. In a game you can warm up the material during loading instead.
 
 ## Timing
 
@@ -139,7 +163,7 @@ reads mip level zero to avoid color bleeding between tiles. For a sprite that
 faces a moving camera, rotate the plane to match that camera in your game.
 `
   return [
-    {name:'Bevy/effect.wgsl',data:shader},
+    {name:'Bevy/'+file,data:shader},
     {name:'Bevy/main.rs',data:demo},
     {name:'Bevy/README.md',data:readme}
   ]

@@ -16,7 +16,7 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     const form=movie?
       field('width','Width',numbered([384,480,640,800,960],'px'),640)+
       field('fps','Frame rate',numbered([12,15,20,24,30],'fps'),20):
-      field('target','Engine',{all:'All four engines',bevy:'Bevy · WGSL',godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL'},'all')+
+      field('target','Engine',{all:'All four engines',bevy:'Bevy 0.20 · WESL',bevy018:'Bevy 0.18 · WGSL (legacy)',godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL'},'all')+
       field('columns','Grid',Object.fromEntries([4,6,8,12,16].map(n=>[n,n+' × '+n+' · '+n*n+' frames'])),8)+
       field('size','Tile size',numbered([128,192,256,320,384,512],'px'),384)
     const rangeCaption=range?'A–B · '+timecode(length*range[0])+' – '+timecode(length*range[1]):''

@@ -1,9 +1,10 @@
 import {categories} from '../catalog/collection.js'
 
 export const lang='en'
+export const version='2026.12.2'
 export function setLanguage(){
   document.documentElement.lang='en'
-  document.title='Eteru-ThreeJS-VFX · 2026.12.1'
+  document.title='Eteru-ThreeJS-VFX · '+version
 }
 export const tr=(en)=>en
 export const names=e=>[e.short,e.name]

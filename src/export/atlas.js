@@ -32,8 +32,10 @@ export function writeTile(ctx,image,i,spec){
     ctx.drawImage(image,sx,sy,w,h,x+dx,y+dy,dw,dh)
 }
 export function portFiles(s,spec,png,target='all',source='WebGL 2'){
-  if(target!=='all'&&!Object.hasOwn(ports,target))throw Error('Unknown shader target')
-  const chosen=target==='all'?Object.keys(ports):[target]
+  const legacy=target==='bevy018'
+  const engine=legacy?'bevy':target
+  if(engine!=='all'&&!Object.hasOwn(ports,engine))throw Error('Unknown shader target')
+  const chosen=engine==='all'?Object.keys(ports):[engine]
   const duration=s.duration/(s.rate*s.energy)
   const phases=phaseScore(s,'en').map(({title,start,end})=>({
     title,from:Math.max(0,start*duration-spec.start),to:Math.min(spec.duration,end*duration-spec.start)
@@ -59,7 +61,7 @@ angle or wind, open project.json in Eteru-ThreeJS-VFX, adjust the settings and b
 
 Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0.
 `},
-    ...chosen.flatMap(key=>ports[key](spec))
+    ...chosen.flatMap(key=>key==='bevy'?bevy(spec,legacy):ports[key](spec))
   ]
 }
 

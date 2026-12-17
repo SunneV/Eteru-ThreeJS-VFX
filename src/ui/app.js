@@ -21,7 +21,7 @@ import {cameraPanel,cadencePicker,shots,rates} from './camera.js'
 import {art} from './art.js'
 import {icon,compass,engraving,socialBadge} from './icons.js'
 import {categories,effects,durationFor,patternNames,timeMarks} from '../catalog/collection.js'
-import {names,category,timecode} from '../i18n/lang.js'
+import {names,category,timecode,version} from '../i18n/lang.js'
 import {hueOf,harmonize,colorWheel} from './color.js'
 import {createLibrary} from './library.js'
 import {looks,applyLook,lookKeys,styleOptions,normalizeLooks} from './profiles.js'
@@ -153,8 +153,9 @@ const profiles=[
   ['yt','YouTube','https://www.youtube.com/@SunneV','@sunnev'],
   ['github','GitHub','https://github.com/SunneV','SunneV']
 ]
-function creatorLinks(){
-  return '<strong>SunneV</strong>'+profiles.map(([key,site,url,handle])=>{
+function creatorLinks(showVersion=false){
+  const release=showVersion?'<small class="releaseMark">v'+version+'</small>':''
+  return '<strong>SunneV</strong>'+release+profiles.map(([key,site,url,handle])=>{
     return '<a href="'+url+'" target="_blank" rel="noopener noreferrer" title="'+url+'" aria-label="'+site+' · '+handle+'">'+
       socialBadge(key)+'</a>'
   }).join('')
@@ -187,7 +188,7 @@ function renderHud(){
   timeline.connect()
   if(!$('#creatorMark')){
     $('#stage').insertAdjacentHTML('beforeend',
-      '<aside id="creatorMark" class="creatorLinks" aria-label="Creator links">'+creatorLinks()+'</aside>')
+      '<aside id="creatorMark" class="creatorLinks" aria-label="Creator and version">'+creatorLinks(true)+'</aside>')
   }
   syncHud()
 }
@@ -502,7 +503,7 @@ function help(){
     '<div class="about">'+
       '<div class="aboutHero">'+
         '<div class="aboutBrand">'+
-          '<h3>Eteru-ThreeJS-VFX <span class="aboutVer">v2026.12.1</span></h3>'+
+          '<h3>Eteru-ThreeJS-VFX <span class="aboutVer">v'+version+'</span></h3>'+
           '<p>Procedural VFX generator for Three.js r180 and WebGL 2. Choose from 4,804 presets across 59 categories and 14 elemental schools.</p>'+
         '</div>'+
         '<div class="creatorLinks">'+creatorLinks()+'</div>'+

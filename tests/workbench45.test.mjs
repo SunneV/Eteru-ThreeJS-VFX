@@ -51,13 +51,43 @@ test('shader files identify the source, crop the score and keep one-shot and loo
   const manifest=JSON.parse(files.find(f=>f.name==='effect.json').data)
   assert.equal(manifest.author,'SunneV')
   assert.ok(manifest.phases.length>1&&manifest.phases.every(x=>x.from>=0&&x.to<=spec.duration))
-  for(const suffix of ['.shader','.hlsl','.gdshader','.wgsl'])assert.ok(files.some(f=>f.name.toLowerCase().endsWith(suffix)),suffix)
+  for(const suffix of ['.shader','.hlsl','.gdshader','.wesl'])assert.ok(files.some(f=>f.name.toLowerCase().endsWith(suffix)),suffix)
   assert.throws(()=>layout(s,{columns:16,size:512}))
   assert.throws(()=>portFiles(s,spec,null,'unknown'))
   const gif=gifSpec(s,{range:[.25,.75],width:640,fps:20})
   assert.equal(gif.frames,46);assert.equal(gif.height,360)
   assert.throws(()=>gifSpec(s,{range:[.8,.2]}))
   assert.ok(gifSpec({...s,duration:900},{width:960,fps:30}).frames*960*540<=142000000)
+})
+
+test('Bevy shader syntax, Rust asset path and setup instructions match each export target',()=>{
+  const s={...effects[4791],rate:1,energy:1,duration:4,repeat:true}
+  const spec=layout(s,{columns:4,interpolate:false})
+  const filesFor=target=>Object.fromEntries(portFiles(s,spec,new Uint8Array(),target).map(f=>[f.name,f.data]))
+  const all=filesFor('all')
+  const current=filesFor('bevy')
+  const legacy=filesFor('bevy018')
+  assert.deepEqual(JSON.parse(all['effect.json']).targets.sort(),['bevy','godot','unity','unreal'])
+  for(const [files,ext,version] of [[all,'wesl','0.20'],[current,'wesl','0.20'],[legacy,'wgsl','0.18']]){
+    const path='Bevy/effect.'+ext
+    const names=Object.keys(files).filter(name=>name.startsWith('Bevy/'))
+    assert.deepEqual(names.sort(),['Bevy/README.md',path,'Bevy/main.rs'])
+    assert.ok(files['Bevy/main.rs'].includes('"effect.'+ext+'".into()'))
+    assert.ok(files['Bevy/main.rs'].includes('Vec4::new(0.0, 4.0, 1.0, 0.0)'))
+    assert.ok(files['Bevy/README.md'].includes('cargo add bevy@'+version))
+    assert.ok(files['Bevy/README.md'].includes('assets/effect.'+ext))
+    if(files!==all){
+      assert.deepEqual(JSON.parse(files['effect.json']).targets,['bevy'])
+      assert.deepEqual(Object.keys(files).filter(name=>name.includes('/')).sort(),names)
+    }
+    if(files===current)for(const name of names)assert.equal(files[name],all[name])
+  }
+  const wesl=current['Bevy/effect.wesl']
+  assert.match(wesl,/^import bevy_pbr::render::forward_io::VertexOutput;$/m)
+  assert.equal(wesl.split('@group(constants::MATERIAL_BIND_GROUP)').length-1,3)
+  assert.doesNotMatch(wesl,/#import|#\{/)
+  assert.match(legacy['Bevy/effect.wgsl'],/^#import bevy_pbr::forward_io::VertexOutput$/m)
+  assert.ok(legacy['Bevy/effect.wgsl'].includes('@group(#{MATERIAL_BIND_GROUP})'))
 })
 
 test('every new electric effect has a seekable local WebP still',()=>{

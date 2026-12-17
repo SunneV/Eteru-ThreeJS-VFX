@@ -2,6 +2,17 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.2] - 2026-12-17
+
+### Fixed
+- **Bevy 0.20** exports now pair `Bevy/effect.wesl` with a matching Rust example. This fixes the shader import failure at runtime in both the Bevy and all-engine ZIPs.
+- The standalone preview compiles the render pipeline synchronously to keep the start of short effects visible.
+
+### Added
+- A separate **Bevy 0.18 · WGSL (legacy)** option keeps the earlier shader format available.
+- The workspace shows the release number next to SunneV. Exports stay free of interface labels.
+- The README and exported ZIP include setup instructions for the chosen Bevy version.
+
 ## [2026.12.1] - 2026-12-17
 
 Initial public release of **Eteru-ThreeJS-VFX** (Three.js r180 / WebGL 2).
