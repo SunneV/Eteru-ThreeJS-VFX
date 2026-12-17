@@ -150,6 +150,17 @@ export function frameAt(s,t){
   if(!isAutomatic(s)||s.travel===0)return wide
   const p=cameraPhase(s,t),k=min(1.38,(s.travel??.74)/.74)
   const shot=c.rig==='siege'?battleFrame(s,p,p*s.duration/((s.rate??1)*(s.energy??1))):p>=c.hit?reveal(s,p,k):c.rig==='judgment'?descent(s,p,k):c.rig==='bolide'?orbit(s,p,k):track(s,p,k)
+  if(c.rig==='breaker'){
+    const overhead=[6,10,13].includes(s.variant)
+    const lead=ease(p,0,c.hit),recoil=ease(p,c.hit,c.wave)
+    const height=overhead?5.8-3.1*lead+2.7*recoil:2.35+1.26*lead
+    const radius=14.9+(s.variant===7||s.variant===8?1.39:0)-1.2*lead+1.7*recoil
+    const angle=(s.variant%2?1:-1)*(.49-.86*lead+.4*recoil)
+    shot.aim=[0,2.65-.98*recoil,0]
+    shot.eye=add(shot.aim,around(angle,height,radius))
+    shot.lens=41
+    shot.half=radius*.374
+  }
   // At low travel, widen each shot around its own subject. Never lerp
   // through the subject during a change from low angle to high angle.
   const amount=clamp(k)

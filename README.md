@@ -8,22 +8,33 @@ Open the generator in a WebGL 2 browser. No installation or sign-in required. Yo
 
 Click a preset name below to try it in the live demo. Adjust the motion, lighting and camera, then export the result as a Three.js effect, a shader atlas or a video.
 
-| [Judgment from Heaven](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&repeat=1) · `#4561` | [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&repeat=1) · `#4767` | [Cinder Sphere](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4773&repeat=1) · `#4773` |
+| [Judgment from Heaven](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&repeat=1) · `#4561` | [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1) · `#4767` | [Cinder Sphere](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4773&repeat=1) · `#4773` |
 | :---: | :---: | :---: |
-| ![A golden lance strikes the ground](docs/media/spell-4561-judgment-from-heaven.gif) | ![Two waves form a spinning arch](docs/media/spell-4767-heart-of-the-tide.gif) | ![Sparks fly from a molten sphere](docs/media/spell-4773-cinder-sphere.gif) |
+| ![A golden lance fractures the ground](docs/media/spell-4561-judgment-from-heaven.gif) | ![Two koi pull a pearl from a whirlpool and dive with it, sending a wave back into the spiral](docs/media/spell-4767-heart-of-the-tide.gif) | ![Sparks fly from a molten sphere](docs/media/spell-4773-cinder-sphere.gif) |
 
 ## Generate an effect
 
-The library groups **4,804 playable presets** into **3,276 cards** across **59 categories** and **18 themed collections**. A card can hold several variations. Search by ID to open a specific one.
+The library groups **4,812 playable presets** into **3,284 cards** across **60 categories** and **18 themed collections**. A card can hold several variations. Search by ID to open a specific one.
 
 1. Open [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1) or search for `#4767` in **Library** (`K`). Press `L` to pick a random effect instead.
-2. Drag the playback slider to **3.72 s**, where the two waves meet. Open **Wind** to change the gusts or **Tune** to adjust the scale and motion.
+2. Watch the koi lift two streams from the whirlpool. At **4.48 s** their wakes cross. By **6.36 s** they wrap around a pearl. It strikes at **7.29 s** and the water rebounds at **7.85 s**, swirling back into the opening shot.
 3. Choose **Style → Compare 6 styles** to see the same frame in Cinematic, Natural, Stylized, Ink & Glow and both Cartoon modes.
-4. Open **Tracks** (`T`) to inspect effect phases, camera shots and contacts. Mark the start and end of a range with `I` and `O`, then press `P` to loop it.
+4. Open **Tracks** (`T`) and drag a divider in the **Effect** row. The neighboring phases trade time while the full duration stays fixed. Camera cues, contact markers and exports follow the edit. Use the arrow keys on a divider for 0.01 s steps or hold Shift for 0.1 s. Click **Reset** next to the row to restore the original timing.
+5. Press `I` and `O` to mark a range, then `P` to loop it. Save a JSON project to keep your seed and timing.
 
-![Heart of the Tide at 3.72 seconds with the Wind panel and the Effects list floating over the scene](docs/media/ui-editor.png)
+![Heart of the Tide at 4.48 seconds with the Wind panel and the Effects list floating over the scene](docs/media/ui-editor.png)
 
 Drag a panel by its header to move it. Double-click the header to reset its position. The scene keeps its framing when you open or close panels. Press `H` to hide the controls, `C` to switch camera modes or `?` for all shortcuts.
+
+### Water Impacts
+
+Open **Tune → Composition** on **Heart of the Tide** to switch between fourteen water sequences. Use **New variation** or type a **Seed** to change the direction and shape of the flow.
+
+| [Broadside · #4806](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4806&repeat=1) | [Heart of the Asteroid · #4601](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4601&repeat=1) |
+| :---: | :---: |
+| ![A wave breaks sideways across the pool](docs/media/spell-4806-broadside.gif) | ![A tumbling meteor throws rock and dust out of its crater](docs/media/spell-4601-heart-of-the-asteroid.gif) |
+
+Try **Undertow Well** (`#4805`) for a collapsing pool, **Fault Spring** (`#4807`) for three vents, or **Manta Current** (`#4811`) for a wing-shaped wake. [See the eight new water sequences](docs/SHOWCASE.md#water-impacts).
 
 <details>
 <summary>Explore the library, render styles and playback tracks</summary>
@@ -59,7 +70,8 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 | Parameter | Values |
 | --- | --- |
-| `fx` | Preset ID from `1` through `4804`. Include it when using the options below. |
+| `fx` | Preset ID from `1` through `4812`. Include it when using the options below. |
+| `seed` | Whole number from `0` to `4294967295` for repeatable variations. |
 | `view` | `cinema`, `normal` |
 | `scene` | `day`, `dusk`, `night`, `slate`, `studio`, `none` |
 | `style` | `cinematic`, `natural`, `stylized`, `ink`, `cartoon`, `toon` |

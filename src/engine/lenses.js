@@ -14,9 +14,9 @@ function arc(y,h,d,a,lens=38,bank=0,rush=0,x=0){
   return {eye,aim:[x,y,0],lens,bank,rush,half:d*Math.tan(lens*PI/360)}
 }
 export function studyShots(s){
-  if(s.id===4767)return [[0,'Side arc'],[2.34/10.4,'Overhead sweep'],
-    [3.47/10.4,'Water vault'],[4.64/10.4,'Whirlpool'],
-    [6.07/10.4,'Droplet close-up'],[7.29/10.4,'Splash cut'],[7.85/10.4,'Pullback']]
+  if(s.id===4767)return [[0,'Vortex'],[2.34/10.4,'Lift'],
+    [3.47/10.4,'High bank'],[4.64/10.4,'Inward spiral'],
+    [6.07/10.4,'Pearl close-up'],[7.29/10.4,'Waterline'],[7.85/10.4,'Pullback']]
   if(s.kind==='aureole')return [[0,'Seal overview'],[.19,'Field rise'],
     [.49,'Surface detail'],[.8,'Release']]
   if(s.loop)return [[0,'Wide shot'],[.25,'Profile'],[.5,'Detail'],[.75,'Return']]
@@ -34,27 +34,15 @@ function breakers(s,p){
 function water(s,p){
   const t=p*s.duration
   if(s.id===4767){
-    if(t<2.34){
-      const u=ease(t,0,2.34)
-      return arc(2.1+.61*u,.52-.35*u,12.41-.33*u,-.51+.7*u,38,.037*sin(PI*u))
-    }
-    if(t<3.47){
-      const u=ease(t,2.34,3.47)
-      return arc(2.39,1.08-.35*u,12.26-.32*u,.43+.65*u,38,.042*(1-u))
-    }
-    if(t<4.64){
-      const u=ease(t,3.47,4.64)
-      return arc(2.82-1.1*u,.108+.29*u,12.14+.6*u,-.098+.26*u,37)
-    }
-    if(t<6.07){
-      const u=ease(t,4.64,6.07)
-      return arc(.7+.43*u,1.24-.51*u,13.43-1.73*u,-.62+.77*u,41,.048*(1-u))
-    }
-    if(t<7.29){
-      const focus=ease(t,6.07,6.93),fall=ramp(t,6.97,7.29)**2
-      return arc(1.82+.64*focus-1.71*fall,.147+.13*fall,10.72-4.05*focus+.95*fall,-.25+.41*focus,39-5*focus,0,.63*fall)
-    }
-    return breakers(s,p)
+    // One dolly, with periodic yaw and bank. The markers only label its path.
+    const lift=ease(t,.53,3.53),fold=ease(t,3.84,5.46),dive=ease(t,6.83,7.53)
+    const close=ease(t,4.59,6.74),wide=ease(t,6.93,8.35),home=ease(t,8.37,10.4)
+    const turn=tau*p-1.04
+    const aim=.34+1.93*lift+.15*fold-1.17*dive+.88*wide-1.79*home
+    const pitch=.98-.78*lift+.33*fold-.3*close+.13*dive+.62*home
+    const radius=13.72-.87*lift-3.52*close+5.45*wide-1.06*home
+    const rush=.3*ease(t,6.88,7.29)*(1-ease(t,7.29,7.83))
+    return arc(aim,pitch,radius,.77*sin(turn),40-4*close+5*wide-home,.029*cos(turn),rush)
   }
   if(!s.loop)return breakers(s,p)
   const a=sin(p*tau),k=.5-.5*cos(p*tau),pool=s.id===4769
@@ -89,7 +77,7 @@ export function studyLight(s,p){
   const t=p*s.duration
   let y=1.5,x=0,z=.26,power=12
   if(s.kind==='current'){
-    y=s.id===4769?.86:s.id===4767?2.1-1.3*ease(t,4,5)+1.62*ease(t,5.9,6.87)-1.51*ease(t,6.96,7.29):1.55
+    y=s.id===4769?.86:s.id===4767?.91+1.67*ease(t,1.3,4.1)*(1-ease(t,6.88,7.38)):1.55
     power=6+14*exp(-((y-1)**2)*3)
     if(s.id===4767)power+=23*ease(t,5.97,6.82)*(1-ease(t,7.25,8.12))
   }else if(s.kind==='aureole'){
@@ -106,7 +94,7 @@ export function studyLight(s,p){
     if(hit.point){x+=flash*hit.point[0];z+=flash*hit.point[2]}
     power+=32*flash*hit.power
   }
-  if(!s.loop)power*=ease(p,0,.062)*(1-ease(p,s.kind==='current'?.84:.88,1))
+  if(!s.loop&&!(s.id===4767&&s.repeat))power*=ease(p,0,.062)*(1-ease(p,s.kind==='current'?.84:.88,1))
   return {point:[x,y,z],power,reach:10.7}
 }
 // Old recipes use continuous staging. A locked shield, a paused animation,

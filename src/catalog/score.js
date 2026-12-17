@@ -1,5 +1,6 @@
 // Canonical simulation fractions. The editor owns conversions to elapsed
 // seconds, retiming and cadence. No display clock is sampled in this module.
+import {onRoll} from '../engine/retime.js'
 import {timeMarks} from './collection.js'
 import {names} from '../i18n/lang.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
@@ -120,19 +121,23 @@ const sequences={
     'The front sweeps outwards across the terrain.',
     'Airborne fragments lose speed and settle.'],
   4767:[
-    'A foaming crescent skims the surface.',
-    'The water rises in a curved sheet.',
-    'The ribbon turns back over its own wake.',
-    'Both ends reach the floor and form an arch.',
-    'The arch collapses into a spiral on the ground.',
-    'The vortex tightens into one suspended drop.',
-    'The drop accelerates towards the ground.',
-    'The drop spreads into a crown of spray.',
-    'A second surge lifts stones through the spray.',
-    'Foam drains away and the stones settle.']
+    'Two koi trace opposite sides of the same whirlpool.',
+    'The koi climb, lifting the outer edge of the current.',
+    'Their wakes curl past each other above the pool.',
+    'The leading edges bank inwards, drawing the water up behind them.',
+    'Water gathers into a pearl between the tightening spirals.',
+    'The two wakes wind around the suspended pearl.',
+    'The pearl pulls both wakes down into the eye of the whirlpool.',
+    'The first wave spreads, then draws back into the opening.',
+    'Returning water launches a fan of spray and rock.',
+    'The falling spray feeds the whirlpool as the koi resurface.']
 }
 
 export function phaseScore(s,lang='en'){
+  const phases=authoredScore(s,lang)
+  return s.phaseTiming?phases.map(p=>({...p,start:onRoll(s,p.start),end:onRoll(s,p.end)})):phases
+}
+export function authoredScore(s,lang='en'){
   const l=text=>en(lang,text)
   if(s.main===false)return fit([[0,l('Layers'),l('Only the enabled secondary layers are visible.')]])
   if(s.kind==='volley')return fit(barrage(s,l))

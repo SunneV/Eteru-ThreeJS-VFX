@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {impactBodies} from './impactBodies.js'
 import {contactVolume,voxelNoise} from './spatial.js'
 
 // The ordinal selects one of twenty scores, then one of twelve materials.
@@ -599,24 +600,20 @@ export function cataclysm(group,r){
   }
   // Each number is one independent sequence. Tracks can run backwards,
   // freeze or scrub to arbitrary timestamps without a particle simulation.
+  const bodies=sequence===0||sequence===2?impactBodies(group,r,flavor):null
   const attacks=[
-    (p,t,w,hit)=>{ // twin moons
-      const u=ease(p/hit),collapse=1.-ease((p-hit)/.083)
-      for(let d of [-1,1]){
-        const moon=[d*(3.46-3.13*u),2.6+d*.72*(1.-u),d*.65*(1.-u)]
-        sphere(moon,(.56+.73*u)*collapse,1,1,u*2.,d*t*.29)
-        disc(moon,[.42*d,.92,.19],(1.47+.63*u)*collapse,.95,1,t*d)
-        for(let i=0;i<8;i++){
-          const a=t*d*1.6+i*.785
-          const v=shift(moon,1.52*cos(a)*collapse,.92*sin(a)*collapse,.441*sin(a))
-          rays(v,shift(v,d*.38,.41,0),.145,collapse,1,a)
-        }
+    (p,t,w,hit)=>{
+      bodies.moons(p,t,hit)
+      const c=[0,2.6,0],age=p-hit
+      flare(c,2.67,pulse(p,hit,.024)*1.5,1)
+      if(age>0)for(let i=0;i<20;i++){
+        const a=i*2.4,s=shards[i],d=out(age/.23)*(.55+3.26*s[0])
+        const point=[(s[1]-.5)*d*.74,2.6+cos(a)*d,sin(a)*d]
+        rays(mix(c,point,.58),point,.027+.11*s[2],1-ease(age/.18),flavor===2?3:1,a)
       }
-      const c=[0,2.6,0]
-      flare(c,2.46,w(.28,.65)*1.3,1)
       burst(c,(p-hit)/.39,1.36,37)
       impact(c,(p-hit)/.43,1.6)
-      shock(c,(p-hit)/.29,5.3,.96,front)
+      shock(c,(p-hit)/.29,4.6,.41,[.18,.71,.67])
     },
     (p,t,w,hit)=>{ // successive seals feed a descending celestial shaft
       for(let i=0;i<5;i++){
@@ -636,22 +633,25 @@ export function cataclysm(group,r){
       impact(origin,(p-hit)/.46,1.68);burst(origin,(p-hit)/.41,1.2)
     },
     (p,t,w,hit)=>{ // meteor chain
+      bodies.begin(t,p)
       const num=floor(flow*21)
       for(let i=0;i<num;i++){
         const s=shards[i],x=(p-.39*s[0]-.01)/.279
         if(x<0)continue
         const q=[(s[1]-.5)*8.71,.075,(s[2]-.5)*5.7]
-        const a=shift(q,dir*2.7,6.65,.91)
-        const f=sat(x)**1.39,b=mix(a,q,f),size=.097+.19*s[3]
+        const size=.115+.256*s[3]
         if(x<1){
-          sphere(b,size,1.,1,.7,i)
-          rays(b,mix(a,q,sat(f-.41)),size*1.76,.96,0,i)
+          const head=bodies.fall(i,x,s,q,dir)
+          bodies.stone(head,size,t,i)
+          const tail=bodies.fall(i,max(0,x-.34),s,q,dir)
+          rays(head,tail,size*(flavor===6?1.39:1.06),.79,flavor===2?3:0,i,[.26*sin(i),.18*cos(t+i),.29])
+          if(fine)rays(head,shift(tail,.38*sin(i),-.29,.25*cos(i)),size*.27,.55,0,i+3)
         }
         impact(q,(x-1)*1.6,size*1.88)
       }
       const x=ease((p-.35)/.32),a=[-2.67*dir,6.55,-.86],b=mix(a,origin,x)
-      sphere(b,.84*w(.32,.68),1,1,2.7)
-      rays(a,b,1.12,w(.35,.69))
+      bodies.stone(b,.93*w(.32,.71),t,11)
+      rays(a,b,.53,w(.35,.69),0,2,[.24,.59,-.57])
       impact(origin,(p-hit)/.33,1.87);burst(origin,(p-hit)/.32,1.23)
     },
     (p,t,w,hit)=>{ // rain of swords

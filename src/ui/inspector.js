@@ -19,12 +19,13 @@ export function specific(s,{range,optionsList,volleyOptions}){
   const list=variations(s)
   const select=(key,label,map,value)=>'<label class="picker">'+label+'<select id="'+key+'" aria-label="'+label+'">'+optionsList(map,value)+'</select></label>'
   let html=''
-  if(isStudy(s)){
-    const row=clipIndex(s),start=4761+(row-1)*6
-    const list=effects.slice(start-1,start+5).map(e=>[e.id,names(e)[0]])
+  if(isStudy(s)||s.kind==='breaker'){
+    const row=s.kind==='breaker'?2:clipIndex(s),start=4761+(row-1)*6
+    const water=s.kind==='current'||s.kind==='breaker'
+    const list=(water?effects.filter(e=>e.kind==='current'||e.kind==='breaker'):effects.slice(start-1,start+5)).map(e=>[e.id,names(e)[0]])
     html+=select('studyClip','Motif',{
       4761:'Light vaults',4767:'Water ribbons',
-      4773:'Fire orbs',4779:'Hearths'},start)
+      4773:'Fire orbs',4779:'Hearths'},water?4767:start)
     html+=select('studyClipID','Composition',Object.fromEntries(list),s.id)
     html+='<p class="hint">'+names(s)[1]+'</p>'
   }else if(s.cine)html+=sequencePickers(s,select)

@@ -35,6 +35,10 @@ export const strands=`
         if(form==4.){angle+=3.*sin(f*13.);spread=.76*sin(PI*f)+.44*sin(f*38.1-zt*6.66);}
         if(school==2.)spread+=.26*grain*(noise2(vec2(f*34.,i+floor(zt*13.)))-.5);
         if(school==7.)spread+=.21*sin(29.*f-zt*5.);
+        float shear=noise2(vec2(f*23.+zt*4.,i+seed))-.5;
+        float tear=noise2(vec2(f*67.-zt*7.,q*16.))-.5;
+        angle+=grain*(shear*.94+tear*.46);
+        spread*=1.+grain*(shear*.78+tear*.29);
         offset=unit(angle)*spread;
       }
       return center+vec3(offset.x,0.,offset.y);
@@ -51,7 +55,8 @@ export const strands=`
     float h=mix(start,end,u);
     float v=(school==5.||school==1.)?1.46:.93;
     float radius=h*(2.08+5.33*q);
-    float y=(1.-.84*q)*6.3*sin(PI*h)*v+.2+.3*h*sin(a*7.+h*3.);
+    radius+=grain*(noise2(vec2(h*14.,a+zt))-.5)*.51;
+    float y=(1.-.84*q)*3.76*sin(PI*h)*v+.2+.3*h*sin(a*7.+h*3.);
     vec2 xz=unit(a+.15*h*sin(7.*h+a))*radius;
     return vec3(xz.x,y,xz.y);
   }
@@ -82,15 +87,15 @@ export const strands=`
       if(form>0.&&i>.5)width*=1.22;
       if(form==3.&&i>.5)width*=1.5;
       if(mainRay>.5&&form==0.)width*=1.19;
-      width*=.75+.48*thrust+.48*burst;
+      width*=(.64+.32*thrust+.27*burst)*(.69+.51*noise2(vec2(i+seed,u*34.-zt*9.)));
       color=mainRay>.5?amber:mix(ink*1.4,white,q*.66);
       alpha=thrust*(mainRay>.5?1.:.49+.46*q)*smoothstep(0.,.068,flight);
     }else if(k==3.){
-      width=.061+.127*q;
+      width=.021+.062*q;
       color=mod(i,2.)<.5?amber:ink*1.7;
       alpha=smoothstep(.04,.18,age)*(1.-smoothstep(.42,1.31,age))*(.39+.17*sin(a+u*84.+zt*7.));
     }else{
-      width=(.032+.21*pow(q,3.))*max(.0,sin(u*PI));
+      width=(.021+.081*pow(q,3.))*max(.0,sin(u*PI));
       color=mix(amber,white,q*.51);
       alpha=smoothstep(0.,.053,age)*(1.-smoothstep(.12,1.,age))*(.56+.3*q);
     }
@@ -111,7 +116,8 @@ export const glow=`
     float speck=1.+.53*noise2(uv0*vec2(144.,6.)-zt*12.);
     vec3 col=color*speck*(.85*thin+.22*rim+.37*(1.-d));
     col+=white*sq(thin)*.72;
-    if(layer==2.)col=col*(1.02+.53*sq(thin))+.33*thin*white;
+    if(layer==2.)col*=.61+.28*noise2(vec2(uv0.x*86.-zt*18.,uv0.y*4.));
+    if(layer>=3.)col*=smoothstep(.21,.72,noise2(uv0*vec2(47.,2.)-zt));
     gl_FragColor=vec4(grade(col),max(0.,alpha));
     ${finish}
   }`

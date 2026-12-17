@@ -1,3 +1,4 @@
+import {onRoll} from '../engine/retime.js'
 import {shotList} from '../engine/storyboard.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
 import {tr,lang} from '../i18n/lang.js'
@@ -32,9 +33,9 @@ export function cameraPanel(s,{range,optionsList,btn,icon,audio}){
     cameraClock+cadencePicker(s,optionsList)+
     '<p class="hint">Camera timing is independent. A stepped effect can keep a smooth camera.</p>'+
     (takes.length?section('story','Shots · '+takes.length,'<div class="hitList takes">'+
-      takes.map(([p,label],i)=>btn('take:'+i,'<span>'+label+'</span><b>'+(p*s.duration/s.energy/s.rate).toFixed(2)+' s</b>',label,'flat')).join('')+'</div>'):'')+
+      takes.map(([p,label],i)=>btn('take:'+i,'<span>'+label+'</span><b>'+(onRoll(s,p)*s.duration/s.energy/s.rate).toFixed(2)+' s</b>',label,'flat')).join('')+'</div>'):'')+
     section('direction','Shot',move+recoil)+
-    (events.length?section('cameraHits','Contacts · '+events.length,'<div class="hitList">'+events.map((e,i)=>btn('contact:'+i,'<span>'+eventLabel(e)+'</span><b>'+(e.at*s.duration/s.energy/s.rate).toFixed(2)+' s</b>',eventLabel(e),'flat')).join('')+'</div>'):
+    (events.length?section('cameraHits','Contacts · '+events.length,'<div class="hitList">'+events.map((e,i)=>btn('contact:'+i,'<span>'+eventLabel(e)+'</span><b>'+(onRoll(s,e.at)*s.duration/s.energy/s.rate).toFixed(2)+' s</b>',eventLabel(e),'flat')).join('')+'</div>'):
       '<p class="hint">No contacts in this animation. Camera shake is inactive.</p>')+
     (events.length?btn('sound',audio?'Mute preview':'Enable impact sounds','Preview sound (M)','action','aria-pressed="'+audio+'"'):'')+
     btn('restart',icon('restart')+'Replay shot','Replay shot','action green')+

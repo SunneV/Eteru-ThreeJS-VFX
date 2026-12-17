@@ -73,7 +73,7 @@ export function techniqueKeys(e){
 const refs=new Map(references.map(([k,...tags])=>[k,tags.join(' ')]))
 export const featuredIds=[4785,4786,4549,4662,4792,...studyIds,4561,4601,4641,4681,4721,2733,4554,4546,859,4550,4552,4556,4541,2746,4504,3101,4545,2501,1209,4101,3401,3801,4540,2901,4201,3501,4301,3703,2800,3201,2801,3651,3090,4000,3303,4001,4401,4502,4503,4517,2250,1510,2301,2585,412,501,1741,1301,1981,433,44,965,802,171,1016,203,411,269,462,1308,2645]
 const selected=new Set(featuredIds)
-export const isNew=e=>isStudy(e)||e.kind==='electric'||e.id>=4561&&e.id<=4760
+export const isNew=e=>e.kind==='breaker'||isStudy(e)||e.kind==='electric'||e.id>=4561&&e.id<=4760
 export const isCombined=e=>e.cat===49||e.cat===52||e.cat===53
 // A family is a browsing shortcut. These may overlap, e.g. every siege is
 // also a combination. Counts refer to grouped cards rather than raw recipes.
@@ -83,7 +83,7 @@ const families={
   gates:e=>e.kind==='portal'||e.kind==='rift',
   weather:e=>e.cat===1||e.cat===2,
   bastion:e=>['bastion','aureole','shield'].includes(e.kind),
-  fluids:e=>e.kind==='current'||e.kind==='tide'||e.cat===3||e.cat===12,
+  fluids:e=>e.kind==='breaker'||e.kind==='current'||e.kind==='tide'||e.cat===3||e.cat===12,
   electric:e=>e.kind==='electric'||e.kind==='bolt'||e.cat===10,
   fire:e=>e.kind==='kiln'||e.kind==='flame'||e.cat===8,
   elements:e=>e.kind==='kiln'||e.cat>=8&&e.cat<=11,

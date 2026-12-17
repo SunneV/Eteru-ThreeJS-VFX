@@ -56,7 +56,7 @@ test('published IDs are contiguous and every row has usable render settings', ()
       }
     }
   }
-  assert.ok(effects.length >= 4804, 'Missing built-in effects')
+  assert.ok(effects.length >= 4812, 'Missing built-in effects')
 })
 
 test('English category and preset labels resolve through the UI lookup', () => {
@@ -239,7 +239,7 @@ test('thematic shelves partition all Collection series and technique filters wor
 })
 
 test('browsing by subject includes classic and cinematic treatments together',()=>{
-  for(const [group,keys] of [['bastion',['shield','bastion','aureole']],['fire',['fireBase','hearth','plasma']],['fluids',['waterBase','tide','current']],['electric',['electricBase','electric']]]){
+  for(const [group,keys] of [['bastion',['shield','bastion','aureole']],['fire',['fireBase','hearth','plasma']],['fluids',['waterBase','tide','current','breaker']],['electric',['electricBase','electric']]]){
     const cards=queryCards({...filters(),group})
     const slots=keys.flatMap(series=>queryCards({...filters(),group,series}))
     assert.equal(slots.length,cards.length,group)

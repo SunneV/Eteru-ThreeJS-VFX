@@ -2,7 +2,7 @@
 // same normalized markers, so the two pulses stay separated after retiming.
 export const firstHit=7.29, secondHit=7.85
 const takes=[
-  ['Heart of the Tide','Foaming crescents join into an arch. A vortex gathers the water into a single drop that splits the stone floor on impact.','07172b 447d9a e3fbff',10.4,[[0,'Crescent'],[1.23,'Ascent'],[2.62,'Reversal'],[3.54,'Arch'],[4.59,'Vortex'],[6.1,'Condensation'],[6.96,'Fall'],[firstHit,'Splash'],[secondHit,'Rock burst'],[8.91,'Recession']],[6.96,firstHit,secondHit]],
+  ['Heart of the Tide','Two koi lift water ribbons from a whirlpool. Their wakes wind around a pearl, then fall with it. The splash folds back into the same current.','021a3d 008dae ccfcff',10.4,[[0,'Whirlpool'],[1.23,'Lift'],[2.62,'Weave'],[3.54,'High turn'],[4.59,'Gathering'],[6.1,'Pearl'],[6.88,'Plunge'],[firstHit,'Cavity'],[secondHit,'Rebound'],[8.91,'Return']],[6.88,firstHit,secondHit]],
   ['Estuary Gate','Two entwined currents form a suspended arch. Foam peels off its crest and dissolves into spray.','042338 248a95 d6fff9',6.5,[[0,'Arch'],[1.625,'Weave'],[3.25,'Plait'],[4.875,'Release']]],
   ['Eye of the Deep','Three breaking crests circle the eye of a vortex, revealing caustic patterns underneath.','052044 2672ad d7efff',7.2,[[0,'First crest'],[2.4,'Second crest'],[4.8,'Third crest']]],
   ['Weight of a Drop','A silver droplet condenses in midair. After the first splash, the pressure lifts fragments of stone.','071c36 607eb7 f5f8ff',5.2,[[0,'Gathering'],[1.31,'Suspension'],[1.76,'Fall'],[2.09,'Impact'],[2.65,'Rupture'],[3.68,'Rubble']],[1.76,2.09,2.65]],

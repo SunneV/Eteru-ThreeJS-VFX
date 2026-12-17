@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {realmShader} from '../../shared/realm.js'
+import {impactBodies} from '../collections/impactBodies.js'
 
 // Lightning leaders, magic apertures, plasma spheres and coherent light.
 // All paths are functions of absolute time, including the branching discharge.
@@ -740,6 +741,10 @@ export function storm(group, recipe){
   }
   if(kind==='bolt')discharge()
   else if(kind==='portal')aperture()
+  else if(kind==='orb'&&id===543&&!mod){
+    const bodies=impactBodies(group,recipe,2)
+    steps.push(t=>bodies.moons(base.castS.value,t,.48))
+  }
   else if(kind==='orb')sphere()
   else lances()
   // A finite pressure front for contact spells. Cast progress is independent

@@ -1,10 +1,31 @@
 # Eteru-ThreeJS-VFX — Visual Showcase
 
-These previews show WebGL 2 frames rendered by **Eteru-ThreeJS-VFX** (`v2026.12.1`) in headless Chromium. Run `npm run dev` and append a preset query such as `?fx=4767` to the local URL to try an effect.
+These previews show WebGL 2 frames rendered by **Eteru-ThreeJS-VFX** in headless Chromium. Run `npm run dev` and append a preset query such as `?fx=4767` to the local URL to try an effect.
 
 **SunneV** · [X](https://x.com/_SunneV_) · [YouTube](https://www.youtube.com/@SunneV) · [GitHub](https://github.com/SunneV) · [Back to README](../README.md)
 
 ---
+
+## Water Impacts
+
+![Broadside rolls across the pool before breaking into spray](media/spell-4806-broadside.gif)
+
+| Preset | Motion |
+| --- | --- |
+| #4805 Undertow Well | A draining vortex rebounds in a thin central jet. |
+| #4806 Broadside | A rolling wall tips over and sweeps sideways. |
+| #4807 Fault Spring | Three vents burst open along a diagonal fault. |
+| #4808 Tidal Scissors | Offset sheets cross and shear apart. |
+| #4809 Glass Nautilus | A suspended shell uncoils into the water. |
+| #4810 Rain Harp | Ridges in a curtain of rain fall into a traveling wave. |
+| #4811 Manta Current | Two wings skim the surface before folding in. |
+| #4812 Riptide Relay | Staggered crests strike from three positions. |
+
+### Retime a water impact
+
+Open [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1) to follow two koi from a whirlpool to a suspended pearl in one continuous shot. Open **Tracks** with `T` and drag the divider before **Cavity**. The first splash, camera movement and contact marker move together. **Reset** on the Effect row restores the original timing.
+
+![The two wakes close around the pearl with editable phase dividers below](media/ui-water-timing.png)
 
 ## 1. Animated Spell Gallery (3×3)
 
@@ -83,7 +104,7 @@ Scrubbing any timestamp recomputes exact procedural state with zero accumulated 
 ## 5. Generator controls
 
 ### Full-window preview
-**Heart of the Tide** (`#4767`) at 3.72 s. The preview fills the window behind the controls. Open **Wind** to adjust airflow, or choose another preset from **Effects**. Drag either panel by its header and double-click the header to reset its position.
+**Heart of the Tide** (`#4767`) at 4.48 s. The preview fills the window behind the controls. Open **Wind** to adjust airflow, or choose another preset from **Effects**. Drag either panel by its header and double-click the header to reset its position.
 
 ![Heart of the Tide with compact playback and two floating panels](media/ui-editor.png)
 
@@ -93,7 +114,7 @@ Scrubbing any timestamp recomputes exact procedural state with zero accumulated 
 ![Conductor chain with Tune open and all three playback tracks visible](media/ui-tracks.png)
 
 ### 5-Pillar Effect Library (`K`)
-Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,276 cards (4,804 effect variations).
+Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,284 cards (4,812 effect variations).
 
 ![Effect Library](media/ui-library.png)
 
@@ -103,7 +124,7 @@ Choose **Style → Compare 6 styles** to compare the same frame of Heart of the 
 ![Style Comparison UI](media/ui-style-compare.png)
 
 ### JavaScript Catalog Modal (`J`)
-Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 4,804 presets.
+Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 4,812 presets.
 
 ![JavaScript Catalog](media/ui-js-catalog.png)
 

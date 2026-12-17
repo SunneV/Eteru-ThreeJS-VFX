@@ -1,3 +1,4 @@
+import {onRoll} from '../engine/retime.js'
 import {effects} from '../catalog/collection.js'
 import {names,timecode} from '../i18n/lang.js'
 
@@ -22,5 +23,5 @@ export function sequencePickers(s,select){
     select('sequenceID','Sequence',variants,s.id)+
     '<p class="hint">'+names(s)[1]+'</p><div class="cuePair">'+
     [['launch','Launch'],['hit','Impact']].map(([k,label])=>
-      '<button class="action" data-act="cue:'+k+'">'+label+' <b data-cue="'+k+'">'+timecode(s.duration*s.cine[k]/(s.rate*s.energy))+'</b></button>').join('')+'</div>'
+      '<button class="action" data-act="cue:'+k+'">'+label+' <b data-cue="'+k+'">'+timecode(s.duration*onRoll(s,s.cine[k])/(s.rate*s.energy))+'</b></button>').join('')+'</div>'
 }

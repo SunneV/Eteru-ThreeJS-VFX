@@ -1133,7 +1133,7 @@ ${cinematic?`
     const star=glint(carrier,arrow?.33:0,0,0,arrow?1.38:3.58,arrow?.23:.51);
     const tracking=m===1?attach():null;
     if(tracking&&kind==='projectile'&&!mod)carrier.name='Flight anchor';
-    const bounce=has(378,392,484,686),lead=has(492,368)||sword?.08:1.95;
+    const bounce=has(378,392,484,686),lead=id===953?-3.8:id===731?2.36:has(492,368)||sword?.08:1.95;
     const local=new T.Matrix4();
     function path(i,f,wx,wz,to){
       if(fall){

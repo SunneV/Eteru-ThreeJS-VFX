@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {reliquary} from './reliquary.js'
 import {royalPrism} from './royalPrism.js'
 
 // One entry per score, with a matching scene in the renderer. The spell's
@@ -124,6 +125,7 @@ au 7.2|Final Investiture|A crown, a blade and flying banners converge in a pilla
 // A small dynamic stroke buffer and a solid buffer carry all ceremony parts.
 // Neither the number of rings nor the number of chain links adds draw calls.
 export function vault(group,r){
+  if([2711,2732,2761,2778].includes(r.id))return reliquary(group,r)
   if(r.variant===32||r.id===2733)return royalPrism(group,r)
   const {sin:S,cos:C,abs:A,PI:pi,min,max}=Math,tau=2*pi
   const k=r.variant??0,film=r.style==='cinematic',ink=r.style==='toon',paint=r.style==='stylized',real=r.style==='natural'
@@ -700,11 +702,6 @@ export function vault(group,r){
         pin([-2.3+4.6*b,.79+S(pi*b),0],.28)
         sides(i=>{for(let n=0;n<6;n++)spike([i*(n*.39),.34,.4],[i*(n*.18),.45+c*2.64,.4],.15)})
         pulse(low,.54);break
-      case 10:
-        goblet([0,2.05,0],1.14)
-        each(19,(a,i)=>{const f=cycle(i/19+h*3);gem(hor([0,3.01,0],1.37*f,a,f*2.67),.076)})
-        if(b>.05)each(9,a=>stroke(24,.075,.77,f=>hor([0,2.85,0],1.+.87*f,a+.34*v*f,-2.62*f*f*b),.68))
-        pulse([0,3.,0],.51);break
       case 11:
         sides(i=>tablet([i*.91,1.41,0],1.01,i*(.56-.34*b)))
         each(9,(a,i)=>{const f=a+t*.58,at=x=>polar([0,1.54+b*1.53,0],b*(1.16+.63*S(5*x)),x);pin(at(f),.113);line(at(f),at(f+tau/9),.026)})
@@ -790,11 +787,6 @@ export function vault(group,r){
         gear(o,1.48*vanish,w);arc([0,3.46,.97],.49,0,tau,.145,1,b*pi)
         plate([0,2.04,.97],1.03,.076,pi/2);plate([.2*z,1.18,.97],.26,.093)
         pulse(o,.59);break}
-      case 31:
-        plate(o,2.42,.082,-.32+.7*b);spike(low,o,.23)
-        sides(i=>{const p=polar(o,2.26*i,-.32+.7*b);ring(sub(p,0,-1.08),.67,t);sides(j=>line(p,sub(p,.67*j,-1.08),.023))})
-        each(15,(_,i,f)=>{const n=cycle(h*1.34+f*.42);arc([-2.29+n*4.58,1.43+3*S(n*pi),.24*S(i)],.156,t,tau,.043,1,i+t*2.)})
-        pulse(l,.64);break
       case 33:
         plate([0,.98,0],1.47,.65);plate([-1.24*b,1.73+1.86*b,-.45],1.57,.14,b*1.31)
         diamond([0,1.03+2.61*b,0],.84);spirals(low,3,.89,2.45*b,t);pulse([0,1.7,0],.3);break
@@ -886,11 +878,6 @@ export function vault(group,r){
       case 59:
         each(3,a=>{stroke(steps*2,.083,.88,f=>hor(low,1.47+.28*v,a+f*10+w,4.16*f),.79)
           each(10,(_,i,f)=>{const g=cycle(f+h);gem(hor(low,1.47+.28*v,a+10*g+w,g*4.16),.116)})});break
-      case 60:{
-        const angle=.44*v;plate(o,2.1,.11,angle);spike(floor,o,.32)
-        sides(i=>{const p=polar(o,i*1.95,angle),q=sub(p,0,-1.35);ring(q,.82,w);sides(j=>line(p,sub(q,.82*j),.02))
-          if(i>0)spirals(q,3,.43,1.2,t);else diamond(sub(q,0,.42),.63)})
-        pulse(o,.69);break}
       case 61:
         each(7,(a,i)=>arc(polar(o,1.4*c,a+.42),1.71,a,.79,.135,.91))
         star(o,1.13*vanish,w*.26);line([-2.14,4.63,.32],[-2.14+b*4.28,4.63-4.25*b,.32],.18,1.15);pulse(o,.43);break
@@ -965,9 +952,6 @@ export function vault(group,r){
         sides(i=>{plate([2.44*i,2.32,0],2.1,.106,pi/2)})
         each(22,(_,i,f)=>stroke(steps,.034,.79,n=>[(n-.5)*4.88,.59+f*3.48+.38*S(n*pi)*v,2.21*S(n*pi)*S(f*pi)*S(w+.17*wx)]))
         each(10,(_,i,f)=>stroke(18,.032,.83,n=>[(f-.5)*4.88,.59+n*3.48+.38*S(f*pi)*v,2.21*S(f*pi)*S(n*pi)*S(w+.17*wx)]));break
-      case 77:
-        goblet([0,1.51,0],1.03);gem([0,2.2,0],a*.44)
-        star([0,2.17+1.44*b,0],1.43*b,w*.42);pulse([0,2.26,0],.44);break
       case 78:{
         const p=[-2.23+2.7*b,5.1-4.47*b,0]
         globe(p,.8-.48*b);each(14,a=>diamond(polar(p,.87+1.47*b,a+t),.36-.18*b))

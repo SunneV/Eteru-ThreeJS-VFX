@@ -1,6 +1,6 @@
 # Extending Eteru-ThreeJS-VFX
 
-**Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4804`) or existing project files.
+**Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4812`) or existing project files.
 
 ## Adding Custom Presets (`src/catalog/custom.js`)
 
@@ -16,7 +16,7 @@ To add a brand-new procedural Three.js renderer with multiple variants:
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/<your-pack>/index.js`.
 2. Export:
-   - `<pack>Catalog()` — returns an array of preset records with contiguous `id` values starting from `4805` (or the next free ID) and category index `59+`.
+   - `<pack>Catalog()` — returns an array of preset records with contiguous `id` values starting from `4813` (or the next free ID) and category index `60+`.
    - `<pack>(group, recipe)` — populates the Three.js `group` and returns a pure deterministic update function `(time, windX, windZ) => void`.
 3. Register the pack in `src/packs/index.js`:
    ```js

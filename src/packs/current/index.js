@@ -1,8 +1,11 @@
 import * as T from 'three'
 import {common} from './field.js'
+import {gliders} from './gliders.js'
 import {sheet,strands} from './sheet.js'
 import {spray,scree,halo} from './spindrift.js'
 import {pool} from './pool.js'
+import {breakerPose} from './breakers.js'
+import {fractureBed} from '../../shared/fractureBed.js'
 import {animate} from './motion.js'
 export {currentCatalog} from './catalog.js'
 export {wetLens} from './pool.js'
@@ -66,8 +69,8 @@ export function current(group,r){
     const base=drop?104:spiral?112:arch?171:196
     const width=Math.round(base*[1,.73,.5,.31][lod])
     const height=drop?[57,36,26,19][lod]:[26,19,14,9][lod]
-    const layers=spiral&&u.sink.value?[0,3]:[]
-    for(let arm=0;arm<(spiral?3:1);arm++){
+    const layers=spiral&&(u.sink.value||k===0)?[0,3]:[]
+    for(let arm=0;arm<(spiral?3:arch&&k===0?2:1);arm++){
       layers.push(0,arm)
       if(arch&&lod<3)layers.push(1,arm)
     }
@@ -79,10 +82,18 @@ export function current(group,r){
     }
     draw(name+' / spray',seeded(new T.PlaneGeometry(2,2),count(drops),10+family),spray,8,family,true)
   }
+  let swimmers
+  if(k===0){
+    const parts=[]
+    for(const side of [-1,1])for(let i=0;i<4;i++)parts.push(i,side)
+    swimmers=draw('Twin gliders',inst(new T.PlaneGeometry(1,1,lod<2?50:26,lod<2?17:9),'part',2,new Float32Array(parts)),gliders,3)
+    swimmers.material.depthWrite=true
+  }
   if([0,1,4].includes(k))body(0,'Rolling arc',3300)
-  if(k===0||k===2)body(1,'Three currents',3360)
+  if(k===0||k===2||k>=6)body(1,'Three currents',3360)
   if(k===0||k===3)body(2,'Pendant',1240)
-  const finite=[0,3,5].includes(k)
+  const finite=k>=6||[0,3,5].includes(k)
+  const bed=k===0||k===8?fractureBed(group,r):null
   let flash,rocks
   if(finite){
     body(3,'Primary wave',2670)
@@ -94,7 +105,13 @@ export function current(group,r){
     if(k!==5)rocks=draw('Dislodged stone',seeded(new T.IcosahedronGeometry(1,0),count(187),31),scree,9)
   }
   return (time,wx=0,wz=0)=>{
-    const amount=animate(u,r,time,wx,wz)
+    const amount=(k>=6?breakerPose:animate)(u,r,time,wx,wz)
+    if(bed)bed(u.surge.value.y,u.phase.value,0,0,.91)
+    if(swimmers){
+      const swim=amount[0]*(1-T.MathUtils.smoothstep(time,6.42,7.21)+T.MathUtils.smoothstep(time,8.71,9.91))
+      swimmers.visible=swim>.001
+      swimmers.material.uniforms.life.value=swim
+    }
     for(const [mesh,family,life,pair] of animated){
       life.value=amount[family===4&&pair===spray?5:family]
       mesh.visible=life.value>.001

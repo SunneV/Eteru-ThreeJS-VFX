@@ -1,3 +1,4 @@
+import {eruption} from '../../shared/eruption.js'
 import {aftermath} from './aftermath.js'
 import * as T from 'three'
 import {shared,planeVertex} from './common.js'
@@ -52,12 +53,14 @@ export function judgment(group,r){
       data.push(k,tau*rnd(i+k*671),rnd(i+73*k+7),rnd(i+557*k))
     }
   }
+  const blast=eruption(group,r)
   const recoil=c.school>0?aftermath(draw,c,detail,rnd):null
   const plumes=draw('Pressure dust',batch(dust),emit,light,4,true)
   draw('Radiant core and ejecta',batch(sparks),emit,light,7)
   return (t,wx=0,wz=0)=>{
     const p=t/r.duration,f=flight(r,p),s=(a,b)=>smooth(a,b,p)
     const age=(p-c.hit)*r.duration,echo=(p-c.echo)*r.duration
+    blast(age,p)
     const fire=age<0?0:Math.exp(-age*3.1)
     const pair=c.form===4&&echo>0?Math.exp(-echo*3.7):0
     const seal=s(0,.085)*(1-s(c.hit+.012,c.hit+.155))

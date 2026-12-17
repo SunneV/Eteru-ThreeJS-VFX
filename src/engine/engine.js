@@ -1,3 +1,4 @@
+import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
 import {atmosphere} from '../effects/cinema/atmosphere.js'
 import {geometryStyle,isToon} from './look.js'
@@ -161,7 +162,7 @@ export function createVFX(config){
     }
     level=n
   }
-  function update(s,w){seconds=s;wind=w;active.update(s,w)}
+  function update(s,w){seconds=sourceSeconds(config,s,rate);wind=w;active.update(seconds,w)}
   function setTransform(a,b,c,d=girth,e=stretch){scale=a;height=b;rate=c;girth=d;stretch=e;active.setTransform(a,b,c,d,e)}
   function setDistance(d){setLOD(lodForDistance(d,level))}
   setLOD(config.lod)

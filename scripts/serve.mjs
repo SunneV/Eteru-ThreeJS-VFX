@@ -11,7 +11,7 @@ const mime={
   '.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8',
   '.json':'application/json','.woff2':'font/woff2','.woff':'font/woff',
   '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg',
-  '.md':'text/plain;charset=utf-8','.txt':'text/plain;charset=utf-8'
+  '.md':'text/plain;charset=utf-8','.txt':'text/plain;charset=utf-8','.gif':'image/gif'
 }
 async function resolve(name){
   if(name==='__eteru_vfx/source.zip')return [await makeArchive(),'application/zip']

@@ -1,3 +1,5 @@
+import {bindPhaseTiming} from './phaseTiming.js'
+import {displayedCue,inSource,onRoll,sourceSeconds} from '../engine/retime.js'
 import {phaseScore} from '../catalog/score.js'
 import {cameraTime,cameraCue} from '../engine/cameraClock.js'
 import {shotList} from '../engine/storyboard.js'
@@ -12,7 +14,7 @@ const precision=(n,dec=2)=>n.toFixed(dec)
 const indexAt=(events,t)=>Math.max(0,events.findLastIndex(e=>e.start<=t+1e-8))
 export function visibleStart(s,p){
   const hz=poseRate(s)
-  return hz?clamp(Math.ceil(p*s.duration*hz-1e-7)/(s.duration*hz)):p
+  return displayedCue(s,inSource(s,p),hz)
 }
 export function timeWindow(from,to){
   const a=clamp(Math.min(from,to)),b=clamp(Math.max(from,to))
@@ -25,7 +27,7 @@ export function loopedPosition(p,limits){
 }
 // All clip positions and A/B boundaries are fractions of the edited take.
 // Rate edits therefore preserve a selection. No DOM reads per particle.
-export function createTimeline({hud,btn,esc,state,seek,play,notify}){
+export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
   let root,el,source,language,phases=[],shots=[],strikes=[],last=-1,view=1,compact=true
   let a=null,b=null,region=null,follow=true,drag=false
   const find=q=>root.querySelector(q)
@@ -51,7 +53,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify}){
       btn('foldTime','<span>Tracks</span>'+icon('chevron'),'Show or hide tracks (T)','','id="foldTime"')+'</div></div>'+
       '<div class="timelineBody"><div class="labels">'+
       '<button data-act="zoomAll" id="timeUnits">Seconds</button>'+
-      '<span>'+icon('layers')+'Effect</span><span>'+icon('film')+'Camera</span>'+
+      '<button id="phaseReset" data-act="resetTiming" title="Drag boundaries in the Effect row to change timing">'+icon('layers')+'Effect</button><span>'+icon('film')+'Camera</span>'+
       '<span>'+icon('pulse')+'Contact</span></div>'+
       '<div id="lanes"><div id="roll"><div id="ruler"></div><input id="scrub" aria-label="Animation playhead" type="range" min="0" max="6" step=".001">'+
       '<div id="effectsLane" class="slotRow"></div><div id="cameraLane" class="slotRow"></div>'+
@@ -127,9 +129,12 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify}){
       source=s;language=lang;last=-1
       phases=phaseScore(s,'en')
       const list=shotList(s)
-      shots=list.map(([start,label],i)=>({start:cameraCue(s,start),end:cameraCue(s,list[i+1]?.[0]??1),title:label}))
+      shots=list.map(([start,label],i)=>({start:onRoll(s,cameraCue(s,start)),end:onRoll(s,cameraCue(s,list[i+1]?.[0]??1)),title:label}))
       if(!shots.length)shots=[{start:0,end:1,title:s.viewMode==='normal'||s.shot==='fixed'||s.shieldMode==='still'?'Fixed camera':'Manual shot'}]
-      strikes=contacts(s)
+      strikes=contacts(s).map(hit=>{
+        const at=onRoll(s,hit.at)
+        return {...hit,at,span:(onRoll(s,Math.min(1,hit.at+hit.span/s.duration))-at)*s.duration}
+      })
       const lane=(array,action)=>array.map(({start,end,title,detail},i)=>{
         const tip=timecode(start*total)+' – '+timecode(end*total)+' · '+title+(detail?' · '+detail:'')
         return btn(action+':'+i,'<span>'+esc(title)+'</span>',tip,'slot','style="left:'+pct(start)+';width:'+pct(end-start)+'"')
@@ -145,6 +150,11 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify}){
       el.repeat.title=s.repeat?'Loop enabled':'Play once'
       el.repeat.setAttribute('aria-label',el.repeat.title)
       el.phaseButtons=Array.from(el.effectsLane.children)
+      const reset=find('#phaseReset')
+      reset.disabled=!s.phaseTiming
+      reset.title=s.phaseTiming?'Restore original phase timing':'Drag the dividers between phases to change timing'
+      reset.innerHTML=s.phaseTiming?icon('restart')+'Reset':icon('layers')+'Effect'
+      bindPhaseTiming(el.effectsLane,phases,s,total,retime)
       el.shotButtons=Array.from(el.cameraLane.children)
       el.hits=Array.from(el.marks.querySelectorAll('button'))
       const scroll=el.lanes.scrollLeft
@@ -157,8 +167,8 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify}){
   function sync(s,seconds,total,running){
     const p=clamp(seconds/total)
     const hz=poseRate(s)
-    const local=hz?Math.floor(p*s.duration*hz+1e-6)/(s.duration*hz):p
-    const cp=cameraTime(s,seconds)/s.duration
+    const local=hz?onRoll(s,Math.floor(inSource(s,p)*s.duration*hz+1e-6)/(s.duration*hz)):p
+    const cp=onRoll(s,cameraTime(s,sourceSeconds(s,seconds))/s.duration)
     const n=indexAt(phases,local),shot=indexAt(shots,cp)
     const cur=phases[n]
     if(!cur)return

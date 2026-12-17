@@ -39,14 +39,17 @@ export const pool=[
       float cloud=haze(q*1.38+shift);
       float w=haze(q*4.8+.51*shift);
       float wave=0.;
-      if(mode==0.||mode==1.||mode==4.){
+      if(mode==1.||mode==4.){
         float s=fract(phase*(mode==0.?8.:4.));
         float r1=length(p-vec2(-1.43,.85));
         float r2=length(p-vec2(1.93,-.7));
         wave+=rings(r1,s*3.1,1.08)*bell(s);
         s=fract(s+.39);
         wave+=rings(r2,3.45*s,.94)*bell(s);
-        if(mode==0.)wave*=fade(4.91,5.63,seconds);
+      }else if(mode==0.){
+        float turn=orbit.y*(atan(p.y,p.x)-orbit.x)-beat+1.32*r+.34*cloud;
+        float trace=pow(.5+.5*cos(3.*turn),6.);
+        wave=trace*stage.y*fade(3.21,5.11,r)*smoothstep(.41,2.,r);
       }
       float warp=r+.124*(w-.5);
       float imprint=stage.y*(.46+.33*cloud);

@@ -171,6 +171,11 @@ ${guide?`
         p.y+=curve*.26;
       `:''}
       float speed=.014+.007*mod(variant,3.);
+      float scatter=hash(seq+seed*3.47);
+      p.yz+=(vec2(scatter,hash(14.1+seq))-.5)*curve*.73;
+      if(variant==17.)p.yz+=polar(2.1*angle+t*8.7+seed)*curve*.64;
+      if(variant==26.)p.y-=.72*curve*(.59+scatter);
+      if(variant==20.)p.z+=curve*.54*sin(seq*3.74+seed+t*3.14159);
       p.xz+=wind*(speed*t*t+.029*curve);
       p.xz=clamp(p.xz,vec2(-3.92,-1.97),vec2(3.92,1.97));
       p.y+=chaos*.071*sin(8.7*t+seq*13.+variant)*curve;
@@ -492,6 +497,7 @@ ${guide?`
     float factor=unit*life*(1.+.19*charge)*${toon?'1.25':paint?'1.12':natural?'.86':'1.'};
     ${gates?'factor*=1.32;':''}
     vec3 local=position;
+    ${arrow&&variant===17?'local.yz*=1.46;local.y+=.063*sin(9.*local.x+clock*5.);':''}
     ${toon&&!guide?'local.xy*=vec2(1.13,1.);':''}
     ${guide&&point?`local.x-=${(gates?(variant===12?1.57:variant===20?1.44:1.75):arrow?.75:shape==='spear'||shape==='lance'?.84:.535).toFixed(3)}*smoothstep(.15,.83,phase);`:''}
     vec3 P=loc+basis*local*factor;
@@ -571,6 +577,7 @@ ${guide?`
       col=mix(shaft,mix(steel,mix(c1,c2,.4)*(.74+light),feathers),step(.29,coord.x));
       col=mix(col,mix(c1,c2,.24+.46*light)*(1.+polish),gold);
       col+=c2*step(.91,coord.x)*(.23+.62*spec);
+      ${variant===17?'col=mix(c0*.28,c1,.23+edge*.69)+c2*(line+pow(facing,6.)*.92);':''}
     `:''}
     ${natural?'col=mix(col,vec3(dot(col,vec3(.24,.68,.08))),.24)*.73;':''}
   `,5)
@@ -634,6 +641,18 @@ ${guide?`
     float theta=tau*order0/${trailCount}.+clock*5.+knot*10.+variant;
     float reach=sin(knot*3.141592);
     vec3 offs=vec3(.04*sin(theta*1.23),cos(theta),sin(theta));
+    if(variant==17.){
+      float branch=mod(order0,2.)*2.-1.;
+      float fracture=hash(floor(knot*27.)+floor(clock*19.)+seq)-.5;
+      loc.yz+=vec2(branch,.66*cos(theta))*reach*(.32+.22*fracture);
+    }else if(variant==26.||variant==14.){
+      loc.y-=reach*(.47+.28*sin(theta+seq));
+      loc.z+=reach*sin(theta*.51)*.39;
+    }else if(variant==12.||variant==20.||variant==29.){
+      loc.yz+=unit*reach*offs.yz*(.22+.12*sin(21.*knot+seed));
+    }else if(variant==0.||variant==1.){
+      loc.y+=reach*(.14+.26*hash(floor(19.*knot)+seq+order0));
+    }
     loc+=rad*unit*reach*offs*(.93+.26*chaos*sin(knot*14.-clock*4.));
     loc.xz+=wind*.068*knot*knot;
     loc.y+=knot*knot*.33*chaos*sin(4.5*clock+seq);
@@ -643,6 +662,10 @@ ${guide?`
     side/=max(.001,length(side));
     float size=unit*(order0<.5?${point?'.172':'.331'}:.061)*(1.-knot*.93);
     ${arrow?'size*=.66;':''}
+    if(variant==17.)size*=1.68;
+    if(variant==0.||variant==1.)size*=2.38*(.81+.38*sin(theta));
+    if(variant==14.||variant==26.)size*=1.8;
+    ${gates?'size*=1.55;':''}
     ${paint?'size*=1.53;':toon?'size*=1.32;':natural?'size*=.76;':''}
     mv.xy+=side*(uv.y*2.-1.)*size*length(modelViewMatrix[0].xyz);
     vis=smoothstep(-.02,.054,previous)*(1.-smoothstep(.95,1.05,previous))
@@ -666,6 +689,17 @@ ${guide?`
       col=heat(core+.21+tip*.61);
       alpha=(core+.19*trail+tip*.69)*(.88+.21*scroll);
       if(vState.w>.5)alpha*=.61;
+      if(variant==17.){
+        float prong=exp(-19.*abs(dist-.31));
+        col=mix(c1,c2,sat(prong+tip));alpha=(prong*.94+tip+trail*.22)*(.63+.77*scroll);
+      }else if(variant==14.||variant==26.){
+        col=mix(c0*.22,c1,smoothstep(.12,.87,dist));
+        col+=c2*exp(-abs(dist-.58)*19.);
+        alpha=(1.-smoothstep(.48,.97,dist))*smoothstep(.12,.56,eddy);
+      }else if(variant==0.||variant==1.){
+        col=mix(c0*.38,c1*1.32,scroll)+c2*pow(max(0.,eddy),4.);
+        alpha*=.4+1.3*smoothstep(.29,.64,eddy);
+      }
     `:paint?`
       float plumes=grain(vec2(f*6.6-clock*2.21,p.y*18.+variant));
       float brush=abs(p.y+(grain(vec2(f*6.-clock,p.y*.31))-.5)*.49);

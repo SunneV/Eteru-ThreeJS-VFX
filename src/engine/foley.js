@@ -1,3 +1,4 @@
+import {onRoll,displayedCue} from './retime.js'
 import {contacts} from './events/index.js'
 import {poseRate} from './clock.js'
 
@@ -33,7 +34,7 @@ export function renderFoley(s,sampleRate=24000){
     }
   }
   if(c){
-    const launch=c.launch*duration,hit=c.hit*duration
+    const launch=onRoll(s,c.launch)*duration,hit=onRoll(s,c.hit)*duration
     const flight=hit-launch,rock=c.rig==='bolide'
     puff(launch*.12,launch*.88,.21,rock?27:185,rock?115:720,launch*.82,0,.4)
     puff(launch-.25,.57,.24,420,3600,.23,-.33,1.9)
@@ -43,7 +44,7 @@ export function renderFoley(s,sampleRate=24000){
   }
   const fps=poseRate(s)
   for(const event of events){
-    const t=fps?Math.ceil(duration*event.at*fps-1e-7)/fps:event.at*duration
+    const t=displayedCue(s,event.at,fps)*duration
     const power=min(1.42,event.power)*.9
     const pan=max(-1,min(1,(event.point?.[0]??event.x??0)*.24))
     const heavy=event.type==='blast'||event.type==='quake'

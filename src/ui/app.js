@@ -4,6 +4,8 @@ import {createRail} from './rail.js'
 import {bindPanels} from './panels.js'
 import {createJsIndex} from './jsIndex.js'
 import {createTimeline,loopedPosition} from './timeline.js'
+import {authoredScore} from '../catalog/score.js'
+import {displayedCue,inSource,onRoll,sourceSeconds,validTiming} from '../engine/retime.js'
 import {cameraCue} from '../engine/cameraClock.js'
 import {isFilm} from '../engine/look.js'
 import {createMonitor} from './monitor.js'
@@ -105,6 +107,7 @@ function parseState(data){
     for(const [key,allowed] of Object.entries(volleyFields))if(allowed.includes(data[key]))s[key]=data[key]
   }
   s.duration=durationFor(s)
+  if(data.phaseTiming&&validTiming(data.phaseTiming,authoredScore(s)))s.phaseTiming=data.phaseTiming
   return s
 }
 const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
@@ -127,6 +130,8 @@ const requestedId=Number(new URLSearchParams(typeof location==='undefined'?'':lo
 if(Number.isInteger(requestedId)&&effects[requestedId-1])state=defaultState(requestedId)
 if(requestedId){
   const params=new URLSearchParams(location.search),mode=params.get('mode')
+  const seed=params.get('seed')
+  if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)state.seed=Number(seed)
   if(state.kind==='bastion'&&['still','powered','raise','impact','break'].includes(mode)){
     state.shieldMode=mode;state.loop=state.repeat=!['break','raise'].includes(mode)
   }
@@ -143,7 +148,13 @@ function toast(message){
   n.hidden=false;n.textContent=message
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2500)
 }
-const timeline=createTimeline({hud,btn,esc,state:()=>state,seek:jumpTo,notify:toast,play:at=>{
+const timeline=createTimeline({hud,btn,esc,state:()=>state,seek:jumpTo,notify:toast,
+  retime(phaseTiming,at){
+    timeline.clear()
+    t=at;isPlaying=false
+    edit({phaseTiming})
+    stage.invalidate()
+  },play:at=>{
   t=at;now=0;isPlaying=true;stage.invalidate();syncHud()
 }})
 window.addEventListener('resize',()=>timeline.resize())
@@ -249,6 +260,7 @@ function edit(patch,keep=false){
   const before=state
   state=patch.id?patch:{...state,...patch}
   state.duration=durationFor(state)
+  if(state.phaseTiming&&!validTiming(state.phaseTiming,authoredScore(state)))state.phaseTiming=null
   saveChange(before);refresh(keep)
 }
 function selectEffect(id,keepVariant=false,fromRail=false){
@@ -335,8 +347,8 @@ function showPhases(){
   const span=lengthOf(),marks=activeMarks,takes=shotList(state)
   menu.innerHTML='<div class="paper menu phases"><div class="phaseHead"><b>Timeline</b><span>'+timecode(span)+'</span></div>'+
     marks.map(([v,label],i)=>btn('jump:'+i,'<span>'+esc(label)+'</span><b>'+markTime(span*v)+' – '+timecode(span*(marks[i+1]?.[0]??1))+'</b>',label,'flat'+(i===lastPhase?' on':''))).join('')+
-    (takes.length?'<div class="phaseHead"><b>Shots</b></div>'+takes.map(([a,label],i)=>btn('take:'+i,'<span>'+esc(label)+'</span><b>'+timecode(a*span)+'</b>',label,'flat')).join(''):'')+
-    (contacts(state).length?'<div class="hitList">'+contacts(state).map((e,i)=>btn('contact:'+i,'<span>'+eventLabel(e)+'</span><b>'+timecode(e.at*span)+'</b>',eventLabel(e),'flat')).join('')+'</div>':'')+
+    (takes.length?'<div class="phaseHead"><b>Shots</b></div>'+takes.map(([a,label],i)=>btn('take:'+i,'<span>'+esc(label)+'</span><b>'+timecode(onRoll(state,cameraCue(state,a))*span)+'</b>',label,'flat')).join(''):'')+
+    (contacts(state).length?'<div class="hitList">'+contacts(state).map((e,i)=>btn('contact:'+i,'<span>'+eventLabel(e)+'</span><b>'+timecode(displayedCue(state,e.at,poseRate(state))*span)+'</b>',eventLabel(e),'flat')).join('')+'</div>':'')+
     '<div class="row">'+btn('frameBack',icon('left')+'Frame','Previous frame','flat')+btn('frameNext','Frame'+icon('right'),'Next frame','flat')+'</div></div>'
   const el=menu.firstElementChild,box=$('#phaseName').getBoundingClientRect()
   el.style.left=Math.max(9,Math.min(innerWidth-el.offsetWidth-9,box.x+box.width/2-el.offsetWidth/2))+'px'
@@ -387,7 +399,7 @@ function rebuildTrack(){
 }
 function updateTrack(){
   const current=positionInCycle(),span=lengthOf()
-  if(state.kind==='volley')shotStatus(state,current,$('#shieldHealth'))
+  if(state.kind==='volley')shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
   lastPhase=activeMarks.findLastIndex(([p])=>p<=current/span)
   timeline.sync(state,current,span,isPlaying)
 }
@@ -494,7 +506,7 @@ function help(){
     ['Export','Save a Three.js module, a shader atlas, an image or a video. Save a JSON project to reuse the settings.']
   ]
   const shortcutGroups=[
-    ['Playback & Timeline',[['Space','Play / pause'],['R','Replay from start'],[', / .','Step frame'],['I / O','Set A–B points'],['P','Loop phase or range'],['T','Show / hide tracks']]],
+    ['Playback & Timeline',[['Space','Play / pause'],['R','Replay from start'],[', / .','Step frame'],['I / O','Set A–B points'],['P','Loop phase or range'],['T','Show / hide tracks'],['Drag divider','Retime effect phases']]],
     ['Library & Navigation',[['K','Effect library'],['J','JavaScript catalog'],['G','3D stills gallery'],['L','Random effect'],['←  →','Previous / next effect']]],
     ['Camera & Audio',[['Drag','Orbit camera'],['Scroll','Zoom in / out'],['0','Reset camera'],['C','Normal / Cinematic'],['M','Preview sound']]],
     ['Workspace',[['Ctrl Z / Y','Undo / Redo'],['H','Hide / show HUD'],['F','Fullscreen'],['?','About & shortcuts'],['Drag header','Move panel'],['Double-click header','Reset panel position']]]
@@ -601,6 +613,7 @@ function handle(action){
   switch(a){
     case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
       timeline.action(a);stage.invalidate();break
+    case 'resetTiming':timeline.clear();edit({phaseTiming:null});break
     case 'sound':{
       sound.toggle().then(enabled=>{
         if(panel==='camera')renderPanel()
@@ -620,15 +633,14 @@ function handle(action){
     case 'cue':{
       const fps=poseRate(state),event=state.cine?.[k]
       if(Number.isFinite(event)){
-        const cue=event*state.duration
-        jumpTo(((fps?Math.ceil(cue*fps-1e-7)/fps:cue)+.000001)/(state.rate*state.energy))
+        jumpTo(displayedCue(state,event,fps)*lengthOf()+.000001)
       }
       break
     }
     case 'take':{
       const take=shotList(state)[+k]
       if(take){
-        jumpTo(cameraCue(state,take[0])*lengthOf()+.00001)
+        jumpTo(onRoll(state,cameraCue(state,take[0]))*lengthOf()+.00001)
       }
       break
     }
@@ -653,16 +665,15 @@ function handle(action){
     case 'contact':{
       const event=contacts(state)[+k],rate=poseRate(state)
       if(!event)break
-      const local=rate?Math.ceil(event.at*state.duration*rate-1e-7)/rate:event.at*state.duration
-      jumpTo((local+.00001)/(state.energy*state.rate));break
+      jumpTo(displayedCue(state,event.at,rate)*lengthOf()+.00001);break
     }
     case 'random':selectEffect(nextID(state.id,1+Math.floor(Math.random()*(cards.length-1))));break
     case 'browse':case 'life':case 'series':case 'clearFilters':case 'filters':library.action(a,k);break
     case 'phases':showPhases();break
     case 'frameNext':case 'frameBack':jumpTo(positionInCycle()+(a==='frameNext'?1:-1)*frameStep());break
     case 'jump':{
-      const cue=activeMarks[+k][0]*state.duration, fps=poseRate(state)
-      jumpTo(((fps?Math.ceil(cue*fps-1e-7)/fps:cue)+.000001)/(state.energy*state.rate));break
+      const cue=inSource(state,activeMarks[+k][0])
+      jumpTo(displayedCue(state,cue,poseRate(state))*lengthOf()+.000001);break
     }
     case 'repeat':timeline.clear();t=positionInCycle();edit({repeat:!state.repeat});break
     case 'clearPool':stage.clearCache?.();stats();toast('Preview cache cleared');break
@@ -715,7 +726,7 @@ function handle(action){
     case 'in':stage.magnify(.84);break
     case 'out':stage.magnify(1/.84);break
     case 'set':edit(k==='style'?applyLook(state,v):k==='shot'?{shot:v,viewMode:v==='fixed'?'normal':'cinema'}:{[k]:v});break
-    case 'seed':edit({seed:Math.floor(Math.random()*999999)+1});break
+    case 'seed':t=0;isPlaying=true;edit({seed:Math.floor(Math.random()*999999)+1});break
     case 'air':edit({wind:+k});break
     case 'palette':edit({colors:[...palettes[+k]]});break
     case 'platform':edit({platform:!state.platform});break
@@ -755,7 +766,7 @@ editor.addEventListener('input',e=>{
   if(el.id==='electricID'){const id=+el.value;if(effects[id-1]?.kind==='electric')selectEffect(id,true);return}
   if(el.id==='studyClip'||el.id==='studyClipID'){
     const id=Number(el.value)
-    if(id>=4761&&id<=4784)selectEffect(id,true)
+    if((id>=4761&&id<=4784)||effects[id-1]?.kind==='breaker')selectEffect(id,true)
     return
   }
   if(el.id==='sequenceGroup'||el.id==='sequenceID'){
@@ -775,10 +786,12 @@ editor.addEventListener('input',e=>{
   if(!dragStart)dragStart=state
   if(key){
     const value=Number(el.value)
-    state={...state,[key]:value};if(key==='impactX'||key==='impactY')delete state.impactZ;state.duration=durationFor(state);$('#o-'+key).textContent=display(key)
+    state={...state,[key]:value};if(key==='impactX'||key==='impactY')delete state.impactZ;state.duration=durationFor(state)
+    if(state.phaseTiming&&!validTiming(state.phaseTiming,authoredScore(state)))state.phaseTiming=null
+    $('#o-'+key).textContent=display(key)
     el.style.setProperty('--pct',(value-Number(el.min))/(Number(el.max)-Number(el.min))*100+'%')
     if(key==='wind')editor.querySelectorAll('.seg').forEach(b=>b.classList.toggle('active',Number(b.dataset.act.split(':')[1])===value))
-    if(key==='rate'&&state.cine)editor.querySelectorAll('[data-cue]').forEach(n=>n.textContent=timecode(lengthOf()*state.cine[n.dataset.cue]))
+    if(key==='rate'&&state.cine)editor.querySelectorAll('[data-cue]').forEach(n=>n.textContent=timecode(lengthOf()*onRoll(state,state.cine[n.dataset.cue])))
     if($('.volleyBox .between span'))$('.volleyBox .between span').textContent=timecode(lengthOf())
     syncHud(true)
   }else{
@@ -789,7 +802,17 @@ editor.addEventListener('input',e=>{
   }
   dirty=true
 })
-editor.addEventListener('change',()=>{
+editor.addEventListener('change',e=>{
+  if(e.target.id==='variationSeed'){
+    const seed=Number(e.target.value)
+    if(e.target.value===''||!Number.isInteger(seed)||seed<0||seed>4294967295){
+      e.target.value=state.seed
+      toast('Use a whole number from 0 to 4294967295.')
+    }else if(seed!==state.seed){
+      t=0;isPlaying=true;edit({seed})
+    }
+    return
+  }
   if(dragStart){
     const refold=(dragStart.volume===0)!==(state.volume===0)
     saveChange(dragStart);dragStart=null;refresh(!refold)

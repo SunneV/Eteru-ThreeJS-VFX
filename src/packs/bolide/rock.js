@@ -61,6 +61,7 @@ export const stone=[
     rgb+=ink*(.38*outer+exp(-vein*6.)*.8)*hot+gold*(outer*outer*.81+core*2.)*hot*hot;
     rgb+=white*2.68*core*core*hot*hot;
     rgb+=mix(white,ink,.5)*pow(rim,2.)*(.65+heat*2.)+gold*ice*ice*(.31+heat*1.81);
+    rgb*=.13+.41*smoothstep(.21,.76,waves)+.23*rim;
     if(kind==3.){
       rgb=ink*.024+mix(gold,white,rim)*pow(rim,4.)*2.;
       rgb+=gold*pow(.5+.5*sin(p.z*15.+waves*6.+clock),6.)*.047;
@@ -138,7 +139,7 @@ export const plasma=[
       float fuel=max(0.,flow*.94+.22*channel-u*.69);
       float lum=(.81+channel*.44)*pow(fuel,2.);
       float tip=1.-smoothstep(.0,.18,u);
-      float wall=.027+.28*lum+.074*tip;
+      float wall=(.009+.31*lum+.018*tip)*(.46+.76*channel);
       val*=wall*(1.-smoothstep(.1,.99,u));
       col=ink*(.71+.72*channel)+gold*(1.5*lum+.44*tip)+white*(lum*lum+.78*tip*tip);
     }else if(role<8.){
@@ -146,7 +147,7 @@ export const plasma=[
       val*=exp(-v*v*4.)*(.54+l);
       col=gold*.78+white*(.22+l*l);
     }else{
-      val*=exp(-v*v*4.)*sat(sin(PI*u)*6.)*(1.-u)*(.27+.67*param.w);
+      val*=smoothstep(.23,.72,noise2(vec2(u*19.-clock*4.,param.w*21.)))*exp(-v*v*4.)*sat(sin(PI*u)*6.)*(1.-u)*(.27+.67*param.w);
       col=mix(white,gold,u*2.)+ink*.84+gold*1.31;
     }
     gl_FragColor=vec4(grade(col),val); FINAL

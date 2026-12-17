@@ -243,12 +243,21 @@ export function blade(group,r){
         p[1]+=taper*(jig+y*cos(f*4.*r+ph*6.))
         p[2]+=taper*y*sin(f*4.*r+ph*6.)
       }
-      if(brush)p[2]+=z
+      if(brush){
+        const teeth=sin(f*73+ph*31)+.44*sin(f*153+ph*6)
+        const curve=sin(f*tau+ph*9)
+        const depth=[.21,.49,.42,.94,.33,.23,.44,.73,.81,.56][accent]
+        p[2]+=z+taper*(depth*curve+.15*teeth*turb)
+        if(accent===4||accent===6||accent===1&&arcFlash)p[1]+=.12*teeth*taper*turb
+        if(accent===3||accent===8)p[1]+=.37*taper*curve
+      }
       const a=shape(fn(max(.0,f-.003))),b=shape(fn(min(1.,f+.003)))
       const x=b[0]-a[0],y=b[1]-a[1],zz=b[2]-a[2]
       const L=max(.00001,hypot(x,y,zz))
       const w=width*(role===3?1:real?.68:film?1:paint?1.22:1.31)
-      const scale=role===3?(1.-.91*f):pow(taper,ink?.73:paint?.86:.62)
+      const profile=[.94,.68,1.52,1.84,.93,.87,.61,1.11,1.74,1.26][accent]
+      const edge=1+.13*sin(f*41+ph*19)+.066*cos(f*87+ph)
+      const scale=role===3?(1.-.91*f):pow(taper,ink?.73:paint?.86:.62)*profile*edge
       const k0=lines.p.length/3
       for(let side of [-1,1]){
         lines.p.push(...p);lines.dir.push(x/L,y/L,zz/L);lines.uv.push(f,side)
@@ -432,6 +441,22 @@ export function blade(group,r){
       }
       if(mode==3.)a=step(.24,a)*(.83+.17*step(.61,a));
       if(role==5.)c+=hot*.78;
+      if(core>.5&&mode<2.5){
+        float nick=x+.24*(grainy-.5);
+        float wire=exp(-49.*abs(abs(nick)-.68))+.64*exp(-61.*abs(nick-.19));
+        float channel=smoothstep(.23,.81,abs(nick));
+        if(variant==3.||variant==8.||variant==9.){
+          c=mix(shade*.28,hue,channel)*(.61+grainy)+hot*(wire*1.76+tip*.34);
+          alpha*=.74+.26*grainy;
+        }else if(variant==2.){
+          c=mix(shade,hue,smoothstep(.19,.62,grainy))+hot*(.46*wire+tip);
+          alpha*=smoothstep(.21,.56,grainy+.16*(1.-band));
+        }else if(variant==4.||variant==6.){
+          alpha*=.42+.58*step(.39,grainy);c+=hot*wire*1.31;
+        }else{
+          c*=.53+.47*channel;c+=hot*wire;
+        }
+      }
       gl_FragColor=vec4(c*power,sat(a*alpha));END
     }`)
   // Three-dimensional chips spin about two axes until their first ground

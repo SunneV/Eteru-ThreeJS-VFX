@@ -56,7 +56,7 @@ const branches={
   collections,
   new:[...elementalPacks,...releases],
   bastion:[['bastion','Reactive shields'],['aureole','Light vaults'],['shield','Wards & armour']],
-  fluids:[['current','Ribbons & vortices'],['tide','Ocean'],['waterBase','Fluids & spells']],
+  fluids:[['current','Ribbons & vortices'],['breaker','Water impacts'],['tide','Ocean'],['waterBase','Fluids & spells']],
   fire:[['plasma','Spheres & plasma'],['hearth','Windblown flames'],['fireBase','Embers & lava']],
   electric:[['electric','Discharges'],['electricBase','Bolts & fields']],
   combined:[['volley','Shots and shields'],...releases.slice(2)]

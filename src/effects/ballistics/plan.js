@@ -82,6 +82,12 @@ function plan(s){
       y=2.67+(i%5-.5*(cols-1))*min(1.09,4.2/max(1,cols-1))
       x=-3.84+row*min(.89,2.3/rows);z=.43+row*.53
     }
+    // Keep launch and contact frames intact, varying the approach between them.
+    const spread=(random(16)-.5)*.81
+    hy+=spread;hz+=(random(17)-.5)*1.17
+    if(s.variant===17){wave+=.51;spin+=side*1.23}
+    if(s.variant===26){hy-=.64;hz+=side*1.03}
+    if(blades(s)){hy+=.52*side;hz+=1.17*sin(angle)}
     const p0=[x,y,z]
     const p1=[x+(end[0]-x)*.31,clamp(y+hy*lift,.34,6.6),z+hz]
     const p2=[end[0]-1.62,clamp(end[1]+.41*(y-end[1])+hy*.74*lift,.13,6.42),end[2]+.86+.25*hz]

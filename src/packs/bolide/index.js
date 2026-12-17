@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {headAt,flights,unit,family} from './motion.js'
+import {eruption} from '../../shared/eruption.js'
 import {corona} from './corona.js'
 import {skyPass} from './atmosphere.js'
 import {stone,plasma} from './rock.js'
@@ -73,7 +74,7 @@ export function bolide(group,s){
   const sky=draw('Orbital horizon',new T.PlaneGeometry(2,2),skyPass,-1)
   sky.onBeforeRender=(renderer,scene)=>{uniforms.showSky.value=scene.background===null&&scene.fog===null?0:1}
   const slot=paths.map((_,i)=>i),byBody=(base)=>instances(base,'body',1,slot)
-  const stoneMesh=draw('Ablating mantle',byBody(new T.IcosahedronGeometry(1,[17,12,8,5][lod])),stone,2,false,true)
+  const stoneMesh=draw('Ablating mantle',byBody(new T.IcosahedronGeometry(1,[17,12,8,5][lod])),stone,6,false,true)
   const streams=[],fronts=[]
   for(let i=0;i<n;i++){
     const main=i===0||type===2
@@ -107,10 +108,12 @@ export function bolide(group,s){
   particles(1560,'Ejecta',sparks,6)
   const burst=draw('Air glow',byBody(new T.PlaneGeometry(1,1)),glow,7,true)
   burst.material.depthTest=false
+  const blast=eruption(group,s)
   const launch=s.cine.launch,hit=s.cine.hit,lastHit=Math.max(...paths.map(p=>p.hit))
   return (t,wx=0,wz=0)=>{
     const p=t/s.duration
     uniforms.clock.value=t
+    blast(t-hit*s.duration,p)
     uniforms.phase.value=p
     uniforms.heat.value=T.MathUtils.smoothstep(p,launch-.04,launch+.18)
     uniforms.wind.value.set(wx,wz).multiplyScalar(uniforms.swirl.value)

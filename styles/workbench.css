@@ -159,6 +159,20 @@ body.noHud #panels{display:none}
 #score .slot{position:absolute;inset-block:0;padding:0 1px;display:block;min-width:1px;overflow:hidden;text-align:left;border-radius:4px;background:none;color:inherit}
 #score .slot span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:color-mix(in srgb,currentColor 11%,transparent);border:1px solid color-mix(in srgb,currentColor 18%,transparent);height:100%;line-height:calc(var(--laneH) - 2px);font-size:.733rem;padding:0 8px;border-radius:4px;font-weight:780}
 #score .slot:hover span{border-color:currentColor}
+#score #phaseReset{padding:0 3px;white-space:nowrap}
+.seedField{display:flex;align-items:center;gap:8px;min-width:0}
+#editor #variationSeed{width:124px;min-width:0;padding:5px 7px;font:inherit;font-size:.81rem;font-variant-numeric:tabular-nums;border-radius:6px}
+.cinematic #variationSeed{color-scheme:dark}
+#variationSeed:hover{border-color:var(--accent)}
+#score #phaseReset:disabled{opacity:1;cursor:default}
+#score #phaseReset:enabled{background:var(--veil);border-radius:4px}
+#score #effectsLane .phaseGrip{
+  position:absolute;z-index:2;inset-block:0;width:12px;min-width:0;padding:0;transform:translateX(-50%);
+  display:grid;place-items:center;touch-action:none;cursor:ew-resize;color:inherit;background:transparent
+}
+#score .phaseGrip::before{content:'';width:4px;height:53%;border-inline:1px solid currentColor;opacity:.73}
+#score #effectsLane .phaseGrip:is(:focus-visible,:hover,.moving){background:var(--c-action);color:var(--paper);border-radius:3px}
+#score .phaseGrip.moving::after{content:attr(data-value);position:absolute;bottom:100%;padding:3px 6px;white-space:nowrap;color:var(--paper);background:var(--c-action);font-size:11px;border-radius:4px}
 #score .slot[aria-current] span{border-color:currentColor;background:linear-gradient(90deg,color-mix(in srgb,currentColor 33%,transparent) 0 var(--played),color-mix(in srgb,currentColor 17%,transparent) var(--played));font-weight:920}
 #score .slot[aria-current] span::before{content:'';display:inline-block;width:5px;height:5px;background:currentColor;border-radius:50%;margin:0 7px 2px 0;box-shadow:0 0 6px currentColor}
 #score #hitLane{position:relative;background:var(--track-bg);border-radius:3px}

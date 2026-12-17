@@ -86,7 +86,7 @@ export const glow=[
     float d=length(p),age=shape.z;
     vec3 col;
     if(age<0.){
-      float intensity=.24*exp(-5.*d*d)+.18*exp(-abs(d-.52)*7.);
+      float intensity=.056*exp(-5.*d*d)+.088*exp(-abs(d-.52)*7.);
       col=(ink*.72+gold*.79)*intensity*(.28+1.91*heat)*shape.w;
       if(kind==3.)col*=smoothstep(.38,.51,d);
     }else{

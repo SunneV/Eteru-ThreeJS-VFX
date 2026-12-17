@@ -49,7 +49,7 @@ export const sheet=[
       vec2 flow=vec2(8.7*x,y*1.59)+vec2(0.,sheet.w*4.8+seed)+advect;
       if(drop||crown)flow=point.xz*1.4+vec2(.82,-.24)*point.y+advect;
       if(bowl){
-        vec2 st=dir(4.62*y+(sink==1.?-beat:beat));
+        vec2 st=mode==0.?dir(orbit.y*(5.6*y-beat)):dir(4.62*y+(sink==1.?-beat:beat));
         flow=mat2(st,vec2(-st.y,st.x))*point.xz*1.16+.053*advect;
       }
       // Stretch the short-wave perturbations along the streamlines. A
@@ -132,7 +132,8 @@ export const sheet=[
       float transmission=.48+.22*h+.29*foam+.21*fresnel+.13*rim;
       if(crown)transmission+=.17;
       if(drop){
-        float center=length(vec2(point.x,point.y-(2.58-1.08*surge.z)));
+        float centerY=mode==0.?mix(.55,2.58,surge.w)-1.12*surge.z:2.58-1.08*surge.z;
+        float center=length(vec2(point.x,point.y-centerY));
         color+=white*(.26*exp(-2.87*center)+.21*fresnel);
         transmission+=.14;
       }
@@ -142,6 +143,26 @@ export const sheet=[
         transmission=.94;
         color=mix(deep*.036,color*.61,depth);
         color+=white*depth*(.08*filigree+.09*crest);
+      }
+      if(mode==0.||mode>=6.){
+        float depthFade=smoothstep(.13,1.17,point.y);
+        float network=exp(-31.*abs(h-.44+.093*mid.g));
+        color*=.62+.31*depthFade+.21*sky;
+        color+=sea*(.36+.44*network)*transmission;
+        color+=white*(.19*network+.12*spec+.24*lace)*depthFade;
+        transmission+=.15;
+        if(mode==0.&&family==0.){
+          float silk=exp(-19.*abs(v-.47+.24*sin(9.*x+beat*2.)+.19*waves));
+          vec3 gleam=sheet.w>.5?vec3(1.,.38,.048):sea;
+          float tip=smoothstep(.15,.83,x);
+          color=mix(color,gleam*(1.32+.56*crest),.38*tip*silk);
+          color+=gleam*(.071+.94*silk)*tip;
+        }
+        if(mode==0.&&bowl){
+          float eyeDepth=smoothstep(.0,.27,y);
+          color=mix(deep*.024,color*(.46+.33*y),eyeDepth);
+          transmission=1.;
+        }
       }
       if(look==2.)color+=white*(.18*filigree+.11*lace);
       if(look==3.){
@@ -163,7 +184,7 @@ export const strands=[
       float layer=pick.w;
       float side=step(.5,pick.x);
       float v=mix(.069,.93,side)+.042*sin(21.*u+beat*2.+pick.y*TAU);
-      float arm=family==1.?floor(pick.z*3.):0.;
+      float arm=family==1.?floor(pick.z*3.):mode==0.?floor(pick.z*2.):0.;
       vec3 p=currentAt(family,u,v,layer,arm);
       p.y+=.14*pick.y*sin(PI*u);
       p.xz+=.144*pick.z*dir(beat+u*11.+pick.x*TAU);

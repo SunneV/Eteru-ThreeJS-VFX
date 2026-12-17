@@ -9,7 +9,7 @@ function register(kinds,labels){
   for(const kind of kinds.split(' '))families.set(kind,labels)
 }
 register('kiln flame burst inferno pyre sparks',['Flame spread','Flame height','Embers and sparks','Convection'])
-register('waterfall fountain splash ripple wave current tide',['Water spread','Crest height','Spray and foam','Choppiness'])
+register('waterfall fountain splash ripple wave current breaker tide',['Water spread','Crest height','Spray and foam','Choppiness'])
 register('plumes smoke mist dust',['Plume width','Plume height','Plume density','Eddies'])
 register('orb storm snow rain wind leaves mist stars motes fireflies',['Field width','Field height','Particle density','Drift'])
 register('vortex elemental cataclysm',['Vortex diameter','Column height','Particle density','Eddies'])
@@ -30,7 +30,7 @@ export function paramsContent(s,{range,optionsList,btn,icon,esc,undoRedo}){
     '<p class="hint">Orbit the effect to see the separation between light layers.</p>'):''
   const motion=staticField?'':section('motion','Motion and emission',
     range('rate')+(['bastion','shield'].includes(s.kind)?'':labeled('density',2)+labeled('turbulence',3))+cadencePicker(s,optionsList))
-  const roll=staticField||s.kind==='volley'?'':btn('seed',icon('dice')+'New variation','Reseed particle layout','action')+
-    '<div class="row between">'+undoRedo[0]+'<span class="small">Seed '+esc(s.seed)+'</span>'+undoRedo[1]+'</div>'
+  const roll=staticField?'':btn('seed',icon('dice')+'New variation','Change the seed and replay','action')+
+    '<div class="row between">'+undoRedo[0]+'<label class="small seedField">Seed <input class="inp" type="number" id="variationSeed" min="0" max="4294967295" step="1" value="'+esc(s.seed)+'"></label>'+undoRedo[1]+'</div>'
   return pose+atmosphere+motion+roll
 }

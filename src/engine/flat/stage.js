@@ -1,3 +1,4 @@
+import {sourceSeconds} from '../retime.js'
 import {drawElectric} from '../../packs/electric/index.js'
 import {geometryStyle} from '../look.js'
 import {drawStudy} from './studies.js'
@@ -117,6 +118,7 @@ export function createFlatStage(canvas,initial){
     canvas.height=Math.max(1,Math.round(canvas.clientHeight*ratio));dirty=true
   }
   function render(ctx,seconds,alpha){
+    seconds=sourceSeconds(s,seconds)
     const w=ctx.canvas.width,h=ctx.canvas.height,unit=min(h/8.98,w/8.78)*scale
     const elapsed=max(0,seconds*s.energy*s.rate),live=s.repeat?elapsed%s.duration:min(s.duration,elapsed)
     const rigid=s.shieldMode==='still'
@@ -172,7 +174,7 @@ export function createFlatStage(canvas,initial){
     ctx.scale(unitView*movement.zoom,-unitView*movement.zoom)
     if(frame)ctx.translate(-frame.aim[0]*s.size*s.scale,-s.height-frame.aim[1]*s.size*s.scale)
     else ctx.translate(0,-2.68)
-    const p=t/s.duration,opacity=s.loop?1:max(0,min(1,p*22,(1-p)*9))
+    const p=t/s.duration,opacity=s.loop||(s.id===4767&&s.repeat)?1:max(0,min(1,p*22,(1-p)*9))
     ctx.globalAlpha=opacity
     if(!alpha&&s.mood!=='none'){
       ctx.save();ctx.scale(1,.27);ctx.globalCompositeOperation='lighter'
@@ -197,6 +199,7 @@ export function createFlatStage(canvas,initial){
       const r=kind===s.kind?params:{...params,kind,density:params.density*.45}
       ctx.save()
       if(kind==='aureole'||kind==='current'||kind==='kiln')drawStudy(ctx,r,t,wx,wz)
+      else if(kind==='breaker')drawStudy(ctx,{...r,kind:'current'},t,wx,wz)
       else if(kind==='electric')drawElectric(ctx,r,t,wx,wz)
       else if(kind==='judgment')drawJudgment(ctx,r,t,wx,wz)
       else if(kind==='bolide')drawBolide(ctx,r,t,wx,wz,alpha)
@@ -238,6 +241,7 @@ export function createFlatStage(canvas,initial){
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas)
   resize();configure(initial)
   function pickShield(u,v,seconds){
+    seconds=sourceSeconds(s,seconds)
     const w=canvas.width,h=canvas.height,unit=min(h/8.98,w/8.78)*scale
     const m=motionAt(s,seconds),frame=frameAt(s,seconds)
     // Invert the same composed camera, view scale and bank used by render().

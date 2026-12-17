@@ -23,7 +23,8 @@ test('release metadata and local copies of the Three.js files agree',async()=>{
     ['three.LICENSE.txt','LICENSE'],['OrbitControls.js','examples/jsm/controls/OrbitControls.js'],
     ['three.core.min.js','build/three.core.min.js'],['three.module.min.js','build/three.module.min.js']
   ]){
-    const same=(await read('vendor/'+local))===(await read('node_modules/three/'+upstream))
+    // A Windows checkout may use CRLF while the npm tarball keeps LF.
+    const same=(await read('vendor/'+local)).replaceAll('\r\n','\n')===(await read('node_modules/three/'+upstream)).replaceAll('\r\n','\n')
     assert.ok(same,'Review changed vendor file '+local)
   }
   const notice=await read('NOTICE')

@@ -24,11 +24,18 @@ export const spray=[
         vec2 vec=dir(a);
         float amp=.24+sq(b)*(2.3+1.85*second+step(4.5,mode));
         p=vec3(vec.x*outward,.11+leap*amp,vec.y*outward);
+        if(mode==0.||mode>=6.){
+          p.y*=1.04+.26*sin(a*3.+seed)+.26*second;
+          if(second>.5){
+            if(mode==6.||mode==8.)p.xz*=.56;
+            if(mode==7.||mode==9.)p.x+=leap*1.79;
+          }else if(mode==0.)p.xz*=1.-.61*smoothstep(.22,.56,ageS);
+        }
         velocity=vec3(vec.x,amp*(1.-2.*age),vec.y);
       }else{
         float u=pick.x,layer=step(.84,f);
         float v=mix(.064,.93,step(.5,b))+.06*(f-.5);
-        float arm=family==1.?floor(f*3.):0.;
+        float arm=family==1.?floor(f*3.):mode==0.&&family==0.?floor(f*2.):0.;
         if(family==2.)v=.12+.88*b;
         p=currentAt(family,u,v,layer,arm);
         vec3 along=currentAt(family,u+.007,v,layer,arm)-p;
@@ -122,7 +129,8 @@ export const halo=[
   `
     varying vec2 delta;
     void main(){
-      vec4 mv=modelViewMatrix*vec4(0.,mix(2.58-1.08*surge.z,.43,smoothstep(-.037,.0,surge.x)),0.,1.);
+      float height=mode==0.?mix(.55,2.58,surge.w)-1.12*surge.z:2.58-1.08*surge.z;
+      vec4 mv=modelViewMatrix*vec4(0.,mix(height,.43,smoothstep(-.037,.0,surge.x)),0.,1.);
       mv.xy+=position.xy*vec2(6.6,4.2)*length(modelViewMatrix[0].xyz);
       delta=position.xy*vec2(1.57,1.);
       gl_Position=projectionMatrix*mv;
@@ -136,7 +144,7 @@ export const halo=[
       float flare=.41*exp(-260.*abs(delta.y)-2.9*abs(delta.x))*fade(.47,1.47,abs(delta.x));
       float beam=exp(-92.*abs(delta.x)-8.*abs(delta.y));
       float flash=step(0.,surge.x)*exp(-surge.x*12.)+step(0.,surge.y)*exp(-surge.y*9.);
-      float gleam=core+glow+.57*flare+.21*beam+flash*.72*fade(0.,.97,d);
+      float gleam=core+glow+.57*flare+.21*beam+flash*.36*fade(0.,.79,d);
       gl_FragColor=vec4(white*lumens*3.,gleam*fade(.67,1.,d)/3.);
       FINAL
     }`

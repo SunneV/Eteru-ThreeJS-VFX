@@ -26,7 +26,11 @@ export const common=`
     return col;
   }
 `
+import {tracks} from './breakers.js'
+import {heart} from './heart.js'
 export const field=`
+  ${tracks}
+  ${heart}
   // 0 sweep / 1 spiral / 2 tear / 3 primary crown / 4 secondary jets.
   // PARAM: along the stream, transversely across it, layer and arm number.
   vec3 currentAt(float family,float u,float v,float layer,float arm){
@@ -36,8 +40,10 @@ export const field=`
     float wave=.085*fold+.055*sin(7.*TAU*u-beat*7.+h);
     float wobble=sin(u*8.6+beat*2.+arm*2.15);
     float trace=layer*endWeight;
-    vec3 p;
-    if(family==0.){
+    vec3 p=vec3(0.);
+    if(mode==0.&&family<3.)p=tide(family,u,v,layer,arm);
+    else if(mode>=6.&&family==1.)p=breaker(u,v,arm,layer);
+    else if(family==0.){
       // A stream can bank around either axis. Rotating the cross section
       // exposes the transparent body between the thicker rolls of foam.
       float a=orbit.x+(u-.5)*orbit.w+.036*fold+.055*trace;
@@ -111,6 +117,11 @@ export const field=`
       float age=max(0.,second?surge.y:surge.x);
       float summit=mode==5.?1.:0.;
       float points=second?mix(4.,6.,summit):11.;
+      if(mode==0.&&second)age*=.84;
+      if(mode==0.||mode>=6.){
+        points+=floor(5.*fract(seed*7.26))-2.;
+        a+=.14*sin(a*3.+seed)+.057*cos(11.*a+seed*3.)+seed;
+      }
       float spout=pow(sat(.5+.5*cos(a*points+PI+.17*sin(3.*a))),second?4.7:2.1);
       float storm=sin(7.*a+2.1)+.52*cos(19.*a+.4)+.26*sin(37.*a-3.);
       float flight=sat(age*(second?.85:1.13)/(.64+.36*spout+.074*storm+.31*summit));
@@ -128,6 +139,22 @@ export const field=`
       float bend=.114*curl*sin(3.*a-.61)*v+.027*wavelet*arc;
       vec2 q=dir(a+bend)*(radius+.095*wavelet*arc);
       q+=breeze*.033*arc*v;
+      if(mode==0.||mode>=6.){
+        float skew=sin(a*3.+seed);
+        if(second){
+          float fan=mode==7.||mode==9.?1.:0.;
+          float column=mode==6.||mode==8.?1.:0.;
+          float back=mode==0.?1.-smoothstep(.0,.32,age):0.;
+          q*=mix(1.-.72*back,.46,column);
+          if(mode==0.){
+            q=mat2(dir(.86*age*v),dir(PI*.5+.86*age*v))*q;
+            y*=1.14+.26*cos(a*2.+seed);
+          }
+          q.y*=1.-.51*fan;
+          q.x+=arc*(fan*1.76+v*skew*.57);
+          y*=1.24+.32*skew+.37*column;
+        }else if(mode==0.)q*=1.-.61*smoothstep(.22,.56,age);
+      }
       p=vec3(q.x,.06+y*(v+.18*sin(PI*v))+.12*wavelet*v*arc-.18*tip*tip*curl,q.y);
     }
     // A small displacement feeds both the soft silhouette and the glints.

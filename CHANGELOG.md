@@ -2,6 +2,13 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.3] - 2026-12-18
+
+- Rebuilt Heart of the Tide as a continuous shot. Two koi pull ribbons out of a whirlpool, wrap a pearl and dive. The returning wave feeds the same whirlpool in repeat mode.
+- Added eight Water Impacts (#4805–4812), bringing the library to 4,812 effects.
+- Added editable phase dividers, undo, reset, a theme-aware Seed field and project persistence. Preview timing carries over to the Three.js module and baked exports.
+- Updated relics, collisions, meteor strikes, swords and projectile trails. Added contact shadows, settling fragments and turbulent pressure fronts.
+
 ## [2026.12.2] - 2026-12-17
 
 ### Fixed

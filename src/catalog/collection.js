@@ -26,6 +26,12 @@ for(const e of effects){
   // Leave the layer stack available for optional user-added overlays.
   if(e.kind==='steps'||[168,607,803].includes(e.id))e.mods=[]
   if([4,155].includes(e.id))e.mods=e.mods.filter(m=>m!=='shards')
+  if(e.id===543){
+    e.mods=['bolt']
+    e.colors=['#0e184b','#4270ff','#ddfbff']
+    e.name='Two electric masses squeeze into a single flash and release a spray of charged fragments.'
+    e.phases=[[0,'Gather'],[.21,'Approach'],[.48,'Contact'],[.62,'Separation'],[.83,'Decay']]
+  }
   if([151,152,155,156].includes(e.id))e.mods=e.mods.filter(m=>m!=='smoke')
   if(e.kind==='flame'&&![405,420].includes(e.id))e.mods=e.mods.filter(k=>k!=='smoke'&&k!=='sparks')
   if(e.loop&&(e.kind==='shield'||[199,611,809].includes(e.id)))e.shieldMode='still'

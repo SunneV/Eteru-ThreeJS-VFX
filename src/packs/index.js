@@ -1,3 +1,4 @@
+import {breakerCatalog} from './current/breakers.js'
 import {electric,electricCatalog} from './electric/index.js'
 import {kiln,kilnCatalog} from './kiln/index.js'
 import {current,currentCatalog} from './current/index.js'
@@ -63,6 +64,7 @@ export const packs=[
   {kind:'aureole',label:'Light Vaults',catalog:aureoleCatalog,render:aureole},
   {kind:'current',label:'Water Choreography',catalog:currentCatalog,render:current},
   {kind:'kiln',label:'Living Fire',catalog:kilnCatalog,render:kiln},
-  {kind:'electric',label:'Electricity',catalog:electricCatalog,render:electric}
+  {kind:'electric',label:'Electricity',catalog:electricCatalog,render:electric},
+  {kind:'breaker',label:'Water Impacts',catalog:breakerCatalog,render:current}
 ]
 export const packRenderers=Object.fromEntries(packs.map(p=>[p.kind,p.render]))

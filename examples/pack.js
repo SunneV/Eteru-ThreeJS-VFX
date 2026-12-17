@@ -6,11 +6,11 @@ import * as T from 'three'
 // import {fireweed, fireweedCatalog} from './fireweed/index.js'
 // packs.push({kind: 'fireweed', label: 'Fireweed', catalog: fireweedCatalog, render: fireweed})
 //
-// The first expansion after the built-in release starts at ID 4805 and category 59.
+// The first expansion after the built-in release starts at ID 4813 and category 60.
 // For additional custom packs, increment from the next unused ID and category index.
 export function fireweedCatalog() {
   return [{
-    id: 4805, cat: 59, kind: 'fireweed', variant: 0,
+    id: 4813, cat: 60, kind: 'fireweed', variant: 0,
     short: 'Dusk Seeds',
     name: 'Two streams of seeds converge above the ground and scatter on the wind.',
     inspiration: 'Originals', element: 'Nature', scaleTag: 'medium',

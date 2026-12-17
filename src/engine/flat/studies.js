@@ -184,31 +184,66 @@ export function drawStudy(ctx,s,t,wx,wz){
       const u=fract(i/7+phase/PI),q=.86+3.46*u
       ring(0,.02,q,q*.21,0,hot,.014,.32*sin(PI*u))
     }
-    if(k===0||k===1||k===4){
-      const arch=k===0?pulse(t,0,.37,4.26,4.87):1
-      const tilt=k===0?ramp(t,.1,1.8):1
-      const sweep=k===0?2.84+2.01*ramp(t,2.5,4.32):4.58
-      const angle=k===0?mix(-1.48,PI*.5,ramp(t,.1,3.61)):PI*.5+.32*sin(phase)
-      for(let j=0;j<(k===1?2:1);j++)stream((u,h)=>{
+    if(k>=6){
+      const open=pulse(p,0,s.cine.launch,s.cine.hit,s.cine.wave+.11)
+      for(let j=-1;j<=1;j++)stream((u,h)=>{
+        const wave=sin(u*PI),x=(u-.5)*7.3,a=turn*u+t*1.6+j*2.09
+        if(k===6)return [3.39*u*cos(a)+h,.32+wave*(1.71+h)]
+        if(k===7)return [x+.57*sin(a),.12+wave*(4.32+h)+j*.34]
+        if(k===8||k===13)return [2*j+h+cos(a)*u,.13+u*(1+.28*j+3.1*ramp(age,0,.4))]
+        if(k===9)return [x,.19+wave*(3.28+h)+j*x*.39]
+        if(k===10)return [2.41*u*cos(a)+h,2.52+2.42*u*sin(a)]
+        if(k===11)return [x,h+2.25+1.85*sin(u*51+j)]
+        return [x,2.3+wave*1.29+sin(a)*.38+h]
+      },open,.82)
+    }
+    if(k===0){
+      const hand=cos(((s.seed??s.id)%239)*.063*8.21)<0?-1:1
+      const strength=1-pulse(t,6.91,7.56,8.18,9.52)
+      const sink=pulse(t,6.69,7.49,7.81,9.49)
+      for(const side of [-1,1]){
+        function wake(u,h){
+          const past=t-(1-u)*1.71
+          const a=hand*3*turn*past/s.duration
+          const climb=pulse(past+.18*side,1.13,3.54,3.64,5.36)
+          const lock=pulse(past,3.71,6.53,7.08,8.63)
+          const r=side*(2.84-.5*climb-1.3*lock+h)
+          const y=.58+3.36*climb+2.01*lock+.63*side*cos(a)*(climb+lock)
+          return [r*cos(a)*(1-.82*sink),(.14+(.26*r*sin(a)+y+h)*ramp(u,0,.49))*(1-.96*sink)]
+        }
+        stream(wake,strength,.93)
+        const [x,y]=wake(1,0)
+        glow(x,y,.49,.32,side>0?'#ffbf74':hot,.76*strength)
+      }
+    }
+    if(k===1||k===4){
+      const sweep=4.58,angle=PI*.5+.32*sin(phase)
+      for(let j=0;j<(k===4?1:2);j++)stream((u,h)=>{
         const a=angle+(u-.5)*sweep+.04*sin(phase*3+9*u)
         if(k===4){
           const b=u*turn+phase
           return [sin(b)+2*sin(2*b)+h,2.51+1.53*sin(3*b)+.37*cos(2*b)+h*.62]
         }
         const q=2.81+h+.093*cos(a*7+phase*4)+(k===1?.26*sin(20*u+phase*2+PI*j):0)
-        return [q*cos(a),.84+1.34*tilt+q*sin(a)*(.34+.66*tilt)+h*.25]
+        return [q*cos(a),2.18+q*sin(a)+h*.25]
       },arch,k===1?.74:1.04)
     }
     if(k===0||k===2||k===3){
-      const form=k===2?0:ramp(age,-1.59,-.41)
-      const whirl=k===2?1:k===3?1-form:pulse(t,4.35,4.89,6.12,6.91)
+      const form=k===2?0:k===0?ramp(age,-2.41,-.79):ramp(age,-1.59,-.41)
+      const whirl=k===0?1-.38*pulse(t,1.25,3.62,6.9,8.97):1-form
       for(let j=0;j<3;j++)stream((u,h)=>{
-        const a=j*turn/3+phase*3-u*5.8+h*.13
+        let a=j*turn/3+phase*3-u*5.8+h*.13
+        if(k===0){
+          a*=cos(((s.seed??s.id)%239)*.063*8.21)<0?-1:1
+          const r=(.24+u*3.94+h*.38)*(1-.37*pulse(t,4.11,6.53,7.02,7.63))
+          return [r*cos(a),.31+.24*r*sin(a)+sin(PI*u)*(.29+h)]
+        }
         const q=(.18+u*3.94+h*.38)*(1-.73*form)
         return [q*cos(a),.27+q*.38*sin(a)+sin(PI*u)*(.61+form*2.15+h)+h*.34]
       },whirl,.91)
       if(form>0&&age<0){
-        const fall=ramp(age,-.33,0)**2,y=2.58-2.17*fall
+        const fall=k===0?max(0,1+age/.41)**2:ramp(age,-.33,0)**2
+        const y=(k===0?mix(.55,2.58,form):2.58)-2.17*fall
         ctx.save();ctx.translate(0,y);ctx.scale(form*(1-.21*fall),form*(1+.18*fall))
         ctx.beginPath();ctx.moveTo(0,1.61)
         ctx.bezierCurveTo(-.32,1.02,-1.74,-1.33,0,-1.38)

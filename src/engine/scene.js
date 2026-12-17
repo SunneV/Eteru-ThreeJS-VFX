@@ -1,3 +1,4 @@
+import {sourceSeconds} from './retime.js'
 import {previewCache} from './cache.js'
 import {sampleTime} from './clock.js'
 import {isFilm,isToon} from './look.js'
@@ -81,7 +82,7 @@ export function createStage(canvas,initial) {
     mood=m;renderer.shadowMap.needsUpdate=true
   }
   function configure(s) {
-    const {wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
+    const {phaseTiming,wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
     const needsClose=s.kind==='tracks'||s.kind==='steps'
     const newPerspective=needsClose!==nearView||cinematic!==isFilm(s.style)
     nearView=needsClose
@@ -94,7 +95,7 @@ export function createStage(canvas,initial) {
     recipe.quality=q
     const key=JSON.stringify(recipe)
     if(!fx||key!==prev) {
-      const replacement=cache.take(key)||createVFX({...s,lod:lod==='auto'?lodForDistance(controls.getDistance()):Number(lod)})
+      const replacement=cache.take(key)||createVFX({...s,phaseTiming:null,lod:lod==='auto'?lodForDistance(controls.getDistance()):Number(lod)})
       if(fx)cache.put(prev,fx,lastSeries)
       lastSeries=s.id+'-'+style
       fx=replacement;scene.add(fx.group)
@@ -204,7 +205,8 @@ export function createStage(canvas,initial) {
         elapsed=0;frames=0
       }
     }
-    step(t);drawScene(t);changed=false
+    const at=sourceSeconds(settings,t)
+    step(at);drawScene(at);changed=false
   }
   // Frame sequences allocate the render targets once, not once per tile.
   // Read frame() before the next animation frame. close() restores the editor.
@@ -230,7 +232,8 @@ export function createStage(canvas,initial) {
       renderer.setPixelRatio(1);renderer.setSize(width,height,false)
       return {frame(t){
         if(!baking)throw Error('Capture has closed')
-        step(t);drawScene(t,transparent)
+        const at=sourceSeconds(settings,t)
+        step(at);drawScene(at,transparent)
         return canvas
       },close}
     }catch(error){close();throw error}
@@ -262,7 +265,7 @@ export function createStage(canvas,initial) {
     return {lod:fx.lod,instances,meshes,distance:controls.getDistance(),cache:cache.stats()}
   }
   function pickShield(x,y,t){
-    return direct(settings,t,controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
+    return direct(settings,sourceSeconds(settings,t),controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
   }
   return {beginCapture,clearCache:cache.clear,pickShield,configure,draw,reset,stats,magnify,capture,azimuth:()=>controls.getAzimuthalAngle(),invalidate:()=>changed=true}
 }

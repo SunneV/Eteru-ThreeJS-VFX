@@ -30,7 +30,7 @@ export function shotControls(s,{range,optionsList,btn,icon,span}){
     picker('arrow','Arrow profile')+range('count')+picker('formation','Launch formation',patternNames)+buttons+'</div>'+
     section('destination','Target and shield',targeting)+
     section('timing','Flight and timing',picker('cadenceMode','Volley rhythm')+range('interval')+
-      range('flightSpeed')+(guided(s)?range('lob'):'')+btn('seed',icon('dice')+'Shuffle launch','Shuffle launch','action'),false)+
+      range('flightSpeed')+(guided(s)?range('lob'):''),false)+
     (hasTarget(s)?section('weakness','Durability',['damagePerHit','woundRadius','healing'].map(range).join('')):'')
 }
 export function shotStatus(s,t,host){

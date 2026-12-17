@@ -30,7 +30,7 @@ export const emit=`
       loc.y=.22+.72*smoothstep(.0,.19,tt);
       extent=vec2(8.67,7.44)*(.35+.91*smoothstep(.0,.41,tt));
       if(k==3.)extent*=.77;
-      alpha=step(0.,tt)*(1.-smoothstep(.03,1.27,tt));
+      alpha=.49*step(0.,tt)*(1.-smoothstep(.03,.91,tt));
     }else if(k==4.){
       // Dust coalescing among the engraved rings.
       float u=fract(q+zt*(.23+.46*b));
