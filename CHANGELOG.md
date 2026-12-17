@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
+
+## [2026.12.1] - 2026-12-17
+
+Initial public release of **Eteru-ThreeJS-VFX** (Three.js r180 / WebGL 2).
+
+### Added
+- **4,804 deterministic procedural 3D VFX presets** across **59** categories, **14** elemental schools (`Earth`, `Water`, `Ice`, `Nature`, `Fire`, `Blood`, `Poison`, `Air`, `Shadow`, `Metal`, `Lightning`, `Light`, `Cosmos`, `Arcane`), and **18** themed collections (`3,276` grouped cards).
+- **5-pillar English Effect Library** (`Browse`, `Collections`, `Combat & Defense`, `Magic & Space`, `Elements & World`) with instant `#ID` lookup, element/scale/contact filters, thematic shelves, and before-and-after 3D stills.
+- **Interactive multi-track timeline** (`Effect`, `Camera`, `Contact`) with backward/forward frame scrubbing, A–B range looping, cadence control (`Native`, stepped fps, `Auto`), and camera storyboards.
+- **6 render styles**: `Cinematic`, `Natural`, `Stylized`, `Ink & Glow`, `Cartoon · Smooth`, and `Cartoon · Stepped` (15 fps stepped look with independent smooth camera).
+- **Export & integration suite**:
+  - Three.js ESM modules (`.mjs`) with `createEffect()` and deterministic `.update(time, windX, windZ)`.
+  - JavaScript catalog index export (`Eteru-ThreeJS-VFX-effects.js`) using English keys (`name`, `type`, `description`, `playback`, `durationSeconds`).
+  - Engine shader baking (`.zip`) for **Bevy** (`.wgsl`), **Godot 4** (`.gdshader`), **Unity URP** (`.shader`), and **Unreal Engine** (`.hlsl`).
+  - Animated GIF, WebM recording, PNG still, transparent PNG (`-alpha.png`), 4×4 sprite sheet, portable JSON project (`eteru-threejs-vfx-v1`), and offline source archive builder (`npm run build`).
+- **Quick-start launchers** (`run.bat` and `run.sh`), a local HTTP server (`scripts/serve.mjs`) and automated tests covering geometry across all 4,804 presets, UI interactions, GIF encoding, JS export and licenses.
+- **Full-window generator** with draggable settings and effect panels, compact playback and expandable tracks (`T`).
+- **Creator links** with a single SunneV signature and X, YouTube and GitHub icons in the preview and **About & Shortcuts** (`?`).
+- **Documentation & Showcase**: [README.md](README.md), [docs/SHOWCASE.md](docs/SHOWCASE.md) (3×3 spell GIF gallery, side-by-side 6-style comparisons, stage lighting tests, timeline progression, and full UI tour), and [docs/EXTENDING.md](docs/EXTENDING.md).

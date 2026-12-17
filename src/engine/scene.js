@@ -1,0 +1,268 @@
+import {previewCache} from './cache.js'
+import {sampleTime} from './clock.js'
+import {isFilm,isToon} from './look.js'
+import {makeFloor} from './soundstage.js'
+import {lightAt} from './storyboard.js'
+import {hitSurface} from './picking.js'
+import {createDirector} from './director.js'
+import * as T from 'three'
+import {OrbitControls} from '../../vendor/OrbitControls.js'
+import {makeHighlands} from './highlands.js'
+import {createFilm} from './film.js'
+import {makeWorld} from './world.js'
+import {makeDais} from './dais.js'
+import {createVFX,windAt,lodForDistance} from './engine.js'
+
+export function createStage(canvas,initial) {
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
+  renderer.setClearColor(0,0)
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFShadowMap
+  renderer.shadowMap.autoUpdate=false
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,95)
+  const direct=createDirector(camera)
+  const controls=new OrbitControls(camera,canvas)
+  controls.enablePan=false
+  controls.minPolarAngle=.15;controls.maxPolarAngle=Math.PI*.482
+  controls.minDistance=5.1;controls.maxDistance=30
+  controls.enableDamping=true;controls.dampingFactor=.15
+  controls.zoomSpeed=.84
+  const sun=new T.DirectionalLight(0xffedcf,2.1)
+  sun.position.set(-5,10,5);sun.castShadow=true
+  Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:34})
+  sun.shadow.mapSize.set(1536,1536)
+  sun.shadow.normalBias=.026;sun.shadow.bias=-.00038
+  const hemi=new T.HemisphereLight(0xfffaff,0xe6c6b0,1.8)
+  const glow=new T.PointLight(0xff7c14,6,6,1.5)
+  glow.position.set(0,1.13,.14)
+  scene.add(sun,hemi,glow)
+  let world,classic,alpine,film,cinematic,style,nearView=false
+  const environment=()=>{
+    if(world)world.group.visible=false
+    world=cinematic?(alpine??=makeHighlands(scene)):(classic??=makeWorld(scene))
+    if(cinematic||isToon(style)||style==='stylized'){film??=createFilm(renderer)}
+    else if(film){film.dispose();film=null}
+    if(cinematic)glow.distance=9;else glow.distance=6
+    glow.decay=cinematic?1.6:1.5
+    mood=''
+  }
+  const dais=makeDais()
+  scene.add(dais)
+  let settings=initial,fx,prev='',mood='',quality,px,elapsed=0,frames=0,changed=true
+  let tw=0,th=0,subject=null
+  const modest=(globalThis.navigator?.deviceMemory??8)<=4
+  const cache=previewCache(modest?{count:3,limit:19*1024*1024}:{})
+  let lastSeries=''
+  const studio=makeFloor(glow)
+  scene.add(studio)
+  const poses={
+    day:[0xb6e5ec,0xb8e6e1,0xffedcf,2.1,0xfffaff,0xe6c6b0,1.8],
+    dusk:[0xf8a583,0xed9b73,0xffad5e,1.67,0xfdaca6,0x9884a1,1.28],
+    night:[0x112345,0x233663,0x86a8ff,.55,0x90adff,0x616d9c,.58],
+    slate:[0x10151c,0x10151c,0xa7c3d8,1.03,0x86aabb,0x7d8ba0,.71],
+    studio:[0x1b292e,0x1b292e,0xffffff,1.6,0xffffff,0x9898ae,1.36],
+    none:[null,0,0xffffff,1.8,0xffffff,0x9898ae,1.46]
+  }
+  const cinematicLight={
+    ...poses,
+    day:[0x829baa,0x829baa,0xffecd4,1.65,0xb7d2ef,0x777569,1.05],
+    dusk:[0xe18d60,0xa79486,0xff9a47,1.75,0xb0a6bc,0x82736f,.81],
+    night:[0x162538,0x2d455e,0xaccaff,.48,0x97beee,0x343b5b,.58]
+  }
+  function lighting(m){
+    const [sky,haze,light,intensity,up,down,amb]=(cinematic?cinematicLight:poses)[m]
+    scene.background=m==='none'?null:new T.Color(sky)
+    scene.fog=m==='none'?null:new T.Fog(haze,cinematic?12:14,cinematic?62:43)
+    sun.color.set(light);sun.intensity=intensity
+    hemi.color.set(up);hemi.groundColor.set(down);hemi.intensity=amb
+    studio.visible=m==='studio'||m==='slate'
+    world.group.visible=m!=='none'&&!studio.visible
+    if(world.group.visible)world.setMood?.(m)
+    mood=m;renderer.shadowMap.needsUpdate=true
+  }
+  function configure(s) {
+    const {wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
+    const needsClose=s.kind==='tracks'||s.kind==='steps'
+    const newPerspective=needsClose!==nearView||cinematic!==isFilm(s.style)
+    nearView=needsClose
+    if(style!==s.style){
+      style=s.style
+      cinematic=isFilm(style);controls.maxDistance=cinematic?19:30
+      environment();quality=null
+    }
+    if(newPerspective)reset()
+    recipe.quality=q
+    const key=JSON.stringify(recipe)
+    if(!fx||key!==prev) {
+      const replacement=cache.take(key)||createVFX({...s,lod:lod==='auto'?lodForDistance(controls.getDistance()):Number(lod)})
+      if(fx)cache.put(prev,fx,lastSeries)
+      lastSeries=s.id+'-'+style
+      fx=replacement;scene.add(fx.group)
+      prev=key
+      glow.color.set(s.colors[1])
+      if(cinematic&&[412,446].includes(s.id))glow.color.lerp(new T.Color(s.colors[0]),.41)
+    }
+    settings=s
+    fx.setTransform(scale,height,rate,girth??1,stretch??1)
+    fx.setLOD(lod==='auto'?lodForDistance(controls.getDistance(),fx.lod):lod)
+    if(mood!==m)lighting(m)
+    const show=platform&&m!=='none'
+    world.setPlatform(show)
+    if(dais.visible!==show){dais.visible=show;renderer.shadowMap.needsUpdate=true}
+    if(q!==quality) {
+      frames=elapsed=0
+      quality=q;px=q==='eco'?.78:q==='ultra'?Math.min(2,Math.max(1.35,window.devicePixelRatio)):Math.min(isToon(style)?1.05:1.5,window.devicePixelRatio)
+      renderer.shadowMap.enabled=q!=='eco'&&!cinematic
+      renderer.shadowMap.needsUpdate=true
+      resize()
+    }
+    changed=true
+  }
+  function resize(){
+    if(baking)return
+    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
+    tw=w; th=h
+    camera.aspect=w/h
+    camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
+    camera.updateProjectionMatrix()
+    renderer.setPixelRatio(Math.min(px,Math.sqrt((quality==='ultra'?5000000:isToon(style)?1780000:2500000)/(w*h))))
+    renderer.setSize(w,h,false)
+    changed=true
+  }
+  function reset(){
+    controls.update()
+    if(nearView){camera.position.set(0,7.3,5.4);controls.target.set(0,.5,0)}
+    else if(cinematic){camera.position.set(0,4.52,13.16);controls.target.set(0,2.68,0)}
+    else{camera.position.set(0,6.9,13);controls.target.set(0,2.38,0)}
+    controls.update();changed=true
+  }
+  function magnify(ratio){
+    let delta=camera.position.clone().sub(controls.target)
+    delta.setLength(T.MathUtils.clamp(delta.length()*ratio,controls.minDistance,controls.maxDistance))
+    camera.position.copy(controls.target).add(delta);controls.update();changed=true
+  }
+  function step(t){
+    const clock=settings.energy*settings.rate
+    const w=windAt(settings,sampleTime(settings,t*clock)/clock)
+    if(settings.lod==='auto')fx.setDistance(controls.getDistance())
+    fx.update(t,w)
+    glow.intensity=(settings.lightingPower??1)*(settings.main?1:.46)*(settings.kind==='vortex'?8.1:3.3)*(.89+.083*Math.sin(t*5)+.07*Math.sin(t*8.74))
+    const power=settings.size*settings.scale
+    glow.position.y=1.13*power+settings.height
+    if(cinematic){
+      const {kind,main,id}=settings
+      const isHot=kind==='flame'||id===412||id===446||kind==='meteor'
+      const strength=kind==='tracks'?2.5:kind==='cataclysm'?19:kind==='rift'?13:kind==='plumes'?2:isHot?24:kind==='bolt'?16:kind==='portal'||kind==='orb'?12:kind==='burst'?19:
+        ['smoke','dust','leaves','rain','snow','splash','mist','wind','motes','ripple','shards','waterfall','steps','wave','vortex'].includes(kind)?1.8:6.7
+      const u=t*settings.rate*settings.energy
+      const flicker=kind==='bastion'||settings.shieldMode==='still'?1:isHot?.91+.091*Math.sin(7.72*u)+.048*Math.sin(15.8*u)+.067*Math.sin(3.84*u):.91+.084*Math.sin(4.5*u)
+      glow.intensity=(settings.lightingPower??1)*strength*flicker*(main?1:.26)*power**1.25
+      if(style==='natural')glow.intensity*=.5
+      if(!settings.loop){
+        const p=t*settings.energy*settings.rate/settings.duration
+        const norm=settings.repeat?p%1:Math.min(1,p)
+        glow.intensity*=T.MathUtils.smoothstep(norm,0,.15)*(1-T.MathUtils.smoothstep(norm,.69,1))
+      }
+      glow.position.set(isHot&&settings.shieldMode!=='still'?.16*Math.sin(u*2.7):0,1.28*power+settings.height,.12)
+    }else{glow.position.x=0;glow.position.z=.14}
+    subject=settings.kind==='projectile'&&settings.main?fx.group.getObjectByName('Flight anchor'):null
+    if(subject){
+      subject.getWorldPosition(glow.position)
+      glow.intensity*=.29+.48*subject.scale.x
+    }
+    const source=lightAt(settings,t)
+    glow.distance=cinematic?9:6
+    if(source){
+      glow.position.fromArray(source.point).multiplyScalar(power)
+      glow.position.y+=settings.height
+      glow.intensity=(settings.lightingPower??1)*source.power*power**1.45*(style==='natural'?.67:1)
+      glow.distance=source.reach*power
+    }
+    if(studio.visible)studio.userData.update(settings.mood,t)
+    if(world.group.visible)world.update(t,...w)
+  }
+  function drawScene(t,alpha=false){
+    direct(settings,t,controls.target,motion=>{
+      const power=glow.intensity
+      glow.intensity*=1+motion.hit*.88
+      try{
+        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',motion.hit,motion.rush)
+        else renderer.render(scene,camera)
+      }finally{glow.intensity=power}
+    },subject)
+  }
+  function draw(t,dt,running) {
+    const moved=controls.update()
+    if(!running&&!changed&&!moved)return
+    if(running&&(!settings.hz||settings.hz>=60)&&quality==='auto'&&dt>0&&!canvas.dataset.recording){
+      elapsed+=dt;frames++
+      if(elapsed>1.65){
+        const fps=frames/elapsed, old=px
+        if(fps<42)px=Math.max(.62,px-(fps<25?.22:.11))
+        else if(fps>56)px=Math.min(px+.08,Math.min(isToon(style)?1.05:1.5,devicePixelRatio))
+        if(px!==old)resize()
+        elapsed=0;frames=0
+      }
+    }
+    step(t);drawScene(t);changed=false
+  }
+  // Frame sequences allocate the render targets once, not once per tile.
+  // Read frame() before the next animation frame. close() restores the editor.
+  let baking=false
+  function beginCapture(width,height,transparent=false){
+    if(baking)throw Error('A capture is already in progress')
+    const bg=scene.background,fog=scene.fog
+    const layers=[dais,world.group,studio],visible=layers.map(a=>a.visible)
+    const oldRatio=renderer.getPixelRatio(),aspect=camera.aspect,fov=camera.fov
+    baking=true
+    function close(){
+      if(!baking)return
+      baking=false
+      layers.forEach((a,i)=>a.visible=visible[i]);scene.background=bg;scene.fog=fog
+      camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix()
+      renderer.setPixelRatio(oldRatio);resize();changed=true
+    }
+    try{
+      if(transparent){scene.background=null;scene.fog=null;layers.forEach(a=>a.visible=false)}
+      camera.aspect=width/height
+      camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
+      camera.updateProjectionMatrix()
+      renderer.setPixelRatio(1);renderer.setSize(width,height,false)
+      return {frame(t){
+        if(!baking)throw Error('Capture has closed')
+        step(t);drawScene(t,transparent)
+        return canvas
+      },close}
+    }catch(error){close();throw error}
+  }
+  function capture(t,width,height,transparent=false){
+    const batch=beginCapture(width,height,transparent)
+    try{
+      const image=document.createElement('canvas')
+      image.width=width;image.height=height
+      image.getContext('2d').drawImage(batch.frame(t),0,0)
+      return image
+    }finally{batch.close()}
+  }
+  reset();configure(initial)
+  controls.addEventListener('change',()=>changed=true)
+  window.addEventListener('resize',resize)
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
+    if(canvas.clientWidth!==tw||canvas.clientHeight!==th)resize()
+  }).observe(canvas)
+  function stats(){
+    let instances=0,meshes=0
+    fx.group.traverse(o=>{
+      if(!o.geometry)return
+      if(o.geometry.isInstancedBufferGeometry&&Number.isFinite(o.geometry.instanceCount))instances+=o.geometry.instanceCount
+      else if(o.isInstancedMesh)instances+=o.count
+      else instances++
+      meshes++
+    })
+    return {lod:fx.lod,instances,meshes,distance:controls.getDistance(),cache:cache.stats()}
+  }
+  function pickShield(x,y,t){
+    return direct(settings,t,controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
+  }
+  return {beginCapture,clearCache:cache.clear,pickShield,configure,draw,reset,stats,magnify,capture,azimuth:()=>controls.getAzimuthalAngle(),invalidate:()=>changed=true}
+}

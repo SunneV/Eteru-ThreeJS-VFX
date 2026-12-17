@@ -1,0 +1,63 @@
+import {previous} from './reviewFrames.js'
+import {effects} from '../catalog/collection.js'
+import {category,names,timecode} from '../i18n/lang.js'
+import {icon} from './icons.js'
+import {stills} from './frames.js'
+
+// Stills are references, independent of the current lighting, seed and camera.
+const all=[...new Set([4785,4786,4662,4792,4767,4761,4773,4779,24,351,1771,2501,803,1981,4561,4601,4641,4681,4721,4616,4569,4720,4653,4709,4677,4741,2733,4549,4546,2825,4554,2773,4541,3402,3101,4550,4515,4540,1209,859,3801,4101,...Object.keys(stills).map(Number)])].filter(id=>stills[id])
+export function createGallery({dialog,btn,showModal,esc}){
+  let offset=0,sequence=all,family='all',part=50
+  dialog.addEventListener('input',e=>{
+    if(e.target.id!=='curtainPosition')return
+    part=Number(e.target.value)
+    dialog.querySelector('.wipe')?.style.setProperty('--divide',part+'%')
+  })
+  dialog.addEventListener('change',e=>{
+    if(e.target.id!=='galleryFamily')return
+    family=e.target.value
+    gallery(false,family==='before')
+    dialog.querySelector('#galleryFamily')?.focus()
+  })
+  const label=id=>names(effects[id-1])[0]
+  const headline=()=>'3D stills'
+  const description=()=>'3D still · Cinematic · Night'
+  function gallery(back=false,review=false){
+    if(review)family='before'
+    if(!back&&!review&&family==='before')family='all'
+    sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?id<4561:effects[id-1].cat===Number(family)))
+    const options=[['all','All families'],['before','Before and after'],...[58,55,56,57,50,51,52,53,54].map(i=>[String(i),category(i)]),['past','More effects']]
+    const picker='<select id="galleryFamily" aria-label="Family">'+options.map(([k,label])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
+    const cards=sequence.map(id=>{
+      const [t]=stills[id]
+      return btn('still:'+id,'<img alt="" loading="lazy" decoding="async" data-picture="'+id+'"><b>'+esc(label(id))+'</b><small>#'+id+' · '+timecode(t)+'</small>',label(id),'frameTile')
+    }).join('')
+    const cat='Library'
+    showModal('gallery',headline()+' <small class="version">'+sequence.length+'</small>','film',
+      '<div class="frameActions">'+btn('catalog',icon('left')+cat,cat,'action')+picker+'<span>'+description()+'</span></div><div class="frameGrid">'+cards+'</div>')
+    for(const image of dialog.querySelectorAll('img[data-picture]'))image.src=stills[image.dataset.picture][1]
+    dialog.querySelector('.frameGrid').scrollTop=back?offset:0
+  }
+  function show(id){
+    if(!stills[id])return
+    const grid=dialog.querySelector('.frameGrid')
+    if(grid)offset=grid.scrollTop
+    const n=sequence.length,i=sequence.indexOf(id),[t,src]=stills[id]
+    const open='Open effect',seek='Pause at '+timecode(t)
+    const older=previous[id]
+    const before='Before',after='After'
+    const reveal=older?
+      '<div class="wipe" style="--divide:'+part+'%"><img alt="'+after+'" src="'+src+'"><img class="past" alt="'+before+'" src="'+older+'">'+
+      '<span>'+before+' · 12.3</span><span>'+after+' · 12.4</span><i></i>'+
+      '<input type="range" min="0" max="100" step="1" value="'+part+'" id="curtainPosition" aria-label="Compare the original and revised frame"></div>':
+      '<img alt="'+esc(label(id))+'" src="'+src+'">'
+    const caption=older?'Drag to compare · Normal camera · Cinematic · Night':description()
+    showModal('frameDetail','#'+id+' · '+esc(label(id)),'film',
+      '<figure>'+reveal+'<figcaption>'+caption+' · '+timecode(t)+'</figcaption></figure>'+
+      '<div class="frameActions">'+btn('stills:back',icon('grid'),headline(),'action')+
+      btn('still:'+sequence[(i+n-1)%n],icon('left'),'Previous','action')+
+      btn('still:'+sequence[(i+1)%n],icon('right'),'Next','action')+
+      '<span>'+(i+1)+' / '+n+'</span>'+btn('seekStill:'+id,seek,seek,'action')+btn('id:'+id,icon('play')+open,open,'action green')+'</div>')
+  }
+  return {gallery,show}
+}

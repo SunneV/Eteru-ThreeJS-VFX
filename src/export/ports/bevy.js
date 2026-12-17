@@ -1,0 +1,146 @@
+// The generated shader uses the same top-left PNG origin as UV0 on a
+// Bevy Rectangle. A single uniform block controls instance playback.
+export function bevy(spec){
+  const {id,columns,rows,size,pad,frames,loop,interpolate,atlas}=spec
+  const duration=Math.max(.000001,Number(spec.duration)).toFixed(8)
+  const shader=`// SPDX-License-Identifier: Apache-2.0
+// Eteru-ThreeJS-VFX #${id}, Bevy 0.18 forward material
+#import bevy_pbr::forward_io::VertexOutput
+
+// age seconds, seconds per take, repeat, interpolate
+@group(#{MATERIAL_BIND_GROUP}) @binding(0) var<uniform> playback: vec4<f32>;
+@group(#{MATERIAL_BIND_GROUP}) @binding(1) var sheet: texture_2d<f32>;
+@group(#{MATERIAL_BIND_GROUP}) @binding(2) var linear_clamp: sampler;
+
+const FRAME_COUNT: u32 = ${frames}u;
+const COLUMNS: u32 = ${columns}u;
+
+fn sample_tile(i: u32, coords: vec2<f32>) -> vec4<f32> {
+    let tile = vec2<f32>(vec2<u32>(i % COLUMNS, i / COLUMNS));
+    let local = clamp(coords, vec2<f32>(0.0), vec2<f32>(1.0));
+    // Both endpoints are inside the centers of the outermost content texels.
+    let px = tile * ${size}.0 + vec2<f32>(${pad}.5) + local * ${size-2*pad-1}.0;
+    let uv = px / vec2<f32>(${columns*size}.0, ${rows*size}.0);
+    return textureSampleLevel(sheet, linear_clamp, uv, 0.0);
+}
+
+@fragment
+fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
+    let elapsed = max(playback.x, 0.0) / max(playback.y, 0.000001);
+    let looping = playback.z > 0.5;
+    let last = FRAME_COUNT - 1u;
+    let edge = min(1.0, elapsed) * f32(last);
+    let cycle = fract(elapsed) * f32(FRAME_COUNT);
+    let cursor = select(edge, cycle, looping);
+    let i = min(u32(floor(cursor)), last);
+    let a = sample_tile(i, mesh.uv);
+    if playback.w < 0.5 { return a; }
+    let j = select(min(i + 1u, last), (i + 1u) % FRAME_COUNT, looping);
+    let b = sample_tile(j, mesh.uv);
+    let w = fract(cursor);
+    let opacity = mix(a.a, b.a, w);
+    let energy = mix(a.rgb * a.a, b.rgb * b.a, w);
+    // AlphaMode::Blend expects straight color after temporal interpolation.
+    return vec4<f32>(energy / max(0.000001, opacity), opacity);
+}
+`
+  const demo=`// SPDX-License-Identifier: Apache-2.0
+// Eteru-ThreeJS-VFX #${id} · copy this example to src/main.rs in a Bevy 0.18 app.
+use bevy::{
+    prelude::*, reflect::TypePath,
+    render::render_resource::AsBindGroup, shader::ShaderRef,
+};
+
+#[derive(Asset, AsBindGroup, TypePath, Debug, Clone)]
+struct Flipbook {
+    #[uniform(0)]
+    playback: Vec4,
+    #[texture(1)]
+    #[sampler(2)]
+    atlas: Handle<Image>,
+}
+
+impl Material for Flipbook {
+    fn fragment_shader() -> ShaderRef { "effect.wgsl".into() }
+    fn alpha_mode(&self) -> AlphaMode { AlphaMode::Blend }
+}
+
+fn main() {
+    App::new()
+        .add_plugins((DefaultPlugins, MaterialPlugin::<Flipbook>::default()))
+        .add_systems(Startup, setup)
+        .add_systems(Update, play)
+        .run();
+}
+
+fn setup(
+    mut commands: Commands,
+    assets: Res<AssetServer>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<Flipbook>>,
+) {
+    let effect = materials.add(Flipbook {
+        playback: Vec4::new(0.0, ${duration}, ${loop?'1.0':'0.0'}, ${interpolate?'1.0':'0.0'}),
+        atlas: assets.load(${JSON.stringify(atlas)}),
+    });
+    commands.spawn((
+        Mesh3d(meshes.add(Rectangle::new(2.0, 2.0))),
+        MeshMaterial3d(effect),
+        Transform::default(),
+    ));
+    commands.spawn((Camera3d::default(), Transform::from_xyz(0.0, 0.0, 3.0)));
+}
+
+fn play(
+    time: Res<Time>,
+    images: Res<Assets<Image>>,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut materials: ResMut<Assets<Flipbook>>,
+) {
+    for (_, effect) in materials.iter_mut() {
+        if images.get(&effect.atlas).is_none() { continue; }
+        let p = &mut effect.playback;
+        let age = p.x + time.delta_secs();
+        p.x = if keys.just_pressed(KeyCode::Space) {
+            0.0
+        } else if p.z > 0.5 {
+            age.rem_euclid(p.y)
+        } else {
+            age.min(p.y)
+        };
+    }
+}
+`
+  const readme=`# Eteru-ThreeJS-VFX #${id} · Bevy 0.18
+
+The example uses a textured plane with the forward Material pipeline and WGSL.
+Its camera and the lighting of the effect were baked during export.
+
+1. Make a Rust binary project with cargo new eteru_vfx_demo, then enter that directory.
+2. Run cargo add bevy@0.18 with default features.
+3. Copy main.rs into src/main.rs. Create the assets directory.
+4. Copy effect.wgsl to assets/effect.wgsl and the root-level ${atlas} to assets/${atlas}.
+5. Run cargo run and press Space to restart. The timer waits for the PNG to load.
+
+## Timing
+
+The texture holds ${frames} frames in ${columns} columns and ${rows} rows. Tiles begin
+at the top left. One take lasts ${duration} s. For independent timing, allocate a
+separate material for each playback clock. To drive it from a game timeline, omit
+the play system and set playback.x to the current age in seconds.
+
+- x is elapsed time, y is the take duration.
+- z enables wrapping when greater than 0.5.
+- w enables premultiplied temporal interpolation at 0.5 or greater.
+
+Use a mesh with UV0 covering the unit square. Keep the sRGB image and straight
+alpha at import. Use linear filtering and leave the padding in place. The shader
+reads mip level zero to avoid color bleeding between tiles. For a sprite that
+faces a moving camera, rotate the plane to match that camera in your game.
+`
+  return [
+    {name:'Bevy/effect.wgsl',data:shader},
+    {name:'Bevy/main.rs',data:demo},
+    {name:'Bevy/README.md',data:readme}
+  ]
+}

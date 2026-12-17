@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import path from 'node:path'
+import {inflateRawSync} from 'node:zlib'
+import {build} from 'esbuild'
+import {makeArchive,makeTemplate,noticeText,release,root} from '../scripts/assets.mjs'
+
+const read=file=>readFile(path.join(root,file),'utf8')
+const credits=['LICENSE','NOTICE','THIRD_PARTY.md',
+  'vendor/three.LICENSE.txt','vendor/bree-serif.LICENSE.txt','vendor/nunito.LICENSE.txt']
+
+test('release metadata and local copies of the Three.js files agree',async()=>{
+  const pkg=JSON.parse(await read('package.json'))
+  const lock=JSON.parse(await read('package-lock.json')).packages
+  assert.equal(pkg.license,'Apache-2.0')
+  assert.equal(lock[''].license,pkg.license)
+  assert.equal(lock['node_modules/three'].license,'MIT')
+  assert.equal(lock['node_modules/three'].version,pkg.dependencies.three)
+  assert.equal(lock['node_modules/esbuild'].license,'MIT')
+  assert.equal(lock['node_modules/linkedom'].license,'ISC')
+  for(const [local,upstream] of [
+    ['three.LICENSE.txt','LICENSE'],['OrbitControls.js','examples/jsm/controls/OrbitControls.js'],
+    ['three.core.min.js','build/three.core.min.js'],['three.module.min.js','build/three.module.min.js']
+  ]){
+    const same=(await read('vendor/'+local))===(await read('node_modules/three/'+upstream))
+    assert.ok(same,'Review changed vendor file '+local)
+  }
+  const notice=await read('NOTICE')
+  assert.match(notice,/TypeTogether.*Reserved Font Names "Bree" and "Bree Serif"/)
+  assert.match(notice,/The Nunito Project Authors/)
+})
+
+test('source archive and offline credits retain complete license texts',async()=>{
+  const files=new Map()
+  const archive=await makeArchive()
+  // The release ZIP32 writer emits local headers without data descriptors.
+  let offset=0
+  while(archive.readUInt32LE(offset)===0x04034b50){
+    const length=archive.readUInt32LE(offset+18)
+    const nameEnd=offset+30+archive.readUInt16LE(offset+26)
+    const start=nameEnd+archive.readUInt16LE(offset+28)
+    const name=archive.toString('utf8',offset+30,nameEnd)
+    const packed=archive.subarray(start,start+length)
+    const format=archive.readUInt16LE(offset+8)
+    files.set(name,format===8?inflateRawSync(packed):packed)
+    offset=start+length
+  }
+  const text=await noticeText()
+  for(const name of credits){
+    const expected=await read(name)
+    assert.ok(text.includes(expected),'Missing offline notice '+name)
+    assert.equal(files.get(release+'/'+name)?.toString('utf8'),expected,name)
+  }
+  assert.equal([...files.keys()].some(n=>n.includes('/node_modules/')),false)
+})
+
+test('ESM export retains Eteru-ThreeJS-VFX notices and an external Three.js dependency',async()=>{
+  const template=await makeTemplate()
+  assert.match(template.slice(0,200),/SPDX-License-Identifier: Apache-2.0/)
+  for(const file of ['LICENSE','NOTICE','vendor/three.LICENSE.txt']){
+    assert.ok(template.includes(await read(file)),'Missing module notice '+file)
+  }
+  assert.match(template,/from ["']three["']/)
+})
+
+test('review dependency inventory when the browser bundle gains an external input',async()=>{
+  const {metafile}=await build({
+    absWorkingDir:root,entryPoints:['src/ui/app.js'],bundle:true,
+    write:false,format:'esm',metafile:true
+  })
+  const inputs=Object.keys(metafile.inputs).map(name=>name.replaceAll('\\','/').replace(/^.*\/node_modules\//,'node_modules/'))
+  const external=inputs.filter(name=>!name.startsWith('src/')).sort()
+  assert.deepEqual(external,[
+    'node_modules/three/build/three.core.js',
+    'node_modules/three/build/three.module.js',
+    'vendor/OrbitControls.js'
+  ])
+})

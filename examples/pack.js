@@ -1,0 +1,90 @@
+import * as T from 'three'
+
+// Copy this file to src/packs/fireweed/index.js. In src/packs/index.js, add the
+// import and entry below before constructing packRenderers:
+//
+// import {fireweed, fireweedCatalog} from './fireweed/index.js'
+// packs.push({kind: 'fireweed', label: 'Fireweed', catalog: fireweedCatalog, render: fireweed})
+//
+// The first expansion after the built-in release starts at ID 4805 and category 59.
+// For additional custom packs, increment from the next unused ID and category index.
+export function fireweedCatalog() {
+  return [{
+    id: 4805, cat: 59, kind: 'fireweed', variant: 0,
+    short: 'Dusk Seeds',
+    name: 'Two streams of seeds converge above the ground and scatter on the wind.',
+    inspiration: 'Originals', element: 'Nature', scaleTag: 'medium',
+    colors: ['#353381', '#41dfc4', '#ffe9a1'],
+    mods: [], size: 1, energy: 1, duration: 3.8, loop: false,
+    phases: [[0, 'Charge'], [0.18, 'Build-up'], [0.43, 'Release'], [0.77, 'Dissipation']]
+  }]
+}
+
+// A single instanced mesh, no per-frame allocation or independent clock.
+// The engine has already adjusted r.density and r.colors for style and LOD.
+export function fireweed(group, r) {
+  const toon = r.style === 'toon'
+  const natural = r.style === 'natural'
+  const stylized = r.style === 'stylized'
+  const count = Math.max(8, Math.round(160 * r.density))
+  const width = toon ? 0.094 : stylized ? 0.078 : natural ? 0.043 : 0.055
+  const detail = r.lod === 0 && !toon ? 1 : 0
+  const geometry = new T.OctahedronGeometry(1, detail)
+  const material = new T.MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: natural || toon ? T.NormalBlending : T.AdditiveBlending
+  })
+  const seeds = new T.InstancedMesh(geometry, material, count)
+  seeds.name = 'Fireweed'
+  seeds.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  seeds.frustumCulled = false
+  group.add(seeds)
+
+  // A fixed seed preserves the trajectories of surviving particles at lower LOD.
+  let state = r.seed >>> 0
+  const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
+  const palette = r.colors.map(hex => new T.Color(hex))
+  const data = Array.from({length: count}, (_, i) => {
+    const color = palette[i % 3].clone()
+    if (r.style === 'cinematic') color.multiplyScalar(1.9)
+    seeds.setColorAt(i, color)
+    return {
+      start: random() * 0.18,
+      branch: (i % 2) * Math.PI + random() * 0.19,
+      angle: random() * 2 * Math.PI,
+      speed: 0.8 + random() * 0.6,
+      weight: 0.5 + random() * 0.8
+    }
+  })
+
+  const pose = new T.Object3D()
+  const smooth = T.MathUtils.smoothstep
+  return (time, wx = 0, wz = 0) => {
+    const phase = T.MathUtils.clamp(time / r.duration, 0, 1)
+    const release = Math.max(0, (phase - 0.43) / 0.57)
+    const fade = 1 - smooth(phase, 0.77, 1)
+    material.opacity = fade
+    for (let i = 0; i < count; i++) {
+      const s = data[i]
+      const rise = smooth(phase, s.start, 0.43)
+      const theta = s.branch + 7 * rise
+      const radius = 1.65 * (1 - rise)
+      const scatter = release * s.speed
+      const drift = 0.18 * release * release
+      const lateral = 2.4 * scatter + 0.18 * r.turbulence * Math.sin(9 * scatter)
+      pose.position.set(
+        radius * Math.cos(theta) + lateral * Math.cos(s.angle) + drift * wx,
+        0.1 + rise * 2.2 + 4.8 * scatter - 7.4 * s.weight * release * release,
+        radius * Math.sin(theta) + lateral * Math.sin(s.angle) + drift * wz
+      )
+      pose.position.y = Math.max(0.06, pose.position.y)
+      const size = width * s.weight * smooth(phase, s.start, s.start + 0.07) * fade
+      pose.scale.set(size, size * (2.7 - 1.5 * release), size)
+      pose.rotation.set(2 * scatter, theta, s.angle + 6 * scatter)
+      pose.updateMatrix()
+      seeds.setMatrixAt(i, pose.matrix)
+    }
+    seeds.instanceMatrix.needsUpdate = true
+  }
+}
