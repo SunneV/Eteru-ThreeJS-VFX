@@ -41,6 +41,34 @@ set('flame',{normalize:e=>{if(!e.keepMods)e.mods=e.mods.filter(k=>k!=='smoke'&&k
 set('shield',{normalize:e=>{if(e.loop)e.shieldMode='still'}})
 set('portal',{defaults:{realm:2,depth:1,aperture:1}})
 
+set('dust shards',{search:{taxonomy:{type:'debris',role:'ambient',archetype:'debris-fracture'}}})
+set('splash ripple',{search:{taxonomy:{type:'splash',role:'feedback',archetype:'water-fluid'}}})
+set('steps',{search:{taxonomy:{type:'footstep',role:'movement',archetype:'aura-trail'}}})
+set('leaves rainbow aurora eclipse stars fireflies flag',{search:{taxonomy:{type:'environment',role:'environment',archetype:'weather-sky'}}})
+set('sparks flame',{search:{taxonomy:{type:'fire',role:'ambient',archetype:'fire-plume'}}})
+set('motes',{search:{taxonomy:{type:'aura',role:'ambient',archetype:'aura-trail'}}})
+set('quake',{search:{taxonomy:{type:'shockwave',role:'attack',archetype:'shockwave-ground'}}})
+set('trail',{search:{taxonomy:{type:'trail',role:'movement',archetype:'aura-trail'}}})
+set('wind',{search:{taxonomy:{type:'wind',role:'environment',archetype:'weather-sky'}}})
+set('wave waterfall fountain',{search:{taxonomy:{type:'water-flow',role:'environment',archetype:'water-fluid'}}})
+set('mist smoke',{search:{taxonomy:{type:'smoke',role:'ambient',archetype:'fire-plume'}}})
+set('burst implosion nova',{search:{taxonomy:{type:'explosion',role:'attack',archetype:'burst-explosion'}}})
+set('rain snow',{search:{taxonomy:{type:'weather',role:'environment',archetype:'weather-sky'}}})
+set('vortex',{search:{taxonomy:{type:'wind',role:'environment',archetype:'vortex-gravity'}}})
+set('bolt',{search:{taxonomy:{type:'lightning',role:'attack',archetype:'lightning-arc'}}})
+set('beam laser',{search:{taxonomy:{type:'beam',role:'attack',archetype:'beam-ray'}}})
+set('meteor projectile',{search:{taxonomy:{type:'projectile',role:'attack',archetype:'projectile-volley'}}})
+set('crack',{search:{taxonomy:{type:'ground-mark',role:'feedback',archetype:'shockwave-ground'}}})
+set('web runes',{search:{taxonomy:{type:'seal',role:'support',archetype:'rune-seal'}}})
+set('crystals',{search:{taxonomy:{type:'crystal',role:'environment',archetype:'debris-fracture'}}})
+set('slash',{search:{taxonomy:{type:'slash',role:'attack',archetype:'slash-blade'}}})
+set('aura',{search:{taxonomy:{type:'aura',role:'support',archetype:'aura-trail'}}})
+set('orb',{search:{taxonomy:{type:'aura',role:'support',archetype:'vortex-gravity'}}})
+set('vines',{search:{taxonomy:{type:'growth',role:'environment',archetype:'aura-trail'}}})
+set('shield wall',{search:{taxonomy:{type:'barrier',role:'defense',archetype:'shield-barrier'}}})
+set('heal',{search:{taxonomy:{type:'heal',role:'support',archetype:'aura-trail'}}})
+set('portal',{search:{taxonomy:{type:'portal',role:'movement',archetype:'vortex-gravity'}}})
+
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 function merge(a,b){
   const out={...a}
@@ -50,5 +78,22 @@ function merge(a,b){
 const table=new Map()
 for(const [kinds,fields] of rows)for(const kind of kinds.trim().split(/\s+/))table.set(kind,merge(table.get(kind)??{kind},fields))
 
+function classifyClassic(e,{categoryKey,base}){
+  if(e.lootBeam)return {type:'loot',role:'feedback',archetype:'beam-ray'}
+  if(e.blackHoleOrb)return {type:'rift',role:'attack',archetype:'vortex-gravity'}
+  if(e.sandstorm)return {type:'weather',role:'environment',archetype:'weather-sky'}
+  if(e.energyWall||e.aureoleWard||e.hexShield||e.domeShield)return {type:'barrier',role:'defense',archetype:'shield-barrier'}
+  if(e.dashTrail)return {type:'trail',role:'movement',archetype:'aura-trail'}
+  if(categoryKey==='barriers-shields')return {type:base.type==='aura'?'buff':'barrier',role:'defense',archetype:base.type==='aura'?'aura-trail':'shield-barrier'}
+  if(categoryKey==='teleportation')return {type:base.type==='portal'?'portal':'trail',role:'movement',archetype:base.type==='portal'?'vortex-gravity':'aura-trail'}
+  if(categoryKey==='status-effects-auras')return {type:base.type==='heal'?'heal':base.type==='barrier'?'barrier':'aura',role:'support',archetype:base.type==='barrier'?'shield-barrier':'aura-trail'}
+  if(categoryKey==='footsteps-movement')return {role:'movement'}
+  if(categoryKey==='hits-impacts')return {type:base.type==='barrier'?'barrier':'impact',role:base.type==='barrier'?'defense':'attack'}
+  if(categoryKey==='melee-combat'||categoryKey==='ranged-weapons')return {role:'attack'}
+  if(categoryKey==='wind-pollen'&&base.type==='aura')return {type:'environment',role:'environment',archetype:'weather-sky'}
+  if((categoryKey==='wind-pollen'||categoryKey==='environment'||categoryKey==='water-fluids')&&base.type==='seal')return {type:'environment',role:'environment',archetype:'weather-sky'}
+  return null
+}
+
 export const classicKinds=[...table.values()].map(defineKind)
-export default definePack({key:'classic',label:'Classic',kinds:classicKinds})
+export default definePack({key:'classic',label:'Classic',search:{classify:classifyClassic},kinds:classicKinds})

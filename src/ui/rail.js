@@ -1,8 +1,9 @@
 import {controlsOf} from '../core/registry.js'
-import {byId,effects,categories} from '../catalog/collection.js'
+import {byId,effects} from '../catalog/collection.js'
 import {artOfCategory} from './categoryArt.js'
 import {cards,filters,queryCards,groupKey,collectionThemes,references,playback} from '../catalog/groups.js'
-import {names,category} from '../i18n/lang.js'
+import {ARCHETYPE_LABELS,ARCHETYPES,TYPE_LABELS,taxonomyOf} from '../catalog/taxonomy.js'
+import {names} from '../i18n/lang.js'
 import {stills} from './frames.js'
 import {previews} from './previews.js'
 import {featured} from './featured.js'
@@ -10,9 +11,10 @@ import {engraving} from './icons.js'
 
 const rowHeight=48,overscan=3
 const referenceNames=new Map(references.map(([kind,name])=>[kind,name]))
+// Encapsulated thumbnail lookup (replaced in Wave 2 by thumbs.js in 1 line).
 const frameFor=row=>stills[row.id]?.[1]||previews[row.id]||featured[row.id]
 const scopeLabels=()=>[
-  ['all','All effects'],['family','Family'],
+  ['all','All effects'],['family','Archetype'],
   ['collections','Collections'],['featured','Featured'],
   ['favorites','Favorites'],['recent','Recent']
 ]
@@ -62,8 +64,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     scopeSelect.title=scope==='collection'&&collectionLabel?collectionLabel:choices.find(x=>x[0]===scope)[1]
     refine.hidden=scope!=='family'&&scope!=='collections'
     if(scope==='family'){
-      const sorted=categories.map((_,i)=>[i,category(i)]).sort((a,b)=>a[1].localeCompare(b[1],'en'))
-      refine.innerHTML=sorted.map(([i,name])=>option(i,name,family)).join('')
+      refine.innerHTML=ARCHETYPES.map(k=>option(k,ARCHETYPE_LABELS[k],family)).join('')
     }else if(scope==='collections'){
       refine.innerHTML=option('all','All series',series)+
         collectionThemes.map(([key,name,kinds])=>{
@@ -95,7 +96,8 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const type=playback(current),label=type==='loop'?'Loop':type==='still'?'Static':'One-shot'
     const duration=current.duration/((current.energy||1)*(current.rate||1))
     const timing=type==='still'?label:duration.toFixed(1)+' s'
-    const group=category(e.cat)
+    const tax=taxonomyOf(e)
+    const group=(TYPE_LABELS[tax.type]||tax.type)+' · '+tax.element
     const image=frameFor(e)
     const preview=image?'<img loading="lazy" decoding="async" alt="">':engraving(artOfCategory(e)||'gem')
     node.title='#'+e.id+' · '+name+' · '+label+'\n'+desc
@@ -150,7 +152,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
   }
   function updateRows(state,fav,recent){
     const f=filters()
-    if(scope==='family')f.cat=family
+    if(scope==='family')f.archetype=family||'slash-blade'
     else if(scope==='collections'){
       f.group='collections'
       if(series.startsWith('theme:'))f.theme=series.slice(6)
@@ -258,7 +260,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
   function setScope(value){
     const {state,recent}=getCurrent()
     scope=value
-    if(scope==='family')family=String(state.cat)
+    if(scope==='family')family=taxonomyOf(state).archetype
     if(scope==='recent')recentOrder=recent.slice()
     if(scope==='collections')series='all'
     search='';field.value=''

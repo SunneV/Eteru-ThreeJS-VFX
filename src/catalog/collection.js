@@ -35,13 +35,16 @@ for(const e of effects){
 // Public IDs and keys: see src/catalog/identity.js and ids.lock.json.
 export const byId=new Map(effects.map(e=>[e.id,e]))
 export const packKeyOf=e=>origin.get(byId.get(e.id))
-const seenKeys=new Map(),keyIndex=new Map()
+const seenKeys=new Map(),keyIndex=new Map(),idKeys=new Map()
 for(const e of effects){
   const base=packKeyOf(e)+':'+slug(e.short),n=(seenKeys.get(base)??0)+1
   seenKeys.set(base,n)
-  keyIndex.set(n===1?base:base+'-'+n,e.id)
+  const k=n===1?base:base+'-'+n
+  keyIndex.set(k,e.id)
+  idKeys.set(e.id,k)
 }
 export const idOfKey=key=>keyIndex.get(key)
+export const keyOfId=id=>idKeys.get(id)
 
 // Launch formations of the kind that declares them (volley).
 export const patternNames=allKinds().find(d=>d.controls?.patterns)?.controls.patterns??{}

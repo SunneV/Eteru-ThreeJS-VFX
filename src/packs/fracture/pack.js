@@ -2,4 +2,4 @@ import {defineKind,definePack} from '../../core/registry.js'
 import {fractureCatalog} from './catalog.js'
 
 export default definePack({key:'fracture',label:'Dimensional Fractures',search:{fresh:true},catalog:fractureCatalog,
-  kinds:[defineKind({kind:'fracture',controls:{rigid:true},search:{tags:'spacetime rift dimensional fractures time warp'}})]})
+  kinds:[defineKind({kind:'fracture',controls:{rigid:true},search:{tags:'spacetime rift dimensional fractures time warp',taxonomy:{type:'rift',role:'attack',archetype:'debris-fracture'}}})]})

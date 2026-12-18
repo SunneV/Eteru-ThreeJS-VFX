@@ -332,6 +332,20 @@ test('series browser keeps sorted and filtered results available for the quick l
     action('browse','fluids')
     input('series','current')
     assert.equal(currentResults()[0].id,4767)
+    // Orthogonal axes & virtualized fixed DOM pool
+    action('browse','arch~shield-barrier')
+    assert.ok(currentResults().length>0)
+    assert.ok(dialog.querySelectorAll('.results .listRow').length<=30)
+    input('element','Fire')
+    assert.ok(currentResults().some(e=>e.element==='Fire'))
+    input('level','effect')
+    assert.ok(currentResults().every(e=>e.mods.length===0))
+    action('clearFilters')
+    assert.ok(dialog.querySelectorAll('.results .listRow').length<=30)
+    const q=dialog.querySelector('#query')
+    Object.defineProperty(q,'value',{value:'fire barrier',configurable:true})
+    q.dispatchEvent(new window.Event('input',{bubbles:true}))
+    assert.ok(currentResults().length>0)
   }finally{
     if(width===undefined)delete globalThis.innerWidth
     else globalThis.innerWidth=width
