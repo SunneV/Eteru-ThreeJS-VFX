@@ -4,6 +4,7 @@
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
+import {violations} from './layers.mjs'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
 export const ceilingsFile=path.join(root,'ratchet.json')
@@ -22,7 +23,8 @@ export const metrics={
   glslHashCopies:'src/ files defining GLSL `float hash(`',
   glslSatCopies:'src/ files defining GLSL `float sat(`',
   lcgCopies:'src/ files with the LCG multiplier 1664525',
-  recordKeys:'distinct keys over all preset records'
+  recordKeys:'distinct keys over all preset records',
+  layerViolations:'imports that cross a layer boundary (scripts/layers.mjs --list)'
 }
 
 function sources(dir){
@@ -52,6 +54,7 @@ export async function measure(base=root){
   }
   const {effects}=await import(pathToFileURL(path.join(base,'src/catalog/collection.js')).href)
   value.recordKeys=new Set(effects.flatMap(e=>Object.keys(e))).size
+  value.layerViolations=violations(base).length
   return value
 }
 export const readCeilings=()=>JSON.parse(readFileSync(ceilingsFile,'utf8'))

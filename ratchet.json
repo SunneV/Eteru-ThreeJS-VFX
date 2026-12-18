@@ -1,11 +1,12 @@
 {
-  "kindCentral": 89,
-  "kindOutsidePacks": 243,
-  "kindLists": 4,
-  "idLiterals": 409,
+  "kindCentral": 0,
+  "kindOutsidePacks": 154,
+  "kindLists": 1,
+  "idLiterals": 402,
   "base64Bytes": 11735633,
   "glslHashCopies": 30,
   "glslSatCopies": 35,
   "lcgCopies": 35,
-  "recordKeys": 63
+  "recordKeys": 63,
+  "layerViolations": 15
 }
