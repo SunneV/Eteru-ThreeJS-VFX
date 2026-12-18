@@ -2,15 +2,13 @@
 // server, tests and exports. Runs in Node and browsers: no DOM and no node:
 // modules here. Local libraries (drafts, comp:, scene:) and frame renderers
 // are injected by the caller.
-import {FORMAT,legacyShape,publishedId,toDoc,toRecord} from './document.js'
-import {count,entryOf,idOfKey,publishedDoc,recordOf,search as searchCatalog} from './catalog.js'
-import {schema as schemaOf} from './schema.js'
+import {FORMAT,applyOps,legacyShape,mergePatch,publishedId,toDoc,toRecord} from '../core/document/index.js'
+import {count,entryOf,lookup,publishedDoc,recordOf,search as searchCatalog} from './catalog.js'
+import {kinds,modKinds,schema as schemaOf} from './schema.js'
 import {validate as validateDoc,validateSettings} from './validate.js'
-import {applyOps,mergePatch} from './patch.js'
 import {resolve as resolveDoc} from './resolve.js'
 import {composeAtlas,exportState,stateOf,targets,engineOptions} from './export.js'
 import {decodePng,encodePng,pngSize} from './png.js'
-import {kinds,modKinds} from './schema.js'
 
 export {FORMAT,toDoc,toRecord,legacyShape,publishedId,entryOf,targets,engineOptions,stateOf,composeAtlas,decodePng,encodePng,pngSize,kinds,modKinds}
 const error=(message,code)=>Object.assign(Error(message),{code})
@@ -33,9 +31,9 @@ export async function get(ref,ctx={}){
   }
   if(typeof text!=='string')throw error('A reference is a number, "fx:<id>", "key:<pack>:<slug>", "comp:<slug>", "scene:<slug>" or "draft:<slug>".','invalid')
   if(text.startsWith('key:')){
-    const found=idOfKey(text.slice(4))
-    if(found===undefined)throw error('No published effect with key '+text.slice(4)+'.','not_found')
-    return publishedDoc(recordOf(found))
+    const found=lookup(text)
+    if(!found)throw error('No published effect with key '+text.slice(4)+'.','not_found')
+    return publishedDoc(found)
   }
   if(/^(comp|scene|draft):/.test(text)){
     if(!ctx.library?.get)throw error('No local library to read '+text+' from.','not_found')

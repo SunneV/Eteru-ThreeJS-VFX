@@ -23,7 +23,7 @@ export const metrics={
   glslHashCopies:'src/ files defining GLSL `float hash(`',
   glslSatCopies:'src/ files defining GLSL `float sat(`',
   lcgCopies:'src/ files with the LCG multiplier 1664525',
-  recordKeys:'distinct keys over all preset records',
+  recordKeys:'record keys outside the declared schema',
   layerViolations:'imports that cross a layer boundary (scripts/layers.mjs --list)'
 }
 
@@ -53,7 +53,10 @@ export async function measure(base=root){
     if(text.includes('1664525'))value.lcgCopies++
   }
   const {effects}=await import(pathToFileURL(path.join(base,'src/catalog/collection.js')).href)
-  value.recordKeys=new Set(effects.flatMap(e=>Object.keys(e))).size
+  const {undeclaredRecordKeys}=await import(pathToFileURL(path.join(base,'src/core/document/schema.js')).href)
+  const undeclared=new Set()
+  for(const e of effects)for(const k of undeclaredRecordKeys(e))undeclared.add(e.kind+':'+k)
+  value.recordKeys=undeclared.size
   value.layerViolations=violations(base).length
   return value
 }

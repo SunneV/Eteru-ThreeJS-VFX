@@ -31,7 +31,10 @@ export const kindFields={
   search:'library data: tags, theme, reference, family filters, series, study',
   // Behaviour
   contacts:'(state) => [{at, type, power, span, x, y}]: timed physical contacts',
-  controls:'editor controls as data, rendered by ui/inspector.js and ui/controls.js'
+  controls:'editor controls as data, rendered by ui/inspector.js and ui/controls.js',
+  // Document schema & component interface (eteru-vfx/1)
+  params:'parameter JSON Schema properties {name: {type, minimum?, maximum?, enum?, default?, description?, ...}} for render.params',
+  interface:'component interface {inputs, anchors, events, actions} declared by this kind'
 }
 // Every field a runtime kind descriptor may declare (src/runtime.js).
 export const runtimeFields={
@@ -143,3 +146,5 @@ export const lookOf=s=>runtimeOf(s.kind).look??none
 export const searchOf=s=>kindOf(s.kind).search??none
 export const controlsOf=s=>kindOf(s.kind).controls??none
 export const scoreOf=s=>kindOf(s.kind).score??none
+export const paramsOf=arg=>kindOf(typeof arg==='string'?arg:arg.kind).params??none
+export const interfaceOf=arg=>kindOf(typeof arg==='string'?arg:arg.kind).interface??none

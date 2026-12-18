@@ -1,0 +1,292 @@
+import {allKinds,controlsOf,kindOf,knownKind} from '../registry.js'
+import {rates,shots} from '../../engine/shots.js'
+import {looks} from '../../engine/looks.js'
+import {FORMAT} from './adapter.js'
+import {base,defaults,layerKinds,moods,numberFields,qualities,styles} from './state.js'
+
+// Pure JSON Schemas (draft 2020-12) of the three document levels, the editor
+// settings, and the declared parameters of every renderer kind.
+// Zero catalog, Three.js, DOM or UI imports.
+export const types=['projectile','volley','beam','slash','impact','explosion','shockwave','barrier','aura','buff','heal',
+  'summon','portal','rift','seal','trail','footstep','ground-mark','weather','wind','water-flow','splash','fire','smoke',
+  'lightning','ice','growth','crystal','debris','feedback','loot','environment']
+export const roles=['attack','defense','support','movement','environment','ambient','feedback']
+export const modKinds=Object.keys(layerKinds)
+export const eventTypes=['contact','impact','cut','quake','splash','blast','wave','break']
+export const recordHeaderKeys=new Set(['id','kind','mods','short','name','colors','duration','loop','phases','element','scaleTag','inspiration','keywords','seed'])
+
+const name={type:'string',pattern:'^[a-z][a-z0-9_-]{0,47}$',description:'Local name, unique among siblings, e.g. "core" or "sparks".'}
+const color={type:'string',pattern:'^#[0-9a-fA-F]{6}$',description:'sRGB colour "#rrggbb".'}
+const unit={type:'number',minimum:0,maximum:1}
+const vec3={type:'array',items:{type:'number'},minItems:3,maxItems:3,description:'[x, y, z] in metres, y up.'}
+const ref={type:'string',pattern:'^(fx:[1-9][0-9]*|key:[a-z0-9-]+:[a-z0-9-]+|(comp|scene|draft):[a-z0-9][a-z0-9-]{0,63})$',
+  description:'Component reference: "fx:<id>" published preset, "key:<pack>:<slug>" stable key, "comp:<slug>" / "scene:<slug>" / "draft:<slug>" local library.'}
+const window={type:'array',prefixItems:[unit,unit],minItems:2,maxItems:2,
+  description:'[a, b] time window as fractions of the parent duration; the child plays its whole timeline inside it. Default [0, 1].'}
+const values={type:'object',description:'Input values for the child: {input: value}. "$name" takes the parent input or header field (e.g. "$palette"), "$event.<field>" an event field in scene links.'}
+
+// Declared param metadata and kind parameter table (no catalog scan needed).
+const known={
+  size:'Overall size of the preset (metres at scale 1). resolve() fills 1 when absent.',
+  energy:'Playback rate multiplier; displayed length = duration / energy. resolve() fills 1 when absent.',
+  variant:'Variant index inside the renderer family.',
+  cat:'Legacy numeric library category, kept for saved projects.',
+  paletteName:'Display name of the palette.',
+  influence:'Sub-series label.',
+  contacts:'Authored contact events [{at, type, power, span, x, y}].',
+  cine:'Camera rig cues for the cinematic director.',
+  count:'Number of projectiles.',
+  interval:'Seconds between shots.',
+  pattern:'Volley formation.',
+  shieldMode:'Barrier behaviour.',
+  source:'Grammar: where the strike comes from.',
+  flight:'Grammar: how it travels.',
+  impact:'Grammar: how it lands.',
+  sequence:'Ordered motifs of the score.',
+  score:'Motifs of the score.',
+  script:'Timed motif script, e.g. "B3 D13". Copy from a preset of the same kind.',
+  spiritScore:'Timed brush script. Copy from a preset of the same kind.',
+  cues:'Timed cue script. Copy from a preset of the same kind.'
+}
+const babylonSources=['abyss','basin','eclipse','fault','furnace','horns','iris','kite','lily','locks','moon','pendulum','pylons','roots','spire','steps','sun','tidal','twins','wheel']
+const babylonFlights=['arc','arch','bite','braid','chain','cut','drill','flute','lance','orbit','pendulum','rain','rake','refract','ribbon','spear','spiral','vein','zig']
+const babylonImpacts=['crater','cross','crown','cuts','fence','halo','lava','net','petals','prison','rift','shard','tree','veil','wall','wave','well','wings']
+const duelArms=['ab','ah','ak','ap','at','ba','bh','bl','bp','br','dd','dk','dl','dr','ds','fa','fk','fl','fp','fr','ft','ha','hb','hf','hh','hl','hp','kd','kf','kk','kl','kp','kr','lb','ld','lf','ll','lp','ls','lt','pa','pb','pk','pl','pp','pr','pt','rf','rh','rl','rp','rr','rs','sd','sf','sk','sl','sp','sr','ss','st','tb','tf','th','ts','tt']
+const volleyFallbackOptions={
+  arrow:['native','hawk','broadhead','piercer','leaf','bolt','moon','thorn','crystal'],
+  aim:['formation','focus','cluster','scatter','cross','sweep','whorl'],
+  target:['none','honeycomb','glass','sigil','frost','lattice'],
+  cadenceMode:['regular','pairs','accelerate','jitter','salvos']
+}
+const volleyFallbackPatterns=['fan','line','helix','rain','swarm','orbit','barrage','pincer','cascade','serpent','bow','sweep']
+const shieldFallbackModes=['powered','still','raise','impact','break']
+const integers=new Set(['variant','cat','count','branches','realm','finish'])
+const num=(key,int=integers.has(key))=>{
+  const range=numberFields[key]
+  const spec={description:known[key]??'Renderer parameter.',type:int?'integer':'number'}
+  if(range){spec.minimum=range[1];spec.maximum=range[2];spec['x-range']='editor';spec['x-label']=range[0]}
+  else spec['x-range']='unknown'
+  return spec
+}
+const str=(key,enumValues,rangeType)=>({
+  description:known[key]??'Renderer parameter.',type:'string',
+  ...(enumValues?{enum:enumValues,'x-range':rangeType??'editor'}:{})
+})
+const variant=max=>({description:known.variant,type:'integer',minimum:0,maximum:max,'x-range':'observed'})
+const arr=key=>({description:known[key]??'Renderer parameter.',type:'array'})
+const obj=key=>({description:known[key]??'Renderer parameter.',type:'object'})
+
+const commonParamSpecs={
+  size:num('size'),
+  energy:num('energy'),
+  cat:{...num('cat',true),minimum:0}
+}
+const instanceKeys=Object.keys(defaults).filter(k=>k!=='main')
+
+const dynamicEnums=()=>{
+  const vc=controlsOf({kind:'volley'}),bc=controlsOf({kind:'bastion'})
+  return {
+    ...(vc.options??volleyFallbackOptions),
+    pattern:vc.patterns?Object.keys(vc.patterns):volleyFallbackPatterns,
+    shieldMode:[...(bc.shieldModes??shieldFallbackModes),'active']
+  }
+}
+
+const classicKinds=['aura','aurora','beam','bolt','burst','crack','crystals','dust','eclipse','fireflies','flag','flame',
+  'fountain','heal','implosion','laser','leaves','meteor','mist','motes','nova','orb','portal','projectile','quake',
+  'rainbow','rain','ripple','runes','shards','shield','slash','smoke','snow','sparks','splash','stars','steps',
+  'trail','vines','vortex','wall','waterfall','wave','web','wind']
+
+const kindParamSpecs={
+  ...Object.fromEntries(classicKinds.map(k=>[k,{}])),
+  aura:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  rain:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  shield:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  vortex:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  portal:{realm:num('realm'),depth:num('depth'),aperture:num('aperture')},
+
+  aureole:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine')},
+  babylon:{variant:variant(99),influence:str('influence'),source:str('source',babylonSources,'observed'),flight:str('flight',babylonFlights,'observed'),impact:str('impact',babylonImpacts,'observed')},
+  bastion:{variant:variant(39),finish:num('finish'),damage:num('damage'),impactX:num('impactX'),impactY:num('impactY'),force:num('force'),shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode),shockRadius:num('shockRadius'),spall:num('spall')},
+  biome:{variant:variant(99),cues:str('cues')},
+  blade:{variant:variant(319),paletteName:str('paletteName')},
+  bolide:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
+  breaker:{variant:variant(13),contacts:arr('contacts'),cine:obj('cine')},
+  breath:{variant:variant(99),spiritScore:str('spiritScore')},
+  cataclysm:{variant:variant(239),paletteName:str('paletteName')},
+  celestia:{variant:variant(99),score:arr('score')},
+  conflux:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine'),sourceMotion:num('sourceMotion'),reaction:num('reaction')},
+  current:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine')},
+  curse:{variant:variant(99),spiritScore:str('spiritScore')},
+  duel:{variant:variant(99),cues:str('cues'),tilt:num('tilt'),arms:str('arms',duelArms,'observed')},
+  electric:{variant:variant(19),branches:num('branches'),voltage:num('voltage'),width:num('width'),contacts:arr('contacts')},
+  elemental:{variant:variant(239),paletteName:str('paletteName')},
+  empower:{variant:variant(119),paletteName:str('paletteName')},
+  fracture:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
+  frontier:{variant:variant(99)},
+  gesture:{variant:variant(99),sequence:arr('sequence')},
+  grimoire:{variant:variant(99),score:arr('score')},
+  judgment:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
+  kiln:{variant:variant(11),contacts:arr('contacts'),cine:obj('cine')},
+  mythos:{variant:variant(99),score:str('score')},
+  plumes:{variant:variant(199)},
+  prism:{variant:variant(99),script:str('script')},
+  psyche:{variant:variant(99),script:str('script')},
+  pyre:{variant:variant(99),score:str('score')},
+  rift:{variant:variant(79),realm:num('realm'),depth:num('depth'),aperture:num('aperture')},
+  ritual:{variant:variant(99),score:str('score')},
+  siege:{variant:variant(39),shockRadius:num('shockRadius'),spall:num('spall'),contacts:arr('contacts'),cine:obj('cine')},
+  spirit:{variant:variant(99),spiritScore:str('spiritScore')},
+  tempest:{variant:variant(99),cues:str('cues'),tilt:num('tilt')},
+  tide:{variant:variant(7)},
+  tracks:{variant:variant(199)},
+  umbra:{variant:variant(99),score:arr('score')},
+  vault:{variant:variant(99),influence:str('influence')},
+  volley:{
+    variant:variant(29),paletteName:str('paletteName'),sourceId:num('sourceId'),
+    arrow:()=>str('arrow',dynamicEnums().arrow),aim:()=>str('aim',dynamicEnums().aim),
+    target:()=>str('target',dynamicEnums().target),cadenceMode:()=>str('cadenceMode',dynamicEnums().cadenceMode),
+    pattern:()=>str('pattern',dynamicEnums().pattern),
+    aimX:num('aimX'),aimY:num('aimY'),spread:num('spread'),lob:num('lob'),
+    damagePerHit:num('damagePerHit'),healing:num('healing'),woundRadius:num('woundRadius'),
+    flightSpeed:num('flightSpeed'),count:num('count'),interval:num('interval')
+  }
+}
+
+export const kindsList=()=>[...new Set([...Object.keys(kindParamSpecs),...allKinds().map(d=>d.kind)])].sort()
+export const kinds=kindsList()
+export const hasKind=kind=>Object.hasOwn(kindParamSpecs,kind)||knownKind(kind)
+
+const header={
+  format:{const:FORMAT},
+  level:{enum:['effect','composition','scene']},
+  id:{type:'integer',minimum:1,description:'Public ID of a published item (from ids.lock.json). Drafts have none.'},
+  key:{type:'string',pattern:'^[a-z0-9-]+:[a-z0-9-]+$',description:'Stable internal identity <pack>:<slug> of a published item.'},
+  origin:{...ref,description:'Draft only: the published item it was derived from. Legacy renderers key some looks by that ID.'},
+  name:{type:'string',minLength:1,maxLength:120},
+  description:{type:'string',maxLength:2000,description:'One sentence of what happens and when it hits.'},
+  taxonomy:{type:'object',additionalProperties:false,properties:{
+    type:{enum:types},role:{enum:roles},element:{type:'string'},scale:{enum:['small','medium','epic']},
+    playback:{enum:['once','loop','still']},collection:{type:'string',description:'Themed series (shelf), e.g. "Astral Arsenal".'},
+    family:{type:'string',description:'Variant group: same component, other inputs.'},tags:{type:'array',items:{type:'string'}}}},
+  palette:{type:'array',items:color,minItems:3,maxItems:3,description:'Three colours: shadow, body, highlight.'},
+  duration:{type:'number',exclusiveMinimum:0,maximum:600,description:'Seconds of one take at energy 1 (displayed length = duration / energy).'},
+  loop:{type:'boolean'},
+  seed:{type:'integer',minimum:0,maximum:4294967295,description:'Random seed. Published presets use their ID.'},
+  phases:{type:'array',items:{type:'array',prefixItems:[unit,{type:'string'}],minItems:2,maxItems:2},
+    description:'[[start 0..1, title], ...] in local normalized time. Derived when absent.'},
+  inputs:{type:'object',additionalProperties:{$ref:'#/$defs/input'},description:'Exposed parameters of this component.'},
+  anchors:{type:'object',additionalProperties:vec3,description:'Named local points: origin, muzzle, target, impact, ground or custom.'},
+  events:{type:'array',items:{$ref:'#/$defs/event'},description:'Out events in local normalized time. Derived when absent.'},
+  actions:{type:'array',items:{type:'string'},description:'In actions a scene link may trigger, e.g. impact, break, raise, launch, start, stop, fade.'},
+  derived:{type:'array',items:{type:'string'},description:'Header fields filled by resolve(), never authored.'}
+}
+const effectBody={type:'object',required:['level','render'],additionalProperties:false,properties:{
+  ...header,level:{const:'effect'},
+  render:{type:'object',required:['kind'],additionalProperties:false,properties:{
+    kind:{get enum(){return kindsList()},description:'Renderer. See schema("<kind>") for its params.'},
+    params:{type:'object',description:'Renderer parameters, validated per kind.'}}}}}
+const layer={type:'object',required:['as'],additionalProperties:false,properties:{
+  as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},
+  at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},anchor:{type:'string',description:'Parent anchor "<layer>.<anchor>" to attach to.'},
+  with:values,transform:{$ref:'#/$defs/transform'},
+  mod:{type:'boolean',description:'Legacy stacked layer: shares the main layer params, seed + 127·i, density ×0.82. Needs an inline effect of a mod kind with empty params.'},
+  override:{type:'object',description:'Escape hatch: deep params of the child. Flagged by lint.'},
+  from:{...ref,description:'Set by resolve(): the reference this inline component came from.'}}}
+const compositionBody={type:'object',required:['level','layers'],additionalProperties:false,properties:{
+  ...header,level:{const:'composition'},layers:{type:'array',items:{$ref:'#/$defs/layer'},minItems:1,maxItems:64}}}
+const actor={type:'object',required:['as'],additionalProperties:false,properties:{
+  as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},
+  position:vec3,rotation:vec3,scale:{type:'number',exclusiveMinimum:0},with:values,at:window,
+  spawn:{type:'object',additionalProperties:false,properties:{count:{type:'integer',minimum:1,maximum:64},
+    pattern:{type:'string'},interval:{type:'number',minimum:0,maximum:10},from:vec3,
+    to:{anyOf:[vec3,{type:'string',description:'"<actor>.<anchor>"'}]}}},
+  from:{...ref,description:'Set by resolve().'}}}
+const link={type:'object',required:['on'],additionalProperties:false,properties:{
+  on:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9:_-]*$',description:'"<actor>.<event>", e.g. "volley.contact".'},
+  do:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9_-]*$',description:'"<actor>.<action>", e.g. "barrier.impact".'},
+  spawn:{type:'object',properties:{use:ref,effect:{$ref:'#/$defs/effect'},at:{type:'string'}}},with:values}}
+const sceneBody={type:'object',required:['level','actors'],additionalProperties:false,properties:{
+  ...header,level:{const:'scene'},actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:64},
+  links:{type:'array',items:{$ref:'#/$defs/link'},maxItems:256},
+  outcome:{type:'object',additionalProperties:false,properties:{rule:{enum:['integrity','none']},barrier:{type:'string'},
+    result:{enum:['auto','protect','break']}}},
+  camera:{type:'object',properties:{hint:{type:'string'}}}}}
+const defs={
+  effect:effectBody,composition:compositionBody,scene:sceneBody,layer,actor,link,
+  input:{type:'object',required:['type'],additionalProperties:false,properties:{
+    type:{enum:['number','integer','boolean','string','color','palette','enum']},min:{type:'number'},max:{type:'number'},
+    default:{},value:{},enum:{type:'array'},label:{type:'string'},
+    bind:{type:'array',items:{type:'string'},description:'Paths inside this component, e.g. "layers[*].palette" or "layers[0].params.size".'}}},
+  event:{type:'object',required:['at','type'],properties:{at:unit,
+    type:{type:'string',pattern:'^('+eventTypes.join('|')+'|phase:.+)$'},power:{type:'number',minimum:0},
+    span:{type:'number',minimum:0},point:{type:'array',items:{type:'number'},minItems:2,maxItems:3}}},
+  transform:{type:'object',additionalProperties:false,properties:{position:vec3,rotation:vec3,
+    scale:{anyOf:[{type:'number',exclusiveMinimum:0},vec3]}}}
+}
+export const top=body=>({...body,required:['format',...body.required,'name']})
+export const documentSchema={$schema:'https://json-schema.org/draft/2020-12/schema',$id:'https://eteru.dev/schema/eteru-vfx-1.json',
+  title:'eteru-vfx/1 document',description:'Effect, composition or scene. A component exposes inputs, anchors, events and actions.',
+  oneOf:[top(effectBody),top(compositionBody),top(sceneBody)],'x-discriminator':'level',$defs:defs}
+
+export function kindParams(kind){
+  if(!hasKind(kind))throw Object.assign(Error('Unknown kind "'+kind+'".'),{code:'not_found'})
+  const properties={}
+  for(const [k,spec] of Object.entries(commonParamSpecs))properties[k]={...spec}
+  for(const [k,spec] of Object.entries(kindParamSpecs[kind]??{}))properties[k]=typeof spec==='function'?spec():{...spec}
+  for(const [k,spec] of Object.entries(kindOf(kind).params??{}))properties[k]={...spec}
+  for(const key of instanceKeys){
+    const [label,min,max]=numberFields[key]
+    properties[key]={type:'number',minimum:min,maximum:max,default:defaults[key],'x-range':'editor','x-label':label,
+      description:'Instance tuning ('+label+'), default '+defaults[key]+'. Same as the editor slider.'}
+  }
+  return {$schema:'https://json-schema.org/draft/2020-12/schema',title:kind+' params',type:'object',
+    additionalProperties:false,properties,'x-mod-kind':modKinds.includes(kind)}
+}
+
+// Valid preset record keys for `kind` (header/adapter keys + declared params).
+export function recordKeysOf(kind){
+  const keys=new Set(recordHeaderKeys)
+  for(const key of Object.keys(kindParams(kind).properties))keys.add(key==='paletteName'?'palette':key)
+  return keys
+}
+
+// Record keys on `record` that are not declared in the schema for `record.kind`.
+export function undeclaredRecordKeys(record){
+  if(!record||!hasKind(record.kind))return Object.keys(record??{})
+  const allowed=recordKeysOf(record.kind)
+  return Object.keys(record).filter(k=>!allowed.has(k))
+}
+
+// Look, camera, wind and scene settings of exports, previews and instances.
+export function settingsSchema(){
+  const properties={}
+  for(const [key,value] of Object.entries({...base,...defaults})){
+    const range=numberFields[key]
+    if(range)properties[key]={type:'number',minimum:range[1],maximum:range[2],'x-label':range[0]}
+    else if(typeof value==='boolean')properties[key]={type:'boolean'}
+    else if(typeof value==='number')properties[key]={type:'number'}
+  }
+  Object.assign(properties,{
+    style:{enum:Object.keys(styles),description:'Look: '+Object.entries(styles).map(([k,[l]])=>k+' = '+l).join(', ')},
+    mood:{enum:Object.keys(moods),description:'Sky and light: '+Object.entries(moods).map(([k,[l]])=>k+' = '+l).join(', ')},
+    quality:{enum:Object.keys(qualities)},viewMode:{enum:['normal','cinema'],description:'normal = fixed viewpoint, cinema = director camera.'},
+    shot:{enum:Object.keys(shots)},cadence:{enum:rates},cameraCadence:{enum:['effect',...rates.slice(1)]},
+    lod:{enum:['auto','0','1','2','3']},hz:{enum:[0,15,24,30,60,90,120,144,165,240]},
+    repeat:{type:'boolean',description:'Play the take in a loop.'},platform:{type:'boolean'},main:{type:'boolean',description:'Show the main layer.'}
+  })
+  return {$schema:'https://json-schema.org/draft/2020-12/schema',title:'Editor settings',type:'object',additionalProperties:false,
+    properties,'x-looks':Object.keys(looks)}
+}
+
+export function schema(of='document'){
+  if(of==='document')return documentSchema
+  if(['effect','composition','scene'].includes(of))return {$schema:documentSchema.$schema,...top(defs[of]),$defs:defs}
+  if(of==='settings')return settingsSchema()
+  if(of==='kinds'){
+    const list=kindsList()
+    return {kinds:list.map(k=>({kind:k,mod:modKinds.includes(k)})),modKinds}
+  }
+  if(hasKind(of))return kindParams(of)
+  throw Object.assign(Error('Unknown schema "'+of+'". Use document, effect, composition, scene, settings, kinds or a renderer kind.'),{code:'not_found'})
+}

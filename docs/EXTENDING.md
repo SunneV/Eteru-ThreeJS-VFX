@@ -2,41 +2,64 @@
 
 **Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4812`), existing project files or central code (engine, camera, catalog, editor).
 
+## Document Model (`eteru-vfx/1`)
+
+Every preset, composition, and scene maps to a canonical `eteru-vfx/1` component document implemented in pure JS (no Three.js, no DOM) under [src/core/document/](../src/core/document/index.js) and exposed through the [src/api/](../src/api/index.js) facade:
+
+- **Effect** (`level: 'effect'`): `{ format: 'eteru-vfx/1', level: 'effect', name, taxonomy, palette, duration, loop, seed, inputs, anchors, render: { kind, params } }`.
+- **Composition** (`level: 'composition'`): `{ ..., layers: [{ as, use | effect | composition, at, speed, anchor, with, transform, mod }] }`.
+- **Scene** (`level: 'scene'`): `{ ..., actors, links, outcome, camera }`.
+
+**Data-driven rule:** Never branch on preset IDs (`id === 621`, `has(410, 411)`) in renderers, catalog helpers, or event scripts. If a preset needs distinct behaviour, declare a named parameter in the kind's `params` schema with a default that preserves existing presets and set that parameter in the preset's own data.
+
 ## Adding Custom Presets (`src/catalog/custom.js`)
 
 For quick variations built on top of existing renderers (custom colors, durations, projectile patterns, or extra layers):
 
-1. Open [examples/preset.js](../examples/preset.js) for a complete working reference.
-2. Export `customEffects(builtins)` from `src/catalog/custom.js`, deriving IDs starting at `builtins.length + 1`.
-3. Provide pure English `short`, `name`, `element` (one of the 14 canonical elements), `scaleTag` (`'small' | 'medium' | 'epic'`), and valid 3-color `#rrggbb` arrays.
+1. Open [examples/preset.js](../examples/preset.js) for a complete working reference (both `customEffects(builtins)` record format and canonical `eteru-vfx/1` composition form).
+2. Export `customEffects(builtins)` from `src/catalog/custom.js`, deriving IDs starting at `builtins.length + 1` and cloning a template record without per-ID behaviour branches.
+3. Provide pure English `short`, `name`, `element` (one of the 14 canonical elements), `scaleTag` (`'small' | 'medium' | 'epic'`), valid 3-color `#rrggbb` arrays, and only parameters declared in that kind's schema (`api.schema('<kind>')`).
 
-## Kinds and Packs
+## Kinds and Packs (Light vs Runtime Split)
 
 A **kind** is a renderer family (`vault`, `flame`, `volley`): records name it in `kind`, layer lists name it in `mods`. A **pack** is a shelf of the library: a category, its records and the kinds it brings. One kind may be filled by several packs (Combinations adds volley records), one pack may bring several kinds (the classic pack brings 46).
 
-Each kind and pack declares everything about itself in one descriptor (`defineKind`, `definePack` in [src/core/registry.js](../src/core/registry.js)). Central code asks the registry (`kindOf`, `cameraOf`, `lookOf`, `searchOf`, `controlsOf`, `scoreOf`, `packOf`) and never compares kind names; the ratchet keeps `kindCentral` at 0. `kindFields` and `packFields` in the registry list every field with its signature; an unknown field fails at definition time.
+Each kind and pack is split into two descriptors in [src/core/registry.js](../src/core/registry.js):
 
-[src/kinds.js](../src/kinds.js) is the composition root: it registers the families of `src/effects/index.js` (classic, collections) and the plain list of `src/packs/index.js`.
+1. **Light descriptor (`defineKind`, `definePack`)** — registered once by [src/kinds.js](../src/kinds.js) from `src/effects/index.js` and `src/packs/index.js`. Holds only pure metadata: `kind`, `params`, `interface`, `defaults`, `normalize`, `duration`, `period`, `marks`, `phases`, `loopMarks`, `cueStarts`, `score`, `contacts`, `controls`, `search`. Importing the catalog, `src/core/document/`, or `src/api/` loads only light descriptors (no Three.js, no renderers).
+2. **Runtime descriptor (`defineRuntime`, `definePackRuntime`)** — registered once by [src/runtime.js](../src/runtime.js) from `src/effects/runtime.js` and `src/packs/runtime.js`. Holds Three.js `render`, `basic`/`detailed`/`upgrade`, `camera`, `look`, `flat`, `covers`, `pick`, `wetLens`, `loopRestart`, `windClock`, and pack `layers`/`fallback`.
+
+Central code asks the registry (`kindOf`, `paramsOf`, `interfaceOf`, `runtimeOf`, `cameraOf`, `lookOf`, `searchOf`, `controlsOf`, `scoreOf`, `packOf`) and never compares kind names; the ratchet keeps `kindCentral` at 0. `kindFields`, `runtimeFields`, `packFields`, and `packRuntimeFields` in [src/core/registry.js](../src/core/registry.js) validate every field at definition time, so typos fail immediately.
 
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/fireweed/index.js`. It exports:
-   - `fireweedCatalog()` — the preset records, IDs from the next free ID (`4813` after the built-in release), `cat` set to the category key (see below).
-   - `fireweed(group, recipe)` — fills the Three.js `group` and returns a pure deterministic update `(time, windX, windZ) => void`.
-2. Write the descriptor `src/packs/fireweed/pack.js`:
+   - `fireweedCatalog()` — the preset records, IDs from the next free ID (`4813` after the built-in release), `cat` set to the category key (see below), and only parameters declared in `params`.
+   - `fireweed(group, recipe)` — fills the Three.js `group` and returns a pure deterministic update `(time, windX, windZ) => void` reading `recipe.<param>` instead of `recipe.id`.
+2. Write the **light** descriptor `src/packs/fireweed/pack.js`:
    ```js
    import {defineKind,definePack} from '../../core/registry.js'
-   import {fireweed,fireweedCatalog} from './index.js'
+   import {fireweedCatalog} from './index.js'
 
    export default definePack({key:'fireweed',label:'Fireweed',catalog:fireweedCatalog,
-     kinds:[defineKind({kind:'fireweed',render:fireweed,
+     kinds:[defineKind({kind:'fireweed',
        phases:[[0,'Charge'],[.18,'Build-up'],[.43,'Release'],[.77,'Dissipation']],
-       controls:{measure:'field'},search:{tags:'seeds wind dusk',families:['elements']},
-       camera:{rig:'particles'},look:{glow:2}})]})
+       params:{windDrift:{type:'number',minimum:0,maximum:2,default:1,description:'Wind scatter multiplier.'}},
+       interface:{inputs:{windDrift:{type:'number',min:0,max:2,default:1,bind:['render.params.windDrift']}},
+         anchors:{origin:[0,0,0]},events:[{at:0.43,type:'blast',power:0.6}],actions:['start','stop','fade']},
+       controls:{measure:'field'},search:{tags:'seeds wind dusk',families:['elements']}})]})
    ```
-3. Append the pack to `src/packs/index.js` (`import fireweed from './fireweed/pack.js'` and the list entry). Append only: the order fixes the legacy category numbers of saved projects.
-4. Lock the new IDs: `node scripts/ids.mjs --append` adds them to `ids.lock.json` with the key `<pack>:<slug>`.
-5. Run the gates below.
+3. Write the **runtime** descriptor `src/packs/fireweed/runtime.js`:
+   ```js
+   import {definePackRuntime,defineRuntime} from '../../core/registry.js'
+   import {fireweed} from './index.js'
+
+   export default definePackRuntime({key:'fireweed',
+     kinds:[defineRuntime({kind:'fireweed',render:fireweed,camera:{rig:'particles'},look:{glow:2}})]})
+   ```
+4. Append the pack to `src/packs/index.js` (`import fireweed from './fireweed/pack.js'` and the list entry) **and** its runtime to `src/packs/runtime.js` (`import fireweed from './fireweed/runtime.js'` and the list entry). Append only: the order in `src/packs/index.js` fixes the legacy category numbers of saved projects.
+5. Lock the new IDs: `node scripts/ids.mjs --append` adds them to `ids.lock.json` with the key `<pack>:<slug>`.
+6. Run the gates below (`recordKeys` must stay `0`, `validate(toDoc(record))` must pass).
 
 ### Categories
 
@@ -44,31 +67,43 @@ Categories are string keys. A pack fills one category, keyed by the slug of its 
 
 ### What a Kind Declares
 
+**Light descriptor (`defineKind`):**
+
 | Field | Used by | Purpose |
 |---|---|---|
-| `render` (or `basic` / `detailed`) | engine | renderer of the kind |
-| `defaults`, `normalize`, `duration` | catalog | record defaults, clean-up, edited duration |
+| `kind` | registry, documents | renderer name stored in `kind`, `mods`, and `render.kind` |
+| `params` | `core/document/schema.js` | JSON Schema properties `{name: {type, minimum?, maximum?, enum?, default?, description?}}` for `render.params` |
+| `interface` | components, scenes | `{inputs, anchors, events, actions}` exposed by this kind |
+| `defaults`, `normalize`, `duration`, `period` | catalog | record defaults, clean-up, edited duration, classic emitter period |
 | `marks`, `phases`, `loopMarks`, `cueStarts` | timeline | phase marks and named cue onsets |
 | `score` | phase score | authored phases (`author`), endings, readings |
 | `contacts` | events, sound, camera | timed physical contacts `{at, type, power, span, x, y}` |
-| `camera` | director, storyboard, lenses | rig profile, stages, battle or study rails, shots, cuts |
-| `look` | scene, film | light, glow, heat, steady and close framing |
-| `flat`, `covers`, `pick` | 2D fallback, aiming | 2D drawing, layers it already contains, aim by click |
 | `controls` | editor | rows (`core/controls.js`), measure labels, rigid, steady, own panel |
 | `search` | library | tags, families, series, card group, words |
 
-A pack may add `search` (reference, collection theme, card `group`, `fresh`, `combined`) and `layers`: shared layers the engine adds on top of every kind (debris transport, volumetric atmosphere).
+**Runtime descriptor (`defineRuntime`):**
+
+| Field | Used by | Purpose |
+|---|---|---|
+| `kind` | registry | matches the light descriptor's `kind` |
+| `render` (or `basic` / `detailed` / `upgrade`) | engine | Three.js renderer of the kind |
+| `wetLens`, `loopRestart`, `windClock` | engine | wet lens flag, loop restart mode, gust clock |
+| `camera` | director, storyboard, lenses | rig profile, stages, battle or study rails, shots, cuts |
+| `look` | scene, film | light, glow, heat, steady and close framing |
+| `flat`, `covers`, `pick` | 2D fallback, aiming | 2D drawing, layers it already contains, aim by click |
+
+A light pack (`definePack`) may add `search` and `categories`; a runtime pack (`definePackRuntime`) may add `layers` (shared layers added on top of every kind) and `fallback`.
 
 ### Mixing and Reusing Components
 
-- **Layers.** A preset is a main kind plus up to six `mods`: any kind can be layered on any other. `covers` lists layers the 2D plate already draws.
-- **Shared layers.** A pack's `layers` run on every preset (`build(node, recipe)` returns a tick or `null`; `supports(state)` gates the editor controls).
+- **Layers.** A legacy preset is a main kind plus up to six `mods`: any mod kind can be layered on any other (`covers` lists layers the 2D plate already draws). Canonical `eteru-vfx/1` compositions also support nested components with `at`, `speed`, `anchor`, `transform`, and `with` input bindings.
+- **Shared layers.** A runtime pack's `layers` run on every preset (`build(node, recipe)` returns a tick or `null`; `supports(state)` gates the editor controls).
 - **Data, not code.** Camera rigs are named profiles in `engine/lenses.js` (`camera:{rig:'sea'}`), control rows and measure labels live in `core/controls.js` (`portalRows`, `studyClip`, `measures`), contact helpers in `engine/events/kit.js`. Reuse them by name.
 - **Shared code.** Renderer parts used by several packs belong in `src/shared/` (core layer). A pack imports only core and its own folder; an import of another pack counts as a layer violation.
 
 ### Stable Identity
 
-`ids.lock.json` is append-only: an ID or a key is never changed, reused or removed, so `?fx=4767`, saved projects and exported lists keep working. Look records up with `byId` (`src/catalog/collection.js`) or `byKey` / `lookup('key:<pack>:<slug>')` (`src/catalog/identity.js`), never by position (`effects[id-1]`).
+`ids.lock.json` is append-only: an ID or a key is never changed, reused or removed, so `?fx=4767`, saved projects and exported lists keep working. Look records up via `src/catalog/identity.js` (`byId`, `keyOf`, `idOf`, `byKey`, `lookup('key:<pack>:<slug>')`) or the `src/api/catalog.js` facade, never by position (`effects[id-1]`) or duplicated key generation.
 
 ### Layer Boundaries
 
@@ -76,8 +111,8 @@ A pack may add `search` (reference, collection theme, card `group`, `fresh`, `co
 
 | Layer | Folders | Must not import |
 |---|---|---|
-| root | `kinds.js`, `packs/index.js`, `effects/index.js` | — |
-| core | `core`, `engine`, `shared`, `i18n` | ui, export, api, packs, mcp |
+| root | `kinds.js`, `runtime.js`, `packs/index.js`, `packs/runtime.js`, `effects/index.js`, `effects/runtime.js` | — |
+| core | `core` (incl. `core/document`), `engine`, `shared`, `i18n` | ui, export, api, packs, mcp |
 | packs | `effects` (one legacy pack), each `packs/<p>` | ui, export, api, catalog, mcp, other packs |
 | catalog | `catalog` | ui, export, api, packs, mcp, three |
 | export | `export` | ui, api, packs, mcp |
@@ -90,12 +125,12 @@ Every renderer must support arbitrary timeline scrubbing (seeking backward and f
 
 - Compute poses directly from `time` — never accumulate frame-to-frame delta state.
 - Within one update, read only values that this update has already set. A step that reads another object's transform must run after the step that sets it.
-- Use `recipe.seed`, `recipe.density`, `recipe.lod`, and `recipe.colors` provided by the engine.
+- Use `recipe.seed`, `recipe.density`, `recipe.lod`, `recipe.colors`, and declared `recipe.<param>` values provided by the engine — never `recipe.id`.
 - Avoid per-frame GPU allocations inside the returned update callback.
 
 ## Verification & Packaging
 
-- Run the full test suite (all presets, UI panels, JS catalog, GIF encoder, license compliance, stable IDs and the architecture ratchet):
+- Run the full test suite (all presets, `eteru-vfx/1` round-trips and schema validation, UI panels, JS catalog, GIF encoder, license compliance, stable IDs and the architecture ratchet):
   ```sh
   npm test
   ```
@@ -111,7 +146,7 @@ Every renderer must support arbitrary timeline scrubbing (seeking backward and f
   node scripts/pixels.mjs --baseline <after-dir> --sample <before-dir>
   node scripts/pixels.mjs --compare <before-dir> <after-dir>
   ```
-- `node scripts/ratchet.mjs` checks the ratchet in `ratchet.json` (central `kind` checks, preset-ID literals, inline images, copies of GLSL helpers, record keys, layer violations). These numbers may only go down; after removing cases run it with `--lower`.
+- `node scripts/ratchet.mjs` checks the ratchet in `ratchet.json` (central `kind` checks, preset-ID literals, inline images, copies of GLSL helpers, record keys outside the declared schema, layer violations). These numbers may only go down; after removing cases run it with `--lower`.
 - `node scripts/ids.mjs` checks the catalog against `ids.lock.json`.
 - `node scripts/measure.mjs --label <name> --out <dir>` records catalog import time, test and build times, bundle sizes, GPU program counts and browser start-up and open-preset times, and compares them with `measure-baseline.json` in the same folder.
 - Build the standalone HTML bundle (`dist/index.html`) and source release ZIP (`build/`):

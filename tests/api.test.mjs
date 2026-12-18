@@ -1,10 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdir,rm,writeFile} from 'node:fs/promises'
+import {mkdir,readdir,readFile,rm,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {inflateRawSync} from 'node:zlib'
 import * as api from '../src/api/index.js'
+import * as coreDoc from '../src/core/document/index.js'
+import {defineKind,kindFields} from '../src/core/registry.js'
+import {keyOf as lockKeyOf} from '../src/catalog/identity.js'
 import {effects,durationFor} from '../src/catalog/collection.js'
 import {defaultState} from '../src/api/state.js'
 import {applyLook} from '../src/engine/looks.js'
@@ -269,4 +272,28 @@ test('PNG encoder round-trips pixels',async()=>{
   const back=await api.decodePng(png)
   assert.deepEqual([back.width,back.height],[width,height])
   assert.deepEqual(back.data,data)
+})
+
+test('core/document is pure, validates all preset keys, and respects registry params/interface',async()=>{
+  const dir=path.resolve('src/core/document')
+  const files=(await readdir(dir)).filter(f=>f.endsWith('.js'))
+  assert.deepEqual(files.sort(),['adapter.js','index.js','patch.js','resolve.js','schema.js','state.js','validate.js'])
+  for(const file of files){
+    const text=await readFile(path.join(dir,file),'utf8')
+    const code=text.replace(/\/\/.*$/gm,'')
+    assert.ok(!/\bfrom\s*['"](?:three|\.\.\/(?:api|catalog|export|ui|packs|effects|mcp)|.*\/(?:ui|api|catalog)\/)/.test(code),file+' must not import three, ui, api, catalog, export, packs, or mcp')
+    assert.ok(!/\b(?:window|document)\./.test(code),file+' must not reference DOM globals')
+  }
+  assert.ok('params' in kindFields&&'interface' in kindFields)
+  const probe=defineKind({kind:'probe',params:{pulse:{type:'number',minimum:0,maximum:2}},interface:{inputs:{},anchors:{origin:[0,0,0]},events:[],actions:['start']}})
+  assert.equal(probe.kind,'probe')
+
+  for(const record of effects){
+    assert.deepEqual(coreDoc.undeclaredRecordKeys(record),[],'#'+record.id+' has undeclared keys')
+  }
+  assert.deepEqual(coreDoc.undeclaredRecordKeys({...effects[0],sise:1}),['sise'])
+  assert.equal((await api.get(43)).key,lockKeyOf(43))
+  assert.equal((await api.get(410)).key,lockKeyOf(410))
+  assert.equal(api.schema('babylon')['x-presets'],100)
+  assert.equal(api.schema('kinds').kinds.find(k=>k.kind==='babylon').presets,100)
 })

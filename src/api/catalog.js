@@ -1,14 +1,16 @@
-import {byId,effects,packKeyOf} from '../catalog/collection.js'
+import {byId,idOf as idOfKey,keyOf,lookup} from '../catalog/identity.js'
+import {effects,packKeyOf} from '../catalog/collection.js'
 import {filters as noFilters,groupKey,playback,queryCards,techniqueKeys,variations} from '../catalog/groups.js'
-import {toDoc} from './document.js'
+import {toDoc} from '../core/document/adapter.js'
+import {roles,types} from '../core/document/schema.js'
 
-// Published presets behind the facade: stable keys, provisional taxonomy
-// facets (spec §6) and compact index entries. The catalog step replaces the
-// tables below with authored data; the shapes stay the same.
-export const types=['projectile','volley','beam','slash','impact','explosion','shockwave','barrier','aura','buff','heal',
-  'summon','portal','rift','seal','trail','footstep','ground-mark','weather','wind','water-flow','splash','fire','smoke',
-  'lightning','ice','growth','crystal','debris','feedback','loot','environment']
-export const roles=['attack','defense','support','movement','environment','ambient','feedback']
+// Published presets behind the facade: stable keys from ids.lock.json (via
+// catalog/identity.js), taxonomy facets (spec §6) and compact index entries.
+export {byId,idOfKey,keyOf,lookup,roles,types}
+export const packOf=e=>packKeyOf(e)==='classic'?'classic':e.kind
+export const recordOf=id=>Number.isSafeInteger(id)?byId.get(id):undefined
+export const count=()=>effects.length
+
 const kindTypes={
   dust:'debris',splash:'splash',ripple:'splash',steps:'footstep',shards:'debris',leaves:'environment',sparks:'fire',
   motes:'aura',quake:'shockwave',trail:'trail',wind:'wind',wave:'water-flow',waterfall:'water-flow',mist:'smoke',
@@ -30,25 +32,6 @@ const typeRoles={projectile:'attack',volley:'attack',beam:'attack',slash:'attack
   wind:'environment','water-flow':'environment',environment:'environment',growth:'environment',ice:'environment',
   crystal:'environment',fire:'ambient',smoke:'ambient',debris:'ambient','ground-mark':'feedback',splash:'feedback',
   feedback:'feedback',loot:'feedback'}
-
-const slug=text=>String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')||'fx'
-export const packOf=e=>packKeyOf(e)==='classic'?'classic':e.kind
-let keys
-function keyIndex(){
-  if(keys)return keys
-  keys={byKey:new Map(),ofId:new Map()}
-  for(const e of effects){
-    let key=packOf(e)+':'+slug(e.short)
-    if(keys.byKey.has(key))key+='-'+e.id
-    keys.byKey.set(key,e.id);keys.ofId.set(e.id,key)
-  }
-  return keys
-}
-export const keyOf=id=>keyIndex().ofId.get(id)
-export const idOfKey=key=>keyIndex().byKey.get(key)
-export const recordOf=id=>Number.isSafeInteger(id)?byId.get(id):undefined
-export const count=()=>effects.length
 
 export function facetsOf(e){
   const type=kindTypes[e.kind]??techniqueTypes[techniqueKeys(e)[0]]
