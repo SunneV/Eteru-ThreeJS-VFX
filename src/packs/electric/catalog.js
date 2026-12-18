@@ -84,15 +84,25 @@ export function contactsFor(k){
   return list
 }
 export function electricCatalog(){
+  const directNotes={
+    0:{'Return stroke':'A second stroke strikes beside the first channel.'},
+    5:{Rise:'The arc brightens between the two electrodes.'},
+    13:{Grounding:'A ground contact starts a spreading network.'},
+    14:{Grounding:'Five branches hit separate points in succession.'},
+    16:{Arc:'Hot air lifts the arc along the diverging rails.'},
+    18:{Sweep:'The strike line advances from left to right.'}
+  }
   return rows.map(([short,duration,tone,branches,voltage,width,name],variant)=>{
     const phases=timelines[variant].split(' ').map(row=>{
       const [tag,f]=row.split('.')
       return [f?Number('0.'+f):0,titles[tag]]
     })
-    return {id:4785+variant,kind:'electric',cat:'electricity',short,name,duration,variant,loop:looped.has(variant),
+    const entry={id:4785+variant,kind:'electric',cat:'electricity',short,name,duration,variant,loop:looped.has(variant),
       colors:palette[tone].split(' ').map(c=>'#'+c),branches,voltage,width,
       phases,contacts:contactsFor(variant),
       element:'Lightning',energy:1,size:1,scaleTag:variant===9?'small':[1,4,5,8,11,12,16].includes(variant)?'medium':'epic',
       inspiration:'Electricity',mods:[],keywords:'spark arc electricity lightning thunder bolt vertical tesla discharge'}
+    if(directNotes[variant])entry.note=directNotes[variant]
+    return entry
   })
 }

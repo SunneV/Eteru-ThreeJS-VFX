@@ -1,11 +1,25 @@
 import {previous} from './reviewFrames.js'
-import {byId,categoryKeyOf,legacyCategory} from '../catalog/collection.js'
+import {byId,categoryKeyOf,idOfKey,legacyCategory,packKeyOf} from '../catalog/collection.js'
 import {category,names,timecode} from '../i18n/lang.js'
 import {icon} from './icons.js'
 import {stills} from './frames.js'
 
 // Stills are references, independent of the current lighting, seed and camera.
-const all=[...new Set([4785,4786,4662,4792,4767,4761,4773,4779,24,351,1771,2501,803,1981,4561,4601,4641,4681,4721,4616,4569,4720,4653,4709,4677,4741,2733,4549,4546,2825,4554,2773,4541,3402,3101,4550,4515,4540,1209,859,3801,4101,...Object.keys(stills).map(Number)])].filter(id=>stills[id])
+const leadKeys=[
+  'electric:summit-thunderstorm','electric:vertical-lightning','siege:pike-wall','electric:conductor-chain',
+  'current:heart-of-the-tide','aureole:golden-firmament','kiln:cinder-sphere','kiln:windblown-flame',
+  'classic:demon-stride','classic:arrow-in-flight','elemental:moonlit-pool-source','rift:spatial-rift-andromeda',
+  'classic:party-dome','blade:rock-splitter-iron','judgment:judgment-from-heaven','bolide:heart-of-the-asteroid',
+  'siege:aegis-reversal','conflux:clash-of-tides','fracture:firmament-cleaver','bolide:vacuum-collapse',
+  'judgment:aurora-splinters','conflux:well-of-two-suns','siege:golden-umbrella','conflux:volcanic-bloom',
+  'siege:rose-pulsar','fracture:abyssal-gaze','vault:kings-prism','combinations:falcon-downpour',
+  'tide:breaking-swell','spirit:seal-of-seven-shores','combinations:cliff-hail','vault:moon-of-dusk',
+  'tide:throat-of-the-ocean','grimoire:shelter-in-the-snow','celestia:zenith-wings','combinations:siege-wedge',
+  'bastion:vernal-lotus','bastion:broken-sky','volley:golden-arsenal-x9','classic:town-portal',
+  'breath:rising-breaker','umbra:shadows-first-breath'
+]
+const recentPacks=new Set(['judgment','bolide','siege','conflux','fracture','aureole','current','kiln','electric','breaker'])
+const all=[...new Set([...leadKeys.map(idOfKey),...Object.keys(stills).map(Number)])].filter(id=>stills[id])
 export function createGallery({dialog,btn,showModal,esc}){
   let offset=0,sequence=all,family='all',part=50
   dialog.addEventListener('input',e=>{
@@ -25,7 +39,7 @@ export function createGallery({dialog,btn,showModal,esc}){
   function gallery(back=false,review=false){
     if(review)family='before'
     if(!back&&!review&&family==='before')family='all'
-    sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?id<4561:categoryKeyOf(byId.get(id))===family))
+    sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?!recentPacks.has(packKeyOf(byId.get(id))):categoryKeyOf(byId.get(id))===family))
     const options=[['all','All families'],['before','Before and after'],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map(k=>[k,category(legacyCategory(k))]),['past','More effects']]
     const picker='<select id="galleryFamily" aria-label="Family">'+options.map(([k,label])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
     const cards=sequence.map(id=>{

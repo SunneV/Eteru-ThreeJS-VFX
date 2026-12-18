@@ -76,7 +76,7 @@ const impactNames={
   cut:'Cut contact',quake:'Ground impact',
   blast:'Blast centre',impact:'Point of contact'
 }
-const descriptor=s=>rigs[[168,607,559,4541].includes(s.id)?'whirlpool':cameraOf(s).rig]||rigs.force
+const descriptor=s=>rigs[s.whirlpoolRig?'whirlpool':cameraOf(s).rig]||rigs.force
 // Old recipes use continuous staging. A locked shield, a paused animation,
 // a manual camera, a layer-only preview and a kind with its own rail
 // (camera.rail) must never acquire a shot path.

@@ -4,7 +4,8 @@ export const LIMIT=24
 export const clamp=(a,b,c)=>min(c,max(b,a))
 export function hasTarget(r){return Boolean(r.target&&r.target!=='none')}
 export const guided=r=>hasTarget(r)||r.aim&&r.aim!=='formation'||r.count>10||['barrage','pincer','cascade','serpent','bow','sweep'].includes(r.pattern)
-export const blades=r=>[12,20,29].includes(r.variant)&&(!r.arrow||r.arrow==='native')
+const bladeVariants=new Set([12,20,29])
+export const blades=r=>bladeVariants.has(r.variant)&&(!r.arrow||r.arrow==='native')
 // Positive local u goes across the face. The normal points at the caster.
 export const wallCenter=[2.19,2.61,-.12]
 export const surfaceRadius=2.36

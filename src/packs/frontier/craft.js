@@ -123,7 +123,8 @@ export function frontierCraft(group,r,uniforms,shared,hits,wards,strokes){
   }
   // Follow the tip of a tether, spear or sling in 3D, retaining the original
   // duration even when the path coils or doubles back on itself.
-  if(i>=30&&i<=39||[41,43,46,82].includes(i)){
+  const tetherSet=new Set([41,43,46,82])
+  if(i>=30&&i<=39||tetherSet.has(i)){
     const arms=strokes.filter(s=>i===43?s.t===4:i===46?s.t===18:i===41||i===82||s.kind===1)
     for(const arm of arms.slice(0,7)){
       const {t,dt,fn}=arm

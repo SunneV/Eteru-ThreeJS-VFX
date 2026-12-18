@@ -15,7 +15,7 @@ import {monuments} from './monuments.js'
 const scenes=[relics,mechanisms,arsenal,omens,monuments]
 const {sin:S,cos:C,abs:A,PI:pi,min,max}=Math,tau=2*pi
 export function vault(group,r){
-  const hero=[2711,2732,2761,2778].includes(r.id)?reliquary(group,r):r.variant===32?royalPrism(group,r):null
+  const hero=r.reliquaryMode?reliquary(group,r):r.variant===32?royalPrism(group,r):null
   const k=r.variant??0
   const {uni,detail,steps,globe,corona,capacity,triCap,positions,offset,amount,indices,verts,types,upload}=surfaces(group,r)
   const random=i=>{const x=S(i*118.31+((r.seed??r.id)%104729)*.07887)*43758.5453;return x-Math.floor(x)}

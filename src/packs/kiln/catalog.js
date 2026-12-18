@@ -26,6 +26,27 @@ const scores=[
   ['Grassfire','A low front of red flame leaves a trail of charred ground.',5.4,'8b0f09 ff4815 ffd065',false,
     [[0,'Spark'],[.09,'Flash'],[.15,'Wave'],[.46,'Spread'],[.78,'Ash']]]
 ]
+const centres=[1.93,2.9,2.58,2.42,2.37,2.74,2.46,2.72,2.52,1.43,2.44,2.28]
+const wideShots=new Set([2,4,8,11])
+const flatShots=new Set([5,9])
+const directNotes={
+  0:{
+    Ignition:'A molten rim spreads around the base of the sphere.',
+    Burst:'The hot shell expands in a short burst.',
+    'Heat wave':'A wave of heat sweeps over the ground.',
+    'Plasma flow':'Plasma swirls beneath the dark glass surface.',
+    'Glass erosion':'The shell crumbles and the last embers fade.'
+  },
+  6:{
+    Kindling:'A low flame lights the fuel bed.',
+    Flare:'The pale inner flame climbs above a violet base.',
+    Convection:'The wind bends rising gas and carries sparks away.',
+    'Dying flame':'The flame shrinks towards the embers.',
+    Smoke:'Thin smoke trails curl away from the last hot spot.'
+  },
+  9:{Rotation:'The flames circle back to the starting point.'},
+  10:{Compression:'The two jet fronts meet and compress.'}
+}
 export function kilnCatalog(){
   return scores.map(([short,name,duration,palette,loop,steps],variant)=>{
     const sphere=variant<6,force=[0,3,11].includes(variant)
@@ -37,10 +58,14 @@ export function kilnCatalog(){
       {at:hit,type:'blast',power:variant===3?1:variant?.38:.62,span:.26,x:0,y:-.88},
       {at:wave,type:'wave',power:variant===3?.46:.23,span:.4,x:.14,y:-.78}
     ]:[]
-    return {id:4773+variant,kind:'kiln',cat:'living-fire',variant,short,name,duration,loop,
+    const shotProfile={fire:!sphere,centre:centres[variant],flat:flatShots.has(variant),wide:wideShots.has(variant),
+      hit:variant===3?.93:0,lightY:sphere?1.72:1.08,lightPower:sphere?25:16}
+    const entry={id:4773+variant,kind:'kiln',cat:'living-fire',variant,short,name,duration,loop,
       colors:palette.split(' ').map(s=>'#'+s),element:'Fire',mods:[],size:1,energy:1,
       scaleTag:sphere||variant===8||variant===11?'epic':'medium',inspiration:'Fire & Plasma',
       keywords:sphere?'fireball sphere fire orb plasma sun flames ember glow':'fire embers wind smoke wildfire curl campfire hearth flame',
-      phases:steps,contacts,cine}
+      phases:steps,contacts,cine,shotProfile}
+    if(directNotes[variant])entry.note=directNotes[variant]
+    return entry
   })
 }

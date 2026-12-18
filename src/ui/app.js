@@ -107,7 +107,7 @@ if(requestedId){
   if(['cinema','normal'].includes(params.get('view')))state.viewMode=params.get('view')
   if(Object.hasOwn(skies,params.get('scene')))state.mood=params.get('scene')
 }
-if(!state.loop)t=state.repeat&&!requestedId?(state.id===4767?3.72:state.id===4561?1.18:0):0
+if(!state.loop)t=state.repeat&&!requestedId?(state.previewAt??0):0
 if(state.shieldMode==='still'){t=0;isPlaying=false}
 let previousFocus,dirty=false
 function toast(message){

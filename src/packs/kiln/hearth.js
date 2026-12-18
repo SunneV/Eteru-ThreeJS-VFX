@@ -160,11 +160,11 @@ export function hearth(group,r){
   const variant=legacy?({207:8,222:8,233:10,422:7,435:10,708:9,784:7}[r.id]??6):r.variant
   const {uniforms,layer,copies,lod,update,density}=field(r,variant)
   const [x,y,z,lean,speed,smoke]=(legacy&&heritage[r.id])||profiles[variant]||profiles[6]
-  const candle=r.id===205
+  const candle=Boolean(r.hearthCandle)
   const extent=new T.Vector3(x,y,z),power=T.MathUtils.clamp(density,.25,1.7)
   const base=layer(group,'Radiant footprint',new T.PlaneGeometry(2,2),ground,0,{two:true})
   base.scale.set(x,1,z)
-  if([203,204,207,208,222,991].includes(r.id))fuel(group,layer,r,lod)
+  if(r.hearthFuel)fuel(group,layer,r,lod)
   const extra={
     extent:{value:extent},lift:{value:lean},velocity:{value:speed},
     quiet:{value:candle?1:0},plume:{value:1},soot:{value:smoke*(.91+.13*power)}

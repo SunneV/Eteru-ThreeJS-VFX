@@ -79,7 +79,7 @@ function mount(group,r,hand,legacy){
   const smooth=(x,low,high)=>T.MathUtils.smoothstep(x,low,high)
   return (t,wx=0,wz=0)=>{
     const phase=t/r.duration
-    const restore=legacy&&r.id===822
+    const restore=legacy&&Boolean(r.wardRestore)
     const p=steady?.46:restore?.957-.518*smooth(phase,0,.82):phase
     us.restore.value=restore?1-smooth(phase,.816,1):1
     const opening=smooth(p,.18,.405)

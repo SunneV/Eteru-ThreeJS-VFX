@@ -64,7 +64,7 @@ export function spirit(group,r,extras){
       for(const side of [-1,1]){
         attr.position.push(...p);attr.pathN.push(dx*inv,dy*inv,dz*inv,width*side*scale)
         attr.record.push(f,begin,life,salt)
-        attr.tint.push(tone,drift,glint*(r.id===2802?.71:r.id===2892?.8:1))
+        attr.tint.push(tone,drift,glint*(r.glintScale??1))
       }
       if(i<n){
         const j=base+i*2

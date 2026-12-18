@@ -206,7 +206,7 @@ export function createFilm(renderer){
     for(let i=0;i<4;i++)a['m'+(i+1)].value=levels[Math.min(i,passes-1)].texture
     a.mode.value=ink?4:flat?3:({natural:1,stylized:2})[s.style]||0
     const look=lookOf(s)
-    const fiery=s.element==='Fire'||look.fiery||[412,446,86,127,181,182,203,991].includes(s.id)||s.cat===8||s.mods?.includes('flame')
+    const fiery=s.element==='Fire'||look.fiery||Boolean(s.fieryFilm)||s.cat===8||s.mods?.includes('flame')
     a.hot.value=look.steady||s.shieldMode==='still'?0:(fiery?1:.22)*(s.heat??1)
     a.impact.value=impact
     a.rush.value=rush

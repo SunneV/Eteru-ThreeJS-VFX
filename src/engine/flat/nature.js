@@ -113,7 +113,8 @@ export function drawNature(ctx,s,t,wx=0,wz=0){
     // Convective columns, wind-driven curtains and explosive ground plumes.
     const vortex=k==='vortex'||family===15
     const hotSource=[1,2,5,6,7,8,9,18].includes(family)||k==='flame'||k==='burst'
-    const low=['dust','mist'].includes(k)||[10,11,12,13,14,16].includes(family)
+    const lowFamilies=new Set([10,11,12,13,14,16])
+    const low=['dust','mist'].includes(k)||lowFamilies.has(family)
     const blast=family>=17||k==='burst'
     if(k==='smoke'||k==='plumes'||low||vortex){
       const size=family===22?.39:family===4?.54:profile===4?1.22:1
@@ -202,7 +203,8 @@ export function drawNature(ctx,s,t,wx=0,wz=0){
         for(let i=0;i<8;i++)oval(x+.83+rand(),y+h*(.68+rand()*.39),.035,.059,hot,sin(PI*f))
       }
     }
-    if(['wind','rain','snow','leaves'].includes(k)||[10,14,16].includes(family)){
+    const weatherFamilies=new Set([10,14,16])
+    if(['wind','rain','snow','leaves'].includes(k)||weatherFamilies.has(family)){
       const air=k==='wind'||family===14,leaf=k==='leaves',rain=k==='rain'
       const n=count(air?28:rain?134:91)
       for(let i=0;i<n;i++){

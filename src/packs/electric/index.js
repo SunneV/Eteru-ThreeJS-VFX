@@ -66,7 +66,8 @@ export function electric(group,r){
   if(!hits.length)sparks(center,0,Math.ceil(174*density),true)
   if(flares.length)draw('Terminal light and scorch',instances(plane(),['first','last'],flares),chargeVertex,chargeFragment,6)
   if(flecks.length)draw('Ion spray',instances(plane(),['first','last'],flecks),fleckVertex,fleckFragment,7)
-  if([10,11,17].includes(k))draw('Charged dielectric',new T.SphereGeometry(1,Math.ceil(60*detail),Math.ceil(34*detail)),sphereVertex,sphereFragment,4)
+  const dielectric=new Set([10,11,17])
+  if(dielectric.has(k))draw('Charged dielectric',new T.SphereGeometry(1,Math.ceil(60*detail),Math.ceil(34*detail)),sphereVertex,sphereFragment,4)
   if(k===8){
     const column=new T.CylinderGeometry(.31,.38,3.37,Math.ceil(48*detail)).translate(0,1.71,0)
     const cap=new T.TorusGeometry(.74,.218,14,Math.ceil(62*detail)).rotateX(Math.PI*.5).translate(0,3.44,0)

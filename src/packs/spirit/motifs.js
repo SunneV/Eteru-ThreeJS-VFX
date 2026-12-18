@@ -109,7 +109,7 @@ export function spiritMotif(group,r,uniforms,api){
     particle(spin([cos(a)*d,h,sin(a)*d*.67]),[.28*cos(a),.28+random()*.73,.28*sin(a)],
       birth,.16+.23*random(),.006+.011*random(),0,.47)
   }
-  if(r.id===2825){
+  if(r.motif==='seven-shores'){
     sevenShores(group,r,uniforms)
     window(.13,.74)
     radial(7,(a,i)=>{
@@ -129,7 +129,7 @@ export function spiritMotif(group,r,uniforms,api){
       burst([s*(2.37-i*.14),.09-i*.17,1.4],27,4,.42,1.26)
     }
     for(let j=0;j<3;j++)ellipse(2.9-j*.37,.07,0,.049,1,.068*j,0,-2.36,2.14-.21*j)
-  }else if(r.id===2841){
+  }else if(r.motif==='blooming-blades'){
     window(.135,.74)
     radial(11,(a,i)=>{
       const path=(t,off)=>{
@@ -145,7 +145,7 @@ export function spiritMotif(group,r,uniforms,api){
       const a=random()*tau,d=.81+2.24*random()
       particle(spin(point(a,d,jitter()*1.27)),[cos(a)*1.12,-.5-.85*random(),sin(a)],.36+.32*random(),.28+.26*random(),.037+.083*random(),4,random())
     }
-  }else if(r.id===2873){
+  }else if(r.motif==='mist-blade'){
     window(.16,.76)
     for(let s of [-1,1])for(let j=0;j<5;j++)stroke(t=>[6.15*t-3.08,s*(1.13+.117*j)*sin(PI*t),.41*j-.81],j===0?.27:.039,j%2,j*.037,64)
     radial(42,(a,i)=>{
@@ -162,7 +162,7 @@ export function spiritMotif(group,r,uniforms,api){
     for(let j=-1;j<=1;j++)stroke(t=>[.076*j,2.89-5.22*t,.96+.23*t],j===0?.105:.022,1,.018*(j+1),32)
     burst([0,-2.26,1.21],137,0,.49,2.3)
     flash([0,-2.25,1.23],1.53,.5)
-  }else if(r.id===2802){
+  }else if(r.motif==='breath-edge'){
     window(.17,.79)
     for(const s of [-1,1])for(let i=0;i<9;i++){
       const f=i/8
@@ -173,7 +173,7 @@ export function spiritMotif(group,r,uniforms,api){
     }
     for(const s of [-1,1])burst([s*2.21,.13*s,.83],83,0,.37,1.36)
     flash([0,0,.53],1.29,.26)
-  }else if(r.id===2892){
+  }else if(r.motif==='burial-of-the-sun'){
     window(.04,.76)
     for(let i=0;i<6;i++)ellipse(1.19+i*.109,1.19+i*.109,.12*i,.145,i%2,.017*i,0,.84,.42)
     radial(28,(a,i)=>{

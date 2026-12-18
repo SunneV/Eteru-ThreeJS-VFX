@@ -195,7 +195,8 @@ export function surfaces(group,r){
 
   // Large pearls and moons retain a spherical silhouette at every angle.
   // Their microrelief, eclipsed hemisphere and corona are all seekable.
-  const lunar=k===72,orbital=[34,70,71,72,75,78,97].includes(k)
+  const orbitalSet=new Set([34,70,71,72,75,78,97])
+  const lunar=k===72,orbital=orbitalSet.has(k)
   let orb,corona
   if(orbital){
     uni.shadow=U(lunar?1:0)

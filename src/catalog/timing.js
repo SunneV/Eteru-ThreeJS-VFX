@@ -15,7 +15,7 @@ export function eventMarks(s){
   starts.forEach((v,i)=>{
     if(v>=0&&v<1&&Number.isFinite(v)&&!map.has(v))map.set(v,labels.length===starts.length?labels[i]:null)
   })
-  if(!map.has(0))map.set(0,'Start')
+  if(map.get(0)===undefined)map.set(0,'Start')
   const rows=[...map.entries()].sort((a,b)=>a[0]-b[0])
   if(rows.length<2)return
   return rows.map(([at,text],i)=>{

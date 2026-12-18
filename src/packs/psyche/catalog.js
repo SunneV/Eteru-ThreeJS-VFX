@@ -134,8 +134,10 @@ p44|Past the Limit|s3 A10 B17 D26 l39 V47 R58`
     const [spec,short,script]=row.split('|')
     const [element,colors]=pigments[spec[0]]
     const describe=script.split(' ').map(key=>phrases[key[0]]).join(' · ')
-    return {id:4001+variant,cat:'psychic-force',kind:'psyche',short,name:describe,variant,script,
+    const entry={id:4001+variant,cat:'psychic-force',kind:'psyche',short,name:describe,variant,script,
       duration:Number(spec.slice(1))/10,loop:false,size:1,energy:1,mods:[],element,inspiration:'Psychic Force',
       scaleTag:Number(spec.slice(1))>=35?'epic':'medium',colors:colors.split(' ').map(c=>'#'+c)}
+    if(variant===72)entry.typhoon=true
+    return entry
   })
 }

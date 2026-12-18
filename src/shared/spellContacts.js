@@ -22,14 +22,12 @@ const accents={
   scythe:[.3,'cut',.42,.14,-.96,-.24],
   sweep:[.24,'cut',.51,.17,1,.08]
 }
-const quietMagic=new Set([3203,3207,3217,3220,3227,3235,3259,3261,3264,3269,3277,3294,3298,3635,3636,3653,3664,4212,4213,4217,4221,4228,4229,4242,4245,4247,4248,4249,4250,4263,4267])
 // `hold`: the pyre pause stretches every onset after it.
 export function spellContacts({hold=false}={}){
   return s=>{
     if(s.loop||typeof s.score!=='string')return []
-    const id=s.id
     // Healing, protective fields and utility tricks may use decorative fireworks.
-    if((s.score.includes('heal')&&!s.score.includes('detonate')&&id!==3279)||id>=3641&&id<=3650||id>=4231&&id<=4240||quietMagic.has(id))return []
+    if(s.quietContacts||(s.score.includes('heal')&&!s.score.includes('detonate')&&s.quietContacts!==false))return []
     const pause=hold&&pyreHold(s.variant)
     const schedule=spellSchedule(s.kind)
     const hits=[]

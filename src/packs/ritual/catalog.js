@@ -103,5 +103,9 @@ Prayer for Fire Rain|doom|7.9|script+heal launch+flame shower+sun detonate+pyre
 Empire of Burning Roses|charm|7.8|roots+starseal script+lotus flame+lacework burst+detonate
 The Final Paragraph|bloodmoon|8.1|ink+glyph script+rings starseal+cannon detonate+arms
 Sun at World's End|doom|8.4|script+orrery crown+launch sun+inferno detonate+shock`.trim().split('\n')
-  return spellbook(scorebook).map((effect,i)=>({...effect,id:4201+i,kind:'ritual',cat:'grand-rituals',inspiration:'Grand Rituals'}))
+  const quietVariants=new Set([11,12,16,20,27,28,30,31,32,33,34,35,36,37,38,39,41,44,46,47,48,49,62,66])
+  return spellbook(scorebook).map((effect,i)=>({
+    ...effect,id:4201+i,kind:'ritual',cat:'grand-rituals',inspiration:'Grand Rituals',
+    ...(quietVariants.has(i)?{quietContacts:true}:{})
+  }))
 }

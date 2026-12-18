@@ -1,5 +1,5 @@
 import {restoredIds,studyIds,isRestored} from './restored.js'
-import {effects,packKeyOf,categoryKeyOf} from './collection.js'
+import {effects,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
 import {allPacks,packOf,searchOf} from '../core/registry.js'
 import {names,category} from '../i18n/lang.js'
 import {contacts} from '../engine/events/index.js'
@@ -49,7 +49,26 @@ export function techniqueKeys(e){
   return techIndex.get(e)
 }
 const refs=new Map(references.map(([k,...tags])=>[k,tags.join(' ')]))
-export const featuredIds=[4785,4786,4549,4662,4792,...studyIds,4561,4601,4641,4681,4721,2733,4554,4546,859,4550,4552,4556,4541,2746,4504,3101,4545,2501,1209,4101,3401,3801,4540,2901,4201,3501,4301,3703,2800,3201,2801,3651,3090,4000,3303,4001,4401,4502,4503,4517,2250,1510,2301,2585,412,501,1741,1301,1981,433,44,965,802,171,1016,203,411,269,462,1308,2645]
+const leadFeaturedKeys=['electric:summit-thunderstorm','electric:vertical-lightning','combinations:falcon-downpour','siege:pike-wall','electric:conductor-chain']
+const tailFeaturedKeys=[
+  'judgment:judgment-from-heaven','bolide:heart-of-the-asteroid','siege:aegis-reversal','conflux:clash-of-tides',
+  'fracture:firmament-cleaver','vault:kings-prism','combinations:cliff-hail','tide:breaking-swell',
+  'classic:town-portal','combinations:siege-wedge','combinations:comet-braid','combinations:storm-bodkins',
+  'tide:throat-of-the-ocean','vault:trial-of-steel','bastion:thousand-scales','celestia:zenith-wings',
+  'tide:splash-crown','rift:spatial-rift-andromeda','volley:golden-arsenal-x9','umbra:shadows-first-breath',
+  'grimoire:amber-bastion','breath:rising-breaker','bastion:broken-sky','biome:heart-of-the-lightbloom',
+  'ritual:red-star-oath','curse:weight-of-absence','duel:tempering-trial','prism:great-moth',
+  'vault:final-investiture','mythos:twinheart-comet','spirit:lacquered-dusk','pyre:suspended-burst',
+  'frontier:rook-wings','tempest:starbirth','gesture:falcon-dive','psyche:emotional-threshold',
+  'babylon:zenith-awakening','bastion:dawn-crest','bastion:last-watch','bastion:atlantean-ring',
+  'blade:moon-of-souls-eclipse','cataclysm:collision-of-steel','tracks:hiking-boots-embers','empower:blessing-amethyst',
+  'classic:fire-tornado','classic:lightning-strike-2','elemental:tidal-braid-source','plumes:foundry-stack-thin-wisp',
+  'blade:rock-splitter-iron','classic:wings-of-fire','classic:diving-splash','classic:abyssal-black-hole',
+  'classic:hex-shield','classic:town-fountain','volley:volcanic-heart-x6','classic:campfire',
+  'classic:giant-meteor','classic:flaming-slash','classic:ice-spike-chain','plumes:foundry-stack-squall',
+  'empower:ascension-amber'
+]
+export const featuredIds=[...leadFeaturedKeys.map(idOfKey),...studyIds,...tailFeaturedKeys.map(idOfKey)]
 const selected=new Set(featuredIds)
 export const isNew=e=>!!packSearch(e).fresh
 export const isCombined=e=>!!packSearch(e).combined

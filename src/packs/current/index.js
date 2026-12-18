@@ -36,7 +36,7 @@ export function current(group,r){
     seconds:U(0),phase:U(0),beat:U(0),orbit:U(new T.Vector4()),
     stage:U(new T.Vector4()),surge:U(new T.Vector4()),
     detail:U(lod<2?1:0),look:U(look),mode:U(k),grain:U(texture(seed)),seed:U((seed%239)*.063),
-    sink:U(r.id===168?1:r.id===607?2:0),
+    sink:U(r.sink??0),
     chaos:U(Math.min(2,r.turbulence??1)),wet:U(1),lumens:U(0)
   }
   const animated=[]

@@ -129,10 +129,10 @@ export function motionAt(s,seconds){
     yaw=-.16*dolly
     zoom+=.09*dolly-.087*drift*release
   }else if(shot==='push'){
-    if(s.id===2733){
-      const lock=smooth(cutoff(local,0,1.26))*(1-smooth(cutoff(local,3.26,4.35)))
-      zoom+=.121*drift*lock
-      yaw=.05*drift*lock
+    const custom=cameraOf(s).push?.(s,local,drift,smooth,cutoff)
+    if(custom){
+      zoom+=custom.zoom
+      yaw=custom.yaw
     }else{
       zoom+=.163*dolly
       yaw=.065*drift*sin(tau*f)
