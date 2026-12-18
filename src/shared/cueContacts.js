@@ -1,7 +1,7 @@
 // Contacts of cue scores (biome, tempest and duel). Sustained forms hold the
 // pose and move continuously; growing plants, restorative spells and
 // protective fields carry no discrete contact.
-import {contact as event} from '../../engine/events/kit.js'
+import {contact as event} from '../engine/events/kit.js'
 
 // Measured arrival fractions include the angular spread of the emitters.
 // For example, ballistic fronts travel 1.52 path lengths per cue and
@@ -48,4 +48,3 @@ export function cueContacts({quiet=[],lead}={}){
   }
 }
 export const hasArrival=key=>!!arrival[key]
-export const biomeContacts=cueContacts({quiet:[2901,2904,2907,2908,2910,2920,2921,2923,2927,2929,2940,2954,2970,2974,2975,2976,2977,2979,2981,2987,2993,2996,3000]})

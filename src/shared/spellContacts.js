@@ -1,7 +1,7 @@
 // Contacts of spell scores (mythos, shared by ritual and pyre), on the
 // schedules the GPU builders also read (engine/events/flames.js).
-import {pyreHold,spellSchedule} from '../../engine/events/flames.js'
-import {contact as event} from '../../engine/events/kit.js'
+import {pyreHold,spellSchedule} from '../engine/events/flames.js'
+import {contact as event} from '../engine/events/kit.js'
 
 // [local age, impulse family, amplitude, decay seconds, horizontal, vertical]
 const accents={

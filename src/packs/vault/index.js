@@ -11,7 +11,6 @@ import {mechanisms} from './mechanisms.js'
 import {arsenal} from './arsenal.js'
 import {omens} from './omens.js'
 import {monuments} from './monuments.js'
-export {vaultCatalog} from './catalog.js'
 
 const scenes=[relics,mechanisms,arsenal,omens,monuments]
 const {sin:S,cos:C,abs:A,PI:pi,min,max}=Math,tau=2*pi

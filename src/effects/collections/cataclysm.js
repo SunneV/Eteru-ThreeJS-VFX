@@ -1,77 +1,10 @@
 import * as T from 'three'
 import {impactBodies} from './impactBodies.js'
 import {contactVolume,voxelNoise} from './spatial.js'
+import {cataclysmClock} from './catalog.js'
 
 // The ordinal selects one of twenty scores, then one of twelve materials.
 // Each material has a different time profile, secondary motion and impact.
-export function cataclysmCatalog(){
-  const elements=[
-    ["Fire","Ashes","651213 ff5716 fff4ae",0.94,"Flaming fragments arc through the smoke.","Charred copper"],
-    ["Ice","Frost","183878 52caff eaffff",1.08,"Ice needles burst through the earth in a radial pattern.","Glacier blue"],
-    ["Lightning","the Storm","263283 5585ff d9ffff",0.87,"Forked lightning splits the impact zone.","Cobalt & ultramarine"],
-    ["Cosmos","Dead Stars","280a51 ac53ff ffe6ff",1.19,"Gravity bends the paths of glowing particles.","Iris nebula"],
-    ["Light","Dawn","864314 ffbd45 ffffe1",1.04,"Lances of light pierce the growing glow.","Amber dawn"],
-    ["Shadow","Night","100923 7132d2 f1adff",1.16,"A black core absorbs the energy and flings it outward.","Night amethyst"],
-    ["Water","the Tide","0c3444 04bac2 b6faff",1.02,"Translucent waves spread in delayed pulses.","Sea lagoon"],
-    ["Earth","the Monolith","34271e d28246 fff0cd",1.11,"Cracks in the ground expose red-hot stone.","Burnt umber"],
-    ["Arcane","the Magi","290c56 e538cd ffe3f8",0.97,"Additional seals enclose the area in a rotating circle.","Fuchsia & plum"],
-    ["Metal","Steel","283142 a3c4e6 ffffff",0.92,"A hail of metal blades follows the impact.","Steel & silver"],
-    ["Nature","the Forest","0c3625 4fdb82 efff96",1.07,"Vines coil around a column of pollen.","Sunlit leaves"],
-    ["Blood","Crimson","3d041a ef153e ffc29b",1.06,"Crimson streams radiate with every pulse.","Cinnabar & carmine"]
-  ]
-  const moves=[
-    ["Collision","Two crumbling moons accelerate toward each other. Their crusts rupture on impact, scattering debris.",6.5],
-    ["Throne","A tiered circle opens overhead. Each tier feeds a descending beam of judgment.",5.8],
-    ["Rain","A shower of small meteors precedes a massive fragment that burns a crater in the center.",6.4],
-    ["Arsenal","A crown of swords hangs point down. The blades strike in a volley before a final sword breaks the seal.",5.9],
-    ["Hunger","A singularity pulls crystals in from the edge of the field. Its disk disintegrates as the core implodes.",6.9],
-    ["Eclipse","Two disks cross the sky. The solar corona cuts across the horizon as the sun disappears.",7.1],
-    ["Gates","Gates open in an arc above the target. Their beams converge and split the ground.",6.2],
-    ["Spiral","Two streams coil around a common axis. The vortex lifts the core and tears it apart at the summit.",5.7],
-    ["Crown","Spikes pierce the outer rock. The growing crown closes around a central pyramid.",5.8],
-    ["Bastion","Pillars form a cage around the perimeter, bend inward and snap shut above the target.",6.1],
-    ["Cascade","Seals awaken from left to right. As the marks fade, a second wave travels back to the center.",5.6],
-    ["Hourglass","The two halves of an hourglass suspend a stream of crystals. Time reverses and the core strikes the ground.",6.8],
-    ["Barrage","A satellite tracks the impact point. Its orbital beam burns a zigzag path across the battlefield.",6.3],
-    ["Braid","Three luminous serpents circle the target, unfurl into spiral arms and dive underground.",6.2],
-    ["Awakening","Chunks of earth hang suspended for a moment before reversed gravity hurls them skyward.",6.4],
-    ["Judgment","A colossal sword forms high above the field. The first strike pierces the ground and the second shatters the blade.",5.9],
-    ["Constellation","Threads of power connect the stars. A concentrated beam escapes as the web collapses.",6.5],
-    ["Caldera","Fissures advance across the field. Molten jets mark the perimeter of a central volcanic eruption.",5.8],
-    ["Heart","A star pulses, collapses and explodes. Radiant streams cut through its expanding shells.",6.7],
-    ["Apotheosis","An eclipsed star opens a ring of gates. Spears rain down before a strike from both sides of the sky.",7.5]
-  ]
-  return moves.flatMap(([label,action,seconds],score)=>elements.map(([element,title,palette,period,finish,paletteName],i)=>{
-    const variant=score*elements.length+i
-    return {id:1501+variant,cat:'cataclysms',kind:'cataclysm',variant,short:label+' of '+title,
-      name:action+' '+finish,colors:palette.split(' ').map(x=>'#'+x),mods:[],size:1,energy:1,
-      duration:Math.round(seconds*period*10)/10,loop:false,element,scaleTag:'epic',
-      palette:paletteName,
-      inspiration:[0,1,2,3,6,15,18,19].includes(score)?'Arcane Summons':'Cataclysms'}
-  }))
-}
-
-// The event director can sample the same debris schedule without creating a
-// texture. Squaring the affine LCG sixteen times advances by 256 * 256 draws.
-export function cataclysmClock(r,random){
-  const sequence=Math.floor((r.variant??r.id-1501)/12)
-  if(!random){
-    let mult=1664525,offset=1013904223
-    for(let i=0;i<16;i++){
-      offset=Math.imul(mult+1,offset)
-      mult=Math.imul(mult,mult)
-    }
-    let st=(Math.imul(mult,(r.seed??r.id)^0xad1bb472)+offset)>>>0
-    random=()=>((st=(Math.imul(st,1664525)+1013904223)>>>0)/4294967296)
-    random() // the phase offset consumed by startX
-  }
-  const bend=r.style==='toon'?.041:r.style==='stylized'?.029:r.style==='natural'?-.016:0
-  const peak=[.56,.54,.67,.64,.65,.58,.61,.70,.62,.65,.66,.68,.70,.67,.65,.55,.63,.66,.56,.67][sequence]
-  const height=[2.6,.15,.1,.2,2.8,3.2,.3,4.25,.1,2.9,.15,.15,.4,.15,3.5,.2,2.45,.14,2.91,1.3][sequence]
-  const shards=Array.from({length:48},()=>[random(),random(),random(),random()])
-  return {peak,height,shards,bend}
-}
-
 export function cataclysm(group,r){
   const key=r.variant??r.id-1501,sequence=Math.floor(key/12),flavor=key%12
   const {sin,cos,sqrt,pow,exp,abs,max,min,floor,PI}=Math,tau=2*PI

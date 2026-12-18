@@ -1,4 +1,4 @@
-import {kindOf} from '../core/registry.js'
+import {runtimeOf} from '../core/registry.js'
 
 const clamp=(a,b,c)=>Math.min(c,Math.max(b,a))
 // Keep OrbitControls drag, wheel and multi-touch gestures independent of aim.
@@ -15,7 +15,7 @@ export function bindAim(canvas,getState,pick,fire){
     down=null
     const s=getState()
     // A kind that can be aimed declares pick.active, limit and aim.
-    const aim=kindOf(s.kind).pick
+    const aim=runtimeOf(s.kind).pick
     if(s.main===false||!aim?.active?.(s))return
     const r=canvas.getBoundingClientRect()
     const uv=pick((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)

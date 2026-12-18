@@ -90,6 +90,7 @@ export async function settings(doc,overrides={},ctx={}){
 export function compileScene(){throw notYet('compileScene()')}
 
 export async function instantiate(doc,opts={},ctx={}){
+  await import('../runtime.js')
   const {resolved,state}=await settings(doc,opts.settings,ctx)
   const {createVFX}=await import('../engine/engine.js')
   const fx=createVFX(state)

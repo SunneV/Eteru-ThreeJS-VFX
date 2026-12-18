@@ -7,7 +7,6 @@ import {stone,plasma} from './rock.js'
 import {crater,shock,smoke} from './impact.js'
 import {sparks,glow} from './debris.js'
 
-export {bolideCatalog} from './catalog.js'
 
 const common=`
   uniform vec3 ink,gold,white;

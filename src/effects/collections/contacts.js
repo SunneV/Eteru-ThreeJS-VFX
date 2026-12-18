@@ -1,7 +1,7 @@
 // Contacts of the collections, on the normalized local clock.
 import {cue as event,foldCues,forces} from '../../engine/events/kit.js'
-import {bladeContacts} from './blade.js'
-import {cataclysmClock} from './cataclysm.js'
+import {bladeContacts} from './catalog.js'
+import {cataclysmClock} from './catalog.js'
 
 // Contacts come from the same score that draws the blade (see blade.js).
 export const bladeHits=s=>s.loop?[]:foldCues(s,bladeContacts(s).map(({at,power,ground,x,y})=>

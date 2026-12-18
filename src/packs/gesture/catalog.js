@@ -123,3 +123,8 @@ Horizon Awakening|v 6.1 circle wings clock blast`
       colors:palette.split(' ').map(x=>'#'+x),size:1,energy:1,mods:[],duration,loop:false,element,scaleTag:duration>4?'epic':'medium'}
   })
 }
+
+export function gestureBeatWindows(r){
+  const onset=[0,.14,.31,.57], lifetime=[.35,.52,.49,.38]
+  return r.sequence.map((shape,i)=>({shape,start:onset[i],span:lifetime[i]}))
+}

@@ -1,5 +1,5 @@
 // Contacts of celestia scores, shared by grimoire and umbra.
-import {contact as event} from '../../engine/events/kit.js'
+import {contact as event} from '../engine/events/kit.js'
 
 // Restorative, ceremonial and transport casts can use lightning, cuts
 // and cracks to trace their shapes without actually delivering a blow.

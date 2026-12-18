@@ -8,7 +8,6 @@ import {breakerPose} from './breakers.js'
 import {fractureBed} from '../../shared/fractureBed.js'
 import {generator} from '../../shared/random.js'
 import {animate} from './motion.js'
-export {currentCatalog} from './catalog.js'
 export {wetLens} from './pool.js'
 
 function texture(seed){

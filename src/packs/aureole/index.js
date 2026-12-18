@@ -4,7 +4,6 @@ import {shared,floorVertex,floorFragment} from './light.js'
 import {surfaceVertex,surfaceFragment} from './shell.js'
 import {threadVertex,threadFragment} from './threads.js'
 import {sparkVertex,sparkFragment,fragmentVertex,fragmentFragment} from './fragments.js'
-export {aureoleCatalog} from './catalog.js'
 
 const classic={801:0,803:0,804:5,805:5,807:2,820:0,822:1,833:3,839:0,850:0}
 export function legacyAureole(group,r){

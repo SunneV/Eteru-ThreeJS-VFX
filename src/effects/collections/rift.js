@@ -3,36 +3,6 @@ import * as T from 'three'
 import {realmShader} from '../../shared/realm.js'
 import {sampleVolume,voxelNoise} from './spatial.js'
 
-export function riftCatalog(){
-  const forms=[
-    ["Spatial Rift","A fissure opens from below, revealing a distant nebula beyond the surface of the world.",5.3],
-    ["Dimensional Slash","A diagonal slash tears fragments from the edges of space.",3.1],
-    ["Eye of the Void","A horizontal crack opens like an eyelid and swallows drifting particles.",4.5],
-    ["Pulsing Scar","An unstable vertical breach shudders in a double pulse.",4.8],
-    ["Gate to Infinity","A broad, persistent gateway suspends fragments of glass in midair.",7.1],
-    ["Time Fracture","A crack twists, splits into layers and collapses into space.",4.7],
-    ["Shadow Seam","A chain of tiny discharges crosses a narrow vertical fissure.",3.7],
-    ["Celestial Abyss","A vast chasm lifts fragments as though gravity had reversed.",6.8]
-  ]
-  const worlds=[
-    ["Andromeda","Cosmos","18083b 7855fc 72f9ff"],
-    ["Eclipse","Shadow","110622 b51047 ffc695"],
-    ["Orion Cloud","Cosmos","151443 297cfa ff9d76"],
-    ["Solar Core","Fire","420615 f34e13 ffe5a9"],
-    ["Frozen Tide","Ice","0c1950 14b2cf b5fff4"],
-    ["Illusion","Arcane","291450 ed609f fff5a9"],
-    ["Emerald Twilight","Nature","012932 12c584 e0ff9a"],
-    ["Golden Hour","Light","43193e ffa23e fffff1"],
-    ["Anomaly","Lightning","171044 647df4 f8dafa"],
-    ["Rust","Blood","280817 c92627 ffd6be"]
-  ]
-  return forms.flatMap(([label,desc,length],a)=>worlds.map(([tag,element,pal],b)=>({
-    id:2501+a*10+b,cat:'spatial-rifts',kind:'rift',name:desc+' '+tag+' · '+element.toLowerCase()+'.',short:label+' · '+tag,
-    colors:pal.split(' ').map(h=>'#'+h),mods:[],size:1,energy:1,duration:+(length+.12*b).toFixed(2),loop:a===4||a===6,
-    variant:10*a+b,element,scaleTag:a===6?'medium':'epic',inspiration:'Original'
-  })))
-}
-
 export function rift(group,r){
   const v=Math.floor(r.variant/10),b=r.variant%10
   const loop=v===4||v===6

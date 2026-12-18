@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 // may be imported by anyone who needs the registry. Today's src/effects
 // (classic, collections, ballistics, shared cinema renderers) is one legacy
 // pack; every src/packs/<p> is a pack of its own.
-const roots=new Set(['kinds.js','packs/index.js','effects/index.js'])
+const roots=new Set(['kinds.js','runtime.js','packs/index.js','packs/runtime.js','effects/index.js','effects/runtime.js'])
 export function layerOf(name){
   const [top,sub]=name.split('/')
   if(roots.has(name))return {layer:'root'}

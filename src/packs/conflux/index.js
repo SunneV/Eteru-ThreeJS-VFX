@@ -1,6 +1,5 @@
 import * as T from 'three'
 import {generate,hash} from './score.js'
-export {confluxCatalog} from './catalog.js'
 
 const common=`
   uniform float seconds,phase,launch,hit,wave,recipe,reaction,chaos,look,salt;

@@ -2,7 +2,6 @@ import * as T from 'three'
 import {field,output,arcVertex,arcFragment} from './arc.js'
 import {cloudVertex,cloudFragment,chargeVertex,chargeFragment,sphereVertex,sphereFragment,fleckVertex,fleckFragment,metalVertex,metalFragment} from './corona.js'
 import {circuit,center} from './circuit.js'
-export {electricCatalog} from './catalog.js'
 export {drawElectric} from './flat.js'
 
 function instances(base,attributes,rows){

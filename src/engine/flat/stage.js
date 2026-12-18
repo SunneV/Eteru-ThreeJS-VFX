@@ -1,5 +1,6 @@
 import {sourceSeconds} from '../retime.js'
-import {kindOf} from '../../core/registry.js'
+import '../../runtime.js'
+import {runtimeOf} from '../../core/registry.js'
 import {geometryStyle} from '../look.js'
 import {frameAt,lightAt} from '../storyboard.js'
 // Orthographic fallback only. The project keeps all WebGL settings so that
@@ -116,12 +117,12 @@ export function createFlatStage(canvas,initial){
     const layer=kind=>{
       const r=kind===s.kind?params:{...params,kind,density:params.density*.45}
       ctx.save()
-      ;(kindOf(kind).flat||drawSpell)(ctx,r,t,wx,wz,kit)
+      ;(runtimeOf(kind).flat||drawSpell)(ctx,r,t,wx,wz,kit)
       ctx.restore()
     }
     if(s.main)layer(s.kind)
     // A main plate may already contain some layers (kind.covers).
-    const covers=s.main&&kindOf(s.kind).covers
+    const covers=s.main&&runtimeOf(s.kind).covers
     s.mods.forEach(kind=>{if(!covers?.includes(kind))layer(kind)})
     ctx.restore()
   }
@@ -156,7 +157,7 @@ export function createFlatStage(canvas,initial){
     const dx=(u-.5)*w-(pan+m.sway+.45*m.yaw)*unit,dy=(v-.5)*h-(lift+m.heave+m.lift*.09)*unit
     const x=(frame?.aim[0]??0)+(dx*cos(angle)+dy*sin(angle))/(unitView*m.zoom*physical)
     const y=(frame?.aim[1]??((2.68-s.height)/physical))+(dx*sin(angle)-dy*cos(angle))/(unitView*m.zoom*physical)
-    return kindOf(s.kind).pick?.flat?.(s,x,y)
+    return runtimeOf(s.kind).pick?.flat?.(s,x,y)
   }
   return {flat:true,pickShield,configure,magnify,reset,invalidate(){dirty=true},azimuth:()=>0,
     draw(t,dt,running){if(!dirty&&!running)return;dirty=false;render(context,t,false)},

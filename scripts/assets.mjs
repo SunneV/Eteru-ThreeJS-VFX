@@ -54,7 +54,7 @@ export async function makeArchive(){
 // exported module, so exported effects can share the caller's GPU resources.
 export async function makeTemplate(){
   const code=[
-    "import './src/kinds.js'",
+    "import './src/runtime.js'",
     "import {createVFX} from './src/engine/engine.js'",
     "export {createDirector,motionAt} from './src/engine/director.js'",
     "export {renderFoley} from './src/engine/foley.js'",

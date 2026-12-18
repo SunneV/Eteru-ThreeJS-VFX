@@ -2,7 +2,6 @@ import {ejecta} from '../bastion/ejecta.js'
 import {collarVertex,collarFragment,guardVertex,guardFragment} from './coils.js'
 import * as T from 'three'
 import {score,names} from './score.js'
-export {siegeCatalog} from './catalog.js'
 
 // The instance batches share the same immutable score. Only phase and
 // wind are updated per frame, even when replaying a large chain reaction.

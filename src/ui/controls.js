@@ -1,4 +1,5 @@
-import {controlsOf,sharedLayer} from '../core/registry.js'
+import {controlsOf} from '../core/registry.js'
+import {supportsAtmosphere} from '../shared/atmosphere.js'
 import {measures} from '../core/controls.js'
 import {section} from './inspector.js'
 import {cadencePicker} from './camera.js'
@@ -14,7 +15,7 @@ export function paramsContent(s,{range,optionsList,btn,icon,esc,undoRedo}){
   const pair=(a,b)=>'<div class="twinFields">'+a+b+'</div>'
   const shape=own.rigid?'':labeled('girth',0)+labeled('stretch',1)
   const pose=section('pose','Size and position',pair(range('scale'),range('height'))+shape)
-  const atmosphere=sharedLayer('volume')?.supports(s)?section('volume','Volume and depth',
+  const atmosphere=supportsAtmosphere(s)?section('volume','Volume and depth',
     range('volume')+(s.volume>0?range('parallax'):'')+
     '<p class="hint">Orbit the effect to see the separation between light layers.</p>'):''
   const motion=staticField?'':section('motion','Motion and emission',

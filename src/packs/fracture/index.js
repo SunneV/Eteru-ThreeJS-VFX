@@ -2,7 +2,6 @@ import * as T from 'three'
 import {frame,paths} from './score.js'
 import {aperture} from './aperture.js'
 import {ejecta} from './ejecta.js'
-export {fractureCatalog} from './catalog.js'
 
 const shader=`
   uniform vec3 abyss,plasma,sun;

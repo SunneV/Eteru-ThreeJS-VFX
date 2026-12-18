@@ -2,50 +2,6 @@ import * as T from 'three'
 
 // Each track has its own contact anatomy, stride, orientation, print scale
 // and cadence. Material families determine the residue and decay behaviour.
-export function tracksCatalog() {
-  const feet=[
-    ["Hiking boots","Leather boots leave deep tread marks",.46],
-    ["Bare feet","Bare feet leave distinct heel, arch and toe impressions",.5],
-    ["Knight’s boots","Armored boots leave the segmented tread of steel soles",.58],
-    ["Skeletal feet","A skeleton leaves separate imprints of the heel, metatarsals and toe bones",.45],
-    ["Horseshoes","Steel horseshoes leave curved prints punctuated by nail holes",.32],
-    ["Horse hooves","Unshod hooves leave the outline of the hoof wall and the V-shaped frog",.4],
-    ["Deer tracks","A deer leaves slender, pointed cloven hoofprints",.39],
-    ["Boar tracks","A boar leaves broad, split hoofprints with small dewclaw marks",.41],
-    ["Wolf tracks","Long paw pads and four claw tips mark each step of a wolf",.37],
-    ["Lynx tracks","A lynx leaves rounded paw prints with its claws retracted",.43],
-    ["Bear tracks","Heavy bear paws leave five distinct claw marks",.57],
-    ["Hare tracks","A hopping hare leaves paired prints of its long hind feet and short forefeet",.33],
-    ["Crow tracks","Three forward toes and a strong rear toe mark each step of a crow",.3],
-    ["Eagle talons","An eagle leaves the marks of its curved talons",.47],
-    ["Duck tracks","A duck leaves the broad outline of its webbed feet and a short rear toe",.39],
-    ["Demon hooves","A demon leaves the spiked impressions of split hooves",.53],
-    ["Dragon tracks","Three scaled toes and hooked claws mark each step of a dragon",.64],
-    ["Troll tracks","A troll leaves massive, three-toed footprints",.67],
-    ["Basilisk tracks","A basilisk leaves claw marks, a side spur and a shallow furrow from its tail",.42],
-    ["Salamander tracks","A salamander leaves a fan of fine toe marks",.34]
-  ]
-  const media=[
-    ["Embers","The edges burn and shed sparks as the ash cools","Fire","400c04 ff5813 fff5a9"],
-    ["Clay","Soft clay piles up at the edges before settling back into the print","Earth","21130c 986342 f3bf82"],
-    ["Snow","Ice crystals glint in fresh snow as the frost crumbles","Ice","22537a aed9f3 f9ffff"],
-    ["Water","Ripples and droplets spread from each wet print","Water","0b314b 5bbbd7 d8f5ff"],
-    ["Runes","Tiny runes flare, leaving dust suspended above the print","Arcane","210c44 9551ff efd7ff"],
-    ["Venom","Pools of venom hiss and bubble, releasing toxic fumes","Poison","1c310a 8bde21 e7ff91"],
-    ["Blood","Blood smears along the edges and spatters nearby","Blood","280307 ab1123 ff7561"],
-    ["Shadow","Each dark print dissolves into swirling smoke","Shadow","060713 39355c b6adff"],
-    ["Moss","Blades of grass sprout and release golden pollen","Nature","173518 6dba3d fcef82"],
-    ["Sand","Dry sand trickles into the print as the wind lifts loose grains","Earth","52321a c39355 ffe5ab"]
-  ]
-  return feet.flatMap(([label,detail,beat],form)=>media.map(([title,text,element,swatches],surface)=>{
-    const variant=10*form+surface,loop=![1,3,6,9].includes(surface)
-    const duration=Number((beat*(loop?8:12.75)).toFixed(4))
-    return {id:2301+variant,cat:'footprints-tracks',kind:'tracks',short:label+' · '+title,name:detail+'. '+text+'.',
-      colors:swatches.split(' ').map(value=>'#'+value),mods:[],size:1,energy:1,duration,loop,
-      variant,element,scaleTag:'small',inspiration:'Tracks'}
-  }))
-}
-
 export function tracks(group,r) {
   const variant=r.variant??(r.id-2301),form=Math.floor(variant/10),surface=variant%10
   const {sin,cos,hypot,min,max,abs,PI}=Math,tau=PI*2

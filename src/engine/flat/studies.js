@@ -217,6 +217,7 @@ export function drawStudy(ctx,s,t,wx,wz,form){
       }
     }
     if(k===1||k===4){
+      const arch=1
       const sweep=4.58,angle=PI*.5+.32*sin(phase)
       for(let j=0;j<(k===4?1:2);j++)stream((u,h)=>{
         const a=angle+(u-.5)*sweep+.04*sin(phase*3+9*u)

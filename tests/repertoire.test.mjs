@@ -118,3 +118,16 @@ test('gallery references pair the same preset and timestamp; all study frames ar
   }
   for(const id of restoredIds)assert.ok(previous[id],'missing #'+id)
 })
+
+test('2D flat water fallback draws every current and breaker preset without throwing',async()=>{
+  const {drawWater}=await import('../src/engine/flat/studies.js')
+  const grad={addColorStop(){}}
+  const ctx={globalAlpha:1,globalCompositeOperation:'source-over',lineWidth:1,strokeStyle:'',fillStyle:'',
+    save(){},restore(){},translate(){},scale(){},rotate(){},beginPath(){},closePath(){},
+    moveTo(){},lineTo(){},bezierCurveTo(){},ellipse(){},arc(){},rect(){},clip(){},fill(){},stroke(){},fillRect(){},
+    createRadialGradient(){return grad}}
+  for(const e of effects.filter(x=>x.kind==='current'||x.kind==='breaker')){
+    drawWater(ctx,{...defaults,...e},e.duration*.5,1,0)
+  }
+})
+

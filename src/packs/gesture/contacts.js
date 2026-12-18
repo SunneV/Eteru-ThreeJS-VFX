@@ -1,7 +1,7 @@
 // Contacts of kinetic gesture strokes, from the same beat windows that pose
 // the strokes (renderer.js).
 import {foldCues,phrases} from '../../engine/events/kit.js'
-import {gestureBeatWindows} from './renderer.js'
+import {gestureBeatWindows} from './catalog.js'
 
 const strokeCues={
   // The thrust reaches z=0 at 60% of the fist trajectory. A slash

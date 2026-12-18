@@ -6,7 +6,8 @@ import {
 } from '../src/catalog/groups.js'
 import {category, names} from '../src/i18n/lang.js'
 import {packs} from '../src/packs/index.js'
-import {kindOf} from '../src/core/registry.js'
+import '../src/runtime.js'
+import {kindOf,runtimeOf} from '../src/core/registry.js'
 import {byId, keyOf, lookup} from '../src/catalog/identity.js'
 import {audit, readLock} from '../scripts/ids.mjs'
 import {packKeyOf, categoryKeys, categoryKeyOf, legacyCategory} from '../src/catalog/collection.js'
@@ -121,7 +122,7 @@ test('each inspiration has 100 addressable techniques and barriers have 40 forms
     const count = kind === 'bastion' ? 40 : kind === 'tide' ? 8 : 100
     const pack = packs[index]
     assert.equal(pack.key, kind)
-    assert.equal(typeof kindOf(kind).render, 'function', kind)
+    assert.equal(typeof runtimeOf(kind).render, 'function', kind)
     assert.deepEqual(pack.kinds.map(k => k.kind), [kind])
     assert.equal(categories[29 + index], pack.label, kind)
     const group = effects.filter(e => e.id >= start && e.id < start + count)

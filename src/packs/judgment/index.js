@@ -7,7 +7,6 @@ import {strands,glow} from './strands.js'
 import {earth} from './earth.js'
 import {emit,glow as light} from './corona.js'
 import {flight,centerAt,frontAt,smooth} from './motion.js'
-export {judgmentCatalog} from './catalog.js'
 
 export function judgment(group,r){
   const c=r.cine,detail=r.lod|0,steps=[160,112,72,48][detail]

@@ -3,7 +3,6 @@ import {field,ground,sparks} from './burn.js'
 import {glass,halo,flares,dust} from './glass.js'
 import {hearth} from './hearth.js'
 import {fuel} from './fuel.js'
-export {kilnCatalog} from './catalog.js'
 export {hearth}
 
 const smooth=T.MathUtils.smoothstep

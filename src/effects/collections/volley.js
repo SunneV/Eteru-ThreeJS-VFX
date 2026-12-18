@@ -7,64 +7,6 @@ import {arsenalDefaults} from '../ballistics/catalog.js'
 
 // Named missile designs, each available as a single cast or a formation.
 // Every record is self-contained so a saved module can run without the catalogue.
-export function volleyCatalog(){
-  const designs=[
-    ["Ember Arrow","Fire","Vanguard","93210a ff5a16 fff2af","A burning arrowhead leaves a curved trail of red-hot sparks."],
-    ["Volcanic Heart","Fire","Original","5e0906 ff3d0c ffce55","A ball of molten rock splashes apart on impact."],
-    ["Tidal Lance","Water","Elemental","04304b 118ddc bffbff","A dense jet of water leaves a twisting wake."],
-    ["Pearl of the Deep","Water","Arcane","05303f 11b8c2 a0ffed","A pulsing drop of water releases a spreading ring of energy."],
-    ["Breeze Blade","Air","Kinetic","567d83 a5e6e3 f6ffed","A spinning blade cuts through the air, leaving a faint streak."],
-    ["Call of the Gale","Air","Elemental","2b3c53 97c6ec edffff","A spear of wind draws a spiral of air in its wake."],
-    ["Mountain Fist","Earth","Vanguard","312423 ac6d42 ffca76","A boulder fractures into a cloud of rock chips."],
-    ["Basalt Spike","Earth","Elemental","26232b b35225 ffb855","Light glows through cracks in a dark shard of basalt."],
-    ["Winter’s Point","Ice","Vanguard","12407a 64c8ff efffff","A solid shard of ice shatters in a cold flash."],
-    ["Frostglass","Ice","Arcane","094b69 5ee4fa ffffff","A blade of ice spins in a halo of frost."],
-    ["Storm Needle","Lightning","Kinetic","241a83 777aff dafcff","Flickering arcs of electricity run along a slender projectile."],
-    ["Lightning Core","Lightning","Original","1241a1 38afff f0faff","An electric charge collapses in a brief white flash."],
-    ["Gates of Dawn","Light","Golden Arsenal","a24a06 ffab1c fff3c2","Golden gates open in midair and launch enchanted swords."],
-    ["Zenith Star","Light","Original","af681c ffd475 fdfddc","A blazing star bursts into a shower of gold flecks."],
-    ["Nightmare Dagger","Shadow","Vanguard","110c20 7538bc dda1ff","A phantom blade leaves a dark ribbon edged in light."],
-    ["Eye of Night","Shadow","Kinetic","090812 602499 d290fd","A dark core draws light toward its rim."],
-    ["Runic Disc","Arcane","Arcane","351559 c163ff fcd7ff","A ring of aether spins amid flickering motes."],
-    ["Aether Bolt","Arcane","Original","261a72 9063fc b4ffff","An enchanted bolt leaves a short, forked trail."],
-    ["Forest Thorn","Nature","Elemental","102e11 62a92a d7ff7c","A green thorn scatters glowing pollen."],
-    ["Gale Leaf","Nature","Kinetic","095242 5be795 edffc3","An enchanted winged blade spins like a leaf in the wind."],
-    ["Golden Arsenal","Metal","Golden Arsenal","6f3509 ffa51a fff6c7","Glowing gates summon royal swords and hurl them at the target."],
-    ["Forge Sickle","Metal","Original","3b2e2e ce8456 ffe2a3","A red-hot metal sickle traces a luminous arc."],
-    ["Comet Core","Cosmos","Arcane","110c45 385af8 f7c0ff","A blazing rock cuts through space in a sheath of plasma."],
-    ["Stardust","Cosmos","Kinetic","2e1d5e ae5be4 ffdcca","A many-pointed star trails a plume of sparkling dust."],
-    ["Swarm Sting","Poison","Original","253108 9ddd1d efff7d","A sharp barb sprays vivid venom."],
-    ["Venomous Dew","Poison","Elemental","063d22 36c353 cdff7d","A pulsing drop of venom bursts into a green haze."],
-    ["Blood Fang","Blood","Vanguard","370409 c81926 ff8999","A crimson blade scatters droplets of blood."],
-    ["Scarlet Pulse","Blood","Original","3a000a ea1345 ff9796","A red core releases a wave of energy on impact."],
-    ["Solar Tail","Fire","Kinetic","a51204 ff7618 fff8ab","A speeding star sheds long ribbons of flame."],
-    ["Zenith Gates","Arcane","Golden Arsenal","7b301f f19322 ffe6b3","Astral gates release slender, lance-shaped swords."]
-  ]
-  const formations=[
-    ['line',0,'Single shot'],['helix',.15,'Double helix'],['fan',.092,'Three-way fan'],
-    ['line',.143,'Linear burst'],['rain',.084,'Overhead barrage'],['orbit',.064,'Ring of launchers'],
-    ['swarm',.076,'Homing swarm'],['helix',.071,'Spiraling volley'],['fan',.047,'Wide fan'],['rain',.118,'Skyfall cascade']
-  ]
-  const records=[]
-  for(let variant=0;variant<designs.length;variant++){
-    const [title,element,inspiration,hex,story]=designs[variant]
-    for(let i=0;i<10;i++){
-      const count=i+1,[pattern,lag,caption]=formations[i]
-      const interval=+(lag*(.95+.025*(variant%5))).toFixed(3)
-      const duration=+(2.6+.12*(variant%6)+interval*i).toFixed(3)
-      records.push({...arsenalDefaults,id:1001+10*variant+i,cat:'magic-volleys',kind:'volley',
-        name:title+' · '+caption+' ('+count+'×). '+story,
-        short:title+' ×'+count,colors:hex.split(' ').map(c=>'#'+c),mods:[],
-        size:1,energy:1,duration,loop:false,count,interval,pattern,variant,element,
-        palette:['Burning Amber','Lava Embers','Sapphire Current','Ocean Deep','Sea Breeze','Dawn Sky','Sandstone','Volcanic Ash','Polar Blue','Frost Glass','Storm Violet','Plasma Blue','Dawn Gold','Pearl Light','Night Amethyst','Dark Plum','Arcane Bloom','Neon Violet','Forest Moss','Jade','Gold & Ivory','Red Copper','Galaxy Dusk','Nebula Glow','Acid Lime','Venom Emerald','Dark Ruby','Crimson','Golden Fire','Golden Bronze'][variant],
-        scaleTag:count<=2?'small':count<=6?'medium':'epic',inspiration})
-    }
-  }
-  return records
-}
-
-// One formation, one clock. Its analytical paths are sampled by the bodies,
-// streaks, launch halos and impact fragments at the same time and wind.
 export function volley(group,r){
   const variant=Math.max(0,Math.min(29,Math.trunc(r.variant??0)))
   const flight=shotPlan(r),guide=guided(r),guard=hasTarget(r)

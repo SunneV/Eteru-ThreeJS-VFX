@@ -1,8 +1,8 @@
 // Contacts of force scores (frontier, prism and psyche). Read only contact
 // primitives: no particle, geometry, material or texture allocation is
 // needed. A roar releases after the beam has crossed the gap.
-import {forces} from '../../engine/events/kit.js'
-import {forceStage,frontierScore} from './score.js'
+import {forces} from '../engine/events/kit.js'
+import {forceStage} from './forceScore.js'
 
 const noop=()=>{}
 export function forceContacts(play){
@@ -24,4 +24,3 @@ export function forceContacts(play){
     return beats(.185)
   }
 }
-export const frontierContacts=forceContacts((s,tools)=>frontierScore(s.variant??s.id-3001,tools))

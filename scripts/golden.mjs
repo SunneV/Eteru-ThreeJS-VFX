@@ -1,3 +1,4 @@
+import '../src/runtime.js'
 // Golden fingerprints of every preset: geometry, transforms, materials and
 // uniforms after deterministic updates (see scripts/golden/run.mjs).
 //   node scripts/golden.mjs                 check the working tree (npm run golden:check)

@@ -2,44 +2,6 @@ import {sculpt} from './reliquary.js'
 import * as T from 'three'
 import {relic} from './relic.js'
 
-export function empowerCatalog(){
-  const blessings=[
-    ["Blessing","Sacred halos surround the character as sparks drift downward",1,5.6],
-    ["Battle rage","An attack boost tears through the aura in vertical claws of energy",0,2.1],
-    ["Haste","Speed trails coil around the legs and lift away from the ground",1,2.72],
-    ["Sacred seal","A rotating seal strengthens defenses and sends out a wave of runes",0,3.8],
-    ["Regeneration","Healing opens a bloom of translucent petals and releases health symbols",1,4.6],
-    ["Weapon infusion","A luminous blade rises above the ground as energy coils around its edge",0,3.3],
-    ["Enchanted armor","A protective barrier forms from interlocking hexagonal plates",1,6.2],
-    ["Power orb","A charged attack gathers particles into an unstable sphere ringed by orbits",1,3.8],
-    ["Ascension","An awakening unfurls wings of luminous feathers",0,4.3],
-    ["Giant strength","A surge of strength lifts a crown of long crystals out of the earth",0,3.23],
-    ["Resistance","A ring of moving shields protects against debuffs",1,5.28],
-    ["Shadow step","Twin bands of energy twist into a helix to enhance evasion",1,3.7],
-    ["Hawk sight","A great magical eye opens with a radiant iris as the senses sharpen",0,3.4],
-    ["Focus","Meditation aligns concentric diamonds in a precise mandala",1,5.42],
-    ["Life steal","A vampiric healing spell draws essence inward through branching veins",0,2.94]
-  ]
-  const materials=[
-    ["Light","amber","amber light surrounds a golden core and white flashes","b55313 ffb735 fff2b4"],
-    ["Fire","embers","hot reds blend into orange sparks and yellow edges","8d120b ff5115 ffd586"],
-    ["Ice","frost","deep blue, glassy turquoise and snowy white glints","134589 30bded d8ffff"],
-    ["Nature","jade","cool emerald light gives way to lime-colored motes","0b624d 2fdc83 e9ffa0"],
-    ["Arcane","amethyst","arcane purple leaves a lilac trail with pink highlights","431186 9355f5 ffd1fc"],
-    ["Blood","crimson","wine-dark shadows frame crimson light and a pink glow","690834 e51750 ffae98"],
-    ["Lightning","storm","cobalt arcs break into electric blue and white discharges","1b2b86 5673ff d9ffff"],
-    ["Cosmos","eclipse","indigo and vivid magenta contrast with cyan highlights","20144f d53aae 72f2fa"]
-  ]
-  const rows=[]
-  blessings.forEach(([label,desc,sustain,span],i)=>materials.forEach(([element,tag,trait,palette],j)=>{
-    const variant=i*8+j
-    rows.push({id:2581+variant,kind:'empower',cat:'buffs-auras',short:label+' · '+tag,name:desc+'. '+trait[0].toUpperCase()+trait.slice(1)+'.',
-      colors:palette.split(' ').map(x=>'#'+x),mods:[],size:1,energy:1,duration:+(span*[1,.84,1.08,1.17,1.09,.9,.78,1.16][j]).toFixed(2),
-      loop:!!sustain,variant,scaleTag:[3,8,9].includes(i)?'epic':'medium',element,palette:tag,inspiration:'Buffs'})
-  }))
-  return rows
-}
-
 export function empower(group,r){
   const index=Number.isInteger(r.variant)?r.variant:r.id-2581
   const family=Math.floor(index/8),material=index%8,is=(...n)=>n.includes(family)

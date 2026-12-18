@@ -2,11 +2,12 @@ import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
 import {geometryStyle,isToon} from './look.js'
 import {sampleTime} from './clock.js'
-import {fallbackKind,kindOf,sharedLayers} from '../core/registry.js'
+import '../runtime.js'
+import {fallbackRuntime,runtimeOf,sharedLayers} from '../core/registry.js'
 import * as T from 'three'
 
 export function windAt(state,t) {
-  const clock=kindOf(state.kind).windClock
+  const clock=runtimeOf(state.kind).windClock
   if(clock)t=clock(state,t)
   const pulse=state.gusts*(.46*Math.sin(t*1.65)+.39*Math.sin(.71*t+.4)+.15*Math.sin(t*4.3))
   const force=state.wind*(1+pulse)
@@ -48,8 +49,8 @@ function createEmitter(config){
   const add=(kind,mod=false,i=0)=>{
     // Authored kinds render every look; classic kinds pick a detailed or a
     // stylized renderer by look.
-    const d=kindOf(kind)
-    const build=d.render||(detail||natural||d.detailedWhen?.(config))&&d.detailed||d.basic||fallbackKind().basic
+    const d=runtimeOf(kind)
+    const build=d.render||(detail||natural||d.detailedWhen?.(config))&&d.detailed||d.basic||fallbackRuntime().basic
     const node=new T.Group()
     node.name=kind
     group.add(node)
@@ -94,7 +95,7 @@ function createEmitter(config){
     const raw=repeat?elapsed%cycle:Math.min(cycle,elapsed)
     group.visible=repeat||elapsed<cycle
     // Continuous environmental fields carry their turbulence through the loop point.
-    const live=repeat&&config.loop&&!kindOf(config.kind).loopRestart?elapsed:raw
+    const live=repeat&&config.loop&&!runtimeOf(config.kind).loopRestart?elapsed:raw
     const rigid=config.shieldMode==='still'
     const t=rigid?cycle*.42:sampleTime(config,live)
     const phase=raw/cycle

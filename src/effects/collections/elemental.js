@@ -4,62 +4,6 @@ import {sampleVolume,voxelNoise} from './spatial.js'
 
 // Each school has its own motion graph, palette and phrasing. Variants select
 // different timing, handedness, path count, width, reach and colour balance.
-export function elementalCatalog(){
-  const schools=[
-    ["Tidal Braid","Water","Water currents coil around a shared axis and break into fine spray.",5.8,true,'Elemental',"062c50 138faa e1fcff"],
-    ["River Whip","Water","Water gathers along the ground, then snaps forward like a whip.",3.1,false,'Elemental',"09295e 1b9acf cffdf9"],
-    ["Tidal Wall","Water","A rising wave folds over its crest and crashes down in a cloud of foam.",4.6,false,'Elemental',"052e40 1c8889 f3ffec"],
-    ["Moonlit Pool","Water","Streams of water follow tilted orbits around a suspended droplet.",6.7,true,'Elemental',"091f60 3466c5 c5fff8"],
-    ["Glacier Fangs","Ice","A spiral of water freezes into a fan of ice blades and shatters into frost.",4.1,false,'Elemental',"153b82 5dbce5 f3ffff"],
-    ["Breath of the Springs","Air","Hot steam shoots from the ground and bends into intersecting arcs.",5.2,true,'Elemental',"3e535a 94b4bc ffe6b3"],
-    ["Fault Line","Earth","A crack races underground, forcing heavy stone blocks up one after another.",4.4,false,'Elemental',"251b18 9b5931 fdd39a"],
-    ["Boulder Dance","Earth","Rough boulders rise into the air and follow tilted orbits.",6.5,true,'Elemental',"24211c 89745b d8cf9f"],
-    ["Stone Ridge","Earth","A wave of rock slabs rolls toward the viewer, trailing dust and rubble.",3.8,false,'Elemental',"272022 865442 ffaa59"],
-    ["Needle Forge","Metal","Metal plates form a spinning blade vortex, tilting and scattering sparks.",4.9,true,'Elemental',"202c3b 8ba1b1 ffd19f"],
-    ["Gale Wall","Air","Curved air currents carry particles in a moving wall of wind.",5.4,true,'Elemental',"3b565f 89b6bb f6ffed"],
-    ["Gust Slash","Air","Opposing air currents cross and dissipate in eddies close to the ground.",2.6,false,'Elemental',"484c39 b3b79a fff3cb"],
-    ["Pressure Pulse","Air","Compressed air expands into a spherical shock wave that kicks up dust.",3.2,false,'Elemental',"36436b 88a9d1 f6f2ff"],
-    ["Throat of Fire","Fire","Streams of flame twist into a blazing tunnel and spray a plume of sparks.",4.1,true,'Elemental',"650f09 ff560c fff3ab"],
-    ["Ember Bloom","Fire","Flames spread out like petals and fall in a shower of embers.",3.6,false,'Elemental',"8d1e19 f56c19 fff09c"],
-    ["Flame Twist","Fire","Flames rise on opposite sides and tumble through one another.",4.7,true,'Elemental',"67132a ff441a ffd697"],
-    ["Storm Breach","Lightning","Lightning climbs from the ground in branching arcs that fade in sequence.",2.3,false,'Elemental',"301180 577bff e7ffff"],
-    ["Twilight Canopy","Nature","Glowing vines rise from the ground, branch out and sprout buds.",7.2,false,'Elemental',"0a352d 37ad73 fff69f"],
-    ["Night Spores","Nature","Bioluminescent seeds and delicate leaves drift around pulsating stems.",8.1,true,'Elemental',"0c2e44 10d3a6 adf9ff"],
-    ["Fan of Dawn","Light","Twin fans of light open into arcs and release golden motes.",4.9,false,'Elemental',"885133 f4b24e fffce3"],
-    ["Reverse Vortex","Shadow","Ribbons of dark mist stream inward and disappear into a tilted vortex.",5.6,true,'Elemental',"100e22 553692 ecbafb"],
-    ["Star Belt","Cosmos","Sparkling trails of stardust orbit a point whose gravitational pull fluctuates.",7.7,true,'Elemental',"201049 5c72e8 89ffe4"],
-    ["Sky Seal","Arcane","Knots of light converge and interweave into a rosette.",4.8,false,'Elemental',"481280 b24dff ffd7b8"],
-    ["Airborne Frost","Ice","Suspended crystals turn inside a ring of freezing water.",6.2,true,'Elemental',"23435f 6de2ec ffeff8"]
-  ]
-  const variations=[
-    ["Source","A smooth opening leads into a focused movement with a long trail.",1,0,"medium"],
-    ["Reverse","The rotation reverses in a short, concentrated motion.",0.78,-8,"small"],
-    ["Sweep","A broader sweep extends the reach and softens the outer edge.",1.28,7,"epic"],
-    ["Counter","A quick rebound sharply redirects the flow.",0.77,-15,"medium"],
-    ["Rise","A strong upward thrust gives way to a slower descent.",1.16,12,"epic"],
-    ["Low Arc","The motion stays low and leaves a long trail along the ground.",0.91,-4,"small"],
-    ["Cascade","Successive layers follow one another with a slight delay.",1.26,16,"epic"],
-    ["Weave","Closely interwoven paths scatter fragments along their edges.",1.14,-11,"medium"],
-    ["Blade","A narrow profile sweeps past in a quick burst.",0.68,5,"small"],
-    ["Crescendo","The motion builds to a dramatic peak and scatters particles over a wider area.",1.41,-5,"epic"]
-  ]
-  const presets=[]
-  for(const [move,[title,element,desc,span,loop,palette,hex]] of schools.entries()){
-    for(const [v,[mode,explain,speed,turn,scaleTag]] of variations.entries()){
-      const variant=move*10+v
-      const colors=hex.split(' ').map((code,index)=>{
-        const c=new T.Color('#'+code)
-        const hsl=c.getHSL({},T.SRGBColorSpace)
-        c.setHSL(hsl.h+turn*(index===2?.52:1)/360,Math.min(1,hsl.s*(v===8?.84:v===2?1.09:1)),Math.min(.978,hsl.l*(v===9?1.048:v===1?.92:1)),T.SRGBColorSpace)
-        return '#'+c.getHexString()
-      })
-      const short=title+' · '+mode
-      presets.push({id:1741+variant,cat:'elemental-control',kind:'elemental',name:short+' — '+desc+' '+explain,short,colors,mods:[],size:1,energy:1,duration:Math.round(span*speed*100)/100,loop,variant,element,scaleTag,inspiration:'Elemental Control',palette})
-    }
-  }
-  return presets
-}
-
 export function elemental(group,r){
   const variant=Number.isInteger(r.variant)?r.variant:(r.id-1741)
   const move=Math.floor(variant/10),v=variant%10

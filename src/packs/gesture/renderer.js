@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {gestureBeatWindows} from './catalog.js'
 
 // One instanced stroke buffer covers all four beats. No per-frame vertex uploads.
 export function gesture(group,r){
@@ -462,9 +463,4 @@ export function gesture(group,r){
   fragments.name='Gesture · splinters and pressure fronts'
   fragments.renderOrder=10;fragments.frustumCulled=false;group.add(fragments)
   return (time,wx=0,wz=0)=>{uniforms.phase.value=time/r.duration;uniforms.time.value=time;uniforms.wind.value.set(wx,wz)}
-}
-
-export function gestureBeatWindows(r){
-  const onset=[0,.14,.31,.57], lifetime=[.35,.52,.49,.38]
-  return r.sequence.map((shape,i)=>({shape,start:onset[i],span:lifetime[i]}))
 }
