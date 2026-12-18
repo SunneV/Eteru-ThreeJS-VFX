@@ -35,16 +35,20 @@ function snapshotTree(group){
   if(!group)return []
   group.updateMatrixWorld(true)
   const snap=[]
-  group.traverse(o=>{
+  const walk=(o,branchVis)=>{
+    const vis=branchVis&&Boolean(o.visible)
     snap.push({
       name:o.name||o.type,
       visible:Boolean(o.visible),
+      effectiveVisible:vis,
       pos:[o.position.x,o.position.y,o.position.z],
       rot:[o.rotation.x,o.rotation.y,o.rotation.z],
       scl:[o.scale.x,o.scale.y,o.scale.z],
       mw:Array.from(o.matrixWorld.elements)
     })
-  })
+    for(const c of o.children)walk(c,vis)
+  }
+  walk(group,true)
   return snap
 }
 
@@ -80,6 +84,7 @@ export function checkSeekDeterminism(target,duration=4,{t1,t2,restoreAt=0,epsilo
   for(let i=0;i<count;i++){
     const sa=snapA[i],sb=snapB[i]
     if(sa.visible!==sb.visible)mismatches.push(`${sa.name} visibility ${sa.visible} != ${sb.visible}`)
+    if(!sa.effectiveVisible&&!sb.effectiveVisible)continue
     for(let j=0;j<16;j++){
       const d=Math.abs(sa.mw[j]-sb.mw[j])
       if(!Number.isFinite(d)){

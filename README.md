@@ -152,9 +152,17 @@ renderer.setAnimationLoop(() => {
 
 Call `effect.dispose()` when you remove the effect. To override the wind for a frame, pass its horizontal components as an array, as in `effect.update(seconds, [windX, windZ])`.
 
+## What is in v2026.12.5 (`Studio Pro & eteru-vfx/1`)
+
+- **Component architecture (`eteru-vfx/1`)**: three composable document levels (**effect**, **composition**, **scene**) with typed `inputs`, `anchors`, `events`, and `actions`, deterministic `compileScene()` / `instantiateScene()`, outcome integrity rules (`protect` vs `break`), `timeWarp`, and additive `postFx`.
+- **34 Native VFX Blocks (`src/blocks/`)**: reusable modular building blocks (`blk-ribbon-slash`, `blk-crescent-wave`, `blk-beam-tube`, `blk-beam-clash`, `blk-hex-barrier`, `blk-water-barrier`, `blk-runic-ring`, `blk-fracture-debris`, `blk-vortex-singularity`, plus 6 prismatic blocks in `src/blocks/prismatic.js`: `blk-aurora-weave`, `blk-orbital-helix`, `blk-astral-bloom`, `blk-crystal-vein`, `blk-solar-lensing`, `blk-rune-shell` adapted under MIT principles from TsubuNova).
+- **Procedural 18-Bone IK Actors & Stages (`src/actors/`, `src/stage/`)**: 4 styles (`knight`, `mage`, `silhouette`, `mannequin`), 9 weapons, 14 deterministic `MotionClips`, 13 live sockets (`weapon_base..weapon_tip`, `staff_orb`, etc.), plus `dungeon-hall` (fracturing pillars, cracking floor, falling chandelier) and `training-arena`.
+- **Studio Pro UI**: **Node Graph** (`N`), **Multi-Track NLE Sequencer** (`T`), **Live Debugger & 3D Gizmos** (`D` with 1-click Seek Determinism verification), Quick Actor dropdown, **Scenes & Demos** launcher (`examples/*.json`), and `#doc=` shareable URLs.
+- **Local Live Sync & `"AI Cooking..."` UX**: launch with `http://127.0.0.1:8080/?live=1` alongside `mcp/server.mjs` (`11` MCP v2 tools); when AI invokes `vfx_compose` / `vfx_edit`, the browser displays an animated **"AI Cooking..."** indicator + glowing 3D summoning rune rings and hot-reloads the scene live via SSE (`/__eteru_vfx/live`).
+
 ## Use with an AI assistant
 
-The repository includes an [MCP server](docs/MCP.md) for AI assistants. It can search the presets, edit an effect as an `eteru-vfx/1` JSON document, stack layers, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine. Run it with `npm run mcp`, or add it to your client:
+The repository includes an [MCP server](docs/MCP.md) (11 `vfx_*` tools including `vfx_capabilities` and `vfx_storyboard_render`) for AI assistants. It can search presets, inspect capabilities, compose multi-actor scenes, edit `eteru-vfx/1` documents, preview storyboards and export to Three.js, Bevy 0.20, Godot, Unity or Unreal Engine. Run it with `npm run mcp`, or add it to your client:
 
 ```json
 {"mcpServers": {"eteru-vfx": {"command": "node", "args": ["/path/to/Eteru-ThreeJS-VFX/mcp/server.mjs"]}}}
@@ -179,9 +187,10 @@ Open the URL printed in the terminal, usually [http://127.0.0.1:8080](http://127
 
 | Command | Result |
 | --- | --- |
-| `npm test` | Checks preset geometry, timing, controls, exports, license files and the architecture ratchet. |
-| `npm run golden:check` | Proves that all presets keep their geometry, transforms, materials and uniforms (about 30 s). |
-| `npm run build` | Creates the standalone generator in `dist/index.html` and a source ZIP in `build/`. |
+| `npm test` | Checks preset geometry, timing, controls, blocks, actors, stages, generator, Studio Pro UI, exports, license files and the architecture ratchet. |
+| `npm run golden:check` | Proves that all 4,812 presets keep their geometry, transforms, materials and uniforms (about 30 s). |
+| `npm run build` | Creates split ESM bundles in `dist/` (sharded 100k catalog index + lazy chunks) and an offline source/server ZIP in `build/`. |
+| `node scripts/generate/index.js --count 200` | Runs procedural VFX grammar generation with OKLab + spatial uniqueness calibration and budget gates into an output folder. |
 | `npm run release` | Runs the tests and builds both files. |
 
 The [Pages workflow](.github/workflows/pages.yml) runs `npm run release` on pushes to `main` and deploys the contents of `dist/` after the tests pass.

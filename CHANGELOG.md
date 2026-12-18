@@ -2,6 +2,21 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.5] - 2026-12-18 (`vfx-100k` & Studio Pro Architecture)
+
+### Added
+- **Component Document Runtime (`eteru-vfx/1`)**: full support for `effect`, `composition`, and deterministic `scene` schedules (`src/core/compose.js`, `src/core/scene.js`, `src/core/ballistics.js`), typed `inputs`/`anchors`/`events`/`actions` interfaces on packs, integrity barriers (`protect` vs `break`), `timeWarp`, and additive `postFx`.
+- **34 Native VFX Blocks (`src/blocks/`)**: split light metadata (`src/blocks/index.js`) and WebGL runtime builders (`src/blocks/runtime.js`) covering combat slashes, beams/clashes, hex/water barriers, elements, ground fractures, atmospheric cues, plus **6 prismatic blocks** (`blk-aurora-weave`, `blk-orbital-helix`, `blk-astral-bloom`, `blk-crystal-vein`, `blk-solar-lensing`, `blk-rune-shell`) inspired by MIT-licensed TsubuNova.
+- **Deterministic Scene Fields & Colliders**: `wind`, `gravity`, `vortex`, `attractor`, `curl`, `floorBounce`, and `sphereCollider`.
+- **Procedural 18-Bone IK Actors & Stages (`src/actors/`, `src/stage/`)**: 4 styles, 9 weapons, 14 `MotionClips`, 13 live sockets, `dungeon-hall` (destructible pillars, floor cracks, chandelier drop) and `training-arena`, demonstrated in `examples/*.scene.json` & `examples/*.composition.json`.
+- **Studio Pro UI & Local Live Sync**: Node Graph (`N`), Multi-Track NLE Sequencer (`T`), Live Debugger & 3D Gizmos (`D` + Seek Determinism checker), Quick Actor dropdown, Scenes & Demos menu, `#doc=` share hashes, and `?live=1` SSE (`/__eteru_vfx/live`) with animated **"AI Cooking..."** pill + 3D summoning rune/ember VFX (`src/engine/cookingVfx.js`).
+- **100k/1M Scalability Pipeline**: on-demand pack & block lazy loaders (`src/loaders.js`), 256-bucket sharded catalog index (`scripts/index.mjs`), IndexedDB thumbnail cache (`src/ui/thumbs.js`), ESM code splitting (`scripts/build.mjs`), taxonomy facets & virtualized Library, procedural grammar generator + perceptual OKLab uniqueness filter (`scripts/generate/`), and **MCP v2** (`11` tools incl. `vfx_capabilities` and `vfx_storyboard_render`).
+
+### Changed & Fixed
+- Split core shader chunks (`src/core/glsl/`), material factory (`fxMaterial`), geometry primitives, and RNG (`0` layer violations, `base64Bytes: 0`, `idLiterals: 0`).
+- Fixed camera quaternion and backdrop visibility restoration in `src/engine/scene.js` when switching out of director-shot scenes.
+- Fixed NaN wind propagation on non-legacy compositions/scenes and non-mutating visibility check in `checkSeekDeterminism`.
+
 ## [2026.12.4] - 2026-12-18
 
 - Reworked all 100 Relic Vault effects (#2701–2800). Each has a named action track, a continuous camera move, local lighting and a gallery frame.

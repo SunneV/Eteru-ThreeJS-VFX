@@ -1,6 +1,7 @@
 // Renders single presets through the editor's own stage (createStage) and
 // film pass, the path the app uses for PNG and GIF captures, with a fixed
 // camera, the studio backdrop and fixed light. See scripts/pixels.mjs.
+import '../src/runtime.js'
 import {createStage} from '../src/engine/scene.js'
 import {effects,durationFor} from '../src/catalog/collection.js'
 import {looks,applyLook} from '../src/ui/profiles.js'

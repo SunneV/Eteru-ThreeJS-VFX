@@ -111,13 +111,20 @@ A light pack (`definePack`) may add `search` and `categories`; a runtime pack (`
 
 | Layer | Folders | Must not import |
 |---|---|---|
-| root | `kinds.js`, `runtime.js`, `packs/index.js`, `packs/runtime.js`, `effects/index.js`, `effects/runtime.js` | — |
-| core | `core` (incl. `core/document`), `engine`, `shared`, `i18n` | ui, export, api, packs, mcp |
+| root | `kinds.js`, `loaders.js`, `runtime.js`, `packs/index.js`, `packs/runtime.js`, `effects/index.js`, `effects/runtime.js`, `blocks/index.js`, `blocks/runtime.js` | — |
+| core | `core` (incl. `core/document`), `engine`, `shared`, `i18n` | ui, export, api, packs, mcp, blocks, actors, stage |
+| blocks | `blocks` | ui, export, api, packs, catalog, mcp |
+| actors | `actors` | ui, export, api, packs, catalog, mcp |
+| stage | `stage` | ui, export, api, packs, catalog, mcp |
 | packs | `effects` (one legacy pack), each `packs/<p>` | ui, export, api, catalog, mcp, other packs |
 | catalog | `catalog` | ui, export, api, packs, mcp, three |
 | export | `export` | ui, api, packs, mcp |
 | ui | `ui` | packs, mcp |
 | api | `api` | ui, mcp |
+
+### Native Blocks (`src/blocks/`)
+
+New modular VFX features belong in `defineBlock(...)` (`src/core/blocks.js`) with light metadata in `src/blocks/catalog.js` and WebGL builders using `fxMaterial(...)` in `src/blocks/*.js`. See [docs/BLOCKS.md](BLOCKS.md) for all 34 built-in blocks and procedural generator hooks in `scripts/generate/`.
 
 ### Determinism Rules
 
