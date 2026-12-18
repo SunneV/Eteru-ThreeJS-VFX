@@ -6,14 +6,11 @@ import {spray,scree,halo} from './spindrift.js'
 import {pool} from './pool.js'
 import {breakerPose} from './breakers.js'
 import {fractureBed} from '../../shared/fractureBed.js'
+import {generator} from '../../shared/random.js'
 import {animate} from './motion.js'
 export {currentCatalog} from './catalog.js'
 export {wetLens} from './pool.js'
 
-function generator(seed){
-  let s=seed>>>0
-  return ()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)
-}
 function texture(seed){
   const rand=generator(seed)
   const bytes=new Uint8Array(128*128*2)

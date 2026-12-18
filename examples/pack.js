@@ -1,16 +1,26 @@
 import * as T from 'three'
+import {generator} from '../../shared/random.js'
 
-// Copy this file to src/packs/fireweed/index.js. In src/packs/index.js, add the
-// import and entry below before constructing packRenderers:
+// Copy this file to src/packs/fireweed/index.js and describe the pack in
+// src/packs/fireweed/pack.js (docs/EXTENDING.md lists every field):
 //
-// import {fireweed, fireweedCatalog} from './fireweed/index.js'
-// packs.push({kind: 'fireweed', label: 'Fireweed', catalog: fireweedCatalog, render: fireweed})
+// import {defineKind,definePack} from '../../core/registry.js'
+// import {fireweed,fireweedCatalog} from './index.js'
 //
-// The first expansion after the built-in release starts at ID 4813 and category 60.
-// For additional custom packs, increment from the next unused ID and category index.
+// export default definePack({key:'fireweed',label:'Fireweed',catalog:fireweedCatalog,
+//   kinds:[defineKind({kind:'fireweed',render:fireweed,
+//     phases:[[0,'Charge'],[.18,'Build-up'],[.43,'Release'],[.77,'Dissipation']],
+//     controls:{measure:'field'},search:{tags:'seeds wind dusk',families:['elements']},
+//     camera:{rig:'particles'},look:{glow:2}})]})
+//
+// Append `import fireweed from './fireweed/pack.js'` and the entry to the list
+// in src/packs/index.js, then lock the new IDs with node scripts/ids.mjs --append.
+// IDs continue from the next free one (4813 after the built-in release); `cat`
+// is the category key, the slug of the pack label. Shared code (seeded
+// numbers in src/shared/random.js) is imported, not copied.
 export function fireweedCatalog() {
   return [{
-    id: 4813, cat: 60, kind: 'fireweed', variant: 0,
+    id: 4813, cat: 'fireweed', kind: 'fireweed', variant: 0,
     short: 'Dusk Seeds',
     name: 'Two streams of seeds converge above the ground and scatter on the wind.',
     inspiration: 'Originals', element: 'Nature', scaleTag: 'medium',
@@ -42,8 +52,7 @@ export function fireweed(group, r) {
   group.add(seeds)
 
   // A fixed seed preserves the trajectories of surviving particles at lower LOD.
-  let state = r.seed >>> 0
-  const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
+  const random = generator(r.seed)
   const palette = r.colors.map(hex => new T.Color(hex))
   const data = Array.from({length: count}, (_, i) => {
     const color = palette[i % 3].clone()
