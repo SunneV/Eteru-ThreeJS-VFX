@@ -31,10 +31,12 @@ async function catalogImport(){
   for(let i=0;i<5;i++)times.push(+(await run(process.execPath,['--input-type=module','-e',code])).stdout)
   return {catalogImportMs:round(median(times)),catalogImportRuns:times.map(round)}
 }
-function timed(command,argv){
+// npm needs a shell on Windows (npm.cmd); Node itself does not.
+function timed(command,argv=[]){
   return new Promise(resolve=>{
     const t0=performance.now()
-    const child=spawn(command,argv,{cwd:root,stdio:['ignore','pipe','pipe'],shell:process.platform==='win32'})
+    const child=command==='npm'?spawn('npm '+argv.join(' '),{cwd:root,stdio:['ignore','pipe','pipe'],shell:true}):
+      spawn(command,argv,{cwd:root,stdio:['ignore','pipe','pipe']})
     let out=''
     child.stdout.on('data',d=>{out=(out+d).slice(-20000)})
     child.stderr.on('data',d=>{out=(out+d).slice(-20000)})
