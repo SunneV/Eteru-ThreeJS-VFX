@@ -1,0 +1,22 @@
+import * as T from 'three'
+import {createDungeonHall} from './dungeonHall.js'
+import {createTrainingArena} from './trainingArena.js'
+
+export const STAGE_PRESETS=Object.freeze(['dungeon-hall','training-arena','none'])
+
+const BUILDERS={
+  'dungeon-hall':createDungeonHall,
+  'training-arena':createTrainingArena,
+  none:()=>{
+    const group=new T.Group()
+    group.name='stage_none'
+    return {group,preset:'none',update(){},dispose(){group.removeFromParent()}}
+  }
+}
+
+export function createStage(stageSpec,opts={}){
+  const preset=typeof stageSpec==='string'?stageSpec:(stageSpec?.preset??'none')
+  const params=typeof stageSpec==='object'&&stageSpec?stageSpec.params??{}:{}
+  const build=BUILDERS[preset]??BUILDERS.none
+  return build(params,opts)
+}

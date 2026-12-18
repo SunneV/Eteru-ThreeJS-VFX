@@ -1,0 +1,223 @@
+// Procedural weapon builders & socket markers for all 9 actor weapons.
+// Zero ShaderMaterial usage: uses MeshStandardMaterial / MeshPhysicalMaterial / MeshBasicMaterial.
+import * as T from 'three'
+
+export const ACTOR_WEAPONS=Object.freeze([
+  'sword','katana','greatsword','axe','spear','staff','dagger','shield','none'
+])
+
+const SOCKET_LAYOUTS={
+  sword:{hilt:[0,0,0],base:[0,0.06,0.16],mid:[0,0.06,0.62],tip:[0,0.06,1.12],orb:[0,0.06,1.12]},
+  katana:{hilt:[0,0,0],base:[0,0.05,0.18],mid:[0,0.065,0.68],tip:[0,0.095,1.2],orb:[0,0.095,1.2]},
+  greatsword:{hilt:[0,0,0],base:[0,0.07,0.22],mid:[0,0.07,0.88],tip:[0,0.07,1.56],orb:[0,0.07,1.56]},
+  axe:{hilt:[0,0,0],base:[0,0.04,0.38],mid:[0,0.05,0.72],tip:[0,0.18,0.92],orb:[0,0.18,0.92]},
+  spear:{hilt:[0,0,0],base:[0,0.02,0.12],mid:[0,0.02,0.78],tip:[0,0.02,1.58],orb:[0,0.02,1.58]},
+  staff:{hilt:[0,0,0],base:[0,0.02,0.24],mid:[0,0.02,0.88],tip:[0,0.02,1.56],orb:[0,0.02,1.42]},
+  dagger:{hilt:[0,0,0],base:[0,0.04,0.11],mid:[0,0.04,0.28],tip:[0,0.04,0.48],orb:[0,0.04,0.48]},
+  shield:{hilt:[0,0,0],base:[0,0,0.12],mid:[0,0.22,0.14],tip:[0,0.42,0.12],orb:[0,0,0.12]},
+  none:{hilt:[0,0,0],base:[0,0.03,0.08],mid:[0,0.03,0.18],tip:[0,0.03,0.28],orb:[0,0.03,0.18]}
+}
+
+export function getWeaponSocketOffsets(weapon='sword'){
+  return SOCKET_LAYOUTS[weapon]??SOCKET_LAYOUTS.sword
+}
+
+export function attachWeaponSockets(hiltNode,weapon='sword'){
+  const lay=getWeaponSocketOffsets(weapon)
+  const makeNode=(name,pt)=>{
+    const n=new T.Object3D()
+    n.name=name
+    n.position.set(pt[0],pt[1],pt[2])
+    hiltNode.add(n)
+    return n
+  }
+  const base=makeNode('weapon_base',lay.base)
+  const mid=makeNode('weapon_mid',lay.mid)
+  const tip=makeNode('weapon_tip',lay.tip)
+  const orb=makeNode('staff_orb',lay.orb)
+  return {weapon_hilt:hiltNode,weapon_base:base,weapon_mid:mid,weapon_tip:tip,staff_orb:orb}
+}
+
+function makeBladeGeo(length,width,thickness,curve=0){
+  const shape=new T.Shape()
+  const hw=width*0.5
+  shape.moveTo(0,0)
+  shape.lineTo(hw,length*0.84)
+  shape.lineTo(0,length)
+  shape.lineTo(-hw,length*0.84)
+  shape.closePath()
+  const geo=new T.ExtrudeGeometry(shape,{
+    depth:thickness,
+    bevelEnabled:true,
+    bevelThickness:thickness*0.35,
+    bevelSize:hw*0.22,
+    bevelSegments:2,
+    curveSegments:6
+  })
+  geo.translate(0,0,-thickness*0.5)
+  // Orient along +Z (blade flat in XZ or XY vertical edge)
+  geo.rotateX(Math.PI*0.5)
+  if(curve!==0){
+    const pos=geo.attributes.position
+    for(let i=0;i<pos.count;i++){
+      const z=pos.getZ(i)
+      const f=Math.max(0,z/Math.max(1e-4,length))
+      pos.setY(i,pos.getY(i)+curve*f*f)
+    }
+    geo.computeVertexNormals()
+  }
+  return geo
+}
+
+function createMaterials(colors){
+  const [shadow,body,highlight]=colors??['#1b2234','#8fa8c8','#ffd888']
+  const metal=new T.MeshStandardMaterial({color:0xc8d2e2,metalness:0.86,roughness:0.24})
+  const darkMetal=new T.MeshStandardMaterial({color:0x2a3140,metalness:0.75,roughness:0.38})
+  const trim=new T.MeshStandardMaterial({color:0xd8a64e,metalness:0.82,roughness:0.28})
+  const grip=new T.MeshStandardMaterial({color:shadow,metalness:0.15,roughness:0.78})
+  const glow=new T.MeshStandardMaterial({
+    color:highlight,
+    emissive:body,
+    emissiveIntensity:2.2,
+    roughness:0.15,
+    metalness:0.1
+  })
+  return {metal,darkMetal,trim,grip,glow}
+}
+
+function addCylinder(parent,rTop,rBot,len,seg,mat,pos,rot){
+  const m=new T.Mesh(new T.CylinderGeometry(rTop,rBot,len,seg),mat)
+  m.castShadow=true
+  if(pos)m.position.set(pos[0],pos[1],pos[2])
+  if(rot)m.rotation.set(rot[0],rot[1],rot[2])
+  parent.add(m)
+  return m
+}
+
+const BUILDERS={
+  sword(g,mats){
+    addCylinder(g,0.017,0.02,0.24,10,mats.grip,[0,0.04,-0.02],[Math.PI*0.5,0,0])
+    const pommel=new T.Mesh(new T.OctahedronGeometry(0.032,0),mats.trim)
+    pommel.position.set(0,0.04,-0.15)
+    g.add(pommel)
+    const guard=new T.Mesh(new T.BoxGeometry(0.24,0.032,0.036),mats.trim)
+    guard.position.set(0,0.055,0.12)
+    guard.castShadow=true
+    g.add(guard)
+    const blade=new T.Mesh(makeBladeGeo(0.98,0.068,0.014,0),mats.metal)
+    blade.position.set(0,0.06,0.14)
+    blade.castShadow=true
+    g.add(blade)
+    const fuller=new T.Mesh(new T.BoxGeometry(0.012,0.018,0.72),mats.glow)
+    fuller.position.set(0,0.06,0.54)
+    g.add(fuller)
+  },
+  katana(g,mats){
+    addCylinder(g,0.015,0.017,0.28,10,mats.grip,[0,0.04,-0.02],[Math.PI*0.5,0,0])
+    addCylinder(g,0.048,0.048,0.014,16,mats.trim,[0,0.05,0.15],[Math.PI*0.5,0,0])
+    const blade=new T.Mesh(makeBladeGeo(1.04,0.042,0.01,0.045),mats.metal)
+    blade.position.set(0,0.05,0.16)
+    blade.castShadow=true
+    g.add(blade)
+  },
+  greatsword(g,mats){
+    addCylinder(g,0.022,0.024,0.38,10,mats.grip,[0,0.05,-0.04],[Math.PI*0.5,0,0])
+    const pommel=new T.Mesh(new T.SphereGeometry(0.04,10,10),mats.darkMetal)
+    pommel.position.set(0,0.05,-0.25)
+    g.add(pommel)
+    const guard=new T.Mesh(new T.BoxGeometry(0.36,0.046,0.052),mats.darkMetal)
+    guard.position.set(0,0.068,0.17)
+    guard.castShadow=true
+    g.add(guard)
+    const blade=new T.Mesh(makeBladeGeo(1.36,0.125,0.022,0),mats.metal)
+    blade.position.set(0,0.07,0.2)
+    blade.castShadow=true
+    g.add(blade)
+    const core=new T.Mesh(new T.BoxGeometry(0.024,0.026,1.02),mats.glow)
+    core.position.set(0,0.07,0.78)
+    g.add(core)
+  },
+  axe(g,mats){
+    addCylinder(g,0.019,0.022,1.08,10,mats.grip,[0,0.04,0.38],[Math.PI*0.5,0,0])
+    const collar=new T.Mesh(new T.BoxGeometry(0.07,0.08,0.14),mats.darkMetal)
+    collar.position.set(0,0.05,0.8)
+    g.add(collar)
+    const headShape=new T.Shape()
+    headShape.moveTo(0,-0.04)
+    headShape.lineTo(0.24,-0.12)
+    headShape.quadraticCurveTo(0.3,0.03,0.22,0.2)
+    headShape.lineTo(0,0.1)
+    headShape.closePath()
+    const headGeo=new T.ExtrudeGeometry(headShape,{depth:0.028,bevelEnabled:true,bevelThickness:0.008,bevelSize:0.008,bevelSegments:2})
+    headGeo.translate(0,0,-0.014)
+    headGeo.rotateY(Math.PI*0.5)
+    const head=new T.Mesh(headGeo,mats.metal)
+    head.position.set(0,0.06,0.82)
+    head.castShadow=true
+    g.add(head)
+  },
+  spear(g,mats){
+    addCylinder(g,0.016,0.018,1.52,10,mats.grip,[0,0.02,0.48],[Math.PI*0.5,0,0])
+    addCylinder(g,0.026,0.026,0.07,12,mats.trim,[0,0.02,1.24],[Math.PI*0.5,0,0])
+    const tip=new T.Mesh(makeBladeGeo(0.34,0.075,0.016,0),mats.metal)
+    tip.position.set(0,0.02,1.26)
+    tip.castShadow=true
+    g.add(tip)
+  },
+  staff(g,mats){
+    addCylinder(g,0.022,0.018,1.48,12,mats.darkMetal,[0,0.02,0.52],[Math.PI*0.5,0,0])
+    const ring=new T.Mesh(new T.TorusGeometry(0.068,0.014,8,20),mats.trim)
+    ring.position.set(0,0.02,1.32)
+    g.add(ring)
+    // Crown prongs holding crystal orb
+    for(let i=0;i<3;i++){
+      const ang=i*Math.PI*2/3
+      const prong=new T.Mesh(new T.ConeGeometry(0.016,0.18,6),mats.trim)
+      prong.position.set(Math.cos(ang)*0.055,0.02+Math.sin(ang)*0.055,1.42)
+      prong.rotation.x=Math.PI*0.5
+      g.add(prong)
+    }
+    const orbMesh=new T.Mesh(new T.OctahedronGeometry(0.078,1),mats.glow)
+    orbMesh.position.set(0,0.02,1.42)
+    orbMesh.name='staff_orb_mesh'
+    g.add(orbMesh)
+  },
+  dagger(g,mats){
+    addCylinder(g,0.013,0.015,0.16,8,mats.grip,[0,0.035,0],[Math.PI*0.5,0,0])
+    const guard=new T.Mesh(new T.BoxGeometry(0.14,0.022,0.024),mats.trim)
+    guard.position.set(0,0.04,0.09)
+    g.add(guard)
+    const blade=new T.Mesh(makeBladeGeo(0.38,0.042,0.01,0),mats.metal)
+    blade.position.set(0,0.04,0.1)
+    blade.castShadow=true
+    g.add(blade)
+  },
+  shield(g,mats){
+    const s=new T.Shape()
+    s.moveTo(0,-0.38)
+    s.quadraticCurveTo(0.28,-0.2,0.28,0.18)
+    s.lineTo(0.22,0.34)
+    s.lineTo(-0.22,0.34)
+    s.lineTo(-0.28,0.18)
+    s.quadraticCurveTo(-0.28,-0.2,0,-0.38)
+    const plate=new T.Mesh(new T.ExtrudeGeometry(s,{depth:0.036,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.01,bevelSegments:2}),mats.darkMetal)
+    plate.position.set(0,0.04,0.08)
+    plate.castShadow=true
+    g.add(plate)
+    const boss=new T.Mesh(new T.SphereGeometry(0.085,12,8),mats.trim)
+    boss.scale.set(1,1,0.5)
+    boss.position.set(0,0.04,0.12)
+    g.add(boss)
+  },
+  none(){}
+}
+
+export function buildWeaponMesh(weapon='sword',colors){
+  const g=new T.Group()
+  g.name='weapon_'+weapon
+  const mats=createMaterials(colors)
+  const build=BUILDERS[weapon]??BUILDERS.sword
+  build(g,mats)
+  const sockets=attachWeaponSockets(g,weapon)
+  return {group:g,sockets}
+}
