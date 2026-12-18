@@ -69,7 +69,7 @@ export function judgmentCatalog(){
     const contacts=[{at:hit,type:school===7?'splash':school===1?'quake':'blast',power:1.55,span:.38,x:0,y:-1},
       {at:wave,type:'wave',power:1.02,span:.53,x:.4,y:.4}]
     if(form===4)contacts.push({at:echo,type:'blast',power:1.12,span:.31,x:.12,y:-1})
-    return {id:4561+i,kind:'judgment',variant:i,cat:50,short,element,inspiration:'Sky Judgments',
+    return {id:4561+i,kind:'judgment',variant:i,cat:'sky-judgments',short,element,inspiration:'Sky Judgments',
       name:start+'. '+flights[form]+' and '+finish+'.',
       duration,loop:false,size:1,energy:1,scaleTag:'epic',mods:[],colors:hex.split(' ').map(x=>'#'+x),
       phases,contacts,

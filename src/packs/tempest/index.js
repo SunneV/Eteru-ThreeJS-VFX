@@ -17,7 +17,7 @@ export function tempestCatalog(){
     dawn:['Light','633044 ff9456 fffbc2'],night:['Shadow','110e24 5746ab f490ce'],
     venom:['Poison','202712 99bc3c dbff93'],sky:['Cosmos','180c40 4f29c8 80fff7']
   }
-  return biomeScores(3901,41,'tempest','High Sorcery',pigments,`
+  return biomeScores(3901,'high-sorcery','tempest','High Sorcery',pigments,`
 Dewshot|mist 3.85 8 dew0 cocoon15/0/.6 slug38/8 spray58
 Living Spring|jade -5.8 90 pool0 fountain16 river43
 Aquifer Trail|deep 5.2 0 river0 fissure18 spring37 wakes61

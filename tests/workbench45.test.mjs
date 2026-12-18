@@ -5,7 +5,7 @@ import {timeWindow,loopedPosition,visibleStart} from '../src/ui/timeline.js'
 import {layout,portFiles,gifSpec,timeForFrame} from '../src/export/atlas.js'
 import {poseRate,sampleTime} from '../src/engine/clock.js'
 import {cameraTime} from '../src/engine/cameraClock.js'
-import {effects} from '../src/catalog/collection.js'
+import {effects,byId} from '../src/catalog/collection.js'
 import {stills} from '../src/ui/frames.js'
 import {upgrades} from '../src/ui/upgradeFrames.js'
 
@@ -40,7 +40,7 @@ test('A–B ranges wrap on a frame skip and a native camera runs between stepped
 })
 
 test('shader files identify the source, crop the score and keep one-shot and loop endpoints distinct',()=>{
-  const s={...effects[4784],main:true,rate:1,energy:1,repeat:false,style:'ink',viewMode:'normal'}
+  const s={...byId.get(4785),main:true,rate:1,energy:1,repeat:false,style:'ink',viewMode:'normal'}
   const spec=layout(s,{columns:8,range:[.25,.75]})
   assert.equal(spec.frames,64)
   assert.equal(timeForFrame(spec,0),s.duration/4)
@@ -61,7 +61,7 @@ test('shader files identify the source, crop the score and keep one-shot and loo
 })
 
 test('Bevy shader syntax, Rust asset path and setup instructions match each export target',()=>{
-  const s={...effects[4791],rate:1,energy:1,duration:4,repeat:true}
+  const s={...byId.get(4792),rate:1,energy:1,duration:4,repeat:true}
   const spec=layout(s,{columns:4,interpolate:false})
   const filesFor=target=>Object.fromEntries(portFiles(s,spec,new Uint8Array(),target).map(f=>[f.name,f.data]))
   const all=filesFor('all')

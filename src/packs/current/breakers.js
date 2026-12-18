@@ -13,7 +13,7 @@ export function breakerCatalog(){
   return rows.map(([short,name,hex,duration,launch,hit,wave,a,b,c,d],i)=>{
     const contacts=[{at:hit,type:'splash',power:1.04,span:.38,y:-1},{at:wave,type:'wave',power:i===2?1.32:.93,span:.42,y:1}]
     if(i===7)contacts.splice(1,0,{at:(hit+wave)*.5,type:'splash',power:.81,span:.26,y:-1})
-    return {id:4805+i,cat:59,kind:'breaker',variant:i+6,short,name,colors:hex.split(' ').map(x=>'#'+x),
+    return {id:4805+i,cat:'water-impacts',kind:'breaker',variant:i+6,short,name,colors:hex.split(' ').map(x=>'#'+x),
       mods:[],element:'Water',scaleTag:'epic',inspiration:'Water Impacts',loop:false,duration,size:1,energy:1,
       phases:[[0,a],[launch,b],[hit,c],[wave,d],[wave+(1-wave)*.61,'Settle']],contacts,
       cine:{rig:'breaker',launch,hit,wave,origin:[i===1?-2:0,i===5?4.7:2.08,0],focus:[0,i===3?1.76:.86,0]}}

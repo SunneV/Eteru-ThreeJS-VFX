@@ -124,7 +124,7 @@ Summit Finale|forge 7.12 25 lb stairs0 edge14 parry26 cross39 flare47 wing55 ste
     forms.push(pair)
     return ' '+angle+' '
   })
-  return biomeScores(4301,45,'duel','Spellblade Duels',pigments,score).map((e,i)=>({...e,arms:forms[i]}))
+  return biomeScores(4301,'spellblade-duels','duel','Spellblade Duels',pigments,score).map((e,i)=>({...e,arms:forms[i]}))
 }
 
 // Both weapons are made of beveled solids. They share one draw, including

@@ -43,7 +43,7 @@ export function cataclysmCatalog(){
   ]
   return moves.flatMap(([label,action,seconds],score)=>elements.map(([element,title,palette,period,finish,paletteName],i)=>{
     const variant=score*elements.length+i
-    return {id:1501+variant,cat:22,kind:'cataclysm',variant,short:label+' of '+title,
+    return {id:1501+variant,cat:'cataclysms',kind:'cataclysm',variant,short:label+' of '+title,
       name:action+' '+finish,colors:palette.split(' ').map(x=>'#'+x),mods:[],size:1,energy:1,
       duration:Math.round(seconds*period*10)/10,loop:false,element,scaleTag:'epic',
       palette:paletteName,

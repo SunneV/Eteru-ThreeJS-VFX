@@ -63,7 +63,7 @@ export function plumesCatalog(){
       const loop=family<17
       const duration=+(span*[.86,1.12,1.36,1.04,1.31,1,1.09,1.28][i]).toFixed(2)
       const name=profile===4?desc+' ('+tag+').':desc+'. '+details[i]
-      result.push({id:1301+variant,cat:21,kind:'plumes',short:label+' · '+tag,name,colors,mods:[],size:1,energy:1,duration,loop,variant,element,scaleTag:mini?'small':large?'epic':'medium',inspiration:'Environment'})
+      result.push({id:1301+variant,cat:'smoke-eruptions',kind:'plumes',short:label+' · '+tag,name,colors,mods:[],size:1,energy:1,duration,loop,variant,element,scaleTag:mini?'small':large?'epic':'medium',inspiration:'Environment'})
     }
   }
   return result

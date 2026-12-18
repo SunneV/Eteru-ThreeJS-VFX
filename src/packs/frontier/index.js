@@ -119,7 +119,7 @@ A39|Siege End|Pillars buckle under fire. A final blast lifts a burning gate off 
   return rows.split('\n').map((row,variant)=>{
     const [spec,short,name]=row.split('|')
     const [element,colors]=pigments[spec[0].toLowerCase()]
-    return {id:3001+variant,cat:32,kind:'frontier',short,name,variant,
+    return {id:3001+variant,cat:'vanguard-combat',kind:'frontier',short,name,variant,
       duration:Number(spec.slice(1))*.1,loop:false,size:1,energy:1,mods:[],element,
       inspiration:'Vanguard Combat',scaleTag:spec[0]===spec[0].toUpperCase()?'epic':Number(spec.slice(1))<22?'small':'medium',
       colors:colors.split(' ').map(c=>'#'+c)}

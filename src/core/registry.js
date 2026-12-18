@@ -28,7 +28,8 @@ export const kindFields={
   marks:'(state) => [[at, label]]: timeline marks before contacts and phases are read',
   phases:'[[at, label]]: default marks of one-shots',
   loopMarks:'false keeps `phases` for loops instead of quarter-cycle marks',
-  score:'phase score text, see catalog/score.js',
+  cueStarts:'(state) => [onset fractions] of the named cues of one take',
+  score:'{author(s, l), barrier, marks(s), ending, layered, direct(s, i, key, lines), trim, debris}: phase score, see catalog/score.js',
   search:'library data: tags, theme, reference, family filters, series',
   // Behaviour
   contacts:'(state) => [{at, type, power, span, x, y}]: timed physical contacts',
@@ -94,3 +95,4 @@ export const cameraOf=s=>kindOf(s.kind).camera??none
 export const lookOf=s=>kindOf(s.kind).look??none
 export const searchOf=s=>kindOf(s.kind).search??none
 export const controlsOf=s=>kindOf(s.kind).controls??none
+export const scoreOf=s=>kindOf(s.kind).score??none

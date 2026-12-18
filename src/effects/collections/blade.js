@@ -68,7 +68,7 @@ export function bladeCatalog(){
         ['Eclipse','Shadow','Eclipse','05030b ef071e ffc399',"A black edge traps the crimson core. A delayed pressure wave breaks it into fragments."]:
         palettes[(arcFlash?10:0)+i]
       const duration=+(d*[1,.88,1.05,1.18,.92,1.06,.87,.96,1.1,1.2][i]).toFixed(3)
-      list.push({id:1981+variant,cat:arcFlash?25:24,kind:'blade',short:title+' · '+tag,name:description+' '+accent,
+      list.push({id:1981+variant,cat:arcFlash?'sword-arts':'heavy-clashes',kind:'blade',short:title+' · '+tag,name:description+' '+accent,
         colors:colors.split(' ').map(c=>'#'+c),mods:[],size:1,energy:1,duration,loop:false,variant,element,scaleTag,
         inspiration:j>=25?'Spirit Arts':arcFlash?'Kinetic Blade':'Heavy Combat',palette})
     }

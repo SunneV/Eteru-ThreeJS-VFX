@@ -27,7 +27,7 @@ export function riftCatalog(){
     ["Rust","Blood","280817 c92627 ffd6be"]
   ]
   return forms.flatMap(([label,desc,length],a)=>worlds.map(([tag,element,pal],b)=>({
-    id:2501+a*10+b,cat:27,kind:'rift',name:desc+' '+tag+' · '+element.toLowerCase()+'.',short:label+' · '+tag,
+    id:2501+a*10+b,cat:'spatial-rifts',kind:'rift',name:desc+' '+tag+' · '+element.toLowerCase()+'.',short:label+' · '+tag,
     colors:pal.split(' ').map(h=>'#'+h),mods:[],size:1,energy:1,duration:+(length+.12*b).toFixed(2),loop:a===4||a===6,
     variant:10*a+b,element,scaleTag:a===6?'medium':'epic',inspiration:'Original'
   })))

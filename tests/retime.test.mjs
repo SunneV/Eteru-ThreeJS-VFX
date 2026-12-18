@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {effects} from '../src/catalog/collection.js'
+import {effects,byId} from '../src/catalog/collection.js'
 import {phaseScore,authoredScore} from '../src/catalog/score.js'
 import {sourceSeconds,onRoll,inSource,validTiming,displayedCue} from '../src/engine/retime.js'
 import {createVFX} from '../src/engine/engine.js'
@@ -9,7 +9,7 @@ import {contacts} from '../src/engine/events/index.js'
 import {shotPlan} from '../src/effects/ballistics/plan.js'
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+' != '+y)
-const tide={...effects[4766],seed:4767,main:true,rate:1,repeat:true,wind:0,gusts:0,direction:0,
+const tide={...byId.get(4767),seed:4767,main:true,rate:1,repeat:true,wind:0,gusts:0,direction:0,
   style:'cinematic',quality:'eco',lod:3,height:0,scale:1,density:1,turbulence:1}
 const phases=authoredScore(tide)
 const timing=phases.slice(1).map(({start})=>[start,start===tide.cine.hit?7.53/tide.duration:start])
@@ -48,7 +48,7 @@ test('eight independent water scores expose real contacts and variation changes 
     assert.ok(phaseScore(s).some(p=>p.start===s.cine.hit))
     assert.ok(contacts(s).some(e=>e.at===s.cine.wave))
   }
-  const fire=effects[1173]
+  const fire=byId.get(1174)
   const [a,b]=[3,52].map(seed=>shotPlan({...fire,seed})[0])
   assert.notDeepEqual(a.p1,b.p1)
   near(a.hit,b.hit)

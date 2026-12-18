@@ -11,6 +11,7 @@ import {classicContacts} from './contacts.js'
 import {arrowAnchor,meteorMove} from './camera.js'
 import {drawNature} from '../../engine/flat/nature.js'
 import {portalFlat} from '../../engine/flat/portal.js'
+import {portalRows} from '../../core/controls.js'
 import {inferno} from '../cinema/inferno.js'
 import {hydro} from '../cinema/hydro.js'
 import {storm} from '../cinema/storm.js'
@@ -79,6 +80,7 @@ set('shield rain snow motes smoke mist wave',{camera:{calm:true}})
 // the portal plate already contains the ground sigil.
 set('smoke vortex flame burst mist dust rain snow wind leaves steps fountain waterfall splash ripple wave',{flat:drawNature})
 set('portal',{flat:portalFlat,covers:['runes']})
+set('portal',{controls:{title:'Portal',fields:portalRows}})
 
 // Look. Key light strength of the cinematic looks, hot (flickering, fiery)
 // kinds and the close camera of ground prints.
@@ -89,6 +91,40 @@ set('portal orb',{look:{light:12}})
 set('smoke dust leaves rain snow splash mist wind motes ripple shards waterfall steps wave vortex',{look:{light:1.8}})
 set('vortex',{look:{glow:8.1}})
 set('steps',{look:{close:true}})
+
+// Library: browsing families and search words of classic kinds.
+set('portal',{search:{families:['gates']}})
+set('shield',{search:{families:['bastion']}})
+set('bolt',{search:{families:['electric']}})
+set('flame',{search:{families:['fire']}})
+
+// Phase score: marks of one-shots, closing lines, trimmed rows around the
+// first contact.
+set('meteor',{score:{marks:s=>s.loop?null:[[0],[.17],[.37],[.83]]}})
+set('nova',{score:{marks:()=>[[0],[.24],[.58],[.87]]}})
+set('quake',{score:{marks:()=>[[0],[.3],[.58],[.89]]}})
+set('steps',{score:{ending:'The remaining prints fade from the surface.'}})
+set('projectile',{score:{ending:'The last trail thins and disappears.'}})
+set('meteor burst slash nova quake',{score:{trim:true}})
+set('burst',{score:{debris:true}})
+
+// Timeline marks of one-shots.
+set('burst',{phases:[[0,'Ignition'],[.09,'Explosion'],[.31,'Shards'],[.65,'Smoke']]})
+set('projectile',{phases:[[0,'Start'],[.18,'Flight'],[.66,'Impact'],[.83,'Trail']]})
+set('meteor',{phases:[[0,'Ignition'],[.17,'Descent'],[.61,'Impact'],[.86,'Echo']]})
+
+// Editor controls: measurement labels, no width/stretch for rigid shapes,
+// no density/turbulence for steady fields.
+set('dust smoke',{controls:{measure:'plume'}})
+set('splash ripple wave waterfall fountain',{controls:{measure:'water'}})
+set('steps meteor projectile portal',{controls:{rigid:true}})
+set('leaves motes wind mist rain snow stars fireflies orb',{controls:{measure:'field'}})
+set('sparks burst flame',{controls:{measure:'fire'}})
+set('trail slash',{controls:{measure:'sweep'}})
+set('vortex',{controls:{measure:'vortex'}})
+set('bolt beam laser wall',{controls:{measure:'discharge'}})
+set('crystals aura runes vines heal',{controls:{measure:'aura'}})
+set('shield',{controls:{rigid:true,steady:true}})
 
 // Catalog clean-up. Track residues already include their detail; hearths
 // drop smoke and sparks; looping shields hold a static field.

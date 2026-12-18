@@ -1,15 +1,22 @@
 import '../kinds.js'
-import {allPacks,kindOf} from '../core/registry.js'
-import {formations} from '../effects/ballistics/catalog.js'
+import {allKinds,allPacks,kindOf} from '../core/registry.js'
 import {eventMarks} from './timing.js'
 import {customEffects} from './custom.js'
 import {effects as original,categories as names} from './legacy.js'
 import {classify} from './taxonomy.js'
+import {slug} from '../core/slug.js'
 
 // Packs fill the library in registration order (src/kinds.js). Classic
 // records come from the legacy catalog.
 const shelves=allPacks().filter(p=>p.catalog)
 export const categories=[...names,...shelves.flatMap(p=>(p.categories??[p]).map(c=>c.label))]
+// Categories are string keys (slug of the English label; a pack may name its
+// own). Records keep the numeric `cat` only as the legacy index of saved
+// projects: pack catalogs write the key, it is mapped here once.
+export const categoryKeys=[...names.map(slug),...shelves.flatMap(p=>p.categories?p.categories.map(c=>c.key):[slug(p.label)])]
+const categoryIndex=new Map(categoryKeys.map((key,i)=>[key,i]))
+export const categoryKeyOf=e=>categoryKeys[e.cat]
+export const legacyCategory=key=>categoryIndex.get(key)
 const origin=new Map()
 const from=(key,list)=>{for(const e of list)origin.set(e,key);return list}
 const builtins=[
@@ -18,6 +25,10 @@ const builtins=[
 ]
 export const effects=[...builtins,...from('custom',customEffects(builtins))]
 for(const e of effects){
+  if(typeof e.cat==='string'){
+    if(!categoryIndex.has(e.cat))throw Error('#'+e.id+': unknown category '+e.cat)
+    e.cat=categoryIndex.get(e.cat)
+  }
   // Track residues, spray and the hearth already include attached detail.
   // Leave the layer stack available for optional user-added overlays.
   if([168,607,803].includes(e.id))e.mods=[]
@@ -38,7 +49,8 @@ for(const e of effects){
 export const byId=new Map(effects.map(e=>[e.id,e]))
 export const packKeyOf=e=>origin.get(byId.get(e.id))
 
-export const patternNames=formations
+// Launch formations of the kind that declares them (volley).
+export const patternNames=allKinds().find(d=>d.controls?.patterns)?.controls.patterns??{}
 export function durationFor(s){
   const d=kindOf(s.kind)
   // Classic emitters derive their take from the emitter period of the look.
@@ -52,27 +64,11 @@ export function timeMarks(s){
   if(s.shieldMode==='powered')return [[0,'Charging'],[.25,'Flow'],[.5,'Resonance'],[.75,'Return']]
   if(s.shieldMode==='raise')return [[0,'Assembly'],[.24,'Stable field'],[.8,'Dispersion']]
   if(s.shieldMode==='still')return [[0,'Static field']]
-  if(s.kind==='bastion')return [[0,'Protective field'],[.36,'Impact'],[.52,'Response'],[.8,s.loop?'Recovery':'Fade-out']]
+  const d=kindOf(s.kind)
+  if(d.marks)return d.marks(s)
   const events=eventMarks(s)
   if(events)return events
-
-  if(s.kind==='volley'){
-    const launch=1-(s.count-1)*s.interval/s.duration
-    return [[0,'Charge'],[launch*.184,'Launch'],[launch*.42,'Flight'],[launch*.699,'Impact']]
-  }
-  const marks={
-    volley:[[0,'Charge'],[.18,'Launch'],[.42,'Flight'],[.73,'Impact']],
-    blade:[[0,'Wind-up'],[.19,'Slash'],[.51,'Impact'],[.82,'Fade-out']],
-    cataclysm:[[0,'Omen'],[.22,'Focus'],[.44,'Cataclysm'],[.76,'Echo']],
-    elemental:[[0,'Weave'],[.24,'Flow'],[.53,'Climax'],[.79,'Dispersion']],
-    empower:[[0,'Pulse'],[.2,'Empower'],[.52,'Aura'],[.82,'Fade']],
-    tracks:[[0,'First step'],[.21,'Tracks'],[.56,'Residue'],[.83,'Fade-out']],
-    plumes:[[0,'Emission'],[.23,'Rise'],[.57,'Drift'],[.84,'Dispersion']],
-    rift:[[0,'Fracture'],[.16,'Tear'],[.31,'Opening'],[.75,'Closing']],
-    burst:[[0,'Ignition'],[.09,'Explosion'],[.31,'Shards'],[.65,'Smoke']],
-    projectile:[[0,'Start'],[.18,'Flight'],[.66,'Impact'],[.83,'Trail']],
-    meteor:[[0,'Ignition'],[.17,'Descent'],[.61,'Impact'],[.86,'Echo']]
-  }
-  if(s.loop&&s.kind!=='tracks')return [[0,'Start'],[.25,'¼ cycle'],[.5,'½ cycle'],[.75,'¾ cycle']]
-  return marks[s.kind]||[[0,'Start'],[.18,'Build-up'],[.46,'Peak'],[.81,'Fade-out']]
+  // Loops read quarter cycles unless the kind keeps its phases (loopMarks).
+  if(s.loop&&d.loopMarks!==false)return [[0,'Start'],[.25,'¼ cycle'],[.5,'½ cycle'],[.75,'¾ cycle']]
+  return d.phases||[[0,'Start'],[.18,'Build-up'],[.46,'Peak'],[.81,'Fade-out']]
 }

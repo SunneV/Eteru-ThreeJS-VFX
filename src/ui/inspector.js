@@ -1,5 +1,5 @@
-import {isStudy,clipIndex} from '../catalog/restored.js'
-import {effects} from '../catalog/collection.js'
+import {effects,byId} from '../catalog/collection.js'
+import {controlsOf} from '../core/registry.js'
 import {sequencePickers} from './sequence.js'
 import {isArsenal,variations} from '../catalog/groups.js'
 import {names} from '../i18n/lang.js'
@@ -15,48 +15,42 @@ export function section(key,title,html,open=true){
   if(!html)return ''
   return '<details class="fold" data-section-key="'+key+'" '+((expanded.get(key)??open)?'open':'')+'><summary>'+title+'</summary><div>'+html+'</div></details>'
 }
-export function specific(s,{range,optionsList,volleyOptions}){
-  const list=variations(s)
-  const select=(key,label,map,value)=>'<label class="picker">'+label+'<select id="'+key+'" aria-label="'+label+'">'+optionsList(map,value)+'</select></label>'
+// Renders a kind's control rows (core/controls.js).
+function rows(list,s,ui){
   let html=''
-  if(isStudy(s)||s.kind==='breaker'){
-    const row=s.kind==='breaker'?2:clipIndex(s),start=4761+(row-1)*6
-    const water=s.kind==='current'||s.kind==='breaker'
-    const list=(water?effects.filter(e=>e.kind==='current'||e.kind==='breaker'):effects.slice(start-1,start+5)).map(e=>[e.id,names(e)[0]])
-    html+=select('studyClip','Motif',{
-      4761:'Light vaults',4767:'Water ribbons',
-      4773:'Fire orbs',4779:'Hearths'},water?4767:start)
-    html+=select('studyClipID','Composition',Object.fromEntries(list),s.id)
-    html+='<p class="hint">'+names(s)[1]+'</p>'
-  }else if(s.cine)html+=sequencePickers(s,select)
-  if(s.kind==='electric'){
-    const variants=effects.filter(e=>e.kind==='electric').map(e=>[e.id,names(e)[0]])
-    html+=select('electricID','Discharge',Object.fromEntries(variants),s.id)+
-      '<p class="hint">'+names(s)[1]+'</p>'+range('voltage')+range('width')+range('branches')
+  for(const row of list??[]){
+    if(row.when&&!row.when(s))continue
+    if(row.type==='range')html+=ui.range(row.key)
+    else if(row.type==='pair')html+='<div class="twinFields">'+row.keys.map(ui.range).join('')+'</div>'
+    else if(row.type==='hint')html+='<p class="hint">'+(typeof row.text==='function'?row.text(s,ui):row.text)+'</p>'
+    else if(row.type==='select'){
+      const options=typeof row.options==='function'?row.options(s,ui):row.options
+      html+=ui.select(row.key,row.label,options,row.value?row.value(s,ui):s[row.key])
+    }
   }
+  return html
+}
+export function specific(s,{range,optionsList,volleyOptions}){
+  const list=variations(s),own=controlsOf(s)
+  const select=(key,label,map,value)=>'<label class="picker">'+label+'<select id="'+key+'" aria-label="'+label+'">'+optionsList(map,value)+'</select></label>'
+  const ui={range,select,names,records:effects,byId}
+  let html=''
+  if(own.clip)html+=rows(own.clip,s,ui)
+  else if(s.cine)html+=sequencePickers(s,select)
+  html+=rows(own.lead,s,ui)
   if(isArsenal(s)){
     html+=select('weapon','Blade profile',{
       12:'Dawn · shield guard',20:'Royal · broad',29:'Zenith · long'
     },s.variant)
-  }else if(list.length>1&&s.kind!=='volley'){
+  }else if(list.length>1&&!own.panel){
     const variants=Object.fromEntries(list.map(e=>[e.id,names(e)[0].split(' · ').at(-1)]))
     html+=select('variant','Variant',variants,s.id)
   }
-  if(s.kind==='volley')html+=volleyOptions()
-  if(s.shieldMode&&s.kind!=='bastion')html+=select('shieldMode','Behavior',{still:'Static',active:'Active surface'},s.shieldMode)
-  if(s.kind==='bastion'){
-    const labels=['Hex cells','Seals','Magnetic','Metal','Ice','Prism']
-    const responses={powered:'Energy flow',still:'Static',raise:'Build and dissolve',impact:'Hit and recover',break:'Hit and break'}
-    html+=select('shieldMode','Behavior',responses,s.shieldMode)+
-      '<p class="hint">Tap the surface to strike it. Drag to move the view.</p>'+select('finish','Material',labels,s.finish)+range('damage')+(['break','impact'].includes(s.shieldMode)?range('force')+range('shockRadius')+range('spall')+
-      '<div class="twinFields">'+range('impactX')+range('impactY')+'</div>':'')
-  }
-  if(s.kind==='siege')html+=range('shockRadius')+range('spall')
-  if(s.kind==='rift'||s.kind==='portal'){
-    const worlds=['Void','Ringed planet','Sunken city','Event horizon']
-    html+=select('realm','Beyond the portal',worlds,s.realm)+(s.realm?range('depth'):'')+range('aperture')
-  }
-  if(s.kind==='volley')return html
-  const title=s.cine?'Sequence':s.kind==='bastion'?'Barrier':s.kind==='portal'||s.kind==='rift'?'Portal':'Variation'
+  // A kind with its own panel (volley) renders it here and keeps no section.
+  if(own.panel)html+=volleyOptions()
+  if(s.shieldMode&&!own.shieldModes)html+=select('shieldMode','Behavior',{still:'Static',active:'Active surface'},s.shieldMode)
+  html+=rows(own.fields,s,ui)
+  if(own.panel)return html
+  const title=s.cine?'Sequence':own.title??'Variation'
   return section('specific-'+s.kind,title,html)
 }

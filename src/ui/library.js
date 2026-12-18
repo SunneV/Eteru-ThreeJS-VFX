@@ -1,3 +1,4 @@
+import {controlsOf} from '../core/registry.js'
 import {isStudy} from '../catalog/restored.js'
 import {stills} from './frames.js'
 import {durationFor} from '../catalog/collection.js'
@@ -211,7 +212,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const short=many?title.split(' · ')[0].replace(/ ×\d+$/,''):title
     const stamp=isNew(e)?'<span class="fresh">NEW</span>':''
     const sub=e.shieldMode==='still'?'Static':e.loop?'Loop':'One-shot'
-    const variants=e.kind==='volley'?'1–24 shots':many?cluster.length+' var.':''
+    const variants=controlsOf(e).count?'1–24 shots':many?cluster.length+' var.':''
     const impact=Number.isFinite(e.cine?.hit)&&(!isStudy(e)||e.contacts?.length)?'<span class="cueAt">'+icon('focus')+'Impact '+timecode(span*e.cine.hit)+'</span>':''
     const parent=e.influence||category(e.cat)
     const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'

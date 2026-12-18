@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
-import {effects} from '../src/catalog/collection.js'
+import {effects,byId} from '../src/catalog/collection.js'
 import {contacts} from '../src/engine/events/index.js'
 import {shotPlan} from '../src/effects/ballistics/plan.js'
 import {cameraCue,cameraPhase,cameraTime,frameAt,phaseAt,shotList} from '../src/engine/storyboard.js'
@@ -72,7 +72,7 @@ test('volley breach and rebound shots use the real contact clocks and stay in sh
   const breach=contacts(s).find(e=>e.breach)
   assert.ok(shotList(s).some(([p])=>p===breach.at))
   assert.ok(shotList(s).some(([p])=>p===shots.at(-1).hit/s.duration))
-  assert.equal(shotList(state(4641))[2][0],effects[4640].phases[2][0])
+  assert.equal(shotList(state(4641))[2][0],byId.get(4641).phases[2][0])
   for(const aspect of [16/9,1,9/16]){
     const c=new PerspectiveCamera(37,aspect,.1,95),target=new Vector3(0,2.68,0),direct=createDirector(c)
     c.position.set(0,4.52,13.16);c.lookAt(target)

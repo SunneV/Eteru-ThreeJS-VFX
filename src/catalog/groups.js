@@ -1,48 +1,26 @@
-import {restoredIds,studyIds,isStudy,isRestored} from './restored.js'
-import {effects} from './collection.js'
+import {restoredIds,studyIds,isRestored} from './restored.js'
+import {effects,packKeyOf,categoryKeyOf} from './collection.js'
+import {allPacks,packOf,searchOf} from '../core/registry.js'
 import {names,category} from '../i18n/lang.js'
 import {contacts} from '../engine/events/index.js'
 
 // A renderer family can have any number of variations. Search always indexes
 // the original records so old project IDs still open the exact recipe.
-const sizes={plumes:8,cataclysm:12,elemental:10,blade:10,tracks:10,rift:10,empower:8}
-export const isArsenal=e=>e.kind==='volley'&&[12,20,29].includes(e.variant)
+// Card groups, references, themes, families and tags come from the pack
+// and kind descriptors (search); a record without a group is its own card.
+const packSearch=e=>packOf(packKeyOf(e))?.search??{}
+export const isArsenal=e=>!!searchOf(e).arsenal?.(e)
 export function groupKey(e){
-  if(e.id>2700||e.id<=1000)return e.id
-  if(e.kind==='volley')return isArsenal(e)?'arsenal':'v'+e.variant
-  return e.kind+Math.floor(e.variant/sizes[e.kind])
+  const group=packSearch(e).group
+  return group?group(e):e.id
 }
-export const isCollection=e=>e.cat>=29&&e.cat<=46
-export const references=[
-  ['vault','Relic Vault','Relics · Seals & Blades','vault seal blade'],
-  ['spirit','Spirit Blades','Calligraphy · Swordplay','spirit blade calligraphy'],
-  ['biome','Living Biomes','Elements · Bioluminescence','elements bioluminescence'],
-  ['frontier','Vanguard Combat','Momentum · Heavy Strikes','impact momentum'],
-  ['celestia','Celestial Wings','Wings · Radiant Light','wings light'],
-  ['mythos','Arcane Summons','Summons · High Magic','summons magic'],
-  ['gesture','Kinetic Gestures','Motion · Counters','motion counter'],
-  ['grimoire','Ancient Grimoire','Circles · Beam Arrays','grimoire beams magic'],
-  ['curse','Cursed Seals','Dark Sigils · Domains','cursed energy dark domain'],
-  ['pyre','Pyrokinesis','Flame · Ignition','pyrokinesis fire flame'],
-  ['prism','Neon Geometry','Prisms · Faceted Burst','neon geometry prism'],
-  ['breath','Elemental Swordplay','Fluid Cuts · Forms','swordplay forms water fire'],
-  ['tempest','High Sorcery','Storms · Elemental Craft','storms elemental magic'],
-  ['psyche','Psychic Force','Telekinesis · Pressure','telekinesis psychic force'],
-  ['umbra','Shadow Monarch','Shadows · Risen Blades','shadow blades spectral'],
-  ['ritual','Grand Rituals','Incantations · Runes','ritual runes incantation'],
-  ['duel','Spellblade Duels','Fencing · Elemental Clashes','fencing duel sword magic'],
-  ['babylon','Astral Arsenal','Golden Gates · Blade Rain','golden arsenal portals blades']
-]
+export const isCollection=e=>!!packSearch(e).collection
+export const references=allPacks().filter(p=>p.search?.reference).map(p=>[p.key,...p.search.reference])
 // Thematic shelves classify the complete series once. Technique filters
 // may overlap: a shield may intercept an arrow and then launch a counter.
-export const collectionThemes=[
-  ['blades','Swords & Martial Arts',['spirit','breath','duel']],
-  ['sieges','Arsenals & Warfare',['vault','babylon','frontier']],
-  ['arcane','Spells & Rituals',['grimoire','ritual','tempest']],
-  ['elements','Elements & Nature',['biome','pyre','prism']],
-  ['shadows','Mind & Shadow',['curse','psyche','umbra']],
-  ['heroes','Powers & Summons',['gesture','celestia','mythos']]
-]
+const themes=[['blades','Swords & Martial Arts'],['sieges','Arsenals & Warfare'],['arcane','Spells & Rituals'],['elements','Elements & Nature'],['shadows','Mind & Shadow'],['heroes','Powers & Summons']]
+export const collectionThemes=themes.map(([key,label])=>[key,label,allPacks()
+  .filter(p=>p.search?.theme?.[0]===key).sort((a,b)=>a.search.theme[1]-b.search.theme[1]).map(p=>p.key)])
 const themeIndex=new Map(collectionThemes.flatMap(([key,,kinds])=>kinds.map(k=>[k,key])))
 const mechanics=[
   ['defense','Shields & defense',/\b(?:shield|ward|barrier|defen[cs]|protect|intercept|block|guard|aegis|armou?r|bulwark|bastion|parry|reflect|dome|rampart|wall)/],
@@ -73,35 +51,22 @@ export function techniqueKeys(e){
 const refs=new Map(references.map(([k,...tags])=>[k,tags.join(' ')]))
 export const featuredIds=[4785,4786,4549,4662,4792,...studyIds,4561,4601,4641,4681,4721,2733,4554,4546,859,4550,4552,4556,4541,2746,4504,3101,4545,2501,1209,4101,3401,3801,4540,2901,4201,3501,4301,3703,2800,3201,2801,3651,3090,4000,3303,4001,4401,4502,4503,4517,2250,1510,2301,2585,412,501,1741,1301,1981,433,44,965,802,171,1016,203,411,269,462,1308,2645]
 const selected=new Set(featuredIds)
-export const isNew=e=>e.kind==='breaker'||isStudy(e)||e.kind==='electric'||e.id>=4561&&e.id<=4760
-export const isCombined=e=>e.cat===49||e.cat===52||e.cat===53
+export const isNew=e=>!!packSearch(e).fresh
+export const isCombined=e=>!!packSearch(e).combined
+// Families gather kinds (search.families) and classic categories.
+const familyCategories={
+  weather:['weather','wind-pollen'],fluids:['water-fluids','water-blood-poison'],electric:['lightning'],
+  fire:['fire-lava'],elements:['fire-lava','ice-frost','lightning','earth-nature'],
+  spells:['arcane-magic','light-healing','shadow-void'],encounters:['melee-combat','hits-impacts','ranged-weapons'],
+  aura:['status-effects-auras'],finishers:['ultimates-bosses-loot']
+}
+const family=key=>e=>!!searchOf(e).families?.includes(key)||!!familyCategories[key]?.includes(categoryKeyOf(e))
 // A family is a browsing shortcut. These may overlap, e.g. every siege is
 // also a combination. Counts refer to grouped cards rather than raw recipes.
 const families={
   all:()=>true,restored:isRestored,new:isNew,collections:isCollection,combined:isCombined,
-  featured:e=>selected.has(e.id),classic:e=>e.id<=1000,
-  gates:e=>e.kind==='portal'||e.kind==='rift',
-  weather:e=>e.cat===1||e.cat===2,
-  bastion:e=>['bastion','aureole','shield'].includes(e.kind),
-  fluids:e=>e.kind==='breaker'||e.kind==='current'||e.kind==='tide'||e.cat===3||e.cat===12,
-  electric:e=>e.kind==='electric'||e.kind==='bolt'||e.cat===10,
-  fire:e=>e.kind==='kiln'||e.kind==='flame'||e.cat===8,
-  elements:e=>e.kind==='kiln'||e.cat>=8&&e.cat<=11,
-  spells:e=>e.cat>=13&&e.cat<=15,
-  encounters:e=>e.cat>=5&&e.cat<=7,
-  aura:e=>e.cat===18,finishers:e=>e.cat===19
-}
-const familyTags={
-  electric:'electricity thunder lightning current arc bolt discharge',
-  aureole:'golden dome barrier ward shield runes light sigils',
-  current:'water ribbons drop whirlpool splash vortex',
-  kiln:'fire smoke embers flame inferno',
-  judgment:'sky judgment heavenly beam incantation spell circle ray charge',
-  bolide:'meteor meteorite asteroid cosmic orbital descent space comet',
-  siege:'siege defense defence attack barrage shield',
-  conflux:'elemental clashes element clash collision reactions',
-  fracture:'spacetime rift dimensional fractures time warp',
-  empower:'buff power up boost empower'
+  featured:e=>selected.has(e.id),classic:e=>packKeyOf(e)==='classic',
+  ...Object.fromEntries(['gates','weather','bastion','fluids','electric','fire','elements','spells','encounters','aura','finishers'].map(k=>[k,family(k)]))
 }
 const buckets=new Map(),normal=new Map()
 const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'./-]/g,'')
@@ -150,12 +115,12 @@ function searchable(e){
   if(!normal.has(e.id)){
     normal.set(e.id,fold([
       e.name,e.short,category(e.cat),e.inspiration,e.element,
-      refs.get(e.kind),e.influence,e.kind,familyTags[e.kind],e.keywords,
+      refs.get(e.kind),e.influence,e.kind,searchOf(e).tags,e.keywords,
       isNew(e)?'cinematic trailer epic impact new':'',
-      e.kind==='kiln'?(e.variant<6?'orb sphere':'wind hearth'):'',
+      searchOf(e).words?.(e)??'',
       isRestored(e)?'comparison before after':'',
       isCombined(e)?'combined combination combos':'',
-      e.cat===49?'arrows projectile shield impact barrier':'',
+      packSearch(e).words??'',
       isArsenal(e)?'golden arsenal royal swords blades':'',
       e.shieldMode==='still'?'static':e.loop?'loop':'one-shot',
       e.count?'x'+e.count+' volley projectiles':'',e.scaleTag,e.pattern
@@ -181,14 +146,14 @@ function matchesCue(e,cue,style){
   }
   return cues.get(key).has(cue)
 }
+const bases={electricBase:'electric',fireBase:'kiln'}
 function seriesMatch(e,key){
   if(!key||key==='all')return true
-  if(key==='electricBase')return e.kind!=='electric'
-  if(key==='waterBase')return e.cat===3||e.cat===12
-  if(key==='fireBase')return e.kind!=='kiln'
-  if(key==='plasma')return e.kind==='kiln'&&e.variant<6
-  if(key==='hearth')return e.kind==='kiln'&&e.variant>=6
-  return e.kind===key
+  // Base series of a family page: everything except its new kind.
+  if(Object.hasOwn(bases,key))return e.kind!==bases[key]
+  if(key==='waterBase')return familyCategories.fluids.includes(categoryKeyOf(e))
+  const own=searchOf(e).series?.[key]
+  return own?own(e):e.kind===key
 }
 export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinematic'){
   const q=fold(query.trim()).replace(/^#/,''),numeric=/^\d+$/.test(q),words=q.split(/\s+/)

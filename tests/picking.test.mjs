@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
-import {effects} from '../src/catalog/collection.js'
+import {effects,byId} from '../src/catalog/collection.js'
 import {createVFX} from '../src/engine/engine.js'
 import {hitSurface} from '../src/engine/picking.js'
 import {flatTarget} from '../src/effects/ballistics/pick.js'
@@ -37,7 +37,7 @@ test('angled camera picks the original shield cell at four detail levels',()=>{
 })
 
 test('front and rear clicks on the same sphere light their own layer of glass',()=>{
-  const base={...effects[4504],style:'cinematic',height:0,scale:1,density:1,rate:1,turbulence:1,seed:4505,shieldMode:'impact'}
+  const base={...byId.get(4505),style:'cinematic',height:0,scale:1,density:1,rate:1,turbulence:1,seed:4505,shieldMode:'impact'}
   const sphere=createVFX(base)
   try{
     for(const direction of [1,-1]){

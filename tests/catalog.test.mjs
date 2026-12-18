@@ -9,7 +9,9 @@ import {packs} from '../src/packs/index.js'
 import {kindOf} from '../src/core/registry.js'
 import {byId, keyOf, lookup} from '../src/catalog/identity.js'
 import {audit, readLock} from '../scripts/ids.mjs'
-import {packKeyOf} from '../src/catalog/collection.js'
+import {packKeyOf, categoryKeys, categoryKeyOf, legacyCategory} from '../src/catalog/collection.js'
+import {allKinds} from '../src/core/registry.js'
+import {categoryArt} from '../src/ui/categoryArt.js'
 
 // Released IDs are also used by saved projects, URL parameters and catalogs.
 // Custom effects can follow the last built-in without renumbering existing rows.
@@ -23,6 +25,25 @@ function validText(value, label) {
   assert.ok(typeof value === 'string' && value.trim().length > 0, label)
   assert.doesNotMatch(value, /\b(?:undefined|null|NaN)\b|\[object Object\]|\uFFFD/, label)
 }
+
+// Categories are string keys. The numeric `cat` of a record is only the
+// legacy index that saved projects and filters still carry.
+test('category keys are unique slugs and map both ways to the legacy index', () => {
+  assert.equal(categoryKeys.length, categories.length)
+  assert.equal(new Set(categoryKeys).size, categoryKeys.length)
+  for (const [i, key] of categoryKeys.entries()) {
+    assert.match(key, /^[a-z0-9]+(-[a-z0-9]+)*$/)
+    assert.equal(legacyCategory(key), i)
+  }
+  for (const e of effects) assert.equal(legacyCategory(categoryKeyOf(e)), e.cat)
+  for (const key of Object.keys(categoryArt)) assert.ok(categoryKeys.includes(key), key)
+})
+
+// Every record names a kind that a pack declares.
+test('every record names a declared kind', () => {
+  const declared = new Set(allKinds().map(d => d.kind))
+  for (const e of effects) assert.ok(declared.has(e.kind), '#' + e.id + ' ' + e.kind)
+})
 
 // ids.lock.json is append-only: IDs and keys are never changed, reused or
 // removed. New records are added with node scripts/ids.mjs --append.
@@ -276,7 +297,7 @@ test('series browser keeps sorted and filtered results available for the quick l
   const dialog=document.querySelector('#dialog')
   const btn=(a,html,tip,cls='',attrs='')=>'<button class="'+cls+'" data-act="'+a+'" '+attrs+'>'+html+'</button>'
   const showModal=(_type,_title,_image,html)=>{dialog.innerHTML='<span class="count"></span>'+html}
-  const {action,currentResults}=createLibrary({dialog,btn,showModal,getCurrent:()=>({state:{...effects[4559],style:'cinematic'},fav:new Set(),recent:[]}),esc:n=>n,artFor:()=> 'gem'})
+  const {action,currentResults}=createLibrary({dialog,btn,showModal,getCurrent:()=>({state:{...byId.get(4560),style:'cinematic'},fav:new Set(),recent:[]}),esc:n=>n,artFor:()=> 'gem'})
   const input=(key,value)=>{
     const node=dialog.querySelector('[data-browse="'+key+'"]')
     assert.ok(node,key)

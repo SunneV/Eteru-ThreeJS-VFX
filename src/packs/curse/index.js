@@ -118,7 +118,7 @@ Leaden Sanctuary|edge 5.64 L 00bars 10veilwall 22cage 31nail 40press 51shards 61
 Garden of Final Sleep|jade 6.04 L 00mist 10pool 21lotus 31spine 41eye 51rift 61eclipse 70swarm
 Womb of Shifting Earth|amber 5.55 L 00fault 11quake 22tooth 32boil 40lift 50spires 60divide 69plume
 Beyond Zero|noir 6.45 L 00glint 08split 17rift 26hour 36sink 43null 52invert 61repel 70sky`
-  return spiritTechniques(rows,palette,words,'curse',37,3501,'Cursed Seals')
+  return spiritTechniques(rows,palette,words,'curse','cursed-seals',3501,'Cursed Seals')
 }
 
 // Gravity, irregular bolt paths and talisman geometry are authored in local space.

@@ -117,7 +117,7 @@ indigo 9.2 eclipse drill rift|The Vault Breaks|An eclipse focuses a spiral canno
     const [code,short,name]=line.split('|')
     const [key,duration,source,flight,impact]=code.split(' ')
     const [element,...colors]=ink[key].split(' ')
-    return {id:4401+variant,cat:46,kind:'babylon',short,name,colors:colors.map(x=>'#'+x),
+    return {id:4401+variant,cat:'astral-arsenal',kind:'babylon',short,name,colors:colors.map(x=>'#'+x),
       mods:[],size:1,energy:1,duration:+duration,loop:false,variant,element,scaleTag:+duration>6.2?'epic':'medium',
       inspiration:'Astral Arsenal',influence:'Astral Arsenal',source,flight,impact}
   })

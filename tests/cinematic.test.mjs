@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
-import {effects,timeMarks} from '../src/catalog/collection.js'
+import {effects,timeMarks,byId} from '../src/catalog/collection.js'
 import {filters,queryCards} from '../src/catalog/groups.js'
 import {names} from '../src/i18n/lang.js'
 import {contacts} from '../src/engine/events/index.js'
@@ -11,7 +11,7 @@ import {renderFoley} from '../src/engine/foley.js'
 import {headAt as beam} from '../src/packs/judgment/motion.js'
 import {headAt as rock} from '../src/packs/bolide/motion.js'
 
-const shots=effects.slice(4560,4760)
+const shots=effects.filter(e=>e.id>4560&&e.id<=4760)
 const cfg=e=>({...e,style:'cinematic',viewMode:'cinema',shot:'auto',height:0,scale:1,rate:1,main:true,seed:e.id})
 const view=new Vector3(0,2.68,0)
 function makeCamera(aspect=16/9){
@@ -96,7 +96,7 @@ test('cuts wait for contact in stepped preview and continue to align after a see
   }
 })
 test('sound effects render deterministically and do not play on stills',()=>{
-  assert.equal(renderFoley(cfg(effects[4500])),null)
+  assert.equal(renderFoley(cfg(byId.get(4501))),null)
   for(const id of [4561,4601,4641,4681,4721]){
     const e=cfg(effects[id-1])
     const [l,r]=renderFoley(e)

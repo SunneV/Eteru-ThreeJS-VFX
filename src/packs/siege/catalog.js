@@ -67,7 +67,7 @@ export function siegeCatalog(){
     const {cine,contacts,hinge}=score(variant)
     const [b,d]=actions[Math.floor(variant/5)]
     const phases=[[0,'Deployment'],[cine.launch,b],[hinge,d],[cine.hit,'Impact'],[cine.wave,'Shock wave'],[.88,'Decay']]
-    return {id:4641+variant,kind:'siege',cat:52,variant,short,name,element,colors:colors.map(x=>'#'+x),
+    return {id:4641+variant,kind:'siege',cat:'sieges',variant,short,name,element,colors:colors.map(x=>'#'+x),
       inspiration:'Sieges',scaleTag:'epic',loop:false,mods:[],shockRadius:1,spall:1,size:1,energy:1,duration:+length,cine,contacts,phases}
   })
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {runInNewContext} from 'node:vm'
 import {parseHTML} from 'linkedom'
 import {createJsIndex,jsRows,serialize} from '../src/ui/jsIndex.js'
-import {effects} from '../src/catalog/collection.js'
+import {effects,byId} from '../src/catalog/collection.js'
 import {names} from '../src/i18n/lang.js'
 
 function parse(text){
@@ -26,12 +26,12 @@ test('copyable JS preserves every variant, stable order and exactly three reques
 test('English keys, optional keys, filters and playback metadata do not change the renderer type',()=>{
   const s={includeId:true,includeTiming:true}
   const eye=jsRows({...s,query:'#2677'})[0]
-  assert.equal(eye.name,effects[2676].short)
+  assert.equal(eye.name,byId.get(2677).short)
   assert.equal(eye.id,2677)
   assert.equal(eye.type,'empower')
-  assert.equal(eye.description,effects[2676].name)
+  assert.equal(eye.description,byId.get(2677).name)
   assert.equal(eye.playback,'once')
-  assert.ok(Math.abs(eye.durationSeconds-effects[2676].duration/effects[2676].energy)<.000051)
+  assert.ok(Math.abs(eye.durationSeconds-byId.get(2677).duration/byId.get(2677).energy)<.000051)
   const all=parse(serialize({...s}))
   assert.equal(all.length,effects.length)
   for(const [index,e] of effects.entries()){
@@ -67,7 +67,7 @@ test('JS modal changes data, copies only matches, then selects the full source o
     copy=value
   }}
   Object.defineProperty(globalThis,'navigator',{value:{clipboard},configurable:true})
-  const scope={state:effects[4548],fav:new Set([22,355])}
+  const scope={state:byId.get(4549),fav:new Set([22,355])}
   const app=createJsIndex({dialog,icon:()=>'',esc:String,getCurrent:()=>scope,
     showModal(type,title,art,html){dialog.className=type;dialog.innerHTML=html}})
   const $=key=>dialog.querySelector('[data-js="'+key+'"]')

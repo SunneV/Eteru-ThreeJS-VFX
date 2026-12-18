@@ -22,7 +22,7 @@ export function aureoleCatalog(){
     const contacts=flower?[]:[
       {at:firstHit,type:'impact',power:.39,span:.185,x:.31,y:-.74,point:[...a]},
       {at:secondHit,type:i===5?'impact':'blast',power:i===4?.94:.67,span:.27,x:-.45,y:-.43,point:[...b]}]
-    return {id:4761+i,kind:'aureole',variant:i,cat:55,short,name,element,colors:palette.split(' ').map(s=>'#'+s),
+    return {id:4761+i,kind:'aureole',variant:i,cat:'light-vaults',short,name,element,colors:palette.split(' ').map(s=>'#'+s),
       inspiration:'Light Vaults',duration,energy:1,size:1,loop:false,mods:[],scaleTag:'epic',
       phases,contacts,
       cine:{rig:'aureole',launch:.23,hit:secondHit,wave:.88,origin:[0,[1.75,2.95,2.25,1.92,2.05,2.93][i],0],focus:[...b]}}

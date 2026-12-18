@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {effects,timeMarks} from '../src/catalog/collection.js'
+import {effects,timeMarks,byId} from '../src/catalog/collection.js'
 import {filters,queryCards} from '../src/catalog/groups.js'
 import {isStudy,clipIndex,restoredIds} from '../src/catalog/restored.js'
 import {contacts} from '../src/engine/events/index.js'
@@ -48,7 +48,7 @@ test('camera paths follow the four studies without adding fake impacts to quiet 
     }
     if(s.loop)assert.deepEqual(frameAt(s,0),frameAt(s,total))
   }
-  const water=effects[4766]
+  const water=byId.get(4767)
   assert.deepEqual(contacts(water).map(e=>+(water.duration*e.at).toFixed(3)),[7.29,7.85])
   assert.equal(motionAt({...defaults,...water},7.24).hit,0)
   assert.ok(motionAt({...defaults,...water},7.36).hit>0)
@@ -65,7 +65,7 @@ test('legacy cinematic framing moves gently without force and is reversible',()=
     if(!contacts(s).length)assert.equal(a.hit+b.hit,0)
     assert.equal(motionAt({...s,viewMode:'normal'},.35).zoom,1)
   }
-  assert.equal(autoShot({...defaults,...effects[800]}),'fixed')
+  assert.equal(autoShot({...defaults,...byId.get(801)}),'fixed')
 })
 
 test('all 24 studies replay exactly after random seeks in four looks and at four LODs',()=>{

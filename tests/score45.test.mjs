@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {effects,durationFor} from '../src/catalog/collection.js'
+import {effects,durationFor,byId} from '../src/catalog/collection.js'
 import {phaseScore} from '../src/catalog/score.js'
 import {shotPlan,integrityAt} from '../src/effects/ballistics/plan.js'
 
@@ -51,7 +51,7 @@ test('barrier mode switches replace the score and disabled main layers have no c
   assert.equal(score('still').length,1)
   assert.ok(score('powered').every(s=>s.title!=='Contact'))
   assert.equal(score('impact').find(s=>s.title==='Contact').start,.36)
-  assert.equal(score('break').find(s=>s.title==='Incoming lance').start,.36-1.04/effects[4500].duration)
+  assert.equal(score('break').find(s=>s.title==='Incoming lance').start,.36-1.04/byId.get(4501).duration)
   assert.equal(score('impact').at(-1).title,'Repair')
   assert.equal(score('break').at(-1).title,'Debris')
   assert.equal(phaseScore(actor(4549,{main:false})).length,1)

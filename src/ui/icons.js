@@ -78,11 +78,11 @@ const glyphs={
 export function engraving(name){
   return '<svg class="etch etch-'+name+'" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(glyphs[name]||glyphs.spark)+'"/></svg>'
 }
-export function socialBadge(kind){
-  if(kind==='github'){
+export function socialBadge(name){
+  if(name==='github'){
     return '<svg class="socialIco socialIco-github" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="currentColor"/><path fill="var(--mark-cut,#0e1014)" d="M8.8 22v-2.7c-4 .8-3.7-2.1-5.3-3.1-.7-.5.2-.8.9-.5 1.8.6 1.8 3.2 4.5 2 .1-.8.4-1.3.8-1.6-3.4-.4-5.4-1.8-5.4-5.5 0-1.3.5-2.4 1.4-3.3-.4-1.1-.3-2.3.1-3.1 1.4-.1 2.8.8 3.6 1.3a14 14 0 0 1 5.2 0c.8-.5 2.2-1.4 3.6-1.3.4.8.5 2 .1 3.1.9.9 1.4 2 1.4 3.3 0 3.7-2 5.1-5.4 5.5.6.5.9 1.3.9 2.5V22Z"/></svg>'
   }
-  if(kind==='x'){
+  if(name==='x'){
     return '<svg class="socialIco socialIco-x" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor"/><path d="M6.8 6.8 17.2 17.2" stroke="var(--mark-cut,#0e1014)" stroke-width="2.65" stroke-linecap="round"/><path d="M17.2 6.8 6.8 17.2" stroke="var(--mark-cut,#0e1014)" stroke-width="1.55" stroke-linecap="round"/></svg>'
   }
   return '<svg class="socialIco socialIco-yt" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.8" width="20" height="14.4" rx="4.2" fill="currentColor"/><path d="M10.1 8.9 15.8 12 10.1 15.1Z" fill="var(--mark-cut,#0e1014)"/></svg>'

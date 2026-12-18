@@ -120,7 +120,7 @@ White Gorge|ice 5.67 L 00cliff 10cascade 21drift 31flake 42talon 50fall 59shards
 Torn Silk Sky|ruby 5.39 L 00wisp 11silk 20braid 30rush 37sparkline 47scorch 57scar 68petal
 Forest Spirit Vortex|grove 5.95 L 00floor 10fern 21leaf 32swarm 41helix 50drift 61wreath 70sky
 Breath of First Light|dawn 6.37 L 00glint 09lunar 18lift 28sun 38rush 46mane 56blaze 64sparkline 72wings`
-  return spiritTechniques(rows,palette,words,'breath',40,3801,'Elemental Swordplay')
+  return spiritTechniques(rows,palette,words,'breath','elemental-swordplay',3801,'Elemental Swordplay')
 }
 
 // Broad painted ribbons have companion contours and emit individual droplets.

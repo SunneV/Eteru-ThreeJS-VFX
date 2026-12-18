@@ -89,7 +89,7 @@ export function electricCatalog(){
       const [tag,f]=row.split('.')
       return [f?Number('0.'+f):0,titles[tag]]
     })
-    return {id:4785+variant,kind:'electric',cat:58,short,name,duration,variant,loop:looped.has(variant),
+    return {id:4785+variant,kind:'electric',cat:'electricity',short,name,duration,variant,loop:looped.has(variant),
       colors:palette[tone].split(' ').map(c=>'#'+c),branches,voltage,width,
       phases,contacts:contactsFor(variant),
       element:'Lightning',energy:1,size:1,scaleTag:variant===9?'small':[1,4,5,8,11,12,16].includes(variant)?'medium':'epic',

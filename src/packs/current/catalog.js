@@ -13,7 +13,7 @@ export function currentCatalog(){
   return takes.map(([short,name,palette,duration,timeline,timing],variant)=>{
     const phases=timeline.map(([at,label])=>[at/duration,label])
     const entry={
-      id:4767+variant,cat:56,kind:'current',variant,short,name,
+      id:4767+variant,cat:'water-choreography',kind:'current',variant,short,name,
       colors:palette.split(' ').map(hex=>'#'+hex),duration,size:1,energy:1,loop:!timing,
       mods:[],element:'Water',scaleTag:'epic',inspiration:'Water Choreography',
       phases,contacts:[]

@@ -66,7 +66,7 @@ export function confluxCatalog(){
     const origin=[[-5.1,.42,.3],[0,5.76,.18],[.6,6.35,-.3],[-1.95,5.7,0],[-4.7,h,.25],[-1.8,.2,.4],[-4.5,5,.3],[-4.3,h,.4]][source]
     const contacts=[{at:hit,type:['blast','quake','impact','wave','cut','impact','blast','blast'][source],power:[1.07,1.16,.83,.88,.95,.6,.77,.94][source],span:.31,x:source===4?.93:.12,y:source===5?.73:-.86},
       {at:wave,type:['splash','quake','impact','wave','cut','wave','blast','blast'][response],power:[.62,.76,.53,.6,.8,.39,.61,1.06][response],span:response===3?.46:.28,x:response===4?-.85:0,y:.84}]
-    return {id:4681+variant,kind:'conflux',cat:53,short,name,variant,
+    return {id:4681+variant,kind:'conflux',cat:'elemental-clashes',short,name,variant,
       size:1,energy:1,duration,loop:false,scaleTag:'epic',inspiration:'Elemental Clashes',mods:[],
       element:['Water','Ice','Lightning','Air','Fire','Nature','Light','Cosmos'][source],
       colors:hex.split(' ').map(x=>'#'+x),cine:{rig:'conflux',launch,hit,wave,origin,focus},contacts,

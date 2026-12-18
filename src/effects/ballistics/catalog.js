@@ -29,7 +29,7 @@ export function combinedCatalog(){
   return rows.map(([short,name,variant,count,interval,pattern,aim,target,arrow,cadenceMode,hex],i)=>{
     const original=1001+10*variant
     const base=2.6+.12*(variant%6)
-    return {...arsenalDefaults,id:4549+i,cat:49,kind:'volley',short,name,
+    return {...arsenalDefaults,id:4549+i,cat:'combinations',kind:'volley',short,name,
       colors:hex.split(' ').map(c=>'#'+c),size:1,energy:1,mods:[],loop:false,duration:+(base+interval*(count-1)).toFixed(3),
       variant,count,interval,pattern,aim,target,arrow,cadenceMode,sourceId:original,spread:[.68,.7,.5,.75,.73,.92,.44,.49,.5,.72,.56,.78][i],
       healing:i===6?.36:0,damagePerHit:[.25,.62,.44,.52,.52,.36,.38,.38,.42,.48,.44,.48][i],woundRadius:i===0?.85:.67,

@@ -52,7 +52,7 @@ export function volleyCatalog(){
       const count=i+1,[pattern,lag,caption]=formations[i]
       const interval=+(lag*(.95+.025*(variant%5))).toFixed(3)
       const duration=+(2.6+.12*(variant%6)+interval*i).toFixed(3)
-      records.push({...arsenalDefaults,id:1001+10*variant+i,cat:20,kind:'volley',
+      records.push({...arsenalDefaults,id:1001+10*variant+i,cat:'magic-volleys',kind:'volley',
         name:title+' · '+caption+' ('+count+'×). '+story,
         short:title+' ×'+count,colors:hex.split(' ').map(c=>'#'+c),mods:[],
         size:1,energy:1,duration,loop:false,count,interval,pattern,variant,element,

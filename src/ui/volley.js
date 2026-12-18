@@ -1,11 +1,8 @@
 import {timecode} from '../i18n/lang.js'
-import {shotPlan,integrityAt,hasTarget,guided} from '../effects/ballistics/plan.js'
-import {arrowTypes,targets,releases,fieldTypes} from '../effects/ballistics/catalog.js'
-import {patternNames} from '../catalog/collection.js'
+import {controlsOf} from '../core/registry.js'
 import {section} from './inspector.js'
 import {sampleTime} from '../engine/clock.js'
 
-export const volleyFields={arrow:arrowTypes,aim:targets,cadenceMode:releases,target:fieldTypes}
 export const volleyRanges={
   count:['Projectiles',1,24,1,''],interval:['Interval',0,.25,.005,' s'],
   aimX:['Target X',-1.07,1.07,.01,'%'],aimY:['Target Y',-1.07,1.07,.01,'%'],
@@ -20,6 +17,7 @@ const names={
   cadenceMode:['Even timing','Pairs','Accelerating','Random intervals','Triplets']
 }
 export function shotControls(s,{range,optionsList,btn,icon,span}){
+  const {options:volleyFields,active:hasTarget,guided,patterns:patternNames}=controlsOf(s)
   const picker=(key,caption,options)=>'<label class="picker">'+caption+'<select id="'+key+'" aria-label="'+caption+'">'+optionsList(options||Object.fromEntries(volleyFields[key].map((k,i)=>[k,names[key][i]])),key==='formation'?s.pattern:s[key])+'</select></label>'
   const pair=items=>'<div class="twinFields">'+items.map(range).join('')+'</div>'
   const buttons='<div class="presets">'+[['focus','Focus'],['scatter','Scatter'],['salvo','Volley']].map(([k,label])=>btn('salvo:'+k,label,label,'seg')).join('')+'</div>'
@@ -34,16 +32,10 @@ export function shotControls(s,{range,optionsList,btn,icon,span}){
     (hasTarget(s)?section('weakness','Durability',['damagePerHit','woundRadius','healing'].map(range).join('')):'')
 }
 export function shotStatus(s,t,host){
-  if(!host||s.kind!=='volley'||!hasTarget(s)||s.main===false)return
-  const paths=shotPlan(s)
+  const own=controlsOf(s)
+  if(!host||!own.status||!own.active(s)||s.main===false)return
   const local=sampleTime(s,t*(s.energy||1)*(s.rate||1))
-  let now=paths[0],count=0,passed=0
-  for(const p of paths){
-    if(local+1e-6<p.hit)break
-    now=p
-    if(p.passes)passed++;else count++
-  }
-  const health=Math.round(100*integrityAt(s,local+1e-6,...now.uv))
+  const {count,passed,health}=own.status(s,local)
   const key=[count,passed,health].join('-')
   if(host.dataset.value===key)return
   host.dataset.value=key

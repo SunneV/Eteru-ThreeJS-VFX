@@ -44,7 +44,7 @@ export function bastionCatalog(){
   return forms.map((line,i)=>{
     const [short,variant,finish,damage,name]=line.split('|')
     const sustained=+damage<.34
-    return {id:4501+i,kind:'bastion',cat:47,short,name,variant:+variant,finish:+finish,damage:+damage,impactX:0,impactY:.04,force:1,
+    return {id:4501+i,kind:'bastion',cat:'barriers',short,name,variant:+variant,finish:+finish,damage:+damage,impactX:0,impactY:.04,force:1,
       colors:palettes[finish].split(' ').map(s=>'#'+s),shieldMode:'powered',loop:true,duration:sustained?6:5.2,shockRadius:1,spall:1,energy:1,size:1,scaleTag:'epic',inspiration:'Barriers',element:['Arcane','Light','Water','Fire','Ice','Shadow'][finish],mods:[]}
   })
 }

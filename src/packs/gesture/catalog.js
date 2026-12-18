@@ -118,7 +118,7 @@ Horizon Awakening|v 6.1 circle wings clock blast`
     const [code,time,...sequence]=script.split(' '),[element,palette]=ink[code]
     const [first,then]=sequence.slice(1,3).map(k=>phrases[k])
     const duration=+time
-    return {id:3301+variant,variant,cat:35,inspiration:'Kinetic Gestures',kind:'gesture',sequence,short,
+    return {id:3301+variant,variant,cat:'kinetic-gestures',inspiration:'Kinetic Gestures',kind:'gesture',sequence,short,
       name:short+' · '+first+', then '+then+'.',
       colors:palette.split(' ').map(x=>'#'+x),size:1,energy:1,mods:[],duration,loop:false,element,scaleTag:duration>4?'epic':'medium'}
   })

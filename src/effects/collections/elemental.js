@@ -54,7 +54,7 @@ export function elementalCatalog(){
         return '#'+c.getHexString()
       })
       const short=title+' · '+mode
-      presets.push({id:1741+variant,cat:23,kind:'elemental',name:short+' — '+desc+' '+explain,short,colors,mods:[],size:1,energy:1,duration:Math.round(span*speed*100)/100,loop,variant,element,scaleTag,inspiration:'Elemental Control',palette})
+      presets.push({id:1741+variant,cat:'elemental-control',kind:'elemental',name:short+' — '+desc+' '+explain,short,colors,mods:[],size:1,energy:1,duration:Math.round(span*speed*100)/100,loop,variant,element,scaleTag,inspiration:'Elemental Control',palette})
     }
   }
   return presets

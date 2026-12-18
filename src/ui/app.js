@@ -13,16 +13,16 @@ import {shotList} from '../engine/storyboard.js'
 import {bindAim} from './aim.js'
 import {createGallery} from './gallery.js'
 import {stills} from './frames.js'
-import {shotControls,volleyFields,volleyRanges,shotStatus} from './volley.js'
-import {arsenalDefaults} from '../effects/ballistics/catalog.js'
-import {hasTarget,shotPlan} from '../effects/ballistics/plan.js'
+import {shotControls,volleyRanges,shotStatus} from './volley.js'
+import {allKinds,controlsOf} from '../core/registry.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
 import {poseRate} from '../engine/clock.js'
 import {createFlatStage} from '../engine/flat/stage.js'
 import {cameraPanel,cadencePicker,shots,rates} from './camera.js'
 import {art} from './art.js'
 import {icon,compass,engraving,socialBadge} from './icons.js'
-import {categories,effects,durationFor,patternNames,timeMarks} from '../catalog/collection.js'
+import {byId,categories,categoryKeyOf,effects,durationFor,timeMarks} from '../catalog/collection.js'
+import {artOfCategory} from './categoryArt.js'
 import {names,category,timecode,version} from '../i18n/lang.js'
 import {hueOf,harmonize,colorWheel} from './color.js'
 import {createLibrary} from './library.js'
@@ -36,8 +36,8 @@ const $=q=>document.querySelector(q)
 const sound=createMonitor()
 const hud=$('#hud'),editor=$('#editor'),curtain=$('#curtain'),dialog=$('#dialog'),menu=$('#pop')
 let canvas=$('#view')
-const illustrations=['stones','snow','wind','drop','leaf','sword','spark','sword','fire','snow','bolt','leaf','drop','gem','sun','moon','shield','portal','heart','wand']
-const artFor=e=>({50:'sun',51:'fire',52:'shield',53:'bolt',54:'portal',55:'shield',56:'drop',57:'fire',58:'bolt'})[e.cat]||illustrations[e.cat]||['sword','smoke','moon','drop','sword','sword','leaf','portal','sun','sword','sword','leaf','fire','sun','moon','bolt','gem','portal','fire','gem','drop','wind','bolt','moon','sun','snow','portal','shield','drop'][e.cat-20]||'gem'
+// The combinations shelf keeps the generic gem on the summary card.
+const artFor=e=>categoryKeyOf(e)==='combinations'?'gem':artOfCategory(e)||'gem'
 const tools={params:['sliders','Tune','Parameters'],style:['wand','Style'],colors:['palette','Colors'],wind:['wind','Wind'],camera:['film','Camera'],scene:['island','Scene'],layers:['layers','Layers']}
 const tech=['gem','LOD','Performance']
 const modes={cinematic:['Cinematic','film'],natural:['Natural','leaf'],stylized:['Stylized','fire'],ink:['Ink & Glow','sword'],cartoon:['Cartoon · Smooth','wand'],toon:['Cartoon · Stepped','wand']}
@@ -48,7 +48,9 @@ const palettes=[['#ee3412','#ff9317','#fff6a1'],['#1259d2','#25c6ff','#deffff'],
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const base={viewMode:reduced?'normal':'cinema',shot:'auto',shake:reduced?0:.54,travel:.74,smoothing:.68,cadence:'auto',cameraCadence:'native',hz:0,lod:'auto',style:'cinematic',bloom:.75,heat:1,exposure:1,lightingPower:1,wind:2.4,direction:72,gusts:.28,quality:'auto',mood:'night',platform:false,...looks.cinematic,looks:{}}
 const defaults={girth:1,stretch:1,volume:1,parallax:1,density:1,scale:1,rate:1,turbulence:1,height:0,main:true}
-const defaultState=(id=4767)=>({...base,...defaults,...effects[id-1],seed:id,repeat:effects[id-1].loop,mods:[...effects[id-1].mods],colors:[...effects[id-1].colors]})
+const defaultState=(id=4767)=>({...base,...defaults,...byId.get(id),seed:id,repeat:byId.get(id).loop,mods:[...byId.get(id).mods],colors:[...byId.get(id).colors]})
+// Saved fields of kinds with their own controls (volley arsenal keys).
+const kindKeys=allKinds().flatMap(d=>d.controls?.keys??[])
 const numberFields={
   girth:['Width',.38,1.9,.01,'×'],stretch:['Vertical reach',.35,1.8,.01,'×'],
   branches:['Branches',0,18,1,''],voltage:['Voltage',.2,2,.05,'×'],width:['Arc thickness',.35,2.5,.05,'×'],
@@ -73,7 +75,7 @@ const numberFields={
 const stateKey='eteru-threejs-vfx-v3', favKey='eteru-threejs-vfx-fav-v1'
 const sceneParams=['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence','hz','lod',...lookKeys,'looks','wind','direction','gusts','quality','mood','platform','style']
 function parseState(data){
-  if(!data||!Number.isInteger(data.id)||!effects[data.id-1])throw new Error('Unrecognized effect ID.')
+  if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error('Unrecognized effect ID.')
   const s=defaultState(data.id)
   s.looks=normalizeLooks(data.looks,numberFields)
   if(Object.hasOwn(looks,data.style))Object.assign(s,looks[data.style])
@@ -89,23 +91,15 @@ function parseState(data){
   if(typeof data.repeat==='boolean')s.repeat=data.repeat
   if([0,15,24,30,60,90,120,144,165,240].includes(data.hz))s.hz=data.hz
   if(['auto','0','1','2','3'].includes(data.lod))s.lod=data.lod
-  if(s.kind!=='bastion'&&s.shieldMode&&data.shieldMode==='active')s.shieldMode='active'
-  if(s.kind==='bastion'){
-    if(Number.isFinite(data.impactZ))s.impactZ=Math.min(12,Math.max(-12,data.impactZ))
-    s.shieldMode=['still','powered','raise','impact','break'].includes(data.shieldMode)?data.shieldMode:'powered'
-    s.loop=!['break','raise'].includes(s.shieldMode)
-    if(s.shieldMode==='still')s.repeat=true
-  }
+  const own=controlsOf(s)
+  if(!own.shieldModes&&s.shieldMode&&data.shieldMode==='active')s.shieldMode='active'
+  if(own.shieldModes)own.parse(s,data)
   if(['effect',...rates.slice(1)].includes(data.cameraCadence))s.cameraCadence=data.cameraCadence
   if(rates.includes(data.cadence))s.cadence=data.cadence
   if(Object.hasOwn(shots,data.shot))s.shot=data.shot
   if(['normal','cinema'].includes(data.viewMode))s.viewMode=data.viewMode
   else if(data.shot==='fixed')s.viewMode='normal'
-  if(s.kind==='volley'){
-    if(Object.hasOwn(patternNames,data.pattern))s.pattern=data.pattern
-    s.count=Math.round(s.count)
-    for(const [key,allowed] of Object.entries(volleyFields))if(allowed.includes(data[key]))s[key]=data[key]
-  }
+  if(own.panel)own.parse(s,data)
   s.duration=durationFor(s)
   if(data.phaseTiming&&validTiming(data.phaseTiming,authoredScore(s)))s.phaseTiming=data.phaseTiming
   return s
@@ -127,12 +121,12 @@ const tick=(key,val)=>key===val?icon('check'):''
 const pressed=x=>'aria-pressed="'+x+'"'
 let stack=[],future=[],panel='',pop='',modal='',isPlaying=true,speed=1,t=1.7,stage,dragStart=null,toastTimer,working=false
 const requestedId=Number(new URLSearchParams(typeof location==='undefined'?'':location.search).get('fx'))
-if(Number.isInteger(requestedId)&&effects[requestedId-1])state=defaultState(requestedId)
+if(Number.isInteger(requestedId)&&byId.has(requestedId))state=defaultState(requestedId)
 if(requestedId){
   const params=new URLSearchParams(location.search),mode=params.get('mode')
   const seed=params.get('seed')
   if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)state.seed=Number(seed)
-  if(state.kind==='bastion'&&['still','powered','raise','impact','break'].includes(mode)){
+  if(controlsOf(state).shieldModes?.includes(mode)){
     state.shieldMode=mode;state.loop=state.repeat=!['break','raise'].includes(mode)
   }
   if(params.get('repeat')==='1')state.repeat=true
@@ -213,13 +207,13 @@ function syncHud(light=false){
         btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)',s.viewMode===k?'green':'',pressed(s.viewMode===k))).join('')
     }
     const [label,desc]=names(s)
-    const current=s.kind==='volley'?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
+    const current=controlsOf(s).count?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
     const playback=s.shieldMode==='still'?'Static':s.loop?'Loop':'One-shot'
     const info='#'+pad(s.id)+' · '+playback
     $('#now').innerHTML=btn('catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' · '+category(s.cat)+' — '+desc,'summary')+
     btn('fav',icon('star',on),on?'Remove from favorites':'Add to favorites','fav',pressed(on))
     rail.sync()
-    $('#shieldHealth').hidden=s.kind!=='volley'||!hasTarget(s)||s.main===false
+    $('#shieldHealth').hidden=!controlsOf(s).active?.(s)||s.main===false
     $('#qualityLabel').textContent=qualityLabels[s.quality]
     $('#speed').innerHTML=num(speed)+'×'+icon('chevron')
     const toggle=$('#toggle')
@@ -268,7 +262,7 @@ function selectEffect(id,keepVariant=false,fromRail=false){
   const next=defaultState(id)
   sceneParams.forEach(k=>next[k]=state[k])
   if(keepVariant){
-    for(const key of [...Object.keys(arsenalDefaults),'density','rate','turbulence','scale','height','repeat','count','interval','pattern','realm','depth','aperture']){
+    for(const key of [...kindKeys,'density','rate','turbulence','scale','height','repeat','count','interval','pattern','realm','depth','aperture']){
       if(key in next&&key in state&&(key!=='repeat'||state.loop===next.loop))next[key]=state[key]
     }
   }
@@ -276,7 +270,7 @@ function selectEffect(id,keepVariant=false,fromRail=false){
   t=0;isPlaying=true
   recent=[id,...recent.filter(n=>n!==id)].slice(0,40);persist('eteru-threejs-vfx-recent',recent)
   if(panel==='params'&&state.kind!==next.kind&&innerWidth<720&&!keepVariant)panel=''
-  if(!fromRail&&(next.kind==='volley'||next.shieldMode||keepVariant))panel='params'
+  if(!fromRail&&(controlsOf(next).panel||next.shieldMode||keepVariant))panel='params'
   if(next.shieldMode==='still')isPlaying=false
   edit(next);stage.invalidate()
 }
@@ -334,10 +328,10 @@ function renderPanel(){
 }
 function resetPanel(){
   if(panel==='style'){edit(looks[state.style]);return}
-  if(panel==='params'&&state.shieldMode){isPlaying=state.kind==='bastion';t=0}
+  if(panel==='params'&&state.shieldMode){isPlaying=!!controlsOf(state).shieldModes;t=0}
   const initial=defaultState(state.id)
-  let fields={camera:['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence'],tech:['hz','lod','quality'],params:[...Object.keys(arsenalDefaults),'cadence',...(state.shieldMode?['shieldMode','repeat','loop']:[]),'realm','aperture','depth','force','damage','finish','branches','voltage','width','shockRadius','spall','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed'],style:['style','exposure','heat','lightingPower','bloom'],colors:['colors'],wind:['wind','direction','gusts'],scene:['mood','platform'],layers:['main','mods']}[panel]
-  if(panel==='params'&&state.kind==='bastion')fields.push('impactZ')
+  let fields={camera:['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence'],tech:['hz','lod','quality'],params:[...kindKeys,'cadence',...(state.shieldMode?['shieldMode','repeat','loop']:[]),'realm','aperture','depth','force','damage','finish','branches','voltage','width','shockRadius','spall','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed'],style:['style','exposure','heat','lightingPower','bloom'],colors:['colors'],wind:['wind','direction','gusts'],scene:['mood','platform'],layers:['main','mods']}[panel]
+  if(panel==='params')fields.push(...controlsOf(state).extraKeys??[])
   edit(Object.fromEntries(fields.filter(k=>k in initial||k==='impactZ').map(k=>[k,initial[k]])))
 }
 function closePop(){pop='';menu.replaceChildren()}
@@ -399,7 +393,7 @@ function rebuildTrack(){
 }
 function updateTrack(){
   const current=positionInCycle(),span=lengthOf()
-  if(state.kind==='volley')shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
+  if(controlsOf(state).status)shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
   lastPhase=activeMarks.findLastIndex(([p])=>p<=current/span)
   timeline.sync(state,current,span,isPlaying)
 }
@@ -412,7 +406,7 @@ function optionsList(map,selected){
   return Object.entries(map).map(([v,n])=>'<option value="'+esc(v)+'" '+(String(selected)===v?'selected':'')+'>'+esc(n)+'</option>').join('')
 }
 function volleyOptions(){
-  if(state.kind!=='volley')return ''
+  if(!controlsOf(state).panel)return ''
   return shotControls(state,{range,optionsList,btn,icon,span:lengthOf()})
 }
 let harmony='analog'
@@ -607,7 +601,7 @@ function handle(action){
   if(pop&&!['speed','quality','phases','frameBack','frameNext'].includes(a))closePop()
   if(state.shieldMode==='still'&&(a==='toggle'||a==='restart')){
     t=0;isPlaying=true
-    edit({shieldMode:state.kind==='bastion'?'powered':'active',loop:true,repeat:true})
+    edit({shieldMode:controlsOf(state).shieldModes?'powered':'active',loop:true,repeat:true})
     return
   }
   switch(a){
@@ -747,7 +741,7 @@ document.addEventListener('pointerdown',e=>{
 })
 editor.addEventListener('input',e=>{
   const el=e.target,{key,color}=el.dataset
-  if(volleyFields[el.id]?.includes?.(el.value)){
+  if(controlsOf(state).options?.[el.id]?.includes?.(el.value)){
     const patch={[el.id]:el.value}
     if(el.id==='target'&&el.value!=='none'&&state.aim==='formation')patch.aim='focus'
     if(el.id==='arrow'&&el.value!=='native'&&state.pattern==='line'&&state.count===1)patch.pattern='bow'
@@ -763,15 +757,15 @@ editor.addEventListener('input',e=>{
   }
   if(el.id==='shot'){edit({shot:el.value,viewMode:el.value==='fixed'?'normal':'cinema'});return}
   if(el.id==='cadence'||el.id==='cameraCadence'){edit({[el.id]:el.value});return}
-  if(el.id==='electricID'){const id=+el.value;if(effects[id-1]?.kind==='electric')selectEffect(id,true);return}
+  if(el.id==='electricID'){const id=+el.value;if(byId.get(id)?.kind===state.kind)selectEffect(id,true);return}
   if(el.id==='studyClip'||el.id==='studyClipID'){
     const id=Number(el.value)
-    if((id>=4761&&id<=4784)||effects[id-1]?.kind==='breaker')selectEffect(id,true)
+    if(byId.has(id)&&controlsOf(byId.get(id)).clip)selectEffect(id,true)
     return
   }
   if(el.id==='sequenceGroup'||el.id==='sequenceID'){
     const id=Number(el.value)
-    if(state.cine&&effects[id-1]?.kind===state.kind)selectEffect(id,true)
+    if(state.cine&&byId.get(id)?.kind===state.kind)selectEffect(id,true)
     return
   }
   if(el.id==='weapon'){selectEffect(1000+Number(el.value)*10+Math.min(10,state.count),true);return}

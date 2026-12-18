@@ -63,7 +63,7 @@ export function bolideCatalog(){
     const cine={rig:'bolide',height:28,launch,hit,wave,count,spread,pace,radius,drift,curve,spin}
     const marks=[0,launch,launch+.125,hit,wave,.84]
     const phases=['Orbit','Atmospheric entry',school===4?'Separation':'Ablation','Impact','Shock front','Ash and dust']
-    const e={id:4601+variant,kind:'bolide',cat:51,variant,short,name,cine,
+    const e={id:4601+variant,kind:'bolide',cat:'meteors',variant,short,name,cine,
       duration:+duration.toFixed(2),colors:(accents[variant]||palettes[school]).split(' ').map(x=>'#'+x),
       element:['Fire','Ice','Fire','Shadow','Earth','Light','Lightning','Fire'][school],
       loop:false,mods:[],size:1,energy:1,inspiration:'Meteors',scaleTag:'epic',

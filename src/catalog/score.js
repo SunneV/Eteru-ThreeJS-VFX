@@ -4,7 +4,7 @@ import {onRoll} from '../engine/retime.js'
 import {timeMarks} from './collection.js'
 import {names} from '../i18n/lang.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
-import {shotPlan,hasTarget,blades,integrityAt} from '../effects/ballistics/plan.js'
+import {scoreOf} from '../core/registry.js'
 
 const en=(_,text)=>text.split("|")[0]
 const sentence=text=>/[.!?…]$/.test(text)?text:text+'.'
@@ -16,61 +16,6 @@ function fit(rows){
   }
   const slots=[...marks.values()].sort((a,b)=>a.start-b.start)
   return slots.map((slot,i)=>({...slot,end:slots[i+1]?.start??1}))
-}
-
-const flight={
-  fan:'Trails fan out from a common launch line.',
-  line:'The flight follows a straight firing lane.',
-  helix:'Glowing wakes coil around the flight axis.',
-  rain:'The projectiles drop from high above the target.',
-  swarm:'Trails curl inwards from the surrounding ring.',
-  orbit:'The incoming paths twist out of the launch ring.',
-  barrage:'The shots leave scattered firing positions.',
-  pincer:'Opposing flanks release their shots.',
-  cascade:'The barrage sweeps down from a high line.',
-  serpent:'The flight bends from side to side.',
-  bow:'The projectiles arc upwards before descending.',
-  sweep:'Trails spread across the firing lane.'
-}
-const aim={
-  focus:'Every trajectory converges on one point.',
-  cluster:'The shots converge on a small patch of the target.',
-  scatter:'The shots spread out across the target.',
-  cross:'The volley splits towards four separate sectors.',
-  sweep:'The aim shifts along a diagonal.',
-  whorl:'The impact points trace out a widening spiral.'
-}
-function barrage(s,l){
-  const paths=shotPlan(s),first=paths[0],last=paths.at(-1),d=s.duration
-  const wall=hasTarget(s),swords=blades(s),single=paths.length===1
-  const route=single?'A single luminous wake traces the trajectory.':flight[s.pattern]||flight.line
-  const rows=[]
-  const add=(t,title,description)=>rows.push([t/d,l(title),l(description)])
-  add(0,swords?'Summon':'Charge',swords?
-    'Light gates take shape around the suspended blades.':
-    wall?'The shield lights up across from the charging shot.':
-    'Light gathers at the launch point.')
-  add(first.launch,single?'Launch':('Volley ×'+paths.length+''+paths.length),swords?
-    'The blades break free of their gates.':route)
-  add((first.launch+first.hit)*.5,'Flight',(!single&&aim[s.aim])||(
-    wall?'The bright tip closes in on the shield.':
-    'The trail stretches out behind the leading shot.'))
-  add(first.hit,wall?'Shield hit':'Impact',
-    wall?'A local flare spreads across the struck surface.':
-    'A flash marks the end of the first trajectory.')
-  if(wall){
-    const broken=paths.find(p=>!p.passes&&integrityAt(s,p.hit,...p.uv)<=0)
-    if(broken)add(broken.hit,'Breach',
-      'The shield loses its last local resistance at the impact point.')
-    const through=paths.find(p=>p.passes)
-    if(through)add(through.hit,'Pass-through',
-      'The next shot passes through a gap without recoil.')
-  }
-  const recover=wall&&s.healing>0
-  add(last.hit+(d-last.hit)*.41,recover?'Recovery':'Afterglow',recover?
-    'Local damage recedes as the field recovers.':
-    'The last wakes and flashes fade.')
-  return rows
 }
 
 function barrier(s,l){
@@ -140,8 +85,10 @@ export function phaseScore(s,lang='en'){
 export function authoredScore(s,lang='en'){
   const l=text=>en(lang,text)
   if(s.main===false)return fit([[0,l('Layers'),l('Only the enabled secondary layers are visible.')]])
-  if(s.kind==='volley')return fit(barrage(s,l))
-  if(s.kind==='bastion'||s.shieldMode==='still')return fit(barrier(s,l))
+  // A kind may author its own phases (score.author) or read as a barrier.
+  const own=scoreOf(s)
+  if(own.author)return fit(own.author(s,l))
+  if(own.barrier||s.shieldMode==='still')return fit(barrier(s,l))
   return fit(materialize(s,lang,l))
 }
 
@@ -465,9 +412,8 @@ const startLabels='Onset/Build-up/Peak/Fade'
 const loopLabels='Source/Flow/Crest/Return'
 const markTime=(s,lang)=>{
   if(s.id===2733)return timeMarks(s,lang).map(([v],i)=>[v,en(lang,prismTitles[i])])
-  if(s.kind==='meteor'&&!s.loop)return [[0],[.17],[.37],[.83]]
-  if(s.kind==='nova')return [[0],[.24],[.58],[.87]]
-  if(s.kind==='quake')return [[0],[.3],[.58],[.89]]
+  const own=scoreOf(s).marks?.(s)
+  if(own)return own
   return timeMarks(s,lang)
 }
 function scriptedReading(s,l,caption,i,num,code=caption){
@@ -488,37 +434,24 @@ function proseReading(s,l,lines,i,n,caption){
   if(i===0)return sentence(lines[0])
   if(i===n-1){
     if(s.loop)return l('The movement carries into the next cycle.')
-    if(s.kind==='rift')return l('The opening narrows until the edges meet.')
-    if(s.kind==='tracks'||s.kind==='steps')return l('The remaining prints fade from the surface.')
-    if(s.kind==='projectile')return l('The last trail thins and disappears.')
-    if(s.kind==='plumes')return l('The outer wisps disperse into the air.')
-    return l('The last traces dim and disappear.')
+    return l(scoreOf(s).ending??'The last traces dim and disappear.')
   }
   if(i>1&&lines[1]&&!lines[1].includes('→'))return sentence(lines[Math.min(i-1,lines.length-1)])
   const reading=readings[s.kind]
   if(reading)return l(reading[Math.min(i-1,1)])
-  if(['vault','frontier'].includes(s.kind)||s.loop)return i===1?
+  if(scoreOf(s).layered||s.loop)return i===1?
     l('The first layer spreads from the centre of the field.'):
     l('The overlapping layers reach full intensity.')
   return scriptedReading(s,l,caption,i,n)
 }
 function directedReading(s,l,i,key,lines){
-  if(s.kind==='electric'){
-    if(s.id===4785&&key==='Return stroke')return l('A second stroke strikes beside the first channel.')
-    if(s.id===4799&&key==='Grounding')return l('Five branches hit separate points in succession.')
-    if(s.id===4803&&key==='Sweep')return l('The strike line advances from left to right.')
-    if(s.id===4790&&key==='Rise')return l('The arc brightens between the two electrodes.')
-    if(s.id===4801&&key==='Arc')return l('Hot air lifts the arc along the diverging rails.')
-    if(s.id===4798&&key==='Grounding')return l('A ground contact starts a spreading network.')
-  }
   if(key==='Second pulse')return l('A second discharge strikes the same point.')
   if(key==='Aftermath')return l(sequences.judgment.at(-1))
-  if(s.kind==='judgment'&&i===1)return sentence(lines[0])
-  if(s.kind==='judgment'&&i===5&&lines[1])return sentence(lines[1])
-  if(s.kind==='bolide'&&key==='Separation')return l('The core breaks into fragments in mid-flight.')
-  if(s.kind==='kiln'&&s.id===4782&&key==='Rotation')return l('The flames circle back to the starting point.')
-  if(s.kind==='kiln'&&s.id===4783&&key==='Compression')return l('The two jet fronts meet and compress.')
-  if(s.kind==='siege'&&i===2)return sentence(lines[1]||lines[0])
+  // A kind's own reading of a stage (score.direct): text, or a line of the
+  // summary by index.
+  const own=scoreOf(s).direct?.(s,i,key,lines)
+  if(typeof own==='number')return sentence(lines[own])
+  if(own)return l(own)
   const text=sequences[s.id]?.[i]||sequences[s.kind]?.[i]||directed[s.kind]?.[key]
   return text?l(text):sentence(lines[Math.min(i,lines.length-1)])
 }
@@ -562,7 +495,7 @@ function materialize(s,lang,l){
     const hits=contacts(s)
     if(hits.length){
       const first=hits[0]
-      if(s.kind==='meteor'||s.kind==='burst'||s.kind==='slash'||s.kind==='nova'||s.kind==='blade'||s.kind==='cataclysm'||s.kind==='quake'){
+      if(scoreOf(s).trim){
         const pre=[rows[0]]
         if(first.at>.17)pre.push([Math.min(rows[1][0],first.at*.61),...rows[1].slice(1)])
         if(first.at>.57&&rows[2][0]<first.at-.08)pre.push(rows[2])
@@ -573,7 +506,7 @@ function materialize(s,lang,l){
         const detail=action[h.type]||action.impact
         rows.push([h.at,eventLabel(h,lang),l(detail),true])
       }
-      if(first.at<.15&&hits.length===1&&rows.length<=3)rows.push([first.at+.29,...(s.kind==='burst'?[stages[2],l('Debris fans out behind the pressure front.')]:[stages[1],l('The leading stroke leaves a bright arc in the air.')])])
+      if(first.at<.15&&hits.length===1&&rows.length<=3)rows.push([first.at+.29,...(scoreOf(s).debris?[stages[2],l('Debris fans out behind the pressure front.')]:[stages[1],l('The leading stroke leaves a bright arc in the air.')])])
     }
   }
   return rows

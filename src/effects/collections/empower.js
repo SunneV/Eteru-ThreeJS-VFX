@@ -33,7 +33,7 @@ export function empowerCatalog(){
   const rows=[]
   blessings.forEach(([label,desc,sustain,span],i)=>materials.forEach(([element,tag,trait,palette],j)=>{
     const variant=i*8+j
-    rows.push({id:2581+variant,kind:'empower',cat:28,short:label+' · '+tag,name:desc+'. '+trait[0].toUpperCase()+trait.slice(1)+'.',
+    rows.push({id:2581+variant,kind:'empower',cat:'buffs-auras',short:label+' · '+tag,name:desc+'. '+trait[0].toUpperCase()+trait.slice(1)+'.',
       colors:palette.split(' ').map(x=>'#'+x),mods:[],size:1,energy:1,duration:+(span*[1,.84,1.08,1.17,1.09,.9,.78,1.16][j]).toFixed(2),
       loop:!!sustain,variant,scaleTag:[3,8,9].includes(i)?'epic':'medium',element,palette:tag,inspiration:'Buffs'})
   }))

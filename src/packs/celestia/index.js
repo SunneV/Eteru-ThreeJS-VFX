@@ -139,7 +139,7 @@ export function celestiaCatalog(){
     const [short,name,cue]=line.split('|')
     const [key,length,...score]=cue.split(' ')
     const [element,colors]=ink[key]
-    return {id:3101+i,cat:33,kind:'celestia',short,name,colors:colors.split(' ').map(c=>'#'+c),
+    return {id:3101+i,cat:'celestial-wings',kind:'celestia',short,name,colors:colors.split(' ').map(c=>'#'+c),
       mods:[],size:1,energy:1,duration:parseFloat(length),loop:length.endsWith('+'),variant:i,element,
       scaleTag:i>=90||parseFloat(length)>4.4?'epic':'medium',inspiration:'Celestial Wings',score}
   })

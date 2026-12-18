@@ -11,7 +11,7 @@ export function tideCatalog(){
     ['Tidal Sabre','A crescent blade of water cuts the air and scatters into a rain of shards.',2.6,false,'0a1956 258adc c5ffff'],
     ['Cataract','Uneven streams spill over a ledge and fall into clouds of mist.',6,true,'012b45 189cae f5ffff']
   ].map(([short,name,duration,loop,colors],variant)=>({
-    id:4541+variant,cat:48,kind:'tide',short,name,colors:colors.split(' ').map(x=>'#'+x),
+    id:4541+variant,cat:'ocean',kind:'tide',short,name,colors:colors.split(' ').map(x=>'#'+x),
     mods:[],size:1,energy:1,duration,loop,variant,element:variant===3?'Ice':'Water',scaleTag:'epic',inspiration:'Ocean'
   }))
 }

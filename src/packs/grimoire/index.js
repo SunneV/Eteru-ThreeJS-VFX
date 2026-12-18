@@ -140,7 +140,7 @@ export function grimoireCatalog(){
     const [short,config]=s.split('|'),[key,len,...score]=config.split(' ')
     const [element,colors]=ink[key],duration=parseFloat(len)
     const describe=score.map(x=>cues[x]).join(' → ')
-    return {id:3401+i,cat:36,kind:'grimoire',short,name:describe,
+    return {id:3401+i,cat:'ancient-grimoire',kind:'grimoire',short,name:describe,
       colors:colors.split(' ').map(x=>'#'+x),mods:[],size:1,energy:1,duration,loop:len.endsWith('+'),variant:i,
       element,scaleTag:i>=90||duration>=5.2?'epic':'medium',inspiration:'Ancient Grimoire',score}
   })

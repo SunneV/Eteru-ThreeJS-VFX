@@ -68,7 +68,7 @@ export function fractureCatalog(){
       {at:hit,type,power:[1.56,1.26,.91,1.17,.82,1.23,1.21,.93][family],span:family===2?.13:.31,x:Math.cos(angle),y:Math.sin(angle)},
       {at:wave,type:family===2?'blast':'wave',power:family===2?1.14:.64,span:family===2?.33:.47,x:-Math.sin(angle),y:.7}
     ]
-    return {id:4721+variant,kind:'fracture',cat:54,short,name,variant,colors:colors.split(' ').map(c=>'#'+c),
+    return {id:4721+variant,kind:'fracture',cat:'dimensional-fractures',short,name,variant,colors:colors.split(' ').map(c=>'#'+c),
       mods:[],duration,loop:false,size:1,energy:1,scaleTag:'epic',inspiration:'Dimensional Fractures',element:'Arcane',
       phases,contacts,cine:{rig:'fracture',launch,hit,wave,origin,focus}}
   })

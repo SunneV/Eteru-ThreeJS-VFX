@@ -114,7 +114,7 @@ au 7.2|Final Investiture|A crown, a blade and flying banners converge in a pilla
     const [key,short,name]=line.split('|')
     const [tone,length]=key.split(' '),[element,...colors]=pigment[tone].split(' ')
     const duration=parseFloat(length),loop=length.endsWith('*')
-    return {id:2701+variant,cat:29,kind:'vault',short,name,colors:colors.map(x=>'#'+x),
+    return {id:2701+variant,cat:'relic-vault',kind:'vault',short,name,colors:colors.map(x=>'#'+x),
       phases:vaultPhases(variant,loop),mods:[],size:1,energy:1,duration,loop,variant,element,scaleTag:duration>5.35?'epic':duration<3.6?'small':'medium',inspiration:'Relic Vault',influence:variant<50?'Relics & Seals':'Blade Arsenal'}
   })
 }

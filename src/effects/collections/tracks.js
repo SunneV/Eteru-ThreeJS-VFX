@@ -40,7 +40,7 @@ export function tracksCatalog() {
   return feet.flatMap(([label,detail,beat],form)=>media.map(([title,text,element,swatches],surface)=>{
     const variant=10*form+surface,loop=![1,3,6,9].includes(surface)
     const duration=Number((beat*(loop?8:12.75)).toFixed(4))
-    return {id:2301+variant,cat:26,kind:'tracks',short:label+' · '+title,name:detail+'. '+text+'.',
+    return {id:2301+variant,cat:'footprints-tracks',kind:'tracks',short:label+' · '+title,name:detail+'. '+text+'.',
       colors:swatches.split(' ').map(value=>'#'+value),mods:[],size:1,energy:1,duration,loop,
       variant,element,scaleTag:'small',inspiration:'Tracks'}
   }))

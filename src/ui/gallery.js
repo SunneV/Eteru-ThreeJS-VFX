@@ -1,5 +1,5 @@
 import {previous} from './reviewFrames.js'
-import {effects} from '../catalog/collection.js'
+import {byId,categoryKeyOf,legacyCategory} from '../catalog/collection.js'
 import {category,names,timecode} from '../i18n/lang.js'
 import {icon} from './icons.js'
 import {stills} from './frames.js'
@@ -19,14 +19,14 @@ export function createGallery({dialog,btn,showModal,esc}){
     gallery(false,family==='before')
     dialog.querySelector('#galleryFamily')?.focus()
   })
-  const label=id=>names(effects[id-1])[0]
+  const label=id=>names(byId.get(id))[0]
   const headline=()=>'3D stills'
   const description=()=>'3D still · Cinematic · Night'
   function gallery(back=false,review=false){
     if(review)family='before'
     if(!back&&!review&&family==='before')family='all'
-    sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?id<4561:effects[id-1].cat===Number(family)))
-    const options=[['all','All families'],['before','Before and after'],...[29,58,55,56,57,50,51,52,53,54].map(i=>[String(i),category(i)]),['past','More effects']]
+    sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?id<4561:categoryKeyOf(byId.get(id))===family))
+    const options=[['all','All families'],['before','Before and after'],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map(k=>[k,category(legacyCategory(k))]),['past','More effects']]
     const picker='<select id="galleryFamily" aria-label="Family">'+options.map(([k,label])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
     const cards=sequence.map(id=>{
       const [t]=stills[id]

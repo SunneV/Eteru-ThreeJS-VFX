@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {effects} from '../src/catalog/collection.js'
+import {effects,byId} from '../src/catalog/collection.js'
 import {motionAt,createDirector,strike} from '../src/engine/director.js'
 import {sampleTime} from '../src/engine/clock.js'
 import {createVFX} from '../src/engine/engine.js'
@@ -13,7 +13,7 @@ test('animation sampling is independent of display refresh',()=>{
   assert.equal(sampleTime({cadence:'auto',style:'cinematic'},.124),.124)
 })
 test('camera follows the impact time without accumulating drift',()=>{
-  const s={...effects[1208],seed:1209,shot:'auto',shake:.7,smoothing:.6,travel:.8}
+  const s={...byId.get(1209),seed:1209,shot:'auto',shake:.7,smoothing:.6,travel:.8}
   const age=s.duration*strike(s)+.05
   const pose=motionAt(s,age)
   assert.ok(pose.hit>0&&pose.zoom>0)
@@ -64,7 +64,7 @@ test('all 40 barriers have a rigid shell with animated light and an explicit sti
   }
 })
 test('legacy hex shields keep their original orientation during gusts',()=>{
-  const s=effects[801]
+  const s=byId.get(802)
   assert.equal(s.shieldMode,'still')
   const fx=createVFX({...s,seed:802,style:'cinematic',height:0,density:1,scale:1,rate:1,turbulence:1})
   const sample=(t,w)=>{

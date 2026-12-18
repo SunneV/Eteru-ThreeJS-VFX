@@ -1,4 +1,6 @@
-import {effects,categories} from '../catalog/collection.js'
+import {controlsOf} from '../core/registry.js'
+import {byId,effects,categories} from '../catalog/collection.js'
+import {artOfCategory} from './categoryArt.js'
 import {cards,filters,queryCards,groupKey,collectionThemes,references,playback} from '../catalog/groups.js'
 import {names,category} from '../i18n/lang.js'
 import {stills} from './frames.js'
@@ -8,7 +10,6 @@ import {engraving} from './icons.js'
 
 const rowHeight=48,overscan=3
 const referenceNames=new Map(references.map(([kind,name])=>[kind,name]))
-const symbols='stones snow wind drop leaf sword spark sword fire snow bolt leaf drop gem sun moon shield portal heart wand sword smoke moon drop sword sword leaf portal sun sword sword leaf fire sun moon bolt gem portal fire gem drop wind bolt moon sun snow portal shield drop sword sun fire shield bolt portal shield drop fire bolt'.split(' ')
 const frameFor=row=>stills[row.id]?.[1]||previews[row.id]||featured[row.id]
 const scopeLabels=()=>[
   ['all','All effects'],['family','Family'],
@@ -76,7 +77,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const row=rows[i]
     // Show an explicitly selected variant instead of its default card while
     // retaining the exact titles of filtered, recent and favourite entries.
-    if(i===active&&!search&&(scope==='all'||scope==='family'))return effects[state.id-1]||row
+    if(i===active&&!search&&(scope==='all'||scope==='family'))return byId.get(state.id)||row
     return row
   }
   function mount(i,e,isFav,state){
@@ -90,13 +91,13 @@ export function createRail({root,getCurrent,esc,select,icon}){
     node.style.top=(i*rowHeight)+'px'
     const current=e.id===state.id?state:e
     const [title,desc]=names(e)
-    const name=current.kind==='volley'?title.replace(/\s*×\d+$/,'')+' ×'+current.count:title
+    const name=controlsOf(current).count?title.replace(/\s*×\d+$/,'')+' ×'+current.count:title
     const type=playback(current),label=type==='loop'?'Loop':type==='still'?'Static':'One-shot'
     const duration=current.duration/((current.energy||1)*(current.rate||1))
     const timing=type==='still'?label:duration.toFixed(1)+' s'
     const group=category(e.cat)
     const image=frameFor(e)
-    const preview=image?'<img loading="lazy" decoding="async" alt="">':engraving(symbols[e.cat]||'gem')
+    const preview=image?'<img loading="lazy" decoding="async" alt="">':engraving(artOfCategory(e)||'gem')
     node.title='#'+e.id+' · '+name+' · '+label+'\n'+desc
     node.setAttribute('aria-label','#'+e.id+' '+name+', '+label+(type==='still'?'':', '+timing))
     node.innerHTML='<span class="railPic">'+preview+'</span><span class="railCaption"><b>'+esc(name)+'</b>'+
@@ -245,8 +246,8 @@ export function createRail({root,getCurrent,esc,select,icon}){
     collection=[]
     for(const item of items||[]){
       const id=Number(item?.id??item)
-      if(!effects[id-1]||seen.has(id))continue
-      seen.add(id);collection.push(effects[id-1])
+      if(!byId.has(id)||seen.has(id))continue
+      seen.add(id);collection.push(byId.get(id))
     }
     collectionLabel=label
     scope=collection.length?'collection':'all'

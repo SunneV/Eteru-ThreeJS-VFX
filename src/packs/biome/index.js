@@ -127,7 +127,7 @@ export function biomeCatalog(){
   ]
   return score.map(([short,name,dye,span,cues],variant)=>{
     const [element,hex]=dyes[dye]
-    return {id:2901+variant,cat:31,kind:'biome',short,name,colors:hex.split(' ').map(s=>'#'+s),mods:[],size:1,energy:1,duration:Math.abs(span),loop:span<0,variant,element,scaleTag:Math.abs(span)>4.4?'epic':Math.abs(span)<3.15?'small':'medium',inspiration:'Living Biomes',cues}
+    return {id:2901+variant,cat:'living-biomes',kind:'biome',short,name,colors:hex.split(' ').map(s=>'#'+s),mods:[],size:1,energy:1,duration:Math.abs(span),loop:span<0,variant,element,scaleTag:Math.abs(span)>4.4?'epic':Math.abs(span)<3.15?'small':'medium',inspiration:'Living Biomes',cues}
   })
 }
 

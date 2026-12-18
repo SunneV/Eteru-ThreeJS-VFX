@@ -140,7 +140,7 @@ f43|Final Spark|B4 r11 D17 O28 G40 F47 y61`
     const [spec,short,script]=row.split('|')
     const [element,colors]=pigments[spec[0]]
     const describe=script.split(' ').map(key=>phrases[key[0]]).join(' · ')
-    return {id:3701+variant,cat:39,kind:'prism',short,name:describe,variant,script,
+    return {id:3701+variant,cat:'neon-geometry',kind:'prism',short,name:describe,variant,script,
       duration:Number(spec.slice(1))/10,loop:false,size:1,energy:1,mods:[],element,inspiration:'Neon Geometry',
       scaleTag:Number(spec.slice(1))>=34?'epic':'medium',colors:colors.split(' ').map(c=>'#'+c)}
   })

@@ -1,5 +1,5 @@
 import {onRoll} from '../engine/retime.js'
-import {effects} from '../catalog/collection.js'
+import {byId} from '../catalog/collection.js'
 import {names,timecode} from '../i18n/lang.js'
 
 // A family keeps all 40 searchable IDs. The two selectors make the 8 × 5
@@ -17,7 +17,7 @@ export function sequencePickers(s,select){
   const base=s.id-s.variant,row=Math.floor(s.variant/5),col=s.variant%5
   const labels=groups.split('|')
   const rows=Object.fromEntries(labels.map((label,i)=>[base+i*5+col,label]))
-  const items=effects.slice(base-1+row*5,base+4+row*5)
+  const items=[0,1,2,3,4].map(i=>byId.get(base+row*5+i)).filter(Boolean)
   const variants=Object.fromEntries(items.map(e=>[e.id,names(e)[0]]))
   return select('sequenceGroup','Motif',rows,s.id)+
     select('sequenceID','Sequence',variants,s.id)+

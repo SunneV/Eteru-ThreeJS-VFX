@@ -161,7 +161,7 @@ A World Beyond the End|nova|8.4|void+roots rupture+arms sun+bird lotus+heal`.tri
     const [short,key,span,score]=row.split('|')
     const [element,colors]=palettes[key]
     const description=score.split(' ').map(phase=>phase.split('+').map(k=>cueLabels[k]).join(' + ')).join(' → ')
-    return {id:3201+variant,cat:34,kind:'mythos',variant,short,name:description,
+    return {id:3201+variant,cat:'arcane-summons',kind:'mythos',variant,short,name:description,
       colors:colors.split(' ').map(c=>'#'+c),element,mods:[],size:1,energy:1,duration:+span,loop:false,
       scaleTag:+span>5.5?'epic':'medium',inspiration:'Arcane Summons',score}
   })

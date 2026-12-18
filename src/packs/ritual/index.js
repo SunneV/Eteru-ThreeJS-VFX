@@ -103,7 +103,7 @@ Prayer for Fire Rain|doom|7.9|script+heal launch+flame shower+sun detonate+pyre
 Empire of Burning Roses|charm|7.8|roots+starseal script+lotus flame+lacework burst+detonate
 The Final Paragraph|bloodmoon|8.1|ink+glyph script+rings starseal+cannon detonate+arms
 Sun at World's End|doom|8.4|script+orrery crown+launch sun+inferno detonate+shock`.trim().split('\n')
-  return mythosCatalog(scorebook).map((effect,i)=>({...effect,id:4201+i,kind:'ritual',cat:44,inspiration:'Grand Rituals'}))
+  return mythosCatalog(scorebook).map((effect,i)=>({...effect,id:4201+i,kind:'ritual',cat:'grand-rituals',inspiration:'Grand Rituals'}))
 }
 
 export function ritual(group,r){

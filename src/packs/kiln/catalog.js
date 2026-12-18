@@ -37,7 +37,7 @@ export function kilnCatalog(){
       {at:hit,type:'blast',power:variant===3?1:variant?.38:.62,span:.26,x:0,y:-.88},
       {at:wave,type:'wave',power:variant===3?.46:.23,span:.4,x:.14,y:-.78}
     ]:[]
-    return {id:4773+variant,kind:'kiln',cat:57,variant,short,name,duration,loop,
+    return {id:4773+variant,kind:'kiln',cat:'living-fire',variant,short,name,duration,loop,
       colors:palette.split(' ').map(s=>'#'+s),element:'Fire',mods:[],size:1,energy:1,
       scaleTag:sphere||variant===8||variant===11?'epic':'medium',inspiration:'Fire & Plasma',
       keywords:sphere?'fireball sphere fire orb plasma sun flames ember glow':'fire embers wind smoke wildfire curl campfire hearth flame',

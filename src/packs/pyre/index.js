@@ -104,7 +104,7 @@ City of Smoke|oil|6.6|fog+field grid+teeth horizon+firewall shower+dust
 Infinite Heat Threshold|icefire|6.9|gate+clock void+jet helix+inferno detonate+wavefront
 Star's Last Flame|tinder|6.8|sun+arms void+rupture coil+blast bird+pyre
 The Great Ignition|sunfire|7.2|seal+gear pump+vortex jet+inferno detonate+burst`.trim().split('\n')
-  return mythosCatalog(scorebook).map((effect,i)=>({...effect,id:3601+i,kind:'pyre',cat:38,inspiration:'Pyrokinesis'}))
+  return mythosCatalog(scorebook).map((effect,i)=>({...effect,id:3601+i,kind:'pyre',cat:'pyrokinesis',inspiration:'Pyrokinesis'}))
 }
 
 export function pyre(group,r){

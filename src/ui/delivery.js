@@ -9,8 +9,8 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     Object.entries(menu).map(([v,name])=>'<option value="'+v+'" '+(String(selected)===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
   const tick=(key,label,on)=>'<label class="outTick"><input type="checkbox" data-output="'+key+'" '+(on?'checked':'')+'>'+label+'</label>'
   const numbered=(list,unit)=>Object.fromEntries(list.map(n=>[n,n+' '+unit]))
-  function setup(kind,s,selection,flat){
-    const movie=kind==='gif'
+  function setup(format,s,selection,flat){
+    const movie=format==='gif'
     const range=selection&&selection[1]-selection[0]>.0001?selection:null
     const length=s.duration/(s.energy*s.rate)
     const form=movie?
@@ -35,7 +35,7 @@ export function delivery({btn,icon,esc,showModal,dialog}){
       (flat?'<p class="hint">Export uses the simplified Canvas preview.</p>':'')+
       '<div class="outFoot">'+btn('export',icon('left')+'Back','Back','action')+
       btn('bake',icon('download')+action,action,'action green')+'</div>')
-    active={kind,range,s}
+    active={format,range,s}
     update()
   }
   function options(){
@@ -47,9 +47,9 @@ export function delivery({btn,icon,esc,showModal,dialog}){
   function update(){
     if(!get('view'))return
     const o=options()
-    const {kind,s}=active
+    const {format,s}=active
     let label
-    if(kind==='gif'){
+    if(format==='gif'){
       const spec=gifSpec(s,o)
       label=spec.width+' × '+spec.height+' px · '+spec.frames+' frames · '+(spec.frames/spec.duration).toFixed(1)+' fps · '+timecode(spec.duration)
     }else{
@@ -66,7 +66,7 @@ export function delivery({btn,icon,esc,showModal,dialog}){
   }
   dialog.addEventListener('change',e=>{if(e.target.dataset.output)update()})
   async function bake(s,stage){
-    const opts=options(),isGif=active.kind==='gif'
+    const opts=options(),isGif=active.format==='gif'
     control=new AbortController()
     const config={...s,...(opts.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:opts.loop}
     if(isGif&&!opts.transparent&&s.mood==='none')config.mood='slate'

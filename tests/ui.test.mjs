@@ -140,7 +140,7 @@ test('editor, collections and real Three scene stay in sync',async()=>{
   assert.equal(saved().kind,'bolide')
   run('catalog');run('stills')
   assert.equal(document.querySelectorAll('.frameTile').length,Object.keys(stills).length)
-  input('#galleryFamily','54')
+  input('#galleryFamily','dimensional-fractures')
   assert.equal(document.querySelectorAll('.frameTile').length,40)
   run('still:4721');run('stills:back')
   input('#galleryFamily','all')
