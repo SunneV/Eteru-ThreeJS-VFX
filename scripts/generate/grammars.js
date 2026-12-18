@@ -186,6 +186,31 @@ export const GRAMMARS=[
         render:{kind,params}
       }
     }
+  },
+  {
+    id:'gram-prismatic-bloom',
+    level:'composition',
+    type:'aura',role:'ambient',archetype:'aura-trail',
+    elements:['Light','Air','Arcane','Ice','Shadow'],
+    nouns:['Astral Weave','Prism Lotus','Einstein Halo','Crystal Crown','Helix Sanctuary'],
+    build({seed,palette,rng}){
+      const dur=numRange(3.2,5.0,rng)
+      const coreKind=pick(['blk-aurora-weave','blk-astral-bloom','blk-solar-lensing','blk-rune-shell'],rng)
+      const coreParams=coreKind==='blk-aurora-weave'?{radius:numRange(1.4,3.0,rng),height:numRange(1.4,2.4,rng),iridescence:numRange(0.6,1.6,rng)}
+        :coreKind==='blk-astral-bloom'?{radius:numRange(1.4,2.8,rng),petals:6+Math.floor(rng()*7),cupDepth:numRange(0.4,1.2,rng)}
+        :coreKind==='blk-solar-lensing'?{coreRadius:numRange(0.5,1.1,rng),ringRadius:numRange(1.8,3.6,rng),dopplerBoost:numRange(0.8,2.2,rng)}
+        :{shape:pick(['dome','cone','torus'],rng),radius:numRange(1.2,2.4,rng),glyphScale:numRange(5,14,rng)}
+      const accent=rng()<0.5?{kind:'blk-orbital-helix',params:{radius:numRange(1.0,2.2,rng),turns:numRange(1.2,3.0,rng)}}
+        :{kind:'blk-crystal-vein',params:{radius:numRange(1.2,2.4,rng),spireCount:6+Math.floor(rng()*10)}}
+      return {
+        format:'eteru-vfx/1',level:'composition',name:'',description:'',
+        palette,duration:dur,loop:false,seed,
+        layers:[
+          {as:'prismatic',at:[0,1],effect:{level:'effect',palette,duration:dur,loop:false,seed:seed+5,render:{kind:coreKind,params:coreParams}}},
+          {as:'accent',at:[0.08,0.94],effect:{level:'effect',palette,duration:dur*0.88,loop:false,seed:seed+13,render:accent}}
+        ]
+      }
+    }
   }
 ]
 

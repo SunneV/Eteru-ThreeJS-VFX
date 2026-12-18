@@ -241,8 +241,9 @@ const link={type:'object',required:['on'],additionalProperties:false,properties:
 const stageSpec={type:'object',required:['preset'],additionalProperties:false,properties:{
   preset:{type:'string',minLength:1,maxLength:64},params:{type:'object'}}}
 const fieldSpec={type:'object',required:['as','type'],additionalProperties:false,properties:{
-  as:name,type:{enum:['wind','gravity','vortex','turbulence']},position:vec3,
-  radius:{type:'number',exclusiveMinimum:0},strength:{type:'number'},direction:vec3,at:window}}
+  as:name,type:{enum:['wind','gravity','vortex','turbulence','attractor','curl','floorBounce','sphereCollider']},position:vec3,
+  radius:{type:'number',exclusiveMinimum:0},strength:{type:'number'},direction:vec3,at:window,
+  bounce:{type:'number',minimum:0,maximum:1},friction:{type:'number',minimum:0,maximum:1},floorY:{type:'number'}}}
 const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:false,properties:{
   as:{type:'string'},at:window,eye:vec3,aim:{anyOf:[vec3,{type:'string'}]},
   fov:{type:'number',minimum:12,maximum:110},dolly:vec3,shake:{type:'number',minimum:0},ease:{type:'string'}}}

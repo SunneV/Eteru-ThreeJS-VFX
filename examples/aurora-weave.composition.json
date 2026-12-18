@@ -1,0 +1,60 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Aurora Weave",
+  "description": "Iridescent aurora ribbons woven with counter-rotating orbital helices and soft rune bloom (TsubuNova MIT RE adaptation).",
+  "taxonomy": {
+    "type": "aura",
+    "role": "ambient",
+    "element": "Air",
+    "scale": "epic",
+    "playback": "loop",
+    "collection": "Prismatic Showcase",
+    "family": "tsubunova:aurora-weave",
+    "tags": ["tsubunova", "aurora", "helix", "prismatic"]
+  },
+  "palette": ["#08242e", "#02f6bb", "#0adcff"],
+  "duration": 6.0,
+  "loop": true,
+  "seed": 9501,
+  "layers": [
+    {
+      "as": "ribbons",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "palette": ["#08242e", "#02f6bb", "#0adcff"],
+        "duration": 6.0,
+        "loop": true,
+        "seed": 9502,
+        "render": { "kind": "blk-aurora-weave", "params": { "radius": 2.4, "height": 2.35, "ribbonCount": 5, "iridescence": 1.15, "intensity": 1.65 } }
+      },
+      "transform": { "position": [0, 0.2, 0] }
+    },
+    {
+      "as": "helices",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "palette": ["#0e1f48", "#3ea8ff", "#d9fbff"],
+        "duration": 6.0,
+        "loop": true,
+        "seed": 9503,
+        "render": { "kind": "blk-orbital-helix", "params": { "radius": 1.6, "height": 2.4, "turns": 2.1, "sparkCount": 90, "intensity": 1.45 } }
+      }
+    },
+    {
+      "as": "base_seal",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "palette": ["#0a2832", "#1cf2c8", "#e8ffff"],
+        "duration": 6.0,
+        "loop": true,
+        "seed": 9504,
+        "render": { "kind": "blk-runic-ring", "params": { "radius": 2.6, "stackCount": 2, "spinSpeed": 0.4, "intensity": 1.2 } }
+      },
+      "transform": { "position": [0, 0.08, 0] }
+    }
+  ]
+}

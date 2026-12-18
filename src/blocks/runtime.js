@@ -6,6 +6,7 @@ import './barriers.js'
 import './elements.js'
 import './ground.js'
 import './atmosphere.js'
+import './prismatic.js'
 import {allBlocks,registerBlockRuntime} from '../core/blocks.js'
 import {BLOCK_CATALOG,BLOCK_IDS} from './catalog.js'
 

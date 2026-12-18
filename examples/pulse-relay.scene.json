@@ -1,0 +1,112 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "scene",
+  "name": "Pulse Relay",
+  "description": "Cascading event-driven relay: converging charge orb triggers crystal eruption, violet arc lightning, and shockwave burst.",
+  "taxonomy": {
+    "type": "lightning",
+    "role": "attack",
+    "element": "Storm",
+    "scale": "epic",
+    "playback": "once",
+    "collection": "Prismatic Showcase",
+    "family": "tsubunova:pulse-relay",
+    "tags": ["tsubunova", "relay", "cascade", "links", "lightning"]
+  },
+  "palette": ["#10183c", "#3688ff", "#eaffff"],
+  "duration": 3.6,
+  "loop": false,
+  "seed": 9801,
+  "fields": [
+    { "as": "core_sphere", "type": "sphereCollider", "position": [0, 1.35, 0], "radius": 1.15, "bounce": 0.62, "friction": 0.14, "at": [0, 1] }
+  ],
+  "actors": [
+    {
+      "as": "gather",
+      "at": [0.0, 0.52],
+      "position": [0, 1.35, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#10183c", "#3666ff", "#eaffff"],
+        "duration": 1.9,
+        "loop": false,
+        "seed": 9802,
+        "events": [{ "at": 0.72, "type": "blast", "power": 0.9, "span": 0.25 }],
+        "render": { "kind": "blk-charge-orb", "params": { "radius": 1.1, "filamentCount": 32, "ringCount": 3, "condensePower": 1.9, "intensity": 2.0 } }
+      }
+    },
+    {
+      "as": "rune_cage",
+      "at": [0.08, 0.72],
+      "position": [0, 0.08, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#12244a", "#63d9ff", "#ffffff"],
+        "duration": 2.4,
+        "loop": false,
+        "seed": 9803,
+        "render": { "kind": "blk-rune-shell", "params": { "shape": "dome", "radius": 1.75, "glyphScale": 9.0, "intensity": 1.7 } }
+      }
+    },
+    {
+      "as": "crystal_surge",
+      "at": [0.42, 0.94],
+      "position": [0, 0.02, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#0e1e48", "#48caff", "#f0fcff"],
+        "duration": 2.0,
+        "loop": false,
+        "seed": 9804,
+        "events": [{ "at": 0.25, "type": "impact", "power": 0.85, "span": 0.25 }],
+        "render": { "kind": "blk-crystal-vein", "params": { "radius": 2.2, "spireCount": 16, "height": 2.35, "intensity": 1.9 } }
+      }
+    },
+    {
+      "as": "relay_bolt",
+      "at": [0.46, 0.96],
+      "position": [0, 1.35, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#1c0c40", "#9e54ff", "#f8eaff"],
+        "duration": 1.8,
+        "loop": false,
+        "seed": 9805,
+        "render": { "kind": "blk-arc-lightning", "params": { "branches": 10, "jaggedness": 0.85, "flickerHz": 18, "intensity": 2.6 } }
+      }
+    }
+  ],
+  "links": [
+    {
+      "on": "gather.blast",
+      "spawn": {
+        "at": "$event.point",
+        "effect": {
+          "level": "effect",
+          "palette": ["#161844", "#6ec8ff", "#ffffff"],
+          "duration": 1.2,
+          "loop": false,
+          "seed": 9806,
+          "render": { "kind": "blk-shockwave-ring", "params": { "maxRadius": 5.4, "tubeRadius": 0.18, "intensity": 2.2 } }
+        }
+      }
+    },
+    {
+      "on": "crystal_surge.impact",
+      "spawn": {
+        "at": "$event.point",
+        "effect": {
+          "level": "effect",
+          "palette": ["#1c1444", "#98ccff", "#ffffff"],
+          "duration": 0.9,
+          "loop": false,
+          "seed": 9807,
+          "render": { "kind": "blk-impact-flash", "params": { "size": 2.4, "rays": 12, "flashPower": 2.4 } }
+        }
+      }
+    }
+  ],
+  "shots": [
+    { "as": "relay_arc", "at": [0, 1], "eye": [3.8, 2.3, 4.8], "aim": [0, 1.2, 0], "dolly": [-0.5, 0.3, -0.4], "fov": 40 }
+  ]
+}

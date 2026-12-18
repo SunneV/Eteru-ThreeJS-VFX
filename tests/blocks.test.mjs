@@ -38,14 +38,14 @@ const snapshotGroup=group=>{
   return out
 }
 
-test('src/blocks/index.js registers all 28 light descriptors without loading runtime builders',()=>{
-  assert.equal(BLOCK_IDS.length,28)
-  assert.equal(BLOCK_CATALOG.length,28)
-  assert.equal(new Set(BLOCK_IDS).size,28)
+test('src/blocks/index.js registers all 34 light descriptors without loading runtime builders',()=>{
+  assert.equal(BLOCK_IDS.length,34)
+  assert.equal(BLOCK_CATALOG.length,34)
+  assert.equal(new Set(BLOCK_IDS).size,34)
 
   const pack=packOf('blocks')
   assert.ok(pack,'blocks pack registered')
-  assert.equal(pack.kinds.length,28)
+  assert.equal(pack.kinds.length,34)
   assert.equal(isPackLoaded('blocks'),false,'runtime must not be loaded when importing index.js')
 
   for(const b of BLOCK_CATALOG){
@@ -76,7 +76,7 @@ test('src/blocks/index.js registers all 28 light descriptors without loading run
   assert.ok(allKinds().some(k=>k.kind==='blk-ribbon-slash'))
 })
 
-test('all 28 blocks instantiate via createComposition, seek deterministically, support LOD, and dispose cleanly',async()=>{
+test('all 34 blocks instantiate via createComposition, seek deterministically, support LOD, and dispose cleanly',async()=>{
   await import('../src/blocks/runtime.js')
   assert.equal(isPackLoaded('blocks'),true)
 

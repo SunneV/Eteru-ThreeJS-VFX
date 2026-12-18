@@ -1,0 +1,59 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Astral Bloom",
+  "description": "Sapphire and gold multi-tier luminous lotus petals with orbital stardust and crystal edge filigree.",
+  "taxonomy": {
+    "type": "seal",
+    "role": "support",
+    "element": "Light",
+    "scale": "epic",
+    "playback": "loop",
+    "collection": "Prismatic Showcase",
+    "family": "tsubunova:astral-bloom",
+    "tags": ["tsubunova", "lotus", "bloom", "astral"]
+  },
+  "palette": ["#122458", "#187efe", "#ffcf74"],
+  "duration": 5.5,
+  "loop": true,
+  "seed": 9601,
+  "layers": [
+    {
+      "as": "sapphire_petals",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "palette": ["#122458", "#187efe", "#d8f2ff"],
+        "duration": 5.5,
+        "loop": true,
+        "seed": 9602,
+        "render": { "kind": "blk-astral-bloom", "params": { "radius": 2.4, "petals": 8, "cupDepth": 0.95, "spin": 0.4, "intensity": 1.65 } }
+      }
+    },
+    {
+      "as": "moonlit_gold",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "palette": ["#321e08", "#ffab50", "#fff4d8"],
+        "duration": 5.5,
+        "loop": true,
+        "seed": 9603,
+        "render": { "kind": "blk-astral-bloom", "params": { "radius": 1.75, "petals": 12, "cupDepth": 0.65, "spin": -0.55, "intensity": 1.8 } }
+      },
+      "transform": { "position": [0, 0.14, 0] }
+    },
+    {
+      "as": "rune_crown",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "palette": ["#16224a", "#5aa8ff", "#fff4d8"],
+        "duration": 5.5,
+        "loop": true,
+        "seed": 9604,
+        "render": { "kind": "blk-rune-shell", "params": { "shape": "dome", "radius": 1.9, "glyphScale": 10, "intensity": 1.35 } }
+      }
+    }
+  ]
+}

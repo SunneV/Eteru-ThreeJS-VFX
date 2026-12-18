@@ -754,7 +754,11 @@ const DEMO_DOCS=[
   ['volley-vs-barrier-break.scene.json','Volley vs Barrier · Break'],
   ['fireball-reuse.scene.json','Arcane Meteor Reuse · Scene'],
   ['swordsman-fire-slash.scene.json','Swordsman Fire Slash · Scene'],
-  ['dungeon-mage-duel.scene.json','Dungeon Mage Duel · Scene']
+  ['dungeon-mage-duel.scene.json','Dungeon Mage Duel · Scene'],
+  ['aurora-weave.composition.json','Aurora Weave · Composition'],
+  ['astral-bloom.composition.json','Astral Bloom · Composition'],
+  ['solar-vortex.scene.json','Solar Vortex · Lensing Scene'],
+  ['pulse-relay.scene.json','Pulse Relay · Cascade Scene']
 ]
 function showDemos(){
   if(pop==='demos'){closePop();return}

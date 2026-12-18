@@ -73,7 +73,7 @@ export const tools=[
     description:'List export targets with engine versions, shader languages, output files and options.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_capabilities',title:'Studio & runtime capabilities',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'List all 28 native block IDs, 13 actor sockets, 9 weapons, 14 MotionClips, 3 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
+    description:'List all 34 native block IDs, 13 actor sockets, 9 weapons, 14 MotionClips, 3 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_storyboard_render',title:'Render labeled storyboard',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'Render a labeled horizontal or grid multi-timestamp PNG storyboard of any preset, composition, or scene using the editor renderer.',
@@ -89,23 +89,25 @@ export const tools=[
 ]
 
 const CANONICAL_BLOCKS=[
-  'blk-core-orb','blk-flame-plume','blk-spark-burst','blk-smoke-column','blk-magic-ring','blk-rune-seal',
-  'blk-ribbon-slash','blk-beam-lance','blk-lightning-arc','blk-shockwave-ring','blk-ground-crater','blk-crystal-cluster',
-  'blk-shard-debris','blk-water-splash','blk-foam-crest','blk-portal-gate','blk-rift-tear','blk-aura-shell',
-  'blk-halo-crown','blk-trail-ribbon','blk-ember-drift','blk-frost-spire','blk-shadow-tendril','blk-holy-pillar',
-  'blk-barrier-dome','blk-impact-flare','blk-vortex-funnel','blk-weather-field'
+  'blk-ribbon-slash','blk-crescent-wave','blk-motion-trail','blk-impact-flash','blk-beam-tube','blk-beam-clash',
+  'blk-arc-lightning','blk-charge-orb','blk-hex-barrier','blk-runic-ring','blk-water-barrier','blk-portal-gate',
+  'blk-spark-burst','blk-ember-stream','blk-fire-stream','blk-volume-plume','blk-water-splash','blk-ice-ribbons',
+  'blk-ground-wave','blk-ground-crack','blk-crater-burst','blk-fracture-debris','blk-vortex-singularity',
+  'blk-shockwave-ring','blk-aura-halo','blk-dust-shaft','blk-light-pulse','blk-post-cue',
+  'blk-aurora-weave','blk-orbital-helix','blk-astral-bloom','blk-crystal-vein','blk-solar-lensing','blk-rune-shell'
 ]
 const CANONICAL_SOCKETS=[
-  'root','pelvis','torso','chest','head','hand_l','hand_r','foot_l','foot_r','weapon_base','weapon_tip','muzzle','ground'
+  'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard','weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
 ]
 const CANONICAL_WEAPONS=[
-  'none','sword','katana','greatsword','dagger','spear','staff','wand','bow'
+  'sword','katana','greatsword','axe','spear','staff','dagger','shield','none'
 ]
 const CANONICAL_CLIPS=[
-  'idle','walk','run','dash','sword_horizontal_slash','sword_overhead_slam','sword_combo_3hit',
-  'thrust_lunge','staff_cast_beam','staff_slam_nova','bow_draw_release','guard_brace','hit_recoil','victory_flourish'
+  'idle_ready','sword_horizontal_slash','sword_overhead_cleave','sword_rising_cut','sword_combo_3hit','sword_thrust',
+  'dash_forward','boot_slide_brake','guard_raise','staff_cast_beam','staff_slam_ground','aerial_dive_cast',
+  'dual_beam_clash_hold','stagger_knockback'
 ]
-const CANONICAL_STAGES=['none','studio','dungeon-hall']
+const CANONICAL_STAGES=['dungeon-hall','training-arena','none']
 
 const FONT_5X7={
   '0':[0x0e,0x11,0x13,0x15,0x19,0x11,0x0e],'1':[0x04,0x0c,0x04,0x04,0x04,0x04,0x0e],
@@ -307,9 +309,9 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       const liveBlocks=allBlocks()
       const blocks=liveBlocks.length
         ?liveBlocks.map(b=>({id:b.id,name:b.name,archetype:b.archetype,role:b.role,element:b.element}))
-        :(blockMod?.BLOCK_IDS??CANONICAL_BLOCKS).map(id=>({id}))
+        :(blockMod?.BLOCK_CATALOG??[]).map(b=>({id:b.id,name:b.name,archetype:b.archetype,role:b.role,element:b.element}))
       const actorSockets=actorMod?.ACTOR_SOCKETS??CANONICAL_SOCKETS
-      const weapons=actorMod?.WEAPONS??CANONICAL_WEAPONS
+      const weapons=actorMod?.ACTOR_WEAPONS??actorMod?.WEAPONS??CANONICAL_WEAPONS
       const motionClips=actorMod?.MOTION_CLIPS??CANONICAL_CLIPS
       const stages=stageMod?.STAGE_PRESETS??CANONICAL_STAGES
       const liveStatus=workspace.getLiveStatus?.()??{state:'idle',updatedAt:0}

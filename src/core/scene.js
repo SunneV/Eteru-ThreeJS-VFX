@@ -260,16 +260,25 @@ export function instantiateScene(schedule,opts={}){
     set:()=>{}
   }
   const fieldsApi=pos=>{
-    const wind=[0,0],gravity=[0,-9.81,0]
-    let vortex=null
+    const wind=[0,0],gravity=[0,-9.81,0],attractors=[],sphereColliders=[]
+    let vortex=null,curl=null,floorBounce=null
     const p=curT/Math.max(1e-5,schedule.duration)
     for(const f of schedule.fields){
       if(f.at&&(p<f.at[0]||p>f.at[1]))continue
       if(f.type==='wind'){wind[0]+=(f.direction?.[0]??1)*(f.strength??1);wind[1]+=(f.direction?.[2]??0)*(f.strength??1)}
       else if(f.type==='gravity'){gravity[1]=f.strength??-9.81}
       else if(f.type==='vortex'){vortex={position:f.position??[0,1.5,0],radius:f.radius??6,strength:f.strength??1,pos}}
+      else if(f.type==='attractor'){
+        const c=f.position??[0,1.5,0],r=f.radius??6,dx=(pos?.[0]??0)-c[0],dy=(pos?.[1]??0)-c[1],dz=(pos?.[2]??0)-c[2]
+        const dist=Math.hypot(dx,dy,dz),q=clamp(1-dist/Math.max(0.01,r),0,1)
+        const falloff=q*q*(3-2*q)/Math.sqrt(dist*dist+0.04*r*r)
+        attractors.push({position:c,radius:r,strength:f.strength??1,falloff})
+      }
+      else if(f.type==='curl'||f.type==='turbulence'){curl={strength:f.strength??1,radius:f.radius??6}}
+      else if(f.type==='floorBounce'){floorBounce={floorY:f.floorY??0,bounce:f.bounce??0.55,friction:f.friction??0.2}}
+      else if(f.type==='sphereCollider'){sphereColliders.push({position:f.position??[0,1.5,0],radius:f.radius??1.2,bounce:f.bounce??0.55,friction:f.friction??0.15})}
     }
-    return {wind,gravity,vortex}
+    return {wind,gravity,vortex,attractors,curl,floorBounce,sphereColliders}
   }
 
   for(const spec of schedule.actors){

@@ -1,0 +1,69 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "scene",
+  "name": "Solar Vortex",
+  "description": "Gravitational Einstein-ring lensing black hole surrounded by counter-rotating solar plasma helices, crystal shards, and deterministic attractor physics.",
+  "taxonomy": {
+    "type": "rift",
+    "role": "attack",
+    "element": "Shadow",
+    "scale": "epic",
+    "playback": "once",
+    "collection": "Prismatic Showcase",
+    "family": "tsubunova:solar-vortex",
+    "tags": ["tsubunova", "solar", "lensing", "attractor", "vortex"]
+  },
+  "palette": ["#240806", "#ff4614", "#ffe1a4"],
+  "duration": 5.2,
+  "loop": false,
+  "seed": 9701,
+  "fields": [
+    { "as": "horizon_pull", "type": "attractor", "position": [0, 1.65, 0], "radius": 6.5, "strength": 2.4, "at": [0, 1] },
+    { "as": "solar_eddies", "type": "curl", "position": [0, 1.65, 0], "radius": 6.0, "strength": 1.3, "at": [0, 1] },
+    { "as": "arena_floor", "type": "floorBounce", "floorY": 0.02, "bounce": 0.58, "friction": 0.18, "at": [0, 1] }
+  ],
+  "actors": [
+    {
+      "as": "lensing_core",
+      "at": [0, 1],
+      "position": [0, 0, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#280604", "#ff4614", "#ffe6b0"],
+        "duration": 5.2,
+        "loop": false,
+        "seed": 9702,
+        "render": { "kind": "blk-solar-lensing", "params": { "coreRadius": 0.9, "ringRadius": 3.1, "dopplerBoost": 1.6, "intensity": 1.95 } }
+      }
+    },
+    {
+      "as": "plasma_helix",
+      "at": [0.05, 0.95],
+      "position": [0, 0.25, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#2b0908", "#ff6b17", "#ffdb86"],
+        "duration": 4.8,
+        "loop": false,
+        "seed": 9703,
+        "render": { "kind": "blk-orbital-helix", "params": { "radius": 2.2, "height": 2.4, "turns": 2.4, "sparkCount": 110, "intensity": 1.7 } }
+      }
+    },
+    {
+      "as": "corona_debris",
+      "at": [0.15, 0.92],
+      "position": [0, 1.6, 0],
+      "effect": {
+        "level": "effect",
+        "palette": ["#240c08", "#ff8424", "#fff4cc"],
+        "duration": 4.0,
+        "loop": false,
+        "seed": 9704,
+        "render": { "kind": "blk-fracture-debris", "params": { "count": 42, "radius": 3.4, "blastSpeed": 2.5, "levitate": 0.85, "shardSize": 0.22 } }
+      }
+    }
+  ],
+  "shots": [
+    { "as": "horizon_orbit", "at": [0, 1], "eye": [4.6, 2.8, 5.8], "aim": [0, 1.65, 0], "dolly": [-1.8, -0.4, 0.6], "fov": 42 }
+  ]
+}

@@ -86,7 +86,18 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-light-pulse` | `feedback` / `feedback` | `once` | Enveloped dynamic point-light pulse (`emitLight`) with optional core flare sprite. |
 | `blk-post-cue` | `feedback` / `feedback` | `once` | Post-processing envelope (`whiteout`, `bloomSpike`, `exposureBoost`) via `emitPost`. |
 
+### Prismatic & Field-Reactive ([src/blocks/prismatic.js](../src/blocks/prismatic.js) · TsubuNova MIT RE)
+
+| ID | Type / Role | Playback | Key Features |
+|---|---|---|---|
+| `blk-aurora-weave` | `aura` / `ambient` | `loop` | Harmonic iridescent ribbon weave with Fresnel cosine-spectrum shading and sine ripples. |
+| `blk-orbital-helix` | `rift` / `support` | `loop` | Twin counter-rotating luminous helices with orbital stardust glints. |
+| `blk-astral-bloom` | `seal` / `support` | `loop` | Multi-tier parametric lotus petal surface with luminous vein filigree and astral star core. |
+| `blk-crystal-vein` | `crystal` / `attack` | `once` | Erupting faceted crystal spires with mineral veins and Fresnel specular edge highlight. |
+| `blk-solar-lensing` | `rift` / `attack` | `loop` | Gravitational black-hole Einstein-ring lensing with Doppler accretion disc, `emitLight`, and `emitPost`. |
+| `blk-rune-shell` | `seal` / `defense` | `loop` | Parametric wrapped 3D shell (`dome`, `cone`, `torus`, `lotus`) with animated procedural glyphs. |
+
 ## Verification
 
-- `node --test tests/blocks.test.mjs` verifies light-only registration in `src/blocks/index.js`, runtime registration, deterministic random-access seeking across all 28 blocks, LOD switching, `dispose()` cleanup, anchor sampling, light/post emission, and field queries.
+- `node --test tests/blocks.test.mjs` verifies light-only registration in `src/blocks/index.js`, runtime registration, deterministic random-access seeking across all 34 blocks, LOD switching, `dispose()` cleanup, anchor sampling, light/post emission, and field queries.
 - `node scripts/layers.mjs` and `node scripts/ratchet.mjs` enforce 0 layer violations and 0 ratchet regressions.

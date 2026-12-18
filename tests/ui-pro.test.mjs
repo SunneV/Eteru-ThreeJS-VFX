@@ -193,7 +193,7 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
       })
     })
     const cap=await handlers.vfx_capabilities()
-    assert.equal(cap.data.counts.blocks,28)
+    assert.equal(cap.data.counts.blocks,34)
     assert.equal(cap.data.counts.actorSockets,13)
     assert.equal(cap.data.counts.weapons,9)
     assert.equal(cap.data.counts.motionClips,14)

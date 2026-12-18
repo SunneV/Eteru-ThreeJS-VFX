@@ -125,3 +125,20 @@ test('MCP compose round-trips a scene draft and updates workspace live status',a
     await rm(dir,{recursive:true,force:true})
   }
 })
+
+test('TsubuNova MIT RE scenes & prismatic fields instantiate and relay deterministically',async()=>{
+  for(const ref of ['comp:aurora-weave','comp:astral-bloom','scene:solar-vortex','scene:pulse-relay']){
+    const doc=await exLib.get(ref)
+    assert.equal(api.validate(doc).ok,true,ref+' validates cleanly')
+    const inst=await api.instantiate(doc,{settings:{style:'cinematic',mood:'night'}},{library:exLib})
+    inst.update(inst.duration*0.35,[0,0])
+    const s1=inst.group.children.length
+    inst.update(inst.duration*0.8,[0,0])
+    inst.update(inst.duration*0.35,[0,0])
+    assert.equal(inst.group.children.length,s1)
+    inst.dispose()
+  }
+  const relay=await exLib.get('scene:pulse-relay')
+  const sched=await api.compileScene(relay,{library:exLib})
+  assert.ok(sched.linkSpawns.length>=1,'pulse-relay triggers downstream linkSpawns')
+})
