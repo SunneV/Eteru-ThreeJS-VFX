@@ -32,23 +32,33 @@ import {resolve as resolveDocument} from '../core/document/resolve.js'
 import {compileScene as compileSceneCore} from '../core/scene.js'
 import {artOfCategory} from './categoryArt.js'
 import {names,category,timecode,version} from '../i18n/lang.js'
-import {hueOf,harmonize,colorWheel} from './color.js'
+import {bindPalette,paletteMarkup} from './paletteEditor.js'
 import {createLibrary} from './library.js'
 import {looks,applyLook,lookKeys,styleOptions,normalizeLooks} from './profiles.js'
 import {cards,nextID,variations} from '../catalog/groups.js'
 import {registerSections,section,specific} from './inspector.js'
 import {createStage,registerSceneProviders} from '../engine/scene.js'
-import {createActor,actorSolver,planActorBinding} from '../actors/index.js'
+import {createActor,actorSolver} from '../actors/index.js'
+import {createActionPreview} from '../actors/preview.js'
+import {actionPlan,previewSettings,PREVIEW_MODES,DEFAULT_DISTANCE,scenariosFor} from '../api/actions.js'
+import {bindPractice,practiceInput,manualControlEnabled} from './practice.js'
+import {equipmentFor,EQUIPMENT_LABELS} from '../catalog/compatibility.js'
+import {equipmentIcon} from './equipment.js'
+import {actionPicker,compatibleModes,workspaceHome} from './workspaces.js'
 import {createStage as createStagePreset} from '../stage/index.js'
 import {createCookingVfx} from '../engine/cookingVfx.js'
 import {createDebugGizmos} from '../engine/debugGizmos.js'
 import {SCENES,SCENE_BY_ID} from '../catalog/scenes.js'
+import {workspaceNav,studioLogo,sceneLooks} from './workspaceNav.js'
 import {createSceneCatalog} from './sceneCatalog.js'
+import {startCombat} from './combatStudio.js'
+import {readCombat} from '../combat/links.js'
+import {createSceneEffects,readScene} from './sceneEffects.js'
 import {createNodeGraphDrawer} from './nodeGraph.js'
 import {createSequencer} from './sequencer.js'
 import {createDebugDrawer} from './debug.js'
 import {createLiveBridge,decodeDocHash,encodeDocHash} from './liveBridge.js'
-registerSceneProviders({createActor,createStage:createStagePreset,actorSolver,planActorBinding})
+registerSceneProviders({previewSettings,createActor,createStage:createStagePreset,actorSolver,planActorBinding:actionPlan,createActionPreview})
 import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
 import {saveProject,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
@@ -60,7 +70,6 @@ let canvas=$('#view')
 const artFor=e=>categoryKeyOf(e)==='combinations'?'gem':artOfCategory(e)||'gem'
 const tools={params:['sliders','Tune','Parameters'],style:['wand','Style'],colors:['palette','Colors'],wind:['wind','Wind'],camera:['film','Camera'],scene:['island','Scene'],layers:['layers','Layers']}
 const tech=['gem','LOD','Performance']
-const palettes=[['#ee3412','#ff9317','#fff6a1'],['#1259d2','#25c6ff','#deffff'],['#421896','#b556ff','#ffdbfc'],['#086151','#29df88','#fbffae'],['#af4335','#ff7196','#ffe8d9'],['#31343b','#9ca7b5','#fafaff']]
 // Saved fields of kinds with their own controls (volley arsenal keys).
 const kindKeys=allKinds().flatMap(d=>d.controls?.keys??[])
 const stateKey='eteru-threejs-vfx-v3', favKey='eteru-threejs-vfx-fav-v1', sceneFavKey='eteru-threejs-vfx-scene-fav-v1'
@@ -102,7 +111,12 @@ try{state=parseState(load(stateKey,state));fav=new Set(load(favKey,[]));sceneFav
 let recent=load('eteru-threejs-vfx-recent',[])
 if(!Array.isArray(recent))recent=[]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const pic=k=>'<span class="art">'+(isFilm(state.style)?engraving(k):art(k))+'</span>'
+const themeKey='eteru-vfx-follow-look'
+const actorKey='eteru-vfx-actors'
+const distanceKey='eteru-vfx-range-v2'
+let linkedTheme=load(themeKey,true)
+const filmUI=()=>linkedTheme?isFilm(state.style):true
+const pic=k=>'<span class="art">'+(filmUI()?engraving(k):art(k))+'</span>'
 const btn=(a,html,tip,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+a+'" title="'+esc(tip)+'" aria-label="'+esc(tip)+'" '+attrs+'>'+html+'</button>'
 const ib=(a,i,tip,cls='flat',attrs='')=>btn(a,icon(i),tip,cls,attrs)
 const split='<span class="line"></span>'
@@ -135,19 +149,43 @@ function toast(message){
 }
 const cookingVfx=createCookingVfx()
 const debugGizmos=createDebugGizmos()
-let nodeGraph,debugDrawer,liveBridge,previewActorMode='off',soloContext=null
+const requestedActor=new URLSearchParams(typeof location==='undefined'?'':location.search).get('actor')
+let nodeGraph,debugDrawer,liveBridge,soloContext=null
+let actorsEnabled=requestedActor?requestedActor!=='off':load(actorKey,false)
+const actorParams=new URLSearchParams(typeof location==='undefined'?'':location.search)
+let selectedWeapon=equipmentFor(state).compatible.find(k=>k===actorParams.get('weapon'))||null
+let encounter=scenariosFor(state).find(k=>k===actorParams.get('scenario'))||'auto'
+let combat=null,lastCombat=null
+let practice=null
+let previewActorMode=Object.hasOwn(PREVIEW_MODES,requestedActor)&&requestedActor!=='off'?requestedActor:'auto'
+let actorDistance=Math.max(4,Math.min(24,Number(actorParams.get('distance')||load(distanceKey,DEFAULT_DISTANCE))||DEFAULT_DISTANCE))
+function applyPreviewMode(){
+  stage?.setPreviewActor?.(actorsEnabled?previewActorMode:'off',actorDistance,selectedWeapon,practice?'solo':encounter)
+  if($('#score'))rebuildTrack()
+  nodeGraph?.refresh()
+  syncStudioBar()
+  stage?.invalidate?.()
+}
+async function editDocument(next){
+  const wasPlaying=isPlaying
+  await openDocument(next,{startSec:positionInCycle()})
+  isPlaying=wasPlaying
+  stage.invalidate()
+  syncHud()
+}
 const sequencer=createSequencer({
   onSeek:at=>jumpTo(at),
-  onMutateDoc:next=>openDocument(next),
-  onToggleStateLayer:()=>handle('main')
+  onMutateDoc:editDocument,
+  onToggleStateLayer:(name,isMod)=>handle(isMod?'remove:'+name:'main')
 })
-const timeline=createTimeline({hud,btn,esc,state:()=>state,seek:jumpTo,notify:toast,sequencer,
+const timeline=createTimeline({hud,btn,esc,state:()=>combat?.state??state,seek:at=>combat?combat.seek(at):jumpTo(at),notify:toast,sequencer,
   retime(phaseTiming,at){
     timeline.clear()
     t=at;isPlaying=false
     edit({phaseTiming})
     stage.invalidate()
   },play:at=>{
+  if(combat){combat.seek(at,true);return}
   t=at;now=0;isPlaying=true;stage.invalidate();syncHud()
 }})
 window.addEventListener('resize',()=>timeline.resize())
@@ -160,8 +198,9 @@ nodeGraph=createNodeGraphDrawer({
   getTime:()=>positionInCycle(),
   getDuration:()=>lengthOf(),
   onSeek:at=>jumpTo(at),
-  onMutateDoc:next=>openDocument(next),
-  onToggleStateLayer:()=>handle('main'),
+  getPreviewBinding:()=>stage?.getPreviewBinding?.(),
+  onMutateDoc:editDocument,
+  onToggleStateLayer:(name,isMod)=>handle(isMod?'remove:'+name:'main'),
   onClose:()=>syncStudioBar()
 })
 debugDrawer=createDebugDrawer({
@@ -196,14 +235,12 @@ function creatorLinks(showVersion=false){
 }
 function renderHud(){
   canvas.setAttribute('aria-label',stage.flat?'Simplified 2D preview':'3D preview. Drag to orbit and scroll to zoom.')
-  document.body.classList.toggle('cinematic',isFilm(state.style))
+  document.body.classList.toggle('cinematic',filmUI())
   oldAngle=null
   const toolButtons=Object.entries(tools).map(([k,[i,label,title]])=>
     btn('panel:'+k,pic(i)+'<span>'+label+'</span>',title||label,'','data-tool="'+k+'" aria-controls="editor" aria-expanded="false"')).join('')
   hud.innerHTML='<div class="toolbar">'+
-    '<div class="paper bar libraryBar">'+
-    btn('catalog',pic('book')+'<span class="wordmark">Library</span>','Eteru-ThreeJS-VFX · Effect library (K)','book')+split+
-    '<div id="now"></div>'+ib('random','dice','Random effect (L)','random')+'</div>'+
+    '<div class="wsSlot">'+workspaceNav(inScene()?'scenes':'effects')+'</div>'+sceneLooks()+
     '<nav aria-label="Tools" class="paper bar tools">'+toolButtons+
     '<div class="edits">'+split+ib('undo','undo','Undo (Ctrl+Z)','','id="undo"')+ib('redo','redo','Redo (Ctrl+Y)','','id="redo"')+'</div></nav>'+
     '<div class="paper bar actions">'+
@@ -212,10 +249,9 @@ function renderHud(){
     ib('help','help','About & shortcuts (?)','help')+ib('full',document.fullscreenElement?'exit':'full','Fullscreen (F)','','id="full"')+
     btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export')+'</div></div>'+
     '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
-      '<select id="actorPreview" aria-label="Preview actor">'+
-        '<option value="off">Actor: Off</option><option value="auto">Actor: Auto</option><option value="swordsman">Actor: Sword</option><option value="mage">Actor: Mage</option><option value="guard">Actor: Guard</option>'+
-      '</select>'+split+
-      btn('scenes',icon('layers')+'<span>Scenes</span>','Choreography & Scene Catalog (Shift+S)','proScenesBtn','id="btnDemos"')+split+
+      btn('toggleActor','Actors','Preview choreography','','id="actorToggle" aria-pressed="true"')+
+      btn('context','Context','Choose equipment and motion','','id="actorPreview"')+
+      (manualControlEnabled?btn('practice','Play · WASD','Control the actor with WASD','','id="practiceToggle"'):'')+split+
       btn('drawer:nodes','<span>Nodes</span>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
       btn('nleMode','<span>NLE</span>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
       btn('drawer:debug','<span>Debug</span>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
@@ -225,21 +261,14 @@ function renderHud(){
     '<div class="paper bar" id="soloBanner" hidden></div>'+
     '<div class="paper bar cameraBar"><div id="viewSwitch" role="group" aria-label="Camera mode"></div>'+split+
     ib('out','minus','Zoom out (−)','')+ib('resetView','focus','Reset camera (0)','')+ib('in','plus','Zoom in (+)','')+'</div>'+
+    (manualControlEnabled?'<div id="practiceHud" class="paper bar" hidden><b>WASD</b> Move · <b>Click</b> Attack · <b>Hold</b> Charge <span id="practiceStatus"></span>'+
+    btn('practice','Exit · Esc','Exit practice','action')+'</div>':'')+
     timeline.template()+
     '<div class="paper bar statusBar">'+
     btn('panel:wind',compass()+'<span id="force"></span>','Wind direction and speed','windReadout')+split+
     btn('quality','<span id="qualityLabel">Auto</span>'+icon('chevron'),'Render quality','','id="quality"')+split+
     btn('panel:tech',icon('pulse')+'<span id="metrics">LOD</span>','Performance and refresh rate','','data-tool="tech" aria-controls="editor"')+'</div>'
   timeline.connect()
-  const actorSel=$('#actorPreview')
-  if(actorSel){
-    actorSel.value=previewActorMode
-    actorSel.onchange=e=>{
-      previewActorMode=e.target.value
-      stage?.setPreviewActor?.(previewActorMode)
-      stage?.invalidate?.()
-    }
-  }
   if(!$('#creatorMark')){
     $('#stage').insertAdjacentHTML('beforeend',
       '<aside id="creatorMark" class="creatorLinks" aria-label="Creator and version">'+creatorLinks(true)+'</aside>')
@@ -248,6 +277,28 @@ function renderHud(){
 }
 function syncStudioBar(){
   const bn=$('#btnNodes'),bs=$('#btnSequencer'),bd=$('#btnDebug'),bl=$('#btnLive')
+  const actorSelect=$('#actorPreview')
+  const practiceButton=$('#practiceToggle')
+  if(practiceButton){
+    const type=stage.getPreviewBinding?.()?.profile.action
+    practiceButton.hidden=!!currentDoc||!['melee','archery','cast','summon','throw','ground','movement'].includes(type)
+    practiceButton.setAttribute('aria-pressed',String(!!practice))
+    $('#practiceHud').hidden=!practice
+  }
+  const actorToggle=$('#actorToggle')
+  if(actorToggle){
+    actorToggle.hidden=!!currentDoc||stage.flat===true
+    actorToggle.setAttribute('aria-pressed',String(actorsEnabled))
+    actorToggle.textContent='Actors '+(actorsEnabled?'ON':'OFF')
+  }
+  if(actorSelect){
+    actorSelect.hidden=!!currentDoc||stage.flat===true
+    const plan=stage?.getPreviewBinding?.()
+    const label=plan?(previewActorMode==='auto'?plan.profile.label:PREVIEW_MODES[previewActorMode]):'Context'
+    const weapon=plan?.rig.weapon
+    actorSelect.innerHTML=(weapon?equipmentIcon(weapon):icon('layers'))+'<span>'+esc(label)+'</span>'
+    actorSelect.title=weapon?EQUIPMENT_LABELS[weapon]+' · Choose equipment and motion':'Try with an actor'
+  }
   if(bn)bn.setAttribute('aria-pressed',String(Boolean(nodeGraph?.open)))
   if(bs)bs.setAttribute('aria-pressed',String(Boolean(timeline?.nle&&!timeline?.compact)))
   if(bd)bd.setAttribute('aria-pressed',String(Boolean(debugDrawer?.open)))
@@ -257,31 +308,51 @@ function syncStudioBar(){
   }
 }
 function syncHud(light=false){
+  document.body.classList.toggle('cinematic',filmUI())
+  document.body.dataset.look=linkedTheme?state.style:'cinematic'
+  document.body.classList.toggle('documentView',!!currentDoc)
+  document.body.classList.toggle('sceneView',inScene())
   if(!light){
     const s=state,on=fav.has(s.id)
     const sb=$('#soloBanner')
     if(sb){
       sb.hidden=!soloContext
-      if(soloContext){
+      if(soloContext?.scene){
+        const {scene,start,partLabel}=soloContext
+        sb.innerHTML='<span class="soloTag">Solo</span><span class="soloName">'+esc(partLabel)+'</span>'+
+          btn('sceneEffectsBack',icon('left')+' Scene effects','Return to the list','seg')+
+          btn('playScene:'+scene+':'+start,icon('play')+' In scene','Play with all effects and actors','seg')
+      }else if(soloContext){
         sb.innerHTML='<span class="soloTag">Solo Part</span><span class="soloName" title="'+esc(soloContext.partLabel)+'">'+esc(soloContext.partLabel)+'</span>'+
           btn('soloBack',icon('left')+'<span>Back to #'+soloContext.parentId+'</span>','Return to full preset','seg')+
           btn('soloGraph','⑂ Graph','Return to Component Graph','seg')
       }else sb.innerHTML=''
     }
     const group=$('#viewSwitch')
-    if(group.dataset.key!==s.viewMode){
-      group.dataset.key=s.viewMode
-      group.innerHTML=[['normal','eye','Normal'],['cinema','film','Cinematic']].map(([k,symbol,title])=>
+    const sceneView=inScene()
+    const mode=sceneView?'scenes':'effects'
+    if($('#hud .wsDock').dataset.mode!==mode)$('#hud .wsSlot').innerHTML=workspaceNav(mode)
+    for(const choice of hud.querySelectorAll('[data-scene-look]'))choice.setAttribute('aria-pressed',String(choice.dataset.sceneLook===s.style))
+    const classic=sceneView?stage?.getSceneInstance?.()?.classicActors:undefined
+    const outfits=hud.querySelector('.actorLooks')
+    outfits.hidden=classic===undefined
+    if(!outfits.hidden)for(const button of outfits.querySelectorAll('[data-costume]')){
+      button.setAttribute('aria-pressed',String((button.dataset.costume==='classic')===classic))
+    }
+    const viewKey=s.viewMode+'-'+sceneView
+    if(group.dataset.key!==viewKey){
+      group.dataset.key=viewKey
+      group.innerHTML=[['normal','eye',sceneView?'Side view':'Normal'],['cinema','film','Cinematic']].map(([k,symbol,title])=>
         btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)',s.viewMode===k?'green':'',pressed(s.viewMode===k))).join('')
     }
     const [label,desc]=currentDoc?[currentDoc.raw.name||'Scene',currentDoc.raw.description||currentDoc.raw.level]:names(s)
     const current=currentDoc?label:controlsOf(s).count?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
     const playback=currentDoc?currentDoc.raw.level:(s.shieldMode==='still'?'Static':s.loop?'Loop':'One-shot')
     const info=currentDoc?playback:'#'+pad(s.id)+' · '+playback
-    $('#now').innerHTML=btn('catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' — '+desc,'summary')+
+    $('#now').innerHTML=btn(sceneView?'scenes':'catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' — '+desc,'summary')+
     btn('fav',icon('star',on),on?'Remove from favorites':'Add to favorites','fav',pressed(on))
     rail.sync()
-    $('#shieldHealth').hidden=!controlsOf(s).active?.(s)||s.main===false
+    $('#shieldHealth').hidden=!!currentDoc||!controlsOf(s).active?.(s)||s.main===false||['passive','crowd'].includes(stage.getPreviewBinding?.()?.scenario)
     $('#qualityLabel').textContent=qualityLabels[s.quality]
     $('#speed').innerHTML=num(speed)+'×'+icon('chevron')
     const toggle=$('#toggle')
@@ -306,13 +377,16 @@ function updateCompass(){
 function saveChange(before){
   if(JSON.stringify(before)===JSON.stringify(state))return
   stack.push(before);if(stack.length>64)stack.shift();future=[]
-  persist(stateKey,state)
+  if(!inScene())persist(stateKey,state)
 }
 function refresh(keep=false){
   dirty=false
   if(currentDoc){
-    stage.configureDoc?.(currentDoc.resolved,state)
-    syncHud()
+    const instance=stage.configureDoc?.(currentDoc.resolved,state)
+    if(soloContext?.scene)instance?.isolate?.(soloContext.partLabel.replaceAll(' ','_'))
+    now=0
+    if(document.body.classList.contains('cinematic')!==filmUI())renderHud()
+    else syncHud()
     if(panel&&!keep)renderPanel()
     return
   }
@@ -320,7 +394,7 @@ function refresh(keep=false){
   if(state.shieldMode==='still'){isPlaying=false;t=0}
   if(!state.repeat&&t>=lengthOf()){t=0;isPlaying=true}
   stage.configure(state)
-  if(document.body.classList.contains('cinematic')!==isFilm(state.style))renderHud()
+  if(document.body.classList.contains('cinematic')!==filmUI())renderHud()
   else syncHud()
   if(panel&&!keep)renderPanel()
 }
@@ -360,15 +434,27 @@ async function openDocument(doc,{localLibrary,startSec=0}={}){
   const resolved=await resolveDocument(doc,loadRef,{look:state.style})
   await ensureKinds([...collectDocKinds(resolved)])
   const schedule=resolved.level==='scene'?compileSceneCore(resolved):null
+  if(practice)endPractice()
+  if(resolved.level==='scene'){
+    if(!inScene()){
+      effectSession=snapshot()
+      panel=''
+      nodeGraph.setOpen(false);debugDrawer.setOpen(false)
+    }
+    if(currentDoc?.raw.name!==doc.name){stack=[];future=[]}
+    soloContext=null
+  }
+  if((!currentDoc||resolved.level==='scene')&&rail.visible)rail.toggle(false)
   currentDoc={raw:structuredClone(doc),resolved,schedule}
-  state={...state,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
+  state={...state,rate:1,energy:1,phaseTiming:null,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
     duration:resolved.duration??6,loop:Boolean(resolved.loop),repeat:Boolean(resolved.loop),
-    colors:resolved.palette??state.colors,viewMode:resolved.level==='scene'?'cinema':state.viewMode}
+    colors:resolved.palette??state.colors,viewMode:resolved.level==='scene'?(['normal','side'].includes(actorParams.get('view'))?'normal':'cinema'):state.viewMode}
   stage.configureDoc?.(resolved,state)
   debugGizmos.setDocument(resolved,schedule,state)
   sequencer.setData({doc:currentDoc,schedule,state,duration:lengthOf()})
   if(resolved.level==='scene'||resolved.level==='composition')timeline.setNle(true)
 
+  timeline.clear()
   const wantsPrewarm=resolved.level==='scene'&&stage?.prewarm&&typeof stage.getRendererInfo==='function'
   if(wantsPrewarm){
     isPlaying=false
@@ -377,11 +463,16 @@ async function openDocument(doc,{localLibrary,startSec=0}={}){
       loader.hidden=false
       loader.innerHTML='<i></i><b>'+esc(resolved.name||'Scene')+'</b><span>Buffering shaders & GPU effects…</span><progress id="prewarmBar" max="100" value="8"></progress>'
     }
-    await stage.prewarm(pct=>{
-      const bar=$('#prewarmBar')
-      if(bar)bar.value=Math.max(5,Math.min(100,Math.round(pct*100)))
-    })
-    if(loader)loader.hidden=true
+    warming=true
+    try{
+      await stage.prewarm(pct=>{
+        const bar=$('#prewarmBar')
+        if(bar)bar.value=Math.max(5,Math.min(100,Math.round(pct*100)))
+      })
+    }finally{
+      warming=false
+      if(loader)loader.hidden=true
+    }
   }
 
   t=startSec>0?Math.min(lengthOf()-.000015,startSec):0
@@ -394,14 +485,28 @@ async function openDocument(doc,{localLibrary,startSec=0}={}){
 function edit(patch,keep=false){
   const before=state
   state=patch.id?patch:{...state,...patch}
-  state.duration=durationFor(state)
+  state.duration=currentDoc?.resolved?.duration??durationFor(state)
   if(state.phaseTiming&&!validTiming(state.phaseTiming,authoredScore(state)))state.phaseTiming=null
   saveChange(before);refresh(keep)
 }
-let pickSeq=0
+let pickSeq=0,warming=false
 function applySelected(id,keepVariant=false,fromRail=false){
+  if(practice)endPractice()
+  if(inScene()&&effectSession){
+    sceneSession=snapshot()
+    ;({state,stack,future}=effectSession)
+    timeline.setNle(effectSession.nle)
+    effectSession=null
+  }
+  const lastMode=previewActorMode
   currentDoc=null
   timeline.clear()
+  if(id!==state.id){
+    if(!scenariosFor(byId.get(id)).includes(encounter))encounter='auto'
+    if(!(previewActorMode==='sumi'&&id===idOfKey('classic:katana-draw'))&&!compatibleModes(byId.get(id)).includes(previewActorMode))previewActorMode='auto'
+    if(!equipmentFor(byId.get(id)).compatible.includes(selectedWeapon))selectedWeapon=null
+    stage.setPreviewActor?.('off')
+  }
   const next=defaultState(id)
   sceneParams.forEach(k=>next[k]=state[k])
   if(keepVariant){
@@ -417,6 +522,7 @@ function applySelected(id,keepVariant=false,fromRail=false){
   if(!fromRail&&(controlsOf(next).panel||next.shieldMode||keepVariant))panel='params'
   if(next.shieldMode==='still')isPlaying=false
   edit(next);stage.invalidate()
+  if(actorsEnabled||lastMode!==previewActorMode)applyPreviewMode()
   debugGizmos.setDocument(null,null,state)
   sequencer.setData({doc:null,schedule:null,state,duration:lengthOf()})
   nodeGraph.refresh();debugDrawer.refresh()
@@ -433,7 +539,8 @@ function undo(redo=false){
   const from=redo?future:stack,to=redo?stack:future
   if(!from.length)return
   to.push(state);state=from.pop()
-  persist(stateKey,state);refresh()
+  if(!inScene())persist(stateKey,state)
+  refresh()
 }
 function display(key){
   const v=state[key],unit=numberFields[key][4]
@@ -464,10 +571,13 @@ function renderPanel(){
   let body=''
   if(panel==='tech')body=performancePanel()
   if(panel==='camera')body=cameraPanel(s,{range,optionsList,btn,icon,audio:sound.enabled})
-  if(panel==='params')body=specific(s,{range,optionsList,volleyOptions})+
+  if(panel==='params')body=(!currentDoc&&actorsEnabled&&stage.getPreviewBinding?.()?
+    section('choreography','Choreography',actionPicker(s,previewActorMode,selectedWeapon,actorDistance,esc,encounter,true)):'')+
+    specific(s,{range,optionsList,volleyOptions})+
     paramsContent(s,{range,optionsList,btn,icon,esc,undoRedo:[ib('undo','undo','Undo','flat',stack.length?'':'disabled'),ib('redo','redo','Redo','flat',future.length?'':'disabled')]})
-  if(panel==='style')body=styleOptions(s,{btn,icon,range,choose,modes,section,pic,cadence:cadencePicker(s,optionsList)})
-  if(panel==='colors')body=colorControls()+'<div class="swatches">'+s.colors.map((c,i)=>'<label><input type="color" data-color="'+i+'" value="'+c+'">'+['Shadow','Midtone','Highlight'][i]+'</label>').join('')+'</div><p>Preset palettes</p><div class="grid">'+palettes.map((p,i)=>btn('palette:'+i,p.map(c=>'<span style="background:'+c+'"></span>').join(''),['Fire','Ice','Arcane','Nature','Rose','Ash'][i],'palette-choice')).join('')+'</div>'
+  if(panel==='style')body=btn('linkTheme','Match interface to style · '+(linkedTheme?'ON':'OFF'),'Match interface to style','action themeSwitch',pressed(linkedTheme))+
+    styleOptions(s,{btn,icon,range,choose,modes,section,pic,cadence:cadencePicker(s,optionsList)})
+  if(panel==='colors')body=paletteMarkup(s.colors,undefined,editorPalette.mode)
   if(panel==='wind')body=['wind','direction','gusts'].map(range).join('')+'<div class="grid">'+Object.entries({'0':'Calm','2.4':'Breeze','7':'Gale','15':'Storm'}).sort((a,b)=>a[0]-b[0]).map(([k,v])=>btn('air:'+k,v,v,'seg'+(s.wind===+k?' active':''))).join('')+'</div>'
   if(panel==='scene')body=section('sky','Background and lighting',choose('mood',skies)+(s.mood!=='none'?layer('Ground platform','stones',s.platform,'platform'):''))+
     btn('panel:tech',icon('grid')+'Performance · LOD · Hz','LOD','action')+btn('hide',icon('eye')+'Hide interface','Hide interface (H)','action')
@@ -507,11 +617,11 @@ function closePop(){pop='';menu.replaceChildren()}
 function showPhases(){
   if(pop==='phases'){closePop();return}
   pop='phases'
-  const span=lengthOf(),marks=activeMarks,takes=shotList(state)
+  const span=lengthOf(),marks=activeMarks,takes=currentDoc?[]:shotList(state)
   menu.innerHTML='<div class="paper menu phases"><div class="phaseHead"><b>Timeline</b><span>'+timecode(span)+'</span></div>'+
     marks.map(([v,label],i)=>btn('jump:'+i,'<span>'+esc(label)+'</span><b>'+markTime(span*v)+' – '+timecode(span*(marks[i+1]?.[0]??1))+'</b>',label,'flat'+(i===lastPhase?' on':''))).join('')+
     (takes.length?'<div class="phaseHead"><b>Shots</b></div>'+takes.map(([a,label],i)=>btn('take:'+i,'<span>'+esc(label)+'</span><b>'+timecode(onRoll(state,cameraCue(state,a))*span)+'</b>',label,'flat')).join(''):'')+
-    (contacts(state).length?'<div class="hitList">'+contacts(state).map((e,i)=>btn('contact:'+i,'<span>'+eventLabel(e)+'</span><b>'+timecode(displayedCue(state,e.at,poseRate(state))*span)+'</b>',eventLabel(e),'flat')).join('')+'</div>':'')+
+    (!currentDoc&&contacts(state).length?'<div class="hitList">'+contacts(state).map((e,i)=>btn('contact:'+i,'<span>'+eventLabel(e)+'</span><b>'+timecode(displayedCue(state,e.at,poseRate(state))*span)+'</b>',eventLabel(e),'flat')).join('')+'</div>':'')+
     '<div class="row">'+btn('frameBack',icon('left')+'Frame','Previous frame','flat')+btn('frameNext','Frame'+icon('right'),'Next frame','flat')+'</div></div>'
   const el=menu.firstElementChild,box=$('#phaseName').getBoundingClientRect()
   el.style.left=Math.max(9,Math.min(innerWidth-el.offsetWidth-9,box.x+box.width/2-el.offsetWidth/2))+'px'
@@ -522,7 +632,7 @@ function openPop(name){
   pop=name
   const speedOptions=[.1,.25,.5,1,1.5,2].map(n=>[n,num(n)+'×'])
   const options=name==='speed'?speedOptions:Object.entries(qualityLabels)
-  const current=name==='speed'?speed:state.quality
+  const current=name==='speed'?(combat?.speed??speed):state.quality
   menu.innerHTML='<div class="menu paper">'+options.map(([k,label])=>btn('pick:'+name+':'+k,label+tick(k,current),label,'flat'+(k===current?' on':''),pressed(k===current))).join('')+'</div>'
   const el=menu.firstElementChild,rect=$('#'+name).getBoundingClientRect()
   el.style.left=Math.min(window.innerWidth-el.offsetWidth-12,Math.max(12,rect.x+rect.width/2-el.offsetWidth/2))+'px'
@@ -530,12 +640,13 @@ function openPop(name){
 }
 function showModal(type,title,image,html){
   sound.stop()
+  $('#notice').hidden=true
   if(!modal)previousFocus=document.activeElement
   closePop()
   modal=type
   curtain.hidden=false
   dialog.className='paper '+type
-  dialog.innerHTML='<header>'+pic(image)+'<h2 id="modalName">'+title+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
+  dialog.innerHTML='<header>'+(type==='workspaces'?'':pic(image))+'<h2 id="modalName">'+title+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
   dialog.scrollTop=0
   $('#dialog button')?.focus({preventScroll:true})
 }
@@ -545,26 +656,27 @@ function closeModal(){
   previousFocus?.focus?.({preventScroll:true})
 }
 registerSections(editor)
-const getCurrent=()=>({state,fav,recent})
-const rail=createRail({root:$('#rail'),getCurrent,esc,btn,select:id=>selectEffect(id,false,true),icon})
+const getCurrent=()=>({state:currentDoc?{...state,id:null}:state,fav,recent})
+const rail=createRail({root:$('#rail'),getCurrent,esc,btn,select:(id,gear)=>gear?startContext(id,true,'auto',gear):selectEffect(id,false,true),icon})
 const media=delivery({btn,icon,esc,showModal,dialog})
 const jsIndex=createJsIndex({dialog,btn,showModal,getCurrent,esc,icon,toast})
 const frames3d=createGallery({dialog,btn,showModal,esc})
 const library=createLibrary({dialog,btn,showModal,getCurrent:()=>({state,fav,recent}),esc,artFor})
+const sceneEffects=createSceneEffects({dialog,showModal,esc})
 const markTime=x=>Number(x).toFixed(2)
 const frameStep=()=>Number(state.cadence)>0?1/(Number(state.cadence)*state.rate*state.energy):state.cadence==='auto'&&state.style==='toon'?1/(15*state.rate*state.energy):1/(state.hz||60)
-const lengthOf=(s=state)=>s.duration/(s.energy*s.rate)
+const lengthOf=(s=state)=>(s===state&&!currentDoc&&actorsEnabled?stage?.getPreviewBinding?.()?.previewDuration??s.duration:s.duration)/(s.energy*s.rate)
 const positionInCycle=()=>state.repeat?t%lengthOf():Math.min(lengthOf(),t)
 let activeMarks=[],lastReadout=0,lastPhase=-1,frames=0,elapsedMS=0,shownFPS=0
 function rebuildTrack(){
-  activeMarks=timeline.rebuild(state,lengthOf())
+  activeMarks=timeline.rebuild(state,lengthOf(),currentDoc?.raw)
   sequencer.setData({doc:currentDoc,schedule:currentDoc?.schedule,state,duration:lengthOf()})
   debugGizmos.setDocument(currentDoc?.resolved??currentDoc?.raw,currentDoc?.schedule,state)
   updateTrack()
 }
 function updateTrack(){
   const current=positionInCycle(),span=lengthOf()
-  if(controlsOf(state).status)shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
+  if(controlsOf(state).status&&!$('#shieldHealth').hidden)shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
   lastPhase=activeMarks.findLastIndex(([p])=>p<=current/span)
   timeline.sync(state,current,span,isPlaying)
   nodeGraph.sync()
@@ -580,47 +692,12 @@ function optionsList(map,selected){
 }
 function volleyOptions(){
   if(!controlsOf(state).panel)return ''
-  return shotControls(state,{range,optionsList,btn,icon,span:lengthOf()})
+  return shotControls(state,{range,btn,span:lengthOf(),encounter:actorsEnabled&&!currentDoc?encounter:'solo'})
 }
-let harmony='analog'
-const harmonies={analog:'Analogous',complement:'Complementary',triad:'Triad',split:'Split complementary',mono:'Monochromatic'}
-function wheelPins(){
-  return state.colors.map((c,i)=>'<i style="--spin:'+hueOf(c)+'deg;--shade:'+c+';--radius:'+(i===0?36:i===1?52:24)+'px"></i>').join('')
-}
-function applyHue(angle){
-  if(!dragStart)dragStart=state
-  state={...state,colors:harmonize(angle,harmony)}
-  $('#pins').innerHTML=wheelPins()
-  $('#angle').value=angle
-  $('#angleText').textContent=angle+'°'
-  $('.gradientLine').style.background='linear-gradient(to right,'+state.colors.join(',')+')'
-  editor.querySelectorAll('[data-color]').forEach((el,i)=>el.value=state.colors[i])
-  dirty=true
-}
-function colorControls(){
-  const angle=hueOf(state.colors[1])
-  return '<div class="harmony"><div id="wheel" style="background:'+colorWheel+'"><div id="pins">'+wheelPins()+'</div></div>'+
-    '<div class="stack"><b>Harmony</b><select id="chord" aria-label="Harmony">'+optionsList(harmonies,harmony)+'</select>'+
-    '<label class="row between" for="angle">Hue<output id="angleText">'+angle+'°</output></label><input id="angle" type="range" min="0" max="359" value="'+angle+'"></div></div>'+
-    '<div class="gradientLine" style="background:linear-gradient(to right,'+state.colors.join(',')+')"></div>'
-}
-let wheelPointer=-1
-function wheelEvent(e){
-  const bounds=$('#wheel').getBoundingClientRect()
-  const x=e.clientX-bounds.x-bounds.width/2,y=e.clientY-bounds.y-bounds.height/2
-  applyHue(Math.round(Math.atan2(x,-y)*180/Math.PI+360)%360)
-}
-editor.addEventListener('pointerdown',e=>{
-  const wheel=e.target.closest('#wheel')
-  if(!wheel)return
-  e.preventDefault();wheel.setPointerCapture(e.pointerId)
-  wheelPointer=e.pointerId;wheelEvent(e)
-})
-editor.addEventListener('pointermove',e=>{if(e.pointerId===wheelPointer)wheelEvent(e)})
-for(const event of ['pointerup','pointercancel','lostpointercapture'])editor.addEventListener(event,e=>{
-  if(e.pointerId!==wheelPointer)return
-  wheelPointer=-1
-  if(dragStart){saveChange(dragStart);dragStart=null;refresh(true)}
+const editorPalette=bindPalette(editor,{
+  read:()=>state.colors,
+  preview(colors){state={...state,colors};dirty=true},
+  commit(colors){saveChange({...state,colors});refresh(true)}
 })
 function stats(){
   const d=stage.stats?.()
@@ -683,7 +760,7 @@ function help(){
       '<div class="aboutHero">'+
         '<div class="aboutBrand">'+
           '<h3>Eteru-ThreeJS-VFX <span class="aboutVer">v'+version+'</span></h3>'+
-          '<p>Procedural VFX generator for Three.js r180 and WebGL 2. Choose from 4,804 presets across 59 categories and 14 elemental schools.</p>'+
+          '<p>Procedural VFX generator for Three.js r187 and WebGL 2. Open Combat Studio to build attacks or browse the effect library by use.</p>'+
         '</div>'+
         '<div class="creatorLinks">'+creatorLinks()+'</div>'+
       '</div>'+
@@ -729,7 +806,12 @@ function exporting(){
 }
 async function exportFile(k){
   if(working)return
-  if(k==='ports'||k==='gif'){media.setup(k,state,timeline.selection,stage.flat);return}
+  if(k==='ports'||k==='gif'){
+    const name=currentDoc?.raw.name||'Composition'
+    const doc=currentDoc?{name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,70)}:null
+    media.setup(k,combat?.state??state,timeline.selection,stage.flat,k==='gif'?(combat?.capture??doc):null)
+    return
+  }
   working=true
   const wasPlaying=isPlaying,wasTime=t,wasSpeed=speed
   try{
@@ -779,7 +861,62 @@ async function fullscreen(){
   }catch{toast('Fullscreen mode is unavailable in this view.')}
 }
 document.addEventListener('fullscreenchange',()=>$('#full').innerHTML=icon(document.fullscreenElement?'exit':'full'))
+const inScene=()=>currentDoc?.resolved?.level==='scene'
+const currentSceneId=()=>inScene()?SCENES.find(sc=>sc.name===currentDoc.raw.name)?.id:null
+let effectSession=null,sceneSession=null,combatLook=null
+
+function snapshot(){
+  return {state,currentDoc,t,isPlaying,stack,future,soloContext,nle:timeline.nle,range:timeline.range,rail:rail.visible,panel}
+}
+function restoreSession(session){
+  ;({state,currentDoc,t,isPlaying,stack,future,soloContext,panel}=session)
+  now=0
+  timeline.clear()
+  if(currentDoc){
+    const instance=stage.configureDoc(currentDoc.resolved,state)
+    if(soloContext?.scene){
+      const region=instance?.isolate?.(soloContext.partLabel.replaceAll(' ','_'))
+      if(region)timeline.loopWindow(region)
+    }
+  }else{
+    stage.configure(state)
+    applyPreviewMode()
+  }
+  if(rail.visible!==session.rail)rail.toggle(session.rail)
+  if(session.range)timeline.loopWindow(session.range)
+  timeline.setNle(session.nle)
+  stage.invalidate()
+  if(document.body.classList.contains('cinematic')!==filmUI())renderHud()
+  else syncHud()
+  renderPanel()
+  nodeGraph.refresh();debugDrawer.refresh()
+}
+function switchWorkspace(key,home=false){
+  if(warming)return
+  $('#notice').hidden=true
+  if(combat){
+    if(key!=='context')combat.close(key)
+    return
+  }
+  closeModal();closePop()
+  if(key==='context'){launchCombat();return}
+  nodeGraph.setOpen(false);debugDrawer.setOpen(false)
+  if(key==='scenes'){
+    if(home||(!inScene()&&!sceneSession)){openSceneCatalog();return}
+    if(!inScene()){effectSession=snapshot();restoreSession(sceneSession)}
+    return
+  }
+  if(inScene()&&effectSession){
+    sceneSession=snapshot()
+    restoreSession(effectSession)
+    effectSession=null
+  }else if(home&&!currentDoc){
+    if(actorsEnabled)activateContext(false)
+    if(innerWidth>=1050)rail.toggle(true)
+  }
+}
 const sceneCatalog=createSceneCatalog({
+  current:currentSceneId,play:playCatalogScene,
   dialog,
   showModal,
   esc,
@@ -835,36 +972,121 @@ async function inspectSoloPart(presetId,partId){
   await openDocument(built.doc)
   toast('Solo component: '+built.label)
 }
-async function playCatalogScene(sceneId,startSec=0,toolAction=null){
-  const entry=SCENE_BY_ID[sceneId]??SCENES[0]
+async function playCatalogScene(sceneId,startSec=0,toolAction=null,solo=null){
+  const entry=SCENE_BY_ID[sceneId]
   if(!entry)return
   try{
-    soloContext=null
     closeModal()
     const alreadyOpen=currentDoc?.resolved?.level==='scene'&&currentDoc.raw?.name===entry.name
-    const seekAt=Number(startSec)||0
-    if(!alreadyOpen){
-      const res=await fetch('./'+entry.file,{cache:'no-store'})
-      if(!res.ok)throw Error('HTTP '+res.status)
-      const doc=await res.json()
-      await openDocument(doc,{startSec:seekAt})
-    }else if(seekAt>0){
-      t=Math.min(lengthOf()-.000015,seekAt)
-      stage.invalidate();syncHud()
+    if(!alreadyOpen&&!await openDocument(await readScene(entry),{startSec}))return
+    const instance=stage.getSceneInstance?.()
+    const at=instance?.isolate?.(solo)
+    const seekAt=at?at[0]*lengthOf():Number(startSec)||0
+    const previousView=soloContext?.previousView??state.viewMode
+    if(at||soloContext?.scene){
+      state={...state,viewMode:at?'cinema':soloContext?.previousView??'cinema'}
+      stage.setSceneView?.(state.viewMode)
     }
+    soloContext=at?{scene:sceneId,partLabel:solo.replaceAll('_',' '),start:seekAt,previousView}:null
+    timeline.clear()
+    if(at)timeline.loopWindow(at)
+    t=Math.min(lengthOf()-.000015,seekAt)
     isPlaying=true;now=0
+    stage.invalidate();syncHud()
     if(toolAction==='nodes'){nodeGraph.setOpen(true);debugDrawer.setOpen(false)}
-    if(toolAction==='nle'){timeline.setNle(true)}
+    if(toolAction==='nle')timeline.setNle(true)
     syncStudioBar()
-    toast(seekAt>0?`${entry.name} @ ${seekAt.toFixed(1)}s`:`Loaded ${entry.name}`)
   }catch(err){
     toast('Could not load scene '+entry.name+': '+(err?.message||'error'))
   }
 }
+function launchCombat(initial=lastCombat){
+  if(!stage?.configureCombat){toast('Combat studio requires WebGL 2');return}
+  if(combat)return
+  closeModal()
+  closePop()
+  if(practice)endPractice()
+  nodeGraph.setOpen(false)
+  debugDrawer.setOpen(false)
+  sound.stop()
+  combat=startCombat({stage,base:combatLook??state,initial,toast,timeline,fullscreen,linkedTheme,onClose(config,destination,look){
+    closePop()
+    lastCombat=config;combatLook=look;combat=null;now=0
+    if((destination==='effects'&&inScene()&&effectSession)||(destination==='scenes'&&!inScene()&&sceneSession)){
+      switchWorkspace(destination)
+      return
+    }
+    if(currentDoc){
+      const instance=stage.configureDoc(currentDoc.resolved,state)
+      if(soloContext?.scene)instance.isolate?.(soloContext.partLabel.replaceAll(' ','_'))
+    }else stage.configure(state)
+    stage.invalidate()
+    syncHud()
+    if(destination)switchWorkspace(destination)
+    else openWorkspaces()
+  }})
+}
+function openWorkspaces(){
+  showModal('workspaces',studioLogo(),'layers',workspaceHome())
+  dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
+}
+function openContext(){
+  showModal('context','Context + VFX','layers',actionPicker(state,previewActorMode,selectedWeapon,actorDistance,esc,encounter))
+}
+function activateContext(enabled){
+  actorsEnabled=enabled
+  persist(actorKey,enabled)
+  applyPreviewMode()
+}
+function startContext(id,enabled,mode='auto',weapon=null){
+  encounter='auto'
+  closeModal()
+  actorsEnabled=enabled
+  persist(actorKey,enabled)
+  selectedWeapon=weapon
+  previewActorMode=mode
+  if(!enabled)stage.setPreviewActor?.('off')
+  selectEffect(id,false,true)
+}
+function endPractice(){
+  if(!practice)return
+  const {railVisible,priorTime,priorPlaying,priorActors}=practice
+  practice.cancel()
+  practice=null
+  document.body.classList.remove('practicing')
+  stage.setPractice(null)
+  actorsEnabled=priorActors
+  applyPreviewMode()
+  rail.toggle(railVisible)
+  t=priorTime;isPlaying=priorPlaying;now=0
+  syncHud()
+}
+function startPractice(){
+  if(!manualControlEnabled||currentDoc||!stage.setPractice)return
+  closeModal()
+  practice=Object.assign(practiceInput(),{railVisible:rail.visible,priorTime:t,priorPlaying:isPlaying,priorActors:actorsEnabled})
+  actorsEnabled=true
+  applyPreviewMode()
+  if(!stage.getPreviewBinding()){endPractice();return}
+  rail.toggle(false);panel='';renderPanel()
+  document.body.classList.add('practicing')
+  stage.setPractice(practice.frame)
+  t=0;now=0;isPlaying=false
+  syncHud()
+}
 function handle(action){
   if(working)return
+  if(action.startsWith('switch:')){switchWorkspace(action.split(':')[1]);return}
   const parts=action.split(':')
   const a=parts[0],k=parts[1],v=parts.slice(2).join(':'),rest=parts.slice(1).join(':')
+  if(combat&&!modal&&action!=='save:gif'){
+    if(a==='speed'){openPop(a);return}
+    closePop()
+    combat.action(a,k,v)
+    return
+  }
+  if(practice&&a!=='practice')endPractice()
+  if(a==='practice'){if(practice)endPractice();else startPractice();return}
   if(pop&&!['speed','quality','phases','frameBack','frameNext','demos'].includes(a))closePop()
   if(state.shieldMode==='still'&&(a==='toggle'||a==='restart')){
     t=0;isPlaying=true
@@ -875,11 +1097,74 @@ function handle(action){
     case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'nleMode':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
       timeline.action(a);stage.invalidate();syncStudioBar();break
     case 'scenes':case 'demos':openSceneCatalog();break
-    case 'scCat':case 'scSelect':case 'scFav':case 'scReset':sceneCatalog.action(a,k);break
+    case 'scCat':case 'scTheme':case 'scSaved':case 'scRandom':case 'scSelect':case 'scFav':case 'scReset':sceneCatalog.action(a,k);break
     case 'playScene':playCatalogScene(k,Number(v||0));break
     case 'sceneTool':playCatalogScene(k,0,v);break
+    case 'sceneEffects':sceneEffects.open(k||'',modal==='scenes'?'':modal==='catalog'?$('#query')?.value:$('#railQuery')?.value);break
+    case 'sceneEffectsBack':sceneEffects.open();break
+    case 'sceneSolo':playCatalogScene(k,0,null,v);break
     case 'shareDoc':closeModal();closePop();shareCurrentDoc();break
     case 'livePop':closeModal();closePop();liveBridge.openPopover(true);break
+    case 'combat':launchCombat();break
+    case 'home':openWorkspaces();break
+    case 'workspace':switchWorkspace(k,true);break
+    case 'context':openContext();break
+    case 'tryFx':startContext(+k,v!=='off','auto',v==='off'?null:v);break
+    case 'motion':case 'equip':case 'encounter':case 'distance':{
+      if(a==='motion'){
+        if(!Object.hasOwn(PREVIEW_MODES,k))break
+        if(k==='sumi')selectedWeapon='katana'
+        if(k==='actor')encounter='solo'
+        previewActorMode=k==='off'?'auto':k
+      }else if(a==='encounter'){
+        if(!scenariosFor(state).includes(k))break
+        encounter=k
+        if(previewActorMode==='actor'&&k!=='solo')previewActorMode='auto'
+      }else if(a==='equip'){
+        if(!equipmentFor(state).compatible.includes(k))break
+        selectedWeapon=k
+        if(previewActorMode==='sumi')previewActorMode='auto'
+      }else{
+        actorDistance=Number(k)
+        persist(distanceKey,actorDistance)
+      }
+      closeModal()
+      activateContext(k!=='off')
+      if(panel==='params')renderPanel()
+      t=0;now=0;isPlaying=true
+      syncHud()
+      break
+    }
+    case 'volley':{
+      const controls=controlsOf(state)
+      if(k==='pattern'?!Object.hasOwn(controls.patterns??{},v):!controls.options?.[k]?.includes(v))break
+      const patch={[k]:v}
+      const barrier=k==='target'&&v!=='none'
+      if(barrier&&state.aim==='formation')patch.aim='focus'
+      if(k==='arrow'&&v!=='native'&&state.pattern==='line'&&state.count===1)patch.pattern='bow'
+      const next={...state,...patch}
+      const solo=barrier&&(encounter==='crowd'||encounter==='passive')
+      if(solo)encounter='solo'
+      const weaponChanged=selectedWeapon&&!equipmentFor(next).compatible.includes(selectedWeapon)
+      const modeChanged=!compatibleModes(next).includes(previewActorMode)
+      if(weaponChanged)selectedWeapon=null
+      if(modeChanged)previewActorMode='auto'
+      if(solo||weaponChanged||modeChanged)applyPreviewMode()
+      edit(patch)
+      editor.querySelector('[data-act="'+action+'"]')?.focus({preventScroll:true})
+      break
+    }
+    case 'payload':edit({payload:k});break
+    case 'toggleActor':
+      activateContext(!actorsEnabled)
+      if(panel==='params')renderPanel()
+      break
+    case 'linkTheme':
+      linkedTheme=!linkedTheme
+      persist(themeKey,linkedTheme)
+      renderHud()
+      renderPanel()
+      break
     case 'liveToggle':{
       const on=liveBridge.toggle()
       syncStudioBar()
@@ -899,8 +1184,24 @@ function handle(action){
       }).catch(()=>toast('Sound is unavailable in this view.'))
       break
     }
+    case 'actorCostume':{
+      const scene=stage.getSceneInstance?.()
+      if(scene?.classicActors===undefined||!inScene())break
+      const classic=k==='classic'
+      scene.setClassicActors(classic)
+      for(const doc of [currentDoc.raw,currentDoc.resolved])doc.stage.params.classicActors=classic
+      stage.invalidate()
+      syncHud()
+      break
+    }
     case 'view':{
       const mode=k||(state.viewMode==='normal'?'cinema':'normal')
+      if(currentDoc?.resolved?.level==='scene'&&stage.setSceneView){
+        state={...state,viewMode:mode}
+        stage.setSceneView(mode);syncHud()
+        if(panel==='camera')renderPanel()
+        break
+      }
       if(mode!==state.viewMode){
         if(!state.repeat&&t>=lengthOf()){t=0;isPlaying=true}
         edit({viewMode:mode,...(mode==='cinema'&&state.shot==='fixed'?{shot:'auto'}:{})})
@@ -922,7 +1223,7 @@ function handle(action){
       }
       break
     }
-    case 'catalog':library.catalog();break
+    case 'catalog':if(inScene())openSceneCatalog();else library.catalog();break
     case 'jsIndex':jsIndex.open();break
     case 'railToggle':
       rail.toggle()
@@ -945,7 +1246,10 @@ function handle(action){
       if(!event)break
       jumpTo(displayedCue(state,event.at,rate)*lengthOf()+.00001);break
     }
-    case 'random':selectEffect(nextID(state.id,1+Math.floor(Math.random()*(cards.length-1))));break
+    case 'random':
+      if(inScene())sceneCatalog.random()
+      else selectEffect(nextID(state.id,1+Math.floor(Math.random()*(cards.length-1))))
+      break
     case 'browse':case 'life':case 'series':case 'clearFilters':case 'filters':
     case 'libView':case 'libExpandFam':case 'libExpandPart':case 'libExpandVars':case 'libFocus':case 'libMore':
       library.action(a,k,v,rest);break
@@ -956,6 +1260,7 @@ function handle(action){
     case 'phases':showPhases();break
     case 'frameNext':case 'frameBack':jumpTo(positionInCycle()+(a==='frameNext'?1:-1)*frameStep());break
     case 'jump':{
+      if(currentDoc){jumpTo(activeMarks[+k][0]*lengthOf());break}
       const cue=inSource(state,activeMarks[+k][0])
       jumpTo(displayedCue(state,cue,poseRate(state))*lengthOf()+.000001);break
     }
@@ -989,10 +1294,10 @@ function handle(action){
     case 'save':exportFile(k);break
     case 'bake':{
       working=true
-      media.bake(state,stage).then(saved=>{
+      media.bake(combat?.state??state,stage).then(saved=>{
         working=false;closeModal();now=0
         toast(saved?'Export ready':'Export cancelled')
-      }).catch(e=>{working=false;console.error(e);exporting();toast('Export error · '+e.message)})
+      }).catch(e=>{working=false;console.error(e);closeModal();toast('Export error · '+e.message)})
       break
     }
     case 'close':closeModal();break
@@ -1009,10 +1314,12 @@ function handle(action){
     case 'resetView':stage.reset();break
     case 'in':stage.magnify(.84);break
     case 'out':stage.magnify(1/.84);break
-    case 'set':edit(k==='style'?applyLook(state,v):k==='shot'?{shot:v,viewMode:v==='fixed'?'normal':'cinema'}:{[k]:v});break
+    case 'set':
+      if(k==='style'&&v===state.style)break
+      edit(k==='style'?applyLook(state,v):k==='shot'?{shot:v,viewMode:v==='fixed'?'normal':'cinema'}:{[k]:v})
+      break
     case 'seed':t=0;isPlaying=true;edit({seed:Math.floor(Math.random()*999999)+1});break
     case 'air':edit({wind:+k});break
-    case 'palette':edit({colors:[...palettes[+k]]});break
     case 'platform':edit({platform:!state.platform});break
     case 'main':if(state.mods.length)edit({main:!state.main});else toast('Add a second layer before hiding the main layer.');break
     case 'remove':edit({mods:state.mods.filter(m=>m!==k),main:state.mods.length===1||state.main});break
@@ -1032,13 +1339,7 @@ document.addEventListener('pointerdown',e=>{
   if(!menu.contains(e.target)&&!e.target.closest('#quality,#speed,#phaseName,#btnDemos'))closePop()
 })
 editor.addEventListener('input',e=>{
-  const el=e.target,{key,color}=el.dataset
-  if(controlsOf(state).options?.[el.id]?.includes?.(el.value)){
-    const patch={[el.id]:el.value}
-    if(el.id==='target'&&el.value!=='none'&&state.aim==='formation')patch.aim='focus'
-    if(el.id==='arrow'&&el.value!=='native'&&state.pattern==='line'&&state.count===1)patch.pattern='bow'
-    edit(patch);return
-  }
+  const el=e.target,{key}=el.dataset
   if(el.id==='shieldMode'){
     timeline.clear()
     const mode=el.value
@@ -1063,12 +1364,7 @@ editor.addEventListener('input',e=>{
   if(el.id==='weapon'){selectEffect(1000+Number(el.value)*10+Math.min(10,state.count),true);return}
   if(el.id==='variant'&&variations(state).some(e=>e.id===Number(el.value))){selectEffect(Number(el.value),true);return}
   if(el.id==='finish'||el.id==='realm'){edit({[el.id]:Number(el.value)});return}
-  if(el.id==='formation'){edit({pattern:el.value});return}
-  if(el.id==='angle'||el.id==='chord'){
-    if(el.id==='chord')harmony=el.value
-    applyHue(Number($('#angle').value));return
-  }
-  if(!key&&color===undefined)return
+  if(!key)return
   if(!dragStart)dragStart=state
   if(key){
     const value=Number(el.value)
@@ -1080,11 +1376,6 @@ editor.addEventListener('input',e=>{
     if(key==='rate'&&state.cine)editor.querySelectorAll('[data-cue]').forEach(n=>n.textContent=timecode(lengthOf()*onRoll(state,state.cine[n.dataset.cue])))
     if($('.volleyBox .between span'))$('.volleyBox .between span').textContent=timecode(lengthOf())
     syncHud(true)
-  }else{
-    const colors=state.colors.slice();colors[color]=el.value;state={...state,colors}
-    $('#pins').innerHTML=wheelPins()
-    $('.gradientLine').style.background='linear-gradient(to right,'+state.colors.join(',')+')'
-    $('#angle').value=hueOf(colors[1]);$('#angleText').textContent=$('#angle').value+'°'
   }
   dirty=true
 })
@@ -1117,6 +1408,12 @@ editor.addEventListener('change',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
+  if(combat&&!modal&&!working){combat.key(e);return}
+  if(practice){
+    if(e.key==='Escape'){endPractice();return}
+    if(practice.key(e.code,true))e.preventDefault()
+    return
+  }
   if(working){if(e.key==='Escape')media.cancel();return}
   if(e.key==='Escape'){
     if(modal)closeModal()
@@ -1147,6 +1444,7 @@ document.addEventListener('keydown',e=>{
   if(e.shiftKey&&key==='s'){e.preventDefault();handle('scenes');return}
   if(key===','||key==='.'){e.preventDefault();jumpTo(positionInCycle()+(key==='.'?1:-1)*frameStep());return}
   if(key==='arrowleft'||key==='arrowright'){
+    if(inScene()){e.preventDefault();jumpTo(positionInCycle()+(key==='arrowleft'?-1:1));return}
     e.preventDefault();const step=key==='arrowleft'?-1:1;if(!rail.step(step))selectEffect(nextID(state.id,step));return
   }
   const action={'i':'markIn','o':'markOut','p':'rangeLoop','t':'foldTime','j':'jsIndex','n':'drawer:nodes','d':'drawer:debug',' ':'toggle','r':'restart','l':'random','k':'catalog','g':'stills','c':'view','m':'sound','?':'help','0':'resetView','+':'in','=':'in','-':'out','f':'full','h':'hide'}[key]
@@ -1159,12 +1457,22 @@ document.addEventListener('visibilitychange',()=>{
 })
 function animate(ms){
   requestAnimationFrame(animate)
-  if(modal&&(!working||modal==='progressOut')){now=0;return}
+  if(combat){combat.frame(ms,!!modal||working);return}
+  if(warming||modal&&(!working||modal==='progressOut')){now=0;return}
   const tick=state.hz&&!working?1000/state.hz:0
   if(tick&&ms+.6<nextDraw&&!dirty)return
   nextDraw=tick?Math.max(ms-tick,nextDraw)+tick:ms
   const elapsed=now?Math.max(0,(ms-now)/1000):0
   const dt=Math.min(.24,elapsed);now=ms
+  if(practice){
+    const binding=stage.getPreviewBinding()
+    const frame=practice.advance(dt,lengthOf(),Math.min(.38,(binding.events?.[0]??.36)*.9))
+    t=frame.time
+    stage.draw(t,dt,true)
+    const label=frame.charge?'Charge '+Math.round(frame.charge*100)+'%':frame.active?'Attack '+frame.hits:'Ready'
+    if($('#practiceStatus').textContent!==label)$('#practiceStatus').textContent=label
+    return
+  }
   let reached=false
   if(isPlaying){
     t+=dt*speed
@@ -1214,11 +1522,14 @@ try{
     stage=createFlatStage(canvas,state)
     canvas.setAttribute('aria-label','Simplified 2D preview')
   }
+  if(!compatibleModes(state).includes(previewActorMode))previewActorMode='auto'
+  stage.setPreviewActor?.(actorsEnabled?previewActorMode:'off',actorDistance,selectedWeapon,encounter)
+  if(manualControlEnabled)bindPractice(canvas,()=>combat?.player??practice)
   renderHud();renderPanel()
   stage.setCookingOverlay?.(cookingVfx)
   stage.setDebugOverlay?.(debugGizmos)
   debugGizmos.setDocument(currentDoc?.resolved??currentDoc?.raw,currentDoc?.schedule,state)
-  bindAim(canvas,()=>state,(x,y)=>stage.pickShield(x,y,t),(patch,at)=>{
+  bindAim(canvas,()=>combat?null:state,(x,y)=>stage.pickShield(x,y,t),(patch,at)=>{
     if(working||modal)return
     isPlaying=true;t=lengthOf()*at
     edit(patch)
@@ -1243,7 +1554,14 @@ try{
   const urlSceneId=qParams.get('scene')
   const urlScene=qParams.get('sceneDoc')
   const urlT=Number(qParams.get('t'))
-  if(urlSceneId&&SCENE_BY_ID[urlSceneId])playCatalogScene(urlSceneId,Number.isFinite(urlT)?urlT:0)
+  if(!hashDoc&&!qParams.size&&typeof location!=='undefined'&&!location.hash)openWorkspaces()
+  if(!hashDoc&&(qParams.has('combat')||qParams.get('library')==='attacks')){
+    launchCombat(qParams.has('combat')?{...readCombat(qParams),shuffle:qParams.get('shuffle')==='1'}:undefined)
+    if(qParams.get('library')==='attacks')combat?.browse()
+  }
+  else if(urlSceneId&&SCENE_BY_ID[urlSceneId])playCatalogScene(urlSceneId,Number.isFinite(urlT)?urlT:0,null,qParams.get('solo'))
+  else if(qParams.get('library')==='scenes')openSceneCatalog()
+  else if(qParams.get('library')==='scene-effects')sceneEffects.open('',qParams.get('q'))
   else if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())

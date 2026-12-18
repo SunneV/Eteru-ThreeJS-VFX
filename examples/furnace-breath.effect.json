@@ -1,0 +1,11 @@
+{
+  "format":"eteru-vfx/1",
+  "level":"effect",
+  "name":"Furnace Breath",
+  "description":"A turbulent jet of flame fed by a moving emitter, with a billowing front, soot and ballistic sparks.",
+  "palette":["#2c0402","#ed3009","#ffad28"],
+  "duration":4.7,
+  "loop":false,
+  "seed":4423,
+  "render":{"kind":"blk-inferno-plume","params":{"breath":true,"plumeReach":6.2,"radius":1.48,"yaw":82,"pitch":8,"intensity":1.12}}
+}

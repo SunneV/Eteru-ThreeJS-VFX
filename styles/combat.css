@@ -1,0 +1,119 @@
+body.combatActive #stage>:is(#panels,#shading,#recover,#creatorMark,#nodeGraphDrawer,#debugDrawer),
+body.combatActive #hud>:not(#score){display:none!important}
+body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
+#combatStudio{position:absolute;inset:0;pointer-events:none;color:var(--ink);font:800 12px/1.26 Nunito,system-ui,sans-serif;--cb-track:186px;--cb-active:var(--forest);--cb-on:var(--paper)}
+.cinematic #combatStudio{--cb-active:var(--gold);--cb-on:#261d12}
+#combatStudio .paper{pointer-events:auto;background:var(--bar-bg);border-radius:11px;border:1px solid var(--bar-line);
+  box-shadow:inset 0 1px #ffffff12,0 4px 16px #02070c45,0 1px 3px #02070c30;backdrop-filter:blur(10px)}
+.cbTop{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+#combatStudio :is(.cbBar,header,footer){display:flex;align-items:center;gap:3px;padding:4px}
+#combatStudio .cbBar{height:40px}
+#combatStudio strong{font:18px/1.15 Bree,Georgia,serif;padding-inline:5px 12px}
+#combatStudio button{min-width:0;border:1px solid var(--bar-line);background:var(--veil);border-radius:6px;gap:4px;font:800 12px/1.1 Nunito,system-ui,sans-serif;min-height:29px;padding:4px 5px;box-shadow:none;white-space:normal}
+#combatStudio :is(.cbBar,header) button{background:transparent;min-width:29px;border-color:transparent}
+#combatStudio button:hover:enabled{border-color:var(--cb-active);background-color:var(--veil)}
+#combatStudio :is(button,input):focus-visible{outline:2px solid var(--cb-active);outline-offset:1px}
+#combatStudio button[aria-pressed=true],#combatStudio .cbBar button[data-battle=capture]{color:var(--cb-on);background:var(--cb-active);border-color:var(--cb-active)}
+#combatStudio button[aria-pressed=true]:hover,#combatStudio .cbBar button[data-battle=capture]:hover{background-color:var(--cb-active)}
+#combatStudio button svg{width:15px;height:15px;flex-shrink:0}
+#combatStudio .cbHelp{position:absolute;top:61px;left:12px;padding:7px 10px;max-width:calc(100% - 340px)}
+.cbHelp b{color:var(--cb-active);margin-left:7px}
+#combatStudio aside{position:absolute;right:12px;top:62px;width:clamp(290px,24vw,316px);max-height:calc(100% - 62px - var(--cb-track));display:flex;flex-direction:column;overflow:hidden}
+#combatStudio header{cursor:grab;touch-action:none;padding:4px 7px 4px 12px;height:38px;flex-shrink:0}
+#combatStudio header b{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#combatStudio header b:before{content:'⠿';margin-right:7px;opacity:.63}
+#combatStudio nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 10px 9px;border-bottom:1px solid var(--bar-line)}
+#combatStudio nav button{flex-direction:column;padding:5px 2px;gap:3px;font-size:11px}
+#combatStudio .cbFields{padding:0 11px 12px;overflow:auto;min-height:0;scrollbar-width:thin}
+#combatStudio h3{margin:11px 0 5px;font:900 10px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase;color:var(--cb-active)}
+.cbReactions{display:grid;grid-template-columns:40px repeat(6,minmax(0,1fr));align-items:center;gap:4px;margin-top:12px}
+.cbReactions small{text-align:center;font-size:10px;color:var(--cb-active)}
+.cbReactions b{font-size:10px}
+#combatStudio .cbReactions button{padding:3px 1px;gap:0}
+#combatStudio .cbReactions button:has(svg+svg) svg{width:12px}
+#combatStudio .cbReactions small{font-size:9px}
+.cbChoices{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+#combatStudio .cbAttack{font-size:11px;padding-inline:1px;height:30px}
+#combatStudio .cbChoices:has(.cbAttack){gap:2px}
+#combatStudio .cbReactions+ .cbHint{margin-top:5px}
+@media(min-width:761px) and (max-width:980px){#combatStudio .cbBar span{display:none}}
+#combatStudio .cbAttack svg{width:18px;height:18px}
+#combatStudio .cbSwatch i{width:21px;height:14px;border-radius:4px;flex-shrink:0;border:1px solid #fff3}
+#combatStudio .cbSwatch{justify-content:start;padding:4px;font-size:11px}
+#combatStudio .paletteKit{gap:5px;margin-top:8px}
+#combatStudio h3:has(.cbReset){display:flex;align-items:center;justify-content:space-between;margin:4px 0}
+#combatStudio h3 button.cbReset{min-height:20px;padding:2px 6px;font-size:10px;gap:3px}
+#combatStudio .cbReset svg{width:12px;height:12px}
+#combatStudio .cbPlans .cbHint{display:none}
+#combatStudio .cbVariant{margin-top:9px;padding:7px;display:flex;width:100%;text-align:left}
+#combatStudio .cbVariant span{margin-left:auto;font-size:11px;color:var(--cb-active)}
+@media(max-width:1150px){#combatStudio .cbTop .cbBar button span{display:none}}
+@media(max-width:570px){
+  #combatStudio .cbTop [data-battle=undo],#combatStudio .cbTop [data-battle=redo],
+  #combatStudio .cbTop [data-battle=in],#combatStudio .cbTop [data-battle=out]{display:none}
+}
+#combatStudio .cbSummary{margin-top:5px;width:100%;justify-content:space-between;padding-inline:10px}
+#combatStudio .cbHint{opacity:.8;font-size:11px;line-height:1.4;margin:11px 0 0}
+#combatStudio footer{padding:8px 11px;justify-content:space-between;border-top:1px solid var(--bar-line)}
+#combatStudio footer label,.cbRange{display:flex;align-items:center;gap:7px}
+#combatStudio input{accent-color:var(--cb-active);min-width:0;font:inherit;color:inherit;cursor:pointer}
+#combatStudio input[type=number]{background:var(--veil);border:1px solid var(--bar-line);width:105px;padding:6px;border-radius:6px;font-variant-numeric:tabular-nums}
+#combatStudio input[type=range]{width:100%;flex:1;appearance:auto;background:transparent;height:22px}
+#combatStudio .cbRange output{min-width:36px;color:var(--cb-active)}
+#combatStudio input[type=color]{width:100%;height:30px;border:0;padding:0;background:transparent}
+@media(max-height:770px){
+  #combatStudio h3{margin:7px 0 4px}
+  #combatStudio button{min-height:26px}
+  #combatStudio .cbHint{margin-top:7px}
+  #combatStudio nav{padding-bottom:6px}
+  #combatStudio header{height:33px}
+  #combatStudio footer{padding-block:5px}
+  .nleTime #combatStudio nav button{flex-direction:row;padding:3px 1px}
+  .nleTime #combatStudio .cbReactions{margin-top:5px;gap:3px}
+  .nleTime #combatStudio .cbReactions small{font-size:9px}
+  .nleTime #combatStudio .cbReactions button{min-height:25px}
+}
+@media(max-width:850px){
+  #combatStudio .cbBar span{display:none}
+  #combatStudio strong{font-size:14px;padding-inline:3px}
+  #combatStudio .cbBar{gap:1px}
+}
+@media(max-width:760px) and (min-height:511px){
+  #combatStudio aside{top:auto!important;bottom:var(--cb-track);left:6px!important;right:6px;width:auto;max-height:38%;height:34%}
+  #combatStudio .cbTop{inset:6px 6px auto;gap:3px}
+  #combatStudio .cbBar button{min-width:27px;padding:3px}
+  #combatStudio .cbBar{height:36px;padding:2px}
+  #combatStudio strong,#combatStudio [data-battle=full]{display:none}
+  #combatStudio .cbHelp{top:48px;left:6px;max-width:95%;font-size:10px;padding:5px}
+  #combatStudio header{height:30px;cursor:default}
+  #combatStudio nav{padding:0 7px 5px}
+  #combatStudio nav button{flex-direction:row}
+  #combatStudio footer{padding:4px 9px}
+}
+@media(max-width:350px){
+  #combatStudio .cbBar [data-battle=out],#combatStudio .cbBar [data-battle=in]{display:none}
+}
+@media(max-height:510px){
+  #combatStudio aside{width:258px}
+  #combatStudio strong{display:none}
+  #combatStudio nav button{flex-direction:row;font-size:10px}
+  #combatStudio .cbHelp{font-size:10px}
+}
+
+/* Presets stay inside the scrollable fight inspector. */
+#combatStudio .cbPlans .cbChoices{gap:6px}
+#combatStudio .cbPlans .cbPlan{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:4px;
+  padding:8px;line-height:1.2;border-left:3px solid color-mix(in srgb,var(--plan-color) 75%,var(--ink));
+}
+#combatStudio .cbPlan:first-child{grid-column:1/-1}
+#combatStudio .cbPlan b{display:flex;align-items:center;gap:5px;font-weight:900;font-size:12px}
+#combatStudio .cbPlan[aria-pressed=false] svg{color:color-mix(in srgb,var(--plan-color) 55%,var(--ink))}
+#combatStudio .cbPlan small{font-weight:900;font-size:10px;letter-spacing:.01em}
+#combatStudio .cbPlan span{font-size:11px;line-height:1.24;font-weight:700;opacity:.88}
+#combatStudio .cbPlan[aria-pressed=true] b::after{content:'✓';margin-left:auto}
+@media(max-height:770px),(max-width:760px){
+  #combatStudio .cbPlans .cbPlan{padding:5px;gap:2px}
+  #combatStudio .cbPlans .cbPlan span{font-size:10px;line-height:1.2}
+  #combatStudio .cbPlans .cbChoices{gap:4px}
+}

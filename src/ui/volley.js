@@ -9,20 +9,76 @@ const names={
   target:['No barrier','Hex shield','Glass wall','Runic seal','Frost glass','Magnetic lattice'],
   cadenceMode:['Even timing','Pairs','Accelerating','Random intervals','Triplets']
 }
-export function shotControls(s,{range,optionsList,btn,icon,span}){
-  const {options:volleyFields,active:hasTarget,guided,patterns:patternNames}=controlsOf(s)
-  const picker=(key,caption,options)=>'<label class="picker">'+caption+'<select id="'+key+'" aria-label="'+caption+'">'+optionsList(options||Object.fromEntries(volleyFields[key].map((k,i)=>[k,names[key][i]])),key==='formation'?s.pattern:s[key])+'</select></label>'
+const projectiles={
+  native:['Original','M3 9a9 9 0 1 1 1 9M3 3v6h6'],
+  arrow:['Arrow','M4 20 19 5M14 5l7-2-2 7-5-5M9 15l-1-4-5 5 1 4 4 1 5-5-4-1'],
+  orb:['Orb','M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M7 12a5 5 0 0 1 5-5M16 16l.5-.5'],
+  icicle:['Ice spike','M3 21 5 12 21 3 12 19 3 21M3 21 21 3M5 12l7 7'],
+  dagger:['Dagger','M9 15 13 6 21 3 18 11 9 15M6 12l6 6M9 15l-6 6M3 18l3 3'],
+  star:['Star','M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z'],
+  rock:['Rock','M3 15 6 6 15 3 21 10 18 19 9 21ZM6 6l6 6 9-2M12 12 9 21']
+}
+// Tiny diagrams show the launch pattern independently of the payload.
+const formations={
+  fan:'M2 9l18-6M2 9h18M2 9l18 6',
+  line:'M2 9h4m3 0h4m3 0h4',
+  helix:'M2 9Q6-2 11 9T20 9M2 9q4 11 9 0t9 0',
+  rain:'M6 3l-4 9M12 5l-4 10M19 3l-4 9',
+  swarm:'M2 7l5-3 6 6 7-5M2 12l5 2 7-7 6 6',
+  orbit:'M2 10a9 6 0 1 1 18 0 9 6 0 1 1-18 0M11 8v2',
+  barrage:'M3 3h7M7 8h13M2 14h12',
+  pincer:'M2 3Q15 1 20 9Q15 17 2 15',
+  cascade:'M2 3h5l1 5h6l1 6h5',
+  serpent:'M2 9Q5-3 11 9T20 9',
+  bow:'M2 14Q11-8 20 14',
+  sweep:'M2 14L18 3m-6 0h6v6'
+}
+
+function choices(key,title,options,selected,btn){
+  const buttons=Object.entries(options).map(([value,label])=>{
+    const active=value===selected
+    const miniature=key==='pattern'?'<svg viewBox="0 0 22 18" aria-hidden="true"><path d="'+formations[value]+'"/></svg>':''
+    return btn('volley:'+key+':'+value,miniature+'<span>'+label+'</span>',label,
+      'shotChoice'+(active?' active':''),'aria-pressed="'+active+'"')
+  }).join('')
+  return '<div class="shotField"><strong>'+title+'</strong><div class="shotChoices" data-shot-field="'+key+
+    '" role="group" aria-label="'+title+'">'+buttons+'</div></div>'
+}
+
+function payloadStrip(value,options,btn){
+  const selected=options.includes(value)?value:'native'
+  const buttons=options.map(key=>{
+    const [label,d]=projectiles[key],on=key===selected
+    const glyph='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
+    return btn('payload:'+key,glyph+'<span>'+label+'</span>',label,on?'shotChoice active':'shotChoice','aria-pressed="'+on+'"')
+  }).join('')
+  return '<div class="shotField"><strong>Projectile</strong><div class="shotChoices" data-shot-field="payload" role="group" aria-label="Projectile shape">'+buttons+'</div></div>'
+}
+
+export function shotControls(s,{range,btn,span,encounter}){
+  const {options:fields,active:hasTarget,guided,patterns}=controlsOf(s)
+  const npc=encounter==='crowd'||encounter==='passive'
+  const visible=npc?{...s,target:'none'}:s
+  const picker=(key,caption)=>{
+    const options=key==='pattern'?patterns:Object.fromEntries(fields[key].map((k,i)=>[k,names[key][i]]))
+    return choices(key,caption,options,visible[key]??Object.keys(options)[0],btn)
+  }
   const pair=items=>'<div class="twinFields">'+items.map(range).join('')+'</div>'
   const buttons='<div class="presets">'+[['focus','Focus'],['scatter','Scatter'],['salvo','Volley']].map(([k,label])=>btn('salvo:'+k,label,label,'seg')).join('')+'</div>'
+  const notice=npc?'<p class="shotOverride" role="status">'+(encounter==='crowd'?
+    '10 targets use at least 10 projectiles. Your saved count stays unchanged.':
+    'The passive opponent receives the full volley.')+' Barriers are off. Choose a barrier to switch to Solo.</p>':''
   const targeting=picker('target','Barrier')+
-    (hasTarget(s)?'<p class="hint">Tap the shield to aim the full volley there.</p>':'')+picker('aim','Targeting')+
-    (guided(s)?pair(['aimX','aimY'])+(s.aim==='focus'?'':range('spread')):'')
+    (hasTarget(visible)?'<p class="hint">Tap the shield to aim the full volley there.</p>':'')+picker('aim','Targeting')+
+    (guided(visible)?pair(['aimX','aimY'])+(s.aim==='focus'?'':range('spread')):'')
   return '<div class="volleyBox"><div class="row between"><b>Volley</b><span>'+timecode(span)+'</span></div>'+
-    picker('arrow','Arrow profile')+range('count')+picker('formation','Launch formation',patternNames)+buttons+'</div>'+
+    payloadStrip(s.payload,fields.payload,btn)+range('count',encounter==='crowd'?'Saved projectile count':'Projectiles')+
+    notice+picker('pattern','Launch formation')+buttons+'</div>'+
+    (s.payload==='arrow'||!s.payload||s.payload==='native'?section('arrowProfile','Arrow profile',picker('arrow','Arrow design'),false):'')+
     section('destination','Target and shield',targeting)+
     section('timing','Flight and timing',picker('cadenceMode','Volley rhythm')+range('interval')+
-      range('flightSpeed')+(guided(s)?range('lob'):''),false)+
-    (hasTarget(s)?section('weakness','Durability',['damagePerHit','woundRadius','healing'].map(range).join('')):'')
+      range('flightSpeed')+(guided(visible)?range('lob'):''),false)+
+    (hasTarget(visible)?section('weakness','Durability',['damagePerHit','woundRadius','healing'].map(range).join('')):'')
 }
 export function shotStatus(s,t,host){
   const own=controlsOf(s)

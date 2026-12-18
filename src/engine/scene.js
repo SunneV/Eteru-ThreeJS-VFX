@@ -5,9 +5,8 @@ import {compileScene,instantiateScene} from '../core/scene.js'
 import {sourceSeconds} from './retime.js'
 import {previewCache} from './cache.js'
 import {sampleTime} from './clock.js'
-import {contacts} from './events/index.js'
 import {isFilm,isToon} from './look.js'
-import {makeFloor} from './soundstage.js'
+import {backdropFor,makeFloor} from './soundstage.js'
 import {lightAt} from './storyboard.js'
 import {hitSurface} from './picking.js'
 import {createDirector} from './director.js'
@@ -19,7 +18,7 @@ import {makeWorld} from './world.js'
 import {makeDais} from './dais.js'
 import {createVFX,windAt,lodForDistance} from './engine.js'
 
-const providers={createActor:null,createStage:null,actorSolver:null,planActorBinding:null}
+const providers={createActor:null,createStage:null,actorSolver:null,planActorBinding:null,whenAssetsReady:null}
 export function registerSceneProviders(next={}){Object.assign(providers,next)}
 
 export function createStage(canvas,initial) {
@@ -28,7 +27,7 @@ export function createStage(canvas,initial) {
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   renderer.shadowMap.autoUpdate=false
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,260)
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.035,260)
   const direct=createDirector(camera)
   const controls=new OrbitControls(camera,canvas)
   controls.enablePan=false
@@ -64,7 +63,8 @@ export function createStage(canvas,initial) {
   scene.add(dais)
   let settings=initial,fx,prev='',mood='',quality,px,elapsed=0,frames=0,changed=true
   let docMode=null,sceneDoc=null,previewActor=null,previewActorMode='off',previewBinding=null,previewSig='',debugOverlay=null,cookingOverlay=null,userOrbit=false
-  let tw=0,th=0,subject=null
+  let sceneRef=null
+  let tw=0,th=0,subject=null,actorDistance,actorWeapon=null,scenario='auto',practice=null,source=initial
   const modest=(globalThis.navigator?.deviceMemory??8)<=4
   const cache=previewCache(modest?{count:3,limit:19*1024*1024}:{})
   let lastSeries=''
@@ -91,12 +91,24 @@ export function createStage(canvas,initial) {
     scene.fog=m==='none'?null:new T.Fog(haze,fogNear,fogFar)
     sun.color.set(light);sun.intensity=intensity
     hemi.color.set(up);hemi.groundColor.set(down);hemi.intensity=amb
-    studio.visible=m==='studio'||m==='slate'
-    world.group.visible=m!=='none'&&!studio.visible
-    if(world.group.visible)world.setMood?.(m)
     mood=m;renderer.shadowMap.needsUpdate=true
   }
-  function configure(s) {
+  function applyBackdrop(m,platform,farScale=1,stagePreset,combat=false){
+    const visible=backdropFor(m,platform,stagePreset,combat)
+    const changedLight=mood!==m||farScale!==scene.userData.previewFog
+    if(changedLight){
+      lighting(m,farScale)
+      scene.userData.previewFog=farScale
+    }
+    if(visible.landscape&&(changedLight||!world.group.visible))world.setMood?.(m)
+    world.group.visible=visible.landscape
+    studio.visible=visible.floor
+    world.setPlatform(visible.dais)
+    if(dais.visible!==visible.dais){dais.visible=visible.dais;renderer.shadowMap.needsUpdate=true}
+  }
+  function configure(input) {
+    source=input
+    const s=providers.previewSettings?.(source,previewActorMode,scenario)??source
     if(docMode)clearDoc()
     const {phaseTiming,wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
     const needsClose=!!lookOf(s).close
@@ -108,10 +120,13 @@ export function createStage(canvas,initial) {
       environment();quality=null
     }
     if(newPerspective)reset()
+    settings=s
+    syncPreviewActor(false)
     recipe.quality=q
-    const key=JSON.stringify(recipe)
+    const bladePaths=previewActor?.bladePaths
+    const key=JSON.stringify(bladePaths?[recipe,previewSig]:recipe)
     if(!fx||key!==prev) {
-      const replacement=cache.take(key)||createVFX({...s,phaseTiming:null,lod:lod==='auto'?lodForDistance(controls.getDistance()):Number(lod)})
+      const replacement=cache.take(key)||createVFX({...s,bladePaths,phaseTiming:null,lod:lod==='auto'?lodForDistance(controls.getDistance()):Number(lod)})
       if(fx)cache.put(prev,fx,lastSeries)
       lastSeries=s.id+'-'+style
       fx=replacement;scene.add(fx.group)
@@ -119,14 +134,10 @@ export function createStage(canvas,initial) {
       glow.color.set(s.colors[1])
       if(cinematic&&s.hotGlow)glow.color.lerp(new T.Color(s.colors[0]),.41)
     }
-    settings=s
     fx.setTransform(scale,height,rate,girth??1,stretch??1)
     fx.setLOD(lod==='auto'?lodForDistance(controls.getDistance(),fx.lod):lod)
-    if(previewActorMode!=='off')syncPreviewActor(false)
-    if(mood!==m)lighting(m)
-    const show=platform&&m!=='none'
-    world.setPlatform(show)
-    if(dais.visible!==show){dais.visible=show;renderer.shadowMap.needsUpdate=true}
+    const fogScale=previewBinding?.distance?Math.max(1,controls.getDistance()/13):1
+    applyBackdrop(m,platform,fogScale)
     if(q!==quality) {
       frames=elapsed=0
       quality=q;px=q==='eco'?.78:q==='ultra'?Math.min(2,Math.max(1.35,window.devicePixelRatio)):Math.min(isToon(style)?1.05:1.5,window.devicePixelRatio)
@@ -136,8 +147,9 @@ export function createStage(canvas,initial) {
     }
     changed=true
   }
-  function configureDoc(doc,s=settings){
+  function configureDoc(doc,s=settings,take=null){
     const prevStyle=style
+    sceneRef=doc
     docMode=null
     if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
     if(fx?.group){fx.group.visible=true;fx.group.position.set(0,0,0)}
@@ -146,14 +158,12 @@ export function createStage(canvas,initial) {
     style=settings.style??'cinematic'
     cinematic=isFilm(style)
     if(!world||prevStyle!==style)environment()
+    if(doc.level==='scene'&&!film)film=createFilm(renderer)
     if(doc.palette?.[1])glow.color.set(doc.palette[1])
     const hallScale=Math.max(1,Number(doc.stage?.params?.hallScale??1))
     const stageFog=doc.stage?.preset==='meadow-aqueduct'?2.4:(hallScale>1.2?Math.min(2.6,hallScale):1)
     const fogScale=Math.max(1,Number(doc.stage?.params?.fogScale??stageFog))
-    if(mood!==settings.mood||fogScale>1)lighting(settings.mood||'night',fogScale)
-    const show=Boolean(settings.platform)&&settings.mood!=='none'&&!doc?.stage
-    world.setPlatform(show)
-    if(dais.visible!==show){dais.visible=show;renderer.shadowMap.needsUpdate=true}
+    applyBackdrop(settings.mood||'night',settings.platform,fogScale,doc.stage?.preset,!!take)
     if(settings.quality!==quality){
       quality=settings.quality||'auto'
       px=quality==='eco'?.78:quality==='ultra'?Math.min(2,Math.max(1.35,window.devicePixelRatio)):Math.min(isToon(style)?1.05:1.5,window.devicePixelRatio)
@@ -164,7 +174,11 @@ export function createStage(canvas,initial) {
     for(const l of poolLights){l.intensity=0;l.visible=false}
     if(fx?.group)fx.group.visible=false
     userOrbit=false
-    if(doc.level==='scene'){
+    if(take){
+      sceneDoc=take
+      docMode='combat'
+      scene.add(take.group)
+    }else if(doc.level==='scene'){
       const sched=compileScene(doc,{actorSolver:providers.actorSolver})
       sceneDoc=instantiateScene(sched,{
         createActor:providers.createActor,
@@ -185,9 +199,6 @@ export function createStage(canvas,initial) {
       docMode='composition'
       scene.add(sceneDoc.group)
     }
-    const hasStage=Boolean(doc.stage?.preset&&doc.stage.preset!=='none')
-    if(hasStage){dais.visible=false;world.group.visible=false;studio.visible=false}
-    else{world.group.visible=settings.mood!=='none';studio.visible=!cinematic&&settings.mood!=='none'}
     reset()
     changed=true
     return sceneDoc
@@ -198,65 +209,114 @@ export function createStage(canvas,initial) {
     if(fx?.group){fx.group.visible=true;fx.group.position.set(0,0,0)}
     if(previewActor?.group)previewActor.group.visible=true
     for(const l of poolLights){l.intensity=0;l.visible=false}
-    world.group.visible=settings.mood!=='none';studio.visible=!cinematic&&settings.mood!=='none'
+    applyBackdrop(settings.mood||'night',settings.platform)
     reset()
     changed=true
   }
   function syncPreviewActor(force=false){
-    if(previewActorMode==='off'||!providers.createActor){
-      if(previewActor){previewActor.dispose?.();previewActor.group?.removeFromParent?.();previewActor=null}
-      previewBinding=null;previewSig=''
-      fx?.group?.position?.set(0,0,0)
-      return null
-    }
-    const clips={swordsman:{type:'silhouette',weapon:'sword',cloak:true,motions:[{clip:'sword_horizontal_slash',at:[0,1]}]},
-      mage:{type:'silhouette',weapon:'staff',cloak:true,motions:[{clip:'staff_cast_beam',at:[0,1]}]},
-      duel:{type:'mannequin',weapon:'katana',cloak:false,motions:[{clip:'sword_combo_3hit',at:[0,1]}]}}
-    const binding=providers.planActorBinding
-      ?providers.planActorBinding(settings,previewActorMode,contacts(settings))
-      :{rig:clips[previewActorMode]||clips.swordsman,position:[0,0,-1.4],rotation:[0,0,0],scale:1,bindMode:'world',socket:null,alignOffset:null}
-    const rig=binding?.rig||(clips[previewActorMode]||clips.swordsman)
-    const position=binding?.position??[0,0,-1.4]
-    const rotation=binding?.rotation??[0,0,0]
-    const scale=binding?.scale??1
-    const nextSig=JSON.stringify({mode:previewActorMode,type:rig.type,style:rig.style,weapon:rig.weapon,cloak:rig.cloak,colors:rig.colors,motions:rig.motions,position,rotation,scale})
-    previewBinding=binding
-    if(!force&&previewActor&&nextSig===previewSig){
-      if(previewActor.group)previewActor.group.visible=!sceneDoc
+    const binding=previewActorMode!=='off'&&providers.createActionPreview
+      ?providers.planActorBinding?.(settings,previewActorMode,actorDistance,actorWeapon,scenario):null
+    const key=binding?JSON.stringify([binding,settings.id,settings.duration,settings.colors,settings.seed,
+      settings.size,settings.girth,settings.stretch,settings.height,settings.main,settings.lightingPower]):''
+    if(!binding&&!previewActor)return null
+    if(!force&&previewActor&&key===previewSig){
+      previewActor.group.visible=!sceneDoc
       return previewActor
     }
-    if(previewActor){previewActor.dispose?.();previewActor.group?.removeFromParent?.();previewActor=null}
-    previewSig=nextSig
-    previewActor=providers.createActor({as:'preview_'+previewActorMode,position,rotation,scale,rig},{duration:settings.duration||4,palette:settings.colors})
-    if(previewActor?.group){previewActor.group.visible=!sceneDoc;scene.add(previewActor.group)}
+    const wasBlade=previewBinding?.bindMode==='blade_sweep'
+    const priorDistance=previewBinding?.distance
+    const priorScale=previewBinding?.scale
+    const priorMotion=previewBinding?.combo
+    const priorMode=previewBinding?.bindMode
+    previewActor?.dispose()
+    previewActor=null
+    previewSig=key
+    previewBinding=binding
+    if(binding){
+      previewActor=providers.createActionPreview(binding,settings)
+      previewActor.group.visible=!sceneDoc
+      scene.add(previewActor.group)
+    }
+    const blade=binding?.bindMode==='blade_sweep'
+    if(!sceneDoc&&(wasBlade!==blade||priorDistance!==binding?.distance||priorScale!==binding?.scale||priorMotion!==binding?.combo||priorMode!==binding?.bindMode||force))reset()
     changed=true
     return previewActor
   }
-  function setPreviewActor(mode='off'){
+  function setPreviewActor(mode='off',distance,weapon=null,encounter='auto'){
+    scenario=encounter
     previewActorMode=mode
-    const res=syncPreviewActor(true)
+    actorDistance=distance
+    actorWeapon=weapon
+    if(sceneDoc)return null
+    configure(source)
+    return previewActor
+  }
+  function setPractice(input){
+    practice=input
+    controls.enabled=!input
+    if(!input)reset()
     changed=true
-    return res
   }
   function resize(){
     if(baking)return
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
+    const reframe=tw&&Math.abs(camera.aspect-w/h)>.001&&!userOrbit&&!sceneDoc&&previewBinding
     tw=w; th=h
     camera.aspect=w/h
     camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(px,Math.sqrt((quality==='ultra'?5000000:isToon(style)?1780000:2500000)/(w*h))))
     renderer.setSize(w,h,false)
+    if(reframe)reset()
     changed=true
   }
   function reset(){
+    userOrbit=false
     controls.update()
-    if(nearView){camera.position.set(0,7.3,5.4);controls.target.set(0,.5,0)}
+    controls.maxDistance=cinematic?19:30
+    const k=previewBinding?.scale||1
+    const aspect=Math.max(.35,camera.aspect||1)
+    if(docMode==='combat'){
+      const framing=sceneDoc.getCamera(0,aspect)
+      controls.target.fromArray(framing.aim)
+      camera.position.fromArray(framing.eye)
+      controls.maxDistance=Math.max(42,camera.position.length()*1.5)
+    }else if(docMode==='scene'){
+      // Full combat lane, including the paths outside the edited shot.
+      const exterior=sceneRef?.stage?.preset==='meadow-aqueduct'
+      const width=exterior?34:27
+      const depth=Math.max(exterior?35:34,width/(2*aspect*Math.tan(camera.fov*Math.PI/360)))
+      controls.maxDistance=Math.max(65,depth*1.6)
+      controls.target.set(0,exterior?7.5:8.45,0)
+      camera.position.set(0,exterior?12:10.8,depth)
+    }else if(!sceneDoc&&previewBinding?.distance){
+      const d=previewBinding.distance,mid=(5.6-d)*.5
+      const distance=Math.max(15.8,(d+9)*1.76/aspect)
+      controls.maxDistance=Math.max(controls.maxDistance,distance*k*1.6)
+      camera.position.set(mid*k,(2.25+distance*.245)*k,distance*k)
+      controls.target.set(mid*k,2.25*k,0)
+    }else if(!sceneDoc&&previewBinding?.bindMode==='blade_sweep'){
+      const mid=previewBinding.combo==='rush'||previewBinding.combo==='launch'?-1:0
+      const distance=Math.max(8.9,14/aspect)
+      controls.maxDistance=Math.max(controls.maxDistance,distance*k*1.6)
+      camera.position.set((mid+1.3)*k,(1.25+.32*distance)*k,distance*k)
+      controls.target.set(mid*k,1.25*k,0)
+      controls.minDistance=2.4*k
+    }else if(!sceneDoc&&previewBinding?.bindMode==='physical_guard'){
+      camera.position.set(1.7*k,2.4*k,6.8*k)
+      controls.target.set(0,1.19*k,.42*k)
+      controls.minDistance=2*k
+    }else if(!sceneDoc&&previewBinding?.bindMode==='center_shield'){
+      camera.position.set(5.6*k,4.52*k,12*k)
+      controls.target.set(0,1.9*k,0)
+    }else if(nearView){camera.position.set(0,7.3,5.4);controls.target.set(0,.5,0)}
     else if(cinematic){camera.position.set(0,4.52,13.16);controls.target.set(0,2.68,0)}
     else{camera.position.set(0,6.9,13);controls.target.set(0,2.38,0)}
+    if(sceneDoc||!['blade_sweep','physical_guard'].includes(previewBinding?.bindMode))controls.minDistance=5.1
     controls.update();changed=true
   }
   function magnify(ratio){
+    if(sceneDoc)userOrbit=true
     let delta=camera.position.clone().sub(controls.target)
     delta.setLength(T.MathUtils.clamp(delta.length()*ratio,controls.minDistance,controls.maxDistance))
     camera.position.copy(controls.target).add(delta);controls.update();changed=true
@@ -277,32 +337,34 @@ export function createStage(canvas,initial) {
           pl.position.set(src.position?.[0]??0,src.position?.[1]??1.5,src.position?.[2]??0)
           pl.intensity=src.intensity??4
           pl.distance=src.distance??12
-        }else{pl.intensity=0;pl.visible=false}
+        }else{pl.intensity=0;pl.visible=true}
       }
       glow.intensity=emitted.length?0:(settings.lightingPower??1)*(lookOf(settings).glow??2.4)
-      if(studio.visible)studio.userData.update(settings.mood,t)
+      if(studio.visible)studio.userData.update(settings.mood,t,sceneDoc.group.userData.craterCuts)
       if(world.group.visible)world.update(t,...w)
       debugOverlay?.update?.(sceneDoc,t)
       cookingOverlay?.update?.(performance.now()*0.001)
       return
     }
     if(settings.lod==='auto')fx.setDistance(controls.getDistance())
-    fx.update(t,w)
+    const d=settings.duration||4
+    const elapsed=t*clock
+    const phase=sampleTime(settings,settings.repeat?elapsed%d:Math.min(d,elapsed))/d
+    const release=previewActor?.releaseAt||0
+    const activeTime=release?Math.max(0,(phase-release)/(1-release))*d/clock:t
+    const main=fx.group.children[0]?.children[0]
+    if(main?.userData.beforeSweep!==undefined){
+      main.visible=main.userData.beforeSweep
+      delete main.userData.beforeSweep
+    }
+    fx.update(activeTime,w)
     fx.group.position.set(0,0,0)
-    if(previewActor){
-      previewActor.update?.(t,settings.duration||4)
-      const bm=previewBinding?.bindMode
-      const off=previewBinding?.alignOffset
-      const ox=off?.[0]??0,oy=off?.[1]??0,oz=off?.[2]??0
-      if((bm==='muzzle_socket'||bm==='ground_slam')&&previewBinding?.socket){
-        const pt=previewActor.getSocket?.(previewBinding.socket)
-        if(pt){
-          const baseOff=bm==='muzzle_socket'?1.13*(settings.scale??1)*(settings.size??1)+(settings.height??0):1.1
-          fx.group.position.set(pt[0]+ox,Math.max(-0.5,pt[1]+oy-baseOff),pt[2]+oz)
-        }
-      }else if(bm==='center_shield'||bm==='center_aura'){
-        previewActor.group?.position?.set(ox,oy,oz)
-      }
+    fx.group.visible=!release||phase>=release
+    const primary=fx.group.children[0]?.children[0]
+    if(primary&&settings.main!==false){
+      if(!previewActor?.origins)primary.userData.setVolleyTargets?.(null)
+      if(!previewActor?.origins)primary.userData.setVolleyOrigins?.(null)
+      if(!previewActor?.releaseAt)primary.userData.setArrowRelease?.(false)
     }
     debugOverlay?.update?.(fx,t)
     cookingOverlay?.update?.(performance.now()*0.001)
@@ -340,12 +402,16 @@ export function createStage(canvas,initial) {
       glow.intensity=(settings.lightingPower??1)*source.power*power**1.45*(style==='natural'?.67:1)
       glow.distance=source.reach*power
     }
+    if(previewActor){
+      previewActor.update(phase,fx,glow)
+      renderer.shadowMap.needsUpdate=true
+    }
     if(studio.visible)studio.userData.update(settings.mood,t)
     if(world.group.visible)world.update(t,...w)
   }
   function drawScene(t,alpha=false){
     if(sceneDoc){
-      const camPose=!userOrbit&&settings.viewMode!=='normal'?sceneDoc.getCamera?.(t):null
+      const camPose=!userOrbit&&settings.viewMode!=='normal'?sceneDoc.getCamera?.(t,camera.aspect):null
       const oldPos=camera.position.clone(),oldTarget=controls.target.clone(),oldQuat=camera.quaternion.clone(),oldFov=camera.fov
       if(camPose){
         camera.position.fromArray(camPose.eye)
@@ -354,7 +420,7 @@ export function createStage(canvas,initial) {
         if(camPose.roll)camera.rotateZ(camPose.roll*Math.PI/180)
         if(camPose.fov&&camPose.fov!==camera.fov){camera.fov=camPose.fov;camera.updateProjectionMatrix()}
       }
-      const post=sceneDoc.getPostFx?.()??{}
+      const post=settings.viewMode==='normal'?{}:sceneDoc.getPostFx?.()??{}
       try{
         if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',post.impact??0,post.rush??0,post)
         else renderer.render(scene,camera)
@@ -364,6 +430,44 @@ export function createStage(canvas,initial) {
           if(oldFov!==camera.fov){camera.fov=oldFov;camera.updateProjectionMatrix()}
         }
       }
+      return
+    }
+    if(practice&&previewActor&&!baking){
+      const {x,z,charge,active,moving}=practice,k=previewBinding.scale
+      const root=previewActor.group,actor=previewActor.actor.group
+      const offset=new T.Vector3(x*k,0,z*k)
+      const normal=fx.group.visible
+      const pos=camera.position.clone(),rot=camera.quaternion.clone()
+      previewActor.liveWake(offset,practice.dt)
+      root.position.copy(offset)
+      fx.group.position.add(offset)
+      glow.position.add(offset)
+      fx.group.visible=active&&normal
+      const at=actor.position.clone().add(offset)
+      const forward=previewBinding.rotation[1]===0?0:1
+      if(active)glow.intensity*=practice.power
+      if(!active){
+        actor.position.y+=k*.051*Math.sin(moving)*practice.speed
+        actor.rotation.x+=.18*practice.speed
+        glow.position.copy(at).add(new T.Vector3(.65,1.2,0).multiplyScalar(k))
+        glow.intensity=charge*5
+      }
+      camera.position.set(at.x-(forward?7.1:1.28)*k,at.y+3.46*k,at.z+(forward?1.28:-7.1)*k)
+      camera.lookAt(at.x+(forward?3.1:-.32)*k,at.y+1.16*k,at.z+(forward?.32:3.1)*k)
+      try{
+        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',0,0)
+        else renderer.render(scene,camera)
+      }finally{
+        camera.position.copy(pos);camera.quaternion.copy(rot)
+        root.position.set(0,0,0)
+        fx.group.position.sub(offset);fx.group.visible=normal
+        glow.position.sub(offset)
+      }
+      return
+    }
+    if(previewBinding?.bindMode==='blade_sweep'||previewBinding?.distance){
+      if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',0,0)
+      else renderer.render(scene,camera)
       return
     }
     direct(settings,t,controls.target,motion=>{
@@ -399,12 +503,15 @@ export function createStage(canvas,initial) {
     const bg=scene.background,fog=scene.fog
     const layers=[dais,world.group,studio],visible=layers.map(a=>a.visible)
     const oldRatio=renderer.getPixelRatio(),aspect=camera.aspect,fov=camera.fov
+    const oldEye=camera.position.clone(),oldTarget=controls.target.clone(),oldMax=controls.maxDistance
     baking=true
     function close(){
       if(!baking)return
       baking=false
       layers.forEach((a,i)=>a.visible=visible[i]);scene.background=bg;scene.fog=fog
       camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix()
+      controls.maxDistance=oldMax
+      camera.position.copy(oldEye);controls.target.copy(oldTarget);controls.update()
       renderer.setPixelRatio(oldRatio);resize();changed=true
     }
     try{
@@ -412,6 +519,7 @@ export function createStage(canvas,initial) {
       camera.aspect=width/height
       camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
       camera.updateProjectionMatrix()
+      if(!userOrbit&&!sceneDoc&&previewBinding)reset()
       renderer.setPixelRatio(1);renderer.setSize(width,height,false)
       return {frame(t){
         if(!baking)throw Error('Capture has closed')
@@ -431,7 +539,8 @@ export function createStage(canvas,initial) {
     }finally{batch.close()}
   }
   reset();configure(initial)
-  controls.addEventListener('change',()=>{changed=true;if(sceneDoc)userOrbit=true})
+  controls.addEventListener('change',()=>{changed=true})
+  controls.addEventListener('start',()=>{userOrbit=true})
   window.addEventListener('resize',resize)
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
     if(canvas.clientWidth!==tw||canvas.clientHeight!==th)resize()
@@ -460,12 +569,10 @@ export function createStage(canvas,initial) {
     const savedLights=poolLights.map(l=>({l,v:l.visible,i:l.intensity}))
     try{
       onProgress?.(0.08)
-      const dur=Math.max(1,sceneDoc.duration||10)
-      const sampleCount=8
-      for(let sIdx=0;sIdx<sampleCount;sIdx++){
-        const ts=dur*(0.02+(sIdx/(sampleCount-1))*0.94)
-        sceneDoc.update(ts,[0,0])
-      }
+      if(providers.whenAssetsReady)await providers.whenAssetsReady()
+      // Keep the light count stable, including inactive slots. Changing
+      // NUM_POINT_LIGHTS during playback would compile new programs mid-shot.
+      sceneDoc.update(0,[0,0])
       onProgress?.(0.32)
       await yieldFrame()
 
@@ -473,30 +580,37 @@ export function createStage(canvas,initial) {
       for(const pl of poolLights){pl.visible=true;pl.intensity=Math.max(0.5,pl.intensity)}
       sceneDoc.group.updateMatrixWorld(true)
       renderer.shadowMap.needsUpdate=true
-      renderer.compile(scene,camera)
-      onProgress?.(0.68)
+      if(renderer.compileAsync)await renderer.compileAsync(scene,camera)
+      else renderer.compile(scene,camera)
+      onProgress?.(.75)
       await yieldFrame()
-
-      for(let i=0;i<2;i++){
-        if(film){
-          film.draw(scene,camera,0,settings,false,i===0?1:0,i===0?1:0,i===0?{impactInk:1}:{fadeBlack:0})
-        }else{
-          renderer.render(scene,camera)
-        }
-        onProgress?.(i===0?0.84:0.96)
-        await yieldFrame()
+      // Upload all buffers and textures once, without shading every hidden
+      // translucent layer simultaneously at the full viewport resolution.
+      const warmTarget=new T.WebGLRenderTarget(48,27)
+      const previous=renderer.getRenderTarget()
+      try{
+        renderer.setRenderTarget(warmTarget)
+        renderer.render(scene,camera)
+      }finally{
+        renderer.setRenderTarget(previous)
+        warmTarget.dispose()
       }
+      onProgress?.(.94)
     }finally{
       for(const rec of saved){rec.o.visible=rec.v;rec.o.frustumCulled=rec.fc}
       for(const sl of savedLights){sl.l.visible=sl.v;sl.l.intensity=sl.i}
-      sceneDoc.update(0,[0,0])
+      step(0)
+      drawScene(0)
       changed=true
       onProgress?.(1)
     }
     const t1=typeof performance!=='undefined'?performance.now():Date.now()
     return {compiled:renderer.info?.programs?.length??0,ms:Math.round(t1-t0)}
   }
-  return {beginCapture,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>previewBinding,
+  return {beginCapture,setPractice,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>sceneDoc?null:previewBinding,
+    resize,
+    configureCombat(take,s){return configureDoc({palette:s.colors},s,take)},
+    setSceneView(viewMode){settings={...settings,viewMode};reset()},
     setDebugOverlay(ctrl){if(debugOverlay?.group)debugOverlay.group.removeFromParent();debugOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     setCookingOverlay(ctrl){if(cookingOverlay?.group)cookingOverlay.group.removeFromParent();cookingOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     getSceneInstance:()=>sceneDoc,getRendererInfo:()=>({render:renderer.info?.render,memory:renderer.info?.memory,programs:renderer.info?.programs?.length??0}),

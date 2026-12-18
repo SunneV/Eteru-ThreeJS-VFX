@@ -1,7 +1,7 @@
 // Editor data of the volley kind: its own panel (ui/volley.js), saved
 // fields, the target shield and its live status.
 import {shotPlan,integrityAt,hasTarget,guided} from './plan.js'
-import {arrowTypes,targets,releases,fieldTypes,arsenalDefaults,formations} from './catalog.js'
+import {arrowTypes,payloadTypes,targets,releases,fieldTypes,arsenalDefaults,formations} from './catalog.js'
 
 // [label, min, max, step, unit] of the numeric volley controls.
 const ranges={
@@ -11,7 +11,7 @@ const ranges={
   damagePerHit:['Damage per hit',.05,1.25,.01,'%'],woundRadius:['Damage radius',.2,1.8,.01,' m'],
   healing:['Recovery / s',0,1,.01,'%'],flightSpeed:['Projectile speed',.5,2.4,.05,'×']
 }
-const fields={arrow:arrowTypes,aim:targets,cadenceMode:releases,target:fieldTypes}
+const fields={arrow:arrowTypes,payload:payloadTypes,aim:targets,cadenceMode:releases,target:fieldTypes}
 // Hits, passes and local shield health at local time `local`.
 function status(s,local){
   const paths=shotPlan(s)

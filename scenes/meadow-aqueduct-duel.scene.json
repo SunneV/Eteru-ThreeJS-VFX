@@ -2,14 +2,14 @@
   "format": "eteru-vfx/1",
   "level": "scene",
   "name": "Meadow Aqueduct Duel",
-  "description": "Full 62.4s 1:1 anime sakuga mage duel from Aw_oCuXGMLYwnisp.mp4: Golden-Hour meadow Zoltraak barrage & crystal hex shatter, crimson impact sky shift, aqueduct demolition & falling boulder parkour, volcanic AoE inferno dome scorching the valley, smoke-veil point-blank ambush, spin-dodge barrier shatter on a single amber hex panel, monochrome impact frame, stratospheric lightning fireball & Wilson cloud-parting ring, ashen gravity-anomaly aftermath, and a veined white mana butterfly alighting beside a lone violet flower.",
+  "description": "Two floating mages duel across a wildflower meadow. A barrage meets a wall of glass, fire splits the aqueduct and an ambush ends in a breach above the clouds. A butterfly settles on the last flower.",
   "taxonomy": {
     "type": "beam",
     "role": "attack",
     "element": "Fire",
     "scale": "epic",
     "playback": "once",
-    "tags": ["anime", "duel", "1:1", "sakuga", "meadow", "aqueduct", "butterfly", "cloud-parting", "color-script"]
+    "tags": ["anime", "duel", "meadow", "aqueduct", "butterfly", "cloud-parting", "cel-dummy", "staff", "ricochet"]
   },
   "palette": ["#18142c", "#ff5424", "#ffe8a6"],
   "duration": 62.4,
@@ -18,26 +18,30 @@
     "preset": "meadow-aqueduct",
     "params": {
       "seed": 4042,
-      "fieldRadius": 160,
+      "fieldRadius": 165,
       "archCount": 7,
-      "archSpan": 9.0,
-      "archHeight": 13.5,
-      "aqueductZ": -14.0,
+      "archSpan": 9,
+      "archHeight": 14,
+      "aqueductX": 7.5,
+      "aqueductZ": -21,
+      "furrowAt": 4.85,
       "skyShiftAt": 7.2,
-      "archBreakAt": 8.6,
-      "scorchAt": 17.6,
-      "fullBlastAt": 36.2,
+      "archBreakAt": 8.45,
+      "pillarBlastAt": 15,
+      "scorchAt": 17.65,
+      "fullBlastAt": 36.55,
       "cloudPartAt": 40.5,
       "ashAt": 43.5,
-      "flowerPos": [18.0, 0.0, 16.0]
+      "flowerPos": [18, 0, 16],
+      "fogScale": 5
     }
   },
   "fields": [
     {
       "as": "sunset_wind",
       "type": "wind",
-      "direction": [0.7, 0.05, -0.3],
-      "strength": 1.6,
+      "direction": [-0.85, 0.05, 0.18],
+      "strength": 1.65,
       "at": [0, 1]
     },
     {
@@ -57,7 +61,7 @@
   ],
   "outcome": {
     "rule": "integrity",
-    "barrier": "dusk_break_bastion",
+    "barrier": "dusk_break_hex_shatter",
     "result": "break"
   },
   "actors": [
@@ -69,25 +73,39 @@
         "weapon": "crescent_staff",
         "cloak": true,
         "motions": [
-          { "clip": "mage_standoff_breath", "at": [0.000, 0.090], "from": [-14.0, 0, 2.0], "to": [-14.0, 0, 2.0], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "guard_raise", "at": [0.090, 0.114], "from": [-14.0, 0, 2.0], "to": [-14.0, 0, 2.0], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "staff_thrust_fire", "at": [0.114, 0.126], "from": [-14.0, 0, 2.0], "to": [-12.5, 0, 1.5], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "staff_cast_beam", "at": [0.126, 0.163], "from": [-12.5, 0, 1.5], "to": [-12.0, 0, 0.5], "yaw": 1.35, "ease": "smoother" },
-          { "clip": "vault_leap_ascend", "at": [0.163, 0.188], "from": [-12.0, 0, 0.5], "to": [-8.0, 9.2, -6.0], "yaw": 1.48, "ease": "smoother" },
-          { "clip": "aerial_glide_chase", "at": [0.188, 0.205], "path": [[-8.0, 9.2, -6.0], [-4.5, 10.6, -7.2], [0.5, 11.2, -8.5]], "yaw": 1.52, "ease": "smoother" },
-          { "clip": "guard_raise", "at": [0.205, 0.224], "from": [0.5, 11.2, -8.5], "to": [-2.0, 11.5, -6.8], "yaw": 1.48, "ease": "smoother" },
-          { "clip": "aerial_inferno_dive", "at": [0.224, 0.273], "path": [[-2.0, 11.5, -6.8], [-6.5, 12.2, -4.5], [-4.0, 10.2, -4.0]], "yaw": 1.32, "ease": "smoother" },
-          { "clip": "aerial_dive_cast", "at": [0.273, 0.328], "path": [[-4.0, 10.2, -4.0], [-2.4, 5.2, -1.2], [-1.5, 0.0, 1.0]], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "mage_standoff_breath", "at": [0.328, 0.526], "from": [-1.5, 0.0, 1.0], "to": [-1.5, 0.0, 1.0], "yaw": -1.57, "ease": "smoother" },
-          { "clip": "dodge_roll_counter", "at": [0.526, 0.556], "path": [[-1.5, 0.0, 1.0], [-1.8, 0.0, 0.85], [-2.2, 0.0, 1.0]], "yaw": -1.57, "ease": "smoother" },
-          { "clip": "staff_thrust_fire", "at": [0.556, 0.585], "from": [-2.2, 0.0, 1.0], "to": [-2.0, 0.0, 1.0], "yaw": -1.57, "ease": "smoother" },
-          { "clip": "mage_standoff_breath", "at": [0.585, 0.890], "from": [-2.0, 0.0, 1.0], "to": [-2.0, 0.0, 1.0], "yaw": 1.35, "ease": "smoother" }
+          { "clip": "mage_standoff_breath", "at": [0, 0.088942], "from": [-13, 0, 2], "to": [-13, 0, 2], "yaw": 1.5708, "ease": "smoother", "aimAt": [-12.72, 2.77, 3.2] },
+          { "clip": "guard_raise", "at": [0.088942, 0.1125], "from": [-13, 0, 2], "to": [-13, 0, 2], "yaw": 1.5708, "aimAt": [-12.14, 1.83, 2.94], "ease": "smoother" },
+          { "clip": "staff_thrust_fire", "at": [0.1125, 0.125641], "from": [-13, 0, 2], "to": [-11.8, 0.14, 1.6], "yaw": 1.67, "aimAt": [8, 2, -13], "ease": "smoother" },
+          { "clip": "staff_cast_beam", "at": [0.125641, 0.162821], "from": [-11.8, 0.14, 1.6], "to": [-11.4, 0.12, 1.4], "yaw": 2.08, "aimAt": [8, 8, -20], "ease": "smoother" },
+          { "clip": "vault_leap_ascend", "at": [0.162821, 0.187981], "from": [-11.4, 0.12, 1.4], "to": [-6.5, 7.4, -5.5], "yaw": 1.9, "aimAt": [9, 12, -10], "ease": "smoother" },
+          { "clip": "aerial_glide_chase", "at": [0.187981, 0.197756], "path": [[-6.5, 7.4, -5.5], [-3.5, 8.2, -6.5], [-0.8, 8.7, -6.8]], "yaw": 1.86, "aimAt": [9, 12, -10], "ease": "smoother" },
+          { "clip": "guard_raise", "at": [0.197756, 0.223558], "from": [-0.8, 8.7, -6.8], "to": [-0.8, 8.7, -6.8], "yaw": 1.85, "aimAt": [1.57, 13.8, -7.59], "ease": "smoother" },
+          { "clip": "aerial_inferno_dive", "at": [0.223558, 0.264423], "path": [[-0.8, 8.7, -6.8], [-2.2, 10.6, -5.8], [0.2, 13.2, -7]], "yaw": 1.92, "aimAt": [20.8, 4.2, -18.3], "ease": "smoother" },
+          { "clip": "hover_aura_burst", "at": [0.264423, 0.308013], "path": [[0.2, 13.2, -7], [4.2, 15, -9.6], [4.2, 15, -9.6]], "yaw": 1.98, "aimAt": [5.6, 16.1, -8.7], "ease": "smoother" },
+          { "clip": "aerial_dive_cast", "at": [0.308013, 0.33141], "path": [[4.2, 15, -9.6], [-2, 5.2, -1.2], [-3.6, 0, 1]], "yaw": -1.5708, "aimAt": [-5, 1.2, 1.7], "ease": "smoother" },
+          { "clip": "mage_standoff_breath", "at": [0.33141, 0.5266], "path": [[-3.6, 0, 1], [-3.76, 0.02, 1], [-3.71, 0.06, 1.03], [-3.68, 0, 1], [-3.63, 0.04, 1], [-3.6, 0, 1]], "yaw": -1.5708, "aimAt": [-4.8, 2.85, 0.46], "ease": "smoother" },
+          { "clip": "dodge_roll_counter", "at": [0.5266, 0.544], "path": [[-3.6, 0.05, 1], [-3.86, 0.33, 1.93], [-4.1, 0.08, 1.1]], "yaw": -1.5708, "aimAt": [-1.78, 1.5, 1.28], "ease": "smoother" },
+          { "clip": "dual_beam_clash_hold", "at": [0.544, 0.557692], "from": [-4.1, 0.08, 1.1], "to": [-4.1, 0.08, 1.1], "yaw": 1.5708, "aimAt": [-1.78, 1.5, 1.28], "ease": "smoother" },
+          { "clip": "staff_cast_beam", "at": [0.557692, 0.573718], "from": [-4.1, 0.08, 1.1], "to": [-4.1, 0.08, 1.1], "yaw": 1.5708, "aimAt": [0.12, 1.7, 1.6], "ease": "smoother" },
+          { "clip": "mage_standoff_breath", "at": [0.573718, 0.890224], "from": [-4.1, 0.08, 1.1], "to": [-3.05, 0, 1], "yaw": 1.25, "ease": "smoother", "aimAt": [-3.1, 2.85, 2.35] }
+        ],
+        "expressions": [
+          { "at": [0.034, 0.054], "tearPool": 1, "browSad": 0.24, "mouth": 0.16, "talk": true, "gaze": [-0.012, -0.004], "fade": 0.15 },
+          { "at": [0.092, 0.126], "browAngry": 0.32, "pupil": 0.88, "fade": 0.15 },
+          { "at": [0.263, 0.275], "gaze": [0, -0.018], "browAngry": 0.15, "hold": true },
+          { "at": [0.41, 0.436], "blink": 1, "browSad": 0.25, "fade": 0.18 },
+          { "at": [0.437, 0.454], "mouth": 0.16, "talk": true, "browSad": 0.22, "fade": 0.2 },
+          { "at": [0.511, 0.528], "pupil": 0.36, "manaSpark": 1.15, "eyeWide": 0.28, "fade": 0.12 },
+          { "at": [0.528, 0.562], "browAngry": 0.65, "pupil": 0.55, "fade": 0.12 },
+          { "at": [0.756, 0.793], "tearPool": 1, "browSad": 0.34, "smile": -0.18, "gaze": [-0.01, -0.005], "fade": 0.12 },
+          { "at": [0.791, 0.848], "tearDrop": 1, "tearPool": 0.35, "browSad": 0.42, "smile": -0.22, "ramp": true, "fade": 0.06 },
+          { "at": [0.848, 0.892], "blink": 0.58, "browSad": 0.48, "smile": -0.25, "fade": 0.2 }
         ]
       },
-      "position": [-14.0, 0, 2.0],
-      "rotation": [0, 1.57, 0],
-      "scale": 1.25,
-      "at": [0.000, 0.890]
+      "position": [-13, 0, 2],
+      "rotation": [0, 1.5708, 0],
+      "scale": 1,
+      "at": [0, 0.890224]
     },
     {
       "as": "dusk_mage",
@@ -97,23 +115,40 @@
         "weapon": "crystal_staff",
         "cloak": true,
         "motions": [
-          { "clip": "mage_standoff_breath", "at": [0.000, 0.064], "from": [14.0, 0, 2.0], "to": [14.0, 0, 2.0], "yaw": -1.57, "ease": "smoother" },
-          { "clip": "staff_thrust_fire", "at": [0.064, 0.114], "from": [14.0, 0, 2.0], "to": [13.2, 0, 2.0], "yaw": -1.57, "ease": "smoother" },
-          { "clip": "sky_evade_leap", "at": [0.114, 0.163], "path": [[13.2, 0, 2.0], [11.2, 7.2, -4.5], [9.7, 13.8, -10.1]], "yaw": -1.62, "ease": "smoother" },
-          { "clip": "boot_slide_brake", "at": [0.163, 0.200], "path": [[9.7, 13.8, -10.1], [9.0, 9.8, -9.5], [8.2, 6.2, -8.9]], "yaw": -1.52, "ease": "smoother" },
-          { "clip": "staff_cast_beam", "at": [0.200, 0.224], "from": [8.2, 6.2, -8.9], "to": [8.4, 7.2, -8.5], "yaw": -1.48, "ease": "smoother" },
-          { "clip": "hex_shield_sprint", "at": [0.224, 0.280], "path": [[8.4, 0, -8.5], [10.8, 0, -5.0], [12.5, 0, -2.5]], "yaw": -1.25, "ease": "smoother" },
-          { "clip": "dash_forward", "at": [0.280, 0.360], "from": [-7.5, 0, 1.0], "to": [-5.2, 0, 1.0], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "ambush_staff_point", "at": [0.360, 0.524], "from": [-4.8, 0, 1.0], "to": [-3.2, 0, 1.0], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "staff_cast_beam", "at": [0.524, 0.548], "from": [-3.2, 0, 1.0], "to": [-3.3, 0, 1.0], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "guard_raise", "at": [0.548, 0.566], "from": [-3.3, 0, 1.0], "to": [-3.4, 0, 1.0], "yaw": 1.57, "ease": "smoother" },
-          { "clip": "stagger_knockback", "at": [0.566, 0.598], "from": [-3.4, 0, 1.0], "to": [-9.5, 0, 1.0], "yaw": 1.57, "ease": "smoother" }
+          { "clip": "mage_standoff_breath", "at": [0, 0.052885], "from": [13, 0, 2], "to": [13, 0, 2], "yaw": -1.5708, "ease": "smoother" },
+          { "clip": "staff_thrust_fire", "at": [0.052885, 0.114103], "from": [13, 0, 2], "to": [12.3, 0.16, 2], "yaw": -1.5708, "aimAt": [-11.81, 1.22, 2], "ease": "smoother" },
+          { "clip": "sky_evade_leap", "at": [0.114103, 0.16266], "path": [[12.3, 0.16, 2], [11.2, 11.5, -5], [10.3, 14.4, -11.2]], "yaw": -1.62, "aimAt": [-8, 10, 1], "ease": "smoother" },
+          { "clip": "aerial_glide_chase", "at": [0.16266, 0.191186], "path": [[10.3, 14.4, -11.2], [9.55, 11.4, -10.65], [8.65, 8.18, -10]], "yaw": -1.72, "aimAt": [-6, 10, 1], "ease": "smoother" },
+          { "clip": "vault_leap_ascend", "at": [0.191186, 0.201282], "from": [8.65, 8.18, -10], "to": [8.5, 13.45, -10], "yaw": -1.43, "aimAt": [0.35, 10.32, -7.12], "ease": "smoother" },
+          { "clip": "staff_cast_beam", "at": [0.201282, 0.219551], "from": [8.5, 13.45, -10], "to": [8.7, 13.95, -9.6], "yaw": -1.34, "aimAt": [0.35, 10.32, -7.12], "ease": "smoother" },
+          { "clip": "aerial_dive_cast", "at": [0.219551, 0.233173], "path": [[8.7, 13.95, -9.6], [12.35, 4.2, -6.6], [11.5, 0.15, -3]], "yaw": -1.46, "aimAt": [-4, 3, -4], "ease": "smoother" },
+          { "clip": "hex_shield_sprint", "at": [0.233173, 0.264423], "path": [[11.5, 0.15, -3], [6.2, 0.18, -1.6], [1.8, 0.15, 1]], "yaw": -1.57, "aimAt": [1, 1.8, -1], "ease": "smoother" },
+          { "clip": "dash_forward", "at": [0.264423, 0.362821], "yaw": -1.57, "aimAt": [-3.56, 1.67, 1], "ease": "smoother", "path": [[1.8, 0.15, 1], [4.4, 0.04, -12.3], [2.5, 0.1, -11.2], [0.84, 0.03, -5.7]] },
+          { "clip": "ambush_staff_point", "at": [0.362821, 0.390224], "yaw": -1.5708, "aimAt": [-3.56, 1.67, 1], "ease": "smoother", "path": [[0.84, 0.03, -5.7], [0.84, 0.03, 0.5], [-0.45, 0.03, 1.52], [-1.28, 0, 1.6]] },
+          { "clip": "ambush_staff_point", "at": [0.390224, 0.523237], "yaw": -1.5708, "aimAt": [-3.56, 1.76, 1], "ease": "smoother", "path": [[-1.28, 0, 1.6], [-1.22, 0.06, 1.57], [-1.09, 0.02, 1.59], [-1.09, 0.015, 1.6], [-1.13, 0.045, 1.58], [-1.36, 0.05, 1.61]] },
+          { "clip": "staff_cast_beam", "at": [0.523237, 0.542147], "path": [[-1.36, 0.05, 1.61], [-1.48, 0, 1.61], [-0.38, 0.09, 1.62], [0.72, 0.05, 1.57], [0.84, 0.03, 1.6]], "yaw": -1.5708, "aimAt": [-4.1, 1.77, 1.06], "ease": "smoother" },
+          { "clip": "dual_beam_clash_hold", "at": [0.542147, 0.556891], "from": [0.84, 0.03, 1.6], "to": [0.84, 0.03, 1.6], "yaw": -1.5708, "aimAt": [-1.78, 1.5, 1.28], "ease": "smoother" },
+          { "clip": "guard_raise", "at": [0.556891, 0.566346], "from": [0.84, 0.03, 1.6], "to": [0.84, 0.03, 1.6], "yaw": -1.5708, "aimAt": [0, 0.85, 3.2], "ease": "smoother" },
+          { "clip": "stagger_knockback", "at": [0.566346, 0.58734], "from": [0.84, 0.03, 1.6], "to": [3.5, 0, 1], "yaw": -1.5708, "ease": "smoother" }
+        ],
+        "expressions": [
+          { "at": [0, 0.037], "tears": 1, "tearPool": 0.95, "browSad": 0.82, "browAngry": 0.48, "grimace": 0.88, "mouth": 0.34, "talk": true, "fade": 0.08 },
+          { "at": [0.051, 0.067], "tears": 1, "tearPool": 0.9, "browAngry": 0.95, "eyeWide": 0.52, "mouth": 0.96, "fade": 0.1, "manaSpark": 1.1 },
+          { "at": [0.067, 0.265], "browAngry": 0.68, "grimace": 0.35, "fade": 0.1 },
+          { "at": [0.365385, 0.512019], "tears": 0.95, "tearPool": 0.88, "browSad": 0.92, "smile": -0.25, "mouth": 0.24, "talk": true, "fade": 0.12 },
+          { "at": [0.514, 0.545], "tears": 0.85, "browAngry": 0.88, "mouth": 0.78, "fade": 0.1 },
+          { "at": [0.546, 0.576], "eyeWide": 1, "pupil": 0.4, "browSad": 0.78, "mouth": 0.38, "tears": 0.65, "hold": true }
+        ],
+        "colors": [
+          "#291937",
+          "#773969",
+          "#c378f2"
         ]
       },
-      "position": [14.0, 0, 2.0],
-      "rotation": [0, -1.57, 0],
-      "scale": 1.25,
-      "at": [0.000, 0.598]
+      "position": [13, 0, 2],
+      "rotation": [0, -1.5708, 0],
+      "scale": 1,
+      "at": [0, 0.58734]
     },
     {
       "as": "sunset_dust_motes",
@@ -123,510 +158,889 @@
         "duration": 6.5,
         "loop": true,
         "seed": 6201,
-        "render": { "kind": "blk-dust-shaft", "params": { "radius": 2.4, "height": 2.5, "tilt": 22, "moteCount": 64, "intensity": 0.9 } }
+        "render": { "kind": "blk-dust-shaft", "params": { "radius": 2.4, "height": 2.5, "tilt": 22, "moteCount": 64, "intensity": 0.85 } }
       },
-      "position": [0, 0, -2.0],
+      "position": [0, 0, -2],
       "scale": 2.6,
-      "at": [0.000, 0.120]
+      "at": [0, 0.118]
     },
     {
-      "as": "fern_ignition_flare",
+      "as": "dusk_ignition_flare",
       "effect": {
         "level": "effect",
-        "palette": ["#301458", "#b478ff", "#ffffff"],
-        "duration": 0.7,
+        "palette": ["#3c1a72", "#c88cff", "#ffffff"],
+        "duration": 0.65,
         "loop": false,
         "seed": 6230,
-        "render": { "kind": "blk-impact-flash", "params": { "size": 1.8, "rays": 10, "flashPower": 2.2, "sparkCount": 36, "lightIntensity": 7.0 } }
+        "render": { "kind": "blk-impact-flash", "params": { "size": 0.66, "rays": 12, "flashPower": 1.55, "sparkCount": 28, "lightIntensity": 1.1 } },
+        "anchors": { "origin": [0, 1.2, 0] }
+      },
+      "position": [0, 0, 0],
+      "at": [0.061058, 0.067788],
+      "anchor": "dusk_mage.staff_orb",
+      "scale": 0.85
+    },
+    {
+      "as": "dusk_muzzle_compression",
+      "effect": {
+        "level": "effect",
+        "palette": ["#163a72", "#88e8ff", "#ffffff"],
+        "duration": 0.55,
+        "loop": false,
+        "seed": 6241,
+        "render": { "kind": "blk-shockwave-ring", "params": { "maxRadius": 1.15, "tubeRadius": 0.035, "tiltX": 0, "tiltZ": 0, "intensity": 1.25 } },
+        "anchors": { "origin": [0, 1.2, 0] }
       },
       "anchor": "dusk_mage.staff_orb",
-      "position": [13.2, 1.7, 2.0],
-      "at": [0.056, 0.068]
+      "position": [0, 0, 0],
+      "at": [0.064744, 0.073237],
+      "rotation": [0, 1.57, 0],
+      "scale": 1
     },
     {
-      "as": "dusk_ribbon_barrage",
+      "as": "prism_barrage",
       "effect": {
         "level": "effect",
-        "palette": ["#0a2248", "#66dcff", "#ffffff"],
-        "duration": 2.6,
+        "palette": ["#0c2c64", "#70e2ff", "#ffffff"],
+        "duration": 2.5,
         "loop": false,
         "seed": 6202,
-        "render": { "kind": "blk-homing-ribbons", "params": { "strandCount": 12, "span": 16.5, "loopAmp": 1.65, "width": 0.18, "sparkCount": 130, "yaw": -90, "intensity": 2.15 } }
+        "render": { "kind": "blk-zoltraak-barrage", "params": { "from": "dusk_mage.staff_orb", "to": "ivory_absorb_hex.origin", "count": 11, "spread": 0.7, "yaw": 90, "pitch": 0, "impactAt": 0.68, "lastImpactAt": 0.92, "radius": 0.062, "trailLength": 4.65, "groundFurrow": true, "shieldSplash": true, "intensity": 1.12 } },
+        "events": [{ "type": "impact", "at": 0.68, "point": [-11.81, 1.22, 2], "power": 0.9 }, { "type": "impact", "at": 0.92, "point": [-11.81, 1.22, 2], "power": 1 }]
       },
-      "position": [-0.5, 0.35, 2.0],
-      "scale": 1.6,
-      "at": [0.065, 0.106]
+      "position": [0, 0, 0],
+      "at": [0.066506, 0.106571]
     },
     {
-      "as": "dusk_bolt_volley",
-      "use": "key:volley:ember-arrow-x9",
-      "with": { "palette": ["#0c2856", "#74e4ff", "#ffffff"], "duration": 2.0 },
-      "position": [11.5, 1.8, 2.0],
-      "rotation": [0, -1.57, 0],
-      "scale": 1.75,
-      "at": [0.068, 0.104]
-    },
-    {
-      "as": "meadow_furrow_scar",
+      "as": "meadow_furrow_smoke",
       "effect": {
         "level": "effect",
-        "palette": ["#180c08", "#884220", "#ffd4a8"],
-        "duration": 2.2,
+        "palette": ["#1c1614", "#5c4e44", "#a89888"],
+        "duration": 1.8,
         "loop": false,
         "seed": 6231,
-        "render": { "kind": "blk-ground-crack", "params": { "radius": 3.5, "branches": 4, "crackWidth": 0.24, "glowHeat": 1.5, "fadeTail": true } }
+        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 26, "radius": 1.85, "rise": 1.3, "rimGlow": 0.35, "density": 0.75 } }
       },
-      "position": [-5.5, 0.04, 2.0],
-      "at": [0.076, 0.108]
-    },
-    {
-      "as": "ivory_absorb_bastion",
-      "use": "key:bastion:last-watch",
-      "with": { "palette": ["#0a2852", "#4ed2ff", "#eefaff"], "shieldMode": "break" },
-      "anchor": "ivory_mage.front_guard",
-      "position": [-12.2, 0.2, 2.0],
-      "rotation": [0, 1.57, 0],
-      "scale": 1.4,
-      "at": [0.088, 0.114]
+      "position": [-4.2, 0.05, 1.85],
+      "at": [0.078526, 0.105929],
+      "scale": 0.65
     },
     {
       "as": "ivory_absorb_hex",
       "effect": {
         "level": "effect",
-        "palette": ["#0c2c5a", "#66dcff", "#ffffff"],
-        "duration": 1.6,
+        "palette": ["#0c3468", "#74e4ff", "#ffffff"],
+        "duration": 1.55,
         "loop": false,
         "seed": 6203,
-        "render": { "kind": "blk-hex-barrier", "params": { "shape": "dome", "radius": 2.15, "stress": 0.88, "breach": true, "breachAt": 0.62, "hexScale": 9.5, "yaw": 90, "intensity": 1.7 } }
+        "render": { "kind": "blk-hex-barrier", "params": { "shape": "wall", "radius": 1.08, "stress": 0.82, "breach": true, "breachAt": 0.635, "hexScale": 6.5, "yaw": 90, "intensity": 0.85, "count": 11, "spread": 0.7, "pitch": 0, "impactAt": 0.2, "lastImpactAt": 0.6 } }
       },
-      "anchor": "ivory_mage.front_guard",
-      "position": [-12.2, 0.0, 2.0],
-      "at": [0.089, 0.114]
-    },
-    {
-      "as": "ivory_absorb_sparks",
-      "effect": {
-        "level": "effect",
-        "palette": ["#143a74", "#7eeaff", "#ffffff"],
-        "duration": 1.3,
-        "loop": false,
-        "seed": 6204,
-        "render": { "kind": "blk-spark-burst", "params": { "count": 96, "speed": 7.5, "spread": 2.1, "sparkSize": 0.24, "intensity": 1.8 } }
-      },
-      "anchor": "ivory_mage.front_guard",
-      "position": [-11.5, 1.4, 2.0],
-      "at": [0.094, 0.115]
+      "position": [-11.81, 1.22, 2],
+      "at": [0.088942, 0.112981]
     },
     {
       "as": "crimson_staff_charge",
       "effect": {
         "level": "effect",
-        "palette": ["#320204", "#e81414", "#ffb068"],
-        "duration": 0.9,
+        "palette": ["#180204", "#e4121e", "#ff7854"],
+        "duration": 0.85,
         "loop": false,
         "seed": 6205,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 0.72, "filamentCount": 28, "ringCount": 4, "condensePower": 1.9, "intensity": 2.0 } }
+        "render": { "kind": "blk-charge-orb", "params": { "radius": 0.35, "filamentCount": 26, "ringCount": 4, "condensePower": 1.9, "intensity": 1.05, "lightIntensity": 0.9 } },
+        "anchors": { "origin": [0, 1.3, 0] }
       },
       "anchor": "ivory_mage.staff_orb",
-      "position": [-12.5, 1.8, 1.5],
-      "at": [0.114, 0.126]
+      "position": [0, 0, 0],
+      "at": [0.111859, 0.120673],
+      "scale": 0.78
     },
     {
       "as": "crimson_tracking_beam",
       "effect": {
         "level": "effect",
-        "palette": ["#500404", "#ff2210", "#ffb464"],
+        "palette": ["#240104", "#eb1422", "#ff6858"],
         "duration": 2.5,
         "loop": false,
         "seed": 6206,
-        "render": { "kind": "blk-beam-tube", "params": { "from": "ivory_mage.staff_orb", "to": "dusk_mage.foot_R", "length": 18.0, "radius": 0.52, "helixCount": 3, "coreGlow": 1.85, "intensity": 2.4 } }
+        "render": { "kind": "blk-beam-tube", "params": { "from": "ivory_mage.staff_orb", "to": "stage.laser_cut", "length": 22, "radius": 0.33, "helixCount": 0, "coreGlow": 0.75, "intensity": 1.05, "sootSheath": 1 } }
       },
       "position": [0, 0, 0],
-      "at": [0.124, 0.163]
-    },
-    {
-      "as": "crimson_beam_ground_wave",
-      "effect": {
-        "level": "effect",
-        "palette": ["#480404", "#ff2e12", "#ffd068"],
-        "duration": 2.2,
-        "loop": false,
-        "seed": 6207,
-        "render": { "kind": "blk-ground-wave", "params": { "maxRadius": 9.8, "bandWidth": 1.25, "height": 0.65, "lobes": 8, "intensity": 1.9 } }
-      },
-      "position": [2.0, 0.08, -4.0],
-      "scale": 1.65,
-      "at": [0.128, 0.162]
-    },
-    {
-      "as": "aqueduct_ground_crack",
-      "effect": {
-        "level": "effect",
-        "palette": ["#300404", "#ff3410", "#ffbf58"],
-        "duration": 3.0,
-        "loop": false,
-        "seed": 6208,
-        "render": { "kind": "blk-ground-crack", "params": { "radius": 7.8, "branches": 8, "crackWidth": 0.28, "glowHeat": 2.2, "fadeTail": true } }
-      },
-      "position": [1.0, 0.06, -9.5],
-      "scale": 1.5,
-      "at": [0.132, 0.178]
+      "at": [0.119391, 0.148237]
     },
     {
       "as": "aqueduct_shatter_dust",
       "effect": {
         "level": "effect",
-        "palette": ["#241c1c", "#6a5850", "#b89c88"],
-        "duration": 2.8,
+        "palette": ["#3a3438", "#7c7274", "#c4bab8"],
+        "duration": 3,
         "loop": false,
         "seed": 6209,
-        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 36, "radius": 3.8, "rise": 5.8, "rimGlow": 0.65, "density": 1.45 } }
+        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 44, "radius": 4, "rise": 4.7, "rimGlow": 0.35, "density": 1.55 } }
       },
-      "position": [0.5, 1.5, -13.5],
-      "scale": 2.25,
-      "at": [0.136, 0.180]
+      "position": [7.5, 6.5, -18.8],
+      "scale": 1.8,
+      "at": [0.133333, 0.189103]
     },
     {
       "as": "aerial_sky_rubble",
       "effect": {
         "level": "effect",
-        "palette": ["#2a2024", "#70584e", "#b89886"],
+        "palette": ["#322c30", "#766a66", "#b8aca6"],
         "duration": 3.2,
         "loop": false,
         "seed": 6211,
-        "render": { "kind": "blk-fracture-debris", "params": { "count": 48, "radius": 5.2, "blastSpeed": 4.2, "levitate": 0.85, "shardSize": 0.44, "spinRate": 5.0 } }
+        "render": { "kind": "blk-fracture-debris", "params": { "count": 24, "radius": 5.2, "blastSpeed": 4.2, "levitate": 0.85, "shardSize": 0.27, "spinRate": 5 } }
       },
-      "position": [6.5, 10.0, -9.5],
-      "at": [0.163, 0.212]
+      "position": [10.9, 10.2, -14.5],
+      "at": [0.163, 0.212],
+      "scale": 0.58
     },
     {
       "as": "aerial_crimson_orbs",
       "effect": {
         "level": "effect",
-        "palette": ["#580604", "#ff2c12", "#ffd274"],
+        "palette": ["#3a0206", "#f21824", "#ff8464"],
         "duration": 2.2,
         "loop": false,
         "seed": 6212,
-        "render": { "kind": "blk-homing-ribbons", "params": { "strandCount": 7, "span": 12.0, "loopAmp": 2.4, "width": 0.24, "sparkCount": 110, "yaw": 90, "intensity": 2.15 } }
+        "render": { "kind": "blk-zoltraak-barrage", "params": { "from": "ivory_mage.staff_orb", "to": "stage.parkour_boulder", "count": 5, "spread": 1.6, "yaw": -74, "pitch": 0, "impactAt": 0.38, "lastImpactAt": 0.8, "radius": 0.07, "trailLength": 2.6, "groundFurrow": false, "shieldSplash": true, "intensity": 1.05 } }
       },
-      "anchor": "ivory_mage.staff_orb",
-      "position": [2.0, 10.6, -8.5],
-      "scale": 1.35,
-      "at": [0.165, 0.200]
+      "position": [0, 0, 0],
+      "scale": 1,
+      "at": [0.1625, 0.201603]
     },
     {
       "as": "parkour_flank_burst_l",
       "effect": {
         "level": "effect",
-        "palette": ["#4a0404", "#ff2c14", "#ffc860"],
-        "duration": 1.0,
+        "palette": ["#420206", "#ff2018", "#ff9e58"],
+        "duration": 0.95,
         "loop": false,
         "seed": 6232,
-        "render": { "kind": "blk-impact-flash", "params": { "size": 2.4, "rays": 10, "flashPower": 2.6, "sparkCount": 42, "lightIntensity": 7.0 } }
+        "render": { "kind": "blk-impact-flash", "params": { "size": 1.05, "rays": 10, "flashPower": 2.2, "sparkCount": 42, "lightIntensity": 2.1 } }
       },
-      "position": [6.2, 8.8, -10.8],
-      "at": [0.175, 0.194]
+      "position": [8.5, 10.2, -11.2],
+      "at": [0.17484, 0.185417],
+      "scale": 0.72
     },
     {
       "as": "parkour_flank_burst_r",
       "effect": {
         "level": "effect",
-        "palette": ["#4a0404", "#ff2c14", "#ffc860"],
-        "duration": 1.0,
+        "palette": ["#420206", "#ff2018", "#ff9e58"],
+        "duration": 0.95,
         "loop": false,
         "seed": 6233,
-        "render": { "kind": "blk-impact-flash", "params": { "size": 2.4, "rays": 10, "flashPower": 2.6, "sparkCount": 42, "lightIntensity": 7.0 } }
+        "render": { "kind": "blk-impact-flash", "params": { "size": 1.05, "rays": 10, "flashPower": 2.2, "sparkCount": 42, "lightIntensity": 2.1 } }
       },
-      "position": [11.4, 8.2, -7.4],
-      "at": [0.180, 0.198]
+      "position": [10.76, 8.7, -10.7],
+      "at": [0.180769, 0.192308],
+      "scale": 0.72
     },
     {
       "as": "aerial_dusk_zoltraak",
       "effect": {
         "level": "effect",
-        "palette": ["#102c5c", "#66dcff", "#ffffff"],
-        "duration": 1.6,
+        "palette": ["#102c5c", "#74e4ff", "#ffffff"],
+        "duration": 1.5,
         "loop": false,
         "seed": 6213,
-        "render": { "kind": "blk-beam-tube", "params": { "from": "dusk_mage.staff_orb", "to": "ivory_mage.front_guard", "length": 11.0, "radius": 0.34, "helixCount": 2, "coreGlow": 1.8, "intensity": 2.2 } }
+        "render": { "kind": "blk-beam-tube", "params": { "from": "dusk_mage.staff_orb", "to": "ivory_midair_hex.origin", "length": 12, "radius": 0.078, "helixCount": 0, "coreGlow": 0.85, "intensity": 1.04, "reflectLength": 12, "normalYaw": 102, "normalPitch": 39 } }
       },
       "position": [0, 0, 0],
-      "at": [0.198, 0.224]
+      "at": [0.202564, 0.219872]
     },
     {
-      "as": "ivory_midair_bastion",
-      "use": "key:bastion:dawn-crest",
-      "with": { "palette": ["#0c2c5a", "#66dcff", "#ffffff"], "shieldMode": "impact" },
-      "anchor": "ivory_mage.front_guard",
-      "position": [0.8, 10.8, -8.2],
-      "rotation": [0, 1.57, 0],
-      "scale": 1.45,
-      "at": [0.200, 0.224]
+      "as": "ivory_midair_hex",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0c3266", "#6ee2ff", "#ffffff"],
+        "duration": 1.5,
+        "loop": false,
+        "seed": 6245,
+        "render": { "kind": "blk-hex-barrier", "params": { "shape": "wall", "radius": 1.14, "stress": 0.72, "breach": false, "breachAt": 0.85, "hexScale": 7.5, "yaw": 102, "intensity": 0.93, "pitch": 39, "count": 1, "spread": 0, "impactAt": 0.28, "lastImpactAt": 0.28 } }
+      },
+      "position": [0.35, 10.32, -7.12],
+      "at": [0.200321, 0.222276]
     },
     {
       "as": "flame_torrent_plume",
       "effect": {
         "level": "effect",
-        "palette": ["#4a0402", "#ff340a", "#ffd468"],
-        "duration": 2.8,
+        "palette": ["#3e0302", "#f4320a", "#ffae42"],
+        "duration": 2.4,
         "loop": false,
         "seed": 6214,
-        "render": { "kind": "blk-inferno-plume", "params": { "plumeReach": 11.5, "radius": 3.4, "flameSheets": 9, "smokePuffs": 36, "yaw": 106, "pitch": -34, "intensity": 2.2 } }
+        "render": { "kind": "blk-inferno-plume", "params": { "plumeReach": 13.5, "radius": 3.6, "flameSheets": 10, "smokePuffs": 38, "yaw": 108, "pitch": -32, "intensity": 1.2, "from": "ivory_mage.staff_orb", "to": "stage.flame_pier" } }
       },
-      "anchor": "ivory_mage.staff_orb",
-      "position": [-4.5, 11.2, -5.0],
-      "scale": 1.75,
-      "at": [0.224, 0.268]
+      "position": [0, 0, 0],
+      "scale": 1,
+      "at": [0.225321, 0.255128]
     },
     {
-      "as": "flame_torrent_jet",
+      "as": "pillar_flame_explosion",
       "effect": {
         "level": "effect",
-        "palette": ["#580804", "#ff4a12", "#ffe084"],
-        "duration": 2.6,
+        "palette": ["#3c0402", "#ff3408", "#ffb84c"],
+        "duration": 1.8,
         "loop": false,
-        "seed": 6215,
-        "render": { "kind": "blk-fire-stream", "params": { "length": 11.5, "coneAngle": 34, "turbulence": 1.8, "sheetCount": 6, "intensity": 2.1 } }
+        "seed": 6247,
+        "render": { "kind": "blk-crater-burst", "params": { "radius": 5.2, "blastHeight": 8.8, "rockCount": 36, "intensity": 1.05 } }
       },
-      "anchor": "ivory_mage.staff_orb",
-      "position": [-4.0, 11.0, -5.0],
-      "rotation": [-0.55, 1.85, 0],
-      "scale": 1.65,
-      "at": [0.226, 0.266]
+      "position": [20.8, 2.8, -18.3],
+      "scale": 1.3,
+      "at": [0.234295, 0.262019]
     },
     {
       "as": "evade_smoke_wipe",
       "effect": {
         "level": "effect",
-        "palette": ["#16141a", "#6e5c56", "#ff9044"],
-        "duration": 2.6,
+        "palette": ["#343036", "#787072", "#c2b6b0"],
+        "duration": 2.2,
         "loop": false,
         "seed": 6216,
-        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 48, "radius": 3.8, "rise": 5.5, "rimGlow": 0.7, "density": 1.7 } }
+        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 48, "radius": 3.8, "rise": 4.8, "rimGlow": 0.45, "density": 1.55 } }
       },
-      "position": [9.5, 0.5, -2.5],
-      "scale": 2.5,
-      "at": [0.242, 0.280]
+      "position": [5.6, 0, -4],
+      "scale": 1.7,
+      "at": [0.240865, 0.278846]
     },
     {
       "as": "crimson_inferno_dome",
       "use": "key:kiln:cinder-sphere",
-      "with": { "palette": ["#380402", "#ff2c08", "#ffd058"], "duration": 3.0 },
-      "position": [3.5, 0.2, -9.0],
-      "scale": 2.45,
-      "at": [0.273, 0.320]
+      "with": { "palette": ["#320202", "#eb1e06", "#ff9638"], "duration": 3 },
+      "position": [4.5, 0.2, -13.5],
+      "scale": 2.2,
+      "at": [0.275, 0.32]
     },
     {
       "as": "crimson_inferno_crater",
       "effect": {
         "level": "effect",
-        "palette": ["#3c0402", "#ff2806", "#ffcb58"],
+        "palette": ["#360302", "#f22206", "#ff9234"],
         "duration": 2.8,
         "loop": false,
         "seed": 6217,
-        "render": { "kind": "blk-crater-burst", "params": { "radius": 5.8, "blastHeight": 9.8, "rockCount": 36, "intensity": 2.15 } }
+        "render": { "kind": "blk-crater-burst", "params": { "radius": 5.35, "blastHeight": 9.1, "rockCount": 42, "intensity": 0.82 } }
       },
-      "position": [3.5, 0.0, -9.0],
-      "scale": 2.1,
-      "at": [0.274, 0.318]
+      "position": [4.5, 0, -13.5],
+      "scale": 1.85,
+      "at": [0.275, 0.318]
     },
     {
       "as": "crimson_inferno_shockwave",
       "effect": {
         "level": "effect",
-        "palette": ["#fff4e0", "#ff7432", "#ffffff"],
+        "palette": ["#c8b8b0", "#ff6828", "#fff0e0"],
         "duration": 2.4,
         "loop": false,
         "seed": 6218,
-        "render": { "kind": "blk-ground-wave", "params": { "maxRadius": 10.0, "bandWidth": 1.2, "height": 0.75, "lobes": 10, "intensity": 1.85 } }
+        "render": { "kind": "blk-ground-wave", "params": { "maxRadius": 10, "bandWidth": 0.53, "height": 0.32, "lobes": 2, "intensity": 0.58 } }
       },
-      "position": [3.5, 0.1, -9.0],
-      "scale": 2.8,
-      "at": [0.275, 0.314]
+      "position": [4.5, 0.08, -13.5],
+      "scale": 2.65,
+      "at": [0.276, 0.314]
     },
     {
       "as": "aftermath_ember_backdrop",
       "effect": {
         "level": "effect",
-        "palette": ["#520804", "#ff4a12", "#ffe084"],
+        "palette": [
+          "#4a0602",
+          "#ff4810",
+          "#ffd472"
+        ],
         "duration": 12.5,
         "loop": true,
         "seed": 6219,
-        "render": { "kind": "blk-ember-stream", "params": { "count": 160, "riseSpeed": 2.4, "radius": 3.2, "height": 2.5, "swirl": 1.5, "emberSize": 0.16, "intensity": 2.1 } }
+        "render": {
+          "kind": "blk-ember-stream",
+          "params": {
+            "count": 160,
+            "riseSpeed": 2.2,
+            "radius": 3.4,
+            "height": 2.5,
+            "swirl": 1.4,
+            "emberSize": 0.087,
+            "intensity": 1.1
+          }
+        }
       },
-      "position": [-2.2, 0.0, -3.5],
-      "scale": 2.8,
-      "at": [0.326, 0.528]
+      "position": [
+        -2.8,
+        0,
+        -2.6
+      ],
+      "scale": 2.1,
+      "at": [
+        0.302885,
+        0.575321
+      ]
     },
     {
       "as": "aftermath_fire_curtain",
       "effect": {
         "level": "effect",
-        "palette": ["#4a0602", "#ff3408", "#ffd468"],
+        "palette": [
+          "#440402",
+          "#f63208",
+          "#ffb84c"
+        ],
         "duration": 11.5,
         "loop": true,
         "seed": 6234,
-        "render": { "kind": "blk-fire-stream", "params": { "length": 10.0, "coneAngle": 45, "turbulence": 2.0, "sheetCount": 7, "intensity": 1.75 } }
+        "render": {
+          "kind": "blk-fire-stream",
+          "params": {
+            "length": 10.5,
+            "coneAngle": 42,
+            "turbulence": 2,
+            "sheetCount": 7,
+            "intensity": 0.43
+          }
+        }
       },
-      "position": [-2.5, 0.2, -5.5],
-      "rotation": [-1.45, 0, 0],
-      "scale": 1.9,
-      "at": [0.326, 0.526]
+      "position": [
+        -3.1,
+        0.12,
+        -5.7
+      ],
+      "rotation": [
+        -1.48,
+        0,
+        0
+      ],
+      "scale": 2.1,
+      "at": [
+        0.307692,
+        0.572436
+      ]
+    },
+    {
+      "as": "landing_updraft",
+      "effect": {
+        "level": "effect",
+        "palette": [
+          "#1c181a",
+          "#504444",
+          "#9c7258"
+        ],
+        "duration": 1.61,
+        "loop": false,
+        "seed": 6256,
+        "render": {
+          "kind": "blk-volume-plume",
+          "params": {
+            "puffCount": 36,
+            "radius": 1.65,
+            "rise": 0.83,
+            "rimGlow": 0.55,
+            "density": 0.77
+          }
+        }
+      },
+      "position": [
+        -3.6,
+        0,
+        1.05
+      ],
+      "scale": 0.65,
+      "at": [
+        0.325641,
+        0.351442
+      ]
+    },
+    {
+      "as": "mirror_refraction",
+      "effect": {
+        "level": "effect",
+        "palette": [
+          "#1549aa",
+          "#76e4ff",
+          "#ffffff"
+        ],
+        "duration": 0.65,
+        "loop": false,
+        "seed": 6257,
+        "render": {
+          "kind": "blk-impact-flash",
+          "params": {
+            "size": 0.66,
+            "rays": 12,
+            "flashPower": 1.55,
+            "sparkCount": 28,
+            "lightIntensity": 1.1
+          }
+        },
+        "anchors": {
+          "origin": [
+            0,
+            1.2,
+            0
+          ]
+        }
+      },
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "at": [
+        0.20641,
+        0.215224
+      ],
+      "anchor": "ivory_midair_hex.origin",
+      "scale": 0.66
+    },
+    {
+      "as": "ash_wavefront",
+      "effect": {
+        "level": "effect",
+        "palette": [
+          "#821402",
+          "#ff7138",
+          "#ffeece"
+        ],
+        "duration": 1.87,
+        "loop": false,
+        "seed": 6258,
+        "render": {
+          "kind": "blk-shockwave-ring",
+          "params": {
+            "maxRadius": 10,
+            "tubeRadius": 0.12,
+            "tiltX": 90,
+            "tiltZ": 0,
+            "intensity": 1.25
+          }
+        },
+        "anchors": {
+          "origin": [
+            0,
+            1.2,
+            0
+          ]
+        }
+      },
+      "position": [
+        -1,
+        -1.71,
+        -4.9
+      ],
+      "at": [
+        0.573878,
+        0.603846
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1.5
     },
     {
       "as": "ambush_smoke_veil",
       "effect": {
         "level": "effect",
-        "palette": ["#08080c", "#2a2832", "#786258"],
-        "duration": 3.6,
+        "palette": [
+          "#1c181a",
+          "#504444",
+          "#9c7258"
+        ],
+        "duration": 3.4,
         "loop": false,
         "seed": 6220,
-        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 38, "radius": 2.4, "rise": 3.2, "rimGlow": 0.45, "density": 1.7 } }
+        "render": {
+          "kind": "blk-volume-plume",
+          "params": {
+            "puffCount": 36,
+            "radius": 2.2,
+            "rise": 2.7,
+            "rimGlow": 0.55,
+            "density": 1.1
+          }
+        }
       },
-      "position": [-4.4, 0.1, 1.0],
-      "scale": 1.45,
-      "at": [0.352, 0.410]
+      "position": [
+        0.6,
+        0.1,
+        1.55
+      ],
+      "scale": 0.85,
+      "at": [
+        0.358333,
+        0.39391
+      ]
+    },
+    {
+      "as": "ambush_intake",
+      "effect": {
+        "level": "effect",
+        "palette": [
+          "#163868",
+          "#88e6ff",
+          "#ffffff"
+        ],
+        "duration": 6.91,
+        "loop": false,
+        "seed": 6253,
+        "render": {
+          "kind": "blk-charge-orb",
+          "params": {
+            "radius": 0.25,
+            "filamentCount": 23,
+            "ringCount": 2,
+            "intensity": 0.8,
+            "lightIntensity": 0.17,
+            "condensePower": 2.1
+          }
+        },
+        "anchors": {
+          "origin": [
+            0,
+            1.3,
+            0
+          ]
+        }
+      },
+      "anchor": "dusk_mage.staff_orb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.46,
+      "at": [
+        0.382372,
+        0.493109
+      ]
     },
     {
       "as": "ambush_lethal_charge",
       "effect": {
         "level": "effect",
-        "palette": ["#163868", "#88e6ff", "#ffffff"],
-        "duration": 4.8,
+        "palette": [
+          "#163868",
+          "#88e6ff",
+          "#ffffff"
+        ],
+        "duration": 3.37,
         "loop": false,
         "seed": 6221,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 0.34, "filamentCount": 18, "ringCount": 2, "condensePower": 1.7, "intensity": 1.85 } }
+        "render": {
+          "kind": "blk-charge-orb",
+          "params": {
+            "radius": 0.235,
+            "filamentCount": 42,
+            "ringCount": 3,
+            "intensity": 0.87,
+            "lightIntensity": 0.42,
+            "condensePower": 2.1
+          }
+        },
+        "anchors": {
+          "origin": [
+            0,
+            1.3,
+            0
+          ]
+        }
       },
       "anchor": "dusk_mage.staff_orb",
-      "position": [-2.3, 1.85, 1.0],
-      "scale": 0.6,
-      "at": [0.440, 0.526]
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.5,
+      "at": [
+        0.47516,
+        0.529167
+      ]
+    },
+    {
+      "as": "ivory_reverse_charge",
+      "effect": {
+        "level": "effect",
+        "palette": [
+          "#5f0311",
+          "#ff3731",
+          "#ffd584"
+        ],
+        "duration": 0.88,
+        "loop": false,
+        "seed": 6254,
+        "render": {
+          "kind": "blk-charge-orb",
+          "params": {
+            "radius": 0.235,
+            "filamentCount": 42,
+            "ringCount": 3,
+            "intensity": 1.15,
+            "lightIntensity": 0.42,
+            "condensePower": 2.1
+          }
+        },
+        "anchors": {
+          "origin": [
+            0,
+            1.3,
+            0
+          ]
+        }
+      },
+      "anchor": "ivory_mage.staff_orb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.8,
+      "at": [
+        0.530449,
+        0.544551
+      ]
+    },
+    {
+      "as": "high_guard_intake",
+      "effect": {
+        "level": "effect",
+        "palette": [
+          "#163868",
+          "#88e6ff",
+          "#ffffff"
+        ],
+        "duration": 1.05,
+        "loop": false,
+        "seed": 6255,
+        "render": {
+          "kind": "blk-charge-orb",
+          "params": {
+            "radius": 0.235,
+            "filamentCount": 42,
+            "ringCount": 3,
+            "intensity": 1.15,
+            "lightIntensity": 0.42,
+            "condensePower": 2.1
+          }
+        },
+        "anchors": {
+          "origin": [
+            0,
+            1.3,
+            0
+          ]
+        }
+      },
+      "anchor": "dusk_mage.staff_orb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1.35,
+      "at": [
+        0.189103,
+        0.205929
+      ]
     },
     {
       "as": "pointblank_dusk_zoltraak",
       "effect": {
         "level": "effect",
-        "palette": ["#143870", "#76e4ff", "#ffffff"],
-        "duration": 1.0,
+        "palette": [
+          "#143870",
+          "#76e4ff",
+          "#ffffff"
+        ],
+        "duration": 0.95,
         "loop": false,
         "seed": 6222,
-        "render": { "kind": "blk-beam-tube", "params": { "from": "dusk_mage.staff_orb", "yaw": 90, "pitch": 5, "length": 12.0, "radius": 0.38, "helixCount": 2, "coreGlow": 1.9, "intensity": 2.35 } }
+        "render": {
+          "kind": "blk-beam-tube",
+          "params": {
+            "from": "dusk_mage.staff_orb",
+            "yaw": -90,
+            "pitch": 7.1,
+            "length": 14,
+            "radius": 0.042,
+            "helixCount": 0,
+            "coreGlow": 1.5,
+            "intensity": 0.88,
+            "dashed": 0
+          }
+        }
       },
-      "position": [0, 0, 0],
-      "at": [0.526, 0.542]
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "at": [
+        0.526603,
+        0.53705
+      ]
     },
     {
-      "as": "ivory_counter_flare",
+      "as": "staff_tip_beam_clash",
       "effect": {
         "level": "effect",
-        "palette": ["#5a0608", "#ff2618", "#ffffff"],
-        "duration": 1.0,
+        "palette": [
+          "#4a0206",
+          "#ff1c20",
+          "#ffffff"
+        ],
+        "duration": 1.1,
         "loop": false,
-        "seed": 6223,
-        "render": { "kind": "blk-impact-flash", "params": { "size": 1.45, "rays": 10, "flashPower": 1.85, "sparkCount": 48, "lightIntensity": 6.5 } }
+        "seed": 6248,
+        "render": {
+          "kind": "blk-beam-clash",
+          "params": {
+            "from": "ivory_mage.staff_orb",
+            "to": "dusk_mage.staff_orb",
+            "leftColor": "#ff1822",
+            "rightColor": "#a8eeff",
+            "clashRatio": 0.5,
+            "span": 2.4,
+            "beamRadius": 0.1,
+            "sphereRadius": 0.3,
+            "whiteoutPeak": 0.04,
+            "bloomPeak": 0.35,
+            "intensity": 0.41
+          }
+        }
       },
-      "anchor": "dusk_mage.front_guard",
-      "position": [-2.8, 1.5, 1.0],
-      "scale": 0.95,
-      "at": [0.546, 0.562]
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "at": [
+        0.542308,
+        0.55609
+      ]
     },
     {
-      "as": "dusk_break_bastion",
-      "use": "key:bastion:sovereign-mirror",
-      "with": { "palette": ["#682204", "#ff9638", "#fff2c8"], "shieldMode": "break" },
-      "anchor": "dusk_mage.front_guard",
-      "position": [-3.0, 0.1, 1.0],
-      "rotation": [0, 1.57, 0],
-      "scale": 1.05,
-      "at": [0.552, 0.574]
+      "as": "ivory_countershot",
+      "effect": {
+        "level": "effect",
+        "palette": ["#5a0408", "#ff1e18", "#ffffff"],
+        "duration": 1,
+        "loop": false,
+        "seed": 6223,
+        "render": { "kind": "blk-zoltraak-barrage", "params": { "from": "ivory_mage.staff_orb", "to": "dusk_break_hex_shatter.origin", "count": 1, "spread": 0, "yaw": -90, "pitch": 0, "impactAt": 0.55, "lastImpactAt": 0.55, "radius": 0.045, "trailLength": 0.9, "groundFurrow": false, "shieldSplash": true, "intensity": 0.98 } },
+        "events": [{ "type": "contact", "at": 0.55, "point": [0.12, 1.7, 1.6], "power": 1 }]
+      },
+      "position": [0, 0, 0],
+      "at": [0.557532, 0.567468]
     },
     {
       "as": "dusk_break_hex_shatter",
       "effect": {
         "level": "effect",
-        "palette": ["#682204", "#ff9a3c", "#fff4cc"],
-        "duration": 1.3,
+        "palette": ["#682406", "#ff9c42", "#fff4d0"],
+        "duration": 1.15,
         "loop": false,
         "seed": 6224,
-        "render": { "kind": "blk-hex-barrier", "params": { "shape": "wall", "radius": 1.35, "stress": 0.95, "breach": true, "breachAt": 0.44, "hexScale": 4.2, "yaw": 90, "intensity": 1.55 } }
+        "render": { "kind": "blk-hex-barrier", "params": { "shape": "single", "radius": 0.62, "stress": 0.98, "breach": true, "breachAt": 0.46, "hexScale": 3, "yaw": -90, "intensity": 0.93, "pitch": 0, "count": 1, "spread": 0, "impactAt": 0.35, "lastImpactAt": 0.35 } },
+        "anchors": { "origin": [0, 0, 0], "impact": [0, 0, 0] }
       },
-      "anchor": "dusk_mage.front_guard",
-      "position": [-3.0, 0.0, 1.0],
-      "at": [0.554, 0.574]
+      "position": [0.12, 1.7, 1.6],
+      "scale": 0.72,
+      "at": [0.558173, 0.571955]
     },
     {
       "as": "cloud_parting_nuclear_blast",
       "effect": {
         "level": "effect",
-        "palette": ["#281c3e", "#ff923a", "#ffecc4"],
-        "duration": 8.8,
+        "palette": ["#281c3e", "#ff8e36", "#ffecc4"],
+        "duration": 8.2,
         "loop": false,
         "seed": 6225,
-        "render": { "kind": "blk-cloud-parting-blast", "params": { "domeRadius": 22.0, "cloudRadius": 78.0, "cloudAltitude": 16.0, "partRadius": 42.0, "peakAt": 0.25, "whiteoutPeak": 0.12, "intensity": 1.32 } }
+        "render": { "kind": "blk-cloud-parting-blast", "params": { "domeRadius": 17.5, "cloudRadius": 98, "cloudAltitude": 20, "partRadius": 30, "peakAt": 0.21, "whiteoutPeak": 0.08, "intensity": 0.97 } }
       },
-      "position": [-3.5, 0.0, -4.0],
-      "at": [0.574, 0.715]
+      "position": [-1, 0, -5],
+      "at": [0.571314, 0.706731]
+    },
+    {
+      "as": "epilogue_ash_smoke",
+      "effect": {
+        "level": "effect",
+        "palette": ["#4a4c58", "#888c9e", "#c4c8d8"],
+        "duration": 12,
+        "loop": true,
+        "seed": 6249,
+        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 32, "radius": 3.8, "rise": 3.2, "rimGlow": 0.25, "density": 0.48 } }
+      },
+      "position": [-8, 0, -16],
+      "scale": 2.4,
+      "at": [0.697917, 0.889423]
     },
     {
       "as": "finale_butterfly_flower",
       "effect": {
         "level": "effect",
-        "palette": ["#3c1a76", "#9a56e8", "#e8d6ff"],
-        "duration": 7.0,
+        "palette": ["#381c6e", "#8858d8", "#dcd0f8"],
+        "duration": 7,
         "loop": false,
         "seed": 6226,
-        "render": { "kind": "blk-butterfly-flower", "params": { "flowerScale": 1.35, "butterflyScale": 1.35, "approachHeight": 1.25, "approachSpread": 1.6, "landAt": 0.56, "flapHz": 9.5, "intensity": 1.02 } }
+        "render": { "kind": "blk-butterfly-flower", "params": { "flowerScale": 1, "butterflyScale": 0.78, "approachHeight": 0.68, "approachSpread": 0.86, "landAt": 0.59, "flapHz": 8.5, "intensity": 0.78 } }
       },
       "anchor": "stage.flower",
-      "position": [18.0, 0.02, 16.0],
-      "at": [0.888, 0.996]
+      "position": [18, 0.02, 16],
+      "at": [0.888301, 1]
     }
   ],
   "links": [
-    { "on": "dusk_mage.contact", "do": "ivory_absorb_bastion.impact" },
-    { "on": "ivory_counter_flare.blast", "do": "dusk_break_bastion.break" },
-    { "on": "dusk_break_hex_shatter.break", "do": "dusk_break_bastion.break" }
+    { "on": "prism_barrage.impact", "do": "ivory_absorb_hex.impact" },
+    { "on": "ivory_countershot.contact", "do": "dusk_break_hex_shatter.impact" }
   ],
   "shots": [
-    { "as": "01_ecu_fern_tears", "at": [0.000, 0.036], "eye": [11.85, 1.84, 2.38], "eyeTo": [12.1, 1.80, 2.25], "aim": [14.0, 1.76, 2.0], "fov": 25, "fovTo": 22, "ease": "smoother" },
-    { "as": "02_frieren_macro_profile", "at": [0.036, 0.052], "eye": [-11.85, 1.84, 2.42], "eyeTo": [-12.05, 1.80, 2.28], "aim": [-14.0, 1.74, 2.0], "fov": 24, "fovTo": 22, "ease": "smoother" },
-    { "as": "03_fern_mana_flare", "at": [0.052, 0.066], "eye": [12.0, 1.80, 2.55], "eyeTo": [11.55, 1.84, 2.7], "aim": [14.0, 1.74, 2.0], "fov": 28, "fovTo": 32, "shake": 0.14, "ease": "smoother" },
-    { "as": "04_meadow_zoltraak_track", "at": [0.066, 0.094], "eye": [4.5, 1.15, 20.5], "eyeTo": [-8.0, 1.35, 18.0], "aim": [0.0, 1.45, 1.5], "fov": 42, "fovTo": 38, "shake": 0.25, "ease": "smoother" },
-    { "as": "05_hex_barrier_shatter", "at": [0.094, 0.105], "eye": [-10.2, 1.95, 5.4], "eyeTo": [-9.5, 1.88, 4.9], "aim": [-13.2, 1.5, 2.0], "fov": 36, "fovTo": 32, "shake": 0.35, "ease": "smoother" },
-    { "as": "06_shards_closeup", "at": [0.105, 0.114], "eye": [-11.5, 1.85, 3.8], "eyeTo": [-11.9, 1.82, 3.3], "aim": [-14.0, 1.7, 2.0], "fov": 26, "fovTo": 24, "ease": "smoother" },
-    { "as": "07_crimson_thrust_charge", "at": [0.114, 0.125], "eye": [-11.2, 1.85, 4.8], "eyeTo": [-10.4, 1.78, 4.5], "aim": [-13.0, 1.55, 1.8], "fov": 34, "fovTo": 38, "ease": "smoother" },
-    { "as": "08_crimson_beam_aqueduct_cut", "at": [0.125, 0.163], "eye": [2.0, 3.2, 17.5], "eyeTo": [9.5, 6.2, 13.5], "aim": [4.5, 4.2, -5.0], "aimTo": [7.5, 8.8, -8.5], "fov": 42, "fovTo": 40, "shake": 0.5, "ease": "smoother" },
-    { "as": "09_aerial_parkour_boulder", "at": [0.163, 0.200], "eye": [11.6, 14.4, -7.2], "eyeTo": [5.6, 7.6, -5.2], "aim": "dusk_mage.chest", "aimSmooth": 0.22, "fov": 42, "fovTo": 38, "shake": 0.35, "roll": -6, "rollTo": 6, "ease": "smoother" },
-    { "as": "10_aerial_ricochet_whip_pan", "at": [0.200, 0.224], "eye": [-4.5, 12.2, -0.5], "eyeTo": [-5.2, 11.8, -1.5], "aim": [-0.5, 11.2, -7.8], "aimTo": [7.5, 7.8, -8.5], "fov": 36, "fovTo": 34, "shake": 0.4, "ease": "smoother" },
-    { "as": "11_lava_flame_wave_smoke_wipe", "at": [0.224, 0.265], "eye": [16.0, 4.2, 12.0], "eyeTo": [10.0, 2.2, 2.5], "aim": [4.5, 4.8, -6.5], "aimTo": [9.5, 1.8, -2.5], "fov": 44, "fovTo": 46, "shake": 0.45, "ease": "smoother" },
-    { "as": "12_frieren_down_gaze", "at": [0.265, 0.273], "eye": [-4.0, 11.8, -1.2], "eyeTo": [-4.0, 11.4, -1.5], "aim": [-4.0, 10.6, -4.0], "fov": 26, "fovTo": 24, "ease": "smoother" },
-    { "as": "13_aoe_crimson_pillar", "at": [0.273, 0.308], "eye": [18.5, 5.5, 22.0], "eyeTo": [14.0, 9.5, 24.0], "aim": [2.5, 4.5, -9.0], "fov": 46, "fovTo": 50, "shake": 0.7, "ease": "smoother" },
-    { "as": "14_overhead_landing_cape", "at": [0.308, 0.326], "eye": [-2.0, 8.8, 2.2], "eyeTo": [-1.5, 5.8, 1.8], "aim": "ivory_mage.chest", "aimSmooth": 0.2, "fov": 34, "fovTo": 32, "ease": "smoother" },
-    { "as": "15_boots_grass_landing", "at": [0.326, 0.346], "eye": [-0.3, 0.55, 2.6], "eyeTo": [-0.5, 0.65, 2.8], "aim": [-1.55, 0.35, 1.0], "fov": 30, "fovTo": 28, "ease": "smoother" },
-    { "as": "16_smoke_veil_ambush", "at": [0.346, 0.400], "eye": [-0.2, 1.72, 4.3], "eyeTo": [-1.2, 1.76, 4.6], "aim": [-2.8, 1.58, 1.0], "fov": 34, "fovTo": 30, "ease": "smoother" },
-    { "as": "17_frieren_closed_eyes", "at": [0.400, 0.456], "eye": [-1.8, 1.86, 2.45], "eyeTo": [-1.9, 1.84, 2.3], "aim": [-1.55, 1.72, 1.0], "fov": 24, "fovTo": 22, "ease": "smoother" },
-    { "as": "18_fern_farewell_portrait", "at": [0.456, 0.512], "eye": [-1.35, 1.86, 2.2], "eyeTo": [-1.65, 1.84, 2.02], "aim": [-3.2, 1.72, 1.0], "fov": 24, "fovTo": 21, "ease": "smoother" },
-    { "as": "19_frieren_eye_zoltraak", "at": [0.512, 0.527], "eye": [-2.1, 1.84, 2.05], "eyeTo": [-1.95, 1.82, 1.9], "aim": [-1.5, 1.76, 1.0], "fov": 20, "fovTo": 18, "shake": 0.12, "ease": "smoother" },
-    { "as": "20_dodge_roll_staff_clash", "at": [0.527, 0.558], "eye": [-1.8, 1.45, 5.0], "eyeTo": [-2.5, 1.6, 4.2], "aim": [-2.3, 1.35, 1.0], "fov": 36, "fovTo": 28, "shake": 0.42, "roll": 0, "rollTo": -9, "ease": "smoother" },
-    { "as": "21_single_amber_hex_break", "at": [0.558, 0.574], "eye": [-1.45, 1.78, 2.85], "eyeTo": [-1.75, 1.76, 3.2], "aim": [-3.25, 1.65, 1.0], "fov": 30, "fovTo": 34, "shake": 0.52, "ease": "smoother" },
-    { "as": "22_thermal_dome_aqueduct_blast", "at": [0.574, 0.605], "eye": [17.0, 2.8, 25.0], "eyeTo": [22.0, 4.8, 29.0], "aim": [-3.0, 6.2, -5.0], "fov": 44, "fovTo": 50, "shake": 0.85, "ease": "smoother" },
-    { "as": "23_stratospheric_geyser_lightning", "at": [0.605, 0.654], "eye": [4.0, 31.0, 25.0], "eyeTo": [1.0, 33.5, 22.0], "aim": [-3.5, 14.0, -4.0], "fov": 48, "fovTo": 52, "shake": 0.5, "ease": "smoother" },
-    { "as": "24_clouds_parted_blue_sky", "at": [0.654, 0.697], "eye": [1.0, 25.0, 28.0], "eyeTo": [-1.5, 22.0, 30.0], "aim": [-3.5, 15.0, -4.0], "fov": 52, "fovTo": 56, "shake": 0.3, "ease": "smoother" },
-    { "as": "25_ashen_floating_boulders", "at": [0.697, 0.758], "eye": [12.0, 3.5, 22.0], "eyeTo": [8.5, 2.8, 17.5], "aim": [-1.5, 3.8, -6.0], "fov": 44, "fovTo": 38, "ease": "smoother" },
-    { "as": "26_frieren_bookend_pullback", "at": [0.758, 0.888], "eye": [-0.35, 1.88, 2.85], "eyeTo": [0.6, 2.15, 5.8], "aim": [-2.0, 1.7, 1.0], "fov": 25, "fovTo": 38, "drift": 0.25, "ease": "smoother" },
-    { "as": "27_violet_flower_mana_butterfly", "at": [0.888, 1.000], "eye": [16.82, 0.68, 17.85], "eyeTo": [17.16, 0.52, 17.35], "aim": [18.08, 0.30, 16.02], "aimTo": [18.12, 0.32, 16.03], "fov": 28, "fovTo": 24, "ease": "smoother" }
-  ],
-  "timeWarp": [
-    { "at": [0.526, 0.568], "rate": 0.72, "label": "Dodge Counter Slow-Mo" },
-    { "at": [0.574, 0.604], "rate": 0.78, "label": "Nuclear Dome Ignition" },
-    { "at": [0.890, 0.985], "rate": 0.85, "label": "Butterfly Alight" }
+    {"as": "dusk_tears", "at": [0, 0.035737], "eye": [0.43, 0.14, 2.77], "eyeTo": [0.09, 0.04, 2.25], "aim": "dusk_mage.head", "fov": 17, "fovTo": 14, "ease": "smoother", "eyeAnchor": "dusk_mage.head", "aimOffset": [0, 0.025, 0], "drift": 0.22},
+    {"as": "ivory_profile", "at": [0.035737, 0.051923], "eye": [-1.55, 0.07, 2.08], "eyeTo": [-1.44, 0.05, 1.96], "aim": "ivory_mage.head", "fov": 16, "fovTo": 14, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0.03, 0.035, 0], "drift": 0.12},
+    { "as": "dusk_ignition", "at": [0.051923, 0.064583], "eye": [0.55, 0.15, 2.63], "eyeTo": [1.51, 0, 3.54], "aim": "dusk_mage.head", "fov": 22, "fovTo": 34, "ease": "smoother", "eyeAnchor": "dusk_mage.head", "aimOffset": [0.15, -0.09, 0], "shake": 0.045 },
+    { "as": "meadow_barrage", "at": [0.064583, 0.09375], "eye": [0, 0.98, 24.5], "eyeTo": [-8.16, 0.51, 10.26], "aim": [0, 0.22, 2], "fov": 48, "fovTo": 39, "ease": "smoother", "path": [[0, 0.98, 24.5], [0, 0.94, 24], [-0.41, 0.77, 22.94], [-3.4, 0.68, 15.7], [-8.16, 0.51, 10.26]], "aimTo": [-9, 0.61, 2], "shake": 0.04 },
+    { "as": "hex_absorption", "at": [0.09375, 0.104808], "eye": [-9.83, 1.48, 5.75], "eyeTo": [-9.92, 1.33, 5.32], "aim": [-11.12, 1.18, 2], "fov": 34, "fovTo": 34, "ease": "smoother", "shake": 0.15 },
+    {"as": "ice_fragments", "at": [0.104808, 0.112981], "eye": [-1.9, 0.34, 2], "eyeTo": [-1.49, 0.12, 1.97], "aim": "ivory_mage.head", "fov": 21, "fovTo": 18, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0, 0.08, 0.06]},
+    { "as": "ruby_release", "at": [0.112981, 0.126442], "eye": [-9.5, 1.74, 4.22], "eyeTo": [-10.25, 1.54, 4.68], "aim": [-11.5, 1.27, 1.96], "fov": 36, "fovTo": 39, "ease": "smoother", "aimTo": [-11.16, 1.32, 1.44], "shake": 0.09 },
+    { "as": "arch_cut", "at": [0.126442, 0.140385], "eye": [19.2, 1.28, -2.5], "eyeTo": [14, 2.6, -4.2], "aim": [11.3, 4.5, -17], "fov": 48, "fovTo": 49, "ease": "smoother", "aimTo": [8.4, 10.8, -15.8], "shake": 0.17, "roll": 2, "rollTo": 7 },
+    {"as": "vault", "at": [0.140385, 0.164103], "eye": [16, 5.23, -1.5], "eyeTo": [13.59, 7.63, -2.61], "aim": [10.78, 12.15, -7], "fov": 42, "fovTo": 39, "ease": "smoother", "aimTo": [10.35, 15.38, -11], "shake": 0.11},
+    { "as": "falling_stone", "at": [0.164103, 0.197436], "eye": [15.2, 17.4, -5.78], "eyeTo": [5.5, 10.9, -4.24], "aim": "dusk_mage.chest", "fov": 43, "fovTo": 40, "ease": "smoother", "aimSmooth": 0.075, "aimOffset": [0, -0.41, 0], "shake": 0.12, "roll": -6, "rollTo": 6 },
+    { "as": "high_guard", "at": [0.197436, 0.214103], "eye": [3.78, 9.81, -4.43], "eyeTo": [3.87, 10.13, -4.59], "aim": [-0.18, 10.25, -6.59], "fov": 36, "fovTo": 40, "ease": "smoother", "aimTo": [0.26, 10.47, -6.81], "shake": 0.09 },
+    { "as": "aerial_ricochet", "at": [0.214103, 0.223397], "eye": [-3.58, 10.74, -1.62], "eyeTo": [-3.4, 10.54, -1.54], "aim": [2.31, 11.44, -7.75], "fov": 46, "fovTo": 48, "ease": "smoother", "aimTo": [3.35, 12.32, -8.05], "rollTo": 4 },
+    { "as": "inferno_arc", "at": [0.223397, 0.244071], "eye": [19.4, 4.52, 7.23], "eyeTo": [11.1, 3.1, 14.25], "aim": [8.95, 6, -10.65], "fov": 49, "fovTo": 44, "ease": "smoother", "aimTo": [10.24, 6.1, -11.33], "shake": 0.16 },
+    { "as": "smoke_sprint", "at": [0.244071, 0.263782], "eye": [6.5, 1.23, 2.31], "eyeTo": [0.15, 1.63, 3.85], "aim": "dusk_mage.chest", "fov": 41, "fovTo": 43, "ease": "smoother", "aimOffset": [-0.1, -0.18, 0], "shake": 0.11 },
+    {"as": "descending_gaze", "at": [0.263782, 0.272756], "eye": [4.66, 3.54, 16.3], "eyeTo": [3.38, 4.85, 13.58], "aim": [1.15, 9.75, -9.6], "fov": 36, "fovTo": 33, "ease": "smoother", "aimTo": [1.6, 10.15, -9.6]},
+    {"as": "crimson_pillar", "at": [0.272756, 0.309936], "eye": [4.46, 4.34, 13.55], "eyeTo": [4.29, 4.87, 19.5], "aim": [4.5, 8.88, -13.5], "fov": 43, "fovTo": 43, "ease": "smoother", "aimTo": [4.5, 6.12, -13.5], "shake": 0.28},
+    { "as": "landing_canopy", "at": [0.309936, 0.326442], "eye": [0.33, 3.45, -1.4], "eyeTo": [0.4, 3.04, -1.7], "aim": "ivory_mage.chest", "fov": 39, "fovTo": 36, "ease": "smoother", "eyeAnchor": "ivory_mage.chest" },
+    {"as": "landing_smoke", "at": [0.326442, 0.345192], "eye": [-4.1, 0.26, 4.31], "eyeTo": [-4.38, 0.69, 4.36], "aim": [-3.6, 1.08, 1.17], "fov": 39, "fovTo": 35, "ease": "smoother", "aimTo": [-3.6, 1.14, 1.02]},
+    {"as": "embers_profile", "at": [0.345192, 0.366186], "eye": [2.13, 0.14, 1.95], "eyeTo": [1.81, 0.06, 1.84], "aim": "ivory_mage.head", "fov": 21, "fovTo": 19, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0.03, -0.05, 0]},
+    {"as": "ambush", "at": [0.366186, 0.399199], "eye": [-2.27, 1.07, 6.67], "eyeTo": [-2.69, 1.53, 5.72], "aim": [-1.91, 1.2, 1.3], "fov": 31, "fovTo": 28, "ease": "smoother", "aimTo": [-2.52, 1.38, 1.22]},
+    {"as": "ivory_closes_eyes", "at": [0.399199, 0.457051], "eye": [1.72, 0.09, 1.49], "eyeTo": [1.32, 0.08, 1.87], "aim": "ivory_mage.head", "fov": 22, "fovTo": 19, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0.21, 0.04, 0], "drift": 0.12},
+    {"as": "dusk_farewell", "at": [0.457051, 0.51266], "eye": [0.42, 0.09, 3.8], "eyeTo": [0.75, 0.11, 3.32], "aim": "dusk_mage.head", "fov": 25, "fovTo": 24, "ease": "smoother", "eyeAnchor": "dusk_mage.head", "aimOffset": [-0.96, -0.065, -0.2], "drift": 0.08},
+    {"as": "counter_glint", "at": [0.51266, 0.526763], "eye": [0.36, 0.015, 0.69], "eyeTo": [0.19, 0.01, 0.46], "aim": "ivory_mage.eye_L", "fov": 15, "fovTo": 12, "ease": "smoother", "aimOffset": [0, 0, 0], "shake": 0, "eyeAnchor": "ivory_mage.eye_L"},
+    {"as": "duck_and_spin", "at": [0.526763, 0.543429], "eye": [-2.45, 1.47, 6.65], "eyeTo": [-1.42, 1.86, 8.36], "aim": [-2.37, 1.17, 1.25], "fov": 34, "fovTo": 35, "ease": "smoother", "aimTo": [-1.35, 1.29, 1.37], "shake": 0.13},
+    { "as": "crossed_staves", "at": [0.543429, 0.558333], "eye": [-1.6, 1.45, 4.75], "eyeTo": [-1.62, 1.52, 4.1], "aim": [-1.57, 1.44, 1.28], "fov": 31, "fovTo": 28, "ease": "smoother", "shake": 0.18, "rollTo": -4 },
+    {"as": "amber_breach", "at": [0.558333, 0.573077], "eye": [0.79, 0.16, 2.8], "eyeTo": [1.07, 0.06, 3.43], "aim": "dusk_mage.head", "fov": 26, "fovTo": 30, "ease": "smoother", "eyeAnchor": "dusk_mage.head", "aimOffset": [-0.11, -0.04, 0], "shake": 0.085},
+    { "as": "thermal_dome", "at": [0.573077, 0.585417], "eye": [-1, 3.8, 18], "eyeTo": [-1.2, 4.3, 24.5], "aim": [-1, 5.78, -5], "fov": 42, "fovTo": 46, "ease": "smoother", "shake": 0.19 },
+    {"as": "blast_wave", "at": [0.585417, 0.607051], "eye": [-3.6, 2.55, 22], "eyeTo": [-4.55, 1.92, 21], "aim": [-1, 4.73, -5], "fov": 44, "fovTo": 52, "ease": "smoother", "shake": 0.35},
+    {"as": "stratospheric_plasma", "at": [0.607051, 0.651442], "eye": [-3, 43, 27], "eyeTo": [3.8, 42, 29], "aim": [-1, 21.5, -5], "fov": 43, "fovTo": 47, "ease": "smoother", "shake": 0.08},
+    { "as": "cloud_break", "at": [0.651442, 0.697917], "eye": [1.67, 4.75, 50.4], "eyeTo": [-1, 4.1, 54.1], "aim": [-1, 14.62, -5], "fov": 49, "fovTo": 52, "ease": "smoother", "shake": 0.045 },
+    {"as": "silent_basin", "at": [0.697917, 0.763141], "eye": [2.4, 2.12, 18.3], "eyeTo": [1.08, 1.66, 12.85], "aim": [3.7, 3.12, -17], "fov": 46, "fovTo": 39, "ease": "smoother", "aimTo": [0.1, 2.91, -8]},
+    {"as": "last_tear", "at": [0.763141, 0.789103], "eye": [-1.38, 0.12, 1.97], "eyeTo": [-1.31, 0.1, 2.04], "aim": "ivory_mage.head", "fov": 14, "fovTo": 13, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0, 0.018, 0]},
+    {"as": "ash_pullback", "at": [0.789103, 0.889904], "eye": [-1.31, 0.1, 2.04], "eyeTo": [-2.35, -0.28, 4.01], "aim": "ivory_mage.head", "fov": 13, "fovTo": 29, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0.07, 0.018, 0], "aimTo": "ivory_mage.chest", "drift": 0.13},
+    { "as": "violet_flower", "at": [0.889904, 1], "eye": [17.79, 0.61, 17.05], "eyeTo": [17.83, 0.51, 16.92], "aim": [17.83, 0.278, 16.02], "fov": 29, "fovTo": 17, "ease": "smoother", "aimTo": [17.958, 0.221, 16.035] }
   ],
   "postFx": [
-    { "at": [0.056, 0.064], "bloomSpike": 1.2, "rush": 0.72 },
-    { "at": [0.128, 0.138], "bloomSpike": 1.15, "impact": 0.65 },
-    { "at": [0.274, 0.292], "bloomSpike": 1.35, "exposure": 1.2, "rush": 0.5 },
-    { "at": [0.524, 0.530], "impactInk": 0.72, "bloomSpike": 1.3, "impact": 0.75 },
-    { "at": [0.601, 0.605], "impactInk": 1.0, "whiteout": 0.55, "bloomSpike": 1.8 },
-    { "at": [0.988, 1.000], "fadeBlack": 1.0 }
+    { "at": [0.064103, 0.06891], "bloomSpike": 0.36, "rush": 0.3 },
+    { "at": [0.120192, 0.127404], "bloomSpike": 0.35, "impact": 0.25 },
+    { "at": [0.278365, 0.297436], "bloomSpike": 0.28, "exposure": 0.94, "rush": 0.32 },
+    { "at": [0.553846, 0.558013], "bloomSpike": 0.45, "impact": 0.48 },
+    { "at": [0.598878, 0.607051], "impactInk": 1, "whiteout": 0.91, "bloomSpike": 0.65 },
+    { "at": [0.980769, 1], "fadeBlack": 1 }
+  ],
+  "timeWarp": [
+    { "at": [0.532, 0.537], "rate": 0.66, "label": "Duck under the beam" },
+    { "at": [0.537, 0.542], "rate": 1.34, "label": "Recover into the counter" }
   ]
 }

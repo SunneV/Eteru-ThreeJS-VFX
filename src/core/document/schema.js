@@ -36,6 +36,7 @@ const known={
   contacts:'Authored contact events [{at, type, power, span, x, y}].',
   cine:'Camera rig cues for the cinematic director.',
   count:'Number of projectiles.',
+  payload:'Projectile appearance only. Native keeps the original design, trajectory and timing.',
   interval:'Seconds between shots.',
   pattern:'Volley formation.',
   shieldMode:'Barrier behaviour.',
@@ -54,6 +55,7 @@ const babylonImpacts=['crater','cross','crown','cuts','fence','halo','lava','net
 const duelArms=['ab','ah','ak','ap','at','ba','bh','bl','bp','br','dd','dk','dl','dr','ds','fa','fk','fl','fp','fr','ft','ha','hb','hf','hh','hl','hp','kd','kf','kk','kl','kp','kr','lb','ld','lf','ll','lp','ls','lt','pa','pb','pk','pl','pp','pr','pt','rf','rh','rl','rp','rr','rs','sd','sf','sk','sl','sp','sr','ss','st','tb','tf','th','ts','tt']
 const volleyFallbackOptions={
   arrow:['native','hawk','broadhead','piercer','leaf','bolt','moon','thorn','crystal'],
+  payload:['native','arrow','orb','icicle','dagger','star','rock'],
   aim:['formation','focus','cluster','scatter','cross','sweep','whorl'],
   target:['none','honeycomb','glass','sigil','frost','lattice'],
   cadenceMode:['regular','pairs','accelerate','jitter','salvos']
@@ -165,6 +167,7 @@ const kindParamSpecs={
   vault:{variant:variant(99),influence:str('influence'),markStyle:{type:'string'},note:obj('note'),contacts:arr('contacts'),reliquaryMode:{type:'string'}},
   volley:{
     variant:variant(29),paletteName:str('paletteName'),sourceId:num('sourceId'),
+    payload:()=>str('payload',dynamicEnums().payload),
     arrow:()=>str('arrow',dynamicEnums().arrow),aim:()=>str('aim',dynamicEnums().aim),
     target:()=>str('target',dynamicEnums().target),cadenceMode:()=>str('cadenceMode',dynamicEnums().cadenceMode),
     pattern:()=>str('pattern',dynamicEnums().pattern),
@@ -218,14 +221,35 @@ const layer={type:'object',required:['as'],additionalProperties:false,properties
 const compositionBody={type:'object',required:['level','layers'],additionalProperties:false,properties:{
   ...header,level:{const:'composition'},layers:{type:'array',items:{$ref:'#/$defs/layer'},minItems:1,maxItems:64}}}
 const motionClip={type:'object',required:['clip','at'],additionalProperties:false,properties:{
+  aimAt:{...vec3,description:'World-space staff target during this motion.'},
   clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0},
   path:{type:'array',items:vec3,minItems:2,maxItems:16},ease:{type:'string'}}}
+const expressionClip={type:'object',required:['at'],additionalProperties:false,properties:{
+  at:window,
+  blink:{type:'number',minimum:0,maximum:1.2},
+  eyeWide:{type:'number',minimum:0,maximum:1},
+  pupil:{type:'number',minimum:0.25,maximum:1.4},
+  manaSpark:{type:'number',minimum:0,maximum:1.5},
+  gaze:{type:'array',items:{type:'number'},minItems:2,maxItems:2},
+  smile:{type:'number',minimum:-1,maximum:1},
+  mouth:{type:'number',minimum:0,maximum:1},
+  grimace:{type:'number',minimum:0,maximum:1},
+  browAngry:{type:'number',minimum:0,maximum:1},
+  browSad:{type:'number',minimum:0,maximum:1},
+  tears:{type:'number',minimum:0,maximum:1},
+  tearPool:{type:'number',minimum:0,maximum:1},
+  tearDrop:{type:'number',minimum:0,maximum:1},
+  fade:{type:'number',minimum:0,maximum:0.5},
+  hold:{type:'boolean'},
+  ramp:{type:'boolean'},
+  talk:{type:'boolean'}}}
 const rigSpec={type:'object',required:['type'],additionalProperties:false,properties:{
   type:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','archmage_dusk','ghost','hidden']},
   style:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','archmage_dusk','ghost','hidden']},
   weapon:{type:'string',default:'sword'},
   cloak:{type:'boolean'},colors:{type:'array',items:color,minItems:3,maxItems:3},
-  motions:{type:'array',items:motionClip}}}
+  motions:{type:'array',items:motionClip},
+  expressions:{type:'array',items:expressionClip}}}
 const actor={type:'object',required:['as'],additionalProperties:false,properties:{
   as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},rig:rigSpec,
   position:vec3,rotation:vec3,scale:{type:'number',exclusiveMinimum:0},with:values,at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},
@@ -242,11 +266,13 @@ const link={type:'object',required:['on'],additionalProperties:false,properties:
 const stageSpec={type:'object',required:['preset'],additionalProperties:false,properties:{
   preset:{type:'string',minLength:1,maxLength:64},params:{type:'object'}}}
 const fieldSpec={type:'object',required:['as','type'],additionalProperties:false,properties:{
+  anchor:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-zA-Z0-9_-]+$',description:'Rig socket for a moving attractor.'},
   as:name,type:{enum:['wind','gravity','vortex','turbulence','attractor','curl','floorBounce','sphereCollider']},position:vec3,
   radius:{type:'number',exclusiveMinimum:0},strength:{type:'number'},direction:vec3,at:window,
   bounce:{type:'number',minimum:0,maximum:1},friction:{type:'number',minimum:0,maximum:1},floorY:{type:'number'}}}
 const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:false,properties:{
   as:{type:'string'},at:window,eye:vec3,eyeTo:vec3,
+  eyeAnchor:{type:'string'},eyeToAnchor:{type:'string'},
   path:{type:'array',items:vec3,minItems:2,maxItems:16},
   orbit:{type:'array',items:{type:'number'},minItems:3,maxItems:4},
   aim:{anyOf:[vec3,{type:'string'}]},aimTo:{anyOf:[vec3,{type:'string'}]},

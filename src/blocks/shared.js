@@ -69,6 +69,24 @@ export function resolvePoint(ctx,refOrVec,tSample,fallback=null){
   return fallback
 }
 
+// Historical sockets are world-space samples. Transform the entire history
+// into the current mesh frame, with one inverse per update and no allocations
+// or mutations of shared anchor data. Procedural fallbacks stay in local space.
+export function createRibbonSpace(ctx){
+  const inverse=new ctx.T.Matrix4(),point=new ctx.T.Vector3()
+  return {
+    refresh(){
+      ctx.group.updateWorldMatrix(true,false)
+      inverse.copy(ctx.group.matrixWorld).invert()
+      // An animated scale can pass through zero while a layer is hidden.
+      if(inverse.elements[15]===0)inverse.identity()
+    },
+    write(out,world,dx=0,dy=0){
+      point.set(world[0]+dx,world[1]+dy,world[2]).applyMatrix4(inverse).toArray(out)
+    }
+  }
+}
+
 // Create a dynamic double-row triangle-strip ribbon geometry (`steps` quads = `(steps+1)*2` verts).
 export function createDynamicRibbon(ctx,steps){
   const vertCount=(steps+1)*2

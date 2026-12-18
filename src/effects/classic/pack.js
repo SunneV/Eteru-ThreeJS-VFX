@@ -104,5 +104,19 @@ function classifyClassic(e,{categoryKey,base}){
   return null
 }
 
-export const classicKinds=[...table.values()].map(defineKind)
+const shotPreview=s=>({
+  action:s.arrowProjectile?'archery':'cast',delivery:'projectile',
+  origin:[-3.46,s.reboundPath?.41:1.31,0]
+})
+const preview={
+  slash:s=>({
+    action:'melee',
+    clip:s.jabSlash?'sword_thrust':s.verticalSlash||s.heavySlash?'sword_overhead_cleave':undefined,
+    weapon:s.clawSlash?'dagger':s.heavySlash?'greatsword':undefined
+  }),
+  projectile:shotPreview,
+  trail:s=>s.projectileTrail?shotPreview(s):undefined,
+  laser:{action:'cast',delivery:'beam',origin:[-2.9,1.7,0]}
+}
+export const classicKinds=[...table.values()].map(k=>defineKind({...k,preview:preview[k.kind]}))
 export default definePack({key:'classic',label:'Classic',search:{classify:classifyClassic},kinds:classicKinds})

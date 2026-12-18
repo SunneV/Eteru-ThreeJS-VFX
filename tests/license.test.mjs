@@ -6,6 +6,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {inflateRawSync} from 'node:zlib'
 import {build} from 'esbuild'
+import {browserThree} from '../scripts/three-vendor.mjs'
 import {makeArchive,makeTemplate,noticeText,release,root} from '../scripts/assets.mjs'
 
 const read=file=>readFile(path.join(root,file),'utf8')
@@ -24,7 +25,7 @@ function resolveThreeDir(){
 }
 const threeDir=resolveThreeDir()
 const credits=['LICENSE','NOTICE','THIRD_PARTY.md',
-  'vendor/three.LICENSE.txt','vendor/bree-serif.LICENSE.txt','vendor/nunito.LICENSE.txt']
+  'vendor/three.LICENSE.txt','vendor/nixie-fx.LICENSE.txt','vendor/bree-serif.LICENSE.txt','vendor/nunito.LICENSE.txt']
 
 test('release metadata and local copies of the Three.js files agree',async()=>{
   const pkg=JSON.parse(await read('package.json'))
@@ -37,13 +38,17 @@ test('release metadata and local copies of the Three.js files agree',async()=>{
   assert.equal(lock['node_modules/linkedom'].license,'ISC')
   for(const [local,upstream] of [
     ['three.LICENSE.txt','LICENSE'],['OrbitControls.js','examples/jsm/controls/OrbitControls.js'],
-    ['three.core.min.js','build/three.core.min.js'],['three.module.min.js','build/three.module.min.js']
   ]){
     // A Windows checkout may use CRLF while the npm tarball keeps LF.
     const same=(await read('vendor/'+local)).replaceAll('\r\n','\n')===(await readFile(path.join(threeDir,upstream),'utf8')).replaceAll('\r\n','\n')
     assert.ok(same,'Review changed vendor file '+local)
   }
+  for(const name of ['three.core','three.module']){
+    const local=await read('vendor/'+name+'.min.js')
+    assert.ok(local.replaceAll('\r\n','\n')===await browserThree(name),'Run node scripts/three-vendor.mjs to update '+name)
+  }
   const notice=await read('NOTICE')
+  assert.match(notice,/NixieFX 0\.1\.25/)
   assert.match(notice,/TypeTogether.*Reserved Font Names "Bree" and "Bree Serif"/)
   assert.match(notice,/The Nunito Project Authors/)
 })
@@ -93,6 +98,7 @@ test('review dependency inventory when the browser bundle gains an external inpu
   assert.deepEqual(external,[
     'node_modules/three/build/three.core.js',
     'node_modules/three/build/three.module.js',
-    'vendor/OrbitControls.js'
+    'vendor/OrbitControls.js',
+    'vendor/nixie-fx.js'
   ])
 })

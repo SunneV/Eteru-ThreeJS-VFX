@@ -1,6 +1,6 @@
 {
   "name":"eteru-threejs-vfx",
-  "version":"2026.12.4",
+  "version":"2026.12.7",
   "type":"module",
   "author":"SunneV",
   "private":true,
@@ -19,6 +19,6 @@
     "release":"npm test && npm run build"
   },
   "engines":{"node":">=20"},
-  "dependencies":{"three":"0.180.0"},
+  "dependencies":{"three":"0.187.0"},
   "devDependencies":{"esbuild":"0.25.10","linkedom":"0.18.12"}
 }

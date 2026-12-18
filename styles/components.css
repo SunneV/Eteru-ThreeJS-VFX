@@ -33,11 +33,26 @@
 .harmony{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:13px}
 .harmony .stack{min-width:0;font-size:.86rem}
 .harmony select{font-size:.835rem}
-#wheel{position:relative;width:120px;height:120px;touch-action:none;border-radius:50%;cursor:crosshair;outline:1px solid #a68d6480}
-#wheel::before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,#fff 0%,#ffffff66 38%,transparent 100%);border-radius:50%}
-#pins i{background:var(--shade);box-shadow:0 0 2px 1.5px #0008;width:14px;height:14px;border-radius:50%;border:2px solid white;position:absolute;left:53px;top:53px;transform:rotate(var(--spin)) translateY(calc(-1 * var(--radius)))}
+.paletteDisk{position:relative;width:120px;height:120px;touch-action:none;border-radius:50%;cursor:crosshair;outline:1px solid #a68d6480}
+.paletteDisk::before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,#fff 0%,#ffffff66 38%,transparent 100%);border-radius:50%}
+.palettePins i{background:var(--shade);box-shadow:0 0 2px 1.5px #0008;width:14px;height:14px;border-radius:50%;border:2px solid white;position:absolute;left:53px;top:53px;transform:rotate(var(--spin)) translateY(calc(-1 * var(--radius)))}
 .gradientLine{height:20px;border-radius:5px}
-#angle{--pct:100%}
+.paletteKit [data-hue]{--pct:100%;width:100%;display:block;appearance:auto;accent-color:var(--forest);height:18px}
+.paletteKit{display:grid;gap:7px;min-width:0;margin:11px 0 4px}
+.paletteKit .stack{gap:5px;font-size:11px}
+.paletteKit output{float:right}
+.paletteKit .gradientLine{height:9px}
+.paletteKit .channels{display:grid;grid-template-columns:repeat(var(--channels),minmax(0,1fr));gap:4px}
+.paletteKit .channels label{font-size:10px;text-align:center;min-width:0;line-height:1.2}
+.paletteKit input[type=color]{display:block;padding:0;width:100%;height:28px;border:none;cursor:pointer;background:transparent}
+.paletteKit :is(.chords,.palettePresets){display:flex;gap:3px}
+:is(#editor,#combatStudio) .paletteKit :is(.chords,.palettePresets) button{padding:0;flex:1;min-width:0;gap:0;overflow:hidden;height:26px;min-height:26px;border:1px solid var(--bar-line);border-radius:5px}
+.paletteKit .chords button[aria-pressed=true]{color:var(--paper);background:var(--forest)}
+.paletteKit .chords svg{width:17px;height:17px}
+.paletteKit .palettePresets i{flex:1;height:100%}
+.paletteKit .palettePresets button:hover{outline:2px solid var(--forest)}
+@media(max-width:350px){.paletteKit .harmony{gap:6px}}
+
 #dialog.catalog{width:min(1160px,96vw);height:min(88dvh,900px);max-height:92dvh}
 .catalogWrap{flex:1 1 0!important;display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;min-height:0}
 .sections{display:flex;flex-direction:column;gap:3px;border-right:1px solid #ae936046;overflow-y:auto;padding-right:10px}

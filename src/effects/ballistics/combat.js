@@ -1,5 +1,6 @@
 import {shotPlan,positionAt,hasTarget,guided,blades,flightCurve,flightProgress} from './plan.js'
 import {drawImpactField} from './impactField.js'
+import {volleyBody} from './catalog.js'
 
 // Projected silhouettes use the head stations of the 3D fletching profiles.
 const heads={
@@ -103,15 +104,16 @@ export function drawCombat(ctx,s,t,wx=0,wz=0,form){
     }
     stroke(hot,.026,a*.81)
   }
-  function missile(x,y,theta,size,a,sword,contact){
+  function missile(x,y,theta,size,a,sword,contact,body){
     if(a<=0)return
+    const {head:profile,variant:v}=body
     glow(x,y,size*(sword?.98:.74),a*.69)
     ctx.save();ctx.translate(x,y);ctx.rotate(theta);ctx.scale(size,size)
     const shape=(c,p)=>poly(c,p,a)
-    if(heads[s.arrow]){
+    if(heads[profile]){
       ctx.translate(-.75*contact,0)
-      const bolt=s.arrow==='bolt',end=bolt?-.73:-1.17,w=bolt?.058:.036
-      const head=heads[s.arrow],len=bolt?.31:.51
+      const bolt=profile==='bolt',end=bolt?-.73:-1.17,w=bolt?.058:.036
+      const head=heads[profile],len=bolt?.31:.51
       shape(dark,[end,-w,.21,-w,.21,w,end,w])
       shape(hot,[end,0,.2,0,.2,w*.56,end,w*.56])
       for(const side of [-1,1]){
@@ -124,7 +126,12 @@ export function drawCombat(ctx,s,t,wx=0,wz=0,form){
       for(const u of [end,-.06,.07,.15]){
         ink(u===.15?hot:tint,a);ctx.fillRect(u,-1.7*w,.043,3.4*w)
       }
-      if(s.arrow==='crystal')shape('#ffffff',[.23,.045,.36,.112,.68,.018])
+      if(profile==='crystal')shape('#ffffff',[.23,.045,.36,.112,.68,.018])
+    }else if(s.payload==='icicle'){
+      ctx.translate(-.94*contact,0)
+      shape('#429dda',[-.68,0,-.61,-.29,-.31,-.17,.94,0,-.31,.17,-.61,.29])
+      shape('#c6efff',[-.61,-.29,-.31,-.17,.94,0,-.31,.02])
+      shape('#f6feff',[-.29,.21,-.18,.03,.59,0])
     }else if(sword){
       ctx.translate(-(v===29?1.12:.9)*contact,0)
       // Three crossguards and tip profiles use the same summoning geometry.
@@ -173,6 +180,7 @@ export function drawCombat(ctx,s,t,wx=0,wz=0,form){
     const paths=shotPlan(s),n=paths.length,pattern=s.pattern||'line'
     const guide=guided(s)
     const unit=max(.515,1.12-.41*sqrt((n-1)/9)),sword=blades(s)
+    const body=volleyBody(s),drawSword=sword&&body.native
     const curve=flightCurve(s)
     for(const path of paths){
       const {i,base:span,delay,passes}=path
@@ -231,7 +239,7 @@ export function drawCombat(ctx,s,t,wx=0,wz=0,form){
           p[0]+=wind*.076*(1-h)**2;p[1]+=.23*chaos*sin(t*4.5+i)*(1-h)**2
           return p
         }
-        const trailWidth=sword||heads[s.arrow] ? .1 : .19
+        const trailWidth=drawSword||heads[body.head] ? .1 : .19
         ribbon(past,unit*trailWidth,a,false,v===10||v===11)
         if(detail&&!toon&&n<=16)ribbon(h=>{
           const p=past(h);p[1]+=.17*sin(h*PI)*sin(t*5+h*11+ang);return p
@@ -239,7 +247,7 @@ export function drawCombat(ctx,s,t,wx=0,wz=0,form){
       }
       if(life>0){
         const a=point(max(0,u-.006)),b=point(passes?u+.006:min(1,u+.006))
-        missile(x,y,Math.atan2(b[1]-a[1],b[0]-a[0]),unit*sqrt(life),life,sword,guide?fade(.15,.83,u):0)
+        missile(x,y,Math.atan2(b[1]-a[1],b[0]-a[0]),unit*sqrt(life),life,drawSword,guide?fade(.15,.83,u):0,body)
       }
       if(dt>=.699&&!passes){
         const h=(dt-.699)/.301

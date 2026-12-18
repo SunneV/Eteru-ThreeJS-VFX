@@ -1,11 +1,24 @@
 import * as T from 'three'
 
+export const STUDIO_FLOOR_Y=-.018
+
+// The look controls shading. The selected background owns visibility, except
+// when an authored stage or the combat arena supplies its own ground.
+export function backdropFor(mood,platform,stagePreset,combat=false){
+  if(combat)return {landscape:false,floor:true,dais:false}
+  if((stagePreset&&stagePreset!=='none')||mood==='none')return {landscape:false,floor:false,dais:false}
+  const floor=mood==='studio'||mood==='slate'
+  return {landscape:!floor,floor,dais:Boolean(platform)}
+}
+
 // A non-reflecting grid or a dark wet basalt floor. The specular lobe
 // follows the moving light without an additional reflection camera.
 export function makeFloor(light){
   const grid={value:1},timer={value:0},flux={value:new T.Color()}
+  const cuts=Array.from({length:4},()=>new T.Vector3())
+  const count={value:0}
   const surface=new T.Mesh(new T.PlaneGeometry(136,136),new T.ShaderMaterial({
-    uniforms:{grid,timer,point:{value:light.position},flux},
+    uniforms:{grid,timer,point:{value:light.position},flux,craterCuts:{value:cuts},craterCount:count},
     vertexShader:`
       varying vec3 vWorld;
       void main(){
@@ -16,6 +29,8 @@ export function makeFloor(light){
       varying vec3 vWorld;
       uniform float grid,timer;
       uniform vec3 point,flux;
+      uniform vec3 craterCuts[4];
+      uniform int craterCount;
       float rnd(vec2 p){
         vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
         a+=dot(a,a.yzx+31.7);
@@ -31,6 +46,11 @@ export function makeFloor(light){
       }
       void main(){
         vec2 p=vWorld.xz;
+        // The inset meshes replace these parts of the plane, including depth.
+        for(int i=0;i<craterCount;i++){
+          vec2 offset=p-craterCuts[i].xy;
+          if(dot(offset,offset)<craterCuts[i].z)discard;
+        }
         float dist=length(p);
         vec3 col;
         vec3 L=point-vWorld;
@@ -72,9 +92,11 @@ export function makeFloor(light){
       }`
   }))
   surface.rotation.x=-Math.PI*.5
-  surface.position.y=-.018
+  surface.position.y=STUDIO_FLOOR_Y
   surface.name='Studio floor'
-  surface.userData.update=(m,t)=>{
+  surface.userData.update=(m,t,openings=null)=>{
+    count.value=Math.min(cuts.length,openings?.length??0)
+    for(let i=0;i<count.value;i++)cuts[i].copy(openings[i])
     grid.value=+(m==='studio')
     timer.value=t;flux.value.copy(light.color).multiplyScalar(light.intensity)
   }

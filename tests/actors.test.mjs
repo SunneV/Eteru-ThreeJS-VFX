@@ -22,10 +22,11 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 
 const EXPECTED_SOCKETS=[
   'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard',
+  'advance_guard','gravity_focus','vortex_guard',
   'weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
 ]
 const EXPECTED_STYLES=['silhouette','mannequin','knight','mage','archmage_ivory','archmage_witch','archmage_dusk']
-const EXPECTED_WEAPONS=['sword','katana','greatsword','axe','spear','staff','crescent_staff','crystal_staff','dagger','shield','none']
+const EXPECTED_WEAPONS=['sword','katana','greatsword','axe','spear','staff','crescent_staff','crystal_staff','dagger','shield','none','bow','scythe','hammer','wand']
 const EXPECTED_CLIPS=[
   'idle_ready','sword_horizontal_slash','sword_overhead_cleave','sword_rising_cut',
   'sword_combo_3hit','sword_thrust','dash_forward','boot_slide_brake','guard_raise',
@@ -35,7 +36,7 @@ const EXPECTED_CLIPS=[
   'vault_leap_ascend','aerial_inferno_dive','water_serpent_summon','hover_aura_burst',
   'orbit_chant_poise','aerial_glide_chase','singularity_palm_cast','twin_vortex_brace',
   'ultimate_sun_charge','ultimate_cannon_charge',
-  'sky_evade_leap','ambush_staff_point','dodge_roll_counter'
+  'sky_evade_leap','ambush_staff_point','dodge_roll_counter','unarmed_punch','spinning_kick','bow_draw_release'
 ]
 
 function assertFiniteVec(v,label){
@@ -56,7 +57,7 @@ test('actors exports exact sockets, styles, weapons, and motion clips',()=>{
   assert.equal(typeof actorSolver.solvePose,'function')
 })
 
-test('solvePose is pure, finite, and deterministic for all 31 clips',()=>{
+test('solvePose is pure, finite, and deterministic for all clips',()=>{
   for(const clip of MOTION_CLIPS){
     const motions=[{clip,at:[0,1],from:[0,0,-1],to:[0,0,1],yaw:0.5}]
     const a=solvePose(motions,0.45,[0,0,0],[0,0,0],1,'sword')
@@ -69,7 +70,7 @@ test('solvePose is pure, finite, and deterministic for all 31 clips',()=>{
   }
 })
 
-test('all 7 styles, cloak toggle, and all 11 weapons instantiate with zero ShaderMaterial and full dispose',()=>{
+test('all 7 styles, cloak toggle, and all weapons instantiate with zero ShaderMaterial and full dispose',()=>{
   for(const style of ACTOR_STYLES){
     for(const cloak of [true,false]){
       const actor=createActor({as:'test_'+style,rig:{type:style,weapon:'sword',cloak,motions:[{clip:'sword_horizontal_slash',at:[0,1]}]}})

@@ -106,6 +106,19 @@ function semantics(doc,path,errors,warnings,top,hasId,refExists){
   }
   if(doc.level==='scene'){
     const actor=s=>s.split('.')[0]
+    for(const [i,f] of (doc.fields??[]).entries()){
+      if(f.anchor&&(f.type!=='attractor'||!doc.actors.some(a=>a.rig&&a.as===actor(f.anchor)))){
+        errors.push({path:path+'/fields/'+i+'/anchor',message:'expected a rig socket on an attractor'})
+      }
+    }
+    const gravityField=doc.stage?.params?.gravityField
+    if(gravityField!=null){
+      const matches=(doc.fields??[]).filter(f=>f.as===gravityField)
+      const f=matches[0]
+      if(matches.length!==1||f.type!=='attractor'||!f.at||f.at[0]>=f.at[1]){
+        errors.push({path:path+'/stage/params/gravityField',message:'expected one named attractor with a nonempty time window'})
+      }
+    }
     for(const [i,l] of (doc.links??[]).entries()){
       if(!names.has(actor(l.on)))errors.push({path:path+'/links/'+i+'/on',message:'unknown actor "'+actor(l.on)+'"'})
       if(l.do&&!names.has(actor(l.do)))errors.push({path:path+'/links/'+i+'/do',message:'unknown actor "'+actor(l.do)+'"'})

@@ -7,6 +7,7 @@ import {count,entryOf,lookup,publishedDoc,recordOf,search as searchCatalog} from
 import {kinds,modKinds,schema as schemaOf} from './schema.js'
 import {validate as validateDoc,validateSettings} from './validate.js'
 import {resolve as resolveDoc} from './resolve.js'
+import {standaloneRecipe} from './sceneRecipe.js'
 import {composeAtlas,exportState,stateOf,targets,engineOptions} from './export.js'
 import {decodePng,encodePng,pngSize} from './png.js'
 
@@ -19,6 +20,12 @@ export function search(query='',filters={},{limit=20,cursor}={}){
   return searchCatalog(query,filters??{},{limit,cursor})
 }
 export const catalogSize=count
+export {compatibleModes,actionPlan,actionProfile,ACTION_LABELS,PREVIEW_MODES,equipmentFor,EQUIPMENT_LABELS,DEFAULT_DISTANCE,previewSettings,SCENARIOS,scenariosFor} from './actions.js'
+export {combatCatalog,filterCombatCatalog} from '../combat/catalog.js'
+export {combatConfig,planCombat,attacks,movements,reactions,patterns,impacts,elements,waves,maxShots,variants,powers,behaviors} from '../combat/plan.js'
+export {combatLink,readCombat} from '../combat/links.js'
+export {CONTEXT_FILTERS,contextTags} from '../catalog/contextFilters.js'
+export {lookup} from './catalog.js'
 
 export async function get(ref,ctx={}){
   if(ref&&typeof ref==='object')return structuredClone(ref)
@@ -35,6 +42,11 @@ export async function get(ref,ctx={}){
     if(!found)throw error('No published effect with key '+text.slice(4)+'.','not_found')
     return publishedDoc(found)
   }
+  if(text.startsWith('scene-fx:')){
+    const match=/^scene-fx:([a-z0-9][a-z0-9-]{0,63})\/([a-z][a-z0-9_-]{0,47})$/.exec(text)
+    if(!match)throw error('Expected scene-fx:<scene>/<actor>.','invalid')
+    return extractSceneEffect('scene:'+match[1],match[2],ctx)
+  }
   if(/^(comp|scene|draft):/.test(text)){
     if(!ctx.library?.get)throw error('No local library to read '+text+' from.','not_found')
     const doc=await ctx.library.get(text)
@@ -46,6 +58,19 @@ export async function get(ref,ctx={}){
 
 export const schema=schemaOf
 export const validate=doc=>validateDoc(doc)
+
+// Materialize a reusable draft. A Solo preview keeps the original scene rig.
+export async function extractSceneEffect(scene,actorName,ctx={}){
+  if(typeof scene==='string'&&!scene.startsWith('scene:'))throw error('Expected a scene document or scene:<slug>.','invalid')
+  const resolved=await resolve(scene,ctx)
+  if(resolved.level!=='scene')throw error('Expected a scene document.','invalid')
+  const actor=resolved.actors.find(a=>a.as===actorName&&!a.rig)
+  if(!actor)throw error('Unknown scene effect '+actorName+'.','not_found')
+  const doc=standaloneRecipe(actor)
+  const checked=validateDoc(doc)
+  if(!checked.ok)throw Object.assign(error('Cannot detach '+actorName+'.','invalid'),{errors:checked.errors})
+  return doc
+}
 
 // patch: RFC 7396 merge patch (object) or RFC 6902 operations (array).
 // Editing a published item yields a draft: no id or key, origin "fx:<id>".

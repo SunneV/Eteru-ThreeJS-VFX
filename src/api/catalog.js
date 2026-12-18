@@ -3,6 +3,7 @@ import {effects,packKeyOf} from '../catalog/collection.js'
 import {filters as noFilters,queryCards,variations} from '../catalog/groups.js'
 import {ARCHETYPES,ROLES,TYPES,taxonomyOf} from '../catalog/taxonomy.js'
 import {toDoc} from '../core/document/adapter.js'
+import {contextTags,fitsContext,CONTEXT_FILTERS} from '../catalog/contextFilters.js'
 
 // Published presets behind the facade: stable keys from ids.lock.json (via
 // catalog/identity.js), taxonomy facets (spec §6) and compact index entries.
@@ -25,7 +26,7 @@ export function entryOf(e){
   const t=taxonomyOf(e)
   return {
     ref:'fx:'+e.id,id:e.id,key:keyOf(e.id),level:t.level,
-    name:e.short,description:e.name,summary:t.summary,
+    name:e.short,description:e.name,summary:t.summary,action:contextTags(e).action,context:contextTags(e),
     kind:e.kind,...(e.mods.length?{mods:e.mods}:{}),
     type:t.type,role:t.role,archetype:t.archetype,element:t.element,
     scale:t.scale,playback:t.playback,collection:t.collection,
@@ -53,14 +54,15 @@ export function search(query='',f={},{limit=20,cursor}={}){
     list=queryCards(legacy,String(query??''),new Set(),[],f.look||'cinematic')
   }
   const tag=f.tag?String(f.tag).toLowerCase():null
-  if(f.kind||f.family||tag){
+  const context=Object.fromEntries(['action','weapon',...Object.keys(CONTEXT_FILTERS)].filter(k=>f[k]!=null).map(k=>[k,f[k]]))
+  if(f.kind||f.family||tag||Object.keys(context).length){
     list=list.filter(e=>{
       const t=taxonomyOf(e)
       return same(f.kind,e.kind)&&same(f.type,t.type)&&same(f.role,t.role)&&
         same(f.archetype,t.archetype)&&same(f.element,t.element)&&
         same(f.scale,t.scale)&&same(f.playback,t.playback)&&
         same(f.collection,t.collection)&&same(f.level,t.level)&&
-        (!tag||t.tags.includes(tag))
+        (!tag||t.tags.includes(tag))&&fitsContext(e,context)
     })
   }
   const size=Math.max(1,Math.min(200,Number(limit)||20)),start=Math.max(0,Number.parseInt(cursor??'0',10)||0)

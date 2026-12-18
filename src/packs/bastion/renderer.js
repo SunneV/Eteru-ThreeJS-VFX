@@ -72,7 +72,7 @@ export function bastion(group,r){
   const {p:site,n:axis}=impactSite(surface,r)
   uniforms.site=u(site);uniforms.surfaceNormal=u(axis);uniforms.reach=u(r.shockRadius??1)
   function add(geo,vs,fs,order){
-    const material=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+    const material=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,depthTest:true,depthWrite:false,forceSinglePass:true,
       blending:T.AdditiveBlending,chunks:['sat','hash21_a','rot'],vertex:shared+vs,fragment:shared+fs})
     const mesh=new T.Mesh(geo,material)
     mesh.userData.pickShield=order===4;mesh.frustumCulled=false;mesh.renderOrder=order;group.add(mesh)
@@ -175,6 +175,11 @@ export function bastion(group,r){
       gl_FragColor=vec4(rgb,sat(bright*.73)*shine*visibility*(gl_FrontFacing?.93:.72)*glass);
     }`,4)
   skin.name='Rigid contact surface'
+  // The emissive lines alone cannot cover a white actor. In a guard preview
+  // the glass attenuates the background, while the inlay and sparks still add
+  // light. Do not write to the depth buffer through openings in the shell.
+  group.userData.setGuarded=()=>{skin.material.blending=T.NormalBlending}
+  const resetGlass=()=>{skin.material.blending=T.AdditiveBlending}
   const round=[3,4,5,13,16,19,25,29,31,34,36].includes(form)
   if(!simple)innerSkin(add,surface,round,raise,breaking)
   if(steady){
@@ -183,7 +188,7 @@ export function bastion(group,r){
     uniforms.force.value=0
     uniforms.crack.value=r.damage
     uniforms.shine.value=1
-    return ()=>{}
+    return resetGlass
   }
   const attack=(impact||breaking)&&(r.force??1)>0
   let blast,lance,spindle
@@ -272,6 +277,7 @@ export function bastion(group,r){
       gl_FragColor=vec4(color,opacity);
     }`,5)
   return (t,wx=0,wz=0)=>{
+    resetGlass()
     const phase=impact||r.shieldMode==='powered'?(t/duration)%1:Math.min(1,t/duration)
     const smooth=(a,b)=>T.MathUtils.smoothstep(phase,a,b)
     if(impact||breaking)uniforms.flow.value.set(wx,wz)

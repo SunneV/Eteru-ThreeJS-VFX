@@ -2,7 +2,7 @@
   "format": "eteru-vfx/1",
   "level": "scene",
   "name": "Archmage Gothic Duel",
-  "description": "1:1 44-second choreography of Ivory Archmage vs Nocturne Witch inside a monumental 2.5x Moonlit Gothic Cathedral (72m nave, 23m vault arches). Flagship catalog VFX (bastion shields, thunderstorm, inferno cinder-sphere, water dragon, sky-strike lightning, black hole, twin counter-vortices, and clash of tides) fuse seamlessly with socket-bound beams and Catmull-Rom smooth camera rails.",
+  "description": "Two floating spellcasters duel beneath the cathedral vaults. A golden lance glances off a hex shield into a pillar. The chase rises past the chandelier and ends in a clash of fire and lightning.",
   "taxonomy": {
     "type": "beam",
     "role": "attack",
@@ -21,22 +21,26 @@
     "preset": "dungeon-hall",
     "params": {
       "mood": "moonlit",
+      "materialPass": "moonstone",
+      "classicActors": true,
+      "motionRails": true,
       "hallScale": 2.5,
       "braziers": false,
-      "destructiblePillars": [5, 7],
-      "grazePillar": 7,
-      "pillarGrazeAt": 3.35,
-      "breakAt": 3.35,
-      "chandelierDropAt": 25.4,
-      "ceilingShatterAt": 30.15,
-      "gravityPullAt": 31.4,
-      "gravityReleaseAt": 34.0,
-      "gravityCenter": [0.0, 7.2, 0.0]
+      "destructiblePillars": [9],
+      "grazePillar": 9,
+      "pillarGrazeAt": 3.4552,
+      "breakAt": 3.5052,
+      "chandelierDropAt": 24.43596,
+      "ceilingShatterAt": 28.71076,
+      "gravityPullAt": 29.96076,
+      "gravityReleaseAt": 32.56076,
+      "gravityCenter": [0, 7.2, 0],
+      "gravityField": "singularity_pull"
     }
   },
   "fields": [
     { "as": "hall_draft", "type": "wind", "direction": [0.25, 0.0, 0.9], "strength": 1.6, "at": [0.0, 1.0] },
-    { "as": "singularity_pull", "type": "attractor", "position": [0.0, 7.2, 0.0], "radius": 14.0, "strength": 3.2, "at": [0.71, 0.77] },
+    {"as":"singularity_pull","type":"attractor","anchor":"ivory_mage.gravity_focus","radius":14,"strength":3.2,"at":[0.713636364,0.772727273]},
     { "as": "clash_vortex", "type": "vortex", "position": [0.0, 2.2, 0.0], "radius": 14.0, "strength": 2.6, "at": [0.91, 1.0] }
   ],
   "actors": [
@@ -49,21 +53,30 @@
         "cloak": true,
         "colors": ["#141c2c", "#f4f7ff", "#ffbe44"],
         "motions": [
-          { "clip": "mage_standoff_breath", "at": [0.0, 0.044], "from": [-9.2, 0, 0], "to": [-9.2, 0, 0], "yaw": 1.5708 },
-          { "clip": "staff_thrust_fire", "at": [0.044, 0.088], "from": [-9.2, 0, 0], "to": [-8.9, 0, 0], "yaw": 1.5708 },
-          { "clip": "idle_ready", "at": [0.088, 0.130], "from": [-8.9, 0, 0], "to": [-8.6, 0, 0], "yaw": 1.5708 },
-          { "clip": "hex_shield_sprint", "at": [0.130, 0.195], "from": [-8.6, 0, 0], "to": [-0.8, 0, 0], "yaw": 1.5708 },
-          { "clip": "staff_thrust_fire", "at": [0.195, 0.258], "from": [-0.8, 0, 0], "to": [-1.2, 0, 0], "yaw": 1.5708 },
-          { "clip": "staff_cast_beam", "at": [0.258, 0.342], "from": [-1.2, 0, 0], "to": [-3.4, 0, 0], "yaw": 1.5708 },
-          { "clip": "vault_leap_ascend", "at": [0.342, 0.370], "path": [[-3.4, 0.0, 0.0], [-2.2, 7.6, 0.0], [-0.4, 14.5, 0.0]], "yaw": 1.5708 },
-          { "clip": "aerial_inferno_dive", "at": [0.370, 0.432], "path": [[-0.4, 14.5, 0.0], [1.8, 11.2, 0.0], [3.2, 7.4, 0.0]], "yaw": 1.5708 },
-          { "clip": "stagger_knockback", "at": [0.432, 0.492], "from": [3.2, 7.4, 0.0], "to": [-0.4, 6.4, 0.0], "yaw": 1.5708 },
-          { "clip": "hover_aura_burst", "at": [0.492, 0.552], "from": [-0.4, 6.4, 0.0], "to": [-1.8, 8.2, 0.0], "yaw": 1.5708 },
-          { "clip": "aerial_glide_chase", "at": [0.552, 0.659], "path": [[-1.8, 8.2, 0.0], [-6.8, 13.8, -3.6], [3.4, 15.2, 3.2], [-5.4, 11.6, 0.0]], "yaw": 1.5708 },
-          { "clip": "orbit_chant_poise", "at": [0.659, 0.709], "from": [-5.4, 11.6, 0.0], "to": [-2.8, 9.2, 0.0], "yaw": 1.5708 },
-          { "clip": "singularity_palm_cast", "at": [0.709, 0.802], "from": [-2.8, 9.2, 0.0], "to": [-8.4, 4.2, 0.0], "yaw": 1.5708 },
-          { "clip": "ultimate_sun_charge", "at": [0.802, 0.918], "from": [-8.4, 4.2, 0.0], "to": [-9.2, 0.0, 0.0], "yaw": 1.5708 },
-          { "clip": "dual_beam_clash_hold", "at": [0.918, 1.0], "from": [-9.2, 0.0, 0.0], "to": [-9.6, 0.0, 0.0], "yaw": 1.5708 }
+          { "clip": "mage_standoff_breath", "at": [0, 0.044], "from": [-9.2, 0, 0], "to": [-9.2, 0, 0], "yaw": 1.5708 },
+          { "clip": "staff_thrust_fire", "at": [0.044, 0.0838], "yaw": 1.5708, "aimAt": [8.51, 1.38, -0.275], "path": [[-9.2, 0, 0], [-9.24, 0.05, 0], [-8.75, 0.015, -0.08], [-8.99, -0.06, 0.02], [-8.9, 0, 0]] },
+          { "clip": "idle_ready", "at": [0.0838, 0.1258], "from": [-8.9, 0, 0], "to": [-8.6, 0, 0], "yaw": 1.5708 },
+          { "clip": "hex_shield_sprint", "at": [0.1258, 0.1908], "yaw": 1.5708, "path": [[-8.6, 0, 0], [-7.55, 0.09, -0.36], [-5.28, 0.03, -0.74], [-0.21, 0.16, -0.21], [4.36, 0, 0]], "aimAt": [7, 1.15, 0] },
+          { "clip": "staff_thrust_fire", "at": [0.1908, 0.24885], "yaw": 1.5708, "aimAt": [7.85, 2.24, 0.4], "path": [[4.36, 0, 0], [4.05, -0.08, -0.13], [4.24, 0.06, 0.02], [-0.47, 0.15, -0.14], [-1.2, 0, 0]] },
+          { "clip": "staff_cast_beam", "at": [0.24885, 0.33285], "yaw": 1.5708, "aimAt": [8.8, 1.2, 0.25], "path": [[-1.2, 0, 0], [-1.63, 0.18, -0.34], [-2.2, 0.03, 0.17], [-2.64, 0.04, -0.08], [-3.4, 0, 0]] },
+          { "clip": "vault_leap_ascend", "at": [0.33285, 0.36085], "path": [[-3.4, 0, 0], [-4.8, 7.6, 1.35], [-4.2, 14.5, 2.1]], "yaw": 1.5708 },
+          { "clip": "aerial_inferno_dive", "at": [0.36085, 0.4583], "path": [[-4.2, 14.5, 2.1], [-3.85, 13.4, 2.55], [-1.95, 10.6, 2.8], [0.8, 8.35, 1.9], [2.65, 7.4, 0]], "yaw": 1.5708, "aimAt": [6.3, 3.8, 0] },
+          { "clip": "stagger_knockback", "at": [0.4583, 0.4805], "yaw": 1.5708, "path": [[2.65, 7.4, 0], [1.94, 7.84, -0.38], [0.71, 7.72, -0.57], [-0.64, 6.89, -0.32], [-0.4, 6.4, 0]], "aimAt": [5.55, 4.6, 0.19] },
+          { "clip": "hover_aura_burst", "at": [0.4805, 0.53009], "yaw": 1.5708, "path": [[-0.4, 6.4, 0], [-1.06, 6.24, -0.31], [-1.62, 7.3, -0.48], [-1.8, 8.2, 0]] },
+          { "clip": "aerial_glide_chase", "at": [0.53009, 0.62629], "path": [[-1.8, 8.2, 0], [-4.18, 10.1, -2.16], [-6.3, 13.4, -3.15], [-2, 14.58, -0.54], [2.65, 13.78, 2.49], [1.68, 13.48, 2.91], [-4.95, 12.16, 1.31], [-5.4, 11.6, 0]], "yaw": 1.5708, "aimAt": [4.58, 10.66, -0.81] },
+          { "clip": "orbit_chant_poise", "at": [0.62629, 0.67629], "from": [-5.4, 11.6, 0], "to": [-2.8, 9.2, 0], "yaw": 1.5708 },
+          { "clip": "singularity_palm_cast", "at": [0.67629, 0.76929], "yaw": 1.5708, "path": [[-2.8, 9.2, 0], [-3.73, 8.34, -0.53], [-4.34, 7.03, -0.16], [-6.13, 5.76, 0.52], [-8.4, 4.2, 0]] },
+          { "clip": "ultimate_sun_charge", "at": [0.76929, 0.88529], "from": [-8.4, 4.2, 0], "to": [-9.2, 4.2, 0], "yaw": 1.5708, "aimAt": [0, 5.55, 0] },
+          { "clip": "dual_beam_clash_hold", "at": [0.88529, 0.95769], "yaw": 1.5708, "aimAt": [0, 5.55, 0], "path": [[-9.2, 4.2, 0], [-9.57, 4.24, -0.12], [-9.05, 4.14, 0.02], [-9.6, 4.22, 0.19], [-9.55, 4.2, 0]] }
+        ],
+        "expressions": [
+          { "at": [0.0443182, 0.0579545], "browAngry": 0.72, "manaSpark": 1.05 },
+          { "at": [0.1439818, 0.1894364], "browAngry": 0.77, "blink": 0.26 },
+          { "at": [0.3215318, 0.3363045], "eyeWide": 0.55 },
+          { "at": [0.4203955, 0.4385773], "browAngry": 0.85, "manaSpark": 0.8 },
+          { "at": [0.6775173, 0.7036536], "manaSpark": 0.66, "blink": 0.45 },
+          { "at": [0.7752445, 0.8229718], "browAngry": 0.77, "manaSpark": 1, "ramp": true },
+          { "at": [0.8853627, 0.9395082], "browAngry": 0.86, "grimace": 0.55 }
         ]
       },
       "position": [-9.2, 0, 0],
@@ -80,20 +93,30 @@
         "cloak": true,
         "colors": ["#0c101a", "#252c44", "#44ff9c"],
         "motions": [
-          { "clip": "mage_standoff_breath", "at": [0.0, 0.052], "from": [9.2, 0, 0], "to": [9.2, 0, 0], "yaw": -1.5708 },
-          { "clip": "guard_raise", "at": [0.052, 0.088], "from": [9.2, 0, 0], "to": [9.4, 0, 0], "yaw": -1.5708 },
-          { "clip": "staff_cast_beam", "at": [0.088, 0.165], "from": [9.4, 0, 0], "to": [8.8, 0, 0], "yaw": -1.5708 },
-          { "clip": "mage_standoff_breath", "at": [0.165, 0.205], "from": [8.8, 0, 0], "to": [7.8, 0, 0], "yaw": -1.5708 },
-          { "clip": "beam_duck_evade", "at": [0.205, 0.228], "from": [7.8, 0, 0], "to": [8.2, 0, 0.3], "yaw": -1.5708 },
-          { "clip": "boot_slide_brake", "at": [0.228, 0.305], "from": [8.2, 0, 0.3], "to": [9.0, 0, 0.35], "yaw": -1.5708 },
-          { "clip": "staff_slam_ground", "at": [0.305, 0.422], "from": [9.0, 0, 0.35], "to": [7.8, 0, 0.0], "yaw": -1.5708 },
-          { "clip": "water_serpent_summon", "at": [0.422, 0.518], "from": [7.8, 0, 0.0], "to": [6.8, 0.8, 0.0], "yaw": -1.5708 },
-          { "clip": "orbit_chant_poise", "at": [0.518, 0.552], "from": [6.8, 0.8, 0.0], "to": [5.8, 3.2, 0.0], "yaw": -1.5708 },
-          { "clip": "aerial_glide_chase", "at": [0.552, 0.659], "path": [[5.8, 3.2, 0.0], [7.8, 12.2, 3.8], [-2.8, 14.8, -3.4], [5.4, 9.6, 0.0]], "yaw": -1.5708 },
-          { "clip": "staff_cast_beam", "at": [0.659, 0.764], "from": [5.4, 9.6, 0.0], "to": [5.2, 4.2, 0.0], "yaw": -1.5708 },
-          { "clip": "twin_vortex_brace", "at": [0.764, 0.858], "from": [5.2, 3.6, 0.0], "to": [8.4, 0.0, 0.0], "yaw": -1.5708 },
-          { "clip": "ultimate_cannon_charge", "at": [0.858, 0.918], "from": [8.4, 0.0, 0.0], "to": [9.2, 0.0, 0.0], "yaw": -1.5708 },
-          { "clip": "dual_beam_clash_hold", "at": [0.918, 1.0], "from": [9.2, 0.0, 0.0], "to": [9.6, 0.0, 0.0], "yaw": -1.5708 }
+          { "clip": "mage_standoff_breath", "at": [0, 0.052], "from": [9.2, 0, 0], "to": [9.2, 0, 0], "yaw": -1.5708 },
+          { "clip": "guard_raise", "at": [0.052, 0.0838], "from": [9.2, 0, 0], "to": [9.4, 0, 0], "yaw": -1.5708, "aimAt": [9, 4, -0.92] },
+          { "clip": "staff_cast_beam", "at": [0.0838, 0.1608], "yaw": -1.5708, "aimAt": [-5, 1.6, 0], "path": [[9.4, 0, 0], [9.67, -0.08, 0.14], [9.15, 0.22, 0.46], [8.8, 0, 0]] },
+          { "clip": "mage_standoff_breath", "at": [0.1608, 0.1997], "path": [[8.8, 0, 0], [9.13, 0.04, 0.05], [9.62, 0.11, 0.08], [9.5, 0.04, 0.1], [7.8, 0, 0]], "yaw": -1.5708 },
+          { "clip": "beam_duck_evade", "at": [0.1997, 0.21885], "yaw": -1.5708, "path": [[7.8, 0, 0], [7.74, 0.01, 0.04], [7.96, -0.13, 0.37], [8.13, -0.08, 0.47], [8.2, 0, 0.3]], "aimAt": [7.76, 2.4, -1.34] },
+          { "clip": "boot_slide_brake", "at": [0.21885, 0.2919864], "yaw": -1.5708, "path": [[8.2, 0, 0.3], [8.59, -0.13, 0.92], [9.16, -0.04, 0.61], [9, 0, 0.35]] },
+          { "clip": "staff_slam_ground", "at": [0.2919864, 0.3422136], "from": [9, 0, 0.35], "to": [7.8, 0, 0], "yaw": -1.5708, "aimAt": [7.35, 0, 0.24] },
+          { "clip": "water_serpent_summon", "at": [0.3422136, 0.49609], "yaw": -1.5708, "aimAt": [4.2, 6.6, 0], "path": [[7.8, 0, 0], [7.53, 0.1, 0], [7.23, 0.54, -0.22], [6.9, 0.61, 0], [7.12, 0.34, 0.19], [6.8, 0.8, 0]] },
+          { "clip": "orbit_chant_poise", "at": [0.49609, 0.53009], "from": [6.8, 0.8, 0], "to": [5.8, 3.2, 0], "yaw": -1.5708, "aimAt": [1.32, 7.6, -0.8] },
+          { "clip": "aerial_glide_chase", "at": [0.53009, 0.62629], "path": [[5.8, 3.2, 0], [6.54, 6.55, 1.38], [6.15, 9.3, 2.39], [2.66, 11.53, 0.62], [-2.51, 12.09, -2.48], [-1.59, 10.57, -3.5], [4.95, 8.96, -1.25], [5.4, 9.6, 0]], "yaw": -1.5708, "aimAt": [-3.86, 13.58, 1.41] },
+          { "clip": "staff_cast_beam", "at": [0.62629, 0.73129], "from": [5.4, 9.6, 0], "to": [5.2, 4.2, 0], "yaw": -1.5708 },
+          { "clip": "twin_vortex_brace", "at": [0.73129, 0.82529], "from": [5.2, 4.2, 0], "to": [8.4, 4.2, 0], "yaw": -1.5708 },
+          { "clip": "ultimate_cannon_charge", "at": [0.82529, 0.88529], "from": [8.4, 4.2, 0], "to": [9.2, 4.2, 0], "yaw": -1.5708, "aimAt": [0, 5.55, 0] },
+          { "clip": "dual_beam_clash_hold", "at": [0.88529, 0.95769], "yaw": -1.5708, "aimAt": [0, 5.55, 0], "path": [[9.2, 4.2, 0], [9.57, 4.24, 0.12], [9.05, 4.14, -0.02], [9.6, 4.22, -0.19], [9.55, 4.2, 0]] }
+        ],
+        "expressions": [
+          { "at": [0.0218182, 0.0443182], "browAngry": 0.52, "manaSpark": 0.44, "blink": 0.28 },
+          { "at": [0.0636364, 0.0762545], "browAngry": 0.86, "manaSpark": 0.94 },
+          { "at": [0.1980727, 0.2067591], "blink": 0.66 },
+          { "at": [0.2344864, 0.2494864], "eyeWide": 0.92, "pupil": 0.46 },
+          { "at": [0.2965318, 0.3219864], "browAngry": 0.7 },
+          { "at": [0.4962718, 0.5296809], "browAngry": 0.45, "blink": 0.28 },
+          { "at": [0.8263809, 0.8862718], "browAngry": 0.88, "manaSpark": 0.96, "ramp": true },
+          { "at": [0.8862718, 0.9429173], "grimace": 0.83 }
         ]
       },
       "position": [9.2, 0, 0],
@@ -106,28 +129,30 @@
       "effect": {
         "level": "effect",
         "palette": ["#1c3258", "#6ca4f0", "#d4ecff"],
-        "duration": 44.0,
+        "duration": 44,
         "loop": false,
         "seed": 4402,
-        "render": { "kind": "blk-dust-shaft", "params": { "size": 4.8, "radius": 3.8, "height": 2.5, "tilt": 16, "moteCount": 96, "intensity": 0.95 } }
+        "render": {"kind": "blk-dust-shaft", "params": {"size": 4.8, "radius": 0.42, "height": 2.5, "tilt": 31, "moteCount": 54, "intensity": 0.2}}
       },
-      "position": [-1.2, 0, -2.5],
-      "scale": 2.2,
-      "at": [0.0, 0.95]
+      "position": [1.05, 0, -3.15],
+      "scale": 7.95,
+      "at": [0, 0.95]
     },
     {
       "as": "ivory_ruby_ignition",
       "effect": {
         "level": "effect",
         "palette": ["#3b1006", "#ff7c1c", "#ffd97a"],
-        "duration": 1.0,
+        "duration": 1,
         "loop": false,
         "seed": 4403,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 0.72, "filamentCount": 26, "ringCount": 3, "condensePower": 1.8, "intensity": 1.6 } }
+        "render": {"kind": "blk-charge-orb", "params": {"radius": 0.33, "filamentCount": 26, "ringCount": 1, "condensePower": 1.8, "intensity": 1.04, "lightIntensity": 1.2, "medium": "sun"}},
+        "anchors": {"origin": [0, 1.3, 0]}
       },
       "anchor": "ivory_mage.staff_orb",
       "position": [-8.2, 1.8, 0],
-      "at": [0.043, 0.064]
+      "at": [0.0443182, 0.0575],
+      "rotation": [0, 0, -1.57]
     },
     {
       "as": "opening_golden_beam",
@@ -137,23 +162,21 @@
         "duration": 1.15,
         "loop": false,
         "seed": 4404,
-        "render": {
-          "kind": "blk-beam-tube",
-          "params": { "from": "ivory_mage.staff_orb", "to": "nocturne_witch.front_guard", "radius": 0.42, "helixCount": 3, "coreGlow": 1.55, "intensity": 1.55 }
-        }
+        "render": {"kind": "blk-beam-tube", "params": {"from": "ivory_mage.staff_orb", "to": "witch_hex_shield.origin", "radius": 0.153, "helixCount": 0, "coreGlow": 0.92, "intensity": 1.08, "medium": "lance"}}
       },
       "position": [0, 0, 0],
-      "at": [0.052, 0.078]
+      "at": [0.0431818, 0.0784091],
+      "speed": 0.27556
     },
     {
       "as": "witch_sovereign_bastion",
       "use": "key:bastion:sovereign-mirror",
-      "with": { "palette": ["#2e1c06", "#ffc23e", "#ffeaa0"], "shieldMode": "impact" },
-      "anchor": "nocturne_witch.front_guard",
+      "with": {"palette": ["#2e1c06", "#ffc23e", "#ffeaa0"], "shieldMode": "impact"},
+      "anchor": "nocturne_witch.origin",
       "position": [8.4, 1.6, 0],
       "rotation": [0, -1.5708, 0],
-      "scale": 1.55,
-      "at": [0.055, 0.084]
+      "scale": 0.115,
+      "at": [0.0718182, 0.0829545]
     },
     {
       "as": "witch_hex_shield",
@@ -163,11 +186,11 @@
         "duration": 1.1,
         "loop": false,
         "seed": 4405,
-        "render": { "kind": "blk-hex-barrier", "params": { "shape": "prism", "yaw": -90, "radius": 1.85, "stress": 0.65, "hexScale": 7.0, "intensity": 0.72 } }
+        "render": {"kind": "blk-hex-barrier", "params": {"shape": "single", "yaw": -34.4881, "radius": 0.92, "stress": 0.65, "hexScale": 7, "intensity": 1.02, "pitch": 6.6148, "spread": 0, "impactAt": 0.45, "lastImpactAt": 0.45, "medium": "glass"}}
       },
       "anchor": "nocturne_witch.front_guard",
       "position": [8.4, 1.6, 0],
-      "at": [0.056, 0.082]
+      "at": [0.0665909, 0.0827273]
     },
     {
       "as": "ricochet_beam",
@@ -177,22 +200,26 @@
         "duration": 0.75,
         "loop": false,
         "seed": 4406,
-        "render": {
-          "kind": "blk-beam-tube",
-          "params": { "from": "nocturne_witch.front_guard", "to": "stage.pillar_7", "radius": 0.34, "helixCount": 2, "coreGlow": 1.45, "intensity": 1.5 }
-        }
+        "render": {"kind": "blk-beam-tube", "params": {"from": "witch_hex_shield.origin", "to": "pillar_ricochet_sparks.impact", "radius": 0.123, "helixCount": 0, "coreGlow": 1.04, "intensity": 1.18, "medium": "lance"}}
       },
       "position": [0, 0, 0],
-      "at": [0.068, 0.086]
+      "at": [0.0738636, 0.0890909],
+      "speed": 0.41231
     },
     {
       "as": "pillar_ricochet_explosion",
-      "use": "key:bolide:heart-of-the-asteroid",
-      "with": { "palette": ["#28344c", "#ff9d3b", "#ffe2a8"], "duration": 1.2 },
-      "anchor": "stage.pillar_7",
-      "position": [12.25, 2.2, 0],
-      "scale": 0.85,
-      "at": [0.072, 0.096]
+      "effect": {
+        "level": "effect",
+        "palette": ["#0c1022", "#626d86", "#ffd9ad"],
+        "duration": 1.056,
+        "loop": false,
+        "seed": 4608,
+        "render": {"kind": "blk-volume-plume", "params": {"puffCount": 45, "radius": 3.18, "rise": 2.6, "density": 1.44, "rimGlow": 0.28, "medium": "dust"}},
+        "anchors": {"origin": [0, 0.2, 0]}
+      },
+      "anchor": "pillar_ricochet_sparks.impact",
+      "position": [12.25, 2.9, 11.15],
+      "at": [0.0821, 0.131]
     },
     {
       "as": "pillar_ricochet_sparks",
@@ -202,21 +229,22 @@
         "duration": 0.9,
         "loop": false,
         "seed": 4408,
-        "render": { "kind": "blk-spark-burst", "params": { "count": 140, "speed": 10.5, "spread": 2.8, "sparkSize": 0.32, "intensity": 1.6 } }
+        "render": { "kind": "blk-spark-burst", "params": { "count": 140, "speed": 8.4, "spread": 2.8, "sparkSize": 0.17, "intensity": 1.2 } },
+        "anchors": { "origin": [0, -1.7, 0.85], "impact": [0, 1.2, 0] }
       },
-      "anchor": "stage.pillar_7",
-      "position": [12.25, 2.2, 0],
-      "at": [0.074, 0.094]
+      "anchor": "stage.pillar_9",
+      "position": [12.25, 2.9, 11.15],
+      "at": [0.0825, 0.0954545]
     },
     {
       "as": "witch_aureole_firmament",
       "use": "key:aureole:golden-firmament",
-      "with": { "palette": ["#2a1e08", "#ffca52", "#fff0bc"], "duration": 1.8 },
+      "with": {"palette": ["#2a1e08", "#ffca52", "#fff0bc"], "duration": 1.8},
       "anchor": "nocturne_witch.staff_orb",
       "position": [8.4, 2.2, 0],
       "rotation": [0, -1.5708, 0],
-      "scale": 1.5,
-      "at": [0.088, 0.130]
+      "scale": 0.17,
+      "at": [0.088, 0.13]
     },
     {
       "as": "witch_vertical_runes",
@@ -226,20 +254,24 @@
         "duration": 1.6,
         "loop": false,
         "seed": 4409,
-        "render": { "kind": "blk-runic-ring", "params": { "radius": 3.1, "stackCount": 5, "stackSpacing": 0.5, "spinSpeed": 1.1, "tiltX": 90, "tiltY": -90, "intensity": 1.1 } }
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 1.52, "stackCount": 3, "stackSpacing": 0.16, "spinSpeed": 1.1, "tiltX": 90, "tiltY": -90, "intensity": 0.38, "medium": "script"}}
       },
       "anchor": "nocturne_witch.staff_orb",
       "position": [8.4, 2.2, 0],
-      "at": [0.090, 0.128]
+      "at": [0.09, 0.128]
     },
     {
       "as": "witch_ice_volley_fx",
-      "use": "key:volley:ember-arrow-x9",
-      "with": { "palette": ["#0c2d5e", "#56dcff", "#f0fdff"], "duration": 1.8 },
-      "position": [8.0, 2.0, 0],
-      "rotation": [0, -1.5708, 0],
-      "scale": 1.6,
-      "at": [0.104, 0.150]
+      "effect": {
+        "level": "effect",
+        "palette": ["#0c2d5e", "#56dcff", "#f0fdff"],
+        "duration": 2.024,
+        "loop": false,
+        "seed": 4612,
+        "render": { "kind": "blk-zoltraak-barrage", "params": { "from": "nocturne_witch.staff_orb", "to": "ivory_hex_dome.origin", "count": 10, "spread": 0.82, "yaw": 90, "impactAt": 0.49, "lastImpactAt": 0.86, "radius": 0.068, "trailLength": 3.8, "shieldSplash": true, "intensity": 1.02 } }
+      },
+      "position": [0, 0, 0],
+      "at": [0.1088636, 0.1947727]
     },
     {
       "as": "ice_spear_volley",
@@ -249,11 +281,11 @@
         "duration": 1.8,
         "loop": false,
         "seed": 4410,
-        "render": { "kind": "blk-ice-ribbons", "params": { "ribbonCount": 5, "spearCount": 24, "length": 10.0, "radius": 1.35, "yaw": -90, "pitch": 0, "intensity": 1.5 } }
+        "render": {"kind": "blk-ice-ribbons", "params": {"ribbonCount": 5, "spearCount": 18, "length": 10, "radius": 1.1, "yaw": -90, "pitch": 0, "intensity": 0.85, "medium": "ice"}}
       },
-      "position": [7.8, 2.0, 0],
-      "scale": 1.65,
-      "at": [0.106, 0.148]
+      "position": [4.8, 0.4, -0.85],
+      "scale": 0.67,
+      "at": [0.1125, 0.1454545]
     },
     {
       "as": "emerald_wind_slash",
@@ -263,11 +295,9 @@
         "duration": 1.5,
         "loop": false,
         "seed": 4411,
-        "render": { "kind": "blk-crescent-wave", "params": { "radius": 3.4, "thickness": 0.72, "travel": 14.5, "tilt": 18, "speed": 1.4, "intensity": 1.55 } }
+        "render": {"kind": "blk-crescent-wave", "params": {"radius": 1.48, "thickness": 0.31, "from": "nocturne_witch.staff_orb", "to": "ivory_hex_dome.origin", "tilt": 18, "intensity": 1.04, "medium": "edge"}}
       },
-      "anchor": "nocturne_witch.staff_orb",
-      "position": [7.8, 2.0, 0],
-      "rotation": [0, -1.5708, 0],
+      "position": [0, 0, 0],
       "at": [0.118, 0.158]
     },
     {
@@ -278,21 +308,20 @@
         "duration": 2.8,
         "loop": false,
         "seed": 4412,
-        "render": { "kind": "blk-motion-trail", "params": { "ribbonCount": 4, "width": 0.48, "trailSpan": 0.28, "intensity": 1.35 } }
+        "render": {"kind": "blk-motion-trail", "params": {"ribbonCount": 4, "width": 0.19, "trailSpan": 0.28, "intensity": 1.35, "from": "ivory_mage.chest", "to": "ivory_mage.foot_R", "medium": "wake"}}
       },
-      "anchor": "ivory_mage.chest",
-      "position": [-6, 1.8, 0],
+      "position": [0, 0, 0],
       "at": [0.132, 0.195]
     },
     {
       "as": "ivory_bastion_dawn_crest",
       "use": "key:bastion:dawn-crest",
-      "with": { "palette": ["#2e1c06", "#ffc444", "#ffe99c"], "shieldMode": "impact" },
-      "anchor": "ivory_mage.front_guard",
+      "with": {"palette": ["#2e1c06", "#ffc444", "#ffe99c"], "shieldMode": "impact"},
+      "anchor": "ivory_mage.advance_guard",
       "position": [-4.5, 1.8, 0],
       "rotation": [0, 1.5708, 0],
-      "scale": 1.55,
-      "at": [0.140, 0.192]
+      "scale": 0.12,
+      "at": [0.1429545, 0.1863636]
     },
     {
       "as": "ivory_hex_dome",
@@ -302,11 +331,11 @@
         "duration": 2.3,
         "loop": false,
         "seed": 4413,
-        "render": { "kind": "blk-hex-barrier", "params": { "shape": "prism", "yaw": 90, "radius": 1.9, "stress": 0.68, "hexScale": 7.0, "intensity": 0.72 } }
+        "render": {"kind": "blk-hex-barrier", "params": {"shape": "wall", "yaw": 90, "radius": 1.36, "stress": 0.68, "hexScale": 7, "intensity": 0.94, "count": 10, "spread": 0.82, "impactAt": 0.1735384, "lastImpactAt": 0.7923885, "breach": true, "breachAt": 0.82, "medium": "glass"}}
       },
-      "anchor": "ivory_mage.front_guard",
+      "anchor": "ivory_mage.advance_guard",
       "position": [-4.5, 1.8, 0],
-      "at": [0.142, 0.190]
+      "at": [0.1420455, 0.1934091]
     },
     {
       "as": "ivory_dome_deflect_sparks",
@@ -316,11 +345,12 @@
         "duration": 1.8,
         "loop": false,
         "seed": 4414,
-        "render": { "kind": "blk-spark-burst", "params": { "count": 130, "speed": 9.8, "spread": 2.6, "sparkSize": 0.28, "intensity": 1.5 } }
+        "render": {"kind": "blk-spark-burst", "params": {"count": 68, "speed": 8.6, "spread": 2.4, "sparkSize": 0.085, "intensity": 0.65}},
+        "anchors": {"origin": [0, 1.2, 0]}
       },
-      "anchor": "ivory_mage.front_guard",
-      "position": [-3.0, 1.8, 0],
-      "at": [0.148, 0.188]
+      "anchor": "ivory_mage.advance_guard",
+      "position": [-3, 1.8, 0],
+      "at": [0.1647727, 0.1827273]
     },
     {
       "as": "hat_graze_laser",
@@ -330,13 +360,10 @@
         "duration": 1.2,
         "loop": false,
         "seed": 4415,
-        "render": {
-          "kind": "blk-beam-tube",
-          "params": { "from": "ivory_mage.staff_orb", "yaw": 90, "pitch": 4, "length": 18.0, "radius": 0.34, "helixCount": 2, "coreGlow": 1.55, "intensity": 1.6 }
-        }
+        "render": {"kind": "blk-beam-tube", "params": {"from": "ivory_mage.staff_orb", "yaw": 90, "pitch": 16.5, "length": 13, "radius": 0.105, "helixCount": 0, "coreGlow": 1.28, "intensity": 1.12, "medium": "recoil", "palm": "nocturne_witch.hand_L"}}
       },
       "position": [0, 0, 0],
-      "at": [0.200, 0.228]
+      "at": [0.2093, 0.23]
     },
     {
       "as": "boot_slide_sparks",
@@ -346,11 +373,12 @@
         "duration": 1.2,
         "loop": false,
         "seed": 4416,
-        "render": { "kind": "blk-spark-burst", "params": { "count": 96, "speed": 7.5, "spread": 2.0, "sparkSize": 0.26, "intensity": 1.55 } }
+        "render": {"kind": "blk-spark-burst", "params": {"count": 87, "speed": 5.7, "spread": 2, "sparkSize": 0.16, "intensity": 1.04}},
+        "anchors": {"origin": [0, 1.2, 0]}
       },
       "anchor": "nocturne_witch.foot_R",
       "position": [8.2, 0.15, 0.35],
-      "at": [0.226, 0.252]
+      "at": [0.226, 0.2445]
     },
     {
       "as": "boot_slide_dust",
@@ -360,11 +388,12 @@
         "duration": 1.3,
         "loop": false,
         "seed": 4417,
-        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 24, "radius": 2.2, "rise": 2.2, "rimGlow": 0.45, "density": 0.95 } }
+        "render": {"kind": "blk-volume-plume", "params": {"puffCount": 16, "radius": 1.25, "rise": 1.13, "rimGlow": 0.45, "density": 0.57, "medium": "dust"}},
+        "anchors": {"origin": [0, 0.2, 0]}
       },
       "anchor": "nocturne_witch.foot_R",
       "position": [8.2, 0.15, 0.35],
-      "at": [0.226, 0.254]
+      "at": [0.226, 0.246]
     },
     {
       "as": "golden_homing_ribbons",
@@ -374,27 +403,27 @@
         "duration": 2.6,
         "loop": false,
         "seed": 4418,
-        "render": { "kind": "blk-homing-ribbons", "params": { "strandCount": 10, "span": 16.5, "loopAmp": 4.4, "width": 0.2, "sparkCount": 220, "yaw": 90, "intensity": 1.75 } }
+        "render": {"kind": "blk-homing-ribbons", "params": {"from": "ivory_mage.staff_orb", "to": "nocturne_witch.chest", "strandCount": 8, "loopAmp": 3.26, "width": 0.12, "sparkCount": 128, "intensity": 1.26, "medium": "intercept"}}
       },
-      "position": [-1.2, 0.5, 0],
+      "position": [0, 0, 0],
       "at": [0.256, 0.316]
     },
     {
       "as": "witch_slam_electric_vertical",
       "use": "key:electric:vertical-lightning",
       "with": { "palette": ["#0c204e", "#60c8ff", "#ffffff"], "duration": 1.8 },
-      "anchor": "nocturne_witch.origin",
+      "anchor": "nocturne_witch.weapon_tip",
       "position": [7.8, 0.1, 0],
-      "scale": 1.85,
-      "at": [0.310, 0.358]
+      "scale": 0.76,
+      "at": [0.3268182, 0.358]
     },
     {
       "as": "witch_slam_summit_storm",
       "use": "key:electric:summit-thunderstorm",
-      "with": { "palette": ["#0c204e", "#56beff", "#e8fbff"], "duration": 2.0 },
-      "position": [0.0, 0.1, 0],
-      "scale": 2.0,
-      "at": [0.312, 0.362]
+      "with": { "palette": ["#0c204e", "#56beff", "#e8fbff"], "duration": 2 },
+      "position": [0, 0.1, 0],
+      "scale": 1.18,
+      "at": [0.3268182, 0.362]
     },
     {
       "as": "witch_slam_frost_wave",
@@ -404,11 +433,10 @@
         "duration": 1.8,
         "loop": false,
         "seed": 4419,
-        "render": { "kind": "blk-ground-wave", "params": { "maxRadius": 12.0, "bandWidth": 1.4, "lobes": 10, "intensity": 1.55 } }
+        "render": {"kind": "blk-ground-wave", "params": {"maxRadius": 12, "bandWidth": 1.4, "lobes": 10, "intensity": 0.92, "medium": "fault"}}
       },
-      "anchor": "nocturne_witch.origin",
-      "position": [7.8, 0.05, 0],
-      "at": [0.314, 0.352]
+      "position": [7.35, 0.03, 0.24],
+      "at": [0.3268182, 0.352]
     },
     {
       "as": "witch_slam_lightning",
@@ -418,10 +446,10 @@
         "duration": 1.5,
         "loop": false,
         "seed": 4420,
-        "render": { "kind": "blk-arc-lightning", "params": { "from": "nocturne_witch.staff_orb", "yaw": -90, "pitch": -4, "length": 15.0, "branches": 12, "jaggedness": 1.1, "width": 0.36, "intensity": 1.65 } }
+        "render": {"kind": "blk-arc-lightning", "params": {"from": "nocturne_witch.weapon_tip", "yaw": -90, "pitch": -4, "length": 15, "branches": 12, "jaggedness": 1.1, "width": 0.22, "intensity": 1.15, "to": "ivory_mage.foot_R", "medium": "ion"}}
       },
       "position": [0, 0, 0],
-      "at": [0.314, 0.348]
+      "at": [0.3268182, 0.348]
     },
     {
       "as": "witch_slam_crack",
@@ -431,11 +459,10 @@
         "duration": 2.2,
         "loop": false,
         "seed": 4421,
-        "render": { "kind": "blk-ground-crack", "params": { "radius": 8.0, "branches": 10, "crackWidth": 0.24, "glowHeat": 1.65 } }
+        "render": { "kind": "blk-ground-crack", "params": { "radius": 8, "branches": 10, "crackWidth": 0.24, "glowHeat": 1.65 } }
       },
-      "anchor": "nocturne_witch.origin",
-      "position": [7.8, 0.05, 0],
-      "at": [0.316, 0.360]
+      "position": [7.35, 0.03, 0.24],
+      "at": [0.3268182, 0.36]
     },
     {
       "as": "ivory_vault_trail",
@@ -445,7 +472,7 @@
         "duration": 1.5,
         "loop": false,
         "seed": 4422,
-        "render": { "kind": "blk-motion-trail", "params": { "from": "ivory_mage.chest", "to": "ivory_mage.foot_R", "ribbonCount": 4, "width": 0.65, "trailSpan": 0.4, "intensity": 1.6 } }
+        "render": {"kind": "blk-motion-trail", "params": {"from": "ivory_mage.chest", "to": "ivory_mage.foot_R", "ribbonCount": 4, "width": 0.65, "trailSpan": 0.4, "intensity": 1.6, "medium": "wake"}}
       },
       "position": [0, 0, 0],
       "at": [0.342, 0.374]
@@ -454,10 +481,10 @@
       "as": "ivory_cinder_sphere",
       "use": "key:kiln:cinder-sphere",
       "with": { "palette": ["#2c0402", "#e8340c", "#ffaa28"], "duration": 2.8 },
-      "anchor": "ivory_mage.chest",
-      "position": [1.8, 9.0, 0],
-      "scale": 1.9,
-      "at": [0.368, 0.436]
+      "anchor": "ivory_mage.staff_orb",
+      "position": [1.8, 9, 0],
+      "scale": 0.045,
+      "at": [0.37, 0.39]
     },
     {
       "as": "ivory_inferno_torrent",
@@ -467,21 +494,20 @@
         "duration": 2.8,
         "loop": false,
         "seed": 4423,
-        "render": { "kind": "blk-inferno-plume", "params": { "plumeReach": 11.5, "radius": 3.4, "flameSheets": 7, "smokePuffs": 38, "yaw": 90, "pitch": -36, "intensity": 1.25 } }
+        "render": {"kind":"blk-inferno-plume","params":{"breath":true,"from":"ivory_mage.staff_orb","to":"nocturne_witch.staff_orb","plumeReach":9,"quenchSource":"water_serpent_dome.origin","radius":2.45,"yaw":90,"pitch":-12,"intensity":1.12}}
       },
-      "anchor": "ivory_mage.staff_orb",
-      "position": [1.8, 9.0, 0],
-      "at": [0.370, 0.436]
+      "position": [0, 0, 0],
+      "at": [0.37, 0.477]
     },
     {
       "as": "witch_floor_seal",
       "effect": {
         "level": "effect",
         "palette": ["#261c08", "#ffd064", "#fff4c6"],
-        "duration": 2.0,
+        "duration": 2,
         "loop": false,
         "seed": 4424,
-        "render": { "kind": "blk-runic-ring", "params": { "radius": 5.8, "stackCount": 3, "stackSpacing": 0.24, "spinSpeed": 1.25, "tiltX": 0, "intensity": 1.3 } }
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 3.3, "stackCount": 3, "stackSpacing": 0.24, "spinSpeed": 1.25, "tiltX": 0, "intensity": 0.57, "medium": "script"}}
       },
       "anchor": "nocturne_witch.origin",
       "position": [6.8, 0.08, 0],
@@ -490,25 +516,25 @@
     {
       "as": "witch_heart_of_the_tide",
       "use": "key:current:heart-of-the-tide",
-      "with": { "palette": ["#082c34", "#28e4c8", "#d6fff8"], "duration": 2.4 },
+      "with": {"palette": ["#082c34", "#28e4c8", "#d6fff8"], "duration": 2.4},
       "anchor": "nocturne_witch.origin",
       "position": [6.8, 0.1, 0],
-      "scale": 1.9,
-      "at": [0.424, 0.480]
+      "scale": 0.29,
+      "at": [0.424, 0.48]
     },
     {
       "as": "water_serpent_dome",
       "effect": {
         "level": "effect",
-        "palette": ["#082c34", "#28e4c8", "#d6fff8"],
+        "palette": ["#032b40", "#19b8ba", "#dcfff4"],
         "duration": 2.1,
         "loop": false,
         "seed": 4425,
-        "render": { "kind": "blk-water-serpent", "params": { "radius": 4.6, "coilHeight": 6.0, "turns": 2.4, "dropletCount": 140, "yaw": -90, "intensity": 1.4 } }
+        "render": {"kind": "blk-water-serpent", "params": {"radius": 2.48, "coilHeight": 5.82, "turns": 1.52, "dropletCount": 174, "yaw": -90, "intensity": 0.74, "medium": "breaker"}}
       },
       "anchor": "nocturne_witch.origin",
       "position": [6.8, 0.08, 0],
-      "at": [0.430, 0.478]
+      "at": [0.43, 0.478]
     },
     {
       "as": "steam_sonic_ring",
@@ -518,33 +544,33 @@
         "duration": 1.3,
         "loop": false,
         "seed": 4426,
-        "render": { "kind": "blk-shockwave-ring", "params": { "maxRadius": 9.6, "tubeRadius": 0.3, "tiltX": 78, "intensity": 1.4 } }
+        "render": {"kind": "blk-shockwave-ring", "params": {"maxRadius": 8.3, "tubeRadius": 0.044, "tiltX": 84, "intensity": 0.44}}
       },
-      "position": [3.2, 4.2, 0],
-      "scale": 1.25,
+      "position": [5.497, 3.4, 0.199],
+      "scale": 0.97,
       "at": [0.464, 0.495]
     },
     {
       "as": "cathedral_steam_cloud",
       "effect": {
         "level": "effect",
-        "palette": ["#4a5c72", "#b8d2e8", "#edf6ff"],
+        "palette": ["#243253", "#8faac4", "#ecffff"],
         "duration": 2.2,
         "loop": false,
         "seed": 4427,
-        "render": { "kind": "blk-volume-plume", "params": { "puffCount": 48, "radius": 4.0, "rise": 4.8, "rimGlow": 0.55, "density": 0.85 } }
+        "render": {"kind": "blk-volume-plume", "params": {"puffCount": 35, "radius": 3.85, "rise": 3.3, "rimGlow": 0.55, "density": 1.25, "medium": "steam"}}
       },
-      "position": [3.2, 1.8, 0],
-      "scale": 2.0,
-      "at": [0.466, 0.495]
+      "position": [5.55, 4.7, 0.1],
+      "scale": 1.1,
+      "at": [0.462, 0.513]
     },
     {
       "as": "ivory_noon_eclipse",
       "use": "key:kiln:noon-eclipse",
-      "with": { "palette": ["#3a1204", "#ff901c", "#ffe699"], "duration": 1.6 },
+      "with": {"palette": ["#3a1204", "#ff901c", "#ffe699"], "duration": 1.6},
       "anchor": "ivory_mage.origin",
       "position": [-1.2, 7.2, 0],
-      "scale": 1.35,
+      "scale": 0.14,
       "at": [0.498, 0.534]
     },
     {
@@ -555,11 +581,11 @@
         "duration": 1.6,
         "loop": false,
         "seed": 4428,
-        "render": { "kind": "blk-aura-halo", "params": { "radius": 2.2, "wispCount": 48, "riseSpeed": 2.4, "intensity": 0.85 } }
+        "render": {"kind": "blk-aura-halo", "params": {"radius": 1.91, "wispCount": 34, "riseSpeed": 2.4, "intensity": 0.62, "medium": "mantle"}}
       },
       "anchor": "ivory_mage.origin",
       "position": [-1.2, 7.2, 0],
-      "at": [0.502, 0.530]
+      "at": [0.502, 0.522]
     },
     {
       "as": "ivory_flame_flare",
@@ -569,11 +595,12 @@
         "duration": 1.2,
         "loop": false,
         "seed": 4429,
-        "render": { "kind": "blk-crater-burst", "params": { "radius": 3.2, "blastHeight": 4.8, "rockCount": 14, "intensity": 0.78 } }
+        "render": {"kind": "blk-crater-burst", "params": {"radius": 3.2, "blastHeight": 4.8, "rockCount": 14, "intensity": 0.6}}
       },
       "anchor": "ivory_mage.origin",
-      "position": [-1.2, 7.0, 0],
-      "at": [0.506, 0.528]
+      "position": [-1.2, 7, 0],
+      "at": [0.506, 0.528],
+      "scale": 0.43
     },
     {
       "as": "witch_portrait_rings",
@@ -583,9 +610,10 @@
         "duration": 1.7,
         "loop": false,
         "seed": 4430,
-        "render": { "kind": "blk-runic-ring", "params": { "radius": 2.8, "stackCount": 4, "stackSpacing": 0.36, "spinSpeed": 0.9, "tiltX": 78, "tiltY": 16, "intensity": 1.22 } }
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 1.42, "stackCount": 2, "stackSpacing": 0.24, "spinSpeed": 0.9, "tiltX": 90, "tiltY": 90, "intensity": 0.39, "medium": "script"}},
+        "anchors": {"origin": [-0.91, 0, 0]}
       },
-      "anchor": "nocturne_witch.chest",
+      "anchor": "nocturne_witch.head",
       "position": [6.2, 3.6, 0],
       "at": [0.516, 0.554]
     },
@@ -597,54 +625,58 @@
         "duration": 1.7,
         "loop": false,
         "seed": 4431,
-        "render": { "kind": "blk-orbital-helix", "params": { "radius": 2.0, "turns": 2.2, "sparkCount": 88, "intensity": 1.25 } }
+        "anchors": { "origin": [-1.52, 0.68, 0] },
+        "render": { "kind": "blk-orbital-helix", "params": { "radius": 1.2, "turns": 2.2, "sparkCount": 88, "intensity": 0.46 } }
       },
       "anchor": "nocturne_witch.chest",
       "position": [6.2, 3.6, 0],
-      "at": [0.518, 0.554]
+      "at": [0.518, 0.5365909]
     },
     {
       "as": "dogfight_ivory_trail",
       "effect": {
         "level": "effect",
-        "palette": ["#281a08", "#ffd472", "#ffffff"],
+        "palette": ["#5d2106", "#ffae25", "#fff4a8"],
         "duration": 4.6,
         "loop": false,
         "seed": 4432,
-        "render": { "kind": "blk-motion-trail", "params": { "from": "ivory_mage.chest", "to": "ivory_mage.staff_orb", "ribbonCount": 4, "width": 0.52, "trailSpan": 0.52, "intensity": 1.6 } }
+        "render": {"kind": "blk-motion-trail", "params": {"from": "ivory_mage.chest", "aura": true, "width": 0.32, "trailSpan": 0.61, "spread": 0.35, "intensity": 1.28, "medium": "wake"}}
       },
       "position": [0, 0, 0],
-      "at": [0.552, 0.656]
+      "at": [0.525, 0.64]
     },
     {
-      "as": "dogfight_witch_lagoon",
-      "use": "key:current:lagoon-knot",
-      "with": { "palette": ["#042818", "#0cb87c", "#74ffd0"], "duration": 4.6 },
-      "anchor": "nocturne_witch.chest",
-      "position": [5.4, 11.2, 0],
-      "scale": 1.25,
-      "at": [0.554, 0.658]
-    },
-    {
-      "as": "dogfight_witch_cyclone",
+      "as": "nocturne_staff_wisp",
       "effect": {
         "level": "effect",
-        "palette": ["#042818", "#0cb87c", "#74ffd0"],
+        "palette": ["#071450", "#1a99da", "#8afdfc"],
+        "duration": 4.6,
+        "loop": false,
+        "seed": 4471,
+        "render": {"kind": "blk-motion-trail", "params": {"from": "nocturne_witch.staff_orb", "aura": true, "width": 0.075, "trailSpan": 0.35, "spread": 0.28, "intensity": 1.18, "medium": "wake"}}
+      },
+      "position": [0, 0, 0],
+      "at": [0.538, 0.625]
+    },
+    {
+      "as": "nocturne_emerald_flight_aura",
+      "effect": {
+        "level": "effect",
+        "palette": ["#021543", "#04cb92", "#afffea"],
         "duration": 4.6,
         "loop": false,
         "seed": 4433,
-        "render": { "kind": "blk-aurora-weave", "params": { "radius": 1.45, "ribbonCount": 5, "waveSpeed": 2.2, "iridescence": 0.55, "intensity": 0.72 } }
+        "render": {"kind": "blk-motion-trail", "params": {"from": "nocturne_witch.chest", "aura": true, "width": 0.86, "trailSpan": 0.79, "spread": 0.52, "intensity": 1.58, "medium": "wake"}}
       },
-      "anchor": "nocturne_witch.chest",
-      "position": [5.4, 11.2, 0],
-      "at": [0.554, 0.658]
+      "position": [0, 0, 0],
+      "at": [0.519, 0.648]
     },
     {
       "as": "violet_sky_strike_fx",
       "use": "key:electric:sky-strike",
       "with": { "palette": ["#180238", "#8c20ff", "#d8a8ff"], "duration": 1.6 },
-      "position": [0.0, 9.6, 0],
-      "scale": 2.3,
+      "position": [-0.41, 10.58, 0.23],
+      "scale": 0.87,
       "at": [0.606, 0.648]
     },
     {
@@ -652,25 +684,22 @@
       "use": "key:electric:counterwound-helix",
       "with": { "palette": ["#180238", "#9b30ff", "#ebd0ff"], "duration": 1.6 },
       "anchor": "nocturne_witch.staff_orb",
-      "position": [3.0, 11.8, 0],
-      "scale": 1.85,
+      "position": [3, 11.8, 0],
+      "scale": 0.43,
       "at": [0.608, 0.648]
     },
     {
       "as": "violet_lightning_cataclysm",
       "effect": {
         "level": "effect",
-        "palette": ["#180238", "#8c20ff", "#d8a8ff"],
+        "palette": ["#18005b", "#7626ff", "#f0b5ff"],
         "duration": 1.5,
         "loop": false,
         "seed": 4434,
-        "render": {
-          "kind": "blk-arc-lightning",
-          "params": { "from": "nocturne_witch.staff_orb", "to": "ivory_mage.front_guard", "branches": 12, "jaggedness": 1.5, "width": 0.52, "flickerHz": 18, "intensity": 1.4 }
-        }
+        "render": {"kind": "blk-arc-lightning", "params": {"from": "ivory_mage.staff_orb", "to": "nocturne_witch.staff_orb", "branches": 11, "jaggedness": 1.18, "width": 0.38, "flickerHz": 18, "intensity": 1.15, "medium": "ion"}}
       },
       "position": [0, 0, 0],
-      "at": [0.608, 0.646]
+      "at": [0.616, 0.6474]
     },
     {
       "as": "violet_storm_light",
@@ -693,19 +722,21 @@
         "duration": 1.1,
         "loop": false,
         "seed": 4435,
-        "render": { "kind": "blk-aurora-weave", "params": { "radius": 3.2, "ribbonCount": 6, "waveSpeed": 2.6, "iridescence": 0.5, "intensity": 1.35 } }
+        "render": { "kind": "blk-crescent-wave", "params": { "radius": 2.18, "thickness": 0.64, "travel": 4.39, "tilt": 21, "speed": 1.04, "intensity": 1.54 } },
+        "anchors": { "origin": [-1.317, 1.25, -0.7902] }
       },
       "anchor": "nocturne_witch.staff_orb",
       "position": [4.8, 9.6, 0],
-      "at": [0.638, 0.662]
+      "at": [0.64091, 0.6614],
+      "rotation": [0, -2.601, 0]
     },
     {
       "as": "gyroscopic_meridian_halo",
       "use": "key:judgment:meridian-halo",
-      "with": { "palette": ["#2a1c08", "#ffd462", "#fff0be"], "duration": 1.6 },
+      "with": {"palette": ["#2a1c08", "#ffd462", "#fff0be"], "duration": 1.6},
       "position": [0, 14.2, 0],
-      "scale": 1.65,
-      "at": [0.656, 0.695]
+      "scale": 0.28,
+      "at": [0.6635, 0.7025]
     },
     {
       "as": "gyroscopic_sky_rings",
@@ -715,7 +746,7 @@
         "duration": 1.5,
         "loop": false,
         "seed": 4436,
-        "render": { "kind": "blk-runic-ring", "params": { "radius": 3.8, "stackCount": 4, "stackSpacing": 0.48, "spinSpeed": 1.4, "tiltX": 62, "tiltZ": 28, "intensity": 1.25 } }
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 3.26, "stackCount": 4, "stackSpacing": 0.48, "spinSpeed": 1.4, "tiltX": 62, "tiltZ": 28, "intensity": 0.74, "medium": "script"}}
       },
       "position": [0, 14.2, 0],
       "at": [0.658, 0.692]
@@ -728,18 +759,61 @@
         "duration": 1.5,
         "loop": false,
         "seed": 4437,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 1.2, "filamentCount": 28, "ringCount": 3, "condensePower": 1.9, "intensity": 1.45 } }
+        "render": {"kind": "blk-charge-orb", "params": {"radius": 0.84, "filamentCount": 28, "ringCount": 1, "condensePower": 1.9, "intensity": 0.82, "medium": "crystal"}},
+        "anchors": {"core": [0, 1.3, 0], "near": [0, 0.9, 0.61], "far": [0, 1.97, -0.93]}
       },
-      "position": [0, 14.2, 0],
+      "position": [0, 12.9, 0],
       "at": [0.658, 0.694]
+    },
+    {
+      "as": "gyroscopic_ice_volley_near",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0d2347", "#569be1", "#e1faff"],
+        "duration": 0.38,
+        "loop": false,
+        "seed": 4683,
+        "render": { "kind": "blk-zoltraak-barrage", "params": { "from": "gyroscopic_crystal_core.core", "to": "gyroscopic_crystal_core.near", "yaw": 16, "pitch": -43, "count": 13, "spread": 3, "impactAt": 0.53, "lastImpactAt": 0.8, "radius": 0.073, "trailLength": 1.55, "groundFurrow": false, "shieldSplash": false, "intensity": 0.93 } }
+      },
+      "position": [0, 0, 0],
+      "at": [0.67573, 0.685]
+    },
+    {
+      "as": "gyroscopic_ice_volley_far",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0d2347", "#569be1", "#e1faff"],
+        "duration": 0.38,
+        "loop": false,
+        "seed": 4684,
+        "render": { "kind": "blk-zoltraak-barrage", "params": { "from": "gyroscopic_crystal_core.core", "to": "gyroscopic_crystal_core.far", "yaw": -48, "pitch": 19, "count": 13, "spread": 3, "impactAt": 0.53, "lastImpactAt": 0.8, "radius": 0.058, "trailLength": 1.55, "groundFurrow": false, "shieldSplash": false, "intensity": 0.89 } }
+      },
+      "position": [0, 0, 0],
+      "at": [0.67635, 0.685]
+    },
+    {
+      "as": "gyroscopic_ice_shards",
+      "effect": {
+        "level": "effect",
+        "palette": ["#102e74", "#4f9ee7", "#a2d9ff"],
+        "duration": 0.47,
+        "loop": false,
+        "seed": 4685,
+        "render": {"kind": "blk-spark-burst", "params": {"count": 84, "speed": 15.7, "spread": 3.14, "gravity": 0.52, "drag": 0.1, "sparkSize": 0.28, "intensity": 0.63}},
+        "anchors": {"origin": [0, 1.2, 0]}
+      },
+      "anchor": "gyroscopic_crystal_core.core",
+      "position": [0, 14.2, 0],
+      "scale": 1.64,
+      "at": [0.67761, 0.68505]
     },
     {
       "as": "ceiling_firmament_cleaver",
       "use": "key:fracture:firmament-cleaver",
-      "with": { "palette": ["#102642", "#4ec0ff", "#d8f6ff"], "duration": 1.8 },
-      "position": [0, 16.0, 0],
-      "scale": 2.2,
-      "at": [0.676, 0.714]
+      "with": {"palette": ["#102642", "#4ec0ff", "#d8f6ff"], "duration": 1.8},
+      "position": [0, 16, 0],
+      "scale": 0.49,
+      "at": [0.6825, 0.714]
     },
     {
       "as": "ceiling_shatter_spires",
@@ -764,7 +838,7 @@
         "duration": 2.4,
         "loop": false,
         "seed": 4439,
-        "render": { "kind": "blk-fracture-debris", "params": { "count": 64, "radius": 6.0, "blastSpeed": 3.5, "levitate": 0.75, "shardSize": 0.5, "spinRate": 3.2 } }
+        "render": {"kind": "blk-fracture-debris", "params": {"count": 64, "radius": 6, "blastSpeed": 3.5, "levitate": 0.75, "shardSize": 0.5, "spinRate": 3.2, "medium": "splinters"}}
       },
       "position": [0, 13.5, 0],
       "at": [0.684, 0.752]
@@ -777,65 +851,69 @@
         "duration": 1.2,
         "loop": false,
         "seed": 4440,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 0.72, "filamentCount": 24, "ringCount": 2, "condensePower": 2.2, "intensity": 1.6 } }
+        "render": {"kind": "blk-charge-orb", "params": {"radius": 0.5, "filamentCount": 24, "ringCount": 2, "condensePower": 2.2, "intensity": 1.6, "lightIntensity": 1.9, "medium": "crystal"}},
+        "anchors": {"origin": [0, 1.3, 0]}
       },
       "anchor": "ivory_mage.hand_L",
       "position": [-2.8, 8.8, 0],
-      "at": [0.710, 0.738]
+      "at": [0.71, 0.727]
     },
     {
       "as": "black_hole_abyssal_fx",
       "use": "key:classic:abyssal-black-hole",
-      "with": { "palette": ["#060a14", "#6898d8", "#ffffff"], "duration": 2.2 },
-      "anchor": "ivory_mage.hand_L",
+      "with": {"palette": ["#060a14", "#6898d8", "#ffffff"], "duration": 2.2},
+      "anchor": "ivory_mage.gravity_focus",
       "position": [-3.6, 8.2, 0],
-      "scale": 1.9,
+      "scale": 0.118,
       "at": [0.726, 0.772]
     },
     {
       "as": "black_hole_andromeda_rift",
       "use": "key:rift:spatial-rift-andromeda",
-      "with": { "palette": ["#060a14", "#5c92e8", "#e8f6ff"], "duration": 2.2 },
-      "anchor": "ivory_mage.hand_L",
+      "with": {"palette": ["#060a14", "#5c92e8", "#e8f6ff"], "duration": 2.2},
+      "anchor": "ivory_mage.gravity_focus",
       "position": [-3.6, 8.2, 0],
-      "scale": 1.8,
+      "scale": 0.095,
       "at": [0.728, 0.772]
     },
     {
       "as": "black_hole_singularity",
       "effect": {
         "level": "effect",
-        "palette": ["#060a14", "#6898d8", "#ffffff"],
-        "duration": 2.0,
+        "palette": ["#02040c", "#6a9bc3", "#e6fbff"],
+        "duration": 2,
         "loop": false,
         "seed": 4441,
-        "render": { "kind": "blk-vortex-singularity", "params": { "coreRadius": 1.5, "haloRadius": 5.2, "wispCount": 110, "swirlSpeed": 2.8, "postStrength": 0.25, "intensity": 1.55 } }
+        "render": {"kind": "blk-vortex-singularity", "params": {"coreRadius": 1.16, "haloRadius": 3.12, "wispCount": 110, "swirlSpeed": 2.8, "postStrength": 0.25, "intensity": 1.16, "medium": "horizon"}},
+        "anchors": {"origin": [0, 1.4, 0]}
       },
-      "anchor": "ivory_mage.hand_L",
+      "anchor": "ivory_mage.gravity_focus",
       "position": [-3.6, 8.2, 0],
-      "at": [0.730, 0.770]
+      "at": [0.723, 0.77]
     },
     {
       "as": "black_hole_einstein_lens",
       "effect": {
         "level": "effect",
         "palette": ["#080e1c", "#8ab8f0", "#ffffff"],
-        "duration": 2.0,
+        "duration": 2,
         "loop": false,
         "seed": 4442,
-        "render": { "kind": "blk-solar-lensing", "params": { "coreRadius": 1.55, "ringRadius": 5.2, "dopplerBoost": 1.65, "intensity": 1.5 } }
+        "render": { "kind": "blk-solar-lensing", "params": { "coreRadius": 1.59, "ringRadius": 3.98, "dopplerBoost": 1.65, "intensity": 1.15 } },
+        "anchors": { "origin": [0, 1.6, 0] }
       },
-      "anchor": "ivory_mage.hand_L",
+      "anchor": "ivory_mage.gravity_focus",
       "position": [-3.6, 8.2, 0],
-      "at": [0.732, 0.770]
+      "scale": 0.76,
+      "at": [0.732, 0.77]
     },
     {
       "as": "twin_vortex_rime_channel",
       "use": "key:conflux:rime-channel",
-      "with": { "palette": ["#10264c", "#3888ff", "#38f4b2"], "duration": 2.0 },
-      "anchor": "nocturne_witch.origin",
-      "position": [5.6, 0.0, 0],
-      "scale": 1.9,
+      "with": {"palette": ["#10264c", "#3888ff", "#38f4b2"], "duration": 2},
+      "anchor": "nocturne_witch.vortex_guard",
+      "position": [5.6, 0, 0],
+      "scale": 0.13,
       "at": [0.762, 0.808]
     },
     {
@@ -846,58 +924,70 @@
         "duration": 1.9,
         "loop": false,
         "seed": 4443,
-        "render": { "kind": "blk-twin-vortex", "params": { "separation": 7.2, "vortexRadius": 3.1, "vortexDepth": 8.0, "yaw": 90, "leftColor": "#3888ff", "rightColor": "#36f0b0", "intensity": 1.25 } }
+        "render": {"kind": "blk-twin-vortex", "params": {"separation": 4.22, "vortexRadius": 1.86, "vortexDepth": 4.65, "yaw": 90, "leftColor": "#3888ff", "rightColor": "#36f0b0", "intensity": 0.62, "medium": "gates"}}
       },
-      "anchor": "nocturne_witch.origin",
-      "position": [5.6, 0.0, 0],
+      "anchor": "nocturne_witch.vortex_guard",
+      "position": [5.6, 0, 0],
       "at": [0.764, 0.806]
     },
     {
       "as": "crescent_second_sun_fx",
-      "use": "key:judgment:second-sun",
-      "with": { "palette": ["#3e1404", "#ff9e24", "#ffe896"], "duration": 2.6 },
+      "effect": {
+        "level": "effect",
+        "palette": ["#3e1404", "#ff9e24", "#ffe896"],
+        "duration": 2.728,
+        "loop": false,
+        "seed": 4662,
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 1.75, "stackCount": 1, "stackSpacing": 0.14, "spinSpeed": 1.24, "glyphDensity": 18, "tiltX": 90, "tiltY": 90, "intensity": 0.47, "medium": "script"}}
+      },
       "anchor": "ivory_mage.staff_orb",
       "position": [-8.4, 3.2, 0],
-      "scale": 1.25,
-      "at": [0.802, 0.864]
+      "at": [0.8152273, 0.8618182]
     },
     {
       "as": "crescent_miniature_sun",
       "effect": {
         "level": "effect",
-        "palette": ["#3e1404", "#ff9e24", "#ffe896"],
+        "palette": ["#701004", "#ff5907", "#ffcf59"],
         "duration": 2.6,
         "loop": false,
         "seed": 4444,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 1.15, "filamentCount": 34, "ringCount": 3, "condensePower": 2.0, "intensity": 1.6 } }
+        "render": {"kind": "blk-charge-orb", "params": {"radius": 1.24, "filamentCount": 34, "ringCount": 1, "condensePower": 2, "intensity": 0.82, "lightIntensity": 1.7, "medium": "sun"}},
+        "anchors": {"origin": [0, 1.3, 0]}
       },
       "anchor": "ivory_mage.staff_orb",
       "position": [-8.4, 3.2, 0],
-      "at": [0.802, 0.864]
+      "at": [0.8125, 0.8681818],
+      "rotation": [0, 0, -1.57]
     },
     {
       "as": "crescent_sun_rays",
       "effect": {
         "level": "effect",
         "palette": ["#3e1404", "#ffaa2c", "#ffecb0"],
-        "duration": 2.0,
+        "duration": 2,
         "loop": false,
         "seed": 4445,
-        "render": { "kind": "blk-impact-flash", "params": { "size": 2.6, "rays": 12, "flashPower": 1.7, "sparkCount": 64, "lightIntensity": 9.0 } }
+        "render": { "kind": "blk-impact-flash", "params": { "size": 1.11, "rays": 12, "flashPower": 0.62, "sparkCount": 64, "lightIntensity": 1.7 } },
+        "anchors": { "origin": [0, 1.2, 0] }
       },
       "anchor": "ivory_mage.staff_orb",
       "position": [-8.4, 3.2, 0],
-      "at": [0.818, 0.862]
+      "at": [0.855, 0.8654545]
     },
     {
       "as": "witch_judgment_cannon_fx",
-      "use": "key:judgment:judgment-from-heaven",
-      "with": { "palette": ["#2a1e08", "#ffd058", "#fff0be"], "duration": 3.2 },
+      "effect": {
+        "level": "effect",
+        "palette": ["#112c6c", "#55ccff", "#d1f6ff"],
+        "duration": 3.52,
+        "loop": false,
+        "seed": 4665,
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 1.32, "stackCount": 1, "stackSpacing": 0.36, "spinSpeed": -1.6, "glyphDensity": 21, "tiltX": 90, "tiltY": -90, "intensity": 0.3}}
+      },
       "anchor": "nocturne_witch.staff_orb",
-      "position": [8.4, 2.0, 0],
-      "rotation": [0, -1.5708, 0],
-      "scale": 1.45,
-      "at": [0.860, 0.940]
+      "position": [8.4, 2, 0],
+      "at": [0.8829545, 0.93]
     },
     {
       "as": "witch_five_ring_cannon_seal",
@@ -907,11 +997,11 @@
         "duration": 3.4,
         "loop": false,
         "seed": 4446,
-        "render": { "kind": "blk-runic-ring", "params": { "radius": 3.4, "stackCount": 5, "stackSpacing": 0.48, "spinSpeed": 1.3, "glyphDensity": 16, "tiltX": 90, "tiltY": -90, "intensity": 0.7 } }
+        "render": {"kind": "blk-runic-ring", "params": {"radius": 2.27, "stackCount": 5, "stackSpacing": 0.3, "spinSpeed": 1.3, "glyphDensity": 16, "tiltX": 90, "tiltY": -90, "intensity": 0.32, "medium": "script"}}
       },
       "anchor": "nocturne_witch.staff_orb",
-      "position": [8.4, 2.0, 0],
-      "at": [0.860, 0.945]
+      "position": [8.4, 2, 0],
+      "at": [0.8672727, 0.9363636]
     },
     {
       "as": "witch_cannon_wind",
@@ -921,11 +1011,13 @@
         "duration": 2.6,
         "loop": false,
         "seed": 4447,
-        "render": { "kind": "blk-aurora-weave", "params": { "radius": 3.6, "ribbonCount": 5, "waveSpeed": 2.4, "iridescence": 0.6, "intensity": 0.52 } }
+        "render": { "kind": "blk-aurora-weave", "params": { "radius": 2.64, "ribbonCount": 3, "waveSpeed": 2.4, "iridescence": 0.6, "intensity": 0.33, "height": 1.83 } },
+        "anchors": { "origin": [0, 0.81, 0] }
       },
       "anchor": "nocturne_witch.chest",
-      "position": [9.0, 2.0, 0],
-      "at": [0.860, 0.922]
+      "position": [9, 2, 0],
+      "at": [0.86, 0.922],
+      "rotation": [0, 0, 1.571]
     },
     {
       "as": "witch_cannon_lightning",
@@ -935,7 +1027,7 @@
         "duration": 2.6,
         "loop": false,
         "seed": 4448,
-        "render": { "kind": "blk-arc-lightning", "params": { "from": "nocturne_witch.staff_orb", "yaw": -90, "pitch": 0, "length": 8.0, "branches": 12, "jaggedness": 0.9, "width": 0.28, "flickerHz": 18, "intensity": 1.1 } }
+        "render": {"kind": "blk-arc-lightning", "params": {"from": "witch_cannon_core.corona", "yaw": -90, "pitch": 0, "length": 8, "branches": 8, "jaggedness": 0.9, "width": 0.09, "flickerHz": 18, "intensity": 0.68, "to": "nocturne_witch.staff_orb", "medium": "ion"}}
       },
       "position": [0, 0, 0],
       "at": [0.875, 0.935]
@@ -944,23 +1036,25 @@
       "as": "witch_cannon_core",
       "effect": {
         "level": "effect",
-        "palette": ["#142c54", "#68dcff", "#f2fbff"],
+        "palette": ["#161445", "#4b8aff", "#e9ffff"],
         "duration": 2.4,
         "loop": false,
         "seed": 4449,
-        "render": { "kind": "blk-charge-orb", "params": { "radius": 0.62, "filamentCount": 32, "ringCount": 3, "condensePower": 2.1, "intensity": 0.9 } }
+        "render": {"kind": "blk-charge-orb", "params": {"radius": 0.92, "filamentCount": 32, "ringCount": 1, "condensePower": 2.1, "intensity": 0.75, "lightIntensity": 1.46, "medium": "storm"}},
+        "anchors": {"origin": [0, 1.3, 0], "corona": [3, 1.3, 2]}
       },
       "anchor": "nocturne_witch.staff_orb",
-      "position": [8.4, 2.0, 0],
-      "at": [0.868, 0.924]
+      "position": [8.4, 2, 0],
+      "at": [0.8795455, 0.9295455],
+      "rotation": [0, 0, 1.57]
     },
     {
       "as": "climax_conflux_clash",
       "use": "key:conflux:clash-of-tides",
-      "with": { "palette": ["#ff8a18", "#fff0be", "#28a8ff"], "duration": 3.4 },
-      "position": [0, 2.0, 0],
-      "scale": 2.3,
-      "at": [0.920, 0.992]
+      "with": {"palette": ["#ff8a18", "#fff0be", "#28a8ff"], "duration": 3.4},
+      "position": [0, 4.72, 0],
+      "scale": 0.48,
+      "at": [0.9295455, 0.9675]
     },
     {
       "as": "climax_dual_beam_clash",
@@ -970,24 +1064,10 @@
         "duration": 3.4,
         "loop": false,
         "seed": 4450,
-        "render": {
-          "kind": "blk-beam-clash",
-          "params": {
-            "from": "ivory_mage.staff_orb",
-            "to": "nocturne_witch.staff_orb",
-            "leftColor": "#ff8a18",
-            "rightColor": "#28a8ff",
-            "clashRatio": 0.5,
-            "beamRadius": 0.85,
-            "sphereRadius": 2.1,
-            "whiteoutPeak": 0.35,
-            "bloomPeak": 2.0,
-            "intensity": 1.0
-          }
-        }
+        "render": {"kind": "blk-beam-clash", "params": {"from": "ivory_mage.staff_orb", "to": "nocturne_witch.staff_orb", "leftColor": "#ff8a18", "rightColor": "#28a8ff", "clashRatio": 0.5, "beamRadius": 0.96, "sphereRadius": 1.78, "whiteoutPeak": 0.21, "bloomPeak": 1.22, "intensity": 0.96}}
       },
       "position": [0, 0, 0],
-      "at": [0.920, 0.992]
+      "at": [0.9193182, 0.9818182]
     },
     {
       "as": "climax_clash_rings",
@@ -997,11 +1077,12 @@
         "duration": 2.4,
         "loop": false,
         "seed": 4451,
-        "render": { "kind": "blk-shockwave-ring", "params": { "maxRadius": 9.6, "tubeRadius": 0.28, "tiltX": 0, "tiltZ": 90, "intensity": 0.72 } }
+        "render": { "kind": "blk-shockwave-ring", "params": { "maxRadius": 5.72, "tubeRadius": 0.14, "tiltX": 0, "tiltZ": 0, "intensity": 0.7 } }
       },
-      "position": [0, 2.0, 0],
-      "scale": 1.2,
-      "at": [0.930, 0.985]
+      "position": [0, 4.68, 0],
+      "rotation": [0, 1.570796, 0],
+      "scale": 1.04,
+      "at": [0.9311364, 0.965]
     },
     {
       "as": "climax_clash_lightning",
@@ -1011,7 +1092,7 @@
         "duration": 2.6,
         "loop": false,
         "seed": 4452,
-        "render": { "kind": "blk-arc-lightning", "params": { "from": "ivory_mage.staff_orb", "to": "nocturne_witch.staff_orb", "branches": 12, "jaggedness": 1.15, "width": 0.38, "flickerHz": 20, "intensity": 1.45 } }
+        "render": {"kind": "blk-arc-lightning", "params": {"from": "ivory_mage.staff_orb", "to": "nocturne_witch.staff_orb", "branches": 9, "jaggedness": 1.15, "width": 0.17, "flickerHz": 20, "intensity": 0.75}}
       },
       "position": [0, 0, 0],
       "at": [0.926, 0.986]
@@ -1024,10 +1105,10 @@
         "duration": 2.6,
         "loop": false,
         "seed": 4453,
-        "render": { "kind": "blk-spark-burst", "params": { "count": 200, "speed": 13.0, "spread": 3.0, "sparkSize": 0.34, "intensity": 1.5 } }
+        "render": { "kind": "blk-spark-burst", "params": { "count": 200, "speed": 13, "spread": 3, "sparkSize": 0.15, "intensity": 1.25 } }
       },
-      "position": [0, 2.0, 0],
-      "at": [0.932, 0.988]
+      "position": [0, 4.78, 0],
+      "at": [0.9306818, 0.9818182]
     }
   ],
   "links": [
@@ -1042,45 +1123,45 @@
     { "at": [0.918, 0.934], "rate": 0.40, "label": "Climax Ink Ignition" }
   ],
   "postFx": [
-    { "at": [0.203, 0.208], "impactInk": 1.0, "impact": 1.15, "rush": 1.0, "bloomSpike": 1.4 },
-    { "at": [0.466, 0.485], "whiteout": 0.28, "bloomSpike": 1.8, "exposure": 1.3 },
-    { "at": [0.614, 0.638], "bloomSpike": 2.0, "exposure": 1.3, "impact": 0.7 },
-    { "at": [0.918, 0.923], "impactInk": 1.0, "impact": 1.25, "rush": 1.15, "bloomSpike": 1.6 },
-    { "at": [0.968, 0.992], "whiteout": 1.0, "bloomSpike": 4.2, "exposure": 1.8 },
-    { "at": [0.976, 1.000], "fadeBlack": 1.0 }
+    {"at": [0.2086, 0.2119], "impactInk": 1, "impact": 1.15, "rush": 1, "bloomSpike": 1.4},
+    {"at": [0.466, 0.485], "whiteout": 0.28, "bloomSpike": 1.8, "exposure": 1.3},
+    {"at": [0.62045, 0.638], "bloomSpike": 1.45, "exposure": 1.08, "impact": 0.32},
+    {"at": [0.9184, 0.92478], "fadeBlack": 1},
+    {"at": [0.9734, 0.9879545], "whiteout": 0.84, "bloomSpike": 2.1, "exposure": 1.38},
+    {"at": [0.9818182, 1], "fadeBlack": 1}
   ],
   "shots": [
-    { "as": "01_wide_standoff", "at": [0.000, 0.023], "eye": [0.0, 4.2, 26.5], "eyeTo": [0.0, 4.0, 23.0], "aim": [0.0, 4.6, -8.5], "fov": 42, "fovTo": 38, "ease": "smoother", "drift": 0.2 },
-    { "as": "02_witch_eye_closeup", "at": [0.023, 0.045], "eye": [6.8, 2.2, 2.2], "eyeTo": [7.4, 2.15, 1.6], "aim": "nocturne_witch.head", "aimOffset": [0, 0.05, 0], "aimSmooth": 0.22, "fov": 28, "fovTo": 24, "ease": "smoother", "drift": 0.15 },
-    { "as": "03_ivory_staff_flare", "at": [0.045, 0.056], "eye": [-6.8, 2.1, 2.6], "eyeTo": [-6.2, 2.05, 3.0], "aim": "ivory_mage.staff_orb", "aimSmooth": 0.18, "fov": 36, "fovTo": 40, "ease": "cubicOut" },
-    { "as": "04_witch_hex_deflect", "at": [0.056, 0.075], "eye": [5.4, 2.1, 4.2], "eyeTo": [6.5, 2.15, 3.5], "aim": "nocturne_witch.head", "aimSmooth": 0.2, "fov": 40, "fovTo": 36, "shake": 0.36, "shakeDecay": 2.4, "ease": "smoother" },
-    { "as": "05_pillar_ricochet", "at": [0.075, 0.091], "eye": [4.8, 2.8, 9.6], "eyeTo": [5.6, 2.9, 8.8], "aim": [12.0, 3.6, 0.0], "fov": 42, "fovTo": 45, "shake": 0.5, "shakeDecay": 2.8, "ease": "cubicOut" },
-    { "as": "06_witch_vertical_runes", "at": [0.091, 0.111], "eye": [11.2, 3.0, -3.4], "eyeTo": [10.6, 2.9, -2.5], "aim": "nocturne_witch.staff_orb", "aimSmooth": 0.25, "fov": 42, "fovTo": 38, "ease": "smoother" },
-    { "as": "07_ice_spear_volley", "at": [0.111, 0.131], "eye": [0.0, 2.6, 12.6], "eyeTo": [-2.2, 2.6, 11.4], "aim": [0.0, 2.2, 0.0], "fov": 44, "fovTo": 48, "shake": 0.25, "ease": "smoother" },
-    { "as": "08_ivory_hex_sprint", "at": [0.131, 0.194], "eye": [-3.6, 2.0, 2.2], "eyeTo": [3.8, 2.1, 2.0], "aim": "ivory_mage.chest", "aimSmooth": 0.24, "fov": 42, "fovTo": 46, "shake": 0.35, "shakeDecay": 1.6, "drift": 0.28, "ease": "smoother" },
-    { "as": "09_ambush_pillar_wipe", "at": [0.194, 0.203], "eye": [4.6, 2.0, 3.6], "eyeTo": [5.4, 2.05, 3.0], "aim": "nocturne_witch.head", "aimSmooth": 0.15, "fov": 36, "ease": "cubicOut" },
-    { "as": "10_sakuga_ink_1", "at": [0.203, 0.208], "eye": [5.0, 2.1, 4.0], "aim": "nocturne_witch.head", "fov": 44, "roll": -6, "shake": 0.9, "ease": "linear" },
-    { "as": "11_witch_hat_graze", "at": [0.208, 0.228], "eye": [4.8, 2.2, 4.0], "eyeTo": [5.8, 2.1, 3.4], "aim": "nocturne_witch.head", "aimSmooth": 0.18, "fov": 38, "fovTo": 42, "shake": 0.45, "shakeDecay": 2.4, "ease": "cubicOut" },
-    { "as": "12_boot_slide_brake", "at": [0.228, 0.245], "eye": [5.6, 1.1, 5.2], "eyeTo": [6.8, 1.0, 4.6], "aim": "nocturne_witch.foot_R", "aimSmooth": 0.22, "fov": 38, "fovTo": 42, "shake": 0.32, "shakeDecay": 2.0, "ease": "cubicOut" },
-    { "as": "13_witch_gasp_closeup", "at": [0.245, 0.257], "eye": [6.6, 2.05, 2.2], "eyeTo": [7.2, 2.02, 1.8], "aim": "nocturne_witch.head", "aimSmooth": 0.15, "fov": 26, "fovTo": 22, "ease": "smoother" },
-    { "as": "14_homing_ribbons_crane", "at": [0.257, 0.309], "eye": [-5.2, 14.2, 12.6], "path": [[-5.2, 14.2, 12.6], [1.2, 13.8, 11.8], [5.4, 13.2, 11.0]], "aim": [0.5, 1.8, -0.4], "fov": 46, "fovTo": 42, "shake": 0.24, "drift": 0.2, "ease": "smoother" },
-    { "as": "15_frost_floor_slam", "at": [0.309, 0.343], "eye": [10.4, 2.2, 4.2], "eyeTo": [9.4, 2.0, 3.6], "aim": [-2.0, 1.6, 0.0], "fov": 46, "fovTo": 50, "shake": 0.5, "shakeDecay": 2.2, "ease": "cubicOut" },
-    { "as": "16_ivory_vault_leap", "at": [0.343, 0.370], "eye": [2.2, 3.2, 6.8], "eyeTo": [3.2, 15.8, 5.4], "aim": "ivory_mage.chest", "aimSmooth": 0.25, "fov": 42, "fovTo": 50, "roll": -8, "rollTo": 10, "ease": "smoother" },
-    { "as": "17_aerial_inferno_dive", "at": [0.370, 0.427], "eye": [-1.8, 13.8, 8.2], "eyeTo": [1.8, 10.6, 7.2], "aim": "ivory_mage.staff_orb", "aimSmooth": 0.22, "fov": 48, "fovTo": 44, "shake": 0.42, "shakeDecay": 1.6, "ease": "smoother" },
-    { "as": "18_water_serpent_dome", "at": [0.427, 0.466], "eye": [-4.8, 2.4, 10.4], "eyeTo": [-2.2, 2.8, 10.8], "aim": [5.4, 3.4, 0.0], "fov": 46, "fovTo": 50, "shake": 0.46, "shakeDecay": 1.8, "ease": "smoother" },
-    { "as": "19_steam_shockwave", "at": [0.466, 0.495], "eye": [9.8, 3.2, 6.6], "eyeTo": [10.4, 3.6, 7.6], "aim": [0.0, 4.4, 0.0], "fov": 48, "fovTo": 52, "shake": 0.65, "shakeDecay": 2.4, "ease": "cubicOut" },
-    { "as": "20_ivory_hover_blaze", "at": [0.495, 0.518], "eye": [-3.4, 8.4, 7.4], "eyeTo": [-2.8, 8.6, 6.6], "aim": "ivory_mage.chest", "aimSmooth": 0.2, "fov": 42, "fovTo": 38, "shake": 0.32, "ease": "smoother" },
-    { "as": "21_witch_orbit_portrait", "at": [0.518, 0.552], "eye": [4.2, 3.8, 5.4], "eyeTo": [4.4, 3.6, 4.2], "aim": "nocturne_witch.head", "aimSmooth": 0.28, "fov": 34, "fovTo": 30, "drift": 0.2, "ease": "smoother" },
-    { "as": "22_chandelier_dogfight", "at": [0.552, 0.611], "eye": [-3.6, 11.4, 17.5], "path": [[-3.6, 11.4, 17.5], [4.2, 12.8, 16.2], [2.4, 10.2, 18.6]], "aim": "stage.chandelier", "aimSmooth": 0.32, "fov": 48, "fovTo": 44, "roll": 4, "rollTo": -6, "shake": 0.4, "shakeDecay": 1.6, "ease": "smoother" },
-    { "as": "23_violet_lightning_storm", "at": [0.611, 0.641], "eye": [0.0, 5.6, 19.2], "eyeTo": [-1.0, 5.8, 17.8], "aim": [0.0, 9.6, 0.0], "fov": 48, "roll": -12, "rollTo": -8, "shake": 0.78, "shakeDecay": 2.2, "ease": "cubicOut" },
-    { "as": "24_emerald_wind_parry", "at": [0.641, 0.659], "eye": [-2.2, 9.2, 7.8], "eyeTo": [-0.4, 8.6, 6.4], "aim": "nocturne_witch.chest", "aimSmooth": 0.2, "fov": 42, "roll": 10, "rollTo": 0, "ease": "cubicOut" },
-    { "as": "25_gyroscopic_seal", "at": [0.659, 0.685], "eye": [0.4, 4.2, 10.6], "eyeTo": [0.0, 4.0, 9.0], "aim": [0.0, 14.2, 0.0], "fov": 44, "fovTo": 36, "ease": "smoother" },
-    { "as": "26_ceiling_collapse", "at": [0.685, 0.709], "eye": [0.0, 3.2, 16.8], "eyeTo": [0.0, 4.2, 14.0], "aim": [0.0, 13.5, 0.0], "fov": 50, "shake": 0.72, "shakeDecay": 1.8, "ease": "cubicOut" },
-    { "as": "27_singularity_palm", "at": [0.709, 0.732], "eye": [-5.2, 8.6, 6.2], "eyeTo": [-3.8, 8.4, 4.8], "aim": "ivory_mage.hand_L", "aimSmooth": 0.22, "fov": 40, "fovTo": 36, "ease": "smoother" },
-    { "as": "28_black_hole_horizon", "at": [0.732, 0.764], "eye": [-2.2, 7.8, 8.8], "eyeTo": [-1.8, 7.6, 7.2], "aim": "ivory_mage.hand_L", "aimSmooth": 0.25, "fov": 42, "fovTo": 48, "shake": 0.42, "shakeDecay": 1.5, "ease": "smoother" },
-    { "as": "29_twin_vortex_brace", "at": [0.764, 0.802], "eye": [9.6, 3.6, 0.0], "eyeTo": [8.8, 3.5, 0.0], "aim": [0.0, 3.8, 0.0], "fov": 50, "fovTo": 46, "shake": 0.56, "shakeDecay": 1.8, "ease": "smoother" },
-    { "as": "30_crescent_sun_orbit", "at": [0.802, 0.860], "orbit": [68, 108, 4.2], "eye": [-7.4, 3.4, 4.2], "eyeTo": [-7.4, 3.5, 4.2], "aim": "ivory_mage.staff_orb", "aimSmooth": 0.22, "fov": 40, "fovTo": 35, "shake": 0.25, "ease": "smoother" },
-    { "as": "31_five_ring_cannon", "at": [0.860, 0.918], "eye": [0.0, 2.6, 0.2], "eyeTo": [1.8, 2.6, 0.1], "aim": "nocturne_witch.staff_orb", "aimSmooth": 0.22, "fov": 42, "fovTo": 36, "roll": 0, "rollTo": -6, "shake": 0.35, "shakeDecay": 1.4, "ease": "smoother" },
-    { "as": "32_symmetrical_beam_clash", "at": [0.918, 1.000], "eye": [0.0, 3.6, 25.0], "eyeTo": [0.0, 4.0, 27.5], "aim": [0.0, 2.8, 0.0], "fov": 46, "fovTo": 50, "shake": 0.62, "shakeDecay": 1.2, "drift": 0.15, "ease": "smoother" }
+    {"as": "01_wide_standoff", "at": [0, 0.0213636], "eye": [0, 1.05, 23.1], "eyeTo": [0, 0.48, 18.55], "aim": [0, 3.85, -8.5], "fov": 40, "fovTo": 39, "ease": "smoother", "drift": 0.08},
+    {"as": "02_witch_eye_closeup", "at": [0.0213636, 0.0445455], "eye": [1, 0.19, 2.9], "eyeTo": [0.45, 0.02, 1.27], "aim": "nocturne_witch.head", "aimOffset": [0.03, -0.01, 0], "aimSmooth": 0.21, "fov": 36, "fovTo": 34, "ease": "smoother", "drift": 0.05, "eyeAnchor": "nocturne_witch.head"},
+    {"as": "03_ivory_staff_flare", "at": [0.0445455, 0.0545455], "eye": [-10.15, 1.98, 2.38], "eyeTo": [-8.52, 1.72, 1.98], "aim": "ivory_mage.staff_orb", "aimSmooth": 0.13, "fov": 47, "fovTo": 41, "ease": "cubicOut", "aimOffset": [0.035, 0, 0]},
+    {"as": "04_golden_lance_flight", "at": [0.0545455, 0.0645455], "eye": [-7.86, 1.4, 3.92], "eyeTo": [0.25, 1.4, 3.48], "aim": [-7.89, 1.28, 0.6], "aimTo": [0.34, 1.32, 0.22], "fov": 34, "fovTo": 32, "ease": "linear", "shake": 0.023},
+    {"as": "05_witch_hex_deflect", "at": [0.0645455, 0.0779545], "eye": [4.55, 1.94, 1.86], "eyeTo": [6.05, 1.72, 1.05], "aim": "nocturne_witch.front_guard", "aimSmooth": 0.085, "fov": 37, "fovTo": 32, "shake": 0.037, "shakeDecay": 2.4, "ease": "smoother", "aimOffset": [0.15, 0.22, 0], "roll": -5, "rollTo": 7},
+    {"as": "06_pillar_ricochet", "at": [0.0779545, 0.0909091], "eye": [6.35, 2.85, 3.65], "eyeTo": [9.06, 2.96, 8.64], "aim": [9.3, 1.78, 3.65], "fov": 41, "fovTo": 40, "shake": 0.12, "shakeDecay": 2.8, "ease": "smooth", "aimTo": "pillar_ricochet_sparks.impact", "roll": -14, "rollTo": -7},
+    {"as": "07_witch_vertical_runes", "at": [0.0909091, 0.1115909], "eye": [11.68, 2.4, 1.55], "eyeTo": [10.85, 2.43, 1.95], "aim": "nocturne_witch.staff_orb", "aimSmooth": 0.085, "fov": 42, "fovTo": 44, "ease": "smoother", "aimOffset": [0, 0.25, 0.24]},
+    {"as": "08_ice_spear_volley", "at": [0.1115909, 0.1343182], "eye": [3.8, 1.72, 7.24], "eyeTo": [-2.95, 1.47, 6.6], "aim": [5.8, 1.55, 0.18], "fov": 53, "fovTo": 50, "shake": 0.142, "ease": "smoother", "aimTo": [-0.82, 1.54, 0.18]},
+    {"as": "09_ivory_hex_sprint", "at": [0.1343182, 0.2031818], "eye": [-1.01, 0.12, 6.58], "eyeTo": [-2.25, 0.1, 6.12], "aim": "ivory_mage.chest", "aimSmooth": 0.062, "fov": 46, "fovTo": 46, "shake": 0.035, "shakeDecay": 1.6, "drift": 0.08, "ease": "smoother", "eyeAnchor": "ivory_mage.chest", "aimOffset": [1.05, -0.105, 0], "roll": -2, "rollTo": 2},
+    {"as": "10_sakuga_ink_1", "at": [0.2031818, 0.208], "eye": [6.21, 1.99, 4.33], "aim": [6.19, 1.92, 0.1], "fov": 36, "roll": -2, "shake": 0.042, "ease": "linear", "eyeTo": [6.19, 2.11, 3.98], "fovTo": 35},
+    {"as": "11_witch_hat_graze", "at": [0.208, 0.228], "eye": [6.19, 2.11, 3.98], "eyeTo": [6.24, 2.6, 2.89], "aim": "nocturne_witch.head", "aimSmooth": 0.092, "fov": 41, "fovTo": 37, "shake": 0.108, "shakeDecay": 2.4, "ease": "cubicOut", "roll": -1, "rollTo": 3, "path": [[6.19, 2.11, 3.98], [6.06, 1.89, 3.43], [6.35, 2.27, 3.95]], "aimOffset": [0, 0.16, 0]},
+    {"as": "12_boot_slide_brake", "at": [0.228, 0.245], "eye": [5.97, 1.24, 4.42], "eyeTo": [6.5, 0.84, 3.38], "aim": "nocturne_witch.foot_R", "aimSmooth": 0.09, "fov": 43, "fovTo": 38, "shake": 0.085, "shakeDecay": 2, "ease": "cubicOut", "aimOffset": [0, 1.08, 0], "roll": 3, "rollTo": 0},
+    {"as": "13_witch_gasp_closeup", "at": [0.245, 0.257], "eye": [6.75, 2.2, 1.86], "eyeTo": [7.89, 2.15, 0.42], "aim": "nocturne_witch.head", "aimSmooth": 0.085, "fov": 25, "fovTo": 30, "ease": "smoother", "aimOffset": [0, -0.013, 0]},
+    {"as": "14_homing_ribbons_crane", "at": [0.257, 0.309], "eye": [-5.2, 14.2, 12.6], "path": [[-4.82, 5.46, 7.36], [-1.5, 9.82, 10.05], [3.23, 11.42, 10.31], [9.72, 7.51, 7.92]], "aim": [0.12, 1.68, 0], "fov": 51, "fovTo": 48, "shake": 0.051, "drift": 0.2, "ease": "smoother", "aimTo": [5.3, 1.57, 0.14], "roll": -2, "rollTo": 5},
+    {"as": "15_frost_floor_slam", "at": [0.309, 0.343], "eye": [10.75, 0.65, 4.98], "eyeTo": [9.5, 0.52, 3.05], "aim": "nocturne_witch.weapon_tip", "aimSmooth": 0.17, "fov": 46, "fovTo": 52, "shake": 0.097, "shakeDecay": 2.2, "ease": "smoother", "aimOffset": [0, 0.4, 0], "aimTo": [4.8, 1.12, -0.05], "path": [[10.75, 0.88, 4.98], [10.16, 0.52, 3.77], [9.5, 0.5, 3.45]]},
+    {"as": "16_ivory_vault_leap", "at": [0.343, 0.37], "eye": [2.2, 0.64, 7.1], "eyeTo": [-0.3, 2.2, 9.1], "aim": "ivory_mage.chest", "aimSmooth": 0.085, "fov": 44, "fovTo": 40, "roll": -8, "rollTo": 10, "ease": "smoother"},
+    {"as": "17_aerial_inferno_dive", "at": [0.37, 0.427], "eye": [-4.7, 20.55, 7.3], "path": [[-4.7, 20.55, 7.3], [-2.75, 19.5, 8.2], [-1.65, 14.4, 8.9], [1.75, 8.1, 6.5]], "aim": "ivory_mage.staff_orb", "aimOffset": [0.88, -1.05, -0.36], "aimSmooth": 0.085, "fov": 51, "fovTo": 48, "roll": -15, "rollTo": 7, "ease": "smooth"},
+    {"as": "18_water_serpent_dome", "at": [0.427, 0.466], "eye": [8.62, 1.18, 11.8], "eyeTo": [6.31, 2.54, 10.32], "aim": [4.1, 5.67, 1.3], "fov": 47, "fovTo": 43, "shake": 0.108, "shakeDecay": 1.8, "ease": "smoother", "aimTo": [5.55, 4.87, 0.45]},
+    {"as": "19_steam_shockwave", "at": [0.466, 0.495], "eye": [7.92, 2.85, 10.36], "eyeTo": [9.5, 2.42, 12.14], "aim": [5.94, 4.46, 0.24], "fov": 43, "fovTo": 46, "shake": 0.154, "shakeDecay": 2.4, "ease": "cubicOut", "path": [[10.9, 3.52, 7.4], [9.8, 3.26, 9.68], [8.84, 4.33, 11.99]], "aimTo": [3.44, 4.89, 0.21], "roll": -3, "rollTo": 3},
+    {"as": "20_ivory_hover_blaze", "at": [0.495, 0.518], "eye": [2.8, 8.4, 4.6], "eyeTo": [1.6, 8.62, 3.46], "aim": "ivory_mage.chest", "aimSmooth": 0.085, "fov": 45, "fovTo": 37, "shake": 0.085, "ease": "smoother", "path": [[3.9, 7.72, 6.34], [1.93, 8.37, 6.52], [0.93, 8.96, 5.76]], "aimOffset": [0.05, 0.36, 0]},
+    {"as": "21_witch_orbit_portrait", "at": [0.518, 0.552], "eye": [1.14, 0.42, 4.15], "eyeTo": [-0.46, 0.08, 2.72], "aim": "nocturne_witch.head", "aimSmooth": 0.085, "fov": 36, "fovTo": 34, "drift": 0.2, "ease": "smoother", "eyeAnchor": "nocturne_witch.head"},
+    {"as": "22_chandelier_dogfight", "at": [0.552, 0.611], "eye": [-3.6, 11.4, 17.5], "path": [[-3.6, 11.4, 17.5], [-1.2, 11.22, 17.22], [4.15, 10.56, 16], [3.41, 9.44, 15.8]], "aim": [0.65, 9.43, 0], "aimSmooth": 0.21, "fov": 47, "fovTo": 39, "roll": 3, "rollTo": -5, "shake": 0.08, "shakeDecay": 1.6, "ease": "smoother", "aimTo": [0.4, 14.27, 0]},
+    {"as": "23_violet_lightning_storm", "at": [0.611, 0.641], "eye": [5.5, 6.82, 13.7], "eyeTo": [-0.9, 6.33, 15.25], "aim": [0, 13.2, 0], "fov": 47, "roll": 3, "rollTo": -6, "shake": 0.16, "shakeDecay": 2.2, "ease": "smoother", "path": [[5.5, 6.82, 13.7], [0.24, 7.42, 14.55], [-2.2, 8.27, 14.37]], "aimTo": [0, 12.52, 0], "fovTo": 39},
+    {"as": "24_emerald_wind_parry", "at": [0.641, 0.659], "eye": [-4.56, 9.81, 7.49], "eyeTo": [1.44, 8.8, 6.58], "aim": "nocturne_witch.staff_orb", "aimSmooth": 0.085, "fov": 43, "roll": 10, "rollTo": 0, "ease": "cubicOut", "path": [[-4.56, 9.81, 7.49], [-3.48, 9.13, 8.12], [0.5, 10.37, 8.64]], "aimOffset": [0.51, 0.1, 0.02], "fovTo": 42},
+    {"as": "25_gyroscopic_seal", "at": [0.659, 0.685], "eye": [0.4, 4.2, 9.05], "eyeTo": [0, 7.7, 7.25], "aim": [0, 14.2, 0], "fov": 44, "fovTo": 36, "ease": "smoother", "roll": -9, "rollTo": 2},
+    {"as": "26_ceiling_collapse", "at": [0.685, 0.709], "eye": [0, 3.2, 16.8], "eyeTo": [0, 4.2, 14], "aim": [0, 13.5, 0], "fov": 50, "shake": 0.41, "shakeDecay": 1.8, "ease": "cubicOut", "fovTo": 44},
+    {"as": "27_singularity_palm", "at": [0.709, 0.732], "eye": [-1.42, 11.97, 5.95], "eyeTo": [-0.53, 11.55, 7.44], "aim": "ivory_mage.hand_L", "aimSmooth": 0.085, "fov": 41, "fovTo": 44, "ease": "smoother", "aimOffset": [0.62, 0.21, 0], "aimTo": "ivory_mage.gravity_focus"},
+    {"as": "28_black_hole_horizon", "at": [0.732, 0.764], "eye": [0.36, 12.14, 9.3], "eyeTo": [-2.95, 9.52, 8.36], "aim": "ivory_mage.gravity_focus", "aimSmooth": 0.11, "fov": 43, "fovTo": 46, "shake": 0.047, "shakeDecay": 1.5, "ease": "smoother", "path": [[0.36, 12.14, 9.3], [-0.65, 11.41, 9.05], [-2.95, 9.52, 8.36]], "aimOffset": [-1.36, -0.04, 0]},
+    {"as": "29_twin_vortex_brace", "at": [0.764, 0.802], "eye": [9.52, 7.18, 8.38], "eyeTo": [6.91, 6.11, 9.03], "aim": [3.38, 6.05, 0], "fov": 44, "fovTo": 41, "shake": 0.08, "shakeDecay": 1.8, "ease": "smoother", "path": [[9.52, 7.18, 8.38], [8.65, 6.69, 8.76], [6.91, 6.11, 9.03]], "aimTo": [5.27, 5.85, 0], "roll": 3, "rollTo": -3, "aimSmooth": 0.15},
+    {"as": "30_crescent_sun_orbit", "at": [0.802, 0.86], "eye": [-5.31, 4.61, 4.78], "eyeTo": [-3.1, 5.21, 3.96], "aim": "ivory_mage.staff_orb", "aimSmooth": 0.085, "fov": 41, "fovTo": 42, "shake": 0.051, "ease": "smoother", "aimOffset": [-0.24, 0, 0.22], "path": [[-5.31, 4.61, 4.78], [-4.75, 4.42, 5.33], [-3.52, 5.5, 4.16], [-2.67, 5.56, 3.23]]},
+    {"as": "31_five_ring_cannon", "at": [0.86, 0.918], "eye": [-0.68, 5.99, 0.1], "eyeTo": [0.22, 5.69, -0.38], "aim": "nocturne_witch.staff_orb", "aimSmooth": 0.085, "fov": 43, "fovTo": 46, "roll": -4, "rollTo": 3, "shake": 0.057, "shakeDecay": 1.4, "ease": "smoother", "path": [[0.12, 6.21, 2.66], [-0.26, 6.18, 1.27], [-0.32, 6.05, -0.08], [0.22, 5.81, -0.56]]},
+    {"as": "32_symmetrical_beam_clash", "at": [0.918, 1], "eye": [0, 5.72, 17.15], "eyeTo": [0, 6.28, 18.41], "aim": [0, 5.92, 0], "fov": 45, "fovTo": 47, "shake": 0.16, "shakeDecay": 1.2, "drift": 0.075, "ease": "smoother", "path": [[0, 5.72, 17.15], [0.56, 5.84, 17.8], [0.24, 5.94, 16.2], [-0.34, 6.02, 16.7], [0, 6.19, 19.01]]}
   ]
 }

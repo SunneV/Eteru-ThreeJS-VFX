@@ -30,6 +30,7 @@ export function defineBlock(spec){
     element:spec.element??'Arcane',
     scale:spec.scale??'medium',
     playback:spec.playback??'once',
+    previewSurface:spec.previewSurface??false,
     duration:spec.duration??2.5,
     params:Object.freeze({...spec.params}),
     anchors:Object.freeze({...spec.anchors}),

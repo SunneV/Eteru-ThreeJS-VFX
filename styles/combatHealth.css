@@ -1,0 +1,33 @@
+#combatStudio .cbMeters{position:absolute;left:12px;top:62px;padding:5px 9px 7px;min-width:172px;max-width:215px}
+#combatStudio .cbMeters button{width:100%;padding:0 2px;justify-content:start;min-height:21px;gap:6px;border:0;background:none;font-size:11px;color:var(--cb-active)}
+#combatStudio .cbHealth{display:grid;padding:3px 0;gap:2px;min-width:152px;font-size:10px;font-variant-numeric:tabular-nums;--hp:#49c9cb}
+#combatStudio .cbHPs .cbHealth{--hp:#73c78d}
+#combatStudio .cbHealth>div{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#combatStudio .cbHealth em{font-style:normal;color:var(--cb-active);min-width:22px;text-align:right}
+#combatStudio .cbHealth strong{font:800 10px/1.2 Nunito,sans-serif;letter-spacing:0;padding:0}
+#combatStudio .cbHealth progress{width:100%;height:4px;appearance:none;border:0;background:var(--veil);accent-color:var(--hp);filter:brightness(calc(1 + .85 * var(--flash)))}
+.cbHealth progress::-webkit-progress-bar{background:var(--veil);border-radius:8px}
+.cbHealth progress::-webkit-progress-value{background:var(--hp);border-radius:8px}
+.cbHealth progress::-moz-progress-bar{background:var(--hp)}
+#combatStudio .wardBrowser .acGrid{grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:7px}
+#combatStudio .wardBrowser .acGrid button{flex-direction:column;text-align:left;align-items:stretch;padding:7px;gap:6px}
+.wardBrowser [data-shield] i{border-radius:4px;height:29px;display:grid;place-items:center}
+#combatStudio .wardBrowser [data-shield] i svg{width:23px;height:23px;color:white;filter:drop-shadow(0 1px 3px #000)}
+.wardBrowser [data-shield] small{display:block;margin-top:3px;opacity:.81}
+.acDivider{height:20px;margin:0 3px;border-left:1px solid var(--bar-line)}
+#combatStudio .cbShieldChoices{display:flex;gap:5px;margin-top:9px}
+#combatStudio .cbShieldChoices button{flex:1}
+#combatStudio .cbShieldChoices [data-battle=barrierLibrary]{flex:1.55}
+@media(max-width:980px){
+  #combatStudio .cbMeters{top:55px;left:7px;padding:3px 6px;min-width:unset}
+  #combatStudio .cbHealth{min-width:127px;font-size:9px}
+}
+@media(max-width:760px){
+  #combatStudio .cbMeters{top:49px;max-width:calc(100% - 14px)}
+  #combatStudio .cbMeters button{font-size:10px}
+  #combatStudio .cbHealth strong{display:block;font-size:9px}
+  #combatStudio .cbHPs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+  #combatStudio .cbHPs .cbHealth{min-width:82px}
+  #combatStudio .cbHPs .cbHealth em{display:none}
+}
+@media(max-width:490px){#combatStudio .wardBrowser .acGrid{grid-template-columns:1fr 1fr}}

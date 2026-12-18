@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {Euler,Vector3} from 'three'
 import '../src/kinds.js'
 import {BLOCK_CATALOG,BLOCK_IDS} from '../src/blocks/index.js'
 import {allKinds,interfaceOf,isKindLoaded,isPackLoaded,knownKind,packOf} from '../src/core/registry.js'
@@ -38,14 +39,14 @@ const snapshotGroup=group=>{
   return out
 }
 
-test('src/blocks/index.js registers all 40 light descriptors without loading runtime builders',()=>{
-  assert.equal(BLOCK_IDS.length,40)
-  assert.equal(BLOCK_CATALOG.length,40)
-  assert.equal(new Set(BLOCK_IDS).size,40)
+test('src/blocks/index.js registers all light descriptors without loading runtime builders',()=>{
+  assert.equal(BLOCK_IDS.length,41)
+  assert.equal(BLOCK_CATALOG.length,BLOCK_IDS.length)
+  assert.equal(new Set(BLOCK_IDS).size,BLOCK_IDS.length)
 
   const pack=packOf('blocks')
   assert.ok(pack,'blocks pack registered')
-  assert.equal(pack.kinds.length,40)
+  assert.equal(pack.kinds.length,BLOCK_IDS.length)
   assert.equal(isPackLoaded('blocks'),false,'runtime must not be loaded when importing index.js')
 
   for(const b of BLOCK_CATALOG){
@@ -76,7 +77,7 @@ test('src/blocks/index.js registers all 40 light descriptors without loading run
   assert.ok(allKinds().some(k=>k.kind==='blk-ribbon-slash'))
 })
 
-test('all 40 blocks instantiate via createComposition, seek deterministically, support LOD, and dispose cleanly',async()=>{
+test('all blocks instantiate via createComposition, seek deterministically, support LOD, and dispose cleanly',async()=>{
   await import('../src/blocks/runtime.js')
   assert.equal(isPackLoaded('blocks'),true)
 
@@ -208,6 +209,11 @@ test('blk-light-pulse, blk-beam-clash, and blk-post-cue emit light and postFX cu
   assert.equal(lights[0].distance,14)
   lightInst.dispose()
 
+  const charge=combatEffect('blk-charge-orb',{lightIntensity:0.1})
+  charge.update(0.89)
+  assert.equal(charge.getLights()[0].intensity,0.1)
+  charge.dispose()
+
   const clashDoc={
     format:FORMAT,
     level:'effect',
@@ -269,4 +275,99 @@ test('blk-cloud-parting-blast emits peak whiteout/light and blk-butterfly-flower
   assert.ok(bf.group.getObjectByName('white-butterfly'))
   assert.ok(bf.group.getObjectByName('violet-wildflower'))
   bf.dispose()
+})
+
+function combatEffect(kind,params,anchors){
+  return createComposition({format:FORMAT,level:'effect',name:kind,duration:1,render:{kind,params}},{anchors})
+}
+
+test('a barrage samples the release pose and stops in the tilted contact plane even under time warp',async()=>{
+  await import('../src/blocks/runtime.js')
+  const centre=new Vector3(-3,1.1,1.5)
+  const normal=new Vector3(0,0,1).applyEuler(new Euler(-Math.PI/6,Math.PI/2,0,'YXZ'))
+  const shots=combatEffect('blk-zoltraak-barrage',{
+    from:'caster.staff_orb',to:'shield.origin',count:3,impactAt:0.6,lastImpactAt:0.8,
+    yaw:90,pitch:30,spread:0.35,groundFurrow:true
+  },{sample:(ref,t)=>ref==='caster.staff_orb'?[5,t,0]:centre.toArray()})
+  shots.group.position.set(1,-2,3)
+  shots.group.rotation.y=0.25
+  const seek=t=>shots.update(t,[],{actor:{at:[0.2,0.6],speed:1},schedule:{duration:10,displayToSim:d=>d*0.5}})
+  const {aHead,aTail}=shots.group.getObjectByName('barrage-bolts').geometry.attributes
+  const {aHit}=shots.group.getObjectByName('barrage-impact').geometry.attributes
+  const at=(attr,i)=>shots.group.localToWorld(new Vector3().fromBufferAttribute(attr,i))
+  seek(0.13)
+  assert.ok(at(aTail,0).distanceTo(new Vector3(5,1,0))<1e-5)
+  assert.ok(at(aTail,1).distanceTo(new Vector3(5,1.2,0))<1e-5)
+  seek(0.78)
+  assert.ok(at(aHead,2).sub(centre).dot(normal)>0)
+  assert.ok(aHit.getW(2)<0)
+  seek(0.82)
+  for(let i=0;i<3;i++){
+    assert.ok(at(aHead,i).distanceTo(at(aHit,i))<1e-5)
+    assert.ok(Math.abs(at(aHead,i).sub(centre).dot(normal))<1e-5)
+  }
+  const heads=aHead.array.slice()
+  seek(0.23)
+  seek(0.82)
+  assert.deepEqual(aHead.array,heads)
+  shots.dispose()
+})
+
+test('thirteen panels react in sequence while a single emergency shield has one impact site',async()=>{
+  await import('../src/blocks/runtime.js')
+  for(const shape of ['wall','single']){
+    const shield=combatEffect('blk-hex-barrier',{
+      shape,breach:true,breachAt:0.76,radius:1,spread:0.57,count:shape==='wall'?7:1,impactAt:0.3,lastImpactAt:0.6
+    })
+    const mesh=shield.group.getObjectByName('hex-barrier')
+    assert.equal(mesh.geometry.instanceCount,shape==='wall'?13:1)
+    assert.ok(shield.group.getObjectByName('hex-breach-shards'))
+    assert.ok(!shield.group.getObjectByName('hex-barrier-ring'))
+    const pulse=mesh.geometry.attributes.aContact
+    shield.update(0.29)
+    assert.ok(pulse.array.every(v=>v===0))
+    shield.update(0.3)
+    assert.equal(pulse.getZ(0),1)
+    if(shape==='wall'){
+      assert.equal(pulse.getZ(1),0)
+      shield.update(0.35)
+      assert.ok(pulse.getZ(1)>pulse.getZ(0))
+    }
+    shield.update(0.29)
+    assert.ok(pulse.array.every(v=>v===0))
+    shield.dispose()
+  }
+})
+
+test('reflected beam waits for contact and obeys the world-space law of reflection',async()=>{
+  await import('../src/blocks/runtime.js')
+  const beam=combatEffect('blk-beam-tube',{
+    from:'staff',to:'shield',reflectLength:7,normalYaw:90,normalPitch:0,sootSheath:0.9,dashed:0.3
+  },{sample:ref=>ref==='staff'?[4,4,0]:[0,1,0]})
+  const bounced=beam.group.getObjectByName('beam-reflection-core')
+  beam.group.position.set(2,-1,3)
+  beam.group.rotation.x=0.5
+  beam.update(0.15)
+  assert.equal(bounced.parent.visible,false)
+  beam.update(0.42)
+  assert.ok(bounced.parent.visible)
+  assert.ok(bounced.getWorldPosition(new Vector3()).distanceTo(new Vector3(0,1,0))<1e-6)
+  const end=bounced.localToWorld(new Vector3(0,0,bounced.material.uniforms.uLength.value))
+  assert.ok(end.distanceTo(new Vector3(5.6,-3.2,0))<1e-6)
+  beam.dispose()
+})
+
+test('inferno scales from the moving socket to a world anchor inside a transformed composition',async()=>{
+  await import('../src/blocks/runtime.js')
+  const flame=combatEffect('blk-inferno-plume',{from:'staff',to:'wall'},{sample:(ref,t)=>ref==='staff'?[t,2,1]:[5,0,-1]})
+  flame.group.position.set(2,-1,3)
+  flame.group.rotation.y=0.43
+  const core=flame.group.getObjectByName('inferno-furnace-core')
+  for(const t of [0.4,0.7,0.4]){
+    flame.update(t)
+    assert.ok(core.getWorldPosition(new Vector3()).distanceTo(new Vector3(t,2,1))<1e-6)
+    const end=core.localToWorld(new Vector3(0,0,core.material.uniforms.uReach.value))
+    assert.ok(end.distanceTo(new Vector3(5,0,-1))<1e-6)
+  }
+  flame.dispose()
 })

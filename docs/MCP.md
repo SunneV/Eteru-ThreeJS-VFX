@@ -4,7 +4,29 @@ Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotoc
 
 The server works on **eteru-vfx/1 documents** (JSON). An `effect` is one renderer with its parameters. A `composition` stacks layers of components. A `scene` places actors and links their events. Every published preset is available as a document: presets without layers are effects, presets with extra layers (`mods`) are compositions.
 
+### Preview an attack
+
+Search for a Combat Studio recipe with `vfx_search({scope:'attacks',query:'piorun',filters:{family:'Magic',type:'lightning'}})`. This scope supports family, type and element filters. Each result includes a preview URL and a normalized recipe. Pass the selected item to `vfx_preview({combat:item.combat})`.
+
+`vfx_capabilities` describes the [Combat Studio](COMBAT.md) options. Use `vfx_preview` with a self-contained `combat` object and optional `times` in seconds or a frame count. The response includes the normalized recipe, duration and a relative preview URL. The preview creates its own actors and stage. Omit preset references, documents, settings, actor overrides and equipment.
+
+```json
+{"combat":{"type":"volley","power":"heavy","shots":12,"enemies":4,"defenses":["guard","ward","hit","evade"],"seed":731},"frames":5,"size":320}
+```
+
+The optional `variant` belongs to the selected attack type. The [attack table](COMBAT.md) lists the available forms. For example, `{"combat":{"type":"crossbow","variant":"burst","aim":"tactical","count":2,"enemies":2,"defenses":["shatter","fracture"]},"frames":6}` sends two three-bolt bursts against breakable defenses.
+
+### Find an action or a scene effect
+
+- Filter `vfx_search` by `action`, `weapon`, `delivery`, `rhythm`, `defense`, `aim` or `target`. The library and the server use the same context vocabulary.
+- On a preset, `vfx_get` returns the motion options, scenarios, binding and preview URL. Pass `actor`, `weapon`, `distance` (4–24 metres) and `scenario` to inspect a combination before sending the same options to `vfx_preview`. Example request for a four-hit counter sequence is `{"ref":"fx:266","actor":"launch","weapon":"katana","scenario":"counter"}`.
+- Use `vfx_search` with `{"scope":"scene-effects","query":"emerald flight"}` to find uses inside published scenes. This separate index preserves catalog IDs. Use `vfx_get` on a returned `scene-fx:<scene>/<actor>` reference for the effect actor, its parent document, a Solo URL and a timed scene URL. Use the parent document with `vfx_storyboard_render` for context. Scene-only references have no preset settings.
+
 ## Run
+
+The static build includes [Heart of the Eclipse](../assets/showcase/heart-of-the-eclipse.vfx.json). Append `?sceneDoc=assets/showcase/heart-of-the-eclipse.vfx.json` to the editor URL to load the eight-layer composition. A self-contained document also works in a `#doc=` link. Both options run client-side. Live editing additionally requires a running event stream and a shared workspace. The development server provides the stream on port 8080. The optional JSON-RPC HTTP endpoint on port 8765 is a separate process.
+
+In the editor, Studio uses the grid floor and Wet basalt uses the dark floor. Loading a Live composition respects that choice. Authored stages use their own ground.
 
 Install Node.js 20 or later and run `npm ci` once. Then start the server from the repository directory:
 
@@ -52,7 +74,7 @@ Most clients accept this configuration. Replace the path with the location of yo
 | `vfx_storyboard_render` | Render up to 16 labeled frames into a horizontal or grid PNG storyboard for any effect, composition, or scene. |
 | `vfx_export` | Export to any target and write the files to the workspace. Returns the paths, a summary and small text files inline. |
 | `vfx_engines` | List export targets, engine versions, shader languages and options. |
-| `vfx_capabilities` | List all 28 native `blk-*` block IDs, 13 actor sockets, 9 weapons, 14 MotionClips, 3 stages, renderer kinds, and live sync status. |
+| `vfx_capabilities` | Read registered blocks, sockets, weapons, motion clips, stages, preview modes, renderer kinds and live sync status. |
 
 References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:current:heart-of-the-tide"` for its stable key, and `"draft:<name>"`, `"comp:<name>"` or `"scene:<name>"` for workspace drafts.
 

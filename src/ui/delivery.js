@@ -9,7 +9,7 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     Object.entries(menu).map(([v,name])=>'<option value="'+v+'" '+(String(selected)===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
   const tick=(key,label,on)=>'<label class="outTick"><input type="checkbox" data-output="'+key+'" '+(on?'checked':'')+'>'+label+'</label>'
   const numbered=(list,unit)=>Object.fromEntries(list.map(n=>[n,n+' '+unit]))
-  function setup(format,s,selection,flat){
+  function setup(format,s,selection,flat,capture=null){
     const movie=format==='gif'
     const range=selection&&selection[1]-selection[0]>.0001?selection:null
     const length=s.duration/(s.energy*s.rate)
@@ -22,20 +22,20 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     const rangeCaption=range?'A–B · '+timecode(length*range[0])+' – '+timecode(length*range[1]):''
     const title=movie?'Animated GIF':'Engine shaders'
     const action='Export'+(movie?' GIF':' ZIP')
-    const info=movie?
+    const info=capture?'Uses the active camera. Set A and B on the timeline to save a shorter clip. Long clips use fewer frames per second.':movie?
       'GIF uses up to 256 colors per frame. Transparent mode reduces soft alpha to on or off.':
       'The shaders play a baked 2D view on a UV mesh. The ZIP includes the RGBA atlas, code, instructions and source preset. Use the Three.js module for live 3D.'
     showModal('delivery',title,movie?'film':'layers',
-      '<div class="outSummary">#'+s.id+' · '+esc(names(s)[0])+' · '+timecode(length)+'</div><div class="outGrid">'+form+
-      field('view','Camera',{normal:'Fixed viewpoint',current:'Current shot'},movie?'current':'normal')+
+      '<div class="outSummary">'+esc(capture?.name??('#'+s.id+' · '+names(s)[0]))+' · '+timecode(length)+'</div><div class="outGrid">'+form+
+      (capture?'':field('view','Camera',{normal:'Fixed viewpoint',current:'Current shot'},movie?'current':'normal'))+
       (range?field('part','Range',{all:'Full cycle',ab:rangeCaption},'ab'):'')+
       '</div><div class="outRow">'+tick('loop','Loop',movie||s.loop||!!range)+
-      (movie?tick('alpha','Transparent',s.mood==='none'):tick('blend','Blend frames',s.style!=='toon'))+'</div>'+
+      (capture?'':movie?tick('alpha','Transparent',s.mood==='none'):tick('blend','Blend frames',s.style!=='toon'))+'</div>'+
       '<div id="outBudget"></div><p class="hint">'+info+'</p>'+
       (flat?'<p class="hint">Export uses the simplified Canvas preview.</p>':'')+
-      '<div class="outFoot">'+btn('export',icon('left')+'Back','Back','action')+
+      '<div class="outFoot">'+(capture?btn('close','Cancel','Cancel','action'):btn('export',icon('left')+'Back','Back','action'))+
       btn('bake',icon('download')+action,action,'action green')+'</div>')
-    active={format,range,s}
+    active={format,range,s,capture}
     update()
   }
   function options(){
@@ -45,7 +45,7 @@ export function delivery({btn,icon,esc,showModal,dialog}){
       fps:Number(val('fps')),loop:get('loop').checked,interpolate:get('blend')?.checked,transparent:get('alpha')?.checked,view:val('view')}
   }
   function update(){
-    if(!get('view'))return
+    if(!get('loop'))return
     const o=options()
     const {format,s}=active
     let label
@@ -78,15 +78,22 @@ export function delivery({btn,icon,esc,showModal,dialog}){
       dialog.querySelector('progress').value=i/n
       dialog.querySelector('#outStep').textContent=i===n?'Packaging…':'Frame '+(i+1)+' / '+n
     }
+    const {capture}=active
+    let restore
     try{
-      stage.configure(config)
+      if(capture)restore=capture.prepare?.()
+      else stage.configure(config)
       const blob=await (isGif?makeGif:makePort)(config,stage,opts,progress,control.signal)
-      if(!control.signal.aborted)download(blob,'Eteru-ThreeJS-VFX-'+s.id+(isGif?'.gif':'-'+opts.target+'-shaders.zip'))
+      if(!control.signal.aborted)download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+'-shaders.zip'))
       return !control.signal.aborted
     }catch(error){
       if(error.name==='AbortError')return false
       throw error
-    }finally{stage.configure(s);stage.invalidate();control=null}
+    }finally{
+      if(capture)restore?.()
+      else stage.configure(s)
+      stage.invalidate();control=null
+    }
   }
   return {setup,bake,cancel:()=>control?.abort()}
 }

@@ -1,3 +1,4 @@
+import {mountCombatTracks} from './combatTracks.js'
 import {bindPhaseTiming} from './phaseTiming.js'
 import {displayedCue,inSource,onRoll,sourceSeconds} from '../engine/retime.js'
 import {phaseScore} from '../catalog/score.js'
@@ -29,6 +30,7 @@ export function loopedPosition(p,limits){
 // Rate edits therefore preserve a selection. No DOM reads per particle.
 export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequencer=null}){
   let root,el,source,language,phases=[],shots=[],strikes=[],last=-1,view=1,compact=true,nle=false
+  let combat=null,prior=null
   let a=null,b=null,region=null,follow=true,drag=false
   const find=q=>root.querySelector(q)
   const control=(name,glyph,title,id='',cls='')=>btn(name,icon(glyph),title,cls,id?'id="'+id+'"':'')
@@ -63,7 +65,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
   }
   function connect(){
     root=hud.querySelector('#score');source=null
-    el=Object.fromEntries(['scrub','repeat','roll','lanes','ruler','selection','phaseName','liveDetail','cameraLane','effectsLane','marks','stampEnd','stampNow','rangeLoop','inPoint','outPoint','zoomAll','zoomLess','zoomMore','clearRegion','foldTime','nleToggle','nleHost'].map(key=>[key,find('#'+key)]))
+    el=Object.fromEntries(['scrub','toggle','repeat','roll','lanes','ruler','selection','phaseName','liveDetail','cameraLane','effectsLane','marks','stampEnd','stampNow','rangeLoop','inPoint','outPoint','zoomAll','zoomLess','zoomMore','clearRegion','foldTime','nleToggle','nleHost'].map(key=>[key,find('#'+key)]))
     if(sequencer&&el.nleHost)sequencer.mount(el.nleHost)
     el.scrub.oninput=e=>{drag=true;seek(Number(e.target.value))}
     el.scrub.onchange=()=>{drag=false}
@@ -83,7 +85,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
     document.body.classList.toggle('nleTime',!compact&&nle)
     el.foldTime.setAttribute('aria-expanded',String(!compact))
     el.nleToggle?.setAttribute('aria-pressed',String(nle))
-    if(el.nleHost)el.nleHost.hidden=compact||!nle
+    if(el.nleHost)el.nleHost.hidden=compact||!nle||!!combat
   }
   function ticks(){
     const total=Number(el.scrub.max)
@@ -129,16 +131,85 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
   function clear(){
     a=b=region=null;selection()
   }
-  function rebuild(s,total){
-    const same=source===s&&language===lang
+  function setCombat(plan,config){
+    if(!plan&&!combat)return
+    const total=combat?.duration
+    combat?.dispose()
+    combat=null
+    source=null
+    last=-1
+    drag=false
+    root.classList.toggle('combatScore',!!plan)
+    if(!plan){
+      compact=prior.compact;nle=prior.nle;view=prior.view
+      a=prior.a;b=prior.b;region=prior.region
+      el.nleToggle.title=prior.title
+      el.nleToggle.setAttribute('aria-label',prior.title)
+      el.phaseName.setAttribute('data-act','phases')
+      el.phaseName.removeAttribute('title')
+      el.phaseName.onclick=null
+      el.scrub.max=prior.max
+      el.scrub.value=prior.value
+      phases=[];shots=[];strikes=[]
+      layout();zoom(view);selection()
+      el.lanes.scrollLeft=prior.scroll
+      follow=prior.follow
+      prior=null
+      return
+    }
+    if(!prior){
+      prior={compact,nle,view,a,b,region,follow,scroll:el.lanes.scrollLeft,
+        max:el.scrub.max,value:el.scrub.value,title:el.nleToggle.title}
+      compact=Boolean(globalThis.matchMedia?.('(max-width:760px), (max-height:540px)').matches)
+      nle=false;view=1
+      el.phaseName.removeAttribute('data-act')
+      el.phaseName.title='Jump to the beginning of this phase'
+      el.phaseName.onclick=()=>seek(phases[Math.max(last,0)].start*combat.duration)
+      el.nleToggle.title='Show individual opponent tracks'
+      el.nleToggle.setAttribute('aria-label',el.nleToggle.title)
+    }
+    if(total!==plan.duration){a=b=region=null;el.scrub.value='0'}
+    combat=mountCombatTracks(root,plan,config,esc,seek)
+    phases=combat.phases;shots=phases;strikes=[]
+    el.scrub.max=String(plan.duration)
+    el.stampEnd.textContent=timecode(plan.duration)
+    layout();zoom(view);selection()
+  }
+  function syncCombat(s,seconds,running){
+    const repeat=s.repeat!==false
+    if(repeat!==combat.repeat){
+      combat.repeat=repeat
+      el.repeat.setAttribute('aria-pressed',String(repeat))
+      el.repeat.title=repeat?'Loop enabled':'Play once'
+      el.repeat.setAttribute('aria-label',el.repeat.title)
+    }
+    const replay=!repeat&&!running&&seconds>=combat.duration
+    const mode=running?'pause':replay?'restart':'play'
+    if(mode!==combat.mode){
+      combat.mode=mode
+      el.toggle.title=running?'Pause (Space)':replay?'Replay (Space)':'Play (Space)'
+      el.toggle.setAttribute('aria-label',el.toggle.title)
+      el.toggle.innerHTML=icon(mode)
+    }
+    combat.sync(seconds)
+  }
+  function rebuild(s,total,doc=null){
+    if(combat)return phases.map(p=>[p.start,p.title])
+    const same=source===s&&language===lang&&Number(el.scrub.max)===total
     if(!same){
       if(source&&source.id!==s.id){clear();view=1;follow=true}
       source=s;language=lang;last=-1
-      phases=phaseScore(s,'en')
-      const list=shotList(s)
+      const sceneShots=doc?.shots??[]
+      phases=doc?(sceneShots.length?sceneShots.map((item,i)=>({
+        start:item.at[0],end:item.at[1],
+        title:(item.as||'Shot '+(i+1)).replace(/^\d+_/,'').replaceAll('_',' '),
+        detail:doc.name
+      })):[{start:0,end:1,title:doc.name||'Composition',detail:doc.description||''}]):phaseScore(s,'en')
+      const list=doc?[]:shotList(s)
       shots=list.map(([start,label],i)=>({start:onRoll(s,cameraCue(s,start)),end:onRoll(s,cameraCue(s,list[i+1]?.[0]??1)),title:label}))
-      if(!shots.length)shots=[{start:0,end:1,title:s.viewMode==='normal'||s.shot==='fixed'||s.shieldMode==='still'?'Fixed camera':'Manual shot'}]
-      strikes=contacts(s).map(hit=>{
+      if(doc)shots=phases
+      else if(!shots.length)shots=[{start:0,end:1,title:s.viewMode==='normal'||s.shot==='fixed'||s.shieldMode==='still'?'Fixed camera':'Manual shot'}]
+      strikes=(doc?[]:contacts(s)).map(hit=>{
         const at=onRoll(s,hit.at)
         return {...hit,at,span:(onRoll(s,Math.min(1,hit.at+hit.span/s.duration))-at)*s.duration}
       })
@@ -161,7 +232,11 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       reset.disabled=!s.phaseTiming
       reset.title=s.phaseTiming?'Restore original phase timing':'Drag the dividers between phases to change timing'
       reset.innerHTML=s.phaseTiming?icon('restart')+'Reset':icon('layers')+'Effect'
-      bindPhaseTiming(el.effectsLane,phases,s,total,retime)
+      if(doc){
+        reset.innerHTML=icon('layers')+'Shot'
+        reset.disabled=true
+        reset.title='Scene timeline'
+      }else bindPhaseTiming(el.effectsLane,phases,s,total,retime)
       el.shotButtons=Array.from(el.cameraLane.children)
       el.hits=Array.from(el.marks.querySelectorAll('button'))
       const scroll=el.lanes.scrollLeft
@@ -173,9 +248,9 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
   }
   function sync(s,seconds,total,running){
     const p=clamp(seconds/total)
-    const hz=poseRate(s)
+    const hz=combat?0:poseRate(s)
     const local=hz?onRoll(s,Math.floor(inSource(s,p)*s.duration*hz+1e-6)/(s.duration*hz)):p
-    const cp=onRoll(s,cameraTime(s,sourceSeconds(s,seconds))/s.duration)
+    const cp=shots===phases?p:onRoll(s,cameraTime(s,sourceSeconds(s,seconds))/s.duration)
     const n=indexAt(phases,local),shot=indexAt(shots,cp)
     const cur=phases[n]
     if(!cur)return
@@ -189,7 +264,8 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
     el.stampNow.textContent=precision(seconds)
     el.roll.style.setProperty('--position',pct(p))
     el.scrub.value=String(seconds)
-    for(const [arr,i,clips,progress] of [[el.phaseButtons,n,phases,local],[el.shotButtons,shot,shots,cp]]){
+    if(combat)syncCombat(s,seconds,running)
+    else for(const [arr,i,clips,progress] of [[el.phaseButtons,n,phases,local],[el.shotButtons,shot,shots,cp]]){
       const old=arr.current
       if(i!==old){
         if(arr[old])arr[old].removeAttribute('aria-current')
@@ -207,7 +283,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       const width=el.lanes.clientWidth,left=el.lanes.scrollLeft,x=width*view*p
       if(x>left+.9*width||x<left)el.lanes.scrollLeft=Math.max(0,x-.1*width)
     }
-    sequencer?.sync(seconds,total,view,el.lanes.scrollLeft)
+    if(!combat)sequencer?.sync(seconds,total,view,el.lanes.scrollLeft)
   }
   function action(cmd){
     const s=state(),total=+el.scrub.max,p=+el.scrub.value/total
@@ -229,17 +305,18 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       selection()
       notify((cmd==='markIn'?'A':'B')+' · '+timecode(total*p))
     }else if(cmd==='rangeLoop'){
-      if(s.shieldMode==='still'){notify('Activate shield motion first.');return}
+      if(!combat&&s.shieldMode==='still'){notify('Activate shield motion first.');return}
       if(region){clear();return}
       const ph=phases[Math.max(last,0)]
-      if(a==null&&b==null){a=visibleStart(s,ph.start);b=visibleStart(s,ph.end)}
+      if(a==null&&b==null){a=combat?ph.start:visibleStart(s,ph.start);b=combat?ph.end:visibleStart(s,ph.end)}
       region=timeWindow(a??0,b??1)
       if(!region){clear();notify('Choose a longer range.');return}
       a=region[0];b=region[1];selection();follow=true
       play(total*a)
     }
   }
-  return {template,connect,rebuild,sync,action,clear,follow(){follow=true},
+  return {template,connect,rebuild,setCombat,sync,action,clear,follow(){follow=true},
+    loopWindow(at){a=at[0];b=at[1];region=[a,b];selection();follow=true},
     setNle(enabled,{expand=false}={}){nle=Boolean(enabled);if(expand&&compact)compact=false;if(root){layout();zoom(view)}},
     get nle(){return nle},
     get compact(){return compact},

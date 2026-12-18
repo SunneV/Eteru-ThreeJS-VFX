@@ -1,13 +1,27 @@
 // These remain volleys. All trajectories, impacts and the target field use one
 // set of coordinates so they survive export, time reversal and LOD changes.
 export const arsenalDefaults={
-  arrow:'native',aim:'formation',target:'none',cadenceMode:'regular',
+  arrow:'native',payload:'native',aim:'formation',target:'none',cadenceMode:'regular',
   aimX:0,aimY:0,spread:.68,lob:1,damagePerHit:.39,healing:0,woundRadius:.68,flightSpeed:1
 }
 export const formations={fan:'Fan',line:'Line',helix:'Helix',rain:'Rain',swarm:'Swarm',orbit:'Orbit',
   barrage:'Random origins',pincer:'Pincer',cascade:'Cascade',serpent:'Serpentine',bow:'Ballistic arc',sweep:'Sweep'}
 export const fieldTypes=['none','honeycomb','glass','sigil','frost','lattice']
 export const arrowTypes=['native','hawk','broadhead','piercer','leaf','bolt','moon','thorn','crystal']
+// Only the body borrows another design. The original variant and fletching
+// still drive release, portal layout, trajectories, contacts and actor choice.
+const designs={arrow:0,orb:11,icicle:8,dagger:14,star:13,rock:6}
+export const payloadTypes=['native',...Object.keys(designs)]
+const shapes=['arrow','lava','spear','drop','crescent','lance','stone','spike','shard','disk',
+  'needle','orb','lance','star','dagger','shadow','disk','arrow','thorn','crescent',
+  'bolt','crescent','stone','star','thorn','drop','dagger','orb','star','lance']
+export function volleyBody(s){
+  const native=!Object.hasOwn(designs,s.payload)
+  const variant=native?Math.max(0,Math.min(29,Math.trunc(s.variant??0))):designs[s.payload]
+  const profile=s.arrow&&s.arrow!=='native'?s.arrow:null
+  const head=native?profile:s.payload==='arrow'?profile??'hawk':null
+  return {native,variant,head,shape:head?'arrow':shapes[variant]}
+}
 export const targets=['formation','focus','cluster','scatter','cross','sweep','whorl']
 export const releases=['regular','pairs','accelerate','jitter','salvos']
 

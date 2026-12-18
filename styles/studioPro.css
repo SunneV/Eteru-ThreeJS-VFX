@@ -104,53 +104,255 @@ body.nleTime{--timelineH:236px}
 .studioDrawer .drawerTabs{display:flex;gap:4px}
 .studioDrawer .drawerTabs .seg{padding:4px 9px;min-height:26px;font-size:.73rem;border-radius:6px}
 
-/* Node Graph Inspector */
-.ngLegend{display:flex;gap:8px;font-size:.69rem;font-weight:800;margin-left:auto}
-.ngLeg{display:inline-flex;align-items:center;gap:4px}
-.ngLeg::before{content:'';width:8px;height:8px;border-radius:50%}
-.ngLeg.event::before{background:#f97316}
-.ngLeg.anchor::before{background:#22d3ee}
-.ngLeg.input::before{background:#34d399}
-.ngLeg.spawner::before{background:#a855f7}
-
-.ngViewport{flex:1 1 auto;overflow:auto;margin-top:8px;border-radius:8px;background:color-mix(in srgb,var(--paper) 65%,transparent);border:1px solid var(--veil-border)}
-.ngCanvas{position:relative;min-height:240px}
-.ngSvg{position:absolute;inset:0;pointer-events:none}
-.ngWire{fill:none;stroke-width:2.2;opacity:.82}
-.ngWire.ngPort-event{stroke:#f97316}
-.ngWire.ngPort-anchor{stroke:#22d3ee}
-.ngWire.ngPort-input{stroke:#34d399}
-.ngWire.ngPort-spawner{stroke:#a855f7}
-
-.ngNode{
-  position:absolute;border-radius:9px;padding:7px 9px;cursor:pointer;
-  border:1.5px solid var(--bar-line);background:var(--paper);
-  box-shadow:0 3px 10px #00000026;display:flex;flex-direction:column;justify-content:space-between;
-  transition:border-color .15s,box-shadow .15s,opacity .15s
+/* Node graph and local connections */
+#nodeGraphDrawer{
+  --ng-muted:color-mix(in srgb,var(--ink) 70%,var(--paper));
+  --ng-active:#168275;--ng-anchor:#08788b;--ng-event:#ad4705;--ng-spawn:#7b44b8;--ng-input:#1b7952;
+  --ng-space:calc(100% - var(--edge) * 2);
+  width:min(1010px,var(--ng-space));height:min(53dvh,520px);
+  max-height:calc(100dvh - var(--toolsTop) - var(--dock-y) - var(--timelineH) - 42px);
+  padding:0;overflow:hidden;container-type:inline-size;font-size:.81rem
 }
-.ngNode:hover,.ngNode.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
-.ngNode.active{border-color:#fbbf24;box-shadow:0 0 12px #fbbf244d}
-.ngNode.muted{opacity:.48;filter:grayscale(.5)}
-.ngNode.protect{border-color:#10b981}
-.ngNode.break{border-color:#ef4444}
-.ngNodeHead{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.ngNodeTitle{font-size:.76rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ngNodeSub{font-size:.67rem;color:var(--tint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ngNodeFoot{display:flex;align-items:center;justify-content:space-between;font-size:.64rem;color:var(--tint);font-variant-numeric:tabular-nums}
-.ngMS,.nleMS{display:inline-flex;gap:3px;flex:none}
-.ngTiny,.nleTiny{
+.cinematic #nodeGraphDrawer{
+  --ng-active:#7bdec2;--ng-anchor:#73d8ed;--ng-event:#ffb882;--ng-spawn:#cea9ff;--ng-input:#7bdec2;
+  background:linear-gradient(125deg,#232c31fb,#171f24fa)
+}
+@media(min-width:1160px){
+  body.withRail:not(.editing) #nodeGraphDrawer:not(.ngExpanded){
+    --ng-space:calc(100% - var(--edge) * 2 - var(--side) - var(--gap));
+    left:calc(var(--edge) + var(--ng-space) / 2)
+  }
+}
+#nodeGraphDrawer.ngExpanded{
+  max-height:none;width:calc(100% - 2 * var(--edge));height:calc(100dvh - 2 * var(--top));bottom:var(--top)
+}
+body.noHud #nodeGraphDrawer{display:none}
+#nodeGraphDrawer .ico{width:16px;height:16px;flex-shrink:0}
+.ngHeader,.ngHeader strong,.ngTabs,.ngFooter,.ngActions,.ngEdit{display:flex;align-items:center;gap:7px;min-width:0}
+.ngHeader{padding:9px 12px;border-bottom:1px solid var(--veil-border);flex:none}
+.ngHeader strong{font-size:.92rem;white-space:nowrap;flex-shrink:0}
+.ngHeader strong .ico{color:var(--accent);width:20px;height:20px}
+.ngDocument{color:var(--ng-muted);margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ngDocument:not(:empty)::before{content:'/';margin-right:7px;color:var(--bar-line)}
+.ngTabs{gap:3px;flex-shrink:0}
+.ngHeader .flat{width:30px;height:30px}
+#nodeGraphDrawer .seg,#nodeGraphDrawer select{
+  flex:none;padding:5px 10px;min-height:31px;height:auto;font-size:.78rem;border-radius:6px;white-space:nowrap;gap:5px
+}
+#nodeGraphDrawer select{
+  padding-right:26px;width:auto;max-width:160px;text-overflow:ellipsis;
+  background-size:14px;background-position:calc(100% - 6px) center;background-repeat:no-repeat
+}
+#nodeGraphDrawer .seg[aria-pressed=true]{
+  background:color-mix(in srgb,var(--accent) 15%,var(--paper));border-color:var(--accent);color:var(--accent)
+}
+.ngBody{display:grid;grid-template-columns:clamp(212px,26%,272px) minmax(0,1fr);flex:1;min-height:0}
+.ngIndex,.ngMain{display:flex;flex-direction:column;min-height:0;min-width:0}
+.ngIndex{border-right:1px solid var(--veil-border);padding:10px 6px 6px;gap:6px}
+.ngSearch{position:relative;display:flex;align-items:center;padding:0 3px}
+.ngSearch .ico,.ngSearch small{position:absolute;color:var(--ng-muted);pointer-events:none}
+.ngSearch .ico{left:12px}
+.ngSearch small{right:12px;line-height:1;font-variant-numeric:tabular-nums}
+.ngSearch .inp{width:100%;height:34px;padding:4px 43px 4px 30px;font-size:.8rem;border-radius:6px}
+.ngItems,.ngViewport{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.ngItems{display:flex;flex-direction:column;gap:2px;min-height:0}
+.ngItem{width:100%;padding:7px 8px;gap:7px;justify-content:flex-start;font-size:.81rem;text-align:left;border:1px solid transparent;border-radius:6px}
+.ngItem:hover{background:var(--veil)}
+.ngItem[aria-current=true]{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--bar-line);color:var(--accent)}
+.ngItem:focus-visible{outline-offset:-2px}
+.ngItem span{min-width:0;display:grid;gap:3px}
+.ngItem b,.ngIdentity b,.ngIdentity small,.ngCanvas .ngNode small,.ngCanvas .ngNode b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ngItem b,.ngNode b{text-transform:capitalize;font-weight:840}
+.ngItem small,.ngItem time,.ngNode small,.ngIdentity small,.ngEmpty{font-size:.73rem;font-weight:700;color:var(--ng-muted)}
+.ngItem time{margin-left:auto;font-variant-numeric:tabular-nums}
+.ngItem::before,.ngType::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bar-line);flex-shrink:0}
+.ngItem.active::before,.ngNode.active .ngType::before{background:var(--ng-active)}
+.ngItem.muted small,.ngNode.muted .ngType{color:var(--ng-event)}
+.ngEmpty{padding:6px 8px;text-align:center}
+.ngViewport{
+  flex:1;display:grid;min-height:0;background-color:color-mix(in srgb,var(--paper) 85%,#000);
+  background-image:radial-gradient(var(--veil-border) .85px,transparent 1px);background-size:18px 18px
+}
+.ngViewport:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ngCanvas{position:relative;align-self:center}
+.ngSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ngPort-event{--ng-port:var(--ng-event)}
+.ngPort-anchor{--ng-port:var(--ng-anchor)}
+.ngPort-input{--ng-port:var(--ng-input)}
+.ngPort-spawner{--ng-port:var(--ng-spawn)}
+.ngWire{fill:none;stroke:var(--ng-port);stroke-width:1.75;opacity:.5;vector-effect:non-scaling-stroke}
+.ngWire.lit{opacity:1;stroke-width:2.5}
+.ngBox{position:absolute}
+.ngBox .ngNode{height:100%}
+.ngNode{
+  display:flex;flex-direction:column;align-items:stretch;width:100%;position:relative;
+  border:1px solid var(--bar-line);border-radius:8px;background:var(--paper);box-shadow:0 3px 8px #0002;
+  gap:5px;text-align:left;padding:10px 12px;font-size:.85rem;line-height:1.2;overflow-wrap:anywhere
+}
+.ngNode:hover,.ngNode.selected{border-color:var(--accent)}
+.ngNode.selected{background:color-mix(in srgb,var(--accent) 9%,var(--paper));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.ngType{font-size:.64rem;letter-spacing:.085em;text-transform:uppercase;display:flex;align-items:center;gap:6px;font-weight:900;color:var(--ng-muted)}
+.ngNode.selected .ngType{color:var(--accent)}
+.ngNode small span{display:block;color:var(--ng-port)}
+.ngFlow{
+  --ng-link:clamp(22px,4cqw,42px);
+  display:flex;align-items:flex-start;justify-content:center;gap:var(--ng-link);width:100%;align-self:center;min-width:0;padding:18px
+}
+.ngCenter,.ngBranch{position:relative;display:grid;gap:10px;flex:1;min-width:0;max-width:255px}
+.ngCenter{position:sticky;top:16px;align-self:flex-start;z-index:1}
+.ngFlow .ngNode{min-height:80px}
+.ngPeer:not(:last-child) small::before,.ngPeer::before,.ngFlow.withIn .ngCenter::before,.ngFlow.withOut .ngCenter::after{
+  content:'';position:absolute;background:var(--accent);pointer-events:none
+}
+.ngPeer:not(:last-child) small::before{width:1px;top:39px;height:calc(100% + 12px)}
+.ngIn .ngPeer small::before{right:calc(var(--ng-link)/-2 - 1px)}
+.ngOut .ngPeer small::before{left:calc(var(--ng-link)/-2 - 1px)}
+.ngPeer::before,.ngFlow.withIn .ngCenter::before,.ngFlow.withOut .ngCenter::after{top:39px;height:1px;width:calc(var(--ng-link)/2 + 1px)}
+.ngIn .ngPeer::before,.ngFlow.withOut .ngCenter::after{left:100%}
+.ngOut .ngPeer::before,.ngFlow.withIn .ngCenter::before{right:100%}
+.ngPeer::after{content:'';position:absolute;top:35px;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid var(--accent);border-top:2px solid var(--accent)}
+.ngOut .ngPeer::after{left:-9px}
+.ngIn .ngPeer::after{right:-10px}
+.ngFooter{padding:9px 11px;border-top:1px solid var(--veil-border);justify-content:space-between;flex-wrap:wrap}
+.ngActions,.ngEdit{flex-wrap:wrap}
+.ngEdit label{display:flex;align-items:center;gap:6px;color:var(--ng-muted)}
+.ngEdit input{
+  padding:5px 7px;border-radius:6px;background:var(--paper);color:var(--ink);height:31px;width:104px;
+  border:1px solid var(--bar-line);font-variant-numeric:tabular-nums
+}
+.ngEdit [role=status]{color:var(--ng-event)}
+.ngEdit [role=status]:empty{display:none}
+.ngIdentity{display:grid;gap:2px;flex:1 1 184px;min-width:0;user-select:text;font-variant-numeric:tabular-nums}
+#nodeGraphDrawer[aria-busy=true] .ngActions{pointer-events:none;opacity:.6}
+#nodeGraphDrawer.ngPeek{
+  height:auto;max-height:none;min-height:0;
+  bottom:auto;top:var(--toolsTop)
+}
+.ngPeek .ngTabs,.ngPeek [data-ng="expand"],.ngPeek .ngIndex,.ngPeek .ngViewport{display:none}
+.ngPeek .ngBody{display:block}
+.ngPeek .ngFooter{border:0;max-height:none}
+.ngPeek .ngHeader{padding:4px 10px}
+@media(min-width:950px){
+  #nodeGraphDrawer.ngPeek{flex-direction:row;align-items:center}
+  .ngPeek .ngHeader{flex:0 0 84px;order:1;padding-left:4px;justify-content:flex-end;border:0}
+  .ngPeek .ngHeader strong,.ngPeek .ngDocument{display:none}
+  .ngPeek .ngBody{flex:1 1 auto}
+}
+.ngPeek [data-ng="peek"]{color:var(--accent);background:var(--veil);margin-left:auto}
+@container(max-width:770px){
+  .ngHeader{gap:3px;padding:6px}
+  .ngHeader strong span,.ngDocument::before{display:none}
+  .ngBody{grid-template-columns:190px minmax(0,1fr)}
+  .ngFlow{padding:12px;--ng-link:22px}
+  .ngNode{padding:9px;font-size:.8rem}
+  .ngFooter{padding:7px}
+}
+@container(max-width:645px){
+  .ngBody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .ngIndex{display:grid;grid-template-columns:minmax(118px,32%) 1fr;border-right:none;border-bottom:1px solid var(--veil-border);padding:5px}
+  .ngItems{flex-direction:row}
+  .ngItem{width:auto;max-width:175px}
+  .ngItem time,.ngItem small,.ngSearch small,.ngDocument{display:none}
+  .ngSearch .inp{padding-right:5px}
+  .ngTabs{margin-left:auto}
+  .ngCenter{position:relative;top:0}
+  .ngPeek .ngHeader strong{display:flex}
+  .ngPeek .ngHeader strong span{display:inline}
+  .ngHeader strong{display:none}
+  .ngEdit label{display:grid;gap:2px}
+  .ngEdit input{width:80px}
+  .ngFooter{max-height:40%;overflow:auto}
+}
+@container(max-width:490px){
+  .ngFlow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .ngCenter,.ngBranch{max-width:none;gap:10px}
+  .ngCenter{grid-row:1}
+  .ngFlow .ngPeer:not(:last-child) small::before,.ngFlow .ngPeer::before,.ngFlow .ngPeer::after,.ngFlow .ngCenter::before,.ngFlow .ngCenter::after{display:none}
+  .ngIn .ngType::after{content:'· Incoming'}
+  .ngOut .ngType::after{content:'· Outgoing'}
+  .ngNode{gap:3px}
+  .ngActions,.ngEdit{gap:4px}
+  .ngHeader .flat{width:27px}
+  .ngPeek .ngIdentity{display:none}
+  .ngPeek .ngActions{justify-content:center}
+  #nodeGraphDrawer .seg{padding:5px 7px}
+  #nodeGraphDrawer select{max-width:120px}
+}
+@media(max-width:650px),(max-height:540px){
+  #nodeGraphDrawer{max-height:calc(100dvh - 2 * var(--top));height:calc(100dvh - var(--toolsTop) - var(--timelineH) - 60px);min-height:min(350px,calc(100dvh - 2 * var(--top)))}
+}
+@media(max-height:540px){
+  #nodeGraphDrawer{bottom:var(--top);height:calc(100dvh - 2 * var(--top))}
+  #nodeGraphDrawer.ngPeek{top:var(--top)}
+}
+/* Scene graph. Each row owns its endpoints so long shots never cross wires. */
+.ngShotNav:not([hidden]){display:flex;align-items:center;gap:3px;padding:4px 8px;min-width:0;border-bottom:1px solid var(--veil-border)}
+.ngPeek .ngShotNav:not([hidden]),.ngTabs [hidden]{display:none!important}
+.ngShotNav .flat{width:28px;height:29px;flex:none}
+.ngShotTitle{min-width:0;padding:5px;gap:9px;justify-content:flex-start;font-size:.81rem}
+.ngShotTitle b,.ngCastCard b,.ngCastCard small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+.ngShotTitle time{font-size:.73rem;font-weight:840;flex:none;white-space:nowrap;color:var(--ng-muted);font-variant-numeric:tabular-nums}
+.ngShotTitle time:first-child{color:var(--accent)}
+.ngCuts{display:flex;align-items:stretch;flex:1 0 34%;margin-left:7px;min-width:0;height:29px}
+.ngCuts button{padding:0 1px;flex:1;min-width:0;border:0;background:none}
+.ngCuts button::before{content:'';display:block;width:100%;height:12px;border-radius:2px;background:var(--bar-line)}
+.ngCuts button:nth-child(4n+1)::before{height:17px}
+.ngCuts button:hover::before,.ngCuts button[aria-current=true]::before{height:24px;background:var(--accent)}
+.ngMap{--wire:clamp(16px,2.4cqw,26px);display:grid;align-content:start;align-self:start;min-width:0;gap:7px;padding:10px 12px}
+.ngMap .ngNode{padding:7px 10px;gap:3px;font-size:.82rem;min-width:0;box-shadow:none;border-radius:7px;justify-content:center;white-space:normal}
+.ngMap .ngNode small,.ngWorld small{font-size:.72rem;font-weight:720;font-variant-numeric:tabular-nums;line-height:1.15}
+.ngMap .ngNode b{line-height:1.2}
+.ngMap .ngNode.active b::before{content:'';display:inline-block;width:6px;height:6px;margin:0 6px 2px 0;background:var(--ng-active);border-radius:50%}
+.ngMap .ngNode.muted small{color:var(--ng-event)}
+.ngCast{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+.ngMap .ngCastCard{border-left:3px solid var(--ng-anchor);background:color-mix(in srgb,var(--ng-anchor) 8%,var(--paper))}
+.ngLane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:var(--wire)}
+.ngColumns{font-size:.65rem;letter-spacing:.11em;text-transform:uppercase;font-weight:900;color:var(--ng-muted);padding-top:2px}
+.ngColumns span{padding-left:9px}
+.ngLane .ngAction{border-left:3px solid var(--accent)}
+.ngShotTitle{flex-shrink:1}
+.ngMap .ngWindow{display:block;height:3px;border-radius:4px;margin-top:3px;background:linear-gradient(to right,var(--veil-border) var(--start),var(--accent) var(--start) var(--end),var(--veil-border) var(--end))}
+.ngMap .ngNode:focus-visible{outline:2px solid var(--ng-anchor)}
+.ngLane .ngEndpoint small{color:var(--ng-anchor);text-transform:capitalize}
+.ngMap .ngNode:hover,.ngMap .ngNode.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+.ngMap .ngNode.selected{outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:1px}
+.ngWorld{padding:3px 9px;display:grid;gap:2px;color:var(--ng-muted);font-size:.76rem;overflow-wrap:anywhere}
+.ngSource,.ngTarget{position:relative;display:grid;gap:4px;min-width:0;--ng-shift:100%}
+.ngTarget{--ng-shift:calc(-1 * var(--wire))}
+.ngSource:not(:empty)::after,.ngTarget:not(:empty)::after{
+  content:'';position:absolute;top:calc(50% - 4px);left:var(--ng-shift);width:var(--wire);height:8px;
+  background:var(--ng-anchor);clip-path:polygon(0 41%,70% 41%,70% 0,100% 50%,70% 100%,70% 59%,0 59%)
+}
+.ngLens{border-top:1px solid var(--bar-line);padding-top:8px}
+.ngLens .ngAction{border-left-color:var(--ng-spawn)}
+.ngFlow .ngNode{white-space:normal}
+@container(max-width:850px){
+  .ngMap{padding:8px;--wire:16px}
+  .ngMap .ngNode{padding:6px 7px;font-size:.78rem}
+  .ngShotTitle time:last-child{display:none}
+}
+@container(max-width:700px){
+  .ngCuts{display:none}
+  .ngShotTitle{flex:1}
+  .ngShotTitle time:last-child{display:inline}
+  .ngCast{grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr))}
+}
+@container(max-width:440px){
+  .ngMap{padding:6px;--wire:12px}
+  .ngMap .ngNode,.ngWorld{padding:5px;font-size:.73rem}
+  .ngMap .ngNode small,.ngWorld small{font-size:.67rem}
+  .ngMap .ngCastCard small,.ngShotTitle time:last-child{display:none}
+  .ngHeader .flat{width:24px;min-width:24px}
+  .ngColumns{font-size:.58rem;letter-spacing:.05em}
+  .ngColumns span{padding-left:2px}
+  #nodeGraphDrawer .ngTabs .seg{font-size:.72rem;padding:4px 6px}
+}
+.nleMS{display:inline-flex;gap:3px;flex:none}
+.nleTiny{
   width:18px;height:18px;min-width:18px;padding:0;font-size:.62rem;font-weight:900;
   border-radius:4px;border:1px solid var(--veil-border);background:var(--veil)
 }
-.ngTiny.on,.nleTiny.on{background:#f59e0b;color:#1b150c;border-color:#d97706}
-.ngPorts{display:inline-flex;gap:3px}
-.ngDot{width:6px;height:6px;border-radius:50%;display:inline-block}
-.ngDot.ngPort-event{background:#f97316}
-.ngDot.ngPort-anchor{background:#22d3ee}
-.ngDot.ngPort-input{background:#34d399}
-.ngDot.ngPort-spawner{background:#a855f7}
-.ngFooter{display:flex;align-items:center;gap:10px;padding-top:7px;font-size:.74rem;border-top:1px solid var(--veil-border);margin-top:6px}
-.ngFooter .ngJump{margin-left:auto;padding:4px 10px;min-height:24px;font-size:.72rem;border-radius:6px}
+.nleTiny.on{background:#f59e0b;color:#1b150c;border-color:#d97706}
 
 /* Live Debugger Drawer */
 .dbgHeadActions{display:flex;align-items:center;gap:6px}
@@ -212,95 +414,6 @@ body.nleTime{--timelineH:236px}
 }
 .nleDiamond.firing{transform:rotate(45deg) scale(1.35);box-shadow:0 0 10px var(--diamond-color,#fb923c)}
 
-/* Dedicated Scalable 2-Pane Choreography & Scene Catalog Modal */
-#dialog.scenes{width:min(1080px,96vw);height:min(88dvh,820px);padding:14px}
-#pop .menu.demosMenu{width:min(340px,92vw);display:grid;gap:3px}
-#pop .menu.demosMenu .demoSection{font-size:.66rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--tint);padding:6px 10px 2px}
-#pop .menu.demosMenu button{justify-content:space-between;font-size:.8rem;padding:7px 10px}
-#pop .menu.demosMenu button small{font-size:.67rem;color:var(--tint)}
-
-.scCatalog.scWrap{display:grid;grid-template-columns:198px minmax(0,1fr);gap:14px;flex:1 1 0;min-height:0}
-.scSidebar{display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--veil-border);padding-right:10px;overflow-y:auto}
-.scSidebar .eyebrow{margin:2px 4px 4px;font-size:.66rem}
-.scCatBtn{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:7px 9px;border-radius:7px;font-size:.79rem;font-weight:780;text-align:left;
-  border:1px solid transparent;background:transparent
-}
-.scCatBtn:hover{background:var(--veil)}
-.scCatBtn[aria-pressed=true]{background:var(--forest);color:var(--paper);border-color:var(--accent)}
-.scCatBtn small{font-size:.68rem;font-variant-numeric:tabular-nums;opacity:.78}
-.scSideNote{
-  margin-top:auto;padding:9px;border-radius:9px;border:1px dashed var(--veil-border);
-  background:var(--veil);display:grid;gap:3px;font-size:.7rem;line-height:1.35;color:var(--tint)
-}
-.scSideNote strong{color:var(--accent);font-size:.72rem}
-.scMain{display:flex;flex-direction:column;gap:9px;min-width:0;min-height:0;overflow-y:auto;padding-right:3px;scrollbar-width:thin}
-.scToolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.scSearch{flex:1 1 200px;min-width:0}
-.scToolbar .inp{height:33px;font-size:.8rem}
-.scToolbar select{height:33px;padding:4px 24px 4px 9px;font-size:.77rem;border-radius:6px;width:auto}
-.scToolbar .action{height:33px;padding:0 10px}
-.scListHead{font-size:.71rem;font-weight:750;color:var(--tint)}
-.scList{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
-.scListCard{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;
-  padding:6px 8px;border-radius:9px;border:1px solid var(--veil-border);background:var(--veil)
-}
-.scListCard.active{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
-.scCardSelect{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;background:transparent}
-.scCardSwatches{display:flex;flex-direction:column;width:8px;height:28px;border-radius:3px;overflow:hidden;flex:none}
-.scCardSwatches i{flex:1}
-.scCardInfo{display:grid;gap:1px;min-width:0}
-.scCardInfo b{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scCardInfo small{font-size:.69rem;color:var(--tint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scQuickPlay{height:27px;padding:0 8px;font-size:.71rem;border-radius:6px;gap:4px}
-.scDetail{display:grid;gap:11px}
-.scEmpty{padding:24px;text-align:center;border:1px dashed var(--veil-border);border-radius:12px;display:grid;gap:8px;justify-items:center}
-.scEmpty h3,.scEmpty p{margin:0;color:var(--ink)}
-
-.scHeroCard{border:1px solid var(--veil-border);border-radius:12px;overflow:hidden;background:var(--veil)}
-.scPaletteStrip{display:flex;height:8px}
-.scPaletteStrip i{flex:1;display:block}
-.scHeroBody{padding:13px 15px;display:grid;gap:7px}
-.scMetaTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.72rem;font-weight:800}
-.scCat{text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
-.scStats{color:var(--tint);font-variant-numeric:tabular-nums}
-.scTitleRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.scHeroBody h3{margin:0;font-size:1.22rem;line-height:1.15;color:var(--ink)}
-.scFavBtn{padding:4px;border-radius:6px}
-.scSub{margin:0;font-size:.83rem;font-weight:750;color:var(--accent)}
-.scDesc{margin:0;font-size:.8rem;line-height:1.42;color:var(--tint)}
-.scCastRow{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
-.scBadge{font-size:.7rem;font-weight:780;padding:3px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--veil-border)}
-.scStageBadge{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
-.scActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
-.scActions .action{padding:7px 12px;min-height:31px;font-size:.77rem;border-radius:8px}
-.scSectionHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-top:2px;flex-wrap:wrap}
-.scSectionHead strong{font-size:.87rem}
-.scSectionHead span{font-size:.72rem;color:var(--tint)}
-.scChapterGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
-.scChapterCard{
-  display:grid;gap:5px;text-align:left;align-content:start;padding:9px 11px;border-radius:10px;
-  border:1px solid var(--veil-border);background:var(--veil);cursor:pointer;
-  transition:border-color .15s,transform .12s,box-shadow .15s
-}
-.scChapterCard:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 12px #00000026}
-.scChapHead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.69rem;font-weight:850}
-.scActTag{color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
-.scTime{color:var(--tint);font-variant-numeric:tabular-nums}
-.scChapTitle{font-size:.81rem;line-height:1.25}
-.scChapDesc{margin:0;font-size:.72rem;line-height:1.34;color:var(--tint)}
-.scBlockTags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.scBlockTags code{font:700 .63rem/1.2 ui-monospace,Consolas,monospace;padding:2px 5px;border-radius:4px;background:var(--paper);border:1px solid var(--veil-border);color:var(--ink)}
-.scSourceFoot{font-size:.71rem;color:var(--tint);padding-top:4px;border-top:1px solid var(--veil-border)}
-.scSourceFoot code{font:700 .67rem/1.1 ui-monospace,Consolas,monospace;color:var(--accent)}
-
-@media(max-width:740px){
-  .scCatalog.scWrap{grid-template-columns:1fr}
-  .scSidebar{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--veil-border);padding:0 0 8px}
-  .scSidebar .eyebrow,.scSideNote{display:none}
-}
 
 /* Component Solo Inspection Return Pill (top-center compact) */
 #soloBanner{

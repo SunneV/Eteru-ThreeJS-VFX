@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Eteru VFX</title>
+  <defs>
+    <radialGradient id="shell" cx=".62" cy=".2" r=".78">
+      <stop stop-color="#fff"/>
+      <stop offset=".75" stop-color="#f8f6ef"/>
+      <stop offset="1" stop-color="#dfdfe5"/>
+    </radialGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#fff290"/>
+      <stop offset=".48" stop-color="#ffab46"/>
+      <stop offset="1" stop-color="#ff6539"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#b0b7c3" stroke="#161923" stroke-width="3.6"/>
+  <path fill="url(#shell)" d="M12 12a28.2 28.2 0 0 1 43.1 36.2C36 63.6 6 46 12 12Z"/>
+  <path fill="#fff" d="M17 20Q20 9 35 8Q24 11 17 20Z"/>
+  <path fill="url(#fire)" stroke="#97381e" stroke-width="2.1" stroke-linejoin="round" d="M11 28Q19 30 29 36C25 45 12 44 11 28ZM53 28Q45 30 35 36C39 45 52 44 53 28Z"/>
+  <path fill="#fff5a8" d="m15 32 10 5q-7 2-10-5Zm34 0-10 5q7 2 10-5Z"/>
+</svg>

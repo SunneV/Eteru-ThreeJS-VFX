@@ -1,7 +1,12 @@
+import {motionRails} from './rails.js'
+import {moonstone} from './moonstone.js'
 // Two-phase deterministic Scene Compiler & Runtime (spec §3, Step 7 + anime scenes).
 // Phase 1: compileScene(resolvedDoc) -> pure static ResolvedSchedule.
 // Phase 2: instantiateScene(schedule, opts) -> pure playback f(tDisplay) with zero drift.
 import * as T from 'three'
+import {prepareCasts} from './castPlan.js'
+import {sceneFocus} from './sceneFocus.js'
+import {blockOf} from './blocks.js'
 import {clamp,positionAt,sceneSpawnPaths} from './ballistics.js'
 import {createComposition} from './compose.js'
 import {disposeTree} from '../engine/engine.js'
@@ -78,7 +83,7 @@ export function compileScene(doc,{actorSolver}={}){
   const duration=doc.duration??6
   const seed=(doc.seed??1)>>>0
   const timeWarp=buildTimeWarp(doc.timeWarp,duration)
-  const rawActors=doc.actors??[]
+  const {actors:rawActors,shots}=motionRails(doc)
   const hasSolo=rawActors.some(a=>a.solo)
   const actorMap=new Map()
   const actors=[]
@@ -94,6 +99,9 @@ export function compileScene(doc,{actorSolver}={}){
     const speed=a.speed??1
     const subDoc=a.effect??a.composition??null
     const rec={
+      // Editor Solo masks drawing. Keep unmuted dependencies available to
+      // socket sampling, even when only their dependent layer is selected.
+      supportOnly:hasSolo&&!a.solo&&!a.mute,
       as:a.as,index:idx,muted,position:pos,rotation:rot,scale,at,speed,anchor:a.anchor??null,
       rig:a.rig??null,spawn:a.spawn??null,doc:subDoc,actionsScheduled:[],resolvedMode:null
     }
@@ -108,7 +116,7 @@ export function compileScene(doc,{actorSolver}={}){
     const actor=actorMap.get(actorName)
     if(!actor)return fallback
     const base=actor.position
-    const local=actor.doc?.anchors?.[anchorName]??(anchorName==='impact'?[0,1.4,0]:anchorName==='ground'?[0,0,0]:[0,1.2,0])
+    const local=actor.doc?.anchors?.[anchorName]??(anchorName==='impact'?[0,1.4,0]:anchorName==='ground'||anchorName==='origin'?[0,0,0]:[0,1.2,0])
     return [base[0]+local[0]*actor.scale,base[1]+local[1]*actor.scale,base[2]+local[2]*actor.scale]
   }
 
@@ -240,7 +248,7 @@ export function compileScene(doc,{actorSolver}={}){
     events,
     linksFired,
     outcome,
-    shots:(doc.shots??[]).slice(),
+    shots:shots.slice(),
     fields:(doc.fields??[]).slice(),
     postFx:(doc.postFx??[]).slice(),
     curves:doc.curves??{},
@@ -258,16 +266,25 @@ export function instantiateScene(schedule,opts={}){
   if(stageCtrl?.group)root.add(stageCtrl.group)
 
   const rigActors=new Map()
+  const rigWindows=[]
   const actorInsts=[]
+  const staffFrames=new Map([['blk-charge-orb',[0,1,0]],['blk-shockwave-ring',[0,0,1]]])
+  const shaft=new T.Vector3(),hand=new T.Vector3()
+  function socketRotation(a,time,anchor,rotation){
+    const grip=resolveAnchorPoint(a.handRef,time)
+    if(!grip||!anchor)return rotation.identity()
+    shaft.fromArray(anchor).sub(hand.fromArray(grip)).normalize()
+    return rotation.setFromUnitVectors(a.localAxis,shaft)
+  }
   const spawnVisuals=[]
   const triggeredInsts=[]
-  const socketCache=new Map()
   const dynamicLights=[]
   const postState={whiteout:0,bloomSpike:0,exposureBoost:1,impactInk:0,fadeBlack:0,rush:0,impact:0}
   let curT=0
 
   // Helper so blocks (e.g. blk-ribbon-slash) can query live or historical actor sockets deterministically
-  const resolveAnchorPoint=(ref,tSample=curT)=>{
+  const resolveAnchorPoint=(ref,tSample=curT,depth=0)=>{
+    if(depth>actorInsts.length)return null
     if(!ref||typeof ref!=='string')return null
     const [actorName,socketName]=ref.split('.')
     if(actorName==='stage')return stageCtrl?.getAnchor?.(socketName,tSample)??[0,1.2,0]
@@ -275,14 +292,35 @@ export function instantiateScene(schedule,opts={}){
     if(rig)return rig.sampleSocket?rig.sampleSocket(socketName,tSample):rig.getSocket?.(socketName)??null
     const ai=actorInsts.find(x=>x.spec.as===actorName)
     if(!ai)return null
-    const local=ai.comp?.anchors?.[socketName]??[0,1.2,0]
-    const p=ai.spec.position
-    return [p[0]+local[0]*ai.spec.scale,p[1]+local[1]*ai.spec.scale,p[2]+local[2]*ai.spec.scale]
+    const local=ai.comp?.anchors?.[socketName]??(socketName==='origin'?[0,0,0]:[0,1.2,0])
+    // Sample the parent at the requested time even when the child is currently
+    // invisible. A previously rendered transform would make seeking order-dependent.
+    const parent=ai.spec.anchor?resolveAnchorPoint(ai.spec.anchor,tSample,depth+1):null
+    const p=parent??ai.spec.position
+    if(parent&&ai.localAxis){
+      const offset=new T.Vector3().fromArray(local).sub(ai.origin).multiplyScalar(ai.spec.scale)
+      const q=socketRotation(ai,tSample,parent,new T.Quaternion())
+      return offset.applyQuaternion(q).add(new T.Vector3().fromArray(parent)).toArray()
+    }
+    const v=new T.Vector3().fromArray(local).multiplyScalar(ai.spec.scale).applyQuaternion(ai.node.quaternion)
+    if(parent&&ai.offset)v.sub(ai.offset)
+    return [p[0]+v.x,p[1]+v.y,p[2]+v.z]
   }
   const anchorApi={
-    get:(ref)=>resolveAnchorPoint(ref,curT),
+    get:(ref)=>resolveAnchorPoint(ref,schedule.displayToSim(curT)),
     sample:(ref,tSample)=>resolveAnchorPoint(ref,tSample),
     set:()=>{}
+  }
+  const fieldCenter=(field,simTime)=>
+    (field.anchor&&resolveAnchorPoint(field.anchor,simTime))||field.position||[0,1.5,0]
+  // Sample the hand once per update. Released debris must keep its launch
+  // point even if the actor keeps moving or we seek straight past release.
+  const gravityField=schedule.fields.find(f=>f.type==='attractor'&&f.as===schedule.stage?.params?.gravityField)
+  const gravityWindow=gravityField?.at?.map(u=>schedule.displayToSim(u*schedule.duration))
+  function stageGravity(tSim){
+    if(!gravityWindow)return null
+    const [pullAt,releaseAt]=gravityWindow
+    return {pullAt,releaseAt,center:tSim<pullAt?null:fieldCenter(gravityField,Math.min(tSim,releaseAt))}
   }
   const fieldsApi=pos=>{
     const wind=[0,0],gravity=[0,-9.81,0],attractors=[],sphereColliders=[]
@@ -294,7 +332,7 @@ export function instantiateScene(schedule,opts={}){
       else if(f.type==='gravity'){gravity[1]=f.strength??-9.81}
       else if(f.type==='vortex'){vortex={position:f.position??[0,1.5,0],radius:f.radius??6,strength:f.strength??1,pos}}
       else if(f.type==='attractor'){
-        const c=f.position??[0,1.5,0],r=f.radius??6,dx=(pos?.[0]??0)-c[0],dy=(pos?.[1]??0)-c[1],dz=(pos?.[2]??0)-c[2]
+        const c=fieldCenter(f,schedule.displayToSim(curT)),r=f.radius??6,dx=(pos?.[0]??0)-c[0],dy=(pos?.[1]??0)-c[1],dz=(pos?.[2]??0)-c[2]
         const dist=Math.hypot(dx,dy,dz),q=clamp(1-dist/Math.max(0.01,r),0,1)
         const falloff=q*q*(3-2*q)/Math.sqrt(dist*dist+0.04*r*r)
         attractors.push({position:c,radius:r,strength:f.strength??1,falloff})
@@ -307,12 +345,15 @@ export function instantiateScene(schedule,opts={}){
   }
 
   for(const spec of schedule.actors){
-    if(spec.muted)continue
+    if(spec.muted&&!spec.supportOnly)continue
     if(spec.rig){
       const rig=opts.createActor?opts.createActor(spec,{...opts,duration:schedule.duration}):null
       if(rig){
         rigActors.set(spec.as,rig)
-        if(rig.group)root.add(rig.group)
+        if(rig.group){
+          root.add(rig.group)
+          rigWindows.push({group:rig.group,at:spec.at,visible:!spec.supportOnly&&rig.group.visible})
+        }
       }
       continue
     }
@@ -338,10 +379,22 @@ export function instantiateScene(schedule,opts={}){
       node.scale.setScalar(spec.scale)
       node.add(comp.group)
       root.add(node)
-      actorInsts.push({spec,node,comp})
+      // Some effects are authored above the floor. Align their declared local
+      // origin with the socket, including any actor rotation and scale.
+      const origin=spec.anchor&&spec.doc?.anchors?.origin
+      const offset=origin?new T.Vector3().fromArray(origin).multiplyScalar(spec.scale).applyQuaternion(node.quaternion):null
+      const axis=spec.anchor?.endsWith('.staff_orb')&&origin&&staffFrames.get(spec.doc.render?.kind)
+      actorInsts.push({spec,node,comp,offset,...(axis?{
+        localAxis:new T.Vector3().fromArray(axis),origin:new T.Vector3().fromArray(origin),
+        handRef:spec.anchor.split('.')[0]+'.hand_R'
+      }:{})})
     }
   }
 
+  const stageParams=schedule.stage?.params
+  const shaded=stageParams?.materialPass==='moonstone'
+  const finish=shaded||typeof stageParams?.classicActors==='boolean'
+    ?moonstone(shaded?stageCtrl:null,rigActors,stageParams.classicActors??true):null
   for(const ls of schedule.linkSpawns){
     const comp=createComposition(ls.doc,{...opts,anchors:anchorApi,fields:fieldsApi})
     const node=new T.Group()
@@ -363,6 +416,21 @@ export function instantiateScene(schedule,opts={}){
     postState.impact=Math.max(postState.impact,pf.impact??0)
   }
 
+  prepareCasts(schedule,rigActors,resolveAnchorPoint)
+
+  // Keep the entire socket graph alive. Muting the characters would silently
+  // detach beams and trails, especially when scrubbing backwards.
+  let isolated=null,focus=null
+  const stageVisible=stageCtrl?.group?.visible
+  function isolate(as){
+    const spec=as?schedule.actors.find(a=>!a.muted&&a.doc&&a.as===as):null
+    if(as&&!spec)throw Error('Unknown scene effect '+as)
+    isolated=spec
+    focus=spec?sceneFocus(spec,schedule,resolveAnchorPoint):null
+    if(stageCtrl?.group)stageCtrl.group.visible=stageVisible&&(!spec||Boolean(blockOf(spec.doc.render?.kind)?.previewSurface))
+    return spec?.at??null
+  }
+
   function update(tDisplay,wind=[0,0]){
     curT=Math.max(0,tDisplay)
     const tSim=schedule.displayToSim(curT)
@@ -372,27 +440,43 @@ export function instantiateScene(schedule,opts={}){
     postState.impactInk=0;postState.fadeBlack=0;postState.rush=0;postState.impact=0
 
     // 1. Update stage (pillar fracture, floor cracks, chandelier)
-    stageCtrl?.update?.(tSim,schedule.outcome,schedule.events)
-    for(const l of stageCtrl?.getLights?.()??[])dynamicLights.push(l)
+    stageCtrl?.update?.(tSim,schedule.outcome,schedule.events,stageGravity(tSim))
+    if(!isolated)for(const l of stageCtrl?.getLights?.()??[])dynamicLights.push(l)
 
     // 2. Update procedural actors first so sockets are live for attached blocks
-    for(const rig of rigActors.values())rig.update?.(tSim,schedule.duration)
+    const windMag=Math.min(1.6,Math.hypot(wind[0]||0,wind[1]||0)*0.45+0.35)
+    for(const rig of rigActors.values())rig.update?.(tSim,schedule.duration,windMag)
+    for(const {group,at,visible} of rigWindows){
+      group.visible=visible&&!isolated&&p>=at[0]-1e-6&&p<=at[1]+1e-6
+    }
 
     // 3. Update non-spawn actors
     for(const ai of actorInsts){
-      const {spec,node,comp}=ai
+      const {spec,node,comp,offset}=ai
       const [a0,a1]=spec.at
-      const inWin=p>=a0-1e-6&&p<=a1+1e-6
+      const inWin=!spec.supportOnly&&(!isolated||isolated===spec)&&p>=a0-1e-6&&p<=a1+1e-6
       node.visible=inWin
       if(!inWin)continue
       if(spec.anchor&&!spec.anchor.includes('..')){
         const pt=resolveAnchorPoint(spec.anchor,tSim)
-        if(pt)node.position.set(pt[0],pt[1],pt[2])
+        if(pt){
+          if(ai.localAxis){
+            socketRotation(ai,tSim,pt,node.quaternion)
+            offset.copy(ai.origin).multiplyScalar(spec.scale).applyQuaternion(node.quaternion)
+          }
+          node.position.fromArray(pt)
+          if(offset)node.position.sub(offset)
+        }
       }
       const winNorm=clamp((p-a0)/Math.max(1e-5,a1-a0),0,1)*spec.speed
       const localSec=(spec.doc?.loop?winNorm%1:clamp(winNorm,0,1))*comp.duration
-      comp.update(localSec,wind,{anchorRef:spec.anchor,tScene:tSim,outcome:schedule.outcome,schedule})
-      for(const l of comp.getLights?.()??[])dynamicLights.push(l)
+      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,outcome:schedule.outcome,schedule})
+      for(const l of comp.getLights?.()??[]){
+        if(offset&&l.position){
+          const pos=new T.Vector3().fromArray(l.position).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position)
+          dynamicLights.push({...l,position:pos.toArray()})
+        }else dynamicLights.push(l)
+      }
       mergeCompPost(comp.getPostFx?.())
     }
 
@@ -402,7 +486,7 @@ export function instantiateScene(schedule,opts={}){
       const winSec=Math.max(1e-5,(a1-a0)*schedule.duration)
       const tInWin=curT-a0*schedule.duration
       const {path:pt,node,comp}=sv
-      const active=tInWin>=pt.delay&&tInWin<=pt.hit+0.45&&p<=a1+0.05
+      const active=(!isolated||isolated===sv.spec)&&tInWin>=pt.delay&&tInWin<=pt.hit+0.45&&p<=a1+0.05
       node.visible=active
       if(!active)continue
       const uFlight=clamp((tInWin-pt.launch)/Math.max(1e-5,pt.hit-pt.launch),0,1)
@@ -417,7 +501,7 @@ export function instantiateScene(schedule,opts={}){
     // 5. Update link-triggered effects (e.g. barrier.break shatter & sparks)
     for(const tr of triggeredInsts){
       const age=curT-tr.tStart
-      const active=age>=0&&age<=tr.duration
+      const active=!isolated&&age>=0&&age<=tr.duration
       tr.node.visible=active
       if(!active)continue
       tr.comp.update(age,wind,{tScene:tSim})
@@ -425,7 +509,9 @@ export function instantiateScene(schedule,opts={}){
       mergeCompPost(tr.comp.getPostFx?.())
     }
 
+    finish?.update(tSim)
     // 6. Scene postFx keyframes
+    if(isolated)return
     for(const pf of schedule.postFx){
       if(p>=pf.at[0]&&p<=pf.at[1]){
         const u=clamp((p-pf.at[0])/Math.max(1e-5,pf.at[1]-pf.at[0]),0,1)
@@ -466,6 +552,17 @@ export function instantiateScene(schedule,opts={}){
     return res
   }
 
+  function resolveShotEye(anchorSpec,offsetVec,tQ){
+    if(!anchorSpec||typeof anchorSpec!=='string')return offsetVec.slice()
+    const [actorName,socketName]=anchorSpec.split('.')
+    const tSim=schedule.displayToSim(tQ)
+    const rig=rigActors.get(actorName)
+    if(rig?.sampleSocketOffset)return rig.sampleSocketOffset(socketName,offsetVec,tSim)
+    const base=resolveAnchorPoint(anchorSpec,tSim)
+    if(base)return [base[0]+offsetVec[0],base[1]+offsetVec[1],base[2]+offsetVec[2]]
+    return offsetVec.slice()
+  }
+
   function evalShotPose(shot,p,tSample){
     const u=clamp((p-shot.at[0])/Math.max(1e-5,shot.at[1]-shot.at[0]),0,1)
     const e=easeOf(shot.ease||'smoother',u)
@@ -481,6 +578,14 @@ export function instantiateScene(schedule,opts={}){
       const y0=shot.eye?.[1]??(aim[1]+1.2)
       const y1=shot.eyeTo?.[1]??(y0+elevOff)
       eye=[aim[0]+Math.sin(ang)*rad,y0+(y1-y0)*e,aim[2]+Math.cos(ang)*rad]
+    }else if(shot.eyeAnchor){
+      const eyeA=resolveShotEye(shot.eyeAnchor,shot.eye,tSample)
+      if(shot.eyeTo){
+        const eyeB=resolveShotEye(shot.eyeToAnchor??shot.eyeAnchor,shot.eyeTo,tSample)
+        eye=vecLerp(eyeA,eyeB,e)
+      }else{
+        eye=eyeA
+      }
     }else if(shot.eyeTo){
       eye=vecLerp(shot.eye,shot.eyeTo,e)
     }else if(shot.dolly){
@@ -496,6 +601,7 @@ export function instantiateScene(schedule,opts={}){
   }
 
   function getCamera(tDisplay=curT){
+    if(focus)return focus
     if(!schedule.shots.length)return null
     const p=clamp(tDisplay/Math.max(1e-5,schedule.duration),0,1)
     let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]&&p<=s.at[1])
@@ -542,8 +648,10 @@ export function instantiateScene(schedule,opts={}){
     get events(){return schedule.events},
     get outcome(){return schedule.outcome},
     anchors:anchorApi,
+    get classicActors(){return finish?.classic},
+    setClassicActors(classic){finish?.setClassic(classic)},
     update,
-    getCamera,
+    getCamera,isolate,
     getLights:()=>dynamicLights.slice(0,6),
     getPostFx:()=>({...postState}),
     getDiagnostics:()=>({
@@ -564,6 +672,7 @@ export function instantiateScene(schedule,opts={}){
       for(const a of actorInsts)a.comp.setDistance(d)
     },
     dispose(){
+      finish?.setClassic(true)
       stageCtrl?.dispose?.()
       for(const r of rigActors.values())r.dispose?.()
       for(const a of actorInsts)a.comp.dispose()

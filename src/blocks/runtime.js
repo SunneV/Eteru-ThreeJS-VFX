@@ -1,6 +1,7 @@
-// Runtime composition root for all 40 native VFX blocks.
+// Runtime composition root for native VFX blocks.
 import './index.js'
 import './combat.js'
+import './barrage.js'
 import './beams.js'
 import './barriers.js'
 import './elements.js'

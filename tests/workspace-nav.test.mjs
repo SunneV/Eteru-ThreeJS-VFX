@@ -1,0 +1,53 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {parseHTML} from 'linkedom'
+import {workspaceNav,sceneLooks} from '../src/ui/workspaceNav.js'
+import {createSceneCatalog} from '../src/ui/sceneCatalog.js'
+import {looks} from '../src/engine/looks.js'
+import {SCENES} from '../src/catalog/scenes.js'
+
+test('Workspace navigation keeps Library and Random in the same order with one active tab',()=>{
+  for(const key of ['effects','context','scenes']){
+    const {document}=parseHTML(workspaceNav(key))
+    assert.deepEqual([...document.querySelectorAll('.wsTabs [data-act^="switch:"]')].map(b=>b.textContent),['VFX','Combat','Scenes'])
+    assert.equal(document.querySelectorAll('[aria-current]').length,1)
+    assert.equal(document.querySelector('[aria-current]').dataset.act,'switch:'+key)
+    assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru ThreeJS VFX/)
+    const [library,random]=document.querySelectorAll('.wsLibrary>button')
+    assert.match(library.title,/library \(K\)/)
+    assert.match(random.title,/Random .* \(L\)/)
+    assert.equal(library.dataset.act??library.dataset.battle,key==='scenes'?'scenes':'catalog')
+    assert.equal(random.dataset.act??random.dataset.battle,key==='context'?'roll':'random')
+  }
+  const {document}=parseHTML(sceneLooks())
+  assert.deepEqual([...document.querySelectorAll('[data-scene-look]')].map(b=>b.dataset.sceneLook),Object.keys(looks))
+})
+
+test('Scene search, saved entries and random playback use the same filtered results',()=>{
+  const {document,Event}=parseHTML('<main></main>')
+  const dialog=document.querySelector('main'),first=SCENES[0],second=SCENES[1]
+  let played=null
+  const scene=createSceneCatalog({dialog,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html},
+    play:id=>{played=id},current:()=>first.id,getFavorites:()=>new Set([second.id])})
+  scene.open()
+  const input=dialog.querySelector('#scQuery')
+  input.value='cathedral'
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+  assert.equal(dialog.querySelector('#scQuery'),input)
+  assert.equal(dialog.querySelectorAll('.scListCard').length,1)
+  scene.action('scSaved')
+  assert.ok(dialog.querySelector('[data-act="scRandom"]').disabled)
+  scene.action('scRandom')
+  assert.equal(played,null)
+  scene.action('scReset')
+  assert.equal(input.value,'')
+  scene.action('scSaved')
+  scene.action('scRandom')
+  assert.equal(played,second.id)
+  scene.action('scSelect',second.id)
+  assert.equal(dialog.querySelectorAll('.scChapterCard').length,second.chapters.length)
+  scene.open()
+  assert.equal(dialog.querySelectorAll('.scChapterCard').length,0)
+  scene.random()
+  assert.notEqual(played,first.id)
+})

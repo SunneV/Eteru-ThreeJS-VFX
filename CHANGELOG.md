@@ -2,7 +2,19 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
-## [2026.12.6] - 2026-12-18 (Meadow Aqueduct Duel, Zero-Lag Prewarm & 2-Pane Choreography Catalog)
+## [2026.12.7] - 2026-12-19 · Combat & Scenes
+
+This public release includes the two development milestones below and the following changes since v2026.12.4.
+
+- Switch between VFX, Combat and Scenes from the same toolbar. Each workspace has its own library and random playback.
+- Build attacks from nine types, 33 variants and eleven editable fight plans. Set targets, movement, defense, power and impact independently, then choose the effect and palette.
+- Trace a blade through a three-hit combo, break a group barrier or follow a beam as it ricochets. Inspect casts, contacts and knockback on the timeline.
+- Play two complete duels in a cathedral and a meadow. Switch cameras, jump to an act and inspect scene effects.
+- Save full fights and A–B selections as animated GIFs from the active camera. Export keeps the document and restores the editor framing.
+- Explore the eight-layer Heart of the Eclipse composition and use the local MCP tools to edit and preview documents.
+- Updated Three.js to r187. The offline download now includes the split browser build and launch scripts for a local server.
+
+## [2026.12.6] - 2026-12-18 (Development milestone · Meadow Aqueduct Duel and shader prewarming)
 
 ### Added
 - **Meadow Aqueduct Duel (`scenes/meadow-aqueduct-duel.scene.json`)**: Full `62.4s` 12-Act / 29-beat choreography (`Aw_oCuXGMLYwnisp.mp4`) featuring `ivory_mage` (`archmage_ivory` w/ red earrings, crimson shoulder gems, striped tunic, brown boots, ribboned `crescent_staff`) vs `dusk_mage` (`archmage_dusk` w/ white butterfly hairclip, cream jabot, violet grip-wrapped `crystal_staff`).
@@ -14,7 +26,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Upgraded `archmage-gothic-duel.scene.json` with `hallScale: 2.5` Moonlit Cathedral and flagship `key:*` pack layers, and fixed catalog preset palette preservation in `src/core/compose.js`.
 - Fixed petal vertex clamping in `blk-butterfly-flower` (`NaN` prevention), large outdoor `fogScale` handling, and dark-theme card heading contrast (`var(--ink)` on `.scHeroBody h3`).
 
-## [2026.12.5] - 2026-12-18 (`vfx-100k`, Dedicated Scene Catalog & Archmage Duel 1:1)
+## [2026.12.5] - 2026-12-18 (Development milestone · Scene catalog and Archmage Gothic Duel)
 
 ### Added
 - **Dedicated Scene Catalog (`scenes/`, `src/catalog/scenes.js`, `src/ui/sceneCatalog.js`)**: Separated curated scenes from the 4,812 individual effect presets (`Scenes` button / `Shift+S` / `?scene=archmage-gothic-duel`) featuring the 13-Act chapter jump grid for **Archmage Gothic Duel** (`44.0s`, 32 smooth camera shots, 100% live socket-bound choreography inside Moonlit Gothic Cathedral).

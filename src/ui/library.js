@@ -1,6 +1,10 @@
+import {libraryGroups} from './libraryGroups.js'
 import {controlsOf} from '../core/registry.js'
 import {isStudy} from '../catalog/restored.js'
-import {byId,categoryKeyOf,categoryKeys,durationFor,legacyCategory} from '../catalog/collection.js'
+import {contextTags} from '../catalog/contextFilters.js'
+import {EQUIPMENT_LABELS} from '../catalog/compatibility.js'
+import {equipmentIcon} from './equipment.js'
+import {byId,categoryKeys,durationFor,legacyCategory} from '../catalog/collection.js'
 import {breakdownOf,buildLibraryGraph} from '../catalog/breakdown.js'
 import {references,collectionThemes,techniques,techniqueKeys,variations,filters,queryCards,cards,groupKey,isNew,sourceFor,cardCount,playback} from '../catalog/groups.js'
 import {ARCHETYPE_LABELS,ARCHETYPES,ROLE_LABELS,ROLES,TYPE_LABELS,TYPES,legacyCategoryTaxonomy,taxonomyOf} from '../catalog/taxonomy.js'
@@ -29,17 +33,10 @@ const archetypeArt={
   'lightning-arc':'bolt','fire-plume':'fire','water-fluid':'drop','debris-fracture':'layers',
   'aura-trail':'wand','weather-sky':'wind'
 }
-const nav=[
-  ['Browse',[
-    ['all','All','grid'],
-    ['featured','Featured','film'],['new','New','plus'],['restored','Before & after','image'],
-    ['favorites','Favorites','star'],['recent','Recent','restart']
-  ]],
-  ['Collections',[
-    ['collections','Themed series','wand'],['combined','Combinations','layers'],
-    ...releases
-  ]],
-  ['Archetypes',ARCHETYPES.map(k=>['arch~'+k,ARCHETYPE_LABELS[k],archetypeArt[k]||'grid'])]
+const quickLinks=[['all','All effects','grid'],['favorites','Favorites','star'],['recent','Recent','restart']]
+const collectionsNav=[
+  ['featured','Featured','film'],['new','New','plus'],['restored','Before & after','image'],
+  ['collections','Themed series','wand'],['combined','Combinations','layers']
 ]
 const legacyShortcuts=[
   ['bastion','Barriers','shield'],['volley','Projectiles','sword'],
@@ -48,7 +45,7 @@ const legacyShortcuts=[
   ['electric','Electricity','bolt'],['classic','Originals']
 ]
 const emblems=Object.fromEntries([...releases,...elementalPacks,...[['collections','','wand'],['combined','','layers'],['bastion','','shield'],['volley','','sword'],['fluids','','drop'],['fire','','fire'],['electric','','bolt']]].map(([key,,art])=>[key,art]))
-const branchLabels=new Map([...nav.flatMap(([,rows])=>rows),...legacyShortcuts].map(([key,label])=>[key,label]))
+const branchLabels=new Map([...quickLinks,...collectionsNav,...releases,...legacyShortcuts].map(([key,label])=>[key,label]))
 const branches={
   collections,
   new:[...elementalPacks,...releases],
@@ -74,15 +71,32 @@ const byLabel=(a,b)=>String(a[1]).localeCompare(String(b[1]),'en')
 // Encapsulated thumbnail lookup powered by thumbs.js (baked featured + on-demand IDB).
 const preview=stillFor
 
-const GRAPH_AUTO_GROUPS=new Set(['bolide','judgment','siege','conflux','fracture','electric','aureole','current','kiln'])
+const GRAPH_PACKS=new Set(['bolide','judgment','siege','conflux','fracture','electric','aureole','current','kiln'])
 
 export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   const collapsed=new Set()
-  const openFamilies=new Set(['__root__'])
+  const {groups,byKey,matches,groupNamed,sectionOf}=libraryGroups()
+  const presetCount=sourceFor('all').length
+  let scope=null
+  const exactId=()=>/^#?\d+$/.test(search.trim())
+  const scoped=rows=>scope&&!exactId()?rows.filter(e=>matches(e,scope)):rows
+  function findResults({fav,recent,state}){
+    const hits=scoped(queryCards(browse,search,fav,recent,state.style))
+    const named=search.trim()&&groupNamed(search)
+    if(!named)return hits
+    const seen=new Set(hits.map(groupKey))
+    for(const e of scoped(queryCards(browse,'',fav,recent,state.style))){
+      if(matches(e,named)&&!seen.has(groupKey(e)))hits.push(e)
+    }
+    return hits
+  }
+  const openFamilies=new Set()
   const openParts=new Set()
-  const openVars=new Set()
+  const openVars=new Map()
+  const variantLimits=new Map()
   const focusedByFamily=new Map()
-  let lastResults=[],layout='auto',viewMode='list',viewManual=false,graphLimit=36,pool=[],shelfDetaches=[],activeIdx=-1
+  let pinnedFamily=null,activeSearch=null
+  let lastResults=[],layout='auto',viewMode='list',graphLimit=36,pool=[],shelfDetaches=[],activeIdx=-1
   let search='',browse=filters(),expanded=false,order='all',shelfOffset=0,navOffset=0
   let paintRaf=0,boundMatching=null,boundState=null,boundFav=null,boundSpan=null
   const $=q=>dialog.querySelector(q)
@@ -125,42 +139,59 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   }
 
   function navigation(fav,recent){
-    const label='Axes & Shelves'
+    const activeKey=scope?.parent?.key??scope?.key??(browse.archetype!=='all'&&browse.group==='all'?'arch~'+browse.archetype:browse.group)
+    const sceneLink=btn('sceneEffects',icon('film')+'<span>Scene effects</span>','Browse effects from scenes','sideItem')
     let menu='',selector=''
-    for(const [section,rows] of nav){
-      if(menu)menu+='<p class="eyebrow">'+esc(section)+'</p>'
-      selector+='<optgroup label="'+esc(section)+'">'
-      for(const [key,title,symbol] of rows){
-        const isArch=key.startsWith('arch~')
-        const archKey=isArch?key.slice(5):null
-        const active=isArch?browse.archetype===archKey&&browse.group==='all':key===browse.group&&browse.archetype==='all'
-        const n=isArch?(archCounts.get(archKey)||0):cardCount(key,fav,recent)
-        const marker=!symbol?'':key==='collections'||key==='combined'||emblems[key]?engraving(symbol):icon(symbol)
-        const text=marker+'<span>'+esc(title)+'</span><small>'+n+'</small>'
-        menu+=btn('browse:'+key,text,title,'sideItem','data-section="'+key+'" aria-pressed="'+active+'"')
-        selector+='<option value="'+key+'" '+(active?'selected':'')+'>'+esc(title)+' · '+n+'</option>'
+    const section=(title,rows,fold=false)=>{
+      let buttons='',open=false
+      selector+='<optgroup label="'+esc(title)+'">'
+      for(const [key,name,symbol] of rows){
+        const active=key===activeKey
+        open||=active
+        const n=byKey.get(key)?.count??(key.startsWith('arch~')?archCounts.get(key.slice(5))||0:cardCount(key,fav,recent))
+        const marker=!symbol?'':['sword','shield','drop','wand','portal','sun','bolt','fire'].includes(symbol)?engraving(symbol):icon(symbol)
+        const text=marker+'<span>'+esc(name)+'</span><small>'+n+'</small>'
+        buttons+=btn('browse:'+key,text,name+' · '+n+' families','sideItem','data-section="'+key+'" aria-pressed="'+active+'"')
+        selector+='<option value="'+key+'" '+(active?'selected':'')+'>'+esc(name)+' · '+n+'</option>'
       }
       selector+='</optgroup>'
+      if(fold)return '<details class="legacyNav"'+(open?' open':'')+'><summary>'+icon('chevron')+esc(title)+'</summary>'+buttons+'</details>'
+      return buttons
     }
-    const legacyMenu=legacyShortcuts.map(([key,title,symbol])=>{
-      const active=key===browse.group,n=cardCount(key,fav,recent)
-      const marker=!symbol?'':emblems[key]?engraving(symbol):icon(symbol)
-      return btn('browse:'+key,marker+'<span>'+esc(title)+'</span><small>'+n+'</small>',title,'sideItem','data-section="'+key+'" aria-pressed="'+active+'"')
-    }).join('')
-    const legacyOpen=legacyShortcuts.some(([key])=>key===browse.group)?' open':''
-    return '<nav class="sections" aria-label="'+label+'">'+menu+
-      '<details class="legacyNav"'+legacyOpen+'><summary class="eyebrow">'+icon('chevron')+'Pack shortcuts</summary>'+legacyMenu+'</details></nav>'+
-      '<label class="familyPicker">'+label+'<select data-browse="group">'+selector+'</select></label>'
+    menu+=section('Library',quickLinks)+sceneLink
+    menu+='<p class="eyebrow">By use</p>'+section('By use',groups.map(g=>[g.key,g.title,g.icon]))
+    menu+=section('Collections',collectionsNav,true)
+    menu+=section('Effect packs',[...releases,...legacyShortcuts],true)
+    menu+=section('By appearance',ARCHETYPES.map(k=>['arch~'+k,ARCHETYPE_LABELS[k],archetypeArt[k]]),true)
+    return '<nav class="sections" aria-label="Effect groups">'+menu+'</nav>'+
+      '<div class="familyPicker"><select aria-label="Effect group" data-browse="group">'+selector+'</select>'+sceneLink+'</div>'
+  }
+
+  function groupTrail(){
+    const parent=scope?.parent??scope
+    const back=parent&&parent!==scope?parent.key:'all'
+    const appearance=browse.group==='all'&&ARCHETYPE_LABELS[browse.archetype]
+    const title=parent?.title??(appearance||branchLabels.get(browse.group)||browse.group)
+    const atHome=!scope&&browse.group==='all'&&!appearance
+    const trail=atHome?'<b>All effects</b>':btn('browse:'+back,icon('left')+(back==='all'?'All effects':esc(parent.title)),'Back to '+(back==='all'?'all effects':parent.title),'libraryBack')+
+      '<b>'+esc(scope?.title??title)+'</b>'
+    const choices=parent?parent.children.filter(c=>c.count).map(c=>btn('browse:'+c.key,esc(c.title)+'<small>'+c.count+'</small>',
+      c.title+' · '+c.count+' families','useChoice','aria-pressed="'+(scope===c)+'"')).join(''):''
+    return '<div class="libTrail">'+trail+'<span class="libInventory"></span></div>'+
+      (choices?'<div class="useChoices" role="group" aria-label="'+esc(parent.title)+' subgroups">'+choices+'</div>':'')
   }
 
   function searchLine(){
     const active=allFacetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
-    const input='<label class="search">'+icon('search')+'<input autocomplete="off" type="search" class="inp" id="query" aria-label="Search" placeholder="Name, facet, tag or #ID (/)" value="'+esc(search)+'"></label>'
+    const input='<label class="search">'+icon('search')+'<input autocomplete="off" type="search" class="inp" id="query" aria-label="Search" placeholder="Search by name, tag or #ID (/)" value="'+esc(search)+'"></label>'
     const isGraph=viewMode==='graph'
     return '<div class="searchrow">'+input+
-      btn('libView:toggle',icon('layers')+'<span>'+(isGraph?'List':'Graph')+'</span>','Component Graph Tree view',isGraph?'action activeView':'action','id="libViewBtn" aria-pressed="'+isGraph+'"')+
+      '<div class="libViews" role="group" aria-label="Library view">'+
+        btn('libView:list','List','Browse individual effects','action','id="libListBtn" aria-pressed="'+!isGraph+'"')+
+        btn('libView:graph','Graph','Explore families, variants and layers','action','id="libViewBtn" aria-pressed="'+isGraph+'"')+
+      '</div>'+
       btn('stills',icon('image')+'3D stills','3D stills (G)','action galleryOpener')+
-      btn('filters',icon('grid')+'<span>More</span><b class="facetCount">'+(active||'')+'</b>','More filters','action','aria-expanded="'+expanded+'"')+
+      btn('filters',icon('grid')+'<span>Filters</span><b class="facetCount">'+(active||'')+'</b>','Filter and sort effects','action','aria-controls="libraryFilters" aria-expanded="'+expanded+'"')+
       btn('clearFilters',icon('restart'),'Clear filters','action')+'</div>'
   }
 
@@ -190,7 +221,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const options=key=>unique(rows.map(e=>e[key]).filter(k=>k!=null))
     const cats=options('cat'),counts=options('count'),cols=unique(rows.map(e=>e.inspiration).filter(Boolean))
     const sorts=[['name','Name A–Z'],['id','ID number'],['short','Shortest first'],['long','Longest first']]
-    return '<div class="facetRow" '+(expanded?'':'hidden')+'>'+
+    return '<div class="facetRow">'+
       (cols.length>1?dropdown('collection','All collections',cols.map(k=>[k,k]).sort(byLabel)):'')+
       (cats.length>1?dropdown('cat','Legacy category',cats.map(k=>[k,category(k)]).sort(byLabel)):'')+
       (counts.length?dropdown('count','Missiles',[['any','Any volley'],...counts.sort(byNumber).map(n=>[n,'× '+n])]):'')+
@@ -217,9 +248,11 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   }
 
   function catalog(focus=true){
-    const {fav,recent}=getCurrent(),rows=sourceFor(browse.group,fav,recent)
+    const {fav,recent}=getCurrent(),raw=sourceFor(browse.group,fav,recent)
+    const rows=scope?raw.filter(e=>matches(e,scope)):raw
     const body='<div class="catalogWrap">'+navigation(fav,recent)+'<div class="catalogMain">'+
-      searchLine()+axesBar(rows)+facets(rows)+playbackLine(rows)+collectionControls(rows)+
+      searchLine()+'<div id="libraryFilters"'+(expanded?'':' hidden')+'>'+axesBar(rows)+facets(rows)+'</div>'+
+      groupTrail()+playbackLine(rows)+collectionControls(rows)+
       '<div class="results" tabindex="0" aria-label="Effects"></div></div></div>'
     showModal('catalog','Effect library <small class="version">'+version+'</small>','book',body)
     results()
@@ -232,11 +265,14 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
 
   function thumbnail(e){
     const src=preview(e)
-    return src?'<img loading="lazy" decoding="async" class="thumb" src="'+src+'" alt=""/>':
-      '<span class="thumb mark" style="--color0:'+e.colors[0]+';--color1:'+e.colors[1]+';--color2:'+e.colors[2]+'">'+engraving(emblems[e.kind]||artFor(e))+'</span>'
+    if(src)return '<img loading="lazy" decoding="async" class="thumb" src="'+src+'" alt=""/>'
+    const tags=contextTags(e)
+    const gear=['melee','archery','guard','throw'].includes(tags.action)
+    const fallback=gear?equipmentIcon(tags.weapon):engraving(emblems[e.kind]||artFor(e))
+    return '<span class="thumb mark" style="--color0:'+e.colors[0]+';--color1:'+e.colors[1]+';--color2:'+e.colors[2]+'">'+fallback+'</span>'
   }
   function showShelves(){
-    if(browse.group!=='collections'||browse.series!=='all'||/^#?\d+$/.test(search.trim()))return false
+    if(viewMode==='graph'||browse.group!=='collections'||browse.series!=='all'||/^#?\d+$/.test(search.trim()))return false
     return layout==='series'||layout==='auto'&&!search.trim()&&browse.mode==='all'&&order==='all'&&allFacetKeys.every(k=>browse[k]==='all')
   }
 
@@ -279,35 +315,43 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   }
   function cardInner(e,fav,span){
     const [title,desc]=names(e),cluster=variations(e),many=cluster.length>1
-    const short=many?title.split(' · ')[0].replace(/ ×\d+$/,''):title
+    const short=many&&!exactId()?title.split(' · ')[0].replace(/ ×\d+$/,''):title
     const stamp=isNew(e)?'<span class="fresh">NEW</span>':''
     const t=taxonomyOf(e)
     const bd=breakdownOf(e)
-    const variants=controlsOf(e).count?'1–24 shots':many?cluster.length+' var.':''
+    const variants=controlsOf(e).count?'1–24 shots':''
     const impact=Number.isFinite(e.cine?.hit)&&(!isStudy(e)||e.contacts?.length)?'<span class="cueAt">'+icon('focus')+'Impact '+timecode(span*e.cine.hit)+'</span>':''
-    const parent=e.influence||t.collection
-    const partPill='<span class="partPill" data-expand-graph="'+e.id+'" title="Expand '+bd.components.length+' sub-effects in Component Graph">⑂ '+bd.components.length+' parts</span>'
+    const part=sectionOf(e)
+    const parent=part?.title??e.influence??t.collection
+    const partPill='<span class="partPill" data-expand-graph="'+e.id+'" title="Expand '+bd.components.length+' sub-effects in Component Graph">'+icon('layers')+(many?cluster.length+' variants · ':'')+bd.components.length+' layers</span>'
     const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+partPill+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'
     const hues='<span class="hues">'+e.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'
-    const time='<span class="dataLine">'+icon(e.loop?'repeat':'play')+esc(t.summary)+(variants?' · '+variants:'')+impact+hues+'</span>'
+    const tags=contextTags(e)
+    const tool=tags.weapon!=='none'?EQUIPMENT_LABELS[tags.weapon]:null
+    const line=[tool,t.element,playback(e)==='still'?'Static':span.toFixed(1)+'s',e.loop?'Loop':'',variants]
+    const time='<span class="dataLine">'+icon(e.loop?'repeat':'play')+esc(line.filter(Boolean).join(' · '))+impact+hues+'</span>'
     const entry='<span class="entry">'+meta+'<b>'+esc(short)+'</b><span class="small brief">'+esc(desc)+'</span>'+time+'</span>'
-    return {html:thumbnail(e)+entry,tip:title+' · '+desc+' · '+t.summary}
+    return {html:thumbnail(e)+entry,tip:title+' · '+desc+' · '+(e.influence||t.collection)+' · '+t.summary}
   }
 
   function renderPartNodes(presetId,components,palette){
+    const preset=byId.get(presetId)
+    const duration=durationFor({...preset,style:getCurrent().state.style})/(preset.energy||1)
     return '<div class="graphPartList">'+components.map(part=>{
       const partKey=presetId+':'+part.partId
       const isOpen=openParts.has(partKey)
-      const leftPct=(part.timing[0]*100).toFixed(0)
-      const widthPct=Math.max(8,((part.timing[1]-part.timing[0])*100)).toFixed(0)
-      const paramEntries=Object.entries(part.params||{}).slice(0,8)
+      const [start,end]=part.timing.map(t=>Math.max(0,Math.min(1,t)))
+      const leftPct=(start*100).toFixed(2)
+      const widthPct=((end-start)*100).toFixed(2)
+      const time=(start*duration).toFixed(2)+'–'+(end*duration).toFixed(2)+'s'
+      const paramEntries=Object.entries(part.params||{})
       const detail=!isOpen?'':
         '<div class="graphPartDetail">'+
           '<p class="graphPartDesc">'+esc(part.description)+'</p>'+
           (paramEntries.length?'<div class="graphParamChips">'+paramEntries.map(([pk,pv])=>'<span><b>'+esc(pk)+':</b> '+esc(String(pv))+'</span>').join('')+'</div>':'')+
           '<div class="graphPartFoot">'+
             '<span class="hues">'+palette.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'+
-            btn('inspectPart:'+presetId+':'+part.partId,icon('play')+'Inspect Sub-Effect Solo in 3D','Preview only this component in 3D','action green')+
+            '<span>'+time+' · '+esc(part.blockId||'Layer')+'</span>'+
           '</div>'+
         '</div>'
       return '<div class="graphPartWrap'+(isOpen?' open':'')+'">'+
@@ -315,11 +359,11 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
         '<div class="graphPartCard" data-role="'+esc(part.role)+'">'+
           '<button type="button" class="graphPartMain" data-act="libExpandPart:'+esc(partKey)+'" aria-expanded="'+isOpen+'">'+
             '<span class="graphRoleTag">'+esc(part.role)+'</span>'+
-            '<span class="graphPartText"><b>'+esc(part.label)+'</b>'+(part.blockId?'<code>'+esc(part.blockId)+'</code>':'<code>layer</code>')+'</span>'+
-            '<span class="graphTimingTrack" title="Active phase window '+(part.timing[0]*100).toFixed(0)+'%–'+(part.timing[1]*100).toFixed(0)+'%"><i style="left:'+leftPct+'%;width:'+widthPct+'%"></i></span>'+
+            '<span class="graphPartText"><b>'+esc(part.label)+'</b></span>'+
+            '<span class="graphPhase">'+time+'<span class="graphTimingTrack"><i style="left:'+leftPct+'%;width:'+widthPct+'%"></i></span></span>'+
             icon('chevron')+
           '</button>'+
-          btn('inspectPart:'+presetId+':'+part.partId,icon('eye')+'<span>Solo</span>','Preview only '+part.label+' in 3D','seg graphSoloBtn')+
+          btn('inspectPart:'+presetId+':'+part.partId,icon('eye')+'<span>Solo</span>','Preview only '+part.label+' in 3D','seg graphSoloBtn','aria-label="Solo '+esc(part.label)+'"')+
         '</div>'+detail+
       '</div>'
     }).join('')+'</div>'
@@ -327,72 +371,66 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
 
   function renderGraphView(matching,state,fav){
     const graph=buildLibraryGraph(matching)
-    const root=graph.systemRoot
-    let rootHtml=''
-    if(root){
-      const rootOpen=openFamilies.has('__root__')
-      const repId=focusedByFamily.get('__root__')??root.rep.id
-      const rep=byId.get(repId)??root.rep
-      const bd=breakdownOf(rep)
-      rootHtml='<section class="graphSystemRoot" aria-label="Shared System Architecture">'+
-        '<div class="graphRootHead">'+
-          '<div class="graphRootInfo"><span class="graphRootKicker">Unified System Architecture · '+esc(root.kind)+'</span>'+
-          '<strong>'+esc(root.title)+'</strong><small>'+esc(root.summary)+'</small></div>'+
-          '<div class="graphRootActions">'+
-            btn('id:'+rep.id,icon('play')+'Preview #'+rep.id,'Preview representative preset in 3D','action')+
-            btn('libExpandFam:__root__',icon('chevron')+(rootOpen?'Hide Anatomy':'Show '+bd.components.length+' Sub-Effects'),'Toggle system anatomy graph','seg','aria-expanded="'+rootOpen+'"')+
-          '</div>'+
-        '</div>'+
-        (rootOpen?'<div class="graphRootBody"><p class="graphBranchHead">Shared Component Pipeline (driving #'+rep.id+' '+esc(names(rep)[0])+') — click <b>Solo</b> on any part to view alone in 3D:</p>'+renderPartNodes(rep.id,bd.components,rep.colors)+'</div>':'')+
-      '</section>'
-    }
+    const total=graph.families.length
+    if(exactId()&&search!==activeSearch&&total===1)focusedByFamily.set(graph.families[0].key,matching[0].id)
+    activeSearch=search
+    const rootHtml='<div class="graphSystemRoot">'+
+      '<strong>'+esc(graph.systemRoot?.title||'Results by family')+'</strong>'+
+      '<span>'+total+' '+(total===1?'group':'groups')+'</span>'+
+      '<small>Family '+icon('right')+' Variant '+icon('right')+' Layers</small></div>'
 
+    // Opening a deep search result should not mount thousands of preceding cards.
+    const pin=graph.families.findIndex(f=>f.key===pinnedFamily)
+    if(pin>0)graph.families.unshift(...graph.families.splice(pin,1))
     const shown=graph.families.slice(0,graphLimit)
     const famHtml=shown.map(fam=>{
       const isOpen=openFamilies.has(fam.key)
       const isCur=fam.variants.some(v=>v.id===state.id)
       const focusId=focusedByFamily.get(fam.key)
-      const activePreset=(focusId&&byId.get(focusId))||fam.rep
+      const activePreset=fam.variants.find(v=>v.id===focusId)??fam.variants.find(v=>v.id===state.id)??fam.rep
       const activeBd=breakdownOf(activePreset)
-      const varsOpen=openVars.has(fam.key)||fam.variants.length<=6
-      const varCards=!isOpen?'':
+      const varsOpen=openVars.get(fam.key)??true
+      const limit=variantLimits.get(fam.key)??12
+      const visible=fam.variants.slice(0,limit)
+      if(!visible.includes(activePreset))visible[visible.length-1]=activePreset
+      const varCards=!isOpen||fam.variants.length<2?'':
         '<div class="graphBranch">'+
           '<button type="button" class="graphBranchToggle" data-act="libExpandVars:'+esc(fam.key)+'" aria-expanded="'+varsOpen+'">'+
-            icon('chevron')+'<b>Variants in family ('+fam.variants.length+')</b><small>'+(varsOpen?'Collapse variants':'Show all '+fam.variants.length+' variants')+'</small>'+
+            icon('chevron')+'<b>Variants ('+fam.variants.length+')</b><small>#'+activePreset.id+'</small>'+
           '</button>'+
-          (varsOpen?'<div class="graphVarGrid">'+fam.variants.slice(0,48).map(v=>{
+          (varsOpen?'<div class="graphVarGrid">'+visible.map(v=>{
             const [vt]=names(v)
             const cur=v.id===activePreset.id
             return '<div class="graphVarChip'+(cur?' isFocus':'')+(v.id===state.id?' current':'')+'">'+
-              '<button type="button" class="graphVarPlay" data-act="id:'+v.id+'" title="Open #'+v.id+' in 3D">'+
+              '<button type="button" class="graphVarSelect" aria-pressed="'+cur+'" data-act="libFocus:'+esc(fam.key)+':'+v.id+'" title="Inspect #'+v.id+' · '+esc(vt)+'">'+
                 '<span class="graphVarId">#'+v.id+'</span><b>'+esc(vt)+'</b>'+
                 '<span class="hues">'+v.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'+
               '</button>'+
-              btn('libFocus:'+fam.key+':'+v.id,'⑂','Inspect components with #'+v.id+' palette','flat graphFocusBtn')+
+              btn('id:'+v.id,icon('play'),'Play #'+v.id+' in 3D','flat graphVarPlay','aria-label="Play #'+v.id+' in 3D"')+
             '</div>'
-          }).join('')+(fam.variants.length>48?'<p class="graphTruncNote">Showing 48 of '+fam.variants.length+' variants. Search #ID to filter directly.</p>':'')+'</div>':'')+
+          }).join('')+(fam.variants.length>limit?btn('libMore:'+esc(fam.key),icon('plus')+'More variants ('+(fam.variants.length-limit)+')','Load more variants','seg graphTruncNote'):'')+'</div>':'')+
         '</div>'
 
       return '<article class="graphFamily'+(isOpen?' open':'')+(isCur?' current':'')+'" data-fam-key="'+esc(fam.key)+'">'+
         '<div class="graphNodeHead">'+
-          '<button type="button" class="graphNodePreview" data-act="id:'+fam.rep.id+'" title="Preview '+esc(fam.title)+' (#'+fam.rep.id+') in 3D" data-rep-id="'+fam.rep.id+'">'+
-            thumbnail(fam.rep)+
+          '<button type="button" class="graphExpandBtn" data-act="libExpandFam:'+esc(fam.key)+'" aria-expanded="'+isOpen+'">'+
+            icon('chevron')+
             '<span class="graphNodeMeta">'+
-              '<span class="entryKicker">#'+fam.rep.id+' · '+esc(activeBd.collection)+(fam.variants.some(v=>fav.has(v.id))?icon('star',true):'')+'</span>'+
               '<b>'+esc(fam.title)+'</b>'+
-              '<span class="small brief">'+esc(fam.subtitle)+'</span>'+
-              '<span class="graphCounts"><span class="graphPill">⑂ '+fam.componentCount+' sub-effects</span><span class="graphPill">'+fam.variants.length+' variant'+(fam.variants.length===1?'':'s')+'</span><span class="hues">'+activePreset.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span></span>'+
+              '<span class="graphCounts">'+(fam.variants.length>1?fam.variants.length+' variants · ':'')+activeBd.components.length+' layers'+
+                (fav.has(activePreset.id)?icon('star',true):'')+'</span>'+
+              (isOpen?'<span class="graphDescription">'+esc(activeBd.desc)+'</span>':'')+
             '</span>'+
           '</button>'+
-          '<button type="button" class="graphExpandBtn" data-act="libExpandFam:'+esc(fam.key)+'" aria-expanded="'+isOpen+'">'+
-            icon('chevron')+'<span>'+(isOpen?'Collapse':'Expand')+'</span>'+
+          '<button type="button" class="graphNodePreview" data-act="id:'+activePreset.id+'" title="Play '+esc(activeBd.title)+' in 3D" data-rep-id="'+activePreset.id+'">'+
+            thumbnail(activePreset)+'<span>'+icon('play')+'Play #'+activePreset.id+'</span>'+
           '</button>'+
         '</div>'+
-        (isOpen?'<div class="graphTreeBody">'+
-          '<div class="graphBranch">'+
-            '<div class="graphBranchLabel"><b>Sub-Effects Used ('+activeBd.components.length+')</b><small>Recipe: #'+activePreset.id+' · '+esc(names(activePreset)[0])+' · click <b>Solo</b> to isolate in 3D</small></div>'+
+        (isOpen?'<div class="graphTreeBody'+(varCards?' hasVariants':'')+'">'+varCards+
+          '<div class="graphBranch graphLayers">'+
+            '<div class="graphBranchLabel"><b>#'+activePreset.id+' · '+esc(activeBd.title)+'</b><small>Layers · '+(durationFor({...activePreset,style:state.style})/(activePreset.energy||1)).toFixed(2)+'s</small></div>'+
             renderPartNodes(activePreset.id,activeBd.components,activePreset.colors)+
-          '</div>'+varCards+
+          '</div>'+
         '</div>':'')+
       '</article>'
     }).join('')
@@ -476,10 +514,16 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       b.classList.toggle('active',active)
       b.setAttribute('aria-pressed',String(active))
     })
-    const matching=queryCards(browse,search,fav,recent,state.style)
+    const matching=findResults({fav,recent,state})
     const n=allFacetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
     $('.facetCount').textContent=n?String(n):''
-    $('.count').textContent=matching.length+' / '+cards.length
+    $('.count').textContent=matching.length+' '+(matching.length===1?'result':'results')
+    const inventory=$('.libInventory')
+    inventory.setAttribute('aria-live','polite')
+    const showTotal=!search.trim()&&!n&&browse.mode==='all'&&browse.group==='all'
+    const total=showTotal?(scope?matching.reduce((n,e)=>n+variations(e).length,0):presetCount):0
+    inventory.textContent=exactId()?(matching.length?'Exact ID · all groups':'ID not found'):
+      total>matching.length?matching.length+' families · '+total+' presets':''
     for(const n of pool)n._detachThumb?.()
     for(const detach of shelfDetaches)detach()
     shelfDetaches=[]
@@ -487,13 +531,9 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     pool=[];activeIdx=matching.length?0:-1
     lastResults=matching
     const shelves=matching.length>0&&showShelves()
-    const isGraph=!shelves&&viewMode==='graph'&&matching.length>0
-    const viewBtn=$('#libViewBtn')
-    if(viewBtn){
-      viewBtn.setAttribute('aria-pressed',String(isGraph))
-      viewBtn.className='action'+(isGraph?' activeView':'')
-      viewBtn.innerHTML=icon('layers')+'<span>'+(isGraph?'List':'Graph')+'</span>'
-    }
+    const isGraph=viewMode==='graph'
+    $('#libListBtn')?.setAttribute('aria-pressed',String(!isGraph&&!shelves))
+    $('#libViewBtn')?.setAttribute('aria-pressed',String(isGraph))
     const toggle=$('.seriesSwitch')
     if(toggle){
       toggle.hidden=!matching.length||/^#?\d+$/.test(search.trim())
@@ -525,7 +565,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       view.onscroll=()=>{shelfOffset=view.scrollTop}
       return
     }
-    if(isGraph){
+    if(isGraph&&matching.length){
       view.innerHTML=renderGraphView(matching,state,fav)
       for(const btnNode of view.querySelectorAll('.graphNodePreview[data-rep-id]')){
         const box=btnNode.querySelector('.thumb.mark'),rep=byId.get(Number(btnNode.dataset.repId))
@@ -534,7 +574,10 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       return
     }
     if(!matching.length){
-      view.innerHTML='<div class="empty"><p>No matching effects.</p><br>'+btn('clearFilters','Clear filters','Clear filters','action')+'</div>'
+      const outside=search.trim()&&(scope||browse.group!=='all'||n||browse.mode!=='all')&&!exactId()
+      view.innerHTML='<div class="empty"><p>No matching effects.</p><br>'+
+        (outside?btn('browse:everywhere','Search all effects','Keep the query and search all groups','action'):
+          btn('clearFilters','Clear search and filters','Clear filters','action'))+'</div>'
       return
     }
     const space=dialog.ownerDocument.createElement('div')
@@ -549,47 +592,68 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   function openGraphFor(id){
     const rec=byId.get(Number(id))
     if(!rec)return catalog()
-    viewMode='graph';viewManual=true;browse=filters();search='';order='all';shelfOffset=0;graphLimit=36
-    if(GRAPH_AUTO_GROUPS.has(rec.kind))browse.group=rec.kind
-    else search='#'+rec.id
-    const graph=buildLibraryGraph(queryCards(browse,search,getCurrent().fav,getCurrent().recent,getCurrent().state.style))
-    const fam=graph.families.find(f=>f.variants.some(v=>v.id===rec.id))||graph.families[0]
+    const inResults=lastResults.some(e=>e.id===rec.id)&&$('.results')
+    viewMode='graph';graphLimit=36
+    layout='effects'
+    if(!inResults){
+      scope=null
+      browse=filters();search='';order='all';shelfOffset=0
+      if(GRAPH_PACKS.has(rec.kind))browse.group=rec.kind
+      else search='#'+rec.id
+    }
+    const graph=buildLibraryGraph(findResults(getCurrent()))
+    const fam=graph.families.find(f=>f.variants.some(v=>v.id===rec.id))
     if(fam){
       openFamilies.add(fam.key)
       focusedByFamily.set(fam.key,rec.id)
+      pinnedFamily=graph.families.indexOf(fam)>=graphLimit?fam.key:null
+      openVars.set(fam.key,true)
     }
     catalog(false)
-    setTimeout(()=>dialog.querySelector('[data-fam-key]')?.scrollIntoView?.({block:'nearest'}),0)
+    const target=[...dialog.querySelectorAll('[data-fam-key]')].find(el=>el.dataset.famKey===fam?.key)
+    target?.scrollIntoView?.({block:'start'})
+  }
+
+  function refreshGraph(){
+    const view=$('.results'),top=view?.scrollTop||0
+    const active=dialog.ownerDocument.activeElement?.dataset?.act
+    const offsets=new Map()
+    for(const grid of view?.querySelectorAll('.graphVarGrid')||[]){
+      offsets.set(grid.closest('[data-fam-key]').dataset.famKey,grid.scrollTop)
+    }
+    results()
+    if(!view)return
+    view.scrollTop=top
+    for(const grid of view.querySelectorAll('.graphVarGrid')){
+      grid.scrollTop=offsets.get(grid.closest('[data-fam-key]').dataset.famKey)||0
+    }
+    if(active)[...view.querySelectorAll('[data-act]')].find(b=>b.dataset.act===active)?.focus?.({preventScroll:true})
   }
 
   function action(a,k,v,rest){
     const arg=rest!==undefined?rest:k
     if(a==='libView'){
       viewMode=k==='toggle'?(viewMode==='graph'?'list':'graph'):k
-      viewManual=true;results();return
+      layout='effects'
+      pinnedFamily=null
+      results();return
     }
     if(a==='libExpandFam'){
       if(openFamilies.has(arg))openFamilies.delete(arg)
       else openFamilies.add(arg)
-      const view=$('.results'),top=view?.scrollTop||0
-      results()
-      if(view)view.scrollTop=top
+      refreshGraph()
       return
     }
     if(a==='libExpandPart'){
       if(openParts.has(arg))openParts.delete(arg)
       else openParts.add(arg)
-      const view=$('.results'),top=view?.scrollTop||0
-      results()
-      if(view)view.scrollTop=top
+      refreshGraph()
       return
     }
     if(a==='libExpandVars'){
-      if(openVars.has(arg))openVars.delete(arg)
-      else openVars.add(arg)
-      const view=$('.results'),top=view?.scrollTop||0
-      results()
-      if(view)view.scrollTop=top
+      const button=[...dialog.querySelectorAll('.graphBranchToggle')].find(el=>el.dataset.act==='libExpandVars:'+arg)
+      openVars.set(arg,button?.getAttribute('aria-expanded')!=='true')
+      refreshGraph()
       return
     }
     if(a==='libFocus'){
@@ -597,35 +661,39 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       if(famKey&&Number.isInteger(vid)){
         focusedByFamily.set(famKey,vid)
         openFamilies.add(famKey)
-        const view=$('.results'),top=view?.scrollTop||0
-        results()
-        if(view)view.scrollTop=top
+        refreshGraph()
       }
       return
     }
     if(a==='libMore'){
-      graphLimit+=36
-      const view=$('.results'),top=view?.scrollTop||0
-      results()
-      if(view)view.scrollTop=top
+      if(arg)variantLimits.set(arg,(variantLimits.get(arg)??12)+12)
+      else graphLimit+=36
+      refreshGraph()
       return
     }
     if(a==='life'){browse.mode=k;results();return}
-    if(a==='filters'){expanded=!expanded;$('.facetRow').hidden=!expanded;dialog.querySelector('[data-act="filters"]').setAttribute('aria-expanded',String(expanded));return}
+    if(a==='filters'){
+      expanded=!expanded
+      $('#libraryFilters').hidden=!expanded
+      dialog.querySelector('[data-act="filters"]').setAttribute('aria-expanded',String(expanded))
+      return
+    }
     if(a==='browse'||a==='clearFilters'){
-      browse=filters();search='';order='all';shelfOffset=0;graphLimit=36
-      layout='auto';collapsed.clear()
-      if(a==='browse'){
+      const next=a==='browse'?byKey.get(k):null
+      const keepQuery=k==='everywhere'||(!exactId()&&next&&scope&&(next.parent??next)===(scope.parent??scope))
+      if(!keepQuery)search=''
+      browse=filters();order='all';shelfOffset=0;graphLimit=36
+      layout='auto';collapsed.clear();pinnedFamily=null;scope=next
+      if(a==='browse'&&!scope&&k!=='everywhere'){
         if(k.startsWith('arch~'))browse.archetype=k.slice(5)
         else browse.group=k
-        if(!viewManual)viewMode=GRAPH_AUTO_GROUPS.has(k)?'graph':'list'
-      }else{
-        expanded=false;viewManual=false;viewMode='list'
       }
+      expanded=false
     }
     if(a==='series'){
       if(k==='layout'){
         layout=showShelves()?'effects':'series'
+        viewMode='list'
         results()
         return
       }else{
@@ -634,16 +702,17 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
         const keep=technique==='all'||k==='all'||sourceFor(group).some(e=>e.kind===k&&techniqueKeys(e).includes(technique))
         browse={...filters(),group,series:k,theme:compatible?theme:'all',technique:keep?technique:'all'}
         order='all';search=''
-        if(!viewManual)viewMode=GRAPH_AUTO_GROUPS.has(k)?'graph':'list'
       }
     }
     catalog(false)
-    if(innerWidth<=710)$('[data-browse="group"]')?.focus({preventScroll:true})
+    if(scope?.parent)$('.useChoice[aria-pressed=true]')?.focus({preventScroll:true})
+    else if(innerWidth<=710)$('[data-browse="group"]')?.focus({preventScroll:true})
     else $('[data-section][aria-pressed=true]')?.focus({preventScroll:true})
   }
 
   dialog.addEventListener('input',e=>{
-    if(e.target.id==='query'){search=e.target.value;layout='auto';results();return}
+    pinnedFamily=null
+    if(e.target.id==='query'){search=e.target.value;activeSearch=null;layout='auto';results();return}
     const {value,dataset:{browse:key}}=e.target
     if(key==='group')action('browse',value)
     else if(key==='series')action('series',value)
@@ -670,7 +739,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     if(e.key==='/'&&!e.target.matches('input,select,textarea')){
       e.preventDefault();const q=$('#query');q?.focus();q?.select();return
     }
-    if(e.target.classList?.contains('results')&&lastResults.length&&!showShelves()){
+    if(e.target.classList?.contains('results')&&lastResults.length&&!showShelves()&&viewMode!=='graph'){
       const view=e.target,page=Math.max(1,Math.floor((view.clientHeight||800)/ROW_STRIDE))
       const step={ArrowDown:1,ArrowUp:-1,PageDown:page,PageUp:-page,Home:-lastResults.length,End:lastResults.length}[e.key]
       if(step!==undefined){

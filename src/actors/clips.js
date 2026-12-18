@@ -11,6 +11,7 @@ const expDecel=(t)=>{const u=clamp(t,0,1);return (1-exp(-5.5*u))/(1-exp(-5.5))}
 
 export const ACTOR_SOCKETS=Object.freeze([
   'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard',
+  'advance_guard','gravity_focus','vortex_guard',
   'weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
 ])
 
@@ -49,7 +50,9 @@ export const MOTION_CLIPS=Object.freeze([
   'ultimate_cannon_charge',
   'sky_evade_leap',
   'ambush_staff_point',
-  'dodge_roll_counter'
+  'dodge_roll_counter',
+  'unarmed_punch','spinning_kick',
+  'bow_draw_release'
 ])
 
 export const BONE_NAMES=Object.freeze([
@@ -91,7 +94,9 @@ const CLIP_PEAKS=Object.freeze({
   ultimate_cannon_charge:0.68,
   sky_evade_leap:0.42,
   ambush_staff_point:0.55,
-  dodge_roll_counter:0.52
+  dodge_roll_counter:0.52,
+  unarmed_punch:.43,spinning_kick:.5,
+  bow_draw_release:0.42
 })
 
 const LOOP_CLIPS=new Set([
@@ -621,7 +626,12 @@ const KF_BANKS={
       upperArmR:[-1.95,0.15,-0.28],forearmR:[-0.42,0,0],handR:[-0.25,0,0],
       upperArmL:[-1.52,-0.2,0.24],forearmL:[-0.52,0,0]
     }},
-    {t:1,offset:[0,-0.04,0.04],rot:[0,0,0],bones:BASE_READY}
+    {t:1,offset:[0,-0.02,0.04],rot:[0,-0.04,0],bones:{
+      ...BASE_READY,
+      spine:[0.05,-0.16,0],chest:[0.04,-0.22,0],head:[-0.09,0.28,0],
+      upperArmR:[-1.6,0,-0.05],forearmR:[-0.08,0,0],handR:[1.44,0,0],
+      upperArmL:[0.12,0.15,0.26],forearmL:[-0.79,0,0]
+    }}
   ],
   singularity_palm_cast:[
     {t:0,offset:[0,0.42,0],rot:[0,0,0],bones:{
@@ -791,41 +801,71 @@ const KF_BANKS={
       upperArmR:[-1.52,0,-0.05],forearmR:[-0.05,0,0],handR:[1.44,0,0],
       upperArmL:[0.22,0.18,0.26],forearmL:[-0.64,0,0]
     }},
-    {t:1,offset:[0,-0.04,0.04],rot:[0,0,0],bones:BASE_READY}
+    {t:1,offset:[0,-0.04,0.04],rot:[0,-0.038,0],bones:{
+      ...BASE_READY,
+      spine:[0.03,-0.2,0],chest:[0.02,-0.24,0],head:[-0.03,0.26,0],
+      upperArmR:[-1.54,0,-0.055],forearmR:[-0.075,0,0],handR:[1.42,0,0],
+      upperArmL:[0.14,0.23,0.27],forearmL:[-0.85,0,0]
+    }}
   ],
   dodge_roll_counter:[
     {t:0,offset:[0,-0.04,0],rot:[0,0,0],bones:BASE_READY},
-    {t:0.2,offset:[0,-0.56,0.12],rot:[0.22,-1.1,0],bones:{
+    {t:0.22,offset:[0,-0.58,0.06],rot:[0.24,0.95,0],bones:{
       ...BASE_READY,
-      spine:[0.62,0.18,0],chest:[0.58,0.22,0],head:[-0.65,-0.24,0],
+      spine:[0.64,0.18,0],chest:[0.58,0.22,0],head:[-0.62,-0.24,0],
       upperArmR:[0.35,-0.15,-0.45],forearmR:[-0.45,0,0],
       upperArmL:[-0.78,0.25,0.45],forearmL:[-0.75,0,0],
-      thighR:[-1.22,0,-0.16],shinR:[1.72,0,0],thighL:[0.36,0,0.16],shinL:[0.82,0,0]
+      thighR:[-1.24,0,-0.16],shinR:[1.74,0,0],thighL:[0.36,0,0.16],shinL:[0.82,0,0]
     }},
-    {t:0.42,offset:[0,-0.48,0.34],rot:[0.12,-3.8,0],bones:{
+    {t:0.42,offset:[0,-0.46,0.12],rot:[0.14,2.25,0],bones:{
       ...BASE_READY,
-      spine:[0.48,-0.2,0],chest:[0.42,-0.25,0],head:[-0.5,0.26,0],
-      upperArmR:[0.25,-0.22,-0.38],forearmR:[-1.25,0,0],handR:[0.85,0,0],
-      thighR:[-0.95,0,-0.14],shinR:[1.45,0,0],thighL:[0.28,0,0.14],shinL:[0.7,0,0]
+      spine:[0.46,-0.18,0],chest:[0.40,-0.22,0],head:[-0.48,0.24,0],
+      upperArmR:[0.22,-0.22,-0.36],forearmR:[-1.18,0,0],handR:[0.85,0,0],
+      thighR:[-0.92,0,-0.14],shinR:[1.42,0,0],thighL:[0.28,0,0.14],shinL:[0.7,0,0]
     }},
-    {t:0.62,offset:[0,-0.16,0.52],rot:[0,-TAU,0],bones:{
+    {t:0.60,offset:[0,-0.14,0.18],rot:[0,PI,0],bones:{
       ...BASE_READY,
-      spine:[0.24,-0.16,0],chest:[0.26,-0.22,0],head:[-0.24,0.24,0],
+      spine:[0.22,-0.16,0],chest:[0.24,-0.22,0],head:[-0.22,0.24,0],
       upperArmR:[-1.56,-0.02,-0.06],forearmR:[-0.04,0,0],handR:[1.48,0,0],
       upperArmL:[0.48,0.18,0.48],forearmL:[-0.48,0,0],
       thighR:[0.46,0,-0.1],shinR:[0.16,0,0],thighL:[-0.62,0,0.1],shinL:[0.78,0,0]
     }},
-    {t:0.88,offset:[0,-0.12,0.48],rot:[0,-TAU,0],bones:{
+    {t:0.88,offset:[0,-0.10,0.16],rot:[0,PI,0],bones:{
       ...BASE_READY,
-      spine:[0.18,-0.12,0],chest:[0.18,-0.16,0],head:[-0.18,0.18,0],
-      upperArmR:[-1.48,-0.04,-0.1],forearmR:[-0.12,0,0],handR:[1.34,0,0],
+      spine:[0.16,-0.12,0],chest:[0.16,-0.16,0],head:[-0.16,0.18,0],
+      upperArmR:[-1.52,-0.04,-0.08],forearmR:[-0.08,0,0],handR:[1.42,0,0],
       thighR:[0.38,0,-0.1],shinR:[0.22,0,0],thighL:[-0.5,0,0.1],shinL:[0.62,0,0]
     }},
-    {t:1,offset:[0,-0.05,0.42],rot:[0,-TAU,0],bones:BASE_READY}
+    {t:1,offset:[0,-0.06,0.14],rot:[0,PI,0],bones:{
+      ...BASE_READY,
+      upperArmR:[-1.48,-0.04,-0.08],forearmR:[-0.08,0,0],handR:[1.38,0,0]
+    }}
   ]
 }
 
 function solveProceduralClip(clip,u){
+  if(clip==='spinning_kick'||clip==='unarmed_punch'){
+    const kick=clip==='spinning_kick'
+    const a=clipPeak(clip)
+    const power=smoothstep(u/a)*(1-smoothstep((u-a)/(1-a)))
+    const turn=kick?TAU*smoothstep((u-.04)/.92):0
+    const bones=structuredClone(BASE_READY)
+    bones.spine=[(kick?-.35:.28)*power,(kick?.32:-.36)*power,.13*power]
+    bones.chest=[.04,-.34*power,0]
+    bones.head=[(kick?.21:-.16)*power,-.16*power,0]
+    return {offset:[0,(kick?.21:-.055)*power,0],rot:[0,turn,0],bones}
+  }
+  if(clip==='bow_draw_release'){
+    const draw=smoothstep(u/.4)*(1-smoothstep((u-.4)/.045))
+    const bones=structuredClone(BASE_READY)
+    bones.spine=[.05,-.12-.28*draw,0]
+    bones.head=[-.1,.22+.18*draw,0]
+    bones.upperArmR=[-1.42,.12,-.22]
+    bones.forearmR=[-.18,0,0]
+    bones.upperArmL=[-1.35,.8*draw,.4]
+    bones.forearmL=[-1.8*draw,0,0]
+    return {offset:[0,-.045*draw,0],rot:[0,0,0],bones}
+  }
   if(clip==='idle_ready'){
     const breath=sin(u*TAU),sway=sin(u*TAU*0.5)
     const bones=structuredClone(BASE_READY)
@@ -941,13 +981,23 @@ function solveProceduralClip(clip,u){
     bones.shinL=[0.32,0,0]
     return {offset:[0,0.85+0.06*sin(u*TAU*2),0],rot:[0.74,0.08*bank,0.22*bank],bones}
   }
+  if(clip==='ambush_staff_point'){
+    const pose=sampleKeyframes(KF_BANKS[clip],u)
+    const pressure=smoothstep(u/.28)*(1-smoothstep((u-.86)/.14))
+    const tremor=sin(u*TAU*5.7)+.37*sin(u*TAU*10.4)
+    pose.bones.chest[0]+=pressure*(.04*sin(13.*u)+.007*tremor)
+    pose.bones.upperArmR[0]+=pressure*(.031*sin(19.*u)+.009*tremor)
+    pose.bones.forearmL[0]-=pressure*(.26+.13*sin(16.*u))
+    pose.bones.head[2]+=.085*pressure*sin(6.7*u)
+    return pose
+  }
   const bank=KF_BANKS[clip]
   if(bank)return sampleKeyframes(bank,u)
   return solveProceduralClip('idle_ready',u)
 }
 
 function applyWeaponAdjustments(bones,weapon,clip){
-  const isStaff=weapon==='staff'||weapon==='crescent_staff'||weapon==='crystal_staff'
+  const isStaff=weapon==='staff'||weapon==='crescent_staff'||weapon==='crystal_staff'||weapon==='fern_staff'
   if(isStaff&&(clip==='idle_ready'||clip==='guard_raise'||clip==='dash_forward')){
     bones.handR[0]-=0.55
   }else if(weapon==='greatsword'){
@@ -1023,13 +1073,15 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
   const t=clamp(tNorm,0,1)
   const blendWindow=0.18
   const idx=sorted.findIndex(m=>t>=(m.at?.[0]??0)-1e-7&&t<=(m.at?.[1]??1)+1e-7)
-  let active,u,prev=null
+  let active,u,travel,prev=null
   if(idx>=0){
     active=sorted[idx]
     const a=active.at?.[0]??0,b=active.at?.[1]??1
     const rawU=clamp((t-a)/max(1e-6,b-a),0,1)
     const spd=active.speed??1
-    u=LOOP_CLIPS.has(active.clip)?(rawU*spd)%1:clamp(rawU*spd,0,1)
+    // A looping pose must never send the actor back to its first waypoint.
+    travel=rawU
+    u=LOOP_CLIPS.has(active.clip)&&rawU<1?(rawU*spd)%1:clamp(rawU*spd,0,1)
     if(idx>0)prev=sorted[idx-1]
   }else if(t<(sorted[0].at?.[0]??0)){
     active=sorted[0];u=0
@@ -1050,22 +1102,27 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
       const yaw0=m0.yaw??rootRot[1],yaw1=m1.yaw??rootRot[1]
       return {
         pos:[lerp(base0[0],base1[0],gapFrac)+blended.offset[0],lerp(base0[1],base1[1],gapFrac)+blended.offset[1],lerp(base0[2],base1[2],gapFrac)+blended.offset[2]],
-        rot:[rootRot[0]+blended.rot[0],angleLerp(yaw0,yaw1,gapFrac)+blended.rot[1],rootRot[2]+blended.rot[2]],
-        bones:blended.bones,clip:gapFrac<0.5?m0.clip:m1.clip,clipPhase:gapFrac
+        rot:[rootRot[0]+blended.rot[0],angleLerp(yaw0+p0.rot[1],yaw1+p1.rot[1],gapFrac),rootRot[2]+blended.rot[2]],
+        bones:blended.bones,clip:gapFrac<0.5?m0.clip:m1.clip,
+        clipPhase:gapFrac<.5?motionEndPhase(m0):0,heading:angleLerp(yaw0,yaw1,gapFrac),
+        reverse:gapFrac<.5?m0.reverse:m1.reverse
       }
     }
-    active=sorted[sorted.length-1];u=motionEndPhase(active)
+    active=sorted[sorted.length-1];u=motionEndPhase(active);travel=1
   }
 
   let pose=solveProceduralClip(active.clip,u)
   applyWeaponAdjustments(pose.bones,weapon,active.clip)
-  const wPos=motionPositionAt(active,u,rootPos)
+  const wPos=motionPositionAt(active,travel??u,rootPos)
+  let aimTransition
   let wx=wPos[0],wy=wPos[1],wz=wPos[2]
   let yaw=active.yaw??rootRot[1]
+  let facing=yaw+pose.rot[1]
 
   const adjacentPrev=prev&&abs((active.at?.[0]??0)-(prev.at?.[1]??1))<=0.025
-  if(adjacentPrev&&u<blendWindow){
-    const bf=evalClipEase(prev.ease,u/blendWindow)
+  if(adjacentPrev&&travel<blendWindow){
+    const bf=evalClipEase(prev.ease,travel/blendWindow)
+    if(prev.aimAt||active.aimAt)aimTransition={from:prev.aimAt,clip:prev.clip,weight:bf}
     const prevPose=solveProceduralClip(prev.clip,motionEndPhase(prev))
     applyWeaponAdjustments(prevPose.bones,weapon,prev.clip)
     pose=blendPoses(prevPose,pose,bf)
@@ -1074,22 +1131,33 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
     wy=lerp(prevEnd[1],wy,bf)
     wz=lerp(prevEnd[2],wz,bf)
     const prevYaw=prev.yaw??rootRot[1]
+    // A dodge can finish half a turn from its initial heading. Blend the
+    // composed world orientation once so the next stance cannot add a spin.
+    facing=angleLerp(prevYaw+prevPose.rot[1],facing,bf)
     yaw=angleLerp(prevYaw,yaw,bf)
+  }
+  // Bring the raised staff on target after the wrist has cleared the back swing.
+  // Blending while the tip is behind the wrist can flip the shortest aim arc.
+  if(active.clip==='staff_slam_ground'&&active.aimAt&&adjacentPrev&&!prev.aimAt&&travel<.30){
+    aimTransition={weight:smootherstep(clamp((travel-.115)/.185,0,1))}
   }
   return {
     pos:[wx+pose.offset[0],wy+pose.offset[1],wz+pose.offset[2]],
-    rot:[rootRot[0]+pose.rot[0],yaw+pose.rot[1],rootRot[2]+pose.rot[2]],
-    bones:pose.bones,clip:active.clip,clipPhase:u
+    rot:[rootRot[0]+pose.rot[0],facing,rootRot[2]+pose.rot[2]],
+    bones:pose.bones,clip:active.clip,clipPhase:u,aimAt:active.aimAt,aimTransition,
+    heading:yaw,reverse:active.reverse,zigzag:active.zigzag
   }
 }
 
-export function solvePose(motions,tNorm=0,rootPos=[0,0,0],rootRot=[0,0,0],scale=1,weapon='sword'){
+export function solvePose(motions,tNorm=0,rootPos=[0,0,0],rootRot=[0,0,0],scale=1,weapon='sword',motionSeconds=1){
   const t=clamp(Number.isFinite(tNorm)?tNorm:0,0,1)
   const cur=evalMotionList(motions,t,rootPos,rootRot,weapon)
   // Finite-difference velocity for deterministic secondary chains & torso lean
-  const dt=0.015
+  // A long take still measures velocity in world units per second.
+  // Limit the symmetric sampling window so turns do not leak across cuts.
+  const dt=min(0.015,0.12/motionSeconds)
   const tPrev=max(0,t-dt),tNext=min(1,t+dt)
-  const span=max(1e-4,tNext-tPrev)
+  const span=max(1e-4,(tNext-tPrev)*motionSeconds)
   const pA=evalMotionList(motions,tPrev,rootPos,rootRot,weapon)
   const pB=evalMotionList(motions,tNext,rootPos,rootRot,weapon)
   const vx=(pB.pos[0]-pA.pos[0])/span
@@ -1153,6 +1221,10 @@ export function solvePose(motions,tNorm=0,rootPos=[0,0,0],rootRot=[0,0,0],scale=
     scale,
     clip:cur.clip,
     clipPhase:cur.clipPhase,
+    aimAt:cur.aimAt,aimTransition:cur.aimTransition,
+    heading:cur.heading??rootRot[1],
+    reverse:cur.reverse,
+    zigzag:cur.zigzag,
     velocity:[vx,vy,vz],
     bones:cur.bones,
     cloak,

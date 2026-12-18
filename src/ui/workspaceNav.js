@@ -1,0 +1,48 @@
+import {icon} from './icons.js'
+
+const modes={effects:'VFX',context:'Combat',scenes:'Scenes'}
+export const styleLabels={cinematic:'Cinema',natural:'Natural',stylized:'Stylized',ink:'Ink',cartoon:'Cartoon',toon:'Stepped'}
+
+// Keep the small silhouette identical to the tab icon. The drawn lettering
+// follows the active ink color, including light and stepped themes.
+export function studioLogo(){
+  return `<span class="wsLogo" role="img" aria-label="Eteru ThreeJS VFX">
+    <img width="30" height="30" src="./assets/dummy.svg" alt="">
+    <svg viewBox="0 0 116 56" aria-hidden="true" fill="currentColor">
+      <g transform="translate(6,1) skewX(-9)">
+        <path d="M1 0h27l-5 6H8v8h14l-4 6H8v9h18l-5 6H1z"/>
+        <path d="M30 7l7-5v9h8l-3 5h-5v10q0 5 7 3l-2 6q-12 2-12-8V16h-4l3-5h1z"/>
+        <path fill-rule="evenodd" d="M67 24H52q1 8 14 4l-3 6q-18 5-18-11 0-13 13-13 12 0 9 14zm-15-5h9q0-4-4-4t-5 4z"/>
+        <path d="M71 11h7v3q4-5 11-4l-3 7q-8-1-8 7v11h-7zM90 11h7v15q0 8 8 1V11h7v24h-7v-2q-15 8-15-6z"/>
+      </g>
+      <path fill="var(--accent)" d="m109 0 1.8 4.1L115 6l-4.2 1.8L109 12l-1.8-4.2L103 6l4.2-1.9z"/>
+      <text x="1" y="54" textLength="111" lengthAdjust="spacingAndGlyphs" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">ThreeJS VFX</text>
+    </svg>
+  </span>`
+}
+
+export function workspaceNav(mode){
+  const combat=mode==='context',scene=mode==='scenes'
+  const attr=combat?'data-battle':'data-act'
+  const command=(key,ico,text,title)=>'<button type="button" class="'+(text==='Library'?'book':'')+'" '+attr+'="'+key+'" title="'+title+'" aria-label="'+title+'">'+icon(ico)+'<span>'+text+'</span></button>'
+  const subject=combat?'attack':scene?'scene':'effect'
+  return '<div class="paper wsDock" data-mode="'+mode+'">'+
+    '<div class="wsTabs" role="navigation" aria-label="Workspaces">'+
+    '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · Home">'+studioLogo()+'</button>'+
+    Object.entries(modes).map(([key,title])=>'<button type="button" data-act="switch:'+key+'"'+(key===mode?' aria-current="page"':'')+'>'+title+'</button>').join('')+
+    '</div><div class="wsLibrary">'+command(scene?'scenes':'catalog','layers','Library','Eteru-ThreeJS-VFX · Open '+subject+' library (K)')+
+    command(combat?'roll':'random','dice','Random','Random '+subject+' (L)')+
+    (combat?command('shuffle','shuffle','Shuffle','Change attack automatically after each take'):'<div id="now"></div>')+
+    '</div></div>'
+}
+
+export function sceneLooks(){
+  return '<div class="paper bar sceneLooks" role="group" aria-label="Scene style">'+
+    '<b>'+icon('image')+' Style</b>'+Object.entries(styleLabels).map(([key,label])=>
+      '<button data-act="set:style:'+key+'" data-scene-look="'+key+'" title="'+(key==='toon'?'Stepped cartoon · 15 fps':label)+'">'+label+'</button>').join('')+
+    '<button data-act="save:gif" title="Export this scene or the A–B selection as a GIF">'+icon('download')+' GIF</button></div>'+
+    '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="Characters" hidden>'+
+    '<strong>Characters</strong>'+
+    '<button data-act="actorCostume:classic" data-costume="classic" title="Simple characters with the original silhouette">Classic</button>'+
+    '<button data-act="actorCostume:ornate" data-costume="ornate" title="Show ceremonial dress and ornaments">Ornate</button></div>'
+}

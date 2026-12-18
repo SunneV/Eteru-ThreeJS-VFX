@@ -1,0 +1,118 @@
+import {attacks,combatConfig,variants} from './plan.js'
+
+const schools={
+  slash:['Blade','Swordplay','miecz miecza mieczem szermierka cięcie cięcia cios katana'],
+  wave:['Blade','Blade Waves','miecz fala fale ostrza ostrze cięcie dystansowe'],
+  beam:['Magic','Beams','laser lasery promień promienie strumień wiązka wiązki'],
+  lightning:['Magic','Stormcraft','burza piorun pioruny błyskawice błyskawica elektryczność prąd grom'],
+  meteor:['Magic','Meteors','meteoryt meteoryty meteory meteor asteroida krater wybuch'],
+  orb:['Magic','Fireballs','kula kule kulka ogień ognista ogniste pocisk'],
+  volley:['Magic','Sky Barrages','salwa salwy grad ostrzał pociski pocisków zapora'],
+  bow:['Ranged','Archery','łuk łuku łucznictwo łucznik strzała strzały strzał'],
+  crossbow:['Ranged','Crossbows','kusza kuszy kusznik bełt bełty strzał']
+}
+const aliases={
+  Blade:'broń biała walka wręcz',Magic:'magia czary zaklęcia mag kostur laska',Ranged:'strzelanie broń dystansowa',
+  chain:'łańcuch łańcuchowa seria combo',rise:'podcięcie wznoszące',plunge:'skok nurkowanie z góry',drive:'pchnięcie sztych',
+  direct:'prosty lot',sway:'skręt zakrzywiony',spiral:'spirala wirujący',channel:'ciągły',vortex:'wir',
+  pillar:'słup światła z nieba',cloud:'piorun z chmury grzmot',
+  sweep:'zamiatanie szeroki przemiatanie',pulse:'puls impuls',arc:'wyładowanie elektryczne',thunder:'pioruny z nieba',
+  comet:'kometa',fall:'upadek spadanie',cataclysm:'kataklizm eksplozja',lob:'parabola wysoki tor',
+  detonate:'detonacja wybuch eksplozja fala uderzeniowa',supernova:'supernowa wybuch eksplozja',
+  crown:'korona',rain:'deszcz',fan:'wachlarz',burst:'seria potrójna',pierce:'przebicie',
+  fire:'ogień płomień płomienie ognia',wind:'wiatr powietrze',ice:'lód lodowy mróz',lunar:'księżyc księżycowy',light:'światło',eclipse:'zaćmienie',
+  quick:'szybki',normal:'zwykły',heavy:'ciężki silny',ultimate:'ostateczny',
+  ward:'bariera magiczna osłona',guard:'blok tarcza tarczą',evade:'unik',shatter:'przełamanie',fracture:'pęknięcie',
+  dome:'kopuła ochrona grupowa osłona',launch:'podrzut wybicie',push:'odrzut',recoil:'zachwianie',blink:'błysk',dash:'doskok',teleport:'teleportacja'
+}
+function entry(id,title,summary,seed,skin,defenses,options={}){
+  const [type,variant]=id.split('-')
+  const [family,school]=schools[type]
+  const config=combatConfig({type,variant,count:1,skin,seed,defenses,enemies:defenses.length,...options})
+  const tags=[skin,config.power,config.motion,config.protector?'Dome':config.impact]
+  return {id,type,variant,family,school,title,summary,tags,config}
+}
+
+export const combatCatalog=[
+  entry('slash-chain','Three Red Cuts','Two cuts split the shield and the third lifts its bearer off the ground.',179,'eclipse',['shatter'],
+    {count:3,motion:'dash',impact:'launch',force:142}),
+  entry('slash-rise','Rising Tide','A quick step closes the gap before an icy upward cut launches the foe.',228,'ice',['hit'],
+    {power:'quick',impact:'launch',force:130}),
+  entry('slash-plunge','Falling Sun','A heavy overhead cleave meets a golden barrier and shatters it on contact.',45,'light',['fracture'],
+    {power:'heavy',motion:'teleport'}),
+  entry('slash-drive','Needle Point','A sudden thrust misses a sidestepping rival, then staggers the next.',760,'wind',['evade','hit'],
+    {power:'quick',motion:'blink',count:2,impact:'recoil'}),
+  entry('wave-direct','Red Horizon','A burning crescent leaves the sword tip and drives the defender back.',121,'fire',['hit'],
+    {motion:'dash',power:'heavy',force:147}),
+  entry('wave-sway','Crosswind','A shield stops the first pair of waves and the next defender dodges both.',2611,'wind',['guard','evade'],
+    {wave:'cross',count:2}),
+  entry('wave-spiral','Moon Spiral','A violet blade wave twists through the air and cracks a magic barrier.',302,'lunar',['fracture'],
+    {wave:'rift',power:'heavy',motion:'blink'}),
+  entry('beam-channel','Noon Duel','A steady ray of light connects the staff crystal to a raised shield.',1024,'light',['guard'],
+    {power:'heavy'}),
+  entry('beam-pulse','Frost Pulse','An icy ray pulses against a ward as the caster holds the staff steady.',186,'ice',['ward'],
+    {power:'quick',motion:'dash'}),
+  entry('beam-vortex','Sunbreak','The first vortex breaks a shield and the second hits its exposed bearer.',684,'fire',['shatter'],
+    {count:2,power:'heavy',motion:'teleport',aim:'tactical'}),
+  entry('beam-pillar','Pillar of Dawn','A solar gate opens overhead and drops a column of light onto the marked target.',604,'light',['ward','hit'],{power:'heavy',count:2}),
+  entry('beam-sweep','Scarlet Sweep','One crimson beam sweeps across four rivals and meets two kinds of cover.',978,'eclipse',['hit','guard','ward','hit'],
+    {power:'heavy',motion:'dash',force:132}),
+  entry('lightning-arc','Short Circuit','A bright arc leaps from the crystal and snaps against a waiting shield.',715,'ice',['guard'],
+    {power:'quick',motion:'blink'}),
+  entry('lightning-chain','Storm Relay','The first bolt jumps from the staff and arcs between four opponents.',810,'lunar',['hit','guard','ward','hit'],
+    {power:'heavy',impact:'recoil',motion:'blink'}),
+  entry('lightning-cloud','Thunderhead','A rolling storm cloud gathers above the target and drops a forked bolt.',651,'lunar',['hit','guard'],{power:'heavy',count:2}),
+  entry('lightning-thunder','Thunder Court','Three bolts fall together, pinning the defenders under a canopy of sparks.',447,'light',['hit','ward','hit'],
+    {power:'ultimate',motion:'teleport',impact:'recoil'}),
+  entry('meteor-fall','Frozen Star','A blue meteor drops onto the defenders and slams into their shared dome.',307,'ice',['hit','hit','hit'],
+    {power:'heavy',protector:2,fortitude:2}),
+  entry('meteor-comet','Crimson Comet','A comet cuts diagonally across the sky and knocks two opponents away.',659,'eclipse',['hit','hit'],
+    {force:146,motion:'dash',power:'heavy'}),
+  entry('meteor-cataclysm','Skyfall','The camera follows a blazing meteor down as its blast launches four rivals.',326,'fire',['hit','hit','hit','hit'],
+    {power:'ultimate',impact:'launch',force:160,camera:'cinema'}),
+  entry('orb-direct','Fire Dart','A small fireball shoots straight from the staff and staggers its target.',973,'fire',['hit'],
+    {power:'quick',motion:'dash',impact:'recoil'}),
+  entry('orb-lob','Last Ember','Three fireballs sail high over the field and the last one cracks the ward.',1416,'fire',['fracture'],
+    {count:3,power:'heavy'}),
+  entry('orb-spiral','Lunar Orbit','A violet sphere curls around the line of fire and lands on the barrier.',805,'lunar',['ward'],
+    {motion:'teleport'}),
+  entry('orb-detonate','Blast Wave','A fireball bursts on contact and sends a ring of flame across the ground.',801,'fire',['hit'],
+    {power:'heavy',motion:'dash',force:151}),
+  entry('orb-supernova','Supernova','The charged sphere erupts in a towering blast and hurls its target skyward.',663,'fire',['hit'],
+    {power:'ultimate',impact:'launch',force:174,camera:'cinema'}),
+  entry('volley-crown','Moon Crown','Nine violet projectiles gather above the mage and batter a single ward.',348,'lunar',['fracture'],
+    {shots:9,aim:'focus',power:'heavy'}),
+  entry('volley-fan','Last Stand','A shared dome catches twelve of twenty shots before the rest break through.',702,'ice',['hit','hit','hit','hit'],
+    {shots:20,protector:2,fortitude:12,impact:'recoil',motion:'dash'}),
+  entry('volley-rain','Amber Rain','Twelve golden shards rain down as one opponent dodges and two take cover.',915,'light',['guard','evade','ward'],
+    {shots:12,motion:'blink'}),
+  entry('bow-direct','First Arrow','The archer dashes into position and sends a single arrow into a shield.',105,'wind',['guard'],
+    {power:'quick',motion:'dash'}),
+  entry('bow-lob','High Noon','An arrow climbs high above the archer before plunging into a magic ward.',247,'light',['ward'],
+    {power:'heavy'}),
+  entry('bow-spiral','Moonstep','One rival dodges the first curling arrow, but the second catches its target.',561,'lunar',['evade','hit'],
+    {motion:'blink',count:2,impact:'recoil'}),
+  entry('crossbow-direct','Cold Steel','A quick bolt leaves the crossbow and staggers an unprotected opponent.',109,'ice',['hit'],
+    {power:'quick',motion:'dash',impact:'recoil'}),
+  entry('crossbow-pierce','Red Rail','A single heavy bolt races across the arena and breaks a reinforced ward.',530,'eclipse',['shatter'],
+    {power:'heavy',motion:'teleport'}),
+  entry('crossbow-burst','Siege','Two bursts of three bolts test a brittle barrier against a stronger one.',308,'fire',['shatter','fracture'],
+    {count:2,shots:3,motion:'dash',force:125})
+]
+
+const normalize=s=>String(s??'').toLowerCase().replaceAll('ł','l').normalize('NFD')
+  .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
+const index=combatCatalog.map(e=>{
+  const keys=[e.family,e.variant,...e.tags.map(s=>s.toLowerCase()),...e.config.defenses]
+  return normalize([e.id,e.school,e.title,e.summary,attacks[e.type],variants[e.type][e.variant],
+    ...keys,schools[e.type][2],...keys.map(k=>aliases[k]??'')].join(' ')).split(' ')
+})
+
+export function filterCombatCatalog({family='all',type='all',query=''}={}){
+  const terms=normalize(query).split(' ').filter(Boolean)
+  const group=normalize(family),attack=normalize(type)
+  const id=terms.join('-')
+  const exact=combatCatalog.some(e=>e.id===id)
+  return combatCatalog.filter((e,i)=>(group==='all'||group===normalize(e.family))&&(attack==='all'||attack===e.type)&&
+    (exact?e.id===id:terms.every(term=>index[i].some(word=>word.startsWith(term)))))
+}

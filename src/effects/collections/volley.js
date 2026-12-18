@@ -5,7 +5,7 @@ import * as T from 'three'
 import {shotPlan,hasTarget,guided,blades,LIMIT,flightCurve} from '../ballistics/plan.js'
 import {makeField} from '../ballistics/field.js'
 import {fletch} from '../ballistics/arrows.js'
-import {arsenalDefaults} from '../ballistics/catalog.js'
+import {volleyBody} from '../ballistics/catalog.js'
 
 // Named missile designs, each available as a single cast or a formation.
 // Every record is self-contained so a saved module can run without the catalogue.
@@ -14,14 +14,12 @@ export function volley(group,r){
   const flight=shotPlan(r),guide=guided(r),guard=hasTarget(r)
   const chart=impulseChart(r,flight)
   const guardTick=guard?makeField(group,r,chart):null
-  const shape=r.arrow&&r.arrow!=='native'?'arrow':['arrow','lava','spear','drop','crescent','lance','stone','spike','shard','disk',
-    'needle','orb','lance','star','dagger','shadow','disk','arrow','thorn','crescent',
-    'bolt','crescent','stone','star','thorn','drop','dagger','orb','star','lance'][variant]
-  const gates=blades(r)
+  const body=volleyBody(r),{shape}=body
+  const gates=blades(r),sword=gates&&body.native,ice=r.payload==='icicle',knife=r.payload==='dagger'
   const film=r.style==='cinematic', detail=film||r.style==='natural'
   const spin=['disk','star','crescent'].includes(shape),round=['orb','drop','stone','lava','shadow'].includes(shape)
   const stone=shape==='stone'||shape==='lava',electric=variant===10||variant===11
-  const arrow=!gates&&(shape==='arrow'||shape==='bolt'), point=!spin&&!round
+  const arrow=!sword&&(shape==='arrow'||shape==='bolt'), point=!spin&&!round
   const density=r.density??1
   const item=u=>({value:u})
   const color=r.colors||['#992300','#ff901c','#fff0ad']
@@ -43,10 +41,15 @@ export function volley(group,r){
   const [cvA,cvB,cvC]=flightCurve(r).map(n=>n.toFixed(5))
   const paths=`
     attribute vec4 originData,bendA,bendB,endData;
+    #ifdef ACTION_ENDPOINTS
+      attribute vec4 actorOrigin,actorTarget;
+    #else
+      const vec4 actorOrigin=vec4(0.), actorTarget=vec4(0.);
+    #endif
     attribute float index0;
     attribute vec4 glyph;
     float dt,phase,seq=0.,angle=0.,bias=0.,norm,unit,charge,life,impact,archetype;
-    vec3 travel(float t){
+    vec3 authored(float t){
       float curve=4.*t*(1.-t);
 ${guide?`
       float extra=max(0.,t-1.);t=min(1.,t);curve=max(.0,curve);
@@ -125,6 +128,21 @@ ${guide?`
     `}
       return p;
     }
+    vec3 travel(float t){
+      vec3 p=authored(t);
+      if(actorTarget.w>.5){
+        // Keep the formation's bend relative to its original chord. The two
+        // new endpoints are the actual socket at release and torso at impact.
+        vec3 a=${guide?'originData.xyz':'authored(0.)'};
+        vec3 b=${guide?'endData.xyz':'authored(1.)'};
+        vec3 offset=p-mix(a,b,t);
+        float rise=4.*t*(1.-t);
+        offset.y=max(.17*rise,offset.y+.41*rise);
+        return mix(mix(a,actorOrigin.xyz,actorOrigin.w),actorTarget.xyz,t)+offset;
+      }
+      // Rejoin the authored formation gradually. The impact and ricochet stay fixed.
+      return mix(p,actorOrigin.xyz,actorOrigin.w*(1.-smoothstep(0.,.54,t)));
+    }
     float progress(float u){
       ${guide?'if(u>1.&&endData.w>.5)return 1.+(u-1.)*1.41;':''}
       float h=sat(u);
@@ -188,6 +206,35 @@ ${guide?`
     }
   `
   const layers=[]
+  function endpointSetter(key){
+    let previous=null
+    return points=>{
+      if(previous===points)return
+      previous=points
+      for(const [mesh,per] of layers){
+        const {geometry,material}=mesh
+        // Standalone volleys keep their original buffers. Install endpoint
+        // attributes together on the first attachment and reuse them on seek.
+        if(!geometry.attributes.actorOrigin){
+          if(!points)continue
+          for(const name of ['actorOrigin','actorTarget']){
+            geometry.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(flight.length*4),4,false,per))
+          }
+          material.defines={...material.defines,ACTION_ENDPOINTS:1}
+          material.needsUpdate=true
+        }
+        const attr=geometry.attributes[key]
+        for(let i=0;i<attr.count;i++){
+          const point=points?.[i]
+          if(point)attr.setXYZW(i,point.x,point.y,point.z,1)
+          else attr.setXYZW(i,0,0,0,0)
+        }
+        attr.needsUpdate=true
+      }
+    }
+  }
+  group.userData.setVolleyOrigins=endpointSetter('actorOrigin')
+  group.userData.setVolleyTargets=endpointSetter('actorTarget')
   function part(geometry,per,vertex,fragment,order=4,additive=false,attribs=''){
     const geo=new T.InstancedBufferGeometry().copy(geometry)
     geometry.dispose()
@@ -253,7 +300,7 @@ ${guide?`
       const a=[...from,-wide],b=[...point,0],c=[...far,0],d=[...from,wide]
       tri(a,b,c,intensity);tri(d,c,b,intensity);tri(d,b,a,intensity*.67);tri(a,c,d,intensity*.78)
     }
-    if(gates){
+    if(sword){
       // A blade is lofted along +X. Each section carries half-width and
       // half-thickness. Shared vertices are deliberately split for hard facets.
       // UV.x records the face finish, UV.y is left available for flat triangles.
@@ -383,7 +430,7 @@ ${guide?`
           tri(outer(a),outer(b),inner(a),.97);tri(inner(a),outer(b),inner(b),.82)
         }
       }else{
-        const n=shape==='star'?variant===13?5:variant===28?7:9:18
+        const n=shape==='star'?body.variant===13?5:body.variant===28?7:9:18
         const tip=shape==='star'?.57:.44
         const edge=(i,d,z=0)=>[Math.cos(i*Math.PI*2/n)*d,Math.sin(i*Math.PI*2/n)*d,z]
         for(let i=0;i<n;++i){
@@ -393,7 +440,20 @@ ${guide?`
         }
       }
     }else if(arrow){
-      fletch(!r.arrow||r.arrow==='native'?(variant===17?'bolt':'hawk'):r.arrow,r.lod??0,{tri,bar})
+      fletch(body.head??(body.variant===17?'bolt':'hawk'),r.lod??0,{tri,bar})
+    }else if(knife){
+      bar(-.68,-.24,.058,.068,.058,.068,8,.16)
+      bar(-.72,-.63,.092,.092,.092,.092,8,.78)
+      bar(-.27,-.18,.27,.25,.081,.055,8,.82)
+      bar(-.18,.12,.13,.162,.051,.041,4,.63)
+      bar(.12,.77,.162,.001,.041,.001,4,.88)
+    }else if(ice){
+      bar(-.68,-.31,.055,.23,.04,.18,6,.47)
+      bar(-.31,.94,.23,.001,.18,.001,6,.83)
+      for(const sign of [-1,1]){
+        petal([-.31,0],[-.61,sign*.29],[.16,0],.115,.62)
+        petal([-.18,0],[-.29,sign*.21],[.59,0],.072,.96)
+      }
     }else{
       const pale=shape==='dagger'||shape==='needle'
       const spike=shape==='spike'||shape==='shard'||shape==='thorn'
@@ -419,34 +479,44 @@ ${guide?`
     return geo
   }
   const toon=r.style==='toon',paint=r.style==='stylized',natural=r.style==='natural'
-  part(makeBody(),1,`
+  const tip=sword?(variant===12?1.57:variant===20?1.44:1.75):arrow?.75:ice?.94:knife?.77:
+    shape==='spear'||shape==='lance'?.84:.535
+  const missile=makeBody()
+  if(point)missile.computeBoundingBox()
+  const socketTip=point?missile.boundingBox.max.x*(toon&&!guide?1.13:1):0
+  part(missile,1,`
     vec3 loc=travel(phase),dir=forward(phase);
     vec3 side=normalize(cross(dir,vec3(.0,.0,1.)));
     vec3 up=cross(side,dir);
     ${gates?`
-      vec3 launch=${guide?'dir':'normalize(vec3(-.69+.14*cos(angle),-.54,.67))'};
+      vec3 launch=${guide?'dir':'actorTarget.w>.5?dir:normalize(vec3(-.69+.14*cos(angle),-.54,.67))'};
       float depart=smoothstep(.001,.27,phase);
       dir=normalize(mix(launch,dir,depart));
-      loc+=launch*unit*.61*(1.-depart);
+      loc+=launch*unit*.61*(1.-depart)*(1.-actorTarget.w);
       side=normalize(cross(dir,vec3(.0,.0,1.)));
       up=cross(side,dir);
     `:''}
     float tilt=clock*${spin?'13.5':stone?'4.2':point?'.69':'1.4'}+seq;
-    ${gates?'tilt=.12*sin(seq+clock*2.9);':''}
+    ${sword?'tilt=.12*sin(seq+clock*2.9);':''}
     float c=cos(tilt),s=sin(tilt);
     mat3 turn=${spin?'mat3(vec3(c,s,0.),vec3(-s,c,0.),vec3(0.,0.,1.))':'mat3(vec3(1.,0.,0.),vec3(0.,c,s),vec3(0.,-s,c))'};
     mat3 basis=mat3(dir,-side,up)*turn;
     float factor=unit*life*(1.+.19*charge)*${toon?'1.25':paint?'1.12':natural?'.86':'1.'};
     ${gates?'factor*=1.32;':''}
     vec3 local=position;
-    ${arrow&&variant===17?'local.yz*=1.46;local.y+=.063*sin(9.*local.x+clock*5.);':''}
+    ${arrow&&body.variant===17?'local.yz*=1.46;local.y+=.063*sin(9.*local.x+clock*5.)*(1.-actorTarget.w*smoothstep(.57,.75,local.x));':''}
     ${toon&&!guide?'local.xy*=vec2(1.13,1.);':''}
-    ${guide&&point?`local.x-=${(gates?(variant===12?1.57:variant===20?1.44:1.75):arrow?.75:shape==='spear'||shape==='lance'?.84:.535).toFixed(3)}*smoothstep(.15,.83,phase);`:''}
+    ${point?`
+      if(actorTarget.w>.5){
+        local.x-=${socketTip.toFixed(5)};
+        factor*=.52+.48*smoothstep(.0,.32,phase);
+      }${guide?`else local.x-=${tip.toFixed(3)}*smoothstep(.15,.83,phase);`:''}`:''}
     vec3 P=loc+basis*local*factor;
     vLocal=position;vNormal=normalMatrix*basis*normal;
     vec4 mv=modelViewMatrix*vec4(P,1.);
     vEye=-mv.xyz;
     vis=life;
+    ${point?'if(actorTarget.w>.5&&dt<.18399)vis=0.;':''}
     gl_Position=projectionMatrix*mv;
   `,`
     vec3 V=normalize(vEye);
@@ -469,7 +539,19 @@ ${guide?`
     ${toon?'intensity=mix(.18,.84,step(.49,light))+.11*step(.81,light);intensity=mix(intensity,.017,step(.79,edge));':''}
     ${paint?'intensity=.76*intensity+.37*smoothstep(.35,.76,grain2);':''}
     col=heat(intensity+spec*.36)+c2*(spec*.42+edge*.25);
-    ${gates?`
+    ${ice?`
+      vec3 frostColor=mix(vec3(.012,.13,.52),vec3(.53,.87,1.),sat(light*.64+spec+line*.29));
+      col=frostColor*(.26+coord.x*.79)+vec3(.17,.43,.84)*edge+col*.038;
+    `:''}
+    ${knife?`
+      vec3 metal=mix(vec3(.065,.13,.21),vec3(.87,.94,1.),light*light);
+      col=vLocal.x<-.18?col*.49:metal+c2*(.11+.65*spec)+edge*.29;
+    `:''}
+    ${r.payload==='rock'?`
+      float fissure=smoothstep(.46,.93,line)*(.5+grain2);
+      col=vec3(.031,.024,.021)+vec3(.14,.11,.08)*light+col*.12+c1*(fissure+.16*edge);
+    `:''}
+    ${sword?`
       // The planes of the fuller, spine and cutting edge each reflect a
       // different band of a virtual studio sky. Use two-sided face normals
       // since the mirrored sections have opposite winding.
@@ -519,7 +601,7 @@ ${guide?`
       col=mix(shaft,mix(steel,mix(c1,c2,.4)*(.74+light),feathers),step(.29,coord.x));
       col=mix(col,mix(c1,c2,.24+.46*light)*(1.+polish),gold);
       col+=c2*step(.91,coord.x)*(.23+.62*spec);
-      ${variant===17?'col=mix(c0*.28,c1,.23+edge*.69)+c2*(line+pow(facing,6.)*.92);':''}
+      ${body.variant===17?'col=mix(c0*.28,c1,.23+edge*.69)+c2*(line+pow(facing,6.)*.92);':''}
     `:''}
     ${natural?'col=mix(col,vec3(dot(col,vec3(.24,.68,.08))),.24)*.73;':''}
   `,5)
@@ -695,7 +777,7 @@ ${guide?`
     vec3 center=travel(1.);
     float rad=unit*(.06+sqrt(impact)*1.61);
     vec4 mv=modelViewMatrix*vec4(center,1.);
-    if(${guide?'false':'formation>2.5&&formation<3.5||formation>.5&&formation<1.5'}){
+    if(actorTarget.w<.5&&(${guide?'false':'formation>2.5&&formation<3.5||formation>.5&&formation<1.5'})){
       center.y=.088;
       center.xz+=position.xy*rad*2.;
       mv=modelViewMatrix*vec4(center,1.);

@@ -15,7 +15,7 @@ import {stateFor} from './state.js'
 // with WebGL in the browser and with the headless renderer of mcp/ in Node.
 const ports={bevy:'bevy','bevy-018':'bevy018',godot:'godot',unity:'unity',unreal:'unreal','all-engines':'all'}
 export const targets={
-  'threejs-module':{file:'.mjs',baked:false,summary:'Three.js ES module with the live 3D effect: createEffect(), scene.add(fx.group), fx.update(seconds). Three.js r180 is a peer import.',options:['settings','template']},
+  'threejs-module':{file:'.mjs',baked:false,summary:'Three.js ES module with the live 3D effect: createEffect(), scene.add(fx.group), fx.update(seconds). Three.js r187 is a peer import.',options:['settings','template']},
   'json-project':{file:'.json',baked:false,summary:'Editor project (format eteru-threejs-vfx-v1). Open it in the editor with Load JSON project.',options:['settings']},
   'index-js':{file:'.js',baked:false,summary:'JavaScript array of catalog rows {id, name, type, description, playback, durationSeconds}.',options:['query','kind','scope','includeId','includeTiming']},
   bevy:{engine:'Bevy',version:'0.20',language:'WESL',file:'.zip',baked:true,summary:'Flipbook atlas + Bevy 0.20 forward material (effect.wesl, main.rs).',options:['size','columns','interpolate','loop','range','view','settings']},

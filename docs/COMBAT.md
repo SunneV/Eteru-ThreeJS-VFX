@@ -1,0 +1,65 @@
+# Combat Studio
+
+Open the middle workspace card, select **Combat** on the editor toolbar, or open [a heavy blade wave](http://127.0.0.1:8080/?combat=wave&power=heavy&wave=rift&skin=eclipse&motion=dash&count=3&enemies=3&defenses=ward,hit,evade). Click the dummy head on the toolbar to return to the workspaces. The browser tab uses the same SVG icon. The previous preset, document and timeline layout remain available. **Just VFX** includes the earlier effect library, grouped by use. Pick a preset and use **Context** for its original equipment preview.
+
+## Directing an attack
+
+Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 33 variants into Blade, Magic and Ranged. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
+
+A fresh Combat workspace starts with a random attack, Shuffle on and NPC behavior set to Random. Each new draw gets a fresh opponent seed. Turn Shuffle off to repeat the current fight. Explicit catalog examples, fight plans and copied recipe links keep their authored settings. The address bar includes `shuffle=1` during automatic playback, while Copy shares just the current attack. Editing attack parameters stops Shuffle so the next draw cannot overwrite the edit.
+
+Open **Fight plans** for eleven editable sequences. **The Third Cut** breaks a guard with two cuts and launches the defender on the third. **Siege** alternates bursts between two shields with different breaking points. **Sunbreak** uses the Tactical rule to break a shield and hit the exposed target before switching.
+
+| Attack | Variants |
+| --- | --- |
+| Sword | Chain, Rising, Dive, Thrust |
+| Blade wave | Straight, Swerve, Corkscrew with independent Crescent, Cross or Rift shape |
+| Beam | Channel, Pulse, Vortex, Sweep, Sky pillar |
+| Lightning | Arc, Chain, Sky strike, Storm cloud |
+| Meteor | Skyfall, Comet, Cataclysm |
+| Fireball | Straight, High arc, Spiral, Blast, Supernova |
+| Sky volley | Crown, Fan, Rain |
+| Bow | Hunter, High arc, Seeker |
+| Crossbow | Bolt, Rail shot, Triple |
+
+The bow releases a fletched arrow from a deforming string. The crossbow has a separate stock, limbs, string and bolt. Triple fires three bolts per attack. The **Tactical** option uses a deterministic priority rule. It commits to a breakable shield, follows a break with one hit and then favors fresh targets.
+
+| Panel | Choices | What changes |
+| --- | --- | --- |
+| Attack | Sword, Blade wave, Beam, Lightning, Meteor, Fireball, Sky volley, Bow, Crossbow | The movement clip, socket, windup and flight |
+| Attack | Quick, Normal, Heavy or Ultimate, 1–6 actions | Timing, sweep, mass and recovery. A heavy direct hit breaks the floor |
+| Attack | Crescent, Cross or Rift | The shape and orientation of the wave leaving the blade |
+| Attack | Step, Dash, Blink, Teleport | Travel time, route and visibility during the approach |
+| Attack | 1–24 projectiles per sky volley | Formation above the staff, staggered launches and independent arrival times |
+| Targets | 1–4 opponents, Rotate, Focus, Scatter or Tactical | Who receives each attack. Focus uses an explicit opponent |
+| Targets | Take hit, Block, Barrier, Time dodge per opponent | The actual contact surface or a miss. Dodge slows the incoming attack while the defender moves |
+| Targets | Crack or Break | Crack fails on the last incoming strike. Break intercepts two normal attacks or one heavy attack. Later hits reach the exposed opponent |
+| Impact | Stagger, Knockback or Launch, 30–180% force | Displacement and debris on direct hits. A block or a miss leaves the ground intact |
+| VFX | Fire, Wind, Light, Ice, Eclipse, Moon | Material, turbulence and four to six editable color channels |
+| Seed | Enter a number or reroll | Enemy positions, route, spacing, curvature, size and secondary detail |
+
+Set opponents individually in **Custom**. **Random** uses a separate opponent seed and **Every loop** changes their behavior for each take. Select a protector to place a dome around the formation. The dome can absorb 1–40 contacts or 50–1500 HP. A normal Crown projectile costs 8 HP and a heavy Cataclysm costs 150 HP. The shield meter and timeline use the chosen unit. One meteor spends the shield budget once even when several NPCs are under it.
+
+The **Barriers** library offers 213 choices. Personal shields can use 56 original surfaces. The remaining 157 supply a palette and a compatible profile. Group domes use Hex, Glass, Prism or Tide with the selected palette. Adjust the fracture duration from 0.35 to 3 seconds. Try [a volley against a shared dome](http://127.0.0.1:8080/?combat=volley&variant=fan&shots=20&enemies=4&protector=2&durability=hp&wardHp=100&shell=glass&fractureMs=2500&seed=702).
+
+**VFX** shares the library’s color wheel, five harmony choices and six palette presets. The wheel sets the full ramp. Edit a channel separately using its swatch. Recoloring updates the existing material uniforms while preserving playback position.
+
+The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Copy** to share the recipe and style. **PNG** captures a frame at 1920 × 1080. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
+
+## Playback
+
+- Scrub in seconds or select a clip. Motion, charge, flight or strike and impact share the scene timeline. **NLE** adds an individual track per NPC. The marker tooltip gives the precise time for each projectile.
+- **Space** toggles playback. **R** restarts. Comma and period step by 1/60 s. **I**, **O** and **P** select and loop a range. **T** folds the tracks. **C** toggles the side and cinematic cameras. **0** resets the camera.
+- The preview plays the configured sequence automatically. Manual WASD control is disabled. A shared link includes the combat recipe and look.
+
+## Implementation and extension
+
+The action planner in `src/combat/plan.js` produces beats, targets and a stream of events in seconds. Keep release order for emitters and sort events by arrival for reactions. In `cast.js`, sample the actual actor pose at release and impact. Aim at the torso, shield or barrier. The slash is solved at 85% of the blade and its wake follows the segment between base and tip. A dodge leaves a path through the vacated position.
+
+`runtime.js` combines the existing actor rig with new combat-specific geometry and materials. The fracture and break options reuse the existing hex barrier block and add damage stages and debris. The renderer reads the same plan as the UI and MCP. The bounded volume shader in `volume.js` integrates density along the view ray, blends signed distance fields and tests depth against the first dense sample. The timeline and shader clocks can be sampled out of order. `crater.js` shares a cutout with the stage mesh and pools stones across repeated hits on a target. Terrain damage lasts for that take.
+
+The Three.js dependency is pinned in the lockfile. Regenerate the browser copies with `node scripts/three-vendor.mjs` after installing the pinned version. Three.js r187 normalizes the terminal lathe normal. The reviewed normal-only changes affect preset IDs 2711, 2732, 2761, 2778 and 4325.
+
+The editor uses the MIT-licensed NixieFX 0.1.25 math subset for curl flow, variation and charge curves. The optional NixieFX renderer has its own Three.js peer range. To regenerate the independent vendor module, install `nixie-fx@0.1.25` in a scratch directory with `npm install --prefix <scratch> --ignore-scripts --save-exact nixie-fx@0.1.25`, then run `node scripts/nixie.mjs <scratch>/node_modules/nixie-fx`. See [third-party components](../THIRD_PARTY.md).
+
+Use `node --test tests/combat*.test.mjs` for focused checks. For the MCP preview contract see [MCP](MCP.md).

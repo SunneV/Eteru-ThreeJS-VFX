@@ -1,4 +1,6 @@
 import {defineBlock} from '../core/blocks.js'
+import {planeRotation} from './contactPlane.js'
+import {contactField} from './contactField.js'
 import {
   BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,clamp,
   createTracker,makeBlockMaterial,paletteUniforms,resolvePoint,smoothstep,timeState
@@ -6,11 +8,78 @@ import {
 
 function toLocalVec(group,worldVec,out){
   out.copy(worldVec)
-  if(group?.parent){
-    group.updateWorldMatrix(true,false)
-    group.worldToLocal(out)
-  }
+  if(group)group.worldToLocal(out)
   return out
+}
+
+const BEAM_DASH=`
+  uniform float uLength, uDashed, uSoot;
+  float dashMask(float t, float z){
+    float p = fract(z * uLength * 1.65 - t * 9.0);
+    return mix(1.0, smoothstep(0.,0.035,p)*(1.-smoothstep(0.69,0.75,p)), uDashed);
+  }
+`
+
+function addSoot(ctx,tracker,holder,uniforms,segs){
+  const count=Math.max(42,Math.round(320*ctx.lodFactor))
+  const cloud=ctx.geo.instancedPlane({count,attributes:{aSeed:[ctx.geo.seededArray(count,4,ctx.jumpRng(583)),4]}})
+  const smoke=makeBlockMaterial(ctx,{
+    uniforms,blending:ctx.T.NormalBlending,
+    vertex:`
+      uniform float uTime,uPhase,uRadius,uLength;
+      attribute vec4 aSeed;
+      varying vec2 vUv;
+      varying vec4 vSeed;
+      ${BILLBOARD_VERT_PREFIX}
+      void main(){
+        vUv = uv;
+        vSeed = aSeed;
+        float angle = aSeed.x * 6.2831853 + uTime * 2.5;
+        float offset = fract(aSeed.y + uTime * 1.2);
+        float z = uLength * smoothstep(0.08,0.24,uPhase) * offset;
+        float ring = uRadius * (0.6 + aSeed.w);
+        vec3 p = vec3(vec2(cos(angle),sin(angle))*ring,z);
+        vec2 size = vec2(0.4+0.65*aSeed.z,0.18+0.25*aSeed.w) * uRadius;
+        gl_Position = projectionMatrix * streakMV(p,vec3(0.,0.,1.),position.xy,size.y,size.x);
+      }
+    `,
+    fragment:`
+      uniform float uEnv,uSoot,uPhase;
+      uniform vec3 uShadow;
+      varying vec2 vUv;
+      varying vec4 vSeed;
+      void main(){
+        vec2 p = vUv*2.-1.;
+        float noise = fbm(p*3.+vSeed.xy*9.);
+        float ash = 1.-smoothstep(0.2,0.94,length(p)+noise*0.36);
+        vec3 col = mix(vec3(0.005,0.,0.),uShadow,noise);
+        gl_FragColor = vec4(col,ash*uSoot*uEnv*smoothstep(0.08,0.2,uPhase));
+      }
+    `
+  })
+  tracker.mesh('beam-cinders',cloud,smoke,3,holder)
+  const rings=ctx.geo.instancedFrom(new ctx.T.TorusGeometry(1,0.036,5,segs),2,{aRing:[[0,1],1]})
+  const shock=makeBlockMaterial(ctx,{
+    uniforms,
+    vertex:`
+      uniform float uPhase,uLength,uRadius;
+      attribute float aRing;
+      void main(){
+        float front = uLength*smoothstep(0.08,0.24,uPhase);
+        vec3 p = position * (1.45 + aRing*0.6)*uRadius;
+        p.z += max(0.,front-uRadius*(0.6+1.65*aRing));
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
+      }
+    `,
+    fragment:`
+      uniform vec3 uMid;
+      uniform float uEnv,uPhase,uSoot;
+      void main(){
+        gl_FragColor=vec4(uMid+vec3(0.20,0.09,0.03),uSoot*uEnv*smoothstep(0.10,0.22,uPhase)*0.63);
+      }
+    `
+  })
+  tracker.mesh('beam-compression',rings,shock,6,holder)
 }
 
 // 5. blk-beam-tube
@@ -24,6 +93,8 @@ defineBlock({
       ...paletteUniforms(ctx),
       uRadius:{value:params.radius},
       uLength:{value:params.length},
+      uDashed:{value:params.dashed},
+      uSoot:{value:params.sootSheath},
       uCoreGlow:{value:params.coreGlow??1.4}
     }
     uniforms.uIntensity.value=params.intensity
@@ -35,6 +106,7 @@ defineBlock({
     const coreGeo=new T.CylinderGeometry(1,1,1,segs,1,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
     const coreMat=makeBlockMaterial(ctx,{
       uniforms,
+      side:T.FrontSide,
       vertex:`
         uniform float uPhase, uRadius, uLength;
         varying vec2 vUv;
@@ -55,6 +127,7 @@ defineBlock({
       fragment:`
         uniform vec3 uShadow, uMid, uHigh;
         uniform float uTime, uEnv, uIntensity, uLook, uCoreGlow;
+        ${BEAM_DASH}
         varying vec2 vUv;
         varying vec3 vNorm, vView;
         ${PALETTE_COLOR_FRAG}
@@ -64,7 +137,8 @@ defineBlock({
           float filament = exp(-pow(1.0 - sat(fres), 2.0) * 14.0) * uCoreGlow;
           float flow = fbm(vec2(vUv.x * 4.0, vUv.y * 12.0 - uTime * 11.0));
           vec3 col = mix(uMid, uHigh * 1.65 + vec3(0.3), sat(beam * 0.78 + flow * 0.22)) + vec3(1.0, 0.99, 0.96) * filament;
-          gl_FragColor = vec4(col * uIntensity, sat((beam + filament * 0.65) * uEnv));
+          col = mix(col, uMid + vec3(0.32,0.06,0.025)*filament, uSoot);
+          gl_FragColor = vec4(col * uIntensity, sat((beam + filament * 0.65) * uEnv)*dashMask(uTime,vUv.y));
         }
       `
     })
@@ -73,6 +147,7 @@ defineBlock({
     const sheathGeo=new T.CylinderGeometry(1,1,1,segs,12,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
     const sheathMat=makeBlockMaterial(ctx,{
       uniforms,
+      side:T.FrontSide,
       vertex:`
         uniform float uTime, uPhase, uRadius, uLength;
         varying vec2 vUv;
@@ -92,6 +167,7 @@ defineBlock({
       fragment:`
         uniform vec3 uShadow, uMid, uHigh;
         uniform float uTime, uEnv, uIntensity, uLook, uSeed;
+        ${BEAM_DASH}
         varying vec2 vUv;
         varying vec3 vNorm, vView;
         ${PALETTE_COLOR_FRAG}
@@ -102,13 +178,16 @@ defineBlock({
           float band = smoothstep(0.18, 0.9, n + (1.0 - rim) * 0.35 + shockRing * 0.45);
           vec3 col = rampPalette(1.0 - rim * 0.65 + n * 0.2 + shockRing * 0.35, uShadow, uMid, uHigh);
           col += uHigh * shockRing * 0.65;
-          gl_FragColor = vec4(col * uIntensity, sat(band * (0.45 + 0.55 * rim + 0.35 * shockRing) * uEnv));
+          col = mix(col, uMid * (0.68-0.42*rim), uSoot);
+          float fade = mix(1.,0.16,uDashed)*dashMask(uTime,vUv.y);
+          gl_FragColor = vec4(col * uIntensity, sat(band * (0.45 + 0.55 * rim + 0.35 * shockRing) * uEnv)*fade);
         }
       `
     })
     tracker.mesh('beam-sheath',sheathGeo,sheathMat,5,holder)
+    if(params.sootSheath>0)addSoot(ctx,tracker,holder,uniforms,segs)
 
-    const hCount=Math.max(0,Math.min(4,Math.round(params.helixCount*(ctx.lod>=3?0.5:1))))
+    const hCount=Math.max(0,Math.min(4,Math.round(params.helixCount*(1-params.dashed)*(ctx.lod>=3?0.5:1))))
     if(hCount>0){
       const hSteps=Math.max(24,Math.round(64*ctx.lodFactor))
       for(let h=0;h<hCount;h++){
@@ -224,6 +303,15 @@ defineBlock({
     const vFromWorld=new T.Vector3(),vToWorld=new T.Vector3()
     const vFromLocal=new T.Vector3(),vToLocal=new T.Vector3(),vDir=new T.Vector3(),vZ=new T.Vector3(0,0,1)
     const quat=new T.Quaternion()
+    const reflected=new T.Group()
+    const normal=new T.Vector3(0,0,1).applyQuaternion(planeRotation(T,params.normalYaw,params.normalPitch))
+    const reflectedEnd=new T.Vector3()
+    if(params.reflectLength>0){
+      tracker.add(reflected)
+      // Share the two beam materials. Scaling along local Z controls the reflected front.
+      tracker.mesh('beam-reflection-core',coreGeo,coreMat,4,reflected)
+      tracker.mesh('beam-reflection-sheath',sheathGeo,sheathMat,5,reflected)
+    }
 
     return {
       update(t,extra={}){
@@ -250,16 +338,30 @@ defineBlock({
         toLocalVec(ctx.group,vFromWorld,vFromLocal)
         toLocalVec(ctx.group,vToWorld,vToLocal)
         vDir.subVectors(vToLocal,vFromLocal)
-        const len=Math.max(0.25,vDir.length())
+        const len=Math.max(0.0001,vDir.length())
         vDir.divideScalar(len)
         quat.setFromUnitVectors(vZ,vDir)
         holder.position.copy(vFromLocal)
         holder.quaternion.copy(quat)
         uniforms.uLength.value=len
 
+        if(params.reflectLength>0){
+          const progress=smoothstep(0.24,0.36,st.p)
+          reflected.visible=progress>0
+          reflectedEnd.subVectors(vToWorld,vFromWorld).normalize().reflect(normal)
+          reflectedEnd.multiplyScalar(params.reflectLength).add(vToWorld)
+          toLocalVec(ctx.group,reflectedEnd,vDir).sub(vToLocal)
+          reflected.position.copy(vToLocal)
+          reflected.scale.z=progress*vDir.length()/len
+          reflected.quaternion.setFromUnitVectors(vZ,vDir.normalize())
+        }
+
         const glow=smoothstep(0.05,0.22,st.p)*(1-smoothstep(0.84,1,st.p))
         if(glow>0.01){
-          ctx.emitLight({color:lightHex,position:[vToWorld.x,vToWorld.y,vToWorld.z],intensity:5.5*glow,distance:10})
+          const front=smoothstep(0.08,0.24,st.p)
+          vDir.lerpVectors(vFromWorld,vToWorld,front)
+          const power=Math.min(5.5,params.radius*params.radius*62)*glow
+          ctx.emitLight({color:lightHex,position:[vDir.x,vDir.y,vDir.z],intensity:power,distance:10})
         }
       },
       dispose:()=>tracker.dispose()
@@ -294,7 +396,7 @@ defineBlock({
     // Left beam (-span/2 -> clashX) & Right beam (+span/2 -> clashX) in holder local space (centered at Y=0)
     const cylGeo=new T.CylinderGeometry(1,1,1,segs,8,true).rotateZ(Math.PI*0.5)
     const beamMat=side=>makeBlockMaterial(ctx,{
-      uniforms,
+      uniforms,side:T.FrontSide,blending:T.NormalBlending,
       vertex:`
         uniform float uTime, uPhase, uClashX, uSpan, uBeamR;
         varying vec2 vUv;
@@ -302,10 +404,13 @@ defineBlock({
         void main(){
           vUv = uv;
           float startX = ${side<0?'-uSpan * 0.5':'uSpan * 0.5'};
-          float len = max(0.2, abs(uClashX - startX));
+          float len = abs(uClashX - startX);
           float midX = (startX + uClashX) * 0.5;
-          float r = uBeamR * (1.0 + 0.16 * sin(uv.y * 16.0 - uTime * 14.0));
-          vec3 p = vec3(midX + position.x * len, position.y * r, position.z * r);
+          float x = midX + position.x * len;
+          // Grow both cylinders from the exact socket instead of an open rim.
+          float nozzle = smoothstep(0.0, 0.24 * len, abs(x - startX));
+          float r = uBeamR * nozzle * (1.0 + 0.16 * sin(uv.y * 16.0 - uTime * 14.0));
+          vec3 p = vec3(x, position.y * r, position.z * r);
           vNorm = normalize(normalMatrix * normal);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           vView = normalize(-mv.xyz);
@@ -325,7 +430,7 @@ defineBlock({
           float core = exp(-pow(1.0 - sat(fres), 2.0) * 10.0);
           vec3 sideCol = ${side<0?'uLeftColor':'uRightColor'};
           vec3 hotCore = ${side<0?'vec3(1.0, 0.92, 0.66)':'mix(vec3(0.68, 0.92, 1.0), vec3(0.72, 0.56, 1.0), 0.38)'};
-          vec3 col = mix(sideCol, hotCore, sat(pow(sat(fres), 1.8) + n * 0.20 + shock * 0.22)) + vec3(1.0, 0.98, 0.94) * core * 0.42;
+          vec3 col = mix(sideCol, hotCore, sat(pow(sat(fres), 4.0) * 0.8 + n * 0.08 + shock * 0.12)) + vec3(1.0, 0.98, 0.94) * core * 0.12;
           gl_FragColor = vec4(col * uIntensity, sat((0.42 + 0.48 * fres + 0.22 * shock) * uEnv));
         }
       `
@@ -334,7 +439,7 @@ defineBlock({
     tracker.mesh('clash-beam-right',cylGeo,beamMat(1),4,holder)
 
     // Twisting dual outer helices around BOTH beams
-    const helicesPerSide=ctx.lod>=3?1:2
+    const helicesPerSide=ctx.lod>=3||params.sphereRadius<0.45?1:2
     const hSteps=Math.max(18,Math.round(48*ctx.lodFactor))
     const hRadSegs=Math.max(4,Math.round(6*ctx.lodFactor))
     for(const side of [-1,1]){
@@ -347,7 +452,7 @@ defineBlock({
           pts.push(new T.Vector3(f,Math.cos(a),Math.sin(a)))
         }
         const curve=new T.CatmullRomCurve3(pts)
-        const hGeo=new T.TubeGeometry(curve,hSteps,0.085,hRadSegs,false)
+        const hGeo=new T.TubeGeometry(curve,hSteps,0.03,hRadSegs,false)
         tracker.trackGeo(hGeo)
         const hMat=makeBlockMaterial(ctx,{
           uniforms,
@@ -357,10 +462,11 @@ defineBlock({
             void main(){
               vUv = uv;
               float startX = ${side<0?'-uSpan * 0.5':'uSpan * 0.5'};
-              float xPos = mix(startX, uClashX, clamp(position.x, 0.0, 1.0));
+              float along = clamp(position.x, 0.0, 1.0);
+              float xPos = mix(startX, uClashX, along);
               float spin = uTime * 7.5 * ${side<0?'1.0':'-1.0'};
               float c = cos(spin), s = sin(spin);
-              float r = uBeamR * 1.65;
+              float r = uBeamR * 1.65 * smoothstep(0.0, 0.24, along);
               vec2 yz = vec2(position.y * c - position.z * s, position.y * s + position.z * c) * r;
               vec3 p = vec3(xPos, yz.x, yz.y);
               gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -374,7 +480,7 @@ defineBlock({
               float streak = smoothstep(0.15, 0.9, sin(vUv.x * 18.0 - uTime * 14.0) * 0.5 + 0.5);
               vec3 base = ${side<0?'uLeftColor':'uRightColor'};
               vec3 col = mix(base, vec3(1.0, 0.98, 0.95), streak * 0.65);
-              gl_FragColor = vec4(col * uIntensity * 1.25, sat((0.38 + 0.62 * streak) * uEnv));
+              gl_FragColor = vec4(col * uIntensity, sat((0.22 + 0.30 * streak) * uEnv));
             }
           `
         })
@@ -382,44 +488,7 @@ defineBlock({
       }
     }
 
-    const spSegs=Math.max(12,Math.round(28*ctx.lodFactor))
-    const sphereGeo=new T.SphereGeometry(1,spSegs,Math.max(8,Math.round(spSegs*0.75)))
-    const sphereMat=makeBlockMaterial(ctx,{
-      uniforms,
-      vertex:`
-        uniform float uTime, uPhase, uClashX, uSphereR;
-        varying vec2 vUv;
-        varying vec3 vNorm, vView, vLocal;
-        void main(){
-          vUv = uv;
-          vLocal = position;
-          float climax = 1.0 + 0.65 * smoothstep(0.60, 0.85, uPhase);
-          float pulse = 1.0 + 0.12 * sin(uTime * 24.0 + position.y * 7.0);
-          vec3 p = position * uSphereR * climax * pulse + vec3(uClashX, 0.0, 0.0);
-          vNorm = normalize(normalMatrix * normal);
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          vView = normalize(-mv.xyz);
-          gl_Position = projectionMatrix * mv;
-        }
-      `,
-      fragment:`
-        uniform vec3 uShadow, uMid, uHigh, uLeftColor, uRightColor;
-        uniform float uTime, uEnv, uIntensity, uLook, uSeed;
-        varying vec2 vUv;
-        varying vec3 vNorm, vView, vLocal;
-        ${PALETTE_COLOR_FRAG}
-        void main(){
-          float ndv = abs(dot(normalize(vNorm), normalize(vView)));
-          float fres = 1.0 - ndv;
-          float n = fbm(vUv * 7.0 + vec2(uTime * 3.8, -uTime * 3.1 + uSeed));
-          float hemi = smoothstep(-0.38, 0.38, vLocal.x);
-          vec3 sideTint = mix(uLeftColor, uRightColor, hemi);
-          vec3 col = mix(sideTint, vec3(1.0, 0.97, 0.88) * 1.15, sat(ndv * 0.58 + n * 0.38));
-          gl_FragColor = vec4(col * uIntensity, sat((0.56 + 0.36 * fres + n * 0.22) * uEnv));
-        }
-      `
-    })
-    tracker.mesh('clash-sphere',sphereGeo,sphereMat,6,holder)
+    const reaction=contactField(ctx,tracker,holder,{left:uniforms.uLeftColor,right:uniforms.uRightColor})
 
     // Supernova flare rays at struggle point
     const novaGeo=new T.PlaneGeometry(2,2)
@@ -448,8 +517,8 @@ defineBlock({
           float core = exp(-r * r * 9.0);
           vec3 sideTint = mix(uLeftColor, uRightColor, smoothstep(-0.35, 0.35, d.x));
           vec3 col = mix(sideTint, vec3(1.0, 0.99, 0.95), sat(core * 0.85 + rays * 0.45));
-          float climaxBoost = 0.65 + 0.65 * smoothstep(0.52, 0.84, uPhase);
-          gl_FragColor = vec4(col * uIntensity * climaxBoost, sat((rays * 0.85 + core) * uEnv));
+          float climaxBoost = 0.19 + 0.47 * smoothstep(0.64, 0.9, uPhase);
+          gl_FragColor = vec4(col * uIntensity * climaxBoost, sat((rays * 0.58 + core*0.68) * uEnv)*(1.-smoothstep(0.72,1.,r)));
         }
       `
     })
@@ -552,7 +621,7 @@ defineBlock({
           toLocalVec(ctx.group,vFromWorld,vFromLocal)
           toLocalVec(ctx.group,vToWorld,vToLocal)
           vDir.subVectors(vToLocal,vFromLocal)
-          activeSpan=Math.max(0.25,vDir.length())
+          activeSpan=Math.max(0.0001,vDir.length())
           vDir.divideScalar(activeSpan)
           vMidLocal.addVectors(vFromLocal,vToLocal).multiplyScalar(0.5)
           quat.setFromUnitVectors(vX,vDir)
@@ -571,10 +640,11 @@ defineBlock({
         const ratio=clamp(params.clashRatio+osc,0.05,0.95)
         const clashX=(ratio-0.5)*activeSpan
         uniforms.uClashX.value=clashX
+        reaction(st.t,st.p,Math.min(activeSpan*.31,params.sphereRadius*1.12),st.env).position.x=clashX
 
         vClashWorld.lerpVectors(vFromWorld,vToWorld,ratio)
         const climax=smoothstep(0.55,0.78,st.p)*(1-smoothstep(0.84,1,st.p))
-        const glow=smoothstep(0.05,0.2,st.p)*(1-smoothstep(0.86,1,st.p))
+        const glow=smoothstep(0.05,0.2,st.p)*(1-smoothstep(0.86,1,st.p))*Math.min(1,params.sphereRadius**2)
         if(glow>0.01){
           ctx.emitLight({color:lHex,position:[vFromWorld.x,vFromWorld.y,vFromWorld.z],intensity:(3.2+2.4*climax)*glow,distance:10})
           ctx.emitLight({color:rHex,position:[vToWorld.x,vToWorld.y,vToWorld.z],intensity:(3.2+2.4*climax)*glow,distance:10})
@@ -762,9 +832,9 @@ defineBlock({
         varying vec3 vNorm, vView;
         void main(){
           vUv = uv;
-          float grow = pow(smoothstep(0.0, 0.88, uPhase), 0.7);
+          float grow = pow(smoothstep(0.0, 0.88, uPhase), 1.12);
           float pulse = 1.0 + 0.08 * sin(uTime * 16.0);
-          float rad = uRadius * (0.25 + 0.9 * grow) * pulse;
+          float rad = uRadius * (0.055 + 1.025 * grow) * pulse;
           vec3 p = position * rad + vec3(0.0, 1.3, 0.0);
           vNorm = normalize(normalMatrix * normal);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -841,11 +911,11 @@ defineBlock({
           varying vec2 vUv;
           void main(){
             vUv = uv;
-            float s = uRadius * (1.5 + ${i.toFixed(1)} * 0.65) * (1.15 - 0.35 * smoothstep(0.0, 0.9, uPhase));
+            float s = uRadius * (1.5 + ${i.toFixed(1)} * 0.65) * (.21 + .82*smoothstep(.02,.58,uPhase) - .32*smoothstep(.7,1.,uPhase));
             float a = uTime * ${(i%2===0?1.3:-1.6).toFixed(2)} + ${(i*0.9).toFixed(2)};
             float c = cos(a), si = sin(a);
             vec2 q = vec2(position.x * c - position.y * si, position.x * si + position.y * c) * s;
-            vec3 p = vec3(q.x, 1.3 + q.y * 0.35 + ${(i*0.18-0.25).toFixed(2)}, q.y * 0.93);
+            vec3 p = vec3(q.x, 1.3 + q.y*.065 + uRadius*${(i*.36-.55).toFixed(2)}, q.y*.997);
             gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
           }
         `,
@@ -875,8 +945,8 @@ defineBlock({
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         const charge=smoothstep(0.05,0.88,st.p)*(1-smoothstep(0.9,1,st.p))
-        if(charge>0.01){
-          ctx.emitLight({color:lightHex,position:[0,1.3,0],intensity:4.5*charge,distance:8})
+        if(charge>0.01&&params.lightIntensity>0){
+          ctx.emitLight({color:lightHex,position:[0,1.3,0],intensity:params.lightIntensity*charge,distance:8})
         }
       },
       dispose:()=>tracker.dispose()

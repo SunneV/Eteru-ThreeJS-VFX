@@ -1,14 +1,48 @@
 import * as api from '../src/api/index.js'
+import {defaultState} from '../src/api/state.js'
+import {readFile} from 'node:fs/promises'
+import {sceneLibrary,findSceneEffects} from '../src/catalog/sceneEffects.js'
+import {SCENE_BY_ID} from '../src/catalog/scenes.js'
+
+const readScene=async entry=>JSON.parse(await readFile(new URL('../'+entry.file,import.meta.url),'utf8'))
+async function sceneEffect(ref){
+  const [id,as]=ref.slice('scene-fx:'.length).split('/')
+  const entry=Object.hasOwn(SCENE_BY_ID,id)&&SCENE_BY_ID[id]
+  if(!entry)fail('Unknown scene '+id)
+  const doc=await readScene(entry)
+  const actor=doc.actors.find(a=>!a.rig&&a.as===as)
+  if(!actor)fail('Unknown scene effect '+ref)
+  return {actor,scene:entry.id,doc,previewUrl:'?scene='+id+'&solo='+as,sceneUrl:'?scene='+id+'&t='+(doc.duration*actor.at[0]).toFixed(4)}
+}
 import {allBlocks} from '../src/core/blocks.js'
 import {slug} from './workspace.mjs'
 
 // MCP tools over the API facade. Each handler returns {text, data?, images?};
 // thrown errors become MCP tool errors with their message.
-const refSchema={description:'Effect reference: 4767, "#4767", "fx:4767", "key:<pack>:<slug>" (published) or "draft:<name>", "comp:<name>", "scene:<name>" (workspace drafts).',
+const refSchema={description:'Effect reference: scene-fx:<scene>/<actor> (scene variant), 4767, "#4767", "fx:4767", "key:<pack>:<slug>" (published) or "draft:<name>", "comp:<name>", "scene:<name>" (workspace drafts).',
   anyOf:[{type:'integer',minimum:1},{type:'string'}]}
 const docSchema={type:'object',description:'An eteru-vfx/1 document (see vfx_schema). Use either ref or doc.'}
 const settingsSchema={type:'object',description:'Editor settings applied on top of the preset, e.g. {"style":"toon","mood":"none","density":1.3}. See vfx_schema of "settings".'}
+const choice=values=>({type:'string',enum:Object.keys(values)})
+const combatSchema={type:'object',additionalProperties:false,properties:{
+  type:choice(api.attacks),variant:choice(Object.assign({},...Object.values(api.variants))),power:choice(api.powers),behavior:choice(api.behaviors),brainSeed:{type:'integer',minimum:0,maximum:2147483647},motion:choice(api.movements),wave:choice(api.waves),
+  durability:choice({hits:1,hp:1}),wardHp:{type:'integer',minimum:50,maximum:1500},
+  shell:choice({hex:1,glass:1,prism:1,tide:1}),barrierId:{type:'integer',minimum:0,maximum:999999},
+  fractureMs:{type:'integer',minimum:350,maximum:3000},
+  camera:choice({cinema:1,side:1}),protector:{type:'integer',minimum:0,maximum:4},fortitude:{type:'integer',minimum:1,maximum:40},
+  enemies:{type:'integer',minimum:1,maximum:4},count:{type:'integer',minimum:1,maximum:6},
+  shots:{type:'integer',minimum:1,maximum:api.maxShots},aim:choice(api.patterns),focus:{type:'integer',minimum:0,maximum:3},
+  defenses:{type:'array',items:choice(api.reactions),maxItems:4},impact:choice(api.impacts),
+  force:{type:'integer',minimum:30,maximum:180},skin:choice(api.elements),seed:{type:'integer',minimum:0,maximum:2147483647},
+  colors:{type:'array',items:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},maxItems:6}
+}}
+const actionOptions={
+  weapon:choice(api.EQUIPMENT_LABELS),distance:{type:'number',minimum:4,maximum:24,default:api.DEFAULT_DISTANCE},
+  scenario:choice({auto:'Auto',...api.SCENARIOS})
+}
 const filtersSchema={type:'object',additionalProperties:false,description:'All optional and case-insensitive.',properties:{
+  weapon:actionOptions.weapon,...Object.fromEntries(Object.entries(api.CONTEXT_FILTERS).map(([k,v])=>[k,choice(v)])),
+  action:{type:'string',enum:Object.keys(api.ACTION_LABELS),description:'How this effect is used in combat or in the world.'},
   kind:{type:'string',description:'Renderer kind, e.g. "kiln", "babylon", "volley" (vfx_schema of "kinds" lists them).'},
   type:{type:'string',description:'Effect type: '+'projectile volley beam slash explosion barrier aura buff heal portal rift seal trail footstep weather wind water-flow splash fire smoke lightning growth crystal debris ground-mark environment …'},
   role:{type:'string',enum:['attack','defense','support','movement','environment','ambient','feedback']},
@@ -29,14 +63,16 @@ const target={type:'string',enum:Object.keys(api.targets)}
 
 export const tools=[
   {name:'vfx_search',title:'Search effects',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'Find effects in the published catalog (4812 presets) or in the workspace drafts. Text matches names, descriptions, elements and series; filters narrow by facets. One result per variant family unless filters.family is set. Returns compact entries with ref, name, kind, type, element, duration and palette.',
+    description:'Find effects in the published catalog (4812 presets) or in the workspace drafts. Use scope attacks for Combat Studio recipes that can be passed as combat to vfx_preview. Use scope scene-effects for timed scene variants, with type, kind, family and element filters. Text matches names, descriptions, elements and series; filters narrow by facets. One result per variant family unless filters.family is set. Returns compact entries with ref, name, kind, type, element, duration and palette.',
     inputSchema:{type:'object',additionalProperties:false,properties:{
       query:{type:'string',description:'Words, e.g. "fire orb", or "#4767" for one ID.'},filters:filtersSchema,
-      scope:{type:'string',enum:['catalog','drafts','all'],default:'catalog'},
+      scope:{type:'string',enum:['catalog','drafts','all','scene-effects','attacks'],default:'catalog'},
       limit:{type:'integer',minimum:1,maximum:100,default:20},cursor:{type:'string',description:'"next" from the previous page.'}}}},
   {name:'vfx_get',title:'Get an effect document',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'Fetch an eteru-vfx/1 document: header (name, palette, duration, taxonomy), the renderer kind and params (effect) or layers (composition). resolve=true inlines references and adds derived phases and contact events. settings=true also returns the full editor state used for exports.',
     inputSchema:{type:'object',additionalProperties:false,required:['ref'],properties:{ref:refSchema,
+      ...actionOptions,
+      actor:{type:'string',enum:Object.keys(api.PREVIEW_MODES),default:'auto',description:'Preview choreography for a published preset.'},
       resolve:{type:'boolean',default:false},settings:{type:'boolean',default:false}}}},
   {name:'vfx_schema',title:'Document and parameter schema',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'JSON Schema of documents ("document", "effect", "composition", "scene"), of the editor "settings", the list of renderer "kinds", or the params of one kind (e.g. "babylon") with types, enums and ranges. x-range tells where a range comes from: editor (enforced), observed (from presets) or unknown.',
@@ -58,10 +94,12 @@ export const tools=[
       outcome:{type:'object'},camera:{type:'object'},inputs:{type:'object'},anchors:{type:'object'},
       save_as:{type:'string',description:'Draft name; defaults to the name.'}}}},
   {name:'vfx_preview',title:'Preview frames',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'Render a few frames of an effect with the editor renderer in a headless browser and return one PNG strip. First call starts the browser (a few seconds).',
+    description:'Use combat for an attack-first preview without a preset, or give ref or doc. Render a few frames of an effect with the editor renderer in a headless browser and return one PNG strip. First call starts the browser (a few seconds).',
     inputSchema:{type:'object',additionalProperties:false,properties:{ref:refSchema,doc:docSchema,settings:settingsSchema,
+      ...actionOptions,combat:combatSchema,
+      actor:{type:'string',enum:Object.keys(api.PREVIEW_MODES),default:'off',description:'Choose auto to use the same action as the studio.'},
       frames:{type:'integer',minimum:1,maximum:8,default:4},size:{type:'integer',minimum:96,maximum:512,default:256},
-      times:{type:'array',items:{type:'number',minimum:0},maxItems:8,description:'Seconds; default spread over the take.'},
+      times:{type:'array',items:{type:'number',minimum:0},minItems:1,maxItems:8,description:'Seconds from the start. Combat times must fit the take. Defaults to evenly spaced frames.'},
       transparent:{type:'boolean',default:false}}}},
   {name:'vfx_export',title:'Export an effect',annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
     description:'Export to any target (vfx_engines lists them): threejs-module, json-project, index-js, bevy (0.20 WESL), bevy-018 (WGSL), godot, unity, unreal, all-engines, png, png-alpha, spritesheet, gif. Engine targets bake a flipbook atlas with the editor renderer and write the ZIP plus its unpacked files. Writes into the workspace and returns file paths and a summary; small text files are also returned inline.',
@@ -73,7 +111,7 @@ export const tools=[
     description:'List export targets with engine versions, shader languages, output files and options.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_capabilities',title:'Studio & runtime capabilities',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'List all 40 native block IDs, 13 actor sockets, 11 weapons, 31 MotionClips, 4 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
+    description:'List native blocks, actor sockets, equipment, action filters, scenarios, motion clips, stages, export targets and live sync status.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_storyboard_render',title:'Render labeled storyboard',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'Render a labeled horizontal or grid multi-timestamp PNG storyboard of any preset, composition, or scene using the editor renderer.',
@@ -98,21 +136,7 @@ const CANONICAL_BLOCKS=[
   'blk-homing-ribbons','blk-inferno-plume','blk-water-serpent','blk-twin-vortex',
   'blk-cloud-parting-blast','blk-butterfly-flower'
 ]
-const CANONICAL_SOCKETS=[
-  'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard','weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
-]
-const CANONICAL_WEAPONS=[
-  'sword','katana','greatsword','axe','spear','staff','dagger','shield','none','crescent_staff','crystal_staff'
-]
-const CANONICAL_CLIPS=[
-  'idle_ready','sword_horizontal_slash','sword_overhead_cleave','sword_rising_cut','sword_combo_3hit','sword_thrust',
-  'dash_forward','boot_slide_brake','guard_raise','staff_cast_beam','staff_slam_ground','aerial_dive_cast',
-  'dual_beam_clash_hold','stagger_knockback',
-  'mage_standoff_breath','staff_thrust_fire','hex_shield_sprint','beam_duck_evade','vault_leap_ascend',
-  'aerial_inferno_dive','water_serpent_summon','hover_aura_burst','orbit_chant_poise','aerial_glide_chase',
-  'singularity_palm_cast','twin_vortex_brace','ultimate_sun_charge','ultimate_cannon_charge',
-  'sky_evade_leap','ambush_staff_point','dodge_roll_counter'
-]
+import {ACTOR_SOCKETS,ACTOR_WEAPONS,MOTION_CLIPS} from '../src/actors/index.js'
 const CANONICAL_STAGES=['dungeon-hall','training-arena','meadow-aqueduct','none']
 
 const FONT_5X7={
@@ -178,8 +202,28 @@ export function createHandlers({workspace,template,renderer,limits={}}){
   return {
     async vfx_search({query='',filters={},scope='catalog',limit=20,cursor}){
       const out={items:[],total:0,next:null}
-      if(scope!=='drafts')Object.assign(out,api.search(query,filters,{limit,cursor}))
-      if(scope!=='catalog'){
+      if(scope==='attacks'){
+        for(const key of Object.keys(filters))if(!['family','type','element'].includes(key))fail('Unsupported attack filter: '+key)
+        const rows=api.filterCombatCatalog({query,family:filters.family,type:filters.type})
+          .filter(row=>!filters.element||row.config.skin===filters.element.toLowerCase())
+        const start=Math.max(0,Number.parseInt(cursor,10)||0),end=start+Math.min(100,Math.max(1,limit))
+        const items=rows.slice(start,end).map(({id,title,summary,school,config})=>({
+          id,name:title,school,summary,combat:config,seconds:api.planCombat(config).duration,previewUrl:api.combatLink(config)
+        }))
+        const next=end<rows.length?String(end):null
+        const lines=items.map(e=>e.id+' · '+e.name+' · '+e.summary)
+        return {text:(lines.join('\n')||'No matches.')+(next?'\nMore results at cursor '+next:''),data:{items,total:rows.length,next}}
+      }
+      if(scope==='scene-effects'){
+        const allowed=['type','kind','element','family','playback']
+        for(const key of Object.keys(filters))if(!allowed.includes(key))fail('Unsupported scene effect filter: '+key)
+        const rows=findSceneEffects(await sceneLibrary(readScene),query,filters)
+        const start=Math.max(0,Number.parseInt(cursor,10)||0),end=start+Math.min(100,Math.max(1,limit))
+        out.items=rows.slice(start,end)
+        out.total=rows.length
+        out.next=end<rows.length?String(end):null
+      }else if(scope!=='drafts')Object.assign(out,api.search(query,filters,{limit,cursor}))
+      if(scope==='drafts'||scope==='all'){
         const words=String(query).toLowerCase().split(/\s+/).filter(Boolean)
         const drafts=(await workspace.listDrafts()).filter(d=>words.every(w=>JSON.stringify(d).toLowerCase().includes(w)))
         out.drafts=drafts.slice(0,limit)
@@ -188,10 +232,28 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       for(const d of out.drafts??[])lines.push(d.ref+' · '+d.name+' · '+d.level)
       return {text:(lines.join('\n')||'No matches.')+(out.next?'\nMore: cursor "'+out.next+'" ('+out.total+' total)':''),data:out}
     },
-    async vfx_get({ref,resolve=false,settings=false}){
+    async vfx_get({ref,resolve=false,settings=false,actor='auto',weapon,distance,scenario}){
+      if(typeof ref==='string'&&ref.startsWith('scene-fx:')){
+        const data=await sceneEffect(ref)
+        if(resolve)data.doc=await api.resolve(data.doc,ctx)
+        if(settings)fail('Scene effects use the parent scene and actor parameters.')
+        return {text:json(data),data}
+      }
       let doc=await api.get(ref,ctx)
       if(resolve)doc=await api.resolve(doc,ctx)
       const data={doc}
+      const record=api.lookup(ref)
+      if(record){
+        const plan=api.actionPlan(record,actor,distance,weapon,scenario)
+        data.context=api.contextTags(record)
+        data.scenarios=api.scenariosFor(record)
+        data.motions=api.compatibleModes(record)
+        data.action=api.actionProfile(record)
+        data.binding=plan
+        const params=new URLSearchParams({fx:record.id,actor})
+        for(const [k,v] of Object.entries({weapon,distance,scenario}))if(v!=null)params.set(k,v)
+        data.previewUrl='?'+params
+      }
       if(settings)data.settings=(await api.settings(doc,{},ctx)).state
       return {text:json(data),data}
     },
@@ -261,18 +323,30 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       return {text:json(data),data}
     },
     async vfx_preview(args){
-      const doc=await source(args)
-      const {state}=await api.settings(doc,args.settings??{},ctx)
+      const combat=args.combat?api.combatConfig(args.combat):null
+      if(combat&&['ref','doc','weapon','scenario','distance','settings'].some(k=>args[k]!=null))fail('Use combat by itself with size, times, frames or transparent.')
+      if(combat&&args.actor&&args.actor!=='off')fail('Combat already supplies the actors.')
+      const doc=combat?{combat}:await source(args)
+      const state=combat?{...defaultState(),style:'cinematic',mood:'studio'}:(await api.settings(doc,args.settings??{},ctx)).state
+      if(args.times!==undefined&&(!Array.isArray(args.times)||!args.times.length||args.times.length>8||
+          args.times.some(t=>!Number.isFinite(t)||t<0)))fail('Provide 1 to 8 non-negative frame times in seconds.')
+      if(args.frames!==undefined&&!Number.isInteger(args.frames))fail('Frame count must be an integer.')
+      if(args.size!==undefined&&!Number.isInteger(args.size))fail('Frame size must be an integer.')
       const count=Math.min(8,Math.max(1,args.times?.length??args.frames??4)),size=Math.min(512,Math.max(96,args.size??256))
-      const span=state.duration/(state.rate*state.energy)
-      const times=args.times?.slice(0,8)??Array.from({length:count},(_,i)=>+(span*(i+.5)/count).toFixed(3))
-      const list=await frames({doc,settings:state,times,width:size,height:size,transparent:!!args.transparent})
+      const {weapon,distance,scenario}=args
+      const actor=args.actor??(weapon||scenario||distance?'auto':'off')
+      if(actor!=='off')api.actionPlan(state,actor,distance,weapon,scenario)
+      const span=combat?api.planCombat(combat).duration:api.previewSettings(state,actor,scenario).duration/(state.rate*state.energy)
+      if(combat&&args.times?.some(t=>t>span))fail('Combat frame time exceeds the take duration of '+span+' seconds.')
+      const times=args.times??Array.from({length:count},(_,i)=>+(span*(i+.5)/count).toFixed(3))
+      if(!Object.hasOwn(api.PREVIEW_MODES,actor))fail('Unknown actor mode')
+      const list=await frames({doc,settings:state,times,width:size,height:size,transparent:!!args.transparent,actor,distance,weapon,scenario})
       const columns=Math.min(4,list.length),rows=Math.ceil(list.length/columns)
       while(list.length<columns*rows)list.push({width:size,height:size,data:new Uint8Array(size*size*4)})
       const sheet=api.composeAtlas(list,{size,pad:0,columns,rows})
       const png=await api.encodePng(sheet)
-      const text='#'+state.id+' '+state.short+' · '+list.length+' frames at '+times.map(t=>t+' s').join(', ')+' of '+span.toFixed(3)+' s · '+state.style+' look, '+state.mood+' sky'
-      return {text,images:[{data:Buffer.from(png).toString('base64'),mimeType:'image/png'}],data:{times,seconds:span,width:sheet.width,height:sheet.height}}
+      const text=(combat?api.attacks[combat.type]+' · Seed '+combat.seed:'#'+state.id+' '+state.short)+' · '+times.length+' frames at '+times.map(t=>t+' s').join(', ')+' of '+span.toFixed(3)+' s · '+state.style+' look, '+state.mood+' sky'
+      return {text,images:[{data:Buffer.from(png).toString('base64'),mimeType:'image/png'}],data:{times,seconds:span,width:sheet.width,height:sheet.height,...(combat?{combat,previewUrl:api.combatLink(combat)}:{})}}
     },
     async vfx_export(args){
       const doc=await source(args)
@@ -310,21 +384,24 @@ export function createHandlers({workspace,template,renderer,limits={}}){
     },
     async vfx_capabilities(){
       const blockMod=await import('../src/blocks/index.js').catch(()=>null)
-      const actorMod=await import('../src/actors/index.js').catch(()=>null)
       const stageMod=await import('../src/stage/index.js').catch(()=>null)
       const liveBlocks=allBlocks()
       const blocks=liveBlocks.length
         ?liveBlocks.map(b=>({id:b.id,name:b.name,archetype:b.archetype,role:b.role,element:b.element}))
         :(blockMod?.BLOCK_CATALOG??[]).map(b=>({id:b.id,name:b.name,archetype:b.archetype,role:b.role,element:b.element}))
-      const actorSockets=actorMod?.ACTOR_SOCKETS??CANONICAL_SOCKETS
-      const weapons=actorMod?.ACTOR_WEAPONS??actorMod?.WEAPONS??CANONICAL_WEAPONS
-      const motionClips=actorMod?.MOTION_CLIPS??CANONICAL_CLIPS
+      const actorSockets=ACTOR_SOCKETS
+      const weapons=ACTOR_WEAPONS
+      const motionClips=MOTION_CLIPS
       const stages=stageMod?.STAGE_PRESETS??CANONICAL_STAGES
       const liveStatus=workspace.getLiveStatus?.()??{state:'idle',updatedAt:0}
       const data={
         blocks,
         counts:{blocks:blocks.length,actorSockets:actorSockets.length,weapons:weapons.length,motionClips:motionClips.length,stages:stages.length,kinds:api.kinds.length},
         actorSockets,
+        actions:api.ACTION_LABELS,
+        combat:combatSchema,
+        previewModes:api.PREVIEW_MODES,
+        scenarios:api.SCENARIOS,contextFilters:api.CONTEXT_FILTERS,equipment:api.EQUIPMENT_LABELS,
         weapons,
         motionClips,
         stages,
@@ -365,7 +442,8 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       const columns=Math.min(list.length,Math.max(1,Math.min(8,args.columns??(list.length<=6?list.length:4))))
       const rows=Math.ceil(list.length/columns)
       while(list.length<columns*rows)list.push({width:size,height:size,data:new Uint8Array(size*size*4)})
-      const sheet=api.composeAtlas(list,{size,pad:2,columns,rows})
+      // Storyboard tiles are full-size. Only engine exports render inset tiles.
+      const sheet=api.composeAtlas(list,{size,pad:0,columns,rows})
       const png=await api.encodePng(sheet)
       const label=resolved.name||state.short||'Storyboard'
       const text=`${label} (${resolved.level}) · ${times.length} frames (${columns}×${rows}) · ${frameLabels.join(', ')}`

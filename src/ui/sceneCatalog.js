@@ -1,169 +1,137 @@
-// Scalable 2-pane Choreography & Scene Catalog modal UI.
-import {SCENE_BY_ID,SCENE_CATEGORIES,SCENES,queryScenes,sceneCategoryCounts,sceneStages} from '../catalog/scenes.js'
+// The same gallery layout is used for individual attacks and complete fights.
+import {SCENES,SCENE_CATEGORIES,queryScenes,sceneCategoryCounts} from '../catalog/scenes.js'
 import {icon} from './icons.js'
 
 const defaultEsc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const initial=()=>({category:'all',query:'',theme:'',saved:false,expanded:null})
+const themes=[...new Set(SCENES.flatMap(s=>s.themes??[]))]
+const matches=(sc,theme)=>!theme||sc.themes?.includes(theme)
+const time=t=>t.toFixed(1)+'s'
+const actions=(sc,esc)=>sc.chapters.map(ch=>
+  '<button class="scChapterCard" data-act="playScene:'+esc(sc.id)+':'+ch.timeRange[0]+'" title="'+esc(ch.summary)+'">'+
+  '<small>'+esc(ch.act)+'</small><span>'+esc(ch.title)+'</span><time>'+time(ch.timeRange[0])+'</time></button>').join('')
 
-function renderHeroDetail(sc,favSet,esc){
-  if(!sc)return '<div class="scEmpty"><h3>No matching choreographies</h3><p>Try clearing search or category filters, or add a new choreography following <code>docs/SCENES.md</code>.</p><button type="button" class="action" data-act="scReset">Clear filters</button></div>'
-  const isFav=favSet.has(sc.id)
-  const swatches=sc.palette.map(c=>`<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')
-  const actorPills=sc.actors.map(a=>`<span class="scBadge">${esc(a.side)}: ${esc(a.label)}</span>`).join('')
-  const chapters=(sc.chapters??[]).map(ch=>`
-    <button type="button" class="scChapterCard" data-act="playScene:${esc(sc.id)}:${ch.timeRange[0]}">
-      <div class="scChapHead">
-        <span class="scActTag">${esc(ch.act)}</span>
-        <span class="scTime">${ch.timeRange[0].toFixed(1)}s–${ch.timeRange[1].toFixed(1)}s</span>
-      </div>
-      <strong class="scChapTitle">${esc(ch.title)}</strong>
-      <p class="scChapDesc">${esc(ch.summary)}</p>
-      <div class="scBlockTags">${ch.blocks.map(b=>`<code>${esc(b.replace(/^blk-/,''))}</code>`).join('')}</div>
+function card(sc,esc,saved,active,open){
+  const id=esc(sc.id),name=esc(sc.name),play='data-act="playScene:'+id+':0"'
+  return `<article class="scListCard${active?' acActive':''}${open?' scExpanded':''}">
+    <button class="acStill" ${play} aria-label="Play ${name}">
+      <img src="./assets/stills/studio/${id}.png" alt="" loading="lazy">
+      <span>${esc(sc.category)} · ${time(sc.duration)}</span>
     </button>
-  `).join('')
-
-  return `
-    <div class="scHeroCard">
-      <div class="scPaletteStrip">${swatches}</div>
-      <div class="scHeroBody">
-        <div class="scMetaTop">
-          <span class="scCat">${esc(sc.category)} · ${esc(sc.scale||'epic').toUpperCase()}</span>
-          <span class="scStats">${sc.duration.toFixed(0)}s · ${sc.shotCount} Shots · ${(sc.chapters??[]).length} Acts${sc.actorCount?' · '+sc.actorCount+' Actors':''}</span>
-        </div>
-        <div class="scTitleRow">
-          <h3>${esc(sc.name)}</h3>
-          <button type="button" class="flat scFavBtn" data-act="scFav:${esc(sc.id)}" aria-pressed="${isFav}" title="Favorite choreography">${icon('star',isFav)}</button>
-        </div>
-        <p class="scSub">${esc(sc.subtitle)}</p>
-        <p class="scDesc">${esc(sc.description)}</p>
-        <div class="scCastRow">
-          <span class="scBadge scStageBadge">Stage: ${esc(sc.stage)}</span>
-          ${actorPills}
-          ${sc.reference?`<span class="scBadge">Ref: ${esc(sc.reference)}</span>`:''}
-        </div>
-        <div class="scActions">
-          <button type="button" class="action green" data-act="playScene:${esc(sc.id)}:0">Play Full ${sc.duration.toFixed(0)}s Scene</button>
-          <button type="button" class="action" data-act="sceneTool:${esc(sc.id)}:nodes">Node Graph (N)</button>
-          <button type="button" class="action" data-act="sceneTool:${esc(sc.id)}:nle">NLE Sequencer (T)</button>
-          <button type="button" class="action" data-act="shareDoc">Copy #doc= Share URL</button>
-          <button type="button" class="action" data-act="livePop">Live MCP</button>
-        </div>
+    <button data-act="scFav:${id}" title="Save ${name}" aria-label="Save ${name}" aria-pressed="${saved}" class="scStar">${icon('star',saved)}</button>
+    <div class="acText">
+      <b>${name}</b>
+      <small>${esc(sc.stage)} · ${sc.shotCount} shots</small>
+      <p>${esc(sc.description)}</p>
+      <div>
+        <button ${play} class="scPlay">${icon('play')}Play</button>
+        <button data-act="scSelect:${id}" aria-expanded="${open}" aria-controls="acts-${id}">${sc.chapters.length} acts ${icon('chevron')}</button>
+        <button data-act="sceneEffects:${id}" title="Browse scene effects">VFX</button>
+        <button data-act="sceneTool:${id}:nodes" title="Node graph" aria-label="Node graph">${icon('layers')}</button>
+        <button data-act="sceneTool:${id}:nle" title="Timeline" aria-label="Timeline">${icon('film')}</button>
       </div>
     </div>
-    <div class="scSectionHead">
-      <strong>${(sc.chapters??[]).length}-Act Choreography Breakdown</strong>
-      <span>Click any Act to jump straight to its timestamp · Prewarms WebGL shaders before playback</span>
-    </div>
-    <div class="scChapterGrid">${chapters}</div>
-    <div class="scSourceFoot">Source manifest: <code>${esc(sc.file)}</code> · Registry: <code>src/catalog/scenes.js</code> · Guide: <code>docs/SCENES.md</code></div>
-  `
+    <div id="acts-${id}" class="scActs" role="group" aria-label="${name} acts" ${open?'':'hidden'}>${open?actions(sc,esc):''}</div>
+  </article>`
 }
 
-export function renderSceneCatalogHtml(opts={}){
-  const esc=opts.esc||defaultEsc
-  const favSet=opts.favorites||new Set()
-  const state=opts.state||{category:'all',query:'',stage:'all',sort:'featured',selectedId:SCENES[0]?.id}
-  const counts=sceneCategoryCounts(favSet)
-  const stages=sceneStages()
-  const list=queryScenes({category:state.category,query:state.query,stage:state.stage,sort:state.sort,favorites:favSet})
-  const selected=list.find(s=>s.id===state.selectedId)||list[0]||null
+const poolFor=(state,favorites)=>queryScenes({query:state.query,category:state.saved?'favorites':'all',favorites})
+const rowsFor=(state,pool)=>queryScenes({category:state.category},pool).filter(sc=>matches(sc,state.theme))
 
-  const sideItems=[...SCENE_CATEGORIES,['favorites','Favorites']].map(([key,label])=>{
-    const n=counts[key]??0
-    const active=state.category===key
-    return `<button type="button" class="scCatBtn" data-act="scCat:${esc(key)}" aria-pressed="${active}"><span>${esc(label)}</span><small>${n}</small></button>`
-  }).join('')
-
-  const stageSelect=stages.length>1
-    ?`<select class="scStageSelect" data-sc-stage aria-label="Filter stage"><option value="all">All stages</option>${stages.map(st=>`<option value="${esc(st)}" ${state.stage===st?'selected':''}>${esc(st)}</option>`).join('')}</select>`
-    :''
-
-  const cards=list.map(sc=>{
-    const isSel=selected?.id===sc.id
-    const swatches=sc.palette.map(c=>`<i style="background:${esc(c)}"></i>`).join('')
-    return `
-      <div class="scListCard${isSel?' active':''}">
-        <button type="button" class="scCardSelect" data-act="scSelect:${esc(sc.id)}">
-          <span class="scCardSwatches">${swatches}</span>
-          <span class="scCardInfo">
-            <b>${esc(sc.name)}</b>
-            <small>${esc(sc.category)} · ${sc.duration.toFixed(0)}s · ${(sc.chapters??[]).length} acts · ${sc.shotCount} shots</small>
-          </span>
-        </button>
-        <button type="button" class="seg scQuickPlay" data-act="playScene:${esc(sc.id)}:0" title="Play ${esc(sc.name)}">${icon('play')}<span>Play</span></button>
+export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active}={}){
+  const pool=poolFor(state,favorites)
+  const list=rowsFor(state,pool)
+  const counts=sceneCategoryCounts(favorites,pool.filter(sc=>matches(sc,state.theme)))
+  const categoryPool=queryScenes({category:state.category},pool)
+  const group=(cmd,label,n,on)=>'<button data-act="'+cmd+'" aria-pressed="'+on+'">'+esc(label)+'<small>'+n+'</small></button>'
+  const categories=SCENE_CATEGORIES.filter(([k])=>k!=='all'&&SCENES.some(sc=>sc.categoryKey===k))
+    .map(([k,label])=>group('scCat:'+k,label,counts[k],k===state.category)).join('')
+  const topics=themes.map((name,i)=>group('scTheme:'+i,name,categoryPool.filter(s=>matches(s,name)).length,state.theme===name)).join('')
+  return `<div class="scCatalog">
+    <div class="acTop">
+      <label>${icon('search')}<input type="search" autocomplete="off" id="scQuery" placeholder="Find a scene, character or spell" aria-label="Search scenes" value="${esc(state.query)}"></label>
+      <button data-act="scSaved" aria-pressed="${state.saved}">${icon('star')}Saved</button>
+      <button data-act="scRandom" ${list.length?'':'disabled'}>${icon('dice')}Random</button>
+    </div>
+    <div class="acLayout">
+      <div class="acList" role="group" aria-label="Filter scenes">
+        ${group('scCat:all','All scenes',pool.length,state.category==='all'&&!state.theme)}
+        <section><b>Category</b>${categories}</section>
+        <section><b>Theme</b>${topics}</section>
       </div>
-    `
-  }).join('')
-
-  return `
-    <div class="scCatalog scWrap">
-      <aside class="scSidebar" aria-label="Choreography categories">
-        <p class="eyebrow">Choreographies</p>
-        ${sideItems}
-        <div class="scSideNote">
-          <strong>Adding scenes</strong>
-          <small>Drop <code>.scene.json</code> into <code>scenes/</code> and register in <code>src/catalog/scenes.js</code> (<code>docs/SCENES.md</code>).</small>
-        </div>
-      </aside>
-      <div class="scMain">
-        <div class="scToolbar">
-          <label class="search scSearch">${icon('search')}<input id="scQuery" class="inp" type="search" autocomplete="off" aria-label="Search choreographies" placeholder="Search scene, actor, act, block, tag..." value="${esc(state.query)}"></label>
-          ${stageSelect}
-          <select data-sc-sort aria-label="Sort choreographies">
-            <option value="featured" ${state.sort==='featured'?'selected':''}>Featured</option>
-            <option value="name" ${state.sort==='name'?'selected':''}>Name A–Z</option>
-            <option value="longest" ${state.sort==='longest'?'selected':''}>Longest</option>
-            <option value="shortest" ${state.sort==='shortest'?'selected':''}>Shortest</option>
-            <option value="acts" ${state.sort==='acts'?'selected':''}>Most Acts</option>
-          </select>
-          <button type="button" class="action" data-act="scReset" title="Reset filters">${icon('restart')}</button>
-        </div>
-        <div class="scListHead"><span>Showing ${list.length} of ${SCENES.length} choreographies</span></div>
-        ${list.length>1||state.query||state.category!=='all'||state.stage!=='all'?`<div class="scList">${cards}</div>`:''}
-        <div class="scDetail">${renderHeroDetail(selected,favSet,esc)}</div>
+      <div class="acResults">
+        <div class="acInfo"><b>${list.length} / ${SCENES.length} scenes</b>${state.query||state.theme||state.saved||state.category!=='all'?'<button data-act="scReset">Clear filters</button>':''}</div>
+        <div class="acGrid">${list.map(sc=>card(sc,esc,favorites.has(sc.id),active===sc.id,state.expanded===sc.id)).join('')||
+          '<div class="acEmpty">No matching scenes.</div>'}</div>
       </div>
     </div>
-  `
+  </div>`
 }
 
-export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite}){
-  const state={category:'all',query:'',stage:'all',sort:'featured',selectedId:SCENES[0]?.id??null}
-
+export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite,current=()=>null,play}){
+  let state=initial()
   function render(){
-    const favorites=getFavorites()
-    const body=renderSceneCatalogHtml({esc,favorites,state})
-    showModal('scenes','Choreography & Scene Catalog','layers',body)
-    const countEl=dialog.querySelector('.count')
-    if(countEl){
-      const shown=queryScenes({...state,favorites}).length
-      countEl.textContent=shown+' / '+SCENES.length
-    }
+    return renderSceneCatalogHtml({esc,state,favorites:getFavorites(),active:current()})
   }
-
-  function refresh(){
-    if(!dialog.querySelector('.scCatalog'))return
+  function open(){
+    state.expanded=null
+    showModal('scenes','Scene library','layers',render())
+    dialog.querySelector('#scQuery')?.focus({preventScroll:true})
+  }
+  function refresh(keep=false){
+    const body=dialog.querySelector('.scCatalog')
+    if(!body)return
+    const focused=dialog.ownerDocument.activeElement
+    const editing=focused?.id==='scQuery'
+    const action=focused?.closest?.('[data-act]')?.dataset.act
+    const grid=body.querySelector('.acGrid'),sidebar=body.querySelector('.acList')
+    const scroll=keep?grid.scrollTop:0,left=sidebar.scrollLeft,top=sidebar.scrollTop
+    // Keep the search input mounted while typing, including IME composition.
+    const next=dialog.ownerDocument.createElement('div')
+    next.innerHTML=render()
+    body.querySelector('.acLayout').replaceWith(next.querySelector('.acLayout'))
+    for(const cmd of ['scSaved','scRandom']){
+      const sel='[data-act="'+cmd+'"]'
+      body.querySelector(sel).replaceWith(next.querySelector(sel))
+    }
+    dialog.querySelector('.acGrid').scrollTop=scroll
+    dialog.querySelector('.acList').scrollLeft=left
+    dialog.querySelector('.acList').scrollTop=top
     const q=dialog.querySelector('#scQuery')
-    const selStart=q?.selectionStart??null
-    render()
-    const qNext=dialog.querySelector('#scQuery')
-    if(qNext&&selStart!=null){qNext.focus();qNext.setSelectionRange(selStart,selStart)}
+    if(!editing)q.value=state.query
+    if(action)[...dialog.querySelectorAll('[data-act]')].find(el=>el.dataset.act===action)?.focus({preventScroll:true})
   }
-
+  function random(filtered=false){
+    const rows=filtered?rowsFor(state,poolFor(state,getFavorites())):SCENES
+    const choices=rows.length>1?rows.filter(sc=>sc.id!==current()):rows
+    if(choices.length)play(choices[Math.floor(Math.random()*choices.length)].id)
+  }
   function action(a,k){
-    if(a==='scCat'){state.category=k||'all';refresh();return}
-    if(a==='scSelect'){state.selectedId=SCENE_BY_ID[k]?k:state.selectedId;refresh();return}
-    if(a==='scFav'){onToggleFavorite?.(k);refresh();return}
-    if(a==='scReset'){
-      state.category='all';state.query='';state.stage='all';state.sort='featured';state.selectedId=SCENES[0]?.id??null
-      refresh()
+    if(a==='scRandom'){random(true);return}
+    if(a==='scFav'){onToggleFavorite?.(k);refresh(true);return}
+    if(a==='scSelect'){
+      state.expanded=state.expanded===k?null:k
+      refresh(true)
+      if(state.expanded){
+        const card=dialog.querySelector('.scExpanded')
+        const grid=dialog.querySelector('.acGrid')
+        if(card?.getBoundingClientRect){
+          const box=grid.getBoundingClientRect(),bounds=card.getBoundingClientRect()
+          if(bounds.bottom>box.bottom||bounds.top<box.top)grid.scrollTop+=bounds.top-box.top
+        }
+      }
+      return
     }
+    state.expanded=null
+    if(a==='scCat'){state.category=state.category===k?'all':k;if(k==='all')state.theme=''}
+    if(a==='scTheme')state.theme=state.theme===themes[k]?'':themes[k]
+    if(a==='scSaved')state.saved=!state.saved
+    if(a==='scReset')state=initial()
+    refresh()
   }
-
   dialog.addEventListener('input',e=>{
-    if(!dialog.querySelector('.scCatalog'))return
-    if(e.target.id==='scQuery'){state.query=e.target.value;refresh()}
-    else if(e.target.matches('[data-sc-sort]')){state.sort=e.target.value;refresh()}
-    else if(e.target.matches('[data-sc-stage]')){state.stage=e.target.value;refresh()}
+    if(e.target.id!=='scQuery')return
+    state.query=e.target.value;state.expanded=null;refresh()
   })
-
-  return {open:render,refresh,action,getState:()=>({...state})}
+  return {open,refresh,action,random,getState:()=>({...state})}
 }

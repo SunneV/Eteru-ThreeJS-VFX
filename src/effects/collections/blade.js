@@ -23,6 +23,13 @@ export function blade(group,r){
   const aspect=[1,.94,1.065,1.02,.92,1,.98,.89,1.05,1.1][accent]*(real?.91:1)
   const stretch=[1,1.07,.95,.91,1.03,1.08,.96,1.03,.96,1.01][accent]
   const shape=([x,y,z])=>[x*mirror*aspect,max(.035,y*stretch),z+(accent===1?x*.12:accent===5?-.14*x:0)]
+  // Actor paths are expressed in the emitter's local frame. Undo the
+  // authored mirror and stretch only for those centers. Keep variant detail.
+  const unshape=([x,y,z])=>{
+    const px=x/(mirror*aspect)
+    return [px,y/stretch,z-(accent===1?px*.12:accent===5?-.14*px:0)]
+  }
+  const nearest=at=>r.bladePaths?.reduce((best,p)=>Math.abs(p.at-at)<Math.abs(best.at-at)?p:best)
   const presets=Object.fromEntries(Object.entries({shade:color[0],hue:color[1],hot:color[2],clock:0,tempo:length,
     breeze:new T.Vector2(),blast:turb,mode:Math.max(0,mode),arcFlash:arcFlash?1:0,eclipse:black?1:0,variant:accent}).map(([name,value])=>[name,{value}]))
   const common=`
@@ -74,6 +81,11 @@ export function blade(group,r){
   // Timed impacts. Chips, dust, fireflies, directional splinters and rings
   // are separate ballistic laws in the particle shader below.
   function hit(at,point=c0,power=1,axis=[0,0,0],ground=point[1]<.35){
+    const binding=nearest(at)
+    if(binding){
+      point=unshape(binding.sample(.5,.86))
+      if(ground)point[1]=.035
+    }
     const o=shape(point),strong=power>1.18
     contacts.push({at,point:o,power,ground})
     const charge=power*(real?.82:ink?1.13:1)
@@ -191,7 +203,20 @@ export function blade(group,r){
   }
   function cut(start,dur,width,fn,hero=false){
     const w=width*(arcFlash?1.12:1)*(hero?1.16:1)
-    const speed=(ink?.78:paint?1.09:real?.9:1.)*dur
+    let speed=(ink?.78:paint?1.09:real?.9:1.)*dur
+    const binding=nearest(start+dur*.65)
+    if(binding){
+      start=binding.start
+      speed=binding.end-start
+      const authored=fn
+      const mid=authored(.5)
+      fn=f=>{
+        const local=unshape(binding.sample(f,.78))
+        const original=authored(f)
+        const weight=.078*sin(PI*f)
+        return local.map((x,i)=>x+weight*(original[i]-mid[i]))
+      }
+    }
     trace(start,speed,w,fn,hero?4:0,hero?.378:0,0,hero?64:44)
     const count=real?2:ink?2:paint?4:Math.min(7,3+Math.round(k*1.72))
     for(let i=0;i<count;i++){

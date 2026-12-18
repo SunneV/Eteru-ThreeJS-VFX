@@ -193,15 +193,22 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
       template:async()=>'',
       renderer:()=>({
         async render({times,width,height}){
-          return times.map(()=>({width,height,data:new Uint8Array(width*height*4).fill(64)}))
+          return times.map((_,frame)=>{
+            const data=new Uint8Array(width*height*4).fill(64)
+            for(let y=0;y<height;y++)for(let x=0;x<width;x++)
+              data.set([x,y,frame,255],(y*width+x)*4)
+            return {width,height,data}
+          })
         }
       })
     })
     const cap=await handlers.vfx_capabilities()
-    assert.equal(cap.data.counts.blocks,40)
-    assert.equal(cap.data.counts.actorSockets,13)
-    assert.equal(cap.data.counts.weapons,11)
-    assert.equal(cap.data.counts.motionClips,31)
+    assert.equal(cap.data.counts.blocks,41)
+    assert.equal(cap.data.counts.actorSockets,16)
+    for(const socket of ['advance_guard','gravity_focus','vortex_guard'])assert.ok(cap.data.actorSockets.includes(socket))
+    assert.equal(cap.data.counts.weapons,15)
+    assert.equal(cap.data.counts.motionClips,34)
+    for(const clip of ['unarmed_punch','spinning_kick'])assert.ok(cap.data.motionClips.includes(clip))
     assert.equal(cap.data.counts.stages,4)
     assert.equal(cap.data.liveSync.sseEndpoint,'/__eteru_vfx/live')
     assert.equal(cap.data.liveSync.liveUrlParam,'?live=1')
@@ -213,6 +220,11 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
     assert.equal(sb.data.labels.length,4)
     const pngBytes=Buffer.from(sb.images[0].data,'base64')
     assert.deepEqual(api.pngSize(pngBytes),{width:512,height:128})
+    const sheet=await api.decodePng(pngBytes)
+    for(let frame=0;frame<4;frame++){
+      const offset=(94*sheet.width+128*frame+75)*4
+      assert.deepEqual([...sheet.data.subarray(offset,offset+4)],[75,94,frame,255])
+    }
   }finally{
     await rm(dir,{recursive:true,force:true})
   }
@@ -248,19 +260,39 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Co
   // Studio Pro bar controls present without breaking Compact timeline
   assert.ok(get('#score').classList.contains('collapsed'))
   get('#studioProBar')
-  const actorSel=get('#actorPreview')
-  Object.defineProperty(actorSel,'value',{value:'swordsman',configurable:true})
-  actorSel.dispatchEvent(new window.Event('change',{bubbles:true}))
+  click('#actorPreview')
+  assert.ok(get('.contextPicker'))
+  click('[data-act="motion:off"]')
+  assert.equal(get('#actorToggle').getAttribute('aria-pressed'),'false')
+  click('#actorToggle')
+  assert.equal(get('#actorToggle').getAttribute('aria-pressed'),'true')
+  if(!document.querySelector('#railScope'))click('#railToggle')
+  click('[data-rail="filters"]')
+  click('[data-filter="action:melee"]')
+  click('[data-tab="weapon"]')
+  click('[data-filter="weapon:katana"]')
+  click('.filterDone')
+  assert.equal(document.querySelectorAll('.railChips [data-filter]').length,2)
+  assert.ok(get('#railRefine').hidden)
+  click('.railChips [data-rail="clear"]')
+  assert.equal(document.querySelectorAll('.railChips [data-filter]').length,0)
 
-  // Dedicated 2-Pane Scene Catalog modal (Archmage Gothic Duel + Meadow Aqueduct Duel)
-  click('[data-act="scenes"]')
-  assert.ok(document.querySelector('.scCatalog'))
+  // A scene opens its own acts without changing the active workspace.
+  assert.equal(get('.wsTabs [aria-current]').textContent,'VFX')
+  click('[data-act="switch:scenes"]')
+  assert.ok(get('.scCatalog'))
   assert.equal(document.querySelectorAll('.scListCard').length,2)
-  assert.equal(document.querySelectorAll('.scHeroCard').length,1)
+  assert.equal(document.querySelectorAll('.scChapterCard').length,0)
+  click('[data-act="scSelect:archmage-gothic-duel"]')
   assert.equal(document.querySelectorAll('.scChapterCard').length,13)
   click('[data-act="scSelect:meadow-aqueduct-duel"]')
-  assert.equal(document.querySelector('.scHeroBody h3')?.textContent?.trim(),'Meadow Aqueduct Duel')
   assert.equal(document.querySelectorAll('.scChapterCard').length,12)
+  click('[data-act="scSelect:meadow-aqueduct-duel"]')
+  assert.equal(document.querySelectorAll('.scChapterCard').length,0)
+  click('[data-act="scTheme:1"]')
+  assert.equal(document.querySelectorAll('.scListCard').length,1)
+  click('[data-act="scReset"]')
+  assert.equal(document.querySelectorAll('.scListCard').length,2)
   click('[data-act="close"]')
 
   // Node Graph drawer + tab switch

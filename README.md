@@ -1,12 +1,58 @@
-# Eteru-ThreeJS-VFX
+<h1 align="center">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/eteru-on-dark.svg">
+      <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru ThreeJS VFX">
+    </picture>
+  </a>
+</h1>
 
-**3000+ procedural effects for Three.js** · WebGL 2 · [Apache 2.0](LICENSE)
+<p align="center">
+  <strong>Design an effect. Put it on a weapon. Direct the duel.</strong><br>
+  A Three.js studio for procedural effects and combat choreography in a WebGL 2 browser.
+</p>
 
-## [▶ Launch live demo](https://sunnev.github.io/Eteru-ThreeJS-VFX/)
+<p align="center">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><strong>Open the live demo</strong></a> ·
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks">Attack catalog</a> ·
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes">Scene gallery</a> ·
+  <a href="#run-locally">Offline setup</a> ·
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/tag/v2026.12.7">v2026.12.7</a> ·
+  <a href="LICENSE">Apache 2.0</a>
+</p>
 
-Open the generator in a WebGL 2 browser. No installation or sign-in required. You can also [download the offline version](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) or [browse the full gallery](docs/SHOWCASE.md).
+| [▶ Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) | [▶ Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) |
+| :---: | :---: |
+| ![Gold and blue beams collide in the cathedral and throw sparks across the nave](docs/media/duel-clash.gif) | ![Ivory opens her eyes, dodges a staff at point-blank range and counters behind a hexagonal shield](docs/media/duel-counter.gif) |
+| **44 seconds** · 13 acts · 32 shots<br>[Jump to the beam clash](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&t=40.49) | **62.4 seconds** · 12 acts · 34 shots<br>[Jump to the counter](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=32) |
 
-Click a preset name below to try it in the live demo. Adjust the motion, lighting and camera, then export the result as a Three.js effect, a shader atlas or a video.
+The two duels were inspired by [this clip from @Yandii01](https://x.com/Yandii01/status/2133815234880213404) and [this clip from @HoshiiiNooooo](https://x.com/HoshiiiNooooo/status/2134020667087667472).
+
+## Explore the three workspaces
+
+Start with [a single effect](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&repeat=1), [a three-hit sword combo](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=slash&variant=chain&motion=dash&power=normal&count=3&enemies=1&defenses=shatter&aim=focus&impact=launch&force=140&skin=eclipse&seed=179) or [a full duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel). Each link opens directly in the browser.
+
+| Workspace | Try this first |
+| --- | --- |
+| [**VFX**](docs/SHOWCASE.md) | Browse 4,812 presets grouped into 3,284 cards. Open **Heart of the Tide** (`#4767`) and scrub to the moment the two koi dive. |
+| [**Combat**](docs/COMBAT.md) | Open **Fight plans → The Third Cut**. The first strike cracks the shield, the second breaks it and the third launches the target. Try **Last Stand** to send 20 projectiles against a dome that can take 12 hits. |
+| [**Scenes**](docs/SCENES.md) | Open **Library → Meadow Aqueduct Duel**. Expand the acts or scrub to **32 s**. Press **C** to watch the counter from the side, then switch back to the cinematic camera. |
+
+Use the tabs at the top left to switch workspaces. **Library** (`K`) and **Random** (`L`) follow the active tab. The Eteru mascot brings you back to the workspace picker.
+
+<img src="docs/media/eteru-santa-presenter.png" align="left" width="110" alt="Eteru's mascot in a Santa hat pointing at the GIF controls">
+
+### Save a fight as a GIF
+
+Open **Combat** or **Scenes** and choose **GIF** for the whole fight. For a short loop, pause, move the playhead to the start and press **I** (A). Move to the end and press **O** (B). Choose **GIF → A–B**, check the duration and click **Export GIF**. In **VFX**, use **Export → Animated GIF**.
+
+Try [**5.85–6.52 s** in the meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85) to see individual shield tiles light up. The GIF uses the active camera and leaves out the editor controls. Longer clips may lower the frame rate to fit the capture limit.
+
+<br clear="left">
+
+## Effect highlights
+
+Click a preset name to open it in the live demo. Adjust motion, lighting and camera, then [export](#export) the result as a Three.js effect, shader atlas or video.
 
 | [Judgment from Heaven](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&repeat=1) · `#4561` | [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1) · `#4767` | [Cinder Sphere](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4773&repeat=1) · `#4773` |
 | :---: | :---: | :---: |
@@ -92,7 +138,7 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 ## Export
 
-Open **Export** and choose a format for your project.
+In **VFX**, open **Export** and choose a format for your project. In **Combat** and **Scenes**, use the [GIF button](#save-a-fight-as-a-gif) for the current camera view.
 
 | Goal | Format |
 | --- | --- |
@@ -132,7 +178,7 @@ For **Bevy 0.20+**, keep the `.wesl` extension so Bevy resolves shader imports. 
 
 ## Use in Three.js
 
-Export a **Three.js module** and rename the downloaded file to `effect.mjs`. The module imports `three` from your application. The generator uses Three.js r180 (`three@0.180.0`).
+Export a **Three.js module** and rename the downloaded file to `effect.mjs`. The module imports `three` from your application. The generator uses Three.js r187 (`three@0.187.0`).
 
 In an existing scene, pass the elapsed time in seconds to `effect.update()`. The same timestamp reproduces the same pose, so you can also drive the effect from a playback slider.
 
@@ -152,13 +198,17 @@ renderer.setAnimationLoop(() => {
 
 Call `effect.dispose()` when you remove the effect. To override the wind for a frame, pass its horizontal components as an array, as in `effect.update(seconds, [windX, windZ])`.
 
-## What is in v2026.12.5 (`Studio Pro & eteru-vfx/1`)
+## Studio tools and scene documents
+
+Open [Heart of the Eclipse](https://sunnev.github.io/Eteru-ThreeJS-VFX/?sceneDoc=assets/showcase/heart-of-the-eclipse.vfx.json) and press **N** to inspect its eight layers. See the [node graph guide](docs/NODE_GRAPH.md), [scene recipes](docs/SCENE_RECIPES.md) and [block reference](docs/BLOCKS.md) to build your own composition.
 
 - **Component architecture (`eteru-vfx/1`)**: three composable document levels (**effect**, **composition**, **scene**) with typed `inputs`, `anchors`, `events`, and `actions`, deterministic `compileScene()` / `instantiateScene()`, outcome integrity rules (`protect` vs `break`), `timeWarp`, and additive `postFx`.
-- **34 Native VFX Blocks (`src/blocks/`)**: reusable modular building blocks (`blk-ribbon-slash`, `blk-crescent-wave`, `blk-beam-tube`, `blk-beam-clash`, `blk-hex-barrier`, `blk-water-barrier`, `blk-runic-ring`, `blk-fracture-debris`, `blk-vortex-singularity`, plus 6 prismatic blocks in `src/blocks/prismatic.js`: `blk-aurora-weave`, `blk-orbital-helix`, `blk-astral-bloom`, `blk-crystal-vein`, `blk-solar-lensing`, `blk-rune-shell` adapted under MIT principles from TsubuNova).
-- **Procedural 18-Bone IK Actors & Stages (`src/actors/`, `src/stage/`)**: 4 styles (`knight`, `mage`, `silhouette`, `mannequin`), 9 weapons, 14 deterministic `MotionClips`, 13 live sockets (`weapon_base..weapon_tip`, `staff_orb`, etc.), plus `dungeon-hall` (fracturing pillars, cracking floor, falling chandelier) and `training-arena`.
-- **Studio Pro UI**: **Node Graph** (`N`), **Multi-Track NLE Sequencer** (`T`), **Live Debugger & 3D Gizmos** (`D` with 1-click Seek Determinism verification), Quick Actor dropdown, **Scenes & Demos** launcher (`examples/*.json`), and `#doc=` shareable URLs.
-- **Local Live Sync & `"AI Cooking..."` UX**: launch with `http://127.0.0.1:8080/?live=1` alongside `mcp/server.mjs` (`11` MCP v2 tools); when AI invokes `vfx_compose` / `vfx_edit`, the browser displays an animated **"AI Cooking..."** indicator + glowing 3D summoning rune rings and hot-reloads the scene live via SSE (`/__eteru_vfx/live`).
+- **Native VFX Blocks (`src/blocks/`)**: reusable modular building blocks (`blk-ribbon-slash`, `blk-crescent-wave`, `blk-beam-tube`, `blk-beam-clash`, `blk-hex-barrier`, `blk-water-barrier`, `blk-runic-ring`, `blk-fracture-debris`, `blk-vortex-singularity`, plus 6 prismatic blocks in `src/blocks/prismatic.js`: `blk-aurora-weave`, `blk-orbital-helix`, `blk-astral-bloom`, `blk-crystal-vein`, `blk-solar-lensing`, `blk-rune-shell` adapted under MIT principles from TsubuNova).
+- **Actors and stages** use timed gestures, sampled sockets and a shared weapon grip. See [the scene guide](docs/SCENES.md) for the cathedral, aqueduct and isolated effect playback.
+- **Just VFX** opens the library with eight usage groups and 39 subgroups. Select a preset and use **Context** to inspect equipment, motion, distance and opponent controls.
+- [**Combat Studio**](docs/COMBAT.md) has eleven editable fight plans and 33 variants across nine attack types. Choose the attack, targets, impact and visual treatment. The shared color wheel supports four to six channels. The timeline shows movement, charge, strikes, projectiles and contacts. **NLE** adds per-opponent tracks.
+- [**Scenes**](docs/SCENES.md) plays complete choreographies. Filter the gallery by theme, expand an act list to jump to a cue, or switch styles during playback. **Node graph** (N) shows source, effect and target for each shot. Switch between cinematic and side cameras with C.
+- **Local Live Sync** connects [the local editor](http://127.0.0.1:8080/?live=1) to the MCP server. The browser reloads the scene when an assistant calls `vfx_compose` or `vfx_edit`. The static demo does not run the local MCP server.
 
 ## Use with an AI assistant
 
@@ -172,7 +222,7 @@ Drafts and exports are written to `.vfx-workspace/` in the repository. Previews 
 
 ## Run locally
 
-**Offline download** · Get the standalone HTML file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and open it directly in a WebGL 2 browser. It includes the generator, presets and export tools.
+**Offline download** · Download the file ending in `-offline.zip` from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and extract the entire folder. With Node.js 20+ or Python 3 installed, double-click `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher serves the bundled app on your machine. Keep the terminal open while you use the editor.
 
 **From source** · Install Node.js 20 or later and run these commands from the repository directory.
 
@@ -191,7 +241,7 @@ Open the URL printed in the terminal, usually [http://127.0.0.1:8080](http://127
 | `npm run golden:check` | Proves that all 4,812 presets keep their geometry, transforms, materials and uniforms (about 30 s). |
 | `npm run build` | Creates split ESM bundles in `dist/` (sharded 100k catalog index + lazy chunks) and an offline source/server ZIP in `build/`. |
 | `node scripts/generate/index.js --count 200` | Runs procedural VFX grammar generation with OKLab + spatial uniqueness calibration and budget gates into an output folder. |
-| `npm run release` | Runs the tests and builds both files. |
+| `npm run release` | Runs the test suite and builds the website and offline ZIP. |
 
 The [Pages workflow](.github/workflows/pages.yml) runs `npm run release` on pushes to `main` and deploys the contents of `dist/` after the tests pass.
 

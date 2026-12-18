@@ -14,6 +14,7 @@ export function bindAim(canvas,getState,pick,fire){
     if(moved(e))return
     down=null
     const s=getState()
+    if(!s)return
     // A kind that can be aimed declares pick.active, limit and aim.
     const aim=runtimeOf(s.kind).pick
     if(s.main===false||!aim?.active?.(s))return

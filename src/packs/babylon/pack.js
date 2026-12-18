@@ -33,7 +33,9 @@ function classifyBabylon(e){
 }
 
 export default definePack({key:'babylon',label:'Astral Arsenal',search:{collection:true,reference:['Astral Arsenal','Golden Gates · Blade Rain','golden arsenal portals blades'],theme:['sieges',1]},catalog:babylonCatalog,
-  kinds:[defineKind({kind:'babylon',cueStarts:()=>[0,.18,.526,.8],search:{taxonomy:{type:'beam',role:'attack',archetype:'beam-ray'},classify:classifyBabylon},contacts:gateContacts,
+  // Gates, towers and tides have different origins. Keep them on the ground
+  // while the performer invokes the sequence from their staff.
+  kinds:[defineKind({kind:'babylon',preview:{delivery:'world'},cueStarts:()=>[0,.18,.526,.8],search:{taxonomy:{type:'beam',role:'attack',archetype:'beam-ray'},classify:classifyBabylon},contacts:gateContacts,
     interface:{inputs:{size:{type:'number',min:0.4,max:2.4,default:1,bind:['render.params.size']}},
       anchors:{origin:[0,0,0],source:[0,2.5,-2],flight:[0,2,0],impact:[0,0.4,3],muzzle:[0,2.5,-2],target:[0,0.4,3]},
       events:['contact','impact','blast'],actions:['launch','start','stop']}})]})

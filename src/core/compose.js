@@ -5,6 +5,7 @@ import {legacyShape,toRecord} from './document/adapter.js'
 import {stateFor} from './document/state.js'
 import {applyLook} from '../engine/looks.js'
 import {createVFX,disposeTree,windAt} from '../engine/engine.js'
+import {shadeVolume} from './volume.js'
 import {blockBuilderOf,createBlockContext,defaultsForBlock,hasBlock} from './blocks.js'
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
@@ -77,7 +78,7 @@ function instantiateBlock(doc,opts){
       },
       debug:opts.debug
     })
-    cur=builder(ctx,params)
+    cur=params.medium&&params.medium!=='none'?shadeVolume(ctx,params,builder):builder(ctx,params)
   }
   makeInstance()
   return {

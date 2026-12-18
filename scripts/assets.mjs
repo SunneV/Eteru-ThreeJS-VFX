@@ -12,7 +12,7 @@ if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in 
 export const release='Eteru-ThreeJS-VFX-'+pkg.version
 const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
-const vendorNotices=['three','bree-serif','nunito'].map(name=>'vendor/'+name+'.LICENSE.txt')
+const vendorNotices=['three','bree-serif','nunito','nixie-fx'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices]
 
 export async function noticeText(effect=false){
@@ -170,7 +170,7 @@ export async function makeTemplate(kinds=null){
     'export const preset=JSON.parse('+JSON.stringify(placeholder)+')',
     'export function createEffect(options={}){',
     `  if(preset?.level==="scene")return instantiateScene(compileScene(preset,${sceneCompileArg}),${sceneInstOpts})`,
-    '  if(preset?.level==="composition")return createComposition(preset,options)',
+    '  if(preset?.level==="composition"||preset?.level==="effect"&&preset.render)return createComposition(preset,options)',
     '  return createVFX({...preset,...options})',
     '}',
     'export default createEffect'

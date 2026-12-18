@@ -8,12 +8,13 @@ includes their credits in [NOTICE](NOTICE).
 
 | Component | Version | Source distribution | License |
 | --- | --- | --- | --- |
-| [Three.js](https://github.com/mrdoob/three.js/tree/r180) | 0.180.0 | `vendor/three.module.min.js`, `vendor/three.core.min.js` | [MIT](vendor/three.LICENSE.txt) |
-| [OrbitControls](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/controls/OrbitControls.js) | 0.180.0 | `vendor/OrbitControls.js` | [MIT](vendor/three.LICENSE.txt) |
+| [Three.js](https://github.com/mrdoob/three.js/tree/r187) | 0.187.0 | `vendor/three.module.min.js`, `vendor/three.core.min.js` | [MIT](vendor/three.LICENSE.txt) |
+| [OrbitControls](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/controls/OrbitControls.js) | 0.187.0 | `vendor/OrbitControls.js` | [MIT](vendor/three.LICENSE.txt) |
+| [NixieFX](https://www.npmjs.com/package/nixie-fx/v/0.1.25) | 0.1.25 | `vendor/nixie-fx.js` (curl, deterministic samples and curve evaluation, built by `scripts/nixie.mjs`) | [MIT](vendor/nixie-fx.LICENSE.txt) |
 | [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif) | 1.002 | `vendor/bree-serif-latin-400-normal.woff2`, `vendor/bree-serif-latin-ext-400-normal.woff2` | [SIL OFL 1.1](vendor/bree-serif.LICENSE.txt) |
 | [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) | 3.602 | `vendor/nunito-latin-wght-normal.woff2`, `vendor/nunito-latin-ext-wght-normal.woff2` | [SIL OFL 1.1](vendor/nunito.LICENSE.txt) |
 
-The JavaScript files above match the corresponding files from the pinned
+The Three.js browser modules are minified with esbuild by `node scripts/three-vendor.mjs` from the pinned
 `three` package. The standalone build links the npm distribution's
 `three.core.js` and `three.module.js` with the local OrbitControls module.
 It embeds the four font files as data URLs. The font versions and

@@ -1,31 +1,29 @@
 import {controlsOf} from '../core/registry.js'
 import {byId,effects} from '../catalog/collection.js'
 import {artOfCategory} from './categoryArt.js'
-import {cards,filters,queryCards,groupKey,collectionThemes,references,playback} from '../catalog/groups.js'
-import {ARCHETYPE_LABELS,ARCHETYPES,TYPE_LABELS,taxonomyOf} from '../catalog/taxonomy.js'
+import {cards,filters,queryCards,groupKey,playback,variations} from '../catalog/groups.js'
+import {taxonomyOf} from '../catalog/taxonomy.js'
+import {equipmentFor,EQUIPMENT_LABELS} from '../catalog/compatibility.js'
+import {fitsContext} from '../catalog/contextFilters.js'
+import {filterBar,filterSheet} from './railFilters.js'
+import {equipmentIcon} from './equipment.js'
+import {actionProfile} from '../catalog/actions.js'
 import {names} from '../i18n/lang.js'
 import {attachThumb,stillFor} from './thumbs.js'
 import {engraving} from './icons.js'
 
 const rowHeight=48,overscan=3
-const referenceNames=new Map(references.map(([kind,name])=>[kind,name]))
 const frameFor=stillFor
-const scopeLabels=()=>[
-  ['all','All effects'],['family','Archetype'],
-  ['collections','Collections'],['featured','Featured'],
-  ['favorites','Favorites'],['recent','Recent']
-]
 const mediaQuery='(min-width:1050px)'
 const wide=()=>globalThis.matchMedia?.(mediaQuery)?.matches??globalThis.innerWidth>=1050
 
 export function createRail({root,getCurrent,esc,select,icon}){
-  let large=wide(),shown=large,scope='all',family='',series='all',search=''
+  let large=wide(),shown=large,scope='all',search='',facets={},expanded=false,tab='action'
   let collection=null,collectionLabel='',recentOrder=[],rows=[],active=-1,cursor=-1
   let signature='',pending=0,stale=true
   let box,spacer,field,scopeSelect,refine,counter,empty
   const mounted=new Map()
   const $=selector=>root.querySelector(selector)
-  const option=(value,label,current)=>'<option value="'+esc(value)+'"'+(String(value)===String(current)?' selected':'')+'>'+esc(label)+'</option>'
   function action(key,symbol,title){
     return '<button type="button" class="railControl" data-rail="'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+icon(symbol)+'</button>'
   }
@@ -36,13 +34,13 @@ export function createRail({root,getCurrent,esc,select,icon}){
     root.style.setProperty('--railRow',rowHeight+'px')
     root.innerHTML='<div class="railHeading" title="Drag to move · Double-click to reset">'+icon('grip')+'<strong class="serif">'+title+'</strong>'+
       '<span class="railCounter" role="status" aria-live="polite"></span>'+
+      '<button class="flat railSceneFx" data-act="sceneEffects" title="Scene effects" aria-label="Scene effects">'+icon('film')+'</button>'+
       action('prev','left','Previous effect')+
       action('next','right','Next effect')+
       action('close','close','Hide list')+'</div>'+
       '<div class="railFilters"><label class="railSearch">'+icon('search')+
       '<input class="inp" type="search" autocomplete="off" spellcheck="false" id="railQuery" placeholder="'+hint+'" aria-label="Search effects"></label>'+
-      '<select id="railScope" aria-label="Effect collection"></select>'+
-      '<select id="railRefine" aria-label="Family or collection" hidden></select></div>'+
+      '<div id="railScope" class="railScopeNav"></div><div id="railRefine" hidden></div></div>'+
       '<div class="railView" role="listbox" aria-label="'+title+'" tabindex="0" aria-orientation="vertical">'+
       '<div class="railSpace" role="presentation"></div></div><div class="railEmpty" hidden></div>'
     box=$('.railView');spacer=$('.railSpace');field=$('#railQuery');counter=$('.railCounter')
@@ -54,28 +52,31 @@ export function createRail({root,getCurrent,esc,select,icon}){
     signature='';stale=true
   }
 
+  function positionFilters(){
+    if(!expanded||!shown)return
+    const rect=root.getBoundingClientRect()
+    const right=window.innerWidth-rect.right
+    refine.classList.toggle('onRight',right>rect.left)
+    refine.classList.toggle('inRail',Math.max(right,rect.left)<342)
+  }
+  function updateTotal(){
+    const done=$('.filterDone')
+    if(done)done.textContent=rows.length?'Show '+rows.length+' '+(rows.length===1?'result':'results'):'No results · Edit filters'
+  }
   function updateFilters(){
-    const choices=scopeLabels()
-    if(collection!==null)choices.splice(1,0,['collection','From catalog'])
-    scopeSelect.innerHTML=choices.map(([v,label])=>option(v,label,scope)).join('')
-    scopeSelect.title=scope==='collection'&&collectionLabel?collectionLabel:choices.find(x=>x[0]===scope)[1]
-    refine.hidden=scope!=='family'&&scope!=='collections'
-    if(scope==='family'){
-      refine.innerHTML=ARCHETYPES.map(k=>option(k,ARCHETYPE_LABELS[k],family)).join('')
-    }else if(scope==='collections'){
-      refine.innerHTML=option('all','All series',series)+
-        collectionThemes.map(([key,name,kinds])=>{
-          return '<optgroup label="'+esc(name)+'">'+option('theme:'+key,name,series)+
-            kinds.map(k=>option(k,referenceNames.get(k)||k,series)).join('')+'</optgroup>'
-        }).join('')
-    }else refine.replaceChildren()
+    scopeSelect.innerHTML=filterBar(scope,facets,expanded,icon,esc)
+    refine.hidden=!expanded
+    if(!expanded)return
+    refine.innerHTML=filterSheet(facets,tab,icon,esc)
+    positionFilters()
+    updateTotal()
   }
 
   function rowData(i,state){
     const row=rows[i]
     // Show an explicitly selected variant instead of its default card while
     // retaining the exact titles of filtered, recent and favourite entries.
-    if(i===active&&!search&&(scope==='all'||scope==='family'))return byId.get(state.id)||row
+    if(i===active&&!search&&scope==='all'&&!Object.keys(facets).length)return byId.get(state.id)||row
     return row
   }
   function mount(i,e,isFav,state){
@@ -94,15 +95,19 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const duration=current.duration/((current.energy||1)*(current.rate||1))
     const timing=type==='still'?label:duration.toFixed(1)+' s'
     const tax=taxonomyOf(e)
-    const group=(TYPE_LABELS[tax.type]||tax.type)+' · '+tax.element
+    const profile=actionProfile(e),gear=equipmentFor(e,profile)
+    const n=variations(e).length
+    const group=profile.label+(n>1?' · '+n+' variants':' · '+tax.element)
+    const tryAction=(key,svg,label)=>'<button type="button" class="railQuickUse" data-act="tryFx:'+e.id+':'+key+
+      '" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+svg+'</button>'
     const image=frameFor(e)
     const preview=image?'<img loading="lazy" decoding="async" alt="">':engraving(artOfCategory(e)||'gem')
     node.title='#'+e.id+' · '+name+' · '+label+'\n'+desc
     node.setAttribute('aria-label','#'+e.id+' '+name+', '+label+(type==='still'?'':', '+timing))
     node.innerHTML='<span class="railPic">'+preview+'</span><span class="railCaption"><b>'+esc(name)+'</b>'+
       '<small><span>#'+e.id+'</span><span>'+esc(group)+'</span></small></span>'+
-      '<span class="railType">'+(isFav?icon('star',true):icon(type==='loop'?'repeat':type==='still'?'image':'play'))+
-      '<small>'+timing+'</small></span>'
+      tryAction('off',isFav?icon('star',true):icon('play'),'Just VFX · '+timing)+
+      (profile.action==='duel'?'':tryAction((facets.weapon||gear.recommended),equipmentIcon((facets.weapon||gear.recommended)),profile.label+' · '+EQUIPMENT_LABELS[(facets.weapon||gear.recommended)]))
     if(image)node.querySelector('img').src=image
     else{
       node.style.setProperty('--railBase',e.colors[0])
@@ -150,12 +155,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
   }
   function updateRows(state,fav,recent){
     const f=filters()
-    if(scope==='family')f.archetype=family||'slash-blade'
-    else if(scope==='collections'){
-      f.group='collections'
-      if(series.startsWith('theme:'))f.theme=series.slice(6)
-      else f.series=series
-    }else if(scope!=='collection')f.group=scope
+    if(scope!=='collection')f.group=scope
     // Preserve a stable stepping order while choosing items in Recent.
     // The global MRU list is refreshed on re-entry to this filter.
     if(scope==='recent'){
@@ -174,10 +174,20 @@ export function createRail({root,getCurrent,esc,select,icon}){
         }
       }
     }else rows=scope==='all'&&!search?cards:queryCards(f,search,fav,scope==='recent'?recentOrder:recent,state.style)
+    if(Object.keys(facets).length){
+      const match=facets
+      rows=rows.flatMap(row=>{
+        if(fitsContext(row,match))return [row]
+        if(scope!=='all'||/^#?\d+$/.test(search))return []
+        const variant=variations(row).find(e=>fitsContext(e,match))
+        return variant?[variant]:[]
+      })
+    }
     for(const node of mounted.values())node._detachThumb?.()
     mounted.clear()
     spacer.replaceChildren()
     spacer.style.height=rows.length*rowHeight+'px'
+    updateTotal()
     box.hidden=!rows.length
     empty.hidden=!!rows.length
     if(!rows.length){
@@ -199,7 +209,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const {state,fav,recent}=getCurrent()
     const recentKey=scope==='recent'?recent.join(','):''
     const favoriteKey=scope==='favorites'?[...fav].join(','):String(fav.size)+'/'+fav.has(state.id)
-    const key=[scope,family,series,search].join('|')
+    const key=JSON.stringify([scope,facets,search])
     const refreshed=stale||signature!==key||previousRecent!==recentKey||scope==='favorites'&&previousFavorites!==favoriteKey
     if(refreshed)updateRows(state,fav,recent)
     const caption=[state.id,state.count,state.duration,state.energy,state.rate,state.loop,state.shieldMode].join('|')
@@ -228,7 +238,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
   function pick(i){
     if(!rows[i])return
     const id=rows[i].id
-    select(id)
+    select(id,facets.weapon)
     sync()
   }
   function step(dir){
@@ -240,7 +250,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
   function toggle(value=!shown){
     shown=!!value
     sync()
-    if(shown){reveal(active);paint()}
+    if(shown){positionFilters();reveal(active);paint()}
     else document.getElementById('railToggle')?.focus?.({preventScroll:true})
   }
   function setCollection(items,label=''){
@@ -253,20 +263,46 @@ export function createRail({root,getCurrent,esc,select,icon}){
     }
     collectionLabel=label
     scope=collection.length?'collection':'all'
-    search='';stale=true
+    search='';facets={};stale=true
     if(box){field.value='';updateFilters()}
     sync()
   }
   function setScope(value){
     const {state,recent}=getCurrent()
     scope=value
-    if(scope==='family')family=taxonomyOf(state).archetype
+    if(scope==='all'&&!Object.keys(facets).length)tab='action'
     if(scope==='recent')recentOrder=recent.slice()
-    if(scope==='collections')series='all'
     search='';field.value=''
     updateFilters();stale=true;sync()
   }
   root.addEventListener('click',event=>{
+    if(event.target.closest('[data-act]'))return
+    const control=event.target.closest('button')?.dataset
+    if(control?.rail==='filters'){
+      if(event.target.closest('.filterDone')&&!rows.length)return
+      expanded=!expanded;updateFilters();queuePaint()
+      $(expanded?'[data-tab][aria-pressed=true]':'[aria-controls=railRefine]')?.focus?.({preventScroll:true})
+      return
+    }
+    if(control?.tab){
+      tab=control.tab;updateFilters()
+      $('[data-tab="'+tab+'"]')?.focus?.({preventScroll:true})
+      return
+    }
+    if(control?.rail==='clear'){facets={};updateFilters();sync();return}
+    if(control?.scope){setScope(scope===control.scope?'all':control.scope);return}
+    if(control?.filter){
+      const [k,v]=control.filter.split(':')
+      if(facets[k]===v)delete facets[k]
+      else facets[k]=v
+      const scroll=$('.filterBody')?.scrollTop||0
+      updateFilters();sync()
+      if(expanded){
+        $('.filterBody').scrollTop=scroll
+        refine.querySelector('[data-filter="'+control.filter+'"]')?.focus?.({preventScroll:true})
+      }
+      return
+    }
     const row=event.target.closest('[data-rail-id]')
     if(row){pick(+row.getAttribute('aria-posinset')-1);return}
     const action=event.target.closest('[data-rail]')?.dataset.rail
@@ -274,7 +310,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     if(action==='next'||action==='prev')step(action==='next'?1:-1)
     if(action==='reset'){
       if(search){field.value='';search='';sync();field.focus()}
-      else setScope('all')
+      else{facets={};setScope('all')}
     }
   })
   function change(event){
@@ -282,11 +318,6 @@ export function createRail({root,getCurrent,esc,select,icon}){
     if(el===field){
       const q=el.value.trim()
       if(q!==search){search=q;sync()}
-    }else if(el===scopeSelect&&el.value!==scope)setScope(el.value)
-    else if(el===refine){
-      if(scope==='family')family=el.value
-      else series=el.value
-      sync()
     }
   }
   root.addEventListener('input',change)
@@ -295,7 +326,8 @@ export function createRail({root,getCurrent,esc,select,icon}){
     if(e.isComposing)return
     if(e.key==='Escape'){
       e.preventDefault();e.stopPropagation()
-      if(search){search='';field.value='';sync();field.focus()}
+      if(expanded){expanded=false;updateFilters();$('[aria-controls=railRefine]')?.focus?.()}
+      else if(search){search='';field.value='';sync();field.focus()}
       else toggle(false)
       return
     }
@@ -316,10 +348,12 @@ export function createRail({root,getCurrent,esc,select,icon}){
     }
   })
   window.addEventListener('resize',()=>{
+    positionFilters()
     const next=wide()
     if(large!==next){large=next;shown=next;sync()}
     queuePaint()
   })
+  root.addEventListener('pointerup',positionFilters)
   if(globalThis.ResizeObserver)new ResizeObserver(queuePaint).observe(root)
   function refresh(){
     if(!box)return

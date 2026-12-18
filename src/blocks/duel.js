@@ -1,7 +1,10 @@
+import {buildFurnace} from './furnace.js'
 import {defineBlock} from '../core/blocks.js'
+import {tidalCrest} from './tidalCrest.js'
+import {contactField} from './contactField.js'
 import {
   BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,clamp,
-  createTracker,makeBlockMaterial,paletteUniforms,smoothstep,timeState
+  createTracker,makeBlockMaterial,paletteUniforms,resolvePoint,smoothstep,timeState
 } from './shared.js'
 
 const TAU=Math.PI*2
@@ -236,10 +239,21 @@ defineBlock({
 
     const lightHex='#'+new T.Color(ctx.palette[2]).getHexString()
     const headPt=[0,0,0]
-    const vLight=new T.Vector3()
+    const vLight=new T.Vector3(),start=new T.Vector3(),axis=new T.Vector3()
+    const forward=new T.Vector3(0,0,1),base=new T.Vector3()
 
     return {
-      update(t){
+      update(t,extra={}){
+        const src=resolvePoint(ctx,params.from,extra.tScene??t)
+        const dst=resolvePoint(ctx,params.to,extra.tScene??t)
+        if(src&&dst){
+          ctx.group.worldToLocal(start.fromArray(src))
+          ctx.group.worldToLocal(axis.fromArray(dst)).sub(start)
+          holder.scale.z=axis.length()/span
+          holder.quaternion.setFromUnitVectors(forward,axis.normalize())
+          base.set(0,1.35,-.45*span).multiply(holder.scale).applyQuaternion(holder.quaternion)
+          holder.position.copy(start).sub(base)
+        }
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         const headU=smoothstep(0.0,0.88,st.p)
@@ -248,7 +262,8 @@ defineBlock({
         const arr=headPosAttr.array
         let avgX=0,avgY=0,avgZ=0
         for(let s=0;s<strands;s++){
-          const uLocal=clamp(headU-(s/Math.max(1,strands-1))*0.08,0,1)
+          const delay=(s/Math.max(1,strands-1))*.08
+          const uLocal=smoothstep(delay,.88+delay*.5,st.p)
           evalHomingPoint(s,strands,uLocal,span,loopAmp,strandSeeds[s],headPt)
           const act=smoothstep(0.02,0.12,st.p)*(1-smoothstep(0.84,1.0,st.p))
           arr[s*4]=headPt[0];arr[s*4+1]=headPt[1];arr[s*4+2]=headPt[2];arr[s*4+3]=act
@@ -257,7 +272,7 @@ defineBlock({
         headPosAttr.needsUpdate=true
 
         if(st.env>0.02){
-          vLight.set(avgX/strands,avgY/strands,avgZ/strands).applyAxisAngle(new T.Vector3(0,1,0),(params.yaw??0)*DEG)
+          vLight.set(avgX/strands,avgY/strands,avgZ/strands).multiply(holder.scale).applyQuaternion(holder.quaternion).add(holder.position)
           if(ctx.group?.parent){
             ctx.group.updateWorldMatrix(true,false)
             ctx.group.localToWorld(vLight)
@@ -274,6 +289,7 @@ defineBlock({
 defineBlock({
   ...blockMeta('blk-inferno-plume'),
   build(ctx,params){
+    if(params.breath)return buildFurnace(ctx,params)
     const tracker=createTracker(ctx)
     const T=ctx.T
     const reach=params.plumeReach??6.5
@@ -297,7 +313,7 @@ defineBlock({
     tracker.add(holder)
 
     // White-gold furnace core
-    const coreGeo=new T.CylinderGeometry(0.14,0.62,1,segX,segZ,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
+    const coreGeo=new T.CylinderGeometry(0.82,0.095,1,segX,segZ,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
     const coreMat=makeBlockMaterial(ctx,{
       uniforms,
       vertex:`
@@ -326,7 +342,7 @@ defineBlock({
           float z = vUv.y;
           float n = fbm(vec2(vUv.x * 5.0, z * 7.0 - uTime * 9.5) + uSeed);
           float core = pow(sat(ndv), 0.7) * (1.0 - z * 0.45);
-          float fade = smoothstep(0.0, 0.12, z) * (1.0 - smoothstep(0.75, 1.0, z));
+          float fade = 1.0 - smoothstep(0.90, 1.0, z);
           vec3 furnace = mix(uMid, vec3(1.0, 0.82, 0.42), sat(core * 0.68 + n * 0.18));
           gl_FragColor = vec4(furnace * uIntensity, sat((core * 0.62 + n * 0.22) * fade * uEnv));
         }
@@ -342,6 +358,7 @@ defineBlock({
       const twistDir=i%2===0?1:-1
       const sMat=makeBlockMaterial(ctx,{
         uniforms,
+        side:T.FrontSide,
         vertex:`
           uniform float uTime, uPhase, uReach, uRadius, uSeed;
           varying vec2 vUv;
@@ -352,7 +369,8 @@ defineBlock({
             float grow = smoothstep(0.0, 0.26, uPhase);
             float twist = z * ${(3.8*twistDir).toFixed(2)} - uTime * ${(5.4*twistDir).toFixed(2)} + ${(i*1.1).toFixed(2)};
             float c = cos(twist), s = sin(twist);
-            float ripple = 1.0 + 0.22 * sin(uv.x * 18.8495 + z * 8.0 - uTime * 11.0);
+            float fringe = fbm(vec2(uv.x * 10.,z * 6. - uTime * 4.));
+            float ripple = 0.7 + 0.68*fringe + 0.24 * sin(uv.x * 18.8495 + z * 8.0 - uTime * 11.0);
             float r = uRadius * ${radMult.toFixed(3)} * ripple * grow;
             vec2 xy = vec2(position.x * c - position.y * s, position.x * s + position.y * c) * r;
             vec3 p = vec3(xy.x, xy.y, z * uReach * grow);
@@ -371,12 +389,15 @@ defineBlock({
           void main(){
             float z = vUv.y;
             float fres = 1.0 - abs(dot(normalize(vNorm), normalize(vView)));
-            float n = fbm(vec2(vUv.x * 6.0 + uTime * 1.6, z * 6.5 - uTime * 8.5) + uSeed + ${(i*2.3).toFixed(1)});
-            float tongue = smoothstep(0.26, 0.88, n + (1.0 - z) * 0.32 + fres * 0.25);
-            float fade = smoothstep(0.0, 0.14, z) * (1.0 - smoothstep(0.68, 1.0, z));
-            float heat = sat((1.0 - z * 0.76) * 0.62 + n * 0.34);
-            vec3 col = rampPalette(heat, uShadow, uMid, uHigh);
-            gl_FragColor = vec4(col * uIntensity, sat(tongue * fade * 0.42 * uEnv));
+            vec2 stream = vec2(vUv.x*6.0 + uTime*1.6, z*6.5-uTime*8.5) + uSeed + ${(i*2.3).toFixed(1)};
+            float flow = fbm(stream);
+            float n = fbm(stream*vec2(2.1,1.3)+vec2(flow*1.9,-flow*1.8))*.52+flow*.48;
+            float tongue = smoothstep(0.48,0.75,n + (1.-z)*.19 + fres*.23);
+            float fade = smoothstep(0.0, 0.08, z) * (1.0 - smoothstep(0.80, 1.0, z));
+            float heat = sat((1.-z*.76)*.47 + n*.56 + .09*sin(28.*z-16.*uTime+n*8.));
+            vec3 col = rampPalette(heat,uShadow,uMid,uHigh);
+            col += uHigh * smoothstep(.66,.82,n)*1.5;
+            gl_FragColor = vec4(col * uIntensity, sat(tongue * fade * ${(2.4/sheets).toFixed(4)} * uEnv));
           }
         `
       })
@@ -403,11 +424,11 @@ defineBlock({
           float stagger = aSeed.x * 0.32;
           float life = sat((uPhase - stagger) / max(0.2, 1.0 - stagger));
           vLife = life;
-          float z = (0.2 + 0.85 * aSeed.y) * uReach * smoothstep(0.0, 0.85, life);
+          float z = (0.65 + 0.36 * aSeed.y) * uReach * smoothstep(0.0, 0.26, uPhase);
           float ang = aSeed.z * 6.2831853 + life * 1.4;
           float r = uRadius * (0.45 + 0.65 * aSeed.w) * (0.35 + 0.85 * life);
           vec3 p = vec3(cos(ang) * r, sin(ang) * r, z);
-          float sz = uRadius * (0.28 + 0.32 * aSeed.w) * (0.5 + 0.9 * life);
+          float sz = uRadius * (0.42 + 0.46 * aSeed.w) * (0.42 + 0.9 * life);
           gl_Position = projectionMatrix * billboardMV(p, position.xy * sz);
         }
       `,
@@ -422,26 +443,51 @@ defineBlock({
           float r = length(d);
           if(r > 1.0) discard;
           float n = fbm(vUv * 4.5 + vSeed.xy * 9.0 + uSeed);
-          float puff = smoothstep(0.95, 0.2, r + (n - 0.5) * 0.38);
+          float puff = 1.-smoothstep(0.2, 0.95, r + (n - 0.5) * 0.38);
           float rim = pow(sat(r), 1.7) * (1.0 - vLife * 0.5);
-          vec3 soot = vec3(0.05, 0.035, 0.045);
-          vec3 col = mix(soot, uMid * 0.95, rim * 0.72) + uHigh * pow(sat(1.0 - r), 2.5) * 0.28 * (1.0 - vLife);
+          vec3 soot = vec3(0.06, 0.055, 0.065) + vec3(0.14) * n;
+          vec3 col = mix(soot, uMid * 0.76, rim * 0.28) + uHigh * pow(sat(1.0 - r), 2.5) * 0.2 * (1.0 - vLife);
           float alpha = puff * 0.76 * smoothstep(0.0, 0.14, vLife) * (1.0 - smoothstep(0.68, 1.0, vLife)) * uEnv;
           gl_FragColor = vec4(col, sat(alpha));
         }
       `
     })
-    tracker.mesh('inferno-smoke-puffs',puffGeo,puffMat,8,holder)
+    tracker.mesh('inferno-smoke-puffs',puffGeo,puffMat,4+sheets,holder)
 
     const lightHex='#'+new T.Color(ctx.palette[1]).getHexString()
-    const vLight=new T.Vector3()
+    const vLight=new T.Vector3(),vZ=new T.Vector3(0,0,1)
+    const quench=params.quenchAt<1?contactField(ctx,tracker,holder,{
+      left:uniforms.uMid,right:{value:new T.Color(params.quenchColor)},steam:true
+    }):null
+    const source=holder.position.clone(),fallbackDir=dir.clone(),target=new T.Vector3()
 
     return {
-      update(t){
+      update(t,extra={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
+        const from=resolvePoint(ctx,params.from,extra.tScene??t)
+        const to=resolvePoint(ctx,params.to,extra.tScene??t)
+        if(from)ctx.group.worldToLocal(holder.position.fromArray(from))
+        else holder.position.copy(source)
+        if(to){
+          ctx.group.worldToLocal(target.fromArray(to))
+          dir.subVectors(target,holder.position)
+          uniforms.uReach.value=dir.length()
+          dir.normalize()
+        }else{
+          uniforms.uReach.value=reach
+          dir.copy(fallbackDir)
+        }
+        holder.quaternion.setFromUnitVectors(vZ,dir)
+        if(quench){
+          const p=clamp((st.p-params.quenchAt)/(1-params.quenchAt),0,1)
+          const front=smoothstep(.04,.79,p)
+          uniforms.uReach.value*=1-.14*front
+          const skin=quench(st.t,p,rad*(.44+.36*front),st.env)
+          skin.position.z=uniforms.uReach.value-.3*rad
+        }
         if(st.env>0.02){
-          vLight.copy(holder.position).addScaledVector(dir,reach*0.48)
+          vLight.copy(holder.position).addScaledVector(dir,uniforms.uReach.value*0.48*smoothstep(0,0.26,st.p))
           if(ctx.group?.parent){
             ctx.group.updateWorldMatrix(true,false)
             ctx.group.localToWorld(vLight)
@@ -511,86 +557,7 @@ defineBlock({
     })
     tracker.mesh('water-serpent-ring',ringGeo,ringMat,3,holder)
 
-    // Towering coiled tidal serpent ribbon (double-crossed ribbon body + crest foam)
-    const serpentPoint=(u,out)=>{
-      const a=u*turns*TAU
-      const arch=u>0.78?(u-0.78)/0.22:0
-      const r=rad*(0.92-0.46*u+0.35*arch*arch)
-      const y=0.08+Math.pow(u,0.85)*coilH*(1-0.18*arch*arch)
-      out[0]=Math.cos(a)*r
-      out[1]=y
-      out[2]=Math.sin(a)*r
-      return out
-    }
-    const pos=[],uv=[],edge=[],idx=[]
-    let vOff=0
-    const p0=[0,0,0],p1=[0,0,0]
-    for(let layer=0;layer<2;layer++){
-      for(let i=0;i<=steps;i++){
-        const u=i/steps
-        serpentPoint(u,p0)
-        serpentPoint(Math.min(1,u+0.01),p1)
-        const tx=p1[0]-p0[0],ty=p1[1]-p0[1],tz=p1[2]-p0[2]
-        const radOutX=p0[0],radOutZ=p0[2]
-        const rLen=Math.hypot(radOutX,radOutZ)||1
-        const rx=radOutX/rLen,rz=radOutZ/rLen
-        const w=rad*0.26*Math.sin(u*Math.PI*0.92+0.1)*(1-0.32*Math.pow(u,3))
-        if(layer===0){
-          // Vertical wave wall normal-ish ribbon
-          pos.push(p0[0]-rx*w*0.35,p0[1]-w*0.85,p0[2]-rz*w*0.35,p0[0]+rx*w*0.35,p0[1]+w*0.85,p0[2]+rz*w*0.35)
-        }else{
-          // Horizontal sweeping wave ribbon
-          const sx=-tz,sz=tx
-          const sLen=Math.hypot(sx,sz)||1
-          pos.push(p0[0]-(sx/sLen)*w*0.75,p0[1],p0[2]-(sz/sLen)*w*0.75,p0[0]+(sx/sLen)*w*0.75,p0[1],p0[2]+(sz/sLen)*w*0.75)
-        }
-        uv.push(u,0,u,1)
-        edge.push(0,1)
-      }
-      idx.push(...ctx.geo.stripIndices(steps,vOff))
-      vOff+=(steps+1)*2
-    }
-    const serpGeo=ctx.geo.buildGeometry({position:[pos,3],uv:[uv,2],aEdge:[edge,1]},idx)
-    const serpMat=makeBlockMaterial(ctx,{
-      uniforms,
-      vertex:`
-        uniform float uTime, uPhase;
-        attribute float aEdge;
-        varying vec2 vUv;
-        varying float vEdge;
-        void main(){
-          vUv = uv;
-          vEdge = aEdge;
-          float ripple = sin(uv.x * 24.0 - uTime * 9.0) * 0.08 * sin(uv.x * 3.14159265);
-          vec3 p = position + normalize(vec3(position.x, 0.25, position.z)) * ripple;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-        }
-      `,
-      fragment:`
-        uniform vec3 uShadow, uMid, uHigh;
-        uniform float uTime, uPhase, uEnv, uIntensity, uLook, uSeed;
-        varying vec2 vUv;
-        varying float vEdge;
-        ${PALETTE_COLOR_FRAG}
-        void main(){
-          float u = vUv.x;
-          float surgeHead = smoothstep(0.0, 0.56, uPhase) * 1.12;
-          float tailStart = smoothstep(0.55, 1.0, uPhase) * 0.85;
-          if(u > surgeHead || u < tailStart) discard;
-          float c1 = fbm(vec2(u * 10.0 - uTime * 2.8, vEdge * 4.0) + uSeed);
-          float c2 = fbm(vec2(u * 11.0 - uTime * 3.4, vEdge * 4.4 + 3.1));
-          float caustic = pow(sat(1.0 - abs(c1 - c2) * 3.4), 2.2);
-          float crest = smoothstep(0.68, 0.98, abs(vEdge - 0.5) * 2.0);
-          float headGlow = exp(-pow((u - surgeHead) * 12.0, 2.0));
-          vec3 emerald = mix(uShadow, uMid, sat(0.45 + caustic * 0.55));
-          vec3 col = mix(emerald, vec3(0.92, 0.99, 1.0) * 1.35, sat(crest * 0.78 + headGlow * 0.65 + caustic * 0.35));
-          float bodyMask = smoothstep(tailStart, tailStart + 0.14, u) * (1.0 - smoothstep(surgeHead - 0.08, surgeHead, u));
-          float alpha = sat((0.42 + 0.52 * caustic + 0.65 * crest + 0.5 * headGlow) * bodyMask * uEnv);
-          gl_FragColor = vec4(col * uIntensity, alpha);
-        }
-      `
-    })
-    tracker.mesh('water-serpent-coil',serpGeo,serpMat,5,holder)
+    tidalCrest(ctx,tracker,holder,uniforms,steps,turns)
 
     // Swirling spray droplets along coil & crest
     const dropCount=Math.max(8,Math.round((params.dropletCount??84)*ctx.lodFactor))

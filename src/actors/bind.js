@@ -1,26 +1,12 @@
 // Physical cause-and-effect actor binding planner for standalone VFX & preview modes.
 // Pure deterministic f(settings, mode, contactList) -> actor rig spec + alignment.
 import {clipPeak} from './clips.js'
+import {weaponAction} from './actions.js'
+import {guardPlacement,guardYaw,guardScale} from './guard.js'
 
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
 
-const PRIMARY_RE=/\b(contact|cut|impact|blast|quake|wave)\b/i
-const BREAK_RE=/\b(breach|break)\b/i
-const SLASH_RE=/blade|slash|crescent|cleave|cut/i
-const SHIELD_RE=/shield|barrier|bastion|guard/i
-const GROUND_RE=/quake|crater|slam|ground|shatter|fracture|siege|eruption/i
-const AURA_RE=/aura|seal|buff|heal|ritual|grimoire|aureole|empower|celestia/i
-const BEAM_RE=/beam|ray|laser|cannon/i
-
-function findEventAt(contactList,re){
-  if(!Array.isArray(contactList))return null
-  for(const item of contactList){
-    if(item==null)continue
-    const tag=String(item.type??item.kind??item.event??item.label??item.name??'')
-    if(re.test(tag)&&Number.isFinite(item.at))return clamp(item.at,0,1)
-  }
-  return null
-}
+const PRIMARY_RE=/contact|cut|impact|blast|quake|wave/i
 
 function syncWindow(clip,peak){
   const p=clamp(clipPeak(clip),0.05,0.95)
@@ -49,85 +35,82 @@ function pickPalette(settings,style){
   return ['#0b0e18',mid??'#1b243c',hi??'#4de2ff']
 }
 
-export function planActorBinding(settings={},mode='auto',contactList=[]){
+export const PREVIEW_MODES=Object.freeze({
+  auto:'Auto',off:'Effect only',actor:'Solo actor',sumi:'Sumi · ink slash',
+  swordsman:'Horizontal cut',overhead:'Overhead cut',rising:'Rising cut',
+  rush:'Dash combo ×3',launch:'Aerial combo ×4',thrust:'Thrust',duel:'Triple Z',bow:'Draw bow',mage:'Cast spell',
+  guard:'Block',ward:'Magic shield',aura:'On character',slam:'Ground strike',dash:'Dash',summon:'Summon'
+})
+
+export function planActorBinding(settings={},mode='auto',contactList=[],profile){
   if(!mode||mode==='off')return null
-
-  const type=String(settings?.type??'').toLowerCase()
-  const kind=String(settings?.kind??'').toLowerCase()
-  const elem=String(settings?.element??'')
-  const shieldMode=String(settings?.shieldMode??'').toLowerCase()
-
-  const primaryPeak=findEventAt(contactList,PRIMARY_RE)??0.48
-  const breakNorm=findEventAt(contactList,BREAK_RE)??(shieldMode==='break'?0.42:0.42)
-
-  const isSlash=mode==='swordsman'||mode==='duel'||(mode==='auto'&&(type==='slash'||SLASH_RE.test(kind)))
-  const isShield=mode==='guard'||(mode==='auto'&&(type==='barrier'||type==='shield'||SHIELD_RE.test(kind)))
-  const isGround=mode==='auto'&&(type==='ground'||type==='impact'||GROUND_RE.test(kind))
-  const isAura=mode==='auto'&&(type==='aura'||type==='seal'||type==='buff'||type==='heal'||AURA_RE.test(kind))
-
-  let style,weapon,bindMode,socket,position,alignOffset,motions
-
-  if(isSlash){
-    style=mode==='duel'?'mannequin':'silhouette'
-    weapon=(elem==='Void'||elem==='Wind'||mode==='duel')?'katana':'sword'
-    const clip=mode==='duel'
-      ?'sword_combo_3hit'
-      :(/cleave|overhead|slam|smash/.test(kind)?'sword_overhead_cleave':(/rising|upper|launch/.test(kind)?'sword_rising_cut':'sword_horizontal_slash'))
-    bindMode='blade_sweep'
-    socket='weapon_mid'
-    position=[0,0,-0.85]
-    alignOffset=[0,0,0.85]
-    motions=[{clip,at:syncWindow(clip,primaryPeak)}]
-  }else if(isShield){
-    style='archmage_ivory'
-    weapon='crescent_staff'
-    bindMode='center_shield'
-    socket='front_guard'
-    position=[0,0,0]
-    alignOffset=[0,0,0]
-    const hasBreak=shieldMode==='break'||findEventAt(contactList,BREAK_RE)!=null
-    motions=hasBreak
-      ?[{clip:'guard_raise',at:[0,clamp(breakNorm,0.1,0.85)]},{clip:'stagger_knockback',at:[clamp(breakNorm,0.1,0.85),Math.min(1,clamp(breakNorm,0.1,0.85)+0.45)]}]
-      :[{clip:'guard_raise',at:[0,0.72]},{clip:'idle_ready',at:[0.72,1]}]
-  }else if(isGround){
-    style=(elem==='Shadow'||elem==='Void'||elem==='Dark')?'mage':'archmage_ivory'
-    weapon='crescent_staff'
-    const clip='staff_slam_ground'
-    bindMode='ground_slam'
-    socket='weapon_tip'
-    position=[0,0,-0.75]
-    alignOffset=[0,0,0.75]
-    motions=[{clip,at:syncWindow(clip,primaryPeak)}]
-  }else if(isAura){
-    const darkAura=elem==='Shadow'||elem==='Void'||elem==='Poison'||elem==='Dark'
-    style=darkAura?'archmage_witch':'archmage_ivory'
-    weapon=darkAura?'crystal_staff':'crescent_staff'
-    const clip=/burst|supernova|empower|hover/.test(kind)?'hover_aura_burst':'orbit_chant_poise'
-    bindMode='center_aura'
-    socket='origin'
-    position=[0,0,0]
-    alignOffset=[0,0,0]
-    motions=[{clip,at:[0,1]}]
-  }else{
-    const coolElem=elem==='Ice'||elem==='Water'||elem==='Shadow'||elem==='Void'||elem==='Lightning'
-    style=coolElem?'archmage_witch':'archmage_ivory'
-    weapon=coolElem?'crystal_staff':'crescent_staff'
-    const clip=BEAM_RE.test(type+' '+kind)?'staff_cast_beam':'staff_thrust_fire'
-    bindMode='muzzle_socket'
-    socket='staff_orb'
-    position=[0,0,-1.55]
-    alignOffset=[0,0,1.55]
-    motions=[{clip,at:syncWindow(clip,primaryPeak)}]
+  const type=settings.type
+  const meta=profile??{action:({slash:'melee',barrier:'ward',aura:'self',impact:'impact'})[type]??'cast'}
+  const manual=mode==='actor'?'auto':mode
+  if(manual==='auto'&&meta.action==='duel')return null
+  const weapon=weaponAction(settings,manual,meta,contactList)
+  if(weapon){
+    if(mode==='actor')weapon.target=false
+    return {...weapon,profile:meta}
   }
-
+  const action=({mage:'cast',guard:'guard',ward:'ward',aura:'self',slam:'ground',dash:'movement',summon:'summon'})[manual]??meta.action
+  const hit=contactList.find(c=>PRIMARY_RE.test(c.type)&&Number.isFinite(c.at))?.at??.48
+  const breach=contactList.find(c=>/breach|break/i.test(c.type))?.at??(settings.shieldMode==='break'?.42:null)
+  const scale=settings.scale||1
+  const cast=action==='cast',guard=action==='guard',self=action==='self'
+  const armed=['cast','ward','ground','summon'].includes(action)
+  const dark=['Ice','Water','Shadow','Void','Lightning'].includes(settings.element)
+  const style=armed?(dark?'archmage_dusk':'archmage_ivory'):'mannequin'
+  const tool=armed?(dark?'crystal_staff':'crescent_staff'):guard?'shield':self&&meta.weapon?meta.weapon:'none'
   const colors=pickPalette(settings,style)
-  return {
-    rig:{type:style,style,weapon,cloak:true,colors,motions},
-    position,
-    rotation:[0,0,0],
-    scale:1,
-    bindMode,
-    socket,
-    alignOffset
-  }
+  const rig={type:style,style,weapon:tool,cloak:armed,colors,motions:[]}
+  const out={rig,profile:meta,position:[0,0,0],rotation:[0,0,0],scale,bindMode:'world',socket:'origin'}
+  const play=(clip,at=[0,1],extra={})=>rig.motions.push({clip,at,...extra})
+  if(guard||action==='ward'){
+    if(!guard){
+      out.position=guardPlacement(settings,scale)
+      out.rotation[1]=guardYaw(settings)
+      out.scale=guardScale(settings,scale)
+    }
+    out.bindMode=guard?'physical_guard':'center_shield'
+    out.socket=guard?'weapon_tip':'front_guard'
+    const end=clamp(breach??.72,.05,.95)
+    play('guard_raise',[0,end])
+    play(breach==null?'idle_ready':'stagger_knockback',[end,1])
+  }else if(self){
+    out.bindMode=meta.weapon?'weapon_aura':'center_aura'
+    out.socket=meta.weapon?'weapon_mid':'origin'
+    play(meta.weapon?'idle_ready':'hover_aura_burst')
+  }else if(action==='movement'){
+    out.bindMode='stride'
+    play('dash_forward',[0,1],{from:[-2.5*scale,0,-1.2],to:[2.5*scale,0,-1.2],yaw:Math.PI/2})
+  }else if(action==='ground'){
+    out.bindMode='ground_slam'
+    out.socket='weapon_tip'
+    out.position=[0,0,-scale]
+    play('staff_slam_ground',syncWindow('staff_slam_ground',hit),{aimAt:[0,0,0]})
+    out.events=[hit]
+  }else if(action==='impact'){
+    out.bindMode='impact'
+    out.socket='chest'
+    play('stagger_knockback',syncWindow('stagger_knockback',hit))
+  }else if(cast||action==='summon'){
+    const incantation=action==='summon'||meta.delivery==='world'
+    out.bindMode=incantation?'incantation':'muzzle_socket'
+    out.socket='staff_orb'
+    out.position=[-6*scale,0,0]
+    out.rotation=[0,Math.PI/2,0]
+    const destination=[0,1.45*scale,0]
+    if(incantation){
+      const release=clamp(1.05/(settings.duration||4),.15,.33)
+      out.events=[release]
+      play('orbit_chant_poise',[0,release*.61])
+      play('staff_thrust_fire',[release*.61,release*1.63],{aimAt:destination})
+      play('mage_standoff_breath',[release*1.63,1])
+    }else{
+      const clip=type==='beam'||meta.type==='beam'?'staff_cast_beam':'staff_thrust_fire'
+      play(clip,syncWindow(clip,hit),{aimAt:destination})
+    }
+  }else play('idle_ready')
+  return out
 }

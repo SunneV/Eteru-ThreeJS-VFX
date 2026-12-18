@@ -1,0 +1,77 @@
+/* Keep the shared ruler, scrubbing, selection and transport in Combat Studio. */
+#hud #score.combatScore{
+  --labelWidth:90px;--ct-row:23px;
+  width:calc(100% - 24px);left:50%;bottom:12px;height:auto;max-height:none;pointer-events:auto;
+}
+#score.combatScore:not(.collapsed) .timelineBody{display:grid}
+#score.combatScore :is(#effectsLane,#cameraLane,#hitLane),#score.combatScore .labels>:not(#timeUnits,.ctTrack),
+#score.combatScore.collapsed .ctTrack,#score.combatScore:not(.nleActive) .ct-target{display:none}
+#score.combatScore #phaseName::after{content:' ↶'}
+#score.combatScore:not(.collapsed) :is(.labels,#roll){grid-template-rows:20px;grid-auto-rows:var(--ct-row)}
+#score.combatScore .ctTrack{position:relative;min-width:0;color:var(--ct-color)}
+#score.combatScore .ct-motion{--ct-color:var(--c-shot)}
+#score.combatScore .ct-charge{--ct-color:var(--c-action)}
+#score.combatScore .ct-attack{--ct-color:#315daa}
+#score.combatScore .ct-contact{--ct-color:var(--c-contact)}
+#score.combatScore .ct-dome{--ct-color:var(--c-shot)}
+#score.combatScore .ct-camera{--ct-color:var(--c-action)}
+#score.combatScore .ctClip.ctBreach{color:var(--c-contact);border-left:3px solid currentColor}
+#score.combatScore .ct-target{--ct-color:#7947a2}
+.cinematic #score.combatScore .ct-attack{--ct-color:#8ecaff}
+.cinematic #score.combatScore .ct-target{--ct-color:#d6b1ff}
+#score.combatScore .labels .ctTrack{font-size:.72rem;letter-spacing:0;gap:6px;white-space:nowrap}
+#score.combatScore #roll .ctTrack{background:var(--track-bg);border-radius:4px;overflow:hidden}
+#score.combatScore .ctIdle{padding-left:6px;color:var(--tint);font-size:.68rem}
+#score.combatScore :is(.ctClip,.ctBand){
+  position:absolute;inset-block:0;min-width:1px;color:inherit;border-radius:4px;display:block;
+  border:1px solid color-mix(in srgb,currentColor 27%,transparent);
+  background:color-mix(in srgb,currentColor 13%,transparent);text-align:left;overflow:hidden
+}
+#score.combatScore .ctClip span{
+  display:block;font-size:.73rem;font-weight:840;line-height:1.15;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;padding-inline:5px;pointer-events:none
+}
+#score.combatScore .ctClip[aria-current]{background:color-mix(in srgb,currentColor 26%,transparent);border-color:currentColor}
+#score.combatScore .ctClip:is(:hover,:focus-visible){
+  outline:1px solid currentColor;outline-offset:-1px;z-index:3;filter:brightness(1.13)
+}
+#score.combatScore :is(.impact,.launch){
+  border-radius:1px;border-width:0 0 0 2px;border-color:currentColor;
+  background:linear-gradient(to right,color-mix(in srgb,currentColor 22%,transparent),transparent)
+}
+#score.combatScore .ctClip.pin{inset-block:auto 0;height:6px;min-width:2px;max-width:5px;background:currentColor;border-radius:2px 2px 0 0;z-index:1}
+#score.combatScore .ctClip.pin span{display:none}
+#score.combatScore .ctClip.pin[aria-current]{height:10px}
+#score.combatScore .ctClip.response{padding-bottom:3px}
+#score.combatScore .ctBand{pointer-events:none}
+#score.combatScore .ctClip{container-type:inline-size}
+@container(max-width:25px){
+  #score.combatScore .ctClip span{display:none}
+}
+#hud #score.combatScore:not(.collapsed) .transport .rangeTools{display:flex}
+@media(max-width:760px){
+  #hud #score.combatScore{bottom:6px;width:calc(100% - 12px);--labelWidth:55px;--ct-row:19px;padding:3px 4px}
+  #hud #score.combatScore .labels .ctTrack .ico{display:none}
+  #hud #score.combatScore .labels .ctTrack{font-size:.66rem}
+  #hud #score.combatScore .ctClip span{font-size:.66rem;padding-inline:3px}
+  #hud #score.combatScore:not(.collapsed) .transport{height:60px;display:grid;grid-template-columns:1fr auto auto;gap:0}
+  #score.combatScore .transport .rangeTools{grid-row:2;grid-column:3/4;justify-content:end}
+  #score.combatScore .transport .live{grid-column:1/3;grid-row:2;border:none}
+  #hud #score.combatScore:not(.collapsed) .scaleTools #zoomAll{display:flex}
+  #hud #score.combatScore .scaleTools{padding-left:2px}
+  #hud #score.combatScore .transport button{min-width:23px;padding-inline:3px}
+  #hud #score.combatScore .transport #speed{min-width:30px}
+  #hud #score.combatScore .scaleTools #foldTime{margin-left:0}
+}
+@media(max-width:420px){
+  #hud #score.combatScore:not(.collapsed) .readout{grid-row:2;grid-column:1}
+  #hud #score.combatScore:not(.collapsed) .transport .live{display:none}
+  #hud #score.combatScore:not(.collapsed) .scaleTools{grid-column:2/4}
+  #hud #score.combatScore:not(.collapsed) .transport .rangeTools{grid-column:2/4}
+  #hud #score.combatScore .live{display:none}
+}
+@media(max-height:540px){
+  #hud #score.combatScore{bottom:4px;--ct-row:18px}
+  #hud #score.combatScore .timelineBody{max-height:34dvh;overflow-y:auto;scrollbar-width:thin}
+  #score.combatScore #ruler,#score.combatScore #timeUnits{position:sticky;top:0;z-index:2;background-color:var(--paper)}
+}

@@ -1,6 +1,7 @@
 import {defineBlock} from '../core/blocks.js'
+import {flightAura} from './flightAura.js'
 import {
-  BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,clamp,createDynamicRibbon,
+  BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,clamp,createDynamicRibbon,createRibbonSpace,
   createTracker,makeBlockMaterial,paletteUniforms,resolvePoint,smoothstep,timeState,writeRibbonPoints
 } from './shared.js'
 
@@ -22,6 +23,7 @@ defineBlock({
     const tracker=createTracker(ctx)
     const steps=Math.max(10,Math.round(48*ctx.lodFactor))
     const ribbon=createDynamicRibbon(ctx,steps)
+    const space=createRibbonSpace(ctx)
     const uniforms={
       ...paletteUniforms(ctx),
       uWidth:{value:params.width},
@@ -118,14 +120,15 @@ defineBlock({
         const span=Math.max(0.02,params.trailSpan)
         const dur=st.dur
         const arcSpan=params.arcAngle/180
+        if(params.from&&params.to)space.refresh()
         for(let i=0;i<=steps;i++){
           const frac=i/steps
           const ts=Math.max(0,tRef-(1-frac)*span)
           const fPt=resolvePoint(ctx,params.from,ts,null)
           const tPt=resolvePoint(ctx,params.to,ts,null)
           if(fPt&&tPt){
-            fromPts[i][0]=fPt[0];fromPts[i][1]=fPt[1];fromPts[i][2]=fPt[2]
-            toPts[i][0]=tPt[0];toPts[i][1]=tPt[1];toPts[i][2]=tPt[2]
+            space.write(fromPts[i],fPt)
+            space.write(toPts[i],tPt)
           }else{
             const pSample=clamp(st.p-((1-frac)*span)/dur,0,1)
             const sweepU=smoothstep(0.08,0.88,pSample)*arcSpan+(0.5-arcSpan*0.5)
@@ -252,11 +255,27 @@ defineBlock({
       `
     })
     tracker.mesh('crescent-wake',emberGeo,emberMat,5,holder)
-
+    const source=new ctx.T.Vector3(),target=new ctx.T.Vector3()
+    const forward=new ctx.T.Vector3(0,0,1)
+    const impactAt=blockMeta('blk-crescent-wave').events.find(e=>e.type==='impact').at
     return {
-      update(t){
+      update(t,extra={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
+        if(params.from&&params.to){
+          const {actor,schedule}=extra
+          const at=u=>actor&&schedule?schedule.displayToSim((actor.at[0]+u*(actor.at[1]-actor.at[0]))*schedule.duration):u*st.dur
+          const a=resolvePoint(ctx,params.from,at(0)),b=resolvePoint(ctx,params.to,at(Math.max(impactAt,st.p)))
+          if(a&&b){
+            ctx.group.worldToLocal(source.fromArray(a))
+            ctx.group.worldToLocal(target.fromArray(b))
+            holder.position.lerpVectors(source,target,Math.min(1,st.p/impactAt))
+            holder.quaternion.setFromUnitVectors(forward,target.sub(source).normalize())
+            holder.rotateZ(params.tilt*DEG)
+            uniforms.uEnv.value*=1-smoothstep(impactAt,1,st.p)
+            return
+          }
+        }
         const travelP=clamp(st.p*params.speed,0,1.2)
         const dist=-params.travel*0.4+params.travel*travelP
         holder.position.set(dist*0.75,1.25,dist*0.45)
@@ -272,7 +291,8 @@ defineBlock({
   ...blockMeta('blk-motion-trail'),
   build(ctx,params){
     const tracker=createTracker(ctx)
-    const steps=Math.max(12,Math.round(44*ctx.lodFactor))
+    if(params.aura)return flightAura(ctx,params,tracker)
+    const steps=Math.max(12,Math.round(Math.min(44,Math.ceil(params.trailSpan*60))*ctx.lodFactor))
     const count=Math.max(1,Math.min(5,Math.round(params.ribbonCount*(ctx.lod>=3?0.5:1))))
     const uniforms={...paletteUniforms(ctx)}
     uniforms.uIntensity.value=params.intensity
@@ -306,6 +326,7 @@ defineBlock({
       `
     })
 
+    const space=createRibbonSpace(ctx)
     const ribbons=[]
     for(let r=0;r<count;r++){
       const rib=createDynamicRibbon(ctx,steps)
@@ -321,24 +342,26 @@ defineBlock({
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         const tRef=extra.tScene??st.t
         const span=Math.max(0.04,params.trailSpan)
-        for(let r=0;r<ribbons.length;r++){
-          const {rib,fromPts,toPts,phase,sign}=ribbons[r]
-          const ringR=r===0?0:params.spread*(0.5+0.4*(r/count))
-          for(let i=0;i<=steps;i++){
-            const frac=i/steps
-            const ts=Math.max(0,tRef-(1-frac)*span)
-            const fPt=resolvePoint(ctx,params.from,ts,null)
-            const tPt=resolvePoint(ctx,params.to,ts,null)
+        if(params.from)space.refresh()
+        // All ribbons share one pose sample at each history time.
+        for(let i=0;i<=steps;i++){
+          const frac=i/steps
+          const ts=Math.max(0,tRef-(1-frac)*span)
+          const fPt=resolvePoint(ctx,params.from,ts,null)
+          const tPt=resolvePoint(ctx,params.to,ts,null)
+          for(let r=0;r<ribbons.length;r++){
+            const {fromPts,toPts,phase,sign}=ribbons[r]
+            const ringR=r===0?0:params.spread*(0.5+0.4*(r/count))
             if(fPt&&tPt){
               const ox=Math.cos(ts*5.0+phase)*ringR
               const oy=Math.sin(ts*4.0+phase)*ringR*0.6
-              fromPts[i][0]=fPt[0]+ox;fromPts[i][1]=fPt[1]+oy;fromPts[i][2]=fPt[2]
-              toPts[i][0]=tPt[0]+ox;toPts[i][1]=tPt[1]+oy;toPts[i][2]=tPt[2]
+              space.write(fromPts[i],fPt,ox,oy)
+              space.write(toPts[i],tPt,ox,oy)
             }else if(fPt){
               const w=params.width*(0.5+0.5*frac)
               const oy=Math.sin(ts*4.2+phase)*ringR
-              fromPts[i][0]=fPt[0]-w*0.5;fromPts[i][1]=fPt[1]+oy;fromPts[i][2]=fPt[2]
-              toPts[i][0]=fPt[0]+w*0.5;toPts[i][1]=fPt[1]+oy;toPts[i][2]=fPt[2]
+              space.write(fromPts[i],fPt,-w*.5,oy)
+              space.write(toPts[i],fPt,w*.5,oy)
             }else{
               const ang=ts*3.6+phase*0.25
               const cx=Math.sin(ang)*1.7,cy=1.25+Math.sin(ang*2.0)*0.42+sign*ringR*0.5,cz=Math.cos(ang)*1.25
@@ -347,8 +370,8 @@ defineBlock({
               toPts[i][0]=cx;toPts[i][1]=cy+w*0.5;toPts[i][2]=cz
             }
           }
-          writeRibbonPoints(rib,fromPts,toPts)
         }
+        for(const {rib,fromPts,toPts} of ribbons)writeRibbonPoints(rib,fromPts,toPts)
       },
       dispose:()=>tracker.dispose()
     }

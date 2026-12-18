@@ -75,7 +75,10 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
     assert.equal(v.ok,true,'meadow validation errors: '+JSON.stringify(v.errors))
     const resolved=await api.resolve(doc)
     const sched=compileScene(resolved,{actorSolver})
-    assert.equal(sched.shots.length,27)
+    const catalog=SCENE_BY_ID['meadow-aqueduct-duel']
+    assert.equal(sched.shots.length,catalog.shotCount)
+    assert.equal(sched.actors.length,catalog.actorCount)
+    assert.equal(sched.duration,catalog.duration)
 
     const inst=instantiateScene(sched,{createActor,createStage,settings:{style:'cinematic'},lod:0,palette:doc.palette})
     for(const t of [0.5,5.0,8.8,18.2,24.0,33.2,37.4,42.5,58.5]){
@@ -89,6 +92,91 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
     assert.ok(inst.getPostFx().fadeBlack>0.5,'ends with theatrical fade to black')
     inst.dispose()
   }
+})
+
+test('meadow navigation and contact planes stay synchronized with actor animation',async t=>{
+  const scene=SCENE_BY_ID['meadow-aqueduct-duel']
+  const doc=JSON.parse(await readFile(path.join(root,scene.file),'utf8'))
+  const sched=compileScene(await api.resolve(doc),{actorSolver})
+  const inst=instantiateScene(sched,{createActor,createStage,settings:{style:'cinematic'},lod:0,palette:doc.palette})
+  t.after(()=>inst.dispose())
+  const actor=name=>sched.actors.find(a=>a.as===name)
+  const props=name=>actor(name).doc.render.params
+  const object=name=>inst.group.getObjectByName(name)
+  const time=(a,phase)=>(a.at[0]+(a.at[1]-a.at[0])*phase)*sched.duration
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<0.001,a+' differs from '+b)
+
+  for(const [i,chapter] of scene.chapters.entries()){
+    const [start,end]=chapter.timeRange
+    close(start,scene.chapters[i-1]?.timeRange[1]??0)
+    assert.ok(sched.shots.some(s=>Math.abs(s.at[0]*sched.duration-start)<0.001),chapter.title)
+    assert.ok(end>start)
+  }
+  close(scene.chapters.at(-1).timeRange[1],sched.duration)
+  close(sched.displayToSim(sched.duration),sched.duration)
+  for(const [i,shot] of sched.shots.entries()){
+    close(shot.at[0],sched.shots[i-1]?.at[1]??0)
+    const frame=inst.getCamera((shot.at[0]+shot.at[1])*sched.duration/2)
+    const distance=Math.hypot(...frame.eye.map((n,k)=>n-frame.aim[k]))
+    if(shot.aim==='ivory_mage.eye_L'){
+      // An eye insert uses a surface socket. Check all three points against
+      // the head radius and ensure the lens is outside the visible hemisphere.
+      for(const u of [.01,.5,.99]){
+        const seconds=time(shot,u),camera=inst.getCamera(seconds)
+        const eye=inst.anchors.sample(shot.aim,sched.displayToSim(seconds))
+        const center=inst.anchors.sample('ivory_mage.head',sched.displayToSim(seconds))
+        const direction=camera.eye.map((v,k)=>v-eye[k])
+        const outward=eye.map((v,k)=>v-center[k])
+        assert.ok(Math.hypot(...direction)>.45)
+        assert.ok(direction.reduce((sum,v,k)=>sum+v*outward[k],0)>0)
+        eye.forEach((v,k)=>close(v,camera.aim[k]))
+      }
+    }else if(typeof shot.aim==='string')assert.ok(distance>=2,shot.as+' clips the dummy')
+  }
+  close(sched.shots.at(-1).at[1],1)
+
+  for(const [name,seconds] of [['dusk_muzzle_compression',4.26],['crimson_staff_charge',7.23],['ambush_lethal_charge',32.5]]){
+    inst.update(seconds,[0,0])
+    const target=inst.anchors.get(actor(name).anchor)
+    const local=actor(name).doc.anchors.origin
+    const pos=object(name).localToWorld(object(name).position.clone().fromArray(local)).toArray()
+    for(let k=0;k<3;k++){
+      close(pos[k],target[k])
+      close(inst.anchors.get(name+'.origin')[k],target[k])
+    }
+  }
+
+  const salvo=actor('prism_barrage'),wall=actor('ivory_absorb_hex')
+  const attack=props(salvo.as),shield=props(wall.as)
+  assert.equal(attack.from,'dusk_mage.staff_orb')
+  assert.equal(attack.to,wall.as+'.origin')
+  assert.equal(shield.shape,'wall')
+  for(const key of ['yaw','pitch','count','spread'])assert.equal(attack[key],shield[key])
+  for(const key of ['impactAt','lastImpactAt'])close(time(salvo,attack[key]),time(wall,shield[key]))
+  const bolts=object(salvo.as).getObjectByName('barrage-bolts').geometry.attributes.aHead
+  assert.equal(bolts.count,attack.count)
+  inst.update(time(salvo,0),[0,0])
+  const start=inst.anchors.get(attack.from)
+  for(let k=0;k<3;k++)close(bolts.array[k],start[k])
+  for(let i=0;i<bolts.count;i++){
+    const phase=attack.impactAt+(attack.lastImpactAt-attack.impactAt)*i/(bolts.count-1)
+    inst.update(time(salvo,phase),[0,0])
+    close(bolts.getX(i),wall.position[0])
+    assert.ok(Math.hypot(bolts.getY(i)-wall.position[1],bolts.getZ(i)-wall.position[2])<=shield.spread+0.001)
+  }
+  const tilted=props('ivory_midair_hex'),beam=props('aerial_dusk_zoltraak')
+  assert.equal(tilted.shape,'wall')
+  assert.ok(beam.reflectLength>0&&tilted.pitch>0)
+  assert.equal(beam.normalPitch,tilted.pitch)
+  assert.equal(beam.normalYaw,tilted.yaw)
+  const amber=actor('dusk_break_hex_shatter')
+  assert.equal(props(amber.as).shape,'single')
+  close(sched.outcome.breakAt,time(amber,props(amber.as).impactAt))
+  inst.update(53,[0,0])
+  assert.equal(object('dusk_mage').visible,false)
+  assert.equal(object('ivory_mage').visible,true)
+  inst.update(6,[0,0])
+  assert.equal(object('dusk_mage').visible,true)
 })
 
 test('solvePose Catmull-Rom blending glides continuously across adjacent motion clips',()=>{

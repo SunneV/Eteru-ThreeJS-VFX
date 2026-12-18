@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs'
 import '../src/kinds.js'
 import {BLOCK_BY_ID} from '../src/blocks/catalog.js'
 import {byId,effects} from '../src/catalog/collection.js'
-import {sourceFor} from '../src/catalog/groups.js'
+import {sourceFor,cards,variations,queryCards,filters} from '../src/catalog/groups.js'
+import {libraryGroups} from '../src/ui/libraryGroups.js'
 import {breakdownOf,buildLibraryGraph,buildSoloPartDocument} from '../src/catalog/breakdown.js'
 import {validate as validateDocument} from '../src/core/document/validate.js'
 import {createLibrary} from '../src/ui/library.js'
@@ -66,6 +67,34 @@ test('Every effect in catalog yields a valid component breakdown and solo part d
   }
 })
 
+test('every published preset remains reachable from exactly one usage subgroup and by ID',()=>{
+  const {groups,matches,sectionOf}=libraryGroups()
+  const seen=new Set()
+  assert.equal(groups.length,8)
+  for(const group of groups){
+    assert.equal(group.count,cards.filter(e=>matches(e,group)).length)
+    assert.equal(group.count,group.children.reduce((sum,c)=>sum+c.count,0))
+    for(const child of group.children){
+      const inGroup=cards.filter(e=>matches(e,child))
+      assert.ok(inGroup.length,child.title)
+      assert.equal(inGroup.length,child.count)
+      for(const card of inGroup){
+        const members=variations(card)
+        const opened=buildLibraryGraph([card]).families[0].variants
+        assert.equal(opened.length,members.length)
+        for(const e of members){
+          assert.equal(sectionOf(e),child)
+          assert.ok(!seen.has(e.id))
+          assert.ok(opened.some(v=>v.id===e.id))
+          assert.equal(queryCards(filters(),'#'+e.id)[0],e)
+          seen.add(e.id)
+        }
+      }
+    }
+  }
+  assert.equal(seen.size,effects.length)
+})
+
 test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 params, and solo actions',()=>{
   const {window,document}=parseHTML(readFileSync('index.html','utf8'))
   Object.assign(globalThis,{window,document,innerWidth:1280,innerHeight:800})
@@ -86,8 +115,47 @@ test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 p
   })
   lib.catalog(false)
   assert.equal(lib.getViewMode(),'list')
+  assert.equal(dialog.querySelectorAll('.sections [data-section^="use~"]').length,8)
+  assert.ok(dialog.querySelector('.sections [data-act="sceneEffects"]'))
+  assert.ok(dialog.querySelector('.familyPicker [data-act="sceneEffects"]'))
+  assert.ok(dialog.querySelector('#libraryFilters').hidden)
+  lib.action('filters')
+  assert.equal(dialog.querySelector('#libraryFilters').hidden,false)
+  lib.action('filters')
+  const searchLibrary=value=>{
+    const input=dialog.querySelector('#query')
+    input.value=value
+    input.dispatchEvent(new window.Event('input',{bubbles:true}))
+    return lib.currentResults().map(e=>e.id)
+  }
+  assert.deepEqual(searchLibrary('unarmed').sort(),[264,265])
+  assert.deepEqual(searchLibrary('łucznictwo'),searchLibrary('archery'))
+  assert.ok(lib.currentResults().length)
+  lib.action('browse','use~melee')
+  const close=lib.currentResults().length
+  assert.ok(close>2)
+  lib.action('browse','use~melee~hands')
+  assert.deepEqual(lib.currentResults().map(e=>e.id).sort(),[264,265])
+  assert.equal(dialog.querySelector('.libraryBack').dataset.act,'browse:use~melee')
+  assert.deepEqual(searchLibrary('#4601'),[4601])
+  lib.action('browse','use~melee')
+  assert.equal(lib.currentResults().length,close)
+  assert.deepEqual(searchLibrary('#1209'),[1209])
+  lib.action('libView','graph')
+  assert.ok(dialog.querySelector('.graphNodePreview[data-rep-id="1209"]'))
+  lib.action('libView','list')
+  assert.deepEqual(searchLibrary('meteor'),[])
+  assert.ok(dialog.querySelector('[data-act="browse:everywhere"]'))
+  lib.action('browse','everywhere')
+  assert.equal(dialog.querySelector('#query').value,'meteor')
+  assert.ok(lib.currentResults().some(e=>e.id===4601))
   lib.action('browse','bolide')
+  assert.equal(lib.getViewMode(),'list')
+  assert.equal(dialog.querySelector('.graphTree'),null)
+  assert.equal(dialog.querySelector('#libListBtn').getAttribute('aria-pressed'),'true')
+  lib.action('libView','graph')
   assert.equal(lib.getViewMode(),'graph')
+  assert.equal(dialog.querySelector('#libViewBtn').getAttribute('aria-pressed'),'true')
   assert.ok(dialog.querySelector('.graphSystemRoot'),'Expected unified Meteors system root')
   assert.equal(dialog.querySelectorAll('.graphFamily').length,8)
   lib.action('libExpandFam','bolide-school:0',undefined,'bolide-school:0')
@@ -98,4 +166,40 @@ test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 p
   const updatedFam=dialog.querySelector('[data-fam-key="bolide-school:0"]')
   assert.ok(updatedFam.querySelector('.graphPartDetail'))
   assert.ok(updatedFam.querySelector('[data-act="inspectPart:4601:stage:core"]'))
+
+  lib.action('libExpandVars','bolide-school:0',undefined,'bolide-school:0')
+  assert.equal(dialog.querySelectorAll('[data-fam-key="bolide-school:0"] .graphVarChip').length,0)
+  lib.action('libExpandVars','bolide-school:0',undefined,'bolide-school:0')
+  assert.equal(dialog.querySelectorAll('[data-fam-key="bolide-school:0"] .graphVarChip').length,5)
+
+  lib.action('libFocus','bolide-school','0','bolide-school:0:4602')
+  const focused=dialog.querySelector('[data-fam-key="bolide-school:0"]')
+  assert.ok(focused.querySelector('.graphNodePreview[data-act="id:4602"][data-rep-id="4602"]'))
+  assert.ok(focused.querySelector('.graphVarSelect[aria-pressed="true"][data-act="libFocus:bolide-school:0:4602"]'))
+  assert.ok(focused.querySelector('[data-act="inspectPart:4602:stage:core"]'))
+  assert.ok(!focused.querySelector('[data-act="inspectPart:4601:stage:core"]'))
+  assert.match(focused.querySelector('.graphBranchLabel').textContent,/#4602/)
+  assert.equal(focused.querySelectorAll('.graphTimingTrack').length,6)
+  assert.equal(dialog.querySelectorAll('.graphSystemRoot .graphPartList').length,0)
+  lib.action('browse','favorites')
+  assert.ok(dialog.querySelector('.empty'))
+  assert.equal(dialog.querySelector('#libViewBtn').getAttribute('aria-pressed'),'true')
+  lib.action('clearFilters')
+  assert.ok(dialog.querySelector('.graphTree'))
+  lib.action('browse','collections')
+  assert.ok(dialog.querySelector('.graphTree'))
+  lib.action('series','layout')
+  assert.equal(lib.getViewMode(),'list')
+  assert.ok(dialog.querySelector('.shelves'))
+  lib.action('browse','bolide')
+  assert.equal(lib.getViewMode(),'list')
+  lib.openGraphFor(4603)
+  assert.ok(dialog.querySelector('.graphFamily.open .graphNodePreview[data-rep-id="4603"]'))
+  assert.equal(dialog.querySelectorAll('.graphFamily').length,8)
+  lib.action('libView','list')
+  lib.action('browse','all')
+  const last=lib.currentResults().at(-1)
+  lib.openGraphFor(last.id)
+  assert.ok(dialog.querySelector('.graphFamily.open .graphNodePreview[data-rep-id="'+last.id+'"]'))
+  assert.equal(dialog.querySelectorAll('.graphFamily').length,36)
 })

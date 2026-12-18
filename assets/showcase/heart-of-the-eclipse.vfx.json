@@ -1,0 +1,339 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Heart of the Eclipse",
+  "description": "A black sun floats over a tidal lotus. A copper seal feeds its orbit until a pair of waves escape across the pool.",
+  "palette": [
+    "#291023",
+    "#f24232",
+    "#ffce65"
+  ],
+  "layers": [
+    {
+      "as": "moon-pool",
+      "at": [
+        0,
+        1
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.01,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 8,
+        "loop": true,
+        "seed": 72134,
+        "palette": [
+          "#04142f",
+          "#026878",
+          "#52edff"
+        ],
+        "render": {
+          "kind": "blk-runic-ring",
+          "params": {
+            "radius": 2.07,
+            "stackCount": 1,
+            "stackSpacing": 0.25,
+            "spinSpeed": -0.33,
+            "glyphDensity": 20,
+            "intensity": 0.65
+          }
+        }
+      }
+    },
+    {
+      "as": "lotus",
+      "at": [
+        0,
+        1
+      ],
+      "transform": {
+        "position": [
+          0,
+          -1.16,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 8,
+        "loop": true,
+        "seed": 72135,
+        "palette": [
+          "#140b33",
+          "#4c31af",
+          "#52bcfd"
+        ],
+        "render": {
+          "kind": "blk-astral-bloom",
+          "params": {
+            "radius": 1.75,
+            "petals": 10,
+            "cupDepth": 0.58,
+            "spin": -0.35,
+            "intensity": 0.72
+          }
+        }
+      }
+    },
+    {
+      "as": "black-sun",
+      "at": [
+        0,
+        1
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.04,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 8,
+        "loop": true,
+        "seed": 72136,
+        "palette": [
+          "#291023",
+          "#f24232",
+          "#ffce65"
+        ],
+        "render": {
+          "kind": "blk-solar-lensing",
+          "params": {
+            "coreRadius": 0.68,
+            "ringRadius": 2.1,
+            "dopplerBoost": 1.65,
+            "intensity": 1.08
+          }
+        }
+      }
+    },
+    {
+      "as": "gold-zodiac",
+      "at": [
+        0,
+        1
+      ],
+      "transform": {
+        "position": [
+          0,
+          1.66,
+          -0.28
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 8,
+        "loop": true,
+        "seed": 72137,
+        "palette": [
+          "#291023",
+          "#f24232",
+          "#ffce65"
+        ],
+        "render": {
+          "kind": "blk-runic-ring",
+          "params": {
+            "radius": 1.38,
+            "stackCount": 1,
+            "stackSpacing": 0.25,
+            "spinSpeed": 0.375,
+            "glyphDensity": 16,
+            "tiltX": 79,
+            "tiltY": 24,
+            "intensity": 0.65
+          }
+        }
+      }
+    },
+    {
+      "as": "ice-orbit",
+      "at": [
+        0,
+        1
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.2,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 8,
+        "loop": true,
+        "seed": 72138,
+        "palette": [
+          "#04142f",
+          "#026878",
+          "#52edff"
+        ],
+        "render": {
+          "kind": "blk-orbital-helix",
+          "params": {
+            "radius": 1.56,
+            "height": 2.25,
+            "turns": 1.2,
+            "sparkCount": 115,
+            "intensity": 0.62
+          }
+        }
+      }
+    },
+    {
+      "as": "gravity",
+      "at": [
+        0.12,
+        0.78
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.29,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 5.28,
+        "loop": false,
+        "seed": 72139,
+        "palette": [
+          "#291023",
+          "#f24232",
+          "#ffce65"
+        ],
+        "render": {
+          "kind": "blk-vortex-singularity",
+          "params": {
+            "haloRadius": 1.65,
+            "coreRadius": 0.4,
+            "wispCount": 52,
+            "swirlSpeed": 1.8,
+            "intensity": 0.84,
+            "postStrength": 0.16
+          }
+        }
+      }
+    },
+    {
+      "as": "flare",
+      "at": [
+        0.635,
+        0.83
+      ],
+      "transform": {
+        "position": [
+          0,
+          0.35,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 1.56,
+        "loop": false,
+        "seed": 72140,
+        "palette": [
+          "#291023",
+          "#f24232",
+          "#ffce65"
+        ],
+        "render": {
+          "kind": "blk-shockwave-ring",
+          "params": {
+            "maxRadius": 2.65,
+            "tubeRadius": 0.055,
+            "tiltX": 83,
+            "tiltZ": -11,
+            "intensity": 1.5
+          }
+        }
+      }
+    },
+    {
+      "as": "echo",
+      "at": [
+        0.69,
+        0.955
+      ],
+      "transform": {
+        "position": [
+          0,
+          -0.96,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "effect": {
+        "level": "effect",
+        "duration": 2.12,
+        "loop": false,
+        "seed": 72141,
+        "palette": [
+          "#04142f",
+          "#026878",
+          "#52edff"
+        ],
+        "render": {
+          "kind": "blk-shockwave-ring",
+          "params": {
+            "maxRadius": 2.9,
+            "tubeRadius": 0.035,
+            "tiltX": 90,
+            "intensity": 0.86
+          }
+        }
+      }
+    }
+  ],
+  "duration": 8,
+  "loop": true,
+  "seed": 72134
+}

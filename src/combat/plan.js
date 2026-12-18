@@ -1,0 +1,213 @@
+import {randomizeEnemies,chooseDefense} from './behavior.js'
+import {lcg} from '../core/rng.js'
+
+// The authored action is independent of the renderer, preset IDs and palette.
+// Separate streams keep a new color or particle count from changing the fight.
+export const attacks={slash:'Sword',wave:'Blade wave',beam:'Beam',orb:'Fireball',volley:'Sky volley',bow:'Bow',crossbow:'Crossbow',lightning:'Lightning',meteor:'Meteor'}
+export const variants={
+  slash:{chain:'Chain',rise:'Rising',plunge:'Dive',drive:'Thrust'},
+  wave:{direct:'Straight',sway:'Swerve',spiral:'Corkscrew'},
+  beam:{channel:'Channel',pulse:'Pulse',vortex:'Vortex',sweep:'Sweep',pillar:'Sky pillar'},
+  meteor:{fall:'Skyfall',comet:'Comet',cataclysm:'Cataclysm'},
+  lightning:{arc:'Arc',chain:'Chain',thunder:'Sky strike',cloud:'Storm cloud'},
+  orb:{direct:'Straight',lob:'High arc',spiral:'Spiral',detonate:'Blast',supernova:'Supernova'},
+  volley:{crown:'Crown',fan:'Fan',rain:'Rain'},
+  bow:{direct:'Hunter',lob:'High arc',spiral:'Seeker'},
+  crossbow:{direct:'Bolt',pierce:'Rail shot',burst:'Triple'}
+}
+export const shells={hex:'Hex',glass:'Glass',prism:'Prism',tide:'Tide'}
+export const powers={quick:'Quick',normal:'Normal',heavy:'Heavy',ultimate:'Ultimate'}
+export const behaviors={scripted:'Custom',random:'Random',wild:'Every loop'}
+export const explosive=v=>v==='detonate'||v==='supernova'
+export const breaksGround=power=>power==='heavy'||power==='ultimate'
+export const isRanged=type=>type==='bow'||type==='crossbow'
+export const breaksOnHit=d=>d==='fracture'||d==='shatter'
+export const movements={step:'Step',dash:'Dash',blink:'Blink',teleport:'Teleport'}
+export const reactions={hit:'Take hit',guard:'Block',ward:'Barrier',evade:'Time dodge',fracture:'Crack',shatter:'Break'}
+export const impacts={recoil:'Stagger',push:'Knockback',launch:'Launch'}
+export const patterns={cycle:'Rotate',focus:'Focus',scatter:'Scatter',tactical:'Tactical'}
+export const waves={arc:'Crescent',cross:'Cross',rift:'Rift'}
+export const elements={
+  fire:{name:'Fire',colors:['#551022','#ed3214','#ff9e1d','#fff3ae','#ff6432','#ffcf80']},
+  wind:{name:'Wind',colors:['#064352','#00bc96','#94ffcd','#effffa']},
+  light:{name:'Light',colors:['#785127','#ffab26','#ffe59a','#fffce9','#ffc865']},
+  ice:{name:'Ice',colors:['#192f82','#128eda','#60e7ff','#f4ffff','#9daaff']},
+  eclipse:{name:'Eclipse',colors:['#150b23','#8a093d','#ff1746','#ffe9dc','#ca1745','#a05dff']},
+  lunar:{name:'Moon',colors:['#1c126c','#594ae4','#45caff','#e9ffff','#539fff','#ba7cff']}
+}
+export const colorNames=['Shadow','Body','Edge','Core','Debris','Impact']
+export const maxShots=24
+const choose=(map,key,def)=>typeof key==='string'&&Object.hasOwn(map,key)?key:def
+const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max,Math.round(+v))):d
+export const isBlade=type=>type==='wave'||type==='slash'
+export const defaultSkin=type=>({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar'})[type]
+export function combatConfig(input={}){
+  const type=choose(attacks,input.type,'wave')
+  const skin=choose(elements,input.skin,defaultSkin(type))
+  const colors=elements[skin].colors.map((c,i)=>typeof input.colors?.[i]==='string'&&/^#[0-9a-f]{6}$/i.test(input.colors?.[i])?input.colors[i]:c)
+  const enemies=clamp(input.enemies,1,4,input.type==='meteor'?4:2)
+  const seed=clamp(input.seed,0,2147483647,731)
+  const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
+  return {type,variant,camera:choose({cinema:1,side:1},input.camera,type==='meteor'?'cinema':'side'),
+    shell:choose(shells,input.shell,'hex'),barrierId:clamp(input.barrierId,0,999999,0),
+    fractureMs:clamp(input.fractureMs,350,3000,1600),durability:input.durability==='hp'?'hp':'hits',
+    wardHp:clamp(input.wardHp,50,1500,240),
+    protector:clamp(input.protector,0,enemies,0),fortitude:clamp(input.fortitude,1,40,12),
+    behavior:choose(behaviors,input.behavior,'scripted'),brainSeed:clamp(input.brainSeed,0,2147483647,seed),
+    power:choose(powers,input.power,type==='meteor'?'heavy':'normal'),count:clamp(input.count,1,6,isBlade(type)?3:1),
+    wave:choose(waves,input.wave,'arc'),enemies,shots:clamp(input.shots,1,maxShots,7),
+    motion:choose(movements,input.motion,'step'),aim:choose(patterns,input.aim,'cycle'),
+    focus:clamp(input.focus,0,enemies-1,0),
+    defenses:Array.from({length:enemies},(_,i)=>choose(reactions,input.defenses?.[i],'hit')),
+    impact:choose(impacts,input.impact,'push'),force:clamp(input.force,30,180,100),
+    seed,skin,colors}
+}
+export const sat=x=>Math.min(1,Math.max(0,x))
+export const smooth=x=>sat(x)**2*(3-2*sat(x))
+export const mix=(a,b,u)=>a.map((v,k)=>v+(b[k]-v)*u)
+export function stream(seed,id){
+  let x=(seed^Math.imul(id+1,0x9e3779b1))>>>0
+  x=Math.imul(x^(x>>>16),0x7feb352d)
+  x=Math.imul(x^(x>>>15),0x846ca68b)
+  return lcg((x^(x>>>16))>>>0)
+}
+export const yawTo=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2])
+export const offset=(v,yaw,forward,side=0)=>[v[0]+Math.sin(yaw)*forward+Math.cos(yaw)*side,v[1],v[2]+Math.cos(yaw)*forward-Math.sin(yaw)*side]
+
+function formation(c){
+  const rand=stream(c.seed,0)
+  return c.defenses.map((defense,i)=>{
+    const lane=i-(c.enemies-1)*.5
+    return {i,defense,phase:rand()*Math.PI*2,
+      home:[3.35+rand()*2.2+(i%2)*.55,0,lane*2.03+(rand()-.5)*.51]}
+  })
+}
+export function planCombat(input={},player=null){
+  const {skin,colors,...c}=combatConfig(input)
+  const enemies=randomizeEnemies(c,formation(c)),heavy=breaksGround(c.power),blade=isBlade(c.type)
+  const fast=c.power==='quick',ultimate=c.power==='ultimate',blast=explosive(c.variant)
+  const rand=stream(c.seed,1),order=stream(c.seed,2)
+  const beats=[],events=[]
+  const start=player?player.slice():[c.type==='slash'?-2.4:-5.9,0,(rand()-.5)*1.8]
+  const burst=c.type==='crossbow'&&c.variant==='burst'
+  const meteor=c.type==='meteor',chain=c.type==='lightning'&&c.variant==='chain',sweep=c.variant==='sweep'
+  const all=meteor||chain||sweep||c.variant==='thunder'
+  const count=all?c.enemies:c.type==='volley'?c.shots:burst?3:1
+  const epicenter=enemies.reduce((p,o)=>p.map((x,k)=>x+o.home[k]/c.enemies),[0,0,0])
+  const hits=enemies.map(()=>0)
+  function tactical(){
+    // Commit through a guard break and exploit the opening once. Move on
+    // to fresh targets rather than losing the entire combo to a dodge.
+    const score=o=>{
+      const n=hits[o.i]
+      if(o.defense==='shatter'&&n<=(heavy?1:2))return 20+n
+      if(o.defense==='fracture'&&n===0)return 13
+      const value={hit:9,guard:7,ward:6,evade:5,fracture:4,shatter:9}[o.defense]
+      return value-9*n
+    }
+    const best=enemies.reduce((a,b)=>score(a)>=score(b)?a:b)
+    hits[best.i]++
+    return best.i
+  }
+  const side=rand()<.5?1:-1
+  let time=0,from=start
+  for(let i=0;i<c.count;i++){
+    const select=j=>c.aim==='tactical'?tactical():c.aim==='focus'?c.focus:c.aim==='scatter'?Math.floor(order()*c.enemies):(i*count+j)%c.enemies
+    const first=all?select(0):0
+    const targets=Array.from({length:count},(_,j)=>all?(first+j)%c.enemies:select(j))
+    const victim=enemies[targets[0]],melee=c.type==='slash'
+    const lane=side*(i%2===0?1:-1)
+    const center=melee?victim.home:[-4.1+rand()*1.25,0,lane*(.9+rand()*1.7)]
+    if(player&&!melee){
+      const advance=({step:.2,dash:1.75,blink:2.1,teleport:2.65})[c.motion]
+      const space=Math.max(0,Math.hypot(victim.home[0]-from[0],victim.home[2]-from[2])-3.5)
+      const approach=offset(from,yawTo(from,victim.home),Math.min(advance,space),lane*(c.motion==='step'?.08:.72))
+      center.splice(0,3,...approach)
+    }
+    const yaw=melee?Math.PI*.5+lane*(.13+.33*rand()):yawTo(center,victim.home)
+    const stance=melee?offset(center,yaw,-(1.48+(chooseDefense(victim,i)==='ward'?.83:chooseDefense(victim,i)==='guard'?.61:0))):center
+    const run=Math.hypot(stance[0]-from[0],stance[2]-from[2])
+    const travel=(fast?.76:1)*({step:.23+run*.083,dash:.14+run*.033,blink:.215,teleport:.43}[c.motion])
+    const charge=(c.variant==='cloud'?.69:c.variant==='pillar'?.56:0)+(fast?.62:ultimate?1.38:1)*(meteor?(heavy?2.05:1.68):(heavy?.82:.4)+(blade?0:.18)+rand()*.082+
+      ({plunge:.41,drive:-.1,rise:.07,vortex:.22,lob:.14,pierce:.24,pulse:-.09}[c.variant]??0))
+    const ready=time+travel,release=ready+charge
+    const clip=['cloud','pillar'].includes(c.variant)?'water_serpent_summon':meteor?'ultimate_sun_charge':c.type==='lightning'?(c.variant==='thunder'?'water_serpent_summon':'staff_cast_beam'):isRanged(c.type)?'bow_draw_release':
+      c.variant==='drive'?'sword_thrust':c.variant==='plunge'?'sword_overhead_cleave':c.variant==='rise'?'sword_rising_cut':
+      c.variant==='vortex'?'ultimate_cannon_charge':c.variant==='lob'?'aerial_dive_cast':
+      c.variant==='rain'?'water_serpent_summon':c.variant==='fan'?'twin_vortex_brace':
+      blade?(heavy?['sword_overhead_cleave','sword_rising_cut','sword_horizontal_slash']:
+      ['sword_horizontal_slash','sword_rising_cut','sword_overhead_cleave'])[i%3]:
+      c.type==='beam'?'staff_cast_beam':c.type==='orb'?'staff_thrust_fire':'orbit_chant_poise'
+    const beat={i,clip,start:time,from,stance,yaw,ready,release,lane,reverse:i%2===1,main:victim.i,
+      bend:lane*(.16+rand()*.38),power:ultimate?1.83:heavy?1.45:fast?.74:1}
+    const interval=meteor||c.variant==='thunder'?0:sweep?.56:chain?.24:burst?.119:(heavy?.115:.078)+rand()*.024
+    let finish=release
+    for(const [j,target] of targets.entries()){
+      const enemy=enemies[target],defense=chooseDefense(enemy,i),dodge=defense==='evade'
+      const launch=chain&&j?events.at(-1).contact+.046:sweep&&j?events.at(-1).contact+.36:release+j*interval
+      const flight=c.variant==='pillar'?.34:c.variant==='cloud'?.245:meteor?2.45:c.variant==='thunder'?.21:sweep?.12:({lightning:.155,slash:0,beam:.12,wave:.54,orb:.76,volley:.67,bow:.46,crossbow:.33}[c.type])*
+        (.92+rand()*.16)*(fast?.74:ultimate?1.13:1)*({lob:1.75,spiral:1.36,rain:1.22,pierce:.6}[c.variant]??1)
+      const slow=meteor?(enemies.length===1&&dodge?.49:0):dodge?(melee?.23:.49):0
+      const contact=launch+flight+slow
+      const event={variant:c.variant,id:events.length,beat:i,index:j,target,launch,contact,slow,flight,
+        hold:c.variant==='pillar'?1.09:c.variant==='cloud'?.48:chain?.215:c.type==='lightning'?.23:sweep?.32:c.type==='beam'?(c.variant==='pulse'?.94:c.variant==='vortex'?1.1:heavy?.72:.42):0,defense,
+        radius:beat.power*(.91+rand()*.16),curve:(rand()-.5)*1.2,
+        roll:(rand()-.5)*.55,seed:Math.floor(rand()*0x7fffffff)}
+      if(meteor){
+        event.strike=contact
+        event.center=epicenter
+      }
+      events.push(event)
+      finish=Math.max(finish,contact+event.hold)
+    }
+    if(blast){
+      const primary=events.at(-1)
+      primary.blastRadius=(c.variant==='supernova'?5.22:3.58)*Math.min(1.21,.7+.3*beat.power)
+      const protectedShot=c.protector>0&&c.durability==='hits'&&i<c.fortitude
+      if(!protectedShot&&primary.defense!=='evade'){
+        const source=enemies[primary.target].home
+        for(const other of enemies){
+          if(other.i===primary.target)continue
+          const d=Math.hypot(source[0]-other.home[0],source[2]-other.home[2])
+          if(d>primary.blastRadius)continue
+          const flight=d/12
+          events.push({...primary,id:events.length,index:events.length-primary.id,secondary:true,
+            center:source,target:other.i,launch:primary.contact,contact:primary.contact+flight,
+            flight,slow:0,radius:primary.radius*(1-.64*d/primary.blastRadius),defense:chooseDefense(other,i),
+            seed:Math.floor(stream(primary.seed,other.i+123)()*0x7fffffff)})
+        }
+      }
+    }
+    beat.end=finish+(meteor?1.86:blast?1.24:ultimate?.72:heavy?.54:fast?.26:.38)
+    beats.push(beat)
+    time=beat.end
+    from=stance
+  }
+  const tail=c.protector?Math.max(.68,c.fractureMs/1000):.68
+  return {config:c,enemies,start,beats,events,duration:time+tail}
+}
+
+// An evasion stretches the middle of flight while the defender runs at
+// wall-clock speed. The final segment travels through the vacated position.
+export function flightPhase(e,t){
+  if(t>=e.contact)return 1
+  const dt=t-e.launch
+  if(!e.flight)return dt>=e.slow?1:0
+  if(!e.slow)return sat(dt/e.flight)
+  const a=e.flight*.48,b=e.flight*.62+e.slow
+  if(dt<a)return sat(dt/e.flight)
+  if(dt<b)return .48+.14*(dt-a)/(b-a)
+  return sat(.62+(dt-b)/e.flight)
+}
+
+export function approach(beat,t,mode){
+  const u=sat((t-beat.start)/(beat.ready-beat.start))
+  const warp=mode==='blink'||mode==='teleport'
+  const f=warp?+(u>=.5):mode==='dash'?1-(1-u)**3:smooth(u)
+  const p=mix(beat.from,beat.stance,f)
+  const arc=Math.sin(f*Math.PI)
+  p[2]+=beat.bend*arc
+  p[1]+=arc*(mode==='step'?.08:.2)
+  const visibility=warp?1-smooth((u-.14)/.28)+smooth((u-.58)/.28):1
+  return {p,visibility,u}
+}

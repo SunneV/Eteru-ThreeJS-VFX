@@ -1,12 +1,12 @@
 # Native VFX Blocks (`src/blocks/`)
 
-Step 8 + Duel v2 + Meadow Aqueduct introduce **40 reusable, deterministic, modular native VFX blocks** (`blk-*`) built on `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and registered as the `blocks` pack. Every block is a pure function of `(t, ctx)` supporting arbitrary backward/forward timeline seeking, 4 LOD levels (`0..3`), `palette` retinting, `seed` determinism, live `ctx.anchors` sampling, environmental `ctx.fields`, dynamic `ctx.emitLight`, `ctx.emitPost`, and full WebGL `dispose()` cleanup.
+The `blocks` pack contains **41 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
 
 ## Architecture & Lazy Split
 
-- **[src/blocks/catalog.js](../src/blocks/catalog.js)** — Pure JS metadata for all 40 blocks (`BLOCK_CATALOG`, `BLOCK_IDS`, `BLOCK_BY_ID`): taxonomy facets (`type`, `role`, `archetype`, `element`, `scale`, `playback`), `params` JSON Schemas, `anchors`, `events`, `actions`, and per-LOD `budgets`. Zero Three.js or shader imports.
-- **[src/blocks/index.js](../src/blocks/index.js)** — Light registration entry (`registerBlockLight(BLOCK_CATALOG)`). Importing `src/blocks/index.js` registers all 40 kinds with `src/core/registry.js` (so `schema()`, `validate()`, and catalog queries work) without loading any Three.js geometry/shader builders.
-- **[src/blocks/runtime.js](../src/blocks/runtime.js)** — Heavy runtime entry. Imports `./index.js` and the 9 grouped implementation modules (`combat.js`, `beams.js`, `barriers.js`, `elements.js`, `ground.js`, `atmosphere.js`, `prismatic.js`, `duel.js`, `cinematic.js`) and calls `registerBlockRuntime(allBlocks())`.
+- **[src/blocks/catalog.js](../src/blocks/catalog.js)** — Metadata for the catalog, IDs, taxonomy, parameter schemas, anchors, events, actions and per-LOD budgets.
+- **[src/blocks/index.js](../src/blocks/index.js)** — Registers the metadata with `src/core/registry.js` for `schema()`, `validate()` and catalog queries.
+- **[src/blocks/runtime.js](../src/blocks/runtime.js)** — Imports the implementation modules and calls `registerBlockRuntime(allBlocks())`.
 - **[src/blocks/shared.js](../src/blocks/shared.js)** — Shared deterministic helpers (`timeState`, `createTracker`, `resolvePoint`, `createDynamicRibbon`, `writeRibbonPoints`, `createShardBase`, `makeBlockMaterial`) using `ctx.material` (`fxMaterial`) and `ctx.geo` (`core/geometry/`).
 
 ### Layer & Ratchet Guarantees
@@ -26,7 +26,14 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 - `ctx.emitLight({ color, position, intensity, distance })`: called by `blk-impact-flash`, `blk-beam-tube`, `blk-beam-clash`, `blk-arc-lightning`, `blk-charge-orb`, `blk-crater-burst`, `blk-vortex-singularity`, and `blk-light-pulse`.
 - `ctx.emitPost({ whiteout, bloomSpike, exposureBoost })`: called by `blk-beam-clash`, `blk-vortex-singularity`, and `blk-post-cue`.
 
-## Catalog of 40 Blocks
+## Synchronizing bolts, glass panels and reflected beams
+
+1. Place a `blk-hex-barrier` actor with `shape: "wall"` or `"single"` at the intended centre of contact. The wall contains 13 separate sheets. Its height is twice the radius. Leave the actor rotation at zero and the scale at one. Use the block's `yaw` and `pitch` in degrees. Zero faces +Z, yaw 90 faces +X and a positive pitch tilts the normal up.
+2. Set `from` on `blk-zoltraak-barrage` to a moving socket such as `caster.staff_orb` and `to` to the barrier's `shield.origin`. Each bolt samples the socket at release and the destination at contact. Its tail stops at the plane. `shieldSplash` controls the reflected sparks. `groundFurrow` adds a scar and flying turf over the world ground at Y = 0.
+3. Use the same `count`, `spread` in metres, `yaw` and `pitch` on both blocks. Set `impactAt` and `lastImpactAt` in each actor's local timeline. For example, a 2.5 s barrage starting at 4.15 s with phases 0.68 and 0.92 hits at 5.85 s and 6.45 s. A 1.5 s shield starting at 5.55 s uses phases 0.2 and 0.6. For one impact use `count: 1`. Set `breachAt` after the final hit to scatter the glass.
+4. For a sustained `blk-beam-tube`, use the same destination and match `normalYaw` and `normalPitch` to the panel. Set `reflectLength` in metres. The reflected front starts when the incoming beam reaches the plane at phase 0.24. `sootSheath` adds cinders and compression rings. `dashed` controls moving breaks along the beam.
+
+## Catalog
 
 ### Combat ([src/blocks/combat.js](../src/blocks/combat.js))
 
@@ -36,6 +43,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-crescent-wave` | `slash` / `attack` | `once` | Angled flying energy crescent blade mesh with razor rim and instanced ember wake. |
 | `blk-motion-trail` | `trail` / `movement` | `loop` | Multi-ribbon dash trail sampling `ctx.anchors.sample` or procedural slipstream curve. |
 | `blk-impact-flash` | `impact` / `attack` | `once` | Anisotropic diffraction star flare, expanding Fresnel pressure shell, radial needle sparks, and `emitLight`. |
+| [`blk-zoltraak-barrage`](../src/blocks/barrage.js) | `volley` / `attack` | `once` | 1–16 projectiles with individual release poses, synchronized impacts, directional sparks and optional ground disturbance. |
 
 ### Beams & Arcane ([src/blocks/beams.js](../src/blocks/beams.js))
 
@@ -44,13 +52,13 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-beam-tube` | `beam` / `attack` | `once` | Hyper-core cylinder, plasma sheath, spiraling energy helices, muzzle seal, target flare, `from`/`to` anchor support, and `emitLight`. |
 | `blk-beam-clash` | `beam` / `attack` | `once` | Opposing dual beams locked at `clashRatio`, turbulent struggle sphere, shockwave disc, plasma sparks, `emitLight`, and climax `emitPost`. |
 | `blk-arc-lightning` | `lightning` / `attack` | `once` | Deterministic branching jagged bolts keyed to `floor(t * flickerHz)`, corona flare, and strobe `emitLight`. |
-| `blk-charge-orb` | `aura` / `support` | `once` | Condensing core sphere, inward spiraling intake filaments, stacked rune rings, and `emitLight`. |
+| `blk-charge-orb` | `aura` / `support` | `once` | Condensing core, filaments and rings. `lightIntensity` adjusts illumination of nearby actors independently of the visible glow. |
 
 ### Barriers & Portals ([src/blocks/barriers.js](../src/blocks/barriers.js))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
-| `blk-hex-barrier` | `barrier` / `defense` | `once` | Hexagonal SDF dome or wall rippling under `stress` with fracture and shatter dissolve on `breach`. |
+| `blk-hex-barrier` | `barrier` / `defense` | `once` | Dome, prism, planar glass array or single hexagon. The planar sheets recoil and flash individually and shatter on `breach`. |
 | `blk-runic-ring` | `seal` / `support` | `loop` | `1..6` stacked magic circles rotating at independent speeds with procedural polygrams, ticks, and glyphs. |
 | `blk-water-barrier` | `barrier` / `defense` | `loop` | Translucent liquid dome with dual-octave caustics, equatorial rune band, and orbiting droplets. |
 | `blk-portal-gate` | `portal` / `movement` | `loop` | Logarithmic spiral dimensional vortex disc, carved outer rune torus, and orbiting sparks. |
@@ -102,7 +110,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
 | `blk-homing-ribbons` | `projectile` / `attack` | `once` | Multi-strand 3D curved golden seeker ribbons with glowing tips, spark showers, and moving `emitLight`. |
-| `blk-inferno-plume` | `fire` / `attack` | `once` | Volumetric fire torrent with twisted combustion shells, furnace core, dark soot smoke puffs, and `emitLight`. |
+| `blk-inferno-plume` | `fire` / `attack` | `once` | Fire cone with a furnace core and smoke at the destination. Optional `from` and `to` anchors follow the emitter and target at every frame. |
 | `blk-water-serpent` | `water-flow` / `defense` | `once` | Towering coiled liquid tidal serpent spiral with animated caustics, seafoam crests, and spray droplets. |
 | `blk-twin-vortex` | `wind` / `attack` | `once` | Dual counter-rotating sapphire & emerald cyclone funnels with debris wisps and dual `emitLight`. |
 
@@ -111,9 +119,9 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
 | `blk-cloud-parting-blast` | `explosion` / `attack` | `once` | Nuclear thermal sun-dome, crackling violet-blue plasma lightning arcs, Wilson condensation ring, and analytical cloud-sea parting into open sky with `emitLight` & `emitPost`. |
-| `blk-butterfly-flower` | `growth` / `ambient` | `once` | Swaying 5-petal violet wildflower with translucent veined white mana butterfly gliding along a Bezier approach to alight and fold wings beside the blossom. |
+| `blk-butterfly-flower` | `growth` / `ambient` | `once` | A translucent butterfly follows a Bézier curve to the moving stamen. After contact its body follows the flower as the wings fold. |
 
 ## Verification
 
-- `node --test tests/blocks.test.mjs` verifies light-only registration in `src/blocks/index.js`, runtime registration, deterministic random-access seeking across all 40 blocks, LOD switching, `dispose()` cleanup, anchor sampling, light/post emission, and field queries.
+- `node --test tests/blocks.test.mjs` checks registration, deterministic seeking, LOD, disposal, anchors, lights, field queries, projectile timing during slow motion, panel reactions and reflection geometry.
 - `node scripts/layers.mjs` and `node scripts/ratchet.mjs` enforce 0 layer violations and 0 ratchet regressions.

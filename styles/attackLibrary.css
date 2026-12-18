@@ -1,0 +1,76 @@
+#combatStudio .attackBrowser{
+  position:fixed;inset:0;margin:auto;padding:0;width:min(1140px,96vw);height:min(820px,91dvh);
+  max-width:none;max-height:none;overflow:hidden;color:var(--ink);background:var(--paper);
+  border-color:var(--bar-line);box-shadow:0 12px 70px #0006;--ac-gap:14px
+}
+#combatStudio .attackBrowser::backdrop{background:#02070bc9;backdrop-filter:blur(8px)}
+.attackBrowser[open]{display:flex;flex-direction:column}
+.acTop,.acTop label,.acText>div,.acInfo{display:flex;align-items:center;gap:7px}
+.acTop{border-bottom:1px solid var(--bar-line);padding:11px 15px}
+#combatStudio .acActions,.acPower{display:flex;align-items:center;gap:4px}
+#combatStudio .acActions{padding:9px 14px;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--bar-line)}
+#combatStudio .acActions b{color:var(--forest)}
+.acPower{margin-right:auto}
+#combatStudio .acActions button{padding-inline:9px}
+@media(max-width:670px){
+  #combatStudio .acActions{padding:6px;gap:4px}
+  #combatStudio .acActions button{padding-inline:5px;font-size:11px}
+  #combatStudio .acActions b{display:none}
+  .acPower{width:100%}
+  #combatStudio .acActions button{flex:1}
+}
+#combatStudio .acTop strong{display:block;margin-right:auto;white-space:nowrap}
+.acTop label{background:var(--veil);border:1px solid var(--bar-line);padding:6px 9px;border-radius:6px;width:min(35%,350px)}
+.acTop input[type=search]{border:0;width:100%;outline:none;background:transparent}
+.acTop input::placeholder{color:inherit;opacity:.72}
+.acTop>svg,.acTop label svg{width:18px;height:18px;color:var(--forest)}
+.acLayout{display:grid;grid-template-columns:178px minmax(0,1fr);flex:1;min-height:0}
+.acList{border-right:1px solid var(--bar-line);padding:12px;overflow:auto;scrollbar-width:thin}
+#combatStudio .acList button{width:100%;padding:7px 8px;display:flex;gap:7px;border:0;justify-content:start;background:none;text-align:left}
+#combatStudio .acList button[aria-pressed=true]{background:var(--cb-active)}
+#combatStudio .acList button:hover:not([aria-pressed=true]){background:var(--veil)}
+.acList button small{margin-left:auto;opacity:.76}
+.acList section{border-top:1px solid var(--bar-line);margin-top:9px;padding-top:6px}
+.acList section button:first-child{text-transform:uppercase;letter-spacing:.07em;color:var(--forest)}
+.acList section button[aria-pressed=true]:first-child{color:var(--cb-on)}
+.acResults{display:flex;min-width:0;min-height:0;flex-direction:column}
+.acInfo{justify-content:space-between;margin:11px var(--ac-gap)}
+.acInfo b{color:var(--forest)}
+.acInfo span{opacity:.79;font-size:11px}
+.acGrid{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:11px;overflow:auto;scrollbar-width:thin;min-height:0;padding:1px var(--ac-gap) var(--ac-gap)}
+.acGrid article{min-width:0;min-height:min-content;position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bar-line);border-radius:9px;background:var(--veil)}
+.acGrid article.acActive,.acGrid article:hover{border-color:var(--forest)}
+#combatStudio .acGrid .acStill{width:100%;display:block;flex:none;overflow:hidden;padding:0;position:relative;border:0;border-radius:0;aspect-ratio:456/252;background:#101b22;text-align:left}
+#combatStudio .acStill img{width:100%;height:100%;object-fit:cover}
+#combatStudio .acStill span{position:absolute;bottom:0;left:0;right:0;padding:16px 10px 6px;font-size:11px;color:#ffe0a2;background:linear-gradient(transparent,#071016ed)}
+#combatStudio .acGrid [data-star]{position:absolute;top:7px;right:7px;border-radius:50%;width:28px;height:28px;color:#fff4d8;background:#101516af}
+#combatStudio .acGrid [data-star][aria-pressed=true] svg{fill:#ffcb73;color:#ffcb73}
+.acText{padding:9px 11px 10px;display:flex;flex:1 0 auto;flex-direction:column;gap:3px;align-items:start}
+.acText b{font:17px/1.1 Bree,Georgia,serif}
+.acText p{font-size:12px;line-height:1.35;font-weight:650;margin:4px 0 7px;opacity:.85}
+.acText small{color:var(--forest);font-size:11px;text-transform:capitalize}
+.acText>div{margin-top:auto;width:100%}
+#combatStudio .acText button{flex:1}
+#combatStudio .acText [data-play]{background:var(--cb-active);color:var(--cb-on)}
+.acEmpty{grid-column:1/-1;padding:24px;text-align:center}
+@media(min-width:1090px){#combatStudio .cbBar [data-battle=catalog]{color:var(--cb-active)}}
+@media(max-width:910px){.acGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.acLayout{grid-template-columns:154px minmax(0,1fr)}}
+@media(max-width:670px){
+  #combatStudio .attackBrowser{--ac-gap:8px;height:96dvh}
+  .acLayout{display:flex;flex-direction:column}
+  .acList,.acList section{display:flex;gap:2px;align-items:center}
+  .acList{flex:none;padding:5px 8px;overflow:auto;border-bottom:1px solid var(--bar-line)}
+  .acList section{border:0;margin:0;padding:0}
+  #combatStudio .acList button{width:auto;white-space:nowrap}
+  .acTop{padding:9px 10px;flex-wrap:wrap}
+  .acTop label{width:100%;order:2}
+  .acInfo{margin:8px;display:block}
+  .acInfo b{margin-right:8px}
+  .acGrid{gap:7px}
+  .acText{padding:7px}
+  .acText b{font-size:15px}
+  .acText p{font-size:11px}
+  #combatStudio .acText button{font-size:11px;padding:4px}
+  #combatStudio .acStill span{font-size:10px;padding-left:6px}
+}
+@media(max-width:360px){.acGrid{grid-template-columns:1fr}}

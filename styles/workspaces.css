@@ -1,0 +1,151 @@
+/* Workspaces use the current Studio skin, even while the dialog is open. */
+#curtain:has(.workspaces){background:radial-gradient(ellipse at 50% 30%,#273847f5,#080e16fc 85%);backdrop-filter:blur(16px)}
+#dialog.workspaces{width:min(1120px,93vw);max-height:94dvh;padding:16px 24px 24px;overflow:auto}
+#dialog.workspaces header{height:56px;padding-bottom:14px}
+#dialog.workspaces h2{font-size:clamp(20px,2.1vw,30px)}
+.workspaceCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.workspaceCard{
+  display:flex;flex-direction:column;text-align:left;padding:0;align-items:stretch;justify-content:flex-start;
+  white-space:normal;height:auto;overflow:hidden;border-radius:14px;color:var(--ink);
+  background:var(--veil);border:1px solid var(--veil-border);cursor:pointer;
+  transition:background .16s,transform .16s,border-color .16s
+}
+.workspaceCard:hover,.workspaceCard:focus-visible{transform:translateY(-3px);background:var(--paper);border-color:var(--accent)}
+.workspaceCard img{width:100%;aspect-ratio:1.415;display:block;object-fit:cover}
+.workspaceCard>span{display:flex;align-items:center;justify-content:space-between;padding:18px 17px 6px}
+.workspaceCard strong{font:700 clamp(20px,1.9vw,27px)/1.2 Georgia,serif}
+.workspaceCard .ico{color:var(--accent);height:21px;width:21px}
+.workspaceCard small{padding:0 17px 19px;font-size:.88rem;line-height:1.5;color:var(--tint)}
+#dialog.context{width:min(640px,95vw);padding:16px 22px 22px}
+.contextPicker{overflow:auto;padding:2px;display:grid;gap:14px}
+.contextPicker p,.contextPicker h3{margin:0;font-size:.9rem}
+.contextPicker p{color:var(--tint)}
+.contextPicker h3{font-size:.77rem;letter-spacing:.045em;text-transform:uppercase;margin-bottom:7px}
+.contextRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+.contextChoice,.scopeIcon{display:grid;justify-items:center;place-content:center;gap:5px;border:1px solid var(--veil-border);border-radius:8px;color:var(--ink);background:var(--veil);padding:7px 4px;cursor:pointer}
+.contextChoice span{font-size:.73rem;font-weight:720}
+.contextChoice:hover,.scopeIcon:hover,.contextChoice:focus-visible,.scopeIcon:focus-visible{border-color:var(--accent);background:var(--paper)}
+.contextChoice[aria-pressed=true],.scopeIcon[aria-pressed=true]{color:var(--paper);background:var(--forest)}
+.contextActions{display:flex;gap:6px;justify-content:flex-end}
+.contextActions .action{width:auto}
+#hud #studioProBar{height:35px;padding:3px 6px}
+#hud #studioProBar button{font-size:.74rem;min-height:27px}
+#hud #studioProBar button[hidden]{display:none}
+#actorPreview .equipmentIcon{width:18px;height:18px}
+#hud #actorToggle[aria-pressed=true]{background:var(--forest);color:var(--paper)}
+#hud .libraryBar #workspaceHome{flex-shrink:0}
+.documentView #now [data-act="fav"],.documentView #studioProBar>.line:first-of-type{display:none}
+#editor .themeSwitch{margin-bottom:10px}
+#rail .railQuickUse{width:31px;height:35px;display:grid;place-items:center;flex:none;color:var(--rail-accent);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}
+#rail .railQuickUse:hover,#rail .railQuickUse:focus-visible{border-color:currentColor}
+#rail .railQuickUse svg{width:18px;height:18px}
+#rail .railItem{gap:4px}
+#rail .railQuickUse+.railQuickUse{margin-left:-5px}
+#panels #rail{overflow:visible}
+#rail .railFilters{grid-template-columns:minmax(0,1fr)}
+#rail .railTabs,#rail .railChips,.filterNav,.filterHeading{display:flex;align-items:center;gap:4px;justify-content:space-between}
+#rail .railTabs{border-bottom:1px solid var(--rail-line);padding-bottom:4px}
+#rail .railFilters button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;color:inherit;font-size:.73rem;background:transparent;border-radius:6px;padding:5px}
+#rail .railFilters button:hover,#rail .railFilters button[aria-pressed=true],#rail .railFilters button[aria-expanded=true]{background:var(--rail-hover);color:var(--rail-accent)}
+#rail .railFilters button:focus-visible{outline:2px solid var(--rail-accent)}
+#rail .railFilters svg{width:15px;height:15px;flex-shrink:0}
+#rail .railChips{flex-wrap:wrap;justify-content:flex-start;padding:5px 0;max-height:92px;overflow:auto}
+#rail .railChips button[data-filter]{color:var(--rail-accent);background:var(--rail-hover);border:1px solid var(--rail-line);padding:4px}
+#rail .railChips button .ico-close{width:12px}
+#rail #railRefine:not([hidden]){
+  position:absolute;right:calc(100% + 10px);top:0;width:326px;max-height:100%;display:flex;flex-direction:column;gap:10px;
+  padding:12px;background:var(--paper);color:var(--ink);border:1px solid var(--rail-line);border-radius:11px;
+  box-shadow:0 12px 32px #0004;z-index:4
+}
+#rail #railRefine.onRight{right:auto;left:calc(100% + 10px)}
+#rail #railRefine.inRail{inset:0;width:auto}
+.filterHeading strong{margin-right:auto;font-size:.96rem}
+#rail #railRefine .filterHeading button{color:var(--rail-accent)}
+#rail .filterNav{border-bottom:1px solid var(--rail-line);gap:0}
+#rail .filterNav button{flex:1;padding:8px 3px;border-radius:6px 6px 0 0;border-bottom:2px solid transparent}
+#rail .filterNav button[aria-pressed=true]{border-bottom-color:currentColor}
+.filterBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px}
+.filterBody h4{font-size:.77rem;margin:10px 0 5px;color:var(--rail-muted)}
+.filterBody section:first-child h4{margin-top:0}
+.filterChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#rail .filterChoices button{border:1px solid var(--rail-line);justify-content:flex-start;text-align:left;padding:7px;gap:7px;min-height:38px;white-space:normal;line-height:1.15}
+#rail .filterChoices button[aria-pressed=true]{border-color:currentColor}
+#rail .filterChoices button span{flex:1}
+#rail .filterChoices svg{width:19px;height:19px;color:var(--rail-accent)}
+#rail #railRefine .filterDone{background:var(--rail-accent);color:var(--paper);padding:9px;font-size:.8rem}
+#rail #railRefine .filterDone:hover{filter:brightness(1.09)}
+.contextPicker.compact{gap:10px}
+.contextPicker.compact .contextRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.contextPicker.compact .contextChoice{display:flex;padding:5px;min-height:34px;text-align:left;justify-content:flex-start;line-height:1.13}
+.contextPicker.compact .contextChoice svg{width:16px;height:16px;flex-shrink:0}
+.contextPicker.compact .contextActions{justify-content:space-between}
+.contextPicker .contextChoice{white-space:normal}
+.contextPicker .practiceStart,#hud #practiceToggle{color:var(--paper);background:var(--forest)}
+#practiceHud{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:7px 12px;gap:8px;display:flex;align-items:center;font-size:.81rem;white-space:nowrap;pointer-events:auto}
+#practiceStatus{padding:5px 9px;border-radius:6px;color:var(--accent);background:var(--veil);min-width:106px;text-align:center}
+body.practicing #hud>:not(#practiceHud),body.practicing #panels,body.practicing #creatorMark,#practiceHud[hidden]{display:none!important}
+body.practicing canvas#view{cursor:crosshair}
+@media(max-width:700px){
+  .workspaceCards{grid-template-columns:1fr}
+  .workspaceCard{display:grid;grid-template-columns:32% auto;grid-template-rows:auto auto}
+  .workspaceCard img{grid-row:span 2;height:100%;aspect-ratio:auto}
+  .workspaceCard span,.workspaceCard small{padding:10px}
+  .workspaceCard small{padding-top:0;font-size:.76rem}
+  #dialog.workspaces{padding:8px 12px 12px}
+  #dialog.context{padding:12px}
+  #practiceHud{white-space:normal;flex-wrap:wrap;width:94vw;justify-content:center;bottom:8px}
+}
+
+/* Compact launch controls keep every option visible in the inspector. */
+#editor .shotField{display:grid;min-width:0;gap:5px;container-type:inline-size}
+#editor .shotField>strong{font-size:.79rem;line-height:1.35;color:var(--ink)}
+#editor .shotChoices{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+#editor .shotChoice{
+  grid-column:span 4;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:34px;
+  padding:6px 3px;border-radius:6px;border:1px solid var(--veil-border);cursor:pointer;
+  background:var(--veil);color:var(--ink);font:inherit;font-weight:650;font-size:.73rem;line-height:1.16;
+  white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+#editor .shotChoice:hover{border-color:var(--accent);background:var(--paper)}
+#editor .shotChoice.active[aria-pressed=true]{color:var(--paper);background:var(--forest);border-color:var(--forest)}
+#editor .shotChoice:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#editor .shotChoices:is([data-shot-field=payload],[data-shot-field=pattern]) .shotChoice{flex-direction:column;gap:3px}
+#editor .shotChoices[data-shot-field=payload] .shotChoice:nth-child(-n+4){grid-column:span 3}
+#editor .shotChoices[data-shot-field=target] .shotChoice,
+#editor .shotChoices[data-shot-field=aim] .shotChoice:nth-child(-n+4),
+#editor .shotChoices[data-shot-field=cadenceMode] .shotChoice:nth-child(n+4){grid-column:span 6}
+#editor .shotChoice svg{display:block;width:19px;height:18px;flex-shrink:0}
+#editor .shotChoices[data-shot-field=pattern] svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#editor .shotOverride{margin:0;padding:7px 9px;border-left:3px solid var(--accent);background:var(--paper);color:var(--ink);font-size:.76rem;line-height:1.4}
+@container (max-width:245px){
+  #editor .shotChoices[data-shot-field=pattern] .shotChoice,
+  #editor .shotChoices[data-shot-field=cadenceMode] .shotChoice,
+  #editor .shotChoices[data-shot-field=aim] .shotChoice,
+  #editor .shotChoices[data-shot-field=arrow] .shotChoice{grid-column:span 6}
+  #editor .shotChoices[data-shot-field=cadenceMode] .shotChoice:last-child,
+  #editor .shotChoices[data-shot-field=aim] .shotChoice:last-child,
+  #editor .shotChoices[data-shot-field=arrow] .shotChoice:last-child{grid-column:span 12}
+}
+
+/* Scene effects share the live scene data and use the same search vocabulary. */
+#dialog.sceneFx{width:min(810px,94vw);height:min(740px,90vh);display:flex;flex-direction:column;gap:12px}
+.sceneFxBar,.sceneFxTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sceneFxBar .seg{flex:0 0 auto;padding-inline:15px}
+.sceneFxBar input{flex:1;min-width:145px}
+.sceneFxCount,.sceneFxLabel small{font-size:.77rem;opacity:.8}
+.sceneFxResults{min-height:0;overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:5px}
+.sceneFxResults article{display:grid;grid-template-columns:9px minmax(0,1fr) 80px 166px;align-items:center;gap:10px;padding:8px 11px;background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px}
+.sceneFxResults article:hover,.sceneFxResults article:focus-within{background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.sceneFxLabel{display:grid;gap:3px;overflow-wrap:anywhere}
+.sceneFxTone{display:flex;flex-direction:column;border-radius:4px;overflow:hidden;height:32px}
+.sceneFxTone i{flex:1}
+.sceneFxTabs button[aria-pressed=true]{color:#211c15;background:var(--accent)}
+.sceneFxResults button{justify-content:center;min-height:32px}
+#rail .railSceneFx{width:26px;height:26px;display:grid;place-items:center}
+@media(max-width:600px){
+  .sceneFxResults article{grid-template-columns:9px minmax(0,1fr) minmax(0,1.9fr);gap:7px}
+  .sceneFxLabel{grid-column:span 2}
+  .sceneFxResults article button:first-of-type{grid-column:2}
+  .sceneFxTabs button{font-size:11px}
+  #soloBanner .soloName{display:none}
+}

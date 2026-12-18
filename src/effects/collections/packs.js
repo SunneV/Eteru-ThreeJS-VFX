@@ -46,6 +46,29 @@ const bladeOverrides={
   27:tax('trail','movement','aura-trail'),
   31:tax('explosion','attack','burst-explosion')
 }
+// Every ten variants share one motion score. Changing the material must keep
+// the same weapon and the same direction of travel.
+const swing=(weapon,clip='sword_horizontal_slash')=>({action:'melee',weapon,clip})
+const bladePreview={
+  0:swing('greatsword','sword_overhead_cleave'),
+  1:swing('axe'),2:swing('sword','sword_rising_cut'),
+  3:swing('hammer','sword_overhead_cleave'),
+  4:swing('spear','sword_thrust'),5:swing('sword'),
+  6:{action:'guard'},7:swing('scythe'),
+  8:swing('spear','sword_thrust'),9:swing('dagger'),
+  10:swing('greatsword','sword_overhead_cleave'),11:swing('spear'),
+  12:{action:'movement'},13:swing('greatsword','sword_rising_cut'),
+  14:{action:'archery'},15:{action:'cast'},
+  16:swing('katana'),17:swing('katana','sword_rising_cut'),
+  // Constellation Bow draws its own spectral bowstring and releases three rays.
+  18:swing('katana'),19:{action:'summon'},
+  20:swing('sword','sword_rising_cut'),21:swing('dagger'),
+  22:swing('katana'),23:swing('sword','sword_thrust'),
+  24:{action:'cast'},25:{action:'cast'},
+  26:swing('katana'),27:{action:'movement'},
+  28:swing('sword','sword_overhead_cleave'),29:swing('scythe'),
+  30:swing('scythe'),31:swing('greatsword','sword_overhead_cleave')
+}
 const empowerBlocks=[
   tax('buff','support','aura-trail'),tax('buff','support','aura-trail'),tax('buff','movement','aura-trail'),
   tax('seal','support','rune-seal'),tax('heal','support','aura-trail'),tax('buff','support','slash-blade'),
@@ -55,13 +78,17 @@ const empowerBlocks=[
 ]
 
 export const volleys=definePack({key:'volley',label:'Magic Volleys',search:{group:e=>arsenal(e)?'arsenal':'v'+e.variant},catalog:volleyCatalog,
-  kinds:[defineKind({kind:'volley',controls:volleyControls,marks:s=>{
+  kinds:[defineKind({kind:'volley',preview:s=>({
+    action:(s.arrow&&s.arrow!=='native'||s.variant===0||s.pattern==='bow')?'archery':'cast',
+    delivery:'volley'
+  }),controls:volleyControls,marks:s=>{
     const launch=1-(s.count-1)*s.interval/s.duration
     return [[0,'Charge'],[launch*.184,'Launch'],[launch*.42,'Flight'],[launch*.699,'Impact']]
   },score:{author:barrage},search:{arsenal,taxonomy:tax('volley','attack','projectile-volley')},contacts:volleyContacts,
     // An edited salvo keeps the flight time of its record.
     duration:(s,ref)=>+((ref.duration-(ref.count-1)*ref.interval)/(s.flightSpeed??1)+(s.count-1)*s.interval).toFixed(3),
     interface:{inputs:{count:{type:'integer',min:1,max:24,default:5,bind:['render.params.count']},
+      payload:{type:'enum',enum:volleyControls.options.payload,label:'Projectile shape',bind:['render.params.payload']},
       interval:{type:'number',min:0,max:0.25,default:0.085,bind:['render.params.interval']},
       damagePerHit:{type:'number',min:0.05,max:2,default:0.39,bind:['render.params.damagePerHit']}},
       anchors:{origin:[0,0,0],muzzle:[-3.4,2.1,1.1],target:[2.2,2.6,-0.1],impact:[2.2,2.6,-0.1]},
@@ -74,7 +101,7 @@ export const elements=definePack({key:'elemental',label:'Elemental Control',sear
   kinds:[defineKind({kind:'elemental',controls:{measure:'vortex'},phases:[[0,'Weave'],[.24,'Flow'],[.53,'Climax'],[.79,'Dispersion']],search:{taxonomy:tax('water-flow','environment','water-fluid'),classify:e=>elementalBlocks[Math.floor(e.variant/10)]},contacts:elementalHits})]})
 export const blades=definePack({key:'blade',label:'Heavy Clashes',search:{group:blocks('blade',10)},catalog:bladeCatalog,
   categories:[{key:'heavy-clashes',label:'Heavy Clashes'},{key:'sword-arts',label:'Sword Arts'}],
-  kinds:[defineKind({kind:'blade',controls:{measure:'sweep'},phases:[[0,'Wind-up'],[.19,'Slash'],[.51,'Impact'],[.82,'Fade-out']],search:{taxonomy:tax('slash','attack','slash-blade'),classify:e=>bladeOverrides[Math.floor(e.variant/10)]},score:{trim:true},contacts:bladeHits,
+  kinds:[defineKind({kind:'blade',preview:s=>bladePreview[Math.floor(s.variant/10)],controls:{measure:'sweep'},phases:[[0,'Wind-up'],[.19,'Slash'],[.51,'Impact'],[.82,'Fade-out']],search:{taxonomy:tax('slash','attack','slash-blade'),classify:e=>bladeOverrides[Math.floor(e.variant/10)]},score:{trim:true},contacts:bladeHits,
     interface:{anchors:{origin:[0,0,0],impact:[0,1.4,0]},events:['cut','impact'],actions:['start','stop']}})]})
 export const footprints=definePack({key:'tracks',label:'Footprints & Tracks',search:{group:blocks('tracks',10)},catalog:tracksCatalog,
   kinds:[defineKind({kind:'tracks',controls:{rigid:true},loopMarks:false,phases:[[0,'First step'],[.21,'Tracks'],[.56,'Residue'],[.83,'Fade-out']],search:{taxonomy:tax('footstep','movement','aura-trail')},score:{ending:'The remaining prints fade from the surface.'}})]})

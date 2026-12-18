@@ -12,157 +12,157 @@ export const SCENE_CATEGORIES=Object.freeze([
 
 export const ARCHMAGE_DUEL_CHAPTERS=Object.freeze([
   Object.freeze({
-    id:'act-1',act:'Act I',title:'Moonlit Cathedral Standoff & Witch Gaze',
-    timeRange:[0.0,2.0],
-    summary:'Wide push across the monumental 72m cathedral nave into Nocturne Witch\'s emerald eye.',
+    id:'act-1',act:'Act I',title:'Across the nave',
+    timeRange:[0,1.96],
+    summary:'The camera crosses the moonlit cathedral and closes in on the emerald eyes of Nocturne Witch.',
     blocks:['blk-dust-shaft']
   }),
   Object.freeze({
-    id:'act-2',act:'Act II',title:'Ruby Ignition, Plasma Beam & Sovereign Shield',
-    timeRange:[2.0,4.0],
-    summary:'Ivory Archmage ignites her crescent staff and fires a solar plasma beam off Witch\'s sovereign barrier into a collapsing pillar.',
-    blocks:['blk-charge-orb','blk-beam-tube','bastion:sovereign-mirror','bolide:heart-of-the-asteroid']
+    id:'act-2',act:'Act II',title:'The deflected lance',
+    timeRange:[1.96,4],
+    summary:'Ivory fires from the tip of her crescent staff. A tilted hex shield sends the golden beam into a pillar.',
+    blocks:['blk-charge-orb','blk-beam-tube','blk-hex-barrier','bastion:sovereign-mirror','blk-volume-plume']
   }),
   Object.freeze({
-    id:'act-3',act:'Act III',title:'Firmament Rune Volley & Dawn-Crest Sprint',
-    timeRange:[4.0,8.6],
-    summary:'Golden firmament mandala fires ice spear volleys and emerald scythes against Ivory\'s sprinting prism dome.',
-    blocks:['aureole:golden-firmament','volley:ember-arrow-x9','blk-ice-ribbons','bastion:dawn-crest']
+    id:'act-3',act:'Act III',title:'A volley against the shield',
+    timeRange:[4,8.94],
+    summary:'Ice bolts streak from the rune circle. Ivory raises a golden wall and runs through the barrage.',
+    blocks:['aureole:golden-firmament','blk-zoltraak-barrage','blk-ice-ribbons','bastion:dawn-crest','blk-hex-barrier']
   }),
   Object.freeze({
-    id:'act-4',act:'Act IV',title:'B&W Sakuga Ink Cut & Hat-Graze Slide',
-    timeRange:[8.6,11.3],
-    summary:'Stark black-and-white impact frame followed by a razor beam grazing Witch\'s hat brim into a sparking boot slide.',
-    blocks:['blk-post-cue','blk-beam-tube','blk-spark-burst','blk-volume-plume']
+    id:'act-4',act:'Act IV',title:'A narrow escape',
+    timeRange:[8.94,11.308],
+    summary:'A flash of black and white cuts to Nocturne ducking under a beam. Sparks scatter as she slides.',
+    blocks:['blk-beam-tube','blk-spark-burst','blk-volume-plume']
   }),
   Object.freeze({
-    id:'act-5',act:'Act V',title:'Homing Seeker Ribbons & Thunderstorm Slam',
-    timeRange:[11.3,15.1],
-    summary:'Golden homing seekers weave between cathedral pillars; Witch slams her staff to trigger Summit Thunderstorm & ground cracks.',
+    id:'act-5',act:'Act V',title:'Lightning at the staff tip',
+    timeRange:[11.308,15.092],
+    summary:'Nocturne evades the seekers and strikes the floor with her staff. Lightning races across the stone.',
     blocks:['blk-homing-ribbons','electric:vertical-lightning','electric:summit-thunderstorm','blk-ground-wave','blk-ground-crack']
   }),
   Object.freeze({
-    id:'act-6',act:'Act VI',title:'Cinder-Sphere Plunge vs Heart of the Tide',
-    timeRange:[15.1,22.8],
-    summary:'Ivory vaults 14.5m to the arches in a volcanic Cinder Sphere dive; Witch counters with coiled Heart of the Tide water dragons & Noon Eclipse steam blast.',
+    id:'act-6',act:'Act VI',title:'Fire meets water',
+    timeRange:[15.092,22.792],
+    summary:'Ivory leaps to the vaults and aims a stream of fire down the nave. A spiral of water turns the flames to steam.',
     blocks:['kiln:cinder-sphere','blk-inferno-plume','current:heart-of-the-tide','blk-water-serpent','kiln:noon-eclipse']
   }),
   Object.freeze({
-    id:'act-7',act:'Act VII',title:'Orbiting Aureole & Chant Poise',
-    timeRange:[22.8,24.3],
-    summary:'Slow orbit closeup of Nocturne Witch framed inside layered golden firmament rings and orbital helices.',
-    blocks:['aureole:golden-firmament','blk-runic-ring','blk-orbital-helix']
+    id:'act-7',act:'Act VII',title:'Inside the golden rings',
+    timeRange:[22.792,24.288],
+    summary:'The camera circles Nocturne as golden rings turn behind her.',
+    blocks:['blk-runic-ring','blk-orbital-helix']
   }),
   Object.freeze({
-    id:'act-8',act:'Act VIII',title:'Chandelier Dogfight & Violet Sky-Strike',
-    timeRange:[24.3,29.0],
-    summary:'Aerial chase around the 15.5m iron chandelier, chain snap crash, blinding Sky-Strike lightning & emerald parry.',
-    blocks:['blk-motion-trail','current:lagoon-knot','electric:sky-strike','electric:counterwound-helix']
+    id:'act-8',act:'Act VIII',title:'Chase above the chandelier',
+    timeRange:[24.288,28.996],
+    summary:'The pair weave past the chandelier. Its chain breaks as violet lightning cuts across the hall.',
+    blocks:['blk-motion-trail','electric:sky-strike','electric:counterwound-helix']
   }),
   Object.freeze({
-    id:'act-9',act:'Act IX',title:'Meridian Sky Seal & Firmament Collapse',
-    timeRange:[29.0,31.2],
-    summary:'Meridian Halo compresses a crystalline core until cathedral vaults shatter via Firmament Cleaver and rain boulders.',
-    blocks:['judgment:meridian-halo','fracture:firmament-cleaver','blk-crystal-vein']
+    id:'act-9',act:'Act IX',title:'The falling vault',
+    timeRange:[28.996,31.196],
+    summary:'A rotating seal fires two volleys of ice from its core. The vault breaks above the mages.',
+    blocks:['judgment:meridian-halo','blk-zoltraak-barrage','blk-spark-burst','fracture:firmament-cleaver','blk-crystal-vein']
   }),
   Object.freeze({
-    id:'act-10',act:'Act X',title:'Andromeda Rift & Abyssal Black Hole',
-    timeRange:[31.2,33.6],
-    summary:'Floating amid falling rubble, Ivory unleashes Abyssal Black Hole + Spatial Rift Andromeda dragging forty boulders into orbit.',
+    id:'act-10',act:'Act X',title:'The black hole',
+    timeRange:[31.196,33.616],
+    summary:'Ivory opens a rift in her palm. The falling rubble spirals inward.',
     blocks:['rift:spatial-rift-andromeda','classic:abyssal-black-hole','blk-vortex-singularity','blk-solar-lensing']
   }),
   Object.freeze({
-    id:'act-11',act:'Act XI',title:'Rime-Channel Twin Counter-Vortex',
-    timeRange:[33.6,35.3],
-    summary:'Witch braces across the center nave and detonates towering azure & emerald opposing cyclones.',
-    blocks:['conflux:rime-channel','blk-twin-vortex','blk-shockwave-ring']
+    id:'act-11',act:'Act XI',title:'Countercurrents',
+    timeRange:[33.616,35.288],
+    summary:'Nocturne braces against two opposing vortices in the nave.',
+    blocks:['conflux:rime-channel','blk-twin-vortex']
   }),
   Object.freeze({
-    id:'act-12',act:'Act XII',title:'Second Sun vs Judgment Five-Ring Cannon',
-    timeRange:[35.3,40.4],
-    summary:'Ivory kindles Second Sun in her ruby crescent while Witch aligns Judgment from Heaven & five towering cannon seals.',
-    blocks:['judgment:second-sun','judgment:judgment-from-heaven','blk-runic-ring','blk-arc-lightning']
+    id:'act-12',act:'Act XII',title:'A second sun',
+    timeRange:[35.288,40.392],
+    summary:'A fiery sphere grows at the tip of the crescent staff. Five runic rings converge around the opposing crystal.',
+    blocks:['blk-runic-ring','blk-charge-orb','blk-impact-flash','blk-aurora-weave','blk-arc-lightning']
   }),
   Object.freeze({
-    id:'act-13',act:'Act XIII',title:'Sakuga Ink Cut, Clash of Tides & Whiteout',
-    timeRange:[40.4,44.0],
-    summary:'Final B&W impact cut into wide monumental Clash of Tides beam deadlock across the nave, exploding in whiteout to theatrical black.',
-    blocks:['blk-post-cue','conflux:clash-of-tides','blk-beam-clash','blk-spark-burst']
+    id:'act-13',act:'Act XIII',title:'The beam clash',
+    timeRange:[40.392,44],
+    summary:'The two mages rise to the same height. Gold and blue beams collide between them in a burst of white light.',
+    blocks:['conflux:clash-of-tides','blk-beam-clash','blk-shockwave-ring','blk-arc-lightning','blk-spark-burst']
   })
 ])
 
 export const MEADOW_AQUEDUCT_CHAPTERS=Object.freeze([
   Object.freeze({
-    id:'aw-act-1',act:'Act I',title:'Sunset Meadow Standoff & Portraits',
-    timeRange:[0.0,3.9],
-    summary:'Golden-hour close-ups across the wildflower meadow pitting Ivory Archmage against Dusk Archmage in front of the 7-arch ruined aqueduct.',
-    blocks:['blk-dust-shaft']
+    id:'aw-act-1',act:'Act I',title:'At sunset',
+    timeRange:[0,4.03],
+    summary:'Across the wildflowers, Dusk gathers energy at the crystal tip of her staff.',
+    blocks:['blk-dust-shaft','blk-impact-flash']
   }),
   Object.freeze({
-    id:'aw-act-2',act:'Act II',title:'White-Cyan Ribbon Barrage & Hex Absorb',
-    timeRange:[3.9,6.9],
-    summary:'Dusk Mage unleashes supersonic white-cyan ribbons across 28m of flowers; Ivory Mage raises an ice-blue Hex Barrier to absorb and shatter the salvo.',
-    blocks:['blk-homing-ribbons','volley:ember-arrow-x9','bastion:last-watch','blk-hex-barrier']
+    id:'aw-act-2',act:'Act II',title:'Glass against the volley',
+    timeRange:[4.03,7.05],
+    summary:'Eleven blue bolts tear through the grass. Each hit lights a separate section of the glass wall.',
+    blocks:['blk-zoltraak-barrage','blk-hex-barrier','blk-shockwave-ring']
   }),
   Object.freeze({
-    id:'aw-act-3',act:'Act III',title:'Crimson Beam Sweep vs Sky-Evade Leap',
-    timeRange:[6.9,10.4],
-    summary:'Ivory sweeps her ruby crescent staff firing a monumental crimson laser along the aqueduct while Dusk leaps skyward as central stone arches collapse.',
-    blocks:['blk-charge-orb','blk-beam-tube','blk-ground-wave','blk-ground-crack','blk-volume-plume']
+    id:'aw-act-3',act:'Act III',title:'Cut through the arches',
+    timeRange:[7.05,10.24],
+    summary:'Ivory aims a ruby beam across the stonework. Dusk vaults over the collapsing arch.',
+    blocks:['blk-charge-orb','blk-beam-tube','blk-volume-plume']
   }),
   Object.freeze({
-    id:'aw-act-4',act:'Act IV',title:'Aerial Vortex Dodge & Mid-Air Hex Parry',
-    timeRange:[10.4,14.2],
-    summary:'High above the shattered stone spans, homing crimson fire orbs weave through wind rubble before Dusk counters into Ivory\'s mid-air Dawn Crest shield.',
-    blocks:['blk-orbital-helix','blk-fracture-debris','bolide:heart-of-the-asteroid','bastion:dawn-crest']
+    id:'aw-act-4',act:'Act IV',title:'Midair parry',
+    timeRange:[10.24,13.94],
+    summary:'Dusk dodges the red tracers and fires back. Ivory tilts a shield to deflect the beam overhead.',
+    blocks:['blk-fracture-debris','blk-zoltraak-barrage','blk-hex-barrier','blk-beam-tube']
   }),
   Object.freeze({
-    id:'aw-act-5',act:'Act V',title:'Sweeping Crimson Flame Torrent',
-    timeRange:[14.2,17.2],
-    summary:'Hovering aloft, Ivory rains a colossal flamethrower inferno across the aqueduct ruins while Dusk sprints behind billowing blast dust.',
-    blocks:['blk-inferno-plume','blk-fire-stream','blk-volume-plume']
+    id:'aw-act-5',act:'Act V',title:'The burning pier',
+    timeRange:[13.94,17.02],
+    summary:'Fire pours from the crescent staff into a support. Dusk races past the smoke.',
+    blocks:['blk-inferno-plume','blk-crater-burst','blk-volume-plume']
   }),
   Object.freeze({
-    id:'aw-act-6',act:'Act VI',title:'Colossal Fire Inferno Dome & Meadow Scorch',
-    timeRange:[17.2,20.4],
-    summary:'A volcanic crimson Cinder Sphere & Crater Burst engulfs the entire aqueduct basin, scorching the meadow black as Ivory descends from above.',
-    blocks:['kiln:cinder-sphere','kiln:noon-eclipse','blk-crater-burst','blk-ground-wave']
+    id:'aw-act-6',act:'Act VI',title:'Pillar of fire',
+    timeRange:[17.02,20.37],
+    summary:'An eruption sends a shockwave across the meadow beneath Ivory.',
+    blocks:['kiln:cinder-sphere','blk-crater-burst','blk-ground-wave']
   }),
   Object.freeze({
-    id:'aw-act-7',act:'Act VII',title:'Charred Grass Landing & Smoke-Veil Ambush',
-    timeRange:[20.4,24.2],
-    summary:'Silhouetted against rising embers, Ivory touches down softly—only for Dusk to materialize from dark blast smoke centimeters behind her head.',
-    blocks:['blk-ember-stream','blk-volume-plume']
+    id:'aw-act-7',act:'Act VII',title:'An ambush in the smoke',
+    timeRange:[20.37,24.91],
+    summary:'Dusk emerges behind Ivory as she lands among the embers.',
+    blocks:['blk-ember-stream','blk-fire-stream','blk-volume-plume']
   }),
   Object.freeze({
-    id:'aw-act-8',act:'Act VIII',title:'Point-Blank Standoff & Lethal Staff Charge',
-    timeRange:[24.2,32.4],
-    summary:'Razor-tense close-ups bathed in floating embers as Dusk\'s crystal staff tip charges incandescent white-cyan behind Ivory\'s collar.',
+    id:'aw-act-8',act:'Act VIII',title:'At close range',
+    timeRange:[24.91,32.87],
+    summary:'The crystal glows behind Ivory. She closes her eyes and waits for the shot.',
     blocks:['blk-ember-stream','blk-charge-orb']
   }),
   Object.freeze({
-    id:'aw-act-9',act:'Act IX',title:'Spinning Dodge Roll & Barrier Shatter Counter',
-    timeRange:[32.4,35.8],
-    summary:'Ivory spin-rolls underneath the point-blank Zoltraak beam and blasts Dusk at point-blank range, cracking and shattering Dusk\'s Sovereign Hex Shield.',
-    blocks:['blk-beam-tube','blk-impact-flash','electric:sky-strike','bastion:sovereign-mirror','blk-hex-barrier']
+    id:'aw-act-9',act:'Act IX',title:'The counter',
+    timeRange:[32.87,35.76],
+    summary:'Ivory ducks beneath the beam and spins. The staves meet before one last bolt shatters the amber shield.',
+    blocks:['blk-beam-tube','blk-beam-clash','blk-hex-barrier','blk-zoltraak-barrage']
   }),
   Object.freeze({
-    id:'aw-act-10',act:'Act X',title:'Nuclear Sun-Dome Ignition & Cloud Spire',
-    timeRange:[35.8,40.4],
-    summary:'An incandescent nuclear dome detonates behind the shattered arches, sending a plasma spire punching straight up through the twilight cloud sea.',
-    blocks:['judgment:second-sun','conflux:clash-of-tides','blk-cloud-parting-blast']
-  }),
-  Object.freeze({
-    id:'aw-act-11',act:'Act XI',title:'Cloud-Parting Shockwave & Clear Sky Horizon',
-    timeRange:[40.4,47.5],
-    summary:'The supersonic Mach condensation ring tears the sunset cloud deck apart into a wide circular blue opening over the quiet charred valley.',
+    id:'aw-act-10',act:'Act X',title:'Above the clouds',
+    timeRange:[35.76,40.65],
+    summary:'The blast flattens the remaining arches, then breaks through the cloud layer.',
     blocks:['blk-cloud-parting-blast']
   }),
   Object.freeze({
-    id:'aw-act-12',act:'Act XII',title:'Aftermath Silence & Butterfly on Violet Flower',
-    timeRange:[47.5,62.4],
-    summary:'Serene dusk pullback from Ivory to charred earth where a solitary violet wildflower sways as a translucent white butterfly glides down to alight.',
-    blocks:['blk-butterfly-flower']
+    id:'aw-act-11',act:'Act XI',title:'The sky opens',
+    timeRange:[40.65,47.62],
+    summary:'A ring passes through the clouds. Sunlight returns to the charred valley.',
+    blocks:['blk-cloud-parting-blast','blk-volume-plume']
+  }),
+  Object.freeze({
+    id:'aw-act-12',act:'Act XII',title:'A single violet',
+    timeRange:[47.62,62.4],
+    summary:'The camera draws back from Ivory. A luminous butterfly lands on the last flower.',
+    blocks:['blk-volume-plume','blk-butterfly-flower']
   })
 ])
 
@@ -172,24 +172,25 @@ export const SCENES=Object.freeze([
     ref:'scene:archmage-gothic-duel',
     file:'scenes/archmage-gothic-duel.scene.json',
     name:'Archmage Gothic Duel',
-    subtitle:'Full 44s 1:1 Choreography · Monumental Cathedral & Flagship Socket-Driven VFX',
-    description:'Every flagship shield, thunderstorm, inferno cinder-sphere, water dragon, sky-strike lightning, black hole, twin vortex, and climax beam clash is physically emitted from Ivory Archmage and Nocturne Witch sockets inside a 72m moonlit Gothic cathedral.',
+    subtitle:'A duel beneath the cathedral vaults',
+    themes:Object.freeze(['Spell duels','Gothic night','Beam clash']),
+    description:'Trace the first shot from the staff to the shield and into a stone pillar. Follow the mages up to the chandelier and through the final beam clash.',
     category:'Anime Duels',
     categoryKey:'anime-duels',
     scale:'epic',
     stage:'Moonlit Gothic Cathedral (2.5x)',
     duration:44.0,
     shotCount:32,
-    actorCount:66,
-    reference:'6ij3gCop92D5RIL0.mp4 · 1:1 44s',
+    actorCount:78,
+    reference:'6ij3gCop92D5RIL0.mp4 · 44s',
     addedAt:'2026-12-18',
     palette:['#0c1424','#ffae38','#44d8ff'],
     actors:Object.freeze([
       Object.freeze({as:'ivory_mage',label:'Ivory Archmage',style:'archmage_ivory',weapon:'crescent_staff',side:'Left'}),
       Object.freeze({as:'nocturne_witch',label:'Nocturne Witch',style:'archmage_witch',weapon:'crystal_staff',side:'Right'})
     ]),
-    flagshipPacks:Object.freeze(['bastion','aureole','electric','current','kiln','conflux','fracture','judgment','rift','volley','bolide']),
-    tags:Object.freeze(['1:1','44s','anime-duel','socket-driven','sakuga','smooth-camera','cathedral','flagship']),
+    flagshipPacks:Object.freeze(['bastion','aureole','electric','current','kiln','conflux','fracture','judgment','rift','classic']),
+    tags:Object.freeze(['44s','anime-duel','socket-driven','sakuga','smooth-camera','cathedral','flagship']),
     chapters:ARCHMAGE_DUEL_CHAPTERS
   }),
   Object.freeze({
@@ -197,24 +198,25 @@ export const SCENES=Object.freeze([
     ref:'scene:meadow-aqueduct-duel',
     file:'scenes/meadow-aqueduct-duel.scene.json',
     name:'Meadow Aqueduct Duel',
-    subtitle:'Full 62.4s 1:1 Choreography · Sunset Flower Meadow, Ruined Aqueduct & Cloud-Parting Climax',
-    description:'Ivory Archmage vs Dusk Archmage across a sunset meadow and 7-arch Roman aqueduct: supersonic ribbon salvos, ground-sweeping crimson beam, volcanic inferno dome, smoke-veil point-blank ambush, spin-dodge barrier shatter, cloud-parting nuclear dome, and a white butterfly landing on a lone violet flower.',
+    subtitle:'Two mages at sunset',
+    themes:Object.freeze(['Spell duels','Sunset meadow','Ambush']),
+    description:'Follow a volley across the meadow, a midair parry, and a close-range counter that tears open the sky.',
     category:'Anime Duels',
     categoryKey:'anime-duels',
     scale:'epic',
     stage:'Sunset Meadow & Ruined Aqueduct',
     duration:62.4,
-    shotCount:27,
-    actorCount:37,
-    reference:'Aw_oCuXGMLYwnisp.mp4 · 1:1 62.4s',
+    shotCount:34,
+    actorCount:40,
+    reference:'Aw_oCuXGMLYwnisp.mp4 · 62.4s',
     addedAt:'2026-12-18',
     palette:['#18142c','#ff5424','#ffe8a6'],
     actors:Object.freeze([
       Object.freeze({as:'ivory_mage',label:'Ivory Archmage',style:'archmage_ivory',weapon:'crescent_staff',side:'Left'}),
       Object.freeze({as:'dusk_mage',label:'Dusk Archmage',style:'archmage_dusk',weapon:'crystal_staff',side:'Right'})
     ]),
-    flagshipPacks:Object.freeze(['bastion','volley','bolide','kiln','electric','judgment','conflux']),
-    tags:Object.freeze(['1:1','62s','anime-duel','meadow','aqueduct','cloud-parting','butterfly','ambush']),
+    flagshipPacks:Object.freeze(['kiln']),
+    tags:Object.freeze(['62s','cel-dummy','staff','ricochet','anime-duel','meadow','aqueduct','cloud-parting','butterfly','ambush']),
     chapters:MEADOW_AQUEDUCT_CHAPTERS
   })
 ])
@@ -246,7 +248,7 @@ export function queryScenes({category='all',query='',stage='all',sort='featured'
     if(!q)return true
     const hay=fold([
       sc.id,sc.name,sc.subtitle,sc.description,sc.category,sc.stage,sc.reference,
-      ...(sc.tags??[]),
+      ...(sc.tags??[]),...(sc.themes??[]),
       ...(sc.flagshipPacks??[]),
       ...(sc.actors??[]).map(a=>a.label+' '+a.weapon),
       ...(sc.chapters??[]).flatMap(c=>[c.act,c.title,c.summary,...(c.blocks??[])])

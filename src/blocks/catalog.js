@@ -1,4 +1,4 @@
-// Lightweight metadata catalog for all 40 native VFX blocks.
+// Lightweight metadata catalog for native VFX blocks.
 // Pure JS data only: zero Three.js, shader, or geometry imports so catalog,
 // schema, validation, and UI can inspect blocks without loading runtimes.
 
@@ -14,6 +14,15 @@ const int=(def,min,max,label,description)=>({type:'integer',default:def,minimum:
 const bool=(def,label,description)=>({type:'boolean',default:def,label,description})
 const str=(def,label,description)=>({type:'string',default:def,label,description})
 const en=(def,values,label,description)=>({type:'string',default:def,enum:values,label,description})
+
+const contactPlane={
+  yaw:num(0,-180,180,'Yaw','Horizontal angle of the shield normal in degrees.'),
+  pitch:num(0,-90,90,'Pitch','Elevation of the shield normal in degrees.'),
+  count:int(1,1,16,'Hits','Number of contacts in the volley.'),
+  spread:num(0.55,0,3,'Spread','Maximum distance from the centre of the target plane in metres.'),
+  impactAt:num(0.35,0.01,0.98,'First Contact','First contact on the local 0–1 timeline.'),
+  lastImpactAt:num(0.58,0.01,0.99,'Last Contact','Final contact on the local 0–1 timeline.')
+}
 
 const RAW_BLOCKS=[
   // --- COMBAT (4) ---
@@ -44,6 +53,8 @@ const RAW_BLOCKS=[
     description:'Supersonic flying crescent energy blade with razor rim and ember wake.',
     type:'slash',role:'attack',archetype:'slash-blade',element:'Arcane',scale:'medium',playback:'once',duration:1.4,
     params:{
+      from:str('','From Anchor','World socket sampled at release.'),
+      to:str('','To Anchor','Intercept the target socket at the impact beat.'),
       radius:num(1.6,0.4,5.0,'Radius','Crescent span radius in metres.'),
       thickness:num(0.48,0.1,1.5,'Thickness','Chord depth of the crescent blade.'),
       travel:num(5.5,0,16.0,'Travel Distance','Forward flight distance in metres.'),
@@ -64,6 +75,7 @@ const RAW_BLOCKS=[
     params:{
       from:str('','From Anchor','Primary anchor ref sampled via ctx.anchors.sample.'),
       to:str('','To Anchor','Secondary anchor ref for ribbon width.'),
+      aura:bool(false,'Flight aura','Sweep a tapered plasma shell along the primary socket instead of spanning two points.'),
       trailSpan:num(0.35,0.08,0.8,'Trail Span','History duration in seconds.'),
       ribbonCount:int(3,1,5,'Ribbon Count','Number of layered slipstream ribbons.'),
       width:num(0.38,0.05,1.5,'Ribbon Width','Cross-section width in metres.'),
@@ -103,7 +115,12 @@ const RAW_BLOCKS=[
       from:str('','From Anchor','Optional muzzle anchor ref.'),
       to:str('','To Anchor','Optional target anchor ref.'),
       length:num(7.5,1.0,24.0,'Length','Beam length when anchors are absent.'),
-      radius:num(0.42,0.08,2.0,'Core Radius','Beam core radius in metres.'),
+      radius:num(0.42,0.01,2.0,'Core Radius','Beam core radius in metres.'),
+      sootSheath:num(0,0,1,'Soot','Dark cinders and compression rings at the beam front.'),
+      dashed:num(0,0,1,'Dashes','Break the beam into short, travelling segments.'),
+      reflectLength:num(0,0,40,'Reflection Length','Distance travelled after reflection in metres.'),
+      normalYaw:contactPlane.yaw,
+      normalPitch:contactPlane.pitch,
       helixCount:int(2,0,4,'Helix Count','Spiraling outer energy helices.'),
       yaw:num(68,-180,180,'Yaw','Horizontal aim angle in degrees.'),
       pitch:num(0,-85,85,'Pitch','Vertical elevation angle in degrees.'),
@@ -170,6 +187,7 @@ const RAW_BLOCKS=[
       filamentCount:int(22,6,48,'Filaments','Spiraling intake energy ribbons.'),
       ringCount:int(3,1,4,'Rune Rings','Concentric rotating condensation rings.'),
       condensePower:num(1.5,0.3,3.0,'Condense Power','Inward compression and glow curve.'),
+      lightIntensity:num(4.5,0,12.0,'Light Intensity','Peak illumination of nearby actors and scenery.'),
       intensity:num(1.8,0.3,4.0,'Intensity','Core radiance multiplier.')
     },
     anchors:{origin:[0,1.3,0],muzzle:[0,1.3,0]},
@@ -185,19 +203,19 @@ const RAW_BLOCKS=[
     description:'Faceted hexagonal energy dome or wall that ripples under impact stress and fractures on breach.',
     type:'barrier',role:'defense',archetype:'shield-barrier',element:'Arcane',scale:'medium',playback:'once',duration:2.8,
     params:{
-      shape:en('dome',['dome','wall','prism'],'Shape','Hexagonal dome hemisphere, curved wall, or faceted prism cell.'),
+      ...contactPlane,
+      shape:en('dome',['dome','wall','prism','single'],'Shape','Dome, planar hex array, faceted prism, or single emergency hex panel.'),
       radius:num(1.85,0.6,5.0,'Radius','Barrier radius in metres.'),
       stress:num(0.35,0,1.0,'Impact Stress','Impact ripple and crack intensity 0..1.'),
       breach:bool(false,'Breach','Shatter and open the barrier at breachAt.'),
       breachAt:num(0.65,0.1,0.95,'Breach Time','Normalized time when breach fracture occurs.'),
       hexScale:num(7.5,2.0,16.0,'Hex Density','Honeycomb lattice tiling frequency.'),
-      yaw:num(0,-180,180,'Yaw','Horizontal orientation in degrees.'),
       intensity:num(1.5,0.3,4.0,'Intensity','Fresnel and lattice brightness.')
     },
     anchors:{origin:[0,0,0],impact:[0,1.25,1.4],ground:[0,0,0]},
     events:[{at:0.35,type:'contact',power:0.7,span:0.3},{at:0.65,type:'break',power:1.0,span:0.35}],
     actions:['start','stop','fade','raise','impact','break','still','powered'],
-    budgets:stdBudgets(2,3600,1)
+    budgets:stdBudgets(3,3600,80)
   },
   {
     id:'blk-runic-ring',
@@ -508,6 +526,7 @@ const RAW_BLOCKS=[
   {
     id:'blk-light-pulse',
     name:'Light Pulse',
+    previewSurface:true,
     description:'Dynamic scene point-light envelope emitting synchronized illumination pulses via emitLight.',
     type:'feedback',role:'feedback',archetype:'aura-trail',element:'Light',scale:'small',playback:'once',duration:1.2,
     params:{
@@ -649,6 +668,8 @@ const RAW_BLOCKS=[
     description:'Weaving 3D homing energy ribbons with blazing heads, golden wakes, and cascading bouncing spark showers.',
     type:'projectile',role:'attack',archetype:'aura-trail',element:'Light',scale:'epic',playback:'once',duration:2.4,
     params:{
+      from:str('','Source','Caster socket that guides the stream.'),
+      to:str('','Target','Socket where all projectiles converge.'),
       strandCount:int(6,2,14,'Strand Count','Number of sinuous 3D ribbon strands.'),
       span:num(8.5,2.0,18.0,'Span','Forward travel span in metres.'),
       loopAmp:num(2.2,0.4,5.0,'Loop Amplitude','Lateral and vertical weave loop amplitude.'),
@@ -658,7 +679,7 @@ const RAW_BLOCKS=[
       intensity:num(2.0,0.3,4.5,'Intensity','Head and trail emissive brightness.')
     },
     anchors:{origin:[0,1.35,-3.8],muzzle:[0,1.35,-3.8],target:[0,1.35,4.7],impact:[0,1.35,4.7]},
-    events:[{at:0.25,type:'phase:Launch',power:0.75,span:0.25},{at:0.78,type:'impact',power:0.95,span:0.25}],
+    events:[{at:0.25,type:'phase:Launch',power:0.75,span:0.25},{at:0.88,type:'impact',power:0.95,span:0.25}],
     actions:['start','stop','fade','launch'],
     budgets:stdBudgets(4,5200,112)
   },
@@ -668,7 +689,13 @@ const RAW_BLOCKS=[
     description:'Multi-layered roaring crimson and amber combustion cone with white-gold furnace core and ember-lit soot plumes.',
     type:'fire',role:'attack',archetype:'fire-plume',element:'Fire',scale:'epic',playback:'once',duration:2.2,
     params:{
-      plumeReach:num(6.5,1.5,14.0,'Plume Reach','Forward fire cone reach in metres.'),
+      from:str('','From Anchor','Optional emitter socket.'),
+      to:str('','To Anchor','Optional destination at the end of the plume.'),
+      breath:bool(false,'Furnace Breath','Use a turbulent volume and carry emitter motion into the flame.'),
+      quenchSource:str('','Water source','Water coil origin. Use the moving crest instead of a fixed quench time.'),
+      plumeReach:num(6.5,1.5,35.0,'Plume Reach','Forward fire cone reach in metres.'),
+      quenchAt:num(1,0,1,'Quench at','Normalized arrival of the opposing element. Set to 1 for a free flame.'),
+      quenchColor:str('#49eddd','Coolant color','Surface tint on the cold side of the reaction.'),
       radius:num(2.2,0.5,5.0,'Cone Radius','Outer fire plume expansion radius.'),
       flameSheets:int(7,3,12,'Flame Sheets','Twisted animated combustion ribbon shells.'),
       smokePuffs:int(28,8,64,'Smoke Puffs','Billowing dark soot smoke puffs.'),
@@ -742,7 +769,7 @@ const RAW_BLOCKS=[
   {
     id:'blk-butterfly-flower',
     name:'Butterfly & Flower',
-    description:'Delicate violet meadow blossom on charred earth visited by a translucent white butterfly fluttering down to gently alight beside the petals.',
+    description:'A translucent white butterfly alights on the swaying crown of a violet wildflower.',
     type:'growth',role:'ambient',archetype:'aura-trail',element:'Nature',scale:'small',playback:'once',duration:6.0,
     params:{
       flowerScale:num(1.0,0.2,4.0,'Flower Scale','Scale of the violet wildflower.'),
@@ -757,11 +784,54 @@ const RAW_BLOCKS=[
     events:[{at:0.58,type:'phase:Alight',power:0.4,span:0.35}],
     actions:['start','stop','fade'],
     budgets:stdBudgets(6,1600,18)
+  },
+  {
+    id:'blk-zoltraak-barrage',
+    name:'Prism Barrage',
+    description:'Staggered bolts travel from a casting socket to a flat target, throwing directional sparks on contact.',
+    type:'volley',role:'attack',archetype:'projectile-volley',element:'Light',scale:'medium',playback:'once',duration:2.5,
+    params:{
+      ...contactPlane,
+      from:str('','From Anchor','Emitter sampled separately at each launch.'),
+      to:str('','To Anchor','Target plane centre sampled at each contact.'),
+      count:{...contactPlane.count,default:7},
+      radius:num(0.055,0.01,0.4,'Bolt Radius','Bright filament radius in metres.'),
+      trailLength:num(4.5,0.1,18,'Trail Length','Maximum illuminated tail length in metres.'),
+      groundFurrow:bool(false,'Ground Furrow','Tear up the ground beneath the lead projectile.'),
+      shieldSplash:bool(true,'Shield Splash','Spray reflected sparks from each impact.'),
+      intensity:num(1,0.1,4,'Intensity','Emission multiplier for bolts and sparks.')
+    },
+    anchors:{origin:[0,0,0],muzzle:[0,1.2,4],impact:[0,1.2,-4]},
+    events:[{at:0.35,type:'impact',power:0.9,span:0.23}],
+    actions:['start','stop','fade','fire'],
+    budgets:stdBudgets(4,3200,690)
   }
 ]
 
 function freezeBlock(b){
+
   const params={}
+  const media={
+    'blk-ice-ribbons':['ice'],
+    'blk-homing-ribbons':['intercept'],
+    'blk-beam-tube':['lance','recoil'],
+    'blk-motion-trail':['wake'],
+    'blk-fracture-debris':['splinters'],
+    'blk-volume-plume':['steam','dust','haze'],
+    'blk-water-serpent':['breaker'],
+    'blk-charge-orb':['sun','storm','crystal'],
+    'blk-vortex-singularity':['horizon'],
+    'blk-twin-vortex':['gates'],
+    'blk-beam-clash':['collision'],
+    'blk-aura-halo':['mantle'],
+    'blk-arc-lightning':['ion'],
+    'blk-ground-wave':['fault'],
+    'blk-hex-barrier':['glass'],
+    'blk-crescent-wave':['edge'],
+    'blk-runic-ring':['script']
+  }[b.id]
+  if(media)params.medium=Object.freeze(en('none',['none',...media],'Volume','Volumetric material for this effect.'))
+  if(b.id==='blk-beam-tube')params.palm=Object.freeze(str('','Palm','Socket for the deflection wave.'))
   for(const [k,v] of Object.entries(b.params))params[k]=Object.freeze({...v})
   return Object.freeze({
     ...b,

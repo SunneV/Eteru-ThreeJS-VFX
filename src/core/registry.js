@@ -30,6 +30,7 @@ export const kindFields={
   score:'{author(s, l), barrier, marks(s), ending, layered, direct(s, i, key, lines), trim, debris}: phase score, see catalog/score.js',
   search:'library data: tags, theme, reference, family filters, series, study',
   // Behaviour
+  preview:'Actor action or (record) => action, optional renderer-local launch coordinates',
   contacts:'(state) => [{at, type, power, span, x, y}]: timed physical contacts',
   controls:'editor controls as data, rendered by ui/inspector.js and ui/controls.js',
   // Document schema & component interface (eteru-vfx/1)

@@ -29,7 +29,7 @@ function staticServer(root){
     if(req.method!=='GET')return res.writeHead(405).end()
     try{
       const name=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname).slice(1)
-      if(!served.some(prefix=>name.startsWith(prefix))||name.includes('\\')||name.includes('\0')||name.split('/').some(s=>s===''||s.startsWith('.')))
+      if((name!=='ids.lock.json'&&!served.some(prefix=>name.startsWith(prefix)))||name.includes('\\')||name.includes('\0')||name.split('/').some(s=>s===''||s.startsWith('.')))
         return res.writeHead(404).end()
       const file=await realpath(path.join(root,name))
       if(path.relative(root,file).startsWith('..'))return res.writeHead(404).end()
@@ -116,11 +116,11 @@ export function createRenderer({root,profiles,log=()=>{}}){
     }
   }
   // request: {doc?, settings, times, width, height, transparent} -> RGBA frames
-  async function draw({doc=null,settings,times,width,height,transparent}){
+  async function draw({doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario}){
     session??=start()
     const s=await session.catch(error=>{session=null;throw error})
     s.errors.length=0
-    await evaluate(s,'__vfx.begin('+JSON.stringify(settings)+','+width+','+height+','+!!transparent+','+JSON.stringify(doc)+')')
+    await evaluate(s,'__vfx.begin('+JSON.stringify(settings)+','+width+','+height+','+!!transparent+','+JSON.stringify(doc)+','+JSON.stringify(actor)+','+JSON.stringify({distance,weapon,scenario})+')')
     try{
       const frames=[]
       for(const t of times){

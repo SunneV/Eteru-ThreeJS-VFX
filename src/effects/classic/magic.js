@@ -1104,11 +1104,12 @@ ${cinematic?`
     const size=sword?(many?.53:recipe.largeSword?1.21:.91):(many?.37:1)*(arrow?1.05:recipe.largeBoulder?.82:.57);
     const targets=Array.from({length:m},()=>new T.Object3D());
     const carrier=targets[0],parts=[];
+    let arrowBody=null;
     {
       if(sword){
         armament(carrier,!!recipe.hammerWeapon);
       }else if(arrow){
-        fletchedArrow(draw,carrier,recipe,detail);
+        arrowBody=fletchedArrow(draw,carrier,recipe,detail);
       }else{
         const o=core(carrier,recipe.slimCore?.57:.87,{black:recipe.darkCore?1:0});
         if(recipe.elongatedCore)o.scale.x=1.84;
@@ -1129,7 +1130,8 @@ ${cinematic?`
     root.add(carrier);
     const star=glint(carrier,arrow?.33:0,0,0,arrow?1.38:3.58,arrow?.23:.51);
     const tracking=m===1?attach():null;
-    if(tracking&&kind==='projectile'&&!mod)carrier.name='Flight anchor';
+    const soloFlight=tracking&&kind==='projectile'&&!mod;
+    if(soloFlight)carrier.name='Flight anchor';
     const bounce=!!recipe.reboundPath,lead=recipe.heavyTripleMeteor?-3.8:recipe.steepMeteor?2.36:(recipe.flatProjectile||sword)?.08:1.95;
     const local=new T.Matrix4();
     function path(i,f,wx,wz,to){
@@ -1156,6 +1158,21 @@ ${cinematic?`
       return (r*.82+.18*r*r)*distanceAtHit+max(p-contact,0)*1.3;
     };
     const flight=new T.Vector3(1,0,0);
+    // At handoff the visible arrow takes the nocked shaft's length and its
+    // tip sits on the grip socket. Fade into the authored curve over launch.
+    // Standalone playback, looping showers and impacts keep their own scale.
+    let handoff=0,authoredScale=0;
+    if(arrowBody&&soloFlight&&!recycle){
+      arrowBody.geometry.computeBoundingBox();
+      const {min:tail,max:tip}=arrowBody.geometry.boundingBox;
+      const length=.96/(tip.x-tail.x);
+      group.userData.setArrowRelease=active=>{
+        const weight=active?handoff:0;
+        carrier.scale.setScalar(authoredScale+length*weight);
+        arrowBody.position.x=-tip.x*weight;
+        star.position.x=.33*(1-weight);
+      };
+    }
     push((t,wx,wz)=>{
       for(let i=0;i<m;i++){
         const f=phase(i,t);
@@ -1163,6 +1180,12 @@ ${cinematic?`
         p1.sub(targets[i].position);
         targets[i].quaternion.setFromUnitVectors(flight,p1.normalize());
         targets[i].scale.setScalar(size*(.001+ease(f*7)*(1-ease((f-.83)*5.99))));
+        if(arrowBody&&soloFlight&&!recycle){
+          handoff=1-ease(f*7);
+          authoredScale=carrier.scale.x;
+          arrowBody.position.x=0;
+          star.position.x=.33;
+        }
         if(tracking){
           tracking.point.copy(targets[i].position);
           tracking.back.copy(p1).normalize().negate();

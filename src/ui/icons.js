@@ -4,6 +4,7 @@ const paths={
   backFrame:'M5 5v14M19 5 9 12l10 7V5z',
   nextFrame:'M19 5v14M5 5l10 7-10 7V5z',
   loopRange:'M4 20V4m16 0v16M7 8h7a3 3 0 0 1 0 6H8m3-3-3 3 3 3',
+  shuffle:'M3 6h3c6 0 6 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-1 4-3M14 9c1-2 2-3 4-3h3m-4-4 4 4-4 4',
   pulse:'M2 12h5l3-9 4 18 3-9h5',
   copy:'M5 16H3V3h13v2M8 8h13v13H8z',
   layers:'m2 8 10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5',

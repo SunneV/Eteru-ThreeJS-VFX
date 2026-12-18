@@ -78,7 +78,7 @@ export const illustration=ink=>/* glsl */`
   uniform vec2 inv,anchor;
   uniform vec3 planes,accent;
   uniform float resolve,lensBlur,air,exposure,glare,hot,phase,alphaMode,impact,rush,fringe;
-  uniform float sat,grade,vignette,outline,bands,economy;
+  uniform float sat,grade,vignette,outline,bands,economy,fadeBlack,whiteout,impactInk;
   float brightness(vec3 c){
     float l=max(0.,dot(c,vec3(.238,.685,.077)));
     return sqrt(l/(1.+l));
@@ -179,5 +179,8 @@ export const illustration=ink=>/* glsl */`
     `}
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
     vec3 graded=mix(vec3(grey),rgb,sat);
-    gl_FragColor=vec4(clamp((graded-.44)*grade+.44,0.,1.)*alpha,alpha);
+    vec3 result=clamp((graded-.44)*grade+.44,0.,1.);
+    result=mix(result,vec3(1.),clamp(whiteout,0.,1.));
+    result=mix(result,vec3(step(.52,dot(result,vec3(.2126,.7152,.0722)))),clamp(impactInk,0.,1.));
+    gl_FragColor=vec4(result*(1.-clamp(fadeBlack,0.,1.))*alpha,alpha);
   }`

@@ -1,0 +1,178 @@
+import {attacks,variants,powers,elements,impacts,movements,reactions} from '../combat/plan.js'
+import {combatCameraCuts} from '../combat/direction.js'
+import {icon} from './icons.js'
+
+const seconds=t=>t.toFixed(2)+'s'
+const at=(x,d)=>(x/d*100).toFixed(6)+'%'
+const human=clip=>clip.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
+const npc=i=>'NPC '+(i+1)
+
+// Cues use the plan's display seconds. Only the existing range/loop API expects fractions.
+export function buildCombatTracks(plan,config=plan.config){
+  const {beats,events,enemies,duration}=plan,c=plan.config
+  const blade=c.type==='slash'
+  const name=attacks[c.type],element=elements[config.skin]?.name
+  const phases=[],rows=[]
+  const row=(label,glyph,tone,target=false)=>{
+    const clips=[]
+    rows.push({label,glyph,tone,target,clips})
+    return (start,end,title,detail='',type='',cue=start)=>{
+      if(end>start)clips.push({start,end:Math.min(duration,end),title,detail,type,cue})
+    }
+  }
+  const motion=row('Motion','pulse','motion')
+  const charge=row('Charge','layers','charge')
+  const attack=row(blade?'Strike':'Flight','wind','attack')
+  const contact=row('Impact','focus','contact')
+  const field=plan.groupWard
+  const hpMode=c.durability==='hp'
+  if(field){
+    const capacity=hpMode?field.hp+' HP':field.fortitude+' hits'
+    const dome=row('Dome','layers','dome')
+    const hit=events.find(e=>e.groupWard?.primary&&e.groupWard.breaks)
+    const source=npc(field.caster)+' · Group shield'
+    dome(field.start,Math.min(field.breach,duration),source,'Capacity · '+capacity)
+    if(hit)dome(field.breach,duration,hpMode?'Break · '+capacity:'Break · Hit #'+field.fortitude,
+      source+' · Attack '+(hit.beat+1)+' · Contact '+seconds(hit.contact),'ctBreach')
+  }
+  const camera=config.camera==='cinema'&&c.type==='meteor'?row('Camera','film','camera'):null
+  const targets=enemies.map(e=>row(npc(e.i),'focus','target',true))
+  const reaction=e=>e.groupWard?(e.groupWard.breaks?(hpMode?'Dome break · '+field.hp+' HP':'Dome break #'+field.fortitude):'Dome'):e.barrier?.breaks?'Shatter':e.barrier?'Crack':e.defense==='hit'?impacts[c.impact]:reactions[e.defense]
+  const target=e=>npc(e.target)+' · '+reaction(e)
+  const shot=e=>'Attack '+(e.beat+1)+(c.type==='volley'?' · Shot '+(e.index+1):'')
+  const phase=(a,b,title,detail)=>{
+    if(b>a)phases.push({start:a/duration,end:b/duration,title,detail})
+  }
+  for(const beat of beats){
+    const hits=events.filter(e=>e.beat===beat.i)
+    const {start,ready,release,i}=beat
+    const spell=['beam','lightning','meteor','volley','orb'].includes(c.type)
+    const action=spell?'Cast · '+variants[c.type][c.variant]:c.type==='crossbow'?(c.variant==='burst'?'Reload · 3 bolts':'Cock and fire'):human(beat.clip)
+    const move=movements[c.motion]
+    const opponents=new Set(hits.map(e=>e.target)).size
+    const audience=opponents+(opponents===1?' target':' targets')
+    const info=hits[0].blastRadius?'Explosion · '+audience:c.type==='meteor'?'Meteor · '+audience:hits.length>1?hits.length+' shots · '+audience:target(hits[0])
+    const finish=Math.max(...hits.map(e=>e.contact+e.hold))
+    const end=beats[i+1]?.start??duration
+    if(camera){
+      const {follow,landing,impact}=combatCameraCuts(beat,hits[0])
+      camera(start,follow,'Caster','Push in on the staff')
+      camera(follow,landing,'Follow meteor','Orbit the falling meteor')
+      camera(landing,impact,'Landing','Cut to the landing site')
+      camera(impact,end,'Impact','Pull back from the explosion')
+    }
+    const cut=blade?beat.cutStart??hits[0].contact-(hits[0].contact-ready)*.31:release
+    const windup=(element?element+' · ':'')+(c.power==='normal'?'':powers[c.power]+' ')+name
+    phase(start,ready,move,'Attack '+(i+1)+' · '+action)
+    phase(ready,cut,'Charge',windup)
+    phase(cut,finish,name,info)
+    phase(finish,end,'Recovery',info)
+    motion(start,ready,move,'Approach · '+npc(beat.main))
+    motion(ready,beat.end,action,'Attack '+(i+1))
+    charge(ready,blade?hits[0].contact:release,windup,'Charge · '+shot(hits[0]))
+    // The flight underlay spans the full volley. Each marker seeks to a distinct launch.
+    if(hits.length>1)attack(release,finish,name,info,'band')
+    for(const e of hits){
+      const label=(e.secondary?'Blast wave':shot(e))+' · '+target(e)
+      const strikeEnd=blade?beat.cutEnd??e.contact+.115:e.contact+e.hold
+      const begin=blade?cut:e.launch
+      const type=hits.length>1?'launch':''
+      attack(begin,strikeEnd,e.secondary?'Wave':e.blastRadius?'Orb':hits.length>1?'#'+(e.index+1):name,label+' · Contact '+seconds(e.contact),type)
+      const outcome=e.secondary?'Blast wave':e.defense==='evade'?'Miss':e.defense==='hit'?'Hit':'Intercept'
+      const detail=outcome+' · '+shot(e)+' · '+target(e)
+      const until=e.contact+e.hold+.69
+      contact(e.contact,until,target(e),detail,'impact')
+      targets[e.target](e.contact,until,'#'+(e.index+1),detail,'pin')
+    }
+    for(const enemy of enemies){
+      const group=hits.filter(e=>e.target===enemy.i).sort((a,b)=>a.contact-b.contact)
+      if(!group.length)continue
+      const first=group[0],last=group.at(-1),hit=first.defense==='hit'
+      const from=hit?first.contact+first.hold:Math.max(start,first.contact-.62)
+      const until=Math.min(duration,last.contact+last.hold+(hit?.83:.58))
+      targets[enemy.i](from,until,reaction(first),npc(enemy.i)+' · '+group.length+' × '+name,'response')
+    }
+  }
+  for(const {clips} of rows){
+    // Slowed shots can arrive out of launch order. Keep the actual end in the tooltip.
+    clips.sort((a,b)=>a.start-b.start)
+    for(const type of ['launch','impact','pin']){
+      const marks=[]
+      for(const clip of clips.filter(x=>x.type===type)){
+        const prior=marks.at(-1)
+        if(prior&&prior.start===clip.start){
+          // A single meteor can touch all four opponents at exactly the same instant.
+          prior.count=(prior.count??1)+1
+          prior.end=Math.max(prior.end,clip.end)
+          prior.detail+=' / '+clip.detail
+          prior.title=(type==='launch'?name:'Impact')+' · '+prior.count+' targets'
+          clips.splice(clips.indexOf(clip),1)
+        }else marks.push(clip)
+      }
+      marks.forEach((clip,i)=>{clip.right=Math.min(clip.end,marks[i+1]?.start??duration)})
+    }
+  }
+  return {phases,rows,duration}
+}
+
+export function mountCombatTracks(root,plan,config,esc,seek){
+  const tracks=buildCombatTracks(plan,config)
+  const {rows,duration}=tracks
+  const labels=root.querySelector('.labels'),roll=root.querySelector('#roll')
+  const nodes=[],buttons=[]
+  function append(parent,cls,html){
+    const el=document.createElement('div')
+    el.className='ctTrack '+cls
+    el.innerHTML=html
+    parent.appendChild(el)
+    nodes.push(el)
+    return el
+  }
+  for(const row of rows){
+    const cls='ct-'+row.tone
+    append(labels,cls,icon(row.glyph)+'<span>'+esc(row.label)+'</span>')
+    const track=append(roll,cls,row.clips.map(clip=>{
+      const {start,end,right,title,detail,type}=clip
+      const tip=esc(title+' · '+seconds(start)+' – '+seconds(end)+' · '+detail)
+      const width=(right??end)-start
+      const style='left:'+at(start,duration)+';width:'+at(width,duration)
+      if(type==='band')return '<i class="ctBand" style="'+style+'"></i>'
+      return '<button type="button" class="ctClip '+type+'" data-cue-time="'+clip.cue+'" style="'+style+
+        '" title="'+tip+'" aria-label="'+tip+'"><span>'+esc(title)+'</span></button>'
+    }).join('')||'<span class="ctIdle">No attacks</span>')
+    track.setAttribute('role','group')
+    track.setAttribute('aria-label',row.label)
+    const clips=row.clips.filter(x=>x.type!=='band')
+    const elements=Array.from(track.querySelectorAll('button'))
+    elements.forEach((el,i)=>{
+      buttons.push({el,clip:clips[i],active:false})
+      if(elements.length>8)el.tabIndex=i===0?0:-1
+    })
+    if(elements.length>8)track.setAttribute('aria-description','Use the left and right arrows to select a cue.')
+    track.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-cue-time]')
+      if(btn)seek(Number(btn.dataset.cueTime))
+    })
+    track.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+      e.stopPropagation()
+      e.preventDefault()
+      const i=elements.indexOf(e.target)
+      const next=elements[i+(e.key==='ArrowRight'?1:-1)]
+      if(!next)return
+      if(elements.length>8){elements[i].tabIndex=-1;next.tabIndex=0}
+      next.focus()
+    })
+  }
+  return {phases:tracks.phases,duration,dispose(){for(const el of nodes)el.remove()},
+    sync(time){
+      for(const entry of buttons){
+        const {clip,el}=entry
+        const active=clip.start<=time&&time<clip.end
+        if(active===entry.active)continue
+        entry.active=active
+        if(active)el.setAttribute('aria-current','step')
+        else el.removeAttribute('aria-current')
+      }
+    }}
+}

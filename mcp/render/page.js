@@ -6,7 +6,11 @@ import {createActor,actorSolver} from '../../src/actors/index.js'
 import {createStage as createStagePreset} from '../../src/stage/index.js'
 import {makePort} from '../../src/export/atlas.js'
 
-registerSceneProviders({createActor,createStage:createStagePreset,actorSolver})
+import {createActionPreview} from '../../src/actors/preview.js'
+import {actionPlan,previewSettings} from '../../src/api/actions.js'
+import {combatSettings,createCombat} from '../../src/combat/runtime.js'
+
+registerSceneProviders({previewSettings,createActor,createStage:createStagePreset,actorSolver,createActionPreview,planActorBinding:actionPlan})
 
 const canvas=document.querySelector('#view')
 let stage,batch,tile,ctx,size
@@ -18,12 +22,17 @@ function base64(bytes){
 }
 window.__vfx={
   ready:true,
-  begin(settings,width,height,transparent,doc=null){
+  begin(settings,width,height,transparent,doc=null,actor='off',options={}){
     if(batch)this.end()
     const safe={mods:[],lod:0,kind:'sparks',...settings}
     stage??=createStage(canvas,safe)
-    if(doc&&(doc.level==='scene'||(doc.level==='composition'&&!doc.id)||(doc.level==='effect'&&String(doc.render?.kind||'').startsWith('blk-'))))stage.configureDoc(doc,safe)
-    else stage.configure(safe)
+    if(doc?.combat)stage.configureCombat(createCombat(doc.combat),combatSettings(doc.combat,safe))
+    else if(doc&&(doc.level==='scene'||(doc.level==='composition'&&!doc.id)||(doc.level==='effect'&&String(doc.render?.kind||'').startsWith('blk-'))))stage.configureDoc(doc,safe)
+    else{
+      if(stage.getPreviewBinding())stage.setPreviewActor('off')
+      stage.configure(safe)
+      stage.setPreviewActor(actor,options.distance,options.weapon,options.scenario)
+    }
     batch=stage.beginCapture(width,height,transparent)
     tile=document.createElement('canvas')
     tile.width=width;tile.height=height;size=[width,height]
@@ -45,6 +54,7 @@ window.__vfx={
     if(batch)this.end()
     stage??=createStage(canvas,settings)
     stage.configure(settings)
+    stage.setPreviewActor('off')
     const blob=await makePort(settings,stage,options,()=>{})
     return base64(new Uint8Array(await blob.arrayBuffer()))
   }
