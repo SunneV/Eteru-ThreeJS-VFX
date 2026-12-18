@@ -2,11 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {inflateRawSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {makeArchive,makeTemplate,noticeText,release,root} from '../scripts/assets.mjs'
 
 const read=file=>readFile(path.join(root,file),'utf8')
+// Resolve the package as Node does: a worktree may share a parent node_modules.
+const threeDir=path.dirname(path.dirname(fileURLToPath(import.meta.resolve('three'))))
 const credits=['LICENSE','NOTICE','THIRD_PARTY.md',
   'vendor/three.LICENSE.txt','vendor/bree-serif.LICENSE.txt','vendor/nunito.LICENSE.txt']
 
@@ -24,7 +27,7 @@ test('release metadata and local copies of the Three.js files agree',async()=>{
     ['three.core.min.js','build/three.core.min.js'],['three.module.min.js','build/three.module.min.js']
   ]){
     // A Windows checkout may use CRLF while the npm tarball keeps LF.
-    const same=(await read('vendor/'+local)).replaceAll('\r\n','\n')===(await read('node_modules/three/'+upstream)).replaceAll('\r\n','\n')
+    const same=(await read('vendor/'+local)).replaceAll('\r\n','\n')===(await readFile(path.join(threeDir,upstream),'utf8')).replaceAll('\r\n','\n')
     assert.ok(same,'Review changed vendor file '+local)
   }
   const notice=await read('NOTICE')

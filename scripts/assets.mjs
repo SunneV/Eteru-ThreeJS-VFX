@@ -32,7 +32,9 @@ async function collect(directory){
   for(const entry of entries){
     if(entry.name.startsWith('.')||entry.name==='node_modules'||entry.name.endsWith('~'))continue
     const name=directory+'/'+entry.name
-    if(name==='docs/media')continue
+    // Golden fingerprints (about 2 MB) are a repository check, not part of the
+    // offline source archive embedded in dist/index.html.
+    if(name==='docs/media'||name==='tests/golden')continue
     if(entry.isDirectory())paths.push(...await collect(name))
     if(entry.isFile())paths.push(name)
   }

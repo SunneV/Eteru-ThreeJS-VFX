@@ -169,7 +169,8 @@ Open the URL printed in the terminal, usually [http://127.0.0.1:8080](http://127
 
 | Command | Result |
 | --- | --- |
-| `npm test` | Checks preset geometry, timing, controls, exports and license files. |
+| `npm test` | Checks preset geometry, timing, controls, exports, license files and the architecture ratchet. |
+| `npm run golden:check` | Proves that all presets keep their geometry, transforms, materials and uniforms (about 30 s). |
 | `npm run build` | Creates the standalone generator in `dist/index.html` and a source ZIP in `build/`. |
 | `npm run release` | Runs the tests and builds both files. |
 

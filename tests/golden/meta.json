@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "plan": {
+    "version": 1,
+    "looks": [
+      "cinematic",
+      "natural",
+      "stylized",
+      "toon"
+    ],
+    "lods": [
+      0,
+      2
+    ],
+    "times": [
+      0,
+      0.17,
+      0.41,
+      0.66,
+      0.93
+    ]
+  },
+  "quantization": "float32 rounded to 20 mantissa bits, |x| < 2^-30 is 0, one NaN code",
+  "hash": "sha1 of the entry stream, first 48 bits in base64url",
+  "source": {
+    "commit": "8ec745e",
+    "dirtySrc": false
+  },
+  "presets": 4812
+}
