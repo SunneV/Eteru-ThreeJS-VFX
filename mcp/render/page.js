@@ -22,7 +22,7 @@ window.__vfx={
     if(batch)this.end()
     const safe={mods:[],lod:0,kind:'sparks',...settings}
     stage??=createStage(canvas,safe)
-    if(doc&&(doc.level==='scene'||(doc.level==='composition'&&!doc.id)))stage.configureDoc(doc,safe)
+    if(doc&&(doc.level==='scene'||(doc.level==='composition'&&!doc.id)||(doc.level==='effect'&&String(doc.render?.kind||'').startsWith('blk-'))))stage.configureDoc(doc,safe)
     else stage.configure(safe)
     batch=stage.beginCapture(width,height,transparent)
     tile=document.createElement('canvas')

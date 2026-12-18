@@ -61,7 +61,10 @@ export function toDoc(record,derived={}){
 // The main renderer and stacked mod kinds of a legacy-shaped document, or a
 // reason why the document needs the composition runtime (step 7).
 export function legacyShape(doc){
-  if(doc?.level==='effect')return doc.render?.kind?{main:doc,mods:[]}:{reason:'effect has no render.kind'}
+  if(doc?.level==='effect'){
+    if(String(doc.render?.kind??'').startsWith('blk-'))return {reason:'native block "'+doc.render.kind+'" uses the block runtime'}
+    return doc.render?.kind?{main:doc,mods:[]}:{reason:'effect has no render.kind'}
+  }
   if(doc?.level!=='composition')return {reason:'level "'+doc?.level+'" needs the composition runtime'}
   const [first,...rest]=doc.layers??[]
   if(!first)return {reason:'composition has no layers'}

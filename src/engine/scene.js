@@ -178,9 +178,10 @@ export function createStage(canvas,initial) {
       docMode='composition'
       scene.add(sceneDoc.group)
     }
-    if(doc.stage?.preset==='dungeon-hall'||doc.level==='scene'){
-      if(!doc.stage||doc.stage.preset==='none'){}else{dais.visible=false;world.group.visible=false;studio.visible=false}
-    }
+    const hasStage=Boolean(doc.stage?.preset&&doc.stage.preset!=='none')
+    if(hasStage){dais.visible=false;world.group.visible=false;studio.visible=false}
+    else{world.group.visible=settings.mood!=='none';studio.visible=!cinematic&&settings.mood!=='none'}
+    reset()
     changed=true
     return sceneDoc
   }
@@ -189,6 +190,8 @@ export function createStage(canvas,initial) {
     docMode=null
     if(fx?.group)fx.group.visible=true
     for(const l of poolLights){l.intensity=0;l.visible=false}
+    world.group.visible=settings.mood!=='none';studio.visible=!cinematic&&settings.mood!=='none'
+    reset()
     changed=true
   }
   function setPreviewActor(mode='off'){
@@ -297,7 +300,7 @@ export function createStage(canvas,initial) {
   function drawScene(t,alpha=false){
     if(sceneDoc){
       const camPose=!userOrbit&&settings.viewMode!=='normal'?sceneDoc.getCamera?.(t):null
-      const oldPos=camera.position.clone(),oldTarget=controls.target.clone(),oldFov=camera.fov
+      const oldPos=camera.position.clone(),oldTarget=controls.target.clone(),oldQuat=camera.quaternion.clone(),oldFov=camera.fov
       if(camPose){
         camera.position.fromArray(camPose.eye)
         controls.target.fromArray(camPose.aim)
@@ -310,7 +313,7 @@ export function createStage(canvas,initial) {
         else renderer.render(scene,camera)
       }finally{
         if(camPose){
-          camera.position.copy(oldPos);controls.target.copy(oldTarget)
+          camera.position.copy(oldPos);controls.target.copy(oldTarget);camera.quaternion.copy(oldQuat)
           if(oldFov!==camera.fov){camera.fov=oldFov;camera.updateProjectionMatrix()}
         }
       }
