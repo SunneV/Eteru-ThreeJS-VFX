@@ -1,13 +1,11 @@
 import {controlsOf} from '../core/registry.js'
 import {isStudy} from '../catalog/restored.js'
-import {stills} from './frames.js'
-import {categoryKeyOf,categoryKeys,durationFor,legacyCategory} from '../catalog/collection.js'
+import {byId,categoryKeyOf,categoryKeys,durationFor,legacyCategory} from '../catalog/collection.js'
 import {references,collectionThemes,techniques,techniqueKeys,variations,filters,queryCards,cards,groupKey,isNew,sourceFor,cardCount,playback} from '../catalog/groups.js'
 import {ARCHETYPE_LABELS,ARCHETYPES,ROLE_LABELS,ROLES,TYPE_LABELS,TYPES,legacyCategoryTaxonomy,taxonomyOf} from '../catalog/taxonomy.js'
 import {category,names,timecode,version} from '../i18n/lang.js'
 import {icon,engraving} from './icons.js'
-import {featured} from './featured.js'
-import {previews} from './previews.js'
+import {attachThumb,stillFor} from './thumbs.js'
 
 const ROW_HEIGHT=94,ROW_GAP=6,ROW_STRIDE=ROW_HEIGHT+ROW_GAP,OVERSCAN=3,MAX_SPACER_PX=10_000_000
 const collections=references.slice().sort((a,b)=>a[1].localeCompare(b[1],'en'))
@@ -72,12 +70,12 @@ const unique=items=>[...new Set(items)]
 const byNumber=(a,b)=>a-b
 const byLabel=(a,b)=>String(a[1]).localeCompare(String(b[1]),'en')
 
-// Encapsulated thumbnail lookup (replaced in Wave 2 by thumbs.js in 1 line).
-const preview=e=>stills[e.id]?.[1]||previews[e.id]||featured[e.id]
+// Encapsulated thumbnail lookup powered by thumbs.js (baked featured + on-demand IDB).
+const preview=stillFor
 
 export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   const collapsed=new Set()
-  let lastResults=[],layout='auto',pool=[],activeIdx=-1
+  let lastResults=[],layout='auto',pool=[],shelfDetaches=[],activeIdx=-1
   let search='',browse=filters(),expanded=false,order='all',shelfOffset=0,navOffset=0
   let paintRaf=0,boundMatching=null,boundState=null,boundFav=null,boundSpan=null
   const $=q=>dialog.querySelector(q)
@@ -260,8 +258,9 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
         if(!set?.length)return ''
         shown+=set.length
         const [,name,sub]=references.find(([k])=>k===kind)
+        const rep=set.find(preview)||set[0]
         const info='<span class="entry"><b>'+esc(name)+'</b><small>'+esc(sub)+'</small></span>'
-        return btn('series:'+kind,thumbnail(set.find(preview)||set[0])+info+'<strong>'+set.length+'</strong>',name+' · '+sub+' · '+set.length,'listRow shelf')
+        return btn('series:'+kind,thumbnail(rep)+info+'<strong>'+set.length+'</strong>',name+' · '+sub+' · '+set.length,'listRow shelf','data-rep-id="'+rep.id+'"')
       }).join('')
       if(!shown)return ''
       return '<details class="seriesTheme" data-theme="'+key+'" '+(!collapsed.has(key)||browse.theme===key?'open':'')+'><summary>'+
@@ -326,6 +325,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       const y=baseTop+s*ROW_STRIDE
       node.style.transform='translateY('+y+'px)'
       if(node._boundId!==e.id||node._boundFav!==isFav||node._boundCur!==isCur){
+        node._detachThumb?.();node._detachThumb=null
         const {html,tip}=cardInner(e,boundFav,boundSpan(e))
         node.dataset.act='id:'+e.id
         node.dataset.index=String(idx)
@@ -333,6 +333,10 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
         node.setAttribute('aria-label',tip)
         node.className='listRow'+(isCur?' current':'')+(idx===activeIdx?' isFocus':'')
         node.innerHTML=html
+        if(!preview(e)){
+          const box=node.querySelector('.thumb.mark')
+          if(box)node._detachThumb=attachThumb(box,e,boundState)
+        }
         node._boundId=e.id;node._boundFav=isFav;node._boundCur=isCur
       }else{
         node.classList.toggle('isFocus',idx===activeIdx)
@@ -356,6 +360,9 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const n=allFacetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
     $('.facetCount').textContent=n?String(n):''
     $('.count').textContent=matching.length+' / '+cards.length
+    for(const n of pool)n._detachThumb?.()
+    for(const detach of shelfDetaches)detach()
+    shelfDetaches=[]
     view.innerHTML='';view.scrollTop=0;view.onscroll=null
     pool=[];activeIdx=matching.length?0:-1
     lastResults=matching
@@ -379,6 +386,10 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     if(order==='short'||order==='long')matching.sort((a,b)=>(span(a)-span(b))*(order==='long'?-1:1))
     if(shelves){
       view.innerHTML=collectionRows(matching)
+      for(const btnNode of view.querySelectorAll('.listRow.shelf[data-rep-id]')){
+        const box=btnNode.querySelector('.thumb.mark'),rep=byId.get(Number(btnNode.dataset.repId))
+        if(box&&rep)shelfDetaches.push(attachThumb(box,rep,state))
+      }
       for(const row of view.querySelectorAll('details[data-theme]')){
         row.ontoggle=()=>{if(row.open)collapsed.delete(row.dataset.theme);else collapsed.add(row.dataset.theme)}
       }
@@ -473,5 +484,14 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     }
   })
 
-  return {catalog,action,currentResults:()=>lastResults.slice()}
+  function refresh(){
+    const view=$('.results')
+    if(!view)return
+    const top=view.scrollTop
+    results()
+    view.scrollTop=top
+    if(top&&boundMatching)paintVirtual()
+  }
+
+  return {catalog,action,refresh,currentResults:()=>lastResults.slice()}
 }

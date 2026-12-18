@@ -4,15 +4,12 @@ import {artOfCategory} from './categoryArt.js'
 import {cards,filters,queryCards,groupKey,collectionThemes,references,playback} from '../catalog/groups.js'
 import {ARCHETYPE_LABELS,ARCHETYPES,TYPE_LABELS,taxonomyOf} from '../catalog/taxonomy.js'
 import {names} from '../i18n/lang.js'
-import {stills} from './frames.js'
-import {previews} from './previews.js'
-import {featured} from './featured.js'
+import {attachThumb,stillFor} from './thumbs.js'
 import {engraving} from './icons.js'
 
 const rowHeight=48,overscan=3
 const referenceNames=new Map(references.map(([kind,name])=>[kind,name]))
-// Encapsulated thumbnail lookup (replaced in Wave 2 by thumbs.js in 1 line).
-const frameFor=row=>stills[row.id]?.[1]||previews[row.id]||featured[row.id]
+const frameFor=stillFor
 const scopeLabels=()=>[
   ['all','All effects'],['family','Archetype'],
   ['collections','Collections'],['featured','Featured'],
@@ -113,6 +110,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
       node.style.setProperty('--railTip',e.colors[2])
     }
     spacer.appendChild(node)
+    if(!image)node._detachThumb=attachThumb(node.querySelector('.railPic'),e,state)
     mounted.set(i,node)
     return node
   }
@@ -124,13 +122,13 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const first=Math.max(0,Math.floor((box.scrollTop||0)/rowHeight)-overscan)
     const last=Math.min(rows.length,first+Math.ceil((box.clientHeight||410)/rowHeight)+overscan*2+1)
     for(const [i,node] of mounted){
-      if(i<first||i>=last){node.remove();mounted.delete(i)}
+      if(i<first||i>=last){node._detachThumb?.();node.remove();mounted.delete(i)}
     }
     for(let i=first;i<last;i++){
       const e=rowData(i,state),isFav=fav.has(e.id)
       let node=mounted.get(i)
       if(!node||+node.dataset.railId!==e.id||node.dataset.favorite!==(isFav?'1':'0')){
-        node?.remove();node=mount(i,e,isFav,state)
+        node?._detachThumb?.();node?.remove();node=mount(i,e,isFav,state)
       }
       node.setAttribute('aria-selected',String(i===active))
       node.classList.toggle('railFocus',i===cursor)
@@ -176,6 +174,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
         }
       }
     }else rows=scope==='all'&&!search?cards:queryCards(f,search,fav,scope==='recent'?recentOrder:recent,state.style)
+    for(const node of mounted.values())node._detachThumb?.()
     mounted.clear()
     spacer.replaceChildren()
     spacer.style.height=rows.length*rowHeight+'px'
@@ -206,7 +205,8 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const caption=[state.id,state.count,state.duration,state.energy,state.rate,state.loop,state.shieldMode].join('|')
     const changed=previousID!==state.id
     if(metadata!==caption&&mounted.has(active)){
-      mounted.get(active).remove()
+      const prevNode=mounted.get(active)
+      prevNode._detachThumb?.();prevNode.remove()
       mounted.delete(active)
     }
     if(refreshed||changed){
@@ -321,5 +321,10 @@ export function createRail({root,getCurrent,esc,select,icon}){
     queuePaint()
   })
   if(globalThis.ResizeObserver)new ResizeObserver(queuePaint).observe(root)
-  return {sync,step,toggle,setCollection,get visible(){return shown}}
+  function refresh(){
+    if(!box)return
+    stale=true
+    sync()
+  }
+  return {sync,step,toggle,setCollection,refresh,get visible(){return shown}}
 }

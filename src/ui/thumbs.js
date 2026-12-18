@@ -102,12 +102,14 @@ function createWebGLThumbRenderer(){
   let renderer=null,scene=null,camera=null,sun=null,hemi=null,glow=null,canvas=null
   function init(){
     if(renderer)return true
-    if(typeof document==='undefined')return false
+    if(typeof document==='undefined'||typeof WebGL2RenderingContext!=='function')return false
     canvas=document.createElement('canvas')
     canvas.width=THUMB_W;canvas.height=THUMB_H
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:true,powerPreference:'low-power'})
-    if(!gl)return false
-    renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:false,preserveDrawingBuffer:true})
+    if(!gl||typeof gl.getContextAttributes!=='function')return false
+    try{
+      renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:false,preserveDrawingBuffer:true})
+    }catch{renderer=null;return false}
     renderer.setPixelRatio(1)
     renderer.setSize(THUMB_W,THUMB_H,false)
     renderer.setClearColor(0x101824,1)
@@ -122,6 +124,7 @@ function createWebGLThumbRenderer(){
     return true
   }
   return {
+    available:()=>typeof document!=='undefined'&&typeof WebGL2RenderingContext==='function',
     prepare(e,state){
       if(!init())return null
       const look=state?.style||e.style||'cinematic'
@@ -315,6 +318,7 @@ export function createThumbEngine({
         if(url){remember(key,url);mountImage(container,url);return}
       }
       if(mem.has(key)){mountImage(container,mem.get(key));return}
+      if(renderer.available&&!renderer.available())return
       const existing=byKey.get(key)
       if(existing){
         existing.waiters.add(container)
