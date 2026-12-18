@@ -1,4 +1,4 @@
-// Lightweight metadata catalog for all 38 native VFX blocks.
+// Lightweight metadata catalog for all 40 native VFX blocks.
 // Pure JS data only: zero Three.js, shader, or geometry imports so catalog,
 // schema, validation, and UI can inspect blocks without loading runtimes.
 
@@ -717,6 +717,46 @@ const RAW_BLOCKS=[
     events:[{at:0.2,type:'wave',power:0.85,span:0.55}],
     actions:['start','stop','fade'],
     budgets:stdBudgets(6,4600,96)
+  },
+
+  // --- CINEMATIC CLIMAX & FINALE BLOCKS (2) ---
+  {
+    id:'blk-cloud-parting-blast',
+    name:'Cloud-Parting Blast',
+    description:'Colossal incandescent nuclear sun-dome and Mach shock ring that physically parts twilight sky clouds open into a giant clear window.',
+    type:'explosion',role:'attack',archetype:'burst-explosion',element:'Light',scale:'epic',playback:'once',duration:6.5,
+    params:{
+      domeRadius:num(18.0,3.0,55.0,'Dome Radius','Peak nuclear hemisphere blast radius in metres.'),
+      cloudRadius:num(56.0,10.0,110.0,'Cloud Radius','Overhead twilight cloud canopy radius in metres.'),
+      cloudAltitude:num(16.0,2.0,50.0,'Cloud Altitude','Height of the swirling cloud sea layer in metres.'),
+      partRadius:num(32.0,5.0,80.0,'Part Radius','Radius of the circular sky opening carved through clouds.'),
+      peakAt:num(0.38,0.1,0.75,'Peak At','Normalized time of peak dome brightness and whiteout.'),
+      whiteoutPeak:num(0.72,0,1.0,'Whiteout Peak','Peak post-processing whiteout emitted at ignition climax.'),
+      intensity:num(2.2,0.3,5.0,'Intensity','Dome, corona, and shockwave luminance.')
+    },
+    anchors:{origin:[0,0,0],sky:[0,16,0],impact:[0,4,0]},
+    events:[{at:0.22,type:'blast',power:1.0,span:0.45},{at:0.58,type:'wave',power:0.9,span:0.35}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(5,5200,1)
+  },
+  {
+    id:'blk-butterfly-flower',
+    name:'Butterfly & Flower',
+    description:'Delicate violet meadow blossom on charred earth visited by a translucent white butterfly fluttering down to gently alight beside the petals.',
+    type:'growth',role:'ambient',archetype:'aura-trail',element:'Nature',scale:'small',playback:'once',duration:6.0,
+    params:{
+      flowerScale:num(1.0,0.2,4.0,'Flower Scale','Scale of the violet wildflower.'),
+      butterflyScale:num(1.0,0.2,4.0,'Butterfly Scale','Scale of the translucent white butterfly.'),
+      approachHeight:num(1.6,0.3,5.0,'Approach Height','Starting altitude of the butterfly glide path.'),
+      approachSpread:num(2.2,0.3,6.0,'Approach Spread','Horizontal S-curve approach span.'),
+      landAt:num(0.58,0.2,0.9,'Landing Phase','Normalized time when butterfly alights on the blossom.'),
+      flapHz:num(9.5,2.0,24.0,'Flap Rate Hz','Wing flap frequency during flight.'),
+      intensity:num(1.45,0.3,4.0,'Intensity','Petal sheen and translucent wing glow.')
+    },
+    anchors:{origin:[0,0,0],flower:[0,0.38,0]},
+    events:[{at:0.58,type:'phase:Alight',power:0.4,span:0.35}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(6,1600,18)
   }
 ]
 

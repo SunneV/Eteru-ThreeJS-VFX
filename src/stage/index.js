@@ -1,12 +1,14 @@
 import * as T from 'three'
 import {createDungeonHall} from './dungeonHall.js'
 import {createTrainingArena} from './trainingArena.js'
+import {createMeadowAqueduct} from './meadowAqueduct.js'
 
-export const STAGE_PRESETS=Object.freeze(['dungeon-hall','training-arena','none'])
+export const STAGE_PRESETS=Object.freeze(['dungeon-hall','training-arena','meadow-aqueduct','none'])
 
 const BUILDERS={
   'dungeon-hall':createDungeonHall,
   'training-arena':createTrainingArena,
+  'meadow-aqueduct':createMeadowAqueduct,
   none:()=>{
     const group=new T.Group()
     group.name='stage_none'

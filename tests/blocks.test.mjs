@@ -38,14 +38,14 @@ const snapshotGroup=group=>{
   return out
 }
 
-test('src/blocks/index.js registers all 38 light descriptors without loading runtime builders',()=>{
-  assert.equal(BLOCK_IDS.length,38)
-  assert.equal(BLOCK_CATALOG.length,38)
-  assert.equal(new Set(BLOCK_IDS).size,38)
+test('src/blocks/index.js registers all 40 light descriptors without loading runtime builders',()=>{
+  assert.equal(BLOCK_IDS.length,40)
+  assert.equal(BLOCK_CATALOG.length,40)
+  assert.equal(new Set(BLOCK_IDS).size,40)
 
   const pack=packOf('blocks')
   assert.ok(pack,'blocks pack registered')
-  assert.equal(pack.kinds.length,38)
+  assert.equal(pack.kinds.length,40)
   assert.equal(isPackLoaded('blocks'),false,'runtime must not be loaded when importing index.js')
 
   for(const b of BLOCK_CATALOG){
@@ -76,7 +76,7 @@ test('src/blocks/index.js registers all 38 light descriptors without loading run
   assert.ok(allKinds().some(k=>k.kind==='blk-ribbon-slash'))
 })
 
-test('all 38 blocks instantiate via createComposition, seek deterministically, support LOD, and dispose cleanly',async()=>{
+test('all 40 blocks instantiate via createComposition, seek deterministically, support LOD, and dispose cleanly',async()=>{
   await import('../src/blocks/runtime.js')
   assert.equal(isPackLoaded('blocks'),true)
 
@@ -252,4 +252,21 @@ test('blocks honor ctx.fields wind/gravity/vortex deterministically',async()=>{
     assert.ok(fieldCalls.length>0,kind+' should query ctx.fields')
     inst.dispose()
   }
+})
+
+test('blk-cloud-parting-blast emits peak whiteout/light and blk-butterfly-flower seeks cleanly',async()=>{
+  await import('../src/blocks/runtime.js')
+  const blast=createComposition({format:FORMAT,level:'effect',name:'Cloud Blast',duration:6.0,render:{kind:'blk-cloud-parting-blast',params:{peakAt:0.35,whiteoutPeak:0.75}}})
+  blast.update(6.0*0.35)
+  assert.ok(blast.getLights().length>=1,'cloud blast emits dynamic light')
+  assert.ok(blast.getPostFx().whiteout>0.5,'cloud blast emits whiteout peak')
+  blast.dispose()
+
+  const bf=createComposition({format:FORMAT,level:'effect',name:'Butterfly Finale',duration:6.0,render:{kind:'blk-butterfly-flower',params:{landAt:0.55}}})
+  bf.update(1.5)
+  bf.update(5.0)
+  bf.update(1.5)
+  assert.ok(bf.group.getObjectByName('white-butterfly'))
+  assert.ok(bf.group.getObjectByName('violet-wildflower'))
+  bf.dispose()
 })

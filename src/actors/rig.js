@@ -10,7 +10,8 @@ const DEFAULT_COLORS={
   knight:['#1c2330','#8a96aa','#ffb84d'],
   mage:['#16122c','#392a6a','#74e8ff'],
   archmage_ivory:['#1a2234','#f2f5ff','#f5c852'],
-  archmage_witch:['#0d1018','#1e2436','#44ff9c']
+  archmage_witch:['#0d1018','#1e2436','#44ff9c'],
+  archmage_dusk:['#131020','#231e36','#c070ff']
 }
 
 function makePauldronGeo(){
@@ -194,8 +195,10 @@ function createStyleMaterials(style,colors,isGhost){
     return {
       primary:new T.MeshPhysicalMaterial({color:0xf2f5ff,emissive:0xdde6ff,emissiveIntensity:0.08,roughness:0.38,metalness:0.08,sheen:0.85,sheenColor:new T.Color(0xffffff),sheenRoughness:0.28,side:T.DoubleSide}),
       accent:new T.MeshStandardMaterial({color:0x1a2234,roughness:0.48,metalness:0.28}),
+      boot:new T.MeshStandardMaterial({color:0x5c3622,roughness:0.55,metalness:0.08}),
+      gem:new T.MeshStandardMaterial({color:0xd81c30,emissive:0x880c18,emissiveIntensity:0.35,roughness:0.18,metalness:0.12}),
       trim:new T.MeshStandardMaterial({color:0xf5c852,metalness:0.82,roughness:0.24}),
-      glow:new T.MeshStandardMaterial({color:0x9af5ff,emissive:0x74e8ff,emissiveIntensity:2.2,roughness:0.15}),
+      glow:new T.MeshStandardMaterial({color:0x66e8d8,emissive:0x54d8c8,emissiveIntensity:2.0,roughness:0.15}),
       hair:new T.MeshPhysicalMaterial({color:0xe8eefc,roughness:0.42,sheen:0.8,sheenColor:new T.Color(0xffffff)}),
       cape:new T.MeshPhysicalMaterial({color:0xf2f5ff,emissive:0xc6d4f0,emissiveIntensity:0.08,roughness:0.55,sheen:0.85,sheenColor:new T.Color(0xf5c852),side:T.DoubleSide})
     }
@@ -208,6 +211,16 @@ function createStyleMaterials(style,colors,isGhost){
       glow:new T.MeshStandardMaterial({color:0x3cf090,emissive:0x3cf090,emissiveIntensity:1.8,roughness:0.16}),
       hair:new T.MeshPhysicalMaterial({color:0xc9ab68,roughness:0.56,sheen:0.32,sheenColor:new T.Color(0xebd8a4)}),
       cape:new T.MeshPhysicalMaterial({color:0x090c14,emissive:0x04060b,emissiveIntensity:0.06,roughness:0.78,sheen:0.22,sheenColor:new T.Color(0x2a3650),side:T.DoubleSide})
+    }
+  }
+  if(style==='archmage_dusk'){
+    return {
+      primary:new T.MeshPhysicalMaterial({color:0x161424,emissive:0x080612,emissiveIntensity:0.1,roughness:0.62,metalness:0.14,sheen:0.55,sheenColor:new T.Color(0x7c58c4),sheenRoughness:0.36,side:T.DoubleSide}),
+      accent:new T.MeshPhysicalMaterial({color:0xe8ecf6,emissive:0xc6cde2,emissiveIntensity:0.06,roughness:0.48,metalness:0.06,side:T.DoubleSide}),
+      trim:new T.MeshStandardMaterial({color:0x342854,metalness:0.65,roughness:0.34}),
+      glow:new T.MeshStandardMaterial({color:0xc864ff,emissive:0xc864ff,emissiveIntensity:2.1,roughness:0.15}),
+      hair:new T.MeshPhysicalMaterial({color:0x4a3578,emissive:0x1e1238,emissiveIntensity:0.18,roughness:0.44,sheen:0.72,sheenColor:new T.Color(0x9a78e8)}),
+      cape:new T.MeshPhysicalMaterial({color:0x12101e,emissive:0x090714,emissiveIntensity:0.08,roughness:0.7,sheen:0.45,sheenColor:new T.Color(0x5c3e98),side:T.DoubleSide})
     }
   }
   // mage
@@ -235,7 +248,7 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost,hasHair){
   const {bones,cloak,hairL,hairR,hilt}=skel
   const mats=createStyleMaterials(style,colors,isGhost)
   const trimMat=mats.trim??mats.accent
-  const isArchmage=style==='archmage_ivory'||style==='archmage_witch'
+  const isArchmage=style==='archmage_ivory'||style==='archmage_witch'||style==='archmage_dusk'
 
   // Base articulated torso & limbs shared across styles, then specialized armor/garments
   addLimbCapsule(bones.pelvis,0.11,0.18,0.03,mats.accent)
@@ -264,8 +277,8 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost,hasHair){
     addLimbCapsule(bones['forearm'+side],0.04,0.26,-0.13,mats.primary)
     addBox(bones['hand'+side],0.062,0.082,0.062,[0,-0.035,0],mats.accent)
     addLimbCapsule(bones['thigh'+side],0.062,0.44,-0.22,isArchmage?mats.accent:mats.primary)
-    addLimbCapsule(bones['shin'+side],0.048,0.44,-0.22,isArchmage?mats.accent:mats.primary)
-    addBox(bones['foot'+side],0.09,0.072,0.205,[0,-0.036,0.055],mats.accent)
+    addLimbCapsule(bones['shin'+side],0.048,0.44,-0.22,style==='archmage_ivory'?(mats.boot??mats.accent):(isArchmage?mats.accent:mats.primary))
+    addBox(bones['foot'+side],0.09,0.072,0.205,[0,-0.036,0.055],style==='archmage_ivory'?(mats.boot??mats.accent):mats.accent)
 
     if(style==='mannequin'){
       const j=new T.Mesh(new T.SphereGeometry(0.055,10,8),mats.accent)
@@ -378,11 +391,28 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost,hasHair){
     skirt.position.set(0,-0.16,0)
     bones.pelvis.add(skirt)
   }else if(style==='archmage_ivory'){
-    // Minimalist ivory mantle & collar + soft silver-cyan eye slit + flared white coat skirt + twin ponytails
+    // Frieren silhouette: ivory mantle w/ gold trim & shoulder crimson gems, red teardrop earrings, black stripe tunic, twin ponytails
     const collar=new T.Mesh(new T.TorusGeometry(0.115,0.022,8,18),trimMat)
     collar.rotation.x=Math.PI*0.5
     collar.position.set(0,0.22,0)
     bones.chest.add(collar)
+    const belt=new T.Mesh(new T.CylinderGeometry(0.112,0.116,0.042,14),mats.accent)
+    belt.scale.set(1.06,1,0.75)
+    belt.position.set(0,0.02,0)
+    bones.chest.add(belt)
+    const stripe=new T.Mesh(new T.CylinderGeometry(0.125,0.122,0.028,14),mats.accent)
+    stripe.scale.set(1.06,1,0.75)
+    stripe.position.set(0,0.11,0)
+    bones.chest.add(stripe)
+    for(const sgn of [-1,1]){
+      const sGem=new T.Mesh(new T.OctahedronGeometry(0.024,0),mats.gem??trimMat)
+      sGem.position.set(sgn*0.145,0.2,0.06)
+      bones.chest.add(sGem)
+      const earring=new T.Mesh(new T.ConeGeometry(0.013,0.042,6),mats.gem??trimMat)
+      earring.position.set(sgn*0.104,0.065,0.015)
+      earring.rotation.x=Math.PI
+      bones.head.add(earring)
+    }
     const eyeSlit=new T.Mesh(new T.BoxGeometry(0.13,0.018,0.04),mats.glow)
     eyeSlit.position.set(0,0.115,0.096)
     bones.head.add(eyeSlit)
@@ -425,6 +455,38 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost,hasHair){
     bones.pelvis.add(skirt)
     populateHairChain(hairL,mats.hair,true)
     populateHairChain(hairR,mats.hair,true)
+  }else if(style==='archmage_dusk'){
+    // Fern silhouette: wide open dark wizard coat over cream-white inner gown + neck jabot, glowing violet eyes, white butterfly hairclip
+    const collar=new T.Mesh(new T.TorusGeometry(0.118,0.024,8,18),mats.accent)
+    collar.rotation.x=Math.PI*0.5
+    collar.position.set(0,0.22,0)
+    bones.chest.add(collar)
+    const jabot=new T.Mesh(new T.ConeGeometry(0.065,0.14,10),mats.accent)
+    jabot.position.set(0,0.15,0.088)
+    jabot.rotation.x=Math.PI
+    bones.chest.add(jabot)
+    for(const sgn of [-1,1]){
+      const eye=new T.Mesh(new T.SphereGeometry(0.017,8,6),mats.glow)
+      eye.position.set(sgn*0.036,0.112,0.102)
+      bones.head.add(eye)
+      const lapel=new T.Mesh(new T.BoxGeometry(0.048,0.32,0.028),mats.primary)
+      lapel.position.set(sgn*0.09,0.04,0.095)
+      lapel.rotation.z=sgn*0.08
+      bones.chest.add(lapel)
+      const clipWing=new T.Mesh(new T.BoxGeometry(0.042,0.032,0.012),mats.accent)
+      clipWing.position.set(sgn*0.026,0.145,-0.106)
+      clipWing.rotation.z=sgn*0.32
+      bones.head.add(clipWing)
+    }
+    const innerGown=new T.Mesh(new T.CylinderGeometry(0.12,0.29,0.48,16,1,true),mats.accent)
+    innerGown.position.set(0,-0.17,0)
+    bones.pelvis.add(innerGown)
+    const coatSkirt=new T.Mesh(new T.CylinderGeometry(0.145,0.37,0.54,18,1,true,0.42,Math.PI*1.76),mats.primary)
+    coatSkirt.position.set(0,-0.2,0)
+    coatSkirt.castShadow=true
+    bones.pelvis.add(coatSkirt)
+    populateHairChain(hairL,mats.hair,false)
+    populateHairChain(hairR,mats.hair,false)
   }
 
   // Flowing 6-segment cloak
@@ -444,7 +506,7 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost,hasHair){
   }
 
   // Attach visual weapon mesh to hilt
-  const wBuilt=buildWeaponMesh(weapon,colors)
+  const wBuilt=buildWeaponMesh(weapon,colors??(style==='archmage_dusk'?DEFAULT_COLORS.archmage_dusk:null))
   hilt.add(wBuilt.group)
 }
 
@@ -492,7 +554,7 @@ function parseRigSpec(spec){
   const isGhost=rawStyle==='ghost'
   const style=isHidden||isGhost?'silhouette':(DEFAULT_COLORS[rawStyle]?rawStyle:'silhouette')
   const weapon=rig.weapon??spec?.weapon??'sword'
-  const hasCloak=rig.cloak!==undefined?Boolean(rig.cloak):(style==='knight'||style==='mage'||style==='archmage_ivory'||style==='archmage_witch')
+  const hasCloak=rig.cloak!==undefined?Boolean(rig.cloak):(style==='knight'||style==='mage'||style==='archmage_ivory'||style==='archmage_witch'||style==='archmage_dusk')
   const hasHair=Boolean(rig.hair??spec?.hair)
   const colors=rig.colors??spec?.colors??null
   const motions=rig.motions??spec?.motions??[]

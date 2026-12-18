@@ -26,7 +26,7 @@ export function buildLegacyConfig(doc,settings={}){
   let s=stateFor(rec)
   if(style&&style!==s.style)s={...s,...applyLook(s,style)}
   for(const k of ENV_KEYS)if(k!=='style'&&settings&&k in settings)s[k]=settings[k]
-  if(Array.isArray(colors)&&colors.length===3)s.colors=colors
+  if(!doc.palette?.length&&Array.isArray(colors)&&colors.length===3)s.colors=colors
   if(typeof repeat==='boolean')s.repeat=repeat
   if(Number.isFinite(scale))s.scale=scale
   if(Number.isFinite(height))s.height=height

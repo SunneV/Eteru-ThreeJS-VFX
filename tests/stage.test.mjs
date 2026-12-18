@@ -9,7 +9,7 @@ import {STAGE_PRESETS,createStage} from '../src/stage/index.js'
 const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('stage exports all presets and creates valid Three.js hierarchies without ShaderMaterial',()=>{
-  assert.deepEqual([...STAGE_PRESETS],['dungeon-hall','training-arena','none'])
+  assert.deepEqual([...STAGE_PRESETS],['dungeon-hall','training-arena','meadow-aqueduct','none'])
   for(const preset of STAGE_PRESETS){
     const stage=createStage({preset})
     assert.equal(stage.preset,preset)
@@ -72,6 +72,35 @@ test('dungeon-hall pillar fracture and chandelier drop are deterministic before/
   stage.dispose()
 })
 
+test('meadow-aqueduct arch collapse, scorch, cloud-parting, and flower anchor are deterministic',()=>{
+  const meadow=createStage({preset:'meadow-aqueduct',params:{archBreakAt:8.6,scorchAt:17.6,fullBlastAt:36.2,cloudPartAt:40.5}})
+  meadow.update(4.0,null,[])
+  assert.equal(meadow.archBroken,false)
+  assert.equal(meadow.scorched,false)
+  assert.equal(meadow.blasted,false)
+  assert.equal(meadow.cloudsParted,false)
+
+  meadow.update(10.0,null,[])
+  assert.equal(meadow.archBroken,true)
+  assert.equal(meadow.scorched,false)
+
+  meadow.update(42.0,null,[])
+  assert.equal(meadow.archBroken,true)
+  assert.equal(meadow.scorched,true)
+  assert.equal(meadow.blasted,true)
+  assert.equal(meadow.cloudsParted,true)
+
+  // Backward seek restores un-scorched intact state
+  meadow.update(4.0,null,[])
+  assert.equal(meadow.archBroken,false)
+  assert.equal(meadow.scorched,false)
+  assert.equal(meadow.blasted,false)
+  assert.equal(meadow.cloudsParted,false)
+  const fAnchor=meadow.getAnchor('flower')
+  assert.ok(Array.isArray(fAnchor)&&fAnchor.length===3)
+  meadow.dispose()
+})
+
 test('training-arena updates deterministically and both showcase scene stages instantiate cleanly',()=>{
   const arena=createStage({preset:'training-arena'})
   arena.update(0.5,null,[])
@@ -79,7 +108,7 @@ test('training-arena updates deterministically and both showcase scene stages in
   arena.update(0.5,null,[])
   arena.dispose()
 
-  for(const [dir,file] of [['scenes','archmage-gothic-duel.scene.json']]){
+  for(const [dir,file] of [['scenes','archmage-gothic-duel.scene.json'],['scenes','meadow-aqueduct-duel.scene.json']]){
     const doc=JSON.parse(readFileSync(path.join(root,dir,file),'utf8'))
     const stage=createStage(doc.stage)
     assert.equal(stage.preset,doc.stage.preset)

@@ -1,12 +1,12 @@
 # Native VFX Blocks (`src/blocks/`)
 
-Step 8 + Duel v2 introduce **38 reusable, deterministic, modular native VFX blocks** (`blk-*`) built on `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and registered as the `blocks` pack. Every block is a pure function of `(t, ctx)` supporting arbitrary backward/forward timeline seeking, 4 LOD levels (`0..3`), `palette` retinting, `seed` determinism, live `ctx.anchors` sampling, environmental `ctx.fields`, dynamic `ctx.emitLight`, `ctx.emitPost`, and full WebGL `dispose()` cleanup.
+Step 8 + Duel v2 + Meadow Aqueduct introduce **40 reusable, deterministic, modular native VFX blocks** (`blk-*`) built on `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and registered as the `blocks` pack. Every block is a pure function of `(t, ctx)` supporting arbitrary backward/forward timeline seeking, 4 LOD levels (`0..3`), `palette` retinting, `seed` determinism, live `ctx.anchors` sampling, environmental `ctx.fields`, dynamic `ctx.emitLight`, `ctx.emitPost`, and full WebGL `dispose()` cleanup.
 
 ## Architecture & Lazy Split
 
-- **[src/blocks/catalog.js](../src/blocks/catalog.js)** — Pure JS metadata for all 38 blocks (`BLOCK_CATALOG`, `BLOCK_IDS`, `BLOCK_BY_ID`): taxonomy facets (`type`, `role`, `archetype`, `element`, `scale`, `playback`), `params` JSON Schemas, `anchors`, `events`, `actions`, and per-LOD `budgets`. Zero Three.js or shader imports.
-- **[src/blocks/index.js](../src/blocks/index.js)** — Light registration entry (`registerBlockLight(BLOCK_CATALOG)`). Importing `src/blocks/index.js` registers all 38 kinds with `src/core/registry.js` (so `schema()`, `validate()`, and catalog queries work) without loading any Three.js geometry/shader builders.
-- **[src/blocks/runtime.js](../src/blocks/runtime.js)** — Heavy runtime entry. Imports `./index.js` and the 8 grouped implementation modules (`combat.js`, `beams.js`, `barriers.js`, `elements.js`, `ground.js`, `atmosphere.js`, `prismatic.js`, `duel.js`) and calls `registerBlockRuntime(allBlocks())`.
+- **[src/blocks/catalog.js](../src/blocks/catalog.js)** — Pure JS metadata for all 40 blocks (`BLOCK_CATALOG`, `BLOCK_IDS`, `BLOCK_BY_ID`): taxonomy facets (`type`, `role`, `archetype`, `element`, `scale`, `playback`), `params` JSON Schemas, `anchors`, `events`, `actions`, and per-LOD `budgets`. Zero Three.js or shader imports.
+- **[src/blocks/index.js](../src/blocks/index.js)** — Light registration entry (`registerBlockLight(BLOCK_CATALOG)`). Importing `src/blocks/index.js` registers all 40 kinds with `src/core/registry.js` (so `schema()`, `validate()`, and catalog queries work) without loading any Three.js geometry/shader builders.
+- **[src/blocks/runtime.js](../src/blocks/runtime.js)** — Heavy runtime entry. Imports `./index.js` and the 9 grouped implementation modules (`combat.js`, `beams.js`, `barriers.js`, `elements.js`, `ground.js`, `atmosphere.js`, `prismatic.js`, `duel.js`, `cinematic.js`) and calls `registerBlockRuntime(allBlocks())`.
 - **[src/blocks/shared.js](../src/blocks/shared.js)** — Shared deterministic helpers (`timeState`, `createTracker`, `resolvePoint`, `createDynamicRibbon`, `writeRibbonPoints`, `createShardBase`, `makeBlockMaterial`) using `ctx.material` (`fxMaterial`) and `ctx.geo` (`core/geometry/`).
 
 ### Layer & Ratchet Guarantees
@@ -26,7 +26,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 - `ctx.emitLight({ color, position, intensity, distance })`: called by `blk-impact-flash`, `blk-beam-tube`, `blk-beam-clash`, `blk-arc-lightning`, `blk-charge-orb`, `blk-crater-burst`, `blk-vortex-singularity`, and `blk-light-pulse`.
 - `ctx.emitPost({ whiteout, bloomSpike, exposureBoost })`: called by `blk-beam-clash`, `blk-vortex-singularity`, and `blk-post-cue`.
 
-## Catalog of 38 Blocks
+## Catalog of 40 Blocks
 
 ### Combat ([src/blocks/combat.js](../src/blocks/combat.js))
 
@@ -106,7 +106,14 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-water-serpent` | `water-flow` / `defense` | `once` | Towering coiled liquid tidal serpent spiral with animated caustics, seafoam crests, and spray droplets. |
 | `blk-twin-vortex` | `wind` / `attack` | `once` | Dual counter-rotating sapphire & emerald cyclone funnels with debris wisps and dual `emitLight`. |
 
+### Cinematic Climax & Finale Blocks ([src/blocks/cinematic.js](../src/blocks/cinematic.js))
+
+| ID | Type / Role | Playback | Key Features |
+|---|---|---|---|
+| `blk-cloud-parting-blast` | `explosion` / `attack` | `once` | Nuclear thermal sun-dome, crackling violet-blue plasma lightning arcs, Wilson condensation ring, and analytical cloud-sea parting into open sky with `emitLight` & `emitPost`. |
+| `blk-butterfly-flower` | `growth` / `ambient` | `once` | Swaying 5-petal violet wildflower with translucent veined white mana butterfly gliding along a Bezier approach to alight and fold wings beside the blossom. |
+
 ## Verification
 
-- `node --test tests/blocks.test.mjs` verifies light-only registration in `src/blocks/index.js`, runtime registration, deterministic random-access seeking across all 38 blocks, LOD switching, `dispose()` cleanup, anchor sampling, light/post emission, and field queries.
+- `node --test tests/blocks.test.mjs` verifies light-only registration in `src/blocks/index.js`, runtime registration, deterministic random-access seeking across all 40 blocks, LOD switching, `dispose()` cleanup, anchor sampling, light/post emission, and field queries.
 - `node scripts/layers.mjs` and `node scripts/ratchet.mjs` enforce 0 layer violations and 0 ratchet regressions.

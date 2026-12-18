@@ -221,8 +221,8 @@ const motionClip={type:'object',required:['clip','at'],additionalProperties:fals
   clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0},
   path:{type:'array',items:vec3,minItems:2,maxItems:16},ease:{type:'string'}}}
 const rigSpec={type:'object',required:['type'],additionalProperties:false,properties:{
-  type:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','ghost','hidden']},
-  style:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','ghost','hidden']},
+  type:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','archmage_dusk','ghost','hidden']},
+  style:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','archmage_dusk','ghost','hidden']},
   weapon:{type:'string',default:'sword'},
   cloak:{type:'boolean'},colors:{type:'array',items:color,minItems:3,maxItems:3},
   motions:{type:'array',items:motionClip}}}

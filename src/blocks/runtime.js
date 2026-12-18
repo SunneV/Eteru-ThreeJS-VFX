@@ -1,4 +1,4 @@
-// Runtime composition root for all 38 native VFX blocks.
+// Runtime composition root for all 40 native VFX blocks.
 import './index.js'
 import './combat.js'
 import './beams.js'
@@ -8,6 +8,7 @@ import './ground.js'
 import './atmosphere.js'
 import './prismatic.js'
 import './duel.js'
+import './cinematic.js'
 import {allBlocks,registerBlockRuntime} from '../core/blocks.js'
 import {BLOCK_CATALOG,BLOCK_IDS} from './catalog.js'
 

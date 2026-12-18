@@ -224,14 +224,33 @@ const BUILDERS={
     finial.position.set(0,0.02,1.63)
     finial.rotation.x=Math.PI*0.5
     g.add(finial)
+    // Flowing crimson cloth wind ribbon below crescent ferrule
+    const ribbonMat=new T.MeshStandardMaterial({color:0xd81c2e,emissive:0x4a0810,emissiveIntensity:0.25,roughness:0.55,side:T.DoubleSide})
+    const ribCurve=new T.CatmullRomCurve3([
+      new T.Vector3(0,0.01,1.3),
+      new T.Vector3(-0.04,-0.12,1.18),
+      new T.Vector3(0.05,-0.26,1.02),
+      new T.Vector3(-0.02,-0.38,0.88)
+    ])
+    const ribbon=new T.Mesh(new T.TubeGeometry(ribCurve,10,0.012,5,false),ribbonMat)
+    g.add(ribbon)
   },
-  crystal_staff(g){
-    const ironMat=new T.MeshStandardMaterial({color:0x323b4d,metalness:0.84,roughness:0.28})
-    const silverMat=new T.MeshStandardMaterial({color:0xc9d6ea,metalness:0.9,roughness:0.2})
-    const crystalMat=new T.MeshPhysicalMaterial({color:0x78f0ff,emissive:0x1cb5ff,emissiveIntensity:2.5,roughness:0.1,metalness:0.15,clearcoat:0.9})
+  crystal_staff(g,mats){
+    const isViolet=mats?.glow?.color?.getHexString?.()==='c070ff'
+    const ironMat=new T.MeshStandardMaterial({color:isViolet?0x3a261c:0x323b4d,metalness:isViolet?0.2:0.84,roughness:isViolet?0.68:0.28})
+    const silverMat=new T.MeshStandardMaterial({color:isViolet?0x7b4fc8:0xc9d6ea,metalness:isViolet?0.3:0.9,roughness:isViolet?0.5:0.2})
+    const crystalMat=new T.MeshPhysicalMaterial({color:isViolet?0xb89cff:0x78f0ff,emissive:isViolet?0x7250ff:0x1cb5ff,emissiveIntensity:2.3,roughness:0.1,metalness:0.15,clearcoat:0.9})
     addCylinder(g,0.019,0.013,1.56,12,ironMat,[0,0.02,0.56],[Math.PI*0.5,0,0])
     for(const zPos of [-0.22,0.22,0.95,1.34]){
       addCylinder(g,0.024,0.024,0.042,12,silverMat,[0,0.02,zPos],[Math.PI*0.5,0,0])
+    }
+    if(isViolet){
+      // Purple grip wrap + leather hanging strap matching Fern's wooden staff
+      addCylinder(g,0.023,0.023,0.24,10,silverMat,[0,0.02,0.06],[Math.PI*0.5,0,0])
+      const strap=new T.Mesh(new T.BoxGeometry(0.014,0.18,0.022),ironMat)
+      strap.position.set(0,-0.07,1.32)
+      strap.rotation.x=-0.35
+      g.add(strap)
     }
     // Ornate double silver scroll-ring head cradling the crystal
     const ringA=new T.Mesh(new T.TorusGeometry(0.105,0.012,8,20),silverMat)

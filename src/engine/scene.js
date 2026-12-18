@@ -28,7 +28,7 @@ export function createStage(canvas,initial) {
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   renderer.shadowMap.autoUpdate=false
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,95)
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,260)
   const direct=createDirector(camera)
   const controls=new OrbitControls(camera,canvas)
   controls.enablePan=false
@@ -84,10 +84,11 @@ export function createStage(canvas,initial) {
     dusk:[0xe18d60,0xa79486,0xff9a47,1.75,0xb0a6bc,0x82736f,.81],
     night:[0x162538,0x2d455e,0xaccaff,.48,0x97beee,0x343b5b,.58]
   }
-  function lighting(m){
+  function lighting(m,farScale=1){
     const [sky,haze,light,intensity,up,down,amb]=(cinematic?cinematicLight:poses)[m]
     scene.background=m==='none'?null:new T.Color(sky)
-    scene.fog=m==='none'?null:new T.Fog(haze,cinematic?12:14,cinematic?62:43)
+    const fogNear=(cinematic?12:14)*farScale,fogFar=(cinematic?62:43)*farScale
+    scene.fog=m==='none'?null:new T.Fog(haze,fogNear,fogFar)
     sun.color.set(light);sun.intensity=intensity
     hemi.color.set(up);hemi.groundColor.set(down);hemi.intensity=amb
     studio.visible=m==='studio'||m==='slate'
@@ -146,7 +147,10 @@ export function createStage(canvas,initial) {
     cinematic=isFilm(style)
     if(!world||prevStyle!==style)environment()
     if(doc.palette?.[1])glow.color.set(doc.palette[1])
-    if(mood!==settings.mood)lighting(settings.mood||'night')
+    const hallScale=Math.max(1,Number(doc.stage?.params?.hallScale??1))
+    const stageFog=doc.stage?.preset==='meadow-aqueduct'?2.4:(hallScale>1.2?Math.min(2.6,hallScale):1)
+    const fogScale=Math.max(1,Number(doc.stage?.params?.fogScale??stageFog))
+    if(mood!==settings.mood||fogScale>1)lighting(settings.mood||'night',fogScale)
     const show=Boolean(settings.platform)&&settings.mood!=='none'&&!doc?.stage
     world.setPlatform(show)
     if(dais.visible!==show){dais.visible=show;renderer.shadowMap.needsUpdate=true}
@@ -447,7 +451,52 @@ export function createStage(canvas,initial) {
   function pickShield(x,y,t){
     return direct(settings,sourceSeconds(settings,t),controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
   }
-  return {beginCapture,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,setPreviewActor,getPreviewBinding:()=>previewBinding,
+  const yieldFrame=()=>typeof requestAnimationFrame==='function'?new Promise(r=>requestAnimationFrame(()=>r())):Promise.resolve()
+  async function prewarm(onProgress){
+    if(!sceneDoc||typeof renderer.compile!=='function'){onProgress?.(1);return {compiled:0,ms:0}}
+    const t0=typeof performance!=='undefined'?performance.now():Date.now()
+    const saved=[]
+    sceneDoc.group.traverse(o=>{saved.push({o,v:o.visible,fc:o.frustumCulled})})
+    const savedLights=poolLights.map(l=>({l,v:l.visible,i:l.intensity}))
+    try{
+      onProgress?.(0.08)
+      const dur=Math.max(1,sceneDoc.duration||10)
+      const sampleCount=8
+      for(let sIdx=0;sIdx<sampleCount;sIdx++){
+        const ts=dur*(0.02+(sIdx/(sampleCount-1))*0.94)
+        sceneDoc.update(ts,[0,0])
+      }
+      onProgress?.(0.32)
+      await yieldFrame()
+
+      for(const rec of saved){rec.o.visible=true;rec.o.frustumCulled=false}
+      for(const pl of poolLights){pl.visible=true;pl.intensity=Math.max(0.5,pl.intensity)}
+      sceneDoc.group.updateMatrixWorld(true)
+      renderer.shadowMap.needsUpdate=true
+      renderer.compile(scene,camera)
+      onProgress?.(0.68)
+      await yieldFrame()
+
+      for(let i=0;i<2;i++){
+        if(film){
+          film.draw(scene,camera,0,settings,false,i===0?1:0,i===0?1:0,i===0?{impactInk:1}:{fadeBlack:0})
+        }else{
+          renderer.render(scene,camera)
+        }
+        onProgress?.(i===0?0.84:0.96)
+        await yieldFrame()
+      }
+    }finally{
+      for(const rec of saved){rec.o.visible=rec.v;rec.o.frustumCulled=rec.fc}
+      for(const sl of savedLights){sl.l.visible=sl.v;sl.l.intensity=sl.i}
+      sceneDoc.update(0,[0,0])
+      changed=true
+      onProgress?.(1)
+    }
+    const t1=typeof performance!=='undefined'?performance.now():Date.now()
+    return {compiled:renderer.info?.programs?.length??0,ms:Math.round(t1-t0)}
+  }
+  return {beginCapture,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>previewBinding,
     setDebugOverlay(ctrl){if(debugOverlay?.group)debugOverlay.group.removeFromParent();debugOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     setCookingOverlay(ctrl){if(cookingOverlay?.group)cookingOverlay.group.removeFromParent();cookingOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     getSceneInstance:()=>sceneDoc,getRendererInfo:()=>({render:renderer.info?.render,memory:renderer.info?.memory,programs:renderer.info?.programs?.length??0}),

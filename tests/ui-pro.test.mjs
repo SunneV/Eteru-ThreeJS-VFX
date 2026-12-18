@@ -198,11 +198,11 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
       })
     })
     const cap=await handlers.vfx_capabilities()
-    assert.equal(cap.data.counts.blocks,38)
+    assert.equal(cap.data.counts.blocks,40)
     assert.equal(cap.data.counts.actorSockets,13)
     assert.equal(cap.data.counts.weapons,11)
-    assert.equal(cap.data.counts.motionClips,28)
-    assert.equal(cap.data.counts.stages,3)
+    assert.equal(cap.data.counts.motionClips,31)
+    assert.equal(cap.data.counts.stages,4)
     assert.equal(cap.data.liveSync.sseEndpoint,'/__eteru_vfx/live')
     assert.equal(cap.data.liveSync.liveUrlParam,'?live=1')
 
@@ -252,11 +252,15 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Co
   Object.defineProperty(actorSel,'value',{value:'swordsman',configurable:true})
   actorSel.dispatchEvent(new window.Event('change',{bubbles:true}))
 
-  // Dedicated Scene Catalog modal (only Archmage Gothic Duel + 13 Acts)
+  // Dedicated 2-Pane Scene Catalog modal (Archmage Gothic Duel + Meadow Aqueduct Duel)
   click('[data-act="scenes"]')
   assert.ok(document.querySelector('.scCatalog'))
+  assert.equal(document.querySelectorAll('.scListCard').length,2)
   assert.equal(document.querySelectorAll('.scHeroCard').length,1)
   assert.equal(document.querySelectorAll('.scChapterCard').length,13)
+  click('[data-act="scSelect:meadow-aqueduct-duel"]')
+  assert.equal(document.querySelector('.scHeroBody h3')?.textContent?.trim(),'Meadow Aqueduct Duel')
+  assert.equal(document.querySelectorAll('.scChapterCard').length,12)
   click('[data-act="close"]')
 
   // Node Graph drawer + tab switch

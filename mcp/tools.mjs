@@ -73,7 +73,7 @@ export const tools=[
     description:'List export targets with engine versions, shader languages, output files and options.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_capabilities',title:'Studio & runtime capabilities',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'List all 38 native block IDs, 13 actor sockets, 11 weapons, 28 MotionClips, 3 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
+    description:'List all 40 native block IDs, 13 actor sockets, 11 weapons, 31 MotionClips, 4 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_storyboard_render',title:'Render labeled storyboard',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'Render a labeled horizontal or grid multi-timestamp PNG storyboard of any preset, composition, or scene using the editor renderer.',
@@ -95,7 +95,8 @@ const CANONICAL_BLOCKS=[
   'blk-ground-wave','blk-ground-crack','blk-crater-burst','blk-fracture-debris','blk-vortex-singularity',
   'blk-shockwave-ring','blk-aura-halo','blk-dust-shaft','blk-light-pulse','blk-post-cue',
   'blk-aurora-weave','blk-orbital-helix','blk-astral-bloom','blk-crystal-vein','blk-solar-lensing','blk-rune-shell',
-  'blk-homing-ribbons','blk-inferno-plume','blk-water-serpent','blk-twin-vortex'
+  'blk-homing-ribbons','blk-inferno-plume','blk-water-serpent','blk-twin-vortex',
+  'blk-cloud-parting-blast','blk-butterfly-flower'
 ]
 const CANONICAL_SOCKETS=[
   'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard','weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
@@ -109,9 +110,10 @@ const CANONICAL_CLIPS=[
   'dual_beam_clash_hold','stagger_knockback',
   'mage_standoff_breath','staff_thrust_fire','hex_shield_sprint','beam_duck_evade','vault_leap_ascend',
   'aerial_inferno_dive','water_serpent_summon','hover_aura_burst','orbit_chant_poise','aerial_glide_chase',
-  'singularity_palm_cast','twin_vortex_brace','ultimate_sun_charge','ultimate_cannon_charge'
+  'singularity_palm_cast','twin_vortex_brace','ultimate_sun_charge','ultimate_cannon_charge',
+  'sky_evade_leap','ambush_staff_point','dodge_roll_counter'
 ]
-const CANONICAL_STAGES=['dungeon-hall','training-arena','none']
+const CANONICAL_STAGES=['dungeon-hall','training-arena','meadow-aqueduct','none']
 
 const FONT_5X7={
   '0':[0x0e,0x11,0x13,0x15,0x19,0x11,0x0e],'1':[0x04,0x0c,0x04,0x04,0x04,0x04,0x0e],

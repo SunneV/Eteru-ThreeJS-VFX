@@ -43,7 +43,7 @@ import {createStage as createStagePreset} from '../stage/index.js'
 import {createCookingVfx} from '../engine/cookingVfx.js'
 import {createDebugGizmos} from '../engine/debugGizmos.js'
 import {SCENES,SCENE_BY_ID} from '../catalog/scenes.js'
-import {renderSceneCatalogHtml} from './sceneCatalog.js'
+import {createSceneCatalog} from './sceneCatalog.js'
 import {createNodeGraphDrawer} from './nodeGraph.js'
 import {createSequencer} from './sequencer.js'
 import {createDebugDrawer} from './debug.js'
@@ -63,7 +63,7 @@ const tech=['gem','LOD','Performance']
 const palettes=[['#ee3412','#ff9317','#fff6a1'],['#1259d2','#25c6ff','#deffff'],['#421896','#b556ff','#ffdbfc'],['#086151','#29df88','#fbffae'],['#af4335','#ff7196','#ffe8d9'],['#31343b','#9ca7b5','#fafaff']]
 // Saved fields of kinds with their own controls (volley arsenal keys).
 const kindKeys=allKinds().flatMap(d=>d.controls?.keys??[])
-const stateKey='eteru-threejs-vfx-v3', favKey='eteru-threejs-vfx-fav-v1'
+const stateKey='eteru-threejs-vfx-v3', favKey='eteru-threejs-vfx-fav-v1', sceneFavKey='eteru-threejs-vfx-scene-fav-v1'
 const sceneParams=['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence','hz','lod',...lookKeys,'looks','wind','direction','gusts','quality','mood','platform','style']
 function parseState(data){
   if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error('Unrecognized effect ID.')
@@ -97,8 +97,8 @@ function parseState(data){
 }
 const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 const persist=(key,data)=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}}
-let state={...defaultState(),repeat:true},fav=new Set()
-try{state=parseState(load(stateKey,state));fav=new Set(load(favKey,[]))}catch{}
+let state={...defaultState(),repeat:true},fav=new Set(),sceneFav=new Set()
+try{state=parseState(load(stateKey,state));fav=new Set(load(favKey,[]));sceneFav=new Set(load(sceneFavKey,[]))}catch{}
 let recent=load('eteru-threejs-vfx-recent',[])
 if(!Array.isArray(recent))recent=[]
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -212,14 +212,13 @@ function renderHud(){
     ib('help','help','About & shortcuts (?)','help')+ib('full',document.fullscreenElement?'exit':'full','Fullscreen (F)','','id="full"')+
     btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export')+'</div></div>'+
     '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
-      '<div class="proGroup"><label class="proLabel" for="actorPreview">Actor</label>'+
       '<select id="actorPreview" aria-label="Preview actor">'+
-        '<option value="off">Off</option><option value="auto">Auto (Bind)</option><option value="swordsman">Swordsman</option><option value="mage">Mage</option><option value="guard">Guard</option>'+
-      '</select></div>'+split+
-      btn('scenes',icon('layers')+'<span>Scenes</span>','Dedicated Scene Catalog (Shift+S)','','id="btnDemos"')+split+
-      btn('drawer:nodes','<span>Nodes</span><kbd>N</kbd>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
-      btn('nleMode','<span>NLE</span><kbd>T</kbd>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
-      btn('drawer:debug','<span>Debug</span><kbd>D</kbd>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
+        '<option value="off">Actor: Off</option><option value="auto">Actor: Auto</option><option value="swordsman">Actor: Sword</option><option value="mage">Actor: Mage</option><option value="guard">Actor: Guard</option>'+
+      '</select>'+split+
+      btn('scenes',icon('layers')+'<span>Scenes</span>','Choreography & Scene Catalog (Shift+S)','proScenesBtn','id="btnDemos"')+split+
+      btn('drawer:nodes','<span>Nodes</span>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
+      btn('nleMode','<span>NLE</span>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
+      btn('drawer:debug','<span>Debug</span>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
       btn('liveToggle','<i class="liveDotMini"></i><span>Live</span>','Live MCP Sync (Shift+L)','','id="btnLive" aria-pressed="false"')+
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
@@ -335,7 +334,7 @@ function collectDocKinds(node,out=new Set(['classic'])){
   for(const lk of node.links??[])if(lk.spawn?.effect)collectDocKinds(lk.spawn.effect,out)
   return out
 }
-async function openDocument(doc,{localLibrary}={}){
+async function openDocument(doc,{localLibrary,startSec=0}={}){
   const check=validateDocument(doc)
   if(!check.ok){toast('Invalid document: '+check.errors[0].path+' '+check.errors[0].message);return false}
   const loadRef=async ref=>{
@@ -365,11 +364,28 @@ async function openDocument(doc,{localLibrary}={}){
   state={...state,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
     duration:resolved.duration??6,loop:Boolean(resolved.loop),repeat:Boolean(resolved.loop),
     colors:resolved.palette??state.colors,viewMode:resolved.level==='scene'?'cinema':state.viewMode}
-  t=0;isPlaying=true
   stage.configureDoc?.(resolved,state)
   debugGizmos.setDocument(resolved,schedule,state)
   sequencer.setData({doc:currentDoc,schedule,state,duration:lengthOf()})
   if(resolved.level==='scene'||resolved.level==='composition')timeline.setNle(true)
+
+  const wantsPrewarm=resolved.level==='scene'&&stage?.prewarm&&typeof stage.getRendererInfo==='function'
+  if(wantsPrewarm){
+    isPlaying=false
+    const loader=$('#loader')
+    if(loader){
+      loader.hidden=false
+      loader.innerHTML='<i></i><b>'+esc(resolved.name||'Scene')+'</b><span>Buffering shaders & GPU effects…</span><progress id="prewarmBar" max="100" value="8"></progress>'
+    }
+    await stage.prewarm(pct=>{
+      const bar=$('#prewarmBar')
+      if(bar)bar.value=Math.max(5,Math.min(100,Math.round(pct*100)))
+    })
+    if(loader)loader.hidden=true
+  }
+
+  t=startSec>0?Math.min(lengthOf()-.000015,startSec):0
+  isPlaying=true;now=0
   stage.invalidate?.()
   syncHud();renderPanel()
   nodeGraph.refresh();debugDrawer.refresh()
@@ -763,9 +779,20 @@ async function fullscreen(){
   }catch{toast('Fullscreen mode is unavailable in this view.')}
 }
 document.addEventListener('fullscreenchange',()=>$('#full').innerHTML=icon(document.fullscreenElement?'exit':'full'))
+const sceneCatalog=createSceneCatalog({
+  dialog,
+  showModal,
+  esc,
+  getFavorites:()=>sceneFav,
+  onToggleFavorite:id=>{
+    if(!SCENE_BY_ID[id])return
+    if(sceneFav.has(id))sceneFav.delete(id);else sceneFav.add(id)
+    persist(sceneFavKey,[...sceneFav])
+  }
+})
 function openSceneCatalog(){
   closePop()
-  showModal('scenes','Scene Catalog','layers',renderSceneCatalogHtml())
+  sceneCatalog.open()
 }
 function shareCurrentDoc(){
   const doc=currentDoc?.raw??toDoc(state,{key:packKeyOf(byId.get(state.id))+':'+slug(state.short)})
@@ -815,14 +842,13 @@ async function playCatalogScene(sceneId,startSec=0,toolAction=null){
     soloContext=null
     closeModal()
     const alreadyOpen=currentDoc?.resolved?.level==='scene'&&currentDoc.raw?.name===entry.name
+    const seekAt=Number(startSec)||0
     if(!alreadyOpen){
       const res=await fetch('./'+entry.file,{cache:'no-store'})
       if(!res.ok)throw Error('HTTP '+res.status)
       const doc=await res.json()
-      await openDocument(doc)
-    }
-    const seekAt=Number(startSec)||0
-    if(seekAt>0){
+      await openDocument(doc,{startSec:seekAt})
+    }else if(seekAt>0){
       t=Math.min(lengthOf()-.000015,seekAt)
       stage.invalidate();syncHud()
     }
@@ -849,6 +875,7 @@ function handle(action){
     case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'nleMode':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
       timeline.action(a);stage.invalidate();syncStudioBar();break
     case 'scenes':case 'demos':openSceneCatalog();break
+    case 'scCat':case 'scSelect':case 'scFav':case 'scReset':sceneCatalog.action(a,k);break
     case 'playScene':playCatalogScene(k,Number(v||0));break
     case 'sceneTool':playCatalogScene(k,0,v);break
     case 'shareDoc':closeModal();closePop();shareCurrentDoc();break

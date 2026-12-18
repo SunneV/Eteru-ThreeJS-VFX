@@ -2,6 +2,18 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.6] - 2026-12-18 (Meadow Aqueduct Duel, Zero-Lag Prewarm & 2-Pane Choreography Catalog)
+
+### Added
+- **Meadow Aqueduct Duel (`scenes/meadow-aqueduct-duel.scene.json`)**: Full `62.4s` 12-Act / 29-beat choreography (`Aw_oCuXGMLYwnisp.mp4`) featuring `ivory_mage` (`archmage_ivory` w/ red earrings, crimson shoulder gems, striped tunic, brown boots, ribboned `crescent_staff`) vs `dusk_mage` (`archmage_dusk` w/ white butterfly hairclip, cream jabot, violet grip-wrapped `crystal_staff`).
+- **`meadow-aqueduct` Stage (`src/stage/meadowAqueduct.js`)**: `160m` sunset flower meadow, snowy alpine ridges, 4-phase Color Script (`skyShiftAt`, `scorchAt`, `fullBlastAt`, `cloudPartAt`, `ashAt`), 2-stage 7-arch demolition, falling `parkour_boulder`, stationary floating aftermath boulders, and `stage.flower` finale outcrop (`4` stages total).
+- **2 Cinematic Blocks (`src/blocks/cinematic.js`) & 3 Motion Clips (`src/actors/clips.js`)**: `blk-cloud-parting-blast` (thermal dome, violet lightning arcs, Wilson ring, analytical cloud-sea parting) and `blk-butterfly-flower` (violet blossom + luminous veined white butterfly landing), bringing totals to **40 native blocks**, **31 MotionClips**, and **7 actor styles**.
+- **2-Pane Choreography Catalog & Compact HUD**: Sidebar category browser, stage filter, favorites, search & sort (`src/catalog/scenes.js`, `src/ui/sceneCatalog.js`), bottom-docked 30px `#studioProBar` pill above `#score` (`styles/studioPro.css`), and upfront WebGL shader/buffer `prewarm()` (`src/engine/scene.js`).
+
+### Fixed & Upgraded
+- Upgraded `archmage-gothic-duel.scene.json` with `hallScale: 2.5` Moonlit Cathedral and flagship `key:*` pack layers, and fixed catalog preset palette preservation in `src/core/compose.js`.
+- Fixed petal vertex clamping in `blk-butterfly-flower` (`NaN` prevention), large outdoor `fogScale` handling, and dark-theme card heading contrast (`var(--ink)` on `.scHeroBody h3`).
+
 ## [2026.12.5] - 2026-12-18 (`vfx-100k`, Dedicated Scene Catalog & Archmage Duel 1:1)
 
 ### Added
