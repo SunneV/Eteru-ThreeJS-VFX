@@ -1,0 +1,547 @@
+// Lightweight metadata catalog for all 28 native VFX blocks (step 8).
+// Pure JS data only: zero Three.js, shader, or geometry imports so catalog,
+// schema, validation, and UI can inspect blocks without loading runtimes.
+
+const stdBudgets=(draws0=3,verts0=4000,inst0=64)=>Object.freeze({
+  lod0:{draws:draws0,verts:verts0,instances:inst0},
+  lod1:{draws:draws0,verts:Math.round(verts0*0.65),instances:Math.round(inst0*0.7)},
+  lod2:{draws:Math.max(1,draws0-1),verts:Math.round(verts0*0.35),instances:Math.round(inst0*0.4)},
+  lod3:{draws:1,verts:Math.round(verts0*0.18),instances:Math.round(inst0*0.2)}
+})
+
+const num=(def,min,max,label,description)=>({type:'number',default:def,minimum:min,maximum:max,label,description})
+const int=(def,min,max,label,description)=>({type:'integer',default:def,minimum:min,maximum:max,label,description})
+const bool=(def,label,description)=>({type:'boolean',default:def,label,description})
+const str=(def,label,description)=>({type:'string',default:def,label,description})
+const en=(def,values,label,description)=>({type:'string',default:def,enum:values,label,description})
+
+const RAW_BLOCKS=[
+  // --- COMBAT (4) ---
+  {
+    id:'blk-ribbon-slash',
+    name:'Ribbon Slash',
+    description:'Swept 3D weapon blade ribbon hugging live weapon anchors with fiery gradient and trailing sparks.',
+    type:'slash',role:'attack',archetype:'slash-blade',element:'Fire',scale:'medium',playback:'once',duration:1.1,
+    params:{
+      from:str('','From Anchor','Base anchor ref (e.g. hero.weapon_base) sampled over trailSpan.'),
+      to:str('','To Anchor','Tip anchor ref (e.g. hero.weapon_tip) sampled over trailSpan.'),
+      trailSpan:num(0.24,0.04,0.6,'Trail Span','Seconds of motion history swept into the ribbon.'),
+      radius:num(2.1,0.5,6.0,'Radius','Fallback swing arc radius when anchors are absent.'),
+      arcAngle:num(165,30,330,'Arc Angle','Sweep angle in degrees for standalone swing.'),
+      tilt:num(18,-90,90,'Tilt','Blade plane tilt angle in degrees.'),
+      width:num(0.62,0.1,2.0,'Blade Width','Ribbon blade width in metres.'),
+      intensity:num(1.6,0.2,4.0,'Intensity','Emissive glow multiplier.'),
+      sparkCount:int(32,0,120,'Spark Count','Trailing spark embers along the cut.')
+    },
+    anchors:{origin:[0,1.2,0],muzzle:[0,1.2,0],impact:[1.5,1.2,0.5]},
+    events:[{at:0.45,type:'cut',power:0.85,span:0.22}],
+    actions:['start','stop','fade','cut'],
+    budgets:stdBudgets(2,3200,48)
+  },
+  {
+    id:'blk-crescent-wave',
+    name:'Crescent Wave',
+    description:'Supersonic flying crescent energy blade with razor rim and ember wake.',
+    type:'slash',role:'attack',archetype:'slash-blade',element:'Arcane',scale:'medium',playback:'once',duration:1.4,
+    params:{
+      radius:num(1.6,0.4,5.0,'Radius','Crescent span radius in metres.'),
+      thickness:num(0.48,0.1,1.5,'Thickness','Chord depth of the crescent blade.'),
+      travel:num(5.5,0,16.0,'Travel Distance','Forward flight distance in metres.'),
+      tilt:num(22,-90,90,'Tilt','Roll angle of the crescent blade in degrees.'),
+      speed:num(1.2,0.2,4.0,'Speed','Flight speed multiplier.'),
+      intensity:num(1.7,0.2,4.0,'Intensity','Emissive brightness multiplier.')
+    },
+    anchors:{origin:[0,1.2,-2.0],target:[0,1.2,3.5],impact:[0,1.2,3.5]},
+    events:[{at:0.35,type:'cut',power:0.8,span:0.2},{at:0.82,type:'impact',power:0.7,span:0.25}],
+    actions:['start','stop','fade','launch'],
+    budgets:stdBudgets(3,2800,40)
+  },
+  {
+    id:'blk-motion-trail',
+    name:'Motion Trail',
+    description:'Multi-ribbon dash and body trail sampling live anchor paths or procedural slipstream.',
+    type:'trail',role:'movement',archetype:'aura-trail',element:'Air',scale:'medium',playback:'loop',duration:2.0,
+    params:{
+      from:str('','From Anchor','Primary anchor ref sampled via ctx.anchors.sample.'),
+      to:str('','To Anchor','Secondary anchor ref for ribbon width.'),
+      trailSpan:num(0.35,0.08,0.8,'Trail Span','History duration in seconds.'),
+      ribbonCount:int(3,1,5,'Ribbon Count','Number of layered slipstream ribbons.'),
+      width:num(0.38,0.05,1.5,'Ribbon Width','Cross-section width in metres.'),
+      spread:num(0.35,0,1.5,'Spread','Radial offset between secondary ribbons.'),
+      intensity:num(1.3,0.2,3.0,'Intensity','Trail luminance multiplier.')
+    },
+    anchors:{origin:[0,1.2,0],muzzle:[0,1.2,0]},
+    events:[],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(5,3600,1)
+  },
+  {
+    id:'blk-impact-flash',
+    name:'Impact Flash',
+    description:'Anisotropic star flare with expanding pressure shell, spark burst, and dynamic point light.',
+    type:'impact',role:'attack',archetype:'burst-explosion',element:'Light',scale:'medium',playback:'once',duration:0.85,
+    params:{
+      size:num(1.4,0.3,5.0,'Size','Overall burst radius scale.'),
+      rays:int(8,4,16,'Star Rays','Number of anisotropic diffraction rays.'),
+      flashPower:num(2.2,0.2,5.0,'Flash Power','Peak core flare brightness.'),
+      sparkCount:int(36,8,96,'Spark Count','Radial needle sparks.'),
+      lightIntensity:num(6.0,0,12.0,'Light Intensity','Peak dynamic light emitted via ctx.emitLight.')
+    },
+    anchors:{origin:[0,1.2,0],impact:[0,1.2,0]},
+    events:[{at:0.08,type:'impact',power:1.0,span:0.3}],
+    actions:['start','stop','fade','impact'],
+    budgets:stdBudgets(3,1800,48)
+  },
+
+  // --- BEAMS (4) ---
+  {
+    id:'blk-beam-tube',
+    name:'Beam Tube',
+    description:'Hyper-core energy lance wrapped in spiraling helices, muzzle seal, and target flare.',
+    type:'beam',role:'attack',archetype:'beam-ray',element:'Light',scale:'epic',playback:'once',duration:2.6,
+    params:{
+      from:str('','From Anchor','Optional muzzle anchor ref.'),
+      to:str('','To Anchor','Optional target anchor ref.'),
+      length:num(7.5,1.0,24.0,'Length','Beam length when anchors are absent.'),
+      radius:num(0.42,0.08,2.0,'Core Radius','Beam core radius in metres.'),
+      helixCount:int(2,0,4,'Helix Count','Spiraling outer energy helices.'),
+      yaw:num(68,-180,180,'Yaw','Horizontal aim angle in degrees.'),
+      pitch:num(0,-85,85,'Pitch','Vertical elevation angle in degrees.'),
+      intensity:num(2.0,0.2,5.0,'Intensity','Beam energy radiance.')
+    },
+    anchors:{origin:[0,1.2,-3.2],muzzle:[0,1.2,-3.2],target:[0,1.2,3.8],impact:[0,1.2,3.8]},
+    events:[{at:0.15,type:'phase:Fire',power:0.9,span:0.2},{at:0.22,type:'impact',power:1.0,span:0.65}],
+    actions:['start','stop','fade','fire'],
+    budgets:stdBudgets(6,6400,32)
+  },
+  {
+    id:'blk-beam-clash',
+    name:'Beam Clash',
+    description:'Opposing dual beams locked in a struggle sphere with shockwave disc and climax whiteout.',
+    type:'beam',role:'attack',archetype:'beam-ray',element:'Arcane',scale:'epic',playback:'once',duration:3.0,
+    params:{
+      clashRatio:num(0.5,0.0,1.0,'Clash Ratio','Normalized position of clash sphere between beams.'),
+      span:num(7.0,2.0,16.0,'Total Span','Distance between opposing beam muzzles.'),
+      beamRadius:num(0.36,0.1,1.5,'Beam Radius','Radius of each opposing beam.'),
+      sphereRadius:num(1.05,0.3,3.0,'Clash Radius','Turbulent struggle sphere radius.'),
+      whiteoutPeak:num(0.35,0,1.0,'Whiteout Peak','Peak post-processing whiteout at climax.'),
+      bloomPeak:num(2.2,0,4.0,'Bloom Spike','Peak bloom spike emitted at climax.'),
+      intensity:num(2.0,0.3,4.0,'Intensity','Overall plasma brightness.')
+    },
+    anchors:{origin:[0,1.2,0],muzzle:[-3.5,1.2,0],target:[3.5,1.2,0],impact:[0,1.2,0]},
+    events:[{at:0.1,type:'contact',power:0.9,span:0.7},{at:0.78,type:'blast',power:1.2,span:0.35}],
+    actions:['start','stop','fade','impact'],
+    budgets:stdBudgets(6,5200,48)
+  },
+  {
+    id:'blk-arc-lightning',
+    name:'Arc Lightning',
+    description:'Deterministic branching jagged lightning bolts with ionization aura and strobe light.',
+    type:'lightning',role:'attack',archetype:'lightning-arc',element:'Lightning',scale:'medium',playback:'once',duration:1.4,
+    params:{
+      from:str('','From Anchor','Optional start anchor ref.'),
+      to:str('','To Anchor','Optional strike anchor ref.'),
+      length:num(5.5,1.0,16.0,'Length','Bolt span when anchors are absent.'),
+      branches:int(6,0,12,'Branches','Secondary forked lightning branches.'),
+      jaggedness:num(0.42,0.05,1.5,'Jaggedness','Lateral kink displacement amplitude.'),
+      width:num(0.22,0.05,1.0,'Stroke Width','Bolt ribbon half-width.'),
+      flickerHz:num(14,2,30,'Flicker Hz','Discrete deterministic re-arc rate.'),
+      intensity:num(2.2,0.3,5.0,'Intensity','Electric arc emission.')
+    },
+    anchors:{origin:[0,2.6,0],muzzle:[0,2.6,0],impact:[0,0.1,0]},
+    events:[{at:0.15,type:'contact',power:0.9,span:0.45}],
+    actions:['start','stop','fade','strike'],
+    budgets:stdBudgets(3,4800,32)
+  },
+  {
+    id:'blk-charge-orb',
+    name:'Charge Orb',
+    description:'Condensing magic core drawing spiraling intake filaments through concentric casting rings.',
+    type:'aura',role:'support',archetype:'rune-seal',element:'Arcane',scale:'medium',playback:'once',duration:2.2,
+    params:{
+      radius:num(0.68,0.2,2.5,'Core Radius','Condensed orb radius at full charge.'),
+      filamentCount:int(22,6,48,'Filaments','Spiraling intake energy ribbons.'),
+      ringCount:int(3,1,4,'Rune Rings','Concentric rotating condensation rings.'),
+      condensePower:num(1.5,0.3,3.0,'Condense Power','Inward compression and glow curve.'),
+      intensity:num(1.8,0.3,4.0,'Intensity','Core radiance multiplier.')
+    },
+    anchors:{origin:[0,1.3,0],muzzle:[0,1.3,0]},
+    events:[{at:0.85,type:'phase:Charged',power:1.0,span:0.2}],
+    actions:['start','stop','fade','charge'],
+    budgets:stdBudgets(5,4200,36)
+  },
+
+  // --- BARRIERS (4) ---
+  {
+    id:'blk-hex-barrier',
+    name:'Hex Barrier',
+    description:'Faceted hexagonal energy dome or wall that ripples under impact stress and fractures on breach.',
+    type:'barrier',role:'defense',archetype:'shield-barrier',element:'Arcane',scale:'medium',playback:'once',duration:2.8,
+    params:{
+      shape:en('dome',['dome','wall'],'Shape','Hexagonal dome hemisphere or curved wall.'),
+      radius:num(1.85,0.6,5.0,'Radius','Barrier radius in metres.'),
+      stress:num(0.35,0,1.0,'Impact Stress','Impact ripple and crack intensity 0..1.'),
+      breach:bool(false,'Breach','Shatter and open the barrier at breachAt.'),
+      breachAt:num(0.65,0.1,0.95,'Breach Time','Normalized time when breach fracture occurs.'),
+      hexScale:num(7.5,2.0,16.0,'Hex Density','Honeycomb lattice tiling frequency.'),
+      intensity:num(1.5,0.3,4.0,'Intensity','Fresnel and lattice brightness.')
+    },
+    anchors:{origin:[0,0,0],impact:[0,1.25,1.4],ground:[0,0,0]},
+    events:[{at:0.35,type:'contact',power:0.7,span:0.3},{at:0.65,type:'break',power:1.0,span:0.35}],
+    actions:['start','stop','fade','raise','impact','break','still','powered'],
+    budgets:stdBudgets(2,3600,1)
+  },
+  {
+    id:'blk-runic-ring',
+    name:'Runic Ring',
+    description:'Stacked counter-rotating magic circles etched with procedural glyphs and radial sigils.',
+    type:'seal',role:'support',archetype:'rune-seal',element:'Light',scale:'medium',playback:'loop',duration:3.5,
+    params:{
+      radius:num(1.8,0.4,6.0,'Radius','Outer magic circle radius.'),
+      stackCount:int(3,1,6,'Stack Count','Number of stacked casting rings.'),
+      stackSpacing:num(0.42,0.1,1.5,'Stack Spacing','Vertical spacing between stacked rings.'),
+      spinSpeed:num(0.85,-3.0,3.0,'Spin Speed','Angular speed multiplier.'),
+      glyphDensity:int(12,4,24,'Glyph Density','Radial sigil subdivisions around each ring.'),
+      tiltX:num(0,-90,90,'Tilt X','Pitch tilt in degrees (0 = horizontal floor).'),
+      intensity:num(1.6,0.3,4.0,'Intensity','Sigil luminance multiplier.')
+    },
+    anchors:{origin:[0,0.05,0],muzzle:[0,0.8,0]},
+    events:[{at:0.1,type:'phase:Cast',power:0.6,span:0.8}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(6,384,1)
+  },
+  {
+    id:'blk-water-barrier',
+    name:'Water Barrier',
+    description:'Swirling translucent dome of liquid runes with animated caustics and orbiting droplets.',
+    type:'barrier',role:'defense',archetype:'water-fluid',element:'Water',scale:'medium',playback:'loop',duration:3.2,
+    params:{
+      radius:num(1.7,0.6,4.5,'Radius','Liquid barrier radius in metres.'),
+      flowSpeed:num(1.2,0.2,3.0,'Flow Speed','Caustic swirl speed.'),
+      causticScale:num(4.5,1.0,10.0,'Caustic Scale','Surface caustic frequency.'),
+      dropletCount:int(36,8,80,'Droplets','Orbiting water droplet sheen particles.'),
+      intensity:num(1.4,0.3,3.0,'Intensity','Caustic and rim brightness.')
+    },
+    anchors:{origin:[0,0,0],impact:[0,1.2,1.3]},
+    events:[{at:0.3,type:'splash',power:0.6,span:0.4}],
+    actions:['start','stop','fade','raise','impact','still'],
+    budgets:stdBudgets(3,3400,48)
+  },
+  {
+    id:'blk-portal-gate',
+    name:'Portal Gate',
+    description:'Swirling dimensional vortex aperture framed by an outer carved rune torus and edge sparks.',
+    type:'portal',role:'movement',archetype:'vortex-gravity',element:'Void',scale:'epic',playback:'loop',duration:4.0,
+    params:{
+      radius:num(1.85,0.6,5.0,'Radius','Portal gate radius in metres.'),
+      swirlSpeed:num(1.35,0.2,4.0,'Swirl Speed','Vortex angular velocity.'),
+      ringThickness:num(0.22,0.05,0.6,'Rim Thickness','Outer carved torus thickness.'),
+      aperture:num(0.85,0.1,1.0,'Aperture','Openness fraction of the portal disc.'),
+      intensity:num(1.7,0.3,4.0,'Intensity','Event-horizon radiance.')
+    },
+    anchors:{origin:[0,1.6,0],muzzle:[0,1.6,0]},
+    events:[{at:0.15,type:'phase:Open',power:0.8,span:0.7}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(3,3200,40)
+  },
+
+  // --- ELEMENTS (6) ---
+  {
+    id:'blk-spark-burst',
+    name:'Spark Burst',
+    description:'High-velocity radial or directional hot sparks with ballistic arcs and floor bounce.',
+    type:'impact',role:'attack',archetype:'burst-explosion',element:'Fire',scale:'medium',playback:'once',duration:1.3,
+    params:{
+      count:int(84,16,240,'Count','Number of spark streaks.'),
+      speed:num(6.5,1.0,16.0,'Speed','Initial ejection speed (m/s).'),
+      spread:num(2.4,0.1,3.14,'Cone Spread','Half-angle spread in radians.'),
+      gravity:num(7.5,0,20.0,'Gravity','Downward acceleration (m/s^2).'),
+      drag:num(0.8,0,3.0,'Air Drag','Exponential velocity damping.'),
+      sparkSize:num(0.22,0.05,0.8,'Spark Size','Length scale of each streak.'),
+      intensity:num(1.9,0.3,4.0,'Intensity','Emissive heat multiplier.')
+    },
+    anchors:{origin:[0,1.2,0],impact:[0,1.2,0]},
+    events:[{at:0.05,type:'blast',power:0.8,span:0.25}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(1,1000,128)
+  },
+  {
+    id:'blk-ember-stream',
+    name:'Ember Stream',
+    description:'Buoyant rising swirling embers bending smoothly under local wind fields.',
+    type:'fire',role:'ambient',archetype:'fire-plume',element:'Fire',scale:'medium',playback:'loop',duration:3.5,
+    params:{
+      count:int(72,12,200,'Count','Number of drifting embers.'),
+      riseSpeed:num(2.1,0.4,6.0,'Rise Speed','Upward buoyancy speed (m/s).'),
+      radius:num(1.3,0.2,4.0,'Radius','Base emission radius.'),
+      height:num(3.6,1.0,8.0,'Column Height','Vertical travel span.'),
+      swirl:num(1.3,0,4.0,'Swirl','Helical turbulence amplitude.'),
+      emberSize:num(0.14,0.03,0.4,'Ember Size','Quad size in metres.'),
+      intensity:num(1.6,0.3,3.0,'Intensity','Emissive glow multiplier.')
+    },
+    anchors:{origin:[0,0,0]},
+    events:[],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(1,800,100)
+  },
+  {
+    id:'blk-fire-stream',
+    name:'Fire Stream',
+    description:'Volumetric conical flame jet built from crossed multi-sheet combustion ribbons.',
+    type:'fire',role:'attack',archetype:'fire-plume',element:'Fire',scale:'medium',playback:'once',duration:2.0,
+    params:{
+      length:num(4.8,1.0,12.0,'Length','Flame stream reach in metres.'),
+      coneAngle:num(22,5,60,'Cone Angle','Expansion half-angle in degrees.'),
+      turbulence:num(1.2,0.1,3.0,'Turbulence','FBM flame curl amplitude.'),
+      sheetCount:int(4,2,8,'Sheet Count','Crossed volumetric ribbon sheets.'),
+      intensity:num(1.9,0.3,4.0,'Intensity','Combustion brightness.')
+    },
+    anchors:{origin:[0,1.2,-1.8],muzzle:[0,1.2,-1.8],target:[0,1.2,3.0]},
+    events:[{at:0.25,type:'contact',power:0.85,span:0.55}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(2,2400,32)
+  },
+  {
+    id:'blk-volume-plume',
+    name:'Volume Plume',
+    description:'Billowing expanding smoke and dust clouds with dark soot core and sunlit rim.',
+    type:'smoke',role:'ambient',archetype:'fire-plume',element:'Fire',scale:'medium',playback:'once',duration:2.8,
+    params:{
+      puffCount:int(22,6,48,'Puff Count','Number of volumetric cloud puffs.'),
+      radius:num(1.5,0.4,4.0,'Spread Radius','Lateral plume expansion.'),
+      rise:num(2.6,0.5,6.0,'Rise Height','Vertical plume ascent.'),
+      rimGlow:num(0.85,0,2.0,'Rim Glow','Internal fire/sun rim scattering.'),
+      density:num(1.0,0.2,2.0,'Opacity','Smoke puff opacity multiplier.')
+    },
+    anchors:{origin:[0,0.2,0]},
+    events:[{at:0.1,type:'blast',power:0.6,span:0.35}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(1,600,48)
+  },
+  {
+    id:'blk-water-splash',
+    name:'Water Splash',
+    description:'Erupting sculpted fluid crown with surface foam ripple and ballistic spray mist.',
+    type:'splash',role:'feedback',archetype:'water-fluid',element:'Water',scale:'medium',playback:'once',duration:1.5,
+    params:{
+      radius:num(1.5,0.4,4.0,'Radius','Splash crown radius.'),
+      height:num(2.1,0.5,5.0,'Crown Height','Peak splash eruption height.'),
+      dropletCount:int(64,16,160,'Spray Count','Ballistic water droplets.'),
+      crownLobes:int(9,5,16,'Crown Lobes','Fluid crown wave peaks.'),
+      intensity:num(1.5,0.3,3.0,'Intensity','Foam and specular sheen.')
+    },
+    anchors:{origin:[0,0,0],ground:[0,0,0]},
+    events:[{at:0.18,type:'splash',power:0.85,span:0.35}],
+    actions:['start','stop','fade','splash'],
+    budgets:stdBudgets(3,2800,80)
+  },
+  {
+    id:'blk-ice-ribbons',
+    name:'Ice Ribbons',
+    description:'Faceted crystalline glacier ribbons and frozen prism spears thrusting along a path.',
+    type:'ice',role:'attack',archetype:'debris-fracture',element:'Ice',scale:'medium',playback:'once',duration:1.8,
+    params:{
+      ribbonCount:int(4,2,10,'Ribbon Count','Helical faceted ice ribbons.'),
+      spearCount:int(10,4,24,'Spear Count','Crystalline frozen prism spears.'),
+      length:num(4.5,1.0,10.0,'Length','Forward crystal thrust reach.'),
+      radius:num(1.1,0.3,3.0,'Radius','Helical spread radius.'),
+      intensity:num(1.6,0.3,4.0,'Intensity','Specular frost radiance.')
+    },
+    anchors:{origin:[0,1.0,-1.8],target:[0,1.0,2.7],impact:[0,1.0,2.7]},
+    events:[{at:0.4,type:'impact',power:0.9,span:0.3}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(2,3200,24)
+  },
+
+  // --- GROUND (4) ---
+  {
+    id:'blk-ground-wave',
+    name:'Ground Wave',
+    description:'Radial creeping fire or frost shockwave carpet hugging the floor plane.',
+    type:'shockwave',role:'attack',archetype:'shockwave-ground',element:'Fire',scale:'epic',playback:'once',duration:1.8,
+    params:{
+      maxRadius:num(4.6,1.0,12.0,'Max Radius','Maximum floor wave expansion.'),
+      bandWidth:num(0.75,0.1,2.0,'Band Width','Thickness of the advancing front.'),
+      height:num(0.32,0,1.2,'Crest Height','Vertical lift of the leading wave crest.'),
+      lobes:int(6,0,12,'Radial Lobes','Organic perimeter wave lobes.'),
+      intensity:num(1.8,0.3,4.0,'Intensity','Floor wave glow.')
+    },
+    anchors:{origin:[0,0.04,0],ground:[0,0,0]},
+    events:[{at:0.35,type:'wave',power:0.9,span:0.45}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(2,2400,1)
+  },
+  {
+    id:'blk-ground-crack',
+    name:'Ground Crack',
+    description:'Branching glowing magma or mana fissures etching outward across the ground surface.',
+    type:'ground-mark',role:'feedback',archetype:'shockwave-ground',element:'Earth',scale:'medium',playback:'once',duration:2.6,
+    params:{
+      radius:num(3.2,0.8,8.0,'Radius','Fissure reach across the ground.'),
+      branches:int(6,3,12,'Branches','Primary radiating fracture fissures.'),
+      crackWidth:num(0.18,0.05,0.6,'Crack Width','Fissure width in metres.'),
+      glowHeat:num(1.9,0.2,4.0,'Glow Heat','Inner molten fissure luminance.'),
+      fadeTail:bool(true,'Fade Out','Fade fissures out at end of duration.')
+    },
+    anchors:{origin:[0,0.04,0],ground:[0,0,0],impact:[0,0.04,0]},
+    events:[{at:0.12,type:'quake',power:0.85,span:0.35}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(2,2200,1)
+  },
+  {
+    id:'blk-crater-burst',
+    name:'Crater Burst',
+    description:'Upward erupting plasma-rock blast with scorched crater rim decal and flying debris.',
+    type:'explosion',role:'attack',archetype:'burst-explosion',element:'Earth',scale:'epic',playback:'once',duration:2.0,
+    params:{
+      radius:num(2.4,0.6,6.0,'Crater Radius','Floor crater and blast radius.'),
+      blastHeight:num(3.8,1.0,10.0,'Blast Height','Vertical plume eruption height.'),
+      rockCount:int(18,6,48,'Rock Count','Ejected tumbling crater slabs.'),
+      intensity:num(1.8,0.3,4.0,'Intensity','Core blast emission.')
+    },
+    anchors:{origin:[0,0,0],ground:[0,0,0],impact:[0,0.5,0]},
+    events:[{at:0.1,type:'quake',power:1.0,span:0.3},{at:0.14,type:'blast',power:1.0,span:0.35}],
+    actions:['start','stop','fade','impact'],
+    budgets:stdBudgets(4,3400,48)
+  },
+  {
+    id:'blk-fracture-debris',
+    name:'Fracture Debris',
+    description:'Tumbling 3D stone and crystal shards driven by analytic gravity and optional vortex fields.',
+    type:'debris',role:'ambient',archetype:'debris-fracture',element:'Earth',scale:'medium',playback:'once',duration:2.6,
+    params:{
+      count:int(32,8,96,'Shard Count','Number of 3D rock/crystal shards.'),
+      radius:num(2.0,0.5,6.0,'Spawn Radius','Initial dispersion radius.'),
+      blastSpeed:num(4.8,0,12.0,'Blast Speed','Initial outward/upward impulse.'),
+      levitate:num(0.35,0,1.0,'Levitate Blend','Fraction of shards caught in vortex orbit.'),
+      shardSize:num(0.22,0.06,0.6,'Shard Size','Scale of faceted shards.'),
+      spinRate:num(4.5,0,12.0,'Spin Rate','Angular tumble rate (rad/s).')
+    },
+    anchors:{origin:[0,0.6,0],ground:[0,0,0]},
+    events:[{at:0.08,type:'quake',power:0.7,span:0.3}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(1,1600,64)
+  },
+
+  // --- ATMOSPHERE (6) ---
+  {
+    id:'blk-vortex-singularity',
+    name:'Vortex Singularity',
+    description:'Dark gravitational black-hole sphere with lensing accretion halo and inward spiraling wisps.',
+    type:'rift',role:'attack',archetype:'vortex-gravity',element:'Void',scale:'epic',playback:'once',duration:3.2,
+    params:{
+      coreRadius:num(0.62,0.2,2.0,'Core Radius','Event horizon dark sphere radius.'),
+      haloRadius:num(2.35,0.6,6.0,'Halo Radius','Lensing accretion disc radius.'),
+      wispCount:int(48,12,120,'Wisp Count','Inward spiraling debris wisps.'),
+      swirlSpeed:num(2.1,0.5,5.0,'Swirl Speed','Accretion rotation speed.'),
+      postStrength:num(0.45,0,1.0,'Post Strength','Bloom/exposure spike emitted via emitPost.'),
+      intensity:num(1.8,0.3,4.0,'Intensity','Accretion ring brightness.')
+    },
+    anchors:{origin:[0,1.4,0],impact:[0,1.4,0]},
+    events:[{at:0.25,type:'phase:Pull',power:0.85,span:0.5},{at:0.82,type:'blast',power:1.0,span:0.25}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(3,3200,64)
+  },
+  {
+    id:'blk-shockwave-ring',
+    name:'Shockwave Ring',
+    description:'Crisp supersonic blast torus and refraction ring expanding rapidly from impact.',
+    type:'shockwave',role:'attack',archetype:'shockwave-ground',element:'Air',scale:'medium',playback:'once',duration:1.1,
+    params:{
+      maxRadius:num(3.6,0.8,10.0,'Max Radius','Maximum ring expansion radius.'),
+      tubeRadius:num(0.14,0.03,0.6,'Tube Thickness','Cross-section thickness of the ring.'),
+      tiltX:num(90,-90,90,'Tilt X','Ring pitch in degrees (90 = horizontal).'),
+      tiltZ:num(0,-90,90,'Tilt Z','Ring roll in degrees.'),
+      intensity:num(1.7,0.3,4.0,'Intensity','Supersonic crest luminance.')
+    },
+    anchors:{origin:[0,1.2,0]},
+    events:[{at:0.15,type:'wave',power:0.85,span:0.3}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(2,2200,1)
+  },
+  {
+    id:'blk-aura-halo',
+    name:'Aura Halo',
+    description:'Vertical cylindrical power-up flame/ki aura sheath with rising energy wisps.',
+    type:'aura',role:'support',archetype:'aura-trail',element:'Light',scale:'medium',playback:'loop',duration:3.0,
+    params:{
+      radius:num(0.95,0.4,3.0,'Radius','Aura cylinder radius.'),
+      height:num(2.4,1.0,5.0,'Height','Vertical aura column height.'),
+      wispCount:int(24,8,64,'Wisp Count','Rising vertical energy wisps.'),
+      riseSpeed:num(1.5,0.3,4.0,'Rise Speed','Upward ki scroll speed.'),
+      intensity:num(1.6,0.3,4.0,'Intensity','Aura radiance multiplier.')
+    },
+    anchors:{origin:[0,0,0],ground:[0,0,0]},
+    events:[{at:0.1,type:'phase:Aura',power:0.6,span:0.8}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(3,2200,32)
+  },
+  {
+    id:'blk-dust-shaft',
+    name:'Dust Shaft',
+    description:'Volumetric god-ray light beam with gently drifting suspended dust motes.',
+    type:'environment',role:'ambient',archetype:'weather-sky',element:'Light',scale:'medium',playback:'loop',duration:4.5,
+    params:{
+      radius:num(1.2,0.3,4.0,'Radius','Shaft cone base radius.'),
+      height:num(5.2,2.0,12.0,'Height','Vertical light beam span.'),
+      tilt:num(14,-45,45,'Tilt','Sunbeam slant angle in degrees.'),
+      moteCount:int(36,8,96,'Dust Motes','Suspended floating motes in the beam.'),
+      intensity:num(1.1,0.2,3.0,'Intensity','God-ray opacity multiplier.')
+    },
+    anchors:{origin:[0,0,0],ground:[0,0,0]},
+    events:[],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(2,1200,48)
+  },
+  {
+    id:'blk-light-pulse',
+    name:'Light Pulse',
+    description:'Dynamic scene point-light envelope emitting synchronized illumination pulses via emitLight.',
+    type:'feedback',role:'feedback',archetype:'aura-trail',element:'Light',scale:'small',playback:'once',duration:1.2,
+    params:{
+      intensity:num(8.0,0.5,20.0,'Peak Intensity','Peak point-light intensity.'),
+      distance:num(11.0,2.0,30.0,'Light Range','Point-light falloff distance in metres.'),
+      peakAt:num(0.22,0.05,0.9,'Peak At','Normalized time of peak light pulse.'),
+      height:num(1.2,0,4.0,'Height','Vertical emitter offset in metres.'),
+      flareSize:num(0.32,0,1.5,'Core Flare Size','Optional tiny flare sprite radius (0 = zero mesh).'),
+      pulseHz:num(0,0,20.0,'Flicker Hz','Optional sinusoidal pulse flicker rate.')
+    },
+    anchors:{origin:[0,1.2,0]},
+    events:[{at:0.22,type:'blast',power:0.7,span:0.25}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(1,16,1)
+  },
+  {
+    id:'blk-post-cue',
+    name:'Post Cue',
+    description:'Lightweight post-processing envelope driving whiteout, bloomSpike, and exposureBoost via emitPost.',
+    type:'feedback',role:'feedback',archetype:'aura-trail',element:'Arcane',scale:'small',playback:'once',duration:1.0,
+    params:{
+      whiteout:num(0.55,0,1.0,'Whiteout','Peak screen flash whiteout 0..1.'),
+      bloomSpike:num(2.0,0,5.0,'Bloom Spike','Peak additive bloom spike.'),
+      exposureBoost:num(1.45,0.5,3.0,'Exposure Boost','Peak exposure multiplier.'),
+      peakAt:num(0.35,0.05,0.9,'Peak At','Normalized time of peak post cue.'),
+      markerGlow:num(0.35,0,1.0,'Marker Glow','Subtle halo marker visibility for standalone preview.')
+    },
+    anchors:{origin:[0,1.2,0]},
+    events:[{at:0.35,type:'phase:PostCue',power:0.9,span:0.3}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(1,16,1)
+  }
+]
+
+function freezeBlock(b){
+  const params={}
+  for(const [k,v] of Object.entries(b.params))params[k]=Object.freeze({...v})
+  return Object.freeze({
+    ...b,
+    params:Object.freeze(params),
+    anchors:Object.freeze({...b.anchors}),
+    events:Object.freeze(b.events.map(e=>Object.freeze({...e}))),
+    actions:Object.freeze([...b.actions])
+  })
+}
+
+export const BLOCK_CATALOG=Object.freeze(RAW_BLOCKS.map(freezeBlock))
+export const BLOCK_IDS=Object.freeze(BLOCK_CATALOG.map(b=>b.id))
+export const BLOCK_BY_ID=Object.freeze(Object.fromEntries(BLOCK_CATALOG.map(b=>[b.id,b])))
