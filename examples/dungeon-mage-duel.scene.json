@@ -1,0 +1,449 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "scene",
+  "name": "Dungeon Mage Duel",
+  "description": "Choreographed gothic dungeon boss duel between an armored vanguard knight and an archmage: pillar-grazing golden beams, ice ribbons vs hex barrier, boot-slide ground slam, aerial fire plunge vs water barrier steam burst, lightning shatter, runic singularity, and dual-beam clash climax.",
+  "taxonomy": {
+    "type": "beam",
+    "role": "attack",
+    "element": "Arcane",
+    "scale": "epic",
+    "playback": "once",
+    "collection": "Showcase",
+    "family": "showcase:dungeon-mage-duel",
+    "tags": ["scene", "duel", "dungeon", "knight", "mage", "beam-clash", "blocks"]
+  },
+  "palette": ["#141028", "#6f48ff", "#fff0aa"],
+  "duration": 9.0,
+  "loop": false,
+  "seed": 9201,
+  "stage": {
+    "preset": "dungeon-hall",
+    "params": {
+      "destructiblePillars": [2, 3],
+      "breakAt": 5.3,
+      "chandelierDropAt": 5.65,
+      "brazierIntensity": 4.4
+    }
+  },
+  "fields": [
+    { "as": "clash_vortex", "type": "vortex", "position": [0, 1.5, -0.8], "radius": 6.5, "strength": 1.6, "at": [0.7, 1.0] },
+    { "as": "hall_draft", "type": "wind", "direction": [0.25, 0, 1.0], "strength": 1.4, "at": [0.0, 1.0] }
+  ],
+  "actors": [
+    {
+      "as": "vanguard",
+      "rig": {
+        "type": "knight",
+        "weapon": "sword",
+        "cloak": true,
+        "colors": ["#141b2e", "#7e90b4", "#5ce1ff"],
+        "motions": [
+          { "clip": "idle_ready", "at": [0.0, 0.14], "from": [0, 0, 3.8], "to": [0, 0, 3.8], "yaw": 3.14159 },
+          { "clip": "dash_forward", "at": [0.14, 0.25], "from": [0, 0, 3.8], "to": [0, 0, 1.8], "yaw": 3.14159 },
+          { "clip": "sword_combo_3hit", "at": [0.25, 0.37], "from": [0, 0, 1.8], "to": [0, 0, 1.3], "yaw": 3.14159 },
+          { "clip": "boot_slide_brake", "at": [0.37, 0.48], "from": [0, 0, 1.3], "to": [0, 0, 2.5], "yaw": 3.14159 },
+          { "clip": "aerial_dive_cast", "at": [0.48, 0.62], "from": [0, 0, 2.5], "to": [0, 0, -0.4], "yaw": 3.14159 },
+          { "clip": "sword_rising_cut", "at": [0.62, 0.72], "from": [0, 0, -0.4], "to": [0, 0, 1.4], "yaw": 3.14159 },
+          { "clip": "guard_raise", "at": [0.72, 0.82], "from": [0, 0, 1.4], "to": [0, 0, 2.1], "yaw": 3.14159 },
+          { "clip": "dual_beam_clash_hold", "at": [0.82, 1.0], "from": [0, 0, 2.1], "to": [0, 0, 2.2], "yaw": 3.14159 }
+        ]
+      },
+      "position": [0, 0, 3.8],
+      "rotation": [0, 3.14159, 0],
+      "scale": 1.0,
+      "at": [0, 1]
+    },
+    {
+      "as": "archmage",
+      "rig": {
+        "type": "mage",
+        "weapon": "staff",
+        "cloak": true,
+        "colors": ["#1a1030", "#3b2472", "#ffd25a"],
+        "motions": [
+          { "clip": "staff_cast_beam", "at": [0.0, 0.16], "from": [0, 0, -3.8], "to": [0, 0, -3.8], "yaw": 0 },
+          { "clip": "idle_ready", "at": [0.16, 0.32], "from": [0, 0, -3.8], "to": [0, 0, -3.6], "yaw": 0 },
+          { "clip": "staff_slam_ground", "at": [0.32, 0.47], "from": [0, 0, -3.6], "to": [0, 0, -3.4], "yaw": 0 },
+          { "clip": "guard_raise", "at": [0.47, 0.60], "from": [0, 0, -3.4], "to": [0, 0, -3.3], "yaw": 0 },
+          { "clip": "stagger_knockback", "at": [0.60, 0.72], "from": [0, 0, -3.3], "to": [0, 0, -4.1], "yaw": 0 },
+          { "clip": "staff_cast_beam", "at": [0.72, 0.82], "from": [0, 0, -4.0], "to": [0, 0, -4.0], "yaw": 0 },
+          { "clip": "dual_beam_clash_hold", "at": [0.82, 1.0], "from": [0, 0, -4.0], "to": [0, 0, -4.0], "yaw": 0 }
+        ]
+      },
+      "position": [0, 0, -3.8],
+      "rotation": [0, 0, 0],
+      "scale": 1.0,
+      "at": [0, 1]
+    },
+    {
+      "as": "dungeon_dust",
+      "effect": {
+        "level": "effect",
+        "palette": ["#181e30", "#486898", "#cfe4ff"],
+        "duration": 9.0,
+        "loop": false,
+        "seed": 9202,
+        "render": {
+          "kind": "blk-dust-shaft",
+          "params": { "size": 4.2, "count": 64 }
+        }
+      },
+      "position": [0, 0, 0],
+      "at": [0, 1]
+    },
+    {
+      "as": "golden_beam",
+      "effect": {
+        "level": "effect",
+        "palette": ["#321c08", "#ffb838", "#fff8d4"],
+        "duration": 1.4,
+        "loop": false,
+        "seed": 9203,
+        "render": {
+          "kind": "blk-beam-tube",
+          "params": {
+            "radius": 0.24,
+            "length": 8.6,
+            "from": [0, 1.65, -2.5],
+            "to": [-4.9, 2.2, 1.6]
+          }
+        }
+      },
+      "anchor": "archmage.staff_orb",
+      "position": [0, 1.65, -2.5],
+      "at": [0.02, 0.17]
+    },
+    {
+      "as": "pillar_graze_sparks",
+      "effect": {
+        "level": "effect",
+        "palette": ["#3a1a08", "#ff9e32", "#fff6cc"],
+        "duration": 1.35,
+        "loop": false,
+        "seed": 9204,
+        "render": {
+          "kind": "blk-spark-burst",
+          "params": { "size": 1.5, "count": 90 }
+        }
+      },
+      "position": [-4.8, 2.2, 0.0],
+      "at": [0.07, 0.22]
+    },
+    {
+      "as": "ice_ribbons",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0f2440", "#48caff", "#eefbff"],
+        "duration": 1.6,
+        "loop": false,
+        "seed": 9205,
+        "render": {
+          "kind": "blk-ice-ribbons",
+          "params": { "size": 2.1, "ribbons": 5 }
+        }
+      },
+      "anchor": "archmage.staff_orb",
+      "position": [0, 1.5, -2.2],
+      "at": [0.15, 0.33]
+    },
+    {
+      "as": "vanguard_dash_trail",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0e2240", "#42d4ff", "#e8fbff"],
+        "duration": 1.4,
+        "loop": false,
+        "seed": 9206,
+        "render": {
+          "kind": "blk-motion-trail",
+          "params": { "size": 1.0, "width": 0.45, "segments": 24 }
+        }
+      },
+      "anchor": "vanguard.chest",
+      "position": [0, 1.2, 2.5],
+      "at": [0.14, 0.3]
+    },
+    {
+      "as": "mage_hex_barrier",
+      "effect": {
+        "level": "effect",
+        "palette": ["#18143a", "#5ec4ff", "#effbff"],
+        "duration": 1.35,
+        "loop": false,
+        "seed": 9207,
+        "render": {
+          "kind": "blk-hex-barrier",
+          "params": { "radius": 1.75, "shieldMode": "impact" }
+        }
+      },
+      "position": [0, 1.35, -1.9],
+      "at": [0.23, 0.38]
+    },
+    {
+      "as": "slam_ground_wave",
+      "effect": {
+        "level": "effect",
+        "palette": ["#241038", "#9a52ff", "#ffeaff"],
+        "duration": 1.55,
+        "loop": false,
+        "seed": 9208,
+        "render": {
+          "kind": "blk-ground-wave",
+          "params": { "radius": 5.5, "speed": 6.8 }
+        }
+      },
+      "position": [0, 0.06, -3.1],
+      "at": [0.37, 0.54]
+    },
+    {
+      "as": "slam_ground_crack",
+      "effect": {
+        "level": "effect",
+        "palette": ["#1f0c2e", "#b25aff", "#fff0ff"],
+        "duration": 2.2,
+        "loop": false,
+        "seed": 9209,
+        "render": {
+          "kind": "blk-ground-crack",
+          "params": { "size": 3.4, "branches": 9 }
+        }
+      },
+      "position": [0, 0.03, -2.5],
+      "at": [0.38, 0.62]
+    },
+    {
+      "as": "fire_plunge_slash",
+      "effect": {
+        "level": "effect",
+        "palette": ["#2b0a08", "#ff5218", "#fff0a8"],
+        "duration": 1.45,
+        "loop": false,
+        "seed": 9210,
+        "render": {
+          "kind": "blk-ribbon-slash",
+          "params": { "size": 1.2, "width": 0.58, "trailSec": 0.14 }
+        }
+      },
+      "anchor": "vanguard.weapon_base..vanguard.weapon_tip",
+      "position": [0, 1.5, 0.8],
+      "at": [0.48, 0.64]
+    },
+    {
+      "as": "water_barrier",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0a2244", "#2aaeff", "#e8fbff"],
+        "duration": 1.35,
+        "loop": false,
+        "seed": 9211,
+        "render": {
+          "kind": "blk-water-barrier",
+          "params": { "radius": 1.85 }
+        }
+      },
+      "position": [0, 1.3, -2.1],
+      "at": [0.49, 0.64]
+    },
+    {
+      "as": "steam_volume_plume",
+      "effect": {
+        "level": "effect",
+        "palette": ["#1c2a3a", "#8ec4e8", "#f4fbff"],
+        "duration": 1.75,
+        "loop": false,
+        "seed": 9212,
+        "render": {
+          "kind": "blk-volume-plume",
+          "params": { "size": 2.6, "density": 1.2 }
+        }
+      },
+      "position": [0, 0.8, -1.5],
+      "at": [0.55, 0.74]
+    },
+    {
+      "as": "pillar_fracture_debris",
+      "effect": {
+        "level": "effect",
+        "palette": ["#1b1e28", "#485266", "#ffb054"],
+        "duration": 1.65,
+        "loop": false,
+        "seed": 9213,
+        "render": {
+          "kind": "blk-fracture-debris",
+          "params": { "size": 2.4, "count": 28 }
+        }
+      },
+      "position": [-4.8, 2.4, 0.0],
+      "at": [0.58, 0.76]
+    },
+    {
+      "as": "violet_lightning",
+      "effect": {
+        "level": "effect",
+        "palette": ["#1c0c38", "#9a48ff", "#f6e6ff"],
+        "duration": 1.45,
+        "loop": false,
+        "seed": 9214,
+        "render": {
+          "kind": "blk-arc-lightning",
+          "params": { "branches": 8, "voltage": 1.4 }
+        }
+      },
+      "position": [0, 1.5, -1.8],
+      "at": [0.59, 0.75]
+    },
+    {
+      "as": "teal_crescent",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0a242c", "#24e8d2", "#e8fffc"],
+        "duration": 1.3,
+        "loop": false,
+        "seed": 9215,
+        "render": {
+          "kind": "blk-crescent-wave",
+          "params": { "size": 2.1, "arcDeg": 150 }
+        }
+      },
+      "position": [0, 1.35, 0.2],
+      "at": [0.63, 0.77]
+    },
+    {
+      "as": "archmage_runic_rings",
+      "effect": {
+        "level": "effect",
+        "palette": ["#1e123c", "#aa58ff", "#fff0aa"],
+        "duration": 1.9,
+        "loop": false,
+        "seed": 9216,
+        "render": {
+          "kind": "blk-runic-ring",
+          "params": { "stackCount": 5, "size": 1.95 }
+        }
+      },
+      "anchor": "archmage.staff_orb",
+      "position": [0, 1.8, -3.0],
+      "at": [0.7, 0.91]
+    },
+    {
+      "as": "vortex_singularity",
+      "effect": {
+        "level": "effect",
+        "palette": ["#100824", "#7b36ff", "#f8e8ff"],
+        "duration": 1.85,
+        "loop": false,
+        "seed": 9217,
+        "render": {
+          "kind": "blk-vortex-singularity",
+          "params": { "size": 1.8 }
+        }
+      },
+      "position": [0, 1.65, -0.9],
+      "at": [0.72, 0.92]
+    },
+    {
+      "as": "triple_charge_orb",
+      "effect": {
+        "level": "effect",
+        "palette": ["#241042", "#c868ff", "#fff8d8"],
+        "duration": 1.0,
+        "loop": false,
+        "seed": 9218,
+        "render": {
+          "kind": "blk-charge-orb",
+          "params": { "variant": "triple", "mode": "triple", "size": 1.15 }
+        }
+      },
+      "anchor": "archmage.staff_orb",
+      "position": [0, 1.65, -3.1],
+      "at": [0.73, 0.84]
+    },
+    {
+      "as": "vanguard_aura",
+      "effect": {
+        "level": "effect",
+        "palette": ["#0c1d38", "#3ec8ff", "#e8fbff"],
+        "duration": 1.8,
+        "loop": false,
+        "seed": 9219,
+        "render": {
+          "kind": "blk-aura-halo",
+          "params": { "size": 1.45 }
+        }
+      },
+      "anchor": "vanguard.origin",
+      "position": [0, 0, 2.1],
+      "at": [0.8, 1.0]
+    },
+    {
+      "as": "dual_beam_clash",
+      "effect": {
+        "level": "effect",
+        "palette": ["#181440", "#4ecbff", "#ffdf88"],
+        "duration": 1.65,
+        "loop": false,
+        "seed": 9220,
+        "render": {
+          "kind": "blk-beam-clash",
+          "params": {
+            "from": [0, 1.4, 1.6],
+            "to": [0, 1.45, -3.2],
+            "radius": 0.42
+          }
+        }
+      },
+      "position": [0, 1.4, -0.8],
+      "at": [0.82, 1.0]
+    },
+    {
+      "as": "climax_shockwave",
+      "effect": {
+        "level": "effect",
+        "palette": ["#1c1238", "#76b8ff", "#ffffff"],
+        "duration": 1.1,
+        "loop": false,
+        "seed": 9221,
+        "render": {
+          "kind": "blk-shockwave-ring",
+          "params": { "radius": 7.2, "speed": 11.0 }
+        }
+      },
+      "position": [0, 1.4, -0.8],
+      "at": [0.86, 0.98]
+    },
+    {
+      "as": "climax_post_cue",
+      "effect": {
+        "level": "effect",
+        "palette": ["#241840", "#b8d4ff", "#ffffff"],
+        "duration": 1.1,
+        "loop": false,
+        "seed": 9222,
+        "render": {
+          "kind": "blk-post-cue",
+          "params": { "whiteout": 0.72, "bloomSpike": 3.4 }
+        }
+      },
+      "position": [0, 1.4, -0.8],
+      "at": [0.88, 1.0]
+    }
+  ],
+  "timeWarp": [
+    { "at": [0.40, 0.45], "rate": 0.45, "label": "Slam Impact" },
+    { "at": [0.57, 0.63], "rate": 0.35, "label": "Plunge & Pillar Shatter" },
+    { "at": [0.88, 0.94], "rate": 0.28, "label": "Beam Clash Climax" }
+  ],
+  "postFx": [
+    { "at": [0.57, 0.64], "whiteout": 0.22, "bloomSpike": 1.6 },
+    { "at": [0.88, 0.99], "whiteout": 0.75, "bloomSpike": 3.2, "exposure": 1.55 }
+  ],
+  "shots": [
+    { "as": "opening_beam", "at": [0.0, 0.16], "eye": [4.4, 2.3, 4.8], "aim": [0, 1.6, -1.2], "dolly": [-1.0, 0.1, -1.2], "fov": 40 },
+    { "as": "dash_clash", "at": [0.16, 0.37], "eye": [-4.2, 2.0, 2.4], "aim": "vanguard.chest", "dolly": [0.8, 0.2, -2.2], "fov": 38, "shake": 0.35 },
+    { "as": "slam_brake", "at": [0.37, 0.48], "eye": [3.8, 1.4, -0.8], "aim": "archmage.chest", "dolly": [0.4, 0.3, -1.4], "fov": 42, "shake": 0.55 },
+    { "as": "aerial_plunge", "at": [0.48, 0.64], "eye": [-4.6, 3.6, 1.4], "aim": [0, 1.4, -1.0], "dolly": [1.4, -1.2, -0.8], "fov": 44, "shake": 0.7 },
+    { "as": "pillar_lightning", "at": [0.64, 0.80], "eye": [4.8, 2.2, 2.6], "aim": [-1.2, 1.6, -1.2], "dolly": [-0.8, 0.4, -1.0], "fov": 40, "shake": 0.45 },
+    { "as": "beam_clash_climax", "at": [0.80, 1.0], "eye": [5.6, 2.4, 0.6], "aim": [0, 1.45, -0.8], "dolly": [0.6, 0.5, 1.8], "fov": 46, "shake": 0.85 }
+  ]
+}
