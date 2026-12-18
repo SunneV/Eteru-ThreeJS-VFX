@@ -10,7 +10,7 @@ export const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
 if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in package.json')
 export const release='Eteru-ThreeJS-VFX-'+pkg.version
-const directories=['src','styles','docs','examples','vendor','scripts','tests','mcp']
+const directories=['src','styles','assets','docs','examples','vendor','scripts','tests','mcp']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const vendorNotices=['three','bree-serif','nunito'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices]
@@ -92,6 +92,27 @@ export async function makeTemplate(){
   // Fail the build if a compiler update changes the placeholder spelling.
   renderModule(template,{})
   return template
+}
+
+export function distSources(){
+  const code=`
+    async function asset(name){
+      const response=await fetch('./'+name,{cache:'no-store'})
+      if(!response.ok)throw Error('Could not load '+name)
+      return response
+    }
+    export async function sourceArchive(){
+      return new Uint8Array(await (await asset('source.zip')).arrayBuffer())
+    }
+    export async function moduleTemplate(){
+      return (await asset('effect.mjs')).text()
+    }`
+  return {
+    name:'dist-sources',
+    setup(builder){
+      builder.onLoad({filter:/[\\/]src[\\/]export[\\/]source\.js$/},()=>({contents:code,loader:'js'}))
+    }
+  }
 }
 
 export function embeddedSources(archive,template){

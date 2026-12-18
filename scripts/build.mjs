@@ -1,8 +1,10 @@
-import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {Script} from 'node:vm'
+import {deflateRawSync} from 'node:zlib'
 import {build} from 'esbuild'
-import {embeddedSources,makeArchive,makeTemplate,noticeText,release,root} from './assets.mjs'
+import {zip} from '../src/export/archive.js'
+import {distSources,makeArchive,makeTemplate,noticeText,release,root} from './assets.mjs'
 
 const read=name=>readFile(path.join(root,name),'utf8')
 const [html,archive,template]=await Promise.all([read('index.html'),makeArchive(),makeTemplate()])
@@ -15,28 +17,136 @@ if(!entry||!sheets.length)throw Error('Missing module entry or stylesheets in in
 
 const common={absWorkingDir:root,bundle:true,target:'es2022',charset:'utf8',minify:true,write:false,legalComments:'inline'}
 const [app,style,licenses]=await Promise.all([
-  build({...common,entryPoints:[entry],format:'iife',plugins:[embeddedSources(archive,template)]}),
+  build({...common,entryPoints:[entry],format:'iife',plugins:[distSources()]}),
   build({...common,stdin:{contents:sheets.join('\n'),loader:'css',resolveDir:root},loader:{
     '.woff2':'dataurl','.woff':'dataurl','.png':'dataurl','.webp':'dataurl','.svg':'dataurl','.jpg':'dataurl'
   }}),
   noticeText()
 ])
-const script=app.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')
-const css=style.outputFiles[0].text.replace(/<\/style/gi,'<\\/style')
-const notices=licenses.replace(/<\/script/gi,'<\\/script')
+const script=app.outputFiles[0].text
+const css=style.outputFiles[0].text
 new Script(script,{filename:release+'.js'})
 if(/@import\b|url\(\s*["']?(?!data:|["']|#)/i.test(css))throw Error('External asset in stylesheet')
 if(script.includes('import.meta.url')||script.includes('__eteru_vfx/'))throw Error('Offline asset replacement failed')
-const page=html.replace(styles,'').replace(map,'').replace(/^[ \t]+$/gm,'')
-  .replace('</head>',()=>'<style>'+css+'</style>\n</head>')
-  .replace(module,()=>'<script type="text/plain" id="licenses">'+notices+'</script>\n<script>'+script+'</script>')
-if(/<(?:script|img|link)\b[^>]*\b(?:src|href)=(?!["']data:)/i.test(page.slice(0,page.indexOf('<script type="text/plain"'))))
-  throw Error('External asset in HTML')
-if((page.match(/<\/script\s*>/gi)||[]).length!==2)throw Error('Unexpected raw closing script tag')
-async function output(folder,name,data){
-  const directory=path.join(root,folder)
-  await mkdir(directory,{recursive:true})
-  await writeFile(path.join(directory,name),data)
-  console.log(folder+'/'+name+'  '+Buffer.byteLength(data).toLocaleString('en-US')+' B')
+
+let firstStyle=true
+const page=html
+  .replace(styles,()=>firstStyle?(firstStyle=false,'<link rel="stylesheet" href="./app.css">'):'')
+  .replace(map,'')
+  .replace(/^[ \t]+$/gm,'')
+  .replace(module,'<script src="./app.js"></script>')
+
+const distDir=path.join(root,'dist')
+await rm(distDir,{recursive:true,force:true})
+await mkdir(distDir,{recursive:true})
+
+const distEntries=[]
+async function outDist(rel,data){
+  const full=path.join(distDir,rel)
+  await mkdir(path.dirname(full),{recursive:true})
+  const buf=typeof data==='string'?Buffer.from(data,'utf8'):Buffer.from(data)
+  await writeFile(full,buf)
+  distEntries.push({rel,data:buf})
 }
-await Promise.all([output('dist','index.html',page),output('build',release+'.zip',archive)])
+
+async function copyTree(srcDir,relBase){
+  const items=await readdir(srcDir,{withFileTypes:true}).catch(e=>{if(e.code==='ENOENT')return [];throw e})
+  for(const item of items){
+    if(item.name.startsWith('.'))continue
+    const src=path.join(srcDir,item.name)
+    const rel=relBase+'/'+item.name
+    if(item.isDirectory())await copyTree(src,rel)
+    else if(item.isFile())await outDist(rel,await readFile(src))
+  }
+}
+
+await Promise.all([
+  outDist('index.html',page),
+  outDist('app.js',script),
+  outDist('app.css',css),
+  outDist('licenses.txt',licenses),
+  outDist('effect.mjs',template),
+  outDist('source.zip',archive),
+  outDist('.nojekyll',''),
+  copyTree(path.join(root,'assets'),'assets')
+])
+
+const serverScript=`import {createServer} from 'node:http'
+import {readFile,realpath} from 'node:fs/promises'
+import {exec} from 'node:child_process'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+const dist=path.join(path.dirname(fileURLToPath(import.meta.url)),'dist')
+const rootReal=await realpath(dist)
+const mime={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain;charset=utf-8','.zip':'application/zip'}
+const server=createServer(async (req,res)=>{
+  try{
+    const p=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname)
+    const name=p==='/'?'index.html':p.slice(1)
+    if(name.includes('\\\\')||name.includes('\\0'))return res.writeHead(400).end()
+    const file=await realpath(path.resolve(dist,name))
+    const rel=path.relative(rootReal,file)
+    if(rel.startsWith('..')||path.isAbsolute(rel))return res.writeHead(404).end()
+    const data=await readFile(file)
+    res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Content-Length':data.length})
+    res.end(data)
+  }catch{res.writeHead(404).end()}
+})
+server.listen(Number(process.env.PORT||0),'127.0.0.1',()=>{
+  const url='http://127.0.0.1:'+server.address().port+'/'
+  console.log('Eteru-ThreeJS-VFX · '+url+' · Ctrl+C to stop')
+  if(!process.env.NO_OPEN)exec((process.platform==='win32'?'start "" ':process.platform==='darwin'?'open ':'xdg-open ')+url)
+})
+`
+const runBat=`@echo off
+cd /d "%~dp0"
+where node >nul 2>nul
+if %errorlevel%==0 (
+  node server.mjs
+  goto :eof
+)
+where py >nul 2>nul
+if %errorlevel%==0 (
+  start "" http://127.0.0.1:8080/
+  py -3 -m http.server 8080 --directory dist --bind 127.0.0.1
+  goto :eof
+)
+echo Install Node.js or Python 3 to run the local server.
+pause
+`
+const runSh=`#!/usr/bin/env sh
+cd "$(dirname "$0")" || exit 1
+if command -v node >/dev/null 2>&1; then
+  exec node server.mjs
+elif command -v python3 >/dev/null 2>&1; then
+  (sleep 1; command -v open >/dev/null 2>&1 && open http://127.0.0.1:8080/ || command -v xdg-open >/dev/null 2>&1 && xdg-open http://127.0.0.1:8080/) &
+  exec python3 -m http.server 8080 --directory dist --bind 127.0.0.1
+else
+  echo "Install Node.js or Python 3 to run the local server."
+  exit 1
+fi
+`
+
+const zipEntries=[
+  ...distEntries.map(({rel,data})=>({
+    name:release+'/dist/'+rel,
+    data,
+    compressed:rel.endsWith('.webp')||rel.endsWith('.zip')?undefined:deflateRawSync(data,{level:9})
+  })),
+  ...[['server.mjs',serverScript],['run.bat',runBat],['run.sh',runSh]].map(([name,text])=>{
+    const data=Buffer.from(text,'utf8')
+    return {name:release+'/'+name,data,compressed:deflateRawSync(data,{level:9})}
+  })
+].sort((a,b)=>a.name.localeCompare(b.name))
+
+const releaseZip=Buffer.from(await zip(zipEntries).arrayBuffer())
+const buildDir=path.join(root,'build')
+await mkdir(buildDir,{recursive:true})
+await writeFile(path.join(buildDir,release+'.zip'),releaseZip)
+
+const distTotal=distEntries.reduce((s,e)=>s+e.data.length,0)
+console.log('dist/index.html  '+Buffer.byteLength(page).toLocaleString('en-US')+' B')
+console.log('dist/app.js      '+Buffer.byteLength(script).toLocaleString('en-US')+' B')
+console.log('dist/app.css     '+Buffer.byteLength(css).toLocaleString('en-US')+' B')
+console.log('dist/ total      '+distTotal.toLocaleString('en-US')+' B ('+distEntries.length+' files)')
+console.log('build/'+release+'.zip  '+releaseZip.length.toLocaleString('en-US')+' B')

@@ -1,6 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile,readdir} from 'node:fs/promises'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {effects,timeMarks,byId} from '../src/catalog/collection.js'
+
+const root=fileURLToPath(new URL('../',import.meta.url))
+async function assertWebp(url){
+  assert.match(url,/^\.\/assets\/.+\.webp$/)
+  const buf=await readFile(path.resolve(root,url))
+  assert.equal(buf.toString('ascii',0,4),'RIFF',url)
+  assert.equal(buf.toString('ascii',8,12),'WEBP',url)
+  return buf
+}
 import {filters,queryCards} from '../src/catalog/groups.js'
 import {isStudy,clipIndex,restoredIds} from '../src/catalog/restored.js'
 import {contacts} from '../src/engine/events/index.js'
@@ -98,25 +110,51 @@ test('all 24 studies replay exactly after random seeks in four looks and at four
   }
 })
 
-test('gallery references pair the same preset and timestamp; all study frames are local',async()=>{
+test('gallery references pair the same preset and timestamp; all study frames and manifests are local WebP files',async()=>{
   const {stills}=await import('../src/ui/frames.js')
   const {previous,reviewFrames}=await import('../src/ui/reviewFrames.js')
+  const {featured}=await import('../src/ui/featured.js')
+  const {previews}=await import('../src/ui/previews.js')
+  const {plates}=await import('../src/engine/flat/plates.js')
   assert.equal(Object.keys(previous).length,61)
   assert.equal(Object.keys(stills).length,536)
+  assert.equal(Object.keys(featured).length,24)
+  assert.equal(Object.keys(previews).length,41)
+  assert.equal(Object.keys(plates).length,19)
   for(const entry of effects.filter(e=>e.kind==='breaker')){
     const [moment,url]=stills[entry.id]
     assert.ok(moment>0&&moment<entry.duration)
-    assert.match(url,/^data:image\/webp;base64,UklGR/)
+    await assertWebp(url)
   }
   for(const id of [...Object.keys(previous),...studies.map(s=>s.id)]){
     const s=effects[+id-1]
     const [moment,src]=stills[id]
     assert.ok(moment>0&&moment<s.duration/s.energy,'#'+id)
     assert.equal(src,reviewFrames[id][1])
-    assert.match(src,/^data:image\/webp;base64,UklGR/)
+    await assertWebp(src)
     assert.notEqual(src,previous[id])
+    if(previous[id])await assertWebp(previous[id])
   }
   for(const id of restoredIds)assert.ok(previous[id],'missing #'+id)
+  for(const url of [...Object.values(featured),...Object.values(previews),...Object.values(plates)])await assertWebp(url)
+
+  const stillsManifest=JSON.parse(await readFile(path.join(root,'assets/stills/manifest.json'),'utf8'))
+  const platesManifest=JSON.parse(await readFile(path.join(root,'assets/plates/manifest.json'),'utf8'))
+  const manifestFiles=new Set([
+    ...Object.values(stillsManifest.sets).flatMap(set=>Object.values(set).map(x=>x.file)),
+    ...Object.values(platesManifest).map(x=>x.file)
+  ])
+  const walk=async dir=>{
+    const out=[]
+    for(const e of await readdir(dir,{withFileTypes:true})){
+      const full=path.join(dir,e.name)
+      if(e.isDirectory())out.push(...await walk(full))
+      else if(e.name.endsWith('.webp'))out.push(path.relative(root,full).replaceAll('\\','/'))
+    }
+    return out
+  }
+  const diskFiles=new Set(await walk(path.join(root,'assets')))
+  assert.deepEqual([...diskFiles].sort(),[...manifestFiles].sort())
 })
 
 test('2D flat water fallback draws every current and breaker preset without throwing',async()=>{

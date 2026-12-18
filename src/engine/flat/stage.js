@@ -10,7 +10,7 @@ import {sampleTime} from '../clock.js'
 import {motionAt} from '../director.js'
 import {disc} from './portal.js'
 import {drawSpell} from './spell.js'
-import {plates} from './plates.js'
+import {plates,loadPlates} from './plates.js'
 
 const {sin,cos,PI,max,min}=Math,tau=2*PI
 export function createFlatStage(canvas,initial){
@@ -18,6 +18,7 @@ export function createFlatStage(canvas,initial){
   if(!context)throw Error('Canvas 2D unavailable')
   const images=new Map()
   let s=initial,scale=1,pan=0,lift=0,grab,dirty=true,lastLOD=0
+  loadPlates().then(()=>{dirty=true}).catch(()=>{})
   function picture(key){
     if(!plates[key])return null
     if(!images.has(key)){

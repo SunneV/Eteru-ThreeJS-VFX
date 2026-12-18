@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {existsSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -8,8 +9,20 @@ import {build} from 'esbuild'
 import {makeArchive,makeTemplate,noticeText,release,root} from '../scripts/assets.mjs'
 
 const read=file=>readFile(path.join(root,file),'utf8')
-// Resolve the package as Node does: a worktree may share a parent node_modules.
-const threeDir=path.dirname(path.dirname(fileURLToPath(import.meta.resolve('three'))))
+// Resolve the package walking up if needed (worktrees share parent node_modules).
+function resolveThreeDir(){
+  try{return path.dirname(path.dirname(fileURLToPath(import.meta.resolve('three'))))}catch{}
+  let dir=root
+  for(let i=0;i<5;i++){
+    const candidate=path.join(dir,'node_modules','three')
+    if(existsSync(path.join(candidate,'LICENSE')))return candidate
+    const parent=path.dirname(dir)
+    if(parent===dir)break
+    dir=parent
+  }
+  throw Error('Could not resolve node_modules/three')
+}
+const threeDir=resolveThreeDir()
 const credits=['LICENSE','NOTICE','THIRD_PARTY.md',
   'vendor/three.LICENSE.txt','vendor/bree-serif.LICENSE.txt','vendor/nunito.LICENSE.txt']
 
@@ -57,6 +70,8 @@ test('source archive and offline credits retain complete license texts',async()=
     assert.equal(files.get(release+'/'+name)?.toString('utf8'),expected,name)
   }
   assert.equal([...files.keys()].some(n=>n.includes('/node_modules/')),false)
+  assert.ok(files.has(release+'/assets/stills/manifest.json'))
+  assert.ok(files.has(release+'/assets/plates/manifest.json'))
 })
 
 test('ESM export retains Eteru-ThreeJS-VFX notices and an external Three.js dependency',async()=>{

@@ -14,6 +14,7 @@ import {shotList} from '../engine/storyboard.js'
 import {bindAim} from './aim.js'
 import {createGallery} from './gallery.js'
 import {stills} from './frames.js'
+import {attachThumb,loadBakedStills} from './thumbs.js'
 import {shotControls,shotStatus} from './volley.js'
 import {allKinds,controlsOf} from '../core/registry.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
@@ -503,6 +504,10 @@ function help(){
 async function licenses(){
   let text=$('#licenses')?.textContent
   if(!text)try{
+    const r=await fetch('./licenses.txt')
+    if(r.ok)text=await r.text()
+  }catch{}
+  if(!text)try{
     text=(await Promise.all(['LICENSE','NOTICE','THIRD_PARTY.md',...['three','bree-serif','nunito'].map(k=>'vendor/'+k+'.LICENSE.txt')].map(async name=>(await fetch('./'+name)).text()))).join('\n\n')
   }catch{text='LICENSE · NOTICE · THIRD_PARTY.md'}
   showModal('license','Licenses','book','<pre>'+esc(text)+'</pre>')
@@ -878,6 +883,32 @@ try{
   stage.draw(t,0,true)
   $('#loader').hidden=true
   requestAnimationFrame(animate)
+  const hydrateThumbs=()=>{
+    if(modal==='catalog')for(const row of dialog.querySelectorAll('.listRow[data-act^="id:"]')){
+      const box=row.querySelector('.thumb.mark')
+      const entry=byId.get(+row.dataset.act.slice(3))
+      if(box&&entry&&!box.dataset.thumbKey)attachThumb(box,entry,state)
+    }
+    for(const row of $('#rail').querySelectorAll('.railItem[data-rail-id]')){
+      const box=row.querySelector('.railPic')
+      const entry=byId.get(+row.dataset.railId)
+      if(box&&entry&&!box.querySelector('img')&&!box.dataset.thumbKey)attachThumb(box,entry,state)
+    }
+  }
+  loadBakedStills().then(()=>{
+    if(rail.visible&&!$('#rail .railItem img')&&$('#railScope')?.value==='all'&&!$('#railQuery')?.value)rail.setCollection([])
+    if(modal==='gallery')frames3d.gallery(true)
+    if(typeof WebGL2RenderingContext==='function')hydrateThumbs()
+  }).catch(()=>{})
+  if(typeof MutationObserver==='function'&&typeof WebGL2RenderingContext==='function'){
+    const obs=new MutationObserver(muts=>{
+      if(muts.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('.listRow,.railItem')||n.querySelector?.('.listRow,.railItem'))))){
+        loadBakedStills().then(hydrateThumbs).catch(()=>{})
+      }
+    })
+    obs.observe(dialog,{childList:true,subtree:true})
+    obs.observe($('#rail'),{childList:true,subtree:true})
+  }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 }catch(err){fail(err)}

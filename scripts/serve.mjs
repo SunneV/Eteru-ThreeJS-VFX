@@ -5,7 +5,10 @@ import {root,makeArchive,makeTemplate,publicPath} from './assets.mjs'
 
 const port=Number(process.env.PORT||8080)
 const host='127.0.0.1'
-const rootReal=await realpath(root)
+const dirArg=process.argv.indexOf('--dir')
+const serveDir=dirArg>=0?path.resolve(root,process.argv[dirArg+1]):process.env.SERVE_DIR?path.resolve(root,process.env.SERVE_DIR):null
+const baseDir=serveDir||root
+const rootReal=await realpath(baseDir)
 const mime={
   '.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8',
   '.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8',
@@ -14,10 +17,13 @@ const mime={
   '.md':'text/plain;charset=utf-8','.txt':'text/plain;charset=utf-8','.gif':'image/gif'
 }
 async function resolve(name){
-  if(name==='__eteru_vfx/source.zip')return [await makeArchive(),'application/zip']
-  if(name==='__eteru_vfx/effect.mjs')return [await makeTemplate(),mime['.mjs']]
-  if(!publicPath(name)||name.includes('\\')||name.includes('\0')||name.split('/').some(s=>s.startsWith('.')))return null
-  const file=await realpath(path.resolve(root,name))
+  if(!serveDir){
+    if(name==='__eteru_vfx/source.zip')return [await makeArchive(),'application/zip']
+    if(name==='__eteru_vfx/effect.mjs')return [await makeTemplate(),mime['.mjs']]
+    if(!publicPath(name))return null
+  }
+  if(name.includes('\\')||name.includes('\0')||name.split('/').some(s=>s.startsWith('.')))return null
+  const file=await realpath(path.resolve(baseDir,name))
   const rel=path.relative(rootReal,file)
   if(rel.startsWith('..')||path.isAbsolute(rel))return null
   return [await readFile(file),mime[path.extname(name)]||'application/octet-stream']

@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {Group} from 'three'
+const rootDir=fileURLToPath(new URL('../',import.meta.url))
 import {effects} from '../src/catalog/collection.js'
 import {vault} from '../src/packs/vault/index.js'
 import {vaultFrames} from '../src/ui/vaultFrames.js'
@@ -24,7 +28,10 @@ test('all 100 relics have a seekable still, action cues and contacts on their ow
     const s=configure(entry),id=s.id
     const [moment,url]=vaultFrames[id]
     assert.ok(moment>0&&moment<s.duration)
-    assert.match(url,/^data:image\/webp;base64,UklGR/)
+    assert.match(url,/^\.\/assets\/stills\/vault\/\d+\.webp$/)
+    const buf=readFileSync(path.resolve(rootDir,url))
+    assert.equal(buf.toString('ascii',0,4),'RIFF')
+    assert.equal(buf.toString('ascii',8,12),'WEBP')
     const phases=phaseScore(s)
     scores.add(phases.map(p=>p.title).join('|'))
     const hits=contacts(s)

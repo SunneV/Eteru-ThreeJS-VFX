@@ -2,7 +2,7 @@ import {previous} from './reviewFrames.js'
 import {byId,categoryKeyOf,idOfKey,legacyCategory,packKeyOf} from '../catalog/collection.js'
 import {category,names,timecode} from '../i18n/lang.js'
 import {icon} from './icons.js'
-import {stills} from './frames.js'
+import {stills,loadBakedStills} from './frames.js'
 
 // Stills are references, independent of the current lighting, seed and camera.
 const leadKeys=[
@@ -19,9 +19,9 @@ const leadKeys=[
   'breath:rising-breaker','umbra:shadows-first-breath'
 ]
 const recentPacks=new Set(['judgment','bolide','siege','conflux','fracture','aureole','current','kiln','electric','breaker'])
-const all=[...new Set([...leadKeys.map(idOfKey),...Object.keys(stills).map(Number)])].filter(id=>stills[id])
+const allIds=()=>[...new Set([...leadKeys.map(idOfKey),...Object.keys(stills).map(Number)])].filter(id=>stills[id])
 export function createGallery({dialog,btn,showModal,esc}){
-  let offset=0,sequence=all,family='all',part=50
+  let offset=0,sequence=[],family='all',part=50
   dialog.addEventListener('input',e=>{
     if(e.target.id!=='curtainPosition')return
     part=Number(e.target.value)
@@ -37,9 +37,10 @@ export function createGallery({dialog,btn,showModal,esc}){
   const headline=()=>'3D stills'
   const description=()=>'3D still · Cinematic · Night'
   function gallery(back=false,review=false){
+    if(!Object.keys(stills).length)loadBakedStills().then(()=>{if(dialog.classList.contains('gallery'))gallery(back,review)}).catch(()=>{})
     if(review)family='before'
     if(!back&&!review&&family==='before')family='all'
-    sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?!recentPacks.has(packKeyOf(byId.get(id))):categoryKeyOf(byId.get(id))===family))
+    sequence=allIds().filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?!recentPacks.has(packKeyOf(byId.get(id))):categoryKeyOf(byId.get(id))===family))
     const options=[['all','All families'],['before','Before and after'],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map(k=>[k,category(legacyCategory(k))]),['past','More effects']]
     const picker='<select id="galleryFamily" aria-label="Family">'+options.map(([k,label])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
     const cards=sequence.map(id=>{
@@ -53,7 +54,11 @@ export function createGallery({dialog,btn,showModal,esc}){
     dialog.querySelector('.frameGrid').scrollTop=back?offset:0
   }
   function show(id){
-    if(!stills[id])return
+    if(!stills[id]){
+      if(!Object.keys(stills).length)loadBakedStills().then(()=>{if(stills[id])show(id)}).catch(()=>{})
+      return
+    }
+    if(!sequence.length)sequence=allIds()
     const grid=dialog.querySelector('.frameGrid')
     if(grid)offset=grid.scrollTop
     const n=sequence.length,i=sequence.indexOf(id),[t,src]=stills[id]
