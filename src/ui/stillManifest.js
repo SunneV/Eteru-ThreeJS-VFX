@@ -1,0 +1,87 @@
+// Lazy manifest loader for baked WebP stills.
+// In Node (tests/ratchet), hydrates synchronously from assets/stills/manifest.json.
+// In the browser, fetches assets/stills/manifest.json once and resolves loadBakedStills().
+export const impactFrames={}
+export const reviewFrames={}
+export const previous={}
+export const upgrades={}
+export const breakerFrames={}
+export const vaultFrames={}
+export const featured={}
+export const previews={}
+export const stills={}
+
+const pairTargets=[
+  ['impact',impactFrames],
+  ['review',reviewFrames],
+  ['core',null],
+  ['upgrade',upgrades],
+  ['breaker',breakerFrames],
+  ['vault',vaultFrames]
+]
+const urlTargets=[
+  ['previous',previous],
+  ['featured',featured],
+  ['previews',previews]
+]
+
+let hydrated=false
+let pending=null
+
+export function hydrateStills(manifest,base='./'){
+  if(!manifest?.sets)return
+  for(const [name,target] of pairTargets){
+    const entries=manifest.sets[name]||{}
+    for(const [id,item] of Object.entries(entries)){
+      const pair=[item.time,base+item.file]
+      if(target)target[id]=pair
+      stills[id]=pair
+    }
+  }
+  for(const [name,target] of urlTargets){
+    const entries=manifest.sets[name]||{}
+    for(const [id,item] of Object.entries(entries))target[id]=base+item.file
+  }
+  hydrated=true
+}
+
+function loadSync(){
+  const fs=globalThis.process?.getBuiltinModule?.('node:fs')
+  const path=globalThis.process?.getBuiltinModule?.('node:path')
+  if(!fs||!path)return false
+  let dir=globalThis.process.cwd()
+  for(let i=0;i<5;i++){
+    const file=path.join(dir,'assets/stills/manifest.json')
+    if(fs.existsSync(file)){
+      hydrateStills(JSON.parse(fs.readFileSync(file,'utf8')))
+      return true
+    }
+    const parent=path.dirname(dir)
+    if(parent===dir)break
+    dir=parent
+  }
+  return false
+}
+
+loadSync()
+
+export function loadBakedStills(){
+  if(hydrated)return Promise.resolve(stills)
+  if(pending)return pending
+  if(typeof fetch!=='function')return Promise.resolve(stills)
+  pending=fetch('./assets/stills/manifest.json').then(r=>{
+    if(!r.ok)throw Error('Failed to load stills manifest: '+r.status)
+    return r.json()
+  }).then(data=>{
+    hydrateStills(data)
+    return stills
+  }).catch(err=>{
+    pending=null
+    throw err
+  })
+  return pending
+}
+
+if(!hydrated&&typeof fetch==='function'&&typeof document!=='undefined'){
+  loadBakedStills().catch(()=>{})
+}

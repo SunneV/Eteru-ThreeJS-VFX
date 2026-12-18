@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+const rootDir=fileURLToPath(new URL('../',import.meta.url))
 import {footprint,previewCache} from '../src/engine/cache.js'
 import {timeWindow,loopedPosition,visibleStart} from '../src/ui/timeline.js'
 import {layout,portFiles,gifSpec,timeForFrame} from '../src/export/atlas.js'
@@ -95,6 +99,9 @@ test('every new electric effect has a seekable local WebP still',()=>{
     const [moment,url]=stills[id],s=effects[id-1]
     assert.equal(stills[id],upgrades[id])
     assert.ok(moment>0&&moment<s.duration/s.energy)
-    assert.match(url,/^data:image\/webp;base64,UklGR/)
+    assert.match(url,/^\.\/assets\/stills\/upgrade\/\d+\.webp$/)
+    const buf=readFileSync(path.resolve(rootDir,url))
+    assert.equal(buf.toString('ascii',0,4),'RIFF')
+    assert.equal(buf.toString('ascii',8,12),'WEBP')
   }
 })
