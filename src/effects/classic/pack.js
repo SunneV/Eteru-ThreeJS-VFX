@@ -7,6 +7,7 @@ import {magic} from './magic.js'
 import {vortex} from './vortex.js'
 import {updatedRecipe} from './restoration.js'
 import {period} from './period.js'
+import {classicContacts} from './contacts.js'
 import {inferno} from '../cinema/inferno.js'
 import {hydro} from '../cinema/hydro.js'
 import {storm} from '../cinema/storm.js'
@@ -32,6 +33,7 @@ set('splash ripple fountain wave waterfall',{wetLens})
 // Reviewed recipes swap in a newer renderer for their main layer.
 set('meteor wind steps vortex flame shield',{upgrade:updatedRecipe})
 set('steps',{loopRestart:true})
+for(const [kind,contacts] of Object.entries(classicContacts))set(kind,{contacts})
 
 // Catalog clean-up. Track residues already include their detail; hearths
 // drop smoke and sparks; looping shields hold a static field.

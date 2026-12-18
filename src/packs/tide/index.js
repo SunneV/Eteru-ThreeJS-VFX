@@ -55,7 +55,7 @@ export function tide(group,r){
       return incline(vec3(xz.x,y,xz.y));
     }
     // Clock at the leading lip travels from the far end of the barrel
-    // towards the viewer. Keep the centre events in engine/events/water.js.
+    // towards the viewer. Keep the centre events in contacts.js.
     float swellAt(float x){return fract(1.+phase-.135*(2.*x-1.));}
     float plungeAt(float x){
       float a=swellAt(x);
