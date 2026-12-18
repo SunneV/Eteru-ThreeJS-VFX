@@ -1,15 +1,15 @@
 import {controlsOf} from '../core/registry.js'
 import {isStudy} from '../catalog/restored.js'
 import {stills} from './frames.js'
-import {durationFor} from '../catalog/collection.js'
+import {categoryKeyOf,categoryKeys,durationFor,legacyCategory} from '../catalog/collection.js'
 import {references,collectionThemes,techniques,techniqueKeys,variations,filters,queryCards,cards,groupKey,isNew,sourceFor,cardCount,playback} from '../catalog/groups.js'
+import {ARCHETYPE_LABELS,ARCHETYPES,ROLE_LABELS,ROLES,TYPE_LABELS,TYPES,legacyCategoryTaxonomy,taxonomyOf} from '../catalog/taxonomy.js'
 import {category,names,timecode,version} from '../i18n/lang.js'
 import {icon,engraving} from './icons.js'
 import {featured} from './featured.js'
 import {previews} from './previews.js'
 
-// Both navigation layouts use the same tree. Keep the underlying reference
-// order intact for serialised projects, sorting only the visible list.
+const ROW_HEIGHT=94,ROW_GAP=6,ROW_STRIDE=ROW_HEIGHT+ROW_GAP,OVERSCAN=3,MAX_SPACER_PX=10_000_000
 const collections=references.slice().sort((a,b)=>a[1].localeCompare(b[1],'en'))
 const releases=[
   ['judgment','Sky judgments','sun'],
@@ -24,35 +24,32 @@ const elementalPacks=[
   ['current','Water choreography','drop'],
   ['kiln','Living fire','fire']
 ]
+const archetypeArt={
+  'slash-blade':'sword','beam-ray':'sun','projectile-volley':'sword','shield-barrier':'shield',
+  'rune-seal':'wand','burst-explosion':'fire','shockwave-ground':'pulse','vortex-gravity':'portal',
+  'lightning-arc':'bolt','fire-plume':'fire','water-fluid':'drop','debris-fracture':'layers',
+  'aura-trail':'wand','weather-sky':'wind'
+}
 const nav=[
   ['Browse',[
     ['all','All','grid'],
-    ['restored','Before & after','image'],['new','New','plus'],['featured','Featured','film'],
+    ['featured','Featured','film'],['new','New','plus'],['restored','Before & after','image'],
     ['favorites','Favorites','star'],['recent','Recent','restart']
   ]],
   ['Collections',[
     ['collections','Themed series','wand'],['combined','Combinations','layers'],
     ...releases
   ]],
-  ['Combat & Defense',[
-    ['bastion','Barriers','shield'],['volley','Projectiles','sword'],
-    ['blade','Blades and clashes'],['encounters','Weapons and hits'],
-    ['finishers','Finishers']
-  ]],
-  ['Magic & Space',[
-    ['gates','Portals and rifts'],['empower','Empowerment'],
-    ['aura','Status and auras'],['spells','Magic and healing'],
-    ['classic','Originals']
-  ]],
-  ['Elements & World',[
-    ['fluids','Water','drop'],['fire','Fire','fire'],['electric','Electricity','bolt'],
-    ['cataclysm','Cataclysms'],['elemental','Elemental control'],
-    ['tracks','Footprints'],['plumes','Smoke and eruptions'],
-    ['weather','Weather and wind'],['elements','Elements']
-  ]]
+  ['Archetypes',ARCHETYPES.map(k=>['arch~'+k,ARCHETYPE_LABELS[k],archetypeArt[k]||'grid'])]
+]
+const legacyShortcuts=[
+  ['bastion','Barriers','shield'],['volley','Projectiles','sword'],
+  ['gates','Portals & rifts'],['blade','Blades & clashes'],
+  ['fluids','Water','drop'],['fire','Fire','fire'],
+  ['electric','Electricity','bolt'],['classic','Originals']
 ]
 const emblems=Object.fromEntries([...releases,...elementalPacks,...[['collections','','wand'],['combined','','layers'],['bastion','','shield'],['volley','','sword'],['fluids','','drop'],['fire','','fire'],['electric','','bolt']]].map(([key,,art])=>[key,art]))
-const branchLabels=new Map(nav.flatMap(([,rows])=>rows.map(([key,label])=>[key,label])))
+const branchLabels=new Map([...nav.flatMap(([,rows])=>rows),...legacyShortcuts].map(([key,label])=>[key,label]))
 const branches={
   collections,
   new:[...elementalPacks,...releases],
@@ -62,23 +59,53 @@ const branches={
   electric:[['electric','Discharges'],['electricBase','Bolts & fields']],
   combined:[['volley','Shots and shields'],...releases.slice(2)]
 }
-const modes=[['all','All'],['loop','Loop'],['once','One-shot'],['still','Static']]
+const modes=[['all','All'],['once','One-shot'],['loop','Loop'],['still','Static']]
 const cues=[
   ['any','With contact'],['multi','Multiple impacts'],['impact','Contact'],
   ['blast','Blast'],['wave','Wave crest'],['splash','Splash'],
   ['cut','Cut'],['quake','Ground impact']
 ]
-const facetKeys=['cat','element','size','count','cue']
+const primaryAxes=['level','archetype','type','role','element','size']
+const extraAxes=['collection','cat','count','cue']
+const allFacetKeys=[...primaryAxes,...extraAxes]
 const unique=items=>[...new Set(items)]
 const byNumber=(a,b)=>a-b
-const byName=(a,b)=>a[1].localeCompare(b[1],'en')
+const byLabel=(a,b)=>String(a[1]).localeCompare(String(b[1]),'en')
+
+// Encapsulated thumbnail lookup (replaced in Wave 2 by thumbs.js in 1 line).
 const preview=e=>stills[e.id]?.[1]||previews[e.id]||featured[e.id]
 
 export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   const collapsed=new Set()
-  let lastResults=[],layout='auto'
+  let lastResults=[],layout='auto',pool=[],activeIdx=-1
   let search='',browse=filters(),expanded=false,order='all',shelfOffset=0,navOffset=0
+  let paintRaf=0,boundMatching=null,boundState=null,boundFav=null,boundSpan=null
   const $=q=>dialog.querySelector(q)
+
+  // Map legacy ?cat= URL parameter cleanly to orthogonal facets.
+  if(typeof location!=='undefined'&&location.search){
+    const params=new URLSearchParams(location.search)
+    const rawCat=params.get('cat')
+    if(rawCat){
+      const key=/^\d+$/.test(rawCat)?categoryKeys[Number(rawCat)]:rawCat
+      const mapped=legacyCategoryTaxonomy(key)
+      if(mapped.type)browse.type=mapped.type
+      if(mapped.role)browse.role=mapped.role
+      if(mapped.archetype)browse.archetype=mapped.archetype
+      if(mapped.element)browse.element=mapped.element
+      if(mapped.scale)browse.size=mapped.scale
+      if(mapped.collection)browse.collection=mapped.collection
+      if(!Object.keys(mapped).length){
+        const idx=legacyCategory(key)
+        if(idx!==undefined)browse.cat=String(idx)
+      }
+    }
+    for(const [param,target] of [['type','type'],['role','role'],['archetype','archetype'],['element','element'],['scale','size'],['playback','mode'],['level','level'],['collection','collection']]){
+      const val=params.get(param)
+      if(val)browse[target]=val
+    }
+    if(params.get('q'))search=params.get('q')
+  }
 
   function dropdown(key,title,options){
     const value=key==='order'?order:browse[key]
@@ -86,14 +113,23 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       options.map(([k,label])=>'<option value="'+esc(k)+'" '+(String(value)===String(k)?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
   }
 
+  const archCounts=new Map()
+  for(const c of cards){
+    const a=taxonomyOf(c).archetype
+    archCounts.set(a,(archCounts.get(a)||0)+1)
+  }
+
   function navigation(fav,recent){
-    const label='Families'
+    const label='Axes & Shelves'
     let menu='',selector=''
     for(const [section,rows] of nav){
       if(menu)menu+='<p class="eyebrow">'+esc(section)+'</p>'
       selector+='<optgroup label="'+esc(section)+'">'
       for(const [key,title,symbol] of rows){
-        const active=key===browse.group,n=cardCount(key,fav,recent)
+        const isArch=key.startsWith('arch~')
+        const archKey=isArch?key.slice(5):null
+        const active=isArch?browse.archetype===archKey&&browse.group==='all':key===browse.group&&browse.archetype==='all'
+        const n=isArch?(archCounts.get(archKey)||0):cardCount(key,fav,recent)
         const marker=!symbol?'':key==='collections'||key==='combined'||emblems[key]?engraving(symbol):icon(symbol)
         const text=marker+'<span>'+esc(title)+'</span><small>'+n+'</small>'
         menu+=btn('browse:'+key,text,title,'sideItem','data-section="'+key+'" aria-pressed="'+active+'"')
@@ -101,29 +137,55 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       }
       selector+='</optgroup>'
     }
-    return '<nav class="sections" aria-label="'+label+'">'+menu+'</nav>'+
+    const legacyMenu=legacyShortcuts.map(([key,title,symbol])=>{
+      const active=key===browse.group,n=cardCount(key,fav,recent)
+      const marker=!symbol?'':emblems[key]?engraving(symbol):icon(symbol)
+      return btn('browse:'+key,marker+'<span>'+esc(title)+'</span><small>'+n+'</small>',title,'sideItem','data-section="'+key+'" aria-pressed="'+active+'"')
+    }).join('')
+    const legacyOpen=legacyShortcuts.some(([key])=>key===browse.group)?' open':''
+    return '<nav class="sections" aria-label="'+label+'">'+menu+
+      '<details class="legacyNav"'+legacyOpen+'><summary class="eyebrow">'+icon('chevron')+'Pack shortcuts</summary>'+legacyMenu+'</details></nav>'+
       '<label class="familyPicker">'+label+'<select data-browse="group">'+selector+'</select></label>'
   }
 
   function searchLine(){
-    const active=facetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
-    const input='<label class="search">'+icon('search')+'<input autocomplete="off" type="search" class="inp" id="query" aria-label="Search" placeholder="Name, theme or #ID" value="'+esc(search)+'"></label>'
+    const active=allFacetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
+    const input='<label class="search">'+icon('search')+'<input autocomplete="off" type="search" class="inp" id="query" aria-label="Search" placeholder="Name, facet, tag or #ID (/)" value="'+esc(search)+'"></label>'
     return '<div class="searchrow">'+input+
       btn('stills',icon('image')+'3D stills','3D stills (G)','action galleryOpener')+
-      btn('filters',icon('grid')+'<span>Filters</span><b class="facetCount">'+(active||'')+'</b>','Filters','action','aria-expanded="'+expanded+'"')+
+      btn('filters',icon('grid')+'<span>More</span><b class="facetCount">'+(active||'')+'</b>','More filters','action','aria-expanded="'+expanded+'"')+
       btn('clearFilters',icon('restart'),'Clear filters','action')+'</div>'
   }
 
+  function axesBar(rows){
+    const seenTypes=new Set(),seenRoles=new Set(),seenArch=new Set(),seenElems=new Set(),seenLevels=new Set(),seenScales=new Set()
+    for(const e of rows){
+      const t=taxonomyOf(e)
+      if(browse.archetype==='all'||t.archetype===browse.archetype)seenTypes.add(t.type)
+      seenRoles.add(t.role);seenArch.add(t.archetype);seenElems.add(t.element);seenLevels.add(t.level);seenScales.add(t.scale)
+    }
+    const levelOpts=[['effect','Effect'],['composition','Composition'],['scene','Scene']].filter(([k])=>seenLevels.has(k)||browse.level===k)
+    const archOpts=ARCHETYPES.filter(k=>seenArch.has(k)||browse.archetype===k).map(k=>[k,ARCHETYPE_LABELS[k]])
+    const typeOpts=TYPES.filter(k=>seenTypes.has(k)||browse.type===k).map(k=>[k,TYPE_LABELS[k]||k]).sort(byLabel)
+    const roleOpts=ROLES.filter(k=>seenRoles.has(k)||browse.role===k).map(k=>[k,ROLE_LABELS[k]||k])
+    const elemOpts=[...seenElems].map(k=>[k,k]).sort(byLabel)
+    const scaleOpts=[['small','Small'],['medium','Medium'],['epic','Epic']].filter(([k])=>seenScales.has(k)||browse.size===k)
+    return '<div class="axisRow" aria-label="Facet filters">'+
+      dropdown('level','All levels',levelOpts)+
+      dropdown('archetype','All archetypes',archOpts)+
+      dropdown('type','All types',typeOpts)+
+      dropdown('role','All roles',roleOpts)+
+      dropdown('element','All elements',elemOpts)+
+      dropdown('size','All scales',scaleOpts)+'</div>'
+  }
+
   function facets(rows){
-    // Filter options reflect the current family. A group of 40 shots should
-    // not ask for a category from another collection or a projectile count.
     const options=key=>unique(rows.map(e=>e[key]).filter(k=>k!=null))
-    const cats=options('cat'),elements=options('element'),sizes=options('scaleTag'),counts=options('count')
+    const cats=options('cat'),counts=options('count'),cols=unique(rows.map(e=>e.inspiration).filter(Boolean))
     const sorts=[['name','Name A–Z'],['id','ID number'],['short','Shortest first'],['long','Longest first']]
     return '<div class="facetRow" '+(expanded?'':'hidden')+'>'+
-      (cats.length>1?dropdown('cat','Category',cats.map(k=>[k,category(k)]).sort(byName)):'')+
-      (elements.length>1?dropdown('element','Element',elements.map(k=>[k,k]).sort(byName)):'')+
-      (sizes.length>1?dropdown('size','Scale',['small','medium','epic'].filter(k=>sizes.includes(k)).map(k=>[k,k])):'')+
+      (cols.length>1?dropdown('collection','All collections',cols.map(k=>[k,k]).sort(byLabel)):'')+
+      (cats.length>1?dropdown('cat','Legacy category',cats.map(k=>[k,category(k)]).sort(byLabel)):'')+
       (counts.length?dropdown('count','Missiles',[['any','Any volley'],...counts.sort(byNumber).map(n=>[n,'× '+n])]):'')+
       dropdown('cue','Event',cues)+
       dropdown('order','Default order',sorts)+'</div>'
@@ -150,7 +212,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   function catalog(focus=true){
     const {fav,recent}=getCurrent(),rows=sourceFor(browse.group,fav,recent)
     const body='<div class="catalogWrap">'+navigation(fav,recent)+'<div class="catalogMain">'+
-      searchLine()+facets(rows)+playbackLine(rows)+collectionControls(rows)+
+      searchLine()+axesBar(rows)+facets(rows)+playbackLine(rows)+collectionControls(rows)+
       '<div class="results" tabindex="0" aria-label="Effects"></div></div></div>'
     showModal('catalog','Effect library <small class="version">'+version+'</small>','book',body)
     results()
@@ -168,7 +230,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   }
   function showShelves(){
     if(browse.group!=='collections'||browse.series!=='all'||/^#?\d+$/.test(search.trim()))return false
-    return layout==='series'||layout==='auto'&&!search.trim()&&browse.mode==='all'&&order==='all'&&facetKeys.every(k=>browse[k]==='all')
+    return layout==='series'||layout==='auto'&&!search.trim()&&browse.mode==='all'&&order==='all'&&allFacetKeys.every(k=>browse[k]==='all')
   }
 
   function collectionControls(rows){
@@ -207,20 +269,82 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     })
     return rows.join('')
   }
-  function card(e,state,fav,span){
+  function cardInner(e,fav,span){
     const [title,desc]=names(e),cluster=variations(e),many=cluster.length>1
     const short=many?title.split(' · ')[0].replace(/ ×\d+$/,''):title
     const stamp=isNew(e)?'<span class="fresh">NEW</span>':''
-    const sub=e.shieldMode==='still'?'Static':e.loop?'Loop':'One-shot'
+    const t=taxonomyOf(e)
     const variants=controlsOf(e).count?'1–24 shots':many?cluster.length+' var.':''
     const impact=Number.isFinite(e.cine?.hit)&&(!isStudy(e)||e.contacts?.length)?'<span class="cueAt">'+icon('focus')+'Impact '+timecode(span*e.cine.hit)+'</span>':''
-    const parent=e.influence||category(e.cat)
+    const parent=e.influence||t.collection
     const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'
     const hues='<span class="hues">'+e.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'
-    const time='<span class="dataLine">'+icon(e.loop?'repeat':'play')+sub+' · '+timecode(span)+(variants?' · '+variants:'')+impact+hues+'</span>'
+    const time='<span class="dataLine">'+icon(e.loop?'repeat':'play')+esc(t.summary)+(variants?' · '+variants:'')+impact+hues+'</span>'
     const entry='<span class="entry">'+meta+'<b>'+esc(short)+'</b><span class="small brief">'+esc(desc)+'</span>'+time+'</span>'
-    return btn('id:'+e.id,thumbnail(e)+entry,title+' · '+desc,'listRow'+(groupKey(e)===groupKey(state)?' current':''))
+    return {html:thumbnail(e)+entry,tip:title+' · '+desc+' · '+t.summary}
   }
+
+  // Fixed-DOM-pool virtualizer supporting 100k-1M entries without node churn.
+  function paintVirtual(){
+    paintRaf=0
+    const view=$('.results'),space=view?.querySelector('.resultsSpace')
+    if(!view||!space||!boundMatching)return
+    const total=boundMatching.length
+    if(!total)return
+    const viewHeight=view.clientHeight||800
+    const visibleCount=Math.max(1,Math.ceil(viewHeight/ROW_STRIDE))
+    const rawHeight=Math.max(0,total*ROW_STRIDE-ROW_GAP)
+    const scaled=rawHeight>MAX_SPACER_PX
+    const scrollTop=view.scrollTop||0
+    const maxScroll=Math.max(1,(scaled?MAX_SPACER_PX:rawHeight)-viewHeight)
+    const first=scaled
+      ?Math.min(Math.max(0,total-visibleCount),Math.floor((scrollTop/maxScroll)*Math.max(0,total-visibleCount)))
+      :Math.min(Math.max(0,total-1),Math.floor(scrollTop/ROW_STRIDE))
+    const poolSize=Math.min(total,visibleCount+OVERSCAN*2)
+    const start=Math.max(0,Math.min(total-poolSize,first-OVERSCAN))
+
+    while(pool.length<poolSize){
+      const node=dialog.ownerDocument.createElement('button')
+      node.type='button'
+      node.className='listRow'
+      node.style.position='absolute'
+      node.style.left='0'
+      node.style.right='2px'
+      node.style.top='0'
+      pool.push(node)
+      space.appendChild(node)
+    }
+    const baseTop=scaled?scrollTop+(start-first)*ROW_STRIDE:start*ROW_STRIDE
+    for(let s=0;s<pool.length;s++){
+      const node=pool[s]
+      if(s>=poolSize){node.hidden=true;continue}
+      node.hidden=false
+      const idx=start+s
+      const e=boundMatching[idx]
+      const isFav=boundFav.has(e.id)
+      const isCur=groupKey(e)===groupKey(boundState)
+      const y=baseTop+s*ROW_STRIDE
+      node.style.transform='translateY('+y+'px)'
+      if(node._boundId!==e.id||node._boundFav!==isFav||node._boundCur!==isCur){
+        const {html,tip}=cardInner(e,boundFav,boundSpan(e))
+        node.dataset.act='id:'+e.id
+        node.dataset.index=String(idx)
+        node.title=tip
+        node.setAttribute('aria-label',tip)
+        node.className='listRow'+(isCur?' current':'')+(idx===activeIdx?' isFocus':'')
+        node.innerHTML=html
+        node._boundId=e.id;node._boundFav=isFav;node._boundCur=isCur
+      }else{
+        node.classList.toggle('isFocus',idx===activeIdx)
+      }
+    }
+  }
+  function queuePaint(){
+    if(paintRaf)return
+    if(!globalThis.requestAnimationFrame){paintVirtual();return}
+    paintRaf=requestAnimationFrame(paintVirtual)
+  }
+
   function results(){
     const view=$('.results'),{state,fav,recent}=getCurrent()
     dialog.querySelectorAll('[data-life]').forEach(b=>{
@@ -229,10 +353,11 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       b.setAttribute('aria-pressed',String(active))
     })
     const matching=queryCards(browse,search,fav,recent,state.style)
-    const n=facetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
+    const n=allFacetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
     $('.facetCount').textContent=n?String(n):''
     $('.count').textContent=matching.length+' / '+cards.length
     view.innerHTML='';view.scrollTop=0;view.onscroll=null
+    pool=[];activeIdx=matching.length?0:-1
     lastResults=matching
     const shelves=matching.length>0&&showShelves()
     const toggle=$('.seriesSwitch')
@@ -261,24 +386,29 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       view.onscroll=()=>{shelfOffset=view.scrollTop}
       return
     }
-    let next=0
-    function page(){
-      const batch=matching.slice(next,next+32)
-      view.insertAdjacentHTML('beforeend',batch.map(e=>card(e,state,fav,span(e))).join(''))
-      next+=batch.length
+    if(!matching.length){
+      view.innerHTML='<div class="empty"><p>No matching effects.</p><br>'+btn('clearFilters','Clear filters','Clear filters','action')+'</div>'
+      return
     }
-    page()
-    view.onscroll=()=>{if(next<matching.length&&view.scrollHeight-view.scrollTop-view.clientHeight<280)page()}
-    if(!next)view.innerHTML='<div class="empty"><p>No matching effects.</p><br>'+btn('clearFilters','Clear filters','Clear filters','action')+'</div>'
+    const space=dialog.ownerDocument.createElement('div')
+    space.className='resultsSpace'
+    space.style.height=Math.min(MAX_SPACER_PX,Math.max(0,matching.length*ROW_STRIDE-ROW_GAP))+'px'
+    view.appendChild(space)
+    boundMatching=matching;boundState=state;boundFav=fav;boundSpan=span
+    paintVirtual()
+    view.onscroll=queuePaint
   }
+
   function action(a,k){
     if(a==='life'){browse.mode=k;results();return}
     if(a==='filters'){expanded=!expanded;$('.facetRow').hidden=!expanded;dialog.querySelector('[data-act="filters"]').setAttribute('aria-expanded',String(expanded));return}
     if(a==='browse'||a==='clearFilters'){
       browse=filters();search='';order='all';shelfOffset=0
       layout='auto';collapsed.clear()
-      if(a==='browse')browse.group=k
-      else expanded=false
+      if(a==='browse'){
+        if(k.startsWith('arch~'))browse.archetype=k.slice(5)
+        else browse.group=k
+      }else expanded=false
     }
     if(a==='series'){
       if(k==='layout'){
@@ -297,6 +427,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     if(innerWidth<=710)$('[data-browse="group"]')?.focus({preventScroll:true})
     else $('[data-section][aria-pressed=true]')?.focus({preventScroll:true})
   }
+
   dialog.addEventListener('input',e=>{
     if(e.target.id==='query'){search=e.target.value;layout='auto';results();return}
     const {value,dataset:{browse:key}}=e.target
@@ -310,7 +441,37 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       browse.technique=value;collapsed.clear();shelfOffset=0;results()
     }
     else if(key==='order'){order=value;layout='auto';results()}
+    else if(key==='archetype'){
+      browse.archetype=value
+      if(value!=='all'&&browse.type!=='all'){
+        const hasMatch=sourceFor(browse.group).some(x=>{const t=taxonomyOf(x);return t.archetype===value&&t.type===browse.type})
+        if(!hasMatch)browse.type='all'
+      }
+      catalog(false);$('[data-browse=archetype]')?.focus({preventScroll:true})
+    }
     else if(key){browse[key]=value;results()}
   })
+  dialog.addEventListener('keydown',e=>{
+    if(!$('.catalogWrap'))return
+    if(e.key==='/'&&!e.target.matches('input,select,textarea')){
+      e.preventDefault();const q=$('#query');q?.focus();q?.select();return
+    }
+    if(e.target.classList?.contains('results')&&lastResults.length&&!showShelves()){
+      const view=e.target,page=Math.max(1,Math.floor((view.clientHeight||800)/ROW_STRIDE))
+      const step={ArrowDown:1,ArrowUp:-1,PageDown:page,PageUp:-page,Home:-lastResults.length,End:lastResults.length}[e.key]
+      if(step!==undefined){
+        e.preventDefault()
+        activeIdx=Math.max(0,Math.min(lastResults.length-1,(activeIdx<0?0:activeIdx)+step))
+        const targetTop=activeIdx*ROW_STRIDE
+        if(targetTop<view.scrollTop)view.scrollTop=targetTop
+        else if(targetTop+ROW_HEIGHT>view.scrollTop+(view.clientHeight||800))view.scrollTop=targetTop+ROW_HEIGHT-(view.clientHeight||800)
+        paintVirtual()
+      }else if((e.key==='Enter'||e.key===' ')&&activeIdx>=0&&lastResults[activeIdx]){
+        e.preventDefault()
+        pool.find(n=>!n.hidden&&Number(n.dataset.index)===activeIdx)?.click()
+      }
+    }
+  })
+
   return {catalog,action,currentResults:()=>lastResults.slice()}
 }

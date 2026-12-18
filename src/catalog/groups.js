@@ -3,6 +3,10 @@ import {effects,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
 import {allPacks,packOf,searchOf} from '../core/registry.js'
 import {names,category} from '../i18n/lang.js'
 import {contacts} from '../engine/events/index.js'
+import {groupKey,playbackOf,taxonomyOf} from './taxonomy.js'
+import {createSearchIndex,fold} from './search.js'
+
+export {groupKey}
 
 // A renderer family can have any number of variations. Search always indexes
 // the original records so old project IDs still open the exact recipe.
@@ -10,10 +14,6 @@ import {contacts} from '../engine/events/index.js'
 // and kind descriptors (search); a record without a group is its own card.
 const packSearch=e=>packOf(packKeyOf(e))?.search??{}
 export const isArsenal=e=>!!searchOf(e).arsenal?.(e)
-export function groupKey(e){
-  const group=packSearch(e).group
-  return group?group(e):e.id
-}
 export const isCollection=e=>!!packSearch(e).collection
 export const references=allPacks().filter(p=>p.search?.reference).map(p=>[p.key,...p.search.reference])
 // Thematic shelves classify the complete series once. Technique filters
@@ -87,8 +87,7 @@ const families={
   featured:e=>selected.has(e.id),classic:e=>packKeyOf(e)==='classic',
   ...Object.fromEntries(['gates','weather','bastion','fluids','electric','fire','elements','spells','encounters','aura','finishers'].map(k=>[k,family(k)]))
 }
-const buckets=new Map(),normal=new Map()
-const fold=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'./-]/g,'')
+const buckets=new Map()
 for(const e of effects){
   const key=groupKey(e)
   if(!buckets.has(key))buckets.set(key,[])
@@ -130,25 +129,12 @@ export function cardCount(group,favorites,recent){
   if(!totals.has(group))totals.set(group,unique(sourceFor(group)).length)
   return totals.get(group)
 }
-function searchable(e){
-  if(!normal.has(e.id)){
-    normal.set(e.id,fold([
-      e.name,e.short,category(e.cat),e.inspiration,e.element,
-      refs.get(e.kind),e.influence,e.kind,searchOf(e).tags,e.keywords,
-      isNew(e)?'cinematic trailer epic impact new':'',
-      searchOf(e).words?.(e)??'',
-      isRestored(e)?'comparison before after':'',
-      isCombined(e)?'combined combination combos':'',
-      packSearch(e).words??'',
-      isArsenal(e)?'golden arsenal royal swords blades':'',
-      e.shieldMode==='still'?'static':e.loop?'loop':'one-shot',
-      e.count?'x'+e.count+' volley projectiles':'',e.scaleTag,e.pattern
-    ].join(' ')))
-  }
-  return normal.get(e.id)
-}
-export const filters=()=>({group:'all',cat:'all',element:'all',size:'all',mode:'all',count:'all',series:'all',influence:'all',cue:'all',theme:'all',technique:'all'})
-export const playback=e=>e.shieldMode==='still'?'still':e.loop?'loop':'once'
+export const filters=()=>({
+  group:'all',cat:'all',type:'all',role:'all',archetype:'all',
+  element:'all',size:'all',mode:'all',level:'all',collection:'all',
+  count:'all',series:'all',influence:'all',cue:'all',theme:'all',technique:'all'
+})
+export const playback=playbackOf
 
 // The cue filter uses the same timed contacts as the director. Only build
 // this index on demand, per look, since the four renderers can differ.
@@ -174,17 +160,79 @@ function seriesMatch(e,key){
   const own=searchOf(e).series?.[key]
   return own?own(e):e.kind===key
 }
+
+// Fast indexed search over `arranged` (built lazily on first query).
+let index=null
+const groupIndices=new Map()
+function getIndex(){
+  if(!index){
+    index=createSearchIndex(arranged,{
+      getTaxonomy:taxonomyOf,
+      getGroupKey:groupKey,
+      getText:(e,t)=>[
+        e.name,e.short,category(e.cat),e.inspiration,e.element,
+        refs.get(e.kind),e.influence,e.kind,t.type,t.role,t.archetype,
+        t.level,t.tags.join(' '),
+        isNew(e)?'cinematic trailer epic impact new':'',
+        searchOf(e).words?.(e)??'',
+        isRestored(e)?'comparison before after':'',
+        isCombined(e)?'combined combination combos':'',
+        packSearch(e).words??'',
+        isArsenal(e)?'golden arsenal royal swords blades':'',
+        e.shieldMode==='still'?'static':e.loop?'loop':'one-shot',
+        e.count?'x'+e.count+' volley projectiles':'',e.scaleTag,e.pattern
+      ].join(' ')
+    })
+  }
+  return index
+}
+function indicesForGroup(group,favorites,recent){
+  if(group==='all')return null
+  const idx=getIndex()
+  if(group==='favorites'||group==='recent'){
+    return sourceFor(group,favorites,recent).map(e=>idx.indexOf(e.id)).filter(i=>i!==undefined)
+  }
+  if(!groupIndices.has(group)){
+    const arr=sourceFor(group).map(e=>idx.indexOf(e.id)).filter(i=>i!==undefined)
+    groupIndices.set(group,Int32Array.from(arr))
+  }
+  return groupIndices.get(group)
+}
+
+const allValue='all'
+const hasFilter=v=>v!==undefined&&v!==null&&v!==''&&v!==allValue
+
 export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinematic'){
-  const q=fold(query.trim()).replace(/^#/,''),numeric=/^\d+$/.test(q),words=q.split(/\s+/)
-  if(numeric)return [byID.get(+q)].filter(Boolean)
-  const source=sourceFor(f.group,favorites,recent)
-  return unique(source.filter(e=>
-    seriesMatch(e,f.series)&&
-    (!f.theme||f.theme==='all'||themeIndex.get(e.kind)===f.theme)&&
-    (!f.technique||f.technique==='all'||techniqueKeys(e).includes(f.technique))&&(f.influence==='all'||f.influence===e.influence)&&
-    (f.mode==='all'||f.mode===playback(e))&&(f.cat==='all'||+f.cat===e.cat)&&
-    (f.element==='all'||f.element===e.element)&&(f.size==='all'||f.size===e.scaleTag)&&
-    (f.count==='all'||f.count==='any'&&e.count||e.count===+f.count)&&
-    (!q||words.every(w=>searchable(e).includes(w)))&&
-    (!f.cue||f.cue==='all'||matchesCue(e,f.cue,style))))
+  const q=fold(query.trim()).replace(/^#/,'')
+  if(/^\d+$/.test(q))return [byID.get(+q)].filter(Boolean)
+  const idx=getIndex()
+  const indices=indicesForGroup(f.group,favorites,recent)
+  const hasSeries=hasFilter(f.series)
+  const hasTheme=hasFilter(f.theme)
+  const hasTech=hasFilter(f.technique)
+  const hasInf=hasFilter(f.influence)
+  const hasCat=hasFilter(f.cat)
+  const hasCount=hasFilter(f.count)
+  const hasCue=hasFilter(f.cue)
+  const hasKind=hasFilter(f.kind)
+  const needsPredicate=hasSeries||hasTheme||hasTech||hasInf||hasCat||hasCount||hasCue||hasKind
+  const predicate=!needsPredicate?null:e=>
+    (!hasKind||e.kind===f.kind)&&
+    (!hasSeries||seriesMatch(e,f.series))&&
+    (!hasTheme||themeIndex.get(e.kind)===f.theme)&&
+    (!hasTech||techniqueKeys(e).includes(f.technique))&&
+    (!hasInf||f.influence===e.influence)&&
+    (!hasCat||+f.cat===e.cat)&&
+    (!hasCount||(f.count==='any'&&e.count||e.count===+f.count))&&
+    (!hasCue||matchesCue(e,f.cue,style))
+  return idx.search({
+    query,
+    filters:{
+      type:f.type,role:f.role,archetype:f.archetype,element:f.element,
+      scale:f.size,playback:f.mode,level:f.level,collection:f.collection
+    },
+    deduplicate:true,
+    indices,
+    predicate
+  })
 }

@@ -15,4 +15,4 @@ export default definePack({key:'bastion',label:'Barriers',catalog:bastionCatalog
   kinds:[defineKind({kind:'bastion',controls:{rigid:true,steady:true,shieldModes:Object.keys(responses),title:'Barrier',extraKeys:['impactZ'],parse,
     fields:[select('shieldMode','Behavior',responses),hint('Tap the surface to strike it. Drag to move the view.'),
       select('finish','Material',['Hex cells','Seals','Magnetic','Metal','Ice','Prism']),range('damage'),
-      ...when(s=>['break','impact'].includes(s.shieldMode),range('force'),range('shockRadius'),range('spall'),pair('impactX','impactY'))]},marks:s=>[[0,'Protective field'],[.36,'Impact'],[.52,'Response'],[.8,s.loop?'Recovery':'Fade-out']],score:{barrier:true},search:{families:['bastion']},contacts:barrierContacts})]})
+      ...when(s=>['break','impact'].includes(s.shieldMode),range('force'),range('shockRadius'),range('spall'),pair('impactX','impactY'))]},marks:s=>[[0,'Protective field'],[.36,'Impact'],[.52,'Response'],[.8,s.loop?'Recovery':'Fade-out']],score:{barrier:true},search:{families:['bastion'],taxonomy:{type:'barrier',role:'defense',archetype:'shield-barrier'}},contacts:barrierContacts})]})

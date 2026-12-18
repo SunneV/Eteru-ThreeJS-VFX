@@ -1,0 +1,1567 @@
+{
+  "babylon:gate-cannon": {
+    "type": "volley",
+    "role": "attack",
+    "archetype": "projectile-volley"
+  },
+  "babylon:high-voltage": {
+    "type": "lightning",
+    "role": "defense",
+    "archetype": "lightning-arc"
+  },
+  "biome:flood-barrier": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "biome:healing-needle": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "aura-trail"
+  },
+  "biome:lightning-division": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "biome:monsoon-mirror": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "biome:pollen-ward": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "biome:subsurface-tremor": {
+    "type": "shockwave",
+    "role": "attack",
+    "archetype": "shockwave-ground"
+  },
+  "biome:thunder-spine": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "bolide:ball-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "breaker:rain-harp": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "breaker:tidal-scissors": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "water-fluid"
+  },
+  "breath:baptism-by-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "breath:forest-spirit-vortex": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "breath:lightning-in-the-sheath": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "breath:sandstorm": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "breath:scarf-in-a-blizzard": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "breath:silver-lightning-rod": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "breath:steaming-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "breath:sunlit-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "breath:thunder-trident": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "breath:vertical-squall": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "celestia:ebb-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "celestia:keepers-seal": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "celestia:lightning-rod": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "celestia:mirror-ward": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "celestia:oath-scales": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "celestia:rune-awakening": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "celestia:storm-fissure": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "classic:abyss-below": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "classic:abyssal-black-hole": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "classic:acid-on-armor": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "water-fluid"
+  },
+  "classic:air-dash": {
+    "type": "trail",
+    "role": "movement",
+    "archetype": "weather-sky"
+  },
+  "classic:anointing": {
+    "type": "buff",
+    "role": "support",
+    "archetype": "aura-trail"
+  },
+  "classic:arcane-storm": {
+    "type": "weather",
+    "role": "attack",
+    "archetype": "weather-sky"
+  },
+  "classic:area-warning": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "shockwave-ground"
+  },
+  "classic:attack-charge": {
+    "type": "buff",
+    "role": "attack",
+    "archetype": "aura-trail"
+  },
+  "classic:ball-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "classic:barrier-impact": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "classic:blood-puddle": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "water-fluid"
+  },
+  "classic:blue-fire": {
+    "type": "fire",
+    "role": "attack",
+    "archetype": "fire-plume"
+  },
+  "classic:boss-enrage": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "burst-explosion"
+  },
+  "classic:boss-finale": {
+    "type": "explosion",
+    "role": "feedback",
+    "archetype": "burst-explosion"
+  },
+  "classic:boss-roar": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "shockwave-ground"
+  },
+  "classic:burning-web": {
+    "type": "fire",
+    "role": "environment",
+    "archetype": "fire-plume"
+  },
+  "classic:cannon-fire": {
+    "type": "explosion",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "classic:charged-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "classic:collectible-glint": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:common-and-rare-loot": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "beam-ray"
+  },
+  "classic:cone-warning": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "shockwave-ground"
+  },
+  "classic:corrosive-rain": {
+    "type": "weather",
+    "role": "attack",
+    "archetype": "weather-sky"
+  },
+  "classic:critical-hit": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:crystal-eruption": {
+    "type": "crystal",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "classic:death-by-fire": {
+    "type": "fire",
+    "role": "feedback",
+    "archetype": "fire-plume"
+  },
+  "classic:death-by-frost": {
+    "type": "ice",
+    "role": "feedback",
+    "archetype": "debris-fracture"
+  },
+  "classic:death-ward": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "classic:demons-end": {
+    "type": "explosion",
+    "role": "feedback",
+    "archetype": "burst-explosion"
+  },
+  "classic:disintegration": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "classic:double-jump": {
+    "type": "trail",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:dragging-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "classic:dragon-apocalypse": {
+    "type": "fire",
+    "role": "attack",
+    "archetype": "fire-plume"
+  },
+  "classic:droplet-shield": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "classic:dusty-footsteps": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:elemental-shield": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "water-fluid"
+  },
+  "classic:enemy-defeat": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:envenomed-blade": {
+    "type": "buff",
+    "role": "support",
+    "archetype": "slash-blade"
+  },
+  "classic:epic-loot": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "beam-ray"
+  },
+  "classic:experience-orbs": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:fast-travel": {
+    "type": "portal",
+    "role": "movement",
+    "archetype": "vortex-gravity"
+  },
+  "classic:fountain-of-life": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "water-fluid"
+  },
+  "classic:ghost-walk": {
+    "type": "trail",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:grass-fire": {
+    "type": "fire",
+    "role": "environment",
+    "archetype": "fire-plume"
+  },
+  "classic:ground-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "classic:guiding-wind": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:healing-link": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "beam-ray"
+  },
+  "classic:healing-nova": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "burst-explosion"
+  },
+  "classic:healing-obelisk": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "aura-trail"
+  },
+  "classic:healing-rain": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "weather-sky"
+  },
+  "classic:healing-touch": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "aura-trail"
+  },
+  "classic:hoofbeats": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:hunters-scan": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "shockwave-ground"
+  },
+  "classic:ice-age": {
+    "type": "ice",
+    "role": "attack",
+    "archetype": "weather-sky"
+  },
+  "classic:ice-counterstrike": {
+    "type": "ice",
+    "role": "defense",
+    "archetype": "debris-fracture"
+  },
+  "classic:ice-prison": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "classic:icicle-barrage": {
+    "type": "volley",
+    "role": "attack",
+    "archetype": "projectile-volley"
+  },
+  "classic:ignited-sword": {
+    "type": "buff",
+    "role": "support",
+    "archetype": "slash-blade"
+  },
+  "classic:immunity": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:item-pickup": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:lava-eruption": {
+    "type": "explosion",
+    "role": "attack",
+    "archetype": "fire-plume"
+  },
+  "classic:lava-golem-step": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "fire-plume"
+  },
+  "classic:legendary-chest": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "beam-ray"
+  },
+  "classic:legendary-loot": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "beam-ray"
+  },
+  "classic:level-up": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "beam-ray"
+  },
+  "classic:lightning-deflection": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "classic:lightning-slash": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "classic:line-warning": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:metal-spikes": {
+    "type": "crystal",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "classic:monolith-awakening": {
+    "type": "seal",
+    "role": "environment",
+    "archetype": "rune-seal"
+  },
+  "classic:muddy-footsteps": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "water-fluid"
+  },
+  "classic:open-chest": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:orbiting-boulders": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "vortex-gravity"
+  },
+  "classic:parry-window": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:planted-sword": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "shockwave-ground"
+  },
+  "classic:plate-armor-hit": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "classic:player-defeat": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:powder-snow": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "weather-sky"
+  },
+  "classic:projectile-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "classic:puddle-sprint": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "water-fluid"
+  },
+  "classic:puddle-steps": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "water-fluid"
+  },
+  "classic:quest-complete": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:runes-of-healing": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "classic:running-on-sand": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:sacred-bell": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "aura-trail"
+  },
+  "classic:sacred-fire": {
+    "type": "fire",
+    "role": "support",
+    "archetype": "fire-plume"
+  },
+  "classic:seal-of-light": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "classic:second-phase": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:serpent-trail": {
+    "type": "trail",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:shadow-legion": {
+    "type": "summon",
+    "role": "attack",
+    "archetype": "aura-trail"
+  },
+  "classic:shallow-surf": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "water-fluid"
+  },
+  "classic:shield-charge": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "shield-barrier"
+  },
+  "classic:shield-splinters": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "classic:short-circuit": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "classic:skill-unlocked": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:spatial-cleave": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "classic:spike-trap-volley": {
+    "type": "volley",
+    "role": "attack",
+    "archetype": "projectile-volley"
+  },
+  "classic:splitting-ball-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "classic:strike-warning": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "lightning-arc"
+  },
+  "classic:summoned-weapon": {
+    "type": "summon",
+    "role": "support",
+    "archetype": "slash-blade"
+  },
+  "classic:thunder-echo": {
+    "type": "shockwave",
+    "role": "attack",
+    "archetype": "shockwave-ground"
+  },
+  "classic:torn-leather": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "classic:treasure-glint": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:unblockable-warning": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "rune-seal"
+  },
+  "classic:undead-defeat": {
+    "type": "debris",
+    "role": "feedback",
+    "archetype": "debris-fracture"
+  },
+  "classic:underwater-steps": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "water-fluid"
+  },
+  "classic:upgrade-failure": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "fire-plume"
+  },
+  "classic:upgrade-success": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "fire-plume"
+  },
+  "classic:void-rift": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "classic:volcanic-ash": {
+    "type": "footstep",
+    "role": "movement",
+    "archetype": "fire-plume"
+  },
+  "classic:volcano-awakening": {
+    "type": "explosion",
+    "role": "attack",
+    "archetype": "fire-plume"
+  },
+  "classic:water-caustics": {
+    "type": "water-flow",
+    "role": "environment",
+    "archetype": "water-fluid"
+  },
+  "classic:weak-point-hit": {
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  },
+  "classic:weapon-blessing": {
+    "type": "buff",
+    "role": "support",
+    "archetype": "slash-blade"
+  },
+  "classic:winged-boots": {
+    "type": "buff",
+    "role": "movement",
+    "archetype": "aura-trail"
+  },
+  "classic:world-reborn": {
+    "type": "heal",
+    "role": "support",
+    "archetype": "aura-trail"
+  },
+  "conflux:amethyst-rift": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "conflux:black-spring": {
+    "type": "water-flow",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "conflux:blizzard-prism": {
+    "type": "ice",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "conflux:chalice-of-light": {
+    "type": "water-flow",
+    "role": "attack",
+    "archetype": "water-fluid"
+  },
+  "conflux:crimson-typhoon": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "conflux:crown-of-geysers": {
+    "type": "water-flow",
+    "role": "environment",
+    "archetype": "water-fluid"
+  },
+  "conflux:cyclone-grit": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "conflux:fang-of-winter": {
+    "type": "ice",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "conflux:forest-pearl": {
+    "type": "growth",
+    "role": "environment",
+    "archetype": "aura-trail"
+  },
+  "conflux:four-winds": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "conflux:giants-conductor": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "conflux:glacial-siphon": {
+    "type": "water-flow",
+    "role": "environment",
+    "archetype": "water-fluid"
+  },
+  "conflux:glass-thorn": {
+    "type": "crystal",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "conflux:horizon-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "conflux:mangrove-well": {
+    "type": "water-flow",
+    "role": "environment",
+    "archetype": "water-fluid"
+  },
+  "conflux:mine-collapse": {
+    "type": "debris",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
+  "conflux:mirror-storm": {
+    "type": "weather",
+    "role": "attack",
+    "archetype": "weather-sky"
+  },
+  "conflux:monsoon-sickles": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "conflux:northern-needles": {
+    "type": "ice",
+    "role": "attack",
+    "archetype": "projectile-volley"
+  },
+  "conflux:obsidian-sword": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "conflux:pericentre-tear": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "conflux:rime-channel": {
+    "type": "ice",
+    "role": "environment",
+    "archetype": "water-fluid"
+  },
+  "conflux:solstice-rosette": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "conflux:spectral-split": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "conflux:split-sky": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "conflux:star-entanglement": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "conflux:storm-on-the-levee": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "conflux:storm-veins": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "conflux:sun-crystal": {
+    "type": "crystal",
+    "role": "environment",
+    "archetype": "debris-fracture"
+  },
+  "conflux:thunder-under-the-skin": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "conflux:volcanic-bloom": {
+    "type": "growth",
+    "role": "attack",
+    "archetype": "fire-plume"
+  },
+  "conflux:well-of-two-suns": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "curse:law-of-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "curse:lightning-graffiti": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "curse:molten-fissure": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "curse:oath-of-six-walls": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "curse:oath-of-thorns": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "curse:overload-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "curse:thunder-wall": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "duel:blade-from-behind": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:blade-ignition": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:blade-tension": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:crown-of-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "duel:divided-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "duel:first-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "duel:hilt-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "duel:hunters-oath": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "duel:living-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:petal-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:retreating-slash": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:scorched-rune": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "duel:shield-ricochet": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "duel:spark-in-the-fissure": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "duel:squall-on-steel": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "duel:sword-against-storm": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "duel:winters-last-ray": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "electric:ion-beam": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "electric:lightning-barrage": {
+    "type": "volley",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "frontier:drawing-bastion": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "frontier:lightning-rod": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "frontier:shield-heel": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "frontier:walking-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "gesture:black-tornado": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "gesture:chained-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "gesture:comet-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "gesture:dawn-riposte": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "gesture:inner-eye-seal": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "gesture:lightning-braid": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "gesture:reflection-ray": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "gesture:second-impact-echo": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "gesture:spirit-impact": {
+    "type": "impact",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "gesture:submerged-squall": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "gesture:underground-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "grimoire:amber-bastion": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "grimoire:beam-refraction": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "grimoire:closing-the-rift": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "grimoire:enchanted-monsoon": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "grimoire:final-bulwark": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "grimoire:last-ray-of-winter": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "grimoire:pollen-ward": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "kiln:fire-whirl": {
+    "type": "fire",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "kiln:heart-of-collapse": {
+    "type": "explosion",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "kiln:windblown-flame": {
+    "type": "fire",
+    "role": "ambient",
+    "archetype": "fire-plume"
+  },
+  "mythos:blade-beyond-the-veil": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "mythos:cyclone-heart": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "mythos:forking-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "mythos:garden-oath": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "mythos:looking-glass-blizzard": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "mythos:orb-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "mythos:the-everlasting-bastion": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "prism:crescent-volley": {
+    "type": "volley",
+    "role": "attack",
+    "archetype": "projectile-volley"
+  },
+  "prism:cross-salvo": {
+    "type": "volley",
+    "role": "attack",
+    "archetype": "projectile-volley"
+  },
+  "prism:high-voltage": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "prism:mirror-bastion": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "prism:oblique-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "prism:seam-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "psyche:cloudless-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "psyche:lightning-in-hand": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "psyche:singularity-valley": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "psyche:typhoon-wall": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "psyche:wrist-barrier": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "pyre:blade-intermission": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "pyre:cooling-dome": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "pyre:detonation-chamber": {
+    "type": "explosion",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "pyre:plasma-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "pyre:reactor-shield": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "pyre:rift-of-wildfire": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "pyre:seal-of-the-hearth": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "ritual:ball-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "ritual:briar-oath": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "ritual:frozen-bastion": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "ritual:gilded-blade-verdict": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "ritual:goblet-tornado": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "ritual:lightning-rod-array": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "ritual:midnight-blizzard": {
+    "type": "weather",
+    "role": "environment",
+    "archetype": "weather-sky"
+  },
+  "ritual:moon-vortex": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "ritual:red-star-oath": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "ritual:rune-relay": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "ritual:sacred-riposte": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "ritual:scripture-of-burning-skies": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "ritual:seal-of-deep-water": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "ritual:shield-of-seven-vows": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "ritual:spiny-bastion": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "ritual:teleport-mishap": {
+    "type": "portal",
+    "role": "movement",
+    "archetype": "vortex-gravity"
+  },
+  "siege:aegis-reversal": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "siege:battery-splitter": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "siege:broken-bulwark": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "siege:double-guard": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "siege:fall-of-the-citadel": {
+    "type": "explosion",
+    "role": "attack",
+    "archetype": "burst-explosion"
+  },
+  "siege:golden-umbrella": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "siege:heart-of-collapse": {
+    "type": "rift",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "siege:ice-fan": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "spirit:cinder-scythe": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "spirit:eclipse-ward": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "spirit:lightning-in-ice": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "spirit:lightning-parry": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "spirit:mist-blade": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "spirit:oath-chain": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "spirit:seal-of-seven-shores": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "spirit:single-stroke-seal": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "spirit:washed-seal": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "tempest:dome-eruption": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "tempest:lightning-eye": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "tempest:parallel-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "tempest:sand-lightning": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "tempest:twin-shore-vortex": {
+    "type": "wind",
+    "role": "attack",
+    "archetype": "vortex-gravity"
+  },
+  "umbra:bastion-of-seals": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "umbra:blade-avalanche": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "umbra:blade-wake": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "umbra:crossed-daggers": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "umbra:cut-through-the-shroud": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "umbra:dark-voltage": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "umbra:lightning-net": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "umbra:red-watch-sigil": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "umbra:shackled-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "umbra:thunder-unstitched": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "umbra:under-the-shield": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "umbra:upwind-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "vault:bastion-maze": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "vault:crown-of-the-oath": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "vault:echo-of-a-cut": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "vault:eclipse-buckler": {
+    "type": "barrier",
+    "role": "defense",
+    "archetype": "shield-barrier"
+  },
+  "vault:lightning-catcher": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "vault:oath-lance": {
+    "type": "seal",
+    "role": "support",
+    "archetype": "rune-seal"
+  },
+  "vault:parting-daggers": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "vault:ray-of-mercy": {
+    "type": "beam",
+    "role": "attack",
+    "archetype": "beam-ray"
+  },
+  "vault:scythe-of-oblivion": {
+    "type": "slash",
+    "role": "attack",
+    "archetype": "slash-blade"
+  },
+  "vault:starfall-thunder": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
+  },
+  "vault:treasure-from-ash": {
+    "type": "loot",
+    "role": "feedback",
+    "archetype": "aura-trail"
+  }
+}
