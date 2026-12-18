@@ -12,13 +12,12 @@ export function hydro(group,recipe) {
   const illumination=({day:[1.06,1.05,1],night:[.27,.48,.83],dusk:[1.14,.79,.69],studio:[.85,.94,1]})[recipe.mood]||[1,1,1]
   let key=(Math.imul(id+17,2654435761)^(seed|0))>>>0
   const rand=()=>((key=Math.imul(key,1664525)+1013904223>>>0)/4294967296)
-  const is=(...ids)=>ids.includes(id)
   const noise=new T.DataTexture(Uint8Array.from({length:65536},()=>rand()*255),256,256,T.RedFormat)
   noise.wrapS=noise.wrapT=T.RepeatWrapping
   noise.minFilter=noise.magFilter=T.LinearFilter
   noise.needsUpdate=true
-  const hot=is(70,157,181,182,183,384,413,414,415,428,430,431,448,883,956,963)
-  const clear=is(5,6,19,44,45,51,52,53,54,55,56,57,58,59,60,61,62,129,151,152,154,155,156,159,160,161,162,163,164,165,167,169,171,172,173,174,175,176,177,178,179,190,195,198,199,200,340,459,465,475,476,486,492,500,518,541,603,604,606,609,872,929,957)
+  const hot=!!recipe.moltenFluid
+  const clear=!!recipe.clearWater
   const un=v=>({value:v})
   const uniforms={
     phaseClock:un(0),azimuth:un(((seed??id)*.71)%(Math.PI*2)),sunColor:un(new T.Vector3(...illumination)),seconds:un(0),breeze:un(new T.Vector2()),atlas:un(noise),detail:un(turbulence),
@@ -300,8 +299,8 @@ export function hydro(group,recipe) {
   // The emitter plane is upstream from the trajectory, with collision
   // position shared by ripples, ricochet and the first-generation splash.
   function weather(snow){
-    const hail=is(60,61,492,428), drip=is(173,174,206,902)
-    const n=drip?1:snow?(id===57?4200:8400):hail?1400:id===51?7400:14200
+    const hail=!!recipe.hailFall||!!recipe.pelletRain, drip=!!recipe.dripFall
+    const n=drip?1:snow?(recipe.lightSnow?4200:8400):hail?1400:recipe.drizzleRain?7400:14200
     const factor=density*(mod?.41:1)
     if(!mod&&!snow&&(!hot||drip))pool(drip?2.54:4.7,drip?.79:.58,true)
     const flow=`
@@ -332,7 +331,7 @@ export function hydro(group,recipe) {
         if(code==69.||code==785.) col*=.24;
         alpha*=(1.-smoothstep(.21*(1.-b),1.,r));
       `)
-      if(!mod&&is(58,59,500,957))mist(95,5.3,1.4,'pInfo.w*=.66;')
+      if(!mod&&recipe.blizzardMist)mist(95,5.3,1.4,'pInfo.w*=.66;')
       return
     }
     // Rewind the seed for the impacted subset so the rain and the rebound
@@ -361,8 +360,8 @@ export function hydro(group,recipe) {
       float strength=.48+.51*f;
       float w=.0044+.0048*e;
       float l=.062+.17*f;
-      ${id===51?'l*=.48;strength*=.62;':''}
-      ${is(368,595)?'l*=2.6;w*=2.4;':''}
+      ${recipe.drizzleRain?'l*=.48;strength*=.62;':''}
+      ${recipe.needleRain?'l*=2.6;w*=2.4;':''}
       ${hail?`
         z=min(1.,age/.73);p.y=10.*(1.-z)+.025;
         if(age>.73){
@@ -402,7 +401,7 @@ export function hydro(group,recipe) {
         pInfo.w=life(z)*.86;
       `,drop)
     }
-    if(!mod&&id===55){
+    if(!mod&&recipe.lensRain){
       draw('lens refraction',12,73,1,1,`
         float z=fract(a+t*(.086+.12*b));
         vec4 lens=vec4((vec2(b,1.-z)-.5)*vec2(2.55,1.66)+.014*polar(t*1.6+c),-2.,1.);
@@ -483,10 +482,10 @@ export function hydro(group,recipe) {
     `,'',true)
   }
   function cascade(){
-    const width=is(175,186,187,189,190,640)?.24:is(152,176)?.83:is(45,486)?1.21:is(179)?2.4:1.88
-    const height=is(45,175,186,187,189,190,640)?3.82:4.83
+    const width=recipe.cascadeWidth??1.88
+    const height=recipe.shortCascade?3.82:4.83
     const narrow=width<.48
-    const mountain=!mod&&is(151,152,155,157)
+    const mountain=!mod&&!!recipe.mountainFalls
     if(mountain)escarpment(width,height)
     const W=width.toFixed(3),H=height.toFixed(3)
     const source=`
@@ -624,7 +623,7 @@ export function hydro(group,recipe) {
     mist(narrow?21:53,.87,1.3,'p.z+=.59;p.x+=(a-.5)*'+(width*1.6).toFixed(3)+';')
   }
   function fountain(){
-    const garden=is(171,172,720,872),low=is(172,346,583)
+    const garden=!!recipe.gardenFountain,low=!!recipe.lowFountain
     const span=garden?2.27:low?1.42:1.22
     const H=low?2.27:garden?3.77:4.59
     const jets=garden?10:17
@@ -686,7 +685,7 @@ export function hydro(group,recipe) {
       size=vec2(width,width+.006*length(velocity)*f);
       pInfo=vec4(age,d,e,life(age)*(.39+.61*e));
     `,drop,jet)
-    if(id!==200){
+    if(!recipe.reverseGravityFountain){
       draw('jet landing',8,1280*density,1,1,`
         float row=floor(b*${jets.toFixed(2)})/${jets.toFixed(2)};
         float age=fract(a+t*(1.9+.74*e));
@@ -702,11 +701,11 @@ export function hydro(group,recipe) {
     mist(49,1.16,1.25,'p.y+=.63*bell(age);pInfo.w*=.67;')
   }
   function splash(){
-    const slash=is(301,302,303,309,310,323)
-    const high=is(44,162,340,606)
-    const clay=id===4
-    const syrup=is(4,14,301,302,303,309,310,323,647)
-    const lift=high?4.21:slash?1.03:is(4,6,14,19,167,178)?1.84:2.73
+    const slash=!!recipe.slashSplash
+    const high=!!recipe.highSplash
+    const clay=!!recipe.claySplash
+    const syrup=!!recipe.viscousSplash
+    const lift=high?4.21:slash?1.03:recipe.lowSplash?1.84:2.73
     const path=`
       float cycle(float t){return phaseClock;}
       float ridge(float g){
@@ -865,9 +864,9 @@ export function hydro(group,recipe) {
     if(!slash&&!syrup)mist(32,1.4,1.31,'pInfo.w*=life(phaseClock)*smoothstep(.075,.29,phaseClock);')
   }
   function waves(){
-    const river=is(39,159,161,181,185,191,192,414)
-    const tsunami=is(475,476,560,596,603,957,963)
-    const tall=river?.17:tsunami?3.5:id===163?1.21:2.47
+    const river=!!recipe.riverWave||!!recipe.magmaRiver
+    const tsunami=!!recipe.epicWave
+    const tall=river?.17:tsunami?3.5:(recipe.waveHeight??2.47)
     const W=river?2.36:3.98
     const wave=`
       vec3 sea(float x,float s,float t) {
@@ -976,7 +975,7 @@ export function hydro(group,recipe) {
       rings(mod?3:6,mod?2.62:3.47,mod?'force=.43;':
         'age=fract(t*.61-i);radius=.069+age*3.75;force=.76;')
     }
-    if(!mod&&is(5,160,164,174,518,541,627)){
+    if(!mod&&recipe.rippleRebound){
       draw('droplet rebound',7,465*density,1,1,`
         float z=fract(t*1.22-.061*b);
         vec2 off=polar(d*tau);

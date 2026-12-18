@@ -5,11 +5,11 @@ import {impactBodies} from '../collections/impactBodies.js'
 // Lightning leaders, magic apertures, plasma spheres and coherent light.
 // All paths are functions of absolute time, including the branching discharge.
 export function storm(group, recipe){
-  const {kind,id,seed=1,density=1,turbulence=1,colors,mod=false}=recipe
+  const {kind,seed=1,density=1,turbulence=1,colors,mod=false}=recipe
   const {sin,cos,PI,exp,sqrt,min,max,floor,pow}=Math,tau=PI*2
   const natural=recipe.style==='natural'
   const lod=recipe.lod||0,detail=lod<2&&recipe.quality!=='eco'
-  const has=(...x)=>x.includes(id),sat=x=>min(1,max(0,x)),smooth=x=>sat(x)**2*(3-2*sat(x))
+  const sat=x=>min(1,max(0,x)),smooth=x=>sat(x)**2*(3-2*sat(x))
   const rand=(n=seed)=>()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)
   const rnd=rand(seed^0x4ea2b17)
   const steps=[],uniform=value=>({value})
@@ -331,11 +331,11 @@ export function storm(group, recipe){
           A=[-3.68,2.1,0];B=[3.68,2.1,0];rough=.64;width=.102
         }else if(mode==='fork'){
           A=[sin(a)*4.4,6.6,cos(a)*4.4]
-          B=has(510)?[cos(a)*1.6,.01,sin(a)*1.6]:[.0,.03,0]
+          B=recipe.ringedBolt?[cos(a)*1.6,.01,sin(a)*1.6]:[.0,.03,0]
           width=.087
         }else if(mode==='body'){
           A=[.04,3.8,0];B=[.0,.12,0];width=.067;rough=.43
-        }else if(id===526)rough=.27
+        }else if(recipe.smoothBolt)rough=.27
         if(extra&&!rim&&!radial)width*=.56
         const main=tree(A,B,major,rough*amp)
         const phase=rng()*tau
@@ -368,11 +368,11 @@ export function storm(group, recipe){
     })
   }
   function discharge(){
-    const horizontal=has(502,503,517,504,550,764,73)
-    const around=has(505,543,688,965,528,524,808,530,532,359,538)
+    const horizontal=!!recipe.horizontalBolt||!!recipe.horizontalArc
+    const around=!!recipe.aroundBolt
     const target=around?assembly():group
     if(around)target.position.y=2.26
-    leaders(around?'filaments':horizontal?'skip':has(958,510,700)?'fork':mod||has(283,329,907)?'body':'stroke',target)
+    leaders(around?'filaments':horizontal?'skip':recipe.forkBolt?'fork':mod||recipe.bodyBolt?'body':'stroke',target)
     if(!horizontal&&!around){
       contact(3.75,mod?.52:1.32)
       flare(0,.15,0,3.25,mod?.5:1.93,.74)
@@ -390,14 +390,14 @@ export function storm(group, recipe){
   // Distinct near, middle and receding flow fields. The far side moves
   // with the view direction, so a change of camera reveals a deeper tunnel.
   function aperture(){
-    const horizontal=has(800,857,858),slit=has(685,763,864,892)
-    const hole=has(763,793,800,864)
+    const horizontal=!!recipe.horizontalGate,slit=!!recipe.slitGate
+    const hole=!!recipe.voidGate
     const gate=assembly()
     const baseWidth=slit?.355:horizontal?2.36:1.72
     const baseHeight=horizontal?2.36:2.28
     gate.position.y=horizontal?.09:2.28
     gate.rotation.x=horizontal?-PI*.5:-.04
-    if(id===685)gate.rotation.z=-.42
+    if(recipe.tiltedGate)gate.rotation.z=-.42
     mesh(gate,new T.PlaneGeometry(3.52,3.52),`
       void main(){
         q=position.xy;
@@ -484,9 +484,9 @@ export function storm(group, recipe){
         alpha=max(.71*alpha,1.-smoothstep(-.62,.54,ring-.21*mist));
       }
     `,{order:4,noisy:true,add:false,
-      params:{realmCode:uniform(recipe.realm??(hole?3:2)),realmDepth:uniform(recipe.depth??1),fracture:uniform(+slit),voidGate:uniform(+hole),mirrorGate:uniform(+(id===891))},
+      params:{realmCode:uniform(recipe.realm??(hole?3:2)),realmDepth:uniform(recipe.depth??1),fracture:uniform(+slit),voidGate:uniform(+hole),mirrorGate:uniform(+!!recipe.mirrorGate)},
       functions:'uniform float fracture,voidGate,mirrorGate;'+realmShader(lod)})
-    if(!horizontal&&!natural&&!has(891,793))leaders('rim',gate)
+    if(!horizontal&&!natural&&!recipe.noRimGate)leaders('rim',gate)
     motes(gate,'gate',slit?360:800,1)
     if(!horizontal){
       if(!natural&&lod<2)for(const a of [.12,2.62,4.83,5.67])flare(cos(a),sin(a),.038,.78,.74,.28,gate)
@@ -495,20 +495,20 @@ export function storm(group, recipe){
     contact(3.5,.79)
     steps.push((t,wx,wz)=>{
       const u=(t*.284+.19)%1
-      const k=has(860,865,867)?.02+.98*smooth(4.4*u)*(1.-smooth((u-.76)*4.15)):1.+.014*sin(t*2.37)
+      const k=recipe.pulseGate?.02+.98*smooth(4.4*u)*(1.-smooth((u-.76)*4.15)):1.+.014*sin(t*2.37)
       gate.scale.set((recipe.aperture??1)*baseWidth*k,baseHeight*(slit?.49+.51*k:k),min(baseWidth,baseHeight))
       gate.rotation.y=horizontal?0:.095*sin(t*.71)
-      gate.rotation.z=(id===685?-.42:0)+wx*.006
-      base.powerS.value=(id===866?.82+.29*sin(t*13.4):1.)*(.92+.104*sin(t*3.73))
+      gate.rotation.z=(recipe.tiltedGate?-.42:0)+wx*.006
+      base.powerS.value=(recipe.flickerGate?.82+.29*sin(t*13.4):1.)*(.92+.104*sin(t*3.73))
     })
   }
   function sphere(){
-    const dark=has(765,795,965),fluid=has(605,649),stone=has(557,489),fire=has(505,515,688,543)
-    const many=has(698,941,990,515)
-    const r=dark?1.26:fluid?1.6:stone?1.39:has(724,243)?.55:1.12
+    const dark=!!recipe.darkOrb,fluid=!!recipe.fluidOrb,stone=!!recipe.stoneOrb,fire=!!recipe.fireOrb
+    const many=!!recipe.orbitMoons
+    const r=dark?1.26:fluid?1.6:stone?1.39:recipe.smallOrb?.55:1.12
     const center=assembly()
     center.position.y=stone?r:2.43
-    const expand=dark&&id===965?2.82:1.77
+    const expand=dark&&recipe.blackHoleOrb?2.82:1.77
     mesh(center,new T.PlaneGeometry(expand*2,expand*2),`
       void main(){
         q=position.xy;
@@ -605,11 +605,11 @@ export function storm(group, recipe){
         alpha=max(alpha,sat(disk*2.));
       }
       alpha*=1.-smoothstep(limit-.26,limit,r);
-    `,{add:false,noisy:true,params:{dark:uniform(+dark),fluid:uniform(+fluid),stone:uniform(+stone),heartS:uniform(+(id===623)),eye:uniform(+(id===682)),blackHole:uniform(+(id===965)),limit:uniform(expand)},functions:'uniform float dark,fluid,stone,heartS,eye,blackHole,limit;'})
+    `,{add:false,noisy:true,params:{dark:uniform(+dark),fluid:uniform(+fluid),stone:uniform(+stone),heartS:uniform(+!!recipe.heartOrb),eye:uniform(+!!recipe.eyeOrb),blackHole:uniform(+!!recipe.blackHoleOrb),limit:uniform(expand)},functions:'uniform float dark,fluid,stone,heartS,eye,blackHole,limit;'})
     if(!stone){
       motes(center,'corona',fire?456:335,1)
       if(!fluid&&!dark&&!natural)flare(0,.0,0,2.74,.65,.59,center)
-      if(fire&&!has(505,688,543))leaders('filaments',center)
+      if(fire&&!recipe.noOrbFilaments)leaders('filaments',center)
     }
     const moons=[]
     if(many){
@@ -619,36 +619,36 @@ export function storm(group, recipe){
     contact(2.7,.62)
     steps.push((t,wx,wz)=>{
       const age=(t*.41)%1
-      const size=id===795?.16+.84*(1-smooth(age*1.18)):id===489?.51+.46*age:id===623?.95+.14*pow(max(0,sin(t*6.)),4):1.+.026*sin(2.7*t)
+      const size=recipe.collapsingOrb?.16+.84*(1-smooth(age*1.18)):recipe.growingOrb?.51+.46*age:recipe.heartOrb?.95+.14*pow(max(0,sin(t*6.)),4):1.+.026*sin(2.7*t)
       center.scale.setScalar(r*size)
       center.position.y=stone?r*size:2.32+.14*sin(t*1.1)
       center.position.x=stone?(age-.5)*5.3:wx*.029
       center.position.z=wz*.028
-      base.powerS.value=has(243)?.66+.27*sin(t*8.6):.96+.054*sin(t*3.46)
+      base.powerS.value=recipe.flickerOrb?.66+.27*sin(t*8.6):.96+.054*sin(t*3.46)
     })
     // Moons follow the center of the same pose. Reading it before the center
     // step ran made a seek depend on the previously shown time.
     moons.forEach((w,j)=>steps.push(t=>{
       const angle=t*1.36+tau*j/5
-      const a=id===990?((t*.43+j/5)%1):1
+      const a=recipe.fastOrb?((t*.43+j/5)%1):1
       w.position.set(2.*cos(angle)*a,center.position.y+sin(angle*2.5+.43*t)*.92,sin(angle)*2.*a)
     }))
   }
   // Cylindrical glow evaluated on a beam-aligned camera-facing section.
   // Three helices advect at different speeds through a distorted density field.
   function lances(){
-    const laser=kind==='laser',ambient=!laser&&has(77,78,92,716,748,981,106)
-    const light=has(984,985,986,695,835)
-    const split=id===657,cols=has(954,716)?5:ambient?4:split?3:id===504?2:1
-    const width=ambient?1.39:mod?.98:laser?(light?.4:has(654,719,406)?1.34:.84):light?.59:cols>1?.91:1.52
+    const laser=kind==='laser',ambient=!laser&&!!recipe.ambientBeam
+    const light=!!recipe.slenderBeam
+    const split=!!recipe.prismLaser,cols=recipe.beamColumns??(ambient?4:split?3:1)
+    const width=ambient?1.39:mod?.98:laser?(light?.4:recipe.wideLaser?1.34:.84):light?.59:cols>1?.91:1.52
     for(let i=0;i<cols;i++){
       const ofs=i-.5*(cols-1),axis=new T.Vector3(),begin=new T.Vector3(),end=new T.Vector3()
       if(laser){
         begin.set(-3.48,2.1,0)
         end.set(3.48,2.12+ofs*1.52,.04)
-        if(id===504)begin.y+=ofs*.74
-        if(id===729)end.y+=1.84
-        if(id===632)end.y=.21
+        if(recipe.twinBeam)begin.y+=ofs*.74
+        if(recipe.highStrike)end.y+=1.84
+        if(recipe.lowLaserEnd)end.y=.21
       }else{
         begin.set(1.33*ofs,.01,cols===1?0:1.14*sin(i*.94))
         end.copy(begin);end.y=ambient?10.:8.
@@ -723,8 +723,8 @@ export function storm(group, recipe){
           }
           float ends=dataS.y>.5?smoothstep(0.,.04,h)*(1.-smoothstep(.96,1.,h)):1.-smoothstep(.76,1.,h);
           alpha*=ends*strength*(1.-smoothstep(.66,1.,abs(u)));
-        `,{order:6,noisy:true,add:id!==764,
-          params:{hueS:uniform(rayTint),startS:uniform(origin),beamS:uniform(axis),radius:uniform(width),bandS:uniform(i*3.8),runS:uniform(+laser),ambientS:uniform(+ambient),shade:uniform(+(id===764)),strength:uniform(mod?.25:cols>=2?.81:1.)},
+        `,{order:6,noisy:true,add:!recipe.voidLaser,
+          params:{hueS:uniform(rayTint),startS:uniform(origin),beamS:uniform(axis),radius:uniform(width),bandS:uniform(i*3.8),runS:uniform(+laser),ambientS:uniform(+ambient),shade:uniform(+!!recipe.voidLaser),strength:uniform(mod?.25:cols>=2?.81:1.)},
           functions:'uniform vec3 hueS; uniform float ambientS,strength,shade;'})
       if(!ambient&&!mod){
         flare(...begin.toArray(),laser?1.94:2.41,1.26,.4)
@@ -737,12 +737,12 @@ export function storm(group, recipe){
       if(!ambient&&!light)motes(group,'hit',230,1.9)
     }
     steps.push(t=>{
-      base.powerS.value=(.93+.064*sin(7.*t)+.076*sin(3.6*t))*(has(409,701,870,711,982,869)?.46+.74*pow(.5+.5*sin(t*3.1),2.):1.)
+      base.powerS.value=(.93+.064*sin(7.*t)+.076*sin(3.6*t))*(recipe.pulsingBeam?.46+.74*pow(.5+.5*sin(t*3.1),2.):1.)
     })
   }
   if(kind==='bolt')discharge()
   else if(kind==='portal')aperture()
-  else if(kind==='orb'&&id===543&&!mod){
+  else if(kind==='orb'&&recipe.twinOrbBodies&&!mod){
     const bodies=impactBodies(group,recipe,2)
     steps.push(t=>bodies.moons(base.castS.value,t,.48))
   }
@@ -750,7 +750,7 @@ export function storm(group, recipe){
   else lances()
   // A finite pressure front for contact spells. Cast progress is independent
   // of the natural-style slowdown applied to the internal field animation.
-  const strike=has(608,729)?.31:has(515,543)?.48:id===685?.32:id===409?.25:null
+  const strike=recipe.strikeAt??null
   if(!mod&&!recipe.loop&&strike!==null){
     const lens=mesh(group,new T.PlaneGeometry(2,2),face,`
       float age=(castS-contactTime)*4.8;
@@ -765,7 +765,7 @@ export function storm(group, recipe){
       col=high*(1.75*core+.96*flare+.63*ring)+tint*(.94+.56*rays);
       alpha=(core+.61*ring+.59*rays+.44*flare)*(1.-age)*(1.-smoothstep(.79,1.,r));
     `,{order:9,noisy:true,params:{contactTime:uniform(strike)},functions:'uniform float contactTime;'})
-    lens.position.set(kind==='laser'?3.48:0,id===729?3.96:kind==='laser'?2.12:id===409?.22:2.33,.24)
+    lens.position.set(kind==='laser'?3.48:0,recipe.highStrike?3.96:kind==='laser'?2.12:recipe.groundStrike?.22:2.33,.24)
     lens.scale.setScalar(kind==='laser'?1.61:2.46)
     steps.push(()=>{const u=base.castS.value-strike;lens.visible=u>=0&&u<.21})
   }

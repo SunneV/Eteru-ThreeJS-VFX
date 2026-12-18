@@ -1,4 +1,5 @@
 // Numeration and titles for the 1,000 original VFX presets.
+import {legacyOverrides} from './legacyOverrides.js'
 export const categories = [
   'Footsteps & movement',
   'Weather',
@@ -1043,12 +1044,14 @@ nova light 99 beam,ripple,stars Artifact Destroyed|A vast wave of light cleanses
 const scale = [0, .55, .68, .8, .9, 1, 1.05, 1.12, 1.2, 1.25]
 
 export const effects = rows.split('\n').map((line, i) => {
+  const id = i + 1
   const [recipe, name] = line.split('|')
   const [kind, palette, levels, layers, ...words] = recipe.split(' ')
   return {
-    id: i + 1, name, short: words.join(' '), cat: Math.floor(i / 50), kind,
+    id, name, short: words.join(' '), cat: Math.floor(i / 50), kind,
     colors: palettes[palette].split(' ').map(value => '#' + value),
     size: scale[levels[0]], energy: .375 + .125 * Number(levels[1]),
-    mods: layers === '-' ? [] : layers.split(',')
+    mods: layers === '-' ? [] : layers.split(','),
+    ...legacyOverrides[id]
   }
 })

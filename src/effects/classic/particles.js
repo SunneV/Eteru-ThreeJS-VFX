@@ -329,15 +329,15 @@ export function particles(group, recipe) {
       p.y*=bell(r)*(1.+f);angle=d*tau+9.*r;alpha=fade(r);
     `,`alpha*=edge(.94,abs(q.x)+abs(q.y));`,7);
   } else if (kind==='ripple') {
-    if(!mod && [5,35,54,174,180,181,188,193,465,618,627].includes(id))surface();
-    if(id===54)emit(96,`
+    if(!mod && recipe.surfaceRipple)surface();
+    if(recipe.raindropRipples)emit(96,`
       r=fract(a+t*(1.+f));flatOnGround=true;p.xz=polar(c*tau)*sqrt(b)*2.;
       p.y=.06;sz=vec2(.08+r*.45);alpha=fade(r);
     `,ring,3);
     else ripples();
   } else if (kind==='splash') {
     ripples(3);
-    const bubble=[20,43,180,182,184,398,611,633].includes(id);
+    const bubble=!!recipe.bubbleSplash;
     if(bubble){
       emit(92,`
         r=fract(a+t*(.19+.23*d));
@@ -411,8 +411,8 @@ export function particles(group, recipe) {
       `,foamBand,5,16);
     }
   } else if (kind==='rain'||kind==='snow') {
-    const snow=kind==='snow', hail=id===60||id===61;
-    const size=snow? (id===57?520:1110) : (id===51?710:1780);
+    const snow=kind==='snow', hail=!!recipe.hailFall;
+    const size=snow?(recipe.lightSnow?520:1110):(recipe.drizzleRain?710:1780);
     const fall=`
       float speed=${snow&&!hail?'.123+b*.108':'.94+b*.6'};
       r=fract(a+t*speed);
@@ -452,7 +452,7 @@ export function particles(group, recipe) {
         sz=vec2(.008+.011*b,.089+.21*e);
         if(code==51.)sz*=.61;
         if(code==55.){sz=vec2(.073,.124)*(.5+e);p.z=4.;}
-      `,id===55?drop:`
+      `,recipe.lensRain?drop:`
         float shaft=length(vec2(q.x,q.y-clamp(q.y,-.71,.66)))-.33*(1.18-.64*q.y);
         col=mix(col,tip,edge(.14,length(q-vec2(0.,-.59))));
         alpha*=edge(.0,shaft)*(.69-.31*q.y);
@@ -473,7 +473,7 @@ export function particles(group, recipe) {
       r=fract(a+speed*t);
       float u=(r-.5)*8.;
     `;
-    if(kind==='wind'||id===103||id===104){
+    if(kind==='wind'||recipe.windLeaves){
       emit(kind==='wind'?13:5,gust+`
         u+=(v-.5)*4.;
         float curl=smoothstep(-1.6,1.6,u)*tau;
@@ -553,13 +553,13 @@ export function particles(group, recipe) {
       alpha=fade(r)*(.69+.31*sin(c*tau+t*(2.7+3.*e)));
     `;
     if(bugs){
-      emit(id===112?29:82,drift+`
+      emit(recipe.butterflies?29:82,drift+`
         p.y=.62+2.5*d+.46*sin(t*1.92+a*tau);
         p.xz+=polar(5.*t+6.*e)*(.099+.21*turb);
         if(code==592.)p.xz=vec2((r-.5)*5.,.66*sin(r*7.)+.4*c);
         if(code==112.){angle=sin(a+t*3.)*.52;sz=vec2(.19*(.48+.52*abs(cos(12.*t+b*tau))),.16);}
         else sz=vec2(.09+.2*f);
-      `,id===112?`
+      `,recipe.butterflies?`
         float wing=length((abs(q)-vec2(.48,.37))*vec2(2.42,1.87));
         ${film?`
         wing+=.058*sin(24.*q.y)+.08*n2(q*19.);
@@ -578,7 +578,7 @@ export function particles(group, recipe) {
         alpha*=edge(.056,l)+g*g*g*.37;
         `:`alpha*=edge(.17,l)+g*g*.91;`}
       `,9);
-      if(id!==112){
+      if(!recipe.butterflies){
         emit(28,drift+`
           p.y=.62+2.5*d+.46*sin(t*1.92+a*tau);
           sz=vec2(.42+.35*f);alpha*=.18;
@@ -669,7 +669,7 @@ export function particles(group, recipe) {
     `,drop,7);
     droplets(73);
   } else if (kind==='wave'){
-    const river=[39,159,161,181,185,191,192].includes(id);
+    const river=!!recipe.riverWave;
     if(river){
       emit(34,`
         p=vec3((v-.5)*5.1,.12+.04*sin(v*13.-4.*t+2.*i),(i-.5)*2.33+.13*w);
@@ -734,7 +734,7 @@ export function particles(group, recipe) {
     }
   } else if (kind==='flame'){
     // A hollow flame front, torn tips, individual tongues, sparks and floor light.
-    const jet=[233,405,420].includes(id), candle=id===205;
+    const jet=!!recipe.flameJet, candle=!!recipe.candleFlame;
     emit(1,`
       flatOnGround=true;p.y=.049;
       sz=vec2(code==205.?.84:2.08)*(1.+.037*sin(t*11.));h=.51;
@@ -782,7 +782,7 @@ export function particles(group, recipe) {
     `,7);
     if(!mod&&!jet&&!candle)embers(51);
   } else if (kind==='sparks'){
-    if(mod||id===13||id===99||id===130||id===239||id===449||id===547)embers(mod?183:225);
+    if(mod||recipe.risingSparks)embers(mod?183:225);
     else{
       emit(220,`
         r=fract(a+t*(.84+.52*e));

@@ -2,13 +2,13 @@ import * as T from 'three'
 
 // Lathed shaft, turned ferrules, a swept triangular bodkin and three
 // independently twisted vanes. All surfaces share one indexed draw call.
-export function fletchedArrow(draw,parent,id,detail){
+export function fletchedArrow(draw,parent,recipe,detail){
   const pos=[],uv=[],indices=[]
   const {PI,cos,sin}=Math
-  const bolt=id===353||id===374
+  const bolt=!!recipe.crossbowBolt
   const n=detail?16:9
-  const heavy=id===374||id===356||id===391||id===771
-  const gauge=heavy?1.31:id===390?.66:1
+  const heavy=!!recipe.heavyShaft
+  const gauge=heavy?1.31:recipe.slenderShaft?.66:1
   const shaft=bolt?.81:heavy?1.11:1
   function section(rows,sides,material,ellipse=1){
     const base=pos.length/3
@@ -86,10 +86,10 @@ export function fletchedArrow(draw,parent,id,detail){
 // One contiguous atlas of bevelled profiles, including the guard, layered
 // pommel, socket, fuller and handle. The renderer can instance this geometry
 // for a whole shower without allocating a separate material per part.
-export function forgedWeapon(draw,parent,id,detail,hammer=false){
+export function forgedWeapon(draw,parent,recipe,detail,hammer=false){
   const vertices=[],uv=[],indices=[]
   const {PI,abs,sin,cos,sign}=Math
-  const dagger=id===354
+  const dagger=!!recipe.daggerBlade
   const polished=detail?16:10
   // Each cross section describes distance along the spine, height, depth,
   // optional perpendicular offset and any small height-dependent bow.

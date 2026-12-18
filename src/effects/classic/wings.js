@@ -14,9 +14,10 @@ export function spanFeathers({recipe,draw,root,detail,hash,filaments}){
     seed.set([Math.floor(i/n)%2===0?1:-1,(i%n)/(n-1),layer,hash(i%n+72*layer)],4*i)
   }
   quills.setAttribute('quill',new T.InstancedBufferAttribute(seed,4))
-  const span=recipe.id===942?.61:1
-  const y=recipe.id===942?.84:2.13
-  const state=recipe.id===537?1:recipe.id===433||recipe.id===419?2:0
+  const boots=recipe.wingStyle==='boots'
+  const span=boots?.61:1
+  const y=boots?.84:2.13
+  const state=recipe.wingStyle==='electric'?1:(recipe.wingStyle==='fire'||recipe.wingStyle==='phoenix')?2:0
   const crown=draw(quills,`
     float v=uv0.x;
     float w=abs(p.y);

@@ -21,20 +21,19 @@ function thermalLattice(){
 
 export function combustion(group,recipe){
   const {kind,id,seed=id,colors,density=1,turbulence=1,mod=false,sourceKind=kind}=recipe
-  const is=(...a)=>a.includes(id)
   const blast=sourceKind==='burst', smoke=kind==='smoke', mist=kind==='mist', dust=kind==='dust'
-  const chain=blast&&id===418
+  const chain=blast&&!!recipe.chainBurst
   const lod=recipe.quality==='eco'?Math.max(2,recipe.lod|0):Math.max(0,recipe.lod|0)
-  const jet=is(233,405,420), candle=is(205), torch=is(201), narrow=is(139,202)
-  const storm=is(67,116,581), low=is(1,2,3,7,12,17,27,34,36,47,50)
-  const physical=is(217,319,343,397,567,571)
+  const jet=!!recipe.flameJet, candle=!!recipe.candleFlame, torch=!!recipe.torchFlame, narrow=!!recipe.narrowSmoke
+  const storm=!!recipe.sandstorm, low=!!recipe.groundDust
+  const physical=!!recipe.physicalBurst
   const tints=colors.map(v=>new T.Color(v))
   const hot=tints[1].r>tints[1].b*1.7 && tints[1].r>.62
   const luminous=hot&&!physical&&!dust
   const uniforms={
     detail:{value:lod},seconds:{value:0}, air:{value:new T.Vector2()}, turbulence:{value:turbulence},
     shade:{value:tints[0]}, tint:{value:tints[1]}, bright:{value:tints[2]},
-    extra:{value:mod?1:0},period:{value:is(375,376,377)?1.7:id===418?1.48:2.86},
+    extra:{value:mod?1:0},period:{value:recipe.gunshotBurst?1.7:recipe.chainBurst?1.48:2.86},
     ember:{value:luminous?1:0}, ident:{value:id}, origin:{value:(seed%32749)*.0123}
   }
   let seed32=(seed^Math.imul(id,2246822519))>>>0
@@ -151,8 +150,8 @@ export function combustion(group,recipe){
   // attached to the emitter at every camera angle, even during strong winds.
   if(kind==='flame'){
     const thin=candle||torch
-    const height=mod?(blast?3.72:2.45):candle?2.25:torch?3.3:jet?5.8:is(208)?2.4:is(222,204)?5.38:4.7
-    const spread=mod?(blast?1.38:.39):candle?.03:torch?.19:is(222,207,208)?1.48:jet?.12:.87
+    const height=mod?(blast?3.72:2.45):candle?2.25:torch?3.3:jet?5.8:(recipe.flameHeight??4.7)
+    const spread=mod?(blast?1.38:.39):candle?.03:torch?.19:recipe.wideFlame?1.48:jet?.12:.87
     const width=mod?(blast?1.17:.54):candle?.32:torch?.57:jet?1.35:1.04
     const f=x=>Number(x).toFixed(3)
     const vent=jet?`
@@ -174,7 +173,7 @@ export function combustion(group,recipe){
       float extent=${f(height)}*lift*(.94+.08*b+.047*sin(time*4.+angle));
       float phase=angle+g*6.-time*6.7;
       pos.xz=polar(angle)*(${f(spread)}*root*(1.-.33*g));
-      ${is(435)?'pos.x+=mod(j,2.)<.5?-.79:.79;':''}
+      ${recipe.twinFlame?'pos.x+=mod(j,2.)<.5?-.79:.79;':''}
       float radius=(.64+.44*c)*${f(width)}*(.78+.54*g);
       float stride=radius*g*(.33+.36*g)*turbulence;
       pos.xz+=stride*(.64*polar(phase)+.32*polar(time*3.6+angle+g*12.));
@@ -223,10 +222,10 @@ export function combustion(group,recipe){
       ${blast?'alpha*=1.-smoothstep(.58,2.1,evt);':''}
       col=temp(heat)*pulse(tm)*(.74+.39*tongues);
       col+=tint*veil*(.41+.34*shreds)+bright*.22*exp(-16.*abs(body+.012))*shreds;
-      ${is(424,784)?'col=mix(shade*.18,col*1.65,rim*rim);alpha=sat(alpha*1.58);':''}
+      ${recipe.darkFlame?'col=mix(shade*.18,col*1.65,rim*rim);alpha=sat(alpha*1.58);':''}
     `,{segments:24})
     // Tiny, broken incandescent fissures in the fuel bed.
-    if(!mod&&!jet&&!thin&&!is(435)){
+    if(!mod&&!jet&&!thin&&!recipe.twinFlame){
       draw(1,3,`
         pos=vec3(position.x*1.96,.019,position.y*1.54);
       `,`
@@ -344,14 +343,14 @@ export function combustion(group,recipe){
     if(mod&&sourceKind==='projectile')motion+=`
       pos*=.72; rad*=.58;fall*=.8;
     `
-    if(is(66,91,509))motion=`
+    if(recipe.highSmoke)motion=`
       rad=1.84+c;
       pos=vec3((d-.5)*10.,3.41+e*1.12,(f-.5)*4.);
       pos.xz+=air*(cycle-.5)*.8;
       skew=vec2(1.37,.78);
       fall=sin(cycle*3.14159);
     `
-    if(mist&&!is(123,140))motion=`
+    if(mist&&!recipe.risingMist)motion=`
       cycle=fract(a+t*(.112+.034*e));
       pos=vec3((d-.5)*9.,.23+.46*e+.37*cycle,(f-.5)*6.8);
       pos.xz+=air*(cycle-.5)*1.44;
@@ -359,7 +358,7 @@ export function combustion(group,recipe){
       skew=vec2(1.68,.46);
       fall=smoothstep(.0,.19,cycle)*(1.-smoothstep(.69,1.,cycle));
     `
-    if(is(125,126,232,460)||jet)motion=`
+    if(recipe.horizontalSmoke||jet)motion=`
       rad=(.14+1.11*cycle)*(.84+.52*d);
       pos=vec3(-2.56+cycle*5.2,1.68+cycle*.6,0.);
       pos.yz+=polar(angle)*cycle*.76*e;
@@ -406,7 +405,7 @@ export function combustion(group,recipe){
         pos.xz+=polar(angle)*expansion*(.63*eddy+.21*e);
         pos.x+=cycle*.67;
       `:''}
-      ${is(214,215,250)?'pos.y=4.83-4.52*cycle;':''}
+      ${recipe.fallingDust?'pos.y=4.83-4.52*cycle;':''}
       skew=vec2(1.24,.66);
       fall=smoothstep(.0,.053,cycle)*(1.-smoothstep(.24,.91,cycle));
     `,blast?.47:low?.61:.79)
@@ -433,7 +432,7 @@ export function combustion(group,recipe){
     `,1.15)
   }
   // Thin outer compression wave with a slower, drifting dust wake.
-  if(kind==='burst'&&lod<3&&is(49,217,221,377,381,382,402,416,418,506,617,653,797,854,884,968)){
+  if(kind==='burst'&&lod<3&&recipe.heavyBurst){
     draw(1,5,`
       float cycle=sat(evt/(period*.39));
       float radius=(1.-pow(1.-cycle,3.6))*${chain?'2.64':'4.29'};
@@ -453,7 +452,7 @@ export function combustion(group,recipe){
     `)
   }
   // Shock debris carves long, broken trails into the expanding front.
-  if(kind==='burst'&&is(49,217,221,377,381,382,402,416,418,506,617,653,797,854,884,968)){
+  if(kind==='burst'&&recipe.heavyBurst){
     draw(21*Math.sqrt(density),7,`
       float cycle=sat((evt-a*.072)*(.94+.38*b));
       float u=uv.y,front=1.-exp(-cycle*6.7);
@@ -503,7 +502,7 @@ export function combustion(group,recipe){
   // cross-motion direction. Heads remain round during slow motion or a turn.
   if(kind==='sparks'||kind==='burst'||dust){
     const column=sourceKind==='vortex'
-    const smith=!mod&&kind==='sparks'&&is(37,209,230,289,299,311,314,316,339,344,394,523,973)
+    const smith=!mod&&kind==='sparks'&&!!recipe.strikeSparks
     const ambient=mod&&!column&&!blast&&!jet
     const n=kind==='burst'?570:column?815:storm?1320:dust?236:smith?692:mod?317:612
     const path=column?`
@@ -527,7 +526,7 @@ export function combustion(group,recipe){
       pos.xz+=air*u*u*.22;
       pos.y=${dust?'.13':'.61'}+travel*(.32+.81*e)-power*u*u*2.08;
       ${smith?'pos.x+=.66*travel;pos.x-=1.52;pos.y+=.46;':''}
-      ${is(214,215)?'pos.y+=2.66;':''}
+      ${recipe.elevatedDust?'pos.y+=2.66;':''}
       if(pos.y<0.)pos.y=-.17*pos.y*exp(-abs(pos.y));
     `:`
       

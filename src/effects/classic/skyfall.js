@@ -7,8 +7,8 @@ const smooth=T.MathUtils.smoothstep
 const fract=x=>x-Math.floor(x)
 export function skyfall(group,r){
   const {start,batch,fine,glow,shade}=sculpt(group,r)
-  const id=r.id,ice=id===464||id===463,star=id===662||id===82,rock=id===372||id===555
-  const spread=id===410||star||id===555||id===652
+  const ice=r.skyfallStyle==='ice',star=r.skyfallStyle==='star',rock=r.skyfallStyle==='rock'
+  const spread=!!r.meteorSpread
   const n=spread?max(4,Math.round((star?17:11)*min(1,r.density))):1
   const bed=fractureBed(group,r)
   const core=batch(roughBody(ice?1:fine?6:2,r.seed,rock?.26:.18),ice?'jewel':star?'plasma':'basalt',n)
@@ -17,14 +17,14 @@ export function skyfall(group,r){
   const ember=batch(roughBody(0,r.seed,.21),'plasma',fine?390:142)
   const num=fine?Math.floor(765/n):Math.floor(260/n)
   const rand=i=>fract(sin(i*12.33+r.seed*37.711)*6712.815)
-  const wind=id===373?-4.21:id===372?3.7:star?4.7:ice?-1.35:rock?.62:2.4
+  const wind=r.reverseSlant?-4.21:r.siegeArc?3.7:star?4.7:ice?-1.35:rock?.62:2.4
   const routes=Array.from({length:n},(_,i)=>{
     const a=rand(i)*2*PI,k=rand(i+41)
     const x=i===0?0:star?(k-.5)*8:cos(a)*(1+2.6*k)
     const z=i===0?0:sin(a)*2.1
-    const radius=spread?(star?.067:.143)+rand(i+14)*.23:id===411?.96:ice?.71:.8
-    return {x,z,radius,slant:wind+(spread?(rand(i+25)-.5)*(id===410?5.7:1.6):0),a,
-      hit:i===0?.41:id===652&&i<3?[.41,.174,.792][i]:.18+.63*rand(i*3+17)}
+    const radius=spread?(star?.067:.143)+rand(i+14)*.23:r.giantMeteor?.96:ice?.71:.8
+    return {x,z,radius,slant:wind+(spread?(rand(i+25)-.5)*(r.wideSlant?5.7:1.6):0),a,
+      hit:i===0?.41:r.tripleMeteor&&i<3?[.41,.174,.792][i]:.18+.63*rand(i*3+17)}
   })
   return (time,wx,wz)=>{
     const p=fract(time/r.duration)
@@ -35,13 +35,13 @@ export function skyfall(group,r){
       const age=p-hit,u=1+age/(spread?.36:.41)
       if(u<=0||age>.35)continue
       const v=min(1,u),f=1-v**(star?1.1:1.73),m=sin(v*PI)
-      const h=5.81+.62*sin(a),side=id===652?sin(v*6+a)*2:rock?-.4:ice?.26:1.05
+      const h=5.81+.62*sin(a),side=r.wavyFall?sin(v*6+a)*2:rock?-.4:ice?.26:1.05
       const radiusNow=radius*smooth(u,0,.136)*(1-smooth(age,0,.072))
       const px=x-f*slant+side*m+.025*wx*m
-      const py=radiusNow*.77+h*f+(id===372?1.24*m:0)
+      const py=radiusNow*.77+h*f+(r.siegeArc?1.24*m:0)
       const pz=z+f*(1+sin(a)*2)+.32*m*cos(a)+wz*.05*m
       const tilt=Math.atan2(slant,h)
-      core.add(px,py,pz,radiusNow,radiusNow*(id===463?2.45:ice?1.38:1),radiusNow,ice?.22:time*2.7,a+time,ice?tilt:time)
+      core.add(px,py,pz,radiusNow,radiusNow*(r.glacialSpike?2.45:ice?1.38:1),radiusNow,ice?.22:time*2.7,a+time,ice?tilt:time)
       shade.add(x,.055,z,radius*6*smooth(v,.39,1),radius*4,1,-PI/2)
       glow.add(px,py,pz-.27,radiusNow*(rock?1.6:4.7))
       if(age>=0){

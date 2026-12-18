@@ -37,7 +37,7 @@ set('bolt beam laser wall',{controls:{measure:'discharge'}})
 set('crystals aura runes vines heal',{controls:{measure:'aura'}})
 set('shield',{controls:{rigid:true,steady:true}})
 set('steps',{normalize:e=>{e.mods=[]}})
-set('flame',{normalize:e=>{if(![405,420].includes(e.id))e.mods=e.mods.filter(k=>k!=='smoke'&&k!=='sparks')}})
+set('flame',{normalize:e=>{if(!e.keepMods)e.mods=e.mods.filter(k=>k!=='smoke'&&k!=='sparks')}})
 set('shield',{normalize:e=>{if(e.loop)e.shieldMode='still'}})
 set('portal',{defaults:{realm:2,depth:1,aperture:1}})
 

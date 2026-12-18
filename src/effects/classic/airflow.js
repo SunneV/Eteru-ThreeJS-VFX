@@ -4,7 +4,7 @@ import * as T from 'three'
 // evaluated twice in the vertex shader so the filaments retain their thickness
 // when the camera is edge on. Moving noise knots have no discrete spawn step.
 function streamlines(g,r,u){
-  const lanes=r.id===101||r.id===194||r.id===149?3:r.id===134?7:r.id===145?1:2
+  const lanes=r.streamLanes??2
   const mesh=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,[150,111,76,45][r.lod],1))
   const material=new T.ShaderMaterial({
     uniforms:u,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,blending:T.AdditiveBlending,
@@ -19,13 +19,13 @@ function streamlines(g,r,u){
         float lane=mod(i,lanes),band=floor(i/lanes);
         float b=t*1.51+lane*(tau/lanes)+seed;
         float face=.82*sin(a*7.9-b*.51)+.38*cos(a*13.8+t*1.37);
-        float phi=a*${r.id===134?'2.1':'8.8'}-b+face*.41;
+        float phi=a*${r.speedLines?'2.1':'8.8'}-b+face*.41;
         float curl=sin(phi+face*.48);
         float bunch=sin(3.1415926*a);
         float rad=(.48+1.12*bunch)*(.82+.21*sin(b+1.31))+band*.046;
         float ripple=sin(19.*a+.46*band-1.6*t)*chaos;
         float x=(a-.5)*11.8+.28*cos(phi)*bunch;
-        float y=${[115,194,548].includes(r.id)?'1.36':'2.45'}+rad*curl+face*.53+.17*ripple+.055*band;
+        float y=${r.lowAirflow?'1.36':'2.45'}+rad*curl+face*.53+.17*ripple+.055*band;
         float z=rad*cos(phi)+.61*sin(a*4.3-b)+ripple*.16;
         vec2 dir=length(breeze)>.1?normalize(breeze):vec2(1.,0.);
         vec2 XZ=mat2(dir.x,dir.y,-dir.y,dir.x)*vec2(x,z);
