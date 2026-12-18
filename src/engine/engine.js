@@ -3,39 +3,13 @@ import {footprint} from './cache.js'
 import {atmosphere} from '../effects/cinema/atmosphere.js'
 import {geometryStyle,isToon} from './look.js'
 import {transport} from '../effects/cinema/transport.js'
-import {wetLens} from '../packs/current/index.js'
-import {updatedRecipe} from '../effects/classic/restoration.js'
 import {sampleTime} from './clock.js'
-import {packRenderers} from '../packs/index.js'
+import {fallbackKind,kindOf} from '../core/registry.js'
 import * as T from 'three'
-import {particles} from '../effects/classic/particles.js'
-import {magic} from '../effects/classic/magic.js'
-import {vortex} from '../effects/classic/vortex.js'
-import {inferno} from '../effects/cinema/inferno.js'
-import {hydro} from '../effects/cinema/hydro.js'
-import {storm} from '../effects/cinema/storm.js'
-import {combustion} from '../effects/cinema/combustion.js'
-
-import {volley} from '../effects/collections/volley.js'
-import {plumes} from '../effects/collections/plumes.js'
-import {cataclysm} from '../effects/collections/cataclysm.js'
-import {elemental} from '../effects/collections/elemental.js'
-import {blade} from '../effects/collections/blade.js'
-import {tracks} from '../effects/collections/tracks.js'
-import {rift} from '../effects/collections/rift.js'
-import {empower} from '../effects/collections/empower.js'
-const expansion={...packRenderers,volley,plumes,cataclysm,elemental,blade,tracks,rift,empower}
-const cinema={
-  vortex:inferno,
-  flame:combustion,smoke:combustion,burst:combustion,dust:combustion,sparks:combustion,mist:combustion,
-  splash:hydro,ripple:hydro,rain:hydro,snow:hydro,waterfall:hydro,fountain:hydro,wave:hydro,
-  bolt:storm,portal:storm,laser:storm,beam:storm,orb:storm
-}
-
-const particleKinds=new Set('dust steps splash ripple smoke rain snow mist wind leaves motes fireflies waterfall fountain wave flame sparks burst shards stars'.split(' '))
 
 export function windAt(state,t) {
-  if(state.kind==='vault'&&state.loop)t=Math.sin(2*Math.PI*t*(state.energy??1)*(state.rate??1)/state.duration)
+  const clock=kindOf(state.kind).windClock
+  if(clock)t=clock(state,t)
   const pulse=state.gusts*(.46*Math.sin(t*1.65)+.39*Math.sin(.71*t+.4)+.15*Math.sin(t*4.3))
   const force=state.wind*(1+pulse)
   const angle=(state.direction+state.gusts*10*Math.sin(t*1.34))*Math.PI/180
@@ -74,7 +48,10 @@ function createEmitter(config){
   const power={value:1}
   group.name=config.short
   const add=(kind,mod=false,i=0)=>{
-    const build=expansion[kind]||(detail||natural||kind==='portal'&&config.realm)&&cinema[kind]|| (kind==='vortex'?vortex:particleKinds.has(kind)?particles:magic)
+    // Authored kinds render every look; classic kinds pick a detailed or a
+    // stylized renderer by look.
+    const d=kindOf(kind)
+    const build=d.render||(detail||natural||d.detailedWhen?.(config))&&d.detailed||d.basic||fallbackKind().basic
     const node=new T.Group()
     node.name=kind
     group.add(node)
@@ -82,9 +59,9 @@ function createEmitter(config){
       colors:config.colors.map(retint),
       density:config.density*(mod?.82:1)*(natural?.72:toon?.76:1),
       turbulence:config.turbulence*(natural?.64:toon?1.26:1)}
-    if(natural&&!expansion[kind]&&!cinema[kind])r.style='natural'
-    ticks.push((updatedRecipe(r)||build)(node,r))
-    if(!mod&&['splash','ripple','fountain','wave','waterfall'].includes(kind)&&['Ice','Water','Arcane'].includes(r.element))ticks.push(wetLens(node,r))
+    if(natural&&!d.render&&!d.detailed)r.style='natural'
+    ticks.push((d.upgrade?.(r)||build)(node,r))
+    if(!mod&&d.wetLens&&['Ice','Water','Arcane'].includes(r.element))ticks.push(d.wetLens(node,r))
     const detailLayer=transport(node,r)
     if(detailLayer)ticks.push(detailLayer)
     if(!mod){
@@ -97,7 +74,7 @@ function createEmitter(config){
         if(!mat?.isShaderMaterial||mat.uniforms.uPlayEnvelope)return
         // New one-shots supply their own choreography. Soften exterior layers
         // and legacy continuous emitters near the ends of a finite take.
-        if(!mod&&expansion[kind])return
+        if(!mod&&d.render)return
         mat.uniforms={...mat.uniforms,uPlayEnvelope:power}
         mat.fragmentShader='uniform float uPlayEnvelope;\n'+mat.fragmentShader.replace(/void\s+main\s*\(\s*(?:void)?\s*\)/,'void renderEffect()')+
           '\nvoid main(){ renderEffect(); gl_FragColor.a *= uPlayEnvelope; }'
@@ -119,7 +96,7 @@ function createEmitter(config){
     const raw=repeat?elapsed%cycle:Math.min(cycle,elapsed)
     group.visible=repeat||elapsed<cycle
     // Continuous environmental fields carry their turbulence through the loop point.
-    const live=repeat&&config.loop&&!['steps','tracks','elemental','electric','current','kiln','vault'].includes(config.kind)?elapsed:raw
+    const live=repeat&&config.loop&&!kindOf(config.kind).loopRestart?elapsed:raw
     const rigid=config.shieldMode==='still'
     const t=rigid?cycle*.42:sampleTime(config,live)
     const phase=raw/cycle

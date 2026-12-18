@@ -1,30 +1,26 @@
+import '../kinds.js'
+import {allPacks,kindOf} from '../core/registry.js'
 import {formations} from '../effects/ballistics/catalog.js'
 import {eventMarks} from './timing.js'
-import {packs} from '../packs/index.js'
 import {customEffects} from './custom.js'
 import {effects as original,categories as names} from './legacy.js'
 import {classify} from './taxonomy.js'
-import {volleyCatalog} from '../effects/collections/volley.js'
-import {plumesCatalog} from '../effects/collections/plumes.js'
-import {cataclysmCatalog} from '../effects/collections/cataclysm.js'
-import {elementalCatalog} from '../effects/collections/elemental.js'
-import {bladeCatalog} from '../effects/collections/blade.js'
-import {tracksCatalog} from '../effects/collections/tracks.js'
-import {riftCatalog} from '../effects/collections/rift.js'
-import {empowerCatalog} from '../effects/collections/empower.js'
 
-export const categories=[...names,'Magic Volleys','Smoke & Eruptions','Cataclysms','Elemental Control','Heavy Clashes','Sword Arts','Footprints & Tracks','Spatial Rifts','Buffs & Auras',...packs.map(p=>p.label)]
+// Packs fill the library in registration order (src/kinds.js). Classic
+// records come from the legacy catalog.
+const shelves=allPacks().filter(p=>p.catalog)
+export const categories=[...names,...shelves.flatMap(p=>(p.categories??[p]).map(c=>c.label))]
+const origin=new Map()
+const from=(key,list)=>{for(const e of list)origin.set(e,key);return list}
 const builtins=[
-  ...original.map(e=>({...e,...classify(e)})),
-  ...volleyCatalog(),...plumesCatalog(),...cataclysmCatalog(),...elementalCatalog(),
-  ...bladeCatalog(),...tracksCatalog(),...riftCatalog(),...empowerCatalog(),
-  ...packs.flatMap(p=>p.catalog())
+  ...from('classic',original.map(e=>({...e,...classify(e)}))),
+  ...shelves.flatMap(p=>from(p.key,p.catalog()))
 ]
-export const effects=[...builtins,...customEffects(builtins)]
+export const effects=[...builtins,...from('custom',customEffects(builtins))]
 for(const e of effects){
   // Track residues, spray and the hearth already include attached detail.
   // Leave the layer stack available for optional user-added overlays.
-  if(e.kind==='steps'||[168,607,803].includes(e.id))e.mods=[]
+  if([168,607,803].includes(e.id))e.mods=[]
   if([4,155].includes(e.id))e.mods=e.mods.filter(m=>m!=='shards')
   if(e.id===543){
     e.mods=['bolt']
@@ -33,23 +29,22 @@ for(const e of effects){
     e.phases=[[0,'Gather'],[.21,'Approach'],[.48,'Contact'],[.62,'Separation'],[.83,'Decay']]
   }
   if([151,152,155,156].includes(e.id))e.mods=e.mods.filter(m=>m!=='smoke')
-  if(e.kind==='flame'&&![405,420].includes(e.id))e.mods=e.mods.filter(k=>k!=='smoke'&&k!=='sparks')
-  if(e.loop&&(e.kind==='shield'||[199,611,809].includes(e.id)))e.shieldMode='still'
+  if(e.loop&&[199,611,809].includes(e.id))e.shieldMode='still'
+  const d=kindOf(e.kind)
+  d.normalize?.(e)
+  if(d.defaults)for(const [key,value] of Object.entries(d.defaults))e[key]??=value
 }
-for(const e of effects)if(e.kind==='portal'||e.kind==='rift'){
-  e.realm??=e.kind==='rift'?1:2
-  e.depth??=1
-  e.aperture??=1
-}
+// Public IDs and keys: see src/catalog/identity.js and ids.lock.json.
+export const byId=new Map(effects.map(e=>[e.id,e]))
+export const packKeyOf=e=>origin.get(byId.get(e.id))
 
 export const patternNames=formations
 export function durationFor(s){
-  if(s.id<1001)return classify({...s,style:s.style==='natural'?'cinematic':s.style}).duration
-  if(s.kind==='volley'){
-    const ref=effects[s.id-1]
-    return +((ref.duration-(ref.count-1)*ref.interval)/(s.flightSpeed??1)+(s.count-1)*s.interval).toFixed(3)
-  }
-  return effects[s.id-1].duration
+  const d=kindOf(s.kind)
+  // Classic emitters derive their take from the emitter period of the look.
+  if(d.period)return classify({...s,style:s.style==='natural'?'cinematic':s.style}).duration
+  const ref=byId.get(s.id)
+  return d.duration?d.duration(s,ref):ref.duration
 }
 export function timeMarks(s){
   if(s.phases?.length && Array.isArray(s.phases[0]))return s.phases

@@ -13,7 +13,7 @@ export const release='Eteru-ThreeJS-VFX-'+pkg.version
 const directories=['src','styles','docs','examples','vendor','scripts','tests']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const vendorNotices=['three','bree-serif','nunito'].map(name=>'vendor/'+name+'.LICENSE.txt')
-const baseFiles=['index.html','README.md','package.json','package-lock.json',...projectNotices]
+const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices]
 
 export async function noticeText(effect=false){
   const files=effect?['NOTICE','LICENSE','vendor/three.LICENSE.txt']:[...projectNotices,...vendorNotices]
@@ -54,6 +54,7 @@ export async function makeArchive(){
 // exported module, so exported effects can share the caller's GPU resources.
 export async function makeTemplate(){
   const code=[
+    "import './src/kinds.js'",
     "import {createVFX} from './src/engine/engine.js'",
     "export {createDirector,motionAt} from './src/engine/director.js'",
     "export {renderFoley} from './src/engine/foley.js'",

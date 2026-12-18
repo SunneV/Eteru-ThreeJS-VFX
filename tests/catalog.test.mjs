@@ -5,7 +5,11 @@ import {
   cards, featuredIds, filters, groupKey, collectionThemes, techniques, techniqueKeys, isArsenal, isCollection, nextID, queryCards, references, variations
 } from '../src/catalog/groups.js'
 import {category, names} from '../src/i18n/lang.js'
-import {packs, packRenderers} from '../src/packs/index.js'
+import {packs} from '../src/packs/index.js'
+import {kindOf} from '../src/core/registry.js'
+import {byId, keyOf, lookup} from '../src/catalog/identity.js'
+import {audit, readLock} from '../scripts/ids.mjs'
+import {packKeyOf} from '../src/catalog/collection.js'
 
 // Released IDs are also used by saved projects, URL parameters and catalogs.
 // Custom effects can follow the last built-in without renumbering existing rows.
@@ -19,6 +23,24 @@ function validText(value, label) {
   assert.ok(typeof value === 'string' && value.trim().length > 0, label)
   assert.doesNotMatch(value, /\b(?:undefined|null|NaN)\b|\[object Object\]|\uFFFD/, label)
 }
+
+// ids.lock.json is append-only: IDs and keys are never changed, reused or
+// removed. New records are added with node scripts/ids.mjs --append.
+test('catalog IDs and keys equal ids.lock.json exactly', async () => {
+  const lock = readLock()
+  const {problems, missing} = await audit(lock)
+  assert.deepEqual(problems, [])
+  assert.deepEqual(missing.map(e => e.id), [])
+  assert.deepEqual(Object.keys(lock).map(Number), effects.map(e => e.id))
+  const keys = effects.map(e => keyOf(e.id))
+  assert.equal(new Set(keys).size, effects.length)
+  for (const e of effects) {
+    assert.equal(byId.get(e.id), e)
+    assert.equal(lookup('key:' + keyOf(e.id)), e)
+    assert.equal(lookup('fx:' + e.id), e)
+    assert.ok(keyOf(e.id).startsWith(packKeyOf(e) + ':'), '#' + e.id + ' ' + keyOf(e.id))
+  }
+})
 
 test('published IDs are contiguous and every row has usable render settings', () => {
   const plRe = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/
@@ -72,14 +94,14 @@ test('English category and preset labels resolve through the UI lookup', () => {
 })
 
 test('each inspiration has 100 addressable techniques and barriers have 40 forms', () => {
-  assert.equal(new Set(packs.map(p => p.kind)).size, packs.length)
+  assert.equal(new Set(packs.map(p => p.key)).size, packs.length)
   for (const [index, kind] of releases.entries()) {
     const start = kind === 'tide' ? 4541 : 2701 + 100 * index
     const count = kind === 'bastion' ? 40 : kind === 'tide' ? 8 : 100
     const pack = packs[index]
-    assert.equal(pack.kind, kind)
-    assert.equal(typeof pack.render, 'function', kind)
-    assert.equal(packRenderers[kind], pack.render)
+    assert.equal(pack.key, kind)
+    assert.equal(typeof kindOf(kind).render, 'function', kind)
+    assert.deepEqual(pack.kinds.map(k => k.kind), [kind])
     assert.equal(categories[29 + index], pack.label, kind)
     const group = effects.filter(e => e.id >= start && e.id < start + count)
     assert.equal(group.length, count, kind)

@@ -1,0 +1,5 @@
+import {defineKind,definePack} from '../../core/registry.js'
+import {aureole,aureoleCatalog} from './index.js'
+
+export default definePack({key:'aureole',label:'Light Vaults',catalog:aureoleCatalog,
+  kinds:[defineKind({kind:'aureole',render:aureole})]})
