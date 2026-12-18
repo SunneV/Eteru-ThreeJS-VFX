@@ -37,6 +37,13 @@ import {looks,applyLook,lookKeys,styleOptions,normalizeLooks} from './profiles.j
 import {cards,nextID,variations} from '../catalog/groups.js'
 import {registerSections,section,specific} from './inspector.js'
 import {createStage} from '../engine/scene.js'
+import {createCookingVfx} from '../engine/cookingVfx.js'
+import {createDebugGizmos} from '../engine/debugGizmos.js'
+import {createNodeGraphDrawer} from './nodeGraph.js'
+import {createSequencer} from './sequencer.js'
+import {createDebugDrawer} from './debug.js'
+import {createLiveBridge,decodeDocHash,encodeDocHash} from './liveBridge.js'
+// WAVE4B-INTEGRATION: registerSceneProviders
 import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
 import {saveProject,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
@@ -121,7 +128,15 @@ function toast(message){
   n.hidden=false;n.textContent=message
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2500)
 }
-const timeline=createTimeline({hud,btn,esc,state:()=>state,seek:jumpTo,notify:toast,
+const cookingVfx=createCookingVfx()
+const debugGizmos=createDebugGizmos()
+let nodeGraph,debugDrawer,liveBridge,previewActorMode='off'
+const sequencer=createSequencer({
+  onSeek:at=>jumpTo(at),
+  onMutateDoc:next=>openDocument(next),
+  onToggleStateLayer:()=>handle('main')
+})
+const timeline=createTimeline({hud,btn,esc,state:()=>state,seek:jumpTo,notify:toast,sequencer,
   retime(phaseTiming,at){
     timeline.clear()
     t=at;isPlaying=false
@@ -132,6 +147,36 @@ const timeline=createTimeline({hud,btn,esc,state:()=>state,seek:jumpTo,notify:to
 }})
 window.addEventListener('resize',()=>timeline.resize())
 const raisePanel=bindPanels($('#panels'))
+nodeGraph=createNodeGraphDrawer({
+  stageEl:$('#stage'),
+  getDoc:()=>currentDoc,
+  getState:()=>state,
+  getSchedule:()=>currentDoc?.schedule,
+  getTime:()=>positionInCycle(),
+  getDuration:()=>lengthOf(),
+  onSeek:at=>jumpTo(at),
+  onMutateDoc:next=>openDocument(next),
+  onToggleStateLayer:()=>handle('main'),
+  onClose:()=>syncStudioBar()
+})
+debugDrawer=createDebugDrawer({
+  stageEl:$('#stage'),
+  getStage:()=>stage,
+  getDoc:()=>currentDoc,
+  getState:()=>state,
+  getTime:()=>positionInCycle(),
+  getDuration:()=>lengthOf(),
+  getFps:()=>shownFPS,
+  debugGizmos,
+  onClose:()=>syncStudioBar()
+})
+liveBridge=createLiveBridge({
+  stageEl:$('#stage'),
+  onDocument:doc=>openDocument(doc),
+  cookingVfx,
+  onStatusChange:()=>syncStudioBar(),
+  notify:toast
+})
 const profiles=[
   ['x','X','https://x.com/_SunneV_','@_SunneV_'],
   ['yt','YouTube','https://www.youtube.com/@SunneV','@sunnev'],
@@ -161,6 +206,17 @@ function renderHud(){
     btn('jsIndex',icon('code')+'<span>JS</span>','JavaScript catalog (J)','codeIndex')+
     ib('help','help','About & shortcuts (?)','help')+ib('full',document.fullscreenElement?'exit':'full','Fullscreen (F)','','id="full"')+
     btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export')+'</div></div>'+
+    '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
+      '<div class="proGroup"><label class="proLabel" for="actorPreview">Actor</label>'+
+      '<select id="actorPreview" aria-label="Preview actor">'+
+        '<option value="off">Off</option><option value="swordsman">Swordsman</option><option value="mage">Mage</option><option value="duel">Duel</option>'+
+      '</select></div>'+split+
+      btn('demos',icon('layers')+'<span>Scenes &amp; Demos</span>','Built-in scenes, compositions & share links','','id="btnDemos"')+split+
+      btn('drawer:nodes','<span>Nodes</span><kbd>N</kbd>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
+      btn('nleMode','<span>NLE</span><kbd>T</kbd>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
+      btn('drawer:debug','<span>Debug</span><kbd>D</kbd>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
+      btn('liveToggle','<i class="liveDotMini"></i><span>Live</span>','Live MCP Sync (Shift+L)','','id="btnLive" aria-pressed="false"')+
+    '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
     '<div class="paper bar cameraBar"><div id="viewSwitch" role="group" aria-label="Camera mode"></div>'+split+
     ib('out','minus','Zoom out (−)','')+ib('resetView','focus','Reset camera (0)','')+ib('in','plus','Zoom in (+)','')+'</div>'+
@@ -170,11 +226,30 @@ function renderHud(){
     btn('quality','<span id="qualityLabel">Auto</span>'+icon('chevron'),'Render quality','','id="quality"')+split+
     btn('panel:tech',icon('pulse')+'<span id="metrics">LOD</span>','Performance and refresh rate','','data-tool="tech" aria-controls="editor"')+'</div>'
   timeline.connect()
+  const actorSel=$('#actorPreview')
+  if(actorSel){
+    actorSel.value=previewActorMode
+    actorSel.onchange=e=>{
+      previewActorMode=e.target.value
+      stage?.setPreviewActor?.(previewActorMode)
+      stage?.invalidate?.()
+    }
+  }
   if(!$('#creatorMark')){
     $('#stage').insertAdjacentHTML('beforeend',
       '<aside id="creatorMark" class="creatorLinks" aria-label="Creator and version">'+creatorLinks(true)+'</aside>')
   }
   syncHud()
+}
+function syncStudioBar(){
+  const bn=$('#btnNodes'),bs=$('#btnSequencer'),bd=$('#btnDebug'),bl=$('#btnLive')
+  if(bn)bn.setAttribute('aria-pressed',String(Boolean(nodeGraph?.open)))
+  if(bs)bs.setAttribute('aria-pressed',String(Boolean(timeline?.nle&&!timeline?.compact)))
+  if(bd)bd.setAttribute('aria-pressed',String(Boolean(debugDrawer?.open)))
+  if(bl){
+    bl.setAttribute('aria-pressed',String(Boolean(liveBridge?.connected)))
+    bl.dataset.liveState=liveBridge?.state||'disconnected'
+  }
 }
 function syncHud(light=false){
   if(!light){
@@ -204,7 +279,7 @@ function syncHud(light=false){
   }
   $('#force').textContent=num(state.wind,1)+' m/s'
   updateCompass()
-  rebuildTrack();stats()
+  rebuildTrack();stats();syncStudioBar()
 }
 let oldAngle=null
 function updateCompass(){
@@ -276,8 +351,12 @@ async function openDocument(doc,{localLibrary}={}){
     colors:resolved.palette??state.colors,viewMode:resolved.level==='scene'?'cinema':state.viewMode}
   t=0;isPlaying=true
   stage.configureDoc?.(resolved,state)
+  debugGizmos.setDocument(resolved,schedule,state)
+  sequencer.setData({doc:currentDoc,schedule,state,duration:lengthOf()})
+  if(resolved.level==='scene'||resolved.level==='composition')timeline.setNle(true)
   stage.invalidate?.()
   syncHud();renderPanel()
+  nodeGraph.refresh();debugDrawer.refresh()
   return true
 }
 function edit(patch,keep=false){
@@ -305,6 +384,9 @@ function applySelected(id,keepVariant=false,fromRail=false){
   if(!fromRail&&(controlsOf(next).panel||next.shieldMode||keepVariant))panel='params'
   if(next.shieldMode==='still')isPlaying=false
   edit(next);stage.invalidate()
+  debugGizmos.setDocument(null,null,state)
+  sequencer.setData({doc:null,schedule:null,state,duration:lengthOf()})
+  nodeGraph.refresh();debugDrawer.refresh()
 }
 function selectEffect(id,keepVariant=false,fromRail=false){
   const seq=++pickSeq
@@ -443,6 +525,8 @@ const positionInCycle=()=>state.repeat?t%lengthOf():Math.min(lengthOf(),t)
 let activeMarks=[],lastReadout=0,lastPhase=-1,frames=0,elapsedMS=0,shownFPS=0
 function rebuildTrack(){
   activeMarks=timeline.rebuild(state,lengthOf())
+  sequencer.setData({doc:currentDoc,schedule:currentDoc?.schedule,state,duration:lengthOf()})
+  debugGizmos.setDocument(currentDoc?.resolved??currentDoc?.raw,currentDoc?.schedule,state)
   updateTrack()
 }
 function updateTrack(){
@@ -450,6 +534,8 @@ function updateTrack(){
   if(controlsOf(state).status)shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
   lastPhase=activeMarks.findLastIndex(([p])=>p<=current/span)
   timeline.sync(state,current,span,isPlaying)
+  nodeGraph.sync()
+  debugDrawer.sync()
 }
 function jumpTo(seconds){
   isPlaying=false
@@ -556,7 +642,7 @@ function help(){
   const shortcutGroups=[
     ['Playback & Timeline',[['Space','Play / pause'],['R','Replay from start'],[', / .','Step frame'],['I / O','Set A–B points'],['P','Loop phase or range'],['T','Show / hide tracks'],['Drag divider','Retime effect phases']]],
     ['Library & Navigation',[['K','Effect library'],['J','JavaScript catalog'],['G','3D stills gallery'],['L','Random effect'],['←  →','Previous / next effect']]],
-    ['Camera & Audio',[['Drag','Orbit camera'],['Scroll','Zoom in / out'],['0','Reset camera'],['C','Normal / Cinematic'],['M','Preview sound']]],
+    ['Studio Pro & Camera',[['N','Node Graph Inspector'],['D','Live Debugger & Gizmos'],['Shift+L','Live MCP Sync'],['0 / C','Reset camera / View'],['M','Preview sound']]],
     ['Workspace',[['Ctrl Z / Y','Undo / Redo'],['H','Hide / show HUD'],['F','Fullscreen'],['?','About & shortcuts'],['Drag header','Move panel'],['Double-click header','Reset panel position']]]
   ]
   showModal('help','About & Shortcuts','book',
@@ -660,18 +746,78 @@ async function fullscreen(){
   }catch{toast('Fullscreen mode is unavailable in this view.')}
 }
 document.addEventListener('fullscreenchange',()=>$('#full').innerHTML=icon(document.fullscreenElement?'exit':'full'))
+const DEMO_DOCS=[
+  ['fireball.composition.json','Fireball · Composition'],
+  ['volley-vs-barrier-protect.scene.json','Volley vs Barrier · Protect'],
+  ['volley-vs-barrier-break.scene.json','Volley vs Barrier · Break'],
+  ['fireball-reuse.scene.json','Arcane Meteor Reuse · Scene'],
+  ['swordsman-fire-slash.scene.json','Swordsman Fire Slash · Scene'],
+  ['dungeon-mage-duel.scene.json','Dungeon Mage Duel · Scene']
+]
+function showDemos(){
+  if(pop==='demos'){closePop();return}
+  pop='demos'
+  menu.innerHTML='<div class="menu paper demosMenu">'+
+    '<div class="demoSection">Scenes &amp; Compositions</div>'+
+    DEMO_DOCS.map(([file,label])=>btn('loadDemo:'+file,'<span>'+esc(label)+'</span><small>examples/</small>',label,'flat')).join('')+
+    '<div class="divider"></div>'+
+    btn('shareDoc',icon('copy')+'<span>Copy #doc= Share URL</span><small>hash</small>','Copy shareable #doc= URL','flat')+
+    btn('livePop',icon('pulse')+'<span>Live MCP Controls &amp; Test</span><small>SSE</small>','Open Live MCP popover','flat')+
+  '</div>'
+  const el=menu.firstElementChild,rect=$('#btnDemos').getBoundingClientRect()
+  el.style.left=Math.min(window.innerWidth-el.offsetWidth-12,Math.max(12,rect.x+rect.width/2-el.offsetWidth/2))+'px'
+  el.style.top=Math.max(7,rect.bottom+8)+'px'
+}
+function shareCurrentDoc(){
+  const doc=currentDoc?.raw??toDoc(state,{key:packKeyOf(byId.get(state.id))+':'+slug(state.short)})
+  const hash=encodeDocHash(doc)
+  if(typeof history!=='undefined'&&history.replaceState){
+    try{history.replaceState(null,'',hash)}catch{}
+  }
+  const full=typeof location!=='undefined'?location.href.split('#')[0]+hash:hash
+  if(typeof navigator!=='undefined'&&navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(full).then(()=>toast('Copied #doc= Share URL')).catch(()=>toast('Updated URL #doc= hash'))
+  }else{
+    toast('Updated URL #doc= hash')
+  }
+}
+async function loadDemoFile(file){
+  try{
+    const res=await fetch('./examples/'+file,{cache:'no-store'})
+    if(!res.ok)throw Error('HTTP '+res.status)
+    const doc=await res.json()
+    if(await openDocument(doc))toast('Loaded '+(doc.name||file))
+  }catch{
+    toast('Demo '+file+' is not available in this checkout.')
+  }
+}
 function handle(action){
   if(working)return
   const [a,k,v]=action.split(':')
-  if(pop&&!['speed','quality','phases','frameBack','frameNext'].includes(a))closePop()
+  if(pop&&!['speed','quality','phases','frameBack','frameNext','demos'].includes(a))closePop()
   if(state.shieldMode==='still'&&(a==='toggle'||a==='restart')){
     t=0;isPlaying=true
     edit({shieldMode:controlsOf(state).shieldModes?'powered':'active',loop:true,repeat:true})
     return
   }
   switch(a){
-    case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
-      timeline.action(a);stage.invalidate();break
+    case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'nleMode':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
+      timeline.action(a);stage.invalidate();syncStudioBar();break
+    case 'demos':showDemos();break
+    case 'loadDemo':closePop();loadDemoFile(k);break
+    case 'shareDoc':closePop();shareCurrentDoc();break
+    case 'livePop':closePop();liveBridge.openPopover(true);break
+    case 'liveToggle':{
+      const on=liveBridge.toggle()
+      syncStudioBar()
+      toast(on?'Live MCP Sync connected':'Live MCP Sync disconnected')
+      break
+    }
+    case 'drawer':{
+      if(k==='nodes'){nodeGraph.toggle();if(nodeGraph.open)debugDrawer.setOpen(false)}
+      if(k==='debug'){debugDrawer.toggle();if(debugDrawer.open)nodeGraph.setOpen(false)}
+      syncStudioBar();break
+    }
     case 'resetTiming':timeline.clear();edit({phaseTiming:null});break
     case 'sound':{
       sound.toggle().then(enabled=>{
@@ -802,7 +948,7 @@ document.addEventListener('click',e=>{
   else if(!menu.contains(e.target))closePop()
 })
 document.addEventListener('pointerdown',e=>{
-  if(!menu.contains(e.target)&&!e.target.closest('#quality,#speed,#phaseName'))closePop()
+  if(!menu.contains(e.target)&&!e.target.closest('#quality,#speed,#phaseName,#btnDemos'))closePop()
 })
 editor.addEventListener('input',e=>{
   const el=e.target,{key,color}=el.dataset
@@ -894,6 +1040,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(modal)closeModal()
     else if(pop)closePop()
+    else if(nodeGraph?.open){nodeGraph.setOpen(false);syncStudioBar()}
+    else if(debugDrawer?.open){debugDrawer.setOpen(false);syncStudioBar()}
     else if(hud.hidden)toggleHUD()
     else{panel='';renderPanel()}
     return
@@ -914,11 +1062,12 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(e.altKey)return
+  if(e.shiftKey&&key==='l'){e.preventDefault();handle('liveToggle');return}
   if(key===','||key==='.'){e.preventDefault();jumpTo(positionInCycle()+(key==='.'?1:-1)*frameStep());return}
   if(key==='arrowleft'||key==='arrowright'){
     e.preventDefault();const step=key==='arrowleft'?-1:1;if(!rail.step(step))selectEffect(nextID(state.id,step));return
   }
-  const action={'i':'markIn','o':'markOut','p':'rangeLoop','t':'foldTime','j':'jsIndex',' ':'toggle','r':'restart','l':'random','k':'catalog','g':'stills','c':'view','m':'sound','?':'help','0':'resetView','+':'in','=':'in','-':'out','f':'full','h':'hide'}[key]
+  const action={'i':'markIn','o':'markOut','p':'rangeLoop','t':'foldTime','j':'jsIndex','n':'drawer:nodes','d':'drawer:debug',' ':'toggle','r':'restart','l':'random','k':'catalog','g':'stills','c':'view','m':'sound','?':'help','0':'resetView','+':'in','=':'in','-':'out','f':'full','h':'hide'}[key]
   if(action){e.preventDefault();if(!e.repeat||action==='in'||action==='out')handle(action)}
 })
 let now=0,nextDraw=0
@@ -942,6 +1091,7 @@ function animate(ms){
     if(elapsed>0){frames++;elapsedMS+=elapsed}
   }
   if(dirty){stage.configure(state);dirty=false}
+  if(cookingVfx.state!=='idle')stage.invalidate()
   stage.draw(t,dt,isPlaying)
   sound.sync(state,t,speed,isPlaying&&!working&&!modal&&!dragStart&&!document.hidden)
   if(reached)syncHud()
@@ -983,6 +1133,9 @@ try{
     canvas.setAttribute('aria-label','Simplified 2D preview')
   }
   renderHud();renderPanel()
+  stage.setCookingOverlay?.(cookingVfx)
+  stage.setDebugOverlay?.(debugGizmos)
+  debugGizmos.setDocument(currentDoc?.resolved??currentDoc?.raw,currentDoc?.schedule,state)
   bindAim(canvas,()=>state,(x,y)=>stage.pickShield(x,y,t),(patch,at)=>{
     if(working||modal)return
     isPlaying=true;t=lengthOf()*at
@@ -998,6 +1151,12 @@ try{
     if(modal==='gallery')frames3d.gallery(true)
   }).catch(()=>{})
   schedulePrefetch()
+  const hashDoc=decodeDocHash(typeof location==='undefined'?'':location.hash)
+  if(hashDoc?.format==='eteru-vfx/1'){
+    openDocument(hashDoc).catch(()=>{})
+  }else if(hashDoc?.format==='eteru-threejs-vfx-v1'&&hashDoc.settings){
+    try{const next=parseState(hashDoc.settings);ensureKinds([next.kind,...(next.mods||[]),'classic']).then(()=>edit(next)).catch(()=>{})}catch{}
+  }
   const urlScene=new URLSearchParams(typeof location==='undefined'?'':location.search).get('sceneDoc')
   if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
