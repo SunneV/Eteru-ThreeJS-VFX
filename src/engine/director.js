@@ -1,8 +1,8 @@
 import {isFilm} from './look.js'
 import {cameraTime} from './cameraClock.js'
-import {isBattle,arrowAnchor} from './battleCamera.js'
+import {isBattle} from './battleCamera.js'
 import {canStage,stageMovement} from './lenses.js'
-import {isStudy} from '../catalog/restored.js'
+import {cameraOf} from '../core/registry.js'
 import {frameAt,isAutomatic} from './storyboard.js'
 import {contacts} from './events/index.js'
 import {poseRate} from './clock.js'
@@ -13,19 +13,20 @@ const tau=2*PI
 const still=Object.freeze({yaw:0,lift:0,zoom:1,sway:0,heave:0,roll:0,hit:0})
 const cutoff=(x,a,b)=>min(1,max(0,(x-a)/(b-a)))
 const smooth=x=>x*x*(3-2*x)
-const noMotion=new Set(['bastion','shield','tracks','plumes','rain','snow','motes','smoke','mist'])
 export function autoShot(s){
   if(s.viewMode==='normal'||s.shieldMode==='still')return 'fixed'
   if(isBattle(s)&&s.main!==false)return 'story'
   if(s.shieldMode==='powered')return 'fixed'
-  if(s.cine||isStudy(s)||s.kind==='vault')return 'story'
+  // A kind's camera says whether it has a story rail, a lead shot, holds
+  // still under contacts (calm) or prefers a shot once it has contacts.
+  const cam=cameraOf(s)
+  if(s.cine||cam.story)return 'story'
   if(canStage(s))return 'stage'
-  if(s.kind==='volley')return 'track'
+  if(cam.lead)return cam.lead
   const events=contacts(s)
   if(!events.length)return 'fixed'
-  if(s.loop||noMotion.has(s.kind)||s.kind==='wave'||s.kind==='tide')return 'impact'
-  if(s.kind==='blade'||s.kind==='breath')return 'track'
-  if(['cataclysm','ritual','babylon'].includes(s.kind))return 'rise'
+  if(s.loop||cam.calm)return 'impact'
+  if(cam.shot)return cam.shot
   if(events.some(e=>e.type==='blast'&&e.power>=.82))return 'push'
   return 'impact'
 }
@@ -119,7 +120,7 @@ export function motionAt(s,seconds){
     lift=.66*drift*(1-cos(tau*f))
     zoom+=.044*drift*(1-cos(tau*f))
   }else if(shot==='track'){
-    const crossing=s.kind==='volley'?smooth(cutoff(f,.15,.78)):ramp
+    const crossing=cameraOf(s).crossing?.(f)??ramp
     yaw=drift*(.355*crossing-.177)
     lift=.31*drift*e
     zoom+=.077*dolly
@@ -192,11 +193,12 @@ export function createDirector(camera){
       }else offset.copy(base).sub(target).applyAxisAngle(up,m.yaw).multiplyScalar(1/m.zoom)
       // Follow the rendered head in scene space. Its actual transform
       // already contains wind, seed, height, cadence and projectile speed.
-      if(subject&&s.kind==='projectile'&&isAutomatic(s)&&!s.loop&&s.travel!==0){
+      const follow=subject&&cameraOf(s).follow
+      if(follow&&isAutomatic(s)&&!s.loop&&s.travel!==0){
         const seconds=cameraTime(s,t),p=seconds/(s.duration||1)
         const lock=smooth(cutoff(p,.05,.29))*(1-smooth(cutoff(p,.67,.91)))
         const strength=min(1,(s.travel??.74)/.74)*lock
-        arrowAnchor(s,subject,seconds,destination)
+        follow(s,subject,seconds,destination)
         look.lerp(destination,.93*strength)
         offset.multiplyScalar(1-.48*strength)
       }

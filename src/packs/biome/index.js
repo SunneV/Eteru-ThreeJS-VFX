@@ -644,3 +644,5 @@ steel steel storm`
       scaleTag:duration>4.65?'epic':duration<3.12?'small':'medium',inspiration,cues,tilt:+direction}
   })
 }
+// Shared with the packs built on this one.
+export {cueContacts,hasArrival} from './contacts.js'

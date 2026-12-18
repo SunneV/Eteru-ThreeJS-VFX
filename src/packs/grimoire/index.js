@@ -1,4 +1,4 @@
-import {celestia} from '../celestia/index.js'
+import {celestia,scoreContacts} from '../celestia/index.js'
 
 // Original spellbook. A row is a bilingual name, ink, seconds (+ for a loop)
 // and four cues ordered by their entrance on the common spell timeline.
@@ -327,3 +327,4 @@ export function grimoire(group,r){
     return true
   })
 }
+export {scoreContacts}

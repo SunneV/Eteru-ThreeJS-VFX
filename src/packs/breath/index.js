@@ -1,4 +1,4 @@
-import {spirit,spiritTechniques} from '../spirit/index.js'
+import {spirit,spiritTechniques,spiritContacts} from '../spirit/index.js'
 
 export function breathCatalog(){
   const palette={
@@ -324,3 +324,4 @@ export function breath(group,r){
     return true
   })
 }
+export {spiritContacts}

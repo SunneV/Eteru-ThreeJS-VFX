@@ -1,5 +1,5 @@
 import {pyreHold} from '../../engine/events/flames.js'
-import {mythos,mythosCatalog} from '../mythos/index.js'
+import {mythos,mythosCatalog,spellContacts} from '../mythos/index.js'
 
 // Pyrokinetic choreography. Temperatures and flight paths are independent.
 // Rows 51–60 suspend their middle gesture before kinetic release.
@@ -121,3 +121,4 @@ export function pyre(group,r){
     tick(t*r.duration,(wx||0)*drift,(wz||0)*drift)
   }
 }
+export {spellContacts}

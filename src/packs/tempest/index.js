@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {biome,biomeScores} from '../biome/index.js'
+import {biome,biomeScores,cueContacts,hasArrival} from '../biome/index.js'
 
 // Palette, duration (negative for continuous spells), emission angle,
 // followed by the timed paths defined in biome.js.
@@ -198,3 +198,4 @@ export function tempest(group,r){
     uniforms.seconds.value=time
   }
 }
+export {cueContacts,hasArrival}

@@ -773,3 +773,5 @@ export function mythos(group,r){
     uniforms.wind.value.set(wx,wz)
   }
 }
+// Shared with the packs built on this one.
+export {spellContacts} from './contacts.js'

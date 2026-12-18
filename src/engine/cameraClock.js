@@ -1,5 +1,5 @@
 import {poseRate} from './clock.js'
-import {shotPlan} from '../effects/ballistics/plan.js'
+import {cameraOf} from '../core/registry.js'
 
 // The camera owns a sampler. In native mode it never inherits an effect's
 // posterization. Explicit rates and the optional "effect" setting are local
@@ -30,14 +30,12 @@ export function cameraCue(s,at){
 export function cameraPhase(s,seconds){
   const p=cameraTime(s,seconds)/(s.duration||1)
   if(!poseRate(s)||s.cameraCadence==='effect'||s.loop)return p
+  // A kind lists its own cut keys (camera.cuts); cinematic rails cut on
+  // launch and hit.
+  const cuts=cameraOf(s).cuts
   let keys
-  if(s.kind==='volley'){
-    const path=shotPlan(s)[0]
-    keys=[path.launch/s.duration,path.hit/s.duration]
-  }else if(s.kind==='bastion')keys=[.36]
-  else if(s.kind==='aureole')keys=[.56,.8]
-  else if(s.kind==='current')keys=[s.cine?.hit,s.cine?.wave]
-  else if(s.cine)keys=[s.cine.launch,s.kind==='siege'?s.phases?.[2]?.[0]:null,s.cine.hit]
+  if(cuts)keys=cuts(s)
+  else if(s.cine)keys=[s.cine.launch,null,s.cine.hit]
   else return p
   let left=0,source=0
   for(const key of keys){

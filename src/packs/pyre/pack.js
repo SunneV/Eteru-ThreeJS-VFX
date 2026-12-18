@@ -1,6 +1,5 @@
 import {defineKind,definePack} from '../../core/registry.js'
-import {spellContacts} from '../mythos/contacts.js'
-import {pyre,pyreCatalog} from './index.js'
+import {pyre,pyreCatalog,spellContacts} from './index.js'
 
 export default definePack({key:'pyre',label:'Pyrokinesis',catalog:pyreCatalog,
-  kinds:[defineKind({kind:'pyre',render:pyre,contacts:spellContacts({hold:true})})]})
+  kinds:[defineKind({kind:'pyre',render:pyre,camera:{rig:'flame'},contacts:spellContacts({hold:true})})]})

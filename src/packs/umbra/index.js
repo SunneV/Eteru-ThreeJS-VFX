@@ -1,4 +1,4 @@
-import {celestia} from '../celestia/index.js'
+import {celestia,scoreContacts} from '../celestia/index.js'
 
 // Original shadow techniques. The four names after the duration are
 // independent, overlapping cues. A plus suffix means a sustained cast.
@@ -369,3 +369,4 @@ export function umbra(group,r){
     return true
   })
 }
+export {scoreContacts}

@@ -1,4 +1,4 @@
-import {spirit,spiritTechniques} from '../spirit/index.js'
+import {spirit,spiritTechniques,spiritContacts} from '../spirit/index.js'
 
 export function curseCatalog(){
   const palette={
@@ -294,3 +294,4 @@ export function curse(group,r){
     return true
   })
 }
+export {spiritContacts}

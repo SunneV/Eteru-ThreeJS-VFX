@@ -8,6 +8,7 @@ import {vortex} from './vortex.js'
 import {updatedRecipe} from './restoration.js'
 import {period} from './period.js'
 import {classicContacts} from './contacts.js'
+import {arrowAnchor,meteorMove} from './camera.js'
 import {inferno} from '../cinema/inferno.js'
 import {hydro} from '../cinema/hydro.js'
 import {storm} from '../cinema/storm.js'
@@ -34,6 +35,41 @@ set('splash ripple fountain wave waterfall',{wetLens})
 set('meteor wind steps vortex flame shield',{upgrade:updatedRecipe})
 set('steps',{loopRestart:true})
 for(const [kind,contacts] of Object.entries(classicContacts))set(kind,{contacts})
+
+// Camera. Stage shots use a named rig profile (engine/lenses.js); falling
+// subjects tilt down, rising ones up; calm kinds answer contacts in place.
+set('dust',{camera:{rig:'dust'}})
+set('splash ripple',{camera:{rig:'surface'}})
+set('steps',{camera:{rig:'trail'}})
+set('shards crystals',{camera:{rig:'crystal'}})
+set('leaves wind flag',{camera:{rig:'wind'}})
+set('sparks motes stars fireflies',{camera:{rig:'particles'}})
+set('quake crack',{camera:{rig:'ground'}})
+set('trail slash',{camera:{rig:'edge'}})
+set('wave',{camera:{rig:'sea'}})
+set('waterfall',{camera:{rig:'cascade'}})
+set('mist rain snow',{camera:{rig:'weather'}})
+set('burst nova',{camera:{rig:'blast'}})
+set('smoke',{camera:{rig:'smoke'}})
+set('vortex',{camera:{rig:'vortex'}})
+set('bolt beam laser',{camera:{rig:'beam'}})
+set('rainbow aurora eclipse',{camera:{rig:'sky'}})
+set('meteor',{camera:{rig:'meteor'}})
+set('projectile',{camera:{rig:'flight'}})
+set('web shield wall',{camera:{rig:'field'}})
+set('fountain',{camera:{rig:'jet'}})
+set('flame',{camera:{rig:'flame'}})
+set('aura heal',{camera:{rig:'aura'}})
+set('runes',{camera:{rig:'sigil'}})
+set('orb implosion',{camera:{rig:'orbit'}})
+set('vines',{camera:{rig:'growth'}})
+set('portal',{camera:{rig:'portal'}})
+set('waterfall meteor',{camera:{slope:-1}})
+set('fountain smoke',{camera:{slope:1}})
+set('trail',{camera:{centre:-.79}})
+set('meteor',{camera:{move:meteorMove}})
+set('projectile',{camera:{follow:arrowAnchor}})
+set('shield rain snow motes smoke mist wave',{camera:{calm:true}})
 
 // Catalog clean-up. Track residues already include their detail; hearths
 // drop smoke and sparks; looping shields hold a static field.

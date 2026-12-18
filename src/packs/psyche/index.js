@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {psycheScore} from './score.js'
-import {frontier} from '../frontier/index.js'
+import {frontier,forceContacts} from '../frontier/index.js'
 
 // Each score combines spatial force fields, gestures and matter. Suffixes
 // give absolute time in hundredths of the sequence, including overlapping cues.
@@ -220,3 +220,4 @@ export function psyche(group,r){
     uniform.p.value=time/r.duration;uniform.gust.value.set(wx,wz)
   }
 }
+export {forceContacts}

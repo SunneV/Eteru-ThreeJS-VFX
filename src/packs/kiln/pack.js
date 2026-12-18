@@ -1,5 +1,6 @@
 import {defineKind,definePack} from '../../core/registry.js'
+import {kilnCamera} from './camera.js'
 import {kiln,kilnCatalog} from './index.js'
 
 export default definePack({key:'kiln',label:'Living Fire',catalog:kilnCatalog,
-  kinds:[defineKind({kind:'kiln',render:kiln,loopRestart:true})]})
+  kinds:[defineKind({kind:'kiln',render:kiln,camera:kilnCamera,loopRestart:true})]})

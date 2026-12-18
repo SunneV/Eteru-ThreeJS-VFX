@@ -651,3 +651,5 @@ export function frontier(group,r,score){
     uniforms.gust.value.set(wx,wz)
   }
 }
+// Shared with the packs built on this one.
+export {forceContacts} from './contacts.js'

@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {effects} from '../src/catalog/collection.js'
-import {studyFrame,studyLight,studyShots} from '../src/engine/lenses.js'
+import {byId} from '../src/catalog/collection.js'
+import {cameraOf} from '../src/core/registry.js'
 import {createVFX} from '../src/engine/engine.js'
 
-const tide={...effects[4766],seed:4767,main:true,rate:1,repeat:true,wind:0,gusts:0,direction:0,
+const tide={...byId.get(4767),seed:4767,main:true,rate:1,repeat:true,wind:0,gusts:0,direction:0,
   style:'cinematic',quality:'eco',lod:3,height:0,scale:1,density:1,turbulence:1}
 
 test('Heart of the Tide keeps a continuous camera through every cue and the repeat boundary',()=>{
+  const {frame:studyFrame,shots:studyShots,light:studyLight}=cameraOf(tide)
   const pose=p=>{
     const {aim,eye,bank,lens,half,rush}=studyFrame(tide,p)
     return [...aim,...eye,bank,lens,half,rush]

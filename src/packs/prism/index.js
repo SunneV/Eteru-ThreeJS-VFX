@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {prismScore} from './score.js'
-import {frontier} from '../frontier/index.js'
+import {frontier,forceContacts} from '../frontier/index.js'
 
 // A score is a list of gesture codes followed by their start time as a
 // percentage. Add a row, or add a new gesture to the lexicon and player.
@@ -373,3 +373,4 @@ export function prism(group,r){
   group.add(mesh)
   return update
 }
+export {forceContacts}

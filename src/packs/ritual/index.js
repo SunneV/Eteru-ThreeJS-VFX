@@ -1,4 +1,4 @@
-import {mythos,mythosCatalog} from '../mythos/index.js'
+import {mythos,mythosCatalog,spellContacts} from '../mythos/index.js'
 
 // Layered incantations in four beats. Ground seals, air diagrams and a
 // delayed release use absolute time so reversing the cast remains stable.
@@ -115,3 +115,4 @@ export function ritual(group,r){
     5+variant%5,(variant%2?1:-1)*(.18+.056*(variant%6)),Math.floor(variant/5)
   ]})
 }
+export {spellContacts}

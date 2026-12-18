@@ -1,6 +1,5 @@
 import {defineKind,definePack} from '../../core/registry.js'
-import {spiritContacts} from '../spirit/contacts.js'
-import {curse,curseCatalog} from './index.js'
+import {curse,curseCatalog,spiritContacts} from './index.js'
 
 export default definePack({key:'curse',label:'Cursed Seals',catalog:curseCatalog,
-  kinds:[defineKind({kind:'curse',render:curse,contacts:spiritContacts})]})
+  kinds:[defineKind({kind:'curse',render:curse,camera:{rig:'orbit'},contacts:spiritContacts})]})

@@ -701,3 +701,5 @@ export function gestureWindows(r){
     return {start,shape,rotation:Number(rotation)||0,span:Math.min(1-start,Math.max(.33,next-start+.2))}
   })
 }
+// Shared with the packs built on this one.
+export {spiritContacts} from './contacts.js'

@@ -1,14 +1,10 @@
-import {vaultPhases} from '../packs/vault/score.js'
-import {vaultFrame,vaultLight} from '../packs/vault/direction.js'
+import {cameraOf} from '../core/registry.js'
 import {cameraPhase} from './cameraClock.js'
 export {cameraTime,cameraPhase,cameraRate,cameraCue} from './cameraClock.js'
-import {isBattle,battleFrame,battleShots,battleLight} from './battleCamera.js'
-import {isStudy} from '../catalog/restored.js'
-import {studyShots,studyFrame,studyLight,canStage,stageList} from './lenses.js'
+import {battleLight} from './battleCamera.js'
+import {canStage,stageList} from './lenses.js'
 // Shots use normalized simulation time. Evaluation has no history: scrub,
 // replay, single-frame capture and the game module all get the same camera.
-import {headAt as beam} from '../packs/judgment/motion.js'
-import {headAt as meteor} from '../packs/bolide/motion.js'
 import {sampleTime} from './clock.js'
 
 const {sin,cos,min,max,PI,exp}=Math
@@ -28,9 +24,9 @@ export function phaseAt(s,seconds){
 }
 export function shotList(s){
   if(!isAutomatic(s))return []
-  if(isBattle(s))return battleShots(s)
-  if(s.kind==='vault')return s.id===2733?stageList(s):(s.phases??vaultPhases(s.variant,s.loop)).map(([at],i)=>[at,['Establish','Track','Focus','Withdraw'][i]])
-  if(isStudy(s))return studyShots(s)
+  // A battle rail applies while camera.battle(s) holds; story rails always.
+  const cam=cameraOf(s)
+  if(cam.battle?cam.battle(s):cam.story)return cam.shots(s)
   if(!s.cine)return canStage(s)?stageList(s):[]
   const {rig,launch:a,hit:b,wave:w}=s.cine
   const finish=[[b,'Impact cut'],[w,'Pullback']]
@@ -63,14 +59,14 @@ function descent(s,p,intensity){
   }
   // The cut takes place on release. Keep the beam head in frame even
   // on the curved and braided trajectories or with stepped animation.
-  const h=beam(s,p)
+  const h=cameraOf(s).head(s,p)
   const eye=add(h,around(turn*(1.08-.86*f),1.08+3*f,6.68+1.65*f))
   return frame(eye,[h[0],max(.85,h[1]-.65+1.65*f),h[2]],48+11*f,
     turn*(.12-.18*f),3.7+1.3*f,.36+.45*f)
 }
 function orbit(s,p,intensity){
   const c=s.cine,{launch:a,hit:b}=c
-  const h=meteor(s,p),q=ramp(p,0,a),u=ramp(p,a,b)
+  const h=cameraOf(s).head(s,p),q=ramp(p,0,a),u=ramp(p,a,b)
   const sign=c.drift>0?-1:1
   if(p<a){
     const approach=ease(q,.08,.91)
@@ -136,10 +132,11 @@ function tune(s,path,p){
   return path
 }
 export function frameAt(s,t){
-  if(s.kind==='vault'||isStudy(s)||isBattle(s)&&s.kind!=='siege'){
+  const cam=cameraOf(s)
+  if(cam.rail&&(cam.battle?cam.battle(s):true)){
     if(!isAutomatic(s)||s.travel===0)return null
     const p=cameraPhase(s,t)
-    const path=s.kind==='vault'?vaultFrame(s,p):isStudy(s)?studyFrame(s,p):battleFrame(s,p,p*s.duration/((s.rate??1)*(s.energy??1)))
+    const path=cam.frame(s,p,p*s.duration/((s.rate??1)*(s.energy??1)))
     const weight=min(1,(s.travel??.74)/.74)
     if(weight<1){
       path.aim=lerp([0,2.68,0],path.aim,weight);path.eye=lerp([0,4.52,13.16],path.eye,weight)
@@ -152,7 +149,7 @@ export function frameAt(s,t){
   const wide=overview(c)
   if(!isAutomatic(s)||s.travel===0)return wide
   const p=cameraPhase(s,t),k=min(1.38,(s.travel??.74)/.74)
-  const shot=c.rig==='siege'?battleFrame(s,p,p*s.duration/((s.rate??1)*(s.energy??1))):p>=c.hit?reveal(s,p,k):c.rig==='judgment'?descent(s,p,k):c.rig==='bolide'?orbit(s,p,k):track(s,p,k)
+  const shot=c.rig==='siege'?cam.frame(s,p,p*s.duration/((s.rate??1)*(s.energy??1))):p>=c.hit?reveal(s,p,k):c.rig==='judgment'?descent(s,p,k):c.rig==='bolide'?orbit(s,p,k):track(s,p,k)
   if(c.rig==='breaker'){
     const overhead=[6,10,13].includes(s.variant)
     const lead=ease(p,0,c.hit),recoil=ease(p,c.hit,c.wave)
@@ -181,9 +178,9 @@ export function frameAt(s,t){
 // Local position of the moving source and its footprint on the terrain.
 export function lightAt(s,t){
   const p=phaseAt(s,t),c=s.cine
-  if(s.kind==='vault'&&s.main!==false)return vaultLight(s,p)
-  if(isStudy(s)&&s.main!==false)return studyLight(s,p)
-  if(s.main!==false&&['siege','volley','bastion'].includes(s.kind))return battleLight(s,p,t)
+  const cam=cameraOf(s)
+  if(cam.light&&s.main!==false)return cam.light(s,p)
+  if(s.main!==false&&cam.source)return battleLight(s,p,t)
   if(!c||s.main===false)return null
   const age=(p-c.hit)*s.duration
   const focus=c.focus??[0,1,0]
@@ -192,7 +189,7 @@ export function lightAt(s,t){
     const energy=1-ease(n,.46,1)
     return {point:[focus[0],max(1.05,focus[1]),focus[2]],power:(48*exp(-2.2*age)+12)*energy,reach:12}
   }
-  const point=c.rig==='bolide'?meteor(s,p):c.rig==='judgment'?beam(s,p):
+  const point=c.rig==='bolide'||c.rig==='judgment'?cam.head(s,p):
     lerp(c.origin??[0,2,0],focus,ease(p,c.launch,c.hit))
   return {point,power:4+17*ease(p,0,c.launch),reach:8}
 }

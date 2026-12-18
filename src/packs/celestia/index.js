@@ -712,3 +712,5 @@ export function celestia(group,r,extension){
     uniforms.drift.value.set(wx,wz)
   }
 }
+// Shared with the packs built on this one.
+export {scoreContacts} from './contacts.js'

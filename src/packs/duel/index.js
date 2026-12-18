@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {biome,biomeScores} from '../biome/index.js'
+import {biome,biomeScores,cueContacts} from '../biome/index.js'
 
 // Scores describe attack, resistance and recoil, with opposing colors.
 // After the angle, a pair of letters encodes the two weapon profiles.
@@ -419,3 +419,4 @@ export function duel(group,r){
     uniforms.phase.value=r.loop?(t/r.duration)%1:t/r.duration
   }
 }
+export {cueContacts}
