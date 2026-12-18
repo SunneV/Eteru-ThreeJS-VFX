@@ -33,9 +33,10 @@ export const kindFields={
   // Behaviour
   contacts:'(state) => [{at, type, power, span, x, y}]: timed physical contacts',
   camera:'director, storyboard and lens data, see engine/director.js and engine/storyboard.js',
-  flat:'(ctx, recipe, t, wx, wz, env) => void: 2D fallback drawing',
+  flat:'(ctx, recipe, t, wx, wz, kit) => void: 2D fallback drawing (kit: alpha, picture, state)',
+  covers:'mod layers the main 2D plate already contains',
   look:'scene light and film data, see engine/scene.js and engine/film.js',
-  pick:'(state, hit) => fields: what a click on the rendered surface sets',
+  pick:'{active(s), limit, aim(s, x, y, uv) => [patch, at], surface(s, uv), flat(s, x, y)}: aiming by click',
   controls:'editor controls as data, rendered by ui/inspector.js and ui/controls.js'
 }
 export const packFields={

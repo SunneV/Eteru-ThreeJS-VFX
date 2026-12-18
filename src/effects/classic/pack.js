@@ -9,6 +9,8 @@ import {updatedRecipe} from './restoration.js'
 import {period} from './period.js'
 import {classicContacts} from './contacts.js'
 import {arrowAnchor,meteorMove} from './camera.js'
+import {drawNature} from '../../engine/flat/nature.js'
+import {portalFlat} from '../../engine/flat/portal.js'
 import {inferno} from '../cinema/inferno.js'
 import {hydro} from '../cinema/hydro.js'
 import {storm} from '../cinema/storm.js'
@@ -70,6 +72,11 @@ set('trail',{camera:{centre:-.79}})
 set('meteor',{camera:{move:meteorMove}})
 set('projectile',{camera:{follow:arrowAnchor}})
 set('shield rain snow motes smoke mist wave',{camera:{calm:true}})
+
+// 2D fallback. Nature kinds share one painter, the rest draw spell strokes;
+// the portal plate already contains the ground sigil.
+set('smoke vortex flame burst mist dust rain snow wind leaves steps fountain waterfall splash ripple wave',{flat:drawNature})
+set('portal',{flat:portalFlat,covers:['runes']})
 
 // Catalog clean-up. Track residues already include their detail; hearths
 // drop smoke and sparks; looping shields hold a static field.

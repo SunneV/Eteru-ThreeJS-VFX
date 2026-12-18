@@ -1,5 +1,5 @@
-import {integrityAt,surfacePoint,surfaceRadius} from '../../effects/ballistics/plan.js'
-import {fieldTypes} from '../../effects/ballistics/catalog.js'
+import {integrityAt,surfacePoint,surfaceRadius} from './plan.js'
+import {fieldTypes} from './catalog.js'
 
 const {sin,cos,PI,sqrt,abs,min,max}=Math,tau=2*PI,R=surfaceRadius
 const charts=new Map()

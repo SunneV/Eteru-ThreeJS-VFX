@@ -1,4 +1,4 @@
-import {point,patches} from '../../packs/bastion/surfaces.js'
+import {point,patches} from './surfaces.js'
 
 // Only the current surface is retained. The rest coordinates and projection
 // buffers are reused when playing, scrubbing or changing the finish.
@@ -256,3 +256,9 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   }
   ctx.restore()
 }
+// Clicks on the barrier set the impact point; a struck barrier breaks or rings.
+export const bastionPick={active:()=>true,limit:1.65,flat:nearSurface,
+  aim:(s,x,y,uv)=>{
+    const breakApart=s.shieldMode==='break'
+    return [{impactX:x,impactY:y,impactZ:uv[2],shieldMode:breakApart?'break':'impact',force:s.force||1,loop:!breakApart,repeat:breakApart?s.repeat:true},.36]
+  }}

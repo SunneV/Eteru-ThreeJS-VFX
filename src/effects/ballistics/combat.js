@@ -1,4 +1,4 @@
-import {shotPlan,positionAt,hasTarget,guided,blades,flightCurve,flightProgress} from '../../effects/ballistics/plan.js'
+import {shotPlan,positionAt,hasTarget,guided,blades,flightCurve,flightProgress} from './plan.js'
 import {drawImpactField} from './impactField.js'
 
 // Projected silhouettes use the head stations of the 3D fletching profiles.
@@ -15,7 +15,7 @@ const heads={
 
 // Orthographic combat preview. All poses and particle positions are functions
 // of local time so reverse playback, seeking and dropped frames are equivalent.
-export function drawCombat(ctx,s,t,wx=0,wz=0){
+export function drawCombat(ctx,s,t,wx=0,wz=0,form){
   const {sin,cos,PI,max,min,sqrt,abs,hypot,floor}=Math,tau=PI*2
   const duration=max(.16,s.duration||3),clock=t/duration
   const v=s.variant??0, wind=wx+.17*wz, chaos=s.turbulence??1
@@ -488,10 +488,12 @@ export function drawCombat(ctx,s,t,wx=0,wz=0){
   ctx.save()
   try{
     ctx.lineJoin='round';ctx.lineCap='round'
-    if(s.kind==='volley'&&hasTarget(s))drawImpactField(ctx,s,t,shotPlan(s))
+    if(form==='volley'&&hasTarget(s))drawImpactField(ctx,s,t,shotPlan(s))
     if(clock>0&&clock<1){
-      if(s.kind==='volley')volley()
-      else if(s.kind==='blade')blade()
+      if(form==='volley')volley()
+      else if(form==='blade')blade()
     }
   }finally{ctx.restore()}
 }
+export const drawVolley=(ctx,s,t,wx,wz)=>drawCombat(ctx,s,t,wx,wz,'volley')
+export const drawBlade=(ctx,s,t,wx,wz)=>drawCombat(ctx,s,t,wx,wz,'blade')

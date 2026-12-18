@@ -9,7 +9,7 @@ function ramp(x,a,b){
 }
 const pulse=(u,a,b,c,d)=>ramp(u,a,b)*(1-ramp(u,c,d))
 
-export function drawStudy(ctx,s,t,wx,wz){
+export function drawStudy(ctx,s,t,wx,wz,form){
   const p=t/s.duration,k=s.variant,phase=p*turn
   const [ink,mid,hot]=s.colors
   const detail=min(s.quality==='eco'?.53:1,[1,.79,.53,.34][s.lod]??1)
@@ -50,8 +50,8 @@ export function drawStudy(ctx,s,t,wx,wz){
     ctx.beginPath();ctx.moveTo(-r*.76,-z);ctx.lineTo(r,-.49*z);ctx.lineTo(.64*r,z)
     fill(hot,.16*a);ctx.restore()
   }
-  if(s.kind==='aureole')ward()
-  else if(s.kind==='current')water()
+  if(form==='ward')ward()
+  else if(form==='water')water()
   else if(k<6)furnace()
   else fire()
 
@@ -417,3 +417,8 @@ export function drawStudy(ctx,s,t,wx,wz){
     cinders(x,.13,span,height*1.07,strength,106)
   }
 }
+// Study plates by form: the aureole ward, the current water (also breaker
+// waves) and the kiln furnaces and fires.
+export const drawWard=(ctx,s,t,wx,wz)=>drawStudy(ctx,s,t,wx,wz,'ward')
+export const drawWater=(ctx,s,t,wx,wz)=>drawStudy(ctx,s,t,wx,wz,'water')
+export const drawKiln=(ctx,s,t,wx,wz)=>drawStudy(ctx,s,t,wx,wz,'kiln')

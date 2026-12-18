@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {PerspectiveCamera,Vector3} from 'three'
 import {effects} from '../src/catalog/collection.js'
 import {createVFX} from '../src/engine/engine.js'
-import {flatTarget,hitSurface} from '../src/engine/picking.js'
+import {hitSurface} from '../src/engine/picking.js'
+import {flatTarget} from '../src/effects/ballistics/pick.js'
 import {surfacePoint} from '../src/effects/ballistics/plan.js'
 
 test('angled camera picks the original shield cell at four detail levels',()=>{
