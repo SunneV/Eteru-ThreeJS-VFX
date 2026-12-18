@@ -1,3 +1,5 @@
+import {lcgStep} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 
 // All flow coordinates are evaluated from the playhead. Droplet velocities
@@ -11,7 +13,7 @@ export function hydro(group,recipe) {
   // Analytic environment, so no additional frame buffer or scene pass is needed.
   const illumination=({day:[1.06,1.05,1],night:[.27,.48,.83],dusk:[1.14,.79,.69],studio:[.85,.94,1]})[recipe.mood]||[1,1,1]
   let key=(Math.imul(id+17,2654435761)^(seed|0))>>>0
-  const rand=()=>((key=Math.imul(key,1664525)+1013904223>>>0)/4294967296)
+  const rand=()=>((key=lcgStep(key)>>>0)/4294967296)
   const noise=new T.DataTexture(Uint8Array.from({length:65536},()=>rand()*255),256,256,T.RedFormat)
   noise.wrapS=noise.wrapT=T.RepeatWrapping
   noise.minFilter=noise.magFilter=T.LinearFilter
@@ -34,7 +36,6 @@ export function hydro(group,recipe) {
     varying vec2 uv0,flow;
     varying vec4 pInfo;
     const float tau=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
     float bell(float x){return max(0.,x*(1.-x)*4.);}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
     float N(vec2 p) {
@@ -144,10 +145,10 @@ export function hydro(group,recipe) {
     geo.setAttribute('variationA',new T.InstancedBufferAttribute(A,4))
     geo.setAttribute('variationB',new T.InstancedBufferAttribute(B,4))
     geo.instanceCount=count
-    const mat=new T.ShaderMaterial({
+    const mat=fxMaterial({
       name:'Hydro · '+label,uniforms,transparent:!solid,side:T.DoubleSide,
-      depthWrite:solid,toneMapped:false,
-      vertexShader:header+defs+`
+      depthWrite:solid,toneMapped:false,forceSinglePass:true,chunks:['sat'],
+      vertex:header+defs+`
       attribute vec4 variationA,variationB;
       void main(){
         float a=variationA.x,b=variationA.y,c=variationA.z,d=variationA.w;
@@ -168,7 +169,7 @@ export function hydro(group,recipe) {
         vWorld=(modelMatrix*vec4(p,1.)).xyz;
         gl_Position=projectionMatrix*mv;
       }`,
-      fragmentShader:header+shade+`
+      fragment:header+shade+`
       void main(){
         float t=seconds;
         vec2 q=uv0;
@@ -177,10 +178,8 @@ export function hydro(group,recipe) {
         ${paint}
         if(alpha<.002) discard;
         gl_FragColor=vec4(max(col,vec3(0.)),sat(alpha));
-        #include <colorspace_fragment>
       }`
     })
-    mat.forceSinglePass=true
     const mesh=new T.Mesh(geo,mat)
     mesh.name='Hydro · '+label
     mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)

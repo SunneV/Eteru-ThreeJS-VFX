@@ -1,31 +1,30 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
+import {instancedFrom} from '../../core/geometry/index.js'
 import {psycheScore} from './score.js'
 import {psycheCatalog} from './catalog.js'
-import {frontier} from '../frontier/index.js'
+import {frontier} from '../../shared/frontier.js'
 
 export function psyche(group,r){
   const typhoon=Boolean(r.typhoon)||r.variant===72
-  const step=frontier(group,r,(idx,tools)=>psycheScore(typhoon?'j4 K13 c49':r.script||psycheCatalog()[idx].script,tools))
+  const step=frontier(group,r,(idx,tools)=>psycheScore(typhoon?'j4 K13 c49':r.script||psycheCatalog()[idx].script,tools),{psy:true})
   if(!typhoon)return step
   // Separate continuous helical pressure sheets and airborne stone splinters.
   const uniform={p:{value:0},gust:{value:new T.Vector2()},tint:{value:new T.Color(r.colors[1])},
     rim:{value:new T.Color(r.colors[2])},mode:{value:['cinematic','natural','stylized','toon'].indexOf(r.style)}}
   const lod=Math.min(3,r.lod|0)
   function batch(g,n,vert,frag,solid){
-    const geometry=new T.InstancedBufferGeometry().copy(g)
-    geometry.setAttribute('layer',new T.InstancedBufferAttribute(Float32Array.from({length:n},(_,i)=>i),1))
-    geometry.instanceCount=n
+    const geometry=instancedFrom(g,n,{layer:[Float32Array.from({length:n},(_,i)=>i),1]})
     const base=`
       uniform vec3 tint,rim;
       uniform float p,mode;
       uniform vec2 gust;
       varying vec4 v;
-      float hash(float n){return fract(sin(n*43.+.42)*8714.52);}
     `
-    const mesh=new T.Mesh(geometry,new T.ShaderMaterial({
+    const mesh=new T.Mesh(geometry,fxMaterial({
       uniforms:uniform,transparent:true,side:T.DoubleSide,forceSinglePass:true,
-      depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,
-      vertexShader:base+'attribute float layer;'+vert,fragmentShader:base+frag.replace('DONE','\n#include <colorspace_fragment>\n')
+      depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,chunks:['hash11_psyche'],
+      vertex:base+'attribute float layer;'+vert,fragment:base+frag.replace('DONE','')
     }))
     mesh.frustumCulled=false;mesh.renderOrder=solid?6:9;group.add(mesh)
   }

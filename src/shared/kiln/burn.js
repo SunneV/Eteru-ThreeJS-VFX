@@ -1,11 +1,13 @@
+import {lcg,lcgBytes} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 
 // RG and BA encode the two adjacent z planes of two independent scalar fields.
 // A single bilinear lookup plus one interpolation supplies both warp axes.
 function flowMap(){
   const data=new Uint8Array(128*128*4)
-  let state=71791
-  const byte=()=>((state=Math.imul(state,1664525)+1013904223|0)>>>24)
+  const byte=lcgBytes(71791)
   for(let i=0;i<data.length;i+=4){
     data[i]=byte()
     data[i+1]=byte()
@@ -28,7 +30,6 @@ const header=`
   uniform vec2 gust;
   uniform vec4 body;
   const float TAU=6.28318530718;
-  float sat(float a){return clamp(a,0.,1.);}
   float sq(float x){return x*x;}
   vec2 polar(float a){return vec2(cos(a),sin(a));}
   mat2 spin(float a){vec2 h=polar(a);return mat2(h.x,h.y,-h.y,h.x);}
@@ -60,12 +61,12 @@ export function field(r,variant){
     fade:uniform(1),flash:uniform(0),front:uniform(0)
   }
   function layer(group,label,geo,shaders,order,options={}){
-    const material=new T.ShaderMaterial({
+    const material=fxMaterial({
       uniforms:{...uniforms,...options.uniforms},transparent:true,depthWrite:false,
       blending:options.add?T.AdditiveBlending:T.NormalBlending,
-      side:options.two?T.DoubleSide:T.FrontSide,forceSinglePass:true,
-      vertexShader:header+shaders[0],
-      fragmentShader:header+flow+shaders[1].replace('FINISH','\n#include <colorspace_fragment>\n')
+      side:options.two?T.DoubleSide:T.FrontSide,forceSinglePass:true,chunks:['sat'],
+      vertex:header+shaders[0],
+      fragment:header+flow+shaders[1].replace('FINISH','')
     })
     const mesh=new T.Mesh(geo,material)
     mesh.name='Kiln / '+label
@@ -75,13 +76,8 @@ export function field(r,variant){
     return mesh
   }
   function copies(count,u=1,v=1){
-    const geometry=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2,u,v))
-    const data=new Float32Array(count*4)
-    let k=seed^Math.imul(count,317)
-    for(let i=0;i<data.length;i++)data[i]=((k=Math.imul(k,1664525)+1013904223>>>0)/4294967296)
-    geometry.setAttribute('lot',new T.InstancedBufferAttribute(data,4))
-    geometry.instanceCount=count
-    return geometry
+    const data=Float32Array.from({length:count*4},lcg(seed^Math.imul(count,317)))
+    return instancedPlane({segX:u,segY:v,count,attributes:{lot:[data,4]}})
   }
   function update(seconds,wx=0,wz=0){
     const p=seconds/r.duration

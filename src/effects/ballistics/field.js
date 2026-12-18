@@ -3,6 +3,8 @@ import {armature} from './armature.js'
 import * as T from 'three'
 import {fieldTypes} from './catalog.js'
 import {surfacePoint,surfaceRadius,shotPlan,LIMIT} from './plan.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedFrom} from '../../core/geometry/index.js'
 
 // The face and the endpoint solver deliberately use the same local chart.
 // Each fragment integrates the contacts visible at this time. No mutable HP
@@ -25,8 +27,8 @@ export function makeField(group,s,chart=impulseChart(s,shotPlan(s))){
     reach:u(s.woundRadius??.68),tint:u(new T.Color(tone)),wound:u(new T.Color(s.colors[1])),white:u(new T.Color(s.colors[2]))}
   const simple=s.lod>1||s.quality==='eco'
   if(!simple)armature(group,uniforms,square,type)
-  const mat=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
-    depthWrite:false,toneMapped:false,vertexShader:`
+  const mat=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
+    depthWrite:false,toneMapped:false,fragmentChunks:['sat','hash21_e'],vertex:`
     varying vec2 P;
     varying float edgeLight;
     void main(){
@@ -34,17 +36,12 @@ export function makeField(group,s,chart=impulseChart(s,shotPlan(s))){
       vec4 mv=modelViewMatrix*vec4(position,1.);
       edgeLight=pow(1.-clamp(abs(dot(normalize(normalMatrix*normal),normalize(-mv.xyz))),.0,1.),2.);
       gl_Position=projectionMatrix*mv;
-    }`,fragmentShader:`
+    }`,fragment:`
     varying vec2 P;
     varying float edgeLight;
     uniform vec4 contacts[${LIMIT}];
     uniform float tick,amount,power,repair,reach,base;
     uniform vec3 tint,wound,white;
-    float sat(float x){return clamp(x,0.,1.);}
-    float hash(vec2 p){
-      vec3 a=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
-      a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);
-    }
     float grain(vec2 p){
       vec2 f=fract(p),k=floor(p);f=f*f*(3.-2.*f);
       return mix(mix(hash(k),hash(k+vec2(1.,0.)),f.x),mix(hash(k+vec2(0.,1.)),hash(k+1.),f.x),f.y);
@@ -186,25 +183,20 @@ export function makeField(group,s,chart=impulseChart(s,shotPlan(s))){
       ${s.style==='toon'?'col=floor(col*4.+.45)/4.;alpha=ceil(alpha*6.)/6.;':''}
       ${s.style==='natural'?'alpha*=.85;col*=.91;':''}
       gl_FragColor=vec4(col,alpha);
-      #include <colorspace_fragment>
     }`})
   const wall=new T.Mesh(geometry,mat)
   wall.userData.pickShield=true
   wall.name='Localized impact surface';wall.renderOrder=2;group.add(wall)
   // Tangential chips fly back toward the emitter rather than through the shield.
-  const g=new T.InstancedBufferGeometry().copy(new T.OctahedronGeometry(1))
   const n=simple?9:Math.round(22*minDensity(s.density)),ids=[],data=[]
   const size=[]
   for(const p of shots)for(let k=0;k<n;k++){
     ids.push(k+31.7*p.i);data.push(...p.end,p.hit)
     size.push((chart[p.i].breach?2.36:1.04)+.24*chart[p.i].gain)
   }
-  g.instanceCount=ids.length
-  g.setAttribute('mass',new T.InstancedBufferAttribute(Float32Array.from(size),1))
-  g.setAttribute('sparkID',new T.InstancedBufferAttribute(Float32Array.from(ids),1))
-  g.setAttribute('origin',new T.InstancedBufferAttribute(Float32Array.from(data),4))
-  const fragments=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-    vertexShader:`
+  const g=instancedFrom(new T.OctahedronGeometry(1),ids.length,{mass:[size,1],sparkID:[ids,1],origin:[data,4]})
+  const fragments=fxMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    vertex:`
     attribute float sparkID,mass;attribute vec4 origin;
     uniform float tick;varying float strength;varying vec3 shade;
     void main(){
@@ -222,13 +214,12 @@ export function makeField(group,s,chart=impulseChart(s,shotPlan(s))){
       strength=smoothstep(.0,.11,loc.y)*life;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(loc+delta,1.);
     }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 tint,white;
       varying vec3 shade;varying float strength;
       void main(){
         vec3 glass=mix(tint*.16,mix(tint,white,.48),shade.z);
         gl_FragColor=vec4(glass*(.62+1.41*shade.y),strength);
-        #include <colorspace_fragment>
       }`
   })
   const chips=new T.Mesh(g,fragments);chips.name='Ejected prisms';chips.frustumCulled=false;chips.renderOrder=8;group.add(chips)

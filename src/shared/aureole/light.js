@@ -1,3 +1,5 @@
+import {sat,hash21_a} from '../../core/glsl/index.js'
+
 // Distances below are measured in emitter units. Pixel footprints widen
 // the finest engraving without letting it gain energy at a distance.
 export const shared=`
@@ -5,14 +7,10 @@ uniform vec3 gem,metal,pearl,hitA,hitB;
 uniform vec2 wind;
 uniform float insignia,restore,zt,p,openWard,tear,afterglow,phaseA,phaseB,forceA,forceB,hand,seed,stylePower;
 const float PI=3.14159265359, TAU=6.28318530718;
-float sat(float v){return clamp(v,0.,1.);}
+${sat}
 float sq(float v){return v*v;}
 vec2 wheel(float a){return vec2(sin(a),cos(a));}
-float hash(vec2 p){
-  vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
-  v+=dot(v,v.yzx+33.33);
-  return fract((v.x+v.y)*v.z);
-}
+${hash21_a}
 float noise2(vec2 p){
   vec2 i=floor(p),f=fract(p);
   f=f*f*(3.-2.*f);

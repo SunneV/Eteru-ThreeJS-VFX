@@ -35,7 +35,6 @@ export function innerSkin(add,surface,round,raising,breaking){
       float glass=.034+flow*.073+front*.22;
       float light=.15*outline+${round?'.047':'.19'}*mark+.33*nodes;
       gl_FragColor=vec4(tint+c*light,fade*sat(light+glass));
-      #include <colorspace_fragment>
     }`,2)
   inner.name='Subsurface inlay'
 }
@@ -82,7 +81,6 @@ export const lanceFragment=`
     float brightness=ray.z*pow(ray.x,1.43);
     vec3 color=mix(c,b,.48)*(.77+.73*core)+c*core*.75;
     gl_FragColor=vec4(color,brightness*edge*(.57+ray.w*.38));
-    #include <colorspace_fragment>
   }
 `
 
@@ -128,6 +126,5 @@ export const casingFragment=`
     vec3 metal=mix(a,b,.19+.45*rim)+c*(.26+min(1.,spec)+rings);
     vec3 energy=mix(b,c,.52+.29*rim)*(.87+rim*.81+rings);
     gl_FragColor=vec4(mix(energy,metal,enamel.y),enamel.z*sat(force)*(gl_FrontFacing?.79:.28));
-    #include <colorspace_fragment>
   }
 `

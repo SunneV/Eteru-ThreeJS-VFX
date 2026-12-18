@@ -1,3 +1,5 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 import {impactBodies} from './impactBodies.js'
 import {contactVolume,voxelNoise} from './spatial.js'
@@ -14,8 +16,7 @@ export function cataclysm(group,r){
   const lod=max(0,min(3,r.lod|0))
   const fine=quality>0&&lod<2
   const seed=(r.seed??r.id)>>>0
-  let st=(seed^0xad1bb472)>>>0
-  const random=()=>((st=(Math.imul(st,1664525)+1013904223)>>>0)/4294967296)
+  const random=lcg(seed^0xad1bb472)
   const tex=voxelNoise(random)
   const up=[0,1,0],front=[0,0,1],origin=[0,.036,0],none=[0,0,0]
   const polar=(a,s,y,z=1)=>[s*cos(a),y,s*sin(a)*z]
@@ -34,8 +35,6 @@ export function cataclysm(group,r){
     varying vec2 uvX;
     varying vec4 styleX;
     varying vec3 localX;
-    float sat(float x){return clamp(x,0.,1.);}
-    mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
   `
   const field=`
     uniform sampler2D noiseX;
@@ -69,10 +68,10 @@ export function cataclysm(group,r){
       return a
     })
     g.instanceCount=0
-    const m=new T.ShaderMaterial({
+    const m=fxMaterial({
       uniforms:params,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      blending:blend?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:base+`
+      blending:blend?T.AdditiveBlending:T.NormalBlending,chunks:['sat','rot'],
+      vertex:base+`
         attribute vec4 aStart,aFinish,aParam,aHint;
         ${extra}
         void main(){
@@ -84,7 +83,7 @@ export function cataclysm(group,r){
           ${vert}
           gl_Position=projectionMatrix*mv;
         }`,
-      fragmentShader:base+(noise?field:'')+`
+      fragment:base+(noise?field:'')+`
         void main(){
           vec2 q=uvX;
           float t=clockX,s=styleX.x;
@@ -98,7 +97,6 @@ export function cataclysm(group,r){
             col=floor(min(col,vec3(1.25))*5.+.32)/5.;
           }else if(modeX<1.5)col=min(col*1.12,vec3(1.46));
           gl_FragColor=vec4(clamp(col,vec3(0.),vec3(8.)),sat(alpha));
-          #include <colorspace_fragment>
         }`
     })
     const obj=new T.Mesh(g,m)

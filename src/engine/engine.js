@@ -4,6 +4,7 @@ import {geometryStyle,isToon} from './look.js'
 import {sampleTime} from './clock.js'
 import '../runtime.js'
 import {fallbackRuntime,runtimeOf,sharedLayers} from '../core/registry.js'
+import {applyPlayEnvelope} from '../core/material.js'
 import * as T from 'three'
 
 export function windAt(state,t) {
@@ -74,9 +75,7 @@ function createEmitter(config){
         // New one-shots supply their own choreography. Soften exterior layers
         // and legacy continuous emitters near the ends of a finite take.
         if(!mod&&d.render)return
-        mat.uniforms={...mat.uniforms,uPlayEnvelope:power}
-        mat.fragmentShader='uniform float uPlayEnvelope;\n'+mat.fragmentShader.replace(/void\s+main\s*\(\s*(?:void)?\s*\)/,'void renderEffect()')+
-          '\nvoid main(){ renderEffect(); gl_FragColor.a *= uPlayEnvelope; }'
+        applyPlayEnvelope(mat,power)
       })
     }
     if(mod && config.main!==false) ticks[0].bindLayer?.(kind,node)

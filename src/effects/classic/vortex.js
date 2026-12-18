@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {hash21_b,n2,fbmVortex} from '../../core/glsl/index.js'
 import * as T from 'three'
 
 // The funnel, detached streamers, and entrained cinders sample the same
@@ -28,20 +31,7 @@ vec3 xyz(float a,float h,float r) {
   #endif
 }
 `;
-const noiseGLSL = `
-float hash(vec2 p) {
-  vec3 p3=fract(vec3(p.xyx)*.1031);
-  p3+=dot(p3,p3.yzx+33.33);
-  return fract((p3.x+p3.y)*p3.z);
-}
-float n2(vec2 p) {
-  vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
-}
-float fbm(vec2 p) {
-  return n2(p)*.57+n2(p*2.13)*.29+n2(p*4.5)*.14;
-}
-`;
+const noiseGLSL=`${hash21_b}\n${n2}\n${fbmVortex}\n`
 const paletteGLSL = `
 uniform vec3 deep,mid,hot;
 uniform float style;
@@ -54,8 +44,7 @@ vec3 ramp(float x){
 }`;
 
 export function vortex(group,r) {
-  let seed=r.seed>>>0
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const rand=lcg(r.seed)
   const basin=!!r.basinVortex
   const water=!!r.waterVortex
   const detail=[1,.82,.59,.39][r.lod]??1
@@ -68,8 +57,8 @@ export function vortex(group,r) {
     deep:{value:new T.Color(r.colors[0])},mid:{value:new T.Color(r.colors[1])},hot:{value:new T.Color(r.colors[2])},
     level:{value:r.density}}
   function add(geo,vert,frag,order,params={}){
-    const material=new T.ShaderMaterial({uniforms:u,defines,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      vertexShader:axisGLSL+vert, fragmentShader:paletteGLSL+frag.replace(/END/g,'\n#include <colorspace_fragment>\n'),...params})
+    const material=fxMaterial({uniforms:u,defines,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+      vertex:axisGLSL+vert,fragment:paletteGLSL+frag.replace(/END/g,''),...params})
     const mesh=new T.Mesh(geo,material)
     mesh.frustumCulled=false; mesh.renderOrder=order;group.add(mesh)
     return mesh

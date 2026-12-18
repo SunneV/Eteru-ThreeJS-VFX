@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 
 // One indexed mesh, including the wire-wrapped leather, the four branches
 // of the crossguard, two nested bezels, channelled blade and cut stones.
@@ -74,9 +75,9 @@ export function relic(group,uniforms,lod=0){
     varying vec4 metal;
     varying vec3 localPos,facing,view;
   `
-  const shader=new T.ShaderMaterial({
+  const shader=fxMaterial({
     uniforms,transparent:true,side:T.DoubleSide,depthWrite:true,forceSinglePass:true,
-    vertexShader:common+`
+    vertex:common+`
       attribute vec4 finish;
       void main(){
         float phi=.67*sin(tempo*1.49+.46)+.41*(1.-launch);
@@ -94,7 +95,7 @@ export function relic(group,uniforms,lod=0){
         facing=normalMatrix*n;view=-mv.xyz;
         gl_Position=projectionMatrix*mv;
       }`,
-    fragmentShader:common+`
+    fragment:common+`
       float stroke(float d,float w){
         float aa=clamp(.65*fwidth(d),.001,.041);
         return (1.-smoothstep(w-aa,w+aa,abs(d)))*min(1.,1.4*w/aa);
@@ -136,7 +137,6 @@ export function relic(group,uniforms,lod=0){
         col+=tip*exp(-abs(reveal)*16.)*4.;
         if(style>2.5)col=floor(col*5.+.4)*.2;
         gl_FragColor=vec4(col,gain*smoothstep(-.2,.02,reveal));
-        #include <colorspace_fragment>
       }`
   })
   const model=new T.Mesh(geo,shader)

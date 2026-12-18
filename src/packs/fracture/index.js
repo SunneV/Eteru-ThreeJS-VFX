@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 import {frame,paths} from './score.js'
 import {aperture} from './aperture.js'
 import {ejecta} from './ejecta.js'
@@ -8,17 +9,6 @@ const shader=`
   uniform vec2 breeze;
   uniform float clock,phase,age,wave,charge,grow,hit,burst,life,level,seed,edition,programID,family,styleId,chaos;
   const float TAU=6.28318530718;
-  float sat(float x){return clamp(x,0.,1.);}
-  float hash(vec2 p){
-    vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-    a+=dot(a,a.yzx+33.33);
-    return fract((a.x+a.y)*a.z);
-  }
-  float cloud(vec2 p){
-    vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-  }
-  mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
   float line(float d,float w){return exp(-abs(d)/w);}
   vec3 grade(vec3 col){
     if(styleId==1.)return mix(col,vec3(dot(col,vec3(.25,.65,.1))),.25)*.87;
@@ -111,9 +101,11 @@ export function fracture(group,r){
     level:u(lod),seed:u(((r.seed??r.id)%703)*.431),edition:u(r.variant%5),programID:u(r.variant),family:u(Math.floor(r.variant/5)),
     styleId:u({natural:1,stylized:2,toon:3}[r.style]||0),chaos:u(r.turbulence??1)}
   function draw(label,g,v,f,order,solid=false){
-    const m=new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
+    const m=fxMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
       depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,
-      vertexShader:shader+v,fragmentShader:shader+f.replace('FINAL','\n#include <colorspace_fragment>\n')})
+      chunks:['sat','hash21_a','rot'],
+      fragmentChunks:[`float cloud(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}`],
+      vertex:shader+v,fragment:shader+f.replace('FINAL','')})
     const mesh=new T.Mesh(g,m)
     mesh.name='Fracture / '+label;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
     return mesh

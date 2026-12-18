@@ -1,4 +1,5 @@
 import {eruption} from '../../shared/eruption.js'
+import {fxMaterial} from '../../core/material.js'
 import {aftermath} from './aftermath.js'
 import * as T from 'three'
 import {shared,planeVertex} from './common.js'
@@ -18,8 +19,8 @@ export function judgment(group,r){
   for(const key of numeric)params[key]=0
   const uniforms=Object.fromEntries(Object.entries(params).map(([k,value])=>[k,{value}]))
   function draw(name,geometry,vertex,fragment,order,solid=false){
-    const material=new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
-      depthWrite:false,blending:solid?T.NormalBlending:T.AdditiveBlending,vertexShader:shared+vertex,fragmentShader:shared+fragment})
+    const material=fxMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
+      depthWrite:false,blending:solid?T.NormalBlending:T.AdditiveBlending,colorspace:false,vertex:shared+vertex,fragment:shared+fragment})
     const mesh=new T.Mesh(geometry,material)
     mesh.name='Judgment / '+name;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
     return mesh

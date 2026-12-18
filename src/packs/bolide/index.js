@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedFrom} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {headAt,flights,unit,family} from './motion.js'
 import {eruption} from '../../shared/eruption.js'
@@ -14,13 +17,6 @@ const common=`
   uniform vec2 wind;
   uniform float clock,phase,launch,seed,heat,kind,look,detail,swirl;
   const float TAU=6.28318530718,PI=3.14159265359;
-  float sat(float x){return clamp(x,0.,1.);}
-  mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
-  float hash(vec2 p){
-    vec3 h=fract(p.xyx*vec3(.1031,.103,.0973));
-    h+=dot(h,h.yzx+33.33);
-    return fract((h.x+h.y)*h.z);
-  }
   float noise2(vec2 p){
     vec2 i=floor(p),u=fract(p);u*=u*(3.-2.*u);
     return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),u.x),u.y);
@@ -41,10 +37,7 @@ const common=`
   }
 `
 function instances(base,attribute,size,values){
-  const g=new T.InstancedBufferGeometry().copy(base)
-  g.setAttribute(attribute,new T.InstancedBufferAttribute(new Float32Array(values),size))
-  g.instanceCount=values.length/size
-  return g
+  return instancedFrom(base,values.length/size,{[attribute]:[values,size]})
 }
 export function bolide(group,s){
   const paths=flights(s),n=paths.length,type=family(s),id=s.variant
@@ -59,11 +52,12 @@ export function bolide(group,s){
     detail:U(detail?1:0),showSky:U(1),swirl:U(s.turbulence??1)
   }
   function draw(label,g,pair,order,add=false,write=false){
-    const material=new T.ShaderMaterial({
+    const material=fxMaterial({
       uniforms,side:write?T.FrontSide:T.DoubleSide,transparent:true,forceSinglePass:true,
       depthWrite:write,depthTest:pair!==skyPass,
       blending:add?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:common+pair[0],fragmentShader:common+pair[1].replace('FINAL','\n#include <colorspace_fragment>\n')
+      chunks:['sat','rot','hash21_a'],
+      vertex:common+pair[0],fragment:common+pair[1].replace('FINAL','')
     })
     const mesh=new T.Mesh(g,material)
     mesh.name='Bolide / '+label
@@ -95,8 +89,7 @@ export function bolide(group,s){
   }
   const particles=(count,label,pair,order)=>{
     const data=[]
-    let random=s.seed||id+1
-    const rng=()=>((random=(Math.imul(random,1664525)+1013904223)>>>0)/4294967296)
+    const rng=lcg(s.seed||id+1)
     for(let i=0;i<n;i++){
       const nPart=Math.max(pair===smoke?4:18,Math.round((s.density??1)*count*(i===0?1:paths[i].radius*.49)))
       for(let j=0;j<nPart;j++)data.push(i,rng(),rng(),rng())

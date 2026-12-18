@@ -1,3 +1,5 @@
+import {lcgStep} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 
 export function tide(group,r){
@@ -10,17 +12,10 @@ export function tide(group,r){
     uniform vec2 wind;
     uniform float spin,phase,life,kind,look,chaos,lod;
     const float TAU=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
-    float hash(vec2 p){
-      vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-      a+=dot(a,a.yzx+33.33);
-      return fract((a.x+a.y)*a.z);
-    }
     float noise2(vec2 p){
       vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
       return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
     }
-    mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
     vec3 incline(vec3 p){
       p.yz=rot(.47)*p.yz;
@@ -106,8 +101,9 @@ export function tide(group,r){
     }
   `
   function draw(g,v,f,z,depthWrite=false,add=false){
-    const material=new T.ShaderMaterial({uniforms:u,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite,
-      blending:add?T.AdditiveBlending:T.NormalBlending,vertexShader:shared+v,fragmentShader:shared+f.replace('FINAL','\n#include <colorspace_fragment>\n')})
+    const material=fxMaterial({uniforms:u,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite,
+      blending:add?T.AdditiveBlending:T.NormalBlending,chunks:['sat','hash21_a','rot'],
+      vertex:shared+v,fragment:shared+f.replace('FINAL','')})
     const m=new T.Mesh(g,material);m.frustumCulled=false;m.renderOrder=z;group.add(m)
     return m
   }
@@ -241,7 +237,7 @@ export function tide(group,r){
   `,5,true)
   // Crests, foam tendrils and surf spray stay in two batches, even on Ultra.
   let seed=r.seed??4541
-  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const rng=()=>((seed=lcgStep(seed)>>>0)/4294967296)
   function pool(n,x,y){
     // Use independent streams so changing the line budget preserves droplets.
     const nextSeed=Math.imul(seed^0x91319,2246822507)>>>0

@@ -1,3 +1,6 @@
+import {lcg,lcgBytes} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedFrom} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {contacts} from '../../engine/events/index.js'
 import {profiles,supportsAtmosphere} from '../../shared/atmosphere.js'
@@ -11,11 +14,8 @@ function noiseMap(){
   const n=128
   if(!lattice){
     lattice=new Uint8Array(n*n*2)
-    let seed=381047
-    for(let i=0;i<lattice.length;i+=2){
-      seed=Math.imul(seed,1664525)+1013904223|0
-      lattice[i]=seed>>>24
-    }
+    const byte=lcgBytes(381047)
+    for(let i=0;i<lattice.length;i+=2)lattice[i]=byte()
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)
       lattice[2*(x+n*y)+1]=lattice[2*(((x+23)&127)+n*((y+13)&127))]
   }
@@ -157,7 +157,6 @@ const fogFragment=base+/* glsl */`
     float alpha=(.176*fog+.055*edge)*ground*gain*(1.-.39*nearSide);
     vec3 c=light*(.57+.63*slope)+hue*reaction.y*.27;
     gl_FragColor=vec4(c,clamp(alpha,0.,.39));
-    #include <colorspace_fragment>
   }`
 
 const arcVertex=base+curves+/* glsl */`
@@ -189,7 +188,6 @@ const arcFragment=base+/* glsl */`
     float tap=source.w*gain*wave*wave*(.31+.69*flare)*(1.-smoothstep(.63,1.,abs(st.y)));
     float alpha=tap*thread*(.31+.32*reaction.y);
     gl_FragColor=vec4(mix(hue,fire,.48*contour+.15),min(.68,alpha));
-    #include <colorspace_fragment>
   }`
 
 export function atmosphere(group,r){
@@ -197,8 +195,7 @@ export function atmosphere(group,r){
   const lod=Math.min(3,Math.max(r.quality==='eco'?2:0,r.lod|0))
   const profile=profiles.get(r.kind),slot=value=>({value})
   const seed=(r.seed??r.id??0)>>>0
-  let state=seed
-  const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)>>>0)/4294967296
+  const rand=lcg(seed)
   const k=rand(),sign=rand()>.5?1:-1
   const [ink,hue,fire]=r.colors.map(c=>slot(new T.Color(c)))
   const scale=r.scaleTag==='small'?.71:r.scaleTag==='epic'?1.09:1
@@ -228,11 +225,9 @@ export function atmosphere(group,r){
   const data=Float32Array.from({length:total*4},rand)
   for(let i=0;i<total;i++)data[4*i]=(i+.38*data[4*i])/total
   function mount(geo,vertexShader,fragmentShader,name,trail=false){
-    const geometry=new T.InstancedBufferGeometry().copy(geo)
-    geometry.setAttribute('strand',new T.InstancedBufferAttribute(data,4))
-    geometry.instanceCount=total
-    const material=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,forceSinglePass:true,
-      side:trail?T.DoubleSide:T.FrontSide,blending:T.AdditiveBlending,vertexShader,fragmentShader})
+    const geometry=instancedFrom(geo,total,{strand:[data,4]})
+    const material=fxMaterial({uniforms:u,transparent:true,depthWrite:false,forceSinglePass:true,
+      side:trail?T.DoubleSide:T.FrontSide,blending:T.AdditiveBlending,vertex:vertexShader,fragment:fragmentShader})
     const mesh=new T.Mesh(geometry,material)
     mesh.name=name;mesh.renderOrder=trail?7:1;mesh.frustumCulled=false
     group.add(mesh);objects.push(mesh)

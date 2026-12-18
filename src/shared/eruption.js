@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {fxMaterial} from '../core/material.js'
+import {hash21_a,noise2d,fbmRot4} from '../core/glsl/index.js'
 import {fractureBed} from './fractureBed.js'
 
 // Geometry follows the expanding shock. The noise lives on the shell, so the
@@ -19,28 +21,15 @@ export function eruption(group,r,beam=false){
     uniform vec3 low,mid,hot;
     varying vec3 space;
     varying float power;
-    float hash(vec2 p){
-      vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-      a+=dot(a,a.yzx+33.33);
-      return fract((a.x+a.y)*a.z);
-    }
-    float noise(vec2 p){
-      vec2 i=floor(p),u=fract(p);u*=u*(3.-2.*u);
-      return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),u.x),u.y);
-    }
-    float fbm(vec2 p){
-      mat2 m=mat2(1.61,1.39,-1.39,1.61);
-      float v=.55*noise(p);p=m*p+seed;v+=.27*noise(p);p=m*p;
-      v+=.13*noise(p);
-      ${fine?'v+=.05*noise(m*p);':''}
-      return v;
-    }
+    ${hash21_a}
+    ${noise2d}
+    ${fbmRot4(fine)}
   `
   const add=(geometry,vertex,fragment,order,additive=true)=>{
-    const mat=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
+    const mat=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
       depthWrite:false,blending:additive?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:header+'void main(){'+vertex+'}',
-      fragmentShader:header+'void main(){'+fragment+'\n#include <colorspace_fragment>\n}'})
+      vertex:header+'void main(){'+vertex+'}',
+      fragment:header+'void main(){'+fragment+'}'})
     const mesh=new T.Mesh(geometry,mat)
     mesh.frustumCulled=false;mesh.renderOrder=order;group.add(mesh)
     return mesh

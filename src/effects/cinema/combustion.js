@@ -1,3 +1,6 @@
+import {lcg,lcgBytes} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedFrom} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {chainDelay} from '../../engine/events/flames.js'
 
@@ -5,11 +8,8 @@ import {chainDelay} from '../../engine/events/flames.js'
 // z-slice in a staggered lattice, giving continuous advection in all axes.
 function thermalLattice(){
   const data=new Uint8Array(256*256*2)
-  let s=347
-  for(let i=0;i<data.length;i+=2){
-    s=Math.imul(s,1664525)+1013904223|0
-    data[i]=s>>>24
-  }
+  const byte=lcgBytes(347)
+  for(let i=0;i<data.length;i+=2)data[i]=byte()
   for(let j=0;j<256;j++)for(let i=0;i<256;i++)
     data[2*(i+256*j)+1]=data[2*(((i+37)&255)+256*((j+17)&255))]
   const tex=new T.DataTexture(data,256,256,T.RGFormat)
@@ -36,8 +36,7 @@ export function combustion(group,recipe){
     extra:{value:mod?1:0},period:{value:recipe.gunshotBurst?1.7:recipe.chainBurst?1.48:2.86},
     ember:{value:luminous?1:0}, ident:{value:id}, origin:{value:(seed%32749)*.0123}
   }
-  let seed32=(seed^Math.imul(id,2246822519))>>>0
-  const random=()=>((seed32=Math.imul(1664525,seed32)+1013904223>>>0)/4294967296)
+  const random=lcg((seed^Math.imul(id,2246822519))>>>0)
   const header=`
     uniform vec3 shade,tint,bright;
     uniform float detail,seconds,turbulence,extra,period,ember,ident,origin;
@@ -46,7 +45,6 @@ export function combustion(group,recipe){
     varying float localEvent;
     varying vec4 life,patchData;
     const float tau=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
     mat2 rot(float a){vec2 z=polar(a);return mat2(z.x,z.y,-z.y,z.x);}
     float ageAt(float t){return fract(t/period)*period;}
@@ -86,22 +84,19 @@ export function combustion(group,recipe){
     if(textured&&!uniforms.lattice)uniforms.lattice={value:thermalLattice()}
     const rows=segments===1?1:Math.max(9,Math.ceil(segments*[1.69,1.25,.84,.56][Math.min(3,lod)]))
     const base=new T.PlaneGeometry(2,2,1,rows)
-    const g=new T.InstancedBufferGeometry().copy(base)
-    base.dispose()
     const budget=count>5&&lod>=2?.68:1
     const num=chain?3*Math.max(1,Math.round(count*budget*.48)):Math.max(1,Math.round(count*budget))
-    g.instanceCount=num
     const a=new Float32Array(num*4),b=new Float32Array(num*4)
     for(let i=0;i<num;i++){
       a.set([random(),random(),random(),random()],i*4)
       b.set([random(),random(),(i+.5)/num,i],i*4)
     }
-    g.setAttribute('jitter',new T.InstancedBufferAttribute(a,4))
-    g.setAttribute('params',new T.InstancedBufferAttribute(b,4))
-    const mat=new T.ShaderMaterial({
+    const g=instancedFrom(base,num,{jitter:[a,4],params:[b,4]})
+    base.dispose()
+    const mat=fxMaterial({
       uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      blending:add?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:header+`
+      blending:add?T.AdditiveBlending:T.NormalBlending,chunks:['sat'],
+      vertex:header+`
         attribute vec4 jitter,params;
         vec4 mv(vec3 p){return modelViewMatrix*vec4(p,1.);}
         float scaleOf(){return length(modelViewMatrix[0].xyz);}
@@ -128,7 +123,7 @@ export function combustion(group,recipe){
           view.xy+=offset*scaleOf();
           gl_Position=projectionMatrix*view;
         }`,
-      fragmentShader:header+(textured?noise:'')+`
+      fragment:header+(textured?noise:'')+`
         void main(){
           float t=seconds,evt=localEvent;
           vec2 q=uv0;
@@ -138,7 +133,6 @@ export function combustion(group,recipe){
           ${fs}
           if(alpha<.001)discard;
           gl_FragColor=vec4(max(col,vec3(0.)),sat(alpha));
-          #include <colorspace_fragment>
         }`
     })
     const mesh=new T.Mesh(g,mat)

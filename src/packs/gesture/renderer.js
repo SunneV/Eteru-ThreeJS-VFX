@@ -1,3 +1,5 @@
+import {lcgStep} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 import {gestureBeatWindows} from './catalog.js'
 
@@ -21,7 +23,7 @@ export function gesture(group,r){
   const p=[],indices=[],params=[],weights=[]
   const mode=['cinematic','natural','stylized','toon'].indexOf(r.style)
   let rand=r.seed??r.id
-  const next=()=>((rand=(Math.imul(rand,1664525)+1013904223)>>>0)/4294967296)
+  const next=()=>((rand=lcgStep(rand)>>>0)/4294967296)
   for(let i=0;i<=res;i++){
     p.push(i/res,-1,0,i/res,1,0)
     if(i<res){const k=i*2;indices.push(k,k+1,k+2,k+2,k+1,k+3)}
@@ -78,7 +80,6 @@ export function gesture(group,r){
     varying vec4 fx;varying float nonce,halo;varying vec3 signature;
     const float tau=6.28318530718;
     vec2 polar(float a){return vec2(cos(a),sin(a));}
-    float sat(float x){return clamp(x,0.,1.);}
     vec3 trace(float u,float v){
       float a=tau*params.z,i=params.w,z=weights.y,s=mod(i,2.)<.5?-1.:1.;
       float e=1.-pow(max(0.,1.-v),2.6),f=2.*u-1.,b=u*tau,p=sin(b*.5),q=sin(tau*.5*v);
@@ -215,8 +216,9 @@ export function gesture(group,r){
       if(n!=12)pos.y+=.036*amp*sin(13.*u+spin*2.)*s;
       return pos;
     }`
-  const material=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,uniforms,
-    vertexShader:pathCode+`
+  const material=fxMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,uniforms,
+    vertexChunks:['sat'],fragmentChunks:['hash21_d'],
+    vertex:pathCode+`
     void main(){
       float age=(phase-params.y-weights.y*.044)/weights.w;
       float t=sat(age),u=position.x;
@@ -246,14 +248,9 @@ export function gesture(group,r){
       gl_Position=projectionMatrix*mv;
       fx=vec4(u,position.y,amp0,t);nonce=weights.y;halo=weights.z;
     }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 ink,mid,high; uniform float style,time;
       varying vec4 fx;varying float nonce,halo;varying vec3 signature;
-      float hash(vec2 p){
-        vec3 h=fract(p.xyx*vec3(.1031,.103,.0973));
-        h+=dot(h,h.yzx+31.71);
-        return fract((h.x+h.z)*h.y);
-      }
       float warp(vec2 p){
         vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
@@ -353,7 +350,6 @@ export function gesture(group,r){
         c*=.77+.39*depth;
         a=clamp(a*(.78+.37*depth),0.,1.);
         gl_FragColor=vec4(c,a);
-        #include <colorspace_fragment>
       }`
   })
   const mesh=new T.Mesh(geometry,material)
@@ -365,9 +361,10 @@ export function gesture(group,r){
     cloud.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),4))
   }
   cloud.instanceCount=layers.length/4
-  const dust=new T.ShaderMaterial({
+  const dust=fxMaterial({
     uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,forceSinglePass:true,side:T.DoubleSide,
-    vertexShader:pathCode+`
+    vertexChunks:['sat'],
+    vertex:pathCode+`
       attribute vec4 spread;
       varying vec4 plume,air;
       void main(){
@@ -413,7 +410,7 @@ export function gesture(group,r){
         }
         plume=vec4(uv,life,spread.w);air=vec4(a,b,c,age);
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 ink,mid,high;
       uniform float time,style;
       varying vec4 plume,air;
@@ -456,7 +453,6 @@ export function gesture(group,r){
         if(style==1.)alpha*=.67;
         if(style==3.)alpha=step(.24,alpha);
         gl_FragColor=vec4(color,alpha);
-        #include <colorspace_fragment>
       }`
   })
   const fragments=new T.Mesh(cloud,dust)

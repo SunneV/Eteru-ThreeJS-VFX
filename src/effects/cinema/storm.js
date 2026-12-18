@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {realmShader} from '../../shared/realm.js'
 import {impactBodies} from '../collections/impactBodies.js'
@@ -10,7 +13,7 @@ export function storm(group, recipe){
   const natural=recipe.style==='natural'
   const lod=recipe.lod||0,detail=lod<2&&recipe.quality!=='eco'
   const sat=x=>min(1,max(0,x)),smooth=x=>sat(x)**2*(3-2*sat(x))
-  const rand=(n=seed)=>()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)
+  const rand=(n=seed)=>lcg(n)
   const rnd=rand(seed^0x4ea2b17)
   const steps=[],uniform=value=>({value})
   const base={
@@ -33,8 +36,6 @@ export function storm(group, recipe){
     uniform vec2 breeze;
     uniform float clockS,castS,powerS,disorder,salt,softS;
     const float tau=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
-    mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
     varying vec2 q;
     varying vec3 dataS;
   `
@@ -79,11 +80,11 @@ export function storm(group, recipe){
     }`
   function mesh(parent,geo,vert,frag,{order=4,add=true,noisy=false,params={},attributes='',functions=''}={}){
     if(noisy)noiseTexture()
-    const mat=new T.ShaderMaterial({
+    const mat=fxMaterial({
       uniforms:{...base,...params},transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      blending:add?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:header+attributes+vert,
-      fragmentShader:header+(noisy?field:'')+functions+`
+      blending:add?T.AdditiveBlending:T.NormalBlending,chunks:['sat','turn'],
+      vertex:header+attributes+vert,
+      fragment:header+(noisy?field:'')+functions+`
         void main(){
           float t=clockS;
           vec3 col=tint;
@@ -91,7 +92,6 @@ export function storm(group, recipe){
           ${frag}
           if(alpha<.001)discard;
           gl_FragColor=vec4(max(vec3(.0),col),sat(alpha));
-          #include <colorspace_fragment>
         }`
     })
     const obj=new T.Mesh(geo,mat)
@@ -141,11 +141,9 @@ export function storm(group, recipe){
   // Heat specks, incoming fragment streaks and drifting charged particles.
   function motes(parent,mode,count,radius){
     const n=max(32,Math.round(count*density*(mod?.44:1)))
-    const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
     const rand4=new Float32Array(4*n)
     for(let i=0;i<rand4.length;i++)rand4[i]=rnd()
-    g.setAttribute('serial',new T.InstancedBufferAttribute(rand4,4))
-    g.instanceCount=n
+    const g=instancedPlane({count:n,attributes:{serial:[rand4,4]}})
     const flight={
       gate:`
         float a=b*tau+clockS*(.27+c*.23)+u*u*1.74;

@@ -11,7 +11,7 @@ import {inferno} from '../cinema/inferno.js'
 import {hydro} from '../cinema/hydro.js'
 import {storm} from '../cinema/storm.js'
 import {combustion} from '../cinema/combustion.js'
-import {wetLens} from '../../packs/current/index.js'
+import {wetLens} from '../../shared/current/index.js'
 import {atmosphere,supportsAtmosphere} from '../cinema/atmosphere.js'
 import {transport} from '../cinema/transport.js'
 

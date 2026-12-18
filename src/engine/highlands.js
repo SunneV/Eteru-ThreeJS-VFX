@@ -1,3 +1,5 @@
+import {lcg} from '../core/rng.js'
+import {fxMaterial} from '../core/material.js'
 import * as T from 'three'
 
 // A seeded 360° alpine basin. All detail is generated locally, in metre units.
@@ -7,8 +9,7 @@ export function makeHighlands(scene) {
   group.name = 'Highland Pass'
   scene.add(group)
   const {sin,cos,hypot,floor,max,min,abs,sqrt,pow,imul,PI}=Math, tau=2*PI
-  let seed=80751
-  const rnd=()=>((seed=imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const rnd=lcg(80751)
   const rand=(a,b)=>a+(b-a)*rnd()
   const sat=x=>min(1,max(0,x)), mix=(a,b,k)=>a+(b-a)*k
   const smooth=x=>x*x*(3-2*x)
@@ -101,7 +102,6 @@ export function makeHighlands(scene) {
     uniform vec2 gust;
     varying vec3 pos,nrm;
     varying vec2 data;
-    float sat(float a){return clamp(a,0.,1.);}
     float sq(float a){return a*a;}
     vec3 aerial(vec3 col,vec3 p,float d){
       float layer=texture2D(mineral,p.xz*.011+vec2(-.0014*clock,.024)).r;
@@ -137,9 +137,9 @@ export function makeHighlands(scene) {
       gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
     }`
   function material(body,head='',opts={}){
-    return new T.ShaderMaterial({
-      uniforms:params,side:T.DoubleSide,vertexShader:vertex(head),
-      fragmentShader:common+body.replace(/END/g,'\n#include <colorspace_fragment>\n'),
+    return fxMaterial({
+      uniforms:params,side:T.DoubleSide,chunks:['sat'],vertex:vertex(head),
+      fragment:common+body.replace(/END/g,''),
       ...opts
     })
   }

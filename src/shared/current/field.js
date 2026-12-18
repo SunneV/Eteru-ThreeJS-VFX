@@ -1,3 +1,5 @@
+import {sat} from '../../core/glsl/index.js'
+
 // Fields are evaluated in object space. The surface, its peeling edges and
 // the droplets use the same path instead of tracing independent curves.
 export const common=`
@@ -8,7 +10,7 @@ export const common=`
   uniform sampler2D grain;
   const float TAU=6.28318530718;
   const float PI=3.14159265359;
-  float sat(float x){return clamp(x,0.,1.);}
+  ${sat}
   float sq(float x){return x*x;}
   float bell(float x){return sat(4.*x*(1.-x));}
   float fade(float a,float b,float x){return 1.-smoothstep(a,b,x);}

@@ -1,10 +1,10 @@
 import {pyreHold} from '../../engine/events/flames.js'
 import {pyreCatalog} from './catalog.js'
-import {mythos} from '../mythos/index.js'
+import {mythos} from '../../shared/mythos.js'
 
 export function pyre(group,r){
   if(!r.score)r={...r,score:pyreCatalog()[r.variant||0].score}
-  const tick=mythos(group,r)
+  const tick=mythos(group,r,{culture:1})
   const pause=pyreHold(r.variant)
   if(!pause)return tick
   const [stop,hold]=pause

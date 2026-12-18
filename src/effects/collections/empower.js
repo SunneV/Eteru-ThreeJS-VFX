@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedFrom} from '../../core/geometry/index.js'
 import {sculpt} from './reliquary.js'
 import * as T from 'three'
 import {relic} from './relic.js'
@@ -10,8 +13,7 @@ export function empower(group,r){
   const detail=[1,.84,.59,.41][r.lod]??1
   const amount=Math.max(.15,Math.min(2.2,r.density??1))
   const number=x=>Number(x).toFixed(4)
-  let stream=((r.seed??r.id)^Math.imul(index+19,16199))>>>0
-  const rand=()=>((stream=Math.imul(stream,1664525)+1013904223>>>0)/4294967296)
+  const rand=lcg((r.seed??r.id)^Math.imul(index+19,16199))
   const val=value=>({value})
   const [ink,mid,tip]=r.colors.map(c=>val(new T.Color(c)))
   const uniforms={ink,mid,tip,wind:val(new T.Vector2()),tempo:val(0),phase:val(.4),gain:val(1),launch:val(1),
@@ -23,10 +25,8 @@ export function empower(group,r){
     const float tau=6.28318530718;
     const float pi=3.14159265359;
     varying vec4 life,coord;
-    float sat(float x){return clamp(x,0.,1.);}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
     mat2 roll(float v){vec2 s=polar(v);return mat2(s.x,s.y,-s.y,s.x);}
-    float hash(float p){return fract(sin(p*31.73+1.79)*37453.825);}
     float random2(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
     float air(vec2 q){
       vec2 i=floor(q),p=fract(q);p=p*p*(3.-2.*p);
@@ -39,22 +39,19 @@ export function empower(group,r){
     }
   `
   function draw(label,count,order,vertex,fragment,{divisions=1,add=true,sphere=false}={}){
-    const geometry=new T.InstancedBufferGeometry().copy(sphere?
-      new T.SphereGeometry(1,Math.ceil(72*detail),Math.ceil(48*detail)):
-      new T.PlaneGeometry(2,2,divisions,1))
     count=Math.max(1,Math.round(count))
-    geometry.instanceCount=count
     const seeds=new Float32Array(count*4),samples=new Float32Array(count*4)
     for(let i=0;i<count;i++){
       seeds.set([rand(),rand(),rand(),rand()],i*4)
       samples.set([rand(),rand(),i/count,i],i*4)
     }
-    geometry.setAttribute('jitter',new T.InstancedBufferAttribute(seeds,4))
-    geometry.setAttribute('samples',new T.InstancedBufferAttribute(samples,4))
-    const mat=new T.ShaderMaterial({
+    const geometry=instancedFrom(sphere?
+      new T.SphereGeometry(1,Math.ceil(72*detail),Math.ceil(48*detail)):
+      new T.PlaneGeometry(2,2,divisions,1),count,{jitter:[seeds,4],samples:[samples,4]})
+    const mat=fxMaterial({
       uniforms,transparent:true,side:sphere?T.FrontSide:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      blending:add&&!toon?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:shared+`
+      blending:add&&!toon?T.AdditiveBlending:T.NormalBlending,chunks:['sat','hash11_empower'],
+      vertex:shared+`
         attribute vec4 jitter,samples;
         void main(){
           float t=tempo,a=jitter.x,b=jitter.y,c=jitter.z,d=jitter.w;
@@ -71,7 +68,7 @@ export function empower(group,r){
           mv.xy+=offset*zoom;
           gl_Position=projectionMatrix*mv;
         }`,
-      fragmentShader:shared+`
+      fragment:shared+`
         float stroke(float x,float width){float aa=max(fwidth(x)*.62,.00045);return 1.-smoothstep(width-aa,width+aa,abs(x));}
         void main(){
           float t=tempo,alpha=0.;
@@ -89,7 +86,6 @@ export function empower(group,r){
             col*=.67;
           }
           gl_FragColor=vec4(max(col,vec3(0.)),alpha);
-          #include <colorspace_fragment>
         }`
     })
     const obj=new T.Mesh(geometry,mat)

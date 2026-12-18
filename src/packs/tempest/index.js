@@ -1,19 +1,21 @@
 import * as T from 'three'
-import {biome} from '../biome/index.js'
+import {fxMaterial} from '../../core/material.js'
+import {biome} from '../../shared/biome.js'
 
 // A turbulent, camera-facing mass of vapor gathers around the focal point.
 // The hot kernel then travels outwards along the authored launch vector.
 export function tempest(group,r){
-  const step=biome(group,r),angle=(r.tilt||0)*Math.PI/180
+  const step=biome(group,r,{mode:1}),angle=(r.tilt||0)*Math.PI/180
   const uniforms={
     seconds:{value:0},phase:{value:0},hold:{value:r.loop?1:0},wind:{value:new T.Vector2()},
     course:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     dye:{value:new T.Color(r.colors[1])},hot:{value:new T.Color(r.colors[2])},
     grain:{value:(r.seed??r.id)%139*.034},style:{value:['cinematic','natural','stylized','toon'].indexOf(r.style)}
   }
-  const material=new T.ShaderMaterial({
+  const material=fxMaterial({
     uniforms,transparent:true,depthWrite:false,blending:r.style==='toon'?T.NormalBlending:T.AdditiveBlending,
-    vertexShader:`
+    fragmentChunks:['hash21_b'],
+    vertex:`
       uniform vec2 wind,course;
       uniform float phase,seconds,hold;
       varying vec2 q;
@@ -33,12 +35,11 @@ export function tempest(group,r){
         gl_Position=projectionMatrix*mv;
         q=position.xy;
       }`,
-    fragmentShader:`
+    fragment:`
       varying vec2 q;
       varying float heat,power;
       uniform vec3 hot,dye;
       uniform float seconds,style,grain;
-      float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
       void main(){
         float d=length(q);
@@ -67,7 +68,6 @@ export function tempest(group,r){
           opacity*=1.-smoothstep(.39,.445,f);
         }
         gl_FragColor=vec4(color,opacity);
-        #include <colorspace_fragment>
       }`
   })
   const core=new T.Mesh(new T.PlaneGeometry(2,2),material)

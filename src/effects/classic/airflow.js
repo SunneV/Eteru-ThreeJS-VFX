@@ -1,14 +1,16 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 
 // One continuous spline family sweeps across the volume. Tangents are
 // evaluated twice in the vertex shader so the filaments retain their thickness
 // when the camera is edge on. Moving noise knots have no discrete spawn step.
 function streamlines(g,r,u){
   const lanes=r.streamLanes??2
-  const mesh=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,[150,111,76,45][r.lod],1))
-  const material=new T.ShaderMaterial({
+  const mesh=instancedPlane({width:1,height:1,segX:[150,111,76,45][r.lod],segY:1,count:lanes*Math.max(2,Math.round((r.density??1)*8))})
+  const material=fxMaterial({
     uniforms:u,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,blending:T.AdditiveBlending,
-    vertexShader:`
+    vertex:`
       uniform float tm,seed,chaos,period,steady;
       uniform vec2 breeze;
       varying vec3 ribbon;
@@ -49,7 +51,7 @@ function streamlines(g,r,u){
         if(steady<.5)wet*=1.-smoothstep(.15,.43,crest);
         gl_Position=projectionMatrix*v;
       }`,
-    fragmentShader:`
+    fragment:`
       varying vec3 ribbon;
       varying float wet;
       uniform vec3 lo,mid,hi;
@@ -67,10 +69,8 @@ function streamlines(g,r,u){
         if(ribbon.z>.5)light=(powder*.14+spine*.62)/(1.+.21*ribbon.z);
         vec3 c=mix(mix(lo,mid,.71),hi,smoothstep(.03,.61,light));
         gl_FragColor=vec4(c*1.4,min(1.,bound*light*wet));
-        #include <colorspace_fragment>
       }`
   })
-  mesh.instanceCount=lanes*Math.max(2,Math.round((r.density??1)*8))
   const obj=new T.Mesh(mesh,material)
   obj.name='Advected streamlines';obj.frustumCulled=false;obj.renderOrder=5;g.add(obj)
 }
@@ -81,11 +81,10 @@ export function airflow(g,r){
   const u={tm:val(0),seed:val((r.seed%71)*.031),chaos:val(r.turbulence??1),period:val(r.duration),steady:val(+r.loop),
     lo:val(lo),mid:val(mid),hi:val(hi),breeze:val(new T.Vector2())}
   streamlines(g,r,u)
-  const dust=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
-  dust.instanceCount=Math.max(16,Math.floor(870*(r.density??1)))
-  const o=new T.Mesh(dust,new T.ShaderMaterial({
+  const dust=instancedPlane({count:Math.max(16,Math.floor(870*(r.density??1)))})
+  const o=new T.Mesh(dust,fxMaterial({
     uniforms:u,blending:T.AdditiveBlending,transparent:true,depthWrite:false,
-    vertexShader:`
+    vertex:`
       uniform float tm,seed,chaos,period,steady;
       uniform vec2 breeze;
       varying vec3 q;
@@ -104,13 +103,12 @@ export function airflow(g,r){
         q=vec3(position.xy,(.25+.7*c)*smoothstep(0.,.26,u)*(1.-smoothstep(.69,1.,u)));
         gl_Position=projectionMatrix*v;
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 mid,hi;
       varying vec3 q;
       void main(){
         float d=dot(q.xy,q.xy);
         gl_FragColor=vec4(mix(mid,hi,.57),exp(-5.3*d)*q.z);
-        #include <colorspace_fragment>
       }`
   }))
   o.name='Entrained grains';o.frustumCulled=false;o.renderOrder=6;g.add(o)

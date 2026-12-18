@@ -1,4 +1,5 @@
-import * as T from 'three';
+import * as T from 'three'
+import {fxMaterial} from '../../core/material.js';
 import {createFilaments} from './filaments.js';
 import {flightPath,slashPath,streamPath} from './trajectories.js';
 import {spanFeathers} from './wings.js';
@@ -53,7 +54,6 @@ export function magic(group,recipe) {
     float mist(vec2 p){
       return .56*noise2d(p)+.29*noise2d(p*2.15+1.)+.15*noise2d(p*4.4-3.);
     }
-    float sat(float a){return clamp(a,0.,1.);}
     float ink(float v,float width){
       float a=max(fwidth(v)*.65,.0001);
       return 1.-smoothstep(max(.0,width-a),width+a,abs(v));
@@ -64,7 +64,6 @@ export function magic(group,recipe) {
       if(mode<.1)palette=mix(palette,vec3(dot(palette,vec3(.2126,.7152,.0722))),.21);
       return palette;
     }
-    mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
     const float tau=6.28318530718;
 ${cinematic?`
     // A rotated, ridged fractal for the erosion of luminous boundaries.
@@ -92,10 +91,10 @@ ${cinematic?`
 `:''}
   `;
   function draw(geo,fragment,parent=root,order=2,vertex='',attrs='',extra={}) {
-    const mat=new T.ShaderMaterial({
+    const mat=fxMaterial({
       uniforms:{...base,alpha:u(1),...extra},transparent:true,side:T.DoubleSide,
-      depthWrite:false,toneMapped:false,
-      vertexShader:shared+attrs+`
+      depthWrite:false,toneMapped:false,forceSinglePass:true,chunks:['sat','rot'],
+      vertex:shared+attrs+`
       void main(){
         vis=1.;
         uv0=uv;
@@ -110,7 +109,7 @@ ${cinematic?`
         ve=-mv.xyz;
         gl_Position=projectionMatrix*mv;
       }`,
-      fragmentShader:shared+Object.keys(extra).map(name=>'uniform float '+name+';').join('')+functions+`
+      fragment:shared+Object.keys(extra).map(name=>'uniform float '+name+';').join('')+functions+`
       void main(){
         vec2 p=uv0*2.-1.;
         float r=length(p);
@@ -121,10 +120,8 @@ ${cinematic?`
         if(opacity<.003) discard;
         gl_FragColor=vec4(col,opacity);
         #include <tonemapping_fragment>
-        #include <colorspace_fragment>
       }`
     });
-    mat.forceSinglePass=true;
     const mesh=new T.Mesh(geo,mat);
     mesh.renderOrder=order;
     parent.add(mesh);

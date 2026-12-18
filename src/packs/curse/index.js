@@ -1,4 +1,4 @@
-import {spirit} from '../spirit/index.js'
+import {spirit} from '../../shared/spirit.js'
 
 // Gravity, irregular bolt paths and talisman geometry are authored in local space.
 export function curse(group,r){
@@ -171,5 +171,5 @@ export function curse(group,r){
     default:return false
     }
     return true
-  })
+  },{domain:true})
 }

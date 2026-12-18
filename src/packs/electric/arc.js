@@ -1,15 +1,13 @@
+import {sat,hash11_electric} from '../../core/glsl/index.js'
+
 export const field=`
   uniform float t,age,period,k,seed,volt,chaos,stroke,endFade,charge;
   uniform vec3 deep,mid,tip;
   uniform vec2 breeze;
   const float TAU=6.28318530718;
-  float sat(float x){return clamp(x,0.,1.);}
+  ${sat}
   float peak(float x,float gain){return exp(-gain*abs(x));}
-  float hash(float n){
-    vec3 p=fract((n+.071*seed)*vec3(.1031,.103,.0973));
-    p+=dot(p,p.yzx+33.33);
-    return fract((p.x+p.y)*p.z);
-  }
+  ${hash11_electric}
   vec3 hash3(float n){
     vec3 p=fract((n+.041*seed)*vec3(.1031,.103,.0973));
     p+=dot(p,p.yzx+33.33);

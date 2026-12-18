@@ -1,10 +1,12 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
-import {biome} from '../biome/index.js'
+import {biome} from '../../shared/biome.js'
 
 // Both weapons are made of beveled solids. They share one draw, including
 // the guards, metal facets, luminous grooves, leather grips and pommels.
 export function duel(group,r){
-  const step=biome(group,r),pos=[],tags=[],indices=[]
+  const step=biome(group,r,{mode:2}),pos=[],tags=[],indices=[]
   const detail=(r.lod|0)<2
   function weapon(form,side){
     const curved=form==='s'||form==='k',heavy=form==='h'||form==='a'
@@ -75,9 +77,9 @@ export function duel(group,r){
     drift:{value:new T.Vector2()},first:{value:new T.Color(r.colors[1])},second:{value:new T.Color(r.colors[0])},
     style:{value:['cinematic','natural','stylized','toon'].indexOf(r.style)}
   }
-  const material=new T.ShaderMaterial({
+  const material=fxMaterial({
     uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,
-    vertexShader:`
+    vertex:`
       uniform float phase,angle,hold;
       attribute vec3 traits;
       varying vec3 n,tag;
@@ -105,7 +107,7 @@ export function duel(group,r){
         float alpha=smoothstep(.015,.23,t)*(1.-smoothstep(.59,.87,t));
         edge=vec4(position.x,position.y,alpha,hit);
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 first,second;
       uniform float phase,style;
       varying vec3 n,tag;
@@ -133,7 +135,6 @@ export function duel(group,r){
         color+=vec3(1.,.96,.79)*(1.73*stripe+3.16*strike);
         if(style>1.5)color=floor(color*4.)*.25;
         gl_FragColor=vec4(color,edge.z);
-        #include <colorspace_fragment>
       }`
   })
   const mesh=new T.Mesh(geometry,material)
@@ -144,14 +145,12 @@ export function duel(group,r){
   if(!r.loop&&(r.lod|0)<3){
     const cloud=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
     const count=Math.max(16,Math.round((r.density??1)*(detail?129:68)))
-    const key=new Float32Array(count*3)
-    let seed=(r.seed??r.id)>>>0
-    for(let i=0;i<key.length;i++)key[i]=((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    const key=Float32Array.from({length:count*3},lcg(r.seed??r.id))
     cloud.instanceCount=count
     cloud.setAttribute('jitter',new T.InstancedBufferAttribute(key,3))
-    const sparks=new T.ShaderMaterial({
+    const sparks=fxMaterial({
       uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-      vertexShader:`
+      vertex:`
         uniform float phase,angle;
         uniform vec2 drift;
         attribute vec3 jitter;
@@ -173,7 +172,7 @@ export function duel(group,r){
           gl_Position=projectionMatrix*mv;
           v=vec4(position.xy,jitter.x,1.-smoothstep(.22,1.,age));
         }`,
-      fragmentShader:`
+      fragment:`
         uniform vec3 first,second;
         varying vec4 v;
         void main(){
@@ -181,7 +180,6 @@ export function duel(group,r){
           float a=1.-smoothstep(.08,.98,d);
           vec3 col=mix(first,second,v.z)+vec3(1.,.86,.49)*exp(-3.1*d);
           gl_FragColor=vec4(2.36*col,a*v.w);
-          #include <colorspace_fragment>
         }`
     })
     const contact=new T.Mesh(cloud,sparks)
@@ -199,12 +197,12 @@ export function duel(group,r){
         uniform vec2 drift;
         uniform vec3 first,second;
         varying vec4 v;
-        float hash(float n){return fract(sin(72.31*n+1.23)*735.536);}
       `
-      const m=new T.Mesh(shape,new T.ShaderMaterial({
+      const m=new T.Mesh(shape,fxMaterial({
         uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
         depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,
-        vertexShader:base+'attribute float layer;'+vert,fragmentShader:base+frag.replace('DONE','\n#include <colorspace_fragment>\n')
+        chunks:['hash11_duel'],
+        vertex:base+'attribute float layer;'+vert,fragment:base+frag.replace('DONE','')
       }))
       m.frustumCulled=false;m.renderOrder=solid?8:9;group.add(m)
     }

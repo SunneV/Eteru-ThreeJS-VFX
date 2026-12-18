@@ -1,3 +1,4 @@
+import {lcg} from '../core/rng.js'
 import * as THREE from 'three'
 
 // One procedural, seeded mesh per material. Coordinates are in metres, Y up.
@@ -5,8 +6,7 @@ export function makeWorld(scene) {
   const group = new THREE.Group()
   group.name = 'Polana'
   scene.add(group)
-  let seed = 227
-  const rnd = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296)
+  const rnd = lcg(227)
   const rand = (a,b) => a+(b-a)*rnd()
   const pick = a => a[Math.floor(rnd()*a.length)]
   const {sin,cos,hypot,PI} = Math, TAU=2*PI

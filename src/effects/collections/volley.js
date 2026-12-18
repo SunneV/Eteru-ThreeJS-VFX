@@ -1,4 +1,6 @@
 import {compression,impulseChart} from '../ballistics/compression.js'
+import {fxMaterial} from '../../core/material.js'
+import {hash11_volley} from '../../core/glsl/index.js'
 import * as T from 'three'
 import {shotPlan,hasTarget,guided,blades,LIMIT,flightCurve} from '../ballistics/plan.js'
 import {makeField} from '../ballistics/field.js'
@@ -31,8 +33,7 @@ export function volley(group,r){
     uniform vec2 wind;
     uniform float clock,start,gap,duration,number,formation,chaos,variant,seed;
     const float tau=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
-    float hash(float x){return fract(sin(x*71.936+17.213+seed)*7977.1);}
+    ${hash11_volley}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
     varying vec2 coord;
     varying vec3 vLocal,vEye,vNormal;
@@ -205,12 +206,12 @@ ${guide?`
       control('endData',p=>[...p.end,+p.passes])
     }
     geo.instanceCount=per
-    const mat=new T.ShaderMaterial({uniforms:params,transparent:true,side:T.DoubleSide,
+    const mat=fxMaterial({uniforms:params,transparent:true,side:T.DoubleSide,
       depthWrite:order===5,forceSinglePass:true,toneMapped:false,
-      blending:additive?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:common+paths+'attribute float order0;'+attribs+'\nvoid main(){schedule();'+
+      blending:additive?T.AdditiveBlending:T.NormalBlending,chunks:['sat'],
+      vertex:common+paths+'attribute float order0;'+attribs+'\nvoid main(){schedule();'+
         'if(dt>1.||'+(gates?'clock<start':'dt<0.')+'){vis=0.;gl_Position=vec4(3.,3.,3.,1.);return;}'+vertex+'}',
-      fragmentShader:common+shade+`
+      fragment:common+shade+`
         void main(){
           if(vis<.002) discard;
           vec3 col=c1;
@@ -221,7 +222,6 @@ ${guide?`
           float opacity0=sat(alpha*vis);
           if(opacity0<.003) discard;
           gl_FragColor=vec4(col,opacity0);
-          #include <colorspace_fragment>
         }`
     })
     const mesh=new T.Mesh(geo,mat)

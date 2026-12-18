@@ -155,8 +155,7 @@ const heritage={
   901:[2.15,5.88,2.15,1.47,1.32,1.15],
   991:[2.63,6.21,2.63,1.63,.93,.97]
 }
-export function hearth(group,r){
-  const legacy=r.kind!=='kiln'
+export function hearth(group,r,legacy=false){
   const variant=legacy?({207:8,222:8,233:10,422:7,435:10,708:9,784:7}[r.id]??6):r.variant
   const {uniforms,layer,copies,lod,update,density}=field(r,variant)
   const [x,y,z,lean,speed,smoke]=(legacy&&heritage[r.id])||profiles[variant]||profiles[6]

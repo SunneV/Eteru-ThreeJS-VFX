@@ -1,5 +1,6 @@
 // Canvas 2D preview. Coordinates are in metres with +Y up, +X right.
 // Sample from absolute time so scrubbing remains independent of frame rate.
+import {lcg} from '../../core/rng.js'
 export function drawNature(ctx,s,t,wx=0,wz=0){
   ctx.save()
   try {
@@ -13,8 +14,7 @@ export function drawNature(ctx,s,t,wx=0,wz=0){
     const quality=[1,.78,.56,.37][s.lod]||1
     const count=x=>max(5,Math.round(x*quality*min(1.45,s.density??1)))
     const wind=(wx+.28*wz)*.16+(profile===5?1.55:0),gust=(s.turbulence??1)*(profile===7?1.85:1)
-    let seed=(s.seed??s.id??1)>>>0
-    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    const rand=lcg(s.seed??s.id??1)
     if(strength<=0)return
     ctx.lineCap=ctx.lineJoin='round'
     function fill(color,a=1){ctx.fillStyle=color;ctx.globalAlpha=strength*cap(a);ctx.fill()}

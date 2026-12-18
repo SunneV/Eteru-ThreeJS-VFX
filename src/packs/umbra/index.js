@@ -1,4 +1,4 @@
-import {celestia} from '../celestia/index.js'
+import {celestia} from '../../shared/celestia.js'
 
 // Extra motion channels: rising fire, floor projection, emergence from
 // underground and gravitational crush. Materials 6 and 7 use advected ink.
@@ -219,5 +219,5 @@ export function umbra(group,r){
     default:return false
     }
     return true
-  })
+  },{school:2})
 }

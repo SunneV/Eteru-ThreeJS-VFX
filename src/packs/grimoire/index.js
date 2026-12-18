@@ -1,4 +1,4 @@
-import {celestia} from '../celestia/index.js'
+import {celestia} from '../../shared/celestia.js'
 
 // Faceted spell geometry is kept in local space. The celestial batcher supplies
 // tapered ribbons, wind, level of detail, stage envelopes and secondary motes.
@@ -179,5 +179,5 @@ export function grimoire(group,r){
     default:return false
     }
     return true
-  })
+  },{school:1})
 }

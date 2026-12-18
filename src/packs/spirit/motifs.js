@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 
 // Convex prism with independent caps, so the water is still enclosed when
 // viewed obliquely. Both sides use the same local water coordinates.
@@ -11,9 +12,10 @@ function sevenShores(group,r,uniforms){
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-  const mat=new T.ShaderMaterial({
+  const mat=fxMaterial({
     transparent:true,depthWrite:false,forceSinglePass:true,side:T.DoubleSide,uniforms,
-    vertexShader:`
+    fragmentChunks:['hash21_h','noise2d'],
+    vertex:`
       uniform float age;
       varying vec3 local;
       void main(){
@@ -25,20 +27,10 @@ function sevenShores(group,r,uniforms){
         p.y+=2.53;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
-    fragmentShader:`
+    fragment:`
       uniform float age,time,mode;
       uniform vec3 lo,mid,hi;
       varying vec3 local;
-      float hash(vec2 p){
-        vec3 h=fract(p.xyx*vec3(.103,.097,.083));
-        h+=dot(h,h.yzx+26.12);
-        return fract((h.x+h.z)*h.y);
-      }
-      float noise(vec2 p){
-        vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-        return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-          mix(hash(i+vec2(.0,1.)),hash(i+1.),f.x),f.y);
-      }
       float line(float d,float w){
         float aa=clamp(.65*fwidth(d),.001,.036);
         return 1.-smoothstep(w-aa,w+aa,abs(d));
@@ -84,7 +76,6 @@ function sevenShores(group,r,uniforms){
         if(mode==3.)col=floor(col*5.+.5)/5.;
         float fade=smoothstep(.06,.27,age)*(1.-smoothstep(.79,.98,age));
         gl_FragColor=vec4(col,fade*min(1.,opacity));
-        #include <colorspace_fragment>
       }`
   })
   const seal=new T.Mesh(geo,mat)

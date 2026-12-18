@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 
 // Store the next slab in G. The two samples along Z then share a single
@@ -54,9 +57,9 @@ export function contactVolume(group,r,events,atlas){
     uniform vec2 wind;
     uniform float phase,curl;
   `
-  const shader=new T.ShaderMaterial({
+  const shader=fxMaterial({
     transparent:true,depthWrite:false,uniforms,
-    vertexShader:base+`
+    vertex:base+`
       attribute vec4 eventAt,pulse;
       void main(){
         float age=(phase-eventAt.w)/pulse.w;
@@ -144,7 +147,6 @@ export function contactVolume(group,r,events,atlas){
         vec3 col=total/max(.0001,1.-trans);
         ${r.style==='toon'?'col=floor(col*5.+.45)/5.;':''}
         gl_FragColor=vec4(col,opacity*${r.style==='natural'?'.59':cat?'.92':'.82'});
-        #include <colorspace_fragment>
       }`
   })
   const volume=new T.Mesh(geo,shader)
@@ -165,10 +167,8 @@ export function contactVolume(group,r,events,atlas){
 // wake with the same drag law so trails keep their shape when seeking.
 function ejecta(group,r,events,uniforms,lod,cat){
   const n=Math.max(9,Math.round((cat?196:74)*Math.sqrt(r.density??1)*(r.quality==='eco'?.49:1)))
-  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2,[18,13,9,5][lod],1))
   const starts=[],params=[],random=[]
-  let seed=r.seed>>>0
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const rand=lcg(r.seed)
   for(const {point,at,power,ground} of events){
     const count=Math.ceil(n*(.43+.4*power))
     for(let i=0;i<count;i++){
@@ -177,13 +177,11 @@ function ejecta(group,r,events,uniforms,lod,cat){
       random.push(rand(),rand(),rand(),rand())
     }
   }
-  for(const [name,array] of [['eventAt',starts],['pulse',params],['scatter',random]])
-    geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(array),4))
-  geo.instanceCount=starts.length/4
-  const shader=new T.ShaderMaterial({
+  const geo=instancedPlane({segX:[18,13,9,5][lod],segY:1,count:starts.length/4,attributes:{eventAt:[starts,4],pulse:[params,4],scatter:[random,4]}})
+  const shader=fxMaterial({
     uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
     blending:T.AdditiveBlending,
-    vertexShader:`
+    vertex:`
       attribute vec4 eventAt,pulse,scatter;
       uniform float phase,curl;
       uniform vec2 wind;
@@ -219,7 +217,7 @@ function ejecta(group,r,events,uniforms,lod,cat){
         traceData=vec4(position.y,uv.x,scatter.w,envelope);
         gl_Position=projectionMatrix*mv;
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 mid,tip;
       varying vec4 traceData;
       void main(){
@@ -231,7 +229,6 @@ function ejecta(group,r,events,uniforms,lod,cat){
         float alpha=core*traceData.w*(1.-smoothstep(.0,.97,s));
         vec3 col=mix(mid,tip,smoothstep(.19,.89,traceData.z+.28*centre)*(1.-s));
         gl_FragColor=vec4(col*(.98+1.58*centre),alpha);
-        #include <colorspace_fragment>
       }`
   })
   const mesh=new T.Mesh(geo,shader)

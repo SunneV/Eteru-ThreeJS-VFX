@@ -1,4 +1,4 @@
-import {spirit} from '../spirit/index.js'
+import {spirit} from '../../shared/spirit.js'
 
 // Broad painted ribbons have companion contours and emit individual droplets.
 // The hooks at wave crests are progressively smaller logarithmic curls.
@@ -199,5 +199,5 @@ export function breath(group,r){
     default:return false
     }
     return true
-  })
+  },{water:true})
 }

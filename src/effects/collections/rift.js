@@ -1,3 +1,5 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import {threshold} from './threshold.js'
 import * as T from 'three'
 import {realmShader} from '../../shared/realm.js'
@@ -23,12 +25,6 @@ export function rift(group,r){
     uniform vec3 base,accent,shine;
     uniform vec2 wind;
     const float pi=3.14159265;
-    float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
-    float noise(vec2 p){
-      vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-    }
-    mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
     float axis(float h){
       return (.12*sin(4.5*h+t*.72)+.23*(noise(vec2(h*3.1,t*.26+seed))-.5)+.095*(noise(vec2(h*14.,seed))-.5))*amp
         +.013*wind.x*h*h;
@@ -43,8 +39,9 @@ export function rift(group,r){
     }
   `
   function mesh(geo,vs,fs,order,blend=T.NormalBlending){
-    const material=new T.ShaderMaterial({uniforms:m,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      vertexShader:shared+vs,fragmentShader:shared+fs.replace(/END_COLOR/g,'\n#include <colorspace_fragment>\n'),blending:blend})
+    const material=fxMaterial({uniforms:m,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+      chunks:['hash21_b','noise2d','rot'],
+      vertex:shared+vs,fragment:shared+fs.replace(/END_COLOR/g,''),blending:blend})
     const part=new T.Mesh(geo,material)
     part.renderOrder=order;part.frustumCulled=false;root.add(part)
     return part
@@ -149,8 +146,7 @@ export function rift(group,r){
       if(styl==1.)c=mix(c,vec3(dot(c,vec3(.22,.62,.16))),.26)*.72;
       gl_FragColor=vec4(c,clamp(alpha*smoothstep(0.,.26,wake),0.,1.)); END_COLOR
     }`,5)
-  let rand=r.seed??r.id
-  const rnd=()=>((rand=Math.imul(rand,1664525)+1013904223>>>0)/4294967296)
+  const rnd=lcg(r.seed??r.id)
   m.atlas=u(voxelNoise(rnd))
   // Folds peel forwards and curl through Z. Each pair starts exactly on
   // the SDF boundary used above. Different points along a fold have

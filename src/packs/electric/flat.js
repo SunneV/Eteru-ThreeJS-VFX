@@ -1,3 +1,4 @@
+import {lcg} from '../../core/rng.js'
 import {circuit} from './circuit.js'
 const {cos,sin,PI,min,max,floor}=Math,tau=2*PI
 const clip=t=>Math.max(0,Math.min(1,t))
@@ -10,8 +11,7 @@ export function drawElectric(ctx,r,t,wx=0,wz=0){
   const level=r.lod|0,detail=[1,.72,.51,.28][level]
   const z=k===13||k===17?.49:.19
   const y0=k===13||k===17?1.57:0
-  let seed=((r.seed??r.id)+floor(p*r.duration*10))>>>0
-  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>0)/4294967296
+  const rnd=lcg((r.seed??r.id)+floor(p*r.duration*10))
   const power=(r.voltage??1)*ctx.globalAlpha
   ctx.globalCompositeOperation='lighter'
   function glow(x,y,radius,alpha){

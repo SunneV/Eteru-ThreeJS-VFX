@@ -1,22 +1,23 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 
 // A projected wake lies below the relief. The emitter owns the pressure front,
 // the source position and the splinter cone, including during backwards seeks.
 export function wake(group,uni){
   Object.assign(uni,{age:{value:-1},strength:{value:0},radius:{value:1},grain:{value:0}})
-  const mat=new T.ShaderMaterial({
+  const mat=fxMaterial({
     uniforms:uni,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,
-    vertexShader:`
+    fragmentChunks:['hash21_sin'],
+    vertex:`
       varying vec2 ground;
       void main(){
         ground=position.xy;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x,.078,position.y,1.);
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 spark,low,gold,shine;
       uniform float now,phase,age,strength,life,radius,grain;
       varying vec2 ground;
-      float hash(vec2 p){return fract(sin(dot(p,vec2(13.71,79.7)))*4356.72);}
       float dust(vec2 p){
         vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
@@ -39,7 +40,6 @@ export function wake(group,uni){
         col+=pressure*(gold*(1.22*roll+rays)+shine*edge);
         float alpha=shade+.28*bounce+pressure*(roll+edge+rays);
         gl_FragColor=vec4(col,life*min(.92,alpha)*(1.-smoothstep(4.8,6.,length(ground))));
-        #include <colorspace_fragment>
       }`
   })
   const floor=new T.Mesh(new T.PlaneGeometry(12,12),mat)

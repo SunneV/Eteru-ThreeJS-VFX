@@ -1,12 +1,11 @@
 import {MathUtils} from 'three'
-import {firstHit,secondHit} from './catalog.js'
 
 const {sin,cos,min,max,exp,PI}=Math
 const TAU=2*PI
 const ease=MathUtils.smoothstep
 const ramp=(t,a,b)=>min(1,max(0,(t-a)/(b-a)))
 const gate=(t,a,b,c,d)=>ease(t,a,b)*(1-ease(t,c,d))
-export function animate(u,r,t,wx,wz){
+export function animate(u,r,t,wx,wz,{firstHit=7.29,secondHit=7.85}={}){
   const k=r.variant,p=r.loop?(t/r.duration)%1:min(1,t/r.duration)
   const sec=p*r.duration,b=k===0?p*TAU*3:r.loop?p*TAU*(k===2?2:1):sec*1.76
   const hit=k===0?firstHit:k===3?2.09:k===5?.24:100

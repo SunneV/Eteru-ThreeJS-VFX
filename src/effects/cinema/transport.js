@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane,seededArray} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {contacts} from '../../engine/events/index.js'
 import {contactVolume,voxelNoise} from '../collections/spatial.js'
@@ -15,10 +18,7 @@ const fields={
   ritual:[.94,.83,2.61,6.1,.96],duel:[.83,-.56,2.62,4.1,.82],babylon:[-.52,.46,3.45,5.9,.95],
   dust:[.18,.34,1.35,1.35,.61]
 }
-function dice(seed){
-  let x=seed|0
-  return ()=>((x=Math.imul(x,1664525)+1013904223>>>0)>>>0)/4294967296
-}
+const dice=lcg
 const prefix=/* glsl */`
   uniform vec3 lowTint,tint,hot;
   uniform float seconds,phase,swirl,age,strike,weight,style,soil;
@@ -94,7 +94,6 @@ const paint=prefix+/* glsl */`
     c=mix(c,lowTint,.47*power.y);
     float alpha=(shape+.41*glint)*power.x*style;
     gl_FragColor=vec4(c*1.27,min(1.,alpha));
-    #include <colorspace_fragment>
   }`
 export function transport(node,r){
   const field=fields[r.kind],soil=r.kind==='dust'
@@ -105,18 +104,16 @@ export function transport(node,r){
     .map(h=>({point:h.point||[0,h.type==='blast'?1.68:.14,0],at:h.at,power:h.power*.86,ground:h.type!=='blast'}))
   const volume=impacts.length&&r.lod===0&&!soil?contactVolume(node,r,impacts,voxelNoise(rand)):null
   const count=Math.max(16,Math.round((r.density??1)*(soil?560:498)*(r.style==='natural'?.76:1)))
-  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
-  geo.setAttribute('pick',new T.InstancedBufferAttribute(Float32Array.from({length:count*4},rand),4))
-  geo.instanceCount=count
+  const geo=instancedPlane({count,attributes:{pick:[seededArray(count,4,rand),4]}})
   const u=value=>({value}),c=r.colors.map(hex=>u(new T.Color(hex)))
   const uniforms={
     seconds:u(0),phase:u(0),age:u(-1),strike:u(0),weight:u(0),swirl:u(r.turbulence??1),
     lowTint:c[0],tint:c[1],hot:c[2],thrust:u(new T.Vector2()),breeze:u(new T.Vector2()),
     style:u(r.style==='natural'?.69:1),flow:u(new T.Vector4(...field)),soil:u(+soil)
   }
-  const mesh=new T.Mesh(geo,new T.ShaderMaterial({
+  const mesh=new T.Mesh(geo,fxMaterial({
     uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
-    vertexShader:particle,fragmentShader:paint
+    vertex:particle,fragment:paint
   }))
   mesh.renderOrder=8;mesh.name='Drift · secondary transport';mesh.frustumCulled=false;node.add(mesh)
   const ramp=T.MathUtils.smoothstep

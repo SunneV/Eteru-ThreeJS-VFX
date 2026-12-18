@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 import {generate,hash} from './score.js'
 
 const common=`
@@ -6,21 +7,6 @@ const common=`
   uniform vec3 hot,cold,light,center;
   uniform vec2 air;
   const float TAU=6.28318530718;
-  float sat(float x){return clamp(x,0.,1.);}
-  mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
-  float hash(vec2 p){
-    vec3 k=fract(vec3(p.xyx)*vec3(.1131,.1013,.0973));
-    k+=dot(k,k.yzx+17.71);
-    return fract((k.x+k.y)*k.z);
-  }
-  float noise(vec2 p){
-    vec2 i=floor(p),f=fract(p);
-    f=f*f*(3.-2.*f);
-    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-  }
-  float fbm(vec2 p){
-    return .57*noise(p)+.29*noise(p*2.08+17.28)+.14*noise(p*4.77);
-  }
   vec3 tone(float index){
     return index<.5?cold:index<1.5?hot:light;
   }
@@ -130,7 +116,6 @@ function ribbons(add,s,lod){
       float intensity=mix(.87,.64,smoothstep(hit,wave,phase));
       float alpha=sat(finish(mat+.72*shine))*opacity*intensity;
       gl_FragColor=vec4(rgb,alpha);
-      #include <colorspace_fragment>
     }`,4)
   // Fine mist peels away from the ribbons in wind. Every droplet keeps its
   // curve parameter, so a lower density never spawns in front of the head.
@@ -202,7 +187,6 @@ function fracture(add){
       float f=w+1.16*w2+fissure+reflection+lightPool;
       vec3 tint=mix(cold,hot,smoothstep(-1.,1.,q.x+sin(3.*a+seconds)));
       gl_FragColor=vec4(tint*(.64+n)+light*(w+.7*fissure+.32*w2),finish(sat(f)));
-      #include <colorspace_fragment>
     }`,1)
 }
 
@@ -431,7 +415,6 @@ function spray(add,s,lod){
         col+=light*exp(-r*19.)*2.;
       }
       gl_FragColor=vec4(col,finish(k));
-      #include <colorspace_fragment>
     }`,6)
 }
 
@@ -464,7 +447,6 @@ function gravity(add){
       vec3 rgb=mix(surface,tint*(.11+bands*.79)*(.45+.72*swirl)+tint*lens*1.54,strength);
       rgb+=light*rim*(1.15+.81*sin(a*3.+seconds));
       gl_FragColor=vec4(rgb,1.-smoothstep(.535,.87,r));
-      #include <colorspace_fragment>
     }`,7,T.NormalBlending)
 }
 
@@ -479,7 +461,8 @@ export function conflux(group,r){
     look:u(({cinematic:0,natural:1,stylized:2,toon:3})[r.style]??0),recipe:u(r.sourceMotion),reaction:u(r.reaction)
   }
   function add(name,geometry,vertex,fragment,order,blending=T.AdditiveBlending,depthWrite=false){
-    const material=new T.ShaderMaterial({uniforms,vertexShader:common+vertex,fragmentShader:common+fragment,
+    const material=fxMaterial({uniforms,chunks:['sat','rot','hash21_g','noise2d','fbm3'],
+      vertex:common+vertex,fragment:common+fragment,
       transparent:true,blending,depthWrite,side:T.DoubleSide,forceSinglePass:true})
     const mesh=new T.Mesh(geometry,material)
     mesh.name=name;mesh.renderOrder=order;mesh.frustumCulled=false

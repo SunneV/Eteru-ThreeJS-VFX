@@ -2,6 +2,7 @@ import {impactSite,ejecta} from './ejecta.js'
 import {innerSkin,lanceVertex,lanceFragment,casingVertex,casingFragment} from './lanes.js'
 import * as T from 'three'
 import {point,patches} from './surfaces.js'
+import {fxMaterial} from '../../core/material.js'
 
 function shell(shape,lod){
   const count=patches[shape],mesh=new T.BufferGeometry(),pos=[],uv=[],cells=[],idx=[]
@@ -32,9 +33,6 @@ uniform vec2 flow,target;
 varying vec3 P;
 varying vec2 tile;
 varying float groupID;
-float sat(float v){return clamp(v,0.,1.);}
-float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-mat2 rot(float v){return mat2(cos(v),sin(v),-sin(v),cos(v));}
 `
 const design=[
   'float plate=0.36*edge+.57*cellLight;float trim=smoothstep(.64,.79,cellLight)*.16;',
@@ -74,8 +72,8 @@ export function bastion(group,r){
   const {p:site,n:axis}=impactSite(surface,r)
   uniforms.site=u(site);uniforms.surfaceNormal=u(axis);uniforms.reach=u(r.shockRadius??1)
   function add(geo,vs,fs,order){
-    const material=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      blending:T.AdditiveBlending,vertexShader:shared+vs,fragmentShader:shared+fs})
+    const material=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+      blending:T.AdditiveBlending,chunks:['sat','hash21_a','rot'],vertex:shared+vs,fragment:shared+fs})
     const mesh=new T.Mesh(geo,material)
     mesh.userData.pickShield=order===4;mesh.frustumCulled=false;mesh.renderOrder=order;group.add(mesh)
     return mesh
@@ -175,7 +173,6 @@ export function bastion(group,r){
       rgb*=1.-.52*damage*exp(-radius*1.7);
       float glass=${[3,4,5,9,10,12,16,17,26,34,35].includes(form)?'.82':'1.'};
       gl_FragColor=vec4(rgb,sat(bright*.73)*shine*visibility*(gl_FrontFacing?.93:.72)*glass);
-      #include <colorspace_fragment>
     }`,4)
   skin.name='Rigid contact surface'
   const round=[3,4,5,13,16,19,25,29,31,34,36].includes(form)
@@ -273,7 +270,6 @@ export function bastion(group,r){
         opacity*=.88;
       }
       gl_FragColor=vec4(color,opacity);
-      #include <colorspace_fragment>
     }`,5)
   return (t,wx=0,wz=0)=>{
     const phase=impact||r.shieldMode==='powered'?(t/duration)%1:Math.min(1,t/duration)

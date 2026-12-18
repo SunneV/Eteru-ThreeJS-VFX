@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {buildGeometry} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {contactVolume,voxelNoise} from './spatial.js'
 import {playBlade} from './catalog.js'
@@ -10,8 +13,7 @@ export function blade(group,r){
   const mode=['natural','cinematic','stylized','toon'].indexOf(r.style)
   const real=mode===0,film=mode===1,paint=mode===2,ink=mode===3
   const {sin,cos,hypot,sqrt,max,min,pow,imul,PI}=Math,tau=2*PI
-  let seed=(r.seed??r.id??0)>>>0
-  const rnd=()=>((seed=imul(1664525,seed)+1013904223>>>0)/4294967296)
+  const rnd=lcg(r.seed??r.id??0)
   const random=(a,b)=>a+(b-a)*rnd()
   const color=r.colors.map(c=>new T.Color(c))
   const length=r.duration||2,turb=r.turbulence??1
@@ -28,27 +30,20 @@ export function blade(group,r){
     uniform float clock,tempo,blast,mode,arcFlash,eclipse,variant;
     uniform vec2 breeze;
     const float tau=6.28318530718;
-    float sat(float a){return clamp(a,0.,1.);}
     float sq(float x){return x*x;}
-    float hash(vec2 p){
-      vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
-      v+=dot(v,v.yzx+23.17);return fract((v.x+v.z)*v.y);
-    }
     float grain(vec2 p){
       vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
     }
     float fb(vec2 p){return .54*grain(p)+.28*grain(p*2.08+3.)+.18*grain(p*4.3);}
-    mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
     float gate(){return smoothstep(0.,.017,clock)*(1.-smoothstep(.88,1.,clock));}
   `
   const draw=(name,attrs,index,order,vertex,frag,opts={})=>{
     if(!index.length)return
-    const g=new T.BufferGeometry()
-    for(const [key,[a,n]] of Object.entries(attrs))g.setAttribute(key,new T.Float32BufferAttribute(a,n))
-    g.setIndex(index)
-    const m=new T.ShaderMaterial({uniforms:presets,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      vertexShader:common+vertex,fragmentShader:common+frag.replace(/END/g,'\n#include <colorspace_fragment>\n'),...opts})
+    const g=buildGeometry(attrs,index)
+    const m=fxMaterial({uniforms:presets,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+      chunks:['sat','hash21_f','rot'],
+      vertex:common+vertex,fragment:common+frag.replace(/END/g,''),...opts})
     const part=new T.Mesh(g,m)
     part.name=name;part.renderOrder=order;part.frustumCulled=false;group.add(part)
   }

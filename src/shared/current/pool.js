@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 
 // In addition to wavefronts emitted at the two contacts, a projected
 // interference pattern follows both the wind and the advancing water.
@@ -79,19 +80,19 @@ export const pool=[
 // Small optional pass for earlier effects that already supply their own
 // water geometry and droplets. The film stays attached to the local pool.
 export function wetLens(group,r){
-  if(r.mod||!['splash','ripple','fountain','wave','waterfall'].includes(r.kind)||r.lod>1)return ()=>{}
+  if(r.mod||r.lod>1)return ()=>{}
   const colors=r.colors.map(c=>new T.Color(c))
   const u={life:{value:1},clock:{value:0},gust:{value:new T.Vector2()},sea:{value:colors[1]},white:{value:colors[2]}}
-  const shader=new T.ShaderMaterial({
+  const shader=fxMaterial({
     uniforms:u,transparent:true,side:T.DoubleSide,forceSinglePass:true,
     depthWrite:false,blending:T.AdditiveBlending,
-    vertexShader:`
+    vertex:`
       varying vec2 ground;
       void main(){
         ground=position.xy*4.22;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(ground.x,.089,ground.y,1.);
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 sea,white;
       uniform float life,clock;
       uniform vec2 gust;
@@ -105,7 +106,6 @@ export function wetLens(group,r){
         float edge=1.-smoothstep(1.27,4.14,r+.19*sin(p.x*3.+clock));
         float weight=(m*.16+b*.07+pow(max(m,b),4.)*.073)*edge;
         gl_FragColor=vec4(mix(sea,white,.72),life*weight);
-        #include <colorspace_fragment>
       }`
   })
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),shader)

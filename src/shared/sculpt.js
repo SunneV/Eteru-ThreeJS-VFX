@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../core/material.js'
 
 // Surface detail is sampled in object space so dents and veins turn with the body.
 const noise=`
@@ -22,10 +23,10 @@ export function sculpt(root,r){
   function material(type){
     if(finishes.has(type))return finishes.get(type)
     const glow=type==='glow',shadow=type==='shadow',plane=glow||shadow
-    const mat=new T.ShaderMaterial({
+    const mat=fxMaterial({
       uniforms:state,transparent:true,side:T.DoubleSide,forceSinglePass:true,
       depthWrite:!plane,blending:glow?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:`
+      vertex:`
       varying vec3 pos,norm,eye;
       void main(){
         vec3 n=normal;
@@ -39,7 +40,7 @@ export function sculpt(root,r){
         pos=position;norm=normalMatrix*n;eye=-v.xyz;
         gl_Position=projectionMatrix*v;
       }`,
-      fragmentShader:`
+      fragment:`
       varying vec3 pos,norm,eye;
       uniform float time,fade,grain,salt;
       uniform vec3 low,mid,hot;
@@ -82,7 +83,6 @@ export function sculpt(root,r){
         `}
         if(a<.003)discard;
         gl_FragColor=vec4(col,a);
-        #include <colorspace_fragment>
       }`
     })
     finishes.set(type,mat)

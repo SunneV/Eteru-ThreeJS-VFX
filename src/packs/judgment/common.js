@@ -1,3 +1,5 @@
+import {sat,hash21_a} from '../../core/glsl/index.js'
+
 export const shared=`
 uniform vec3 ink,amber,white;
 uniform vec2 wind;
@@ -6,13 +8,9 @@ uniform float zt,p,school,form,orderNo,H,spin,charge,seal,thrust,flight,age,echo
 uniform vec3 curve;
 const float PI=3.14159265359,TAU=6.28318530718;
 vec2 unit(float a){return vec2(cos(a),sin(a));}
-float sat(float x){return clamp(x,0.,1.);}
+${sat}
 float sq(float a){return a*a;}
-float hash(vec2 p){
-  vec3 q=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-  q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
+${hash21_a}
 float noise2(vec2 a){
   vec2 i=floor(a),f=fract(a); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);

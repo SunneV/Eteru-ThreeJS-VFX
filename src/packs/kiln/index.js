@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {field,ground,sparks} from './burn.js'
+import {field,ground,sparks} from '../../shared/kiln/burn.js'
 import {glass,halo,flares,dust} from './glass.js'
-import {hearth} from './hearth.js'
-import {fuel} from './fuel.js'
+import {hearth} from '../../shared/kiln/hearth.js'
+import {fuel} from '../../shared/kiln/fuel.js'
 export {hearth}
 
 const smooth=T.MathUtils.smoothstep

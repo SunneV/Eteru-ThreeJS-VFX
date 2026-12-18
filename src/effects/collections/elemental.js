@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {pushGridQuad} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {coreField} from './cores.js'
 import {sampleVolume,voxelNoise} from './spatial.js'
@@ -21,8 +24,7 @@ export function elemental(group,r){
   const stretch=[1,.78,1.16,.94,.92,1.07,1.08,.94,.84,1.11][v]
   const lift=[1,.83,1.07,.94,1.22,.61,1.1,.98,.91,1.07][v]
   const twist=[1,-1,.86,-1.24,.8,1.04,-.9,1.42,-.8,1.1][v]
-  let seed=((r.seed||r.id)^Math.imul(variant+7,1799228463))>>>0
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const rand=lcg((r.seed||r.id)^Math.imul(variant+7,1799228463))
   const noise=voxelNoise(rand)
   const u=value=>({value})
   const uniforms={
@@ -41,7 +43,6 @@ export function elemental(group,r){
     varying vec3 world,rayStart,rayEnd,streamNormal;
     varying vec4 info;
     const float tau=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
     float bell(float x){return sat(4.*x*(1.-x));}
     float N(vec2 uv) {
       vec2 f=fract(uv);
@@ -78,7 +79,7 @@ export function elemental(group,r){
     for(let i=0;i<=ny;i++)for(let j=0;j<=nx;j++){
       pos.push(j/nx,i/ny,0)
       const k=i*(nx+1)+j
-      if(j<nx&&i<ny)index.push(k,k+1,k+nx+1,k+nx+1,k+1,k+nx+2)
+      if(j<nx&&i<ny)pushGridQuad(index,k,k+1,k+nx+1,k+nx+2)
     }
     geo.setIndex(index);geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
     const A=new Float32Array(count*4),B=new Float32Array(count*4)
@@ -88,9 +89,10 @@ export function elemental(group,r){
     geo.setAttribute('attrA',new T.InstancedBufferAttribute(A,4))
     geo.setAttribute('attrB',new T.InstancedBufferAttribute(B,4))
     geo.instanceCount=count
-    const mat=new T.ShaderMaterial({
-      name:'Elemental · '+name,uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,
-      vertexShader:header+model+`
+    const mat=fxMaterial({
+      name:'Elemental · '+name,uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,forceSinglePass:true,
+      chunks:['sat'],
+      vertex:header+model+`
         attribute vec4 attrA,attrB;
         void main(){
           float a=attrA.x,b=attrA.y,c=attrA.z,d=attrA.w,e=attrB.x,f=attrB.y;
@@ -107,7 +109,7 @@ export function elemental(group,r){
           mv.xy+=mat2(dir.y,-dir.x,dir.x,dir.y)*(q*size)*length(modelViewMatrix[0].xyz);
           gl_Position=projectionMatrix*mv;
         }`,
-      fragmentShader:header+`
+      fragment:header+`
         vec3 facet(vec3 rip){
           vec3 n=cross(dFdx(world),dFdy(world));
           return normalize(n*inversesqrt(max(dot(n,n),1.e-18))+rip+vec3(.00001));
@@ -124,10 +126,8 @@ export function elemental(group,r){
           alpha*=life;
           if(alpha<.006)discard;
           gl_FragColor=vec4(max(vec3(0.),col),sat(alpha));
-          #include <colorspace_fragment>
         }`
     })
-    mat.forceSinglePass=true
     const mesh=new T.Mesh(geo,mat)
     mesh.frustumCulled=false;mesh.renderOrder=order;mesh.name='Elemental · '+name
     group.add(mesh)

@@ -1,3 +1,5 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 
 // A cut jewel with a rotating gold setting. The two sides of the fan
@@ -17,12 +19,6 @@ export function royalPrism(group,r){
     const float TAU=6.28318530718;
     const vec3 ice=vec3(.21,.89,1.);
     const vec3 gold=vec3(1.,.51,.115);
-    float sat(float a){return clamp(a,0.,1.);}
-    float hash(vec2 p){
-      vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-      a+=dot(a,a.yzx+33.33);
-      return fract((a.x+a.y)*a.z);
-    }
     float cloud(vec2 p){
       vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
       return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
@@ -41,9 +37,9 @@ export function royalPrism(group,r){
     }
   `
   function draw(name,g,v,f,order,solid=false){
-    const material=new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
-      depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,
-      vertexShader:base+v,fragmentShader:base+f.replace('FINAL','\n#include <colorspace_fragment>\n')})
+    const material=fxMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
+      depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,chunks:['sat','hash21_a'],
+      vertex:base+v,fragment:base+f.replace('FINAL','')})
     const mesh=new T.Mesh(g,material)
     mesh.name='Royal prism / '+name;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
     return mesh
@@ -435,8 +431,7 @@ export function royalPrism(group,r){
   `,4)
   const amount=Math.max(54,Math.round((r.density??1)*[1250,919,566,324][lod]))
   const dust=grid(amount)
-  let seed=r.seed??2733
-  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const rng=lcg(r.seed??2733)
   dust.setAttribute('particle',new T.InstancedBufferAttribute(Float32Array.from({length:4*amount},rng),4))
   draw('Prismatic dust',dust,fan+`
     attribute vec4 particle;

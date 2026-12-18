@@ -1,14 +1,16 @@
 import * as T from 'three'
 import {wallCenter} from './plan.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 
 // This is a separate structural rail. Its SDF is evaluated on two planes
 // separated along the shield normal. The collision chart never changes.
 export function armature(group,uniforms,square,material){
-  const geom=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
-  geom.instanceCount=2
-  const shell=new T.Mesh(geom,new T.ShaderMaterial({
+  const geom=instancedPlane({count:2})
+  const shell=new T.Mesh(geom,fxMaterial({
     uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,
-    vertexShader:`
+    fragmentChunks:['sat'],
+    vertex:`
       varying vec2 uv0;
       varying float front;
       void main(){
@@ -18,12 +20,11 @@ export function armature(group,uniforms,square,material){
         p+=vec3(.8*uv0.x,uv0.y,.6*uv0.x)+vec3(-.6,.0,.8)*mix(-.22,.14,front);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
-    fragmentShader:`
+    fragment:`
       varying vec2 uv0;
       varying float front;
       uniform float tick,base,flare;
       uniform vec3 tint,white;
-      float sat(float x){return clamp(x,0.,1.);}
       float stroke(float x,float w){
         float aa=max(.002,.67*fwidth(x));
         return min(1.,w*1.7/aa)*(1.-smoothstep(max(.0,w-aa),w+aa,abs(x)));
@@ -58,7 +59,6 @@ export function armature(group,uniforms,square,material){
         vec3 hot=mix(tint,white,.48);
         vec3 col=cold*(.42+.67*border+.56*sparkEdge)+hot*(.46*label+.53*fire+.76*flare);
         gl_FragColor=vec4(col,opacity*on);
-        #include <colorspace_fragment>
       }`
   }))
   shell.name='Pressure rail'

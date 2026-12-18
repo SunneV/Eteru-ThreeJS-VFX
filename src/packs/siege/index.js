@@ -1,4 +1,6 @@
-import {ejecta} from '../bastion/ejecta.js'
+import {ejecta} from '../../shared/ejecta.js'
+import {fxMaterial} from '../../core/material.js'
+import {sat,hash11_siege,rot} from '../../core/glsl/index.js'
 import {collarVertex,collarFragment,guardVertex,guardFragment} from './coils.js'
 import * as T from 'three'
 import {score,names} from './score.js'
@@ -22,9 +24,9 @@ export function siege(group,r){
       rows.forEach((v,j)=>data.set(v.slice(i*4,i*4+4),j*4))
       geo.setAttribute('a'+i,new T.InstancedBufferAttribute(data,4))
     }
-    const mat=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
-      blending:additive?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:shared+vertex+vs,fragmentShader:shared+fragment+fs})
+    const mat=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+      blending:additive?T.AdditiveBlending:T.NormalBlending,colorspace:false,
+      vertex:shared+vertex+vs,fragment:shared+fragment+fs})
     const mesh=new T.Mesh(geo,mat)
     mesh.name=name;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
   }
@@ -111,13 +113,9 @@ uniform vec3 tint,dark,bright;
 varying vec2 tile;
 varying vec4 data,extra;
 const float TAU=6.28318530718;
-float sat(float v){return clamp(v,0.,1.);}
-float hash(float n){
-  vec3 v=fract((n+.003*seed)*vec3(.1031,.1030,.0973));
-  v+=dot(v,v.zxy+31.7);
-  return fract((v.x+v.y)*v.z);
-}
-mat2 rot(float v){return mat2(cos(v),sin(v),-sin(v),cos(v));}
+${sat}
+${hash11_siege}
+${rot}
 float peak(float d,float s){return exp(-abs(d)*s);}
 `
 const vertex=`

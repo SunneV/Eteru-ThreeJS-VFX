@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 
 // Tileable 3D fractal field. Two channels store signed billows and ridged
@@ -6,14 +9,11 @@ let volumeBytes
 function turbulenceTexture(){
   const n=96, count=n*n*n
   if(!volumeBytes){
-    let state=4718593
+    const next=lcg(4718593)
     const density=new Float32Array(count), ridge=new Float32Array(count)
     for(let d=4,amp=1.16;d<=64;d*=2,amp*=.57){
       const samples=new Float32Array(d**3)
-      for(let i=0;i<samples.length;i++){
-        state=(Math.imul(state,1664525)+1013904223)>>>0
-        samples[i]=state/4294967296-.5
-      }
+      for(let i=0;i<samples.length;i++)samples[i]=next()-.5
       const offsets=Array.from({length:n},(_,i)=>{
         const x=i*d/n,l=Math.floor(x),a=x-l
         return [l,(l+1)%d,a*a*(3-2*a)]
@@ -61,17 +61,16 @@ export function inferno(group,s){
   const fire=!!s.fireVortex, magic=!fire&&!s.plainVortex
   const lod=s.lod??0,eco=lod>=2||s.quality==='eco',hero=lod===0&&!eco
   const dust=!!s.dustVortex,petals=!!s.petalVortex
-  let seed=s.seed>>>0
-  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const rnd=lcg(s.seed)
   const v=value=>({value})
   const u={clock:v(0),phase:v(rnd()*53),chaos:v(s.turbulence??1),breeze:v(new T.Vector2()),weight:v(s.density??1),
     shadowHue:v(new T.Color(s.colors[0])),brightHue:v(new T.Color(s.colors[1])),coreHue:v(new T.Color(s.colors[2])),
     flowTex:v(turbulenceTexture()),burn:v(fire?1:magic?.63:water?.06:.0),
     funnel:v(down?1.54:5.94),quality:v(s.lod===3?19:s.lod===2?27:s.lod===1?40:s.quality==='eco'?36:s.quality==='ultra'?82:58)}
   function part(geometry,vert,frag,order,options={}){
-    const material=new T.ShaderMaterial({
+    const material=fxMaterial({
       uniforms:u,transparent:true,depthWrite:false,forceSinglePass:true,
-      vertexShader:flowField+vert,fragmentShader:flowField+frag.replace(/END_COLOR/g,'\n#include <colorspace_fragment>\n'),
+      vertex:flowField+vert,fragment:flowField+frag.replace(/END_COLOR/g,''),
       ...options})
     const m=new T.Mesh(geometry,material)
     m.frustumCulled=false;m.renderOrder=order;group.add(m);return m
@@ -246,10 +245,9 @@ export function inferno(group,s){
   // Short, wind-stretched trails. Their velocity vectors are analytically
   // projected into camera space instead of aligning every spark vertically.
   const n=Math.max(16,Math.floor((fire?1360:650)*(s.density??1)*(eco?.45:1)))
-  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
   const attrs=new Float32Array(n*4)
   for(let i=0;i<attrs.length;i++)attrs[i]=rnd()
-  geo.setAttribute('seed4',new T.InstancedBufferAttribute(attrs,4));geo.instanceCount=n
+  const geo=instancedPlane({count:n,attributes:{seed4:[attrs,4]}})
   part(geo,`
     attribute vec4 seed4;
     varying vec2 vUV;

@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {voxelNoise} from './spatial.js'
 
@@ -21,8 +24,7 @@ export function plumes(group,r){
   const stepCount=eco?.68:1
   const detail=[1,.8,.58,.41][r.lod]??1
   const density=Math.min(2.4,Math.max(.15,r.density??1))
-  let seed=((r.seed??r.id)^Math.imul(index+99,0x56135a7))>>>0
-  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+  const random=lcg((r.seed??r.id)^Math.imul(index+99,0x56135a7))
   // Two neighbouring z-planes in one fetch. This texture also drives the
   // surface cracks and the changing extent of the ash cap.
   const tex=voxelNoise(random)
@@ -38,7 +40,6 @@ export function plumes(group,r){
     varying vec4 flow,props;
     varying vec2 uv0;
     const float tau=6.28318530718;
-    float sat(float x){return clamp(x,0.,1.);}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
     mat2 rotate2(float a){vec2 s=polar(a);return mat2(s.x,s.y,-s.y,s.x);}
     float pulse(float u){return (.79+.13*cos(u*9.4)+.04*sin(u*22.3)+.09*sin(u*4.74));}
@@ -74,20 +75,17 @@ export function plumes(group,r){
   function draw(name,count,order,vertex,fragment,{segments=1,add=false,volume=true,solid=false}={}){
     // A flue needs axial subdivisions for its rolled lip and inner wall.
     const widthSegments=solid?Math.max(14,Math.round(detail*36)):1
-    const geometry=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2,widthSegments,segments))
     const num=Math.max(1,Math.round(count))
-    geometry.instanceCount=num
     const seeds=new Float32Array(num*4),samples=new Float32Array(num*4)
     for(let i=0;i<num;i++){
       seeds.set([random(),random(),random(),random()],i*4)
       samples.set([random(),random(),(i+.5)/num,i],i*4)
     }
-    geometry.setAttribute('jitter',new T.InstancedBufferAttribute(seeds,4))
-    geometry.setAttribute('samples',new T.InstancedBufferAttribute(samples,4))
-    const material=new T.ShaderMaterial({
+    const geometry=instancedPlane({segX:widthSegments,segY:segments,count:num,attributes:{jitter:[seeds,4],samples:[samples,4]}})
+    const material=fxMaterial({
       uniforms,transparent:!solid,depthWrite:solid,side:T.DoubleSide,forceSinglePass:true,
-      blending:add?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:shared+`
+      blending:add?T.AdditiveBlending:T.NormalBlending,chunks:['sat'],
+      vertex:shared+`
         attribute vec4 jitter,samples;
         void main(){
           float t=time,age=phase,a=jitter.x,b=jitter.y,c=jitter.z,d=jitter.w;
@@ -110,7 +108,7 @@ export function plumes(group,r){
           mv.xy+=bill*zoom;
           gl_Position=projectionMatrix*mv;
         }`,
-      fragmentShader:shared+(volume?noise:'')+`
+      fragment:shared+(volume?noise:'')+`
         void main(){
           vec2 q=uv0;
           float t=time,s=flow.z,u=flow.y;
@@ -125,7 +123,6 @@ export function plumes(group,r){
             alpha=mix(alpha,floor(alpha*steps+.5)/steps,style*smoothstep(.08,.27,alpha));
           }
           gl_FragColor=vec4(max(vec3(.0),col),alpha);
-          #include <colorspace_fragment>
         }`
     })
     const obj=new T.Mesh(geometry,material)

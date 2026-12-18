@@ -1,3 +1,4 @@
+import {lcg} from '../core/rng.js'
 import {onRoll,displayedCue} from './retime.js'
 import {contacts} from './events/index.js'
 import {poseRate} from './clock.js'
@@ -12,11 +13,8 @@ export function renderFoley(s,sampleRate=24000){
   const n=Math.ceil(duration*sampleRate)
   if(n<=0||n>sampleRate*40)return null
   const left=new Float32Array(n),right=new Float32Array(n)
-  let seed=(s.seed??s.id)>>>0
-  function noise(){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    return seed/2147483648-1
-  }
+  const next=lcg(s.seed??s.id)
+  const noise=()=>next()*2-1
   function puff(start,length,amp,lo,hi,attack,pan=0,tail=5){
     const from=max(0,round(start*sampleRate)),to=min(n,round((start+length)*sampleRate))
     if(from>=to)return

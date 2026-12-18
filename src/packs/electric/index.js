@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 import {field,output,arcVertex,arcFragment} from './arc.js'
 import {cloudVertex,cloudFragment,chargeVertex,chargeFragment,sphereVertex,sphereFragment,fleckVertex,fleckFragment,metalVertex,metalFragment} from './corona.js'
 import {circuit,center} from './circuit.js'
@@ -24,9 +25,9 @@ export function electric(group,r){
     volt:u((r.voltage??1)*(r.style==='natural'?.81:1)),stroke:u(r.width??1),chaos:u(r.turbulence??1),
     breeze:u(new T.Vector2()),endFade:u(1),charge:u(0),deep,mid,tip}
   function draw(name,geometry,vs,fs,order,add=true){
-    const material=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
-      depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:field+vs,fragmentShader:field+output+fs})
+    const material=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
+      depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,colorspace:false,
+      vertex:field+vs,fragment:field+output+fs})
     const mesh=new T.Mesh(geometry,material)
     mesh.name=name;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
     return mesh

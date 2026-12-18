@@ -1,3 +1,6 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
+import {dynamicAttribute} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {gateContact} from '../../engine/events/flames.js'
 import {babylonCatalog} from './catalog.js'
@@ -14,30 +17,24 @@ export function babylon(group,r){
     uniform vec3 ink,ray,star,center;
     uniform vec2 air;
     uniform float t,phase,mode,chaos,strength,level;
-    float sat(float x){return clamp(x,0.,1.);}
-    float hash(vec2 p){
-      vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-      a+=dot(a,a.yzx+33.33);
-      return fract((a.x+a.y)*a.z);
-    }
     float field(vec2 p){
       vec2 i=floor(p),f=fract(p);
       f=f*f*(3.-2.*f);
       return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
                  mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
     }
-    vec2 rotateBy(vec2 p,float a){return mat2(cos(a),sin(a),-sin(a),cos(a))*p;}
   `
   function draw(g,v,f,z,blend=T.AdditiveBlending){
-    const material=new T.ShaderMaterial({uniforms:uni,side:T.DoubleSide,transparent:true,forceSinglePass:true,
-      depthWrite:false,blending:blend,vertexShader:head+v,fragmentShader:head+f.replace('FINAL','\n#include <colorspace_fragment>\n')})
+    const material=fxMaterial({uniforms:uni,side:T.DoubleSide,transparent:true,forceSinglePass:true,
+      depthWrite:false,blending:blend,chunks:['sat','hash21_a','rotateBy'],
+      vertex:head+v,fragment:head+f.replace('FINAL','')})
     const m=new T.Mesh(g,material);m.renderOrder=z;m.frustumCulled=false;group.add(m);return m
   }
   // Masks and stars follow a local basis in 3D. A moving parallax layer shows
   // a different part of the far field as the editor camera orbits the gate.
   const gateGeo=new T.BufferGeometry(),streamGeo=new T.BufferGeometry()
   function dynamic(geo,key,n,size){
-    const a=new T.BufferAttribute(new Float32Array(n*size),size).setUsage(T.DynamicDrawUsage)
+    const a=dynamicAttribute(n,size)
     geo.setAttribute(key,a);return a.array
   }
   const gp=dynamic(gateGeo,'position',72,3),guv=dynamic(gateGeo,'gateInfo',72,4)
@@ -68,9 +65,7 @@ export function babylon(group,r){
         vec3 col=mix(ink,ray,.52+grit*.39)+star*(.58*upper+.49*foam);
         if(mode==3.)f=step(.51,f);
         gl_FragColor=vec4(col*(.91+f),sat(f*p.w*strength)*(1.-smoothstep(.82,1.,d)));
-        #include <colorspace_fragment>
-        return;
-      }
+      }else{
       if(type==1.)d=max(abs(q.x),abs(q.y))+.21*min(abs(q.x),abs(q.y));
       if(type==2.)d=abs(q.x)+abs(q.y);
       if(type==3.)d=length(vec2(q.x,q.y+.12*sin(5.*q.x+t)+.071*sin(14.*q.x-t*2.)));
@@ -113,7 +108,8 @@ export function babylon(group,r){
       col+=ray*fire*1.6+star*line*(1.28+bright*1.44);
       if(mode==2.)col+=ray*.18*(.5+.5*cos(d*51.-6.*t));
       if(mode==1.)col*=.77;
-      gl_FragColor=vec4(col,(1.-smoothstep(.97,1.15,d))*p.w*strength); FINAL
+      gl_FragColor=vec4(col,(1.-smoothstep(.97,1.15,d))*p.w*strength);
+      } FINAL
     }
   `,4,T.NormalBlending)
   // Index once. At the end of each independent path the width pinches to
@@ -181,9 +177,8 @@ export function babylon(group,r){
   `,9)
   const sparks=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
   const count=Math.max(32,Math.round((r.density??1)*(mode===0?635:mode===3?126:342)))
-  let seed=r.seed??r.id
   sparks.instanceCount=count
-  sparks.setAttribute('particle',new T.InstancedBufferAttribute(Float32Array.from({length:4*count},()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)),4))
+  sparks.setAttribute('particle',new T.InstancedBufferAttribute(Float32Array.from({length:4*count},lcg(r.seed??r.id)),4))
   draw(sparks,`
     attribute vec4 particle;
     varying vec4 light;

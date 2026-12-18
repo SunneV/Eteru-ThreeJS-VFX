@@ -1,3 +1,5 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 
 // Each track has its own contact anatomy, stride, orientation, print scale
@@ -6,8 +8,7 @@ export function tracks(group,r) {
   const variant=r.variant??(r.id-2301),form=Math.floor(variant/10),surface=variant%10
   const {sin,cos,hypot,min,max,abs,PI}=Math,tau=PI*2
   const cap=v=>min(1,max(0,v))
-  let seed=r.seed>>>0
-  const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  const rand=lcg(r.seed)
   // Signed union of tapered bones, pads, treads, nails, hoof walls and webs.
   // Cache only the CPU masks, never disposed textures or live scene objects.
   const N=192
@@ -267,17 +268,6 @@ export function tracks(group,r) {
     const float ground=${surface.toFixed(1)};
     const float look=${mode.toFixed(1)};
     const float tau=6.28318530718;
-    float sat(float a){return clamp(a,0.,1.);}
-    mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
-    float hash(vec2 p){
-      vec3 v=fract(p.xyx*vec3(.1031,.103,.0973));
-      v+=dot(v,v.yzx+33.33);
-      return fract((v.x+v.y)*v.z);
-    }
-    float noise(vec2 p){
-      vec2 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);
-      return mix(mix(hash(i),hash(i+vec2(1.,0.)),q.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),q.x),q.y);
-    }
     float field(vec2 p){
       float a=noise(p)*.54+.28*noise(p*2.14);
       return a+${r.lod>=2?'.09':'.13*noise(p*4.9)+.05*noise(p*10.4)'};
@@ -320,8 +310,9 @@ export function tracks(group,r) {
     }
   `
   function mesh(g,vs,fs,order){
-    const material=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,
-      vertexShader:vertex+vs,fragmentShader:shared+fs,forceSinglePass:true})
+    const material=fxMaterial({uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,
+      chunks:['sat','rot','hash21_a','noise2d'],
+      vertex:vertex+vs,fragment:shared+fs,forceSinglePass:true})
     const model=new T.Mesh(g,material)
     model.name='Tracks · '+(order===4?'imprint':'debris')
     model.renderOrder=order;model.frustumCulled=false;group.add(model)
@@ -489,7 +480,6 @@ export function tracks(group,r) {
       alpha*=1.-smoothstep(.25,.68,erosion*(1.16-crag));
       if(alpha<.002)discard;
       gl_FragColor=vec4(grade(col),sat(alpha));
-      #include <colorspace_fragment>
     }
   `,4)
   // Each spark, pebble or splash starts on a sampled contact point. The
@@ -598,7 +588,6 @@ export function tracks(group,r) {
       }
       if(alpha<.002)discard;
       gl_FragColor=vec4(grade(col),sat(alpha));
-      #include <colorspace_fragment>
     }`,8)
   return (time,wx=0,wz=0)=>{
     uniforms.clock.value=time

@@ -1,3 +1,5 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three'
 import {wake} from './response.js'
 export function surfaces(group,r){
@@ -12,14 +14,12 @@ export function surfaces(group,r){
     uniform vec3 low,gold,shine,spark;
     uniform vec2 force;
     uniform float now,age,strength,periodic,phase,life,noise,mode;
-    float sat(float x){return clamp(x,0.,1.);}
-    float hash(float a){return fract(sin(a*137.21+94.27)*6210.53);}
     vec3 tint(float v){return mix(mix(low,gold,smoothstep(.01,.57,v)),shine,smoothstep(.47,1.12,v));}
   `
   function draw(g,v,f,order,add=false){
-    const material=new T.ShaderMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,forceSinglePass:true,
-      depthWrite:order===5,blending:add?T.AdditiveBlending:T.NormalBlending,
-      vertexShader:head+v,fragmentShader:head+f.replace('FINAL','\n#include <colorspace_fragment>\n')})
+    const material=fxMaterial({uniforms:uni,transparent:true,side:T.DoubleSide,forceSinglePass:true,
+      depthWrite:order===5,blending:add?T.AdditiveBlending:T.NormalBlending,chunks:['sat','hash11_vault'],
+      vertex:head+v,fragment:head+f.replace('FINAL','')})
     const m=new T.Mesh(g,material);m.name='Vault · '+(order===11?'sparks':order===8?'filigree':order===4?'halo':g===stone?'relief':'globe')
     group.add(m);m.renderOrder=order;m.frustumCulled=false
     return m
@@ -149,8 +149,7 @@ export function surfaces(group,r){
   }
   const drift=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
   const n=Math.max(42,Math.round((film?418:ink?117:243)*density))
-  let seed=r.seed??2701
-  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const rng=lcg(r.seed??2701)
   drift.instanceCount=n
   drift.setAttribute('props',new T.InstancedBufferAttribute(Float32Array.from({length:4*n},rng),4))
   draw(drift,`

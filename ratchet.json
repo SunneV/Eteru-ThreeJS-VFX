@@ -4,9 +4,10 @@
   "kindLists": 1,
   "idLiterals": 0,
   "base64Bytes": 11735633,
-  "glslHashCopies": 30,
-  "glslSatCopies": 35,
-  "lcgCopies": 35,
+  "glslHashCopies": 1,
+  "glslSatCopies": 1,
+  "lcgCopies": 1,
   "recordKeys": 0,
-  "layerViolations": 15
+  "layerViolations": 0,
+  "shaderMaterialSites": 4
 }

@@ -1,7 +1,8 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
 import {prismScore} from './score.js'
 import {prismCatalog} from './catalog.js'
-import {frontier} from '../frontier/index.js'
+import {frontier} from '../../shared/frontier.js'
 
 // The common renderer owns the animation clock. Collect matching faces at
 // each scored gesture without touching its random stream or launch times.
@@ -159,15 +160,15 @@ export function prism(group,r){
       }
     }
     prismScore(script,api)
-  })
+  },{prism:true})
   if(!positions.length)return update
   const geometry=new T.BufferGeometry()
   for(const [name,data,size] of [['position',positions,3],['bary',bary,3],['pivot',pivots,3],['clockFace',stage,4]])
     geometry.setAttribute(name,new T.Float32BufferAttribute(data,size))
   const uniforms=group.children[first].material.uniforms
-  const material=new T.ShaderMaterial({
+  const material=fxMaterial({
     uniforms,side:T.DoubleSide,transparent:true,depthWrite:true,forceSinglePass:true,
-    vertexShader:`
+    vertex:`
       attribute vec3 pivot,bary;
       attribute vec4 clockFace;
       uniform float phase,time;
@@ -190,7 +191,7 @@ export function prism(group,r){
         if(reveal<.001)gl_Position=vec4(3.,3.,1.,1.);
       }
     `,
-    fragmentShader:`
+    fragment:`
       uniform vec3 dusk,accent,tip;
       uniform float time,phase,mode;
       varying vec3 uvw,local;
@@ -221,7 +222,6 @@ export function prism(group,r){
         float fade=smoothstep(.0,.16,info.w)*(1.-smoothstep(86.,100.,phase));
         if(fade<.005)discard;
         gl_FragColor=vec4(col,fade*(info.y>1.5?.85:.96));
-        #include <colorspace_fragment>
       }
     `
   })

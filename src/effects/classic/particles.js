@@ -1,3 +1,5 @@
+import {lcg} from '../../core/rng.js'
+import {fxMaterial} from '../../core/material.js'
 import * as T from 'three';
 
 // Analytic, instanced particles. Only time and wind change after construction.
@@ -13,8 +15,7 @@ export function particles(group, recipe) {
     base:{value:new T.Color(colors[0])}, mid:{value:new T.Color(colors[1])}, tip:{value:new T.Color(colors[2])},
     grain:{value:null}
   };
-  let s = ((seed|0) ^ Math.imul(id,456791)) >>> 0;
-  const random = () => (s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
+  const random = lcg(((seed|0) ^ Math.imul(id,456791)) >>> 0);
   function noise() {
     // Smooth periodic noise, packed once for repeated samples on billboards.
     const bytes = new Uint8Array(128*128);
@@ -32,11 +33,9 @@ export function particles(group, recipe) {
     varying vec4 info;
     varying vec2 coord;
     const float tau=6.28318530718;
-    float sat(float a){return clamp(a,0.,1.);}
     float bell(float a){return max(0.,4.*a*(1.-a));}
     float fade(float a){return smoothstep(0.,.09,a)*(1.-smoothstep(.68,1.,a));}
     vec2 polar(float a){return vec2(cos(a),sin(a));}
-    mat2 spin(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
     vec3 palette(float h){return mix(mix(base,mid,sat(2.*h)),tip,sat(2.*h-1.));}
   `;
   let texRefs=0;
@@ -63,9 +62,10 @@ export function particles(group, recipe) {
     geometry.instanceCount=n;
     const textured=shade.includes('n2(');
     if(textured && !u.grain.value)u.grain.value=noise();
-    const material = new T.ShaderMaterial({
-      uniforms:u, side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,
-      vertexShader:header+`
+    const material = fxMaterial({
+      uniforms:u, side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,forceSinglePass:true,
+      chunks:['sat','spin'],
+      vertex:header+`
         attribute vec4 randoms,offsets;
         void main(){
           float t=time, a=randoms.x,b=randoms.y,c=randoms.z,d=randoms.w;
@@ -84,7 +84,7 @@ export function particles(group, recipe) {
           if(!flatOnGround) mv.xy+=q*length(modelViewMatrix[0].xyz);
           gl_Position=projectionMatrix*mv;
         }`,
-      fragmentShader:header+(textured?`
+      fragment:header+(textured?`
         uniform sampler2D grain;
         float n2(vec2 xy){
           vec2 u=fract(xy);
@@ -101,10 +101,8 @@ export function particles(group, recipe) {
           ${shade}
           if(alpha<.003)discard;
           gl_FragColor=vec4(col,sat(alpha));
-          #include <colorspace_fragment>
         }`
     });
-    material.forceSinglePass=true;
     if(textured) {
       texRefs++;
       material.addEventListener('dispose',()=>{if(--texRefs===0)u.grain.value.dispose();});

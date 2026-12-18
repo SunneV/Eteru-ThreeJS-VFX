@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/index.js'
 
 // Solid sections of the buff. Each row describes an object-space surface,
 // not a camera-oriented strip. All copies share one indexed grid and
@@ -152,20 +154,18 @@ export function sculpt(group,u,family,lod=0){
   const scale=[1,.77,.55,.39][lod]??1
   const nx=Math.max(8,Math.round(n*scale/4)*4)
   const ny=family===9?8:Math.max(5,Math.round(m*scale))
-  const grid=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,nx,ny))
-  grid.instanceCount=count
+  const grid=instancedPlane({width:1,height:1,segX:nx,segY:ny,count})
   const shell=family===10
-  const material=new T.ShaderMaterial({
+  const material=fxMaterial({
     uniforms:u,transparent:true,side:T.DoubleSide,forceSinglePass:true,
-    depthWrite:!shell&&family!==4,blending:T.NormalBlending,
-    vertexShader:`
+    depthWrite:!shell&&family!==4,blending:T.NormalBlending,vertexChunks:['rot'],
+    vertex:`
       uniform float tempo,launch,phase,seedPhase;
       uniform vec2 wind;
       varying vec3 space,local;
       varying vec4 band;
       const float pi=3.14159265359,tau=6.28318530718;
       vec2 radial(float a){return vec2(cos(a),sin(a));}
-      mat2 rot(float a){vec2 cs=radial(a);return mat2(cs.x,cs.y,-cs.y,cs.x);}
       void main(){
         float x=uv.x,y=uv.y,j=float(gl_InstanceID),ang=tau*j/${count}.;
         float a=fract(j*.381966+seedPhase),d=fract(j*.732051+.33*seedPhase);
@@ -178,7 +178,7 @@ export function sculpt(group,u,family,lod=0){
         band=vec4(uv,ornament,ang);
         gl_Position=projectionMatrix*vec4(space,1.);
       }`,
-    fragmentShader:`
+    fragment:`
       uniform vec3 ink,mid,tip;
       uniform float tempo,release,style,gain,seedPhase;
       varying vec3 space,local;
@@ -251,7 +251,6 @@ export function sculpt(group,u,family,lod=0){
         if(style==1.)c*=.71;
         if(alpha<.012)discard;
         gl_FragColor=vec4(max(c,vec3(0.)),min(1.,alpha));
-        #include <colorspace_fragment>
       }`
   })
   const obj=new T.Mesh(grid,material)

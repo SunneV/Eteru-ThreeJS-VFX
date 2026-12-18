@@ -23,6 +23,7 @@ export const metrics={
   glslHashCopies:'src/ files defining GLSL `float hash(`',
   glslSatCopies:'src/ files defining GLSL `float sat(`',
   lcgCopies:'src/ files with the LCG multiplier 1664525',
+  shaderMaterialSites:'`new ShaderMaterial(` sites in src/',
   recordKeys:'record keys outside the declared schema',
   layerViolations:'imports that cross a layer boundary (scripts/layers.mjs --list)'
 }
@@ -38,7 +39,7 @@ export async function measure(base=root){
     name:path.relative(base,file).replaceAll('\\','/'),
     text:readFileSync(file,'utf8').replaceAll('\r\n','\n')
   }))
-  const value={kindCentral:0,kindOutsidePacks:0,kindLists:0,idLiterals:0,base64Bytes:0,glslHashCopies:0,glslSatCopies:0,lcgCopies:0}
+  const value={kindCentral:0,kindOutsidePacks:0,kindLists:0,idLiterals:0,base64Bytes:0,glslHashCopies:0,glslSatCopies:0,lcgCopies:0,shaderMaterialSites:0}
   for(const {name,text} of files){
     const kinds=count(text,kindTest)
     if(central.some(dir=>name.startsWith(dir))){
@@ -51,6 +52,7 @@ export async function measure(base=root){
     if(text.includes('float hash('))value.glslHashCopies++
     if(text.includes('float sat('))value.glslSatCopies++
     if(text.includes('1664525'))value.lcgCopies++
+    value.shaderMaterialSites+=count(text,/\bnew\s+(?:T\.)?ShaderMaterial\s*\(/g)
   }
   const {effects}=await import(pathToFileURL(path.join(base,'src/catalog/collection.js')).href)
   const {undeclaredRecordKeys}=await import(pathToFileURL(path.join(base,'src/core/document/schema.js')).href)
