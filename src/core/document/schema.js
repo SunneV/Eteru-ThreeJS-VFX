@@ -220,7 +220,9 @@ const compositionBody={type:'object',required:['level','layers'],additionalPrope
 const motionClip={type:'object',required:['clip','at'],additionalProperties:false,properties:{
   clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0}}}
 const rigSpec={type:'object',required:['type'],additionalProperties:false,properties:{
-  type:{enum:['mannequin','silhouette','ghost','hidden']},weapon:{type:'string',default:'sword'},
+  type:{enum:['mannequin','silhouette','knight','mage','ghost','hidden']},
+  style:{enum:['mannequin','silhouette','knight','mage','ghost','hidden']},
+  weapon:{type:'string',default:'sword'},
   cloak:{type:'boolean'},colors:{type:'array',items:color,minItems:3,maxItems:3},
   motions:{type:'array',items:motionClip}}}
 const actor={type:'object',required:['as'],additionalProperties:false,properties:{

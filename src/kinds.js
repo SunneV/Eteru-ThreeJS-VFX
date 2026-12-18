@@ -4,5 +4,6 @@
 import {register} from './core/registry.js'
 import {families} from './effects/index.js'
 import {packs} from './packs/index.js'
+import './blocks/index.js'
 
 register(...families,...packs)

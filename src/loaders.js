@@ -1,7 +1,10 @@
 // Lazy pack runtime loaders for on-demand code-splitting (browser & API).
 // Node test runners and golden checks can still import src/runtime.js directly.
 import './kinds.js'
+import {BLOCK_IDS} from './blocks/index.js'
 import {definePackRuntime,defineRuntime,registerLoader,ensureKind,ensureKinds,areKindsLoaded,isKindLoaded,loadAllRuntimes} from './core/registry.js'
+
+registerLoader('blocks',BLOCK_IDS,()=>import('./blocks/runtime.js'))
 
 const packList=[
   'vault','spirit','biome','frontier','celestia','mythos','gesture','grimoire','curse','pyre','prism','breath',

@@ -36,14 +36,16 @@ import {createLibrary} from './library.js'
 import {looks,applyLook,lookKeys,styleOptions,normalizeLooks} from './profiles.js'
 import {cards,nextID,variations} from '../catalog/groups.js'
 import {registerSections,section,specific} from './inspector.js'
-import {createStage} from '../engine/scene.js'
+import {createStage,registerSceneProviders} from '../engine/scene.js'
+import {createActor,actorSolver} from '../actors/index.js'
+import {createStage as createStagePreset} from '../stage/index.js'
 import {createCookingVfx} from '../engine/cookingVfx.js'
 import {createDebugGizmos} from '../engine/debugGizmos.js'
 import {createNodeGraphDrawer} from './nodeGraph.js'
 import {createSequencer} from './sequencer.js'
 import {createDebugDrawer} from './debug.js'
 import {createLiveBridge,decodeDocHash,encodeDocHash} from './liveBridge.js'
-// WAVE4B-INTEGRATION: registerSceneProviders
+registerSceneProviders({createActor,createStage:createStagePreset,actorSolver})
 import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
 import {saveProject,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
 

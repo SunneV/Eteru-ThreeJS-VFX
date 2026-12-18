@@ -102,14 +102,19 @@ export async function makeTemplate(kinds=null){
   if(templateCache.has(cacheKey))return templateCache.get(cacheKey)
 
   let runtimeSetup
+  let needActors=false,needStage=false
   if(!list){
     runtimeSetup=["import './src/runtime.js'"]
+    needActors=true;needStage=true
   }else{
     const imports=["import './src/kinds.js'","import {definePackRuntime,defineRuntime,registerRuntime} from './src/core/registry.js'"]
     const regNames=[]
     const seenPackFiles=new Set()
-    let needClassic=false
+    let needClassic=false,needBlocks=false
     for(const k of list){
+      if(k==='__actors__'){needActors=true;continue}
+      if(k==='__stage__'){needStage=true;continue}
+      if(k.startsWith('blk-')){needBlocks=true;continue}
       if(Object.hasOwn(packRuntimeImports,k)){
         const file=packRuntimeImports[k]
         if(!seenPackFiles.has(file)){
@@ -130,6 +135,7 @@ export async function makeTemplate(kinds=null){
         needClassic=true
       }
     }
+    if(needBlocks)imports.push("import './src/blocks/runtime.js'")
     if(needClassic){
       imports.push("import rt_classic from './src/effects/classic/runtime.js'")
       regNames.push('rt_classic')
@@ -145,8 +151,14 @@ export async function makeTemplate(kinds=null){
   const runtimeMods=[
     "import {createVFX} from './src/engine/engine.js'",
     "import {createComposition} from './src/core/compose.js'",
-    "import {compileScene,instantiateScene} from './src/core/scene.js'"
+    "import {compileScene,instantiateScene} from './src/core/scene.js'",
+    ...(needActors?["import {createActor,actorSolver} from './src/actors/index.js'"]:[]),
+    ...(needStage?["import {createStage as createStagePreset} from './src/stage/index.js'"]:[])
   ]
+  const sceneCompileArg=needActors?'{actorSolver,...options}':'options'
+  const sceneInstOpts=needActors||needStage
+    ?`{${[needActors?'createActor':'',needStage?'createStage:createStagePreset':''].filter(Boolean).join(',')},...options}`
+    :'options'
   const code=[
     ...runtimeSetup,
     ...runtimeMods,
@@ -157,7 +169,7 @@ export async function makeTemplate(kinds=null){
     "export {windAt,lodForDistance} from './src/engine/engine.js'",
     'export const preset=JSON.parse('+JSON.stringify(placeholder)+')',
     'export function createEffect(options={}){',
-    '  if(preset?.level==="scene")return instantiateScene(compileScene(preset),options)',
+    `  if(preset?.level==="scene")return instantiateScene(compileScene(preset,${sceneCompileArg}),${sceneInstOpts})`,
     '  if(preset?.level==="composition")return createComposition(preset,options)',
     '  return createVFX({...preset,...options})',
     '}',

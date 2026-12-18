@@ -146,8 +146,8 @@ export async function load(docOrRef,ctx={}){
 export async function compileScene(docOrRef,ctx={}){
   const {resolved}=await load(docOrRef,ctx)
   if(resolved.level!=='scene')throw error('compileScene() requires a scene document (level: "scene").','invalid')
-  const {compileScene:compile}=await import('../core/scene.js')
-  return compile(resolved,ctx)
+  const [{compileScene:compile},{actorSolver}]=await Promise.all([import('../core/scene.js'),import('../actors/index.js')])
+  return compile(resolved,{actorSolver,...ctx})
 }
 
 export async function instantiate(doc,opts={},ctx={}){
@@ -163,9 +163,13 @@ export async function instantiate(doc,opts={},ctx={}){
       setLOD:fx.setLOD,setDistance:fx.setDistance,setTransform:fx.setTransform,dispose:fx.dispose,settings:state}
   }
   if(resolved.level==='scene'){
-    const [{compileScene:compile,instantiateScene}]=await Promise.all([import('../core/scene.js')])
-    const schedule=compile(resolved,opts)
-    const inst=instantiateScene(schedule,{...opts,lod:opts.lod??0,style:opts.settings?.style??'cinematic'})
+    const [{compileScene:compile,instantiateScene},{createActor,actorSolver},{createStage:createStagePreset}]=await Promise.all([
+      import('../core/scene.js'),
+      import('../actors/index.js'),
+      import('../stage/index.js')
+    ])
+    const schedule=compile(resolved,{actorSolver,...opts})
+    const inst=instantiateScene(schedule,{createActor,createStage:createStagePreset,...opts,lod:opts.lod??0,style:opts.settings?.style??'cinematic'})
     return {...inst,events:schedule.events,setTransform:(s=1,h=0)=>{inst.group.scale.setScalar(s);inst.group.position.y=h}}
   }
   const {createComposition}=await import('../core/compose.js')
@@ -178,6 +182,10 @@ export async function exportDoc(doc,target,opts={},ctx={}){
   const {resolved,state}=await settings(doc,opts.settings,ctx)
   if(target==='threejs-module'&&!legacyShape(resolved).main){
     const used=[...collectKinds(resolved)]
+    if(resolved.level==='scene'){
+      if(resolved.actors?.some(a=>a.rig))used.push('__actors__')
+      if(resolved.stage?.preset&&resolved.stage.preset!=='none')used.push('__stage__')
+    }
     const template=opts.template??await opts.loadTemplate?.(used)
     if(!template)throw error('threejs-module needs opts.template or opts.loadTemplate','needs_template')
     const {renderModule}=await import('../export/module.js')

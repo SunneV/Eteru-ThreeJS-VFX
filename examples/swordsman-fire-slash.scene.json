@@ -57,9 +57,9 @@
           "kind": "blk-fire-stream",
           "params": {
             "size": 0.72,
-            "intensity": 1.25,
-            "length": 1.05,
-            "speed": 1.4
+            "intensity": 1.4,
+            "length": 1.35,
+            "turbulence": 1.2
           }
         }
       },
@@ -80,7 +80,8 @@
           "params": {
             "size": 0.9,
             "width": 0.42,
-            "segments": 24
+            "ribbonCount": 3,
+            "trailSpan": 0.25
           }
         }
       },
@@ -100,9 +101,11 @@
           "kind": "blk-ribbon-slash",
           "params": {
             "size": 1.15,
+            "from": "swordsman.weapon_base",
+            "to": "swordsman.weapon_tip",
             "width": 0.55,
-            "trailSec": 0.14,
-            "samples": 20
+            "trailSpan": 0.18,
+            "intensity": 1.8
           }
         }
       },
@@ -122,8 +125,10 @@
           "kind": "blk-crescent-wave",
           "params": {
             "size": 1.65,
-            "speed": 7.5,
-            "arcDeg": 135
+            "radius": 1.65,
+            "travel": 6.5,
+            "speed": 2.2,
+            "intensity": 1.8
           }
         }
       },
@@ -162,7 +167,7 @@
           "params": {
             "size": 2.2,
             "branches": 7,
-            "glow": 1.5
+            "glowHeat": 1.8
           }
         }
       },

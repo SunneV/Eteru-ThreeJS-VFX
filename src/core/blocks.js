@@ -59,7 +59,7 @@ export function registerBlockLight(list=[...blockSpecs.values()]){
       actions:b.actions
     }
   }))
-  register(definePack({key:'blocks',label:'Native Blocks',kinds,catalog:()=>[]}))
+  register(definePack({key:'blocks',label:'Native Blocks',kinds}))
 }
 
 export function registerBlockRuntime(list=[...blockRuntimes.values()]){

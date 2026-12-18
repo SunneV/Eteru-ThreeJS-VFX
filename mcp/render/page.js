@@ -1,8 +1,12 @@
 // Draws editor states with the editor's own stage and capture path
 // (createStage -> configure -> beginCapture -> frame), as the exporter does.
 import '../../src/runtime.js'
-import {createStage} from '../../src/engine/scene.js'
+import {createStage,registerSceneProviders} from '../../src/engine/scene.js'
+import {createActor,actorSolver} from '../../src/actors/index.js'
+import {createStage as createStagePreset} from '../../src/stage/index.js'
 import {makePort} from '../../src/export/atlas.js'
+
+registerSceneProviders({createActor,createStage:createStagePreset,actorSolver})
 
 const canvas=document.querySelector('#view')
 let stage,batch,tile,ctx,size
