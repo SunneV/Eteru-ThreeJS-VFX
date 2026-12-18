@@ -1,0 +1,80 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "scene",
+  "name": "Volley vs Barrier (Protect)",
+  "description": "A 5-fireball fan volley strikes a high-strength Bastion barrier; the shield absorbs all five impacts and holds.",
+  "taxonomy": {
+    "type": "volley",
+    "role": "attack",
+    "element": "Fire",
+    "scale": "epic",
+    "playback": "once",
+    "collection": "Examples",
+    "family": "example:volley-barrier",
+    "tags": ["scene", "volley", "barrier", "protect"]
+  },
+  "palette": ["#2b0c10", "#ff7722", "#fff3b0"],
+  "duration": 4.2,
+  "loop": false,
+  "seed": 7101,
+  "actors": [
+    {
+      "as": "barrier",
+      "effect": {
+        "level": "effect",
+        "palette": ["#16274a", "#4da8ff", "#e8fbff"],
+        "duration": 4.2,
+        "loop": false,
+        "seed": 4505,
+        "render": {
+          "kind": "bastion",
+          "params": {
+            "variant": 4,
+            "finish": 2,
+            "shieldMode": "impact",
+            "damage": 0.25,
+            "force": 1.1,
+            "strength": 2.6
+          }
+        }
+      },
+      "position": [2.2, 0, 0],
+      "rotation": [0, 0, 0],
+      "scale": 1.0,
+      "at": [0, 1]
+    },
+    {
+      "as": "volley",
+      "use": "comp:fireball",
+      "position": [-4.2, 1.4, 0],
+      "at": [0.08, 0.78],
+      "spawn": {
+        "count": 5,
+        "pattern": "fan",
+        "interval": 0.14,
+        "from": [-4.2, 1.6, 0],
+        "to": "barrier.impact"
+      }
+    }
+  ],
+  "links": [
+    {
+      "on": "volley.contact",
+      "do": "barrier.impact",
+      "with": { "force": "$event.power" }
+    },
+    {
+      "on": "barrier.break",
+      "spawn": { "use": "fx:221", "at": "$event.point" }
+    }
+  ],
+  "outcome": {
+    "rule": "integrity",
+    "barrier": "barrier",
+    "result": "auto"
+  },
+  "camera": { "hint": "battle" },
+  "shots": [
+    { "at": [0, 1], "eye": [0.4, 4.4, 12.6], "aim": [0.0, 1.8, 0.0], "fov": 38, "dolly": [-0.3, -0.2, -0.8] }
+  ]
+}

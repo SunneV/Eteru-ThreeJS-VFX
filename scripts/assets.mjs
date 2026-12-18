@@ -142,16 +142,25 @@ export async function makeTemplate(kinds=null){
     runtimeSetup=[...imports,`registerRuntime(${regNames.join(',')})`]
   }
 
+  const runtimeMods=[
+    "import {createVFX} from './src/engine/engine.js'",
+    "import {createComposition} from './src/core/compose.js'",
+    "import {compileScene,instantiateScene} from './src/core/scene.js'"
+  ]
   const code=[
     ...runtimeSetup,
-    "import {createVFX} from './src/engine/engine.js'",
+    ...runtimeMods,
     "export {createDirector,motionAt} from './src/engine/director.js'",
     "export {renderFoley} from './src/engine/foley.js'",
     "export {frameAt,shotList,lightAt} from './src/engine/storyboard.js'",
     "export {createFilm} from './src/engine/film.js'",
     "export {windAt,lodForDistance} from './src/engine/engine.js'",
     'export const preset=JSON.parse('+JSON.stringify(placeholder)+')',
-    'export function createEffect(options={}){return createVFX({...preset,...options})}',
+    'export function createEffect(options={}){',
+    '  if(preset?.level==="scene")return instantiateScene(compileScene(preset),options)',
+    '  if(preset?.level==="composition")return createComposition(preset,options)',
+    '  return createVFX({...preset,...options})',
+    '}',
     'export default createEffect'
   ].join('\n')
   const notices=(await noticeText(true)).replaceAll('*/','* /')

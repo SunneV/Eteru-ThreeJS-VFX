@@ -31,14 +31,24 @@ const instructions='Eteru-ThreeJS-VFX: 4812 procedural Three.js VFX presets as e
 
 const error=(id,code,message,data)=>({jsonrpc:'2.0',id,error:{code,message,...(data?{data}:{})}})
 const result=(id,value)=>({jsonrpc:'2.0',id,result:value})
+const cookTools=new Set(['vfx_compose','vfx_edit','vfx_preview','vfx_export','vfx_storyboard_render','vfx_validate'])
 async function call(name,args){
   const handler=Object.hasOwn(handlers,name)&&handlers[name]
   if(!handler)return null
+  const emit=cookTools.has(name)
+  if(emit)await workspace.setLiveStatus?.({state:'cooking',tool:name,label:'AI Cooking… · '+name,name:args?.name||args?.ref||''}).catch(()=>{})
   try{
     const out=await handler(args??{})
+    if(emit){
+      const cur=workspace.getLiveStatus?.()
+      if(cur?.state==='cooking'){
+        await workspace.setLiveStatus?.({state:'ready',tool:name,label:'Done · '+name,ref:cur.ref,level:cur.level,name:cur.name,doc:cur.doc}).catch(()=>{})
+      }
+    }
     const content=[...(out.images??[]).map(i=>({type:'image',...i})),{type:'text',text:out.text}]
     return {content,...(out.data!==undefined?{structuredContent:out.data}:{}),isError:false}
   }catch(failure){
+    if(emit)await workspace.setLiveStatus?.({state:'error',tool:name,label:failure.message}).catch(()=>{})
     const errors=failure.errors?.slice(0,20)
     return {content:[{type:'text',text:'Error: '+failure.message+(errors?'\n'+errors.map(e=>e.path+' '+e.message).join('\n'):'')}],isError:true}
   }
@@ -116,7 +126,21 @@ function serveHttp(port){
   const server=createServer((req,res)=>{
     const origin=req.headers.origin
     if(origin&&!local.test(origin))return res.writeHead(403).end('Forbidden origin')
-    if(new URL(req.url,'http://127.0.0.1').pathname!=='/mcp')return res.writeHead(404).end()
+    const urlPath=new URL(req.url,'http://127.0.0.1').pathname
+    if(urlPath==='/live'&&req.method==='GET'){
+      res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive'})
+      let last=''
+      const push=()=>{
+        const text=JSON.stringify(workspace.getLiveStatus?.()??{state:'idle'})
+        if(text!==last){last=text;res.write('event: live\ndata: '+text+'\n\n')}
+      }
+      push()
+      const timer=setInterval(push,120)
+      const ping=setInterval(()=>res.write(': ping\n\n'),15000)
+      req.on('close',()=>{clearInterval(timer);clearInterval(ping)})
+      return
+    }
+    if(urlPath!=='/mcp')return res.writeHead(404).end()
     if(req.method!=='POST')return res.writeHead(405,{Allow:'POST'}).end()
     const chunks=[];let size=0
     req.on('data',chunk=>{

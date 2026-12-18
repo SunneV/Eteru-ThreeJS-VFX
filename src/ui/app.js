@@ -23,7 +23,12 @@ import {createFlatStage} from '../engine/flat/stage.js'
 import {cameraPanel,cadencePicker,shots,rates} from './camera.js'
 import {art} from './art.js'
 import {icon,compass,engraving,socialBadge} from './icons.js'
-import {byId,categories,categoryKeyOf,effects,durationFor,timeMarks} from '../catalog/collection.js'
+import {byId,categories,categoryKeyOf,effects,durationFor,idOfKey,packKeyOf,timeMarks} from '../catalog/collection.js'
+import {slug} from '../core/slug.js'
+import {toDoc} from '../core/document/adapter.js'
+import {validate as validateDocument} from '../core/document/validate.js'
+import {resolve as resolveDocument} from '../core/document/resolve.js'
+import {compileScene as compileSceneCore} from '../core/scene.js'
 import {artOfCategory} from './categoryArt.js'
 import {names,category,timecode,version} from '../i18n/lang.js'
 import {hueOf,harmonize,colorWheel} from './color.js'
@@ -93,7 +98,7 @@ const num=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d})
 const pad=id=>String(id).padStart(3,'0')
 const tick=(key,val)=>key===val?icon('check'):''
 const pressed=x=>'aria-pressed="'+x+'"'
-let stack=[],future=[],panel='',pop='',modal='',isPlaying=true,speed=1,t=1.7,stage,dragStart=null,toastTimer,working=false
+let stack=[],future=[],panel='',pop='',modal='',isPlaying=true,speed=1,t=1.7,stage,dragStart=null,toastTimer,working=false,currentDoc=null
 const requestedId=Number(new URLSearchParams(typeof location==='undefined'?'':location.search).get('fx'))
 if(Number.isInteger(requestedId)&&byId.has(requestedId))state=defaultState(requestedId)
 if(requestedId){
@@ -180,11 +185,11 @@ function syncHud(light=false){
       group.innerHTML=[['normal','eye','Normal'],['cinema','film','Cinematic']].map(([k,symbol,title])=>
         btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)',s.viewMode===k?'green':'',pressed(s.viewMode===k))).join('')
     }
-    const [label,desc]=names(s)
-    const current=controlsOf(s).count?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
-    const playback=s.shieldMode==='still'?'Static':s.loop?'Loop':'One-shot'
-    const info='#'+pad(s.id)+' · '+playback
-    $('#now').innerHTML=btn('catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' · '+category(s.cat)+' — '+desc,'summary')+
+    const [label,desc]=currentDoc?[currentDoc.raw.name||'Scene',currentDoc.raw.description||currentDoc.raw.level]:names(s)
+    const current=currentDoc?label:controlsOf(s).count?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
+    const playback=currentDoc?currentDoc.raw.level:(s.shieldMode==='still'?'Static':s.loop?'Loop':'One-shot')
+    const info=currentDoc?playback:'#'+pad(s.id)+' · '+playback
+    $('#now').innerHTML=btn('catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' — '+desc,'summary')+
     btn('fav',icon('star',on),on?'Remove from favorites':'Add to favorites','fav',pressed(on))
     rail.sync()
     $('#shieldHealth').hidden=!controlsOf(s).active?.(s)||s.main===false
@@ -216,6 +221,12 @@ function saveChange(before){
 }
 function refresh(keep=false){
   dirty=false
+  if(currentDoc){
+    stage.configureDoc?.(currentDoc.resolved,state)
+    syncHud()
+    if(panel&&!keep)renderPanel()
+    return
+  }
   state.duration=durationFor(state)
   if(state.shieldMode==='still'){isPlaying=false;t=0}
   if(!state.repeat&&t>=lengthOf()){t=0;isPlaying=true}
@@ -223,6 +234,51 @@ function refresh(keep=false){
   if(document.body.classList.contains('cinematic')!==isFilm(state.style))renderHud()
   else syncHud()
   if(panel&&!keep)renderPanel()
+}
+function collectDocKinds(node,out=new Set(['classic'])){
+  if(!node||typeof node!=='object')return out
+  if(node.render?.kind)out.add(node.render.kind)
+  for(const x of [...(node.layers??[]),...(node.actors??[])]){
+    if(x.effect)collectDocKinds(x.effect,out)
+    if(x.composition)collectDocKinds(x.composition,out)
+  }
+  for(const lk of node.links??[])if(lk.spawn?.effect)collectDocKinds(lk.spawn.effect,out)
+  return out
+}
+async function openDocument(doc,{localLibrary}={}){
+  const check=validateDocument(doc)
+  if(!check.ok){toast('Invalid document: '+check.errors[0].path+' '+check.errors[0].message);return false}
+  const loadRef=async ref=>{
+    const m=String(ref).match(/^(fx:|key:|comp:|scene:|draft:)?(.+)$/)
+    if(!m)return null
+    if(m[1]==='fx:'||/^\d+$/.test(ref)){
+      const rec=byId.get(Number(m[2]))
+      return rec?toDoc(rec,{key:packKeyOf(rec)+':'+slug(rec.short)}):null
+    }
+    if(m[1]==='key:'){
+      const id=idOfKey(m[2]),rec=id?byId.get(id):null
+      return rec?toDoc(rec,{key:m[2]}):null
+    }
+    if(localLibrary){
+      const d=await localLibrary.get(ref)
+      if(d)return d
+    }
+    const ext=m[1]==='scene:'?'.scene.json':'.composition.json'
+    const res=await fetch('./examples/'+m[2]+ext)
+    return res.ok?res.json():null
+  }
+  const resolved=await resolveDocument(doc,loadRef,{look:state.style})
+  await ensureKinds([...collectDocKinds(resolved)])
+  const schedule=resolved.level==='scene'?compileSceneCore(resolved):null
+  currentDoc={raw:structuredClone(doc),resolved,schedule}
+  state={...state,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
+    duration:resolved.duration??6,loop:Boolean(resolved.loop),repeat:Boolean(resolved.loop),
+    colors:resolved.palette??state.colors,viewMode:resolved.level==='scene'?'cinema':state.viewMode}
+  t=0;isPlaying=true
+  stage.configureDoc?.(resolved,state)
+  stage.invalidate?.()
+  syncHud();renderPanel()
+  return true
 }
 function edit(patch,keep=false){
   const before=state
@@ -233,6 +289,7 @@ function edit(patch,keep=false){
 }
 let pickSeq=0
 function applySelected(id,keepVariant=false,fromRail=false){
+  currentDoc=null
   timeline.clear()
   const next=defaultState(id)
   sceneParams.forEach(k=>next[k]=state[k])
@@ -300,9 +357,23 @@ function renderPanel(){
   if(panel==='scene')body=section('sky','Background and lighting',choose('mood',skies)+(s.mood!=='none'?layer('Ground platform','stones',s.platform,'platform'):''))+
     btn('panel:tech',icon('grid')+'Performance · LOD · Hz','LOD','action')+btn('hide',icon('eye')+'Hide interface','Hide interface (H)','action')
   if(panel==='layers'){
-    let list=Object.entries(extra).filter(([k])=>k!==s.kind&&!s.mods.includes(k))
-    body='<div class="stack">'+layer(names(s)[0],artFor(s),s.main,'main')+s.mods.map(k=>layer(extra[k][0],extra[k][1],true,'remove:'+k)).join('')+'</div>'+
-    (s.mods.length<6?'<div class="row" style="gap:8px"><select id="extra" aria-label="Additional layer">'+list.map(([k,[v]])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>'+btn('add',icon('plus')+'Add','Add layer','action green')+'</div>':'')+'<p class="hint">Combine up to six additional layers. Click an added layer to remove it.</p>'
+    if(currentDoc){
+      const d=currentDoc.resolved,list=d.level==='scene'?d.actors:d.layers
+      const sched=currentDoc.schedule
+      const barrierName=d.outcome?.barrier
+      const barrierActor=barrierName?d.actors?.find(a=>a.as===barrierName):null
+      const strengthVal=barrierActor?.effect?.render?.params?.strength??barrierActor?.composition?.inputs?.strength?.value??1.0
+      body='<div class="stack">'+list.map(x=>'<div class="layer"><b>'+esc(x.as)+'</b><small>'+(x.at?x.at.map(n=>n.toFixed(2)).join('–'):'0–1')+(x.spawn?' · ×'+x.spawn.count:'')+'</small></div>').join('')+'</div>'+
+        (sched?.outcome?.rule==='integrity'&&barrierActor?
+          '<div class="field"><div class="row"><label for="docBarrierStrength">Barrier strength ('+esc(barrierName)+')</label><output id="o-barrierStrength">'+strengthVal.toFixed(2)+'</output></div>'+
+          '<input id="docBarrierStrength" type="range" min="0.3" max="3.0" step="0.05" value="'+strengthVal+'"></div>'+
+          '<p class="hint">Outcome: <b>'+esc(sched.outcome.result.toUpperCase())+'</b>'+(sched.outcome.breakAt!=null?' (breaks at '+sched.outcome.breakAt.toFixed(2)+' s)':' (holds · dmg '+sched.outcome.maxDamage+')')+'</p>':
+          '<p class="hint">Document level: '+esc(d.level)+' · '+list.length+' entries.</p>')
+    }else{
+      let list=Object.entries(extra).filter(([k])=>k!==s.kind&&!s.mods.includes(k))
+      body='<div class="stack">'+layer(names(s)[0],artFor(s),s.main,'main')+s.mods.map(k=>layer(extra[k][0],extra[k][1],true,'remove:'+k)).join('')+'</div>'+
+      (s.mods.length<6?'<div class="row" style="gap:8px"><select id="extra" aria-label="Additional layer">'+list.map(([k,[v]])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>'+btn('add',icon('plus')+'Add','Add layer','action green')+'</div>':'')+'<p class="hint">Combine up to six additional layers. Click an added layer to remove it.</p>'
+    }
   }
   const previous=editor.dataset.panel===panel?editor.scrollTop:0
   editor.dataset.panel=panel
@@ -563,6 +634,11 @@ $('#import').onchange=async e=>{
   try{
     if(file.size>500000)throw Error('File is too large.')
     const project=JSON.parse(await file.text())
+    if(project.format==='eteru-vfx/1'){
+      closeModal()
+      if(await openDocument(project))toast('Document loaded: '+(project.name||project.level))
+      return
+    }
     if(project.format!=='eteru-threejs-vfx-v1')throw Error('Unrecognized project file format.')
     const next=parseState(project.settings)
     const needed=[next.kind,...(next.mods||[]),'classic']
@@ -786,6 +862,16 @@ editor.addEventListener('input',e=>{
   dirty=true
 })
 editor.addEventListener('change',e=>{
+  if(e.target.id==='docBarrierStrength'&&currentDoc){
+    const val=Number(e.target.value),bName=currentDoc.raw.outcome?.barrier
+    const next=structuredClone(currentDoc.raw),actor=next.actors?.find(a=>a.as===bName)
+    if(actor){
+      if(actor.effect){actor.effect.render.params??={};actor.effect.render.params.strength=val}
+      else{actor.with??={};actor.with.strength=val}
+      openDocument(next)
+    }
+    return
+  }
   if(e.target.id==='variationSeed'){
     const seed=Number(e.target.value)
     if(e.target.value===''||!Number.isInteger(seed)||seed<0||seed>4294967295){
@@ -912,6 +998,8 @@ try{
     if(modal==='gallery')frames3d.gallery(true)
   }).catch(()=>{})
   schedulePrefetch()
+  const urlScene=new URLSearchParams(typeof location==='undefined'?'':location.search).get('sceneDoc')
+  if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 }catch(err){fail(err)}

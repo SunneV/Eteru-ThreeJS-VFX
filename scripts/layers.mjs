@@ -11,19 +11,23 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 // may be imported by anyone who needs the registry. Today's src/effects
 // (classic, collections, ballistics, shared cinema renderers) is one legacy
 // pack; every src/packs/<p> is a pack of its own.
-const roots=new Set(['kinds.js','loaders.js','runtime.js','packs/index.js','packs/runtime.js','effects/index.js','effects/runtime.js'])
+const roots=new Set(['kinds.js','loaders.js','runtime.js','packs/index.js','packs/runtime.js','effects/index.js','effects/runtime.js','blocks/index.js','blocks/runtime.js'])
 export function layerOf(name){
   const [top,sub]=name.split('/')
   if(roots.has(name))return {layer:'root'}
   if(top==='core'||top==='engine'||top==='shared'||top==='i18n')return {layer:'core'}
   if(top==='effects')return {layer:'packs',unit:top}
   if(top==='packs')return {layer:'packs',unit:top+'/'+sub}
+  if(top==='blocks'||top==='actors'||top==='stage')return {layer:top}
   if(top==='catalog'||top==='export'||top==='ui'||top==='api'||top==='mcp')return {layer:top}
   return {layer:'other'}
 }
 // What each layer must not import. Packs may import core and their own folder.
 const banned={
-  core:['ui','export','api','packs','mcp'],
+  core:['ui','export','api','packs','mcp','blocks','actors','stage'],
+  blocks:['ui','export','api','packs','catalog','mcp'],
+  actors:['ui','export','api','packs','catalog','mcp'],
+  stage:['ui','export','api','packs','catalog','mcp'],
   packs:['ui','export','api','catalog','mcp'],
   catalog:['ui','export','api','packs','mcp','three'],
   export:['ui','api','packs','mcp'],

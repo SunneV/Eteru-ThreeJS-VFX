@@ -60,7 +60,12 @@ export const volleys=definePack({key:'volley',label:'Magic Volleys',search:{grou
     return [[0,'Charge'],[launch*.184,'Launch'],[launch*.42,'Flight'],[launch*.699,'Impact']]
   },score:{author:barrage},search:{arsenal,taxonomy:tax('volley','attack','projectile-volley')},contacts:volleyContacts,
     // An edited salvo keeps the flight time of its record.
-    duration:(s,ref)=>+((ref.duration-(ref.count-1)*ref.interval)/(s.flightSpeed??1)+(s.count-1)*s.interval).toFixed(3)})]})
+    duration:(s,ref)=>+((ref.duration-(ref.count-1)*ref.interval)/(s.flightSpeed??1)+(s.count-1)*s.interval).toFixed(3),
+    interface:{inputs:{count:{type:'integer',min:1,max:24,default:5,bind:['render.params.count']},
+      interval:{type:'number',min:0,max:0.25,default:0.085,bind:['render.params.interval']},
+      damagePerHit:{type:'number',min:0.05,max:2,default:0.39,bind:['render.params.damagePerHit']}},
+      anchors:{origin:[0,0,0],muzzle:[-3.4,2.1,1.1],target:[2.2,2.6,-0.1],impact:[2.2,2.6,-0.1]},
+      events:['contact','impact'],actions:['launch','start','stop']}})]})
 export const smoke=definePack({key:'plumes',label:'Smoke & Eruptions',search:{group:blocks('plumes',8)},catalog:plumesCatalog,
   kinds:[defineKind({kind:'plumes',controls:{measure:'plume'},phases:[[0,'Emission'],[.23,'Rise'],[.57,'Drift'],[.84,'Dispersion']],search:{taxonomy:tax('smoke','ambient','fire-plume'),classify:e=>plumesBlocks[Math.floor(e.variant/8)]},score:{ending:'The outer wisps disperse into the air.'}})]})
 export const cataclysms=definePack({key:'cataclysm',label:'Cataclysms',search:{group:blocks('cataclysm',12)},catalog:cataclysmCatalog,
@@ -69,7 +74,8 @@ export const elements=definePack({key:'elemental',label:'Elemental Control',sear
   kinds:[defineKind({kind:'elemental',controls:{measure:'vortex'},phases:[[0,'Weave'],[.24,'Flow'],[.53,'Climax'],[.79,'Dispersion']],search:{taxonomy:tax('water-flow','environment','water-fluid'),classify:e=>elementalBlocks[Math.floor(e.variant/10)]},contacts:elementalHits})]})
 export const blades=definePack({key:'blade',label:'Heavy Clashes',search:{group:blocks('blade',10)},catalog:bladeCatalog,
   categories:[{key:'heavy-clashes',label:'Heavy Clashes'},{key:'sword-arts',label:'Sword Arts'}],
-  kinds:[defineKind({kind:'blade',controls:{measure:'sweep'},phases:[[0,'Wind-up'],[.19,'Slash'],[.51,'Impact'],[.82,'Fade-out']],search:{taxonomy:tax('slash','attack','slash-blade'),classify:e=>bladeOverrides[Math.floor(e.variant/10)]},score:{trim:true},contacts:bladeHits})]})
+  kinds:[defineKind({kind:'blade',controls:{measure:'sweep'},phases:[[0,'Wind-up'],[.19,'Slash'],[.51,'Impact'],[.82,'Fade-out']],search:{taxonomy:tax('slash','attack','slash-blade'),classify:e=>bladeOverrides[Math.floor(e.variant/10)]},score:{trim:true},contacts:bladeHits,
+    interface:{anchors:{origin:[0,0,0],impact:[0,1.4,0]},events:['cut','impact'],actions:['start','stop']}})]})
 export const footprints=definePack({key:'tracks',label:'Footprints & Tracks',search:{group:blocks('tracks',10)},catalog:tracksCatalog,
   kinds:[defineKind({kind:'tracks',controls:{rigid:true},loopMarks:false,phases:[[0,'First step'],[.21,'Tracks'],[.56,'Residue'],[.83,'Fade-out']],search:{taxonomy:tax('footstep','movement','aura-trail')},score:{ending:'The remaining prints fade from the surface.'}})]})
 export const rifts=definePack({key:'rift',label:'Spatial Rifts',search:{group:blocks('rift',10)},catalog:riftCatalog,

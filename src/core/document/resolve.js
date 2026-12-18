@@ -39,6 +39,22 @@ async function component(doc,load,depth,chain){
     flatten(doc)
     inherit(doc)
   }
+  if(doc.level==='scene'){
+    for(const l of doc.links??[]){
+      if(l.spawn?.use&&!l.spawn.effect){
+        if(chain.has(l.spawn.use))fail('reference cycle through '+l.spawn.use)
+        const child=structuredClone(await load(l.spawn.use))
+        if(child.level==='scene')fail('a scene cannot be spawned by a link ('+l.spawn.use+')')
+        if(child.id!==undefined)child.origin??='fx:'+child.id
+        for(const k of ['format','id','key'])delete child[k]
+        l.spawn.from=l.spawn.use
+        delete l.spawn.use
+        l.spawn.effect=await component(child,load,depth+1,new Set([...chain,l.spawn.from]))
+      }else if(l.spawn?.effect){
+        l.spawn.effect=await component(l.spawn.effect,load,depth+1,chain)
+      }
+    }
+  }
   return doc
 }
 
@@ -53,13 +69,20 @@ async function inline(item,parent,load,depth,chain){
     if(child.id!==undefined)child.origin??='fx:'+child.id
     for(const k of ['format','id','key'])delete child[k]
   }else child=item.effect??item.composition
+  if(item.rig){
+    delete item.with
+    return
+  }
   if(!child)return
   if(!item.mod)for(const name of implicit)if(child[name]===undefined&&parent[name]!==undefined)child[name]=structuredClone(parent[name])
+  child.inputs??={}
+  const ifaceInputs=child.level==='effect'?kindOf(child.render.kind).interface?.inputs:null
   for(const [name,raw] of Object.entries(item.with??{})){
     const value=valueOf(raw,parent)
-    if(child.inputs?.[name])child.inputs[name].value=value
+    if(child.inputs[name])child.inputs[name].value=value
+    else if(ifaceInputs?.[name]){child.inputs[name]=structuredClone(ifaceInputs[name]);child.inputs[name].value=value}
     else if(implicit.includes(name))child[name]=value
-    else fail('layer "'+item.as+'" sets unknown input "'+name+'"; inputs: '+[...Object.keys(child.inputs??{}),...implicit].join(', '))
+    else fail('layer "'+item.as+'" sets unknown input "'+name+'"; inputs: '+[...new Set([...Object.keys(child.inputs),...Object.keys(ifaceInputs??{}),...implicit])].join(', '))
   }
   delete item.with
   const next=new Set(chain);if(item.from)next.add(item.from)
@@ -114,6 +137,7 @@ function assign(node,tokens,value,name){
 function checkInput(name,input,value){
   const bad=message=>fail('input "'+name+'" '+message)
   const hex=v=>typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)
+  if(input.type==='vec3'&&!(Array.isArray(value)&&value.length===3&&value.every(v=>typeof v==='number'&&Number.isFinite(v))))bad('needs [x, y, z]')
   if(input.type==='palette'&&!(Array.isArray(value)&&value.length===3&&value.every(hex)))bad('needs three "#rrggbb" colours')
   if(input.type==='color'&&!hex(value))bad('needs a "#rrggbb" colour')
   if(['number','integer'].includes(input.type)){

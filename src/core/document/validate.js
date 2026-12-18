@@ -81,8 +81,9 @@ function semantics(doc,path,errors,warnings,top,hasId,refExists){
     const at=path+'/'+field+'/'+i
     if(names.has(item.as))errors.push({path:at+'/as',message:'duplicate name "'+item.as+'"'})
     names.add(item.as)
-    const sources=['use','effect','composition'].filter(k=>item[k]!==undefined)
-    if(sources.length!==1)errors.push({path:at,message:'needs exactly one of use, effect, composition'})
+    const allowedSources=doc.level==='scene'?['use','effect','composition','rig']:['use','effect','composition']
+    const sources=allowedSources.filter(k=>item[k]!==undefined)
+    if(sources.length!==1)errors.push({path:at,message:'needs exactly one of '+allowedSources.join(', ')})
     if(item.use&&!refExists(item.use))errors.push({path:at+'/use',message:'unknown reference '+item.use})
     if(item.at&&!(item.at[0]<item.at[1]))errors.push({path:at+'/at',message:'window [a, b] needs a < b'})
     if(item.override)warnings.push({path:at+'/override',message:'override reaches into the child; prefer inputs (with)'})

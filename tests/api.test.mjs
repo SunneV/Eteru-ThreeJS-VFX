@@ -163,7 +163,10 @@ test('resolve inlines references, binds inputs and unfolds legacy stacks',async(
   const resolved=await api.resolve(mix,ctx)
   assert.equal(resolved.layers[0].composition.layers[0].effect.render.params.size,2)
   assert.deepEqual(resolved.layers[1].effect.palette,palette)
-  await assert.rejects(api.instantiate(mix,{},ctx),{code:'not_supported',message:/step 7/})
+  const mixInst=await api.instantiate(mix,{},ctx)
+  mixInst.update(0.4)
+  assert.equal(mixInst.layers.length,2)
+  mixInst.dispose()
   await assert.rejects(api.resolve({...mix,layers:[{as:'x',use:'fx:1',with:{bogus:1}}]}),/unknown input "bogus"/)
   await assert.rejects(api.resolve({...mix,layers:[{as:'x',use:'comp:loop'}]},{library:{get:()=>({format:'eteru-vfx/1',level:'composition',name:'L',layers:[{as:'y',use:'comp:loop'}]})}}),/cycle/)
 
@@ -182,8 +185,12 @@ test('resolve inlines references, binds inputs and unfolds legacy stacks',async(
     links:[{on:'volley.contact',do:'barrier.impact'}]}
   assert.ok(api.validate(scene).ok)
   assert.equal((await api.resolve(scene)).actors[1].effect.render.kind,'volley')
-  await assert.rejects(api.instantiate(scene),{code:'not_supported'})
-  assert.throws(()=>api.compileScene(scene),{code:'not_supported'})
+  const sceneInst=await api.instantiate(scene)
+  sceneInst.update(0.5)
+  sceneInst.dispose()
+  const sched=await api.compileScene(scene)
+  assert.equal(sched.format,'eteru-scene-schedule/1')
+  assert.equal(sched.actors.length,2)
 })
 
 test('json-project equals the editor project of the same state',async()=>{

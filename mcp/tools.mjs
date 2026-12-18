@@ -48,7 +48,7 @@ export const tools=[
     inputSchema:{type:'object',additionalProperties:false,required:['patch'],properties:{ref:refSchema,doc:docSchema,
       patch:{anyOf:[{type:'object'},{type:'array',items:{type:'object'}}]},save_as:{type:'string'}}}},
   {name:'vfx_compose',title:'Compose effects',annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
-    description:'Build a composition (layers of components) or a scene (actors + links) from references and inputs, validate it and save it as draft:<name>. Stacked mod layers (sparks, smoke, motes, stars, shards, flame, bolt, ripple, crack, snow, rain, leaves, runes, beam) on one main effect play and export now; layers with their own time window, transform or anchor, and scenes, validate and resolve but play with the composition runtime (step 7).',
+    description:'Build a composition (layers of components) or a scene (actors + links + outcome) from references, native blk-* blocks, actors and inputs, validate and resolve it, save it as draft:<name> and push to the live preview.',
     inputSchema:{type:'object',additionalProperties:false,required:['name'],properties:{
       level:{type:'string',enum:['composition','scene'],default:'composition'},name:{type:'string'},description:{type:'string'},
       palette:{type:'array',items:{type:'string'},description:'Three "#rrggbb" colours; default from the first layer.'},

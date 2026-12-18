@@ -69,6 +69,15 @@ set('shield wall',{search:{taxonomy:{type:'barrier',role:'defense',archetype:'sh
 set('heal',{search:{taxonomy:{type:'heal',role:'support',archetype:'aura-trail'}}})
 set('portal',{search:{taxonomy:{type:'portal',role:'movement',archetype:'vortex-gravity'}}})
 
+const stdIface=(anchors,events=[],actions=['start','stop','fade'])=>({interface:{inputs:{size:{type:'number',min:0.4,max:2.4,default:1,bind:['render.params.size']}},anchors,events,actions}})
+set('sparks smoke flame motes aura runes orb vines',stdIface({origin:[0,0,0],ground:[0,0,0]}))
+set('burst implosion nova',stdIface({origin:[0,1,0],impact:[0,0.4,0],ground:[0,0,0]},['blast','impact']))
+set('projectile',stdIface({origin:[0,0,0],muzzle:[0,1.2,-2],target:[0,1.2,2],impact:[0,1.2,2]},['contact','impact'],['launch','start','stop']))
+set('shield',stdIface({origin:[0,0,0],impact:[0,1.5,0]},['contact','impact','break'],['impact','break','raise','still','powered']))
+set('slash',stdIface({origin:[0,1.2,0],impact:[0,1.2,1.5]},['cut','impact']))
+set('beam bolt crack',stdIface({origin:[0,0,0],muzzle:[0,1.5,0],target:[0,1.5,4],impact:[0,1.5,4]},['contact','impact']))
+set('vortex portal',stdIface({origin:[0,1.2,0],ground:[0,0,0]},['blast']))
+
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 function merge(a,b){
   const out={...a}

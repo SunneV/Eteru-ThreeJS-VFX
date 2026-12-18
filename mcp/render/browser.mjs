@@ -115,12 +115,12 @@ export function createRenderer({root,profiles,log=()=>{}}){
       try{await rm(s.dir,{recursive:true,force:true});break}catch{await sleep(300)}
     }
   }
-  // request: {settings, times, width, height, transparent} -> RGBA frames
-  async function draw({settings,times,width,height,transparent}){
+  // request: {doc?, settings, times, width, height, transparent} -> RGBA frames
+  async function draw({doc=null,settings,times,width,height,transparent}){
     session??=start()
     const s=await session.catch(error=>{session=null;throw error})
     s.errors.length=0
-    await evaluate(s,'__vfx.begin('+JSON.stringify(settings)+','+width+','+height+','+!!transparent+')')
+    await evaluate(s,'__vfx.begin('+JSON.stringify(settings)+','+width+','+height+','+!!transparent+','+JSON.stringify(doc)+')')
     try{
       const frames=[]
       for(const t of times){

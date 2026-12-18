@@ -1,5 +1,6 @@
 // Draws editor states with the editor's own stage and capture path
 // (createStage -> configure -> beginCapture -> frame), as the exporter does.
+import '../../src/runtime.js'
 import {createStage} from '../../src/engine/scene.js'
 import {makePort} from '../../src/export/atlas.js'
 
@@ -13,10 +14,12 @@ function base64(bytes){
 }
 window.__vfx={
   ready:true,
-  begin(settings,width,height,transparent){
+  begin(settings,width,height,transparent,doc=null){
     if(batch)this.end()
-    stage??=createStage(canvas,settings)
-    stage.configure(settings)
+    const safe={mods:[],lod:0,kind:'sparks',...settings}
+    stage??=createStage(canvas,safe)
+    if(doc&&(doc.level==='scene'||(doc.level==='composition'&&!doc.id)))stage.configureDoc(doc,safe)
+    else stage.configure(safe)
     batch=stage.beginCapture(width,height,transparent)
     tile=document.createElement('canvas')
     tile.width=width;tile.height=height;size=[width,height]

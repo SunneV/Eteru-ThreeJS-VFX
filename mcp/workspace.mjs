@@ -26,21 +26,42 @@ export async function openWorkspace(folder){
     return s
   }
   const draftFile=name=>path.join(real,'drafts',draftName(name)+'.vfx.json')
+  const liveFile=path.join(real,'.live.json')
+  let lastLive={state:'idle',updatedAt:0}
+  async function writeLive(payload){
+    const next={...payload,updatedAt:payload.updatedAt??Date.now()}
+    lastLive=next
+    const temp=liveFile+'.tmp'
+    await writeFile(temp,JSON.stringify(next,null,2)+'\n','utf8')
+    await rename(temp,liveFile)
+    return next
+  }
   return {
     root:real,
     draftName,
+    liveFile,
+    getLiveStatus:()=>lastLive,
+    setLiveStatus:writeLive,
     async saveDraft(name,doc){
       const data=JSON.stringify(doc,null,2)+'\n'
       if(Buffer.byteLength(data)>limits.draft)fail('A draft is limited to '+(limits.draft>>10)+' KiB')
       const file=await inside(draftFile(name)),temp=file+'.tmp'
       await writeFile(temp,data,'utf8');await rename(temp,file)
-      return {ref:'draft:'+draftName(name),path:file}
+      const ref='draft:'+draftName(name)
+      await writeLive({state:'ready',tool:'save',label:'Ready · '+(doc.name||ref),ref,level:doc.level,name:doc.name,doc})
+      return {ref,path:file}
     },
     // comp:<slug> and scene:<slug> are drafts of that level.
     async loadDraft(ref){
       const [, prefix='draft',name]=String(ref).match(/^(?:(draft|comp|scene):)?(.+)$/)??[]
       const file=draftFile(name)
-      const doc=JSON.parse(await readFile(file,'utf8').catch(()=>fail('No draft '+ref,'not_found')))
+      let doc
+      try{doc=JSON.parse(await readFile(file,'utf8'))}
+      catch{
+        const ext=prefix==='scene'?'.scene.json':'.composition.json'
+        const exPath=path.join(path.dirname(real),'examples',draftName(name)+ext)
+        doc=JSON.parse(await readFile(exPath,'utf8').catch(()=>fail('No draft '+ref,'not_found')))
+      }
       if(prefix==='comp'&&doc.level!=='composition'||prefix==='scene'&&doc.level!=='scene')fail(ref+' is a '+doc.level+', not a '+(prefix==='comp'?'composition':'scene'),'not_found')
       return doc
     },

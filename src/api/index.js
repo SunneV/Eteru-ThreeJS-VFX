@@ -73,19 +73,45 @@ export async function resolve(docOrRef,ctx={}){
   return resolveDoc(doc,loader(ctx),{look:ctx.look})
 }
 
-// Editor state of a resolved legacy document; free compositions and scenes
-// wait for the composition runtime (step 7).
+// Editor state of a resolved document (legacy preset, free composition, scene, or blk-* effect).
 export async function settings(doc,overrides={},ctx={}){
   const checked=validateSettings(overrides)
   if(!checked.ok)throw Object.assign(error('Invalid settings: '+checked.errors.map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
   const resolved=await resolve(doc,{...ctx,look:overrides?.style??ctx.look})
-  if(resolved.level==='scene')throw notYet('scenes need compileScene()')
   const shape=legacyShape(resolved)
-  if(!shape.main)throw notYet(shape.reason)
-  return {resolved,state:stateOf(toRecord(resolved),overrides)}
+  if(shape.main){
+    return {resolved,state:stateOf(toRecord(resolved),overrides)}
+  }
+  const {defaults,base}=await import('../core/document/state.js')
+  const {applyLook}=await import('../engine/looks.js')
+  const look=overrides?.style??'cinematic'
+  const state={
+    ...base,
+    ...defaults,
+    ...applyLook({},look),
+    id:resolved.id??0,
+    short:resolved.name||'Scene',
+    name:resolved.description||resolved.name||'Scene',
+    kind:resolved.render?.kind??'sparks',
+    mods:[],
+    colors:resolved.palette??['#201438','#ff7722','#fff4d0'],
+    duration:resolved.duration??6,
+    loop:Boolean(resolved.loop),
+    repeat:Boolean(resolved.loop),
+    seed:resolved.seed??1,
+    lod:0,
+    energy:1,
+    size:1,
+    scale:1,
+    rate:1,
+    height:0,
+    turbulence:1,
+    main:true,
+    viewMode:resolved.level==='scene'?'cinema':'normal',
+    ...overrides
+  }
+  return {resolved,state}
 }
-
-export function compileScene(){throw notYet('compileScene()')}
 
 function collectKinds(node,out=new Set(['classic'])){
   if(!node||typeof node!=='object')return out
@@ -97,6 +123,9 @@ function collectKinds(node,out=new Set(['classic'])){
   for(const a of node.actors??[]){
     if(a.effect)collectKinds(a.effect,out)
     if(a.composition)collectKinds(a.composition,out)
+  }
+  for(const lk of node.links??[]){
+    if(lk.spawn?.effect)collectKinds(lk.spawn.effect,out)
   }
   return out
 }
@@ -114,23 +143,47 @@ export async function load(docOrRef,ctx={}){
   return {resolved,kinds}
 }
 
+export async function compileScene(docOrRef,ctx={}){
+  const {resolved}=await load(docOrRef,ctx)
+  if(resolved.level!=='scene')throw error('compileScene() requires a scene document (level: "scene").','invalid')
+  const {compileScene:compile}=await import('../core/scene.js')
+  return compile(resolved,ctx)
+}
+
 export async function instantiate(doc,opts={},ctx={}){
   const checked=validateSettings(opts.settings)
   if(!checked.ok)throw Object.assign(error('Invalid settings: '+checked.errors.map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
   const {resolved}=await load(doc,{...ctx,look:opts.settings?.style??ctx.look})
   const shape=legacyShape(resolved)
-  if(!shape.main)throw notYet(shape.reason)
-  const state=stateOf(toRecord(resolved),opts.settings)
-  const {createVFX}=await import('../engine/engine.js')
-  const fx=createVFX(state)
-  return {group:fx.group,update:fx.update,get duration(){return fx.duration},events:resolved.events??[],
-    setLOD:fx.setLOD,setDistance:fx.setDistance,setTransform:fx.setTransform,dispose:fx.dispose,settings:state}
+  if(shape.main){
+    const state=stateOf(toRecord(resolved),opts.settings)
+    const {createVFX}=await import('../engine/engine.js')
+    const fx=createVFX(state)
+    return {group:fx.group,update:fx.update,get duration(){return fx.duration},events:resolved.events??[],
+      setLOD:fx.setLOD,setDistance:fx.setDistance,setTransform:fx.setTransform,dispose:fx.dispose,settings:state}
+  }
+  if(resolved.level==='scene'){
+    const [{compileScene:compile,instantiateScene}]=await Promise.all([import('../core/scene.js')])
+    const schedule=compile(resolved,opts)
+    const inst=instantiateScene(schedule,{...opts,lod:opts.lod??0,style:opts.settings?.style??'cinematic'})
+    return {...inst,events:schedule.events,setTransform:(s=1,h=0)=>{inst.group.scale.setScalar(s);inst.group.position.y=h}}
+  }
+  const {createComposition}=await import('../core/compose.js')
+  return createComposition(resolved,{...opts,lod:opts.lod??0,style:opts.settings?.style??'cinematic'})
 }
 
 // -> {files: [{name, data: string | Uint8Array}], notes: string[]}
 export async function exportDoc(doc,target,opts={},ctx={}){
   if(target==='index-js'&&doc==null)return exportState({id:0},target,opts)
   const {resolved,state}=await settings(doc,opts.settings,ctx)
+  if(target==='threejs-module'&&!legacyShape(resolved).main){
+    const used=[...collectKinds(resolved)]
+    const template=opts.template??await opts.loadTemplate?.(used)
+    if(!template)throw error('threejs-module needs opts.template or opts.loadTemplate','needs_template')
+    const {renderModule}=await import('../export/module.js')
+    const safeName=(resolved.name||'scene').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'scene'
+    return {files:[{name:'eteru-threejs-vfx-'+safeName+'.mjs',data:renderModule(template,resolved)}],notes:['Bundled '+resolved.level+' with '+used.length+' renderer kind(s).']}
+  }
   return exportState(state,target,{...opts,doc:resolved})
 }
 export {FORMAT as format}

@@ -105,11 +105,9 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     assert.match(project.content[0].text,/eteru-threejs-vfx-v1/)
 
     const free=await server.call('vfx_compose',{name:'Fireball',layers:[{use:4773},{use:'fx:4779',at:[.05,1],with:{palette:'$palette'}}]})
-    assert.equal(free.structuredContent.instantiable,false)
-    assert.match(free.structuredContent.reason,/step 7/)
-    const blocked=await server.call('vfx_export',{ref:'draft:fireball',target:'json-project'})
-    assert.equal(blocked.isError,true)
-    assert.match(blocked.content[0].text,/Not supported yet \(step 7\)/)
+    assert.equal(free.structuredContent.instantiable,true)
+    const freeMjs=await server.call('vfx_export',{ref:'draft:fireball',target:'threejs-module'})
+    assert.equal(freeMjs.isError,false,freeMjs.content[0].text)
 
     assert.equal((await server.call('vfx_get',{ref:99999})).isError,true)
     assert.equal((await server.call('vfx_get',{ref:'draft:../../package'})).isError,true)

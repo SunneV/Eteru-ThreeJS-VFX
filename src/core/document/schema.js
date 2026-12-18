@@ -128,7 +128,7 @@ const kindParamSpecs={
 
   aureole:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine')},
   babylon:{variant:variant(99),influence:str('influence'),source:str('source',babylonSources,'observed'),flight:str('flight',babylonFlights,'observed'),impact:str('impact',babylonImpacts,'observed')},
-  bastion:{variant:variant(39),finish:num('finish'),damage:num('damage'),impactX:num('impactX'),impactY:num('impactY'),force:num('force'),shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode),shockRadius:num('shockRadius'),spall:num('spall')},
+  bastion:{variant:variant(39),finish:num('finish'),damage:num('damage'),impactX:num('impactX'),impactY:num('impactY'),force:num('force'),shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode),shockRadius:num('shockRadius'),spall:num('spall'),strength:{type:'number',minimum:0.1,maximum:10,default:1,description:'Barrier integrity strength multiplier for scene combat resolution.'}},
   biome:{variant:variant(99),cues:str('cues')},
   blade:{variant:variant(319),paletteName:str('paletteName')},
   bolide:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
@@ -209,26 +209,55 @@ const effectBody={type:'object',required:['level','render'],additionalProperties
     params:{type:'object',description:'Renderer parameters, validated per kind.'}}}}}
 const layer={type:'object',required:['as'],additionalProperties:false,properties:{
   as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},
-  at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},anchor:{type:'string',description:'Parent anchor "<layer>.<anchor>" to attach to.'},
+  at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},anchor:{type:'string',description:'Parent or sibling anchor "<layer>.<anchor>" or "<a..b>".'},
   with:values,transform:{$ref:'#/$defs/transform'},
+  mute:{type:'boolean'},solo:{type:'boolean'},
   mod:{type:'boolean',description:'Legacy stacked layer: shares the main layer params, seed + 127·i, density ×0.82. Needs an inline effect of a mod kind with empty params.'},
   override:{type:'object',description:'Escape hatch: deep params of the child. Flagged by lint.'},
   from:{...ref,description:'Set by resolve(): the reference this inline component came from.'}}}
 const compositionBody={type:'object',required:['level','layers'],additionalProperties:false,properties:{
   ...header,level:{const:'composition'},layers:{type:'array',items:{$ref:'#/$defs/layer'},minItems:1,maxItems:64}}}
+const motionClip={type:'object',required:['clip','at'],additionalProperties:false,properties:{
+  clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0}}}
+const rigSpec={type:'object',required:['type'],additionalProperties:false,properties:{
+  type:{enum:['mannequin','silhouette','ghost','hidden']},weapon:{type:'string',default:'sword'},
+  cloak:{type:'boolean'},colors:{type:'array',items:color,minItems:3,maxItems:3},
+  motions:{type:'array',items:motionClip}}}
 const actor={type:'object',required:['as'],additionalProperties:false,properties:{
-  as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},
-  position:vec3,rotation:vec3,scale:{type:'number',exclusiveMinimum:0},with:values,at:window,
+  as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},rig:rigSpec,
+  position:vec3,rotation:vec3,scale:{type:'number',exclusiveMinimum:0},with:values,at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},
+  anchor:{type:'string',description:'Optional live actor/stage socket or range "<actor>.<socket>" or "<actor>.<a>..<actor>.<b>".'},
+  mute:{type:'boolean'},solo:{type:'boolean'},
   spawn:{type:'object',additionalProperties:false,properties:{count:{type:'integer',minimum:1,maximum:64},
     pattern:{type:'string'},interval:{type:'number',minimum:0,maximum:10},from:vec3,
     to:{anyOf:[vec3,{type:'string',description:'"<actor>.<anchor>"'}]}}},
   from:{...ref,description:'Set by resolve().'}}}
 const link={type:'object',required:['on'],additionalProperties:false,properties:{
-  on:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9:_-]*$',description:'"<actor>.<event>", e.g. "volley.contact".'},
-  do:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9_-]*$',description:'"<actor>.<action>", e.g. "barrier.impact".'},
+  on:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-zA-Z0-9:_-]+$',description:'"<actor>.<event>", e.g. "volley.contact".'},
+  do:{type:'string',pattern:'^[a-z][a-z0-9_-]*\\.[a-zA-Z0-9:_-]+$',description:'"<actor>.<action>", e.g. "barrier.impact".'},
   spawn:{type:'object',properties:{use:ref,effect:{$ref:'#/$defs/effect'},at:{type:'string'}}},with:values}}
+const stageSpec={type:'object',required:['preset'],additionalProperties:false,properties:{
+  preset:{type:'string',minLength:1,maxLength:64},params:{type:'object'}}}
+const fieldSpec={type:'object',required:['as','type'],additionalProperties:false,properties:{
+  as:name,type:{enum:['wind','gravity','vortex','turbulence']},position:vec3,
+  radius:{type:'number',exclusiveMinimum:0},strength:{type:'number'},direction:vec3,at:window}}
+const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:false,properties:{
+  as:{type:'string'},at:window,eye:vec3,aim:{anyOf:[vec3,{type:'string'}]},
+  fov:{type:'number',minimum:12,maximum:110},dolly:vec3,shake:{type:'number',minimum:0},ease:{type:'string'}}}
+const timeWarpSpec={type:'object',required:['at','rate'],additionalProperties:false,properties:{
+  at:window,rate:{type:'number',exclusiveMinimum:0,maximum:4},label:{type:'string'}}}
+const postFxSpec={type:'object',required:['at'],additionalProperties:false,properties:{
+  at:window,whiteout:{type:'number',minimum:0,maximum:1},bloomSpike:{type:'number',minimum:0,maximum:5},
+  exposure:{type:'number',minimum:0.1,maximum:5},vignette:{type:'number',minimum:0,maximum:2}}}
 const sceneBody={type:'object',required:['level','actors'],additionalProperties:false,properties:{
-  ...header,level:{const:'scene'},actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:64},
+  ...header,level:{const:'scene'},
+  stage:stageSpec,
+  fields:{type:'array',items:fieldSpec,maxItems:16},
+  shots:{type:'array',items:shotSpec,maxItems:64},
+  timeWarp:{type:'array',items:timeWarpSpec,maxItems:32},
+  postFx:{type:'array',items:postFxSpec,maxItems:32},
+  curves:{type:'object',additionalProperties:{type:'array',items:{type:'array',prefixItems:[unit,{type:'number'}],minItems:2,maxItems:2}}},
+  actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:64},
   links:{type:'array',items:{$ref:'#/$defs/link'},maxItems:256},
   outcome:{type:'object',additionalProperties:false,properties:{rule:{enum:['integrity','none']},barrier:{type:'string'},
     result:{enum:['auto','protect','break']}}},
@@ -236,7 +265,7 @@ const sceneBody={type:'object',required:['level','actors'],additionalProperties:
 const defs={
   effect:effectBody,composition:compositionBody,scene:sceneBody,layer,actor,link,
   input:{type:'object',required:['type'],additionalProperties:false,properties:{
-    type:{enum:['number','integer','boolean','string','color','palette','enum']},min:{type:'number'},max:{type:'number'},
+    type:{enum:['number','integer','boolean','string','color','palette','enum','vec3']},min:{type:'number'},max:{type:'number'},
     default:{},value:{},enum:{type:'array'},label:{type:'string'},
     bind:{type:'array',items:{type:'string'},description:'Paths inside this component, e.g. "layers[*].palette" or "layers[0].params.size".'}}},
   event:{type:'object',required:['at','type'],properties:{at:unit,

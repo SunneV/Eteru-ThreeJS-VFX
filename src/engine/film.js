@@ -44,10 +44,10 @@ export function createFilm(renderer){
   const inkReduce=pass(down.uniforms,inkDown)
   const final=pass({image:u(frame.texture),zScene:u(frame.depthTexture),
     planes:u(new T.Vector3()),resolve:u(1),air:u(0),lensBlur:u(0),m1:u(levels[0].texture),m2:u(levels[1].texture),m3:u(levels[2].texture),m4:u(levels[3].texture),
-    inv:u(new T.Vector2()),exposure:u(1),glare:u(.75),hot:u(0),phase:u(0),alphaMode:u(0),mode:u(0),impact:u(0),rush:u(0),fringe:u(0),softness:u(0),facets:u(0),sat:u(1),grade:u(1),vignette:u(1),outline:u(0),bands:u(5),economy:u(0)},`
+    inv:u(new T.Vector2()),exposure:u(1),glare:u(.75),hot:u(0),phase:u(0),alphaMode:u(0),mode:u(0),impact:u(0),rush:u(0),fringe:u(0),softness:u(0),facets:u(0),sat:u(1),grade:u(1),vignette:u(1),outline:u(0),bands:u(5),economy:u(0),whiteout:u(0),bloomSpike:u(0),exposureBoost:u(1)},`
     uniform sampler2D image,m1,m2,m3,m4;
     uniform vec2 inv;
-    uniform float exposure,glare,hot,phase,alphaMode,mode,impact,rush,fringe,softness,facets,sat,grade,vignette,outline,bands,economy;
+    uniform float exposure,glare,hot,phase,alphaMode,mode,impact,rush,fringe,softness,facets,sat,grade,vignette,outline,bands,economy,whiteout,bloomSpike,exposureBoost;
     float hash21(vec2 p){
       vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
       p3+=dot(p3,p3.yzx+33.33);
@@ -148,6 +148,7 @@ export function createFilm(renderer){
       float grey=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
       vec3 graded=mix(vec3(grey),gl_FragColor.rgb,sat);
       gl_FragColor.rgb=clamp((graded-.44)*grade+.44,0.,1.)*alpha;
+      if(whiteout>.001)gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),clamp(whiteout,0.,1.))*alpha;
     }`)
   // The same layout is shared, but each look has its own compiled program.
   // Three only compiles a program on the first frame that actually needs it.
@@ -172,7 +173,7 @@ export function createFilm(renderer){
     if(point.z>=-1&&point.z<=1&&Math.abs(point.x)<1.07&&Math.abs(point.y)<1.07)
       anchor.set(.5+point.x*.5,.5+point.y*.5)
   }
-  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0){
+  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={}){
     renderer.getDrawingBufferSize(dims)
     const w=dims.x,h=dims.y
     frame.setSize(w,h)
@@ -197,7 +198,10 @@ export function createFilm(renderer){
       prev=level
     }
     const a=final.uniforms
-    a.inv.value.set(1/w,1/h);a.exposure.value=s.exposure??1;a.glare.value=s.bloom??.75
+    a.inv.value.set(1/w,1/h);a.exposure.value=(s.exposure??1)*(post.exposureBoost??1);a.glare.value=(s.bloom??.75)+(post.bloomSpike??0)
+    a.whiteout.value=post.whiteout??0
+    a.bloomSpike.value=post.bloomSpike??0
+    a.exposureBoost.value=post.exposureBoost??1
     a.economy.value=+eco
     a.planes.value.set(camera.near,camera.far,Math.max(3,Math.hypot(camera.position.x,camera.position.y-2.25,camera.position.z)))
     a.resolve.value=s.resolve??.94

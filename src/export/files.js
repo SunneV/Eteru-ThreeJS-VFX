@@ -3,7 +3,7 @@ import {projectArchive} from './archive.js'
 import {renderModule} from './module.js'
 
 export const project=s=>JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)
-export const base=s=>'eteru-threejs-vfx-'+String(s.id).padStart(3,'0')+'-'+s.short.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
+export const base=s=>'eteru-threejs-vfx-'+String(s.id??0).padStart(3,'0')+'-'+String(s.short||'scene').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
 export function download(file,name){
   if(!file?.size)throw new Error('Empty file.')
   const link=document.createElement('a')

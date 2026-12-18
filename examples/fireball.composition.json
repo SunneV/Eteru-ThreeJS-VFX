@@ -1,0 +1,73 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Fireball",
+  "description": "Layered fireball composition built from existing cauldron orb, torch flame, sparks and smoke components.",
+  "taxonomy": {
+    "type": "projectile",
+    "role": "attack",
+    "element": "Fire",
+    "scale": "medium",
+    "playback": "once",
+    "collection": "Examples",
+    "family": "example:fireball",
+    "tags": ["fireball", "composition", "fire"]
+  },
+  "palette": ["#3b0a08", "#ff6b1a", "#fff2a8"],
+  "duration": 2.4,
+  "loop": false,
+  "seed": 7001,
+  "inputs": {
+    "palette": {
+      "type": "palette",
+      "default": ["#3b0a08", "#ff6b1a", "#fff2a8"],
+      "label": "Fireball Palette",
+      "bind": ["layers[0].palette", "layers[1].palette", "layers[2].palette"]
+    },
+    "size": {
+      "type": "number",
+      "min": 0.3,
+      "max": 2.4,
+      "default": 0.65,
+      "label": "Core Size",
+      "bind": ["layers[0].transform.scale", "layers[1].transform.scale"]
+    }
+  },
+  "anchors": {
+    "origin": [0, 0, 0],
+    "core": [0, 0, 0],
+    "impact": [0, 0, 0]
+  },
+  "layers": [
+    {
+      "as": "core",
+      "use": "fx:505",
+      "at": [0, 1],
+      "with": { "palette": "$palette" },
+      "transform": { "position": [0, -1.2, 0], "scale": 0.65 }
+    },
+    {
+      "as": "flame",
+      "use": "fx:204",
+      "at": [0, 1],
+      "anchor": "core.origin",
+      "with": { "palette": "$palette" },
+      "transform": { "position": [0, -0.4, 0], "scale": 0.72 }
+    },
+    {
+      "as": "sparks",
+      "use": "fx:37",
+      "at": [0.05, 0.95],
+      "anchor": "core.origin",
+      "with": { "palette": "$palette" },
+      "transform": { "position": [0, -0.2, 0], "scale": 0.65 }
+    },
+    {
+      "as": "smoke",
+      "use": "fx:113",
+      "at": [0.1, 1],
+      "anchor": "core.origin",
+      "transform": { "position": [0, -0.5, 0], "scale": 0.55 }
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 import '../kinds.js'
 import {cameraOf,lookOf} from '../core/registry.js'
+import {createComposition} from '../core/compose.js'
+import {compileScene,instantiateScene} from '../core/scene.js'
 import {sourceSeconds} from './retime.js'
 import {previewCache} from './cache.js'
 import {sampleTime} from './clock.js'
@@ -15,6 +17,9 @@ import {createFilm} from './film.js'
 import {makeWorld} from './world.js'
 import {makeDais} from './dais.js'
 import {createVFX,windAt,lodForDistance} from './engine.js'
+
+const providers={createActor:null,createStage:null,actorSolver:null}
+export function registerSceneProviders(next={}){Object.assign(providers,next)}
 
 export function createStage(canvas,initial) {
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
@@ -38,7 +43,12 @@ export function createStage(canvas,initial) {
   const hemi=new T.HemisphereLight(0xfffaff,0xe6c6b0,1.8)
   const glow=new T.PointLight(0xff7c14,6,6,1.5)
   glow.position.set(0,1.13,.14)
-  scene.add(sun,hemi,glow)
+  const poolLights=Array.from({length:6},()=>{
+    const l=new T.PointLight(0xffaa44,0,10,1.5)
+    l.visible=false
+    return l
+  })
+  scene.add(sun,hemi,glow,...poolLights)
   let world,classic,alpine,film,cinematic,style,nearView=false
   const environment=()=>{
     if(world)world.group.visible=false
@@ -52,6 +62,7 @@ export function createStage(canvas,initial) {
   const dais=makeDais()
   scene.add(dais)
   let settings=initial,fx,prev='',mood='',quality,px,elapsed=0,frames=0,changed=true
+  let docMode=null,sceneDoc=null,previewActor=null,previewActorMode='off',debugOverlay=null,cookingOverlay=null,userOrbit=false
   let tw=0,th=0,subject=null
   const modest=(globalThis.navigator?.deviceMemory??8)<=4
   const cache=previewCache(modest?{count:3,limit:19*1024*1024}:{})
@@ -84,6 +95,7 @@ export function createStage(canvas,initial) {
     mood=m;renderer.shadowMap.needsUpdate=true
   }
   function configure(s) {
+    if(docMode)clearDoc()
     const {phaseTiming,wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
     const needsClose=!!lookOf(s).close
     const newPerspective=needsClose!==nearView||cinematic!==isFilm(s.style)
@@ -121,6 +133,77 @@ export function createStage(canvas,initial) {
     }
     changed=true
   }
+  function configureDoc(doc,s=settings){
+    const prevStyle=style
+    docMode=null
+    if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
+    if(fx?.group)fx.group.visible=true
+    settings={...settings,...s}
+    style=settings.style??'cinematic'
+    cinematic=isFilm(style)
+    if(!world||prevStyle!==style)environment()
+    if(doc.palette?.[1])glow.color.set(doc.palette[1])
+    if(mood!==settings.mood)lighting(settings.mood||'night')
+    const show=Boolean(settings.platform)&&settings.mood!=='none'&&!doc?.stage
+    world.setPlatform(show)
+    if(dais.visible!==show){dais.visible=show;renderer.shadowMap.needsUpdate=true}
+    if(settings.quality!==quality){
+      quality=settings.quality||'auto'
+      px=quality==='eco'?.78:quality==='ultra'?Math.min(2,Math.max(1.35,window.devicePixelRatio)):Math.min(isToon(style)?1.05:1.5,window.devicePixelRatio)
+      renderer.shadowMap.enabled=quality!=='eco'&&!cinematic
+      renderer.shadowMap.needsUpdate=true
+      resize()
+    }
+    for(const l of poolLights){l.intensity=0;l.visible=false}
+    if(fx?.group)fx.group.visible=false
+    userOrbit=false
+    if(doc.level==='scene'){
+      const sched=compileScene(doc,{actorSolver:providers.actorSolver})
+      sceneDoc=instantiateScene(sched,{
+        createActor:providers.createActor,
+        createStage:providers.createStage,
+        settings,
+        style,
+        lod:settings.lod==='auto'?0:Number(settings.lod||0),
+        palette:doc.palette??settings.colors
+      })
+      docMode='scene'
+      scene.add(sceneDoc.group)
+    }else{
+      sceneDoc=createComposition(doc,{
+        settings,
+        style,
+        lod:settings.lod==='auto'?0:Number(settings.lod||0)
+      })
+      docMode='composition'
+      scene.add(sceneDoc.group)
+    }
+    if(doc.stage?.preset==='dungeon-hall'||doc.level==='scene'){
+      if(!doc.stage||doc.stage.preset==='none'){}else{dais.visible=false;world.group.visible=false;studio.visible=false}
+    }
+    changed=true
+    return sceneDoc
+  }
+  function clearDoc(){
+    if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
+    docMode=null
+    if(fx?.group)fx.group.visible=true
+    for(const l of poolLights){l.intensity=0;l.visible=false}
+    changed=true
+  }
+  function setPreviewActor(mode='off'){
+    previewActorMode=mode
+    if(previewActor){previewActor.dispose?.();previewActor.group?.removeFromParent?.();previewActor=null}
+    if(mode==='off'||!providers.createActor)return null
+    const clips={swordsman:{type:'silhouette',weapon:'sword',cloak:true,motions:[{clip:'sword_horizontal_slash',at:[0,1]}]},
+      mage:{type:'silhouette',weapon:'staff',cloak:true,motions:[{clip:'staff_cast_beam',at:[0,1]}]},
+      duel:{type:'mannequin',weapon:'katana',cloak:false,motions:[{clip:'sword_combo_3hit',at:[0,1]}]}}
+    const rig=clips[mode]||clips.swordsman
+    previewActor=providers.createActor({as:'preview_'+mode,position:[0,0,-1.4],rotation:[0,0,0],scale:1,rig},{duration:settings.duration||4})
+    if(previewActor?.group)scene.add(previewActor.group)
+    changed=true
+    return previewActor
+  }
   function resize(){
     if(baking)return
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight)
@@ -145,10 +228,35 @@ export function createStage(canvas,initial) {
     camera.position.copy(controls.target).add(delta);controls.update();changed=true
   }
   function step(t){
-    const clock=settings.energy*settings.rate
+    const clock=Math.max(1e-5,(settings.energy??1)*(settings.rate??1))
     const w=windAt(settings,sampleTime(settings,t*clock)/clock)
+    if(!Number.isFinite(w[0]))w[0]=0
+    if(!Number.isFinite(w[1]))w[1]=0
+    if(sceneDoc){
+      sceneDoc.update(t,w)
+      const emitted=sceneDoc.getLights?.()??[]
+      for(let i=0;i<poolLights.length;i++){
+        const pl=poolLights[i],src=emitted[i]
+        if(src){
+          pl.visible=true
+          pl.color.set(src.color??0xffaa44)
+          pl.position.set(src.position?.[0]??0,src.position?.[1]??1.5,src.position?.[2]??0)
+          pl.intensity=src.intensity??4
+          pl.distance=src.distance??12
+        }else{pl.intensity=0;pl.visible=false}
+      }
+      glow.intensity=emitted.length?0:(settings.lightingPower??1)*(lookOf(settings).glow??2.4)
+      if(studio.visible)studio.userData.update(settings.mood,t)
+      if(world.group.visible)world.update(t,...w)
+      debugOverlay?.update?.(sceneDoc,t)
+      cookingOverlay?.update?.(performance.now()*0.001)
+      return
+    }
     if(settings.lod==='auto')fx.setDistance(controls.getDistance())
     fx.update(t,w)
+    if(previewActor)previewActor.update?.(t,settings.duration||4)
+    debugOverlay?.update?.(fx,t)
+    cookingOverlay?.update?.(performance.now()*0.001)
     glow.intensity=(settings.lightingPower??1)*(settings.main?1:.46)*(lookOf(settings).glow??3.3)*(.89+.083*Math.sin(t*5)+.07*Math.sin(t*8.74))
     const power=settings.size*settings.scale
     glow.position.y=1.13*power+settings.height
@@ -187,6 +295,27 @@ export function createStage(canvas,initial) {
     if(world.group.visible)world.update(t,...w)
   }
   function drawScene(t,alpha=false){
+    if(sceneDoc){
+      const camPose=!userOrbit&&settings.viewMode!=='normal'?sceneDoc.getCamera?.(t):null
+      const oldPos=camera.position.clone(),oldTarget=controls.target.clone(),oldFov=camera.fov
+      if(camPose){
+        camera.position.fromArray(camPose.eye)
+        controls.target.fromArray(camPose.aim)
+        camera.lookAt(controls.target)
+        if(camPose.fov&&camPose.fov!==camera.fov){camera.fov=camPose.fov;camera.updateProjectionMatrix()}
+      }
+      const post=sceneDoc.getPostFx?.()??{}
+      try{
+        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',0,0,post)
+        else renderer.render(scene,camera)
+      }finally{
+        if(camPose){
+          camera.position.copy(oldPos);controls.target.copy(oldTarget)
+          if(oldFov!==camera.fov){camera.fov=oldFov;camera.updateProjectionMatrix()}
+        }
+      }
+      return
+    }
     direct(settings,t,controls.target,motion=>{
       const power=glow.intensity
       glow.intensity*=1+motion.hit*.88
@@ -252,24 +381,29 @@ export function createStage(canvas,initial) {
     }finally{batch.close()}
   }
   reset();configure(initial)
-  controls.addEventListener('change',()=>changed=true)
+  controls.addEventListener('change',()=>{changed=true;if(sceneDoc)userOrbit=true})
   window.addEventListener('resize',resize)
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
     if(canvas.clientWidth!==tw||canvas.clientHeight!==th)resize()
   }).observe(canvas)
   function stats(){
+    const targetGroup=sceneDoc?.group??fx.group
     let instances=0,meshes=0
-    fx.group.traverse(o=>{
+    targetGroup.traverse(o=>{
       if(!o.geometry)return
       if(o.geometry.isInstancedBufferGeometry&&Number.isFinite(o.geometry.instanceCount))instances+=o.geometry.instanceCount
       else if(o.isInstancedMesh)instances+=o.count
       else instances++
       meshes++
     })
-    return {lod:fx.lod,instances,meshes,distance:controls.getDistance(),cache:cache.stats()}
+    return {lod:fx?.lod??0,instances,meshes,distance:controls.getDistance(),cache:cache.stats(),info:renderer.info?.render}
   }
   function pickShield(x,y,t){
     return direct(settings,sourceSeconds(settings,t),controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
   }
-  return {beginCapture,clearCache:cache.clear,pickShield,configure,draw,reset,stats,magnify,capture,azimuth:()=>controls.getAzimuthalAngle(),invalidate:()=>changed=true}
+  return {beginCapture,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,setPreviewActor,
+    setDebugOverlay(ctrl){if(debugOverlay?.group)debugOverlay.group.removeFromParent();debugOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
+    setCookingOverlay(ctrl){if(cookingOverlay?.group)cookingOverlay.group.removeFromParent();cookingOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
+    getSceneInstance:()=>sceneDoc,getRendererInfo:()=>({render:renderer.info?.render,memory:renderer.info?.memory,programs:renderer.info?.programs?.length??0}),
+    scene,camera,draw,reset,stats,magnify,capture,azimuth:()=>controls.getAzimuthalAngle(),invalidate:()=>changed=true}
 }

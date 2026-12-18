@@ -1,0 +1,69 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "scene",
+  "name": "Arcane Meteor Reuse",
+  "description": "Reuses comp:fireball with an arcane frost palette and a 7-bolt helix volley against a defensive Bastion dome.",
+  "taxonomy": {
+    "type": "volley",
+    "role": "attack",
+    "element": "Arcane",
+    "scale": "epic",
+    "playback": "once",
+    "collection": "Examples",
+    "family": "example:fireball-reuse",
+    "tags": ["scene", "reuse", "arcane", "helix"]
+  },
+  "palette": ["#160c38", "#35c6ff", "#e8fbff"],
+  "duration": 4.6,
+  "loop": false,
+  "seed": 7209,
+  "actors": [
+    {
+      "as": "barrier",
+      "effect": {
+        "level": "effect",
+        "palette": ["#24103a", "#b864ff", "#ffeaff"],
+        "duration": 4.6,
+        "loop": false,
+        "seed": 4505,
+        "render": {
+          "kind": "bastion",
+          "params": {
+            "variant": 7,
+            "finish": 5,
+            "shieldMode": "impact",
+            "damage": 0.35,
+            "force": 1.4,
+            "strength": 3.0
+          }
+        }
+      },
+      "position": [2.3, 0, 0],
+      "at": [0, 1]
+    },
+    {
+      "as": "helix_volley",
+      "use": "comp:fireball",
+      "position": [-4.4, 1.5, 0],
+      "at": [0.05, 0.85],
+      "with": {
+        "palette": ["#160c38", "#35c6ff", "#e8fbff"],
+        "size": 0.95
+      },
+      "spawn": {
+        "count": 7,
+        "pattern": "helix",
+        "interval": 0.11,
+        "from": [-4.4, 1.8, 0],
+        "to": "barrier.impact"
+      }
+    }
+  ],
+  "links": [
+    { "on": "helix_volley.contact", "do": "barrier.impact", "with": { "force": "$event.power" } }
+  ],
+  "outcome": { "rule": "integrity", "barrier": "barrier", "result": "auto" },
+  "shots": [
+    { "at": [0, 1], "eye": [0.0, 4.6, 12.8], "aim": [0.0, 1.8, 0.0], "fov": 38 }
+  ]
+}
