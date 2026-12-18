@@ -1,3 +1,4 @@
+import {lookOf} from '../core/registry.js'
 import {inkDown,illustration} from './illustration.js'
 import {sampleTime} from './clock.js'
 import {contacts} from './events/index.js'
@@ -204,8 +205,9 @@ export function createFilm(renderer){
     a.lensBlur.value=s.lensBlur??.74
     for(let i=0;i<4;i++)a['m'+(i+1)].value=levels[Math.min(i,passes-1)].texture
     a.mode.value=ink?4:flat?3:({natural:1,stylized:2})[s.style]||0
-    const fiery=s.element==='Fire'||s.kind==='pyre'||[412,446,86,127,181,182,203,991].includes(s.id)||s.cat===8||['burst','flame','meteor'].includes(s.kind)||s.mods?.includes('flame')
-    a.hot.value=s.kind==='bastion'||s.shieldMode==='still'?0:(fiery?1:.22)*(s.heat??1)
+    const look=lookOf(s)
+    const fiery=s.element==='Fire'||look.fiery||[412,446,86,127,181,182,203,991].includes(s.id)||s.cat===8||s.mods?.includes('flame')
+    a.hot.value=look.steady||s.shieldMode==='still'?0:(fiery?1:.22)*(s.heat??1)
     a.impact.value=impact
     a.rush.value=rush
     a.fringe.value=(s.fringe??0)+.33*impact
@@ -222,7 +224,7 @@ export function createFilm(renderer){
       a.phase.value=seconds
       placeAccent(s,camera,seconds,impact)
     }
-    if(s.kind==='vault'&&s.loop){
+    if(look.cycle&&s.loop){
       const seconds=t*(s.energy??1)*(s.rate??1)
       a.phase.value=Math.sin(2*Math.PI*(illustrated?sampleTime(s,seconds):seconds)/s.duration)
     }

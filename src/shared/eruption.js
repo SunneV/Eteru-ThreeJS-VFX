@@ -3,9 +3,10 @@ import {fractureBed} from './fractureBed.js'
 
 // Geometry follows the expanding shock. The noise lives on the shell, so the
 // lobes stay in place when the camera orbits or a capture renders out of order.
-export function eruption(group,r){
+// `beam`: a vertical judgment beam instead of a falling bolide.
+export function eruption(group,r,beam=false){
   const bed=fractureBed(group,r)
-  const beam=r.kind==='judgment',fire=r.element==='Fire'
+  const fire=r.element==='Fire'
   const fine=r.lod<2&&r.quality!=='eco'
   const {sin,cos}=Math
   const uniforms={

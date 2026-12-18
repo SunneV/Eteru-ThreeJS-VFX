@@ -1,3 +1,4 @@
+import {cameraOf,lookOf} from '../core/registry.js'
 import {sourceSeconds} from './retime.js'
 import {previewCache} from './cache.js'
 import {sampleTime} from './clock.js'
@@ -83,7 +84,7 @@ export function createStage(canvas,initial) {
   }
   function configure(s) {
     const {phaseTiming,wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
-    const needsClose=s.kind==='tracks'||s.kind==='steps'
+    const needsClose=!!lookOf(s).close
     const newPerspective=needsClose!==nearView||cinematic!==isFilm(s.style)
     nearView=needsClose
     if(style!==s.style){
@@ -147,16 +148,17 @@ export function createStage(canvas,initial) {
     const w=windAt(settings,sampleTime(settings,t*clock)/clock)
     if(settings.lod==='auto')fx.setDistance(controls.getDistance())
     fx.update(t,w)
-    glow.intensity=(settings.lightingPower??1)*(settings.main?1:.46)*(settings.kind==='vortex'?8.1:3.3)*(.89+.083*Math.sin(t*5)+.07*Math.sin(t*8.74))
+    glow.intensity=(settings.lightingPower??1)*(settings.main?1:.46)*(lookOf(settings).glow??3.3)*(.89+.083*Math.sin(t*5)+.07*Math.sin(t*8.74))
     const power=settings.size*settings.scale
     glow.position.y=1.13*power+settings.height
     if(cinematic){
-      const {kind,main,id}=settings
-      const isHot=kind==='flame'||id===412||id===446||kind==='meteor'
-      const strength=kind==='tracks'?2.5:kind==='cataclysm'?19:kind==='rift'?13:kind==='plumes'?2:isHot?24:kind==='bolt'?16:kind==='portal'||kind==='orb'?12:kind==='burst'?19:
-        ['smoke','dust','leaves','rain','snow','splash','mist','wind','motes','ripple','shards','waterfall','steps','wave','vortex'].includes(kind)?1.8:6.7
+      // Hot kinds (look.hot) flicker like fire; others take their own key
+      // light strength (look.light).
+      const {main,id}=settings,look=lookOf(settings)
+      const isHot=look.hot||id===412||id===446
+      const strength=isHot?24:look.light??6.7
       const u=t*settings.rate*settings.energy
-      const flicker=kind==='bastion'||settings.shieldMode==='still'?1:isHot?.91+.091*Math.sin(7.72*u)+.048*Math.sin(15.8*u)+.067*Math.sin(3.84*u):.91+.084*Math.sin(4.5*u)
+      const flicker=look.steady||settings.shieldMode==='still'?1:isHot?.91+.091*Math.sin(7.72*u)+.048*Math.sin(15.8*u)+.067*Math.sin(3.84*u):.91+.084*Math.sin(4.5*u)
       glow.intensity=(settings.lightingPower??1)*strength*flicker*(main?1:.26)*power**1.25
       if(style==='natural')glow.intensity*=.5
       if(!settings.loop){
@@ -166,7 +168,8 @@ export function createStage(canvas,initial) {
       }
       glow.position.set(isHot&&settings.shieldMode!=='still'?.16*Math.sin(u*2.7):0,1.28*power+settings.height,.12)
     }else{glow.position.x=0;glow.position.z=.14}
-    subject=settings.kind==='projectile'&&settings.main?fx.group.getObjectByName('Flight anchor'):null
+    const anchor=cameraOf(settings).anchor
+    subject=anchor&&settings.main?fx.group.getObjectByName(anchor):null
     if(subject){
       subject.getWorldPosition(glow.position)
       glow.intensity*=.29+.48*subject.scale.x

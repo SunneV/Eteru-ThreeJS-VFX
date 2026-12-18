@@ -16,6 +16,8 @@ import {hydro} from '../cinema/hydro.js'
 import {storm} from '../cinema/storm.js'
 import {combustion} from '../cinema/combustion.js'
 import {wetLens} from '../../packs/current/index.js'
+import {atmosphere,supportsAtmosphere} from '../cinema/atmosphere.js'
+import {transport} from '../cinema/transport.js'
 
 const names=`dust splash ripple steps shards leaves sparks motes quake trail wind wave waterfall mist burst rain snow
   smoke vortex bolt beam rainbow aurora meteor projectile eclipse stars crack fireflies web fountain flame flag
@@ -70,13 +72,23 @@ set('waterfall meteor',{camera:{slope:-1}})
 set('fountain smoke',{camera:{slope:1}})
 set('trail',{camera:{centre:-.79}})
 set('meteor',{camera:{move:meteorMove}})
-set('projectile',{camera:{follow:arrowAnchor}})
+set('projectile',{camera:{follow:arrowAnchor,anchor:'Flight anchor'}})
 set('shield rain snow motes smoke mist wave',{camera:{calm:true}})
 
 // 2D fallback. Nature kinds share one painter, the rest draw spell strokes;
 // the portal plate already contains the ground sigil.
 set('smoke vortex flame burst mist dust rain snow wind leaves steps fountain waterfall splash ripple wave',{flat:drawNature})
 set('portal',{flat:portalFlat,covers:['runes']})
+
+// Look. Key light strength of the cinematic looks, hot (flickering, fiery)
+// kinds and the close camera of ground prints.
+set('flame meteor',{look:{hot:true,fiery:true}})
+set('burst',{look:{fiery:true,light:19}})
+set('bolt',{look:{light:16}})
+set('portal orb',{look:{light:12}})
+set('smoke dust leaves rain snow splash mist wind motes ripple shards waterfall steps wave vortex',{look:{light:1.8}})
+set('vortex',{look:{glow:8.1}})
+set('steps',{look:{close:true}})
 
 // Catalog clean-up. Track residues already include their detail; hearths
 // drop smoke and sparks; looping shields hold a static field.
@@ -95,4 +107,8 @@ const table=new Map()
 for(const [kinds,fields] of rows)for(const kind of kinds.trim().split(/\s+/))table.set(kind,merge(table.get(kind)??{kind},fields))
 
 export const classicKinds=[...table.values()].map(defineKind)
-export default definePack({key:'classic',label:'Classic',kinds:classicKinds,fallback:defineKind({kind:'*',basic:magic})})
+// Debris transport on every layer and the volumetric atmosphere on the main
+// layer are shared by all kinds; each keeps its own per-kind profile table.
+const layers=[{key:'transport',build:transport},
+  {key:'volume',build:atmosphere,main:true,supports:supportsAtmosphere}]
+export default definePack({key:'classic',label:'Classic',kinds:classicKinds,layers,fallback:defineKind({kind:'*',basic:magic})})

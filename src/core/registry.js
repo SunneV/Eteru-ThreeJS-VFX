@@ -35,7 +35,7 @@ export const kindFields={
   camera:'director, storyboard and lens data, see engine/director.js and engine/storyboard.js',
   flat:'(ctx, recipe, t, wx, wz, kit) => void: 2D fallback drawing (kit: alpha, picture, state)',
   covers:'mod layers the main 2D plate already contains',
-  look:'scene light and film data, see engine/scene.js and engine/film.js',
+  look:'{light, glow, hot, fiery, steady, close, cycle}: scene light and film data, see engine/scene.js and engine/film.js',
   pick:'{active(s), limit, aim(s, x, y, uv) => [patch, at], surface(s, uv), flat(s, x, y)}: aiming by click',
   controls:'editor controls as data, rendered by ui/inspector.js and ui/controls.js'
 }
@@ -46,6 +46,7 @@ export const packFields={
   kinds:'kind descriptors the pack brings',
   catalog:'() => records of the pack',
   fallback:'kind descriptor for kinds nobody declared (old layer names)',
+  layers:'[{key, build(node, recipe) => tick|null, main, supports(state)}]: shared layers the engine adds on top of every kind (main: only on the main layer)',
   search:'library shelf data: reference tags, collection theme'
 }
 
@@ -64,7 +65,7 @@ export function definePack(d){
   return Object.freeze({...d,kinds:d.kinds??[]})
 }
 
-const kinds=new Map(),packs=[],byKey=new Map()
+const kinds=new Map(),packs=[],byKey=new Map(),layers=[]
 let fallback=Object.freeze({kind:'*'})
 // Registration is done once by the composition root (src/kinds.js).
 export function register(...list){
@@ -72,6 +73,7 @@ export function register(...list){
     if(byKey.has(p.key))throw Error('pack '+p.key+' is registered twice')
     byKey.set(p.key,p);packs.push(p)
     if(p.fallback)fallback=p.fallback
+    if(p.layers)layers.push(...p.layers)
     for(const k of p.kinds){
       if(kinds.has(k.kind))throw Error('kind '+k.kind+' is declared twice')
       kinds.set(k.kind,k)
@@ -84,6 +86,8 @@ export const knownKind=kind=>kinds.has(kind)
 export const allKinds=()=>[...kinds.values()]
 export const allPacks=()=>packs
 export const packOf=key=>byKey.get(key)
+export const sharedLayers=()=>layers
+export const sharedLayer=key=>layers.find(l=>l.key===key)
 // Shorthands for the descriptor groups central code reads most.
 const none=Object.freeze({})
 export const cameraOf=s=>kindOf(s.kind).camera??none

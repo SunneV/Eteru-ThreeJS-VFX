@@ -1,10 +1,8 @@
 import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
-import {atmosphere} from '../effects/cinema/atmosphere.js'
 import {geometryStyle,isToon} from './look.js'
-import {transport} from '../effects/cinema/transport.js'
 import {sampleTime} from './clock.js'
-import {fallbackKind,kindOf} from '../core/registry.js'
+import {fallbackKind,kindOf,sharedLayers} from '../core/registry.js'
 import * as T from 'three'
 
 export function windAt(state,t) {
@@ -62,11 +60,11 @@ function createEmitter(config){
     if(natural&&!d.render&&!d.detailed)r.style='natural'
     ticks.push((d.upgrade?.(r)||build)(node,r))
     if(!mod&&d.wetLens&&['Ice','Water','Arcane'].includes(r.element))ticks.push(d.wetLens(node,r))
-    const detailLayer=transport(node,r)
-    if(detailLayer)ticks.push(detailLayer)
-    if(!mod){
-      const space=atmosphere(node,r)
-      if(space)ticks.push(space)
+    // Shared layers registered by packs (debris transport, atmosphere).
+    for(const layer of sharedLayers()){
+      if(mod&&layer.main)continue
+      const tick=layer.build(node,r)
+      if(tick)ticks.push(tick)
     }
     if(!config.loop){
       node.traverse(o=>{

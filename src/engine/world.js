@@ -135,9 +135,9 @@ export function makeWorld(scene) {
   opaque.band(lip,prev,C(0x548131),C(0x82aa3c))
   opaque.band(base,lip,C(0x907760),C(0xcdb795),.18)
 
-  function pebble(batch,x,y,z,w,h,d,col,kind='rock',n=7) {
+  function pebble(batch,x,y,z,w,h,d,col,form='rock',n=7) {
     const a=rand(0,TAU),lean=rand(-.23,.23), mid=[], low=[], top=[]
-    const shrub=kind==='bush'
+    const shrub=form==='bush'
     for(let i=0;i<n;i++) {
       const t=a+TAU*i/n, r=rand(.81,1.13)
       const xx=w*cos(t)*r, zz=-d*sin(t)*r

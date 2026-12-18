@@ -53,7 +53,7 @@ export function judgment(group,r){
       data.push(k,tau*rnd(i+k*671),rnd(i+73*k+7),rnd(i+557*k))
     }
   }
-  const blast=eruption(group,r)
+  const blast=eruption(group,r,true)
   const recoil=c.school>0?aftermath(draw,c,detail,rnd):null
   const plumes=draw('Pressure dust',batch(dust),emit,light,4,true)
   draw('Radiant core and ejecta',batch(sparks),emit,light,7)

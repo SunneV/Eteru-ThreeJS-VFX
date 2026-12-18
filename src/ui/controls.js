@@ -1,4 +1,4 @@
-import {supportsAtmosphere} from '../effects/cinema/atmosphere.js'
+import {sharedLayer} from '../core/registry.js'
 import {section} from './inspector.js'
 import {cadencePicker} from './camera.js'
 
@@ -25,7 +25,7 @@ export function paramsContent(s,{range,optionsList,btn,icon,esc,undoRedo}){
   const pair=(a,b)=>'<div class="twinFields">'+a+b+'</div>'
   const shape=rigid.has(s.kind)?'':labeled('girth',0)+labeled('stretch',1)
   const pose=section('pose','Size and position',pair(range('scale'),range('height'))+shape)
-  const atmosphere=supportsAtmosphere(s)?section('volume','Volume and depth',
+  const atmosphere=sharedLayer('volume')?.supports(s)?section('volume','Volume and depth',
     range('volume')+(s.volume>0?range('parallax'):'')+
     '<p class="hint">Orbit the effect to see the separation between light layers.</p>'):''
   const motion=staticField?'':section('motion','Motion and emission',
