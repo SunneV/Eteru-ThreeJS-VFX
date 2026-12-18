@@ -27,8 +27,8 @@ export function loopedPosition(p,limits){
 }
 // All clip positions and A/B boundaries are fractions of the edited take.
 // Rate edits therefore preserve a selection. No DOM reads per particle.
-export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
-  let root,el,source,language,phases=[],shots=[],strikes=[],last=-1,view=1,compact=true
+export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequencer=null}){
+  let root,el,source,language,phases=[],shots=[],strikes=[],last=-1,view=1,compact=true,nle=false
   let a=null,b=null,region=null,follow=true,drag=false
   const find=q=>root.querySelector(q)
   const control=(name,glyph,title,id='',cls='')=>btn(name,icon(glyph),title,cls,id?'id="'+id+'"':'')
@@ -50,6 +50,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
       control('rangeClear','close','Clear selection','clearRegion')+'</div>'+
       '<div class="scaleTools">'+control('zoomLess','minus','Zoom out','zoomLess')+
       btn('zoomAll','1×','Fit entire cycle','','id="zoomAll"')+control('zoomMore','plus','Zoom in','zoomMore')+
+      btn('nleMode','<span>NLE</span>','Toggle Multi-Track NLE Sequencer','','id="nleToggle" aria-pressed="false"')+
       btn('foldTime','<span>Tracks</span>'+icon('chevron'),'Show or hide tracks (T)','','id="foldTime"')+'</div></div>'+
       '<div class="timelineBody"><div class="labels">'+
       '<button data-act="zoomAll" id="timeUnits">Seconds</button>'+
@@ -57,11 +58,13 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
       '<span>'+icon('pulse')+'Contact</span></div>'+
       '<div id="lanes"><div id="roll"><div id="ruler"></div><input id="scrub" aria-label="Animation playhead" type="range" min="0" max="6" step=".001">'+
       '<div id="effectsLane" class="slotRow"></div><div id="cameraLane" class="slotRow"></div>'+
-      '<div id="hitLane"><div id="marks"></div></div><div id="selection" hidden></div><i id="cursor"></i></div></div></div></section>'
+      '<div id="hitLane"><div id="marks"></div></div><div id="selection" hidden></div><i id="cursor"></i></div></div></div>'+
+      '<div id="nleHost" hidden></div></section>'
   }
   function connect(){
     root=hud.querySelector('#score');source=null
-    el=Object.fromEntries(['scrub','repeat','roll','lanes','ruler','selection','phaseName','liveDetail','cameraLane','effectsLane','marks','stampEnd','stampNow','rangeLoop','inPoint','outPoint','zoomAll','zoomLess','zoomMore','clearRegion','foldTime'].map(key=>[key,find('#'+key)]))
+    el=Object.fromEntries(['scrub','repeat','roll','lanes','ruler','selection','phaseName','liveDetail','cameraLane','effectsLane','marks','stampEnd','stampNow','rangeLoop','inPoint','outPoint','zoomAll','zoomLess','zoomMore','clearRegion','foldTime','nleToggle','nleHost'].map(key=>[key,find('#'+key)]))
+    if(sequencer&&el.nleHost)sequencer.mount(el.nleHost)
     el.scrub.oninput=e=>{drag=true;seek(Number(e.target.value))}
     el.scrub.onchange=()=>{drag=false}
     el.lanes.onwheel=e=>{
@@ -75,8 +78,12 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
   }
   function layout(){
     root.classList.toggle('collapsed',compact)
+    root.classList.toggle('nleActive',!compact&&nle)
     document.body.classList.toggle('compactTime',compact)
+    document.body.classList.toggle('nleTime',!compact&&nle)
     el.foldTime.setAttribute('aria-expanded',String(!compact))
+    el.nleToggle?.setAttribute('aria-pressed',String(nle))
+    if(el.nleHost)el.nleHost.hidden=compact||!nle
   }
   function ticks(){
     const total=Number(el.scrub.max)
@@ -200,11 +207,17 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
       const width=el.lanes.clientWidth,left=el.lanes.scrollLeft,x=width*view*p
       if(x>left+.9*width||x<left)el.lanes.scrollLeft=Math.max(0,x-.1*width)
     }
+    sequencer?.sync(seconds,total,view,el.lanes.scrollLeft)
   }
   function action(cmd){
     const s=state(),total=+el.scrub.max,p=+el.scrub.value/total
     if(cmd==='foldTime'){
       compact=!compact
+      layout()
+      zoom(view)
+    }else if(cmd==='nleMode'){
+      nle=!nle
+      if(nle&&compact)compact=false
       layout()
       zoom(view)
     }else if(cmd==='zoomAll'||cmd==='zoomLess'||cmd==='zoomMore')zoom(cmd==='zoomAll'?1:view*(cmd==='zoomLess'?.5:2))
@@ -227,5 +240,8 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime}){
     }
   }
   return {template,connect,rebuild,sync,action,clear,follow(){follow=true},
+    setNle(enabled,{expand=false}={}){nle=Boolean(enabled);if(expand&&compact)compact=false;if(root){layout();zoom(view)}},
+    get nle(){return nle},
+    get compact(){return compact},
     at:n=>phases[n],get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize(){if(el)ticks()}}
 }

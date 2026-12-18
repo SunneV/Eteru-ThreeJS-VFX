@@ -1,4 +1,5 @@
 import * as api from '../src/api/index.js'
+import {allBlocks} from '../src/core/blocks.js'
 import {slug} from './workspace.mjs'
 
 // MCP tools over the API facade. Each handler returns {text, data?, images?};
@@ -70,8 +71,86 @@ export const tools=[
       inline:{type:'boolean',default:true,description:'Return small text files inline.'}}}},
   {name:'vfx_engines',title:'Export targets',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'List export targets with engine versions, shader languages, output files and options.',
-    inputSchema:{type:'object',additionalProperties:false,properties:{}}}
+    inputSchema:{type:'object',additionalProperties:false,properties:{}}},
+  {name:'vfx_capabilities',title:'Studio & runtime capabilities',annotations:{readOnlyHint:true,openWorldHint:false},
+    description:'List all 28 native block IDs, 13 actor sockets, 9 weapons, 14 MotionClips, 3 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
+    inputSchema:{type:'object',additionalProperties:false,properties:{}}},
+  {name:'vfx_storyboard_render',title:'Render labeled storyboard',annotations:{readOnlyHint:true,openWorldHint:false},
+    description:'Render a labeled horizontal or grid multi-timestamp PNG storyboard of any preset, composition, or scene using the editor renderer.',
+    inputSchema:{type:'object',additionalProperties:false,properties:{
+      ref:refSchema,doc:docSchema,settings:settingsSchema,
+      frames:{type:'integer',minimum:1,maximum:16,default:6},
+      columns:{type:'integer',minimum:1,maximum:8,description:'Grid columns (default horizontal strip up to 6, or 4 for larger grids).'},
+      size:{type:'integer',minimum:96,maximum:512,default:256},
+      times:{type:'array',items:{type:'number',minimum:0},maxItems:16,description:'Timestamps in seconds (or 0..1 when normalized=true).'},
+      normalized:{type:'boolean',default:false,description:'Interpret times as normalized 0..1 fractions of duration.'},
+      labels:{type:'boolean',default:true,description:'Draw crisp timestamp labels onto each tile.'},
+      transparent:{type:'boolean',default:false}}}}
 ]
+
+const CANONICAL_BLOCKS=[
+  'blk-core-orb','blk-flame-plume','blk-spark-burst','blk-smoke-column','blk-magic-ring','blk-rune-seal',
+  'blk-ribbon-slash','blk-beam-lance','blk-lightning-arc','blk-shockwave-ring','blk-ground-crater','blk-crystal-cluster',
+  'blk-shard-debris','blk-water-splash','blk-foam-crest','blk-portal-gate','blk-rift-tear','blk-aura-shell',
+  'blk-halo-crown','blk-trail-ribbon','blk-ember-drift','blk-frost-spire','blk-shadow-tendril','blk-holy-pillar',
+  'blk-barrier-dome','blk-impact-flare','blk-vortex-funnel','blk-weather-field'
+]
+const CANONICAL_SOCKETS=[
+  'root','pelvis','torso','chest','head','hand_l','hand_r','foot_l','foot_r','weapon_base','weapon_tip','muzzle','ground'
+]
+const CANONICAL_WEAPONS=[
+  'none','sword','katana','greatsword','dagger','spear','staff','wand','bow'
+]
+const CANONICAL_CLIPS=[
+  'idle','walk','run','dash','sword_horizontal_slash','sword_overhead_slam','sword_combo_3hit',
+  'thrust_lunge','staff_cast_beam','staff_slam_nova','bow_draw_release','guard_brace','hit_recoil','victory_flourish'
+]
+const CANONICAL_STAGES=['none','studio','dungeon-hall']
+
+const FONT_5X7={
+  '0':[0x0e,0x11,0x13,0x15,0x19,0x11,0x0e],'1':[0x04,0x0c,0x04,0x04,0x04,0x04,0x0e],
+  '2':[0x0e,0x11,0x01,0x06,0x08,0x10,0x1f],'3':[0x1f,0x02,0x04,0x06,0x01,0x11,0x0e],
+  '4':[0x02,0x06,0x0a,0x12,0x1f,0x02,0x02],'5':[0x1f,0x10,0x1e,0x01,0x01,0x11,0x0e],
+  '6':[0x06,0x08,0x10,0x1e,0x11,0x11,0x0e],'7':[0x1f,0x01,0x02,0x04,0x08,0x08,0x08],
+  '8':[0x0e,0x11,0x11,0x0e,0x11,0x11,0x0e],'9':[0x0e,0x11,0x11,0x0f,0x01,0x02,0x0c],
+  '.':[0x00,0x00,0x00,0x00,0x00,0x0c,0x0c],'s':[0x00,0x00,0x0f,0x10,0x0e,0x01,0x1e],
+  '#':[0x0a,0x0a,0x1f,0x0a,0x1f,0x0a,0x0a],' ':[0,0,0,0,0,0,0]
+}
+function stampLabel(frame,label){
+  const {width,height,data}=frame
+  const scale=width>=256?2:1
+  const text=String(label)
+  const padX=4*scale,padY=3*scale,charW=6*scale,charH=7*scale
+  const boxW=Math.min(width-4,text.length*charW+padX*2),boxH=Math.min(height-4,charH+padY*2)
+  const x0=4,y0=4
+  for(let y=y0;y<y0+boxH;y++){
+    for(let x=x0;x<x0+boxW;x++){
+      const o=(y*width+x)*4
+      data[o]=Math.round(data[o]*0.32+12)
+      data[o+1]=Math.round(data[o+1]*0.32+16)
+      data[o+2]=Math.round(data[o+2]*0.32+22)
+      data[o+3]=Math.max(data[o+3],210)
+    }
+  }
+  for(let ci=0;ci<text.length;ci++){
+    const glyph=FONT_5X7[text[ci]]
+    if(!glyph)continue
+    const gx=x0+padX+ci*charW
+    const gy=y0+padY
+    for(let row=0;row<7;row++){
+      const bits=glyph[row]
+      for(let col=0;col<5;col++){
+        if(!((bits>>(4-col))&1))continue
+        for(let sy=0;sy<scale;sy++)for(let sx=0;sx<scale;sx++){
+          const px=gx+col*scale+sx,py=gy+row*scale+sy
+          if(px>=width||py>=height)continue
+          const o=(py*width+px)*4
+          data[o]=255;data[o+1]=232;data[o+2]=176;data[o+3]=255
+        }
+      }
+    }
+  }
+}
 
 const json=value=>JSON.stringify(value,null,2)
 const fail=(message,code='invalid')=>{throw Object.assign(Error(message),{code})}
@@ -220,6 +299,73 @@ export function createHandlers({workspace,template,renderer,limits={}}){
           'settings (any target) change the look before baking, e.g. {"style":"toon"} or {"mood":"none"} for a transparent background.']}
       const lines=Object.entries(api.targets).map(([k,t])=>k+(t.engine?' · '+t.engine+' '+(t.version??'')+(t.language?' · '+t.language:''):'')+' — '+t.summary+(t.options.length?' Options: '+t.options.join(', ')+'.':''))
       return {text:lines.join('\n')+'\n\n'+data.notes.join('\n'),data}
+    },
+    async vfx_capabilities(){
+      const blockMod=await import('../src/blocks/index.js').catch(()=>null)
+      const actorMod=await import('../src/actors/index.js').catch(()=>null)
+      const stageMod=await import('../src/stage/index.js').catch(()=>null)
+      const liveBlocks=allBlocks()
+      const blocks=liveBlocks.length
+        ?liveBlocks.map(b=>({id:b.id,name:b.name,archetype:b.archetype,role:b.role,element:b.element}))
+        :(blockMod?.BLOCK_IDS??CANONICAL_BLOCKS).map(id=>({id}))
+      const actorSockets=actorMod?.ACTOR_SOCKETS??CANONICAL_SOCKETS
+      const weapons=actorMod?.WEAPONS??CANONICAL_WEAPONS
+      const motionClips=actorMod?.MOTION_CLIPS??CANONICAL_CLIPS
+      const stages=stageMod?.STAGE_PRESETS??CANONICAL_STAGES
+      const liveStatus=workspace.getLiveStatus?.()??{state:'idle',updatedAt:0}
+      const data={
+        blocks,
+        counts:{blocks:blocks.length,actorSockets:actorSockets.length,weapons:weapons.length,motionClips:motionClips.length,stages:stages.length,kinds:api.kinds.length},
+        actorSockets,
+        weapons,
+        motionClips,
+        stages,
+        kinds:api.kinds,
+        modKinds:api.modKinds,
+        targets:Object.keys(api.targets),
+        liveSync:{
+          sseEndpoint:'/__eteru_vfx/live',
+          latestEndpoint:'/__eteru_vfx/live/latest',
+          liveUrlParam:'?live=1',
+          studioUrl:'http://127.0.0.1:8080/?live=1',
+          status:liveStatus
+        }
+      }
+      const text=[
+        `Eteru-ThreeJS-VFX Capabilities · ${blocks.length} blocks · ${actorSockets.length} sockets · ${weapons.length} weapons · ${motionClips.length} MotionClips · ${stages.length} stages`,
+        `Blocks: ${blocks.map(b=>b.id).join(', ')}`,
+        `Actor Sockets: ${actorSockets.join(', ')}`,
+        `Weapons: ${weapons.join(', ')}`,
+        `MotionClips: ${motionClips.join(', ')}`,
+        `Stages: ${stages.join(', ')}`,
+        `Live Sync: /__eteru_vfx/live (${liveStatus.state||'idle'}) · open http://127.0.0.1:8080/?live=1`
+      ].join('\n')
+      return {text,data}
+    },
+    async vfx_storyboard_render(args){
+      const doc=await source(args)
+      const {resolved,state}=await api.settings(doc,args.settings??{},ctx)
+      const span=Math.max(1e-4,state.duration/(state.rate*state.energy))
+      const count=Math.min(16,Math.max(1,args.times?.length??args.frames??6))
+      const size=Math.min(512,Math.max(96,args.size??256))
+      const rawTimes=args.times?.slice(0,16)??Array.from({length:count},(_,i)=>+(span*(i+0.5)/count).toFixed(3))
+      const times=args.normalized?rawTimes.map(p=>+(Math.max(0,Math.min(1,p))*span).toFixed(3)):rawTimes
+      const list=await frames({doc:resolved,settings:state,times,width:size,height:size,transparent:!!args.transparent})
+      const showLabels=args.labels!==false
+      const frameLabels=times.map((t,i)=>`#${i+1} ${Number(t).toFixed(2)}s`)
+      if(showLabels)list.forEach((f,i)=>stampLabel(f,frameLabels[i]))
+      const columns=Math.min(list.length,Math.max(1,Math.min(8,args.columns??(list.length<=6?list.length:4))))
+      const rows=Math.ceil(list.length/columns)
+      while(list.length<columns*rows)list.push({width:size,height:size,data:new Uint8Array(size*size*4)})
+      const sheet=api.composeAtlas(list,{size,pad:2,columns,rows})
+      const png=await api.encodePng(sheet)
+      const label=resolved.name||state.short||'Storyboard'
+      const text=`${label} (${resolved.level}) · ${times.length} frames (${columns}×${rows}) · ${frameLabels.join(', ')}`
+      return {
+        text,
+        images:[{data:Buffer.from(png).toString('base64'),mimeType:'image/png'}],
+        data:{name:label,level:resolved.level,times,seconds:span,columns,rows,tileSize:size,width:sheet.width,height:sheet.height,labels:frameLabels}
+      }
     }
   }
 }

@@ -49,8 +49,10 @@ Most clients accept this configuration. Replace the path with the location of yo
 | `vfx_edit` | Apply an RFC 7396 merge patch or RFC 6902 operations. Editing a published preset creates a draft with `origin: "fx:<id>"`. `save_as` saves it in the workspace. |
 | `vfx_compose` | Build a composition or a scene from references, kinds and inputs, validate it and save it as `draft:<name>`. |
 | `vfx_preview` | Render up to 8 frames and return one PNG strip. |
+| `vfx_storyboard_render` | Render up to 16 labeled frames into a horizontal or grid PNG storyboard for any effect, composition, or scene. |
 | `vfx_export` | Export to any target and write the files to the workspace. Returns the paths, a summary and small text files inline. |
 | `vfx_engines` | List export targets, engine versions, shader languages and options. |
+| `vfx_capabilities` | List all 28 native `blk-*` block IDs, 13 actor sockets, 9 weapons, 14 MotionClips, 3 stages, renderer kinds, and live sync status. |
 
 References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:current:heart-of-the-tide"` for its stable key, and `"draft:<name>"`, `"comp:<name>"` or `"scene:<name>"` for workspace drafts.
 
@@ -130,6 +132,15 @@ Stacked layers (`mod: true`) of the kinds `sparks`, `smoke`, `motes`, `stars`, `
 ```
 
 Such documents validate, resolve and save now. Playback and export of free compositions and scenes arrive with the composition runtime. Until then, those tools return an error that says so.
+
+## Live Sync & "AI Cooking..." workflow
+
+Start the editor server (`npm run dev`) and open `http://127.0.0.1:8080/?live=1` (or click the **Live** pill in the Studio Pro toolbar).
+
+1. **SSE Stream & Latest Endpoint**: The dev server serves `GET /__eteru_vfx/live` (Server-Sent Events emitting `live` / `cooking` / `ready` / `error`) and `GET /__eteru_vfx/live/latest` backed by `.vfx-workspace/.live.json`. Custom relays are supported via `?relay=<url>`.
+2. **AI Cooking...**: While an MCP client invokes `vfx_compose`, `vfx_edit`, `vfx_preview`, `vfx_storyboard_render`, `vfx_validate`, or `vfx_export`, `.live.json` transitions to `state: "cooking"`. The Studio UI expands the amber/gold **"AI Cooking..."** pill with a rotating magic sigil and activates the 3D runic summoning rings and swirling ember motes in the viewport.
+3. **Instant Hot-Reload**: When `vfx_compose` or `vfx_edit` finishes saving a draft, `.live.json` transitions to `state: "ready"` with the document payload. The Studio UI immediately calls `openDocument(doc)` with zero page reload, flashes **"AI Ready"**, and triggers the 3D golden reveal flare.
+4. **URL Sharing & Studio Pro Inspectors**: Use `#doc=<base64url>` to share any `eteru-vfx/1` composition or scene via URL hash, `N` for the Node Graph Inspector, `T` / **NLE** for the Multi-Track NLE Sequencer, and `D` for the Live Debugger, 3D Gizmos, and Seek Determinism checker.
 
 ## Security
 
