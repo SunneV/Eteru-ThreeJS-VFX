@@ -4,7 +4,7 @@ import {psycheCatalog} from './catalog.js'
 import {frontier} from '../frontier/index.js'
 
 export function psyche(group,r){
-  const typhoon=r.id===4073||r.variant===72
+  const typhoon=Boolean(r.typhoon)||r.variant===72
   const step=frontier(group,r,(idx,tools)=>psycheScore(typhoon?'j4 K13 c49':r.script||psycheCatalog()[idx].script,tools))
   if(!typhoon)return step
   // Separate continuous helical pressure sheets and airborne stone splinters.

@@ -30,6 +30,7 @@ export const rifts=definePack({key:'rift',label:'Spatial Rifts',search:{group:bl
 export const buffs=definePack({key:'empower',label:'Buffs & Auras',search:{group:blocks('empower',8)},catalog:empowerCatalog,
   kinds:[defineKind({kind:'empower',controls:{measure:'aura'},phases:[[0,'Pulse'],[.2,'Empower'],[.52,'Aura'],[.82,'Fade']],search:{tags:'buff power up boost empower'}})]})
 function blocks(kind,size){return e=>kind+Math.floor(e.variant/size)}
-function arsenal(e){return [12,20,29].includes(e.variant)}
+const arsenalVariants=new Set([12,20,29])
+function arsenal(e){return arsenalVariants.has(e.variant)}
 
 export const collections=[volleys,smoke,cataclysms,elements,blades,footprints,rifts,buffs]

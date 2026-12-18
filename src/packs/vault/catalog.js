@@ -110,11 +110,29 @@ sky 5.3|Wings of Return|Rings split open into wings of metallic feathers.
 red 5.6|Eternal Crucible|Giant hammers forge a glowing core and throw up a crown of fire.
 spell 6.4|Cathedral of Light|Vault ribs meet high above an opening passage.
 au 7.2|Final Investiture|A crown, a blade and flying banners converge in a pillar of light.`
+  const reliquaryModes={10:'cup',31:'tribute',60:'scales',77:'cup-star'}
   return stories.trim().split('\n').map((line,variant)=>{
     const [key,short,name]=line.split('|')
     const [tone,length]=key.split(' '),[element,...colors]=pigment[tone].split(' ')
     const duration=parseFloat(length),loop=length.endsWith('*')
-    return {id:2701+variant,cat:'relic-vault',kind:'vault',short,name,colors:colors.map(x=>'#'+x),
+    const entry={id:2701+variant,cat:'relic-vault',kind:'vault',short,name,colors:colors.map(x=>'#'+x),
       phases:vaultPhases(variant,loop),mods:[],size:1,energy:1,duration,loop,variant,element,scaleTag:duration>5.35?'epic':duration<3.6?'small':'medium',inspiration:'Relic Vault',influence:variant<50?'Relics & Seals':'Blade Arsenal'}
+    if(reliquaryModes[variant])entry.reliquaryMode=reliquaryModes[variant]
+    if(variant===32){
+      entry.markStyle='vault-prism'
+      entry.contacts=[
+        {at:1.26/5.2,type:'impact',power:.39,span:.171,x:0,y:.87},
+        {at:3.9/5.2,type:'blast',power:.98,span:.36,x:.05,y:-.54}
+      ]
+      entry.note={
+        Condensation:'Light condenses into a narrow beam.',
+        Contact:'The beam hits the centre of the prism.',
+        Crown:'A luminous crown forms around the impact.',
+        Splitting:'Six spectral blades fan out from the prism.',
+        Volley:'The blades accelerate away from the crown.',
+        Blast:'A blast disperses the remaining energy.'
+      }
+    }
+    return entry
   })
 }

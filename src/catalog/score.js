@@ -251,30 +251,6 @@ const aureole={
   Afterglow:'The last marks of the seal fade from the ground.'
 }
 const directed={siege,conflux,fracture,aureole}
-Object.assign(sequences,{
-  2733:[
-    'Light condenses into a narrow beam.',
-    'The beam hits the centre of the prism.',
-    'A luminous crown forms around the impact.',
-    'Six spectral blades fan out from the prism.',
-    'The blades accelerate away from the crown.',
-    'A blast disperses the remaining energy.'
-  ],
-  4773:[
-    'A molten rim spreads around the base of the sphere.',
-    'The hot shell expands in a short burst.',
-    'A wave of heat sweeps over the ground.',
-    'Plasma swirls beneath the dark glass surface.',
-    'The shell crumbles and the last embers fade.'
-  ],
-  4779:[
-    'A low flame lights the fuel bed.',
-    'The pale inner flame climbs above a violet base.',
-    'The wind bends rising gas and carries sparks away.',
-    'The flame shrinks towards the embers.',
-    'Thin smoke trails curl away from the last hot spot.'
-  ]
-})
 directed.current={
   Arch:'Two water ribbons reach across the arch.',
   Weave:'The first stream winds around the other.',
@@ -404,14 +380,9 @@ const action={
   quake:'The force reaches the ground and kicks up debris.',
   splash:'Liquid breaks into a spray at the contact point.'
 }
-const prismTitles=[
-  'Condensation','Contact','Crown',
-  'Splitting','Volley','Blast'
-]
 const startLabels='Onset/Build-up/Peak/Fade'
 const loopLabels='Source/Flow/Crest/Return'
 const markTime=(s,lang)=>{
-  if(s.id===2733)return timeMarks(s,lang).map(([v],i)=>[v,en(lang,prismTitles[i])])
   const own=scoreOf(s).marks?.(s)
   if(own)return own
   return timeMarks(s,lang)
@@ -452,7 +423,7 @@ function directedReading(s,l,i,key,lines){
   const own=scoreOf(s).direct?.(s,i,key,lines)
   if(typeof own==='number')return sentence(lines[own])
   if(own)return l(own)
-  const text=sequences[s.id]?.[i]||sequences[s.kind]?.[i]||directed[s.kind]?.[key]
+  const text=sequences[s.kind]?.[i]||directed[s.kind]?.[key]
   return text?l(text):sentence(lines[Math.min(i,lines.length-1)])
 }
 function materialize(s,lang,l){
@@ -460,7 +431,7 @@ function materialize(s,lang,l){
   const label=names(s,lang)
   const summary=label?.[1]||label?.[0]||s.kind
   const lines=summary.split(' — ').at(-1).split(/(?<=[.!?…])\s+/u)
-  const custom=s.id===2733||(Array.isArray(s.phases?.[0])&&s.phases.length>0)
+  const custom=Boolean(scoreOf(s).marks?.(s)?.[0]?.[1])||(Array.isArray(s.phases?.[0])&&s.phases.length>0)
   const poses=timedMotifs(s,lang)
   const canonical=lang==='en'?marks:markTime(s,'en')
   const engl=lang==='en'?poses:poses&&timedMotifs(s,'en')

@@ -103,5 +103,9 @@ City of Smoke|oil|6.6|fog+field grid+teeth horizon+firewall shower+dust
 Infinite Heat Threshold|icefire|6.9|gate+clock void+jet helix+inferno detonate+wavefront
 Star's Last Flame|tinder|6.8|sun+arms void+rupture coil+blast bird+pyre
 The Great Ignition|sunfire|7.2|seal+gear pump+vortex jet+inferno detonate+burst`.trim().split('\n')
-  return spellbook(scorebook).map((effect,i)=>({...effect,id:3601+i,kind:'pyre',cat:'pyrokinesis',inspiration:'Pyrokinesis'}))
+  const quietVariants=new Set([34,35,40,41,42,43,44,45,46,47,48,49,52,63])
+  return spellbook(scorebook).map((effect,i)=>({
+    ...effect,id:3601+i,kind:'pyre',cat:'pyrokinesis',inspiration:'Pyrokinesis',
+    ...(quietVariants.has(i)?{quietContacts:true}:{})
+  }))
 }

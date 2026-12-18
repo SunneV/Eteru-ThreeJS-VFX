@@ -93,7 +93,7 @@ export function createFlatStage(canvas,initial){
     ctx.scale(unitView*movement.zoom,-unitView*movement.zoom)
     if(frame)ctx.translate(-frame.aim[0]*s.size*s.scale,-s.height-frame.aim[1]*s.size*s.scale)
     else ctx.translate(0,-2.68)
-    const p=t/s.duration,opacity=s.loop||(s.id===4767&&s.repeat)?1:max(0,min(1,p*22,(1-p)*9))
+    const p=t/s.duration,opacity=s.loop||(s.repeatOpacity&&s.repeat)?1:max(0,min(1,p*22,(1-p)*9))
     ctx.globalAlpha=opacity
     if(!alpha&&s.mood!=='none'){
       ctx.save();ctx.scale(1,.27);ctx.globalCompositeOperation='lighter'

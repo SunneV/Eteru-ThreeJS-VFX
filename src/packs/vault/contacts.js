@@ -6,10 +6,7 @@ const kinetic={
 }
 export function vaultContacts(s){
   if(s.loop)return []
-  if(s.id===2733)return [
-    {at:1.26/5.2,type:'impact',power:.39,span:.171,x:0,y:.87},
-    {at:3.9/5.2,type:'blast',power:.98,span:.36,x:.05,y:-.54}
-  ]
+  if(Array.isArray(s.contacts))return s.contacts
   const row=vaultHits[s.variant]
   if(!row)return []
   const [at,type]=row,[power,span]=kinetic[type]

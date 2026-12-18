@@ -103,7 +103,7 @@ export function createStage(canvas,initial) {
       fx=replacement;scene.add(fx.group)
       prev=key
       glow.color.set(s.colors[1])
-      if(cinematic&&[412,446].includes(s.id))glow.color.lerp(new T.Color(s.colors[0]),.41)
+      if(cinematic&&s.hotGlow)glow.color.lerp(new T.Color(s.colors[0]),.41)
     }
     settings=s
     fx.setTransform(scale,height,rate,girth??1,stretch??1)
@@ -155,8 +155,8 @@ export function createStage(canvas,initial) {
     if(cinematic){
       // Hot kinds (look.hot) flicker like fire; others take their own key
       // light strength (look.light).
-      const {main,id}=settings,look=lookOf(settings)
-      const isHot=look.hot||id===412||id===446
+      const {main}=settings,look=lookOf(settings)
+      const isHot=look.hot||Boolean(settings.hotGlow)
       const strength=isHot?24:look.light??6.7
       const u=t*settings.rate*settings.energy
       const flicker=look.steady||settings.shieldMode==='still'?1:isHot?.91+.091*Math.sin(7.72*u)+.048*Math.sin(15.8*u)+.067*Math.sin(3.84*u):.91+.084*Math.sin(4.5*u)

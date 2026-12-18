@@ -8,7 +8,8 @@ const group=(root,x=0,y=0,z=0)=>{
 }
 export function reliquary(root,r){
   const {mesh,batch,fine,start,shade,glow}=sculpt(root,r)
-  const cup=r.id===2711||r.id===2778,star=r.id===2778,tribute=r.id===2732
+  const mode=r.reliquaryMode
+  const cup=mode==='cup'||mode==='cup-star',star=mode==='cup-star',tribute=mode==='tribute'
   const body=group(root),count=fine?64:32
   const turn=(parent,points,type='bronze',flutes=0)=>{
     const g=new T.LatheGeometry(points.map(([x,y])=>new T.Vector2(x,y)),count)

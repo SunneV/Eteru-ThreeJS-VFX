@@ -69,12 +69,14 @@ export function judgmentCatalog(){
     const contacts=[{at:hit,type:school===7?'splash':school===1?'quake':'blast',power:1.55,span:.38,x:0,y:-1},
       {at:wave,type:'wave',power:1.02,span:.53,x:.4,y:.4}]
     if(form===4)contacts.push({at:echo,type:'blast',power:1.12,span:.31,x:.12,y:-1})
-    return {id:4561+i,kind:'judgment',variant:i,cat:'sky-judgments',short,element,inspiration:'Sky Judgments',
+    const record={id:4561+i,kind:'judgment',variant:i,cat:'sky-judgments',short,element,inspiration:'Sky Judgments',
       name:start+'. '+flights[form]+' and '+finish+'.',
       duration,loop:false,size:1,energy:1,scaleTag:'epic',mods:[],colors:hex.split(' ').map(x=>'#'+x),
       phases,contacts,
       cine:{rig:'judgment',height:14,launch,hit,wave,echo,school,form,order,
         turn:[0,.9,1.7,-1.36,-.57][form]*Math.PI,
         angle:i*2.39,lateral:[0,.46,.78,.28,.18][form]+[0,.25,.43,.27,.39,.18,.15,.37][school]}}
+    if(i===0)record.previewAt=1.18
+    return record
   })
 }

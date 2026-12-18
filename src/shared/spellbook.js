@@ -156,12 +156,18 @@ The Infinite Spectrum|arc|7.3|core+seal fan+orbit gate+harp rays+bird
 Kingdom Under Stars|astral|7.6|shower+rain teeth+arch ark+lune sun+halo
 Judgment of Yesterday|halo|7.2|scale+clock glyph+sun sword+cannon shock+feather
 A World Beyond the End|nova|8.4|void+roots rupture+arms sun+bird lotus+heal`.trim().split('\n')
+  const quietMythos=new Set([2,6,16,19,26,34,58,60,63,68,76,93,97])
   return lines.map((row,variant)=>{
     const [short,key,span,score]=row.split('|')
     const [element,colors]=palettes[key]
     const description=score.split(' ').map(phase=>phase.split('+').map(k=>cueLabels[k]).join(' + ')).join(' → ')
-    return {id:3201+variant,cat:'arcane-summons',kind:'mythos',variant,short,name:description,
+    const entry={id:3201+variant,cat:'arcane-summons',kind:'mythos',variant,short,name:description,
       colors:colors.split(' ').map(c=>'#'+c),element,mods:[],size:1,energy:1,duration:+span,loop:false,
       scaleTag:+span>5.5?'epic':'medium',inspiration:'Arcane Summons',score}
+    if(!Array.isArray(scorebook)){
+      if(variant===78)entry.quietContacts=false
+      else if(quietMythos.has(variant))entry.quietContacts=true
+    }
+    return entry
   })
 }

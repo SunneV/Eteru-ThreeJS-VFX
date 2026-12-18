@@ -55,5 +55,5 @@ export function fuel(group,layer,r,lod){
   g.instanceCount=count
   const mesh=layer(group,'Cracked fuel',g,chunks,1)
   mesh.material.depthWrite=true
-  if(r.id===207||r.id===222)mesh.scale.set(1.47,1,.43)
+  if(r.hearthFuel==='wide')mesh.scale.set(1.47,1,.43)
 }

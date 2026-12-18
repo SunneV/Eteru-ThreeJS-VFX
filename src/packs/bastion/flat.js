@@ -3,15 +3,18 @@ import {point,patches} from './surfaces.js'
 // Only the current surface is retained. The rest coordinates and projection
 // buffers are reused when playing, scrubbing or changing the finish.
 let cache
-function surface(id,low){
-  if(cache?.id===id&&cache.low===low)return cache
-  const n=patches[id],step=(low?.64:1)/Math.sqrt(n)
-  const w=Math.max(4,Math.ceil(id===35?8:id===33?21:40*step))
-  const h=Math.max(4,Math.ceil((id===16?24:13)*step+3))
+const splitVariants=new Set([39])
+const openEndVariants=new Set([16])
+const wrapVariants=new Set([0,3,4,5,13,16,17,19,25,27,29,31,33,34,35,36])
+function surface(v,low){
+  if(cache?.id===v&&cache.low===low)return cache
+  const n=patches[v],step=(low?.64:1)/Math.sqrt(n)
+  const w=Math.max(4,Math.ceil(v===35?8:v===33?21:40*step))
+  const h=Math.max(4,Math.ceil((openEndVariants.has(v)?24:13)*step+3))
   const stride=(w+1)*(h+1),p=new Float32Array(stride*n*3)
   for(let i=0,k=0;i<n;i++)for(let y=0;y<=h;y++)for(let x=0;x<=w;x++,k+=3)
-    p.set(point(id,x/w,y/h,i),k)
-  return cache={id,low,n,w,h,stride,p,X:new Float32Array(p.length/3),Y:new Float32Array(p.length/3),side:new Int8Array(p.length/3)}
+    p.set(point(v,x/w,y/h,i),k)
+  return cache={id:v,low,n,w,h,stride,p,X:new Float32Array(p.length/3),Y:new Float32Array(p.length/3),side:new Int8Array(p.length/3)}
 }
 
 export function nearSurface(s,x,y){
@@ -31,7 +34,7 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   const {sin,cos,exp,PI,min,max,hypot,floor}=Math,tau=2*PI
   const smooth=(x,a,b)=>{const u=max(0,min(1,(x-a)/(b-a)));return u*u*(3-2*u)}
   const hash=i=>{const f=sin(i*81.13+(s.seed??s.id??1)*.79)*5281.37;return f-floor(f)}
-  const id=s.variant,mode=s.shieldMode||'still',steady=mode==='still',breaking=mode==='break'
+  const v=s.variant,mode=s.shieldMode||'still',steady=mode==='still',breaking=mode==='break'
   const impact=mode==='impact',raise=mode==='raise',duration=s.duration||6
   const phase=impact||mode==='powered'?(t/duration)%1:min(1,t/duration)
   const hit=steady||mode==='powered'||raise?1.6:impact||breaking?(phase-.36)*duration:-1
@@ -44,7 +47,7 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   const energy=hit>=0?force*exp(-1.67*age):0
   if(shine<=.001){ctx.restore();return}
   const low=s.lod>=2
-  const {n,w,h,stride,p,X,Y,side}=surface(id,low),row=w+1
+  const {n,w,h,stride,p,X,Y,side}=surface(v,low),row=w+1
   const [ink,mid,tip]=s.colors,x0=(s.impactX??0)*2,y0=2.73+(s.impactY??0)*2
   const alpha=ctx.globalAlpha*shine*(s.style==='natural'?.76:1)
   const width=s.style==='toon'?1.68:s.style==='stylized'?1.28:1
@@ -71,10 +74,10 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   // Orthographic tilt reveals the depth of horizontal and cylindrical shields.
   ctx.beginPath()
   for(let i=0;i<n;i++){
-    const split=id===39&&(steady||mode==='powered')?(.21+hash(i)*.32)*damage*damage:0
+    const split=splitVariants.has(v)&&(steady||mode==='powered')?(.21+hash(i)*.32)*damage*damage:0
     for(let j=0,k=i*stride;j<=h;j++)for(let l=0;l<=w;l++,k++){
       const x=p[k*3],y=p[k*3+1],z=p[k*3+2],dx=x-x0,dy=y-y0
-      const depth=z+(id===39&&(steady||mode==='powered')?sin(i*53)*damage:0)
+      const depth=z+(splitVariants.has(v)&&(steady||mode==='powered')?sin(i*53)*damage:0)
       X[k]=x+.095*depth+x*split
       Y[k]=y-.159*depth+(y-2.73)*split
       if(!j||!l)continue
@@ -216,13 +219,13 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   // Extract both the patch boundaries and the projected silhouette.
   ctx.globalCompositeOperation='lighter'
   ctx.beginPath()
-  const wrap=[0,3,4,5,13,16,17,19,25,27,29,31,33,34,35,36].includes(id)
+  const wrap=wrapVariants.has(v),closedEnd=!openEndVariants.has(v)
   for(let i=0;i<n;i++)for(let j=1;j<=h;j++)for(let l=1;l<=w;l++){
     const k=i*stride+j*row+l
     if(l===1?!wrap||side[k]!==side[k+w-1]:side[k]!==side[k-1])edge(k-1,k-row-1)
-    if(j===1?id!==16:side[k]!==side[k-row])edge(k-row,k-row-1)
+    if(j===1?closedEnd:side[k]!==side[k-row])edge(k-row,k-row-1)
     if(l===w&&!wrap)edge(k,k-row)
-    if(j===h&&id!==16)edge(k,k-1)
+    if(j===h&&closedEnd)edge(k,k-1)
   }
   stroke(mid,.29,.098);stroke(mid,.76,.045);stroke(tip,.9,.012)
   if(!steady&&fracture<.82){

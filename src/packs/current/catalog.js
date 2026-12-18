@@ -18,6 +18,15 @@ export function currentCatalog(){
       mods:[],element:'Water',scaleTag:'epic',inspiration:'Water Choreography',
       phases,contacts:[]
     }
+    const shotProfiles={
+      0:{rig:'whirlpool-dolly',lightY:'whirlpool',lightPulse:true,repeatFullLight:true,
+        shots:[[0,'Vortex'],[2.34/10.4,'Lift'],[3.47/10.4,'High bank'],[4.64/10.4,'Inward spiral'],
+          [6.07/10.4,'Pearl close-up'],[7.29/10.4,'Waterline'],[7.85/10.4,'Pullback']]},
+      2:{pool:true,lightY:.86},
+      5:{peak:true}
+    }
+    if(shotProfiles[variant])entry.shotProfile=shotProfiles[variant]
+    if(variant===0){entry.previewAt=3.72;entry.repeatOpacity=true}
     if(timing){
       const [launch,hit,wave]=timing.map(at=>at/duration)
       entry.cine={rig:'current',launch,hit,wave,origin:[0,variant===5?.45:2.55,0],focus:[0,.66,0]}
