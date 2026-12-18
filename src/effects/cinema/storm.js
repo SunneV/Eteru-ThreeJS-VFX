@@ -611,16 +611,10 @@ export function storm(group, recipe){
       if(!fluid&&!dark&&!natural)flare(0,.0,0,2.74,.65,.59,center)
       if(fire&&!has(505,688,543))leaders('filaments',center)
     }
+    const moons=[]
     if(many){
       const orbit=assembly()
-      for(let j=0;j<5;j++){
-        const w=flare(0,0,0,1.42,1.5,.29,orbit)
-        steps.push(t=>{
-          const angle=t*1.36+tau*j/5
-          const a=id===990?((t*.43+j/5)%1):1
-          w.position.set(2.*cos(angle)*a,center.position.y+sin(angle*2.5+.43*t)*.92,sin(angle)*2.*a)
-        })
-      }
+      for(let j=0;j<5;j++)moons.push(flare(0,0,0,1.42,1.5,.29,orbit))
     }
     contact(2.7,.62)
     steps.push((t,wx,wz)=>{
@@ -632,6 +626,13 @@ export function storm(group, recipe){
       center.position.z=wz*.028
       base.powerS.value=has(243)?.66+.27*sin(t*8.6):.96+.054*sin(t*3.46)
     })
+    // Moons follow the center of the same pose. Reading it before the center
+    // step ran made a seek depend on the previously shown time.
+    moons.forEach((w,j)=>steps.push(t=>{
+      const angle=t*1.36+tau*j/5
+      const a=id===990?((t*.43+j/5)%1):1
+      w.position.set(2.*cos(angle)*a,center.position.y+sin(angle*2.5+.43*t)*.92,sin(angle)*2.*a)
+    }))
   }
   // Cylindrical glow evaluated on a beam-aligned camera-facing section.
   // Three helices advect at different speeds through a distorted density field.
