@@ -493,7 +493,7 @@ export function royalPrism(group,r){
     }
   `,11)
   const smooth=T.MathUtils.smoothstep
-  return (time,wx=0,wz=0)=>{
+  return (time,wx=0,wz=0,kit)=>{
     const t=time*5.2/(r.duration||5.2)
     const phase=(a,b)=>smooth(t,a,b)
     const g=phase(.02,.84),tail=phase(4.21,5.13),contact=phase(1.16,1.42),power=contact*(1.-phase(3.88,4.52))
@@ -504,6 +504,20 @@ export function royalPrism(group,r){
     uniforms.t.value=t;uniforms.h.value=h;uniforms.lock.value=phase(.81,1.72);uniforms.power.value=power
     uniforms.openFan.value=phase(1.69,2.4);uniforms.burst.value=phase(3.88,4.98)
     uniforms.flare.value=flash(1.26,.15)+.37*flash(1.72,.1)+.67*flash(3.9,.18)
+    // The light expelled by the prism follows the bevels into the fan.
+    const {arc,hor,flare,ribbon,seed}=kit
+    const air=phase(.63,1.26)*(1-phase(1.98,2.77))
+    const after=phase(3.9,4.76),source=[0,h,0]
+    for(let i=0;i<6;i++){
+      const a=i*tau/6+seed*.12+.51*t
+      ribbon(f=>hor([0,.12,0],(1-f)*1.36+.39,a+f*4.18,f*h),.107*air,3.56,t+i)
+      ribbon(f=>hor(source,.39+f*3.91*after,a+.31*f,S(f*4+i)*after*1.3),.19*S(after*pi),2.8,t+i)
+    }
+    for(const [stamp,amount] of [[1.26,1.37],[3.9,2.33]]){
+      const f=phase(stamp,stamp+.87)
+      flare(source,2.43,flash(stamp,.13))
+      arc([0,.14,0],.62+amount*f,0,tau,.126,S(f*pi),pi/2)
+    }
     main.position.y=h
     main.rotation.set(.078*C(t*2.3),t*.72+g*1.41+phase(3.4,4.91)*1.82,.095*S(t*1.89))
     main.scale.setScalar(size)

@@ -102,7 +102,7 @@ test('gallery references pair the same preset and timestamp; all study frames ar
   const {stills}=await import('../src/ui/frames.js')
   const {previous,reviewFrames}=await import('../src/ui/reviewFrames.js')
   assert.equal(Object.keys(previous).length,61)
-  assert.equal(Object.keys(stills).length,445)
+  assert.equal(Object.keys(stills).length,536)
   for(const entry of effects.filter(e=>e.kind==='breaker')){
     const [moment,url]=stills[entry.id]
     assert.ok(moment>0&&moment<entry.duration)

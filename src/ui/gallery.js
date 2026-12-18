@@ -26,7 +26,7 @@ export function createGallery({dialog,btn,showModal,esc}){
     if(review)family='before'
     if(!back&&!review&&family==='before')family='all'
     sequence=all.filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?id<4561:effects[id-1].cat===Number(family)))
-    const options=[['all','All families'],['before','Before and after'],...[58,55,56,57,50,51,52,53,54].map(i=>[String(i),category(i)]),['past','More effects']]
+    const options=[['all','All families'],['before','Before and after'],...[29,58,55,56,57,50,51,52,53,54].map(i=>[String(i),category(i)]),['past','More effects']]
     const picker='<select id="galleryFamily" aria-label="Family">'+options.map(([k,label])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
     const cards=sequence.map(id=>{
       const [t]=stills[id]

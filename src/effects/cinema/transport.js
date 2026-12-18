@@ -99,6 +99,7 @@ const paint=prefix+/* glsl */`
   }`
 export function transport(node,r){
   const field=fields[r.kind],soil=r.kind==='dust'
+  if(r.kind==='vault'&&r.loop)return
   if(r.mod||!field||r.lod>1||r.quality==='eco'||soil&&!dustIds.has(r.id)||r.shieldMode==='still')return
   const rand=dice(r.seed??r.id),ev=contacts(r)
   const impacts=ev.filter(h=>['blast','quake','splash'].includes(h.type)&&h.power>.3)

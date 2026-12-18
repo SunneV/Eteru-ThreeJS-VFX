@@ -266,8 +266,7 @@ export function drawSpell(ctx,s,t,wx=0,wz=0){
       cataclysm:'nova throne meteor arsenal sink eclipse gate spiral crown dome shower helix pulse meteor coil wings beam orbit crater sun',
       frontier:'shield throw arc chain quake wind strike ice vine wings',
       elemental:'coil river wall crescent ice wave quake cube stone spear wind arc pulse flame bloom spiral bolt crown seed wings gale',
-      empower:'bless aura rise seal sword armor orb wings shield trail eye lens',
-      vault:'seal orb clock gate sword wall cross orbit fang crown'
+      empower:'bless aura rise seal sword armor orb wings shield trail eye lens'
     }[k]
     let events=s.sequence||s.score
     if(typeof events==='string')events=events.split(' ')

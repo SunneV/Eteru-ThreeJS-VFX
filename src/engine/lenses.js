@@ -135,7 +135,7 @@ rig('burst nova cataclysm',.48,-1.38,.078,-.23,.049,.18,'Establishing shot|Epice
 rig('slash blade trail gesture spirit breath',.476,.72,.188,-.31,.068,.36,'Wind-up angle|Along the edge|Follow-through')
 rig('meteor',.574,2.65,.132,-.46,.06,.33,'High view|Downward pursuit|Landing site')
 rig('projectile',.33,.62,.17,-.12,.043,.15,'Launch|Follow flight|Release')
-rig('vault babylon',.319,.68,.193,-.06,.029,.17,'Deployment|Formation tracking|Wide panorama')
+rig('babylon',.319,.68,.193,-.06,.029,.17,'Deployment|Formation tracking|Wide panorama')
 rig('elemental tempest duel',.484,1.32,.131,-.14,.033,.23,'Elemental field|Current pursuit|Reaction view')
 rig('umbra grimoire',.253,-.64,.211,-.19,.022,.12,'Seal overview|Incantation detail|Leaving the circle')
 rig('frontier psyche mythos',.42,-.58,.133,-.15,.047,.19,'Source view|Curved approach|Wide pullback')
@@ -147,7 +147,7 @@ const impactNames={
 }
 const descriptor=s=>profiles.get([168,607,559,4541].includes(s.id)?'whirlpool':s.kind)||profiles.get('frontier')
 export function canStage(s){
-  return s.viewMode==='cinema'&&!s.cine&&!isStudy(s)&&s.main!==false&&!['still','powered'].includes(s.shieldMode)&&s.kind!=='bastion'&&s.kind!=='volley'
+  return s.kind!=='vault'&&s.viewMode==='cinema'&&!s.cine&&!isStudy(s)&&s.main!==false&&!['still','powered'].includes(s.shieldMode)&&s.kind!=='bastion'&&s.kind!=='volley'
 }
 export function stageList(s){
   if(s.kind==='electric'){

@@ -12,6 +12,16 @@ Click a preset name below to try it in the live demo. Adjust the motion, lightin
 | :---: | :---: | :---: |
 | ![A golden lance fractures the ground](docs/media/spell-4561-judgment-from-heaven.gif) | ![Two koi pull a pearl from a whirlpool and dive with it, sending a wave back into the spiral](docs/media/spell-4767-heart-of-the-tide.gif) | ![Sparks fly from a molten sphere](docs/media/spell-4773-cinder-sphere.gif) |
 
+## Relic Vault
+
+All **100 relics** have a 3D preview and a timeline with named phases. Search for an ID from **#2701** to **#2800**, or filter the still gallery by **Relic Vault** to open a preset at the pictured moment.
+
+| [Crown of the Oath](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2701&view=cinema&scene=night&repeat=1) | [Dawn Chalice](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2711&view=cinema&scene=night&repeat=1) | [Comet Edge](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2742&view=cinema&scene=night&repeat=1) | [Wings of Return](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2797&view=cinema&scene=night&repeat=1) |
+| :---: | :---: | :---: | :---: |
+| ![Crown of the Oath](docs/media/spell-2701-crown-of-the-oath.gif) | ![Dawn Chalice](docs/media/spell-2711-dawn-chalice.gif) | ![Comet Edge](docs/media/spell-2742-comet-edge.gif) | ![Wings of Return](docs/media/spell-2797-wings-of-return.gif) |
+
+[Browse all 100 relics](docs/RELIC_VAULT.md) · [Try the opening of the vault door](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2731&view=cinema&scene=night&repeat=1) · [Watch the scales tip](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2761&view=cinema&scene=night&repeat=1)
+
 ## Generate an effect
 
 The library groups **4,812 playable presets** into **3,284 cards** across **60 categories** and **18 themed collections**. A card can hold several variations. Search by ID to open a specific one.

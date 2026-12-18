@@ -6,6 +6,16 @@ These previews show WebGL 2 frames rendered by **Eteru-ThreeJS-VFX** in headless
 
 ---
 
+## Relic Vault
+
+All **100 relics** have a 3D preview and a timeline with named phases. Search for an ID from **#2701** to **#2800**, or filter the still gallery by **Relic Vault** to open a preset at the pictured moment.
+
+| [Crown of the Oath](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2701&view=cinema&scene=night&repeat=1) | [Dawn Chalice](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2711&view=cinema&scene=night&repeat=1) | [Comet Edge](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2742&view=cinema&scene=night&repeat=1) | [Wings of Return](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2797&view=cinema&scene=night&repeat=1) |
+| :---: | :---: | :---: | :---: |
+| ![Crown of the Oath](media/spell-2701-crown-of-the-oath.gif) | ![Dawn Chalice](media/spell-2711-dawn-chalice.gif) | ![Comet Edge](media/spell-2742-comet-edge.gif) | ![Wings of Return](media/spell-2797-wings-of-return.gif) |
+
+[View all 100 relics and their live links](RELIC_VAULT.md)
+
 ## Water Impacts
 
 ![Broadside rolls across the pool before breaking into spray](media/spell-4806-broadside.gif)

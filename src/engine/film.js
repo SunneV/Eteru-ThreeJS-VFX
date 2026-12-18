@@ -222,6 +222,10 @@ export function createFilm(renderer){
       a.phase.value=seconds
       placeAccent(s,camera,seconds,impact)
     }
+    if(s.kind==='vault'&&s.loop){
+      const seconds=t*(s.energy??1)*(s.rate??1)
+      a.phase.value=Math.sin(2*Math.PI*(illustrated?sampleTime(s,seconds):seconds)/s.duration)
+    }
     quad.material=flat?cartoon:ink?inkPass:final
     renderer.setRenderTarget(null)
     renderer.render(quad,cam)

@@ -2,6 +2,13 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.4] - 2026-12-18
+
+- Reworked all 100 Relic Vault effects (#2701–2800). Each has a named action track, a continuous camera move, local lighting and a gallery frame.
+- Added sculpted chains, faceted settings, folded ribbons, articulated weapons, layered petals, ground shadows and impact trails. The scales and chalices now transfer coins and light along moving paths.
+- Aligned contacts with the action track, revisited the 11 looping effects and linked the simplified Canvas preview to the same poses.
+- Added a [visual index](docs/RELIC_VAULT.md) and four animated examples.
+
 ## [2026.12.3] - 2026-12-18
 
 - Rebuilt Heart of the Tide as a continuous shot. Two koi pull ribbons out of a whirlpool, wrap a pearl and dive. The returning wave feeds the same whirlpool in repeat mode.

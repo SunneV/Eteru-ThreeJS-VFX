@@ -1,3 +1,5 @@
+import {vaultPhases} from '../packs/vault/score.js'
+import {vaultFrame,vaultLight} from '../packs/vault/direction.js'
 import {cameraPhase} from './cameraClock.js'
 export {cameraTime,cameraPhase,cameraRate,cameraCue} from './cameraClock.js'
 import {isBattle,battleFrame,battleShots,battleLight} from './battleCamera.js'
@@ -27,6 +29,7 @@ export function phaseAt(s,seconds){
 export function shotList(s){
   if(!isAutomatic(s))return []
   if(isBattle(s))return battleShots(s)
+  if(s.kind==='vault')return s.id===2733?stageList(s):(s.phases??vaultPhases(s.variant,s.loop)).map(([at],i)=>[at,['Establish','Track','Focus','Withdraw'][i]])
   if(isStudy(s))return studyShots(s)
   if(!s.cine)return canStage(s)?stageList(s):[]
   const {rig,launch:a,hit:b,wave:w}=s.cine
@@ -133,10 +136,10 @@ function tune(s,path,p){
   return path
 }
 export function frameAt(s,t){
-  if(isStudy(s)||isBattle(s)&&s.kind!=='siege'){
+  if(s.kind==='vault'||isStudy(s)||isBattle(s)&&s.kind!=='siege'){
     if(!isAutomatic(s)||s.travel===0)return null
     const p=cameraPhase(s,t)
-    const path=isStudy(s)?studyFrame(s,p):battleFrame(s,p,p*s.duration/((s.rate??1)*(s.energy??1)))
+    const path=s.kind==='vault'?vaultFrame(s,p):isStudy(s)?studyFrame(s,p):battleFrame(s,p,p*s.duration/((s.rate??1)*(s.energy??1)))
     const weight=min(1,(s.travel??.74)/.74)
     if(weight<1){
       path.aim=lerp([0,2.68,0],path.aim,weight);path.eye=lerp([0,4.52,13.16],path.eye,weight)
@@ -178,6 +181,7 @@ export function frameAt(s,t){
 // Local position of the moving source and its footprint on the terrain.
 export function lightAt(s,t){
   const p=phaseAt(s,t),c=s.cine
+  if(s.kind==='vault'&&s.main!==false)return vaultLight(s,p)
   if(isStudy(s)&&s.main!==false)return studyLight(s,p)
   if(s.main!==false&&['siege','volley','bastion'].includes(s.kind))return battleLight(s,p,t)
   if(!c||s.main===false)return null

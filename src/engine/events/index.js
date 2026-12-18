@@ -1,3 +1,4 @@
+import {vaultHits} from '../../packs/vault/score.js'
 import {waterEvents} from './water.js'
 import {bladeEvents} from './blades.js'
 import {arcaneEvents} from './arcane.js'
@@ -17,19 +18,6 @@ register('mythos ritual pyre babylon burst flame sparks smoke dust',flameEvents)
 
 const kinetic={
   impact:[1,.245],cut:[.49,.18],wave:[.44,.59],quake:[1.03,.53],blast:[1.12,.39],splash:[.58,.33]
-}
-// Match the actual pulse(h) calls in vault. Presentation crests, buff seals
-// and highlights are excluded even when the light becomes very bright.
-const vaultHits={
-  1:[.55,'impact'],3:[.42,'blast'],4:[.49,'cut'],5:[.53,'wave'],8:[.6,'cut'],
-  17:[.25,'wave'],18:[.52,'quake'],22:[.63,'cut'],25:[.49,'cut'],26:[.41,'blast'],
-  35:[.45,'impact'],36:[.48,'quake'],37:[.56,'wave'],40:[.43,'impact'],41:[.54,'blast'],
-  42:[.78,'cut'],43:[.47,'impact'],45:[.67,'quake'],46:[.43,'cut'],47:[.32,'splash'],
-  48:[.48,'cut'],49:[.55,'impact'],50:[.76,'quake'],51:[.57,'cut'],52:[.56,'wave'],
-  54:[.53,'impact'],57:[.53,'quake'],61:[.43,'blast'],65:[.36,'impact'],69:[.67,'quake'],
-  73:[.49,'blast'],74:[.54,'impact'],78:[.56,'blast'],79:[.61,'impact'],80:[.75,'quake'],
-  81:[.64,'impact'],82:[.56,'cut'],83:[.55,'impact'],85:[.39,'quake'],88:[.46,'wave'],
-  89:[.67,'wave'],91:[.61,'blast'],92:[.73,'cut'],97:[.45,'blast']
 }
 register('vault',s=>{
   if(s.loop)return []

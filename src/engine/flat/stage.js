@@ -8,6 +8,7 @@ import {drawConflux} from '../../packs/conflux/flat.js'
 import {drawSiege} from '../../packs/siege/flat.js'
 import {drawBolide} from '../../packs/bolide/flat.js'
 import {drawJudgment} from '../../packs/judgment/flat.js'
+import {vaultProjection} from '../../packs/vault/projection.js'
 import {drawRoyalPrism} from './royalPrism.js'
 // Orthographic fallback only. The project keeps all WebGL settings so that
 // the same JSON can be reopened on a GPU-equipped device without data loss.
@@ -99,6 +100,7 @@ function flatOcean(ctx,s,t,wx,image){
   ctx.restore()
 }
 export function createFlatStage(canvas,initial){
+  const projectVault=vaultProjection()
   const context=canvas.getContext('2d')
   if(!context)throw Error('Canvas 2D unavailable')
   const images=new Map()
@@ -207,6 +209,7 @@ export function createFlatStage(canvas,initial){
       else if(kind==='conflux')drawConflux(ctx,r,t,wx,wz)
       else if(kind==='fracture')drawFracture(ctx,r,t,wx,wz)
       else if(s.id===2733&&kind==='vault')drawRoyalPrism(ctx,r,t,wx,wz)
+      else if(kind==='vault')projectVault(ctx,r,t,wx,wz)
       else if(kind==='bastion')drawBarrier(ctx,r,t,wx,wz)
       else if(kind==='blade'||kind==='volley')drawCombat(ctx,r,t,wx,wz)
       else if(kind==='portal'||kind==='rift')flatPortal(ctx,r,t,wx,picture)

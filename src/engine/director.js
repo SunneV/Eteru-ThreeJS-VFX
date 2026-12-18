@@ -18,10 +18,9 @@ export function autoShot(s){
   if(s.viewMode==='normal'||s.shieldMode==='still')return 'fixed'
   if(isBattle(s)&&s.main!==false)return 'story'
   if(s.shieldMode==='powered')return 'fixed'
-  if(s.cine||isStudy(s))return 'story'
+  if(s.cine||isStudy(s)||s.kind==='vault')return 'story'
   if(canStage(s))return 'stage'
   if(s.kind==='volley')return 'track'
-  if(s.id===2733)return 'push'
   const events=contacts(s)
   if(!events.length)return 'fixed'
   if(s.loop||noMotion.has(s.kind)||s.kind==='wave'||s.kind==='tide')return 'impact'

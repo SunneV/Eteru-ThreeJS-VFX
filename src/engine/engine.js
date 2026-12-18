@@ -35,6 +35,7 @@ const cinema={
 const particleKinds=new Set('dust steps splash ripple smoke rain snow mist wind leaves motes fireflies waterfall fountain wave flame sparks burst shards stars'.split(' '))
 
 export function windAt(state,t) {
+  if(state.kind==='vault'&&state.loop)t=Math.sin(2*Math.PI*t*(state.energy??1)*(state.rate??1)/state.duration)
   const pulse=state.gusts*(.46*Math.sin(t*1.65)+.39*Math.sin(.71*t+.4)+.15*Math.sin(t*4.3))
   const force=state.wind*(1+pulse)
   const angle=(state.direction+state.gusts*10*Math.sin(t*1.34))*Math.PI/180
@@ -118,7 +119,7 @@ function createEmitter(config){
     const raw=repeat?elapsed%cycle:Math.min(cycle,elapsed)
     group.visible=repeat||elapsed<cycle
     // Continuous environmental fields carry their turbulence through the loop point.
-    const live=repeat&&config.loop&&!['steps','tracks','elemental','electric','current','kiln'].includes(config.kind)?elapsed:raw
+    const live=repeat&&config.loop&&!['steps','tracks','elemental','electric','current','kiln','vault'].includes(config.kind)?elapsed:raw
     const rigid=config.shieldMode==='still'
     const t=rigid?cycle*.42:sampleTime(config,live)
     const phase=raw/cycle

@@ -257,7 +257,7 @@ export function atmosphere(group,r){
     mount(new T.PlaneGeometry(1,1,lod===0?37:24,1),arcVertex,arcFragment,'Glancing rays',true)
   const events=contacts(r)
   const weak=['smoke','flame','wind','dust','plumes','sparks'].includes(r.kind)
-  const intensity=weak?(r.id===205?.18:.52):['curse','umbra','rift','psyche','elemental','pyre'].includes(r.kind)?1.39:1
+  const intensity=r.kind==='vault'?.48:weak?(r.id===205?.18:.52):['curse','umbra','rift','psyche','elemental','pyre'].includes(r.kind)?1.39:1
   const strength=(r.volume??1)*intensity*(r.style==='natural'?.66:r.style==='toon'?.63:r.look==='ink'?1.13:1)
   const duration=r.duration||3,ramp=T.MathUtils.smoothstep
   return (time,wx=0,wz=0)=>{
@@ -271,7 +271,8 @@ export function atmosphere(group,r){
       pushed+=impulse*8.6*t;flash+=impulse
       dirX+=impulse*(ev.x||0);dirY+=impulse*(ev.y||0)
     }
-    u.seconds.value=time
+    // Drift back through the same noise field when the orbital clock wraps.
+    u.seconds.value=r.loop&&r.kind==='vault'?1.31*Math.sin(phase*Math.PI*2):time
     u.reaction.value.set(Math.min(1,pushed),Math.min(1,flash))
     u.thrust.value.set(dirX,dirY);u.air.value.set(wx,wz)
     u.gain.value=power*strength*(1+.47*Math.min(1,flash))
