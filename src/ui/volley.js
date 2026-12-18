@@ -3,13 +3,6 @@ import {controlsOf} from '../core/registry.js'
 import {section} from './inspector.js'
 import {sampleTime} from '../engine/clock.js'
 
-export const volleyRanges={
-  count:['Projectiles',1,24,1,''],interval:['Interval',0,.25,.005,' s'],
-  aimX:['Target X',-1.07,1.07,.01,'%'],aimY:['Target Y',-1.07,1.07,.01,'%'],
-  lob:['Flight arc',0,1.42,.02,'%'],spread:['Spread',0,1,.01,'%'],
-  damagePerHit:['Damage per hit',.05,1.25,.01,'%'],woundRadius:['Damage radius',.2,1.8,.01,' m'],
-  healing:['Recovery / s',0,1,.01,'%'],flightSpeed:['Projectile speed',.5,2.4,.05,'×']
-}
 const names={
   arrow:['Original weapon','Hawk','Broadhead','Bodkin','Leaf','Crossbow bolt','Crescent','Barbed','Crystal'],
   aim:['Formation','One point','Cluster','Random area','Four sectors','Diagonal','Spiral impacts'],

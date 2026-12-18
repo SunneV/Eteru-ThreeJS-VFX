@@ -4,11 +4,8 @@ import {contacts,eventLabel} from '../engine/events/index.js'
 import {tr,lang} from '../i18n/lang.js'
 import {autoShot} from '../engine/director.js'
 import {section} from './inspector.js'
-export const shots={
-  auto:'Automatic',fixed:'Fixed',push:'Push in',
-  orbit:'Orbit',track:'Tracking',rise:'Crane up',impact:'Recoil'
-}
-export const rates=['auto','native','8','12','15','18','24','30','48','60','90','120','144','240']
+import {shots,rates} from '../engine/shots.js'
+export {shots,rates}
 export function cadencePicker(s,optionsList){
   const options=Object.fromEntries(rates.map(k=>[k,k==='auto'?'Style default':k==='native'?'Continuous':k+' fps']))
   return '<label class="picker">Effect frames<select id="cadence">'+optionsList(options,s.cadence)+'</select></label>'

@@ -152,6 +152,16 @@ renderer.setAnimationLoop(() => {
 
 Call `effect.dispose()` when you remove the effect. To override the wind for a frame, pass its horizontal components as an array, as in `effect.update(seconds, [windX, windZ])`.
 
+## Use with an AI assistant
+
+The repository includes an [MCP server](docs/MCP.md) for AI assistants. It can search the presets, edit an effect as an `eteru-vfx/1` JSON document, stack layers, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine. Run it with `npm run mcp`, or add it to your client:
+
+```json
+{"mcpServers": {"eteru-vfx": {"command": "node", "args": ["/path/to/Eteru-ThreeJS-VFX/mcp/server.mjs"]}}}
+```
+
+Drafts and exports are written to `.vfx-workspace/` in the repository. Previews and engine exports use a headless Edge or Chrome.
+
 ## Run locally
 
 **Offline download** · Get the standalone HTML file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and open it directly in a WebGL 2 browser. It includes the generator, presets and export tools.

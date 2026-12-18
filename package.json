@@ -8,6 +8,7 @@
   "description":"Eteru-ThreeJS-VFX · Three.js 3D VFX editor and procedural real-time renderers",
   "scripts":{
     "dev":"node scripts/serve.mjs",
+    "mcp":"node mcp/server.mjs",
     "test":"node --test tests/*.test.mjs",
     "build":"node scripts/build.mjs",
     "golden:check":"node scripts/golden.mjs",
