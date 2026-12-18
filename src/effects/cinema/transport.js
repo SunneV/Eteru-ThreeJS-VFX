@@ -5,7 +5,6 @@ import {contactVolume,voxelNoise} from '../collections/spatial.js'
 // The pack remains responsible for the shape of the spell. This thin
 // secondary field sits in front of and behind it, sampling its event clock.
 // Nothing is integrated from dt, so an arbitrary seek replays the same take.
-const dustIds=new Set([1,2,3,7,12,17,27,34,36,47,50])
 const fields={
   // buoyancy, signed angular velocity, core radius, vertical span, scatter
   vault:[.39,.4,2.4,4.6,.79],spirit:[.79,-.41,1.81,5.75,.71],biome:[.38,.86,2.64,4.4,.95],
@@ -100,7 +99,7 @@ const paint=prefix+/* glsl */`
 export function transport(node,r){
   const field=fields[r.kind],soil=r.kind==='dust'
   if(r.kind==='vault'&&r.loop)return
-  if(r.mod||!field||r.lod>1||r.quality==='eco'||soil&&!dustIds.has(r.id)||r.shieldMode==='still')return
+  if(r.mod||!field||r.lod>1||r.quality==='eco'||soil&&!r.groundDust||r.shieldMode==='still')return
   const rand=dice(r.seed??r.id),ev=contacts(r)
   const impacts=ev.filter(h=>['blast','quake','splash'].includes(h.type)&&h.power>.3)
     .map(h=>({point:h.point||[0,h.type==='blast'?1.68:.14,0],at:h.at,power:h.power*.86,ground:h.type!=='blast'}))

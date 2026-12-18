@@ -56,8 +56,8 @@ vec3 ramp(float x){
 export function vortex(group,r) {
   let seed=r.seed>>>0
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-  const basin=r.id===168||r.id===607||r.id===559
-  const water=r.id===168||r.id===607||r.id===76
+  const basin=!!r.basinVortex
+  const water=!!r.waterVortex
   const detail=[1,.82,.59,.39][r.lod]??1
   const defines={}
   if(basin)defines.WHIRLPOOL=1

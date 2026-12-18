@@ -57,10 +57,10 @@ float radius(float h){
 mat2 swing(float x){float c=cos(x),s=sin(x);return mat2(c,s,-s,c);}
 `
 export function inferno(group,s){
-  const water=[76,607,168].includes(s.id),down=[168,559,607].includes(s.id)
-  const fire=s.id===412||s.id===446, magic=!fire&&![68,75,76,121,168,529,559,607,809,842,874].includes(s.id)
+  const water=!!s.waterVortex,down=!!s.basinVortex
+  const fire=!!s.fireVortex, magic=!fire&&!s.plainVortex
   const lod=s.lod??0,eco=lod>=2||s.quality==='eco',hero=lod===0&&!eco
-  const dust=[68,559,842].includes(s.id),petals=[574,881].includes(s.id)
+  const dust=!!s.dustVortex,petals=!!s.petalVortex
   let seed=s.seed>>>0
   const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   const v=value=>({value})
@@ -141,7 +141,7 @@ export function inferno(group,s){
         if(funnel<2.)span=2.33*pow(.08+h,.58);
         if(len>span*2.05+.19)continue;
         float radial=len/span;
-        float angle=h*${s.id===446?'13.5':water?'8.2':dust?'9.5':'10.6'}-t*2.35+.31*sin(h*9.13-t*2.18);
+        float angle=h*${s.dragonVortex?'13.5':water?'8.2':dust?'9.5':'10.6'}-t*2.35+.31*sin(h*9.13-t*2.18);
         vec2 twisted=swing(angle)*lateral;
         // The large eddy drags the fine field with it. Differential rotation
         // folds the illuminated shell back into the cooler outer smoke.
@@ -158,7 +158,7 @@ export function inferno(group,s){
         // Flame envelope, two separated helical tubes and the low toroidal
         // roll all share a single extinction/emission integration pass.
         float body=radial-.83-.34*curl-turb*.93;
-        float lead=length(cell-vec2(1.05+warp*.34,.28*curl))-${s.id===446?'.39':'.229'}-.12*fine.y;
+        float lead=length(cell-vec2(1.05+warp*.34,.28*curl))-${s.dragonVortex?'.39':'.229'}-.12*fine.y;
         ${eco?'float satellite=lead;':`
         float lee=length(cell+vec2(.73+.32*curl,1.01+warp*.61))-.125-.13*fine.x;
         float satellite=softUnion(lead,lee,.16);`}
@@ -201,7 +201,7 @@ export function inferno(group,s){
         vec3 scatter=mix(soot,brightHue*.79+coreHue*.17,clamp(.42+fine.x*.41+.83*turb+.24*curl+.22*radial,0.,1.));
         scatter=scatter*lightWrap+coreHue*rib*(.15+.47*incident);
         ${water?'scatter+=coreHue*pow(max(0.,fizz.y+.38),3.)*sheet*.88;':''}
-        ${s.id===529?'scatter+=coreHue*exp(-abs(fine.x+.05)*72.)*sheet*(1.+5.*pow(pulse,11.));':''}
+        ${s.stormVortex?'scatter+=coreHue*exp(-abs(fine.x+.05)*72.)*sheet*(1.+5.*pow(pulse,11.));':''}
         // Below the flame cap, thin hot reaction fronts wrap around pockets
         // of soot. Warm light leaks into the overhanging cooler vortices.
         col*=.67+.27*occlusion;
@@ -321,7 +321,7 @@ export function inferno(group,s){
       varying vec4 st; varying vec2 trailState;
       vec3 drift(float u,float life){
         float h=life*(.64+.47*eddy.y)+(u-.5)*(.11+.26*eddy.z);
-        float a=eddy.x*TAU+h*${s.id===446?'-13.5':water?'-8.2':dust?'-9.5':'-10.6'}+clock*2.35;
+        float a=eddy.x*TAU+h*${s.dragonVortex?'-13.5':water?'-8.2':dust?'-9.5':'-10.6'}+clock*2.35;
         float hook=sin(5.*u+eddy.z*TAU+clock*.87);
         a+=.29*hook-.36*u*u-.17*chaos*sin(3.*u+clock+eddy.w*TAU);
         float r=radius(max(h,0.))*(1.12+.32*eddy.w)+.13+.56*eddy.y+.14*hook;

@@ -20,8 +20,8 @@ export function arrowAnchor(s,subject,seconds,target){
   const seed=s.seed??s.id
   function hash(x){const value=sin(68.138*x+seed*.671)*31337.375;return value-Math.floor(value)}
   const clock=seconds/(2.32+hash(47)*.44)
-  const bounce=[378,392,484,686].includes(s.id)
-  const hit=[361,380,401,403,511,530,554,582,601,774].includes(s.id)?.42:.79
+  const bounce=!!s.reboundPath
+  const hit=s.earlyContact?.42:.79
   const u=clip(clock/hit)
   const f=bounce?(clock<.19666667?clock/.59:clock<.86333333?1/3+(clock-.19666667)*.5:2/3+(clock-.86333333)/.41):
     (u*.82+.18*u*u)*.89+max(clock-hit,0)*1.3

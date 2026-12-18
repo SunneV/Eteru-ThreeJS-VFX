@@ -12,11 +12,11 @@ import {fletchedArrow,forgedWeapon} from './munition.js';
  * emitter, expanded perpendicular to their tangent in camera space.
  */
 export function magic(group,recipe) {
-  const {id=1,kind,colors,style='stylized',seed=1,density=1,turbulence=1,mod=false}=recipe;
+  const {kind,colors,style='stylized',seed=1,density=1,turbulence=1,mod=false}=recipe;
   const {sin,cos,abs,min,max,pow,sqrt,PI}=Math, tau=2*PI;
   const fract=x=>x-Math.floor(x), hash=x=>fract(sin(68.138*x+seed*.671)*31337.375);
   let stream=0;
-  const rnd=()=>hash(++stream),has=(...values)=>values.includes(id), clamp=x=>max(0,min(1,x));
+  const rnd=()=>hash(++stream), clamp=x=>max(0,min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
   const wrap=(t,period=1,offset=0)=>fract(t/period+offset);
   const root=new T.Group();
@@ -242,7 +242,7 @@ ${cinematic?`
       a=(a+detail+fringe*.44)*(.41+.57*etch+.24*patina)*pulse1;
       col=plasma(.17+(.56+.1*patina)*max(s,detail)*pulse1+.39*gleam+.14*etch);
 `:''}
-    `,parent,3,'','',{n:u(id===621?5:5+seed%4),center:u(centre?1:0),grow:u(-1)});
+    `,parent,3,'','',{n:u(recipe.sealLobes??(5+seed%4)),center:u(centre?1:0),grow:u(-1)});
     o.rotation.x=-PI/2; o.position.y=.083;
     push(t=>{
       o.rotation.z=t*.34*dir;
@@ -370,7 +370,7 @@ ${!cinematic&&style!=='toon'?`
       }
       geometry.attributes.position.needsUpdate=geometry.attributes.normal.needsUpdate=geometry.attributes.stroke.needsUpdate=true;
     });
-    if(cinematic&&!mod&&(kind==='slash'||kind==='projectile'||kind==='meteor'||kind==='trail'||kind==='nova'||kind==='implosion'||kind==='aura'&&has(419,433,537,710)))suspension(parent,kind==='meteor'||kind==='nova'?2:3,kind==='trail'?165:360,strip);
+    if(cinematic&&!mod&&(kind==='slash'||kind==='projectile'||kind==='meteor'||kind==='trail'||kind==='nova'||kind==='implosion'||kind==='aura'&&!!recipe.wingStyle))suspension(parent,kind==='meteor'||kind==='nova'?2:3,kind==='trail'?165:360,strip);
     return strip;
   }
 
@@ -445,7 +445,7 @@ ${!cinematic&&style!=='toon'?`
   function core(parent,radius=1,opts={}) {
     const {shield=0,black=0,hex=0}=opts;
 
-    const rocky=cinematic&&has(371,372,373,378,380,410,411,554,555,582);
+    const rocky=cinematic&&!!recipe.rockyCore;
     const slices=detail?(cinematic?68:48):lod===3?20:32;
     const geo=rocky?new T.IcosahedronGeometry(radius,[12,9,6,4][lod]??9):new T.SphereGeometry(radius,slices,Math.floor(slices*.625));
     if(rocky){
@@ -533,7 +533,7 @@ ${cinematic?`
         a=black>.1?1.:sat(.51+plume+.4*discharge-edge*.31);
       }
 `:''}
-    `,parent,2,'','',{shield:u(shield),hex:u(hex),black:u(black),rock:u(rocky?1:0),hotStone:u(has(410,411)?1:0),nova:u(kind==='nova'||kind==='implosion'?1:0)});
+    `,parent,2,'','',{shield:u(shield),hex:u(hex),black:u(black),rock:u(rocky?1:0),hotStone:u(recipe.hotStone?1:0),nova:u(kind==='nova'||kind==='implosion'?1:0)});
     orb.material.side=T.FrontSide;
     return orb;
   }
@@ -580,7 +580,7 @@ ${cinematic?`
     return ray;
   }
   function portal() {
-    const slit=has(685,763,864,892,960),flat=has(769,800,857,858,753);
+    const slit=!!recipe.slitGate,flat=!!recipe.horizontalGate;
     const gate=child();
     gate.position.y=flat?.17:2.17;
     gate.rotation.x=flat?-PI/2:-.12;
@@ -610,19 +610,19 @@ ${cinematic?`
     swirl(ring,1.9,slit?3:5,.16);
     push((t,wx,wz)=>{
       const f=wrap(t,3.8,.24);
-      const expand=has(860,865,867)?ease(f*3.8)*(1-ease((f-.72)*4)):.97+.015*sin(3*t);
+      const expand=recipe.pulseGate?ease(f*3.8)*(1-ease((f-.72)*4)):.97+.015*sin(3*t);
       gate.scale.set((slit?.36:flat?1:.79)*expand,expand,expand);
       gate.rotation.z=.026*wx*sin(.74*t)+.019*wz;
-      if(id===866)opacity(aperture,.86+.13*sin(t*19));
+      if(recipe.flickerGate)opacity(aperture,.86+.13*sin(t*19));
     });
     pool(5);
   }
   function orb() {
-    const dark=has(659,765,795,955,965),eclipse=kind==='eclipse';
+    const dark=!!recipe.darkOrb,eclipse=kind==='eclipse';
     const assembly=child();
-    const radius=eclipse?1.52:dark?1.05:has(765,605,649)?1.45:1.04;
-    const o=core(assembly,radius,{black:dark||id===84?1:0,shield:has(605,649)?1:0});
-    if(id===682){
+    const radius=eclipse?1.52:dark?1.05:recipe.wideOrb?1.45:1.04;
+    const o=core(assembly,radius,{black:dark||recipe.eclipseCore?1:0,shield:recipe.fluidOrb?1:0});
+    if(recipe.eyeOrb){
       const gaze=child(assembly);
       const pupil=plane(1.43,`
         float s=atan(p.y,p.x+.0001);
@@ -654,11 +654,11 @@ ${cinematic?`
         swirl(disk,1.7,8,.13);
       }
     }else{
-      swirl(assembly,radius*1.41,3+id%3,.88);
+      swirl(assembly,radius*1.41,recipe.swirlArms??3,.88);
       const orbitRing=seal(assembly,radius*3.2,false,-1);
       orbitRing.rotation.x=.42;
       suspension(assembly,0,120);
-      const stars=has(698,941,515)?5:2;
+      const stars=recipe.orbitStars?5:2;
       for(let i=0;i<stars;i++){
         const s=child(assembly);core(s,.12+i*.02);
         glint(s,0,0,0,1.3,.24);
@@ -673,19 +673,19 @@ ${cinematic?`
       o.rotation.y=.53*t; assembly.rotation.z=.11*sin(.4*t);
       opacity(halo,.68+.23*sin(t*2.7));
       assembly.scale.setScalar(1+.033*sin(t*3));
-      if(has(489,557)){
+      if(recipe.stoneOrb){
         const k=wrap(t,3.8,.4);
         assembly.position.set((k-.5)*5.92,radius+.03,.0);
         assembly.rotation.z=-k*tau;
-        assembly.scale.setScalar((id===489?.44+.86*k:1)*ease(k*7)*(1-ease((k-.85)*7)));
+        assembly.scale.setScalar((recipe.growingOrb?.44+.86*k:1)*ease(k*7)*(1-ease((k-.85)*7)));
       }
     });
     pool();
   }
   function shield() {
-    const hex=has(802,805,807,813,814,815,816,820,822,843,945)||id%5===0;
-    const disc=has(804,805,718,831,843),dome=has(801,803,839,850);
-    const holder=child(),copies=id===831?3:1;
+    const hex=!!recipe.hexShield;
+    const disc=!!recipe.discShield,dome=!!recipe.domeShield;
+    const holder=child(),copies=recipe.shieldCopies??1;
     holder.position.y=dome?.45:1.94;
     const r=copies>1?1.1:dome?2.36:2.03;
     for(let i=0;i<copies;i++) {
@@ -703,12 +703,12 @@ ${cinematic?`
     }
     if(!disc){swirl(holder,r*1.03,3,.68);suspension(holder,1,390)}
     else{suspension(holder,1,160)}
-    if(has(668,669,848))icon('clock');
+    if(recipe.clockIcon)icon('clock');
     pool();
     const ring=seal(root,dome?4.95:3.64,false);
     push((t,wx,wz)=>{
       const shift=wrap(t,3,.16);
-      const size=id===844?pow(1-shift,1.6)+.02:1;
+      const size=recipe.dismissShield?pow(1-shift,1.6)+.02:1;
       holder.scale.setScalar(size);
       holder.rotation.y=copies>1?.57*t:0;
       opacity(ring,.66+.25*sin(2*t));
@@ -717,7 +717,7 @@ ${cinematic?`
   }
   function beam() {
     if(kind==='laser'){
-      const prism=id===657,n=prism?5:3;
+      const prism=!!recipe.prismLaser,n=prism?5:3;
       ribbons(n,42,(i,u,t,wx,wz,set)=>{
         const a=(u*12.-t*8)+tau*i/n;
         const r=i===0?0:prism?(i-2.5)*u:.25*sin(PI*u);
@@ -727,11 +727,11 @@ ${cinematic?`
       glint(root,-2.74,1.72,0,3.7,1);glint(root,2.8,2.5,0,2.8,.7);
       return;
     }
-    const loot=id>=984&&id<=986;
-    if(!mod&&has(77,78,92,748)){
-      const rays=id===78?7:4;
+    const loot=!!recipe.lootBeam;
+    if(!mod&&recipe.sunbeamRays){
+      const rays=recipe.sunbeamRays;
       for(let j=0;j<rays;++j){
-        const sun=child(),tilt=.64+(id===92?-.28:.16)*hash(j);
+        const sun=child(),tilt=.64+(recipe.reverseRayTilt?-.28:.16)*hash(j);
         sun.position.set((j/(rays-1)-.5)*3.76,0,hash(j+5)*2.-1.);
         const b=pillar(sun,.32+hash(j+8)*.67,7.85,.49);
         push((t,wx,wz)=>{
@@ -742,7 +742,7 @@ ${cinematic?`
       }
       pool();return;
     }
-    const multiple=has(716,758,954),n=multiple?6:1;
+    const multiple=!!recipe.multiBeam,n=multiple?6:1;
     for(let i=0;i<n;++i){
       const c=child();if(i)c.position.set(1.9*cos(i*tau/(n-1)),0,1.9*sin(i*tau/(n-1)));
       pillar(c,i?.46:loot?.39:1.1,5.7,mod?.67:1);
@@ -767,31 +767,31 @@ ${cinematic?`
     if(!loot)waves(2,2.43);
   }
   function ritual() {
-    if(!mod && has(709,434,490)){
-      coronet({id,draw,glint,pool,push,root,child,opacity,filaments,suspension,recipe});
+    if(!mod&&recipe.coronetSigil){
+      coronet({draw,glint,pool,push,root,child,opacity,filaments,suspension,recipe});
       return;
     }
     const heal=kind==='heal',runes=kind==='runes';
-    const up=!mod&&has(242,284,334,442,656,684,692,694,714,728,749,760,761,786,890,911,913,923,931,940,944,972,973);
+    const up=!mod&&!!recipe.uprightSigil;
     const style=child();
     if(up){style.rotation.x=1.27;style.position.y=2.24}
-    const emblem=has(760,761,911)?'skull':has(714,940)?'cross':has(913,931,972)?'mark':has(923,944)?'shield':'';
-    const glyph=seal(style,mod?4.36:4.7,!emblem&&(runes||heal),1,id===868?3.7:0);
+    const emblem=recipe.sigilEmblem??'';
+    const glyph=seal(style,mod?4.36:4.7,!emblem&&(runes||heal),1,recipe.runeGrow?3.7:0);
     if(mod)return;
     if(emblem) icon(emblem);
     if(runes||heal)inscription({draw,parent:style,recipe,hash,heal,up});
     suspension(root,0,350);
     pool(5.36);
-    if(up||id===656) {
+    if(up) {
       glint(style,0,0,0,3.44,.37);
-      const g=seal(style,id===656?3.7:2.85,false,-1);
+      const g=seal(style,recipe.wideInnerSeal?3.7:2.85,false,-1);
       g.position.y=.23;
       push((t,wx,wz)=>{style.rotation.z=wx*.018;style.position.y=2.28+.11*cos(t*1.9)+wz*.011});
     }
     if(!up) {
       pillar(root,1.84,3.8,.37);
       const m=Math.max(2,Math.round((runes?3:6)*density));
-      const down=has(914,922,929,930);
+      const down=!!recipe.descendingSigil;
       const profile=runes?0:heal?1:seed%4+2;
       filaments({
         parent:root,count:m,path:`
@@ -890,7 +890,7 @@ ${cinematic?`
     if(name==='heart')glint(root,0,2.24,0,4,.27);
   }
   function wings() {
-    const phoenix=id===419;
+    const phoenix=recipe.wingStyle==='phoenix';
     spanFeathers({recipe,draw,root,detail,hash,filaments});
     if(phoenix){
       ribbons(7,28,(i,f,t,wx,wz,set)=>{
@@ -898,7 +898,7 @@ ${cinematic?`
         set((i-3)*.33*f+wx*.1*f,2.38-2.27*f,.33*sin(a)*f+wz*.21*f,.19*sin(PI*f));
       },1,1);
     }
-    if(id!==942){
+    if(recipe.wingStyle!=='boots'){
       glint(root,0,2.18,0,4.32,.42);
       const crown=seal(root,1.56,false);
       push(t=>{crown.position.y=3.12+.09*sin(2.4*t)});
@@ -935,7 +935,7 @@ ${cinematic?`
     lens.material.blending=T.AdditiveBlending
     lens.position.set(x,ground?.063:y,z)
     if(ground)lens.rotation.x=-PI*.5
-    if(kind==='slash')opacity(lens,id===251?.26:.53)
+    if(kind==='slash')opacity(lens,recipe.softSlashPressure?.26:.53)
     lens.frustumCulled=false
     push(t=>{
       const age=(t-at*(recipe.duration||1))/duration
@@ -945,13 +945,13 @@ ${cinematic?`
   }
   function shock() {
     stellarShock({recipe,draw,glint,child,pool,push,root,filaments,detail,opacity,hash});
-    if(id===667)icon('clock');
+    if(recipe.clockIcon)icon('clock');
   }
   function fractures() {
-    const quake=kind==='quake',vertical=has(100,278,658,960);
+    const quake=kind==='quake',vertical=!!recipe.verticalCrack;
     const g=child();
     if(vertical){g.rotation.x=PI*.41;g.position.y=2.36}
-    const n=has(551,466)?2:5+seed%4;
+    const n=recipe.twinCrack?2:5+seed%4;
     ribbons(2*n,14,(i,u,t,wx,wz,set,j)=>{
       const branch=i>=n,s=i%n;
       const cycle=wrap(t,3.66,.25),f=ease(cycle*4);
@@ -1008,8 +1008,8 @@ ${cinematic?`
     }
   }
   function lightning() {
-    const horizontal=has(502,503,504,517,524,550,283,538,543),ground=has(518,541,542);
-    const n=mod?1:has(504,510,528,958)?4:2;
+    const horizontal=!!recipe.horizontalLightning,ground=!!recipe.groundLightning;
+    const n=mod?1:recipe.quadLightning?4:2;
     const main=n*(mod?3:6),stride=detail?32:16;
     const points=new Float32Array(n*(stride+1)*3);
     const zig=(a,k,t)=>hash(a*169+k*253+t*31)-.5;
@@ -1024,7 +1024,7 @@ ${cinematic?`
           const weight=sin(PI*f)*turbulence;
           const dx=(zig(i,j,time)*.83+.44*sin(9*f+time+i))*weight;
           const dz=(zig(i+2,j,time)*.94+.34*cos(9*f+time+i))*weight;
-          const spread=(i===0?0:1.55)*(id===528?1:f);
+          const spread=(i===0?0:1.55)*(recipe.evenLightningSpread?1:f);
           points[v++]=horizontal?5.4*(f-.5):dx+spread*cos(phi)+wx*.046*f;
           points[v++]=ground?.12+.06*abs(dx):horizontal?2.12+dx+.36*i:5.63*f;
           points[v++]=spread*sin(phi)+dz+wz*.052*f+(ground?5.1*(f-.5):0);
@@ -1045,27 +1045,27 @@ ${cinematic?`
     if(!horizontal&&!mod)waves(2,2.52,1.94);
   }
   function cuts(){
-    const x=has(256,267,964),claws=id===294,jabs=has(254,255,261,264,296,299);
-    const ring=has(257,291,389),vertical=has(253,259,290);
-    const n=id===964?16:claws||id===255?3:x?2:1;
-    const period=has(258,259,260)?1.74:1.28+hash(22)*.39;
+    const x=!!recipe.crossSlash||!!recipe.flurrySlash,claws=!!recipe.clawSlash,jabs=!!recipe.jabSlash;
+    const ring=!!recipe.ringSlash,vertical=!!recipe.verticalSlash;
+    const n=recipe.flurrySlash?16:claws||recipe.tripleJab?3:x?2:1;
+    const period=recipe.slowSlash?1.74:1.28+hash(22)*.39;
     const pivot=child();
     pivot.position.y=2.27; pivot.rotation.x=ring?.12:claws?.09:.26;
-    const tracking=n===1&&id!==951?attach():null;
-    const scale=has(951,252,268,278)?1.22:claws?.61:id===964?.39:1;
-    const whip=has(262,426,481,512,565,602);
-    const loopArc=ring||id===265;
-    const angle=j=>id===964?j*1.168:vertical?1.39:claws?.84:x?(j?-.76:.76):whip?.14:.39+hash(15)*.27;
-    const layers=id===964?2:detail?5:3;
+    const tracking=n===1&&!recipe.noSlashTrack?attach():null;
+    const scale=recipe.wideSlash?1.22:claws?.61:recipe.flurrySlash?.39:1;
+    const whip=!!recipe.whipSlash;
+    const loopArc=ring||!!recipe.loopSlash;
+    const angle=j=>recipe.flurrySlash?j*1.168:vertical?1.39:claws?.84:x?(j?-.76:.76):whip?.14:.39+hash(15)*.27;
+    const layers=recipe.flurrySlash?2:detail?5:3;
     filaments({
       parent:pivot,path:slashPath,count:layers*n,knots:detail?94:60,solids:n,
-      spray:id===964?860:495,age:.61,speed:whip?1.14:2.26,
+      spray:recipe.flurrySlash?860:495,age:.61,speed:whip?1.14:2.26,
       data:i=>{
         const j=i%n,band=Math.floor(i/n);
-        return [angle(j),id===964?.164*(j%5)+.011*Math.floor(j/5):(claws?.04*j:.164*j),band,hash(i+76),j,0,0,0];
+        return [angle(j),recipe.flurrySlash?.164*(j%5)+.011*Math.floor(j/5):(claws?.04*j:.164*j),band,hash(i+76),j,0,0,0];
       },
       specs:{period,looping:+!!recipe.loop,thrust:+jabs,claws:+claws,loopArc:+loopArc,whip:+whip,
-        storm:+(id===964),crescent:+(id===268),thickness:scale,heightStep:0}
+        storm:+!!recipe.flurrySlash,crescent:+!!recipe.crescentSlash,thickness:scale,heightStep:0}
     });
     // CPU side only samples the leading edge for user-attached emitters.
     if(tracking){
@@ -1076,7 +1076,7 @@ ${cinematic?`
         let x=sin(sweep)*2.58,z=cos(sweep)*2.58,y=0;
         if(jabs){x=6.28*(travel-.5)-u*2.83;y=.09*sin(u*6);z=.49*sin(t*5+u)}
         if(whip){x=(travel-.49)*2.1+2.67-5.73*u;z=.67*sin(u*10-t*5);y=1.17*sin(u*8.15-t*6.6)*sin(2.84*u)}
-        if(id===268){x=sin((.5-u)*2.73)*2.36;y=cos((.5-u)*2.73)*2.53-1.6;z=3-5.4*ease((f-.32)/.68)}
+        if(recipe.crescentSlash){x=sin((.5-u)*2.73)*2.36;y=cos((.5-u)*2.73)*2.53-1.6;z=3-5.4*ease((f-.32)/.68)}
         if(loopArc)to.set(x,.27*sin(sweep*2),z);
         else to.set(x*cos(theta)-y*sin(theta),x*sin(theta)+y*cos(theta),z);
         to.applyQuaternion(pivot.quaternion).add(pivot.position);
@@ -1096,25 +1096,25 @@ ${cinematic?`
     push(t=>{opacity(burst,pow(sin(PI*wrap(t,period,.12)),8))});
   }
   function armament(parent,hammer=false){
-    return forgedWeapon(draw,parent,id,detail,hammer);
+    return forgedWeapon(draw,parent,recipe,detail,hammer);
   }
   function projectiles(){
-    const sword=has(291,354,443,549,717,731,953,959);
-    const fall=kind==='meteor',arrow=id>=351&&id<=370||has(374,390,391,393,395,771);
-    const many=has(82,364,368,410,443,492,555,662,953);
-    const m=many?Math.max(3,Math.round(9*density)):has(404,452,635,652,990)?(id===652?10:4):1;
+    const sword=!!recipe.swordProjectile;
+    const fall=kind==='meteor',arrow=!!recipe.arrowProjectile;
+    const many=!!recipe.showerProjectiles;
+    const m=many?Math.max(3,Math.round(9*density)):(recipe.projectileCount??1);
     const period=fall?1.39+hash(23):2.32+hash(47)*.44;
-    const size=sword?(many?.53:has(959,549,717,731)?1.21:.91):(many?.37:1)*(arrow?1.05:has(372,373,411,464)?.82:.57);
+    const size=sword?(many?.53:recipe.largeSword?1.21:.91):(many?.37:1)*(arrow?1.05:recipe.largeBoulder?.82:.57);
     const targets=Array.from({length:m},()=>new T.Object3D());
     const carrier=targets[0],parts=[];
     {
       if(sword){
-        armament(carrier,has(549,717));
+        armament(carrier,!!recipe.hammerWeapon);
       }else if(arrow){
-        fletchedArrow(draw,carrier,id,detail);
+        fletchedArrow(draw,carrier,recipe,detail);
       }else{
-        const o=core(carrier,has(403,635,511)?.57:.87,{black:has(751,372,371)?1:0});
-        if(has(403,451,511,635,651))o.scale.x=1.84;
+        const o=core(carrier,recipe.slimCore?.57:.87,{black:recipe.darkCore?1:0});
+        if(recipe.elongatedCore)o.scale.x=1.84;
       }
     }
     // One instance buffer per component, regardless of shower density.
@@ -1133,14 +1133,14 @@ ${cinematic?`
     const star=glint(carrier,arrow?.33:0,0,0,arrow?1.38:3.58,arrow?.23:.51);
     const tracking=m===1?attach():null;
     if(tracking&&kind==='projectile'&&!mod)carrier.name='Flight anchor';
-    const bounce=has(378,392,484,686),lead=id===953?-3.8:id===731?2.36:has(492,368)||sword?.08:1.95;
+    const bounce=!!recipe.reboundPath,lead=recipe.heavyTripleMeteor?-3.8:recipe.steepMeteor?2.36:(recipe.flatProjectile||sword)?.08:1.95;
     const local=new T.Matrix4();
     function path(i,f,wx,wz,to){
       if(fall){
         const spread=many?hash(i)*3.9-1.95:0;
         const length=6.1+hash(i+4)*.68;
         to.set(spread+(f-.9)*lead+wx*f*.091,length*(1-f),wz*f*.105+(many?3.4*hash(i+93)-1.7:0));
-        if(id===443)to.set(1.75*cos(i*tau/m),length*(1-f),1.75*sin(i*tau/m));
+        if(recipe.ringMeteor)to.set(1.75*cos(i*tau/m),length*(1-f),1.75*sin(i*tau/m));
       }else{
         const h=bounce?abs(sin(tau*f*1.5))*(2.99-.89*f)-.9:sin(PI*f)*(1.12+.55*hash(i+7));
         const offset=m>1?(hash(i+8)-.5)*2.21:0;
@@ -1149,10 +1149,10 @@ ${cinematic?`
     }
     const p1=new T.Vector3();
     const recycle=!!(recipe.loop||m>1||mod);
-    const contact=fall?.41:has(361,380,401,403,511,530,554,582,601,774)?.42:.79;
+    const contact=fall?.41:recipe.earlyContact?.42:.79;
     const distanceAtHit=fall?.88:.89;
     const phase=(i,t)=>{
-      if(recycle)return wrap(t,period,.47+i*(id===443?.021:.61803));
+      if(recycle)return wrap(t,period,.47+i*(recipe.ringMeteor?.021:.61803));
       const p=t/period;
       if(bounce)return p<.19666667?p/.59:p<.86333333?1/3+(p-.19666667)*.5:2/3+(p-.86333333)/.41;
       const r=clamp(p/contact);
@@ -1183,14 +1183,14 @@ ${cinematic?`
     filaments({
       path:flightPath,count:m*tail,spray:many?550:330,age:fall?.43:.76,speed:fall?2.36:.83,knots:52,
       specs:{period,gravity:+fall,lean:lead,tipSize:size,bodyWidth:arrow?.21:sword?.39:.89,
-        circle:+(id===443),contact,recycle:+recycle,rebound:+bounce,distanceAtHit,tailLife:arrow?.58:.54,shaft:+arrow},
+        circle:+!!recipe.ringMeteor,contact,recycle:+recycle,rebound:+bounce,distanceAtHit,tailLife:arrow?.58:.54,shaft:+arrow},
       data:i=>{
         const j=i%m,k=Math.floor(i/m);
         const h=fall?6.1+hash(j+4)*.68:1.12+.55*hash(j+7);
         const off=fall?(many?hash(j)*3.9-1.95:0):m>1?(hash(j+8)-.5)*2.21:0;
-        const x=id===443?1.75*cos(j*tau/m):off;
-        const z=id===443?1.75*sin(j*tau/m):many?3.4*hash(j+93)-1.7:0;
-        return [j*(id===443?.021:.61803),h,x,z,k,hash(i+3),hash(i+6),0];
+        const x=recipe.ringMeteor?1.75*cos(j*tau/m):off;
+        const z=recipe.ringMeteor?1.75*sin(j*tau/m):many?3.4*hash(j+93)-1.7:0;
+        return [j*(recipe.ringMeteor?.021:.61803),h,x,z,k,hash(i+3),hash(i+6),0];
       }
     });
     if((cinematic||style==='natural')&&fall&&m===1){
@@ -1222,9 +1222,9 @@ ${cinematic?`
     }else if(fall&&!many)waves(1,2.65,period);
   }
   function trail() {
-    if(has(254,255,261,296)){cuts();return}
-    if(has(356,391)){projectiles();return}
-    if(has(280,281)){
+    if(recipe.slashTrail){cuts();return}
+    if(recipe.projectileTrail){projectiles();return}
+    if(recipe.weaponTrail){
       const grip=child();
       armament(grip);
       const tracking=attach();
@@ -1252,17 +1252,17 @@ ${cinematic?`
       pool(4.01);
       return;
     }
-    if(id===970){
+    if(recipe.telegraphTrail){
       telegraph({draw,filaments,root,push,recipe});
       return;
     }
-    const arc=has(426,481,602,616,678,695,754,835,886,887);
-    const floor=has(29,31,32,35,43,166,432,455,493,697,769,993);
+    const arc=!!recipe.archedTrail;
+    const floor=!!recipe.groundedTrail;
     const n=Math.max(2,Math.round(5*density));
     filaments({
       path:streamPath,count:n,knots:78,spray:218,age:.85,speed:.58,
       data:i=>[i*tau/n,hash(i+177),i,hash(i+12)],
-      specs:{period:recipe.duration||2,looping:+!!recipe.loop,grounded:+floor,arched:+arc,reversePath:+has(616,678,754,670,987)}
+      specs:{period:recipe.duration||2,looping:+!!recipe.loop,grounded:+floor,arched:+arc,reversePath:+!!recipe.reverseTrail}
     });
   }
   function links(){
@@ -1298,16 +1298,16 @@ ${cinematic?`
   }
   // Indexed stems with per-instance phase/gradient baked into the UV channel.
   function growth(){
-    const vines=kind==='vines',wall=kind==='wall',roots=has(568,569,594,600,753);
-    const blossom=id===478 && !mod;
-    const prison=id===457 && !mod;
-    const spire=has(589,750)&&!mod;
+    const vines=kind==='vines',wall=kind==='wall',roots=!!recipe.rootVines;
+    const blossom=!!recipe.blossomGrowth && !mod;
+    const prison=!!recipe.prisonGrowth && !mod;
+    const spire=!!recipe.spireGrowth&&!mod;
     const count=blossom?Math.max(14,Math.round(13+11*density)):Math.max(5,Math.round((vines?7:wall?17:14)*(.43+.61*density)));
     const vert=[],uv=[],idx=[];
     const sides=blossom?(detail?16:10):detail?(vines?12:14):8;
-    const molten=cinematic&&wall&&has(407,438);
-    const energy=cinematic&&wall&&has(683,824,834,896);
-    const hardened=cinematic&&has(231,552,553,566,585,597,772);
+    const molten=cinematic&&wall&&!!recipe.moltenWall;
+    const energy=cinematic&&wall&&!!recipe.energyWall;
+    const hardened=cinematic&&!!recipe.hardenedGrowth;
     for(let i=0;i<count;i++){
       const a=i*2.39996,spread=wall?.33:1.55;
       const r=spread*sqrt(i/count),h=i===0&&!wall?4.18:(wall?2.45:.95)+rnd()*(wall?.85:2.33);
@@ -1364,7 +1364,7 @@ ${cinematic?`
       }
       if(vines&&cinematic){
         // Raised central rib, serrated blade and bowed silhouette on each leaf.
-        const leafCount=has(568,594,600,644,753,779,798)?10:29;
+        const leafCount=recipe.sparseLeaves?10:29;
         for(let j=0;j<leafCount;j++){
           const v=.10+.82*hash(j*7+i*83);
           const ang=a+2.39996*j;
@@ -1535,7 +1535,7 @@ ${cinematic?`
   }
   function fabric(){
     const flag=kind==='flag',rainbow=kind==='rainbow';
-    const count=rainbow&&id===80?2:kind==='aurora'?3:1;
+    const count=rainbow&&recipe.doubleRainbow?2:kind==='aurora'?3:1;
     if(flag){
       const pole=new T.Mesh(new T.CylinderGeometry(.051,.086,4.76,9),new T.MeshStandardMaterial({color:0x68401e}));
       pole.position.set(-1.59,2.38,0);root.add(pole);
@@ -1610,15 +1610,15 @@ ${cinematic?`
           vp.z=1.28*cos(theta)+.35*sin(2.4*theta)-offset*.48+wind.y*.14*uv.y;
         }
         mv=modelViewMatrix*vec4(vp,1.);
-      `,'uniform float fabricMode,offset,torn;',{fabricMode:u(flag?0:rainbow?1:2),offset:u(i),torn:u(id===212?1:0)});
+      `,'uniform float fabricMode,offset,torn;',{fabricMode:u(flag?0:rainbow?1:2),offset:u(i),torn:u(recipe.tornFlag?1:0)});
 
       o.frustumCulled=false;
     }
     if(!mod)suspension(root,0,flag?70:110);
   }
   function web(){
-    if(has(427,482,624,687,715,770)){links();return}
-    if(id===193){
+    if(recipe.chainLinks){links();return}
+    if(recipe.causticWeb){
       const floor=plane(7.86,`
         vec2 st=p*5.31+wind*.017;
         float z=mist(st*.71+tm*.24);
@@ -1654,7 +1654,7 @@ ${cinematic?`
       rays.material.blending=T.AdditiveBlending;
       return;
     }
-    if(id===664){
+    if(recipe.starMapWeb){
       const orbit=child();
       // A branching stellar map with depth offsets and an independently
       // turning celestial sphere. The endpoints stay fixed in map space.
@@ -1709,7 +1709,7 @@ ${cinematic?`
       push(t=>{orbit.rotation.y=.35*sin(.54*t)});
       return;
     }
-    const trap=has(388,508,687,843);
+    const trap=!!recipe.netTrap;
     const cloth=draw(new T.PlaneGeometry(4.6,4.6,45,45),`
       float phi=atan(p.y,p.x+.00001)*1.909859;
       float d=(fract(phi+.5)-.5);
@@ -1743,18 +1743,18 @@ ${cinematic?`
     if(!mod)suspension(root,0,85);
   }
   switch(kind){
-    case 'orb':case 'eclipse':if(id===623)icon('heart');else orb();break;
+    case 'orb':case 'eclipse':if(recipe.heartOrb)icon('heart');else orb();break;
     case 'shield':shield();break;
     case 'portal':portal();break;
     case 'runes':case 'aura':case 'heal':
-      if(!mod&&has(419,433,537,710))wings();else ritual();
+      if(!mod&&recipe.wingStyle)wings();else ritual();
       break;
     case 'beam':case 'laser':beam();break;
     case 'nova':case 'implosion':shock();break;
     case 'bolt':lightning();break;
     case 'slash':cuts();break;
     case 'projectile':case 'meteor':projectiles();break;
-    case 'trail':if(id===942)wings();else trail();break;
+    case 'trail':if(recipe.wingStyle==='boots')wings();else trail();break;
     case 'vines':case 'crystals':case 'wall':growth();break;
     case 'quake':case 'crack':fractures();break;
     case 'rainbow':case 'aurora':case 'flag':fabric();break;
@@ -1762,30 +1762,30 @@ ${cinematic?`
   }
   if(!mod&&!recipe.loop&&recipe.shieldMode!=='still'){
     // Emitter-wrap offsets also drive the public arcane camera events.
-    if(kind==='laser'&&has(608,729))pressure(.31,2.8,2.5,0,3.39)
-    if(kind==='orb'&&has(515,543))pressure(.48,0,2.35,.31,4.76)
-    if(kind==='portal'&&id===685)pressure(.32,0,2.26,0,4.21)
-    if(kind==='beam'&&id===409)pressure(.25,0,.25,0,4.53)
-    if(kind==='slash'&&id!==234){
+    if(kind==='laser'&&recipe.strikeAt!=null)pressure(recipe.strikeAt,2.8,2.5,0,3.39)
+    if(kind==='orb'&&recipe.strikeAt!=null)pressure(recipe.strikeAt,0,2.35,.31,4.76)
+    if(kind==='portal'&&recipe.strikeAt!=null)pressure(recipe.strikeAt,0,2.26,0,4.21)
+    if(kind==='beam'&&recipe.strikeAt!=null)pressure(recipe.strikeAt,0,.25,0,4.53)
+    if(kind==='slash'&&!recipe.noSlashPressure){
       pressure(.096,.05,2.21,2.11,2.78,.26)
-      if(has(256,267))pressure(.26,0,2.17,2.11,2.5,.24)
-      if(id===964){pressure(.424,0,2.45,2.11,3.17,.23);pressure(.752,0,2.24,2.11,3.81,.26)}
+      if(recipe.crossSlash)pressure(.26,0,2.17,2.11,2.5,.24)
+      if(recipe.flurrySlash){pressure(.424,0,2.45,2.11,3.17,.23);pressure(.752,0,2.24,2.11,3.81,.26)}
     }
     if(kind==='projectile'){
-      if(has(361,380,401,403,511,530,554,582,601,774))pressure(.42,2.7,1.31+sin(PI*.89)*(1.12+.55*hash(7)),-.26,3.43)
-      if(has(378,392,484,686)){
+      if(recipe.earlyContact)pressure(.42,2.7,1.31+sin(PI*.89)*(1.12+.55*hash(7)),-.26,3.43)
+      if(recipe.reboundPath){
         pressure(2/3-.47,1.15,.41,-.35,2.54,.29)
         pressure(1+1/3-.47,-1.15,.41,.35,2.18,.24)
       }
     }
     if(kind==='meteor'){
-      if(id===443)pressure(.326,0,.37,0,5.72,.49)
-      else if(has(652,953)){
-        for(let i=0;i<3;i++)pressure(fract(.41-i*.61803),id===953?hash(i)*3.9-1.95:0,.51,0,2.85,.29)
+      if(recipe.ringMeteor)pressure(.326,0,.37,0,5.72,.49)
+      else if(recipe.tripleMeteor){
+        for(let i=0;i<3;i++)pressure(fract(.41-i*.61803),recipe.heavyTripleMeteor?hash(i)*3.9-1.95:0,.51,0,2.85,.29)
       }else if(!cinematic)pressure(.41,0,.42,0,4.51)
     }
-    if(kind==='quake'||kind==='crack'&&!has(196,246,756))
-      pressure(.803,0,has(100,278,658,960)?2.36:.16,0,kind==='quake'?4.35:2.86)
+    if(kind==='quake'||kind==='crack'&&!recipe.quietCrack)
+      pressure(.803,0,recipe.verticalCrack?2.36:.16,0,kind==='quake'?4.35:2.86)
   }
   const update=(t,wx=0,wz=0)=>{
     base.tm.value=t;

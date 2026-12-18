@@ -2,8 +2,8 @@ import * as T from 'three'
 
 // Annuli are engraved in radial coordinates. The satellite sectors are
 // transported in 3D so they visibly pass in front of and behind the face.
-export function coronet({id,draw,glint,pool,push,root,child,opacity,filaments,suspension,recipe}){
-  const {sin,cos,PI}=Math,halo=id===709
+export function coronet({draw,glint,pool,push,root,child,opacity,filaments,suspension,recipe}){
+  const {sin,cos,PI}=Math,halo=!!recipe.haloCoronet
   const crown=child(),plate=child(crown)
   const central=draw(new T.PlaneGeometry(5.42,5.42),`
     float az=atan(p.y,p.x+.00001);

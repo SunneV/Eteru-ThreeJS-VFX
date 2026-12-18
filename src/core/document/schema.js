@@ -92,18 +92,39 @@ const dynamicEnums=()=>{
   }
 }
 
+const classicStrings={
+  contactType:['blast','splash'],
+  sigilEmblem:['cross','mark','shield','skull'],
+  skyfallStyle:['ice','rock','star'],
+  strikeType:['blast','cut','impact','splash'],
+  wingStyle:['angel','boots','electric','fire','phoenix']
+}
+const classicNumbers=['beamColumns','boltContacts','boltCycles','cascadeWidth','flameHeight','projectileCount','sealLobes','shieldCopies','streamLanes','strikeAt','sunbeamRays','swirlArms','trackVariant','waveHeight','wavePower']
+const classicBooleans=`ambientBeam archedTrail aroundBolt arrowProjectile aureoleWard basinVortex blackHoleOrb blastSplash blizzardMist blossomGrowth bodyBolt bubbleSplash butterflies calmWave candleFlame causticWeb chainBurst chainLinks classicFlame classicMeteor clawSlash claySplash clearWater clockIcon collapsingOrb coronetSigil crescentSlash crossbowBolt crossSlash daggerBlade darkCore darkFlame darkOrb dashTrail descendingSigil discShield dismissShield domeShield doubleRainbow dragonVortex dripFall drizzleRain dustVortex earlyContact eclipseCore elevatedDust elongatedCore energyWall epicPeriod epicWave evenLightningSpread eyeOrb fallingDust fastOrb fireOrb fireVortex flameJet flatProjectile flickerGate flickerOrb fluidOrb flurrySlash forkBolt fountainBlast gardenFountain giantMeteor glacialSpike groundDust groundedTrail groundLightning groundStrike growingOrb gunshotBurst gustSnap hailFall haloCoronet hammerWeapon hardenedGrowth heartOrb heavyBurst heavyContact heavyCrack heavyFountain heavyMeteor heavyNova heavyQuake heavyRipple heavyShaft heavySlash heavySlashSplash heavySplash heavyTripleMeteor hexShield highSmoke highSplash highStrike horizontalArc horizontalBolt horizontalGate horizontalLightning horizontalSmoke hotStone implosionImpact jabSlash keepMods landingDust largeBoulder largeSword lensRain lightSnow lightSplash longNova loopSlash lootBeam lowAirflow lowFountain lowLaserEnd lowSplash magmaRiver megaBurst meteorSpread mirrorGate moltenFluid moltenWall mountainFalls multiBeam narrowSmoke needleRain netTrap noOrbFilaments noRimGate noSlashPressure noSlashTrack orbitMoons orbitStars pelletRain petalVortex physicalBurst plainVortex prismLaser prisonGrowth projectileTrail pulseGate pulsingBeam quadLightning quakeBurst quietBolt quietBurst quietCrack quietNova quietSlash raindropRipples reboundPath reverseGravityFountain reverseRayTilt reverseSlant reverseTrail ringedBolt ringMeteor ringSlash rippleRebound rippleWave risingMist risingSparks riverWave rockyCore rootVines runeGrow sandstorm shardDrift shortCascade showerProjectiles sideDust siegeArc slashSplash slashTrail slenderBeam slenderShaft slimCore slitGate slowSlash smallOrb smoothBolt softSlashPressure sparseLeaves speedLines spireGrowth splashImpact starMapWeb steelSparks steepMeteor stoneOrb stormVortex strikeSparks strongBolt surfaceRipple swordProjectile telegraphTrail tiltedGate torchFlame tornFlag tripleJab tripleMeteor twinBeam twinCrack twinFlame twinOrbBodies uprightSigil verticalCrack verticalSlash viscousSplash voidGate voidLaser waterfallSplash waterVortex wavyFall weaponTrail whipSlash wideFlame wideInnerSeal wideLaser wideOrb wideSlant wideSlash windLeaves`.split(' ')
+const classicSharedParams={
+  ...Object.fromEntries(Object.entries(classicStrings).map(([k,v])=>[k,{description:'Classic renderer parameter.',type:'string',enum:v}])),
+  ...Object.fromEntries(classicNumbers.map(k=>[k,{description:'Classic renderer parameter.',type:['boltContacts','boltCycles','beamColumns','projectileCount','sealLobes','shieldCopies','streamLanes','sunbeamRays','swirlArms','trackVariant'].includes(k)?'integer':'number'}])),
+  ...Object.fromEntries(classicBooleans.map(k=>[k,{description:'Classic renderer flag.',type:'boolean'}])),
+  fieryFilm:{description:'Classic film flag.',type:'boolean'},
+  hearthCandle:{description:'Classic hearth candle flag.',type:'boolean'},
+  hearthFuel:{description:'Hearth fuel mode.',type:'string',enum:['bed','wide']},
+  hotGlow:{description:'Hot scene glow flag.',type:'boolean'},
+  sink:{description:'Whirlpool sink profile.',type:'integer'},
+  wardRestore:{description:'Ward restoration flag.',type:'boolean'},
+  whirlpoolRig:{description:'Whirlpool camera rig flag.',type:'boolean'}
+}
 const classicKinds=['aura','aurora','beam','bolt','burst','crack','crystals','dust','eclipse','fireflies','flag','flame',
   'fountain','heal','implosion','laser','leaves','meteor','mist','motes','nova','orb','portal','projectile','quake',
   'rainbow','rain','ripple','runes','shards','shield','slash','smoke','snow','sparks','splash','stars','steps',
   'trail','vines','vortex','wall','waterfall','wave','web','wind']
 
 const kindParamSpecs={
-  ...Object.fromEntries(classicKinds.map(k=>[k,{}])),
-  aura:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  rain:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  shield:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  vortex:{shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  portal:{realm:num('realm'),depth:num('depth'),aperture:num('aperture')},
+  ...Object.fromEntries(classicKinds.map(k=>[k,{...classicSharedParams}])),
+  aura:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  rain:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  shield:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  vortex:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  portal:{...classicSharedParams,realm:num('realm'),depth:num('depth'),aperture:num('aperture')},
 
   aureole:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine')},
   babylon:{variant:variant(99),influence:str('influence'),source:str('source',babylonSources,'observed'),flight:str('flight',babylonFlights,'observed'),impact:str('impact',babylonImpacts,'observed')},
@@ -116,32 +137,32 @@ const kindParamSpecs={
   cataclysm:{variant:variant(239),paletteName:str('paletteName')},
   celestia:{variant:variant(99),score:arr('score')},
   conflux:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine'),sourceMotion:num('sourceMotion'),reaction:num('reaction')},
-  current:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine')},
+  current:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine'),shotProfile:obj('shotProfile'),repeatOpacity:{type:'boolean'},previewAt:{type:'number'},whirlpoolRig:{type:'boolean'}},
   curse:{variant:variant(99),spiritScore:str('spiritScore')},
   duel:{variant:variant(99),cues:str('cues'),tilt:num('tilt'),arms:str('arms',duelArms,'observed')},
-  electric:{variant:variant(19),branches:num('branches'),voltage:num('voltage'),width:num('width'),contacts:arr('contacts')},
+  electric:{variant:variant(19),branches:num('branches'),voltage:num('voltage'),width:num('width'),contacts:arr('contacts'),note:obj('note')},
   elemental:{variant:variant(239),paletteName:str('paletteName')},
   empower:{variant:variant(119),paletteName:str('paletteName')},
   fracture:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
   frontier:{variant:variant(99)},
   gesture:{variant:variant(99),sequence:arr('sequence')},
   grimoire:{variant:variant(99),score:arr('score')},
-  judgment:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
-  kiln:{variant:variant(11),contacts:arr('contacts'),cine:obj('cine')},
-  mythos:{variant:variant(99),score:str('score')},
+  judgment:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine'),previewAt:{type:'number'}},
+  kiln:{variant:variant(11),contacts:arr('contacts'),cine:obj('cine'),shotProfile:obj('shotProfile'),note:obj('note')},
+  mythos:{variant:variant(99),score:str('score'),quietContacts:{type:'boolean'}},
   plumes:{variant:variant(199)},
   prism:{variant:variant(99),script:str('script')},
-  psyche:{variant:variant(99),script:str('script')},
-  pyre:{variant:variant(99),score:str('score')},
+  psyche:{variant:variant(99),script:str('script'),typhoon:{type:'boolean'}},
+  pyre:{variant:variant(99),score:str('score'),quietContacts:{type:'boolean'}},
   rift:{variant:variant(79),realm:num('realm'),depth:num('depth'),aperture:num('aperture')},
-  ritual:{variant:variant(99),score:str('score')},
+  ritual:{variant:variant(99),score:str('score'),quietContacts:{type:'boolean'}},
   siege:{variant:variant(39),shockRadius:num('shockRadius'),spall:num('spall'),contacts:arr('contacts'),cine:obj('cine')},
-  spirit:{variant:variant(99),spiritScore:str('spiritScore')},
+  spirit:{variant:variant(99),spiritScore:str('spiritScore'),glintScale:{type:'number'},motif:{type:'string'}},
   tempest:{variant:variant(99),cues:str('cues'),tilt:num('tilt')},
-  tide:{variant:variant(7)},
+  tide:{variant:variant(7),whirlpoolRig:{type:'boolean'}},
   tracks:{variant:variant(199)},
   umbra:{variant:variant(99),score:arr('score')},
-  vault:{variant:variant(99),influence:str('influence')},
+  vault:{variant:variant(99),influence:str('influence'),markStyle:{type:'string'},note:obj('note'),contacts:arr('contacts'),reliquaryMode:{type:'string'}},
   volley:{
     variant:variant(29),paletteName:str('paletteName'),sourceId:num('sourceId'),
     arrow:()=>str('arrow',dynamicEnums().arrow),aim:()=>str('aim',dynamicEnums().aim),

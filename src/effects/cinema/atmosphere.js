@@ -214,8 +214,8 @@ export function atmosphere(group,r){
     extent=plume===3?3.46:4.62
   }
   if(r.kind==='flame'||r.kind==='smoke'){
-    spread=r.id===205?.18:.61*scale
-    extent=r.id===205?3.84:4.64
+    spread=r.candleFlame?.18:.61*scale
+    extent=r.candleFlame?3.84:4.64
     rise.y=r.kind==='smoke'?.43:.22
   }
   if(r.kind==='umbra'||r.kind==='pyre')spread*=1.28
@@ -242,7 +242,7 @@ export function atmosphere(group,r){
     mount(new T.PlaneGeometry(1,1,lod===0?37:24,1),arcVertex,arcFragment,'Glancing rays',true)
   const events=contacts(r)
   const weak=['smoke','flame','wind','dust','plumes','sparks'].includes(r.kind)
-  const intensity=r.kind==='vault'?.48:weak?(r.id===205?.18:.52):['curse','umbra','rift','psyche','elemental','pyre'].includes(r.kind)?1.39:1
+  const intensity=r.kind==='vault'?.48:weak?(r.candleFlame?.18:.52):['curse','umbra','rift','psyche','elemental','pyre'].includes(r.kind)?1.39:1
   const strength=(r.volume??1)*intensity*(r.style==='natural'?.66:r.style==='toon'?.63:r.look==='ink'?1.13:1)
   const duration=r.duration||3,ramp=T.MathUtils.smoothstep
   return (time,wx=0,wz=0)=>{
