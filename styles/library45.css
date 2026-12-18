@@ -120,3 +120,161 @@
   .catalog .inspirationControls .seg .ico{display:none}
   #dialog .seriesTheme .shelf .entry b{font-size:.706rem}
 }
+
+/* Graph / Tree Expandable Effect Library */
+.catalog .searchrow #libViewBtn.activeView{
+  background:var(--forest);
+  color:var(--paper);
+  border-color:var(--accent);
+}
+.partPill{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  margin-left:auto;
+  padding:1px 7px;
+  border-radius:999px;
+  font-size:.63rem;
+  font-weight:850;
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 13%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 36%,transparent);
+  cursor:pointer;
+  flex:none;
+}
+.partPill:hover{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+#dialog .results.graphMode{display:block}
+.graphTree{display:grid;gap:10px;padding-bottom:8px}
+.graphSystemRoot{
+  border:1px solid color-mix(in srgb,var(--accent) 48%,var(--veil-border));
+  border-radius:11px;
+  background:color-mix(in srgb,var(--accent) 7%,var(--paper));
+  overflow:hidden;
+}
+.graphRootHead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px;
+  flex-wrap:wrap;
+}
+.graphRootInfo{display:grid;gap:2px;min-width:0}
+.graphRootKicker{font-size:.65rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.graphRootInfo strong{font-size:.98rem;line-height:1.2}
+.graphRootInfo small{font-size:.74rem;color:var(--tint)}
+.graphRootActions{display:flex;gap:6px;flex-wrap:wrap}
+.graphRootActions .action,.graphRootActions .seg{height:30px;padding:4px 10px;font-size:.75rem;border-radius:7px}
+.graphRootBody{padding:0 12px 12px;border-top:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.graphBranchHead{font-size:.74rem;color:var(--tint);margin:8px 0 6px}
+
+.graphFamily{
+  border:1px solid var(--veil-border);
+  border-radius:11px;
+  background:var(--veil);
+  overflow:hidden;
+  transition:border-color .15s;
+}
+.graphFamily.open,.graphFamily.current{border-color:var(--accent)}
+.graphNodeHead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+.graphNodePreview{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:8px 10px;
+  text-align:left;
+  min-width:0;
+  background:transparent;
+}
+.graphNodePreview:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+#dialog .results .graphNodePreview .thumb{width:96px;flex:none;height:66px;min-height:66px;max-height:66px;border-radius:7px}
+.graphNodeMeta{display:grid;gap:2px;min-width:0;flex:1}
+.graphNodeMeta b{font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graphCounts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.graphPill{
+  font-size:.66rem;font-weight:820;padding:2px 7px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--veil-border);color:var(--ink);
+}
+.graphExpandBtn{
+  display:inline-flex;align-items:center;gap:5px;padding:0 12px;font-size:.75rem;font-weight:850;
+  border-left:1px solid var(--veil-border);color:var(--accent);background:var(--paper);min-width:96px;justify-content:center;
+}
+.graphExpandBtn:hover{background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+.graphExpandBtn .ico{width:14px;height:14px;transform:rotate(-90deg);transition:transform .15s}
+.graphFamily.open>.graphNodeHead .graphExpandBtn .ico{transform:none}
+
+.graphTreeBody{padding:8px 12px 12px;border-top:1px solid var(--veil-border);background:color-mix(in srgb,var(--paper) 62%,transparent);display:grid;gap:10px}
+.graphBranch{display:grid;gap:6px}
+.graphBranchLabel{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;font-size:.76rem}
+.graphBranchLabel b{color:var(--accent)}
+.graphBranchLabel small{color:var(--tint);font-size:.71rem}
+.graphPartList{
+  position:relative;display:grid;gap:6px;padding-left:16px;
+  border-left:2px solid color-mix(in srgb,var(--accent) 38%,transparent);
+}
+.graphPartWrap{position:relative;display:grid;gap:5px}
+.graphConnector{
+  position:absolute;left:-16px;top:17px;width:14px;height:2px;
+  background:color-mix(in srgb,var(--accent) 38%,transparent);
+}
+.graphPartCard{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;
+  padding:4px 6px;border-radius:8px;border:1px solid var(--veil-border);background:var(--paper);
+}
+.graphPartWrap.open .graphPartCard{border-color:var(--accent)}
+.graphPartMain{
+  display:flex;align-items:center;gap:8px;min-width:0;text-align:left;padding:4px;background:transparent;
+}
+.graphRoleTag{
+  font-size:.63rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;
+  padding:2px 7px;border-radius:999px;background:var(--veil);color:var(--accent);flex:none;
+}
+.graphPartCard[data-role="Core"] .graphRoleTag,.graphPartCard[data-role="Impact"] .graphRoleTag{color:#f59e0b}
+.graphPartCard[data-role="Arc"] .graphRoleTag,.graphPartCard[data-role="Beam"] .graphRoleTag,.graphPartCard[data-role="Fluid"] .graphRoleTag{color:#38bdf8}
+.graphPartCard[data-role="Shield"] .graphRoleTag,.graphPartCard[data-role="Seal"] .graphRoleTag{color:#10b981}
+.graphPartCard[data-role="Vortex"] .graphRoleTag{color:#c084fc}
+.graphPartText{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.graphPartText b{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graphPartText code{font:700 .65rem/1.1 ui-monospace,Consolas,monospace;padding:2px 5px;border-radius:4px;background:var(--veil);color:var(--tint);flex:none}
+.graphPartMain .ico{width:13px;height:13px;transform:rotate(-90deg);flex:none;color:var(--tint)}
+.graphPartWrap.open .graphPartMain .ico{transform:none;color:var(--accent)}
+.graphTimingTrack{
+  width:72px;height:6px;border-radius:999px;background:var(--veil);position:relative;overflow:hidden;flex:none;
+}
+.graphTimingTrack i{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--accent)}
+.graphSoloBtn{height:28px;padding:0 9px;font-size:.71rem;border-radius:6px;gap:4px;flex:none}
+.graphPartDetail{
+  margin-left:6px;padding:8px 10px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--accent) 42%,transparent);
+  background:var(--veil);display:grid;gap:7px;
+}
+.graphPartDesc{margin:0;font-size:.74rem;line-height:1.35;color:var(--tint)}
+.graphParamChips{display:flex;flex-wrap:wrap;gap:5px}
+.graphParamChips span{font-size:.67rem;padding:2px 7px;border-radius:5px;background:var(--paper);border:1px solid var(--veil-border)}
+.graphPartFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.graphPartFoot .action{padding:5px 10px;min-height:28px;font-size:.74rem;border-radius:7px}
+
+.graphBranchToggle{
+  display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;
+  border:1px solid var(--veil-border);background:var(--paper);font-size:.74rem;text-align:left;
+}
+.graphBranchToggle .ico{width:13px;height:13px;transform:rotate(-90deg)}
+.graphBranchToggle[aria-expanded=true] .ico{transform:none}
+.graphBranchToggle small{margin-left:auto;color:var(--tint);font-size:.69rem}
+.graphVarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px;padding-left:16px;border-left:2px solid var(--veil-border)}
+.graphVarChip{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;
+  border-radius:7px;border:1px solid var(--veil-border);background:var(--paper);overflow:hidden;
+}
+.graphVarChip.isFocus{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 32%,transparent)}
+.graphVarPlay{display:flex;align-items:center;gap:6px;padding:5px 7px;min-width:0;text-align:left;background:transparent;font-size:.73rem}
+.graphVarPlay b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.graphVarId{font-size:.66rem;font-variant-numeric:tabular-nums;color:var(--tint);flex:none}
+.graphFocusBtn{width:26px;min-width:26px;padding:0;border-left:1px solid var(--veil-border);font-size:.78rem;color:var(--accent)}
+.graphMoreWrap{display:flex;justify-content:center;padding:8px 0}
+.graphTruncNote{margin:0;font-size:.7rem;color:var(--tint);grid-column:1 / -1}
+@media(max-width:680px){
+  .graphTimingTrack{display:none}
+  .graphPartText code{display:none}
+  .graphNodeHead{grid-template-columns:minmax(0,1fr)}
+  .graphExpandBtn{border-left:none;border-top:1px solid var(--veil-border);padding:6px 10px}
+}

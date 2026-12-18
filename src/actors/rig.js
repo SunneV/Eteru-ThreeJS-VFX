@@ -1,4 +1,4 @@
-// Procedural 18-bone articulated actor rig with 4 visual styles, 13 sockets, and 4-segment cloak.
+// Procedural 18-bone articulated actor rig with 6 visual styles, 13 sockets, 6-segment cloak, and twin 4-segment hair chains.
 // Pure deterministic f(t): zero ShaderMaterial usage, full dispose().
 import * as T from 'three'
 import {BONE_NAMES,solvePose} from './clips.js'
@@ -8,7 +8,9 @@ const DEFAULT_COLORS={
   silhouette:['#0b0e18','#1b243c','#4de2ff'],
   mannequin:['#2b3342','#dad7ce','#6ee7ff'],
   knight:['#1c2330','#8a96aa','#ffb84d'],
-  mage:['#16122c','#392a6a','#74e8ff']
+  mage:['#16122c','#392a6a','#74e8ff'],
+  archmage_ivory:['#1a2234','#f2f5ff','#f5c852'],
+  archmage_witch:['#0d1018','#1e2436','#44ff9c']
 }
 
 function makePauldronGeo(){
@@ -99,16 +101,35 @@ function buildSkeleton(weapon='sword'){
   const shinR=makeBone('shinR',thighR,[0,-0.44,0])
   const footR=makeBone('footR',shinR,[0,-0.44,0])
 
-  // 4-segment cape/cloak chain
+  // 6-segment cape/cloak chain
   const cloak=[]
   let cParent=chest
-  for(let i=0;i<4;i++){
+  for(let i=0;i<6;i++){
     const seg=new T.Group()
     seg.name='cloak_'+i
-    seg.position.set(0,i===0?0.17:-0.28,i===0?-0.12:0)
+    seg.position.set(0,i===0?0.17:-0.19,i===0?-0.12:0)
     cParent.add(seg)
     cloak.push(seg)
     cParent=seg
+  }
+
+  // Twin 4-segment hair chains parented to head
+  const hairL=[],hairR=[]
+  let pL=head,pR=head
+  for(let i=0;i<4;i++){
+    const sL=new T.Group()
+    sL.name='hairL_'+i
+    sL.position.set(i===0?0.095:0,i===0?0.14:-0.14,i===0?-0.05:0)
+    pL.add(sL)
+    hairL.push(sL)
+    pL=sL
+
+    const sR=new T.Group()
+    sR.name='hairR_'+i
+    sR.position.set(i===0?-0.095:0,i===0?0.14:-0.14,i===0?-0.05:0)
+    pR.add(sR)
+    hairR.push(sR)
+    pR=sR
   }
 
   // Named socket markers (13 sockets)
@@ -136,7 +157,7 @@ function buildSkeleton(weapon='sword'){
   handR.add(hilt)
   Object.assign(sockets,attachWeaponSockets(hilt,weapon))
 
-  return {root,bones,cloak,sockets,hilt}
+  return {root,bones,cloak,hairL,hairR,sockets,hilt}
 }
 
 function createStyleMaterials(style,colors,isGhost){
@@ -169,6 +190,26 @@ function createStyleMaterials(style,colors,isGhost){
       cape:new T.MeshPhysicalMaterial({color:shadow,emissive:body,emissiveIntensity:0.16,roughness:0.7,sheen:0.75,sheenColor:new T.Color(highlight),side:T.DoubleSide})
     }
   }
+  if(style==='archmage_ivory'){
+    return {
+      primary:new T.MeshPhysicalMaterial({color:0xf2f5ff,emissive:0xdde6ff,emissiveIntensity:0.08,roughness:0.38,metalness:0.08,sheen:0.85,sheenColor:new T.Color(0xffffff),sheenRoughness:0.28,side:T.DoubleSide}),
+      accent:new T.MeshStandardMaterial({color:0x1a2234,roughness:0.48,metalness:0.28}),
+      trim:new T.MeshStandardMaterial({color:0xf5c852,metalness:0.82,roughness:0.24}),
+      glow:new T.MeshStandardMaterial({color:0x9af5ff,emissive:0x74e8ff,emissiveIntensity:2.2,roughness:0.15}),
+      hair:new T.MeshPhysicalMaterial({color:0xe8eefc,roughness:0.42,sheen:0.8,sheenColor:new T.Color(0xffffff)}),
+      cape:new T.MeshPhysicalMaterial({color:0xf2f5ff,emissive:0xc6d4f0,emissiveIntensity:0.08,roughness:0.55,sheen:0.85,sheenColor:new T.Color(0xf5c852),side:T.DoubleSide})
+    }
+  }
+  if(style==='archmage_witch'){
+    return {
+      primary:new T.MeshPhysicalMaterial({color:0x111520,emissive:0x05070c,emissiveIntensity:0.08,roughness:0.72,metalness:0.12,sheen:0.25,sheenColor:new T.Color(0x3b4a68),sheenRoughness:0.45,side:T.DoubleSide}),
+      accent:new T.MeshStandardMaterial({color:0x080b12,roughness:0.76,metalness:0.14}),
+      trim:new T.MeshStandardMaterial({color:0x1c2334,metalness:0.45,roughness:0.42}),
+      glow:new T.MeshStandardMaterial({color:0x3cf090,emissive:0x3cf090,emissiveIntensity:1.8,roughness:0.16}),
+      hair:new T.MeshPhysicalMaterial({color:0xc9ab68,roughness:0.56,sheen:0.32,sheenColor:new T.Color(0xebd8a4)}),
+      cape:new T.MeshPhysicalMaterial({color:0x090c14,emissive:0x04060b,emissiveIntensity:0.06,roughness:0.78,sheen:0.22,sheenColor:new T.Color(0x2a3650),side:T.DoubleSide})
+    }
+  }
   // mage
   return {
     primary:new T.MeshPhysicalMaterial({color:body,emissive:shadow,emissiveIntensity:0.22,roughness:0.64,sheen:0.82,sheenColor:new T.Color(highlight),sheenRoughness:0.35}),
@@ -179,31 +220,52 @@ function createStyleMaterials(style,colors,isGhost){
   }
 }
 
-function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
-  const {bones,cloak,hilt}=skel
+function populateHairChain(chain,mat,isBraid=false){
+  const radii=[0.028,0.023,0.018,0.013]
+  for(let i=0;i<chain.length;i++){
+    const r=radii[i]??0.015
+    const seg=new T.Mesh(new T.CapsuleGeometry(isBraid?r*0.92:r*0.82,0.11,5,8),mat)
+    seg.position.set(0,-0.075,0)
+    seg.castShadow=true
+    chain[i].add(seg)
+  }
+}
+
+function decorateActor(skel,style,hasCloak,weapon,colors,isGhost,hasHair){
+  const {bones,cloak,hairL,hairR,hilt}=skel
   const mats=createStyleMaterials(style,colors,isGhost)
   const trimMat=mats.trim??mats.accent
+  const isArchmage=style==='archmage_ivory'||style==='archmage_witch'
 
   // Base articulated torso & limbs shared across styles, then specialized armor/garments
   addLimbCapsule(bones.pelvis,0.11,0.18,0.03,mats.accent)
   addLimbCapsule(bones.spine,0.105,0.24,0.1,mats.primary)
-  addBox(bones.chest,0.3,0.24,0.18,[0,0.1,0],mats.primary)
-  addLimbCapsule(bones.neck,0.046,0.12,0.05,mats.accent)
+  if(isArchmage){
+    const torso=new T.Mesh(new T.CylinderGeometry(0.135,0.102,0.26,12),mats.primary)
+    torso.scale.set(1.06,1,0.72)
+    torso.position.set(0,0.1,0)
+    torso.castShadow=true
+    torso.receiveShadow=true
+    bones.chest.add(torso)
+  }else{
+    addBox(bones.chest,0.29,0.24,0.175,[0,0.1,0],mats.primary)
+  }
+  addLimbCapsule(bones.neck,0.044,0.12,0.05,isArchmage?mats.primary:mats.accent)
 
-  const headMesh=new T.Mesh(new T.SphereGeometry(0.11,14,12),mats.primary)
-  headMesh.scale.set(0.92,1.12,1.0)
+  const headMesh=new T.Mesh(new T.SphereGeometry(0.108,16,12),isArchmage?(mats.hair??mats.primary):mats.primary)
+  headMesh.scale.set(0.92,1.1,1.0)
   headMesh.position.set(0,0.11,0)
   headMesh.castShadow=true
   bones.head.add(headMesh)
 
   for(const side of ['L','R']){
     const sgn=side==='L'?1:-1
-    addLimbCapsule(bones['upperArm'+side],0.048,0.28,-0.14,mats.primary)
-    addLimbCapsule(bones['forearm'+side],0.042,0.26,-0.13,mats.primary)
-    addBox(bones['hand'+side],0.065,0.085,0.065,[0,-0.035,0],mats.accent)
-    addLimbCapsule(bones['thigh'+side],0.066,0.44,-0.22,mats.primary)
-    addLimbCapsule(bones['shin'+side],0.052,0.44,-0.22,mats.primary)
-    addBox(bones['foot'+side],0.095,0.075,0.21,[0,-0.038,0.055],mats.accent)
+    addLimbCapsule(bones['upperArm'+side],0.046,0.28,-0.14,mats.primary)
+    addLimbCapsule(bones['forearm'+side],0.04,0.26,-0.13,mats.primary)
+    addBox(bones['hand'+side],0.062,0.082,0.062,[0,-0.035,0],mats.accent)
+    addLimbCapsule(bones['thigh'+side],0.062,0.44,-0.22,isArchmage?mats.accent:mats.primary)
+    addLimbCapsule(bones['shin'+side],0.048,0.44,-0.22,isArchmage?mats.accent:mats.primary)
+    addBox(bones['foot'+side],0.09,0.072,0.205,[0,-0.036,0.055],mats.accent)
 
     if(style==='mannequin'){
       const j=new T.Mesh(new T.SphereGeometry(0.055,10,8),mats.accent)
@@ -228,18 +290,20 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
       tasset.position.set(sgn*0.06,-0.07,0.09)
       tasset.rotation.x=-0.18
       bones['thigh'+side].add(tasset)
-    }else if(style==='mage'){
-      const cuff=new T.Mesh(new T.ConeGeometry(0.115,0.26,12,1,true),mats.primary)
+    }else if(style==='mage'||isArchmage){
+      const cuff=new T.Mesh(new T.ConeGeometry(0.112,0.25,14,1,true),mats.primary)
       cuff.position.set(0,-0.14,0)
       cuff.castShadow=true
       bones['forearm'+side].add(cuff)
-      const trim=new T.Mesh(new T.TorusGeometry(0.112,0.01,6,16),trimMat)
+      const trim=new T.Mesh(new T.TorusGeometry(0.11,0.01,6,16),trimMat)
       trim.position.set(0,-0.26,0)
       trim.rotation.x=Math.PI*0.5
       bones['forearm'+side].add(trim)
-      const robePanel=new T.Mesh(new T.CylinderGeometry(0.12,0.19,0.46,10,1,true),mats.primary)
-      robePanel.position.set(0,-0.23,0)
-      bones['thigh'+side].add(robePanel)
+      if(style==='mage'){
+        const robePanel=new T.Mesh(new T.CylinderGeometry(0.12,0.19,0.46,10,1,true),mats.primary)
+        robePanel.position.set(0,-0.23,0)
+        bones['thigh'+side].add(robePanel)
+      }
     }else if(style==='silhouette'){
       const rim=new T.Mesh(new T.TorusGeometry(0.056,0.008,6,12),mats.glow)
       rim.rotation.x=Math.PI*0.5
@@ -250,7 +314,6 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
 
   // Style-specific head & torso details
   if(style==='silhouette'){
-    // Glowing anime eye slit + swept hair spikes
     const visor=new T.Mesh(new T.BoxGeometry(0.16,0.024,0.05),mats.glow)
     visor.position.set(0,0.115,0.095)
     bones.head.add(visor)
@@ -264,6 +327,10 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
     const chestCore=new T.Mesh(new T.BoxGeometry(0.04,0.14,0.19),mats.glow)
     chestCore.position.set(0,0.11,0.01)
     bones.chest.add(chestCore)
+    if(hasHair){
+      populateHairChain(hairL,mats.primary,false)
+      populateHairChain(hairR,mats.primary,false)
+    }
   }else if(style==='mannequin'){
     for(let i=0;i<3;i++){
       const rib=new T.Mesh(new T.TorusGeometry(0.14-i*0.012,0.012,6,16),mats.accent)
@@ -275,7 +342,6 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
     eyeLine.position.set(0,0.11,0.095)
     bones.head.add(eyeLine)
   }else if(style==='knight'){
-    // Cuirass breastplate + gorget + crested helm visor
     const plate=new T.Mesh(new T.CylinderGeometry(0.18,0.14,0.28,10),mats.primary)
     plate.scale.set(1,1,0.72)
     plate.position.set(0,0.11,0.015)
@@ -295,7 +361,6 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
     visorSlit.position.set(0,0.125,0.1)
     bones.head.add(visorSlit)
   }else if(style==='mage'){
-    // Hooded cowl + twin glowing eyes + glowing rune stole + waist sash
     const hood=new T.Mesh(new T.ConeGeometry(0.165,0.3,12),mats.primary)
     hood.position.set(0,0.16,-0.03)
     hood.rotation.x=-0.25
@@ -304,8 +369,6 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
       const eye=new T.Mesh(new T.SphereGeometry(0.016,8,6),mats.glow)
       eye.position.set(sgn*0.038,0.11,0.1)
       bones.head.add(eye)
-    }
-    for(const sgn of [-1,1]){
       const stole=new T.Mesh(new T.BoxGeometry(0.065,0.44,0.025),mats.glow)
       stole.position.set(sgn*0.095,0.02,0.105)
       stole.rotation.z=sgn*0.06
@@ -314,19 +377,67 @@ function decorateActor(skel,style,hasCloak,weapon,colors,isGhost){
     const skirt=new T.Mesh(new T.CylinderGeometry(0.15,0.28,0.42,14,1,true),mats.primary)
     skirt.position.set(0,-0.16,0)
     bones.pelvis.add(skirt)
+  }else if(style==='archmage_ivory'){
+    // Minimalist ivory mantle & collar + soft silver-cyan eye slit + flared white coat skirt + twin ponytails
+    const collar=new T.Mesh(new T.TorusGeometry(0.115,0.022,8,18),trimMat)
+    collar.rotation.x=Math.PI*0.5
+    collar.position.set(0,0.22,0)
+    bones.chest.add(collar)
+    const eyeSlit=new T.Mesh(new T.BoxGeometry(0.13,0.018,0.04),mats.glow)
+    eyeSlit.position.set(0,0.115,0.096)
+    bones.head.add(eyeSlit)
+    const skirt=new T.Mesh(new T.CylinderGeometry(0.135,0.34,0.52,18,1,true),mats.primary)
+    skirt.position.set(0,-0.19,0)
+    skirt.castShadow=true
+    bones.pelvis.add(skirt)
+    const hemRing=new T.Mesh(new T.TorusGeometry(0.335,0.01,6,24),trimMat)
+    hemRing.rotation.x=Math.PI*0.5
+    hemRing.position.set(0,-0.445,0)
+    bones.pelvis.add(hemRing)
+    populateHairChain(hairL,mats.hair,false)
+    populateHairChain(hairR,mats.hair,false)
+  }else if(style==='archmage_witch'){
+    // Wide-brimmed pointed witch hat + luminous emerald eye glint + flared dark skirt + golden twin braids
+    const hatGroup=new T.Group()
+    hatGroup.position.set(0,0.2,0)
+    hatGroup.rotation.x=-0.16
+    const brim=new T.Mesh(new T.ConeGeometry(0.38,0.05,18,1,true),mats.accent)
+    brim.castShadow=true
+    hatGroup.add(brim)
+    const spire=new T.Mesh(new T.ConeGeometry(0.14,0.42,14),mats.accent)
+    spire.position.set(0,0.2,-0.04)
+    spire.rotation.x=-0.22
+    spire.castShadow=true
+    hatGroup.add(spire)
+    const band=new T.Mesh(new T.TorusGeometry(0.138,0.012,6,18),trimMat)
+    band.rotation.x=Math.PI*0.5
+    band.position.set(0,0.025,-0.01)
+    hatGroup.add(band)
+    bones.head.add(hatGroup)
+    for(const sgn of [-1,1]){
+      const eye=new T.Mesh(new T.SphereGeometry(0.016,8,6),mats.glow)
+      eye.position.set(sgn*0.036,0.11,0.102)
+      bones.head.add(eye)
+    }
+    const skirt=new T.Mesh(new T.CylinderGeometry(0.14,0.36,0.54,18,1,true),mats.primary)
+    skirt.position.set(0,-0.2,0)
+    skirt.castShadow=true
+    bones.pelvis.add(skirt)
+    populateHairChain(hairL,mats.hair,true)
+    populateHairChain(hairR,mats.hair,true)
   }
 
-  // Flowing 4-segment cloak
+  // Flowing 6-segment cloak
   if(hasCloak){
-    const widths=[[0.34,0.4],[0.4,0.47],[0.47,0.54],[0.54,0.62]]
-    for(let i=0;i<4;i++){
+    const widths=[[0.32,0.36],[0.36,0.41],[0.41,0.47],[0.47,0.53],[0.53,0.6],[0.6,0.68]]
+    for(let i=0;i<6;i++){
       const [tw,bw]=widths[i]
-      const panel=new T.Mesh(makeCloakGeo(tw,bw,0.29),mats.cape)
+      const panel=new T.Mesh(makeCloakGeo(tw,bw,0.21),mats.cape)
       panel.castShadow=true
       cloak[i].add(panel)
-      if(i===3&&mats.glow){
-        const hem=new T.Mesh(new T.BoxGeometry(bw,0.022,0.02),trimMat)
-        hem.position.set(0,-0.285,0)
+      if(i===5&&mats.glow){
+        const hem=new T.Mesh(new T.BoxGeometry(bw,0.02,0.018),trimMat)
+        hem.position.set(0,-0.205,0)
         cloak[i].add(hem)
       }
     }
@@ -348,6 +459,11 @@ function applyPose(skel,pose){
   for(let i=0;i<skel.cloak.length;i++){
     const c=pose.cloak[i]
     if(c)skel.cloak[i].rotation.set(c[0],c[1],c[2])
+  }
+  for(let i=0;i<skel.hairL.length;i++){
+    const hl=pose.hairL?.[i],hr=pose.hairR?.[i]
+    if(hl)skel.hairL[i].rotation.set(hl[0],hl[1],hl[2])
+    if(hr)skel.hairR[i].rotation.set(hr[0],hr[1],hr[2])
   }
   skel.root.updateMatrixWorld(true)
 }
@@ -376,13 +492,14 @@ function parseRigSpec(spec){
   const isGhost=rawStyle==='ghost'
   const style=isHidden||isGhost?'silhouette':(DEFAULT_COLORS[rawStyle]?rawStyle:'silhouette')
   const weapon=rig.weapon??spec?.weapon??'sword'
-  const hasCloak=rig.cloak!==undefined?Boolean(rig.cloak):(style==='knight'||style==='mage')
+  const hasCloak=rig.cloak!==undefined?Boolean(rig.cloak):(style==='knight'||style==='mage'||style==='archmage_ivory'||style==='archmage_witch')
+  const hasHair=Boolean(rig.hair??spec?.hair)
   const colors=rig.colors??spec?.colors??null
   const motions=rig.motions??spec?.motions??[]
   const rootPos=spec?.position??rig.position??[0,0,0]
   const rootRot=spec?.rotation??rig.rotation??[0,0,0]
   const scale=spec?.scale??rig.scale??1
-  return {style,weapon,hasCloak,colors,motions,rootPos,rootRot,scale,isHidden,isGhost}
+  return {style,weapon,hasCloak,hasHair,colors,motions,rootPos,rootRot,scale,isHidden,isGhost}
 }
 
 export function sampleSocket(spec,socketName,tSec=0,duration=4){
@@ -400,7 +517,7 @@ export function createActor(spec,opts={}){
   const colors=cfg.colors??opts.palette??null
   const visual=buildSkeleton(cfg.weapon)
   visual.root.name=spec?.as??'actor'
-  decorateActor(visual,cfg.style,cfg.hasCloak,cfg.weapon,colors,cfg.isGhost)
+  decorateActor(visual,cfg.style,cfg.hasCloak,cfg.weapon,colors,cfg.isGhost,cfg.hasHair)
   if(cfg.isHidden)visual.root.visible=false
 
   // Dedicated lightweight kinematic clone for pure non-mutating sampleSocket(socket, t)

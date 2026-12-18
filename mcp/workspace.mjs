@@ -59,7 +59,8 @@ export async function openWorkspace(folder){
       try{doc=JSON.parse(await readFile(file,'utf8'))}
       catch{
         const ext=prefix==='scene'?'.scene.json':'.composition.json'
-        const exPath=path.join(path.dirname(real),'examples',draftName(name)+ext)
+        const folder=prefix==='scene'?'scenes':'examples'
+        const exPath=path.join(path.dirname(real),folder,draftName(name)+ext)
         doc=JSON.parse(await readFile(exPath,'utf8').catch(()=>fail('No draft '+ref,'not_found')))
       }
       if(prefix==='comp'&&doc.level!=='composition'||prefix==='scene'&&doc.level!=='scene')fail(ref+' is a '+doc.level+', not a '+(prefix==='comp'?'composition':'scene'),'not_found')

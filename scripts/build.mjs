@@ -73,7 +73,8 @@ await Promise.all([
   outDist('source.zip',archive),
   outDist('.nojekyll',''),
   ...[...indexBuilt.files].map(([rel,text])=>outDist('index/'+rel,text)),
-  copyTree(path.join(root,'assets'),'assets')
+  copyTree(path.join(root,'assets'),'assets'),
+  copyTree(path.join(root,'scenes'),'scenes')
 ])
 
 const serverScript=`import {createServer} from 'node:http'

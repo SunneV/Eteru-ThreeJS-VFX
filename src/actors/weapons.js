@@ -1,9 +1,9 @@
-// Procedural weapon builders & socket markers for all 9 actor weapons.
+// Procedural weapon builders & socket markers for all 11 actor weapons.
 // Zero ShaderMaterial usage: uses MeshStandardMaterial / MeshPhysicalMaterial / MeshBasicMaterial.
 import * as T from 'three'
 
 export const ACTOR_WEAPONS=Object.freeze([
-  'sword','katana','greatsword','axe','spear','staff','dagger','shield','none'
+  'sword','katana','greatsword','axe','spear','staff','crescent_staff','crystal_staff','dagger','shield','none'
 ])
 
 const SOCKET_LAYOUTS={
@@ -13,6 +13,8 @@ const SOCKET_LAYOUTS={
   axe:{hilt:[0,0,0],base:[0,0.04,0.38],mid:[0,0.05,0.72],tip:[0,0.18,0.92],orb:[0,0.18,0.92]},
   spear:{hilt:[0,0,0],base:[0,0.02,0.12],mid:[0,0.02,0.78],tip:[0,0.02,1.58],orb:[0,0.02,1.58]},
   staff:{hilt:[0,0,0],base:[0,0.02,0.24],mid:[0,0.02,0.88],tip:[0,0.02,1.56],orb:[0,0.02,1.42]},
+  crescent_staff:{hilt:[0,0,0],base:[0,0.02,0.22],mid:[0,0.02,0.92],tip:[0,0.02,1.66],orb:[0,0.02,1.48]},
+  crystal_staff:{hilt:[0,0,0],base:[0,0.02,0.22],mid:[0,0.02,0.95],tip:[0,0.02,1.68],orb:[0,0.02,1.52]},
   dagger:{hilt:[0,0,0],base:[0,0.04,0.11],mid:[0,0.04,0.28],tip:[0,0.04,0.48],orb:[0,0.04,0.48]},
   shield:{hilt:[0,0,0],base:[0,0,0.12],mid:[0,0.22,0.14],tip:[0,0.42,0.12],orb:[0,0,0.12]},
   none:{hilt:[0,0,0],base:[0,0.03,0.08],mid:[0,0.03,0.18],tip:[0,0.03,0.28],orb:[0,0.03,0.18]}
@@ -69,6 +71,19 @@ function makeBladeGeo(length,width,thickness,curve=0){
   return geo
 }
 
+function makeCurvedFullerGeo(length,bladeLen,curve){
+  const geo=new T.BoxGeometry(0.008,0.011,length,1,1,12)
+  geo.translate(0,0,length*0.5)
+  const pos=geo.attributes.position
+  for(let i=0;i<pos.count;i++){
+    const z=pos.getZ(i)
+    const f=Math.max(0,z/Math.max(1e-4,bladeLen))
+    pos.setY(i,pos.getY(i)+curve*f*f)
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+
 function createMaterials(colors){
   const [shadow,body,highlight]=colors??['#1b2234','#8fa8c8','#ffd888']
   const metal=new T.MeshStandardMaterial({color:0xc8d2e2,metalness:0.86,roughness:0.24})
@@ -119,6 +134,9 @@ const BUILDERS={
     blade.position.set(0,0.05,0.16)
     blade.castShadow=true
     g.add(blade)
+    const fuller=new T.Mesh(makeCurvedFullerGeo(0.84,1.04,0.045),mats.glow)
+    fuller.position.set(0,0.052,0.22)
+    g.add(fuller)
   },
   greatsword(g,mats){
     addCylinder(g,0.022,0.024,0.38,10,mats.grip,[0,0.05,-0.04],[Math.PI*0.5,0,0])
@@ -181,6 +199,58 @@ const BUILDERS={
     orbMesh.position.set(0,0.02,1.42)
     orbMesh.name='staff_orb_mesh'
     g.add(orbMesh)
+  },
+  crescent_staff(g){
+    const shaftMat=new T.MeshPhysicalMaterial({color:0x6c1424,roughness:0.24,metalness:0.28,clearcoat:0.75,clearcoatRoughness:0.2})
+    const goldMat=new T.MeshStandardMaterial({color:0xf0be4a,metalness:0.86,roughness:0.22})
+    const rubyMat=new T.MeshStandardMaterial({color:0xff4d6d,emissive:0xff1a3c,emissiveIntensity:2.6,roughness:0.12,metalness:0.1})
+    addCylinder(g,0.018,0.014,1.52,12,shaftMat,[0,0.02,0.54],[Math.PI*0.5,0,0])
+    // Gold collar ferrules
+    for(const [zPos,rad] of [[-0.22,0.02],[0.22,0.022],[0.92,0.023],[1.32,0.027]]){
+      addCylinder(g,rad,rad,0.045,12,goldMat,[0,0.02,zPos],[Math.PI*0.5,0,0])
+    }
+    // Iconic open crescent golden moon-ring curving around ruby-crimson orb
+    const crescent=new T.Mesh(new T.TorusGeometry(0.11,0.015,8,20,Math.PI*1.35),goldMat)
+    crescent.position.set(0,0.02,1.48)
+    crescent.rotation.z=-Math.PI*0.18
+    crescent.castShadow=true
+    g.add(crescent)
+    const orbMesh=new T.Mesh(new T.SphereGeometry(0.068,12,10),rubyMat)
+    orbMesh.position.set(0,0.02,1.48)
+    orbMesh.name='staff_orb_mesh'
+    g.add(orbMesh)
+    // Gold tip finial
+    const finial=new T.Mesh(new T.ConeGeometry(0.018,0.085,8),goldMat)
+    finial.position.set(0,0.02,1.63)
+    finial.rotation.x=Math.PI*0.5
+    g.add(finial)
+  },
+  crystal_staff(g){
+    const ironMat=new T.MeshStandardMaterial({color:0x323b4d,metalness:0.84,roughness:0.28})
+    const silverMat=new T.MeshStandardMaterial({color:0xc9d6ea,metalness:0.9,roughness:0.2})
+    const crystalMat=new T.MeshPhysicalMaterial({color:0x78f0ff,emissive:0x1cb5ff,emissiveIntensity:2.5,roughness:0.1,metalness:0.15,clearcoat:0.9})
+    addCylinder(g,0.019,0.013,1.56,12,ironMat,[0,0.02,0.56],[Math.PI*0.5,0,0])
+    for(const zPos of [-0.22,0.22,0.95,1.34]){
+      addCylinder(g,0.024,0.024,0.042,12,silverMat,[0,0.02,zPos],[Math.PI*0.5,0,0])
+    }
+    // Ornate double silver scroll-ring head cradling the crystal
+    const ringA=new T.Mesh(new T.TorusGeometry(0.105,0.012,8,20),silverMat)
+    ringA.position.set(0,0.02,1.52)
+    ringA.rotation.set(0.35,0.45,0)
+    g.add(ringA)
+    const ringB=new T.Mesh(new T.TorusGeometry(0.118,0.011,8,20,Math.PI*1.55),silverMat)
+    ringB.position.set(0,0.02,1.52)
+    ringB.rotation.set(-0.35,-0.5,0.4)
+    g.add(ringB)
+    const orbMesh=new T.Mesh(new T.OctahedronGeometry(0.082,0),crystalMat)
+    orbMesh.position.set(0,0.02,1.52)
+    orbMesh.scale.set(0.88,0.88,1.28)
+    orbMesh.name='staff_orb_mesh'
+    g.add(orbMesh)
+    const spire=new T.Mesh(new T.ConeGeometry(0.016,0.09,6),silverMat)
+    spire.position.set(0,0.02,1.66)
+    spire.rotation.x=Math.PI*0.5
+    g.add(spire)
   },
   dagger(g,mats){
     addCylinder(g,0.013,0.015,0.16,8,mats.grip,[0,0.035,0],[Math.PI*0.5,0,0])

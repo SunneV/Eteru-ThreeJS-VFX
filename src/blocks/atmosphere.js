@@ -44,9 +44,13 @@ defineBlock({
         varying vec3 vNorm, vView;
         ${PALETTE_COLOR_FRAG}
         void main(){
-          float fres = pow(1.0 - abs(dot(normalize(vNorm), normalize(vView))), 3.4);
-          vec3 col = mix(vec3(0.01, 0.005, 0.02), uMid * uIntensity, fres * 0.9);
-          gl_FragColor = vec4(col, sat((0.92 + 0.08 * fres) * uEnv));
+          float ndv = abs(dot(normalize(vNorm), normalize(vView)));
+          float rim = pow(1.0 - ndv, 4.4);
+          float razor = pow(1.0 - ndv, 8.5);
+          vec3 abyss = vec3(0.004, 0.004, 0.008);
+          vec3 einsteinRim = mix(uMid * 0.9, vec3(1.0, 0.99, 1.0) * 2.4, sat(razor * 1.4));
+          vec3 col = mix(abyss, einsteinRim * uIntensity, sat(rim * 1.15));
+          gl_FragColor = vec4(col, sat((0.97 + 0.03 * rim) * uEnv));
         }
       `
     })
@@ -76,13 +80,17 @@ defineBlock({
           float r = length(p);
           if(r > 1.0) discard;
           float a = atan(p.y, p.x);
-          float swirlA = a + 3.6 / max(0.18, r) - uTime * uSwirl * 2.8;
-          float n = fbm(vec2(cos(swirlA) * r * 3.0, sin(swirlA) * r * 3.0) + uSeed);
-          float ring = exp(-pow((r - 0.52) * 5.2, 2.0)) * (0.65 + 0.45 * n);
-          float inner = exp(-pow((r - 0.30) * 11.0, 2.0));
-          float doppler = 0.72 + 0.28 * cos(a - 0.8);
-          vec3 col = rampPalette(sat(inner * 0.85 + ring * 0.55), uShadow, uMid, uHigh);
-          float alpha = sat((ring + inner) * doppler * (1.0 - smoothstep(0.84, 1.0, r)) * uEnv);
+          float swirlA = a + 4.2 / max(0.16, r) - uTime * uSwirl * 3.1;
+          float n = fbm(vec2(cos(swirlA) * r * 3.4, sin(swirlA) * r * 3.4) + uSeed);
+          float spiralWave = smoothstep(0.28, 0.92, sin(swirlA * 3.0 + n * 2.2) * 0.5 + 0.5);
+          float ring = exp(-pow((r - 0.52) * 5.2, 2.0)) * (0.35 + 0.85 * spiralWave);
+          float einstein = exp(-pow((r - 0.28) * 14.0, 2.0));
+          float doppler = 0.65 + 0.35 * cos(a - 0.8);
+          vec3 indigo = mix(uShadow * 0.55, vec3(0.14, 0.18, 0.42), 0.5);
+          vec3 silverWhite = mix(uHigh, vec3(0.95, 0.97, 1.0) * 1.45, 0.65);
+          vec3 col = mix(indigo, silverWhite, sat(spiralWave * 0.72 + einstein * 0.95));
+          col = mix(col, vec3(1.0, 0.99, 1.0) * 1.9, einstein * 0.85);
+          float alpha = sat((ring + einstein * 1.15) * doppler * (1.0 - smoothstep(0.84, 1.0, r)) * uEnv);
           gl_FragColor = vec4(col * uIntensity, alpha);
         }
       `

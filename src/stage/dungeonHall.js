@@ -1,6 +1,8 @@
-// Gothic dungeon nave stage with 6 ribbed columns, destructible pillars,
-// stone vault arches, cracking floor slabs, iron chains + crystal chandelier,
-// and warm amber braziers. Pure deterministic update(tSim, outcome, events).
+// Gothic dungeon nave & Moonlit Gothic Cathedral stage with ribbed columns,
+// pointed vault arches, reflective blue-slate floor, volumetric moonlight shaft,
+// wrought-iron chandelier on 4 chains, and deterministic multi-stage destruction
+// (pillar graze, pillar break, chandelier drop, ceiling shatter + 40 boulders,
+// gravity levitation pull & outward blast). Pure f(tSim, outcome, events).
 import * as T from 'three'
 import {lcg} from '../core/rng.js'
 
@@ -21,32 +23,90 @@ function disposeGroupTree(root){
   root.removeFromParent()
 }
 
+function createPointedArchHalf(spanHalf,apexY,baseY,thick,mat,sideSign){
+  // Curved Gothic pointed half-arch from (sideSign * spanHalf, baseY) to (0, apexY)
+  const pts=[]
+  const segs=12
+  for(let i=0;i<=segs;i++){
+    const u=i/segs
+    const x=sideSign*spanHalf*(1-Math.pow(u,1.25))
+    const y=baseY+(apexY-baseY)*Math.sin(u*Math.PI*0.5)
+    pts.push(new T.Vector3(x,y,0))
+  }
+  const curve=new T.CatmullRomCurve3(pts)
+  return new T.Mesh(new T.TubeGeometry(curve,14,thick,6,false),mat)
+}
+
 export function createDungeonHall(params={},opts={}){
   const seed=(params.seed??opts.seed??1337)>>>0
   const rng=lcg(seed)
+  const isMoonlit=params.mood==='moonlit'
+  const showBraziers=params.braziers!==undefined?Boolean(params.braziers):!isMoonlit
   const group=new T.Group()
   group.name='stage_dungeon_hall'
 
-  const stoneDark=new T.MeshStandardMaterial({color:0x1b1e28,roughness:0.86,metalness:0.12})
-  const stoneMid=new T.MeshStandardMaterial({color:0x2a2f3d,roughness:0.78,metalness:0.16})
-  const stoneSlab=new T.MeshPhysicalMaterial({color:0x202533,roughness:0.28,metalness:0.18,clearcoat:0.35,clearcoatRoughness:0.28})
-  const ironMat=new T.MeshStandardMaterial({color:0x22252c,roughness:0.44,metalness:0.82})
-  const goldMat=new T.MeshStandardMaterial({color:0xc29246,roughness:0.3,metalness:0.82})
+  const stoneDark=new T.MeshStandardMaterial({
+    color:isMoonlit?0x223352:0x1b1e28,
+    roughness:isMoonlit?0.80:0.86,
+    metalness:isMoonlit?0.16:0.12
+  })
+  const stoneMid=new T.MeshStandardMaterial({
+    color:isMoonlit?0x2e456b:0x2a2f3d,
+    roughness:isMoonlit?0.72:0.78,
+    metalness:isMoonlit?0.18:0.16
+  })
+  const stoneRib=new T.MeshStandardMaterial({
+    color:isMoonlit?0x3b5682:0x222634,
+    roughness:isMoonlit?0.64:0.78,
+    metalness:isMoonlit?0.20:0.16
+  })
+  const stoneSlab=new T.MeshPhysicalMaterial({
+    color:isMoonlit?0x2c4164:0x202533,
+    roughness:isMoonlit?0.24:0.28,
+    metalness:isMoonlit?0.20:0.18,
+    clearcoat:isMoonlit?0.45:0.35,
+    clearcoatRoughness:isMoonlit?0.22:0.28
+  })
+  const ironMat=new T.MeshStandardMaterial({color:0x1f232b,roughness:0.44,metalness:0.84})
+  const goldMat=new T.MeshStandardMaterial({color:isMoonlit?0x9aaec8:0xc29246,roughness:0.3,metalness:0.82})
   const crystalMat=new T.MeshPhysicalMaterial({
-    color:0xa8e8ff,emissive:0x3898dd,emissiveIntensity:1.15,
+    color:isMoonlit?0xbceeff:0xa8e8ff,
+    emissive:isMoonlit?0x50b8ff:0x3898dd,
+    emissiveIntensity:isMoonlit?1.35:1.15,
     roughness:0.12,metalness:0.1,transmission:0.35,transparent:true,opacity:0.9
   })
   const emberMat=new T.MeshStandardMaterial({color:0xffaa44,emissive:0xff6611,emissiveIntensity:2.6,roughness:0.2})
-  const crackMat=new T.MeshStandardMaterial({color:0x0a0b10,emissive:0xff6a22,emissiveIntensity:0.0,roughness:0.5,transparent:true,opacity:0})
+  const crackMat=new T.MeshStandardMaterial({
+    color:0x0a0b10,
+    emissive:isMoonlit?0x38d8ff:0xff6a22,
+    emissiveIntensity:0.0,
+    roughness:0.45,
+    transparent:true,
+    opacity:0
+  })
+  const archCrackMat=new T.MeshStandardMaterial({
+    color:0x0a1424,
+    emissive:0x38e0ff,
+    emissiveIntensity:0.0,
+    roughness:0.35,
+    transparent:true,
+    opacity:0
+  })
+  const boulderMat=new T.MeshStandardMaterial({
+    color:isMoonlit?0x111a2c:0x1f2430,
+    roughness:0.82,
+    metalness:0.18
+  })
 
   // Nave floor base + reflective center slabs
-  const baseFloor=new T.Mesh(new T.BoxGeometry(22,0.4,26),stoneDark)
+  const baseFloor=new T.Mesh(new T.BoxGeometry(24,0.4,32),stoneDark)
   baseFloor.position.set(0,-0.22,0)
   baseFloor.receiveShadow=true
   group.add(baseFloor)
 
   const floorSlabs=[]
-  for(let rz=-4;rz<=4;rz++){
+  const rzRange=isMoonlit?5:4
+  for(let rz=-rzRange;rz<=rzRange;rz++){
     for(let rx=-2;rx<=2;rx++){
       const w=1.78,d=2.12
       const slab=new T.Mesh(new T.BoxGeometry(w,0.06,d),Math.abs(rx)<=1?stoneSlab:stoneMid)
@@ -57,7 +117,6 @@ export function createDungeonHall(params={},opts={}){
       floorSlabs.push({
         mesh:slab,
         baseY:slab.position.y,
-        baseRot:[0,0,0],
         tiltDir:[Math.sign(rx||((rng()-0.5)>0?1:-1))*(0.04+rng()*0.06),0,(rng()-0.5)*0.05],
         dist:Math.hypot(rx*1.86,rz*2.2)
       })
@@ -65,33 +124,44 @@ export function createDungeonHall(params={},opts={}){
   }
 
   // Center floor crack decals
-  const crackMeshes=[]
-  for(let i=0;i<10;i++){
-    const ang=i*Math.PI*0.2+(rng()-0.5)*0.25
-    const len=1.8+rng()*2.6
+  for(let i=0;i<12;i++){
+    const ang=i*Math.PI*(2/12)+(rng()-0.5)*0.22
+    const len=1.8+rng()*2.8
     const crack=new T.Mesh(new T.BoxGeometry(0.04+rng()*0.04,0.015,len),crackMat)
     crack.position.set(Math.cos(ang)*len*0.42,0.042,Math.sin(ang)*len*0.42)
     crack.rotation.y=-ang+Math.PI*0.5
     group.add(crack)
-    crackMeshes.push(crack)
   }
 
   // Side low nave walls
   for(const sgn of [-1,1]){
-    const wall=new T.Mesh(new T.BoxGeometry(0.65,7.4,24),stoneDark)
-    wall.position.set(sgn*8.4,3.7,0)
+    const wall=new T.Mesh(new T.BoxGeometry(0.7,isMoonlit?9.2:7.4,30),stoneDark)
+    wall.position.set(sgn*(isMoonlit?8.8:8.4),isMoonlit?4.6:3.7,-1.0)
     wall.receiveShadow=true
     group.add(wall)
   }
 
-  // 6 ribbed gothic stone columns (3 left, 3 right) + stone vault arches
-  const pillarPositions=[
-    [-5.2,-5.4],[5.2,-5.4],
-    [-5.2,0.0],[5.2,0.0],
-    [-5.2,5.4],[5.2,5.4]
-  ]
-  const destructSet=new Set(Array.isArray(params.destructiblePillars)?params.destructiblePillars:[2,3])
+  // Ribbed gothic stone columns: 10 in moonlit cathedral mode, 6 in default dungeon mode
+  const pillarPositions=isMoonlit
+    ?[
+      [-4.8,-9.6],[4.8,-9.6],
+      [-4.8,-4.8],[4.8,-4.8],
+      [-4.8,0.0],[4.8,0.0],
+      [-4.8,4.8],[4.8,4.8],
+      [-4.8,9.6],[4.8,9.6]
+    ]
+    :[
+      [-5.2,-5.4],[5.2,-5.4],
+      [-5.2,0.0],[5.2,0.0],
+      [-5.2,5.4],[5.2,5.4]
+    ]
+
+  const destructSet=new Set(Array.isArray(params.destructiblePillars)?params.destructiblePillars:(isMoonlit?[4,5]:[2,3]))
+  const grazeIndex=params.grazePillar??(isMoonlit?3:2)
   const pillars=[]
+  const lowerH=isMoonlit?2.45:2.15
+  const upperPivotY=isMoonlit?2.95:2.66
+  const upperH=isMoonlit?3.35:2.85
 
   for(const [idx,[px,pz]] of pillarPositions.entries()){
     const colRoot=new T.Group()
@@ -100,36 +170,46 @@ export function createDungeonHall(params={},opts={}){
     group.add(colRoot)
 
     // Plinth & lower intact shaft
-    const plinth=new T.Mesh(new T.BoxGeometry(1.18,0.52,1.18),stoneMid)
+    const plinth=new T.Mesh(new T.BoxGeometry(1.24,0.52,1.24),stoneMid)
     plinth.position.y=0.26
     plinth.castShadow=true;plinth.receiveShadow=true
     colRoot.add(plinth)
 
-    const lowerShaft=new T.Mesh(new T.CylinderGeometry(0.42,0.46,2.15,10),stoneMid)
-    lowerShaft.position.y=1.58
+    const lowerShaft=new T.Mesh(new T.CylinderGeometry(0.42,0.46,lowerH,10),stoneMid)
+    lowerShaft.position.y=0.52+lowerH*0.5
     lowerShaft.castShadow=true;lowerShaft.receiveShadow=true
     colRoot.add(lowerShaft)
 
-    // Ribbed flutes around lower shaft
-    for(let r=0;r<6;r++){
-      const a=r*Math.PI/3
-      const rib=new T.Mesh(new T.CylinderGeometry(0.06,0.07,2.12,6),stoneDark)
-      rib.position.set(Math.cos(a)*0.42,1.58,Math.sin(a)*0.42)
+    // Clustered ribbed Gothic flutes/colonnettes around lower shaft
+    const ribCount=isMoonlit?8:6
+    for(let r=0;r<ribCount;r++){
+      const a=(r/ribCount)*Math.PI*2
+      const rib=new T.Mesh(new T.CylinderGeometry(0.065,0.075,lowerH-0.02,6),stoneRib)
+      rib.position.set(Math.cos(a)*0.43,0.52+lowerH*0.5,Math.sin(a)*0.43)
       colRoot.add(rib)
     }
 
     // Upper fracturing section
     const upperPivot=new T.Group()
-    upperPivot.position.y=2.66
+    upperPivot.position.y=upperPivotY
     colRoot.add(upperPivot)
 
-    const upperShaft=new T.Mesh(new T.CylinderGeometry(0.4,0.42,2.85,10),stoneMid)
-    upperShaft.position.y=1.42
+    const upperShaft=new T.Mesh(new T.CylinderGeometry(0.40,0.42,upperH,10),stoneMid)
+    upperShaft.position.y=upperH*0.5
     upperShaft.castShadow=true;upperShaft.receiveShadow=true
     upperPivot.add(upperShaft)
 
-    const capital=new T.Mesh(new T.BoxGeometry(1.16,0.48,1.16),stoneDark)
-    capital.position.y=2.98
+    if(isMoonlit){
+      for(let r=0;r<ribCount;r++){
+        const a=(r/ribCount)*Math.PI*2
+        const rib=new T.Mesh(new T.CylinderGeometry(0.055,0.065,upperH,6),stoneRib)
+        rib.position.set(Math.cos(a)*0.40,upperH*0.5,Math.sin(a)*0.40)
+        upperPivot.add(rib)
+      }
+    }
+
+    const capital=new T.Mesh(new T.BoxGeometry(1.22,0.5,1.22),stoneDark)
+    capital.position.y=upperH+0.15
     capital.castShadow=true
     upperPivot.add(capital)
 
@@ -151,64 +231,183 @@ export function createDungeonHall(params={},opts={}){
       })
     }
 
-    // Brazier sconce mounted on inner face of pillar
-    const brazier=new T.Group()
-    brazier.position.set(inward*0.66,2.15,0)
-    colRoot.add(brazier)
-    const bowl=new T.Mesh(new T.CylinderGeometry(0.24,0.12,0.22,8),ironMat)
-    brazier.add(bowl)
-    const flame=new T.Mesh(new T.ConeGeometry(0.14,0.34,7),emberMat)
-    flame.position.y=0.2
-    brazier.add(flame)
+    // Graze masonry chips (for pillarGrazeAt stage)
+    const grazeChips=[]
+    for(let g=0;g<10;g++){
+      const sz=0.06+rng()*0.11
+      const chip=new T.Mesh(new T.DodecahedronGeometry(sz,0),stoneRib)
+      chip.visible=false
+      colRoot.add(chip)
+      grazeChips.push({
+        mesh:chip,
+        start:[inward*0.44,1.8+rng()*1.4,(rng()-0.5)*0.45],
+        vel:[inward*(1.8+rng()*2.6),1.2+rng()*2.4,(rng()-0.5)*3.2],
+        rotSpeed:[(rng()-0.5)*10,(rng()-0.5)*10,(rng()-0.5)*10],
+        groundY:sz*0.7
+      })
+    }
+
+    let flame=null
+    if(showBraziers){
+      const brazier=new T.Group()
+      brazier.position.set(inward*0.66,2.15,0)
+      colRoot.add(brazier)
+      const bowl=new T.Mesh(new T.CylinderGeometry(0.24,0.12,0.22,8),ironMat)
+      brazier.add(bowl)
+      flame=new T.Mesh(new T.ConeGeometry(0.14,0.34,7),emberMat)
+      flame.position.y=0.2
+      brazier.add(flame)
+    }
 
     pillars.push({
       index:idx,
+      px,
+      pz,
       destructible:destructSet.has(idx),
       inward,
       root:colRoot,
       upperPivot,
       debris,
+      grazeChips,
       flame
     })
   }
 
-  // Stone vault arches spanning left-to-right at z = -5.4, 0, +5.4
-  for(const pz of [-5.4,0,5.4]){
-    const arch=new T.Mesh(new T.TorusGeometry(5.2,0.34,8,24,Math.PI),stoneDark)
-    arch.position.set(0,5.6,pz)
-    arch.castShadow=true
-    group.add(arch)
+  // Vault arches & ceiling cracks
+  const archCrackMeshes=[]
+  if(isMoonlit){
+    // Pointed Gothic groin-vault arches reaching Y = 9.2m + back apse arches receding into fog
+    const archZs=[-15.0,-12.6,-9.6,-4.8,0.0,4.8,9.6]
+    for(const az of archZs){
+      const bayGroup=new T.Group()
+      bayGroup.position.set(0,0,az)
+      group.add(bayGroup)
+
+      const spanHalf=az<=-12?4.2:4.8
+      const apexY=az<=-12?8.5:9.2
+      const baseY=az<=-12?5.2:6.3
+      const leftArch=createPointedArchHalf(spanHalf,apexY,baseY,0.26,stoneDark,-1)
+      const rightArch=createPointedArchHalf(spanHalf,apexY,baseY,0.26,stoneDark,1)
+      leftArch.castShadow=true;rightArch.castShadow=true
+      bayGroup.add(leftArch,rightArch)
+
+      // Glowing cyan crack rib along ceiling apex when shattered
+      if(az>=-9.6&&az<=4.8){
+        const crackLeft=createPointedArchHalf(spanHalf*0.62,apexY-0.05,apexY-1.6,0.055,archCrackMat,-1)
+        const crackRight=createPointedArchHalf(spanHalf*0.62,apexY-0.05,apexY-1.6,0.055,archCrackMat,1)
+        bayGroup.add(crackLeft,crackRight)
+        archCrackMeshes.push(crackLeft,crackRight)
+      }
+    }
+    // Longitudinal spine rib & groin diagonal ribs between bays
+    const spineRib=new T.Mesh(new T.BoxGeometry(0.32,0.34,25.5),stoneDark)
+    spineRib.position.set(0,9.2,-2.4)
+    group.add(spineRib)
+    for(const bz of [-7.2,-2.4,2.4,7.2]){
+      for(const sgn of [-1,1]){
+        const diag=new T.Mesh(new T.BoxGeometry(0.16,0.16,6.8),stoneRib)
+        diag.position.set(sgn*2.4,7.75,bz)
+        diag.rotation.z=sgn*0.52
+        diag.rotation.y=sgn*0.68
+        group.add(diag)
+      }
+    }
+    // Dark vaulted apse shadow backdrop at Z = -15.6
+    const apseWall=new T.Mesh(new T.BoxGeometry(11.5,9.6,0.6),stoneDark)
+    apseWall.position.set(0,4.8,-15.8)
+    group.add(apseWall)
+
+    // Diagonal volumetric moonlight shaft slanting from upper-left onto Ivory Archmage
+    const moonBeamMat=new T.MeshBasicMaterial({
+      color:0xa8d0ff,
+      transparent:true,
+      opacity:0.075,
+      depthWrite:false,
+      blending:T.AdditiveBlending,
+      side:T.DoubleSide
+    })
+    const moonBeam=new T.Mesh(new T.CylinderGeometry(0.95,3.2,14.5,24,1,true),moonBeamMat)
+    moonBeam.position.set(-2.2,4.8,-1.2)
+    moonBeam.rotation.z=-0.30
+    moonBeam.rotation.x=-0.10
+    moonBeam.name='moonlight_shaft'
+    group.add(moonBeam)
+
+    // Cool silver-blue moonlit Gothic cathedral lighting (high readability of columns & vaults)
+    const hemi=new T.HemisphereLight(0x8cb8f5,0x1d2b48,1.55)
+    group.add(hemi)
+    const moonDir=new T.DirectionalLight(0xc2deff,1.45)
+    moonDir.position.set(-6.0,12.5,5.5)
+    group.add(moonDir)
+    const rimDir=new T.DirectionalLight(0x648cd0,0.65)
+    rimDir.position.set(5.5,7.0,-9.0)
+    group.add(rimDir)
+  }else{
+    // Original 3 stone vault arches spanning left-to-right at z = -5.4, 0, +5.4
+    for(const pz of [-5.4,0,5.4]){
+      const arch=new T.Mesh(new T.TorusGeometry(5.2,0.34,8,24,Math.PI),stoneDark)
+      arch.position.set(0,5.6,pz)
+      arch.castShadow=true
+      group.add(arch)
+      const crackArch=new T.Mesh(new T.TorusGeometry(5.08,0.06,6,20,Math.PI),archCrackMat)
+      crackArch.position.set(0,5.6,pz)
+      group.add(crackArch)
+      archCrackMeshes.push(crackArch)
+    }
   }
 
-  // Warm amber brazier lights (2 central aisle point lights)
+  // Warm amber brazier lights (when braziers enabled)
   const brazierLights=[]
-  for(const bz of [-2.7,2.7]){
-    const pl=new T.PointLight(0xff8c38,params.brazierIntensity??4.5,14,1.6)
-    pl.position.set(0,3.2,bz)
-    group.add(pl)
-    brazierLights.push({light:pl,base:params.brazierIntensity??4.5,phase:bz})
+  if(showBraziers){
+    for(const bz of [-2.7,2.7]){
+      const pl=new T.PointLight(0xff8c38,params.brazierIntensity??4.5,14,1.6)
+      pl.position.set(0,3.2,bz)
+      group.add(pl)
+      brazierLights.push({light:pl,base:params.brazierIntensity??4.5,phase:bz})
+    }
   }
 
   // Iron chains + crystal chandelier at nave center
   const chandPivot=new T.Group()
   chandPivot.name='chandelier'
-  chandPivot.position.set(0,8.4,0)
+  const pivotY=isMoonlit?9.2:8.4
+  const restOffsetY=isMoonlit?-3.0:-2.65 // moonlit rest Y = 6.2; default rest Y = 5.75
+  const floorOffsetY=isMoonlit?-8.85:-8.15
+  chandPivot.position.set(0,pivotY,0)
   group.add(chandPivot)
 
-  const chain=new T.Mesh(new T.CylinderGeometry(0.035,0.035,2.6,6),ironMat)
-  chain.position.y=-1.3
-  chandPivot.add(chain)
+  const chains=[]
+  if(isMoonlit){
+    // 4 heavy wrought-iron suspension chains from ceiling anchors to outer chandelier ring
+    for(let c=0;c<4;c++){
+      const a=c*Math.PI*0.5+Math.PI*0.25
+      const topX=Math.cos(a)*0.35,topZ=Math.sin(a)*0.35
+      const botX=Math.cos(a)*0.95,botZ=Math.sin(a)*0.95
+      const dx=botX-topX,dy=restOffsetY,dz=botZ-topZ
+      const len=Math.hypot(dx,dy,dz)
+      const ch=new T.Mesh(new T.CylinderGeometry(0.032,0.032,len,6),ironMat)
+      ch.position.set((topX+botX)*0.5,dy*0.5,(topZ+botZ)*0.5)
+      ch.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,dy,dz).normalize())
+      chandPivot.add(ch)
+      chains.push(ch)
+    }
+  }else{
+    const chain=new T.Mesh(new T.CylinderGeometry(0.035,0.035,2.6,6),ironMat)
+    chain.position.y=-1.3
+    chandPivot.add(chain)
+    chains.push(chain)
+  }
 
   const chandBody=new T.Group()
-  chandBody.position.y=-2.65
+  chandBody.position.y=restOffsetY
   chandPivot.add(chandBody)
 
-  const ring1=new T.Mesh(new T.TorusGeometry(0.95,0.055,8,20),goldMat)
+  const ring1=new T.Mesh(new T.TorusGeometry(isMoonlit?1.08:0.95,0.06,8,20),isMoonlit?ironMat:goldMat)
   ring1.rotation.x=Math.PI*0.5
   chandBody.add(ring1)
-  const ring2=new T.Mesh(new T.TorusGeometry(0.55,0.04,8,16),ironMat)
+  const ring2=new T.Mesh(new T.TorusGeometry(0.58,0.042,8,16),isMoonlit?goldMat:ironMat)
   ring2.rotation.x=Math.PI*0.5
-  ring2.position.y=0.35
+  ring2.position.y=0.36
   chandBody.add(ring2)
 
   const crystals=[]
@@ -216,7 +415,7 @@ export function createDungeonHall(params={},opts={}){
     const a=c*Math.PI*0.25
     const shard=new T.Mesh(new T.OctahedronGeometry(0.16,0),crystalMat)
     shard.scale.set(0.7,1.8,0.7)
-    shard.position.set(Math.cos(a)*0.95,-0.22,Math.sin(a)*0.95)
+    shard.position.set(Math.cos(a)*(isMoonlit?1.08:0.95),-0.22,Math.sin(a)*(isMoonlit?1.08:0.95))
     chandBody.add(shard)
     crystals.push({mesh:shard,basePos:shard.position.clone(),angle:a,velY:0.5+rng()*1.2})
   }
@@ -225,36 +424,108 @@ export function createDungeonHall(params={},opts={}){
   coreCrystal.position.y=-0.35
   chandBody.add(coreCrystal)
 
+  // 40 ceiling shatter boulders (for ceilingShatterAt & gravityPullAt..gravityReleaseAt)
+  const boulders=[]
+  const boulderGroup=new T.Group()
+  boulderGroup.name='ceiling_boulders'
+  group.add(boulderGroup)
+  for(let b=0;b<40;b++){
+    const rad=0.18+rng()*0.28
+    const mesh=new T.Mesh(new T.DodecahedronGeometry(rad,0),boulderMat)
+    mesh.castShadow=true
+    mesh.visible=false
+    boulderGroup.add(mesh)
+    boulders.push({
+      mesh,
+      rad,
+      groundY:rad*0.72,
+      start:[(rng()-0.5)*7.6,8.4+rng()*1.1,(rng()-0.5)*11.5],
+      fallVel:[(rng()-0.5)*1.2,-(1.2+rng()*2.6),(rng()-0.5)*1.2],
+      rotSpeed:[(rng()-0.5)*5,(rng()-0.5)*5,(rng()-0.5)*5],
+      orbitBaseAngle:(b/40)*Math.PI*2+rng()*0.4,
+      orbitSpeed:(b%2===0?1:-1)*(1.6+rng()*1.4),
+      orbitRadius:1.6+rng()*3.4,
+      orbitHeightOffset:(rng()-0.5)*1.9,
+      blastSpeed:6.5+rng()*5.5,
+      seed:rng()*6.28
+    })
+  }
+
   let fractured=false
+  let grazedPillar=false
   let droppedChandelier=false
+  let ceilingShattered=false
+  let liveChandY=pivotY+restOffsetY
+
+  const evalBallisticFall=(b,dt)=>{
+    const vx=b.fallVel[0],vy0=b.fallVel[1],vz=b.fallVel[2]
+    const rawY=b.start[1]+vy0*dt-4.9*dt*dt
+    const px=b.start[0]+vx*dt
+    const pz=b.start[2]+vz*dt
+    if(rawY<=b.groundY){
+      return {pos:[px,b.groundY,pz],vel:[vx*0.2,0,vz*0.2]}
+    }
+    return {pos:[px,rawY,pz],vel:[vx,vy0-9.8*dt,vz]}
+  }
+
+  const evalOrbitPos=(b,t,pullAt,releaseAt,gravCenter)=>{
+    const span=Math.max(0.1,(releaseAt??(pullAt+2.5))-pullAt)
+    const u=smooth((t-pullAt)/span)
+    const ang=b.orbitBaseAngle+(t-pullAt)*b.orbitSpeed*(1+0.4*u)
+    const r=b.orbitRadius*(1-0.38*u)
+    const y=gravCenter[1]+b.orbitHeightOffset*(1-0.3*u)+Math.sin(ang*2+b.seed)*0.32
+    return [
+      gravCenter[0]+Math.cos(ang)*r,
+      Math.max(b.groundY+0.35,y),
+      gravCenter[2]+Math.sin(ang)*r
+    ]
+  }
 
   function update(tSim=0,outcome=null,events=[]){
     const t=Math.max(0,tSim)
     const evBreak=Array.isArray(events)?events.find(e=>e.type==='break'):null
     const breakAt=params.breakAt??(outcome?.result==='break'?outcome.breakAt:null)??evBreak?.t??null
     const dropAt=params.chandelierDropAt??(breakAt!=null?breakAt+0.35:null)
+    const grazeAt=params.pillarGrazeAt??null
+    const shatterAt=params.ceilingShatterAt??null
+    const pullAt=params.gravityPullAt??null
+    const releaseAt=params.gravityReleaseAt??null
+    const gravCenter=Array.isArray(params.gravityCenter)?params.gravityCenter:[0,2.2,0]
 
     const ageBreak=breakAt!=null?t-breakAt:-1
     fractured=ageBreak>=0
     const fracProg=fractured?smooth(ageBreak/0.65):0
 
-    // Pillar fracture & tilt (pure function of ageBreak)
+    const ageGraze=grazeAt!=null?t-grazeAt:-1
+    grazedPillar=ageGraze>=0
+
+    // Pillar fracture, graze chips & brazier flicker (pure function of tSim)
     for(const p of pillars){
-      p.flame.scale.setScalar(0.92+0.12*Math.sin(t*11.3+p.index))
-      if(!p.destructible){
-        p.upperPivot.rotation.set(0,0,0)
-        p.upperPivot.position.set(0,2.66,0)
-        for(const d of p.debris)d.mesh.visible=false
-        continue
+      if(p.flame)p.flame.scale.setScalar(0.92+0.12*Math.sin(t*11.3+p.index))
+
+      // Graze chips on target pillar
+      if(p.index===grazeIndex&&grazedPillar){
+        const dt=Math.min(ageGraze,1.8)
+        for(const c of p.grazeChips){
+          c.mesh.visible=true
+          const cx=c.start[0]+c.vel[0]*dt
+          const cy=Math.max(c.groundY,c.start[1]+c.vel[1]*dt-4.9*dt*dt)
+          const cz=c.start[2]+c.vel[2]*dt
+          c.mesh.position.set(cx,cy,cz)
+          c.mesh.rotation.set(c.rotSpeed[0]*dt,c.rotSpeed[1]*dt,c.rotSpeed[2]*dt)
+        }
+      }else{
+        for(const c of p.grazeChips)c.mesh.visible=false
       }
-      if(!fractured){
+
+      if(!p.destructible||!fractured){
         p.upperPivot.rotation.set(0,0,0)
-        p.upperPivot.position.set(0,2.66,0)
+        p.upperPivot.position.set(0,upperPivotY,0)
         for(const d of p.debris)d.mesh.visible=false
       }else{
         p.upperPivot.rotation.z=-p.inward*fracProg*0.42
         p.upperPivot.rotation.x=(p.index%2===0?1:-1)*fracProg*0.14
-        p.upperPivot.position.set(p.inward*fracProg*0.35,2.66-fracProg*0.58,0)
+        p.upperPivot.position.set(p.inward*fracProg*0.35,upperPivotY-fracProg*0.58,0)
         for(const d of p.debris){
           d.mesh.visible=true
           const dt=Math.min(ageBreak,1.6)
@@ -268,8 +539,10 @@ export function createDungeonHall(params={},opts={}){
     }
 
     // Floor cracks & center slab heave
-    crackMat.opacity=fractured?fracProg*0.9:0
-    crackMat.emissiveIntensity=fractured?0.9*Math.exp(-ageBreak*0.45):0
+    const activeFloorCrack=fractured||grazedPillar
+    const floorCrackProg=fractured?fracProg:(grazedPillar?smooth(ageGraze/0.4)*0.45:0)
+    crackMat.opacity=activeFloorCrack?floorCrackProg*0.9:0
+    crackMat.emissiveIntensity=activeFloorCrack?(fractured?0.95*Math.exp(-Math.max(0,ageBreak)*0.45):0.65*Math.exp(-Math.max(0,ageGraze)*0.6)):0
     for(const s of floorSlabs){
       if(!fractured||s.dist>4.6){
         s.mesh.position.y=s.baseY
@@ -281,26 +554,31 @@ export function createDungeonHall(params={},opts={}){
       }
     }
 
-    // Chandelier swing & drop
+    // Chandelier swing, chain snap & dramatic floor drop
     const ageDrop=dropAt!=null?t-dropAt:-1
     droppedChandelier=ageDrop>=0
     if(!droppedChandelier){
+      for(const ch of chains)ch.visible=true
       chandPivot.rotation.z=0.025*Math.sin(t*1.4)
       chandPivot.rotation.x=0.015*Math.cos(t*1.1)
-      chandBody.position.set(0,-2.65,0)
+      chandBody.position.set(0,restOffsetY,0)
       chandBody.rotation.set(0,t*0.12,0)
+      liveChandY=pivotY+restOffsetY
       for(const c of crystals){
         c.mesh.position.copy(c.basePos)
         c.mesh.rotation.set(0,0,0)
       }
     }else{
+      for(const ch of chains)ch.visible=false
       const dt=Math.min(ageDrop,1.8)
-      const dropY=Math.max(-8.15,-2.65-4.9*dt*dt)
-      const hitAge=Math.max(0,ageDrop-1.06)
+      const dropY=Math.max(floorOffsetY,restOffsetY-4.9*dt*dt)
+      const hitAge=Math.max(0,ageDrop-1.08)
+      chandPivot.rotation.set(0,0,0)
       chandBody.position.set(0,dropY,0)
-      chandBody.rotation.set(Math.min(0.45,dt*0.4),t*0.12,Math.min(0.32,dt*0.28))
+      chandBody.rotation.set(Math.min(0.45,dt*0.4),t*0.12,Math.min(0.34,dt*0.3))
+      liveChandY=pivotY+dropY
       for(const c of crystals){
-        const spread=hitAge>0?Math.min(1.6,hitAge*2.4):0
+        const spread=hitAge>0?Math.min(1.8,hitAge*2.6):0
         c.mesh.position.set(
           c.basePos.x+Math.cos(c.angle)*spread,
           c.basePos.y+Math.max(0,c.velY*hitAge-3.5*hitAge*hitAge),
@@ -310,10 +588,77 @@ export function createDungeonHall(params={},opts={}){
       }
     }
 
+    // Ceiling shatter cracks + 40 boulders + gravity pull & release blast
+    const ageShatter=shatterAt!=null?t-shatterAt:-1
+    ceilingShattered=ageShatter>=0
+    if(ceilingShattered){
+      const glowProg=smooth(ageShatter/0.35)
+      archCrackMat.opacity=glowProg*0.95
+      archCrackMat.emissiveIntensity=1.6*glowProg*Math.exp(-Math.max(0,ageShatter-0.4)*0.22)
+    }else{
+      archCrackMat.opacity=0
+      archCrackMat.emissiveIntensity=0
+    }
+
+    for(const b of boulders){
+      if(!ceilingShattered){
+        b.mesh.visible=false
+        continue
+      }
+      b.mesh.visible=true
+      if(pullAt==null||t<pullAt){
+        const st=evalBallisticFall(b,ageShatter)
+        b.mesh.position.set(st.pos[0],st.pos[1],st.pos[2])
+        b.mesh.rotation.set(b.rotSpeed[0]*ageShatter,b.rotSpeed[1]*ageShatter,b.rotSpeed[2]*ageShatter)
+      }else if(releaseAt==null||t<releaseAt){
+        const dtPull=t-pullAt
+        const atPull=evalBallisticFall(b,Math.max(0,pullAt-shatterAt))
+        const orbit=evalOrbitPos(b,t,pullAt,releaseAt,gravCenter)
+        const blend=smooth(dtPull/0.65)
+        const decel=dtPull*Math.exp(-dtPull*3.2)*0.4
+        const sx=atPull.pos[0]+atPull.vel[0]*decel
+        const sy=Math.max(b.groundY,atPull.pos[1]+atPull.vel[1]*decel)
+        const sz=atPull.pos[2]+atPull.vel[2]*decel
+        b.mesh.position.set(
+          sx+(orbit[0]-sx)*blend,
+          sy+(orbit[1]-sy)*blend,
+          sz+(orbit[2]-sz)*blend
+        )
+        const spin=dtPull*0.65
+        b.mesh.rotation.set(b.rotSpeed[0]*spin,b.rotSpeed[1]*spin,b.rotSpeed[2]*spin)
+      }else{
+        const dtRel=Math.min(t-releaseAt,2.4)
+        const relPos=evalOrbitPos(b,releaseAt,pullAt,releaseAt,gravCenter)
+        const dx=relPos[0]-gravCenter[0],dy=relPos[1]-gravCenter[1]+0.45,dz=relPos[2]-gravCenter[2]
+        const dLen=Math.hypot(dx,dy,dz)||1
+        const vx=(dx/dLen)*b.blastSpeed
+        const vy=(dy/dLen)*b.blastSpeed
+        const vz=(dz/dLen)*b.blastSpeed
+        const px=relPos[0]+vx*dtRel
+        const rawY=relPos[1]+vy*dtRel-4.9*dtRel*dtRel
+        const py=rawY<b.groundY?b.groundY+Math.abs(b.groundY-rawY)*0.3:rawY
+        const pz=relPos[2]+vz*dtRel
+        b.mesh.position.set(px,py,pz)
+        b.mesh.rotation.set(b.rotSpeed[0]*t*1.6,b.rotSpeed[1]*t*1.6,b.rotSpeed[2]*t*1.6)
+      }
+    }
+
     // Brazier flicker
     for(const b of brazierLights){
       b.light.intensity=b.base*(0.92+0.08*Math.sin(t*7.4+b.phase))
     }
+  }
+
+  function getAnchor(name){
+    if(name==='center')return [0,0,0]
+    if(name==='chandelier')return [0,liveChandY,0]
+    if(name==='ceiling')return [0,isMoonlit?9.2:8.4,0]
+    if(typeof name==='string'&&name.startsWith('pillar_')){
+      const idx=Number(name.slice(7))
+      const p=Number.isInteger(idx)?pillars[idx]:null
+      return p?[p.px,0,p.pz]:null
+    }
+    return null
   }
 
   update(0,null,[])
@@ -322,7 +667,10 @@ export function createDungeonHall(params={},opts={}){
     group,
     preset:'dungeon-hall',
     get fractured(){return fractured},
+    get grazedPillar(){return grazedPillar},
     get droppedChandelier(){return droppedChandelier},
+    get ceilingShattered(){return ceilingShattered},
+    getAnchor,
     update,
     dispose:()=>disposeGroupTree(group)
   }

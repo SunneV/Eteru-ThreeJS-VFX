@@ -1,4 +1,4 @@
-// Lightweight metadata catalog for all 28 native VFX blocks (step 8).
+// Lightweight metadata catalog for all 38 native VFX blocks.
 // Pure JS data only: zero Three.js, shader, or geometry imports so catalog,
 // schema, validation, and UI can inspect blocks without loading runtimes.
 
@@ -107,6 +107,7 @@ const RAW_BLOCKS=[
       helixCount:int(2,0,4,'Helix Count','Spiraling outer energy helices.'),
       yaw:num(68,-180,180,'Yaw','Horizontal aim angle in degrees.'),
       pitch:num(0,-85,85,'Pitch','Vertical elevation angle in degrees.'),
+      coreGlow:num(1.4,0.2,3.0,'Core Glow','White-hot inner laser filament intensity.'),
       intensity:num(2.0,0.2,5.0,'Intensity','Beam energy radiance.')
     },
     anchors:{origin:[0,1.2,-3.2],muzzle:[0,1.2,-3.2],target:[0,1.2,3.8],impact:[0,1.2,3.8]},
@@ -120,6 +121,10 @@ const RAW_BLOCKS=[
     description:'Opposing dual beams locked in a struggle sphere with shockwave disc and climax whiteout.',
     type:'beam',role:'attack',archetype:'beam-ray',element:'Arcane',scale:'epic',playback:'once',duration:3.0,
     params:{
+      from:str('','From Anchor','Optional left caster muzzle anchor ref (e.g. ivory_mage.staff_orb).'),
+      to:str('','To Anchor','Optional right caster muzzle anchor ref (e.g. nocturne_witch.staff_orb).'),
+      leftColor:str('#ff9828','Left Beam Color','Hex color for the left opposing beam.'),
+      rightColor:str('#2cc6ff','Right Beam Color','Hex color for the right opposing beam.'),
       clashRatio:num(0.5,0.0,1.0,'Clash Ratio','Normalized position of clash sphere between beams.'),
       span:num(7.0,2.0,16.0,'Total Span','Distance between opposing beam muzzles.'),
       beamRadius:num(0.36,0.1,1.5,'Beam Radius','Radius of each opposing beam.'),
@@ -142,6 +147,8 @@ const RAW_BLOCKS=[
       from:str('','From Anchor','Optional start anchor ref.'),
       to:str('','To Anchor','Optional strike anchor ref.'),
       length:num(5.5,1.0,16.0,'Length','Bolt span when anchors are absent.'),
+      yaw:num(0,-180,180,'Yaw','Horizontal aim angle in degrees when target anchor is absent.'),
+      pitch:num(-25,-85,85,'Pitch','Vertical elevation angle in degrees when target anchor is absent.'),
       branches:int(6,0,12,'Branches','Secondary forked lightning branches.'),
       jaggedness:num(0.42,0.05,1.5,'Jaggedness','Lateral kink displacement amplitude.'),
       width:num(0.22,0.05,1.0,'Stroke Width','Bolt ribbon half-width.'),
@@ -178,12 +185,13 @@ const RAW_BLOCKS=[
     description:'Faceted hexagonal energy dome or wall that ripples under impact stress and fractures on breach.',
     type:'barrier',role:'defense',archetype:'shield-barrier',element:'Arcane',scale:'medium',playback:'once',duration:2.8,
     params:{
-      shape:en('dome',['dome','wall'],'Shape','Hexagonal dome hemisphere or curved wall.'),
+      shape:en('dome',['dome','wall','prism'],'Shape','Hexagonal dome hemisphere, curved wall, or faceted prism cell.'),
       radius:num(1.85,0.6,5.0,'Radius','Barrier radius in metres.'),
       stress:num(0.35,0,1.0,'Impact Stress','Impact ripple and crack intensity 0..1.'),
       breach:bool(false,'Breach','Shatter and open the barrier at breachAt.'),
       breachAt:num(0.65,0.1,0.95,'Breach Time','Normalized time when breach fracture occurs.'),
       hexScale:num(7.5,2.0,16.0,'Hex Density','Honeycomb lattice tiling frequency.'),
+      yaw:num(0,-180,180,'Yaw','Horizontal orientation in degrees.'),
       intensity:num(1.5,0.3,4.0,'Intensity','Fresnel and lattice brightness.')
     },
     anchors:{origin:[0,0,0],impact:[0,1.25,1.4],ground:[0,0,0]},
@@ -203,6 +211,8 @@ const RAW_BLOCKS=[
       spinSpeed:num(0.85,-3.0,3.0,'Spin Speed','Angular speed multiplier.'),
       glyphDensity:int(12,4,24,'Glyph Density','Radial sigil subdivisions around each ring.'),
       tiltX:num(0,-90,90,'Tilt X','Pitch tilt in degrees (0 = horizontal floor).'),
+      tiltY:num(0,-180,180,'Tilt Y','Yaw rotation in degrees.'),
+      tiltZ:num(0,-180,180,'Tilt Z','Roll tilt in degrees.'),
       intensity:num(1.6,0.3,4.0,'Intensity','Sigil luminance multiplier.')
     },
     anchors:{origin:[0,0.05,0],muzzle:[0,0.8,0]},
@@ -345,6 +355,8 @@ const RAW_BLOCKS=[
       spearCount:int(10,4,24,'Spear Count','Crystalline frozen prism spears.'),
       length:num(4.5,1.0,10.0,'Length','Forward crystal thrust reach.'),
       radius:num(1.1,0.3,3.0,'Radius','Helical spread radius.'),
+      yaw:num(63,-180,180,'Yaw','Horizontal aim angle in degrees (63 = default diagonal).'),
+      pitch:num(0,-85,85,'Pitch','Vertical elevation angle in degrees.'),
       intensity:num(1.6,0.3,4.0,'Intensity','Specular frost radiance.')
     },
     anchors:{origin:[0,1.0,-1.8],target:[0,1.0,2.7],impact:[0,1.0,2.7]},
@@ -628,6 +640,83 @@ const RAW_BLOCKS=[
     events:[{at:0.4,type:'phase:GlyphPulse',power:0.7,span:0.35}],
     actions:['start','stop','fade'],
     budgets:stdBudgets(1,2800,1)
+  },
+
+  // --- ANIME DUEL SIGNATURE BLOCKS (4) ---
+  {
+    id:'blk-homing-ribbons',
+    name:'Homing Ribbons',
+    description:'Weaving 3D homing energy ribbons with blazing heads, golden wakes, and cascading bouncing spark showers.',
+    type:'projectile',role:'attack',archetype:'aura-trail',element:'Light',scale:'epic',playback:'once',duration:2.4,
+    params:{
+      strandCount:int(6,2,14,'Strand Count','Number of sinuous 3D ribbon strands.'),
+      span:num(8.5,2.0,18.0,'Span','Forward travel span in metres.'),
+      loopAmp:num(2.2,0.4,5.0,'Loop Amplitude','Lateral and vertical weave loop amplitude.'),
+      width:num(0.14,0.04,0.5,'Ribbon Width','Ribbon cross-section half-width in metres.'),
+      sparkCount:int(96,16,220,'Spark Count','Cascading golden and icy-blue spark streaks.'),
+      yaw:num(0,-180,180,'Yaw','Horizontal flight orientation in degrees.'),
+      intensity:num(2.0,0.3,4.5,'Intensity','Head and trail emissive brightness.')
+    },
+    anchors:{origin:[0,1.35,-3.8],muzzle:[0,1.35,-3.8],target:[0,1.35,4.7],impact:[0,1.35,4.7]},
+    events:[{at:0.25,type:'phase:Launch',power:0.75,span:0.25},{at:0.78,type:'impact',power:0.95,span:0.25}],
+    actions:['start','stop','fade','launch'],
+    budgets:stdBudgets(4,5200,112)
+  },
+  {
+    id:'blk-inferno-plume',
+    name:'Inferno Plume',
+    description:'Multi-layered roaring crimson and amber combustion cone with white-gold furnace core and ember-lit soot plumes.',
+    type:'fire',role:'attack',archetype:'fire-plume',element:'Fire',scale:'epic',playback:'once',duration:2.2,
+    params:{
+      plumeReach:num(6.5,1.5,14.0,'Plume Reach','Forward fire cone reach in metres.'),
+      radius:num(2.2,0.5,5.0,'Cone Radius','Outer fire plume expansion radius.'),
+      flameSheets:int(7,3,12,'Flame Sheets','Twisted animated combustion ribbon shells.'),
+      smokePuffs:int(28,8,64,'Smoke Puffs','Billowing dark soot smoke puffs.'),
+      yaw:num(0,-180,180,'Yaw','Horizontal aim angle in degrees.'),
+      pitch:num(-28,-85,85,'Pitch','Vertical plume elevation angle in degrees.'),
+      intensity:num(2.1,0.3,4.5,'Intensity','Furnace core and flame brightness.')
+    },
+    anchors:{origin:[0,1.6,0],muzzle:[0,1.6,0],impact:[0,0.2,4.5]},
+    events:[{at:0.22,type:'blast',power:0.9,span:0.45}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(5,4400,64)
+  },
+  {
+    id:'blk-water-serpent',
+    name:'Water Serpent',
+    description:'Towering coiled turquoise-emerald tidal serpent wave erupting from a caustic floor ring with white crest foam.',
+    type:'water-flow',role:'defense',archetype:'water-fluid',element:'Water',scale:'epic',playback:'once',duration:2.2,
+    params:{
+      radius:num(2.4,0.8,5.5,'Radius','Base tidal coil radius in metres.'),
+      coilHeight:num(3.2,0.8,6.0,'Coil Height','Vertical serpent surge height in metres.'),
+      turns:num(2.2,0.8,4.5,'Coil Turns','Number of helical serpent coils.'),
+      dropletCount:int(84,16,180,'Droplet Count','Swirling spray water droplets.'),
+      yaw:num(0,-180,180,'Yaw','Horizontal orientation in degrees.'),
+      intensity:num(1.75,0.3,4.0,'Intensity','Caustic and crest foam luminance.')
+    },
+    anchors:{origin:[0,0,0],ground:[0,0,0],crown:[0,3.2,0]},
+    events:[{at:0.25,type:'splash',power:0.9,span:0.45}],
+    actions:['start','stop','fade','splash'],
+    budgets:stdBudgets(4,4800,120)
+  },
+  {
+    id:'blk-twin-vortex',
+    name:'Twin Vortex',
+    description:'Counter-rotating twin elemental cyclone funnels sculpted from spiraling hurricane shells and flying debris wisps.',
+    type:'wind',role:'attack',archetype:'vortex-gravity',element:'Arcane',scale:'epic',playback:'once',duration:2.0,
+    params:{
+      separation:num(3.6,1.0,8.0,'Separation','Lateral spacing between left and right cyclones.'),
+      vortexRadius:num(1.85,0.5,4.0,'Vortex Radius','Upper cyclone funnel radius in metres.'),
+      vortexDepth:num(3.4,1.0,8.0,'Vortex Depth','Vertical cyclone funnel height in metres.'),
+      yaw:num(0,-180,180,'Yaw','Horizontal orientation in degrees.'),
+      leftColor:str('#3888ff','Left Cyclone Color','Hex color for the left cyclone.'),
+      rightColor:str('#36f0b0','Right Cyclone Color','Hex color for the right cyclone.'),
+      intensity:num(1.9,0.3,4.0,'Intensity','Cyclone ribbon and wisp radiance.')
+    },
+    anchors:{origin:[0,0,0],ground:[0,0,0]},
+    events:[{at:0.2,type:'wave',power:0.85,span:0.55}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(6,4600,96)
   }
 ]
 

@@ -1,6 +1,7 @@
 import {controlsOf} from '../core/registry.js'
 import {isStudy} from '../catalog/restored.js'
 import {byId,categoryKeyOf,categoryKeys,durationFor,legacyCategory} from '../catalog/collection.js'
+import {breakdownOf,buildLibraryGraph} from '../catalog/breakdown.js'
 import {references,collectionThemes,techniques,techniqueKeys,variations,filters,queryCards,cards,groupKey,isNew,sourceFor,cardCount,playback} from '../catalog/groups.js'
 import {ARCHETYPE_LABELS,ARCHETYPES,ROLE_LABELS,ROLES,TYPE_LABELS,TYPES,legacyCategoryTaxonomy,taxonomyOf} from '../catalog/taxonomy.js'
 import {category,names,timecode,version} from '../i18n/lang.js'
@@ -73,9 +74,15 @@ const byLabel=(a,b)=>String(a[1]).localeCompare(String(b[1]),'en')
 // Encapsulated thumbnail lookup powered by thumbs.js (baked featured + on-demand IDB).
 const preview=stillFor
 
+const GRAPH_AUTO_GROUPS=new Set(['bolide','judgment','siege','conflux','fracture','electric','aureole','current','kiln'])
+
 export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   const collapsed=new Set()
-  let lastResults=[],layout='auto',pool=[],shelfDetaches=[],activeIdx=-1
+  const openFamilies=new Set(['__root__'])
+  const openParts=new Set()
+  const openVars=new Set()
+  const focusedByFamily=new Map()
+  let lastResults=[],layout='auto',viewMode='list',viewManual=false,graphLimit=36,pool=[],shelfDetaches=[],activeIdx=-1
   let search='',browse=filters(),expanded=false,order='all',shelfOffset=0,navOffset=0
   let paintRaf=0,boundMatching=null,boundState=null,boundFav=null,boundSpan=null
   const $=q=>dialog.querySelector(q)
@@ -149,7 +156,9 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   function searchLine(){
     const active=allFacetKeys.filter(k=>browse[k]!=='all').length+(order==='all'?0:1)
     const input='<label class="search">'+icon('search')+'<input autocomplete="off" type="search" class="inp" id="query" aria-label="Search" placeholder="Name, facet, tag or #ID (/)" value="'+esc(search)+'"></label>'
+    const isGraph=viewMode==='graph'
     return '<div class="searchrow">'+input+
+      btn('libView:toggle',icon('layers')+'<span>'+(isGraph?'List':'Graph')+'</span>','Component Graph Tree view',isGraph?'action activeView':'action','id="libViewBtn" aria-pressed="'+isGraph+'"')+
       btn('stills',icon('image')+'3D stills','3D stills (G)','action galleryOpener')+
       btn('filters',icon('grid')+'<span>More</span><b class="facetCount">'+(active||'')+'</b>','More filters','action','aria-expanded="'+expanded+'"')+
       btn('clearFilters',icon('restart'),'Clear filters','action')+'</div>'
@@ -273,14 +282,125 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const short=many?title.split(' · ')[0].replace(/ ×\d+$/,''):title
     const stamp=isNew(e)?'<span class="fresh">NEW</span>':''
     const t=taxonomyOf(e)
+    const bd=breakdownOf(e)
     const variants=controlsOf(e).count?'1–24 shots':many?cluster.length+' var.':''
     const impact=Number.isFinite(e.cine?.hit)&&(!isStudy(e)||e.contacts?.length)?'<span class="cueAt">'+icon('focus')+'Impact '+timecode(span*e.cine.hit)+'</span>':''
     const parent=e.influence||t.collection
-    const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'
+    const partPill='<span class="partPill" data-expand-graph="'+e.id+'" title="Expand '+bd.components.length+' sub-effects in Component Graph">⑂ '+bd.components.length+' parts</span>'
+    const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+partPill+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'
     const hues='<span class="hues">'+e.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'
     const time='<span class="dataLine">'+icon(e.loop?'repeat':'play')+esc(t.summary)+(variants?' · '+variants:'')+impact+hues+'</span>'
     const entry='<span class="entry">'+meta+'<b>'+esc(short)+'</b><span class="small brief">'+esc(desc)+'</span>'+time+'</span>'
     return {html:thumbnail(e)+entry,tip:title+' · '+desc+' · '+t.summary}
+  }
+
+  function renderPartNodes(presetId,components,palette){
+    return '<div class="graphPartList">'+components.map(part=>{
+      const partKey=presetId+':'+part.partId
+      const isOpen=openParts.has(partKey)
+      const leftPct=(part.timing[0]*100).toFixed(0)
+      const widthPct=Math.max(8,((part.timing[1]-part.timing[0])*100)).toFixed(0)
+      const paramEntries=Object.entries(part.params||{}).slice(0,8)
+      const detail=!isOpen?'':
+        '<div class="graphPartDetail">'+
+          '<p class="graphPartDesc">'+esc(part.description)+'</p>'+
+          (paramEntries.length?'<div class="graphParamChips">'+paramEntries.map(([pk,pv])=>'<span><b>'+esc(pk)+':</b> '+esc(String(pv))+'</span>').join('')+'</div>':'')+
+          '<div class="graphPartFoot">'+
+            '<span class="hues">'+palette.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'+
+            btn('inspectPart:'+presetId+':'+part.partId,icon('play')+'Inspect Sub-Effect Solo in 3D','Preview only this component in 3D','action green')+
+          '</div>'+
+        '</div>'
+      return '<div class="graphPartWrap'+(isOpen?' open':'')+'">'+
+        '<div class="graphConnector"></div>'+
+        '<div class="graphPartCard" data-role="'+esc(part.role)+'">'+
+          '<button type="button" class="graphPartMain" data-act="libExpandPart:'+esc(partKey)+'" aria-expanded="'+isOpen+'">'+
+            '<span class="graphRoleTag">'+esc(part.role)+'</span>'+
+            '<span class="graphPartText"><b>'+esc(part.label)+'</b>'+(part.blockId?'<code>'+esc(part.blockId)+'</code>':'<code>layer</code>')+'</span>'+
+            '<span class="graphTimingTrack" title="Active phase window '+(part.timing[0]*100).toFixed(0)+'%–'+(part.timing[1]*100).toFixed(0)+'%"><i style="left:'+leftPct+'%;width:'+widthPct+'%"></i></span>'+
+            icon('chevron')+
+          '</button>'+
+          btn('inspectPart:'+presetId+':'+part.partId,icon('eye')+'<span>Solo</span>','Preview only '+part.label+' in 3D','seg graphSoloBtn')+
+        '</div>'+detail+
+      '</div>'
+    }).join('')+'</div>'
+  }
+
+  function renderGraphView(matching,state,fav){
+    const graph=buildLibraryGraph(matching)
+    const root=graph.systemRoot
+    let rootHtml=''
+    if(root){
+      const rootOpen=openFamilies.has('__root__')
+      const repId=focusedByFamily.get('__root__')??root.rep.id
+      const rep=byId.get(repId)??root.rep
+      const bd=breakdownOf(rep)
+      rootHtml='<section class="graphSystemRoot" aria-label="Shared System Architecture">'+
+        '<div class="graphRootHead">'+
+          '<div class="graphRootInfo"><span class="graphRootKicker">Unified System Architecture · '+esc(root.kind)+'</span>'+
+          '<strong>'+esc(root.title)+'</strong><small>'+esc(root.summary)+'</small></div>'+
+          '<div class="graphRootActions">'+
+            btn('id:'+rep.id,icon('play')+'Preview #'+rep.id,'Preview representative preset in 3D','action')+
+            btn('libExpandFam:__root__',icon('chevron')+(rootOpen?'Hide Anatomy':'Show '+bd.components.length+' Sub-Effects'),'Toggle system anatomy graph','seg','aria-expanded="'+rootOpen+'"')+
+          '</div>'+
+        '</div>'+
+        (rootOpen?'<div class="graphRootBody"><p class="graphBranchHead">Shared Component Pipeline (driving #'+rep.id+' '+esc(names(rep)[0])+') — click <b>Solo</b> on any part to view alone in 3D:</p>'+renderPartNodes(rep.id,bd.components,rep.colors)+'</div>':'')+
+      '</section>'
+    }
+
+    const shown=graph.families.slice(0,graphLimit)
+    const famHtml=shown.map(fam=>{
+      const isOpen=openFamilies.has(fam.key)
+      const isCur=fam.variants.some(v=>v.id===state.id)
+      const focusId=focusedByFamily.get(fam.key)
+      const activePreset=(focusId&&byId.get(focusId))||fam.rep
+      const activeBd=breakdownOf(activePreset)
+      const varsOpen=openVars.has(fam.key)||fam.variants.length<=6
+      const varCards=!isOpen?'':
+        '<div class="graphBranch">'+
+          '<button type="button" class="graphBranchToggle" data-act="libExpandVars:'+esc(fam.key)+'" aria-expanded="'+varsOpen+'">'+
+            icon('chevron')+'<b>Variants in family ('+fam.variants.length+')</b><small>'+(varsOpen?'Collapse variants':'Show all '+fam.variants.length+' variants')+'</small>'+
+          '</button>'+
+          (varsOpen?'<div class="graphVarGrid">'+fam.variants.slice(0,48).map(v=>{
+            const [vt]=names(v)
+            const cur=v.id===activePreset.id
+            return '<div class="graphVarChip'+(cur?' isFocus':'')+(v.id===state.id?' current':'')+'">'+
+              '<button type="button" class="graphVarPlay" data-act="id:'+v.id+'" title="Open #'+v.id+' in 3D">'+
+                '<span class="graphVarId">#'+v.id+'</span><b>'+esc(vt)+'</b>'+
+                '<span class="hues">'+v.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'+
+              '</button>'+
+              btn('libFocus:'+fam.key+':'+v.id,'⑂','Inspect components with #'+v.id+' palette','flat graphFocusBtn')+
+            '</div>'
+          }).join('')+(fam.variants.length>48?'<p class="graphTruncNote">Showing 48 of '+fam.variants.length+' variants. Search #ID to filter directly.</p>':'')+'</div>':'')+
+        '</div>'
+
+      return '<article class="graphFamily'+(isOpen?' open':'')+(isCur?' current':'')+'" data-fam-key="'+esc(fam.key)+'">'+
+        '<div class="graphNodeHead">'+
+          '<button type="button" class="graphNodePreview" data-act="id:'+fam.rep.id+'" title="Preview '+esc(fam.title)+' (#'+fam.rep.id+') in 3D" data-rep-id="'+fam.rep.id+'">'+
+            thumbnail(fam.rep)+
+            '<span class="graphNodeMeta">'+
+              '<span class="entryKicker">#'+fam.rep.id+' · '+esc(activeBd.collection)+(fam.variants.some(v=>fav.has(v.id))?icon('star',true):'')+'</span>'+
+              '<b>'+esc(fam.title)+'</b>'+
+              '<span class="small brief">'+esc(fam.subtitle)+'</span>'+
+              '<span class="graphCounts"><span class="graphPill">⑂ '+fam.componentCount+' sub-effects</span><span class="graphPill">'+fam.variants.length+' variant'+(fam.variants.length===1?'':'s')+'</span><span class="hues">'+activePreset.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span></span>'+
+            '</span>'+
+          '</button>'+
+          '<button type="button" class="graphExpandBtn" data-act="libExpandFam:'+esc(fam.key)+'" aria-expanded="'+isOpen+'">'+
+            icon('chevron')+'<span>'+(isOpen?'Collapse':'Expand')+'</span>'+
+          '</button>'+
+        '</div>'+
+        (isOpen?'<div class="graphTreeBody">'+
+          '<div class="graphBranch">'+
+            '<div class="graphBranchLabel"><b>Sub-Effects Used ('+activeBd.components.length+')</b><small>Recipe: #'+activePreset.id+' · '+esc(names(activePreset)[0])+' · click <b>Solo</b> to isolate in 3D</small></div>'+
+            renderPartNodes(activePreset.id,activeBd.components,activePreset.colors)+
+          '</div>'+varCards+
+        '</div>':'')+
+      '</article>'
+    }).join('')
+
+    const moreHtml=graph.families.length>graphLimit
+      ?'<div class="graphMoreWrap">'+btn('libMore',icon('plus')+'Show more families ('+(graph.families.length-graphLimit)+' remaining)','Show more grouped effect families','action')+'</div>'
+      :''
+    return '<div class="graphTree">'+rootHtml+famHtml+moreHtml+'</div>'
   }
 
   // Fixed-DOM-pool virtualizer supporting 100k-1M entries without node churn.
@@ -367,12 +487,20 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     pool=[];activeIdx=matching.length?0:-1
     lastResults=matching
     const shelves=matching.length>0&&showShelves()
+    const isGraph=!shelves&&viewMode==='graph'&&matching.length>0
+    const viewBtn=$('#libViewBtn')
+    if(viewBtn){
+      viewBtn.setAttribute('aria-pressed',String(isGraph))
+      viewBtn.className='action'+(isGraph?' activeView':'')
+      viewBtn.innerHTML=icon('layers')+'<span>'+(isGraph?'List':'Graph')+'</span>'
+    }
     const toggle=$('.seriesSwitch')
     if(toggle){
       toggle.hidden=!matching.length||/^#?\d+$/.test(search.trim())
       toggle.innerHTML=icon(shelves?'layers':'grid')+(shelves?'Effects':'Series')
     }
     view.classList.toggle('shelves',shelves)
+    view.classList.toggle('graphMode',isGraph)
     const durations=new Map()
     function span(e){
       if(!durations.has(e.id))durations.set(e.id,durationFor({...e,style:state.style})/e.energy)
@@ -397,6 +525,14 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       view.onscroll=()=>{shelfOffset=view.scrollTop}
       return
     }
+    if(isGraph){
+      view.innerHTML=renderGraphView(matching,state,fav)
+      for(const btnNode of view.querySelectorAll('.graphNodePreview[data-rep-id]')){
+        const box=btnNode.querySelector('.thumb.mark'),rep=byId.get(Number(btnNode.dataset.repId))
+        if(box&&rep)shelfDetaches.push(attachThumb(box,rep,state))
+      }
+      return
+    }
     if(!matching.length){
       view.innerHTML='<div class="empty"><p>No matching effects.</p><br>'+btn('clearFilters','Clear filters','Clear filters','action')+'</div>'
       return
@@ -410,16 +546,82 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     view.onscroll=queuePaint
   }
 
-  function action(a,k){
+  function openGraphFor(id){
+    const rec=byId.get(Number(id))
+    if(!rec)return catalog()
+    viewMode='graph';viewManual=true;browse=filters();search='';order='all';shelfOffset=0;graphLimit=36
+    if(GRAPH_AUTO_GROUPS.has(rec.kind))browse.group=rec.kind
+    else search='#'+rec.id
+    const graph=buildLibraryGraph(queryCards(browse,search,getCurrent().fav,getCurrent().recent,getCurrent().state.style))
+    const fam=graph.families.find(f=>f.variants.some(v=>v.id===rec.id))||graph.families[0]
+    if(fam){
+      openFamilies.add(fam.key)
+      focusedByFamily.set(fam.key,rec.id)
+    }
+    catalog(false)
+    setTimeout(()=>dialog.querySelector('[data-fam-key]')?.scrollIntoView?.({block:'nearest'}),0)
+  }
+
+  function action(a,k,v,rest){
+    const arg=rest!==undefined?rest:k
+    if(a==='libView'){
+      viewMode=k==='toggle'?(viewMode==='graph'?'list':'graph'):k
+      viewManual=true;results();return
+    }
+    if(a==='libExpandFam'){
+      if(openFamilies.has(arg))openFamilies.delete(arg)
+      else openFamilies.add(arg)
+      const view=$('.results'),top=view?.scrollTop||0
+      results()
+      if(view)view.scrollTop=top
+      return
+    }
+    if(a==='libExpandPart'){
+      if(openParts.has(arg))openParts.delete(arg)
+      else openParts.add(arg)
+      const view=$('.results'),top=view?.scrollTop||0
+      results()
+      if(view)view.scrollTop=top
+      return
+    }
+    if(a==='libExpandVars'){
+      if(openVars.has(arg))openVars.delete(arg)
+      else openVars.add(arg)
+      const view=$('.results'),top=view?.scrollTop||0
+      results()
+      if(view)view.scrollTop=top
+      return
+    }
+    if(a==='libFocus'){
+      const parts=arg.split(':'),vid=Number(parts.pop()),famKey=parts.join(':')
+      if(famKey&&Number.isInteger(vid)){
+        focusedByFamily.set(famKey,vid)
+        openFamilies.add(famKey)
+        const view=$('.results'),top=view?.scrollTop||0
+        results()
+        if(view)view.scrollTop=top
+      }
+      return
+    }
+    if(a==='libMore'){
+      graphLimit+=36
+      const view=$('.results'),top=view?.scrollTop||0
+      results()
+      if(view)view.scrollTop=top
+      return
+    }
     if(a==='life'){browse.mode=k;results();return}
     if(a==='filters'){expanded=!expanded;$('.facetRow').hidden=!expanded;dialog.querySelector('[data-act="filters"]').setAttribute('aria-expanded',String(expanded));return}
     if(a==='browse'||a==='clearFilters'){
-      browse=filters();search='';order='all';shelfOffset=0
+      browse=filters();search='';order='all';shelfOffset=0;graphLimit=36
       layout='auto';collapsed.clear()
       if(a==='browse'){
         if(k.startsWith('arch~'))browse.archetype=k.slice(5)
         else browse.group=k
-      }else expanded=false
+        if(!viewManual)viewMode=GRAPH_AUTO_GROUPS.has(k)?'graph':'list'
+      }else{
+        expanded=false;viewManual=false;viewMode='list'
+      }
     }
     if(a==='series'){
       if(k==='layout'){
@@ -432,6 +634,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
         const keep=technique==='all'||k==='all'||sourceFor(group).some(e=>e.kind===k&&techniqueKeys(e).includes(technique))
         browse={...filters(),group,series:k,theme:compatible?theme:'all',technique:keep?technique:'all'}
         order='all';search=''
+        if(!viewManual)viewMode=GRAPH_AUTO_GROUPS.has(k)?'graph':'list'
       }
     }
     catalog(false)
@@ -493,5 +696,5 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     if(top&&boundMatching)paintVirtual()
   }
 
-  return {catalog,action,refresh,currentResults:()=>lastResults.slice()}
+  return {catalog,openGraphFor,action,refresh,currentResults:()=>lastResults.slice(),getViewMode:()=>viewMode}
 }

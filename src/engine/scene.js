@@ -5,6 +5,7 @@ import {compileScene,instantiateScene} from '../core/scene.js'
 import {sourceSeconds} from './retime.js'
 import {previewCache} from './cache.js'
 import {sampleTime} from './clock.js'
+import {contacts} from './events/index.js'
 import {isFilm,isToon} from './look.js'
 import {makeFloor} from './soundstage.js'
 import {lightAt} from './storyboard.js'
@@ -18,7 +19,7 @@ import {makeWorld} from './world.js'
 import {makeDais} from './dais.js'
 import {createVFX,windAt,lodForDistance} from './engine.js'
 
-const providers={createActor:null,createStage:null,actorSolver:null}
+const providers={createActor:null,createStage:null,actorSolver:null,planActorBinding:null}
 export function registerSceneProviders(next={}){Object.assign(providers,next)}
 
 export function createStage(canvas,initial) {
@@ -62,7 +63,7 @@ export function createStage(canvas,initial) {
   const dais=makeDais()
   scene.add(dais)
   let settings=initial,fx,prev='',mood='',quality,px,elapsed=0,frames=0,changed=true
-  let docMode=null,sceneDoc=null,previewActor=null,previewActorMode='off',debugOverlay=null,cookingOverlay=null,userOrbit=false
+  let docMode=null,sceneDoc=null,previewActor=null,previewActorMode='off',previewBinding=null,previewSig='',debugOverlay=null,cookingOverlay=null,userOrbit=false
   let tw=0,th=0,subject=null
   const modest=(globalThis.navigator?.deviceMemory??8)<=4
   const cache=previewCache(modest?{count:3,limit:19*1024*1024}:{})
@@ -120,6 +121,7 @@ export function createStage(canvas,initial) {
     settings=s
     fx.setTransform(scale,height,rate,girth??1,stretch??1)
     fx.setLOD(lod==='auto'?lodForDistance(controls.getDistance(),fx.lod):lod)
+    if(previewActorMode!=='off')syncPreviewActor(false)
     if(mood!==m)lighting(m)
     const show=platform&&m!=='none'
     world.setPlatform(show)
@@ -137,7 +139,8 @@ export function createStage(canvas,initial) {
     const prevStyle=style
     docMode=null
     if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
-    if(fx?.group)fx.group.visible=true
+    if(fx?.group){fx.group.visible=true;fx.group.position.set(0,0,0)}
+    if(previewActor?.group)previewActor.group.visible=false
     settings={...settings,...s}
     style=settings.style??'cinematic'
     cinematic=isFilm(style)
@@ -188,24 +191,48 @@ export function createStage(canvas,initial) {
   function clearDoc(){
     if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
     docMode=null
-    if(fx?.group)fx.group.visible=true
+    if(fx?.group){fx.group.visible=true;fx.group.position.set(0,0,0)}
+    if(previewActor?.group)previewActor.group.visible=true
     for(const l of poolLights){l.intensity=0;l.visible=false}
     world.group.visible=settings.mood!=='none';studio.visible=!cinematic&&settings.mood!=='none'
     reset()
     changed=true
   }
-  function setPreviewActor(mode='off'){
-    previewActorMode=mode
-    if(previewActor){previewActor.dispose?.();previewActor.group?.removeFromParent?.();previewActor=null}
-    if(mode==='off'||!providers.createActor)return null
+  function syncPreviewActor(force=false){
+    if(previewActorMode==='off'||!providers.createActor){
+      if(previewActor){previewActor.dispose?.();previewActor.group?.removeFromParent?.();previewActor=null}
+      previewBinding=null;previewSig=''
+      fx?.group?.position?.set(0,0,0)
+      return null
+    }
     const clips={swordsman:{type:'silhouette',weapon:'sword',cloak:true,motions:[{clip:'sword_horizontal_slash',at:[0,1]}]},
       mage:{type:'silhouette',weapon:'staff',cloak:true,motions:[{clip:'staff_cast_beam',at:[0,1]}]},
       duel:{type:'mannequin',weapon:'katana',cloak:false,motions:[{clip:'sword_combo_3hit',at:[0,1]}]}}
-    const rig=clips[mode]||clips.swordsman
-    previewActor=providers.createActor({as:'preview_'+mode,position:[0,0,-1.4],rotation:[0,0,0],scale:1,rig},{duration:settings.duration||4})
-    if(previewActor?.group)scene.add(previewActor.group)
+    const binding=providers.planActorBinding
+      ?providers.planActorBinding(settings,previewActorMode,contacts(settings))
+      :{rig:clips[previewActorMode]||clips.swordsman,position:[0,0,-1.4],rotation:[0,0,0],scale:1,bindMode:'world',socket:null,alignOffset:null}
+    const rig=binding?.rig||(clips[previewActorMode]||clips.swordsman)
+    const position=binding?.position??[0,0,-1.4]
+    const rotation=binding?.rotation??[0,0,0]
+    const scale=binding?.scale??1
+    const nextSig=JSON.stringify({mode:previewActorMode,type:rig.type,style:rig.style,weapon:rig.weapon,cloak:rig.cloak,colors:rig.colors,motions:rig.motions,position,rotation,scale})
+    previewBinding=binding
+    if(!force&&previewActor&&nextSig===previewSig){
+      if(previewActor.group)previewActor.group.visible=!sceneDoc
+      return previewActor
+    }
+    if(previewActor){previewActor.dispose?.();previewActor.group?.removeFromParent?.();previewActor=null}
+    previewSig=nextSig
+    previewActor=providers.createActor({as:'preview_'+previewActorMode,position,rotation,scale,rig},{duration:settings.duration||4,palette:settings.colors})
+    if(previewActor?.group){previewActor.group.visible=!sceneDoc;scene.add(previewActor.group)}
     changed=true
     return previewActor
+  }
+  function setPreviewActor(mode='off'){
+    previewActorMode=mode
+    const res=syncPreviewActor(true)
+    changed=true
+    return res
   }
   function resize(){
     if(baking)return
@@ -257,7 +284,22 @@ export function createStage(canvas,initial) {
     }
     if(settings.lod==='auto')fx.setDistance(controls.getDistance())
     fx.update(t,w)
-    if(previewActor)previewActor.update?.(t,settings.duration||4)
+    fx.group.position.set(0,0,0)
+    if(previewActor){
+      previewActor.update?.(t,settings.duration||4)
+      const bm=previewBinding?.bindMode
+      const off=previewBinding?.alignOffset
+      const ox=off?.[0]??0,oy=off?.[1]??0,oz=off?.[2]??0
+      if((bm==='muzzle_socket'||bm==='ground_slam')&&previewBinding?.socket){
+        const pt=previewActor.getSocket?.(previewBinding.socket)
+        if(pt){
+          const baseOff=bm==='muzzle_socket'?1.13*(settings.scale??1)*(settings.size??1)+(settings.height??0):1.1
+          fx.group.position.set(pt[0]+ox,Math.max(-0.5,pt[1]+oy-baseOff),pt[2]+oz)
+        }
+      }else if(bm==='center_shield'||bm==='center_aura'){
+        previewActor.group?.position?.set(ox,oy,oz)
+      }
+    }
     debugOverlay?.update?.(fx,t)
     cookingOverlay?.update?.(performance.now()*0.001)
     glow.intensity=(settings.lightingPower??1)*(settings.main?1:.46)*(lookOf(settings).glow??3.3)*(.89+.083*Math.sin(t*5)+.07*Math.sin(t*8.74))
@@ -305,11 +347,12 @@ export function createStage(canvas,initial) {
         camera.position.fromArray(camPose.eye)
         controls.target.fromArray(camPose.aim)
         camera.lookAt(controls.target)
+        if(camPose.roll)camera.rotateZ(camPose.roll*Math.PI/180)
         if(camPose.fov&&camPose.fov!==camera.fov){camera.fov=camPose.fov;camera.updateProjectionMatrix()}
       }
       const post=sceneDoc.getPostFx?.()??{}
       try{
-        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',0,0,post)
+        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',post.impact??0,post.rush??0,post)
         else renderer.render(scene,camera)
       }finally{
         if(camPose){
@@ -404,7 +447,7 @@ export function createStage(canvas,initial) {
   function pickShield(x,y,t){
     return direct(settings,sourceSeconds(settings,t),controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
   }
-  return {beginCapture,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,setPreviewActor,
+  return {beginCapture,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,setPreviewActor,getPreviewBinding:()=>previewBinding,
     setDebugOverlay(ctrl){if(debugOverlay?.group)debugOverlay.group.removeFromParent();debugOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     setCookingOverlay(ctrl){if(cookingOverlay?.group)cookingOverlay.group.removeFromParent();cookingOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     getSceneInstance:()=>sceneDoc,getRendererInfo:()=>({render:renderer.info?.render,memory:renderer.info?.memory,programs:renderer.info?.programs?.length??0}),

@@ -15,7 +15,11 @@ const exLib={
     const m=String(ref).match(/^(comp|scene):(.+)$/)
     if(!m)return null
     const ext=m[1]==='scene'?'.scene.json':'.composition.json'
-    return JSON.parse(await readFile(path.join(root,'examples',m[2]+ext),'utf8'))
+    const dirs=m[1]==='scene'?['tests/fixtures','scenes','examples']:['examples','tests/fixtures']
+    for(const d of dirs){
+      try{return JSON.parse(await readFile(path.join(root,d,m[2]+ext),'utf8'))}catch{}
+    }
+    throw Error('Missing fixture '+ref)
   }
 }
 

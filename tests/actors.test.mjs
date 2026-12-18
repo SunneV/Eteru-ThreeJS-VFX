@@ -24,13 +24,17 @@ const EXPECTED_SOCKETS=[
   'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard',
   'weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
 ]
-const EXPECTED_STYLES=['silhouette','mannequin','knight','mage']
-const EXPECTED_WEAPONS=['sword','katana','greatsword','axe','spear','staff','dagger','shield','none']
+const EXPECTED_STYLES=['silhouette','mannequin','knight','mage','archmage_ivory','archmage_witch']
+const EXPECTED_WEAPONS=['sword','katana','greatsword','axe','spear','staff','crescent_staff','crystal_staff','dagger','shield','none']
 const EXPECTED_CLIPS=[
   'idle_ready','sword_horizontal_slash','sword_overhead_cleave','sword_rising_cut',
   'sword_combo_3hit','sword_thrust','dash_forward','boot_slide_brake','guard_raise',
   'staff_cast_beam','staff_slam_ground','aerial_dive_cast','dual_beam_clash_hold',
-  'stagger_knockback'
+  'stagger_knockback',
+  'mage_standoff_breath','staff_thrust_fire','hex_shield_sprint','beam_duck_evade',
+  'vault_leap_ascend','aerial_inferno_dive','water_serpent_summon','hover_aura_burst',
+  'orbit_chant_poise','aerial_glide_chase','singularity_palm_cast','twin_vortex_brace',
+  'ultimate_sun_charge','ultimate_cannon_charge'
 ]
 
 function assertFiniteVec(v,label){
@@ -51,7 +55,7 @@ test('actors exports exact sockets, styles, weapons, and motion clips',()=>{
   assert.equal(typeof actorSolver.solvePose,'function')
 })
 
-test('solvePose is pure, finite, and deterministic for all 14 clips',()=>{
+test('solvePose is pure, finite, and deterministic for all 28 clips',()=>{
   for(const clip of MOTION_CLIPS){
     const motions=[{clip,at:[0,1],from:[0,0,-1],to:[0,0,1],yaw:0.5}]
     const a=solvePose(motions,0.45,[0,0,0],[0,0,0],1,'sword')
@@ -59,12 +63,12 @@ test('solvePose is pure, finite, and deterministic for all 14 clips',()=>{
     assert.deepEqual(a,b,'solvePose deterministic for '+clip)
     assertFiniteVec(a.rootPosition,clip+'.rootPosition')
     assertFiniteVec(a.rootRotation,clip+'.rootRotation')
-    assert.equal(a.cloak.length,4)
+    assert.equal(a.cloak.length,6)
     for(const seg of a.cloak)assertFiniteVec(seg,clip+'.cloak')
   }
 })
 
-test('all 4 styles, cloak toggle, and all 9 weapons instantiate with zero ShaderMaterial and full dispose',()=>{
+test('all 6 styles, cloak toggle, and all 11 weapons instantiate with zero ShaderMaterial and full dispose',()=>{
   for(const style of ACTOR_STYLES){
     for(const cloak of [true,false]){
       const actor=createActor({as:'test_'+style,rig:{type:style,weapon:'sword',cloak,motions:[{clip:'sword_horizontal_slash',at:[0,1]}]}})
@@ -152,9 +156,9 @@ test('sampleSocket is invariant under forward/backward seeks and does not mutate
 })
 
 test('showcase scene JSONs conform to scene structure and instantiate actors cleanly',()=>{
-  const files=['swordsman-fire-slash.scene.json','dungeon-mage-duel.scene.json']
-  for(const file of files){
-    const doc=JSON.parse(readFileSync(path.join(root,'examples',file),'utf8'))
+  const files=[['scenes','archmage-gothic-duel.scene.json']]
+  for(const [dir,file] of files){
+    const doc=JSON.parse(readFileSync(path.join(root,dir,file),'utf8'))
     assert.equal(doc.format,'eteru-vfx/1')
     assert.equal(doc.level,'scene')
     assert.ok(doc.duration>0)

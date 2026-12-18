@@ -210,8 +210,54 @@ body.nleTime{--timelineH:236px}
 }
 .nleDiamond.firing{transform:rotate(45deg) scale(1.35);box-shadow:0 0 10px var(--diamond-color,#fb923c)}
 
-/* Scenes & Demos Popover */
+/* Dedicated Scene Catalog Modal */
 #pop .menu.demosMenu{width:min(340px,92vw);display:grid;gap:3px}
 #pop .menu.demosMenu .demoSection{font-size:.66rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:var(--tint);padding:6px 10px 2px}
 #pop .menu.demosMenu button{justify-content:space-between;font-size:.8rem;padding:7px 10px}
 #pop .menu.demosMenu button small{font-size:.67rem;color:var(--tint)}
+
+.scCatalog{display:grid;gap:14px}
+.scHeroCard{border:1px solid var(--veil-border);border-radius:12px;overflow:hidden;background:var(--veil)}
+.scPaletteStrip{display:flex;height:8px}
+.scPaletteStrip i{flex:1;display:block}
+.scHeroBody{padding:14px 16px;display:grid;gap:8px}
+.scMetaTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.73rem;font-weight:800}
+.scCat{text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.scStats{color:var(--tint);font-variant-numeric:tabular-nums}
+.scHeroBody h3{margin:0;font-size:1.25rem;line-height:1.15}
+.scSub{margin:0;font-size:.84rem;font-weight:750;color:var(--accent)}
+.scDesc{margin:0;font-size:.82rem;line-height:1.45;color:var(--tint)}
+.scCastRow{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.scBadge{font-size:.71rem;font-weight:780;padding:3px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--veil-border)}
+.scStageBadge{border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.scActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.scActions .action{padding:7px 12px;min-height:32px;font-size:.78rem;border-radius:8px}
+.scSectionHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-top:2px}
+.scSectionHead strong{font-size:.88rem}
+.scSectionHead span{font-size:.74rem;color:var(--tint)}
+.scChapterGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px}
+.scChapterCard{
+  display:grid;gap:5px;text-align:left;align-content:start;padding:10px 11px;border-radius:10px;
+  border:1px solid var(--veil-border);background:var(--veil);cursor:pointer;
+  transition:border-color .15s,transform .12s,box-shadow .15s
+}
+.scChapterCard:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 12px #00000026}
+.scChapHead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.69rem;font-weight:850}
+.scActTag{color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.scTime{color:var(--tint);font-variant-numeric:tabular-nums}
+.scChapTitle{font-size:.82rem;line-height:1.25}
+.scChapDesc{margin:0;font-size:.73rem;line-height:1.35;color:var(--tint)}
+.scBlockTags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.scBlockTags code{font:700 .64rem/1.2 ui-monospace,Consolas,monospace;padding:2px 5px;border-radius:4px;background:var(--paper);border:1px solid var(--veil-border);color:var(--ink)}
+
+/* Component Solo Inspection Return Pill */
+#soloBanner{
+  position:absolute;top:calc(var(--toolsTop) + 46px);left:50%;transform:translateX(-50%);
+  z-index:4;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;
+  font-size:.74rem;pointer-events:auto;max-width:min(620px,94vw);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+}
+#soloBanner[hidden]{display:none}
+#soloBanner .soloTag{font-weight:900;color:var(--accent);white-space:nowrap}
+#soloBanner .soloName{font-weight:780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#soloBanner .seg{height:24px;padding:0 8px;font-size:.7rem;border-radius:999px;flex:none}

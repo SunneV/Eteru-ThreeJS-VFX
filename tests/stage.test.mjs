@@ -79,8 +79,8 @@ test('training-arena updates deterministically and both showcase scene stages in
   arena.update(0.5,null,[])
   arena.dispose()
 
-  for(const file of ['swordsman-fire-slash.scene.json','dungeon-mage-duel.scene.json']){
-    const doc=JSON.parse(readFileSync(path.join(root,'examples',file),'utf8'))
+  for(const [dir,file] of [['scenes','archmage-gothic-duel.scene.json']]){
+    const doc=JSON.parse(readFileSync(path.join(root,dir,file),'utf8'))
     const stage=createStage(doc.stage)
     assert.equal(stage.preset,doc.stage.preset)
     stage.update(doc.duration*0.2,doc.outcome??null,[])

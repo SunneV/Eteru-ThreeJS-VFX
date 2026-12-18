@@ -73,7 +73,7 @@ export const tools=[
     description:'List export targets with engine versions, shader languages, output files and options.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_capabilities',title:'Studio & runtime capabilities',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'List all 34 native block IDs, 13 actor sockets, 9 weapons, 14 MotionClips, 3 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
+    description:'List all 38 native block IDs, 13 actor sockets, 11 weapons, 28 MotionClips, 3 stages, renderer kinds, export targets, and live sync /__eteru_vfx/live status & ?live=1 URL.',
     inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_storyboard_render',title:'Render labeled storyboard',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'Render a labeled horizontal or grid multi-timestamp PNG storyboard of any preset, composition, or scene using the editor renderer.',
@@ -94,18 +94,22 @@ const CANONICAL_BLOCKS=[
   'blk-spark-burst','blk-ember-stream','blk-fire-stream','blk-volume-plume','blk-water-splash','blk-ice-ribbons',
   'blk-ground-wave','blk-ground-crack','blk-crater-burst','blk-fracture-debris','blk-vortex-singularity',
   'blk-shockwave-ring','blk-aura-halo','blk-dust-shaft','blk-light-pulse','blk-post-cue',
-  'blk-aurora-weave','blk-orbital-helix','blk-astral-bloom','blk-crystal-vein','blk-solar-lensing','blk-rune-shell'
+  'blk-aurora-weave','blk-orbital-helix','blk-astral-bloom','blk-crystal-vein','blk-solar-lensing','blk-rune-shell',
+  'blk-homing-ribbons','blk-inferno-plume','blk-water-serpent','blk-twin-vortex'
 ]
 const CANONICAL_SOCKETS=[
   'origin','chest','head','hand_L','hand_R','foot_L','foot_R','front_guard','weapon_hilt','weapon_base','weapon_mid','weapon_tip','staff_orb'
 ]
 const CANONICAL_WEAPONS=[
-  'sword','katana','greatsword','axe','spear','staff','dagger','shield','none'
+  'sword','katana','greatsword','axe','spear','staff','dagger','shield','none','crescent_staff','crystal_staff'
 ]
 const CANONICAL_CLIPS=[
   'idle_ready','sword_horizontal_slash','sword_overhead_cleave','sword_rising_cut','sword_combo_3hit','sword_thrust',
   'dash_forward','boot_slide_brake','guard_raise','staff_cast_beam','staff_slam_ground','aerial_dive_cast',
-  'dual_beam_clash_hold','stagger_knockback'
+  'dual_beam_clash_hold','stagger_knockback',
+  'mage_standoff_breath','staff_thrust_fire','hex_shield_sprint','beam_duck_evade','vault_leap_ascend',
+  'aerial_inferno_dive','water_serpent_summon','hover_aura_burst','orbit_chant_poise','aerial_glide_chase',
+  'singularity_palm_cast','twin_vortex_brace','ultimate_sun_charge','ultimate_cannon_charge'
 ]
 const CANONICAL_STAGES=['dungeon-hall','training-arena','none']
 

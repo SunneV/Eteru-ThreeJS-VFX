@@ -218,10 +218,11 @@ const layer={type:'object',required:['as'],additionalProperties:false,properties
 const compositionBody={type:'object',required:['level','layers'],additionalProperties:false,properties:{
   ...header,level:{const:'composition'},layers:{type:'array',items:{$ref:'#/$defs/layer'},minItems:1,maxItems:64}}}
 const motionClip={type:'object',required:['clip','at'],additionalProperties:false,properties:{
-  clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0}}}
+  clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0},
+  path:{type:'array',items:vec3,minItems:2,maxItems:16},ease:{type:'string'}}}
 const rigSpec={type:'object',required:['type'],additionalProperties:false,properties:{
-  type:{enum:['mannequin','silhouette','knight','mage','ghost','hidden']},
-  style:{enum:['mannequin','silhouette','knight','mage','ghost','hidden']},
+  type:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','ghost','hidden']},
+  style:{enum:['mannequin','silhouette','knight','mage','archmage_ivory','archmage_witch','ghost','hidden']},
   weapon:{type:'string',default:'sword'},
   cloak:{type:'boolean'},colors:{type:'array',items:color,minItems:3,maxItems:3},
   motions:{type:'array',items:motionClip}}}
@@ -245,22 +246,32 @@ const fieldSpec={type:'object',required:['as','type'],additionalProperties:false
   radius:{type:'number',exclusiveMinimum:0},strength:{type:'number'},direction:vec3,at:window,
   bounce:{type:'number',minimum:0,maximum:1},friction:{type:'number',minimum:0,maximum:1},floorY:{type:'number'}}}
 const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:false,properties:{
-  as:{type:'string'},at:window,eye:vec3,aim:{anyOf:[vec3,{type:'string'}]},
-  fov:{type:'number',minimum:12,maximum:110},dolly:vec3,shake:{type:'number',minimum:0},ease:{type:'string'}}}
+  as:{type:'string'},at:window,eye:vec3,eyeTo:vec3,
+  path:{type:'array',items:vec3,minItems:2,maxItems:16},
+  orbit:{type:'array',items:{type:'number'},minItems:3,maxItems:4},
+  aim:{anyOf:[vec3,{type:'string'}]},aimTo:{anyOf:[vec3,{type:'string'}]},
+  aimOffset:vec3,aimSmooth:{type:'number',minimum:0,maximum:1.5},
+  fov:{type:'number',minimum:12,maximum:110},fovTo:{type:'number',minimum:12,maximum:110},
+  roll:{type:'number',minimum:-90,maximum:90},rollTo:{type:'number',minimum:-90,maximum:90},
+  dolly:vec3,drift:{type:'number',minimum:0,maximum:2},
+  shake:{type:'number',minimum:0},shakeDecay:{type:'number',minimum:0,maximum:10},
+  ease:{type:'string'},blendIn:{type:'number',minimum:0,maximum:0.5}}}
 const timeWarpSpec={type:'object',required:['at','rate'],additionalProperties:false,properties:{
   at:window,rate:{type:'number',exclusiveMinimum:0,maximum:4},label:{type:'string'}}}
 const postFxSpec={type:'object',required:['at'],additionalProperties:false,properties:{
   at:window,whiteout:{type:'number',minimum:0,maximum:1},bloomSpike:{type:'number',minimum:0,maximum:5},
-  exposure:{type:'number',minimum:0.1,maximum:5},vignette:{type:'number',minimum:0,maximum:2}}}
+  exposure:{type:'number',minimum:0.1,maximum:5},vignette:{type:'number',minimum:0,maximum:2},
+  impactInk:{type:'number',minimum:0,maximum:1},fadeBlack:{type:'number',minimum:0,maximum:1},
+  rush:{type:'number',minimum:0,maximum:1.5},impact:{type:'number',minimum:0,maximum:1.5}}}
 const sceneBody={type:'object',required:['level','actors'],additionalProperties:false,properties:{
   ...header,level:{const:'scene'},
   stage:stageSpec,
   fields:{type:'array',items:fieldSpec,maxItems:16},
-  shots:{type:'array',items:shotSpec,maxItems:64},
-  timeWarp:{type:'array',items:timeWarpSpec,maxItems:32},
-  postFx:{type:'array',items:postFxSpec,maxItems:32},
+  shots:{type:'array',items:shotSpec,maxItems:96},
+  timeWarp:{type:'array',items:timeWarpSpec,maxItems:64},
+  postFx:{type:'array',items:postFxSpec,maxItems:64},
   curves:{type:'object',additionalProperties:{type:'array',items:{type:'array',prefixItems:[unit,{type:'number'}],minItems:2,maxItems:2}}},
-  actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:64},
+  actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:160},
   links:{type:'array',items:{$ref:'#/$defs/link'},maxItems:256},
   outcome:{type:'object',additionalProperties:false,properties:{rule:{enum:['integrity','none']},barrier:{type:'string'},
     result:{enum:['auto','protect','break']}}},

@@ -18,7 +18,12 @@ import {parseHTML} from 'linkedom'
 import {readFileSync as readSync} from 'node:fs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
-const readExample=async name=>JSON.parse(await readFile(path.join(root,'examples',name),'utf8'))
+const readExample=async name=>{
+  for(const d of ['examples','tests/fixtures','scenes']){
+    try{return JSON.parse(await readFile(path.join(root,d,name),'utf8'))}catch{}
+  }
+  throw Error('Missing fixture '+name)
+}
 
 test('buildGraphModel builds Composition Layers and Scene Graph with typed wires and mute/solo',async()=>{
   const comp=await readExample('fireball.composition.json')
@@ -193,10 +198,10 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
       })
     })
     const cap=await handlers.vfx_capabilities()
-    assert.equal(cap.data.counts.blocks,34)
+    assert.equal(cap.data.counts.blocks,38)
     assert.equal(cap.data.counts.actorSockets,13)
-    assert.equal(cap.data.counts.weapons,9)
-    assert.equal(cap.data.counts.motionClips,14)
+    assert.equal(cap.data.counts.weapons,11)
+    assert.equal(cap.data.counts.motionClips,28)
     assert.equal(cap.data.counts.stages,3)
     assert.equal(cap.data.liveSync.sseEndpoint,'/__eteru_vfx/live')
     assert.equal(cap.data.liveSync.liveUrlParam,'?live=1')
@@ -247,10 +252,12 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Co
   Object.defineProperty(actorSel,'value',{value:'swordsman',configurable:true})
   actorSel.dispatchEvent(new window.Event('change',{bubbles:true}))
 
-  // Demos popover
-  click('[data-act="demos"]')
-  assert.ok(document.querySelectorAll('#pop .demosMenu button').length>=6)
-  click('[data-act="demos"]')
+  // Dedicated Scene Catalog modal (only Archmage Gothic Duel + 13 Acts)
+  click('[data-act="scenes"]')
+  assert.ok(document.querySelector('.scCatalog'))
+  assert.equal(document.querySelectorAll('.scHeroCard').length,1)
+  assert.equal(document.querySelectorAll('.scChapterCard').length,13)
+  click('[data-act="close"]')
 
   // Node Graph drawer + tab switch
   click('[data-act="drawer:nodes"]')

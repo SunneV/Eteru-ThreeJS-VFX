@@ -6,6 +6,30 @@ import {clamp,positionAt,sceneSpawnPaths} from './ballistics.js'
 import {createComposition} from './compose.js'
 import {disposeTree} from '../engine/engine.js'
 
+const GAUSS_7=[0.06,0.11,0.17,0.22,0.20,0.15,0.09]
+const smooth01=x=>{const c=clamp(x,0,1);return c*c*(3-2*c)}
+const vecLerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+function easeOf(name,u){
+  const x=clamp(u,0,1)
+  if(name==='linear')return x
+  if(name==='smooth')return x*x*(3-2*x)
+  if(name==='cubicInOut')return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2
+  if(name==='cubicOut')return 1-Math.pow(1-x,3)
+  if(name==='quintOut')return 1-Math.pow(1-x,5)
+  if(name==='expoOut')return x>=1?1:1-Math.pow(2,-10*x)
+  if(name==='sineInOut')return -(Math.cos(Math.PI*x)-1)/2
+  return x*x*x*(x*(x*6-15)+10)
+}
+function catmullPoint(pts,u){
+  const n=pts.length
+  if(n<2)return pts[0]?.slice()??[0,2,8]
+  const f=clamp(u,0,1)*(n-1),i=Math.min(n-2,Math.floor(f)),t=f-i,t2=t*t,t3=t2*t
+  const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[Math.min(n-1,i+1)],p3=pts[Math.min(n-1,i+2)]
+  const out=[0,0,0]
+  for(let k=0;k<3;k++)out[k]=0.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)
+  return out
+}
+
 function buildTimeWarp(warps,duration){
   const list=(warps??[]).slice().sort((a,b)=>a.at[0]-b.at[0])
   if(!list.length){
@@ -239,13 +263,14 @@ export function instantiateScene(schedule,opts={}){
   const triggeredInsts=[]
   const socketCache=new Map()
   const dynamicLights=[]
-  const postState={whiteout:0,bloomSpike:0,exposureBoost:1}
+  const postState={whiteout:0,bloomSpike:0,exposureBoost:1,impactInk:0,fadeBlack:0,rush:0,impact:0}
   let curT=0
 
   // Helper so blocks (e.g. blk-ribbon-slash) can query live or historical actor sockets deterministically
   const resolveAnchorPoint=(ref,tSample=curT)=>{
     if(!ref||typeof ref!=='string')return null
     const [actorName,socketName]=ref.split('.')
+    if(actorName==='stage')return stageCtrl?.getAnchor?.(socketName,tSample)??[0,1.2,0]
     const rig=rigActors.get(actorName)
     if(rig)return rig.sampleSocket?rig.sampleSocket(socketName,tSample):rig.getSocket?.(socketName)??null
     const ai=actorInsts.find(x=>x.spec.as===actorName)
@@ -327,15 +352,28 @@ export function instantiateScene(schedule,opts={}){
     triggeredInsts.push({...ls,node,comp})
   }
 
+  const mergeCompPost=pf=>{
+    if(!pf)return
+    postState.whiteout=Math.max(postState.whiteout,pf.whiteout??0)
+    postState.bloomSpike=Math.max(postState.bloomSpike,pf.bloomSpike??0)
+    if(pf.exposureBoost&&pf.exposureBoost!==1)postState.exposureBoost=pf.exposureBoost
+    postState.impactInk=Math.max(postState.impactInk,pf.impactInk??0)
+    postState.fadeBlack=Math.max(postState.fadeBlack,pf.fadeBlack??0)
+    postState.rush=Math.max(postState.rush,pf.rush??0)
+    postState.impact=Math.max(postState.impact,pf.impact??0)
+  }
+
   function update(tDisplay,wind=[0,0]){
     curT=Math.max(0,tDisplay)
     const tSim=schedule.displayToSim(curT)
     const p=clamp(curT/Math.max(1e-5,schedule.duration),0,1)
     dynamicLights.length=0
     postState.whiteout=0;postState.bloomSpike=0;postState.exposureBoost=1
+    postState.impactInk=0;postState.fadeBlack=0;postState.rush=0;postState.impact=0
 
     // 1. Update stage (pillar fracture, floor cracks, chandelier)
     stageCtrl?.update?.(tSim,schedule.outcome,schedule.events)
+    for(const l of stageCtrl?.getLights?.()??[])dynamicLights.push(l)
 
     // 2. Update procedural actors first so sockets are live for attached blocks
     for(const rig of rigActors.values())rig.update?.(tSim,schedule.duration)
@@ -355,11 +393,7 @@ export function instantiateScene(schedule,opts={}){
       const localSec=(spec.doc?.loop?winNorm%1:clamp(winNorm,0,1))*comp.duration
       comp.update(localSec,wind,{anchorRef:spec.anchor,tScene:tSim,outcome:schedule.outcome,schedule})
       for(const l of comp.getLights?.()??[])dynamicLights.push(l)
-      const pf=comp.getPostFx?.()
-      if(pf){
-        postState.whiteout=Math.max(postState.whiteout,pf.whiteout??0)
-        postState.bloomSpike=Math.max(postState.bloomSpike,pf.bloomSpike??0)
-      }
+      mergeCompPost(comp.getPostFx?.())
     }
 
     // 4. Update volley spawns deterministically along Bezier flight curves
@@ -377,6 +411,7 @@ export function instantiateScene(schedule,opts={}){
       const localSec=clamp((tInWin-pt.delay)/Math.max(1e-5,pt.hit-pt.delay+0.35),0,1)*comp.duration
       comp.update(localSec,wind,{tScene:tSim})
       for(const l of comp.getLights?.()??[])dynamicLights.push(l)
+      mergeCompPost(comp.getPostFx?.())
     }
 
     // 5. Update link-triggered effects (e.g. barrier.break shatter & sparks)
@@ -387,34 +422,115 @@ export function instantiateScene(schedule,opts={}){
       if(!active)continue
       tr.comp.update(age,wind,{tScene:tSim})
       for(const l of tr.comp.getLights?.()??[])dynamicLights.push(l)
+      mergeCompPost(tr.comp.getPostFx?.())
     }
 
     // 6. Scene postFx keyframes
     for(const pf of schedule.postFx){
       if(p>=pf.at[0]&&p<=pf.at[1]){
-        const u=(p-pf.at[0])/Math.max(1e-5,pf.at[1]-pf.at[0])
-        const env=Math.sin(Math.PI*clamp(u,0,1))
+        const u=clamp((p-pf.at[0])/Math.max(1e-5,pf.at[1]-pf.at[0]),0,1)
+        const env=Math.sin(Math.PI*u)
+        const fadeEnv=pf.at[1]>=0.99?smooth01(clamp(u*2.2,0,1)):env
         if(pf.whiteout!=null)postState.whiteout=Math.max(postState.whiteout,pf.whiteout*env)
         if(pf.bloomSpike!=null)postState.bloomSpike=Math.max(postState.bloomSpike,pf.bloomSpike*env)
         if(pf.exposure!=null)postState.exposureBoost=1+(pf.exposure-1)*env
+        if(pf.impactInk!=null)postState.impactInk=Math.max(postState.impactInk,pf.impactInk*env)
+        if(pf.fadeBlack!=null)postState.fadeBlack=Math.max(postState.fadeBlack,pf.fadeBlack*fadeEnv)
+        if(pf.rush!=null)postState.rush=Math.max(postState.rush,pf.rush*env)
+        if(pf.impact!=null)postState.impact=Math.max(postState.impact,pf.impact*env)
       }
     }
+  }
+
+  function resolveShotAim(targetSpec,tQ,smoothWindow,aimOffset){
+    let res
+    if(typeof targetSpec==='string'){
+      if(smoothWindow>0){
+        let ax=0,ay=0,az=0
+        for(let i=0;i<7;i++){
+          const ts=Math.max(0,tQ-smoothWindow*(1-i/6))
+          const pt=resolveAnchorPoint(targetSpec,schedule.displayToSim(ts))??[0,1.4,0]
+          const w=GAUSS_7[i]
+          ax+=pt[0]*w;ay+=pt[1]*w;az+=pt[2]*w
+        }
+        res=[ax,ay,az]
+      }else{
+        res=(resolveAnchorPoint(targetSpec,schedule.displayToSim(tQ))??[0,1.4,0]).slice()
+      }
+    }else if(Array.isArray(targetSpec)){
+      res=targetSpec.slice()
+    }else{
+      res=[0,1.4,0]
+    }
+    if(aimOffset){res[0]+=aimOffset[0];res[1]+=aimOffset[1];res[2]+=aimOffset[2]}
+    return res
+  }
+
+  function evalShotPose(shot,p,tSample){
+    const u=clamp((p-shot.at[0])/Math.max(1e-5,shot.at[1]-shot.at[0]),0,1)
+    const e=easeOf(shot.ease||'smoother',u)
+    const smoothWin=shot.aimSmooth??0
+    const aimA=resolveShotAim(shot.aim,tSample,smoothWin,shot.aimOffset)
+    const aim=shot.aimTo?vecLerp(aimA,resolveShotAim(shot.aimTo,tSample,smoothWin,shot.aimOffset),e):aimA
+    let eye
+    if(shot.path?.length>=2){
+      eye=catmullPoint(shot.path,e)
+    }else if(shot.orbit){
+      const [d0,d1,rad,elevOff=0]=shot.orbit
+      const ang=(d0+(d1-d0)*e)*Math.PI/180
+      const y0=shot.eye?.[1]??(aim[1]+1.2)
+      const y1=shot.eyeTo?.[1]??(y0+elevOff)
+      eye=[aim[0]+Math.sin(ang)*rad,y0+(y1-y0)*e,aim[2]+Math.cos(ang)*rad]
+    }else if(shot.eyeTo){
+      eye=vecLerp(shot.eye,shot.eyeTo,e)
+    }else if(shot.dolly){
+      eye=[shot.eye[0]+shot.dolly[0]*e,shot.eye[1]+shot.dolly[1]*e,shot.eye[2]+shot.dolly[2]*e]
+    }else{
+      eye=shot.eye.slice()
+    }
+    const baseFov=shot.fov??38
+    const fov=shot.fovTo!=null?baseFov+(shot.fovTo-baseFov)*e:baseFov
+    const baseRoll=shot.roll??0
+    const roll=shot.rollTo!=null?baseRoll+(shot.rollTo-baseRoll)*e:baseRoll
+    return {eye,aim,fov,roll,u,e}
   }
 
   function getCamera(tDisplay=curT){
     if(!schedule.shots.length)return null
     const p=clamp(tDisplay/Math.max(1e-5,schedule.duration),0,1)
-    const shot=schedule.shots.find(s=>p>=s.at[0]&&p<=s.at[1])??schedule.shots[0]
-    const u=clamp((p-shot.at[0])/Math.max(1e-5,shot.at[1]-shot.at[0]),0,1)
-    const smooth=u*u*(3-2*u)
-    const eye=shot.dolly?[shot.eye[0]+shot.dolly[0]*smooth,shot.eye[1]+shot.dolly[1]*smooth,shot.eye[2]+shot.dolly[2]*smooth]:shot.eye.slice()
-    const aim=typeof shot.aim==='string'?(resolveAnchorPoint(shot.aim,curT)??[0,1.4,0]):shot.aim.slice()
+    let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]&&p<=s.at[1])
+    if(shotIdx<0)shotIdx=0
+    const shot=schedule.shots[shotIdx]
+    const prevShot=shotIdx>0?schedule.shots[shotIdx-1]:null
+    let pose=evalShotPose(shot,p,tDisplay)
+    if(shot.blendIn>0&&pose.u<shot.blendIn&&prevShot){
+      const prevEnd=evalShotPose(prevShot,prevShot.at[1],prevShot.at[1]*schedule.duration)
+      const b=easeOf('smoother',pose.u/shot.blendIn)
+      pose={
+        ...pose,
+        eye:vecLerp(prevEnd.eye,pose.eye,b),
+        aim:vecLerp(prevEnd.aim,pose.aim,b),
+        fov:prevEnd.fov+(pose.fov-prevEnd.fov)*b,
+        roll:prevEnd.roll+(pose.roll-prevEnd.roll)*b
+      }
+    }
+    const eye=pose.eye.slice()
+    let roll=pose.roll
+    const drift=shot.drift??0
+    if(drift>0){
+      eye[0]+=Math.sin(tDisplay*1.15)*0.045*drift
+      eye[1]+=Math.cos(tDisplay*0.87)*0.032*drift
+      eye[2]+=Math.sin(tDisplay*0.63+1.1)*0.025*drift
+    }
     const shake=shot.shake??0
     if(shake>0){
-      eye[0]+=Math.sin(curT*47.3)*shake*0.09
-      eye[1]+=Math.cos(curT*53.1)*shake*0.07
+      const amp=shake*Math.exp(-pose.u*(shot.shakeDecay??2.2))
+      eye[0]+=(Math.sin(tDisplay*47.3)*0.6+Math.sin(tDisplay*29.7)*0.4)*amp*0.09
+      eye[1]+=(Math.cos(tDisplay*53.1)*0.6+Math.cos(tDisplay*33.4)*0.4)*amp*0.07
+      eye[2]+=(Math.sin(tDisplay*41.9+0.8)*0.5+Math.cos(tDisplay*23.1)*0.5)*amp*0.04
+      roll+=Math.sin(tDisplay*37.9)*amp*1.4
     }
-    return {eye,aim,fov:shot.fov??38,shot}
+    return {eye,aim:pose.aim,fov:pose.fov,roll,shot}
   }
 
   update(0)

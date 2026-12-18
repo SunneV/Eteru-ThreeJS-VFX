@@ -24,6 +24,7 @@ import {cameraPanel,cadencePicker,shots,rates} from './camera.js'
 import {art} from './art.js'
 import {icon,compass,engraving,socialBadge} from './icons.js'
 import {byId,categories,categoryKeyOf,effects,durationFor,idOfKey,packKeyOf,timeMarks} from '../catalog/collection.js'
+import {buildSoloPartDocument} from '../catalog/breakdown.js'
 import {slug} from '../core/slug.js'
 import {toDoc} from '../core/document/adapter.js'
 import {validate as validateDocument} from '../core/document/validate.js'
@@ -37,15 +38,17 @@ import {looks,applyLook,lookKeys,styleOptions,normalizeLooks} from './profiles.j
 import {cards,nextID,variations} from '../catalog/groups.js'
 import {registerSections,section,specific} from './inspector.js'
 import {createStage,registerSceneProviders} from '../engine/scene.js'
-import {createActor,actorSolver} from '../actors/index.js'
+import {createActor,actorSolver,planActorBinding} from '../actors/index.js'
 import {createStage as createStagePreset} from '../stage/index.js'
 import {createCookingVfx} from '../engine/cookingVfx.js'
 import {createDebugGizmos} from '../engine/debugGizmos.js'
+import {SCENES,SCENE_BY_ID} from '../catalog/scenes.js'
+import {renderSceneCatalogHtml} from './sceneCatalog.js'
 import {createNodeGraphDrawer} from './nodeGraph.js'
 import {createSequencer} from './sequencer.js'
 import {createDebugDrawer} from './debug.js'
 import {createLiveBridge,decodeDocHash,encodeDocHash} from './liveBridge.js'
-registerSceneProviders({createActor,createStage:createStagePreset,actorSolver})
+registerSceneProviders({createActor,createStage:createStagePreset,actorSolver,planActorBinding})
 import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
 import {saveProject,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
@@ -132,7 +135,7 @@ function toast(message){
 }
 const cookingVfx=createCookingVfx()
 const debugGizmos=createDebugGizmos()
-let nodeGraph,debugDrawer,liveBridge,previewActorMode='off'
+let nodeGraph,debugDrawer,liveBridge,previewActorMode='off',soloContext=null
 const sequencer=createSequencer({
   onSeek:at=>jumpTo(at),
   onMutateDoc:next=>openDocument(next),
@@ -211,15 +214,16 @@ function renderHud(){
     '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
       '<div class="proGroup"><label class="proLabel" for="actorPreview">Actor</label>'+
       '<select id="actorPreview" aria-label="Preview actor">'+
-        '<option value="off">Off</option><option value="swordsman">Swordsman</option><option value="mage">Mage</option><option value="duel">Duel</option>'+
+        '<option value="off">Off</option><option value="auto">Auto (Bind)</option><option value="swordsman">Swordsman</option><option value="mage">Mage</option><option value="guard">Guard</option>'+
       '</select></div>'+split+
-      btn('demos',icon('layers')+'<span>Scenes &amp; Demos</span>','Built-in scenes, compositions & share links','','id="btnDemos"')+split+
+      btn('scenes',icon('layers')+'<span>Scenes</span>','Dedicated Scene Catalog (Shift+S)','','id="btnDemos"')+split+
       btn('drawer:nodes','<span>Nodes</span><kbd>N</kbd>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
       btn('nleMode','<span>NLE</span><kbd>T</kbd>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
       btn('drawer:debug','<span>Debug</span><kbd>D</kbd>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
       btn('liveToggle','<i class="liveDotMini"></i><span>Live</span>','Live MCP Sync (Shift+L)','','id="btnLive" aria-pressed="false"')+
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
+    '<div class="paper bar" id="soloBanner" hidden></div>'+
     '<div class="paper bar cameraBar"><div id="viewSwitch" role="group" aria-label="Camera mode"></div>'+split+
     ib('out','minus','Zoom out (−)','')+ib('resetView','focus','Reset camera (0)','')+ib('in','plus','Zoom in (+)','')+'</div>'+
     timeline.template()+
@@ -256,6 +260,15 @@ function syncStudioBar(){
 function syncHud(light=false){
   if(!light){
     const s=state,on=fav.has(s.id)
+    const sb=$('#soloBanner')
+    if(sb){
+      sb.hidden=!soloContext
+      if(soloContext){
+        sb.innerHTML='<span class="soloTag">Solo Part</span><span class="soloName" title="'+esc(soloContext.partLabel)+'">'+esc(soloContext.partLabel)+'</span>'+
+          btn('soloBack',icon('left')+'<span>Back to #'+soloContext.parentId+'</span>','Return to full preset','seg')+
+          btn('soloGraph','⑂ Graph','Return to Component Graph','seg')
+      }else sb.innerHTML=''
+    }
     const group=$('#viewSwitch')
     if(group.dataset.key!==s.viewMode){
       group.dataset.key=s.viewMode
@@ -341,7 +354,8 @@ async function openDocument(doc,{localLibrary}={}){
       if(d)return d
     }
     const ext=m[1]==='scene:'?'.scene.json':'.composition.json'
-    const res=await fetch('./examples/'+m[2]+ext)
+    const folder=m[1]==='scene:'?'scenes':'examples'
+    const res=await fetch('./'+folder+'/'+m[2]+ext)
     return res.ok?res.json():null
   }
   const resolved=await resolveDocument(doc,loadRef,{look:state.style})
@@ -379,6 +393,7 @@ function applySelected(id,keepVariant=false,fromRail=false){
       if(key in next&&key in state&&(key!=='repeat'||state.loop===next.loop))next[key]=state[key]
     }
   }
+  soloContext=null
   closeModal()
   t=0;isPlaying=true
   recent=[id,...recent.filter(n=>n!==id)].slice(0,40);persist('eteru-threejs-vfx-recent',recent)
@@ -644,7 +659,7 @@ function help(){
   const shortcutGroups=[
     ['Playback & Timeline',[['Space','Play / pause'],['R','Replay from start'],[', / .','Step frame'],['I / O','Set A–B points'],['P','Loop phase or range'],['T','Show / hide tracks'],['Drag divider','Retime effect phases']]],
     ['Library & Navigation',[['K','Effect library'],['J','JavaScript catalog'],['G','3D stills gallery'],['L','Random effect'],['←  →','Previous / next effect']]],
-    ['Studio Pro & Camera',[['N','Node Graph Inspector'],['D','Live Debugger & Gizmos'],['Shift+L','Live MCP Sync'],['0 / C','Reset camera / View'],['M','Preview sound']]],
+    ['Studio Pro & Camera',[['Shift+S','Scene Catalog'],['N','Node Graph Inspector'],['D','Live Debugger & Gizmos'],['Shift+L','Live MCP Sync'],['0 / C','Reset camera / View'],['M','Preview sound']]],
     ['Workspace',[['Ctrl Z / Y','Undo / Redo'],['H','Hide / show HUD'],['F','Fullscreen'],['?','About & shortcuts'],['Drag header','Move panel'],['Double-click header','Reset panel position']]]
   ]
   showModal('help','About & Shortcuts','book',
@@ -748,31 +763,9 @@ async function fullscreen(){
   }catch{toast('Fullscreen mode is unavailable in this view.')}
 }
 document.addEventListener('fullscreenchange',()=>$('#full').innerHTML=icon(document.fullscreenElement?'exit':'full'))
-const DEMO_DOCS=[
-  ['fireball.composition.json','Fireball · Composition'],
-  ['volley-vs-barrier-protect.scene.json','Volley vs Barrier · Protect'],
-  ['volley-vs-barrier-break.scene.json','Volley vs Barrier · Break'],
-  ['fireball-reuse.scene.json','Arcane Meteor Reuse · Scene'],
-  ['swordsman-fire-slash.scene.json','Swordsman Fire Slash · Scene'],
-  ['dungeon-mage-duel.scene.json','Dungeon Mage Duel · Scene'],
-  ['aurora-weave.composition.json','Aurora Weave · Composition'],
-  ['astral-bloom.composition.json','Astral Bloom · Composition'],
-  ['solar-vortex.scene.json','Solar Vortex · Lensing Scene'],
-  ['pulse-relay.scene.json','Pulse Relay · Cascade Scene']
-]
-function showDemos(){
-  if(pop==='demos'){closePop();return}
-  pop='demos'
-  menu.innerHTML='<div class="menu paper demosMenu">'+
-    '<div class="demoSection">Scenes &amp; Compositions</div>'+
-    DEMO_DOCS.map(([file,label])=>btn('loadDemo:'+file,'<span>'+esc(label)+'</span><small>examples/</small>',label,'flat')).join('')+
-    '<div class="divider"></div>'+
-    btn('shareDoc',icon('copy')+'<span>Copy #doc= Share URL</span><small>hash</small>','Copy shareable #doc= URL','flat')+
-    btn('livePop',icon('pulse')+'<span>Live MCP Controls &amp; Test</span><small>SSE</small>','Open Live MCP popover','flat')+
-  '</div>'
-  const el=menu.firstElementChild,rect=$('#btnDemos').getBoundingClientRect()
-  el.style.left=Math.min(window.innerWidth-el.offsetWidth-12,Math.max(12,rect.x+rect.width/2-el.offsetWidth/2))+'px'
-  el.style.top=Math.max(7,rect.bottom+8)+'px'
+function openSceneCatalog(){
+  closePop()
+  showModal('scenes','Scene Catalog','layers',renderSceneCatalogHtml())
 }
 function shareCurrentDoc(){
   const doc=currentDoc?.raw??toDoc(state,{key:packKeyOf(byId.get(state.id))+':'+slug(state.short)})
@@ -787,19 +780,65 @@ function shareCurrentDoc(){
     toast('Updated URL #doc= hash')
   }
 }
-async function loadDemoFile(file){
+async function inspectSoloPart(presetId,partId){
+  const rec=byId.get(Number(presetId))
+  if(!rec)return
+  const built=buildSoloPartDocument(rec,partId)
+  if(!built)return
+  if(built.mode==='preset-layer'){
+    const needed=[rec.kind,...(rec.mods||[]),'classic']
+    if(!areKindsLoaded(needed))await ensureKinds(needed)
+    soloContext={parentId:rec.id,parentTitle:names(rec)[0],partId,partLabel:built.label}
+    currentDoc=null
+    timeline.clear()
+    const next={...defaultState(rec.id)}
+    sceneParams.forEach(k=>next[k]=state[k])
+    next.main=built.main
+    next.mods=[...built.mods]
+    closeModal();t=0;isPlaying=true
+    edit(next);stage.invalidate()
+    debugGizmos.setDocument(null,null,state)
+    sequencer.setData({doc:null,schedule:null,state,duration:lengthOf()})
+    nodeGraph.refresh();debugDrawer.refresh();syncHud()
+    toast('Solo component: '+built.label)
+    return
+  }
+  soloContext={parentId:rec.id,parentTitle:names(rec)[0],partId,partLabel:built.label}
+  closeModal()
+  await openDocument(built.doc)
+  toast('Solo component: '+built.label)
+}
+async function playCatalogScene(sceneId,startSec=0,toolAction=null){
+  const entry=SCENE_BY_ID[sceneId]??SCENES[0]
+  if(!entry)return
   try{
-    const res=await fetch('./examples/'+file,{cache:'no-store'})
-    if(!res.ok)throw Error('HTTP '+res.status)
-    const doc=await res.json()
-    if(await openDocument(doc))toast('Loaded '+(doc.name||file))
-  }catch{
-    toast('Demo '+file+' is not available in this checkout.')
+    soloContext=null
+    closeModal()
+    const alreadyOpen=currentDoc?.resolved?.level==='scene'&&currentDoc.raw?.name===entry.name
+    if(!alreadyOpen){
+      const res=await fetch('./'+entry.file,{cache:'no-store'})
+      if(!res.ok)throw Error('HTTP '+res.status)
+      const doc=await res.json()
+      await openDocument(doc)
+    }
+    const seekAt=Number(startSec)||0
+    if(seekAt>0){
+      t=Math.min(lengthOf()-.000015,seekAt)
+      stage.invalidate();syncHud()
+    }
+    isPlaying=true;now=0
+    if(toolAction==='nodes'){nodeGraph.setOpen(true);debugDrawer.setOpen(false)}
+    if(toolAction==='nle'){timeline.setNle(true)}
+    syncStudioBar()
+    toast(seekAt>0?`${entry.name} @ ${seekAt.toFixed(1)}s`:`Loaded ${entry.name}`)
+  }catch(err){
+    toast('Could not load scene '+entry.name+': '+(err?.message||'error'))
   }
 }
 function handle(action){
   if(working)return
-  const [a,k,v]=action.split(':')
+  const parts=action.split(':')
+  const a=parts[0],k=parts[1],v=parts.slice(2).join(':'),rest=parts.slice(1).join(':')
   if(pop&&!['speed','quality','phases','frameBack','frameNext','demos'].includes(a))closePop()
   if(state.shieldMode==='still'&&(a==='toggle'||a==='restart')){
     t=0;isPlaying=true
@@ -809,10 +848,11 @@ function handle(action){
   switch(a){
     case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'nleMode':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
       timeline.action(a);stage.invalidate();syncStudioBar();break
-    case 'demos':showDemos();break
-    case 'loadDemo':closePop();loadDemoFile(k);break
-    case 'shareDoc':closePop();shareCurrentDoc();break
-    case 'livePop':closePop();liveBridge.openPopover(true);break
+    case 'scenes':case 'demos':openSceneCatalog();break
+    case 'playScene':playCatalogScene(k,Number(v||0));break
+    case 'sceneTool':playCatalogScene(k,0,v);break
+    case 'shareDoc':closeModal();closePop();shareCurrentDoc();break
+    case 'livePop':closeModal();closePop();liveBridge.openPopover(true);break
     case 'liveToggle':{
       const on=liveBridge.toggle()
       syncStudioBar()
@@ -879,7 +919,13 @@ function handle(action){
       jumpTo(displayedCue(state,event.at,rate)*lengthOf()+.00001);break
     }
     case 'random':selectEffect(nextID(state.id,1+Math.floor(Math.random()*(cards.length-1))));break
-    case 'browse':case 'life':case 'series':case 'clearFilters':case 'filters':library.action(a,k);break
+    case 'browse':case 'life':case 'series':case 'clearFilters':case 'filters':
+    case 'libView':case 'libExpandFam':case 'libExpandPart':case 'libExpandVars':case 'libFocus':case 'libMore':
+      library.action(a,k,v,rest);break
+    case 'openGraph':library.openGraphFor(k);break
+    case 'inspectPart':inspectSoloPart(k,v);break
+    case 'soloBack':{const pid=soloContext?.parentId;soloContext=null;if(pid)selectEffect(pid);else syncHud();break}
+    case 'soloGraph':{const pid=soloContext?.parentId;if(pid)library.openGraphFor(pid);break}
     case 'phases':showPhases();break
     case 'frameNext':case 'frameBack':jumpTo(positionInCycle()+(a==='frameNext'?1:-1)*frameStep());break
     case 'jump':{
@@ -949,6 +995,8 @@ function handle(action){
 }
 document.addEventListener('click',e=>{
   if(e.target===curtain){closeModal();return}
+  const expandGraph=e.target.closest?.('[data-expand-graph]')
+  if(expandGraph){handle('openGraph:'+expandGraph.dataset.expandGraph);return}
   const action=e.target.closest('[data-act]')?.dataset.act
   if(action)handle(action)
   else if(!menu.contains(e.target))closePop()
@@ -1069,6 +1117,7 @@ document.addEventListener('keydown',e=>{
   }
   if(e.altKey)return
   if(e.shiftKey&&key==='l'){e.preventDefault();handle('liveToggle');return}
+  if(e.shiftKey&&key==='s'){e.preventDefault();handle('scenes');return}
   if(key===','||key==='.'){e.preventDefault();jumpTo(positionInCycle()+(key==='.'?1:-1)*frameStep());return}
   if(key==='arrowleft'||key==='arrowright'){
     e.preventDefault();const step=key==='arrowleft'?-1:1;if(!rail.step(step))selectEffect(nextID(state.id,step));return
@@ -1163,8 +1212,12 @@ try{
   }else if(hashDoc?.format==='eteru-threejs-vfx-v1'&&hashDoc.settings){
     try{const next=parseState(hashDoc.settings);ensureKinds([next.kind,...(next.mods||[]),'classic']).then(()=>edit(next)).catch(()=>{})}catch{}
   }
-  const urlScene=new URLSearchParams(typeof location==='undefined'?'':location.search).get('sceneDoc')
-  if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
+  const qParams=new URLSearchParams(typeof location==='undefined'?'':location.search)
+  const urlSceneId=qParams.get('scene')
+  const urlScene=qParams.get('sceneDoc')
+  const urlT=Number(qParams.get('t'))
+  if(urlSceneId&&SCENE_BY_ID[urlSceneId])playCatalogScene(urlSceneId,Number.isFinite(urlT)?urlT:0)
+  else if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 }catch(err){fail(err)}

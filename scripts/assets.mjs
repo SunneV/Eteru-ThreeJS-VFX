@@ -10,7 +10,7 @@ export const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
 if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in package.json')
 export const release='Eteru-ThreeJS-VFX-'+pkg.version
-const directories=['src','styles','assets','docs','examples','vendor','scripts','tests','mcp']
+const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const vendorNotices=['three','bree-serif','nunito'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices]
@@ -25,7 +25,7 @@ export const publicPath=name=>baseFiles.includes(name)||directories.some(dir=>na
 async function collect(directory){
   // An extracted ZIP has no entries for empty optional folders.
   const entries=await readdir(path.join(root,directory),{withFileTypes:true}).catch(error=>{
-    if(error.code==='ENOENT'&&['docs','examples','tests'].includes(directory))return []
+    if(error.code==='ENOENT'&&['docs','examples','scenes','tests'].includes(directory))return []
     throw error
   })
   const paths=[]

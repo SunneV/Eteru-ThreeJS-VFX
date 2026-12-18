@@ -9,14 +9,15 @@ const HEX_GLSL=`
     p = abs(p);
     return max(dot(p, normalize(vec2(1.0, 1.7320508))), p.x);
   }
-  float hexEdge(vec2 uv){
+  vec3 hexCell(vec2 uv){
     vec2 r = vec2(1.0, 1.7320508);
     vec2 h = r * 0.5;
     vec2 a = mod(uv, r) - h;
     vec2 b = mod(uv - h, r) - h;
     vec2 gv = dot(a, a) < dot(b, b) ? a : b;
     float d = 0.5 - hexDist(gv);
-    return 1.0 - smoothstep(0.02, 0.09, d);
+    vec2 id = uv - gv;
+    return vec3(d, id);
   }
 `
 
@@ -28,10 +29,15 @@ defineBlock({
     const T=ctx.T
     const segX=Math.max(12,Math.round(32*ctx.lodFactor))
     const segY=Math.max(6,Math.round(16*ctx.lodFactor))
-    const isWall=params.shape==='wall'
-    const geo=isWall
-      ?new T.CylinderGeometry(1,1,1.35,segX,4,true,-Math.PI*0.44,Math.PI*0.88).translate(0,0.68,0)
-      :new T.SphereGeometry(1,segX,segY,0,Math.PI*2,0,Math.PI*0.58)
+    const shape=params.shape||'dome'
+    let geo
+    if(shape==='wall'){
+      geo=new T.CylinderGeometry(1,1,1.35,segX,4,true,-Math.PI*0.44,Math.PI*0.88).translate(0,0.68,0)
+    }else if(shape==='prism'){
+      geo=new T.CylinderGeometry(1,1,1.55,6,4,false).translate(0,0.775,0)
+    }else{
+      geo=new T.SphereGeometry(1,segX,segY,0,Math.PI*2,0,Math.PI*0.58)
+    }
     const uniforms={
       ...paletteUniforms(ctx),
       uRadius:{value:params.radius},
@@ -41,6 +47,10 @@ defineBlock({
       uHex:{value:params.hexScale}
     }
     uniforms.uIntensity.value=params.intensity
+
+    const holder=new T.Group()
+    holder.rotation.y=(params.yaw??0)*DEG
+    tracker.add(holder)
 
     const mat=makeBlockMaterial(ctx,{
       uniforms,
@@ -72,19 +82,27 @@ defineBlock({
         ${PALETTE_COLOR_FRAG}
         void main(){
           float fres = pow(1.0 - abs(dot(normalize(vNorm), normalize(vView))), 2.1);
-          float hex = hexEdge(vUv * vec2(uHex * 2.0, uHex));
+          vec3 hc = hexCell(vUv * vec2(uHex * 2.0, uHex));
+          float hexLine = 1.0 - smoothstep(0.012, 0.055, hc.x);
+          float innerBevel = exp(-pow((hc.x - 0.07) * 28.0, 2.0)) * 0.45;
+          float facetSeed = hash(hc.yz + uSeed);
+          float shimmer = pow(0.5 + 0.5 * sin(uTime * 3.8 + facetSeed * 18.0 + fres * 4.0), 3.0) * 0.36;
           float impactDist = length(vLocal - vec3(0.0, 0.55, 0.78));
-          float wave = exp(-pow((impactDist - fract(uTime * 1.4) * 1.8) * 7.0, 2.0)) * uStress;
-          float crackNoise = fbm(vUv * 12.0 + uSeed);
-          float crack = smoothstep(0.68 - 0.28 * uStress, 0.74 - 0.28 * uStress, crackNoise) * uStress;
+          float wave = exp(-pow((impactDist - fract(uTime * 1.4) * 1.8) * 7.5, 2.0)) * uStress;
+          float crackNoise = fbm(vUv * 14.0 + uSeed);
+          float crackEdge = smoothstep(0.64 - 0.30 * uStress, 0.70 - 0.30 * uStress, crackNoise) * uStress;
+          float crackCore = smoothstep(0.70 - 0.30 * uStress, 0.74 - 0.30 * uStress, crackNoise) * uStress;
           float breachFade = uBreach > 0.5 ? 1.0 - smoothstep(uBreachAt, uBreachAt + 0.28, uPhase) : 1.0;
-          float shell = 0.16 + 0.65 * fres + 0.6 * hex + 0.85 * wave + 0.9 * crack;
-          vec3 col = rampPalette(sat(fres * 0.55 + hex * 0.4 + wave * 0.6 + crack * 0.4), uShadow, uMid, uHigh);
+          float lattice = hexLine * 0.92 + innerBevel * 0.36;
+          float shell = 0.018 + 0.18 * fres + lattice * 0.82 + shimmer * 0.16 + 0.36 * wave + 0.58 * crackEdge;
+          vec3 col = rampPalette(sat(fres * 0.42 + lattice * 0.52 + shimmer * 0.28 + wave * 0.45 + crackEdge * 0.42), uShadow, uMid, uHigh);
+          col += vec3(1.0, 0.95, 0.80) * (hexLine * 0.18 + crackCore * 0.38);
           gl_FragColor = vec4(col * uIntensity, sat(shell * breachFade * uEnv));
         }
       `
     })
-    tracker.mesh('hex-barrier',geo,mat,4)
+    const barrierMesh=tracker.mesh('hex-barrier',geo,mat,4,holder)
+    if(shape==='prism')barrierMesh.rotation.z=0.06
 
     // Floor contact anchor ring
     const ringGeo=new T.PlaneGeometry(2,2).rotateX(-Math.PI*0.5)
@@ -114,7 +132,7 @@ defineBlock({
         }
       `
     })
-    tracker.mesh('hex-barrier-ring',ringGeo,ringMat,3)
+    tracker.mesh('hex-barrier-ring',ringGeo,ringMat,3,holder)
 
     return {
       update(t){
@@ -142,7 +160,7 @@ defineBlock({
     uniforms.uIntensity.value=params.intensity
 
     const holder=new T.Group()
-    holder.rotation.x=params.tiltX*DEG
+    holder.rotation.set((params.tiltX??0)*DEG,(params.tiltY??0)*DEG,(params.tiltZ??0)*DEG,'YXZ')
     tracker.add(holder)
 
     const quadGeo=new T.PlaneGeometry(2,2).rotateX(-Math.PI*0.5)
@@ -176,15 +194,18 @@ defineBlock({
             float r = length(p);
             if(r > 1.0) discard;
             float a = atan(p.y, p.x);
-            float outerRing = exp(-pow((r - 0.92) * 24.0, 2.0)) + exp(-pow((r - 0.80) * 26.0, 2.0)) * 0.85;
-            float innerRing = exp(-pow((r - 0.58) * 24.0, 2.0)) + exp(-pow((r - 0.34) * 26.0, 2.0)) * 0.7;
-            float ticks = smoothstep(0.45, 0.92, cos(a * uGlyphs * 2.0)) * smoothstep(0.80, 0.85, r) * (1.0 - smoothstep(0.88, 0.92, r));
-            float glyphBand = smoothstep(0.15, 0.85, sin(a * uGlyphs) * cos(r * 42.0)) * smoothstep(0.60, 0.66, r) * (1.0 - smoothstep(0.76, 0.80, r));
+            float outerBorder = exp(-pow((r - 0.95) * 32.0, 2.0)) + exp(-pow((r - 0.90) * 34.0, 2.0)) * 0.9;
+            float outerRing = outerBorder + exp(-pow((r - 0.79) * 26.0, 2.0)) * 0.85;
+            float innerRing = exp(-pow((r - 0.58) * 26.0, 2.0)) + exp(-pow((r - 0.44) * 28.0, 2.0)) * 0.75 + exp(-pow((r - 0.30) * 28.0, 2.0)) * 0.65;
+            float fineTicks = smoothstep(0.55, 0.95, cos(a * uGlyphs * 4.0)) * smoothstep(0.89, 0.91, r) * (1.0 - smoothstep(0.94, 0.96, r));
+            float ticks = smoothstep(0.45, 0.92, cos(a * uGlyphs * 2.0)) * smoothstep(0.79, 0.83, r) * (1.0 - smoothstep(0.87, 0.90, r));
+            float glyphBand = smoothstep(0.15, 0.85, sin(a * uGlyphs) * cos(r * 46.0)) * smoothstep(0.60, 0.65, r) * (1.0 - smoothstep(0.75, 0.79, r));
+            float calligraphy = smoothstep(0.35, 0.9, sin(a * uGlyphs * 1.5 + sin(r * 30.0))) * smoothstep(0.45, 0.49, r) * (1.0 - smoothstep(0.55, 0.58, r));
             float polyR = 0.56 / max(0.35, cos(mod(a, 6.2831853 / ${starN.toFixed(1)}) - 3.14159265 / ${starN.toFixed(1)}));
-            float poly = exp(-abs(r - polyR * 0.82) * 32.0) * step(r, 0.60);
-            float glow = exp(-pow((r - 0.86) * 6.0, 2.0)) * 0.28;
-            float alpha = sat((outerRing + innerRing + ticks + glyphBand + poly + glow) * uEnv);
-            vec3 col = rampPalette(sat(outerRing * 0.7 + glyphBand * 0.4 + poly * 0.5), uShadow, uMid, uHigh);
+            float poly = exp(-abs(r - polyR * 0.82) * 34.0) * step(r, 0.60);
+            float glow = exp(-pow((r - 0.86) * 8.0, 2.0)) * 0.07;
+            float alpha = sat((outerRing * 0.82 + innerRing * 0.72 + fineTicks * 0.82 + ticks * 0.78 + glyphBand * 0.68 + calligraphy * 0.68 + poly * 0.82 + glow) * uEnv);
+            vec3 col = rampPalette(sat(outerRing * 0.62 + glyphBand * 0.4 + calligraphy * 0.48 + poly * 0.5), uShadow, uMid, uHigh);
             gl_FragColor = vec4(col * uIntensity, alpha);
           }
         `
