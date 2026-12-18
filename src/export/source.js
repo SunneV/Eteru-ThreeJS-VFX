@@ -8,6 +8,7 @@ async function asset(name){
 export async function sourceArchive(){
   return new Uint8Array(await (await asset('source.zip')).arrayBuffer())
 }
-export async function moduleTemplate(){
-  return (await asset('effect.mjs')).text()
+export async function moduleTemplate(kinds){
+  const q=Array.isArray(kinds)&&kinds.length?'?kinds='+encodeURIComponent([...new Set(kinds)].sort().join(',')):''
+  return (await asset('effect.mjs'+q)).text()
 }

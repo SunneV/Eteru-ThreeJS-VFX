@@ -50,11 +50,100 @@ export async function makeArchive(){
   return Buffer.from(await zip(entries).arrayBuffer())
 }
 
-// Link the complete renderer graph once. Three.js remains a peer of the
-// exported module, so exported effects can share the caller's GPU resources.
-export async function makeTemplate(){
+const packRuntimeImports={
+  vault:"./src/packs/vault/runtime.js",spirit:"./src/packs/spirit/runtime.js",
+  biome:"./src/packs/biome/runtime.js",frontier:"./src/packs/frontier/runtime.js",
+  celestia:"./src/packs/celestia/runtime.js",mythos:"./src/packs/mythos/runtime.js",
+  gesture:"./src/packs/gesture/runtime.js",grimoire:"./src/packs/grimoire/runtime.js",
+  curse:"./src/packs/curse/runtime.js",pyre:"./src/packs/pyre/runtime.js",
+  prism:"./src/packs/prism/runtime.js",breath:"./src/packs/breath/runtime.js",
+  tempest:"./src/packs/tempest/runtime.js",psyche:"./src/packs/psyche/runtime.js",
+  umbra:"./src/packs/umbra/runtime.js",ritual:"./src/packs/ritual/runtime.js",
+  duel:"./src/packs/duel/runtime.js",babylon:"./src/packs/babylon/runtime.js",
+  bastion:"./src/packs/bastion/runtime.js",tide:"./src/packs/tide/runtime.js",
+  judgment:"./src/packs/judgment/runtime.js",bolide:"./src/packs/bolide/runtime.js",
+  siege:"./src/packs/siege/runtime.js",conflux:"./src/packs/conflux/runtime.js",
+  fracture:"./src/packs/fracture/runtime.js",aureole:"./src/packs/aureole/runtime.js",
+  current:"./src/packs/current/runtime.js",breaker:"./src/packs/current/runtime.js",
+  kiln:"./src/packs/kiln/runtime.js",electric:"./src/packs/electric/runtime.js"
+}
+const collectionRuntimeSpecs={
+  volley:`import {volley} from './src/effects/collections/volley.js'
+import {volleyCamera} from './src/effects/ballistics/camera.js'
+import {drawVolley} from './src/effects/ballistics/combat.js'
+import {volleyPick} from './src/effects/ballistics/pick.js'
+const rt_volley=definePackRuntime({key:'volley',kinds:[defineRuntime({kind:'volley',render:volley,flat:drawVolley,pick:volleyPick,camera:volleyCamera})]})`,
+  plumes:`import {plumes} from './src/effects/collections/plumes.js'
+import {drawNature} from './src/engine/flat/nature.js'
+const rt_plumes=definePackRuntime({key:'plumes',kinds:[defineRuntime({kind:'plumes',render:plumes,look:{light:2},flat:drawNature,camera:{rig:'smoke',calm:true,slope:1}})]})`,
+  cataclysm:`import {cataclysm} from './src/effects/collections/cataclysm.js'
+const rt_cataclysm=definePackRuntime({key:'cataclysm',kinds:[defineRuntime({kind:'cataclysm',render:cataclysm,look:{light:19},camera:{rig:'blast',shot:'rise'}})]})`,
+  elemental:`import {elemental} from './src/effects/collections/elemental.js'
+const rt_elemental=definePackRuntime({key:'elemental',kinds:[defineRuntime({kind:'elemental',render:elemental,camera:{rig:'elemental'},loopRestart:true})]})`,
+  blade:`import {blade} from './src/effects/collections/blade.js'
+import {drawBlade} from './src/effects/ballistics/combat.js'
+const rt_blade=definePackRuntime({key:'blade',kinds:[defineRuntime({kind:'blade',render:blade,flat:drawBlade,camera:{rig:'edge',shot:'track'}})]})`,
+  tracks:`import {tracks} from './src/effects/collections/tracks.js'
+import {drawNature} from './src/engine/flat/nature.js'
+const rt_tracks=definePackRuntime({key:'tracks',kinds:[defineRuntime({kind:'tracks',render:tracks,look:{close:true,light:2.5},flat:drawNature,camera:{rig:'trail',calm:true},loopRestart:true})]})`,
+  rift:`import {rift} from './src/effects/collections/rift.js'
+import {riftFlat} from './src/engine/flat/portal.js'
+const rt_rift=definePackRuntime({key:'rift',kinds:[defineRuntime({kind:'rift',render:rift,look:{light:13},flat:riftFlat,camera:{rig:'portal'}})]})`,
+  empower:`import {empower} from './src/effects/collections/empower.js'
+const rt_empower=definePackRuntime({key:'empower',kinds:[defineRuntime({kind:'empower',render:empower,camera:{rig:'aura'}})]})`
+}
+const templateCache=new Map()
+
+// Link either a minimal per-component renderer graph (`kinds` list) or the
+// complete renderer graph (`kinds = null`). Three.js remains a peer import.
+export async function makeTemplate(kinds=null){
+  const list=Array.isArray(kinds)&&kinds.length?[...new Set(kinds.map(k=>String(k||'').trim()).filter(Boolean))].sort():null
+  const cacheKey=list?list.join(','):'*'
+  if(templateCache.has(cacheKey))return templateCache.get(cacheKey)
+
+  let runtimeSetup
+  if(!list){
+    runtimeSetup=["import './src/runtime.js'"]
+  }else{
+    const imports=["import './src/kinds.js'","import {definePackRuntime,defineRuntime,registerRuntime} from './src/core/registry.js'"]
+    const regNames=[]
+    const seenPackFiles=new Set()
+    let needClassic=false
+    for(const k of list){
+      if(Object.hasOwn(packRuntimeImports,k)){
+        const file=packRuntimeImports[k]
+        if(!seenPackFiles.has(file)){
+          seenPackFiles.add(file)
+          const varName='pk_'+seenPackFiles.size
+          if(k==='current'||k==='breaker'){
+            imports.push(`import ${varName},{breaker as ${varName}_b} from '${file}'`)
+            regNames.push(varName,varName+'_b')
+          }else{
+            imports.push(`import ${varName} from '${file}'`)
+            regNames.push(varName)
+          }
+        }
+      }else if(Object.hasOwn(collectionRuntimeSpecs,k)){
+        imports.push(collectionRuntimeSpecs[k])
+        regNames.push('rt_'+k)
+      }else{
+        needClassic=true
+      }
+    }
+    if(needClassic){
+      imports.push("import rt_classic from './src/effects/classic/runtime.js'")
+      regNames.push('rt_classic')
+    }else{
+      imports.push("import {atmosphere,supportsAtmosphere} from './src/effects/cinema/atmosphere.js'")
+      imports.push("import {transport} from './src/effects/cinema/transport.js'")
+      imports.push("const rt_shared=definePackRuntime({key:'*',kinds:[],layers:[{key:'transport',build:transport},{key:'volume',build:atmosphere,main:true,supports:supportsAtmosphere}]})")
+      regNames.push('rt_shared')
+    }
+    runtimeSetup=[...imports,`registerRuntime(${regNames.join(',')})`]
+  }
+
   const code=[
-    "import './src/runtime.js'",
+    ...runtimeSetup,
     "import {createVFX} from './src/engine/engine.js'",
     "export {createDirector,motionAt} from './src/engine/director.js'",
     "export {renderFoley} from './src/engine/foley.js'",
@@ -91,6 +180,7 @@ export async function makeTemplate(){
   const template=outputFiles[0].text
   // Fail the build if a compiler update changes the placeholder spelling.
   renderModule(template,{})
+  templateCache.set(cacheKey,template)
   return template
 }
 
@@ -104,7 +194,7 @@ export function distSources(){
     export async function sourceArchive(){
       return new Uint8Array(await (await asset('source.zip')).arrayBuffer())
     }
-    export async function moduleTemplate(){
+    export async function moduleTemplate(_kinds){
       return (await asset('effect.mjs')).text()
     }`
   return {

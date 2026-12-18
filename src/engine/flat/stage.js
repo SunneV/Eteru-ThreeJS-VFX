@@ -1,5 +1,5 @@
 import {sourceSeconds} from '../retime.js'
-import '../../runtime.js'
+import '../../kinds.js'
 import {runtimeOf} from '../../core/registry.js'
 import {geometryStyle} from '../look.js'
 import {frameAt,lightAt} from '../storyboard.js'

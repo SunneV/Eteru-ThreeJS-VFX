@@ -1,13 +1,14 @@
 import {mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises'
 import path from 'node:path'
-import {Script} from 'node:vm'
 import {deflateRawSync} from 'node:zlib'
-import {build} from 'esbuild'
+import {build,transform} from 'esbuild'
 import {zip} from '../src/export/archive.js'
 import {distSources,makeArchive,makeTemplate,noticeText,release,root} from './assets.mjs'
+import {buildCatalogIndex} from './index.mjs'
 
+const distDir=path.join(root,'dist')
 const read=name=>readFile(path.join(root,name),'utf8')
-const [html,archive,template]=await Promise.all([read('index.html'),makeArchive(),makeTemplate()])
+const [html,archive,template,indexBuilt]=await Promise.all([read('index.html'),makeArchive(),makeTemplate(),buildCatalogIndex()])
 const styles=/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"[^>]*>/gi
 const module=/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"[^>]*>\s*<\/script>/i
 const map=/<script\b[^>]*\btype="importmap"[^>]*>[\s\S]*?<\/script>/gi
@@ -17,26 +18,29 @@ if(!entry||!sheets.length)throw Error('Missing module entry or stylesheets in in
 
 const common={absWorkingDir:root,bundle:true,target:'es2022',charset:'utf8',minify:true,write:false,legalComments:'inline'}
 const [app,style,licenses]=await Promise.all([
-  build({...common,entryPoints:[entry],format:'iife',plugins:[distSources()]}),
+  build({...common,entryPoints:[entry],format:'esm',splitting:true,outdir:distDir,entryNames:'app',chunkNames:'chunks/[name]-[hash]',plugins:[distSources()]}),
   build({...common,stdin:{contents:sheets.join('\n'),loader:'css',resolveDir:root},loader:{
     '.woff2':'dataurl','.woff':'dataurl','.png':'dataurl','.webp':'dataurl','.svg':'dataurl','.jpg':'dataurl'
   }}),
   noticeText()
 ])
-const script=app.outputFiles[0].text
+const appFiles=app.outputFiles.map(f=>({rel:path.relative(distDir,f.path).replaceAll('\\','/'),text:f.text,data:f.contents}))
+const entryFile=appFiles.find(f=>f.rel==='app.js')
+if(!entryFile)throw Error('Missing split entry dist/app.js')
+await transform(entryFile.text,{loader:'js',target:'es2022'})
 const css=style.outputFiles[0].text
-new Script(script,{filename:release+'.js'})
 if(/@import\b|url\(\s*["']?(?!data:|["']|#)/i.test(css))throw Error('External asset in stylesheet')
-if(script.includes('import.meta.url')||script.includes('__eteru_vfx/'))throw Error('Offline asset replacement failed')
+for(const f of appFiles){
+  if(f.text.includes('import.meta.url')||f.text.includes('__eteru_vfx/'))throw Error('Offline asset replacement failed in '+f.rel)
+}
 
 let firstStyle=true
 const page=html
   .replace(styles,()=>firstStyle?(firstStyle=false,'<link rel="stylesheet" href="./app.css">'):'')
   .replace(map,'')
   .replace(/^[ \t]+$/gm,'')
-  .replace(module,'<script src="./app.js"></script>')
+  .replace(module,'<script type="module" src="./app.js"></script>')
 
-const distDir=path.join(root,'dist')
 await rm(distDir,{recursive:true,force:true})
 await mkdir(distDir,{recursive:true})
 
@@ -62,12 +66,13 @@ async function copyTree(srcDir,relBase){
 
 await Promise.all([
   outDist('index.html',page),
-  outDist('app.js',script),
+  ...appFiles.map(f=>outDist(f.rel,f.data)),
   outDist('app.css',css),
   outDist('licenses.txt',licenses),
   outDist('effect.mjs',template),
   outDist('source.zip',archive),
   outDist('.nojekyll',''),
+  ...[...indexBuilt.files].map(([rel,text])=>outDist('index/'+rel,text)),
   copyTree(path.join(root,'assets'),'assets')
 ])
 
@@ -145,8 +150,9 @@ await mkdir(buildDir,{recursive:true})
 await writeFile(path.join(buildDir,release+'.zip'),releaseZip)
 
 const distTotal=distEntries.reduce((s,e)=>s+e.data.length,0)
+const chunks=appFiles.filter(f=>f.rel.startsWith('chunks/')).length
 console.log('dist/index.html  '+Buffer.byteLength(page).toLocaleString('en-US')+' B')
-console.log('dist/app.js      '+Buffer.byteLength(script).toLocaleString('en-US')+' B')
+console.log('dist/app.js      '+entryFile.data.length.toLocaleString('en-US')+' B (+ '+chunks+' split chunks)')
 console.log('dist/app.css     '+Buffer.byteLength(css).toLocaleString('en-US')+' B')
 console.log('dist/ total      '+distTotal.toLocaleString('en-US')+' B ('+distEntries.length+' files)')
 console.log('build/'+release+'.zip  '+releaseZip.length.toLocaleString('en-US')+' B')

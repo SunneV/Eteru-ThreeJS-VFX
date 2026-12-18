@@ -87,9 +87,40 @@ export async function settings(doc,overrides={},ctx={}){
 
 export function compileScene(){throw notYet('compileScene()')}
 
+function collectKinds(node,out=new Set(['classic'])){
+  if(!node||typeof node!=='object')return out
+  if(node.render?.kind)out.add(node.render.kind)
+  for(const l of node.layers??[]){
+    if(l.effect)collectKinds(l.effect,out)
+    if(l.composition)collectKinds(l.composition,out)
+  }
+  for(const a of node.actors??[]){
+    if(a.effect)collectKinds(a.effect,out)
+    if(a.composition)collectKinds(a.composition,out)
+  }
+  return out
+}
+
+export async function loadAll(){
+  const [{loadAllRuntimes}]=await Promise.all([import('../core/registry.js'),import('../loaders.js')])
+  return loadAllRuntimes()
+}
+
+export async function load(docOrRef,ctx={}){
+  const [{ensureKinds}]=await Promise.all([import('../core/registry.js'),import('../loaders.js')])
+  const resolved=await resolve(docOrRef,ctx)
+  const kinds=[...collectKinds(resolved)]
+  await ensureKinds(kinds)
+  return {resolved,kinds}
+}
+
 export async function instantiate(doc,opts={},ctx={}){
-  await import('../runtime.js')
-  const {resolved,state}=await settings(doc,opts.settings,ctx)
+  const checked=validateSettings(opts.settings)
+  if(!checked.ok)throw Object.assign(error('Invalid settings: '+checked.errors.map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
+  const {resolved}=await load(doc,{...ctx,look:opts.settings?.style??ctx.look})
+  const shape=legacyShape(resolved)
+  if(!shape.main)throw notYet(shape.reason)
+  const state=stateOf(toRecord(resolved),opts.settings)
   const {createVFX}=await import('../engine/engine.js')
   const fx=createVFX(state)
   return {group:fx.group,update:fx.update,get duration(){return fx.duration},events:resolved.events??[],

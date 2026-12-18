@@ -192,7 +192,12 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       const info=api.targets[args.target]
       if(!info)fail('Unknown target '+args.target+'. Use vfx_engines.')
       const opts={...args.options,settings:args.settings,unpack:true,frames}
-      if(args.target==='threejs-module')opts.template=await template()
+      if(args.target==='threejs-module'){
+        const kinds=new Set()
+        const scan=n=>{if(!n||typeof n!=='object')return;if(n.render?.kind)kinds.add(n.render.kind);for(const x of [...(n.layers??[]),...(n.actors??[])]){if(x.effect)scan(x.effect);if(x.composition)scan(x.composition)}}
+        scan(doc)
+        opts.template=await template([...kinds])
+      }
       const result=await api.exportDoc(doc,args.target,opts,ctx)
       const folder=args.folder??slug((doc.name??'effect')+'-'+args.target)
       const written=await workspace.writeExport(folder,result.files)

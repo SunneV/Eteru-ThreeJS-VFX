@@ -97,7 +97,8 @@ export async function exportState(s,target,opts={}){
   const notes=[]
   if(target==='json-project')return {files:[text(fileBase(s)+'.json',project(s))],notes}
   if(target==='threejs-module'){
-    const template=opts.template??await opts.loadTemplate?.()
+    const usedKinds=[...new Set([s.kind,...(s.mods||[])].filter(Boolean))]
+    const template=opts.template??await opts.loadTemplate?.(usedKinds)
     if(typeof template!=='string')fail('threejs-module needs opts.template, the linked effect template (Node: makeTemplate() in scripts/assets.mjs; browser: moduleTemplate()).','needs_template')
     return {files:[text(fileBase(s)+'.mjs',renderModule(template,structuredClone(s)))],notes}
   }

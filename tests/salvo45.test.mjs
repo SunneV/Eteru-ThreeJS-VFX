@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import '../src/runtime.js'
 import {effects} from '../src/catalog/collection.js'
 import {shotPlan,flightProgress} from '../src/effects/ballistics/plan.js'
 import {impulseChart} from '../src/effects/ballistics/compression.js'

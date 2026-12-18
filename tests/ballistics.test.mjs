@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import '../src/runtime.js'
 import {effects,durationFor,patternNames} from '../src/catalog/collection.js'
 import {contacts} from '../src/engine/events/index.js'
 import {motionAt,autoShot} from '../src/engine/director.js'

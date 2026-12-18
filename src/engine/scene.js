@@ -1,4 +1,4 @@
-import '../runtime.js'
+import '../kinds.js'
 import {cameraOf,lookOf} from '../core/registry.js'
 import {sourceSeconds} from './retime.js'
 import {previewCache} from './cache.js'

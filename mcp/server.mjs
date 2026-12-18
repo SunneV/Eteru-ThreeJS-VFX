@@ -19,11 +19,11 @@ export const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 const maxMessage=8<<20
 const log=(...a)=>process.stderr.write('[eteru-vfx] '+a.join(' ')+'\n')
 const workspace=await openWorkspace(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'))
-let renderer,templateText
+let renderer
 const handlers=createHandlers({
   workspace,
   renderer:()=>renderer??=createRenderer({root,profiles:process.env.VFX_BROWSER_PROFILES||path.join(workspace.root,'.profiles'),log}),
-  template:async()=>templateText??=await (await import('../scripts/assets.mjs')).makeTemplate()
+  template:async kinds=>(await import('../scripts/assets.mjs')).makeTemplate(kinds)
 })
 const instructions='Eteru-ThreeJS-VFX: 4812 procedural Three.js VFX presets as eteru-vfx/1 documents (effect, composition, scene). '+
   'Typical flow: vfx_search → vfx_get → vfx_edit (merge patch, e.g. palette) → vfx_compose (stack mod layers or mix components) → vfx_preview → vfx_export (threejs-module, json-project, bevy, bevy-018, godot, unity, unreal, gif, png …). '+

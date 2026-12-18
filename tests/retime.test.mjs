@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import '../src/runtime.js'
 import {effects,byId} from '../src/catalog/collection.js'
 import {phaseScore,authoredScore} from '../src/catalog/score.js'
 import {sourceSeconds,onRoll,inSource,validTiming,displayedCue} from '../src/engine/retime.js'

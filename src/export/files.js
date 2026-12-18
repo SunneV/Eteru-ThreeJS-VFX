@@ -19,7 +19,8 @@ export function saveProject(state){
 
 export async function saveModule(state){
   const settings=structuredClone(state)
-  const out=renderModule(await moduleTemplate(),settings)
+  const used=[settings.kind,...(settings.mods||[])]
+  const out=renderModule(await moduleTemplate(used),settings)
   download(new Blob([out],{type:'text/javascript'}),base(settings)+'.mjs')
 }
 export async function saveFrame(state,stage,t,transparent){

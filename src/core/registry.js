@@ -96,6 +96,7 @@ export function definePackRuntime(d){
 }
 
 const kinds=new Map(),packs=[],byKey=new Map(),runtimes=new Map(),layers=[],loaded=new Set()
+const loaders=new Map(),kindOwner=new Map(),inflight=new Map()
 const none=Object.freeze({})
 let fallback=Object.freeze({kind:'*'}),runtimeFallback=Object.freeze({kind:'*'}),ready=false
 // Light registration is done once by the composition root src/kinds.js.
@@ -106,20 +107,77 @@ export function register(...list){
     for(const k of p.kinds){
       if(kinds.has(k.kind))throw Error('kind '+k.kind+' is declared twice')
       kinds.set(k.kind,k)
+      kindOwner.set(k.kind,p.key)
     }
   }
 }
-// Runtime registration is done once by src/runtime.js (engine, editor,
-// exported module). Each runtime kind must have a light descriptor.
+export function registerLoader(key,kindList,load){
+  loaders.set(key,load)
+  for(const k of kindList)kindOwner.set(k,key)
+}
+const isPackRuntime=v=>v&&typeof v==='object'&&typeof v.key==='string'&&Array.isArray(v.kinds)
+function collectRuntimes(mod){
+  if(!mod)return []
+  if(isPackRuntime(mod))return [mod]
+  if(Array.isArray(mod))return mod.filter(isPackRuntime)
+  const out=[]
+  if(mod.default)out.push(...collectRuntimes(mod.default))
+  for(const [k,v] of Object.entries(mod))if(k!=='default')out.push(...collectRuntimes(v))
+  return out
+}
+export function isPackLoaded(key){return loaded.has(key)}
+export function isKindLoaded(kind){
+  return runtimes.has(kind)||(loaded.has('classic')&&!kindOwner.has(kind))
+}
+export function areKindsLoaded(list){
+  if(!loaded.has('classic')&&loaders.has('classic'))return false
+  for(const k of list)if(k&&!isKindLoaded(k))return false
+  return true
+}
+export const packKeyForKind=kind=>kindOwner.get(kind)??'classic'
+export async function ensurePack(key){
+  if(!key||loaded.has(key))return
+  if(inflight.has(key))return inflight.get(key)
+  const load=loaders.get(key)
+  if(!load)return
+  const p=Promise.resolve(load()).then(mod=>{
+    registerRuntime(...collectRuntimes(mod))
+  }).finally(()=>inflight.delete(key))
+  inflight.set(key,p)
+  return p
+}
+export async function ensureKind(kind){
+  const owner=packKeyForKind(kind)
+  const jobs=[]
+  if(loaders.has('classic')&&!loaded.has('classic'))jobs.push(ensurePack('classic'))
+  if(owner&&owner!=='classic'&&!loaded.has(owner))jobs.push(ensurePack(owner))
+  if(jobs.length)await Promise.all(jobs)
+}
+export async function ensureKinds(list){
+  const need=new Set()
+  if(loaders.has('classic')&&!loaded.has('classic'))need.add('classic')
+  for(const kind of list??[]){
+    if(!kind)continue
+    const owner=packKeyForKind(kind)
+    if(owner&&!loaded.has(owner))need.add(owner)
+  }
+  if(need.size)await Promise.all([...need].map(ensurePack))
+}
+export async function loadAllRuntimes(){
+  const keys=[...loaders.keys()].filter(k=>!loaded.has(k))
+  await Promise.all(keys.map(ensurePack))
+}
+// Heavy runtimes may be registered eagerly (src/runtime.js in Node/golden)
+// or loaded on demand via dynamic loaders (src/loaders.js in browser/API).
 export function registerRuntime(...list){
   for(const p of list){
-    if(loaded.has(p.key))throw Error('pack runtime '+p.key+' is registered twice')
+    if(loaded.has(p.key))continue
     if(!byKey.has(p.key)&&p.key!=='*')throw Error('pack runtime '+p.key+' has no light descriptor')
     loaded.add(p.key)
     if(p.fallback)runtimeFallback=p.fallback
     if(p.layers)layers.push(...p.layers)
     for(const k of p.kinds){
-      if(runtimes.has(k.kind))throw Error('runtime of kind '+k.kind+' is declared twice')
+      if(runtimes.has(k.kind))continue
       if(!kinds.has(k.kind))throw Error('runtime of kind '+k.kind+' has no light descriptor')
       runtimes.set(k.kind,k)
     }

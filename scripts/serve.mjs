@@ -2,6 +2,7 @@ import {createServer} from 'node:http'
 import {readFile,realpath} from 'node:fs/promises'
 import path from 'node:path'
 import {root,makeArchive,makeTemplate,publicPath} from './assets.mjs'
+import {buildCatalogIndex} from './index.mjs'
 
 const port=Number(process.env.PORT||8080)
 const host='127.0.0.1'
@@ -9,6 +10,8 @@ const dirArg=process.argv.indexOf('--dir')
 const serveDir=dirArg>=0?path.resolve(root,process.argv[dirArg+1]):process.env.SERVE_DIR?path.resolve(root,process.env.SERVE_DIR):null
 const baseDir=serveDir||root
 const rootReal=await realpath(baseDir)
+let indexCache=null
+const catalogFiles=()=>indexCache??=buildCatalogIndex().then(r=>r.files)
 const mime={
   '.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8',
   '.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8',
@@ -16,10 +19,18 @@ const mime={
   '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg',
   '.md':'text/plain;charset=utf-8','.txt':'text/plain;charset=utf-8','.gif':'image/gif'
 }
-async function resolve(name){
+async function resolve(name,searchParams){
   if(!serveDir){
     if(name==='__eteru_vfx/source.zip')return [await makeArchive(),'application/zip']
-    if(name==='__eteru_vfx/effect.mjs')return [await makeTemplate(),mime['.mjs']]
+    if(name==='__eteru_vfx/effect.mjs'){
+      const raw=searchParams?.get('kinds')
+      const kinds=raw?raw.split(',').map(s=>s.trim()).filter(Boolean):null
+      return [await makeTemplate(kinds),mime['.mjs']]
+    }
+    if(name.startsWith('index/')){
+      const data=(await catalogFiles()).get(name.slice(6))
+      if(data!==undefined)return [data,mime['.json']]
+    }
     if(!publicPath(name))return null
   }
   if(name.includes('\\')||name.includes('\0')||name.split('/').some(s=>s.startsWith('.')))return null
@@ -33,8 +44,9 @@ const server=createServer(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   if(!['GET','HEAD'].includes(req.method))return res.writeHead(405,{Allow:'GET, HEAD'}).end()
   try{
-    const pathname=decodeURIComponent(new URL(req.url,'http://'+host).pathname)
-    const result=await resolve(pathname==='/'?'index.html':pathname.slice(1))
+    const url=new URL(req.url,'http://'+host)
+    const pathname=decodeURIComponent(url.pathname)
+    const result=await resolve(pathname==='/'?'index.html':pathname.slice(1),url.searchParams)
     if(!result)return res.writeHead(404).end()
     const [data,type]=result
     res.writeHead(200,{'Content-Type':type,'Content-Length':Buffer.byteLength(data)})

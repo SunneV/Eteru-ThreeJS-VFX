@@ -1,5 +1,6 @@
 import * as T from 'three'
-import '../runtime.js'
+import '../loaders.js'
+import {ensureKinds} from '../core/registry.js'
 import {packKeyOf} from '../catalog/collection.js'
 import {slug} from '../core/slug.js'
 import {lookOf} from '../core/registry.js'
@@ -272,6 +273,7 @@ export function createThumbEngine({
       if(!staged){
         const job=nextJob()
         if(!job)break
+        await ensureKinds([job.e.kind,...(job.e.mods||[]),'classic'])
         const prep=renderer.prepare(job.e,job.state)
         if(!prep){byKey.delete(job.key);continue}
         staged={job,prep}

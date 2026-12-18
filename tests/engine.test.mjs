@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import '../src/runtime.js'
 import * as THREE from 'three'
 import {effects} from '../src/catalog/collection.js'
 import {createVFX, disposeTree, lodForDistance, windAt} from '../src/engine/engine.js'

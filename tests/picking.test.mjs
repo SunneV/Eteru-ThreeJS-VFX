@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import '../src/runtime.js'
 import {PerspectiveCamera,Vector3} from 'three'
 import {effects,byId} from '../src/catalog/collection.js'
 import {createVFX} from '../src/engine/engine.js'

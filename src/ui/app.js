@@ -1,4 +1,5 @@
-import '../runtime.js'
+import '../loaders.js'
+import {areKindsLoaded,ensureKinds,allKinds,controlsOf} from '../core/registry.js'
 import {delivery} from './delivery.js'
 import {paramsContent} from './controls.js'
 import {createRail} from './rail.js'
@@ -16,7 +17,6 @@ import {createGallery} from './gallery.js'
 import {stills} from './frames.js'
 import {loadBakedStills} from './thumbs.js'
 import {shotControls,shotStatus} from './volley.js'
-import {allKinds,controlsOf} from '../core/registry.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
 import {poseRate} from '../engine/clock.js'
 import {createFlatStage} from '../engine/flat/stage.js'
@@ -231,7 +231,8 @@ function edit(patch,keep=false){
   if(state.phaseTiming&&!validTiming(state.phaseTiming,authoredScore(state)))state.phaseTiming=null
   saveChange(before);refresh(keep)
 }
-function selectEffect(id,keepVariant=false,fromRail=false){
+let pickSeq=0
+function applySelected(id,keepVariant=false,fromRail=false){
   timeline.clear()
   const next=defaultState(id)
   sceneParams.forEach(k=>next[k]=state[k])
@@ -247,6 +248,14 @@ function selectEffect(id,keepVariant=false,fromRail=false){
   if(!fromRail&&(controlsOf(next).panel||next.shieldMode||keepVariant))panel='params'
   if(next.shieldMode==='still')isPlaying=false
   edit(next);stage.invalidate()
+}
+function selectEffect(id,keepVariant=false,fromRail=false){
+  const seq=++pickSeq
+  const rec=byId.get(id)
+  const needed=rec?[rec.kind,...(rec.mods||[]),'classic']:['classic']
+  if(areKindsLoaded(needed)){applySelected(id,keepVariant,fromRail);return}
+  toast('Loading '+rec.kind+'…')
+  ensureKinds(needed).then(()=>{if(seq===pickSeq)applySelected(id,keepVariant,fromRail)}).catch(e=>toast('Failed to load effect: '+e.message))
 }
 function undo(redo=false){
   const from=redo?future:stack,to=redo?stack:future
@@ -556,6 +565,8 @@ $('#import').onchange=async e=>{
     const project=JSON.parse(await file.text())
     if(project.format!=='eteru-threejs-vfx-v1')throw Error('Unrecognized project file format.')
     const next=parseState(project.settings)
+    const needed=[next.kind,...(next.mods||[]),'classic']
+    if(!areKindsLoaded(needed))await ensureKinds(needed)
     closeModal();t=0;isPlaying=true;edit(next);toast('Project loaded')
   }catch(e){toast('Could not read the JSON project file.')}
 }
@@ -861,6 +872,18 @@ function fail(err){
   $('#retry').onclick=()=>location.reload()
   $('#pack').onclick=()=>saveOffline(state)
 }
+function schedulePrefetch(){
+  const queue=[nextID(state.id,-1),nextID(state.id,1)]
+  const kinds=new Set()
+  for(const id of queue){const rec=byId.get(id);if(rec){kinds.add(rec.kind);for(const m of rec.mods||[])kinds.add(m)}}
+  for(const k of ['babylon','vault','kiln','electric','current','bastion','volley'])kinds.add(k)
+  const pending=[...kinds].filter(k=>!areKindsLoaded([k]))
+  if(!pending.length)return
+  const run=()=>ensureKinds(pending).catch(()=>{})
+  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1500})
+  else setTimeout(run,300)
+}
+function startApp(){
 try{
   document.documentElement.lang='en'
   try{
@@ -888,6 +911,11 @@ try{
     if(modal==='catalog')library.refresh()
     if(modal==='gallery')frames3d.gallery(true)
   }).catch(()=>{})
+  schedulePrefetch()
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 }catch(err){fail(err)}
+}
+const bootKinds=[state.kind,...(state.mods||[]),'classic']
+if(areKindsLoaded(bootKinds))startApp()
+else ensureKinds(bootKinds).then(startApp,fail)

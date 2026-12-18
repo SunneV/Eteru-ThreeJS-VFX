@@ -59,6 +59,7 @@ test('editor, collections and real Three scene stay in sync',async()=>{
   }
   const code=(await build({entryPoints:['src/ui/app.js'],target:'es2022',write:false,format:'iife',bundle:true,
     define:{'import.meta.url':'"http://localhost/src/export/source.js"'},plugins:[{name:'scene-integration',setup(b){
+      b.onLoad({filter:/[\\/]src[\\/]loaders\.js$/},()=>({contents:"import './runtime.js'\nexport {ensureKind,ensureKinds,areKindsLoaded,isKindLoaded,loadAllRuntimes} from './core/registry.js'",loader:'js'}))
       b.onLoad({filter:/[\\/]scene\.js$/},args=>({contents:read(args.path,'utf8').replace('new T.WebGLRenderer','new TestRenderer')}))
     }}]})).outputFiles[0].text
   new Function(code)()

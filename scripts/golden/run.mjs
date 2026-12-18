@@ -11,6 +11,7 @@ export const perPreset=plan.looks.length*plan.lods.length*plan.times.length
 // working tree with a checkout of another commit.
 export async function loadEngine(root){
   const url=file=>pathToFileURL(path.join(root,file)).href
+  await import(url('src/runtime.js')).catch(()=>{})
   const [{effects},{createVFX,windAt},{sampleTime}]=await Promise.all([
     import(url('src/catalog/collection.js')),import(url('src/engine/engine.js')),import(url('src/engine/clock.js'))
   ])

@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import '../src/runtime.js'
 import * as T from 'three'
 import {effects,byId} from '../src/catalog/collection.js'
 import {motionAt,createDirector,strike} from '../src/engine/director.js'
