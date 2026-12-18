@@ -13,7 +13,7 @@ import {shotList} from '../engine/storyboard.js'
 import {bindAim} from './aim.js'
 import {createGallery} from './gallery.js'
 import {stills} from './frames.js'
-import {shotControls,volleyFields,volleyRanges,shotStatus} from './volley.js'
+import {shotControls,volleyFields,shotStatus} from './volley.js'
 import {arsenalDefaults} from '../effects/ballistics/catalog.js'
 import {hasTarget,shotPlan} from '../effects/ballistics/plan.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
@@ -30,6 +30,7 @@ import {looks,applyLook,lookKeys,styleOptions,normalizeLooks} from './profiles.j
 import {cards,nextID,variations} from '../catalog/groups.js'
 import {registerSections,section,specific} from './inspector.js'
 import {createStage} from '../engine/scene.js'
+import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
 import {saveProject,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
 const $=q=>document.querySelector(q)
@@ -40,36 +41,7 @@ const illustrations=['stones','snow','wind','drop','leaf','sword','spark','sword
 const artFor=e=>({50:'sun',51:'fire',52:'shield',53:'bolt',54:'portal',55:'shield',56:'drop',57:'fire',58:'bolt'})[e.cat]||illustrations[e.cat]||['sword','smoke','moon','drop','sword','sword','leaf','portal','sun','sword','sword','leaf','fire','sun','moon','bolt','gem','portal','fire','gem','drop','wind','bolt','moon','sun','snow','portal','shield','drop'][e.cat-20]||'gem'
 const tools={params:['sliders','Tune','Parameters'],style:['wand','Style'],colors:['palette','Colors'],wind:['wind','Wind'],camera:['film','Camera'],scene:['island','Scene'],layers:['layers','Layers']}
 const tech=['gem','LOD','Performance']
-const modes={cinematic:['Cinematic','film'],natural:['Natural','leaf'],stylized:['Stylized','fire'],ink:['Ink & Glow','sword'],cartoon:['Cartoon · Smooth','wand'],toon:['Cartoon · Stepped','wand']}
-const skies={day:['Day','sun'],dusk:['Sunset','fire'],night:['Night','moon'],slate:['Wet basalt','drop'],studio:['Studio','gem'],none:['Transparent background','layers']}
-const qualityLabels={auto:'Auto',eco:'Eco',ultra:'Ultra'}
-const extra={sparks:['Sparks','spark'],smoke:['Smoke','smoke'],motes:['Motes','gem'],stars:['Stars','wand'],shards:['Shards','stones'],flame:['Flames','fire'],bolt:['Lightning','bolt'],ripple:['Ripples','drop'],crack:['Cracks','stones'],snow:['Snow','snow'],rain:['Rain','drop'],leaves:['Leaves','leaf'],runes:['Runes','portal'],beam:['Light pillar','sun']}
 const palettes=[['#ee3412','#ff9317','#fff6a1'],['#1259d2','#25c6ff','#deffff'],['#421896','#b556ff','#ffdbfc'],['#086151','#29df88','#fbffae'],['#af4335','#ff7196','#ffe8d9'],['#31343b','#9ca7b5','#fafaff']]
-const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const base={viewMode:reduced?'normal':'cinema',shot:'auto',shake:reduced?0:.54,travel:.74,smoothing:.68,cadence:'auto',cameraCadence:'native',hz:0,lod:'auto',style:'cinematic',bloom:.75,heat:1,exposure:1,lightingPower:1,wind:2.4,direction:72,gusts:.28,quality:'auto',mood:'night',platform:false,...looks.cinematic,looks:{}}
-const defaults={girth:1,stretch:1,volume:1,parallax:1,density:1,scale:1,rate:1,turbulence:1,height:0,main:true}
-const defaultState=(id=4767)=>({...base,...defaults,...effects[id-1],seed:id,repeat:effects[id-1].loop,mods:[...effects[id-1].mods],colors:[...effects[id-1].colors]})
-const numberFields={
-  girth:['Width',.38,1.9,.01,'×'],stretch:['Vertical reach',.35,1.8,.01,'×'],
-  branches:['Branches',0,18,1,''],voltage:['Voltage',.2,2,.05,'×'],width:['Arc thickness',.35,2.5,.05,'×'],
-  volume:['Air scatter',0,2,.05,'%'],parallax:['Depth spread',.25,2,.05,'×'],
-  shockRadius:['Shock reach',.3,1.8,.05,'%'],spall:['Barrier debris',0,2,.05,'%'],
-  shake:['Shake',0,1.5,.01,'%'],travel:['Camera travel',0,1.5,.01,'%'],smoothing:['Smoothing',0,1,.01,'%'],
-  lensBlur:['Depth of field',0,1.5,.01,'%'],resolve:['Edge resolve',0,1,.01,'%'],air:['Light scatter',0,1.5,.01,'%'],
-  fringe:['Chromatic fringe',0,1,.01,'%'],softness:['Light softness',0,1,.01,'%'],facets:['Flat shading',0,1,.01,'%'],
-  depth:['Depth',0,2,.05,'%'],aperture:['Aperture width',.45,1.55,.05,'%'],realm:['Realm',0,3,1,''],
-  finish:['Material',0,5,1,''],damage:['Fractures',0,1,.01,'%'],force:['Impact force',0,2,.05,'%'],
-  impactX:['Hit X',-1.65,1.65,.01,'%'],impactY:['Hit Y',-1.65,1.65,.01,'%'],
-  contrast:['Contrast',.5,1.5,.01,'%'],saturation:['Saturation',0,2,.02,'%'],vignette:['Vignette',0,2,.05,'%'],
-  outline:['Outline',0,2,.05,'%'],levels:['Shading bands',2,14,1,''],
-
-  ...volleyRanges,
-  bloom:['Bloom',0,2,.05,'%'],exposure:['Exposure',.25,2.5,.05,'×'],
-  heat:['Heat shimmer',0,2,.05,'%'],lightingPower:['Ground light',0,2,.05,'%'],
-  scale:['Scale',.25,2.5,.05,'×'],density:['Density',.1,2,.05,'%'],rate:['Emission rate',.1,3,.05,'×'],
-  turbulence:['Turbulence',0,2,.05,'%'],height:['Elevation',0,2.5,.05,' m'],
-  wind:['Wind speed',0,18,.1,' m/s'],direction:['Direction',0,359,1,'°'],gusts:['Gusts',0,1,.05,'%']
-}
 const stateKey='eteru-threejs-vfx-v3', favKey='eteru-threejs-vfx-fav-v1'
 const sceneParams=['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence','hz','lod',...lookKeys,'looks','wind','direction','gusts','quality','mood','platform','style']
 function parseState(data){

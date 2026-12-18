@@ -1,0 +1,106 @@
+// eteru-vfx API facade (spec §7): the one entry point for the editor, the MCP
+// server, tests and exports. Runs in Node and browsers: no DOM and no node:
+// modules here. Local libraries (drafts, comp:, scene:) and frame renderers
+// are injected by the caller.
+import {FORMAT,legacyShape,publishedId,toDoc,toRecord} from './document.js'
+import {count,entryOf,idOfKey,publishedDoc,recordOf,search as searchCatalog} from './catalog.js'
+import {schema as schemaOf} from './schema.js'
+import {validate as validateDoc,validateSettings} from './validate.js'
+import {applyOps,mergePatch} from './patch.js'
+import {resolve as resolveDoc} from './resolve.js'
+import {composeAtlas,exportState,stateOf,targets,engineOptions} from './export.js'
+import {decodePng,encodePng,pngSize} from './png.js'
+import {kinds,modKinds} from './schema.js'
+
+export {FORMAT,toDoc,toRecord,legacyShape,publishedId,entryOf,targets,engineOptions,stateOf,composeAtlas,decodePng,encodePng,pngSize,kinds,modKinds}
+const error=(message,code)=>Object.assign(Error(message),{code})
+const notYet=reason=>error('Not supported yet (step 7): '+reason+'. The document validates and resolves; playback of free compositions and scenes arrives with the composition runtime.','not_supported')
+
+// ctx: {library: {get(ref) -> doc | Promise<doc>}} for comp:, scene:, draft: refs.
+export function search(query='',filters={},{limit=20,cursor}={}){
+  return searchCatalog(query,filters??{},{limit,cursor})
+}
+export const catalogSize=count
+
+export async function get(ref,ctx={}){
+  if(ref&&typeof ref==='object')return structuredClone(ref)
+  const text=typeof ref==='string'?ref.trim():ref
+  const id=publishedId(text)
+  if(id!==null){
+    const record=recordOf(id)
+    if(!record)throw error('No published effect #'+id+' (IDs 1–'+count()+').','not_found')
+    return publishedDoc(record)
+  }
+  if(typeof text!=='string')throw error('A reference is a number, "fx:<id>", "key:<pack>:<slug>", "comp:<slug>", "scene:<slug>" or "draft:<slug>".','invalid')
+  if(text.startsWith('key:')){
+    const found=idOfKey(text.slice(4))
+    if(found===undefined)throw error('No published effect with key '+text.slice(4)+'.','not_found')
+    return publishedDoc(recordOf(found))
+  }
+  if(/^(comp|scene|draft):/.test(text)){
+    if(!ctx.library?.get)throw error('No local library to read '+text+' from.','not_found')
+    const doc=await ctx.library.get(text)
+    if(!doc)throw error('No local component '+text+'.','not_found')
+    return structuredClone(doc)
+  }
+  throw error('Unknown reference "'+text+'".','invalid')
+}
+
+export const schema=schemaOf
+export const validate=doc=>validateDoc(doc)
+
+// patch: RFC 7396 merge patch (object) or RFC 6902 operations (array).
+// Editing a published item yields a draft: no id or key, origin "fx:<id>".
+export async function edit(docOrRef,patch,ctx={}){
+  const doc=await get(docOrRef,ctx)
+  if(patch===null||typeof patch!=='object')throw error('patch must be a JSON object (merge patch) or an array of operations (JSON Patch).','invalid_patch')
+  let next=Array.isArray(patch)?applyOps(doc,patch):mergePatch(doc,patch)
+  if(!next||typeof next!=='object'||Array.isArray(next))throw error('The patch must leave a JSON object.','invalid_patch')
+  for(const field of doc.derived??[])if(JSON.stringify(next[field])===JSON.stringify(doc[field]))delete next[field]
+  delete next.derived
+  const changed=JSON.stringify(next)!==JSON.stringify(doc)
+  if(changed&&doc.id!==undefined&&next.id===doc.id){
+    const {id,key,...rest}=next
+    next={format:rest.format,level:rest.level,origin:rest.origin??'fx:'+id,...rest}
+  }
+  return {doc:next,changed,validation:validateDoc(next)}
+}
+
+const loader=ctx=>ref=>get(ref,ctx)
+// Every function below also takes a reference instead of a document.
+export async function resolve(docOrRef,ctx={}){
+  const doc=await get(docOrRef,ctx)
+  const checked=validateDoc(doc)
+  if(!checked.ok)throw Object.assign(error('Invalid document: '+checked.errors.slice(0,5).map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
+  return resolveDoc(doc,loader(ctx),{look:ctx.look})
+}
+
+// Editor state of a resolved legacy document; free compositions and scenes
+// wait for the composition runtime (step 7).
+export async function settings(doc,overrides={},ctx={}){
+  const checked=validateSettings(overrides)
+  if(!checked.ok)throw Object.assign(error('Invalid settings: '+checked.errors.map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
+  const resolved=await resolve(doc,{...ctx,look:overrides?.style??ctx.look})
+  if(resolved.level==='scene')throw notYet('scenes need compileScene()')
+  const shape=legacyShape(resolved)
+  if(!shape.main)throw notYet(shape.reason)
+  return {resolved,state:stateOf(toRecord(resolved),overrides)}
+}
+
+export function compileScene(){throw notYet('compileScene()')}
+
+export async function instantiate(doc,opts={},ctx={}){
+  const {resolved,state}=await settings(doc,opts.settings,ctx)
+  const {createVFX}=await import('../engine/engine.js')
+  const fx=createVFX(state)
+  return {group:fx.group,update:fx.update,get duration(){return fx.duration},events:resolved.events??[],
+    setLOD:fx.setLOD,setDistance:fx.setDistance,setTransform:fx.setTransform,dispose:fx.dispose,settings:state}
+}
+
+// -> {files: [{name, data: string | Uint8Array}], notes: string[]}
+export async function exportDoc(doc,target,opts={},ctx={}){
+  if(target==='index-js'&&doc==null)return exportState({id:0},target,opts)
+  const {resolved,state}=await settings(doc,opts.settings,ctx)
+  return exportState(state,target,{...opts,doc:resolved})
+}
+export {FORMAT as format}

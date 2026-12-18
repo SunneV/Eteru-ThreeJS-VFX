@@ -1,0 +1,136 @@
+# MCP server
+
+Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 4812 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
+
+The server works on **eteru-vfx/1 documents** (JSON). An `effect` is one renderer with its parameters. A `composition` stacks layers of components. A `scene` places actors and links their events. Every published preset is available as a document: presets without layers are effects, presets with extra layers (`mods`) are compositions.
+
+## Run
+
+Install Node.js 20 or later and run `npm ci` once. Then start the server from the repository directory:
+
+```sh
+npm run mcp
+```
+
+The server speaks JSON-RPC 2.0 over stdio, one message per line. To serve Streamable HTTP instead, run `node mcp/server.mjs --http 8765` and connect to `http://127.0.0.1:8765/mcp`. The HTTP server listens on 127.0.0.1 only and rejects requests from other origins.
+
+Previews and engine exports draw frames with the editor renderer in a headless Edge or Chrome, and need Node.js 22 or later. The server starts the browser on first use and closes it on exit. Set `VFX_BROWSER` to the path of a Chromium-based browser if neither Edge nor Chrome is installed in the default location.
+
+### Client configuration
+
+Most clients accept this configuration. Replace the path with the location of your checkout.
+
+```json
+{
+  "mcpServers": {
+    "eteru-vfx": {
+      "command": "node",
+      "args": ["/path/to/Eteru-ThreeJS-VFX/mcp/server.mjs"],
+      "env": {"VFX_WORKSPACE": "/path/to/Eteru-ThreeJS-VFX/.vfx-workspace"}
+    }
+  }
+}
+```
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VFX_WORKSPACE` | `.vfx-workspace/` in the repository | Drafts (`drafts/`) and exports (`exports/`). The server writes nowhere else. |
+| `VFX_BROWSER` | Edge, then Chrome | Chromium executable for previews and baked exports. |
+| `VFX_BROWSER_PROFILES` | `.profiles/` in the workspace | Temporary browser profiles, removed when the browser closes. |
+
+## Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `vfx_search` | Search the catalog by words and facets (`kind`, `type`, `role`, `element`, `scale`, `playback`, `level`, `collection`, `family`, `theme`, `technique`, `cue`), or list the workspace drafts. One result per variant family unless `filters.family` is set. |
+| `vfx_get` | Fetch a document by reference. `resolve: true` inlines references and adds derived phases and contact events. `settings: true` also returns the editor state used for exports. |
+| `vfx_schema` | JSON Schema of `document`, `effect`, `composition`, `scene` or `settings`, the list of renderer `kinds`, or the parameters of one kind, for example `babylon`. |
+| `vfx_validate` | Check a document and report errors with JSON Pointer paths, lint warnings and whether it can be played now. |
+| `vfx_edit` | Apply an RFC 7396 merge patch or RFC 6902 operations. Editing a published preset creates a draft with `origin: "fx:<id>"`. `save_as` saves it in the workspace. |
+| `vfx_compose` | Build a composition or a scene from references, kinds and inputs, validate it and save it as `draft:<name>`. |
+| `vfx_preview` | Render up to 8 frames and return one PNG strip. |
+| `vfx_export` | Export to any target and write the files to the workspace. Returns the paths, a summary and small text files inline. |
+| `vfx_engines` | List export targets, engine versions, shader languages and options. |
+
+References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:current:heart-of-the-tide"` for its stable key, and `"draft:<name>"`, `"comp:<name>"` or `"scene:<name>"` for workspace drafts.
+
+### Export targets
+
+| Target | Output |
+| --- | --- |
+| `threejs-module` | `.mjs` module with the live 3D effect. `createEffect()`, `scene.add(fx.group)`, `fx.update(seconds)`. |
+| `json-project` | Editor project (`eteru-threejs-vfx-v1`). Open it with **Export → Load JSON project**. |
+| `index-js` | JavaScript array of catalog rows. |
+| `bevy` | Atlas + Bevy 0.20 material (`effect.wesl`, `main.rs`). |
+| `bevy-018` | Atlas + Bevy 0.18 material (`effect.wgsl`, legacy `#import` syntax). |
+| `godot` | Atlas + Godot 4 spatial shader and `play.gd`. |
+| `unity` | Atlas + Unity URP unlit shader and `EteruVfxPlayer.cs`. |
+| `unreal` | Atlas + HLSL for a Custom expression. |
+| `all-engines` | One atlas with the files of all four engines. |
+| `png`, `png-alpha`, `spritesheet`, `gif` | Still frame, transparent still, 4 × 4 sprite sheet, animated GIF. |
+
+Engine targets bake a flipbook atlas (RGBA, straight alpha, sRGB, 2-pixel gutters) with the same layout and shader files as **Export → Engine shaders** in the editor. The defaults are 8 × 8 frames of 384 px from a fixed viewpoint. Set `options` such as `{"size": 256, "columns": 8, "loop": true}`, and `settings` such as `{"style": "toon", "mood": "none"}` to change the look before baking. WebM recording needs the browser editor.
+
+## Worked example
+
+Fetch the water study #4767, give it an ember palette, add a spark layer and export it for Bevy and Godot. The calls below are the `arguments` of `tools/call`.
+
+**1. Find and read the effect**
+
+```json
+{"name": "vfx_search", "arguments": {"query": "koi whirlpool"}}
+{"name": "vfx_get", "arguments": {"ref": 4767}}
+```
+
+The document has the header (`name`, `palette`, `duration`, `taxonomy`) and one renderer:
+
+```json
+{"format": "eteru-vfx/1", "level": "effect", "id": 4767, "key": "current:heart-of-the-tide",
+ "name": "Heart of the Tide", "palette": ["#021a3d", "#008dae", "#ccfcff"], "duration": 10.4,
+ "render": {"kind": "current", "params": {"cat": 56, "variant": 0, "size": 1, "energy": 1, "...": "..."}}}
+```
+
+**2. Change the palette**
+
+```json
+{"name": "vfx_edit", "arguments": {"ref": 4767,
+  "patch": {"palette": ["#1b0b3a", "#ff5a1f", "#fff2b0"]}, "save_as": "tide-ember"}}
+```
+
+The result is saved as `draft:tide-ember`. It has no `id`, and `origin` is `"fx:4767"`.
+
+**3. Add a spark layer**
+
+```json
+{"name": "vfx_compose", "arguments": {"name": "Ember tide with sparks",
+  "layers": [{"use": "draft:tide-ember"}, {"kind": "sparks"}]}}
+```
+
+`sparks` is a stacked layer kind, so the second layer becomes `{"as": "sparks", "mod": true, ...}`. It shares the clock, space and parameters of the main layer. The draft is saved as `draft:ember-tide-with-sparks`, and the result reports `"instantiable": true`.
+
+**4. Preview and export**
+
+```json
+{"name": "vfx_preview", "arguments": {"ref": "draft:ember-tide-with-sparks", "frames": 4}}
+{"name": "vfx_export", "arguments": {"ref": "draft:ember-tide-with-sparks", "target": "bevy"}}
+{"name": "vfx_export", "arguments": {"ref": "draft:ember-tide-with-sparks", "target": "godot",
+  "options": {"size": 256, "columns": 8}}}
+```
+
+Each export writes the ZIP and its unpacked files to `exports/<name>-<target>/` in the workspace. For Bevy, copy `Bevy/main.rs`, `Bevy/effect.wesl` and `atlas.png` into a project as described in [Use in Bevy](../README.md#use-in-bevy). Export `threejs-module` for the live 3D effect, or `json-project` to keep editing it in the editor.
+
+## Mixing components
+
+Stacked layers (`mod: true`) of the kinds `sparks`, `smoke`, `motes`, `stars`, `shards`, `flame`, `bolt`, `ripple`, `crack`, `snow`, `rain`, `leaves`, `runes` and `beam` play and export now. A layer may also bring its own time window (`at: [0.05, 1]`), `transform`, `anchor` or `with` inputs, and a scene may link actor events to actions:
+
+```json
+{"level": "composition", "name": "Fireball", "layers": [
+  {"as": "core", "use": "fx:4773"},
+  {"as": "flame", "use": "fx:4779", "at": [0.05, 1], "with": {"palette": "$palette"}, "transform": {"scale": 0.8}}]}
+```
+
+Such documents validate, resolve and save now. Playback and export of free compositions and scenes arrive with the composition runtime. Until then, those tools return an error that says so.
+
+## Security
+
+The server writes only inside the workspace. Draft and folder names become slugs, and every path is checked after links are resolved. Drafts are limited to 1 MiB, single export files to 64 MiB and one export to 256 MiB. The server runs no shell commands, and its only network traffic is the local page server and the browser on 127.0.0.1.

@@ -10,7 +10,7 @@ export const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
 if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in package.json')
 export const release='Eteru-ThreeJS-VFX-'+pkg.version
-const directories=['src','styles','docs','examples','vendor','scripts','tests']
+const directories=['src','styles','docs','examples','vendor','scripts','tests','mcp']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const vendorNotices=['three','bree-serif','nunito'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const baseFiles=['index.html','README.md','package.json','package-lock.json',...projectNotices]
