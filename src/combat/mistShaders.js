@@ -53,6 +53,27 @@ export const sourceFragment=`
   void main(){
     if(floor(gl_FragCoord.y/cells)!=altitude.z||profile.x<.001)discard;
     vec2 axis=segment.zw-segment.xy;
+    if(front.x==0.&&front.y>0.){
+      // A shaft splits the air sideways along its whole swept path. Weight
+      // the descending wave at the local flight height, including steep arcs.
+      float u=clamp(dot(world-segment.xy,axis)/max(.00001,dot(axis,axis)),0.,1.);
+      float y=mix(altitude.x,altitude.y,u);
+      float weight=1.-smoothstep(0.,profile.w,abs(y-altitude.w-front.z));
+      weight*=1.-smoothstep(front.w,front.w+.16,y);
+      vec2 origin=segment.xy+axis*u;
+      vec2 offset=(world-origin)/profile.x;
+      float d=length(offset);
+      if(weight<=0.||d>=1.5)discard;
+      vec2 across=vec2(-axis.y,axis.x)/max(.001,length(axis));
+      float side=clamp(dot(offset,across)*2.3,-1.,1.);
+      float core=1.-smoothstep(.2,1.,d);
+      float lip=1.-smoothstep(0.,.54,abs(d-.96));
+      float spread=1.-smoothstep(.56,1.42,d);
+      vec2 push=wind.xy*core+across*(wind.z*side+wind.w)*spread;
+      weight*=passage(origin,world,altitude.w,y);
+      gl_FragColor=vec4(push,profile.y*(core-.64*lip),profile.z*(.44*core+lip))*weight;
+      return;
+    }
     vec3 shaft=vec3(axis/profile.x,(altitude.y-altitude.x)/profile.w);
     vec3 point=vec3((world-segment.xy)/profile.x,(altitude.w-altitude.x)/profile.w);
     float t=clamp(dot(point,shaft)/max(.00001,dot(shaft,shaft)),0.,1.);

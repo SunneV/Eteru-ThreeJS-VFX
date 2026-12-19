@@ -14,7 +14,7 @@ function impulses(t,options,offset=.13){
   const fx=createCombat({...recipe,count:1,...options})
   t.after(()=>fx.dispose())
   const event=fx.plan.events[0],waves=[]
-  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,band,bias,seed)=>{
+  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,{band,bias,seed}={})=>{
     assert.ok([...a,...b,...v,r,push,spin,clear,heat,reach].every(Number.isFinite))
     if(band)waves.push({r,push,spin,heat,bias,seed,along:v.dot(event.heading)})
   })
@@ -74,7 +74,7 @@ test('an airborne bolt sweeps the physical flight segment before impact',t=>{
   t.after(()=>fx.dispose())
   const e=fx.plan.events[0],at=(e.launch+e.contact)*.5
   const trail=[]
-  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,band)=>{
+  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,{band}={})=>{
     if(!band&&heat>0&&a.y>.9)trail.push([a.distanceTo(b),v.dot(e.heading)])
   })
   input.reset(at-1/30)
@@ -103,7 +103,7 @@ test('a dodged bolt keeps stirring air beyond the target until it fades',t=>{
   const fx=createCombat({...recipe,type:'crossbow',count:1,defenses:['evade']})
   t.after(()=>fx.dispose())
   const e=fx.plan.events[0],distances=[]
-  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,band)=>{
+  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,{band}={})=>{
     if(!band&&heat>0&&a.y>.9)distances.push(b.clone().sub(e.end).dot(e.heading))
   })
   input.reset(e.contact)
@@ -158,7 +158,16 @@ test('late enable, seek, redraw and teardown use real checkpoints and release ev
   fx.setMist(true,{mistGust:150})
   fx.update(1.2)
   assert.equal(calls.length,186,'a new force replays the flow to the same time')
-  fx.setMist(false)
+  const previous=fx.atmosphere,allocated=targets.size
+  const next=createCombat({...recipe,type:'crossbow',variant:'burst',count:1})
+  t.after(()=>next.dispose())
+  next.attachRenderer(renderer,'ultra',fx)
   assert.equal(fx.atmosphere,undefined)
+  assert.equal(next.atmosphere,previous)
+  next.update(1.2)
+  assert.equal(calls.length,258,'switching must replay from zero, ignoring the previous checkpoint')
+  assert.equal(targets.size,allocated,'the new flight reuses targets and checkpoints')
+  next.setMist(false)
+  assert.equal(next.atmosphere,undefined)
   assert.equal(released.size,targets.size)
 })

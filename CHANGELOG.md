@@ -2,6 +2,12 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.9] - 2026-12-19 · Arrow wakes and faster attack switching
+
+- Arrows and bolts part the mist along their flight path. A weaker wave follows underneath, including after a missed shot. High arcs clear the mist.
+- Switching attacks at the same quality reuses GPU textures and shader programs. The studio keeps recent attack previews within a memory budget and resets the mist for each new fight.
+- Compare the arrow wake and the hex dome side by side in the README.
+
 ## [2026.12.8] - 2026-12-19 · Reactive Mist
 
 - Follow projectiles through eight layers of GPU mist in Combat. A shot leaves a wake at flight height and sends a weaker wave toward the ground. Fighters, shields and domes redirect the flow.

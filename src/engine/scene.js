@@ -150,11 +150,28 @@ export function createStage(canvas,initial) {
     }
     changed=true
   }
+  // Three releases a shader program with its last material. Keep the
+  // outgoing cast detached until the incoming cast has drawn once.
+  const combatPreviews=previewCache({count:modest?3:8,limit:(modest?8:20)*1024*1024})
+  let outgoing=null
+  function releaseOutgoing(){
+    if(!outgoing)return
+    const key=outgoing.previewKey
+    if(key&&!outgoing.atmosphere)combatPreviews.put(key,outgoing,outgoing.plan.config.type)
+    else outgoing.dispose()
+    outgoing=null
+  }
   function configureDoc(doc,s=settings,take=null){
     const prevStyle=style
     sceneRef=doc
+    releaseOutgoing()
+    if(!take)combatPreviews.clear()
+    if(take&&docMode==='combat'){
+      outgoing=sceneDoc
+      outgoing.group.removeFromParent()
+    }else sceneDoc?.dispose()
+    sceneDoc=null
     docMode=null
-    if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
     if(fx?.group){fx.group.visible=true;fx.group.position.set(0,0,0)}
     if(previewActor?.group)previewActor.group.visible=false
     settings={...settings,...s}
@@ -179,7 +196,7 @@ export function createStage(canvas,initial) {
     userOrbit=false
     if(take){
       sceneDoc=take
-      take.attachRenderer?.(renderer,quality)
+      take.attachRenderer?.(renderer,quality,outgoing)
       docMode='combat'
       scene.add(take.group)
     }else if(doc.level==='scene'){
@@ -209,6 +226,8 @@ export function createStage(canvas,initial) {
     return sceneDoc
   }
   function clearDoc(){
+    releaseOutgoing()
+    combatPreviews.clear()
     if(sceneDoc){sceneDoc.dispose();sceneDoc=null}
     docMode=null
     if(fx?.group){fx.group.visible=true;fx.group.position.set(0,0,0)}
@@ -434,6 +453,7 @@ export function createStage(canvas,initial) {
         if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',post.impact??0,post.rush??0,post,sceneDoc.atmosphere)
         else renderer.render(scene,camera)
       }finally{
+        releaseOutgoing()
         if(camPose){
           camera.position.copy(oldPos);controls.target.copy(oldTarget);camera.quaternion.copy(oldQuat)
           if(oldFov!==camera.fov){camera.fov=oldFov;camera.updateProjectionMatrix()}
@@ -582,8 +602,9 @@ export function createStage(canvas,initial) {
     drawScene(at)
     changed=true
   }
-  return {beginCapture,setPractice,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>sceneDoc?null:previewBinding,
+  return {beginCapture,setPractice,clearCache(){cache.clear();combatPreviews.clear()},pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>sceneDoc?null:previewBinding,
     resize,
+    takeCombat:combatPreviews.take,
     configureCombat(take,s){return configureDoc({palette:s.colors},s,take)},
     setSceneView(viewMode){settings={...settings,viewMode};reset()},
     setDebugOverlay(ctrl){if(debugOverlay?.group)debugOverlay.group.removeFromParent();debugOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},

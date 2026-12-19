@@ -28,13 +28,22 @@ const impulse={
   meteor:{fall:1,comet:1.24,cataclysm:1.73}
 }
 
+// Sample the pressure wave every 40 cm of descent. Each pair of samples
+// overlaps in height, even when the solver runs at 30 Hz.
+const dropStep=.4,waveSpeed=12
+export const wakeSamples=Array.from({length:7},(_,i)=>{
+  const drop=i*dropStep
+  return {drop,delay:drop/waveSpeed,attenuation:Math.exp(-1.35*drop)}
+})
+
 export function mistForces(plan,cast,emit){
   const c=plan.config
   const [width,drive,radius,blast,swirl]=profiles[c.type]
+  const ranged=isRanged(c.type)
   const blade=c.type==='slash'||c.type==='wave'
   const ray=c.type==='beam'||c.type==='lightning'
   const meteor=c.type==='meteor'
-  const focus=cast.hero.rig.sockets[blade||isRanged(c.type)?'weapon_tip':'staff_orb']
+  const focus=cast.hero.rig.sockets[blade||ranged?'weapon_tip':'staff_orb']
   const vertical=meteor||['thunder','cloud','pillar'].includes(c.variant)
   const spin=c.variant==='vortex'?2.8:c.variant==='spiral'?1.9:swirl
   const actors=[cast.hero,...cast.opponents]
@@ -53,7 +62,7 @@ export function mistForces(plan,cast,emit){
     const strength=Math.sqrt(energy)*(1-u*u)
     const band=.36+Math.min(.49,size*.085)+.21*u
     gust.copy(axis).setY(0).normalize().multiplyScalar(2.4*bias*strength)
-    emit(center,center,r,gust,4.2*strength,turn*strength,.86*strength,.94*strength,4.8,band,bias,seed,age)
+    emit(center,center,r,gust,4.2*strength,turn*strength,.86*strength,.94*strength,4.8,{band,bias,seed,age})
   }
   function release(e,beat,t,power){
     if(e.secondary)return
@@ -84,6 +93,27 @@ export function mistForces(plan,cast,emit){
     direction.setY(0).normalize().multiplyScalar(Math.min(5.7,speed*.55))
     emit(a,b,.66+.8*run,direction,.54+1.35*run+Math.min(2,down*.29),0,.92,.19*run,1.38)
   }
+  // Resample the actual path behind the arrow. A delayed gust can reach
+  // the ground after contact, without extending the shot through a ward.
+  function arrowWake(e,t,dt,beat,power,missed){
+    const end=e.contact+(missed?missedTail:0)
+    if(t>end+wakeSamples.at(-1).delay+dt)return
+    for(const sample of wakeSamples){
+      const time=t-sample.delay
+      if(time<=e.launch)break
+      if(time-dt>=end)continue
+      at(e,Math.max(e.launch,time-dt),from)
+      at(e,Math.min(time,end),to)
+      if(Math.max(from.y,to.y)+dropStep<sample.drop)continue
+      direction.subVectors(to,from).setY(0)
+      const speed=direction.length()/dt
+      const fade=missed?1-smooth((time-e.contact)/missedTail):1
+      const gain=power*fade*sample.attenuation*Math.min(1.35,speed/11)
+      const r=width*2.35*Math.sqrt(beat.power)+.1*sample.drop
+      direction.normalize().multiplyScalar(drive*gain)
+      emit(from,to,r,direction,drive*3.1*gain,spin*gain,.69*gain,.84*gain,dropStep,sample)
+    }
+  }
   function attack(e,t,dt){
     if(t<e.launch||t>e.contact+e.hold+1.17)return
     if(e.groupWard?.primary===false)return
@@ -93,7 +123,8 @@ export function mistForces(plan,cast,emit){
     release(e,beat,t,power)
     const missed=e.defense==='evade'&&!meteor
     const tail=missed?missedTail:e.hold
-    if(c.type!=='slash'&&!e.secondary&&age<=Math.max(tail,dt)){
+    if(ranged&&!e.secondary)arrowWake(e,t,dt,beat,power,missed)
+    else if(c.type!=='slash'&&!e.secondary&&age<=Math.max(tail,dt)){
       if(ray){
         from.copy(e.origin)
         if(c.type==='beam'&&!vertical)from.setFromMatrixPosition(focus.matrixWorld)

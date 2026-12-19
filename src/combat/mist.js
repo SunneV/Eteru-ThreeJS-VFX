@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
-import {mistForces} from './mistForces.js'
+import {mistForces,wakeSamples} from './mistForces.js'
+import {isRanged} from './plan.js'
 import {mistObstacles,visibility,obstacleField} from './mistObstacles.js'
 import {mistVolume} from '../engine/mistVolume.js'
 import * as shader from './mistShaders.js'
@@ -21,51 +22,69 @@ function sourcePlane(){
   return geometry
 }
 
-function sources(uniforms,plan,cast){
-  const geometry=sourcePlane()
-  // Per event: flight, recoil, contact, shock front and a channel echo.
-  const capacity=(cast.opponents.length+3+5*plan.events.length)*layers
-  function input(name){
-    const attribute=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
-    attribute.setUsage(T.DynamicDrawUsage)
-    geometry.setAttribute(name,attribute)
-    return attribute
+function sources(uniforms){
+  let geometry=sourcePlane(),forces
+  const fields=['endpoints','motion','shape','limits','crest']
+  function reserve(capacity){
+    if(geometry.attributes.motion?.count>=capacity)return
+    if(geometry.attributes.motion){
+      geometry.dispose()
+      geometry=sourcePlane()
+      mesh.geometry=geometry
+    }
+    for(const name of fields){
+      const attribute=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
+      geometry.setAttribute(name,attribute.setUsage(T.DynamicDrawUsage))
+    }
   }
-  const ends=input('endpoints'),wind=input('motion'),profile=input('shape'),altitude=input('limits')
-  const front=input('crest')
   const material=fxMaterial({uniforms,vertex:shader.sourceVertex,fragment:visibility+shader.sourceFragment,fragmentChunks:noise,
     colorspace:false,depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,
     blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation})
   const mesh=new T.Mesh(geometry,material)
   mesh.frustumCulled=false
-  const forces=mistForces(plan,cast,(a,b,r,v,push,spin,clear,heat,reach,band=0,bias=0,seed=0,age=0)=>{
+  const heights=uniforms.heights.value
+  function emit(a,b,r,v,push,spin,clear,heat,reach,pulse){
+    const {endpoints:ends,motion:wind,shape:profile,limits:altitude,crest:front}=geometry.attributes
+    const arrow=pulse?.drop!==undefined,top=heights[layers-1]
+    const bottomY=Math.min(a.y,b.y),topY=Math.max(a.y,b.y)
+    if(arrow&&bottomY>=top+.16)return
+    const extent=reach*(arrow?1:1.6)
     for(let i=0;i<layers;i++){
-      const height=uniforms.heights.value[i]
-      // The gust front is a ground response. A swept projectile must
-      // intersect this actual slab, including the current height setting.
-      if(!band&&(Math.min(a.y,b.y)>height+reach*1.6||Math.max(a.y,b.y)<height-reach*1.6))continue
+      const height=heights[i]
+      const sourceY=height+(pulse?.drop??0)
+      if(!pulse?.band&&(bottomY>sourceY+extent||topY<sourceY-extent))continue
       const k=geometry.instanceCount++
       ends.setXYZW(k,a.x,a.z,b.x,b.z)
       altitude.setXYZW(k,a.y,b.y,i,height)
       wind.setXYZW(k,v.x,v.z,push,spin)
       profile.setXYZW(k,r,clear,heat,reach)
-      front.setXYZW(k,band,bias,seed,age)
+      // A zero band with a positive second component marks a flight wake.
+      if(arrow)front.setXYZW(k,0,1,pulse.drop,top)
+      else if(pulse)front.setXYZW(k,pulse.band,pulse.bias,pulse.seed,pulse.age)
+      else front.setXYZW(k,0,0,0,0)
     }
-  })
-  return {mesh,reset:forces.reset,step(time){
+  }
+  function bind(plan,cast){
+    const perEvent=isRanged(plan.config.type)?wakeSamples.length+3:5
+    reserve((cast.opponents.length+3+perEvent*plan.events.length)*layers)
+    forces=mistForces(plan,cast,emit)
+  }
+  function step(time){
     geometry.instanceCount=0
     forces.step(time,uniforms.dt.value)
-    for(const input of [ends,wind,profile,altitude,front]){
+    for(const name of fields){
+      const input=geometry.attributes[name]
       input.clearUpdateRanges()
       if(geometry.instanceCount)input.addUpdateRange(0,geometry.instanceCount*4)
       input.needsUpdate=true
     }
-  }}
+  }
+  return {mesh,bind,step,reset:time=>forces.reset(time)}
 }
 
 // A bounded set of GPU snapshots allows exact reverse seeks. Replaying a
 // checkpoint advances the same fixed ticks as playback and GIF capture.
-export function createMist(renderer,quality,plan,cast,colors){
+export function createMist(renderer,quality){
   const hz=quality==='eco'?30:60
   const limit=Math.floor(renderer.capabilities.maxTextureSize/layers)
   const cells=Math.min(limit,quality==='eco'?144:quality==='ultra'?320:240)
@@ -80,8 +99,8 @@ export function createMist(renderer,quality,plan,cast,colors){
   }
   const forces=target(),air=target(),pressure=[target(),target()]
   let older=target(),newer=target()
-  const boundaries=target(),obstacles=mistObstacles(plan,cast),heights=new Float32Array(layers)
-  const u={...obstacles.uniforms,heights:uniform(heights),boundaries:uniform(boundaries.texture),
+  const boundaries=target(),heights=new Float32Array(layers)
+  const u={heights:uniform(heights),boundaries:uniform(boundaries.texture),
     span:uniform(span),layers:uniform(layers),cells:uniform(cells),dt:uniform(1/hz),clock:uniform(0),
     field:uniform(null),forces:uniform(forces.texture),unprojected:uniform(air.texture),strength:uniform(1),heightScale:uniform(1)}
   const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
@@ -99,10 +118,11 @@ export function createMist(renderer,quality,plan,cast,colors){
   const copy=pass('void main(){gl_FragColor=readCell(cell());}')
   const quad=new T.Mesh(triangle,init)
   quad.frustumCulled=false
-  const input=sources(u,plan,cast)
+  const input=sources(u)
   const draw={span:u.span,cells:u.cells,layers:u.layers,vertical:uniform(new T.Vector4(spacing,stretch,mistHeight(2),mistHeight(layers-1))),
     older:uniform(null),newer:uniform(null),phase:uniform(0),clock:uniform(0),mistLook:uniform(new T.Vector3(1,1,1))}
-  const volume=mistVolume(renderer,quality,triangle,draw,colors[2],shader.shade)
+  const glow=new T.Color()
+  const volume=mistVolume(renderer,quality,triangle,draw,glow,shader.shade)
 
   function run(material,output,source){
     u.field.value=source?.texture??null
@@ -110,9 +130,23 @@ export function createMist(renderer,quality,plan,cast,colors){
     renderer.setRenderTarget(output)
     renderer.render(quad,camera)
   }
-  const stride=hz*Math.max(1,Math.ceil(plan.duration/9))
   const checkpoints=new Map(),spare=[]
-  let tick=-1
+  let tick=-1,stride,obstacles,palette
+  function invalidate(){
+    spare.push(...checkpoints.values())
+    checkpoints.clear()
+    tick=-1
+  }
+  // Transfer only GPU storage and compiled passes. No time, actor, barrier
+  // or checkpoint from the previous attack can participate in the new one.
+  function bind(plan,cast,colors){
+    invalidate()
+    palette=colors
+    stride=hz*Math.max(1,Math.ceil(plan.duration/9))
+    obstacles=mistObstacles(plan,cast)
+    Object.assign(u,obstacles.uniforms)
+    input.bind(plan,cast)
+  }
   function configure(settings){
     draw.mistLook.value.set(settings.mistDensity/100,settings.mistHeight/100,settings.mistGlow/100)
     const strength=settings.mistGust/100,height=settings.mistHeight/100
@@ -120,11 +154,7 @@ export function createMist(renderer,quality,plan,cast,colors){
     if(strength===u.strength.value&&height===u.heightScale.value)return
     u.strength.value=strength
     u.heightScale.value=height
-    // Keep the allocated textures. Previous velocities no longer match
-    // the new force, so refill the cache from the deterministic cast.
-    spare.push(...checkpoints.values())
-    checkpoints.clear()
-    tick=-1
+    invalidate()
   }
   function advance(end){
     const base=Math.floor((end-1)/stride)*stride
@@ -162,6 +192,7 @@ export function createMist(renderer,quality,plan,cast,colors){
   }
   const background=new T.Color()
   function update(time){
+    glow.copy(palette[2])
     const frame=time*hz,end=Math.max(1,Math.ceil(frame))
     if(end!==tick){
       const prior=renderer.getRenderTarget(),auto=renderer.autoClear,alpha=renderer.getClearAlpha()
@@ -188,5 +219,5 @@ export function createMist(renderer,quality,plan,cast,colors){
     for(const resource of [...targets,...materials,triangle,input.mesh.geometry,input.mesh.material])resource.dispose()
     checkpoints.clear()
   }
-  return {update,volume,configure,dispose}
+  return {bind,update,volume,configure,dispose}
 }

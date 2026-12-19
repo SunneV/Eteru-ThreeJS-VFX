@@ -44,8 +44,20 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
     const rewind=await frame(1.48)
     button.click()
     const disabled=await frame(1.48)
+    const state=button.getAttribute('aria-pressed'),time=slider.value
+    button.click()
+    const select=type=>document.querySelector('[data-battle="type:'+type+'"]').click()
+    select('bow')
+    const arrow=await frame(1.16)
+    select('orb')
+    const fire=await frame(1.55)
+    const create=gl.createTexture
+    let textures=0
+    gl.createTexture=function(){textures++;return create.call(this)}
+    try{select('bow')}finally{gl.createTexture=create}
+    const back=await frame(1.16)
     return {effect:diff(dry,active),rewind:diff(active,rewind),disabled:diff(dry,disabled),
-      time:slider.value,err:gl.getError(),state:button.getAttribute('aria-pressed')}
+      time,state,err:gl.getError(),textures,changed:diff(arrow,fire),restored:diff(arrow,back)}
   })()`)
   assert.deepEqual(page.errors,[])
   if(result.unsupported)return t.skip('Floating-point render targets unavailable')
@@ -54,8 +66,10 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
   assert.equal(Number(result.time),1.48)
   assert.ok(result.effect>1,JSON.stringify(result))
   assert.ok(result.rewind<.5&&result.disabled<.5,JSON.stringify(result))
+  assert.equal(result.textures,0,'a warm attack switch reuses the mist targets')
+  assert.ok(result.changed>1&&result.restored<.5,JSON.stringify(result))
 
-  const {domes:[broken,intact],flight:[high,low],err}=await page.evaluate('('+sampleFlow.toString()+')()')
+  const {domes:[broken,intact],flight:[high,low],bow,err}=await page.evaluate('('+sampleFlow.toString()+')()')
   assert.deepEqual(page.errors,[])
   assert.equal(err,0)
   assert.ok(intact.outer[1]>.3,'the expanding dome pushes the outer rim along +Z')
@@ -66,6 +80,12 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
   assert.ok(high.at[5]>.2&&high.at[5]>high.at[4]&&high.at[5]>high.at[6])
   assert.ok(high.after[3]>high.at[3]&&high.after[3]<high.after[5],'a delayed weaker wake travels down')
   assert.ok(Math.max(...low.at)<.01,'the same bolt passes above a low bank')
+  // Actual velocity on opposite sides of a real arrow, with glow disabled.
+  assert.ok(bow.at.left>.4&&bow.at.right>.4,JSON.stringify(bow))
+  assert.ok(bow.at.clear>.25,'the shaft opens a channel at flight height')
+  assert.ok(bow.after.ground>bow.at.ground+.2,'the lower bank parts after the shaft passes')
+  assert.ok(bow.after.clearGround>.1,'mist density falls under the flight path')
+  assert.ok(bow.after.ground<(bow.at.left+bow.at.right)/2,'the ground receives a weaker wave')
 })
 
 // Read the projected flow before volume shading so bloom, camera and the
@@ -86,10 +106,10 @@ async function sampleFlow(){
     renderer.readRenderTargetPixels(target,Math.floor((x/40+.5)*n),Math.floor((z/40+.5+i)*n),1,1,buffer)
     return Array.from(buffer,T.DataUtils.fromHalfFloat)
   }
-  function run(options,check){
+  function run(options,check,quality='eco'){
     const fx=createCombat({type:'orb',motion:'dash',count:1,enemies:1,defenses:['hit'],seed:179,...options})
     try{
-      fx.attachRenderer(renderer,'eco')
+      fx.attachRenderer(renderer,quality)
       return check(fx,fx.plan.events[0])
     }finally{fx.dispose()}
   }
@@ -113,7 +133,24 @@ async function sampleFlow(){
     fx.update(time+2/30)
     return {at,after:heat()}
   }))
+  const [wake,still]=[100,0].map(mistGust=>run({type:'bow',variant:'direct',mistGlow:0,mistGust},(fx,e)=>{
+    const time=Math.floor(60*(e.launch+e.contact)*.5)/60
+    const p=missilePoint(e,'bow',time-1/120,new T.Vector3())
+    const side=e.side.clone().setY(0).normalize()
+    const speed=(offset,layer)=>{
+      const [x,z]=sample(p.x+side.x*offset,p.z+side.z*offset,layer)
+      return (x*side.x+z*side.z)*Math.sign(offset)
+    }
+    function read(t){
+      fx.update(t)
+      return {left:speed(-.38,4),right:speed(.38,4),clear:-sample(p.x,p.z,4)[2],
+        ground:(speed(-.38,0)+speed(.38,0))/2,clearGround:-sample(p.x,p.z,0)[2]}
+    }
+    return {at:read(time),after:read(time+8/60)}
+  },'auto'))
+  const difference=key=>Object.fromEntries(Object.entries(wake[key]).map(([k,v])=>[k,v-still[key][k]]))
+  const bow={at:difference('at'),after:difference('after')}
   const err=renderer.getContext().getError()
   renderer.dispose()
-  return {domes,flight,err}
+  return {domes,flight,bow,err}
 }

@@ -32,12 +32,12 @@
 
 ## Reactive mist
 
-| Fireball vs. Hex Dome |
-| :---: |
-| [<img src="docs/media/combat-mist.webp" alt="A fireball travels through ground mist, breaks a hexagonal dome and pushes the fog out in a rolling ring" width="100%">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) |
-| **[Break the dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true)** · [Keep the dome intact](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=12&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) · [Attack library](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) |
+| Fireball vs. Hex Dome | Arrow through mist |
+| :---: | :---: |
+| [<img src="docs/media/combat-mist.webp" alt="A fireball breaks a hexagonal dome and pushes mist out in a ring" width="100%">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | [<img src="docs/media/arrow-mist.webp" alt="An ice arrow parts the mist at flight height, then a weaker wave reaches the ground" width="100%">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75) |
+| **[Break the dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true)** · [Keep it intact](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=12&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | **[Follow the arrow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75)** · [Lower the mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=40&mistGust=100&mistGlow=75) |
 
-Watch the air around the defenders. The rising dome pushes mist to its rim. The fireball cuts a narrow path at flight height, then a weaker disturbance travels down. With one hit of durability the dome breaks and fog flows back in. With twelve, the same shot leaves the interior clear.
+Watch the dome push mist to its rim. When it breaks, fog rolls back in. In the second clip, the camera moves closer and playback slows down during flight. Follow the two ridges on either side of the arrow, then watch the ground underneath. Lower the mist to let the same shot pass above it.
 
 Open **Combat → Attack → Mist settings**. Turn **Mist** off and on to compare the same frame. Try these three experiments with the camera fixed.
 
@@ -51,6 +51,19 @@ Combat simulates eight layers on the GPU at **60 Hz** in Auto and Ultra, or **30
 
 ## What's new
 
+**v2026.12.9** · Arrows and bolts push mist sideways at flight height, with a delayed wave below. Switching attacks reuses GPU resources and recent previews. [Browse attacks](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks)
+
+| Feature | v2026.12.8 | v2026.12.9 | Change |
+| :--- | ---: | ---: | ---: |
+| Weapons with a descending arrow wake | 0 | **2** | **↑ 2** |
+| Mist demonstrations | 1 | **2** | **↑ 1** |
+| Playable presets | 4,812 | **4,812** | — |
+| Surface reactions | 7 | **7** | — |
+| Attack variants | 33 | **33** | — |
+
+<details>
+<summary>v2026.12.8 · Reactive Mist</summary>
+
 | Feature | v2026.12.7 | v2026.12.8 | Change |
 | :--- | ---: | ---: | ---: |
 | [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses) | 0 | **7** | **↑ 7** |
@@ -63,6 +76,8 @@ Combat simulates eight layers on the GPU at **60 Hz** in Auto and Ultra, or **30
 | Attack variants | 33 | **33** | — |
 
 The seven reactions extend existing presets. Try [Charged Puddle #518](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=518) to see lightning follow the water around dry ground.
+
+</details>
 
 ## Run locally
 

@@ -267,7 +267,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     score.querySelector('#speed').innerHTML=speed+'×'+icon('chevron')
   }
   function rebuild(config=c){
-    take=createCombat(config,player)
+    take=(!player&&stage.takeCombat?.(JSON.stringify(config)))||createCombat(config,player)
     settings={...combatSettings(config,look),duration:take.duration,repeat}
     stage.configureCombat(take,settings)
     timeline.setCombat(take.plan,config)

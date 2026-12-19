@@ -48,15 +48,28 @@ export function createCombat(input,player=null){
     Object.assign(c,mistSettings(settings),{mist:enabled})
     if(!enabled){mist?.dispose();mist=null}
     else if(device){
-      mist??=createMist(device,detail,plan,cast,colors)
+      if(!mist){
+        mist=createMist(device,detail)
+        mist.bind(plan,cast,colors)
+      }
       mist.configure(c)
     }
   }
-  function attachRenderer(renderer,quality){
+  function releaseMist(renderer,quality){
+    if(device!==renderer||detail!==quality)return null
+    const owned=mist
+    mist=null
+    return owned
+  }
+  function attachRenderer(renderer,quality,previous){
     const ext=renderer.extensions
     if(!ext?.has('EXT_color_buffer_float')&&!ext?.has('EXT_color_buffer_half_float'))return
     device=renderer
     detail=quality
+    if(c.mist&&previous){
+      mist=previous.releaseMist?.(renderer,quality)
+      mist?.bind(plan,cast,colors)
+    }
     setMist(c.mist)
   }
   const personal=cast.opponents.map(o=>shield&&!breaksOnHit(o.enemy.defense)&&o.events.some(e=>e.defense==='ward'&&!e.groupWard)?
@@ -369,6 +382,8 @@ export function createCombat(input,player=null){
   }
   update(0)
   return {group,plan,cast,framing,recolor,update,getLights:()=>lights,getCamera,duration:plan.duration,
-    attachRenderer,setMist,get mistSupported(){return !!device},get atmosphere(){return mist?.volume},
+    // Reads live edits (palette, mist and camera) when leaving an attack.
+    get previewKey(){return player?null:JSON.stringify({...c,camera:framing.mode})},
+    attachRenderer,releaseMist,setMist,get mistSupported(){return !!device},get atmosphere(){return mist?.volume},
     dispose(){mist?.dispose();responses.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
 }

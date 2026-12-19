@@ -52,7 +52,9 @@ Use **Mist ON / OFF** in the top toolbar. It starts on when WebGL 2 supports ren
 
 Open **Attack → Mist settings** for four percentage sliders. **Density** and **Impact glow** update while dragging. **Height** moves the simulation layers, changing which projectiles touch them. **Gust strength** adjusts how strongly the attack moves the mist. Both physical controls recompute the flow on release and keep the playhead fixed. **Reset** returns all four values to 100%. The settings survive shuffle and are included in copied links.
 
-The passing wake follows the swept 3D flight segment, including the tail of a missed shot. Disturbed air transfers a weaker signal down from the previous tick, one layer at a time. A high arc clears the top of the mist, while the separate launch and landing impulses can still disturb the ground.
+Arrows and crossbow bolts split the mist to either side of the swept trajectory. A weaker wave travels down at 12 m/s. The shader blends samples spaced 40 cm apart over the first 2.4 m of descent. Each sample follows the original path, including bends and the tail of a missed shot. An arc above the mist leaves a gap in the trail. Launch and impact send separate gusts.
+
+Switching attacks at the same quality reuses the GPU flow targets. The next cast replaces obstacles and forces and starts with a fresh simulation. The studio keeps up to eight recent attack previews within a 20 MiB estimate, or three within 8 MiB on low-memory devices. Manual play bypasses the preview cache. Leaving Combat releases the cached previews.
 
 Each tick builds a signed distance field from the posed bodies, shields, raised barriers and formation dome. The solver reflects inward velocity and preserves tangential flow. It also clips the expanding source so the wave cannot respawn behind cover. The dome sweeps mist into an outer rim during deployment. Its interior remains clear until the breaking hit finishes its hold. Cosmetic fragments do not keep blocking the air.
 
