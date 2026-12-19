@@ -42,6 +42,16 @@ The renderer and timeline share one compiled schedule. The renderer sets up the 
 
 Run `npm run measure:scenes` with Edge or Chrome installed to measure the first two catalog links. Pass a slug to measure one scene in a fresh profile, for example `npm run measure:scenes -- meadow-aqueduct-duel`. The report shows time from navigation through a GPU readback, live WebGL programs and scene document requests. The first pass starts with a new browser profile. The median uses the next three passes in that profile. Scenes in the same run may share driver caches.
 
+#### Timing, camera offsets and staff casts
+
+A rig's pose curves use the actual key spacing and stop at holds and direction changes. Joint interpolation uses [monotone cubic segments](../src/actors/poseCurve.js). Spatial paths retain their Catmull–Rom arcs. The solver measures travel against the scene duration even when path resampling is off.
+
+Set `rampSeconds` on a `timeWarp` window to ease the change in playback rate on both sides of each boundary. The adjacent windows share the larger requested radius, capped at half of each window. Simulation time at every boundary and the overall duration stay fixed. Omitting the option preserves the linear clock. Use `schedule.displayToSim(seconds)` to sample poses and `schedule.rateAt(seconds)` for the instantaneous rate.
+
+A shot with `eyeAnchor` defaults to an actor-local offset. Set `eyeSpace` to `world` to track the socket while keeping the camera offset independent of the character's rotation. A gap in the shot list keeps the preceding shot active.
+
+[Staff wakes](../src/actors/castWake.js) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
+
 ### 4. Built-in scenes
 
 | Scene | Duration | Shots | Chapters | Characters | Effect uses |

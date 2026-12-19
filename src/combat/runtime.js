@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {disposeTree} from '../engine/engine.js'
-import {combatConfig,elements,isBlade,isRanged,explosive,breaksOnHit,planCombat,sat,smooth,stream} from './plan.js'
+import {combatConfig,dashProgress,elements,isBlade,isRanged,explosive,breaksOnHit,planCombat,sat,smooth,stream} from './plan.js'
 import {applyBarriers,createBarriers} from './defenses.js'
 import {createGroupWard,applyGroupWard} from './groupWard.js'
 import {createMeteor,meteorPoint} from './meteor.js'
@@ -18,6 +18,8 @@ import {bladeWake,flightRenderer,missilePoint} from './flight.js'
 import {volume,eddy,chargeEnergy} from './volume.js'
 import {seal,sparks} from './surfaces.js'
 import {createResponses} from './responses.js'
+import {createMist} from './mist.js'
+import {mistSettings} from './mistSettings.js'
 
 const up=new T.Vector3(0,1,0)
 const tau=2*Math.PI
@@ -41,6 +43,22 @@ export function createCombat(input,player=null){
   const shield=barrierOf(c.barrierId)
   if(shield)plan.wardPalette=shield.colors
   const cast=createCast(plan,group,colors)
+  let mist,device,detail
+  function setMist(enabled,settings=c){
+    Object.assign(c,mistSettings(settings),{mist:enabled})
+    if(!enabled){mist?.dispose();mist=null}
+    else if(device){
+      mist??=createMist(device,detail,plan,cast,colors)
+      mist.configure(c)
+    }
+  }
+  function attachRenderer(renderer,quality){
+    const ext=renderer.extensions
+    if(!ext?.has('EXT_color_buffer_float')&&!ext?.has('EXT_color_buffer_half_float'))return
+    device=renderer
+    detail=quality
+    setMist(c.mist)
+  }
   const personal=cast.opponents.map(o=>shield&&!breaksOnHit(o.enemy.defense)&&o.events.some(e=>e.defense==='ward'&&!e.groupWard)?
     createBarrierOverlay(group,shield.id):null)
   const updateBarriers=createBarriers(group,plan,cast)
@@ -73,7 +91,7 @@ export function createCombat(input,player=null){
   const staff=blade||ranged?null:new T.Mesh(new T.CylinderGeometry(.025,.013,1,7),
     new T.MeshStandardMaterial({color:'#f9edcf',emissive:colors[2],emissiveIntensity:.31,metalness:.5}))
   if(staff)group.add(staff)
-  const slash=blade?bladeWake(group,colors,flavor,c.compact):null
+  const slash=blade?bladeWake(group,colors,flavor,emit,c.compact):null
   const flashes=cast.opponents.map(()=>[seal(group,colors,1),seal(group,wardColor,2),seal(group,clockColor),seal(group,colors,1)])
   const portals=[seal(group,colors),seal(group,colors)]
   const sky=['cloud','pillar'].includes(c.variant)?createSky(group,c,colors,emit):null
@@ -106,7 +124,7 @@ export function createCombat(input,player=null){
       d.fromArray(b.stance).sub(v.fromArray(b.from))
       p.y+=c.motion==='dash'?.25+rng()*1.04:.06
       p.z+=Math.cos(a)*.25
-      if(c.motion==='dash')p.fromArray(b.from).lerp(v.fromArray(b.stance),sat(1-(1-u+x*.23)**3)).addScaledVector(up,.17+x*1.25)
+      if(c.motion==='dash')p.fromArray(b.from).lerp(v.fromArray(b.stance),dashProgress(sat(u-x*.23))).addScaledVector(up,.17+x*1.25)
       emit(p,d,.006+.009*x,c.motion==='dash'?.16+.37*x:.046,colors[4],energy*(c.motion==='dash'?1.17:.51))
     }
   }
@@ -201,6 +219,8 @@ export function createCombat(input,player=null){
   }
   function update(seconds){
     const t=Math.max(0,Math.min(seconds,plan.duration))
+    // Sampling the air may visit other poses. Finish at the exact playhead.
+    mist?.update(t)
     const pose=cast.update(t),b=pose.b
     updateBarriers(t)
     updateGroup(t)
@@ -349,5 +369,6 @@ export function createCombat(input,player=null){
   }
   update(0)
   return {group,plan,cast,framing,recolor,update,getLights:()=>lights,getCamera,duration:plan.duration,
-    dispose(){responses.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
+    attachRenderer,setMist,get mistSupported(){return !!device},get atmosphere(){return mist?.volume},
+    dispose(){mist?.dispose();responses.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
 }

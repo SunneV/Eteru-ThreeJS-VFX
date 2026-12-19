@@ -13,8 +13,8 @@ body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
 #combatStudio :is(.cbBar,header) button{background:transparent;min-width:29px;border-color:transparent}
 #combatStudio button:hover:enabled{border-color:var(--cb-active);background-color:var(--veil)}
 #combatStudio :is(button,input):focus-visible{outline:2px solid var(--cb-active);outline-offset:1px}
-#combatStudio button[aria-pressed=true],#combatStudio .cbBar button[data-battle=capture]{color:var(--cb-on);background:var(--cb-active);border-color:var(--cb-active)}
-#combatStudio button[aria-pressed=true]:hover,#combatStudio .cbBar button[data-battle=capture]:hover{background-color:var(--cb-active)}
+#combatStudio button[aria-pressed=true],#combatStudio .cbBar button.outLaunch{color:var(--cb-on);background:var(--cb-active);border-color:var(--cb-active)}
+#combatStudio button[aria-pressed=true]:hover,#combatStudio .cbBar button.outLaunch:hover{background-color:var(--cb-active)}
 #combatStudio button svg{width:15px;height:15px;flex-shrink:0}
 #combatStudio .cbHelp{position:absolute;top:61px;left:12px;padding:7px 10px;max-width:calc(100% - 340px)}
 .cbHelp b{color:var(--cb-active);margin-left:7px}
@@ -54,6 +54,25 @@ body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
 }
 #combatStudio .cbSummary{margin-top:5px;width:100%;justify-content:space-between;padding-inline:10px}
 #combatStudio .cbHint{opacity:.8;font-size:11px;line-height:1.4;margin:11px 0 0}
+#combatStudio .cbMist{margin-top:9px;border-top:1px solid var(--bar-line);padding-top:7px}
+#combatStudio .cbMistHead{width:100%;padding:5px 8px;gap:7px;min-height:30px}
+#combatStudio .cbMistHead small{margin-left:auto;font-size:11px;color:var(--cb-active)}
+#combatStudio .cbMistHead[aria-expanded=true] .ico-chevron{transform:rotate(180deg)}
+#combatStudio #mistFields{padding:6px 3px 0}
+#combatStudio #mistFields label{display:grid;grid-template-columns:86px minmax(0,1fr) 36px;align-items:center;gap:7px;font-size:11px;min-height:26px}
+#combatStudio #mistFields input{margin:0}
+#combatStudio #mistFields output{font-variant-numeric:tabular-nums;color:var(--cb-active);text-align:right}
+#combatStudio #mistFields label:has(input:disabled){opacity:.5}
+#combatStudio .cbMistFoot{display:flex;justify-content:space-between;margin-top:5px}
+#combatStudio .cbMistFoot button{min-height:25px;padding:4px 8px;font-size:11px}
+@media(max-width:760px),(max-height:610px){
+  #combatStudio .cbMist{padding-top:2px}
+  #combatStudio .cbMistHead{min-height:23px;padding-block:2px}
+  #combatStudio #mistFields{padding-top:1px}
+  #combatStudio #mistFields label{min-height:21px}
+  #combatStudio .cbMistFoot{margin-top:0}
+  #combatStudio .cbMistFoot button{min-height:23px}
+}
 #combatStudio footer{padding:8px 11px;justify-content:space-between;border-top:1px solid var(--bar-line)}
 #combatStudio footer label,.cbRange{display:flex;align-items:center;gap:7px}
 #combatStudio input{accent-color:var(--cb-active);min-width:0;font:inherit;color:inherit;cursor:pointer}

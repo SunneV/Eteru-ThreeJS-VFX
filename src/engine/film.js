@@ -181,13 +181,14 @@ export function createFilm(renderer){
     if(point.z>=-1&&point.z<=1&&Math.abs(point.x)<1.07&&Math.abs(point.y)<1.07)
       anchor.set(.5+point.x*.5,.5+point.y*.5)
   }
-  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={}){
+  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={},atmosphere){
     renderer.getDrawingBufferSize(dims)
     const w=dims.x,h=dims.y
     frame.setSize(w,h)
     renderer.setRenderTarget(frame)
     renderer.render(scene,camera)
-    let prev=frame
+    let prev=atmosphere?.apply(frame,camera)??frame
+    final.uniforms.image.value=prev.texture
     const flat=s.style==='cartoon'||s.style==='toon',ink=s.style==='ink'
     const illustrated=flat||ink
     quad.material=illustrated?inkReduce:down

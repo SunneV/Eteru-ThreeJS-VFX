@@ -273,7 +273,7 @@ const fieldSpec={type:'object',required:['as','type'],additionalProperties:false
   bounce:{type:'number',minimum:0,maximum:1},friction:{type:'number',minimum:0,maximum:1},floorY:{type:'number'}}}
 const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:false,properties:{
   as:{type:'string'},at:window,eye:vec3,eyeTo:vec3,
-  eyeAnchor:{type:'string'},eyeToAnchor:{type:'string'},
+  eyeAnchor:{type:'string'},eyeToAnchor:{type:'string'},eyeSpace:{enum:['actor','world']},
   path:{type:'array',items:vec3,minItems:2,maxItems:16},
   orbit:{type:'array',items:{type:'number'},minItems:3,maxItems:4},
   aim:{anyOf:[vec3,{type:'string'}]},aimTo:{anyOf:[vec3,{type:'string'}]},
@@ -284,7 +284,7 @@ const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:f
   shake:{type:'number',minimum:0},shakeDecay:{type:'number',minimum:0,maximum:10},
   ease:{type:'string'},blendIn:{type:'number',minimum:0,maximum:0.5}}}
 const timeWarpSpec={type:'object',required:['at','rate'],additionalProperties:false,properties:{
-  at:window,rate:{type:'number',exclusiveMinimum:0,maximum:4},label:{type:'string'}}}
+  at:window,rate:{type:'number',exclusiveMinimum:0,maximum:4},rampSeconds:{type:'number',minimum:0,maximum:1},label:{type:'string'}}}
 const postFxSpec={type:'object',required:['at'],additionalProperties:false,properties:{
   at:window,whiteout:{type:'number',minimum:0,maximum:1},bloomSpike:{type:'number',minimum:0,maximum:5},
   exposure:{type:'number',minimum:0.1,maximum:5},vignette:{type:'number',minimum:0,maximum:2},

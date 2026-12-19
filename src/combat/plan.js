@@ -1,6 +1,7 @@
 import {randomizeEnemies,chooseDefense} from './behavior.js'
 import {lcg} from '../core/rng.js'
 import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
+import {mistSettings} from './mistSettings.js'
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.
@@ -66,7 +67,7 @@ export function combatConfig(input={}){
     focus:clamp(input.focus,0,enemies-1,0),
     defenses:Array.from({length:enemies},(_,i)=>choose(reactions,input.defenses?.[i],'hit')),
     impact:choose(impacts,input.impact,'push'),force:clamp(input.force,30,180,100),
-    seed,skin,colors}
+    ...mistSettings(input),seed,skin,colors}
 }
 export const sat=x=>Math.min(1,Math.max(0,x))
 export const smooth=x=>sat(x)**2*(3-2*sat(x))
@@ -89,7 +90,7 @@ function formation(c){
   })
 }
 export function planCombat(input={},player=null){
-  const {skin,colors,...c}=combatConfig(input)
+  const {skin,colors,mist,mistDensity,mistHeight,mistGust,mistGlow,...c}=combatConfig(input)
   const enemies=randomizeEnemies(c,formation(c)),heavy=breaksGround(c.power),blade=isBlade(c.type)
   const fast=c.power==='quick',ultimate=c.power==='ultimate',blast=explosive(c.variant)
   const rand=stream(c.seed,1),order=stream(c.seed,2)
@@ -206,10 +207,13 @@ export function flightPhase(e,t){
   return sat(.62+(dt-b)/e.flight)
 }
 
+// Fast entry with zero endpoint velocities, including between chained dashes.
+export const dashProgress=u=>1-(1-u)**3*(1+3*u)
+
 export function approach(beat,t,mode){
   const u=sat((t-beat.start)/(beat.ready-beat.start))
   const warp=mode==='blink'||mode==='teleport'
-  const f=warp?+(u>=.5):mode==='dash'?1-(1-u)**3:smooth(u)
+  const f=warp?+(u>=.5):mode==='dash'?dashProgress(u):smooth(u)
   const p=mix(beat.from,beat.stance,f)
   const arc=Math.sin(f*Math.PI)
   p[2]+=beat.bend*arc

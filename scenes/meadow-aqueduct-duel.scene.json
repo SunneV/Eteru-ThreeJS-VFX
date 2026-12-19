@@ -1012,7 +1012,7 @@
     { "as": "smoke_sprint", "at": [0.244071, 0.263782], "eye": [6.5, 1.23, 2.31], "eyeTo": [0.15, 1.63, 3.85], "aim": "dusk_mage.chest", "fov": 41, "fovTo": 43, "ease": "smoother", "aimOffset": [-0.1, -0.18, 0], "shake": 0.11 },
     {"as": "descending_gaze", "at": [0.263782, 0.272756], "eye": [4.66, 3.54, 16.3], "eyeTo": [3.38, 4.85, 13.58], "aim": [1.15, 9.75, -9.6], "fov": 36, "fovTo": 33, "ease": "smoother", "aimTo": [1.6, 10.15, -9.6]},
     {"as": "crimson_pillar", "at": [0.272756, 0.309936], "eye": [4.46, 4.34, 13.55], "eyeTo": [4.29, 4.87, 19.5], "aim": [4.5, 8.88, -13.5], "fov": 43, "fovTo": 43, "ease": "smoother", "aimTo": [4.5, 6.12, -13.5], "shake": 0.28},
-    { "as": "landing_canopy", "at": [0.309936, 0.326442], "eye": [0.33, 3.45, -1.4], "eyeTo": [0.4, 3.04, -1.7], "aim": "ivory_mage.chest", "fov": 39, "fovTo": 36, "ease": "smoother", "eyeAnchor": "ivory_mage.chest" },
+    { "as": "landing_canopy", "at": [0.309936, 0.326442], "eye": [1.4, 3.45, 0.33], "eyeTo": [1.7, 3.04, 0.4], "aim": "ivory_mage.chest", "fov": 39, "fovTo": 36, "ease": "smoother", "eyeAnchor": "ivory_mage.chest", "eyeSpace": "world" },
     {"as": "landing_smoke", "at": [0.326442, 0.345192], "eye": [-4.1, 0.26, 4.31], "eyeTo": [-4.38, 0.69, 4.36], "aim": [-3.6, 1.08, 1.17], "fov": 39, "fovTo": 35, "ease": "smoother", "aimTo": [-3.6, 1.14, 1.02]},
     {"as": "embers_profile", "at": [0.345192, 0.366186], "eye": [2.13, 0.14, 1.95], "eyeTo": [1.81, 0.06, 1.84], "aim": "ivory_mage.head", "fov": 21, "fovTo": 19, "ease": "smoother", "eyeAnchor": "ivory_mage.head", "aimOffset": [0.03, -0.05, 0]},
     {"as": "ambush", "at": [0.366186, 0.399199], "eye": [-2.27, 1.07, 6.67], "eyeTo": [-2.69, 1.53, 5.72], "aim": [-1.91, 1.2, 1.3], "fov": 31, "fovTo": 28, "ease": "smoother", "aimTo": [-2.52, 1.38, 1.22]},
@@ -1040,7 +1040,7 @@
     { "at": [0.980769, 1], "fadeBlack": 1 }
   ],
   "timeWarp": [
-    { "at": [0.532, 0.537], "rate": 0.66, "label": "Duck under the beam" },
-    { "at": [0.537, 0.542], "rate": 1.34, "label": "Recover into the counter" }
+    { "at": [0.532, 0.537], "rate": 0.66, "rampSeconds": 0.15, "label": "Duck under the beam" },
+    { "at": [0.537, 0.542], "rate": 1.34, "rampSeconds": 0.15, "label": "Recover into the counter" }
   ]
 }

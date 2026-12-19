@@ -290,10 +290,33 @@ export function createCast(plan,group,colors){
     const heading=plan.events.find(e=>e.beat===b.i).side
     b.tilt=Math.atan2(delta.y,delta.dot(heading))
   }
+  function poseAt(t,b){
+    for(const o of opponents)poseEnemy(o,t,b)
+    return poseHero(t,b)
+  }
+  // Bake each exit once. A seek into a combo must produce the same pose
+  // as playing through the previous beat at any refresh rate.
+  const joins=plan.beats.map((b,i)=>{
+    if(!i)return null
+    poseAt(b.start,plan.beats[i-1])
+    const poses=[hero,...opponents].map(unit=>unit.rig.captureRecovery())
+    poseAt(b.start,b)
+    for(const pose of poses)pose.bind()
+    return poses
+  })
   function update(t){
     const b=actorAt(plan,t)
-    for(const o of opponents)poseEnemy(o,t,b)
-    const phase=poseHero(t,b)
+    const phase=poseAt(t,b)
+    if(b.i&&t<b.ready&&phase.visibility>.02){
+      const weight=1-smooth(phase.u)
+      for(const pose of joins[b.i])pose.apply(weight)
+      for(const o of opponents){
+        previous.subVectors(o.rig.group.position,o.center)
+        previous.y+=1.13
+        o.center.add(previous)
+        o.ward.add(previous)
+      }
+    }
     return {b,...phase}
   }
   function dispose(){

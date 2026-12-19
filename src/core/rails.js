@@ -14,14 +14,14 @@ function evenPath(path,count){
 
 export function motionRails(doc){
   const actors=doc.actors??[],shots=doc.shots??[]
-  if(!doc.stage?.params?.motionRails)return {actors,shots}
+  const resample=doc.stage?.params?.motionRails
   const travel=new Set(['aerial_glide_chase','aerial_inferno_dive','hex_shield_sprint','vault_leap_ascend'])
   return {
     actors:actors.map(a=>{
       if(!a.rig?.motions?.length)return a
-      const motions=a.rig.motions.map(m=>travel.has(m.clip)&&m.path?.length>2?{...m,path:evenPath(m.path,16)}:m)
-      return {...a,rig:{...a.rig,motions,motionSeconds:doc.duration}}
+      const motions=resample?a.rig.motions.map(m=>travel.has(m.clip)&&m.path?.length>2?{...m,path:evenPath(m.path,16)}:m):a.rig.motions
+      return {...a,rig:{...a.rig,motions,motionSeconds:a.rig.motionSeconds??doc.duration}}
     }),
-    shots:shots.map(s=>s.path?.length>3?{...s,path:evenPath(s.path,16)}:s)
+    shots:resample?shots.map(s=>s.path?.length>3?{...s,path:evenPath(s.path,16)}:s):shots
   }
 }

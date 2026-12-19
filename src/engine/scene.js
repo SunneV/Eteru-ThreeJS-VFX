@@ -160,7 +160,7 @@ export function createStage(canvas,initial) {
     style=settings.style??'cinematic'
     cinematic=isFilm(style)
     if(!world||prevStyle!==style)environment()
-    if(doc.level==='scene'&&!film)film=createFilm(renderer)
+    if((doc.level==='scene'||take)&&!film)film=createFilm(renderer)
     if(doc.palette?.[1])glow.color.set(doc.palette[1])
     const hallScale=Math.max(1,Number(doc.stage?.params?.hallScale??1))
     const stageFog=doc.stage?.preset==='meadow-aqueduct'?2.4:(hallScale>1.2?Math.min(2.6,hallScale):1)
@@ -178,6 +178,7 @@ export function createStage(canvas,initial) {
     userOrbit=false
     if(take){
       sceneDoc=take
+      take.attachRenderer?.(renderer,quality)
       docMode='combat'
       scene.add(take.group)
     }else if(doc.level==='scene'){
@@ -428,7 +429,7 @@ export function createStage(canvas,initial) {
       }
       const post=settings.viewMode==='normal'?{}:sceneDoc.getPostFx?.()??{}
       try{
-        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',post.impact??0,post.rush??0,post)
+        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',post.impact??0,post.rush??0,post,sceneDoc.atmosphere)
         else renderer.render(scene,camera)
       }finally{
         if(camPose){

@@ -17,16 +17,27 @@ export function saveProject(state){
   download(new Blob([project(state)],{type:'application/json'}),base(state)+'.json')
 }
 
+export function saveDocument(doc,slug){
+  const blob=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'})
+  download(blob,slug+'.'+doc.level+'.json')
+}
+
 export async function saveModule(state){
   const settings=structuredClone(state)
   const used=[settings.kind,...(settings.mods||[])]
   const out=renderModule(await moduleTemplate(used),settings)
   download(new Blob([out],{type:'text/javascript'}),base(settings)+'.mjs')
 }
-export async function saveFrame(state,stage,t,transparent){
+export async function saveFrame(state,stage,t,transparent,capture=null){
   const factor=1920/Math.max(window.innerWidth,window.innerHeight)
-  const frame=transparent?stage.capture(t,1536,1536,true):stage.capture(t,Math.round(innerWidth*factor),Math.round(innerHeight*factor))
-  download(await png(frame),base(state)+(transparent?'-alpha':'')+'.png')
+  const width=transparent?1536:capture?.width??Math.round(innerWidth*factor)
+  const height=transparent?1536:capture?.height??Math.round(innerHeight*factor)
+  const name=capture?capture.slug+'-'+t.toFixed(3):base(state)+(transparent?'-alpha':'')
+  const restore=capture?.prepare?.()
+  try{
+    const frame=stage.capture(t,width,height,transparent)
+    download(await png(frame),name+'.png')
+  }finally{restore?.()}
 }
 export async function saveSheet(state,stage,t,progress){
   const sheet=document.createElement('canvas'),size=512

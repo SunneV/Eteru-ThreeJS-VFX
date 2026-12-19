@@ -1116,11 +1116,11 @@
     { "on": "nocturne_witch.contact", "do": "ivory_mage.impact" }
   ],
   "timeWarp": [
-    { "at": [0.068, 0.080], "rate": 0.65, "label": "Hex Shield Deflect" },
-    { "at": [0.203, 0.212], "rate": 0.45, "label": "Sakuga Hat-Graze" },
-    { "at": [0.464, 0.486], "rate": 0.42, "label": "Steam Clash" },
-    { "at": [0.614, 0.638], "rate": 0.55, "label": "Violet Lightning" },
-    { "at": [0.918, 0.934], "rate": 0.40, "label": "Climax Ink Ignition" }
+    { "at": [0.068, 0.080], "rate": 0.65, "rampSeconds": 0.15, "label": "Hex Shield Deflect" },
+    { "at": [0.203, 0.212], "rate": 0.45, "rampSeconds": 0.15, "label": "Sakuga Hat-Graze" },
+    { "at": [0.464, 0.486], "rate": 0.42, "rampSeconds": 0.15, "label": "Steam Clash" },
+    { "at": [0.614, 0.638], "rate": 0.55, "rampSeconds": 0.15, "label": "Violet Lightning" },
+    { "at": [0.918, 0.934], "rate": 0.40, "rampSeconds": 0.15, "label": "Climax Ink Ignition" }
   ],
   "postFx": [
     {"at": [0.2086, 0.2119], "impactInk": 1, "impact": 1.15, "rush": 1, "bloomSpike": 1.4},

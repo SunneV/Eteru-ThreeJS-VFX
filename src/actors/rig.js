@@ -7,6 +7,8 @@ import {createActionGrip} from './grip.js'
 import {attachWeaponSockets,buildWeaponMesh} from './weapons.js'
 import {DUMMY_PALETTES,buildCelDummy,createDummyFrame,evalExpressions} from './dummy.js'
 import {castAim,castDetail} from './castDetail.js'
+import {castWake} from './castWake.js'
+import {recoveryPose} from './recovery.js'
 
 const DEFAULT_COLORS={
   silhouette:['#161922','#f3f5f8','#ff6b3d'],
@@ -154,6 +156,7 @@ function createGripSolver(){
     socket.updateWorldMatrix(false,false)
   }
   const former=new T.Quaternion(),current=new T.Quaternion()
+  const origin=new T.Vector3(),start=new T.Vector3(),end=new T.Vector3(),pole=new T.Vector3()
   function project(node,root,heading,distance,lift,source){
     if(source)node.position.setFromMatrixPosition(source.matrixWorld)
     else node.position.setFromMatrixPosition(root.matrixWorld)
@@ -184,11 +187,27 @@ function createGripSolver(){
     applyAction(skel,pose)
     const blend=pose.aimTransition
     if(pose.aimAt||blend){
-      aim(current,pose.aimAt,pose.clip,sockets,hilt)
-      if(blend){
-        aim(former,blend.from,blend.clip,sockets,hilt)
-        hilt.quaternion.slerpQuaternions(former,current,blend.weight)
-      }else hilt.quaternion.copy(current)
+      if(blend?.from&&pose.aimAt&&blend.clip!=='staff_slam_ground'&&pose.clip!=='staff_slam_ground'){
+        // Interpolate the shaft direction before solving the wrist. Two
+        // independently aimed quaternions can flip hemispheres mid-turn.
+        const u=blend.weight
+        origin.setFromMatrixPosition(sockets.hand_R.matrixWorld)
+        start.fromArray(blend.from).sub(origin).normalize()
+        end.fromArray(pose.aimAt).sub(origin).normalize()
+        const lift=Math.max(0,-start.dot(end))*2*u*(1-u)
+        // Route an about-face over the shoulder, including vertical aims.
+        if(Math.abs(start.y)>.98)pole.set(1,0,0)
+        else pole.set(0,1,0)
+        start.lerp(end,u).addScaledVector(pole,lift).add(origin)
+        sockets.hand_R.worldToLocal(start)
+        if(start.lengthSq()>1e-10)hilt.quaternion.setFromUnitVectors(forward.set(0,0,1),start.normalize())
+      }else{
+        aim(current,pose.aimAt,pose.clip,sockets,hilt)
+        if(blend){
+          aim(former,blend.from,blend.clip,sockets,hilt)
+          hilt.quaternion.slerpQuaternions(former,current,blend.weight)
+        }else hilt.quaternion.copy(current)
+      }
     }
     hilt.updateMatrixWorld(true)
     // Share the grip's inverse matrix. Lean and roll should never sweep the
@@ -280,8 +299,9 @@ function poseFor(cfg,tNorm){
 function applyFrame(skel,cfg,pose,tSec,duration){
   const dt=.033
   const prevNorm=Math.min(1,Math.max(0,tSec-dt)/duration)
-  const previous=tSec>1e-4?poseFor(cfg,prevNorm):pose
-  skel.frame.apply(skel,pose,previous.rootPosition,dt,tSec,cfg.seedHash)
+  const useVelocity=cfg.motionSeconds===duration
+  const previous=useVelocity?null:tSec>1e-4?poseFor(cfg,prevNorm):pose
+  skel.frame.apply(skel,pose,previous?.rootPosition,dt,tSec,cfg.seedHash)
 }
 
 export function sampleSocket(spec,socketName,tSec=0,duration=4){
@@ -309,11 +329,12 @@ export function createActor(spec,opts={}){
   const defaultDuration=Math.max(1e-5,opts.duration??4)
   let curT=0,curDuration=defaultDuration,lastSample=-1,lastPose
   let frameTime=-1,frameDuration=-1
-  let direct,prepare
+  let direct,prepare,wake
   function setCastTrack(cues){
     direct=castAim(cues)
     prepare=castDetail(visual.sockets.staff_orb,cues)
     frameTime=lastSample=-1
+    wake=castWake(visual.root,cues,sampleActorSocket)
   }
   function poseAt(tNorm){
     if(lastSample===tNorm)return
@@ -342,6 +363,7 @@ export function createActor(spec,opts={}){
     applyPose(visual,pose)
     direct?.(visual,curT)
     prepare?.(curT)
+    wake?.(curT)
     applyFrame(visual,cfg,pose,curT,curDuration)
     const expState=evalExpressions(cfg.expressions,curT,curDuration,cfg.seedHash)
     dummy.update(curT,pose,expState,windMag,cfg.seedHash)
@@ -372,7 +394,7 @@ export function createActor(spec,opts={}){
   update(0,defaultDuration)
 
   return {
-    group:visual.root,setCastTrack,
+    group:visual.root,setCastTrack,captureRecovery:()=>recoveryPose(visual,dummy),
     style:cfg.style,
     weapon:cfg.weapon,
     cloak:cfg.hasCloak,

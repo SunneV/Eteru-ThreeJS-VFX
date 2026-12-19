@@ -195,6 +195,7 @@ test('browser: preview and engine exports match the editor',{skip:!browser&&'set
     assert.equal(await server.stop(),0)
   }finally{
     await server.stop().catch(()=>{})
-    await rm(workspace,{recursive:true,force:true})
+    // Edge may briefly retain the profile's SQLite log after shutdown on Windows.
+    await rm(workspace,{recursive:true,force:true,maxRetries:12,retryDelay:120})
   }
 })

@@ -459,6 +459,8 @@ function conduit(ctx,tracker,uniforms){
   }
 }
 
+export const wardRise=(field,t)=>smooth((t-field.start)/.26)
+
 export function createGroupWard(group,plan,cast){
   const field=plan.groupWard
   if(!field){
@@ -496,7 +498,7 @@ export function createGroupWard(group,plan,cast){
   shatteredGlass(ctx,tracker,field,hits,uniforms)
   const feed=conduit(ctx,tracker,uniforms)
   function update(t){
-    const after=t-breach,raise=smooth((t-field.start)/.26)
+    const after=t-breach,raise=wardRise(field,t)
     const last=hits.findLastIndex(e=>e.contact<=t)
     const damage=hits[last]?.groupWard.damage??0
     const gain=raise*(1-smooth((after/duration-.64)/.36))

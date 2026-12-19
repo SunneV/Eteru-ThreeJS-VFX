@@ -44,7 +44,23 @@ The **Barriers** library offers 213 choices. Personal shields can use 56 origina
 
 **VFX** shares the library’s color wheel, five harmony choices and six palette presets. The wheel sets the full ramp. Edit a channel separately using its swatch. Recoloring updates the existing material uniforms while preserving playback position.
 
-The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Copy** to share the recipe and style. **PNG** captures a frame at 1920 × 1080. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
+The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Export → Copy attack link** to share the recipe and style. **PNG still** captures the current frame at 1920 × 1080. **Animated GIF** captures the entire take or the A–B selection. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
+
+## Ground mist
+
+Use **Mist ON / OFF** in the top toolbar. It starts on when WebGL 2 supports renderable floating-point textures. A disabled button indicates missing GPU support. Toggling keeps the attack, camera, A–B selection and playhead. The link stores the setting, including `mist=false`. The current mist appears in PNG and GIF captures.
+
+Open **Attack → Mist settings** for four percentage sliders. **Density** and **Impact glow** update while dragging. **Height** moves the simulation layers, changing which projectiles touch them. **Gust strength** adjusts how strongly the attack moves the mist. Both physical controls recompute the flow on release and keep the playhead fixed. **Reset** returns all four values to 100%. The settings survive shuffle and are included in copied links.
+
+The passing wake follows the swept 3D flight segment, including the tail of a missed shot. Disturbed air transfers a weaker signal down from the previous tick, one layer at a time. A high arc clears the top of the mist, while the separate launch and landing impulses can still disturb the ground.
+
+Each tick builds a signed distance field from the posed bodies, shields, raised barriers and formation dome. The solver reflects inward velocity and preserves tangential flow. It also clips the expanding source so the wave cannot respawn behind cover. The dome sweeps mist into an outer rim during deployment. Its interior remains clear until the breaking hit finishes its hold. Cosmetic fragments do not keep blocking the air.
+
+Dashes drag the fog into two side vortices. A swing follows the weapon tip, a bolt cuts through the air at its flight height and a sustained spell stirs a channel. Each launch pushes air back toward the caster. Contact sends a wave forward. The upper front leads the base, which lags by up to 45 ms. A guard reflects part of the wave. A shattered barrier releases a stronger pulse. A meteor creates a single ground blast even when it strikes several opponents. **Power** and **Force** change the extent and strength of the disturbance.
+
+The GPU simulation follows the ground-flow approach in Atelier Eteru. Combat uses a fixed 40 × 40 m arena. Three low slices and five lighter overhead slices store horizontal velocity, density and glow in an RGBA16F atlas. Their centres are 13.5, 40.5, 67.5, 96.5, 129.5, 166.5, 207.5 and 252.5 cm above the ground. [Force inputs](../src/combat/mistForces.js) come from the deterministic cast and event times. [GPU passes](../src/combat/mist.js) inject swept capsules and moving pressure fronts, advect the fields, relax pressure and project velocity at 60 Hz in Auto and Ultra or 30 Hz in Eco. Playback interpolates adjacent steps. Up to nine GPU snapshots accelerate repeat seeks. A first seek into a long take can require replaying earlier steps.
+
+[Rendering](../src/combat/mistVolume.js) samples the eight layers along camera rays up to the scene depth. A cubic B-spline reconstructs the medium across the nonuniform heights before evaluating one continuous density envelope. The ray marcher takes additional samples at grazing angles. Eco, Auto and Ultra use 144, 240 and 320 cells per side respectively, subject to the device texture limit. Switching mist off releases the flow and volume targets. No CPU fluid fallback runs.
 
 ## Playback
 
@@ -53,6 +69,8 @@ The same seed reproduces the same take for a given recipe. Changing the element 
 - The preview plays the configured sequence automatically. Manual WASD control is disabled. A shared link includes the combat recipe and look.
 
 ## Implementation and extension
+
+The cast records each outgoing guard once, including the torso, head, hands and local weapon rotation. [Recovery](../src/actors/recovery.js) blends into the next approach and ends by the ready pose so contact stays on the planned beat. Dashes start and finish with zero travel velocity. [Blade wakes and sparks](../src/combat/flight.js) use the precomputed blade path. Tip speed controls the ribbon width and spark intensity. Each spark inherits some of the swing velocity, falls under gravity and expires within 0.32 seconds.
 
 The action planner in `src/combat/plan.js` produces beats, targets and a stream of events in seconds. Keep release order for emitters and sort events by arrival for reactions. In `cast.js`, sample the actual actor pose at release and impact. Aim at the torso, shield or barrier. The slash is solved at 85% of the blade and its wake follows the segment between base and tip. A dodge leaves a path through the vacated position.
 

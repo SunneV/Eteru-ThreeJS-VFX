@@ -8,7 +8,7 @@ import {combatMeters} from './combatMeters.js'
 import {barrierOf,barrierCatalog} from '../combat/barrierCatalog.js'
 import {attackDamage} from '../combat/damage.js'
 import {shells} from '../combat/plan.js'
-import {workspaceNav,styleLabels} from './workspaceNav.js'
+import {workspaceNav,styleLabels,exportButton} from './workspaceNav.js'
 import {attackLibrary} from './attackLibrary.js'
 import {combatLayout} from './combatLayout.js'
 import {manualControlEnabled} from './practice.js'
@@ -16,6 +16,7 @@ import {combatPlayer} from '../combat/player.js'
 import {loopedPosition} from './timeline.js'
 import {attacks,combatConfig,defaultSkin,elements,variants,powers,behaviors,movements,patterns,impacts,reactions,waves,maxShots,colorNames} from '../combat/plan.js'
 import {combatLink} from '../combat/links.js'
+import {mistControls,mistSettings} from '../combat/mistSettings.js'
 import {combatSettings,createCombat} from '../combat/runtime.js'
 import {icon} from './icons.js'
 import {equipmentIcon} from './equipment.js'
@@ -47,6 +48,18 @@ function responseRange(key,value,label,unit=''){
 }
 const rollSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>1
 const titleOf=c=>(c.power==='normal'?'':powers[c.power]+' ')+attacks[c.type]+(c.count>1?' ×'+c.count:'')
+function mistPanel(c){
+  const controls=Object.entries(mistControls).map(([key,{label,min,max}])=>
+    '<label><span>'+label+'</span><input type="range" min="'+min+'" max="'+max+'" value="'+c[key]+
+    '" data-mist="'+key+'" aria-label="'+label+'"><output>'+c[key]+'%</output></label>').join('')
+  return '<section class="cbMist">'+
+    '<button type="button" class="cbMistHead" data-battle="mistPanel" aria-expanded="false" aria-controls="mistFields">'+
+    icon('mist')+'Mist settings<small></small>'+icon('chevron')+'</button>'+
+    '<div id="mistFields" hidden>'+controls+'<div class="cbMistFoot">'+
+    button('mist',icon('mist')+'<span>Mist</span>',c.mist)+
+    button('mistReset',icon('undo')+'Reset',null,'Restore default mist settings')+'</div></div></section>'
+}
+
 export function combatPage(c,page,mode){
   const options=(key,values,columns=Object.keys(values).length)=>row(Object.entries(values).map(([v,label])=>
     button(key+':'+v,label,String(c[key])===v)).join(''),columns)
@@ -59,7 +72,7 @@ export function combatPage(c,page,mode){
     field(c.count===1?'Single attack':'Combo · '+c.count+' attacks',numbers('count',6))+
     (c.type==='volley'?field('Projectiles per cast',range('shots',c.shots,1,maxShots)):'')+
     field('Approach',options('motion',movements))+
-    '<p class="cbHint">'+(variantHints[c.type]?.[c.variant]??hints[c.type])+'</p>'
+    '<p class="cbHint">'+(variantHints[c.type]?.[c.variant]??hints[c.type])+'</p>'+mistPanel(c)
   if(page===1){
     const protection='<div class="cbShieldChoices">'+button('page:6',equipmentIcon('shield')+(c.protector?'NPC '+c.protector+' dome':'Dome'),!!c.protector,'Group barrier and durability')+
       button('barrierLibrary',icon('layers')+'Barriers · '+barrierCatalog.length,null,'Choose a barrier from the library')+'</div>'
@@ -118,9 +131,9 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     '<div class="paper cbBar cbTools">'+tool('undo','undo','Undo (Ctrl+Z)')+tool('redo','redo','Redo (Ctrl+Y)')+
     tool('examples','film','Choose a fight plan','Fight plans')+(manualControlEnabled?tool('manual','play','Control the attacker (G)','Play · WASD'):'')+
     tool('view','eye','Toggle cinematic or side camera (C)','Side')+tool('out','minus','Zoom out')+tool('camera','focus','Reset camera (0)')+tool('in','plus','Zoom in (+)')+
+    tool('mist','mist','Toggle reactive ground mist','Mist')+
     tool('style','image','Style and quality','Style')+tool('full','full','Fullscreen (F)')+
-    tool('share','copy','Copy attack link')+tool('capture','download','Save current frame as PNG','PNG')+
-    '<button data-act="save:gif" title="Export this fight or the A–B selection as a GIF">GIF</button>'+
+    exportButton('fight')+
     tool('inspector','rail','Show or hide attack settings')+'</div></div>'+
     (manualControlEnabled?'<div class="paper cbHelp" hidden>WASD · Move &nbsp; / &nbsp; Click · Attack &nbsp; / &nbsp; Hold · Charge <b></b></div>':'')+
     '<aside class="paper"><header><b></b>'+
@@ -164,7 +177,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(take)timeline.clear()
     const scroll=automatic?fields.scrollTop:0
     if(!automatic)page=0
-    generate(next);fields.scrollTop=scroll
+    generate({...next,...mistSettings(c)});fields.scrollTop=scroll
     if(!automatic)toast(name)
   }
   function rollAttack(automatic=false){
@@ -202,6 +215,33 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     random.title=shuffle?'Stop shuffle · '+library.size+' variants':'Shuffle · '+library.size+' variants'
     random.setAttribute('aria-label',random.title)
   }
+  let mistOpen=false
+  function syncMist(){
+    const on=take.mistSupported&&c.mist
+    for(const button of root.querySelectorAll('[data-battle=mist]')){
+      button.disabled=!take.mistSupported
+      button.setAttribute('aria-pressed',String(on))
+      button.title=button.disabled?'Mist requires floating-point WebGL targets':on?'Turn ground mist off':'Turn ground mist on'
+      button.setAttribute('aria-label','Reactive ground mist')
+      button.querySelector('span').textContent=on?'Mist ON':'Mist OFF'
+    }
+    const head=$('.cbMistHead')
+    if(!head)return
+    head.setAttribute('aria-expanded',String(mistOpen))
+    head.querySelector('small').textContent=on?c.mistDensity+'%':'Off'
+    $('#mistFields').hidden=!mistOpen
+    for(const slider of fields.querySelectorAll('[data-mist]')){
+      slider.disabled=!on
+      slider.value=c[slider.dataset.mist]
+      slider.nextElementSibling.textContent=slider.value+'%'
+      slider.setAttribute('aria-valuetext',slider.value+'%')
+    }
+  }
+  function changeMist(values){
+    c={...c,...values}
+    take.setMist(c.mist,c)
+    syncMist();syncURL();stage.invalidate();now=0
+  }
   function show(){
     const labels=[titleOf(c),c.enemies+' NPC'+(c.enemies>1?'s':''),impacts[c.impact],elements[c.skin].name]
     $('header b').textContent=labels[0]+' · '+labels[3]
@@ -209,6 +249,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     const choices=(key,values)=>row(Object.entries(values).map(([v,name])=>button(key+':'+v,name,look[key]===v)).join(''),3)
     fields.innerHTML=page===5?exampleMarkup(c):page===4?field('Style',choices('style',styleLabels))+
       field('Quality',choices('quality',{eco:'Eco',auto:'Auto',ultra:'Ultra'})):combatPage(c,page,palette.mode)
+    syncMist()
     $('[data-battle-field=seed]').value=c.seed
     for(const [key,val] of Object.entries({manual:!!player,examples:page===5&&!$('aside').hidden,style:page===4&&!$('aside').hidden,inspector:!$('aside').hidden})){
       $('[data-battle='+key+']')?.setAttribute('aria-pressed',String(val))
@@ -328,10 +369,18 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
       if(!preset)return
       if(undo.length>=50)undo.shift()
       undo.push(c);redo.length=0
-      page=0;generate(preset.config);fields.scrollTop=0
+      page=0;generate({...preset.config,...mistSettings(c)});fields.scrollTop=0
       toast(preset.name+' · '+preset.description)
       return
     }
+    if(key==='mistPanel'){
+      mistOpen=!mistOpen
+      syncMist()
+      if(mistOpen)requestAnimationFrame(()=>$('.cbMist')?.scrollIntoView({block:'nearest'}))
+      return
+    }
+    if(key==='mist'){changeMist({mist:!c.mist});return}
+    if(key==='mistReset'){changeMist(mistSettings({mist:c.mist}));return}
     if(key==='manual'){manual(!player);return}
     if(key==='inspector'){
       $('aside').hidden=!$('aside').hidden
@@ -339,7 +388,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     }
     if(key==='undo'||key==='redo'){
       const source=key==='undo'?undo:redo
-      if(source.length){shuffle=false;(source===undo?redo:undo).push(c);generate(source.pop())}
+      if(source.length){shuffle=false;(source===undo?redo:undo).push(c);generate({...source.pop(),...mistSettings(c)})}
       return
     }
     if(key==='style'&&!value){page=page===4?0:4;$('aside').hidden=false;show();return}
@@ -358,21 +407,6 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(key==='camera'){stage.reset();return}
     if(key==='in'||key==='out'){stage.magnify(key==='in'?.84:1/.84);return}
     if(key==='full'){fullscreen();return}
-    if(key==='capture'){
-      const a=document.createElement('a')
-      const restore=prepareCapture()
-      try{
-        a.href=stage.capture(time,1920,1080).toDataURL()
-        a.download='combat-'+c.type+'-'+c.seed+'-'+time.toFixed(3)+'.png'
-        a.click()
-      }finally{restore()}
-      return
-    }
-    if(key==='share'){
-      try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast('Attack link copied')}
-      catch{toast('The address bar contains this attack link')}
-      return
-    }
     const selector='[data-battle="'+action+'"]'
     if(key==='random')edit('seed',rollSeed())
     else edit(key,value)
@@ -380,9 +414,20 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   })
   root.addEventListener('input',e=>{
     const el=e.target,key=el.dataset.battleField
+    const option=el.dataset.mist
+    if(option){
+      el.nextElementSibling.textContent=el.value+'%'
+      el.setAttribute('aria-valuetext',el.value+'%')
+      // Replay only when a physical control is released. Optical controls
+      // can change on each pixel of a drag without replaying the take.
+      if(option==='mistDensity'||option==='mistGlow')changeMist({[option]:Number(el.value)})
+      return
+    }
     if(key&&el.type==='range')el.nextElementSibling.textContent=el.value+({force:'%',wardHp:' HP',fractureMs:' ms',transferSpeed:' m/s'}[key]??'')
   })
   root.addEventListener('change',e=>{
+    const option=e.target.dataset.mist
+    if(option==='mistGust'||option==='mistHeight'){changeMist({[option]:Number(e.target.value)});return}
     const key=e.target.dataset.battleField
     if(key)edit(key,e.target.value)
   })
@@ -466,5 +511,9 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   if(fresh)rollAttack(true)
   else generate(c)
   return {frame,key,close,action,seek,browse:()=>library.show(c),get speed(){return speed},get state(){return settings},get player(){return player},
-    get capture(){return {name:'Combat · '+c.type+' · Seed '+c.seed,slug:'combat-'+c.type+'-'+c.seed,prepare:prepareCapture}}}
+    get capture(){return {name:'Combat · '+c.type+' · Seed '+c.seed,slug:'combat-'+c.type+'-'+c.seed,time,width:1920,height:1080,prepare:prepareCapture}},
+    async copyLink(){
+      try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast('Attack link copied')}
+      catch{toast('The address bar contains this attack link')}
+    }}
 }

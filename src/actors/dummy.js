@@ -106,8 +106,9 @@ export function createDummyFrame(root){
     const height=point.set(0,.06,0).applyMatrix4(skel.bones.head.matrixWorld).applyMatrix4(inv).y
     const chest=point.setFromMatrixPosition(skel.sockets.chest.matrixWorld).applyMatrix4(inv)
     const [x,y,z]=pose.rootPosition
-    velocity.set(x-previous[0],y-previous[1],z-previous[2]).divideScalar(dt)
-      .applyQuaternion(rotation.copy(root.quaternion).invert())
+    if(previous)velocity.set(x-previous[0],y-previous[1],z-previous[2]).divideScalar(dt)
+    else velocity.fromArray(pose.velocity)
+    velocity.applyQuaternion(rotation.copy(root.quaternion).invert())
     const {base,tilt,stretch,center,gaze}=dummyPosture(pose.bones,chest,height,velocity,tSec,seedHash)
     const width=1/Math.sqrt(stretch)
     torsoPivot.position.copy(base)
@@ -746,5 +747,5 @@ export function buildCelDummy(skel,style,hasCloak,colors,isGhost,expressions=[])
     }
   }
 
-  return {dummyRoot,update}
+  return {dummyRoot,handLNode,handRNode,update}
 }

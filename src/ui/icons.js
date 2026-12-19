@@ -1,4 +1,10 @@
 const paths={
+  mist:'M3 7h8a2 2 0 1 0-2-2M6 12h13a2 2 0 1 0-2-2M3 17h10a2 2 0 1 1-2 2M17 17h4',
+  cube:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10m-5-17 9 5',
+  video:'M3 5h12v14H3zM15 10l6-4v12l-6-4',
+  alpha:'M3 3h18v18H3zM3 12h18M12 3v18M3 9l6-6m-2 9 5-5m0 11 6-6m-2 9 5-5',
+  folder:'M3 18V5h7l2 3h7v3M3 19l3-8h16l-3 8z',
+  link:'M10 14l4-4M7 12l-2 2a4 4 0 0 0 6 6l3-3M17 12l2-2a4 4 0 0 0-6-6l-3 3',
   grip:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',
   rail:'M3 4h18v16H3zM12 4v16m3-12h3m-3 4h3m-3 4h3',
   backFrame:'M5 5v14M19 5 9 12l10 7V5z',

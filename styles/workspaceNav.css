@@ -40,6 +40,9 @@ body.sceneView #hud .toolbar{grid-template-columns:var(--side) 1fr}
 #hud .sceneLooks{grid-column:2;justify-self:end;gap:2px}
 #hud .sceneLooks b{display:flex;align-items:center;gap:5px;padding:0 7px;color:var(--forest)}
 #hud .sceneLooks button{font-size:12px;padding:0 9px}
+#hud .sceneLooks .outLaunch{color:var(--paper);background:var(--forest);margin-left:3px;gap:5px}
+#hud .sceneLooks .outLaunch .ico{width:15px;height:15px}
+@media(max-width:540px){#hud .sceneLooks .outLaunch span{display:none}}
 body.sceneView #hud #soloBanner{top:calc(var(--top) + 88px)}
 body:not(.sceneView) #panels #editor{margin-top:38px;max-height:calc(100% - 38px)}
 #combatStudio .wsDock{width:var(--side);min-width:254px}
@@ -87,7 +90,7 @@ body:not(.sceneView) #panels #editor{margin-top:38px;max-height:calc(100% - 38px
 @media(max-width:374px){
   #combatStudio .cbTools{grid-template-columns:repeat(3,1fr)}
   #hud .sceneLooks button{font-size:10px;padding:0 3px}
-  #combatStudio .cbTools :is([data-battle=share],[data-battle=capture]){display:none}
+  #combatStudio .cbTools .outLaunch{grid-column:1}
   #hud .wsLibrary #now{display:none}
   #hud .wsLibrary>button{flex:1}
 }

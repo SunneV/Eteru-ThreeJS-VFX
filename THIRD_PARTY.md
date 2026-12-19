@@ -74,6 +74,10 @@ Node.js and npm are supplied by the developer's environment. Anyone
 redistributing installed tools or platform binaries should review the
 licenses and notices in those distributions separately.
 
+## Animation reference
+
+[Kevin Ngo's Nightglass Kestrel](https://github.com/kevintngo/nightglass-kestrel/tree/ef3206a4ddedcd1707c52556d246a53dffc05e6f) (MIT) informed the use of time-aware monotone pose curves and weapon-path sampling. Eteru implements these techniques with its own rig, motion data, geometry and particle pool. The editor does not bundle Kestrel code or media.
+
 ## Review scope
 
 This inventory covers the release's bundled JavaScript, vendored fonts,

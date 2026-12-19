@@ -36,11 +36,15 @@ export function workspaceNav(mode){
     '</div></div>'
 }
 
+export function exportButton(subject){
+  return '<button type="button" class="outLaunch" data-act="export" aria-haspopup="dialog" title="Export '+subject+'" aria-label="Export '+subject+'">'+icon('download')+'<span>Export</span></button>'
+}
+
 export function sceneLooks(){
   return '<div class="paper bar sceneLooks" role="group" aria-label="Scene style">'+
     '<b>'+icon('image')+' Style</b>'+Object.entries(styleLabels).map(([key,label])=>
       '<button data-act="set:style:'+key+'" data-scene-look="'+key+'" title="'+(key==='toon'?'Stepped cartoon · 15 fps':label)+'">'+label+'</button>').join('')+
-    '<button data-act="save:gif" title="Export this scene or the A–B selection as a GIF">'+icon('download')+' GIF</button></div>'+
+    exportButton('scene')+'</div>'+
     '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="Characters" hidden>'+
     '<strong>Characters</strong>'+
     '<button data-act="actorCostume:classic" data-costume="classic" title="Simple characters with the original silhouette">Classic</button>'+
