@@ -31,9 +31,10 @@
 
 ## Reactive mist
 
-[![A fireball travels through ground mist, breaks a hexagonal dome and pushes the fog out in a rolling ring](docs/media/combat-mist.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true)
-
-**[Play the fireball shot](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true)** · [Keep the dome intact](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=12&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) · [Open the attack library](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks)
+| Fireball vs. Hex Dome |
+| :---: |
+| [<img src="docs/media/combat-mist.webp" alt="A fireball travels through ground mist, breaks a hexagonal dome and pushes the fog out in a rolling ring" width="100%">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) |
+| **[Break the dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true)** · [Keep the dome intact](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=12&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) · [Attack library](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) |
 
 Watch the air around the defenders. The rising dome pushes mist to its rim. The fireball cuts a narrow path at flight height, then a weaker disturbance travels down. With one hit of durability the dome breaks and fog flows back in. With twelve, the same shot leaves the interior clear.
 
