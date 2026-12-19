@@ -13,6 +13,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/badge/Sponsor-SunneV-DB4D84?style=flat&amp;logo=githubsponsors&amp;logoColor=FF82B4&amp;labelColor=202B38" alt="Sponsor SunneV on GitHub"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/stargazers"><img src="https://img.shields.io/github/stars/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Stars&amp;logo=github&amp;logoColor=white&amp;labelColor=202B38&amp;color=E2AB4C" alt="GitHub stars · View stargazers"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/forks"><img src="https://img.shields.io/github/forks/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Forks&amp;labelColor=202B38&amp;color=4479AA" alt="GitHub forks"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest"><img src="https://img.shields.io/github/v/release/SunneV/Eteru-ThreeJS-VFX?label=Release&amp;labelColor=202B38&amp;color=21776F" alt="Latest release"></a>
+  <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases"><img src="https://img.shields.io/github/downloads/SunneV/Eteru-ThreeJS-VFX/total?label=Downloads&amp;labelColor=202B38&amp;color=6356A4" alt="Total downloads of release assets"></a>
+</p>
+
+<p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><strong>Open the studio</strong></a> ·
   <a href="#reactive-mist">Reactive mist</a> ·
   <a href="#run-locally">Run locally</a> ·
@@ -211,6 +219,24 @@ The [MCP server](docs/MCP.md) searches presets, edits documents, renders storybo
 Open [local live sync](http://127.0.0.1:8080/?live=1) to see edits from `vfx_compose` and `vfx_edit`. The server writes to `.vfx-workspace/`. Preview and engine export need Edge or Chrome.
 
 [Node graph](docs/NODE_GRAPH.md) · [Block reference](docs/BLOCKS.md) · [Scene recipes](docs/SCENE_RECIPES.md)
+
+</details>
+
+<details>
+<summary>GitHub star history and sponsorship</summary>
+
+[View everyone who starred the project](https://github.com/SunneV/Eteru-ThreeJS-VFX/stargazers) or open the chart to explore growth by date.
+
+<a href="https://www.star-history.com/?repos=SunneV%2FEteru-ThreeJS-VFX&amp;type=date&amp;legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=SunneV/Eteru-ThreeJS-VFX&amp;type=date&amp;theme=dark&amp;legend=top-left">
+    <img src="https://api.star-history.com/chart?repos=SunneV/Eteru-ThreeJS-VFX&amp;type=date&amp;legend=top-left" alt="GitHub stars over time for Eteru ThreeJS VFX" width="800">
+  </picture>
+</a>
+
+[Sponsor SunneV on GitHub](https://github.com/sponsors/SunneV) to support new effects, combat tools and example scenes.
+
+<a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/github/sponsors/SunneV?logo=githubsponsors&amp;label=Sponsors&amp;logoColor=FF82B4&amp;labelColor=202B38&amp;color=DB4D84" alt="GitHub Sponsors supporting SunneV"></a>
 
 </details>
 
