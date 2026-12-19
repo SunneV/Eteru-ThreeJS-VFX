@@ -62,7 +62,9 @@ test('every published preset round-trips through an eteru-vfx/1 document',async(
     keys.add(doc.key)
   }
   assert.equal(keys.size,4812)
-  assert.equal(compositions,873)
+  // Six classic layer stacks are now self-contained surface renderers.
+  assert.equal(compositions,867)
+  assert.equal(effects.filter(e=>e.surfaceResponse&&e.surfaceResponse!=='shore'&&!e.mods.length).length,6)
   assert.equal(undefinedFields,1)
 })
 

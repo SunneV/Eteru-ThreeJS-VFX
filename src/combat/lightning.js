@@ -90,7 +90,7 @@ const points=n=>Array.from({length:n+1},()=>new T.Vector3())
 const up=new T.Vector3(0,1,0),east=new T.Vector3(1,0,0)
 const tau=2*Math.PI
 
-export function createLightning(group,colors,emit){
+export function createLightning(group,colors,emit,compact=false){
   const mesh=dischargeMesh(group,colors)
   const trunk=points(64),parallel=points(32),branch=points(16),twig=points(8)
   const forward=new T.Vector3(),side=new T.Vector3(),normal=new T.Vector3()
@@ -119,7 +119,7 @@ export function createLightning(group,colors,emit){
   function corona(center,radius,power,seed,clock,count){
     if(power<.015)return
     const rng=stream(seed,730)
-    for(let i=0;i<count;i++){
+    for(let i=0;i<(compact?3:count);i++){
       const angle=i*2.39996+clock*3
       v.set(Math.cos(angle),rng()*2-1,Math.sin(angle)).normalize()
       dest.copy(center).addScaledVector(v,radius*(.5+.62*rng()))
@@ -148,13 +148,13 @@ export function createLightning(group,colors,emit){
     trace(trunk,start,e.end,spread,seed,1)
     mesh.draw(trunk,64,progress,width,voltage,0,surge)
     // An ionized secondary path rejoins the conductor at both ends.
-    for(let i=0;i<=32;i++){
+    if(!compact)for(let i=0;i<=32;i++){
       const k=Math.sin(Math.PI*i/32)*spread*.15,a=i*.51+t*14
       parallel[i].copy(trunk[2*i]).addScaledVector(normal,k*Math.sin(a)).addScaledVector(side,k*Math.cos(a))
     }
-    mesh.draw(parallel,32,progress,width*.28,voltage*.66,0,surge)
+    if(!compact)mesh.draw(parallel,32,progress,width*.28,voltage*.66,0,surge)
     const rng=stream(seed,402)
-    const forks=Math.min(10,Math.ceil(length*1.35))
+    const forks=Math.min(compact?2:10,Math.ceil(length*1.35))
     for(let i=0;i<forks;i++){
       const knot=Math.floor(4+52*(i+.58*rng())/forks)
       const reach=sat((progress-knot/64)*6)

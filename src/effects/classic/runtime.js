@@ -14,6 +14,12 @@ import {combustion} from '../cinema/combustion.js'
 import {wetLens} from '../../shared/current/index.js'
 import {atmosphere,supportsAtmosphere} from '../cinema/atmosphere.js'
 import {transport} from '../cinema/transport.js'
+import {cutsSolo} from '../../reactions/cuts.js'
+import {frostSolo} from '../../reactions/frost.js'
+import {dissolveSolo} from '../../reactions/dissolve.js'
+import {conductionSolo} from '../../reactions/conduction.js'
+import {drainSolo} from '../../reactions/drain.js'
+import {bloomSolo} from '../../reactions/bloom.js'
 
 const names=`dust splash ripple steps shards leaves sparks motes quake trail wind wave waterfall mist burst rain snow
   smoke vortex bolt beam rainbow aurora meteor projectile eclipse stars crack fireflies web fountain flame flag
@@ -29,6 +35,9 @@ set('bolt portal laser beam orb',{detailed:storm})
 set('portal',{detailedWhen:config=>config.realm})
 set('splash ripple fountain wave waterfall',{wetLens})
 set('meteor wind steps vortex flame shield',{upgrade:updatedRecipe})
+const reactions=new Map([['cuts',cutsSolo],['freeze',frostSolo],['conduct',conductionSolo],
+  ['dissolve',dissolveSolo],['drain',drainSolo],['bloom',bloomSolo]])
+set('nova wave ripple motes trail vines',{upgrade:r=>r.mod||r.subject==='cloud'?null:reactions.get(r.surfaceResponse)})
 set('steps',{loopRestart:true})
 
 set('dust',{camera:{rig:'dust'}})

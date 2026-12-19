@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {sculpt,roughBody} from './sculpt.js'
+import {waterWeight} from '../reactions/shoreMask.js'
 
 // Radial slabs pivot out of the ground, exposing a hot seam before they settle.
 export function fractureBed(group,r){
@@ -20,7 +21,9 @@ export function fractureBed(group,r){
       const a=i*2.39996+r.seed*.27
       const k=.5+.5*sin(37.1*i+r.seed),d=radius*(.54+k*1.77)
       const lift=age*6*Math.exp(-age*5)
-      const size=(.32+.14*cos(i*83))*radius
+      const bank=r.reaction==='shore'&&Number.isFinite(r.shore)?1-waterWeight(.77*cos(a),.77*sin(a),r.shore):1
+      if(bank<.01)continue
+      const size=(.32+.14*cos(i*83))*radius*bank
       const tilt=(.15+.72*lift)*sin(i*53.41)
       const u=x+d*cos(a),v=z+d*sin(a)
       slabs.add(u,.06+size*(.32+lift),v,size*1.52,size*.68,size,i*.18,-a,tilt)

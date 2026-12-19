@@ -2,6 +2,8 @@ import '../loaders.js'
 import {areKindsLoaded,ensureKinds,allKinds,controlsOf} from '../core/registry.js'
 import {delivery} from './delivery.js'
 import {paramsContent} from './controls.js'
+import {reactions,readReactions} from '../core/reactionSettings.js'
+import {responseExample} from '../combat/responseExamples.js'
 import {createRail} from './rail.js'
 import {bindPanels} from './panels.js'
 import {createJsIndex} from './jsIndex.js'
@@ -78,6 +80,7 @@ const sceneParams=['viewMode','shot','travel','shake','smoothing','cadence','cam
 function parseState(data){
   if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error('Unrecognized effect ID.')
   const s=defaultState(data.id)
+  if(s.surfaceResponse)Object.assign(s,readReactions(data,reactions[s.surfaceResponse].defaults))
   s.looks=normalizeLooks(data.looks,numberFields)
   if(Object.hasOwn(looks,data.style))Object.assign(s,looks[data.style])
   for(const [key,[,lo,hi,step]] of Object.entries(numberFields)){
@@ -130,6 +133,8 @@ const requestedId=Number(new URLSearchParams(typeof location==='undefined'?'':lo
 if(Number.isInteger(requestedId)&&byId.has(requestedId))state=defaultState(requestedId)
 if(requestedId){
   const params=new URLSearchParams(location.search),mode=params.get('mode')
+  if(state.surfaceResponse)Object.assign(state,readReactions(Object.fromEntries(params),reactions[state.surfaceResponse].defaults))
+  if(['auto','0','1','2','3'].includes(params.get('lod')))state.lod=params.get('lod')
   const seed=params.get('seed')
   if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)state.seed=Number(seed)
   if(controlsOf(state).shieldModes?.includes(mode)){
@@ -572,7 +577,7 @@ function renderPanel(){
   if(panel==='params')body=(!currentDoc&&actorsEnabled&&stage.getPreviewBinding?.()?
     section('choreography','Choreography',actionPicker(s,previewActorMode,selectedWeapon,actorDistance,esc,encounter,true)):'')+
     specific(s,{range,optionsList,volleyOptions})+
-    paramsContent(s,{range,optionsList,btn,icon,esc,undoRedo:[ib('undo','undo','Undo','flat',stack.length?'':'disabled'),ib('redo','redo','Redo','flat',future.length?'':'disabled')]})
+    paramsContent(s,{range,optionsList,btn,icon,esc,segments,undoRedo:[ib('undo','undo','Undo','flat',stack.length?'':'disabled'),ib('redo','redo','Redo','flat',future.length?'':'disabled')]})
   if(panel==='style')body=btn('linkTheme','Match interface to style · '+(linkedTheme?'ON':'OFF'),'Match interface to style','action themeSwitch',pressed(linkedTheme))+
     styleOptions(s,{btn,icon,range,choose,modes,section,pic,cadence:cadencePicker(s,optionsList)})
   if(panel==='colors')body=paletteMarkup(s.colors,undefined,editorPalette.mode)
@@ -1105,6 +1110,7 @@ function handle(action){
     case 'shareDoc':closeModal();closePop();shareCurrentDoc();break
     case 'livePop':closeModal();closePop();liveBridge.openPopover(true);break
     case 'combat':launchCombat();break
+    case 'testResponse':if(state.surfaceResponse)launchCombat(responseExample(state));break
     case 'home':openWorkspaces();break
     case 'workspace':switchWorkspace(k,true);break
     case 'context':openContext();break

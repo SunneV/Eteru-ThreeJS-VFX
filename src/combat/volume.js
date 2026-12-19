@@ -77,7 +77,7 @@ const fragment=`
    vec3 side=(sign(dir)-entry)/(dir+vec3(.000001));
    float span=min(side.x,min(side.y,side.z));
    if(span<=0.)discard;
-   const int N=24;
+   const int N=VOLUME_STEPS;
    float stepSize=span/float(N);
    vec3 delta=dir*stepSize;
    vec3 p=entry+.5*delta;
@@ -117,10 +117,10 @@ const fragment=`
 
 // Small bounded boxes, not a full-screen ray pass. Translucent depths are
 // tested against the first dense sample rather than the front of the box.
-export function volume(group,colors,flavor){
+export function volume(group,colors,flavor,compact=false){
   const u={stamp:{value:0},opacity:{value:0},form:{value:0},phase:{value:0},element:{value:flavor},
     variation:{value:0},low:{value:colors[0]},body:{value:colors[1]},edge:{value:colors[2]},core:{value:colors[3]}}
-  const mat=fxMaterial({vertex,fragment,uniforms:u,transparent:true,depthWrite:false})
+  const mat=fxMaterial({vertex,fragment,defines:{VOLUME_STEPS:compact?13:24},uniforms:u,transparent:true,depthWrite:false})
   const mesh=new T.Mesh(new T.BoxGeometry(2,2,2),mat)
   mesh.visible=false
   mesh.name='Energy volume'

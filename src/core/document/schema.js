@@ -3,6 +3,7 @@ import {rates,shots} from '../../engine/shots.js'
 import {looks} from '../../engine/looks.js'
 import {FORMAT} from './adapter.js'
 import {base,defaults,layerKinds,moods,numberFields,qualities,styles} from './state.js'
+import {reactionChoices,reactions} from '../reactionSettings.js'
 
 // Pure JSON Schemas (draft 2020-12) of the three document levels, the editor
 // settings, and the declared parameters of every renderer kind.
@@ -325,6 +326,14 @@ export function kindParams(kind){
   for(const [k,spec] of Object.entries(commonParamSpecs))properties[k]={...spec}
   for(const [k,spec] of Object.entries(kindParamSpecs[kind]??{}))properties[k]=typeof spec==='function'?spec():{...spec}
   for(const [k,spec] of Object.entries(kindOf(kind).params??{}))properties[k]={...spec}
+  for(const [reaction,recipe] of Object.entries(reactions)){
+    if(recipe.kind!==kind)continue
+    properties.surfaceResponse=str('surfaceResponse',[reaction])
+    for(const key of Object.keys(recipe.defaults)){
+      const choices=reactionChoices[key]
+      properties[key]=choices?str(key,Object.keys(choices)):num(key)
+    }
+  }
   for(const key of instanceKeys){
     const [label,min,max]=numberFields[key]
     properties[key]={type:'number',minimum:min,maximum:max,default:defaults[key],'x-range':'editor','x-label':label,

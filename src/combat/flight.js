@@ -25,9 +25,9 @@ export function missilePoint(e,type,t,out){
   return out
 }
 
-export function bladeWake(group,colors,flavor){
-  const main=strip(group,colors,flavor,48)
-  const echo=strip(group,colors,flavor,36)
+export function bladeWake(group,colors,flavor,compact=false){
+  const ribbons=[strip(group,colors,flavor,compact?24:48)]
+  if(!compact)ribbons.push(strip(group,colors,flavor,36))
   const base=new T.Vector3(),tip=new T.Vector3()
   return (t,b,hero)=>{
     const span=b.cutEnd-b.cutStart
@@ -35,7 +35,7 @@ export function bladeWake(group,colors,flavor){
     const fade=smooth(age/.046)*(1-smooth((age-span)/(.22*b.power)))
     const end=sat(age/span)
     const begin=sat((age-.175*b.power)/span)
-    for(const [index,surface] of [main,echo].entries()){
+    for(const [index,surface] of ribbons.entries()){
       surface.draw(t,fade*(index?.52:1),(u,a,z)=>{
         const v=Math.max(0,begin+(end-begin)*u-.045*index)*(b.path.length-1)
         const i=Math.min(Math.floor(v),b.path.length-2)
@@ -104,9 +104,9 @@ export function flightRenderer(group,c,colors,flavor,emit){
   const ranged=isRanged(type),bolt=type==='crossbow'
   const head=ranged?projectileMesh(group,type,colors):orb||type==='volley'?coreMesh(group,orb,colors,c.seed%149):null
   const halo=seal(group,colors,orb?1:0)
-  const strips=Array.from({length:wave&&c.wave==='cross'?4:2},()=>strip(group,colors,flavor,36))
-  const body=volume(group,colors,flavor)
-  const crossing=wave&&c.wave==='cross'?volume(group,colors,flavor):null
+  const strips=Array.from({length:wave&&c.wave==='cross'?4:2},()=>strip(group,colors,flavor,c.compact?16:36))
+  const body=volume(group,colors,flavor,c.compact)
+  const crossing=wave&&c.wave==='cross'?volume(group,colors,flavor,c.compact):null
   const point=new T.Vector3(),start=new T.Vector3(),v=new T.Vector3(),dir=new T.Vector3(),edge=new T.Vector3()
   const lateral=new T.Vector3(),normal=new T.Vector3(),arc=new T.Vector3(),right=new T.Vector3()
   const end=new T.Vector3(),seam=new T.Vector3(),spray=new T.Vector3()
@@ -202,7 +202,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
             seam.copy(point).addScaledVector(lateral,x*radius).addScaledVector(dir,-radius*bend*x*x)
             seam.y=.035
             const random=stream(e.seed,71+i)
-            for(let j=0;j<52;j++){
+            for(let j=0;j<(c.compact?16:52);j++){
               const life=(t*4.3+random())%1
               spray.copy(dir).multiplyScalar(-.5-random()).addScaledVector(e.side,(random()-.5)*.88)
               spray.y=.15+random()*.78
@@ -264,7 +264,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
     }
     if(age>=0){
       const random=stream(e.seed,14)
-      for(let j=0;j<(beam?36:14);j++){
+      for(let j=0;j<(c.compact?(beam?12:5):beam?36:14);j++){
         const f=(t*1.8+random())%1
         const delta=(random()-.5)*size
         if(beam)v.lerpVectors(start,point,f).addScaledVector(up,delta*.73)

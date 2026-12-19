@@ -1,5 +1,6 @@
 import {looks} from '../../engine/looks.js'
 import {controlsOf} from '../registry.js'
+import {reactionRanges} from '../reactionSettings.js'
 
 // Editor state = preset record + look, camera, wind and scene settings.
 // Pure core state model: no DOM, no Three.js, no catalog imports.
@@ -24,6 +25,7 @@ const volleyRanges={
 }
 // [label, min, max, step, unit] of every numeric editor control.
 export const numberFields={
+  ...reactionRanges,
   girth:['Width',.38,1.9,.01,'×'],stretch:['Vertical reach',.35,1.8,.01,'×'],
   branches:['Branches',0,18,1,''],voltage:['Voltage',.2,2,.05,'×'],width:['Arc thickness',.35,2.5,.05,'×'],
   volume:['Air scatter',0,2,.05,'%'],parallax:['Depth spread',.25,2,.05,'×'],

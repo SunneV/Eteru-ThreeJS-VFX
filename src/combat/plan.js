@@ -1,5 +1,6 @@
 import {randomizeEnemies,chooseDefense} from './behavior.js'
 import {lcg} from '../core/rng.js'
+import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.
@@ -48,7 +49,12 @@ export function combatConfig(input={}){
   const enemies=clamp(input.enemies,1,4,input.type==='meteor'?4:2)
   const seed=clamp(input.seed,0,2147483647,731)
   const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
-  return {type,variant,camera:choose({cinema:1,side:1},input.camera,type==='meteor'?'cinema':'side'),
+  const settings={lightning:recipes.conduct,meteor:recipes.shore,slash:recipes.cuts,
+    beam:recipes.drain,volley:recipes.bloom}[type]
+  const compact=input.compact??(Number(input.lod)>=2)
+  return {type,variant,compact:compact===true||compact==='true'||compact==='1'||compact===1,
+    ...readReactions(input,settings?.defaults??{}),
+    camera:choose({cinema:1,side:1},input.camera,type==='meteor'?'cinema':'side'),
     shell:choose(shells,input.shell,'hex'),barrierId:clamp(input.barrierId,0,999999,0),
     fractureMs:clamp(input.fractureMs,350,3000,1600),durability:input.durability==='hp'?'hp':'hits',
     wardHp:clamp(input.wardHp,50,1500,240),

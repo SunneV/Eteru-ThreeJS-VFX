@@ -2,6 +2,7 @@ import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'
 import {sat,smooth,stream,breaksGround,explosive} from './plan.js'
+import {waterWeight} from '../reactions/shoreMask.js'
 
 const tau=2*Math.PI
 const sections=43
@@ -19,7 +20,7 @@ function surface(group,name,geometry,material){
 
 // A triangulated basin with a continuous raised sill crossing the circular
 // cut in the stage. Its outer course sinks back below the intact ground.
-function basin(group,uniforms,rng){
+function basin(group,uniforms,rng,shore){
   const rings=[],points=[],indices=[],phase=rng()*tau
   const radii=[0,.21,.43,.61,.754,.97,1.09,1.29]
   const heights=[-.39,-.36,-.31,-.178,.033,.125,.043,-.092]
@@ -35,6 +36,7 @@ function basin(group,uniforms,rng){
       const r=radii[j]*contour[i]
       const y=heights[j]+(rng()-.5)*roughness[j]
       const point=new T.Vector3(r*Math.cos(angle),y,r*Math.sin(angle))
+      if(point.y>0&&Number.isFinite(shore))point.y*=1-waterWeight(point.x,point.z,shore)
       ring.push(point)
       point.toArray(points,points.length)
       if(j){
@@ -158,7 +160,7 @@ function crater(group,site,colors){
     heat:{value:0},reach:{value:0},wave:{value:0}
   }
   const rng=stream(site.seed,38)
-  const rings=basin(root,uniforms,rng)
+  const rings=basin(root,uniforms,rng,site.shore)
   faults(root,uniforms,rings,rng)
   const lip=rings[5].map((p,i)=>{
     const a=Math.atan2(p.z,p.x)
@@ -267,6 +269,9 @@ function stoneBatch(group,capacity,colors){
 // rather than stacking coplanar disks. All animation uses absolute seconds.
 export function createCraters(group,plan,colors){
   const meteor=plan.config.type==='meteor'
+  const {shore,compact}=plan.config
+  const coast=meteor&&plan.config.variant==='comet'&&Number.isFinite(shore)
+  if(coast&&shore>=1)return ()=>{}
   const events=meteor?plan.events.filter(e=>!e.index&&!e.groupWard).map(e=>({...e,end:e.landing,target:0})):
     plan.events.filter(e=>e.defense==='hit'&&e.end&&!e.secondary).sort((a,b)=>a.contact-b.contact)
   if(!events.length||(!meteor&&!breaksGround(plan.config.power)&&!explosive(plan.config.variant)))return ()=>{}
@@ -275,14 +280,19 @@ export function createCraters(group,plan,colors){
   group.add(root)
   const sites=new Map()
   const volley=plan.config.type==='volley'
-  const chipsPerHit=meteor?58:volley?9:24
+  const chipsPerHit=meteor?(compact?18:58):volley?9:24
   for(const event of events){
     let target=sites.get(event.target)
     if(!target){
-      target=crater(root,{id:event.target,x:event.end.x,z:event.end.z,seed:event.seed,hits:[]},colors)
+      target=crater(root,{id:event.target,x:event.end.x,z:event.end.z,seed:event.seed,hits:[],shore:coast?shore:undefined},colors)
       sites.set(event.target,target)
     }
-    target.hits.push({event,stones:chips(event,chipsPerHit)})
+    const stones=chips(event,chipsPerHit)
+    if(coast)for(const chip of stones){
+      chip.size*=1-waterWeight(.77*chip.dx,.77*chip.dz,shore)
+      chip.lag+=.048
+    }
+    target.hits.push({event,stones})
   }
   const pits=[...sites.values()]
   const force=plan.config.force/100
@@ -345,8 +355,9 @@ export function createCraters(group,plan,colors){
       for(const stone of pit.lip){
         const p=stone.p
         const rise=.7+.38*damage+.29*Math.sin(Math.min(1,last/.32)*Math.PI)
+        const bank=coast?1-waterWeight(p.x,p.z,shore):1
         batch.add(pit.x+p.x*radius,floorY+p.y*radius*rise,pit.z+p.z*radius,
-          -stone.a,stone.tip,stone.size*radius,stone.heat*heat)
+          -stone.a,stone.tip,stone.size*radius*bank,stone.heat*heat)
       }
     }
     batch.end()

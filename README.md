@@ -70,6 +70,15 @@ All **100 relics** have a 3D preview and a timeline with named phases. Search fo
 
 ## Generate an effect
 
+### Surface reactions
+
+Open **Just VFX → Library → Surface reactions** or append `?library=vfx&group=responses`
+to the local URL. Select a card, open **Parameters** and click **Try in Combat**.
+The [reaction guide](docs/REACTIONS.md) covers each interaction, the Compact
+budget and reproducible test cases.
+
+### Find a visual action
+
 Open **Just VFX → Library (K) → Filters → Visual action** to browse curated examples
 across different packs. Try **Conduct electricity** for links, wet surfaces and
 branching ground strikes, or **Freeze & crystallize** for ice spreading over a

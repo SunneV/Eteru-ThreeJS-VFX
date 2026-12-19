@@ -34,7 +34,7 @@ const archetypeArt={
   'lightning-arc':'bolt','fire-plume':'fire','water-fluid':'drop','debris-fracture':'layers',
   'aura-trail':'wand','weather-sky':'wind'
 }
-const quickLinks=[['all','All effects','grid'],['favorites','Favorites','star'],['recent','Recent','restart']]
+const quickLinks=[['all','All effects','grid'],['responses','Surface reactions','pulse'],['favorites','Favorites','star'],['recent','Recent','restart']]
 const collectionsNav=[
   ['featured','Featured','film'],['new','New','plus'],['restored','Before & after','image'],
   ['collections','Themed series','wand'],['combined','Combinations','layers']
@@ -126,6 +126,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     }
     const visual=params.get('visual')
     if(visualActions.some(([key])=>key===visual)){browse.visual=visual;expanded=true}
+    if(params.get('group')==='responses')browse.group='responses'
     if(params.get('q'))search=params.get('q')
   }
 

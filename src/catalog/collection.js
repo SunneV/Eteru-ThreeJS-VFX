@@ -4,6 +4,7 @@ import {eventMarks} from './timing.js'
 import {customEffects} from './custom.js'
 import {effects as original,categories as names} from './legacy.js'
 import {slug} from '../core/slug.js'
+import {reactions} from '../core/reactionSettings.js'
 
 // Packs fill the library in registration order (src/kinds.js). Classic
 // records come from the legacy catalog.
@@ -45,6 +46,14 @@ for(const e of effects){
 }
 export const idOfKey=key=>keyIndex.get(key)
 export const keyOfId=id=>idKeys.get(id)
+
+// These recipes own the secondary passes (sparks, frost, droplets, etc.).
+// User-added layers remain available through the normal composition tools.
+for(const [reaction,{key,kind,defaults}] of Object.entries(reactions)){
+  const record=byId.get(idOfKey(key))
+  if(record?.kind!==kind)throw Error('Missing reaction source '+key)
+  Object.assign(record,{surfaceResponse:reaction,mods:[]},defaults)
+}
 
 // Launch formations of the kind that declares them (volley).
 export const patternNames=allKinds().find(d=>d.controls?.patterns)?.controls.patterns??{}

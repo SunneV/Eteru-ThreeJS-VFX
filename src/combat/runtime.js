@@ -17,6 +17,7 @@ import {createCast} from './cast.js'
 import {bladeWake,flightRenderer,missilePoint} from './flight.js'
 import {volume,eddy,chargeEnergy} from './volume.js'
 import {seal,sparks} from './surfaces.js'
+import {createResponses} from './responses.js'
 
 const up=new T.Vector3(0,1,0)
 const tau=2*Math.PI
@@ -57,10 +58,10 @@ export function createCombat(input,player=null){
   })
   const flavor=Object.keys(elements).indexOf(c.skin)
   const updateCraters=createCraters(group,plan,colors)
-  const dust=sparks(group,2600),emit=dust.emit
+  const dust=sparks(group,c.compact?1050:2600),emit=dust.emit
   const charge=seal(group,colors)
-  const seedCloud=volume(group,colors,flavor)
-  const blooms=cast.opponents.map(o=>o.enemy.defense==='ward'?volume(group,wardColor,2):volume(group,colors,flavor))
+  const seedCloud=volume(group,colors,flavor,c.compact)
+  const blooms=cast.opponents.map(o=>o.enemy.defense==='ward'?volume(group,wardColor,2,c.compact):volume(group,colors,flavor,c.compact))
   const ground=seal(group,colors,1)
   // Light the cutting edge itself as it charges, including edge-on views.
   const metal=blade?cast.hero.rig.group.getObjectByName('weapon_katana'):null
@@ -72,12 +73,13 @@ export function createCombat(input,player=null){
   const staff=blade||ranged?null:new T.Mesh(new T.CylinderGeometry(.025,.013,1,7),
     new T.MeshStandardMaterial({color:'#f9edcf',emissive:colors[2],emissiveIntensity:.31,metalness:.5}))
   if(staff)group.add(staff)
-  const slash=blade?bladeWake(group,colors,flavor):null
+  const slash=blade?bladeWake(group,colors,flavor,c.compact):null
   const flashes=cast.opponents.map(()=>[seal(group,colors,1),seal(group,wardColor,2),seal(group,clockColor),seal(group,colors,1)])
   const portals=[seal(group,colors),seal(group,colors)]
   const sky=['cloud','pillar'].includes(c.variant)?createSky(group,c,colors,emit):null
   const meteor=c.type==='meteor'?createMeteor(group,plan,cast,colors,emit):null
-  const lightning=c.type==='lightning'?createLightning(group,colors,emit):null
+  const lightning=c.type==='lightning'?createLightning(group,colors,emit,c.compact):null
+  const responses=createResponses(group,c,plan,cast,colors,[staff,bladeLine].filter(Boolean))
   const sweep=c.variant==='sweep'
   const explosion=explosive(c.variant)?createExplosion(group,colors,emit):null
   const flights=Array.from({length:melee||meteor||lightning?0:sweep||explosion?1:plan.events.length/c.count},()=>flightRenderer(group,c,colors,flavor,emit))
@@ -96,24 +98,16 @@ export function createCombat(input,player=null){
       p.y=1
       ring(p,normal,1.34*energy,warp?energy:0,t*(i?3:-3),.65)
     }
-    if(u>=1)return
+    if(u>=1||warp||skip)return
     const rng=stream(c.seed,b.i+391)
-    for(let i=0;i<72;i++){
+    for(let i=0;i<(c.compact?24:72);i++){
       const a=i*2.39996,x=rng()
-      if(warp||skip){
-        p.fromArray(i%2?b.stance:b.from)
-        p.y=1
-        d.set(Math.cos(a)*.64,Math.sin(a),Math.sin(a*7)*.23)
-        p.addScaledVector(d,(warp?1.13:.77)*energy)
-        emit(p,skip?up:d,.012*x,(skip?.63:.15)*x,colors[2],energy*2)
-      }else{
-        p.fromArray(b.from).lerp(v.fromArray(b.stance),sat(u-(.16+.42*x)*rng()))
-        d.fromArray(b.stance).sub(v.fromArray(b.from))
-        p.y+=c.motion==='dash'?.25+rng()*1.04:.06
-        p.z+=Math.cos(a)*.25
-        if(c.motion==='dash')p.fromArray(b.from).lerp(v.fromArray(b.stance),sat(1-(1-u+x*.23)**3)).addScaledVector(up,.17+x*1.25)
-        emit(p,d,.006+.009*x,c.motion==='dash'?.16+.37*x:.046,colors[4],energy*(c.motion==='dash'?1.17:.51))
-      }
+      p.fromArray(b.from).lerp(v.fromArray(b.stance),sat(u-(.16+.42*x)*rng()))
+      d.fromArray(b.stance).sub(v.fromArray(b.from))
+      p.y+=c.motion==='dash'?.25+rng()*1.04:.06
+      p.z+=Math.cos(a)*.25
+      if(c.motion==='dash')p.fromArray(b.from).lerp(v.fromArray(b.stance),sat(1-(1-u+x*.23)**3)).addScaledVector(up,.17+x*1.25)
+      emit(p,d,.006+.009*x,c.motion==='dash'?.16+.37*x:.046,colors[4],energy*(c.motion==='dash'?1.17:.51))
     }
   }
   function gather(t,b,pose,muzzle){
@@ -158,7 +152,7 @@ export function createCombat(input,player=null){
       return
     }
     const rng=stream(c.seed,b.i+722)
-    for(let j=0;j<68;j++){
+    for(let j=0;j<(c.compact?24:68);j++){
       const a=j*2.39996+wind*3.1,rnd=rng(),k=(anim*.93+rnd)%1
       const spread=r*(.08+(1-k)**1.37)
       d.set(Math.sin(a),Math.cos(a)*1.14,Math.sin(7*a)*.69)
@@ -171,7 +165,9 @@ export function createCombat(input,player=null){
   function contact(t,e,ring,shock){
     const age=t-e.contact
     if(e.defense==='evade'||age<0||age>e.hold+.69)return
-    const guard=e.defense==='guard'||e.defense==='ward',n=guard?26:44
+    const guard=e.defense==='guard'||e.defense==='ward'
+    const cut=guard&&melee
+    const n=cut?0:c.compact?(guard?9:15):guard?26:44
     const rng=stream(e.seed,23),u=sat(age/.62)
     const energy=e.radius*(guard?.68:c.force/100)
     const power=(1-smooth(Math.max(0,age-e.hold)/.52))
@@ -196,7 +192,8 @@ export function createCombat(input,player=null){
       d.y-=q*1.7
       emit(p,d,(.011+seed*.016)*energy,(.043+seed*.15)*(1-u)*energy,palette[i%3===0?4:3],2*power)
     }
-    for(let i=0;i<9;i++){
+    const needles=cut?(c.compact?0:3):c.compact?4:9
+    for(let i=0;i<needles;i++){
       d.set(Math.sin(i*2.4),Math.cos(i*2.4),.35*Math.cos(i*4.6))
       emit(e.end,d,.028*energy,.74*energy,palette[5],4*(1-smooth(age/.19)))
     }
@@ -220,7 +217,7 @@ export function createCombat(input,player=null){
       mesh.visible=actor.visible
       mesh.position.set(actor.position.x-.12,-.008,actor.position.z+.04)
       mesh.scale.set(.85+.11*h,.52+.1*h,1)
-      mesh.material.opacity=actor.scale.x/(1+h)
+      mesh.material.opacity=(actor===cast.hero.rig.group&&(!player||player.active)?pose.visibility:actor.scale.x)/(1+h)
     }
     lights.length=0
     dust.clear()
@@ -309,6 +306,7 @@ export function createCombat(input,player=null){
       hit(null,null,0,0,t);shock(null,null,0,0,t)
       for(const e of o.events)if(e.groupWard?.primary!==false&&t>=e.contact&&t<=e.contact+e.hold+.69)contact(t,e,e===latest?hit:null,shock)
     }
+    responses.update(t,player&&!player.active?null:pose)
     dust.flush()
   }
   // Update shared color uniforms in place, keeping the pose, camera and timeline.
@@ -351,5 +349,5 @@ export function createCombat(input,player=null){
   }
   update(0)
   return {group,plan,cast,framing,recolor,update,getLights:()=>lights,getCamera,duration:plan.duration,
-    dispose(){for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
+    dispose(){responses.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
 }

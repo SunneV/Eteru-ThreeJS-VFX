@@ -206,8 +206,9 @@ export function createCast(plan,group,colors){
       staffAxis.copy(orb.position).normalize().applyQuaternion(hilt.quaternion)
       hilt.quaternion.premultiply(swing.setFromUnitVectors(staffAxis,aimAxis))
     }
-    hero.rig.group.visible=visibility>.02
-    hero.rig.group.scale.setScalar(Math.max(.001,visibility))
+    // Teleports cut the full-size rig. Shrinking it here would also move
+    // the weapon sockets and the surface from which the flakes are sampled.
+    hero.rig.group.visible=visibility>0
     hero.rig.group.updateMatrixWorld(true)
     return {p,u,visibility,phase,wind,finish}
   }
@@ -298,5 +299,5 @@ export function createCast(plan,group,colors){
   function dispose(){
     for(const {rig} of [hero,...opponents]){rig.group.removeFromParent();rig.dispose()}
   }
-  return {hero,opponents,update,dispose,destination,sweepAim}
+  return {hero,opponents,update,poseHero,dispose,destination,sweepAim}
 }

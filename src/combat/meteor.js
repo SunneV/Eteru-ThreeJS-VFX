@@ -4,6 +4,7 @@ import {instancedFrom} from '../core/geometry/index.js'
 import {stone,plasma} from '../packs/bolide/rock.js'
 import {sat,smooth,stream} from './plan.js'
 import {volume} from './volume.js'
+import {waterWeight} from '../reactions/shoreMask.js'
 
 const up=new T.Vector3(0,1,0),front=new T.Vector3(0,0,1),tau=2*Math.PI
 const U=value=>({value})
@@ -21,7 +22,7 @@ export function meteorPoint(e,t,out){
 
 // Keep the existing bolide crust and plasma shaders, with the combat
 // trajectory driving their world-space body slots instead of preset paths.
-function mantle(root,colors,count){
+function mantle(root,colors,count,compact){
   const vectors=()=>U(Array.from({length:9},()=>new T.Vector4()))
   const uniforms={heads:vectors(),roots:vectors(),tails:vectors(),clock:U(0),seed:U(0),heat:U(0),
     ink:U(colors[1]),gold:U(colors[2]),white:U(colors[3]),wind:U(new T.Vector2())}
@@ -46,8 +47,8 @@ function mantle(root,colors,count){
     for(let i=0;i<(slot?2:4);i++)forms.push(slot,i)
     for(let i=0;i<(slot?3:14);i++)forms.push(slot,8+i)
   }
-  const rock=new T.Mesh(instancedFrom(new T.IcosahedronGeometry(1,14),count,{body:[slots,1]}),shader(stone,false))
-  const flare=new T.Mesh(instancedFrom(new T.PlaneGeometry(1,1,40,12),forms.length/2,{form:[forms,2]}),shader(plasma,true))
+  const rock=new T.Mesh(instancedFrom(new T.IcosahedronGeometry(1,compact?7:14),count,{body:[slots,1]}),shader(stone,false))
+  const flare=new T.Mesh(instancedFrom(new T.PlaneGeometry(1,1,compact?24:40,compact?6:12),forms.length/2,{form:[forms,2]}),shader(plasma,true))
   rock.frustumCulled=flare.frustumCulled=false
   rock.name='Meteor mantle'
   flare.name='Ablation filaments'
@@ -177,12 +178,13 @@ export function createMeteor(group,plan,cast,colors,emit){
   root.add(bodies)
   group.add(root)
   const count=plan.config.variant==='cataclysm'?7:1
-  const uniforms=mantle(bodies,colors,count)
+  const {compact,shore}=plan.config
+  const uniforms=mantle(bodies,colors,count,compact)
   const plume=wake(root,colors),blast=volume(root,colors,0)
   const [charm,crown,gate,echo,mark,shock]=Array.from({length:6},()=>inscription(root,colors))
   const debris=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({
     roughness:1,color:0x42343b,emissive:colors[1],emissiveIntensity:.064,flatShading:true
-  }),96)
+  }),compact?32:96)
   debris.name='Meteor fragments'
   debris.frustumCulled=false
   debris.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -196,6 +198,7 @@ export function createMeteor(group,plan,cast,colors,emit){
     root.visible=t>=b.ready&&age<1.78
     if(!root.visible)return
     const radius=meteorRadius(e),ward=e.groupWard
+    const coast=!ward&&e.variant==='comet'&&Number.isFinite(shore)
     const wind=sat((t-b.ready)/(b.release-b.ready))
     const fall=sat(elapsed/(e.strike-e.launch))
     const gain=smooth(wind*1.65)*(1-smooth(elapsed/.63))
@@ -274,6 +277,7 @@ export function createMeteor(group,plan,cast,colors,emit){
     const fragments=stream(e.seed,900)
     if(hit>0)for(let i=0;i<132;i++){
       const angle=i*2.39996+phase
+      if(coast&&waterWeight(.77*Math.cos(angle),.77*Math.sin(angle),shore)>.5)continue
       const u=sat((age-(i*.618%1)*.056)/.64)
       const reach=radius*(.37+(4.2+Math.cos(i*13.4))*(1-(1-u)**3))
       dir.set(Math.cos(angle),.27+Math.sin(i*17.4)*.21,Math.sin(angle))
@@ -282,7 +286,7 @@ export function createMeteor(group,plan,cast,colors,emit){
       emit(point,dir,.01+hit*.027,radius*(.17+.63*(1-u)),colors[i%3?4:5],hit*(1-u)*2.1)
     }
     debris.count=0
-    for(let i=0;i<96;i++){
+    for(let i=0;i<debris.instanceMatrix.count;i++){
       const x=fragments(),a=i*2.39996+phase,speed=.62+fragments()*.92
       const size=radius*(.046+x*x*.15)
       if(age<0){
@@ -299,7 +303,9 @@ export function createMeteor(group,plan,cast,colors,emit){
         dir.set(Math.cos(a),0,Math.sin(a))
         chip.position.copy(e.landing).addScaledVector(dir,radius*(.48+speed*(1-Math.exp(-q*2.4))*3.44))
         chip.position.y+=size+rise
-        chip.scale.setScalar(size*(1-smooth(age/1.76)))
+        const bank=coast?1-waterWeight(.77*dir.x,.77*dir.z,shore):1
+        if(bank<.01)continue
+        chip.scale.setScalar(size*(1-smooth(age/1.76))*bank)
         dir.y=1.65-3.1*q
         emit(chip.position,dir,.018,.35*speed,colors[i%3?2:3],hit*1.65)
       }

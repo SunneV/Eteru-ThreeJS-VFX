@@ -59,7 +59,7 @@ function fissures(root,seed,radius,color){
 }
 
 const forward=new T.Vector3(0,0,1)
-function defense(group,o,hits,ready){
+function defense(group,o,hits,ready,config){
   const first=hits[0],last=hits.at(-1),wall=first.barrier.mode==='shatter'
   const start=Math.max(ready,first.contact-.54),breach=last.barrier.breaks?last.contact+last.hold:Infinity
   const raiseTime=Math.min(.26,first.contact-start)
@@ -69,16 +69,20 @@ function defense(group,o,hits,ready){
   const palette=wall?['#6d3112','#ffad35','#fff2ab']:['#122885','#159bed','#afffff']
   const block='blk-hex-barrier',radius=wall?1.32:1.16
   const impactAt=.16,breachAt=.44
-  const ctx=createBlockContext({group:root,duration:1,palette,seed:first.seed})
+  const ctx=createBlockContext({group:root,duration:1,palette,seed:first.seed,lod:config.compact?2:0})
   const glass=blockBuilderOf(block)(ctx,{...defaultsForBlock(block),radius,
     shape:wall?'wall':'single',intensity:1.12,stress:1,breach:last.barrier.breaks,
     impactAt,breachAt,count:1,spread:0})
   const panel=root.getObjectByName('hex-barrier'),u=panel.material.uniforms
+  // Surface effects follow the same moving tiles and recoil as the actual barrier.
+  o.reactionPanel={root,panel,radius}
   const shards=root.getObjectByName('hex-breach-shards')
   // Studio frames show the entire cast. Enlarge the glass splinters without
   // changing their radius or the distance travelled from the point of impact.
   shards?.geometry.scale(2.15,1.85,1)
-  const cracks=fissures(root,first.seed,radius*.81,palette[2])
+  // A slash draws the actual blade track over these cells. A second,
+  // isotropic fracture would obscure the direction of the incoming blade.
+  const cracks=config.type==='slash'?null:fissures(root,first.seed,radius*.81,palette[2])
   const base=new T.Color(palette[1]),hot=new T.Color(wall?'#ff5429':'#bb69ff')
   const next=o.events.find(e=>e.defense==='hit')
   const vanish=Math.min(breach+.097,next?.contact??Infinity)
@@ -106,10 +110,11 @@ function defense(group,o,hits,ready){
     u.uMid.value.copy(base).lerp(hot,damage*.82)
     panel.visible=t<vanish
     if(shards)shards.visible=after>=0&&after<.67
-    cracks.update(after>=0?1:damage,panel.visible?(1-smooth(after/.09))*.94:0)
+    cracks?.update(after>=0?1:damage,panel.visible?(1-smooth(after/.09))*.94:0)
   }
   function dispose(){
-    cracks.dispose()
+    delete o.reactionPanel
+    cracks?.dispose()
     glass.dispose()
     root.removeFromParent()
   }
@@ -122,7 +127,7 @@ export function createBarriers(group,plan,cast){
     if(!breaksOnHit(mode))continue
     const o=cast.opponents[i]
     const hits=o.events.filter(e=>e.barrier)
-    if(hits.length)instances.push(defense(group,o,hits,plan.groupWard?.breach??0))
+    if(hits.length)instances.push(defense(group,o,hits,plan.groupWard?.breach??0,plan.config))
   }
   const update=t=>{for(const instance of instances)instance.update(t)}
   update.dispose=()=>{for(const instance of instances)instance.dispose();instances.length=0}

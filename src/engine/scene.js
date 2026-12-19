@@ -109,7 +109,8 @@ export function createStage(canvas,initial) {
   }
   function configure(input) {
     source=input
-    const s=providers.previewSettings?.(source,previewActorMode,scenario)??source
+    const selfContained=source.surfaceResponse==='dissolve'&&source.subject==='actor'
+    const s=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
     if(docMode)clearDoc()
     const {phaseTiming,wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
     const needsClose=!!lookOf(s).close
@@ -215,7 +216,8 @@ export function createStage(canvas,initial) {
     changed=true
   }
   function syncPreviewActor(force=false){
-    const binding=previewActorMode!=='off'&&providers.createActionPreview
+    const selfContained=settings.surfaceResponse==='dissolve'&&settings.subject==='actor'
+    const binding=!selfContained&&previewActorMode!=='off'&&providers.createActionPreview
       ?providers.planActorBinding?.(settings,previewActorMode,actorDistance,actorWeapon,scenario):null
     const key=binding?JSON.stringify([binding,settings.id,settings.duration,settings.colors,settings.seed,
       settings.size,settings.girth,settings.stretch,settings.height,settings.main,settings.lightingPower]):''

@@ -84,6 +84,7 @@ const family=key=>e=>!!searchOf(e).families?.includes(key)||!!familyCategories[k
 // A family is a browsing shortcut. These may overlap, e.g. every siege is
 // also a combination. Counts refer to grouped cards rather than raw recipes.
 const families={
+  responses:e=>!!e.surfaceResponse,
   all:()=>true,restored:isRestored,new:isNew,collections:isCollection,combined:isCombined,
   featured:e=>selected.has(e.id),classic:e=>packKeyOf(e)==='classic',
   ...Object.fromEntries(['gates','weather','bastion','fluids','electric','fire','elements','spells','encounters','aura','finishers'].map(k=>[k,family(k)]))

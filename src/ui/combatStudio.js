@@ -1,4 +1,5 @@
 import {bindPalette,paletteMarkup} from './paletteEditor.js'
+import {reactionChoices,reactionRanges} from '../core/reactionSettings.js'
 import {applyLook} from './profiles.js'
 import {isFilm} from '../engine/look.js'
 import {exampleMarkup,combatExamples} from './combatExamples.js'
@@ -39,7 +40,11 @@ function button(key,label,active,title='',cls=''){
 }
 const field=(label,content)=>'<section><h3>'+label+'</h3>'+content+'</section>'
 const row=(content,n)=>'<div class="cbChoices" style="--n:'+n+'">'+content+'</div>'
-const range=(key,value,min,max,unit='')=>'<label class="cbRange"><input type="range" aria-label="'+key+'" data-battle-field="'+key+'" min="'+min+'" max="'+max+'" value="'+value+'"><output>'+value+unit+'</output></label>'
+const range=(key,value,min,max,unit='',step=1)=>'<label class="cbRange"><input type="range" aria-label="'+key+'" data-battle-field="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output>'+value+unit+'</output></label>'
+function responseRange(key,value,label,unit=''){
+  const [,min,max,step]=reactionRanges[key]
+  return field(label,range(key,value,min,max,unit,step))
+}
 const rollSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]>>>1
 const titleOf=c=>(c.power==='normal'?'':powers[c.power]+' ')+attacks[c.type]+(c.count>1?' ×'+c.count:'')
 export function combatPage(c,page,mode){
@@ -86,7 +91,13 @@ export function combatPage(c,page,mode){
     field('Force',range('force',c.force,30,180,'%'))+
     '<p class="cbHint">'+(c.defenses.includes('hit')||c.defenses.includes('shatter')?'A blocked strike stops at the shield. A missed attack continues past its target.':'All opponents defend or dodge. Choose Take hit on a target to see the full force.')+'</p>'+
     field('On contact',c.defenses.map((v,i)=>button('page:1','NPC '+(i+1)+' · '+(v==='hit'?impacts[c.impact]:reactions[v]),null,'Edit NPC '+(i+1),'cbSummary')).join(''))
-  return field('Element'+button('resetColors',icon('undo')+' Reset',null,'Restore this element’s palette','cbReset'),row(Object.entries(elements).map(([k,e])=>button('skin:'+k,
+  const detail=field('Effect detail',options('compact',{false:'Full',true:'Compact'}))
+  const response=c.type==='meteor'&&c.variant==='comet'?responseRange('shore',c.shore,'Waterline · dry to wet'):
+    c.type==='lightning'&&c.variant==='chain'?field('Wet path',options('wetPath',reactionChoices.wetPath,2)):
+    c.type==='slash'?field('Cut response',options('guardSurface',reactionChoices.guardSurface)):
+    c.type==='volley'&&c.variant==='rain'?field('Ground',options('soil',reactionChoices.soil)):
+    c.type==='beam'&&c.variant==='channel'?responseRange('transferSpeed',c.transferSpeed,'Return speed',' m/s'):''
+  return detail+response+field('Element'+button('resetColors',icon('undo')+' Reset',null,'Restore this element’s palette','cbReset'),row(Object.entries(elements).map(([k,e])=>button('skin:'+k,
     '<i style="background:linear-gradient(112deg,'+e.colors.slice(0,4).join(',')+')"></i>'+e.name,c.skin===k,'','cbSwatch')).join(''),3))+
     paletteMarkup(c.colors,colorNames,mode)
 }
@@ -272,7 +283,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(key!=='behavior'&&key!=='brainSeed')shuffle=false
     if(key==='shell'){next.barrierId=0;next.protector=c.protector||1}
     if(['durability','wardHp','fortitude','fractureMs'].includes(key))next.protector=c.protector||1
-    const keep=key==='skin'||key==='resetColors'
+    const keep=['skin','resetColors','compact','wetPath','shore','soil','guardSurface','transferSpeed'].includes(key)
     if(key==='behavior'&&value!=='scripted')next.brainSeed=rollSeed()
     if(key==='seed'&&c.behavior!=='scripted')next.brainSeed=Number(value)
     if(key==='type'){
@@ -369,7 +380,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   })
   root.addEventListener('input',e=>{
     const el=e.target,key=el.dataset.battleField
-    if(key&&el.type==='range')el.nextElementSibling.textContent=el.value+({force:'%',wardHp:' HP',fractureMs:' ms'}[key]??'')
+    if(key&&el.type==='range')el.nextElementSibling.textContent=el.value+({force:'%',wardHp:' HP',fractureMs:' ms',transferSpeed:' m/s'}[key]??'')
   })
   root.addEventListener('change',e=>{
     const key=e.target.dataset.battleField

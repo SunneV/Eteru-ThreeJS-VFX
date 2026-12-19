@@ -60,7 +60,10 @@ function createEmitter(config){
       density:config.density*(mod?.82:1)*(natural?.72:toon?.76:1),
       turbulence:config.turbulence*(natural?.64:toon?1.26:1)}
     if(natural&&!d.render&&!d.detailed)r.style='natural'
-    ticks.push((d.upgrade?.(r)||build)(node,r))
+    const upgrade=d.upgrade?.(r)
+    ticks.push((upgrade||build)(node,r))
+    // Surface reactions own their depth, secondary particles and time envelope.
+    if(upgrade&&r.surfaceResponse)return
     if(!mod&&d.wetLens&&['Ice','Water','Arcane'].includes(r.element))ticks.push(d.wetLens(node,r))
     // Shared layers registered by packs (debris transport, atmosphere).
     for(const layer of sharedLayers()){
@@ -102,7 +105,11 @@ function createEmitter(config){
     for(let i=0;i<ticks.length;i++)ticks[i](t,rigid?0:wind[0],rigid?0:wind[1])
   }
   update(0)
-  return {group,update,setTransform,get duration(){return cycle/(config.energy*tempo)},repeat,dispose:()=>disposeTree(group)}
+  function dispose(){
+    for(const tick of ticks)tick.dispose?.()
+    disposeTree(group)
+  }
+  return {group,update,setTransform,get duration(){return cycle/(config.energy*tempo)},repeat,dispose}
 }
 
 // Object-space estimates with hysteresis prevent switching at every frame
