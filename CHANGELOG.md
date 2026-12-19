@@ -2,6 +2,14 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.8] - 2026-12-19 · Reactive Mist
+
+- Follow projectiles through eight layers of GPU mist in Combat. A shot leaves a wake at flight height and sends a weaker wave toward the ground. Fighters, shields and domes redirect the flow.
+- Tune density, height, gust strength and impact glow in **Attack → Mist settings**. Toggle mist in Combat or Scenes to compare the same shot.
+- Replay both duels with low mist that follows the choreography, even after a jump on the timeline. Scenes share shader variants to reduce work at startup.
+- Follow smoother sword swings and weapon trails. Try seven new surface reactions and the Compact combat preview.
+- Filter the library by action and use the grouped export menu to capture the active effect, fight or scene.
+
 ## [2026.12.7] - 2026-12-19 · Combat & Scenes
 
 This public release includes the two development milestones below and the following changes since v2026.12.4.

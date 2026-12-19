@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>Build spells, test their impact and direct a duel in Three.js.</strong><br>
-  4,812 effects · 33 attack variants · 2 choreographed duels · WebGL 2
+  4,812 presets · 7 surface reactions · 33 attack variants · 2 choreographed duels · WebGL 2
 </p>
 
 <p align="center">
@@ -23,6 +23,7 @@
 <p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><strong>Open the studio</strong></a> ·
   <a href="#reactive-mist">Reactive mist</a> ·
+  <a href="#whats-new">What’s new</a> ·
   <a href="#run-locally">Run locally</a> ·
   <a href="#effect-highlights">Effect highlights</a> ·
   <a href="#export">Export</a> ·
@@ -48,9 +49,24 @@ Open **Combat → Attack → Mist settings**. Turn **Mist** off and on to compar
 
 Combat simulates eight layers on the GPU at **60 Hz** in Auto and Ultra, or **30 Hz** in Eco. The upper layers lead the ground by up to 45 ms. A disabled Mist switch means the browser lacks the required floating-point render targets. [How the flow works](docs/COMBAT.md#ground-mist)
 
+## What's new
+
+| Feature | v2026.12.7 | v2026.12.8 | Change |
+| :--- | ---: | ---: | ---: |
+| [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses) | 0 | **7** | **↑ 7** |
+| [Visual action filters](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) | 0 | **8** | **↑ 8** |
+| Presets tagged by visual action | 0 | **72** | **↑ 72** |
+| [GPU mist layers in Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&mist=true) | 0 | **8** | **↑ 8** |
+| [Duels with reactive mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85) | 0 | **2** | **↑ 2** |
+| Playable presets | 4,812 | **4,812** | — |
+| Library cards | 3,284 | **3,284** | — |
+| Attack variants | 33 | **33** | — |
+
+The seven reactions extend existing presets. Try [Charged Puddle #518](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=518) to see lightning follow the water around dry ground.
+
 ## Run locally
 
-The [public demo](https://sunnev.github.io/Eteru-ThreeJS-VFX/) follows `main`. For the latest mist and reaction controls, run the `develop` checkout with **Node.js 20+**.
+To run the [public demo](https://sunnev.github.io/Eteru-ThreeJS-VFX/) locally, check out `main` and use **Node.js 20+**.
 
 ```sh
 npm ci
@@ -59,7 +75,7 @@ npm run dev
 
 Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.1:8080). To replay the opening shot locally, use [this recipe](http://127.0.0.1:8080/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true).
 
-**Offline** · Extract the full [release archive](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest). Open `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher needs Node.js 20+ or Python 3. Keep the terminal open while using the studio.
+**Offline** · Download the `-offline.zip` file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and extract the entire archive. Open `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher needs Node.js 20+ or Python 3. Keep the terminal open while using the studio.
 
 ## Effect highlights
 
@@ -79,7 +95,7 @@ Select a title to open its preset. In **VFX**, press **K** and enter the number 
 
 The library groups 4,812 presets into 3,284 cards across 60 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
 
-Open [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses), pick a card and choose **Parameters → Try in Combat**. Keep the seed fixed and change one condition at a time.
+Seven existing presets now react to the surface they hit. Open [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses), pick a card and choose **Parameters → Try in Combat**. Keep the seed fixed and change one condition at a time.
 
 | Effect | Experiment |
 | --- | --- |
