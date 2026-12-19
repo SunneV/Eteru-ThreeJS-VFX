@@ -1563,6 +1563,7 @@ try{
   else if(Object.hasOwn(SCENE_BY_ID,urlSceneId))playCatalogScene(urlSceneId,Number.isFinite(urlT)?urlT:0,null,qParams.get('solo'))
   else if(qParams.get('library')==='scenes')openSceneCatalog()
   else if(qParams.get('library')==='scene-effects')sceneEffects.open('',qParams.get('q'))
+  else if(qParams.get('library')==='vfx')library.catalog()
   else if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())

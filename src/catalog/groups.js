@@ -5,6 +5,7 @@ import {names,category} from '../i18n/lang.js'
 import {contacts} from '../engine/events/index.js'
 import {groupKey,playbackOf,taxonomyOf} from './taxonomy.js'
 import {createSearchIndex,fold} from './search.js'
+import {visualActionsOf} from './visualActions.js'
 
 export {groupKey}
 
@@ -132,7 +133,7 @@ export function cardCount(group,favorites,recent){
 export const filters=()=>({
   group:'all',cat:'all',type:'all',role:'all',archetype:'all',
   element:'all',size:'all',mode:'all',level:'all',collection:'all',
-  count:'all',series:'all',influence:'all',cue:'all',theme:'all',technique:'all'
+  count:'all',series:'all',influence:'all',cue:'all',theme:'all',technique:'all',visual:'all'
 })
 export const playback=playbackOf
 
@@ -172,7 +173,7 @@ function getIndex(){
       getText:(e,t)=>[
         e.name,e.short,category(e.cat),e.inspiration,e.element,
         refs.get(e.kind),e.influence,e.kind,t.type,t.role,t.archetype,
-        t.level,t.tags.join(' '),
+        t.level,t.tags.join(' '),visualActionsOf(e).map(tag=>tag.words).join(' '),
         isNew(e)?'cinematic trailer epic impact new':'',
         searchOf(e).words?.(e)??'',
         isRestored(e)?'comparison before after':'',
@@ -215,8 +216,10 @@ export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinem
   const hasCount=hasFilter(f.count)
   const hasCue=hasFilter(f.cue)
   const hasKind=hasFilter(f.kind)
-  const needsPredicate=hasSeries||hasTheme||hasTech||hasInf||hasCat||hasCount||hasCue||hasKind
+  const hasVisual=hasFilter(f.visual)
+  const needsPredicate=hasSeries||hasTheme||hasTech||hasInf||hasCat||hasCount||hasCue||hasKind||hasVisual
   const predicate=!needsPredicate?null:e=>
+    (!hasVisual||visualActionsOf(e).some(tag=>tag.action===f.visual))&&
     (!hasKind||e.kind===f.kind)&&
     (!hasSeries||seriesMatch(e,f.series))&&
     (!hasTheme||themeIndex.get(e.kind)===f.theme)&&

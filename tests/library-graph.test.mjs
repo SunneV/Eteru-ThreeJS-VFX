@@ -67,6 +67,16 @@ test('Every effect in catalog yields a valid component breakdown and solo part d
   }
 })
 
+test('summon subgroups keep portals and shields in their own branches',()=>{
+  const {groupNamed,sectionOf}=libraryGroups()
+  for(const [id,title] of [[4237,'rytuały'],[867,'portale'],[4510,'bariery'],[3956,'błyskawice'],[3918,'Ice & crystals']]){
+    const section=groupNamed(title)
+    assert.ok(section,title)
+    assert.equal(sectionOf(cards.find(e=>e.id===id)),section)
+  }
+  assert.notEqual(sectionOf(cards.find(e=>e.id===977)),groupNamed('Beams'))
+})
+
 test('every published preset remains reachable from exactly one usage subgroup and by ID',()=>{
   const {groups,matches,sectionOf}=libraryGroups()
   const seen=new Set()

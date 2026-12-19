@@ -285,9 +285,9 @@
     "archetype": "burst-explosion"
   },
   "classic:disintegration": {
-    "type": "beam",
-    "role": "attack",
-    "archetype": "beam-ray"
+    "type": "feedback",
+    "role": "feedback",
+    "archetype": "aura-trail"
   },
   "classic:double-jump": {
     "type": "trail",
@@ -1424,6 +1424,11 @@
     "role": "support",
     "archetype": "rune-seal"
   },
+  "tempest:bay-freeze": {
+    "type": "ice",
+    "role": "attack",
+    "archetype": "debris-fracture"
+  },
   "tempest:dome-eruption": {
     "type": "barrier",
     "role": "defense",
@@ -1448,6 +1453,11 @@
     "type": "wind",
     "role": "attack",
     "archetype": "vortex-gravity"
+  },
+  "tempest:water-conductor": {
+    "type": "lightning",
+    "role": "attack",
+    "archetype": "lightning-arc"
   },
   "umbra:bastion-of-seals": {
     "type": "barrier",

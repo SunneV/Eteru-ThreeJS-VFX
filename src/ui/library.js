@@ -1,4 +1,5 @@
 import {libraryGroups} from './libraryGroups.js'
+import {visualActions,visualActionsOf} from '../catalog/visualActions.js'
 import {controlsOf} from '../core/registry.js'
 import {isStudy} from '../catalog/restored.js'
 import {contextTags} from '../catalog/contextFilters.js'
@@ -62,7 +63,7 @@ const cues=[
   ['cut','Cut'],['quake','Ground impact']
 ]
 const primaryAxes=['level','archetype','type','role','element','size']
-const extraAxes=['collection','cat','count','cue']
+const extraAxes=['visual','collection','cat','count','cue']
 const allFacetKeys=[...primaryAxes,...extraAxes]
 const unique=items=>[...new Set(items)]
 const byNumber=(a,b)=>a-b
@@ -123,6 +124,8 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       const val=params.get(param)
       if(val)browse[target]=val
     }
+    const visual=params.get('visual')
+    if(visualActions.some(([key])=>key===visual)){browse.visual=visual;expanded=true}
     if(params.get('q'))search=params.get('q')
   }
 
@@ -218,10 +221,14 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   }
 
   function facets(rows){
+    const available=new Set()
+    for(const e of rows)for(const tag of visualActionsOf(e))available.add(tag.action)
+    const actions=visualActions.filter(([key])=>available.has(key)||key===browse.visual)
     const options=key=>unique(rows.map(e=>e[key]).filter(k=>k!=null))
     const cats=options('cat'),counts=options('count'),cols=unique(rows.map(e=>e.inspiration).filter(Boolean))
     const sorts=[['name','Name A–Z'],['id','ID number'],['short','Shortest first'],['long','Longest first']]
     return '<div class="facetRow">'+
+      (actions.length?dropdown('visual','Visual action',actions):'')+
       (cols.length>1?dropdown('collection','All collections',cols.map(k=>[k,k]).sort(byLabel)):'')+
       (cats.length>1?dropdown('cat','Legacy category',cats.map(k=>[k,category(k)]).sort(byLabel)):'')+
       (counts.length?dropdown('count','Missiles',[['any','Any volley'],...counts.sort(byNumber).map(n=>[n,'× '+n])]):'')+

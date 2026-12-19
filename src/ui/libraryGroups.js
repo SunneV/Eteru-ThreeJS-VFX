@@ -18,7 +18,9 @@ const sections=[
     frost:'Ice & crystals',cuts:'Magic cuts',other:'Other spells'
   }],
   ['summon','Summons & portals','portal',{
-    sky:'Meteors',portals:'Portals & rifts',runes:'Runes & seals',arms:'Weapons & shots',calls:'Other summons'
+    sky:'Meteors',portals:'Portals & rifts',runes:'Runes & seals',arms:'Weapons & shots',
+    rituals:'Rituals',curses:'Curses',books:'Grimoires',wings:'Celestial wings',
+    shadows:'Shadow summons',myths:'Mythic summons',calls:'Other summons'
   }],
   ['defense','Defense','shield',{guard:'Physical blocks',ward:'Magic shields'}],
   ['hits','Hits & blasts','pulse',{
@@ -34,6 +36,10 @@ const sections=[
   }]
 ]
 
+// Narrow only the summon branch. A grimoire used as a shield stays in Defense.
+const summonBranches={
+  ritual:'rituals',curse:'curses',grimoire:'books',celestia:'wings',umbra:'shadows',mythos:'myths'
+}
 function branchOf(e){
   const {action,type,weapon}=contextTags(e)
   switch(action){
@@ -51,8 +57,8 @@ function branchOf(e){
       'water-flow':'air',ice:'frost',crystal:'frost',slash:'cuts'
     })[type]??'other'
     case 'summon':return isBlast(e)?'sky':({
-      rift:'portals',portal:'portals',seal:'runes',projectile:'arms',volley:'arms',slash:'arms'
-    })[type]??'calls'
+      rift:'portals',portal:'portals',projectile:'arms',volley:'arms',slash:'arms'
+    })[type]??summonBranches[e.kind]??(type==='seal'?'runes':'calls')
     case 'ground':return type==='explosion'?'explosions':type==='shockwave'?'waves':'ground'
     case 'impact':return 'hits'
     case 'movement':return type==='footstep'?'steps':'trails'
@@ -68,6 +74,8 @@ function branchOf(e){
 const aliases={
   melee:'walka wręcz',ranged:'ataki dystansowe',spells:'czary|magia',summon:'przywołania',
   defense:'obrona',hits:'trafienia',actor:'postać',world:'otoczenie',
+  rituals:'rytuały',curses:'klątwy',books:'grymuary|księgi',wings:'skrzydła',
+  shadows:'przywołania cienia',myths:'mityczne przywołania',runes:'runy|pieczęcie',
   hands:'bez broni|pięści',sword:'miecze|miecz',heavy:'ciężka broń',reach:'kosy i włócznie',
   bows:'łuk|łucznictwo',throws:'rzuty',shots:'pociski',volleys:'salwy',arcs:'błyskawice',
   beams:'promienie',sky:'meteory|meteor',portals:'portale',ward:'bariery',guard:'bloki',

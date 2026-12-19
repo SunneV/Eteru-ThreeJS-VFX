@@ -5,6 +5,7 @@ import {
   cards, featuredIds, filters, groupKey, collectionThemes, techniques, techniqueKeys, isArsenal, isCollection, nextID, queryCards, references, variations
 } from '../src/catalog/groups.js'
 import {category, names} from '../src/i18n/lang.js'
+import {visualActions} from '../src/catalog/visualActions.js'
 import {packs} from '../src/packs/index.js'
 import '../src/runtime.js'
 import {kindOf,runtimeOf} from '../src/core/registry.js'
@@ -291,6 +292,21 @@ test('browsing by subject includes classic and cinematic treatments together',()
   }
 })
 
+test('visual actions cross families, respect filters and keep exact variant access',()=>{
+  for(const [visual,,words,keys] of visualActions){
+    const matches=queryCards({...filters(),visual})
+    assert.ok(matches.length)
+    assert.equal(new Set(matches.map(groupKey)).size,matches.length)
+    assert.deepEqual(new Set(matches.map(e=>keyOf(e.id))),new Set(keys))
+    assert.deepEqual(queryCards(filters(),words.split(' ')[0]),matches)
+  }
+  const electric={...filters(),visual:'conduct',type:'lightning'}
+  assert.ok(queryCards(electric).some(e=>e.id===3956))
+  assert.ok(!queryCards(electric).some(e=>e.id===518))
+  assert.deepEqual(queryCards(electric,'#977'),[byId.get(977)])
+  assert.equal(queryCards({...electric,group:'favorites'},'',new Set([517,518]))[0].id,517)
+})
+
 test('series browser keeps sorted and filtered results available for the quick list',async()=>{
   const {parseHTML}=await import('linkedom')
   const {createLibrary}=await import('../src/ui/library.js')
@@ -342,6 +358,12 @@ test('series browser keeps sorted and filtered results available for the quick l
     assert.ok(currentResults().every(e=>e.mods.length===0))
     action('clearFilters')
     assert.ok(dialog.querySelectorAll('.results .listRow').length<=30)
+    input('visual','freeze')
+    assert.ok(currentResults().some(e=>e.id===476))
+    assert.ok(currentResults().some(e=>e.id===3918))
+    assert.equal(dialog.querySelector('.facetCount').textContent,'1')
+    action('clearFilters')
+    assert.equal(currentResults().length,cards.length)
     const q=dialog.querySelector('#query')
     Object.defineProperty(q,'value',{value:'fire barrier',configurable:true})
     q.dispatchEvent(new window.Event('input',{bubbles:true}))

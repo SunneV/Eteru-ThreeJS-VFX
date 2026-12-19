@@ -70,6 +70,18 @@ All **100 relics** have a 3D preview and a timeline with named phases. Search fo
 
 ## Generate an effect
 
+Open **Just VFX → Library (K) → Filters → Visual action** to browse curated examples
+across different packs. Try **Conduct electricity** for links, wet surfaces and
+branching ground strikes, or **Freeze & crystallize** for ice spreading over a
+surface. Search also understands terms such as `przewodzenie`, `rozpad` and
+`zamarzanie`. Each family still has one home. To open an exact variant, enter its
+`#ID` regardless of the current filters.
+Append `?library=vfx&visual=conduct` to the local address to open this selection directly.
+
+Under **Summons & portals**, the dedicated subgroups for rituals, curses,
+grimoires, celestial wings, shadows and mythic summons keep the original
+portal and weapon shortcuts intact.
+
 The library groups **4,812 playable presets** into **3,284 cards** across **60 categories** and **18 themed collections**. A card can hold several variations. Search by ID to open a specific one.
 
 1. Open [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1) or search for `#4767` in **Library** (`K`). Press `L` to pick a random effect instead.
