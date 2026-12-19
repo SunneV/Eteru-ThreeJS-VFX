@@ -4,6 +4,8 @@ Use the three workspaces to pick an effect, try an action or inspect a complete 
 
 The top-left tabs switch between **VFX**, **Combat** and **Scenes**. The logo returns to the workspace picker. **Library** (K) opens the active workspace's catalog and **Random** (L) picks another entry. In Scenes, the six style buttons change the look at the current playhead. Press C to inspect the action from the side.
 
+**Mist** toggles a low bank of ground fog on staged scenes with floating-point render targets. It is cool in the cathedral and warm in the meadow. The renderer samples wind, moving actors, active spell paths, shields and ground bursts at the current time. Up to 16 simultaneous wakes feed a single GPU density map. Depth and 3D noise use the same volume pass as Combat. A seek can evaluate the selected shot directly. Solo effect previews hide the mist. Exported scene JSON preserves the switch in `stage.params.mist` (default `true`).
+
 Open the [scene gallery](http://127.0.0.1:8080/?library=scenes) to search by character, spell, stage or act. Category, theme and saved filters combine. Only populated categories appear. The gallery's Random button respects those filters. Click a thumbnail to play, or expand the act count and choose a timestamp. Each card also links to its effects, graph and timeline. Set `themes` on a scene catalog entry to expose new filters.
 
 - **Effect Library (`Library`, `K`)** — individual modular VFX building blocks, layered compositions, and grouped packs (`Graph` / `List` views).

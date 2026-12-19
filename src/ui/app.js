@@ -340,7 +340,11 @@ function syncHud(light=false){
     const mode=sceneView?'scenes':'effects'
     if($('#hud .wsDock').dataset.mode!==mode)$('#hud .wsSlot').innerHTML=workspaceNav(mode)
     for(const choice of hud.querySelectorAll('[data-scene-look]'))choice.setAttribute('aria-pressed',String(choice.dataset.sceneLook===s.style))
-    const classic=sceneView?stage?.getSceneInstance?.()?.classicActors:undefined
+    const scene=sceneView?stage?.getSceneInstance?.():null
+    const mist=hud.querySelector('.sceneMist')
+    mist.hidden=scene?.mistEnabled===undefined
+    mist.setAttribute('aria-pressed',String(!!scene?.mistEnabled))
+    const classic=scene?.classicActors
     const outfits=hud.querySelector('.actorLooks')
     outfits.hidden=classic===undefined
     if(!outfits.hidden)for(const button of outfits.querySelectorAll('[data-costume]')){
@@ -1197,6 +1201,19 @@ function handle(action){
         if(panel==='camera')renderPanel()
         toast(enabled?'Impact sounds enabled':'Preview muted')
       }).catch(()=>toast('Sound is unavailable in this view.'))
+      break
+    }
+    case 'sceneMist':{
+      const scene=stage.getSceneInstance?.()
+      if(!inScene()||scene?.mistEnabled===undefined)break
+      const enabled=!scene.mistEnabled
+      scene.setMist(enabled)
+      for(const doc of [currentDoc.raw,currentDoc.resolved]){
+        doc.stage.params??={}
+        doc.stage.params.mist=enabled
+      }
+      stage.invalidate()
+      syncHud()
       break
     }
     case 'actorCostume':{

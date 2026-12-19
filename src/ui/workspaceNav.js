@@ -44,6 +44,7 @@ export function sceneLooks(){
   return '<div class="paper bar sceneLooks" role="group" aria-label="Scene style">'+
     '<b>'+icon('image')+' Style</b>'+Object.entries(styleLabels).map(([key,label])=>
       '<button data-act="set:style:'+key+'" data-scene-look="'+key+'" title="'+(key==='toon'?'Stepped cartoon · 15 fps':label)+'">'+label+'</button>').join('')+
+    '<button type="button" class="sceneMist" data-act="sceneMist" title="Toggle ground mist" aria-label="Ground mist" aria-pressed="false" hidden>'+icon('mist')+'<span>Mist</span></button>'+
     exportButton('scene')+'</div>'+
     '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="Characters" hidden>'+
     '<strong>Characters</strong>'+

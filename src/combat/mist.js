@@ -2,7 +2,7 @@ import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {mistForces} from './mistForces.js'
 import {mistObstacles,visibility,obstacleField} from './mistObstacles.js'
-import {mistVolume} from './mistVolume.js'
+import {mistVolume} from '../engine/mistVolume.js'
 import * as shader from './mistShaders.js'
 
 // Three ground layers plus five lighter layers up through the projectile path.
@@ -102,7 +102,7 @@ export function createMist(renderer,quality,plan,cast,colors){
   const input=sources(u,plan,cast)
   const draw={span:u.span,cells:u.cells,layers:u.layers,vertical:uniform(new T.Vector4(spacing,stretch,mistHeight(2),mistHeight(layers-1))),
     older:uniform(null),newer:uniform(null),phase:uniform(0),clock:uniform(0),mistLook:uniform(new T.Vector3(1,1,1))}
-  const volume=mistVolume(renderer,quality,triangle,draw,colors[2])
+  const volume=mistVolume(renderer,quality,triangle,draw,colors[2],shader.shade)
 
   function run(material,output,source){
     u.field.value=source?.texture??null

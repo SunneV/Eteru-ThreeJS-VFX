@@ -240,6 +240,7 @@ defineBlock({
     const lightHex='#'+new T.Color(ctx.palette[2]).getHexString()
     const headPt=[0,0,0]
     const vLight=new T.Vector3(),start=new T.Vector3(),axis=new T.Vector3()
+    const mistTail=new T.Vector3(),mistHead=new T.Vector3(),tailPt=[0,0,0]
     const forward=new T.Vector3(0,0,1),base=new T.Vector3()
 
     return {
@@ -259,6 +260,7 @@ defineBlock({
         const headU=smoothstep(0.0,0.88,st.p)
         uniforms.uHeadU.value=headU
 
+        if(extra.mist)holder.updateWorldMatrix(true,false)
         const arr=headPosAttr.array
         let avgX=0,avgY=0,avgZ=0
         for(let s=0;s<strands;s++){
@@ -267,6 +269,12 @@ defineBlock({
           evalHomingPoint(s,strands,uLocal,span,loopAmp,strandSeeds[s],headPt)
           const act=smoothstep(0.02,0.12,st.p)*(1-smoothstep(0.84,1.0,st.p))
           arr[s*4]=headPt[0];arr[s*4+1]=headPt[1];arr[s*4+2]=headPt[2];arr[s*4+3]=act
+          if(extra.mist&&act>0){
+            evalHomingPoint(s,strands,Math.max(0,uLocal-.085),span,loopAmp,strandSeeds[s],tailPt)
+            mistTail.fromArray(tailPt).applyMatrix4(holder.matrixWorld)
+            mistHead.fromArray(headPt).applyMatrix4(holder.matrixWorld)
+            extra.mist.trail(mistTail,mistHead,.49,.8*act)
+          }
           avgX+=headPt[0];avgY+=headPt[1];avgZ+=headPt[2]
         }
         headPosAttr.needsUpdate=true

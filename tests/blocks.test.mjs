@@ -291,19 +291,33 @@ test('a barrage samples the release pose and stops in the tilted contact plane e
   },{sample:(ref,t)=>ref==='caster.staff_orb'?[5,t,0]:centre.toArray()})
   shots.group.position.set(1,-2,3)
   shots.group.rotation.y=0.25
-  const seek=t=>shots.update(t,[],{actor:{at:[0.2,0.6],speed:1},schedule:{duration:10,displayToSim:d=>d*0.5}})
+  const wakes=[]
+  const mist={trail(a,b,r,light,tail,head){
+    wakes.push({start:a.clone().lerp(b,tail),end:a.clone().lerp(b,head),r,light})
+  }}
+  const seek=t=>{
+    wakes.length=0
+    shots.update(t,[],{mist,actor:{at:[0.2,0.6],speed:1},schedule:{duration:10,displayToSim:d=>d*0.5}})
+  }
   const {aHead,aTail}=shots.group.getObjectByName('barrage-bolts').geometry.attributes
   const {aHit}=shots.group.getObjectByName('barrage-impact').geometry.attributes
   const at=(attr,i)=>shots.group.localToWorld(new Vector3().fromBufferAttribute(attr,i))
   seek(0.13)
   assert.ok(at(aTail,0).distanceTo(new Vector3(5,1,0))<1e-5)
   assert.ok(at(aTail,1).distanceTo(new Vector3(5,1.2,0))<1e-5)
+  assert.equal(wakes.length,2,'only released bolts interact with mist')
+  for(const [i,wake] of wakes.entries()){
+    assert.ok(wake.start.distanceTo(at(aTail,i))<1e-5)
+    assert.ok(wake.end.distanceTo(at(aHead,i))<1e-5)
+  }
   seek(0.78)
   assert.ok(at(aHead,2).sub(centre).dot(normal)>0)
   assert.ok(aHit.getW(2)<0)
   seek(0.82)
   for(let i=0;i<3;i++){
     assert.ok(at(aHead,i).distanceTo(at(aHit,i))<1e-5)
+    assert.ok(wakes[i].start.distanceTo(at(aHit,i))<1e-5)
+    assert.ok(wakes[i].end.clone().sub(centre).dot(normal)>0,'mist rolls back toward the caster')
     assert.ok(Math.abs(at(aHead,i).sub(centre).dot(normal))<1e-5)
   }
   const heads=aHead.array.slice()
@@ -347,13 +361,21 @@ test('reflected beam waits for contact and obeys the world-space law of reflecti
   const bounced=beam.group.getObjectByName('beam-reflection-core')
   beam.group.position.set(2,-1,3)
   beam.group.rotation.x=0.5
-  beam.update(0.15)
+  const wakes=[]
+  const mist={trail(a,b,r,light,tail=0,head=1){
+    if(light>0)wakes.push(a.clone().lerp(b,head))
+  }}
+  beam.update(0.15,[],{mist})
   assert.equal(bounced.parent.visible,false)
-  beam.update(0.42)
+  assert.equal(wakes.length,1)
+  wakes.length=0
+  beam.update(0.42,[],{mist})
   assert.ok(bounced.parent.visible)
   assert.ok(bounced.getWorldPosition(new Vector3()).distanceTo(new Vector3(0,1,0))<1e-6)
   const end=bounced.localToWorld(new Vector3(0,0,bounced.material.uniforms.uLength.value))
   assert.ok(end.distanceTo(new Vector3(5.6,-3.2,0))<1e-6)
+  assert.equal(wakes.length,2)
+  assert.ok(wakes.some(point=>point.distanceTo(end)<1e-6))
   beam.dispose()
 })
 

@@ -276,9 +276,14 @@ defineBlock({
     }
 
     return {
-      update(t){
+      update(t,extra={}){
         const st=timeState(t,ctx,params,'once')
         panels?.update(st.p)
+        if(extra.mist){
+          const raise=smoothstep(0,.1,st.p)*(1-smoothstep(.86,1,st.p))
+          const breach=params.breach?smoothstep(params.breachAt,params.breachAt+.08,st.p):0
+          extra.mist.shield(holder,params.radius,!!panels,raise*(1-breach))
+        }
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
       },
       dispose:()=>tracker.dispose()

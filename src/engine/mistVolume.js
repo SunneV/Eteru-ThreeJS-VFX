@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
-import {cellVertex,shade,composite,lattice} from './mistShaders.js'
+import {cellVertex,composite,lattice} from './mistComposite.js'
 
 // Use the film pass's depth buffer to end each ray at the nearest opaque
 // surface. Keep the linear result for bloom and the selected look.
-export function mistVolume(renderer,quality,triangle,grid,glow){
+export function mistVolume(renderer,quality,triangle,grid,glow,shade){
   const u=value=>({value})
   const limit=Math.floor(renderer.capabilities.maxTextureSize/grid.layers.value)
   const resolution=Math.min(limit,grid.cells.value*1.5)
@@ -12,14 +12,15 @@ export function mistVolume(renderer,quality,triangle,grid,glow){
   const grain=new T.WebGLRenderTarget(256,256,{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,depthBuffer:false})
   const view=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})
   const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
-  const data={...grid,glow:u(glow),resolution:u(resolution),frame:u(null),depthMap:u(null),banks:u(banks.texture),grain:u(grain.texture),
+  const data={mistLow:u(new T.Vector3(.082,.15,.195)),mistHigh:u(new T.Vector3(.39,.55,.65)),
+    ...grid,glow:u(glow),resolution:u(resolution),frame:u(null),depthMap:u(null),banks:u(banks.texture),grain:u(grain.texture),
     worldFromClip:u(new T.Matrix4()),eye:u(new T.Vector3()),inverseSize:u(new T.Vector2())}
   const common={vertex:cellVertex,depthTest:false,depthWrite:false,blending:T.NoBlending}
   const grainPass=fxMaterial({...common,fragment:lattice,fragmentChunks:['hash21_a'],colorspace:false})
   const density=fxMaterial({...common,uniforms:{...grid,resolution:data.resolution},fragment:shade,
     fragmentChunks:['hash21_a','noise2d','fbm3'],colorspace:false})
   const shadeVolume=fxMaterial({...common,uniforms:data,fragment:composite,
-    defines:{STEPS:quality==='eco'?9:quality==='ultra'?24:16}})
+    defines:{STEPS:quality==='eco'?9:quality==='ultra'?24:16,SINGLE_BANK:grid.layers.value===1}})
   const quad=new T.Mesh(triangle,density)
   quad.frustumCulled=false
   let ready=false

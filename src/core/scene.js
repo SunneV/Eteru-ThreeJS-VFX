@@ -436,6 +436,7 @@ export function instantiateScene(schedule,opts={}){
       group.visible=visible&&!isolated&&p>=at[0]-1e-6&&p<=at[1]+1e-6
     }
 
+    const mist=isolated?undefined:opts.mist?.begin(tSim,rigActors)
     // 3. Update non-spawn actors
     for(const ai of actorInsts){
       const {spec,node,comp,offset}=ai
@@ -456,7 +457,7 @@ export function instantiateScene(schedule,opts={}){
       }
       const winNorm=clamp((p-a0)/Math.max(1e-5,a1-a0),0,1)*spec.speed
       const localSec=(spec.doc?.loop?winNorm%1:clamp(winNorm,0,1))*comp.duration
-      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,outcome:schedule.outcome,schedule})
+      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,outcome:schedule.outcome,schedule,mist})
       for(const l of comp.getLights?.()??[]){
         if(offset&&l.position){
           const pos=new T.Vector3().fromArray(l.position).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position)
@@ -498,6 +499,7 @@ export function instantiateScene(schedule,opts={}){
     finish?.update(tSim)
     // 6. Scene postFx keyframes
     if(isolated)return
+    opts.mist?.update(curT,actorInsts,spawnVisuals,anchorApi)
     for(const pf of schedule.postFx){
       if(p>=pf.at[0]&&p<=pf.at[1]){
         const u=clamp((p-pf.at[0])/Math.max(1e-5,pf.at[1]-pf.at[0]),0,1)
@@ -635,6 +637,9 @@ export function instantiateScene(schedule,opts={}){
     get events(){return schedule.events},
     get outcome(){return schedule.outcome},
     anchors:anchorApi,
+    get atmosphere(){return isolated?undefined:opts.mist?.volume},
+    get mistEnabled(){return opts.mist&&!isolated?Boolean(opts.mist.volume):undefined},
+    setMist(enabled){opts.mist?.set(enabled)},
     get classicActors(){return finish?.classic},
     setClassicActors(classic){finish?.setClassic(classic)},
     update,
@@ -659,6 +664,7 @@ export function instantiateScene(schedule,opts={}){
       for(const a of actorInsts)a.comp.setDistance(d)
     },
     dispose(){
+      opts.mist?.dispose()
       finish?.setClassic(true)
       stageCtrl?.dispose?.()
       for(const r of rigActors.values())r.dispose?.()

@@ -350,6 +350,7 @@ defineBlock({
           reflected.visible=progress>0
           reflectedEnd.subVectors(vToWorld,vFromWorld).normalize().reflect(normal)
           reflectedEnd.multiplyScalar(params.reflectLength).add(vToWorld)
+          extra.mist?.trail(vToWorld,reflectedEnd,.39+params.radius,.75*st.env*progress,0,progress)
           toLocalVec(ctx.group,reflectedEnd,vDir).sub(vToLocal)
           reflected.position.copy(vToLocal)
           reflected.scale.z=progress*vDir.length()/len
@@ -360,6 +361,7 @@ defineBlock({
         if(glow>0.01){
           const front=smoothstep(0.08,0.24,st.p)
           vDir.lerpVectors(vFromWorld,vToWorld,front)
+          extra.mist?.trail(vFromWorld,vDir,.43+params.radius,.84*glow*front)
           const power=Math.min(5.5,params.radius*params.radius*62)*glow
           ctx.emitLight({color:lightHex,position:[vDir.x,vDir.y,vDir.z],intensity:power,distance:10})
         }

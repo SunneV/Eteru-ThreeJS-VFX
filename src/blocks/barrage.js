@@ -232,13 +232,21 @@ defineBlock({
           end.addScaledVector(right,hit.x).addScaledVector(up,hit.y)
           if(i===0&&furrow)furrow(start,end,flight)
           const tailSpan=params.trailLength/Math.max(0.001,start.distanceTo(end))
+          const visibility=smoothstep(0,0.03,flight)*(1-smoothstep(0,0.09,age))
+          if(extra.mist&&flight>0){
+            if(age<0)extra.mist.trail(start,end,.38+params.radius*2,.88*visibility,clamp(flight-tailSpan,0,1),flight)
+            else if(age<.42){
+              const shock=smoothstep(0,.42,age)
+              const recoil=tailSpan*(1-smoothstep(0,.1,age))+.085*shock
+              extra.mist.trail(end,start,.38+params.radius*2+shock,.88*(1-shock),0,Math.min(1,recoil))
+            }
+          }
           start.applyMatrix4(inverse)
           end.applyMatrix4(inverse)
           hits?.setXYZW(i,end.x,end.y,end.z,age)
           point.lerpVectors(start,end,clamp(flight-tailSpan,0,1))
           aTail.setXYZ(i,point.x,point.y,point.z)
           point.lerpVectors(start,end,clamp(flight,0,1))
-          const visibility=smoothstep(0,0.03,flight)*(1-smoothstep(0,0.09,age))
           aHead.setXYZW(i,point.x,point.y,point.z,visibility)
         }
         aTail.needsUpdate=aHead.needsUpdate=true

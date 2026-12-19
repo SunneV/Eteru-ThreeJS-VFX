@@ -62,9 +62,11 @@ defineBlock({
     tracker.mesh('ground-wave',ringGeo,waveMat,3)
 
     return {
-      update(t){
+      update(t,extra={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
+        const radius=.25+(params.maxRadius-.25)*(1-(1-st.p)**2.1)
+        extra.mist?.wave(ctx.group,radius,st.env*Math.min(1,params.intensity))
       },
       dispose:()=>tracker.dispose()
     }

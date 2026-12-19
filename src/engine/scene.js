@@ -14,6 +14,7 @@ import * as T from 'three'
 import {OrbitControls} from '../../vendor/OrbitControls.js'
 import {makeHighlands} from './highlands.js'
 import {createFilm} from './film.js'
+import {sceneMist} from './sceneMist.js'
 import {warmScene} from './sceneWarmup.js'
 import {makeWorld} from './world.js'
 import {makeDais} from './dais.js'
@@ -184,6 +185,7 @@ export function createStage(canvas,initial) {
     }else if(doc.level==='scene'){
       const sched=compileScene(doc,{actorSolver:providers.actorSolver})
       sceneDoc=instantiateScene(sched,{
+        mist:sceneMist(renderer,quality,sched),
         createActor:providers.createActor,
         createStage:providers.createStage,
         settings,
