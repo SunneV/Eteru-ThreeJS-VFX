@@ -45,7 +45,7 @@
 
 ## What's new
 
-| Feature | v2026.12.9 | v2026.12.10 | Change |
+| Feature | v2026.12.9 | v2026.12.10 · v2026.12.11 | Change |
 | :--- | ---: | ---: | ---: |
 | Playable presets | 4,812 | **4,825** | **+13** |
 | Library cards | 3,284 | **3,297** | **+13** |
@@ -53,6 +53,8 @@
 | Attack variants | 33 | **34** | **+1** |
 | Fight plans | 11 | **12** | **+1** |
 | Surface reactions | 7 | **7** | — |
+
+**v2026.12.11** speeds up catalog searches as you type. The effect counts are unchanged from v2026.12.10.
 
 <details>
 <summary>Previous releases</summary>

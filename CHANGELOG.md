@@ -2,6 +2,10 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.11] - 2026-12-20 · Faster catalog search
+
+- Index adjacent letters exactly so short queries skip full-text scans. Longer queries still check the complete word. The Creative Studio and Combat additions from v2026.12.10 are included.
+
 ## [2026.12.10] - 2026-12-20 · Creative Studio and Angelic Strike
 
 - Compose a spell in Creative Studio. Edit layers, paths and camera tracks, then save named versions in My FX. The catalog now has 4,825 presets and 46 blocks.

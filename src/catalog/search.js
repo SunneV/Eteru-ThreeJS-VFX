@@ -1,51 +1,44 @@
 // High-speed search index for 4.8k–1M+ catalog entries.
 // Combines interned integer facet arrays (Uint8Array / Uint16Array / Uint32Array),
-// Int32Array 1-gram (exact for a-z) and 128-bit 2-gram Bloom prefiltering,
+// exact bitsets for ASCII letters and adjacent letter pairs,
 // and epoch-stamped family deduplication.
 
 export const fold=value=>String(value??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'./-]/g,'')
 
-function charBit(code){
-  if(code>=97&&code<=122)return 1<<(code-97)
-  if(code>=48&&code<=57)return 1<<(26+(code%5))
-  return 0
-}
-function signature(text){
-  let cMask=0,b0=0,b1=0,b2=0,b3=0,prev=0
+// Each column holds one bit per item. Allocate only observed letters and pairs.
+const pairKey=(a,b)=>26+a*26+b
+function indexText(columns,stride,text,row){
+  const block=row>>>5,bit=1<<(row&31)
+  let prev=-1
   for(let i=0;i<text.length;i++){
-    const code=text.charCodeAt(i)
-    if(code<=32){prev=0;continue}
-    cMask|=charBit(code)
-    if(prev){
-      const h=((prev*33)^code)&127
-      if(h<32)b0|=(1<<h)
-      else if(h<64)b1|=(1<<(h-32))
-      else if(h<96)b2|=(1<<(h-64))
-      else b3|=(1<<(h-96))
+    const c=text.charCodeAt(i)-97
+    if(c<0||c>=26){prev=-1;continue}
+    const letter=columns[c]??=new Uint32Array(stride)
+    letter[block]|=bit
+    if(prev>=0){
+      const pair=columns[pairKey(prev,c)]??=new Uint32Array(stride)
+      pair[block]|=bit
     }
-    prev=code
+    prev=c
   }
-  return [cMask|0,b0|0,b1|0,b2|0,b3|0]
 }
-function queryMasks(words){
-  let cMask=0,b0=0,b1=0,b2=0,b3=0,allAlphaSingle=true
-  for(const w of words){
-    if(w.length!==1||w.charCodeAt(0)<97||w.charCodeAt(0)>122)allAlphaSingle=false
-    let prev=0
-    for(let i=0;i<w.length;i++){
-      const code=w.charCodeAt(i)
-      cMask|=charBit(code)
-      if(prev){
-        const h=((prev*33)^code)&127
-        if(h<32)b0|=(1<<h)
-        else if(h<64)b1|=(1<<(h-32))
-        else if(h<96)b2|=(1<<(h-64))
-        else b3|=(1<<(h-96))
-      }
-      prev=code
+function candidatesFor(columns,words){
+  const keys=new Set()
+  for(const word of words){
+    if(!/^[a-z]+$/.test(word))continue
+    if(word.length===1)keys.add(word.charCodeAt(0)-97)
+    for(let i=1;i<word.length;i++){
+      keys.add(pairKey(word.charCodeAt(i-1)-97,word.charCodeAt(i)-97))
     }
   }
-  return [cMask|0,b0|0,b1|0,b2|0,b3|0,allAlphaSingle]
+  let mask=null
+  for(const key of keys){
+    const column=columns[key]
+    if(!column)return false
+    if(!mask)mask=keys.size===1?column:column.slice()
+    else for(let j=0;j<mask.length;j++)mask[j]&=column[j]
+  }
+  return mask
 }
 
 function interner(){
@@ -69,8 +62,7 @@ function interner(){
 export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
   const n=items.length
   const texts=new Array(n)
-  const charMasks=new Int32Array(n)
-  const bi0=new Int32Array(n),bi1=new Int32Array(n),bi2=new Int32Array(n),bi3=new Int32Array(n)
+  const columns=new Array(26+26*26),stride=Math.ceil(n/32)
   const idToIndex=new Map()
 
   const typeInt=interner(),roleInt=interner(),archInt=interner(),elemInt=interner()
@@ -87,9 +79,7 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
     const raw=getText?getText(e,t):[e.name,e.short,e.kind,t.type,t.role,t.archetype,t.element,t.scale,t.playback,t.level,t.collection,t.tags?.join(' ')].join(' ')
     const folded=fold(raw)
     texts[i]=folded
-    const [cm,m0,m1,m2,m3]=signature(folded)
-    charMasks[i]=cm
-    bi0[i]=m0;bi1[i]=m1;bi2[i]=m2;bi3[i]=m3
+    indexText(columns,stride,folded,i)
     typeArr[i]=typeInt.id(t.type)
     roleArr[i]=roleInt.id(t.role)
     archArr[i]=archInt.id(t.archetype)
@@ -124,9 +114,10 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
     if(fType===-2||fRole===-2||fArch===-2||fElem===-2||fScale===-2||fPlay===-2||fLevel===-2||fCol===-2||fFam===-2)return []
 
     const words=q?q.split(/\s+/).filter(Boolean):[]
-    const [qChar,q0,q1,q2,q3,allAlphaSingle]=words.length?queryMasks(words):[0,0,0,0,0,false]
-    const needIncludes=words.length>0&&!allAlphaSingle
-    const w0=words[0]??'',wCount=words.length
+    const mask=candidatesFor(columns,words)
+    if(mask===false)return []
+    // Longer words may have all their pairs at unrelated positions.
+    const verify=words.filter(word=>!/^[a-z]{1,2}$/.test(word))
     const hasFacet=fType>=0||fRole>=0||fArch>=0||fElem>=0||fScale>=0||fPlay>=0||fLevel>=0||fCol>=0||fFam>=0
 
     if(deduplicate){
@@ -134,29 +125,10 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
       if(epoch===0xffffffff){seen.fill(0);epoch=1}
     }
     const out=[]
-    if(!hasFacet&&!indices&&!predicate){
-      for(let i=0;i<n;i++){
-        if((charMasks[i]&qChar)!==qChar)continue
-        if((bi0[i]&q0)!==q0||(bi1[i]&q1)!==q1||(bi2[i]&q2)!==q2||(bi3[i]&q3)!==q3)continue
-        if(deduplicate&&seen[famArr[i]]===epoch)continue
-        if(needIncludes){
-          const text=texts[i]
-          if(!text.includes(w0))continue
-          if(wCount>1){
-            let ok=true
-            for(let w=1;w<wCount;w++)if(!text.includes(words[w])){ok=false;break}
-            if(!ok)continue
-          }
-        }
-        if(deduplicate)seen[famArr[i]]=epoch
-        out.push(items[i])
-      }
-      return out
-    }
-
     const len=indices?indices.length:n
-    for(let k=0;k<len;k++){
+    rows: for(let k=0;k<len;k++){
       const i=indices?indices[k]:k
+      if(mask&&!(mask[i>>>5]&(1<<(i&31))))continue
       if(hasFacet){
         if(fType>=0&&typeArr[i]!==fType)continue
         if(fRole>=0&&roleArr[i]!==fRole)continue
@@ -168,18 +140,8 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
         if(fCol>=0&&colArr[i]!==fCol)continue
         if(fFam>=0&&famArr[i]!==fFam)continue
       }
-      if((charMasks[i]&qChar)!==qChar)continue
-      if((bi0[i]&q0)!==q0||(bi1[i]&q1)!==q1||(bi2[i]&q2)!==q2||(bi3[i]&q3)!==q3)continue
       if(deduplicate&&seen[famArr[i]]===epoch)continue
-      if(needIncludes){
-        const text=texts[i]
-        if(!text.includes(w0))continue
-        if(wCount>1){
-          let ok=true
-          for(let w=1;w<wCount;w++)if(!text.includes(words[w])){ok=false;break}
-          if(!ok)continue
-        }
-      }
+      for(let w=0;w<verify.length;w++)if(!texts[i].includes(verify[w]))continue rows
       const e=items[i]
       if(predicate&&!predicate(e))continue
       if(deduplicate)seen[famArr[i]]=epoch

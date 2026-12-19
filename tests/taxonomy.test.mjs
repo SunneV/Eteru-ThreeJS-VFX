@@ -4,7 +4,7 @@ import {effects,byId,categoryKeys,keyOfId} from '../src/catalog/collection.js'
 import {keyOf} from '../src/catalog/identity.js'
 import {cards,filters,queryCards,variations} from '../src/catalog/groups.js'
 import {ARCHETYPES,ROLES,TYPES,legacyCategoryTaxonomy,taxonomyOf} from '../src/catalog/taxonomy.js'
-import {createSearchIndex} from '../src/catalog/search.js'
+import {createSearchIndex,fold} from '../src/catalog/search.js'
 import overrides from '../src/catalog/taxonomyOverrides.json' with {type:'json'}
 import * as api from '../src/api/index.js'
 import {jsRows} from '../src/export/jsIndex.js'
@@ -110,6 +110,25 @@ test('API search and JS index expose canonical facets and legacy category mappin
     if(mapped.type)assert.ok(TYPES.includes(mapped.type))
     if(mapped.role)assert.ok(ROLES.includes(mapped.role))
     if(mapped.archetype)assert.ok(ARCHETYPES.includes(mapped.archetype))
+  }
+})
+
+test('indexed search matches literal substrings across bit boundaries, filters and repeated queries',()=>{
+  const names=['Fi-re','fi ire','FIRE barrier','Íce bolt','f i','A2 Δ','ff','aa aa','aab','風','Élan']
+  const items=Array.from({length:99},(_,i)=>({
+    id:i+1,name:[31,32,63,64,98].includes(i)?'fire':names[i%names.length],
+    family:String(i>>1),role:i%2?'shield':'strike'
+  }))
+  const idx=createSearchIndex(items,{getTaxonomy:e=>e,getText:e=>e.name})
+  const subset=[98,64,63,32,31,4,3,2,1,0]
+  for(const query of ['fi','fire','f i','ice','fi ba','é','a2','Δ','風','aaa','ff','qq','fi','a','']){
+    const words=fold(query).split(' ')
+    const matches=e=>words.every(w=>fold(e.name).includes(w))
+    assert.deepEqual(idx.search({query,deduplicate:false}),items.filter(matches),query)
+    const selected=subset.map(i=>items[i]).filter(e=>e.role==='strike'&&e.id!==33&&matches(e))
+    assert.deepEqual(idx.search({query,indices:subset,filters:{role:'strike'},predicate:e=>e.id!==33}),selected,query)
+    const hits=items.filter(matches)
+    assert.deepEqual(idx.search({query}),hits.filter((e,i)=>hits.findIndex(h=>h.family===e.family)===i),query)
   }
 })
 
