@@ -1,6 +1,8 @@
 // Procedural anime combat motion clips and pure deterministic pose solver.
 // Zero Three.js dependency in clip definitions/math; pure f(motions, tNorm) -> Pose.
 
+import {poseSegment} from './poseCurve.js'
+
 const {PI,sin,cos,min,max,abs,exp}=Math
 const TAU=2*PI
 const clamp=(x,lo,hi)=>min(hi,max(lo,x))
@@ -135,13 +137,6 @@ function sampleCatmullRom(p0,p1,p2,p3,t){
   return 0.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3)
 }
 
-function catmullScalar(p0,p1,p2,p3,t){
-  const span=abs(p2-p1)
-  if(span<1e-6)return p1
-  const pad=span*0.24
-  return clamp(sampleCatmullRom(p0,p1,p2,p3,t),min(p1,p2)-pad,max(p1,p2)+pad)
-}
-
 function evalPathCatmullRom(path,u){
   if(!path||!path.length)return null
   if(path.length===1)return [path[0][0],path[0][1],path[0][2]]
@@ -169,19 +164,16 @@ function sampleKeyframes(keys,u){
       const k0=i>0?keys[i-1]:k1
       const k3=i+2<keys.length?keys[i+2]:k2
       const f=clamp((t-k1.t)/max(1e-6,k2.t-k1.t),0,1)
+      const sample=poseSegment(k0.t,k1.t,k2.t,k3.t,f)
       const out={t,offset:[0,0,0],rot:[0,0,0],bones:emptyBones()}
       for(let c=0;c<3;c++){
-        out.offset[c]=catmullScalar(k0.offset?.[c]??0,k1.offset?.[c]??0,k2.offset?.[c]??0,k3.offset?.[c]??0,f)
-        out.rot[c]=catmullScalar(k0.rot?.[c]??0,k1.rot?.[c]??0,k2.rot?.[c]??0,k3.rot?.[c]??0,f)
+        out.offset[c]=sample(k0.offset?.[c]??0,k1.offset?.[c]??0,k2.offset?.[c]??0,k3.offset?.[c]??0)
+        out.rot[c]=sample(k0.rot?.[c]??0,k1.rot?.[c]??0,k2.rot?.[c]??0,k3.rot?.[c]??0)
       }
       for(const name of BONE_NAMES){
         const b0=k0.bones?.[name],b1=k1.bones?.[name],b2=k2.bones?.[name],b3=k3.bones?.[name]
         if(b0||b1||b2||b3){
-          out.bones[name]=[
-            catmullScalar(b0?.[0]??0,b1?.[0]??0,b2?.[0]??0,b3?.[0]??0,f),
-            catmullScalar(b0?.[1]??0,b1?.[1]??0,b2?.[1]??0,b3?.[1]??0,f),
-            catmullScalar(b0?.[2]??0,b1?.[2]??0,b2?.[2]??0,b3?.[2]??0,f)
-          ]
+          for(let c=0;c<3;c++)out.bones[name][c]=sample(b0?.[c]??0,b1?.[c]??0,b2?.[c]??0,b3?.[c]??0)
         }
       }
       return out
@@ -1011,8 +1003,7 @@ function applyWeaponAdjustments(bones,weapon,clip){
   }
 }
 
-function blendPoses(a,b,f){
-  const k=smootherstep(f)
+function blendPoses(a,b,k){
   const out={
     offset:[0,1,2].map(i=>lerp(a.offset[i],b.offset[i],k)),
     rot:[0,1,2].map(i=>lerp(a.rot[i],b.rot[i],k)),
@@ -1048,7 +1039,7 @@ function motionEndPhase(m){
 }
 
 function motionPositionAt(m,u,rootPos){
-  const moveEase=m.clip==='boot_slide_brake'?expDecel(u):smootherstep(u)
+  const moveEase=m.clip==='boot_slide_brake'?expDecel(u):m.clip==='aerial_dive_cast'?smoothstep(u):smootherstep(u)
   if(m.path?.length){
     const pt=evalPathCatmullRom(m.path,moveEase)
     if(pt)return pt
@@ -1058,7 +1049,7 @@ function motionPositionAt(m,u,rootPos){
   return [lerp(fromPt[0],toPt[0],moveEase),lerp(fromPt[1],toPt[1],moveEase),lerp(fromPt[2],toPt[2],moveEase)]
 }
 
-function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
+function evalMotionList(motions,tNorm,rootPos,rootRot,weapon,seconds){
   if(!motions||!motions.length){
     const clip=typeof motions==='string'?motions:'idle_ready'
     const p=solveProceduralClip(clip,tNorm)
@@ -1069,9 +1060,8 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
       bones:p.bones,clip,clipPhase:tNorm
     }
   }
-  const sorted=motions.slice().sort((a,b)=>(a.at?.[0]??0)-(b.at?.[0]??0))
+  const sorted=motions
   const t=clamp(tNorm,0,1)
-  const blendWindow=0.18
   const idx=sorted.findIndex(m=>t>=(m.at?.[0]??0)-1e-7&&t<=(m.at?.[1]??1)+1e-7)
   let active,u,travel,prev=null
   if(idx>=0){
@@ -1081,7 +1071,7 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
     const spd=active.speed??1
     // A looping pose must never send the actor back to its first waypoint.
     travel=rawU
-    u=LOOP_CLIPS.has(active.clip)&&rawU<1?(rawU*spd)%1:clamp(rawU*spd,0,1)
+    u=rawU===1?motionEndPhase(active):LOOP_CLIPS.has(active.clip)?(rawU*spd)%1:clamp(rawU*spd,0,1)
     if(idx>0)prev=sorted[idx-1]
   }else if(t<(sorted[0].at?.[0]??0)){
     active=sorted[0];u=0
@@ -1120,16 +1110,26 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
   let facing=yaw+pose.rot[1]
 
   const adjacentPrev=prev&&abs((active.at?.[0]??0)-(prev.at?.[1]??1))<=0.025
+  // A fixed fraction gives a fast jump only a handful of frames to
+  // recover. Allow enough time for the landing without erasing its peak.
+  const length=((active.at?.[1]??1)-(active.at?.[0]??0))*seconds
+  const blendWindow=seconds>1?clamp(.27/max(length,.001),.18,.4):.18
   if(adjacentPrev&&travel<blendWindow){
     const bf=evalClipEase(prev.ease,travel/blendWindow)
-    if(prev.aimAt||active.aimAt)aimTransition={from:prev.aimAt,clip:prev.clip,weight:bf}
+    if(prev.aimAt||active.aimAt){
+      const weight=prev.aimAt&&active.aimAt?bf:evalClipEase(prev.ease,travel/.18)
+      aimTransition={from:prev.aimAt,clip:prev.clip,weight}
+    }
     const prevPose=solveProceduralClip(prev.clip,motionEndPhase(prev))
     applyWeaponAdjustments(prevPose.bones,weapon,prev.clip)
     pose=blendPoses(prevPose,pose,bf)
     const prevEnd=motionPositionAt(prev,1,rootPos)
-    wx=lerp(prevEnd[0],wx,bf)
-    wy=lerp(prevEnd[1],wy,bf)
-    wz=lerp(prevEnd[2],wz,bf)
+    // Close only the gap between authored waypoints. Blending the entire
+    // path again would brake on entry and then catapult into the next key.
+    const start=active.path?.[0]??active.from??rootPos
+    wx+=(prevEnd[0]-start[0])*(1-bf)
+    wy+=(prevEnd[1]-start[1])*(1-bf)
+    wz+=(prevEnd[2]-start[2])*(1-bf)
     const prevYaw=prev.yaw??rootRot[1]
     // A dodge can finish half a turn from its initial heading. Blend the
     // composed world orientation once so the next stance cannot add a spin.
@@ -1138,8 +1138,8 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
   }
   // Bring the raised staff on target after the wrist has cleared the back swing.
   // Blending while the tip is behind the wrist can flip the shortest aim arc.
-  if(active.clip==='staff_slam_ground'&&active.aimAt&&adjacentPrev&&!prev.aimAt&&travel<.30){
-    aimTransition={weight:smootherstep(clamp((travel-.115)/.185,0,1))}
+  if(active.clip==='staff_slam_ground'&&active.aimAt&&adjacentPrev&&!prev.aimAt&&travel<.355){
+    aimTransition={weight:smootherstep(clamp((travel-.155)/.20,0,1))}
   }
   return {
     pos:[wx+pose.offset[0],wy+pose.offset[1],wz+pose.offset[2]],
@@ -1151,15 +1151,17 @@ function evalMotionList(motions,tNorm,rootPos,rootRot,weapon){
 
 export function solvePose(motions,tNorm=0,rootPos=[0,0,0],rootRot=[0,0,0],scale=1,weapon='sword',motionSeconds=1){
   const t=clamp(Number.isFinite(tNorm)?tNorm:0,0,1)
-  const cur=evalMotionList(motions,t,rootPos,rootRot,weapon)
+  const track=Array.isArray(motions)&&motions.some((m,i)=>i>0&&(m.at?.[0]??0)<(motions[i-1].at?.[0]??0))
+    ?motions.slice().sort((a,b)=>(a.at?.[0]??0)-(b.at?.[0]??0)):motions
+  const cur=evalMotionList(track,t,rootPos,rootRot,weapon,motionSeconds)
   // Finite-difference velocity for deterministic secondary chains & torso lean
   // A long take still measures velocity in world units per second.
   // Limit the symmetric sampling window so turns do not leak across cuts.
   const dt=min(0.015,0.12/motionSeconds)
   const tPrev=max(0,t-dt),tNext=min(1,t+dt)
   const span=max(1e-4,(tNext-tPrev)*motionSeconds)
-  const pA=evalMotionList(motions,tPrev,rootPos,rootRot,weapon)
-  const pB=evalMotionList(motions,tNext,rootPos,rootRot,weapon)
+  const pA=evalMotionList(track,tPrev,rootPos,rootRot,weapon,motionSeconds)
+  const pB=evalMotionList(track,tNext,rootPos,rootRot,weapon,motionSeconds)
   const vx=(pB.pos[0]-pA.pos[0])/span
   const vy=(pB.pos[1]-pA.pos[1])/span
   const vz=(pB.pos[2]-pA.pos[2])/span

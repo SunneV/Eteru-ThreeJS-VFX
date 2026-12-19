@@ -200,10 +200,13 @@ export function flightPhase(e,t){
   return sat(.62+(dt-b)/e.flight)
 }
 
+// Fast entry with zero endpoint velocities, including between chained dashes.
+export const dashProgress=u=>1-(1-u)**3*(1+3*u)
+
 export function approach(beat,t,mode){
   const u=sat((t-beat.start)/(beat.ready-beat.start))
   const warp=mode==='blink'||mode==='teleport'
-  const f=warp?+(u>=.5):mode==='dash'?1-(1-u)**3:smooth(u)
+  const f=warp?+(u>=.5):mode==='dash'?dashProgress(u):smooth(u)
   const p=mix(beat.from,beat.stance,f)
   const arc=Math.sin(f*Math.PI)
   p[2]+=beat.bend*arc

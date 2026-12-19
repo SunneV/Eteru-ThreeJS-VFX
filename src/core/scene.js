@@ -1,4 +1,5 @@
 import {motionRails} from './rails.js'
+import {warpClock} from './warpClock.js'
 import {moonstone} from './moonstone.js'
 // Two-phase deterministic Scene Compiler & Runtime (spec §3, Step 7 + anime scenes).
 // Phase 1: compileScene(resolvedDoc) -> pure static ResolvedSchedule.
@@ -49,6 +50,7 @@ function buildTimeWarp(warps,duration){
   for(const w of list){cuts.add(clamp(w.at[0],0,1));cuts.add(clamp(w.at[1],0,1))}
   const sorted=[...cuts].sort((a,b)=>a-b)
   const segments=[]
+  const ramps=[]
   let simAcc=0
   for(let i=0;i<sorted.length-1;i++){
     const a=sorted[i],b=sorted[i+1],mid=(a+b)*.5
@@ -57,26 +59,10 @@ function buildTimeWarp(warps,duration){
     const rate=active?active.rate:1
     const dtSim=(b-a)*duration*rate
     segments.push({a,b,rate,simA:simAcc,simB:simAcc+dtSim,label:active?.label})
+    ramps.push(active?.rampSeconds??0)
     simAcc+=dtSim
   }
-  const displayToSim=tDisplay=>{
-    const d=Math.max(0,tDisplay)
-    if(d>=duration)return simAcc+(d-duration)
-    const p=d/duration
-    for(const seg of segments){
-      if(p<=seg.b+1e-8){
-        const frac=clamp((p-seg.a)/Math.max(1e-8,seg.b-seg.a),0,1)
-        return seg.simA+(seg.simB-seg.simA)*frac
-      }
-    }
-    return simAcc
-  }
-  const rateAt=tDisplay=>{
-    const p=clamp(tDisplay/duration,0,1)
-    const seg=segments.find(s=>p>=s.a&&p<=s.b+1e-8)
-    return seg?seg.rate:1
-  }
-  return {simDuration:simAcc,displayToSim,rateAt,segments}
+  return {simDuration:simAcc,...warpClock(segments,ramps,duration),segments}
 }
 
 export function compileScene(doc,{actorSolver}={}){
@@ -552,12 +538,12 @@ export function instantiateScene(schedule,opts={}){
     return res
   }
 
-  function resolveShotEye(anchorSpec,offsetVec,tQ){
+  function resolveShotEye(anchorSpec,offsetVec,tQ,space){
     if(!anchorSpec||typeof anchorSpec!=='string')return offsetVec.slice()
     const [actorName,socketName]=anchorSpec.split('.')
     const tSim=schedule.displayToSim(tQ)
     const rig=rigActors.get(actorName)
-    if(rig?.sampleSocketOffset)return rig.sampleSocketOffset(socketName,offsetVec,tSim)
+    if(space!=='world'&&rig?.sampleSocketOffset)return rig.sampleSocketOffset(socketName,offsetVec,tSim)
     const base=resolveAnchorPoint(anchorSpec,tSim)
     if(base)return [base[0]+offsetVec[0],base[1]+offsetVec[1],base[2]+offsetVec[2]]
     return offsetVec.slice()
@@ -579,9 +565,9 @@ export function instantiateScene(schedule,opts={}){
       const y1=shot.eyeTo?.[1]??(y0+elevOff)
       eye=[aim[0]+Math.sin(ang)*rad,y0+(y1-y0)*e,aim[2]+Math.cos(ang)*rad]
     }else if(shot.eyeAnchor){
-      const eyeA=resolveShotEye(shot.eyeAnchor,shot.eye,tSample)
+      const eyeA=resolveShotEye(shot.eyeAnchor,shot.eye,tSample,shot.eyeSpace)
       if(shot.eyeTo){
-        const eyeB=resolveShotEye(shot.eyeToAnchor??shot.eyeAnchor,shot.eyeTo,tSample)
+        const eyeB=resolveShotEye(shot.eyeToAnchor??shot.eyeAnchor,shot.eyeTo,tSample,shot.eyeSpace)
         eye=vecLerp(eyeA,eyeB,e)
       }else{
         eye=eyeA
@@ -605,7 +591,8 @@ export function instantiateScene(schedule,opts={}){
     if(!schedule.shots.length)return null
     const p=clamp(tDisplay/Math.max(1e-5,schedule.duration),0,1)
     let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]&&p<=s.at[1])
-    if(shotIdx<0)shotIdx=0
+    // A gap (including rounded cut times) holds the preceding shot.
+    if(shotIdx<0)shotIdx=Math.max(0,schedule.shots.findLastIndex(s=>p>s.at[1]))
     const shot=schedule.shots[shotIdx]
     const prevShot=shotIdx>0?schedule.shots[shotIdx-1]:null
     let pose=evalShotPose(shot,p,tDisplay)

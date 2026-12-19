@@ -54,6 +54,8 @@ The same seed reproduces the same take for a given recipe. Changing the element 
 
 ## Implementation and extension
 
+The cast records each outgoing guard once, including the torso, head, hands and local weapon rotation. [Recovery](../src/actors/recovery.js) blends into the next approach and ends by the ready pose so contact stays on the planned beat. Dashes start and finish with zero travel velocity. [Blade wakes and sparks](../src/combat/flight.js) use the precomputed blade path. Tip speed controls the ribbon width and spark intensity. Each spark inherits some of the swing velocity, falls under gravity and expires within 0.32 seconds.
+
 The action planner in `src/combat/plan.js` produces beats, targets and a stream of events in seconds. Keep release order for emitters and sort events by arrival for reactions. In `cast.js`, sample the actual actor pose at release and impact. Aim at the torso, shield or barrier. The slash is solved at 85% of the blade and its wake follows the segment between base and tip. A dodge leaves a path through the vacated position.
 
 `runtime.js` combines the existing actor rig with new combat-specific geometry and materials. The fracture and break options reuse the existing hex barrier block and add damage stages and debris. The renderer reads the same plan as the UI and MCP. The bounded volume shader in `volume.js` integrates density along the view ray, blends signed distance fields and tests depth against the first dense sample. The timeline and shader clocks can be sampled out of order. `crater.js` shares a cutout with the stage mesh and pools stones across repeated hits on a target. Terrain damage lasts for that take.

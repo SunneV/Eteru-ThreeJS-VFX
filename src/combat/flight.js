@@ -25,11 +25,45 @@ export function missilePoint(e,type,t,out){
   return out
 }
 
-export function bladeWake(group,colors,flavor){
+// Sample the baked weapon path, not the last rendered frame. Each spark
+// inherits the tip tangent at birth and subsequently falls in world space.
+export function bladeEmbers(emit,colors){
+  const pos=new T.Vector3(),velocity=new T.Vector3()
+  return (time,beat)=>{
+    const span=beat.cutEnd-beat.cutStart,path=beat.path
+    if(time<beat.cutStart||time>beat.cutEnd+.32)return
+    const dt=span/(path.length-1)
+    for(let i=1;i<path.length;i++){
+      const age=time-(beat.cutStart+i*dt)
+      if(age<=0||age>=.32)continue
+      const a=path[i-1],b=path[i]
+      velocity.subVectors(b.tip,a.tip).divideScalar(dt)
+      const speed=T.MathUtils.smoothstep(velocity.length(),2,14)
+      if(speed===0)continue
+      const phase=i*2.399963+beat.i
+      const life=.22+.095*Math.sin(phase)
+      if(age>=life)continue
+      const alpha=speed*smooth(age/.025)*(1-smooth(age/life))
+      pos.lerpVectors(b.tip,b.base,.18+.15*Math.cos(phase))
+      velocity.multiplyScalar(.13+.055*Math.cos(phase))
+      velocity.x+=Math.cos(phase)*.68
+      velocity.y+=.74+.86*Math.sin(phase)
+      velocity.z+=Math.sin(phase)*.62
+      pos.addScaledVector(velocity,age)
+      pos.y-=4.905*age*age
+      velocity.y-=9.81*age
+      if(pos.y>0)emit(pos,velocity,.009*alpha,.017+.024*velocity.length(),colors[i%3?2:3],1.7*alpha)
+    }
+  }
+}
+
+export function bladeWake(group,colors,flavor,emit){
   const main=strip(group,colors,flavor,48)
   const echo=strip(group,colors,flavor,36)
+  const embers=bladeEmbers(emit,colors)
   const base=new T.Vector3(),tip=new T.Vector3()
   return (t,b,hero)=>{
+    embers(t,b)
     const span=b.cutEnd-b.cutStart
     const age=t-b.cutStart
     const fade=smooth(age/.046)*(1-smooth((age-span)/(.22*b.power)))
@@ -46,7 +80,8 @@ export function bladeWake(group,colors,flavor){
           base.setFromMatrixPosition(hero.rig.sockets.weapon_base.matrixWorld)
           tip.setFromMatrixPosition(hero.rig.sockets.weapon_tip.matrixWorld)
         }
-        const taper=Math.sin(u*Math.PI)**.45
+        const speed=x.tip.distanceTo(y.tip)*(b.path.length-1)/span
+        const taper=Math.sin(u*Math.PI)**.45*(.3+.7*T.MathUtils.smoothstep(speed,1,11))
         const reach=index?1.08+.05*taper:1
         z.lerpVectors(base,tip,reach)
         a.lerpVectors(base,tip,reach-taper*(index?.077:.82))

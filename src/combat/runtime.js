@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {disposeTree} from '../engine/engine.js'
-import {combatConfig,elements,isBlade,isRanged,explosive,breaksOnHit,planCombat,sat,smooth,stream} from './plan.js'
+import {combatConfig,dashProgress,elements,isBlade,isRanged,explosive,breaksOnHit,planCombat,sat,smooth,stream} from './plan.js'
 import {applyBarriers,createBarriers} from './defenses.js'
 import {createGroupWard,applyGroupWard} from './groupWard.js'
 import {createMeteor,meteorPoint} from './meteor.js'
@@ -72,7 +72,7 @@ export function createCombat(input,player=null){
   const staff=blade||ranged?null:new T.Mesh(new T.CylinderGeometry(.025,.013,1,7),
     new T.MeshStandardMaterial({color:'#f9edcf',emissive:colors[2],emissiveIntensity:.31,metalness:.5}))
   if(staff)group.add(staff)
-  const slash=blade?bladeWake(group,colors,flavor):null
+  const slash=blade?bladeWake(group,colors,flavor,emit):null
   const flashes=cast.opponents.map(()=>[seal(group,colors,1),seal(group,wardColor,2),seal(group,clockColor),seal(group,colors,1)])
   const portals=[seal(group,colors),seal(group,colors)]
   const sky=['cloud','pillar'].includes(c.variant)?createSky(group,c,colors,emit):null
@@ -111,7 +111,7 @@ export function createCombat(input,player=null){
         d.fromArray(b.stance).sub(v.fromArray(b.from))
         p.y+=c.motion==='dash'?.25+rng()*1.04:.06
         p.z+=Math.cos(a)*.25
-        if(c.motion==='dash')p.fromArray(b.from).lerp(v.fromArray(b.stance),sat(1-(1-u+x*.23)**3)).addScaledVector(up,.17+x*1.25)
+        if(c.motion==='dash')p.fromArray(b.from).lerp(v.fromArray(b.stance),dashProgress(sat(u-x*.23))).addScaledVector(up,.17+x*1.25)
         emit(p,d,.006+.009*x,c.motion==='dash'?.16+.37*x:.046,colors[4],energy*(c.motion==='dash'?1.17:.51))
       }
     }
