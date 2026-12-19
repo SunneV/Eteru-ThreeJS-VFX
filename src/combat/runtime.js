@@ -20,6 +20,7 @@ import {seal,sparks} from './surfaces.js'
 import {createResponses} from './responses.js'
 import {createMist} from './mist.js'
 import {mistSettings} from './mistSettings.js'
+import {createAngelStrike} from './angelStrike.js'
 
 const up=new T.Vector3(0,1,0)
 const tau=2*Math.PI
@@ -101,7 +102,8 @@ export function createCombat(input,player=null){
   const bladeLine=blade?new T.Mesh(new T.CylinderGeometry(.011,.019,1,7),
     new T.MeshBasicMaterial({color:colors[2],transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending})):null
   if(bladeLine)group.add(bladeLine)
-  const staff=blade||ranged?null:new T.Mesh(new T.CylinderGeometry(.025,.013,1,7),
+  const special=c.type==='special'
+  const staff=blade||ranged||special?null:new T.Mesh(new T.CylinderGeometry(.025,.013,1,7),
     new T.MeshStandardMaterial({color:'#f9edcf',emissive:colors[2],emissiveIntensity:.31,metalness:.5}))
   if(staff)group.add(staff)
   const slash=blade?bladeWake(group,colors,flavor,emit,c.compact):null
@@ -113,7 +115,8 @@ export function createCombat(input,player=null){
   const responses=createResponses(group,c,plan,cast,colors,[staff,bladeLine].filter(Boolean))
   const sweep=c.variant==='sweep'
   const explosion=explosive(c.variant)?createExplosion(group,colors,emit):null
-  const flights=Array.from({length:melee||meteor||lightning?0:sweep||explosion?1:plan.events.length/c.count},()=>flightRenderer(group,c,colors,flavor,emit))
+  const flights=Array.from({length:melee||meteor||lightning||special?0:sweep||explosion?1:plan.events.length/c.count},()=>flightRenderer(group,c,colors,flavor,emit))
+  const angel=special?createAngelStrike(group,colors,c,plan,cast,emit,light):null
   const lights=[]
   const eventsByBeat=plan.beats.map(b=>plan.events.filter(e=>e.beat===b.i))
   const p=new T.Vector3(),v=new T.Vector3(),d=new T.Vector3(),center=new T.Vector3(),source=new T.Vector3(),normal=new T.Vector3()
@@ -255,9 +258,12 @@ export function createCombat(input,player=null){
     lights.length=0
     dust.clear()
     updateCraters(t)
-    const muzzle=cast.hero.point(blade||ranged?'weapon_tip':'staff_orb')
-    motion(b,pose,t)
-    gather(t,b,pose,muzzle)
+    const muzzle=cast.hero.point(blade||ranged||special?'weapon_tip':'staff_orb')
+    if(angel)angel.update(t,b,eventsByBeat[b.i][0],!player||player.active)
+    else{
+      motion(b,pose,t)
+      gather(t,b,pose,muzzle)
+    }
     if(staff){
       const hand=cast.hero.point('hand_R')
       staff.position.lerpVectors(hand,muzzle,.5)
@@ -313,7 +319,7 @@ export function createCombat(input,player=null){
       const latest=o.events.findLast(e=>e.contact<=t)
       const cloud=blooms[i]
       const age=latest?t-latest.contact:-1
-      if(latest&&latest.groupWard?.primary!==false&&latest.defense!=='evade'&&age>=0&&age<.67+latest.hold){
+      if(!special&&latest&&latest.groupWard?.primary!==false&&latest.defense!=='evade'&&age>=0&&age<.67+latest.hold){
         const blocked=latest.defense!=='hit',f=sat(Math.max(0,age-latest.hold)/.67)
         const r=(.25+1.33*(1-(1-sat(age/.43))**3))*latest.radius*(blocked?.73:(.67+.33*c.force/100))*(volley?.64:1)
         p.copy(latest.end)
@@ -337,7 +343,7 @@ export function createCombat(input,player=null){
         }
       }
       hit(null,null,0,0,t);shock(null,null,0,0,t)
-      for(const e of o.events)if(e.groupWard?.primary!==false&&t>=e.contact&&t<=e.contact+e.hold+.69)contact(t,e,e===latest?hit:null,shock)
+      for(const e of o.events)if(!special&&e.groupWard?.primary!==false&&t>=e.contact&&t<=e.contact+e.hold+.69)contact(t,e,e===latest?hit:null,shock)
     }
     responses.update(t,player&&!player.active?null:pose)
     dust.flush()
@@ -358,6 +364,7 @@ export function createCombat(input,player=null){
       const dx=Math.sin(a),dz=Math.cos(a)
       return {eye:[x-dist*dx,2.1+dist*.29,z-dist*dz],aim:[x+3.4*dx,volley?2.16:1.17,z+3.4*dz],fov:51,roll:0}
     }
+    if(angel)return angel.camera(t,framing,aspect)
     const wideArena=plan.groupWard||c.variant==='supernova'
     const width=wideArena?20:melee?11.2:15.5
     const fov=aspect<.85?57:38
@@ -381,9 +388,9 @@ export function createCombat(input,player=null){
     return wide
   }
   update(0)
-  return {group,plan,cast,framing,recolor,update,getLights:()=>lights,getCamera,duration:plan.duration,
+  return {group,plan,cast,angel,framing,recolor,update,getLights:()=>lights,getCamera,getPostFx:angel?.post,duration:plan.duration,
     // Reads live edits (palette, mist and camera) when leaving an attack.
     get previewKey(){return player?null:JSON.stringify({...c,camera:framing.mode})},
     attachRenderer,releaseMist,setMist,get mistSupported(){return !!device},get atmosphere(){return mist?.volume},
-    dispose(){mist?.dispose();responses.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
+    dispose(){angel?.dispose();mist?.dispose();responses.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
 }

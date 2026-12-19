@@ -1,5 +1,7 @@
 import {mountCombatTracks} from './combatTracks.js'
 import {bindPhaseTiming} from './phaseTiming.js'
+import {bindDuration,durationField} from './durationField.js'
+import {bindImpact,impactLabels,impactGraph} from './impactTrack.js'
 import {displayedCue,inSource,onRoll,sourceSeconds} from '../engine/retime.js'
 import {phaseScore} from '../catalog/score.js'
 import {cameraTime,cameraCue} from '../engine/cameraClock.js'
@@ -8,6 +10,8 @@ import {eventLabel,contacts} from '../engine/events/index.js'
 import {poseRate} from '../engine/clock.js'
 import {tr,lang,timecode} from '../i18n/lang.js'
 import {icon} from './icons.js'
+import {compositionShot} from '../engine/impactMotion.js'
+import {bindCameraKeys} from './cameraEditor.js'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
 const pct=p=>(clamp(p)*100).toFixed(5)+'%'
@@ -28,9 +32,10 @@ export function loopedPosition(p,limits){
 }
 // All clip positions and A/B boundaries are fractions of the edited take.
 // Rate edits therefore preserve a selection. No DOM reads per particle.
-export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequencer=null}){
+export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change,sequencer=null}){
   let root,el,source,language,phases=[],shots=[],strikes=[],last=-1,view=1,compact=true,nle=false
   let combat=null,prior=null
+  let updateDuration,updateImpact,documentView=false,composition=null
   let a=null,b=null,region=null,follow=true,drag=false
   const find=q=>root.querySelector(q)
   const control=(name,glyph,title,id='',cls='')=>btn(name,icon(glyph),title,cls,id?'id="'+id+'"':'')
@@ -43,7 +48,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       control('frameNext','nextFrame','Next frame (.)')+
       control('repeat','repeat','Repeat','repeat')+
       btn('speed','1×'+icon('chevron'),'Playback speed','','id="speed"')+'</div>'+
-      '<div class="readout"><b id="stampNow"></b><i>/</i><span id="stampEnd"></span></div>'+
+      '<div class="readout"><b id="stampNow"></b><i>/</i><span id="stampEnd"></span>'+durationField+'</div>'+
       '<div class="live"><button type="button" id="phaseName" data-act="phases"></button><span id="liveDetail"></span></div>'+
       '<div class="rangeTools">'+
       btn('markIn','A','Set range start (I)','point','id="inPoint"')+
@@ -57,14 +62,17 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       '<div class="timelineBody"><div class="labels">'+
       '<button data-act="zoomAll" id="timeUnits">Seconds</button>'+
       '<button id="phaseReset" data-act="resetTiming" title="Drag boundaries in the Effect row to change timing">'+icon('layers')+'Effect</button><span>'+icon('film')+'Camera</span>'+
-      '<span>'+icon('pulse')+'Contact</span></div>'+
+      '<span class="contactLabel">'+icon('pulse')+'Contact</span>'+impactLabels+'</div>'+
       '<div id="lanes"><div id="roll"><div id="ruler"></div><input id="scrub" aria-label="Animation playhead" type="range" min="0" max="6" step=".001">'+
       '<div id="effectsLane" class="slotRow"></div><div id="cameraLane" class="slotRow"></div>'+
-      '<div id="hitLane"><div id="marks"></div></div><div id="selection" hidden></div><i id="cursor"></i></div></div></div>'+
+      '<div id="hitLane"><div id="marks"></div><button type="button" id="impactCue" title="Seek to impact"></button></div>'+
+      impactGraph+'<div id="selection" hidden></div><i id="cursor"></i></div></div></div>'+
       '<div id="nleHost" hidden></div></section>'
   }
   function connect(){
     root=hud.querySelector('#score');source=null
+    updateDuration=bindDuration(root,change,notify)
+    updateImpact=bindImpact(root,change,seek)
     el=Object.fromEntries(['scrub','toggle','repeat','roll','lanes','ruler','selection','phaseName','liveDetail','cameraLane','effectsLane','marks','stampEnd','stampNow','rangeLoop','inPoint','outPoint','zoomAll','zoomLess','zoomMore','clearRegion','foldTime','nleToggle','nleHost'].map(key=>[key,find('#'+key)]))
     if(sequencer&&el.nleHost)sequencer.mount(el.nleHost)
     el.scrub.oninput=e=>{drag=true;seek(Number(e.target.value))}
@@ -78,6 +86,14 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
     el.lanes.onpointerdown=e=>{if(e.target!==el.scrub)follow=false}
     layout()
   }
+  function controls(){
+    const editable=!!source&&!documentView&&!combat&&!!change
+    const total=Number(el.scrub.max)
+    const composing=documentView&&!combat&&document.body.classList.contains('creativeActive')
+    updateDuration(source,total,composing||(editable&&source.shieldMode!=='still'))
+    const shot=composing&&composition?compositionShot(composition):null
+    updateImpact(source,total,(editable||!!shot)&&!compact&&!nle,shot)
+  }
   function layout(){
     root.classList.toggle('collapsed',compact)
     root.classList.toggle('nleActive',!compact&&nle)
@@ -86,6 +102,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
     el.foldTime.setAttribute('aria-expanded',String(!compact))
     el.nleToggle?.setAttribute('aria-pressed',String(nle))
     if(el.nleHost)el.nleHost.hidden=compact||!nle||!!combat
+    controls()
   }
   function ticks(){
     const total=Number(el.scrub.max)
@@ -195,10 +212,12 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
   }
   function rebuild(s,total,doc=null){
     if(combat)return phases.map(p=>[p.start,p.title])
-    const same=source===s&&language===lang&&Number(el.scrub.max)===total
+    const nextDoc=doc?.level==='composition'?doc:null
+    const same=source===s&&language===lang&&Number(el.scrub.max)===total&&documentView===!!doc&&composition===nextDoc
+    composition=nextDoc
     if(!same){
       if(source&&source.id!==s.id){clear();view=1;follow=true}
-      source=s;language=lang;last=-1
+      source=s;language=lang;last=-1;documentView=!!doc
       const sceneShots=doc?.shots??[]
       phases=doc?(sceneShots.length?sceneShots.map((item,i)=>({
         start:item.at[0],end:item.at[1],
@@ -207,7 +226,11 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       })):[{start:0,end:1,title:doc.name||'Composition',detail:doc.description||''}]):phaseScore(s,'en')
       const list=doc?[]:shotList(s)
       shots=list.map(([start,label],i)=>({start:onRoll(s,cameraCue(s,start)),end:onRoll(s,cameraCue(s,list[i+1]?.[0]??1)),title:label}))
-      if(doc)shots=phases
+      if(composition){
+        const {at}=compositionShot(composition)
+        const end=Math.min(.995,at+Math.min(.08,(1-at)/2))
+        shots=[{start:0,end:at,title:'Approach'},{start:at,end,title:'Contact'},{start:end,end:1,title:'Aftershock'}]
+      }else if(doc)shots=phases
       else if(!shots.length)shots=[{start:0,end:1,title:s.viewMode==='normal'||s.shot==='fixed'||s.shieldMode==='still'?'Fixed camera':'Manual shot'}]
       strikes=(doc?[]:contacts(s)).map(hit=>{
         const at=onRoll(s,hit.at)
@@ -218,12 +241,14 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
         return btn(action+':'+i,'<span>'+esc(title)+'</span>',tip,'slot','style="left:'+pct(start)+';width:'+pct(end-start)+'"')
       }).join('')
       el.effectsLane.innerHTML=lane(phases,'jump')
-      el.cameraLane.innerHTML=lane(shots,list.length?'take':'jump')
+      el.cameraLane.innerHTML=lane(shots,composition?'shotSeek':list.length?'take':'jump')
       el.marks.innerHTML=strikes.map((hit,i)=>{
         const width=Math.min(1-hit.at,hit.span/s.duration)
         return btn('contact:'+i,'<i></i><b>'+esc(eventLabel(hit))+'</b>',eventLabel(hit)+' · '+timecode(hit.at*total),'markButton contactMark','style="left:'+pct(hit.at)+';--power:'+Math.min(1,hit.power)+';--tail:'+pct(width)+'"')
       }).join('')||'<span class="noHits">No contacts</span>'
+      if(composition)el.marks.innerHTML='<i class="crContactLine" style="left:'+pct(shots[1].start)+'"></i>'
       el.scrub.max=String(total);el.stampEnd.textContent=timecode(total)
+      controls()
       el.repeat.setAttribute('aria-pressed',String(s.repeat))
       el.repeat.title=s.repeat?'Loop enabled':'Play once'
       el.repeat.setAttribute('aria-label',el.repeat.title)
@@ -233,11 +258,12 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
       reset.title=s.phaseTiming?'Restore original phase timing':'Drag the dividers between phases to change timing'
       reset.innerHTML=s.phaseTiming?icon('restart')+'Reset':icon('layers')+'Effect'
       if(doc){
-        reset.innerHTML=icon('layers')+'Shot'
+        reset.innerHTML=icon('layers')+(composition?'Effect':'Shot')
         reset.disabled=true
         reset.title='Scene timeline'
       }else bindPhaseTiming(el.effectsLane,phases,s,total,retime)
       el.shotButtons=Array.from(el.cameraLane.children)
+      if(composition?.cameraTrack?.keys?.length)bindCameraKeys(el.cameraLane,composition.cameraTrack.keys,total,seek,change)
       el.hits=Array.from(el.marks.querySelectorAll('button'))
       const scroll=el.lanes.scrollLeft
       zoom(view)
@@ -250,7 +276,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
     const p=clamp(seconds/total)
     const hz=combat?0:poseRate(s)
     const local=hz?onRoll(s,Math.floor(inSource(s,p)*s.duration*hz+1e-6)/(s.duration*hz)):p
-    const cp=shots===phases?p:onRoll(s,cameraTime(s,sourceSeconds(s,seconds))/s.duration)
+    const cp=shots===phases||composition?p:onRoll(s,cameraTime(s,sourceSeconds(s,seconds))/s.duration)
     const n=indexAt(phases,local),shot=indexAt(shots,cp)
     const cur=phases[n]
     if(!cur)return
@@ -288,9 +314,14 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
   function action(cmd){
     const s=state(),total=+el.scrub.max,p=+el.scrub.value/total
     if(cmd==='foldTime'){
+      const previous=root.getBoundingClientRect().height
       compact=!compact
       layout()
       zoom(view)
+      if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+        const offset=root.getBoundingClientRect().height-previous
+        root.animate?.([{translate:'0 '+offset+'px'},{translate:'0 0'}],{duration:175,easing:'ease-out'})
+      }
     }else if(cmd==='nleMode'){
       nle=!nle
       if(nle&&compact)compact=false
@@ -320,5 +351,5 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,sequen
     setNle(enabled,{expand=false}={}){nle=Boolean(enabled);if(expand&&compact)compact=false;if(root){layout();zoom(view)}},
     get nle(){return nle},
     get compact(){return compact},
-    at:n=>phases[n],get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize(){if(el)ticks()}}
+    at:n=>phases[n],shotAt:n=>shots[n]?.start??0,get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize(){if(el)ticks()}}
 }

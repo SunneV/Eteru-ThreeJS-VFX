@@ -1,5 +1,5 @@
 import {isFilm} from './look.js'
-import {cameraTime} from './cameraClock.js'
+import {cameraTime,cameraPhase} from './cameraClock.js'
 import {isBattle} from './battleCamera.js'
 import {canStage,stageMovement} from './lenses.js'
 import {cameraOf} from '../core/registry.js'
@@ -82,6 +82,10 @@ export function motionAt(s,seconds){
   const elapsed=max(0,seconds*(s.rate??1)*(s.energy??1))
   const repeats=s.repeat??s.loop
   if(!repeats&&elapsed>=span)return still
+  if(shot==='story'&&isAutomatic(s)){
+    const track=cameraOf(s).impactTrack?.(s)
+    if(track)return {...still,...track.sample(s,cameraPhase(s,seconds)),contact:track.point}
+  }
   const cycle=repeats?Math.floor(elapsed/span):0
   const local=cameraTime(s,seconds),f=local/span
   const events=contacts(s)
@@ -163,7 +167,7 @@ export function createDirector(camera){
   const look=new Vector3(),orbit=new Vector3(),right=new Vector3()
   const destination=new Vector3()
   return function directed(s,t,target,render,subject=null){
-    const m=motionAt(s,t),frame=frameAt(s,t)
+    const m=motionAt(s,t),frame=frameAt(s,t,m)
     if(m===still&&!frame)return render(m)
     base.copy(camera.position);rotation.copy(camera.quaternion)
     const fov=camera.fov,far=camera.far
@@ -178,7 +182,9 @@ export function createDirector(camera){
         const yaw=Math.atan2(orbit.x,orbit.z)
         const delta=Math.atan2(orbit.y,Math.hypot(orbit.x,orbit.z))-pitch
         const lens=frame.lens*PI/360
-        const portrait=max(1,(s.cine?.height?1.13:1.43)/max(.2,camera.aspect))
+        // A rig with an authored lens fits narrow screens by backing up.
+        const fit=frame.fitAspect?max(1,frame.fitAspect/max(.2,camera.aspect)):1
+        const portrait=frame.fitAspect?1:max(1,(s.cine?.height?1.13:1.43)/max(.2,camera.aspect))
         const vfov=min(1.08,Math.atan(Math.tan(lens)*portrait))
         camera.fov=vfov*360/PI
         camera.far=max(far,scale*96)
@@ -189,7 +195,7 @@ export function createDirector(camera){
         offset.applyAxisAngle(up,yaw+m.yaw)
         right.crossVectors(offset,up).normalize()
         offset.applyAxisAngle(right,delta)
-        offset.multiplyScalar(scale*base.distanceTo(target)/stand/m.zoom*max(1,Math.tan(lens)*portrait/Math.tan(vfov)))
+        offset.multiplyScalar(scale*fit*base.distanceTo(target)/stand/m.zoom*max(1,Math.tan(lens)*portrait/Math.tan(vfov)))
       }else offset.copy(base).sub(target).applyAxisAngle(up,m.yaw).multiplyScalar(1/m.zoom)
       // Follow the rendered head in scene space. Its actual transform
       // already contains wind, seed, height, cadence and projectile speed.
@@ -207,7 +213,9 @@ export function createDirector(camera){
       offset.y=max(.12-look.y,offset.y+m.lift)
       camera.position.copy(look).add(offset)
       camera.lookAt(look)
+      if(m.dolly)camera.translateZ(m.dolly)
       camera.translateX(m.sway);camera.translateY(m.heave);camera.rotateZ(m.roll+(frame?.bank||m.bank||0))
+      if(m.pitch)camera.rotateX(m.pitch)
       camera.updateMatrixWorld()
       return render(frame?{...m,rush:frame.rush}:m)
     }finally{

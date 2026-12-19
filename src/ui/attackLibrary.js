@@ -4,8 +4,8 @@ import {attackBag} from '../combat/shuffle.js'
 import {icon} from './icons.js'
 import {equipmentIcon} from './equipment.js'
 
-const families=['Blade','Magic','Ranged']
-const icons={slash:'sword',wave:'katana',beam:'wand',lightning:'lightning',meteor:'meteor',orb:'crystal_staff',volley:'crescent_staff',bow:'bow',crossbow:'crossbow'}
+const families=['Blade','Magic','Ranged','Special']
+const icons={slash:'sword',wave:'katana',beam:'wand',lightning:'lightning',meteor:'meteor',orb:'crystal_staff',volley:'crescent_staff',bow:'bow',crossbow:'crossbow',special:'angelic'}
 const savedKey='eteru-attack-stars'
 const group=(key,label,count,active)=>'<button data-school="'+key+'" aria-pressed="'+active+'">'+label+'<small>'+count+'</small></button>'
 

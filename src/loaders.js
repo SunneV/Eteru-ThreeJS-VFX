@@ -9,7 +9,7 @@ registerLoader('blocks',BLOCK_IDS,()=>import('./blocks/runtime.js'))
 const packList=[
   'vault','spirit','biome','frontier','celestia','mythos','gesture','grimoire','curse','pyre','prism','breath',
   'tempest','psyche','umbra','ritual','duel','babylon','bastion','tide','judgment','bolide','siege','conflux',
-  'fracture','aureole','kiln','electric'
+  'fracture','aureole','kiln','electric','atelier','legends'
 ]
 for(const key of packList)registerLoader(key,[key],()=>import('./packs/'+key+'/runtime.js'))
 

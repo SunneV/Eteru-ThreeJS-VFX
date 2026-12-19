@@ -409,6 +409,19 @@
       "at": [0.256, 0.316]
     },
     {
+      "as": "ivory_golden_loom",
+      "effect": {
+        "level": "effect",
+        "palette": ["#2c1808", "#e69c24", "#fff7d6"],
+        "duration": 2.46,
+        "loop": false,
+        "seed": 4813,
+        "render": {"kind": "blk-aether-loom", "params": {"from": "ivory_mage.staff_orb", "to": "nocturne_witch.front_guard", "stitchCount": 8, "radius": 1.45, "harmonics": 3, "snapAt": 0.86, "intensity": 1.85}}
+      },
+      "position": [0, 0, 0],
+      "at": [0.278, 0.334]
+    },
+    {
       "as": "witch_slam_electric_vertical",
       "use": "key:electric:vertical-lightning",
       "with": { "palette": ["#0c204e", "#60c8ff", "#ffffff"], "duration": 1.8 },

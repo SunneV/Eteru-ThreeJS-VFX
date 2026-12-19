@@ -1,3 +1,6 @@
+import {mistControls} from '../combat/mistSettings.js'
+import {angelRecipe,angelTimeline} from './angelPlan.js'
+const strike=angelTimeline(angelRecipe())
 // Lightweight metadata catalog for native VFX blocks.
 // Pure JS data only: zero Three.js, shader, or geometry imports so catalog,
 // schema, validation, and UI can inspect blocks without loading runtimes.
@@ -332,19 +335,22 @@ const RAW_BLOCKS=[
   {
     id:'blk-volume-plume',
     name:'Volume Plume',
-    description:'Billowing expanding smoke and dust clouds with dark soot core and sunlit rim.',
+    description:'A rising 3D cloud with turbulent billows, illuminated rims and depth-aware extinction.',
     type:'smoke',role:'ambient',archetype:'fire-plume',element:'Fire',scale:'medium',playback:'once',duration:2.8,
     params:{
-      puffCount:int(22,6,48,'Puff Count','Number of volumetric cloud puffs.'),
+      puffCount:int(22,6,48,'Billow Detail','Finer scales add more rolling folds to the volume.'),
       radius:num(1.5,0.4,4.0,'Spread Radius','Lateral plume expansion.'),
-      rise:num(2.6,0.5,6.0,'Rise Height','Vertical plume ascent.'),
+      rise:num(2.6,0.5,6.0,'Legacy Rise','Plume height in metres when Height is zero.'),
+      height:num(0,0,8,'Height','Maximum cloud height in metres. Zero follows Legacy Rise.'),
+      speed:num(1,0.25,3,'Growth Speed','Speed of expansion, ascent and internal flow.'),
+      turbulence:num(1,0,2,'Turbulence','Strength of rolling eddies.'),
       rimGlow:num(0.85,0,2.0,'Rim Glow','Internal fire/sun rim scattering.'),
-      density:num(1.0,0.2,2.0,'Opacity','Smoke puff opacity multiplier.')
+      density:num(1.0,0.2,2.0,'Density','Optical thickness through the cloud.')
     },
     anchors:{origin:[0,0.2,0]},
     events:[{at:0.1,type:'blast',power:0.6,span:0.35}],
     actions:['start','stop','fade'],
-    budgets:stdBudgets(1,600,48)
+    budgets:stdBudgets(1,24,1)
   },
   {
     id:'blk-water-splash',
@@ -801,12 +807,112 @@ const RAW_BLOCKS=[
       shieldSplash:bool(true,'Shield Splash','Spray reflected sparks from each impact.'),
       intensity:num(1,0.1,4,'Intensity','Emission multiplier for bolts and sparks.')
     },
-    anchors:{origin:[0,0,0],muzzle:[0,1.2,4],impact:[0,1.2,-4]},
-    events:[{at:0.35,type:'impact',power:0.9,span:0.23}],
-    actions:['start','stop','fade','fire'],
-    budgets:stdBudgets(4,3200,690)
+      anchors:{origin:[0,0,0],muzzle:[0,1.2,4],impact:[0,1.2,-4]},
+      events:[{at:0.35,type:'impact',power:0.9,span:0.23}],
+      actions:['start','stop','fade','fire'],
+      budgets:stdBudgets(4,3200,690)
+    },
+
+    // --- ATELIER ARCANA (4) ---
+    {
+      id:'blk-aether-loom',
+      name:'Golden Loom',
+      description:'Luminous needles stitch a hyperboloid corset of taut threads that vibrate in standing-wave harmonics before cinching shut.',
+      type:'seal',role:'attack',archetype:'rune-seal',element:'Light',scale:'epic',playback:'once',duration:3.2,
+      params:{
+        from:str('','From Anchor','Optional caster socket anchoring the loom spindle.'),
+        to:str('','To Anchor','Optional target socket bound inside the stitched corset.'),
+        stitchCount:int(6,3,12,'Stitch Strands','Number of needle-drawn threads weaving the corset.'),
+        radius:num(1.55,0.4,4.5,'Corset Radius','Radial cage span around the bound target in metres.'),
+        harmonics:num(3.0,1.0,7.0,'String Harmonics','Standing-wave harmonic nodes vibrating along each taut thread.'),
+        snapAt:num(0.74,0.45,0.92,'Seam Snap','Normalized timestamp when taut threads cinch inward and rupture.'),
+        intensity:num(1.85,0.3,4.5,'Intensity','Luminous thread, needle and snap rosette radiance.')
+      },
+      anchors:{origin:[0,1.25,0],muzzle:[0,1.4,-2.6],target:[0,1.3,2.2],impact:[0,1.3,2.2]},
+      events:[{at:0.36,type:'contact',power:0.65,span:0.34},{at:0.74,type:'cut',power:1.0,span:0.22}],
+      actions:['start','stop','fade','cut'],
+      budgets:stdBudgets(8,4600,72)
+    },
+    {
+      id:'blk-chrono-astrolabe',
+      name:'Chronoshatter Astrolabe',
+      description:'Tri-axial gimbal armillary rings erupt prismatic time-shards, lock them motionless in mid-air stasis, and rewind them into the core.',
+      type:'rift',role:'support',archetype:'vortex-gravity',element:'Arcane',scale:'epic',playback:'once',duration:4.4,
+      params:{
+        radius:num(1.95,0.6,5.0,'Astrolabe Radius','Outer armillary ring radius in metres.'),
+        shardCount:int(56,16,140,'Time Shards','Suspended prismatic glass shards frozen mid-burst.'),
+        freezeAt:num(0.26,0.12,0.45,'Freeze Onset','Normalized timestamp when escaping shards lock into temporal stasis.'),
+        rewindAt:num(0.70,0.50,0.88,'Rewind Onset','Normalized timestamp when time reverses back into the singularity.'),
+        dispersion:num(1.15,0.0,2.5,'Prism Dispersion','Spectral chromatic rim split across glass facets and stasis dome.'),
+        intensity:num(1.8,0.3,4.5,'Intensity','Celestial brass, sapphire ticks and core luminance.')
+      },
+      anchors:{origin:[0,1.4,0],core:[0,1.4,0]},
+      events:[{at:0.26,type:'wave',power:0.75,span:0.42},{at:0.92,type:'blast',power:0.95,span:0.18}],
+      actions:['start','stop','fade','impact'],
+      budgets:stdBudgets(7,5200,140)
+    },
+    {
+      id:'blk-mycelium-bloom',
+      name:'Mycelial Nocturne Bloom',
+      description:'Branching bioluminescent hyphae creep across the earth, sprouting translucent chalices that exhale drifting medusa spores.',
+      type:'growth',role:'ambient',archetype:'ground-decal',element:'Nature',scale:'medium',playback:'loop',duration:6.4,
+      params:{
+        radius:num(2.1,0.4,5.5,'Mycelium Span','Radial reach of glowing root hyphae across the ground in metres.'),
+        capCount:int(9,3,20,'Biolum Chalices','Number of translucent chalice fruiting bodies sprouting along root nodes.'),
+        sporeCount:int(36,8,96,'Medusa Spores','Floating jellyfish-like bioluminescent spores drifting upward.'),
+        pulseRate:num(1.25,0.3,3.5,'Breath Tempo','Bioluminescent heartbeat wave frequency across hyphae and chalices.'),
+        clearCenter:num(0.0,0.0,1.5,'Inner Clearing','Clear central radius so hero props or flowers stand unobstructed.'),
+        intensity:num(1.65,0.3,4.0,'Intensity','Turquoise-emerald and warm nectar bioluminescence.')
+      },
+      anchors:{origin:[0,0,0],canopy:[0,1.35,0]},
+      events:[{at:0.45,type:'wave',power:0.45,span:0.45}],
+      actions:['start','stop','fade'],
+      budgets:stdBudgets(6,4800,116)
+    },
+    {
+      id:'blk-ferro-crucible',
+      name:'Ferrofluid Crucible',
+      description:'A levitating obsidian liquid-metal sphere bristles with magnetic spikes over molten valleys before hurling slag and ricocheting forge sparks.',
+      type:'explosion',role:'attack',archetype:'burst-explosion',element:'Fire',scale:'epic',playback:'once',duration:3.6,
+      params:{
+        coreRadius:num(0.82,0.25,2.5,'Crucible Radius','Base radius of the levitating liquid-metal core in metres.'),
+        spikeGain:num(0.72,0.15,1.6,'Magnetic Spikes','Amplitude of Rosensweig ferrofluid spikes pulled along field lines.'),
+        spikeFreq:num(6.0,3.0,12.0,'Harmonic Lobes','Spatial frequency of magnetic spike tessellation across the sphere.'),
+        eruptAt:num(0.56,0.25,0.82,'Slag Eruption','Normalized timestamp when hardened iron spikes detach and bombard the ground.'),
+        sparkCount:int(72,16,180,'Forge Sparks','Ballistic anvil sparks ricocheting across the floor.'),
+        intensity:num(2.0,0.4,5.0,'Intensity','Incandescent valley magma and forge-spark brightness.')
+      },
+      anchors:{origin:[0,1.45,0],impact:[0,0.05,0]},
+      events:[{at:0.56,type:'blast',power:1.1,span:0.32}],
+      actions:['start','stop','fade','impact'],
+      budgets:stdBudgets(6,6200,204)
+    },
+  {
+    id:'blk-angelic-strike',
+    name:'Angelic Strike',
+    description:'A winged warrior rises over a target, dives and lands a radiant sword strike.',
+    type:'slash',role:'attack',archetype:'slash-blade',element:'Light',scale:'epic',playback:'once',duration:strike.duration,
+    params:{
+      power:en('ultimate',['quick','normal','heavy','ultimate'],'Power','Choose the combat choreography and impact strength.'),
+      wingMotion:en('falcon',['falcon','flutter','butterfly'],'Wing Motion','Choose a falcon dive, repeated wing beats or butterfly motion.'),
+      wingSpan:num(1,.65,1.35,'Wingspan','Scale the feathered wings around the shoulder sockets.'),
+      wingPitch:int(29,0,60,'Forward tilt °','Rotate the wing bases forward in flight.'),
+      wings:bool(true,'Wings','Show the animated wings.'),
+      halos:bool(true,'Target halos','Build four rotating rings above the impact point.'),
+      mist:bool(true,'Reactive mist','Use the Combat ground mist simulation.'),
+      ...Object.fromEntries(Object.entries(mistControls).map(([key,{min,max,label}])=>
+        [key,int(100,min,max,'Mist · '+label,'Combat mist setting in percent.')])),
+      impactFx:bool(true,'Impact FX','Show the landing flash, shock and debris.'),
+      hostVisible:bool(true,'Show hero','Display the attacking warrior.'),
+      bodyScale:num(1,.75,1.25,'Body Scale','Scale the combatants about their feet.'),
+      sceneScale:num(1,.25,2.5,'Scene Scale','Scale the entire duel and its camera together.')
+    },
+    anchors:{origin:[0,0,0]},
+    events:[{at:strike.beats.find(b=>b.id==='impact').at,type:'impact',power:1,span:.16}],
+    actions:['start','stop','fade'],
+    budgets:stdBudgets(240,110000,3000)
   }
-]
+  ]
 
 function freezeBlock(b){
 

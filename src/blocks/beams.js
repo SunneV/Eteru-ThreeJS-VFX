@@ -97,13 +97,15 @@ defineBlock({
       uSoot:{value:params.sootSheath},
       uCoreGlow:{value:params.coreGlow??1.4}
     }
-    uniforms.uIntensity.value=params.intensity
+    // A close, curved pass can put several sections on the same pixels.
+    // Leave room for the helices and the warm edge of the outer sheath.
+    uniforms.uIntensity.value=params.intensity*(ctx.pathMotion ? .42 : 1)
 
     const holder=new T.Group()
     tracker.add(holder)
 
     // Unit cylinder along +Z [0..1]
-    const coreGeo=new T.CylinderGeometry(1,1,1,segs,1,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
+    const coreGeo=new T.CylinderGeometry(1,1,1,segs,ctx.bendPath?64:1,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
     const coreMat=makeBlockMaterial(ctx,{
       uniforms,
       side:T.FrontSide,
@@ -116,6 +118,7 @@ defineBlock({
           float charge = smoothstep(0.0, 0.14, uPhase);
           float pulse = 1.0 + 0.08 * sin(uv.y * 18.0 - uPhase * 32.0);
           float rad = uRadius * 0.42 * charge * pulse * (1.0 - smoothstep(0.84, 1.0, uPhase));
+          ${ctx.pathMotion?'rad *= 0.46 + 0.36 * position.z;':''}
           float reach = uLength * smoothstep(0.08, 0.24, uPhase);
           vec3 p = vec3(position.x * rad, position.y * rad, position.z * reach);
           vNorm = normalize(normalMatrix * normal);
@@ -144,7 +147,7 @@ defineBlock({
     })
     tracker.mesh('beam-core',coreGeo,coreMat,4,holder)
 
-    const sheathGeo=new T.CylinderGeometry(1,1,1,segs,12,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
+    const sheathGeo=new T.CylinderGeometry(1,1,1,segs,ctx.bendPath?64:12,true).rotateX(Math.PI*0.5).translate(0,0,0.5)
     const sheathMat=makeBlockMaterial(ctx,{
       uniforms,
       side:T.FrontSide,
@@ -157,6 +160,7 @@ defineBlock({
           float fire = smoothstep(0.08, 0.22, uPhase) * (1.0 - smoothstep(0.8, 1.0, uPhase));
           float swell = 1.0 + 0.16 * sin(uv.y * 16.0 - uTime * 14.0);
           float rad = uRadius * 1.18 * swell * fire;
+          ${ctx.pathMotion?'rad *= 0.54 + 0.32 * position.z;':''}
           vec3 p = vec3(position.x * rad, position.y * rad, position.z * uLength * smoothstep(0.08, 0.24, uPhase));
           vNorm = normalize(normalMatrix * normal);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -180,6 +184,7 @@ defineBlock({
           col += uHigh * shockRing * 0.65;
           col = mix(col, uMid * (0.68-0.42*rim), uSoot);
           float fade = mix(1.,0.16,uDashed)*dashMask(uTime,vUv.y);
+          ${ctx.pathMotion?'col = mix(uShadow, uMid, 0.4 + 0.48 * n) + uHigh * shockRing * 0.12; fade *= 0.57;':''}
           gl_FragColor = vec4(col * uIntensity, sat(band * (0.45 + 0.55 * rim + 0.35 * shockRing) * uEnv)*fade);
         }
       `
@@ -189,17 +194,22 @@ defineBlock({
 
     const hCount=Math.max(0,Math.min(4,Math.round(params.helixCount*(1-params.dashed)*(ctx.lod>=3?0.5:1))))
     if(hCount>0){
-      const hSteps=Math.max(24,Math.round(64*ctx.lodFactor))
+      const hSteps=Math.max(24,Math.round((ctx.bendPath?128:64)*ctx.lodFactor))
+      // Build the tube at its real length before normalizing the shader's
+      // Z coordinate. Otherwise its cross-section stretches into a ribbon.
+      const helixLength=ctx.pathMotion?params.length:1
       for(let h=0;h<hCount;h++){
         const baseA=(h/hCount)*Math.PI*2
         const pts=[]
         for(let i=0;i<=hSteps;i++){
           const f=i/hSteps
           const a=baseA+f*Math.PI*6
-          pts.push(new T.Vector3(Math.cos(a)*params.radius*1.4,Math.sin(a)*params.radius*1.4,f))
+          const r=params.radius*(ctx.pathMotion?1.12:1.4)
+          pts.push(new T.Vector3(Math.cos(a)*r,Math.sin(a)*r,f*helixLength))
         }
         const curve=new T.CatmullRomCurve3(pts)
         const tg=new T.TubeGeometry(curve,hSteps,params.radius*0.11,Math.max(4,Math.round(6*ctx.lodFactor)),false)
+        if(ctx.pathMotion)tg.scale(1,1,1/helixLength)
         tracker.trackGeo(tg)
         const hMat=makeBlockMaterial(ctx,{
           uniforms,
@@ -317,10 +327,22 @@ defineBlock({
       update(t,extra={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
-        uniforms.uCoreGlow.value=params.coreGlow??1.4
+        uniforms.uCoreGlow.value=(params.coreGlow??1.4)*(ctx.pathMotion ? .5 : 1)
         const tRef=extra.tScene??st.t
         const fPt=resolvePoint(ctx,params.from,tRef,null)
         const tPt=resolvePoint(ctx,params.to,tRef,null)
+        if(ctx.pathMotion&&!fPt&&!tPt){
+          // In a moving layer the emitter tip is the pivot. World-space
+          // socket resolution would undo the parent path transform.
+          const reach=params.length*smoothstep(.08,.24,st.p)
+          holder.position.set(0,0,-reach)
+          holder.quaternion.identity()
+          uniforms.uLength.value=params.length
+          reflected.visible=false
+          ctx.group.getWorldPosition(vToWorld)
+          ctx.emitLight({color:lightHex,position:vToWorld.toArray(),intensity:st.env*params.radius*4,distance:5})
+          return
+        }
         if(fPt&&tPt){
           vFromWorld.set(fPt[0],fPt[1],fPt[2])
           vToWorld.set(tPt[0],tPt[1],tPt[2])

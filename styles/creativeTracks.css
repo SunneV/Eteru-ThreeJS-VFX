@@ -1,0 +1,146 @@
+/* Track headers and clips use the same row geometry, including the beat ruler. */
+#nleHost .nleGrid{
+  --row:28px;--ruler:25px;--head:clamp(170px,20vw,250px);
+  --panel:color-mix(in srgb,var(--paper) 94%,var(--ink));
+  --guide:color-mix(in srgb,var(--ink) 9%,transparent);
+  grid-template-columns:var(--head) minmax(0,1fr);
+  min-height:0;position:relative;font-variant-numeric:tabular-nums
+}
+#nleHost .nleGrid.layerTracks{--head:clamp(236px,22vw,324px)}
+#nleHost .nleGrid.hasBeats{--ruler:41px}
+#nleHost :is(.nleHeaders,.nleTrackCanvas){
+  grid-template-rows:var(--ruler);grid-auto-rows:var(--row);gap:2px;min-width:0;
+  align-content:start;scroll-padding-top:var(--ruler)
+}
+#nleHost :is(.nleHeaders,.nleTrackScroll){
+  min-height:0;overscroll-behavior:contain;scrollbar-color:var(--bar-line) transparent;
+  scrollbar-width:thin;overflow-anchor:none
+}
+#nleHost .nleHeaders{overflow-x:hidden;padding-right:4px;scrollbar-width:none}
+#nleHost .nleTrackScroll{padding:0 6px;scroll-padding-top:var(--ruler)}
+#nleHost .nleTrackCanvas{
+  min-height:100%;background:repeating-linear-gradient(90deg,var(--guide) 0 1px,transparent 1px var(--tick))
+}
+#nleHost :is(.nleRulerHead,.nleRuler){
+  position:sticky;top:0;z-index:5;height:var(--ruler);background:var(--panel);
+  border-bottom:1px solid var(--bar-line);color:var(--tint)
+}
+#nleHost .nleRulerHead{padding:0 5px;text-transform:uppercase;letter-spacing:.065em;gap:4px}
+#nleHost .nleRulerHead b{font-size:.72rem;color:var(--ink);margin-left:3px}
+#nleHost .nleRuler{
+  touch-action:none;container-type:inline-size;
+  background:repeating-linear-gradient(90deg,var(--bar-line) 0 1px,transparent 1px calc(var(--tick)/5))
+    left bottom/100% 5px no-repeat,var(--panel)
+}
+#nleHost .nleTicks span{top:auto;bottom:5px;font-size:.64rem;transform:none;padding-left:3px;pointer-events:none}
+#nleHost .nleBeatPin{
+  padding:0 5px;max-width:108px;gap:4px;touch-action:none;transform:none;
+  translate:clamp(calc(0px - var(--pin-x)),-50%,calc(100cqw - var(--pin-x) - 100%)) 0;
+  color:var(--beat-col);height:17px
+}
+#nleHost .nleBeatPin b{overflow:hidden;text-overflow:ellipsis}
+#nleHost .nleBeatGuide{top:var(--ruler);border-color:var(--beat-col)}
+#nleHost .nlePlayhead{z-index:6;box-shadow:0 0 6px #0006}
+#nleHost .nlePlayhead::before{
+  content:'';position:absolute;top:0;left:-4px;width:10px;height:12px;background:inherit;
+  clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)
+}
+#nleHost :is(.nleHeadRow,.nleLaneRow){
+  position:relative;height:var(--row);border-radius:4px;
+  background:color-mix(in srgb,var(--ink) 4%,transparent)
+}
+#nleHost :is(.nleHeadRow,.nleLaneRow).selected{
+  background:color-mix(in srgb,var(--track-color) 16%,transparent)
+}
+#nleHost .nleHeadRow.selected{box-shadow:inset 3px 0 var(--track-color)}
+#nleHost .nleHeadRow{padding-inline:6px 3px;gap:5px}
+#nleHost .nleCatDot{background:var(--track-color)}
+#nleHost .nleRowSelect{
+  display:block;flex:1;min-width:0;text-align:left;color:inherit;
+  font-size:.72rem;line-height:1.45;justify-content:start;height:100%
+}
+#nleHost .nleHeadRow.selected .nleRowSelect{font-weight:900}
+#nleHost .nleGrip{
+  width:13px;height:21px;touch-action:none;cursor:grab;
+  background:radial-gradient(circle,var(--tint) 1px,transparent 1.4px) center/5px 5px;
+  border:solid transparent;border-width:3px 2px;background-clip:padding-box
+}
+#nleHost .nleGrip:hover{filter:brightness(1.4)}
+#nleHost .nleMS{gap:2px}
+#nleHost .nleMS .ico{pointer-events:none;width:14px;height:14px}
+#nleHost .nleMS button:has(.ico){display:grid;place-items:center;padding:0}
+#nleHost .nleLaneRow[data-row-id^="cue:"] .nleClip{min-width:14px}
+#nleHost .nleTiny{
+  height:20px;min-height:20px;width:20px;min-width:20px;padding:0;
+  font-size:.67rem;font-weight:840;line-height:1;border:1px solid var(--linework);
+  color:var(--tint);background:var(--track-bg);border-radius:4px
+}
+#nleHost .nleTiny:is(:hover:enabled,.on){background:var(--accent);border-color:var(--accent);color:var(--paper)}
+#nleHost .nleTiny:is([data-nle^="del:"],[data-nle^="dup:"]){font-size:.85rem}
+#nleHost .nleTiny[data-nle^="del:"]:hover:enabled{background:#bd4434;color:white;border-color:#df715d}
+#nleHost .nleAddBtn{white-space:nowrap;letter-spacing:0;text-transform:none}
+
+#nleHost .nleClip{
+  min-width:3px;justify-content:start;top:1px;bottom:1px;padding:0 6px;
+  border-radius:4px;overflow:hidden;font-size:.705rem;line-height:1.15;isolation:isolate;
+  border-color:color-mix(in srgb,var(--track-color) 52%,transparent);
+  background-color:color-mix(in srgb,var(--track-color) 23%,transparent);
+  container-type:inline-size;white-space:nowrap
+}
+#nleHost .nleClip span{min-width:0;pointer-events:none;position:relative}
+#nleHost .nleClip.editable{
+  padding:0;touch-action:none;cursor:grab;
+  background-image:linear-gradient(90deg,#090f19a8,transparent var(--fade-in)),
+    linear-gradient(270deg,#090f19a8,transparent var(--fade-out))
+}
+#nleHost .nleClip.editable span{margin-inline:14px}
+#nleHost .nleLaneRow.selected{opacity:1}
+#nleHost .nleLaneRow.selected .nleClip{
+  background-color:color-mix(in srgb,var(--track-color) 38%,transparent);
+  border-color:var(--track-color);box-shadow:inset 0 0 0 1px var(--track-color)
+}
+#nleHost .nleLaneRow.muted .nleClip{background-image:repeating-linear-gradient(-45deg,transparent 0 5px,var(--guide) 5px 7px)}
+#nleHost button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#nleHost :is(.nleClip,.nleGrip,.nleBeatPin):active{transform:none}
+#nleHost .nleTrim{width:8px;touch-action:none;border-width:3px;border-color:var(--track-color)}
+#nleHost .nleTrim:hover{background:var(--track-color)}
+#nleHost .nleFadeHandle{
+  width:10px;height:9px;opacity:.5;border-radius:1px;
+  background:var(--ink);touch-action:none;clip-path:polygon(0 0,100% 0,0 100%)
+}
+#nleHost .nleFadeR{scale:-1 1}
+#nleHost .nleClip:hover .nleFadeHandle,#nleHost .selected .nleFadeHandle{opacity:1}
+#nleHost .nleFadeHandle:hover{background:var(--accent)}
+#nleHost .nleDiamond{top:auto;bottom:2px;width:8px;height:8px}
+@container(max-width:44px){
+  #nleHost .nleClip .nleFadeHandle,#nleHost .nleClip span{display:none}
+  #nleHost .nleClip .nleTrim{width:25%;border-width:1px}
+}
+
+#nleHost :is(.nleHeadRow,.nleLaneRow):is(.insertBefore,.insertAfter)::after{
+  content:'';position:absolute;inset-inline:0;top:-2px;height:3px;z-index:7;
+  background:var(--accent);pointer-events:none
+}
+#nleHost :is(.nleHeadRow,.nleLaneRow).insertAfter::after{top:auto;bottom:-2px}
+#nleHost.receiving .nleTrackCanvas::after{
+  content:'';position:absolute;top:0;bottom:0;left:var(--drop);width:2px;
+  background:var(--c-shot);pointer-events:none;z-index:8
+}
+#nleHost.dragging{cursor:grabbing}
+#nleHost .copyGhost{opacity:.74;pointer-events:none;border-style:dashed}
+#nleHost .nleFeedback{
+  position:absolute;right:9px;top:2px;z-index:9;padding:3px 9px;border-radius:5px;
+  font-size:.72rem;background:var(--forest);color:var(--paper);pointer-events:none;
+  max-width:80%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+}
+@media(max-width:730px){
+  #nleHost .nleGrid{--head:132px}
+  #nleHost .nleGrid.layerTracks{--head:150px;--row:45px}
+  #nleHost .layerTracks .nleHeadRow{flex-wrap:wrap;row-gap:0}
+  #nleHost .layerTracks .nleMS{width:100%;justify-content:end;gap:4px}
+  #nleHost .layerTracks .nleRowSelect{height:20px}
+  #nleHost .nleTicks span{font-size:.59rem}
+  #nleHost .nleClip span{font-size:.65rem}
+  #nleHost .nleBeatPin b{display:none}
+  #nleHost .nleRulerHead{font-size:.57rem;letter-spacing:0}
+}

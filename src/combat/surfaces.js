@@ -128,15 +128,24 @@ const sealFragment=`
     gl_FragColor=vec4(col,clamp(light+flare,0.,1.)*gain);
   }`
 
-export function seal(group,colors,style=0){
+export function seal(group,colors,style=0,part){
   const mat=surface(colors,sealFragment,style)
   const mesh=new T.Mesh(new T.PlaneGeometry(2,2),mat)
+  if(part)mesh.userData.renderPart=part
   mesh.visible=false
   mesh.renderOrder=4
   group.add(mesh)
   return (center,normal,radius,alpha,t,width=1)=>{
     mesh.visible=alpha>.001&&radius>.001
-    if(!mesh.visible)return
+    if(!mesh.visible){
+      if(mat.uniforms.gain.value!==0){
+        mesh.position.set(0,0,0)
+        mesh.scale.setScalar(1)
+        mesh.quaternion.identity()
+        mat.uniforms.gain.value=mat.uniforms.stamp.value=0
+      }
+      return
+    }
     mesh.position.copy(center)
     mesh.scale.set(radius*width,radius,1)
     mesh.quaternion.setFromUnitVectors(front,normal)

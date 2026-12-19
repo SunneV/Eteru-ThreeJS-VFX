@@ -164,6 +164,49 @@ const PACK_STAGES={
       description:'Swirling rising cinders drifting with ambient wind.',
       params:{count:88,riseSpeed:2.4,radius:1.5,height:3.8,swirl:1.6,intensity:1.6}}
   ],
+  atelier:e=>{
+    if(e.variant===0)return [
+      {partId:'stage:loom',label:'Hyperboloid Seam Corset',role:'Core',blockId:'blk-aether-loom',timing:[0.0,1.0],
+        description:'Six luminous needles stitch taut standing-wave threads before cinching shut.',
+        params:{stitchCount:8,radius:1.55,harmonics:3,snapAt:0.74,intensity:1.95}},
+      {partId:'stage:spindles',label:'Spindle Filigree Seals',role:'Seal',blockId:'blk-runic-ring',timing:[0.04,0.86],
+        description:'Dual counter-rotating tailor hoops anchoring the thread tension.',
+        params:{radius:1.72,stackCount:2,stackSpacing:2.12,spinSpeed:0.85,glyphDensity:18,intensity:0.82}},
+      {partId:'stage:snap',label:'Seam Rupture Sparks',role:'Sparks',blockId:'blk-spark-burst',timing:[0.72,1.0],
+        description:'Golden thread splinters bursting outward at the seam snap.',
+        params:{count:48,speed:5.8,spread:1.45,sparkSize:0.16,intensity:1.75}}
+    ]
+    if(e.variant===1)return [
+      {partId:'stage:astrolabe',label:'Gimbal Armillary & Time Shards',role:'Core',blockId:'blk-chrono-astrolabe',timing:[0.0,1.0],
+        description:'Tri-axial rings freeze prismatic glass mid-burst, then rewind time into the core.',
+        params:{radius:1.95,shardCount:64,freezeAt:0.26,rewindAt:0.70,dispersion:1.25,intensity:1.85}},
+      {partId:'stage:orbit',label:'Celestial Orbit Helix',role:'Trail',blockId:'blk-orbital-helix',timing:[0.0,0.95],
+        description:'Twin counter-rotating starlight helices enveloping the clockwork sphere.',
+        params:{radius:1.55,height:2.4,turns:1.4,sparkCount:48,intensity:0.72}},
+      {partId:'stage:implosion',label:'Temporal Rewind Ring',role:'Wave',blockId:'blk-shockwave-ring',timing:[0.88,1.0],
+        description:'Supersonic refraction torus released when rewound shards collapse.',
+        params:{maxRadius:3.1,tubeRadius:0.045,tiltX:78,tiltZ:-14,intensity:1.45}}
+    ]
+    if(e.variant===2)return [
+      {partId:'stage:mycelium',label:'Bioluminescent Hyphae & Spores',role:'Core',blockId:'blk-mycelium-bloom',timing:[0.0,1.0],
+        description:'Creeping dendritic root network, breathing chalices, and medusa spores.',
+        params:{radius:2.15,capCount:11,sporeCount:44,pulseRate:1.25,intensity:1.75}},
+      {partId:'stage:moonbeam',label:'Nocturne Moonbeam Shaft',role:'Light',blockId:'blk-dust-shaft',timing:[0.0,1.0],
+        description:'Slanted forest canopy light cone illuminating drifting spores.',
+        params:{radius:1.85,height:3.6,slant:16,moteCount:32,intensity:0.68}}
+    ]
+    return [
+      {partId:'stage:crucible',label:'Magnetic Ferrofluid Core',role:'Core',blockId:'blk-ferro-crucible',timing:[0.0,1.0],
+        description:'Levitating obsidian liquid-metal sphere bristling with spikes over molten fissures.',
+        params:{coreRadius:0.84,spikeGain:0.74,spikeFreq:6.0,eruptAt:0.56,sparkCount:84,intensity:2.05}},
+      {partId:'stage:fissures',label:'Molten Anvil Fissures',role:'Impact',blockId:'blk-ground-crack',timing:[0.54,1.0],
+        description:'Incandescent slag fractures etched into the floor under bombardment.',
+        params:{radius:2.55,branches:7,crackWidth:0.13,glowHeat:1.65}},
+      {partId:'stage:blastwave',label:'Forge Pressure Crest',role:'Wave',blockId:'blk-ground-wave',timing:[0.55,0.96],
+        description:'Radial heat shockwave sweeping outward across the anvil floor.',
+        params:{maxRadius:3.2,bandWidth:0.42,height:0.32,lobes:6,intensity:1.35}}
+    ]
+  },
   volley:e=>[
     {partId:'stage:seals',label:'Launcher Rune Array',role:'Seal',blockId:'blk-runic-ring',timing:[0.0,0.35],
       description:'Spatial weapon seals conjuring projectile salves.',

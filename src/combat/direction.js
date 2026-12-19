@@ -42,5 +42,16 @@ export function directCombat(t,b,e,cast,framing,aspect,wide){
   const p=e.landing
   const impulse=age<0?0:Math.exp(-age*5.15)*Math.sin(age*68)
   const aim=[p.x,1.38+Math.max(0,p.y*.79)*(1-after)+Math.max(0,-age)*11.3,p.z]
-  return pose(aim,[-7.6+after*3.1,2.1+after*4.8+.28*impulse,12.2+after*3.1+Math.max(0,-age)*18],45+after*3,1.15*impulse)
+  const shot=pose(aim,[-7.6+after*3.1,2.1+after*4.8+.28*impulse,12.2+after*3.1+Math.max(0,-age)*18],45+after*3,1.15*impulse)
+  if(framing.tracks){
+    // Fit the incoming body and the foot of the shield above the editor.
+    const top=Math.max(5,meteorPoint(e,t,new T.Vector3()).y+1.35*meteorRadius(e))
+    const center=top*.5-.4
+    const delta=new T.Vector3().fromArray(shot.eye).sub(new T.Vector3().fromArray(aim))
+    const distance=(top-center+1.3)/(Math.tan(shot.fov*Math.PI/360)*framing.height)+2
+    if(delta.length()<distance)delta.setLength(distance)
+    aim[1]=center*(1-after)+aim[1]*after
+    shot.eye=delta.add(new T.Vector3().fromArray(aim)).toArray()
+  }
+  return shot
 }

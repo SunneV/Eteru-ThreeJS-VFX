@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
+import {finishEntry,historyEntry,thumbnail} from './liveReview.mjs'
 
 // stdout carries the protocol; route stray logs of imported modules to stderr.
 console.log=console.info=console.debug=console.error
@@ -18,37 +19,36 @@ const [{openWorkspace},{tools,createHandlers},{createRenderer}]=await Promise.al
 export const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 const maxMessage=8<<20
 const log=(...a)=>process.stderr.write('[eteru-vfx] '+a.join(' ')+'\n')
-const workspace=await openWorkspace(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'))
+const workspace=await openWorkspace(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'),{publishSaves:false})
 let renderer
 const handlers=createHandlers({
   workspace,
   renderer:()=>renderer??=createRenderer({root,profiles:process.env.VFX_BROWSER_PROFILES||path.join(workspace.root,'.profiles'),log}),
   template:async kinds=>(await import('../scripts/assets.mjs')).makeTemplate(kinds)
 })
-const instructions='Eteru-ThreeJS-VFX: 4812 procedural Three.js VFX presets as eteru-vfx/1 documents (effect, composition, scene). '+
-  'Typical flow: vfx_search → vfx_get → vfx_edit (merge patch, e.g. palette) → vfx_compose (stack mod layers or mix components) → vfx_preview → vfx_export (threejs-module, json-project, bevy, bevy-018, godot, unity, unreal, gif, png …). '+
+const instructions='Eteru-ThreeJS-VFX: procedural Three.js VFX presets as eteru-vfx/1 documents (effect, composition, scene). '+
+  'Call vfx_editor first for a shared project. Edit editor:active at its revision with vfx_edit or vfx_gizmo. Auto apply is controlled by the tab. Read back the applied revision. Keep My FX private unless separately shared. '+
+  'Stage the requested action first. Use native actors, animated sockets and a single contact clock. Preserve the silhouette and read the action from multiple views. Give materials volume through depth, occlusion, parallax and secondary motion. Avoid using glow to substitute for geometry. '+
+  'Use vfx_director for compatible actions, vfx_variants and vfx_compare for alternatives. Prefer instancing, bounded coverage and lower detail for distant effects. Before delivery run vfx_validate and vfx_review with final:true and purpose. Inspect the returned frames, resolve clipping and cost regressions, and rerun. State measured budgets or missing evidence. Never infer GPU speed or native engine equivalence from a thumbnail. '+
   'vfx_schema explains documents, settings and the params of every renderer kind. Drafts and exports are written to the workspace '+workspace.root+'.'
 
 const error=(id,code,message,data)=>({jsonrpc:'2.0',id,error:{code,message,...(data?{data}:{})}})
 const result=(id,value)=>({jsonrpc:'2.0',id,result:value})
-const cookTools=new Set(['vfx_compose','vfx_edit','vfx_preview','vfx_export','vfx_storyboard_render','vfx_validate'])
+const publish=entry=>workspace.setLiveStatus(entry).catch(error=>log('Live update failed:',error.message))
 async function call(name,args){
   const handler=Object.hasOwn(handlers,name)&&handlers[name]
   if(!handler)return null
-  const emit=cookTools.has(name)
-  if(emit)await workspace.setLiveStatus?.({state:'cooking',tool:name,label:'AI Cooking… · '+name,name:args?.name||args?.ref||''}).catch(()=>{})
+  const entry=historyEntry(name,args)
+  await publish(entry)
   try{
     const out=await handler(args??{})
-    if(emit){
-      const cur=workspace.getLiveStatus?.()
-      if(cur?.state==='cooking'){
-        await workspace.setLiveStatus?.({state:'ready',tool:name,label:'Done · '+name,ref:cur.ref,level:cur.level,name:cur.name,doc:cur.doc}).catch(()=>{})
-      }
-    }
+    const done=finishEntry(entry,out.data,out.changes,out.liveDoc)
+    done.thumbnail=await thumbnail(out.images?.[0]).catch(()=>undefined)
+    await publish(done)
     const content=[...(out.images??[]).map(i=>({type:'image',...i})),{type:'text',text:out.text}]
     return {content,...(out.data!==undefined?{structuredContent:out.data}:{}),isError:false}
   }catch(failure){
-    if(emit)await workspace.setLiveStatus?.({state:'error',tool:name,label:failure.message}).catch(()=>{})
+    await publish({...entry,state:'error',label:failure.message.slice(0,200)})
     const errors=failure.errors?.slice(0,20)
     return {content:[{type:'text',text:'Error: '+failure.message+(errors?'\n'+errors.map(e=>e.path+' '+e.message).join('\n'):'')}],isError:true}
   }

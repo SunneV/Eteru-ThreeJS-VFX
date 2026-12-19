@@ -334,7 +334,8 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const part=sectionOf(e)
     const parent=part?.title??e.influence??t.collection
     const partPill='<span class="partPill" data-expand-graph="'+e.id+'" title="Expand '+bd.components.length+' sub-effects in Component Graph">'+icon('layers')+(many?cluster.length+' variants · ':'')+bd.components.length+' layers</span>'
-    const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+partPill+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'
+    const creativePill='<span class="creativePill" data-open-creative="'+e.id+'" title="Open #'+e.id+' in Creative Studio">'+icon('wand')+'Creative</span>'
+    const meta='<span class="entryKicker">#'+e.id+'<span>· '+esc(parent)+'</span>'+partPill+creativePill+stamp+(fav.has(e.id)?icon('star',true):'')+'</span>'
     const hues='<span class="hues">'+e.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'
     const tags=contextTags(e)
     const tool=tags.weapon!=='none'?EQUIPMENT_LABELS[tags.weapon]:null
@@ -417,6 +418,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
                 '<span class="hues">'+v.colors.map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'+
               '</button>'+
               btn('id:'+v.id,icon('play'),'Play #'+v.id+' in 3D','flat graphVarPlay','aria-label="Play #'+v.id+' in 3D"')+
+              btn('openCreative:'+v.id,icon('wand'),'Open #'+v.id+' in Creative Studio','flat graphVarCreative','aria-label="Open #'+v.id+' in Creative Studio"')+
             '</div>'
           }).join('')+(fam.variants.length>limit?btn('libMore:'+esc(fam.key),icon('plus')+'More variants ('+(fam.variants.length-limit)+')','Load more variants','seg graphTruncNote'):'')+'</div>':'')+
         '</div>'
@@ -435,6 +437,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
           '<button type="button" class="graphNodePreview" data-act="id:'+activePreset.id+'" title="Play '+esc(activeBd.title)+' in 3D" data-rep-id="'+activePreset.id+'">'+
             thumbnail(activePreset)+'<span>'+icon('play')+'Play #'+activePreset.id+'</span>'+
           '</button>'+
+          btn('openCreative:'+activePreset.id,icon('wand')+'<span>Open in Creative</span>','Open #'+activePreset.id+' in Creative Studio','seg graphCreativeBtn')+
         '</div>'+
         (isOpen?'<div class="graphTreeBody'+(varCards?' hasVariants':'')+'">'+varCards+
           '<div class="graphBranch graphLayers">'+

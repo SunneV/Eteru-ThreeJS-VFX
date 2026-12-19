@@ -103,6 +103,15 @@ function semantics(doc,path,errors,warnings,top,hasId,refExists){
     if(mods.length>6)errors.push({path:path+'/layers',message:'at most 6 mod layers'})
     const main=doc.layers[0]?.effect?.render?.kind
     if(main&&mods.includes(main))errors.push({path:path+'/layers',message:'a mod layer repeats the main kind '+main})
+    const keys=doc.cameraTrack?.keys??[]
+    for(let i=1;i<keys.length;i++){
+      if(keys[i].at<=keys[i-1].at)errors.push({path:path+'/cameraTrack/keys/'+i+'/at',message:'camera keys must increase in time'})
+    }
+    const beatIds=new Set()
+    for(const [bi,b] of (doc.beats??[]).entries()){
+      if(beatIds.has(b.id))errors.push({path:path+'/beats/'+bi+'/id',message:'duplicate beat id "'+b.id+'"'})
+      beatIds.add(b.id)
+    }
   }
   if(doc.level==='scene'){
     const actor=s=>s.split('.')[0]

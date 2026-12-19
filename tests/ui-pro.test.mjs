@@ -10,7 +10,8 @@ import {SCENES} from '../src/catalog/scenes.js'
 import {buildTrackRows} from '../src/ui/sequencer.js'
 import {createCookingVfx} from '../src/engine/cookingVfx.js'
 import {checkSeekDeterminism,createDebugGizmos} from '../src/engine/debugGizmos.js'
-import {createLiveBridge,decodeDocHash,encodeDocHash,parseLiveEvent,resolveLiveEndpoints} from '../src/ui/liveBridge.js'
+import {createLiveBridge,decodeDocHash,encodeDocHash,localLiveHost,parseLiveEvent,resolveLiveEndpoints} from '../src/ui/liveBridge.js'
+import {clientSetup} from '../src/ui/liveSetup.js'
 import {openWorkspace} from '../mcp/workspace.mjs'
 import {createHandlers,tools} from '../mcp/tools.mjs'
 import {rm} from 'node:fs/promises'
@@ -176,8 +177,7 @@ test('liveBridge parses SSE events, round-trips #doc= hashes, and drives cooking
   bridge.handlePayload(JSON.stringify({state:'ready',doc:comp,updatedAt:555}))
   assert.equal(bridge.state,'ready')
   assert.equal(vfx.state,'revealing')
-  assert.equal(opened.length,1)
-  assert.equal(opened[0].name,'Fireball')
+  assert.equal(opened.length,0,'A live notification must never apply a document without review')
   bridge.dispose()
   vfx.dispose()
 })
@@ -204,7 +204,7 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
       })
     })
     const cap=await handlers.vfx_capabilities()
-    assert.equal(cap.data.counts.blocks,41)
+    assert.equal(cap.data.counts.blocks,46)
     assert.equal(cap.data.counts.actorSockets,16)
     for(const socket of ['advance_guard','gravity_focus','vortex_guard'])assert.ok(cap.data.actorSockets.includes(socket))
     assert.equal(cap.data.counts.weapons,15)
@@ -231,7 +231,18 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
   }
 })
 
-test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Cooking integrate cleanly in browser DOM',async()=>{
+test('Live requires a loopback origin with the editor server marker and refuses remote relays',()=>{
+  const {document}=parseHTML('<html><head><meta name="eteru-live" content="local"></head></html>')
+  for(const name of ['localhost','127.0.0.1','[::1]'])assert.equal(localLiveHost(new URL('http://'+name+':8179/'),document),true)
+  for(const href of ['file:///app.html','https://example.com/?live=1','https://localhost.example.com/'])assert.equal(localLiveHost(new URL(href),document),false)
+  assert.equal(localLiveHost(new URL('http://localhost/'),parseHTML('<html></html>').document),false)
+  assert.equal(resolveLiveEndpoints('?live=1&relay=https://example.com/stream').autoConnect,false)
+  const config={mcpServers:{'eteru-vfx':{command:'node',args:['D:/Project VFX/mcp/server.mjs'],env:{VFX_WORKSPACE:'D:/Project VFX/.vfx-workspace'}}}}
+  assert.deepEqual(JSON.parse(clientSetup(config,'json')),config)
+  assert.match(clientSetup(config,'toml'),/\[mcp_servers.eteru-vfx.env\]/)
+})
+
+test('Studio Pro toolbar, Node Graph, NLE Sequencer and Debug drawer work without a Live server',async()=>{
   const {window,document}=parseHTML(readSync(path.join(root,'index.html'),'utf8'))
   window.HTMLInputElement.prototype.select=function(){}
   window.devicePixelRatio=1
@@ -326,14 +337,5 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Co
   assert.match(get('.dbgSeekResult b').textContent,/PASS/)
   click('[data-dbg="close"]')
 
-  // Live Sync + Test AI Cooking simulation
-  click('[data-act="liveToggle"]')
-  assert.equal(get('#livePill').hidden,false)
-  click('[data-live="togglePop"]')
-  assert.equal(get('#livePopover').hidden,false)
-  click('[data-live="simulate"]')
-  assert.equal(get('#livePill').dataset.state,'cooking')
-  assert.equal(get('#livePill .liveTitle').textContent,'AI Cooking...')
-  click('[data-act="liveToggle"]')
-  assert.equal(get('#livePill').hidden,true)
+  assert.equal(document.querySelector('#btnLive,#btnLiveHelp,#livePill,#livePopover'),null)
 })

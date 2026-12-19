@@ -9,33 +9,34 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     Object.entries(menu).map(([v,name])=>'<option value="'+v+'" '+(String(selected)===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
   const tick=(key,label,on)=>'<label class="outTick"><input type="checkbox" data-output="'+key+'" '+(on?'checked':'')+'>'+label+'</label>'
   const numbered=(list,unit)=>Object.fromEntries(list.map(n=>[n,n+' '+unit]))
-  function setup(format,s,selection,flat,capture=null){
+  function setup(format,s,selection,flat,capture=null,doc=null){
     const movie=format==='gif'
     const range=selection&&selection[1]-selection[0]>.0001?selection:null
     const length=s.duration/(s.energy*s.rate)
+    const isFight=Boolean(capture&&!doc)
     const form=movie?
       field('width','Width',numbered([384,480,640,800,960],'px'),640)+
       field('fps','Frame rate',numbered([12,15,20,24,30],'fps'),20):
-      field('target','Engine',{all:'All four engines',bevy:'Bevy 0.20 · WESL',bevy018:'Bevy 0.18 · WGSL (legacy)',godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL'},'all')+
+      field('target','Engine',{all:'All four engines (+ Atelier Bevy)',bevy:'Bevy 0.20 · WESL (+ Atelier RON/Rust)',bevy018:'Bevy 0.18 · WGSL (legacy)',godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL'},'all')+
       field('columns','Grid',Object.fromEntries([4,6,8,12,16].map(n=>[n,n+' × '+n+' · '+n*n+' frames'])),8)+
       field('size','Tile size',numbered([128,192,256,320,384,512],'px'),384)
     const rangeCaption=range?'A–B · '+timecode(length*range[0])+' – '+timecode(length*range[1]):''
     const title=movie?'Animated GIF':'Engine shaders'
     const action='Export'+(movie?' GIF':' ZIP')
-    const info=capture?'Uses the active camera. Set A and B on the timeline to save a shorter clip. Long clips use fewer frames per second.':movie?
+    const info=isFight?'Uses the active camera. Set A and B on the timeline to save a shorter clip. Long clips use fewer frames per second.':movie?
       'GIF uses up to 256 colors per frame. Transparent mode reduces soft alpha to on or off.':
-      'The shaders play a baked 2D view on a UV mesh. The ZIP includes the RGBA atlas, code, instructions and source preset. Use the Three.js module for live 3D.'
+      'The shaders play a baked 2D view on a UV mesh. The ZIP includes the RGBA atlas, code, instructions, source document and native Atelier Bevy recipes.'
     showModal('delivery',title,movie?'film':'cube',
       '<div class="outSummary">'+esc(capture?.name??('#'+s.id+' · '+names(s)[0]))+' · '+timecode(length)+'</div><div class="outGrid">'+form+
-      (capture?'':field('view','Camera',{normal:'Fixed viewpoint',current:'Current shot'},movie?'current':'normal'))+
+      (isFight?'':field('view','Camera',{normal:'Fixed viewpoint',current:'Current shot'},movie?'current':'normal'))+
       (range?field('part','Range',{all:'Full cycle',ab:rangeCaption},'ab'):'')+
       '</div><div class="outRow">'+tick('loop','Loop',movie||s.loop||!!range)+
-      (capture?'':movie?tick('alpha','Transparent',s.mood==='none'):tick('blend','Blend frames',s.style!=='toon'))+'</div>'+
+      (isFight?'':movie?tick('alpha','Transparent',s.mood==='none'):tick('blend','Blend frames',s.style!=='toon'))+'</div>'+
       '<div id="outBudget" role="status"></div><p class="hint">'+info+'</p>'+
       (flat?'<p class="hint">Export uses the simplified Canvas preview.</p>':'')+
       '<div class="outFoot">'+btn('export',icon('left')+'Back','Back to export formats','action')+
       btn('bake',icon('download')+action,action,'action green')+'</div>')
-    active={format,range,s,capture}
+    active={format,range,s,capture,doc}
     update()
   }
   function options(){
@@ -78,19 +79,21 @@ export function delivery({btn,icon,esc,showModal,dialog}){
       dialog.querySelector('progress').value=i/n
       dialog.querySelector('#outStep').textContent=i===n?'Packaging…':'Frame '+(i+1)+' / '+n
     }
-    const {capture}=active
+    const {capture,doc}=active
     let restore
     try{
-      if(capture)restore=capture.prepare?.()
+      if(doc?.resolved)stage.configureDoc(doc.resolved,config)
+      else if(capture)restore=capture.prepare?.()
       else stage.configure(config)
-      const blob=await (isGif?makeGif:makePort)(config,stage,opts,progress,control.signal)
+      const blob=await (isGif?makeGif(config,stage,opts,progress,control.signal):makePort(config,stage,opts,progress,control.signal,doc?.raw??null))
       if(!control.signal.aborted)download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+'-shaders.zip'))
       return !control.signal.aborted
     }catch(error){
       if(error.name==='AbortError')return false
       throw error
     }finally{
-      if(capture)restore?.()
+      if(doc?.resolved)stage.configureDoc(doc.resolved,s)
+      else if(capture)restore?.()
       else stage.configure(s)
       stage.invalidate();control=null
     }

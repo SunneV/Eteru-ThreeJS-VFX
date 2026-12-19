@@ -31,9 +31,11 @@ import aureole from './aureole/pack.js'
 import current,{breaker} from './current/pack.js'
 import kiln from './kiln/pack.js'
 import electric from './electric/pack.js'
+import atelier from './atelier/pack.js'
+import legends from './legends/pack.js'
 
 export const packs=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,combinations,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,
-  electric,breaker
+  electric,breaker,atelier,legends
 ]

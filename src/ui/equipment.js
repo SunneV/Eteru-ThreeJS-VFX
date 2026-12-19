@@ -1,6 +1,7 @@
 // The text beside the glyph supplies its accessible name. Each path is drawn
 // on a 24 px grid so labels, menus and the graph can share the same silhouettes.
 const outlines={
+  angelic:'M12 19 9 13Q4 14 2 4l8 4 2 5 2-5 8-4q-2 10-7 9ZM4 9l5 2M20 9l-5 2M6 14l4 2M18 14l-4 2M9 4q3-2 6 0-3 2-6 0Z',
   lightning:'M14 2 4 14h7l-2 8L20 9h-7Z',
   meteor:'M19 3 9 10a6 6 0 1 0 6 7l7-12-6 4ZM5 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM3 10l5-5M16 21l5-5',
   sword:'M8 16 19 3l2 0 0 3L10 18M5 13l6 6M8 16l-5 5M3 19l2 2',

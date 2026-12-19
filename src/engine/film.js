@@ -2,7 +2,8 @@ import {lookOf} from '../core/registry.js'
 import {inkDown,illustration} from './illustration.js'
 import {sampleTime} from './clock.js'
 import {contacts} from './events/index.js'
-import {optics} from './optics.js'
+import {optics,contactStreak} from './optics.js'
+import {particlePass} from './particleDepth.js'
 import * as T from 'three'
 
 // Light stays linear through all passes. Keep highlights above 1.0 until
@@ -15,6 +16,7 @@ export function createFilm(renderer){
   })
   const frame=target(true),levels=Array.from({length:4},()=>target())
   frame.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
+  const particles=particlePass(renderer,frame)
   const dims=new T.Vector2(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
@@ -42,7 +44,7 @@ export function createFilm(renderer){
       gl_FragColor=vec4(min(c,vec3(16.)),1.);
     }`)
   const inkReduce=pass(down.uniforms,inkDown)
-  const final=pass({image:u(frame.texture),zScene:u(frame.depthTexture),
+  const final=pass({image:u(frame.texture),zScene:u(frame.depthTexture),impactRay:u(new T.Vector3()),
     planes:u(new T.Vector3()),resolve:u(1),air:u(0),lensBlur:u(0),m1:u(levels[0].texture),m2:u(levels[1].texture),m3:u(levels[2].texture),m4:u(levels[3].texture),
     inv:u(new T.Vector2()),exposure:u(1),glare:u(.75),hot:u(0),phase:u(0),alphaMode:u(0),mode:u(0),impact:u(0),rush:u(0),fringe:u(0),softness:u(0),facets:u(0),sat:u(1),grade:u(1),vignette:u(1),outline:u(0),bands:u(5),economy:u(0),whiteout:u(0),bloomSpike:u(0),exposureBoost:u(1),impactInk:u(0),fadeBlack:u(0)},`
     uniform sampler2D image,m1,m2,m3,m4;
@@ -64,6 +66,7 @@ export function createFilm(renderer){
                    texture2D(tex,uv+vec2(-r.x,r.y)).rgb+texture2D(tex,uv+vec2(r.x,-r.y)).rgb);
     }
     ${optics}
+    ${contactStreak}
     vec3 film(vec3 c){
       c=max(vec3(0.),c*exposure);
       // A soft shoulder preserves the chroma of the hottest portions.
@@ -117,6 +120,7 @@ export function createFilm(renderer){
         light=mix(light,streaks,smoothstep(.04,.31,dot(d,d))*.61*speed);
         halo+=streaks*.046*speed;
       }
+      light=impactLens(uv,light);
       float alpha=1.;
       if(alphaMode>.5){
         float e=max(max(halo.r,halo.g),halo.b);
@@ -164,6 +168,15 @@ export function createFilm(renderer){
   const inkPass=pass(pen,illustration(true))
   const cartoon=pass(pen,illustration(false))
   const point=new T.Vector3()
+  function projectContact(s,camera,strike){
+    point.fromArray(strike).multiplyScalar((s.scale??1)*(s.size??1))
+    point.x*=s.girth??1
+    point.z*=s.girth??1
+    point.y*=s.stretch??1
+    point.y+=s.height??0
+    point.project(camera)
+    return point.z>=-1&&point.z<=1&&Math.abs(point.x)<1.07&&Math.abs(point.y)<1.07
+  }
   function placeAccent(s,camera,elapsed,impact){
     const accent=pen.accent.value,anchor=pen.anchor.value
     accent.set(s.colors?.[1]??0x8ac7ff).convertLinearToSRGB()
@@ -175,10 +188,7 @@ export function createFilm(renderer){
     for(const ev of contacts(s))if(ev.at<=p&&ev.point)strike=ev.point
     strike??=s.cine?.focus
     if(!strike)return
-    point.fromArray(strike).multiplyScalar((s.scale??1)*(s.size??1))
-    point.y+=s.height??0
-    point.project(camera)
-    if(point.z>=-1&&point.z<=1&&Math.abs(point.x)<1.07&&Math.abs(point.y)<1.07)
+    if(projectContact(s,camera,strike))
       anchor.set(.5+point.x*.5,.5+point.y*.5)
   }
   function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={},atmosphere){
@@ -186,7 +196,7 @@ export function createFilm(renderer){
     const w=dims.x,h=dims.y
     frame.setSize(w,h)
     renderer.setRenderTarget(frame)
-    renderer.render(scene,camera)
+    particles.render(scene,camera)
     let prev=atmosphere?.apply(frame,camera)??frame
     final.uniforms.image.value=prev.texture
     const flat=s.style==='cartoon'||s.style==='toon',ink=s.style==='ink'
@@ -225,6 +235,9 @@ export function createFilm(renderer){
     a.hot.value=look.steady||s.shieldMode==='still'?0:(fiery?1:.22)*(s.heat??1)
     a.impact.value=impact
     a.rush.value=rush
+    a.impactRay.value.set(.5,.5,0)
+    if(post.blur>.001&&post.contact&&projectContact(s,camera,post.contact))
+      a.impactRay.value.set(.5+point.x*.5,.5+point.y*.5,post.blur)
     a.fringe.value=(s.fringe??0)+.33*impact
     a.softness.value=s.softness??0
     a.facets.value=s.facets??0
@@ -248,7 +261,15 @@ export function createFilm(renderer){
     renderer.render(quad,cam)
   }
   function dispose(){
+    particles.dispose()
     for(const obj of [geo,frame,...levels,down,inkReduce,final,cartoon,inkPass])obj.dispose()
   }
-  return {draw,dispose}
+  function prepare(group,camera,scene){
+    const previous=renderer.getRenderTarget()
+    try{
+      renderer.setRenderTarget(frame)
+      renderer.compile(group,camera,scene)
+    }finally{renderer.setRenderTarget(previous)}
+  }
+  return {draw,dispose,prepare}
 }

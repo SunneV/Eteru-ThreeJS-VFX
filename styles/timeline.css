@@ -1,0 +1,156 @@
+/* Tracks span the stage. Both draggable side panels stay inside #panels,
+   whose bottom edge is also their drag and double-click reset boundary. */
+body:not(.compactTime,.combatActive){
+  --transportH:35px;
+  --timelineH:152px;
+  --controlRow:calc(var(--dock-y) + var(--timelineH) + var(--gap));
+  --toolsBottom:calc(var(--controlRow) + var(--barH) + var(--gap))
+}
+body.nleTime:not(.combatActive){--timelineH:min(252px,43dvh)}
+body.impactTime:not(.combatActive){
+  --curveH:clamp(34px,4.6dvh,54px);
+  --timelineH:min(calc(166px + 3 * var(--curveH)),43dvh)
+}
+/* Fit every open track view above the transport. Creative uses the space
+   between its docks. Combat frames its actors with the lens offset. */
+body:not(.creativeActive,.combatActive,.compactTime,.noHud,.practicing) #stage :is(#view,#shading){
+  height:calc(100% - var(--toolsBottom))
+}
+body:not(.creativeActive,.combatActive,.compactTime,.noHud,.practicing) #stage::before{
+  content:'';position:absolute;inset:auto 0 0;height:var(--toolsBottom);
+  background:linear-gradient(180deg,#19242b,#0d1318);pointer-events:none
+}
+#hud #score:not(.collapsed,.combatScore){
+  width:calc(100% - 2 * var(--edge));
+  display:flex;flex-direction:column
+}
+#score:not(.collapsed,.combatScore) .transport{height:var(--transportH);flex:none}
+#score:not(.collapsed,.combatScore) .timelineBody{overflow:auto;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
+#score:not(.collapsed,.combatScore) #nleHost{height:auto;min-height:0;flex:1}
+#score:not(.collapsed,.combatScore) .nleHeaders{scrollbar-width:thin}
+#score:not(.collapsed,.combatScore) .nleTrackScroll{scrollbar-width:thin}
+body:not(.compactTime,.combatActive) #hud :is(.cameraBar,.statusBar){bottom:var(--controlRow)}
+body:not(.compactTime,.combatActive) #hud #studioProBar{
+  bottom:var(--controlRow);height:var(--barH);max-width:calc(100% - 2 * (var(--edge) + var(--gap) + var(--side)));
+  overflow-x:auto;scrollbar-width:thin;justify-content:safe center
+}
+body:not(.compactTime,.combatActive,.noHud) #creatorMark{bottom:calc(var(--toolsBottom) - var(--gap))}
+body:not(.compactTime,.combatActive) #panels{bottom:calc(var(--toolsBottom) + 24px)}
+body:not(.compactTime,.combatActive) #hud #score .scaleTools #foldTime span{display:inline}
+body:not(.compactTime,.combatActive) #hud #score .transport .live span{display:block}
+
+/* The project take changes here. The speed menu still changes preview speed only. */
+#score:not(.hasDuration) :is(.clipLength,#resetDuration),#score.hasDuration #stampEnd,
+#score.collapsed .clipLength span{display:none}
+#score .clipLength{display:inline-flex;align-items:center;gap:4px;cursor:text}
+#score .clipLength span{font-size:.72rem}
+#score .readout{align-items:center}
+#score .readout input,#score .impactField input{
+  background:var(--track-bg);border:1px solid var(--bar-line);border-radius:5px;
+  font:800 .77rem/1.2 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  text-align:right;color:var(--ink);height:25px;padding:2px 6px;width:62px;
+  appearance:textfield;-moz-appearance:textfield
+}
+#score input[type=number]::-webkit-inner-spin-button{appearance:none}
+#score input[type=number]:hover,#score input[type=number]:focus{border-color:var(--accent)}
+#score input[type=number]:invalid{border-color:#e66e49}
+#score .clipLength b{font-size:.78rem;color:var(--tint)}
+#hud #score .readout #resetDuration{min-width:21px;padding:0 2px;color:var(--accent)}
+
+/* The three traces share the phase ruler, selection, zoom and playhead. */
+#score:not(.hasImpact) :is(.impactField,#impactGraph,#impactCue),#score.hasImpact .contactLabel{display:none}
+#hud #score.hasImpact{--labelWidth:177px;--laneH:22px;--lens:#106888;--shift:#754295;--blur:#aa4625}
+.cinematic #hud #score.hasImpact{--lens:#72e3ff;--shift:#c9a7ff;--blur:#ffa781}
+#score.hasImpact .labels{grid-template-rows:20px var(--laneH) var(--laneH) 25px repeat(3,var(--curveH))}
+#score.hasImpact #roll{grid-template-rows:20px var(--laneH) var(--laneH) 25px calc(3 * var(--curveH) + 4px)}
+#score .travel{color:var(--lens)}
+#score .shake{color:var(--shift)}
+#score .impactBlur{color:var(--blur)}
+#score .labels .impactField{gap:4px;font-size:.738rem;letter-spacing:0;padding-right:2px}
+#score .impactField span{flex:1}
+#score .impactField em{display:block;color:var(--tint);font-size:.62rem;font-weight:650;font-style:normal;font-variant-numeric:tabular-nums}
+#score .impactField small{font-size:.65rem;min-width:16px}
+#score .impactField input{width:44px;height:23px}
+#score #impactCue{
+  position:absolute;right:5px;top:2px;border-radius:4px;background:var(--paper);color:var(--c-contact);
+  padding:0 6px;height:21px;font-size:.72rem;z-index:1
+}
+#score #impactCue:hover{background:var(--veil)}
+#impactGraph{position:relative;display:grid;grid-template-rows:repeat(3,var(--curveH));gap:2px;cursor:crosshair}
+#impactGraph .holdBand{position:absolute;inset-block:0;background:#e2975921;border-left:1px solid var(--c-contact);pointer-events:none}
+#impactGraph .curve{position:relative;min-width:0;background:var(--track-bg);border-radius:4px}
+#impactGraph svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#impactGraph path{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#impactGraph .baseline{opacity:.23;stroke-width:1}
+#impactGraph .peak{
+  position:absolute;width:20px;height:20px;translate:-50% -50%;touch-action:none;
+  color:inherit;cursor:ns-resize;border-radius:50%;z-index:1
+}
+#impactGraph .peak::before{
+  content:'';width:7px;height:7px;border-radius:50%;border:2px solid currentColor;
+  background:var(--paper);box-shadow:0 0 0 2px #12222c44
+}
+#impactGraph .peak:is(:hover,.moving,:focus-visible)::before{background:currentColor;box-shadow:0 0 8px currentColor}
+#impactGraph .enableShot{position:absolute;right:8px;top:7px;color:var(--accent);background:var(--paper);border:1px solid var(--bar-line);padding:5px 8px;font-size:.74rem;border-radius:6px}
+#impactGraph:has(.enableShot:not([hidden])) .curve{opacity:.56}
+
+@media(max-width:1120px){
+  body:not(.compactTime,.combatActive){--toolsBottom:calc(var(--controlRow) + var(--barH) + var(--gap) + 40px)}
+  body:not(.compactTime,.combatActive) #hud #studioProBar{
+    bottom:var(--controlRow);height:34px;max-width:calc(100% - 2 * var(--edge))
+  }
+  body:not(.compactTime,.combatActive) #hud :is(.cameraBar,.statusBar){bottom:calc(var(--controlRow) + 40px)}
+  body:not(.compactTime,.combatActive,.noHud) #creatorMark{display:none}
+  body:not(.compactTime,.combatActive) #panels{bottom:var(--toolsBottom)}
+  #score .clipLength span{display:none}
+}
+@media(max-width:840px){
+  body:not(.compactTime,.combatActive) #hud #score .scaleTools #foldTime span{display:none}
+  #hud #score.hasImpact{--labelWidth:153px}
+  #score .labels .impactField{font-size:.67rem}
+  #score .impactField input{width:36px;font-size:.72rem;padding:1px 3px}
+}
+@media(max-width:710px){
+  #score .impactField em{display:none}
+  body:not(.compactTime,.combatActive){--transportH:65px;--timelineH:182px}
+  body.nleTime:not(.combatActive){--timelineH:min(266px,43dvh)}
+  body.impactTime:not(.combatActive){--timelineH:min(calc(196px + 3 * var(--curveH)),43dvh)}
+  #hud #score:not(.collapsed,.combatScore) .transport{grid-template-columns:1fr auto auto}
+  #hud #score:not(.collapsed,.combatScore) .transport .live span{display:none}
+  #score .nleGrid{grid-template-columns:min(38vw,155px) minmax(0,1fr)}
+  #score .labels .impactField{line-height:1.05}
+  #hud #score.hasImpact{--labelWidth:126px}
+  #score .labels .impactField small{min-width:12px}
+  #score.hasImpact .labels>:is(#phaseReset,#timeUnits,span){font-size:.66rem}
+  #score.hasImpact .labels #timeUnits::after{content:none}
+  #score.hasImpact #marks .contactMark b{display:none}
+}
+@media(max-width:520px){
+  #hud #score:not(.collapsed,.combatScore) .transport{grid-template-columns:1fr auto;column-gap:1px}
+  #score:not(.collapsed,.combatScore) .scaleTools{grid-column:2;grid-row:1}
+  #score:not(.collapsed,.combatScore) .rangeTools{grid-column:2;grid-row:2;justify-content:end}
+  #score:not(.collapsed,.combatScore) .readout{grid-column:1;grid-row:2}
+  #hud #score:not(.collapsed,.combatScore) .readout i{display:inline}
+  #hud #score:not(.collapsed,.combatScore) .live{display:none}
+  #hud #score .readout input{width:53px;padding:1px 3px}
+  #hud #score .transport .readout b{font-size:.77rem}
+  #hud #score .readout #resetDuration{min-width:17px}
+  #hud #score.hasImpact{--labelWidth:112px}
+  #score .labels .impactField{font-size:.63rem;gap:2px}
+}
+@media(max-width:480px){
+  body:not(.compactTime,.combatActive){--toolsBottom:calc(var(--controlRow) + var(--barH) + var(--gap))}
+  body:not(.compactTime,.combatActive) #hud :is(.cameraBar,.statusBar){bottom:var(--controlRow)}
+}
+@media(max-height:560px),(max-width:930px) and (max-height:700px){
+  body:not(.compactTime,.combatActive){--timelineH:min(152px,38dvh)}
+  body:is(.impactTime,.nleTime):not(.combatActive){--timelineH:min(200px,38dvh)}
+  body:not(.compactTime,.combatActive) #panels{bottom:var(--controlRow)}
+  body:not(.compactTime,.combatActive):is(.editing,.withRail) #hud :is(.cameraBar,.statusBar,#studioProBar),
+  body:not(.compactTime,.combatActive,.noHud) #creatorMark{display:none}
+  body:not(.compactTime,.combatActive) #panels #rail{overflow-y:auto;scrollbar-width:thin}
+  #panels #rail .railView{min-height:54px}
+}
+@media(max-height:420px) and (max-width:930px){
+  body:is(.editing,.withRail):not(.compactTime,.combatActive){--timelineH:32dvh;--dock-y:5px}
+}

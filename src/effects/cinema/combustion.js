@@ -1,6 +1,7 @@
 import {lcg,lcgBytes} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
 import {instancedFrom} from '../../core/geometry/index.js'
+import {instanceBands} from '../../core/geometry/instanceBands.js'
 import * as T from 'three'
 import {chainDelay} from '../../engine/events/flames.js'
 
@@ -138,6 +139,7 @@ export function combustion(group,recipe){
     const mesh=new T.Mesh(g,mat)
     mesh.frustumCulled=false;mesh.renderOrder=order;mesh.name='Thermal transport · '+kind
     group.add(mesh)
+    if(recipe.splitParts&&mist)instanceBands(mesh,'params','Low mist','High mist')
   }
 
   // Geometric ribbons are bent along the advective flow, keeping the bases

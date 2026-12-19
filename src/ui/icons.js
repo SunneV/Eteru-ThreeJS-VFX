@@ -1,4 +1,16 @@
 const paths={
+  pencil:'m15 5 4 4M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15Z',
+  select:'M5 3l14 10-7 1-3 7Z',
+  move:'M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3',
+  rotate:'M4 10a8 8 0 1 1 2 8M4 4v6h6M10 12h4M12 10v4',
+  scale:'M3 13v8h8v-8ZM12 3h9v9M21 3 11 13M3 8V3h4M16 21h5v-4',
+  path:'M3 16h5v5H3zM16 3h5v5h-5zM5 16C5 1 19 23 19 8',
+  mannequin:'M15 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM3 10h18M9 10l1 5-3 7M15 10l-1 5 3 7',
+  trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  hiddenEye:'M3 3l18 18M10 5C16 4 21 9 22 12l-3 4M6 6l-4 6c3 5 9 9 15 6M9 9a4 4 0 0 0 6 6',
+  solo:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM10 8l6 4-6 4Z',
+  up:'M5 12l7-7 7 7M12 5v15',
+  down:'M5 12l7 7 7-7M12 19V4',
   mist:'M3 7h8a2 2 0 1 0-2-2M6 12h13a2 2 0 1 0-2-2M3 17h10a2 2 0 1 1-2 2M17 17h4',
   cube:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10m-5-17 9 5',
   video:'M3 5h12v14H3zM15 10l6-4v12l-6-4',
@@ -40,7 +52,8 @@ const paths={
   film:'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8',
-  zip:'M4 3h16v5H4zM5 8v13h14V8m-9 4h4'
+  zip:'M4 3h16v5H4zM5 8v13h14V8m-9 4h4',
+  wand:'m4 20 10.5-10.5m0 0 2.5-2.5 3 3-2.5 2.5m-3-3 3 3M15 3v2m0 8v2m-5-6H8m14 0h-2'
 }
 export function icon(name,filled=false) {
   let inner='<path d="'+paths[name]+'"/>'

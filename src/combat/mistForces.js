@@ -7,6 +7,7 @@ import {flightPhase,isRanged,sat,smooth} from './plan.js'
 // Width of the wake in metres, forward momentum, blast radius, impulse,
 // signed rotation. These affect the air only, never the damage simulation.
 const profiles={
+  special:[1.1,3.8,4.35,5.6,1.32],
   slash:[.54,2.4,1.28,1.6,1.35],wave:[.81,2.8,1.58,2.1,1.12],
   beam:[.56,1.05,1.5,1.35,.17],lightning:[.37,.73,1.77,2.6,-.82],
   orb:[.74,2.1,2.1,2.85,.71],volley:[.29,.89,.76,.93,-.33],
@@ -17,6 +18,7 @@ const profiles={
 // Relative impulse at equal spell power. A sustained channel and a burst
 // distribute their energy over different numbers of ticks.
 const impulse={
+  special:{angelic:1.55},
   slash:{chain:1,rise:.87,plunge:1.55,drive:1.19},
   wave:{direct:1,sway:.9,spiral:1.27},
   beam:{channel:1,pulse:1.29,vortex:1.17,sweep:.79,pillar:1.65},
@@ -40,11 +42,11 @@ export function mistForces(plan,cast,emit){
   const c=plan.config
   const [width,drive,radius,blast,swirl]=profiles[c.type]
   const ranged=isRanged(c.type)
-  const blade=c.type==='slash'||c.type==='wave'
+  const blade=c.type==='slash'||c.type==='wave'||c.type==='special'
   const ray=c.type==='beam'||c.type==='lightning'
   const meteor=c.type==='meteor'
   const focus=cast.hero.rig.sockets[blade||ranged?'weapon_tip':'staff_orb']
-  const vertical=meteor||['thunder','cloud','pillar'].includes(c.variant)
+  const vertical=meteor||c.type==='special'||['thunder','cloud','pillar'].includes(c.variant)
   const spin=c.variant==='vortex'?2.8:c.variant==='spiral'?1.9:swirl
   const actors=[cast.hero,...cast.opponents]
   const previous=actors.map(()=>new Vector3())
@@ -65,7 +67,7 @@ export function mistForces(plan,cast,emit){
     emit(center,center,r,gust,4.2*strength,turn*strength,.86*strength,.94*strength,4.8,{band,bias,seed,age})
   }
   function release(e,beat,t,power){
-    if(e.secondary)return
+    if(e.secondary||c.type==='special')return
     const age=t-e.launch
     if(age>.82)return
     source.copy(e.origin)
@@ -124,7 +126,7 @@ export function mistForces(plan,cast,emit){
     const missed=e.defense==='evade'&&!meteor
     const tail=missed?missedTail:e.hold
     if(ranged&&!e.secondary)arrowWake(e,t,dt,beat,power,missed)
-    else if(c.type!=='slash'&&!e.secondary&&age<=Math.max(tail,dt)){
+    else if(c.type!=='slash'&&c.type!=='special'&&!e.secondary&&age<=Math.max(tail,dt)){
       if(ray){
         from.copy(e.origin)
         if(c.type==='beam'&&!vertical)from.setFromMatrixPosition(focus.matrixWorld)
@@ -175,6 +177,12 @@ export function mistForces(plan,cast,emit){
     step(t,dt){
       const {b,visibility,wind}=cast.update(t)
       actors.forEach((unit,i)=>body(unit,i,dt))
+      if(b.angel&&t>=b.angel.lift-.065&&t<b.angel.lift+.85){
+        const age=t-b.angel.lift+.065
+        source.fromArray(b.angel.takeoff)
+        direction.set(-Math.sin(b.yaw),0,-Math.cos(b.yaw))
+        wave(source,direction,age,3.8*Math.sqrt(b.power),b.power*force*.65,.22,-spin*b.lane,b.i+1.8)
+      }
       if(t>=b.ready&&t<b.release&&visibility>.5){
         const gather=chargeEnergy(wind)*b.power*force
         to.setFromMatrixPosition(focus.matrixWorld)

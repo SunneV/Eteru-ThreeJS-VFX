@@ -2,6 +2,13 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.10] - 2026-12-20 · Creative Studio and Angelic Strike
+
+- Compose a spell in Creative Studio. Edit layers, paths and camera tracks, then save named versions in My FX. The catalog now has 4,825 presets and 46 blocks.
+- Choose Special in Combat Studio to try Angelic Strike. The original dummy takes off with one strong wing beat, holds altitude for two strokes, dives and drives four halos up through the mist.
+- The local editor supports shared projects, optional automatic edits, visual comparisons, GPU profiling and MP4 capture over MCP. The hosted editor keeps Live disabled.
+- For the Bevy atlas, pin a contact time and compare rendered frames with the optional offscreen checker.
+
 ## [2026.12.9] - 2026-12-19 · Arrow wakes and faster attack switching
 
 - Arrows and bolts part the mist along their flight path. A weaker wave follows underneath, including after a missed shot. High arcs clear the mist.

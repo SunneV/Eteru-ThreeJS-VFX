@@ -1,0 +1,263 @@
+# Studio guide
+
+[Gallery and features](../README.md)
+
+## Run locally
+
+To run the [public demo](https://sunnev.github.io/Eteru-ThreeJS-VFX/) locally, check out `main` and use **Node.js 20+**.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.1:8080). To replay the dome shot locally, use [this recipe](http://127.0.0.1:8080/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true).
+
+**Offline** · Download the `-offline.zip` file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and extract the entire archive. Open `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher needs Node.js 20+ or Python 3. Keep the terminal open while using the studio.
+
+## Creative Studio
+
+Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.
+
+* **Library → Presets** lists all 4,825 effects. **Blocks** contains 46 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
+* **Parts** lists 139 elements from the blocks. Search for sparks, a beam core, foam or a portal rim. For the individual parts of any preset, use the layers icon beside its ID. Preview and drag each part independently. **B** or **K** focuses the same library even when folded.
+* **My FX → History** opens stored versions. Preview a version and restore it as the current edit. Export JSON to keep a copy outside the browser.
+* **Insert** shows the time range for a click. **Entire timeline** fills the project, **From playhead** starts at the current time and **At impact** starts at the contact marked on the camera track. Drag the clip edges to adjust its length.
+* **Effect** shows the individual tracks. Open `?creative=4736` for Tunnel Threads to edit gates, braided threads, rings, embers, air distortion and rays separately. The eye beside the group name toggles the group. The eye on each track hides just that part. Use **S** to isolate it or **Ctrl+D** to clone it with the same seed and motion.
+* Use **Merge group** to make a single clip or Ctrl-click colored dots in the inspector and choose **Merge selected**. Hover over a dot to see its track name. **Split group** restores the individual tracks. It asks for confirmation before removing motion, copies or fades added to the group itself.
+* **Beats** lets you name, color and time markers. Drag a marker to move its linked layers together. Add hit stop, bloom or ink and drag each clip or trim its edges on the timeline. Use the numeric fields for exact start, duration and strength. Each cue has its own visibility, copy and delete controls.
+* **Camera** opens at the same playhead position. Choose **Orbit**, **Pan**, **Zoom** or **Thirds** with **1–4**. Set eye and target coordinates, field of view and roll. **Add key** or **Shift+K** records the first pose. Move the playhead and change the framing to create another key. Drag diamonds to retime them. Smooth, Linear or Hold controls how each key leads into the next. The camera track holds up to 64 keys.
+* In **Camera**, set the contact time and hit stop and drag the lens, shake and blur curves. Open `?creative=4824&tracks=camera&keyframe=impact` to inspect Hoshi Fall at 0.78 s. **Normal** returns to the free view.
+* Under **Layer → Transitions**, set the entrance and exit independently in seconds. Fade, Linear, Scale, Pop, Spiral and Rise combine with the authored motion. **Group** and **All** copy the same timing proportions. Drag the upper corners of a clip to adjust the fades. A project can contain up to 64 tracks.
+* Use **1–4** to select, move, rotate and scale. Press **P** and choose **Draw path**. Draw in the camera plane or choose XY, XZ or YZ. Edit up to 16 control points and Shift-click a segment to insert a point. Hold Shift to snap transforms. **X** toggles the guides.
+* Drawn paths face the direction of travel by default. Chevrons show the route from **START** to **END**. Set **Front** to the local axis of the model. **Flip front** swaps the nose and tail while **Reverse path** swaps the endpoints.
+* **Motion → All heights** shows a dashed ruler from each control point to the floor. Readings are in metres and become negative below the floor. The active point is highlighted. Switch **All heights** off to measure just that point.
+* **Bend along path** curves the geometry of a long effect around the spline. It starts enabled for beams, ribbons, trails and other recognized long shapes. Choose it manually for other parts or disable it for rigid projectiles. Smooth bending depends on the number of vertices along the shape. The Beam Tube uses extra lengthwise subdivisions in this mode.
+* Drag with the middle mouse button to pull the ground under the cursor. Use **WASD** to move across the grid, wheel to zoom, **0** to reset. Drag a panel header to move it, drop at an edge to dock and drag the bottom corner to resize. Drag the top of the timeline to change its height.
+* The library and inspector float over the scene by default. Double-click a panel header to restore its floating position. **T** expands or folds the bottom tracks.
+* Preview playback loops by default. The project keeps its own loop setting. **My FX** saves changes automatically in this browser (IndexedDB). **Save** or **Ctrl+S** opens the project name dialog, including for an empty project. Click the title or the pencil in **My FX** to rename a project in place. Export the editable JSON before clearing site data or moving to a different browser, host or port.
+
+## Angelic Strike
+
+Open `?creative=angelic` or choose **Combat Studio → Special → Angelic Strike**. Both views use the Combat dummies, the same shoulder sockets and the same reactive mist. In Creative, select the track and open **Inspector → Motion** to adjust the power, wing motion, wingspan, forward tilt, target halos and mist.
+
+| Ultimate | Action |
+| --- | --- |
+| 0–1.12 s | The wings unfurl and load for takeoff. |
+| 1.12–2.04 s | One downstroke lifts the attacker. The wrists and outer feathers trail the shoulders. |
+| 2.04–4.62 s | Two broad strokes hold the attacker aloft. |
+| 4.62–5.24 s | The wings fold behind the back for the dive. |
+| 5.24–7.24 s | The blade hits and the shock clears the mist. Four halos rise from the impact and settle at 3, 4, 5 and 10 m in order of increasing radius. A guard or dodge prevents the eruption. |
+
+Use `?creative=angelic&wingMotion=butterfly` for a softer stroke or `?creative=angelic&wingMotion=flutter` for a shorter stroke. **Quick**, **Normal**, **Heavy** and **Ultimate** change the timing, height, wingspan and impact.
+
+## Arcane Forms
+
+Open **VFX → Review 9** or append `?review=legends&fx=4824&actor=off&view=cinema&tracks=impact` to open the impact frame. Use **Replay** to watch the motion and **Key frame** to pause at a characteristic pose. Drag the viewport to check the silhouette.
+
+The nine studies below draw inspiration from [Shio VFX Lab by NourMtir0722](https://github.com/NourMtir0722/shio-vfx-lab/tree/6d145119fc4d87a97f531a712bac0d7eebbe893f). Each linked spell points to its reference clip. The Eteru versions use procedural geometry and materials built for WebGL 2. The character and animation assets from Shio are excluded.
+
+| ID | Spell and inspiration | Inspect |
+| ---: | --- | --- |
+| 4817 | [Fire Sweep](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/fire.webp) | The curl of the hot sheet and the embers breaking free |
+| 4818 | [Ice Ridge](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/ice.webp) | The advancing fracture, faceted spires and falling shards |
+| 4819 | [Kitsunebi](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/kitsunebi.webp) | The overlap of the tails as they turn into a single strike |
+| 4820 | [Akai Ito](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/akai-ito.webp) | The ruby and the strands passing in front of and behind it |
+| 4821 | [Tsukuyomi](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/moon.webp) | Craters and the exposed cross section of the split moon |
+| 4822 | [Ryūmon](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/dragon.webp) | The dragon's jaw, fins and the lag of its tail |
+| 4823 | [Kintsugi Quake](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/quake.webp) | Gold seams in the lifted plates and their landing |
+| 4824 | [Hoshi Fall](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/star.webp) | The descending star, impact pause and crater rim |
+| 4825 | [Koi Ascension](https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/media/koi.webp) | Staggered jumps, banking, tail lag and intersecting wakes |
+
+Mark **OK** or **Revise**, leave a note and use **Next open** to continue. Reviews stay in this browser for this site and port. Use **Save JSON** and **Load** to transfer them. **Reset** clears the current verdict and keeps its note.
+
+Set **Duration** to 0.10–120.00 seconds for an individual effect. **Tracks** (`T`) opens the full-width timeline below the panels. For Hoshi Fall, choose **Cinematic** and the automatic shot. Drag the three curve handles or enter values for lens travel, camera shake and impact blur. The default 3 s take holds the spell for 135 ms at 0.78 s while the camera keeps moving. Moving the phase boundary moves the contact. Scenes and combat keep their own clocks.
+
+The studio prepares a preview after hovering over a result or narrowing a search to one preset. WebGL copies opaque depth once on the first participating transparent draw. Point particles, instanced billboards and explicitly marked translucent materials fade at surfaces. The fade uses the active projection. Renderers without a compatible depth target keep hardware depth testing. For a reproducible 60-layer test in Highland Pass, run `node scripts/measure/spells.mjs` with Edge or Chrome installed. The report in `build/reports/spells/` compares a fixed view with square flares and culling disabled against the optimized view. Timings include a blocking pixel read.
+
+### From a preset to a fight
+
+The library groups 4,825 presets into 3,297 cards across 62 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+
+Seven existing presets now react to the surface they hit. Open [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses), pick a card and choose **Parameters → Try in Combat**. Keep the seed fixed and change one condition at a time.
+
+| Effect | Experiment |
+| --- | --- |
+| [Charged Puddle · #518](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=518) | Change the wet path from **Strip** to **Split**. A gap stops the secondary current. |
+| [Frozen Wave · #476](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=476) | Move the freezing point across the crest. Break a barrier to release the frost. |
+| [Perfect Parry · #317](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=317) | Switch between steel and glass and inspect the mark left by the blade. |
+
+### Retime a spell
+
+1. Open [Heart of the Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1). At **6.36 s** the koi surround the pearl. It strikes at **7.29 s**.
+2. Press **T** and drag the divider before **Cavity** in the Effect track. The adjacent phases share the same total duration. Camera cues and contact markers follow the edit.
+3. Press **I** and **O** to set the start and end of the shot, then **P** to loop it. Save a JSON project to keep the new timing.
+
+<details>
+<summary>Preview the editor, style comparison and timing tracks</summary>
+
+![Heart of the Tide with floating controls and the Effects list](media/ui-editor.png)
+
+Drag a panel by its header. Double-click the header to reset its position. Press **H** to hide the controls, **C** to change the camera and **?** for shortcuts.
+
+![The same moment rendered in six styles](media/ui-style-compare.png)
+
+Open **Style → Compare 6 styles**. Cartoon Stepped samples the effect at 15 fps while the camera can move smoothly.
+
+![Conductor chain with Effect, Camera and Contact tracks](media/ui-tracks.png)
+
+Open [Conductor chain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4792&view=normal&scene=night) at **1.74 s**. Step through its jumps with `,` and `.`. Arrow keys on a divider move it by 0.01 s. Hold Shift for 0.1 s.
+
+</details>
+
+<details>
+<summary>Open a preset with URL parameters</summary>
+
+Append a query to the server URL to start with a particular effect, camera and environment.
+
+```text
+https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1
+```
+
+| Parameter | Values |
+| --- | --- |
+| `fx` | Preset ID from `1` through `4825`. Include it when using the options below. |
+| `review=legends` | Open the Arcane Forms dashboard. Optional `fx` selects one of the nine spells. |
+| `creative=4736` | Open a preset as editable parts on the studio grid. |
+| `tracks=impact` | Start a review at its key frame with the timeline open. |
+| `seed` | Whole number from `0` to `4294967295` for repeatable variations. |
+| `view` | `cinema`, `normal` |
+| `scene` | `day`, `dusk`, `night`, `slate`, `studio`, `none` |
+| `style` | `cinematic`, `natural`, `stylized`, `ink`, `cartoon`, `toon` |
+| `mode` | For reactive barriers, choose `still`, `powered`, `raise`, `impact` or `break`. |
+| `repeat` | Set to `1` to loop playback. |
+
+</details>
+
+## Reactive mist
+
+| Fireball vs. Hex Dome | Arrow through mist |
+| :---: | :---: |
+| [<img src="media/combat-mist.webp" alt="A fireball breaks a hexagonal dome and pushes mist out in a ring" width="100%">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | [<img src="media/arrow-mist.webp" alt="An ice arrow parts the mist at flight height, then a weaker wave reaches the ground" width="100%">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75) |
+| **[Break the dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true)** · [Keep it intact](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=12&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | **[Follow the arrow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75)** · [Lower the mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=40&mistGust=100&mistGlow=75) |
+
+Watch the dome push mist to its rim. When it breaks, fog rolls back in. In the second clip, the camera moves closer and playback slows down during flight. Follow the two ridges on either side of the arrow, then watch the ground underneath. Lower the mist to let the same shot pass above it.
+
+Open **Combat → Attack → Mist settings**. Turn **Mist** off and on to compare the same frame. Try these three experiments with the camera fixed.
+
+| Try | What to watch |
+| --- | --- |
+| [Crossbow burst](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=crossbow&variant=burst&camera=side&count=1&enemies=1&motion=dash&seed=308&skin=fire&mist=true) | Lower **Height** to 40%, then restore it to 100%. The bolts skim over the low bank and leave tracks in the taller one. |
+| [Three sword cuts](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=slash&variant=chain&motion=dash&power=normal&count=3&enemies=1&defenses=shatter&aim=focus&impact=launch&force=140&skin=eclipse&seed=179&mist=true) | Raise **Gust strength**. Follow the dash, the shield break and the final upward strike. |
+| [Moon Spiral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=wave&variant=spiral&motion=blink&power=heavy&count=1&wave=rift&enemies=1&skin=lunar&defenses=fracture&seed=302&mist=true) | Turn **Impact glow** down to zero. Adjust **Density** to see how the front folds around the defender. |
+
+Combat simulates eight layers on the GPU at **60 Hz** in Auto and Ultra, or **30 Hz** in Eco. The upper layers lead the ground by up to 45 ms. A disabled Mist switch means the browser lacks the required floating-point render targets. [How the flow works](COMBAT.md#ground-mist)
+
+## Scenes
+
+[Open the scene gallery](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes) and expand an act to start at a specific shot. Press **C** to switch between the directed camera and a side view. The **Mist** button toggles a low bank that follows movement, incoming spells and impacts. Each shot samples the action at the playhead, so you can jump straight to a late cut.
+
+| [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) | [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) |
+| :---: | :---: |
+| ![Gold and blue beams collide in the cathedral nave](media/duel-clash.gif) | ![Ivory dodges a staff and counters behind a hexagonal shield](media/duel-counter.gif) |
+| **44 seconds** · 13 acts · 32 shots | **62.4 seconds** · 12 acts · 34 shots |
+| [Shield volley · 6.60 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&t=6.6) · [Beam clash · 40.49 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&t=40.49) | [Mist and impact · 5.85 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85) · [Counter · 32 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=32) |
+
+Try looping **5.85–6.52 s** in the meadow. Follow the bolts into the hexagonal panels, then watch the mist curl back toward the caster. [Scene guide](SCENES.md)
+
+The duels draw inspiration from clips by [@Yandii01](https://x.com/Yandii01/status/2133815234880213404) and [@HoshiiiNooooo](https://x.com/HoshiiiNooooo/status/2134020667087667472).
+
+## Export
+
+The menu follows the active workspace. An arrow opens settings, a download icon saves immediately and **Back** returns to the last format.
+
+| Workspace | Save or share |
+| --- | --- |
+| **All workspaces** | **Animated GIF** captures a full take or a marked range. **PNG still** saves the current frame. Both use the selected camera and omit editor controls. |
+| **Combat** | **Copy attack link** keeps the recipe, seed, style and mist controls. |
+| **VFX** | **Three.js module** runs the effect in 3D. **Engine shaders** packages an RGBA atlas and shaders for Bevy, Godot 4, Unity URP or Unreal Engine. |
+| **VFX** | **WebM recording** saves a full cycle in supported browsers. **Transparent PNG** isolates the effect. **Sprite sheet** saves 16 frames in a 4 × 4 grid. |
+| **VFX** | **JSON project** preserves editable settings. **Full generator ZIP** includes the editor and source. **JS** (`J`) exports a searchable preset list. |
+| **Scenes** | **Document JSON** preserves the choreography and the Mist switch. Reopen it with **VFX → Export → Load JSON project**. |
+
+### Save a fight as a GIF
+
+Pause at the first frame and press **I**. Move to the final frame and press **O**. Choose **Export → Animated GIF**, check the A–B duration, select a width and frame rate, then click **Export GIF**. Long captures may use fewer frames per second to fit the frame budget.
+
+## Use in Three.js
+
+Export a preset as a **Three.js module** and save it as `effect.mjs`. It imports `three` from your app. The studio uses `three@0.187.0`.
+
+```js
+import { createEffect } from './effect.mjs'
+
+const effect = createEffect()
+scene.add(effect.group)
+
+const start = performance.now()
+renderer.setAnimationLoop(() => {
+  const seconds = (performance.now() - start) / 1000
+  effect.update(seconds)
+  renderer.render(scene, camera)
+})
+```
+
+Call `effect.dispose()` when you remove the effect. To override the wind for a frame, pass its horizontal components as an array, as in `effect.update(seconds, [windX, windZ])`.
+
+## Use in Bevy
+
+Choose **VFX → Export → Engine shaders → Bevy 0.20 · WESL**. Select a grid and tile size, then click **Export ZIP**. The material plays a transparent flipbook on a plane with the camera, lighting and motion baked into the atlas.
+
+<details>
+<summary>Set up a Bevy project</summary>
+
+```sh
+cargo new eteru_vfx_demo
+cd eteru_vfx_demo
+cargo add bevy@0.20
+mkdir assets
+```
+
+Copy the files from the extracted ZIP into the new project.
+
+| ZIP file | Project path |
+| --- | --- |
+| `Bevy/main.rs` | `src/main.rs` |
+| `Bevy/effect.wesl` | `assets/effect.wesl` |
+| `atlas.png` | `assets/atlas.png` |
+
+Run `cargo run` and press **Space** to replay. Keep the `.wesl` extension for shader imports. The package also offers **Bevy 0.18 · WGSL (legacy)** with its own `Bevy/README.md`. Reopen `project.json` in the studio to edit and bake the effect again.
+
+</details>
+
+## Build and extend
+
+| Command | What it checks or produces |
+| --- | --- |
+| `npm test` | Tests for rendering, timing, controls, documents and exports |
+| `npm run measure:scenes` | First and repeat loads, program counts and document requests in Edge or Chrome |
+| `npm run golden:check` | Preset geometry, transforms, materials and uniforms against reference data |
+| `npm run build` | Split browser bundles in `dist/` and an offline ZIP in `build/` |
+| `npm run release` | Tests followed by the website and offline build |
+
+Start with the [extension guide](EXTENDING.md), [preset example](../examples/preset.js) or [effect pack example](../examples/pack.js). The [Pages workflow](../.github/workflows/pages.yml) publishes `dist/` after a successful release build on `main`.
+
+<details>
+<summary>Composition tools</summary>
+
+Open [Heart of the Eclipse](https://sunnev.github.io/Eteru-ThreeJS-VFX/?sceneDoc=assets/showcase/heart-of-the-eclipse.vfx.json) and press **N** to inspect its eight layers. The `eteru-vfx/1` document format describes a single effect, a composition of layers or a scene with actors, events and shots.
+
+[Node graph](NODE_GRAPH.md) · [Block reference](BLOCKS.md) · [Scene recipes](SCENE_RECIPES.md)
+
+</details>
+
+## Local MCP server
+
+The local server exposes 24 tools. `vfx_playback` controls the shared timeline. `vfx_video` renders silent H.264 MP4 clips up to 15 seconds with FFmpeg on PATH.
+
+1. In a source checkout, run `npm ci` once and start the editor with `npm run dev`. Open the loopback address printed in the terminal. The hosted demo and standalone build omit Live.
+2. Click **?** next to **Live**. Copy the JSON or TOML into your MCP client. The client launches `node mcp/server.mjs` over stdio. The editor and server must use the same `VFX_WORKSPACE`.
+3. Open **Live → Connect Live**. **AI activity** shows the last 30 calls. **Share project** gives the client the current document, playhead and selection. **Share My FX** separately enables read-only access to the browser library and saved versions.
+4. Ask the client to read `vfx_editor` and use its revision to edit `editor:active`. Turn on **Auto apply** to send matching single edits directly to the main viewport. Switch it off for manual review. **Split** compares two versions and **Undo AI** reverts the last applied edit while the document is unchanged.
+
+The [MCP guide](MCP.md) covers setup, access and exports. See [Director, variants and handles](AUTHOR.md) for choreography and [GPU profiling](PROFILING.md) for measurements and optimization. Use `vfx_review` for a contact sheet, `vfx_compare` for image differences and `vfx_shader` for a generated WebGL2 material. Build the optional Bevy atlas checker with `npm run bevy:build` before using `vfx_bevy_parity`.

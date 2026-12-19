@@ -4,14 +4,17 @@ Open the middle workspace card, select **Combat** on the editor toolbar, or open
 
 ## Directing an attack
 
-Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 33 variants into Blade, Magic and Ranged. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
+Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 34 variants into Blade, Magic, Ranged and Special. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
+
+Choose **Special → Angelic Strike** or open [the full attack](http://127.0.0.1:8080/?combat=special&variant=angelic&power=ultimate&seed=733&impact=launch&force=154&mist=true). **Forward tilt** adjusts the wing roots by 0–60° while airborne. The same dummy and sword sockets drive takeoff, two slower strokes at the apex and the dive. A direct hit launches a vertical wave through four rings over the target. An evade or guard prevents the eruption. In Creative, use `?creative=angelic` and open **Motion** to tune the wing and mist settings.
 
 A fresh Combat workspace starts with a random attack, Shuffle on and NPC behavior set to Random. Each new draw gets a fresh opponent seed. Turn Shuffle off to repeat the current fight. Explicit catalog examples, fight plans and copied recipe links keep their authored settings. The address bar includes `shuffle=1` during automatic playback, while Copy shares just the current attack. Editing attack parameters stops Shuffle so the next draw cannot overwrite the edit.
 
-Open **Fight plans** for eleven editable sequences. **The Third Cut** breaks a guard with two cuts and launches the defender on the third. **Siege** alternates bursts between two shields with different breaking points. **Sunbreak** uses the Tactical rule to break a shield and hit the exposed target before switching.
+Open **Fight plans** for twelve editable sequences. **The Third Cut** breaks a guard with two cuts and launches the defender on the third. **Siege** alternates bursts between two shields with different breaking points. **Sunbreak** uses the Tactical rule to break a shield and hit the exposed target before switching.
 
 | Attack | Variants |
 | --- | --- |
+| Special | Angelic Strike with Falcon dive, Wing beats or Butterfly motion |
 | Sword | Chain, Rising, Dive, Thrust |
 | Blade wave | Straight, Swerve, Corkscrew with independent Crescent, Cross or Rift shape |
 | Beam | Channel, Pulse, Vortex, Sweep, Sky pillar |

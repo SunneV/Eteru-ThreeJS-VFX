@@ -5,7 +5,7 @@ import {mistSettings} from './mistSettings.js'
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.
-export const attacks={slash:'Sword',wave:'Blade wave',beam:'Beam',orb:'Fireball',volley:'Sky volley',bow:'Bow',crossbow:'Crossbow',lightning:'Lightning',meteor:'Meteor'}
+export const attacks={slash:'Sword',wave:'Blade wave',beam:'Beam',orb:'Fireball',volley:'Sky volley',bow:'Bow',crossbow:'Crossbow',lightning:'Lightning',meteor:'Meteor',special:'Special'}
 export const variants={
   slash:{chain:'Chain',rise:'Rising',plunge:'Dive',drive:'Thrust'},
   wave:{direct:'Straight',sway:'Swerve',spiral:'Corkscrew'},
@@ -15,10 +15,12 @@ export const variants={
   orb:{direct:'Straight',lob:'High arc',spiral:'Spiral',detonate:'Blast',supernova:'Supernova'},
   volley:{crown:'Crown',fan:'Fan',rain:'Rain'},
   bow:{direct:'Hunter',lob:'High arc',spiral:'Seeker'},
-  crossbow:{direct:'Bolt',pierce:'Rail shot',burst:'Triple'}
+  crossbow:{direct:'Bolt',pierce:'Rail shot',burst:'Triple'},
+  special:{angelic:'Angelic Strike'}
 }
 export const shells={hex:'Hex',glass:'Glass',prism:'Prism',tide:'Tide'}
 export const powers={quick:'Quick',normal:'Normal',heavy:'Heavy',ultimate:'Ultimate'}
+export const wingMotions={falcon:'Falcon dive',flutter:'Wing beats',butterfly:'Butterfly'}
 export const behaviors={scripted:'Custom',random:'Random',wild:'Every loop'}
 export const explosive=v=>v==='detonate'||v==='supernova'
 export const breaksGround=power=>power==='heavy'||power==='ultimate'
@@ -42,26 +44,28 @@ export const maxShots=24
 const choose=(map,key,def)=>typeof key==='string'&&Object.hasOwn(map,key)?key:def
 const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max,Math.round(+v))):d
 export const isBlade=type=>type==='wave'||type==='slash'
-export const defaultSkin=type=>({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar'})[type]
+export const defaultSkin=type=>({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar',special:'light'})[type]
 export function combatConfig(input={}){
   const type=choose(attacks,input.type,'wave')
   const skin=choose(elements,input.skin,defaultSkin(type))
   const colors=elements[skin].colors.map((c,i)=>typeof input.colors?.[i]==='string'&&/^#[0-9a-f]{6}$/i.test(input.colors?.[i])?input.colors[i]:c)
-  const enemies=clamp(input.enemies,1,4,input.type==='meteor'?4:2)
+  const special=type==='special'
+  const enemies=clamp(input.enemies,1,4,special?1:type==='meteor'?4:2)
   const seed=clamp(input.seed,0,2147483647,731)
   const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
   const settings={lightning:recipes.conduct,meteor:recipes.shore,slash:recipes.cuts,
     beam:recipes.drain,volley:recipes.bloom}[type]
   const compact=input.compact??(Number(input.lod)>=2)
   return {type,variant,compact:compact===true||compact==='true'||compact==='1'||compact===1,
+    ...(special?{wingMotion:choose(wingMotions,input.wingMotion,'falcon'),wingPitch:clamp(input.wingPitch,0,60,29)}:{}),
     ...readReactions(input,settings?.defaults??{}),
-    camera:choose({cinema:1,side:1},input.camera,type==='meteor'?'cinema':'side'),
+    camera:choose({cinema:1,side:1},input.camera,special||type==='meteor'?'cinema':'side'),
     shell:choose(shells,input.shell,'hex'),barrierId:clamp(input.barrierId,0,999999,0),
     fractureMs:clamp(input.fractureMs,350,3000,1600),durability:input.durability==='hp'?'hp':'hits',
     wardHp:clamp(input.wardHp,50,1500,240),
     protector:clamp(input.protector,0,enemies,0),fortitude:clamp(input.fortitude,1,40,12),
     behavior:choose(behaviors,input.behavior,'scripted'),brainSeed:clamp(input.brainSeed,0,2147483647,seed),
-    power:choose(powers,input.power,type==='meteor'?'heavy':'normal'),count:clamp(input.count,1,6,isBlade(type)?3:1),
+    power:choose(powers,input.power,special?'ultimate':type==='meteor'?'heavy':'normal'),count:clamp(input.count,1,6,isBlade(type)?3:1),
     wave:choose(waves,input.wave,'arc'),enemies,shots:clamp(input.shots,1,maxShots,7),
     motion:choose(movements,input.motion,'step'),aim:choose(patterns,input.aim,'cycle'),
     focus:clamp(input.focus,0,enemies-1,0),
@@ -80,6 +84,37 @@ export function stream(seed,id){
 }
 export const yawTo=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2])
 export const offset=(v,yaw,forward,side=0)=>[v[0]+Math.sin(yaw)*forward+Math.cos(yaw)*side,v[1],v[2]+Math.cos(yaw)*forward-Math.sin(yaw)*side]
+
+const angelTimings={
+  quick:   {step:.32,open:.43,rise:.65,hang:1.92,dive:.45,brace:.14,land:.78,height:4.9,force:.74},
+  normal:  {step:.36,open:.52,rise:.76,hang:2.16,dive:.51,brace:.18,land:.96,height:6.1,force:1},
+  heavy:   {step:.39,open:.61,rise:.85,hang:2.38,dive:.56,brace:.21,land:1.15,height:7.2,force:1.45},
+  ultimate:{step:.42,open:.70,rise:.92,hang:2.58,dive:.62,brace:.24,land:1.32,height:8.4,force:1.83}
+}
+
+// Recompute after fitting the blade to the shield or torso, including in combos.
+export function alignAngelPath({angel,from,stance,yaw,bend}){
+  const reach=(stance[0]-from[0])*Math.sin(yaw)+(stance[2]-from[2])*Math.cos(yaw)
+  const step=Math.min(1.09,Math.max(-.55,reach*.32))
+  angel.takeoff=offset(from,yaw,step,bend*.56)
+  const forward=Math.min(reach-3.1,step+Math.max(0,reach-step)*.24)
+  angel.apex=offset(from,yaw,forward,bend*1.72)
+  angel.apex[1]+=angel.height
+}
+
+function angelBeat({power,motion},victim,i,start,from,lane,rand){
+  const timing=angelTimings[power],defense=chooseDefense(victim,i)
+  const ready=start+timing.step,lift=ready+timing.open,hover=lift+timing.rise
+  const release=hover+timing.hang,flight=timing.dive,slow=defense==='evade'?.23:0
+  const contact=release+flight+slow,yaw=yawTo(from,victim.home)
+  const angel={lift,hover,launch:release,flight,slow,contact,recover:contact+timing.brace,height:timing.height,motion}
+  const beat={i,start,ready,release,angel,from,yaw,lane,main:victim.i,reverse:false,clip:'sword_overhead_cleave',
+    stance:offset(victim.home,yaw,-1.62),bend:lane*(.16+rand()*.38),power:timing.force,end:contact+timing.land}
+  alignAngelPath(beat)
+  const event={variant:'angelic',id:i,beat:i,index:0,target:victim.i,launch:release,flight,slow,contact,defense,hold:0,
+    radius:beat.power*(.91+rand()*.16),curve:(rand()-.5)*1.2,roll:(rand()-.5)*.55,seed:Math.floor(rand()*0x7fffffff)}
+  return {beat,event}
+}
 
 function formation(c){
   const rand=stream(c.seed,0)
@@ -124,6 +159,14 @@ export function planCombat(input={},player=null){
     const targets=Array.from({length:count},(_,j)=>all?(first+j)%c.enemies:select(j))
     const victim=enemies[targets[0]],melee=c.type==='slash'
     const lane=side*(i%2===0?1:-1)
+    if(c.type==='special'){
+      const {beat,event}=angelBeat(c,victim,i,time,from,lane,rand)
+      beats.push(beat)
+      events.push(event)
+      time=beat.end
+      from=beat.stance
+      continue
+    }
     const center=melee?victim.home:[-4.1+rand()*1.25,0,lane*(.9+rand()*1.7)]
     if(player&&!melee){
       const advance=({step:.2,dash:1.75,blink:2.1,teleport:2.65})[c.motion]
@@ -210,13 +253,13 @@ export function flightPhase(e,t){
 // Fast entry with zero endpoint velocities, including between chained dashes.
 export const dashProgress=u=>1-(1-u)**3*(1+3*u)
 
-export function approach(beat,t,mode){
+export function approach(beat,t,mode=beat.angel?.motion){
   const u=sat((t-beat.start)/(beat.ready-beat.start))
   const warp=mode==='blink'||mode==='teleport'
   const f=warp?+(u>=.5):mode==='dash'?dashProgress(u):smooth(u)
-  const p=mix(beat.from,beat.stance,f)
+  const p=mix(beat.from,beat.angel?.takeoff??beat.stance,f)
   const arc=Math.sin(f*Math.PI)
-  p[2]+=beat.bend*arc
+  p[2]+=beat.bend*arc*(beat.angel?.22:1)
   p[1]+=arc*(mode==='step'?.08:.2)
   const visibility=warp?1-smooth((u-.14)/.28)+smooth((u-.58)/.28):1
   return {p,visibility,u}

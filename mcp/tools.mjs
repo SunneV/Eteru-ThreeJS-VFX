@@ -17,6 +17,15 @@ async function sceneEffect(ref){
 }
 import {allBlocks} from '../src/core/blocks.js'
 import {slug} from './workspace.mjs'
+import {changeList} from '../src/core/changeList.js'
+import {libraryTool,readMyFx,myFxRef} from './library.mjs'
+import {wingMotions} from '../src/combat/plan.js'
+import {authorTools,createAuthorHandlers} from './author.mjs'
+import {compareTools,createCompareHandlers} from './compare.mjs'
+import {shaderTool,shaderHandler} from './shader.mjs'
+import {performanceTools,createPerformanceHandlers} from './performance.mjs'
+import {reviewTool,reviewHandler} from './review.mjs'
+import {videoTool,videoHandler} from './video.mjs'
 
 // MCP tools over the API facade. Each handler returns {text, data?, images?};
 // thrown errors become MCP tool errors with their message.
@@ -26,6 +35,8 @@ const docSchema={type:'object',description:'An eteru-vfx/1 document (see vfx_sch
 const settingsSchema={type:'object',description:'Editor settings applied on top of the preset, e.g. {"style":"toon","mood":"none","density":1.3}. See vfx_schema of "settings".'}
 const choice=values=>({type:'string',enum:Object.keys(values)})
 const combatSchema={type:'object',additionalProperties:false,properties:{
+  wingMotion:choice(wingMotions),
+  wingPitch:{type:'integer',minimum:0,maximum:60},
   type:choice(api.attacks),variant:choice(Object.assign({},...Object.values(api.variants))),power:choice(api.powers),behavior:choice(api.behaviors),brainSeed:{type:'integer',minimum:0,maximum:2147483647},motion:choice(api.movements),wave:choice(api.waves),
   durability:choice({hits:1,hp:1}),wardHp:{type:'integer',minimum:50,maximum:1500},
   shell:choice({hex:1,glass:1,prism:1,tide:1}),barrierId:{type:'integer',minimum:0,maximum:999999},
@@ -60,12 +71,13 @@ const layerSchema={type:'object',description:'One layer. Give use (a reference),
     use:refSchema,kind:{type:'string'},params:{type:'object',description:'Renderer params for an inline kind layer.'},
     effect:{type:'object'},at:{type:'array',items:{type:'number'},description:'[a, b] fractions of the parent duration.'},
     with:{type:'object',description:'Child inputs, e.g. {"palette":"$palette"}.'},transform:{type:'object'},anchor:{type:'string'},
+    colorRole:{type:'string'},beatAnchor:{type:'string'},array:{type:'object'},motion:{type:'object'},envelope:{type:'object'},
     speed:{type:'number'},mod:{type:'boolean',description:'Force (true) or prevent (false) a stacked mod layer.'}}}
 const target={type:'string',enum:Object.keys(api.targets)}
 
 export const tools=[
   {name:'vfx_search',title:'Search effects',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'Find effects in the published catalog (4812 presets) or in the workspace drafts. Use scope attacks for Combat Studio recipes that can be passed as combat to vfx_preview. Use scope scene-effects for timed scene variants, with type, kind, family and element filters. Text matches names, descriptions, elements and series; filters narrow by facets. One result per variant family unless filters.family is set. Returns compact entries with ref, name, kind, type, element, duration and palette.',
+    description:`Find effects in the published catalog (${api.catalogSize()} presets) or in workspace drafts. Use scope attacks for Combat Studio recipes accepted by vfx_preview. Use scope scene-effects for timed scene variants. Search names, descriptions, elements and series or filter by type, kind, family and element. Returns one result per variant family unless filters.family is set. Entries include ref, name, kind, type, element, duration and palette.`,
     inputSchema:{type:'object',additionalProperties:false,properties:{
       query:{type:'string',description:'Words, e.g. "fire orb", or "#4767" for one ID.'},filters:filtersSchema,
       scope:{type:'string',enum:['catalog','drafts','all','scene-effects','attacks'],default:'catalog'},
@@ -85,11 +97,17 @@ export const tools=[
   {name:'vfx_edit',title:'Edit a document',annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
     description:'Apply a patch and validate the result. patch is an RFC 7396 merge patch object, e.g. {"palette":["#1b0b3a","#ff5a1f","#fff2b0"]} or {"render":{"params":{"size":1.3}}}, or an RFC 6902 array, e.g. [{"op":"replace","path":"/layers/0/effect/render/params/size","value":1.3}]. Editing a published effect makes a draft (no id, origin "fx:<id>"). save_as stores the result as draft:<name>; editing draft:<name> saves back to it.',
     inputSchema:{type:'object',additionalProperties:false,required:['patch'],properties:{ref:refSchema,doc:docSchema,
+      revision:{type:'string',description:'For ref "editor:active", pass the revision from vfx_editor to propose a change for review without modifying the browser project.'},
       patch:{anyOf:[{type:'object'},{type:'array',items:{type:'object'}}]},save_as:{type:'string'}}}},
+  {name:'vfx_editor',title:'Read shared editor project',annotations:{readOnlyHint:true,openWorldHint:false},
+    description:'Read the project shared in local Live, selected layer, playhead, revision and Auto apply status (allowHandles). Use this revision with editor:active and read back the result.',
+    inputSchema:{type:'object',additionalProperties:false,properties:{}}},
   {name:'vfx_compose',title:'Compose effects',annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
-    description:'Build a composition (layers of components) or a scene (actors + links + outcome) from references, native blk-* blocks, actors and inputs, validate and resolve it, save it as draft:<name> and push to the live preview.',
+    description:'Build a composition (layers of components) or a scene (actors + links + outcome) from references, native blk-* blocks, actors and inputs, validate and resolve it, save it as draft:<name> and send a proposal to Live for review.',
     inputSchema:{type:'object',additionalProperties:false,required:['name'],properties:{
       level:{type:'string',enum:['composition','scene'],default:'composition'},name:{type:'string'},description:{type:'string'},
+      duration:{type:'number'},loop:{type:'boolean'},colorDirector:{type:'object'},beats:{type:'array',items:{type:'object'}},
+      timeWarp:{type:'array',items:{type:'object'}},postFx:{type:'array',items:{type:'object'}},
       palette:{type:'array',items:{type:'string'},description:'Three "#rrggbb" colours; default from the first layer.'},
       layers:{type:'array',items:layerSchema},actors:{type:'array',items:{type:'object'},description:'Scene actors {as, use, position, spawn, with, at}.'},
       links:{type:'array',items:{type:'object'},description:'Scene links {on:"<actor>.<event>", do:"<actor>.<action>", with}.'},
@@ -125,7 +143,14 @@ export const tools=[
       times:{type:'array',items:{type:'number',minimum:0},maxItems:16,description:'Timestamps in seconds (or 0..1 when normalized=true).'},
       normalized:{type:'boolean',default:false,description:'Interpret times as normalized 0..1 fractions of duration.'},
       labels:{type:'boolean',default:true,description:'Draw crisp timestamp labels onto each tile.'},
-      transparent:{type:'boolean',default:false}}}}
+      transparent:{type:'boolean',default:false}}}},
+  libraryTool,...authorTools,...compareTools,shaderTool,...performanceTools,reviewTool,videoTool(combatSchema),
+  {name:'vfx_playback',title:'Control the shared playhead',
+    description:'Play, pause, restart or seek the current shared Creative timeline in seconds. Requires Auto apply, a current revision and a local editor.',
+    annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
+    inputSchema:{type:'object',additionalProperties:false,required:['revision','action'],properties:{
+      revision:{type:'string'},action:{enum:['play','pause','restart','seek']},time:{type:'number',minimum:0}
+    }}}
 ]
 
 const CANONICAL_BLOCKS=[
@@ -136,7 +161,8 @@ const CANONICAL_BLOCKS=[
   'blk-shockwave-ring','blk-aura-halo','blk-dust-shaft','blk-light-pulse','blk-post-cue',
   'blk-aurora-weave','blk-orbital-helix','blk-astral-bloom','blk-crystal-vein','blk-solar-lensing','blk-rune-shell',
   'blk-homing-ribbons','blk-inferno-plume','blk-water-serpent','blk-twin-vortex',
-  'blk-cloud-parting-blast','blk-butterfly-flower'
+  'blk-cloud-parting-blast','blk-butterfly-flower',
+  'blk-aether-loom','blk-chrono-astrolabe','blk-mycelium-bloom','blk-ferro-crucible'
 ]
 import {ACTOR_SOCKETS,ACTOR_WEAPONS,MOTION_CLIPS} from '../src/actors/index.js'
 const CANONICAL_STAGES=['dungeon-hall','training-arena','meadow-aqueduct','none']
@@ -191,17 +217,72 @@ const fail=(message,code='invalid')=>{throw Object.assign(Error(message),{code})
 export function createHandlers({workspace,template,renderer,limits={}}){
   const ctx={library:{get:ref=>workspace.loadDraft(ref)}}
   const frames=request=>renderer().render(request)
+  // The browser has no access to the MCP draft directory. Only expand
+  // references for delivery, keeping the saved document editable.
+  async function forStudio(data){
+    if(!(data.saved||data.proposal)||!data.instantiable)return
+    const doc=data.doc
+    if((doc.layers??doc.actors??[]).some(row=>row.use)||doc.links?.some(row=>row.spawn?.use))
+      return api.resolve(doc,ctx)
+  }
   async function source(args){
+    if(args.direct&&args.ref!=='editor:active')fail('Direct handles require the active shared project')
     if(args.doc!==undefined&&args.ref!==undefined)fail('Give either ref or doc, not both.')
     if(args.doc!==undefined)return structuredClone(args.doc)
     if(args.ref===undefined)fail('Give ref or doc.')
+    if(args.ref==='editor:active'){
+      const current=await workspace.editorSnapshot()
+      if(args.direct&&!current.allowHandles)fail('Direct handles are disabled. Use a proposal or enable Auto apply in Live.')
+      if(!args.revision||args.revision!==current.revision)fail('Project changed or missing revision. Read vfx_editor again and rebase the patch.')
+      args.selectedLayer=current.selectedLayer
+      return current.doc
+    }
+    if(String(args.ref).startsWith('myfx:'))return myFxRef(workspace,args.ref)
     return api.get(args.ref,ctx)
   }
   async function playable(doc){
     try{await api.settings(doc,{},ctx);return {instantiable:true}}
     catch(error){return {instantiable:false,reason:error.message}}
   }
+  async function propose(args,doc,extra={}){
+    const original=await source(args)
+    const validation=api.validate(doc)
+    if(!validation.ok)fail('Invalid proposal: '+validation.errors[0].path+' '+validation.errors[0].message)
+    await api.settings(doc,{},ctx)
+    const revision=args.ref==='editor:active'?args.revision:undefined
+    const data={...extra,doc,validation,revision,proposal:true,instantiable:true}
+    if(data.variants){
+      for(const variant of data.variants){
+        variant.changes=changeList(original,variant.doc)
+        const delivered=await forStudio({...data,doc:variant.doc})
+        if(delivered)variant.doc=delivered
+      }
+      if(Buffer.byteLength(JSON.stringify(data.variants))>2<<20)
+        fail('Variants exceed 2 MiB. Request fewer styles or a smaller source.')
+    }
+    const liveDoc=await forStudio(data)
+    if(args.save_as)data.saved=(await workspace.saveDraft(args.save_as,doc)).ref
+    return {text:json(data),data,liveDoc,changes:changeList(original,doc)}
+  }
+  const deps={source,ctx,propose,renderer,workspace}
   return {
+    ...createAuthorHandlers(deps),
+    ...createCompareHandlers(deps),
+    ...createPerformanceHandlers(deps),
+    vfx_shader:shaderHandler(deps),
+    vfx_review:reviewHandler(deps),
+    vfx_video:videoHandler(deps),
+    async vfx_playback({revision,action,time}){
+      const doc=await source({ref:'editor:active',revision,direct:true})
+      if(!['play','pause','restart','seek'].includes(action))fail('Unknown playback command')
+      if(action==='seek'?(!Number.isFinite(time)||time<0||time>doc.duration):time!==undefined)fail('Provide time inside the take for seek only')
+      const data={revision,playback:{action,time},queued:true}
+      return {data,text:json(data)}
+    },
+    async vfx_library(args){
+      const data=await readMyFx(workspace.root,args)
+      return {text:json(data),data}
+    },
     async vfx_search({query='',filters={},scope='catalog',limit=20,cursor}){
       const out={items:[],total:0,next:null}
       if(scope==='attacks'){
@@ -241,7 +322,7 @@ export function createHandlers({workspace,template,renderer,limits={}}){
         if(settings)fail('Scene effects use the parent scene and actor parameters.')
         return {text:json(data),data}
       }
-      let doc=await api.get(ref,ctx)
+      let doc=await source({ref})
       if(resolve)doc=await api.resolve(doc,ctx)
       const data={doc}
       const record=api.lookup(ref)
@@ -269,24 +350,31 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       if(data.ok)Object.assign(data,await playable(doc))
       return {text:json(data),data}
     },
+    async vfx_editor(){
+      const data=await workspace.editorSnapshot()
+      return {text:json(data),data}
+    },
     async vfx_edit(args){
+      const shared=args.ref==='editor:active'
       const doc=await source(args)
       const {doc:next,changed,validation}=await api.edit(doc,args.patch,ctx)
       const data={doc:next,changed,validation}
+      if(shared&&validation.ok)Object.assign(data,{proposal:true,revision:args.revision})
+      if(String(args.ref).startsWith('myfx:')&&validation.ok)data.proposal=true
       const target=args.save_as??(typeof args.ref==='string'&&args.ref.startsWith('draft:')?args.ref:null)
       if(target){
         if(!validation.ok)fail('Not saved: the edited document is invalid: '+validation.errors.slice(0,5).map(e=>e.path+' '+e.message).join('; '))
         data.saved=(await workspace.saveDraft(target,next)).ref
       }
       if(validation.ok)Object.assign(data,await playable(next))
-      return {text:json(data),data}
+      return {text:json(data),data,changes:changeList(doc,next),liveDoc:await forStudio(data)}
     },
     async vfx_compose(args){
       const level=args.level??'composition'
       const doc={format:api.FORMAT,level,name:args.name}
       if(args.description)doc.description=args.description
       if(args.palette)doc.palette=args.palette
-      for(const k of ['inputs','anchors'])if(args[k])doc[k]=args[k]
+      for(const k of ['inputs','anchors','duration','loop','colorDirector','beats','timeWarp','postFx'])if(args[k]!==undefined)doc[k]=args[k]
       if(level==='composition'){
         if(!args.layers?.length)fail('A composition needs layers.')
         const used=new Set()
@@ -322,14 +410,15 @@ export function createHandlers({workspace,template,renderer,limits={}}){
         Object.assign(data,await playable(doc))
         data.saved=(await workspace.saveDraft(args.save_as??args.name,doc)).ref
       }
-      return {text:json(data),data}
+      return {text:json(data),data,liveDoc:await forStudio(data)}
     },
     async vfx_preview(args){
       const combat=args.combat?api.combatConfig(args.combat):null
       if(combat&&['ref','doc','weapon','scenario','distance','settings'].some(k=>args[k]!=null))fail('Use combat by itself with size, times, frames or transparent.')
       if(combat&&args.actor&&args.actor!=='off')fail('Combat already supplies the actors.')
-      const doc=combat?{combat}:await source(args)
-      const state=combat?{...defaultState(),style:'cinematic',mood:'studio'}:(await api.settings(doc,args.settings??{},ctx)).state
+      const {resolved:doc,state}=combat
+        ?{resolved:{combat},state:{...defaultState(),style:'cinematic',mood:'studio'}}
+        :await api.settings(await source(args),args.settings??{},ctx)
       if(args.times!==undefined&&(!Array.isArray(args.times)||!args.times.length||args.times.length>8||
           args.times.some(t=>!Number.isFinite(t)||t<0)))fail('Provide 1 to 8 non-negative frame times in seconds.')
       if(args.frames!==undefined&&!Number.isInteger(args.frames))fail('Frame count must be an integer.')
@@ -397,7 +486,8 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       const stages=stageMod?.STAGE_PRESETS??CANONICAL_STAGES
       const liveStatus=workspace.getLiveStatus?.()??{state:'idle',updatedAt:0}
       const data={
-        blocks,
+        blocks,tools:tools.map(t=>t.name),
+        delivery:{tool:'vfx_review',final:true,requires:['purpose','visual inspection'],resolution:[1920,1080]},
         counts:{blocks:blocks.length,actorSockets:actorSockets.length,weapons:weapons.length,motionClips:motionClips.length,stages:stages.length,kinds:api.kinds.length},
         actorSockets,
         actions:api.ACTION_LABELS,

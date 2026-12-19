@@ -1,7 +1,8 @@
 import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
+import {installSoftParticles} from './particleDepth.js'
 import {geometryStyle,isToon} from './look.js'
-import {sampleTime} from './clock.js'
+import {effectTime} from './clock.js'
 import '../kinds.js'
 import {fallbackRuntime,runtimeOf,sharedLayers} from '../core/registry.js'
 import {applyPlayEnvelope} from '../core/material.js'
@@ -85,6 +86,7 @@ function createEmitter(config){
   }
   if(config.main!==false)add(config.kind)
   config.mods.forEach((m,i)=>add(m,true,i+1))
+  installSoftParticles(group)
   let tempo=config.rate
   function setTransform(scale,height,rate,girth=config.girth??1,stretch=config.stretch??1){
     group.scale.set(girth,stretch,girth).multiplyScalar(scale*config.size)
@@ -92,14 +94,14 @@ function createEmitter(config){
     tempo=rate
   }
   setTransform(config.scale,config.height,config.rate)
-  function update(seconds,wind=windAt(config,seconds)){
+  function update(seconds,wind=windAt(config,seconds),timing=config){
     const elapsed=Math.max(0,seconds*config.energy*tempo)
     const raw=repeat?elapsed%cycle:Math.min(cycle,elapsed)
     group.visible=repeat||elapsed<cycle
     // Continuous environmental fields carry their turbulence through the loop point.
     const live=repeat&&config.loop&&!runtimeOf(config.kind).loopRestart?elapsed:raw
     const rigid=config.shieldMode==='still'
-    const t=rigid?cycle*.42:sampleTime(config,live)
+    const t=rigid?cycle*.42:effectTime(timing,live,tempo)
     const phase=raw/cycle
     power.value=config.loop?1:T.MathUtils.smoothstep(phase,0,.038)*(1-T.MathUtils.smoothstep(phase,.78,1))
     for(let i=0;i<ticks.length;i++)ticks[i](t,rigid?0:wind[0],rigid?0:wind[1])
@@ -127,6 +129,7 @@ export function createVFX(config){
   group.name=config.short
   let level=-1,active,scale=config.scale,height=config.height,rate=config.rate,seconds=0,wind,girth=config.girth??1,stretch=config.stretch??1
   const cache=new Map()
+  let timing=config
   function setLOD(n){
     n=Math.max(0,Math.min(3,Number(n)||0))|0
     if(n===level)return
@@ -134,7 +137,7 @@ export function createVFX(config){
     const next=cache.get(n)||createEmitter({...config,lod:n,density:Math.max(.06,config.density*budget),
       quality:n>=2?'eco':config.quality,scale,height,rate})
     next.setTransform(scale,height,rate,girth,stretch)
-    next.update(seconds,wind)
+    next.update(seconds,wind,timing)
     active?.group.removeFromParent()
     active=next;group.add(active.group)
     // Keep the most recent pair warm when the camera crosses an LOD threshold.
@@ -145,7 +148,10 @@ export function createVFX(config){
     }
     level=n
   }
-  function update(s,w){seconds=sourceSeconds(config,s,rate);wind=w;active.update(seconds,w)}
+  function update(s,w,clock=config){
+    seconds=sourceSeconds(config,s,rate);wind=w;timing=clock
+    active.update(seconds,w,timing)
+  }
   function setTransform(a,b,c,d=girth,e=stretch){scale=a;height=b;rate=c;girth=d;stretch=e;active.setTransform(a,b,c,d,e)}
   function setDistance(d){setLOD(lodForDistance(d,level))}
   setLOD(config.lod)

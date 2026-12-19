@@ -1,0 +1,82 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Chronoshatter Astrolabe",
+  "description": "Tri-axial armillary rings erupt prismatic time-shards, freeze them motionless in mid-air stasis, and rewind them into the core.",
+  "palette": [
+    "#0c1a3e",
+    "#3da9fc",
+    "#ffe7a3"
+  ],
+  "duration": 4.6,
+  "loop": false,
+  "seed": 48140,
+  "layers": [
+    {
+      "as": "gimbal-astrolabe",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "duration": 4.6,
+        "loop": false,
+        "seed": 48141,
+        "palette": ["#0c1a3e", "#3da9fc", "#ffe7a3"],
+        "render": {
+          "kind": "blk-chrono-astrolabe",
+          "params": {
+            "radius": 1.95,
+            "shardCount": 64,
+            "freezeAt": 0.26,
+            "rewindAt": 0.70,
+            "dispersion": 1.25,
+            "intensity": 1.85
+          }
+        }
+      }
+    },
+    {
+      "as": "starlight-orbit",
+      "at": [0, 0.95],
+      "transform": { "position": [0, 0.2, 0] },
+      "effect": {
+        "level": "effect",
+        "duration": 4.37,
+        "loop": true,
+        "seed": 48142,
+        "palette": ["#07122b", "#2268b8", "#9be8ff"],
+        "render": {
+          "kind": "blk-orbital-helix",
+          "params": {
+            "radius": 1.55,
+            "height": 2.4,
+            "turns": 1.4,
+            "sparkCount": 48,
+            "intensity": 0.72
+          }
+        }
+      }
+    },
+    {
+      "as": "implosion-ring",
+      "at": [0.88, 1],
+      "transform": { "position": [0, 1.42, 0] },
+      "effect": {
+        "level": "effect",
+        "duration": 0.55,
+        "loop": false,
+        "seed": 48143,
+        "palette": ["#0c1a3e", "#3da9fc", "#ffe7a3"],
+        "render": {
+          "kind": "blk-shockwave-ring",
+          "params": {
+            "maxRadius": 3.1,
+            "tubeRadius": 0.045,
+            "tiltX": 78,
+            "tiltZ": -14,
+            "intensity": 1.45
+          }
+        }
+      }
+    }
+  ]
+}

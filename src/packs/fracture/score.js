@@ -90,11 +90,12 @@ export function frame(s,t){
 
 // A curve receives [0,1] and writes into the same reusable vector at each
 // sample. Width is the full feathered contour, in local metres.
-export function paths(state,line){
+export function paths(state,line,section){
   const {s,p,f,a,L,H,W,step,clock:t,age,wave,life,grow,charge,kick,hit,burst,turn,θ,A,wide,close,gates}=state
   if(life<=0)return
   const detail=s.lod<2,N=detail?13:7
   const arc=(r,rx,rz,rot,w,opacity,color,start=0,span=tau,z=0,h=2.7)=>{
+    if(section==='Threads')return
     const C=cos(rot),S=sin(rot)
     line(w,opacity,color,(u,v)=>{
       const b=start+span*u,x=r*cos(b),y=rx*sin(b)
@@ -178,7 +179,7 @@ export function paths(state,line){
     const n=f===5?4:9
     for(let i=0;i<gates.length;i++){
       const g=gates[i],b=Math.atan2(g.y-2.7,g.x)
-      for(let k=0;k<n;k++){
+      for(let k=0;section!=='Rings'&&k<n;k++){
         const speed=k===0?1:1-.067*(k%4)
         const lead=clamp(charge*speed+.41*step(H,H+.09))
         const fade=step(L-.047,L+.024)*(1-step(H+.038,H+.246))
@@ -192,7 +193,7 @@ export function paths(state,line){
           v[2]=g.z*(1-q)+pulse*(.42+.47*sin(k*3.44+q*swirl+t*3))
         })
       }
-      for(let ring=0;ring<(detail?2:1);ring++){
+      for(let ring=0;section!=='Threads'&&ring<(detail?2:1);ring++){
         const radius=1.09+.071*ring,c=cos(g.angle),h=sin(g.angle)
         line(.061,.82,.62,(u,v)=>{
           const b=u*PI*1.74+t*(ring?-.61:.67)+i+ring*3

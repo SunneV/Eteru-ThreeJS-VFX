@@ -1,5 +1,6 @@
 import {lcgStep} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
+import {instanceBands} from '../../core/geometry/instanceBands.js'
 import * as T from 'three'
 
 // All flow coordinates are evaluated from the playhead. Droplet velocities
@@ -183,6 +184,7 @@ export function hydro(group,recipe) {
     const mesh=new T.Mesh(geo,mat)
     mesh.name='Hydro · '+label
     mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
+    if(recipe.splitParts&&label==='drifting flakes')instanceBands(mesh,'variationB','Fine snow','Large flakes')
   }
   // Specular, backlit droplets; projected velocity controls the shutter smear.
   const drop=`

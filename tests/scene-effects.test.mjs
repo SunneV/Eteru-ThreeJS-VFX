@@ -24,7 +24,7 @@ test('the scene catalog and MCP round-trip inline effects and references with no
   }
   assert.equal(cursor,null)
   assert.equal(entries.length,first.total)
-  assert.equal(entries.filter(e=>e.scene==='archmage-gothic-duel').length,76)
+  assert.equal(entries.filter(e=>e.scene==='archmage-gothic-duel').length,77)
   assert.equal(entries.filter(e=>e.scene==='meadow-aqueduct-duel').length,38)
   assert.equal(new Set(entries.map(e=>e.ref)).size,entries.length)
   const {items}= (await api.vfx_search({scope:'scene-effects',query:'emerald flight aura'})).data

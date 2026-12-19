@@ -1,0 +1,17 @@
+[package]
+name = "eteru-vfx-parity"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = [
+  "default_app", "std", "multi_threaded", "bevy_window", "bevy_render",
+  "bevy_core_pipeline", "bevy_pbr", "bevy_image", "bevy_mesh", "bevy_camera",
+  "bevy_light", "bevy_shader", "bevy_material", "png"
+] }
+
+[profile.dev]
+debug = 0
+incremental = false

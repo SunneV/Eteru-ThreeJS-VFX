@@ -1,3 +1,6 @@
+import {createLiveReview} from './liveReview.js'
+import {toolLabel} from './liveChanges.js'
+
 const LIVE_NS=['','_eteru_vfx','live'].join('/').replace('/_','/__')
 
 function bytesToBase64Url(bytes){
@@ -60,6 +63,8 @@ export function parseLiveEvent(rawData,eventType='live'){
   }
   return {
     state,
+    history:Array.isArray(payload.history)?payload.history:null,
+    id:payload.id,
     tool:payload.tool||'',
     label:payload.label||payload.message||payload.name||'',
     name:payload.name||'',
@@ -71,11 +76,27 @@ export function parseLiveEvent(rawData,eventType='live'){
   }
 }
 
+export function localLiveHost(location,document){
+  return /^https?:$/.test(location?.protocol)&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)
+    &&!!document?.querySelector('meta[name="eteru-live"][content="local"]')
+}
+
+export async function liveClientConfig(){
+  if(!localLiveHost(globalThis.location,globalThis.document))return null
+  const response=await fetch(LIVE_NS+'/config',{cache:'no-store',mode:'same-origin',redirect:'error',headers:{'X-Eteru-Studio':'setup'}})
+  if(!response.ok)throw Error('Local setup unavailable')
+  return response.json()
+}
+
 export function resolveLiveEndpoints(search=''){
   const params=new URLSearchParams(search)
   const relay=params.get('relay')?.trim()||''
   const autoConnect=params.get('live')==='1'||Boolean(relay)
   if(relay){
+    let url
+    try{url=new URL(relay)}catch{}
+    if(!url||!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||!/^https?:$/.test(url.protocol)||url.username||url.password)
+      return resolveLiveEndpoints()
     const base=relay.replace(/\/+$/,'')
     return {
       sseUrl:base,
@@ -100,7 +121,8 @@ const MAGIC_SIGIL=`<svg class="liveSigil" viewBox="0 0 36 36" aria-hidden="true"
   <circle cx="18" cy="18" r="2.6" fill="currentColor"/>
 </svg>`
 
-export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,notify}={}){
+export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview,cookingVfx,onStatusChange,notify,projects}={}){
+  const available=localLiveHost(globalThis.location,globalThis.document)
   const endpoints=resolveLiveEndpoints(typeof location!=='undefined'?location.search:'')
   let source=null
   let connected=false
@@ -111,8 +133,11 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
   let simTimer=null
   let popOpen=false
 
-  const pill=typeof document!=='undefined'?document.createElement('div'):null
-  const popover=typeof document!=='undefined'?document.createElement('div'):null
+  const pill=available?document.createElement('div'):null
+  const popover=available?document.createElement('div'):null
+  const review=available&&snapshot?createLiveReview({snapshot,preview,onDocument,onPlayback,notify,projects,
+    libraryEndpoint:endpoints.relay?null:LIVE_NS+'/library',
+    editorEndpoint:endpoints.relay?null:LIVE_NS+'/editor',update:renderPill}):null
 
   if(pill&&stageEl){
     pill.id='livePill'
@@ -146,21 +171,25 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
       const act=btn.dataset.live
       if(act==='connect'){connect();renderPopover()}
       else if(act==='disconnect'){disconnect();renderPopover()}
-      else if(act==='simulate'){simulateCooking();popOpen=false;renderPopover()}
+      else if(act==='simulate'){
+        clearTimeout(simTimer)
+        cookingVfx?.setState('cooking')
+        simTimer=setTimeout(()=>cookingVfx?.triggerReveal(),1800)
+      }
       else if(act==='copyUrl'){copyLiveUrl()}
-      else if(act==='close'){popOpen=false;renderPopover()}
+      else if(act==='close'){popOpen=false;renderPopover();renderPill()}
     })
   }
 
   function renderPill(){
     if(!pill)return
-    const visible=connected||uiState==='cooking'||uiState==='ready'||uiState==='error'||popOpen
+    const visible=!!source||connected||uiState==='cooking'||uiState==='ready'||uiState==='error'
     pill.hidden=!visible
     pill.dataset.state=uiState
     const titleEl=pill.querySelector('.liveTitle')
     const subEl=pill.querySelector('.liveSub')
     if(uiState==='cooking'){
-      titleEl.textContent='AI Cooking...'
+      titleEl.textContent='AI working'
       subEl.textContent=activeMessage||'Synthesizing VFX...'
     }else if(uiState==='ready'){
       titleEl.textContent='AI Ready'
@@ -170,7 +199,7 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
       subEl.textContent=activeMessage||'Check MCP log'
     }else if(connected){
       titleEl.textContent='Live MCP'
-      subEl.textContent='Waiting'
+      subEl.textContent=review?.pending?review.pending+' to review':'Waiting'
     }else{
       titleEl.textContent='Live Sync'
       subEl.textContent='Disconnected'
@@ -183,24 +212,23 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
   function renderPopover(){
     if(!popover)return
     popover.hidden=!popOpen
-    if(!popOpen)return
-    const liveHref=typeof location!=='undefined'?new URL(location.href):null
-    if(liveHref)liveHref.searchParams.set('live','1')
+    if(!popOpen){review?.stop();return}
     popover.innerHTML=`<header>
-      <strong>Live MCP Sync</strong>
+      <strong>Live MCP</strong>
+      <button type="button" class="flat liveTest" data-live="simulate" title="Test the local activity animation">Test animation</button>
+      <span class="liveConnection" role="status"></span>
       <button type="button" class="flat" data-live="close" aria-label="Close">×</button>
     </header>
     <div class="livePopBody">
-      <div class="liveMetaRow"><span>Status</span><b>${connected?uiState.toUpperCase():'OFFLINE'}</b></div>
-      <div class="liveMetaRow"><span>Stream</span><code>${endpoints.sseUrl}</code></div>
       <div class="livePopActions">
-        ${connected
+        ${source
           ?'<button type="button" class="action" data-live="disconnect">Disconnect</button>'
           :'<button type="button" class="action green" data-live="connect">Connect Live</button>'}
-        <button type="button" class="action" data-live="simulate">Test AI Cooking</button>
+        <button type="button" class="action" data-live="copyUrl">Copy Live link</button>
       </div>
-      <button type="button" class="action liveCopyBtn" data-live="copyUrl">Copy ?live=1 Studio URL</button>
     </div>`
+    popover.querySelector('.liveConnection').textContent=connected?'Connected':source?'Connecting':'Offline'
+    review?.mount(popover,connected)
     renderPill()
   }
 
@@ -215,30 +243,15 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
       notify?.(text)
     }
   }
-
-  async function applyLatestDoc(payload){
-    let doc=payload.doc
-    if(!doc&&typeof fetch==='function'){
-      try{
-        const res=await fetch(endpoints.latestUrl,{cache:'no-store'})
-        if(res.ok){
-          const latest=await res.json()
-          doc=latest?.doc??null
-        }
-      }catch{}
-    }
-    if(doc&&doc.format==='eteru-vfx/1'){
-      await onDocument?.(doc)
-    }
-  }
-
   function handlePayload(raw,eventType='live'){
     const msg=parseLiveEvent(raw,eventType)
+    if(review&&msg.history)review.receive(msg.history)
+    else if(review&&msg.doc)review.receive([{...msg,id:msg.id||String(msg.updatedAt)}])
     clearTimeout(readyTimer)
     if(msg.state==='cooking'){
       uiState='cooking'
-      activeMessage=msg.label||(msg.tool?`Running ${msg.tool}…`:'Composing VFX…')
-      cookingVfx?.setState('cooking')
+      activeMessage=msg.tool?toolLabel(msg.tool):msg.label||'Composing VFX…'
+      if(!review||snapshot()?.mode!=='creative')cookingVfx?.setState('cooking')
       renderPill()
       return
     }
@@ -247,10 +260,9 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
       if(msg.updatedAt>lastAppliedAt)lastAppliedAt=msg.updatedAt
       if(isNew&&(msg.doc||msg.updatedAt>0)){
         uiState='ready'
-        activeMessage=msg.name||msg.label||'Applied live update'
-        cookingVfx?.triggerReveal()
+        activeMessage=msg.doc?'Ready to review':toolLabel(msg.tool)
+        if(!review||snapshot()?.mode!=='creative')cookingVfx?.triggerReveal()
         renderPill()
-        applyLatestDoc(msg).catch(()=>{})
         readyTimer=setTimeout(()=>{
           uiState=connected?'idle':'disconnected'
           activeMessage=''
@@ -282,17 +294,19 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
   }
 
   function connect(){
+    if(!available||typeof EventSource==='undefined')return false
     if(source)return true
-    connected=true
-    uiState='idle'
+    uiState='connecting'
     activeMessage=''
     renderPill()
-    if(typeof EventSource==='undefined'){
-      return false
-    }
     try{
       const es=new EventSource(endpoints.sseUrl)
       source=es
+      es.onopen=()=>{
+        if(source!==es)return
+        connected=true;uiState='idle'
+        renderPill();renderPopover()
+      }
       const bind=type=>es.addEventListener(type,ev=>handlePayload(ev.data,type))
       bind('live')
       bind('hello')
@@ -300,15 +314,26 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
       bind('ready')
       es.onmessage=ev=>handlePayload(ev.data,'live')
       es.addEventListener('error',ev=>{
+        if(source!==es)return
         if(ev?.data)handlePayload(ev.data,'error')
+        else{
+          connected=false
+          review?.stopSharing()
+          if(es.readyState===2)source=null
+          uiState=source?'reconnecting':'error'
+          renderPill();renderPopover()
+        }
       })
       return true
     }catch{
+      disconnect()
       return false
     }
   }
 
   function disconnect(){
+    review?.stopSharing()
+    review?.stop()
     clearTimeout(readyTimer)
     clearTimeout(simTimer)
     if(source){
@@ -323,46 +348,31 @@ export function createLiveBridge({stageEl,onDocument,cookingVfx,onStatusChange,n
   }
 
   function toggle(){
-    if(connected)disconnect()
+    if(source)disconnect()
     else connect()
-    return connected
+    return !!source
   }
 
   function openPopover(force){
+    if(!available)return
     popOpen=force!==undefined?Boolean(force):!popOpen
     renderPopover()
+    if(!popOpen)renderPill()
   }
 
-  function simulateCooking(doc=null){
-    clearTimeout(simTimer)
-    clearTimeout(readyTimer)
-    uiState='cooking'
-    activeMessage='Composing duel preview…'
-    cookingVfx?.setState('cooking')
-    renderPill()
-    simTimer=setTimeout(()=>{
-      uiState='ready'
-      activeMessage=doc?.name||'AI Preview Ready'
-      cookingVfx?.triggerReveal()
-      renderPill()
-      if(doc)onDocument?.(doc)
-      readyTimer=setTimeout(()=>{
-        uiState=connected?'idle':'disconnected'
-        activeMessage=''
-        renderPill()
-      },2500)
-    },1800)
-  }
 
-  if(endpoints.autoConnect)connect()
+  if(available&&endpoints.autoConnect)connect()
   else renderPill()
 
   return {
+    available,
+    get pending(){return review?.pending||0},
+    projectChanged:()=>review?.projectChanged(),
     connect,
     disconnect,
     toggle,
     openPopover,
-    simulateCooking,
+    get popOpen(){return popOpen},
     handlePayload,
     get connected(){return connected},
     get state(){return uiState},

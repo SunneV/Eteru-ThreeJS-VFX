@@ -74,6 +74,8 @@ export function shadeVolume(ctx,params,builder){
   }
   const noise=noiseVolume(ctx)
   const geo=new T.BoxGeometry(2,2,2)
+  // The volume shader only shades inside this transformed unit box.
+  geo.computeBoundingSphere()
   const vector=()=>new T.Vector3()
   const a=vector(),b=vector(),dir=vector(),light=vector(),z=new T.Vector3(0,0,1)
   const color=i=>new T.Color(ctx.palette[i])
@@ -88,7 +90,6 @@ export function shadeVolume(ctx,params,builder){
       uniforms,side:T.BackSide,transparent:true,depthWrite:false,blending:T.NormalBlending})
     const mesh=new T.Mesh(geo,mat)
     mesh.name='volume-'+key
-    mesh.frustumCulled=false
     mesh.renderOrder=key==='breaker'?6:key==='glass'||key==='script'?2:8
     group.add(mesh)
     return {mesh,uniforms,side}

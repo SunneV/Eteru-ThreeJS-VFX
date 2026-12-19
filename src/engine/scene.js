@@ -12,6 +12,9 @@ import {hitSurface} from './picking.js'
 import {createDirector} from './director.js'
 import * as T from 'three'
 import {OrbitControls} from '../../vendor/OrbitControls.js'
+import {groundNavigation} from './groundNavigation.js'
+import {compositionShot,heldTime,impactMotion} from './impactMotion.js'
+import {cameraPose} from '../core/cameraKeys.js'
 import {makeHighlands} from './highlands.js'
 import {createFilm} from './film.js'
 import {sceneMist} from './sceneMist.js'
@@ -68,7 +71,7 @@ export function createStage(canvas,initial) {
   let sceneRef=null
   let tw=0,th=0,subject=null,actorDistance,actorWeapon=null,scenario='auto',practice=null,source=initial
   const modest=(globalThis.navigator?.deviceMemory??8)<=4
-  const cache=previewCache(modest?{count:3,limit:19*1024*1024}:{})
+  const cache=previewCache(modest?{count:3,limit:19*1024*1024}:{count:10})
   let lastSeries=''
   const studio=makeFloor(glow)
   scene.add(studio)
@@ -108,12 +111,32 @@ export function createStage(canvas,initial) {
     world.setPlatform(visible.dais)
     if(dais.visible!==visible.dais){dais.visible=visible.dais;renderer.shadowMap.needsUpdate=true}
   }
+  function previewKey(s,paths){
+    const {phaseTiming,wind,direction,gusts,mood,platform,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,
+      lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,
+      viewMode,shot,travel,shake,smoothing,cameraCadence,holdMs,impactBlur,clipSeconds,...recipe}=s
+    return JSON.stringify(paths?[recipe,previewSig]:recipe)
+  }
+  function buildPreview(s,bladePaths){
+    const lod=s.lod==='auto'?lodForDistance(controls.getDistance()):Number(s.lod)
+    return createVFX({...s,bladePaths,phaseTiming:null,lod})
+  }
+  function preparePreview(s){
+    if(modest||docMode||previewActorMode!=='off'||s.style!==style)return
+    const key=previewKey(s)
+    if(key===prev||cache.has(key))return
+    const candidate=buildPreview(s)
+    // Let the driver start linking during hover, outside the user's click.
+    // Use the same linear target and stage lights as the next real draw.
+    if(renderer.extensions?.has('KHR_parallel_shader_compile'))film?.prepare?.(candidate.group,camera,scene)
+    cache.put(key,candidate,s.id+'-'+style)
+  }
   function configure(input) {
     source=input
     const selfContained=source.surfaceResponse==='dissolve'&&source.subject==='actor'
     const s=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
     if(docMode)clearDoc()
-    const {phaseTiming,wind,direction,gusts,mood:m,platform,quality:q,lod,hz,height,scale,girth,stretch,rate,bloom,exposure,heat,lightingPower,saturation,contrast,vignette,outline,levels,fringe,softness,facets,resolve,lensBlur,air,looks,viewMode,shot,travel,shake,smoothing,cameraCadence,...recipe}=s
+    const {mood:m,platform,quality:q,lod,height,scale,girth,stretch,rate}=s
     const needsClose=!!lookOf(s).close
     const newPerspective=needsClose!==nearView||cinematic!==isFilm(s.style)
     nearView=needsClose
@@ -125,11 +148,10 @@ export function createStage(canvas,initial) {
     if(newPerspective)reset()
     settings=s
     syncPreviewActor(false)
-    recipe.quality=q
     const bladePaths=previewActor?.bladePaths
-    const key=JSON.stringify(bladePaths?[recipe,previewSig]:recipe)
+    const key=previewKey(s,bladePaths)
     if(!fx||key!==prev) {
-      const replacement=cache.take(key)||createVFX({...s,bladePaths,phaseTiming:null,lod:lod==='auto'?lodForDistance(controls.getDistance()):Number(lod)})
+      const replacement=cache.take(key)||buildPreview(s,bladePaths)
       if(fx)cache.put(prev,fx,lastSeries)
       lastSeries=s.id+'-'+style
       fx=replacement;scene.add(fx.group)
@@ -161,7 +183,12 @@ export function createStage(canvas,initial) {
     else outgoing.dispose()
     outgoing=null
   }
-  function configureDoc(doc,s=settings,take=null){
+  let clipShot=null,manualFrame=false,editFrame=null,blockCamera=null
+  function configureDoc(doc,s=settings,take=null,preserveView=false){
+    blockCamera=null
+    if(!preserveView||clipShot&&JSON.stringify(doc.cameraTrack)!==JSON.stringify(sceneRef?.cameraTrack))manualFrame=false
+    clipShot=doc.level==='composition'?compositionShot(doc):null
+    const keepOrbit=preserveView&&docMode===(take?'combat':doc.level)
     const prevStyle=style
     sceneRef=doc
     releaseOutgoing()
@@ -193,7 +220,7 @@ export function createStage(canvas,initial) {
     }
     for(const l of poolLights){l.intensity=0;l.visible=false}
     if(fx?.group)fx.group.visible=false
-    userOrbit=false
+    if(!keepOrbit)userOrbit=false
     if(take){
       sceneDoc=take
       take.attachRenderer?.(renderer,quality,outgoing)
@@ -220,8 +247,11 @@ export function createStage(canvas,initial) {
       })
       docMode='composition'
       scene.add(sceneDoc.group)
+      sceneDoc.group.traverse(o=>{if(o.userData.blockCamera&&!blockCamera)blockCamera=o})
+      sceneDoc.atmosphere=blockCamera?.userData.attachMist?.(renderer,quality)
+      if(sceneDoc.atmosphere)film??=createFilm(renderer)
     }
-    reset()
+    if(!keepOrbit)reset()
     changed=true
     return sceneDoc
   }
@@ -288,7 +318,7 @@ export function createStage(canvas,initial) {
     const reframe=tw&&Math.abs(camera.aspect-w/h)>.001&&!userOrbit&&!sceneDoc&&previewBinding
     tw=w; th=h
     camera.aspect=w/h
-    camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
+    if(!userOrbit||!sceneDoc)camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(px,Math.sqrt((quality==='ultra'?5000000:isToon(style)?1780000:2500000)/(w*h))))
     renderer.setSize(w,h,false)
@@ -296,7 +326,11 @@ export function createStage(canvas,initial) {
     changed=true
   }
   function reset(){
+    manualFrame=!!clipShot
     userOrbit=false
+    lastPose=null
+    camera.fov=(cinematic?37:36)+Math.max(0,1-camera.aspect)*23
+    camera.updateProjectionMatrix()
     controls.update()
     controls.maxDistance=cinematic?19:30
     const k=previewBinding?.scale||1
@@ -314,6 +348,12 @@ export function createStage(canvas,initial) {
       controls.maxDistance=Math.max(65,depth*1.6)
       controls.target.set(0,exterior?7.5:8.45,0)
       camera.position.set(0,exterior?12:10.8,depth)
+    }else if(docMode==='composition'){
+      const wide=sceneRef.layers?.some(l=>l.part&&l.effect?.taxonomy?.scale==='epic')
+      const y=wide?2.12:1.42,d=wide?Math.max(11.9,12.8/aspect):Math.max(9.8,8.5/aspect)
+      camera.position.set(1.25,y+.265*d,d)
+      controls.target.set(0,y,0)
+      controls.maxDistance=Math.max(30,d*1.6)
     }else if(!sceneDoc&&previewBinding?.distance){
       const d=previewBinding.distance,mid=(5.6-d)*.5
       const distance=Math.max(15.8,(d+9)*1.76/aspect)
@@ -340,8 +380,29 @@ export function createStage(canvas,initial) {
     if(sceneDoc||!['blade_sweep','physical_guard'].includes(previewBinding?.bindMode))controls.minDistance=5.1
     controls.update();changed=true
   }
+  function takeOrbit(){
+    if(docMode==='composition'){
+      if(!manualFrame&&lastPose){
+        camera.position.fromArray(lastPose.eye)
+        controls.target.fromArray(lastPose.aim)
+        camera.lookAt(controls.target)
+      }
+      manualFrame=true
+      editFrame?.()
+    }
+    if(userOrbit)return
+    if(lastPose&&sceneDoc){
+      camera.position.fromArray(lastPose.eye)
+      controls.target.fromArray(lastPose.aim)
+      controls.maxDistance=Math.max(controls.maxDistance,camera.position.distanceTo(controls.target)*1.5)
+      camera.fov=lastPose.fov||camera.fov
+      camera.updateProjectionMatrix()
+      camera.lookAt(controls.target)
+    }
+    userOrbit=true
+  }
   function magnify(ratio){
-    if(sceneDoc)userOrbit=true
+    takeOrbit()
     let delta=camera.position.clone().sub(controls.target)
     delta.setLength(T.MathUtils.clamp(delta.length()*ratio,controls.minDistance,controls.maxDistance))
     camera.position.copy(controls.target).add(delta);controls.update();changed=true
@@ -352,7 +413,8 @@ export function createStage(canvas,initial) {
     if(!Number.isFinite(w[0]))w[0]=0
     if(!Number.isFinite(w[1]))w[1]=0
     if(sceneDoc){
-      sceneDoc.update(t,w)
+      const effectTime=clipShot&&settings.viewMode==='cinema'?heldTime(clipShot,t,sceneDoc.duration):t
+      sceneDoc.update(effectTime,w)
       const emitted=sceneDoc.getLights?.()??[]
       for(let i=0;i<poolLights.length;i++){
         const pl=poolLights[i],src=emitted[i]
@@ -385,7 +447,7 @@ export function createStage(canvas,initial) {
       main.visible=main.userData.beforeSweep
       delete main.userData.beforeSweep
     }
-    fx.update(activeTime,w)
+    fx.update(activeTime,w,settings)
     fx.group.position.set(0,0,0)
     fx.group.visible=!release||phase>=release
     const primary=fx.group.children[0]?.children[0]
@@ -439,7 +501,12 @@ export function createStage(canvas,initial) {
   }
   function drawScene(t,alpha=false){
     if(sceneDoc){
-      const camPose=!userOrbit&&settings.viewMode!=='normal'?sceneDoc.getCamera?.(t,camera.aspect):null
+      const tracked=blockCamera&&(!userOrbit||baking)&&!clipShot?.keys?.length&&!clipShot?.eye?
+        blockCamera.userData.blockCamera?.(camera.aspect):null
+      const shot=!tracked&&docMode==='composition'&&clipShot&&settings.viewMode==='cinema'?clipShot:null
+      const frame=shot?cameraPose(shot,t/sceneDoc.duration):null
+      const camPose=tracked??(shot?(!manualFrame||baking?frame:null):!userOrbit&&settings.viewMode!=='normal'?sceneDoc.getCamera?.(t,camera.aspect):null)
+      if(!baking)lastPose=camPose
       const oldPos=camera.position.clone(),oldTarget=controls.target.clone(),oldQuat=camera.quaternion.clone(),oldFov=camera.fov
       if(camPose){
         camera.position.fromArray(camPose.eye)
@@ -448,13 +515,27 @@ export function createStage(canvas,initial) {
         if(camPose.roll)camera.rotateZ(camPose.roll*Math.PI/180)
         if(camPose.fov&&camPose.fov!==camera.fov){camera.fov=camPose.fov;camera.updateProjectionMatrix()}
       }
-      const post=settings.viewMode==='normal'?{}:sceneDoc.getPostFx?.()??{}
+      const post=settings.viewMode==='normal'&&docMode!=='composition'?{}:sceneDoc.getPostFx?.()??{}
+      if(shot){
+        if(!camPose&&frame?.roll)camera.rotateZ(frame.roll*Math.PI/180)
+        const motion=impactMotion(shot,t/sceneDoc.duration)
+        camera.fov=Math.max(12,(frame?.fov??shot.fov)+motion.fovDeg)
+        camera.updateProjectionMatrix()
+        camera.translateX(motion.sway)
+        camera.translateY(motion.heave)
+        camera.translateZ(motion.dolly)
+        camera.rotateZ(motion.roll)
+        camera.rotateX(motion.pitch)
+        camera.updateMatrixWorld()
+        post.blur=motion.blur
+        post.contact=controls.target.toArray()
+      }
       try{
         if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',post.impact??0,post.rush??0,post,sceneDoc.atmosphere)
         else renderer.render(scene,camera)
       }finally{
         releaseOutgoing()
-        if(camPose){
+        if(camPose||shot){
           camera.position.copy(oldPos);controls.target.copy(oldTarget);camera.quaternion.copy(oldQuat)
           if(oldFov!==camera.fov){camera.fov=oldFov;camera.updateProjectionMatrix()}
         }
@@ -503,12 +584,13 @@ export function createStage(canvas,initial) {
       const power=glow.intensity
       glow.intensity*=1+motion.hit*.88
       try{
-        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',motion.hit,motion.rush)
+        if(film)film.draw(scene,camera,t,settings,alpha||settings.mood==='none',motion.hit,motion.rush,motion)
         else renderer.render(scene,camera)
       }finally{glow.intensity=power}
     },subject)
   }
   function draw(t,dt,running) {
+    if(!baking)navigation.step(dt)
     const moved=controls.update()
     if(!running&&!changed&&!moved)return
     if(running&&(!settings.hz||settings.hz>=60)&&quality==='auto'&&dt>0&&!canvas.dataset.recording){
@@ -550,7 +632,19 @@ export function createStage(canvas,initial) {
       camera.updateProjectionMatrix()
       if(!userOrbit&&!sceneDoc&&previewBinding)reset()
       renderer.setPixelRatio(1);renderer.setSize(width,height,false)
-      return {frame(t){
+      return {profileContext(){
+        if(!baking)throw Error('Capture has closed')
+        // The profiler measures full-stage timing but counts fragments only
+        // from effect nodes, excluding the environment, actor rigs and grade.
+        const group=sceneDoc?.group??fx.group
+        let roots=[group]
+        if(docMode==='scene'){
+          const names=new Set(sceneDoc.schedule.actors.filter(a=>a.doc&&!a.rig).map(a=>a.as))
+          roots=group.children.filter(node=>names.has(node.name)||node.name.startsWith('link_')||
+            /_\d+$/.test(node.name)&&names.has(node.name.replace(/_\d+$/,'')))
+        }
+        return {renderer,roots}
+      },frame(t){
         if(!baking)throw Error('Capture has closed')
         const at=sourceSeconds(settings,t)
         step(at);drawScene(at,transparent)
@@ -567,9 +661,18 @@ export function createStage(canvas,initial) {
       return image
     }finally{batch.close()}
   }
+  let lastPose=null,orbitPending=false
+  const navigation=groundNavigation(canvas,camera,controls,takeOrbit,()=>{changed=true})
   reset();configure(initial)
   controls.addEventListener('change',()=>{changed=true})
-  controls.addEventListener('start',()=>{userOrbit=true})
+  // OrbitControls emits start on a plain click. Take control only on motion,
+  // starting from the displayed shot instead of the director's resting pose.
+  controls.addEventListener('start',()=>{orbitPending=true})
+  controls.addEventListener('end',()=>{orbitPending=false})
+  canvas.addEventListener('pointermove',e=>{
+    if(controls.enabled&&orbitPending&&e.buttons&&(e.movementX||e.movementY))takeOrbit()
+  },true)
+  canvas.addEventListener('wheel',()=>{if(controls.enabled&&controls.enableZoom)takeOrbit()},true)
   window.addEventListener('resize',resize)
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
     if(canvas.clientWidth!==tw||canvas.clientHeight!==th)resize()
@@ -603,12 +706,41 @@ export function createStage(canvas,initial) {
     changed=true
   }
   return {beginCapture,setPractice,clearCache(){cache.clear();combatPreviews.clear()},pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>sceneDoc?null:previewBinding,
-    resize,
+    resize,preparePreview,navigation,
     takeCombat:combatPreviews.take,
-    configureCombat(take,s){return configureDoc({palette:s.colors},s,take)},
-    setSceneView(viewMode){settings={...settings,viewMode};reset()},
+    configureCombat(take,s,manual){return configureDoc({palette:s.colors},s,take,userOrbit&&!manual)},
+    setSceneView(viewMode){settings={...settings,viewMode};if(docMode!=='composition')reset();else{manualFrame=false;changed=true}},
+    cameraTool(tool,onEdit){
+      editFrame=onEdit
+      controls.mouseButtons.LEFT=tool==='pan'?T.MOUSE.PAN:tool==='zoom'?T.MOUSE.DOLLY:T.MOUSE.ROTATE
+      controls.enablePan=!!tool
+      controls.enableDamping=!tool
+      controls.minPolarAngle=tool ? .001 : .15
+      controls.maxPolarAngle=tool?Math.PI-.001:Math.PI*.482
+      controls.minDistance=tool ? .1 : 5.1
+      if(tool)controls.maxDistance=150
+      else if(docMode==='composition')controls.maxDistance=Math.max(30,controls.getDistance())
+    },
+    resumeShot(){manualFrame=false;changed=true},
+    cameraFrame(p){
+      const pose=cameraPose(clipShot,p)
+      const live=manualFrame||!pose
+      return {eye:live?camera.position.toArray():pose.eye.slice(),aim:live?controls.target.toArray():pose.aim.slice(),
+        fov:pose?.fov??clipShot?.fov??37,roll:pose?.roll??clipShot?.roll??0}
+    },
+    setShot(shot,restore=false){
+      clipShot=shot
+      manualFrame=false
+      if(restore&&shot.eye&&shot.aim){
+        controls.target.fromArray(shot.aim)
+        camera.position.fromArray(shot.eye)
+        controls.update()
+        userOrbit=true
+      }
+      changed=true
+    },
     setDebugOverlay(ctrl){if(debugOverlay?.group)debugOverlay.group.removeFromParent();debugOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     setCookingOverlay(ctrl){if(cookingOverlay?.group)cookingOverlay.group.removeFromParent();cookingOverlay=ctrl;if(ctrl?.group)scene.add(ctrl.group);changed=true},
     getSceneInstance:()=>sceneDoc,getRendererInfo:()=>({render:renderer.info?.render,memory:renderer.info?.memory,programs:renderer.info?.programs?.length??0}),
-    scene,camera,draw,reset,stats,magnify,capture,azimuth:()=>controls.getAzimuthalAngle(),invalidate:()=>changed=true}
+    scene,camera,controls,draw,reset,stats,magnify,capture,azimuth:()=>controls.getAzimuthalAngle(),invalidate:()=>changed=true}
 }

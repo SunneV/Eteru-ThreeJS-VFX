@@ -1,0 +1,82 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Golden Loom",
+  "description": "Six luminous needles stitch a hyperboloid corset of taut golden threads that vibrate in standing-wave harmonics before cinching shut.",
+  "palette": [
+    "#2c1808",
+    "#e69c24",
+    "#fff7d6"
+  ],
+  "duration": 3.6,
+  "loop": false,
+  "seed": 48130,
+  "layers": [
+    {
+      "as": "loom-corset",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "duration": 3.6,
+        "loop": false,
+        "seed": 48131,
+        "palette": ["#2c1808", "#e69c24", "#fff7d6"],
+        "render": {
+          "kind": "blk-aether-loom",
+          "params": {
+            "stitchCount": 8,
+            "radius": 1.55,
+            "harmonics": 3,
+            "snapAt": 0.74,
+            "intensity": 1.95
+          }
+        }
+      }
+    },
+    {
+      "as": "spindle-seals",
+      "at": [0.04, 0.86],
+      "transform": { "position": [0, 0.22, 0] },
+      "effect": {
+        "level": "effect",
+        "duration": 2.95,
+        "loop": true,
+        "seed": 48132,
+        "palette": ["#2c1808", "#e69c24", "#fff7d6"],
+        "render": {
+          "kind": "blk-runic-ring",
+          "params": {
+            "radius": 1.72,
+            "stackCount": 2,
+            "stackSpacing": 1.35,
+            "spinSpeed": 0.85,
+            "glyphDensity": 18,
+            "intensity": 0.82
+          }
+        }
+      }
+    },
+    {
+      "as": "seam-rupture-sparks",
+      "at": [0.72, 1],
+      "transform": { "position": [0, 1.3, 0] },
+      "effect": {
+        "level": "effect",
+        "duration": 1.0,
+        "loop": false,
+        "seed": 48133,
+        "palette": ["#2c1808", "#e69c24", "#fff7d6"],
+        "render": {
+          "kind": "blk-spark-burst",
+          "params": {
+            "count": 48,
+            "speed": 5.8,
+            "spread": 1.45,
+            "sparkSize": 0.16,
+            "intensity": 1.75
+          }
+        }
+      }
+    }
+  ]
+}

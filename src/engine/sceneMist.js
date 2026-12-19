@@ -67,7 +67,7 @@ const uniform=value=>({value})
 const vectors=length=>uniform(Array.from({length},()=>new T.Vector4()))
 const rings=new Set(['blk-shockwave-ring','blk-cloud-parting-blast','blk-volume-plume'])
 const shields=new Set(['blk-water-serpent'])
-const traced=new Set(['blk-zoltraak-barrage','blk-beam-tube','blk-homing-ribbons'])
+const traced=new Set(['blk-zoltraak-barrage','blk-beam-tube','blk-homing-ribbons','blk-aether-loom'])
 
 export function sceneMist(renderer,quality,schedule){
   const outdoor=schedule.stage?.preset==='meadow-aqueduct'

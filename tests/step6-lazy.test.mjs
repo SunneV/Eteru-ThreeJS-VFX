@@ -12,7 +12,7 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('sharded index + bucketed client query real catalog and pass 100k budgets',async()=>{
   const built=await buildCatalogIndex()
-  assert.equal(built.manifest.total,4812)
+  assert.equal(built.manifest.total,4825)
   assert.equal(built.manifest.shards.length,3)
   assert.equal(built.manifest.buckets,256)
 
@@ -30,14 +30,14 @@ test('sharded index + bucketed client query real catalog and pass 100k budgets',
   assert.ok(bench.budgets.searchOk,'searchMaxMs='+bench.searchMaxMs)
 })
 
-test('per-component threejs-module export is slim and runs in Node across 5 packs',async()=>{
+test('per-component threejs-module export is slim and runs in Node across 6 packs',async()=>{
   const full=await makeTemplate()
   const dir=path.join(root,'tmp-step6-export-test')
   await rm(dir,{recursive:true,force:true})
   await mkdir(dir,{recursive:true})
   try{
-    // Export 5 presets from 5 distinct non-classic packs and compare sizes + run in Node
-    const ids=[1001,2733,4401,4505,4785]
+    // Export one preset from each non-classic pack in the sample.
+    const ids=[1001,2733,4401,4505,4785,4824]
     const sizes={}
     for(const id of ids){
       const doc=await api.get(id)

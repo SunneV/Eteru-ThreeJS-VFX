@@ -1,5 +1,6 @@
 import {contacts} from '../../engine/events/index.js'
 import {kindOf} from '../registry.js'
+import {resolveRolePalette} from '../creativeColor.js'
 import {FORMAT,legacyShape,toRecord} from './adapter.js'
 import {stateFor} from './state.js'
 
@@ -38,6 +39,16 @@ async function component(doc,load,depth,chain){
     for(const layer of doc.layers)if(!layer.mod)layer.at??=[0,1]
     flatten(doc)
     inherit(doc)
+    if(doc.colorDirector&&doc.colorDirector.enabled!==false){
+      doc.palette=resolveRolePalette(doc.colorDirector,'body',doc.palette)
+      for(const layer of doc.layers){
+        if(layer.mod)continue
+        const sub=layer.effect??layer.composition
+        if(!sub)continue
+        const rendererName=sub.render?.kind??sub.name??''
+        sub.palette=resolveRolePalette(doc.colorDirector,layer.colorRole||'auto',sub.palette??doc.palette,rendererName,layer.as)
+      }
+    }
   }
   if(doc.level==='scene'){
     for(const l of doc.links??[]){

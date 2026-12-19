@@ -2,9 +2,10 @@ import * as T from 'three'
 import {moveEnemy} from './behavior.js'
 import {intercept} from './groupWard.js'
 import {createWeapon} from './archery.js'
+import {createAngelMotion} from './angelMotion.js'
 import {createActor} from '../actors/index.js'
 import {clipPeak} from '../actors/clips.js'
-import {approach,isBlade,isRanged,offset,sat,smooth,yawTo} from './plan.js'
+import {alignAngelPath,approach,isBlade,isRanged,offset,sat,smooth,yawTo} from './plan.js'
 
 const v=a=>new T.Vector3().fromArray(a)
 const staffAxis=new T.Vector3(),aimAxis=new T.Vector3(),orientation=new T.Quaternion(),swing=new T.Quaternion()
@@ -20,6 +21,7 @@ function makeUnit(parent,name,style,weapon){
   if(style==='archmage_dusk')torso.material.color.set('#8598bc')
   parent.add(rig.group)
   const point=key=>v(rig.getSocket(key))
+  const unit={rig,point,pose,torso}
   function pose(clip,u,pos,yaw,options={}){
     motion.clip=clip
     motion.from=pos
@@ -30,7 +32,7 @@ function makeUnit(parent,name,style,weapon){
     rig.group.visible=true
     rig.group.updateMatrixWorld(true)
   }
-  return {rig,point,pose,torso}
+  return unit
 }
 
 // Positions are evaluated in world units. The seed affects approach and
@@ -39,7 +41,9 @@ export function createCast(plan,group,colors){
   const c=plan.config,blade=isBlade(c.type),melee=c.type==='slash'
   const ranged=isRanged(c.type),sweep=c.variant==='sweep'
   const meteor=c.type==='meteor',sky=meteor||['thunder','cloud','pillar'].includes(c.variant)
-  const hero=makeUnit(group,'Attacker',blade||ranged?'knight':'mage',ranged?'bow':blade?'katana':'crystal_staff')
+  const special=c.type==='special',sword=blade||special
+  const hero=makeUnit(group,'Attacker',sword||ranged?'knight':'mage',ranged?'bow':sword?'katana':'crystal_staff')
+  const angel=special?createAngelMotion(hero):null
   const aimWeapon=ranged?createWeapon(hero,c.type,colors):null
   const opponents=plan.enemies.map(enemy=>{
     const unit=makeUnit(group,'Opponent '+(enemy.i+1),'archmage_dusk',enemy.defense==='guard'?'shield':'none')
@@ -61,7 +65,7 @@ export function createCast(plan,group,colors){
     o.covered=Boolean(covered)
     o.screen=incoming?.groupWard?incoming:null
     o.defense=incoming?.defense??enemy.defense
-    const aimAngle=beat=>melee?beat.yaw+Math.PI:yawTo(enemy.home,beat.stance)
+    const aimAngle=beat=>melee||special?beat.yaw+Math.PI:yawTo(enemy.home,beat.stance)
     const heading=aimAngle(b)
     const yaw=b.i?angular(aimAngle(plan.beats[b.i-1]),heading,smooth((t-b.start)/(b.ready-b.start))):heading
     const time=first?t-first.contact:-10
@@ -140,7 +144,7 @@ export function createCast(plan,group,colors){
   function destination(o){
     if(o.screen){
       const b=plan.beats[o.screen.beat]
-      const from=melee?offset(o.enemy.home,b.yaw,-9):b.stance.slice()
+      const from=melee||special?offset(o.enemy.home,b.yaw,-9):b.stance.slice()
       from[1]=1.25
       return intercept(plan,o.screen,from)
     }
@@ -149,8 +153,9 @@ export function createCast(plan,group,colors){
     if(o.defense==='evade')return v(o.enemy.home).add(new T.Vector3(0,1.13,0))
     return o.torso.localToWorld(new T.Vector3(0,.63,0))
   }
-  function strikeTime(b){return melee?moves[b.i][0].contact:b.release}
+  function strikeTime(b){return melee||special?moves[b.i][0].contact:b.release}
   function poseHero(t,b){
+    if(angel)return angel(b,t)
     const strike=strikeTime(b),peak=clipPeak(b.clip)
     const {p,u,visibility}=approach(b,t,c.motion)
     const prior=b.i?plan.beats[b.i-1].yaw:b.yaw
@@ -225,14 +230,20 @@ export function createCast(plan,group,colors){
       poseEnemy(target,e.contact,b)
       return destination(target).toArray()
     })
-    if(melee){
+    if(melee||special){
+      if(special)b.angel.impactY=0
       poseHero(strikeTime(b),b)
       const contact=hero.point('weapon_base').lerp(hero.point('weapon_tip'),.85)
       previous.fromArray(b.target).sub(contact)
       b.stance=b.stance.map((x,k)=>x+previous.getComponent(k))
+      if(special){
+        b.angel.impactY=b.stance[1]
+        b.stance[1]=0
+        alignAngelPath(b)
+      }
     }
     poseHero(b.release,b)
-    b.source=hero.point(blade||ranged?'weapon_tip':'staff_orb')
+    b.source=hero.point(sword||ranged?'weapon_tip':'staff_orb')
     for(const e of moves[b.i]){
       const target=opponents[e.target]
       poseEnemy(target,e.contact,b)

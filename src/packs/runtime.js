@@ -27,8 +27,12 @@ import aureole from './aureole/runtime.js'
 import current,{breaker} from './current/runtime.js'
 import kiln from './kiln/runtime.js'
 import electric from './electric/runtime.js'
+import atelier from './atelier/runtime.js'
+
+import legends from './legends/runtime.js'
 
 export const packRuntimes=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
-  ritual,duel,babylon,bastion,tide,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,electric,breaker
+  ritual,duel,babylon,bastion,tide,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,electric,breaker,
+  atelier,legends
 ]

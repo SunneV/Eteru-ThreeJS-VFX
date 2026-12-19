@@ -10,6 +10,8 @@ import './atmosphere.js'
 import './prismatic.js'
 import './duel.js'
 import './cinematic.js'
+import './atelier.js'
+import './angelStrike.js'
 import {allBlocks,registerBlockRuntime} from '../core/blocks.js'
 import {BLOCK_CATALOG,BLOCK_IDS} from './catalog.js'
 

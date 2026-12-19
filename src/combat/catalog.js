@@ -1,6 +1,7 @@
 import {attacks,combatConfig,variants} from './plan.js'
 
 const schools={
+  special:['Special','Divine Arts','angel wings falcon dive anioł anielskie anielskiego uderzenie lot skrzydła pióra sokół'],
   slash:['Blade','Swordplay','miecz miecza mieczem szermierka cięcie cięcia cios katana'],
   wave:['Blade','Blade Waves','miecz fala fale ostrza ostrze cięcie dystansowe'],
   beam:['Magic','Beams','laser lasery promień promienie strumień wiązka wiązki'],
@@ -34,6 +35,8 @@ function entry(id,title,summary,seed,skin,defenses,options={}){
 }
 
 export const combatCatalog=[
+  entry('special-angelic','Angelic Strike','Unfurl radiant wings, rise above the field and dive into a golden shockwave.',733,'light',['hit'],
+    {power:'ultimate',camera:'cinema',impact:'launch',force:154}),
   entry('slash-chain','Three Red Cuts','Two cuts split the shield and the third lifts its bearer off the ground.',179,'eclipse',['shatter'],
     {count:3,motion:'dash',impact:'launch',force:142}),
   entry('slash-rise','Rising Tide','A quick step closes the gap before an icy upward cut launches the foe.',228,'ice',['hit'],

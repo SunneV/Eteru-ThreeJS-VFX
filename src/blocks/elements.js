@@ -1,4 +1,5 @@
 import {defineBlock} from '../core/blocks.js'
+import {buildPlume} from './volumePlume.js'
 import {
   BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,clamp,
   createShardBase,createTracker,makeBlockMaterial,paletteUniforms,smoothstep,timeState
@@ -226,78 +227,7 @@ defineBlock({
 })
 
 // 16. blk-volume-plume
-defineBlock({
-  ...blockMeta('blk-volume-plume'),
-  build(ctx,params){
-    const tracker=createTracker(ctx)
-    const T=ctx.T
-    const count=Math.max(4,Math.round(params.puffCount*ctx.lodFactor))
-    const seeds=ctx.geo.seededArray(count,4,ctx.jumpRng(171))
-    const geo=ctx.geo.instancedPlane({count,attributes:{aSeed:[seeds,4]}})
-    const uniforms={
-      ...paletteUniforms(ctx),
-      uRadius:{value:params.radius},
-      uRise:{value:params.rise},
-      uRim:{value:params.rimGlow},
-      uDensity:{value:params.density}
-    }
-
-    const mat=makeBlockMaterial(ctx,{
-      uniforms,
-      blending:T.NormalBlending,
-      vertex:`
-        uniform float uTime, uPhase, uRadius, uRise;
-        attribute vec4 aSeed;
-        varying vec2 vUv;
-        varying float vLife;
-        varying vec4 vSeed;
-        ${BILLBOARD_VERT_PREFIX}
-        void main(){
-          vUv = uv;
-          vSeed = aSeed;
-          float stagger = aSeed.x * 0.35;
-          float life = sat((uPhase - stagger) / max(0.2, 1.0 - stagger));
-          vLife = life;
-          float a = aSeed.y * 6.2831853 + life * 0.8;
-          float lat = uRadius * (0.25 + 0.75 * aSeed.z) * (0.4 + 0.9 * life);
-          vec3 p = vec3(cos(a) * lat, 0.25 + life * uRise * (0.65 + 0.5 * aSeed.w), sin(a) * lat);
-          float sz = uRadius * (0.35 + 0.45 * aSeed.w) * (0.55 + 0.85 * life);
-          gl_Position = projectionMatrix * billboardMV(p, position.xy * sz);
-        }
-      `,
-      fragment:`
-        uniform vec3 uShadow, uMid, uHigh;
-        uniform float uEnv, uLook, uRim, uDensity, uSeed;
-        varying vec2 vUv;
-        varying float vLife;
-        varying vec4 vSeed;
-        ${PALETTE_COLOR_FRAG}
-        void main(){
-          vec2 d = (vUv - 0.5) * 2.0;
-          float r = length(d);
-          if(r > 1.0) discard;
-          float n = fbm(vUv * 4.5 + vSeed.xy * 11.0 + uSeed);
-          float puff = smoothstep(0.96, 0.22, r + (n - 0.5) * 0.35);
-          float lit = sat(0.45 + 0.55 * (-d.y * 0.6 + d.x * 0.35) + n * 0.25);
-          float rim = pow(sat(r), 1.8) * uRim * (1.0 - vLife * 0.65);
-          vec3 soot = uShadow * 0.38;
-          vec3 litCol = mix(soot, uMid * 0.85, lit * 0.65) + uHigh * rim * 0.55;
-          float alpha = puff * uDensity * 0.68 * smoothstep(0.0, 0.14, vLife) * (1.0 - smoothstep(0.68, 1.0, vLife)) * uEnv;
-          gl_FragColor = vec4(litCol, sat(alpha));
-        }
-      `
-    })
-    tracker.mesh('volume-plume',geo,mat,3)
-
-    return {
-      update(t){
-        const st=timeState(t,ctx,params,'once')
-        uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
-      },
-      dispose:()=>tracker.dispose()
-    }
-  }
-})
+defineBlock({...blockMeta('blk-volume-plume'),build:buildPlume})
 
 // 17. blk-water-splash
 defineBlock({

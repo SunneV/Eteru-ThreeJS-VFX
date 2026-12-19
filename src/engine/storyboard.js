@@ -5,7 +5,7 @@ import {battleLight} from './battleCamera.js'
 import {canStage,stageList} from './lenses.js'
 // Shots use normalized simulation time. Evaluation has no history: scrub,
 // replay, single-frame capture and the game module all get the same camera.
-import {sampleTime} from './clock.js'
+import {effectTime} from './clock.js'
 
 const {sin,cos,min,max,PI,exp}=Math
 const clamp=x=>min(1,max(0,x))
@@ -20,7 +20,7 @@ export function phaseAt(s,seconds){
   const t=max(0,seconds*(s.rate??1)*(s.energy??1))
   const d=s.duration||1
   const u=(s.repeat??s.loop)?t%d:min(d,t)
-  return sampleTime(s,u)/d
+  return effectTime(s,u)/d
 }
 export function shotList(s){
   if(!isAutomatic(s))return []
@@ -131,12 +131,13 @@ function tune(s,path,p){
   path.rush=min(1,path.rush*(1+.27*extra-.31*damping))
   return path
 }
-export function frameAt(s,t){
+export function frameAt(s,t,motion){
   const cam=cameraOf(s)
   if(cam.rail&&(cam.battle?cam.battle(s):true)){
-    if(!isAutomatic(s)||s.travel===0)return null
+    if(!isAutomatic(s)||s.travel===0)return cam.overview?.(s)??null
     const p=cameraPhase(s,t)
-    const path=cam.frame(s,p,p*s.duration/((s.rate??1)*(s.energy??1)))
+    const path=cam.frame(s,p,p*s.duration/((s.rate??1)*(s.energy??1)),motion)
+    if(cam.overview)return path
     const weight=min(1,(s.travel??.74)/.74)
     if(weight<1){
       path.aim=lerp([0,2.68,0],path.aim,weight);path.eye=lerp([0,4.52,13.16],path.eye,weight)

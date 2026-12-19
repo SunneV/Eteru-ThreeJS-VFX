@@ -2,6 +2,7 @@ import {actionProfile,ACTION_LABELS,isBlast} from '../catalog/actions.js'
 import {planActorBinding,PREVIEW_MODES} from '../actors/bind.js'
 import {contacts} from '../engine/events/index.js'
 import {durationFor} from '../catalog/collection.js'
+import {fitClip} from '../core/document/state.js'
 import {equipmentFor,EQUIPMENT_LABELS} from '../catalog/compatibility.js'
 
 export {ACTION_LABELS,PREVIEW_MODES,actionProfile,equipmentFor,EQUIPMENT_LABELS}
@@ -31,10 +32,10 @@ export function previewSettings(s,mode,scenario){
   if((scenario==='crowd'||scenario==='passive')&&actionProfile(s).delivery==='volley'){
     const count=Math.max(s.count||1,scenario==='crowd'?10:1)
     const adjusted={...s,count,target:'none'}
-    return {...adjusted,duration:durationFor(adjusted)}
+    return fitClip({...adjusted,duration:durationFor(adjusted)})
   }
   const span={rush:1.75,launch:2.16,duel:1.44}[mode]
-  return span?{...s,duration:span*(s.energy||1)*(s.rate||1)}:s
+  return span&&!s.clipSeconds?{...s,duration:span*(s.energy||1)*(s.rate||1)}:s
 }
 
 export function actionPlan(settings,mode='auto',distance=DEFAULT_DISTANCE,weapon=null,scenario='auto'){

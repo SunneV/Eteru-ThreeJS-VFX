@@ -17,7 +17,7 @@ const shader=`
     return col;
   }
 `
-function streamers(draw,s){
+function streamers(draw,s,section){
   // One indexed strip per curve. Reuse the buffers and upload only the
   // written spans. The view-space normal keeps edge-on blades readable.
   const steps=[68,51,37,24][s.lod]||48,N=61*(steps+1)*2
@@ -33,7 +33,7 @@ function streamers(draw,s){
     indices.push(k,k+1,k+3,k+3,k+2,k)
   }
   g.setIndex(indices)
-  draw('Caustics and cutting edges',g,`
+  draw(section||'Caustics and cutting edges',g,`
     attribute vec3 slope;
     attribute vec4 strip;
     varying vec4 detail;
@@ -82,7 +82,7 @@ function streamers(draw,s){
     count++
   }
   return state=>{
-    count=0;paths(state,line)
+    count=0;paths(state,line,section)
     g.setDrawRange(0,count*steps*6)
     if(!count)return
     for(const a of [pos,shape,vector]){
@@ -110,13 +110,15 @@ export function fracture(group,r){
     mesh.name='Fracture / '+label;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
     return mesh
   }
-  const mouths=aperture(draw),silk=streamers(draw,r)
+  const split=r.splitParts&&Math.floor(r.variant/5)===3
+  const mouths=aperture(draw),silk=streamers(draw,r,split?'Threads':null)
+  const rings=split?streamers(draw,r,'Rings'):null
   ejecta(draw,r)
   return (t,wx=0,wz=0)=>{
     const state=frame(r,t)
     uniforms.breeze.value.set(wx*state.windGain,wz*state.windGain)
     uniforms.phase.value=state.p
     for(const key of ['clock','age','wave','charge','grow','hit','burst','life'])uniforms[key].value=state[key]
-    mouths(state);silk(state)
+    mouths(state);silk(state);rings?.(state)
   }
 }

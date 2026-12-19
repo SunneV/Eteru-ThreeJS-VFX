@@ -1,0 +1,53 @@
+/* One desktop scale and header baseline across Creative, VFX, Combat and Scenes. */
+@media(min-width:1151px){
+  body,body.creativeActive{
+    --edge:12px;--top:12px;--dock-y:10px;--gap:8px;--barH:34px;--unit:36px;
+    --cr-top:84px
+  }
+  body.creativeActive #hud .toolbar,#hud .toolbar{inset:var(--top) var(--edge) auto}
+  #hud .bar,#combatStudio .paper,body.creativeActive #hud .bar,.crRoot .paper{
+    border-radius:9px;box-shadow:inset 0 1px #ffffff12,0 5px 16px #02070c3d;
+    backdrop-filter:blur(10px)
+  }
+  #hud .bar,#combatStudio .cbTop .cbBar{padding:3px;gap:2px}
+  #hud .bar button,#combatStudio .cbTop .cbBar button{
+    font-size:11.5px;min-height:0;gap:4px;padding-inline:5px;border-radius:5px
+  }
+  #combatStudio .cbTop .cbBar{height:var(--unit)}
+  #combatStudio .cbTop .cbBar button{height:100%}
+  #hud .statusBar .compass{width:24px;height:24px}
+  #hud .toolbar .actions{justify-self:end}
+  #hud .wsDock,#combatStudio .wsDock{gap:2px;padding:3px;border-radius:9px}
+  :is(#hud,#combatStudio) .wsDock button{height:23px;font-size:11.5px}
+  :is(#hud,#combatStudio) .wsTabs button{height:26px}
+  .crRoot .crToolbelt{top:var(--top);left:325px;right:325px;max-width:calc(100% - 650px);scrollbar-width:none}
+  .crRoot .crPaneArea :is(.crInspector,.crShelf){border-radius:10px}
+  .crRoot .crHead{user-select:none}
+  body:not(.creativeActive,.combatActive,.compactTime,.noHud,.practicing) #stage :is(#view,#shading){
+    height:calc(100% - var(--timelineH) - var(--dock-y))
+  }
+  body:not(.creativeActive,.combatActive,.compactTime,.noHud,.practicing) #stage::before{
+    height:calc(var(--timelineH) + var(--dock-y))
+  }
+}
+@media(min-width:1560px){
+  body.creativeActive{--cr-top:60px}
+  :is(#hud,#combatStudio) .wsDock{
+    display:flex;align-items:center;width:515px;max-width:none;gap:6px;height:var(--unit)
+  }
+  :is(#hud,#combatStudio) .wsLibrary{
+    flex:1;border:0;border-left:1px solid var(--bar-line);padding:0 0 0 5px
+  }
+  #hud .wsLibrary>button span,#hud .wsLibrary small{display:none}
+  body:not(.sceneView,.creativeActive) #hud .toolbar{grid-template-columns:515px minmax(0,1fr) 515px}
+  body:not(.sceneView,.creativeActive) #hud .toolbar .tools{width:max-content;max-width:100%}
+  body.sceneView #hud .toolbar{grid-template-columns:515px minmax(0,1fr)}
+  body:not(.sceneView) #panels #editor{margin-top:0;max-height:100%}
+  #combatStudio .cbMeters{top:62px}
+  .crRoot .crToolbelt{left:535px;right:535px;max-width:calc(100% - 1070px)}
+}
+@media(min-width:1151px) and (max-width:1260px),(min-width:1560px) and (max-width:1700px){
+  .crRoot .crToolbelt kbd{display:none}
+  .crRoot .crToolbelt button{padding-inline:3px;min-width:28px}
+  body:not(.sceneView,.creativeActive) #hud .toolbar .tools button{padding-inline:4px}
+}

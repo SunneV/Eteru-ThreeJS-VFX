@@ -39,7 +39,7 @@ export const ARCHMAGE_DUEL_CHAPTERS=Object.freeze([
     id:'act-5',act:'Act V',title:'Lightning at the staff tip',
     timeRange:[11.308,15.092],
     summary:'Nocturne evades the seekers and strikes the floor with her staff. Lightning races across the stone.',
-    blocks:['blk-homing-ribbons','electric:vertical-lightning','electric:summit-thunderstorm','blk-ground-wave','blk-ground-crack']
+    blocks:['blk-homing-ribbons','blk-aether-loom','electric:vertical-lightning','electric:summit-thunderstorm','blk-ground-wave','blk-ground-crack']
   }),
   Object.freeze({
     id:'act-6',act:'Act VI',title:'Fire meets water',
@@ -181,7 +181,7 @@ export const SCENES=Object.freeze([
     stage:'Moonlit Gothic Cathedral (2.5x)',
     duration:44.0,
     shotCount:32,
-    actorCount:78,
+    actorCount:79,
     reference:'6ij3gCop92D5RIL0.mp4 · 44s',
     addedAt:'2026-12-18',
     palette:['#0c1424','#ffae38','#44d8ff'],

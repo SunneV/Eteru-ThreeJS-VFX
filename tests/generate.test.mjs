@@ -46,7 +46,7 @@ test('perceptual uniqueness routes palette-only edits into family variations and
   assert.equal(varVerdict.status,'variant')
 })
 
-test('4812 catalog calibration and temp-dir --publish preserve repo ids.lock.json',async()=>{
+test('4825 catalog calibration and temp-dir --publish preserve repo ids.lock.json',async()=>{
   const cal=calibrateCatalog(effects)
   assert.equal(cal.total,effects.length)
   assert.ok(cal.distinctCount>100&&cal.variationCount>=0)
@@ -65,9 +65,9 @@ test('4812 catalog calibration and temp-dir --publish preserve repo ids.lock.jso
 
     const pub=publishBatch(batchDir,{lockFile:tempLock,outShardsDir:outShards})
     assert.equal(pub.publishedCount,res.accepted.length)
-    assert.ok(pub.firstId>4812)
+    assert.ok(pub.firstId>4825)
     const lockAfter=JSON.parse(readFileSync(tempLock,'utf8'))
-    assert.equal(Object.keys(lockAfter).length,4812+pub.publishedCount)
+    assert.equal(Object.keys(lockAfter).length,4825+pub.publishedCount)
   }finally{
     rmSync(tmp,{recursive:true,force:true})
   }

@@ -17,7 +17,7 @@ const frameFor=stillFor
 const mediaQuery='(min-width:1050px)'
 const wide=()=>globalThis.matchMedia?.(mediaQuery)?.matches??globalThis.innerWidth>=1050
 
-export function createRail({root,getCurrent,esc,select,icon}){
+export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   let large=wide(),shown=large,scope='all',search='',facets={},expanded=false,tab='action'
   let collection=null,collectionLabel='',recentOrder=[],rows=[],active=-1,cursor=-1
   let signature='',pending=0,stale=true
@@ -34,6 +34,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     root.style.setProperty('--railRow',rowHeight+'px')
     root.innerHTML='<div class="railHeading" title="Drag to move · Double-click to reset">'+icon('grip')+'<strong class="serif">'+title+'</strong>'+
       '<span class="railCounter" role="status" aria-live="polite"></span>'+
+        '<button class="flat openStudies" data-act="spellReview" title="Review nine Arcane Forms" aria-label="Review nine Arcane Forms">Review</button>'+
       '<button class="flat railSceneFx" data-act="sceneEffects" title="Scene effects" aria-label="Scene effects">'+icon('film')+'</button>'+
       action('prev','left','Previous effect')+
       action('next','right','Next effect')+
@@ -107,6 +108,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     node.innerHTML='<span class="railPic">'+preview+'</span><span class="railCaption"><b>'+esc(name)+'</b>'+
       '<small><span>#'+e.id+'</span><span>'+esc(group)+'</span></small></span>'+
       tryAction('off',isFav?icon('star',true):icon('play'),'Just VFX · '+timing)+
+      '<button type="button" class="railQuickUse" data-act="openCreative:'+e.id+'" title="Open #'+e.id+' in Creative Studio" aria-label="Open #'+e.id+' in Creative Studio">'+icon('wand')+'</button>'+
       (profile.action==='duel'?'':tryAction((facets.weapon||gear.recommended),equipmentIcon((facets.weapon||gear.recommended)),profile.label+' · '+EQUIPMENT_LABELS[(facets.weapon||gear.recommended)]))
     if(image)node.querySelector('img').src=image
     else{
@@ -317,7 +319,7 @@ export function createRail({root,getCurrent,esc,select,icon}){
     const el=event.target
     if(el===field){
       const q=el.value.trim()
-      if(q!==search){search=q;sync()}
+      if(q!==search){search=q;sync();anticipate?.(q&&rows.length===1?rows[0].id:null)}
     }
   }
   root.addEventListener('input',change)

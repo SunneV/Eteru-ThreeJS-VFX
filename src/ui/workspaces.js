@@ -6,11 +6,7 @@ import {PREVIEW_MODES} from '../actors/bind.js'
 import {icon} from './icons.js'
 import {compatibleModes,scenariosFor,SCENARIOS,isBlast} from '../api/actions.js'
 
-const workspaces=[
-  ['effects','Just VFX','Browse effects and compare visual variants.','effects'],
-  ['context','Combat studio','Build an attack, place opponents, then choose its VFX.','combat'],
-  ['scenes','Scenes','Play a full sequence or jump to a shot.','meadow-aqueduct-duel']
-]
+import {workspaces} from './workspaceNav.js'
 
 export function workspaceHome(){
   return '<div class="workspaceCards">'+workspaces.map(([key,title,desc,image])=>

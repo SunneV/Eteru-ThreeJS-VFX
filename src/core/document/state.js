@@ -16,6 +16,15 @@ export const layerKinds={sparks:['Sparks','spark'],smoke:['Smoke','smoke'],motes
 // A record may carry a seed of its own (drafts); published presets use their ID.
 export const stateFor=record=>({...base,...defaults,...record,seed:record.seed??record.id,repeat:record.loop,mods:[...(record.mods??[])],colors:[...(record.colors??[])]})
 
+// Keep shader durations and authored cue times in their native units. The same
+// playback multiplier then fits the whole take in the editor, exports and runtime.
+export const clipLimits={min:.1,max:120}
+export const validClipSeconds=value=>Number.isFinite(value)&&value>=clipLimits.min&&value<=clipLimits.max
+export function fitClip(s){
+  if(validClipSeconds(s.clipSeconds))s.rate=s.duration/((s.energy??1)*s.clipSeconds)
+  return s
+}
+
 const volleyRanges={
   count:['Projectiles',1,24,1,''],interval:['Interval',0,.25,.005,' s'],
   aimX:['Target X',-1.07,1.07,.01,'%'],aimY:['Target Y',-1.07,1.07,.01,'%'],
@@ -31,6 +40,7 @@ export const numberFields={
   volume:['Air scatter',0,2,.05,'%'],parallax:['Depth spread',.25,2,.05,'×'],
   shockRadius:['Shock reach',.3,1.8,.05,'%'],spall:['Barrier debris',0,2,.05,'%'],
   shake:['Shake',0,1.5,.01,'%'],travel:['Camera travel',0,1.5,.01,'%'],smoothing:['Smoothing',0,1,.01,'%'],
+  impactBlur:['Impact blur',0,1,.01,'%'],holdMs:['Hit stop',0,500,1,' ms'],
   lensBlur:['Depth of field',0,1.5,.01,'%'],resolve:['Edge resolve',0,1,.01,'%'],air:['Light scatter',0,1.5,.01,'%'],
   fringe:['Chromatic fringe',0,1,.01,'%'],softness:['Light softness',0,1,.01,'%'],facets:['Flat shading',0,1,.01,'%'],
   depth:['Depth',0,2,.05,'%'],aperture:['Aperture width',.45,1.55,.05,'%'],realm:['Realm',0,3,1,''],

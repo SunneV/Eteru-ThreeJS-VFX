@@ -8,6 +8,10 @@ function example(id,name,description,settings){
 }
 
 export const combatExamples=[
+  example('seraph','Angelic Strike','Spread the wings, rise above the target and dive into a launching strike.',{
+    type:'special',variant:'angelic',wingMotion:'falcon',power:'ultimate',defenses:['hit'],
+    camera:'cinema',impact:'launch',force:154,skin:'light',seed:733
+  }),
   example('third-cut','The Third Cut','Two sword strikes break the guard. The third launches the defender.',{
     type:'slash',variant:'chain',motion:'dash',count:3,power:'normal',defenses:['shatter'],
     aim:'focus',impact:'launch',force:140,skin:'eclipse',seed:179

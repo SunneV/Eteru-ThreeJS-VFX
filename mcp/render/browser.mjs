@@ -103,8 +103,10 @@ export function createRenderer({root,profiles,log=()=>{}}){
     if(!s)return
     try{await s.cdp?.send('Browser.close')}catch{}
     s.cdp?.close()
-    await sleep(300)
-    if(s.child.exitCode===null)s.child.kill()
+    // Let Chromium flush its profile before terminating the launcher.
+    // Killing it during shutdown may leave a utility process holding a lock.
+    for(let i=0;i<60&&s.child.exitCode===null&&s.child.signalCode===null;i++)await sleep(75)
+    if(s.child.exitCode===null&&s.child.signalCode===null)s.child.kill()
     if(s.pid&&alive(s.pid)){
       for(let i=0;i<20&&alive(s.pid);i++)await sleep(150)
       if(alive(s.pid))process.kill(s.pid)
@@ -112,11 +114,14 @@ export function createRenderer({root,profiles,log=()=>{}}){
     if(current===s)current=null
     s.server.close()
     for(let i=0;i<10;i++){
-      try{await rm(s.dir,{recursive:true,force:true});break}catch{await sleep(300)}
+      try{await rm(s.dir,{recursive:true,force:true});break}catch(error){
+        if(i===9)log('Profile cleanup delayed: '+error.code)
+        else await sleep(350)
+      }
     }
   }
   // request: {doc?, settings, times, width, height, transparent} -> RGBA frames
-  async function draw({doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario}){
+  async function draw({doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,writeJpeg}){
     session??=start()
     const s=await session.catch(error=>{session=null;throw error})
     s.errors.length=0
@@ -124,9 +129,11 @@ export function createRenderer({root,profiles,log=()=>{}}){
     try{
       const frames=[]
       for(const t of times){
-        const data=Buffer.from(await evaluate(s,'__vfx.frame('+Number(t)+')'),'base64')
+        const data=Buffer.from(await evaluate(s,'__vfx.frame('+Number(t)+','+!!writeJpeg+')'),'base64')
+        if(writeJpeg){await writeJpeg(data);continue}
         frames.push({width,height,data:new Uint8Array(data.buffer,data.byteOffset,data.byteLength)})
       }
+      if(writeJpeg&&s.errors.length)throw Error('Video rendering failed: '+s.errors[0])
       return frames
     }finally{await evaluate(s,'__vfx.end()').catch(()=>{})}
   }
@@ -136,7 +143,42 @@ export function createRenderer({root,profiles,log=()=>{}}){
     const s=await session.catch(error=>{session=null;throw error})
     return Buffer.from(await evaluate(s,'__vfx.appPort('+JSON.stringify(settings)+','+JSON.stringify(options)+')'),'base64')
   }
+  async function profile({doc,settings,width,height,times,repeats,heatmap,compare=false,playbackFps}){
+    session??=start()
+    const s=await session.catch(error=>{session=null;throw error})
+    s.errors.length=0
+    const call=(name,...args)=>evaluate(s,'__vfx.'+name+'(...'+JSON.stringify(args)+')')
+    try{
+      await call('begin',settings,width,height,false,doc)
+      await call('startProfile',compare)
+      // Separate CDP calls keep long runs within each message's timeout.
+      for(const t of times)await call('profileFrame',t,'warm')
+      for(let i=0;i<repeats;i++)for(const t of times){
+        if(playbackFps)await call('profileFrame',Math.max(0,t-1/playbackFps),'warm')
+        await call('profileFrame',t,'measure')
+      }
+      for(const t of times)await call('profileFrame',t,'coverage')
+      const report=await call('report',heatmap)
+      if(s.errors.length)throw Error('WebGL profile failed: '+s.errors.join(' | ').slice(0,1800))
+      return report
+    }finally{await call('end').catch(()=>{})}
+  }
   return {
+    shader(request){
+      const run=queue.then(async()=>{
+        session??=start()
+        const s=await session.catch(error=>{session=null;throw error})
+        s.errors.length=0
+        return evaluate(s,'__vfx.shader('+JSON.stringify(request)+')')
+      })
+      queue=run.catch(()=>{})
+      return run
+    },
+    profile(request){
+      const run=queue.then(()=>profile(request))
+      queue=run.catch(()=>{})
+      return run
+    },
     appPort(settings,options){
       const run=queue.then(()=>appPort(settings,options))
       queue=run.catch(()=>{})

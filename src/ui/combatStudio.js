@@ -20,10 +20,12 @@ import {mistControls,mistSettings} from '../combat/mistSettings.js'
 import {combatSettings,createCombat} from '../combat/runtime.js'
 import {icon} from './icons.js'
 import {equipmentIcon} from './equipment.js'
+import {wingMotions} from '../combat/plan.js'
 
 const pages=['Attack','Targets','Impact','VFX']
-const attackIcons={slash:'sword',wave:'katana',beam:'wand',orb:'crystal_staff',volley:'crescent_staff',bow:'bow',crossbow:'crossbow',lightning:'lightning',meteor:'meteor'}
+const attackIcons={slash:'sword',wave:'katana',beam:'wand',orb:'crystal_staff',volley:'crescent_staff',bow:'bow',crossbow:'crossbow',lightning:'lightning',meteor:'meteor',special:'angelic'}
 const hints={lightning:'Channel an arc, chain between opponents or strike from above.',
+  special:'Angelic Strike · Wings open at the shoulder blades. Climb, fold into a dive and drive the blade into the target. Power changes the ascent, wingspan and impact.',
   meteor:'Summon a meteor 54 m above the formation. Switch between Cinema and Side to inspect the fall.',
   slash:'Close in and follow the edge of the sword.',wave:'A crescent leaves the blade at the peak of each swing.',
   bow:'Draw the string and release a fletched arrow.',crossbow:'Fire a bolt from the stock or a burst of three bolts.',
@@ -65,10 +67,12 @@ export function combatPage(c,page,mode){
     button(key+':'+v,label,String(c[key])===v)).join(''),columns)
   const numbers=(key,max)=>options(key,Object.fromEntries(Array.from({length:max},(_,i)=>[i+1,i+1])))
   const choices=(label,keys)=>field(label,row(keys.map(k=>button('type:'+k,equipmentIcon(attackIcons[k]),c.type===k,attacks[k]+' · '+hints[k],'cbAttack')).join(''),keys.length))
-  if(page===0)return choices('Attack · '+attacks[c.type],['slash','wave','beam','orb','volley','bow','crossbow','lightning','meteor'])+
+  if(page===0)return choices('Attack · '+attacks[c.type],['slash','wave','beam','orb','volley','bow','crossbow','lightning','meteor','special'])+
     button('variants',icon('layers')+'<b>'+variants[c.type][c.variant]+'</b><span>Browse variants</span>'+icon('right'),null,'Choose a variant and power','cbVariant')+
     (c.type==='wave'?field('Wave shape',options('wave',waves)):'')+
     field('Power · '+attackDamage(c)+' damage per hit',options('power',powers))+
+    (c.type==='special'?field('Wing motion',options('wingMotion',wingMotions))+
+      field('Forward tilt °',range('wingPitch',c.wingPitch,0,60)):'')+
     field(c.count===1?'Single attack':'Combo · '+c.count+' attacks',numbers('count',6))+
     (c.type==='volley'?field('Projectiles per cast',range('shots',c.shots,1,maxShots)):'')+
     field('Approach',options('motion',movements))+
@@ -132,7 +136,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     tool('examples','film','Choose a fight plan','Fight plans')+(manualControlEnabled?tool('manual','play','Control the attacker (G)','Play · WASD'):'')+
     tool('view','eye','Toggle cinematic or side camera (C)','Side')+tool('out','minus','Zoom out')+tool('camera','focus','Reset camera (0)')+tool('in','plus','Zoom in (+)')+
     tool('mist','mist','Toggle reactive ground mist','Mist')+
-    tool('style','image','Style and quality','Style')+tool('full','full','Fullscreen (F)')+
+    tool('style','image','Style and quality','Style')+tool('openCreative','wand','Open attack VFX in Creative Studio','Creative')+tool('full','full','Fullscreen (F)')+
     exportButton('fight')+
     tool('inspector','rail','Show or hide attack settings')+'</div></div>'+
     (manualControlEnabled?'<div class="paper cbHelp" hidden>WASD · Move &nbsp; / &nbsp; Click · Attack &nbsp; / &nbsp; Hold · Charge <b></b></div>':'')+
@@ -269,7 +273,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   function rebuild(config=c){
     take=(!player&&stage.takeCombat?.(JSON.stringify(config)))||createCombat(config,player)
     settings={...combatSettings(config,look),duration:take.duration,repeat}
-    stage.configureCombat(take,settings)
+    stage.configureCombat(take,settings,!!player)
     timeline.setCombat(take.plan,config)
     viewport.layout()
     stage.resize()
@@ -330,7 +334,8 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(key==='type'){
       if(c.type===value){show();syncURL();return}
       next.type=value;delete next.variant
-      if(value==='meteor')Object.assign(next,{count:1,enemies:4,power:'heavy',camera:'cinema'})
+      if(value==='special')Object.assign(next,{variant:'angelic',count:1,enemies:1,power:'ultimate',camera:'cinema',impact:'launch',force:154,skin:'light',colors:undefined,defenses:['hit'],behavior:'scripted',protector:0})
+      else if(value==='meteor')Object.assign(next,{count:1,enemies:4,power:'heavy',camera:'cinema'})
       else if(c.type==='meteor')next.camera='side'
       if(c.skin===defaultSkin(c.type)){next.skin=defaultSkin(value);delete next.colors}
     }else if(key.startsWith('npc')){
@@ -361,6 +366,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     }
     if(key==='randomNPC'){edit('brainSeed',rollSeed());return}
     if(key==='exit'){close();return}
+    if(key==='openCreative'){close('creative-combat');return}
     if(key==='page'){page=+value;show();fields.scrollTop=0;return}
     if(key==='examples'){page=page===5?0:5;$('aside').hidden=false;show();fields.scrollTop=0;return}
     if(key==='example'){
@@ -469,7 +475,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   function prepareCapture(){
     const previous={...take.framing}
     stage.camera.clearViewOffset()
-    Object.assign(take.framing,{width:1,height:1})
+    Object.assign(take.framing,{width:1,height:1,tracks:false})
     return ()=>{Object.assign(take.framing,previous);viewport.layout();now=0}
   }
   function frame(ms,blocked=false){

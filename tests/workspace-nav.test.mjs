@@ -7,9 +7,11 @@ import {looks} from '../src/engine/looks.js'
 import {SCENES} from '../src/catalog/scenes.js'
 
 test('Workspace navigation keeps Library and Random in the same order with one active tab',()=>{
-  for(const key of ['effects','context','scenes']){
+  for(const key of ['effects','context','scenes','creative']){
     const {document}=parseHTML(workspaceNav(key))
-    assert.deepEqual([...document.querySelectorAll('.wsTabs [data-act^="switch:"]')].map(b=>b.textContent),['VFX','Combat','Scenes'])
+    const tabs=[...document.querySelectorAll('.wsTabs [data-act^="switch:"]')]
+    assert.deepEqual(tabs.map(b=>b.textContent),['Creative','VFX','Combat','Scenes'])
+    assert.deepEqual(tabs.map(b=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes'])
     assert.equal(document.querySelectorAll('[aria-current]').length,1)
     assert.equal(document.querySelector('[aria-current]').dataset.act,'switch:'+key)
     assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru ThreeJS VFX/)

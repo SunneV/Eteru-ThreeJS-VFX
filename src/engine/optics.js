@@ -1,3 +1,19 @@
+// Only the affected frames sample along the ray to a world-space contact.
+// The inner disk remains in focus on both landscape and portrait screens.
+export const contactStreak=/* glsl */`
+  uniform vec3 impactRay;
+  vec3 impactLens(vec2 uv,vec3 light){
+    if(impactRay.z<.001||alphaMode>.5)return light;
+    vec2 ray=uv-impactRay.xy;
+    float r=length(ray*vec2(inv.y/inv.x,1.));
+    float k=impactRay.z*smoothstep(.07,.53,r);
+    vec2 v=ray*(.058*k);
+    vec3 streak=texture2D(image,uv-v*.25).rgb+texture2D(image,uv-v*.50).rgb
+               +texture2D(image,uv-v*.75).rgb+texture2D(image,uv-v).rgb;
+    return mix(light,streak*.25,.74*k);
+  }
+`
+
 // Reconstruct distance from the opaque pass. Transparent emission remains on
 // the focus plane using the luminance guard. Pure-alpha captures have no sky.
 export const optics=/* glsl */`

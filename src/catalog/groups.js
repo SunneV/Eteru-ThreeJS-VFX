@@ -50,7 +50,10 @@ export function techniqueKeys(e){
   return techIndex.get(e)
 }
 const refs=new Map(references.map(([k,...tags])=>[k,tags.join(' ')]))
-const leadFeaturedKeys=['electric:summit-thunderstorm','electric:vertical-lightning','combinations:falcon-downpour','siege:pike-wall','electric:conductor-chain']
+const leadFeaturedKeys=[
+  'atelier:golden-loom','atelier:chronoshatter-astrolabe','atelier:mycelial-nocturne-bloom','atelier:ferrofluid-crucible',
+  'electric:summit-thunderstorm','electric:vertical-lightning','combinations:falcon-downpour','siege:pike-wall','electric:conductor-chain'
+]
 const tailFeaturedKeys=[
   'judgment:judgment-from-heaven','bolide:heart-of-the-asteroid','siege:aegis-reversal','conflux:clash-of-tides',
   'fracture:firmament-cleaver','vault:kings-prism','combinations:cliff-hail','tide:breaking-swell',

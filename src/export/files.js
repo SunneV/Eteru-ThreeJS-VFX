@@ -1,6 +1,7 @@
 import {sourceArchive,moduleTemplate} from './source.js'
-import {projectArchive} from './archive.js'
+import {projectArchive,zip} from './archive.js'
 import {renderModule} from './module.js'
+import {atelierBevyFiles} from './ports/atelierBevy.js'
 
 export const project=s=>JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)
 export const base=s=>'eteru-threejs-vfx-'+String(s.id??0).padStart(3,'0')+'-'+String(s.short||'scene').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
@@ -22,11 +23,25 @@ export function saveDocument(doc,slug){
   download(blob,slug+'.'+doc.level+'.json')
 }
 
-export async function saveModule(state){
+export async function saveModule(state,doc=null,usedKinds=null){
+  if(doc){
+    const payload=structuredClone(doc)
+    const used=Array.isArray(usedKinds)&&usedKinds.length?usedKinds:['classic']
+    const out=renderModule(await moduleTemplate(used),payload)
+    const safe=String(doc.name||'creative-vfx').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'creative-vfx'
+    download(new Blob([out],{type:'text/javascript'}),'eteru-threejs-vfx-'+safe+'.mjs')
+    return
+  }
   const settings=structuredClone(state)
   const used=[settings.kind,...(settings.mods||[])]
   const out=renderModule(await moduleTemplate(used),settings)
   download(new Blob([out],{type:'text/javascript'}),base(settings)+'.mjs')
+}
+
+export function saveAtelierBevy(state,doc=null){
+  const files=atelierBevyFiles(doc,state)
+  const safe=String(doc?.name||state.short||'creative-vfx').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'creative-vfx'
+  download(zip(files),'Eteru-AtelierBevy-'+safe+'.zip')
 }
 export async function saveFrame(state,stage,t,transparent,capture=null){
   const factor=1920/Math.max(window.innerWidth,window.innerHeight)
@@ -76,8 +91,8 @@ export async function recordClip(state,canvas,progress,monitor){
   }finally{audio?.close();delete canvas.dataset.recording;clearTimeout(timeout);clearInterval(countdown);stream.getTracks().forEach(x=>x.stop())}
 }
 
-export async function saveOffline(state){
-  const settings=project(state)
+export async function saveOffline(state,doc=null){
+  const settings=doc?JSON.stringify(doc,null,2):project(state)
   const {file,name}=projectArchive(await sourceArchive(),settings)
   download(file,name)
 }

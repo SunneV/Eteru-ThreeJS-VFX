@@ -8,6 +8,10 @@ import {createVFX} from '../src/engine/engine.js'
 import {layout,portFiles} from '../src/export/atlas.js'
 import {contacts} from '../src/engine/events/index.js'
 import {shotPlan} from '../src/effects/ballistics/plan.js'
+import {stateOf} from '../src/api/export.js'
+import {validateSettings} from '../src/core/document/validate.js'
+import {cameraOf} from '../src/core/registry.js'
+import {shotCurves} from '../src/ui/impactTrack.js'
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+' != '+y)
 const tide={...byId.get(4767),seed:4767,main:true,rate:1,repeat:true,wind:0,gusts:0,direction:0,
@@ -15,6 +19,36 @@ const tide={...byId.get(4767),seed:4767,main:true,rate:1,repeat:true,wind:0,gust
 const phases=authoredScore(tide)
 const timing=phases.slice(1).map(({start})=>[start,start===tide.cine.hit?7.53/tide.duration:start])
 const edited={...tide,phaseTiming:timing}
+test('duration in seconds fits the complete native cycle, even at non-unit energy',()=>{
+  const clipSeconds=5.75
+  for(const n of [0,-5,Infinity,NaN,120.1,'3'])assert.equal(validateSettings({clipSeconds:n}).ok,false)
+  assert.equal(validateSettings({clipSeconds,holdMs:120,impactBlur:.7}).ok,true)
+  const s=stateOf({...tide,energy:1.4},{clipSeconds,phaseTiming:timing,rate:2})
+  const fx=createVFX(s)
+  try{
+    near(fx.duration,clipSeconds)
+    near(s.duration,tide.duration)
+    fx.update(clipSeconds*7.53/tide.duration)
+    let stamp
+    fx.group.traverse(o=>{stamp??=o.material?.uniforms?.seconds?.value})
+    near(stamp,7.29)
+    const files=portFiles(s,layout(s,{}),null,'bevy')
+    const read=name=>JSON.parse(files.find(f=>f.name===name).data)
+    near(read('effect.json').phases.find(x=>x.title==='Cavity').from,clipSeconds*7.53/tide.duration)
+    near(read('project.json').settings.clipSeconds,clipSeconds)
+  }finally{fx.dispose()}
+})
+test('the impact plot uses the edited cue and the same shake, lens and blur as the renderer',()=>{
+  const s=stateOf(byId.get(4824),{clipSeconds:6,holdMs:180,impactBlur:.37,phaseTiming:[[.26,.4],[.28,.45]]})
+  const track=cameraOf(s).impactTrack(s)
+  const [lens,shift,blur]=shotCurves(s,track)
+  near(track.hold,.03)
+  near(blur.at,.4)
+  near(blur.peak,.37)
+  assert.ok(lens.peak<0&&shift.peak>0)
+  const zero=shotCurves({...s,shake:0,travel:0,impactBlur:0},track)
+  assert.ok(zero.every(c=>c.peak===0&&!c.path.includes('NaN')))
+})
 test('phase timing is reversible, cycle-local and invertible across speed changes',()=>{
   assert.equal(validTiming(timing,phases),true)
   for(const a of [null,[],[1],timing.slice(1),timing.map(([a])=>[a,0]),timing.map(([a])=>[a,NaN])])

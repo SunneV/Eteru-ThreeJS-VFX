@@ -6,7 +6,7 @@ import {frameAt,lightAt} from '../storyboard.js'
 // Orthographic fallback only. The project keeps all WebGL settings so that
 // the same JSON can be reopened on a GPU-equipped device without data loss.
 import {windAt,lodForDistance} from '../engine.js'
-import {sampleTime} from '../clock.js'
+import {effectTime} from '../clock.js'
 import {motionAt} from '../director.js'
 import {disc} from './portal.js'
 import {drawSpell} from './spell.js'
@@ -42,7 +42,7 @@ export function createFlatStage(canvas,initial){
     const w=ctx.canvas.width,h=ctx.canvas.height,unit=min(h/8.98,w/8.78)*scale
     const elapsed=max(0,seconds*s.energy*s.rate),live=s.repeat?elapsed%s.duration:min(s.duration,elapsed)
     const rigid=s.shieldMode==='still'
-    const t=rigid?s.duration*.42:sampleTime(s,live),[wx,wz]=rigid?[0,0]:windAt(s,seconds)
+    const t=rigid?s.duration*.42:effectTime(s,live),[wx,wz]=rigid?[0,0]:windAt(s,seconds)
     const frame=frameAt(s,seconds)
     const unitView=frame?min(h/(2*frame.half),w/(frame.half*(s.cine?.height?2.16:2.86)))*scale/(s.size*s.scale):unit
     const movement=motionAt(s,seconds),center=w*.5+(pan+movement.sway+.45*movement.yaw)*unit

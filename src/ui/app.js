@@ -1,15 +1,20 @@
+import * as T from 'three'
 import '../loaders.js'
-import {areKindsLoaded,ensureKinds,allKinds,controlsOf} from '../core/registry.js'
+import {areKindsLoaded,ensureKinds,ensurePack,allKinds,controlsOf} from '../core/registry.js'
 import {delivery} from './delivery.js'
 import {exportMenu} from './exportMenu.js'
 import {paramsContent} from './controls.js'
 import {reactions,readReactions} from '../core/reactionSettings.js'
 import {responseExample} from '../combat/responseExamples.js'
 import {createRail} from './rail.js'
+import {createSpellReview,studies} from './spellReview.js'
 import {bindPanels} from './panels.js'
 import {createJsIndex} from './jsIndex.js'
 import {createTimeline,loopedPosition} from './timeline.js'
+import {fitClip,validClipSeconds} from '../core/document/state.js'
 import {authoredScore} from '../catalog/score.js'
+import {combatToCreativeDoc,createEmptyCreativeDoc,ensureCreativeComposition,presetToCreativeDoc} from '../catalog/creativeConvert.js'
+import {standaloneRecipe} from '../api/sceneRecipe.js'
 import {displayedCue,inSource,onRoll,sourceSeconds,validTiming} from '../engine/retime.js'
 import {cameraCue} from '../engine/cameraClock.js'
 import {isFilm} from '../engine/look.js'
@@ -51,6 +56,7 @@ import {actionPicker,compatibleModes,workspaceHome} from './workspaces.js'
 import {createStage as createStagePreset} from '../stage/index.js'
 import {createCookingVfx} from '../engine/cookingVfx.js'
 import {createDebugGizmos} from '../engine/debugGizmos.js'
+import {createCreativeGizmos} from '../engine/creativeGizmos.js'
 import {SCENE_BY_ID} from '../catalog/scenes.js'
 import {workspaceNav,studioLogo,sceneLooks} from './workspaceNav.js'
 import {createSceneCatalog} from './sceneCatalog.js'
@@ -61,10 +67,15 @@ import {createSceneEffects,readScene} from './sceneEffects.js'
 import {createNodeGraphDrawer} from './nodeGraph.js'
 import {createSequencer} from './sequencer.js'
 import {createDebugDrawer} from './debug.js'
-import {createLiveBridge,decodeDocHash,encodeDocHash} from './liveBridge.js'
+import {createCreativeStudio} from './creativeStudio.js'
+import {presetParts} from './presetParts.js'
+import {compositionShot} from '../engine/impactMotion.js'
+import {myEffects} from './myEffects.js'
+import {createLiveBridge,decodeDocHash,encodeDocHash,localLiveHost} from './liveBridge.js'
+import {showLiveSetup} from './liveSetup.js'
 registerSceneProviders({previewSettings,createActor,createStage:createStagePreset,actorSolver,planActorBinding:actionPlan,createActionPreview})
 import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
-import {saveProject,saveDocument,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
+import {saveProject,saveDocument,saveFrame,saveModule,saveAtelierBevy,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
 const $=q=>document.querySelector(q)
 const sound=createMonitor()
@@ -78,6 +89,10 @@ const tech=['gem','LOD','Performance']
 const kindKeys=allKinds().flatMap(d=>d.controls?.keys??[])
 const stateKey='eteru-threejs-vfx-v3', favKey='eteru-threejs-vfx-fav-v1', sceneFavKey='eteru-threejs-vfx-scene-fav-v1'
 const sceneParams=['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence','hz','lod',...lookKeys,'looks','wind','direction','gusts','quality','mood','platform','style']
+function updateDuration(s){
+  s.duration=durationFor(s)
+  fitClip(s)
+}
 function parseState(data){
   if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error('Unrecognized effect ID.')
   const s=defaultState(data.id)
@@ -105,7 +120,8 @@ function parseState(data){
   if(['normal','cinema'].includes(data.viewMode))s.viewMode=data.viewMode
   else if(data.shot==='fixed')s.viewMode='normal'
   if(own.panel)own.parse(s,data)
-  s.duration=durationFor(s)
+  if(validClipSeconds(data.clipSeconds))s.clipSeconds=data.clipSeconds
+  updateDuration(s)
   if(data.phaseTiming&&validTiming(data.phaseTiming,authoredScore(s)))s.phaseTiming=data.phaseTiming
   return s
 }
@@ -129,8 +145,10 @@ const num=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d})
 const pad=id=>String(id).padStart(3,'0')
 const tick=(key,val)=>key===val?icon('check'):''
 const pressed=x=>'aria-pressed="'+x+'"'
-let stack=[],future=[],panel='',pop='',modal='',isPlaying=true,speed=1,t=1.7,stage,dragStart=null,toastTimer,working=false,currentDoc=null
-const requestedId=Number(new URLSearchParams(typeof location==='undefined'?'':location.search).get('fx'))
+let stack=[],future=[],docStack=[],docFuture=[],creativeMode=false,panel='',pop='',modal='',isPlaying=true,speed=1,t=1.7,stage,dragStart=null,toastTimer,working=false,currentDoc=null
+const query=new URLSearchParams(typeof location==='undefined'?'':location.search)
+const reviewing=query.get('review')==='legends'
+const requestedId=Number(query.get('fx'))||(reviewing?studies[0].id:0)
 if(Number.isInteger(requestedId)&&byId.has(requestedId))state=defaultState(requestedId)
 if(requestedId){
   const params=new URLSearchParams(location.search),mode=params.get('mode')
@@ -141,7 +159,7 @@ if(requestedId){
   if(controlsOf(state).shieldModes?.includes(mode)){
     state.shieldMode=mode;state.loop=state.repeat=!['break','raise'].includes(mode)
   }
-  if(params.get('repeat')==='1')state.repeat=true
+  if(params.get('repeat')==='1'||reviewing)state.repeat=true
   if(Object.hasOwn(looks,params.get('style')))Object.assign(state,applyLook(state,params.get('style')),{duration:durationFor({...state,style:params.get('style')})})
   if(['cinema','normal'].includes(params.get('view')))state.viewMode=params.get('view')
   if(Object.hasOwn(skies,params.get('scene')))state.mood=params.get('scene')
@@ -154,8 +172,17 @@ function toast(message){
   n.hidden=false;n.textContent=message
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2500)
 }
-const cookingVfx=createCookingVfx()
+const cookingVfx=localLiveHost(globalThis.location,document)?createCookingVfx():null
 const debugGizmos=createDebugGizmos()
+let creativeGizmos=null,creativeStudio=null
+const combinedDebugOverlay={
+  group:new T.Group(),
+  update(inst,tCur){
+    debugGizmos.update(inst,tCur)
+    creativeGizmos?.update(inst,tCur)
+  }
+}
+combinedDebugOverlay.group.add(debugGizmos.group)
 const requestedActor=new URLSearchParams(typeof location==='undefined'?'':location.search).get('actor')
 let nodeGraph,debugDrawer,liveBridge,soloContext=null
 let actorsEnabled=requestedActor?requestedActor!=='off':load(actorKey,false)
@@ -173,19 +200,87 @@ function applyPreviewMode(){
   syncStudioBar()
   stage?.invalidate?.()
 }
+let previewDraft=null,draggingLayer=false,editVersion=0
+const projects=myEffects(toast,()=>creativeStudio?.refreshProjects())
+function onDragging(value){
+  draggingLayer=value
+  now=0
+  stage?.invalidate()
+}
+function selectCreativeLayer(as){
+  if(!as||!creativeMode)return
+  creativeStudio.selectLayer(as)
+  sequencer.render()
+  const layer=currentDoc?.raw.layers?.find(l=>l.as===as)
+  if(!layer||isPlaying)return
+  const [a,b]=layer.at??[0,1],p=positionInCycle()/lengthOf()
+  if(p<=a||p>=b)jumpTo(lengthOf()*(a+(b-a)*.4))
+}
 async function editDocument(next){
+  if(creativeMode&&next.level==='composition'){
+    const version=++editVersion
+    const ok=await installDocument(next,{editing:version})
+    if(version!==editVersion)return false
+    previewDraft=null
+    if(!ok)stage.getSceneInstance?.()?.previewLayers?.(currentDoc.raw.layers)
+    if(ok)projects.save(currentDoc.raw)
+    creativeStudio.refresh()
+    stage.invalidate()
+    return ok
+  }
   const wasPlaying=isPlaying
   await openDocument(next,{startSec:positionInCycle(),sceneId:currentSceneId()})
   isPlaying=wasPlaying
   stage.invalidate()
   syncHud()
+  creativeStudio?.refresh()
+}
+async function commitCreativeDoc(next,before=currentDoc?.raw){
+  if(!await editDocument(next))return false
+  if(before&&JSON.stringify(before)!==JSON.stringify(next)){
+    docStack.push(structuredClone(before))
+    if(docStack.length>48)docStack.shift()
+    docFuture=[]
+    $('#undo').disabled=false
+    $('#redo').disabled=true
+  }
+  return true
+}
+function previewCreativeDoc(draft){
+  if(!creativeMode||draft.level!=='composition')return
+  previewDraft=draft
+  const instance=stage.getSceneInstance?.()
+  instance?.previewLayers?.(draft.layers,draft)
+  if(draft.colorDirector&&draft.colorDirector.enabled!==currentDoc.raw.colorDirector?.enabled)
+    instance?.recolorLive?.(draft.colorDirector)
+  stage.invalidate()
 }
 const sequencer=createSequencer({
   onSeek:at=>jumpTo(at),
-  onMutateDoc:editDocument,
-  onToggleStateLayer:(name,isMod)=>handle(isMod?'remove:'+name:'main')
+  onPreviewDoc:draft=>previewCreativeDoc(draft),
+  onMutateDoc:(next,before)=>creativeMode?commitCreativeDoc(next,before):editDocument(next),
+  onToggleStateLayer:(name,isMod)=>handle(isMod?'remove:'+name:'main'),
+  onSelectLayer:selectCreativeLayer,
+  onDragging,
+  onDropLayer:(payload,fraction,index)=>creativeStudio.dropLayer(payload,fraction,index),
+  onHoverLayer:as=>creativeGizmos?.setHoveredLayer(as),
+  onAddLayer:()=>creativeStudio?.openShelf(true),
+  getSelectedLayer:()=>creativeStudio?.selectedLayer
 })
 const timeline=createTimeline({hud,btn,esc,state:()=>combat?.state??state,seek:at=>combat?combat.seek(at):jumpTo(at),notify:toast,sequencer,
+  change(patch){
+    if(creativeMode&&currentDoc?.raw?.level==='composition'){
+      const next=structuredClone(currentDoc.raw)
+      if('clipSeconds' in patch)next.duration=patch.clipSeconds??next.duration
+      else if('viewMode' in patch){handle('view:cinema');return}
+      else next.cameraTrack={...compositionShot(next),...patch}
+      commitCreativeDoc(next)
+      return
+    }
+    if(combat||currentDoc)return
+    edit(patch)
+    stage.invalidate()
+  },
   retime(phaseTiming,at){
     timeline.clear()
     t=at;isPlaying=false
@@ -221,11 +316,115 @@ debugDrawer=createDebugDrawer({
   debugGizmos,
   onClose:()=>syncStudioBar()
 })
+const reviewStages=new WeakMap()
 liveBridge=createLiveBridge({
+  projects,
   stageEl:$('#stage'),
-  onDocument:doc=>openDocument(doc),
+  snapshot:()=>({
+    mode:creativeMode?'creative':'viewer',doc:currentDoc?.raw,
+    selectedLayer:creativeMode?creativeStudio?.selectedLayer??null:null,
+    playhead:+positionInCycle().toFixed(3),playing:isPlaying
+  }),
+  onPlayback:({action,time})=>{
+    if(!creativeMode||warming||previewDraft||draggingLayer)return
+    if(action==='seek'&&Number.isFinite(time))return jumpTo(time)
+    if(action==='restart')return handle('restart')
+    if((action==='play'&&!isPlaying)||(action==='pause'&&isPlaying))handle('toggle')
+  },
+  preview:async(canvas,doc,active)=>{
+    const source=doc.level==='effect'?ensureCreativeComposition(doc):doc
+    const resolved=await prepareDocument(source)
+    if(!active())return
+    const config={...state,rate:1,energy:1,clipSeconds:undefined,phaseTiming:null,duration:resolved.duration??3,
+      quality:'eco',colors:resolved.palette??state.colors,viewMode:'cinema'}
+    if(!reviewStages.has(canvas))reviewStages.set(canvas,createStage(canvas,config))
+    const reviewStage=reviewStages.get(canvas)
+    reviewStage.configureDoc(resolved,config)
+    let last=-1
+    return at=>{
+      if(last===-1)reviewStage.resize()
+      if(last!==at)reviewStage.draw(at,.04,true)
+      last=at
+    }
+  },
+  onDocument:async doc=>{
+    if(warming||previewDraft||draggingLayer)return false
+    if(creativeMode&&doc.level!=='scene'){
+      const next=doc.level==='effect'?ensureCreativeComposition(doc):doc
+      const start=!currentDoc?.raw.layers?.length&&next.layers?.length
+      const applied=await commitCreativeDoc(next)
+      if(applied&&start){
+        t=0;isPlaying=true
+        stage.reset();stage.resumeShot?.();stage.invalidate();syncHud()
+      }
+      return applied
+    }
+    if(doc.level!=='scene'){
+      await enterCreative(ensureCreativeComposition(doc))
+      return creativeMode
+    }
+    if(creativeMode)leaveCreative()
+    return openDocument(doc)
+  },
   cookingVfx,
   onStatusChange:()=>syncStudioBar(),
+  notify:toast
+})
+creativeGizmos=createCreativeGizmos({
+  canvas,
+  overlayHost:$('#stage'),
+  getStage:()=>stage,
+  getDoc:()=>previewDraft?{...currentDoc,raw:previewDraft}:currentDoc,
+  getSelectedLayer:()=>creativeStudio?.selectedLayer,
+  getDuration:()=>lengthOf(),
+  onSelectLayer:selectCreativeLayer,
+  onPathChange:()=>creativeStudio?.refresh(),
+  onDragging,
+  notify:toast,
+  onToggleSolo:as=>{
+    if(!currentDoc?.raw?.layers)return
+    const before=structuredClone(currentDoc.raw),next=structuredClone(currentDoc.raw)
+    const target=next.layers.find(l=>l.as===as)
+    if(target){target.solo=!target.solo;commitCreativeDoc(next,before)}
+  },
+  onSeek:at=>jumpTo(at),
+  onMutateLayer:(as,mutator,opts={})=>{
+    if(!currentDoc?.raw?.layers)return
+    if(opts.cancelFrom){previewCreativeDoc(opts.cancelFrom);previewDraft=null;return}
+    if(opts.commitFrom){
+      return commitCreativeDoc(structuredClone(previewDraft??currentDoc.raw),opts.commitFrom)
+    }
+    const next=structuredClone(currentDoc.raw)
+    const target=next.layers.find(l=>l.as===as)
+    if(!target)return
+    mutator?.(target)
+    if(opts.preview)previewCreativeDoc(next)
+    else return commitCreativeDoc(next,currentDoc.raw)
+  }
+})
+combinedDebugOverlay.group.add(creativeGizmos.group)
+creativeStudio=createCreativeStudio({
+  projects,
+  prepareDocument,
+  pauseCamera:()=>{if(isPlaying){isPlaying=false;syncHud()}},
+  previewCamera:()=>{if(state.viewMode!=='cinema')handle('view:cinema')},
+  openProject:(doc,id)=>doc?enterCreative(doc,id):newCreativeProject(),
+  stageEl:$('#stage'),
+  getStage:()=>stage,
+  getDoc:()=>currentDoc,
+  getState:()=>state,
+  getTime:()=>positionInCycle(),
+  getDuration:()=>lengthOf(),
+  gizmos:creativeGizmos,
+  onDragging,
+  onSelectLayer:selectCreativeLayer,
+  onCommitDoc:(next,before)=>commitCreativeDoc(next,before),
+  onPreviewDoc:draft=>previewCreativeDoc(draft),
+  onLiveRecolor:directorSpec=>{
+    stage?.getSceneInstance?.()?.recolorLive?.(directorSpec)
+    stage?.invalidate?.()
+  },
+  onSeek:at=>jumpTo(at),
   notify:toast
 })
 const profiles=[
@@ -256,13 +455,18 @@ function renderHud(){
     ib('help','help','About & shortcuts (?)','help')+ib('full',document.fullscreenElement?'exit':'full','Fullscreen (F)','','id="full"')+
     btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export','aria-haspopup="dialog"')+'</div></div>'+
     '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
+      btn('crTrack:effect',icon('layers')+'<span>Effect</span>','Effect tracks','crTrackTab','id="crEffectTab"')+
+      btn('crTrack:camera',icon('film')+'<span>Camera</span>','Camera timeline','crTrackTab','id="crCameraTab"')+
       btn('toggleActor','Actors','Preview choreography','','id="actorToggle" aria-pressed="true"')+
       btn('context','Context','Choose equipment and motion','','id="actorPreview"')+
       (manualControlEnabled?btn('practice','Play · WASD','Control the actor with WASD','','id="practiceToggle"'):'')+split+
       btn('drawer:nodes','<span>Nodes</span>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
       btn('nleMode','<span>NLE</span>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
       btn('drawer:debug','<span>Debug</span>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
-      btn('liveToggle','<i class="liveDotMini"></i><span>Live</span>','Live MCP Sync (Shift+L)','','id="btnLive" aria-pressed="false"')+
+      btn('openCreativeCurrent',icon('wand')+'<span>Creative</span>','Open in VFX Studio Creative (Shift+C)','','id="btnCreativeOpen" aria-pressed="false"')+
+      btn('spellReview','<span>Review 9</span>','Review the nine Arcane Forms','','aria-controls="spellReview"')+
+      (liveBridge.available?btn('liveToggle','<i class="liveDotMini"></i><span>Live</span>','Live MCP Sync (Shift+L)','','id="btnLive" aria-pressed="false"')+
+        btn('liveHelp','?','Connect an AI assistant via MCP','','id="btnLiveHelp" aria-label="Connect an AI assistant via MCP"'):'')+
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
     '<div class="paper bar" id="soloBanner" hidden></div>'+
@@ -309,12 +513,21 @@ function syncStudioBar(){
   if(bn)bn.setAttribute('aria-pressed',String(Boolean(nodeGraph?.open)))
   if(bs)bs.setAttribute('aria-pressed',String(Boolean(timeline?.nle&&!timeline?.compact)))
   if(bd)bd.setAttribute('aria-pressed',String(Boolean(debugDrawer?.open)))
+  const bcr=$('#btnCreativeOpen')
+  if(bcr)bcr.setAttribute('aria-pressed',String(Boolean(creativeMode)))
   if(bl){
-    bl.setAttribute('aria-pressed',String(Boolean(liveBridge?.connected)))
+    bl.setAttribute('aria-pressed',String(Boolean(liveBridge?.popOpen)))
     bl.dataset.liveState=liveBridge?.state||'disconnected'
+    const count=liveBridge?.pending||0
+    bl.querySelector('span').textContent=count?'Live · '+count:liveBridge?.state==='cooking'?'AI working':'Live'
   }
+  const drawer=!!(nodeGraph?.open||debugDrawer?.open||liveBridge?.popOpen)
+  $('#crEffectTab')?.setAttribute('aria-pressed',String(!drawer&&timeline.nle))
+  $('#crCameraTab')?.setAttribute('aria-pressed',String(!drawer&&!timeline.nle))
+  document.body.classList.toggle('crAux',creativeMode&&drawer)
 }
 function syncHud(light=false){
+  review.sync(currentDoc?null:state.id)
   document.body.classList.toggle('cinematic',filmUI())
   document.body.dataset.look=linkedTheme?state.style:'cinematic'
   document.body.classList.toggle('documentView',!!currentDoc)
@@ -337,7 +550,8 @@ function syncHud(light=false){
     }
     const group=$('#viewSwitch')
     const sceneView=inScene()
-    const mode=sceneView?'scenes':'effects'
+    const mode=creativeMode?'creative':sceneView?'scenes':'effects'
+    document.body.dataset.workspace=mode
     if($('#hud .wsDock').dataset.mode!==mode)$('#hud .wsSlot').innerHTML=workspaceNav(mode)
     for(const choice of hud.querySelectorAll('[data-scene-look]'))choice.setAttribute('aria-pressed',String(choice.dataset.sceneLook===s.style))
     const scene=sceneView?stage?.getSceneInstance?.():null
@@ -360,7 +574,8 @@ function syncHud(light=false){
     const current=currentDoc?label:controlsOf(s).count?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
     const playback=currentDoc?currentDoc.raw.level:(s.shieldMode==='still'?'Static':s.loop?'Loop':'One-shot')
     const info=currentDoc?playback:'#'+pad(s.id)+' · '+playback
-    $('#now').innerHTML=btn(sceneView?'scenes':'catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' — '+desc,'summary')+
+    $('#now').innerHTML=creativeMode?btn('renameProject','<span class="words"><b>'+esc(current)+'</b></span>'+icon('pencil'),'Rename project · '+current,'summary'):
+    btn(sceneView?'scenes':'catalog','<span class="words"><b>'+esc(current)+'</b><small>'+info+'</small></span>',current+' · '+info+' — '+desc,'summary')+
     btn('fav',icon('star',on),on?'Remove from favorites':'Add to favorites','fav',pressed(on))
     rail.sync()
     $('#shieldHealth').hidden=!!currentDoc||!controlsOf(s).active?.(s)||s.main===false||['passive','crowd'].includes(stage.getPreviewBinding?.()?.scenario)
@@ -371,7 +586,7 @@ function syncHud(light=false){
     const action=isPlaying?'Pause (Space)':replay?'Replay (Space)':'Play (Space)'
     toggle.title=action;toggle.setAttribute('aria-label',action)
     toggle.innerHTML=icon(isPlaying?'pause':replay?'restart':'play')
-    $('#undo').disabled=!stack.length;$('#redo').disabled=!future.length
+    $('#undo').disabled=creativeMode?!docStack.length:!stack.length;$('#redo').disabled=creativeMode?!docFuture.length:!future.length
   }
   $('#force').textContent=num(state.wind,1)+' m/s'
   updateCompass()
@@ -393,7 +608,7 @@ function saveChange(before){
 function refresh(keep=false){
   dirty=false
   if(currentDoc){
-    const instance=stage.configureDoc?.(currentDoc.resolved,state)
+    const instance=stage.configureDoc?.(currentDoc.resolved,state,null,true)
     if(soloContext?.scene)instance?.isolate?.(soloContext.partLabel.replaceAll(' ','_'))
     now=0
     if(document.body.classList.contains('cinematic')!==filmUI())renderHud()
@@ -401,7 +616,7 @@ function refresh(keep=false){
     if(panel&&!keep)renderPanel()
     return
   }
-  state.duration=durationFor(state)
+  updateDuration(state)
   if(state.shieldMode==='still'){isPlaying=false;t=0}
   if(!state.repeat&&t>=lengthOf()){t=0;isPlaying=true}
   stage.configure(state)
@@ -436,9 +651,9 @@ async function openDocument(doc,options={}){
     now=0
   }
 }
-async function installDocument(doc,{localLibrary,startSec=0,entry,sceneId=entry?.id},progress){
+async function prepareDocument(doc,localLibrary){
   const check=validateDocument(doc)
-  if(!check.ok){toast('Invalid document: '+check.errors[0].path+' '+check.errors[0].message);return false}
+  if(!check.ok)throw Error('Invalid document: '+check.errors[0].path+' '+check.errors[0].message)
   const loadRef=async ref=>{
     const m=String(ref).match(/^(fx:|key:|comp:|scene:|draft:)?(.+)$/)
     if(!m)return null
@@ -461,6 +676,14 @@ async function installDocument(doc,{localLibrary,startSec=0,entry,sceneId=entry?
   }
   const resolved=await resolveDocument(doc,loadRef,{look:state.style})
   await ensureKinds([...collectDocKinds(resolved)])
+  return resolved
+}
+async function installDocument(doc,{localLibrary,startSec=0,entry,sceneId=entry?.id,editing=0},progress){
+  let resolved
+  try{resolved=await prepareDocument(doc,localLibrary)}
+  catch(error){toast(error.message);return false}
+  if(editing&&(!creativeMode||editing!==editVersion))return false
+  if(!editing)liveBridge?.projectChanged()
   const isScene=resolved.level==='scene'
   if(practice)endPractice()
   if(isScene){
@@ -473,13 +696,22 @@ async function installDocument(doc,{localLibrary,startSec=0,entry,sceneId=entry?
     soloContext=null
   }
   if((!currentDoc||isScene)&&rail.visible)rail.toggle(false)
+  const progressBefore=editing?positionInCycle()/lengthOf():0
   currentDoc={raw:structuredClone(doc),resolved,sceneId}
-  state={...state,rate:1,energy:1,phaseTiming:null,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
-    duration:resolved.duration??6,loop:Boolean(resolved.loop),repeat:Boolean(resolved.loop),
+  state={...state,rate:1,energy:1,clipSeconds:undefined,phaseTiming:null,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
+    duration:resolved.duration??6,loop:Boolean(resolved.loop),
+    repeat:creativeMode&&!isScene?(!editing||state.repeat):Boolean(resolved.loop),
     colors:resolved.palette??state.colors,viewMode:isScene?(['normal','side'].includes(actorParams.get('view'))?'normal':'cinema'):state.viewMode}
-  const instance=stage.configureDoc?.(resolved,state)
+  const instance=stage.configureDoc?.(resolved,state,null,creativeMode||!!editing)
+  if(creativeMode&&!editing&&doc.cameraTrack?.eye)stage.setShot?.(compositionShot(doc),true)
   // Reuse the renderer's schedule, including its actor and socket solver.
   currentDoc.schedule=isScene?instance?.schedule??compileSceneCore(resolved):null
+  if(editing){
+    t=Math.min(lengthOf()-.000015,progressBefore*lengthOf())
+    stage.invalidate()
+    syncHud()
+    return true
+  }
   if(isScene||resolved.level==='composition')timeline.setNle(true)
   timeline.clear()
   t=startSec>0?Math.min(lengthOf()-.000015,startSec):0
@@ -490,15 +722,26 @@ async function installDocument(doc,{localLibrary,startSec=0,entry,sceneId=entry?
   nodeGraph.refresh();debugDrawer.refresh()
   return true
 }
+function restoreClipPosition(before,progress){
+  if(before.id===state.id&&before.clipSeconds!==state.clipSeconds){
+    t=Math.min(progress,1-1e-8)*lengthOf(state)
+    now=0
+  }
+}
 function edit(patch,keep=false){
   const before=state
+  const progress=positionInCycle()/lengthOf()
   state=patch.id?patch:{...state,...patch}
-  state.duration=currentDoc?.resolved?.duration??durationFor(state)
+  if(currentDoc)state.duration=currentDoc.resolved.duration
+  else{
+    updateDuration(state)
+    restoreClipPosition(before,progress)
+  }
   if(state.phaseTiming&&!validTiming(state.phaseTiming,authoredScore(state)))state.phaseTiming=null
   saveChange(before);refresh(keep)
 }
 let pickSeq=0,warming=false
-function applySelected(id,keepVariant=false,fromRail=false){
+function applySelected(id,keepVariant=false,fromRail=false,reviewingSpell=false){
   if(practice)endPractice()
   if(inScene()&&effectSession){
     sceneSession=snapshot()
@@ -515,9 +758,9 @@ function applySelected(id,keepVariant=false,fromRail=false){
     if(!equipmentFor(byId.get(id)).compatible.includes(selectedWeapon))selectedWeapon=null
     stage.setPreviewActor?.('off')
   }
-  const next=defaultState(id)
-  sceneParams.forEach(k=>next[k]=state[k])
+  const next=selectionState(id,reviewingSpell)
   if(keepVariant){
+    if(state.clipSeconds)next.clipSeconds=state.clipSeconds
     for(const key of [...kindKeys,'density','rate','turbulence','scale','height','repeat','count','interval','pattern','realm','depth','aperture']){
       if(key in next&&key in state&&(key!=='repeat'||state.loop===next.loop))next[key]=state[key]
     }
@@ -534,19 +777,52 @@ function applySelected(id,keepVariant=false,fromRail=false){
   debugGizmos.setDocument(null,null,state)
   sequencer.setData({doc:null,schedule:null,state,duration:lengthOf()})
   nodeGraph.refresh();debugDrawer.refresh()
+  if(reviewingSpell)review.open(id)
 }
-function selectEffect(id,keepVariant=false,fromRail=false){
+function selectionState(id,reviewingSpell){
+  const next=defaultState(id)
+  sceneParams.forEach(k=>next[k]=state[k])
+  if(reviewingSpell)next.repeat=true
+  updateDuration(next)
+  return next
+}
+let previewTicket=0
+function anticipate(id,study=false){
+  const ticket=++previewTicket
+  const rec=byId.get(id)
+  if(!rec||working||currentDoc||combat||state.id===id)return
+  setTimeout(async()=>{
+    if(ticket!==previewTicket)return
+    try{
+      await ensureKinds([rec.kind,...(rec.mods||[])])
+      if(ticket===previewTicket&&!working&&!currentDoc&&!combat&&!actorsEnabled)
+        stage.preparePreview?.(selectionState(id,study))
+    }catch{ /* A real selection retries and surfaces the loading error. */ }
+  },80)
+}
+function selectEffect(id,keepVariant=false,fromRail=false,reviewingSpell=false){
+  previewTicket++
   const seq=++pickSeq
   const rec=byId.get(id)
   const needed=rec?[rec.kind,...(rec.mods||[]),'classic']:['classic']
-  if(areKindsLoaded(needed)){applySelected(id,keepVariant,fromRail);return}
+  if(areKindsLoaded(needed)){applySelected(id,keepVariant,fromRail,reviewingSpell);return}
   toast('Loading '+rec.kind+'…')
-  ensureKinds(needed).then(()=>{if(seq===pickSeq)applySelected(id,keepVariant,fromRail)}).catch(e=>toast('Failed to load effect: '+e.message))
+  ensureKinds(needed).then(()=>{if(seq===pickSeq)applySelected(id,keepVariant,fromRail,reviewingSpell)}).catch(e=>toast('Failed to load effect: '+e.message))
 }
 function undo(redo=false){
+  if(creativeMode&&currentDoc?.raw){
+    const from=redo?docFuture:docStack,to=redo?docStack:docFuture
+    if(!from.length)return
+    to.push(structuredClone(currentDoc.raw))
+    const target=from.pop()
+    editDocument(target)
+    return
+  }
   const from=redo?future:stack,to=redo?stack:future
   if(!from.length)return
+  const before=state,progress=positionInCycle()/lengthOf()
   to.push(state);state=from.pop()
+  if(!currentDoc)restoreClipPosition(before,progress)
   if(!inScene())persist(stateKey,state)
   refresh()
 }
@@ -555,7 +831,12 @@ function display(key){
   return num(unit==='%'?v*100:v,key==='interval'?3:2)+unit
 }
 function range(key,custom){
-  const [label,min,max,step]=numberFields[key]
+  let [label,min,max,step]=numberFields[key]
+  if(key==='rate'&&state.clipSeconds){
+    min=Math.min(min,state.rate)
+    max=Math.max(max,state.rate)
+    step='any'
+  }
   return '<div class="field"><div class="row"><label for="f-'+key+'">'+(typeof custom==='string'?custom:label)+'</label><output id="o-'+key+'">'+display(key)+'</output></div><input id="f-'+key+'" data-key="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+state[key]+'" style="--pct:'+((state[key]-min)/(max-min)*100)+'%"></div>'
 }
 function choose(field,map){
@@ -618,8 +899,9 @@ function resetPanel(){
   if(panel==='params'&&state.shieldMode){isPlaying=!!controlsOf(state).shieldModes;t=0}
   const initial=defaultState(state.id)
   let fields={camera:['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence'],tech:['hz','lod','quality'],params:[...kindKeys,'cadence',...(state.shieldMode?['shieldMode','repeat','loop']:[]),'realm','aperture','depth','force','damage','finish','branches','voltage','width','shockRadius','spall','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed'],style:['style','exposure','heat','lightingPower','bloom'],colors:['colors'],wind:['wind','direction','gusts'],scene:['mood','platform'],layers:['main','mods']}[panel]
-  if(panel==='params')fields.push(...controlsOf(state).extraKeys??[])
-  edit(Object.fromEntries(fields.filter(k=>k in initial||k==='impactZ').map(k=>[k,initial[k]])))
+  if(panel==='camera')fields.push('impactBlur','holdMs')
+  if(panel==='params')fields.push(...controlsOf(state).extraKeys??[],'clipSeconds')
+  edit(Object.fromEntries(fields.filter(k=>k in initial||k==='impactZ'||k==='clipSeconds').map(k=>[k,initial[k]])))
 }
 function closePop(){pop='';menu.replaceChildren()}
 function showPhases(){
@@ -668,7 +950,16 @@ function closeModal(){
 }
 registerSections(editor)
 const getCurrent=()=>({state:currentDoc?{...state,id:null}:state,fav,recent})
-const rail=createRail({root:$('#rail'),getCurrent,esc,btn,select:(id,gear)=>gear?startContext(id,true,'auto',gear):selectEffect(id,false,true),icon})
+const rail=createRail({root:$('#rail'),getCurrent,esc,btn,anticipate,select:(id,gear)=>gear?startContext(id,true,'auto',gear):selectEffect(id,false,true),icon})
+for(const name of ['pointerover','focusin'])$('#panels').addEventListener(name,e=>{
+  const row=e.target.closest('[data-rail-id],[data-study]')
+  if(!row||row.contains(e.relatedTarget))return
+  const study=row.dataset.study
+  if(study!==undefined)anticipate(studies[+study].id,true)
+  else anticipate(+row.dataset.railId)
+})
+const review=createSpellReview({root:$('#spellReview'),notify:toast,choose:id=>selectEffect(id,false,true,true),
+  seek:phase=>jumpTo(onRoll(state,phase)*lengthOf()),replay:()=>handle('restart')})
 const media=delivery({btn,icon,esc,showModal,dialog})
 const jsIndex=createJsIndex({dialog,btn,showModal,getCurrent,esc,icon,toast})
 const frames3d=createGallery({dialog,btn,showModal,esc})
@@ -676,7 +967,7 @@ const library=createLibrary({dialog,btn,showModal,getCurrent:()=>({state,fav,rec
 const sceneEffects=createSceneEffects({dialog,showModal,esc})
 const markTime=x=>Number(x).toFixed(2)
 const frameStep=()=>Number(state.cadence)>0?1/(Number(state.cadence)*state.rate*state.energy):state.cadence==='auto'&&state.style==='toon'?1/(15*state.rate*state.energy):1/(state.hz||60)
-const lengthOf=(s=state)=>(s===state&&!currentDoc&&actorsEnabled?stage?.getPreviewBinding?.()?.previewDuration??s.duration:s.duration)/(s.energy*s.rate)
+const lengthOf=(s=state)=>s.clipSeconds??(s===state&&!currentDoc&&actorsEnabled?stage?.getPreviewBinding?.()?.previewDuration??s.duration:s.duration)/(s.energy*s.rate)
 const positionInCycle=()=>state.repeat?t%lengthOf():Math.min(lengthOf(),t)
 let activeMarks=[],lastReadout=0,lastPhase=-1,frames=0,elapsedMS=0,shownFPS=0
 function rebuildTrack(){
@@ -687,6 +978,7 @@ function rebuildTrack(){
 }
 function updateTrack(){
   const current=positionInCycle(),span=lengthOf()
+  if(creativeMode)creativeStudio.updateWindow?.()
   if(controlsOf(state).status&&!$('#shieldHealth').hidden)shotStatus(state,sourceSeconds(state,current),$('#shieldHealth'))
   lastPhase=activeMarks.findLastIndex(([p])=>p<=current/span)
   timeline.sync(state,current,span,isPlaying)
@@ -695,6 +987,7 @@ function updateTrack(){
 }
 function jumpTo(seconds){
   isPlaying=false
+  if(creativeMode)stage.resumeShot?.()
   t=Math.min(lengthOf()-.000015,Math.max(0,seconds))
   stage.invalidate();syncHud()
 }
@@ -807,7 +1100,7 @@ function activeCapture(){
 }
 function exporting(){
   const capture=activeCapture(),s=combat?.state??state
-  const mode=combat?'combat':currentDoc?'document':'preset'
+  const mode=combat?'combat':(creativeMode||currentDoc?.resolved?.level==='composition')?'creative':currentDoc?'document':'preset'
   const back=modal==='delivery'?media.format:null
   const canRecord=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported?.('video/webm')&&!!canvas.captureStream
   showModal('exports','Export','download',exportMenu({
@@ -821,7 +1114,7 @@ async function exportFile(k){
   if(working)return
   const capture=activeCapture()
   if(k==='ports'||k==='gif'){
-    media.setup(k,combat?.state??state,timeline.selection,stage.flat,capture)
+    media.setup(k,combat?.state??state,timeline.selection,stage.flat,capture,currentDoc)
     return
   }
   working=true
@@ -834,8 +1127,12 @@ async function exportFile(k){
       if(currentDoc)saveDocument(currentDoc.raw,capture.slug)
       else saveProject(state)
     }
-    if(k==='js')await saveModule(state)
-    if(k==='offline')await saveOffline(state)
+    if(k==='js'){
+      if(currentDoc?.resolved)await saveModule(state,currentDoc.resolved,[...collectDocKinds(currentDoc.resolved)])
+      else await saveModule(state)
+    }
+    if(k==='atelier')saveAtelierBevy(state,currentDoc?.resolved??currentDoc?.raw??null)
+    if(k==='offline')await saveOffline(state,currentDoc?.raw??null)
     if(k==='png'||k==='alpha')await saveFrame(state,stage,capture?.time??positionInCycle(),k==='alpha',capture)
     if(k==='sheet'){isPlaying=false;await saveSheet(state,stage,t,update)}
     if(k==='clip'){t=0;speed=1;isPlaying=true;now=0;stage.draw(t,0,true);await recordClip(state,canvas,update,sound)}
@@ -856,6 +1153,7 @@ $('#import').onchange=async e=>{
     const project=JSON.parse(await file.text())
     if(project.format==='eteru-vfx/1'){
       closeModal()
+      if(project.level==='composition'){await enterCreative(project);return}
       if(await openDocument(project))toast('Document loaded: '+(project.name||project.level))
       return
     }
@@ -910,6 +1208,104 @@ function restoreSession(session){
   renderPanel()
   nodeGraph.refresh();debugDrawer.refresh()
 }
+let beforeCreative=null
+async function newCreativeProject(){
+  if(warming)return
+  await enterCreative(createEmptyCreativeDoc())
+  if(creativeMode&&!currentDoc.raw.layers.length&&!projects.active)
+    history.replaceState(history.state,'','?creative=new')
+}
+async function enterCreative(sourceDoc=null,projectId=null){
+  if(warming)return
+  if(creativeMode&&!sourceDoc)return
+  editVersion++;previewDraft=null;draggingLayer=false
+  review.close()
+  closeModal();closePop()
+  if(practice)endPractice()
+  nodeGraph.setOpen(false);debugDrawer.setOpen(false)
+  panel='';renderPanel()
+  if(rail.visible)rail.toggle(false)
+  let doc=sourceDoc
+  if(!doc){
+    if(currentDoc?.raw&&currentDoc.raw.level!=='scene'){
+      doc=ensureCreativeComposition(currentDoc.raw)
+    }else if(inScene()&&currentDoc?.resolved?.actors){
+      const firstFx=currentDoc.resolved.actors.find(a=>!a.rig&&(a.effect||a.composition))
+      doc=firstFx?ensureCreativeComposition(standaloneRecipe(firstFx)):presetToCreativeDoc(state,{mode:'exact'})
+    }else{
+      doc=presetToCreativeDoc(state,{mode:'exact'})
+    }
+  }
+  await Promise.all([ensureKinds([...collectDocKinds(doc)]),ensurePack('blocks')])
+  if(!projectId&&doc.layers.length&&(sourceDoc||!currentDoc)&&doc.origin?.startsWith('fx:')&&doc.layers.every(l=>!l.part&&l.effect)){
+    doc={...doc,layers:await presetParts(doc.layers,state)}
+  }
+  if(!creativeMode){
+    const {viewMode,mood,platform}=state
+    beforeCreative={viewMode,mood,platform}
+    state={...state,viewMode:'normal',mood:'studio',platform:false}
+  }
+  if(!doc.layers.length&&!projectId)state={...state,viewMode:'normal',mood:'studio',platform:false}
+  creativeMode=true
+  docStack=[];docFuture=[]
+  if(!await openDocument(doc))return
+  projects.select(projectId)
+  nodeGraph.setOpen(false);debugDrawer.setOpen(false);liveBridge.openPopover(false)
+  creativeStudio.setCameraMode(false)
+  creativeStudio.setActive(true)
+  if(!doc.layers.length){isPlaying=false;t=0;stage.reset();creativeStudio.openShelf(true)}
+  timeline.setNle(true,{expand:true})
+  sequencer.render()
+  syncHud()
+}
+function leaveCreative(){
+  if(!creativeMode)return
+  liveBridge.projectChanged()
+  editVersion++;previewDraft=null;draggingLayer=false
+  creativeMode=false
+  projects.select(null)
+  stage.navigation?.clear()
+  state={...state,...beforeCreative}
+  nodeGraph.setOpen(false);debugDrawer.setOpen(false);liveBridge.openPopover(false)
+  document.body.classList.remove('crAux')
+  beforeCreative=null
+  docStack=[];docFuture=[]
+  creativeStudio?.setActive(false)
+}
+async function openPresetInCreative(presetId,mode='exact'){
+  const id=Number(presetId)
+  const rec=byId.get(id)
+  if(!rec)return
+  await ensureKinds([rec.kind,...(rec.mods||[]),'classic'])
+  const src=(!currentDoc&&state.id===id)?state:rec.id
+  const doc=presetToCreativeDoc(src,{mode})
+  await enterCreative(doc)
+  toast(`Opened #${rec.id} in Creative Studio`)
+}
+async function openSceneActorInCreative(sceneId,actorName){
+  const entry=SCENE_BY_ID[sceneId]
+  if(!entry)return
+  try{
+    closeModal()
+    const rawScene=await readScene(entry)
+    const actor=rawScene.actors?.find(a=>!a.rig&&a.as===actorName)
+    if(!actor){toast('Unknown scene effect '+actorName);return}
+    const loadRef=async ref=>{
+      const m=String(ref).match(/^(fx:|key:)?(.+)$/)
+      if(!m)return null
+      if(m[1]==='fx:'||/^\d+$/.test(ref)){const r=byId.get(Number(m[2]));return r?toDoc(r,{key:packKeyOf(r)+':'+slug(r.short)}):null}
+      if(m[1]==='key:'){const i=idOfKey(m[2]),r=i?byId.get(i):null;return r?toDoc(r,{key:m[2]}):null}
+      return null
+    }
+    const resolvedScene=await resolveDocument(rawScene,loadRef,{look:state.style})
+    const resolvedActor=resolvedScene.actors.find(a=>!a.rig&&a.as===actorName)
+    const extracted=standaloneRecipe(resolvedActor)
+    await enterCreative(ensureCreativeComposition(extracted))
+    toast(`Opened "${actorName}" in Creative Studio`)
+  }catch(err){
+    toast('Could not convert scene effect: '+(err?.message||'error'))
+  }
+}
 function switchWorkspace(key,home=false){
   if(warming)return
   $('#notice').hidden=true
@@ -918,6 +1314,21 @@ function switchWorkspace(key,home=false){
     return
   }
   closeModal();closePop()
+  if(key==='creative'){
+    if(home)newCreativeProject()
+    else enterCreative()
+    return
+  }
+  if(creativeMode&&key!=='creative'){
+    leaveCreative()
+    if(key==='effects'){
+      const originMatch=/^fx:(\d+)$/.exec(currentDoc?.raw?.origin||'')
+      const targetId=originMatch?Number(originMatch[1]):state.id
+      selectEffect(byId.has(targetId)?targetId:4767)
+      if(home&&innerWidth>=1050)rail.toggle(true)
+      return
+    }
+  }
   if(key==='context'){launchCombat();return}
   nodeGraph.setOpen(false);debugDrawer.setOpen(false)
   if(key==='scenes'){
@@ -1030,6 +1441,15 @@ function launchCombat(initial=lastCombat){
   combat=startCombat({stage,base:combatLook??state,initial,toast,timeline,fullscreen,linkedTheme,onClose(config,destination,look){
     closePop()
     lastCombat=config;combatLook=look;combat=null;now=0
+    if(destination==='creative-combat'){
+      enterCreative(combatToCreativeDoc({...config,colors:config.colors}))
+      toast('Converted combat attack into Creative Studio')
+      return
+    }
+    if(destination==='creative'){
+      enterCreative()
+      return
+    }
     if((destination==='effects'&&inScene()&&effectSession)||(destination==='scenes'&&!inScene()&&sceneSession)){
       switchWorkspace(destination)
       return
@@ -1112,6 +1532,18 @@ function handle(action){
     return
   }
   switch(a){
+    case 'renameProject':if(creativeMode)creativeStudio.nameProject();break
+    case 'shotSeek':jumpTo(lengthOf()*timeline.shotAt(+k));break
+    case 'crTrack':{
+      if(!creativeMode)break
+      nodeGraph.setOpen(false);debugDrawer.setOpen(false);liveBridge.openPopover(false)
+      const camera=k==='camera'
+      timeline.setNle(!camera,{expand:true})
+      creativeStudio.setCameraMode(camera)
+      if(camera&&state.viewMode!=='cinema')handle('view:cinema')
+      stage.invalidate();syncHud()
+      break
+    }
     case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'nleMode':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
       timeline.action(a);stage.invalidate();syncStudioBar();break
     case 'scenes':case 'demos':openSceneCatalog();break
@@ -1121,8 +1553,13 @@ function handle(action){
     case 'sceneEffects':sceneEffects.open(k||'',modal==='scenes'?'':modal==='catalog'?$('#query')?.value:$('#railQuery')?.value);break
     case 'sceneEffectsBack':sceneEffects.open();break
     case 'sceneSolo':playCatalogScene(k,0,null,v);break
+    case 'sceneCreative':openSceneActorInCreative(k,v);break
+    case 'openCreative':openPresetInCreative(k,'exact');break
+    case 'openCreativeBlocks':openPresetInCreative(k,'blocks');break
+    case 'openCreativeCurrent':if(creativeMode)switchWorkspace('effects');else enterCreative();break
     case 'shareDoc':closeModal();closePop();shareCurrentDoc();break
-    case 'livePop':closeModal();closePop();liveBridge.openPopover(true);break
+    case 'livePop':if(liveBridge.available){closeModal();closePop();liveBridge.openPopover(true)}break
+    case 'liveHelp':if(liveBridge.available)showLiveSetup(showModal,dialog);break
     case 'combat':launchCombat();break
     case 'testResponse':if(state.surfaceResponse)launchCombat(responseExample(state));break
     case 'home':openWorkspaces();break
@@ -1185,12 +1622,14 @@ function handle(action){
       renderPanel()
       break
     case 'liveToggle':{
-      const on=liveBridge.toggle()
+      if(!liveBridge.available)break
+      nodeGraph.setOpen(false);debugDrawer.setOpen(false)
+      liveBridge.openPopover()
       syncStudioBar()
-      toast(on?'Live MCP Sync connected':'Live MCP Sync disconnected')
       break
     }
     case 'drawer':{
+      if(creativeMode)liveBridge.openPopover(false)
       if(k==='nodes'){nodeGraph.toggle();if(nodeGraph.open)debugDrawer.setOpen(false)}
       if(k==='debug'){debugDrawer.toggle();if(debugDrawer.open)nodeGraph.setOpen(false)}
       syncStudioBar();break
@@ -1228,9 +1667,11 @@ function handle(action){
     }
     case 'view':{
       const mode=k||(state.viewMode==='normal'?'cinema':'normal')
-      if(currentDoc?.resolved?.level==='scene'&&stage.setSceneView){
+      if((creativeMode||currentDoc?.resolved?.level==='scene')&&stage.setSceneView){
+        if(mode===state.viewMode)break
         state={...state,viewMode:mode}
-        stage.setSceneView(mode);syncHud()
+        stage.setSceneView(mode)
+        syncHud()
         if(panel==='camera')renderPanel()
         break
       }
@@ -1255,10 +1696,20 @@ function handle(action){
       }
       break
     }
-    case 'catalog':if(inScene())openSceneCatalog();else library.catalog();break
+    case 'catalog':
+      if(creativeMode)creativeStudio.focusLibrary()
+      else if(inScene())openSceneCatalog()
+      else library.catalog()
+      break
     case 'jsIndex':jsIndex.open();break
+    case 'spellReview':
+      if(!$('#spellReview').hidden)review.close()
+      else{if(innerWidth<850){panel='';renderPanel()}review.open(currentDoc?null:state.id)}
+      break
     case 'railToggle':
-      rail.toggle()
+      if(creativeMode){creativeStudio.focusLibrary();break}
+      if(!$('#spellReview').hidden){review.close();rail.toggle(true)}
+      else rail.toggle()
       if(rail.visible){
         if(innerWidth<1050){panel='';renderPanel()}
         raisePanel($('#rail'))
@@ -1280,6 +1731,7 @@ function handle(action){
     }
     case 'random':
       if(inScene())sceneCatalog.random()
+      else if(creativeMode)openPresetInCreative(nextID(state.id||4767,1+Math.floor(Math.random()*(cards.length-1))),'exact')
       else selectEffect(nextID(state.id,1+Math.floor(Math.random()*(cards.length-1))))
       break
     case 'browse':case 'life':case 'series':case 'clearFilters':case 'filters':
@@ -1296,7 +1748,12 @@ function handle(action){
       const cue=inSource(state,activeMarks[+k][0])
       jumpTo(displayedCue(state,cue,poseRate(state))*lengthOf()+.000001);break
     }
-    case 'repeat':timeline.clear();t=positionInCycle();edit({repeat:!state.repeat});break
+    case 'repeat':
+      if(creativeMode&&currentDoc){
+        t=positionInCycle();state={...state,repeat:!state.repeat}
+        timeline.clear();syncHud();stage.invalidate();break
+      }
+      timeline.clear();t=positionInCycle();edit({repeat:!state.repeat});break
     case 'clearPool':stage.clearCache?.();stats();toast('Preview cache cleared');break
     case 'hz':edit({hz:Number(k)});break
     case 'compare':compare(false);break
@@ -1309,12 +1766,13 @@ function handle(action){
         if(results.length>1&&results.length<cards.length)rail.setCollection(results)
         else if(results.length===cards.length)rail.setCollection([])
       }
+      if(creativeMode){openPresetInCreative(+k,'exact');break}
       selectEffect(+k);break
     }
     case 'fav':
       if(fav.has(state.id))fav.delete(state.id);else fav.add(state.id)
       persist(favKey,[...fav]);syncHud();break
-    case 'toggle':timeline.follow();if(!state.repeat&&t>=lengthOf())t=0;isPlaying=!isPlaying;stage.invalidate();syncHud();break
+    case 'toggle':timeline.follow();if(!state.repeat&&t>=lengthOf())t=0;isPlaying=!isPlaying;if(creativeMode&&isPlaying)stage.resumeShot?.();stage.invalidate();syncHud();break
     case 'restart':timeline.follow();t=(timeline.range?.[0]??0)*lengthOf();isPlaying=true;stage.invalidate();syncHud();break
     case 'speed':case 'quality':openPop(a);break
     case 'pick':if(k==='speed'){speed=+v;syncHud()}else edit({quality:v});break
@@ -1362,6 +1820,8 @@ function handle(action){
 }
 document.addEventListener('click',e=>{
   if(e.target===curtain){closeModal();return}
+  const openCr=e.target.closest?.('[data-open-creative]')
+  if(openCr){e.preventDefault();e.stopPropagation();handle('openCreative:'+openCr.dataset.openCreative);return}
   const expandGraph=e.target.closest?.('[data-expand-graph]')
   if(expandGraph){handle('openGraph:'+expandGraph.dataset.expandGraph);return}
   const action=e.target.closest('[data-act]')?.dataset.act
@@ -1401,7 +1861,16 @@ editor.addEventListener('input',e=>{
   if(!dragStart)dragStart=state
   if(key){
     const value=Number(el.value)
-    state={...state,[key]:value};if(key==='impactX'||key==='impactY')delete state.impactZ;state.duration=durationFor(state)
+    state={...state,[key]:value}
+    if(key==='impactX'||key==='impactY')delete state.impactZ
+    if(key==='rate'){
+      const [,min,max]=numberFields.rate
+      // The thumb can start outside the usual slider limits after a long or
+      // short take. Keep a portable duration until it enters the standard range.
+      if(value<min||value>max)state.clipSeconds=state.duration/(value*state.energy)
+      else delete state.clipSeconds
+    }
+    updateDuration(state)
     if(state.phaseTiming&&!validTiming(state.phaseTiming,authoredScore(state)))state.phaseTiming=null
     $('#o-'+key).textContent=display(key)
     el.style.setProperty('--pct',(value-Number(el.min))/(Number(el.max)-Number(el.min))*100+'%')
@@ -1442,6 +1911,7 @@ editor.addEventListener('change',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(warming)return
+  if((creativeMode||combat&&!combat.player)&&!working&&!modal&&!pop&&!practice&&stage.navigation?.key(e))return
   if(combat&&!modal&&!working){combat.key(e);return}
   if(practice){
     if(e.key==='Escape'){endPractice();return}
@@ -1449,9 +1919,11 @@ document.addEventListener('keydown',e=>{
     return
   }
   if(working){if(e.key==='Escape')media.cancel();return}
+  if(!modal&&!pop&&creativeStudio?.handleKey(e))return
   if(e.key==='Escape'){
     if(modal)closeModal()
     else if(pop)closePop()
+    else if(!$('#spellReview').hidden)review.close()
     else if(nodeGraph?.open){nodeGraph.setOpen(false);syncStudioBar()}
     else if(debugDrawer?.open){debugDrawer.setOpen(false);syncStudioBar()}
     else if(hud.hidden)toggleHUD()
@@ -1469,15 +1941,17 @@ document.addEventListener('keydown',e=>{
   }
   if(e.target.matches('input,select,textarea')&&!(e.target.type==='range'&&e.key===' '))return
   const key=e.key.toLowerCase()
+  if(e.shiftKey&&key==='c'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();handle('openCreativeCurrent');return}
   if(e.ctrlKey||e.metaKey){
     if(['z','y'].includes(key)){e.preventDefault();undo(key==='y'||e.shiftKey)}
     return
   }
   if(e.altKey)return
-  if(e.shiftKey&&key==='l'){e.preventDefault();handle('liveToggle');return}
+  if(liveBridge.available&&e.shiftKey&&key==='l'){e.preventDefault();handle('liveToggle');return}
   if(e.shiftKey&&key==='s'){e.preventDefault();handle('scenes');return}
   if(key===','||key==='.'){e.preventDefault();jumpTo(positionInCycle()+(key==='.'?1:-1)*frameStep());return}
   if(key==='arrowleft'||key==='arrowright'){
+    if(creativeMode){e.preventDefault();jumpTo(positionInCycle()+(key==='arrowleft'?-1:1)*frameStep());return}
     if(inScene()){e.preventDefault();jumpTo(positionInCycle()+(key==='arrowleft'?-1:1));return}
     e.preventDefault();const step=key==='arrowleft'?-1:1;if(!rail.step(step))selectEffect(nextID(state.id,step));return
   }
@@ -1508,16 +1982,17 @@ function animate(ms){
     return
   }
   let reached=false
-  if(isPlaying){
+  if(isPlaying&&!draggingLayer){
     t+=dt*speed
     if(!working&&timeline.range)t=lengthOf()*loopedPosition(t/lengthOf(),timeline.range)
+    if(creativeMode&&state.repeat&&t>=lengthOf())t%=lengthOf()
     if(!state.repeat&&t>=lengthOf()){t=lengthOf();isPlaying=false;stage.invalidate();reached=true}
     if(elapsed>0){frames++;elapsedMS+=elapsed}
   }
   if(dirty){stage.configure(state);dirty=false}
-  if(cookingVfx.state!=='idle')stage.invalidate()
-  stage.draw(t,dt,isPlaying)
-  sound.sync(state,t,speed,isPlaying&&!working&&!modal&&!dragStart&&!document.hidden)
+  if(cookingVfx&&cookingVfx.state!=='idle')stage.invalidate()
+  stage.draw(t,dt,isPlaying&&!draggingLayer)
+  sound.sync(state,t,speed,isPlaying&&!draggingLayer&&!working&&!modal&&!dragStart&&!document.hidden)
   if(reached)syncHud()
   if(elapsedMS>.72){
     shownFPS=Math.round(frames/elapsedMS);elapsedMS=0;frames=0;stats()
@@ -1560,8 +2035,8 @@ try{
   stage.setPreviewActor?.(actorsEnabled?previewActorMode:'off',actorDistance,selectedWeapon,encounter)
   if(manualControlEnabled)bindPractice(canvas,()=>combat?.player??practice)
   renderHud();renderPanel()
-  stage.setCookingOverlay?.(cookingVfx)
-  stage.setDebugOverlay?.(debugGizmos)
+  if(cookingVfx)stage.setCookingOverlay?.(cookingVfx)
+  stage.setDebugOverlay?.(combinedDebugOverlay)
   debugGizmos.setDocument(currentDoc?.resolved??currentDoc?.raw,currentDoc?.schedule,state)
   bindAim(canvas,()=>combat?null:state,(x,y)=>stage.pickShield(x,y,t),(patch,at)=>{
     if(working||modal)return
@@ -1590,7 +2065,13 @@ try{
   const urlScene=qParams.get('sceneDoc')
   const urlT=Number(qParams.get('t'))
   if(!hashDoc&&!qParams.size&&typeof location!=='undefined'&&!location.hash)openWorkspaces()
-  if(!hashDoc&&(qParams.has('combat')||qParams.get('library')==='attacks')){
+  if(qParams.get('project')&&!hashDoc){
+    projects.read(qParams.get('project')).then(row=>{
+      if(row)return enterCreative(row.doc,row.id)
+      toast('This local project is unavailable.');openWorkspaces()
+    }).catch(()=>{toast('Could not open this browser project.');openWorkspaces()})
+  }
+  else if(!hashDoc&&(qParams.has('combat')||qParams.get('library')==='attacks')){
     launchCombat(qParams.has('combat')?{...readCombat(qParams),shuffle:qParams.get('shuffle')==='1'}:undefined)
     if(qParams.get('library')==='attacks')combat?.browse()
   }
@@ -1598,6 +2079,26 @@ try{
   else if(qParams.get('library')==='scenes')openSceneCatalog()
   else if(qParams.get('library')==='scene-effects')sceneEffects.open('',qParams.get('q'))
   else if(qParams.get('library')==='vfx')library.catalog()
+  else if(qParams.has('creative')){
+    const cid=Number(qParams.get('creative'))
+    if(qParams.get('creative')==='new')newCreativeProject()
+    else if(qParams.get('creative')==='angelic')enterCreative(combatToCreativeDoc({
+      type:'special',power:qParams.get('power')||'ultimate',wingMotion:qParams.get('wingMotion')||'falcon',seed:733
+    }))
+    else if(Number.isInteger(cid)&&byId.has(cid))openPresetInCreative(cid,'exact').then(()=>{
+      if(!creativeMode||qParams.get('tracks')!=='camera')return
+      handle('crTrack:camera')
+      if(qParams.get('keyframe')==='impact')jumpTo(compositionShot(currentDoc.raw).at*lengthOf())
+    })
+    else enterCreative()
+  }
+  else if(reviewing&&!hashDoc){
+    review.open(state.id)
+    if(qParams.get('tracks')==='impact'){
+      timeline.setNle(false,{expand:true})
+      review.cue()
+    }
+  }
   else if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())

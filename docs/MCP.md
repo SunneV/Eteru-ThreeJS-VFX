@@ -1,6 +1,6 @@
 # MCP server
 
-Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 4812 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
+Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 4825 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
 
 The server works on **eteru-vfx/1 documents** (JSON). An `effect` is one renderer with its parameters. A `composition` stacks layers of components. A `scene` places actors and links their events. Every published preset is available as a document: presets without layers are effects, presets with extra layers (`mods`) are compositions.
 
@@ -70,11 +70,32 @@ Most clients accept this configuration. Replace the path with the location of yo
 | `vfx_validate` | Check a document and report errors with JSON Pointer paths, lint warnings and whether it can be played now. |
 | `vfx_edit` | Apply an RFC 7396 merge patch or RFC 6902 operations. Editing a published preset creates a draft with `origin: "fx:<id>"`. `save_as` saves it in the workspace. |
 | `vfx_compose` | Build a composition or a scene from references, kinds and inputs, validate it and save it as `draft:<name>`. |
-| `vfx_preview` | Render up to 8 frames and return one PNG strip. |
+| `vfx_preview` | Render up to 8 frames as one PNG. Both preview tools resolve catalog and draft references before drawing layered compositions. |
 | `vfx_storyboard_render` | Render up to 16 labeled frames into a horizontal or grid PNG storyboard for any effect, composition, or scene. |
 | `vfx_export` | Export to any target and write the files to the workspace. Returns the paths, a summary and small text files inline. |
 | `vfx_engines` | List export targets, engine versions, shader languages and options. |
 | `vfx_capabilities` | Read registered blocks, sockets, weapons, motion clips, stages, preview modes, renderer kinds and live sync status. |
+| `vfx_editor` | Read the explicitly shared Creative project, selected layer, playhead in seconds and revision token. |
+| `vfx_library` | After **Share My FX**, list projects, get a document or list versions. Read an exact version with `myfx:<id>:<version>`. |
+| `vfx_gizmo` | Edit 31 document controls including transforms, spline knots, layer groups, timing, markers and camera keys. See [the handle reference](AUTHOR.md). |
+| `vfx_director` | Plan a projectile, detonation, healing pulse, shield, ground marker or atmosphere from an effect. |
+| `vfx_variants` | Compare two to four takes with precise, swift, heavy or spiral direction. Select a take in Live. |
+| `vfx_compare` | Render matching times side by side with an amplified pixel difference. |
+| `vfx_bevy_parity` | Compare Three.js against a Bevy 0.20 WESL atlas render or corresponding native RGBA8 PNGs. |
+| `vfx_shader` | Generate GLSL ES 3.00 and a Three.js module with up to eight layers selected from seven procedural shapes. Enable verification to compile and draw it. |
+| `vfx_profile` | Measure WebGL submission, timer queries and overdraw. Use `playback_fps:60` for pre-roll or omit it to include seek costs. |
+| `vfx_optimize` | Measure a lower density candidate and check image drift before proposing a change. See [profiling](PROFILING.md). |
+| `vfx_review` | Inspect an ordered contact sheet. Use `final:true` with `purpose` for a 1920 × 1080 playback report and coverage map. |
+| `vfx_playback` | With Auto apply on, send the editor revision and an action of `play`, `pause`, `restart` or `seek` with `time` in seconds. Read back `playing` and `playhead` after the editor receives it. |
+| `vfx_video` | Render silent MP4 from the active revision, a document, reference or Combat recipe. Install FFmpeg with libx264 on PATH. The tool uses a fresh export folder. |
+
+### Review and render a take
+
+1. Establish the intended motion and contact. Review the actor, its attachment points, the silhouette and the aftermath at identical seeds. Validate the document. Use `vfx_review` with `final:true` and `purpose`. It profiles the sampled frames twice with one frame of pre-roll at 60 fps. The default limits are 16.67 ms and 120 draw calls. Set `budget_ms` and `draw_call_budget` for the target device.
+2. Resolve `revise`, `budget-exceeded`, `gpu-unverified` or `needs-review` before making a quality claim. Even `measured` requires viewing the images. A sampled GPU measurement cannot predict a full battle.
+3. Use `vfx_video` with `{"combat":{"type":"special","wingMotion":"falcon","wingPitch":32,"seed":733,"impact":"launch","force":154},"format":"portrait"}`. Choose `portrait` or `landscape` for 1080p60, `wide720` or `vertical720` for 720p30. Choose up to 15 seconds with `range:[start,end]`. The renderer pipes high-quality JPEG frames into FFmpeg. Sound, editing, platform metadata and publishing are separate steps.
+
+Run `npm run bevy:build` for the optional offscreen checker, or set `VFX_BEVY_PARITY` to its executable. Pass matching `times` and `contact` to pin the impact in the atlas. Interpolated frames between samples can differ. This checks exported atlas playback. For an independent 3D simulation, provide matching `captures` from the game.
 
 References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:current:heart-of-the-tide"` for its stable key, and `"draft:<name>"`, `"comp:<name>"` or `"scene:<name>"` for workspace drafts.
 
@@ -83,7 +104,8 @@ References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:curre
 | Target | Output |
 | --- | --- |
 | `threejs-module` | `.mjs` module with the live 3D effect. `createEffect()`, `scene.add(fx.group)`, `fx.update(seconds)`. |
-| `json-project` | Editor project (`eteru-threejs-vfx-v1`). Open it with **Export → Load JSON project**. |
+| `json-project` | Editor project or editable `eteru-vfx/1` document. Open it with **Export → Load JSON project**. |
+| `atelier-bevy` | Native Atelier Eteru package with an EffectStack RON, a Bevy 0.20 Rust spawner and the source document. Import and verify it in the game separately. |
 | `index-js` | JavaScript array of catalog rows. |
 | `bevy` | Atlas + Bevy 0.20 material (`effect.wesl`, `main.rs`). |
 | `bevy-018` | Atlas + Bevy 0.18 material (`effect.wgsl`, legacy `#import` syntax). |
@@ -93,7 +115,7 @@ References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:curre
 | `all-engines` | One atlas with the files of all four engines. |
 | `png`, `png-alpha`, `spritesheet`, `gif` | Still frame, transparent still, 4 × 4 sprite sheet, animated GIF. |
 
-Engine targets bake a flipbook atlas (RGBA, straight alpha, sRGB, 2-pixel gutters) with the same layout and shader files as **Export → Engine shaders** in the editor. The defaults are 8 × 8 frames of 384 px from a fixed viewpoint. Set `options` such as `{"size": 256, "columns": 8, "loop": true}`, and `settings` such as `{"style": "toon", "mood": "none"}` to change the look before baking. WebM recording needs the browser editor.
+The Bevy, Godot, Unity and Unreal flipbook targets bake an atlas (RGBA, straight alpha, sRGB, 2-pixel gutters) with the same layout and shader files as **Export → Engine shaders** in the editor. The defaults are 8 × 8 frames of 384 px from a fixed viewpoint. Set `options` such as `{"size": 256, "columns": 8, "loop": true}`, and `settings` such as `{"style": "toon", "mood": "none"}` to change the look before baking. WebM recording needs the browser editor.
 
 ## Worked example
 
@@ -153,17 +175,24 @@ Stacked layers (`mod: true`) of the kinds `sparks`, `smoke`, `motes`, `stars`, `
   {"as": "flame", "use": "fx:4779", "at": [0.05, 1], "with": {"palette": "$palette"}, "transform": {"scale": 0.8}}]}
 ```
 
-Such documents validate, resolve and save now. Playback and export of free compositions and scenes arrive with the composition runtime. Until then, those tools return an error that says so.
+Use `vfx_validate` before preview and export. Use `vfx_engines` to check the selected format.
 
-## Live Sync & "AI Cooking..." workflow
+## Review AI edits in Live
 
-Start the editor server (`npm run dev`) and open `http://127.0.0.1:8080/?live=1` (or click the **Live** pill in the Studio Pro toolbar).
+Run `npm run dev` in the source checkout. Open the local editor and choose **?** beside **Live** to copy JSON or TOML with the absolute server and workspace paths. Configure your MCP client, then choose **Live → Connect Live** or open `http://127.0.0.1:8080/?live=1`. Substitute the port printed by the editor. The editor listens for updates and the MCP client launches the server. Public deployments and standalone static copies hide Live and ignore automatic connection requests.
 
-1. **SSE Stream & Latest Endpoint**: The dev server serves `GET /__eteru_vfx/live` (Server-Sent Events emitting `live` / `cooking` / `ready` / `error`) and `GET /__eteru_vfx/live/latest` backed by `.vfx-workspace/.live.json`. Custom relays are supported via `?relay=<url>`.
-2. **AI Cooking...**: While an MCP client invokes `vfx_compose`, `vfx_edit`, `vfx_preview`, `vfx_storyboard_render`, `vfx_validate`, or `vfx_export`, `.live.json` transitions to `state: "cooking"`. The Studio UI expands the amber/gold **"AI Cooking..."** pill with a rotating magic sigil and activates the 3D runic summoning rings and swirling ember motes in the viewport.
-3. **Instant Hot-Reload**: When `vfx_compose` or `vfx_edit` finishes saving a draft, `.live.json` transitions to `state: "ready"` with the document payload. The Studio UI immediately calls `openDocument(doc)` with zero page reload, flashes **"AI Ready"**, and triggers the 3D golden reveal flare.
-4. **URL Sharing & Studio Pro Inspectors**: Use `#doc=<base64url>` to share any `eteru-vfx/1` composition or scene via URL hash, `N` for the Node Graph Inspector, `T` / **NLE** for the Multi-Track NLE Sequencer, and `D` for the Live Debugger, 3D Gizmos, and Seek Determinism checker.
+1. The development server provides `GET /__eteru_vfx/live` for Server-Sent Events and `GET /__eteru_vfx/live/latest` for the latest draft. Both use `.vfx-workspace/.live.json`. The optional `?relay=<url>` accepts loopback HTTP or HTTPS addresses only.
+2. **Share project** in Creative Studio lets local MCP clients read the current document, selected layer and playhead through `vfx_editor`. Sharing uses a same-origin request and a short lease in `.editor.json`. Switching projects, stopping sharing or disconnecting revokes project access. A lost tab expires after 15 seconds. Only one tab can share a project at a time.
+3. **AI activity** shows running tools, successes, failures and field changes. Select an entry, switch between **Current** and **Proposed** and pause or scrub the separate 3D preview. **Apply** commits one Creative undo step. **Reject** leaves the editor unchanged. **Undo AI** is available for the latest accepted Creative edit until the document changes or the page reloads. Opening another scene or a copy switches documents.
+
+To propose a six-second version, call `vfx_editor` with `{}`, then use `vfx_edit` with `{"ref":"editor:active","revision":"<returned revision>","patch":{"duration":6}}`. If the project has changed, fetch a fresh revision and reconsider the patch. A proposal does not write a draft unless you supply `save_as`. Draft saves and exports are separate from browser decisions.
+
+The local workspace keeps 30 recent calls in `.live.json`, with up to six proposal snapshots within a 2 MiB history budget and up to 60 changed fields per edit. Stopping sharing keeps this history. Decisions are local to the browser tab.
+
+**Auto apply** is scoped to the shared project. With a matching revision, it applies single changes from `vfx_gizmo`, `vfx_edit`, `vfx_director` and `vfx_optimize` directly to the main viewport. An empty project starts playback when it receives its first layer. Stale revisions and multi-variant proposals require review. The green dot indicates the local event stream. **Share My FX** is a separate read-only grant. Turn off that switch or disconnect to revoke it. An explicit edit or export using a shared document can leave a copy in workspace history or output files.
+
+Use `#doc=<base64url>` to share an `eteru-vfx/1` composition or scene via URL hash. Press `N` for the Node Graph Inspector, `T` for the sequencer and `D` for the debugger.
 
 ## Security
 
-The server writes only inside the workspace. Draft and folder names become slugs, and every path is checked after links are resolved. Drafts are limited to 1 MiB, single export files to 64 MiB and one export to 256 MiB. The server runs no shell commands, and its only network traffic is the local page server and the browser on 127.0.0.1.
+The server stores drafts and exports inside its workspace, resolves links and checks the destination. Drafts are limited to 1 MiB, individual files to 64 MiB and each export to 256 MiB. Choose new folder names to keep earlier exports. Local rendering launches a dedicated browser profile. Video uses FFmpeg with fixed arguments. Bevy parity uses a local helper. No tool accepts an arbitrary shell command.

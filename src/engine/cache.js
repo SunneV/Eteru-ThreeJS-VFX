@@ -57,6 +57,6 @@ export function previewCache({count=5,limit=44*1024*1024}={}){
     bytes+=size
     while(bytes>limit||recent.size>count)drop(recent.keys().next().value)
   }
-  return {take,put,clear(){for(const key of recent.keys())drop(key)},
+  return {take,put,has:key=>recent.has(key),clear(){for(const key of recent.keys())drop(key)},
     stats:()=>({entries:recent.size,bytes,hits,misses})}
 }

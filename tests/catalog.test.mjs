@@ -101,7 +101,7 @@ test('published IDs are contiguous and every row has usable render settings', ()
       }
     }
   }
-  assert.ok(effects.length >= 4812, 'Missing built-in effects')
+  assert.ok(effects.length >= 4825, 'Missing built-in effects')
 })
 
 test('English category and preset labels resolve through the UI lookup', () => {

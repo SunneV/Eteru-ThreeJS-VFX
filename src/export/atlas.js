@@ -3,6 +3,7 @@ import {unity} from './ports/unity.js'
 import {unreal} from './ports/unreal.js'
 import {godot} from './ports/godot.js'
 import {bevy} from './ports/bevy.js'
+import {atelierBevyFiles} from './ports/atelierBevy.js'
 import {createGif} from './gif.js'
 import {phaseScore} from '../catalog/score.js'
 
@@ -20,8 +21,19 @@ export function layout(s,{size=384,columns=8,interpolate=true,loop=s.repeat,rang
     start:a*duration,loop:!!loop,interpolate:!!interpolate,origin:'top-left',color:'sRGB',alpha:'straight'}
 }
 export function timeForFrame(spec,index){
+  if(spec.contact?.index===index)return spec.contact.time
   const n=spec.loop?spec.frames:Math.max(1,spec.frames-1)
   return spec.start+spec.duration*index/n
+}
+// Move just one interior sample. Bevy inverts this local retiming during playback.
+export function pinContact(spec,time){
+  if(!Number.isFinite(time)||time<=spec.start||time>=spec.start+spec.duration)
+    throw Error('Contact must be inside the captured range, in seconds')
+  const steps=spec.loop?spec.frames:spec.frames-1
+  const cursor=(time-spec.start)*steps/spec.duration
+  const index=Math.max(1,Math.min(steps-1,Math.round(cursor)))
+  if(Math.abs(cursor-index)>=.99999)throw Error('Contact too close to the capture boundary')
+  spec.contact={time,index,cursor}
 }
 export function writeTile(ctx,image,i,spec){
   const {size,pad:p,columns}=spec
@@ -33,21 +45,27 @@ export function writeTile(ctx,image,i,spec){
   for(const [sx,w,dx,dw] of chunks)for(const [sy,h,dy,dh] of chunks)
     ctx.drawImage(image,sx,sy,w,h,x+dx,y+dy,dw,dh)
 }
-export function portFiles(s,spec,png,target='all',source='WebGL 2'){
+export function portFiles(s,spec,png,target='all',source='WebGL 2',doc=null){
   const legacy=target==='bevy018'
   const engine=legacy?'bevy':target
   if(engine!=='all'&&!Object.hasOwn(ports,engine))throw Error('Unknown shader target')
   const chosen=engine==='all'?Object.keys(ports):[engine]
   const duration=s.duration/(s.rate*s.energy)
-  const phases=phaseScore(s,'en').map(({title,start,end})=>({
+  const rawPhases=doc?.beats?.length
+    ?doc.beats.map((b,i,arr)=>({title:b.label||b.id,start:b.at,end:arr[i+1]?.at??1}))
+    :phaseScore(s,'en')
+  const phases=rawPhases.map(({title,start,end})=>({
     title,from:Math.max(0,start*duration-spec.start),to:Math.min(spec.duration,end*duration-spec.start)
   })).filter(e=>e.to>e.from)
-  const manifest={...spec,author:'SunneV',source,kind:s.kind,look:s.style,camera:s.viewMode,targets:chosen,phases}
+  const isCreativeDoc=Boolean(doc&&!s.id)
+  const titleLabel=isCreativeDoc?`${doc.name}`:`#${s.id}`
+  const manifest={...spec,name:isCreativeDoc?(doc.name||s.short||'Effect'):s.short,author:'SunneV',source,kind:isCreativeDoc?doc.level:s.kind,look:s.style,camera:s.viewMode,targets:chosen,phases}
+  const extraAtelier=isCreativeDoc&&chosen.includes('bevy')?atelierBevyFiles(doc,s,spec):isCreativeDoc?[{name:'document.vfx.json',data:JSON.stringify(doc,null,2)}]:[]
   return [
     {name:'atlas.png',data:png},
     {name:'effect.json',data:JSON.stringify(manifest,null,2)},
     {name:'project.json',data:JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)},
-    {name:'README.md',data:`# Eteru-ThreeJS-VFX · SunneV · #${s.id}
+    {name:'README.md',data:`# Eteru-ThreeJS-VFX · SunneV · ${titleLabel}
 
 The atlas contains ${spec.frames} RGBA tiles for ${spec.duration.toFixed(3)} seconds. Source renderer is ${source}.
 Open the README in each target directory. The supplied unlit shaders play
@@ -58,12 +76,12 @@ These playback shaders do not reproduce the original 3D simulation.
 Keep the PNG in sRGB with straight alpha, clamp addressing, bilinear filtering,
 no mipmaps and no import scaling. The grid runs from the top left across each row.
 Each tile includes a ${spec.pad}-pixel gutter on all sides. See effect.json for the
-timeline and project.json for the source editor settings. To change the volume,
-angle or wind, open project.json in Eteru-ThreeJS-VFX, adjust the settings and bake again.
+timeline and project.json (or document.vfx.json for Creative compositions) for the source editor settings.
 
 Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0.
 `},
-    ...chosen.flatMap(key=>key==='bevy'?bevy(spec,legacy):ports[key](spec))
+    ...chosen.flatMap(key=>key==='bevy'?bevy(spec,legacy):ports[key](spec)),
+    ...extraAtelier
   ]
 }
 
@@ -89,7 +107,7 @@ async function renderFrames(stage,spec,width,height,alpha,onFrame,progress,signa
     progress(spec.frames,spec.frames)
   }finally{batch?.close()}
 }
-export async function makePort(s,stage,options,progress,signal){
+export async function makePort(s,stage,options,progress,signal,doc=null){
   const spec=layout(s,options)
   const sheet=surface(spec.columns*spec.size,spec.rows*spec.size)
   const ctx=sheet.getContext('2d')
@@ -98,7 +116,7 @@ export async function makePort(s,stage,options,progress,signal){
   try{
     await renderFrames(stage,spec,edge,edge,true,(canvas,i)=>writeTile(ctx,canvas,i,spec),progress,signal)
     const png=new Uint8Array(await (await toPng(sheet)).arrayBuffer())
-    return zip(portFiles(s,spec,png,options.target,stage.flat?'Canvas 2D':'WebGL 2'))
+    return zip(portFiles(s,spec,png,options.target,stage.flat?'Canvas 2D':'WebGL 2',doc))
   }finally{sheet.width=sheet.height=1}
 }
 export function gifSpec(s,{range=null,width=640,fps=20,loop=true,transparent=false}={}){

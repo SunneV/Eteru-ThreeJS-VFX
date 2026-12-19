@@ -4,10 +4,11 @@ import {serialize} from '../export/jsIndex.js'
 import {renderModule} from '../export/module.js'
 import {base as fileBase,project} from '../export/files.js'
 import {zip} from '../export/archive.js'
-import {gifSpec,layout,portFiles,timeForFrame} from '../export/atlas.js'
+import {gifSpec,layout,pinContact,portFiles,timeForFrame} from '../export/atlas.js'
+import {atelierBevyFiles} from '../export/ports/atelierBevy.js'
 import {createGif} from '../export/gif.js'
 import {encodePng} from './png.js'
-import {stateFor} from './state.js'
+import {fitClip,stateFor} from './state.js'
 
 // Export targets of the facade. Baked targets draw frames through an
 // injected renderer, opts.frames({doc, settings, times, width, height,
@@ -16,9 +17,10 @@ import {stateFor} from './state.js'
 const ports={bevy:'bevy','bevy-018':'bevy018',godot:'godot',unity:'unity',unreal:'unreal','all-engines':'all'}
 export const targets={
   'threejs-module':{file:'.mjs',baked:false,summary:'Three.js ES module with the live 3D effect: createEffect(), scene.add(fx.group), fx.update(seconds). Three.js r187 is a peer import.',options:['settings','template']},
-  'json-project':{file:'.json',baked:false,summary:'Editor project (format eteru-threejs-vfx-v1). Open it in the editor with Load JSON project.',options:['settings']},
+  'json-project':{file:'.json',baked:false,summary:'Editor project (format eteru-threejs-vfx-v1 or eteru-vfx/1 composition). Open it in the editor with Load JSON project.',options:['settings']},
+  'atelier-bevy':{engine:'Atelier Eteru (game-bevy)',version:'0.20',language:'RON + Rust (eteru_particle_contract)',file:'.zip',baked:false,summary:'Native Atelier Eteru GPU particle package: EffectStack RON, Bevy 0.20 Rust spawner with arrays & trajectories, and document.vfx.json.',options:['settings']},
   'index-js':{file:'.js',baked:false,summary:'JavaScript array of catalog rows {id, name, type, description, playback, durationSeconds}.',options:['query','kind','scope','includeId','includeTiming']},
-  bevy:{engine:'Bevy',version:'0.20',language:'WESL',file:'.zip',baked:true,summary:'Flipbook atlas + Bevy 0.20 forward material (effect.wesl, main.rs).',options:['size','columns','interpolate','loop','range','view','settings']},
+  bevy:{engine:'Bevy',version:'0.20',language:'WESL',file:'.zip',baked:true,summary:'Flipbook atlas + Bevy 0.20 forward material (effect.wesl, main.rs).',options:['size','columns','interpolate','loop','range','view','settings','contact']},
   'bevy-018':{engine:'Bevy',version:'0.18',language:'WGSL (legacy #import syntax)',file:'.zip',baked:true,summary:'Same atlas, Bevy 0.18 material (effect.wgsl).',options:['size','columns','interpolate','loop','range','view','settings']},
   godot:{engine:'Godot',version:'4.x',language:'Godot shading language',file:'.zip',baked:true,summary:'Flipbook atlas + spatial shader effect.gdshader and play.gd.',options:['size','columns','interpolate','loop','range','view','settings']},
   unity:{engine:'Unity',version:'URP',language:'ShaderLab / HLSL',file:'.zip',baked:true,summary:'Flipbook atlas + URP unlit shader and EteruVfxPlayer.cs.',options:['size','columns','interpolate','loop','range','view','settings']},
@@ -31,6 +33,7 @@ export const targets={
   webm:{file:'.webm',baked:true,browserOnly:true,summary:'Recorded in the browser editor with MediaRecorder; not available here.',options:[]}
 }
 export const engineOptions={
+  contact:{type:'number',description:'Bevy 0.20 only. Pin the contact frame in seconds within the capture range.'},
   size:{enum:[128,192,256,320,384,512],default:384,description:'Tile size in px; size × columns ≤ 4096.'},
   columns:{enum:[4,6,8,12,16],default:8,description:'Grid is columns × columns frames.'},
   interpolate:{type:'boolean',description:'Blend neighbouring frames. Default true except the toon look.'},
@@ -60,7 +63,7 @@ export function stateOf(record,settings={}){
   s={...s,...rest}
   const published=byId.get(record.id)
   if(published&&record.duration===published.duration)s.duration=durationFor(s)
-  return s
+  return fitClip(s)
 }
 const span=s=>s.duration/(s.rate*s.energy)
 const text=(name,data)=>({name,data})
@@ -95,7 +98,22 @@ export async function exportState(s,target,opts={}){
   if(!info)fail('Unknown target "'+target+'". Targets: '+Object.keys(targets).join(', '),'not_found')
   if(info.browserOnly)fail('webm is recorded in the browser editor only (MediaRecorder).','unsupported')
   const notes=[]
-  if(target==='json-project')return {files:[text(fileBase(s)+'.json',project(s))],notes}
+  const safeSlug=String(opts.doc?.name||s.short||'effect').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'effect'
+  const tag=s.id?String(s.id):safeSlug
+  if(target==='json-project'){
+    if(opts.doc&&!s.id){
+      return {files:[text('eteru-threejs-vfx-'+safeSlug+'.'+opts.doc.level+'.json',JSON.stringify(opts.doc,null,2))],notes:['Saved editable eteru-vfx/1 '+opts.doc.level+' document.']}
+    }
+    return {files:[text(fileBase(s)+'.json',project(s))],notes}
+  }
+  if(target==='atelier-bevy'){
+    const files=atelierBevyFiles(opts.doc,s)
+    const zipName='Eteru-AtelierBevy-'+tag+'.zip'
+    notes.push('Native Atelier Eteru package ('+files.length+' files): EffectStack RON + Bevy 0.20 Rust spawner.')
+    const out=[{name:zipName,data:await bytes(zip(files))}]
+    if(opts.unpack)out.push(...files.map(f=>({name:zipName.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
+    return {files:out,notes}
+  }
   if(target==='threejs-module'){
     const usedKinds=[...new Set([s.kind,...(s.mods||[])].filter(Boolean))]
     const template=opts.template??await opts.loadTemplate?.(usedKinds)
@@ -114,10 +132,14 @@ export async function exportState(s,target,opts={}){
       interpolate:opts.interpolate??s.style!=='toon',range,view:opts.view??'normal'}
     const config={...s,...(o.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:o.loop}
     const spec=layout(config,o),edge=spec.size-2*spec.pad
+    if(opts.contact!=null){
+      if(target!=='bevy')throw Error('Contact pinning requires the Bevy 0.20 target')
+      pinContact(spec,opts.contact)
+    }
     const times=Array.from({length:spec.frames},(_,i)=>timeForFrame(spec,i))
     const atlas=composeAtlas(await frames(opts,request(config,times,edge,edge,true)),spec)
-    const files=portFiles(config,spec,await encodePng(atlas),ports[target],'WebGL 2')
-    const name='Eteru-ThreeJS-VFX-'+s.id+'-'+ports[target]+'-shaders.zip'
+    const files=portFiles(config,spec,await encodePng(atlas),ports[target],'WebGL 2',opts.doc)
+    const name='Eteru-ThreeJS-VFX-'+tag+'-'+ports[target]+'-shaders.zip'
     notes.push(atlas.width+' × '+atlas.height+' px atlas · '+spec.frames+' frames · '+spec.duration.toFixed(3)+' s · RGBA, straight alpha')
     const out=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
@@ -149,7 +171,7 @@ export async function exportState(s,target,opts={}){
     const at=i=>Math.round(i*100*duration/spec.frames)
     list.forEach((f,i)=>gif.add(f.data,Math.max(1,at(i+1)-at(i))))
     notes.push(width+' × '+height+' px · '+spec.frames+' frames · '+duration.toFixed(3)+' s')
-    return {files:[{name:'Eteru-ThreeJS-VFX-'+s.id+'.gif',data:await bytes(gif.finish())}],notes}
+    return {files:[{name:'Eteru-ThreeJS-VFX-'+tag+'.gif',data:await bytes(gif.finish())}],notes}
   }
   fail('Target "'+target+'" is not implemented.','unsupported')
 }

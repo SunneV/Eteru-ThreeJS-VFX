@@ -22,6 +22,22 @@ body.nleTime{--timelineH:236px}
 #hud #studioProBar button[data-live-state="cooking"] .liveDotMini{background:#f59e0b;box-shadow:0 0 9px #f59e0b}
 #hud #studioProBar button[data-live-state="ready"] .liveDotMini{background:#34d399;box-shadow:0 0 9px #34d399}
 #hud #studioProBar button[data-live-state="error"] .liveDotMini{background:#ef4444;box-shadow:0 0 8px #ef4444}
+body #hud #studioProBar #btnLiveHelp{
+  min-width:21px;width:21px;height:21px;border-radius:50%;border:1px solid var(--bar-line);
+  color:var(--accent);padding:0;justify-content:center;line-height:1;font-size:12px
+}
+#dialog.mcpHelp{width:min(565px,94vw);max-height:90dvh;overflow:auto}
+.mcpGuide{display:grid;gap:12px;font-size:13px;line-height:1.55}
+.mcpGuide ol{margin:0;padding-left:22px}
+.mcpGuide li+li{margin-top:7px}
+.mcpGuide p{margin:0;font-size:12px;color:var(--tint)}
+.mcpGuide code{font-size:12px;color:var(--accent)}
+.mcpConfigBar{display:flex;gap:5px}
+.mcpConfigBar button{border:1px solid var(--bar-line);border-radius:5px;font-size:12px;padding:5px 10px}
+.mcpConfigBar button[aria-pressed=true]{background:var(--forest);color:var(--paper)}
+.mcpConfigBar button:last-child{margin-left:auto}
+#mcpConfig{box-sizing:border-box;width:100%;height:clamp(125px,25vh,245px);resize:vertical;white-space:pre-wrap;
+  font:12px/1.45 Consolas,monospace;color:inherit;background:var(--veil);border:1px solid var(--bar-line);border-radius:6px;padding:9px}
 
 @media(max-width:1180px){
   body:not(.compactTime) #hud #studioProBar{bottom:calc(var(--dock-y) + var(--timelineH) + 5px)}
@@ -89,6 +105,53 @@ body.nleTime{--timelineH:236px}
 #livePopover .liveMetaRow code{font:700 .72rem/1.2 ui-monospace,Consolas,monospace;padding:2px 6px;border-radius:5px;background:var(--veil)}
 #livePopover .livePopActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #livePopover .action{padding:7px 9px;font-size:.77rem;border-radius:8px;min-height:30px}
+#stage #livePopover,body.creativeActive #stage #livePopover.livePopover{
+  width:min(386px,92vw);padding:10px 12px;overflow:auto;overscroll-behavior:contain;
+  background:var(--bar-bg);border-radius:11px;scrollbar-width:thin
+}
+body:not(.creativeActive) #stage #livePopover{top:68px;right:var(--edge);left:auto;transform:none;max-height:calc(100% - 130px)}
+#livePopover .liveConnection{margin-left:auto;margin-right:10px;color:var(--tint);font-size:11px}
+#livePopover .liveTest{margin-left:8px;font-size:11px;color:var(--tint);padding:3px 6px}
+#livePopover :is(.aiReview,.aiDiff,.aiLog){display:grid;min-width:0;gap:6px;grid-template-columns:minmax(0,1fr)}
+#livePopover .aiReview{font-size:12px;margin-top:6px}
+#livePopover :is(.aiTools,.aiCompare,.aiScrub,.aiTitle){display:flex;align-items:center;gap:5px}
+#livePopover .aiTools:empty{display:none}
+#livePopover .aiTools button{flex:1}
+#livePopover .aiNotice{font-size:11px;color:var(--tint);overflow-wrap:anywhere;line-height:1.35}
+#livePopover .action{padding:3px 8px;min-height:26px;font-size:12px;border-radius:6px}
+#livePopover .aiCompare b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+#livePopover :is(button[aria-pressed=true].action,[data-ai=apply]){color:#152327;background:#edcb90}
+#livePopover [data-ai=share][aria-pressed=true]{background:#86dac7}
+#livePopover .aiFrame{background:#0b141a;position:relative;display:grid;place-items:center;aspect-ratio:2/1;border-radius:7px;overflow:hidden}
+#livePopover .aiFrame canvas{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#livePopover .aiFrame .aiSecond{clip-path:inset(0 0 0 var(--wipe))}
+#livePopover .aiFrame .aiWipe{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:2;opacity:0;cursor:ew-resize}
+#livePopover .aiSeparator{position:absolute;inset:0 auto 0 var(--wipe);width:2px;z-index:1;background:#ffe5ac;box-shadow:0 0 8px #0008}
+#livePopover .aiSeparator:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#edcd94;color:#0c1c23;padding:3px;border-radius:20px;font-style:normal}
+#livePopover .aiFrame:focus-within{outline:2px solid #ffe5ac}
+#livePopover .aiVariants button{text-transform:capitalize}
+#livePopover .aiThumb{width:100%;height:auto;max-height:255px;object-fit:contain;background:#070c13;border-radius:6px}
+#livePopover .aiTools{flex-wrap:wrap}
+#livePopover .aiTools .action{white-space:nowrap;flex:1 0 auto}
+#livePopover .aiTools [data-ai=library][aria-pressed=true]{background:#86dac7;color:#152327}
+#livePopover .aiFrame span{padding:10px;color:#c7dce2}
+#livePopover .aiScrub input{flex:1;min-width:0;margin:0}
+#livePopover .aiScrub output{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#livePopover .aiDiff,#livePopover .aiLog{max-height:96px;overflow:auto;scrollbar-width:thin;gap:3px}
+#livePopover .aiDiff{line-height:1.3;overflow-wrap:anywhere;font-size:11px}
+#livePopover .aiDiff b{display:inline-block;margin-right:8px;text-transform:capitalize}
+#livePopover .aiDiff s{color:var(--tint);text-decoration:none}
+#livePopover .aiDiff strong,#livePopover [data-result=Applied] em{color:#83e5cd}
+#livePopover .aiTitle{justify-content:space-between;font-weight:900;padding-top:8px;border-top:1px solid #9994}
+#livePopover .aiLog{max-height:min(21vh,196px)}
+#livePopover .aiLog button{display:grid;column-gap:7px;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  min-height:27px;border-radius:5px;padding:4px 6px;font-size:11.5px;text-align:left;background:#819ca415}
+#livePopover .aiLog button:is(:hover,[aria-pressed=true]){background:#d7ad6330;box-shadow:inset 2px 0 #e1bc7d}
+#livePopover .aiLog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#livePopover .aiLog :is(time,em){font-size:10px;color:var(--tint);font-style:normal;font-variant-numeric:tabular-nums}
+#livePopover :is([data-result=Running],[data-result=Review]) em{color:#f1c47f}
+#livePopover [data-result=Failed] em{color:#ff997e}
+#btnLive[data-live-state=cooking] .liveDotMini{background:#efa544;animation:livePulse 1s infinite}
 
 /* Studio Drawers (Node Graph & Live Debugger) lifted cleanly above compact bottom Studio Pro pill */
 .studioDrawer{

@@ -1,0 +1,79 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Ferrofluid Crucible",
+  "description": "An obsidian liquid-metal sphere bristles with magnetic spikes over molten fissures before hurling slag and ricocheting forge sparks.",
+  "palette": [
+    "#16080a",
+    "#ff4719",
+    "#ffe89e"
+  ],
+  "duration": 3.8,
+  "loop": false,
+  "seed": 48160,
+  "layers": [
+    {
+      "as": "ferrofluid-core",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "duration": 3.8,
+        "loop": false,
+        "seed": 48161,
+        "palette": ["#16080a", "#ff4719", "#ffe89e"],
+        "render": {
+          "kind": "blk-ferro-crucible",
+          "params": {
+            "coreRadius": 0.84,
+            "spikeGain": 0.74,
+            "spikeFreq": 6.0,
+            "eruptAt": 0.56,
+            "sparkCount": 84,
+            "intensity": 2.05
+          }
+        }
+      }
+    },
+    {
+      "as": "anvil-fissures",
+      "at": [0.54, 1],
+      "effect": {
+        "level": "effect",
+        "duration": 1.75,
+        "loop": false,
+        "seed": 48162,
+        "palette": ["#16080a", "#ff4719", "#ffe89e"],
+        "render": {
+          "kind": "blk-ground-crack",
+          "params": {
+            "radius": 2.55,
+            "branches": 7,
+            "crackWidth": 0.13,
+            "glowHeat": 1.65
+          }
+        }
+      }
+    },
+    {
+      "as": "forge-shockwave",
+      "at": [0.55, 0.96],
+      "effect": {
+        "level": "effect",
+        "duration": 1.55,
+        "loop": false,
+        "seed": 48163,
+        "palette": ["#16080a", "#ff4719", "#ffe89e"],
+        "render": {
+          "kind": "blk-ground-wave",
+          "params": {
+            "maxRadius": 3.2,
+            "bandWidth": 0.42,
+            "height": 0.32,
+            "lobes": 6,
+            "intensity": 1.35
+          }
+        }
+      }
+    }
+  ]
+}

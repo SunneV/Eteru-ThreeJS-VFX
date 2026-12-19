@@ -1,6 +1,11 @@
 import {icon} from './icons.js'
 
-const modes={effects:'VFX',context:'Combat',scenes:'Scenes'}
+export const workspaces=[
+  ['creative','Creative Studio','Build layers, draw paths and edit transitions.','context','Creative'],
+  ['effects','VFX Catalog','Browse effects and compare variants.','effects','VFX'],
+  ['context','Combat Studio','Direct attacks, defenses and impacts.','combat','Combat'],
+  ['scenes','Scenes','Play a sequence or jump to a shot.','meadow-aqueduct-duel','Scenes']
+]
 export const styleLabels={cinematic:'Cinema',natural:'Natural',stylized:'Stylized',ink:'Ink',cartoon:'Cartoon',toon:'Stepped'}
 
 // Keep the small silhouette identical to the tab icon. The drawn lettering
@@ -22,14 +27,14 @@ export function studioLogo(){
 }
 
 export function workspaceNav(mode){
-  const combat=mode==='context',scene=mode==='scenes'
+  const combat=mode==='context',scene=mode==='scenes',creative=mode==='creative'
   const attr=combat?'data-battle':'data-act'
   const command=(key,ico,text,title)=>'<button type="button" class="'+(text==='Library'?'book':'')+'" '+attr+'="'+key+'" title="'+title+'" aria-label="'+title+'">'+icon(ico)+'<span>'+text+'</span></button>'
-  const subject=combat?'attack':scene?'scene':'effect'
+  const subject=combat?'attack':scene?'scene':creative?'effect or block':'effect'
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
     '<div class="wsTabs" role="navigation" aria-label="Workspaces">'+
     '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · Home">'+studioLogo()+'</button>'+
-    Object.entries(modes).map(([key,title])=>'<button type="button" data-act="switch:'+key+'"'+(key===mode?' aria-current="page"':'')+'>'+title+'</button>').join('')+
+    workspaces.map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+title+'" aria-label="'+title+'"'+(key===mode?' aria-current="page"':'')+'>'+short+'</button>').join('')+
     '</div><div class="wsLibrary">'+command(scene?'scenes':'catalog','layers','Library','Eteru-ThreeJS-VFX · Open '+subject+' library (K)')+
     command(combat?'roll':'random','dice','Random','Random '+subject+' (L)')+
     (combat?command('shuffle','shuffle','Shuffle','Change attack automatically after each take'):'<div id="now"></div>')+

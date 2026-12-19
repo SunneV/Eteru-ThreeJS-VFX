@@ -1,6 +1,11 @@
 # Native VFX Blocks (`src/blocks/`)
 
-The `blocks` pack contains **41 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
+The `blocks` pack contains **46 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
+
+| Block | Controls |
+| --- | --- |
+| `blk-angelic-strike` | Combat dummy, wing motion, forward tilt, span, four power levels, reactive mist, halos and impact |
+| `blk-volume-plume` | Ray-marched local volume with depth falloff and LOD sampling |
 
 ## Architecture & Lazy Split
 

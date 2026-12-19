@@ -1,5 +1,6 @@
 import {mkdir,readFile,readdir,realpath,rename,rm,stat,writeFile} from 'node:fs/promises'
 import path from 'node:path'
+import {activityLog,editorLease} from './liveReview.mjs'
 
 // Drafts and exports live in one folder. Every write is confined to it:
 // names are slugs, paths are checked after resolving links, sizes are capped.
@@ -9,7 +10,7 @@ export const slug=text=>String(text??'').toLowerCase().normalize('NFD').replace(
   .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64).replace(/-+$/,'')
 const segment=/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
 
-export async function openWorkspace(folder){
+export async function openWorkspace(folder,{publishSaves=true}={}){
   const root=path.resolve(folder)
   await mkdir(path.join(root,'drafts'),{recursive:true})
   await mkdir(path.join(root,'exports'),{recursive:true})
@@ -27,19 +28,19 @@ export async function openWorkspace(folder){
   }
   const draftFile=name=>path.join(real,'drafts',draftName(name)+'.vfx.json')
   const liveFile=path.join(real,'.live.json')
+  const editor=editorLease(real),publish=activityLog(liveFile)
   let lastLive={state:'idle',updatedAt:0}
   async function writeLive(payload){
     const next={...payload,updatedAt:payload.updatedAt??Date.now()}
     lastLive=next
-    const temp=liveFile+'.tmp'
-    await writeFile(temp,JSON.stringify(next,null,2)+'\n','utf8')
-    await rename(temp,liveFile)
+    await publish(next)
     return next
   }
   return {
     root:real,
     draftName,
     liveFile,
+    editorSnapshot:editor.snapshot,
     getLiveStatus:()=>lastLive,
     setLiveStatus:writeLive,
     async saveDraft(name,doc){
@@ -48,7 +49,7 @@ export async function openWorkspace(folder){
       const file=await inside(draftFile(name)),temp=file+'.tmp'
       await writeFile(temp,data,'utf8');await rename(temp,file)
       const ref='draft:'+draftName(name)
-      await writeLive({state:'ready',tool:'save',label:'Ready · '+(doc.name||ref),ref,level:doc.level,name:doc.name,doc})
+      if(publishSaves)await writeLive({state:'ready',tool:'save',label:'Ready · '+(doc.name||ref),ref,level:doc.level,name:doc.name,doc})
       return {ref,path:file}
     },
     // comp:<slug> and scene:<slug> are drafts of that level.

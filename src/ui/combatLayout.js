@@ -12,11 +12,13 @@ export function combatLayout(root,stage,current){
     const narrow=w<=760&&h>510
     const track=h-score.getBoundingClientRect().top+9
     root.style.setProperty('--cb-track',track+'px')
+    if(!narrow&&box.style.top)box.style.top=Math.max(56,Math.min(parseFloat(box.style.top),score.offsetTop-box.offsetHeight-9))+'px'
     const r=box.getBoundingClientRect()
     const rail=box.hidden?0:narrow?0:r.width+18
     const foot=track+(narrow&&!box.hidden?r.height+6:0)
     take.framing.width=Math.max(.38,1-rail/w)
     take.framing.height=Math.max(.27,1-(foot+55)/h)
+    take.framing.tracks=!score.classList.contains('collapsed')
     stage.camera.setViewOffset(w,h,Math.round((r.left<w*.33?-1:1)*rail*.5),Math.round((foot-50)*.5),w,h)
     stage.invalidate()
   }

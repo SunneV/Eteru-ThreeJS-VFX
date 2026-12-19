@@ -7,6 +7,7 @@ import {createInterface} from 'node:readline'
 import {inflateRawSync} from 'node:zlib'
 import * as api from '../src/api/index.js'
 import {layout,portFiles} from '../src/export/atlas.js'
+import {createHandlers} from '../mcp/tools.mjs'
 
 // Browser-dependent checks (preview, engine ZIPs, comparison with the
 // editor's own makePort) run only with VFX_BROWSER_TESTS=1.
@@ -67,7 +68,9 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     assert.deepEqual((await server.rpc('ping')).result,{})
 
     const {tools}=(await server.rpc('tools/list')).result
-    assert.deepEqual(tools.map(t=>t.name),['vfx_search','vfx_get','vfx_schema','vfx_validate','vfx_edit','vfx_compose','vfx_preview','vfx_export','vfx_engines','vfx_capabilities','vfx_storyboard_render'])
+    assert.deepEqual(tools.map(t=>t.name),['vfx_search','vfx_get','vfx_schema','vfx_validate','vfx_edit','vfx_editor',
+      'vfx_compose','vfx_preview','vfx_export','vfx_engines','vfx_capabilities','vfx_storyboard_render',
+      'vfx_library','vfx_gizmo','vfx_director','vfx_variants','vfx_compare','vfx_bevy_parity','vfx_shader','vfx_profile','vfx_optimize','vfx_review','vfx_video','vfx_playback'])
     for(const tool of tools)assert.ok(tool.description.length>60&&tool.inputSchema.type==='object',tool.name)
 
     const found=await server.call('vfx_search',{query:'fire',limit:5})
@@ -124,6 +127,29 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     await server.stop()
     if(!browser)await rm(workspace,{recursive:true,force:true})
   }
+})
+
+test('MCP preview and storyboard render the same resolved layers from catalog and draft references',async()=>{
+  const requests=[]
+  const handlers=createHandlers({
+    workspace:{loadDraft:async ref=>{
+      assert.equal(ref,'draft:star')
+      return api.get('fx:4824')
+    }},
+    renderer:()=>({async render({doc,width,height}){
+      requests.push(doc)
+      return [{width,height,data:new Uint8Array(width*height*4)}]
+    }})
+  })
+  const doc={format:'eteru-vfx/1',level:'composition',name:'Reference check',duration:3,
+    layers:[{as:'star',use:'draft:star'},{as:'water',use:'fx:4767',at:[.25,1]}]}
+  const args={doc,times:[.78],size:96}
+  await handlers.vfx_preview(args)
+  await handlers.vfx_storyboard_render(args)
+  assert.equal(requests[0].layers[0].effect?.render.kind,'legends')
+  assert.ok(requests[0].layers[1].effect?.render.kind)
+  assert.deepEqual(requests[0],requests[1])
+  assert.equal(doc.layers[0].use,'draft:star')
 })
 
 test('browser: preview and engine exports match the editor',{skip:!browser&&'set VFX_BROWSER_TESTS=1',timeout:900000},async()=>{

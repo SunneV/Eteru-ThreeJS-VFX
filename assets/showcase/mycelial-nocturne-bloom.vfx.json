@@ -1,0 +1,59 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "composition",
+  "name": "Mycelial Nocturne Bloom",
+  "description": "Branching bioluminescent hyphae creep across the soil, sprouting translucent chalices that exhale drifting medusa spores.",
+  "palette": [
+    "#052226",
+    "#1be3b2",
+    "#ffe89c"
+  ],
+  "duration": 6.4,
+  "loop": true,
+  "seed": 48150,
+  "layers": [
+    {
+      "as": "mycelium-colony",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "duration": 6.4,
+        "loop": true,
+        "seed": 48151,
+        "palette": ["#052226", "#1be3b2", "#ffe89c"],
+        "render": {
+          "kind": "blk-mycelium-bloom",
+          "params": {
+            "radius": 2.15,
+            "capCount": 11,
+            "sporeCount": 44,
+            "pulseRate": 1.25,
+            "clearCenter": 0,
+            "intensity": 1.75
+          }
+        }
+      }
+    },
+    {
+      "as": "moonbeam-shaft",
+      "at": [0, 1],
+      "effect": {
+        "level": "effect",
+        "duration": 6.4,
+        "loop": true,
+        "seed": 48152,
+        "palette": ["#04181e", "#148f7c", "#d4fff0"],
+        "render": {
+          "kind": "blk-dust-shaft",
+          "params": {
+            "radius": 1.85,
+            "height": 2.4,
+            "tilt": 16,
+            "moteCount": 28,
+            "intensity": 0.32
+          }
+        }
+      }
+    }
+  ]
+}

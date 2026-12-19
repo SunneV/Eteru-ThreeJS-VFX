@@ -1,0 +1,427 @@
+/* Floating panels overlay the scene. Only a manually docked panel reserves width. */
+body.creativeActive{
+  --edge:7px;--top:7px;--dock-y:7px;--gap:6px;--barH:31px;--unit:36px;
+  --cr-top:73px;--cr-bottom:calc(var(--timelineH) + var(--dock-y) + var(--barH) + 2 * var(--gap));
+  --side:278px
+}
+body.creativeActive.nleTime:not(.combatActive){--timelineH:clamp(134px,var(--cr-tracks,204px),49dvh)}
+body.creativeActive.compactTime{--timelineH:53px}
+body.creativeActive #stage{background:#10171d}
+body.creativeActive:not(.noHud) #stage :is(#view,#shading){
+  left:var(--cr-left,0px);top:0;
+  width:calc(100% - var(--cr-left,0px) - var(--cr-right,0px));
+  height:calc(100% - var(--timelineH) - var(--dock-y))
+}
+body.creativeActive :is(#panels,#creatorMark,#railToggle,#btnCreativeOpen,#btnSequencer,#studioProBar [data-act="spellReview"]),
+body.noHud :is(.crRoot,.crViewportOverlay){display:none!important}
+body.creativeActive #hud .toolbar{grid-template-columns:305px minmax(0,1fr) 212px;inset:7px 7px auto;gap:6px}
+body.creativeActive #hud .toolbar .actions{grid-column:3;grid-row:1;width:100%;justify-content:end;gap:3px}
+body.creativeActive #hud .toolbar .actions :is(.line,.codeIndex span){display:none}
+body.creativeActive #hud .wsDock{padding:3px;gap:2px;width:100%}
+body.creativeActive #hud .wsDock button{height:23px;font-size:11.5px}
+body.creativeActive #hud .wsTabs button{height:26px}
+body.creativeActive #hud .wsLibrary{padding-top:2px}
+body.creativeActive #hud :is(.cameraBar,.statusBar,#studioProBar){
+  bottom:calc(var(--dock-y) + var(--timelineH) + var(--gap));height:var(--barH);
+  padding:2px 4px;gap:2px;font-size:11.5px
+}
+body.creativeActive:not(.combatActive) #hud #studioProBar{
+  max-width:none;width:auto;overflow:visible;align-items:center
+}
+body.creativeActive #hud #studioProBar button{min-height:0;height:24px;flex:none}
+body.creativeActive #hud #studioProBar .line{display:none}
+body.creativeActive #hud .statusBar .compass{width:24px;height:24px}
+body.creativeActive #hud #score{width:calc(100% - 2 * var(--edge));height:var(--timelineH);bottom:var(--dock-y)}
+body.creativeActive #hud .bar,body.creativeActive #hud #score,.crRoot .paper{
+  border-radius:7px;border:1px solid var(--bar-line);
+  background:var(--bar-bg);box-shadow:0 2px 6px #0002
+}
+body.creativeActive #hud .bar button{font-size:11.5px;padding:0 5px}
+body.creativeActive #hud .bar :is(button,.ico){min-height:0}
+body.creativeActive #hud .statusBar{width:298px}
+body.creativeActive #notice{bottom:calc(var(--cr-bottom) + 12px);pointer-events:none}
+body.creativeActive .crViewportOverlay{z-index:1}
+body.creativeActive #creativeStudioUI{z-index:3}
+.crRoot .crToolbelt{
+  top:7px;left:318px;right:225px;width:fit-content;max-width:calc(100% - 543px);
+  height:36px;gap:2px;padding:3px;scrollbar-width:thin
+}
+.crRoot .crToolbelt button{flex:none;padding:0 6px;min-width:26px;min-height:0;height:27px;font-size:11.5px}
+.crToolbelt kbd{font-size:9px}
+.crRoot .crToolbelt button{min-width:32px;gap:4px;justify-content:center}
+.crRoot .crToolbelt .ico,.crRoot .crLayerActions .ico{width:17px;height:17px;flex:none;stroke-width:1.75}
+.crRoot .crLayerActions .ico{width:15px;height:15px}
+.crRoot .crLayerActions button{display:grid;place-items:center;min-width:28px}
+.crRoot .crGroupHead{display:flex;align-items:center;gap:6px;padding:1px 7px;font-size:11.5px;color:var(--accent)}
+.crRoot .crGroupHead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.crRoot .crGroupHead button{height:22px;min-height:0;padding:0 6px}
+.crRoot .crGroupHead .ico{width:15px;height:15px}
+.crRoot .crEdge{display:grid;grid-template-columns:30px minmax(0,1fr) 70px 10px;align-items:center;gap:6px;margin-top:3px}
+.crRoot .crEdge :is(select,input){width:100%;height:25px;min-height:0;border-radius:4px;padding:1px 5px;font:inherit;color:inherit;min-width:0;background-color:var(--veil);border:1px solid var(--bar-line)}
+.crRoot .crShelf{container-type:size}
+.crSample{margin:6px 6px 0;height:clamp(74px,18cqh,143px);flex:none;position:relative;background:#0b161d;border-radius:4px;overflow:hidden}
+.crSample canvas{display:block;width:100%;height:100%;object-fit:contain}
+.crSample>div{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:auto 0 0;padding:12px 7px 4px;color:#fff;font-size:11px;background:linear-gradient(transparent,#050c12dc)}
+.crSample span{font-variant-numeric:tabular-nums;color:#f7d99b}
+@container (height < 360px){.crSample{display:none}}
+.crPaneArea{position:absolute;inset:var(--cr-top) var(--edge) var(--cr-bottom);pointer-events:none}
+.crRoot>.crPaneArea{pointer-events:none}
+.crRoot .crPaneArea :is(.crInspector,.crShelf){
+  pointer-events:auto;position:absolute;transform:none;right:auto;bottom:auto;
+  padding:0;gap:0;min-height:0;min-width:0;max-height:100%;max-width:100%;
+  display:flex;flex-direction:column;overflow:hidden;font-size:12px;z-index:1;
+  background:var(--bar-bg);color:var(--ink)
+}
+.crRoot .crPaneArea .front{z-index:3}
+.crRoot .crPaneArea .moving{outline:2px solid var(--accent)}
+.crPaneArea:is([data-snap=left],[data-snap=right])::after{
+  position:absolute;content:'';inset:0 auto 0 0;width:90px;z-index:5;
+  background:#eeb76233;border:1px dashed var(--accent);border-radius:8px
+}
+.crPaneArea[data-snap=right]::after{right:0;left:auto}
+.crPaneArea .paper .crHead{
+  flex:none;justify-content:start;padding:3px 6px;height:31px;min-height:30px;gap:4px;
+  border-bottom:1px solid var(--bar-line);background:var(--veil);cursor:grab;touch-action:none
+}
+.crPaneArea .paper .crHead:active{cursor:grabbing}
+.crHead .crGrip{color:var(--tint);font-size:16px;line-height:1}
+.crPaneArea .crHead strong{order:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;margin-right:auto}
+.crPaneArea .crHead .crCountBadge{order:2;font-size:10px;margin:0}
+.crPaneArea .crHead button{order:3;min-width:21px;width:21px;min-height:21px;height:21px;font-size:15px;padding:0;border-radius:4px;cursor:pointer}
+.crHead .crDock[aria-pressed=true]{color:var(--accent)}
+.crPaneArea .crHead button:hover,.crPaneArea .crShelfModes button:hover{background:var(--veil);color:var(--accent)}
+.crRoot .crPaneArea .crResize{
+  position:absolute;right:0;bottom:0;padding:0;width:17px;height:17px;min-height:0;min-width:0;
+  touch-action:none;cursor:nwse-resize;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--tint) 3px 4px);
+  clip-path:polygon(100% 0,100% 100%,0 100%);border:none;opacity:.8;border-radius:0
+}
+.crRoot .crPaneArea .crResize:hover{background:var(--accent)}
+.crRoot .crPaneArea [data-dock-side=right] .crResize{right:auto;left:0;transform:scaleX(-1);cursor:nesw-resize}
+.crRoot .crShelfModes,.crRoot .crDropWhere,.crRoot .crShelfBar{display:flex;padding:5px 6px 0;gap:3px;margin:0;flex:none}
+.crRoot .crShelfBar{flex-wrap:wrap}
+.crRoot .crShelfBar :is(select,input){width:100%;height:26px;min-height:0;padding:0 6px;font-size:11.5px;color:inherit;min-width:0}
+.crRoot .crShelfModes button,.crRoot .crDropWhere button{flex:1;min-width:0;padding:0;font-size:11px;height:24px;min-height:0;white-space:nowrap;border-radius:4px}
+.crShelfModes [aria-pressed=true]{background:var(--forest);color:var(--paper)}
+.crRoot .crShelfGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(204px,100%),1fr));align-content:start;gap:2px;margin:6px 0 0;padding:0 5px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.crRoot .crBlockCard{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-content:center;align-items:center;
+  text-align:left;padding:3px 6px;gap:3px;min-width:0;min-height:29px;height:29px;border-radius:4px;box-shadow:none;
+  cursor:grab;background:transparent;border:1px solid transparent
+}
+.crRoot .crBlockCard:nth-child(odd){background:var(--veil)}
+.crRoot .crBlockCard:hover{border-color:var(--accent);color:var(--accent)}
+.crRoot .crBlockCard b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crBlockCard small,.crCardGrip,.crRoot footer{font:600 10.5px/1.3 Nunito,sans-serif;color:var(--tint)}
+.crRoot footer{display:flex;align-items:center;justify-content:center;gap:4px;text-align:center;padding:5px}
+.crSwatch{width:10px;height:10px;border-radius:50%;background:var(--dye);border:1px solid #fff4}
+.crRoot .crLayerStrip{
+  position:relative;display:flex;flex:none;align-items:center;gap:1px;
+  min-height:0;height:34px;padding:2px 6px;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;overscroll-behavior:contain
+}
+.crRoot .crLayerPill{
+  display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;min-height:0;
+  min-width:0;border-radius:50%;border:1px solid transparent;padding:0;background:transparent
+}
+.crRoot .crLayerPill i{width:10px;height:10px}
+.crRoot .crLayerPill:is(.selected,:focus-visible,:hover){
+  background:color-mix(in srgb,var(--l-col) 20%,transparent);border-color:var(--l-col)
+}
+.crRoot .crLayerPill.muted i{box-sizing:border-box;background:transparent;border:2px solid var(--l-col)}
+.crRoot .crLayerActions{display:flex;gap:2px;flex:none;padding:0 6px 5px;flex-wrap:wrap}
+.crRoot .crLayerActions button{font-size:10px;min-height:21px;padding-inline:5px}
+.crRoot .crTabs{flex:none;padding:0 5px 4px;gap:2px}
+.crRoot .crTabs button{min-height:24px;height:24px;min-width:0;white-space:nowrap;font-size:11px;padding:0 4px}
+.crRoot .crBody{padding:8px 9px 16px;gap:8px;flex:1;min-height:0;align-content:start;overscroll-behavior:contain;display:flex;flex-direction:column}
+.crRoot .crSection{gap:4px;padding-bottom:7px;flex:none;min-width:0;grid-template-columns:minmax(0,1fr)}
+.crRoot .crSection h4{font-size:10.5px;margin:1px 0;letter-spacing:.04em}
+.crRoot .crSection :is(.seg,.crChip){min-height:23px;font-size:10.5px;padding:2px 5px;line-height:1.15}
+.crRoot .crSection :is(p,.crSubLabel){font-size:11px;line-height:1.35;margin:1px 0}
+.crRoot .crSliderRow{grid-template-columns:minmax(66px,35%) minmax(0,1fr) 61px;gap:4px;min-height:20px}
+.crNumber{display:flex;align-items:center;font-size:10px;justify-content:end;gap:2px;color:var(--tint)}
+.crRoot .crSection .crNumber input[data-precise]{
+  appearance:textfield;height:20px;width:calc(100% - 13px);padding:0 3px;text-align:right;
+  background:var(--veil);border:1px solid transparent;border-radius:4px;font-size:11px;font-variant-numeric:tabular-nums
+}
+.crNumber input::-webkit-inner-spin-button,.crNumber input::-webkit-outer-spin-button{appearance:none}
+.crRoot .crSection .crNumber input:is(:hover,:focus){border-color:var(--accent);color:var(--ink)}
+.crNumber small{min-width:10px;text-align:left;font-size:10px}
+.crRoot .crSliderRow>span{font-size:11px}
+.crRoot .crSection :is(select,input:not([type=range],[type=checkbox],[type=color])){min-width:0;height:25px;padding:2px 5px;font-size:11px}
+.crRoot .crPills{flex-wrap:wrap;gap:3px}
+.crRoot .crSection input[data-path-axis]{background:var(--veil);border:1px solid var(--bar-line);border-radius:4px}
+.crRoot .crSection input[type=range]{cursor:ew-resize}
+#crTrackHeight{display:none}
+body.creativeActive.nleTime #crTrackHeight{
+  display:block;position:absolute;bottom:calc(var(--timelineH) + var(--dock-y) - 3px);left:25%;width:50%;
+  min-height:0;height:10px;cursor:ns-resize;padding:0;background:transparent;border:0;touch-action:none
+}
+#crTrackHeight::after{content:'';height:3px;width:66px;background:#819198;position:absolute;top:3px;left:calc(50% - 33px);border-radius:8px}
+#crTrackHeight:hover::after{background:var(--accent)}
+#view.dropReady{outline:2px solid var(--accent);outline-offset:-2px}
+body.creativeActive #hud .toolbar .tools{display:contents!important}
+body.creativeActive #hud .toolbar .tools>[data-tool]{display:none}
+body.creativeActive #hud .toolbar .tools .edits{
+  display:flex;position:absolute;right:215px;top:0;pointer-events:auto;
+  background:var(--bar-bg);border-radius:7px;border:1px solid var(--bar-line);
+  height:var(--unit);padding:3px;gap:2px
+}
+body.creativeActive #hud .edits .line{display:none}
+body.creativeActive #hud .edits button{padding:0;width:26px;min-width:0;height:100%;border-radius:4px}
+body.creativeActive #hud .edits button:disabled{opacity:.32}
+.crRoot .crToolbelt{right:290px;max-width:calc(100% - 615px)}
+.crRoot .crLayerActions .seg{flex:1 0 auto;padding-inline:4px}
+@media(min-width:1560px){
+  body.creativeActive{--cr-top:49px}
+  body.creativeActive #hud .toolbar{grid-template-columns:515px minmax(0,1fr) 212px}
+  body.creativeActive #hud .wsDock{display:flex;max-width:none;height:36px;width:515px;gap:6px}
+  body.creativeActive #hud .wsLibrary{border-top:none;padding:0 0 0 5px;border-left:1px solid var(--bar-line);flex:1}
+  body.creativeActive #hud .wsLibrary .fav,body.creativeActive #hud .wsLibrary small{display:none}
+  body.creativeActive #hud .wsLibrary>button span{display:none}
+  .crRoot .crToolbelt{left:528px;max-width:calc(100% - 825px)}
+}
+@media(max-width:1440px){.crRoot .crToolbelt kbd{display:none}.crRoot .crToolbelt button{padding-inline:4px;font-size:11px}}
+@media(max-width:1150px){
+  body.creativeActive{--cr-top:83px}
+  .crRoot .crToolbelt{left:318px;right:7px;top:45px;max-width:calc(100% - 325px);height:32px}
+  body.creativeActive #hud .toolbar .actions{height:32px}
+  .crRoot .crToolbelt button{height:24px}
+}
+@media(max-width:880px){
+  body.creativeActive{--cr-top:109px}
+  .crRoot .crToolbelt{top:72px;left:7px;right:7px;max-width:calc(100% - 14px)}
+  body.creativeActive #hud .toolbar .tools .edits{top:36px;right:0;height:25px}
+  body.creativeActive #hud #studioProBar{display:none}
+  body.creativeActive #hud .toolbar{grid-template-columns:minmax(224px,302px) auto}
+  body.creativeActive #hud .toolbar .actions{grid-column:2}
+  body.creativeActive #hud .wsTabs button{padding-inline:3px}
+}
+@media(max-width:600px){
+  body.creativeActive #hud .toolbar .tools .edits{top:33px;right:0;height:27px}
+  body.creativeActive #hud .toolbar{grid-template-columns:minmax(210px,calc(100% - 67px)) auto}
+  body.creativeActive #hud .toolbar .actions button:not(.export),body.creativeActive #hud .wsHome,body.creativeActive #hud .toolbar .actions span{display:none}
+  body.creativeActive #hud .toolbar .actions{max-width:46px;justify-self:end}
+  body.creativeActive #hud .statusBar{display:none}
+  body.creativeActive #hud .cameraBar{width:100%;max-width:calc(100% - 14px)}
+  .crRoot .crPaneArea :is(.crInspector,.crShelf){max-height:52%;max-width:calc(100% - 12px)}
+}
+@media(max-height:540px){
+  body.creativeActive{--cr-top:75px}
+  body.creativeActive #hud .wsLibrary,body.creativeActive #hud #studioProBar{display:none}
+  .crRoot .crToolbelt{top:40px;left:7px;right:7px;max-width:calc(100% - 14px)}
+}
+
+/* Keep the viewport, track and status controls in separate floating groups. */
+body:not(.creativeActive) #studioProBar .crTrackTab,
+body.creativeActive :is(#nleToggle,#livePill,.wsLibrary .fav){display:none!important}
+body.creativeActive #hud #studioProBar{
+  left:50%;right:auto;transform:translateX(-50%);display:flex;justify-content:center;
+  width:auto;max-width:none;border-radius:6px;z-index:1;gap:4px
+}
+body.creativeActive #hud #studioProBar button{padding-inline:10px;border-radius:4px}
+body.creativeActive #hud #studioProBar .ico{width:15px;height:15px}
+body.creativeActive #hud :is(.cameraBar,.statusBar){z-index:2}
+body.creativeActive #hud .cameraBar{width:fit-content}
+body.creativeActive #hud .statusBar{justify-content:end}
+body.creativeActive.impactTime:not(.combatActive){
+  --timelineH:var(--cr-camera-height,310px);
+  --curveH:max(23px,calc((var(--timelineH) - 155px)/3))
+}
+body.creativeActive.impactTime #crTrackHeight{
+  display:block;position:absolute;bottom:calc(var(--timelineH) + var(--dock-y) - 3px);
+  left:25%;width:50%;height:10px;cursor:ns-resize;pointer-events:auto;background:none;border:0;touch-action:none
+}
+body.creativeActive .crContactLine{position:absolute;background:var(--c-contact);top:0;bottom:0;width:2px}
+body.creativeActive #stage :is(.studioDrawer,#livePopover){
+  z-index:6;left:auto;right:var(--edge);top:var(--cr-top);bottom:auto;transform:none;
+  max-height:calc(100% - var(--cr-top) - var(--cr-bottom));overflow:auto;
+  width:min(530px,85vw);border-radius:7px;background:var(--bar-bg)
+}
+body.crAux #creativeInspector{visibility:hidden}
+/* Live, Nodes and Debug replace the inspector with floating tools. */
+body.creativeActive.crAux[data-inspector-dock="right"] #stage{--cr-right:0px}
+body.creativeActive.crAux[data-inspector-dock="left"] #stage{--cr-left:0px}
+.crRoot .crCameraActions,.crRoot .crMergeRow{display:flex;gap:5px}
+.crRoot .crCameraActions{margin-top:5px}
+.crRoot .crMergeRow:not(:empty){padding:3px 6px}
+.crRoot :is(.crCameraActions,.crMergeRow) button,.crRoot .crProject button{
+  min-width:0;flex:1;padding:3px 5px;font-size:11.5px;min-height:23px;border-radius:4px
+}
+.crRoot .crCameraActions button,.crRoot .crMergeRow button{background:var(--veil);border:1px solid var(--bar-line)}
+.crRoot :is(.crCameraActions,.crMergeRow,.crProject) button:hover{color:var(--accent);background:var(--veil)}
+.crRoot .crInsert,.crRoot .crProjectName{
+  padding:6px 6px 0;display:grid;grid-template-columns:37px minmax(0,1fr);align-items:center;
+  gap:2px 6px;font-size:11px;color:var(--tint)
+}
+.crRoot .crProjectName{grid-template-columns:1fr}
+.crRoot .crInsert small{grid-column:2;font-variant-numeric:tabular-nums;font-size:10px}
+.crRoot .crInsert select,.crRoot .crProjectName input{height:25px;min-height:0;font:inherit;width:100%;padding:0 6px;color:var(--ink)}
+.crLibraryCount{order:2;font-size:10.5px;color:var(--tint);white-space:nowrap;margin-left:auto}
+.crRoot .crShelfGrid.crPresetList{display:block;position:relative;overflow-anchor:none}
+.crRoot .crVirtual{position:relative}
+.crRoot .crPresetRow{position:absolute;inset-inline:0;display:grid;grid-template-columns:minmax(0,1fr) 27px;gap:2px}
+.crRoot .crPresetRow:nth-child(even) .crBlockCard{background:transparent}
+.crRoot .crBrowseParts{padding:0;min-width:0;min-height:0;border-radius:4px;color:var(--tint)}
+.crRoot .crBrowseParts:hover,.crRoot .crPartSource:hover{color:var(--accent);background:var(--veil)}
+.crRoot footer .ico,.crRoot .crBrowseParts .ico,.crRoot .crCueRow .ico{width:14px;height:14px;vertical-align:middle}
+.crRoot .crPartSource{font-size:11px;padding:2px 6px;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;justify-content:start}
+.crRoot .crPartCard small{max-width:78px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.crRoot .crShelf.collapsed{min-height:0}
+.crRoot .crTiming .crRowHead{align-items:center;flex-wrap:wrap;gap:3px}
+.crRoot .crTiming .crRowHead small{color:var(--tint);font-size:10px}
+.crRoot .crTiming button{font-size:11px;min-height:23px;padding:2px 5px}
+.crRoot .crTiming .crBeatItem{grid-template-columns:24px minmax(0,1fr) 65px 20px;gap:4px;padding:3px}
+.crRoot .crTiming input{
+  box-sizing:border-box;font:inherit;min-width:0;width:100%;height:25px;min-height:0;border:1px solid var(--bar-line);
+  color:var(--ink);background:var(--paper);border-radius:4px;padding:1px 5px;font-variant-numeric:tabular-nums
+}
+.crRoot .crTiming input[type=color]{appearance:auto;padding:0 2px;cursor:pointer}
+.crRoot .crTiming input:focus{border-color:var(--accent);outline:none}
+.crRoot .crTiming :is(.crCueButtons,.crCueRow>div){display:flex;gap:3px;align-items:center}
+.crRoot .crCueButtons button{flex:1;padding-inline:0;white-space:nowrap;background:var(--veil)}
+.crRoot .crCueRow{display:grid;gap:3px;border-left:2px solid var(--cue);background:var(--veil);border-radius:4px;padding:3px 5px}
+.crRoot .crCueRow button:first-child{margin-right:auto;min-width:0;color:var(--cue);text-overflow:ellipsis;overflow:hidden}
+.crRoot .crCueRow label{display:grid;gap:1px;flex:1;min-width:0;font-size:10.5px;color:var(--tint)}
+.crRoot .crCueRow label input{font-size:11.5px}
+.crSaveDialog{
+  width:min(340px,90vw);border:1px solid var(--bar-line);border-radius:10px;background:var(--bar-bg);
+  color:var(--ink);box-shadow:0 16px 72px #0007;padding:18px;margin:auto
+}
+.crSaveDialog::backdrop{background:#050a1096}
+.crSaveDialog form,.crSaveDialog label{display:grid;gap:8px;font-size:12px}
+.crSaveDialog h3{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.crSaveDialog input.inp{min-width:0;width:100%;padding:7px;border:1px solid var(--accent)}
+.crSaveDialog small{color:var(--tint)}
+.crSaveDialog form>div{display:flex;justify-content:end;gap:8px;margin-top:8px}
+.crSaveDialog form button{min-height:30px;font-size:12px;padding:3px 14px;border:1px solid var(--bar-line);border-radius:5px}
+.crSaveDialog form button[type=submit]{color:var(--paper);background:var(--forest)}
+body.creativeActive #now .summary .ico{flex:none;width:13px;height:13px;color:var(--tint)}
+.crRoot .crFrame .crCameraActions{align-items:center;margin-top:1px}
+.crRoot .crFrame .crCameraActions button{min-height:26px;gap:4px;padding:2px 3px;white-space:nowrap}
+.crRoot .crFrame button[aria-pressed=true]{color:var(--paper);background:var(--forest)}
+.crRoot .crFrame .ico{width:14px;height:14px}
+.crRoot .crFrame .crCameraActions button:is([data-cr="camera:prev"],[data-cr="camera:next"],[data-cr="camera:delete"],[data-cr="camera:grid"]){flex:0 0 25px}
+.crRoot .crFrame select{width:76px;font-size:11px;padding:2px 4px;min-height:25px;border:1px solid var(--bar-line)}
+.crRoot .crCoords{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:4px;align-items:center;font-size:11px}
+.crRoot .crCoords label{display:flex;gap:3px;align-items:center;color:var(--tint);font-size:10px}
+.crRoot .crCoords label input[data-precise]{
+  background:var(--veil);border:1px solid var(--bar-line);color:var(--ink);font:inherit;font-size:11px;
+  min-width:0;width:100%;border-radius:4px;font-variant-numeric:tabular-nums
+}
+.crRoot .crCoords input:focus{border-color:var(--accent)}
+.crRoot .crFrame small{font-size:11px;color:var(--tint);font-variant-numeric:tabular-nums}
+.crRoot.crGuides::before{
+  content:'';pointer-events:none;position:absolute;inset:0 var(--cr-right,0px) calc(var(--timelineH) + var(--dock-y)) var(--cr-left,0px);
+  background:linear-gradient(to right,#fff4 1px,transparent 1px) 0 0 / 33.3333% 100%,
+             linear-gradient(to bottom,#fff4 1px,transparent 1px) 0 0 / 100% 33.3333%
+}
+#score #cameraLane .crCameraKey{
+  position:absolute;z-index:3;top:50%;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none;
+  font:700 15px/1 system-ui;width:18px;height:20px;min-width:0;min-height:0;padding:0;
+  color:#ffc968;background:#272628;border:1px solid #ffc968;border-radius:4px
+}
+#score #cameraLane .crCameraKey:is(:hover,:focus-visible){color:#161826;background:#ffc968}
+.crPathGuides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.crPathGuides path{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
+.crPathGuides :is([data-guide^=height],[data-guide=tail]){stroke-dasharray:4 4}
+.crPathGuides :is([data-guide^="height-"],[data-guide^="ticks-"],[data-guide^=leader]){stroke-width:1.2;opacity:.8}
+.crPathGuides [data-guide=metres]{font-size:12px;fill:#fff0b0}
+.crPathGuides text{fill:currentColor;font:900 11px Nunito,system-ui,sans-serif;paint-order:stroke;stroke:#0c141bef;stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
+.crRoot .crHeading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;margin:3px 0}
+.crRoot .crHeading .crCheckRow{display:flex;gap:4px;align-items:center;margin:0;font-size:11px}
+.crRoot .crHeading .crAxis{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--tint)}
+.crRoot .crHeading select{width:63px;font-size:11px;min-height:24px;padding:2px 6px}
+.crRoot .crHeading button{font-size:11px;min-height:24px;padding:0 6px}
+.crRoot .crProject{display:flex;gap:2px;align-items:center;min-width:0;border-bottom:1px solid var(--bar-line)}
+.crRoot .crProject[data-current=true]{border-left:2px solid var(--accent);background:var(--veil)}
+.crRoot .crProject button:first-child{display:grid;text-align:left;justify-content:stretch;gap:3px;min-height:50px}
+.crRoot .crProject :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crRoot .crProject small{color:var(--tint)}
+.crRoot .crProject button:not(:first-child){flex:none;width:24px}
+.crRoot .crProject .ico{width:14px;height:14px}
+.crRoot .crProject button.crVersionButton:not(:first-child){
+  width:auto;gap:3px;padding:3px 4px;color:var(--accent);border:1px solid var(--bar-line);
+  font-size:11px;font-variant-numeric:tabular-nums
+}
+#crProjectHistory{
+  width:min(940px,96vw);max-width:96vw;max-height:93dvh;padding:0;
+  background:var(--paper);color:var(--ink);border:1px solid var(--bar-line);border-radius:14px;
+  box-shadow:0 24px 96px #0009;overflow:auto;scrollbar-width:thin;font-size:13px;
+  font-variant-numeric:tabular-nums
+}
+#crProjectHistory::backdrop{background:#03080db5;backdrop-filter:blur(4px)}
+#crProjectHistory header,#crProjectHistory footer,#crProjectHistory .historyMeta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+#crProjectHistory header{padding:16px 21px;border-bottom:1px solid var(--bar-line)}
+#crProjectHistory header small{
+  display:block;color:var(--accent);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.16em;margin-bottom:3px
+}
+#crHistoryTitle{font-size:23px}
+#crProjectHistory button{font:800 13px/1.2 Nunito,system-ui,sans-serif;border-radius:6px;min-height:32px;padding:5px 10px}
+#crProjectHistory button:enabled:hover{background:var(--veil);color:var(--accent)}
+#crProjectHistory button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#crProjectHistory .ico{width:16px;height:16px}
+#crProjectHistory .historyBody{display:grid;grid-template-columns:208px minmax(0,1fr)}
+#crProjectHistory nav{
+  display:grid;align-content:start;gap:6px;overflow:auto;scrollbar-width:thin;
+  border-right:1px solid var(--bar-line);padding:12px;background:var(--veil);height:0;min-height:100%
+}
+#crProjectHistory nav button{
+  display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;justify-items:start;
+  min-width:0;padding:9px 11px;border:1px solid transparent;text-align:left;background:transparent;transition:none
+}
+#crProjectHistory nav button[aria-pressed=true]{
+  background:color-mix(in srgb,var(--accent) 10%,var(--paper));border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)
+}
+#crProjectHistory nav b{font-size:15px}
+#crProjectHistory nav span{font-size:11px;color:var(--accent);justify-self:end}
+#crProjectHistory nav strong{
+  max-width:100%;overflow:hidden;white-space:nowrap;grid-column:1/-1;text-overflow:ellipsis;font-size:12px
+}
+#crProjectHistory nav small,#crProjectHistory nav time{font-size:11.5px;grid-column:1/-1;color:var(--tint);font-weight:650}
+#crProjectHistory nav .restoredFrom{color:var(--accent)}
+#crProjectHistory section{padding:16px 18px;min-width:0}
+#crProjectHistory .historyMeta{margin-bottom:10px}
+#crProjectHistory .historyMeta b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crProjectHistory .historyMeta small{white-space:nowrap;color:var(--tint);font-size:12px}
+#crProjectHistory .historyScreen{
+  width:100%;aspect-ratio:16/9;min-height:130px;max-height:43dvh;position:relative;
+  border-radius:8px;overflow:hidden;background:#0e151a;color:#ecf0f3
+}
+#crProjectHistory .historyScreen span{
+  position:absolute;inset:0;display:grid;place-items:center;padding:16px;font-weight:700;text-align:center
+}
+#crProjectHistory canvas{display:block;width:100%;height:100%;pointer-events:none}
+#crProjectHistory .historyPlayer{display:flex;align-items:center;gap:10px;margin:6px 0}
+#crProjectHistory .historyPlayer button{color:var(--accent);padding:4px 6px}
+#crProjectHistory input{flex:1;min-width:0;accent-color:var(--accent);margin:0}
+#crProjectHistory output{font-size:12px;white-space:nowrap}
+#crProjectHistory .historyTracks{display:grid;gap:5px;overflow-y:auto;scrollbar-width:thin;max-height:90px}
+#crProjectHistory .historyTracks>div{display:grid;grid-template-columns:min(31%,145px) 1fr;gap:10px;align-items:center}
+#crProjectHistory .historyTracks span{font-size:11.5px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#crProjectHistory .historyTracks>div>div{height:11px;position:relative;background:var(--veil);border-radius:3px;overflow:hidden}
+#crProjectHistory .historyTracks i{position:absolute;height:100%;background:var(--accent);border-radius:3px;opacity:.8}
+#crProjectHistory .historyTracks>div>div::after{content:'';position:absolute;inset-block:0;left:var(--pos);width:2px;background:var(--ink)}
+#crProjectHistory footer{padding:14px 18px;border-top:1px solid var(--bar-line)}
+#crProjectHistory footer small{margin-right:auto;line-height:1.45;color:var(--tint);font-size:12px}
+#crProjectHistory footer button{border:1px solid var(--bar-line);min-height:35px;padding-inline:14px}
+#crProjectHistory .historyRestore:enabled{color:var(--paper);background:var(--forest);border-color:var(--forest);transition:none}
+@media(max-width:700px){
+  #crProjectHistory .historyBody{grid-template-columns:minmax(0,1fr)}
+  #crProjectHistory nav{display:flex;height:auto;min-height:0;overflow-x:auto;border:none;border-bottom:1px solid var(--bar-line);padding:7px}
+  #crProjectHistory nav button{min-width:142px;gap:3px;padding:6px}
+  #crProjectHistory header,#crProjectHistory footer,#crProjectHistory section{padding:10px}
+  #crProjectHistory footer{flex-wrap:wrap;justify-content:end;gap:7px}
+  #crProjectHistory footer small{width:100%}
+  #crProjectHistory .historyMeta{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+}
+#nleHost .crEmptyLane{border:1px dashed var(--bar-line);background:var(--veil);height:44px;font-size:12px;color:var(--tint)}
+@media(max-width:1100px){
+  body.creativeActive #hud .statusBar{display:none}
+  body.creativeActive #hud #studioProBar{left:auto;right:var(--edge);transform:none}
+}
+@media(max-width:760px){
+  body.creativeActive #hud .cameraBar{display:none}
+  body.creativeActive #hud #studioProBar{left:50%;right:auto;transform:translateX(-50%);justify-content:center;gap:1px}
+  body.creativeActive #hud #studioProBar button{padding-inline:5px}
+}

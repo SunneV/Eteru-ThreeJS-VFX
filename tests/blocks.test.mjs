@@ -40,7 +40,7 @@ const snapshotGroup=group=>{
 }
 
 test('src/blocks/index.js registers all light descriptors without loading runtime builders',()=>{
-  assert.equal(BLOCK_IDS.length,41)
+  assert.equal(BLOCK_IDS.length,46)
   assert.equal(BLOCK_CATALOG.length,BLOCK_IDS.length)
   assert.equal(new Set(BLOCK_IDS).size,BLOCK_IDS.length)
 
@@ -392,4 +392,71 @@ test('inferno scales from the moving socket to a world anchor inside a transform
     assert.ok(end.distanceTo(new Vector3(5,0,-1))<1e-6)
   }
   flame.dispose()
+})
+
+test('atelier blocks enforce stasis/rewind physics, socket stitching, clearCenter, and floor ricochets',async()=>{
+  await import('../src/blocks/runtime.js')
+
+  // 1. blk-aether-loom tracks moving sockets and emits mist wakes
+  const loom=combatEffect('blk-aether-loom',{from:'staff',to:'guard',stitchCount:6,snapAt:0.74},{
+    sample:(ref,t)=>ref==='staff'?[-2,1.5,t*0.2]:[4,1.3,0]
+  })
+  const loomWakes=[]
+  loom.update(0.5,[],{tScene:1.4,mist:{trail(a,b,r,light){if(light>0)loomWakes.push([a.clone(),b.clone(),r])}}})
+  assert.equal(loomWakes.length,1)
+  assert.ok(loomWakes[0][0].distanceTo(new Vector3(-2,1.5,0.28))<1e-5)
+  assert.ok(loomWakes[0][1].distanceTo(new Vector3(4,1.3,0))<1e-5)
+  loom.dispose()
+
+  // 2. blk-chrono-astrolabe freezes shards during stasis and rewinds them back to core
+  const astroDoc={
+    format:FORMAT,level:'effect',name:'Astrolabe',palette:['#0d1b3e','#4aa8ff','#fff1b8'],
+    duration:4.0,loop:false,seed:77,render:{kind:'blk-chrono-astrolabe',params:{freezeAt:0.25,rewindAt:0.70,shardCount:24}}
+  }
+  const astro=createComposition(astroDoc,{lod:0,style:'cinematic'})
+  const shards=astro.group.getObjectByName('astrolabe-chrono-shards')
+  const meanRadius=t=>{
+    astro.update(t)
+    const m=shards.instanceMatrix.array
+    let sum=0
+    for(let i=0;i<shards.count;i++)sum+=Math.hypot(m[i*16+12],m[i*16+13],m[i*16+14])
+    return sum/shards.count
+  }
+  const rEarly=meanRadius(0.25)
+  const rStasisA=meanRadius(1.55)
+  const rStasisB=meanRadius(2.45)
+  const rRewound=meanRadius(3.92)
+  assert.ok(rStasisA>rEarly*1.4,'shards must expand into stasis')
+  assert.ok(Math.abs(rStasisA-rStasisB)<0.08,'shards must hold nearly motionless during stasis')
+  assert.ok(rRewound<rStasisA*0.25,'shards must rewind back toward the core')
+  astro.dispose()
+
+  // 3. blk-mycelium-bloom respects clearCenter around hero props
+  const mycDoc={
+    format:FORMAT,level:'effect',name:'Mycelium',palette:['#062426','#1ee6b8','#ffe999'],
+    duration:6.0,loop:true,seed:88,render:{kind:'blk-mycelium-bloom',params:{radius:1.6,clearCenter:0.45,capCount:8}}
+  }
+  const myc=createComposition(mycDoc,{lod:0,style:'cinematic'})
+  myc.update(2.0)
+  const caps=myc.group.getObjectByName('mycelium-chalices')
+  for(let i=0;i<caps.count;i++){
+    const m=caps.instanceMatrix.array
+    const dist=Math.hypot(m[i*16+12],m[i*16+14])
+    assert.ok(dist>=0.45,'chalices must leave clearCenter open, got '+dist)
+  }
+  myc.dispose()
+
+  // 4. blk-ferro-crucible keeps ricocheting forge sparks above the floor
+  const ferroDoc={
+    format:FORMAT,level:'effect',name:'Crucible',palette:['#12080a','#ff4518','#ffe699'],
+    duration:3.6,loop:false,seed:99,render:{kind:'blk-ferro-crucible',params:{eruptAt:0.50,sparkCount:32}}
+  }
+  const ferro=createComposition(ferroDoc,{lod:0,style:'cinematic'})
+  const forgeSparks=ferro.group.getObjectByName('ferro-forge-sparks')
+  for(const t of [1.9,2.4,3.1]){
+    ferro.update(t)
+    const m=forgeSparks.instanceMatrix.array
+    for(let i=0;i<forgeSparks.count;i++)assert.ok(m[i*16+13]>=0.019,'spark dipped below floor at t='+t)
+  }
+  ferro.dispose()
 })

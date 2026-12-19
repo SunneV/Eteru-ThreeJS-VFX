@@ -2,8 +2,10 @@ import {allKinds,controlsOf,kindOf,knownKind} from '../registry.js'
 import {rates,shots} from '../../engine/shots.js'
 import {looks} from '../../engine/looks.js'
 import {FORMAT} from './adapter.js'
-import {base,defaults,layerKinds,moods,numberFields,qualities,styles} from './state.js'
+import {base,clipLimits,defaults,layerKinds,moods,numberFields,qualities,styles} from './state.js'
 import {reactionChoices,reactions} from '../reactionSettings.js'
+import {COLOR_ROLES,DIRECTOR_MODES} from '../creativeColor.js'
+import {ARRAY_PATTERNS,EASE_NAMES,EDGE_STYLES,ENVELOPE_PRESETS,MOTION_MODES} from '../creativeMotion.js'
 
 // Pure JSON Schemas (draft 2020-12) of the three document levels, the editor
 // settings, and the declared parameters of every renderer kind.
@@ -144,6 +146,7 @@ const kindParamSpecs={
   curse:{variant:variant(99),spiritScore:str('spiritScore')},
   duel:{variant:variant(99),cues:str('cues'),tilt:num('tilt'),arms:str('arms',duelArms,'observed')},
   electric:{variant:variant(19),branches:num('branches'),voltage:num('voltage'),width:num('width'),contacts:arr('contacts'),note:obj('note')},
+  legends:{variant:variant(8),contacts:arr('contacts'),holdMs:{type:'number',minimum:0,maximum:500},impactBlur:unit},
   elemental:{variant:variant(239),paletteName:str('paletteName')},
   empower:{variant:variant(119),paletteName:str('paletteName')},
   fracture:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},
@@ -213,14 +216,49 @@ const effectBody={type:'object',required:['level','render'],additionalProperties
     params:{type:'object',description:'Renderer parameters, validated per kind.'}}}}}
 const layer={type:'object',required:['as'],additionalProperties:false,properties:{
   as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},
+  group:name,
+  part:{type:'object',additionalProperties:false,required:['key','keys','rest'],properties:{
+    key:{type:'string',maxLength:48},keys:{type:'array',items:{type:'string',maxLength:48},maxItems:12},rest:{type:'boolean'}}},
   at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},anchor:{type:'string',description:'Parent or sibling anchor "<layer>.<anchor>" or "<a..b>".'},
   with:values,transform:{$ref:'#/$defs/transform'},
+  colorRole:{enum:COLOR_ROLES,description:'Semantic role for Smart Color Director.'},
+  beatAnchor:{type:'string',maxLength:48,description:'Optional magnetic beat ID this layer locks onto.'},
+  array:{$ref:'#/$defs/arraySpec'},
+  motion:{$ref:'#/$defs/motionSpec'},
+  envelope:{$ref:'#/$defs/envelopeSpec'},
   mute:{type:'boolean'},solo:{type:'boolean'},
   mod:{type:'boolean',description:'Legacy stacked layer: shares the main layer params, seed + 127·i, density ×0.82. Needs an inline effect of a mod kind with empty params.'},
   override:{type:'object',description:'Escape hatch: deep params of the child. Flagged by lint.'},
   from:{...ref,description:'Set by resolve(): the reference this inline component came from.'}}}
+const colorDirectorSpec={type:'object',additionalProperties:false,properties:{
+  enabled:{type:'boolean'},
+  mode:{enum:DIRECTOR_MODES},
+  harmony:{enum:['analog','complement','triad','split','mono']},
+  primaryHue:{type:'number',minimum:0,maximum:360},
+  accentHue:{type:'number',minimum:0,maximum:360},
+  temperature:{type:'number',minimum:-1,maximum:1},
+  contrast:{type:'number',minimum:0.4,maximum:2},
+  saturation:{type:'number',minimum:0.1,maximum:2},
+  theme:{type:'string',maxLength:64}}}
+const beatSpec={type:'object',required:['id','at'],additionalProperties:false,properties:{
+  id:name,label:{type:'string',maxLength:64},at:unit,color}}
 const compositionBody={type:'object',required:['level','layers'],additionalProperties:false,properties:{
-  ...header,level:{const:'composition'},layers:{type:'array',items:{$ref:'#/$defs/layer'},minItems:1,maxItems:64}}}
+  ...header,level:{const:'composition'},
+  colorDirector:colorDirectorSpec,
+  cameraTrack:{type:'object',additionalProperties:false,properties:{
+    roll:{type:'number',minimum:-180,maximum:180},
+    keys:{type:'array',maxItems:64,items:{type:'object',additionalProperties:false,required:['eye','aim','at','fov'],properties:{
+      at:unit,eye:vec3,aim:vec3,fov:{type:'number',minimum:24,maximum:80},
+      roll:{type:'number',minimum:-180,maximum:180},ease:{enum:['smooth','linear','hold']}
+    }}},
+    at:{type:'number',minimum:.01,maximum:.99},fov:{type:'number',minimum:24,maximum:80},
+    travel:{type:'number',minimum:0,maximum:1.5},shake:{type:'number',minimum:0,maximum:1.5},
+    impactBlur:unit,holdMs:{type:'number',minimum:0,maximum:500},
+    eye:vec3,aim:vec3}},
+  beats:{type:'array',items:beatSpec,maxItems:32},
+  timeWarp:{type:'array',items:{$ref:'#/$defs/timeWarpSpec'},maxItems:32},
+  postFx:{type:'array',items:{$ref:'#/$defs/postFxSpec'},maxItems:32},
+  layers:{type:'array',items:{$ref:'#/$defs/layer'},minItems:0,maxItems:64}}}
 const motionClip={type:'object',required:['clip','at'],additionalProperties:false,properties:{
   aimAt:{...vec3,description:'World-space staff target during this motion.'},
   clip:{type:'string',minLength:1,maxLength:64},at:window,from:vec3,to:vec3,yaw:{type:'number'},speed:{type:'number',exclusiveMinimum:0},
@@ -284,8 +322,10 @@ const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:f
   shake:{type:'number',minimum:0},shakeDecay:{type:'number',minimum:0,maximum:10},
   ease:{type:'string'},blendIn:{type:'number',minimum:0,maximum:0.5}}}
 const timeWarpSpec={type:'object',required:['at','rate'],additionalProperties:false,properties:{
+  mute:{type:'boolean'},
   at:window,rate:{type:'number',exclusiveMinimum:0,maximum:4},rampSeconds:{type:'number',minimum:0,maximum:1},label:{type:'string'}}}
 const postFxSpec={type:'object',required:['at'],additionalProperties:false,properties:{
+  mute:{type:'boolean'},
   at:window,whiteout:{type:'number',minimum:0,maximum:1},bloomSpike:{type:'number',minimum:0,maximum:5},
   exposure:{type:'number',minimum:0.1,maximum:5},vignette:{type:'number',minimum:0,maximum:2},
   impactInk:{type:'number',minimum:0,maximum:1},fadeBlack:{type:'number',minimum:0,maximum:1},
@@ -305,6 +345,47 @@ const sceneBody={type:'object',required:['level','actors'],additionalProperties:
   camera:{type:'object',properties:{hint:{type:'string'}}}}}
 const defs={
   effect:effectBody,composition:compositionBody,scene:sceneBody,layer,actor,link,
+  timeWarpSpec,postFxSpec,
+  arraySpec:{type:'object',additionalProperties:false,properties:{
+    count:{type:'integer',minimum:1,maximum:24},
+    pattern:{enum:ARRAY_PATTERNS},
+    radius:{type:'number',minimum:0,maximum:30},
+    arcDeg:{type:'number',minimum:0,maximum:360},
+    step:{type:'number',minimum:0,maximum:24},
+    yawDeg:{type:'number',minimum:-360,maximum:360},
+    tiltDeg:{type:'number',minimum:-90,maximum:90},
+    heightStep:{type:'number',minimum:-10,maximum:10},
+    elevationStep:{type:'number',minimum:-10,maximum:10},
+    turns:{type:'number',minimum:0.1,maximum:12},
+    stagger:{type:'number',minimum:0,maximum:0.92},
+    scaleStep:{type:'number',minimum:-0.9,maximum:2},
+    intensityStep:{type:'number',minimum:-0.9,maximum:2}}},
+  motionSpec:{type:'object',additionalProperties:false,properties:{
+    mode:{enum:MOTION_MODES},
+    from:vec3,
+    to:vec3,
+    points:{type:'array',items:vec3,minItems:2,maxItems:16},
+    arcHeight:{type:'number',minimum:-20,maximum:30},
+    swerve:{type:'number',minimum:-20,maximum:20},
+    radiusStart:{type:'number',minimum:0,maximum:30},
+    radiusEnd:{type:'number',minimum:0,maximum:30},
+    turns:{type:'number',minimum:-12,maximum:12},
+    phaseDeg:{type:'number',minimum:-360,maximum:360},
+    detachAt:unit,
+    orientToPath:{type:'boolean'},
+    frontAxis:{enum:['+X','-X','+Y','-Y','+Z','-Z']},
+    bend:{type:'boolean'},
+    spinDeg:{type:'number',minimum:-7200,maximum:7200},
+    ease:{enum:EASE_NAMES}}},
+  envelopeSpec:{type:'object',additionalProperties:false,properties:{
+    inStyle:{enum:EDGE_STYLES},outStyle:{enum:EDGE_STYLES},
+    fadeIn:{type:'number',minimum:0,maximum:0.95},
+    fadeOut:{type:'number',minimum:0,maximum:0.95},
+    scalePreset:{enum:ENVELOPE_PRESETS},
+    scaleKeys:{type:'array',items:{type:'array',prefixItems:[unit,{type:'number'}],minItems:2,maxItems:2},maxItems:16},
+    intensityPreset:{enum:ENVELOPE_PRESETS},
+    intensityKeys:{type:'array',items:{type:'array',prefixItems:[unit,{type:'number'}],minItems:2,maxItems:2},maxItems:16},
+    decayShift:{type:'number',minimum:-1,maximum:1}}},
   input:{type:'object',required:['type'],additionalProperties:false,properties:{
     type:{enum:['number','integer','boolean','string','color','palette','enum','vec3']},min:{type:'number'},max:{type:'number'},
     default:{},value:{},enum:{type:'array'},label:{type:'string'},
@@ -335,6 +416,7 @@ export function kindParams(kind){
     }
   }
   for(const key of instanceKeys){
+    if(kind.startsWith('blk-')&&kindOf(kind).params?.[key])continue
     const [label,min,max]=numberFields[key]
     properties[key]={type:'number',minimum:min,maximum:max,default:defaults[key],'x-range':'editor','x-label':label,
       description:'Instance tuning ('+label+'), default '+defaults[key]+'. Same as the editor slider.'}
@@ -360,13 +442,14 @@ export function undeclaredRecordKeys(record){
 // Look, camera, wind and scene settings of exports, previews and instances.
 export function settingsSchema(){
   const properties={}
-  for(const [key,value] of Object.entries({...base,...defaults})){
+  for(const [key,value] of Object.entries({...base,...defaults,impactBlur:1,holdMs:135})){
     const range=numberFields[key]
     if(range)properties[key]={type:'number',minimum:range[1],maximum:range[2],'x-label':range[0]}
     else if(typeof value==='boolean')properties[key]={type:'boolean'}
     else if(typeof value==='number')properties[key]={type:'number'}
   }
   Object.assign(properties,{
+    clipSeconds:{type:'number',minimum:clipLimits.min,maximum:clipLimits.max,description:'Fit the entire take to this many seconds. Overrides rate.'},
     style:{enum:Object.keys(styles),description:'Look: '+Object.entries(styles).map(([k,[l]])=>k+' = '+l).join(', ')},
     mood:{enum:Object.keys(moods),description:'Sky and light: '+Object.entries(moods).map(([k,[l]])=>k+' = '+l).join(', ')},
     quality:{enum:Object.keys(qualities)},viewMode:{enum:['normal','cinema'],description:'normal = fixed viewpoint, cinema = director camera.'},

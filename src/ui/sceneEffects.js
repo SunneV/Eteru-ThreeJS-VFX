@@ -33,6 +33,7 @@ export function createSceneEffects({dialog,showModal,esc}){
       return '<article><div class="sceneFxTone">'+swatch+'</div><div class="sceneFxLabel"><strong>'+esc(e.name)+'</strong>'+
         '<small>'+esc(e.family)+(source?' · '+esc(source):'')+'</small></div>'+
         '<button class="action" data-act="sceneSolo:'+esc(e.scene)+':'+esc(e.actor)+'" title="Loop only this effect">'+icon('play')+'Solo</button>'+
+        '<button class="action" data-act="sceneCreative:'+esc(e.scene)+':'+esc(e.actor)+'" title="Open this scene effect in Creative Studio">'+icon('wand')+'Creative</button>'+
         '<button class="action" data-act="playScene:'+esc(e.scene)+':'+e.start+'" title="Play '+esc(e.sceneName)+' from here">'+
         esc(e.sceneName.split(' ')[0])+' · '+e.start.toFixed(2)+'s</button></article>'
     }).join('')||'<p class="small">No matching scene effects.</p>'

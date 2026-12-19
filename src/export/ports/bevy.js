@@ -11,6 +11,18 @@ export function bevy(spec,legacy=false){
   const group=legacy?'#{MATERIAL_BIND_GROUP}':'constants::MATERIAL_BIND_GROUP'
   const seconds=Number(Math.max(.000001,spec.duration).toPrecision(7))
   const duration=Number.isInteger(seconds)?seconds+'.0':String(seconds)
+  const pin=spec.contact
+  const playback=pin?`var cursor = select(edge, cycle, looping);
+    // The impact tile was sampled at the exact contact, in source seconds.
+    let impact = ${pin.cursor.toFixed(7)};
+    let tile = ${pin.index}.0;
+    if cursor > tile - 1.0 && cursor < tile + 1.0 {
+        if cursor <= impact {
+            cursor = tile - (impact - cursor) / (impact - tile + 1.0);
+        } else {
+            cursor = tile + (cursor - impact) / (tile + 1.0 - impact);
+        }
+    }`:'let cursor = select(edge, cycle, looping);'
   const shader=`// SPDX-License-Identifier: Apache-2.0
 // Eteru-ThreeJS-VFX #${id}, Bevy ${version} forward material
 ${imports}
@@ -25,9 +37,11 @@ const COLUMNS: u32 = ${columns}u;
 
 fn sample_tile(i: u32, coords: vec2<f32>) -> vec4<f32> {
     let tile = vec2<f32>(vec2<u32>(i % COLUMNS, i / COLUMNS));
-    let local = clamp(coords, vec2<f32>(0.0), vec2<f32>(1.0));
-    // Both endpoints are inside the centers of the outermost content texels.
-    let px = tile * ${size}.0 + vec2<f32>(${pad}.5) + local * ${size-2*pad-1}.0;
+    // At 1:1 scale rasterized UVs already target the texel centers.
+    // Clamp only the half-texel edges so resizing cannot bleed across tiles.
+    let side = ${size-2*pad}.0;
+    let local = clamp(coords * side, vec2<f32>(0.5), vec2<f32>(side - 0.5));
+    let px = tile * ${size}.0 + vec2<f32>(${pad}.0) + local;
     let uv = px / vec2<f32>(${columns*size}.0, ${rows*size}.0);
     return textureSampleLevel(sheet, linear_clamp, uv, 0.0);
 }
@@ -39,7 +53,7 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
     let last = FRAME_COUNT - 1u;
     let edge = min(1.0, elapsed) * f32(last);
     let cycle = fract(elapsed) * f32(FRAME_COUNT);
-    let cursor = select(edge, cycle, looping);
+    ${playback}
     let i = min(u32(floor(cursor)), last);
     let a = sample_tile(i, mesh.uv);
     if playback.w < 0.5 { return a; }

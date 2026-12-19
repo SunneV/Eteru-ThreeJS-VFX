@@ -24,18 +24,22 @@ function menu(mode,canRecord=false){
   return groups
 }
 
-test('preset export groups conform to recording support and keep import separate from rendering',()=>{
+test('preset and creative export groups conform to recording support and end-to-end game engine targets',()=>{
   assert.deepEqual(menu('preset',true),{
-    Animation:['save:gif','save:clip'],'Game engines':['save:js','save:ports'],
+    Animation:['save:gif','save:clip'],'Game engines':['save:js','save:atelier','save:ports'],
     Images:['save:png','save:alpha','save:sheet'],Project:['save:json','save:offline','import']
+  })
+  assert.deepEqual(menu('creative',true),{
+    Animation:['save:gif','save:clip'],'Game engines':['save:js','save:atelier','save:ports'],
+    Images:['save:png','save:alpha','save:sheet'],Project:['save:json','shareDoc','save:offline','import']
   })
   assert.deepEqual(menu('preset').Animation,['save:gif'])
 })
 
-test('scene and combat export only offer actions for the active take',()=>{
+test('scene and combat export offer active-take capture and document sharing',()=>{
   const Capture=['save:gif','save:png']
   assert.deepEqual(menu('combat',true),{Capture,Share:['copyFight']})
-  assert.deepEqual(menu('document',true),{Capture,Project:['save:json']})
+  assert.deepEqual(menu('document',true),{Capture,Project:['save:json','save:js','import']})
 })
 
 test('a failed still uses the selected timestamp and restores combat framing',async()=>{

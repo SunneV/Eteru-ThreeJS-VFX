@@ -8,9 +8,9 @@ import {applyBarriers} from '../src/combat/defenses.js'
 
 const fight=id=>applyBarriers(planCombat(combatExamples.find(x=>x.id===id).config))
 
-test('Eleven reusable fight plans cover each weapon and retain their settings in a share link',()=>{
-  assert.equal(combatExamples.length,11)
-  assert.equal(new Set(combatExamples.map(e=>e.id)).size,11)
+test('Twelve reusable fight plans cover each weapon and retain their settings in a share link',()=>{
+  assert.equal(combatExamples.length,12)
+  assert.equal(new Set(combatExamples.map(e=>e.id)).size,12)
   assert.deepEqual(new Set(combatExamples.map(e=>e.config.type)),new Set(Object.keys(attacks)))
   for(const {id,config} of combatExamples){
     assert.ok(Object.hasOwn(variants[config.type],config.variant),id)
@@ -67,7 +67,7 @@ test('Plan cards expose icons and descriptions, and select only the exact active
   const render=c=>parseHTML('<main>'+exampleMarkup(c)+'</main>').document
   for(const entry of combatExamples){
     const doc=render(entry.config)
-    assert.equal(doc.querySelectorAll('button[data-battle^="example:"]').length,11)
+    assert.equal(doc.querySelectorAll('button[data-battle^="example:"]').length,12)
     assert.equal(doc.querySelectorAll('button[aria-pressed="true"]').length,1)
     const pick=doc.querySelector('button[aria-pressed="true"]')
     assert.equal(pick.dataset.battle,'example:'+entry.id)

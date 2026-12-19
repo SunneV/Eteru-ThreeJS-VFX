@@ -65,7 +65,9 @@ const packRuntimeImports={
   siege:"./src/packs/siege/runtime.js",conflux:"./src/packs/conflux/runtime.js",
   fracture:"./src/packs/fracture/runtime.js",aureole:"./src/packs/aureole/runtime.js",
   current:"./src/packs/current/runtime.js",breaker:"./src/packs/current/runtime.js",
-  kiln:"./src/packs/kiln/runtime.js",electric:"./src/packs/electric/runtime.js"
+  kiln:"./src/packs/kiln/runtime.js",electric:"./src/packs/electric/runtime.js",
+  atelier:"./src/packs/atelier/runtime.js",
+  legends:"./src/packs/legends/runtime.js"
 }
 const collectionRuntimeSpecs={
   volley:`import {volley} from './src/effects/collections/volley.js'
