@@ -1,5 +1,6 @@
 import {randomizeEnemies,chooseDefense} from './behavior.js'
 import {lcg} from '../core/rng.js'
+import {mistSettings} from './mistSettings.js'
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.
@@ -60,7 +61,7 @@ export function combatConfig(input={}){
     focus:clamp(input.focus,0,enemies-1,0),
     defenses:Array.from({length:enemies},(_,i)=>choose(reactions,input.defenses?.[i],'hit')),
     impact:choose(impacts,input.impact,'push'),force:clamp(input.force,30,180,100),
-    seed,skin,colors}
+    ...mistSettings(input),seed,skin,colors}
 }
 export const sat=x=>Math.min(1,Math.max(0,x))
 export const smooth=x=>sat(x)**2*(3-2*sat(x))
@@ -83,7 +84,7 @@ function formation(c){
   })
 }
 export function planCombat(input={},player=null){
-  const {skin,colors,...c}=combatConfig(input)
+  const {skin,colors,mist,mistDensity,mistHeight,mistGust,mistGlow,...c}=combatConfig(input)
   const enemies=randomizeEnemies(c,formation(c)),heavy=breaksGround(c.power),blade=isBlade(c.type)
   const fast=c.power==='quick',ultimate=c.power==='ultimate',blast=explosive(c.variant)
   const rand=stream(c.seed,1),order=stream(c.seed,2)

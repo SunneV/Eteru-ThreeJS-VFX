@@ -17,6 +17,8 @@ import {createCast} from './cast.js'
 import {bladeWake,flightRenderer,missilePoint} from './flight.js'
 import {volume,eddy,chargeEnergy} from './volume.js'
 import {seal,sparks} from './surfaces.js'
+import {createMist} from './mist.js'
+import {mistSettings} from './mistSettings.js'
 
 const up=new T.Vector3(0,1,0)
 const tau=2*Math.PI
@@ -40,6 +42,22 @@ export function createCombat(input,player=null){
   const shield=barrierOf(c.barrierId)
   if(shield)plan.wardPalette=shield.colors
   const cast=createCast(plan,group,colors)
+  let mist,device,detail
+  function setMist(enabled,settings=c){
+    Object.assign(c,mistSettings(settings),{mist:enabled})
+    if(!enabled){mist?.dispose();mist=null}
+    else if(device){
+      mist??=createMist(device,detail,plan,cast,colors)
+      mist.configure(c)
+    }
+  }
+  function attachRenderer(renderer,quality){
+    const ext=renderer.extensions
+    if(!ext?.has('EXT_color_buffer_float')&&!ext?.has('EXT_color_buffer_half_float'))return
+    device=renderer
+    detail=quality
+    setMist(c.mist)
+  }
   const personal=cast.opponents.map(o=>shield&&!breaksOnHit(o.enemy.defense)&&o.events.some(e=>e.defense==='ward'&&!e.groupWard)?
     createBarrierOverlay(group,shield.id):null)
   const updateBarriers=createBarriers(group,plan,cast)
@@ -204,6 +222,8 @@ export function createCombat(input,player=null){
   }
   function update(seconds){
     const t=Math.max(0,Math.min(seconds,plan.duration))
+    // Sampling the air may visit other poses. Finish at the exact playhead.
+    mist?.update(t)
     const pose=cast.update(t),b=pose.b
     updateBarriers(t)
     updateGroup(t)
@@ -351,5 +371,6 @@ export function createCombat(input,player=null){
   }
   update(0)
   return {group,plan,cast,framing,recolor,update,getLights:()=>lights,getCamera,duration:plan.duration,
-    dispose(){for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
+    attachRenderer,setMist,get mistSupported(){return !!device},get atmosphere(){return mist?.volume},
+    dispose(){mist?.dispose();for(const layer of personal)layer?.dispose();updateGroup.dispose();updateBarriers.dispose();cast.dispose();disposeTree(group);group.removeFromParent()}}
 }

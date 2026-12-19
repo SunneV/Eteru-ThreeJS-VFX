@@ -46,6 +46,18 @@ The **Barriers** library offers 213 choices. Personal shields can use 56 origina
 
 The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Export → Copy attack link** to share the recipe and style. **PNG still** captures the current frame at 1920 × 1080. **Animated GIF** captures the entire take or the A–B selection. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
 
+## Ground mist
+
+Use **Mist ON / OFF** in the top toolbar. It starts on when WebGL 2 supports renderable floating-point textures. A disabled button indicates missing GPU support. Toggling keeps the attack, camera, A–B selection and playhead. The link stores the setting, including `mist=false`. The current mist appears in PNG and GIF captures.
+
+Open **Attack → Mist settings** for four percentage sliders. **Density**, **Height** and **Impact glow** update while dragging. **Gust strength** recomputes the flow on release and keeps the playhead fixed. **Reset** returns all four values to 100%. The settings survive shuffle and are included in copied links.
+
+Dashes drag the fog into two side vortices. A swing follows the weapon tip, a bolt cuts through the air at its flight height and a sustained spell stirs a channel. Each launch pushes air back toward the caster. Contact sends a wave forward. The upper front leads the base, which lags by up to 45 ms. A guard reflects part of the wave. A shattered barrier releases a stronger pulse. A meteor creates a single ground blast even when it strikes several opponents. **Power** and **Force** change the extent and strength of the disturbance.
+
+The GPU simulation follows the ground-flow approach in Atelier Eteru. Combat uses a fixed 40 × 40 m arena. Three low slices and five lighter overhead slices store horizontal velocity, density and glow in an RGBA16F atlas. Their centres are 13.5, 40.5, 67.5, 96.5, 129.5, 166.5, 207.5 and 252.5 cm above the ground. [Force inputs](../src/combat/mistForces.js) come from the deterministic cast and event times. [GPU passes](../src/combat/mist.js) inject swept capsules and moving pressure fronts, advect the fields, relax pressure and project velocity at 60 Hz in Auto and Ultra or 30 Hz in Eco. Playback interpolates adjacent steps. Up to nine GPU snapshots accelerate repeat seeks. A first seek into a long take can require replaying earlier steps.
+
+[Rendering](../src/combat/mistVolume.js) samples the eight layers along camera rays up to the scene depth. A cubic B-spline reconstructs the medium across the nonuniform heights before evaluating one continuous density envelope. The ray marcher takes additional samples at grazing angles. Eco, Auto and Ultra use 144, 240 and 320 cells per side respectively, subject to the device texture limit. Switching mist off releases the flow and volume targets. No CPU fluid fallback runs.
+
 ## Playback
 
 - Scrub in seconds or select a clip. Motion, charge, flight or strike and impact share the scene timeline. **NLE** adds an individual track per NPC. The marker tooltip gives the precise time for each projectile.

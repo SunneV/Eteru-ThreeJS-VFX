@@ -1,4 +1,5 @@
 import * as api from '../src/api/index.js'
+import {mistControls} from '../src/combat/mistSettings.js'
 import {defaultState} from '../src/api/state.js'
 import {readFile} from 'node:fs/promises'
 import {sceneLibrary,findSceneEffects} from '../src/catalog/sceneEffects.js'
@@ -29,7 +30,8 @@ const combatSchema={type:'object',additionalProperties:false,properties:{
   durability:choice({hits:1,hp:1}),wardHp:{type:'integer',minimum:50,maximum:1500},
   shell:choice({hex:1,glass:1,prism:1,tide:1}),barrierId:{type:'integer',minimum:0,maximum:999999},
   fractureMs:{type:'integer',minimum:350,maximum:3000},
-  camera:choice({cinema:1,side:1}),protector:{type:'integer',minimum:0,maximum:4},fortitude:{type:'integer',minimum:1,maximum:40},
+  ...Object.fromEntries(Object.entries(mistControls).map(([key,{min,max}])=>[key,{type:'integer',minimum:min,maximum:max}])),
+  mist:{type:'boolean'},camera:choice({cinema:1,side:1}),protector:{type:'integer',minimum:0,maximum:4},fortitude:{type:'integer',minimum:1,maximum:40},
   enemies:{type:'integer',minimum:1,maximum:4},count:{type:'integer',minimum:1,maximum:6},
   shots:{type:'integer',minimum:1,maximum:api.maxShots},aim:choice(api.patterns),focus:{type:'integer',minimum:0,maximum:3},
   defenses:{type:'array',items:choice(api.reactions),maxItems:4},impact:choice(api.impacts),
