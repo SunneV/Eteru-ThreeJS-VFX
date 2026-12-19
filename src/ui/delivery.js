@@ -25,15 +25,15 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     const info=capture?'Uses the active camera. Set A and B on the timeline to save a shorter clip. Long clips use fewer frames per second.':movie?
       'GIF uses up to 256 colors per frame. Transparent mode reduces soft alpha to on or off.':
       'The shaders play a baked 2D view on a UV mesh. The ZIP includes the RGBA atlas, code, instructions and source preset. Use the Three.js module for live 3D.'
-    showModal('delivery',title,movie?'film':'layers',
+    showModal('delivery',title,movie?'film':'cube',
       '<div class="outSummary">'+esc(capture?.name??('#'+s.id+' · '+names(s)[0]))+' · '+timecode(length)+'</div><div class="outGrid">'+form+
       (capture?'':field('view','Camera',{normal:'Fixed viewpoint',current:'Current shot'},movie?'current':'normal'))+
       (range?field('part','Range',{all:'Full cycle',ab:rangeCaption},'ab'):'')+
       '</div><div class="outRow">'+tick('loop','Loop',movie||s.loop||!!range)+
       (capture?'':movie?tick('alpha','Transparent',s.mood==='none'):tick('blend','Blend frames',s.style!=='toon'))+'</div>'+
-      '<div id="outBudget"></div><p class="hint">'+info+'</p>'+
+      '<div id="outBudget" role="status"></div><p class="hint">'+info+'</p>'+
       (flat?'<p class="hint">Export uses the simplified Canvas preview.</p>':'')+
-      '<div class="outFoot">'+(capture?btn('close','Cancel','Cancel','action'):btn('export',icon('left')+'Back','Back','action'))+
+      '<div class="outFoot">'+btn('export',icon('left')+'Back','Back to export formats','action')+
       btn('bake',icon('download')+action,action,'action green')+'</div>')
     active={format,range,s,capture}
     update()
@@ -95,5 +95,5 @@ export function delivery({btn,icon,esc,showModal,dialog}){
       stage.invalidate();control=null
     }
   }
-  return {setup,bake,cancel:()=>control?.abort()}
+  return {setup,bake,get format(){return active?.format},cancel:()=>control?.abort()}
 }

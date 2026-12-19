@@ -44,7 +44,7 @@ Use the tabs at the top left to switch workspaces. **Library** (`K`) and **Rando
 
 ### Save a fight as a GIF
 
-Open **Combat** or **Scenes** and choose **GIF** for the whole fight. For a short loop, pause, move the playhead to the start and press **I** (A). Move to the end and press **O** (B). Choose **GIF → A–B**, check the duration and click **Export GIF**. In **VFX**, use **Export → Animated GIF**.
+Choose **Export → Animated GIF** in **Combat**, **Scenes** or **VFX**. To capture a short loop, pause, place the playhead at the start and press **I** (A). Move to the end and press **O** (B). Open **Export**, check the A–B range under **Animated GIF**, then choose the width and frame rate. Check the duration and click **Export GIF**.
 
 Try [**5.85–6.52 s** in the meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85) to see individual shield tiles light up. The GIF uses the active camera and leaves out the editor controls. Longer clips may lower the frame rate to fit the capture limit.
 
@@ -138,7 +138,9 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 ## Export
 
-In **VFX**, open **Export** and choose a format for your project. In **Combat** and **Scenes**, use the [GIF button](#save-a-fight-as-a-gif) for the current camera view.
+**Export** opens the formats for the current workspace. In **VFX** the four groups are **Animation**, **Images**, **Game engines** and **Project**. An arrow opens settings. A download icon saves the file directly. **Back** returns to the last format.
+
+In **Combat** and **Scenes**, use **Animated GIF** for a [clip](#save-a-fight-as-a-gif) or **PNG still** for the current frame. **Combat → Export → Copy attack link** shares the recipe, seed and style. **Scenes → Export → Document JSON** saves the active source document. Reopen it from **VFX → Export → Load JSON project**.
 
 | Goal | Format |
 | --- | --- |

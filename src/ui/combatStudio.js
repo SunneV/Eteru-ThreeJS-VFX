@@ -7,7 +7,7 @@ import {combatMeters} from './combatMeters.js'
 import {barrierOf,barrierCatalog} from '../combat/barrierCatalog.js'
 import {attackDamage} from '../combat/damage.js'
 import {shells} from '../combat/plan.js'
-import {workspaceNav,styleLabels} from './workspaceNav.js'
+import {workspaceNav,styleLabels,exportButton} from './workspaceNav.js'
 import {attackLibrary} from './attackLibrary.js'
 import {combatLayout} from './combatLayout.js'
 import {manualControlEnabled} from './practice.js'
@@ -108,8 +108,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     tool('examples','film','Choose a fight plan','Fight plans')+(manualControlEnabled?tool('manual','play','Control the attacker (G)','Play · WASD'):'')+
     tool('view','eye','Toggle cinematic or side camera (C)','Side')+tool('out','minus','Zoom out')+tool('camera','focus','Reset camera (0)')+tool('in','plus','Zoom in (+)')+
     tool('style','image','Style and quality','Style')+tool('full','full','Fullscreen (F)')+
-    tool('share','copy','Copy attack link')+tool('capture','download','Save current frame as PNG','PNG')+
-    '<button data-act="save:gif" title="Export this fight or the A–B selection as a GIF">GIF</button>'+
+    exportButton('fight')+
     tool('inspector','rail','Show or hide attack settings')+'</div></div>'+
     (manualControlEnabled?'<div class="paper cbHelp" hidden>WASD · Move &nbsp; / &nbsp; Click · Attack &nbsp; / &nbsp; Hold · Charge <b></b></div>':'')+
     '<aside class="paper"><header><b></b>'+
@@ -347,21 +346,6 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(key==='camera'){stage.reset();return}
     if(key==='in'||key==='out'){stage.magnify(key==='in'?.84:1/.84);return}
     if(key==='full'){fullscreen();return}
-    if(key==='capture'){
-      const a=document.createElement('a')
-      const restore=prepareCapture()
-      try{
-        a.href=stage.capture(time,1920,1080).toDataURL()
-        a.download='combat-'+c.type+'-'+c.seed+'-'+time.toFixed(3)+'.png'
-        a.click()
-      }finally{restore()}
-      return
-    }
-    if(key==='share'){
-      try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast('Attack link copied')}
-      catch{toast('The address bar contains this attack link')}
-      return
-    }
     const selector='[data-battle="'+action+'"]'
     if(key==='random')edit('seed',rollSeed())
     else edit(key,value)
@@ -455,5 +439,9 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   if(fresh)rollAttack(true)
   else generate(c)
   return {frame,key,close,action,seek,browse:()=>library.show(c),get speed(){return speed},get state(){return settings},get player(){return player},
-    get capture(){return {name:'Combat · '+c.type+' · Seed '+c.seed,slug:'combat-'+c.type+'-'+c.seed,prepare:prepareCapture}}}
+    get capture(){return {name:'Combat · '+c.type+' · Seed '+c.seed,slug:'combat-'+c.type+'-'+c.seed,time,width:1920,height:1080,prepare:prepareCapture}},
+    async copyLink(){
+      try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast('Attack link copied')}
+      catch{toast('The address bar contains this attack link')}
+    }}
 }

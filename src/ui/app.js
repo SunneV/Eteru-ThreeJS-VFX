@@ -1,6 +1,7 @@
 import '../loaders.js'
 import {areKindsLoaded,ensureKinds,allKinds,controlsOf} from '../core/registry.js'
 import {delivery} from './delivery.js'
+import {exportMenu} from './exportMenu.js'
 import {paramsContent} from './controls.js'
 import {createRail} from './rail.js'
 import {bindPanels} from './panels.js'
@@ -61,7 +62,7 @@ import {createDebugDrawer} from './debug.js'
 import {createLiveBridge,decodeDocHash,encodeDocHash} from './liveBridge.js'
 registerSceneProviders({previewSettings,createActor,createStage:createStagePreset,actorSolver,planActorBinding:actionPlan,createActionPreview})
 import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
-import {saveProject,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
+import {saveProject,saveDocument,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
 const $=q=>document.querySelector(q)
 const sound=createMonitor()
@@ -248,7 +249,7 @@ function renderHud(){
     btn('railToggle',icon('rail')+'<span>Effects</span>','Effect list','','id="railToggle" aria-controls="rail"')+split+
     btn('jsIndex',icon('code')+'<span>JS</span>','JavaScript catalog (J)','codeIndex')+
     ib('help','help','About & shortcuts (?)','help')+ib('full',document.fullscreenElement?'exit':'full','Fullscreen (F)','','id="full"')+
-    btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export')+'</div></div>'+
+    btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export','aria-haspopup="dialog"')+'</div></div>'+
     '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
       btn('toggleActor','Actors','Preview choreography','','id="actorToggle" aria-pressed="true"')+
       btn('context','Context','Choose equipment and motion','','id="actorPreview"')+
@@ -645,7 +646,8 @@ function showModal(type,title,image,html){
   modal=type
   curtain.hidden=false
   dialog.className='paper '+type
-  dialog.innerHTML='<header>'+(type==='workspaces'?'':pic(image))+'<h2 id="modalName">'+title+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
+  const badge=type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
+  dialog.innerHTML='<header>'+badge+'<h2 id="modalName">'+title+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
   dialog.scrollTop=0
   $('#dialog button')?.focus({preventScroll:true})
 }
@@ -788,28 +790,29 @@ async function licenses(){
   }catch{text='LICENSE · NOTICE · THIRD_PARTY.md'}
   showModal('license','Licenses','book','<pre>'+esc(text)+'</pre>')
 }
-const formats=()=>({
-  ports:['code','Engine shaders','Bevy · Godot · Unity URP · Unreal Engine'],
-  gif:['film','Animated GIF','Full cycle or A–B selection'],
-  js:['code','Three.js module','Ready-to-use .mjs effect with an update() method'],
-  json:['file','JSON project','Save parameters, layers and scene look'],
-  png:['image','PNG still','Current preview frame at viewport resolution'],
-  alpha:['layers','Transparent PNG','Effect only with alpha channel, 1536 × 1536 px'],
-  sheet:['grid','Sprite sheet','16 frames across the full cycle, 4 × 4'],
-  clip:['film','WebM recording',sound.enabled&&contacts(state).length?'Full cycle with sound effects':'Full cycle without audio'],
-  offline:['zip','Full generator ZIP','Source code, assets and offline scripts']
-})
+function activeCapture(){
+  if(combat)return combat.capture
+  if(!currentDoc)return null
+  const name=currentDoc.raw.name||'Composition'
+  return {name,slug:slug(name).slice(0,70)||'document',time:positionInCycle()}
+}
 function exporting(){
-  const canRecord=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported('video/webm')&&!!canvas.captureStream
-  showModal('exports','Export','layers','<div class="stack">'+(stage.flat?'<p class="hint">2D preview. PNG and WebM capture this approximation. The Three.js module keeps the 3D effect.</p>':'')+Object.entries(formats()).filter(([k])=>k!=='clip'||canRecord).map(([k,[i,label,note]])=>btn('save:'+k,icon(i)+'<span>'+label+'<small class="small">'+note+'</small></span>',label,'choice option')).join('')+
-    '<div class="divider"></div>'+btn('import',icon('upload')+'Load JSON project','Open project file','action')+'</div>')
+  const capture=activeCapture(),s=combat?.state??state
+  const mode=combat?'combat':currentDoc?'document':'preset'
+  const back=modal==='delivery'?media.format:null
+  const canRecord=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported?.('video/webm')&&!!canvas.captureStream
+  showModal('exports','Export','download',exportMenu({
+    btn,esc,mode,name:capture?.name??('#'+state.id+' · '+names(state)[0]),
+    time:capture?.time??positionInCycle(),selection:timeline.selection,duration:s.duration/(s.energy*s.rate),
+    canRecord,audio:!capture&&sound.enabled&&contacts(state).length,flat:stage.flat
+  }))
+  dialog.querySelector('[data-act="save:'+(back||'gif')+'"]')?.focus()
 }
 async function exportFile(k){
   if(working)return
+  const capture=activeCapture()
   if(k==='ports'||k==='gif'){
-    const name=currentDoc?.raw.name||'Composition'
-    const doc=currentDoc?{name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,70)}:null
-    media.setup(k,combat?.state??state,timeline.selection,stage.flat,k==='gif'?(combat?.capture??doc):null)
+    media.setup(k,combat?.state??state,timeline.selection,stage.flat,capture)
     return
   }
   working=true
@@ -818,16 +821,23 @@ async function exportFile(k){
     dialog.querySelectorAll('button').forEach(b=>b.disabled=true)
     const update=msg=>$('#modalName').textContent=msg
     update('Preparing file…')
-    if(k==='json')saveProject(state)
+    if(k==='json'){
+      if(currentDoc)saveDocument(currentDoc.raw,capture.slug)
+      else saveProject(state)
+    }
     if(k==='js')await saveModule(state)
     if(k==='offline')await saveOffline(state)
-    if(k==='png'||k==='alpha')await saveFrame(state,stage,(!state.repeat&&t>=lengthOf())?lengthOf()*.46:t,k==='alpha')
+    if(k==='png'||k==='alpha')await saveFrame(state,stage,capture?.time??positionInCycle(),k==='alpha',capture)
     if(k==='sheet'){isPlaying=false;await saveSheet(state,stage,t,update)}
     if(k==='clip'){t=0;speed=1;isPlaying=true;now=0;stage.draw(t,0,true);await recordClip(state,canvas,update,sound)}
     working=false;closeModal();toast('File ready to download')
   }catch(err){
     console.error(err);working=false;exporting();toast('Export failed. '+err.message)
-  }finally{isPlaying=wasPlaying;t=wasTime;speed=wasSpeed;stage.invalidate();working=false;syncHud()}
+  }finally{
+    isPlaying=wasPlaying;t=wasTime;speed=wasSpeed;now=0;working=false
+    stage.invalidate()
+    if(!combat)syncHud()
+  }
 }
 $('#import').onchange=async e=>{
   const file=e.target.files[0];e.target.value=''
@@ -1078,7 +1088,7 @@ function handle(action){
   if(action.startsWith('switch:')){switchWorkspace(action.split(':')[1]);return}
   const parts=action.split(':')
   const a=parts[0],k=parts[1],v=parts.slice(2).join(':'),rest=parts.slice(1).join(':')
-  if(combat&&!modal&&action!=='save:gif'){
+  if(combat&&!modal&&a!=='export'){
     if(a==='speed'){openPop(a);return}
     closePop()
     combat.action(a,k,v)
@@ -1289,6 +1299,7 @@ function handle(action){
     case 'licenses':licenses();break
     case 'full':fullscreen();break
     case 'export':exporting();break
+    case 'copyFight':closeModal();combat?.copyLink();break
     case 'import':$('#import').click();break
     case 'save':exportFile(k);break
     case 'bake':{

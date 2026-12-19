@@ -44,7 +44,7 @@ The **Barriers** library offers 213 choices. Personal shields can use 56 origina
 
 **VFX** shares the library’s color wheel, five harmony choices and six palette presets. The wheel sets the full ramp. Edit a channel separately using its swatch. Recoloring updates the existing material uniforms while preserving playback position.
 
-The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Copy** to share the recipe and style. **PNG** captures a frame at 1920 × 1080. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
+The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Export → Copy attack link** to share the recipe and style. **PNG still** captures the current frame at 1920 × 1080. **Animated GIF** captures the entire take or the A–B selection. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
 
 ## Playback
 

@@ -13,8 +13,8 @@ body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
 #combatStudio :is(.cbBar,header) button{background:transparent;min-width:29px;border-color:transparent}
 #combatStudio button:hover:enabled{border-color:var(--cb-active);background-color:var(--veil)}
 #combatStudio :is(button,input):focus-visible{outline:2px solid var(--cb-active);outline-offset:1px}
-#combatStudio button[aria-pressed=true],#combatStudio .cbBar button[data-battle=capture]{color:var(--cb-on);background:var(--cb-active);border-color:var(--cb-active)}
-#combatStudio button[aria-pressed=true]:hover,#combatStudio .cbBar button[data-battle=capture]:hover{background-color:var(--cb-active)}
+#combatStudio button[aria-pressed=true],#combatStudio .cbBar button.outLaunch{color:var(--cb-on);background:var(--cb-active);border-color:var(--cb-active)}
+#combatStudio button[aria-pressed=true]:hover,#combatStudio .cbBar button.outLaunch:hover{background-color:var(--cb-active)}
 #combatStudio button svg{width:15px;height:15px;flex-shrink:0}
 #combatStudio .cbHelp{position:absolute;top:61px;left:12px;padding:7px 10px;max-width:calc(100% - 340px)}
 .cbHelp b{color:var(--cb-active);margin-left:7px}
