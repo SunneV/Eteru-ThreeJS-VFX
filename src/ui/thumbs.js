@@ -4,6 +4,7 @@ import {ensureKinds} from '../core/registry.js'
 import {packKeyOf} from '../catalog/collection.js'
 import {slug} from '../core/slug.js'
 import {lookOf} from '../core/registry.js'
+import {reactions} from '../core/reactionSettings.js'
 import {stateFor} from '../core/document/state.js'
 import {createVFX,windAt} from '../engine/engine.js'
 import {isFilm} from '../engine/look.js'
@@ -20,7 +21,7 @@ const THUMB_W=192,THUMB_H=128,FRAME_BUDGET_MS=4,MAX_MEM=256
 const DB_NAME='eteru-vfx-thumbs-v1',STORE_NAME='thumbs'
 export const RENDERER_VERSION=version+'-t1'
 
-export const stillFor=e=>e?stills[e.id]?.[1]||previews[e.id]||featured[e.id]||null:null
+export const stillFor=e=>e&&!e.surfaceResponse?stills[e.id]?.[1]||previews[e.id]||featured[e.id]||null:null
 
 const recipeFields=['id','kind','variant','colors','duration','loop','seed','shieldMode','main','mods',
   'density','scale','height','girth','stretch','volume','parallax','rate','turbulence',
@@ -29,6 +30,12 @@ const recipeFields=['id','kind','variant','colors','duration','loop','seed','shi
 export function recipeHash(e){
   const data={}
   for(const k of recipeFields)if(e[k]!==undefined)data[k]=e[k]
+  const response=reactions[e.surfaceResponse]
+  if(response){
+    data.surfaceResponse=e.surfaceResponse
+    data.preview=response.preview
+    for(const k of Object.keys(response.defaults))data[k]=e[k]
+  }
   const s=JSON.stringify(data)
   let h=2166136261
   for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
@@ -132,7 +139,8 @@ function createWebGLThumbRenderer(){
       const s={...stateFor(e),...applyLook(stateFor(e),look),lod:1}
       const fx=createVFX(s)
       const span=s.duration/(s.energy*s.rate)
-      const raw=e.previewAt??(e.cine?.hit!=null?span*e.cine.hit:span*.42)
+      const progress=reactions[e.surfaceResponse]?.preview
+      const raw=progress!=null?progress*span:e.previewAt??span*(e.cine?.hit??.42)
       const t=Math.min(span-.000015,Math.max(0,raw))
       const at=sourceSeconds(s,t),clock=s.energy*s.rate
       const w=windAt(s,sampleTime(s,at*clock)/clock)
@@ -209,6 +217,7 @@ export function createThumbEngine({
   const byKey=new Map()
   const stats={rendered:0,cacheHits:0,idbHits:0,dropped:0,ticks:0}
   let scheduled=false,staged=null,io=null
+  const ready=job=>job.visible.size>0
 
   function remember(key,url){
     if(mem.has(key))mem.delete(key)
@@ -227,9 +236,9 @@ export function createThumbEngine({
       let woke=false
       for(const entry of entries){
         for(const job of queue){
-          if(job.container===entry.target){
-            job.visible=entry.isIntersecting
-            if(entry.isIntersecting)woke=true
+          if(job.targets.has(entry.target)){
+            if(entry.isIntersecting){job.visible.add(entry.target);woke=true}
+            else job.visible.delete(entry.target)
           }
         }
       }
@@ -241,8 +250,13 @@ export function createThumbEngine({
   function prune(){
     for(let i=queue.length-1;i>=0;i--){
       const job=queue[i]
-      if(job.container.isConnected===false||job.container.dataset?.thumbKey!==job.key){
-        io?.unobserve?.(job.container)
+      for(const node of job.targets){
+        if(node.isConnected!==false&&node.dataset?.thumbKey===job.key)continue
+        if(node.dataset?.thumbKey===job.key)io?.unobserve?.(node)
+        job.targets.delete(node)
+        job.visible.delete(node)
+      }
+      if(!job.targets.size){
         byKey.delete(job.key)
         queue.splice(i,1)
         stats.dropped++
@@ -252,21 +266,28 @@ export function createThumbEngine({
 
   function nextJob(){
     prune()
-    const idx=queue.findIndex(j=>j.visible)
+    const idx=queue.findIndex(ready)
     if(idx<0)return null
     const [job]=queue.splice(idx,1)
-    io?.unobserve?.(job.container)
+    job.started=true
+    for(const node of job.targets)io?.unobserve?.(node)
     return job
   }
 
   function kick(){
-    if(scheduled||(!staged&&!queue.length))return
+    if(scheduled||(!staged&&!queue.some(ready)))return
     scheduled=true
     schedule(step)
   }
 
   async function step(){
-    scheduled=false
+    // The rail and the library share a canvas. Never start a second render
+    // while a pack import, shader compile or WebP encode is pending.
+    scheduled=true
+    try{await renderNext()}finally{scheduled=false;kick()}
+  }
+
+  async function renderNext(){
     stats.ticks++
     const t0=now()
     while(now()-t0<budgetMs){
@@ -291,13 +312,11 @@ export function createThumbEngine({
         const url=typeof blob==='string'?blob:toUrl(blob)
         if(url){
           remember(job.key,url)
-          if(job.container.isConnected!==false&&job.container.dataset?.thumbKey===job.key)mountImage(job.container,url)
-          for(const extra of job.waiters)if(extra.isConnected!==false&&extra.dataset?.thumbKey===job.key)mountImage(extra,url)
+          for(const node of job.targets)if(node.isConnected!==false&&node.dataset?.thumbKey===job.key)mountImage(node,url)
         }
       }
       break
     }
-    if(staged||queue.length)kick()
   }
 
   function attachThumb(container,e,state){
@@ -321,21 +340,30 @@ export function createThumbEngine({
       }
       if(mem.has(key)){mountImage(container,mem.get(key));return}
       if(renderer.available&&!renderer.available())return
-      const existing=byKey.get(key)
-      if(existing){
-        existing.waiters.add(container)
-        ensureObserver()?.observe?.(container)
-        return
+      let job=byKey.get(key)
+      if(!job){
+        job={key,e,state,targets:new Set(),visible:new Set(),started:false}
+        byKey.set(key,job)
+        queue.push(job)
       }
-      const job={key,container,e,state,visible:typeof Observe!=='function',waiters:new Set()}
-      byKey.set(key,job)
-      queue.push(job)
-      ensureObserver()?.observe?.(container)
+      job.targets.add(container)
+      if(job.started)return
+      if(ensureObserver())io.observe(container)
+      else job.visible.add(container)
       kick()
     }).catch(()=>{})
     return ()=>{
       cancelled=true
-      io?.unobserve?.(container)
+      const job=byKey.get(key)
+      if(job){
+        job.targets.delete(container)
+        job.visible.delete(container)
+        if(!job.started&&!job.targets.size){
+          byKey.delete(key)
+          queue.splice(queue.indexOf(job),1)
+        }
+      }
+      if(container.dataset?.thumbKey===key)io?.unobserve?.(container)
     }
   }
 

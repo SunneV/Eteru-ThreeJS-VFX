@@ -1,6 +1,7 @@
 import {libraryGroups} from './libraryGroups.js'
 import {visualActions,visualActionsOf} from '../catalog/visualActions.js'
 import {controlsOf} from '../core/registry.js'
+import {reactions} from '../core/reactionSettings.js'
 import {isStudy} from '../catalog/restored.js'
 import {contextTags} from '../catalog/contextFilters.js'
 import {EQUIPMENT_LABELS} from '../catalog/compatibility.js'
@@ -322,7 +323,8 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     return rows.join('')
   }
   function cardInner(e,fav,span){
-    const [title,desc]=names(e),cluster=variations(e),many=cluster.length>1
+    const [title,original]=names(e),cluster=variations(e),many=cluster.length>1
+    const desc=reactions[e.surfaceResponse]?.brief??original
     const short=many&&!exactId()?title.split(' · ')[0].replace(/ ×\d+$/,''):title
     const stamp=isNew(e)?'<span class="fresh">NEW</span>':''
     const t=taxonomyOf(e)

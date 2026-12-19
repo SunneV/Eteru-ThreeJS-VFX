@@ -29,6 +29,13 @@ test('stillFor returns baked stills for featured/baked IDs and null otherwise',(
   assert.equal(stillFor(unbaked),null)
 })
 
+test('surface previews follow the selected reaction and avoid stale baked stills',()=>{
+  const shore=byId.get(4601),water=byId.get(518)
+  assert.equal(stillFor(shore),null)
+  assert.notEqual(recipeHash(shore),recipeHash({...shore,shore:-1}))
+  assert.notEqual(recipeHash(water),recipeHash({...water,wetPath:'dry'}))
+})
+
 test('cacheKey depends deterministically on key, recipeHash, look and renderer version',()=>{
   const e=byId.get(2)
   const a=cacheKey(e,{style:'cinematic'})
@@ -39,6 +46,27 @@ test('cacheKey depends deterministically on key, recipeHash, look and renderer v
   assert.notEqual(a,c)
   assert.notEqual(a,d)
   assert.notEqual(recipeHash(e),recipeHash({...e,duration:e.duration+1}))
+})
+
+test('a visible duplicate wakes the hidden rail request and both receive one render',async()=>{
+  let notify,scheduled=0,renders=0
+  const engine=createThumbEngine({
+    Observe:class{constructor(cb){notify=cb} observe(){} unobserve(){}},
+    store:{async get(){return null},async put(){}},
+    renderer:{prepare(){return {async render(){renders++;return 'blob:shore'},dispose(){}}}},
+    now:()=>0,schedule:()=>scheduled++
+  })
+  const rail=mockContainer(),card=mockContainer(),effect=byId.get(4601)
+  engine.attachThumb(rail,effect,{})
+  engine.attachThumb(card,effect,{})
+  await new Promise(resolve=>setTimeout(resolve,0))
+  assert.equal(scheduled,0)
+  notify([{target:rail,isIntersecting:false},{target:card,isIntersecting:true}])
+  assert.equal(scheduled,1)
+  await engine.step()
+  assert.equal(renders,1)
+  assert.equal(engine.stats().queued,0)
+  for(const node of [rail,card])assert.equal(node.querySelector('img')?.src,'blob:shore')
 })
 
 test('thumb engine prioritizes visible cards, respects 4ms budget and caches in store',async()=>{
