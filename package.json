@@ -16,6 +16,7 @@
     "ratchet":"node scripts/ratchet.mjs",
     "pixels":"node scripts/pixels.mjs",
     "measure":"node scripts/measure.mjs",
+    "measure:scenes":"node scripts/measure/scenes.mjs",
     "release":"npm test && npm run build"
   },
   "engines":{"node":">=20"},

@@ -3,8 +3,9 @@ import {SCENES,SCENE_CATEGORIES,queryScenes,sceneCategoryCounts} from '../catalo
 import {icon} from './icons.js'
 
 const defaultEsc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const initial=()=>({category:'all',query:'',theme:'',saved:false,expanded:null})
-const themes=[...new Set(SCENES.flatMap(s=>s.themes??[]))]
+const pageSize=12
+const initial=()=>({category:'all',query:'',theme:'',saved:false,expanded:null,page:0})
+const catalogThemes=scenes=>[...new Set(scenes.flatMap(s=>s.themes??[]))]
 const matches=(sc,theme)=>!theme||sc.themes?.includes(theme)
 const time=t=>t.toFixed(1)+'s'
 const actions=(sc,esc)=>sc.chapters.map(ch=>
@@ -35,18 +36,31 @@ function card(sc,esc,saved,active,open){
   </article>`
 }
 
-const poolFor=(state,favorites)=>queryScenes({query:state.query,category:state.saved?'favorites':'all',favorites})
+const poolFor=(state,favorites,scenes)=>queryScenes({query:state.query,category:state.saved?'favorites':'all',favorites},scenes)
 const rowsFor=(state,pool)=>queryScenes({category:state.category},pool).filter(sc=>matches(sc,state.theme))
 
-export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active}={}){
-  const pool=poolFor(state,favorites)
+function pageControls(page,total){
+  if(total<=1)return ''
+  return '<nav class="scPages" aria-label="Scene pages">'+
+    '<button data-act="scPage:prev" aria-label="Previous page" '+(page===0?'disabled':'')+'>'+icon('left')+'</button>'+
+    '<span role="status">'+(page+1)+' / '+total+'</span>'+
+    '<button data-act="scPage:next" aria-label="Next page" '+(page===total-1?'disabled':'')+'>'+icon('left')+'</button></nav>'
+}
+
+export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active,scenes=SCENES,themes=catalogThemes(scenes)}={}){
+  const pool=poolFor(state,favorites,scenes)
   const list=rowsFor(state,pool)
+  const total=Math.ceil(list.length/pageSize)
+  const page=Math.max(0,Math.min(state.page??0,total-1))
+  const visible=list.slice(page*pageSize,(page+1)*pageSize)
   const counts=sceneCategoryCounts(favorites,pool.filter(sc=>matches(sc,state.theme)))
   const categoryPool=queryScenes({category:state.category},pool)
+  const themeCounts=new Map()
+  for(const scene of categoryPool)for(const theme of scene.themes??[])themeCounts.set(theme,(themeCounts.get(theme)??0)+1)
   const group=(cmd,label,n,on)=>'<button data-act="'+cmd+'" aria-pressed="'+on+'">'+esc(label)+'<small>'+n+'</small></button>'
-  const categories=SCENE_CATEGORIES.filter(([k])=>k!=='all'&&SCENES.some(sc=>sc.categoryKey===k))
+  const categories=SCENE_CATEGORIES.filter(([k])=>k!=='all'&&scenes.some(sc=>sc.categoryKey===k))
     .map(([k,label])=>group('scCat:'+k,label,counts[k],k===state.category)).join('')
-  const topics=themes.map((name,i)=>group('scTheme:'+i,name,categoryPool.filter(s=>matches(s,name)).length,state.theme===name)).join('')
+  const topics=themes.map((name,i)=>group('scTheme:'+i,name,themeCounts.get(name)??0,state.theme===name)).join('')
   return `<div class="scCatalog">
     <div class="acTop">
       <label>${icon('search')}<input type="search" autocomplete="off" id="scQuery" placeholder="Find a scene, character or spell" aria-label="Search scenes" value="${esc(state.query)}"></label>
@@ -60,18 +74,19 @@ export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites
         <section><b>Theme</b>${topics}</section>
       </div>
       <div class="acResults">
-        <div class="acInfo"><b>${list.length} / ${SCENES.length} scenes</b>${state.query||state.theme||state.saved||state.category!=='all'?'<button data-act="scReset">Clear filters</button>':''}</div>
-        <div class="acGrid">${list.map(sc=>card(sc,esc,favorites.has(sc.id),active===sc.id,state.expanded===sc.id)).join('')||
+        <div class="acInfo"><b>${list.length} / ${scenes.length} scenes</b>${pageControls(page,total)}${state.query||state.theme||state.saved||state.category!=='all'?'<button data-act="scReset">Clear filters</button>':''}</div>
+        <div class="acGrid">${visible.map(sc=>card(sc,esc,favorites.has(sc.id),active===sc.id,state.expanded===sc.id)).join('')||
           '<div class="acEmpty">No matching scenes.</div>'}</div>
       </div>
     </div>
   </div>`
 }
 
-export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite,current=()=>null,play}){
+export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite,current=()=>null,play,scenes=SCENES}){
+  const themes=catalogThemes(scenes)
   let state=initial()
   function render(){
-    return renderSceneCatalogHtml({esc,state,favorites:getFavorites(),active:current()})
+    return renderSceneCatalogHtml({esc,state,favorites:getFavorites(),active:current(),scenes,themes})
   }
   function open(){
     state.expanded=null
@@ -99,16 +114,25 @@ export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites
     dialog.querySelector('.acList').scrollTop=top
     const q=dialog.querySelector('#scQuery')
     if(!editing)q.value=state.query
-    if(action)[...dialog.querySelectorAll('[data-act]')].find(el=>el.dataset.act===action)?.focus({preventScroll:true})
+    if(action){
+      const same=[...dialog.querySelectorAll('[data-act]')].find(el=>el.dataset.act===action)
+      const focus=same?.disabled?dialog.querySelector('.scPages button:enabled'):same
+      focus?.focus({preventScroll:true})
+    }
   }
   function random(filtered=false){
-    const rows=filtered?rowsFor(state,poolFor(state,getFavorites())):SCENES
+    const rows=filtered?rowsFor(state,poolFor(state,getFavorites(),scenes)):scenes
     const choices=rows.length>1?rows.filter(sc=>sc.id!==current()):rows
     if(choices.length)play(choices[Math.floor(Math.random()*choices.length)].id)
   }
   function action(a,k){
     if(a==='scRandom'){random(true);return}
-    if(a==='scFav'){onToggleFavorite?.(k);refresh(true);return}
+    if(a==='scFav'){
+      onToggleFavorite?.(k)
+      if(state.saved&&state.page>0&&dialog.querySelectorAll('.scListCard').length===1)state.page--
+      refresh(true)
+      return
+    }
     if(a==='scSelect'){
       state.expanded=state.expanded===k?null:k
       refresh(true)
@@ -123,6 +147,7 @@ export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites
       return
     }
     state.expanded=null
+    state.page=a==='scPage'?Math.max(0,state.page+(k==='next'?1:-1)):0
     if(a==='scCat'){state.category=state.category===k?'all':k;if(k==='all')state.theme=''}
     if(a==='scTheme')state.theme=state.theme===themes[k]?'':themes[k]
     if(a==='scSaved')state.saved=!state.saved
@@ -131,7 +156,7 @@ export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites
   }
   dialog.addEventListener('input',e=>{
     if(e.target.id!=='scQuery')return
-    state.query=e.target.value;state.expanded=null;refresh()
+    state.query=e.target.value;state.expanded=null;state.page=0;refresh()
   })
   return {open,refresh,action,random,getState:()=>({...state})}
 }

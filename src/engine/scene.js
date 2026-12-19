@@ -14,6 +14,7 @@ import * as T from 'three'
 import {OrbitControls} from '../../vendor/OrbitControls.js'
 import {makeHighlands} from './highlands.js'
 import {createFilm} from './film.js'
+import {warmScene} from './sceneWarmup.js'
 import {makeWorld} from './world.js'
 import {makeDais} from './dais.js'
 import {createVFX,windAt,lodForDistance} from './engine.js'
@@ -339,7 +340,10 @@ export function createStage(canvas,initial) {
           pl.distance=src.distance??12
         }else{pl.intensity=0;pl.visible=true}
       }
-      glow.intensity=emitted.length?0:(settings.lightingPower??1)*(lookOf(settings).glow??2.4)
+      // Authored stages supply their own lighting. The preview light still
+      // points at the last standalone effect, which may be anywhere on set.
+      const staged=docMode==='scene'&&sceneRef.stage?.preset&&sceneRef.stage.preset!=='none'
+      glow.intensity=emitted.length||staged?0:(settings.lightingPower??1)*(lookOf(settings).glow??2.4)
       if(studio.visible)studio.userData.update(settings.mood,t,sceneDoc.group.userData.craterCuts)
       if(world.group.visible)world.update(t,...w)
       debugOverlay?.update?.(sceneDoc,t)
@@ -560,52 +564,18 @@ export function createStage(canvas,initial) {
   function pickShield(x,y,t){
     return direct(settings,sourceSeconds(settings,t),controls.target,()=>hitSurface(fx.group,camera,settings,x,y))
   }
-  const yieldFrame=()=>typeof requestAnimationFrame==='function'?new Promise(r=>requestAnimationFrame(()=>r())):Promise.resolve()
-  async function prewarm(onProgress){
-    if(!sceneDoc||typeof renderer.compile!=='function'){onProgress?.(1);return {compiled:0,ms:0}}
-    const t0=typeof performance!=='undefined'?performance.now():Date.now()
-    const saved=[]
-    sceneDoc.group.traverse(o=>{saved.push({o,v:o.visible,fc:o.frustumCulled})})
-    const savedLights=poolLights.map(l=>({l,v:l.visible,i:l.intensity}))
-    try{
-      onProgress?.(0.08)
-      if(providers.whenAssetsReady)await providers.whenAssetsReady()
-      // Keep the light count stable, including inactive slots. Changing
-      // NUM_POINT_LIGHTS during playback would compile new programs mid-shot.
-      sceneDoc.update(0,[0,0])
-      onProgress?.(0.32)
-      await yieldFrame()
-
-      for(const rec of saved){rec.o.visible=true;rec.o.frustumCulled=false}
-      for(const pl of poolLights){pl.visible=true;pl.intensity=Math.max(0.5,pl.intensity)}
-      sceneDoc.group.updateMatrixWorld(true)
-      renderer.shadowMap.needsUpdate=true
-      if(renderer.compileAsync)await renderer.compileAsync(scene,camera)
-      else renderer.compile(scene,camera)
-      onProgress?.(.75)
-      await yieldFrame()
-      // Upload all buffers and textures once, without shading every hidden
-      // translucent layer simultaneously at the full viewport resolution.
-      const warmTarget=new T.WebGLRenderTarget(48,27)
-      const previous=renderer.getRenderTarget()
-      try{
-        renderer.setRenderTarget(warmTarget)
-        renderer.render(scene,camera)
-      }finally{
-        renderer.setRenderTarget(previous)
-        warmTarget.dispose()
-      }
-      onProgress?.(.94)
-    }finally{
-      for(const rec of saved){rec.o.visible=rec.v;rec.o.frustumCulled=rec.fc}
-      for(const sl of savedLights){sl.l.visible=sl.v;sl.l.intensity=sl.i}
-      step(0)
-      drawScene(0)
-      changed=true
-      onProgress?.(1)
-    }
-    const t1=typeof performance!=='undefined'?performance.now():Date.now()
-    return {compiled:renderer.info?.programs?.length??0,ms:Math.round(t1-t0)}
+  async function prewarm(progress=()=>{},startSec=0){
+    if(!sceneDoc||!renderer.compile)return
+    await providers.whenAssetsReady?.()
+    // Keep the six slots active even when the opening shot emits no light.
+    step(0)
+    await warmScene(renderer,scene,camera,sceneDoc.group,progress)
+    progress('frame')
+    const at=sourceSeconds(settings,startSec)
+    step(at)
+    renderer.shadowMap.needsUpdate=true
+    drawScene(at)
+    changed=true
   }
   return {beginCapture,setPractice,clearCache:cache.clear,pickShield,configure,configureDoc,clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>sceneDoc?null:previewBinding,
     resize,

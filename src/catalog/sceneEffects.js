@@ -25,8 +25,19 @@ export function sceneEffects(scene,doc){
     }
   }).sort((a,b)=>a.start-b.start)
 }
-export async function sceneLibrary(readScene){
-  return (await Promise.all(SCENES.map(async scene=>sceneEffects(scene,await readScene(scene))))).flat()
+// Browsing a card should never depend on an unrelated document. Only the
+// all-scenes view scans the catalog, with bounded fan-out and stable order.
+export async function sceneLibrary(readScene,{scope='',signal}={}){
+  const entries=scope?SCENES.filter(scene=>scene.id===scope):SCENES
+  const items=[]
+  const batchSize=4
+  for(let i=0;i<entries.length;i+=batchSize){
+    signal?.throwIfAborted()
+    const batch=entries.slice(i,i+batchSize)
+    const rows=await Promise.all(batch.map(async scene=>sceneEffects(scene,await readScene(scene,signal))))
+    for(const row of rows)items.push(...row)
+  }
+  return items
 }
 export function findSceneEffects(items,query='',filters={}){
   const words=query.toLowerCase().split(/[.\s_-]+/).filter(Boolean)

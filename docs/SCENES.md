@@ -36,7 +36,11 @@ Use both kinds of source in a scene.
 
 ### 3. Loading and playback
 
-The editor stops the clock during prewarming. The renderer compiles the scene with a fixed six-light pool using `compileAsync` when available, uploads geometry and textures to a 48 × 27 target, restores visibility, then draws the opening frame. Driver and texture upload costs still vary by device.
+A scene link or gallery skips the initial VFX draw. Opening a scene pauses the clock from the document request through the first frame. The loader shows the selected still and four stages of work. The bar counts stages, whose durations depend on the scene and GPU.
+
+The renderer and timeline share one compiled schedule. The renderer sets up the requested cue and the six light slots, then prepares materials for the entire timeline. [Shader warm-up](../src/engine/sceneWarmup.js) uses the same 48 × 27 linear render target for `compileAsync` and the upload draw. It matches the film pass's output color space. Compiling against the canvas would create another set of shader programs. The temporary target, visibility and culling state are restored even after a failure.
+
+Run `npm run measure:scenes` with Edge or Chrome installed to measure the first two catalog links. Pass a slug to measure one scene in a fresh profile, for example `npm run measure:scenes -- meadow-aqueduct-duel`. The report shows time from navigation through a GPU readback, live WebGL programs and scene document requests. The first pass starts with a new browser profile. The median uses the next three passes in that profile. Scenes in the same run may share driver caches.
 
 ### 4. Built-in scenes
 
@@ -49,7 +53,9 @@ Use **Side view** or `?scene=meadow-aqueduct-duel&view=side&t=24` to see the act
 
 ### 5. Scene effects and their origins
 
-**Library → Scene effects** reads the actual actors of the registered scene files on demand. A reference such as `scene-fx:archmage-gothic-duel/nocturne_emerald_flight_aura` identifies one use of a block or preset. Keep `actor.as` stable when changing its parameters. **Solo** loops the actor's window with the other draws hidden. Their rigs, stage anchors, fields and time warp remain available. A light-only effect keeps the stage as its receiving surface. **In scene** restores all layers at the same cue. Use `?library=scene-effects&q=emerald` or `?scene=archmage-gothic-duel&solo=nocturne_emerald_flight_aura`.
+The gallery shows up to 12 cards per page. Search and Random use all matching scenes. The **VFX** button on a card reads only that scene's document. **Library → Scene effects → All scenes** reads the complete catalog in batches of four. Switching tabs or leaving the list cancels the pending requests. Search covers all loaded results, with up to 60 effects per page.
+
+A reference such as `scene-fx:archmage-gothic-duel/nocturne_emerald_flight_aura` identifies one use of a block or preset. Keep `actor.as` stable when changing its parameters. **Solo** loops the actor's window with the other draws hidden. Their rigs, stage anchors, fields and time warp remain available. A light-only effect keeps the stage as its receiving surface. **In scene** restores all layers at the same cue. Use `?library=scene-effects&q=emerald` or `?scene=archmage-gothic-duel&solo=nocturne_emerald_flight_aura`.
 
 - Aim a cast with `from` and `to` socket references. The cast planner in `src/core/castPlan.js` starts the wind-up before the event. The hand, staff crystal and charge ring share an axis. A subsequent attack waits for the current gesture to release.
 - For a flying crescent, the two sockets are sampled at launch and at the impact beat. Homing ribbons follow live sockets. The `aura` option on `blk-motion-trail` sweeps a tapered shell along the history of `from`. Wider turns and faster motion leave longer wakes.

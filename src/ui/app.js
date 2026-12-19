@@ -48,9 +48,10 @@ import {actionPicker,compatibleModes,workspaceHome} from './workspaces.js'
 import {createStage as createStagePreset} from '../stage/index.js'
 import {createCookingVfx} from '../engine/cookingVfx.js'
 import {createDebugGizmos} from '../engine/debugGizmos.js'
-import {SCENES,SCENE_BY_ID} from '../catalog/scenes.js'
+import {SCENE_BY_ID} from '../catalog/scenes.js'
 import {workspaceNav,studioLogo,sceneLooks} from './workspaceNav.js'
 import {createSceneCatalog} from './sceneCatalog.js'
+import {withSceneLoader} from './sceneLoading.js'
 import {startCombat} from './combatStudio.js'
 import {readCombat} from '../combat/links.js'
 import {createSceneEffects,readScene} from './sceneEffects.js'
@@ -168,7 +169,7 @@ function applyPreviewMode(){
 }
 async function editDocument(next){
   const wasPlaying=isPlaying
-  await openDocument(next,{startSec:positionInCycle()})
+  await openDocument(next,{startSec:positionInCycle(),sceneId:currentSceneId()})
   isPlaying=wasPlaying
   stage.invalidate()
   syncHud()
@@ -408,7 +409,24 @@ function collectDocKinds(node,out=new Set(['classic'])){
   for(const lk of node.links??[])if(lk.spawn?.effect)collectDocKinds(lk.spawn.effect,out)
   return out
 }
-async function openDocument(doc,{localLibrary,startSec=0}={}){
+async function openDocument(doc,options={}){
+  if(warming)return false
+  const {entry}=options
+  if(!entry&&doc.level!=='scene')return installDocument(doc,options)
+  warming=true
+  sound.stop()
+  try{
+    const name=entry?.name??doc?.name
+    return await withSceneLoader($('#loader'),{name,entry},async progress=>{
+      const source=entry?await readScene(entry):doc
+      return installDocument(source,options,progress)
+    })
+  }finally{
+    warming=false
+    now=0
+  }
+}
+async function installDocument(doc,{localLibrary,startSec=0,entry,sceneId=entry?.id},progress){
   const check=validateDocument(doc)
   if(!check.ok){toast('Invalid document: '+check.errors[0].path+' '+check.errors[0].message);return false}
   const loadRef=async ref=>{
@@ -433,9 +451,9 @@ async function openDocument(doc,{localLibrary,startSec=0}={}){
   }
   const resolved=await resolveDocument(doc,loadRef,{look:state.style})
   await ensureKinds([...collectDocKinds(resolved)])
-  const schedule=resolved.level==='scene'?compileSceneCore(resolved):null
+  const isScene=resolved.level==='scene'
   if(practice)endPractice()
-  if(resolved.level==='scene'){
+  if(isScene){
     if(!inScene()){
       effectSession=snapshot()
       panel=''
@@ -444,38 +462,18 @@ async function openDocument(doc,{localLibrary,startSec=0}={}){
     if(currentDoc?.raw.name!==doc.name){stack=[];future=[]}
     soloContext=null
   }
-  if((!currentDoc||resolved.level==='scene')&&rail.visible)rail.toggle(false)
-  currentDoc={raw:structuredClone(doc),resolved,schedule}
+  if((!currentDoc||isScene)&&rail.visible)rail.toggle(false)
+  currentDoc={raw:structuredClone(doc),resolved,sceneId}
   state={...state,rate:1,energy:1,phaseTiming:null,short:resolved.name||'Scene',name:resolved.description||resolved.name||'Scene',
     duration:resolved.duration??6,loop:Boolean(resolved.loop),repeat:Boolean(resolved.loop),
-    colors:resolved.palette??state.colors,viewMode:resolved.level==='scene'?(['normal','side'].includes(actorParams.get('view'))?'normal':'cinema'):state.viewMode}
-  stage.configureDoc?.(resolved,state)
-  debugGizmos.setDocument(resolved,schedule,state)
-  sequencer.setData({doc:currentDoc,schedule,state,duration:lengthOf()})
-  if(resolved.level==='scene'||resolved.level==='composition')timeline.setNle(true)
-
+    colors:resolved.palette??state.colors,viewMode:isScene?(['normal','side'].includes(actorParams.get('view'))?'normal':'cinema'):state.viewMode}
+  const instance=stage.configureDoc?.(resolved,state)
+  // Reuse the renderer's schedule, including its actor and socket solver.
+  currentDoc.schedule=isScene?instance?.schedule??compileSceneCore(resolved):null
+  if(isScene||resolved.level==='composition')timeline.setNle(true)
   timeline.clear()
-  const wantsPrewarm=resolved.level==='scene'&&stage?.prewarm&&typeof stage.getRendererInfo==='function'
-  if(wantsPrewarm){
-    isPlaying=false
-    const loader=$('#loader')
-    if(loader){
-      loader.hidden=false
-      loader.innerHTML='<i></i><b>'+esc(resolved.name||'Scene')+'</b><span>Buffering shaders & GPU effects…</span><progress id="prewarmBar" max="100" value="8"></progress>'
-    }
-    warming=true
-    try{
-      await stage.prewarm(pct=>{
-        const bar=$('#prewarmBar')
-        if(bar)bar.value=Math.max(5,Math.min(100,Math.round(pct*100)))
-      })
-    }finally{
-      warming=false
-      if(loader)loader.hidden=true
-    }
-  }
-
   t=startSec>0?Math.min(lengthOf()-.000015,startSec):0
+  if(isScene)await stage.prewarm?.(progress,t)
   isPlaying=true;now=0
   stage.invalidate?.()
   syncHud();renderPanel()
@@ -639,6 +637,7 @@ function openPop(name){
   el.style.top=Math.max(7,rect.top-el.offsetHeight-9)+'px'
 }
 function showModal(type,title,image,html){
+  if(modal==='sceneFx')sceneEffects.close()
   sound.stop()
   $('#notice').hidden=true
   if(!modal)previousFocus=document.activeElement
@@ -652,6 +651,7 @@ function showModal(type,title,image,html){
 }
 function closeModal(){
   if(!modal||working)return
+  if(modal==='sceneFx')sceneEffects.close()
   modal='';curtain.hidden=true;dialog.innerHTML=''
   previousFocus?.focus?.({preventScroll:true})
 }
@@ -862,7 +862,7 @@ async function fullscreen(){
 }
 document.addEventListener('fullscreenchange',()=>$('#full').innerHTML=icon(document.fullscreenElement?'exit':'full'))
 const inScene=()=>currentDoc?.resolved?.level==='scene'
-const currentSceneId=()=>inScene()?SCENES.find(sc=>sc.name===currentDoc.raw.name)?.id:null
+const currentSceneId=()=>inScene()?currentDoc.sceneId:null
 let effectSession=null,sceneSession=null,combatLook=null
 
 function snapshot(){
@@ -977,8 +977,7 @@ async function playCatalogScene(sceneId,startSec=0,toolAction=null,solo=null){
   if(!entry)return
   try{
     closeModal()
-    const alreadyOpen=currentDoc?.resolved?.level==='scene'&&currentDoc.raw?.name===entry.name
-    if(!alreadyOpen&&!await openDocument(await readScene(entry),{startSec}))return
+    if(currentSceneId()!==sceneId&&!await openDocument(null,{entry,startSec}))return
     const instance=stage.getSceneInstance?.()
     const at=instance?.isolate?.(solo)
     const seekAt=at?at[0]*lengthOf():Number(startSec)||0
@@ -1075,7 +1074,7 @@ function startPractice(){
   syncHud()
 }
 function handle(action){
-  if(working)return
+  if(working||warming)return
   if(action.startsWith('switch:')){switchWorkspace(action.split(':')[1]);return}
   const parts=action.split(':')
   const a=parts[0],k=parts[1],v=parts.slice(2).join(':'),rest=parts.slice(1).join(':')
@@ -1097,7 +1096,7 @@ function handle(action){
     case 'zoomMore':case 'zoomLess':case 'zoomAll':case 'foldTime':case 'nleMode':case 'markIn':case 'markOut':case 'rangeClear':case 'rangeLoop':
       timeline.action(a);stage.invalidate();syncStudioBar();break
     case 'scenes':case 'demos':openSceneCatalog();break
-    case 'scCat':case 'scTheme':case 'scSaved':case 'scRandom':case 'scSelect':case 'scFav':case 'scReset':sceneCatalog.action(a,k);break
+    case 'scCat':case 'scTheme':case 'scPage':case 'scSaved':case 'scRandom':case 'scSelect':case 'scFav':case 'scReset':sceneCatalog.action(a,k);break
     case 'playScene':playCatalogScene(k,Number(v||0));break
     case 'sceneTool':playCatalogScene(k,0,v);break
     case 'sceneEffects':sceneEffects.open(k||'',modal==='scenes'?'':modal==='catalog'?$('#query')?.value:$('#railQuery')?.value);break
@@ -1386,7 +1385,7 @@ editor.addEventListener('change',e=>{
     if(actor){
       if(actor.effect){actor.effect.render.params??={};actor.effect.render.params.strength=val}
       else{actor.with??={};actor.with.strength=val}
-      openDocument(next)
+      openDocument(next,{sceneId:currentSceneId()})
     }
     return
   }
@@ -1408,6 +1407,7 @@ editor.addEventListener('change',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
+  if(warming)return
   if(combat&&!modal&&!working){combat.key(e);return}
   if(practice){
     if(e.key==='Escape'){endPractice();return}
@@ -1535,7 +1535,10 @@ try{
     edit(patch)
     now=0
   })
-  stage.draw(t,0,true)
+  const qParams=actorParams
+  const urlSceneId=qParams.get('scene')
+  const sceneStart=Object.hasOwn(SCENE_BY_ID,urlSceneId)||qParams.get('library')==='scenes'||qParams.get('library')==='scene-effects'
+  if(!sceneStart)stage.draw(t,0,true)
   $('#loader').hidden=true
   requestAnimationFrame(animate)
   loadBakedStills().then(()=>{
@@ -1543,15 +1546,13 @@ try{
     if(modal==='catalog')library.refresh()
     if(modal==='gallery')frames3d.gallery(true)
   }).catch(()=>{})
-  schedulePrefetch()
+  if(!sceneStart)schedulePrefetch()
   const hashDoc=decodeDocHash(typeof location==='undefined'?'':location.hash)
   if(hashDoc?.format==='eteru-vfx/1'){
     openDocument(hashDoc).catch(()=>{})
   }else if(hashDoc?.format==='eteru-threejs-vfx-v1'&&hashDoc.settings){
     try{const next=parseState(hashDoc.settings);ensureKinds([next.kind,...(next.mods||[]),'classic']).then(()=>edit(next)).catch(()=>{})}catch{}
   }
-  const qParams=new URLSearchParams(typeof location==='undefined'?'':location.search)
-  const urlSceneId=qParams.get('scene')
   const urlScene=qParams.get('sceneDoc')
   const urlT=Number(qParams.get('t'))
   if(!hashDoc&&!qParams.size&&typeof location!=='undefined'&&!location.hash)openWorkspaces()
@@ -1559,7 +1560,7 @@ try{
     launchCombat(qParams.has('combat')?{...readCombat(qParams),shuffle:qParams.get('shuffle')==='1'}:undefined)
     if(qParams.get('library')==='attacks')combat?.browse()
   }
-  else if(urlSceneId&&SCENE_BY_ID[urlSceneId])playCatalogScene(urlSceneId,Number.isFinite(urlT)?urlT:0,null,qParams.get('solo'))
+  else if(Object.hasOwn(SCENE_BY_ID,urlSceneId))playCatalogScene(urlSceneId,Number.isFinite(urlT)?urlT:0,null,qParams.get('solo'))
   else if(qParams.get('library')==='scenes')openSceneCatalog()
   else if(qParams.get('library')==='scene-effects')sceneEffects.open('',qParams.get('q'))
   else if(urlScene)fetch(urlScene).then(r=>r.ok?r.json():null).then(doc=>{if(doc?.format==='eteru-vfx/1')openDocument(doc)}).catch(()=>{})

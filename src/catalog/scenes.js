@@ -239,21 +239,29 @@ export function sceneCategoryCounts(favorites=new Set(),list=SCENES){
   return counts
 }
 
+// Only the published catalog is immutable. Callers may edit their own lists.
+const searchText=new WeakMap()
+function searchable(scene){
+  if(searchText.has(scene))return searchText.get(scene)
+  const text=fold([
+    scene.id,scene.name,scene.subtitle,scene.description,scene.category,scene.stage,scene.reference,
+    ...(scene.tags??[]),...(scene.themes??[]),...(scene.flagshipPacks??[]),
+    ...(scene.actors??[]).map(a=>a.label+' '+a.weapon),
+    ...(scene.chapters??[]).flatMap(c=>[c.act,c.title,c.summary,...(c.blocks??[])])
+  ].join(' '))
+  if(SCENE_BY_ID[scene.id]===scene)searchText.set(scene,text)
+  return text
+}
+
 export function queryScenes({category='all',query='',stage='all',sort='featured',favorites=new Set()}={},list=SCENES){
-  const q=fold(query).trim()
+  const words=fold(query).split(/\s+/).filter(Boolean)
   const out=list.filter(sc=>{
     if(category==='favorites'&&!favorites.has(sc.id))return false
     if(category!=='all'&&category!=='favorites'&&sc.categoryKey!==category)return false
     if(stage!=='all'&&sc.stage!==stage)return false
-    if(!q)return true
-    const hay=fold([
-      sc.id,sc.name,sc.subtitle,sc.description,sc.category,sc.stage,sc.reference,
-      ...(sc.tags??[]),...(sc.themes??[]),
-      ...(sc.flagshipPacks??[]),
-      ...(sc.actors??[]).map(a=>a.label+' '+a.weapon),
-      ...(sc.chapters??[]).flatMap(c=>[c.act,c.title,c.summary,...(c.blocks??[])])
-    ].join(' '))
-    return q.split(/\s+/).every(tok=>hay.includes(tok))
+    if(!words.length)return true
+    const text=searchable(sc)
+    return words.every(word=>text.includes(word))
   })
   if(sort==='name')out.sort((a,b)=>a.name.localeCompare(b.name,'en'))
   else if(sort==='longest')out.sort((a,b)=>b.duration-a.duration||a.name.localeCompare(b.name,'en'))

@@ -14,7 +14,8 @@ import {compileScene,instantiateScene} from '../src/core/scene.js'
 const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('dedicated Scene Catalog registers both showcase choreographies and query API filters cleanly',()=>{
-  assert.equal(SCENES.length,2)
+  assert.equal(Object.keys(SCENE_BY_ID).length,SCENES.length)
+  for(const entry of SCENES)assert.equal(entry.file,'scenes/'+entry.id+'.scene.json')
   assert.equal(SCENES[0].id,'archmage-gothic-duel')
   assert.equal(SCENES[1].id,'meadow-aqueduct-duel')
   assert.ok(SCENE_BY_ID['archmage-gothic-duel'])
@@ -24,19 +25,19 @@ test('dedicated Scene Catalog registers both showcase choreographies and query A
   assert.equal(SCENES[1].chapters.length,12)
   assert.equal(SCENES[1].duration,62.4)
 
-  const stages=sceneStages()
-  assert.equal(stages.length,2)
-  const counts=sceneCategoryCounts(new Set(['meadow-aqueduct-duel']))
+  const showcase=SCENES.slice(0,2)
+  assert.equal(sceneStages(showcase).length,2)
+  const counts=sceneCategoryCounts(new Set(['meadow-aqueduct-duel']),showcase)
   assert.equal(counts.all,2)
   assert.equal(counts.favorites,1)
   assert.equal(counts['anime-duels'],2)
-  assert.equal(queryScenes({query:'butterfly'}).length,1)
-  assert.equal(queryScenes({sort:'longest'})[0].id,'meadow-aqueduct-duel')
-  assert.equal(queryScenes({sort:'shortest'})[0].id,'archmage-gothic-duel')
+  assert.equal(queryScenes({query:'butterfly'},showcase).length,1)
+  assert.equal(queryScenes({sort:'longest'},showcase)[0].id,'meadow-aqueduct-duel')
+  assert.equal(queryScenes({sort:'shortest'},showcase)[0].id,'archmage-gothic-duel')
   assert.ok(SCENE_CATEGORIES.some(([k])=>k==='anime-duels'))
 
   const sceneFiles=readdirSync(path.join(root,'scenes')).filter(f=>f.endsWith('.json')).sort()
-  assert.deepEqual(sceneFiles,['archmage-gothic-duel.scene.json','meadow-aqueduct-duel.scene.json'])
+  assert.deepEqual(sceneFiles,SCENES.map(entry=>entry.id+'.scene.json').sort())
 
   const exScenes=readdirSync(path.join(root,'examples')).filter(f=>f.endsWith('.scene.json'))
   assert.deepEqual(exScenes,[],'no other scene JSONs allowed in examples/')

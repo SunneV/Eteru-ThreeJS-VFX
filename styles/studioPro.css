@@ -426,4 +426,8 @@ body.noHud #nodeGraphDrawer{display:none}
 #soloBanner .soloTag{font-weight:900;color:var(--accent);white-space:nowrap}
 #soloBanner .soloName{font-weight:780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 #soloBanner .seg{height:24px;padding:0 8px;font-size:.7rem;border-radius:999px;flex:none}
-#loader progress{width:min(260px,70vw);height:6px;accent-color:var(--accent);margin-top:8px}
+#loader .sceneLoading{display:grid;gap:12px;width:min(440px,88vw);justify-items:center}
+#loader .sceneLoading img{width:100%;height:min(240px,44dvh);object-fit:cover;border-radius:12px;box-shadow:0 6px 24px #0003}
+#loader .sceneLoading b{font-size:clamp(22px,5vw,32px);line-height:1.15;overflow-wrap:anywhere;max-width:100%}
+#loader .sceneLoading [role=status]{font-size:14px;font-weight:750}
+#loader progress{width:min(260px,70vw);height:6px;accent-color:var(--accent)}

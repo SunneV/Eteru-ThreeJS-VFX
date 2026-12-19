@@ -27,7 +27,7 @@ test('Scene search, saved entries and random playback use the same filtered resu
   const {document,Event}=parseHTML('<main></main>')
   const dialog=document.querySelector('main'),first=SCENES[0],second=SCENES[1]
   let played=null
-  const scene=createSceneCatalog({dialog,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html},
+  const scene=createSceneCatalog({dialog,scenes:[first,second],showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html},
     play:id=>{played=id},current:()=>first.id,getFavorites:()=>new Set([second.id])})
   scene.open()
   const input=dialog.querySelector('#scQuery')

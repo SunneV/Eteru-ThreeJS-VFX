@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import '../src/runtime.js'
 import * as api from '../src/api/index.js'
 import {buildGraphModel} from '../src/ui/nodeGraph.js'
+import {SCENES} from '../src/catalog/scenes.js'
 import {buildTrackRows} from '../src/ui/sequencer.js'
 import {createCookingVfx} from '../src/engine/cookingVfx.js'
 import {checkSeekDeterminism,createDebugGizmos} from '../src/engine/debugGizmos.js'
@@ -281,7 +282,8 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Co
   assert.equal(get('.wsTabs [aria-current]').textContent,'VFX')
   click('[data-act="switch:scenes"]')
   assert.ok(get('.scCatalog'))
-  assert.equal(document.querySelectorAll('.scListCard').length,2)
+  const firstPage=Math.min(12,SCENES.length)
+  assert.equal(document.querySelectorAll('.scListCard').length,firstPage)
   assert.equal(document.querySelectorAll('.scChapterCard').length,0)
   click('[data-act="scSelect:archmage-gothic-duel"]')
   assert.equal(document.querySelectorAll('.scChapterCard').length,13)
@@ -290,9 +292,11 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer, Debug drawer and Live AI Co
   click('[data-act="scSelect:meadow-aqueduct-duel"]')
   assert.equal(document.querySelectorAll('.scChapterCard').length,0)
   click('[data-act="scTheme:1"]')
-  assert.equal(document.querySelectorAll('.scListCard').length,1)
+  const gothic=SCENES.filter(scene=>scene.themes?.includes('Gothic night'))
+  assert.equal(document.querySelectorAll('.scListCard').length,Math.min(12,gothic.length))
+  assert.ok(get('[data-act="scSelect:archmage-gothic-duel"]'))
   click('[data-act="scReset"]')
-  assert.equal(document.querySelectorAll('.scListCard').length,2)
+  assert.equal(document.querySelectorAll('.scListCard').length,firstPage)
   click('[data-act="close"]')
 
   // Node Graph drawer + tab switch

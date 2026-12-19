@@ -2,22 +2,32 @@ import {SCENES} from '../catalog/scenes.js'
 import {sceneLibrary,findSceneEffects} from '../catalog/sceneEffects.js'
 import {icon} from './icons.js'
 
-export async function readScene(scene){
-  const res=await fetch('./'+scene.file,{cache:'no-store'})
+export async function readScene(scene,signal){
+  const res=await fetch('./'+scene.file,{cache:'no-store',signal})
   if(!res.ok)throw Error('HTTP '+res.status)
   return res.json()
 }
 
 export function createSceneEffects({dialog,showModal,esc}){
-  let list=[],scope='',query='',request=0
+  let list=[],scope='',query='',request
+  const pageSize=60
+  let page=0
+  function close(){
+    request?.abort()
+    request=null
+    list=[]
+  }
   function render(){
     const body=dialog.querySelector('.sceneFxResults')
     if(!body)return
     const rows=findSceneEffects(list,query,{scene:scope||null})
     dialog.querySelector('.sceneFxCount').textContent=rows.length+' / '+list.length
-    const controls=dialog.querySelectorAll('[data-fx-scene]')
-    for(const button of controls)button.setAttribute('aria-pressed',String(button.dataset.fxScene===scope))
-    body.innerHTML=rows.map(e=>{
+    const pages=dialog.querySelector('.sceneFxPages')
+    pages.hidden=rows.length<=pageSize
+    pages.querySelector('span').textContent=(page+1)+' / '+Math.ceil(rows.length/pageSize)
+    pages.firstElementChild.disabled=page===0
+    pages.lastElementChild.disabled=(page+1)*pageSize>=rows.length
+    body.innerHTML=rows.slice(page*pageSize,(page+1)*pageSize).map(e=>{
       const swatch=e.palette.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).map(c=>'<i style="background:'+c+'"></i>').join('')
       const source=e.source.split('.')[0].replaceAll('_',' ')
       return '<article><div class="sceneFxTone">'+swatch+'</div><div class="sceneFxLabel"><strong>'+esc(e.name)+'</strong>'+
@@ -28,28 +38,46 @@ export function createSceneEffects({dialog,showModal,esc}){
     }).join('')||'<p class="small">No matching scene effects.</p>'
     body.scrollTop=0
   }
-  async function open(id,search){
-    if(id!==undefined){scope=id;query=search||''}
-    const ticket=++request
-    const tabs=[{id:'',name:'All scenes'},...SCENES].map(s=>'<button class="seg" data-fx-scene="'+esc(s.id)+'">'+esc(s.name)+'</button>').join('')
-    showModal('sceneFx','Scene effects','layers','<div class="sceneFxBar"><button class="seg" data-act="'+(scope?'scenes':'catalog')+'">'+icon('left')+' Library</button>'+
-      '<input class="inp" type="search" aria-label="Search scene effects" placeholder="Find an effect, caster or target" value="'+esc(query)+'">'+
-      '<span class="sceneFxCount" role="status"></span></div><div class="sceneFxTabs">'+tabs+'</div><div class="sceneFxResults">Loading…</div>')
+  async function load(){
+    close()
+    page=0
     const input=dialog.querySelector('.sceneFxBar input')
-    input.addEventListener('input',()=>{query=input.value;render()})
-    input.focus()
-    dialog.querySelector('.sceneFxTabs').addEventListener('click',e=>{
-      const tab=e.target.closest('[data-fx-scene]')
-      if(tab){scope=tab.dataset.fxScene;render()}
-    })
+    const body=dialog.querySelector('.sceneFxResults')
+    const controller=request=new AbortController()
+    const active=()=>request===controller&&dialog.contains(input)
+    for(const tab of dialog.querySelectorAll('[data-fx-scene]'))tab.setAttribute('aria-pressed',String(tab.dataset.fxScene===scope))
+    dialog.querySelector('.sceneFxCount').textContent=''
+    dialog.querySelector('.sceneFxPages').hidden=true
+    body.textContent='Loading…'
     try{
-      const data=await sceneLibrary(readScene)
-      if(ticket!==request||!dialog.contains(input))return
+      const data=await sceneLibrary(readScene,{scope,signal:controller.signal})
+      if(!active())return
       list=data
       render()
     }catch(error){
-      if(dialog.contains(input))dialog.querySelector('.sceneFxResults').textContent='Loading failed. '+error.message
+      if(active())body.textContent='Loading failed. '+error.message
     }
   }
-  return {open}
+  async function open(id,search){
+    if(id!==undefined){scope=id;query=search||''}
+    const tabs=[{id:'',name:'All scenes'},...SCENES].map(s=>'<button class="seg" data-fx-scene="'+esc(s.id)+'">'+esc(s.name)+'</button>').join('')
+    showModal('sceneFx','Scene effects','layers','<div class="sceneFxBar"><button class="seg" data-act="'+(scope?'scenes':'catalog')+'">'+icon('left')+' Library</button>'+
+      '<input class="inp" type="search" aria-label="Search scene effects" placeholder="Find an effect, caster or target" value="'+esc(query)+'">'+
+      '<span class="sceneFxCount" role="status"></span>'+
+      '<nav class="scPages sceneFxPages" aria-label="Effect pages" hidden><button class="seg" aria-label="Previous page">'+icon('left')+'</button>'+
+      '<span role="status"></span><button class="seg" aria-label="Next page">'+icon('left')+'</button></nav></div>'+
+      '<div class="sceneFxTabs">'+tabs+'</div><div class="sceneFxResults"></div>')
+    const input=dialog.querySelector('.sceneFxBar input')
+    input.addEventListener('input',()=>{query=input.value;page=0;if(list.length)render()})
+    const pages=dialog.querySelector('.sceneFxPages')
+    pages.firstElementChild.onclick=()=>{page--;render()}
+    pages.lastElementChild.onclick=()=>{page++;render()}
+    input.focus()
+    dialog.querySelector('.sceneFxTabs').addEventListener('click',e=>{
+      const tab=e.target.closest('[data-fx-scene]')
+      if(tab){scope=tab.dataset.fxScene;load()}
+    })
+    await load()
+  }
+  return {open,close}
 }

@@ -130,6 +130,8 @@ body.practicing canvas#view{cursor:crosshair}
 /* Scene effects share the live scene data and use the same search vocabulary. */
 #dialog.sceneFx{width:min(810px,94vw);height:min(740px,90vh);display:flex;flex-direction:column;gap:12px}
 .sceneFxBar,.sceneFxTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sceneFxTabs{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:thin;padding-block:2px}
+.sceneFxTabs button{flex:none}
 .sceneFxBar .seg{flex:0 0 auto;padding-inline:15px}
 .sceneFxBar input{flex:1;min-width:145px}
 .sceneFxCount,.sceneFxLabel small{font-size:.77rem;opacity:.8}
@@ -147,5 +149,8 @@ body.practicing canvas#view{cursor:crosshair}
   .sceneFxLabel{grid-column:span 2}
   .sceneFxResults article button:first-of-type{grid-column:2}
   .sceneFxTabs button{font-size:11px}
+  .sceneFxBar input{order:-1;flex-basis:100%}
+  .sceneFxBar .seg{padding-inline:10px}
+  .sceneFxPages{margin-left:auto}
   #soloBanner .soloName{display:none}
 }
