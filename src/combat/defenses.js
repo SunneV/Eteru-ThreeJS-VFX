@@ -59,15 +59,22 @@ function fissures(root,seed,radius,color){
 }
 
 const forward=new T.Vector3(0,0,1)
+export function barrierWindow(hits,ready){
+  const first=hits[0],last=hits.at(-1),start=Math.max(ready,first.contact-.54)
+  const breach=last.barrier.breaks?last.contact+last.hold:Infinity
+  const raiseTime=Math.min(.26,first.contact-start)
+  const radius=first.barrier.mode==='shatter'?1.32:1.16
+  return {start,breach,radius,riseAt:t=>t>=first.contact?1:smooth((t-start)/Math.max(.0001,raiseTime))}
+}
+
 function defense(group,o,hits,ready){
   const first=hits[0],last=hits.at(-1),wall=first.barrier.mode==='shatter'
-  const start=Math.max(ready,first.contact-.54),breach=last.barrier.breaks?last.contact+last.hold:Infinity
-  const raiseTime=Math.min(.26,first.contact-start)
+  const {breach,radius,riseAt}=barrierWindow(hits,ready)
   const root=new T.Group()
   root.name='Barrier '+first.barrier.mode+' '+(o.enemy.i+1)
   group.add(root)
   const palette=wall?['#6d3112','#ffad35','#fff2ab']:['#122885','#159bed','#afffff']
-  const block='blk-hex-barrier',radius=wall?1.32:1.16
+  const block='blk-hex-barrier'
   const impactAt=.16,breachAt=.44
   const ctx=createBlockContext({group:root,duration:1,palette,seed:first.seed})
   const glass=blockBuilderOf(block)(ctx,{...defaultsForBlock(block),radius,
@@ -84,8 +91,8 @@ function defense(group,o,hits,ready){
   const vanish=Math.min(breach+.097,next?.contact??Infinity)
 
   function update(t){
-    const elapsed=t-start,after=t-breach
-    const rise=t>=first.contact?1:smooth(elapsed/Math.max(.0001,raiseTime))
+    const after=t-breach
+    const rise=riseAt(t)
     root.visible=rise>0&&after<.72
     // Shards remain in the original impact plane when the victim is knocked back.
     root.position.copy(after>=0?last.end:o.ward)

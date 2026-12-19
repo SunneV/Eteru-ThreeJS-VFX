@@ -50,7 +50,11 @@ The same seed reproduces the same take for a given recipe. Changing the element 
 
 Use **Mist ON / OFF** in the top toolbar. It starts on when WebGL 2 supports renderable floating-point textures. A disabled button indicates missing GPU support. Toggling keeps the attack, camera, A–B selection and playhead. The link stores the setting, including `mist=false`. The current mist appears in PNG and GIF captures.
 
-Open **Attack → Mist settings** for four percentage sliders. **Density**, **Height** and **Impact glow** update while dragging. **Gust strength** recomputes the flow on release and keeps the playhead fixed. **Reset** returns all four values to 100%. The settings survive shuffle and are included in copied links.
+Open **Attack → Mist settings** for four percentage sliders. **Density** and **Impact glow** update while dragging. **Height** moves the simulation layers, changing which projectiles touch them. **Gust strength** adjusts how strongly the attack moves the mist. Both physical controls recompute the flow on release and keep the playhead fixed. **Reset** returns all four values to 100%. The settings survive shuffle and are included in copied links.
+
+The passing wake follows the swept 3D flight segment, including the tail of a missed shot. Disturbed air transfers a weaker signal down from the previous tick, one layer at a time. A high arc clears the top of the mist, while the separate launch and landing impulses can still disturb the ground.
+
+Each tick builds a signed distance field from the posed bodies, shields, raised barriers and formation dome. The solver reflects inward velocity and preserves tangential flow. It also clips the expanding source so the wave cannot respawn behind cover. The dome sweeps mist into an outer rim during deployment. Its interior remains clear until the breaking hit finishes its hold. Cosmetic fragments do not keep blocking the air.
 
 Dashes drag the fog into two side vortices. A swing follows the weapon tip, a bolt cuts through the air at its flight height and a sustained spell stirs a channel. Each launch pushes air back toward the caster. Contact sends a wave forward. The upper front leads the base, which lags by up to 45 ms. A guard reflects part of the wave. A shattered barrier releases a stronger pulse. A meteor creates a single ground blast even when it strikes several opponents. **Power** and **Force** change the extent and strength of the disturbance.
 

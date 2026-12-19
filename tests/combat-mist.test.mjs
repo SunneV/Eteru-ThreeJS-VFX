@@ -6,6 +6,7 @@ import {combatLink,readCombat} from '../src/combat/links.js'
 import {createCombat} from '../src/combat/runtime.js'
 import {mistForces} from '../src/combat/mistForces.js'
 import {mistHeight} from '../src/combat/mist.js'
+import {mistObstacles} from '../src/combat/mistObstacles.js'
 import {mistSettings} from '../src/combat/mistSettings.js'
 
 const recipe={type:'slash',motion:'dash',count:3,seed:179,enemies:1,defenses:['hit']}
@@ -79,6 +80,35 @@ test('an airborne bolt sweeps the physical flight segment before impact',t=>{
   input.reset(at-1/30)
   input.step(at,1/30)
   assert.ok(trail.some(([distance,dot])=>distance>0&&dot>0))
+})
+
+test('body, shield and barrier masks track the pose and the breaking beam hold',t=>{
+  for(const defense of ['guard','ward','shatter','fracture','hit']){
+    const fx=createCombat({...recipe,type:'beam',power:'heavy',count:1,defenses:[defense]})
+    t.after(()=>fx.dispose())
+    const mask=mistObstacles(fx.plan,fx.cast)
+    const {normals,solidCount}=mask.uniforms
+    const {contact,hold}=fx.plan.events[0]
+    const kinds=time=>{
+      fx.cast.update(time)
+      mask.update(time,1/60)
+      return normals.value.slice(0,solidCount.value).map(n=>n.w)
+    }
+    assert.deepEqual(kinds(contact+hold/2),defense==='hit'?[0,0]:[0,0,1],defense)
+    if(['shatter','fracture'].includes(defense))assert.deepEqual(kinds(contact+hold+.01),[0,0])
+  }
+})
+
+test('a dodged bolt keeps stirring air beyond the target until it fades',t=>{
+  const fx=createCombat({...recipe,type:'crossbow',count:1,defenses:['evade']})
+  t.after(()=>fx.dispose())
+  const e=fx.plan.events[0],distances=[]
+  const input=mistForces(fx.plan,fx.cast,(a,b,r,v,push,spin,clear,heat,reach,band)=>{
+    if(!band&&heat>0&&a.y>.9)distances.push(b.clone().sub(e.end).dot(e.heading))
+  })
+  input.reset(e.contact)
+  input.step(e.contact+.14,1/60)
+  assert.ok(distances.some(d=>d>1.5))
 })
 
 test('late enable, seek, redraw and teardown use real checkpoints and release every flow target',t=>{

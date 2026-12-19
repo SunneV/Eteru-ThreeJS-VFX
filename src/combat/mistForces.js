@@ -1,7 +1,8 @@
 import {Vector3} from 'three'
-import {missilePoint} from './flight.js'
+import {missilePoint,missedTail} from './flight.js'
+import {chargeEnergy} from './volume.js'
 import {meteorPoint} from './meteor.js'
-import {sat} from './plan.js'
+import {flightPhase,isRanged,sat,smooth} from './plan.js'
 
 // Width of the wake in metres, forward momentum, blast radius, impulse,
 // signed rotation. These affect the air only, never the damage simulation.
@@ -33,6 +34,7 @@ export function mistForces(plan,cast,emit){
   const blade=c.type==='slash'||c.type==='wave'
   const ray=c.type==='beam'||c.type==='lightning'
   const meteor=c.type==='meteor'
+  const focus=cast.hero.rig.sockets[blade||isRanged(c.type)?'weapon_tip':'staff_orb']
   const vertical=meteor||['thunder','cloud','pillar'].includes(c.variant)
   const spin=c.variant==='vortex'?2.8:c.variant==='spiral'?1.9:swirl
   const actors=[cast.hero,...cast.opponents]
@@ -89,19 +91,25 @@ export function mistForces(plan,cast,emit){
     const beat=plan.beats[e.beat],power=beat.power*force
     const age=t-e.contact
     release(e,beat,t,power)
-    if(c.type!=='slash'&&!e.secondary&&age<=Math.max(e.hold,dt)){
+    const missed=e.defense==='evade'&&!meteor
+    const tail=missed?missedTail:e.hold
+    if(c.type!=='slash'&&!e.secondary&&age<=Math.max(tail,dt)){
       if(ray){
         from.copy(e.origin)
-        if(c.variant==='sweep'){
-          from.setFromMatrixPosition(cast.hero.rig.sockets.staff_orb.matrixWorld)
-          to.copy(cast.sweepAim)
-        }else to.lerpVectors(from,e.end,sat((t-e.launch)/Math.max(.001,e.contact-e.launch)))
+        if(c.type==='beam'&&!vertical)from.setFromMatrixPosition(focus.matrixWorld)
+        if(c.variant==='sweep')to.copy(cast.sweepAim)
+        else to.lerpVectors(from,e.end,flightPhase(e,t))
+        if(missed&&c.type==='beam'&&age>0)to.addScaledVector(e.heading,3.8*smooth(age/.13))
       }else{
         at(e,Math.max(e.launch,t-dt),from)
-        at(e,Math.min(e.contact,t),to)
+        at(e,missed?t:Math.min(e.contact,t),to)
       }
-      direction.subVectors(to,from).setY(0).normalize().multiplyScalar(drive*power)
-      emit(from,to,width*1.52*Math.sqrt(beat.power),direction,drive*1.15*power,spin*power,.52*power,.4*power,meteor?3.2:1.75)
+      const wake=missed?power*(1-smooth(age/tail)):power
+      direction.subVectors(to,from).setY(0).normalize().multiplyScalar(drive*wake)
+      // Fit the moving wake to the projectile, independently of the
+      // much wider pressure front generated on release and impact.
+      const thickness=(meteor?1.35:.31+width*.29)*Math.sqrt(beat.power)
+      emit(from,to,width*1.52*Math.sqrt(beat.power),direction,drive*1.15*wake,spin*wake,.86*wake,.5*wake,thickness)
     }
     if(age<0||(!meteor&&e.defense==='evade'))return
     const broken=e.barrier?.breaks||e.groupWard?.breaks
@@ -134,8 +142,14 @@ export function mistForces(plan,cast,emit){
   return {
     reset(t){cast.update(t);remember()},
     step(t,dt){
-      const {b,visibility}=cast.update(t)
+      const {b,visibility,wind}=cast.update(t)
       actors.forEach((unit,i)=>body(unit,i,dt))
+      if(t>=b.ready&&t<b.release&&visibility>.5){
+        const gather=chargeEnergy(wind)*b.power*force
+        to.setFromMatrixPosition(focus.matrixWorld)
+        direction.set(0,0,0)
+        emit(to,to,width*.78+.32,direction,-.29*gather,.38*b.lane*gather,.095*gather,.043*gather,.69)
+      }
       if(blade&&t>=b.cutStart&&t<=b.cutEnd+dt&&visibility>.5){
         to.setFromMatrixPosition(cast.hero.rig.sockets.weapon_tip.matrixWorld)
         direction.subVectors(to,tip).setY(0).normalize().multiplyScalar(drive*b.power)

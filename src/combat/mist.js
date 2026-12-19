@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {mistForces} from './mistForces.js'
+import {mistObstacles,visibility,obstacleField} from './mistObstacles.js'
 import {mistVolume} from './mistVolume.js'
 import * as shader from './mistShaders.js'
 
@@ -23,7 +24,7 @@ function sourcePlane(){
 function sources(uniforms,plan,cast){
   const geometry=sourcePlane()
   // Per event: flight, recoil, contact, shock front and a channel echo.
-  const capacity=(cast.opponents.length+2+5*plan.events.length)*layers
+  const capacity=(cast.opponents.length+3+5*plan.events.length)*layers
   function input(name){
     const attribute=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
     attribute.setUsage(T.DynamicDrawUsage)
@@ -32,15 +33,17 @@ function sources(uniforms,plan,cast){
   }
   const ends=input('endpoints'),wind=input('motion'),profile=input('shape'),altitude=input('limits')
   const front=input('crest')
-  const material=fxMaterial({uniforms,vertex:shader.sourceVertex,fragment:shader.sourceFragment,fragmentChunks:noise,
+  const material=fxMaterial({uniforms,vertex:shader.sourceVertex,fragment:visibility+shader.sourceFragment,fragmentChunks:noise,
     colorspace:false,depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,
     blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation})
   const mesh=new T.Mesh(geometry,material)
   mesh.frustumCulled=false
   const forces=mistForces(plan,cast,(a,b,r,v,push,spin,clear,heat,reach,band=0,bias=0,seed=0,age=0)=>{
     for(let i=0;i<layers;i++){
-      const height=mistHeight(i)
-      if(Math.min(a.y,b.y)>height+reach*1.6)continue
+      const height=uniforms.heights.value[i]
+      // The gust front is a ground response. A swept projectile must
+      // intersect this actual slab, including the current height setting.
+      if(!band&&(Math.min(a.y,b.y)>height+reach*1.6||Math.max(a.y,b.y)<height-reach*1.6))continue
       const k=geometry.instanceCount++
       ends.setXYZW(k,a.x,a.z,b.x,b.z)
       altitude.setXYZW(k,a.y,b.y,i,height)
@@ -77,8 +80,10 @@ export function createMist(renderer,quality,plan,cast,colors){
   }
   const forces=target(),air=target(),pressure=[target(),target()]
   let older=target(),newer=target()
-  const u={span:uniform(span),layers:uniform(layers),cells:uniform(cells),dt:uniform(1/hz),clock:uniform(0),
-    field:uniform(null),forces:uniform(forces.texture),unprojected:uniform(air.texture),strength:uniform(1)}
+  const boundaries=target(),obstacles=mistObstacles(plan,cast),heights=new Float32Array(layers)
+  const u={...obstacles.uniforms,heights:uniform(heights),boundaries:uniform(boundaries.texture),
+    span:uniform(span),layers:uniform(layers),cells:uniform(cells),dt:uniform(1/hz),clock:uniform(0),
+    field:uniform(null),forces:uniform(forces.texture),unprojected:uniform(air.texture),strength:uniform(1),heightScale:uniform(1)}
   const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const triangle=new T.BufferGeometry()
   triangle.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
@@ -89,7 +94,7 @@ export function createMist(renderer,quality,plan,cast,colors){
     materials.push(m)
     return m
   }
-  const init=pass(shader.initial,noise),advect=pass(shader.advect,noise)
+  const init=pass(shader.initial,noise),mask=pass(obstacleField),advect=pass(shader.advect,noise)
   const div=pass(shader.divergence),relax=pass(shader.relax),project=pass(shader.project)
   const copy=pass('void main(){gl_FragColor=readCell(cell());}')
   const quad=new T.Mesh(triangle,init)
@@ -110,9 +115,11 @@ export function createMist(renderer,quality,plan,cast,colors){
   let tick=-1
   function configure(settings){
     draw.mistLook.value.set(settings.mistDensity/100,settings.mistHeight/100,settings.mistGlow/100)
-    const strength=settings.mistGust/100
-    if(strength===u.strength.value)return
+    const strength=settings.mistGust/100,height=settings.mistHeight/100
+    for(let i=0;i<layers;i++)heights[i]=mistHeight(i)*height
+    if(strength===u.strength.value&&height===u.heightScale.value)return
     u.strength.value=strength
+    u.heightScale.value=height
     // Keep the allocated textures. Previous velocities no longer match
     // the new force, so refill the cache from the deterministic cast.
     spare.push(...checkpoints.values())
@@ -134,6 +141,8 @@ export function createMist(renderer,quality,plan,cast,colors){
       const time=tick/hz
       u.clock.value=time
       input.step(time)
+      obstacles.update(time,u.dt.value)
+      run(mask,boundaries)
       renderer.setRenderTarget(forces)
       renderer.clear(true,false,false)
       renderer.render(input.mesh,camera)

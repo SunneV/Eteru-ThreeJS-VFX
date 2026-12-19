@@ -54,4 +54,66 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
   assert.equal(Number(result.time),1.48)
   assert.ok(result.effect>1,JSON.stringify(result))
   assert.ok(result.rewind<.5&&result.disabled<.5,JSON.stringify(result))
+
+  const {domes:[broken,intact],flight:[high,low],err}=await page.evaluate('('+sampleFlow.toString()+')()')
+  assert.deepEqual(page.errors,[])
+  assert.equal(err,0)
+  assert.ok(intact.outer[1]>.3,'the expanding dome pushes the outer rim along +Z')
+  assert.equal(intact.before[2],0)
+  assert.equal(intact.after[2],0,'the shielded region stays empty through the strike')
+  assert.equal(broken.before[2],0)
+  assert.ok(broken.after[2]>.01,'mist returns after a breach')
+  assert.ok(high.at[5]>.2&&high.at[5]>high.at[4]&&high.at[5]>high.at[6])
+  assert.ok(high.after[3]>high.at[3]&&high.after[3]<high.after[5],'a delayed weaker wake travels down')
+  assert.ok(Math.max(...low.at)<.01,'the same bolt passes above a low bank')
 })
+
+// Read the projected flow before volume shading so bloom, camera and the
+// translucent shell cannot mask a leak. The test only uses the source server.
+async function sampleFlow(){
+  const T=await import('three')
+  const {createCombat}=await import('./src/combat/runtime.js')
+  const {missilePoint}=await import('./src/combat/flight.js')
+  const renderer=new T.WebGLRenderer()
+  let target
+  const render=renderer.render.bind(renderer)
+  renderer.render=(mesh,camera)=>{
+    render(mesh,camera)
+    if(mesh.material?.uniforms?.unprojected&&mesh.material.fragmentShader.includes('uniform sampler2D unprojected'))target=renderer.getRenderTarget()
+  }
+  function sample(x,z,i=0){
+    const n=target.width,buffer=new Uint16Array(4)
+    renderer.readRenderTargetPixels(target,Math.floor((x/40+.5)*n),Math.floor((z/40+.5+i)*n),1,1,buffer)
+    return Array.from(buffer,T.DataUtils.fromHalfFloat)
+  }
+  function run(options,check){
+    const fx=createCombat({type:'orb',motion:'dash',count:1,enemies:1,defenses:['hit'],seed:179,...options})
+    try{
+      fx.attachRenderer(renderer,'eco')
+      return check(fx,fx.plan.events[0])
+    }finally{fx.dispose()}
+  }
+  const domes=[1,12].map(fortitude=>run({protector:1,fortitude},(fx,e)=>{
+    const {center:{x,z},radius}=fx.plan.groupWard
+    fx.update(.23)
+    const outer=sample(x,z+radius+.24)
+    fx.update(e.contact-.1)
+    const before=sample(x,z+1.24)
+    fx.update(e.contact+.65)
+    const after=sample(x,z+1.24)
+    return {before,after,outer}
+  }))
+  const flight=[100,40].map(mistHeight=>run({type:'crossbow',variant:'direct',mistHeight},(fx,e)=>{
+    e.origin.y=e.end.y=1.665
+    const time=Math.floor(30*(e.launch+e.contact)*.5)/30
+    const p=missilePoint(e,'crossbow',time-.01,new T.Vector3())
+    const heat=()=>Array.from({length:8},(_,i)=>sample(p.x,p.z,i)[3])
+    fx.update(time)
+    const at=heat()
+    fx.update(time+2/30)
+    return {at,after:heat()}
+  }))
+  const err=renderer.getContext().getError()
+  renderer.dispose()
+  return {domes,flight,err}
+}

@@ -7,6 +7,8 @@ import {strip,seal} from './surfaces.js'
 
 const up=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,1)
 
+export const missedTail=.34
+
 export function missilePoint(e,type,t,out){
   const u=flightPhase(e,t)
   const bend=type==='volley'?1.2:type==='orb'?.52:0
@@ -156,7 +158,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
     const age=t-e.launch,after=t-e.contact
     const missed=e.defense==='evade'
     const appear=type==='volley'?e.launch-b.release+Math.min(.53,b.release-b.ready)-.19*e.index/c.shots:orb?.46:.012
-    const tail=missed?.34:beam?e.hold:ranged?.16:.12
+    const tail=missed?missedTail:beam?e.hold:ranged?.16:.12
     if(age< -appear||after>=tail){hide();return}
     const pulse=c.variant==='pulse'
     const spiral=c.variant==='vortex'

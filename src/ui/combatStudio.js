@@ -407,15 +407,16 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(option){
       el.nextElementSibling.textContent=el.value+'%'
       el.setAttribute('aria-valuetext',el.value+'%')
-      // Replaying the fluid on every pixel of a slider drag would stall
-      // long takes. Commit the force on release. Optical controls are live.
-      if(option!=='mistGust')changeMist({[option]:Number(el.value)})
+      // Replay only when a physical control is released. Optical controls
+      // can change on each pixel of a drag without replaying the take.
+      if(option==='mistDensity'||option==='mistGlow')changeMist({[option]:Number(el.value)})
       return
     }
     if(key&&el.type==='range')el.nextElementSibling.textContent=el.value+({force:'%',wardHp:' HP',fractureMs:' ms'}[key]??'')
   })
   root.addEventListener('change',e=>{
-    if(e.target.dataset.mist==='mistGust'){changeMist({mistGust:Number(e.target.value)});return}
+    const option=e.target.dataset.mist
+    if(option==='mistGust'||option==='mistHeight'){changeMist({[option]:Number(e.target.value)});return}
     const key=e.target.dataset.battleField
     if(key)edit(key,e.target.value)
   })

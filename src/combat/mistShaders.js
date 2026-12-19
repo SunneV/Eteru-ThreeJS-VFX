@@ -5,7 +5,7 @@ export const cellVertex=`
 `
 export const grid=`
   uniform float cells,span,clock,dt,layers;
-  uniform sampler2D field;
+  uniform sampler2D field,boundaries;
   vec2 atlas(vec2 p,float layer){
     vec2 uv=clamp(p,vec2(.5),vec2(cells-.5))/cells;
     return vec2(uv.x,(uv.y+layer)/layers);
@@ -13,6 +13,7 @@ export const grid=`
   float layerId(){return floor(gl_FragCoord.y/cells);}
   vec2 cell(){return vec2(gl_FragCoord.x,mod(gl_FragCoord.y,cells));}
   vec4 readCell(vec2 p){return texture2D(field,atlas(p,layerId()));}
+  vec4 boundary(vec2 p){return texture2D(boundaries,atlas(p,layerId()));}
   const vec2 dx=vec2(1.,0.),dy=vec2(0.,1.);
 `
 
@@ -81,12 +82,16 @@ export const sourceFragment=`
       float variation=.69+.43*smoothstep(-.7,.6,bend+.54*roll);
       float gain=front.w*variation*(1.+.48*front.y*facing)*max(.16,1.-altitude.w*.32);
       vec2 gust=wind.xy+wind.z*n+side*(wind.w+1.14*bend+.94*roll);
+      if(lip+back<=0.)discard;
+      gain*=passage(segment.xy,world,altitude.w,altitude.x);
       gl_FragColor=vec4(gust*(lip-.24*back),profile.y*(back-1.23*lip),profile.z*lip)*gain;
       return;
     }
     float eddy=clamp(dot(wind.xy,side),-2.7,2.7);
     vec2 push=wind.xy*core+(wind.z*n+wind.w*side)*(rim*.66+core*.48)-side*eddy*rim*.83;
-    gl_FragColor=vec4(push,profile.y*(core-.64*rim),profile.z*(.7*core+.69*rim));
+    if(core+rim<=0.)discard;
+    float gain=passage(mix(segment.xy,segment.zw,t),world,altitude.w,mix(altitude.x,altitude.y,t));
+    gl_FragColor=vec4(push,profile.y*(core-.64*rim),profile.z*(.7*core+.69*rim))*gain;
   }
 `
 
@@ -99,20 +104,37 @@ export const initial=`
 `
 export const advect=`
   uniform sampler2D forces;
+  uniform float heightScale,expansion;
   void main(){
     float layer=layerId();
     vec2 p=cell(),world=(p/cells-.5)*span;
+    vec4 wall=boundary(p);
+    if(wall.z<=0.){gl_FragColor=vec4(0.);return;}
     vec4 push=texture2D(forces,atlas(p,layer));
     vec2 wind=vec2(.21+.11*sin(world.y*.94+clock*.61+layer),.14*cos(world.x*.95-clock*.46));
-    vec4 old=readCell(p-readCell(p).xy*dt*cells/span);
+    vec2 back=p-readCell(p).xy*dt*cells/span;
+    vec4 old=readCell(boundary(back).z<=0.?p:back);
     // Source amplitudes are calibrated per 1/30 s. Convert them to the
     // selected tick length and keep decay exponential across quality modes.
     float stepScale=dt*30.;
     float inertia=mix(.927,.969,smoothstep(0.,layers-1.,layer));
+    // Sample the previous tick, never the current force. Each lower
+    // slice receives only a fraction of the disturbed air above it.
+    vec4 above=texture2D(field,atlas(p,min(layer+1.,layers-1.)));
+    float coupling=smoothstep(.03,.46,above.w)*(1.-exp(-dt*5.4/heightScale));
+    old.xy=mix(old.xy,above.xy,coupling);
+    old.z=mix(old.z,above.z,coupling*.48);
+    old.w+=max(0.,above.w-old.w)*coupling*.47;
     vec2 v=mix(wind,old.xy,pow(inertia,stepScale))+push.xy*stepScale;
+    // Reflect the inward component and preserve tangential slip. Sweep
+    // displaced fog into a travelling rim while the dome is growing.
+    float nearWall=1.-smoothstep(.0,.48,wall.z);
+    v-=1.46*wall.xy*min(0.,dot(v,wall.xy))*nearWall;
+    float sweep=wall.w>1.5?expansion*(1.-smoothstep(.0,.76,wall.z)):0.;
+    v+=wall.xy*sweep*7.;
     v*=min(1.,8.5/max(.001,length(v)));
     float rest=.18+1.52*fbm((world-vec2(clock*.19,0.))*.63+layer*2.76);
-    float mist=mix(rest,old.z,pow(.962,stepScale))-push.z*stepScale;
+    float mist=mix(rest,old.z,pow(.962,stepScale))-push.z*stepScale+sweep*1.35;
     // Keep an illuminated, denser lip around the evacuated channel.
     float flash=old.w*pow(.9,stepScale)+push.w*stepScale;
     gl_FragColor=vec4(v,clamp(mist,.015,2.5),min(flash,2.4));
@@ -120,29 +142,38 @@ export const advect=`
 `
 export const divergence=`
   void main(){
+    if(boundary(cell()).z<=0.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
     vec2 x=readCell(cell()+dx).xy-readCell(cell()-dx).xy;
     vec2 y=readCell(cell()+dy).xy-readCell(cell()-dy).xy;
     float d=.5*(x.x+y.y);
     gl_FragColor=vec4(-d*.25,d,.5*(x.y-y.x),0.);
   }
 `
-export const relax=`
+// Mirror pressure at a solid face so projection cannot pull air through it.
+const pressureFace=`
+  float face(vec4 neighbor,float center){return neighbor.w>.5?center:neighbor.x;}
+`
+export const relax=pressureFace+`
   void main(){
     vec2 p=cell();
     vec4 c=readCell(p);
-    c.x=.25*(readCell(p+dx).x+readCell(p-dx).x+readCell(p+dy).x+readCell(p-dy).x-c.y);
+    if(c.w<.5)c.x=.25*(face(readCell(p+dx),c.x)+face(readCell(p-dx),c.x)
+                        +face(readCell(p+dy),c.x)+face(readCell(p-dy),c.x)-c.y);
     gl_FragColor=c;
   }
 `
-export const project=`
+export const project=pressureFace+`
   uniform sampler2D unprojected;
   void main(){
     vec2 p=cell();
     vec4 l=readCell(p-dx),r=readCell(p+dx),u=readCell(p+dy),d=readCell(p-dy);
     vec4 c=readCell(p),air=texture2D(unprojected,atlas(p,layerId()));
+    if(c.w>.5){gl_FragColor=vec4(0.);return;}
     vec2 g=vec2(abs(r.z)-abs(l.z),abs(u.z)-abs(d.z));
     vec2 curl=vec2(g.y,-g.x)*c.z/max(.001,length(g));
-    air.xy+=4.2*dt*curl-.5*vec2(r.x-l.x,u.x-d.x);
+    air.xy+=4.2*dt*curl-.5*vec2(face(r,c.x)-face(l,c.x),face(u,c.x)-face(d,c.x));
+    vec4 wall=boundary(p);
+    air.xy-=wall.xy*min(0.,dot(air.xy,wall.xy))*(1.-smoothstep(.5,1.5,wall.z*cells/span));
     air.z=clamp(air.z-3.9*dt*c.y,.015,2.5);
     gl_FragColor=air;
   }
@@ -195,7 +226,8 @@ export const composite=`
     return texture2D(banks,vec2(uv.x,(uv.y+clamp(layer,0.,layers-1.))/layers));
   }
   vec2 sampleMist(vec2 st,float y){
-    float d=y-vertical.z;
+    float h=y/mistLook.y;
+    float d=h-vertical.z;
     float stepY=vertical.x;
     float index=2.+2.*d/(stepY+sqrt(stepY*stepY+4.*vertical.y*max(0.,d)));
     float k=floor(index),f=index-k,g=1.-f;
@@ -203,10 +235,10 @@ export const composite=`
     // envelope. Per-slice SDFs left horizontal gaps at grazing angles.
     vec4 air=(bank(st,k-1.)*(g*g*g)+bank(st,k)*(4.-6.*f*f+3.*f*f*f)+
               bank(st,k+1.)*(4.-6.*g*g+3.*g*g*g)+bank(st,k+2.)*(f*f*f))/6.;
-    float sdf=y/mistLook.y-(.54+air.x);
+    float sdf=h-(.54+air.x);
     float cover=1.-smoothstep(-.49,.51,sdf);
-    cover+=air.y*(.46-.31*smoothstep(.46,2.15,y));
-    float density=mistLook.x*air.z*cover*(1.-smoothstep(vertical.w-.69,vertical.w+.32,y));
+    cover+=air.y*(.46-.31*smoothstep(.46,2.15,h));
+    float density=mistLook.x*air.z*cover*(1.-smoothstep(vertical.w-.69,vertical.w+.32,h));
     return vec2(density,density*air.w);
   }
   void main(){
@@ -219,7 +251,7 @@ export const composite=`
     ray/=max(.00001,range);
     vec3 inv=1./mix(ray,vec3(.00001),lessThan(abs(ray),vec3(.00001)));
     vec3 a=(vec3(-span*.5,.0,-span*.5)-eye)*inv;
-    vec3 b=(vec3(span*.5,vertical.w+.58,span*.5)-eye)*inv;
+    vec3 b=(vec3(span*.5,(vertical.w+.32)*mistLook.y+.26,span*.5)-eye)*inv;
     vec3 lo=min(a,b),hi=max(a,b);
     float nearT=max(0.,max(lo.x,max(lo.y,lo.z)));
     float farT=min(range,min(hi.x,min(hi.y,hi.z)));
