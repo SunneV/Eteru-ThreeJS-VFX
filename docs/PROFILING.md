@@ -36,6 +36,16 @@ The renderer warms each requested time once before timing. Each repetition walks
 
 GPU timing requires `EXT_disjoint_timer_query_webgl2`. An unavailable extension, invalid sample, disjoint clock or timeout clears the GPU results for that run. Inspect `gpu.available`, `gpu.source`, `gpu.samples` and `gpu.reason`. In this case `gpuMs` is null, and `budget.timeSource` reports `syncedMs`. That fallback includes synchronization overhead. It cannot establish GPU execution time. Profiling forces completed frames and cannot predict sustained gameplay FPS.
 
+## Verify a renderer change
+
+Keep the browser, device, dimensions, camera, sample times and preset IDs fixed. Warm both versions and alternate their order across paired trials. Record medians for GPU, CPU and synchronized times separately. Compare the same effect and the same work in each pair. A change to draw count or triangle count needs an explanation even when elapsed time improves.
+
+Use the [catalog and pixel checks](EXTENDING.md#verification--packaging) together. The catalog fingerprints cover geometry, transforms, materials and public uniforms. They report changes to shader text separately. The pixel comparison reports both the number of differing images and the number outside the tolerance. For exact matching, check missing frames, the browser and GPU identities and the number of changed images. If a channel differs by one level, rerun the unchanged source at that time to establish repeatability. Keep both captures.
+
+The editor measurement in `scripts/measure/browser.mjs` waits for a WebGL draw with the selected preset ID in the toolbar before reading back a pixel. Each opening records `waited`, the additional frames after the first frame. A missing selection or draw fails the run. Compare new and old versions with the same measurement code, especially when loading a runtime for the first time. The quick list starts fetching a pack when a search has a single result. The preview still waits for the input to settle.
+
+For changes to blending, fragment rejection or ray marching, also compare isolated RGBA8 and floating-point targets over dark and bright backgrounds. Include grazing camera angles and views from inside the volume. A matched final color can still hide a difference in depth or HDR values that affects a later pass.
+
 ## Interpret the heatmap
 
 The diagnostic replay captures the active director camera before it is restored. It renders to a single-sample RGBA8 target. Non-effect meshes still contribute depth. VFX materials retain their own vertex animation, culling, depth testing and shader discards. An additive output counts each surviving write. Green-channel counts identify transparent materials. This replay runs outside the timing interval.

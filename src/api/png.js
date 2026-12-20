@@ -6,22 +6,30 @@ const paeth=(a,b,c)=>{
   const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c)
   return pa<=pb&&pa<=pc?a:pb<=pc?b:c
 }
+const cost=delta=>Math.abs((delta<<24)>>24)
 function filtered(data,width,height){
-  const stride=width*4,out=new Uint8Array((stride+1)*height),line=new Uint8Array(stride)
+  const stride=width*4,out=new Uint8Array((stride+1)*height)
   for(let y=0;y<height;y++){
-    const row=y*stride,prev=row-stride
-    let best=-1,score=Infinity
-    for(let f=0;f<5;f++){
-      let sum=0
-      for(let i=0;i<stride;i++){
-        const x=data[row+i],a=i>=4?data[row+i-4]:0,b=y?data[prev+i]:0,c=y&&i>=4?data[prev+i-4]:0
-        const v=(x-(f===0?0:f===1?a:f===2?b:f===3?(a+b)>>1:paeth(a,b,c)))&255
-        line[i]=v;sum+=v<128?v:256-v
-        if(sum>=score)break
-      }
-      if(sum<score){score=sum;best=f;out.set(line,y*(stride+1)+1)}
+    const row=y*stride,prev=row-stride,offset=row+y
+    let none=0,sub=0,up=0,avg=0,predict=0
+    // Score all filters on the same row reads. Keep the first minimum,
+    // including the all-zero case, to reproduce the original PNG bytes.
+    for(let i=0;i<stride;i++){
+      const x=data[row+i],a=i>=4?data[row+i-4]:0,b=y?data[prev+i]:0,c=y&&i>=4?data[prev+i-4]:0
+      none+=cost(x)
+      sub+=cost(x-a)
+      up+=cost(x-b)
+      avg+=cost(x-((a+b)>>1))
+      predict+=cost(x-paeth(a,b,c))
     }
-    out[y*(stride+1)]=best
+    const score=Math.min(none,sub,up,avg,predict)
+    const best=score===none?0:score===sub?1:score===up?2:score===avg?3:4
+    out[offset]=best
+    if(score===0)continue
+    for(let i=0;i<stride;i++){
+      const x=data[row+i],a=i>=4?data[row+i-4]:0,b=y?data[prev+i]:0
+      out[offset+1+i]=x-(best===0?0:best===1?a:best===2?b:best===3?(a+b)>>1:paeth(a,b,y&&i>=4?data[prev+i-4]:0))
+    }
   }
   return out
 }
@@ -63,13 +71,22 @@ export async function decodePng(bytes){
   }
   const stream=new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))
   const raw=new Uint8Array(await new Response(stream).arrayBuffer())
-  const stride=width*4,data=new Uint8Array(stride*height)
+  return {width,height,data:unfilterRGBA(raw,width,height)}
+}
+
+// Both the browser decoder and the synchronous pixel harness read RGBA8 rows.
+export function unfilterRGBA(raw,width,height){
+  const stride=width*4
+  if(!width||!height||raw.length!==(stride+1)*height)throw Error('Incomplete PNG rows')
+  const data=new Uint8Array(stride*height)
   for(let y=0;y<height;y++){
     const f=raw[y*(stride+1)],row=y*stride,src=y*(stride+1)+1
+    if(f===0){data.set(raw.subarray(src,src+stride),row);continue}
+    if(f>4)throw Error('Invalid PNG row filter')
     for(let i=0;i<stride;i++){
       const a=i>=4?data[row+i-4]:0,b=y?data[row-stride+i]:0,c=y&&i>=4?data[row-stride+i-4]:0
-      data[row+i]=(raw[src+i]+(f===0?0:f===1?a:f===2?b:f===3?(a+b)>>1:paeth(a,b,c)))&255
+      data[row+i]=(raw[src+i]+(f===1?a:f===2?b:f===3?(a+b)>>1:paeth(a,b,c)))&255
     }
   }
-  return {width,height,data}
+  return data
 }

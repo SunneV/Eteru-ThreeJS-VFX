@@ -123,30 +123,52 @@ async function start(){
   get('editor').href='../?fx='+entry.id+'&view=cinema&repeat=1'
   document.title=entry.title+' / '+entry.name+' · Volume Atlas'
 
-  const [source,local]=await Promise.all([createSource(get('source'),entry),createLocal(get('local'),entry)])
-  const left=controls('source',entry.parameters,entry.defaults,source)
-  const right=controls('local',localParams,null,local)
-  const play=get('play'),restart=get('restart')
-  let running=true,previous=performance.now()
-  play.disabled=restart.disabled=false
-  play.onclick=()=>{
-    running=!running
-    play.textContent=running?'Pause':'Play'
-    previous=performance.now()
+  let source,local,animation,closed=false
+  const events=new AbortController()
+  function dispose(){
+    if(closed)return
+    closed=true
+    events.abort()
+    cancelAnimationFrame(animation)
+    select.onchange=null
+    for(const key of ['play','restart','localReset','sourceReset'])get(key).onclick=null
+    get('localFields').replaceChildren()
+    get('sourceFields').replaceChildren()
+    try{source?.dispose()}finally{local?.dispose()}
   }
-  restart.onclick=()=>{
-    source.reset()
-    local.reset()
-    previous=performance.now()
+  window.addEventListener('pagehide',event=>{if(!event.persisted)dispose()},{signal:events.signal})
+  try{
+    local=createLocal(get('local'),entry)
+    source=await createSource(get('source'),entry)
+    if(closed){source.dispose();return}
+    run()
+  }catch(error){dispose();throw error}
+
+  function run(){
+    const left=controls('source',entry.parameters,entry.defaults,source)
+    const right=controls('local',localParams,null,local)
+    const play=get('play'),restart=get('restart')
+    let running=true,previous=performance.now()
+    play.disabled=restart.disabled=false
+    play.onclick=()=>{
+      running=!running
+      play.textContent=running?'Pause':'Play'
+      previous=performance.now()
+    }
+    restart.onclick=()=>{
+      source.reset()
+      local.reset()
+      previous=performance.now()
+    }
+    get('status').textContent=''
+    function frame(now){
+      const dt=running?Math.max(0,Math.min(.05,(now-previous)/1000)):0
+      previous=now
+      try{left(dt);right(dt)}catch(error){dispose();report(error);return}
+      animation=requestAnimationFrame(frame)
+    }
+    animation=requestAnimationFrame(frame)
   }
-  get('status').textContent=''
-  function frame(now){
-    const dt=running?Math.max(0,Math.min(.05,(now-previous)/1000)):0
-    previous=now
-    try{left(dt);right(dt)}catch(error){report(error);return}
-    requestAnimationFrame(frame)
-  }
-  requestAnimationFrame(frame)
 }
 
 function report(error){

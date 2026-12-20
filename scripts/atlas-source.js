@@ -24,8 +24,9 @@ export async function createSource(canvas,entry){
   camera.position.set(radius*Math.sin(yaw)*Math.cos(angle),height+radius*Math.sin(angle),z+radius*Math.cos(yaw)*Math.cos(angle))
   controls.update()
   controls.saveState()
-  let manual=false
-  controls.addEventListener('start',()=>{manual=true})
+  let manual=false,disposed=false
+  const startOrbit=()=>{manual=true}
+  controls.addEventListener('start',startOrbit)
   function followSword(t){
     const ease=(a,b)=>{
       const u=Math.min(1,Math.max(0,(t-a)/(b-a)))
@@ -50,16 +51,24 @@ export async function createSource(canvas,entry){
   let effect,composer,elapsed=0
   const values={...entry.defaults}
   function resize(){
+    if(disposed)return
     const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight)
     renderer.setSize(w,h,false)
     camera.aspect=w/h
     camera.updateProjectionMatrix()
     composer?.setSize(w,h)
   }
+  function releaseEffect(){
+    const previous=effect,chain=composer
+    composer=effect=null
+    // The effect is also a pass in the impact composer, but is owned here.
+    for(const pass of chain?.passes??[])if(pass!==previous)pass.dispose?.()
+    chain?.dispose()
+    previous?.group?.removeFromParent()
+    previous?.dispose?.()
+  }
   function load(){
-    composer?.dispose()
-    effect?.group?.removeFromParent()
-    effect?.dispose()
+    releaseEffect()
     effect=create(values)
     elapsed=0
     if(slug==='impact-frame'){
@@ -84,20 +93,41 @@ export async function createSource(canvas,entry){
     }
     resize()
   }
-  load()
-  new ResizeObserver(resize).observe(canvas)
+  const observer=new ResizeObserver(resize)
+  function dispose(){
+    if(disposed)return
+    disposed=true
+    observer.disconnect()
+    controls.removeEventListener('start',startOrbit)
+    controls.dispose()
+    try{releaseEffect()}finally{
+      grid.dispose()
+      actor.geometry.dispose()
+      sword.geometry.dispose()
+      actor.material.dispose()
+      scene.clear()
+      renderer.dispose()
+    }
+  }
+  try{
+    load()
+    observer.observe(canvas)
+  }catch(error){dispose();throw error}
   function restart(){
     if(slug==='impact-frame'||!effect.reset||category==='projectile')load()
     else{effect.reset();elapsed=0}
   }
   return {
-    reset(){manual=false;controls.reset();restart()},
+    dispose,
+    reset(){if(!disposed){manual=false;controls.reset();restart()}},
     set(changes){
+      if(disposed)return
       Object.assign(values,changes)
       if(effect.setOptions)effect.setOptions(changes)
       else load()
     },
     tick(dt){
+      if(disposed)return
       if(dt>0&&((effect.finished&&slug!=='impact-frame-2')||elapsed>=duration))restart()
       const before=elapsed
       elapsed+=dt*(values.speed??1)

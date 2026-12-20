@@ -58,12 +58,13 @@ async function measure(){
     for(let i=0;i<4;i++)this.vertex(at,Y,i%2*2-1,i<2?-1:1,tone,gain,style,r)
   }
   const base=defaultState(4824)
-  const layers=[]
+  const layers=[],meshes=[]
   for(let i=0;i<10;i++)for(let j=0;j<6;j++){
     const s=defaultState([4817,4818,4820,4823,4824,4819][j])
     const fx=createVFX({...s,seed:174+i*6+j,lod:1,scale:.66})
     fx.group.position.set(((i%5)-2)*5.6,(j%3)*.07,i<5?2:-2)
     scene.add(fx.group)
+    fx.group.traverse(o=>{if(o.isMesh)meshes.push(o)})
     layers.push({fx,phase:[.32,.48,.44,.44,.3,.43][j]+.012*(i%3)})
   }
   const block=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
@@ -71,8 +72,8 @@ async function measure(){
     Batch.prototype.flare=optimized?full:square
     for(const {fx,phase} of layers){
       fx.update(0);fx.update(phase*3)
-      fx.group.traverse(o=>{if(o.isMesh)o.frustumCulled=optimized})
     }
+    for(const mesh of meshes)mesh.frustumCulled=optimized
     const before=performance.now()
     renderer.info.reset()
     film.draw(scene,camera,1,base)
@@ -87,7 +88,8 @@ async function measure(){
   run(true);const current=read()
   let changed=0
   for(let i=0;i<current.length;i+=4){
-    if([0,1,2].some(k=>Math.abs(current[i+k]-previous[i+k])>4))changed++
+    if(Math.abs(current[i]-previous[i])>4||Math.abs(current[i+1]-previous[i+1])>4||
+      Math.abs(current[i+2]-previous[i+2])>4)changed++
   }
   const picture=renderer.domElement.toDataURL()
   const summarize=rows=>({frames:rows.length,calls:rows[0].calls,triangles:rows[0].triangles,
@@ -95,6 +97,7 @@ async function measure(){
   for(const {fx} of layers)fx.dispose()
   film.dispose()
   const err=gl.getError()
+  renderer.dispose()
   if(err)throw Error('WebGL '+err)
   return {gpu,depth,reference:summarize(results[0]),optimized:summarize(results[1]),changed,picture}
 }

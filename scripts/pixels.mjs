@@ -1,10 +1,10 @@
 // Pixel harness: renders a fixed sample of presets in headless Edge/Chrome
 // through tests/pixels.html (the editor stage and film pass, fixed camera).
 //   node scripts/pixels.mjs --baseline <dir> [--sample <dir>] [--view cinema] [--ids 1,2]
-//   node scripts/pixels.mjs --compare <baseDir> <newDir> [--out <dir>]
+//   node scripts/pixels.mjs --compare <baseDir> <newDir> [--out <dir>] [--exact]
 // --baseline writes <name>.png per shot and index.json. --sample reuses the
 // shot list of another run. --compare writes compare.json and
-// contact-sheet.png (worst shots: reference | new | difference x4).
+// contact-sheet.png for differing shots. --exact checks all RGBA channels.
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {performance} from 'node:perf_hooks'
@@ -51,9 +51,11 @@ async function baseline(dir){
     const ids=(await sampleIds()).filter(x=>!only||only.includes(x.id))
     shots=ids.flatMap(({id,kind})=>sampleLooks.flatMap(look=>sampleTimes.map(time=>({id,kind,look,time}))))
   }
+  if(!shots.length)throw Error('No matching shots in the pixel sample')
   const server=await serve()
-  const browser=await launch({profile:path.join(dir,'.browser')})
+  let browser
   try{
+    browser=await launch({profile:path.join(dir,'.browser')})
     const page=await browser.page()
     await page.goto(server.origin+'/tests/pixels.html')
     for(let i=0;i<200&&!await page.evaluate('!!window.pixels?.ready');i++)await new Promise(r=>setTimeout(r,50))
@@ -73,26 +75,33 @@ async function baseline(dir){
     await writeFile(path.join(dir,'index.json'),JSON.stringify(index,null,1)+'\n')
     console.log('\r'+shots.length+' shots in '+index.seconds+' s → '+dir)
   }finally{
-    await browser.close();server.close()
+    try{await browser?.close()}finally{server.close()}
   }
 }
 
 function difference(a,b){
+  if(a.width!==b.width||a.height!==b.height)throw Error('Mismatched pixel dimensions')
   let sum=0,max=0,over=0
+  let changedPixels=0,changedChannels=0,maxAlpha=0
   const n=a.width*a.height
+  if(Buffer.compare(a.rgba,b.rgba)===0)return {mean:0,max,share8:0,changedPixels,changedChannels,maxAlpha}
   for(let p=0;p<n;p++){
     let worst=0
     for(let c=0;c<3;c++){
       const d=Math.abs(a.rgba[p*4+c]-b.rgba[p*4+c])
+      if(d)changedChannels++
       sum+=d;if(d>worst)worst=d
     }
+    const alpha=Math.abs(a.rgba[p*4+3]-b.rgba[p*4+3])
+    if(alpha){changedChannels++;maxAlpha=Math.max(maxAlpha,alpha)}
+    if(worst||alpha)changedPixels++
     if(worst>max)max=worst
     if(worst>8)over++
   }
-  return {mean:sum/(n*3),max,share8:over/n}
+  return {mean:sum/(n*3),max,share8:over/n,changedPixels,changedChannels,maxAlpha}
 }
 function sheet(rows){
-  const w=192,h=128,gap=2,cols=3
+  const {width:w,height:h}=rows[0].a,gap=2,cols=3
   const W=cols*w+(cols+1)*gap,H=rows.length*(h+gap)+gap
   const out=new Uint8Array(W*H*4).fill(255)
   const blit=(img,x0,y0,f=v=>v)=>{
@@ -104,41 +113,77 @@ function sheet(rows){
     blit(a.rgba,gap,y);blit(b.rgba,2*gap+w,y)
     // Dimmed reference with changed pixels in red, brighter for larger changes.
     blit(a.rgba,3*gap+2*w,y,(v,p,c)=>{
-      const d=Math.max(...[0,1,2].map(k=>Math.abs(a.rgba[p*4+k]-b.rgba[p*4+k])))
+      const d=Math.max(...[0,1,2,3].map(k=>Math.abs(a.rgba[p*4+k]-b.rgba[p*4+k])))
       return d?[Math.min(255,96+8*d),0,Math.min(255,2*d)][c]:v>>2
     })
   })
   return encodePNG(W,H,out)
 }
-async function compare(baseDir,newDir){
+function byShot(index){
+  const shots=new Map()
+  for(const shot of index.shots){
+    const name=shotName(shot)
+    if(shots.has(name))throw Error('Duplicate pixel sample '+name)
+    if(shot.file!==name+'.png'||/[\\/:]/.test(shot.file))throw Error('Invalid pixel filename '+shot.file)
+    shots.set(name,shot)
+  }
+  if(!shots.size)throw Error('Empty pixel sample')
+  return shots
+}
+
+export async function compareShots(baseDir,newDir,out,{exact=false}={}){
   const [base,next]=await Promise.all([baseDir,newDir].map(async d=>JSON.parse(await readFile(path.join(d,'index.json'),'utf8'))))
-  const found=new Map(next.shots.map(s=>[shotName(s),s]))
+  const expected=byShot(base),found=byShot(next)
+  const unexpected=[...found.keys()].filter(name=>!expected.has(name))
+  const pair=name=>Promise.all([baseDir,newDir].map(async dir=>decodePNG(await readFile(path.join(dir,name+'.png')))))
   const rows=[],missing=[]
-  for(const s of base.shots){
-    const t=found.get(shotName(s))
-    if(!t){missing.push(shotName(s));continue}
-    const [a,b]=await Promise.all([path.join(baseDir,s.file),path.join(newDir,t.file)].map(async f=>decodePNG(await readFile(f))))
-    rows.push({name:shotName(s),id:s.id,kind:s.kind,look:s.look,time:s.time,...difference(a,b),a,b})
+  for(const [name,s] of expected){
+    if(!found.has(name)){missing.push(name);continue}
+    const [a,b]=await pair(name)
+    for(const {size} of [base,next]){
+      if(size&&(a.width!==size[0]||a.height!==size[1]))throw Error('Image size differs from index for '+name)
+    }
+    rows.push({name,id:s.id,kind:s.kind,look:s.look,time:s.time,...difference(a,b)})
   }
   rows.sort((x,y)=>y.mean-x.mean||y.share8-x.share8)
   const worst=k=>rows.reduce((m,r)=>Math.max(m,r[k]),0)
   const failing=rows.filter(r=>r.mean>limits.mean||r.share8>limits.share8||r.max>limits.max)
   const summary={shots:rows.length,missing:missing.length,changed:rows.filter(r=>r.max>0).length,
-    worstMean:+worst('mean').toFixed(4),worstShare8:+worst('share8').toFixed(5),worstMax:worst('max'),
+    worstMean:+worst('mean').toFixed(8),worstShare8:+worst('share8').toFixed(8),worstMax:worst('max'),
     limits,failing:failing.length,pass:!failing.length&&!missing.length,
     gpu:[base.gpu?.renderer,next.gpu?.renderer],sameGpu:base.gpu?.renderer===next.gpu?.renderer,
     browser:[base.browser,next.browser],sameBrowser:base.browser===next.browser}
-  const out=option('--out')||newDir
+  summary.changedRGBA=rows.filter(r=>r.changedPixels).length
+  summary.changedPixels=rows.reduce((n,r)=>n+r.changedPixels,0)
+  summary.changedChannels=rows.reduce((n,r)=>n+r.changedChannels,0)
+  summary.maxAlpha=worst('maxAlpha')
+  summary.unexpected=unexpected.length
+  summary.renderErrors=(base.errors?.length||0)+(next.errors?.length||0)
+  summary.sameView=base.view===next.view
+  summary.exactMatch=summary.pass&&!summary.changedRGBA&&!summary.unexpected&&!summary.renderErrors&&
+    summary.sameGpu&&!!base.gpu?.renderer&&summary.sameBrowser&&!!base.browser&&summary.sameView&&!!base.view
+  summary.exactRequired=exact
+  if(exact)summary.pass=summary.exactMatch
   await mkdir(out,{recursive:true})
-  await writeFile(path.join(out,'compare.json'),JSON.stringify({base:baseDir,next:newDir,summary,missing,
-    shots:rows.map(({a,b,...r})=>({...r,mean:+r.mean.toFixed(4),share8:+r.share8.toFixed(5)}))},null,1)+'\n')
-  const top=rows.filter(r=>r.max>0).slice(0,16)
+  await writeFile(path.join(out,'compare.json'),JSON.stringify({base:baseDir,next:newDir,summary,missing,unexpected,
+    shots:rows.map(r=>({...r,mean:+r.mean.toFixed(8),share8:+r.share8.toFixed(8)}))},null,1)+'\n')
+  // Retain only measurements during the sweep. Reload up to 16 thumbnails.
+  const top=[]
+  for(const row of rows.filter(r=>r.changedPixels).slice(0,16)){
+    const [a,b]=await pair(row.name)
+    top.push({...row,a,b})
+  }
   if(top.length)await writeFile(path.join(out,'contact-sheet.png'),sheet(top))
+  return {summary,top}
+}
+
+async function compare(baseDir,newDir){
+  const out=option('--out')||newDir
+  const {summary,top}=await compareShots(baseDir,newDir,out,{exact:args.includes('--exact')})
   console.log(JSON.stringify(summary))
-  for(const r of top.slice(0,12))console.log('  '+r.name+' '+r.kind+' mean '+r.mean.toFixed(3)+' max '+r.max+' >8: '+(100*r.share8).toFixed(2)+'%')
+  for(const r of top.slice(0,12))console.log('  '+r.name+' '+r.kind+' pixels '+r.changedPixels+' max RGB '+r.max+' alpha '+r.maxAlpha)
   if(!summary.sameGpu||!summary.sameBrowser)console.log('Warning: the runs used different GPUs or browser versions; differences are not comparable.')
-  // Two runs of one tree are bit-identical here, so a pure refactor shows 0.
-  console.log(summary.changed+' of '+summary.shots+' shots differ at all; '+summary.failing+' exceed the limits')
+  console.log(summary.changedRGBA+' of '+summary.shots+' shots differ in RGBA, '+summary.failing+' exceed the RGB limits')
   console.log('pixels:compare '+(summary.pass?'passed':'FAILED')+' → '+path.join(out,'compare.json'))
   process.exitCode=summary.pass?0:1
 }

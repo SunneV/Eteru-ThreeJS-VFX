@@ -1,5 +1,6 @@
 // Minimal 8-bit RGBA PNG writer and reader for the pixel harness.
 import {crc32,deflateSync,inflateSync} from 'node:zlib'
+import {unfilterRGBA} from '../src/api/png.js'
 
 function chunk(type,data){
   const out=Buffer.alloc(12+data.length)
@@ -18,27 +19,25 @@ export function encodePNG(width,height,rgba){
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))])
 }
 export function decodePNG(file){
+  if(file.length<33||file.toString('hex',0,8)!=='89504e470d0a1a0a')throw Error('Invalid PNG header')
   let width=0,height=0,offset=8
   const parts=[]
+  let end=false
   while(offset<file.length){
     const length=file.readUInt32BE(offset),type=file.toString('latin1',offset+4,offset+8)
+    if(offset+length+12>file.length||crc32(file.subarray(offset+4,offset+8+length))!==file.readUInt32BE(offset+8+length))
+      throw Error('Invalid PNG chunk '+type)
     const data=file.subarray(offset+8,offset+8+length)
     if(type==='IHDR'){
       width=data.readUInt32BE(0);height=data.readUInt32BE(4)
-      if(data[8]!==8||data[9]!==6||data[12])throw Error('Only 8-bit RGBA PNG without interlace')
+      if(length!==13||data[8]!==8||data[9]!==6||data[10]||data[11]||data[12])throw Error('Only 8-bit RGBA PNG without interlace')
     }
     if(type==='IDAT')parts.push(data)
+    if(type==='IEND'){end=true;break}
     offset+=12+length
   }
-  const raw=inflateSync(Buffer.concat(parts)),stride=width*4,out=new Uint8Array(stride*height)
-  for(let y=0;y<height;y++){
-    const filter=raw[y*(stride+1)],row=raw.subarray(y*(stride+1)+1,(y+1)*(stride+1))
-    for(let x=0;x<stride;x++){
-      const a=x>=4?out[y*stride+x-4]:0,b=y?out[(y-1)*stride+x]:0,c=x>=4&&y?out[(y-1)*stride+x-4]:0
-      const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c)
-      const pred=[0,a,b,(a+b)>>1,pa<=pb&&pa<=pc?a:pb<=pc?b:c][filter]
-      out[y*stride+x]=(row[x]+pred)&255
-    }
-  }
-  return {width,height,rgba:out}
+  if(!end||!width||!height||!parts.length)throw Error('Incomplete PNG image')
+  const stride=width*4,size=(stride+1)*height
+  const raw=inflateSync(Buffer.concat(parts),{maxOutputLength:size})
+  return {width,height,rgba:unfilterRGBA(raw,width,height)}
 }
