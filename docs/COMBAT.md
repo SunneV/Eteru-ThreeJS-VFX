@@ -4,7 +4,7 @@ Open the middle workspace card, select **Combat** on the editor toolbar, or open
 
 ## Directing an attack
 
-Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 34 variants into Blade, Magic, Ranged and Special. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
+Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 37 variants into Blade, Magic, Ranged and Special. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
 
 Choose **Special → Angelic Strike** or open [the full attack](http://127.0.0.1:8080/?combat=special&variant=angelic&power=ultimate&seed=733&impact=launch&force=154&mist=true). **Forward tilt** adjusts the wing roots by 0–60° while airborne. The same dummy and sword sockets drive takeoff, two slower strokes at the apex and the dive. A direct hit launches a vertical wave through four rings over the target. An evade or guard prevents the eruption. In Creative, use `?creative=angelic` and open **Motion** to tune the wing and mist settings.
 
@@ -18,12 +18,14 @@ Open **Fight plans** for twelve editable sequences. **The Third Cut** breaks a g
 | Sword | Chain, Rising, Dive, Thrust |
 | Blade wave | Straight, Swerve, Corkscrew with independent Crescent, Cross or Rift shape |
 | Beam | Channel, Pulse, Vortex, Sweep, Sky pillar |
-| Lightning | Arc, Chain, Sky strike, Storm cloud |
+| Lightning | Arc, Chain, Sky strike, Storm cloud, Arc Urchin, Thunder Kiln |
 | Meteor | Skyfall, Comet, Cataclysm |
-| Fireball | Straight, High arc, Spiral, Blast, Supernova |
+| Fireball | Straight, High arc, Spiral, Blast, Supernova, Glass Orchard |
 | Sky volley | Crown, Fan, Rain |
 | Bow | Hunter, High arc, Seeker |
 | Crossbow | Bolt, Rail shot, Triple |
+
+[Volume Atlas](VOLUME_ATLAS.md) adds three direct-hit responses. **Arc Urchin** forks along a hemisphere, **Thunder Kiln** lifts a flaming vortex and **Glass Orchard** grows a shattering frost crown. A dodge, block or intact ward suppresses the eruption. Their normal damage is 34, 46 and 37 per hit respectively. Personal wards can display Cipher Vault, Prism Rampart, Sunstone Parry, Pulse Mantle and Winter Buckler at the resolved contact surface.
 
 The bow releases a fletched arrow from a deforming string. The crossbow has a separate stock, limbs, string and bolt. Triple fires three bolts per attack. The **Tactical** option uses a deterministic priority rule. It commits to a breakable shield, follows a break with one hit and then favors fresh targets.
 

@@ -23,7 +23,7 @@ function makeCamera(aspect=16/9){
 }
 test('cinematic families keep their own titles, timelines and actual impact times',()=>{
   const select=group=>queryCards({...filters(),group})
-  assert.equal(select('new').length,265)
+  assert.equal(select('new').length,365)
   assert.equal(select('combined').length,92)
   assert.equal(select('collections').length,1800)
   for(const key of ['judgment','bolide','siege','conflux','fracture'])assert.equal(select(key).length,40)

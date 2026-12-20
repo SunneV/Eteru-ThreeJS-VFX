@@ -18,7 +18,7 @@ const event=(id,x,contact,defense='hit')=>({id,contact,beat:0,defense,damage:def
   end:new T.Vector3(x,1,0),origin:new T.Vector3(-4,1,0),seed:123+id})
 
 test('one shortcut to seven existing IDs and exact combat links in both qualities',()=>{
-  assert.equal(effects.length,4825)
+  assert.equal(effects.length,4925)
   const cards=queryCards({...filters(),group:'responses'})
   assert.deepEqual(cards.map(c=>c.id).sort((a,b)=>a-b),ids)
   for(const id of ids){

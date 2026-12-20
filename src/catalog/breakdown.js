@@ -1,5 +1,6 @@
 // Hierarchical breakdown of complex effects & packs into inspectable sub-components and grouped family trees.
 // Pure catalog-layer module: zero Three.js, packs, or UI imports.
+import {searchOf} from '../core/registry.js'
 import {BLOCK_BY_ID} from '../blocks/catalog.js'
 import {layerKinds,numberFields} from '../core/document/state.js'
 import {names} from '../i18n/lang.js'
@@ -360,7 +361,7 @@ export function breakdownOf(e){
   }
 
   // 2. Append Pack-specific stage anatomy OR Archetype sub-components so ANY complex effect can be inspected piece-by-piece
-  const packBuilder=PACK_STAGES[e.kind]
+  const packBuilder=searchOf(e).stages??PACK_STAGES[e.kind]
   const stageList=packBuilder?packBuilder(e):(ARCHETYPE_FALLBACK[t.archetype]||ARCHETYPE_FALLBACK['burst-explosion'])
   for(const stage of stageList){
     // Avoid duplicate mod entries if a single block already represents it directly unless distinct
@@ -465,7 +466,7 @@ function familyGroupingKey(e,singleKind){
     return g!==e.id?('grp:'+e.kind+':'+g):('sub:'+e.kind+':'+(e.influence||e.element||head))
   }
   // When browsing across multiple packs (All / New / Combined / Collections), collapse huge multi-school packs cleanly!
-  const packBuilder=PACK_STAGES[e.kind]
+  const packBuilder=searchOf(e).stages??PACK_STAGES[e.kind]
   if(packBuilder)return 'pack:'+e.kind
   return 'grp:'+e.kind+':'+groupKey(e)
 }
@@ -521,7 +522,7 @@ export function buildLibraryGraph(matching){
   }
 
   let systemRoot=null
-  if(singleKind&&PACK_STAGES[singleKind]){
+  if(singleKind&&(searchOf(matching[0]).stages||PACK_STAGES[singleKind])){
     const lead=matching[0]
     const bd=breakdownOf(lead)
     systemRoot={

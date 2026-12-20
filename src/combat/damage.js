@@ -6,8 +6,8 @@ const damage={
   wave:{direct:24,sway:21,spiral:29},
   beam:{channel:36,pulse:42,vortex:54,sweep:24,pillar:62},
   meteor:{fall:70,comet:84,cataclysm:100},
-  lightning:{arc:32,chain:28,thunder:43,cloud:38},
-  orb:{direct:22,lob:29,spiral:33,detonate:51,supernova:78},
+  lightning:{arc:32,chain:28,thunder:43,cloud:38,urchin:34,tempest:46},
+  orb:{direct:22,lob:29,spiral:33,detonate:51,supernova:78,orchard:37},
   volley:{crown:8,fan:7,rain:9},
   bow:{direct:15,lob:19,spiral:22},
   crossbow:{direct:18,pierce:32,burst:9}

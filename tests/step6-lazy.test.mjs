@@ -12,7 +12,7 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('sharded index + bucketed client query real catalog and pass 100k budgets',async()=>{
   const built=await buildCatalogIndex()
-  assert.equal(built.manifest.total,4825)
+  assert.equal(built.manifest.total,4925)
   assert.equal(built.manifest.shards.length,3)
   assert.equal(built.manifest.buckets,256)
 
@@ -30,14 +30,14 @@ test('sharded index + bucketed client query real catalog and pass 100k budgets',
   assert.ok(bench.budgets.searchOk,'searchMaxMs='+bench.searchMaxMs)
 })
 
-test('per-component threejs-module export is slim and runs in Node across 6 packs',async()=>{
+test('per-component threejs-module export is slim and runs in Node across 7 packs',async()=>{
   const full=await makeTemplate()
   const dir=path.join(root,'tmp-step6-export-test')
   await rm(dir,{recursive:true,force:true})
   await mkdir(dir,{recursive:true})
   try{
     // Export one preset from each non-classic pack in the sample.
-    const ids=[1001,2733,4401,4505,4785,4824]
+    const ids=[1001,2733,4401,4505,4785,4824,4886]
     const sizes={}
     for(const id of ids){
       const doc=await api.get(id)
@@ -57,6 +57,7 @@ test('per-component threejs-module export is slim and runs in Node across 6 pack
       let meshes=0
       fx.group.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine)meshes++;assert.ok(o.matrixWorld.elements.every(Number.isFinite))})
       assert.ok(meshes>0,'Expected rendered geometry for #'+id)
+      if(doc.render.kind==='atlas')assert.ok(fx.group.getObjectByName('Medium')?.count>0)
       fx.dispose()
     }
   }finally{

@@ -194,10 +194,10 @@ function checkSample(fx, seconds, label, checkGeometry) {
 }
 
 // Rotate styles within each pack and keep LOD low for the CPU-only test suite.
-test('all 4,825 built-in presets produce finite geometry and animation data', () => {
+test('all 4,925 built-in presets produce finite geometry and animation data', () => {
   const styles = ['cinematic', 'natural', 'stylized', 'toon', 'cartoon', 'ink']
   for (const e of effects) {
-    if (e.id > 4825) continue
+    if (e.id > 4925) continue
     const style = styles[(e.variant??e.id) % styles.length]
     const label = '#' + e.id + ' ' + e.kind + ' ' + style
     const fx = createVFX(configuration(e, {style, lod: 3}))

@@ -13,6 +13,7 @@ const schools={
   crossbow:['Ranged','Crossbows','kusza kuszy kusznik bełt bełty strzał']
 }
 const aliases={
+  orchard:'lodowy sad kryształy',urchin:'jeż iskry',tempest:'wir ognisty tornado burzowe',
   Blade:'broń biała walka wręcz',Magic:'magia czary zaklęcia mag kostur laska',Ranged:'strzelanie broń dystansowa',
   chain:'łańcuch łańcuchowa seria combo',rise:'podcięcie wznoszące',plunge:'skok nurkowanie z góry',drive:'pchnięcie sztych',
   direct:'prosty lot',sway:'skręt zakrzywiony',spiral:'spirala wirujący',channel:'ciągły',vortex:'wir',
@@ -67,6 +68,10 @@ export const combatCatalog=[
   entry('lightning-cloud','Thunderhead','A rolling storm cloud gathers above the target and drops a forked bolt.',651,'lunar',['hit','guard'],{power:'heavy',count:2}),
   entry('lightning-thunder','Thunder Court','Three bolts fall together, pinning the defenders under a canopy of sparks.',447,'light',['hit','ward','hit'],
     {power:'ultimate',motion:'teleport',impact:'recoil'}),
+  entry('lightning-urchin','Arc Urchin','A lightning dart plants a branching electric burst at the opponent’s feet.',742,'lunar',['hit'],
+    {mistDensity:42,power:'quick',camera:'cinema'}),
+  entry('lightning-tempest','Thunder Kiln','A direct arc wraps the target in a rising spiral of flame and lightning.',578,'fire',['hit'],
+    {mistDensity:52,power:'heavy',impact:'launch'}),
   entry('meteor-fall','Frozen Star','A blue meteor drops onto the defenders and slams into their shared dome.',307,'ice',['hit','hit','hit'],
     {power:'heavy',protector:2,fortitude:2}),
   entry('meteor-comet','Crimson Comet','A comet cuts diagonally across the sky and knocks two opponents away.',659,'eclipse',['hit','hit'],
@@ -83,6 +88,8 @@ export const combatCatalog=[
     {power:'heavy',motion:'dash',force:151}),
   entry('orb-supernova','Supernova','The charged sphere erupts in a towering blast and hurls its target skyward.',663,'fire',['hit'],
     {power:'ultimate',impact:'launch',force:174,camera:'cinema'}),
+  entry('orb-orchard','Glass Orchard','An icy orb raises a crown of frost that breaks into tumbling crystal shards.',352,'ice',['hit'],
+    {mistDensity:44,power:'heavy',impact:'recoil'}),
   entry('volley-crown','Moon Crown','Nine violet projectiles gather above the mage and batter a single ward.',348,'lunar',['fracture'],
     {shots:9,aim:'focus',power:'heavy'}),
   entry('volley-fan','Last Stand','A shared dome catches twelve of twenty shots before the rest break through.',702,'ice',['hit','hit','hit','hit'],

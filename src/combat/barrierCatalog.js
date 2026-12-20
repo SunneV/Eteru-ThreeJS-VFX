@@ -1,3 +1,4 @@
+import {searchOf} from '../core/registry.js'
 import {effects,keyOfId} from '../catalog/collection.js'
 import {taxonomyOf} from '../catalog/taxonomy.js'
 import {actionProfile} from '../catalog/actions.js'
@@ -26,6 +27,8 @@ function profileOf(e,source){
   return e.domeShield||e.discShield||source==='aureole'||e.aureoleWard?'glass':'hex'
 }
 function select(e){
+  const ward=searchOf(e).ward
+  if(ward)return !!ward(e)
   const key=keyOfId(e.id)
   if(direct[e.kind]||included.has(key))return true
   if(excluded.has(key))return false
@@ -35,7 +38,7 @@ function select(e){
 function entry(e){
   const source=e.kind
   const family=direct[source]??(source[0].toUpperCase()+source.slice(1))
-  const renderer=source==='bastion'?'bastion':source==='aureole'?'aureole':e.aureoleWard?'legacy':null
+  const renderer=searchOf(e).ward?.(e)?'atlas':source==='bastion'?'bastion':source==='aureole'?'aureole':e.aureoleWard?'legacy':null
   return {id:e.id,name:e.short,family,colors:e.colors.slice(),profile:profileOf(e,source),native:!!renderer,renderer}
 }
 export const barrierCatalog=effects.filter(select).map(entry).sort((a,b)=>a.family.localeCompare(b.family)||a.id-b.id)

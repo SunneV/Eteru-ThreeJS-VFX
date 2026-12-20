@@ -67,7 +67,7 @@ const packRuntimeImports={
   current:"./src/packs/current/runtime.js",breaker:"./src/packs/current/runtime.js",
   kiln:"./src/packs/kiln/runtime.js",electric:"./src/packs/electric/runtime.js",
   atelier:"./src/packs/atelier/runtime.js",
-  legends:"./src/packs/legends/runtime.js"
+  legends:"./src/packs/legends/runtime.js",atlas:"./src/packs/atlas/runtime.js"
 }
 const collectionRuntimeSpecs={
   volley:`import {volley} from './src/effects/collections/volley.js'

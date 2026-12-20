@@ -61,7 +61,7 @@ test('every published preset round-trips through an eteru-vfx/1 document',async(
     assert.ok(!keys.has(doc.key),'unique key '+doc.key)
     keys.add(doc.key)
   }
-  assert.equal(keys.size,4825)
+  assert.equal(keys.size,4925)
   // Six classic layer stacks are now self-contained surface renderers.
   assert.equal(compositions,867)
   assert.equal(effects.filter(e=>e.surfaceResponse&&e.surfaceResponse!=='shore'&&!e.mods.length).length,6)
@@ -89,7 +89,7 @@ test('references, search and schema',async()=>{
   const family=api.search('',{family:api.search('ember arrow',{kind:'volley'}).items[0].family},{limit:50})
   assert.ok(family.total>1&&family.items.every(e=>e.kind==='volley'))
 
-  assert.equal(api.schema('kinds').kinds.length,132)
+  assert.equal(api.schema('kinds').kinds.length,133)
   assert.ok(api.schema('babylon').properties.source.enum.includes('sun'))
   assert.equal(api.schema('volley').properties.count.maximum,24)
   assert.ok(api.schema('effect').required.includes('render'))

@@ -1,4 +1,5 @@
 import {BLOCK_CATALOG} from '../blocks/catalog.js'
+import {searchOf} from '../core/registry.js'
 import {byId} from '../catalog/collection.js'
 import {createBlockLayer,presetToCreativeDoc,uniqueLayerName} from '../catalog/creativeConvert.js'
 import {createComposition} from '../core/compose.js'
@@ -50,18 +51,48 @@ export function instanceOfPart(part,doc,win){
   return layer
 }
 
+// Mini recipes contain ordinary effect documents. Materialize a fresh layer
+// only when it is previewed or inserted, never while building the search list.
+export function miniComponents(){
+  const rows=[]
+  for(const preset of byId.values()){
+    const list=searchOf(preset).minis?.(preset)
+    if(!list)continue
+    for(const {key,label,params} of list){
+      const duration=+(preset.duration*(params.miniTo-params.miniFrom)).toFixed(3)
+      rows.push({id:preset.id+'.'+key,presetId:preset.id,name:label,source:preset.short,duration,
+        tags:[preset.element,preset.keywords,key].join(' '),
+        get layer(){
+          const layer=presetToCreativeDoc(preset.id).layers[0]
+          layer.as=uniqueLayerName(preset.short+' '+key,new Set())
+          const fx=layer.effect
+          fx.name=preset.short+' · '+label
+          fx.duration=duration
+          delete fx.phases
+          Object.assign(fx.render.params,params,{contacts:[]})
+          return layer
+        }})
+    }
+  }
+  return rows
+}
+
 export function partLibrary(settings){
-  let blocks,source,request=0
+  let blocks,minis,source,request=0
   const items=new Map()
   return {
     lookup:key=>items.get(key),
-    async show(grid,count,sample,id,query,esc){
+    async show(grid,count,sample,id,query,esc,mini=false){
       const tick=++request
       try{
         if(id&&source?.id!==id)source={id,rows:presetComponents(id,settings())}
-        const rows=await (id?source.rows:(blocks??=blockComponents()))
+        const rows=mini?(minis??=miniComponents()):await (id?source.rows:(blocks??=blockComponents()))
         if(tick!==request||!grid.isConnected)return
-        const hits=rows.filter(item=>(item.name+' '+item.source+' '+item.id).toLowerCase().includes(query))
+        const terms=query.split(/\s+/)
+        const hits=rows.filter(item=>{
+          const text=[item.name,item.source,item.id,item.tags].join(' ').toLowerCase()
+          return terms.every(q=>text.includes(q))
+        })
         count.textContent=hits.length+' / '+rows.length
         items.clear()
         grid.innerHTML=hits.map(part=>{

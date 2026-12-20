@@ -29,10 +29,11 @@ import kiln from './kiln/runtime.js'
 import electric from './electric/runtime.js'
 import atelier from './atelier/runtime.js'
 
+import atlas from './atlas/runtime.js'
 import legends from './legends/runtime.js'
 
 export const packRuntimes=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,electric,breaker,
-  atelier,legends
+  atelier,legends,atlas
 ]

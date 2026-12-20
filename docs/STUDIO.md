@@ -19,7 +19,8 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.
 
-* **Library → Presets** lists all 4,825 effects. **Blocks** contains 46 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
+* **Library → Minis** lists 516 reusable [Volume Atlas](VOLUME_ATLAS.md) clips. Filter by material, source name, element or phase. Drag a result to the grid or timeline. Each instance has its own palette, clock and transform.
+* **Library → Presets** lists all 4,925 effects. **Blocks** contains 46 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
 * **Parts** lists 139 elements from the blocks. Search for sparks, a beam core, foam or a portal rim. For the individual parts of any preset, use the layers icon beside its ID. Preview and drag each part independently. **B** or **K** focuses the same library even when folded.
 * **My FX → History** opens stored versions. Preview a version and restore it as the current edit. Export JSON to keep a copy outside the browser.
 * **Insert** shows the time range for a click. **Entire timeline** fills the project, **From playhead** starts at the current time and **At impact** starts at the contact marked on the camera track. Drag the clip edges to adjust its length.
@@ -77,7 +78,7 @@ The studio prepares a preview after hovering over a result or narrowing a search
 
 ### From a preset to a fight
 
-The library groups 4,825 presets into 3,297 cards across 62 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+The library groups 4,925 presets into 3,397 cards across 63 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
 
 Seven existing presets now react to the surface they hit. Open [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses), pick a card and choose **Parameters → Try in Combat**. Keep the seed fixed and change one condition at a time.
 
@@ -121,7 +122,7 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 | Parameter | Values |
 | --- | --- |
-| `fx` | Preset ID from `1` through `4825`. Include it when using the options below. |
+| `fx` | Preset ID from `1` through `4925`. Include it when using the options below. |
 | `review=legends` | Open the Arcane Forms dashboard. Optional `fx` selects one of the nine spells. |
 | `creative=4736` | Open a preset as editable parts on the studio grid. |
 | `tracks=impact` | Start a review at its key frame with the timeline open. |

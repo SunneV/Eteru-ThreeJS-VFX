@@ -947,14 +947,14 @@ export function createCreativeStudio({
     const q = shelfSearch.trim().toLowerCase()
     const count=find('.crLibraryCount')
     if(shelfMode==='mine'){savedList(grid,projects,q);return}
-    if(shelfMode==='parts'){
-      libraryParts.show(grid,count,sample,partSource,q,esc)
+    if(shelfMode==='parts'||shelfMode==='minis'){
+      libraryParts.show(grid,count,sample,partSource,q,esc,shelfMode==='minis')
       return
     }
     if(shelfMode==='presets'){
       const filter=q.replace(/^#/,'')
       const rows=Array.from(byId.values()).filter(e=>!filter||String(e.id)===filter||
-        (e.short+' '+e.element+' '+e.kind).toLowerCase().includes(filter))
+        (e.short+' '+e.element+' '+e.kind+' '+(e.keywords??'')).toLowerCase().includes(filter))
       if(!filter)rows.reverse()
       count.textContent=rows.length+' / '+byId.size
       presetList(grid,rows,sample)
@@ -1010,11 +1010,11 @@ export function createCreativeStudio({
         <button type="button" class="flat" data-cr="shelf" aria-expanded="true" aria-label="Fold library" title="Fold library">▴</button>
       </header>
       <div class="crShelfModes">
-        ${[['presets','Presets'],['blocks','Blocks'],['parts','Parts'],['mine','My FX']].map(([k,label])=>`<button data-cr="shelfMode:${k}" aria-pressed="${shelfMode===k}">${label}</button>`).join('')}
+        ${[['presets','Presets'],['blocks','Blocks'],['parts','Parts'],['minis','Minis'],['mine','My FX']].map(([k,label])=>`<button data-cr="shelfMode:${k}" aria-pressed="${shelfMode===k}">${label}</button>`).join('')}
       </div>
       <div class="crShelfBar">
         ${shelfMode==='parts'&&partSource?`<button class="crPartSource" data-cr="shelfMode:parts" title="Return to basic parts">← #${partSource} · ${esc(byId.get(partSource).short)}</button>`:''}
-        <input id="crShelfQuery" class="inp" type="search" aria-label="Filter library" placeholder="${shelfMode==='blocks'?'Find a block':shelfMode==='parts'?'Find a part or source':shelfMode==='mine'?'Find a project':'Find a preset or #ID'}" value="${esc(shelfSearch)}">
+        <input id="crShelfQuery" class="inp" type="search" aria-label="Filter library" placeholder="${shelfMode==='blocks'?'Find a block':shelfMode==='minis'?'Find a mini by effect or material':shelfMode==='parts'?'Find a part or source':shelfMode==='mine'?'Find a project':'Find a preset or #ID'}" value="${esc(shelfSearch)}">
         ${shelfMode==='blocks'?`<select aria-label="Block category" id="crGroup">${cats.map(c=>`<option value="${c.key}" ${shelfCategory===c.key?'selected':''}>${esc(c.label)}</option>`).join('')}</select>`:''}
       </div>
       ${shelfMode==='mine'?`<label class="crProjectName">Project name<input maxlength="120" data-cr-field="docName" value="${esc(rawDoc()?.name)}"></label>`:

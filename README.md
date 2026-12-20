@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>4,825 presets</strong> · 46 blocks · 139 parts · 34 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>4,925 presets</strong> · 516 minis · 46 blocks · 139 block parts · 37 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -44,6 +44,8 @@
 [More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
 
 ## What's new
+
+**[Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 516 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
 
 | Feature | v2026.12.9 | v2026.12.10 · v2026.12.11 | Change |
 | :--- | ---: | ---: | ---: |
@@ -93,9 +95,9 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 
 | Workspace | Features |
 | --- | --- |
-| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic) | 46 blocks, 139 parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx) | 4,825 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
-| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) | 34 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
+| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic) | 516 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx) | 4,925 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) | 37 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes) | Two choreographed duels, shot selection and timeline scrubbing |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal |
 
@@ -105,6 +107,7 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 
 | Source | Contribution |
 | --- | --- |
+| [00GameDevs by @00vchannel](https://00gamedevs.com/en/) | Visual inspiration for 99 original Eteru interpretations in [Volume Atlas](docs/VOLUME_ATLAS.md) |
 | [Shio VFX Lab by NourMtir0722](https://github.com/NourMtir0722/shio-vfx-lab/tree/6d145119fc4d87a97f531a712bac0d7eebbe893f) | Inspiration for nine [Arcane Forms](docs/STUDIO.md#arcane-forms) |
 | [TsubuNova by HarukiExplorer](https://github.com/HarukiExplorer/tsubunova) | Inspiration for six prismatic blocks |
 | [Nightglass Kestrel by Kevin Ngo](https://github.com/kevintngo/nightglass-kestrel/tree/ef3206a4ddedcd1707c52556d246a53dffc05e6f) | Pose curves and weapon motion reference |

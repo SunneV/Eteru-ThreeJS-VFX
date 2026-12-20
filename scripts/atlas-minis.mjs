@@ -1,0 +1,128 @@
+// Rebuild the lightweight Creative shelf after changing an Atlas painter.
+// Inspect the actual geometry, including the timing of short-lived channels.
+// No GPU or reference site is needed.
+import {createHash} from 'node:crypto'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {atlas} from '../src/packs/atlas/pack.js'
+import {painters} from '../src/packs/atlas/runtime.js'
+import {labels,media} from '../src/packs/atlas/mini.js'
+import {lcg} from '../src/core/rng.js'
+
+const out=new URL('../src/packs/atlas/windows.js',import.meta.url)
+const random=Float32Array.from({length:4096},lcg(733))
+const seen=new Set(),used=[]
+const steps=100
+
+// Keep tiny background props, near-black cutouts and the sword grip
+// inside their parent compositions. Share projectile shatter components.
+function standalone(s,key,phase){
+  if(s.paint==='wake'&&key==='box'||s.paint==='sword'&&key==='box')return false
+  if(s.paint==='chains'&&phase==='release'&&['orb','shell'].includes(key))return false
+  if(s.paint==='orrery'&&phase==='release'&&key==='ring')return false
+  if(s.tone==='ink'&&['mist','orb','box'].includes(key))return false
+  if(s.type==='projectile'&&phase==='release'){
+    if(key==='shell')return s.paint==='comet'
+    if(key==='mist')return ['comet','splinter','pike'].includes(s.paint)
+    if(key==='rock'||key==='flame')return false
+    if(key==='crystal')return ['splinter','cipher'].includes(s.paint)
+    if(key==='line'&&['splinter','wheel','glaive','drill','pike'].includes(s.paint))return false
+  }
+  return true
+}
+
+function similarMotion(a,b){
+  if(a.length!==b.length)return false
+  let delta=0,weight=0
+  for(let i=0;i<a.length;i++){
+    delta+=Math.abs(a[i]-b[i])
+    weight+=Math.abs(a[i])+Math.abs(b[i])
+  }
+  return delta<weight*.023
+}
+const motions=new Map()
+function sample(study){
+  const frames=[]
+  let frame
+  function add(key,alpha,weight,...shape){
+    if(alpha<=.005||weight<1e-8)return
+    const bucket=frame[key]??={weight:0,forms:[]}
+    bucket.weight+=weight*alpha
+    bucket.forms.push(...shape.map(n=>Math.round(n*100)))
+  }
+  const probe={wx:0,wz:0,hue:x=>x,count:n=>n,rand:i=>random[i&4095],
+    fog(x,y,z,w,h,d,c,a=1,m=0,rx=0,ry=0,rz=0){
+      add(media[m],a,Math.abs(w*h+h*d+w*d),x,y,z,w,h,d,rx,ry,rz)
+    },
+    gem(x,y,z,w,h,d,c,a=1,rx=0,ry=0,rz=0,key='crystal'){
+      add(key,a,Math.abs(w*h+h*d+w*d),x,y,z,w,h,d,rx,ry,rz)
+    },
+    line(x,y,z,X,Y,Z,r,c,a=1){
+      add('line',a,r*Math.hypot(X-x,Y-y,Z-z),x,y,z,X,Y,Z,r)
+    },
+    ring(x,y,z,r,w,c,a=1,rx=0,ry=0,rz=0,start=0,span=2*Math.PI){
+      add('ring',a,w*r*span,x,y,z,r,w,rx,ry,rz,start,span)
+    }
+  }
+  for(let i=0;i<steps;i++){
+    frame={}
+    painters[study.family][study.paint](probe,(i+.5)/steps,study)
+    frames.push(frame)
+  }
+  return frames
+}
+
+function channels(study){
+  const frames=sample(study),parts=[]
+  const keys=new Set(frames.flatMap(f=>Object.keys(f)))
+  used.push([...keys].filter(k=>!media.includes(k)).join(' '))
+  if(keys.size===1)return parts
+  const split=study.hit&&study.hit>.24?Math.round(study.hit*steps):0
+  for(const key of Object.keys(labels)){
+    const windows=split?[[0,split],[split,steps]]:[[0,steps]]
+    for(const [from,to] of windows){
+      const phase=split?(from?'release':'windup'):'full'
+      if(!standalone(study,key,phase))continue
+      const samples=frames.slice(from,to).map(f=>f[key])
+      const peak=Math.max(...samples.map(s=>s?.weight??0))
+      if(peak<.012)continue
+      const active=s=>s?.weight>peak*.035
+      const start=from+samples.findIndex(active),end=from+1+samples.findLastIndex(active)
+      if(end-start<8||samples.filter(active).length<(end-start)*.78)continue
+      // Ignore tint, source ID and absolute clip length. Keep one copy of
+      // shared motifs that follow the same normalized trajectory.
+      const hash=createHash('sha256').update(key),motion=[]
+      for(let i=0;i<9;i++){
+        const f=frames[start+Math.floor((i+.5)/9*(end-start))][key]
+        const points=f?.forms??[]
+        hash.update(JSON.stringify(points))
+        // Include aggregate position, spread and count at each sampled phase.
+        motion.push(points.length)
+        for(let axis=0;axis<6;axis++){
+          let first=0,second=0
+          const stride=key==='line'?7:key==='ring'?10:9
+          for(let k=axis;k<points.length;k+=stride){
+            first+=points[k]
+            second+=points[k]*points[k]
+          }
+          motion.push(first,Math.sqrt(second))
+        }
+      }
+      const code=hash.digest('hex')
+      if(seen.has(code))continue
+      seen.add(code)
+      if(!motions.has(key))motions.set(key,[])
+      const siblings=motions.get(key)
+      if(siblings.some(other=>similarMotion(other,motion)))continue
+      siblings.push(motion)
+      parts.push([key,start,end,phase])
+    }
+  }
+  return parts
+}
+
+const entries=atlas.map(s=>[s.id,channels(s)])
+const text='// Generated by node scripts/atlas-minis.mjs --write. Windows are percentages.\n'+
+  'export const shapes='+JSON.stringify(used)+'\nexport const windows={\n'+entries.map(([id,list])=>'  '+id+':'+JSON.stringify(list)).join(',\n')+'\n}\n'
+if(process.argv.includes('--write'))writeFileSync(out,text)
+else if(readFileSync(out,'utf8').replaceAll('\r','')!==text)throw Error('Stale mini presets')
+console.log(entries.reduce((sum,[,list])=>sum+list.length,0),'mini presets')

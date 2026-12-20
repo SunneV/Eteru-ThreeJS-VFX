@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {atlasWard} from './atlas.js'
 import {byId} from '../catalog/collection.js'
 import {disposeTree} from '../engine/engine.js'
 import {fxMaterial} from '../core/material.js'
@@ -17,6 +18,7 @@ const contacts=[
 // projectiles and breaks belong to the standalone catalogue presentation.
 function surface(root,entry){
   const recipe={...byId.get(entry.id),lod:2,density:.12,shieldMode:'powered',damage:0}
+  if(entry.renderer==='atlas')return atlasWard(root,recipe)
   if(entry.renderer==='bastion'){
     const tick=bastion(root,recipe)
     const panel=root.children.find(n=>n.userData.pickShield)

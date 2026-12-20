@@ -1,0 +1,22 @@
+export const studies=[
+  {id:4885,title:'Furnace Twister',tone:'fire',type:'fire',paint:'funnel',burn:true,parts:'vortex smoke sparks',source:'Flame-Swept Vortex',
+    note:'Braided flames climb out of a dark smoke skirt and shed incandescent fragments.'},
+  {id:4886,title:'Thunder Kiln',tone:'fire',type:'lightning',paint:'funnel',burn:true,storm:true,parts:'vortex lightning smoke wave',source:'Lightning Fire Tornado',
+    note:'A broad fire spiral drives a pressure ring as cold lightning jumps from crown to ground.'},
+  {id:4887,title:'Cipher Cyclone',tone:'arcane',type:'seal',paint:'funnel',runes:true,parts:'vortex runes trail',source:'Runic Ring Vortex',
+    note:'Broken hoops with orbiting diamond glyphs trace the expanding wall of a violet funnel.'},
+  {id:4888,title:'Kiln Stack',tone:'ash',type:'smoke',paint:'plume',parts:'smoke trail',source:'Billowing Smoke Column',
+    note:'Successive smoke lobes drift downwind and expand into a dark, billowing crown.'},
+  {id:4889,title:'Valley Blanket',tone:'wind',type:'smoke',paint:'bank',parts:'smoke wave',source:'Ground-Hugging Mist',
+    note:'Flattened banks of mist cross at different heights, leaving lanes of clear air between them.'},
+  {id:4890,title:'Pressure Vent',tone:'wind',type:'smoke',paint:'plume',steam:true,parts:'smoke beam sparks',source:'Rising Steam Jet',
+    note:'A pinched steam jet opens into a luminous mushroom of vapour and spits condensation.'},
+  {id:4891,title:'Chalk Bloom',tone:'ash',type:'smoke',paint:'puff',parts:'smoke wave',source:'Dispersing Smoke Puff',
+    note:'A single puff balloons in all directions, then separates into translucent lobes.'},
+  {id:4892,title:'Eteru • Aurora Loom',tone:'rainbow',type:'summon',paint:'loom',parts:'trail orb vortex crystals',
+    note:'Three counter-rotating aurora braids stitch a pearl around a rising prism and unwind into droplets.'},
+  {id:4893,title:'Birch Spindle',tone:'leaf',type:'wind',paint:'funnel',leaves:true,parts:'vortex trail smoke',source:'Leaf-Swept Vortex',
+    note:'Leaves tumble inside a leaning funnel and sweep up dust from the skirt.'},
+  {id:4894,title:'Ochre Gyre',tone:'earth',type:'wind',paint:'funnel',sand:true,parts:'vortex smoke crystals',source:'Sand-Swept Vortex',
+    note:'Sand wraps an open axis in broad rising bands, flinging stones beyond the lip.'}
+]
