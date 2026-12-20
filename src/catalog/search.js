@@ -3,7 +3,11 @@
 // exact bitsets for ASCII letters and adjacent letter pairs,
 // and epoch-stamped family deduplication.
 
-export const fold=value=>String(value??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'./-]/g,'')
+export function fold(value){
+  const text=String(value??'').toLowerCase()
+  const plain=/[^\x00-\x7f]/.test(text)?text.normalize('NFD').replace(/[\u0300-\u036f]/g,''):text
+  return /[’'./-]/.test(plain)?plain.replace(/[’'./-]/g,''):plain
+}
 
 // Each column holds one bit per item. Allocate only observed letters and pairs.
 const pairKey=(a,b)=>26+a*26+b
@@ -39,6 +43,25 @@ function candidatesFor(columns,words){
     else for(let j=0;j<mask.length;j++)mask[j]&=column[j]
   }
   return mask
+}
+
+// The unfiltered catalog is already in display order. Visit only set bits,
+// from low to high, and keep the first matching item in each family.
+function matchingCards(mask,words,items,texts,families,seen,epoch){
+  const out=[]
+  for(let block=0;block<mask.length;block++){
+    let bits=mask[block]
+    rows: while(bits){
+      const i=block*32+31-Math.clz32(bits&-bits)
+      bits&=bits-1
+      const family=families[i]
+      if(seen[family]===epoch)continue
+      for(let j=0;j<words.length;j++)if(!texts[i].includes(words[j]))continue rows
+      seen[family]=epoch
+      out.push(items[i])
+    }
+  }
+  return out
 }
 
 function interner(){
@@ -123,6 +146,9 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
     if(deduplicate){
       epoch++
       if(epoch===0xffffffff){seen.fill(0);epoch=1}
+      if(mask&&!hasFacet&&!indices&&!predicate){
+        return matchingCards(mask,verify,items,texts,famArr,seen,epoch)
+      }
     }
     const out=[]
     const len=indices?indices.length:n

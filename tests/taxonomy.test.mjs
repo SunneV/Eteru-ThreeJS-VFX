@@ -132,6 +132,22 @@ test('indexed search matches literal substrings across bit boundaries, filters a
   }
 })
 
+test('full catalog search keeps the first verified match per family in display order',()=>{
+  const rows=Array.from({length:99},(_,i)=>({id:i,name:'ash',family:i}))
+  rows[0]={id:0,name:'fi ir re',family:1}
+  rows[31]={id:31,name:'fî-re',family:2}
+  rows[32]={id:32,name:'fire ice',family:1}
+  rows[63]={id:63,name:'fire ice',family:2}
+  rows[98]={id:98,name:'fire',family:3}
+  const index=createSearchIndex(rows,{getTaxonomy:e=>e,getText:e=>e.name})
+  const ids=query=>index.search({query}).map(e=>e.id)
+  assert.deepEqual(ids('fi'),[0,31,98])
+  assert.deepEqual(ids('fire'),[31,32,98])
+  assert.deepEqual(ids('fire ic'),[32,63])
+  assert.deepEqual(ids('fi'),[0,31,98])
+  assert.equal(fold("Fi\u0302-r’e./'"),'fire')
+})
+
 test('search latency stays <= 16 ms per keystroke on 4.8k catalog and synthetic 100k index',()=>{
   queryCards(filters(),'warmup')
   const probes=['f','fi','fir','fire','fire b','fire barrier','#4767','slash','lightning']
