@@ -1,6 +1,6 @@
 import {kindOf} from '../core/registry.js'
 import {byId,idOfKey,keyOfId as keyOf,categoryKeyOf} from './collection.js'
-import {DEFAULT_ROLE_BY_TYPE,taxonomyOf} from './taxonomy.js'
+import {DEFAULT_ROLE_BY_TYPE,facetsOf} from './taxonomy.js'
 
 // What the actor does is independent of the element and renderer family.
 export const ACTION_LABELS=Object.freeze({
@@ -113,7 +113,7 @@ export function actionProfile(s){
   const record=publication(s),key=record?keyOf(record.id):undefined
   const draft=record??(s.id?{...s,id:0}:s)
   const tax=!record&&Object.hasOwn(defaultActions,s.type)
-    ?{type:s.type,role:s.role??DEFAULT_ROLE_BY_TYPE[s.type]}:taxonomyOf(draft)
+    ?{type:s.type,role:s.role??DEFAULT_ROLE_BY_TYPE[s.type]}:facetsOf(draft)
   const descriptor=kindOf(draft.kind)
   const preset=typeof descriptor.preview==='function'
     ?descriptor.preview(record&&s!==record?{...record,...s}:s)

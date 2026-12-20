@@ -1,9 +1,9 @@
 import {restoredIds,studyIds,isRestored} from './restored.js'
-import {effects,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
+import {effects,byId,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
 import {allPacks,packOf,searchOf} from '../core/registry.js'
 import {names,category} from '../i18n/lang.js'
 import {contacts} from '../engine/events/index.js'
-import {groupKey,playbackOf,taxonomyOf} from './taxonomy.js'
+import {groupKey,playbackOf,facetsOf} from './taxonomy.js'
 import {createSearchIndex,fold} from './search.js'
 import {visualActionsOf} from './visualActions.js'
 
@@ -108,20 +108,19 @@ function unique(array){
     seen.add(key);return true
   })
 }
-const byID=new Map(effects.map(e=>[e.id,e]))
-const arranged=[...featuredIds.map(id=>byID.get(id)).filter(Boolean),...effects.filter(e=>!selected.has(e.id))]
+const arranged=[...featuredIds.map(id=>byId.get(id)).filter(Boolean),...effects.filter(e=>!selected.has(e.id))]
 export const cards=unique(arranged)
 const positions=new Map(cards.map((e,i)=>[groupKey(e),i]))
 export function nextID(id,step){
-  const index=positions.get(groupKey(byID.get(id)))
+  const index=positions.get(groupKey(byId.get(id)))
   return cards[(index+step+cards.length)%cards.length].id
 }
 // Keep the full set of variants in each source. Deduplicating *after* filtering
 // preserves exact count searches, favourite variants and recent order.
-const sources=new Map([['all',arranged],['restored',restoredIds.map(id=>byID.get(id)).filter(Boolean)]])
+const sources=new Map([['all',arranged],['restored',restoredIds.map(id=>byId.get(id)).filter(Boolean)]])
 export function sourceFor(group,favorites=new Set(),recent=[]){
   if(group==='favorites')return arranged.filter(e=>favorites.has(e.id))
-  if(group==='recent')return recent.map(id=>byID.get(id)).filter(Boolean)
+  if(group==='recent')return recent.map(id=>byId.get(id)).filter(Boolean)
   if(!sources.has(group)){
     const match=Object.hasOwn(families,group)?families[group]:e=>e.kind===group
     sources.set(group,arranged.filter(match))
@@ -172,7 +171,7 @@ const groupIndices=new Map()
 function getIndex(){
   if(!index){
     index=createSearchIndex(arranged,{
-      getTaxonomy:taxonomyOf,
+      getTaxonomy:facetsOf,
       getGroupKey:groupKey,
       getText:(e,t)=>[
         e.name,e.short,category(e.cat),e.inspiration,e.element,
@@ -209,7 +208,7 @@ const hasFilter=v=>v!==undefined&&v!==null&&v!==''&&v!==allValue
 
 export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinematic'){
   const q=fold(query.trim()).replace(/^#/,'')
-  if(/^\d+$/.test(q))return [byID.get(+q)].filter(Boolean)
+  if(/^\d+$/.test(q))return [byId.get(+q)].filter(Boolean)
   const idx=getIndex()
   const indices=indicesForGroup(f.group,favorites,recent)
   const hasSeries=hasFilter(f.series)

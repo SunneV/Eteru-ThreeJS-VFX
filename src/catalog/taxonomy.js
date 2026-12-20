@@ -60,12 +60,16 @@ export const playbackOf=e=>e.shieldMode==='still'?'still':e.loop?'loop':'once'
 export const levelOf=e=>e.mods?.length?'composition':'effect'
 
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):''
-const baseCache=new Map()
+const baseCache=new WeakMap()
+const facetsCache=new WeakMap()
 const fullCache=new WeakMap()
 
 function resolveBase(e){
+  // Published variants share their canonical recipe. Two unpublished
+  // drafts can have the same temporary ID without sharing any metadata.
   const ref=byId.get(e.id)??e
-  if(ref.id&&baseCache.has(ref.id))return baseCache.get(ref.id)
+  const cached=baseCache.get(ref)
+  if(cached)return cached
   const kSearch=searchOf(ref)
   const pSearch=packSearch(ref)
   const base=kSearch.taxonomy??pSearch.taxonomy??{type:'environment',role:'environment',archetype:'weather-sky'}
@@ -85,7 +89,7 @@ function resolveBase(e){
   }
   for(const w of over?.tags??[])if(w)tagSet.add(String(w).toLowerCase())
   const result={type,role,archetype,collection:ref.inspiration??'Originals',family,tags:[...tagSet]}
-  if(ref.id)baseCache.set(ref.id,result)
+  baseCache.set(ref,result)
   return result
 }
 
@@ -101,27 +105,41 @@ function contactLabel(e,playback,span){
   return playback==='loop'?'Continuous':'No contact'
 }
 
-export function taxonomyOf(e){
-  if(fullCache.has(e))return fullCache.get(e)
+// Filters, action selection and group counts need the metadata of each
+// family. Only a displayed card needs its first contact and formatted time.
+export function facetsOf(e){
+  const cached=facetsCache.get(e)
+  if(cached)return cached
   const b=resolveBase(e)
   const playback=playbackOf(e)
   const level=levelOf(e)
   const scale=e.scaleTag||'medium'
   const element=e.element||'Arcane'
+  const fields={type:b.type,role:b.role,archetype:b.archetype,element,scale,playback,level,collection:b.collection,family:b.family,tags:b.tags}
+  facetsCache.set(e,fields)
+  return fields
+}
+
+export function taxonomyOf(e){
+  const cached=fullCache.get(e)
+  if(cached)return cached
+  const fields=facetsOf(e)
+  const {type,role,playback,element,scale}=fields
   const span=playback==='still'?0:(e.duration||1)/(e.energy||1)
   const dur=playback==='still'?'0.0s':span.toFixed(1)+'s'
   const summary=[
-    TYPE_LABELS[b.type]||cap(b.type),
+    TYPE_LABELS[type]||cap(type),
     element,
-    ROLE_LABELS[b.role]||cap(b.role),
+    ROLE_LABELS[role]||cap(role),
     cap(scale),
     playback==='still'?'Static':playback==='loop'?'Loop':'One-shot',
     dur,
     contactLabel(e,playback,span)
   ].join(' · ')
-  const out={type:b.type,role:b.role,archetype:b.archetype,element,scale,playback,level,collection:b.collection,family:b.family,tags:b.tags,summary}
-  fullCache.set(e,out)
-  return out
+  // Search can retain its original fields while the UI reads the description.
+  const record={...fields,summary}
+  fullCache.set(e,record)
+  return record
 }
 export const summaryOf=e=>taxonomyOf(e).summary
 

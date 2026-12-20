@@ -1,6 +1,6 @@
 import {actionProfile} from './actions.js'
 import {equipmentFor} from './compatibility.js'
-import {taxonomyOf} from './taxonomy.js'
+import {facetsOf} from './taxonomy.js'
 
 export const CONTEXT_FILTERS={
   delivery:{volley:'Salvo',beam:'Beam',projectile:'Projectile',world:'In place',sweep:'Blade path',attached:'Attached'},
@@ -12,7 +12,7 @@ export const CONTEXT_FILTERS={
 const cache=new WeakMap()
 export function contextTags(s){
   if(cache.has(s))return cache.get(s)
-  const p=actionProfile(s),gear=equipmentFor(s,p),tax=taxonomyOf(s)
+  const p=actionProfile(s),gear=equipmentFor(s,p),tax=facetsOf(s)
   const count=s.count??s.projectileCount??1
   const delivery=p.action==='melee'?'sweep':p.action==='self'?'attached':p.delivery
   const defense=p.action==='ward'?'barrier':p.action==='guard'?'shield':'open'

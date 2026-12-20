@@ -1,13 +1,12 @@
 import {categoryKeys,legacyCategory} from '../catalog/collection.js'
 import {visualActions,visualActionsOf} from '../catalog/visualActions.js'
 import {references,collectionThemes,techniques,techniqueKeys,cards,cardCount,playback,filters,sourceFor} from '../catalog/groups.js'
-import {ARCHETYPE_LABELS,ARCHETYPES,ROLE_LABELS,ROLES,TYPE_LABELS,TYPES,taxonomyOf,legacyCategoryTaxonomy} from '../catalog/taxonomy.js'
+import {ARCHETYPE_LABELS,ARCHETYPES,ROLE_LABELS,ROLES,TYPE_LABELS,TYPES,facetsOf,legacyCategoryTaxonomy} from '../catalog/taxonomy.js'
 import {category} from '../i18n/lang.js'
 import {icon,engraving} from './icons.js'
 
 const engravedSymbols=new Set(['sword','shield','drop','wand','portal','sun','bolt','fire'])
 export const themeKinds=new Map(collectionThemes.map(([key,,kinds])=>[key,new Set(kinds)]))
-const collections=references.slice().sort((a,b)=>a[1].localeCompare(b[1],'en'))
 const releases=[
   ['judgment','Sky judgments','sun'],
   ['bolide','Meteors','fire'],
@@ -41,7 +40,6 @@ const legacyShortcuts=[
 export const emblems=Object.fromEntries([...releases,...elementalPacks,...[['collections','','wand'],['combined','','layers'],['bastion','','shield'],['volley','','sword'],['fluids','','drop'],['fire','','fire'],['electric','','bolt']]].map(([key,,art])=>[key,art]))
 const branchLabels=new Map([...quickLinks,...collectionsNav,...releases,...legacyShortcuts].map(([key,label])=>[key,label]))
 const branches={
-  collections,
   new:[...elementalPacks,...releases],
   bastion:[['bastion','Reactive shields'],['aureole','Light vaults'],['shield','Wards & armour']],
   fluids:[['current','Ribbons & vortices'],['breaker','Water impacts'],['tide','Ocean'],['waterBase','Fluids & spells']],
@@ -63,9 +61,12 @@ const byNumber=(a,b)=>a-b
 const byLabel=(a,b)=>String(a[1]).localeCompare(String(b[1]),'en')
 
 const archCounts=new Map()
-for(const c of cards){
-  const a=taxonomyOf(c).archetype
-  archCounts.set(a,(archCounts.get(a)||0)+1)
+function archetypeCount(key){
+  if(!archCounts.size)for(const card of cards){
+    const {archetype}=facetsOf(card)
+    archCounts.set(archetype,(archCounts.get(archetype)||0)+1)
+  }
+  return archCounts.get(key)||0
 }
 
 export function catalogLocation(url=globalThis.location?.search){
@@ -104,7 +105,7 @@ export function catalogLocation(url=globalThis.location?.search){
 export function setArchetype(browse,value){
   browse.archetype=value
   if(value!=='all'&&browse.type!=='all'){
-    const hasMatch=sourceFor(browse.group).some(x=>{const t=taxonomyOf(x);return t.archetype===value&&t.type===browse.type})
+    const hasMatch=sourceFor(browse.group).some(x=>{const t=facetsOf(x);return t.archetype===value&&t.type===browse.type})
     if(!hasMatch)browse.type='all'
   }
 }
@@ -126,7 +127,7 @@ export function catalogLayout({btn,esc,groups,byKey,scope,rows,browse,expanded,o
       for(const [key,name,symbol] of rows){
         const active=key===activeKey
         open||=active
-        const n=byKey.get(key)?.count??(key.startsWith('arch~')?archCounts.get(key.slice(5))||0:cardCount(key,fav,recent))
+        const n=byKey.get(key)?.count??(key.startsWith('arch~')?archetypeCount(key.slice(5)):cardCount(key,fav,recent))
         const marker=!symbol?'':engravedSymbols.has(symbol)?engraving(symbol):icon(symbol)
         const text=marker+'<span>'+esc(name)+'</span><small>'+n+'</small>'
         buttons+=btn('browse:'+key,text,name+' · '+n+' families','sideItem','data-section="'+key+'" aria-pressed="'+active+'"')
@@ -176,7 +177,7 @@ export function catalogLayout({btn,esc,groups,byKey,scope,rows,browse,expanded,o
   function axesBar(rows){
     const seenTypes=new Set(),seenRoles=new Set(),seenArch=new Set(),seenElems=new Set(),seenLevels=new Set(),seenScales=new Set()
     for(const e of rows){
-      const t=taxonomyOf(e)
+      const t=facetsOf(e)
       if(browse.archetype==='all'||t.archetype===browse.archetype)seenTypes.add(t.type)
       seenRoles.add(t.role);seenArch.add(t.archetype);seenElems.add(t.element);seenLevels.add(t.level);seenScales.add(t.scale)
     }
@@ -212,6 +213,7 @@ export function catalogLayout({btn,esc,groups,byKey,scope,rows,browse,expanded,o
   }
 
   function playbackLine(rows){
+    if(browse.group==='collections')branches.collections??=references.slice().sort(byLabel)
     const group=browse.group,sub=branches[group],inside=browse.series!=='all'
     const available=new Set(rows.map(playback))
     const options=modes.filter(([k])=>k==='all'?available.size>1:available.has(k))

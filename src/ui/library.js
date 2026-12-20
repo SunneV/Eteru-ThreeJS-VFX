@@ -12,22 +12,27 @@ const GRAPH_PACKS=new Set(['bolide','judgment','siege','conflux','fracture','ele
 
 export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   const collapsed=new Set()
-  const {groups,byKey,matches,groupNamed,sectionOf}=libraryGroups()
+  // Opening the rail alone should not classify every preset by actor action.
+  let hierarchy
+  const sections=()=>hierarchy??=libraryGroups()
   let scope=null
   const exactId=()=>/^#?\d+$/.test(search.trim())
-  const scoped=rows=>scope&&!exactId()?rows.filter(e=>matches(e,scope)):rows
   function findResults({fav,recent,state}){
-    const hits=scoped(queryCards(browse,search,fav,recent,state.style))
+    const rows=queryCards(browse,search,fav,recent,state.style)
+    if(exactId()||!scope&&!search.trim())return rows
+    const {matches,groupNamed}=sections()
+    const hits=scope?rows.filter(e=>matches(e,scope)):rows
     const named=search.trim()&&groupNamed(search)
     if(!named)return hits
     const seen=new Set(hits.map(groupKey))
-    for(const e of scoped(queryCards(browse,'',fav,recent,state.style))){
-      if(matches(e,named)&&!seen.has(groupKey(e)))hits.push(e)
+    for(const e of queryCards(browse,'',fav,recent,state.style)){
+      if((!scope||matches(e,scope))&&matches(e,named)&&!seen.has(groupKey(e)))hits.push(e)
     }
     return hits
   }
   let lastResults=[],layout='auto',viewMode='list',order='all',navOffset=0
   let {search,browse,expanded}=catalogLocation()
+  const sectionOf=e=>sections().sectionOf(e)
   const {thumbnail,cardInner,collectionRows}=createLibraryCards({btn,esc,artFor,exactId,sectionOf,collapsed})
   const graph=createLibraryGraph({dialog,btn,esc,thumbnail,exactId,getCurrent,results})
   const output=createLibraryOutput({dialog,btn,cardInner,collectionRows,graph,collapsed})
@@ -35,6 +40,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   const $=q=>dialog.querySelector(q)
 
   function catalog(focus=true){
+    const {groups,byKey,matches}=sections()
     const {fav,recent}=getCurrent(),raw=sourceFor(browse.group,fav,recent)
     const rows=scope?raw.filter(e=>matches(e,scope)):raw
     const body=catalogLayout({btn,esc,groups,byKey,scope,rows,browse,expanded,order,viewMode,
@@ -104,7 +110,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
       return
     }
     if(a==='browse'||a==='clearFilters'){
-      const next=a==='browse'?byKey.get(k):null
+      const next=a==='browse'?sections().byKey.get(k):null
       const keepQuery=k==='everywhere'||(!exactId()&&next&&scope&&(next.parent??next)===(scope.parent??scope))
       if(!keepQuery)search=''
       browse=filters();order='all';output.resetScroll();graph.reset()
