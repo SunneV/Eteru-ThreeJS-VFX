@@ -21,7 +21,8 @@ export function studioVisits(host=globalThis){
     if(!allowed||recorded)return
     recorded=true
     try{
-      await host.fetch(visitURL,{...request,mode:'no-cors',cache:'no-store',keepalive:true})
+      // GoatCounter supports CORS. Browsers reject no-cors with redirect: 'error' before sending.
+      await host.fetch(visitURL,{...request,mode:'cors',cache:'no-store',keepalive:true})
     }catch{ /* Analytics blockers must not interrupt the editor. */ }
   }
 

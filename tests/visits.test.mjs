@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {once} from 'node:events'
+import {createServer} from 'node:http'
+import {randomUUID} from 'node:crypto'
+import path from 'node:path'
+import {launch,serve} from '../scripts/cdp.mjs'
 import {parseHTML} from 'linkedom'
 import {studioVisits,counterURL} from '../src/ui/visits.js'
 
@@ -17,13 +22,15 @@ function setup(url=studio,navigator={},response={ok:true,json:async()=>({count:'
 }
 
 test('the public studio records one fixed path without leaking query, project or referrer',async()=>{
-  for(const path of ['', 'index.html']){
-    const {requests,host,visits,element}=setup(studio+path+'?fx=4868&seed=123&theme=ice#doc=private')
+  for(const url of [studio.slice(0,-1),studio,studio+'index.html']){
+    const {requests,host,visits,element}=setup(url+'?fx=4868&seed=123&theme=ice#doc=private')
     await visits.record()
     host.location.search='?combat=wave&variant=furrows'
     await Promise.all([visits.record(),visits.display(element),visits.display(element)])
     assert.equal(requests.length,2)
     const hit=new URL(requests[0].url)
+    assert.equal(requests[0].options.mode,'cors')
+    assert.equal(requests[0].options.redirect,'error')
     assert.equal(hit.origin,'https://sunnev.goatcounter.com')
     assert.equal(hit.pathname,'/count')
     assert.deepEqual([...hit.searchParams],[['p','/Eteru-ThreeJS-VFX']])
@@ -37,6 +44,38 @@ test('the public studio records one fixed path without leaking query, project or
     assert.equal(element.hidden,false)
     assert.equal(element.textContent,'12,345')
   }
+})
+
+test('browser: exactly one cross-origin visit reaches the collector without leaking the shared link',{
+  skip:process.env.VFX_BROWSER_TESTS!=='1',timeout:45000
+},async t=>{
+  const requests=[]
+  const collector=createServer((req,res)=>{
+    requests.push([req.method,req.url,req.headers.referer,req.headers.cookie])
+    res.writeHead(200,{'Access-Control-Allow-Origin':'*','Content-Type':'image/gif'}).end()
+  })
+  collector.listen(0,'127.0.0.1')
+  await once(collector,'listening')
+  t.after(()=>collector.close())
+  const site=await serve()
+  t.after(()=>site.close())
+  const browser=await launch({profile:path.resolve('build','visits-'+randomUUID())})
+  t.after(()=>browser.close())
+  const page=await browser.page()
+  await page.goto(site.origin+'/tests/pixels.html')
+  // Only rewrite the destination. The browser enforces the real cross-origin Fetch rules.
+  await page.evaluate(`(async()=>{
+    const {studioVisits}=await import('/src/ui/visits.js')
+    const visits=studioVisits({
+      location:new URL('${studio}?fx=4868&seed=15#doc=private'),
+      fetch(url,options){
+        const {pathname,search}=new URL(url)
+        return fetch('http://127.0.0.1:${collector.address().port}'+pathname+search,options)
+      }
+    })
+    await Promise.all([visits.record(),visits.record()])
+  })()`)
+  assert.deepEqual(requests,[['GET','/count?p=%2FEteru-ThreeJS-VFX',undefined,undefined]])
 })
 
 test('offline copies, other projects and opted-out visitors make no counter requests',async()=>{
