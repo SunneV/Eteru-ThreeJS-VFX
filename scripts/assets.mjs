@@ -214,11 +214,14 @@ export function bundleEditor(entry,outdir,{metafile=false}={}){
     chunkNames:'chunks/[name]-[hash]',plugins:[distSources()],metafile})
 }
 
-// Start fetching required modules while app.js is still on the wire. Follow
-// only static imports so the picker can keep loading pack runtimes on demand.
+// Prioritize the two modules required for every preview. Classic is loaded
+// dynamically by ensureKinds even when the requested effect uses another
+// pack. Leave optional packs, workspaces and export encoders on demand.
 export function editorPreloads({outputs},outdir){
   const directory=path.resolve(root,outdir)
-  const entry=Object.keys(outputs).find(file=>path.resolve(root,file)===path.join(directory,'app.js'))
+  const files=Object.keys(outputs)
+  const entry=files.find(file=>path.resolve(root,file)===path.join(directory,'app.js'))
+  const classic=files.find(file=>outputs[file].entryPoint==='src/effects/classic/runtime.js')
   if(!entry)throw Error('Missing production editor entry')
   const initial=new Set([entry])
   for(const name of initial){
@@ -226,9 +229,10 @@ export function editorPreloads({outputs},outdir){
       if(!dep.external&&dep.kind==='import-statement')initial.add(dep.path)
     }
   }
-  initial.delete(entry)
-  return [...initial].sort((a,b)=>outputs[b].bytes-outputs[a].bytes)
-    .map(file=>'./'+path.relative(directory,path.resolve(root,file)).replaceAll('\\','/'))
+  const first=classic?[entry,classic]:[entry]
+  for(const name of first)initial.delete(name)
+  const rest=[...initial].sort((a,b)=>outputs[b].bytes-outputs[a].bytes)
+  return [...first,...rest].map(file=>'./'+path.relative(directory,path.resolve(root,file)).replaceAll('\\','/'))
 }
 
 export function distSources(){

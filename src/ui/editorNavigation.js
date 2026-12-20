@@ -1,6 +1,6 @@
 import {byId} from '../catalog/collection.js'
 import {combatToCreativeDoc} from '../catalog/creativeConvert.js'
-import {startCombat} from './combatStudio.js'
+import {createCombatEntry} from './combatEntry.js'
 
 // Scenes and effects retain their own selection, timeline, panel and undo
 // history. A new FX selected from a scene only needs the FX settings back.
@@ -63,9 +63,10 @@ export function createSceneSessions({session,clock,timeline,rail,actors,view}){
   }
 }
 
-export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast}){
+export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast,loadCombat}){
   const {rail}=catalog
   const sessions=createSceneSessions({session,clock,timeline,rail,actors,view})
+  const combatEntry=createCombatEntry({session,selection,toast,load:loadCombat})
   let lastCombat=null,combatLook=null
 
   function switchWorkspace(key,home=false){
@@ -76,6 +77,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       if(key!=='context')session.combat.close(key)
       return
     }
+    if(key==='context')return launchCombat(lastCombat,{workspace:true})
     dialogs.closeModal()
     dialogs.closePop()
     if(key==='creative'){
@@ -93,7 +95,6 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
         return
       }
     }
-    if(key==='context'){launchCombat();return}
     view.closeDrawers()
     if(key==='scenes'){
       if(home||(!session.inScene()&&!sessions.hasScene))catalog.sceneCatalog.open()
@@ -136,19 +137,30 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     else dialogs.openWorkspaces()
   }
 
-  function launchCombat(initial=lastCombat){
-    if(session.disposed||session.combat)return
-    if(!session.stage?.configureCombat){toast('Combat studio requires WebGL 2');return}
-    selection.cancel()
-    dialogs.closeModal()
-    dialogs.closePop()
-    actors.endPractice()
-    view.closeDrawers()
-    sound.stop()
-    session.combat=startCombat({
-      stage:session.stage,base:combatLook??session.state,initial,toast,timeline,
-      fullscreen:dialogs.fullscreen,linkedTheme:session.settings.linkedTheme,onClose:returnFromCombat
+  function launchCombat(initial=lastCombat,{workspace,browse}={}){
+    if(session.disposed||session.working||session.warming||session.combat)return
+    function leaveWorkspace(){
+      dialogs.closeModal()
+      dialogs.closePop()
+      if(workspace&&session.creativeMode)creative.leave()
+    }
+    if(!session.stage?.configureCombat){
+      if(workspace)leaveWorkspace()
+      toast('Combat studio requires WebGL 2')
+      return
+    }
+    return combatEntry.enter(startCombat=>{
+      selection.cancel()
+      leaveWorkspace()
+      actors.endPractice()
+      view.closeDrawers()
+      sound.stop()
+      session.combat=startCombat({
+        stage:session.stage,base:combatLook??session.state,initial,toast,timeline,
+        fullscreen:dialogs.fullscreen,linkedTheme:session.settings.linkedTheme,onClose:returnFromCombat
+      })
+      if(browse)session.combat.browse()
     })
   }
-  return {switchWorkspace,launchCombat,sessions}
+  return {switchWorkspace,launchCombat,sessions,combatEntry}
 }

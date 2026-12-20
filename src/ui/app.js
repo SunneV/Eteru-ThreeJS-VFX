@@ -4,7 +4,7 @@ import {actionMap,bindEditorPointerActions,parseAction} from './editorActions.js
 import {createStudioWorkspace} from './studioWorkspace.js'
 import {createEditorHistory} from './editorData.js'
 import {escapeHtml as esc} from './dom.js'
-import {areKindsLoaded,ensureKinds,controlsOf} from '../core/registry.js'
+import {controlsOf} from '../core/registry.js'
 import {createEditorExports} from './editorExports.js'
 import {btn} from './editorButtons.js'
 import {createEditorDialogs} from './editorDialogs.js'
@@ -16,7 +16,7 @@ import {createCreativeOpener} from './creativeOpener.js'
 import {onRoll} from '../engine/retime.js'
 import {createMonitor} from './monitor.js'
 import {bindAim} from './aim.js'
-import {createEditorStatus,createPreview,schedulePrefetch,startsInScene,startupRoute} from './editorStartup.js'
+import {createEditorStatus,createPreview,prepareEditor,schedulePrefetch,startsInScene,startupRoute} from './editorStartup.js'
 import {art} from './art.js'
 import {icon,engraving} from './icons.js'
 import {bindPalette} from './paletteEditor.js'
@@ -188,7 +188,7 @@ const creativeSession=createCreativeSession({
 const navigation=createWorkspaceNavigation({
   session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast
 })
-const {switchWorkspace,launchCombat}=navigation
+const {switchWorkspace,launchCombat,combatEntry}=navigation
 const applySelected=createPresetActivator({
   session,clock,timeline,preview:actorPreview,actors,navigation,view,review,dialogs,changes
 })
@@ -252,10 +252,7 @@ function openStartupRoute(){
   switch(route.type){
     case 'home':openWorkspaces();break
     case 'project':transfers.loadProject(projects,route.id,openWorkspaces);break
-    case 'combat':
-      launchCombat(route.config)
-      if(route.browse)session.combat?.browse()
-      break
+    case 'combat':launchCombat(route.config,route);break
     case 'scene':playCatalogScene(route.id,route.at,null,route.solo);break
     case 'scenes':openSceneCatalog();break
     case 'scene-effects':sceneEffects.open('',route.search);break
@@ -286,6 +283,7 @@ function startApp(){
   try{
     document.documentElement.lang='en'
     ;({canvas,stage:session.stage}=createPreview(canvas,session.state))
+    combatEntry.watch()
     actorPreview.initialize(session.stage,session.state)
     if(manualControlEnabled)unbindPractice=bindPractice(canvas,()=>session.combat?.player??session.practice)
     renderHud();renderPanel()
@@ -319,6 +317,7 @@ function disposeApp(event){
   session.disposed=true
   documents.cancelEdits()
   selection.dispose()
+  combatEntry.dispose()
   animation.dispose()
   cancelPrefetch?.()
   status.dispose()
@@ -342,5 +341,6 @@ function disposeApp(event){
 appEvents.on(window,'pagehide',disposeApp)
 
 const bootKinds=[session.state.kind,...(session.state.mods||[]),'classic']
-if(areKindsLoaded(bootKinds))startApp()
-else ensureKinds(bootKinds).then(startApp,fail)
+const boot=prepareEditor(query,bootKinds,combatEntry.warm)
+if(boot)boot.then(startApp,fail)
+else startApp()

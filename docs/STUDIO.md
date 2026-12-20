@@ -15,6 +15,8 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 **Offline** · Download the `-offline.zip` file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and extract the entire archive. Open `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher needs Node.js 20+ or Python 3. Keep the terminal open while using the studio.
 
+**Opening Combat Studio** · The editor loads the arena when you point to, focus or select a Combat control. Direct Combat links load it alongside the initial effect. Opening the parameters of a surface reaction also prepares **Try in Combat** unless the browser requests data savings. The first selection can take longer on a slow connection. To cancel a pending switch, press **Esc** or choose another workspace.
+
 ## Studio visits
 
 The [public studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/) records one visit request per page load through [GoatCounter](https://www.goatcounter.com/help/pixel). All presets and shared links use the same path. Local previews, offline copies, other hosts and browsers requesting Do Not Track or Global Privacy Control skip tracking and counter reads.

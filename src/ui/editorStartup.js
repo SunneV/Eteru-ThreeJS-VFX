@@ -5,6 +5,7 @@ import {readCombat} from '../combat/links.js'
 import {areKindsLoaded,ensureKinds} from '../core/registry.js'
 import {createFlatStage} from '../engine/flat/stage.js'
 import {createPreviewStage} from './previewRenderer.js'
+import {decodeDocHash} from './liveProtocol.js'
 
 export function createPreview(canvas,state,createStage){
   try{
@@ -42,6 +43,17 @@ export function schedulePrefetch(currentId){
   return ()=>{cancelled=true;clearTimeout(id)}
 }
 
+const wantsCombat=query=>query.has('combat')||query.get('library')==='attacks'
+
+// Resolve direct attack links alongside the initial effect. The loader
+// stays visible until both are ready. Shared documents have priority.
+export function prepareEditor(query,kinds,warmCombat,hash=globalThis.location?.hash){
+  const effects=areKindsLoaded(kinds)?undefined:ensureKinds(kinds)
+  if(!wantsCombat(query)||query.get('project')||decodeDocHash(hash))return effects
+  const combat=warmCombat()
+  return effects?Promise.all([effects,combat]):combat
+}
+
 export function startsInScene(query){
   const library=query.get('library')
   return Object.hasOwn(SCENE_BY_ID,query.get('scene'))||library==='scenes'||library==='scene-effects'
@@ -53,7 +65,7 @@ export function startupRoute(query,{hashDoc,reviewing,home}){
   const library=query.get('library')
   if(!hashDoc&&!query.size&&home)return {type:'home'}
   if(!hashDoc&&query.get('project'))return {type:'project',id:query.get('project')}
-  if(!hashDoc&&(query.has('combat')||library==='attacks')){
+  if(!hashDoc&&wantsCombat(query)){
     const config=query.has('combat')?{...readCombat(query),shuffle:query.get('shuffle')==='1'}:undefined
     return {type:'combat',config,browse:library==='attacks'}
   }

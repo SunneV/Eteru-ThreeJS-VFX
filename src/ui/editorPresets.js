@@ -49,7 +49,7 @@ export function selectionState(state,id,reviewingSpell=false,keepVariant=false){
 // Loading a preset or opening a project supersedes an earlier request.
 // Hovering only replaces the pending preview, never an explicit selection.
 export function createEditorSelection({read,apply,toast}){
-  let generation=0,preview=null,closed=false
+  let generation=0,preview=null,closed=false,onCancel
 
   function cancelPreview(){
     if(preview)clearTimeout(preview.timer)
@@ -58,9 +58,13 @@ export function createEditorSelection({read,apply,toast}){
   function cancel(){
     cancelPreview()
     generation++
+    const release=onCancel
+    onCancel=null
+    release?.()
   }
-  function begin(){
+  function begin(cancelPending){
     cancel()
+    onCancel=cancelPending
     const ticket=generation
     return ()=>!closed&&ticket===generation
   }
@@ -104,7 +108,7 @@ export function createEditorSelection({read,apply,toast}){
   }
   function dispose(){
     closed=true
-    cancelPreview()
+    cancel()
   }
   return {begin,cancel,anticipate,selectEffect,dispose}
 }

@@ -61,7 +61,12 @@ test('preloads deduplicate shared modules and leave lazy packs and external impo
     'dist/chunks/basis.js':{bytes:100,imports:[dep(shared)]},
     'dist/chunks/optional.js':{bytes:9000,imports:[]}
   }
-  assert.deepEqual(editorPreloads({outputs},path.join(root,'dist')),['./chunks/common.js','./chunks/main.js','./chunks/basis.js'])
+  const rest=['./chunks/common.js','./chunks/main.js','./chunks/basis.js']
+  assert.deepEqual(editorPreloads({outputs},'dist'),['./app.js',...rest])
+  const classic='dist/chunks/classic.js'
+  outputs['dist/app.js'].imports.push({kind:'dynamic-import',path:classic})
+  outputs[classic]={entryPoint:'src/effects/classic/runtime.js',bytes:800,imports:[dep(shared)]}
+  assert.deepEqual(editorPreloads({outputs},'dist'),['./app.js','./chunks/classic.js',...rest])
   assert.deepEqual(editorPreloads({outputs},'dist'),editorPreloads({outputs},path.join(root,'dist')))
 })
 
@@ -76,9 +81,17 @@ test('the split production catalog initializes its packs before resolving reacti
   const paths=new Set(outputFiles.map(f=>f.path))
   assert.ok(preloads.length&&preloads.length<paths.size-1)
   assert.ok(preloads.every(rel=>paths.has(path.resolve(dir,rel))))
-  const encoders=Object.keys(metafile.outputs).find(file=>metafile.outputs[file].entryPoint==='src/export/atlasTools.js')
-  assert.ok(encoders,'missing optional atlas encoders')
-  assert.ok(!preloads.some(rel=>path.resolve(dir,rel)===path.resolve(root,encoders)))
+  const initial=new Set(preloads.map(rel=>path.resolve(dir,rel)))
+  const classic=Object.keys(metafile.outputs).find(file=>metafile.outputs[file].entryPoint==='src/effects/classic/runtime.js')
+  assert.ok(classic)
+  assert.equal(preloads[0],'./app.js')
+  assert.equal(path.resolve(dir,preloads[1]),path.resolve(root,classic))
+  for(const name of ['src/export/atlasTools.js','src/ui/combatStudio.js','src/combat/runtime.js']){
+    const chunks=Object.keys(metafile.outputs).filter(file=>metafile.outputs[file].inputs[name]?.bytesInOutput>0)
+    assert.ok(chunks.length,'missing optional module '+name)
+    if(name!=='src/combat/runtime.js')assert.ok(chunks.some(file=>metafile.outputs[file].entryPoint===name),'missing entry '+name)
+    assert.ok(chunks.every(file=>!initial.has(path.resolve(root,file))),name+' loaded before use')
+  }
   const catalog=Object.keys(metafile.outputs).find(name=>metafile.outputs[name].inputs['src/catalog/collection.js']?.bytesInOutput>0)
   assert.ok(catalog,'catalog missing from the production build')
   await writeFile(path.join(dir,'package.json'),'{"type":"module"}')
