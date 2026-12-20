@@ -1,10 +1,11 @@
 // One public path for all studio links, independent of the selected effect,
-// seed and private project data. The README reads the same path without a hit.
+// seed and private project data.
 const account='https://sunnev.goatcounter.com'
 const path='/Eteru-ThreeJS-VFX'
-const key=encodeURIComponent(path)
-const visitURL=account+'/count?p='+key
-export const counterURL=account+'/counter/'+key+'.json'
+const visitURL=account+'/count?p='+encodeURIComponent(path)
+// This site is dedicated to the studio. TOTAL works before the first visit,
+// when a path-specific counter still returns HTTP 404 to the README badge.
+export const counterURL=account+'/counter/TOTAL.json'
 
 export function studioVisits(host=globalThis){
   const site=host.location,preferences=host.navigator

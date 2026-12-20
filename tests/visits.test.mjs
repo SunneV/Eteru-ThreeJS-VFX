@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {parseHTML} from 'linkedom'
 import {studioVisits,counterURL} from '../src/ui/visits.js'
 
@@ -28,7 +29,7 @@ test('the public studio records one fixed path without leaking query, project or
     assert.deepEqual([...hit.searchParams],[['p','/Eteru-ThreeJS-VFX']])
     assert.equal(hit.hash,'')
     assert.equal(requests[1].url,counterURL)
-    assert.equal(counterURL,hit.origin+'/counter/'+encodeURIComponent(hit.searchParams.get('p'))+'.json')
+    assert.equal(counterURL,hit.origin+'/counter/TOTAL.json')
     for(const {options} of requests){
       assert.equal(options.credentials,'omit')
       assert.equal(options.referrerPolicy,'no-referrer')
@@ -65,4 +66,19 @@ test('blocked, disabled or malformed visitor counts remain hidden and are never 
   await visits.display(element)
   assert.equal(element.textContent,'0')
   assert.equal(element.hidden,false)
+})
+
+test('README reads the same counter as Home and never hits the tracking endpoint',()=>{
+  const text=readFileSync(new URL('../README.md',import.meta.url),'utf8')
+  const {document}=parseHTML(text.split('## Effect highlights')[0])
+  const badge=document.querySelector('img[alt="Studio visits"]')
+  const url=new URL(badge.getAttribute('src'))
+  assert.equal(url.searchParams.get('url'),counterURL)
+  assert.equal(url.searchParams.get('query'),'$.count')
+  assert.equal(badge.closest('a').getAttribute('href'),studio)
+  assert.doesNotMatch(text,/goatcounter\.com\/count\?/)
+  assert.equal(document.querySelector('table'),null)
+  const links=[...document.querySelectorAll('p[align="center"]')].at(-1)
+  assert.deepEqual([...links.querySelectorAll('a')].map(a=>a.getAttribute('href')),
+    ['https://www.youtube.com/@SunneV','https://x.com/_SunneV_'])
 })

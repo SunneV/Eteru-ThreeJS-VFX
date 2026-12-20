@@ -19,7 +19,9 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 The [public studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/) records one page load at startup through [GoatCounter](https://www.goatcounter.com/help/pixel). All presets and shared links use the same path. The request omits cookies, referrer, query parameters and fragments. Local previews, offline copies, other hosts and browsers requesting Do Not Track or Global Privacy Control skip both requests.
 
-The workspace chooser and README show [visits](https://www.goatcounter.com/help/sessions) for this project. Opening the README or choosing another effect does not add a visit. The [public counter](https://www.goatcounter.com/help/visitor-counter) must be enabled in the site settings. Totals can take up to four hours to refresh. The editor works without the counter and hides it when unavailable.
+The workspace chooser and README show the same [visit count](https://www.goatcounter.com/help/sessions). Reading the README, reopening the chooser or switching effects leaves the count unchanged. The editor hides the count if the service is unavailable.
+
+Both views read the [site total](https://sunnev.goatcounter.com/counter/TOTAL.json) so they can show zero before the first visit. Reserve the GoatCounter site code `sunnev` for this studio. Other apps using the same code would contribute to the total. The [public counter](https://www.goatcounter.com/help/visitor-counter) can take up to four hours to refresh and works with a private dashboard.
 
 ## Creative Studio
 

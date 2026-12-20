@@ -13,6 +13,7 @@
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases"><img src="https://img.shields.io/github/downloads/SunneV/Eteru-ThreeJS-VFX/total?label=Downloads&amp;labelColor=202B38&amp;color=6356A4" alt="Total downloads of release assets"></a>
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/stargazers"><img src="https://img.shields.io/github/stars/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Stars&amp;logo=github&amp;logoColor=white&amp;labelColor=202B38&amp;color=E2AB4C" alt="GitHub stars · View stargazers"></a>
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/forks"><img src="https://img.shields.io/github/forks/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Forks&amp;labelColor=202B38&amp;color=4479AA" alt="GitHub forks"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsunnev.goatcounter.com%2Fcounter%2FTOTAL.json&amp;query=%24.count&amp;label=Studio%20visits&amp;labelColor=202B38&amp;color=288476" alt="Studio visits"></a>
   <a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/badge/Sponsor-SunneV-DB4D84?style=flat&amp;logo=githubsponsors&amp;logoColor=FF82B4&amp;labelColor=202B38" alt="Sponsor SunneV on GitHub"></a>
 </p>
 

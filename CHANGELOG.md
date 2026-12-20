@@ -8,6 +8,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Replay a variation using the seed above the camera controls. Share the link to restore the seed. In Carmine Florist, change the bouquet structure and mix petal, foliage and flame palettes independently.
 - Choose one to ten Crescent Furrows waves and aim at up to ten opponents. Combat starts at 15 m and supports 4–50 m. The reactive mist field covers 80 × 40 m.
 - Open the Eteru logo for the creator profiles and use the version link to visit the repository.
+- See [studio visits](docs/STUDIO.md#studio-visits) below the workspace cards and in the README. Only the public GitHub Pages studio reports visits to GoatCounter. Local and offline builds skip analytics.
 
 ## [2026.12.11] - 2026-12-20 · Faster catalog search
 
