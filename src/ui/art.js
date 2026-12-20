@@ -3,11 +3,12 @@ const ink='#442e23', gold='#ffc54b', honey='#c77a25', glow='#fff4a8', white='#ff
 const shape=(d,fill,stroke=ink,w=2.65)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
 const paint=(d,c)=>shape(d,c,'none',0);
 const line=(d,c=ink,w=1.65)=>shape(d,'none',c,w);
-const oval=(x,y,a,b,c,k=ink,w=2)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'" stroke="'+k+'" stroke-width="'+w+'"/>';
-const dot=(x,y,r,c=white)=>oval(x,y,r,r,c,'none',0);
+const oval=(x,y,radiusX,radiusY,fill,{stroke=ink,width=2}={})=>
+  '<ellipse cx="'+x+'" cy="'+y+'" rx="'+radiusX+'" ry="'+radiusY+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+const dot=(x,y,radius,fill=white)=>oval(x,y,radius,radius,fill,{stroke:'none',width:0});
 const group=(tf,s)=>'<g transform="'+tf+'">'+s+'</g>';
-const glint=(x,y,s,c=gold,k=ink)=>group('translate('+x+' '+y+') scale('+s+')',
-  shape('M0-10Q1-2 8 0Q1 2 0 10Q-1 2-8 0Q-1-2 0-10Z',c,k,1.9)+paint('M-3 0L0-6V0Z',white));
+const glint=(x,y,scale,fill=gold,stroke=ink)=>group('translate('+x+' '+y+') scale('+scale+')',
+  shape('M0-10Q1-2 8 0Q1 2 0 10Q-1 2-8 0Q-1-2 0-10Z',fill,stroke,1.9)+paint('M-3 0L0-6V0Z',white));
 const star=(x,y,s)=>group('translate('+x+' '+y+') scale('+s+')',
   shape('M0-16 5-6 16-5 8 3 10 14 0 9-10 14-8 3-16-5-5-6Z',gold)+
   paint('M0-13 0 0-5-5ZM-14-4 0 0-7 3ZM0 0 8 11 0 7Z',glow)+
@@ -59,9 +60,9 @@ const icons={
     shape('M46 8C32-1 9 11 5 27C0 43 13 54 27 54Q36 54 36 48Q36 45 32 40Q27 32 36 30C55 30 59 16 46 8Z','#dba463',ink,2.4)+
     paint('M7 28Q10 10 34 7Q47 5 50 16Q42 5 26 12Q14 16 7 28Z','#ffe7a4')+
     paint('M8 35Q12 47 26 48L34 47Q34 55 20 51Q10 47 8 35Z','#c27e49')+
-    oval(25,41,4,5,'#fff2ce',ink,1.9)+line('M22 40Q23 35 27 38','#9b632f',1.5)+
+    oval(25,41,4,5,'#fff2ce',{width:1.9})+line('M22 40Q23 35 27 38','#9b632f',1.5)+
     [[13,35,'#527dcc'],[17,23,'#66ad51'],[28,15,'#ffcb36'],[41,18,'#e94d32']].map(([x,y,c])=>
-      oval(x,y,5.25,4.95,c,ink,1.8)+dot(x-1.6,y-1.8,1.35)).join('')+
+      oval(x,y,5.25,4.95,c,{width:1.8})+dot(x-1.6,y-1.8,1.35)).join('')+
     group('translate(48 32) rotate(23)',
       shape('M-3-2Q-4-15-2-26Q0-31 2-26Q4-15 3-2Z','#a04929',ink,2.3)+
       line('M-1-22V-6','#fcac52',1.65)+
@@ -174,9 +175,9 @@ Object.assign(icons,{
     oval(11,14,3,3,glow)+dot(27,34,4),
   portal:
     group('rotate(19 32 31)',
-       oval(32,32,21,29,'#694485',ink,2.8)+
-       oval(32,32,17,25,'#b37de7',ink,1.85)+
-       oval(32,32,13.2,21,'#2f265d','#fadaff',2.8)+
+       oval(32,32,21,29,'#694485',{width:2.8})+
+       oval(32,32,17,25,'#b37de7',{width:1.85})+
+       oval(32,32,13.2,21,'#2f265d',{stroke:'#fadaff',width:2.8})+
        paint('M25 46Q16 32 30 17Q25 23 30 31Q37 41 41 24Q45 44 30 50Q35 40 28 38Z','#7950c4')+
        line('M37 18Q44 31 34 36M22 31Q21 38 26 42','#b27dff',2.5)+
        dot(33,23,1.8)+dot(38,40,1.4)+dot(30,33,1.6))+
@@ -202,7 +203,7 @@ Object.assign(icons,{
   sun:
     Array.from({length:8},(_,i)=>group('rotate('+(i*45)+' 32 32)',
         shape('M32 3 38 16H26Z',gold,ink,2.45))).join('')+
-    oval(32,32,18,18,'#ed8c28',ink,2.75)+oval(31,30,15,15,'#ffcf41','none')+
+    oval(32,32,18,18,'#ed8c28',{width:2.75})+oval(31,30,15,15,'#ffcf41',{stroke:'none'})+
     line('M20 31Q21 21 31 20',glow,3.5)+dot(21,36,2,glow)
 });
 export function art(name) {

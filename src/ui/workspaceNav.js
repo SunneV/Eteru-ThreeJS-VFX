@@ -1,3 +1,7 @@
+import {PREVIEW_MODES} from '../api/actions.js'
+import {EQUIPMENT_LABELS} from '../catalog/compatibility.js'
+import {equipmentIcon} from './equipment.js'
+import {escapeHtml as esc,updateMarkup} from './dom.js'
 import {icon} from './icons.js'
 
 export const workspaces=[
@@ -55,4 +59,49 @@ export function sceneLooks(){
     '<strong>Characters</strong>'+
     '<button data-act="actorCostume:classic" data-costume="classic" title="Simple characters with the original silhouette">Classic</button>'+
     '<button data-act="actorCostume:ornate" data-costume="ornate" title="Show ceremonial dress and ornaments">Ornate</button></div>'
+}
+
+const practiceTypes=new Set(['melee','archery','cast','summon','throw','ground','movement'])
+const $=q=>document.querySelector(q)
+
+export function updateStudioBar({stage,currentDoc,practice,actorsEnabled,previewActorMode,nodeGraph,
+  timeline,debugDrawer,liveBridge,creativeMode}){
+  const bn=$('#btnNodes'),bs=$('#btnSequencer'),bd=$('#btnDebug'),bl=$('#btnLive')
+  const actorSelect=$('#actorPreview')
+  const practiceButton=$('#practiceToggle')
+  if(practiceButton){
+    const type=stage.getPreviewBinding?.()?.profile.action
+    practiceButton.hidden=!!currentDoc||!practiceTypes.has(type)
+    practiceButton.setAttribute('aria-pressed',String(!!practice))
+    $('#practiceHud').hidden=!practice
+  }
+  const actorToggle=$('#actorToggle')
+  if(actorToggle){
+    actorToggle.hidden=!!currentDoc||stage.flat===true
+    actorToggle.setAttribute('aria-pressed',String(actorsEnabled))
+    actorToggle.textContent='Actors '+(actorsEnabled?'ON':'OFF')
+  }
+  if(actorSelect){
+    actorSelect.hidden=!!currentDoc||stage.flat===true
+    const plan=stage?.getPreviewBinding?.()
+    const label=plan?(previewActorMode==='auto'?plan.profile.label:PREVIEW_MODES[previewActorMode]):'Context'
+    const weapon=plan?.rig.weapon
+    updateMarkup(actorSelect,(weapon?equipmentIcon(weapon):icon('layers'))+'<span>'+esc(label)+'</span>')
+    actorSelect.title=weapon?EQUIPMENT_LABELS[weapon]+' · Choose equipment and motion':'Try with an actor'
+  }
+  if(bn)bn.setAttribute('aria-pressed',String(Boolean(nodeGraph?.open)))
+  if(bs)bs.setAttribute('aria-pressed',String(Boolean(timeline?.nle&&!timeline?.compact)))
+  if(bd)bd.setAttribute('aria-pressed',String(Boolean(debugDrawer?.open)))
+  const bcr=$('#btnCreativeOpen')
+  if(bcr)bcr.setAttribute('aria-pressed',String(Boolean(creativeMode)))
+  if(bl){
+    bl.setAttribute('aria-pressed',String(Boolean(liveBridge?.popOpen)))
+    bl.dataset.liveState=liveBridge?.state||'disconnected'
+    const count=liveBridge?.pending||0
+    bl.querySelector('span').textContent=count?'Live · '+count:liveBridge?.state==='cooking'?'AI working':'Live'
+  }
+  const drawer=!!(nodeGraph?.open||debugDrawer?.open||liveBridge?.popOpen)
+  $('#crEffectTab')?.setAttribute('aria-pressed',String(!drawer&&timeline.nle))
+  $('#crCameraTab')?.setAttribute('aria-pressed',String(!drawer&&!timeline.nle))
+  document.body.classList.toggle('crAux',creativeMode&&drawer)
 }

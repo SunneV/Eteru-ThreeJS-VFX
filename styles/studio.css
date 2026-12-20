@@ -1,6 +1,5 @@
 /* All inspector groups share the same dimensions, in both interface themes. */
-body{--edge:14px;--top:max(12px,env(safe-area-inset-top));--dock-y:max(12px,env(safe-area-inset-bottom));--unit:42px}
-body,body.cinematic{--dock:54px}
+
 #hud .strip,#hud .time{padding:3px}
 #hud .left,#hud .right{gap:7px}
 #hud .strip .book{gap:6px;padding:0 6px}
@@ -85,14 +84,13 @@ body,body.cinematic{--dock:54px}
 @media(min-width:1040px){
   #hud .dock button{width:auto;padding:0 13px;flex-direction:row;gap:7px;font-size:.81rem}
   #hud .dock{height:47px}
-  body,body.cinematic{--dock:47px}
+
 }
 @media(max-width:892px){
   #hud .time .playhead{top:calc(100% + 9px);height:43px}
 }
 @media(max-width:710px){
-  body{--edge:8px;--top:max(9px,env(safe-area-inset-top));--unit:43px;--dock-y:max(9px,env(safe-area-inset-bottom))}
-  body,body.cinematic{--dock:59px}
+
   #hud .time .playhead{top:auto;height:44px}
   #hud .random{padding:0 6px}
   #hud .dock{width:calc(100% - 16px);max-width:430px}
@@ -124,7 +122,7 @@ body,body.cinematic{--dock:54px}
   #editor{max-height:calc(100dvh - 135px);left:9px;transform:none;width:min(34vw,266px);bottom:68px}
   .editing #hud .identity{display:none}
   #hud .weather{display:none}
-  body,body.cinematic{--dock:48px}
+
 }
 #pop .menu.phases{width:min(360px,calc(100vw - 20px))}
 #pop .phases .flat span{min-width:0;text-overflow:ellipsis;overflow:hidden;text-align:left;white-space:nowrap}
@@ -142,7 +140,6 @@ body,body.cinematic{--dock:54px}
 #hud .shieldHealth i{height:4px;border-radius:4px;background:linear-gradient(90deg,#4fa89d var(--hp),#958d8363 var(--hp))}
 #editor .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #editor .presets button{justify-content:center;text-align:center;padding:4px;font-size:.73rem}
-#marks .contactMark{height:8px!important;top:-2px!important}
 #marks .contactMark i{height:6px;width:6px;transform:rotate(45deg);background:#f48149;border:1px solid #fff5}
 .hitList{max-height:138px;overflow:auto;scrollbar-width:thin}
 .hitList button{width:100%;display:flex;justify-content:space-between;font-size:.79rem;padding:6px 8px}

@@ -1,3 +1,4 @@
+import {listeners} from '../engine/listeners.js'
 import {previous} from './reviewFrames.js'
 import {byId,categoryKeyOf,idOfKey,legacyCategory,packKeyOf} from '../catalog/collection.js'
 import {category,names,timecode} from '../i18n/lang.js'
@@ -21,13 +22,14 @@ const leadKeys=[
 const recentPacks=new Set(['judgment','bolide','siege','conflux','fracture','aureole','current','kiln','electric','breaker'])
 const allIds=()=>[...new Set([...leadKeys.map(idOfKey),...Object.keys(stills).map(Number)])].filter(id=>stills[id])
 export function createGallery({dialog,btn,showModal,esc}){
+  const events=listeners()
   let offset=0,sequence=[],family='all',part=50
-  dialog.addEventListener('input',e=>{
+  events.on(dialog,'input',e=>{
     if(e.target.id!=='curtainPosition')return
     part=Number(e.target.value)
     dialog.querySelector('.wipe')?.style.setProperty('--divide',part+'%')
   })
-  dialog.addEventListener('change',e=>{
+  events.on(dialog,'change',e=>{
     if(e.target.id!=='galleryFamily')return
     family=e.target.value
     gallery(false,family==='before')
@@ -48,8 +50,8 @@ export function createGallery({dialog,btn,showModal,esc}){
       return btn('still:'+id,'<img alt="" loading="lazy" decoding="async" data-picture="'+id+'"><b>'+esc(label(id))+'</b><small>#'+id+' · '+timecode(t)+'</small>',label(id),'frameTile')
     }).join('')
     const cat='Library'
-    showModal('gallery',headline()+' <small class="version">'+sequence.length+'</small>','film',
-      '<div class="frameActions">'+btn('catalog',icon('left')+cat,cat,'action')+picker+'<span>'+description()+'</span></div><div class="frameGrid">'+cards+'</div>')
+    showModal('gallery',headline(),'film',
+      '<div class="frameActions">'+btn('catalog',icon('left')+cat,cat,'action')+picker+'<span>'+description()+'</span></div><div class="frameGrid">'+cards+'</div>','',sequence.length)
     for(const image of dialog.querySelectorAll('img[data-picture]'))image.src=stills[image.dataset.picture][1]
     dialog.querySelector('.frameGrid').scrollTop=back?offset:0
   }
@@ -71,12 +73,12 @@ export function createGallery({dialog,btn,showModal,esc}){
       '<input type="range" min="0" max="100" step="1" value="'+part+'" id="curtainPosition" aria-label="Compare the original and revised frame"></div>':
       '<img alt="'+esc(label(id))+'" src="'+src+'">'
     const caption=older?'Drag to compare · Normal camera · Cinematic · Night':description()
-    showModal('frameDetail','#'+id+' · '+esc(label(id)),'film',
+    showModal('frameDetail','#'+id+' · '+label(id),'film',
       '<figure>'+reveal+'<figcaption>'+caption+' · '+timecode(t)+'</figcaption></figure>'+
       '<div class="frameActions">'+btn('stills:back',icon('grid'),headline(),'action')+
       btn('still:'+sequence[(i+n-1)%n],icon('left'),'Previous','action')+
       btn('still:'+sequence[(i+1)%n],icon('right'),'Next','action')+
       '<span>'+(i+1)+' / '+n+'</span>'+btn('seekStill:'+id,seek,seek,'action')+btn('id:'+id,icon('play')+open,open,'action green')+'</div>')
   }
-  return {gallery,show}
+  return {gallery,show,dispose:events.dispose}
 }

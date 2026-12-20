@@ -1,6 +1,7 @@
 import {SCENES} from '../catalog/scenes.js'
 import {sceneLibrary,findSceneEffects} from '../catalog/sceneEffects.js'
 import {icon} from './icons.js'
+import {listeners} from '../engine/listeners.js'
 
 export async function readScene(scene,signal){
   const res=await fetch('./'+scene.file,{cache:'no-store',signal})
@@ -12,7 +13,12 @@ export function createSceneEffects({dialog,showModal,esc}){
   let list=[],scope='',query='',request
   const pageSize=60
   let page=0
+  const events=listeners()
   function close(){
+    events.dispose()
+    clearRequest()
+  }
+  function clearRequest(){
     request?.abort()
     request=null
     list=[]
@@ -40,7 +46,7 @@ export function createSceneEffects({dialog,showModal,esc}){
     body.scrollTop=0
   }
   async function load(){
-    close()
+    clearRequest()
     page=0
     const input=dialog.querySelector('.sceneFxBar input')
     const body=dialog.querySelector('.sceneFxResults')
@@ -60,6 +66,7 @@ export function createSceneEffects({dialog,showModal,esc}){
     }
   }
   async function open(id,search){
+    close()
     if(id!==undefined){scope=id;query=search||''}
     const tabs=[{id:'',name:'All scenes'},...SCENES].map(s=>'<button class="seg" data-fx-scene="'+esc(s.id)+'">'+esc(s.name)+'</button>').join('')
     showModal('sceneFx','Scene effects','layers','<div class="sceneFxBar"><button class="seg" data-act="'+(scope?'scenes':'catalog')+'">'+icon('left')+' Library</button>'+
@@ -69,12 +76,12 @@ export function createSceneEffects({dialog,showModal,esc}){
       '<span role="status"></span><button class="seg" aria-label="Next page">'+icon('left')+'</button></nav></div>'+
       '<div class="sceneFxTabs">'+tabs+'</div><div class="sceneFxResults"></div>')
     const input=dialog.querySelector('.sceneFxBar input')
-    input.addEventListener('input',()=>{query=input.value;page=0;if(list.length)render()})
+    events.on(input,'input',()=>{query=input.value;page=0;if(list.length)render()})
     const pages=dialog.querySelector('.sceneFxPages')
-    pages.firstElementChild.onclick=()=>{page--;render()}
-    pages.lastElementChild.onclick=()=>{page++;render()}
+    events.on(pages.firstElementChild,'click',()=>{page--;render()})
+    events.on(pages.lastElementChild,'click',()=>{page++;render()})
     input.focus()
-    dialog.querySelector('.sceneFxTabs').addEventListener('click',e=>{
+    events.on(dialog.querySelector('.sceneFxTabs'),'click',e=>{
       const tab=e.target.closest('[data-fx-scene]')
       if(tab){scope=tab.dataset.fxScene;load()}
     })

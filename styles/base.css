@@ -2,7 +2,7 @@
 @font-face{font-family:Nunito;src:url(../vendor/nunito-latin-wght-normal.woff2);font-weight:200 1000;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212}
 @font-face{font-family:Bree;src:url(../vendor/bree-serif-latin-ext-400-normal.woff2);unicode-range:U+0100-024F}
 @font-face{font-family:Bree;src:url(../vendor/bree-serif-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212}
-:root{--ink:#383429;--forest:#254c44;--paper:#fff8e4;--line:#dbc7a1;--shadow:0 2px 0 #af9268,0 4px 0 #50372233,0 5px 13px #3f291f26;--edge:clamp(16px,2.1vw,36px);--top:clamp(18px,2.65vh,34px);--unit:54px;--dock:90px;--dock-y:clamp(19px,3vh,36px);font:800 16px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);font-synthesis:none}
+:root{font:800 16px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);font-synthesis:none}
 *{box-sizing:border-box}
 html,body,#stage{width:100%;height:100%;margin:0;overscroll-behavior:none;overflow:hidden}
 body{background:#a9dcd4}
@@ -15,6 +15,7 @@ body{background:#a9dcd4}
 #loader b{font:2.4rem Bree,Georgia,serif}
 #loader i{width:40px;height:40px;border-radius:100%;border:5px solid #28544626;border-top-color:var(--forest);animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Honor the native attribute even on controls whose layout uses flex or grid. */
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit;min-width:0}
 button,select{border:none;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -73,13 +74,13 @@ h1,h2,h3,.serif{font:400 1.38rem/1.13 Bree,Georgia,serif;color:#27463d;letter-sp
 .dock button:hover,.dock button[aria-expanded=true]{background:linear-gradient(#f9e3b2,#f4d395);border-color:#d6b170}
 .dock button.gold,.dock button[aria-expanded=true]{background:linear-gradient(#ffe69a,#f8c65c 70%,#ebaf41);box-shadow:inset 0 1.5px 1px #fff6cf,inset 0 -2px 1px #dca144,0 2px 2px #eadab3;border-color:#c59138;color:#4b3316}
 .weather{bottom:var(--dock-y);left:var(--edge);display:flex;gap:0;z-index:1;filter:drop-shadow(0 3px 3px #44290e52)}
-.weather:hover{filter:drop-shadow(0 3px 4px #44290e59) brightness(1.06)!important}
+#hud .weather:hover{filter:drop-shadow(0 3px 4px #44290e59) brightness(1.06)}
 .compass{position:relative;z-index:1;width:74px;height:74px;overflow:visible}
 #needle,#rose{transform-origin:40px 40px}
 .weather .paper{display:flex;align-items:center;gap:7px;font-size:.92rem;padding:10px 14px 10px 22px;margin-left:-14px;color:#2d5048;box-shadow:inset 0 0 0 2px #fff9e6,0 2px #a88d65;border-radius:0 14px 14px 0}
 .weather .ico{width:22px;height:22px}
 .zoom{display:flex;flex-direction:column;align-items:center;right:var(--edge);bottom:var(--dock-y);width:52px;padding:4px}
-.zoom .line{height:1px;width:27px;margin:2px 0;box-shadow:0 1px #fff}
+.zoom .line{height:1px;width:27px;margin:2px 0;box-shadow:0 1px var(--white)}
 .zoom button{height:40px;width:100%}
 .zoom button:first-child{font-size:.75rem;letter-spacing:-.03em;color:var(--forest);height:34px;text-transform:uppercase}
 .zoom .ico{width:19px;height:19px}
@@ -164,12 +165,10 @@ select{appearance:none;padding-right:28px;background-image:url("data:image/svg+x
   .left,.right{gap:8px}.history button{width:34px}.strip .random span{display:none}.strip .random{padding:0 10px}.right .export{padding:0 15px}.weather .paper{font-size:.82rem;padding-right:10px}.weather .ico{display:none}
 }
 @media(max-width:890px){
-  :root{--edge:13px;--unit:49px;--dock:81px;--top:15px;--dock-y:16px}
   .book .art{width:32px;height:32px}.book .serif{font-size:1.15rem}.strip .book{gap:5px;padding:0 4px}.history{display:none}.time button{width:34px}.time #toggle{width:40px}.time #speed{width:53px}
   .right .export{width:var(--unit);padding:0}.export span{display:none}.dock button{width:71px;font-size:.83rem}.dock .art{width:40px;height:39px}.weather .paper{display:none}.compass{width:65px;height:65px}.zoom{width:46px}.identity{max-width:42vw}
 }
 @media(max-width:660px){
-  :root{--unit:45px;--dock:76px;--top:max(10px,env(safe-area-inset-top));--edge:10px;--dock-y:max(12px,env(safe-area-inset-bottom))}
   .paper{border-radius:14px}.left,.right{gap:6px}.history{display:none}.right .help,.right #hide{display:none}
   .strip .book{gap:4px;padding:0 2px}.book .art{width:27px;height:27px}.book .serif{font-size:1.04rem}.book .ico{display:none}.strip .random{padding:0 7px}.random .ico{width:19px;height:19px}
   .time{left:auto;right:calc(2 * var(--unit) + var(--edge) + 12px);transform:none;padding:4px;gap:1px}.time button{width:31px}.time .ico{width:18px;height:18px}.time #speed{width:43px;gap:2px;font-size:.88rem}.time #toggle{width:33px}.time .ico-chevron{width:13px}
@@ -183,12 +182,12 @@ select{appearance:none;padding-right:28px;background-image:url("data:image/svg+x
 @media(max-width:415px){.right #full{display:none}.time{right:calc(var(--unit) + var(--edge) + 7px)}}
 @media(max-width:352px){.book .serif{display:none}.time #speed{width:39px}}
 @media(max-height:650px) and (orientation:landscape){
-  :root{--top:9px;--dock-y:11px;--edge:10px;--dock:65px;--unit:43px}
   .dock{padding:4px}.dock .art{width:31px;height:31px}.dock button{font-size:.77rem;gap:1px;width:65px}.compass{width:56px;height:56px}.zoom{width:42px}.zoom button,.zoom button:first-child{height:30px}
   .identity{top:calc(var(--top) + var(--unit) + 9px);min-height:44px;padding:3px 5px}.summary .art{width:34px;height:34px}.summary .serif{font-size:1.05rem}.summary small{font-size:.76rem}.editing .identity{display:none}.editing .weather{display:none}
   #editor{left:var(--edge);width:276px;transform:none;padding:13px;max-height:calc(100% - var(--top) - var(--unit) - 32px);bottom:12px}
   #editor header{margin-bottom:8px}#editor .content{gap:10px}#dialog{max-height:92dvh}
 }
+/* Accessibility preferences take precedence over every component animation. */
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .seek{padding:10px;border-top:1px solid #d6c6ab;min-width:170px;font-size:.885rem}
 .seek label{display:flex;justify-content:space-between}

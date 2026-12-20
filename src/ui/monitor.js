@@ -59,5 +59,11 @@ export function createMonitor(){
     stamp=ctx.currentTime-elapsed/rate
     source.start(0,elapsed%s.duration)
   }
-  return {toggle,sync,stop,recording,get enabled(){return on}}
+  function dispose(){
+    stop()
+    on=false
+    ctx?.close?.()
+    ctx=buffer=key=null
+  }
+  return {toggle,sync,stop,recording,dispose,get enabled(){return on}}
 }

@@ -85,9 +85,14 @@ export function shotStatus(s,t,host){
   if(!host||!own.status||!own.active(s)||s.main===false)return
   const local=sampleTime(s,t*(s.energy||1)*(s.rate||1))
   const {count,passed,health}=own.status(s,local)
-  const key=[count,passed,health].join('-')
+  const key=count+'-'+passed+'-'+health
   if(host.dataset.value===key)return
   host.dataset.value=key
-  host.innerHTML='<span>Hits <b>'+count+'</b> · Passed <b>'+passed+'</b></span>'+
-    '<span>Local shield <b>'+health+'%</b></span><i style="--hp:'+health+'%"></i>'
+  if(!host.firstElementChild)host.innerHTML='<span>Hits <b></b> · Passed <b></b></span>'+
+    '<span>Local shield <b></b></span><i></i>'
+  const labels=host.querySelectorAll('b')
+  labels[0].textContent=count
+  labels[1].textContent=passed
+  labels[2].textContent=health+'%'
+  host.lastElementChild.style.setProperty('--hp',health+'%')
 }

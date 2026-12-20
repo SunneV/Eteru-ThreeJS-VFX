@@ -114,7 +114,7 @@
 .contextPicker .practiceStart,#hud #practiceToggle{color:var(--paper);background:var(--forest)}
 #practiceHud{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:7px 12px;gap:8px;display:flex;align-items:center;font-size:.81rem;white-space:nowrap;pointer-events:auto}
 #practiceStatus{padding:5px 9px;border-radius:6px;color:var(--accent);background:var(--veil);min-width:106px;text-align:center}
-body.practicing #hud>:not(#practiceHud),body.practicing #panels,body.practicing #creatorMark,#practiceHud[hidden]{display:none!important}
+body.practicing #stage>#hud>:not(#practiceHud),body.practicing #stage>:is(#panels,#creatorMark){display:none}
 body.practicing canvas#view{cursor:crosshair}
 @media(max-width:700px){
   .workspaceCards{grid-template-columns:1fr}

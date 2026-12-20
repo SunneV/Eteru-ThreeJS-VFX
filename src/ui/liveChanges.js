@@ -50,7 +50,11 @@ export function shareEditor(snapshot,changed,notify,endpoint){
     changed()
   }
   window.addEventListener('pagehide',stop)
-  return {start,stop,get active(){return !!client},get direct(){return allowHandles},
+  function dispose(){
+    window.removeEventListener('pagehide',stop)
+    stop()
+  }
+  return {start,stop,dispose,get active(){return !!client},get direct(){return allowHandles},
     toggleDirect(){
       if(!client)return
       allowHandles=!allowHandles

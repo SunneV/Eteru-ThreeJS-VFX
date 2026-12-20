@@ -4,6 +4,7 @@ import {equipmentFor,EQUIPMENT_LABELS} from '../catalog/compatibility.js'
 import {actionProfile} from '../catalog/actions.js'
 import {PREVIEW_MODES} from '../actors/bind.js'
 import {icon} from './icons.js'
+import {escapeHtml as esc} from './dom.js'
 import {compatibleModes,scenariosFor,SCENARIOS,isBlast} from '../api/actions.js'
 
 import {workspaces} from './workspaceNav.js'
@@ -31,7 +32,7 @@ const paths={
 const symbol=id=>paths[id]?'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+paths[id]+'"/></svg>':
   equipmentIcon(({guard:'shield',mage:'wand',ward:'crescent_staff',slam:'hammer'})[id]||id)
 
-export function actionPicker(s,mode,weapon,distance,esc,scenario='auto',compact=false){
+export function actionPicker(s,{mode,weapon,distance,scenario='auto',compact=false}){
   const profile=actionProfile(s)
   const gear=equipmentFor(s,profile)
   const item=(act,name,mark,selected,hint=name)=>

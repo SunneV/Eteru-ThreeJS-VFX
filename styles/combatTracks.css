@@ -1,6 +1,6 @@
 /* Keep the shared ruler, scrubbing, selection and transport in Combat Studio. */
 #hud #score.combatScore{
-  --labelWidth:90px;--ct-row:23px;
+  --ct-row:23px;
   width:calc(100% - 24px);left:50%;bottom:12px;height:auto;max-height:none;pointer-events:auto;
 }
 #score.combatScore:not(.collapsed) .timelineBody{display:grid}
@@ -50,7 +50,7 @@
 }
 #hud #score.combatScore:not(.collapsed) .transport .rangeTools{display:flex}
 @media(max-width:760px){
-  #hud #score.combatScore{bottom:6px;width:calc(100% - 12px);--labelWidth:55px;--ct-row:19px;padding:3px 4px}
+  #hud #score.combatScore{bottom:6px;width:calc(100% - 12px);--ct-row:19px;padding:3px 4px}
   #hud #score.combatScore .labels .ctTrack .ico{display:none}
   #hud #score.combatScore .labels .ctTrack{font-size:.66rem}
   #hud #score.combatScore .ctClip span{font-size:.66rem;padding-inline:3px}

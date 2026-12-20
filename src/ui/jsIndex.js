@@ -1,3 +1,4 @@
+import {listeners} from '../engine/listeners.js'
 import {effects} from '../catalog/collection.js'
 import {jsRows,serialize,source} from '../export/jsIndex.js'
 export {jsRows,serialize}
@@ -16,6 +17,7 @@ function download(source){
 }
 
 export function createJsIndex({dialog,showModal,getCurrent,esc,icon}){
+  const events=listeners()
   let panel,opts,version=0
   const $=q=>panel.querySelector(q)
   const active=()=>panel&&dialog.contains(panel)
@@ -68,7 +70,7 @@ export function createJsIndex({dialog,showModal,getCurrent,esc,icon}){
       'Code selected. Press Ctrl+C or ⌘C to copy.',true)
   }
 
-  dialog.addEventListener('click',e=>{
+  events.on(dialog,'click',e=>{
     if(!active())return
     const button=e.target.closest('button[data-js]')
     if(!button||button.disabled||!panel.contains(button))return
@@ -87,12 +89,12 @@ export function createJsIndex({dialog,showModal,getCurrent,esc,icon}){
         break
     }
   })
-  dialog.addEventListener('input',e=>{
+  events.on(dialog,'input',e=>{
     if(!active()||!panel.contains(e.target)||e.target.dataset.js!=='query')return
     opts.query=e.target.value
     update()
   })
-  dialog.addEventListener('change',e=>{
+  events.on(dialog,'change',e=>{
     if(!active()||!panel.contains(e.target))return
     const key=e.target.dataset.js
     if(['includeId','includeTiming'].includes(key))opts[key]=e.target.checked
@@ -127,5 +129,5 @@ export function createJsIndex({dialog,showModal,getCurrent,esc,icon}){
     panel=dialog.querySelector('.jsPane')
     update()
   }
-  return {open}
+  return {open,dispose(){events.dispose();panel=null}}
 }

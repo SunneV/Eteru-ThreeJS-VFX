@@ -87,13 +87,13 @@ export function editTiming(doc,field,value){
 
 export function timingEditor(doc,esc,icon){
   const time=(field,label,seconds,min=0,max=doc.duration,step=.001)=>
-    `<input type="number" step="${step}" min="${min}" max="${max}" data-precise="${field}" aria-label="${label}" title="${label}" value="${+seconds.toFixed(4)}">`
+    `<input type="number" step="${step}" min="${min}" max="${max}" data-precise="${esc(field)}" aria-label="${label}" title="${label}" value="${+seconds.toFixed(4)}">`
   const beats=(doc.beats??[]).map(b=>`
     <div class="crBeatItem">
-      <input type="color" aria-label="Marker color" title="Marker color" data-cr-field="beat:${b.id}:color" value="${esc(b.color??'#f59e0b')}">
-      <input type="text" aria-label="Marker name" maxlength="64" data-cr-field="beat:${b.id}:label" value="${esc(b.label||b.id)}">
+      <input type="color" aria-label="Marker color" title="Marker color" data-cr-field="beat:${esc(b.id)}:color" value="${esc(b.color??'#f59e0b')}">
+      <input type="text" aria-label="Marker name" maxlength="64" data-cr-field="beat:${esc(b.id)}:label" value="${esc(b.label||b.id)}">
       ${time('beat:'+b.id+':at','Marker time (s)',b.at*doc.duration)}
-      <button data-cr="delBeat:${b.id}" title="Delete marker" aria-label="Delete marker">×</button>
+      <button data-cr="delBeat:${esc(b.id)}" title="Delete marker" aria-label="Delete marker">×</button>
     </div>`).join('')
   const entries=cues(doc).map(({key,index,id,label,color,clip})=>{
     const [a,b]=clip.at,d=doc.duration

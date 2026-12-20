@@ -1,10 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {pathToFileURL} from 'node:url'
 import path from 'node:path'
 import {inflateRawSync} from 'node:zlib'
 import {build} from 'esbuild'
-import {distSources,makeArchive,makeTemplate,publicPath,release,root} from '../scripts/assets.mjs'
+import {readLock} from '../scripts/ids.mjs'
+import {bundleEditor,distSources,editorPreloads,makeArchive,makeTemplate,publicPath,release,root} from '../scripts/assets.mjs'
 
 function unpackZip(buf){
   const files=new Map()
@@ -46,6 +49,55 @@ test('source archive includes assets, manifests, src and mcp without base64 bloa
   }
   const stillsSrc=files.get(release+'/src/ui/frames.js').toString('utf8')
   assert.doesNotMatch(stillsSrc,/data:image\/webp;base64/)
+})
+
+test('preloads deduplicate shared modules and leave lazy packs and external imports alone',()=>{
+  const dep=path=>({path,kind:'import-statement'})
+  const shared='dist/chunks/common.js'
+  const outputs={
+    'dist/app.js':{imports:[dep('dist/chunks/main.js'),dep(shared),{kind:'dynamic-import',path:'dist/chunks/optional.js'}]},
+    'dist/chunks/main.js':{bytes:500,imports:[dep(shared),{...dep('three'),external:true}]},
+    [shared]:{bytes:999,imports:[dep('dist/chunks/basis.js')]},
+    'dist/chunks/basis.js':{bytes:100,imports:[dep(shared)]},
+    'dist/chunks/optional.js':{bytes:9000,imports:[]}
+  }
+  assert.deepEqual(editorPreloads({outputs},path.join(root,'dist')),['./chunks/common.js','./chunks/main.js','./chunks/basis.js'])
+  assert.deepEqual(editorPreloads({outputs},'dist'),editorPreloads({outputs},path.join(root,'dist')))
+})
+
+test('the split production catalog initializes its packs before resolving reaction sources',async t=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'vfx-catalog-'))
+  t.after(()=>rm(dir,{recursive:true,force:true,maxRetries:3}))
+  const html=await readFile(path.join(root,'index.html'),'utf8')
+  const entry=html.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/i)?.[1]
+  assert.ok(entry)
+  const {outputFiles,metafile}=await bundleEditor(entry,dir,{metafile:true})
+  const preloads=editorPreloads(metafile,dir)
+  const paths=new Set(outputFiles.map(f=>f.path))
+  assert.ok(preloads.length&&preloads.length<paths.size-1)
+  assert.ok(preloads.every(rel=>paths.has(path.resolve(dir,rel))))
+  const encoders=Object.keys(metafile.outputs).find(file=>metafile.outputs[file].entryPoint==='src/export/atlasTools.js')
+  assert.ok(encoders,'missing optional atlas encoders')
+  assert.ok(!preloads.some(rel=>path.resolve(dir,rel)===path.resolve(root,encoders)))
+  const catalog=Object.keys(metafile.outputs).find(name=>metafile.outputs[name].inputs['src/catalog/collection.js']?.bytesInOutput>0)
+  assert.ok(catalog,'catalog missing from the production build')
+  await writeFile(path.join(dir,'package.json'),'{"type":"module"}')
+  await Promise.all(outputFiles.map(async f=>{
+    await mkdir(path.dirname(f.path),{recursive:true})
+    await writeFile(f.path,f.contents)
+  }))
+  // Loading just this chunk exposes accidental dependence on side effects
+  // from unrelated UI chunks. Public IDs must match the unbundled catalog.
+  const chunk=await import(pathToFileURL(path.resolve(root,catalog)))
+  const {effects,keyOfId}=await import('../src/catalog/collection.js')
+  const lock=readLock()
+  // esbuild may rename exports, or expose the ID map instead of the array.
+  const candidates=Object.values(chunk).map(v=>v instanceof Map?[...v.values()]:v)
+  const records=candidates.find(v=>Array.isArray(v)&&v.length===effects.length&&v.every(e=>Number.isSafeInteger(e?.id)&&e.kind))
+  assert.ok(records,'missing preset records in the production catalog')
+  assert.deepEqual(Object.fromEntries(records.map(e=>[e.id,keyOfId(e.id)])),
+    Object.fromEntries(Object.entries(lock).map(([id,e])=>[id,e.key])))
+  assert.deepEqual(JSON.parse(JSON.stringify(records)),JSON.parse(JSON.stringify(effects)))
 })
 
 test('distSources replaces source.js cleanly for multi-file dist builds',async()=>{

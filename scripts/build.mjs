@@ -3,7 +3,7 @@ import path from 'node:path'
 import {deflateRawSync} from 'node:zlib'
 import {build,transform} from 'esbuild'
 import {zip} from '../src/export/archive.js'
-import {distSources,makeArchive,makeTemplate,noticeText,release,root} from './assets.mjs'
+import {bundleEditor,distOptions as common,editorPreloads,makeArchive,makeTemplate,noticeText,release,root} from './assets.mjs'
 import {buildCatalogIndex} from './index.mjs'
 
 const distDir=path.join(root,'dist')
@@ -16,9 +16,8 @@ const sheets=Array.from(html.matchAll(styles),match=>'@import '+JSON.stringify(m
 const entry=html.match(module)?.[1]
 if(!entry||!sheets.length)throw Error('Missing module entry or stylesheets in index.html')
 
-const common={absWorkingDir:root,bundle:true,target:'es2022',charset:'utf8',minify:true,write:false,legalComments:'inline'}
 const [app,style,licenses]=await Promise.all([
-  build({...common,entryPoints:[entry],format:'esm',splitting:true,outdir:distDir,entryNames:'app',chunkNames:'chunks/[name]-[hash]',plugins:[distSources()]}),
+  bundleEditor(entry,distDir,{metafile:true}),
   build({...common,stdin:{contents:sheets.join('\n'),loader:'css',resolveDir:root},loader:{
     '.woff2':'dataurl','.woff':'dataurl','.png':'dataurl','.webp':'dataurl','.svg':'dataurl','.jpg':'dataurl'
   }}),
@@ -35,9 +34,12 @@ for(const f of appFiles){
 }
 
 let firstStyle=true
+const preloads=editorPreloads(app.metafile,distDir)
+  .map(file=>'<link rel="modulepreload" href="'+file+'">').join('\n')
 const page=html
   .replace(styles,()=>firstStyle?(firstStyle=false,'<link rel="stylesheet" href="./app.css">'):'')
   .replace(map,'')
+  .replace('</head>',preloads+'\n</head>')
   .replace(/^[ \t]+$/gm,'')
   .replace(module,'<script type="module" src="./app.js"></script>')
 

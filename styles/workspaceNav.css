@@ -49,7 +49,6 @@ body:not(.sceneView) #panels #editor{margin-top:38px;max-height:calc(100% - 38px
 #combatStudio .wsLibrary button{flex:1}
 #combatStudio .cbMeters{top:101px}
 @media(max-width:930px){
-  body:not(.sceneView){--toolsTop:calc(var(--top) + 2 * (var(--unit) + var(--gap)) + 36px)}
   #hud .wsSlot{height:79px}
   #hud .toolbar .actions{align-self:start}
   body:not(.sceneView) #panels #editor{margin-top:0;max-height:100%}

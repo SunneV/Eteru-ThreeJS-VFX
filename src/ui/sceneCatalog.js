@@ -1,8 +1,10 @@
+import {listeners} from '../engine/listeners.js'
 // The same gallery layout is used for individual attacks and complete fights.
-import {SCENES,SCENE_CATEGORIES,queryScenes,sceneCategoryCounts} from '../catalog/scenes.js'
+import {escapeHtml as defaultEsc} from './dom.js'
+import {preferences} from './preferences.js'
+import {SCENE_BY_ID,SCENES,SCENE_CATEGORIES,queryScenes,sceneCategoryCounts} from '../catalog/scenes.js'
 import {icon} from './icons.js'
 
-const defaultEsc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pageSize=12
 const initial=()=>({category:'all',query:'',theme:'',saved:false,expanded:null,page:0})
 const catalogThemes=scenes=>[...new Set(scenes.flatMap(s=>s.themes??[]))]
@@ -83,6 +85,7 @@ export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites
 }
 
 export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite,current=()=>null,play,scenes=SCENES}){
+  const events=listeners()
   const themes=catalogThemes(scenes)
   let state=initial()
   function render(){
@@ -154,9 +157,21 @@ export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites
     if(a==='scReset')state=initial()
     refresh()
   }
-  dialog.addEventListener('input',e=>{
+  events.on(dialog,'input',e=>{
     if(e.target.id!=='scQuery')return
     state.query=e.target.value;state.expanded=null;state.page=0;refresh()
   })
-  return {open,refresh,action,random,getState:()=>({...state})}
+  return {open,refresh,action,random,dispose:events.dispose,getState:()=>({...state})}
+}
+
+export function createSavedSceneCatalog(options){
+  const key='eteru-threejs-vfx-scene-fav-v1'
+  const favorites=preferences.readSet(key)
+  function onToggleFavorite(id){
+    if(!SCENE_BY_ID[id])return
+    if(favorites.has(id))favorites.delete(id)
+    else favorites.add(id)
+    preferences.write(key,[...favorites])
+  }
+  return createSceneCatalog({...options,getFavorites:()=>favorites,onToggleFavorite})
 }

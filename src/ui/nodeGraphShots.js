@@ -1,6 +1,6 @@
+import {escapeHtml as esc} from './dom.js'
 import {icon} from './icons.js'
 
-const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pretty=x=>esc(x).replace(/^\d+[_-]|^blk-/,'').replace(/[_-]/g,' ')
 const clock=(t,duration)=>(t*duration).toFixed(2)+'s'
 const overlaps=(n,shot)=>!shot||n.at[0]<shot.at[1]&&n.at[1]>shot.at[0]
@@ -73,16 +73,16 @@ export function sceneMap(model,selected,duration,shot){
       const aim=[point(model,shot.aim,'Aim')]
       if(shot.eyeToAnchor&&shot.eyeToAnchor!==shot.eyeAnchor)eye.push(point(model,shot.eyeToAnchor,'End'))
       if(typeof shot.aimTo==='string'&&shot.aimTo!==shot.aim)aim.push(point(model,shot.aimTo,'End'))
-      const lens=shot.fov?[shot.fov,shot.fovTo].filter(Boolean).map(v=>Number(v)+'°').join(' → '):'Camera'
+      const lens=shot.fov?Number(shot.fov)+'°'+(shot.fovTo?' → '+Number(shot.fovTo)+'°':''):'Camera'
       camera=lane(n,eye,aim,esc(lens)+' · '+pretty(shot.ease||'Shot'),'ngLens')
       continue
     }
-    if(['rig','stage','camera'].includes(n.role)){
+    if(n.role==='rig'||n.role==='stage'||n.role==='camera'){
       cast.push(card(n,pretty(n.meta?.rig?.weapon||n.subtitle),'ngCastCard'))
       continue
     }
-    const [before,after]=links.get(n.id)||[[],[]]
-    const from=[...before.values()],to=[...after.values()]
+    const peers=links.get(n.id)
+    const from=peers?[...peers[0].values()]:[],to=peers?[...peers[1].values()]:[]
     const priority=(from.length?1:0)+(to.length?1:0)
     const coords=vector(n.meta?.position)
     if(!from.length&&coords)from.push({title:'World',label:coords})

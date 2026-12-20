@@ -52,5 +52,9 @@ export function libraryShare(endpoint,projects,changed,notify){
     changed()
   }
   window.addEventListener('pagehide',stop)
-  return {start,stop,get active(){return !!client}}
+  function dispose(){
+    window.removeEventListener('pagehide',stop)
+    stop()
+  }
+  return {start,stop,dispose,get active(){return !!client}}
 }

@@ -1,0 +1,84 @@
+import {creatorLinks} from './about.js'
+import {escapeHtml as esc} from './dom.js'
+import {ib} from './editorButtons.js'
+import {icon} from './icons.js'
+import {phaseMenu,settingMenu} from './playbackMenu.js'
+import {studioVisits} from './visits.js'
+import {studioLogo} from './workspaceNav.js'
+import {workspaceHome} from './workspaces.js'
+import {qualities as qualityLabels} from '../api/state.js'
+
+export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release,read}){
+  const document=dialog.ownerDocument
+  const $=selector=>document.querySelector(selector)
+  let modal='',pop='',previousFocus
+  function closePop(){pop='';menu.replaceChildren()}
+  function showPhases(){
+    if(pop==='phases'){closePop();return}
+    pop='phases'
+    const {state,span,marks,currentDoc,lastPhase}=read()
+    phaseMenu(menu,{state,span,marks,currentDoc,lastPhase})
+  }
+  function openPop(name){
+    if(pop===name){closePop();return}
+    pop=name
+    const {state,speed}=read()
+    settingMenu(menu,name,name==='speed'?speed:state.quality,qualityLabels)
+  }
+  function showModal(type,title,image,html,footer='',versionText){
+    release(modal)
+    sound.stop()
+    $('#notice').hidden=true
+    if(!modal)previousFocus=document.activeElement
+    closePop()
+    modal=type
+    curtain.hidden=false
+    dialog.className='paper '+type
+    const badge=type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
+    const heading=type==='workspaces'?studioLogo():esc(title)+
+      (versionText==null?'':' <small class="version">'+esc(versionText)+'</small>')
+    const content='<header>'+badge+'<h2 id="modalName">'+heading+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
+    dialog.innerHTML=footer?'<div class="paper workspaceWindow">'+content+'</div>'+footer:content
+    dialog.scrollTop=0
+    dialog.querySelector('button')?.focus({preventScroll:true})
+  }
+  function closeModal(){
+    if(!modal||read().working)return
+    release(modal)
+    modal='';curtain.hidden=true;dialog.innerHTML=''
+    previousFocus?.focus?.({preventScroll:true})
+    previousFocus=null
+  }
+  function modalKey(e){
+    if(e.key==='Enter'&&e.target.id==='query')$('.listRow')?.click()
+    if(e.key==='Tab'){
+      const els=[...dialog.querySelectorAll('button:not(:disabled), a[href], select, input, [tabindex="0"]')]
+      if(e.shiftKey&&e.target===els[0]){e.preventDefault();els.at(-1)?.focus()}
+      else if(!e.shiftKey&&e.target===els.at(-1)){e.preventDefault();els[0]?.focus()}
+    }
+  }
+
+  const visits=studioVisits()
+  function openWorkspaces(){
+    const socials='<nav class="creatorLinks homeProfiles" aria-label="Creator and version">'+creatorLinks(true)+'</nav>'
+    const counter='<div class="studioVisits" hidden>'+icon('eye')+'<span>Studio visits</span><strong></strong></div>'
+    const footer='<footer class="homeFooter">'+socials+counter+'</footer>'
+    showModal('workspaces','Eteru ThreeJS VFX','layers',workspaceHome(),footer)
+    visits.display(dialog.querySelector('.studioVisits'))
+    dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
+  }
+
+  async function fullscreen(){
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
+      else throw Error()
+    }catch{toast('Fullscreen mode is unavailable in this view.')}
+  }
+
+  return {
+    showModal,closeModal,showPhases,openPop,closePop,modalKey,fullscreen,openWorkspaces,visits,
+    get modal(){return modal},
+    get pop(){return pop}
+  }
+}

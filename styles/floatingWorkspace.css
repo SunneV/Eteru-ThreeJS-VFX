@@ -1,7 +1,6 @@
 /* One desktop scale and header baseline across Creative, VFX, Combat and Scenes. */
 @media(min-width:1151px){
   body,body.creativeActive{
-    --edge:12px;--top:12px;--dock-y:10px;--gap:8px;--barH:34px;--unit:36px;
     --cr-top:84px
   }
   body.creativeActive #hud .toolbar,#hud .toolbar{inset:var(--top) var(--edge) auto}

@@ -3,10 +3,7 @@
 #loader i{border-color:#faca6e32;border-top-color:#f6cb80}
 #loader button{color:#283332}
 .cinematic{
-  --ink:#f6f1e7;--forest:#eccb91;--paper:#202426;--line:#77664e;--gold:#edca8d;
-  --shadow:0 6px 21px #03060748,0 1px 3px #0005;
-  color:var(--ink);font-weight:680;--dock:84px
-}
+  color:var(--ink);font-weight:680;}
 .cinematic .paper,.cinematic #editor,.cinematic #dialog,.cinematic #pop .menu{
   color:var(--ink);background:linear-gradient(125deg,#2c3030f2,#161c20f5 65%,#1a1f22fa);
   border:1px solid #c9ab7f99;border-radius:10px;
@@ -79,6 +76,6 @@
 .cinematic input[type=range]::-moz-range-track{background:linear-gradient(to right,#dcbb81 var(--pct),#56595a var(--pct))}
 .cinematic input[type=range]::-moz-range-thumb{background:#ffe4ae;box-shadow:0 0 0 2px #23201f;border-color:#e4c185}
 .cinematic #editor,.cinematic #dialog{background:linear-gradient(135deg,#293033fa,#171d21fc)}
-@media(max-width:890px){.cinematic{--dock:78px}.cinematic .dock button{font-size:.82rem}.cinematic .strip .book{gap:6px}.cinematic .book .serif{font-size:1.11rem}}
-@media(max-width:660px){.cinematic{--dock:72px}.cinematic .dock .art{width:29px;height:29px}.cinematic .dock button{font-size:clamp(.65rem,2.95vw,.82rem);letter-spacing:0}.cinematic .summary .serif{font-size:1.1rem}.cinematic .identity .art{width:30px;height:33px}.cinematic .strip .book .art{width:24px;height:24px}.cinematic .book .serif{font-size:1.03rem}.cinematic .identity .summary{gap:6px}}
-@media(max-height:650px) and (orientation:landscape){.cinematic{--dock:64px}.cinematic .dock button{gap:2px}.cinematic .dock .art{width:26px;height:26px}.cinematic .identity .art{height:30px}.cinematic .summary .serif{font-size:1.04rem}}
+@media(max-width:890px){.cinematic .dock button{font-size:.82rem}.cinematic .strip .book{gap:6px}.cinematic .book .serif{font-size:1.11rem}}
+@media(max-width:660px){.cinematic .dock .art{width:29px;height:29px}.cinematic .dock button{font-size:clamp(.65rem,2.95vw,.82rem);letter-spacing:0}.cinematic .summary .serif{font-size:1.1rem}.cinematic .identity .art{width:30px;height:33px}.cinematic .strip .book .art{width:24px;height:24px}.cinematic .book .serif{font-size:1.03rem}.cinematic .identity .summary{gap:6px}}
+@media(max-height:650px) and (orientation:landscape){.cinematic .dock button{gap:2px}.cinematic .dock .art{width:26px;height:26px}.cinematic .identity .art{height:30px}.cinematic .summary .serif{font-size:1.04rem}}

@@ -1,6 +1,6 @@
 body.combatActive #stage>:is(#panels,#shading,#recover,#creatorMark,#nodeGraphDrawer,#debugDrawer),
-body.combatActive #hud>:not(#score){display:none!important}
-body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
+body.combatActive #stage>#hud>:not(#score){display:none}
+body.combatActive #hud{display:block;opacity:1;visibility:visible}
 #combatStudio{position:absolute;inset:0;pointer-events:none;color:var(--ink);font:800 12px/1.26 Nunito,system-ui,sans-serif;--cb-track:186px;--cb-active:var(--forest);--cb-on:var(--paper)}
 .cinematic #combatStudio{--cb-active:var(--gold);--cb-on:#261d12}
 #combatStudio .paper{pointer-events:auto;background:var(--bar-bg);border-radius:11px;border:1px solid var(--bar-line);
@@ -18,7 +18,7 @@ body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
 #combatStudio button svg{width:15px;height:15px;flex-shrink:0}
 #combatStudio .cbHelp{position:absolute;top:61px;left:12px;padding:7px 10px;max-width:calc(100% - 340px)}
 .cbHelp b{color:var(--cb-active);margin-left:7px}
-#combatStudio aside{position:absolute;right:12px;top:62px;width:clamp(290px,24vw,316px);max-height:calc(100% - 62px - var(--cb-track));display:flex;flex-direction:column;overflow:hidden}
+#combatStudio aside{position:absolute;right:12px;left:var(--cb-left,auto);top:var(--cb-top,62px);width:clamp(290px,24vw,316px);max-height:calc(100% - 62px - var(--cb-track));display:flex;flex-direction:column;overflow:hidden}
 #combatStudio header{cursor:grab;touch-action:none;padding:4px 7px 4px 12px;height:38px;flex-shrink:0}
 #combatStudio header b{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #combatStudio header b:before{content:'⠿';margin-right:7px;opacity:.63}
@@ -98,7 +98,7 @@ body.combatActive #hud{display:block!important;opacity:1;visibility:visible}
   #combatStudio .cbBar{gap:1px}
 }
 @media(max-width:760px) and (min-height:511px){
-  #combatStudio aside{top:auto!important;bottom:var(--cb-track);left:6px!important;right:6px;width:auto;max-height:38%;height:34%}
+  #combatStudio aside{top:auto;bottom:var(--cb-track);left:6px;right:6px;width:auto;max-height:38%;height:34%}
   #combatStudio .cbTop{inset:6px 6px auto;gap:3px}
   #combatStudio .cbBar button{min-width:27px;padding:3px}
   #combatStudio .cbBar{height:36px;padding:2px}

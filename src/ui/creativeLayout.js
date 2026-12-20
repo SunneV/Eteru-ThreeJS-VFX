@@ -1,5 +1,9 @@
+import {listeners} from '../engine/listeners.js'
+import {preferences} from './preferences.js'
+
 // Positions of floating panels are relative to the space left above the tracks.
 const key='eteru.creative.docks.v2'
+const dockSides=new Set(['left','right','free'])
 const initial=()=>({
   creativeShelf:{side:'free',width:266,x:0,y:0},
   creativeInspector:{side:'free',width:310,x:1,y:0},
@@ -8,16 +12,15 @@ const initial=()=>({
 const bound=(n,min,max)=>Math.max(min,Math.min(max,n))
 function read(){
   const layout=initial()
-  try{
-    const saved=JSON.parse(localStorage.getItem(key))
-    for(const k of ['creativeShelf','creativeInspector']){
-      const p=saved?.[k]
-      if(p&&['left','right','free'].includes(p.side)&&[p.width,p.x??0,p.y??0,p.height??0].every(Number.isFinite))
-        layout[k]={side:p.side,width:p.width,x:p.x,y:p.y,height:p.height}
-    }
-    if(Number.isFinite(saved?.tracks))layout.tracks=saved.tracks
-    if(Number.isFinite(saved?.cameraHeight))layout.cameraHeight=saved.cameraHeight
-  }catch{}
+  const saved=preferences.read(key,null)
+  for(const k of ['creativeShelf','creativeInspector']){
+    const p=saved?.[k]
+    if(p&&dockSides.has(p.side)&&Number.isFinite(p.width)&&Number.isFinite(p.x??0)
+      &&Number.isFinite(p.y??0)&&Number.isFinite(p.height??0))
+      layout[k]={side:p.side,width:p.width,x:p.x,y:p.y,height:p.height}
+  }
+  if(Number.isFinite(saved?.tracks))layout.tracks=saved.tracks
+  if(Number.isFinite(saved?.cameraHeight))layout.cameraHeight=saved.cameraHeight
   return layout
 }
 const grip='<span class="crGrip" aria-hidden="true">⠿</span>'
@@ -26,10 +29,11 @@ export const dockTools=grip+'<button type="button" class="crDock" data-dock="lef
 export const resizeTools='<button class="crResize" type="button" aria-label="Resize panel" title="Drag to resize · Arrow keys resize" data-resize></button>'
 
 export function bindCreativeLayout(root){
+  const {on,dispose:clear}=listeners()
   const area=root.querySelector('.crPaneArea'),body=document.body
   const panels=[...area.children]
   let layout=read(),drag=null
-  function save(){try{localStorage.setItem(key,JSON.stringify(layout))}catch{}}
+  function save(){preferences.write(key,layout)}
   function update(){
     if(root.hidden)return
     const {width:w,height:h}=area.getBoundingClientRect()
@@ -64,18 +68,18 @@ export function bindCreativeLayout(root){
     p.side=side;p.height=0
     update();save()
   }
-  root.addEventListener('click',e=>{
+  on(root,'click',e=>{
     const button=e.target.closest('[data-dock]')
     if(button)dock(button.closest('.crPaneArea > *'),button.dataset.dock)
     if(e.target.closest('[data-layout-reset]')){layout=initial();update();save()}
   })
-  root.addEventListener('dblclick',e=>{
+  on(root,'dblclick',e=>{
     const panel=e.target.closest('.crPaneArea > *')
     if(!panel||!e.target.closest('.crHead,[data-resize]')||e.target.closest('button:not([data-resize])'))return
     const defaults=initial()[panel.id]
     layout[panel.id]=defaults;update();save()
   })
-  root.addEventListener('keydown',e=>{
+  on(root,'keydown',e=>{
     if(!e.target.matches('[data-resize]')||!/^Arrow/.test(e.key))return
     const panel=e.target.closest('.crPaneArea > *'),model=layout[panel.id]
     e.preventDefault();e.stopPropagation()
@@ -83,7 +87,7 @@ export function bindCreativeLayout(root){
     else model.width=panel.offsetWidth+(e.key==='ArrowLeft'?-12:12)*(model.side==='right'?-1:1)
     update();save()
   })
-  area.addEventListener('pointerdown',e=>{
+  on(area,'pointerdown',e=>{
     const panel=e.target.closest('.crPaneArea > *')
     if(!panel||e.button!==0)return
     for(const p of panels)p.classList.toggle('front',p===panel)
@@ -95,7 +99,7 @@ export function bindCreativeLayout(root){
     area.setPointerCapture(e.pointerId)
     panel.classList.add('moving')
   })
-  area.addEventListener('pointermove',e=>{
+  on(area,'pointermove',e=>{
     if(drag?.id!==e.pointerId)return
     const {panel,box,space,initial:p}=drag,m=layout[panel.id]
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y
@@ -128,7 +132,7 @@ export function bindCreativeLayout(root){
     delete area.dataset.snap
     update();save()
   }
-  for(const name of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(name,end)
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])on(area,name,end)
   const observer=globalThis.ResizeObserver&&new ResizeObserver(update)
   observer?.observe(area)
   const trackHandle=document.createElement('button')
@@ -153,8 +157,8 @@ export function bindCreativeLayout(root){
   trackHandle.onlostpointercapture=()=>{grab=null;save()}
   trackHandle.ondblclick=()=>{layout[body.classList.contains('crCamera')?'cameraHeight':'tracks']=null;update();save()}
   trackHandle.onkeydown=e=>{
-    if(!['ArrowUp','ArrowDown'].includes(e.key))return
+    if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
     e.preventDefault();e.stopPropagation();tracks(document.getElementById('score').offsetHeight+(e.key==='ArrowUp'?16:-16));save()
   }
-  return {update,dispose:()=>observer?.disconnect()}
+  return {update,dispose(){clear();observer?.disconnect();trackHandle.remove()}}
 }

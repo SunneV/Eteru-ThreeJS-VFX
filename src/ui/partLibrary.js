@@ -5,6 +5,7 @@ import {createBlockLayer,presetToCreativeDoc,uniqueLayerName} from '../catalog/c
 import {createComposition} from '../core/compose.js'
 import {renderParts} from '../core/renderParts.js'
 import {presetParts} from './presetParts.js'
+import {updateMarkup} from './dom.js'
 
 const label=id=>id.replaceAll('-',' ').replace(/^./,x=>x.toUpperCase())
 
@@ -79,7 +80,7 @@ export function miniComponents(){
 
 export function partLibrary(settings){
   let blocks,minis,source,request=0
-  const items=new Map()
+  const items=new Map(),searchText=new WeakMap()
   return {
     lookup:key=>items.get(key),
     async show(grid,count,sample,id,query,esc,mini=false){
@@ -90,21 +91,26 @@ export function partLibrary(settings){
         if(tick!==request||!grid.isConnected)return
         const terms=query.split(/\s+/)
         const hits=rows.filter(item=>{
-          const text=[item.name,item.source,item.id,item.tags].join(' ').toLowerCase()
+          let text=searchText.get(item)
+          if(text===undefined){
+            text=[item.name,item.source,item.id,item.tags].join(' ').toLowerCase()
+            searchText.set(item,text)
+          }
           return terms.every(q=>text.includes(q))
         })
         count.textContent=hits.length+' / '+rows.length
         items.clear()
-        grid.innerHTML=hits.map(part=>{
+        updateMarkup(grid,hits.map(part=>{
           items.set(part.id,part)
           return `<button type="button" class="crBlockCard crPartCard" draggable="true" data-cr="addPart:${esc(part.id)}" title="${esc(part.source+' · '+part.name)}">
             <span class="crCardGrip">⠿</span><b>${esc(part.name)}</b><small>${esc(part.source)}</small></button>`
-        }).join('')||'<p class="crEmpty">No matching parts.</p>'
+        }).join('')||'<p class="crEmpty">No matching parts.</p>')
         grid.scrollTop=0
         sample.mount()
       }catch(error){
         if(tick!==request||!grid.isConnected)return
-        grid.innerHTML='<p class="crEmpty">Cannot load these parts.</p>'
+        items.clear()
+        updateMarkup(grid,'<p class="crEmpty">Cannot load these parts.</p>')
         console.warn('Part library',error)
       }
     }

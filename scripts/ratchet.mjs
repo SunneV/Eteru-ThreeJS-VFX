@@ -19,6 +19,8 @@ export const metrics={
   kindOutsidePacks:'`kind === \'name\'` comparisons anywhere in src/ except src/packs/',
   kindLists:'`[...].includes(x.kind)` lists in src/engine, ui, catalog, export and shared',
   idLiterals:'numeric preset-ID conditions in src/ (id === 621, has(410, …), [4,155].includes)',
+  glslPresetLiterals:'numeric preset tests on the GLSL code uniform in src/',
+  glslHelperCopies:'local polar, hsh and frost helpers outside src/core/glsl/',
   base64Bytes:'bytes of src/ files that embed data:image/…;base64',
   glslHashCopies:'src/ files defining GLSL `float hash(`',
   glslSatCopies:'src/ files defining GLSL `float sat(`',
@@ -39,7 +41,7 @@ export async function measure(base=root){
     name:path.relative(base,file).replaceAll('\\','/'),
     text:readFileSync(file,'utf8').replaceAll('\r\n','\n')
   }))
-  const value={kindCentral:0,kindOutsidePacks:0,kindLists:0,idLiterals:0,base64Bytes:0,glslHashCopies:0,glslSatCopies:0,lcgCopies:0,shaderMaterialSites:0}
+  const value=Object.fromEntries(Object.keys(metrics).map(name=>[name,0]))
   for(const {name,text} of files){
     const kinds=count(text,kindTest)
     if(central.some(dir=>name.startsWith(dir))){
@@ -47,6 +49,10 @@ export async function measure(base=root){
       value.kindLists+=count(text,/\]\s*\.includes\(\s*[\w.]*\bkind\s*\)/g)
     }
     if(!name.startsWith('src/packs/'))value.kindOutsidePacks+=kinds
+    value.glslPresetLiterals+=count(text,/\bcode\s*(?:[!=]=|[<>]=?)\s*\d+/g)
+    if(!name.startsWith('src/core/glsl/')){
+      value.glslHelperCopies+=count(text,/\bfloat\s+(?:hsh|frost)\s*\(|\bvec2\s+polar\s*\(float\s+(\w+)\)\s*\{\s*return\s+vec2\(cos\(\1\),sin\(\1\)\)/g)
+    }
     value.idLiterals+=count(text,/\bid\s*(===|==|!==|>=|<=|>|<)\s*[0-9]{2,4}|has\([0-9]|\[[0-9]{2,4}(,[0-9]{2,4})+\]\.includes/g)
     if(/data:image\/[\w.+-]+;base64/.test(text))value.base64Bytes+=Buffer.byteLength(text)
     if(text.includes('float hash('))value.glslHashCopies++
@@ -71,7 +77,7 @@ export function judge(value,ceilings){
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const value=await measure(),ceilings=readCeilings(),rows=judge(value,ceilings)
   const pad=(s,n)=>String(s).padEnd(n)
-  for(const r of rows)console.log(pad(r.key,18)+pad(r.value?.toLocaleString('en-US'),12)+pad('≤ '+(r.ceiling?.toLocaleString('en-US')??'—'),14)+
+  for(const r of rows)console.log(pad(r.key,23)+pad(r.value?.toLocaleString('en-US'),12)+pad('≤ '+(r.ceiling?.toLocaleString('en-US')??'—'),14)+
     (r.ceiling===undefined?'missing':r.over?'OVER':r.value<r.ceiling?'lower: --lower':'ok'))
   if(process.argv.includes('--lower')){
     const next={...ceilings}

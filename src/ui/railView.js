@@ -1,0 +1,151 @@
+import {byId} from '../catalog/collection.js'
+import {filterBar,filterSheet} from './railFilters.js'
+import {rowHeight,mountRailItem} from './railRow.js'
+import {updateMarkup} from './dom.js'
+
+const overscan=3
+
+export function createRailView({root,events,getCurrent,esc,icon,read}){
+  let box,spacer,field,scopeSelect,refine,counter,empty,pending=0
+  const mounted=new Map()
+  const $=selector=>root.querySelector(selector)
+  function action(key,symbol,title){
+    return '<button type="button" class="railControl" data-rail="'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+icon(symbol)+'</button>'
+  }
+
+  function build(){
+    const {search}=read()
+    const title='Effects',hint='Name or #ID'
+    root.setAttribute('aria-label','Quick effect picker')
+    root.style.setProperty('--railRow',rowHeight+'px')
+    root.innerHTML='<div class="railHeading" title="Drag to move · Double-click to reset">'+icon('grip')+'<strong class="serif">'+title+'</strong>'+
+      '<span class="railCounter" role="status" aria-live="polite"></span>'+
+        '<button class="flat openStudies" data-act="spellReview" title="Review nine Arcane Forms" aria-label="Review nine Arcane Forms">Review</button>'+
+      '<button class="flat railSceneFx" data-act="sceneEffects" title="Scene effects" aria-label="Scene effects">'+icon('film')+'</button>'+
+      action('prev','left','Previous effect')+
+      action('next','right','Next effect')+
+      action('close','close','Hide list')+'</div>'+
+      '<div class="railFilters"><label class="railSearch">'+icon('search')+
+      '<input class="inp" type="search" autocomplete="off" spellcheck="false" id="railQuery" placeholder="'+hint+'" aria-label="Search effects"></label>'+
+      '<div id="railScope" class="railScopeNav"></div><div id="railRefine" hidden></div></div>'+
+      '<div class="railView" role="listbox" aria-label="'+title+'" tabindex="0" aria-orientation="vertical">'+
+      '<div class="railSpace" role="presentation"></div></div><div class="railEmpty" hidden></div>'
+    box=$('.railView');spacer=$('.railSpace');field=$('#railQuery');counter=$('.railCounter')
+    scopeSelect=$('#railScope');refine=$('#railRefine');empty=$('.railEmpty')
+    field.value=search
+    events.on(box,'scroll',queuePaint,{passive:true})
+    events.on(box,'focus',()=>reveal(read().cursor))
+    updateFilters()
+    return {box,field,counter,refine}
+  }
+
+  function positionFilters(){
+    const {expanded,shown}=read()
+    if(!expanded||!shown)return
+    const rect=root.getBoundingClientRect()
+    const right=window.innerWidth-rect.right
+    refine.classList.toggle('onRight',right>rect.left)
+    refine.classList.toggle('inRail',Math.max(right,rect.left)<342)
+  }
+  function updateTotal(){
+    const {rows}=read()
+    const done=$('.filterDone')
+    if(done)done.textContent=rows.length?'Show '+rows.length+' '+(rows.length===1?'result':'results'):'No results · Edit filters'
+  }
+  function updateFilters(){
+    const {scope,facets,expanded,tab}=read()
+    updateMarkup(scopeSelect,filterBar(scope,facets,expanded,icon,esc))
+    refine.hidden=!expanded
+    if(!expanded)return
+    updateMarkup(refine,filterSheet(facets,tab,icon,esc))
+    positionFilters()
+    updateTotal()
+  }
+
+  function rowData(i,state,{rows,active,search,scope,facets}){
+    const row=rows[i]
+    // Show an explicitly selected variant instead of its default card while
+    // retaining the exact titles of filtered, recent and favourite entries.
+    if(i===active&&!search&&scope==='all'&&!Object.keys(facets).length)return byId.get(state.id)||row
+    return row
+  }
+  // Window over the filtered sequence. The spacer owns the scroll range,
+  // while a three-row buffer keeps images ready for the next screenful.
+  function paint(){
+    const current=read()
+    const {shown,rows,active,cursor,facets}=current
+    if(!shown||!box||box.hidden)return
+    const {state,fav}=getCurrent()
+    const first=Math.max(0,Math.floor((box.scrollTop||0)/rowHeight)-overscan)
+    const last=Math.min(rows.length,first+Math.ceil((box.clientHeight||410)/rowHeight)+overscan*2+1)
+    for(const [i,node] of mounted){
+      if(i<first||i>=last){node._detachThumb?.();node.remove();mounted.delete(i)}
+    }
+    for(let i=first;i<last;i++){
+      const e=rowData(i,state,current),isFav=fav.has(e.id)
+      let node=mounted.get(i)
+      if(!node||+node.dataset.railId!==e.id||node.dataset.favorite!==(isFav?'1':'0')){
+        node?._detachThumb?.()
+        node?.remove()
+        node=mountRailItem(spacer,{index:i,entry:e,isFav,state,total:rows.length,weapon:facets.weapon,icon,esc})
+        mounted.set(i,node)
+      }
+      node.setAttribute('aria-selected',String(i===active))
+      node.classList.toggle('railFocus',i===cursor)
+    }
+    if(mounted.has(cursor))box.setAttribute('aria-activedescendant','rail-row-'+cursor)
+    else box.removeAttribute('aria-activedescendant')
+  }
+  function queuePaint(){
+    if(pending||!read().shown)return
+    if(!globalThis.requestAnimationFrame){paint();return}
+    pending=requestAnimationFrame(()=>{pending=0;paint()})||0
+  }
+  function reveal(i){
+    if(i<0||!box||!read().shown)return
+    const top=box.scrollTop||0,height=box.clientHeight||410
+    if(i*rowHeight<top)box.scrollTop=i*rowHeight
+    else if((i+1)*rowHeight>top+height)box.scrollTop=Math.max(0,(i+1)*rowHeight-height)
+    paint()
+  }
+  function renderRows(){
+    const {rows,search,scope}=read()
+    for(const node of mounted.values())node._detachThumb?.()
+    mounted.clear()
+    spacer.replaceChildren()
+    spacer.style.height=rows.length*rowHeight+'px'
+    updateTotal()
+    box.hidden=!rows.length
+    empty.hidden=!!rows.length
+    if(!rows.length){
+      const reason=search?'No matching effects':scope==='favorites'?'Star an effect to save it here.':scope==='recent'?'Choose an effect to start.':'No effects'
+      const reset=search?'Clear search':'All effects'
+      updateMarkup(empty,'<p>'+reason+'</p><button type="button" data-rail="reset">'+reset+'</button>')
+    }
+    box.scrollTop=0
+  }
+  function invalidate(index){
+    const node=mounted.get(index)
+    if(!node)return
+    node._detachThumb?.()
+    node.remove()
+    mounted.delete(index)
+  }
+  function navigate(e,pick,move){
+    const {rows,cursor}=read()
+    const page=Math.max(1,Math.floor(box.clientHeight/rowHeight))
+    const moves={ArrowDown:1,ArrowUp:-1,PageDown:page,PageUp:-page,Home:-rows.length,End:rows.length}
+    if(Object.hasOwn(moves,e.key)){
+      e.preventDefault();e.stopPropagation()
+      move(Math.min(rows.length-1,Math.max(0,cursor+moves[e.key])))
+    }else if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();e.stopPropagation();pick(cursor)
+    }
+  }
+  function dispose(){
+    if(pending)globalThis.cancelAnimationFrame?.(pending)
+    for(const node of mounted.values())node._detachThumb?.()
+    mounted.clear()
+  }
+  return {build,paint,queuePaint,reveal,renderRows,positionFilters,updateFilters,invalidate,navigate,dispose}
+}

@@ -207,6 +207,30 @@ export async function makeTemplate(kinds=null){
   return template
 }
 
+export const distOptions={absWorkingDir:root,bundle:true,target:'es2022',charset:'utf8',minify:true,write:false,legalComments:'inline'}
+
+export function bundleEditor(entry,outdir,{metafile=false}={}){
+  return build({...distOptions,entryPoints:[entry],format:'esm',splitting:true,outdir,entryNames:'app',
+    chunkNames:'chunks/[name]-[hash]',plugins:[distSources()],metafile})
+}
+
+// Start fetching required modules while app.js is still on the wire. Follow
+// only static imports so the picker can keep loading pack runtimes on demand.
+export function editorPreloads({outputs},outdir){
+  const directory=path.resolve(root,outdir)
+  const entry=Object.keys(outputs).find(file=>path.resolve(root,file)===path.join(directory,'app.js'))
+  if(!entry)throw Error('Missing production editor entry')
+  const initial=new Set([entry])
+  for(const name of initial){
+    for(const dep of outputs[name].imports){
+      if(!dep.external&&dep.kind==='import-statement')initial.add(dep.path)
+    }
+  }
+  initial.delete(entry)
+  return [...initial].sort((a,b)=>outputs[b].bytes-outputs[a].bytes)
+    .map(file=>'./'+path.relative(directory,path.resolve(root,file)).replaceAll('\\','/'))
+}
+
 export function distSources(){
   const code=`
     async function asset(name){

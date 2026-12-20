@@ -1,7 +1,6 @@
 import {onRoll} from '../engine/retime.js'
 import {shotList} from '../engine/storyboard.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
-import {tr,lang} from '../i18n/lang.js'
 import {autoShot} from '../engine/director.js'
 import {section} from './inspector.js'
 import {shots,rates} from '../engine/shots.js'

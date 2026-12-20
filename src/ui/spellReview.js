@@ -37,17 +37,46 @@ export function createSpellReview({root,choose,seek,replay,notify}){
   function save(){
     try{localStorage.setItem(storage,data())}catch{notify('Local storage full. Use Save JSON.')}
   }
+  const buttons=[]
+  let empty,disposed=false
   function list(){
-    const count=k=>rows.filter(r=>r.status===k).length
-    find('output').textContent=(rows.length-count('pending'))+' / '+rows.length
-    find('progress').value=rows.length-count('pending')
+    const counts={pending:0,ok:0,revise:0}
+    const host=find('.studyList')
+    let cursor=host.firstElementChild,visible=0
+    for(const [index,{name,status}] of rows.entries()){
+      counts[status]++
+      let button=buttons[index]
+      if(filter!=='all'&&filter!==status){
+        if(button){
+          if(button===cursor)cursor=cursor.nextElementSibling
+          button.remove()
+        }
+        continue
+      }
+      if(!button){
+        button=buttons[index]=document.createElement('button')
+        button.dataset.study=index
+        button.append(document.createElement('small'),document.createElement('b'),document.createElement('span'))
+        button.firstElementChild.textContent='0'+(index+1)
+      }
+      button.setAttribute('aria-pressed',String(index===current))
+      button.children[1].textContent=name
+      button.lastElementChild.dataset.status=status
+      button.lastElementChild.textContent=labels[status]
+      if(button===cursor)cursor=cursor.nextElementSibling
+      else host.insertBefore(button,cursor)
+      visible++
+    }
+    if(!visible){
+      empty??=document.createElement('p')
+      empty.textContent='No spells in this filter.'
+      host.append(empty)
+    }else empty?.remove()
+    find('output').textContent=(rows.length-counts.pending)+' / '+rows.length
+    find('progress').value=rows.length-counts.pending
     root.querySelectorAll('option').forEach(o=>{
-      if(o.value!=='all')o.textContent=labels[o.value]+' ('+count(o.value)+')'
+      if(o.value!=='all')o.textContent=labels[o.value]+' ('+counts[o.value]+')'
     })
-    const items=rows.map(({name,status},i)=>filter!=='all'&&filter!==status?'':
-      '<button data-study="'+i+'" aria-pressed="'+(current===i)+'"><small>0'+(i+1)+'</small>'+
-      '<b>'+name+'</b><span data-status="'+status+'">'+labels[status]+'</span></button>').join('')
-    find('.studyList').innerHTML=items||'<p>No spells in this filter.</p>'
     find('[data-study][aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
   }
   function show(index){
@@ -89,6 +118,7 @@ export function createSpellReview({root,choose,seek,replay,notify}){
       e.target.value=''
       try{
         const next=readReview(JSON.parse(await file.text()))
+        if(disposed)return
         if(rows.some(r=>r.note||r.status!=='pending')&&!confirm('Replace your current spell reviews?'))return
         rows=next;save();show(current)
       }catch{notify('Invalid review file. Current notes kept.')}
@@ -139,5 +169,11 @@ export function createSpellReview({root,choose,seek,replay,notify}){
     document.body.classList.add('reviewSpells')
     show(index)
   }
-  return {open,close,sync,cue:()=>seek(cues[studies[current].variant][0])}
+  function dispose(){
+    disposed=true
+    root.onclick=null
+    if(!root.firstChild)return
+    find('textarea').oninput=find('select').onchange=find('input').onchange=null
+  }
+  return {open,close,sync,dispose,cue:()=>seek(cues[studies[current].variant][0])}
 }

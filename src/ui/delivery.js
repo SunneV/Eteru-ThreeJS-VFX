@@ -1,15 +1,44 @@
+import {listeners} from '../engine/listeners.js'
 import {timecode,names} from '../i18n/lang.js'
-import {layout,gifSpec,makeGif,makePort} from '../export/atlas.js'
-import {download} from '../export/files.js'
+import {layout,gifSpec,atlasEncoder} from '../export/atlasRuntime.js'
+import {download} from '../export/mediaFiles.js'
 
-export function delivery({btn,icon,esc,showModal,dialog}){
-  let active,control
+// The menu and dimensions are synchronous. Only opening a GIF or engine
+// form starts loading the encoders. A cancelled import can serve a later bake.
+const loadTools=()=>import('../export/atlasTools.js').then(atlasEncoder)
+
+async function waitForEncoder(pending,signal){
+  if(signal.aborted)return null
+  let cancel
+  const aborted=new Promise(resolve=>{
+    cancel=()=>resolve(null)
+    signal.addEventListener('abort',cancel,{once:true})
+  })
+  try{return await Promise.race([pending,aborted])}
+  finally{signal.removeEventListener('abort',cancel)}
+}
+
+export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
+  const events=listeners()
+  let active,control,cancelButton,disposed=false,encoder,pending
+  function detachCancel(){
+    if(cancelButton)cancelButton.onclick=null
+    cancelButton=null
+  }
+  function warm(){
+    if(!pending){
+      pending=loadEncoder()
+      pending.then(tools=>{if(!disposed)encoder=tools},()=>{pending=null})
+    }
+    return pending
+  }
   const get=key=>dialog.querySelector('[data-output="'+key+'"]')
   const field=(key,label,menu,selected)=>'<label>'+label+'<select data-output="'+key+'">'+
     Object.entries(menu).map(([v,name])=>'<option value="'+v+'" '+(String(selected)===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
   const tick=(key,label,on)=>'<label class="outTick"><input type="checkbox" data-output="'+key+'" '+(on?'checked':'')+'>'+label+'</label>'
   const numbered=(list,unit)=>Object.fromEntries(list.map(n=>[n,n+' '+unit]))
   function setup(format,s,selection,flat,capture=null,doc=null){
+    if(disposed)return
     const movie=format==='gif'
     const range=selection&&selection[1]-selection[0]>.0001?selection:null
     const length=s.duration/(s.energy*s.rate)
@@ -38,6 +67,7 @@ export function delivery({btn,icon,esc,showModal,dialog}){
       btn('bake',icon('download')+action,action,'action green')+'</div>')
     active={format,range,s,capture,doc}
     update()
+    if(!encoder)warm()
   }
   function options(){
     const val=k=>get(k)?.value||get(k)?.querySelector('option[selected]')?.value
@@ -49,9 +79,9 @@ export function delivery({btn,icon,esc,showModal,dialog}){
     if(!get('loop'))return
     const o=options()
     const {format,s}=active
-    let label
+    let label,spec
     if(format==='gif'){
-      const spec=gifSpec(s,o)
+      spec=gifSpec(s,o)
       label=spec.width+' × '+spec.height+' px · '+spec.frames+' frames · '+(spec.frames/spec.duration).toFixed(1)+' fps · '+timecode(spec.duration)
     }else{
       const max=Math.floor(4096/o.columns)
@@ -60,43 +90,79 @@ export function delivery({btn,icon,esc,showModal,dialog}){
         o.size=[512,384,320,256,192,128].find(n=>n<=max)
         get('size').value=String(o.size)
       }
-      const spec=layout(s,o)
+      spec=layout(s,o)
       label=(o.size*o.columns)+'² px · '+spec.frames+' frames · '+timecode(spec.duration)+' · RGBA'
     }
+    active.frames=spec.frames
     dialog.querySelector('#outBudget').textContent=label
   }
-  dialog.addEventListener('change',e=>{if(e.target.dataset.output)update()})
+  events.on(dialog,'change',e=>{if(e.target.dataset.output)update()})
   async function bake(s,stage){
+    if(disposed||control)return false
     const opts=options(),isGif=active.format==='gif'
-    control=new AbortController()
     const config={...s,...(opts.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:opts.loop}
     if(isGif&&!opts.transparent&&s.mood==='none')config.mood='slate'
-    const cancel='Cancel'
     showModal('progressOut','Rendering','film','<progress max="1" value="0"></progress><p id="outStep"></p>'+
-      '<button class="action" data-abort="true">'+cancel+'</button>')
-    dialog.querySelector('[data-abort]').onclick=()=>control.abort()
+      '<button class="action" data-abort="true">Cancel</button>')
+    const button=dialog.querySelector('[data-abort]')
+    const bar=dialog.querySelector('progress'),step=dialog.querySelector('#outStep')
+    const request=new AbortController()
+    const {signal}=request
+    control=request
+    cancelButton=button
+    if(button)button.onclick=()=>request.abort()
     const progress=(i,n)=>{
-      dialog.querySelector('progress').value=i/n
-      dialog.querySelector('#outStep').textContent=i===n?'Packaging…':'Frame '+(i+1)+' / '+n
+      if(disposed||signal.aborted)return
+      if(bar)bar.value=i/n
+      if(step)step.textContent=i===n?'Packaging…':'Frame '+(i+1)+' / '+n
     }
-    const {capture,doc}=active
-    let restore
+    const {capture,doc,frames}=active
+    let restore,started=false
     try{
+      let tools=encoder
+      if(!tools){
+        // Keep the usual first-frame label for a fast request. A stalled
+        // download must be distinguishable from a stalled renderer.
+        progress(0,frames)
+        const waiting=setTimeout(()=>{
+          if(disposed||signal.aborted)return
+          bar?.removeAttribute?.('value')
+          if(step)step.textContent='Loading export tools…'
+        },300)
+        try{tools=await waitForEncoder(warm(),signal)}
+        finally{clearTimeout(waiting)}
+      }
+      if(disposed||signal.aborted)return false
+      started=true
       if(doc?.resolved)stage.configureDoc(doc.resolved,config)
       else if(capture)restore=capture.prepare?.()
       else stage.configure(config)
-      const blob=await (isGif?makeGif(config,stage,opts,progress,control.signal):makePort(config,stage,opts,progress,control.signal,doc?.raw??null))
-      if(!control.signal.aborted)download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+'-shaders.zip'))
-      return !control.signal.aborted
+      const blob=isGif
+        ?await tools.makeGif(config,stage,opts,progress,signal)
+        :await tools.makePort(config,stage,opts,progress,signal,doc?.raw??null)
+      if(signal.aborted)return false
+      download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+'-shaders.zip'))
+      return true
     }catch(error){
-      if(error.name==='AbortError')return false
+      if(signal.aborted||error?.name==='AbortError')return false
       throw error
     }finally{
-      if(doc?.resolved)stage.configureDoc(doc.resolved,s)
-      else if(capture)restore?.()
-      else stage.configure(s)
-      stage.invalidate();control=null
+      detachCancel()
+      control=null
+      if(started&&!disposed){
+        if(doc?.resolved)stage.configureDoc(doc.resolved,s)
+        else if(capture)restore?.()
+        else stage.configure(s)
+        stage.invalidate()
+      }
     }
   }
-  return {setup,bake,get format(){return active?.format},cancel:()=>control?.abort()}
+  function dispose(){
+    disposed=true
+    events.dispose()
+    detachCancel()
+    control?.abort()
+    pending=encoder=active=null
+  }
+  return {setup,bake,dispose,get format(){return active?.format},cancel:()=>control?.abort()}
 }

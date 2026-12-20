@@ -1,7 +1,9 @@
+import {listeners} from '../engine/listeners.js'
 import {attacks,variants,powers,elements,impacts,movements,reactions} from '../combat/plan.js'
 import {combatCameraCuts} from '../combat/direction.js'
 import {icon} from './icons.js'
 
+const spellTypes=new Set(['beam','lightning','meteor','volley','orb'])
 const seconds=t=>t.toFixed(2)+'s'
 const at=(x,d)=>(x/d*100).toFixed(6)+'%'
 const human=clip=>clip.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
@@ -43,16 +45,27 @@ export function buildCombatTracks(plan,config=plan.config){
   const phase=(a,b,title,detail)=>{
     if(b>a)phases.push({start:a/duration,end:b/duration,title,detail})
   }
+  const spell=spellTypes.has(c.type)
+  const byBeat=new Map()
+  for(const event of events){
+    if(!byBeat.has(event.beat))byBeat.set(event.beat,[])
+    byBeat.get(event.beat).push(event)
+  }
   for(const beat of beats){
-    const hits=events.filter(e=>e.beat===beat.i)
+    const hits=byBeat.get(beat.i)
     const {start,ready,release,i}=beat
-    const spell=['beam','lightning','meteor','volley','orb'].includes(c.type)
     const action=spell?'Cast · '+variants[c.type][c.variant]:c.type==='crossbow'?(c.variant==='burst'?'Reload · 3 bolts':'Cock and fire'):human(beat.clip)
     const move=movements[c.motion]
-    const opponents=new Set(hits.map(e=>e.target)).size
+    const byTarget=new Map()
+    let finish=-Infinity
+    for(const hit of hits){
+      if(!byTarget.has(hit.target))byTarget.set(hit.target,[])
+      byTarget.get(hit.target).push(hit)
+      finish=Math.max(finish,hit.contact+hit.hold)
+    }
+    const opponents=byTarget.size
     const audience=opponents+(opponents===1?' target':' targets')
     const info=hits[0].blastRadius?'Explosion · '+audience:c.type==='meteor'?'Meteor · '+audience:hits.length>1?hits.length+' shots · '+audience:target(hits[0])
-    const finish=Math.max(...hits.map(e=>e.contact+e.hold))
     const end=beats[i+1]?.start??duration
     if(camera){
       const {follow,landing,impact}=combatCameraCuts(beat,hits[0])
@@ -84,42 +97,49 @@ export function buildCombatTracks(plan,config=plan.config){
       contact(e.contact,until,target(e),detail,'impact')
       targets[e.target](e.contact,until,'#'+(e.index+1),detail,'pin')
     }
-    for(const enemy of enemies){
-      const group=hits.filter(e=>e.target===enemy.i).sort((a,b)=>a.contact-b.contact)
-      if(!group.length)continue
+    for(const [targetIndex,group] of byTarget){
+      group.sort((a,b)=>a.contact-b.contact)
       const first=group[0],last=group.at(-1),hit=first.defense==='hit'
       const from=hit?first.contact+first.hold:Math.max(start,first.contact-.62)
       const until=Math.min(duration,last.contact+last.hold+(hit?.83:.58))
-      targets[enemy.i](from,until,reaction(first),npc(enemy.i)+' · '+group.length+' × '+name,'response')
+      targets[targetIndex](from,until,reaction(first),npc(targetIndex)+' · '+group.length+' × '+name,'response')
     }
   }
-  for(const {clips} of rows){
-    // Slowed shots can arrive out of launch order. Keep the actual end in the tooltip.
-    clips.sort((a,b)=>a.start-b.start)
-    for(const type of ['launch','impact','pin']){
-      const marks=[]
-      for(const clip of clips.filter(x=>x.type===type)){
-        const prior=marks.at(-1)
-        if(prior&&prior.start===clip.start){
-          // A single meteor can touch all opponents at exactly the same instant.
-          prior.count=(prior.count??1)+1
-          prior.end=Math.max(prior.end,clip.end)
-          prior.detail+=' / '+clip.detail
-          prior.title=(type==='launch'?name:'Impact')+' · '+prior.count+' targets'
-          clips.splice(clips.indexOf(clip),1)
-        }else marks.push(clip)
-      }
-      marks.forEach((clip,i)=>{clip.right=Math.min(clip.end,marks[i+1]?.start??duration)})
-    }
-  }
+  for(const row of rows)mergeContacts(row,duration,name)
   return {phases,rows,duration}
+}
+
+// Slowed shots can arrive out of launch order. Merge coincident contacts
+// in a single stable pass while keeping the actual ends for the tooltips.
+function mergeContacts({clips},duration,name){
+  clips.sort((a,b)=>a.start-b.start)
+  const last={launch:null,impact:null,pin:null}
+  let count=0
+  for(const clip of clips){
+    const type=clip.type
+    if(Object.hasOwn(last,type)){
+      const prior=last[type]
+      if(prior?.start===clip.start){
+        prior.count=(prior.count??1)+1
+        prior.end=Math.max(prior.end,clip.end)
+        prior.detail+=' / '+clip.detail
+        prior.title=(type==='launch'?name:'Impact')+' · '+prior.count+' targets'
+        continue
+      }
+      if(prior)prior.right=Math.min(prior.end,clip.start)
+      last[type]=clip
+    }
+    clips[count++]=clip
+  }
+  clips.length=count
+  for(const clip of Object.values(last))if(clip)clip.right=Math.min(clip.end,duration)
 }
 
 export function mountCombatTracks(root,plan,config,esc,seek){
   const tracks=buildCombatTracks(plan,config)
   const {rows,duration}=tracks
   const labels=root.querySelector('.labels'),roll=root.querySelector('#roll')
-  const nodes=[],buttons=[]
+  const nodes=[],buttons=[],bindings=listeners()
   function append(parent,cls,html){
     const el=document.createElement('div')
     el.className='ctTrack '+cls
@@ -142,29 +162,34 @@ export function mountCombatTracks(root,plan,config,esc,seek){
     }).join('')||'<span class="ctIdle">No attacks</span>')
     track.setAttribute('role','group')
     track.setAttribute('aria-label',row.label)
-    const clips=row.clips.filter(x=>x.type!=='band')
-    const elements=Array.from(track.querySelectorAll('button'))
-    elements.forEach((el,i)=>{
-      buttons.push({el,clip:clips[i],active:false})
-      if(elements.length>8)el.tabIndex=i===0?0:-1
-    })
+    const elements=track.querySelectorAll('button')
+    let index=0
+    for(const clip of row.clips){
+      if(clip.type==='band')continue
+      const el=elements[index++]
+      buttons.push({el,clip,active:false})
+      if(elements.length>8)el.tabIndex=index===1?0:-1
+    }
     if(elements.length>8)track.setAttribute('aria-description','Use the left and right arrows to select a cue.')
-    track.addEventListener('click',e=>{
+    bindings.on(track,'click',e=>{
       const btn=e.target.closest('[data-cue-time]')
       if(btn)seek(Number(btn.dataset.cueTime))
     })
-    track.addEventListener('keydown',e=>{
-      if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    bindings.on(track,'keydown',e=>{
+      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
       e.stopPropagation()
       e.preventDefault()
-      const i=elements.indexOf(e.target)
-      const next=elements[i+(e.key==='ArrowRight'?1:-1)]
+      const current=e.target.closest('[data-cue-time]')
+      if(!current)return
+      const direction=e.key==='ArrowRight'?'nextElementSibling':'previousElementSibling'
+      let next=current[direction]
+      while(next&&!next.hasAttribute('data-cue-time'))next=next[direction]
       if(!next)return
-      if(elements.length>8){elements[i].tabIndex=-1;next.tabIndex=0}
+      if(elements.length>8){current.tabIndex=-1;next.tabIndex=0}
       next.focus()
     })
   }
-  return {phases:tracks.phases,duration,dispose(){for(const el of nodes)el.remove()},
+  return {phases:tracks.phases,duration,dispose(){bindings.dispose();for(const el of nodes)el.remove()},
     sync(time){
       for(const entry of buttons){
         const {clip,el}=entry

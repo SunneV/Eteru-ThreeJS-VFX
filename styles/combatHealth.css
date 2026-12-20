@@ -12,7 +12,7 @@
 #combatStudio .wardBrowser .acGrid{grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:7px}
 #combatStudio .wardBrowser .acGrid button{flex-direction:column;text-align:left;align-items:stretch;padding:7px;gap:6px}
 .wardBrowser [data-shield] i{border-radius:4px;height:29px;display:grid;place-items:center}
-#combatStudio .wardBrowser [data-shield] i svg{width:23px;height:23px;color:white;filter:drop-shadow(0 1px 3px #000)}
+#combatStudio .wardBrowser [data-shield] i svg{width:23px;height:23px;color:white;filter:drop-shadow(0 1px 3px var(--black))}
 .wardBrowser [data-shield] small{display:block;margin-top:3px;opacity:.81}
 .acDivider{height:20px;margin:0 3px;border-left:1px solid var(--bar-line)}
 #combatStudio .cbShieldChoices{display:flex;gap:5px;margin-top:9px}

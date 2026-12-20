@@ -1,3 +1,4 @@
+import {listeners} from '../engine/listeners.js'
 // Practice uses the same seekable take as the editor. Only player input and
 // the offset in the training arena depend on real time.
 // Practice is parked until manual controls have their own production pass.
@@ -67,19 +68,21 @@ export function practiceInput(){
 }
 
 export function bindPractice(canvas,current){
-  canvas.addEventListener('pointerdown',e=>{
+  const events=listeners()
+  events.on(canvas,'pointerdown',e=>{
     if(!current()||e.button!==0)return
     e.preventDefault();e.stopImmediatePropagation()
     canvas.setPointerCapture?.(e.pointerId)
     current().press()
   },true)
-  canvas.addEventListener('pointerup',e=>{
+  events.on(canvas,'pointerup',e=>{
     if(!current()||e.button!==0)return
     e.stopImmediatePropagation()
     current().release()
   },true)
-  canvas.addEventListener('pointercancel',()=>current()?.cancel())
-  document.addEventListener('keyup',e=>current()?.key(e.code,false))
-  window.addEventListener('blur',()=>current()?.cancel())
-  document.addEventListener('visibilitychange',()=>current()?.cancel())
+  events.on(canvas,'pointercancel',()=>current()?.cancel())
+  events.on(document,'keyup',e=>current()?.key(e.code,false))
+  events.on(window,'blur',()=>current()?.cancel())
+  events.on(document,'visibilitychange',()=>current()?.cancel())
+  return events.dispose
 }

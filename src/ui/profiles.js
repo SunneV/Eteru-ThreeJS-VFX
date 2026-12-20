@@ -1,7 +1,7 @@
 import {looks,lookKeys,applyLook,normalizeLooks} from '../engine/looks.js'
 export {looks,lookKeys,applyLook,normalizeLooks}
 
-export function styleOptions(s,{btn,icon,range,tr,modes,section,pic,cadence}){
+export function styleOptions(s,{btn,icon,range,modes,section,pic,cadence}){
   const profiles={
     cinematic:['Cinema','Bloom & depth'],
     natural:['Natural','Soft lighting'],

@@ -1,4 +1,4 @@
-import {createStage} from '../engine/scene.js'
+import {createReviewStage} from './previewRenderer.js'
 import {icon} from './icons.js'
 
 const date=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
@@ -7,7 +7,7 @@ const count=(n,label)=>n+' '+label+(n===1?'':'s')
 const clamp=p=>Math.max(0,Math.min(p,1))
 
 // Use the same stage as the main document, but never replace the user's
-// working copy or inherit its playhead. Reuse one WebGL context across opens.
+// working copy or inherit its playhead. Reuse one context between versions.
 function historyPreview(getState){
   let stage,canvas,resize,raf,at=0,duration=1,last=0,playing=false,ui
   function stop(){
@@ -52,7 +52,7 @@ function historyPreview(getState){
     duration=resolved.duration||3
     const config={...state,duration,rate:1,energy:1,clipSeconds:undefined,phaseTiming:null,
       colors:resolved.palette??state.colors,quality:'eco',viewMode:'cinema',repeat:false}
-    stage??=createStage(canvas,config)
+    stage??=createReviewStage(canvas,config)
     stage.configureDoc(resolved,config)
     stage.resumeShot()
     stage.resize()
@@ -71,10 +71,16 @@ function historyPreview(getState){
   }
   return {
     show,
+    dispose(){
+      stage?.dispose({releaseContext:true})
+      stage=null
+      canvas=null
+    },
     release(){
       stop()
       resize?.disconnect()
       stage?.clearDoc()
+      if(ui)ui.cursor.oninput=ui.play.onclick=null
       canvas?.remove()
       ui=null
     }
@@ -166,6 +172,7 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     const {dialog}=current
     current=null
     preview.release()
+    preview.dispose()
     dialog.close()
     dialog.remove()
   }
@@ -256,5 +263,5 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
       if(current===ui){close();notify?.('Could not load the version history.')}
     }
   }
-  return {open,close}
+  return {open,close,dispose(){close();preview.dispose()}}
 }

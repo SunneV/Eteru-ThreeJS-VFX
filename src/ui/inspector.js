@@ -1,3 +1,4 @@
+import {listeners} from '../engine/listeners.js'
 import {effects,byId} from '../catalog/collection.js'
 import {controlsOf} from '../core/registry.js'
 import {sequencePickers} from './sequence.js'
@@ -6,10 +7,12 @@ import {names} from '../i18n/lang.js'
 
 const expanded=new Map()
 export function registerSections(editor){
-  editor.addEventListener('toggle',event=>{
+  const events=listeners()
+  events.on(editor,'toggle',event=>{
     const section=event.target.dataset.sectionKey
     if(section)expanded.set(section,event.target.open)
   },true)
+  return events.dispose
 }
 export function section(key,title,html,open=true){
   if(!html)return ''

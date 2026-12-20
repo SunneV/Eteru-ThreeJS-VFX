@@ -12,7 +12,8 @@ export function combatLayout(root,stage,current){
     const narrow=w<=760&&h>510
     const track=h-score.getBoundingClientRect().top+9
     root.style.setProperty('--cb-track',track+'px')
-    if(!narrow&&box.style.top)box.style.top=Math.max(56,Math.min(parseFloat(box.style.top),score.offsetTop-box.offsetHeight-9))+'px'
+    const top=box.style.getPropertyValue('--cb-top')
+    if(!narrow&&top)box.style.setProperty('--cb-top',Math.max(56,Math.min(parseFloat(top),score.offsetTop-box.offsetHeight-9))+'px')
     const r=box.getBoundingClientRect()
     const rail=box.hidden?0:narrow?0:r.width+18
     const foot=track+(narrow&&!box.hidden?r.height+6:0)
@@ -24,7 +25,11 @@ export function combatLayout(root,stage,current){
   }
   const obs=new ResizeObserver(layout)
   for(const node of [root,box,score])obs.observe(node)
-  function dock(){box.style.left='';box.style.top='';layout()}
+  function dock(){
+    box.style.removeProperty('--cb-left')
+    box.style.removeProperty('--cb-top')
+    layout()
+  }
   header.onpointerdown=e=>{
     if(e.target.closest('button')||e.button!==0||innerWidth<=760)return
     const r=box.getBoundingClientRect()
@@ -33,14 +38,15 @@ export function combatLayout(root,stage,current){
   }
   header.onpointermove=e=>{
     if(!drag)return
-    box.style.left=Math.max(6,Math.min(innerWidth-box.offsetWidth-6,e.clientX-drag[0]))+'px'
-    box.style.top=Math.max(56,Math.min(score.offsetTop-box.offsetHeight-9,e.clientY-drag[1]))+'px'
+    box.style.setProperty('--cb-left',Math.max(6,Math.min(innerWidth-box.offsetWidth-6,e.clientX-drag[0]))+'px')
+    box.style.setProperty('--cb-top',Math.max(56,Math.min(score.offsetTop-box.offsetHeight-9,e.clientY-drag[1]))+'px')
   }
   header.onlostpointercapture=()=>{drag=null;layout()}
   header.ondblclick=dock
   window.addEventListener('resize',dock)
   return {layout,dispose(){
     window.removeEventListener('resize',dock)
+    header.onpointerdown=header.onpointermove=header.onlostpointercapture=header.ondblclick=null
     obs.disconnect()
     stage.camera.clearViewOffset()
   }}

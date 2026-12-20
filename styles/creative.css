@@ -74,7 +74,7 @@
   opacity: 0.72;
   padding: 2px 4px;
   border-radius: 4px;
-  background: #00000022;
+  background: var(--tool-key-bg);
 }
 
 /* 3D Viewport Floating Layer Pins & Live Drag Readout */
@@ -96,20 +96,20 @@
   padding: 0 7px;
   border-radius: 999px;
   font: 800 10.5px/1 Nunito, system-ui, sans-serif;
-  background: #10171cd9;
-  color: #f3f7fa;
-  border: 1px solid var(--pin-col, #38d9ff);
-  box-shadow: 0 3px 10px #00000066;
+  background: var(--pin-bg);
+  color: var(--pin-text);
+  border: 1px solid var(--pin-col, var(--pin-default));
+  box-shadow: 0 3px 10px var(--pin-shadow);
   white-space: nowrap;
 }
 .crPinLabel i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--pin-col, #38d9ff);
+  background: var(--pin-col, var(--pin-default));
 }
 .crPinLabel small {
-  color: #ffd580;
+  color: var(--pin-hover);
   font-size: 9.5px;
 }
 .crPinLabel.ghost {
@@ -117,9 +117,9 @@
   border-style: dashed;
 }
 .crPinLabel.selected {
-  background: #2b2109ee;
-  border-color: #fbbf24;
-  box-shadow: 0 0 0 2px #fbbf2444, 0 4px 12px #00000080;
+  background: var(--pin-selected-bg);
+  border-color: var(--pin-selected);
+  box-shadow: 0 0 0 2px var(--pin-focus), 0 4px 12px var(--pin-selected-shadow);
 }
 .crDragReadout {
   position: absolute;
@@ -129,7 +129,7 @@
   padding: 5px 12px;
   border-radius: 999px;
   font: 800 12px/1.2 ui-monospace, Consolas, monospace;
-  border-color: #fbbf24;
+  border-color: var(--pin-selected);
   color: var(--ink);
   z-index: 5;
   pointer-events: none;
@@ -235,460 +235,6 @@
   color: var(--accent);
 }
 
-/* Right Creative Inspector */
-.crInspector {
-  position: absolute;
-  top: calc(var(--top) + 46px);
-  right: var(--edge);
-  width: min(352px, 92vw);
-  max-height: calc(100dvh - var(--top) - var(--dock-y) - var(--timelineH) - 62px);
-  display: flex;
-  flex-direction: column;
-  border-radius: 13px;
-  overflow: hidden;
-  z-index: 4;
-}
-.crInspector.collapsed {
-  max-height: none;
-  width: auto;
-}
-.crInspector > .crHead {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--bar-line);
-  cursor: grab;
-}
-.crCountBadge {
-  margin-left: auto;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--veil);
-  color: var(--tint);
-}
-.crLayerStrip {
-  display: flex;
-  gap: 4px;
-  padding: 7px 10px 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  flex: none;
-}
-.crLayerPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 25px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  border: 1px solid var(--bar-line);
-  background: var(--veil);
-  color: var(--ink);
-  flex: none;
-}
-.crLayerPill i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--l-col, #f59e0b);
-}
-.crLayerPill.selected {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 18%, var(--paper));
-}
-.crLayerPill.muted {
-  opacity: 0.48;
-}
-.crLayerActions {
-  display: flex;
-  gap: 3px;
-  padding: 3px 10px 7px;
-  border-bottom: 1px solid var(--bar-line);
-  flex-wrap: wrap;
-  flex: none;
-}
-.crLayerActions .seg {
-  height: 24px;
-  min-height: 24px;
-  padding: 0 7px;
-  font-size: 10.5px;
-}
-.crDanger {
-  color: #ef4444;
-}
-
-.crTabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--bar-line);
-  flex: none;
-}
-.crTabs button {
-  height: 28px;
-  min-height: 28px;
-  padding: 0 4px;
-  font-size: 11px;
-  font-weight: 800;
-  border-radius: 6px;
-  border: 0;
-  background: transparent;
-  color: var(--tint);
-}
-.crTabs button.active {
-  background: var(--forest);
-  color: var(--paper);
-}
-
-.crBody {
-  overflow-y: auto;
-  padding: 9px 11px 13px;
-  display: grid;
-  gap: 11px;
-  scrollbar-width: thin;
-}
-.crSection {
-  display: grid;
-  gap: 6px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--bar-line);
-}
-.crSection:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-.crSection h4 {
-  margin: 0;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-}
-.crRowHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.crMiniActs {
-  display: flex;
-  gap: 3px;
-}
-.crMiniActs .seg,
-.crPills .seg,
-.crShelf .seg {
-  height: 24px;
-  min-height: 24px;
-  padding: 0 7px;
-  font-size: 10.5px;
-  border-radius: 6px;
-}
-.crPills,
-.crPresetChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.crChip {
-  height: 23px;
-  min-height: 23px;
-  padding: 0 7px;
-  font-size: 10.5px;
-  font-weight: 700;
-  border-radius: 999px;
-  border: 1px solid var(--bar-line);
-  background: var(--veil);
-  color: var(--ink);
-}
-.crChip:hover {
-  border-color: var(--accent);
-}
-
-.crSliderRow {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 52px;
-  gap: 6px;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  min-height: 22px;
-}
-.crSliderRow > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.crSliderRow output {
-  font: 700 10.5px/1 ui-monospace, Consolas, monospace;
-  color: var(--tint);
-  text-align: right;
-}
-.crSliderRow input[type="range"] {
-  width: 100%;
-  margin: 0;
-  height: 18px;
-}
-.crSelectRow,
-.crTextRow {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-.crSelectRow select,
-.crTextRow input {
-  height: 27px;
-  font-size: 11.5px;
-}
-.crCheckRow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-.crSubLabel {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: var(--tint);
-}
-
-/* Smart Color Director Widgets */
-.crMasterGradient {
-  height: 12px;
-  border-radius: 999px;
-  border: 1px solid var(--bar-line);
-}
-.crSmartToolsRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.crSwatchesRow {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.crSwatchPick {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 5px;
-  border-radius: 7px;
-  background: var(--veil);
-  border: 1px solid var(--bar-line);
-}
-.crSwatchPick input[type="color"] {
-  width: 22px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.crVarGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
-}
-.crVarCard,
-.crThemeBtn {
-  display: grid;
-  gap: 4px;
-  padding: 5px 7px;
-  border-radius: 8px;
-  border: 1px solid var(--bar-line);
-  background: var(--veil);
-  color: var(--ink);
-  text-align: left;
-}
-.crVarCard:hover,
-.crThemeBtn:hover,
-.crThemeBtn.active {
-  border-color: var(--accent);
-}
-.crVarCard b,
-.crThemeBtn small {
-  font-size: 10.5px;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.crVarBar {
-  display: flex;
-  width: 100%;
-  height: 9px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.crVarBar i {
-  flex: 1;
-}
-.crThemeGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
-  max-height: 186px;
-  overflow-y: auto;
-  padding-right: 2px;
-  scrollbar-width: thin;
-}
-
-.crBeatList {
-  display: grid;
-  gap: 4px;
-}
-.crBeatItem {
-  display: grid;
-  grid-template-columns: 9px 1fr auto auto;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 7px;
-  border-radius: 7px;
-  background: var(--veil);
-  font-size: 11.5px;
-}
-.crBeatItem i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-.crHint,
-.crEmpty {
-  margin: 0;
-  font-size: 11px;
-  color: var(--tint);
-}
-
-/* Interactive NLE Enhancements (Trim, Fade, Beat Pins, Track Selection) */
-.nleHeadRow.selected,
-.nleLaneRow.selected {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-}
-.nleRowSelect {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: inherit;
-  padding: 0;
-  min-height: 0;
-  height: auto;
-  font: inherit;
-  text-align: left;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.nleRulerHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.nleAddBtn {
-  width: auto !important;
-  padding: 0 6px !important;
-  color: var(--accent) !important;
-  border-color: var(--accent) !important;
-}
-.nleClip.editable {
-  cursor: grab;
-  background-image:
-    linear-gradient(90deg, #00000048 0%, transparent var(--fade-in, 0%)),
-    linear-gradient(270deg, #00000048 0%, transparent var(--fade-out, 0%));
-}
-.nleClip.editable:active {
-  cursor: grabbing;
-}
-.nleTrim {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 7px;
-  cursor: ew-resize;
-  z-index: 2;
-}
-.nleTrimL {
-  left: 0;
-  border-left: 2px solid #ffffff88;
-}
-.nleTrimR {
-  right: 0;
-  border-right: 2px solid #ffffff88;
-}
-.nleFadeHandle {
-  position: absolute;
-  top: 0;
-  width: 8px;
-  height: 8px;
-  background: #fff4b8;
-  border-radius: 0 0 4px 4px;
-  opacity: 0.78;
-  cursor: ew-resize;
-  z-index: 3;
-}
-.nleFadeL { left: 7px; }
-.nleFadeR { right: 7px; }
-.nleBeatPin {
-  position: absolute;
-  top: 2px;
-  transform: translateX(-50%);
-  height: 16px;
-  min-height: 0;
-  padding: 0 5px;
-  border-radius: 999px;
-  font: 800 9px/1 Nunito, system-ui, sans-serif;
-  background: #141b20f2;
-  color: var(--beat-col, #f59e0b);
-  border: 1px solid var(--beat-col, #f59e0b);
-  cursor: ew-resize;
-  z-index: 4;
-  white-space: nowrap;
-}
-.nleBeatGuide {
-  position: absolute;
-  top: 36px;
-  bottom: 0;
-  width: 1px;
-  border-left: 1px dashed var(--beat-col, #f59e0b);
-  opacity: 0.45;
-  pointer-events: none;
-  z-index: 1;
-}
-body[data-workspace="creative"] .nleGrid {
-  grid-template-columns: 228px minmax(0, 1fr);
-}
-body[data-workspace="creative"] .nleRuler,
-body[data-workspace="creative"] .nleRulerHead {
-  height: 36px;
-}
-body[data-workspace="creative"] .nleRuler span {
-  top: auto;
-  bottom: 2px;
-  font-size: 9.5px;
-  opacity: 0.72;
-}
-body[data-workspace="creative"] .nleMS {
-  gap: 2px;
-}
-body[data-workspace="creative"] .nleMS .nleTiny {
-  width: 17px;
-  height: 17px;
-  min-width: 17px;
-  min-height: 17px;
-  padding: 0;
-  font-size: 9.5px;
-}
-
 /* Open in Creative quick badges in Library & Rail */
 .creativePill {
   display: inline-flex;
@@ -706,30 +252,4 @@ body[data-workspace="creative"] .nleMS .nleTiny {
 .creativePill:hover {
   background: var(--accent);
   color: var(--paper);
-}
-
-/* Hide redundant legacy single-preset tool bar when Creative workspace owns viewport & right dock */
-body[data-workspace="creative"] #hud .toolbar .tools {
-  display: none !important;
-}
-@media (max-width: 1200px) {
-  .crToolbelt {
-    top: calc(var(--top) + 84px);
-    left: 12px;
-    right: 368px;
-    max-width: none;
-  }
-}
-@media (max-width: 960px) {
-  .crToolbelt {
-    top: calc(var(--top) + 78px);
-    left: 12px;
-    right: 12px;
-    max-width: calc(100vw - 24px);
-  }
-  .crInspector {
-    top: auto;
-    bottom: calc(var(--dock-y) + var(--timelineH) + 38px);
-    max-height: 44dvh;
-  }
 }

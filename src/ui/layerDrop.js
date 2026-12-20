@@ -1,9 +1,15 @@
+import {listeners} from '../engine/listeners.js'
 import {Plane,Raycaster,Vector2,Vector3} from 'three'
 
 const type='application/x-eteru-layer'
 export function bindLayerDrop(root,canvas,getStage,dropLayer){
+  const events=listeners()
+  function dispose(){
+    events.dispose()
+    clear()
+  }
   const clear=()=>{root.classList.remove('draggingLayer');canvas?.classList.remove('dropReady')}
-  root.addEventListener('dragstart',e=>{
+  events.on(root,'dragstart',e=>{
     const row=e.target.closest('.crBlockCard')
     if(!row||!e.dataTransfer)return
     const [action,value]=row.dataset.cr.split(':')
@@ -12,15 +18,15 @@ export function bindLayerDrop(root,canvas,getStage,dropLayer){
     e.dataTransfer.setData(type,JSON.stringify(payload))
     root.classList.add('draggingLayer')
   })
-  root.addEventListener('dragend',clear)
-  if(!canvas)return
-  canvas.addEventListener('dragover',e=>{
+  events.on(root,'dragend',clear)
+  if(!canvas)return dispose
+  events.on(canvas,'dragover',e=>{
     if(!e.dataTransfer?.types.includes(type))return
     e.preventDefault();e.dataTransfer.dropEffect='copy'
     canvas.classList.add('dropReady')
   })
-  canvas.addEventListener('dragleave',()=>canvas.classList.remove('dropReady'))
-  canvas.addEventListener('drop',e=>{
+  events.on(canvas,'dragleave',()=>canvas.classList.remove('dropReady'))
+  events.on(canvas,'drop',e=>{
     clear()
     if(!e.dataTransfer?.types.includes(type))return
     e.preventDefault()
@@ -35,4 +41,5 @@ export function bindLayerDrop(root,canvas,getStage,dropLayer){
     const p=ray.ray.intersectPlane(new Plane(new Vector3(0,1,0),0),new Vector3())
     if(p){p.clampScalar(-12,12);dropLayer(payload,null,null,p.toArray())}
   })
+  return dispose
 }

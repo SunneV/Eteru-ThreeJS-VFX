@@ -1,4 +1,4 @@
-import {liveClientConfig} from './liveBridge.js'
+import {liveClientConfig} from './liveProtocol.js'
 
 export function clientSetup(config,format){
   if(format!=='toml')return JSON.stringify(config,null,2)

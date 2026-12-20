@@ -1,7 +1,7 @@
 // Graph data is shared by the overview, the searchable index and the local connection diagram.
 function makeGraph(level,tab){
   const nodes=[],edges=[],byId=new Map(),seen=new Set()
-  function node(id,title,subtitle,meta,role,column,flags={}){
+  function node({id,title,subtitle,meta,role,column,flags}){
     const nodeType=id.split(':')[0]
     const entry={id,title,subtitle,meta,role,nodeType,column,at:meta?.at??[0,1],
       muted:Boolean(meta?.mute),solo:Boolean(meta?.solo),...flags}
@@ -35,7 +35,7 @@ function compositionGraph(doc,binding){
   const hasSolo=layers.some(l=>l.solo)
   const inputs=Object.entries(doc.inputs??{})
   const anchors=Object.keys(doc.anchors??{})
-  if(anchors.length)node('root:anchors','Anchors',anchors.join(', '),doc.anchors,'anchor',0)
+  if(anchors.length)node({id:'root:anchors',title:'Anchors',subtitle:anchors.join(', '),meta:doc.anchors,role:'anchor',column:0})
   const blade=binding?.bindMode==='blade_sweep'
   const ambient=binding?.bindMode==='world'&&binding?.profile?.action==='world'
   if(binding?.rig&&!ambient){
@@ -45,19 +45,20 @@ function compositionGraph(doc,binding){
     const actions=[...motions,...marks].sort((a,b)=>(a.at?.[0]??0)-(b.at?.[0]??0))
     const weapon=binding.rig.weapon
     const title=weapon&&weapon!=='none'?weapon:'Unarmed actor'
-    node('preview:actor',title,motions[0]?.clip||kind(binding),binding,'rig',0,{motions:actions})
+    node({id:'preview:actor',title,subtitle:motions[0]?.clip||kind(binding),meta:binding,role:'rig',column:0,flags:{motions:actions}})
   }
   const actor=model.byId.get('preview:actor')
   const first=inputs.length||anchors.length||actor?1:0
   layers.forEach((layer,index)=>{
     const id='layer:'+layer.as
-    node(id,layer.as,kind(layer),layer,layer.mod?'mod':'layer',first,flags(layer,index,hasSolo))
+    node({id,title:layer.as,subtitle:kind(layer),meta:layer,role:layer.mod?'mod':'layer',
+      column:first,flags:flags(layer,index,hasSolo)})
     if(index===0&&actor){
       const socket=blade?'weapon_base → weapon_tip':binding.socket||binding.bindMode||'Actor'
       link(actor.id,id,'anchor',socket)
       if(blade&&binding.target){
         const marks=actor.motions.filter(m=>m.clip.startsWith('Contact '))
-        node('preview:target','Opponent','Recoil',{},'rig',2,{motions:marks})
+        node({id:'preview:target',title:'Opponent',subtitle:'Recoil',meta:{},role:'rig',column:2,flags:{motions:marks}})
         link(id,'preview:target','event','Contact')
       }
       if(actor.motions.length){
@@ -66,16 +67,21 @@ function compositionGraph(doc,binding){
       }
     }
   })
-  node('out:master','Final output',layers.length===1?'1 layer':layers.length+' layers',doc,'output',first+1)
+  node({id:'out:master',title:'Final output',subtitle:layers.length===1?'1 layer':layers.length+' layers',
+    meta:doc,role:'output',column:first+1})
   for(const layer of layers)link('layer:'+layer.as,'out:master','spawner','Mix')
   for(const [key,spec] of inputs){
     const source='in:'+key
-    node(source,'$'+key,spec.type||'value',spec,'input',0)
+    node({id:source,title:'$'+key,subtitle:spec.type||'value',meta:spec,role:'input',column:0})
     for(const bind of spec.bind??[]){
       const m=String(bind).match(/^layers\[(\*|\d+)\]\.(.+)/)
       if(!m)continue
-      const targets=m[1]==='*'?layers:[layers[Number(m[1])]].filter(Boolean)
-      for(const item of targets)link(source,'layer:'+item.as,'input',m[2])
+      if(m[1]==='*'){
+        for(const item of layers)link(source,'layer:'+item.as,'input',m[2])
+      }else{
+        const target=layers[Number(m[1])]
+        if(target)link(source,'layer:'+target.as,'input',m[2])
+      }
     }
   }
   for(const layer of layers){
@@ -135,14 +141,15 @@ function sceneGraph(doc,schedule){
   const {node,link,model}=makeGraph('scene','scene')
   const actors=doc.actors??[]
   const hasSolo=actors.some(a=>a.solo)
-  node('stage:main',doc.stage?.preset||'Stage',(doc.fields?.length||0)+' fields',doc.stage,'stage',0)
+  node({id:'stage:main',title:doc.stage?.preset||'Stage',subtitle:(doc.fields?.length||0)+' fields',
+    meta:doc.stage,role:'stage',column:0})
   actors.forEach((actor,index)=>{
     const role=actor.rig?'rig':actor.spawn?'spawner':'actor'
     const state=flags(actor,index,hasSolo)
     if(actor.rig)state.motions=motionTimes(actor.rig,schedule)
-    node('actor:'+actor.as,actor.as,kind(actor),actor,role,role==='actor'?1:0,state)
-    if(actor.spawn)node('spawn:'+actor.as,'Spawn ×'+(actor.spawn.count??1),actor.spawn.pattern||'fan',
-      actor.spawn,'spawner',1,{at:actor.at??[0,1],muted:state.muted})
+    node({id:'actor:'+actor.as,title:actor.as,subtitle:kind(actor),meta:actor,role,column:role==='actor'?1:0,flags:state})
+    if(actor.spawn)node({id:'spawn:'+actor.as,title:'Spawn ×'+(actor.spawn.count??1),subtitle:actor.spawn.pattern||'fan',
+      meta:actor.spawn,role:'spawner',column:1,flags:{at:actor.at??[0,1],muted:state.muted}})
   })
   connectActors(actors,link)
   for(const [index,event] of (doc.links??[]).entries()){
@@ -153,7 +160,7 @@ function sceneGraph(doc,schedule){
     }
     if(event.spawn){
       const target='linkspawn:'+index
-      node(target,'Burst '+(index+1),kind(event.spawn),event,'spawner',2)
+      node({id:target,title:'Burst '+(index+1),subtitle:kind(event.spawn),meta:event,role:'spawner',column:2})
       link('actor:'+from,target,'spawner',trigger)
     }
   }
@@ -165,12 +172,13 @@ function sceneGraph(doc,schedule){
     const [start,end]=barrier.at
     const contact=outcome.breakNorm
     const at=result==='BREAK'&&Number.isFinite(contact)&&contact>=start&&contact<end?[contact,end]:barrier.at
-    node('outcome:gate','Outcome · '+result,outcome.barrier,outcome,'outcome',2,{at,muted:barrier.muted})
+    node({id:'outcome:gate',title:'Outcome · '+result,subtitle:outcome.barrier,
+      meta:outcome,role:'outcome',column:2,flags:{at,muted:barrier.muted}})
     link(barrier.id,'outcome:gate','event','Integrity')
   }
   const shots=doc.shots??[]
-  node('camera:postfx','Camera & PostFX',shots.length+' shots · '+(doc.postFx?.length??0)+' effects',
-    {shots,timeWarp:doc.timeWarp,postFx:doc.postFx},'camera',2)
+  node({id:'camera:postfx',title:'Camera & PostFX',subtitle:shots.length+' shots · '+(doc.postFx?.length??0)+' effects',
+    meta:{shots,timeWarp:doc.timeWarp,postFx:doc.postFx},role:'camera',column:2})
   for(const shot of shots){
     for(const key of ['eyeAnchor','eyeToAnchor','aim','aimTo']){
       const ref=socketSource(shot[key])

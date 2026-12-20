@@ -1,7 +1,7 @@
 {
   "kindCentral": 0,
-  "kindOutsidePacks": 153,
-  "kindLists": 1,
+  "kindOutsidePacks": 0,
+  "kindLists": 0,
   "idLiterals": 0,
   "base64Bytes": 0,
   "glslHashCopies": 1,
@@ -9,5 +9,7 @@
   "lcgCopies": 1,
   "recordKeys": 0,
   "layerViolations": 0,
-  "shaderMaterialSites": 4
+  "shaderMaterialSites": 4,
+  "glslPresetLiterals": 0,
+  "glslHelperCopies": 0
 }

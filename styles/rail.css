@@ -54,7 +54,7 @@
 #rail .railView:focus-visible .railFocus{outline:2px solid var(--rail-focus);outline-offset:-2px}
 #rail .railPic{
   display:grid;place-items:center;flex:none;width:52px;height:33px;
-  overflow:hidden;border-radius:5px;color:var(--railTip,#fff);
+  overflow:hidden;border-radius:5px;color:var(--railTip,var(--white));
   background:radial-gradient(ellipse at 60% 83%,color-mix(in srgb,var(--railMid,#687881) 42%,#0b1720),transparent 80%),linear-gradient(135deg,color-mix(in srgb,var(--railBase,#102132) 42%,#09161c),#10171e);
 }
 #rail .railPic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}

@@ -1,5 +1,11 @@
 import {authoredScore} from '../catalog/score.js'
+import {validTiming} from '../engine/retime.js'
 
+export function compatibleTiming(state,timing){
+  return validTiming(timing,authoredScore(state))
+}
+
+const timingKeys=new Set(['ArrowLeft','ArrowRight','Home','End'])
 const pct=u=>(u*100).toFixed(5)+'%'
 const seconds=n=>n.toFixed(2)+' s'
 
@@ -42,7 +48,7 @@ export function bindPhaseTiming(lane,phases,s,total,commit){
     handles[i]=grip
     move(i,phases[i].start)
     grip.onkeydown=e=>{
-      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+      if(!timingKeys.has(e.key))return
       e.preventDefault();e.stopPropagation()
       const delta=(e.key==='ArrowRight'?1:-1)*(e.shiftKey?.1:.01)/total
       save(i,move(i,e.key==='Home'?0:e.key==='End'?1:phases[i].start+delta),true)

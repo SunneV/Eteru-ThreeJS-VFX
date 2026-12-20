@@ -1,0 +1,131 @@
+/* Shared theme values, then the layout overrides in increasing UI scope.
+   Workspace-local colors can still override the theme without specificity tricks. */
+@layer tokens {
+  :root{
+    --ink:#383429;--forest:#254c44;--paper:#fff8e4;--line:#dbc7a1;
+    --accent:#356251;--tint:#836637;--veil:#bc914221;
+    --shadow:0 2px 0 #af9268,0 4px 0 #50372233,0 5px 13px #3f291f26;
+    --white:#fff;--black:#000;--amber:#f59e0b;--red:#ef4444;
+    --pin-bg:#10171cd9;--pin-text:#f3f7fa;--pin-default:#38d9ff;
+    --pin-shadow:#00000066;--pin-hover:#ffd580;
+    --pin-selected-bg:#2b2109ee;--pin-selected:#fbbf24;--pin-focus:#fbbf2444;
+    --pin-selected-shadow:#00000080;--tool-key-bg:#00000022;
+    --fade-shade:#00000048;--fade-handle:#fff4b8;--trim-edge:#ffffff88;--beat-bg:#141b20f2;
+    --edge:clamp(16px,2.1vw,36px);--top:clamp(18px,2.65vh,34px);--unit:54px;
+    --dock:90px;--dock-y:clamp(19px,3vh,36px)
+  }
+  .cinematic{
+    --ink:#f6f1e7;--forest:#eccb91;--paper:#202426;--line:#77664e;--gold:#edca8d;
+    --accent:#f4cd8a;--tint:#d2be9b;--veil:#efc88815;
+    --shadow:0 6px 21px #03060748,0 1px 3px #0005;--dock:84px
+  }
+  @media(max-width:890px){
+    :root{--edge:13px;--unit:49px;--dock:81px;--top:15px;--dock-y:16px}
+    .cinematic{--dock:78px}
+  }
+  @media(max-width:660px){
+    :root{--unit:45px;--dock:76px;--top:max(10px,env(safe-area-inset-top));--edge:10px;--dock-y:max(12px,env(safe-area-inset-bottom))}
+    .cinematic{--dock:72px}
+  }
+  @media(max-height:650px) and (orientation:landscape){
+    :root{--top:9px;--dock-y:11px;--edge:10px;--dock:65px;--unit:43px}
+    .cinematic{--dock:64px}
+  }
+
+  /* Floating controls and the space reserved around the canvas. */
+  body{
+    --edge:14px;--top:max(12px,env(safe-area-inset-top));--dock-y:max(12px,env(safe-area-inset-bottom));
+    --side:clamp(284px,22vw,320px);--gap:10px;--unit:46px;--barH:42px;
+    --timelineH:146px;--toolsTop:calc(var(--top) + var(--unit) + var(--gap));
+    --toolsBottom:calc(var(--dock-y) + var(--timelineH) + var(--gap) + 4px);
+    --scoreW:calc(100% - 2 * (var(--edge) + var(--side) + var(--gap)));
+    --veil-border:#a991674d;--bar-line:#af92689c;--bar-bg:linear-gradient(145deg,#fffdf1f7,#fcf2d9ed)
+  }
+  body,body.cinematic{--dock:54px}
+  body.cinematic{--bar-line:#d8bc8959;--bar-bg:linear-gradient(135deg,#242d33f2,#11191fee)}
+  body.compactTime{--timelineH:64px}
+  #hud #score{--labelWidth:92px}
+  @media(min-width:1040px){
+    body,body.cinematic{--dock:47px}
+  }
+  @media(max-width:1180px){
+    body{--side:260px;--edge:10px;--gap:8px}
+    #hud #score{--labelWidth:65px}
+    body:not(.compactTime){
+      --scoreW:calc(100% - 2 * var(--edge));
+      --toolsBottom:calc(var(--dock-y) + var(--timelineH) + var(--barH) + 2 * var(--gap))
+    }
+  }
+  @media(max-width:930px){
+    body{--side:284px;--toolsTop:calc(var(--top) + 2 * (var(--unit) + var(--gap)));--unit:42px}
+    body.compactTime{
+      --scoreW:calc(100% - 2 * var(--edge));
+      --toolsBottom:calc(var(--dock-y) + var(--timelineH) + var(--barH) + 2 * var(--gap))
+    }
+    body:not(.sceneView){--toolsTop:calc(var(--top) + 2 * (var(--unit) + var(--gap)) + 36px)}
+  }
+  @media(max-width:710px){
+    body,body.cinematic{--dock:59px}
+    body{
+      --top:max(7px,env(safe-area-inset-top));--edge:7px;--dock-y:max(7px,env(safe-area-inset-bottom));
+      --gap:6px;--side:310px;--barH:38px
+    }
+    #hud #score{--labelWidth:24px}
+    body:not(.compactTime){--timelineH:176px}
+  }
+  @media(max-height:560px) and (orientation:landscape){
+    body,body.cinematic{--dock:48px}
+  }
+  @media(max-height:500px){
+    body:is(.editing,.withRail){--toolsBottom:calc(var(--dock-y) + var(--timelineH) + 6px)}
+  }
+
+  /* Track geometry and transport. */
+  body.nleTime{--timelineH:236px}
+  #hud #score.combatScore{--labelWidth:90px}
+  @media(max-width:760px){#hud #score.combatScore{--labelWidth:55px}}
+  body:not(.compactTime,.combatActive){
+    --transportH:35px;--timelineH:152px;
+    --controlRow:calc(var(--dock-y) + var(--timelineH) + var(--gap));
+    --toolsBottom:calc(var(--controlRow) + var(--barH) + var(--gap))
+  }
+  body.nleTime:not(.combatActive){--timelineH:min(252px,43dvh)}
+  body.impactTime:not(.combatActive){
+    --curveH:clamp(34px,4.6dvh,54px);
+    --timelineH:min(calc(166px + 3 * var(--curveH)),43dvh)
+  }
+  #hud #score.hasImpact{--labelWidth:177px}
+  @media(max-width:1120px){
+    body:not(.compactTime,.combatActive){--toolsBottom:calc(var(--controlRow) + var(--barH) + var(--gap) + 40px)}
+  }
+  @media(max-width:840px){#hud #score.hasImpact{--labelWidth:153px}}
+  @media(max-width:710px){
+    body:not(.compactTime,.combatActive){--transportH:65px;--timelineH:182px}
+    body.nleTime:not(.combatActive){--timelineH:min(266px,43dvh)}
+    body.impactTime:not(.combatActive){--timelineH:min(calc(196px + 3 * var(--curveH)),43dvh)}
+    #hud #score.hasImpact{--labelWidth:126px}
+  }
+  @media(max-width:520px){#hud #score.hasImpact{--labelWidth:112px}}
+  @media(max-width:480px){
+    body:not(.compactTime,.combatActive){--toolsBottom:calc(var(--controlRow) + var(--barH) + var(--gap))}
+  }
+  @media(max-height:560px),(max-width:930px) and (max-height:700px){
+    body:not(.compactTime,.combatActive){--timelineH:min(152px,38dvh)}
+    body:is(.impactTime,.nleTime):not(.combatActive){--timelineH:min(200px,38dvh)}
+  }
+  @media(max-height:420px) and (max-width:930px){
+    body:is(.editing,.withRail):not(.compactTime,.combatActive){--timelineH:32dvh;--dock-y:5px}
+  }
+
+  /* Creative Studio and the common wide-screen header. */
+  body.creativeActive{--edge:7px;--top:7px;--dock-y:7px;--gap:6px;--barH:31px;--unit:36px;--side:278px}
+  body.creativeActive.nleTime:not(.combatActive){--timelineH:clamp(134px,var(--cr-tracks,204px),49dvh)}
+  body.creativeActive.compactTime{--timelineH:53px}
+  body.creativeActive.impactTime:not(.combatActive){
+    --timelineH:var(--cr-camera-height,310px);
+    --curveH:max(23px,calc((var(--timelineH) - 155px)/3))
+  }
+  @media(min-width:1151px){
+    body,body.creativeActive{--edge:12px;--top:12px;--dock-y:10px;--gap:8px;--barH:34px;--unit:36px}
+  }
+}
