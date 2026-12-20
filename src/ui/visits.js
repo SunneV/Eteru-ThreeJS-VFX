@@ -2,10 +2,10 @@
 // seed and private project data.
 const account='https://sunnev.goatcounter.com'
 const path='/Eteru-ThreeJS-VFX'
-const visitURL=account+'/count?p='+encodeURIComponent(path)
-// This site is dedicated to the studio. TOTAL works before the first visit,
-// when a path-specific counter still returns HTTP 404 to the README badge.
-export const counterURL=account+'/counter/TOTAL.json'
+const page=encodeURIComponent(path)
+const visitURL=account+'/count?p='+page
+// Count this project's path from the first Pages release, even if the account hosts other projects.
+export const counterURL=account+'/counter/'+page+'.json?start=2026-12-17'
 
 export function studioVisits(host=globalThis){
   const site=host.location,preferences=host.navigator
@@ -13,7 +13,7 @@ export function studioVisits(host=globalThis){
     [path,path+'/',path+'/index.html'].includes(site.pathname)&&
     preferences?.doNotTrack!=='1'&&!preferences?.globalPrivacyControl
   const request={credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'}
-  let recorded=false,total
+  let recorded=false,pending
 
   // Called at boot only. Opening Home, switching workspaces or rolling a
   // new seed cannot emit another pageview.
@@ -38,9 +38,11 @@ export function studioVisits(host=globalThis){
 
   async function display(element){
     if(!allowed||!element)return
-    const count=await (total??=read())
-    if(count===null){total=null;return}
+    // Share concurrent reads, then let the HTTP cache handle freshness when Home reopens.
+    const count=await (pending??=read().finally(()=>{pending=null}))
+    if(count===null)return
     element.querySelector('strong').textContent=count
+    element.title='GoatCounter may take up to four hours to refresh this count.'
     element.hidden=false
   }
 

@@ -36,7 +36,10 @@ test('the public studio records one fixed path without leaking query, project or
     assert.deepEqual([...hit.searchParams],[['p','/Eteru-ThreeJS-VFX']])
     assert.equal(hit.hash,'')
     assert.equal(requests[1].url,counterURL)
-    assert.equal(counterURL,hit.origin+'/counter/TOTAL.json')
+    const counter=new URL(counterURL)
+    assert.equal(counter.origin,hit.origin)
+    assert.equal(counter.pathname,'/counter/'+encodeURIComponent(hit.searchParams.get('p'))+'.json')
+    assert.deepEqual([...counter.searchParams],[['start','2026-12-17']])
     for(const {options} of requests){
       assert.equal(options.credentials,'omit')
       assert.equal(options.referrerPolicy,'no-referrer')
@@ -76,6 +79,18 @@ test('browser: exactly one cross-origin visit reaches the collector without leak
     await Promise.all([visits.record(),visits.record()])
   })()`)
   assert.deepEqual(requests,[['GET','/count?p=%2FEteru-ThreeJS-VFX',undefined,undefined]])
+})
+
+test('reopening Home can refresh a stale zero without recording a second visit',async()=>{
+  let count='0'
+  const {requests,visits,element}=setup(studio,{},{ok:true,json:async()=>({count})})
+  await visits.record()
+  await visits.display(element)
+  assert.equal(element.textContent,'0')
+  count='2'
+  await visits.display(element)
+  assert.equal(element.textContent,'2')
+  assert.deepEqual(requests.map(r=>new URL(r.url).pathname.split('/')[1]),['count','counter','counter'])
 })
 
 test('offline copies, other projects and opted-out visitors make no counter requests',async()=>{
