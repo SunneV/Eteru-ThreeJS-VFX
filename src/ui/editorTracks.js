@@ -33,7 +33,8 @@ export function createEditorTracks({hud,session,clock,getStudio,getDocuments,see
     getSelectedLayer:()=>getStudio()?.creativeStudio?.selectedLayer
   })
   const timeline=createTimeline({
-    hud,btn,esc:escapeHtml,notify,sequencer,
+    // The built-in sequencer owns its horizontal scroll and follows zoom.
+    hud,btn,esc:escapeHtml,notify,sequencer,syncLaneScroll:false,
     state:()=>session.combat?.state??session.state,
     seek:at=>session.combat?session.combat.seek(at):seek(at),
     change(patch){

@@ -41,9 +41,10 @@ export function bindLaneControls(root,el,{s,doc,composition,phases,total,change,
   el.hits=Array.from(el.marks.querySelectorAll('button'))
 }
 
-export function renderTicks(el,view){
+export function renderTicks(el,view,viewport=el.lanes.clientWidth){
+  el.viewport=viewport
   const total=Number(el.scrub.max)
-  const approx=(el.lanes.clientWidth||830)*view
+  const approx=(viewport||830)*view
   if(el.tickWidth===approx&&el.tickTotal===total)return
   el.tickWidth=approx;el.tickTotal=total
   const unit=total/Math.max(2,Math.floor(approx/72))

@@ -5,6 +5,34 @@ import {updateMarkup} from './dom.js'
 
 const overscan=3
 
+function rowData(i,state,{rows,active,search,scope,facets}){
+  const row=rows[i]
+  // Show an explicitly selected variant instead of its default card while
+  // retaining the exact titles of filtered, recent and favourite entries.
+  if(i===active&&!search&&scope==='all'&&!Object.keys(facets).length)return byId.get(state.id)||row
+  return row
+}
+
+function syncCursor(box,mounted,cursor){
+  const focus=mounted.has(cursor)?'rail-row-'+cursor:null
+  if(box.getAttribute('aria-activedescendant')!==focus){
+    if(focus)box.setAttribute('aria-activedescendant',focus)
+    else box.removeAttribute('aria-activedescendant')
+  }
+}
+
+function scrollToRow(box,i,visible){
+  const {top,height}=visible
+  let next=top
+  if(i*rowHeight<top)next=i*rowHeight
+  else if((i+1)*rowHeight>top+height)next=Math.max(0,(i+1)*rowHeight-height)
+  if(next!==top){
+    box.scrollTop=next
+    // Browser scroll limits and fractional zoom can clamp the request.
+    visible.top=box.scrollTop||0
+  }
+}
+
 export function createRailView({root,events,getCurrent,esc,icon,read}){
   let box,spacer,field,scopeSelect,refine,counter,empty,pending=0
   const mounted=new Map()
@@ -62,22 +90,22 @@ export function createRailView({root,events,getCurrent,esc,icon,read}){
     updateTotal()
   }
 
-  function rowData(i,state,{rows,active,search,scope,facets}){
-    const row=rows[i]
-    // Show an explicitly selected variant instead of its default card while
-    // retaining the exact titles of filtered, recent and favourite entries.
-    if(i===active&&!search&&scope==='all'&&!Object.keys(facets).length)return byId.get(state.id)||row
-    return row
-  }
   // Window over the filtered sequence. The spacer owns the scroll range,
   // while a three-row buffer keeps images ready for the next screenful.
+  function viewport(){
+    if(!box||box.hidden)return null
+    return {top:box.scrollTop||0,height:box.clientHeight||410}
+  }
   function paint(){
     const current=read()
-    const {shown,rows,active,cursor,facets}=current
-    if(!shown||!box||box.hidden)return
+    if(!current.shown||!box||box.hidden)return
+    paintRows(current,viewport())
+  }
+  function paintRows(current,{top,height}){
+    const {rows,active,cursor,facets}=current
     const {state,fav}=getCurrent()
-    const first=Math.max(0,Math.floor((box.scrollTop||0)/rowHeight)-overscan)
-    const last=Math.min(rows.length,first+Math.ceil((box.clientHeight||410)/rowHeight)+overscan*2+1)
+    const first=Math.max(0,Math.floor(top/rowHeight)-overscan)
+    const last=Math.min(rows.length,first+Math.ceil(height/rowHeight)+overscan*2+1)
     for(const [i,node] of mounted){
       if(i<first||i>=last){node._detachThumb?.();node.remove();mounted.delete(i)}
     }
@@ -90,23 +118,23 @@ export function createRailView({root,events,getCurrent,esc,icon,read}){
         node=mountRailItem(spacer,{index:i,entry:e,isFav,state,total:rows.length,weapon:facets.weapon,icon,esc})
         mounted.set(i,node)
       }
-      node.setAttribute('aria-selected',String(i===active))
+      const selected=String(i===active)
+      if(node.getAttribute('aria-selected')!==selected)node.setAttribute('aria-selected',selected)
       node.classList.toggle('railFocus',i===cursor)
     }
-    if(mounted.has(cursor))box.setAttribute('aria-activedescendant','rail-row-'+cursor)
-    else box.removeAttribute('aria-activedescendant')
+    syncCursor(box,mounted,cursor)
   }
   function queuePaint(){
     if(pending||!read().shown)return
     if(!globalThis.requestAnimationFrame){paint();return}
     pending=requestAnimationFrame(()=>{pending=0;paint()})||0
   }
-  function reveal(i){
-    if(i<0||!box||!read().shown)return
-    const top=box.scrollTop||0,height=box.clientHeight||410
-    if(i*rowHeight<top)box.scrollTop=i*rowHeight
-    else if((i+1)*rowHeight>top+height)box.scrollTop=Math.max(0,(i+1)*rowHeight-height)
-    paint()
+  function reveal(i,measured){
+    const current=read()
+    if(i<0||!box||box.hidden||!current.shown)return
+    const visible=measured??viewport()
+    scrollToRow(box,i,visible)
+    paintRows(current,visible)
   }
   function renderRows(){
     const {rows,search,scope}=read()
@@ -147,5 +175,5 @@ export function createRailView({root,events,getCurrent,esc,icon,read}){
     for(const node of mounted.values())node._detachThumb?.()
     mounted.clear()
   }
-  return {build,paint,queuePaint,reveal,renderRows,positionFilters,updateFilters,invalidate,navigate,dispose}
+  return {build,paint,queuePaint,viewport,reveal,renderRows,positionFilters,updateFilters,invalidate,navigate,dispose}
 }

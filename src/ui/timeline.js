@@ -52,7 +52,22 @@ function timelineTemplate(btn){
     '<div id="nleHost" hidden></div></section>'
 }
 
-export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change,sequencer=null}){
+// Read layout once after changing the roll. Ruler updates invalidate it.
+function configureZoom(el,view,keepOffset){
+  const width=view*100+'%',caption=view+'×'
+  if(el.roll.style.width!==width)el.roll.style.width=width
+  if(el.zoomAll.textContent!==caption)el.zoomAll.textContent=caption
+  if(el.zoomLess.disabled!==(view===1))el.zoomLess.disabled=view===1
+  if(el.zoomMore.disabled!==(view===8))el.zoomMore.disabled=view===8
+  const viewport=el.lanes.clientWidth
+  const target=Math.max(0,(view*Number(el.scrub.value)/Number(el.scrub.max)-.36)*viewport)
+  const scroll=!keepOffset&&el.lanes.scrollLeft!==target
+  renderTicks(el,view,viewport)
+  return scroll?target:null
+}
+
+export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change,
+  sequencer=null,syncLaneScroll=true}){
   let root,el,source,language,lanes={phases:[],shots:[],strikes:[]},last=-1,view=1,compact=true,nle=false
   let combat=null,prior=null
   let updateControls,documentView=false,composition=null
@@ -88,15 +103,11 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     if(el.nleHost)el.nleHost.hidden=compact||!nle||!!combat
     controls()
   }
-  const ticks=()=>renderTicks(el,view)
-  function zoom(x){
+  function zoom(x,keepOffset=false){
     view=Math.max(1,Math.min(8,x))
-    el.roll.style.width=view*100+'%'
-    el.zoomAll.textContent=view+'×'
-    el.zoomLess.disabled=view===1;el.zoomMore.disabled=view===8
-    ticks()
+    const target=configureZoom(el,view,keepOffset)
     follow=true
-    el.lanes.scrollLeft=Math.max(0,(view*Number(el.scrub.value)/Number(el.scrub.max)-.36)*el.lanes.clientWidth)
+    if(target!==null)el.lanes.scrollLeft=target
   }
   const selection=()=>renderSelection(el,a,b,region)
   function clear(){
@@ -152,15 +163,18 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     const same=source===s&&language===lang&&Number(el.scrub.max)===total&&documentView===!!doc&&composition===nextDoc
     composition=nextDoc
     if(!same){
-      if(source&&source.id!==s.id){clear();view=1;follow=true}
+      const cut=source&&source.id!==s.id
+      // The compact 1x ruler fills its fixed lane. Its viewport changes on
+      // resize or a layout switch, both of which already remeasure the lane.
+      const keepWidth=cut&&compact&&view===1&&!nle&&!documentView&&!doc&&!hud.hidden&&el.viewport>0
+      if(cut){a=b=region=null;view=1;follow=true}
       source=s;language=lang;last=-1;documentView=!!doc
       lanes=renderLanes(el,{s,total,doc,composition,btn,esc})
       el.scrub.max=String(total);el.stampEnd.textContent=timecode(total)
       controls()
       bindLaneControls(root,el,{s,doc,composition,phases:lanes.phases,total,change,seek,retime})
-      const scroll=el.lanes.scrollLeft
-      zoom(view)
-      if(view>1)el.lanes.scrollLeft=scroll
+      if(keepWidth)renderTicks(el,1,el.viewport)
+      else zoom(view,view>1)
       selection()
     }
     return lanes.phases.map(p=>[p.start,p.title])
@@ -173,7 +187,10 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
       const width=el.lanes.clientWidth,left=el.lanes.scrollLeft,x=width*view*p
       if(x>left+.9*width||x<left)el.lanes.scrollLeft=Math.max(0,x-.1*width)
     }
-    if(!combat)sequencer?.sync(seconds,total,view,el.lanes.scrollLeft)
+    if(!combat&&sequencer){
+      if(syncLaneScroll)sequencer.sync(seconds,total,view,el.lanes.scrollLeft)
+      else sequencer.sync(seconds,total,view)
+    }
   }
   function action(cmd){
     const s=state(),total=+el.scrub.max,p=+el.scrub.value/total
@@ -215,5 +232,5 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     setNle(enabled,{expand=false}={}){nle=Boolean(enabled);if(expand&&compact)compact=false;if(root){layout();zoom(view)}},
     get nle(){return nle},
     get compact(){return compact},
-    at:n=>lanes.phases[n],shotAt:n=>lanes.shots[n]?.start??0,get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize(){if(el)ticks()}}
+    at:n=>lanes.phases[n],shotAt:n=>lanes.shots[n]?.start??0,get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize(){if(el)renderTicks(el,view)}}
 }

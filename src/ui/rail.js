@@ -6,18 +6,47 @@ import {railCollection,railResults} from './railResults.js'
 const mediaQuery='(min-width:1050px)'
 const wide=()=>globalThis.matchMedia?.(mediaQuery)?.matches??globalThis.innerWidth>=1050
 
+function showRail(root,shown){
+  const button=document.getElementById('railToggle')
+  const hidden=!shown
+  if(root.hidden!==hidden)root.hidden=hidden
+  document.body.classList.toggle('withRail',shown)
+  if(button&&button.getAttribute('aria-controls')!==root.id)button.setAttribute('aria-controls',root.id)
+  if(button&&button.getAttribute('aria-expanded')!==String(shown))button.setAttribute('aria-expanded',String(shown))
+}
+
+function selectedRow(rows,state,scope,search){
+  const index=rows.findIndex(entry=>entry.id===state.id)
+  if(index>=0||search)return index
+  if(scope==='all'||scope==='family'||scope==='collection'||scope==='featured'){
+    const key=groupKey(state)
+    return rows.findIndex(entry=>groupKey(entry)===key)
+  }
+  return -1
+}
+
+function updateNavigation(root,counter,active,total){
+  const label=active<0?String(total):(active+1)+' / '+total
+  if(counter.textContent!==label)counter.textContent=label
+  const disabled=!total||total===1&&active===0
+  for(const control of root.querySelectorAll('[data-rail="prev"],[data-rail="next"]')){
+    if(control.disabled!==disabled)control.disabled=disabled
+  }
+}
+
 export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   const events=listeners()
   let large=wide(),shown=large,scope='all',search='',facets={},expanded=false,tab='action'
   let collection=null,recentOrder=[],rows=[],active=-1,cursor=-1
   let signature='',stale=true
-  let box,field,refine,counter
+  let box,field,refine,counter,pickViewport
   const $=selector=>root.querySelector(selector)
   const view=createRailView({
     root,events,getCurrent,esc,icon,read:()=>({shown,scope,search,facets,expanded,tab,rows,active,cursor})
   })
   const {paint,queuePaint,reveal,positionFilters,updateFilters}=view
   function updateRows(state,fav,recent){
+    pickViewport=null
     const result=railResults({scope,search,collection,facets,recentOrder,state,fav,recent})
     rows=result.rows
     recentOrder=result.recentOrder
@@ -25,11 +54,7 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   }
   let previousID=-1,previousFavorites='',previousRecent='',metadata=''
   function sync(){
-    const button=document.getElementById('railToggle')
-    root.hidden=!shown
-    document.body.classList.toggle('withRail',shown)
-    button?.setAttribute('aria-controls',root.id)
-    button?.setAttribute('aria-expanded',String(shown))
+    showRail(root,shown)
     if(!shown)return
     if(!box)({box,field,counter,refine}=view.build())
     const {state,fav,recent}=getCurrent()
@@ -42,26 +67,27 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
     const changed=previousID!==state.id
     if(metadata!==caption)view.invalidate(active)
     if(refreshed||changed){
-      active=rows.findIndex(e=>e.id===state.id)
-      if(active<0&&!search&&(scope==='all'||scope==='family'||scope==='collection'||scope==='featured')){
-        const k=groupKey(state)
-        active=rows.findIndex(e=>groupKey(e)===k)
-      }
+      active=selectedRow(rows,state,scope,search)
       cursor=active>=0?active:rows.length?0:-1
-      counter.textContent=active<0?String(rows.length):(active+1)+' / '+rows.length
-      for(const control of root.querySelectorAll('[data-rail="prev"],[data-rail="next"]'))control.disabled=!rows.length||rows.length===1&&active===0
-      if(active>=0)reveal(active)
-    }
-    if(refreshed||changed||previousFavorites!==favoriteKey||metadata!==caption)paint()
+      updateNavigation(root,counter,active,rows.length)
+      if(active>=0)reveal(active,pickViewport)
+      else paint()
+    }else if(previousFavorites!==favoriteKey||metadata!==caption)paint()
     metadata=caption
     stale=false;signature=key;previousID=state.id
     previousFavorites=favoriteKey;previousRecent=recentKey
   }
   function pick(i){
     if(!rows[i])return
-    const id=rows[i].id
-    select(id,facets.weapon)
-    sync()
+    // Read geometry before selection rewrites the HUD. A synchronous
+    // activation can refresh the rail inside select. A later async commit
+    // measures the then-current list instead of using this old snapshot.
+    const previous=pickViewport
+    pickViewport=view.viewport()
+    try{
+      select(rows[i].id,facets.weapon)
+      sync()
+    }finally{pickViewport=previous}
   }
   function step(dir){
     if(!shown)return false
@@ -72,8 +98,11 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   function toggle(value=!shown){
     shown=!!value
     sync()
-    if(shown){positionFilters();reveal(active);paint()}
-    else document.getElementById('railToggle')?.focus?.({preventScroll:true})
+    if(shown){
+      positionFilters()
+      if(active>=0)reveal(active)
+      else paint()
+    }else document.getElementById('railToggle')?.focus?.({preventScroll:true})
   }
   function setCollection(items){
     collection=railCollection(items)
@@ -155,6 +184,7 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
     view.navigate(e,pick,index=>{cursor=index;reveal(cursor)})
   })
   events.on(window,'resize',()=>{
+    pickViewport=null
     positionFilters()
     const next=wide()
     if(large!==next){large=next;shown=next;sync()}

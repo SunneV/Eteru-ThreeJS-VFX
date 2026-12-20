@@ -70,7 +70,8 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
     const {state,currentDoc,soloContext,creativeMode,stage}=session
     review.sync(currentDoc?null:state.id)
     document.body.classList.toggle('cinematic',filmUI())
-    document.body.dataset.look=settings.linkedTheme?state.style:'cinematic'
+    const look=settings.linkedTheme?state.style:'cinematic'
+    if(document.body.dataset.look!==look)document.body.dataset.look=look
     document.body.classList.toggle('documentView',!!currentDoc)
     document.body.classList.toggle('sceneView',inScene())
     if(!light){
@@ -80,7 +81,8 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
         replay:!state.repeat&&!clock.playing&&clock.time>=clock.lengthOf(),
         canUndo:stack.length,canRedo:future.length})
     }
-    $('#force').textContent=num(state.wind,1)+' m/s'
+    const force=$('#force'),wind=num(state.wind,1)+' m/s'
+    if(force.textContent!==wind)force.textContent=wind
     updateCompass()
     rebuildTrack()
     stats()

@@ -73,8 +73,7 @@ function trackMarkup(rows,doc,duration,canAdd){
   </div>`
 }
 
-export function ticks(ui,duration){
-  const width=ui.canvas.clientWidth||0
+export function ticks(ui,duration,width=ui.canvas.clientWidth||0){
   if(width===ui.rulerWidth)return
   ui.rulerWidth=width
   const unit=duration/Math.max(2,Math.floor(width/65))
@@ -142,7 +141,11 @@ export function patchTracks(host,ui,{rows,list,doc,duration}){
 }
 
 export function renderTracks(host,previous,{rows,doc,duration,onAddLayer,zoom,playhead}){
-  const x=previous?.scroller.scrollLeft??0,y=previous?.scroller.scrollTop??0
+  // A hidden track panel has no layout box. Keep constructing its controls
+  // and playhead at the original edit time without forcing a layout pass.
+  const visible=!host.hidden
+  const prior=visible?previous:null
+  const x=prior?.scroller.scrollLeft??0,y=prior?.scroller.scrollTop??0
   if(previous)previous.headers.onscroll=previous.scroller.onscroll=null
   const focus=host.ownerDocument?.activeElement
   const action=focus&&host.contains(focus)?focus.dataset.nle:null
@@ -161,11 +164,13 @@ export function renderTracks(host,previous,{rows,doc,duration,onAddLayer,zoom,pl
   pair(headers,scroller);pair(scroller,headers)
   ui.canvas.style.width=zoom*100+'%'
   ui.line.style.left=pct(playhead)
-  scroller.scrollLeft=x
-  scroller.scrollTop=headers.scrollTop=y
+  if(visible){
+    scroller.scrollLeft=x
+    scroller.scrollTop=headers.scrollTop=y
+  }
   if(action)all('[data-nle]').find(el=>el.dataset.nle===action)?.focus({preventScroll:true})
   ui.rulerWidth=-1
-  ticks(ui,duration)
+  ticks(ui,duration,visible?ui.canvas.clientWidth||0:0)
   return ui
 }
 

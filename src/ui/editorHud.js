@@ -91,12 +91,22 @@ export function updateStats(stage,state,isPlaying,shownFPS){
   updateMarkup(detail,'<b>'+txt+'</b><br>'+num(d.distance,1)+' m · '+d.instances.toLocaleString('en-US')+' instances and objects'+pool)
 }
 
+// Setting an unchanged reflected attribute still notifies observers. Keep
+// persistent controls mounted and only write options that change on a cut.
+function setPressed(button,active){
+  const value=String(active)
+  if(button.getAttribute('aria-pressed')!==value)button.setAttribute('aria-pressed',value)
+}
+function setHidden(node,hidden){
+  if(node.hidden!==hidden)node.hidden=hidden
+}
+
 export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMode,fav,stage,rail,speed,
   isPlaying,replay,canUndo,canRedo}){
   const s=state,on=fav.has(s.id)
   const sb=$('#soloBanner')
   if(sb){
-    sb.hidden=!soloContext
+    setHidden(sb,!soloContext)
     if(soloContext?.scene){
       const {scene,start,partLabel}=soloContext
       updateMarkup(sb,'<span class="soloTag">Solo</span><span class="soloName">'+esc(partLabel)+'</span>'+
@@ -110,18 +120,18 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   }
   const group=$('#viewSwitch')
   const mode=creativeMode?'creative':sceneView?'scenes':'effects'
-  document.body.dataset.workspace=mode
+  if(document.body.dataset.workspace!==mode)document.body.dataset.workspace=mode
   if($('#hud .wsDock').dataset.mode!==mode)$('#hud .wsSlot').innerHTML=workspaceNav(mode)
-  for(const choice of hud.querySelectorAll('[data-scene-look]'))choice.setAttribute('aria-pressed',String(choice.dataset.sceneLook===s.style))
+  for(const choice of hud.querySelectorAll('[data-scene-look]'))setPressed(choice,choice.dataset.sceneLook===s.style)
   const scene=sceneView?stage?.getSceneInstance?.():null
   const mist=hud.querySelector('.sceneMist')
-  mist.hidden=scene?.mistEnabled===undefined
-  mist.setAttribute('aria-pressed',String(!!scene?.mistEnabled))
+  setHidden(mist,scene?.mistEnabled===undefined)
+  setPressed(mist,!!scene?.mistEnabled)
   const classic=scene?.classicActors
   const outfits=hud.querySelector('.actorLooks')
-  outfits.hidden=classic===undefined
+  setHidden(outfits,classic===undefined)
   if(!outfits.hidden)for(const button of outfits.querySelectorAll('[data-costume]')){
-    button.setAttribute('aria-pressed',String((button.dataset.costume==='classic')===classic))
+    setPressed(button,(button.dataset.costume==='classic')===classic)
   }
   const quickSeed=$('#quickSeed')
   if(quickSeed&&document.activeElement!==quickSeed)quickSeed.value=s.seed
@@ -139,13 +149,17 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   btn(sceneView?'scenes':'catalog','<span class="words"><b>'+esc(current)+'</b><small>'+esc(info)+'</small></span>',current+' · '+info+' — '+desc,'summary')+
   btn('fav',icon('star',on),on?'Remove from favorites':'Add to favorites','fav',pressed(on)))
   rail.sync()
-  $('#shieldHealth').hidden=!!currentDoc||!controlsOf(s).active?.(s)||s.main===false||shieldlessScenarios.has(stage.getPreviewBinding?.()?.scenario)
-  $('#qualityLabel').textContent=qualityLabels[s.quality]
+  setHidden($('#shieldHealth'),!!currentDoc||!controlsOf(s).active?.(s)||s.main===false||shieldlessScenarios.has(stage.getPreviewBinding?.()?.scenario))
+  const quality=$('#qualityLabel')
+  if(quality.textContent!==qualityLabels[s.quality])quality.textContent=qualityLabels[s.quality]
   updateMarkup($('#speed'),num(speed)+'×'+icon('chevron'))
   const toggle=$('#toggle')
   const action=isPlaying?'Pause (Space)':replay?'Replay (Space)':'Play (Space)'
-  toggle.title=action;toggle.setAttribute('aria-label',action)
+  if(toggle.title!==action)toggle.title=action
+  if(toggle.getAttribute('aria-label')!==action)toggle.setAttribute('aria-label',action)
   updateMarkup(toggle,icon(isPlaying?'pause':replay?'restart':'play'))
-  $('#undo').disabled=!canUndo
-  $('#redo').disabled=!canRedo
+  const undo=$('#undo'),redo=$('#redo')
+  const disableUndo=!canUndo,disableRedo=!canRedo
+  if(undo.disabled!==disableUndo)undo.disabled=disableUndo
+  if(redo.disabled!==disableRedo)redo.disabled=disableRedo
 }
