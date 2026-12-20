@@ -1,9 +1,6 @@
 <h1 align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/media/eteru-on-dark.svg">
-      <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru ThreeJS VFX">
-    </picture>
+    <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru ThreeJS VFX">
   </a>
 </h1>
 
@@ -19,19 +16,18 @@
   <a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/badge/Sponsor-SunneV-DB4D84?style=flat&amp;logo=githubsponsors&amp;logoColor=FF82B4&amp;labelColor=202B38" alt="Sponsor SunneV on GitHub"></a>
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center"><a href="https://www.youtube.com/@SunneV"><img src="docs/media/youtube.svg" width="26" height="26" align="absmiddle" alt="YouTube"> <strong>@SunneV</strong></a></td>
-    <td align="center"><a href="https://x.com/_SunneV_"><img src="docs/media/x.svg" width="26" height="26" align="absmiddle" alt="X"> <strong>@_SunneV_</strong></a></td>
-  </tr>
-</table>
-
 <p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><strong>Open studio</strong></a> ·
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
   <a href="#whats-new">What’s new</a> ·
   <a href="docs/STUDIO.md">Guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@SunneV"><img src="docs/media/youtube.svg" width="26" height="26" align="absmiddle" alt="YouTube"> <strong>@SunneV</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://x.com/_SunneV_"><img src="docs/media/x.svg" width="26" height="26" align="absmiddle" alt="X"> <strong>@_SunneV_</strong></a>
 </p>
 
 ## Effect highlights
