@@ -8,6 +8,12 @@ import {studioLogo} from './workspaceNav.js'
 import {workspaceHome} from './workspaces.js'
 import {qualities as qualityLabels} from '../api/state.js'
 
+function homeFooter(){
+  const socials='<nav class="creatorLinks homeProfiles" aria-label="Creator and version">'+creatorLinks(true)+'</nav>'
+  const counter='<div class="studioVisits" hidden>'+icon('eye')+'<span>Studio visits</span><strong></strong></div>'
+  return '<footer class="homeFooter">'+socials+counter+'</footer>'
+}
+
 export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release,read}){
   const document=dialog.ownerDocument
   const $=selector=>document.querySelector(selector)
@@ -26,6 +32,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     settingMenu(menu,name,name==='speed'?speed:state.quality,qualityLabels)
   }
   function showModal(type,title,image,html,footer='',versionText){
+    if(modal==='workspaces')visits.stop()
     release(modal)
     sound.stop()
     $('#notice').hidden=true
@@ -44,6 +51,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
   }
   function closeModal(){
     if(!modal||read().working)return
+    if(modal==='workspaces')visits.stop()
     release(modal)
     modal='';curtain.hidden=true;dialog.innerHTML=''
     previousFocus?.focus?.({preventScroll:true})
@@ -60,10 +68,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
 
   const visits=studioVisits()
   function openWorkspaces(){
-    const socials='<nav class="creatorLinks homeProfiles" aria-label="Creator and version">'+creatorLinks(true)+'</nav>'
-    const counter='<div class="studioVisits" hidden>'+icon('eye')+'<span>Studio visits</span><strong></strong></div>'
-    const footer='<footer class="homeFooter">'+socials+counter+'</footer>'
-    showModal('workspaces','Eteru ThreeJS VFX','layers',workspaceHome(),footer)
+    showModal('workspaces','Eteru ThreeJS VFX','layers',workspaceHome(),homeFooter())
     visits.display(dialog.querySelector('.studioVisits'))
     dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
   }

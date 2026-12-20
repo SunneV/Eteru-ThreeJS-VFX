@@ -53,6 +53,8 @@ const hud=$('#hud'),editor=$('#editor'),curtain=$('#curtain'),dialog=$('#dialog'
 let canvas=$('#view')
 const keepPopover=new Set(['speed','quality','phases','frameBack','frameNext','demos'])
 const query=new URLSearchParams(typeof location==='undefined'?'':location.search)
+query.delete('src')
+query.delete('utm_source')
 const reviewing=query.get('review')==='legends'
 const requestedId=Number(query.get('fx'))||(reviewing?firstStudyId:0)
 const session=createEditorSession(query,requestedId,reviewing)
@@ -321,6 +323,7 @@ function disposeApp(event){
   cancelPrefetch?.()
   status.dispose()
   appEvents.dispose()
+  visits.stop()
   unbindAim?.()
   unbindPractice?.()
   $('#import').onchange=null

@@ -21,7 +21,7 @@ function setup(url=studio,navigator={},response={ok:true,json:async()=>({count:'
   return {requests,host,element:document.querySelector('div'),visits:studioVisits(host)}
 }
 
-test('the public studio records one fixed path without leaking query, project or referrer',async()=>{
+test('the public studio records one fixed path and an allowed source without leaking the project URL',async()=>{
   for(const url of [studio.slice(0,-1),studio,studio+'index.html']){
     const {requests,host,visits,element}=setup(url+'?fx=4868&seed=123&theme=ice#doc=private')
     await visits.record()
@@ -33,16 +33,17 @@ test('the public studio records one fixed path without leaking query, project or
     assert.equal(requests[0].options.redirect,'error')
     assert.equal(hit.origin,'https://sunnev.goatcounter.com')
     assert.equal(hit.pathname,'/count')
-    assert.deepEqual([...hit.searchParams],[['p','/Eteru-ThreeJS-VFX']])
+    assert.deepEqual([...hit.searchParams],[['p','/Eteru-ThreeJS-VFX'],['q','utm_campaign=studio&utm_source=direct-or-unknown']])
     assert.equal(hit.hash,'')
     assert.equal(requests[1].url,counterURL)
     const counter=new URL(counterURL)
     assert.equal(counter.origin,hit.origin)
     assert.equal(counter.pathname,'/counter/'+encodeURIComponent(hit.searchParams.get('p'))+'.json')
-    assert.deepEqual([...counter.searchParams],[['start','2026-12-17']])
+    assert.equal(counter.search,'')
     for(const {options} of requests){
       assert.equal(options.credentials,'omit')
       assert.equal(options.referrerPolicy,'no-referrer')
+      assert.equal(options.cache,'no-store')
     }
     assert.equal(element.hidden,false)
     assert.equal(element.textContent,'12,345')
@@ -78,7 +79,7 @@ test('browser: exactly one cross-origin visit reaches the collector without leak
     })
     await Promise.all([visits.record(),visits.record()])
   })()`)
-  assert.deepEqual(requests,[['GET','/count?p=%2FEteru-ThreeJS-VFX',undefined,undefined]])
+  assert.deepEqual(requests,[['GET','/count?p=%2FEteru-ThreeJS-VFX&q=utm_campaign%3Dstudio%26utm_source%3Ddirect-or-unknown',undefined,undefined]])
 })
 
 test('reopening Home can refresh a stale zero without recording a second visit',async()=>{
@@ -129,7 +130,8 @@ test('README reads the same counter as Home and never hits the tracking endpoint
   const url=new URL(badge.getAttribute('src'))
   assert.equal(url.searchParams.get('url'),counterURL)
   assert.equal(url.searchParams.get('query'),'$.count')
-  assert.equal(badge.closest('a').getAttribute('href'),studio)
+  assert.equal(url.searchParams.get('cacheSeconds'),'120')
+  assert.equal(badge.closest('a').getAttribute('href'),studio+'?src=github')
   assert.doesNotMatch(text,/goatcounter\.com\/count\?/)
   assert.equal(document.querySelector('table'),null)
   const links=[...document.querySelectorAll('p[align="center"]')].at(-1)

@@ -17,13 +17,15 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 ## Studio visits
 
-The [public studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/) records one page load at startup through [GoatCounter](https://www.goatcounter.com/help/pixel). All presets and shared links use the same path. The request omits cookies, referrer, query parameters and fragments. Local previews, offline copies, other hosts and browsers requesting Do Not Track or Global Privacy Control skip both requests.
+The [public studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/) records one visit request per page load through [GoatCounter](https://www.goatcounter.com/help/pixel). All presets and shared links use the same path. Local previews, offline copies, other hosts and browsers requesting Do Not Track or Global Privacy Control skip tracking and counter reads.
 
-For GoatCounter, set **Your site** to `sunnev.github.io`. The studio sends `/Eteru-ThreeJS-VFX` as the page path in the `p` parameter. To check a deployment, open a public studio link in a browser and confirm the request to `/count` reaches GoatCounter. Check **Pages** in the dashboard for the project path. A public counter response only confirms that reading is enabled.
+For GoatCounter, set **Your site** to `sunnev.github.io`. Check **Pages** for `/Eteru-ThreeJS-VFX`. Under **Campaigns**, the `studio` campaign groups new visits as `x`, `github`, `other` or `direct-or-unknown`. Some apps omit the referrer, so direct traffic cannot always be distinguished from private shares. Past visits cannot be reclassified.
 
-The workspace chooser and README show the same [visit count](https://www.goatcounter.com/help/sessions). Reading the README, reopening the chooser or switching effects leaves the count unchanged. The editor hides the count if the service is unavailable.
+When sharing on X, append `?src=x` to a studio link or `&src=x` after existing parameters, before any fragment. README links use `src=github`. The studio recognizes only X, Twitter and GitHub source labels from `utm_source` or `src`. A known referring host, including `t.co`, takes priority over a copied source tag. The request uses fixed source labels and at most the canonical X or GitHub origin. It omits credentials, the actual referrer, effect options, project data and fragments.
 
-Both views read the [project counter](https://sunnev.goatcounter.com/counter/%2FEteru-ThreeJS-VFX.json?start=2026-12-17) for the period starting with the first Pages release on December 17, 2026. Recorded visits begin on December 20, 2026. The [public counter](https://www.goatcounter.com/help/visitor-counter) can take up to four hours to refresh. Reopening the chooser checks for an updated count. The dashboard can stay private.
+Home and the README badge read the same [all-time project counter](https://sunnev.goatcounter.com/counter/%2FEteru-ThreeJS-VFX.json). The first visits were recorded on December 20, 2026. Reading the counter never records a visit. Home requests the count on opening, when returning to the tab and every ten seconds while visible. On a network error it keeps the last known value and backs off before retrying. Closing Home stops polling.
+
+The [public counter](https://www.goatcounter.com/help/visitor-counter) is cached upstream for up to four hours and can show an older value while the provider refreshes it. Shields and GitHub cache the README image separately. The [private dashboard](https://sunnev.goatcounter.com/) shows newer data. Keep API credentials off the public site.
 
 ## Creative Studio
 

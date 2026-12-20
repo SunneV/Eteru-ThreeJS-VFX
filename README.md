@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github">
     <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru ThreeJS VFX">
   </a>
 </h1>
@@ -13,12 +13,12 @@
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases"><img src="https://img.shields.io/github/downloads/SunneV/Eteru-ThreeJS-VFX/total?label=Downloads&amp;labelColor=202B38&amp;color=6356A4" alt="Total downloads of release assets"></a>
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/stargazers"><img src="https://img.shields.io/github/stars/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Stars&amp;logo=github&amp;logoColor=white&amp;labelColor=202B38&amp;color=E2AB4C" alt="GitHub stars · View stargazers"></a>
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/forks"><img src="https://img.shields.io/github/forks/SunneV/Eteru-ThreeJS-VFX?style=flat&amp;label=Forks&amp;labelColor=202B38&amp;color=4479AA" alt="GitHub forks"></a>
-  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsunnev.goatcounter.com%2Fcounter%2F%252FEteru-ThreeJS-VFX.json%3Fstart%3D2026-12-17&amp;query=%24.count&amp;label=Studio%20visits&amp;labelColor=202B38&amp;color=288476" alt="Studio visits"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsunnev.goatcounter.com%2Fcounter%2F%252FEteru-ThreeJS-VFX.json&amp;query=%24.count&amp;label=Studio%20visits&amp;labelColor=202B38&amp;color=288476&amp;cacheSeconds=120" alt="Studio visits"></a>
   <a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/badge/Sponsor-SunneV-DB4D84?style=flat&amp;logo=githubsponsors&amp;logoColor=FF82B4&amp;labelColor=202B38" alt="Sponsor SunneV on GitHub"></a>
 </p>
 
 <p align="center">
-  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><strong>Open studio</strong></a> ·
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github"><strong>Open studio</strong></a> ·
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
   <a href="#whats-new">What’s new</a> ·
   <a href="docs/STUDIO.md">Guide</a> ·
@@ -35,19 +35,19 @@
 
 **Carmine Florist** · Open a bloom to replay its seed. Mix petals, leaves and flame in **Colors**.
 
-| [Carmine · Seed 15](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1) | [Ice · Seed 4868](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1) | [Amber · Seed 2025](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1) |
+| [Carmine · Seed 15](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1&src=github) | [Ice · Seed 4868](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1&src=github) | [Amber · Seed 2025](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1&src=github) |
 | :---: | :---: | :---: |
-| [<img src="docs/media/florist-carmine.gif" width="280" alt="Two crimson roses above emerald leaves and golden trails">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1) | [<img src="docs/media/florist-ice.gif" width="280" alt="Three icy roses in blue flame, mist and rising crystals">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1) | [<img src="docs/media/florist-amber.gif" width="280" alt="Four amber roses unfolding over a ring of fire">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1) |
+| [<img src="docs/media/florist-carmine.gif" width="280" alt="Two crimson roses above emerald leaves and golden trails">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1&src=github) | [<img src="docs/media/florist-ice.gif" width="280" alt="Three icy roses in blue flame, mist and rising crystals">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1&src=github) | [<img src="docs/media/florist-amber.gif" width="280" alt="Four amber roses unfolding over a ring of fire">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1&src=github) |
 
-| [Angelic Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=angelic&power=ultimate&seed=733&wingPitch=32&impact=launch&force=154) | [Fireball vs. Hex Dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | [Arrow through mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75) |
+| [Angelic Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=angelic&power=ultimate&seed=733&wingPitch=32&impact=launch&force=154&src=github) | [Fireball vs. Hex Dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true&src=github) | [Arrow through mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75&src=github) |
 | :---: | :---: | :---: |
-| [<img src="docs/media/angelic-strike.gif" width="280" alt="Feathered wings, a dive and four rising halos">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic) | [<img src="docs/media/combat-mist.webp" alt="A fireball breaks a hexagonal dome and pushes mist out in a ring" width="280">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | [<img src="docs/media/arrow-mist.webp" alt="An ice arrow parts the mist at flight height, then a weaker wave reaches the ground" width="280">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75) |
-| **[Heart of the Tide · #4767](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1)** | **[Judgment from Heaven · #4561](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&repeat=1)** | **[Cinder Sphere · #4773](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4773&repeat=1)** |
+| [<img src="docs/media/angelic-strike.gif" width="280" alt="Feathered wings, a dive and four rising halos">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | [<img src="docs/media/combat-mist.webp" alt="A fireball breaks a hexagonal dome and pushes mist out in a ring" width="280">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true&src=github) | [<img src="docs/media/arrow-mist.webp" alt="An ice arrow parts the mist at flight height, then a weaker wave reaches the ground" width="280">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75&src=github) |
+| **[Heart of the Tide · #4767](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repeat=1&src=github)** | **[Judgment from Heaven · #4561](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&repeat=1&src=github)** | **[Cinder Sphere · #4773](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4773&repeat=1&src=github)** |
 | <img width="280" src="docs/media/spell-4767-heart-of-the-tide.gif" alt="Two koi spiral around a floating pearl"> | <img width="280" src="docs/media/spell-4561-judgment-from-heaven.gif" alt="A lance of light cracks the ground"> | <img width="280" src="docs/media/spell-4773-cinder-sphere.gif" alt="Sparks peel away from a molten sphere"> |
-| **[Summit Thunderstorm · #4785](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4785&repeat=1)** | **[Heart of the Asteroid · #4601](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4601&repeat=1)** | **[Firmament Cleaver · #4721](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4721&repeat=1)** |
+| **[Summit Thunderstorm · #4785](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4785&repeat=1&src=github)** | **[Heart of the Asteroid · #4601](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4601&repeat=1&src=github)** | **[Firmament Cleaver · #4721](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4721&repeat=1&src=github)** |
 | <img width="280" src="docs/media/spell-4785-summit-thunderstorm.gif" alt="Lightning branches over the summit"> | <img width="280" src="docs/media/spell-4601-heart-of-the-asteroid.gif" alt="A tumbling meteor throws dust out of its crater"> | <img width="280" src="docs/media/spell-4721-firmament-cleaver.gif" alt="A blade opens a rift across the sky"> |
 
-| [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) | [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) |
+| [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) | [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) |
 | :---: | :---: |
 | ![Gold and blue beams collide in the cathedral nave](docs/media/duel-clash.gif) | ![Ivory dodges a staff and counters behind a hexagonal shield](docs/media/duel-counter.gif) |
 
@@ -73,7 +73,7 @@ Use **Seed** above the camera controls to replay and share a variation. [Carmine
 
 **v2026.12.11** speeds up catalog searches as you type. The effect counts are unchanged from v2026.12.10.
 
-**v2026.12.9** · Arrows and bolts push mist sideways at flight height, with a delayed wave below. Switching attacks reuses GPU resources and recent previews. [Browse attacks](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks)
+**v2026.12.9** · Arrows and bolts push mist sideways at flight height, with a delayed wave below. Switching attacks reuses GPU resources and recent previews. [Browse attacks](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github)
 
 | Feature | v2026.12.8 | v2026.12.9 | Change |
 | :--- | ---: | ---: | ---: |
@@ -88,16 +88,16 @@ Use **Seed** above the camera controls to replay and share a variation. [Carmine
 
 | Feature | v2026.12.7 | v2026.12.8 | Change |
 | :--- | ---: | ---: | ---: |
-| [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses) | 0 | **7** | **↑ 7** |
-| [Visual action filters](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) | 0 | **8** | **↑ 8** |
+| [Surface reactions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=responses&src=github) | 0 | **7** | **↑ 7** |
+| [Visual action filters](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct&src=github) | 0 | **8** | **↑ 8** |
 | Presets tagged by visual action | 0 | **72** | **↑ 72** |
-| [GPU mist layers in Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&mist=true) | 0 | **8** | **↑ 8** |
-| [Duels with reactive mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85) | 0 | **2** | **↑ 2** |
+| [GPU mist layers in Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&mist=true&src=github) | 0 | **8** | **↑ 8** |
+| [Duels with reactive mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85&src=github) | 0 | **2** | **↑ 2** |
 | Playable presets | 4,812 | **4,812** | — |
 | Library cards | 3,284 | **3,284** | — |
 | Attack variants | 33 | **33** | — |
 
-The seven reactions extend existing presets. Try [Charged Puddle #518](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=518) to see lightning follow the water around dry ground.
+The seven reactions extend existing presets. Try [Charged Puddle #518](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=518&src=github) to see lightning follow the water around dry ground.
 
 </details>
 
@@ -107,10 +107,10 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 
 | Workspace | Features |
 | --- | --- |
-| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic) | 561 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx) | 4,925 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
-| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) | 38 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
-| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes) | Two choreographed duels, shot selection and timeline scrubbing |
+| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 4,925 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 38 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
+| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels, shot selection and timeline scrubbing |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal |
 
 [Run locally](docs/STUDIO.md#run-locally) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)
