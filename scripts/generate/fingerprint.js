@@ -6,6 +6,10 @@ import {paletteDistance} from './palettes.js'
 
 export const DEFAULT_NOVELTY_THRESHOLD=0.22
 export const PALETTE_VARIATION_THRESHOLD=0.08
+const structurePenalty=0.52,unrelatedParams=0.18
+// Color and spatial distances are nonnegative. Round this lower bound
+// exactly as perceptualDistance rounds its total.
+const differentStructureMin=+(structurePenalty+unrelatedParams).toFixed(4)
 
 const archetypeVec=a=>{
   const map={'slash-blade':0,'beam-ray':1,'projectile-volley':2,'shield-barrier':3,'rune-seal':4,'burst-explosion':5,'shockwave-ground':6,'vortex-gravity':7,'lightning-arc':8,'fire-plume':9,'water-fluid':10,'debris-fracture':11,'aura-trail':12,'weather-sky':13}
@@ -70,7 +74,7 @@ export async function computeFingerprint(doc){
   }
 }
 
-// Fast structural+record fingerprint for published catalog entries (allows 4,812 calibration in < 200ms).
+// Structural fingerprint for published catalog entries.
 export function fingerprintFromRecord(rec){
   const palette=rec.colors||rec.palette||['#201438','#ff7722','#fff4d0']
   const mods=(rec.mods||[]).slice().sort().join('+')
@@ -92,8 +96,8 @@ export function fingerprintFromRecord(rec){
 export function perceptualDistance(a,b){
   const colorDist=paletteDistance(a.palette,b.palette)
   const sameStruct=a.structureSig===b.structureSig
-  const structDist=sameStruct?0:0.52
-  const paramDist=sameStruct?Math.min(0.28,Math.abs((a.paramSig||0)-(b.paramSig||0))*0.9+Math.abs((a.durNorm||0)-(b.durNorm||0))*0.35):0.18
+  const structDist=sameStruct?0:structurePenalty
+  const paramDist=sameStruct?Math.min(0.28,Math.abs((a.paramSig||0)-(b.paramSig||0))*0.9+Math.abs((a.durNorm||0)-(b.durNorm||0))*0.35):unrelatedParams
   let spatialDist=0
   if(a.spatial&&b.spatial){
     let s=0
@@ -108,8 +112,10 @@ export function perceptualDistance(a,b){
 export function classifyUniqueness(fp,acceptedList,threshold=DEFAULT_NOVELTY_THRESHOLD){
   let bestDist=Infinity,closest=null,bestInfo=null
   for(const ref of acceptedList){
+    if(bestDist<=differentStructureMin&&fp.structureSig!==ref.structureSig)continue
     const info=perceptualDistance(fp,ref)
     if(info.distance<bestDist){bestDist=info.distance;closest=ref;bestInfo=info}
+    if(bestDist===0)break
   }
   if(bestDist===Infinity)return {status:'distinct',distance:1,closestId:null}
   if(bestInfo.paletteOnly&&bestInfo.colorDist>=PALETTE_VARIATION_THRESHOLD){
@@ -122,11 +128,20 @@ export function classifyUniqueness(fp,acceptedList,threshold=DEFAULT_NOVELTY_THR
 }
 
 export function calibrateCatalog(records,threshold=DEFAULT_NOVELTY_THRESHOLD){
-  const distinct=[],variations=[],duplicates=[]
+  const distinct=[],variations=[],duplicates=[],groups=new Map()
   for(const rec of records){
     const fp=fingerprintFromRecord(rec)
-    const verdict=classifyUniqueness(fp,distinct,threshold)
-    if(verdict.status==='distinct')distinct.push(fp)
+    const same=groups.get(fp.structureSig)??[]
+    let verdict=classifyUniqueness(fp,same,threshold)
+    // Outside this group a palette variation is impossible. A tie can
+    // still affect the closest ID, so keep catalog order at the boundary.
+    if(verdict.distance>=differentStructureMin&&(same.length||threshold>differentStructureMin))
+      verdict=classifyUniqueness(fp,distinct,threshold)
+    if(verdict.status==='distinct'){
+      distinct.push(fp)
+      same.push(fp)
+      groups.set(fp.structureSig,same)
+    }
     else if(verdict.status==='variant')variations.push({id:rec.id,closestId:verdict.closestId,distance:verdict.distance})
     else duplicates.push({id:rec.id,closestId:verdict.closestId,distance:verdict.distance})
   }

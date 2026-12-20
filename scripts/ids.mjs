@@ -31,7 +31,7 @@ export async function audit(lock){
   return {problems,missing,packKeyOf}
 }
 
-if(import.meta.url===pathToFileURL(process.argv[1]).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const lock=readLock()
   const {problems,missing,packKeyOf}=await audit(lock)
   if(process.argv.includes('--append')&&missing.length){

@@ -7,7 +7,7 @@ import '../src/runtime.js'
 import {effects} from '../src/catalog/collection.js'
 import {generateCandidate} from '../scripts/generate/grammars.js'
 import {lintCandidateMeta,runQualityGates} from '../scripts/generate/gates.js'
-import {calibrateCatalog,classifyUniqueness,computeFingerprint} from '../scripts/generate/fingerprint.js'
+import {calibrateCatalog,classifyUniqueness,computeFingerprint,fingerprintFromRecord,perceptualDistance} from '../scripts/generate/fingerprint.js'
 import {generateBatch,publishBatch} from '../scripts/generate/index.js'
 
 test('generateCandidate is seeded and reproducible across effect, composition, and scene levels',()=>{
@@ -44,6 +44,29 @@ test('perceptual uniqueness routes palette-only edits into family variations and
   assert.equal(dupVerdict.status,'duplicate')
   const varVerdict=classifyUniqueness(fpB,[fpA])
   assert.equal(varVerdict.status,'variant')
+})
+
+test('the structural shortlist preserves full search, including ties and custom cutoffs',()=>{
+  const records=Array.from({length:96},(_,i)=>effects[(i*53)%effects.length])
+  const white=['#ffffff','#ffffff','#ffffff']
+  records.unshift({id:9001,kind:'a',colors:white},{id:9002,kind:'b',colors:white},{id:9003,kind:'c',colors:white})
+  const [a,b,c]=records.map(fingerprintFromRecord)
+  assert.equal(perceptualDistance(c,a).distance,.7)
+  assert.equal(classifyUniqueness(c,[a,b],.701).closestId,9001)
+  assert.equal(classifyUniqueness(c,[b,a],.701).closestId,9002)
+  for(const threshold of [0,.22,.6999,.7,.7001,1.01]){
+    const distinct=[],variants=[],duplicates=[]
+    for(const entry of records){
+      const fp=fingerprintFromRecord(entry)
+      const {status,closestId,distance}=classifyUniqueness(fp,distinct,threshold)
+      if(status==='distinct')distinct.push(fp)
+      else (status==='variant'?variants:duplicates).push({id:entry.id,closestId,distance})
+    }
+    assert.deepEqual(calibrateCatalog(records,threshold),{
+      total:records.length,distinctCount:distinct.length,variationCount:variants.length,duplicateCount:duplicates.length,
+      boundarySamples:[...variants.slice(0,12),...duplicates.slice(0,12)]
+    })
+  }
 })
 
 test('4925 catalog calibration and temp-dir --publish preserve repo ids.lock.json',async()=>{
