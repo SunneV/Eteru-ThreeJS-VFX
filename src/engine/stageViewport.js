@@ -21,6 +21,17 @@ function shadowMode(renderer,scene,enabled){
   shadow.needsUpdate=true
 }
 
+// setPixelRatio calls setSize internally. Supply the complete buffer size
+// once so a resize never allocates the old viewport at the new density.
+export function setStageBuffer(renderer,w,h,ratio){
+  if(renderer.setDrawingBufferSize&&!renderer.xr?.isPresenting){
+    renderer.setDrawingBufferSize(w,h,ratio)
+  }else{
+    renderer.setPixelRatio(ratio)
+    renderer.setSize(w,h,false)
+  }
+}
+
 // Viewport dimensions and interactive camera controls belong to the canvas.
 // A capture temporarily supplies its own projection and pixel ratio.
 export function stageViewport(state,{canvas,scene,camera,renderer,glow,render,capturing}){
@@ -42,8 +53,8 @@ export function stageViewport(state,{canvas,scene,camera,renderer,glow,render,ca
     camera.aspect=w/h
     if(!state.userOrbit||!state.sceneDoc)camera.fov=stageFov(state.cinematic,camera.aspect)
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(px,Math.sqrt((state.quality==='ultra'?5000000:isToon(state.style)?1780000:2500000)/(w*h))))
-    renderer.setSize(w,h,false)
+    const budget=state.quality==='ultra'?5000000:isToon(state.style)?1780000:2500000
+    setStageBuffer(renderer,w,h,Math.min(px,Math.sqrt(budget/(w*h))))
     if(reframe)reset()
     state.changed=true
   }

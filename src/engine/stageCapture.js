@@ -1,4 +1,5 @@
 import {stageFov} from './stageCamera.js'
+import {setStageBuffer} from './stageViewport.js'
 
 // Keep the capture token private so a stale close/frame call cannot touch a
 // later recording, even when both were started on the same canvas.
@@ -12,7 +13,7 @@ export function createStageCapture({canvas,renderer,scene,camera,controls,resize
     const {layers,cinematic,userOrbit,sceneDoc,previewBinding}=state()
     const bg=scene.background,fog=scene.fog
     const visible=layers.map(a=>a.visible)
-    const oldRatio=renderer.getPixelRatio(),aspect=camera.aspect,fov=camera.fov
+    const aspect=camera.aspect,fov=camera.fov
     const oldEye=camera.position.clone(),oldTarget=controls.target.clone(),oldMax=controls.maxDistance
     const token=active={}
     function close(){
@@ -22,7 +23,7 @@ export function createStageCapture({canvas,renderer,scene,camera,controls,resize
       camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix()
       controls.maxDistance=oldMax
       camera.position.copy(oldEye);controls.target.copy(oldTarget);controls.update()
-      renderer.setPixelRatio(oldRatio);resize()
+      resize()
     }
     try{
       if(transparent){scene.background=null;scene.fog=null;layers.forEach(a=>a.visible=false)}
@@ -30,7 +31,7 @@ export function createStageCapture({canvas,renderer,scene,camera,controls,resize
       camera.fov=stageFov(cinematic,camera.aspect)
       camera.updateProjectionMatrix()
       if(!userOrbit&&!sceneDoc&&previewBinding)reset()
-      renderer.setPixelRatio(1);renderer.setSize(width,height,false)
+      setStageBuffer(renderer,width,height,1)
       return {profileContext(){
         if(active!==token)throw Error('Capture has closed')
         // The profiler measures full-stage timing but counts fragments only

@@ -77,13 +77,11 @@ const mistInteraction=new Map([
   ['blk-homing-ribbons','traced'],['blk-aether-loom','traced']
 ])
 
-export function sceneMist(renderer,quality,schedule){
-  const outdoor=schedule.stage?.preset==='meadow-aqueduct'
-  if(!schedule.stage||!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))return
+function mistGrid(quality,fields,outdoor){
   const breeze=new T.Vector2(.16,.047)
-  const draft=schedule.fields.find(f=>f.type==='wind'&&f.direction)
+  const draft=fields.find(f=>f.type==='wind'&&f.direction)
   if(draft)breeze.set(draft.direction[0],draft.direction[2]).multiplyScalar(.12*(draft.strength??1))
-  const grid={
+  return {
     cells:uniform(quality==='eco'?144:224),span:uniform(outdoor?80:54),layers:uniform(1),
     clock:uniform(0),breeze:uniform(breeze),vertical:uniform(new T.Vector4(0,0,0,1.65)),
     mistLook:uniform(new T.Vector3(outdoor?.28:.36,outdoor?.76:.84,.16)),
@@ -93,13 +91,36 @@ export function sceneMist(renderer,quality,schedule){
     shields:vectors(maxShields),normals:vectors(maxShields),shieldCount:uniform(0),
     panelMask:uniform(new Int32Array(capacity))
   }
+}
+
+export function sceneMist(renderer,quality,schedule){
+  if(!schedule.stage||!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))return
+  const outdoor=schedule.stage.preset==='meadow-aqueduct'
+  const grid=mistGrid(quality,schedule.fields,outdoor)
+  // Breeze and grid size are fixed for this take. At a paused time an edit
+  // may still move a rig, change a traced path or resize a raised panel.
+  // The panel mask is a deterministic function of these same vectors.
+  let revision=0,wakes=0,shields=0
+  function setVector(v,x,y,z,w){
+    if(Object.is(v.x,x)&&Object.is(v.y,y)&&Object.is(v.z,z)&&Object.is(v.w,w))return
+    v.set(x,y,z,w)
+    revision++
+  }
+  function densityRevision(){
+    if(wakes!==grid.activeWakes.value||shields!==grid.shieldCount.value){
+      wakes=grid.activeWakes.value
+      shields=grid.shieldCount.value
+      revision++
+    }
+    return revision
+  }
   let volume,triangle
   function set(enabled){
     if(enabled&&!volume){
       triangle=new T.BufferGeometry()
       triangle.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
       const glow=new T.Color(outdoor?'#ffdab1':'#a0dfff')
-      volume=mistVolume(renderer,quality,triangle,grid,glow,shade)
+      volume=mistVolume(renderer,quality,triangle,grid,glow,{fragment:shade,revision:densityRevision})
     }else if(!enabled&&volume){
       volume.dispose()
       triangle.dispose()
@@ -123,8 +144,8 @@ export function sceneMist(renderer,quality,schedule){
   function wake(a,b,r,light=-1){
     if(!a||!b||Math.min(a[1],b[1])>=2.25||r<.04||grid.activeWakes.value>=capacity)return
     const i=grid.activeWakes.value++
-    grid.paths.value[i].set(a[0],a[2],b[0],b[2])
-    grid.shapes.value[i].set(r,a[1],b[1],light)
+    setVector(grid.paths.value[i],a[0],a[2],b[0],b[2])
+    setVector(grid.shapes.value[i],r,a[1],b[1],light)
     grid.panelMask.value[i]=0
     if(light>0)for(let j=0;j<grid.shieldCount.value;j++)considerPanel(i,j)
   }
@@ -144,8 +165,8 @@ export function sceneMist(renderer,quality,schedule){
     a.setFromMatrixPosition(m)
     b.set(0,0,1).transformDirection(m)
     const i=grid.shieldCount.value++
-    grid.shields.value[i].set(a.x,a.y,a.z,radius*m.getMaxScaleOnAxis()*raise)
-    grid.normals.value[i].set(b.x,b.y,b.z,panels?-raise:raise)
+    setVector(grid.shields.value[i],a.x,a.y,a.z,radius*m.getMaxScaleOnAxis()*raise)
+    setVector(grid.normals.value[i],b.x,b.y,b.z,panels?-raise:raise)
     if(panels)for(let k=0;k<grid.activeWakes.value;k++)considerPanel(k,i)
   }
   function wave(group,radius,strength){
@@ -157,6 +178,7 @@ export function sceneMist(renderer,quality,schedule){
   const interaction={trail,shield,wave}
   function begin(sim,rigs){
     if(!volume)return
+    if(!Object.is(grid.clock.value,sim))revision++
     grid.clock.value=sim
     grid.activeWakes.value=0
     grid.shieldCount.value=0

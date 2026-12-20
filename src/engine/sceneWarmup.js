@@ -1,6 +1,24 @@
-import {WebGLRenderTarget} from 'three'
+import {Group,WebGLRenderTarget} from 'three'
 
 const nextFrame=()=>typeof requestAnimationFrame==='function'?new Promise(resolve=>requestAnimationFrame(resolve)):Promise.resolve()
+
+function hasHiddenBranch(node){
+  return !node.visible||node.children.some(hasHiddenBranch)
+}
+
+// Three compiles materials even under hidden parents and gathers lights
+// from both arguments. Keep the original scene as the only lighting source.
+// This read-only view visits the visible materials without reparenting them.
+function visibleMaterials(scene){
+  if(!hasHiddenBranch(scene))return scene
+  const source=new Group()
+  source.traverse=visit=>{
+    scene.traverseVisible(node=>{
+      if(!node.isLight)visit(node)
+    })
+  }
+  return source
+}
 
 // Compile and upload against the same linear output as the film pass.
 // Compiling for the canvas first would build a second set of shader variants.
@@ -32,10 +50,10 @@ export async function warmScene(renderer,scene,camera,group,progress,signal){
       object.frustumCulled=false
     })
     renderer.setRenderTarget(target)
-    // The stage lights are already in the scene. Passing the group as a
-    // separate source would count them twice in Three's program cache key.
-    if(renderer.compileAsync)await renderer.compileAsync(scene,camera)
-    else renderer.compile(scene,camera)
+    const source=visibleMaterials(scene)
+    const lighting=source===scene?undefined:scene
+    if(renderer.compileAsync)await renderer.compileAsync(source,camera,lighting)
+    else renderer.compile(source,camera,lighting)
     if(signal?.aborted)return
     progress('upload')
     await nextFrame()

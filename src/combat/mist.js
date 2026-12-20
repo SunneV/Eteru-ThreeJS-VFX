@@ -125,7 +125,8 @@ export function createMist(renderer,quality){
   const draw={span:u.span,width:u.width,cells:u.cells,layers:u.layers,vertical:uniform(new T.Vector4(spacing,stretch,mistHeight(2),mistHeight(layers-1))),
     older:uniform(null),newer:uniform(null),phase:uniform(0),clock:uniform(0),mistLook:uniform(new T.Vector3(1,1,1))}
   const glow=new T.Color()
-  const volume=mistVolume(renderer,quality,triangle,draw,glow,shader.shade)
+  let densityRevision=0
+  const volume=mistVolume(renderer,quality,triangle,draw,glow,{fragment:shader.shade,revision:()=>densityRevision})
 
   function run(material,output,source){
     u.field.value=source?.texture??null
@@ -136,10 +137,12 @@ export function createMist(renderer,quality){
   const checkpoints=new Map(),spare=[]
   let tick=-1,stride,obstacles,palette
   function invalidate(){
+    densityRevision++
     spare.push(...checkpoints.values())
     checkpoints.clear()
     tick=-1
   }
+  renderer.domElement?.addEventListener?.('webglcontextrestored',invalidate)
   // Transfer only GPU storage and compiled passes. No time, actor, barrier
   // or checkpoint from the previous attack can participate in the new one.
   function bind(plan,cast,colors){
@@ -202,6 +205,9 @@ export function createMist(renderer,quality){
   function update(time){
     glow.copy(palette[2])
     const frame=time*hz,end=Math.max(1,Math.ceil(frame))
+    // Sub-tick interpolation and clock-driven wisps both affect density.
+    // Seeking to the same time after a rebind still needs fresh GPU data.
+    if(end!==tick||!Object.is(time,draw.clock.value))densityRevision++
     if(end!==tick){
       const prior=renderer.getRenderTarget(),auto=renderer.autoClear,alpha=renderer.getClearAlpha()
       const shadows=renderer.shadowMap.needsUpdate
@@ -226,6 +232,7 @@ export function createMist(renderer,quality){
   function dispose(){
     if(disposed)return
     disposed=true
+    renderer.domElement?.removeEventListener?.('webglcontextrestored',invalidate)
     volume.dispose()
     for(const resource of [...targets,...materials,triangle,input.mesh.geometry,input.mesh.material])resource.dispose()
     checkpoints.clear()

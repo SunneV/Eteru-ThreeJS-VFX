@@ -5,6 +5,8 @@ import {cellVertex,composite,lattice} from './mistComposite.js'
 // Use the film pass's depth buffer to end each ray at the nearest opaque
 // surface. Keep the linear result for bloom and the selected look.
 export function mistVolume(renderer,quality,triangle,grid,glow,shade){
+  // Source-only callers have no invalidation signal and always redraw.
+  const {fragment=shade,revision}=shade
   const u=value=>({value})
   const limit=Math.floor(renderer.capabilities.maxTextureSize/grid.layers.value)
   const resolution=Math.min(limit,grid.cells.value*1.5)
@@ -19,13 +21,20 @@ export function mistVolume(renderer,quality,triangle,grid,glow,shade){
     worldFromClip:u(new T.Matrix4()),eye:u(new T.Vector3()),inverseSize:u(new T.Vector2())}
   const common={vertex:cellVertex,depthTest:false,depthWrite:false,blending:T.NoBlending}
   const grainPass=fxMaterial({...common,fragment:lattice,fragmentChunks:['hash21_a'],colorspace:false})
-  const density=fxMaterial({...common,uniforms:{...grid,columns,resolution:data.resolution},fragment:shade,
+  const density=fxMaterial({...common,uniforms:{...grid,columns,resolution:data.resolution},fragment,
     fragmentChunks:['hash21_a','noise2d','fbm3'],colorspace:false})
   const shadeVolume=fxMaterial({...common,uniforms:data,fragment:composite,
     defines:{STEPS:quality==='eco'?9:quality==='ultra'?24:16,SINGLE_BANK:grid.layers.value===1}})
   const quad=new T.Mesh(triangle,density)
   quad.frustumCulled=false
-  let ready=false
+  // Density belongs to the simulated world. Reproject it for every camera
+  // and depth buffer, but rebuild it only when its owner changes the grid.
+  let ready=false,lastRevision
+  function restore(){
+    ready=false
+    lastRevision=undefined
+  }
+  renderer.domElement?.addEventListener?.('webglcontextrestored',restore)
   function apply(frame,lens){
     if(!ready){
       quad.material=grainPass
@@ -35,21 +44,27 @@ export function mistVolume(renderer,quality,triangle,grid,glow,shade){
     }
     view.setSize(frame.width,frame.height)
     columns.value=Math.round(resolution*width.value/grid.span.value)
-    banks.setSize(columns.value,resolution*grid.layers.value)
+    const rows=resolution*grid.layers.value
+    const next=revision?.()
+    if(next===undefined||next!==lastRevision||columns.value!==banks.width||rows!==banks.height){
+      banks.setSize(columns.value,rows)
+      quad.material=density
+      renderer.setRenderTarget(banks)
+      renderer.render(quad,camera)
+      lastRevision=next
+    }
     data.frame.value=frame.texture
     data.depthMap.value=frame.depthTexture
     data.worldFromClip.value.multiplyMatrices(lens.matrixWorld,lens.projectionMatrixInverse)
     data.eye.value.setFromMatrixPosition(lens.matrixWorld)
     data.inverseSize.value.set(1/frame.width,1/frame.height)
-    quad.material=density
-    renderer.setRenderTarget(banks)
-    renderer.render(quad,camera)
     quad.material=shadeVolume
     renderer.setRenderTarget(view)
     renderer.render(quad,camera)
     return view
   }
   function dispose(){
+    renderer.domElement?.removeEventListener?.('webglcontextrestored',restore)
     for(const obj of [banks,view,density,shadeVolume,grainPass,grain])obj.dispose()
   }
   return {apply,dispose}

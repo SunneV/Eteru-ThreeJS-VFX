@@ -15,6 +15,14 @@ function heatStrength(s,look){
   return (fiery?1:.22)*(s.heat??1)
 }
 
+// The depth lens, heat distortion and ink highlights also sample the
+// light pyramid. A zero bloom slider alone cannot disable those passes.
+function reductionLevels(a,flat,ink,eco,alpha){
+  if(!alpha&&(a.fadeBlack.value>=1||a.whiteout.value>=1))return 0
+  if(!ink&&a.glare.value===0&&a.hot.value===0&&(flat||eco||alpha||a.lensBlur.value===0))return 0
+  return flat?1:ink?(eco?2:3):eco?2:4
+}
+
 // Light stays linear through all passes. Keep highlights above 1.0 until
 // the last pass so sparks and filaments can light adjacent pixels.
 export function createFilm(renderer){
@@ -79,34 +87,37 @@ export function createFilm(renderer){
     if(projectContact(s,camera,strike))
       anchor.set(.5+point.x*.5,.5+point.y*.5)
   }
+  function reduce(prev,material,passes,flat,ink){
+    quad.material=material
+    const filter=material.uniforms,step=flat?4:2,spread=ink?.72:1
+    // Each level overwrites a depthless target with one opaque triangle.
+    const clear=renderer.autoClear
+    try{
+      renderer.autoClear=false
+      for(let i=0;i<passes;i++){
+        const level=levels[i]
+        level.setSize(Math.max(1,Math.floor(prev.width/step)),Math.max(1,Math.floor(prev.height/step)))
+        filter.image.value=prev.texture
+        filter.inv.value.set(spread/prev.width,spread/prev.height)
+        filter.threshold.value=i===0?(half?.64:.52):0
+        renderer.setRenderTarget(level)
+        renderer.render(quad,cam)
+        prev=level
+      }
+    }finally{renderer.autoClear=clear}
+  }
   function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={},atmosphere){
     renderer.getDrawingBufferSize(dims)
     const w=dims.x,h=dims.y
     frame.setSize(w,h)
     renderer.setRenderTarget(frame)
     particles.render(scene,camera)
-    let prev=atmosphere?.apply(frame,camera)??frame
+    const prev=atmosphere?.apply(frame,camera)??frame
     const flat=s.style==='cartoon'||s.style==='toon',ink=s.style==='ink'
-    const illustrated=flat||ink
+    const illustrated=flat||ink,eco=s.quality==='eco'
     const output=flat?cartoon:ink?inkPass:final
     const a=output.uniforms
     a.image.value=prev.texture
-    quad.material=illustrated?inkReduce:down
-    const filter=quad.material.uniforms
-    const eco=s.quality==='eco'
-    const passes=flat?1:ink?(eco?2:3):eco?2:4
-    for(let i=0;i<passes;i++){
-      const level=levels[i]
-      const step=flat?4:2
-      level.setSize(Math.max(1,Math.floor(prev.width/step)),Math.max(1,Math.floor(prev.height/step)))
-      filter.image.value=prev.texture
-      const spread=ink?.72:1
-      filter.inv.value.set(spread/prev.width,spread/prev.height)
-      filter.threshold.value=i===0?(half?.64:.52):0
-      renderer.setRenderTarget(level)
-      renderer.render(quad,cam)
-      prev=level
-    }
     a.inv.value.set(1/w,1/h);a.exposure.value=(s.exposure??1)*(post.exposureBoost??1);a.glare.value=(s.bloom??.75)+(post.bloomSpike??0)
     a.whiteout.value=post.whiteout??0
     a.bloomSpike.value=post.bloomSpike??0
@@ -118,10 +129,12 @@ export function createFilm(renderer){
     a.resolve.value=s.resolve??.94
     a.air.value=s.air??.65
     a.lensBlur.value=s.lensBlur??.74
-    for(let i=0;i<4;i++)a['m'+(i+1)].value=levels[Math.min(i,passes-1)].texture
     a.mode.value=ink?4:flat?3:({natural:1,stylized:2})[s.style]||0
     const look=lookOf(s)
     a.hot.value=heatStrength(s,look)
+    const passes=reductionLevels(a,flat,ink,eco,alpha)
+    if(passes)reduce(prev,illustrated?inkReduce:down,passes,flat,ink)
+    for(let i=0;i<4;i++)a['m'+(i+1)].value=passes?levels[Math.min(i,passes-1)].texture:null
     a.impact.value=impact
     a.rush.value=rush
     a.impactRay.value.set(.5,.5,0)
