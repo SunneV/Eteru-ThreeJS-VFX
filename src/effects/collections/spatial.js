@@ -1,20 +1,13 @@
+import {unit as glslUnit} from '../../core/glsl/math.js'
 import {lcg} from '../../core/rng.js'
+import {volumeBytes,volumeMap} from '../volumeNoise.js'
 import {fxMaterial} from '../../core/material.js'
-import {instancedPlane} from '../../core/geometry/index.js'
+import {instancedFromOwned,instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 
-// Store the next slab in G. The two samples along Z then share a single
-// bilinear fetch and no emitter needs a large, unique 3D noise asset.
+// The volume can also appear mid-stream, after a variable number of draws.
 export function voxelNoise(random){
-  const pixels=new Uint8Array(256*256*2)
-  for(let i=0;i<pixels.length;i+=2)pixels[i]=random()*256
-  for(let y=0;y<256;y++)for(let x=0;x<256;x++)
-    pixels[2*(x+y*256)+1]=pixels[2*(((x+37)&255)+((y+17)&255)*256)]
-  const map=new T.DataTexture(pixels,256,256,T.RGFormat)
-  map.magFilter=map.minFilter=T.LinearFilter
-  map.wrapS=map.wrapT=T.RepeatWrapping
-  map.needsUpdate=true
-  return map
+  return volumeMap(volumeBytes(()=>random()*256))
 }
 export const sampleVolume=`
   float slab(sampler2D source,vec3 p){
@@ -33,16 +26,15 @@ export const sampleVolume=`
 // A true local-space density field. Each instance has one immutable interval.
 // The ray is reconstructed at the proxy and clipped to both the expanding
 // ellipsoid and the contact plane, even through a rotated or scaled parent.
-export function contactVolume(group,r,events,atlas){
+export function contactVolume(group,r,events,atlas,{cataclysm:cat=false}={}){
   if(!events.length)return
   const lod=Math.max(0,Math.min(3,r.lod|0))
   const cheap=r.quality==='eco'||r.style==='toon'||r.style==='stylized'
   const taps=cheap?5:[13,10,7,5][lod]
-  const cat=r.kind==='cataclysm'
   const hot=r.element==='Fire',chill=['Ice','Water','Air'].includes(r.element)
   const voidCore=['Shadow','Cosmos'].includes(r.element)
   const dust=['Metal','Earth'].includes(r.element)&&!cat
-  const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
+  const geo=instancedFromOwned(new T.PlaneGeometry(2,2))
   const attr=(name,fn)=>geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(events.flatMap(fn)),4))
   attr('eventAt',({point,at})=>[...point,at])
   attr('pulse',({power,ground},i)=>[Math.sqrt(power),ground?1:0,((r.seed||r.id)+i*31.7)%73,
@@ -87,7 +79,7 @@ export function contactVolume(group,r,events,atlas){
     fragmentShader:base+sampleVolume+`
       uniform vec3 ink,mid,tip;
       uniform sampler2D atlas;
-      float unit(float x){return clamp(x,0.,1.);}
+      ${glslUnit}
       void main(){
         float age=state.x,earth=state.y;
         vec3 ray=normalize(through);
@@ -110,12 +102,15 @@ export function contactVolume(group,r,events,atlas){
         float dither=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
         float t=first+stepSize*(.18+.64*dither);
         float fuel=exp(-age*${hot?'3.15':dust?'6.5':'4.25'});
+        float flowScale=2.84+age*.82;
+        vec3 shift=vec3(state.z,-age*2.96,age*.36);
+        float shellPower=pow(max(.0,1.-age),3.);
         vec3 total=vec3(0.);
         float trans=1.;
         for(int i=0;i<${taps};i++,t+=stepSize){
           vec3 q=closest+rd*t;
           float d=length(q);
-          vec3 advect=q*(2.84+age*.82)+vec3(state.z,-age*2.96,age*.36);
+          vec3 advect=q*flowScale+shift;
           vec2 crossSection=vec2(length(q.xz)-.61,q.y-.077*earth);
           float toroid=length(crossSection);
           float f=slab(atlas,advect*.91);
@@ -136,7 +131,7 @@ export function contactVolume(group,r,events,atlas){
           vec3 smoke=${dust?'mix(vec3(.045,.033,.026),vec3(.334,.261,.181),light)':chill?'mix(mid*.31,tip*.67,light)':'mix(ink*.28,mid*.31,light)'};
           vec3 scatter=smoke*(.46+.76*light)+tip*(.048+.34*shell)*light*light;
           vec3 burn=mix(mid,tip,smoothstep(.23,.66,fire))*fire*(1.12+3.6*fire+2.6*shell);
-          burn+=mid*shell*pow(max(.0,1.-age),3.)*chips*2.7;
+          burn+=mid*shell*shellPower*chips*2.7;
           ${voidCore?'burn*=smoothstep(.19,.62,d);scatter*=.24+shell;':''}
           ${chill?'burn+=tip*shell*.34;':''}
           total+=trans*alpha*(scatter+burn);
@@ -156,7 +151,11 @@ export function contactVolume(group,r,events,atlas){
   group.add(volume)
   const debris=ejecta(group,r,events,uniforms,lod,cat)
   return (p,wx,wz)=>{
-    volume.visible=events.some(e=>p>e.at&&p<e.at+(cat?.32:e.ground?.38:.235))
+    volume.visible=false
+    for(let i=0;i<events.length;i++){
+      const {at,ground}=events[i]
+      if(p>at&&p<at+(cat?.32:ground?.38:.235)){volume.visible=true;break}
+    }
     debris.visible=volume.visible
     uniforms.phase.value=p
     uniforms.wind.value.set(wx,wz)
@@ -167,14 +166,18 @@ export function contactVolume(group,r,events,atlas){
 // wake with the same drag law so trails keep their shape when seeking.
 function ejecta(group,r,events,uniforms,lod,cat){
   const n=Math.max(9,Math.round((cat?196:74)*Math.sqrt(r.density??1)*(r.quality==='eco'?.49:1)))
-  const starts=[],params=[],random=[]
+  const counts=events.map(e=>Math.ceil(n*(.43+.4*e.power)))
+  const size=4*counts.reduce((sum,k)=>sum+k,0)
+  const starts=new Float32Array(size),params=new Float32Array(size),random=new Float32Array(size)
   const rand=lcg(r.seed)
-  for(const {point,at,power,ground} of events){
-    const count=Math.ceil(n*(.43+.4*power))
-    for(let i=0;i<count;i++){
-      starts.push(...point,at)
-      params.push(Math.sqrt(power),ground?1:0,(cat?.32:ground?.38:.235)*(.61+rand()*.39),i*2.39996)
-      random.push(rand(),rand(),rand(),rand())
+  let j=0
+  for(let event=0;event<events.length;event++){
+    const {point,at,power,ground}=events[event]
+    const strength=Math.sqrt(power),span=cat?.32:ground?.38:.235
+    for(let i=0;i<counts[event];i++,j+=4){
+      starts[j]=point[0];starts[j+1]=point[1];starts[j+2]=point[2];starts[j+3]=at
+      params[j]=strength;params[j+1]=ground?1:0;params[j+2]=span*(.61+rand()*.39);params[j+3]=i*2.39996
+      random[j]=rand();random[j+1]=rand();random[j+2]=rand();random[j+3]=rand()
     }
   }
   const geo=instancedPlane({segX:[18,13,9,5][lod],segY:1,count:starts.length/4,attributes:{eventAt:[starts,4],pulse:[params,4],scatter:[random,4]}})

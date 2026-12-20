@@ -5,15 +5,17 @@ import {forces} from '../engine/events/kit.js'
 import {forceStage} from './forceScore.js'
 
 const noop=()=>{}
+const noDirection=[0,0]
 export function forceContacts(play){
   return s=>{
     if(s.loop)return []
     const {add,beats}=forces(s)
     const stage=forceStage(),water=s.element==='Woda'
-    const hit=(t,o=stage.G,m=1,d=[0,0],kind)=>{
-      const ground=o[1]<.3
-      const type=water&&ground?'splash':kind||(m>1.3?'blast':ground&&m>1.08?'quake':'impact')
-      add(t/100,type,m*(ground?.79:.69),d[0]*.28+o[0]*.27,ground?-.93:d[1]*.26+(o[1]-2.12)*.41)
+    const hit=(percent,origin=stage.G,strength=1,direction=noDirection,kind)=>{
+      const ground=origin[1]<.3
+      const type=water&&ground?'splash':kind||(strength>1.3?'blast':ground&&strength>1.08?'quake':'impact')
+      add(percent/100,type,strength*(ground?.79:.69),
+        direction[0]*.28+origin[0]*.27,ground?-.93:direction[1]*.26+(origin[1]-2.12)*.41)
     }
     const tools={...stage,hit,random:()=>.5,
       path:noop,arc:noop,line:noop,circle:noop,spiral:noop,zap:noop,puff:noop,solid:noop,

@@ -1,5 +1,9 @@
 import * as T from 'three'
 
+const metals={ivory:0xffbe61,onyx:0xc2a16e,glow:0x40200c}
+const ivoryFinish={metal:metals.ivory,shell:0xb5c6e5,lining:0x25334f,gem:0xdb3109,glow:0xdd2707}
+const onyxFinish={metal:metals.onyx,shell:0x282442,lining:0x111424,gem:0x11dfbd,glow:0x17edb5}
+
 // Add a ceremonial shell to the floating practice rig. Articulated rigs
 // already supply their own clothing, hands and helmet.
 function vestments(root,ivory){
@@ -13,10 +17,11 @@ function vestments(root,ivory){
   const face=head.getObjectByName('dummy_head'),torso=body.getObjectByName('dummy_torso')
   if(!face||!torso)return null
   const parts=[]
-  const metal=new T.MeshStandardMaterial({color:ivory?0xffbe61:0xc2a16e,metalness:.64,roughness:.31,emissive:0x40200c,emissiveIntensity:.39})
-  const shell=new T.MeshStandardMaterial({color:ivory?0xb5c6e5:0x282442,metalness:.2,roughness:.44,side:T.DoubleSide})
-  const dark=new T.MeshStandardMaterial({color:ivory?0x25334f:0x111424,metalness:.42,roughness:.34,side:T.DoubleSide})
-  const gem=new T.MeshStandardMaterial({color:ivory?0xdb3109:0x11dfbd,emissive:ivory?0xdd2707:0x17edb5,emissiveIntensity:1.55,roughness:.22,metalness:.4})
+  const finish=ivory?ivoryFinish:onyxFinish
+  const metal=new T.MeshStandardMaterial({color:finish.metal,metalness:.64,roughness:.31,emissive:metals.glow,emissiveIntensity:.39})
+  const shell=new T.MeshStandardMaterial({color:finish.shell,metalness:.2,roughness:.44,side:T.DoubleSide})
+  const dark=new T.MeshStandardMaterial({color:finish.lining,metalness:.42,roughness:.34,side:T.DoubleSide})
+  const gem=new T.MeshStandardMaterial({color:finish.gem,emissive:finish.glow,emissiveIntensity:1.55,roughness:.22,metalness:.4})
   const mesh=(parent,geo,mat,x=0,y=0,z=0)=>{
     const part=new T.Mesh(geo,mat)
     part.position.set(x,y,z)

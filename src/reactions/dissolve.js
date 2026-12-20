@@ -26,10 +26,13 @@ function surfaceMask(root,extras,hue){
   root.traverse(attach)
   extras.forEach(attach)
   // disposeTree owns visible materials but does not walk custom shadow passes.
-  root.getObjectByName('dummy_torso').material.addEventListener('dispose',()=>{
+  const owner=root.getObjectByName('dummy_torso').material
+  function releaseShadows(){
+    owner.removeEventListener('dispose',releaseShadows)
     depth.dispose()
     distance.dispose()
-  })
+  }
+  owner.addEventListener('dispose',releaseShadows)
   for(const mat of [...materials,depth,distance]){
     const before=mat.onBeforeCompile,key=mat.customProgramCacheKey()
     mat.customProgramCacheKey=()=>key+'-surface-cut'
@@ -211,7 +214,7 @@ function transfer(group,count,hue){
   }
 }
 
-function createCut(group,rig,extras,seed,hue,compact,poses){
+function createCut(group,rig,extras,poses,{seed,hue,compact}){
   const count=compact?64:384
   poses[0](.28)
   const samples=sampleSurface(rig.group,count,seed)
@@ -234,27 +237,12 @@ export function dissolveSolo(group,r){
   const rig=createActor({as:'Dissolve subject',rotation:[0,-.56,0],
     rig:{weapon:'katana',cloak:true,style:'archmage_dusk',motions:[{clip:'idle_ready',at:[0,1]}]}})
   holder.add(rig.group)
-  // Keep the shared actor ramps alive when an emitter is evicted by disposeTree.
-  const owned=new Map()
-  rig.group.traverse(o=>{
-    if(!o.isMesh)return
-    for(const key of ['map','gradientMap']){
-      const tex=o.material[key]
-      if(!tex?.userData.shared||tex.userData.cutCopy)continue
-      if(!owned.has(tex)){
-        const copy=tex.clone()
-        copy.userData={cutCopy:true}
-        copy.needsUpdate=true
-        owned.set(tex,copy)
-      }
-      o.material[key]=owned.get(tex)
-    }
-  })
+  // Shared ramp and shadow textures keep their original owners on eviction.
   const pose=u=>{
     rig.update(u*r.duration,r.duration)
     rig.group.visible=u<.42||u>.58
   }
-  const cut=createCut(holder,rig,[],r.seed,new T.Color(r.colors[0]),r.lod>=2,[pose])
+  const cut=createCut(holder,rig,[],[pose],{seed:r.seed,hue:new T.Color(r.colors[0]),compact:r.lod>=2})
   return t=>{
     const u=clamp(t/r.duration,0,1)
     pose(u)
@@ -264,6 +252,7 @@ export function dissolveSolo(group,r){
 
 export function dissolveCombat(group,plan,cast,colors,extras=[]){
   const poses=plan.beats.map(b=>u=>cast.poseHero(b.start+u*(b.ready-b.start),b))
-  const cut=createCut(group,cast.hero.rig,extras,plan.config.seed,colors[1],plan.config.compact,poses)
+  const {seed,compact}=plan.config
+  const cut=createCut(group,cast.hero.rig,extras,poses,{seed,compact,hue:colors[1]})
   return (t,pose)=>cut(pose?.u??1,pose?.b.i??0)
 }

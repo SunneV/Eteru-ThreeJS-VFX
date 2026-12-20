@@ -1,3 +1,5 @@
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
+import {variantId} from './catalog.js'
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {field,output,arcVertex,arcFragment} from './arc.js'
@@ -6,12 +8,14 @@ import {circuit,center} from './circuit.js'
 export {drawElectric} from './flat.js'
 
 function instances(base,attributes,rows){
-  const g=new T.InstancedBufferGeometry().copy(base)
-  base.dispose()
+  const g=instancedFromOwned(base)
   g.instanceCount=rows.length
   attributes.forEach((name,j)=>{
     const data=new Float32Array(4*rows.length)
-    for(let i=0;i<rows.length;i++)data.set(rows[i].slice(j*4,j*4+4),i*4)
+    for(let i=0;i<rows.length;i++){
+      const row=rows[i]
+      for(let channel=0;channel<4;channel++)data[i*4+channel]=row[j*4+channel]
+    }
     g.setAttribute(name,new T.InstancedBufferAttribute(data,4))
   })
   return g
@@ -46,7 +50,7 @@ export function electric(group,r){
     }
   })
   const plane=n=>new T.PlaneGeometry(2,2,n||1,1)
-  if(k===0){
+  if(k===variantId.summit){
     const rows=[]
     for(let j=0;j<Math.ceil(detail*23);j++){
       const a=(.391*j)%1,b=(.618*j)%1
@@ -69,13 +73,13 @@ export function electric(group,r){
   if(flecks.length)draw('Ion spray',instances(plane(),['first','last'],flecks),fleckVertex,fleckFragment,7)
   const dielectric=new Set([10,11,17])
   if(dielectric.has(k))draw('Charged dielectric',new T.SphereGeometry(1,Math.ceil(60*detail),Math.ceil(34*detail)),sphereVertex,sphereFragment,4)
-  if(k===8){
+  if(k===variantId.tesla){
     const column=new T.CylinderGeometry(.31,.38,3.37,Math.ceil(48*detail)).translate(0,1.71,0)
     const cap=new T.TorusGeometry(.74,.218,14,Math.ceil(62*detail)).rotateX(Math.PI*.5).translate(0,3.44,0)
     draw('Insulated coil',column,metalVertex,metalFragment,2,false)
     draw('Toroidal electrode',cap,metalVertex,metalFragment,3,false)
   }
-  if(k===16)for(const d of [-1,1]){
+  if(k===variantId.ladder)for(const d of [-1,1]){
     const rail=new T.CylinderGeometry(.041,.059,5.55,14).rotateZ(-d*Math.atan(.33)).translate(d*1.33,2.64,0)
     draw('Diverging electrode',rail,metalVertex,metalFragment,3,false)
   }
@@ -84,7 +88,7 @@ export function electric(group,r){
     const p=r.loop?(time/period)%1:Math.max(0,Math.min(1,time/period))
     uniforms.t.value=p*period;uniforms.age.value=p
     uniforms.breeze.value.set(x,z)
-    uniforms.charge.value=r.loop?.64+.31*Math.cos(p*Math.PI*4):ease(p,0,.33)*(1-ease(p,k===17?.36:.54,k===17?.61:.82))
+    uniforms.charge.value=r.loop?.64+.31*Math.cos(p*Math.PI*4):ease(p,0,.33)*(1-ease(p,k===variantId.pulse?.36:.54,k===variantId.pulse?.61:.82))
     uniforms.endFade.value=r.loop?1:ease(p,0,.117)*(1-ease(p,.82,1))
   }
 }

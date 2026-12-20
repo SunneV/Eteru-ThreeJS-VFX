@@ -1,16 +1,17 @@
 import * as T from 'three'
-import {integrityAt,hasTarget} from './plan.js'
+import {hasTarget,shotPlan} from './plan.js'
+import {clamp,localLoss} from '../../core/ballistics.js'
 
 // Compute interference from the launch chart only once. Simultaneous hits
 // should amplify a local blast without saturating its entire shield. Missing
 // contacts never contribute to force, even on a seek behind the barrier.
 export function impulseChart(s,flight){
-  const guard=hasTarget(s)
+  const guard=hasTarget(s),paths=guard?shotPlan(s):null
   return flight.map(p=>{
-    const others=flight.filter(o=>!o.passes&&o!==p&&Math.abs(o.hit-p.hit)<.288)
-    const rest=guard?integrityAt(s,p.hit,...p.uv):1
+    const rest=guard?clamp(1-localLoss(paths,s,p.hit,p.uv[0],p.uv[1]),0,1):1
     let pressure=0
-    for(const o of others){
+    for(const o of flight){
+      if(o.passes||o===p||Math.abs(o.hit-p.hit)>=.288)continue
       const u=(o.hit-p.hit)/.177
       const x=o.uv[0]-p.uv[0],y=o.uv[1]-p.uv[1]
       pressure+=Math.exp(-u*u-.44*(x*x+y*y))
@@ -20,6 +21,62 @@ export function impulseChart(s,flight){
     return {gain:p.passes?0:force,breach,rest}
   })
 }
+
+const launchHelix=(launch,gates) => `// A converging helix is released into the first third of the actual
+      // flight curve. The launch glow dies behind the advancing arrow.
+      float growth=smoothstep(.014,.22,dt);
+      float open=smoothstep(.185,.34,dt);
+      float flight=phase*(1.-u);
+      vec3 dir=forward(flight);
+      vec3 side=normalize(cross(dir,abs(dir.y)>.92?vec3(.0,.0,1.):vec3(.0,1.,.0)));
+      vec3 vertical=cross(dir,side);
+      float a=tau*(i/${launch}.+1.48*u+.5*growth)+seq;
+      float radius=(.138+.866*u)*unit*(1.12-.66*growth+.32*open);
+      vec3 radial=cos(a)*side+sin(a)*vertical;
+      point=travel(flight)+radial*radius-dir*(.06+.71*u*(1.-open))*unit;
+      derivative=radius*tau*1.48*(-sin(a)*side+cos(a)*vertical)-dir*(.71+6.*phase)+radial*.52;
+      size=.099*unit*max(.001,sin(u*3.141593));
+      vis=smoothstep(.01,.123,dt)*(1.-smoothstep(.184,.34,dt))*${gates?'.5':'1.'};
+      arcType=2.;`
+
+const shockFront=(fronts) => `// Broken, curling shock fronts expand along the surface. The return
+      // front bends toward the caster, not back through the shield.
+      float v=sat(age-${fronts>1?'order0*.074':'.0'});
+      float bend=1.-exp(-v*4.6);
+      float a=tau*u+angle+.57*bend;
+      float fluting=sin(9.*a+v*5.)+.72*cos(14.*a-v*8.);
+      float radius=(.075+bend*(2.08-.53*order0))*(1.+.037*fluting*chaos)*(.79+.32*unit+.19*crack);
+      vec3 radial=tangent*cos(a)+binormal*sin(a);
+      float height=.072+(.177+.13*fluting)*bend+order0*.68*bend;
+      point=anchor+radial*radius+n*height;
+      derivative=binormal*cos(a)-tangent*sin(a);
+      size=max(.015,.081+.257*(1.-bend)+.052*fluting)*(.73+.34*crack);
+      vis=(.61+.28*cos(a*7.+angle+5.*v))*smoothstep(.0,.113,v)*(1.-smoothstep(.162,.87,v))*stress;
+      arcType=0.;`
+
+const rebound=(spin,water,electric) => `// Ballistic launch in the reflected half-space. Long, bright strokes
+      // become thinner as they corkscrew away and settle under gravity.
+      float lag=r3*.074;
+      float lifespan=.49+.47*r2;
+      float v=sat((age-lag)/lifespan);
+      float f=max(0.,v-u*(.12+.32*r1)*(.58+.42*(1.-v)));
+      float expansion=1.-exp(-f*2.83);
+      float yaw=phi+expansion*${spin?'2.1':water?'.56':'.315'}*(r3-.28)*chaos;
+      vec3 radial=tangent*cos(yaw)+binormal*sin(yaw);
+      vec3 scatter=reflect(incoming,n);
+      vec3 dir=radial*(.47+1.03*r3)+n*(.17+.73*r2)+scatter*(.31+.47*r0);
+      float speed=(1.27+1.87*r1)*(.75+.33*unit+.34*crack);
+      float gravity=${water?'2.95':spin?'.23':'1.42'};
+      point=anchor+expansion*dir*speed;
+      point.y+=f*(.36-f*gravity);
+      point.xz+=wind*(.039*f*f);
+      ${electric?'point+=.088*radial*chaos*(hash(floor(u*14.+clock*11.)+seq+i)-.5);':''}
+      derivative=dir*(2.83*(1.-expansion)*speed);
+      derivative.y+=.36-f*2.*gravity;
+      size=(.031+.138*r0*r0)*unit*(1.-.86*u)*(.99+.83*crack);
+      float cut=smoothstep(.0,.055,f)*(1.-smoothstep(.26,1.,v));
+      vis=cut*stress*(.73+.33*r1);
+      arcType=1.;`
 
 // One shared path program for the filaments that wind into each launch,
 // backscattered jets, and the expanding front. Each sample has an analytical
@@ -34,7 +91,6 @@ export function compression(part,s,options){
   const smoke=['Fire','Earth','Metal'].includes(s.element)
   const count=Math.max(1,s.count||1),scale=Math.min(1.7,Math.max(.15,s.density??1))
   const num=Math.max(4,Math.round((film?13:9)*scale*Math.min(1,Math.sqrt(12/count))))
-  const bind=(mesh,label)=>{mesh.name=label}
   const colors=['#48d5ff','#b599ff','#ffbf56','#78d8ef','#c26dff']
   const tint=new T.Color(colors[['honeycomb','glass','sigil','frost','lattice'].indexOf(s.target)]||s.colors[1])
   const color='vec3('+tint.toArray().map(v=>v.toFixed(5)).join(',')+')'
@@ -66,61 +122,11 @@ export function compression(part,s,options){
     vec3 point,derivative;
     float size,arcType;
     if(i>=${stride}.){
-      // A converging helix is released into the first third of the actual
-      // flight curve. The launch glow dies behind the advancing arrow.
-      float growth=smoothstep(.014,.22,dt);
-      float open=smoothstep(.185,.34,dt);
-      float flight=phase*(1.-u);
-      vec3 dir=forward(flight);
-      vec3 side=normalize(cross(dir,abs(dir.y)>.92?vec3(.0,.0,1.):vec3(.0,1.,.0)));
-      vec3 vertical=cross(dir,side);
-      float a=tau*(i/${launch}.+1.48*u+.5*growth)+seq;
-      float radius=(.138+.866*u)*unit*(1.12-.66*growth+.32*open);
-      vec3 radial=cos(a)*side+sin(a)*vertical;
-      point=travel(flight)+radial*radius-dir*(.06+.71*u*(1.-open))*unit;
-      derivative=radius*tau*1.48*(-sin(a)*side+cos(a)*vertical)-dir*(.71+6.*phase)+radial*.52;
-      size=.099*unit*max(.001,sin(u*3.141593));
-      vis=smoothstep(.01,.123,dt)*(1.-smoothstep(.184,.34,dt))*${gates?'.5':'1.'};
-      arcType=2.;
+      ${launchHelix(launch,gates)}
     }else if(i<0.){
-      // Broken, curling shock fronts expand along the surface. The return
-      // front bends toward the caster, not back through the shield.
-      float v=sat(age-${fronts>1?'order0*.074':'.0'});
-      float bend=1.-exp(-v*4.6);
-      float a=tau*u+angle+.57*bend;
-      float fluting=sin(9.*a+v*5.)+.72*cos(14.*a-v*8.);
-      float radius=(.075+bend*(2.08-.53*order0))*(1.+.037*fluting*chaos)*(.79+.32*unit+.19*crack);
-      vec3 radial=tangent*cos(a)+binormal*sin(a);
-      float height=.072+(.177+.13*fluting)*bend+order0*.68*bend;
-      point=anchor+radial*radius+n*height;
-      derivative=binormal*cos(a)-tangent*sin(a);
-      size=max(.015,.081+.257*(1.-bend)+.052*fluting)*(.73+.34*crack);
-      vis=(.61+.28*cos(a*7.+angle+5.*v))*smoothstep(.0,.113,v)*(1.-smoothstep(.162,.87,v))*stress;
-      arcType=0.;
+      ${shockFront(fronts)}
     }else{
-      // Ballistic launch in the reflected half-space. Long, bright strokes
-      // become thinner as they corkscrew away and settle under gravity.
-      float lag=r3*.074;
-      float lifespan=.49+.47*r2;
-      float v=sat((age-lag)/lifespan);
-      float f=max(0.,v-u*(.12+.32*r1)*(.58+.42*(1.-v)));
-      float expansion=1.-exp(-f*2.83);
-      float yaw=phi+expansion*${spin?'2.1':water?'.56':'.315'}*(r3-.28)*chaos;
-      vec3 radial=tangent*cos(yaw)+binormal*sin(yaw);
-      vec3 scatter=reflect(incoming,n);
-      vec3 dir=radial*(.47+1.03*r3)+n*(.17+.73*r2)+scatter*(.31+.47*r0);
-      float speed=(1.27+1.87*r1)*(.75+.33*unit+.34*crack);
-      float gravity=${water?'2.95':spin?'.23':'1.42'};
-      point=anchor+expansion*dir*speed;
-      point.y+=f*(.36-f*gravity);
-      point.xz+=wind*(.039*f*f);
-      ${electric?'point+=.088*radial*chaos*(hash(floor(u*14.+clock*11.)+seq+i)-.5);':''}
-      derivative=dir*(2.83*(1.-expansion)*speed);
-      derivative.y+=.36-f*2.*gravity;
-      size=(.031+.138*r0*r0)*unit*(1.-.86*u)*(.99+.83*crack);
-      float cut=smoothstep(.0,.055,f)*(1.-smoothstep(.26,1.,v));
-      vis=cut*stress*(.73+.33*r1);
-      arcType=1.;
+      ${rebound(spin,water,electric)}
     }
     vec4 projected=modelViewMatrix*vec4(point,1.);
     vec2 h=(modelViewMatrix*vec4(derivative,.0)).xy;
@@ -147,10 +153,12 @@ export function compression(part,s,options){
       col=mix(c1,c2,.32+.43*core)*(1.36+.56*vState.w+drop);
       ${guard?'if(vState.z<1.5&&vState.w>.54)col=mix(col,'+color+'*1.66,.73);':''}
     }
-  `,7,true)
-  bind(arcs,'Reflected pressure · spiral charge')
-  if(lod>=2)return
+  `,{order:7,additive:true})
+  arcs.name='Reflected pressure · spiral charge'
+  if(lod<2)secondaryPressure(part,{lod,smoke,color,pressure})
+}
 
+function secondaryPressure(part,{lod,smoke,color,pressure}){
   // Soft caustic light cast onto the ground under moving shots. The
   // footprint follows the analytical centre and expands at true contact.
   const cast=part(new T.PlaneGeometry(1,1),2,`
@@ -178,8 +186,8 @@ export function compression(part,s,options){
     float ripple=exp(-abs(d-.53+.075*g)*5.);
     alpha=(.56*glow+.076*band+.139*ripple)*(.66+.51*g)*(1.-smoothstep(.71,.99,d));
     col=vState.x<.5?mix(c1,c2,.25):mix(c1,${color},.58);
-  `,1,true)
-  bind(cast,'Incident and reflected caustics')
+  `,{order:1,additive:true})
+  cast.name='Incident and reflected caustics'
 
   // Cold spray and hot dust linger after the hard pressure front, with an
   // open centre around the breach so the next volley remains legible.
@@ -209,7 +217,7 @@ export function compression(part,s,options){
     vec3 fog=${smoke?'mix(c0*.096,vec3(.13,.135,.18),billow)':'mix(c0*.43,'+color+'*.48,billow)'};
     vec3 highlight=mix(c1,c2,.54);
     col=fog+highlight*(.06+.42*exp(-abs(sd+.036)*13.))*exp(-vState.y*2.);
-  `,6,false)
-  bind(puff,'Rolling wake')
+  `,{order:6,additive:false})
+  puff.name='Rolling wake'
   puff.userData.afterContact=true
 }

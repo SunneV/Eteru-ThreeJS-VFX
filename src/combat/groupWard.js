@@ -1,7 +1,9 @@
 import * as T from 'three'
+import {byBeat,lastContact} from './events.js'
 import {createBlockContext} from '../core/blocks.js'
 import {createTracker,makeBlockMaterial} from '../blocks/shared.js'
-import {maxOpponents,smooth,stream} from './plan.js'
+import {maxOpponents,smooth} from './plan.js'
+import {opening,shatteredGlass,spiderweb} from './wardFracture.js'
 import {attackDamage} from './damage.js'
 
 const byContact=(a,b)=>a.contact-b.contact||a.id-b.id
@@ -19,6 +21,7 @@ export function applyGroupWard(plan){
   const field=plan.groupWard={center,radius,caster:protector-1,start:0,breach:Infinity,fortitude,hp}
   // A meteor has one physical body and several per-victim reaction events.
   const meteor=type==='meteor'
+  const batches=meteor?byBeat(plan):null
   const impacts=plan.events.filter(e=>!e.secondary&&(!meteor||!e.index)).sort(byContact)
   let spent=0
   const intercepted=new Set()
@@ -29,7 +32,7 @@ export function applyGroupWard(plan){
     if(impact.blastRadius)intercepted.add(impact.beat)
     // Lightning's hold is the residual arc and may overlap the next hit.
     if(breaks)field.breach=impact.contact+(type==='beam'?impact.hold:0)
-    const batch=meteor?plan.events.filter(e=>e.beat===impact.beat):[impact]
+    const batch=meteor?batches[impact.beat]:[impact]
     for(const e of batch){
       e.defense='ward'
       e.groupWard={primary:e===impact,damage,breaks}
@@ -47,9 +50,9 @@ export function applyGroupWard(plan){
 export function intercept(plan,e,origin){
   const {center,radius}=plan.groupWard
   const {type,variant}=plan.config
+  if(type==='meteor')return center.clone().setY(center.y+radius)
   const point=new T.Vector3().fromArray(plan.enemies[e.target].home)
-  if(type==='meteor')return center.clone().add(new T.Vector3(0,radius,0))
-  if(['thunder','pillar','cloud'].includes(variant)||type==='volley'&&variant==='rain'){
+  if(variant==='thunder'||variant==='pillar'||variant==='cloud'||type==='volley'&&variant==='rain'){
     point.y=center.y+Math.sqrt(radius*radius-point.distanceToSquared(center))
     return point
   }
@@ -73,13 +76,21 @@ function panels(radius){
   const facets=new T.IcosahedronGeometry(radius,6),pos=facets.attributes.position
   const cells=new Map(),vertices=[],centers=[]
   const x=new T.Vector3(),y=new T.Vector3()
+  const corners=[new T.Vector3(),new T.Vector3(),new T.Vector3()]
   for(let i=0;i<pos.count;i+=3){
-    const corners=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(pos,i+j))
-    const tip=new T.Vector3().add(corners[0]).add(corners[1]).add(corners[2]).setLength(radius)
+    // One retained centre belongs to three adjacent polygons. The input
+    // corners are scratch data except for the first visit to a cell.
+    const tip=new T.Vector3()
+    for(let j=0;j<3;j++)tip.add(corners[j].fromBufferAttribute(pos,i+j))
+    tip.setLength(radius)
     for(const point of corners){
-      const key=point.toArray().map(n=>Math.round(n*1e4)).join(',')
-      if(!cells.has(key))cells.set(key,{point,neighbors:[]})
-      cells.get(key).neighbors.push(tip)
+      const key=Math.round(point.x*1e4)+','+Math.round(point.y*1e4)+','+Math.round(point.z*1e4)
+      let cell=cells.get(key)
+      if(!cell){
+        cell={point:point.clone(),neighbors:[]}
+        cells.set(key,cell)
+      }
+      cell.neighbors.push(tip)
     }
   }
   facets.dispose()
@@ -89,9 +100,10 @@ function panels(radius){
     y.crossVectors(point,x).normalize()
     const angle=p=>Math.atan2(p.dot(y),p.dot(x))
     neighbors.sort((a,b)=>angle(a)-angle(b))
-    for(const [j,p] of neighbors.entries()){
-      vertices.push(...point,...p,...neighbors[(j+1)%neighbors.length])
-      centers.push(...point,...point,...point)
+    for(let j=0;j<neighbors.length;j++){
+      const p=neighbors[j],q=neighbors[(j+1)%neighbors.length]
+      vertices.push(point.x,point.y,point.z,p.x,p.y,p.z,q.x,q.y,q.z)
+      centers.push(point.x,point.y,point.z,point.x,point.y,point.z,point.x,point.y,point.z)
     }
   }
   const geometry=new T.BufferGeometry()
@@ -99,20 +111,6 @@ function panels(radius){
   geometry.setAttribute('hub',new T.Float32BufferAttribute(centers,3))
   return geometry
 }
-
-// The front advances along chord distance, uncovering a hole immediately
-// at the last block. Entries of subsequent projectiles also clear locally.
-const opening=`
-  uniform float fraction,radius;
-  uniform vec3 hole,ports[${maxOpponents}];
-  float removal(vec3 p){
-    if(fraction<0.)return 0.;
-    float reach=.22+fraction*3.48;
-    float gap=distance(p,hole)/radius-reach;
-    for(int i=0;i<${maxOpponents};i++)gap=min(gap,distance(p,ports[i])/radius-.16);
-    return 1.-smoothstep(-.035,.035,gap);
-  }
-`
 
 function membrane(ctx,tracker,shell,radius,uniforms){
   const mode=['hex','glass','prism','tide'].indexOf(shell)
@@ -193,229 +191,6 @@ function membrane(ctx,tracker,shell,radius,uniforms){
       }`
   })
   return tracker.mesh('Ward '+shell,geometry,mat,4)
-}
-
-// Keep a persistent crack map on the triangles. Face opening times are baked
-// from actual contacts once, so 40 hits cost no more GPU work than a single one.
-function shatteredGlass(ctx,tracker,field,hits,uniforms){
-  const {center,radius}=field
-  const geometry=new T.IcosahedronGeometry(radius,7),pos=geometry.attributes.position
-  const tiles=new Float32Array(pos.count*4),timing=new Float32Array(pos.count)
-  const rng=stream(ctx.seed,901),p=new T.Vector3(),v=new T.Vector3()
-  for(let i=0;i<pos.count;i+=3){
-    p.set(0,0,0)
-    for(let k=0;k<3;k++)p.add(v.fromBufferAttribute(pos,i+k))
-    p.multiplyScalar(1/3)
-    const seed=rng()
-    let at=1e5
-    for(const hit of hits){
-      const gap=p.distanceTo(v.subVectors(hit.end,center))
-      if(gap>radius*(.21+hit.groupWard.damage*.93)*(.54+seed*.78))continue
-      at=hit.contact+.085*gap+.048*seed
-      break
-    }
-    for(let j=i;j<i+3;j++){
-      p.toArray(tiles,j*4)
-      tiles[j*4+3]=seed
-      timing[j]=at
-    }
-  }
-  geometry.setAttribute('tile',new T.BufferAttribute(tiles,4))
-  geometry.setAttribute('crackAt',new T.BufferAttribute(timing,1))
-  const material=makeBlockMaterial(ctx,{
-    uniforms,
-    vertex:`
-      uniform float clock,after,radius,fraction;
-      uniform vec3 hole;
-      attribute vec4 tile;
-      attribute float crackAt;
-      varying vec3 rim,local;
-      varying float stress,seed,y,split;
-      void main(){
-        seed=tile.w;
-        stress=smoothstep(crackAt,crackAt+.095,clock);
-        local=position;
-        int k=gl_VertexID%3;
-        rim=k==0?vec3(1.,0.,0.):k==1?vec3(0.,1.,0.):vec3(0.,0.,1.);
-        float delay=max(.0,distance(tile.xyz,hole)/radius-.22)*.28;
-        split=fraction-delay-seed*.027;
-        float u=max(0.,split)*1.15;
-        vec3 axis=normalize(vec3(.4-seed,.64,sin(seed*52.)));
-        float a=u*(5.+11.*seed);
-        vec3 q=position-tile.xyz;
-        q=q*cos(a)+cross(axis,q)*sin(a)+axis*dot(axis,q)*(1.-cos(a));
-        float contract=smoothstep(.0,.44+seed*.28,u);
-        vec3 p=tile.xyz+q*(1.-contract);
-        p+=axis*dot(axis,q)*(.55-seed)*smoothstep(.0,.12,u)*(1.-contract);
-        p+=normalize(tile.xyz)*u*(1.1+4.*seed);
-        p.y+=u*(seed*1.4-5.8*u);
-        y=p.y;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-      }`,
-    fragment:`
-      uniform vec4 strikes[4];
-      uniform vec3 tap;
-      uniform float clock,damage,after,gain;
-      uniform vec3 mid,high;
-      uniform float isGlass,isTide;
-      varying float stress,seed,y,split;
-      varying vec3 rim,local;
-      void main(){
-        if(y<0.||local.y<0.)discard;
-        float nearEdge=min(rim.x,min(rim.y,rim.z));
-        float edge=1.-smoothstep(.008,.015+fwidth(nearEdge),nearEdge);
-        float vein=seed<.33?rim.x:seed<.66?rim.y:rim.z;
-        float warp=.018*sin(local.x*33.+local.y*27.-local.z*19.);
-        float cut=1.-smoothstep(.005,.023+fwidth(vein),abs(vein-.029+warp));
-        float impulse=0.;
-        for(int i=0;i<4;i++){
-          float age=strikes[i].w;
-          float d=distance(strikes[i].xyz,local);
-          float arc=exp(-abs(d-age*4.4)*14.);
-          impulse+=(arc+exp(-d*2.7)*1.5)*(1.-smoothstep(0.,.61,age));
-        }
-        float pulse=.55+.45*sin(clock*12.+seed*21.);
-        float snap=smoothstep(-.012,.045,split);
-        float scars=stress*(.5+.54*pulse)*(1.-snap)*(1.-isGlass-isTide);
-        float beacon=exp(-4.3*distance(tap,local));
-        float energy=cut*scars+impulse*(.49+.36*edge)+beacon*(1.+pulse)+snap*edge*(.23+seed*.45);
-        float alpha=energy+.035*stress+snap*(.08+seed*.36+edge*.11);
-        vec3 hue=mix(mix(mid,high,.46),vec3(1.,.26,.08),smoothstep(.54,1.,damage)*(1.-isGlass-isTide));
-        if(isTide>.5){
-          float bead=1.-smoothstep(.05,.46,length(rim-vec3(.333)));
-          alpha=mix(alpha,bead*(.27+.54*seed),snap);
-          energy=impulse+bead*.51*snap;
-        }
-        vec3 col=hue*(.57+.54*seed)+energy*.57+vec3(.2,.6,.4)*beacon;
-        gl_FragColor=vec4(col,sat(alpha)*gain);
-      }`
-  })
-  return tracker.mesh('Ward fractures',geometry,material,6)
-}
-
-// Walk each root and its offshoots on great-circle arcs. A single buffer
-// stores the arrival time at every joint, including the small cross fractures.
-function spiderweb(ctx,tracker,uniforms,hits,field){
-  const {center,radius}=field
-  const vertices=[],states=[],chips=[],flights=[]
-  const up=new T.Vector3(0,1,0),side=new T.Vector3()
-  function line(a,b,start,end,width){
-    if(a.y<0&&b.y<0)return
-    side.crossVectors(a,b).setLength(width*1.72)
-    for(const [p,s] of [[a,1],[a,-1],[b,1],[a,-1],[b,-1],[b,1]]){
-      vertices.push(p.x+s*side.x,p.y+s*side.y,p.z+s*side.z)
-      states.push(p===a?start:end,s)
-    }
-  }
-  for(const hit of hits){
-    const rng=stream(hit.seed,879),damage=hit.groupWard.damage
-    const origin=hit.end.clone().sub(center),normal=origin.clone().normalize()
-    const x=new T.Vector3().crossVectors(normal,Math.abs(normal.y)>.96?new T.Vector3(1,0,0):up).normalize()
-    const y=new T.Vector3().crossVectors(normal,x)
-    const count=Math.max(4,Math.round((8+damage*3)/Math.sqrt(1+hits.length*.068)))
-    const phase=rng()*6.28,arms=[]
-    function arc(base,direction,angle){
-      const tangent=direction.clone().addScaledVector(base,-direction.dot(base)/(radius*radius)).normalize()
-      return base.clone().multiplyScalar(Math.cos(angle)).addScaledVector(tangent,radius*Math.sin(angle))
-    }
-    for(let arm=0;arm<count;arm++){
-      const a=phase+(arm+.32*rng())*Math.PI*2/count
-      const dir=x.clone().multiplyScalar(Math.cos(a)).addScaledVector(y,Math.sin(a))
-      const bend=new T.Vector3().crossVectors(normal,dir)
-      const reach=(.46+damage*1.1)*(.61+.49*rng())
-      const span=(.47+.63*rng())*(.73+.33*damage)
-      const nodes=[origin],times=[hit.contact]
-      for(let j=1;j<=16;j++){
-        const k=j/16
-        const skew=(rng()-.5)*(.53+.33*k)
-        const p=arc(nodes[j-1],dir.clone().addScaledVector(bend,skew),reach/16)
-        const at=hit.contact+span*k**1.25
-        line(nodes[j-1],p,times[j-1],at,radius*(.0038-.0025*k))
-        nodes.push(p);times.push(at)
-        if(j===4||j===9||j===13){
-          const branch=dir.clone().addScaledVector(bend,(rng()>.5?1:-1)*(.56+rng()))
-          let q=p
-          for(let m=1;m<=5;m++){
-            const tip=arc(q,branch.clone().addScaledVector(dir,rng()-.5),reach*.043)
-            line(q,tip,at+(m-1)*.056,at+m*.056,radius*.00172)
-            q=tip
-          }
-        }
-        if(j%4===0&&p.y>0){
-          chips.push(...p)
-          flights.push(at,rng(),rng())
-        }
-      }
-      arms.push({nodes,times})
-    }
-    for(const [i,arm] of arms.entries()){
-      const next=arms[(i+1)%count]
-      for(const j of [2,5,8]){
-        if(j>2&&rng()>.58)continue
-        const a=arm.nodes[j],b=next.nodes[j+(rng()>.5?1:0)]
-        const at=Math.max(arm.times[j],next.times[j])
-        const mid=a.clone().lerp(b,.37+.24*rng()).lerp(origin,.12).setLength(radius)
-        line(a,mid,at,at+.08,radius*.0024)
-        line(mid,b,at+.08,at+.16,radius*.002)
-      }
-    }
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
-  geo.setAttribute('growth',new T.Float32BufferAttribute(states,2))
-  const mat=makeBlockMaterial(ctx,{
-    uniforms,
-    vertex:`
-      attribute vec2 growth;
-      varying vec2 mark;
-      varying vec3 local;
-      void main(){
-        mark=growth;
-        local=position;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragment:`
-      varying vec2 mark;
-      varying vec3 local;
-      uniform float clock,gain,damage;
-      uniform vec3 high,mid;
-      ${opening}
-      void main(){
-        float age=clock-mark.x;
-        if(age<0.||local.y<0.)discard;
-        float tip=exp(-age*8.);
-        float glint=.5+.5*cos(age*4.+local.y*6.);
-        float shine=.4+.26*glint+.35*tip+.12*damage;
-        vec3 col=mix(high,mid,abs(mark.y)*.45)+.73*tip;
-        gl_FragColor=vec4(col,shine*gain*(1.-removal(local)));
-      }`
-  })
-  tracker.mesh('Glass fracture branches',geo,mat,7)
-  const debris=ctx.geo.instancedFrom(new T.OctahedronGeometry(1),chips.length/3,{anchor:[chips,3],launch:[flights,3]})
-  const splinters=makeBlockMaterial(ctx,{
-    uniforms,
-    vertex:`
-      attribute vec3 anchor,launch;
-      uniform float clock;
-      varying float flash;
-      void main(){
-        float t=clamp(clock-launch.x,0.,.61);
-        float spin=launch.y*6.28+t*(14.+launch.z*29.);
-        flash=step(.001,t)*(1.-smoothstep(.15,.61,t));
-        vec3 q=position*vec3(.024,.055+.086*launch.y,.02)*flash;
-        q.xy=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*q.xy;
-        vec3 p=anchor+normalize(anchor)*t*(.55+1.6*launch.z)+q;
-        p.y+=t*(1.6*launch.y-4.9*t);
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-      }`,
-    fragment:`
-      uniform vec3 high;
-      uniform float gain;
-      varying float flash;
-      void main(){gl_FragColor=vec4(high+.34,flash*gain);}
-    `
-  })
-  tracker.mesh('Glass chips',debris,splinters,8)
 }
 
 function conduit(ctx,tracker,uniforms){
@@ -499,7 +274,7 @@ export function createGroupWard(group,plan,cast){
   const feed=conduit(ctx,tracker,uniforms)
   function update(t){
     const after=t-breach,raise=wardRise(field,t)
-    const last=hits.findLastIndex(e=>e.contact<=t)
+    const last=lastContact(hits,t)
     const damage=hits[last]?.groupWard.damage??0
     const gain=raise*(1-smooth((after/duration-.64)/.36))
     root.visible=gain>0
@@ -508,9 +283,12 @@ export function createGroupWard(group,plan,cast){
     uniforms.damage.value=damage
     uniforms.gain.value=gain
     uniforms.after.value=Math.max(-1,after)
-    const hand=uniforms.hand.value.copy(owner.point('hand_R')).sub(center)
+    const hand=uniforms.hand.value
+    hand.copy(owner.point('hand_R',hand)).sub(center)
     uniforms.tap.value.copy(hand).multiplyScalar(.52).setY(radius).setLength(radius)
-    for(const [i,strike] of uniforms.strikes.value.entries()){
+    const strikes=uniforms.strikes.value
+    for(let i=0;i<strikes.length;i++){
+      const strike=strikes[i]
       const hit=hits[last-i]
       if(!hit){strike.set(0,0,0,2);continue}
       const age=t-hit.contact

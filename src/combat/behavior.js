@@ -1,18 +1,4 @@
-import {lcg} from '../core/rng.js'
-
-const clamp=x=>Math.min(1,Math.max(0,x))
-function ease(x){
-  const u=clamp(x)
-  return u*u*(3-2*u)
-}
-
-// Adjacent randomization seeds should not produce adjacent first rolls.
-function channel(seed,slot){
-  let x=seed^Math.imul(slot+1,0x9e3779b1)
-  x=Math.imul(x^(x>>>16),0x7feb352d)
-  x=Math.imul(x^(x>>>15),0x846ca68b)
-  return lcg((x^(x>>>16))>>>0)
-}
+import {sat,smooth,stream} from './math.js'
 
 // NPC intent is authored once, before the attack planner picks targets.
 // A separate stream per actor prevents incidental VFX draws or seeks from
@@ -20,7 +6,7 @@ function channel(seed,slot){
 export function randomizeEnemies(c,enemies){
   if(c.behavior!=='random'&&c.behavior!=='wild')return enemies
   const seed=c.brainSeed??c.seed
-  const random=channel(seed,0)
+  const random=stream(seed,0)
   const order=['hit','ward','guard','evade']
   for(let i=order.length-1;i>0;i--){
     const j=Math.floor(random()*(i+1))
@@ -40,7 +26,7 @@ export function randomizeEnemies(c,enemies){
   const sky=c.type==='meteor'||c.variant==='thunder'||c.variant==='rain'
   for(const enemy of enemies){
     const i=enemy.i,lane=i-(enemies.length-1)/2
-    const rng=channel(seed,i+1)
+    const rng=stream(seed,i+1)
     const protector=c.protector===i+1
     const flank=i===0||i===enemies.length-1
     // Keep dodges on the outside of the formation. A shield is assigned
@@ -89,9 +75,9 @@ export function moveEnemy(o,t,b,pos,drift,yaw){
   const guard=brain.protector||o.covered
   const mobility=guard?(brain.protector?.08:.36):1
   const phase=t*brain.tempo+brain.phase
-  const u=clamp((t-b.start)/Math.max(.001,b.release-b.start))
+  const u=sat((t-b.start)/Math.max(.001,b.release-b.start))
   const peak=brain.feintAt
-  const advance=ease(u/peak)*(1-ease((u-peak)/(1-peak)))
+  const advance=smooth(u/peak)*(1-smooth((u-peak)/(1-peak)))
   const intent=b.main===o.enemy.i?1:.51
   const feint=advance*intent*brain.lead*(b.i%2?-1:1)
   const side=brain.sidestep*(.64*Math.sin(phase)+.36*Math.sin(phase*.47)+.86*feint)

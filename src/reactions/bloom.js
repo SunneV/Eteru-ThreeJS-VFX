@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {uploadPrefix} from '../combat/uploads.js'
 import {fxMaterial} from '../core/material.js'
 import {lcg} from '../core/rng.js'
 
@@ -9,9 +10,14 @@ const v=()=>new T.Vector3()
 // Sort by arrival, remembering gaps in release order as well. A late dodge
 // must not allow a root to join its two neighbours behind the target.
 export function growthSites(events,soil,compact){
-  const sites=[],links=[],skips=new Set()
+  const sites=[],links=[],skips=new Set(),joined=new Set()
   const accepted=e=>e.defense==='hit'&&e.damage>0&&!e.groupWard&&!e.barrier
   for(const e of events)if(!accepted(e))skips.add(e.id)
+  function interrupted(a,b){
+    const lo=Math.min(a,b),hi=Math.max(a,b)
+    for(const id of skips)if(id>lo&&id<hi)return true
+    return false
+  }
   let prev
   for(const e of events.slice().sort((a,b)=>a.contact-b.contact||a.id-b.id)){
     if(!accepted(e)){prev=null;continue}
@@ -24,8 +30,11 @@ export function growthSites(events,soil,compact){
     }
     site.hits.push(e.contact)
     if(prev&&prev.beat===e.beat&&site!==prev.site&&site.soilWet&&prev.site.soilWet&&
-       site.p.distanceTo(prev.site.p)<4.2&&![...skips].some(i=>i>Math.min(e.id,prev.id)&&i<Math.max(e.id,prev.id))){
-      if(!links.some(l=>l.a===site&&l.b===prev.site||l.b===site&&l.a===prev.site)){
+       site.p.distanceTo(prev.site.p)<4.2&&!interrupted(e.id,prev.id)){
+      const a=site.index,b=prev.site.index
+      const key=Math.min(a,b)*events.length+Math.max(a,b)
+      if(!joined.has(key)){
+        joined.add(key)
         links.push({a:prev.site,b:site,start:e.contact})
       }
     }
@@ -106,10 +115,17 @@ function garden(group,arrangement,compact,scale,solo,palette){
   const dummy=new T.Object3D(),axis=new T.Vector3(0,1,0),dir=v(),tip=v(),base=v(),a=v(),b=v(),c=v()
   const tint=new T.Color(),gold=new T.Color('#ffbf43'),mint=new T.Color('#8dffab').lerp(palette[1],.38)
   const pine=new T.Color('#11825a').lerp(palette[0],.35),petal=new T.Color('#ff9c8b').lerp(palette[2],.18)
+  const leafCount=compact?3:7,outer=compact?6:11,count=compact?6:18
   for(const s of plants){
     const random=lcg(s.seed)
     s.angle=random()*tau
     s.height=(.55+random()*.54)*scale*(s.secondary?.72:1)
+    s.outerTint=.17+.19*Math.sin(s.angle)
+    s.leaves=Array.from({length:leafCount},(_,i)=>({
+      tilt:1.2-.32*Math.sin(i*2.13),spin:s.angle+2.39996*i,
+      length:.43+.2*Math.sin(i+s.angle),weight:.14+.38*i/leafCount
+    }))
+    s.petals=Array.from({length:count},(_,i)=>s.angle+i*tau/(i>=outer?7:outer))
     s.dust=Array.from({length:compact?0:16},()=>[random(),random()*tau,random()])
   }
   function place(mesh,p,x,y,z,color){
@@ -166,19 +182,17 @@ function garden(group,arrangement,compact,scale,solo,palette){
       base.copy(tip)
     }
     const open=fade(k,.29,.88),pale=fade(k,.42,.8)
-    const leafCount=compact?3:7
     for(let i=0;i<leafCount;i++){
-      const spin=angle+2.39996*i
-      dummy.rotation.set(1.2-.32*Math.sin(i*2.13)+lean*.23,spin,0,'YXZ')
+      const {tilt,spin,length,weight}=s.leaves[i]
+      dummy.rotation.set(tilt+lean*.23,spin,0,'YXZ')
       b.lerpVectors(s.p,tip,.03+.36*i/leafCount)
-      place(leaves,b,.13*r,(.43+.2*Math.sin(i+angle))*r,.36*r,tint.copy(pine).lerp(mint,.14+.38*i/leafCount))
+      place(leaves,b,.13*r,length*r,.36*r,tint.copy(pine).lerp(mint,weight))
     }
-    const outer=compact?6:11,count=compact?6:18
     for(let i=0;i<count;i++){
-      const inner=i>=outer,spin=angle+i*tau/(inner?7:outer)
+      const inner=i>=outer,spin=s.petals[i]
       dummy.rotation.set(.16+open*(inner?.73:1.21)+.05*Math.cos(spin+t*3),spin,0,'YXZ')
       const w=r*(inner?.74:1)*(.35+open*.65)
-      tint.copy(mint).lerp(petal,pale*(inner?.97:.17+.19*Math.sin(angle))).multiplyScalar(.57+.57*open+.24*pulse)
+      if(i===0||i===outer)tint.copy(mint).lerp(petal,pale*(inner?.97:s.outerTint)).multiplyScalar(.57+.57*open+.24*pulse)
       place(leaves,tip,w*(compact?.13:.11),w*.39,w*.24,tint)
     }
     const heart=(.068+.037*open)*r
@@ -206,13 +220,18 @@ function garden(group,arrangement,compact,scale,solo,palette){
       place(pollen,b,z,z*1.9,z,tint.copy(mint).lerp(gold,phase).multiplyScalar(2.1))
     }
   }
+  let lastTime,lastX,lastZ
   return (t,wx=1,wz=0)=>{
+    if(t===lastTime&&wx===lastX&&wz===lastZ)return
+    lastTime=t;lastX=wx;lastZ=wz
     for(const m of pools)m.count=0
     for(const l of links)if((solo?t<5.4:t-l.start<1.6))root(l,t)
     for(const s of plants)plant(s,t,wx,wz)
     for(const m of pools){
       m.visible=m.count>0
-      if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+      if(!m.visible)continue
+      uploadPrefix(m.instanceMatrix,m.count)
+      uploadPrefix(m.instanceColor,m.count)
     }
   }
 }

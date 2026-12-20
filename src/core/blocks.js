@@ -86,9 +86,11 @@ export function registerBlockRuntime(list=[...blockRuntimes.values()]){
         debug:recipe._debug
       })
       const inst=b.build(ctx,{...defaultsForBlock(b),...recipe})
-      return (t,wx=0,wz=0,extra={})=>{
+      const tick=(t,wx=0,wz=0,extra={})=>{
         inst.update?.(t,{wx,wz,t,duration:recipe.duration??b.duration,lod:recipe.lod??0,...extra})
       }
+      if(inst.dispose)tick.dispose=()=>inst.dispose()
+      return tick
     }
   }))
   registerRuntime(definePackRuntime({key:'blocks',kinds:rtKinds}))
@@ -108,6 +110,18 @@ function retintHex(hex,style){
   else if(style==='toon'||style==='cartoon'||style==='ink')col.offsetHSL(0,.15,.02)
   else if(style==='stylized')col.offsetHSL(.015,.07,.035)
   return '#'+col.getHexString()
+}
+
+function stillFields(_pos,out={}){
+  out.wind??=[0,0]
+  out.gravity??=[0,-9.81,0]
+  out.vortex=null
+  return out
+}
+
+export function fieldProbe(ctx,y){
+  const position=[0,y,0],sample={}
+  return ()=>ctx.fields(position,sample)
 }
 
 export function createBlockContext(opts={}){
@@ -136,7 +150,7 @@ export function createBlockContext(opts={}){
     scale:opts.scale??1,
     duration:opts.duration??2.5,
     anchors:opts.anchors??{get:()=>null,sample:()=>null,set:()=>{}},
-    fields:opts.fields??(()=>({wind:[0,0],gravity:[0,-9.81,0],vortex:null})),
+    fields:opts.fields??stillFields,
     emitLight:opts.emitLight??(()=>{}),
     emitPost:opts.emitPost??(()=>{}),
     debug:opts.debug??(()=>{})

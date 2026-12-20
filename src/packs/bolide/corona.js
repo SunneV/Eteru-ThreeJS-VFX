@@ -1,15 +1,6 @@
 // Specializations use a swept strip with a signed transverse coordinate.
 // A strand anchors at another projectile, an orbital arc or a crystal facet.
-export const corona=[
-  `attribute vec2 form;
-  varying vec4 ridge;
-  void main(){
-    int i=int(form.x);
-    vec4 h=heads[i],root=roots[i];
-    float q=form.y,a=q*2.3999,u=uv.x,v=uv.y*2.-1.,age=max(.0,root.z);
-    float random=hash(vec2(seed,q+float(i))),theta=a+clock*.79;
-    vec3 anchor=h.xyz,offset=vec3(0.);
-    float activeLight=h.w,rad=root.w;
+const lightning=`
     if(kind==6.){
       // A discharge conducts between the hot cores. After contact the
       // endpoints cling to the corresponding craters and fade together.
@@ -29,7 +20,45 @@ export const corona=[
       anchor=mix(start,end,u);
       offset=side*((chaos+.15*q)*envelope+.072*v)+vec3(0.,age*.44*envelope,0.);
       activeLight=(.31+.93*hash(vec2(j,seed)))*(1.-smoothstep(.056,.73,age));
-    }else if(kind==1.){
+    }
+`.trim()
+
+const orbit=`
+    if(kind==5.){
+      float angle=a+1.5*u-clock;
+      float r=rad*(1.94+.17*v)+random*.24;
+      offset=vec3(r*cos(angle),r*.42*cos(angle),r*sin(angle));
+      if(root.z>=.0){
+        anchor.y=.24+age*.64;
+        float radius=rad*(.8+age*2.32+.074*v);
+        offset=vec3(cos(angle)*radius,q*.082,sin(angle)*radius);
+        activeLight=1.-smoothstep(.61,1.92,age);
+      }
+    }else{
+      float r=rad*(.42+.86*sin(PI*u)+.087*v);
+      offset=vec3(r*cos(theta),rad*(-1.61+u*2.4),r*sin(theta));
+      if(root.z>=.0){
+        anchor.y=.01;
+        float radius=rad*(.26+u*u*1.06+.069*v);
+        float turn=a+u+clock;
+        offset=vec3(cos(turn)*radius,u*rad*(3.46+random*6.41)*smoothstep(.0,.37,age),sin(turn)*radius);
+        activeLight=1.-smoothstep(.34,1.37,age);
+      }
+    }
+`.trim()
+
+export const corona=[
+  `attribute vec2 form;
+  varying vec4 ridge;
+  void main(){
+    int i=int(form.x);
+    vec4 h=heads[i],root=roots[i];
+    float q=form.y,a=q*2.3999,u=uv.x,v=uv.y*2.-1.,age=max(.0,root.z);
+    float random=hash(vec2(seed,q+float(i))),theta=a+clock*.79;
+    vec3 anchor=h.xyz,offset=vec3(0.);
+    float activeLight=h.w,rad=root.w;
+    ${lightning}
+    else if(kind==1.){
       float h0=.17+random*2.2;
       float k=.31+.42*random;
       float width=(1.-u*u)*.27;
@@ -53,27 +82,7 @@ export const corona=[
         offset*=smoothstep(.0,.37,age)*1.43;
         activeLight=(1.-smoothstep(1.04,2.67,age));
       }
-    }else if(kind==5.){
-      float angle=a+1.5*u-clock;
-      float r=rad*(1.94+.17*v)+random*.24;
-      offset=vec3(r*cos(angle),r*.42*cos(angle),r*sin(angle));
-      if(root.z>=.0){
-        anchor.y=.24+age*.64;
-        float radius=rad*(.8+age*2.32+.074*v);
-        offset=vec3(cos(angle)*radius,q*.082,sin(angle)*radius);
-        activeLight=1.-smoothstep(.61,1.92,age);
-      }
-    }else{
-      float r=rad*(.42+.86*sin(PI*u)+.087*v);
-      offset=vec3(r*cos(theta),rad*(-1.61+u*2.4),r*sin(theta));
-      if(root.z>=.0){
-        anchor.y=.01;
-        float radius=rad*(.26+u*u*1.06+.069*v);
-        float turn=a+u+clock;
-        offset=vec3(cos(turn)*radius,u*rad*(3.46+random*6.41)*smoothstep(.0,.37,age),sin(turn)*radius);
-        activeLight=1.-smoothstep(.34,1.37,age);
-      }
-    }
+    }else ${orbit}
     ridge=vec4(u,v,random,activeLight);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(anchor+offset,1.);
   }`,

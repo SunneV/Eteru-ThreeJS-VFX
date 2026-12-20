@@ -1,8 +1,11 @@
 // Project depth into overlapping surfaces, longitudinal gleams and receding
 // arcs. All motion is deterministic, including when seeking in reverse.
 const {PI,sin,cos,sqrt,max,min,abs,floor}=Math,tau=PI*2
-export function drawGesture(B,name,step,h,f,y,r,n,d,a){
-  const {ctx,s,t,p,ink,mid,tip,wind,chaos,detail,cel,film,k,v,rand,cap,fract,fill,stroke,shine,path,glow,gem,flare,ring,seal}=B
+const sides=[-1,1]
+const hexagon=Array.from({length:7},(_,i)=>[cos(i*tau/6),sin(i*tau/6)])
+export function drawGesture(brush,name,pose){
+  const {step,progress:h,scale:f,origin:y,radius:r,petals:n,direction:d,spin:a}=pose
+  const {ctx,s,t,p,ink,mid,tip,wind,chaos,detail,cel,film,k,v,rand,cap,fract,fill,stroke,shine,path,glow,gem,flare,ring,seal}=brush
   const alive=detail&&!cel,seed=step*83
   const dark=k==='umbra'||k==='curse'||s.element==='Shadow'
   const fluid=k==='tempest'||s.element==='Water'
@@ -18,16 +21,16 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
       ctx.beginPath();ctx.arc(x,Y,.81*R,.98,2.61);stroke(tip,.019,.78*opacity)
     }
   }
-  function debris(x,Y,R,g,amount,flatten=1){
+  function debris(centerX,centerY,radius,age,amount,flatten=1){
     const count=floor((detail?amount:amount*.46)*min(1.48,s.density??1))
     for(let layer=0;layer<2;layer++){
       ctx.beginPath()
       for(let i=layer;i<count;i+=2){
-        const b=rand(seed+i)*tau+g*d*.19,dist=R*(.24+.77*rand(seed+i+77))
+        const b=rand(seed+i)*tau+age*d*.19,dist=radius*(.24+.77*rand(seed+i+77))
         const j=rand(i+88),q=dist*(.82+.31*j),dx=cos(b)*q,dy=sin(b)*q*flatten
-        const X=x+dx+wind*g*g*.41,F=Y+dy-.38*g*g
+        const X=centerX+dx+wind*age*age*.41,F=centerY+dy-.38*age*age
         const l=(layer?.055:.13)*(.69+.56*j)
-        ctx.moveTo(X,F);ctx.lineTo(X-dx*l,F-dy*l+.091*g)
+        ctx.moveTo(X,F);ctx.lineTo(X-dx*l,F-dy*l+.091*age)
       }
       stroke(layer?tip:mid,layer?.017:.032,layer?.94:.61)
     }
@@ -74,11 +77,12 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
   }
   if(/^(bird|wing|angel|feather|flock|fin|mane)/.test(name)){
     const spread=name==='flock'||name==='feathers'
-    for(const q of [-1,1]){
+    for(const q of sides){
       const total=detail?13:8
       for(let i=total-1;i>=0;i--){
         const z=i/total,b=.8-1.42*z+.21*sin(a+z),L=(3.91-1.54*z)*f,y0=y-.62*z
-        const curve=u=>[q*(.12+L*u*cos(b)+.21*sin(u*PI)),y0+L*u*sin(b)+.57*sin(PI*u)+.13*u*sin(8*u+t*4+i)]
+        const dx=cos(b),dy=sin(b)
+        const curve=u=>[q*(.12+L*u*dx+.21*sin(u*PI)),y0+L*u*dy+.57*sin(PI*u)+.13*u*sin(8*u+t*4+i)]
         const [X,Y]=curve(1)
         if(spread&&i%3===1){gem(X+q*.5*h,Y-h*.6,.44,.085,q*b+a);continue}
         path(curve,.23-.088*z,.95,17,i%3?mid:ink)
@@ -103,7 +107,8 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
       path(u=>pos(Math.round(u*24)),j?.062:.153,.94,24)
       if(detail)for(let l=0;l<4;l++){
         const [x,Y]=pos(4+l*4),sign=l%2?1:-1
-        path(u=>[x+sign*u*(.74+.63*rand(l))+.34*noise(floor(u*7)+l*4)*u,Y-u*(.48+.92*rand(l+4))],.025,.73,7)
+        const dx=.74+.63*rand(l),dy=.48+.92*rand(l+4)
+        path(u=>[x+sign*u*dx+.34*noise(floor(u*7)+l*4)*u,Y-u*dy],.025,.73,7)
       }
     }
     glow(0,.27,1.06*f);lens(0,.27,2.16*f,.04)
@@ -118,7 +123,7 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
         const b=tau*i/count+a*.15
         path(u=>{const angle=b+chaos*.22*(rand(floor(7*u)+i*17)-.5);return [size*u*cos(angle),Y+size*.22*u*sin(angle)]},.052,.83,8)
       }
-      ring(0,Y,size,.21,.097*(1-h)+.014)
+      ring(0,Y,size,{ratio:.21,width:.097*(1-h)+.014})
     }
     const N=detail?17:9
     for(let i=0;i<N;i++){
@@ -143,7 +148,7 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
       seal(0,y,R,12)
       for(let i=0;i<2;i++)gem(0,y,R*(.61+.28*i),.069,a*(i?3:.83),mid)
     }else if(eye){
-      for(const q of [-1,1])path(u=>[(u-.5)*6.41,y+q*1.57*f*sin(u*PI)**.81],.184,.97)
+      for(const q of sides)path(u=>[(u-.5)*6.41,y+q*1.57*f*sin(u*PI)**.81],.184,.97)
       ctx.beginPath();ctx.ellipse(0,y,R*.21,R*.82,.03,0,tau);fill(ink)
       glow(-R*.26,y+.39*R,.42,.9)
     }else if(gate||shadow){
@@ -164,6 +169,14 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
     }
     return true
   }
+  return drawPatterns(brush,name,pose,{ball,debris,lens})
+}
+
+// Geometric glyphs and curved strokes share the same projection primitives.
+function drawPatterns(brush,name,pose,{ball,debris,lens}){
+  const {ctx,t,ink,mid,tip,wind,detail,k,rand,fill,stroke,shine,path,glow,gem,ring,seal}=brush
+  const {progress:h,scale:f,origin:y,radius:r,petals:n,direction:d,spin:a}=pose
+  const radius=max(.003,r)
   if(/^(triangle|pyramid|lattice|grid|hive|script|seal|sigil|rune|book|pages|wand|charm)/.test(name)){
     const arcane=/book|wand|pages/.test(name)
     if(name==='script'||k==='ritual'){seal(0,.21,r*1.31,n,.17);seal(0,4.45,r*.87,n,.13)}
@@ -171,8 +184,8 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
       ctx.beginPath()
       for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
         const x=i*r*.71,Y=y+j*r*.82+(i%2?.39*r:0)
-        for(let l=0;l<7;l++){
-          const b=l*tau/6,U=x+.47*r*cos(b),V=Y+.47*r*sin(b)
+        for(let l=0;l<hexagon.length;l++){
+          const U=x+.47*r*hexagon[l][0],V=Y+.47*r*hexagon[l][1]
           if(l)ctx.lineTo(U,V);else ctx.moveTo(U,V)
         }
       }
@@ -189,7 +202,7 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
       for(let i=0;i<6;i++)gem(r*.64*cos(i+a),y+r*.64*sin(i+a),.31,.064,a+i)
     }else seal(0,y,r,/triangle|pyramid/.test(name)?3:n)
     if(arcane){
-      for(const q of [-1,1])for(let i=0;i<4;i++){
+      for(const q of sides)for(let i=0;i<4;i++){
         const x=1.27*q*f,Y=y+.62+.12*i+.1*sin(t*3+i)
         ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(x*.48,Y,x,Y-.14)
         ctx.lineTo(x,y-.51+i*.13);ctx.quadraticCurveTo(x*.47,y-.46,0,y-.94)
@@ -218,7 +231,7 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
     for(let i=-2;i<=2;i++){
       path(u=>[R*sin(PI*u)*sin(i*.67+a*.54),Y+R*cos(PI*u)],.043,.77,24)
       const z=i*.35
-      ring(0,Y+R*z,R*sqrt(1-z*z),.14,.022,.63)
+      ring(0,Y+R*z,R*sqrt(1-z*z),{ratio:.14,width:.022,opacity:.63})
     }
     seal(0,.21,R*.73,n,.19)
     return true
@@ -229,11 +242,12 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
     const Y=name==='coil'?.37:y
     for(let i=0;i<N;i++){
       const tilt=(i-(N-1)*.5)*.81+.28*sin(.5*a)
+      const turnX=cos(tilt),turnY=sin(tilt)
       const curve=u=>{
         const angle=i*tau/N+a+u*(planar?4.51:5.34)
         const L=R*(planar?.1+.96*u:1+.067*sin(3*angle+i))
         const x=L*cos(angle),b=L*sin(angle)*(planar?(Y<1?.18:.55):.31)
-        return planar?[x+wind*u*.21,Y+b+.36*(1-u)]:[x*cos(tilt)-b*sin(tilt),Y+x*sin(tilt)+b*cos(tilt)]
+        return planar?[x+wind*u*.21,Y+b+.36*(1-u)]:[x*turnX-b*turnY,Y+x*turnY+b*turnX]
       }
       path(curve,i%2?.064:.103,.91,detail?39:19,i%2?mid:ink)
       const [x,U]=curve(.94)
@@ -247,7 +261,7 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
   if(/^(bow|harp|string|arch|bridge|gatehouse|altar|shrine|stair|step|trident|rib|horn|jaw|jaw|twin|tooth)/.test(name)){
     const ribs=/horn|trident|tooth|rib|jaw/.test(name)
     const R=2.64*f
-    for(const sign of [-1,1]){
+    for(const sign of sides){
       const arc=u=>[sign*R*(ribs?.17+.81*sin(PI*u*.81):cos(u*PI*.52)),.21+4.68*sqrt(f)*(ribs?u:sin(u*PI*.52))]
       path(arc,.19,.89,32)
       path(u=>{const [x,Y]=arc(u);return [.86*x+.1*wind*u,Y*.94]},.037,.69,27)
@@ -261,7 +275,7 @@ export function drawGesture(B,name,step,h,f,y,r,n,d,a){
         }
       }
     }
-    ring(0,.19,R,.14,.036,.71)
+    ring(0,.19,R,{ratio:.14,width:.036,opacity:.71})
     return true
   }
   if(/^(chain|lock|rope|snare|hook|lasso|whip|tether|pendulum|grapple|knot|cuff)/.test(name)){

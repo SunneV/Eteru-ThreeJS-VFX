@@ -5,18 +5,23 @@ import {projectileMesh} from './archery.js'
 import {isRanged,flightPhase,sat,smooth,stream} from './plan.js'
 import {volume,eddy} from './volume.js'
 import {strip,seal} from './surfaces.js'
+import {waveRenderer} from './bladeFlight.js'
+export {bladeWake,bladeEmbers} from './bladeFlight.js'
 
 const up=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,1)
 
 export const missedTail=.34
 
 export function missilePoint(e,type,t,out){
-  const u=flightPhase(e,t)
+  return missileAt(e,type,t,out,flightPhase(e,t))
+}
+
+function missileAt(e,type,t,out,u){
+  const k=Math.sin(Math.PI*u)
   const bend=type==='volley'?1.2:type==='orb'?.52:0
   out.lerpVectors(e.origin,e.end,u)
-  out.y+=Math.sin(Math.PI*u)*bend*(.47+e.curve)
+  out.y+=k*bend*(.47+e.curve)
   out.addScaledVector(e.side,bend*e.curve*Math.sin(Math.PI*2*u))
-  const k=Math.sin(Math.PI*u)
   if(e.variant==='furrows')out.addScaledVector(e.side,e.fan*1.35*k)
   if(e.variant==='lob')out.y+=3.07*4*u*(1-u)
   if(e.variant==='spiral'){
@@ -27,71 +32,6 @@ export function missilePoint(e,type,t,out){
   if(e.variant==='sway')out.addScaledVector(e.side,1.35*Math.sin(u*2*Math.PI))
   if(e.defense==='evade'&&t>e.contact)out.addScaledVector(e.heading,(t-e.contact)*12)
   return out
-}
-
-// Sample the baked weapon path, not the last rendered frame. Each spark
-// inherits the tip tangent at birth and subsequently falls in world space.
-export function bladeEmbers(emit,colors){
-  const pos=new T.Vector3(),velocity=new T.Vector3()
-  return (time,beat)=>{
-    const span=beat.cutEnd-beat.cutStart,path=beat.path
-    if(time<beat.cutStart||time>beat.cutEnd+.32)return
-    const dt=span/(path.length-1)
-    for(let i=1;i<path.length;i++){
-      const age=time-(beat.cutStart+i*dt)
-      if(age<=0||age>=.32)continue
-      const a=path[i-1],b=path[i]
-      velocity.subVectors(b.tip,a.tip).divideScalar(dt)
-      const speed=T.MathUtils.smoothstep(velocity.length(),2,14)
-      if(speed===0)continue
-      const phase=i*2.399963+beat.i
-      const life=.22+.095*Math.sin(phase)
-      if(age>=life)continue
-      const alpha=speed*smooth(age/.025)*(1-smooth(age/life))
-      pos.lerpVectors(b.tip,b.base,.18+.15*Math.cos(phase))
-      velocity.multiplyScalar(.13+.055*Math.cos(phase))
-      velocity.x+=Math.cos(phase)*.68
-      velocity.y+=.74+.86*Math.sin(phase)
-      velocity.z+=Math.sin(phase)*.62
-      pos.addScaledVector(velocity,age)
-      pos.y-=4.905*age*age
-      velocity.y-=9.81*age
-      if(pos.y>0)emit(pos,velocity,.009*alpha,.017+.024*velocity.length(),colors[i%3?2:3],1.7*alpha)
-    }
-  }
-}
-
-export function bladeWake(group,colors,flavor,emit,compact=false){
-  const ribbons=[strip(group,colors,flavor,compact?24:48)]
-  if(!compact)ribbons.push(strip(group,colors,flavor,36))
-  const embers=bladeEmbers(emit,colors)
-  const base=new T.Vector3(),tip=new T.Vector3()
-  return (t,b,hero)=>{
-    embers(t,b)
-    const span=b.cutEnd-b.cutStart
-    const age=t-b.cutStart
-    const fade=smooth(age/.046)*(1-smooth((age-span)/(.22*b.power)))
-    const end=sat(age/span)
-    const begin=sat((age-.175*b.power)/span)
-    for(const [index,surface] of ribbons.entries()){
-      surface.draw(t,fade*(index?.52:1),(u,a,z)=>{
-        const v=Math.max(0,begin+(end-begin)*u-.045*index)*(b.path.length-1)
-        const i=Math.min(Math.floor(v),b.path.length-2)
-        const x=b.path[i],y=b.path[i+1]
-        base.lerpVectors(x.base,y.base,v-i)
-        tip.lerpVectors(x.tip,y.tip,v-i)
-        if(u===1&&!index&&end<1){
-          base.setFromMatrixPosition(hero.rig.sockets.weapon_base.matrixWorld)
-          tip.setFromMatrixPosition(hero.rig.sockets.weapon_tip.matrixWorld)
-        }
-        const speed=x.tip.distanceTo(y.tip)*(b.path.length-1)/span
-        const taper=Math.sin(u*Math.PI)**.45*(.3+.7*T.MathUtils.smoothstep(speed,1,11))
-        const reach=index?1.08+.05*taper:1
-        z.lerpVectors(base,tip,reach)
-        a.lerpVectors(base,tip,reach-taper*(index?.077:.82))
-      })
-    }
-  }
 }
 
 function sphereMaterial(colors,seed){
@@ -136,20 +76,33 @@ function coreMesh(group,orb,colors,seed){
   return mesh
 }
 
-// A blade wave is cut in the observed sweep plane and launched along the
-// actual tip-to-target line. Mirrored cuts and cross cuts share that line.
+const profiles=[16,36].map(segments=>Array.from({length:segments+1},(_,i)=>{
+  const f=i/segments,arc=Math.sin(f*Math.PI)
+  return {arc,arrow:arc**.62,taper:f**.58}
+}))
+const fletching=Array.from({length:38},(_,i)=>[Math.sin(i*2.39996),Math.cos(i*2.39996)])
+
 export function flightRenderer(group,c,colors,flavor,emit){
   if(c.variant==='furrows')return furrowFlight(group,c,colors,missedTail)
   const type=c.type,beam=type==='beam',wave=type==='wave',orb=type==='orb'
   const ranged=isRanged(type),bolt=type==='crossbow'
   const head=ranged?projectileMesh(group,type,colors):orb||type==='volley'?coreMesh(group,orb,colors,c.seed%149):null
   const halo=seal(group,colors,orb?1:0)
-  const strips=Array.from({length:wave&&c.wave==='cross'?4:2},()=>strip(group,colors,flavor,c.compact?16:36))
+  const profile=profiles[c.compact?0:1],segments=profile.length-1
+  const strips=Array.from({length:wave&&c.wave==='cross'?4:2},()=>strip(group,colors,flavor,segments))
   const body=volume(group,colors,flavor,c.compact)
   const crossing=wave&&c.wave==='cross'?volume(group,colors,flavor,c.compact):null
   const point=new T.Vector3(),start=new T.Vector3(),v=new T.Vector3(),dir=new T.Vector3(),edge=new T.Vector3()
-  const lateral=new T.Vector3(),normal=new T.Vector3(),arc=new T.Vector3(),right=new T.Vector3()
-  const end=new T.Vector3(),seam=new T.Vector3(),spray=new T.Vector3()
+  const lateral=new T.Vector3(),arc=new T.Vector3(),right=new T.Vector3()
+  const end=new T.Vector3(),spray=new T.Vector3()
+  const waveFlight=wave?waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,lateral,segments}):null
+  const path=beam||wave?null:new Float64Array(3*(segments+1))
+  // Strip zero always has the larger gain and is sampled first. Keep
+  // its double-precision centreline for the perpendicular ribbon.
+  function sampleTrail(e,t,f,length,index,j){
+    if(index)arc.fromArray(path,3*j)
+    else missilePoint(e,type,Math.max(e.launch,t-(1-f)*length),arc).toArray(path,3*j)
+  }
   function hide(){
     body()
     crossing?.()
@@ -168,7 +121,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
     const size=e.radius*(e.variant==='pillar'?2.08:pulse?.65+.64*(.5+.5*Math.cos(Math.max(0,age)*Math.PI*6))**3:spiral?1.31:1)
     const gain=smooth((age+appear)/(type==='volley'?.38:appear))*(1-smooth(after/tail))
     const u=flightPhase(e,t)
-    missilePoint(e,type,t,point)
+    missileAt(e,type,t,point,u)
     dir.copy(e.heading)
     if(orb&&age<0)point.copy(muzzle)
     if(type==='volley'&&age<0){
@@ -221,48 +174,8 @@ export function flightRenderer(group,c,colors,flavor,emit){
       }
     }else if(wave)halo(e.origin,dir,size*(.52+age*2.7),gain*(1-smooth(age/.29)),t)
     else halo(start,dir,(pillar?1.24:.44)*size,gain*.83,t*2)
-    if(wave){
-      const shape=c.wave,rift=shape==='rift'
-      const radius=size*(rift?1.86:1.55)*(.42+.58*smooth(u/.25))
-      for(const [i,s] of strips.entries()){
-        const tilt=(e.variant==='spiral'?u*Math.PI*2:0)+(rift?Math.PI*.5:shape==='cross'?(i<2?.83:-.83):b.tilt)+e.roll*.7
-        lateral.copy(e.side).multiplyScalar(Math.cos(tilt)).addScaledVector(up,Math.sin(tilt)).normalize()
-        normal.crossVectors(lateral,e.heading).normalize()
-        const secondary=i%2
-        if(!secondary){
-          const cloud=i===0?body:crossing
-          v.copy(point).addScaledVector(dir,-.48*radius)
-          cloud(v,dir,radius*1.08,radius*(rift?.59:.43),radius*.81,t,gain*.87,1,u,e.seed,lateral)
-          // Trace the lower edge against the stage. A high or horizontal
-          // cut has no ground sparks. Slow time stretches their origin too.
-          if(Math.abs(lateral.y)*radius>point.y&&age>0&&after<0){
-            let x=-point.y/(radius*lateral.y)
-            const bend=rift?.48:.73
-            x+=dir.y*bend*x*x/lateral.y
-            seam.copy(point).addScaledVector(lateral,x*radius).addScaledVector(dir,-radius*bend*x*x)
-            seam.y=.035
-            const random=stream(e.seed,71+i)
-            for(let j=0;j<(c.compact?16:52);j++){
-              const life=(t*4.3+random())%1
-              spray.copy(dir).multiplyScalar(-.5-random()).addScaledVector(e.side,(random()-.5)*.88)
-              spray.y=.15+random()*.78
-              v.copy(seam).addScaledVector(spray,life*size)
-              v.y=Math.max(.034,v.y-.72*life*life)
-              spray.y-=life
-              emit(v,spray,.012*size,.086*size*(1-life),colors[j%2?2:4],2*gain*(1-life))
-            }
-          }
-        }
-        s.draw(t+e.roll,gain*(secondary?.66:1),(f,a,z)=>{
-          const x=f*2-1,taper=Math.max(0,1-x*x)**.63
-          const curve=radius*((rift?.48:.73)*x*x+secondary*.18)
-          arc.copy(point).addScaledVector(lateral,x*radius).addScaledVector(dir,-curve)
-          arc.addScaledVector(normal,radius*(.09*Math.sin(x*4+t*8)*taper+secondary*.12))
-          z.copy(arc)
-          a.copy(arc).addScaledVector(dir,-radius*taper*(secondary?.13:rift?1.02:.68))
-        })
-      }
-    }else{
+    if(wave)waveFlight(t,e,b,size,gain,u)
+    else{
       if(beam){
         v.lerpVectors(start,point,.5)
         dir.subVectors(point,start)
@@ -278,16 +191,16 @@ export function flightRenderer(group,c,colors,flavor,emit){
       }
       if(pillar)right.set(1,0,0)
       else right.crossVectors(dir,up).normalize()
-      for(const [index,s] of strips.entries()){
+      for(let index=0;index<strips.length;index++){
         const thick=(beam?.224:orb?.31:.087)*size*(index?.77:1)
-        s.draw(t,gain*(index?.77:1),(f,a,z)=>{
+        strips[index].draw(t,gain*(index?.77:1),(f,a,z,j)=>{
           if(beam){
             arc.lerpVectors(start,point,f)
             const a0=spiral?t*17+f*27+index*Math.PI:t*13+f*16+e.roll
-            const d=thick*(spiral?1.83:.48)*Math.sin(f*Math.PI)
+            const d=thick*(spiral?1.83:.48)*profile[j].arc
             arc.addScaledVector(up,Math.sin(a0)*d).addScaledVector(right,Math.cos(a0)*d)
-          }else missilePoint(e,type,Math.max(e.launch,t-(1-f)*(orb?.31:.18)),arc)
-          const width=thick*(beam?.73+.25*Math.sin(f*13+t*21):f**.58)
+          }else sampleTrail(e,t,f,orb?.31:.18,index,j)
+          const width=thick*(beam?.73+.25*Math.sin(f*13+t*21):profile[j].taper)
           edge.copy(index?right:up).multiplyScalar(width)
           z.copy(arc).add(edge)
           a.copy(arc).addScaledVector(edge,-1)
@@ -328,13 +241,13 @@ export function flightRenderer(group,c,colors,flavor,emit){
     const strength=gain*(visible?1:1-smooth(after/.14))
     halo(e.origin,e.heading,(.23+age*2.7)*size,(1-smooth(age/.23))*gain,t*3)
     const length=bolt?(rail?.22:.083):.32
-    for(const [i,s] of strips.entries()){
-      s.draw(t,strength*(i?.72:1),(f,a,z)=>{
-        missilePoint(e,type,Math.max(e.launch,t-(1-f)*length),arc)
+    for(let i=0;i<strips.length;i++){
+      strips[i].draw(t,strength*(i?.72:1),(f,a,z,j)=>{
+        sampleTrail(e,t,f,length,i,j)
         const phase=f*11+e.roll+t*6+i*Math.PI
-        const reach=bolt?0:Math.sin(Math.PI*f)*.18*size
+        const reach=bolt?0:profile[j].arc*.18*size
         arc.addScaledVector(up,Math.cos(phase)*reach).addScaledVector(right,Math.sin(phase)*reach)
-        const w=(bolt?rail?.095:.041:.072)*Math.sin(f*Math.PI)**.62*size
+        const w=(bolt?rail?.095:.041:.072)*profile[j].arrow*size
         edge.copy(i?right:up).multiplyScalar(w)
         a.copy(arc).sub(edge);z.copy(arc).add(edge)
       })
@@ -342,9 +255,9 @@ export function flightRenderer(group,c,colors,flavor,emit){
     if(rail&&visible)body(v.lerpVectors(e.origin,point,.5),dir,.23,.23,e.origin.distanceTo(point)*.5,t,gain*.8,2,1,e.seed)
     else body()
     const random=stream(e.seed,71)
-    for(let i=0;i<38;i++){
-      const f=random(),angle=i*2.39996
-      spray.copy(up).multiplyScalar(Math.sin(angle)).addScaledVector(e.side,Math.cos(angle))
+    for(let i=0;i<fletching.length;i++){
+      const f=random()
+      spray.copy(up).multiplyScalar(fletching[i][0]).addScaledVector(e.side,fletching[i][1])
       if(bolt){
         v.copy(e.origin).addScaledVector(spray,(.11+.42*f)*sat(age*7)).addScaledVector(e.heading,f*age*6)
         emit(v,e.heading,.009,.13*size,colors[3],gain*(1-smooth(age/.18))*2)

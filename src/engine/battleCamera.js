@@ -5,8 +5,9 @@
 import {cameraOf} from '../core/registry.js'
 import {contacts} from './events/index.js'
 import {windAt} from './engine.js'
+import {railFrame,setFrameMotion} from './cameraFrames.js'
 
-const {sin,cos,PI,max,min,exp}=Math
+const {max,min,exp}=Math
 export const clip=u=>min(1,max(0,u))
 export const step=(u,a,b)=>clip((u-a)/max(.000001,b-a))
 export const smooth=u=>u*u*(3-2*u)
@@ -18,10 +19,11 @@ export const air=(s,t)=>Number.isFinite(s.direction+s.gusts+s.wind)?windAt(s,t):
 export const center=[0,2.52,0]
 export const isBattle=s=>!!cameraOf(s).battle?.(s)
 
-export function rail(aim,yaw,up,r,lens,bank=0,rush=0){
-  const eye=[aim[0]+r*sin(yaw),aim[1]+up,aim[2]+r*cos(yaw)]
-  return {eye,aim,lens,bank,half:Math.hypot(up,r)*Math.tan(lens*PI/360),rush}
+// Positional interface retained for independently authored camera paths.
+export function rail(aim,yaw,height,radius,lens,bank=0,rush=0){
+  return setFrameMotion(railFrame(aim,yaw,height,radius,lens),bank,rush)
 }
+
 export function rows(items){
   // Zero-interval shots and fast salvos often share a contact marker.
   const list=[]

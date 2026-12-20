@@ -148,6 +148,44 @@ const profiles={
   `]
 }
 
+const ridgePattern=(family,shell) => family===9?`
+        float cut=fract(8.*y);
+        float a=abs(cut-.5);
+        ridge=.038+smoothstep(.43,.51,a)+.18*pow(x,3.);
+        float muscle=sin(local.x*7.7+local.y*9.+local.z*5.+sin(x*13.7));
+        float fault=exp(-abs(muscle)*11.);
+        ridge+=fault*.46;
+        `:family===4?`
+        float leaf=cos(y*6.2831853);
+        float vein=abs(fract(x*9.1-abs(leaf)*1.29)-.5);
+        ridge=exp(-abs(leaf)*32.)+.41*exp(-vein*19.)+.91*pow(abs(leaf),15.);
+        `:shell?`
+        vec2 uv=2.*st-1.;
+        float edge=max(abs(uv.x),abs(uv.y));
+        float crest=abs(uv.x)+abs(uv.y)*.71;
+        ridge=exp(-abs(edge-.91)*41.)+.29*exp(-abs(edge-.76)*47.);
+        ridge+=.84*exp(-abs(crest-.53)*42.)+.36*exp(-abs(crest-.39)*42.);
+        ridge+=.71*exp(-abs(uv.x)*31.)+1.12*exp(-52.*dot(uv,uv));
+        `:''
+
+const polishPattern=(family,shell) => family===9?`
+        float vein=abs(sin(local.y*3.1+local.x*2.7+.3*sin(7.*local.z+local.x*9.)));
+        float facet=fract(8.*y);
+        float spectral=pow(.5+.5*dot(n,normalize(vec3(.71,.34,-.4))),2.);
+        c=mix(c,ink*.071,clamp((1.-spectral)*.69+.14*facet,0.,1.));
+        c+=mix(mid,tip,.32)*exp(-17.*vein)*.45;
+        c+=tip*pow(1.-facet,21.)*(.23+.61*trace);
+        c+=tip*pow(x,5.)*1.11;
+        `:family===3?`
+        float hot=pow(.5+.5*cos(y*6.2831853*5.+sin(x*4.)),12.);
+        c=mix(c,ink*.06,.51-.37*hot);
+        c+=tip*(.33*hot+exp(-26.*abs(x-.71))*.41);
+        `:shell?`
+        float polish=pow(.5+.5*sin(local.z*16.+tempo+local.y),4.);
+        c=mix(c,ink*.035,.59-.11*polish);
+        c+=mix(mid,tip,.73)*(.69+.49*polish)*ridge;
+        `:''
+
 export function sculpt(group,u,family,lod=0){
   if(!profiles[family])return
   const [count,n,m,law]=profiles[family]
@@ -202,47 +240,13 @@ export function sculpt(group,u,family,lod=0){
         float trace=.5+.5*sin(x*5.4-tempo*2.23+band.w);
         float m=.074+.34*key+.17*gleam+.067*lobe;
         float ridge=band.z;
-        ${family===9?`
-        float cut=fract(8.*y);
-        float a=abs(cut-.5);
-        ridge=.038+smoothstep(.43,.51,a)+.18*pow(x,3.);
-        float muscle=sin(local.x*7.7+local.y*9.+local.z*5.+sin(x*13.7));
-        float fault=exp(-abs(muscle)*11.);
-        ridge+=fault*.46;
-        `:family===4?`
-        float leaf=cos(y*6.2831853);
-        float vein=abs(fract(x*9.1-abs(leaf)*1.29)-.5);
-        ridge=exp(-abs(leaf)*32.)+.41*exp(-vein*19.)+.91*pow(abs(leaf),15.);
-        `:shell?`
-        vec2 uv=2.*st-1.;
-        float edge=max(abs(uv.x),abs(uv.y));
-        float crest=abs(uv.x)+abs(uv.y)*.71;
-        ridge=exp(-abs(edge-.91)*41.)+.29*exp(-abs(edge-.76)*47.);
-        ridge+=.84*exp(-abs(crest-.53)*42.)+.36*exp(-abs(crest-.39)*42.);
-        ridge+=.71*exp(-abs(uv.x)*31.)+1.12*exp(-52.*dot(uv,uv));
-        `:''}
+        ${ridgePattern(family,shell)}
         vec3 c=mix(ink*.084,mid*.36,clamp(m,0.,1.));
         c*=.31+.64*trace;
         c+=mix(mid,tip,.22)*(fresnel*.49+.21*sheen+.18*sun);
         c+=mix(mid,tip,.61)*(1.27*anis+.12*gleam*sun+.64*ridge)*(.32+.68*trace);
         c+=tip*pow(trace,39.)*.29;
-        ${family===9?`
-        float vein=abs(sin(local.y*3.1+local.x*2.7+.3*sin(7.*local.z+local.x*9.)));
-        float facet=fract(8.*y);
-        float spectral=pow(.5+.5*dot(n,normalize(vec3(.71,.34,-.4))),2.);
-        c=mix(c,ink*.071,clamp((1.-spectral)*.69+.14*facet,0.,1.));
-        c+=mix(mid,tip,.32)*exp(-17.*vein)*.45;
-        c+=tip*pow(1.-facet,21.)*(.23+.61*trace);
-        c+=tip*pow(x,5.)*1.11;
-        `:family===3?`
-        float hot=pow(.5+.5*cos(y*6.2831853*5.+sin(x*4.)),12.);
-        c=mix(c,ink*.06,.51-.37*hot);
-        c+=tip*(.33*hot+exp(-26.*abs(x-.71))*.41);
-        `:shell?`
-        float polish=pow(.5+.5*sin(local.z*16.+tempo+local.y),4.);
-        c=mix(c,ink*.035,.59-.11*polish);
-        c+=mix(mid,tip,.73)*(.69+.49*polish)*ridge;
-        `:''}
+        ${polishPattern(family,shell)}
         c*=.98+.24*release;
         float alpha=(.73+.22*key+.17*fresnel)*gain;
         ${family===4?'alpha*=.46+.38*ridge;':''}

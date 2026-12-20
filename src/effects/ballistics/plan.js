@@ -12,8 +12,13 @@ export function shotPlan(s){
   memo.set(s,{key,paths})
   return paths
 }
-export function integrityAt(s,t,x,y){
-  return clamp(1-localLoss(shotPlan(s),s,t,x,y),0,1)
+// Contact scans already have the plan for this state. Keep them on the
+// same trajectory snapshot even when many shots arrive at the same time.
+export function planIntegrity(paths,state,time,localX,localY){
+  return clamp(1-localLoss(paths,state,time,localX,localY),0,1)
+}
+export function integrityAt(state,time,localX,localY){
+  return planIntegrity(shotPlan(state),state,time,localX,localY)
 }
 
 // A short breakaway, then acceleration all the way through contact. The

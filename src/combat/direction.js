@@ -3,6 +3,10 @@ import {meteorPoint,meteorRadius} from './meteor.js'
 import {missilePoint} from './flight.js'
 import {sat,smooth,mix} from './plan.js'
 
+// Synchronous projections consume the coordinates before returning a fresh
+// camera snapshot. The scratch point never escapes to a caller.
+const projected=new T.Vector3()
+
 // The director and the timeline use identical display-time cut boundaries.
 export function combatCameraCuts(beat,event){
   const impact=event.strike??event.contact
@@ -13,18 +17,18 @@ export function combatCameraCuts(beat,event){
 // unchanged between cuts, during scrubbing and when switching to side view.
 function directCombat(t,b,e,cast,framing,aspect){
   const n=Math.max(.56,Math.min(framing.height*1.23,aspect*framing.width*.87))
-  const face=cast.hero.point('head').toArray()
-  const lead=cast.hero.point('staff_orb').toArray()
   const pose=(aim,delta,fov,roll=0)=>({eye:aim.map((x,i)=>x+delta[i]/n),aim,fov,roll})
   const cuts=combatCameraCuts(b,e)
   if(t<cuts.follow){
+    const face=cast.hero.point('head',projected).toArray()
+    const lead=cast.hero.point('staff_orb',projected).toArray()
     const u=smooth((t-b.start)/(b.release-b.start))
     const aim=mix(face,lead,.4+.14*u)
     return pose(aim,[4.33-1.8*u,.74-1.19*u,5.25-.82*u],39,-2.8*u)
   }
   const u=sat((t-e.launch)/(e.strike-e.launch))
   if(t<cuts.landing){
-    const center=meteorPoint(e,t,new T.Vector3()).toArray()
+    const center=meteorPoint(e,t,projected).toArray()
     const size=meteorRadius(e)
     const a=1.04-1.75*u
     const radius=(6.1+size*2.7)*(1-.18*Math.sin(Math.PI*u))
@@ -72,7 +76,9 @@ function overview(t,b,shots,plan,cast,framing,aspect){
   include(x,1.35,z,2.1)
   for(const enemy of plan.enemies)include(enemy.home[0],1.3,enemy.home[2],2.65)
   // Falling, dodging and knockback can carry a fighter beyond the formation.
-  for(const unit of [cast.hero,...cast.opponents]){
+  const hero=cast.hero.rig.group.position
+  include(hero.x,hero.y+1.05,hero.z,1.38)
+  for(const unit of cast.opponents){
     const p=unit.rig.group.position
     include(p.x,p.y+1.05,p.z,1.38)
   }
@@ -94,7 +100,7 @@ function overview(t,b,shots,plan,cast,framing,aspect){
     }
   }
   if(e.landing){
-    const p=meteorPoint(e,t,new T.Vector3())
+    const p=meteorPoint(e,t,projected)
     const rise=smooth((t-e.launch+.85)/.85)
     include(p.x,p.y*rise,p.z,meteorRadius(e)*1.5)
   }
@@ -104,7 +110,6 @@ function overview(t,b,shots,plan,cast,framing,aspect){
 // Fast links read as a single line of action. Moving projectiles get a
 // travelling three-quarter view driven by the renderer's exact flight clock.
 function follow(t,e,config,framing,aspect){
-  const point=missilePoint(e,config.type,t,new T.Vector3())
   const u=sat((t-e.launch)/(e.contact-e.launch))
   const link=config.type==='beam'||config.type==='lightning'
   const yaw=link?1.03:.78-.53*smooth(u)
@@ -114,6 +119,7 @@ function follow(t,e,config,framing,aspect){
     include(e.origin.x,e.origin.y,e.origin.z,2.25)
     include(e.end.x,e.end.y,e.end.z,2.6)
   }else{
+    const point=missilePoint(e,config.type,t,projected)
     const size=config.type==='volley'||config.variant==='furrows'?3.76:2.52
     include(point.x,point.y,point.z,size)
     point.addScaledVector(e.heading,2.4)
@@ -138,7 +144,7 @@ function touchdown(t,b,shots,plan,cast,framing,aspect){
   // Retain the last part of the incoming path across the cut, even on a
   // long shot or a delayed dodge. Ease the extra room away after contact.
   const entry=combatCameraCuts(b,e).landing
-  const p=missilePoint(e,plan.config.type,entry,new T.Vector3())
+  const p=missilePoint(e,plan.config.type,entry,projected)
   p.lerp(end,smooth(age/.56))
   include(p.x,p.y,p.z,1.52)
   return finish()
@@ -147,7 +153,7 @@ function touchdown(t,b,shots,plan,cast,framing,aspect){
 function meteorLanding(t,e,framing,aspect){
   const age=t-e.strike,after=smooth(age/1.76)
   const {include,finish}=framingPlanes(framing,aspect,.58-.32*after,.1+.26*after,45+after*3)
-  const incoming=meteorPoint(e,t,new T.Vector3())
+  const incoming=meteorPoint(e,t,projected)
   const p=e.landing
   include(incoming.x,incoming.y,incoming.z,meteorRadius(e)*1.48)
   include(p.x,1.58,p.z,4.35+after*2.35)
@@ -168,11 +174,12 @@ export function arenaCamera(t,b,shots,plan,cast,framing,aspect,angel){
     // distant landing point must not pull the hero out of the picture.
     if(t>b.release&&t<e.contact){
       const p=cast.hero.rig.group.position
-      const delta=new T.Vector3().fromArray(shot.aim).sub(p)
+      const delta=projected.fromArray(shot.aim).sub(p)
       delta.y-=1.24
       delta.multiplyScalar(1-1.46/Math.max(1.46,delta.length()))
-      shot.aim=new T.Vector3().fromArray(shot.aim).sub(delta).toArray()
-      shot.eye=new T.Vector3().fromArray(shot.eye).sub(delta).toArray()
+      const {x,y,z}=delta
+      shot.aim=[shot.aim[0]-x,shot.aim[1]-y,shot.aim[2]-z]
+      shot.eye=[shot.eye[0]-x,shot.eye[1]-y,shot.eye[2]-z]
     }
     return shot
   }

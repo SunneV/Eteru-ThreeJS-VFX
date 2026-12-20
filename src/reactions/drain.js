@@ -6,6 +6,7 @@ const tau=2*Math.PI
 const {smoothstep,clamp}=T.MathUtils
 const fade=(x,a,b)=>smoothstep(x,a,b)
 const vec=()=>new T.Vector3()
+const shape=Array.from({length:73},(_,i)=>Math.sin(i/72*Math.PI))
 
 // Resolve the transfer once, after shield and damage resolution. The carrier
 // has a separate clock from the outgoing ray and never awards mana or HP.
@@ -104,8 +105,13 @@ function conduit(group,color,compact,solo,profile){
   const head=pulse(group,color,compact)
   function sample(u,out){
     const d=distances[72]*clamp(u,0,1)
-    let hi=1
-    while(hi<72&&distances[hi]<d)hi++
+    // The accumulated lengths are monotone, including a zero-length chord.
+    let lo=1,hi=72
+    while(lo<hi){
+      const mid=(lo+hi)>>1
+      if(distances[mid]<d)lo=mid+1
+      else hi=mid
+    }
     return out.lerpVectors(samples[hi-1],samples[hi],(d-distances[hi-1])/Math.max(1e-6,distances[hi]-distances[hi-1]))
   }
   return (t,start,end,progress,opacity,offset)=>{
@@ -120,22 +126,23 @@ function conduit(group,color,compact,solo,profile){
     side.normalize()
     rise.crossVectors(direction,side).normalize()
     for(let i=0;i<=72;i++){
-      const u=i/72,w=Math.sin(u*Math.PI)
+      const u=i/72,w=shape[i]
       const at=samples[i].lerpVectors(start,end,u)
       at.addScaledVector(rise,w*(offset+.18*Math.sin(t*2.-u*tau)))
       at.addScaledVector(side,w*.42*(profile?.depth??1)*Math.sin(t*2.+u*tau+(profile?.spin??0)))
       if(i)distances[i]=distances[i-1]+at.distanceTo(samples[i-1])
     }
     for(let j=0;j<=steps;j++){
-      const u=j/steps,w=Math.sin(Math.PI*u),a=u*11.-t*2.7
+      const u=j/steps,w=shape[compact?3*j:j],a=u*11.-t*2.7
+      const focus=Math.exp(-((u-progress)**2)*210)
       sample(u,mid)
       for(let k=0;k<paths;k++){
         const angle=profile?a*profile.turbulence+tau*k/Math.max(1,paths-1):a+Math.PI*k
+        const drift=Math.sin(angle)
         point.copy(mid)
-        if(k)point.addScaledVector(side,w*.42*Math.cos(angle)).addScaledVector(rise,w*.38*Math.sin(angle))
-        const focus=Math.exp(-((u-progress)**2)*210)
+        if(k)point.addScaledVector(side,w*.42*Math.cos(angle)).addScaledVector(rise,w*.38*drift)
         const radius=(k?.042:.112)*(solo?1:.76)*(.55+.55*w+focus*1.25)
-        width.copy(rise).addScaledVector(side,.62*Math.sin(angle)).normalize().multiplyScalar(radius)
+        width.copy(rise).addScaledVector(side,.62*drift).normalize().multiplyScalar(radius)
         const b=(k*(steps+1)+j)*2
         point.sub(width).toArray(positions.array,3*b)
         point.addScaledVector(width,2).toArray(positions.array,3*b+3)
@@ -145,11 +152,12 @@ function conduit(group,color,compact,solo,profile){
     const strength=fade(progress,-.04,.06)*(1-fade(progress,.94,1.06))*opacity
     head(sample(progress,point),solo?.96:.61,2.1*strength,progress)
     if(!sparks)return
-    for(const [i,[q,a,f]] of wisps.entries()){
+    object.quaternion.setFromUnitVectors(width.set(0,0,1),direction)
+    for(let i=0;i<wisps.length;i++){
+      const [q,a,f]=wisps[i]
       const u=clamp(progress-q*.37,0,1),rad=q*(solo?.54:.3),angle=a+q*7+t*4
       sample(u,object.position).addScaledVector(side,rad*Math.sin(angle)).addScaledVector(rise,rad*Math.cos(angle))
       object.scale.setScalar(strength*(1-q)*(.013+f*.044))
-      object.quaternion.setFromUnitVectors(width.set(0,0,1),direction)
       object.scale.z*=2.6
       object.updateMatrix()
       sparks.setMatrixAt(i,object.matrix)
@@ -161,6 +169,7 @@ function conduit(group,color,compact,solo,profile){
 
 export function drainCombat(group,plan,cast,colors){
   const {compact,transferSpeed}=plan.config
+  const socket=vec()
   const packets=plan.events.flatMap(e=>{
     const window=returnWindow(e,transferSpeed)
     if(!window)return []
@@ -179,7 +188,7 @@ export function drainCombat(group,plan,cast,colors){
         flare(e.end,.55+.55*p,1.3*(1-fade(p,.18,1)),p)
         return
       }
-      const hand=cast.hero.point('hand_R')
+      const hand=cast.hero.point('hand_R',socket)
       color.copy(cast.opponents[e.target].torso.material.color).lerp(colors[2],.24).multiplyScalar(1.65)
       update(t,e.end,hand,p,fade(p,0,.065)*(1-fade(p,.96,1.14)),.88)
       flare(hand,.78,1.75*fade(p,.96,1)*(1-fade(t-window.arrival,0,.17)),p)

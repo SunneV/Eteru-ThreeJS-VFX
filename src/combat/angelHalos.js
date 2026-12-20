@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {uploadPrefix} from './uploads.js'
 import {fxMaterial} from '../core/material.js'
 import {smooth} from './plan.js'
 
@@ -43,10 +44,11 @@ export function createAngelHalos(group,colors,compact){
   mesh.name='Angelic target halos'
   mesh.frustumCulled=false
   mesh.renderOrder=5
-  for(let i=0;i<haloHeights.length;i++)mesh.setColorAt(i,new T.Color(0,0,0))
+  const info=new T.Color(0,0,0)
+  for(let i=0;i<haloHeights.length;i++)mesh.setColorAt(i,info)
   mesh.instanceColor.setUsage(T.DynamicDrawUsage)
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  const frame=new T.Object3D(),info=new T.Color()
+  const frame=new T.Object3D()
   frame.rotation.x=-Math.PI*.5
   group.add(mesh)
   return (time,angel,point,power,enabled)=>{
@@ -68,7 +70,8 @@ export function createAngelHalos(group,colors,compact){
       mesh.setColorAt(mesh.count++,info.setRGB(open*(1-close)*.84,(i%2?1:-1)*(.46+i*.115),pulse+1-open))
     }
     mesh.visible=mesh.count>0
-    mesh.instanceMatrix.needsUpdate=true
-    mesh.instanceColor.needsUpdate=true
+    if(!mesh.visible)return
+    uploadPrefix(mesh.instanceMatrix,mesh.count)
+    uploadPrefix(mesh.instanceColor,mesh.count)
   }
 }

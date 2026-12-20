@@ -73,6 +73,63 @@ const glints=/* glsl */`
   }
 `
 
+const resolveContours=/* glsl */`    vec4 front=texture2D(image,uv);
+    vec2 pixel=inv*clamp(.00114/inv.y,.94,1.55);
+    vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
+    vec4 a=texture2D(image,uv-dx),b=texture2D(image,uv+dx);
+    vec4 c=texture2D(image,uv-dy),d=texture2D(image,uv+dy);
+    vec4 nearMean=(a+b+c+d)*.25;
+    vec2 slope=vec2(brightness(b.rgb)-brightness(a.rgb),brightness(d.rgb)-brightness(c.rgb));
+    float grad=length(slope);
+    float l=brightness(front.rgb),surround=brightness(nearMean.rgb);
+    // Reassign the outer ink of isolated sparks to their light, so
+    // individual subpixel emissions retain a visible penumbra in motion.
+    float soft=smoothstep(.16,.33,surround-l)*(1.-smoothstep(.08,.27,l));
+    float aa=resolve*max(soft*.163,smoothstep(.035,.23,grad)*(.47-.26*smoothstep(.11,.34,abs(l-surround))));
+    if(lensBlur>.001&&economy<.5&&alphaMode<.5){
+      float z=texture2D(zScene,uv).r;
+      float distanceZ=planes.x*planes.y/max(.0001,planes.y-z*(planes.y-planes.x));
+      float coc=clamp((abs(distanceZ-planes.z)-2.)/max(1.,distanceZ),0.,1.);
+      aa=max(aa,min(.89,coc*lensBlur)*(1.-smoothstep(.085,.51,l)));
+    }
+    front=mix(front,nearMean,aa);`
+
+const contactHalos=/* glsl */`
+      vec3 tight=texture2D(m1,uv).rgb;
+      vec3 middle=texture2D(m2,uv).rgb;
+      halo=tight*.17+middle*.14+broad*.18+lensLight(uv,broad);
+      if(fringe>.001){
+        // A two-color glint is attached to the lit side of an edge.
+        vec2 tx=inv*vec2(2.8,-1.7)*fringe;
+        vec2 offset=vec2(texture2D(image,uv+tx).r,texture2D(image,uv-tx).b);
+        light.rb=mix(light.rb,offset,.72*smoothstep(.11,.45,grad));
+      }
+    `
+
+const inkEdges=/* glsl */`
+      float edge=smoothstep(.09,.35,grad+.72*max(0.,surround-l))*darkSide;
+      float gleam=smoothstep(.08,.38,grad)*smoothstep(-.12,.07,l-surround);
+      float rim=smoothstep(.065,.24,slope.x-.67*slope.y)*(1.-darkSide);
+      if(rush>.001&&alphaMode<.5){
+        float velocity=rush*smoothstep(.22,.6,length(uv-.5));
+        rgb=mix(rgb,mix(accent,rgb,.36),gleam*velocity*.57);
+      }
+      rgb*=mix(value,tone,.51+.24*smoothstep(.27,.52,value))/value;
+      rgb=lacquer(uv,rgb,broad,value,edge,gleam,rim);
+      if(impact>.018&&alphaMode<.5){
+        float ink=streaks(uv)*min(1.,impact*1.72);
+        rgb=mix(rgb,mix(accent,vec3(1.),.66),ink);
+      }
+    `
+
+const toonEdges=/* glsl */`
+      rgb*=mix(value,tone,.89)/value;
+      rgb=mix(vec3(dot(rgb,vec3(.21,.72,.07))),rgb,1.22);
+      float edge=smoothstep(.113,.31,grad+.45*max(0.,surround-l));
+      float opacity=.81*edge*(.12+.88*darkSide);
+      rgb=mix(rgb,vec3(.048,.033,.097),min(.96,opacity*outline));
+    `
+
 // A separate compiled path keeps the simple cartoon resolve compact even
 // on drivers that do not discard unused branches based on uniform values.
 export const illustration=ink=>/* glsl */`
@@ -101,39 +158,10 @@ export const illustration=ink=>/* glsl */`
       float ring=length(ray)-.24;
       uv-=ray*impact*.019/(1.+91.*ring*ring);
     }
-    vec4 front=texture2D(image,uv);
-    vec2 pixel=inv*clamp(.00114/inv.y,.94,1.55);
-    vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
-    vec4 a=texture2D(image,uv-dx),b=texture2D(image,uv+dx);
-    vec4 c=texture2D(image,uv-dy),d=texture2D(image,uv+dy);
-    vec4 nearMean=(a+b+c+d)*.25;
-    vec2 slope=vec2(brightness(b.rgb)-brightness(a.rgb),brightness(d.rgb)-brightness(c.rgb));
-    float grad=length(slope);
-    float l=brightness(front.rgb),surround=brightness(nearMean.rgb);
-    // Reassign the outer ink of isolated sparks to their light, so
-    // individual subpixel emissions retain a visible penumbra in motion.
-    float soft=smoothstep(.16,.33,surround-l)*(1.-smoothstep(.08,.27,l));
-    float aa=resolve*max(soft*.163,smoothstep(.035,.23,grad)*(.47-.26*smoothstep(.11,.34,abs(l-surround))));
-    if(lensBlur>.001&&economy<.5&&alphaMode<.5){
-      float z=texture2D(zScene,uv).r;
-      float distanceZ=planes.x*planes.y/max(.0001,planes.y-z*(planes.y-planes.x));
-      float coc=clamp((abs(distanceZ-planes.z)-2.)/max(1.,distanceZ),0.,1.);
-      aa=max(aa,min(.89,coc*lensBlur)*(1.-smoothstep(.085,.51,l)));
-    }
-    front=mix(front,nearMean,aa);
+${resolveContours}
     vec3 light=front.rgb;
     vec3 halo=.42*broad;
-    ${ink?/* glsl */`
-      vec3 tight=texture2D(m1,uv).rgb;
-      vec3 middle=texture2D(m2,uv).rgb;
-      halo=tight*.17+middle*.14+broad*.18+lensLight(uv,broad);
-      if(fringe>.001){
-        // A two-color glint is attached to the lit side of an edge.
-        vec2 tx=inv*vec2(2.8,-1.7)*fringe;
-        vec2 offset=vec2(texture2D(image,uv+tx).r,texture2D(image,uv-tx).b);
-        light.rb=mix(light.rb,offset,.72*smoothstep(.11,.45,grad));
-      }
-    `:''}
+    ${ink?contactHalos:''}
     halo*=glare*(1.+.62*impact);
     light=impactLens(uv,light);
     float alpha=1.;
@@ -160,27 +188,7 @@ export const illustration=ink=>/* glsl */`
     float knee=clamp(.39*fwidth(level),.044,.44);
     float tone=(floor(level)+smoothstep(.5-knee,.5+knee,fract(level)))/max(2.,bands);
     float darkSide=smoothstep(-.046,.113,surround-l)*(1.-soft*.94);
-    ${ink?/* glsl */`
-      float edge=smoothstep(.09,.35,grad+.72*max(0.,surround-l))*darkSide;
-      float gleam=smoothstep(.08,.38,grad)*smoothstep(-.12,.07,l-surround);
-      float rim=smoothstep(.065,.24,slope.x-.67*slope.y)*(1.-darkSide);
-      if(rush>.001&&alphaMode<.5){
-        float velocity=rush*smoothstep(.22,.6,length(uv-.5));
-        rgb=mix(rgb,mix(accent,rgb,.36),gleam*velocity*.57);
-      }
-      rgb*=mix(value,tone,.51+.24*smoothstep(.27,.52,value))/value;
-      rgb=lacquer(uv,rgb,broad,value,edge,gleam,rim);
-      if(impact>.018&&alphaMode<.5){
-        float ink=streaks(uv)*min(1.,impact*1.72);
-        rgb=mix(rgb,mix(accent,vec3(1.),.66),ink);
-      }
-    `:/* glsl */`
-      rgb*=mix(value,tone,.89)/value;
-      rgb=mix(vec3(dot(rgb,vec3(.21,.72,.07))),rgb,1.22);
-      float edge=smoothstep(.113,.31,grad+.45*max(0.,surround-l));
-      float opacity=.81*edge*(.12+.88*darkSide);
-      rgb=mix(rgb,vec3(.048,.033,.097),min(.96,opacity*outline));
-    `}
+    ${ink?inkEdges:toonEdges}
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
     vec3 graded=mix(vec3(grey),rgb,sat);
     vec3 result=clamp((graded-.44)*grade+.44,0.,1.);

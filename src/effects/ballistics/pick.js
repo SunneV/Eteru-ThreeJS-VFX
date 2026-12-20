@@ -2,8 +2,9 @@
 // dedicated solid surface counts, never glow or fragments around it.
 import {surfacePoint,surfaceRadius,wallCenter,hasTarget} from './plan.js'
 
-function targetCoords(u,v,kind){
-  const square=kind==='glass'||kind==='frost'
+const squareTargets=new Set(['glass','frost'])
+function targetCoords(u,v,target){
+  const square=squareTargets.has(target)
   if((square?Math.max(Math.abs(u),Math.abs(v)):Math.hypot(u,v))>surfaceRadius)return
   return [u/2,v/2]
 }

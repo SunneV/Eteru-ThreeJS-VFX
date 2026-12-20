@@ -3,8 +3,10 @@ import {MathUtils} from 'three'
 const {sin,cos,min,max,exp,PI}=Math
 const TAU=2*PI
 const ease=MathUtils.smoothstep
-const ramp=(t,a,b)=>min(1,max(0,(t-a)/(b-a)))
-const gate=(t,a,b,c,d)=>ease(t,a,b)*(1-ease(t,c,d))
+const ramp=(time,start,end)=>min(1,max(0,(time-start)/(end-start)))
+const gate=(time,fadeInStart,fadeInEnd,fadeOutStart,fadeOutEnd)=>
+  ease(time,fadeInStart,fadeInEnd)*(1-ease(time,fadeOutStart,fadeOutEnd))
+
 export function animate(u,r,t,wx,wz,{firstHit=7.29,secondHit=7.85}={}){
   const k=r.variant,p=r.loop?(t/r.duration)%1:min(1,t/r.duration)
   const sec=p*r.duration,b=k===0?p*TAU*3:r.loop?p*TAU*(k===2?2:1):sec*1.76

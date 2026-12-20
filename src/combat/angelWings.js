@@ -78,16 +78,57 @@ const clampPhase=(t,a,b)=>sat((t-a)/Math.max(.00001,b-a))
 const arc=t=>Math.sin(Math.PI*t)
 const stretch={quick:.78,normal:.93,heavy:1.09,ultimate:1.27}
 
-export function createAngelWings(group,colors,compact){
-  const geo=vane(compact),material=plumage(colors)
+// Rest anchors, attachment weights and vane dimensions are independent of
+// the pose. Share them between the two wings and between takes of one LOD.
+function featherLayout(compact){
   const feathers=[]
   const counts=compact?[15,13,10]:[21,21,17,14]
+  const lengths=[1,.72,.44,.25],widths=[.158,.17,.159,.147]
   for(const [row,n] of counts.entries()){
+    const reach=lengths[row],edge=row*.071
+    const width=widths[row]*(compact?1.34:1),rank=row/(counts.length-1)
     for(let i=0;i<n;i++){
       const s=(i+row*.16)/(n-1+row*.32)
-      feathers.push({s,row,rank:row/(counts.length-1),seed:(i*.618034+row*.297)%1})
+      const seed=(i*.618034+row*.297)%1
+      const rootWeight=.13+.63*s
+      const boneX=.14+1.53*s,boneY=.06+1.09*Math.sin(s*1.45)+.11*s
+      const rootZ=-.12-.43*s-.055*row
+      const tipX=.65+3.06*Math.sin(s*1.48)-.25*Math.pow(s,5)
+      const tipY=-.55+1.39*s+.25*s*s+1.5*Math.pow(s,4)
+      feathers.push({
+        s,rank,seed,rootWeight,tipWeight:rootWeight+.24*reach*smooth(s),
+        rootX:boneX,rootY:boneY+edge,rootZ,
+        tipX:boneX+(tipX-boneX)*reach,
+        tipY:boneY+(tipY-boneY)*reach+edge+(row?.035:0),
+        tipZ:rootZ-(.13+.5*s)*reach-.095*seed,
+        lag:.09*s+.03*rank,flex:1.12-rank*.43,width:width*(1-.23*s)
+      })
     }
   }
+  return feathers
+}
+
+const layouts=[]
+
+// Callers of the positional API own the clock returned for each sample.
+export function createAngelWings(group,colors,compact){
+  const options={}
+  const rig=bindAngelWings(group,colors,compact,options)
+  function update(t,beat,back,power,wingSpan=1,style='falcon',wingPitch=29){
+    options.wingSpan=wingSpan
+    options.wingMotion=style
+    options.wingPitch=wingPitch
+    return {...rig.update(t,beat,back,power)}
+  }
+  return {roots:rig.roots,update}
+}
+
+// The combat rig reads the live strike controls, including edits made while paused.
+export function bindAngelWings(group,colors,compact,options){
+  const geo=vane(compact),material=plumage(colors)
+  const index=compact?1:0
+  const feathers=layouts[index]??=featherLayout(compact)
+  const tint=new T.Color()
   const roots=['left','right'].map((side,i)=>{
     const g=new T.Group()
     g.name='angel-wing-'+side
@@ -96,14 +137,49 @@ export function createAngelWings(group,colors,compact){
     mesh.name='angel-flight-feathers-'+side
     mesh.frustumCulled=false
     mesh.scale.x=i?-1:1
-    feathers.forEach(({s,rank,seed},j)=>mesh.setColorAt(j,new T.Color(s,rank,seed)))
+    feathers.forEach(({s,rank,seed},j)=>mesh.setColorAt(j,tint.setRGB(s,rank,seed)))
     g.add(mesh);group.add(g)
     return g
   })
   const rigs=roots.map(root=>wingSkeleton(root.children[0],root.name.slice(11)))
   const a=new T.Vector3(),b=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3()
   const normal=new T.Vector3(),matrix=new T.Matrix4(),rotation=new T.Quaternion(),inverse=new T.Matrix4()
-  function update(t,beat,back,power,wingSpan=1,style='falcon',wingPitch=29){
+  const clock={open:0,rise:0,hang:0,dive:0,land:0,fold:0,burst:0,fade:0,incidence:0}
+  let lastTime,lastScale,lastStyle
+
+  // Both sides use the same local feather shape. The two bone chains
+  // still deform each endpoint independently, including their phase lag.
+  function placeFeathers(t,scale,beatDown){
+    const {open,fade}=clock
+    for(let i=0;i<feathers.length;i++){
+      const f=feathers[i]
+      const {s,seed,lag,rootWeight,tipWeight}=f
+      const spread=smooth((open-lag)/.71)
+      const appear=smooth((open-lag)/.38)*fade
+      const wave=.07*Math.sin(7*t-s*3+seed*.5)*spread+.05*Math.sin(12*t-4*s)*beatDown
+      const tipY=f.tipY+wave*f.flex,tipZ=f.tipZ+.14*beatDown
+      const size=scale*appear,thick=Math.max(.0001,f.width*scale*appear)
+      for(let k=0;k<2;k++){
+        const rig=rigs[k]
+        a.set(f.rootX,f.rootY,f.rootZ)
+        b.set(f.tipX,tipY,tipZ)
+        rig.skin(a,rootWeight).multiplyScalar(size)
+        rig.skin(b,tipWeight).multiplyScalar(size)
+        y.subVectors(b,a)
+        const extent=y.length(),length=Math.max(.0002,extent)
+        y.divideScalar(extent||1)
+        rig.skin(normal.set(0,.12*seed,1),tipWeight,true)
+        x.crossVectors(y,normal).normalize()
+        z.crossVectors(x,y)
+        matrix.makeBasis(x.multiplyScalar(thick),y.multiplyScalar(length),z.multiplyScalar(length*.75)).setPosition(a)
+        roots[k].children[0].setMatrixAt(i,matrix)
+      }
+    }
+    for(let k=0;k<2;k++)roots[k].children[0].instanceMatrix.needsUpdate=true
+  }
+
+  function update(t,beat,back,power){
+    const {wingSpan=1,wingMotion:style='falcon',wingPitch=29}=options
     const flight=beat.angel
     const open=clampPhase(t,beat.start+(beat.ready-beat.start)*.62,flight.lift)
     const rise=clampPhase(t,flight.lift,flight.hover)
@@ -115,56 +191,31 @@ export function createAngelWings(group,colors,compact){
     const pulse=arc(smooth((open-.27)/.7))*.36+arc(rise)*.19+burst*.42
     material.uniforms.uFlash.value=pulse
     material.uniforms.uT.value=t
-    group.updateWorldMatrix(true,false)
-    inverse.copy(group.matrixWorld).invert()
+    // getWorldQuaternion refreshes the world matrix, which the inverse also uses.
     group.getWorldQuaternion(rotation).invert().multiply(back.quaternion)
+    inverse.copy(group.matrixWorld).invert()
     const incidence=wingPitch*Math.PI/180*smooth((open-.5)/.5)*(1-smooth(dive/.25))
-    const clock={open,rise,hang,dive,land,fold,burst,fade,incidence}
-    const beatDown=arc(smooth(rise/.57))
+    const beatDown=arc(smooth(rise/.57)),scale=stretch[power]*wingSpan
+    // A changed parent still moves the wing roots at a fixed time. Skinning
+    // depends only on the local pose, its scale and the chosen stroke.
+    const reuse=t===lastTime&&scale===lastScale&&style===lastStyle&&
+      clock.open===open&&clock.rise===rise&&clock.hang===hang&&
+      clock.dive===dive&&clock.land===land&&clock.incidence===incidence
+    clock.open=open;clock.rise=rise;clock.hang=hang
+    clock.dive=dive;clock.land=land;clock.fold=fold
+    clock.burst=burst;clock.fade=fade;clock.incidence=incidence
+    const visible=open>.001&&fade>.001
     for(let k=0;k<2;k++){
-      const root=roots[k],mesh=root.children[0]
+      const root=roots[k]
       root.position.copy(k?back.right:back.left).applyMatrix4(inverse)
       root.quaternion.copy(rotation)
-      root.visible=open>.001&&fade>.001
-      if(!root.visible)continue
-      const scale=stretch[power]*wingSpan
-      const rig=rigs[k],bend=rig.pose(clock,style,k)
+      root.visible=visible
+      if(!visible||reuse)continue
+      const bend=rigs[k].pose(clock,style,k)
       if(!k)material.uniforms.uBend.value=.32*bend+.11*burst
-      for(const [i,f] of feathers.entries()){
-        const {row,s,rank,seed}=f
-        const lag=.09*s+.03*rank
-        const spread=smooth((open-lag)/.71)
-        const appear=smooth((open-lag)/.38)*fade
-        const wave=.07*Math.sin(7*t-s*3+seed*.5)*spread+.05*Math.sin(12*t-4*s)*beatDown
-        // Layered coverts overlap the slotted primaries. Their outer tips
-        // follow a bowed fan and flex behind the stronger leading edge.
-        const boneX=.14+1.53*s
-        const boneY=.06+1.09*Math.sin(s*1.45)+.11*s
-        const reach=[1,.72,.44,.25][row]
-        const width=[.158,.17,.159,.147][row]*(compact?1.34:1)
-        const tipX=.65+3.06*Math.sin(s*1.48)-.25*Math.pow(s,5)
-        const tipY=-.55+1.39*s+.25*s*s+1.5*Math.pow(s,4)
-        const edge=row*.071
-        a.set(boneX,boneY+edge,-.12-.43*s-.055*row)
-        b.set(boneX+(tipX-boneX)*reach,
-          boneY+(tipY-boneY)*reach+edge+(row?.035:0)+wave*(1.12-rank*.43),
-          a.z-(.13+.5*s)*reach-.095*seed+.14*beatDown)
-        const rootWeight=.13+.63*s
-        const tipWeight=rootWeight+.24*reach*smooth(s)
-        rig.skin(a,rootWeight).multiplyScalar(scale*appear)
-        rig.skin(b,tipWeight).multiplyScalar(scale*appear)
-        y.subVectors(b,a)
-        const length=Math.max(.0002,y.length())
-        y.normalize()
-        rig.skin(normal.set(0,.12*seed,1),tipWeight,true)
-        x.crossVectors(y,normal).normalize()
-        z.crossVectors(x,y)
-        const thick=Math.max(.0001,width*(1-.23*s)*scale*appear)
-        matrix.makeBasis(x.multiplyScalar(thick),y.multiplyScalar(length),z.multiplyScalar(length*.75)).setPosition(a)
-        mesh.setMatrixAt(i,matrix)
-      }
-      mesh.instanceMatrix.needsUpdate=true
     }
+    if(visible&&!reuse)placeFeathers(t,scale,beatDown)
+    lastTime=t;lastScale=scale;lastStyle=style
     return clock
   }
   return {roots,update}

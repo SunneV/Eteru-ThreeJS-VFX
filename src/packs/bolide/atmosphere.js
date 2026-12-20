@@ -2,12 +2,13 @@
 // below the entry interface. Only the fireball moves into world space.
 export const skyPass=[
   `varying vec2 view;
+  uniform float showSky;
   void main(){
+    if(showSky<.5){gl_Position=vec4(0.,0.,2.,1.);return;}
     view=position.xy*vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.);
     gl_Position=vec4(position.xy,.99999,1.);
   }`,
   `varying vec2 view;
-  uniform float showSky;
   float stars(vec2 p,float freq,float density){
     vec2 g=p*freq,i=floor(g),r=fract(g);
     float n=hash(i),v=hash(i+.3);
@@ -16,7 +17,6 @@ export const skyPass=[
     return step(density,n)*(1.15+.93*sin(v*82.+clock*1.6))*exp(-size*size*.34)*(.14+.97*v);
   }
   void main(){
-    if(showSky<.5)discard;
     vec2 p=view;
     p=rot(.116+.082*smoothstep(.04,.31,phase))*p;
     p.x-=phase*.52-.065;

@@ -1,18 +1,14 @@
 // Draws editor states with the editor's own stage and capture path
 // (createStage -> configure -> beginCapture -> frame), as the exporter does.
 import '../../src/runtime.js'
-import {createStage,registerSceneProviders} from '../../src/engine/scene.js'
-import {createActor,actorSolver} from '../../src/actors/index.js'
-import {createStage as createStagePreset} from '../../src/stage/index.js'
+import {createStage} from '../../src/engine/scene.js'
+import {setupSceneProviders} from '../../src/sceneProviders.js'
 import {makePort} from '../../src/export/atlas.js'
 import {createProfiler} from './perfStage.js'
 import {renderShader} from './shader.js'
-
-import {createActionPreview} from '../../src/actors/preview.js'
-import {actionPlan,previewSettings} from '../../src/api/actions.js'
 import {combatSettings,createCombat} from '../../src/combat/runtime.js'
 
-registerSceneProviders({previewSettings,createActor,createStage:createStagePreset,actorSolver,createActionPreview,planActorBinding:actionPlan})
+setupSceneProviders()
 
 const canvas=document.querySelector('#view')
 let stage,batch,tile,ctx,size,profiler
@@ -58,6 +54,7 @@ window.__vfx={
     profiler?.dispose();profiler=null
     batch?.close();batch=null
     if(tile)tile.width=tile.height=1
+    tile=ctx=size=null
   },
   // The editor's own engine export (delivery.js bake), for comparisons.
   async appPort(settings,options){

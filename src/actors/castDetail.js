@@ -1,6 +1,6 @@
 import * as T from 'three'
+import {smooth} from './poseCurve.js'
 
-const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b)
 const tau=2*Math.PI
 
 // All rotations happen in the hilt's frame. Twist from the hand is preserved.
@@ -53,7 +53,7 @@ export function castDetail(socket,tracks){
   ring.renderOrder=8
   cloud.add(flecks,ring)
   const particle=new T.Object3D(),hue=new T.Color(),white=new T.Color(0xffffff)
-  return time=>{
+  function update(time){
     const cue=tracks.findLast(c=>time>=c.from&&time<c.start+.135)
     cloud.visible=!!cue
     if(!cue)return
@@ -82,4 +82,6 @@ export function castDetail(socket,tracks){
     ring.position.z=.035+release*.33
     ring.scale.setScalar(size*(.046+.16*u+.065*Math.sin(u*Math.PI)+.28*release))
   }
+  update.group=cloud
+  return update
 }

@@ -1,11 +1,17 @@
 // Shared deterministic builders, GLSL helpers, ribbon sweepers, and disposal
 // trackers used across src/blocks/*.js. Zero pack/API/UI imports.
+import {releaseResources} from '../core/dispose.js'
 import {BLOCK_BY_ID} from './catalog.js'
 
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export const lerp=(a,b,t)=>a+(b-a)*t
 export const smoothstep=(e0,e1,x)=>{const t=clamp((x-e0)/Math.max(1e-6,e1-e0),0,1);return t*t*(3-2*t)}
 export const DEG=Math.PI/180
+
+export function gaussianPulse(delta,width){
+  const x=delta/width
+  return Math.exp(-(x*x))
+}
 
 export function paletteUniforms(ctx){
   const T=ctx.T
@@ -31,31 +37,67 @@ export function timeState(t,ctx,params,playback='once'){
 }
 
 export function createTracker(ctx){
-  const geos=new Set(),mats=new Set(),objs=[]
+  const objects=new Set(),geometries=new Set(),materials=new Set()
+  function attach(object,name,order,parent){
+    object.name=name
+    object.renderOrder=order
+    object.frustumCulled=false
+    parent.add(object)
+    objects.add(object)
+    return object
+  }
   return {
     add(obj){
       if(!obj)return obj
       ctx.group.add(obj)
-      objs.push(obj)
+      objects.add(obj)
       return obj
     },
-    trackGeo(g){if(g)geos.add(g);return g},
-    trackMat(m){if(m)mats.add(m);return m},
+    trackGeo(geometry){geometries.add(geometry);return geometry},
+    trackMat(material){materials.add(material);return material},
     mesh(name,geo,mat,order=1,parent=ctx.group){
-      geos.add(geo);mats.add(mat)
-      const m=new ctx.T.Mesh(geo,mat)
-      m.name=name;m.renderOrder=order;m.frustumCulled=false
-      parent.add(m)
-      if(parent===ctx.group)objs.push(m)
-      return m
+      return attach(new ctx.T.Mesh(geo,mat),name,order,parent)
+    },
+    instances(name,geo,mat,count,order=1,parent=ctx.group){
+      // Three keeps the instance matrix on the mesh, outside the geometry.
+      const mesh=new ctx.T.InstancedMesh(geo,mat,count)
+      mesh.instanceMatrix.setUsage(ctx.T.DynamicDrawUsage)
+      return attach(mesh,name,order,parent)
     },
     dispose(){
-      for(const g of geos)g.dispose()
-      for(const m of mats)m.dispose()
-      for(const o of objs)o.removeFromParent()
-      geos.clear();mats.clear();objs.length=0
+      // Include objects mounted under an external parent. Keep the parent and
+      // unrelated siblings alive when the emitter releases the rest of the tree.
+      const roots=[]
+      for(const object of objects)if(!objects.has(object.parent))roots.push(object)
+      releaseResources(roots,geometries,materials)
+      for(const root of roots)root.removeFromParent()
+      objects.clear()
+      geometries.clear()
+      materials.clear()
     }
   }
+}
+
+// Each source owns one output buffer, as getLights retains it for this frame.
+// An unmounted block reports local coordinates, matching standalone previews.
+export function createLocalLight(ctx,color,distance,minHeight=-Infinity){
+  const point=new ctx.T.Vector3()
+  const light={color,position:[0,0,0],intensity:0,distance}
+  return (local,intensity,tint=color)=>{
+    point.copy(local)
+    if(ctx.group?.parent)ctx.group.localToWorld(point)
+    point.y=Math.max(minHeight,point.y)
+    point.toArray(light.position)
+    light.color=tint
+    light.intensity=intensity
+    ctx.emitLight(light)
+  }
+}
+
+export function toLocalVec(group,worldVec,out){
+  out.copy(worldVec)
+  if(group)group.worldToLocal(out)
+  return out
 }
 
 export function resolvePoint(ctx,refOrVec,tSample,fallback=null){

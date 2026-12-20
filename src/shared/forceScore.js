@@ -5,11 +5,11 @@ export function forceStage(){
   const C=[0,2.24,0],G=[0,.07,0],H=[0,4.6,0],L=[-2.85,2.1,0],R=[2.85,2.1,0],A=[-2.34,.08,0],B=[2.34,.08,0]
   const both=fn=>{fn(-1);fn(1)}
   const many=(n,fn)=>{for(let j=0;j<n;j++)fn(tau*j/n,j)}
-  const plus=(o,x,y,z=0)=>[o[0]+x,o[1]+y,o[2]+z]
-  const ring=(o,a,r,h=0)=>plus(o,cos(a)*r,h,sin(a)*r)
-  const face=(o,a,r,z=0)=>plus(o,cos(a)*r,sin(a)*r,z)
-  const mix=(p,q,u)=>p.map((x,j)=>x+(q[j]-x)*u)
-  const bend=(p,q,b)=>u=>plus(mix(p,q,u),...b.map(x=>4*u*(1-u)*x))
+  const plus=(origin,dx,dy,dz=0)=>[origin[0]+dx,origin[1]+dy,origin[2]+dz]
+  const ring=(origin,angle,radius,height=0)=>plus(origin,cos(angle)*radius,height,sin(angle)*radius)
+  const face=(origin,angle,radius,depth=0)=>plus(origin,cos(angle)*radius,sin(angle)*radius,depth)
+  const mix=(start,end,fraction)=>start.map((value,i)=>value+(end[i]-value)*fraction)
+  const bend=(start,end,offset)=>u=>plus(mix(start,end,u),...offset.map(x=>4*u*(1-u)*x))
   return {C,G,H,L,R,A,B,both,many,plus,ring,face,mix,bend,sin,cos,PI,tau}
 }
 

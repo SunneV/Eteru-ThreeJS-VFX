@@ -8,16 +8,16 @@ import {contactVolume,voxelNoise} from '../collections/spatial.js'
 // The pack remains responsible for the shape of the spell. This thin
 // secondary field sits in front of and behind it, sampling its event clock.
 // Nothing is integrated from dt, so an arbitrary seek replays the same take.
-const fields={
+const fields=new Map(Object.entries({
   // buoyancy, signed angular velocity, core radius, vertical span, scatter
-  vault:[.39,.4,2.4,4.6,.79],spirit:[.79,-.41,1.81,5.75,.71],biome:[.38,.86,2.64,4.4,.95],
+  vault:{flow:[.39,.4,2.4,4.6,.79],oneShot:true},spirit:[.79,-.41,1.81,5.75,.71],biome:[.38,.86,2.64,4.4,.95],
   frontier:[.41,-.49,2.61,2.4,1.3],celestia:[.72,.35,3.62,5.8,.77],mythos:[.52,.62,2.62,5.3,.77],
   gesture:[.36,-.65,2.45,3.85,1.04],grimoire:[.67,-.29,2.41,4.4,.7],curse:[-.23,-1.08,2.31,5.18,1.07],
   pyre:[1.49,.72,2.54,5.4,1.33],prism:[.69,.75,2.86,5.11,1.2],breath:[.48,.68,2.61,3.79,.92],
   tempest:[-.86,-.52,2.45,4.6,.72],psyche:[-.41,.86,2.46,4.13,1.2],umbra:[1.07,-.63,2.59,4.41,1],
   ritual:[.94,.83,2.61,6.1,.96],duel:[.83,-.56,2.62,4.1,.82],babylon:[-.52,.46,3.45,5.9,.95],
-  dust:[.18,.34,1.35,1.35,.61]
-}
+  dust:{flow:[.18,.34,1.35,1.35,.61],soil:true}
+}).map(([name,value])=>[name,Array.isArray(value)?{flow:value}:value]))
 const dice=lcg
 const prefix=/* glsl */`
   uniform vec3 lowTint,tint,hot;
@@ -96,8 +96,8 @@ const paint=prefix+/* glsl */`
     gl_FragColor=vec4(c*1.27,min(1.,alpha));
   }`
 export function transport(node,r){
-  const field=fields[r.kind],soil=r.kind==='dust'
-  if(r.kind==='vault'&&r.loop)return
+  const field=fields.get(r.kind),soil=!!field?.soil
+  if(field?.oneShot&&r.loop)return
   if(r.mod||!field||r.lod>1||r.quality==='eco'||soil&&!r.groundDust||r.shieldMode==='still')return
   const rand=dice(r.seed??r.id),ev=contacts(r)
   const impacts=ev.filter(h=>['blast','quake','splash'].includes(h.type)&&h.power>.3)
@@ -109,7 +109,7 @@ export function transport(node,r){
   const uniforms={
     seconds:u(0),phase:u(0),age:u(-1),strike:u(0),weight:u(0),swirl:u(r.turbulence??1),
     lowTint:c[0],tint:c[1],hot:c[2],thrust:u(new T.Vector2()),breeze:u(new T.Vector2()),
-    style:u(r.style==='natural'?.69:1),flow:u(new T.Vector4(...field)),soil:u(+soil)
+    style:u(r.style==='natural'?.69:1),flow:u(new T.Vector4(...field.flow)),soil:u(+soil)
   }
   const mesh=new T.Mesh(geo,fxMaterial({
     uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,
@@ -128,7 +128,7 @@ export function transport(node,r){
     if(hit)age=(phase-hit.at)*r.duration
     uniforms.age.value=hit?age:-1
     uniforms.strike.value=hit?hit.power*Math.exp(-age*4.3):0
-    uniforms.weight.value=hit?field[4]*hit.power:0
+    uniforms.weight.value=hit?field.flow[4]*hit.power:0
     uniforms.thrust.value.set(hit?.x??0,hit?.y??0)
     volume?.(phase,x,z)
   }

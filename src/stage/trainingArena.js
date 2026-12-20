@@ -1,20 +1,7 @@
 // Clean circular rune stone dueling dais with distance rings & perimeter boundary pylons.
 // Pure deterministic update(tSim, outcome, events), zero ShaderMaterial, full dispose().
 import * as T from 'three'
-
-function disposeGroupTree(root){
-  const resources=new Set()
-  root.traverse(obj=>{
-    if(obj.geometry)resources.add(obj.geometry)
-    if(!obj.material)return
-    for(const m of [].concat(obj.material)){
-      resources.add(m)
-      for(const field of Object.values(m))if(field?.isTexture)resources.add(field)
-    }
-  })
-  resources.forEach(r=>r.dispose())
-  root.removeFromParent()
-}
+import {disposeTree} from '../core/dispose.js'
 
 export function createTrainingArena(params={},opts={}){
   const radius=params.radius??6.4
@@ -113,6 +100,6 @@ export function createTrainingArena(params={},opts={}){
     group,
     preset:'training-arena',
     update,
-    dispose:()=>disposeGroupTree(group)
+    dispose:()=>disposeTree(group)
   }
 }

@@ -1,9 +1,9 @@
 import * as T from 'three'
+import {smooth} from './poseCurve.js'
 
 // Sample only the wind-up and release. A seek never connects the previous
 // frame to a new shot, and playback performs no extra pose solves.
 const hz=60,lead=24,tail=12,segments=12
-const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b)
 const forward=new T.Vector3(0,0,1)
 
 function bake(cue,sample){
@@ -75,7 +75,7 @@ export function castWake(root,cues,sample){
   pulse.name='Release arc'
   pulse.renderOrder=8
   group.add(pulse)
-  return time=>{
+  function update(time){
     const cue=traces.find(c=>time>=c.start-lead/hz&&time<c.start+tail/hz)
     group.visible=!!cue
     if(!cue)return
@@ -98,4 +98,6 @@ export function castWake(root,cues,sample){
     material.color.copy(hue).multiplyScalar(1.8)
     material.opacity=smooth(0,.1,u)*(1-smooth(.1,1,u))
   }
+  update.group=group
+  return update
 }

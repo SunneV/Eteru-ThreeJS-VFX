@@ -13,7 +13,7 @@ export function psycheScore(script,tools){
       return plus(o,r*cos(angle),r*sin(angle)*cos(radial),r*sin(angle)*sin(radial))
     }))
   }
-  const raise=(t,p,q,w=.41,life=52)=>rock(t,p,q.map((x,j)=>x-p[j]),w,life)
+  const raise=(start,origin,tip,width=.41,life=52)=>rock(start,origin,tip.map((value,i)=>value-origin[i]),width,life)
   const field={
     A:t=>{aura(t,C,1.87);many(12,a=>arc(t+4,ring(G,a,.94),ring(H,a,.53),.53*cos(a),0,.41*sin(a),.106,21,4))},
     B:t=>many(14,(a,j)=>{const p=ring(G,a,1.72+.43*random());rock(t+.48*j,p,[.41*cos(a),.86+1.79*random(),.43*sin(a)],.24+.27*random());dust(t+j*.51,p,[0,.4,0],.49,4)}),

@@ -26,7 +26,7 @@ export function frame(s,t){
   const gates=[]
   // Gate transforms are in local metres. The film and the orthographic
   // fallback both see the same register, including the side portals.
-  function add(x,y,z,rx,ry,angle=0,yaw=0){
+  function add(x,y,z,{rx,ry,angle=0,yaw=0}){
     gates.push({x,y:2.7+y,z,rx:rx*dist,ry:ry*dist,angle,yaw})
   }
   switch(f){
@@ -34,21 +34,21 @@ export function frame(s,t){
     const n=[1,3,2,4,1][a],gap=(.018+.95*step(H-.022,H+.098))*(1-.38*close)
     for(let i=0;i<n;i++){
       const tilt=A+(a===2?i*1.57:a===3?i*.76+θ:0),d=a===1?(i-1)*1.23:0
-      add(-d*sin(tilt),d*cos(tilt),-.25*i,a===4?4.8:a===2?3.13:3.34,(n===1?1.86:n===3?.67:.82)*gap,tilt,.13*sin(clock+i))
+      add(-d*sin(tilt),d*cos(tilt),-.25*i,{rx:a===4?4.8:a===2?3.13:3.34,ry:(n===1?1.86:n===3?.67:.82)*gap,angle:tilt,yaw:.13*sin(clock+i)})
     }
     break
   }
   case 1:{
     if(a===1){
-      for(const k of [-1,1])add(k*2*cos(θ*3)*(1-charge),k*1.54*sin(θ*3)*(1-charge),-.18,1.37+.53*charge,1.37+.53*charge,k*.54+θ*.19)
-    }else add(0,0,-.23,1.97,1.97,[-.29,.1,.35,.64,-.83][a]+.16*sin(θ),.22*sin(θ))
+      for(const k of [-1,1])add(k*2*cos(θ*3)*(1-charge),k*1.54*sin(θ*3)*(1-charge),-.18,{rx:1.37+.53*charge,ry:1.37+.53*charge,angle:k*.54+θ*.19})
+    }else add(0,0,-.23,{rx:1.97,ry:1.97,angle:[-.29,.1,.35,.64,-.83][a]+.16*sin(θ),yaw:.22*sin(θ)})
     break
   }
   case 2:{
     const n=[1,2,1,1,3][a]
     for(let i=0;i<n;i++){
       const phi=i*tau/n+θ,r=n>1?1.7*(1-step(L,H)*.65):0
-      add(r*cos(phi),r*.73*sin(phi),-.43*i,n>1?1.36:2.26,n>1?1.36:2.26,θ*.28+i,tau*.047*sin(θ+i))
+      add(r*cos(phi),r*.73*sin(phi),-.43*i,{rx:n>1?1.36:2.26,ry:n>1?1.36:2.26,angle:θ*.28+i,yaw:tau*.047*sin(θ+i)})
     }
     break
   }
@@ -58,29 +58,29 @@ export function frame(s,t){
       const b=angle+i*tau/n,r=f===3?1.39:1.04-.077*a
       const d=(1+.14*kick+.12*close)*(.57+.43*grow)
       const ellipse=f===3&&a===1?.56:1
-      add(cos(b)*3.35*d,sin(b)*1.93*d,sin(2*b)*.41+.25*cos(θ+i),r*ellipse,r*(f===3&&a!==1?1.32:1),b+θ*.39,-.83*cos(b))
+      add(cos(b)*3.35*d,sin(b)*1.93*d,sin(2*b)*.41+.25*cos(θ+i),{rx:r*ellipse,ry:r*(f===3&&a!==1?1.32:1),angle:b+θ*.39,yaw:-.83*cos(b)})
     }
     break
   }
   case 4:{
     const slant=[0,.18*cos(θ*4),PI/2,-.12,.36][a]
     const b=a===2?2.45:a===3?2.68:3.68
-    add(0,0,-.18,b,(1.2+.63*opening)*(1-.49*kick),slant,.12*sin(θ*2))
+    add(0,0,-.18,{rx:b,ry:(1.2+.63*opening)*(1-.49*kick),angle:slant,yaw:.12*sin(θ*2)})
     if(a===3)for(let i=0;i<5;i++){
       const b=tau*i/5+θ
-      add(3.43*cos(b),2.13*sin(b),.39*cos(2*b),.82,.38,.35*sin(b),-.37*cos(b))
+      add(3.43*cos(b),2.13*sin(b),.39*cos(2*b),{rx:.82,ry:.38,angle:.35*sin(b),yaw:-.37*cos(b)})
     }
     break
   }
   case 6:{
-    add(0,0,-.43,2.51,2.51,θ*.64+.37*a,.28*sin(θ))
+    add(0,0,-.43,{rx:2.51,ry:2.51,angle:θ*.64+.37*a,yaw:.28*sin(θ)})
     break
   }
   case 7:{
     const count=a===2?2:a===4?3:1
     for(let i=0;i<count;i++){
       const d=(i-.5*(count-1))*(1-(a===2?.94:.18)*charge)
-      add(2.94*d,a===4?abs(d)*1.18-.48:0,-.39*i,count>1?1.58:2.65,count>1?1.58:2.65,θ*(i%2?.69:-.71),.37*cos(i+θ))
+      add(2.94*d,a===4?abs(d)*1.18-.48:0,-.39*i,{rx:count>1?1.58:2.65,ry:count>1?1.58:2.65,angle:θ*(i%2?.69:-.71),yaw:.37*cos(i+θ)})
     }
     break
   }
@@ -94,7 +94,7 @@ export function paths(state,line,section){
   const {s,p,f,a,L,H,W,step,clock:t,age,wave,life,grow,charge,kick,hit,burst,turn,θ,A,wide,close,gates}=state
   if(life<=0)return
   const detail=s.lod<2,N=detail?13:7
-  const arc=(r,rx,rz,rot,w,opacity,color,start=0,span=tau,z=0,h=2.7)=>{
+  const arc=(r,rx,rz,{rotation:rot,width:w,opacity,color,start=0,span=tau,z=0,height:h=2.7})=>{
     if(section==='Threads')return
     const C=cos(rot),S=sin(rot)
     line(w,opacity,color,(u,v)=>{
@@ -106,18 +106,18 @@ export function paths(state,line,section){
   const strike=step(H,H+.12)*(1-step(W+.04,.927))
   for(let i=0;i<(detail?3:1);i++){
     const r=(.85+.22*i+1.14*charge+.24*kick)*wide
-    arc(r,0,r,0,.048+.02*i,.35+.32*charge,.32,t+i,tau*.86,0,.076+i*.014)
+    arc(r,0,r,{rotation:0,width:.048+.02*i,opacity:.35+.32*charge,color:.32,start:t+i,span:tau*.86,z:0,height:.076+i*.014})
   }
   if(wave>=0){
     for(let i=0;i<3;i++){
       const r=.21+sqrt(wave+.002)*(5.42-.41*i)
-      arc(r,0,r,0,.26-.075*i,exp(-wave*2.7),.81-i*.31,0,tau,0,.084+.039*i)
+      arc(r,0,r,{rotation:0,width:.26-.075*i,opacity:exp(-wave*2.7),color:.81-i*.31,start:0,span:tau,z:0,height:.084+.039*i})
     }
   }
   if(age>=0){
     const R=.14+4.9*(1-exp(-age*2.46))
-    arc(R,R,0,0,.25,exp(-3.23*age),.56,0,tau,.21)
-    arc(R*.86,R*.5,R*.7,A,.077,exp(-age*2.64),.89)
+    arc(R,R,0,{rotation:0,width:.25,opacity:exp(-3.23*age),color:.56,start:0,span:tau,z:.21})
+    arc(R*.86,R*.5,R*.7,{rotation:A,width:.077,opacity:exp(-age*2.64),color:.89})
   }
   if(f===0){
     for(let j=0;j<gates.length;j++){
@@ -174,7 +174,7 @@ export function paths(state,line,section){
         v[0]=3.7*u*sin(b)+.068*(j-2)*u;v[1]=4.77-3.7*u*cos(b);v[2]=.48+u*.09
       })
     }
-    for(let i=0;i<4;i++)arc(wide*(2.67+.1*i),1.96*wide,1.72,.54*i,.055,.69,.34,t*.78+i,PI*1.43)
+    for(let i=0;i<4;i++)arc(wide*(2.67+.1*i),1.96*wide,1.72,{rotation:.54*i,width:.055,opacity:.69,color:.34,start:t*.78+i,span:PI*1.43})
   }else if(f===3||f===5){
     const n=f===5?4:9
     for(let i=0;i<gates.length;i++){

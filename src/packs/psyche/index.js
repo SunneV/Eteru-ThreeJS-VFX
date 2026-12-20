@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {instancedFrom} from '../../core/geometry/index.js'
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
 import {psycheScore} from './score.js'
 import {psycheCatalog} from './catalog.js'
 import {frontier} from '../../shared/frontier.js'
@@ -14,7 +14,7 @@ export function psyche(group,r){
     rim:{value:new T.Color(r.colors[2])},mode:{value:['cinematic','natural','stylized','toon'].indexOf(r.style)}}
   const lod=Math.min(3,r.lod|0)
   function batch(g,n,vert,frag,solid){
-    const geometry=instancedFrom(g,n,{layer:[Float32Array.from({length:n},(_,i)=>i),1]})
+    const geometry=instancedFromOwned(g,n,{layer:[Float32Array.from({length:n},(_,i)=>i),1]})
     const base=`
       uniform vec3 tint,rim;
       uniform float p,mode;

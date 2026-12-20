@@ -1,24 +1,23 @@
-import {spiritTechniques} from '../../shared/spiritTechniques.js'
+import {techniqueRows} from '../../shared/spirit/techniques.js'
 
-export function curseCatalog(){
-  const palette={
-    flux:'Arcane 07011c a313ff 69fcff', red:'Blood 100110 f11838 ffad7c',
-    force:'Cosmos 000419 3954fb 05ffef', ion:'Lightning 0e002c 744af8 f7fbff',
-    noir:'Shadow 02031d 224a9b 8dfff1', acid:'Poison 091e26 72db26 c6ffb1',
-    amber:'Earth 100920 d85910 ffc935', shrine:'Light 170108 d6a749 fff49e',
-    ember:'Fire 160816 f13808 ffde76', scar:'Shadow 080014 8e1743 f481cd',
-    jade:'Arcane 011a26 00b184 a7ffef', edge:'Metal 050925 83a5dd fbf9ec'
-  }
-  const words={
-    sink:'gravity well', repel:'repulsion', lens:'lens',
-    split:'fission', spark:'plasma arc', cage:'cage',
-    boil:'boil', fault:'fault', null:'hollow core',
-    tooth:'jaws', cuff:'manacles', grid:'grid',
-    punch:'punch', nail:'nail', ink:'ink blot', sigil:'sigil',
-    sting:'sting', rift:'displacement', eclipse:'eclipse',
-    spine:'spine', veilwall:'wall', divide:'breakup'
-  }
-  const rows=`Weight of Absence|force 3.8 L 00glint 10sink 23lens 32null 48spark 59repel 69shards
+const palette={
+  flux:'Arcane 07011c a313ff 69fcff', red:'Blood 100110 f11838 ffad7c',
+  force:'Cosmos 000419 3954fb 05ffef', ion:'Lightning 0e002c 744af8 f7fbff',
+  noir:'Shadow 02031d 224a9b 8dfff1', acid:'Poison 091e26 72db26 c6ffb1',
+  amber:'Earth 100920 d85910 ffc935', shrine:'Light 170108 d6a749 fff49e',
+  ember:'Fire 160816 f13808 ffde76', scar:'Shadow 080014 8e1743 f481cd',
+  jade:'Arcane 011a26 00b184 a7ffef', edge:'Metal 050925 83a5dd fbf9ec'
+}
+const words={
+  sink:'gravity well', repel:'repulsion', lens:'lens',
+  split:'fission', spark:'plasma arc', cage:'cage',
+  boil:'boil', fault:'fault', null:'hollow core',
+  tooth:'jaws', cuff:'manacles', grid:'grid',
+  punch:'punch', nail:'nail', ink:'ink blot', sigil:'sigil',
+  sting:'sting', rift:'displacement', eclipse:'eclipse',
+  spine:'spine', veilwall:'wall', divide:'breakup'
+}
+const rows=`Weight of Absence|force 3.8 L 00glint 10sink 23lens 32null 48spark 59repel 69shards
 Broken Poles|flux 3.25 L 00split 17cuff 28spark 37drain 49punch 61divide
 Floating Cobblestones|amber 3.71 M 00quake 09lift 22shards 33sink 45press 56fault 65plume
 Pressure Fold|jade 2.8 M 00wave 14lens-22 26rift 38line 52repel 68gust
@@ -118,5 +117,10 @@ Leaden Sanctuary|edge 5.64 L 00bars 10veilwall 22cage 31nail 40press 51shards 61
 Garden of Final Sleep|jade 6.04 L 00mist 10pool 21lotus 31spine 41eye 51rift 61eclipse 70swarm
 Womb of Shifting Earth|amber 5.55 L 00fault 11quake 22tooth 32boil 40lift 50spires 60divide 69plume
 Beyond Zero|noir 6.45 L 00glint 08split 17rift 26hour 36sink 43null 52invert 61repel 70sky`
-  return spiritTechniques(rows,palette,words,'curse','cursed-seals',3501,'Cursed Seals')
+const descriptor={
+  palette,words,kind:'curse',category:'cursed-seals',firstId:3501,inspiration:'Cursed Seals'
+}
+
+export function curseCatalog(){
+  return techniqueRows(rows,descriptor)
 }

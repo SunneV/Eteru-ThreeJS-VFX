@@ -8,8 +8,9 @@ export const collarVertex=`
     float release=(phase-a2.x)*duration;
     float gain=smoothstep(-1.16,-.04,release)*(1.-smoothstep(.0,.48,release));
     float onset=smoothstep(a1.z,a1.z+.125,phase);
-    float off=1.-smoothstep(a1.w+.014,a1.w+.15,phase);
-    if(type==0.&&a2.y>.5)off=1.-smoothstep(a1.w,a1.w+.073,phase);
+    float off=type==0.&&a2.y>.5
+      ?1.-smoothstep(a1.w,a1.w+.073,phase)
+      :1.-smoothstep(a1.w+.014,a1.w+.15,phase);
     float fade=onset*off;
     if(fade<.0001){gl_Position=vec4(-2.,-2.,0.,1.);return;}
     vec3 X=vec3(cos(tilt),0.,-sin(tilt)),Y=vec3(0.,1.,0.);
@@ -17,7 +18,7 @@ export const collarVertex=`
       vec3 n=normalize(vec3(cos(tilt),sin(tilt),.31));
       X=rightOf(n);Y=normalize(cross(n,X));
     }
-    if(type==3.){X=vec3(1.,0.,0.);Y=vec3(0.,0.,-1.);}
+    else if(type==3.){X=vec3(1.,0.,0.);Y=vec3(0.,0.,-1.);}
     vec3 Z=cross(X,Y);
     float angle=uv.x*TAU;
     float z=uv.y;
@@ -121,10 +122,13 @@ export const guardFragment=`
       float front=d-dt*5.7*blastReach;
       float force=exp(-dt*2.23)*hit.w;
       float scar=exp(-d*1.95)*hit.w*smoothstep(.0,.29,dt);
-      float az=atan(off.y,off.x+.0001);
-      float vein=abs(fract(az*1.91+.084*cos(12.*d+az*5.)+.08*sin(4.*d+az*17.))-.5);
-      float crack=peak(vein*d,54.)*(1.-smoothstep(.76,2.4,d));
-      split+=crack*hit.w*smoothstep(0.,.11,dt)*(1.-smoothstep(.74,1.82,dt));
+      // Both envelopes are exactly zero beyond their outer thresholds.
+      if(d<2.4&&dt<1.82){
+        float az=atan(off.y,off.x+.0001);
+        float vein=abs(fract(az*1.91+.084*cos(12.*d+az*5.)+.08*sin(4.*d+az*17.))-.5);
+        float crack=peak(vein*d,54.)*(1.-smoothstep(.76,2.4,d));
+        split+=crack*hit.w*smoothstep(0.,.11,dt)*(1.-smoothstep(.74,1.82,dt));
+      }
       charred+=scar;
       pressure+=force*peak(front,4.);
       ripple+=force*(peak(front,15.)+.38*peak(front+.29,10.));

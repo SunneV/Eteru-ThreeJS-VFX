@@ -126,6 +126,14 @@ A light pack (`definePack`) may add `search` and `categories`; a runtime pack (`
 
 New modular VFX features belong in `defineBlock(...)` (`src/core/blocks.js`) with light metadata in `src/blocks/catalog.js` and WebGL builders using `fxMaterial(...)` in `src/blocks/*.js`. See [docs/BLOCKS.md](BLOCKS.md) for all 34 built-in blocks and procedural generator hooks in `scripts/generate/`.
 
+### Resource ownership
+
+`instantiateBlock` keeps the public root stable as the camera moves. Automatic `setDistance` changes retain at most one previous LOD. Explicit `setLOD` releases that spare instance immediately. A block can therefore have two live instances. Store mutable buffers on the instance and keep shared textures alive until their last owner releases them. Use the block's `dispose` callback for resources outside its render tree. The wrapper disposes attached children and releases its parked instance.
+
+`fxMaterial` copies the uniform dictionary and retains the individual value cells. Share a cell only when both passes must see the same updates. Use `bindDrawUniforms` before the first compile for dimensions that belong to a draw call. Declare the names in GLSL. The source cache tracks up to 1,536 shader pairs and gives recompiled entries fresh keys. The lifetime of a material belongs to its owner independently of this cache.
+
+The editor and headless renderer both call `setupSceneProviders` from `src/sceneProviders.js`. Register actor, action and stage providers there to keep preview and export in sync.
+
 ### Determinism Rules
 
 Every renderer must support arbitrary timeline scrubbing (seeking backward and forward) and WebGL / headless disposal:
@@ -141,6 +149,12 @@ Every renderer must support arbitrary timeline scrubbing (seeking backward and f
   ```sh
   npm test
   ```
+- Set `VFX_BROWSER_TESTS=1` to include the WebGL, Live and Canvas2D checks. Use a private workspace for each concurrent suite. For example in PowerShell, run the following from the package directory.
+  ```powershell
+  $env:VFX_WORKSPACE = Join-Path $env:TEMP ("eteru-tests-" + [guid]::NewGuid())
+  $env:VFX_BROWSER_TESTS = '1'
+  node --test --test-concurrency=2 tests/*.test.mjs
+  ```
 - Prove that every existing preset still produces the same geometry, transforms, materials and uniforms. `golden:check` builds all presets in four looks at LOD 0 and 2, samples five times, and seeks backwards to check determinism (about 30 s on 12 cores). A failure lists the presets. `--explain <id>` prints the differing objects and fields against the commit that recorded the goldens (or `--ref <git-ref>`):
   ```sh
   npm run golden:check
@@ -153,6 +167,7 @@ Every renderer must support arbitrary timeline scrubbing (seeking backward and f
   node scripts/pixels.mjs --baseline <after-dir> --sample <before-dir>
   node scripts/pixels.mjs --compare <before-dir> <after-dir>
   ```
+  Add `--exact` to the comparison for a strict RGBA check. This mode requires equal sample sets, the same browser, renderer and view, no reported page errors and identical channel values. The default retains the original RGB thresholds. Inspect `changedPixels`, `changedChannels`, `maxAlpha` and `exactMatch` in `compare.json` in either mode. A contact sheet highlights differences in any channel.
 - `node scripts/ratchet.mjs` checks the ratchet in `ratchet.json` (central `kind` checks, preset-ID literals, inline images, copies of GLSL helpers, record keys outside the declared schema, layer violations). These numbers may only go down; after removing cases run it with `--lower`.
 - `node scripts/ids.mjs` checks the catalog against `ids.lock.json`.
 - `node scripts/measure.mjs --label <name> --out <dir>` records catalog import time, test and build times, bundle sizes, GPU program counts and browser start-up and open-preset times, and compares them with `measure-baseline.json` in the same folder.

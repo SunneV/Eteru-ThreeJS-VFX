@@ -7,7 +7,21 @@ import {effectTime} from './clock.js'
 import '../kinds.js'
 import {fallbackRuntime,runtimeOf,sharedLayers} from '../core/registry.js'
 import {applyPlayEnvelope} from '../core/material.js'
+import {disposeTree} from '../core/dispose.js'
 import * as T from 'three'
+
+export {disposeTree}
+
+// A layer can own extra controllers. Release its siblings even when a
+// custom cleanup hook fails, then report the first failure to the caller.
+function disposeAll(items){
+  let failure
+  for(const item of items){
+    try{item.dispose?.()}
+    catch(error){failure??=error}
+  }
+  if(failure)throw failure
+}
 
 export function windAt(state,t) {
   const clock=runtimeOf(state.kind).windClock
@@ -16,22 +30,6 @@ export function windAt(state,t) {
   const force=state.wind*(1+pulse)
   const angle=(state.direction+state.gusts*10*Math.sin(t*1.34))*Math.PI/180
   return [force*Math.sin(angle),-force*Math.cos(angle)]
-}
-
-export function disposeTree(root){
-  const resources=new Set()
-  root.traverse(obj=>{
-    if(obj.geometry) resources.add(obj.geometry)
-    if(obj.isInstancedMesh) resources.add(obj)
-    if(!obj.material)return
-    for(const m of [].concat(obj.material)){
-      resources.add(m)
-      for(const field of Object.values(m)) if(field?.isTexture)resources.add(field)
-      for(const u of Object.values(m.uniforms||{})) if(u?.value?.isTexture)resources.add(u.value)
-    }
-  })
-  resources.forEach(o=>o.dispose())
-  root.removeFromParent()
 }
 
 // One clock shared by the preview, capture tools and exported module.
@@ -110,8 +108,11 @@ function createEmitter(config){
   }
   update(0)
   function dispose(){
-    for(const tick of ticks)tick.dispose?.()
-    disposeTree(group)
+    try{disposeAll(ticks)}
+    finally{
+      ticks.length=0
+      disposeTree(group)
+    }
   }
   return {group,update,setTransform,get duration(){return cycle/(config.energy*tempo)},repeat,dispose}
 }
@@ -131,8 +132,9 @@ export function createVFX(config){
   group.name=config.short
   let level=-1,active,scale=config.scale,height=config.height,rate=config.rate,seconds=0,wind,girth=config.girth??1,stretch=config.stretch??1
   const cache=new Map()
-  let timing=config
+  let timing=config,disposed=false,duration,repeat
   function setLOD(n){
+    if(disposed)return
     n=Math.max(0,Math.min(3,Number(n)||0))|0
     if(n===level)return
     const budget=[1,.72,.44,.22][n]
@@ -151,16 +153,41 @@ export function createVFX(config){
     level=n
   }
   function update(s,w,clock=config){
+    if(disposed)return
     seconds=sourceSeconds(config,s,rate);wind=w;timing=clock
     active.update(seconds,w,timing)
   }
-  function setTransform(a,b,c,d=girth,e=stretch){scale=a;height=b;rate=c;girth=d;stretch=e;active.setTransform(a,b,c,d,e)}
-  function setDistance(d){setLOD(lodForDistance(d,level))}
+  function setTransform(nextScale,nextHeight,nextRate,nextGirth=girth,nextStretch=stretch){
+    if(disposed)return
+    scale=nextScale
+    height=nextHeight
+    rate=nextRate
+    girth=nextGirth
+    stretch=nextStretch
+    active.setTransform(scale,height,rate,girth,stretch)
+  }
+  function setDistance(d){if(!disposed)setLOD(lodForDistance(d,level))}
   setLOD(config.lod)
   function estimateBytes(){
     let total=0
     for(const emitter of cache.values())total+=footprint(emitter.group)
     return total
   }
-  return {group,update,setTransform,setLOD,setDistance,estimateBytes,get lod(){return level},get duration(){return active.duration},get repeat(){return active.repeat},dispose(){for(const fx of cache.values())fx.dispose();cache.clear();group.removeFromParent()}}
+  function dispose(){
+    if(disposed)return
+    // Callers can keep a closed handle for metadata. Drop the render tree
+    // and clock references before dispatching any user-defined callbacks.
+    duration=active.duration;repeat=active.repeat
+    disposed=true
+    active=timing=wind=config=null
+    try{disposeAll(cache.values())}
+    finally{
+      cache.clear()
+      group.removeFromParent()
+    }
+  }
+  return {group,update,setTransform,setLOD,setDistance,estimateBytes,dispose,
+    get lod(){return level},
+    get duration(){return disposed?duration:active.duration},
+    get repeat(){return disposed?repeat:active.repeat}}
 }

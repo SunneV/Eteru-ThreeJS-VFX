@@ -1,4 +1,4 @@
-import {sat,hash21_a} from '../../core/glsl/index.js'
+import {sat,sq,hash21_a,noise2} from '../../core/glsl/index.js'
 
 export const shared=`
 uniform vec3 ink,amber,white;
@@ -9,12 +9,9 @@ uniform vec3 curve;
 const float PI=3.14159265359,TAU=6.28318530718;
 vec2 unit(float a){return vec2(cos(a),sin(a));}
 ${sat}
-float sq(float a){return a*a;}
+${sq}
 ${hash21_a}
-float noise2(vec2 a){
-  vec2 i=floor(a),f=fract(a); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-}
+${noise2}
 float mist(vec2 q){
   float n=.5*noise2(q); q=mat2(1.71,-1.27,1.27,1.71)*q+3.1;
   n+=.25*noise2(q);q=mat2(1.1,-1.81,1.81,1.1)*q+6.3;

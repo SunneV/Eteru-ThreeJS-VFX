@@ -145,10 +145,9 @@ function skips(root,uniforms,route,seed){
       const z=(a[1]-16+(b[1]-a[1])*(q-j))*span.y/32
       const y=height*Math.sin(Math.PI*u)*(.75+.4*rng())
       const n=pos.length/3
-      for(const side of [-1,1]){
-        pos.push(x,y+.01,z)
-        attributes.push(side,q/(route.length-1),k)
-      }
+      const phase=q/(route.length-1)
+      pos.push(x,y+.01,z,x,y+.01,z)
+      attributes.push(-1,phase,k,1,phase,k)
       if(i)index.push(n-2,n-1,n,n,n-1,n+1)
     }
   }
@@ -216,7 +215,7 @@ function droplets(root,uniforms,seed,compact){
   },9)
 }
 
-function discharge(group,map,colors,seed,compact,event,plan){
+function discharge(group,map,colors,{seed,compact,event,origin}){
   const root=new T.Group(),solo=!event
   root.name=solo?'Charged puddle':'Ground current '+event.id
   const uniforms={
@@ -226,7 +225,6 @@ function discharge(group,map,colors,seed,compact,event,plan){
   group.add(root)
   if(solo)root.position.set(-3.18,.025,-.09)
   else{
-    const origin=plan.beats[event.beat].stance
     root.position.set(event.end.x,.03,event.end.z)
     root.rotation.y=Math.atan2(event.end.z-origin[2],origin[0]-event.end.x)
   }
@@ -248,7 +246,7 @@ function discharge(group,map,colors,seed,compact,event,plan){
 export function conductionSolo(group,r){
   const compact=r.lod>=2,layout=r.wetPath??'island'
   const map=layout==='dry'?null:conductionMap(layout,r.seed,compact)
-  const step=discharge(group,map,r.colors.map(c=>new T.Color(c)),r.seed,compact)
+  const step=discharge(group,map,r.colors.map(c=>new T.Color(c)),{seed:r.seed,compact})
   return t=>{
     const clock=(t/r.duration)%1
     step((clock-.34)*r.duration,clock)
@@ -261,7 +259,9 @@ export function conductionCombat(group,plan,cast,colors){
   const hits=plan.events.filter(e=>e.damage>0&&e.defense==='hit'&&!e.groupWard)
   if(!hits.length)return ()=>{}
   const map=conductionMap(wetPath,seed,compact)
-  const steps=hits.map(e=>discharge(group,map,colors,e.seed,compact,e,plan))
+  const steps=hits.map(event=>discharge(group,map,colors,{
+    seed:event.seed,compact,event,origin:plan.beats[event.beat].stance
+  }))
   return t=>{
     for(let i=0;i<hits.length;i++)steps[i](t-hits[i].contact,t)
   }

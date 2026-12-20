@@ -1,6 +1,7 @@
 import * as T from 'three'
+import {uploadPrefix} from './uploads.js'
 import {fxMaterial} from '../core/material.js'
-import {instancedFrom} from '../core/geometry/index.js'
+import {instancedFromOwned} from '../core/geometry/index.js'
 import {stone,plasma} from '../packs/bolide/rock.js'
 import {sat,smooth,stream} from './plan.js'
 import {volume} from './volume.js'
@@ -47,8 +48,8 @@ function mantle(root,colors,count,compact){
     for(let i=0;i<(slot?2:4);i++)forms.push(slot,i)
     for(let i=0;i<(slot?3:14);i++)forms.push(slot,8+i)
   }
-  const rock=new T.Mesh(instancedFrom(new T.IcosahedronGeometry(1,compact?7:14),count,{body:[slots,1]}),shader(stone,false))
-  const flare=new T.Mesh(instancedFrom(new T.PlaneGeometry(1,1,compact?24:40,compact?6:12),forms.length/2,{form:[forms,2]}),shader(plasma,true))
+  const rock=new T.Mesh(instancedFromOwned(new T.IcosahedronGeometry(1,compact?7:14),count,{body:[slots,1]}),shader(stone,false))
+  const flare=new T.Mesh(instancedFromOwned(new T.PlaneGeometry(1,1,compact?24:40,compact?6:12),forms.length/2,{form:[forms,2]}),shader(plasma,true))
   rock.frustumCulled=flare.frustumCulled=false
   rock.name='Meteor mantle'
   flare.name='Ablation filaments'
@@ -85,6 +86,13 @@ function wake(root,colors){
         vec3 p=exitPoint-ray*span+delta*.5;
         vec3 depthPos=p,acc=vec3(0.);
         float alpha=0.;
+        // The two noise terms add at most 3*(.058+.026)=.252.
+        // Width, offset and the .085 edge then fit inside
+        // .827-.19*h+.11*min(4.*h,1.) <= .8895 for 0 <= h <= 1.
+        // Test a slightly wider cylinder before the first sample.
+        float along=clamp(-dot(p.xy,ray.xy)/max(dot(ray.xy,ray.xy),1.e-10),0.,span);
+        vec2 closest=p.xy+ray.xy*along;
+        if(dot(closest,closest)>.81)discard;
         for(int i=0;i<steps;i++){
           float h=.5+.5*p.z;
           vec3 q=p*vec3(6.,6.,14.)-vec3(0.,0.,stamp*12.);
@@ -316,6 +324,6 @@ export function createMeteor(group,plan,cast,colors,emit){
       debris.setMatrixAt(debris.count++,chip.matrix)
     }
     debris.visible=debris.count>0
-    if(debris.visible)debris.instanceMatrix.needsUpdate=true
+    uploadPrefix(debris.instanceMatrix,debris.count)
   }
 }

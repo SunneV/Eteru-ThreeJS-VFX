@@ -1,3 +1,4 @@
+import {noiseGrid1d as glslNoiseGrid1d} from '../../core/glsl/index.js'
 export const chargeVertex=`
   attribute vec4 first,last;
   varying vec4 power;
@@ -169,12 +170,7 @@ export const cloudVertex=`
 export const cloudFragment=`
   varying vec2 uv0;
   varying vec4 drift;
-  float noise(vec2 p){
-    vec2 i=floor(p),f=fract(p);
-    f=f*f*(3.-2.*f);
-    float z=i.x+73.*i.y;
-    return mix(mix(hash(z),hash(z+1.),f.x),mix(hash(z+73.),hash(z+74.),f.x),f.y);
-  }
+  ${glslNoiseGrid1d}
   void main(){
     vec2 p=uv0;
     vec2 q=p*vec2(3.77,2.1)+drift.xy*14.-vec2(.37*t,.18*t);

@@ -14,6 +14,11 @@ import {painters as air} from './air.js'
 import {painters as impacts} from './impacts.js'
 
 export const painters={flight,fields,air,impacts}
+const groundPaints=new Set(['meadow','wake','bank','lens','dunes','venom'])
+const widePaints=new Set([
+  'mountain','sword','slag','quills','rime','squall','march','cascade','nails',
+  'sovereign','fetters','festival','avalanche','breaker','tremor','wake','deflect'
+])
 
 export function render(group,r){
   const study=atlas[r.variant??0]
@@ -25,7 +30,7 @@ export function render(group,r){
   const frame=brush(group,r,r.mini??shapes[r.variant??0])
   const field=!r.mini&&study.family==='fields'?installFields(group,r,study):null
   const stars=study.paint==='crucible'&&!r.mini?stardust(group,r,frame.rand):null
-  const steer=!r.mini&&['wake','deflect'].includes(study.paint)?pointerTrack(group,frame,study.paint==='wake'):null
+  const steer=!r.mini&&(study.paint==='wake'||study.paint==='deflect')?pointerTrack(group,frame,study.paint==='wake'):null
   const layer=r.mini?isolate(frame,r.mini):frame
   return (seconds,wx=0,wz=0)=>{
     const t=Math.max(0,Math.min(1,seconds/(r.duration||3)))
@@ -43,11 +48,11 @@ export function render(group,r){
 function frame(s,t){
   const {type,family,paint}=atlas[s.variant??0]
   if(paint==='crucible'&&!s.mini)return starCamera(s,t)
-  const ground=['meadow','wake','bank','lens','dunes','venom'].includes(paint)||type==='ground-mark'||type==='seal'||type==='growth'
+  const ground=groundPaints.has(paint)||type==='ground-mark'||type==='seal'||type==='growth'
   const elevation=paint==='furrows'?.39:paint==='roses'?.58:ground?.65:type==='slash'||type==='trail'?.45:family==='flight'?.24:family==='impacts'?.36:.29
   const yaw=(paint==='furrows'?-.75:.21)+(s.viewMode==='normal'?0:.26*Math.sin(t*(paint==='roses'?2*Math.PI:5))*(s.travel??1))
   const y=paint==='festival'?2.17:paint==='breaker'||paint==='tremor'?1.02:paint==='roses'?1.57:paint==='furrows'?1.04:ground?.78:1.55
-  const wide=['mountain','sword','slag','quills','rime','squall','march','cascade','nails','sovereign','fetters','festival','avalanche','breaker','tremor','wake','deflect'].includes(paint)
+  const wide=widePaints.has(paint)
   const d=(paint==='roses'?6.45:paint==='furrows'?8.1:wide?9.25:type==='projectile'?6.2:family==='impacts'?7.75:family==='flight'?6.6:6.96)*Math.max(1,s.girth??1,s.stretch??1)
   const radius=d*Math.cos(elevation)
   const x=paint==='furrows'?-.75*(1-t)**2:0

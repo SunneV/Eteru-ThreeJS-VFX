@@ -21,18 +21,21 @@ function streamers(draw,s,section){
   // One indexed strip per curve. Reuse the buffers and upload only the
   // written spans. The view-space normal keeps edge-on blades readable.
   const steps=[68,51,37,24][s.lod]||48,N=61*(steps+1)*2
-  const g=new T.BufferGeometry(),indices=[]
+  const g=new T.BufferGeometry(),index=new T.Uint16BufferAttribute(6*61*steps,1)
   function attr(name,n){
     const a=new T.BufferAttribute(new Float32Array(N*n),n).setUsage(T.DynamicDrawUsage)
     g.setAttribute(name,a)
     return a
   }
   const pos=attr('position',3),vector=attr('slope',3),shape=attr('strip',4)
+  const attributes=[pos,shape,vector]
+  let at=0
   for(let i=0;i<61;i++)for(let j=0;j<steps;j++){
-    const k=2*(i*(steps+1)+j)
-    indices.push(k,k+1,k+3,k+3,k+2,k)
+    const k=2*(i*(steps+1)+j),ids=index.array
+    ids[at++]=k;ids[at++]=k+1;ids[at++]=k+3
+    ids[at++]=k+3;ids[at++]=k+2;ids[at++]=k
   }
-  g.setIndex(indices)
+  g.setIndex(index)
   draw(section||'Caustics and cutting edges',g,`
     attribute vec3 slope;
     attribute vec4 strip;
@@ -85,7 +88,7 @@ function streamers(draw,s,section){
     count=0;paths(state,line,section)
     g.setDrawRange(0,count*steps*6)
     if(!count)return
-    for(const a of [pos,shape,vector]){
+    for(const a of attributes){
       a.clearUpdateRanges()
       a.addUpdateRange(0,count*(steps+1)*2*a.itemSize)
       a.needsUpdate=true
@@ -104,7 +107,7 @@ export function fracture(group,r){
     const m=fxMaterial({uniforms,side:T.DoubleSide,transparent:true,forceSinglePass:true,
       depthWrite:solid,blending:solid?T.NormalBlending:T.AdditiveBlending,
       chunks:['sat','hash21_a','rot'],
-      fragmentChunks:[`float cloud(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}`],
+      fragmentChunks:['cloud2d'],
       vertex:shader+v,fragment:shader+f.replace('FINAL','')})
     const mesh=new T.Mesh(g,m)
     mesh.name='Fracture / '+label;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
@@ -114,11 +117,16 @@ export function fracture(group,r){
   const mouths=aperture(draw),silk=streamers(draw,r,split?'Threads':null)
   const rings=split?streamers(draw,r,'Rings'):null
   ejecta(draw,r)
+  const channels=['clock','age','wave','charge','grow','hit','burst','life']
+  let state,lastTime
   return (t,wx=0,wz=0)=>{
-    const state=frame(r,t)
+    if(!state||lastTime!==t){
+      state=frame(r,t)
+      lastTime=t
+      uniforms.phase.value=state.p
+      for(const key of channels)uniforms[key].value=state[key]
+      mouths(state);silk(state);rings?.(state)
+    }
     uniforms.breeze.value.set(wx*state.windGain,wz*state.windGain)
-    uniforms.phase.value=state.p
-    for(const key of ['clock','age','wave','charge','grow','hit','burst','life'])uniforms[key].value=state[key]
-    mouths(state);silk(state);rings?.(state)
   }
 }

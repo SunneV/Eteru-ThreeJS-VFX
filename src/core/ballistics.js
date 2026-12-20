@@ -6,9 +6,18 @@ export const clamp=(a,b,c)=>min(c,max(b,a))
 export const wallCenter=[2.19,2.61,-.12]
 export const surfaceRadius=2.36
 
-export function surfacePoint(u,v,type){
-  const z=['honeycomb','sigil','lattice'].includes(type)?.325*(1-(u*u+v*v)/surfaceRadius**2):0
-  return [wallCenter[0]+.8*u-.6*z,wallCenter[1]+v,wallCenter[2]+.6*u+.8*z]
+const curvedTargets=new Set(['honeycomb','sigil','lattice'])
+const squareTargets=new Set(['glass','frost'])
+const guidedPatterns=new Set(['barrage','pincer','cascade','serpent','bow','sweep'])
+
+// Callers retaining successive samples receive independent arrays by default.
+// The canvas projector can provide scratch storage for a single point.
+export function surfacePoint(u,v,type,out=[]){
+  const z=curvedTargets.has(type)?.325*(1-(u*u+v*v)/surfaceRadius**2):0
+  out[0]=wallCenter[0]+.8*u-.6*z
+  out[1]=wallCenter[1]+v
+  out[2]=wallCenter[2]+.6*u+.8*z
+  return out
 }
 export function entropy(seed,index,lane){
   let x=(seed^Math.imul(index+1,0x45d9f3b)^Math.imul(lane+13,0x27d4eb2d))|0
@@ -44,13 +53,13 @@ export function hitUV(s,i,n,rand){
     default:
       if(n>1){u+=cos(a)*spread*.73;v+=sin(a)*spread*.73}
   }
-  if(['glass','frost'].includes(s.target))return [clamp(u,-2.14,2.14),clamp(v,-2.14,2.14)]
+  if(squareTargets.has(s.target))return [clamp(u,-2.14,2.14),clamp(v,-2.14,2.14)]
   const k=2.14/max(2.14,Math.hypot(u,v))
   return [u*k,v*k]
 }
 const bladeVariants=new Set([12,20,29])
 export const hasTarget=r=>Boolean(r.target&&r.target!=='none')
-export const guided=r=>hasTarget(r)||r.aim&&r.aim!=='formation'||r.count>10||['barrage','pincer','cascade','serpent','bow','sweep'].includes(r.pattern)
+export const guided=r=>hasTarget(r)||r.aim&&r.aim!=='formation'||r.count>10||guidedPatterns.has(r.pattern)
 export const blades=r=>bladeVariants.has(r.variant)&&(!r.arrow||r.arrow==='native')
 
 export function localLoss(paths,s,t,x,y,priorOnly=false){
@@ -107,21 +116,25 @@ export function planPaths(s){
   }
   return paths
 }
-export function positionAt(path,u,wx=0,wz=0,turbulence=1){
+export function positionAt(path,u,wx=0,wz=0,turbulence=1,out=[]){
   wx=Number.isFinite(wx)?wx:0
   wz=Number.isFinite(wz)?wz:0
   turbulence=Number.isFinite(turbulence)?turbulence:1
   if(u>1&&path.passes){
-    const vector=path.end.map((p,i)=>p-path.p2[i])
-    const distance=8*(u-1)/Math.max(.00001,Math.hypot(...vector))
-    return path.end.map((p,i)=>p+vector[i]*distance)
+    const {end,p2}=path
+    const dx=end[0]-p2[0],dy=end[1]-p2[1],dz=end[2]-p2[2]
+    const distance=8*(u-1)/max(.00001,Math.hypot(dx,dy,dz))
+    out[0]=end[0]+dx*distance
+    out[1]=end[1]+dy*distance
+    out[2]=end[2]+dz*distance
+    return out
   }
   const a=1-u,c=4*u*a,phi=path.angle+tau*u*path.spin
-  const v=path.end.map((n,j)=>path.p0[j]*a*a*a+3*a*a*u*path.p1[j]+3*a*u*u*path.p2[j]+u*u*u*n)
-  v[0]+=.019*wx*c
-  v[1]+=c*(sin(phi)*path.wave+.047*turbulence*sin(8.7*u+path.i*13))
-  v[2]+=c*(cos(phi)*path.wave+.027*wz)
-  return v
+  for(let j=0;j<3;j++)out[j]=path.p0[j]*a*a*a+3*a*a*u*path.p1[j]+3*a*u*u*path.p2[j]+u*u*u*path.end[j]
+  out[0]+=.019*wx*c
+  out[1]+=c*(sin(phi)*path.wave+.047*turbulence*sin(8.7*u+path.i*13))
+  out[2]+=c*(cos(phi)*path.wave+.027*wz)
+  return out
 }
 export function sceneSpawnPaths({count=5,pattern='fan',interval=0.085,from=[0,1,-6],to=[0,1.5,4],duration=4,seed=1,lob=0.7,spread=0.65}){
   const n=clamp(count|0,1,64),gap=clamp(interval||0,0,1.5),base=Math.max(0.25,duration-gap*(n-1))

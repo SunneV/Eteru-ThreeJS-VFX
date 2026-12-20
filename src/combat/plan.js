@@ -1,5 +1,5 @@
 import {randomizeEnemies,chooseDefense} from './behavior.js'
-import {lcg} from '../core/rng.js'
+import {sat,smooth,mix,stream} from './math.js'
 import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
 import {mistSettings} from './mistSettings.js'
 
@@ -79,15 +79,7 @@ export function combatConfig(input={}){
     impact:choose(impacts,input.impact,'push'),force:clamp(input.force,30,180,100),
     ...mistSettings(input),seed,skin,colors}
 }
-export const sat=x=>Math.min(1,Math.max(0,x))
-export const smooth=x=>sat(x)**2*(3-2*sat(x))
-export const mix=(a,b,u)=>a.map((v,k)=>v+(b[k]-v)*u)
-export function stream(seed,id){
-  let x=(seed^Math.imul(id+1,0x9e3779b1))>>>0
-  x=Math.imul(x^(x>>>16),0x7feb352d)
-  x=Math.imul(x^(x>>>15),0x846ca68b)
-  return lcg((x^(x>>>16))>>>0)
-}
+export {sat,smooth,mix,stream}
 export const yawTo=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2])
 export const offset=(v,yaw,forward,side=0)=>[v[0]+Math.sin(yaw)*forward+Math.cos(yaw)*side,v[1],v[2]+Math.cos(yaw)*forward-Math.sin(yaw)*side]
 
@@ -108,7 +100,7 @@ export function alignAngelPath({angel,from,stance,yaw,bend}){
   angel.apex[1]+=angel.height
 }
 
-function angelBeat({power,motion},victim,i,start,from,lane,rand){
+function angelBeat({power,motion},victim,{i,start,from,lane},rand){
   const timing=angelTimings[power],defense=chooseDefense(victim,i)
   const ready=start+timing.step,lift=ready+timing.open,hover=lift+timing.rise
   const release=hover+timing.hang,flight=timing.dive,slow=defense==='evade'?.23:0
@@ -181,6 +173,7 @@ export function planCombat(input={},player=null){
     return best.i
   }
   const side=rand()<.5?1:-1
+  const skyCast=c.variant==='cloud'||c.variant==='pillar'
   let time=0,from=start
   for(let i=0;i<c.count;i++){
     const select=j=>c.aim==='tactical'?tactical():c.aim==='focus'?c.focus:c.aim==='scatter'?Math.floor(order()*c.enemies):(i*count+j)%c.enemies
@@ -189,14 +182,14 @@ export function planCombat(input={},player=null){
     const victim=enemies[targets[0]],melee=c.type==='slash'
     const lane=side*(i%2===0?1:-1)
     if(c.type==='special'){
-      const {beat,event}=angelBeat(c,victim,i,time,from,lane,rand)
+      const {beat,event}=angelBeat(c,victim,{i,start:time,from,lane},rand)
       beats.push(beat)
       events.push(event)
       time=beat.end
       from=beat.stance
       continue
     }
-    const center=melee?victim.home:[-c.distance/2+.24+rand()*1.05,0,lane*(.9+rand()*1.7)]
+    let center=melee?victim.home:[-c.distance/2+.24+rand()*1.05,0,lane*(.9+rand()*1.7)]
     // At close range keep room for the launch socket and a raised guard.
     // Preserve the lateral step but shorten the advance toward the front rank.
     if(!melee&&!player&&c.distance<10){
@@ -206,8 +199,7 @@ export function planCombat(input={},player=null){
     if(player&&!melee){
       const advance=({step:.2,dash:1.75,blink:2.1,teleport:2.65})[c.motion]
       const space=Math.max(0,Math.hypot(victim.home[0]-from[0],victim.home[2]-from[2])-3.5)
-      const approach=offset(from,yawTo(from,victim.home),Math.min(advance,space),lane*(c.motion==='step'?.08:.72))
-      center.splice(0,3,...approach)
+      center=offset(from,yawTo(from,victim.home),Math.min(advance,space),lane*(c.motion==='step'?.08:.72))
     }
     const yaw=melee?Math.PI*.5+lane*(.13+.33*rand()):yawTo(center,victim.home)
     const stance=melee?offset(center,yaw,-(1.48+(chooseDefense(victim,i)==='ward'?.83:chooseDefense(victim,i)==='guard'?.61:0))):center
@@ -216,7 +208,7 @@ export function planCombat(input={},player=null){
     const charge=(c.variant==='cloud'?.69:c.variant==='pillar'?.56:0)+(fast?.62:ultimate?1.38:1)*(meteor?(heavy?2.05:1.68):(heavy?.82:.4)+(blade?0:.18)+rand()*.082+
       ({plunge:.41,drive:-.1,rise:.07,vortex:.22,lob:.14,pierce:.24,pulse:-.09}[c.variant]??0))
     const ready=time+travel,release=ready+charge
-    const clip=['cloud','pillar'].includes(c.variant)?'water_serpent_summon':meteor?'ultimate_sun_charge':c.type==='lightning'?(c.variant==='thunder'?'water_serpent_summon':'staff_cast_beam'):isRanged(c.type)?'bow_draw_release':
+    const clip=skyCast?'water_serpent_summon':meteor?'ultimate_sun_charge':c.type==='lightning'?(c.variant==='thunder'?'water_serpent_summon':'staff_cast_beam'):isRanged(c.type)?'bow_draw_release':
       c.variant==='drive'?'sword_thrust':c.variant==='plunge'?'sword_overhead_cleave':c.variant==='rise'?'sword_rising_cut':
       c.variant==='vortex'?'ultimate_cannon_charge':c.variant==='lob'?'aerial_dive_cast':
       c.variant==='rain'?'water_serpent_summon':c.variant==='fan'?'twin_vortex_brace':

@@ -5,7 +5,7 @@ import {movementRibbon} from './motionTrace.js'
 import {createVolleyTargets} from './volleyTargets.js'
 import {createBlastTargets} from './blastTargets.js'
 import {updateGuardPreview} from './guard.js'
-import {disposeTree} from '../engine/engine.js'
+import {disposeTree} from '../core/dispose.js'
 
 function effectPoint(s,xyz){
   const k=(s.scale??1)*(s.size??1)

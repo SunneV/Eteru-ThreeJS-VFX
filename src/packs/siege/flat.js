@@ -2,45 +2,69 @@ import {score,smooth,clamp} from './score.js'
 
 const {PI,sin,cos,sqrt,exp,abs,floor,max,min}=Math,tau=PI*2
 const cache=new Map()
+const project=([x,y,z])=>[x-.08*z,y-.153*z]
+
+function plan(variant){
+  const cached=cache.get(variant)
+  if(cached)return cached
+  const {nodes,paths,hits,cine}=score(variant)
+  const mounts=nodes.map(({kind,o,r,tilt,mode})=>{
+    const impacts=hits.filter(h=>Math.hypot(h.o[0]-o[0],h.o[1]-o[1],h.o[2]-o[2])<(kind==='wall'?2.36:.73))
+    const end=mode&&impacts.length?impacts.at(-1).at:cine.hit+.122
+    return {kind,origin:project(o),r,tilt,mode,end}
+  })
+  const result={mounts,paths,hits,cine}
+  if(Number.isInteger(variant)&&variant>=0&&variant<40)cache.set(variant,result)
+  return result
+}
+
+const longTrails=new Set(['arc','beam','vortex'])
+const airborne=new Set(['shard','bolt','lance'])
 // The 2D preview reads the same flight records as the 3D emitters. It
 // approximates depth by projecting the ground, trails and impact points.
 export function drawSiege(ctx,s,t,wx=0,wz=0){
-  if(!cache.has(s.variant))cache.set(s.variant,score(s.variant))
-  const {paths,nodes,hits,cine}=cache.get(s.variant)
+  const {paths,mounts,hits,cine}=plan(s.variant)
   const [ink,mid,tip]=s.colors,f=t/s.duration,factor=ctx.globalAlpha
   const hash=n=>{const q=sin(n*31.618+(s.seed??s.id)*.033)*8921.207;return q-floor(q)}
-  const project=([x,y,z])=>[x-.08*z,y-.153*z]
   const detail=s.lod<2?1:.56
   const nDots=min(1.6,s.density??1)*detail
   const alpha=a=>{ctx.globalAlpha=clamp(a)*factor}
   const stroke=(color,width,a=1)=>{ctx.lineWidth=width;ctx.strokeStyle=color;alpha(a);ctx.stroke()}
   const fill=(color,a=1)=>{ctx.fillStyle=color;alpha(a);ctx.fill()}
-  const arc=(x,y,r,a=0,b=tau)=>{ctx.beginPath();ctx.arc(x,y,r,a,b)}
-  const dot=(x,y,r,c,a)=>{arc(x,y,r);fill(c,a)}
-  const glow=(x,y,r,c,a)=>{
-    const g=ctx.createRadialGradient(x,y,0,x,y,r)
-    g.addColorStop(0,c);g.addColorStop(.24,c+'85');g.addColorStop(.57,c+'21');g.addColorStop(1,c+'00')
-    alpha(a);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)
+  const arc=(x,y,radius,start=0,end=tau)=>{ctx.beginPath();ctx.arc(x,y,radius,start,end)}
+  const dot=(x,y,radius,color,opacity)=>{arc(x,y,radius);fill(color,opacity)}
+  const glow=(x,y,radius,color,opacity)=>{
+    const g=ctx.createRadialGradient(x,y,0,x,y,radius)
+    g.addColorStop(0,color);g.addColorStop(.24,color+'85');g.addColorStop(.57,color+'21');g.addColorStop(1,color+'00')
+    alpha(opacity);ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,2*radius,2*radius)
   }
-  const link=(x,y,X,Y)=>{ctx.moveTo(x,y);ctx.lineTo(X,Y)}
-  const poly=(x,y,r,n,a)=>{
+  const link=(x,y,endX,endY)=>{ctx.moveTo(x,y);ctx.lineTo(endX,endY)}
+  const poly=(x,y,radius,sides,angle)=>{
     ctx.beginPath()
-    for(let i=0;i<n;i++)ctx.lineTo(x+r*cos(a+i*tau/n),y+r*sin(a+i*tau/n))
+    for(let i=0;i<sides;i++)ctx.lineTo(x+radius*cos(angle+i*tau/sides),y+radius*sin(angle+i*tau/sides))
     ctx.closePath()
   }
-  const flash=(x,y,r,c,a)=>{
-    glow(x,y,r*1.98,c,a*.84);glow(x,y,r*.54,tip,a)
+  const flash=(x,y,radius,color,opacity)=>{
+    glow(x,y,radius*1.98,color,opacity*.84);glow(x,y,radius*.54,tip,opacity)
     ctx.beginPath()
-    link(x-r,y,x+r,y);link(x,y-r*.64,x,y+r*.64)
-    stroke(tip,.022,a*.66)
-    dot(x,y,r*.123,'#ffffff',a)
+    link(x-radius,y,x+radius,y);link(x,y-radius*.64,x,y+radius*.64)
+    stroke(tip,.022,opacity*.66)
+    dot(x,y,radius*.123,'#ffffff',opacity)
   }
   ctx.save()
   ctx.globalCompositeOperation='lighter'
-  for(const [i,{kind,o,r,tilt,mode}] of nodes.entries()){
-    const [x,y]=project(o),q0=.014+i*.009
-    const impacts=hits.filter(h=>Math.hypot(h.o[0]-o[0],h.o[1]-o[1],h.o[2]-o[2])<(kind==='wall'?2.36:.73))
-    const end=mode&&impacts.length?impacts.at(-1).at:cine.hit+.122
+  const brush={ctx,ink,mid,tip,hash,nDots,detail,stroke,fill,arc,dot,glow,link,poly,flash}
+  const frame={s,t,f,wx,wz,cine}
+  drawMounts(brush,frame,mounts)
+  drawPaths(brush,frame,paths)
+  drawImpacts(brush,frame,hits)
+  ctx.restore()
+}
+
+function drawMounts(brush,{s,t,f},mounts){
+  const {ctx,ink,mid,tip,hash,nDots,stroke,fill,arc,dot,glow,link,poly,flash}=brush
+  for(const [i,{kind,origin,r,tilt,mode,end}] of mounts.entries()){
+    const [x,y]=origin,q0=.014+i*.009
     const life=smooth(f,q0,q0+.081)*(1-smooth(f,end,end+.155))
     if(life<.001)continue
     ctx.save()
@@ -108,25 +132,36 @@ export function drawSiege(ctx,s,t,wx=0,wz=0){
     }
     ctx.restore()
   }
+}
+
+function drawPaths(brush,{s,t,f,wx,wz},paths){
+  const {ctx,mid,tip,hash,nDots,detail,stroke,fill,dot,link,flash}=brush
+  const point=[0,0],centerline=new Float64Array(39*2)
+  const linkTrace=(s.variant>=15&&s.variant<20)||(s.variant>=25&&s.variant<30)
   for(const [i,line] of paths.entries()){
     const {a,b,from,to,kind,arc:height,bank,curl,width}=line
     const local=(f-from)/(to-from)
-    const linkTrace=(s.variant>=15&&s.variant<20)||(s.variant>=25&&s.variant<30)
     const alive=linkTrace?1-smooth(f,.71,.81):1-smooth(local,1,1.47)
     if(alive<=0||local<0)continue
     const u=clamp(local)
-    const at=q=>{
+    function at(q){
       const e=4*q*(1-q),th=tau*(q*curl+.195*i)
       const z=a[2]+(b[2]-a[2])*q+e*(bank+.63*abs(curl)*cos(th)+.013*wz)
-      return project([a[0]+(b[0]-a[0])*q+e*.011*wx,a[1]+(b[1]-a[1])*q+e*(height+sin(th)*.63*abs(curl)),z])
+      point[0]=a[0]+(b[0]-a[0])*q+e*.011*wx-.08*z
+      point[1]=a[1]+(b[1]-a[1])*q+e*(height+sin(th)*.63*abs(curl))-.153*z
+      return point
     }
     const [x,y]=at(u)
-    const base=linkTrace?0:max(0,local-(['arc','beam','vortex'].includes(kind)?1.5:.55))
+    const base=linkTrace?0:max(0,local-(longTrails.has(kind)?1.5:.55))
+    for(let j=0;j<=38;j++){
+      const [px,py]=at(base+(u-base)*j/38)
+      centerline[j*2]=px;centerline[j*2+1]=py
+    }
     for(let k=0;k<(detail===1?5:3);k++){
       ctx.beginPath()
       for(let j=0;j<=38;j++){
         const q=base+(u-base)*j/38
-        const [px,py]=at(q)
+        const px=centerline[j*2],py=centerline[j*2+1]
         const jitter=kind==='arc'?hash(floor(t*21)*73+j+k)*.34-.17:0
         const d=4*q*(1-q)*(k?.12+.037*k:0),phi=8*q+k*1.61-4*t
         ctx.lineTo(px+d*.73*cos(phi),py+d*sin(phi)+jitter*sin(PI*q))
@@ -140,7 +175,7 @@ export function drawSiege(ctx,s,t,wx=0,wz=0){
       const [px,py]=at(q)
       dot(px+.051*wx*life+life*sin(j*17),py+life*cos(j*17),.019+.019*hash(j),tip,(1-life/.56)*alive)
     }
-    if(['shard','bolt','lance'].includes(kind)){
+    if(airborne.has(kind)){
       const [xx,yy]=at(u-.007)
       ctx.save()
       ctx.translate(x,y);ctx.rotate(Math.atan2(y-yy,x-xx));ctx.scale(width,width)
@@ -152,6 +187,10 @@ export function drawSiege(ctx,s,t,wx=0,wz=0){
     }
     flash(x,y,width*.47,mid,alive)
   }
+}
+
+function drawImpacts(brush,{s,t,wx,cine},hits){
+  const {ctx,mid,tip,hash,nDots,stroke,arc,link,flash}=brush
   for(const [i,{at,o,power}] of hits.entries()){
     const age=t-at*s.duration
     if(age<0||age>2.42)continue
@@ -181,5 +220,4 @@ export function drawSiege(ctx,s,t,wx=0,wz=0){
     flash(0,0,.61+power*1.21,mid,exp(-age*4.8))
     ctx.restore()
   }
-  ctx.restore()
 }

@@ -1,15 +1,19 @@
 // Camera rail of the volley kind: shots, frame, light source and the
 // analytical flight point shared with the light.
-import {shotPlan,positionAt,flightProgress,guided,blades,hasTarget,wallCenter} from './plan.js'
+import {shotPlan,positionAt,flightCurve,flightProgress,guided,blades,hasTarget,wallCenter} from './plan.js'
 import {contacts} from '../../engine/events/index.js'
-import {air,blend,center,clip,ease,mix,rail,rows,smooth,step,weighted} from '../../engine/battleCamera.js'
+import {air,blend,center,clip,ease,mix,rows,smooth,step,weighted} from '../../engine/battleCamera.js'
+import {railFrame,setFrameMotion} from '../../engine/cameraFrames.js'
 
 const {sin,cos,PI,max,min,exp,abs}=Math,tau=2*PI
 
 // The default formation uses an analytical flight path rather than control
 // points. The expressions mirror travel() in the instanced volley shader.
 export function flightPoint(s,path,seconds,wx=0,wz=0){
-  const t=flightProgress(step(seconds,path.launch,path.hit),s)
+  return samplePoint(s,path,seconds,wx,wz,flightCurve(s))
+}
+function samplePoint(s,path,seconds,wx,wz,curve){
+  const t=flightProgress(step(seconds,path.launch,path.hit),s,curve)
   const chaos=s.turbulence??1
   if(guided(s))return positionAt(path,t,wx,wz,chaos)
   const {i,angle}=path,v=s.variant??0,n=s.count??1,b=n>1?2*i/(n-1)-1:0
@@ -71,72 +75,90 @@ function volleyShots(s){
     [mix(last.hit/d,1,.26),'Salvo pullback']
   ])
 }
-function volleyFrame(s,p,seconds){
-  const paths=shotPlan(s),first=paths[0],last=paths.at(-1),count=paths.length
-  const t=p*s.duration,k=s.smoothing??.68
-  const [wx,wz]=air(s,seconds)
+
+// Blend in the original order. Only the new aim is writable. Never borrow
+// one of the shared centres or a contact point as a camera's working buffer.
+function followTarget(origin,subject,lock,destination,progress){
+  const aim=blend(origin,subject,lock)
+  for(let i=0;i<3;i++)aim[i]=mix(aim[i],destination[i],progress)
+  return aim
+}
+function pursuitFrame(s,paths,t,wx,wz,spread){
+  const first=paths[0],count=paths.length,k=s.smoothing??.68
   const wall=hasTarget(s),gate=blades(s)&&!guided(s),rain=s.pattern==='rain'||s.pattern==='cascade'
   const unitary=count===1
   const wide=gate||rain||s.pattern==='pincer'
   const charge=weighted(step(t,0,first.launch),k)
   const leg=step(t,first.launch,first.hit)
   const chase=weighted(leg,k)
-  const spread=clip((count-1)/7)
-  const head=flightPoint(s,first,t,wx,wz)
-  const cloud=flightPoint(s,paths[Math.floor(count*.5)],t,wx,wz)
+  const curve=flightCurve(s)
+  const head=samplePoint(s,first,t,wx,wz,curve)
+  const cloud=unitary?head:samplePoint(s,paths[Math.floor(count*.5)],t,wx,wz,curve)
   const tip=blend(head,cloud,(wide?.52:.29)*spread)
-  const end=flightPoint(s,first,first.hit,wx,wz)
-  const shots=contacts(s),breach=shots.find(h=>h.breach)
+  const end=samplePoint(s,first,first.hit,wx,wz,curve)
   const side=gate?-.51:rain?.22:wall?-.59:-.38
-  if(t<first.hit){
-    // Establish the two sides. Once released, retain a small lead in
-    // front of the head so the incoming surface is visible by arrival.
-    const tipLock=(unitary?.95:wide?.56:.71)*charge*(wall?.54+.46*chase:1)
-    const aim=blend(center,tip,tipLock)
-    const rush=ease(leg,.42,.89)
-    const pull=sin(PI*chase)
-    const lens=39-5*charge+5.6*chase
-    const lead=blend(aim,end,(.075+.16*chase)*pull)
-    const yaw=side*(.4+charge*.71)-.22*pull+(wall?.13:.49)*chase
-    const h=rain?3.7-3.1*charge+4.83*chase:gate?1.49-1.93*charge+4.1*chase:2.1-.85*charge+1.14*pull-1.55*chase
-    const radius=14.52-charge*(unitary?6.28:wide?2.16:3.34)-pull*(unitary?1.18:1.55)+rush*1.21+(wall?1.75*(1-chase):0)
-    return rail(lead,yaw,h,radius,lens,(rain?-.074:.064)*pull,.67*rush)
-  }
+
+  // Keep the incoming surface visible as the camera leads the first shot.
+  const tipLock=(unitary?.95:wide?.56:.71)*charge*(wall?.54+.46*chase:1)
+  const rush=ease(leg,.42,.89)
+  const pull=sin(PI*chase)
+  const lens=39-5*charge+5.6*chase
+  const lead=followTarget(center,tip,tipLock,end,(.075+.16*chase)*pull)
+  const yaw=side*(.4+charge*.71)-.22*pull+(wall?.13:.49)*chase
+  const h=rain?3.7-3.1*charge+4.83*chase:gate?1.49-1.93*charge+4.1*chase:2.1-.85*charge+1.14*pull-1.55*chase
+  const radius=14.52-charge*(unitary?6.28:wide?2.16:3.34)-pull*(unitary?1.18:1.55)+rush*1.21+(wall?1.75*(1-chase):0)
+  const view=railFrame(lead,yaw,h,radius,lens)
+  return setFrameMotion(view,(rain?-.074:.064)*pull,.67*rush)
+}
+
+function volleyFrame(s,p,seconds){
+  const paths=shotPlan(s),first=paths[0],last=paths.at(-1),t=p*s.duration
+  const [wx,wz]=air(s,seconds)
+  // Snapshot contacts even before an impact. An extension may seek forward
+  // after editing the original state and expect its first contact list.
+  const shots=contacts(s),spread=clip((paths.length-1)/7)
+  if(t<first.hit)return pursuitFrame(s,paths,t,wx,wz,spread)
   const tail=step(t,last.hit,s.duration)
   const reveal=ease(tail,.26,1)
   const contact=step(t,first.hit,last.hit+first.base*.064)
   const shock=1-exp(-max(0,t-first.hit)*5)
-  if(wall){
+  if(hasTarget(s)){
     // Track the centre of recent hits, never an index in a list of
     // simultaneous shots. The camera can glide across a fan or a rake.
     const point=[0,0,0]
-    let total=0
+    let total=0,breach
     for(const ev of shots){
+      if(!breach&&ev.breach)breach=ev
       const offset=ev.at*s.duration-t,weight=exp(-abs(offset)*(offset>0?7:3))*ev.power
       if(ev.point){for(let j=0;j<3;j++)point[j]+=ev.point[j]*weight;total+=weight}
     }
-    const a=total>.00001?point.map(x=>x/total):wallCenter
+    if(total>.00001)for(let i=0;i<3;i++)point[i]/=total
+    const focus=total>.00001?point:wallCenter
     const breakAt=breach?breach.at*s.duration:1e6
     const lock=ease(t,breakAt-.25,breakAt)*(1-ease(t,breakAt+.03,breakAt+.42))
     const exit=last.passes?ease(t,breakAt,last.hit+.1):0
-    const aim=blend(blend(wallCenter,a,.4+.25*lock),center,reveal)
+    const aim=followTarget(wallCenter,focus,.4+.25*lock,center,reveal)
     // The undamaged surface normal is (-.6,0,.8). Cross that line only
     // after the fracture, so the final shots disappear behind the wall.
     const yaw=-.84+.37*contact+.46*exit-.25*reveal
     const h=.71+1.68*shock+.97*reveal-.89*lock
     const radius=8.09+1.44*shock+4.5*reveal-1.27*lock
-    return rail(aim,yaw,h,radius,42+3*lock,-.046*(1-shock),.33*lock+.22*(1-shock))
+    const view=railFrame(aim,yaw,h,radius,42+3*lock)
+    return setFrameMotion(view,-.046*(1-shock),.33*lock+.22*(1-shock))
   }
-  const floor=rain||gate||s.pattern==='line'
-  const aim=blend(blend(end,center,.14+spread*.46),center,reveal)
+  const end=flightPoint(s,first,first.hit,wx,wz)
+  const floor=s.pattern==='rain'||s.pattern==='cascade'||(blades(s)&&!guided(s))||s.pattern==='line'
+  const aim=followTarget(end,center,.14+spread*.46,center,reveal)
   aim[1]=max(floor?1.25:1.6,aim[1])
-  return rail(aim,.39-.3*contact-.25*reveal,1.2+shock*(floor?3.1:1.72)+reveal*1.63,
-    8.18+spread*2.35+shock*1.48+4.17*reveal,42,-.036*(1-shock),.32*(1-shock))
+  const view=railFrame(aim,.39-.3*contact-.25*reveal,1.2+shock*(floor?3.1:1.72)+reveal*1.63,
+    8.18+spread*2.35+shock*1.48+4.17*reveal,42)
+  return setFrameMotion(view,-.036*(1-shock),.32*(1-shock))
 }
 export function volleySource(s,p,seconds){
   const t=s.duration*p
   const paths=shotPlan(s)
-  const path=paths.find(line=>line.hit>=t&&!line.passes)||paths.at(-1)
+  let path=paths.at(-1)
+  for(const line of paths)if(line.hit>=t&&!line.passes){path=line;break}
   const [wx,wz]=air(s,seconds)
   return {point:flightPoint(s,path,t,wx,wz),
     power:9*ease(t,0,paths[0].launch)*(1-ease(t,paths.at(-1).hit,s.duration))}

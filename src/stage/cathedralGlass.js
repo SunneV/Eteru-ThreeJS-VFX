@@ -32,7 +32,7 @@ function rose(u,v){
   if(petal<.22)return pearl
   if(petal<.4)return [111,193,245,255]
   if(petal>1)return [68,83,151,255]
-  const glint=31*Math.sin(a*6)**2+15*Math.cos(r*54)
+  const glint=31*ray**2+15*Math.cos(r*54)
   return [63+glint,118+glint,200+glint,255]
 }
 
@@ -66,17 +66,26 @@ export function slateTexture(){
 }
 
 export function decorateCathedral(group,S,R,pillars,{stoneDark,stoneMid,stoneRib,goldMat}){
-  const put=(parent,g,m,x,y,z)=>{
-    const mesh=new T.Mesh(g,m)
+  const put=(parent,geometry,material,x,y,z)=>{
+    const mesh=new T.Mesh(geometry,material)
     mesh.position.set(x,y,z)
     parent.add(mesh)
     return mesh
   }
-  const box=(w,h,d,x,y,z,m)=>put(group,new T.BoxGeometry(w*S,h*S,d*S),m,x*S,y*S,z*S)
+  // Geometry is immutable. The masonry baker discards a shape only after
+  // its last use, including any independently moving pillar pivots.
+  const boxes=new Map(),panels=new Map()
+  function box({width,height,depth},x,y,z,material){
+    const key=width+','+height+','+depth
+    if(!boxes.has(key))boxes.set(key,new T.BoxGeometry(width*S,height*S,depth*S))
+    return put(group,boxes.get(key),material,x*S,y*S,z*S)
+  }
   const rosette=new T.MeshBasicMaterial({map:texture(256,256,rose)})
   const glazing=new T.MeshBasicMaterial({map:texture(64,256,lancet)})
-  const window=(x,y,z,w,h,angle)=>{
-    const panel=put(group,new T.PlaneGeometry(w*S,h*S),glazing,x*S,y*S,z*S)
+  function windowPanel(x,y,z,width,height,angle){
+    const key=width+','+height
+    if(!panels.has(key))panels.set(key,new T.PlaneGeometry(width*S,height*S))
+    const panel=put(group,panels.get(key),glazing,x*S,y*S,z*S)
     panel.rotation.y=angle
   }
 
@@ -87,18 +96,18 @@ export function decorateCathedral(group,S,R,pillars,{stoneDark,stoneMid,stoneRib
   for(const [radius,thick,mat] of [[2.52,.17,stoneRib],[2.37,.043,goldMat],[2.76,.074,stoneMid]]){
     put(group,new T.TorusGeometry(radius*S,thick*R,6,56),mat,0,5.08*S,z+.025*S)
   }
-  for(let i=-5;i<=5;i++)window(i*.7,1.31,-16.31,.61,2.1,0)
-  for(const y of [.22,2.42])box(11.9,.12,.43,0,y,-16.29,stoneRib)
+  for(let i=-5;i<=5;i++)windowPanel(i*.7,1.31,-16.31,.61,2.1,0)
+  for(const y of [.22,2.42])box({width:11.9,height:.12,depth:.43},0,y,-16.29,stoneRib)
   for(const side of [-1,1]){
-    for(const x of [3.38,4.16])window(side*x,4.94,-16.31,.67,4.46,0)
+    for(const x of [3.38,4.16])windowPanel(side*x,4.94,-16.31,.67,4.46,0)
     // Side chapels recede behind the two colonnades.
     for(let i=-3;i<3;i++){
       const bay=4.8*(i+.5)
       const wall=side*(8.8-.35*R/S)
-      for(const dx of [-1,0,1])window(wall-side*.055,4.12,bay+dx,.91,5.9,-side*Math.PI/2)
-      box(.45,8.52,.63,wall,4.26,bay-2.4,stoneMid)
-      box(.55,.21,4.75,wall,1.43,bay,stoneRib)
-      box(.5,.23,4.75,wall,6.99,bay,stoneMid)
+      for(const dx of [-1,0,1])windowPanel(wall-side*.055,4.12,bay+dx,.91,5.9,-side*Math.PI/2)
+      box({width:.45,height:8.52,depth:.63},wall,4.26,bay-2.4,stoneMid)
+      box({width:.55,height:.21,depth:4.75},wall,1.43,bay,stoneRib)
+      box({width:.5,height:.23,depth:4.75},wall,6.99,bay,stoneMid)
     }
   }
   // The vault closes the previously open roof. Each band follows the same
@@ -109,19 +118,22 @@ export function decorateCathedral(group,S,R,pillars,{stoneDark,stoneMid,stoneRib
       const a=i/9
       const nextX=5.13*(1-a**1.25),nextY=6.2+3.26*Math.sin(a*Math.PI*.5)
       const dx=nextX-x,dy=nextY-y
-      const roof=box(Math.hypot(dx,dy)+.05,.14,33,side*(x+nextX)*.5,(y+nextY)*.5,-.4,stoneDark)
+      const roof=box({width:Math.hypot(dx,dy)+.05,height:.14,depth:33},side*(x+nextX)*.5,(y+nextY)*.5,-.4,stoneDark)
       roof.rotation.z=Math.atan2(dy,side*dx)
       x=nextX;y=nextY
     }
-    box(.32,.23,32.6,side*4.9,6.37,-.35,stoneMid)
-    box(.18,.09,32.6,side*4.79,6.27,-.35,goldMat)
+    box({width:.32,height:.23,depth:32.6},side*4.9,6.37,-.35,stoneMid)
+    box({width:.18,height:.09,depth:32.6},side*4.79,6.27,-.35,goldMat)
   }
+  const collars=[
+    [.53,.61,.09,stoneRib],[.62,.56,.05,stoneDark],[.7,.5,.025,goldMat],[2.88,.5,.033,goldMat]
+  ].map(([y,r,h,material])=>({y:y*S,geometry:new T.CylinderGeometry(r*R,r*R,h*S,12),material}))
+  const capital=new T.CylinderGeometry(.76*R,.45*R,.32*S,12)
+  const rim=new T.CylinderGeometry(.56*R,.56*R,.065*S,12)
   for(const {root,upperPivot} of pillars){
-    for(const [y,r,h,m] of [[.53,.61,.09,stoneRib],[.62,.56,.05,stoneDark],[.7,.5,.025,goldMat],[2.88,.5,.033,goldMat]]){
-      put(root,new T.CylinderGeometry(r*R,r*R,h*S,12),m,0,y*S,0)
-    }
-    put(upperPivot,new T.CylinderGeometry(.76*R,.45*R,.32*S,12),stoneRib,0,2.98*S,0)
-    put(upperPivot,new T.CylinderGeometry(.56*R,.56*R,.065*S,12),goldMat,0,2.78*S,0)
+    for(const {y,geometry,material} of collars)put(root,geometry,material,0,y,0)
+    put(upperPivot,capital,stoneRib,0,2.98*S,0)
+    put(upperPivot,rim,goldMat,0,2.78*S,0)
   }
 
   // Feather the shafts and reflected floor pools to zero on every border.
@@ -139,11 +151,13 @@ export function decorateCathedral(group,S,R,pillars,{stoneDark,stoneMid,stoneRib
   })
   const rays=softLight(beamMap,.19),pool=softLight(glow,.26)
   put(group,new T.PlaneGeometry(10.2*S,10.2*S),pool,0,5.08*S,z+.25*S)
+  const shaftGeometry=new T.PlaneGeometry(4.22*S,12.7*S)
+  const poolGeometry=new T.PlaneGeometry(8.35*S,3.8*S)
   for(const depth of [-9.6,0,9.6]){
-    const shaft=put(group,new T.PlaneGeometry(4.22*S,12.7*S),rays,-2.61*S,4.61*S,depth*S)
+    const shaft=put(group,shaftGeometry,rays,-2.61*S,4.61*S,depth*S)
     shaft.rotation.z=.79
     shaft.rotation.y=-.23
-    const light=put(group,new T.PlaneGeometry(8.35*S,3.8*S),pool,1.26*S,.054*R,depth*S)
+    const light=put(group,poolGeometry,pool,1.26*S,.054*R,depth*S)
     light.rotation.x=-Math.PI*.5
     light.rotation.z=.33
   }

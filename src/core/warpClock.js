@@ -1,3 +1,38 @@
+const unit=t=>Math.max(0,Math.min(1,t))
+
+export function buildTimeWarp(warps,duration){
+  const list=(warps??[]).slice().sort((a,b)=>a.at[0]-b.at[0])
+  if(!list.length){
+    return {
+      simDuration:duration,
+      displayToSim:t=>Math.max(0,t),
+      rateAt:()=>1,
+      segments:[{a:0,b:1,rate:1,simA:0,simB:duration}]
+    }
+  }
+  const cuts=new Set([0,1])
+  for(const w of list){cuts.add(unit(w.at[0]));cuts.add(unit(w.at[1]))}
+  const sorted=[...cuts].sort((a,b)=>a-b)
+  const segments=[]
+  const ramps=[]
+  let simAcc=0,cursor=0
+  for(let i=0;i<sorted.length-1;i++){
+    const a=sorted[i],b=sorted[i+1],mid=(a+b)*.5
+    if(b-a<1e-6)continue
+    // Sorted starts and increasing midpoints preserve first-match priority
+    // even for overlapping or nested intervals with equal start times.
+    while(cursor<list.length&&list[cursor].at[1]<mid)cursor++
+    const next=list[cursor]
+    const active=next&&mid>=next.at[0]&&mid<=next.at[1]?next:undefined
+    const rate=active?active.rate:1
+    const dtSim=(b-a)*duration*rate
+    segments.push({a,b,rate,simA:simAcc,simB:simAcc+dtSim,label:active?.label})
+    ramps.push(Math.max(0,active?.rampSeconds??0))
+    simAcc+=dtSim
+  }
+  return {simDuration:simAcc,...warpClock(segments,ramps,duration),segments}
+}
+
 // Ease velocity through an authored slow-motion boundary without shifting
 // the timestamp of any key. Each side occupies at most half a segment.
 export function warpClock(segments,ramps,duration){
@@ -11,8 +46,14 @@ export function warpClock(segments,ramps,duration){
   })
   function evaluate(seconds,derivative){
     const t=Math.max(0,seconds)
-    const i=segments.findIndex(s=>t<=s.b*duration)
-    if(i<0)return derivative?1:segments.at(-1).simB+Math.max(0,t-duration)
+    // The left segment owns the exact boundary, also on reverse seeks.
+    let i=0,end=segments.length
+    while(i<end){
+      const mid=(i+end)>>>1
+      if(t<=segments[mid].b*duration)end=mid
+      else i=mid+1
+    }
+    if(i===segments.length)return derivative?1:segments.at(-1).simB+Math.max(0,t-duration)
     const seg=segments[i]
     const linear=derivative?seg.rate:seg.simA+(t-seg.a*duration)*seg.rate
     const join=joins[i]&&t-joins[i].at<joins[i].radius?joins[i]:joins[i+1]

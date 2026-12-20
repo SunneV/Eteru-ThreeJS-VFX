@@ -12,13 +12,14 @@ export const earth=`
     float burn=exp(-.19*r)*(1.-smoothstep(front-.5,front+.14,r));
     float crevice=1.;
     float branches=1.;
+    float wobble=.6*(n-.5)/(.5+r),branchWave=.07*sin(8.*r);
     for(int j=0;j<2;j++){
       float k=float(j);
-      float x=(theta+.43*k+.6*(n-.5)/(.5+r)+.027*sin(r*3.1+k))/(2.*PI)*(16.+k*13.);
+      float x=(theta+.43*k+wobble+.027*sin(r*3.1+k))/(2.*PI)*(16.+k*13.);
       float split=abs(fract(x)-.5)*r;
       float gate=hash(vec2(floor(x),k+seed));
       crevice=min(crevice,split+smoothstep(.01,.53,r*.27-gate*1.84));
-      branches=min(branches,abs(fract(x-.07*sin(8.*r))-.62)*r);
+      branches=min(branches,abs(fract(x-branchWave)-.62)*r);
     }
     float lava=exp(-crevice*18.)*(.46+.85*grit)+exp(-branches*36.)*.4*step(.44,n);
     float rim=exp(-abs(r-2.32+(n-.44)*1.9)*5.);

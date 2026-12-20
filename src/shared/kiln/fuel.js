@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {instancedFromOwned} from '../../core/geometry/index.js'
 
 // One instanced draw for the coal bed. Angle and radius use a low-discrepancy
 // spiral so the larger pieces stay still when the level of detail changes.
@@ -48,11 +49,9 @@ const chunks=[
 `]
 export function fuel(group,layer,r,lod){
   const count=[231,184,137,93][lod]
-  const g=new T.InstancedBufferGeometry().copy(new T.IcosahedronGeometry(1,lod>1?0:1))
   const data=new Float32Array(count*4)
   for(let i=0;i<count;i++)data.set([i,(.317*i+.12)%1,(i*.231109)%1,(i*.743113)%1],4*i)
-  g.setAttribute('grain',new T.InstancedBufferAttribute(data,4))
-  g.instanceCount=count
+  const g=instancedFromOwned(new T.IcosahedronGeometry(1,lod>1?0:1),count,{grain:[data,4]})
   const mesh=layer(group,'Cracked fuel',g,chunks,1)
   mesh.material.depthWrite=true
   if(r.hearthFuel==='wide')mesh.scale.set(1.47,1,.43)

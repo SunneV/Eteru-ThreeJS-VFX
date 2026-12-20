@@ -8,6 +8,25 @@ function hashBucket(tok,buckets){
   return ((h>>>0)&(buckets-1)).toString(16).padStart(2,'0')
 }
 
+// Posting lists store increasing, delta-coded row numbers. Decode only the
+// shortest list in full and compact the intersection in its existing storage.
+function intersect(lists){
+  lists.sort((a,b)=>a.length-b.length)
+  const matching=lists[0].slice()
+  for(let i=1;i<matching.length;i++)matching[i]+=matching[i-1]
+  for(let i=1;i<lists.length&&matching.length;i++){
+    let row=0,read=0,write=0
+    for(const delta of lists[i]){
+      row+=delta
+      while(read<matching.length&&matching[read]<row)read++
+      if(read===matching.length)break
+      if(matching[read]===row)matching[write++]=matching[read++]
+    }
+    matching.length=write
+  }
+  return matching
+}
+
 export function createIndexClient({base='./index/',fetchJson}={}){
   const loader=fetchJson??(async rel=>{
     const r=await fetch(base+rel,{cache:'force-cache'})
@@ -19,18 +38,22 @@ export function createIndexClient({base='./index/',fetchJson}={}){
 
   async function init(){
     if(manifest)return manifest
-    if(!manifestPromise)manifestPromise=loader('manifest.json').then(m=>(manifest=m))
+    if(!manifestPromise)manifestPromise=loader('manifest.json')
+      .then(m=>(manifest=m))
+      .catch(error=>{manifestPromise=null;throw error})
     return manifestPromise
   }
   async function loadShard(i){
     if(shards.has(i))return shards.get(i)
-    const p=init().then(m=>loader(m.shards[i].file)).then(data=>(shards.set(i,data),data))
+    const p=init().then(m=>loader(m.shards[i].file))
+      .catch(error=>{shards.delete(i);throw error})
     shards.set(i,p)
     return p
   }
   async function loadBucket(b){
     if(buckets.has(b))return buckets.get(b)
-    const p=loader('buckets/b'+b+'.json').then(data=>(buckets.set(b,data),data))
+    const p=loader('buckets/b'+b+'.json')
+      .catch(error=>{buckets.delete(b);throw error})
     buckets.set(b,p)
     return p
   }
@@ -42,12 +65,6 @@ export function createIndexClient({base='./index/',fetchJson}={}){
       element:d.element[row[8]],scale:d.scale[row[9]],playback:d.playback[row[10]],collection:d.collection[row[11]],
       seconds:row[12],family:row[13],palette:[row[14],row[15],row[16]]
     }
-  }
-  const decodePost=arr=>{
-    const out=new Array(arr.length)
-    let acc=0
-    for(let i=0;i<arr.length;i++){acc+=arr[i];out[i]=acc}
-    return out
   }
   async function search(query='',{limit=40,offset=0}={}){
     const m=await init()
@@ -61,7 +78,7 @@ export function createIndexClient({base='./index/',fetchJson}={}){
       const hit=rows.find(r=>r[0]===id)
       return hit?{total:1,items:[decodeRow(hit,m)]}:{total:0,items:[]}
     }
-    const terms=raw.toLowerCase().split(/\s+/).filter(Boolean)
+    const terms=[...new Set(raw.toLowerCase().split(/\s+/).filter(Boolean))]
     if(!terms.length){
       const first=Math.floor(offset/m.shardSize),end=Math.min(m.shards.length-1,Math.floor((offset+limit-1)/m.shardSize))
       const loaded=await Promise.all(Array.from({length:Math.max(0,end-first+1)},(_,k)=>loadShard(first+k)))
@@ -74,13 +91,9 @@ export function createIndexClient({base='./index/',fetchJson}={}){
     }
     const lists=await Promise.all(terms.map(async tok=>{
       const b=await loadBucket(hashBucket(tok,m.buckets))
-      return decodePost(b[tok]||[])
+      return Object.hasOwn(b,tok)?b[tok]:[]
     }))
-    let matching=lists[0]
-    for(let i=1;i<lists.length;i++){
-      const set=new Set(lists[i])
-      matching=matching.filter(id=>set.has(id))
-    }
+    const matching=intersect(lists)
     const slice=matching.slice(offset,offset+limit)
     const neededShards=[...new Set(slice.map(idx=>Math.floor(idx/m.shardSize)))]
     const loaded=await Promise.all(neededShards.map(loadShard))

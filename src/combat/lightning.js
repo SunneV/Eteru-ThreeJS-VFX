@@ -1,6 +1,10 @@
 import * as T from 'three'
+import {uploadPrefix} from './uploads.js'
 import {fxMaterial} from '../core/material.js'
 import {flightPhase,sat,smooth,stream} from './plan.js'
+
+// The longest branch is the 64-segment leader.
+const widths=Array.from({length:65},(_,i)=>.9+.12*Math.sin(i*8.46))
 
 // One indexed mesh carries the leader, return stroke, branches and streamers.
 // Its centreline lives in world space. Only the luminous cross section faces the camera.
@@ -48,9 +52,10 @@ function dischargeMesh(group,colors){
   mesh.visible=false
   mesh.renderOrder=7
   group.add(mesh)
-  let vertices=0,indices=0
+  let vertices=0,indices=0,previous=0,changed=false
   const tangent=new T.Vector3(),tip=new T.Vector3()
-  function draw(path,n,reveal,width,power,tail=0,returnAt=-1){
+  function draw(path,reveal,width,power,tail=0,returnAt=-1){
+    const n=path.length-1
     const limit=n*sat(reveal),end=Math.ceil(limit)
     if(!end||power<.006||vertices+2*(end+1)>max*2)return
     // Clip the last segment, leaving the preceding knots and fork origins in place.
@@ -60,29 +65,36 @@ function dischargeMesh(group,colors){
       tangent.subVectors(i>=end-1?tip:path[i+1],path[Math.max(0,i-1)])
       const u=Math.min(i,limit)/n
       const surge=Math.exp(-Math.abs(u-returnAt)*11)
-      const radius=width*(1-tail*u)*(.9+.12*Math.sin(i*8.46)+.41*surge)
+      const radius=width*(1-tail*u)*(widths[i]+.41*surge)
       const gain=power*(1-tail*u*u)*(.93+.56*surge)
-      for(let j=0;j<2;j++){
-        position.setXYZ(vertices,centre.x,centre.y,centre.z)
-        flow.setXYZ(vertices,tangent.x,tangent.y,tangent.z)
-        profile.setXYZW(vertices,j?1:-1,radius,gain,surge)
-        vertices++
-      }
+      position.setXYZ(vertices,centre.x,centre.y,centre.z)
+      position.setXYZ(vertices+1,centre.x,centre.y,centre.z)
+      flow.setXYZ(vertices,tangent.x,tangent.y,tangent.z)
+      flow.setXYZ(vertices+1,tangent.x,tangent.y,tangent.z)
+      profile.setXYZW(vertices,-1,radius,gain,surge)
+      profile.setXYZW(vertices+1,1,radius,gain,surge)
+      vertices+=2
       if(!i)continue
       const k=vertices-4,a=index.array
-      a[indices++]=k;a[indices++]=k+2;a[indices++]=k+1
-      a[indices++]=k+1;a[indices++]=k+2;a[indices++]=k+3
+      // Only a new fork boundary changes the six fixed offsets.
+      if(a[indices+1]!==k+2){
+        changed=true
+        a[indices]=k;a[indices+1]=k+2;a[indices+2]=k+1
+        a[indices+3]=k+1;a[indices+4]=k+2;a[indices+5]=k+3
+      }
+      indices+=6
     }
   }
   return {draw,reset(){vertices=indices=0},flush(){
     mesh.visible=indices>0
     geometry.setDrawRange(0,indices)
-    if(!indices)return
-    for(const a of [position,flow,profile,index]){
-      a.clearUpdateRanges()
-      a.addUpdateRange(0,a===index?indices:vertices*a.itemSize)
-      a.needsUpdate=true
-    }
+    uploadPrefix(position,vertices)
+    uploadPrefix(flow,vertices)
+    uploadPrefix(profile,vertices)
+    // Growing again after a seek may expose an unrendered tail.
+    if(changed||indices>previous)uploadPrefix(index,indices)
+    previous=indices
+    changed=false
   }}
 }
 
@@ -125,7 +137,7 @@ export function createLightning(group,colors,emit,compact=false){
       dest.copy(center).addScaledVector(v,radius*(.5+.62*rng()))
       dest.y=Math.max(.035,dest.y)
       trace(twig,center,dest,radius*.53,seed,800+i)
-      mesh.draw(twig,8,1,.13*radius+.043,power*(.78+.22*Math.sin(clock*44+i)),.87)
+      mesh.draw(twig,1,.13*radius+.043,power*(.78+.22*Math.sin(clock*44+i)),.87)
       emit(dest,v,.013,.064,colors[2],power*.87)
     }
   }
@@ -146,13 +158,13 @@ export function createLightning(group,colors,emit,compact=false){
     const width=(sky?.54:.38)*Math.sqrt(strength)
     const surge=age<0?progress:1-age*8
     trace(trunk,start,e.end,spread,seed,1)
-    mesh.draw(trunk,64,progress,width,voltage,0,surge)
+    mesh.draw(trunk,progress,width,voltage,0,surge)
     // An ionized secondary path rejoins the conductor at both ends.
     if(!compact)for(let i=0;i<=32;i++){
       const k=Math.sin(Math.PI*i/32)*spread*.15,a=i*.51+t*14
       parallel[i].copy(trunk[2*i]).addScaledVector(normal,k*Math.sin(a)).addScaledVector(side,k*Math.cos(a))
     }
-    if(!compact)mesh.draw(parallel,32,progress,width*.28,voltage*.66,0,surge)
+    if(!compact)mesh.draw(parallel,progress,width*.28,voltage*.66,0,surge)
     const rng=stream(seed,402)
     const forks=Math.min(compact?2:10,Math.ceil(length*1.35))
     for(let i=0;i<forks;i++){
@@ -164,11 +176,11 @@ export function createLightning(group,colors,emit,compact=false){
       dest.copy(trunk[knot]).addScaledVector(v,size)
       dest.y=Math.max(.04,dest.y)
       trace(branch,trunk[knot],dest,.47*size,seed,31+i)
-      mesh.draw(branch,16,reach,width*.41,voltage*(.65+.25*rng()),.83)
+      mesh.draw(branch,reach,width*.41,voltage*(.65+.25*rng()),.83)
       if(i%2===0&&reach>.5){
         dest.copy(branch[8]).addScaledVector(v,size*.24).addScaledVector(normal,-size*.42)
         trace(twig,branch[8],dest,.21*size,seed,61+i)
-        mesh.draw(twig,8,reach*2-1,width*.14,voltage*.58,.9)
+        mesh.draw(twig,reach*2-1,width*.14,voltage*.58,.9)
       }
       const k=Math.floor(16*reach)
       spark.copy(branch[k]).addScaledVector(v,(t*7%1)*.095)

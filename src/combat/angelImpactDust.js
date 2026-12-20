@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {uploadPrefix} from './uploads.js'
 import {fxMaterial} from '../core/material.js'
 import {stream,smooth} from './plan.js'
 
@@ -153,7 +154,7 @@ function stones(root,uniforms,capacity){
       pose.updateMatrix()
       mesh.setMatrixAt(i,pose.matrix)
     }
-    mesh.instanceMatrix.needsUpdate=true
+    uploadPrefix(mesh.instanceMatrix,mesh.count)
   }
 }
 

@@ -23,12 +23,9 @@ const vertex=`
    entry=position;
    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
  }`
-const fragment=`
- varying vec3 eye,entry;
- uniform mat4 projectionMatrix,modelViewMatrix;
- uniform float stamp,opacity,form,phase,element,variation;
- uniform vec3 low,body,edge,core;
- float joinField(float a,float b,float k){
+// Keep shape evaluation separate from ray integration. Both stages use
+// the same uniforms and compile into a single fragment program.
+const volumeField=` float joinField(float a,float b,float k){
    float h=clamp(.5+.5*(b-a)/k,0.,1.);
    return mix(b,a,h)-k*h*(1.-h);
  }
@@ -71,7 +68,14 @@ const fragment=`
      d=joinField(d,length(p-vec3(0.,0.,-.18))-.28,.12);
    }
    return d+w;
- }
+ }`
+
+const fragment=`
+ varying vec3 eye,entry;
+ uniform mat4 projectionMatrix,modelViewMatrix;
+ uniform float stamp,opacity,form,phase,element,variation;
+ uniform vec3 low,body,edge,core;
+${volumeField}
  void main(){
    vec3 dir=normalize(entry-eye);
    vec3 side=(sign(dir)-entry)/(dir+vec3(.000001));

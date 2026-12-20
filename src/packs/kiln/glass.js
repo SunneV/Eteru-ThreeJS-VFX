@@ -1,17 +1,6 @@
 // Analytic ray intersections keep the silhouette independent of the proxy
 // mesh. The back layer has a refracted direction and flows at a slower speed.
-export const glass=[
-`
-  varying vec3 eye,point;
-  void main(){
-    point=position;
-    eye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-  }
-`,`
-  varying vec3 eye,point;
-  uniform float offset,opacity;
-  vec3 skin(vec3 p,float t,float depth){
+const skin=`  vec3 skin(vec3 p,float t,float depth){
     float lat=p.y;
     p.xz=spin(.39*t+.73*lat+.13*sin(t+6.*lat)+offset)*p.xz;
     p.xz-=.056*gust*lat;
@@ -38,7 +27,20 @@ export const glass=[
     vec3 color=ash*(.072+.39*gate+.17*ribbon)+fire*(.87*plasma+2.35*vein+glint*1.4);
     color+=core*(.48*sq(vein)+.73*glint);
     return color*(.43+.58*lower+.29*depth);
+  }`
+
+export const glass=[
+`
+  varying vec3 eye,point;
+  void main(){
+    point=position;
+    eye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }
+`,`
+  varying vec3 eye,point;
+  uniform float offset,opacity;
+${skin}
   void main(){
     vec3 dir=normalize(point-eye);
     vec3 foot=eye-dot(eye,dir)*dir;

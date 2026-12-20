@@ -1,24 +1,9 @@
-import * as T from 'three'
+import {instancedPlane} from '../../core/geometry/instanced.js'
 import {finish} from './common.js'
 
 // The seven elemental families each materialize a different 3D structure
 // from the interior of the wave. Geometry is swept along a continuous spine.
-const vertex=`
-  attribute vec4 organ;
-  varying vec2 localUV;
-  varying vec3 objectPoint;
-  varying float opacity;
-  varying float flank;
-  void main(){
-    float a=organ.x,q=organ.y,b=organ.z,k=organ.w;
-    float d=age-.174*b;
-    float t=smoothstep(.03,.46+q*.17,d);
-    float pace=smoothstep(.13,1.34,d);
-    float y=uv.y,x=uv.x*2.-1.,phi=uv.x*TAU;
-    localUV=vec2(x,y);
-    vec3 loc=vec3(0.);
-    float vis=smoothstep(-.012,.11,d)*(1.-smoothstep(.8+b*.49,2.1,d));
-    float reach=2.2+q*1.41;
+const recoilShape=`
     if(school==1.){
       // Prismatic stalagmites for the frost scripts.
       float radius=(.34+.44*b)*(1.-pow(y,4.))*(.84+.16*step(.22,y));
@@ -77,6 +62,25 @@ const vertex=`
       loc=vec3(xz.x,h*(1.-smoothstep(.47,1.47,d)),xz.y);
       vis*=1.-smoothstep(.84,1.5,d);
     }
+`.trim()
+
+const vertex=`
+  attribute vec4 organ;
+  varying vec2 localUV;
+  varying vec3 objectPoint;
+  varying float opacity;
+  varying float flank;
+  void main(){
+    float a=organ.x,q=organ.y,b=organ.z,k=organ.w;
+    float d=age-.174*b;
+    float t=smoothstep(.03,.46+q*.17,d);
+    float pace=smoothstep(.13,1.34,d);
+    float y=uv.y,x=uv.x*2.-1.,phi=uv.x*TAU;
+    localUV=vec2(x,y);
+    vec3 loc=vec3(0.);
+    float vis=smoothstep(-.012,.11,d)*(1.-smoothstep(.8+b*.49,2.1,d));
+    if(vis==0.||afterlight==0.){gl_Position=vec4(0.,0.,2.,1.);return;}
+    ${recoilShape}
     loc.xz+=wind*.02*pace*y;
     opacity=vis*afterlight;
     objectPoint=loc;
@@ -92,9 +96,9 @@ const fragment=`
   void main(){
     vec3 n=normalize(cross(dFdx(objectPoint),dFdy(objectPoint))+vec3(.000001));
     float x=abs(localUV.x),y=localUV.y;
-    float noise0=noise2(objectPoint.xy*4.7+objectPoint.zy*8.48);
     float vis=opacity;
     if(vis<.001)discard;
+    float noise0=noise2(objectPoint.xy*4.7+objectPoint.zy*8.48);
     vec3 col=amber;
     if(school==1.){
       float cuts=abs(fract(localUV.x*3.)-.5);
@@ -139,9 +143,11 @@ const fragment=`
 export function aftermath(draw,c,detail,random){
   const n=[0,17,31,11,18,12,23,15][c.school],rows=detail>=2?17:37
   const cols=[0,6,2,48,8,11,6,17][c.school]
-  const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,cols,rows))
-  const organs=[]
-  for(let i=0;i<n;i++)organs.push(2*Math.PI*i/n,random(233+i),random(17+i),i)
-  g.instanceCount=n;g.setAttribute('organ',new T.InstancedBufferAttribute(new Float32Array(organs),4))
+  const organs=new Float32Array(n*4)
+  for(let i=0;i<n;i++){
+    const k=4*i
+    organs[k]=2*Math.PI*i/n;organs[k+1]=random(233+i);organs[k+2]=random(17+i);organs[k+3]=i
+  }
+  const g=instancedPlane({width:1,height:1,segX:cols,segY:rows,count:n,attributes:{organ:[organs,4]}})
   return draw('Elemental recoil',g,vertex,fragment,5)
 }

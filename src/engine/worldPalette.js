@@ -1,0 +1,85 @@
+// sRGB swatches for the seeded clearing. Keep each choice list in its
+// authored order because placement and colour share the same random stream.
+export const palette={
+  lawn:{
+    leaf:0x82b939,
+    sun:0xc3dd4b,
+    shade:0x498342,
+    edge:0x548131,
+    edgeTop:0x82aa3c,
+    cliff:0x907760,
+    cliffTop:0xcdb795
+  },
+  stones:{
+    rocks:[0x959388,0x899093,0x93938b,0xa9a28d],
+    path:[0xb4a283,0xdbc696,0xc0ad89,0xe0ceaa,0xcebb95],
+    gravel:[0xb5ab8e,0xb7b39d,0xc3af86]
+  },
+  grove:{
+    bushes:[0x72a63c,0x4e963d,0x689f30,0x90b635,0x549041],
+    bark:0x794729,
+    pineShadow:[0x206547,0x276d47,0x266947,0x347438],
+    pineTips:[0x89b638,0x73a339,0x649d40,0x81b343]
+  },
+  fence:{
+    timber:0xb67539,
+    darkWood:0x754126,
+    gold:0xe4ac44,
+    cap:0xc28944,
+    capEdge:0xe5ac61,
+    capTop:0xe8b161,
+    rail:0xd38f4d,
+    nail:0x5c4331,
+    lantern:0xffeb88,
+    hood:0x37534c
+  },
+  plants:{
+    grass:[0x53972d,0x679c27,0x568b32,0x779f2f,0x90ad2e],
+    tip:0xe4f773,
+    stem:0x548524,
+    stemTop:0x98b52a,
+    pollen:0xffab0d,
+    pollenTop:0xffec6a,
+    flowers:[0xfffdf2,0xfefaef,0xffdb31,0xff8346,0xa487ed]
+  },
+  mushroom:{
+    stem:0xffe6bc,
+    gills:0xf5c688,
+    rim:0xb72d20,
+    top:0xfc5740,
+    cap:0xf05131,
+    spot:0xffefcf
+  },
+  island:{
+    coast:0x6a8880,
+    sand:0xaaab91,
+    earth:0x477b42,
+    grass:0x86ba51,
+    crown:0x98c251,
+    rock:0x75908b
+  },
+  mountain:{
+    near:0xb7e2d3,
+    far:0xc2e8e4,
+    nearPeak:0x75b4b1,
+    farPeak:0x9bced1,
+    cloud:0xe4f7f5
+  },
+  lake:{
+    water:0x5bc8ce,
+    edge:0xa6e7dc,
+    center:0x76e1cc,
+    rim:0x56d4c7,
+    glints:[0xc3faf1,0x91e4dd,0x4abcc9,0x8fe6dc,0xc0f4e9]
+  },
+  sky:{
+    horizon:0xd5f4ed,
+    zenith:0x5fbde5
+  }
+}
+
+export const worldLight={
+  day:{lake:0xffffff,sky:0xffffff,horizon:0xffffff,glow:.48},
+  dusk:{lake:0xe69291,sky:0xffad86,horizon:0xe1a18a,glow:1.05},
+  night:{lake:0x234d86,sky:0x19294b,horizon:0x2a466c,glow:1.67}
+}

@@ -1,9 +1,9 @@
 import * as T from 'three'
+import {smooth} from './poseCurve.js'
 import {fxMaterial} from '../core/material.js'
 import {clipPeak} from './clips.js'
 
 const samples=48
-const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b)
 
 function brushMaterial(colors,seed,ink){
   return fxMaterial({
@@ -82,7 +82,10 @@ function stroke(actor,motion,index,binding,colors,seed){
     if(!mesh.visible)return
     const u=(p-start)/(end-start)
     const n=Math.min(samples,Math.ceil(u*samples))
-    if(last>=0)pos.array.set(original.subarray(last*6,last*6+6),last*6)
+    if(last>=0){
+      const offset=last*6
+      for(let i=offset;i<offset+6;i++)pos.array[i]=original[i]
+    }
     if(u<1){
       if(binding.strike){
         tip.setFromMatrixPosition(actor.sockets[binding.socket].matrixWorld)
@@ -93,8 +96,8 @@ function stroke(actor,motion,index,binding,colors,seed){
         tip.setFromMatrixPosition(actor.sockets.weapon_tip.matrixWorld).toArray(pos.array,6*n+3)
       }
     }
+    if(last>=0||u<1)pos.needsUpdate=true
     last=u<1?n:-1
-    pos.needsUpdate=true
     geometry.setDrawRange(0,n*6)
     uniforms.progress.value=u
     uniforms.fade.value=smooth(0,.15,u)*(1-smooth(1,1.92,u))
@@ -115,7 +118,9 @@ function splash(group,colors,seed,scale){
   const rays=[]
   for(let i=0;i<count;i++){
     const a=2.4*i+seed,b=Math.sin(11*i+seed),r=.6+.48*Math.cos(i*13.4)
-    rays.push(new T.Vector3(Math.cos(a)*r,b*.73,Math.sin(a)*r))
+    const ray=new T.Vector3(Math.cos(a)*r,b*.73,Math.sin(a)*r)
+    const rotation=new T.Quaternion().setFromEuler(new T.Euler(i*2.1,Math.atan2(-ray.z,ray.x),Math.atan2(ray.y,Math.hypot(ray.x,ray.z)),'YZX'))
+    rays.push({ray,rotation})
     mesh.setColorAt(i,palette[i%3])
   }
   mesh.frustumCulled=false
@@ -124,6 +129,7 @@ function splash(group,colors,seed,scale){
   const glint=new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({color:palette[2].clone().multiplyScalar(5)}))
   glint.rotation.z=.51
   group.add(glint)
+  let lastAge
   return (point,age)=>{
     const u=age/.41
     mesh.visible=u>=0&&u<1
@@ -132,12 +138,14 @@ function splash(group,colors,seed,scale){
     mesh.position.copy(point)
     glint.position.copy(point)
     glint.scale.set(1.48,.055,.055).multiplyScalar(scale*(1-smooth(.015,.115,age)))
+    if(age===lastAge)return
+    lastAge=age
     const speed=scale*(1-(1-u)**3)
     for(let i=0;i<count;i++){
-      const ray=rays[i],size=scale*(1-u)*(.008+.012*(i%4))
+      const {ray,rotation}=rays[i],size=scale*(1-u)*(.008+.012*(i%4))
       scratch.position.copy(ray).multiplyScalar(speed*1.72)
       scratch.position.y-=scale*.76*u*u
-      scratch.rotation.set(i*2.1,Math.atan2(-ray.z,ray.x),Math.atan2(ray.y,Math.hypot(ray.x,ray.z)),'YZX')
+      scratch.quaternion.copy(rotation)
       scratch.scale.set(size*(2.5+5*(1-u)),size*.5,size*.72)
       scratch.updateMatrix()
       mesh.setMatrixAt(i,scratch.matrix)

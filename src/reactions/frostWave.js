@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
-import {lcg} from '../core/rng.js'
+import {lcg,randomFloats} from '../core/rng.js'
 import {instancedPlane} from '../core/geometry/instanced.js'
 import {smooth} from '../combat/plan.js'
 
@@ -118,7 +118,7 @@ function sheet(compact){
 
 function spray(n,seed){
   const next=lcg(seed)
-  const random=Float32Array.from({length:4*n},next)
+  const random=randomFloats(4*n,next)
   return {
     geometry:instancedPlane({count:n,attributes:{seed4:[random,4]}}),
     vertex:`

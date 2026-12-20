@@ -39,6 +39,17 @@ function triangles(root){
   return {batches,total}
 }
 
+// Strict upper bounds skip zero-area batches, including coincident seams.
+function batchAt(batches,area){
+  let lo=0,hi=batches.length-1
+  while(lo<hi){
+    const mid=(lo+hi)>>1
+    if(batches[mid].total>area)hi=mid
+    else lo=mid+1
+  }
+  return batches[lo]
+}
+
 export function sampleSurface(root,count,seed){
   root.updateWorldMatrix(true,true)
   const {batches,total}=triangles(root)
@@ -46,7 +57,7 @@ export function sampleSurface(root,count,seed){
   const grouped=new Map()
   for(let i=0;i<count;i++){
     const area=random()*total
-    const {mesh,cumulative}=batches.find(b=>b.total>area)
+    const {mesh,cumulative}=batchAt(batches,area)
     let lo=0,hi=cumulative.length-1
     while(lo<hi){
       const mid=(lo+hi)>>1
@@ -82,17 +93,58 @@ function limits(root,axis){
 // never interpolate through empty space. A random seek only selects a buffer.
 export function bakeCut(rig,samples,count,pose){
   const root=rig.group,inv=new T.Matrix4(),matrix=new T.Matrix4()
-  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),local=new T.Vector3()
-  const prior=Array.from({length:count},()=>new T.Vector3())
+  const local=new T.Vector3()
+  const prior=new Float64Array(count*3)
   const previous=new Float32Array(count)
   const anchors=new Float32Array(count*8)
-  const planes=[]
+  const planes=[],steps=6
+  const axis=new T.Vector3()
+  // Keep the caller's sample groups reusable by every beat. As each particle
+  // crosses the cut plane, take it out of the remaining interpolation work.
+  const groups=Array.from(samples,([mesh,points])=>({mesh,points:points.slice(),left:0}))
+  function cross(group,side,begin,step,threshold){
+    const {mesh,points}=group
+    const position=mesh.geometry.attributes.position
+    matrix.multiplyMatrices(inv,mesh.matrixWorld)
+    let slot=0
+    while(slot<group.left){
+      const sample=points[slot]
+      const {i,u,v,w,a,b,c}=sample
+      const offset=3*i
+      // Read the current triangle even on the deforming cape. Attribute
+      // access preserves Three's normalized and interleaved buffer handling.
+      local.set(
+        position.getX(a)*u+position.getX(b)*v+position.getX(c)*w,
+        position.getY(a)*u+position.getY(b)*v+position.getY(c)*w,
+        position.getZ(a)*u+position.getZ(b)*v+position.getZ(c)*w
+      ).applyMatrix4(matrix)
+      const gap=(edge(local,axis)-threshold)*(side?-1:1)
+      local.applyMatrix4(root.matrix)
+      if(step&&(gap>=0||step===steps)){
+        const k=(side*count+i)*4
+        const ratio=gap<=0?1:T.MathUtils.clamp(-previous[i]/(gap-previous[i]),0,1)
+        const x=prior[offset],y=prior[offset+1],z=prior[offset+2]
+        anchors[k]=x+(local.x-x)*ratio
+        anchors[k+1]=y+(local.y-y)*ratio
+        anchors[k+2]=z+(local.z-z)*ratio
+        anchors[k+3]=begin+.28*(step-1+ratio)/steps
+        points[slot]=points[--group.left]
+        points[group.left]=sample
+      }else{
+        prior[offset]=local.x
+        prior[offset+1]=local.y
+        prior[offset+2]=local.z
+        previous[i]=gap
+        slot++
+      }
+    }
+  }
   for(const side of [0,1]){
     const begin=side?.58:.14
     pose(begin+.14)
     root.updateWorldMatrix(true,true)
     inv.copy(root.matrixWorld).invert()
-    const axis=new T.Vector3().setFromMatrixPosition(rig.sockets.weapon_tip.matrixWorld).applyMatrix4(inv)
+    axis.setFromMatrixPosition(rig.sockets.weapon_tip.matrixWorld).applyMatrix4(inv)
     axis.y-=.91
     if(axis.length()<.05)axis.set(-.35,1,.3)
     axis.normalize()
@@ -100,33 +152,14 @@ export function bakeCut(rig,samples,count,pose){
     // Keep an identical orientation and range on CPU and GPU.
     const plane=new T.Vector4(axis.x,axis.y,axis.z,0)
     const planeAt=u=>plane.setW(T.MathUtils.lerp(low,high,side?u:1-u))
-    const steps=6
+    for(const group of groups)group.left=group.points.length
     for(let j=0;j<=steps;j++){
       const f=j/steps
       pose(begin+.28*f)
       root.updateWorldMatrix(true,true)
       inv.copy(root.matrixWorld).invert()
       const threshold=planeAt(f).w
-      for(const [mesh,points] of samples){
-        const position=mesh.geometry.attributes.position
-        matrix.multiplyMatrices(inv,mesh.matrixWorld)
-        for(const {i,a:ia,b:ib,c:ic,u,v,w} of points){
-          const k=(side*count+i)*4
-          if(anchors[k+3])continue
-          a.fromBufferAttribute(position,ia);b.fromBufferAttribute(position,ib);c.fromBufferAttribute(position,ic)
-          local.copy(a).multiplyScalar(u).addScaledVector(b,v).addScaledVector(c,w).applyMatrix4(matrix)
-          const gap=(edge(local,axis)-threshold)*(side?-1:1)
-          local.applyMatrix4(root.matrix)
-          if(j&&(gap>=0||j===steps)){
-            const ratio=gap<=0?1:T.MathUtils.clamp(-previous[i]/(gap-previous[i]),0,1)
-            prior[i].lerp(local,ratio).toArray(anchors,k)
-            anchors[k+3]=begin+.28*(j-1+ratio)/steps
-          }else{
-            prior[i].copy(local)
-            previous[i]=gap
-          }
-        }
-      }
+      for(const group of groups)if(group.left)cross(group,side,begin,j,threshold)
     }
     planes.push(planeAt)
   }

@@ -38,22 +38,28 @@ export function kiln(group,r){
   const nearby=variant===0||variant===3
   const roots=[]
   const seg=[64,48,36,24][lod]
+  // Each LOD owns one immutable set of shapes. Particle attributes are seeded
+  // by count, so the orbs can reuse them while animating independent uniforms.
+  const amount=Math.max(9,Math.ceil((variant===5?139:variant===0?91:72)*density/Math.sqrt(count)))
+  const plane=new T.PlaneGeometry(2,2)
+  const shell=new T.SphereGeometry(1.05,seg,seg*.5)
+  const loops=copies(amount,seg*.5,2)
+  const embers=count>1?copies(Math.ceil(323*density)):null
   for(let i=0;i<count;i++){
     const root=new T.Group()
     group.add(root)
     const controls={offset:{value:i*7.9},opacity:{value:1}}
     const body=new T.Vector4()
     roots.push({root,body,controls})
-    layer(root,'Backscatter',new T.PlaneGeometry(2,2),halo,1,{uniforms:controls,add:true})
-    layer(root,'Flowing obsidian',new T.SphereGeometry(1.05,seg,seg*.5),glass,3,{uniforms:controls})
-    const amount=Math.max(9,Math.ceil((variant===5?139:variant===0?91:72)*density/Math.sqrt(count)))
-    layer(root,'Coronal loops',copies(amount,seg*.5,2),flares,4,{uniforms:controls,two:true,add:true})
+    layer(root,'Backscatter',plane,halo,1,{uniforms:controls,add:true})
+    layer(root,'Flowing obsidian',shell,glass,3,{uniforms:controls})
+    layer(root,'Coronal loops',loops,flares,4,{uniforms:controls,two:true,add:true})
     if(count>1){
-      layer(group,'Orbiting embers',copies(Math.ceil(323*density)),sparks,5,{uniforms:{body:{value:body},fade:controls.opacity},add:true})
+      layer(group,'Orbiting embers',embers,sparks,5,{uniforms:{body:{value:body},fade:controls.opacity},add:true})
     }
   }
   if(count===1)layer(group,'Radiant embers',copies(Math.ceil(827*density)),sparks,5,{add:true})
-  const base=layer(group,'Molten scar',new T.PlaneGeometry(2,2),ground,0,{two:true})
+  const base=layer(group,'Molten scar',plane,ground,0,{two:true})
   base.scale.set(4.86,1,4.86)
   if(variant===0)fuel(group,layer,r,lod)
   if(nearby)layer(group,'Carbon plume',copies(14+Math.round(43*density)),dust,2)

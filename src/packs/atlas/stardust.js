@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
+import {instancedPlane} from '../../core/geometry/instanced.js'
 import {dynamics} from './dynamics.js'
 import {tracer} from './starFlow.js'
 import {ease} from './flightMotion.js'
@@ -44,18 +45,14 @@ const fragment=`
 
 export function stardust(group,r,rand){
   const count=Math.floor((r.lod>=2||r.quality==='eco'?2600:9600)*Math.min(1.6,r.density??1))
-  const geometry=new T.InstancedBufferGeometry()
-  const quad=new T.PlaneGeometry(2,2)
-  geometry.setIndex(quad.index)
-  geometry.setAttribute('position',quad.attributes.position)
-  geometry.setAttribute('uv',quad.attributes.uv)
+  const geometry=instancedPlane({count})
+  geometry.deleteAttribute('normal')
   const channel=key=>{
     const a=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
     geometry.setAttribute(key,a.setUsage(T.DynamicDrawUsage))
     return a
   }
   const head=channel('origin'),tail=channel('previous')
-  geometry.instanceCount=count
   const material=fxMaterial({vertex,fragment,uniforms:{tint:{value:new T.Color(r.colors[1])}},
     blending:T.AdditiveBlending,transparent:true,depthWrite:false,side:T.DoubleSide})
   material.forceSinglePass=true
@@ -64,16 +61,18 @@ export function stardust(group,r,rand){
   stars.renderOrder=8
   stars.frustumCulled=false
   group.add(stars)
-  const transport=dynamics(r),p=new T.Vector3(),q=new T.Vector3()
+  const transport=dynamics(r),p=new T.Vector3(),q=new T.Vector3(),empty=[]
+  const rarity=new Float64Array(count)
+  for(let i=0;i<count;i++)rarity[i]=rand(i+2303)**8
   return (t,wx,wz)=>{
     stars.visible=t>0&&t<20.95
     if(!stars.visible)return
-    const map=transport([],t/21,wx,wz)
+    const map=transport(empty,t/21,wx,wz)
     const gain=ease(t*6)*(1-ease((t-19.8)/1.15))
     const moving=ease((t-.35)*3)*(1-ease((t-5.8)/1.2))
     for(let i=0;i<count;i++){
       const glow=tracer(i,t,rand,p)
-      const rare=rand(i+2303)**8
+      const rare=rarity[i]
       if(moving&&rare>.07)tracer(i,t-moving*(.034+.087*rare),rand,q)
       else q.copy(p)
       if(map){map(p,.24);map(q,.24)}

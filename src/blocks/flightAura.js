@@ -9,6 +9,11 @@ export function flightAura(ctx,p,tracker){
   const path=Array.from({length:steps+1},()=>new T.Vector3())
   const tangent=new T.Vector3(),prior=new T.Vector3(),normal=new T.Vector3(),cross=new T.Vector3()
   const transport=new T.Quaternion(),offset=new T.Vector3()
+  const inverse=new T.Matrix4(),point=new T.Vector3()
+  const sections=Array.from({length:sides+1},(_,j)=>{
+    const angle=2*Math.PI*j/sides
+    return {cos:Math.cos(angle),sin:Math.sin(angle),third:angle*3,seventh:angle*7}
+  })
   const geo=new T.BufferGeometry(),indices=[]
   const n=(steps+1)*(sides+1)
   const pos=ctx.geo.dynamicAttribute(n,3)
@@ -56,16 +61,21 @@ export function flightAura(ctx,p,tracker){
       }`
   })
   const mesh=tracker.mesh('flight-aura',geo,mat,4)
+  let lastTime
   return {
     update(t,extra={}){
       const time=extra.tScene??t
       ctx.group.updateWorldMatrix(true,false)
+      inverse.copy(ctx.group.matrixWorld).invert()
+      let dirty=lastTime!==time
       let length=0
       for(let i=0;i<=steps;i++){
         const ts=time-span*i/steps
         const sample=resolvePoint(ctx,p.from,Math.max(0,ts))
-        if(sample)ctx.group.worldToLocal(path[i].fromArray(sample))
-        else path[i].set(2.4*Math.sin(ts*2.6),1.6+.7*Math.sin(ts*5.2),1.3*Math.cos(ts*2.6))
+        if(sample)point.fromArray(sample).applyMatrix4(inverse)
+        else point.set(2.4*Math.sin(ts*2.6),1.6+.7*Math.sin(ts*5.2),1.3*Math.cos(ts*2.6))
+        if(!dirty&&!path[i].equals(point))dirty=true
+        path[i].copy(point)
         if(i)length+=path[i].distanceTo(path[i-1])
       }
       const speed=length/span
@@ -74,9 +84,12 @@ export function flightAura(ctx,p,tracker){
       uniforms.uTime.value=time
       uniforms.uEnv.value=smoothstep(.09,1.8,speed)*fade
       mesh.visible=uniforms.uEnv.value>.0001
-      if(!mesh.visible)return
+      if(!mesh.visible){lastTime=undefined;return}
+      if(!dirty)return
+      lastTime=time
       prior.set(0,0,1)
       normal.set(0,1,0)
+      const baseWidth=p.width*(.7+.3*smoothstep(.5,8,speed))
       for(let i=0;i<=steps;i++){
         tangent.subVectors(path[Math.min(steps,i+1)],path[Math.max(0,i-1)])
         if(tangent.lengthSq()<1e-8)tangent.copy(prior)
@@ -86,14 +99,15 @@ export function flightAura(ctx,p,tracker){
         cross.crossVectors(normal,tangent).normalize()
         prior.copy(tangent)
         const age=i/steps
-        const width=p.width*(.7+.3*smoothstep(.5,8,speed))*(.67+.39*smoothstep(0,.15,age))*(1-.83*age)
+        const width=baseWidth*(.67+.39*smoothstep(0,.15,age))*(1-.83*age)
+        const spread=p.spread*(.15+.52*age)
         for(let j=0;j<=sides;j++){
           const index=i*(sides+1)+j
-          const angle=2*Math.PI*j/sides
-          const wave=Math.sin(angle*3+time*5-age*8)+.54*Math.sin(angle*7-time*7+age*13)
-          offset.copy(normal).multiplyScalar(Math.cos(angle)).addScaledVector(cross,Math.sin(angle))
+          const section=sections[j]
+          const wave=Math.sin(section.third+time*5-age*8)+.54*Math.sin(section.seventh-time*7+age*13)
+          offset.copy(normal).multiplyScalar(section.cos).addScaledVector(cross,section.sin)
           radial.setXYZ(index,offset.x,offset.y,offset.z)
-          offset.multiplyScalar(width*(1+p.spread*(.15+.52*age)*wave)).add(path[i])
+          offset.multiplyScalar(width*(1+spread*wave)).add(path[i])
           pos.setXYZ(index,offset.x,offset.y,offset.z)
         }
       }

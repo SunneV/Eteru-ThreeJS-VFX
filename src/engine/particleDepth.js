@@ -1,10 +1,10 @@
 import * as T from 'three'
+import {shaderMain} from '../core/glsl/envelope.js'
 
 // Each renderer samples one immutable copy of its opaque depth per frame.
 // The active framebuffer must never be sampled by its own transparent pass.
 const passes=new WeakMap()
 const installed=new WeakSet()
-const main=/void\s+main\s*\(\s*(?:void)?\s*\)/
 export const depthSource=`
 uniform highp sampler2D uParticleDepth;
 uniform vec4 uParticleProjection;
@@ -39,7 +39,7 @@ export function installSoftParticles(root){
   root.traverse(obj=>{
     const mat=obj.material,g=obj.geometry
     if(!mat?.isShaderMaterial||installed.has(mat)||!mat.transparent||mat.depthWrite||!mat.depthTest||
-       mat.uniforms.uParticleDepth||!main.test(mat.fragmentShader)||
+       mat.uniforms.uParticleDepth||!shaderMain.test(mat.fragmentShader)||
        !mat.fragmentShader.includes('gl_FragColor')||mat.fragmentShader.includes('gl_FragDepth'))return
     // Keep decals, solid meshes and ray-marched volumes on their own depth rules.
     const billboard=obj.isPoints||g?.isInstancedBufferGeometry&&g.attributes.position?.count<=8
@@ -53,7 +53,7 @@ export function installSoftParticles(root){
     mat.onBeforeCompile=function(shader,renderer){
       compile.call(this,shader,renderer)
       shader.uniforms={...shader.uniforms,uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:fade}
-      shader.fragmentShader=depthSource+shader.fragmentShader.replace(main,'void particleSurface()')+
+      shader.fragmentShader=depthSource+shader.fragmentShader.replace(shaderMain,'void particleSurface()')+
         '\nvoid main(){particleSurface();'+output+'*=particleContact();}\n'
     }
     const before=mat.onBeforeRender

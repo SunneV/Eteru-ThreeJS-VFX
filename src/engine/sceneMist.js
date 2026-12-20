@@ -5,11 +5,13 @@ import {mistVolume} from './mistVolume.js'
 // Evaluate a low bank directly from the authored clock and a short swept path.
 // The volume pass adds height, 3D noise, light and scene-depth occlusion.
 const capacity=16
+const maxShields=4
 const shade=`
   uniform float resolution,span,clock;
   uniform vec2 breeze;
   uniform int activeWakes,shieldCount;
-  uniform vec4 shields[4],normals[4];
+  uniform vec4 shields[${maxShields}],normals[${maxShields}];
+  uniform int panelMask[${capacity}];
   uniform vec4 paths[${capacity}],shapes[${capacity}];
   void main(){
     vec2 uv=gl_FragCoord.xy/resolution;
@@ -24,9 +26,9 @@ const shade=`
     float openAir=1.;
     for(int j=0;j<shieldCount;j++){
       vec4 s=shields[j],n=normals[j];
-      vec3 q=vec3(p.x-s.x,.35-s.y,p.y-s.z);
-      float side=dot(q,n.xyz);
-      float d=n.w>0.?length(q)-s.w:max(abs(side)-.15,length(q-side*n.xyz)-s.w);
+      vec3 qLocal=vec3(p.x-s.x,.35-s.y,p.y-s.z);
+      float side=dot(qLocal,n.xyz);
+      float d=n.w>0.?length(qLocal)-s.w:max(abs(side)-.15,length(qLocal-side*n.xyz)-s.w);
       openAir*=mix(1.,smoothstep(-.1,.19,d),abs(n.w));
       energy+=abs(n.w)*(1.-smoothstep(.0,.56,abs(d)))*.55;
     }
@@ -40,17 +42,19 @@ const shade=`
       float amount=(1.-smoothstep(.15,2.25,h))*mix(.56,1.,t)*min(1.,abs(shape.w));
       // Test a cast against the actual raised plane before adding a
       // luminous lip. Analytic wakes must not shine through the shield.
-      if(shape.w>0.)for(int j=0;j<shieldCount;j++){
-        vec4 s=shields[j],n=normals[j];
-        if(n.w>=0.)continue;
+      if(panelMask[i]!=0){
         vec2 origin=a+v*t;
         vec2 ray=p-origin;
-        float denom=dot(ray,n.xz);
-        if(abs(denom)<.0001)continue;
-        float hit=(dot(s.xz-origin,n.xz)+(s.y-h)*n.y)/denom;
-        if(hit<-.01||hit>1.||hit<=.01&&denom>0.)continue;
-        float edge=length(vec3(origin+ray*hit-s.xz,h-s.y));
-        amount*=mix(1.,smoothstep(s.w-.08,s.w+.08,edge),-n.w);
+        for(int j=0;j<shieldCount;j++){
+          if((panelMask[i] & (1<<j))==0)continue;
+          vec4 s=shields[j],n=normals[j];
+          float denom=dot(ray,n.xz);
+          if(abs(denom)<.0001)continue;
+          float hit=(dot(s.xz-origin,n.xz)+(s.y-h)*n.y)/denom;
+          if(hit<-.01||hit>1.||hit<=.01&&denom>0.)continue;
+          float edge=length(vec3(origin+ray*hit-s.xz,h-s.y));
+          amount*=mix(1.,smoothstep(s.w-.08,s.w+.08,edge),-n.w);
+        }
       }
       float r=d/shape.x+.21*(billow-.5);
       float core=1.-smoothstep(.24,1.,r);
@@ -65,9 +69,13 @@ const shade=`
 `
 const uniform=value=>({value})
 const vectors=length=>uniform(Array.from({length},()=>new T.Vector4()))
-const rings=new Set(['blk-shockwave-ring','blk-cloud-parting-blast','blk-volume-plume'])
-const shields=new Set(['blk-water-serpent'])
-const traced=new Set(['blk-zoltraak-barrage','blk-beam-tube','blk-homing-ribbons','blk-aether-loom'])
+// Traced blocks already supply their own world-space paths via interaction.
+const mistInteraction=new Map([
+  ['blk-shockwave-ring','ring'],['blk-cloud-parting-blast','ring'],['blk-volume-plume','ring'],
+  ['blk-water-serpent','shield'],
+  ['blk-zoltraak-barrage','traced'],['blk-beam-tube','traced'],
+  ['blk-homing-ribbons','traced'],['blk-aether-loom','traced']
+])
 
 export function sceneMist(renderer,quality,schedule){
   const outdoor=schedule.stage?.preset==='meadow-aqueduct'
@@ -82,7 +90,8 @@ export function sceneMist(renderer,quality,schedule){
     mistLow:uniform(new T.Vector3(...(outdoor?[.43,.34,.25]:[.105,.145,.21]))),
     mistHigh:uniform(new T.Vector3(...(outdoor?[.91,.73,.53]:[.44,.55,.72]))),
     paths:vectors(capacity),shapes:vectors(capacity),activeWakes:uniform(0),
-    shields:vectors(4),normals:vectors(4),shieldCount:uniform(0)
+    shields:vectors(maxShields),normals:vectors(maxShields),shieldCount:uniform(0),
+    panelMask:uniform(new Int32Array(capacity))
   }
   let volume,triangle
   function set(enabled){
@@ -94,14 +103,30 @@ export function sceneMist(renderer,quality,schedule){
     }else if(!enabled&&volume){
       volume.dispose()
       triangle.dispose()
+      triangle=null
       volume=null
     }
+  }
+  // The fragment shader rejects a wake beyond 1.9 radii. Its ray ends
+  // there or earlier, so a disjoint panel cannot attenuate it. Include the
+  // .08 m feather and a margin for float rounding. Leave exact hits to GLSL.
+  function considerPanel(i,j){
+    const shape=grid.shapes.value[i]
+    if(shape.w<=0||grid.normals.value[j].w>=0)return
+    const path=grid.paths.value[i],s=grid.shields.value[j]
+    const vertical=s.w+.25,reach=vertical+1.9*shape.x
+    if(s.y<Math.min(shape.y,shape.z)-vertical||s.y>Math.max(shape.y,shape.z)+vertical||
+       s.x<Math.min(path.x,path.z)-reach||s.x>Math.max(path.x,path.z)+reach||
+       s.z<Math.min(path.y,path.w)-reach||s.z>Math.max(path.y,path.w)+reach)return
+    grid.panelMask.value[i]|=1<<j
   }
   function wake(a,b,r,light=-1){
     if(!a||!b||Math.min(a[1],b[1])>=2.25||r<.04||grid.activeWakes.value>=capacity)return
     const i=grid.activeWakes.value++
     grid.paths.value[i].set(a[0],a[2],b[0],b[2])
     grid.shapes.value[i].set(r,a[1],b[1],light)
+    grid.panelMask.value[i]=0
+    if(light>0)for(let j=0;j<grid.shieldCount.value;j++)considerPanel(i,j)
   }
   // Blocks already know the real world-space trajectory, including a
   // frozen release pose, deflection, target motion and individual bolt delay.
@@ -113,7 +138,7 @@ export function sceneMist(renderer,quality,schedule){
     wake(start,end,radius,strength)
   }
   function shield(holder,radius,panels,raise){
-    if(raise<=0||grid.shieldCount.value>=4)return
+    if(raise<=0||grid.shieldCount.value>=maxShields)return
     holder.updateWorldMatrix(true,false)
     const m=holder.matrixWorld
     a.setFromMatrixPosition(m)
@@ -121,6 +146,7 @@ export function sceneMist(renderer,quality,schedule){
     const i=grid.shieldCount.value++
     grid.shields.value[i].set(a.x,a.y,a.z,radius*m.getMaxScaleOnAxis()*raise)
     grid.normals.value[i].set(b.x,b.y,b.z,panels?-raise:raise)
+    if(panels)for(let k=0;k<grid.activeWakes.value;k++)considerPanel(k,i)
   }
   function wave(group,radius,strength){
     group.updateWorldMatrix(true,false)
@@ -136,7 +162,7 @@ export function sceneMist(renderer,quality,schedule){
     grid.shieldCount.value=0
     for(const rig of rigs.values()){
       if(!rig.group?.visible)continue
-      const now=rig.getSocket?.('origin')??rig.group.position.toArray()
+      const now=rig.getSocket?.('origin')??rig.group.position.toArray(start)
       const then=rig.sampleSocket?.('origin',Math.max(0,sim-.34))??now
       const travel=Math.hypot(now[0]-then[0],now[2]-then[2])
       wake(travel>6?now:then,now,.83+Math.min(travel,3)*.17)
@@ -151,23 +177,24 @@ export function sceneMist(renderer,quality,schedule){
       const render=spec.doc.render
       if(!render)continue
       const params=render.params??{}
-      const [start,end]=spec.at
-      const age=(display/schedule.duration-start)/Math.max(.00001,end-start)
+      const [from,to]=spec.at
+      const age=(display/schedule.duration-from)/Math.max(.00001,to-from)
       const fade=T.MathUtils.smoothstep(age,0,.12)*(1-T.MathUtils.smoothstep(age,.7,1))
-      if(shields.has(render.kind)||rings.has(render.kind)){
-        const pos=spec.anchor?anchors.get(spec.anchor):node.position.toArray()
-        if(shields.has(render.kind))wake(pos,pos,(params.radius??1)*spec.scale,.92*fade)
+      const mode=mistInteraction.get(render.kind)
+      if(mode==='shield'||mode==='ring'){
+        const pos=spec.anchor?anchors.get(spec.anchor):node.position.toArray(start)
+        if(mode==='shield')wake(pos,pos,(params.radius??1)*spec.scale,.92*fade)
         else{
           const size=Math.min(13,(params.maxRadius??params.domeRadius??params.radius??2)*spec.scale)
           wake(pos,pos,size*(1-(1-age)**2),fade)
         }
-      }else if(params.from&&params.to&&!traced.has(render.kind)){
+      }else if(params.from&&params.to&&mode!=='traced'){
         wake(endpoint(params.from),endpoint(params.to),.43+(params.radius??.15),.75*fade)
       }
     }
     for(const {node} of spawns){
       if(!node.visible)continue
-      const p=node.position.toArray()
+      const p=node.position.toArray(start)
       wake(p,p,.53,.42)
     }
   }

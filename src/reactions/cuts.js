@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {instancedPlane} from '../core/geometry/instanced.js'
-import {lcg} from '../core/rng.js'
+import {lcg,randomFloats} from '../core/rng.js'
 import {smooth} from '../combat/plan.js'
 import {receivers,followSurface,surfaceMesh} from './cutsPlane.js'
 
@@ -10,21 +10,22 @@ import {receivers,followSurface,surfaceMesh} from './cutsPlane.js'
 export function bladeScar(beat,hit,radius){
   const inv=hit.rotation.clone().invert()
   const at=(hit.event.contact-beat.cutStart)/(beat.cutEnd-beat.cutStart)
-  const points=[],path=beat.path
-  let nearest=Infinity,centre=hit.uv.clone()
+  const path=beat.path,first=new T.Vector2(),direction=new T.Vector2()
+  const a=new T.Vector3(),b=new T.Vector3(),centre=hit.uv.clone()
+  let nearest=Infinity,started=false
   for(let i=0;i<path.length;i++){
     const distance=Math.abs(i/(path.length-1)-at)
     if(distance>.17)continue
-    const a=path[i].base.clone().sub(hit.point).applyQuaternion(inv)
-    const b=path[i].tip.clone().sub(hit.point).applyQuaternion(inv)
+    a.copy(path[i].base).sub(hit.point).applyQuaternion(inv)
+    b.copy(path[i].tip).sub(hit.point).applyQuaternion(inv)
     const u=Math.abs(a.z-b.z)>1e-6?a.z/(a.z-b.z):.85
     const cross=u>=0&&u<=1
     const p=a.lerp(b,cross?u:.85)
-    const xy=new T.Vector2(p.x,p.y)
-    points.push(xy)
-    if(cross&&distance<nearest){nearest=distance;centre.copy(xy)}
+    direction.set(p.x,p.y)
+    if(!started){first.copy(direction);started=true}
+    if(cross&&distance<nearest){nearest=distance;centre.copy(direction)}
   }
-  const direction=points.at(-1).clone().sub(points[0])
+  direction.sub(first)
   if(direction.lengthSq()<1e-7)direction.set(Math.cos(beat.tilt),Math.sin(beat.tilt))
   direction.normalize()
   centre.clampLength(0,.68*radius)
@@ -74,7 +75,7 @@ const etching=`
 // A single instanced draw contains hot grazing filaments and tumbling chips.
 function sparks(group,colors,seed,compact,steel){
   const n=compact?4:steel?67:42
-  const next=lcg(seed),random=Float32Array.from({length:4*n},next)
+  const next=lcg(seed),random=randomFloats(4*n,next)
   const geo=instancedPlane({count:n,attributes:{seed4:[random,4]}})
   const uniforms={hot:{value:colors[2]},body:{value:colors[1]},age:{value:0},
     direction:{value:new T.Vector2()},breaking:{value:0},scale:{value:1}}

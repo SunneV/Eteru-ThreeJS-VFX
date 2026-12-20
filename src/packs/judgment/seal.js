@@ -1,8 +1,7 @@
 // Polar coordinates keep the inscription aligned to the rotating rim.
 // Glyphs have a stem and several selected strokes with antialiased caps.
 import {finish} from './common.js'
-export const writing=`
-  varying vec2 uv0;
+const glyphs=`
   float aa=.003;
   float line(float d,float w){return (1.-smoothstep(w,w+aa,abs(d)))*min(1.,(w+.003)*3./aa);}
   float seg(vec2 p,vec2 a,vec2 b){
@@ -21,32 +20,9 @@ export const writing=`
     if(k>11.)d=min(d,seg(q,vec2(-.071,-.034),vec2(.042,.083)));
     return line(d,.011);
   }
-  void main(){
-    vec2 xy=uv0;
-    float r=length(xy)+.0001, a=atan(xy.y,xy.x+.00001);
-    aa=clamp(fwidth(r)*.82,.002,.07);
-    if(r>5.85)discard;
-    float k=orderNo;
-    float d=a+spin;
-    float w=(fract(d*k/TAU+.5)-.5)*TAU/k;
-    vec2 arm=unit(w)*r;
-    arm.y=abs(arm.y);
-    float fade=smoothstep(.0,.082,p-.046*r/5.-.027*sin(d*3.))*seal;
-    float wheel=0.,runes=0.,accents=0.,hot=.0;
-    // The exposed extremities finish as lancet points with small satellite diamonds.
-    vec2 tip=arm-vec2(4.79,0.);
-    float diamond=abs(tip.x)*.31+tip.y;
-    wheel+=line(diamond-.115,.015)+line(diamond-.062,.01);
-    hot+=1.13*line(tip.y,.014)*smoothstep(4.43,4.87,r)*(1.-smoothstep(4.94,5.6,r));
-    wheel+=line(r-4.64,.018)+line(r-4.53,.014)+line(r-4.03,.024)+line(r-3.93,.009);
-    float marks=abs(fract((a-spin)*216./TAU)-.5);
-    accents+=line(r-4.72,.048)*smoothstep(.2,.48,marks)*.7;
-    wheel+=.8*line(r-3.83,.031)*step(.3,fract((a+spin*.57)*k*4./TAU));
-    if(abs(r-4.289)<.226){
-      float i=(a-spin*.65)*80./TAU;
-      float index=floor(fract(floor(i)/80.)*80.+.1);
-      runes=glyph(vec2((fract(i)-.5)*.338,(r-4.289)*.76),floor(16.*hash(vec2(index,seed))));
-    }
+`.trim()
+
+const schoolMotifs=`
     // A different architectural motif for each family.
     float inside=0.,motif=0.;
     vec2 tip0=vec2(3.83,0.);
@@ -92,6 +68,38 @@ export const writing=`
       inside=line(r-3.07+.45*wv,.013)+line(r-1.95+.56*wv,.019);
       accents+=line(length(arm-vec2(3.18,.37))-.31,.018);
     }
+`.trim()
+
+export const writing=`
+  varying vec2 uv0;
+  ${glyphs}
+  void main(){
+    vec2 xy=uv0;
+    float r=length(xy)+.0001, a=atan(xy.y,xy.x+.00001);
+    aa=clamp(fwidth(r)*.82,.002,.07);
+    if(r>5.85)discard;
+    float k=orderNo;
+    float d=a+spin;
+    float w=(fract(d*k/TAU+.5)-.5)*TAU/k;
+    vec2 arm=unit(w)*r;
+    arm.y=abs(arm.y);
+    float fade=smoothstep(.0,.082,p-.046*r/5.-.027*sin(d*3.))*seal;
+    float wheel=0.,runes=0.,accents=0.,hot=.0;
+    // The exposed extremities finish as lancet points with small satellite diamonds.
+    vec2 tip=arm-vec2(4.79,0.);
+    float diamond=abs(tip.x)*.31+tip.y;
+    wheel+=line(diamond-.115,.015)+line(diamond-.062,.01);
+    hot+=1.13*line(tip.y,.014)*smoothstep(4.43,4.87,r)*(1.-smoothstep(4.94,5.6,r));
+    wheel+=line(r-4.64,.018)+line(r-4.53,.014)+line(r-4.03,.024)+line(r-3.93,.009);
+    float marks=abs(fract((a-spin)*216./TAU)-.5);
+    accents+=line(r-4.72,.048)*smoothstep(.2,.48,marks)*.7;
+    wheel+=.8*line(r-3.83,.031)*step(.3,fract((a+spin*.57)*k*4./TAU));
+    if(abs(r-4.289)<.226){
+      float i=(a-spin*.65)*80./TAU;
+      float index=floor(fract(floor(i)/80.)*80.+.1);
+      runes=glyph(vec2((fract(i)-.5)*.338,(r-4.289)*.76),floor(16.*hash(vec2(index,seed))));
+    }
+    ${schoolMotifs}
     float mask=smoothstep(1.04,1.49,r)*(1.-smoothstep(3.77,3.94,r));
     float crossline=cos((fract((a-spin)*k/TAU)-.5)*TAU/k)*r;
     wheel+=line(r-1.25,.019)+line(r-1.42,.012)+line(r-2.97,.008)+mask*(.53*motif+.68*inside);

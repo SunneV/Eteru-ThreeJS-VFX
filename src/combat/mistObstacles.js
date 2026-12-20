@@ -1,5 +1,5 @@
 import {maxOpponents} from './plan.js'
-import {Vector4} from 'three'
+import {Vector3,Vector4} from 'three'
 import {barrierWindow} from './defenses.js'
 import {wardRise} from './groupWard.js'
 
@@ -20,7 +20,7 @@ export function mistObstacles(plan,cast){
     solids[i].set(p.x,p.y+lift,p.z,radius)
     normals[i].set(axis?.x??0,axis?.y??0,axis?.z??0,kind)
   }
-  const expansion={value:0}
+  const expansion={value:0},shield=new Vector3()
   function update(t,dt){
     expansion.value=0
     active.value=0
@@ -33,12 +33,13 @@ export function mistObstacles(plan,cast){
       const actor=body.rig.group
       if(actor.visible&&actor.scale.x>.3)add(actor.position,.39*actor.scale.x,0,null,.99*actor.scale.x)
     }
-    for(const [i,o] of cast.opponents.entries()){
+    for(let i=0;i<cast.opponents.length;i++){
+      const o=cast.opponents[i]
       const wall=barriers[i]
       if(wall){
         if(t<wall.breach)add(o.ward,wall.radius*wall.riseAt(t),1,o.front)
       }else if(o.defending)add(o.ward,1.2*o.guardWeight,1,o.front)
-      else if(o.defense==='guard')add(o.point('weapon_mid'),.61,1,o.front)
+      else if(o.defense==='guard')add(o.point('weapon_mid',shield),.61,1,o.front)
     }
   }
   return {update,uniforms:{solids:{value:solids},normals:{value:normals},solidCount:active,expansion}}

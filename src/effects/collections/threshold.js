@@ -1,3 +1,5 @@
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
+import {polar as glslPolar} from '../../core/glsl/math.js'
 import * as T from 'three'
 import {sampleVolume} from './spatial.js'
 
@@ -10,7 +12,7 @@ export function threshold(mesh,lod,form){
     uniform float realmDepth;
     varying vec3 localPos,vEye;
     varying vec4 where;
-    vec2 polar(float v){return vec2(cos(v),sin(v));}
+    ${glslPolar}
     float power2(float a){return a*a;}
   `
   const curve=`
@@ -78,7 +80,7 @@ export function threshold(mesh,lod,form){
   // faces of the gate. The profile follows the dimension rather than a
   // fixed screen-space ring. Edges fade before their geometric limit.
   const count=[5,4,3,5,4,6,3,6][form]
-  const flanges=new T.InstancedBufferGeometry().copy(
+  const flanges=instancedFromOwned(
     new T.PlaneGeometry(1,1,sides,high?8:4))
   flanges.instanceCount=Math.min(count,[6,5,3,2][lod])
   const surface=mesh(flanges,depthLaw+curve+`

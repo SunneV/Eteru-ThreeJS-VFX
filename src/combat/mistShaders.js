@@ -49,14 +49,10 @@ export const sourceVertex=`
     gl_Position=vec4(2.*world.x/width,2.*row-1.,0.,1.);
   }
 `
-export const sourceFragment=`
-  uniform float cells;
-  varying vec2 world;
-  varying vec4 segment,wind,profile,altitude,front;
-  void main(){
-    if(floor(gl_FragCoord.y/cells)!=altitude.z||profile.x<.001)discard;
-    vec2 axis=segment.zw-segment.xy;
-    if(front.x==0.&&front.y>0.){
+
+// These paths terminate locally. Their order precedes the generic capsule
+// contribution because their radial profiles have different support.
+const shaftWake=`    if(front.x==0.&&front.y>0.){
       // A shaft splits the air sideways along its whole swept path. Weight
       // the descending wave at the local flight height, including steep arcs.
       float u=clamp(dot(world-segment.xy,axis)/max(.00001,dot(axis,axis)),0.,1.);
@@ -76,20 +72,8 @@ export const sourceFragment=`
       weight*=passage(origin,world,altitude.w,y);
       gl_FragColor=vec4(push,profile.y*(core-.64*lip),profile.z*(.44*core+lip))*weight;
       return;
-    }
-    vec3 shaft=vec3(axis/profile.x,(altitude.y-altitude.x)/profile.w);
-    vec3 point=vec3((world-segment.xy)/profile.x,(altitude.w-altitude.x)/profile.w);
-    float t=clamp(dot(point,shaft)/max(.00001,dot(shaft,shaft)),0.,1.);
-    vec2 v=world-mix(segment.xy,segment.zw,t);
-    float h=(mix(altitude.x,altitude.y,t)-altitude.w)/profile.w;
-    float dist=length(v)/profile.x;
-    float folds=noise(world*.93+segment.xy*.14+altitude.w*.4)-.5;
-    float sdf=length(vec2(dist,h))-1.+folds*.16;
-    float core=1.-smoothstep(-.76,.25,sdf);
-    float rim=1.-smoothstep(0.,.54,abs(sdf));
-    vec2 n=v/max(.06,length(v));
-    vec2 side=vec2(-n.y,n.x);
-    if(front.x>0.){
+    }`
+const pressureFront=`    if(front.x>0.){
       // A smooth pressure front gathers mist on its leading edge and
       // leaves a thinner channel immediately behind it.
       float facing=dot(n,wind.xy/max(.01,length(wind.xy)));
@@ -108,7 +92,29 @@ export const sourceFragment=`
       gain*=passage(segment.xy,world,altitude.w,altitude.x);
       gl_FragColor=vec4(gust*(lip-.24*back),profile.y*(back-1.23*lip),profile.z*lip)*gain;
       return;
-    }
+    }`
+
+export const sourceFragment=`
+  uniform float cells;
+  varying vec2 world;
+  varying vec4 segment,wind,profile,altitude,front;
+  void main(){
+    if(floor(gl_FragCoord.y/cells)!=altitude.z||profile.x<.001)discard;
+    vec2 axis=segment.zw-segment.xy;
+${shaftWake}
+    vec3 shaft=vec3(axis/profile.x,(altitude.y-altitude.x)/profile.w);
+    vec3 point=vec3((world-segment.xy)/profile.x,(altitude.w-altitude.x)/profile.w);
+    float t=clamp(dot(point,shaft)/max(.00001,dot(shaft,shaft)),0.,1.);
+    vec2 v=world-mix(segment.xy,segment.zw,t);
+    float h=(mix(altitude.x,altitude.y,t)-altitude.w)/profile.w;
+    float dist=length(v)/profile.x;
+    float folds=noise(world*.93+segment.xy*.14+altitude.w*.4)-.5;
+    float sdf=length(vec2(dist,h))-1.+folds*.16;
+    float core=1.-smoothstep(-.76,.25,sdf);
+    float rim=1.-smoothstep(0.,.54,abs(sdf));
+    vec2 n=v/max(.06,length(v));
+    vec2 side=vec2(-n.y,n.x);
+${pressureFront}
     float eddy=clamp(dot(wind.xy,side),-2.7,2.7);
     vec2 push=wind.xy*core+(wind.z*n+wind.w*side)*(rim*.66+core*.48)-side*eddy*rim*.83;
     if(core+rim<=0.)discard;

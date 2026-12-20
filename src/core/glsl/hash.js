@@ -10,6 +10,8 @@ export const hash21_g='float hash(vec2 p){vec3 k=fract(vec3(p.xyx)*vec3(.1131,.1
 export const hash21_h='float hash(vec2 p){vec3 h=fract(p.xyx*vec3(.103,.097,.083));h+=dot(h,h.yzx+26.12);return fract((h.x+h.z)*h.y);}'
 export const hash21_i='float hash(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1028,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}'
 export const hash21_sin='float hash(vec2 p){return fract(sin(dot(p,vec2(13.71,79.7)))*4356.72);}'
+export const classicHash21='float hsh(vec2 p){vec3 p3=fract(p.xyx*vec3(.1031,.103,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}'
+export const frostHash21='float frost(vec2 p){vec3 t=fract(vec3(p.xyx)*.1031);t+=dot(t,t.zyx+31.71);return fract((t.x+t.y)*t.z);}'
 
 export const hash11_empower='float hash(float p){return fract(sin(p*31.73+1.79)*37453.825);}'
 export const hash11_duel='float hash(float n){return fract(sin(72.31*n+1.23)*735.536);}'

@@ -1,6 +1,6 @@
-import {lcg,lcgBytes} from '../../core/rng.js'
+import {lcg,lcgBytes,randomFloats} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
-import {instancedFrom} from '../../core/geometry/index.js'
+import {instancedFromOwned} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {contacts} from '../../engine/events/index.js'
 import {profiles,supportsAtmosphere} from '../../shared/atmosphere.js'
@@ -190,10 +190,23 @@ const arcFragment=base+/* glsl */`
     gl_FragColor=vec4(mix(hue,fire,.48*contour+.15),min(.68,alpha));
   }`
 
+// Spatial profile IDs are shared with the catalog. These secondary light
+// and drift parameters belong only to the cinematic atmosphere.
+const subdued={weak:true},dense={intensity:1.39},wide={...dense,spread:1.28}
+const atmosphereSettings=new Map(Object.entries({
+  flame:{weak:true,noRays:true,rise:.22},
+  smoke:{weak:true,noRays:true,rise:.43},
+  plumes:{weak:true,noRays:true,chimney:true},
+  dust:{weak:true,noRays:true},wind:subdued,sparks:subdued,
+  waterfall:{noRays:true},burst:{noRays:true},splash:{noRays:true},
+  vault:{intensity:.48,orbit:true},
+  curse:dense,rift:dense,psyche:dense,elemental:dense,pyre:wide,umbra:wide
+}))
 export function atmosphere(group,r){
   if(!supportsAtmosphere(r)||r.volume===0)return null
   const lod=Math.min(3,Math.max(r.quality==='eco'?2:0,r.lod|0))
   const profile=profiles.get(r.kind),slot=value=>({value})
+  const air=atmosphereSettings.get(r.kind)??{}
   const seed=(r.seed??r.id??0)>>>0
   const rand=lcg(seed)
   const k=rand(),sign=rand()>.5?1:-1
@@ -202,7 +215,7 @@ export function atmosphere(group,r){
   let spread=([2.24,2.87,2.48,2.63,1.42,3.21,2.31][profile]+.51*(k-.5))*scale
   let extent=[5.33,.81,2.27,2.53,4.61,2.36,2.4][profile]
   const rise=new T.Vector3(.09,0,0)
-  const plume=r.kind==='plumes'?Math.floor(r.variant/8):-1
+  const plume=air.chimney?Math.floor(r.variant/8):-1
   if(plume>=0){
     // Thin chimneys and stack exhaust need a suspended plume whose
     // lower edge begins above the masonry, with the same wind response.
@@ -210,22 +223,22 @@ export function atmosphere(group,r){
     spread=plume===0||plume===3?.47:plume===4?.23:.77
     extent=plume===3?3.46:4.62
   }
-  if(r.kind==='flame'||r.kind==='smoke'){
+  if(air.rise!==undefined){
     spread=r.candleFlame?.18:.61*scale
     extent=r.candleFlame?3.84:4.64
-    rise.y=r.kind==='smoke'?.43:.22
+    rise.y=air.rise
   }
-  if(r.kind==='umbra'||r.kind==='pyre')spread*=1.28
+  if(air.spread)spread*=air.spread
   const u={seconds:slot(0),rise:slot(rise),gain:slot(1),depthScale:slot(r.parallax??1),
     curl:slot(r.turbulence??1),profile:slot(profile),spread:slot(spread),extent:slot(extent),
     pitch:slot(sign*(.27+.79*k)),seed:slot(k*6.283),drift:slot(sign*(.43+.44*rand())),
     ink,hue,fire,lattice:slot(noiseMap()),reaction:slot(new T.Vector2()),air:slot(new T.Vector2()),thrust:slot(new T.Vector2())}
   const objects=[]
   const total=[11,8,6,4][lod]
-  const data=Float32Array.from({length:total*4},rand)
+  const data=randomFloats(total*4,rand)
   for(let i=0;i<total;i++)data[4*i]=(i+.38*data[4*i])/total
   function mount(geo,vertexShader,fragmentShader,name,trail=false){
-    const geometry=instancedFrom(geo,total,{strand:[data,4]})
+    const geometry=instancedFromOwned(geo,total,{strand:[data,4]})
     const material=fxMaterial({uniforms:u,transparent:true,depthWrite:false,forceSinglePass:true,
       side:trail?T.DoubleSide:T.FrontSide,blending:T.AdditiveBlending,vertex:vertexShader,fragment:fragmentShader})
     const mesh=new T.Mesh(geometry,material)
@@ -233,11 +246,10 @@ export function atmosphere(group,r){
     group.add(mesh);objects.push(mesh)
   }
   mount(new T.BoxGeometry(2,2,2),fogVertex,fogFragment,'Refracted air')
-  if(lod<2&&!['plumes','dust','waterfall','smoke','flame','burst','splash'].includes(r.kind))
+  if(lod<2&&!air.noRays)
     mount(new T.PlaneGeometry(1,1,lod===0?37:24,1),arcVertex,arcFragment,'Glancing rays',true)
   const events=contacts(r)
-  const weak=['smoke','flame','wind','dust','plumes','sparks'].includes(r.kind)
-  const intensity=r.kind==='vault'?.48:weak?(r.candleFlame?.18:.52):['curse','umbra','rift','psyche','elemental','pyre'].includes(r.kind)?1.39:1
+  const intensity=air.weak?(r.candleFlame?.18:.52):air.intensity??1
   const strength=(r.volume??1)*intensity*(r.style==='natural'?.66:r.style==='toon'?.63:r.look==='ink'?1.13:1)
   const duration=r.duration||3,ramp=T.MathUtils.smoothstep
   return (time,wx=0,wz=0)=>{
@@ -252,7 +264,7 @@ export function atmosphere(group,r){
       dirX+=impulse*(ev.x||0);dirY+=impulse*(ev.y||0)
     }
     // Drift back through the same noise field when the orbital clock wraps.
-    u.seconds.value=r.loop&&r.kind==='vault'?1.31*Math.sin(phase*Math.PI*2):time
+    u.seconds.value=r.loop&&air.orbit?1.31*Math.sin(phase*Math.PI*2):time
     u.reaction.value.set(Math.min(1,pushed),Math.min(1,flash))
     u.thrust.value.set(dirX,dirY);u.air.value.set(wx,wz)
     u.gain.value=power*strength*(1+.47*Math.min(1,flash))

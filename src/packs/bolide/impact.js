@@ -6,6 +6,7 @@ export const crater=[
   varying vec4 source;
   void main(){
     source=roots[int(body)];
+    if(source.z<0.){gl_Position=vec4(0.,0.,2.,1.);return;}
     ground=position.xy*10.;
     vec3 pos=vec3(source.x+ground.x*source.w,.082,source.y+ground.y*source.w);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
@@ -14,7 +15,6 @@ export const crater=[
   varying vec4 source;
   void main(){
     float age=source.z;
-    if(age<0.)discard;
     float r=length(ground),a=atan(ground.y,ground.x+.0001);
     float n=cloud(ground*1.52),fine=cloud(ground*15.);
     float wall=r+.41*n+.14*fine;
@@ -43,6 +43,7 @@ export const shock=[
   varying vec4 attr;
   void main(){
     vec4 root=roots[int(form.x)];
+    if(root.z<0.){gl_Position=vec4(0.,0.,2.,1.);return;}
     float age=max(0.,root.z),j=form.y;
     float v=uv.y*2.-1.,a=uv.x*TAU;
     float u=sin(a*19.+sin(a*8.))*.039+.019*sin(a*42.+age*4.);

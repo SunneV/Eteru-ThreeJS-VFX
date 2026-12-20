@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {dust} from '../../core/glsl/noise.js'
 import {fxMaterial} from '../../core/material.js'
 
 // A projected wake lies below the relief. The emitter owns the pressure front,
@@ -18,10 +19,7 @@ export function wake(group,uni){
       uniform vec3 spark,low,gold,shine;
       uniform float now,phase,age,strength,life,radius,grain;
       varying vec2 ground;
-      float dust(vec2 p){
-        vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
-      }
+      ${dust}
       void main(){
         vec2 p=ground-spark.xz;
         float r=length(p),a=atan(p.y,p.x+.00001);
@@ -83,7 +81,7 @@ export function recoil({uni,random,sub,hor,polar,flare,stroke,line,tube,each,det
     if(i%3===0)flare(p,.24*(1-f),.82)
     if(heavy||water){
       const size=(.021+lane*.067)*(1-ramp(f,.7,1))
-      tube(p,sub(p,size*cos(f*21),size*(.84+sin(f*27)),size),size,size*.37,water?1.45:.34,5,f*17)
+      tube(p,sub(p,size*cos(f*21),size*(.84+sin(f*27)),size),size,size*.37,{tone:water?1.45:.34,edges:5,twist:f*17})
     }
   })
   for(let i=0;i<5;i++){

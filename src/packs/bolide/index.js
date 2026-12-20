@@ -1,44 +1,49 @@
 import {lcg} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
-import {instancedFrom} from '../../core/geometry/index.js'
+import {instancedFromOwned} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {headAt,flights,unit,family} from './motion.js'
 import {eruption} from '../../shared/eruption.js'
-import {corona} from './corona.js'
-import {skyPass} from './atmosphere.js'
-import {stone,plasma} from './rock.js'
-import {crater,shock,smoke} from './impact.js'
-import {sparks,glow} from './debris.js'
+import * as layers from './shaders.js'
 
-
-const common=`
-  uniform vec3 ink,gold,white;
-  uniform vec4 heads[9],roots[9],tails[9];
-  uniform vec2 wind;
-  uniform float clock,phase,launch,seed,heat,kind,look,detail,swirl;
-  const float TAU=6.28318530718,PI=3.14159265359;
-  float noise2(vec2 p){
-    vec2 i=floor(p),u=fract(p);u*=u*(3.-2.*u);
-    return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),u.x),u.y);
-  }
-  float cloud(vec2 p){
-    mat2 w=mat2(1.58,1.31,-1.31,1.58);
-    float v=.56*noise2(p);p=w*p+.71;
-    v+=.26*noise2(p);p=w*p-1.11;
-    v+=.124*noise2(p);
-    if(detail>.5)v+=.056*noise2(w*p);
-    return v;
-  }
-  vec3 grade(vec3 col){
-    if(look==1.)return .85*mix(col,vec3(dot(col,vec3(.26,.64,.1))),.16);
-    if(look==2.)return col*1.12;
-    if(look==3.)return floor(col*7.+.44)/7.;
-    return col;
-  }
-`
 function instances(base,attribute,size,values){
-  return instancedFrom(base,values.length/size,{[attribute]:[values,size]})
+  return instancedFromOwned(base,values.length/size,{[attribute]:[values,size]})
 }
+
+// Subdivision and spherical UV seams depend only on LOD. Store plain CPU
+// samples for the four levels, never live geometry or renderer resources.
+// Float32BufferAttribute copies the samples into emitter-owned arrays.
+const rockProfiles=new Map()
+const subdivisions=[17,12,8,5]
+function mantle(lod,bodies){
+  const detail=subdivisions[lod]
+  let samples=rockProfiles.get(detail)
+  if(!samples){
+    const base=new T.IcosahedronGeometry(1,detail)
+    samples=Object.entries(base.attributes).map(([name,{array,itemSize}])=>({name,array,itemSize}))
+    base.dispose()
+    if(detail!==undefined)rockProfiles.set(detail,samples)
+  }
+  const geometry=new T.InstancedBufferGeometry()
+  for(const {name,array,itemSize} of samples)geometry.setAttribute(name,new T.Float32BufferAttribute(array,itemSize))
+  geometry.instanceCount=bodies.length
+  geometry.setAttribute('body',new T.InstancedBufferAttribute(new Float32Array(bodies),1))
+  return geometry
+}
+
+function motes(paths,density,count,minimum,seed){
+  const rng=lcg(seed)
+  const counts=paths.map((path,i)=>Math.max(minimum,Math.round(density*count*(i===0?1:path.radius*.49))))
+  const data=new Float32Array(counts.reduce((sum,n)=>sum+n,0)*4)
+  let cursor=0
+  for(let i=0;i<counts.length;i++){
+    for(let j=0;j<counts[i];j++){
+      data[cursor++]=i;data[cursor++]=rng();data[cursor++]=rng();data[cursor++]=rng()
+    }
+  }
+  return instances(new T.PlaneGeometry(1,1),'mote',4,data)
+}
+
 export function bolide(group,s){
   const paths=flights(s),n=paths.length,type=family(s),id=s.variant
   const lod=s.lod|0,detail=lod<=1,many=n>4,level=detail?1:.64
@@ -51,57 +56,52 @@ export function bolide(group,s){
     seed:U((s.seed%947)*.031),heat:U(0),look:U(({natural:1,stylized:2,toon:3})[s.style]||0),
     detail:U(detail?1:0),showSky:U(1),swirl:U(s.turbulence??1)
   }
-  function draw(label,g,pair,order,add=false,write=false){
+  function draw(g,layer){
+    const {label,order,add,write,vertex,fragment}=layer
     const material=fxMaterial({
       uniforms,side:write?T.FrontSide:T.DoubleSide,transparent:true,forceSinglePass:true,
-      depthWrite:write,depthTest:pair!==skyPass,
+      depthWrite:write,depthTest:layer!==layers.sky,
       blending:add?T.AdditiveBlending:T.NormalBlending,
       chunks:['sat','rot','hash21_a'],
-      vertex:common+pair[0],fragment:common+pair[1].replace('FINAL','')
+      vertex,fragment
     })
     const mesh=new T.Mesh(g,material)
     mesh.name='Bolide / '+label
     mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
     return mesh
   }
-  const sky=draw('Orbital horizon',new T.PlaneGeometry(2,2),skyPass,-1)
+  const sky=draw(new T.PlaneGeometry(2,2),layers.sky)
   sky.onBeforeRender=(renderer,scene)=>{uniforms.showSky.value=scene.background===null&&scene.fog===null?0:1}
   const slot=paths.map((_,i)=>i),byBody=(base)=>instances(base,'body',1,slot)
-  const stoneMesh=draw('Ablating mantle',byBody(new T.IcosahedronGeometry(1,[17,12,8,5][lod])),stone,6,false,true)
+  const stoneMesh=draw(mantle(lod,slot),layers.mantle)
+  const extra=type===3||type===5||type===6
   const streams=[],fronts=[]
   for(let i=0;i<n;i++){
     const main=i===0||type===2
     for(let j=0;j<(main&&detail?5:3);j++)streams.push(i,j)
-    if([3,5,6].includes(type))for(let j=5;j<8;j++)streams.push(i,j)
+    if(extra)for(let j=5;j<8;j++)streams.push(i,j)
     for(let j=0;j<(main?Math.floor(level*14):4);j++)streams.push(i,8+j)
     for(let j=0;j<(main?Math.floor(level*39):11);j++)fronts.push(i,j)
   }
-  const trail=draw('Mach sheath',instances(new T.PlaneGeometry(1,1,detail?56:28,many?9:detail?22:14),'form',2,streams),plasma,3,true)
-  const disc=draw('Impact glass',byBody(new T.PlaneGeometry(2,2)),crater,1)
-  const front=draw('Pressure front',instances(new T.PlaneGeometry(1,1,detail?186:94,7),'form',2,fronts),shock,5,true)
-  if([1,3,5,6,7].includes(type)){
+  const trail=draw(instances(new T.PlaneGeometry(1,1,detail?56:28,many?9:detail?22:14),'form',2,streams),layers.trail)
+  const disc=draw(byBody(new T.PlaneGeometry(2,2)),layers.disc)
+  const front=draw(instances(new T.PlaneGeometry(1,1,detail?186:94,7),'form',2,fronts),layers.pressure)
+  if(extra||type===1||type===7){
     const strands=[]
     for(let i=0;i<n;i++){
       const count=type===6?3:i===0?(type===3?17:11):3
       for(let j=0;j<count;j++)strands.push(i,j)
     }
-    draw('Elemental corona',instances(new T.PlaneGeometry(1,1,detail?52:24,2),'form',2,strands),corona,6,true)
+    draw(instances(new T.PlaneGeometry(1,1,detail?52:24,2),'form',2,strands),layers.field)
   }
-  const particles=(count,label,pair,order)=>{
-    const data=[]
-    const rng=lcg(s.seed||id+1)
-    for(let i=0;i<n;i++){
-      const nPart=Math.max(pair===smoke?4:18,Math.round((s.density??1)*count*(i===0?1:paths[i].radius*.49)))
-      for(let j=0;j<nPart;j++)data.push(i,rng(),rng(),rng())
-    }
-    return draw(label,instances(new T.PlaneGeometry(1,1),'mote',4,data),pair,order)
-  }
-  const ash=particles(78,'Turbulent cloud',smoke,4)
-  particles(1560,'Ejecta',sparks,6)
-  const burst=draw('Air glow',byBody(new T.PlaneGeometry(1,1)),glow,7,true)
+  const density=s.density??1,seed=s.seed||id+1
+  const ash=draw(motes(paths,density,78,4,seed),layers.cloud)
+  draw(motes(paths,density,1560,18,seed),layers.ejecta)
+  const burst=draw(byBody(new T.PlaneGeometry(1,1)),layers.flash)
   burst.material.depthTest=false
   const blast=eruption(group,s)
   const launch=s.cine.launch,hit=s.cine.hit,lastHit=Math.max(...paths.map(p=>p.hit))
+  const head=[],previous=[]
   return (t,wx=0,wz=0)=>{
     const p=t/s.duration
     uniforms.clock.value=t
@@ -112,10 +112,11 @@ export function bolide(group,s){
     sky.visible=p<launch+.162
     trail.visible=stoneMesh.visible=p<lastHit+.026
     ash.visible=front.visible=disc.visible=p>=hit
+    const prevTime=Math.max(0,p-.011)
     for(let i=0;i<n;i++){
       const path=paths[i],age=t-path.hit*s.duration
-      const [x,y,z]=headAt(s,p,path)
-      const [a,b,c]=headAt(s,Math.max(0,p-.011),path)
+      const [x,y,z]=headAt(s,p,path,head)
+      const [a,b,c]=headAt(s,prevTime,path,previous)
       let alpha=unit(1-age*7)
       if(i&&type===4)alpha*=T.MathUtils.smoothstep(p,launch+.125,launch+.175)
       heads[i].set(x,y,z,alpha)

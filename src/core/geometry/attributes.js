@@ -7,8 +7,7 @@ export function buildGeometry(attributes={},index=null){
     if(!spec)continue
     if(spec.isBufferAttribute){g.setAttribute(name,spec);continue}
     const [data,size,dynamic]=Array.isArray(spec)?spec:[spec.array,spec.size,spec.dynamic]
-    const arr=data instanceof Float32Array?data:new Float32Array(data)
-    const attr=new T.Float32BufferAttribute(arr,size||3)
+    const attr=new T.Float32BufferAttribute(data,size||3)
     if(dynamic)attr.setUsage(T.DynamicDrawUsage)
     g.setAttribute(name,attr)
   }

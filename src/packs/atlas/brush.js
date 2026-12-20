@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {lcg} from '../../core/rng.js'
+import {lcg,randomFloats} from '../../core/rng.js'
 import {dynamics} from './dynamics.js'
 import {surface,volume} from './material.js'
 
@@ -36,7 +36,7 @@ function batch(group,name,geometry,material,limit,order){
 export function brush(group,r,mask){
   const clock={value:0},low=r.quality==='eco'||r.lod>=2
   const variant=r.variationProfile
-  const random=Float32Array.from({length:4096},lcg(r.seed??1))
+  const random=randomFloats(4096,lcg(r.seed??1))
   const palette=[...r.colors,'#ffffff','#060414'].map(c=>c.isColor?c:new T.Color(c))
   const spectrum=Array.from({length:96},(_,i)=>new T.Color().setHSL(i/96,1,.54,T.SRGBColorSpace))
   const hex=new T.Color(),direction=new T.Vector3(),rotation=new T.Euler()

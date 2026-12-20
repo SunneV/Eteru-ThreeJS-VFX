@@ -77,7 +77,8 @@ export function shadeVolume(ctx,params,builder){
   // The volume shader only shades inside this transformed unit box.
   geo.computeBoundingSphere()
   const vector=()=>new T.Vector3()
-  const a=vector(),b=vector(),dir=vector(),light=vector(),z=new T.Vector3(0,0,1)
+  const a=vector(),b=vector(),dir=vector(),light=vector(),x=new T.Vector3(1,0,0),z=new T.Vector3(0,0,1)
+  const luminous=['sun','storm','crystal','breaker','collision','mantle','gates'].includes(key)
   const color=i=>new T.Color(ctx.palette[i])
   function make(side){
     const uniforms={
@@ -154,7 +155,7 @@ export function shadeVolume(ctx,params,builder){
             mesh.quaternion.setFromUnitVectors(z,dir.normalize())
             k.set(params.width*4,params.width*4,length*.55)
           }else if(key==='collision'){
-            mesh.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),dir.normalize())
+            mesh.quaternion.setFromUnitVectors(x,dir.normalize())
             k.setScalar(params.sphereRadius*(1.9+1.46*smooth(.72,.96,p)))
             alpha=smooth(0,.16,p)*(1-smooth(.93,1,p))
           }else{
@@ -176,7 +177,7 @@ export function shadeVolume(ctx,params,builder){
       uniforms.phase.value=p
       uniforms.opacity.value=alpha
       mesh.visible=alpha>.001
-      if(mesh.visible&&['sun','storm','crystal','breaker','collision','mantle','gates'].includes(key)){
+      if(mesh.visible&&luminous){
         group.localToWorld(light.copy(o))
         ctx.emitLight({position:light.toArray(),color:ctx.palette[1],intensity:alpha*k.x*6,distance:8+k.x})
       }

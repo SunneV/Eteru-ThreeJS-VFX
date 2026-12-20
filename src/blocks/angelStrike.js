@@ -3,6 +3,8 @@ import {createCombat} from '../combat/runtime.js'
 import {angelRecipe} from './angelPlan.js'
 import {blockMeta,clamp} from './shared.js'
 
+const impactParts=new Set(['Forked ground fissures','Expanding dust bank','Ejected basalt'])
+
 defineBlock({
   ...blockMeta('blk-angelic-strike'),
   build(ctx,p){
@@ -26,7 +28,7 @@ defineBlock({
         node.isInstancedMesh?'sparks':node.material?.isMeshBasicMaterial?'shadows':'details'
       node.traverse(o=>{
         if(!o.geometry||o.userData.renderPart)return
-        o.userData.renderPart=part==='impact'&&['Forked ground fissures','Expanding dust bank','Ejected basalt'].includes(o.name)?o.name:part
+        o.userData.renderPart=part==='impact'&&impactParts.has(o.name)?o.name:part
       })
     }
     const bodies=[take.cast.hero,...take.cast.opponents].map(unit=>{

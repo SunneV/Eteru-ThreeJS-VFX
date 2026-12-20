@@ -2,7 +2,10 @@
 // for Creative VFX layers. Every evaluation is a pure function f(u, index, seed) with
 // zero frame-to-frame state accumulation (checkSeekDeterminism invariant).
 import {lcg} from './rng.js'
+import {catmullRom3,defaultSpline} from './spline.js'
 import {pathRotation,tangentAt} from './pathFrame.js'
+
+export {MAX_PATH_POINTS,assignSpline,editKnot,editableMotion,simplifyStroke,translateTrajectory} from './spline.js'
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 const DEG2RAD = Math.PI / 180
@@ -17,13 +20,13 @@ export function evalEase(name = 'smooth', u = 0) {
   const x = clamp(u, 0, 1)
   if (name === 'linear') return x
   if (name === 'cubicIn') return x * x * x
-  if (name === 'cubicOut') return 1 - Math.pow(1 - x, 3)
-  if (name === 'cubicInOut') return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+  if (name === 'cubicOut') return 1 - (1 - x) ** 3
+  if (name === 'cubicInOut') return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2
   if (name === 'expoOut') return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x)
   if (name === 'sineInOut') return -(Math.cos(Math.PI * x) - 1) / 2
   if (name === 'overshoot') {
-    const c1 = 1.70158, c3 = c1 + 1
-    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)
+    const c1 = 1.70158, c3 = c1 + 1, offset = x - 1
+    return 1 + c3 * offset ** 3 + c1 * (offset * offset)
   }
   return x * x * (3 - 2 * x)
 }
@@ -62,7 +65,7 @@ export function evalPresetCurve(preset = 'constant', u = 0, customKeys = null) {
   if (preset === 'overshoot') {
     if (x < 0.18) {
       const t = x / 0.18
-      return 1.18 * (1 - Math.pow(1 - t, 3))
+      return 1.18 * (1 - (1 - t) ** 3)
     }
     if (x < 0.36) {
       const t = (x - 0.18) / 0.18
@@ -191,31 +194,6 @@ export function resolveArrayInstances(arraySpec, seed = 1) {
   return out
 }
 
-function catmullRom3(pts, u) {
-  const n = pts.length
-  if (!n) return [0, 0, 0]
-  if (n === 1) return pts[0].slice()
-  const f = clamp(u, 0, 1) * (n - 1)
-  const i = Math.min(n - 2, Math.floor(f))
-  const t = f - i, t2 = t * t, t3 = t2 * t
-  const p0 = pts[Math.max(0, i - 1)]
-  const p1 = pts[i]
-  const p2 = pts[Math.min(n - 1, i + 1)]
-  const p3 = pts[Math.min(n - 1, i + 2)]
-  const out = [0, 0, 0]
-  for (let k = 0; k < 3; k++) {
-    out[k] = 0.5 * (
-      2 * p1[k] +
-      (-p0[k] + p2[k]) * t +
-      (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 +
-      (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3
-    )
-  }
-  return out
-}
-
-const defaultSpline = p => [p, [p[0]+1.4,p[1]+1.2,p[2]+2.5], [p[0],p[1],p[2]+5]]
-
 export function rawMotionPoint(motion, basePos, s) {
   const mode = MOTION_MODES.includes(motion?.mode) ? motion.mode : 'static'
   const start = Array.isArray(motion?.from) && motion.from.length === 3 ? motion.from : basePos
@@ -325,94 +303,6 @@ export function sampleMotionCurve(motion, basePos = [0, 0, 0], baseRot = [0, 0, 
     ticks.push({u, position: sample.position, tangent: sample.tangent})
   }
   return {points, ticks}
-}
-
-// The document stores control points in metres. Drawing, dragging and the
-// number fields all update the same endpoints used by the runtime.
-export const MAX_PATH_POINTS = 16
-const roundPoint = p => p.map(n => +n.toFixed(4))
-export function editableMotion(layer) {
-  const m = layer.motion ?? {}
-  const start = m.from ?? layer.transform?.position ?? [0, 0, 0]
-  const mode = !m.mode || m.mode === 'static' ? 'arc' : m.mode
-  const to = m.to ?? (!m.mode || m.mode === 'static' ? [start[0]+2.5,start[1]+.5,start[2]-1.25] :
-    mode === 'orbit' ? start : [start[0], start[1], start[2] + (mode === 'linear' ? 4 : 5)])
-  if (mode === 'spline') {
-    const points = m.points?.length >= 2 ? m.points : defaultSpline(start)
-    return {...m, mode, points, from: points[0], to: points.at(-1)}
-  }
-  return {...m, mode, from: start, to}
-}
-
-export function assignSpline(layer, points) {
-  if (points.length < 2 || points.length > MAX_PATH_POINTS) return
-  const knots = points.map(p => p.slice())
-  const orientToPath=layer.motion?.mode==='spline'?layer.motion.orientToPath??true:true
-  layer.motion = {...layer.motion, mode: 'spline', orientToPath,
-    points: knots, from: knots[0].slice(), to: knots.at(-1).slice()}
-  layer.transform = {...layer.transform, position: knots[0].slice()}
-}
-
-// Translate the whole trajectory. A layer with explicit motion.from or
-// spline knots otherwise ignores changes to transform.position at playback.
-export function translateTrajectory(layer, original, delta) {
-  const shifted = p => p.map((n, i) => delta[i] ? +(n + delta[i]).toFixed(9) : n)
-  layer.transform = {...original.transform, position: shifted(original.transform?.position ?? [0,0,0])}
-  if (!original.motion) return
-  const m = layer.motion = {...original.motion}
-  if (m.from) m.from = shifted(m.from)
-  if (m.to) m.to = shifted(m.to)
-  if (m.points) m.points = m.points.map(shifted)
-}
-
-export function editKnot(layer, index, action, value) {
-  const m = editableMotion(layer)
-  if (m.mode !== 'spline') return index
-  const points = m.points.slice()
-  const i = clamp(index, 0, points.length - 1)
-  let next = i
-  if(action==='reverse'){
-    points.reverse()
-    next=points.length-1-i
-  }else if (action === 'remove' && points.length > 2) {
-    points.splice(i, 1)
-    next = Math.min(i, points.length - 1)
-  } else if (action === 'insert' && points.length < MAX_PATH_POINTS) {
-    next = i + 1
-    const p = points[next] ? catmullRom3(points, (i + .5)/(points.length - 1))
-      : points[i].map((n, k) => n + (n - points[i-1][k]) * .5)
-    points.splice(next, 0, value ?? p)
-  } else if (action === 'coord' && [0,1,2].includes(value[0]) && Number.isFinite(value[1])) {
-    points[i] = points[i].slice()
-    points[i][value[0]] = value[1]
-  } else if (action === 'move') points[i] = roundPoint(value)
-  else return i
-  assignSpline(layer, points)
-  return next
-}
-
-// Split the straight segment with the largest deviation from the gesture.
-// This retains corners, loops and both endpoints under the schema's knot cap.
-export function simplifyStroke(samples, tolerance = .025) {
-  if (samples.length < 3) return samples.map(roundPoint)
-  const keep = [0, samples.length - 1]
-  while (keep.length < MAX_PATH_POINTS) {
-    let best = tolerance * tolerance, split = -1, slot
-    for (let j = 1; j < keep.length; j++) {
-      const first = keep[j - 1], last = keep[j], a = samples[first], b = samples[last]
-      const dx = b[0]-a[0], dy = b[1]-a[1], dz = b[2]-a[2]
-      const length2 = dx*dx + dy*dy + dz*dz
-      for (let i = first + 1; i < last; i++) {
-        const p = samples[i], x = p[0]-a[0], y = p[1]-a[1], z = p[2]-a[2]
-        const t = length2 ? clamp((x*dx + y*dy + z*dz)/length2, 0, 1) : 0
-        const d2 = (x - t*dx)**2 + (y - t*dy)**2 + (z - t*dz)**2
-        if (d2 > best) { best = d2; split = i; slot = j }
-      }
-    }
-    if (split < 0) break
-    keep.splice(slot, 0, split)
-  }
-  return keep.map(i => roundPoint(samples[i]))
 }
 
 // Geometry is sampled by spatial segment, independently of easing. Sampling

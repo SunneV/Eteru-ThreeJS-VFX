@@ -1,5 +1,6 @@
 // Study rail of the kiln kind: furnace and fire clips.
-import {arc,studyLight,studyShots} from '../../engine/lenses.js'
+import {studyLight,studyShots} from '../../engine/lenses.js'
+import {orbitFrame,setFrameMotion} from '../../engine/cameraFrames.js'
 
 const {min,max,sin,cos,PI}=Math
 const tau=2*PI
@@ -19,7 +20,8 @@ function frame(s,p){
   const distance=(wide?14.05:12.41)-q*(fire?1.36:1.59)
   const angle=s.loop?.46*sin(tau*p):lerp(-.52,.62,ease(p,0,1))
   const hit=(prof.hit??0)*ease(p,.48,.64)*(1-ease(p,.64,.78))
-  return arc(aim,height,distance-hit*2.7,angle,37.5,.015*sin(tau*p),hit*.35)
+  const view=orbitFrame(aim,height,distance-hit*2.7,angle,37.5)
+  return setFrameMotion(view,.015*sin(tau*p),hit*.35)
 }
 function lamp(s,p){
   const prof=s.shotProfile??{}

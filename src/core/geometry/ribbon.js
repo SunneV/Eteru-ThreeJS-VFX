@@ -9,6 +9,6 @@ export function stripIndices(steps,offset=0){
   return indices
 }
 
-export function pushGridQuad(indices,a,b,c,d){
-  indices.push(a,b,c,c,b,d)
+export function pushGridQuad(indices,topLeft,bottomLeft,topRight,bottomRight){
+  indices.push(topLeft,bottomLeft,topRight,topRight,bottomLeft,bottomRight)
 }

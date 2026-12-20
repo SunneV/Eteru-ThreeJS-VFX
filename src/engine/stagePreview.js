@@ -1,0 +1,115 @@
+import * as T from 'three'
+import {lookOf} from '../core/registry.js'
+import {createVFX,lodForDistance} from './engine.js'
+import {isFilm} from './look.js'
+import {previewKey} from './previewKey.js'
+
+// The standalone effect and its optional actor have different cache keys.
+// Retain the source settings so changing the actor can rebuild the binding.
+export function stagePreview(state,context,{environment,setQuality,reset,clearDoc}){
+  const {scene,renderer,camera,controls,providers,backdrop,cache,modest}=context
+  const {glow,applyBackdrop}=backdrop
+  let source=state.settings,prev='',lastSeries=''
+  let previewActorMode='off',previewSig='',actorDistance,actorWeapon=null,scenario='auto'
+
+  function buildPreview(s,bladePaths){
+    const lod=s.lod==='auto'?lodForDistance(controls.getDistance()):Number(s.lod)
+    return createVFX({...s,bladePaths,phaseTiming:null,lod})
+  }
+  function preparePreview(s){
+    if(state.disposed||modest||state.docMode||previewActorMode!=='off'||s.style!==state.style)return
+    const key=previewKey(s)
+    if(key===prev||cache.has(key))return
+    cache.put(key,buildPreview(s),s.id+'-'+state.style,compilePreview)
+  }
+  function compilePreview(candidate){
+    // Let the driver start linking during hover, outside the user's click.
+    // Use the same linear target and stage lights as the next real draw.
+    if(renderer.extensions?.has('KHR_parallel_shader_compile'))state.film?.prepare?.(candidate.group,camera,scene)
+  }
+
+  function configure(input) {
+    if(state.disposed)throw Error('Stage has closed')
+    source=input
+    const selfContained=source.surfaceResponse==='dissolve'&&source.subject==='actor'
+    const s=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
+    if(state.docMode)clearDoc()
+    const {mood:m,platform,quality:q,lod,height,scale,girth,stretch,rate}=s
+    const needsClose=!!lookOf(s).close
+    const newPerspective=needsClose!==state.nearView||state.cinematic!==isFilm(s.style)
+    state.nearView=needsClose
+    if(state.style!==s.style){
+      state.style=s.style
+      state.cinematic=isFilm(state.style);controls.maxDistance=state.cinematic?19:30
+      environment();state.quality=null
+    }
+    if(newPerspective)reset()
+    state.settings=s
+    syncPreviewActor(false)
+    const bladePaths=state.previewActor?.bladePaths
+    const key=previewKey(s,bladePaths?previewSig:null)
+    if(!state.fx||key!==prev) {
+      const replacement=cache.take(key)||buildPreview(s,bladePaths)
+      if(state.fx)cache.put(prev,state.fx,lastSeries)
+      lastSeries=s.id+'-'+state.style
+      state.fx=replacement;scene.add(state.fx.group)
+      prev=key
+      glow.color.set(s.colors[1])
+      if(state.cinematic&&s.hotGlow)glow.color.lerp(new T.Color(s.colors[0]),.41)
+    }
+    state.fx.setTransform(scale,height,rate,girth??1,stretch??1)
+    state.fx.setLOD(lod==='auto'?lodForDistance(controls.getDistance(),state.fx.lod):lod)
+    const fogScale=state.previewBinding?.distance?Math.max(1,controls.getDistance()/13):1
+    applyBackdrop(m,platform,fogScale)
+    if(q!==state.quality)setQuality(q)
+    state.changed=true
+  }
+
+  function syncPreviewActor(force=false){
+    const settings=state.settings
+    const selfContained=settings.surfaceResponse==='dissolve'&&settings.subject==='actor'
+    const binding=!selfContained&&previewActorMode!=='off'&&providers.createActionPreview
+      ?providers.planActorBinding?.(settings,previewActorMode,actorDistance,actorWeapon,scenario):null
+    const key=binding?JSON.stringify([binding,settings.id,settings.duration,settings.colors,settings.seed,
+      settings.size,settings.girth,settings.stretch,settings.height,settings.main,settings.lightingPower]):''
+    if(!binding&&!state.previewActor)return null
+    if(!force&&state.previewActor&&key===previewSig){
+      state.previewActor.group.visible=!state.sceneDoc
+      return state.previewActor
+    }
+    const wasBlade=state.previewBinding?.bindMode==='blade_sweep'
+    const priorDistance=state.previewBinding?.distance
+    const priorScale=state.previewBinding?.scale
+    const priorMotion=state.previewBinding?.combo
+    const priorMode=state.previewBinding?.bindMode
+    state.previewActor?.dispose()
+    state.previewActor=null
+    previewSig=key
+    state.previewBinding=binding
+    if(binding){
+      state.previewActor=providers.createActionPreview(binding,state.settings)
+      state.previewActor.group.visible=!state.sceneDoc
+      scene.add(state.previewActor.group)
+    }
+    const blade=binding?.bindMode==='blade_sweep'
+    if(!state.sceneDoc&&(wasBlade!==blade||priorDistance!==binding?.distance||priorScale!==binding?.scale||priorMotion!==binding?.combo||priorMode!==binding?.bindMode||force))reset()
+    state.changed=true
+    return state.previewActor
+  }
+  function setPreviewActor(mode='off',distance,weapon=null,encounter='auto'){
+    scenario=encounter
+    previewActorMode=mode
+    actorDistance=distance
+    actorWeapon=weapon
+    if(state.sceneDoc)return null
+    configure(source)
+    return state.previewActor
+  }
+  function setPractice(input){
+    state.practice=input
+    controls.enabled=!input
+    if(!input)reset()
+    state.changed=true
+  }
+  return {configure,preparePreview,setPreviewActor,setPractice}
+}

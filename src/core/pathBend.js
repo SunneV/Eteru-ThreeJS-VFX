@@ -1,6 +1,7 @@
 import {DataTexture,Euler,FloatType,Matrix4,Quaternion,RGBAFormat,Vector3} from 'three'
 import {rawMotionPoint} from './creativeMotion.js'
 import {pathRotation,tangentAt} from './pathFrame.js'
+import {shaderMain} from './glsl/envelope.js'
 
 const samples=128
 const unit=new Vector3(1,1,1)
@@ -66,6 +67,8 @@ void main(){
 
 export function bendEmitter(node,motion){
   const texture=new DataTexture(null,samples,3,RGBAFormat,FloatType)
+  // The curve owns this texture across material and detail-level changes.
+  texture.userData.shared=true
   const local=new Matrix4(),clip=new Matrix4(),basis=new Matrix4()
   const offset=new Vector3(),distance=new Vector3(),pivot=new Vector3(),q=new Quaternion()
   const uniforms={uBendPath:{value:texture},uBendLocal:{value:local},uBendClip:{value:clip},
@@ -99,10 +102,9 @@ export function bendEmitter(node,motion){
       mat.customProgramCacheKey=()=>key+'|spline-bend-1'
       mat.onBeforeCompile=function(shader,renderer){
         compile.call(this,shader,renderer)
-        const main=/void\s+main\s*\(\s*(?:void)?\s*\)/
-        if(!main.test(shader.vertexShader))return
+        if(!shaderMain.test(shader.vertexShader))return
         Object.assign(shader.uniforms,uniforms)
-        shader.vertexShader=shader.vertexShader.replace(main,'void unbentVertex()')+bendShader
+        shader.vertexShader=shader.vertexShader.replace(shaderMain,'void unbentVertex()')+bendShader
       }
       mat.needsUpdate=true
     }

@@ -8,7 +8,10 @@ export function drawFracture(ctx,s,time,wx=0,wz=0){
   const base=ctx.globalAlpha*life,detail=s.lod<2
   const [ink,gem,warm]=s.colors
   const stars=detail?178:79
-  const rand=i=>hash(i+.017*(s.seed??s.id))
+  const offset=.017*(s.seed??s.id)
+  const samples=new Float64Array((detail?279:117)+277)
+  for(let i=0;i<samples.length;i++)samples[i]=hash(i+offset)
+  const rand=i=>Number.isInteger(i)&&i>=0&&i<samples.length?samples[i]:hash(i+offset)
   const polar=(r,a)=>ctx.lineTo(r*cos(a),r*sin(a))
   ctx.save()
   function fill(color,opacity){
@@ -17,21 +20,23 @@ export function drawFracture(ctx,s,time,wx=0,wz=0){
   function line(color,opacity,width){
     ctx.globalAlpha=clamp(base*opacity);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
   }
-  function ring(x,y,r,h=r,angle=0){
-    ctx.beginPath();ctx.ellipse(x,y,r,h,angle,0,tau)
+  function ring(x,y,radius,vertical=radius,angle=0){
+    ctx.beginPath();ctx.ellipse(x,y,radius,vertical,angle,0,tau)
   }
-  function glow(x,y,r,c,v){
-    if(v<.005||r<.001)return
-    const grad=ctx.createRadialGradient(x,y,0,x,y,r)
-    grad.addColorStop(0,c);grad.addColorStop(.38,c+'6a');grad.addColorStop(1,c+'00')
-    ring(x,y,r);fill(grad,v)
+  function glow(x,y,radius,color,opacity){
+    if(opacity<.005||radius<.001)return
+    const grad=ctx.createRadialGradient(x,y,0,x,y,radius)
+    grad.addColorStop(0,color);grad.addColorStop(.38,color+'6a');grad.addColorStop(1,color+'00')
+    ring(x,y,radius);fill(grad,opacity)
   }
-  function portal(){
-    ctx.beginPath()
+  // Every gate clips and outlines the same local silhouette.
+  const outline=[]
+  function prepareOutline(){
+    const polar=(r,a)=>outline.push(r*cos(a),r*sin(a))
     if(f===0||f===4){
       for(const sign of [-1,1])for(let i=0;i<78;i++){
         const x=sign*(i/38.5-1),y=sign*.914*(1-x*x)
-        ctx.lineTo(x,y+(f===0?.049*sin(19*x-t):.005)*(1-abs(x))+.027*rand(i))
+        outline.push(x,y+(f===0?.049*sin(19*x-t):.005)*(1-abs(x))+.027*rand(i))
       }
     }else if(f===6){
       const n=[6,3,4,9,7][a]
@@ -42,6 +47,11 @@ export function drawFracture(ctx,s,time,wx=0,wz=0){
         polar(.979+(f===7?.19*sin((6+2*a)*phi):f===5||f===3?.056*cos(t*3+phi*7):0),phi)
       }
     }
+  }
+  prepareOutline()
+  function portal(){
+    ctx.beginPath()
+    for(let i=0;i<outline.length;i+=2)ctx.lineTo(outline[i],outline[i+1])
     ctx.closePath()
   }
   for(const g of gates){
@@ -147,13 +157,14 @@ export function drawFracture(ctx,s,time,wx=0,wz=0){
     const a=rand(i)*tau,b=rand(i+79),q=rand(i+277),k=max(0,age-.034*b)
     const radius=age<0?(.78+2.81*q)*(1.36-charge*.68):(.9+5.18*b)*(1-exp(-2.87*k))*(f===2?3.77:1)
     const spin=a+(age<0?t+q*3:0)
-    const x=cos(spin)*radius+drift[0]*.072*k*k,y=2.7+.74*sin(spin)*radius-(2.7+drift[1]*.031)*k*k
+    const dx=cos(spin),dy=sin(spin)
+    const x=dx*radius+drift[0]*.072*k*k,y=2.7+.74*dy*radius-(2.7+drift[1]*.031)*k*k
     if(y<.08)continue
     const intensity=(age<0?.46*grow:1-clamp(k/1.26))*q
     ctx.beginPath()
-    ctx.moveTo(x,y);ctx.lineTo(x+.2*q*cos(spin),y+.2*q*sin(spin))
+    ctx.moveTo(x,y);ctx.lineTo(x+.2*q*dx,y+.2*q*dy)
     if(i%6===0&&age>=0){
-      ctx.lineTo(x+.091*q*sin(spin),y-.142*q*cos(spin));ctx.closePath()
+      ctx.lineTo(x+.091*q*dy,y-.142*q*dx);ctx.closePath()
       fill(gem,intensity*.46)
     }
     line(i%3?warm:gem,intensity,.009+.019*b)

@@ -4,7 +4,25 @@ import * as T from 'three'
 import {lcg,generator,jumpGenerator,lcgBytes,lcgUint32,lcgStep} from '../src/core/rng.js'
 import {GLSL_CHUNKS,resolveChunks,hash21_a,hash21_b,sat,rot,lookIndex,styleHelpers,wrapPlayEnvelope} from '../src/core/glsl/index.js'
 import {fxMaterial,applyPlayEnvelope,compileShaderPair,shaderCacheStats,clearShaderCache} from '../src/core/material.js'
-import {buildGeometry,dynamicAttribute,seededArray,instancedFrom,instancedPlane,pushStripQuad,stripIndices,ringPoints,ringStripIndices,trailWeights} from '../src/core/geometry/index.js'
+import {buildGeometry,dynamicAttribute,seededArray,instancedFrom,instancedFromOwned,instancedPlane,pushStripQuad,stripIndices,ringPoints,ringStripIndices,trailWeights} from '../src/core/geometry/index.js'
+
+test('owned primitives transfer buffers and draw metadata while borrowed inputs stay independent',()=>{
+  const geometry=new T.BoxGeometry(1,2,3,4,5,6)
+  geometry.computeBoundingBox()
+  geometry.computeBoundingSphere()
+  geometry.setDrawRange(3,18)
+  const position=geometry.getAttribute('position'),index=geometry.index
+  const borrowed=instancedFrom(geometry,2)
+  const moved=instancedFromOwned(geometry,2,{seed:[[.2,.3],1]})
+  assert.equal(moved.getAttribute('position'),position)
+  assert.equal(moved.index,index)
+  assert.notEqual(borrowed.getAttribute('position'),position)
+  assert.notEqual(borrowed.index,index)
+  assert.equal(moved.getAttribute('seed').count,2)
+  for(const field of ['boundingBox','boundingSphere','groups','drawRange'])assert.deepEqual(moved[field],borrowed[field])
+  moved.dispose()
+  borrowed.dispose()
+})
 
 test('core/rng produces identical LCG sequences, jumps and byte streams',()=>{
   const a=lcg(12345),b=generator(12345)

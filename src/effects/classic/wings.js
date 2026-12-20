@@ -1,3 +1,4 @@
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
 import * as T from 'three'
 
 // Bend a vane around its quill, then articulate both wings about the
@@ -6,7 +7,7 @@ import * as T from 'three'
 export function spanFeathers({recipe,draw,root,detail,hash,filaments}){
   const n=9+Math.round(Math.min(9,recipe.density*5))
   const rows=detail?3:2
-  const quills=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,detail?24:12,detail?6:3))
+  const quills=instancedFromOwned(new T.PlaneGeometry(1,1,detail?24:12,detail?6:3))
   quills.instanceCount=n*2*rows
   const seed=new Float32Array(quills.instanceCount*4)
   for(let i=0;i<quills.instanceCount;i++){
@@ -48,7 +49,7 @@ export function spanFeathers({recipe,draw,root,detail,hash,filaments}){
     col+=c2*glow*(.68+.72*v);
     a=feather*(.53+.31*layer+.16*sheen)+.31*glow;
     a*=smoothstep(.0,.057,v)*(1.-smoothstep(.87,1.,w));
-  `,root,4,`
+  `,{parent:root,order:4,vertex:`
     float s=quill.y;
     float row=quill.z;
     float v=uv.x;
@@ -76,9 +77,9 @@ export function spanFeathers({recipe,draw,root,detail,hash,filaments}){
     loc.xz+=.061*wind*v*v*wingSpan;
     vp=vec3(s,row,quill.w);
     mv=modelViewMatrix*vec4(loc,1.);
-  `,'attribute vec4 quill; uniform float wingSpan,axisY;',{
+  `,attrs:'attribute vec4 quill; uniform float wingSpan,axisY;',extra:{
     wingSpan:{value:span},axisY:{value:y},temper:{value:state}
-  })
+  }})
   crown.frustumCulled=false
   filaments({
     parent:root,count:detail?16:8,knots:56,age:.89,speed:.58,spray:440,

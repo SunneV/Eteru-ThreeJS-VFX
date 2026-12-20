@@ -16,7 +16,7 @@ const bank=`
   float wet(vec2 p){return smoothstep(-.09,.09,waterDepth(p));}
 `
 
-function draw(root,label,geometry,uniforms,vertex,fragment,order){
+function draw(root,label,geometry,{uniforms,vertex,fragment},order){
   const material=fxMaterial({
     uniforms,chunks:['hash21_a','noise2d','tau'],
     vertex:bank+vertex,fragment:bank+fragment,side:T.DoubleSide,
@@ -33,12 +33,12 @@ function draw(root,label,geometry,uniforms,vertex,fragment,order){
 // A wet band on the ground, with a luminous pressure front, a dark cooling
 // seam and concentric backwash. All coordinates are local to the impact site.
 function ground(root,uniforms){
-  return draw(root,'Tidal boundary',new T.PlaneGeometry(4.6,4.6),uniforms,`
+  return draw(root,'Tidal boundary',new T.PlaneGeometry(4.6,4.6),{uniforms,vertex:`
     varying vec2 ground;
     void main(){
       ground=position.xy;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(ground.x,0.,ground.y,1.);
-    }`,`
+    }`,fragment:`
     varying vec2 ground;
     void main(){
       float r=length(ground),d=waterDepth(ground);
@@ -65,7 +65,7 @@ function ground(root,uniforms){
       vec3 col=mix(rock,water,front);
       float alpha=max(.98*front,smoothstep(-.21,-.055,d)*power);
       gl_FragColor=vec4(col,alpha*fade*(1.-smoothstep(1.77,2.29,r)));
-    }`,6)
+    }`},6)
 }
 
 // All angular flutes use the same analytic reach. The crest rises vertically
@@ -73,7 +73,7 @@ function ground(root,uniforms){
 function curtain(root,uniforms,sectors,compact){
   const data=sectors.flatMap(s=>[s.angle,s.wet])
   const base=instancedPlane({count:sectors.length,segX:compact?13:14,segY:compact?6:14,attributes:{sector:[data,2]}})
-  return draw(root,'Shore crown',base,uniforms,`
+  return draw(root,'Shore crown',base,{uniforms,vertex:`
     attribute vec2 sector;
     uniform float span;
     varying vec3 water;
@@ -99,7 +99,7 @@ function curtain(root,uniforms,sectors,compact){
       water=vec3(a,v,k);
       energy=wet(dir*.77)*(.67+.33*sector.y)*smoothstep(.014,.09,age)*(1.-smoothstep(.48,1.12,h));
       gl_Position=projectionMatrix*view;
-    }`,`
+    }`,fragment:`
     varying vec3 water;
     varying vec3 viewPoint;
     varying float energy;
@@ -121,7 +121,7 @@ function curtain(root,uniforms,sectors,compact){
       col+=hot*(.035+.15*glint)*exp(-1.85*age);
       col+=vec3(.52,1.02,1.16)*(froth*.69+glint*.42+rim*.98+bubbles*.32);
       gl_FragColor=vec4(col,clamp(energy*open*(.6+.39*froth+.31*edge+.18*lace),0.,1.));
-    }`,7)
+    }`},7)
 }
 
 // Droplets travel on ballistic arcs. Steam follows a slower expanding plume
@@ -129,7 +129,7 @@ function curtain(root,uniforms,sectors,compact){
 function spray(root,uniforms,seed){
   const rng=lcg(seed^813),count=530,data=[]
   for(let i=0;i<count;i++)data.push(rng()*2*Math.PI,rng(),rng(),i%23===0?1:0)
-  return draw(root,'Salt spray and steam',instancedPlane({count,attributes:{drop:[data,4]}}),uniforms,`
+  return draw(root,'Salt spray and steam',instancedPlane({count,attributes:{drop:[data,4]}}),{uniforms,vertex:`
     attribute vec4 drop;
     varying vec2 q;
     varying vec3 value;
@@ -153,7 +153,7 @@ function spray(root,uniforms,seed){
       q=position.xy;
       value=vec3(power*wetness,steam,a);
       gl_Position=projectionMatrix*eye;
-    }`,`
+    }`,fragment:`
     varying vec2 q;
     varying vec3 value;
     void main(){
@@ -169,10 +169,10 @@ function spray(root,uniforms,seed){
         col=mix(vec3(.08,.14,.21),vec3(.83,.94,1.),cloud)+hot*(.54*exp(-age*2.7));
       }
       gl_FragColor=vec4(col,alpha*value.x*fade);
-    }`,8)
+    }`},8)
 }
 
-function site(group,shore,compact,seed,origin,axis,radius,hot){
+function site(group,{shore,compact,seed,origin,axis,radius,hot}){
   const root=new T.Group()
   root.name='Shoreline impact'
   root.position.set(origin.x,.094,origin.z)
@@ -197,7 +197,10 @@ export function shoreSolo(group,r){
   if(shore<=-1)return ()=>{}
   const strike=r.cine.hit*r.duration
   const [x,,z]=headAt(r,r.cine.hit-.01)
-  const tick=site(group,shore,r.lod>=2,r.seed,new T.Vector3(),new T.Vector2(-x,-z),r.cine.radius*3.12,new T.Color(r.colors[1]))
+  const tick=site(group,{
+    shore,compact:r.lod>=2,seed:r.seed,origin:new T.Vector3(),axis:new T.Vector2(-x,-z),
+    radius:r.cine.radius*3.12,hot:new T.Color(r.colors[1])
+  })
   return t=>{
     const opacity=T.MathUtils.smoothstep(t/r.duration,.31,.52)*(1-T.MathUtils.smoothstep(t/r.duration,.91,1))
     tick(t-strike,opacity)
@@ -213,9 +216,13 @@ export function shoreCombat(group,plan,cast,colors){
   // same pool. Select by absolute strike time so backward seeks clear foam.
   const e=events[0]
   const axis=new T.Vector2(e.landing.x-e.origin.x,e.landing.z-e.origin.z)
-  const tick=site(group,shore,compact,e.seed,e.landing,axis,2.44*(.81+.19*plan.config.force/100),colors[1])
+  const tick=site(group,{
+    shore,compact,seed:e.seed,origin:e.landing,axis,radius:2.44*(.81+.19*plan.config.force/100),hot:colors[1]
+  })
   return t=>{
-    const active=events.findLast(hit=>hit.launch<=t)??e
+    let i=events.length-1
+    while(i>0&&events[i].launch>t)i--
+    const active=events[i]
     axis.set(active.landing.x-active.origin.x,active.landing.z-active.origin.z).normalize()
     tick(t-active.strike,T.MathUtils.smoothstep(t,e.launch-.45,e.launch))
   }

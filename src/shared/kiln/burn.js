@@ -1,5 +1,6 @@
-import {lcg,lcgBytes} from '../../core/rng.js'
+import {lcg,lcgBytes,randomFloats} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
+import {polar as glslPolar,sq} from '../../core/glsl/math.js'
 import {instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
 
@@ -30,8 +31,8 @@ const header=`
   uniform vec2 gust;
   uniform vec4 body;
   const float TAU=6.28318530718;
-  float sq(float x){return x*x;}
-  vec2 polar(float a){return vec2(cos(a),sin(a));}
+  ${sq}
+  ${glslPolar}
   mat2 spin(float a){vec2 h=polar(a);return mat2(h.x,h.y,-h.y,h.x);}
 `
 const flow=`
@@ -76,7 +77,7 @@ export function field(r,variant){
     return mesh
   }
   function copies(count,u=1,v=1){
-    const data=Float32Array.from({length:count*4},lcg(seed^Math.imul(count,317)))
+    const data=randomFloats(count*4,lcg(seed^Math.imul(count,317)))
     return instancedPlane({segX:u,segY:v,count,attributes:{lot:[data,4]}})
   }
   function update(seconds,wx=0,wz=0){

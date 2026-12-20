@@ -22,14 +22,7 @@ export const output=`
     #include <colorspace_fragment>
   }
 `
-// Adjacent strips reconstruct the same root from immutable trajectory data.
-// Only in-between points respond to turbulence. The fork always sprouts at
-// the moving carrier and both contacts stay fixed through a gust.
-export const arcVertex=`
-  attribute vec4 first,last,target,branch;
-  varying vec4 beam;
-  varying vec3 profile;
-  vec3 jitter(float u,float cells,float key){
+const dischargeNoise=`vec3 jitter(float u,float cells,float key){
     float x=u*cells,i=floor(x),f=fract(x);
     return mix(hash3(i+key),hash3(i+1.+key),mix(f,smoothstep(.0,1.,f),.31));
   }
@@ -41,8 +34,9 @@ export const arcVertex=`
     vec3 a=jitter(u,13.,key+c*73.),b=jitter(u,13.,key+j*73.);
     vec3 high=mix(jitter(u,41.,key+c*47.+381.),jitter(u,41.,key+j*47.+381.),smoothstep(.42,.99,fract(clock)));
     return slow+.54*mix(a,b,smoothstep(.33,1.,fract(clock)))+.23*high;
-  }
-  vec3 line(float u,float key){
+  }`
+
+const dischargePath=`vec3 line(float u,float key){
     float m=target.z,idx=target.w,offset=TAU*idx/branch.x;
     float angle=offset+age*TAU;
     float bell=4.*u*(1.-u);
@@ -80,7 +74,17 @@ export const arcVertex=`
     p.xz+=breeze*bell*(m==9.?.001:.032)*(.49+.38*sin(key+age*TAU));
     if(k==13.)p.y=.132+abs(drift.y)*.13*bell;
     return p;
-  }
+  }`
+
+// Adjacent strips reconstruct the same root from immutable trajectory data.
+// Only in-between points respond to turbulence. The fork always sprouts at
+// the moving carrier and both contacts stay fixed through a gust.
+export const arcVertex=`
+  attribute vec4 first,last,target,branch;
+  varying vec4 beam;
+  varying vec3 profile;
+  ${dischargeNoise}
+  ${dischargePath}
   void main(){
     float key=branch.y,twig=branch.z,stage=branch.w;
     float cut=hash(twig+key*2.71),far=hash(key+twig*9.73);

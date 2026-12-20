@@ -188,6 +188,20 @@ function sampleTime(extra,st){
   return phase=>(extra.tScene??st.t)+(phase-st.p)*st.dur
 }
 
+// Compare the values actually sent to the GPU. Anchors can move even while
+// the playhead is paused, and stopped bolt heads can outlive their tails.
+function writePoint(attribute,index,point,weight,dirty){
+  if(!dirty){
+    const data=attribute.array,offset=index*attribute.itemSize
+    dirty=data[offset]!==Math.fround(point.x)||data[offset+1]!==Math.fround(point.y)||
+      data[offset+2]!==Math.fround(point.z)||
+      (attribute.itemSize===4&&data[offset+3]!==Math.fround(weight))
+  }
+  if(attribute.itemSize===4)attribute.setXYZW(index,point.x,point.y,point.z,weight)
+  else attribute.setXYZ(index,point.x,point.y,point.z)
+  return dirty
+}
+
 defineBlock({
   ...blockMeta('blk-zoltraak-barrage'),
   build(ctx,params){
@@ -216,6 +230,7 @@ defineBlock({
         uniforms.uNormal.value.copy(normal).transformDirection(inverse)
         uniforms.uTime.value=t
         uniforms.uPhase.value=st.p
+        let tailDirty=false,headDirty=false,hitDirty=false
         for(let i=0;i<contacts.length;i++){
           const hit=contacts[i],release=hit.at-params.impactAt
           const flight=(st.p-release)/params.impactAt
@@ -243,14 +258,15 @@ defineBlock({
           }
           start.applyMatrix4(inverse)
           end.applyMatrix4(inverse)
-          hits?.setXYZW(i,end.x,end.y,end.z,age)
+          if(hits)hitDirty=writePoint(hits,i,end,age,hitDirty)
           point.lerpVectors(start,end,clamp(flight-tailSpan,0,1))
-          aTail.setXYZ(i,point.x,point.y,point.z)
+          tailDirty=writePoint(aTail,i,point,0,tailDirty)
           point.lerpVectors(start,end,clamp(flight,0,1))
-          aHead.setXYZW(i,point.x,point.y,point.z,visibility)
+          headDirty=writePoint(aHead,i,point,visibility,headDirty)
         }
-        aTail.needsUpdate=aHead.needsUpdate=true
-        if(hits)hits.needsUpdate=true
+        if(tailDirty)aTail.needsUpdate=true
+        if(headDirty)aHead.needsUpdate=true
+        if(hitDirty)hits.needsUpdate=true
       },
       dispose:()=>tracker.dispose()
     }

@@ -113,9 +113,24 @@ function projected(root,entry){
   }}
 }
 
+// Preserve positional calls from standalone previews.
+export function createBarrierOverlay(parent,id){
+  const overlay=bindBarrierOverlay(parent,id)
+  if(!overlay)return null
+  const contact={point:null,age:-1,gain:1}
+  function update(t,center,normal,radius,point=null,age=-1,gain=1){
+    contact.point=point
+    contact.age=age
+    contact.gain=gain
+    overlay.update(t,center,normal,radius,contact)
+    contact.point=null
+  }
+  return {update,dispose:overlay.dispose}
+}
+
 // Coordinates are relative to parent. The impact moves independently of
 // the ward so off-centre hits do not drag the model along the tangent plane.
-export function createBarrierOverlay(parent,id){
+export function bindBarrierOverlay(parent,id){
   const entry=barrierOf(id)
   if(!entry)return null
   const root=new T.Group()
@@ -124,7 +139,7 @@ export function createBarrierOverlay(parent,id){
   const layer=entry.native?surface(root,entry):projected(root,entry)
   const tmp=new T.Vector3(),inverse=new T.Quaternion()
   parent.add(root)
-  function update(t,center,normal,radius,point=null,age=-1,gain=1){
+  function update(t,center,normal,radius,{point=null,age=-1,gain=1}){
     root.visible=gain>0&&radius>0
     if(!root.visible)return
     root.quaternion.setFromUnitVectors(forward,tmp.copy(normal).normalize())
@@ -134,5 +149,11 @@ export function createBarrierOverlay(parent,id){
     tmp.copy(point??center).sub(root.position).applyQuaternion(inverse).divideScalar(root.scale.x)
     layer.tick(t,tmp,point?age:-1,Math.min(1,gain))
   }
-  return {update,dispose:()=>disposeTree(root)}
+  let disposed=false
+  function dispose(){
+    if(disposed)return
+    disposed=true
+    disposeTree(root)
+  }
+  return {update,dispose}
 }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {instancedFrom} from '../../core/geometry/index.js'
+import {instancedFromOwned} from '../../core/geometry/index.js'
 import {common} from './field.js'
 import {gliders} from './gliders.js'
 import {sheet,strands} from './sheet.js'
@@ -8,7 +8,7 @@ import {spray,scree,halo} from './spindrift.js'
 import {pool} from './pool.js'
 import {breakerPose} from './breakers.js'
 import {fractureBed} from '../fractureBed.js'
-import {generator} from '../random.js'
+import {generator,randomFloats} from '../../core/rng.js'
 import {animate} from './motion.js'
 export {wetLens} from './pool.js'
 
@@ -23,7 +23,7 @@ function texture(seed){
   return g
 }
 function inst(base,name,width,array){
-  return instancedFrom(base,array.length/width,{[name]:[array,width]})
+  return instancedFromOwned(base,array.length/width,{[name]:[array,width]})
 }
 
 export function current(group,r,hits){
@@ -56,7 +56,7 @@ export function current(group,r,hits){
   const count=n=>Math.max(31,Math.round(n*Math.min(2.4,r.density??1)*[1,.89,.73,.68][look]))
   function seeded(base,n,offset){
     const rand=generator(seed+offset*3571)
-    return inst(base,'pick',4,Float32Array.from({length:4*n},rand))
+    return inst(base,'pick',4,randomFloats(4*n,rand))
   }
   draw('Wet reflected light',new T.PlaneGeometry(2,2),pool,1)
   function body(family,name,drops){

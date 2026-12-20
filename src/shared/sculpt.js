@@ -101,15 +101,26 @@ export function sculpt(root,r){
   function batch(geo,type,count,parent=root){
     const o=put(parent,new T.InstancedMesh(geo,material(type),count),type)
     o.frustumCulled=false
-    const dummy=new T.Object3D()
+    const position=new T.Vector3(),scale=new T.Vector3(),angles=new T.Euler()
+    const rotation=new T.Quaternion(),matrix=new T.Matrix4()
+    const range={start:0,count:0}
     o.instanceMatrix.setUsage(T.DynamicDrawUsage)
     return {
-      begin(){o.count=0;o.instanceMatrix.needsUpdate=true},
+      begin(){
+        o.count=0
+        range.count=0
+        o.instanceMatrix.clearUpdateRanges()
+      },
       add(x,y,z,w,h=w,d=w,rx=0,ry=0,rz=0){
         if(w<=.00001||h<=.00001||d<=.00001||o.count>=count)return
-        dummy.position.set(x,y,z);dummy.scale.set(w,h,d)
-        dummy.rotation.set(rx,ry,rz);dummy.updateMatrix()
-        o.setMatrixAt(o.count++,dummy.matrix)
+        if(!o.count){
+          o.instanceMatrix.updateRanges.push(range)
+          o.instanceMatrix.needsUpdate=true
+        }
+        position.set(x,y,z);scale.set(w,h,d)
+        rotation.setFromEuler(angles.set(rx,ry,rz))
+        o.setMatrixAt(o.count++,matrix.compose(position,rotation,scale))
+        range.count=16*o.count
       }
     }
   }
@@ -123,8 +134,21 @@ export function sculpt(root,r){
   return {mesh,batch,fine,start,shade,glow}
 }
 
+// Subdivision and UV seam construction dominate the larger bodies. Only
+// clone the authored, unrendered primitive, never a deformed instance.
+const icosahedra=new Map([[1,null],[2,null],[5,null],[6,null]])
+function bodyGeometry(detail){
+  if(!icosahedra.has(detail))return new T.IcosahedronGeometry(1,detail)
+  let base=icosahedra.get(detail)
+  if(!base){
+    base=new T.IcosahedronGeometry(1,detail)
+    icosahedra.set(detail,base)
+  }
+  return base.clone()
+}
+
 export function roughBody(detail,seed,strength=.16){
-  const g=new T.IcosahedronGeometry(1,detail),v=g.attributes.position
+  const g=bodyGeometry(detail),v=g.attributes.position
   for(let i=0;i<v.count;i++){
     const x=v.getX(i),y=v.getY(i),z=v.getZ(i)
     const a=1+strength*(Math.sin(x*5.2+seed+z*2)*Math.cos(y*7.7-seed)+.54*Math.cos(z*9+x*3+seed)+.24*Math.sin(x*23+y*19))

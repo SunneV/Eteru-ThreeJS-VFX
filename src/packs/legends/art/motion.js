@@ -1,4 +1,4 @@
-import {TAU,arc,copy,point,radial,shift,up,Y,Z} from './mesh.js'
+import {TAU,arc,copy,radial,shift,up,Y,Z} from './mesh.js'
 
 // Closed hexagonal fracture with an asymmetric shoulder.
 export function shard({body,light},root,axis,r,tone,gain=1){

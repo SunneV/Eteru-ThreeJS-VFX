@@ -1,12 +1,7 @@
 import {finish} from './common.js'
 // Arc-length strips are extruded in view space, so even at an oblique
 // camera angle the beam has an unbroken white core. Branches orbit it.
-export const strands=`
-  attribute vec4 info;
-  varying vec2 uv0;
-  varying vec3 color;
-  varying float alpha;
-  varying float layer;
+const trajectory=`
   vec3 place(float u,float kind,float i,float a,float q){
     if(kind==0.){
       float r=(1.-u)*4.53+.03, phi=a+spin-u*(3.46+q*1.5)-u*u*1.66;
@@ -60,8 +55,19 @@ export const strands=`
     vec2 xz=unit(a+.15*h*sin(7.*h+a))*radius;
     return vec3(xz.x,y,xz.y);
   }
+`.trim()
+
+export const strands=`
+  attribute vec4 info;
+  varying vec2 uv0;
+  varying vec3 color;
+  varying float alpha;
+  varying float layer;
+  ${trajectory}
   void main(){
     float u=uv.x,k=info.x,i=info.y,a=info.z,q=info.w;
+    // Inactive strips have zero width along their entire length.
+    if((k==2.&&flight<.0001)||(k==3.&&age<=.0)||(k==4.&&(age<=.0||age>=1.))){gl_Position=vec4(0.,0.,2.,1.);return;}
     float width=0.;
     uv0=vec2(u,(uv.y-.5)*2.);
     layer=k;
@@ -99,7 +105,6 @@ export const strands=`
       color=mix(amber,white,q*.51);
       alpha=smoothstep(0.,.053,age)*(1.-smoothstep(.12,1.,age))*(.56+.3*q);
     }
-    if((k==2.&&flight<.0001)||(k==3.&&age<=.0)||(k==4.&&(age<=.0||age>=1.)))width=0.;
     pos.xy+=normal*width*uv0.y*length(modelViewMatrix[0].xyz);
     gl_Position=projectionMatrix*vec4(pos,1.);
   }`

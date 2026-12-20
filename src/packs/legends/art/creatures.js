@@ -161,33 +161,49 @@ export function koi(f,t){
   }
 }
 
+// Include the fifth point explicitly. The final sine sample is taken at
+// 2π to match the original winding and floating-point seam exactly.
+const diamond=Array.from({length:5},(_,i)=>{
+  const angle=TAU*i/4
+  return {x:Math.cos(angle),z:Math.sin(angle)}
+})
+
+function droplet(body,light,drop,size,dragon){
+  const top=up(drop,size*1.52),bottom=up(drop,-size*1.19)
+  const radius=size*.69
+  let a=point(drop.x+radius,drop.y,drop.z)
+  for(let m=1;m<diamond.length;m++){
+    const corner=diamond[m]
+    const b=point(drop.x+radius*corner.x,drop.y,drop.z+radius*corner.z)
+    body.facet(a,b,top,dragon?.57:.14,1.21,1)
+    body.facet(a,b,bottom,.81,.94,1)
+    a=b
+  }
+  light.flare(top,size*1.41,.93,1.16)
+}
+
 // A curling crown folds outward as the water hits the ground.
 function spray(f,t,amount,dragon){
   const {body,light,mist,random}=f
   for(let i=0;i<17;i++){
     const phase=(random(i)+1.73*t)%1
+    const curve=arc(phase)
     const a=TAU*i/17+1.53*t
+    const turn=.15+.46*random(i+88),spread=.24+.32*phase
     const r=(dragon?.78:1.24)+.34*random(i+70)
-    const h=(.39+.74*random(i+190))*amount*arc(phase)
-    const path=u=>radial(a+(.15+.46*random(i+88))*u,r+u*(.24+.32*phase),.064+h*arc(u*.77))
+    const h=(.39+.74*random(i+190))*amount*curve
+    const path=u=>radial(a+turn*u,r+u*spread,.064+h*arc(u*.77))
     if(i%2===0)body.tube(11,6,Y,u=>({
-      p:path(u),w:(.08+.08*random(i))*amount*(1-u)*arc(phase),h:.052*(1-u)*amount,
+      p:path(u),w:(.08+.08*random(i))*amount*(1-u)*curve,h:.052*(1-u)*amount,
       tone:dragon?.42:.018,gain:.84
     }),5)
-    light.ribbon(12,u=>({p:path(u),w:.064*arc(u)*amount,tone:.91,gain:1.2*arc(phase)}))
+    light.ribbon(12,u=>({p:path(u),w:.064*arc(u)*amount,tone:.91,gain:1.2*curve}))
     const p=up(path(.91),h*.31)
-    light.flare(p,.062*amount,.96,1.78*arc(phase))
+    light.flare(p,.062*amount,.96,1.78*curve)
     for(let j=0;j<3;j++){
-      const d=(.018+.032*random(i+27*j))*arc(phase)*amount
+      const d=(.018+.032*random(i+27*j))*curve*amount
       const drop=shift(p,radial(i+j,.11+j*.061,h*(.04+j*.24)))
-      const top=up(drop,d*1.52),bottom=up(drop,-d*1.19)
-      for(let m=0;m<4;m++){
-        const a=shift(drop,radial(TAU*m/4,d*.69))
-        const b=shift(drop,radial(TAU*(m+1)/4,d*.69))
-        body.facet(a,b,top,dragon?.57:.14,1.21,1)
-        body.facet(a,b,bottom,.81,.94,1)
-      }
-      light.flare(top,d*1.41,.93,1.16)
+      droplet(body,light,drop,d,dragon)
     }
     mist.flare(radial(a,r*1.16,.19),(.46+.31*random(i))*amount,dragon?.53:.91,.44*amount,1+random(i))
   }

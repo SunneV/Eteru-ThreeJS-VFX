@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {uploadPrefix} from './uploads.js'
+import {ridge as glslRidge} from '../core/glsl/math.js'
 import {fxMaterial} from '../core/material.js'
 import {sat} from './plan.js'
 
@@ -17,7 +19,7 @@ function surface(colors,fragment,flavor=0,solid=false){
       uniform vec3 low,body,edge,core;
       uniform float stamp,gain,flavor;
       varying vec2 p;
-      float ridge(float x,float k){return exp(-abs(x)*k);}
+      ${glslRidge}
       `+fragment,
     fragmentChunks:['hash21_a','noise2d','fbm3'],
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
@@ -81,17 +83,30 @@ export function strip(group,colors,flavor,segments=40){
   mesh.visible=false
   group.add(mesh)
   const a=new T.Vector3(),b=new T.Vector3()
+  // Anchors can move even while paused. Check the packed values on a
+  // repeated timestamp rather than skipping the sample callback entirely.
+  const data=pos.array
+  let lastTime
+  function same(v,i){
+    return data[i]===Math.fround(v.x)&&data[i+1]===Math.fround(v.y)&&data[i+2]===Math.fround(v.z)
+  }
   function draw(t,alpha,sample){
     mesh.visible=alpha>.001
     if(!mesh.visible)return
     mat.uniforms.stamp.value=t
     mat.uniforms.gain.value=alpha
+    let changed=t!==lastTime
     for(let i=0;i<=segments;i++){
-      sample(i/segments,a,b)
-      a.toArray(pos.array,i*6)
-      b.toArray(pos.array,i*6+3)
+      sample(i/segments,a,b,i)
+      if(!changed){
+        if(same(a,i*6)&&same(b,i*6+3))continue
+        changed=true
+      }
+      a.toArray(data,i*6)
+      b.toArray(data,i*6+3)
     }
-    pos.needsUpdate=true
+    if(changed)pos.needsUpdate=true
+    lastTime=t
   }
   return {mesh,draw}
 }
@@ -162,20 +177,19 @@ export function sparks(group,capacity){
   mesh.renderOrder=8
   mesh.count=0
   group.add(mesh)
-  const obj=new T.Object3D(),col=new T.Color(),direction=new T.Vector3()
+  const matrix=new T.Matrix4(),rotation=new T.Quaternion(),scale=new T.Vector3()
+  const col=new T.Color(),direction=new T.Vector3()
   function emit(p,dir,radius,length,color,power=1){
     if(power<.005||radius<.0001||mesh.count>=capacity)return
-    obj.position.copy(p)
-    obj.quaternion.setFromUnitVectors(front,direction.copy(dir).normalize())
-    obj.scale.set(radius,radius,length)
-    obj.updateMatrix()
-    mesh.setMatrixAt(mesh.count,obj.matrix)
+    rotation.setFromUnitVectors(front,direction.copy(dir).normalize())
+    matrix.compose(p,rotation,scale.set(radius,radius,length))
+    mesh.setMatrixAt(mesh.count,matrix)
     mesh.setColorAt(mesh.count++,col.copy(color).multiplyScalar(power))
   }
   return {emit,clear(){mesh.count=0},flush(){
     mesh.visible=mesh.count>0
     if(!mesh.count)return
-    mesh.instanceMatrix.needsUpdate=true
-    mesh.instanceColor.needsUpdate=true
+    uploadPrefix(mesh.instanceMatrix,mesh.count)
+    uploadPrefix(mesh.instanceColor,mesh.count)
   }}
 }

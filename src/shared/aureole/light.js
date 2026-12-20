@@ -1,4 +1,4 @@
-import {sat,hash21_a} from '../../core/glsl/index.js'
+import {sat,hash21_a,noise2} from '../../core/glsl/index.js'
 
 // Distances below are measured in emitter units. Pixel footprints widen
 // the finest engraving without letting it gain energy at a distance.
@@ -11,11 +11,7 @@ ${sat}
 float sq(float v){return v*v;}
 vec2 wheel(float a){return vec2(sin(a),cos(a));}
 ${hash21_a}
-float noise2(vec2 p){
-  vec2 i=floor(p),f=fract(p);
-  f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-}
+${noise2}
 float arch(float x){return 1.-abs(2.*x-1.);}
 `
 export const ink=`

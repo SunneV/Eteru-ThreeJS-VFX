@@ -18,7 +18,7 @@ export function legends(group,r){
   const pose=poses[variant]
   const detail=[1,.79,.60,.39][Math.max(r.quality==='eco'?2:0,r.lod|0)]
   const density=T.MathUtils.clamp(r.density??1,.06,2)
-  const {solid,glow,vapor,phase}=dye(r,clouds[variant])
+  const {solid,glow,vapor,phase}=dye(r,clouds[variant],pose===fire?'fire':pose===moon?'moon':null)
   const body=new Batch(group,solid,surfaces[variant],detail,'Legend • surface')
   const light=new Batch(group,glow,lights[variant],detail,'Legend • light')
   const mist=vapor?new Batch(group,vapor,clouds[variant],detail,'Legend • atmosphere'):null

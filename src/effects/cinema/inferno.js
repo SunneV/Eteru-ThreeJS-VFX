@@ -1,48 +1,10 @@
 import {lcg} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
-import {instancedPlane} from '../../core/geometry/index.js'
+import {instancedFromOwned,instancedPlane} from '../../core/geometry/index.js'
 import * as T from 'three'
+import {turbulenceTexture} from './infernoNoise.js'
+import {funnelVolume} from './infernoVolume.js'
 
-// Tileable 3D fractal field. Two channels store signed billows and ridged
-// turbulence. Only the CPU copy of the field survives a preset switch.
-let volumeBytes
-function turbulenceTexture(){
-  const n=96, count=n*n*n
-  if(!volumeBytes){
-    const next=lcg(4718593)
-    const density=new Float32Array(count), ridge=new Float32Array(count)
-    for(let d=4,amp=1.16;d<=64;d*=2,amp*=.57){
-      const samples=new Float32Array(d**3)
-      for(let i=0;i<samples.length;i++)samples[i]=next()-.5
-      const offsets=Array.from({length:n},(_,i)=>{
-        const x=i*d/n,l=Math.floor(x),a=x-l
-        return [l,(l+1)%d,a*a*(3-2*a)]
-      })
-      let j=0
-      for(const [z0,z1,tz] of offsets)for(const [y0,y1,ty] of offsets){
-        const a=(z0*d+y0)*d,b=(z0*d+y1)*d,c=(z1*d+y0)*d,e=(z1*d+y1)*d
-        for(let x=0;x<n;x++){
-          const [u,v,f]=offsets[x]
-          const a0=samples[a+u]*(1-f)+samples[a+v]*f,b0=samples[b+u]*(1-f)+samples[b+v]*f
-          const c0=samples[c+u]*(1-f)+samples[c+v]*f,e0=samples[e+u]*(1-f)+samples[e+v]*f
-          const h=((1-ty)*a0+ty*b0)*(1-tz)+((1-ty)*c0+ty*e0)*tz
-          density[j]+=h*amp
-          ridge[j++]+=Math.abs(h)*amp
-        }
-      }
-    }
-    const packed=volumeBytes=new Uint8Array(count*2)
-    for(let j=0;j<count;j++){
-      packed[j*2]=Math.max(0,Math.min(255,128+density[j]*220))
-      packed[j*2+1]=Math.min(255,ridge[j]*380)
-    }
-  }
-  const f=new T.Data3DTexture(volumeBytes,n,n,n)
-  f.format=T.RGFormat;f.minFilter=f.magFilter=T.LinearFilter
-  f.wrapS=f.wrapT=f.wrapR=T.RepeatWrapping
-  f.unpackAlignment=1;f.needsUpdate=true
-  return f
-}
 const flowField=`
 uniform float clock, chaos, weight, funnel, burn, phase;
 uniform vec2 breeze;
@@ -75,148 +37,18 @@ export function inferno(group,s){
     const m=new T.Mesh(geometry,material)
     m.frustumCulled=false;m.renderOrder=order;group.add(m);return m
   }
-  // Integrate emission and extinction along each view ray. All samples stay
-  // attached to the local flow, including under camera orbit and non-unit scale.
-  part(new T.BoxGeometry(2,2,2),`
-    varying vec3 eye,back,halfBox;
-    void main(){
-      halfBox=vec3(3.2+.11*abs(breeze.x),funnel*.5,3.2+.11*abs(breeze.y));
-      eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
-      back=position*halfBox+vec3(0.,halfBox.y,0.);
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(back,1.);
-    }`,`
-    precision highp sampler3D;
-    varying vec3 eye,back,halfBox;
-    uniform sampler3D flowTex;
-    uniform float quality;
-    float randPixel(vec2 p){vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
-    // Signed distances are expressed in local funnel radii. A polynomial
-    // union avoids hard seams where independent circulation cells meet.
-    float softUnion(float a,float b,float k){
-      float h=max(k-abs(a-b),0.)/k;
-      return min(a,b)-.25*k*h*h;
-    }
-    void main(){
-      vec3 rd=normalize(back-eye);
-      vec3 origin=eye-vec3(0.,halfBox.y,0.);
-      vec3 inv=sign(rd+1.e-7)/max(abs(rd),vec3(.000001));
-      vec3 a=(-halfBox-origin)*inv,b=(halfBox-origin)*inv;
-      vec3 front=min(a,b),rear=max(a,b);
-      float nearT=max(0.,max(front.x,max(front.y,front.z)));
-      float endT=min(rear.x,min(rear.y,rear.z));
-      if(endT<=nearT)discard;
-      // Bound the visible range before marching. This keeps fine structure
-      // close to the ground even when the wind bends the top far off axis.
-      float den=dot(rd.xz,rd.xz);
-      if(den>.035){
-        float at=-dot(eye.xz,rd.xz)/den;
-        float centerHeight=clamp((eye.y+rd.y*at)/funnel,0.,1.);
-        float approx=min(1.,centerHeight+.47*abs(rd.y)+.07);
-        float extent=radius(approx)*1.84+.4+.115*length(breeze)*approx*approx;
-        if(funnel<2.)extent=3.1;
-        nearT=max(nearT,at-extent/sqrt(den));
-        endT=min(endT,at+extent/sqrt(den));
-      }
-      if(endT<=nearT)discard;
-      float dt=(endT-nearT)/quality;
-      float dist=nearT+dt*randPixel(gl_FragCoord.xy);
-      vec3 light=vec3(0.);
-      float through=1.;
-      float t=clock;
-      float fire=smoothstep(.15,.83,burn);
-      vec3 warm=mix(shadowHue,brightHue,.26);
-      vec3 soot=mix(shadowHue*.16+vec3(.032,.036,.042),vec3(.016,.012,.011),fire);
-      float scatterExt=3.1*pow(max(weight,.1),.68);
-      float pulse=.5+.5*sin(clock*2.7+phase);
-      vec3 keyLight=normalize(vec3(-.69,.67,.26));
-      float backlit=pow(max(0.,dot(-rd,keyLight)),4.);
-      for(int i=0;i<82;i++){
-        if(dist>endT||through<.012)break;
-        vec3 p=eye+rd*dist;dist+=dt;
-        float h=clamp(p.y/funnel,0.,1.);
-        vec2 lateral=p.xz-axis(h);
-        float len=length(lateral);
-        float span=radius(h);
-        if(funnel<2.)span=2.33*pow(.08+h,.58);
-        if(len>span*2.05+.19)continue;
-        float radial=len/span;
-        float angle=h*${s.dragonVortex?'13.5':water?'8.2':dust?'9.5':'10.6'}-t*2.35+.31*sin(h*9.13-t*2.18);
-        vec2 twisted=swing(angle)*lateral;
-        // The large eddy drags the fine field with it. Differential rotation
-        // folds the illuminated shell back into the cooler outer smoke.
-        vec3 loc=vec3(twisted.x,p.y*.68-t*.81,twisted.y);
-        vec2 large=texture(flowTex,loc*.32+phase).rg-.5;
-        float warp=large.x*(.52+.71*chaos);
-        vec2 shear=swing(.43*radial+warp*.9+angle*.22)*twisted;
-        vec3 q=vec3(shear.x,p.y*.63-.78*t,shear.y)+vec3(large.x,large.y,-large.x)*.31*chaos;
-        vec2 fine=texture(flowTex,q*vec3(1.48,.61,1.64)+phase).rg-.5;
-        vec2 fizz=${eco?'fine*.44':'texture(flowTex,q*3.79+fine.y*.11-vec3(0.,.61*t,0.)).rg-.5'};
-        float turb=warp+(.54*fine.x+.21*fizz.x)*(.32+.68*chaos);
-        float curl=sin(atan(twisted.y,twisted.x+.00001)*3.+turb*2.3+1.25*radial+h*2.1);
-        vec2 cell=twisted/span+vec2(fine.y,fine.x)*.21*chaos;
-        // Flame envelope, two separated helical tubes and the low toroidal
-        // roll all share a single extinction/emission integration pass.
-        float body=radial-.83-.34*curl-turb*.93;
-        float lead=length(cell-vec2(1.05+warp*.34,.28*curl))-${s.dragonVortex?'.39':'.229'}-.12*fine.y;
-        ${eco?'float satellite=lead;':`
-        float lee=length(cell+vec2(.73+.32*curl,1.01+warp*.61))-.125-.13*fine.x;
-        float satellite=softUnion(lead,lee,.16);`}
-        float rolling=length(vec2(len-.91-warp*.24,p.y-.16-.17*curl))-.16;
-        float field=softUnion(body,satellite,.31);
-        field=softUnion(field,rolling*1.69,.17);
-        float sheet=exp(-abs(field+.026+.18*fizz.x)*8.6);
-        float core=-field;
-        float hot=core+.14*large.y+.15*fine.y+.1*fizz.y+.16*sheet;
-        float fray=h+.17*turb-.05*curl;
-        float cap=1.-smoothstep(.76,1.,fray);
-        float metal=1.-smoothstep(.26,.9,h);
+  const settings={s,water,fire,eco,hero,dust,petals,rnd}
+  funnelVolume(part,settings)
+  contact(part)
+  embers(part,settings)
+  sheets(part,settings)
+  return (time,wx=0,wz=0)=>{
+    u.clock.value=(down?-1:1)*time*(fire?.91:.73)+u.phase.value
+    u.breeze.value.set(wx,wz)
+  }
+}
 
-        float collar=exp(-h*22.);
-        float ashes=smoothstep(.31,.83,fray)*smoothstep(-.72,.18,core)*(.89+.91*large.y);
-        float fireFront=smoothstep(-.34,.4,hot)*smoothstep(-.48,.57,core+.14);
-        float edgeFall=1.-smoothstep(.9,1.,h);
-        float matter=(fireFront*(1.-.33*h)+ashes*.55+sheet*.12)*cap*edgeFall;
-        if(matter<.002)continue;
-
-        float oxygen=clamp(.40+.42*hot+.21*large.y+.24*fine.x+.16*fizz.x+.03*collar-.115*h,0.,1.);
-        float tongue=clamp(.53+.5*hot+.19*curl+.15*fine.y+.027*collar-h*.37,0.,1.);
-        float fuel=mix(oxygen,tongue,.62);
-        float bod=clamp(fuel*1.04+.095*metal-.03*collar-.055,0.,1.);
-        float charred=smoothstep(.06,.41,bod);
-        vec3 col=mix(soot,shadowHue*.48,charred);
-        col+=warm*pow(bod,2.)*1.08+brightHue*pow(bod,3.7)*2.34+coreHue*pow(bod,8.1)*2.95;
-        col*=.18+.82*(1.-smoothstep(.53,1.0,fray));
-        col=mix(col,soot*(1.+large.y),smoothstep(.47,.99,fray)*smoothstep(.10,.68,.67-bod));
-        // A short up-light probe approximates self-shadow. Reuse the
-        // coarser density when the emitter is too distant for penumbrae.
-        vec3 normal=normalize(vec3(lateral.x,.26+.36*fine.y,lateral.y));
-        float incident=.48+.49*dot(normal,keyLight);
-        ${hero?`
-        float cover=texture(flowTex,loc*.32+phase+vec3(-.073,.081,.047)).r;
-        float occlusion=1.-.61*smoothstep(.35,.91,cover+.23*core);
-        `:'float occlusion=.82-.21*large.x;'}
-        float lightWrap=.19+incident*occlusion+.17*backlit;
-        float rib=sheet*(.52+.46*fine.y+.29*fizz.x);
-        vec3 scatter=mix(soot,brightHue*.79+coreHue*.17,clamp(.42+fine.x*.41+.83*turb+.24*curl+.22*radial,0.,1.));
-        scatter=scatter*lightWrap+coreHue*rib*(.15+.47*incident);
-        ${water?'scatter+=coreHue*pow(max(0.,fizz.y+.38),3.)*sheet*.88;':''}
-        ${s.stormVortex?'scatter+=coreHue*exp(-abs(fine.x+.05)*72.)*sheet*(1.+5.*pow(pulse,11.));':''}
-        // Below the flame cap, thin hot reaction fronts wrap around pockets
-        // of soot. Warm light leaks into the overhanging cooler vortices.
-        col*=.67+.27*occlusion;
-        col+=brightHue*sheet*(.14+.59*metal)*(.71+pulse*.29);
-        col+=coreHue*pow(bod,5.)*rib*.77;
-        col+=warm*ashes*incident*occlusion*.27;
-        col=mix(scatter,col,fire);
-        float trans=exp(-dt*scatterExt*matter);
-        light+=through*(1.-trans)*col;
-        through*=trans;
-      }
-      float alpha=1.-through;
-      if(alpha<.005)discard;
-      gl_FragColor=vec4(max(light/alpha,vec3(0.)),alpha);
-      END_COLOR
-    }`,4,{side:T.BackSide,depthTest:false})
+function contact(part){
   // Thermal contact and embers in the fissures at the foot of the funnel.
   const floor=part(new T.PlaneGeometry(5.62,5.62),`
     varying vec2 uv0;
@@ -242,6 +74,9 @@ export function inferno(group,s){
       END_COLOR
     }`,2,{side:T.DoubleSide,blending:T.AdditiveBlending})
   floor.rotation.x=-Math.PI*.5;floor.position.y=.024
+}
+
+function embers(part,{s,water,fire,eco,dust,petals,rnd}){
   // Short, wind-stretched trails. Their velocity vectors are analytically
   // projected into camera space instead of aligning every spark vertically.
   const n=Math.max(16,Math.floor((fire?1360:650)*(s.density??1)*(eco?.45:1)))
@@ -304,12 +139,15 @@ export function inferno(group,s){
       gl_FragColor=vec4(color,alpha*mote.y*1.17);
       END_COLOR
     }`,13,{side:T.DoubleSide})
+}
+
+function sheets(part,{s,water,eco,hero,dust,rnd}){
   // Suspended sheets of incandescent gas, spray or lifted dust follow the
   // outer shear layer. All streamers share one strip and the volume texture.
   // They fade on the far side of the column instead of drawing through it.
   if(!eco){
     const count=Math.max(4,Math.min(46,Math.round((hero?27:16)*(s.density??1))))
-    const trail=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,hero?42:25,1))
+    const trail=instancedFromOwned(new T.PlaneGeometry(1,1,hero?42:25,1))
     const random4=new Float32Array(count*4)
     for(let i=0;i<random4.length;i++)random4[i]=rnd()
     trail.setAttribute('eddy',new T.InstancedBufferAttribute(random4,4))
@@ -361,9 +199,5 @@ export function inferno(group,s){
         gl_FragColor=vec4(color*(.8+.41*burn),a*${s.style==='natural'?'.45':'1.'});
         END_COLOR
       }`,9,{side:T.DoubleSide,blending:T.AdditiveBlending})
-  }
-  return (time,wx=0,wz=0)=>{
-    u.clock.value=(down?-1:1)*time*(fire?.91:.73)+u.phase.value
-    u.breeze.value.set(wx,wz)
   }
 }

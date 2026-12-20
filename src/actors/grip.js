@@ -1,8 +1,8 @@
 import * as T from 'three'
+import {smooth} from './poseCurve.js'
 import {clipPeak} from './clips.js'
 
 const {sin,cos}=Math
-const smooth=(a,b,x)=>T.MathUtils.smoothstep(x,a,b)
 const up=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,1)
 const identity=new T.Quaternion(),focusTools=new Set(['staff','crescent_staff','crystal_staff','wand'])
 

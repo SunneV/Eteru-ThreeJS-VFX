@@ -64,31 +64,33 @@ export function validate(doc,{top=true,hasId=()=>true,refExists=()=>true}={}){
   const errors=[],warnings=[]
   if(!doc||typeof doc!=='object'||Array.isArray(doc))return {ok:false,errors:[{path:'/',message:'document must be a JSON object'}],warnings}
   check(doc,documentSchema,documentSchema,'',errors)
-  if(!errors.length)semantics(doc,'',errors,warnings,top,hasId,refExists)
+  if(!errors.length)semantics(doc,'',{errors,warnings,hasId,refExists},top)
   return {ok:!errors.length,errors,warnings}
 }
 function params(effect,path,errors){
   const kind=effect.render.kind
-  check(effect.render.params??{},kindParams(kind),kindParams(kind),path+'/render/params',errors)
+  const schema=kindParams(kind)
+  check(effect.render.params??{},schema,schema,path+'/render/params',errors)
 }
-function semantics(doc,path,errors,warnings,top,hasId,refExists){
+function semantics(doc,path,context,top=false){
+  const {errors,warnings,hasId,refExists}=context
   if(top&&doc.id!==undefined&&!hasId(doc.id))errors.push({path:path+'/id',message:'no published item has ID '+doc.id+'; drafts have no id (use origin)'})
   if(doc.origin&&!refExists(doc.origin))errors.push({path:path+'/origin',message:'unknown published item '+doc.origin})
   if(doc.level==='effect')return params(doc,path,errors)
   const list=doc.level==='composition'?doc.layers:doc.actors,field=doc.level==='composition'?'layers':'actors'
   const names=new Set()
+  const allowedSources=doc.level==='scene'?['use','effect','composition','rig']:['use','effect','composition']
   list.forEach((item,i)=>{
     const at=path+'/'+field+'/'+i
     if(names.has(item.as))errors.push({path:at+'/as',message:'duplicate name "'+item.as+'"'})
     names.add(item.as)
-    const allowedSources=doc.level==='scene'?['use','effect','composition','rig']:['use','effect','composition']
     const sources=allowedSources.filter(k=>item[k]!==undefined)
     if(sources.length!==1)errors.push({path:at,message:'needs exactly one of '+allowedSources.join(', ')})
     if(item.use&&!refExists(item.use))errors.push({path:at+'/use',message:'unknown reference '+item.use})
     if(item.at&&!(item.at[0]<item.at[1]))errors.push({path:at+'/at',message:'window [a, b] needs a < b'})
     if(item.override)warnings.push({path:at+'/override',message:'override reaches into the child; prefer inputs (with)'})
-    if(item.effect&&!item.mod)semantics(item.effect,at+'/effect',errors,warnings,false,hasId,refExists)
-    if(item.composition)semantics(item.composition,at+'/composition',errors,warnings,false,hasId,refExists)
+    if(item.effect&&!item.mod)semantics(item.effect,at+'/effect',context)
+    if(item.composition)semantics(item.composition,at+'/composition',context)
     if(item.mod){
       const kind=item.effect?.render?.kind
       if(i===0)errors.push({path:at+'/mod',message:'the first layer is the main renderer, not a mod'})
@@ -115,8 +117,9 @@ function semantics(doc,path,errors,warnings,top,hasId,refExists){
   }
   if(doc.level==='scene'){
     const actor=s=>s.split('.')[0]
+    const rigs=new Set(doc.actors.filter(a=>a.rig).map(a=>a.as))
     for(const [i,f] of (doc.fields??[]).entries()){
-      if(f.anchor&&(f.type!=='attractor'||!doc.actors.some(a=>a.rig&&a.as===actor(f.anchor)))){
+      if(f.anchor&&(f.type!=='attractor'||!rigs.has(actor(f.anchor)))){
         errors.push({path:path+'/fields/'+i+'/anchor',message:'expected a rig socket on an attractor'})
       }
     }

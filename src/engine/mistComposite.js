@@ -11,14 +11,7 @@ export const lattice=`
   }
 `
 
-export const composite=`
-  uniform sampler2D frame,depthMap,banks,grain;
-  uniform mat4 worldFromClip;
-  uniform vec3 eye,glow,mistLook,mistLow,mistHigh;
-  uniform vec2 inverseSize;
-  uniform float span,width,layers,clock,resolution;
-  uniform vec4 vertical;
-  float noise3(vec3 p){
+const mistSampling=/* glsl */`  float noise3(vec3 p){
     vec3 i=floor(p),f=fract(p);
     f=f*f*(3.-2.*f);
     vec2 uv=i.xy+vec2(37.,17.)*i.z+f.xy;
@@ -47,23 +40,9 @@ export const composite=`
     cover+=air.y*(.46-.31*smoothstep(.46,2.15,h));
     float density=mistLook.x*air.z*cover*(1.-smoothstep(vertical.w-.69,vertical.w+.32,h));
     return vec2(density,density*air.w);
-  }
-  void main(){
-    vec2 uv=gl_FragCoord.xy*inverseSize;
-    vec4 base=texture2D(frame,uv);
-    float depth=texture2D(depthMap,uv).r;
-    vec4 hit=worldFromClip*vec4(vec3(uv,depth)*2.-1.,1.);
-    vec3 ray=hit.xyz/hit.w-eye;
-    float range=length(ray);
-    ray/=max(.00001,range);
-    vec3 inv=1./mix(ray,vec3(.00001),lessThan(abs(ray),vec3(.00001)));
-    vec3 a=(vec3(-width*.5,.0,-span*.5)-eye)*inv;
-    vec3 b=(vec3(width*.5,(vertical.w+.32)*mistLook.y+.26,span*.5)-eye)*inv;
-    vec3 lo=min(a,b),hi=max(a,b);
-    float nearT=max(0.,max(lo.x,max(lo.y,lo.z)));
-    float farT=min(range,min(hi.x,min(hi.y,hi.z)));
-    if(farT>nearT){
-      // Keep neighbouring grazing rays from marching in parallel bands.
+  }`
+
+const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marching in parallel bands.
       float count=float(STEPS)*(1.+smoothstep(6.,22.,farT-nearT));
       float stride=(farT-nearT)/count;
       float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
@@ -87,7 +66,32 @@ export const composite=`
         haze+=transmittance*tint*alpha;
         radiance+=transmittance*state.y*ds;
         transmittance*=1.-alpha;
-      }
+      }`
+
+export const composite=`
+  uniform sampler2D frame,depthMap,banks,grain;
+  uniform mat4 worldFromClip;
+  uniform vec3 eye,glow,mistLook,mistLow,mistHigh;
+  uniform vec2 inverseSize;
+  uniform float span,width,layers,clock,resolution;
+  uniform vec4 vertical;
+${mistSampling}
+  void main(){
+    vec2 uv=gl_FragCoord.xy*inverseSize;
+    vec4 base=texture2D(frame,uv);
+    float depth=texture2D(depthMap,uv).r;
+    vec4 hit=worldFromClip*vec4(vec3(uv,depth)*2.-1.,1.);
+    vec3 ray=hit.xyz/hit.w-eye;
+    float range=length(ray);
+    ray/=max(.00001,range);
+    vec3 inv=1./mix(ray,vec3(.00001),lessThan(abs(ray),vec3(.00001)));
+    vec3 a=(vec3(-width*.5,.0,-span*.5)-eye)*inv;
+    vec3 b=(vec3(width*.5,(vertical.w+.32)*mistLook.y+.26,span*.5)-eye)*inv;
+    vec3 lo=min(a,b),hi=max(a,b);
+    float nearT=max(0.,max(lo.x,max(lo.y,lo.z)));
+    float farT=min(range,min(hi.x,min(hi.y,hi.z)));
+    if(farT>nearT){
+${integrateMist}
       float bright=max(base.r,max(base.g,base.b));
       // Keep intense overlapping bursts readable around the opponent.
       haze+=glow*(.59*mistLook.z)*(1.-exp(-.43*radiance));

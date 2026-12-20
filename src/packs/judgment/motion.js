@@ -4,10 +4,11 @@ export function flight(s,p){
   const u=unit((p-s.cine.launch)/(s.cine.hit-s.cine.launch))
   return u*(.65+.35*u)
 }
-export function centerAt(s,f){
+export function centerAt(s,f,out=[]){
   const c=s.cine,t=f*c.turn+c.angle
   const side=Math.sin(Math.PI*f)*c.lateral
-  return [side*Math.cos(t),c.height*(1-f),side*Math.sin(t)]
+  out[0]=side*Math.cos(t);out[1]=c.height*(1-f);out[2]=side*Math.sin(t)
+  return out
 }
 export function headAt(s,p){return centerAt(s,flight(s,p))}
 export function frontAt(s,p){

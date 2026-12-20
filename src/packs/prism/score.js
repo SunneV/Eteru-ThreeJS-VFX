@@ -3,16 +3,16 @@ export function prismScore(script,tools){
   const {C,G,H,L,R,A,B,both,many,plus,ring,face,mix,path,arc,line,circle,spiral,zap,puff,solid,rock,dust,hit,fissure,burst,wall,roar,eddy,slide,sin,cos,PI,tau,random}=tools
   const U=[-2.86,4.35,-.3],V=[2.86,4.35,-.3]
   // Facets are born along one edge and unfold towards the opposite tip.
-  const facet=(t,p,q,w=.48,life=37)=>rock(t,p,q.map((x,j)=>x-p[j]),w,life)
+  const facet=(start,origin,tip,width=.48,life=37)=>rock(start,origin,tip.map((value,i)=>value-origin[i]),width,life)
   function route(t,points,dt,w=.17){
     for(let j=1;j<points.length;j++){
       line(t+(j-1)*dt,points[j-1],points[j],w,dt)
       puff(t+j*dt,points[j],[0,0,0],w*3,2,17)
     }
   }
-  const crown=(t,o,r,n,z)=>many(n,(a,j)=>{
-    const p=ring(o,a,r)
-    facet(t+1.5*j,p,ring(o,a+.18,r*1.18,z*(j%2?.72:1)),.24)
+  const crown=(start,origin,radius,count,height)=>many(count,(angle,index)=>{
+    const base=ring(origin,angle,radius)
+    facet(start+1.5*index,base,ring(origin,angle+.18,radius*1.18,height*(index%2?.72:1)),.24)
   })
   const fire={
     A:t=>{wall(t,C,2.1,3,PI/2);route(t,[H,A,B,H],6,.21)},

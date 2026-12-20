@@ -35,15 +35,14 @@ export function fletchedArrow(draw,parent,recipe,detail){
     const base=pos.length/3
     for(let j=0;j<=steps;j++){
       const v=j/steps,x=-2.103+.618*v,angle=i*PI*2/3-.54*v
-      for(let k=0;k<3;k++){
-        const width=.043+k*.079*(.36+.63*sin(v**.75*PI))*(1-v**4)
-        const skew=.17*(k===1)
-        pos.push(x*shaft,width*cos(angle+skew),width*sin(angle+skew))
-        uv.push(3+k*.5,v)
-        if(k&&j){
-          const c=base+j*3+k
-          indices.push(c-1,c-3,c,c-1,c-4,c-3)
-        }
+      const crest=.36+.63*sin(v**.75*PI),tail=1-v**4
+      const rib=.043+.079*crest*tail,edge=.043+.158*crest*tail
+      const c=cos(angle),s=sin(angle)
+      pos.push(x*shaft,.043*c,.043*s,x*shaft,rib*cos(angle+.17),rib*sin(angle+.17),x*shaft,edge*c,edge*s)
+      uv.push(3,v,3.5,v,4,v)
+      if(j){
+        const k=base+j*3
+        indices.push(k,k-2,k+1,k,k-3,k-2,k+1,k-1,k+2,k+1,k-2,k-1)
       }
     }
   }
@@ -78,7 +77,7 @@ export function fletchedArrow(draw,parent,recipe,detail){
       col+=c2*(pow(w,8.)+.31*ridge);
       a=(1.-smoothstep(.88,1.,w))*(.78+.22*barbs);
     }
-  `,parent,5)
+  `,{parent,order:5})
   item.material.depthWrite=true
   return item
 }
@@ -200,7 +199,7 @@ export function forgedWeapon(draw,parent,recipe,detail,hammer=false){
       float glint=pow(.5+.5*sin(vp.x*6.-tm*5.),3.);
       col=steel*.33+c2*detail*(.28+1.17*glint);
     }
-  `,parent,5)
+  `,{parent,order:5})
   item.material.depthWrite=true
   return item
 }

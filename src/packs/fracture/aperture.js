@@ -1,15 +1,32 @@
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
 import * as T from 'three'
 
 // One instanced quad per throat. The background field is sampled on rays
 // crossing three virtual planes. Stars shift against the far cloud layer as
 // the camera changes position, even while the aperture is motionless.
 export function aperture(draw){
-  const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
+  const g=instancedFromOwned(new T.PlaneGeometry(2,2))
   const pose=new T.InstancedBufferAttribute(new Float32Array(7*4),4).setUsage(T.DynamicDrawUsage)
   const shape=new T.InstancedBufferAttribute(new Float32Array(7*4),4).setUsage(T.DynamicDrawUsage)
   g.setAttribute('pose',pose)
   g.setAttribute('shape',shape)
-  draw('Event horizons',g,`
+  const transforms=[pose,shape]
+  draw('Event horizons',g,vertex,fragment,3,true)
+  return ({gates})=>{
+    g.instanceCount=gates.length
+    for(let i=0;i<gates.length;i++){
+      const b=gates[i]
+      pose.setXYZW(i,b.x,b.y,b.z,b.angle)
+      shape.setXYZW(i,b.rx,b.ry,b.yaw,i)
+    }
+    for(const attr of transforms){
+      attr.clearUpdateRanges()
+      if(gates.length){attr.addUpdateRange(0,4*gates.length);attr.needsUpdate=true}
+    }
+  }
+}
+
+const vertex=`
     attribute vec4 pose,shape;
     varying vec2 q;
     varying vec3 ray;
@@ -26,12 +43,9 @@ export function aperture(draw){
       vec3 eye=(vec4(cameraPosition,1.)-modelMatrix*vec4(world,1.)).xyz;
       ray=eye*mat3(modelMatrix)*mat3(U,V,N);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
-    }`,`
-    varying vec2 q;
-    varying vec3 ray;
-    varying float serial;
+    }`
 
-    float silk(vec2 p){
+const skyFunctions=`float silk(vec2 p){
       vec2 u=rot(.86)*p;
       float n=.52*cloud(p)+.25*cloud(2.07*u);
       n+=.14*cloud(4.86*p);
@@ -72,14 +86,9 @@ export function aperture(draw){
       surface*=.07+max(0.,shine);
       float halo=exp(-17.*abs(1.-r))*(.065+.87*max(.0,shine));
       return mix(surface,sky,smoothstep(.994,1.,r))+(sun+plasma)*halo*1.29;
-    }
-    void main(){
-      vec2 par=normalize(ray+vec3(.0001)).xy;
-      vec2 p=q;
-      float r=length(p)+.0001,phi=atan(p.y,p.x+.00001);
-      float noise=cloud(12.*p+.37*clock)-.5;
-      float spread=.013+.027*hit;
-      float d=r-.969;
+    }`
+
+const horizonBoundary=`float d=r-.969;
       float gear=0.,jitter=0.,cut=0.;
       float polygon=edition==.0?6.:edition==1.?3.:edition==2.?4.:edition==3.?9.:7.;
       if(family==0.){
@@ -100,18 +109,9 @@ export function aperture(draw){
         cut+=.46*line(faults-.046,.007)*smoothstep(.47,1.,r);
         jitter=floor(uv.x)*.47;
       }
-      if(family==7.)d+=.23*sin(phi*(6.+2.*edition)-3.*r)+.071*noise;
-      if(d>.22)discard;
-      vec2 coord=p-(.1+spread)*par;
-      if(family==1.){
-        float lens=.25/(r+.04);
-        coord=rot(.4*clock-lens)*coord*(1.+lens);
-      }
-      if(family==6.)coord=rot(jitter)*coord+vec2(.063*cos(jitter),.12*sin(jitter+age));
-      float strength=1.-smoothstep(.0,.21,d);
-      vec3 sky=cosmos(coord,par);
-      float halo=line(d,.074),thread=line(d,.008);
-      if(family==0.){
+      if(family==7.)d+=.23*sin(phi*(6.+2.*edition)-3.*r)+.071*noise;`
+
+const horizonInterior=`if(family==0.){
         vec2 uv=rot(.32*edition)*coord;
         uv.y*=1.-.41*smoothstep(.0,1.,abs(coord.x));
         uv.x*=2.02;
@@ -163,7 +163,32 @@ export function aperture(draw){
         sky*=smoothstep(.42,.45,pupil);
         sky+=sun*(.52*line(pupil-.44,.025)+.72*line(length(uv-vec2(-.23,.26)),.07));
       }
-      if(family==6.)sky+=cut*(sun*.65+plasma*.46)+.063*sun*cos(jitter);
+      if(family==6.)sky+=cut*(sun*.65+plasma*.46)+.063*sun*cos(jitter);`
+
+const fragment=`
+    varying vec2 q;
+    varying vec3 ray;
+    varying float serial;
+
+    ${skyFunctions}
+    void main(){
+      vec2 par=normalize(ray+vec3(.0001)).xy;
+      vec2 p=q;
+      float r=length(p)+.0001,phi=atan(p.y,p.x+.00001);
+      float noise=cloud(12.*p+.37*clock)-.5;
+      float spread=.013+.027*hit;
+      ${horizonBoundary}
+      if(d>.22)discard;
+      vec2 coord=p-(.1+spread)*par;
+      if(family==1.){
+        float lens=.25/(r+.04);
+        coord=rot(.4*clock-lens)*coord*(1.+lens);
+      }
+      if(family==6.)coord=rot(jitter)*coord+vec2(.063*cos(jitter),.12*sin(jitter+age));
+      float strength=1.-smoothstep(.0,.21,d);
+      vec3 sky=cosmos(coord,par);
+      float halo=line(d,.074),thread=line(d,.008);
+      ${horizonInterior}
       float tint=.52+.44*sin(4.*phi-2.*clock);
       vec3 light=mix(plasma,sun,tint*.42);
       float heat=1.03+.48*noise+.15*sin(23.*phi+5.*noise-clock);
@@ -173,14 +198,4 @@ export function aperture(draw){
       if(alpha<.03)discard;
       gl_FragColor=vec4(grade(col),alpha);
       FINAL
-    }`,3,true)
-  return ({gates})=>{
-    g.instanceCount=gates.length
-    for(let i=0;i<gates.length;i++){
-      const b=gates[i]
-      pose.setXYZW(i,b.x,b.y,b.z,b.angle)
-      shape.setXYZW(i,b.rx,b.ry,b.yaw,i)
-    }
-    pose.needsUpdate=shape.needsUpdate=true
-  }
-}
+    }`

@@ -1,6 +1,7 @@
 // Study rail of the current kind: one dolly for the whirlpool hero, breaker
 // rails for the waves and a slow orbit for the loops.
-import {arc,studyLight,studyShots} from '../../engine/lenses.js'
+import {studyLight,studyShots} from '../../engine/lenses.js'
+import {orbitFrame,setFrameMotion} from '../../engine/cameraFrames.js'
 
 const {min,max,sin,cos,PI,exp}=Math
 const tau=2*PI
@@ -10,10 +11,11 @@ const ease=(t,a,b)=>{const u=ramp(t,a,b);return u*u*(3-2*u)}
 function breakers(s,p){
   const age=(p-s.cine.hit)*s.duration
   const peak=Boolean(s.shotProfile?.peak),pre=ease(p,0,s.cine.hit)
-  if(age<0)return arc(2.18-.7*pre,.28-.16*pre,10.2-3.1*pre,.3-.47*pre,39)
+  if(age<0)return orbitFrame(2.18-.7*pre,.28-.16*pre,10.2-3.1*pre,.3-.47*pre,39)
   const rise=ease(age,0,.92),out=ease(age,.54,2.38)
-  return arc(1.22+1.01*rise-1.11*out,.105+.38*rise+.34*out,8.52+4.41*rise+2.42*out+(peak?1.31:0),
-    -.26+.38*rise+.18*out,46-6*rise,-.043*(1-rise),.48*exp(-age*3.1))
+  const view=orbitFrame(1.22+1.01*rise-1.11*out,.105+.38*rise+.34*out,8.52+4.41*rise+2.42*out+(peak?1.31:0),
+    -.26+.38*rise+.18*out,46-6*rise)
+  return setFrameMotion(view,-.043*(1-rise),.48*exp(-age*3.1))
 }
 function water(s,p){
   const t=p*s.duration,prof=s.shotProfile??{}
@@ -26,11 +28,12 @@ function water(s,p){
     const pitch=.98-.78*lift+.33*fold-.3*close+.13*dive+.62*home
     const radius=13.72-.87*lift-3.52*close+5.45*wide-1.06*home
     const rush=.3*ease(t,6.88,7.29)*(1-ease(t,7.29,7.83))
-    return arc(aim,pitch,radius,.77*sin(turn),40-4*close+5*wide-home,.029*cos(turn),rush)
+    const view=orbitFrame(aim,pitch,radius,.77*sin(turn),40-4*close+5*wide-home)
+    return setFrameMotion(view,.029*cos(turn),rush)
   }
   if(!s.loop)return breakers(s,p)
   const a=sin(p*tau),k=.5-.5*cos(p*tau),pool=Boolean(prof.pool)
-  return arc(pool?.74:2.72,pool?1.03+.23*k:.14+.32*k,pool?14.51:12-.58*k,a*.37,38)
+  return orbitFrame(pool?.74:2.72,pool?1.03+.23*k:.14+.32*k,pool?14.51:12-.58*k,a*.37,38)
 }
 function shots(s){
   if(s.shotProfile?.shots)return s.shotProfile.shots

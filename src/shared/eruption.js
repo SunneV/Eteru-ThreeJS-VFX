@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {instancedPlane} from '../core/geometry/index.js'
 import {fxMaterial} from '../core/material.js'
 import {hash21_a,noise2d,fbmRot4} from '../core/glsl/index.js'
 import {fractureBed} from './fractureBed.js'
@@ -82,11 +83,9 @@ export function eruption(group,r,beam=false){
             +lava*c*1.73+hot*c*c*.41;
     gl_FragColor=vec4(rgb,1.-smoothstep(5.78,8.35,d));
   `,3)
-  const dustGeometry=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
   const motes=[]
   for(let i=0;i<(fine?64:31);i++)motes.push(i*2.39996,.5+.5*cos(i*63.3+r.seed),.5+.5*sin(i*41.7),.5+.5*sin(i*2.83))
-  dustGeometry.instanceCount=motes.length/4
-  dustGeometry.setAttribute('orbit',new T.InstancedBufferAttribute(new Float32Array(motes),4))
+  const dustGeometry=instancedPlane({width:1,height:1,count:motes.length/4,attributes:{orbit:[motes,4]}})
   const dust=add(dustGeometry,`
     float a0=orbit.x,q=orbit.y,k=orbit.z;
     float u=max(0.,age-.19*q);

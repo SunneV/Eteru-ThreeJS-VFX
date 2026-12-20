@@ -38,6 +38,9 @@ function cloud(root,uniforms){
         float time=age*4.7+seed;
         for(int i=0;i<steps;i++){
           float r=length(p.xz);
+          // The cylindrical falloff below vanishes outside this support.
+          // Keep the jittered step and depth sample sequence unchanged.
+          if(r>=1.||abs(p.y)>=1.){p+=stepRay;continue;}
           float cap=.075+.28*open+.12*cool;
           vec3 q=p*5.7+vec3(seed,-time*1.35,time*.43);
           q+=sin(q.zxy*1.28+time)*.66;

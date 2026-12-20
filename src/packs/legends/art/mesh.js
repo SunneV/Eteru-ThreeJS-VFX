@@ -25,6 +25,22 @@ const octagon=[[1,tangent],[tangent,1],[-tangent,1],[-1,tangent],
 const diagonal=Math.hypot(1,tangent)
 const reach=(surface,w)=>surface<.5?w:w*(w>.2?diagonal:Math.SQRT2)
 
+// Cross-sections use the same fixed side counts at every point of a tube.
+const circles=new Map()
+function crossSection(sides){
+  let samples=circles.get(sides)
+  if(!samples){
+    samples=new Float64Array((sides+1)*2)
+    for(let i=0;i<=sides;i++){
+      const angle=TAU*i/sides
+      samples[2*i]=Math.cos(angle)
+      samples[2*i+1]=Math.sin(angle)
+    }
+    circles.set(sides,samples)
+  }
+  return samples
+}
+
 // Long, narrow ridges can pass Three's sphere test outside the frame.
 // Test the local box against all six planes before issuing the draw.
 const planes=new T.Frustum(),clip=new T.Matrix4()
@@ -64,6 +80,7 @@ export class Batch {
     geometry.setAttribute('uv',this.uv)
     geometry.setAttribute('ink',this.ink)
     geometry.setIndex(this.index)
+    this.streams=Object.values(geometry.attributes)
     geometry.boundingBox=new T.Box3()
     geometry.boundingSphere=new T.Sphere()
     this.mesh=new T.Mesh(geometry,material)
@@ -94,14 +111,16 @@ export class Batch {
     const sphere=geometry.boundingSphere
     const center=geometry.boundingBox.getCenter(sphere.center)
     const points=this.position.array,ink=this.ink.array
-    let radius=0
+    let radius=0,maxSquared=0
     for(let i=0;i<vertices;i++){
       const x=points[i*3]-center.x,y=points[i*3+1]-center.y,z=points[i*3+2]-center.z
       const halfWidth=reach(ink[i*4+2],ink[i*4+3])
-      radius=Math.max(radius,Math.sqrt(x*x+y*y+z*z)+halfWidth)
+      const squared=x*x+y*y+z*z
+      if(halfWidth===0)maxSquared=Math.max(maxSquared,squared)
+      else radius=Math.max(radius,Math.sqrt(squared)+halfWidth)
     }
-    sphere.radius=radius
-    for(const a of Object.values(geometry.attributes))this.upload(a,vertices*a.itemSize)
+    sphere.radius=Math.max(radius,Math.sqrt(maxSquared))
+    for(const a of this.streams)this.upload(a,vertices*a.itemSize)
     this.upload(this.index,count)
   }
   upload(attribute,length){
@@ -131,7 +150,9 @@ export class Batch {
   facet(a,b,c,tone,gain,kind=0){
     const n=copy(b).sub(a).cross(copy(c).sub(a)).normalize()
     const i=this.vertices
-    for(const p of [a,b,c])this.vertex(p,n,p.x+.43*p.y,p.z+.91*p.y,tone,gain,kind)
+    this.vertex(a,n,a.x+.43*a.y,a.z+.91*a.y,tone,gain,kind)
+    this.vertex(b,n,b.x+.43*b.y,b.z+.91*b.y,tone,gain,kind)
+    this.vertex(c,n,c.x+.43*c.y,c.z+.91*c.y,tone,gain,kind)
     this.triangle(i,i+1,i+2)
   }
   grid(rows,cols,kind,sample){
@@ -153,6 +174,7 @@ export class Batch {
   // gradient of the elliptical cross-section in a moving local frame.
   tube(resolution,kind,axis,sample,sides=this.sides){
     const rows=Math.max(4,Math.round(resolution*this.detail))
+    const circle=crossSection(sides)
     let now=sample(0),last=now
     const p=point(),n=point()
     for(let i=0;i<=rows;i++){
@@ -168,7 +190,7 @@ export class Batch {
       }
       const {p:center,w,h=w,tone,gain}=now
       for(let j=0;j<=sides;j++){
-        const a=TAU*j/sides,x=Math.cos(a),y=Math.sin(a)
+        const x=circle[2*j],y=circle[2*j+1]
         p.copy(center).addScaledVector(side,x*w).addScaledVector(above,y*h)
         n.copy(side).multiplyScalar(x*h).addScaledVector(above,y*w).normalize()
         if(i<rows&&j<sides)this.quad(this.vertices,sides+1)

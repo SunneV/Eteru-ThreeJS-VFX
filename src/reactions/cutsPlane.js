@@ -25,7 +25,7 @@ export function contactFrame(receiver,event,point,orientation){
 // The shield may be lowered and raised again between blows. Measure the cut
 // in the shield's own frame at contact, then replay it in the current pose.
 export function receivers(plan,cast,physical=false){
-  const result=[]
+  const result=[],local=new T.Vector3(),inverse=new T.Quaternion()
   function collect(opponent,hits,field=null){
     if(!hits.length)return
     const hand=hits[0].defense==='guard'
@@ -42,16 +42,21 @@ export function receivers(plan,cast,physical=false){
         point.copy(opponent.ward)
         rotation.setFromUnitVectors(forward,opponent.front)
       }else contactFrame(receiver,event,point,rotation)
-      const uv=event.end.clone().sub(point).applyQuaternion(rotation.clone().invert())
+      const uv=local.copy(event.end).sub(point).applyQuaternion(inverse.copy(rotation).invert())
       const broken=!!(event.barrier?.breaks||event.groupWard?.breaks)
       receiver.hits.push({event,point,rotation,uv:new T.Vector2(uv.x,uv.y),broken})
     }
     result.push(receiver)
   }
   for(const o of cast.opponents){
-    const hits=o.events.filter(e=>!e.groupWard)
-    collect(o,hits.filter(e=>e.defense==='ward'))
-    if(physical)collect(o,hits.filter(e=>e.defense==='guard'))
+    const wards=[],guards=[]
+    for(const hit of o.events){
+      if(hit.groupWard)continue
+      if(hit.defense==='ward')wards.push(hit)
+      else if(physical&&hit.defense==='guard')guards.push(hit)
+    }
+    collect(o,wards)
+    if(physical)collect(o,guards)
   }
   if(plan.groupWard){
     const hits=plan.events.filter(e=>e.groupWard?.primary).sort((a,b)=>a.contact-b.contact||a.id-b.id)

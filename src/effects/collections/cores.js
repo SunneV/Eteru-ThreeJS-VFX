@@ -25,7 +25,7 @@ export function coreField(batch,move,detail,eco){
     centre=bent(centre);
     radii*=vec3(reach,heightScale,min(reach,1.07));
   `
-  batch(water?'wave core':pulse?'compression front':dark?'void lens':'star heart',5,1,1,1,`
+  batch(water?'wave core':pulse?'compression front':dark?'void lens':'star heart',{order:5,instances:1,columns:1,rows:1},`
     ${geometry}
     vec3 eye=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
     vec3 facing=normalize(eye-centre+vec3(.00001));

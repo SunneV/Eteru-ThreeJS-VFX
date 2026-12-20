@@ -1,4 +1,6 @@
-import {sat} from '../../core/glsl/index.js'
+import {sat,sq,parabolicBell} from '../../core/glsl/index.js'
+import {tracks} from './breakers.js'
+import {heart} from './heart.js'
 
 // Fields are evaluated in object space. The surface, its peeling edges and
 // the droplets use the same path instead of tracing independent curves.
@@ -11,8 +13,8 @@ export const common=`
   const float TAU=6.28318530718;
   const float PI=3.14159265359;
   ${sat}
-  float sq(float x){return x*x;}
-  float bell(float x){return sat(4.*x*(1.-x));}
+  ${sq}
+  ${parabolicBell}
   float fade(float a,float b,float x){return 1.-smoothstep(a,b,x);}
   vec2 dir(float a){return vec2(cos(a),sin(a));}
   vec3 unit(vec3 v){return v*inversesqrt(max(1.e-14,dot(v,v)));}
@@ -28,8 +30,6 @@ export const common=`
     return col;
   }
 `
-import {tracks} from './breakers.js'
-import {heart} from './heart.js'
 export const field=`
   ${tracks}
   ${heart}

@@ -1,5 +1,6 @@
 // Short-lived accents use a fixed population. Poses are evaluated from the
 // clock and seed, including historical launch sockets for free-camera seeks.
+const kineticColors={stone:0x415065,ice:0xf2f9ff,stoneGlow:0x142232,warmTrail:0xff9a22,coldTrail:0x62c8ff,flash:0x53ffdb,warm:0xff9d36,cold:0x5cceff}
 const smooth=(a,b,x)=>{
   const t=Math.max(0,Math.min(1,(x-a)/(b-a)))
   return t*t*(3-2*t)
@@ -14,22 +15,24 @@ export function kinetic(ctx,params){
   const geo=stone?new T.DodecahedronGeometry(1):new T.OctahedronGeometry(1)
   const warmTrail=key==='lance'||key==='glass'||(key==='wake'&&parseInt(ctx.palette[1].slice(1,3),16)>154)
   const mat=new T.MeshStandardMaterial({roughness:stone?.74:.18,metalness:stone?.15:.32,
-    color:stone?0x415065:0xf2f9ff,flatShading:true,emissive:stone?0x142232:warmTrail?0xff9a22:0x62c8ff,emissiveIntensity:stone?.38:.77})
+    color:stone?kineticColors.stone:kineticColors.ice,flatShading:true,emissive:stone?kineticColors.stoneGlow:warmTrail?kineticColors.warmTrail:kineticColors.coldTrail,emissiveIntensity:stone?.38:.77})
   const bits=new T.InstancedMesh(geo,mat,count)
   bits.frustumCulled=false
   bits.name='kinetic-'+key
   bits.instanceMatrix.setUsage(T.DynamicDrawUsage)
   group.add(bits)
   const ring=key==='recoil'?new T.Mesh(new T.TorusGeometry(1,.047,8,56),
-    new T.MeshBasicMaterial({color:0x53ffdb,transparent:true,depthWrite:false,blending:T.AdditiveBlending})):null
+    new T.MeshBasicMaterial({color:kineticColors.flash,transparent:true,depthWrite:false,blending:T.AdditiveBlending})):null
   if(ring){ring.name='palm-pressure';group.add(ring)}
   const obj=new T.Object3D(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
   const z=new T.Vector3(0,0,1),dir=new T.Vector3(),azimuth=new T.Vector3()
   const plane=key==='glass'?new T.Quaternion().setFromEuler(new T.Euler(
     -(params.pitch??0)*Math.PI/180,(params.yaw??0)*Math.PI/180,0,'YXZ')):null
-  const glow=new T.Color(),warm=new T.Color(0xff9d36),cold=new T.Color(0x5cceff)
+  const glow=new T.Color(),warm=new T.Color(kineticColors.warm),cold=new T.Color(kineticColors.cold)
   if(!stone)bits.setColorAt(0,cold)
   const history=Array.from({length:10},()=>new T.Vector3())
+  const prevA=new T.Vector3(),prevB=new T.Vector3()
+  let lastTime,lastSceneTime
   const sample=(out,ref,t,x,y,z)=>{
     const v=ref&&ctx.anchors?.sample?.(ref,Math.max(0,t))
     if(v)return group.worldToLocal(out.fromArray(v))
@@ -42,6 +45,11 @@ export function kinetic(ctx,params){
     sample(a,params.from,t,-4,1.3,0)
     sample(b,params.to,t,4,1.3,0)
     if(key==='recoil')sample(a,params.palm,t,0,1.4,0)
+    // Wakes sample a separate history of sockets. For all other accents
+    // these endpoints and clocks fully determine the instance transforms.
+    if(key!=='wake'&&lastTime===seconds&&lastSceneTime===t&&prevA.equals(a)&&prevB.equals(b))return
+    lastTime=seconds;lastSceneTime=t
+    prevA.copy(a);prevB.copy(b)
     if(key==='wake')for(let j=0;j<history.length;j++){
       const dt=j/9*params.trailSpan
       sample(history[j],params.from,t-dt,Math.sin((t-dt)*3)*3,1.35,Math.cos((t-dt)*3)*2)
@@ -154,8 +162,14 @@ export function kinetic(ctx,params){
       used++
     }
     bits.count=used
-    bits.instanceMatrix.needsUpdate=true
-    if(bits.instanceColor)bits.instanceColor.needsUpdate=true
+    if(!used)return
+    upload(bits.instanceMatrix,used)
+    if(bits.instanceColor)upload(bits.instanceColor,used)
+  }
+  function upload(attribute,used){
+    attribute.clearUpdateRanges()
+    attribute.addUpdateRange(0,used*attribute.itemSize)
+    attribute.needsUpdate=true
   }
   return {update,dispose(){
     bits.removeFromParent();bits.dispose();mat.dispose();geo.dispose()

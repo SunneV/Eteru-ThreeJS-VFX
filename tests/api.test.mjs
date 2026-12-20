@@ -286,7 +286,7 @@ test('PNG encoder round-trips pixels',async()=>{
 test('core/document is pure, validates all preset keys, and respects registry params/interface',async()=>{
   const dir=path.resolve('src/core/document')
   const files=(await readdir(dir)).filter(f=>f.endsWith('.js'))
-  assert.deepEqual(files.sort(),['adapter.js','index.js','patch.js','resolve.js','schema.js','state.js','validate.js'])
+  assert.deepEqual(files.sort(),['adapter.js','index.js','parameterSchema.js','patch.js','resolve.js','schema.js','state.js','validate.js'])
   for(const file of files){
     const text=await readFile(path.join(dir,file),'utf8')
     const code=text.replace(/\/\/.*$/gm,'')

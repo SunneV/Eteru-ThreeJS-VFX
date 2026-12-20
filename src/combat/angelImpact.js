@@ -65,7 +65,7 @@ const flareShader=`
     gl_FragColor=vec4(col*(1.+core),min(1.,flash*(core+.46*exp(-r*4.9))));
   }`
 
-function luminous(group,uniforms,name,geometry,fragment,coordinate,view=false){
+function luminous(group,uniforms,name,geometry,{fragment,coordinate,view=false}){
   const material=fxMaterial({uniforms,fragment,transparent:true,side:T.DoubleSide,
     blending:T.AdditiveBlending,depthWrite:false,forceSinglePass:true,
     vertex:`varying vec2 surface;
@@ -85,15 +85,15 @@ function luminous(group,uniforms,name,geometry,fragment,coordinate,view=false){
 }
 
 function radiance(root,u,compact){
-  const wave=luminous(root,u,'Gilded pressure front',new T.RingGeometry(.54,1.07,compact?64:112),groundShader,'position.xy')
+  const wave=luminous(root,u,'Gilded pressure front',new T.RingGeometry(.54,1.07,compact?64:112),{fragment:groundShader,coordinate:'position.xy'})
   wave.rotation.x=-Math.PI*.5
   const crownGain={value:0}
   const crown=luminous(root,{...u,gain:crownGain},'Ascending coronet',
-    new T.RingGeometry(.54,1.07,compact?40:76),groundShader,'position.xy')
+    new T.RingGeometry(.54,1.07,compact?40:76),{fragment:groundShader,coordinate:'position.xy'})
   const core=luminous(root,u,'Solar column',new T.CylinderGeometry(.28,.92,1,compact?20:36,1,true).translate(0,.5,0),
-    columnShader,'uv')
+    {fragment:columnShader,coordinate:'uv'})
   core.material.side=T.FrontSide
-  const flare=luminous(root,u,'White contact',new T.PlaneGeometry(2,2),flareShader,'position.xy',true)
+  const flare=luminous(root,u,'White contact',new T.PlaneGeometry(2,2),{fragment:flareShader,coordinate:'position.xy',view:true})
   return function sample(phase,reach,height,light,elevation,guard){
     const pre=phase<0,warm=pre?smooth(1+phase/.42):0
     const t=Math.max(0,phase),front=1-(1-Math.min(1,t/.68))**3
@@ -203,5 +203,11 @@ export function createAngelImpact(group,colors,compact=false){
     debris(earth.visible?phase:0,reach,tier.duration,budget)
     emit(phase,reach,height,light,budget,elevation,guard)
   }
-  return {update,dispose:()=>disposeTree(root)}
+  let disposed=false
+  function dispose(){
+    if(disposed)return
+    disposed=true
+    disposeTree(root)
+  }
+  return {update,dispose}
 }

@@ -1,14 +1,34 @@
 import * as T from 'three'
+import {releaseResources} from '../core/dispose.js'
 
 // Merge only rigid parts that share a material and pivot. Local coordinates
 // let each fractured pillar keep its independent motion and logical anchors.
-export function bakeMasonry(root,materials,skip=new Set()){
+export function bakeMasonry(root,materials,skip=new Set(),pivots=[]){
+  const replaced=new Set()
+  const slots=new Map()
+  for(const [index,material] of materials.entries())if(!slots.has(material))slots.set(material,index)
+  for(const pivot of pivots)mergeParts(pivot,slots,skip,replaced)
+  mergeParts(root,slots,new Set([...skip,...pivots]),replaced)
+  // A geometry may be used both in a batch and on an unmerged moving part.
+  root.traverse(node=>replaced.delete(node.geometry))
+  releaseResources([],replaced)
+}
+
+function mergeParts(root,slots,skip,replaced){
   const byMaterial=new Map()
   function collect(node){
     if(node.isInstancedMesh||skip.has(node))return
-    if(node.isMesh&&materials.includes(node.material)){
-      if(!byMaterial.has(node.material))byMaterial.set(node.material,[])
-      byMaterial.get(node.material).push(node)
+    if(node.isMesh&&slots.has(node.material)){
+      let batch=byMaterial.get(node.material)
+      if(!batch){
+        batch={parts:[],vertices:0,indices:0,receiveShadow:false,castShadow:false}
+        byMaterial.set(node.material,batch)
+      }
+      batch.parts.push(node)
+      batch.vertices+=node.geometry.attributes.position.count
+      batch.indices+=node.geometry.index?.count??node.geometry.attributes.position.count
+      batch.receiveShadow||=node.receiveShadow
+      batch.castShadow||=node.castShadow
     }
     for(const child of node.children)collect(child)
   }
@@ -16,13 +36,8 @@ export function bakeMasonry(root,materials,skip=new Set()){
   root.updateWorldMatrix(true,true)
   const inverse=root.matrixWorld.clone().invert()
   const transform=new T.Matrix4(),normalMatrix=new T.Matrix3(),v=new T.Vector3()
-  for(const [material,parts] of byMaterial){
+  for(const [material,{parts,vertices,indices,receiveShadow,castShadow}] of byMaterial){
     if(parts.length<2)continue
-    let vertices=0,indices=0
-    for(const {geometry:g} of parts){
-      vertices+=g.attributes.position.count
-      indices+=g.index?.count??g.attributes.position.count
-    }
     const positions=new Float32Array(vertices*3),normals=new Float32Array(vertices*3)
     const uv=new Float32Array(vertices*2)
     const triangles=vertices>65535?new Uint32Array(indices):new Uint16Array(indices)
@@ -41,7 +56,7 @@ export function bakeMasonry(root,materials,skip=new Set()){
       for(let i=0;i<count;i++)triangles[index++]=(g.index?g.index.getX(i):i)+offset
       offset+=position.count
       mesh.removeFromParent()
-      g.dispose()
+      replaced.add(g)
     }
     const geo=new T.BufferGeometry()
     geo.setAttribute('position',new T.BufferAttribute(positions,3))
@@ -49,9 +64,9 @@ export function bakeMasonry(root,materials,skip=new Set()){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2))
     geo.setIndex(new T.BufferAttribute(triangles,1))
     const batch=new T.Mesh(geo,material)
-    batch.receiveShadow=parts.some(o=>o.receiveShadow)
-    batch.castShadow=parts.some(o=>o.castShadow)
-    batch.name='masonry_'+materials.indexOf(material)
+    batch.receiveShadow=receiveShadow
+    batch.castShadow=castShadow
+    batch.name='masonry_'+slots.get(material)
     root.add(batch)
   }
 }

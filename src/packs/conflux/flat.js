@@ -1,6 +1,14 @@
 import {generate,hash,clamp} from './score.js'
 
 const {sin,cos,PI,max,min,pow,abs}=Math,tau=2*PI
+// The pulse contour is sampled at fixed angles. Only the phase-dependent
+// component and the final radius vary during playback.
+const crest=Array.from({length:97},(_,i)=>{
+  const angle=tau*i/96
+  return {x:cos(angle),y:sin(angle),base:1+.014*sin(angle*13),offset:angle*27}
+})
+const tips=Array.from({length:4},(_,i)=>.63+.23*hash(i))
+
 function rise(a,b,x){
   const u=clamp((x-a)/(b-a))
   return u*u*(3-2*u)
@@ -14,7 +22,12 @@ function strokes(s){
   generate(s,spec=>{
     const n=[54,42,33,24][s.lod]||42
     const points=Array.from({length:n+1},(_,i)=>spec.fn(i/n))
-    paths.push({...spec,points,n})
+    const drops=[]
+    for(let i=1;i<n;i+=3){
+      const speed=hash(i+spec.key)
+      drops.push({i,rate:.81+.38*speed,phase:hash(i*41+spec.key),offset:speed*tau,size:.012+.028*hash(i+41*spec.key)})
+    }
+    paths.push({...spec,points,n,drops})
   })
   cache={key,paths}
   return paths
@@ -41,7 +54,7 @@ export function drawConflux(ctx,s,t,wx=0,wz=0){
   function line(color,w,strength){
     ink(color,strength);ctx.lineWidth=w;ctx.stroke()
   }
-  function crystal(x,y,h,r,angle,color,opacity,rock){
+  function crystal({x,y,height:h,radius:r,angle,color,opacity,rock=false}){
     if(h<.005||opacity<.005)return
     ctx.save()
     ctx.translate(x,y)
@@ -49,8 +62,8 @@ export function drawConflux(ctx,s,t,wx=0,wz=0){
     if(rock)ctx.globalCompositeOperation='source-over'
     for(let i=0;i<3;i++){
       const left=r*(i/1.5-1),right=left+r/1.5
-      ctx.beginPath();ctx.moveTo(left,.04*h);ctx.lineTo(left,h*(.63+.23*hash(i)));ctx.lineTo(.11*r,h)
-      ctx.lineTo(right,h*(.63+.23*hash(i+1)));ctx.lineTo(right,.04*h);ctx.closePath()
+      ctx.beginPath();ctx.moveTo(left,.04*h);ctx.lineTo(left,h*tips[i]);ctx.lineTo(.11*r,h)
+      ctx.lineTo(right,h*tips[i+1]);ctx.lineTo(right,.04*h);ctx.closePath()
       ink(rock?'#292634':color,opacity*(rock?.92:.28+.25*i));ctx.fill()
       line(i===1?color:c,.017,opacity*(rock?.48:.76))
     }
@@ -62,9 +75,9 @@ export function drawConflux(ctx,s,t,wx=0,wz=0){
     if(!(age>0&&age<1))continue
     const r=6.1*age*(2-age)
     ctx.beginPath()
-    for(let j=0;j<=96;j++){
-      const angle=tau*j/96,d=r*(1+.014*sin(angle*13)+.02*sin(angle*27+t*4))
-      ctx.lineTo(d*cos(angle),.19+.23*d*sin(angle))
+    for(const point of crest){
+      const d=r*(point.base+.02*sin(point.offset+t*4))
+      ctx.lineTo(d*point.x,.19+.23*d*point.y)
     }
     line(i?a:b,.24,(1-age)*.46)
     line(c,.037,(1-age)*.94)
@@ -72,10 +85,10 @@ export function drawConflux(ctx,s,t,wx=0,wz=0){
   if(src===1||src===2||src===3||src===6){
     for(let i=0;i<14;i++){
       const d=i*2.4,r=hash(i+42)
-      if(src===2)crystal(cos(d)*i*.12,.07,(f+.6)*charge*(1-i*.054),.39+r*.28,-cos(d)*i*.032,b,charge*(1-rise(W,.93,p)),true)
-      if(src===1)crystal(cos(d)*(1-u*u)*3.1,f+4.71*(1-u*u)+1.2,1.36+r*.56,.19+.1*r,PI-.24*sin(d),a,charge*(1-burst))
-      if(src===3)crystal(cos(d+t*2.6)*(1-u*u)*2,f+(4.2*r+.4-f)*(1-u*u),.47+.49*r,.13,d+t,a,charge*(1-burst))
-      if(src===6&&i<6)crystal(3.21*cos(i*tau/6),f+1.82*sin(i*tau/6),1.2,.35,i+t*.76,i%2?b:a,charge*(1-rise(H,W+.17,p)))
+      if(src===2)crystal({x:cos(d)*i*.12,y:.07,height:(f+.6)*charge*(1-i*.054),radius:.39+r*.28,angle:-cos(d)*i*.032,color:b,opacity:charge*(1-rise(W,.93,p)),rock:true})
+      if(src===1)crystal({x:cos(d)*(1-u*u)*3.1,y:f+4.71*(1-u*u)+1.2,height:1.36+r*.56,radius:.19+.1*r,angle:PI-.24*sin(d),color:a,opacity:charge*(1-burst)})
+      if(src===3)crystal({x:cos(d+t*2.6)*(1-u*u)*2,y:f+(4.2*r+.4-f)*(1-u*u),height:.47+.49*r,radius:.13,angle:d+t,color:a,opacity:charge*(1-burst)})
+      if(src===6&&i<6)crystal({x:3.21*cos(i*tau/6),y:f+1.82*sin(i*tau/6),height:1.2,radius:.35,angle:i+t*.76,color:i%2?b:a,opacity:charge*(1-rise(H,W+.17,p))})
     }
   }
   for(const path of strokes(s)){
@@ -100,11 +113,10 @@ export function drawConflux(ctx,s,t,wx=0,wz=0){
     line(c,max(.007,width*.029),strength*.64)
     glow(lastX,lastY,width*.59,dye,strength*.35)
     // Keep fine spray attached to the same material path during a seek.
-    for(let i=1;i<l;i+=3){
-      const [x,y,z]=points[i],v=hash(i+key)
-      const life=(t*(.81+.38*v)+hash(i*41+key))%1
-      const angle=t*.84+v*tau,r=(.17+width*.38)*(.37+life*1.52)
-      const size=.012+.028*hash(i+41*key)
+    for(const {i,rate,phase,offset,size} of path.drops){
+      if(i>=l)break
+      const [x,y,z]=points[i],life=(t*rate+phase)%1
+      const angle=t*.84+offset,r=(.17+width*.38)*(.37+life*1.52)
       ink(i%2?dye:c,strength*sin(life*PI)*.86)
       ctx.fillRect(x+cos(angle)*r+.032*wx*life,y-.15*z+sin(angle)*r+.31*life*life,size,size)
     }
@@ -113,22 +125,23 @@ export function drawConflux(ctx,s,t,wx=0,wz=0){
     const opacity=burst*(1-rise(.74,.97,p))
     for(let i=0;i<17;i++){
       const r=hash(i+s.id),m=cos(i*13.7)
-      if(dst===1)crystal(m,.08,burst*(2.5+2.55*r),.21+.21*r,-m*1.12,a,opacity)
-      else if(i<8)crystal(0,f,burst*(1.16+.86*r),.47+.28*r,i*tau/8+t,i%2?b:a,opacity)
+      if(dst===1)crystal({x:m,y:.08,height:burst*(2.5+2.55*r),radius:.21+.21*r,angle:-m*1.12,color:a,opacity})
+      else if(i<8)crystal({x:0,y:f,height:burst*(1.16+.86*r),radius:.47+.28*r,angle:i*tau/8+t,color:i%2?b:a,opacity})
     }
   }
-  let count=Math.floor((s.lod>=2?127:292)*max(.23,s.density??1))
+  const count=Math.floor((s.lod>=2?127:292)*max(.23,s.density??1))
   for(let i=0;i<count;i++){
-    const h=hash(i+(s.seed??s.id)),m=hash(i*81+s.id),angle=h*tau
+    const h=hash(i+(s.seed??s.id))
     const age=clamp((p-(i%4?H:W)-.032*h)/.394)
-    const radius=age*(3.52+7.82*hash(i+34))
     if(age<=0||age>=1)continue
+    const m=hash(i*81+s.id),angle=h*tau
+    const radius=age*(3.52+7.82*hash(i+34))
     const x=cos(angle)*radius+wx*.19*age*age
     const y=f+age*(2.72+m*12.7-age*(9+6*m))-.15*(sin(angle)*radius+wz*.19*age*age)
     if(y<.03)continue
     const k=1-rise(.28,1,age)
     if(i%11===1)glow(x,y,.23+.52*age,c,k*(dst===0?.34:.17))
-    if(i%9===0)crystal(x,y,.14+.26*m,.067,angle+age*7,i%2?a:b,k)
+    if(i%9===0)crystal({x,y,height:.14+.26*m,radius:.067,angle:angle+age*7,color:i%2?a:b,opacity:k})
     else{
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.09*cos(angle),y+.092*(m-age))
       line(i%2?a:b,.014+.028*m,k);line(c,.011,k)

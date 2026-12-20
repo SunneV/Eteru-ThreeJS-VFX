@@ -15,12 +15,12 @@ export function renderFoley(s,sampleRate=24000){
   const left=new Float32Array(n),right=new Float32Array(n)
   const next=lcg(s.seed??s.id)
   const noise=()=>next()*2-1
-  function puff(start,length,amp,lo,hi,attack,pan=0,tail=5){
+  function puff(start,length,amplitude,{lowHz,highHz,attack,pan=0,tail=5}){
     const from=max(0,round(start*sampleRate)),to=min(n,round((start+length)*sampleRate))
     if(from>=to)return
-    const a=1-exp(-6.283*lo/sampleRate),b=1-exp(-6.283*hi/sampleRate)
+    const a=1-exp(-6.283*lowHz/sampleRate),b=1-exp(-6.283*highHz/sampleRate)
     let low=0,high=0,body=0
-    const gain=amp*sqrt(1/b),rise=1/max(1,sampleRate*attack),damp=exp(-tail/max(1,to-from))
+    const gain=amplitude*sqrt(1/b),rise=1/max(1,sampleRate*attack),damp=exp(-tail/max(1,to-from))
     const l=sqrt(.5-.42*pan),r=sqrt(.5+.42*pan)
     let vol=gain
     for(let i=from;i<to;i++){
@@ -34,11 +34,11 @@ export function renderFoley(s,sampleRate=24000){
   if(c){
     const launch=onRoll(s,c.launch)*duration,hit=onRoll(s,c.hit)*duration
     const flight=hit-launch,rock=c.rig==='bolide'
-    puff(launch*.12,launch*.88,.21,rock?27:185,rock?115:720,launch*.82,0,.4)
-    puff(launch-.25,.57,.24,420,3600,.23,-.33,1.9)
-    puff(launch,flight,.31,38,rock?156:900,flight*.69,0,.19)
-    puff(launch+.08,flight-.08,.21,310,1750,flight*.65,.35,.32)
-    if(rock)puff(hit-.85,.93,.58,25,206,.77,-.32,.2)
+    puff(launch*.12,launch*.88,.21,{lowHz:rock?27:185,highHz:rock?115:720,attack:launch*.82,pan:0,tail:.4})
+    puff(launch-.25,.57,.24,{lowHz:420,highHz:3600,attack:.23,pan:-.33,tail:1.9})
+    puff(launch,flight,.31,{lowHz:38,highHz:rock?156:900,attack:flight*.69,pan:0,tail:.19})
+    puff(launch+.08,flight-.08,.21,{lowHz:310,highHz:1750,attack:flight*.65,pan:.35,tail:.32})
+    if(rock)puff(hit-.85,.93,.58,{lowHz:25,highHz:206,attack:.77,pan:-.32,tail:.2})
   }
   const fps=poseRate(s)
   for(const event of events){
@@ -47,19 +47,19 @@ export function renderFoley(s,sampleRate=24000){
     const pan=max(-1,min(1,(event.point?.[0]??event.x??0)*.24))
     const heavy=event.type==='blast'||event.type==='quake'
     if(event.type==='wave'||event.type==='splash'){
-      puff(t,.9,.42*power,34,214,.084,pan,3)
-      puff(t,.75,.19*power,480,4250,.09,-pan,3.8)
+      puff(t,.9,.42*power,{lowHz:34,highHz:214,attack:.084,pan,tail:3})
+      puff(t,.75,.19*power,{lowHz:480,highHz:4250,attack:.09,pan:-pan,tail:3.8})
     }else if(event.type==='cut'){
-      puff(t,.48,.42*power,300,3100,.019,pan)
+      puff(t,.48,.42*power,{lowHz:300,highHz:3100,attack:.019,pan})
     }else{
-      puff(t,heavy?1.82:.68,(heavy?1.32:.81)*power,29,heavy?101:169,.004,pan,6.4)
-      puff(t,heavy?.87:.42,.62*power,150,730,.003,pan)
-      puff(t,heavy?.42:.155,.51*power,730,7010,.002,pan)
+      puff(t,heavy?1.82:.68,(heavy?1.32:.81)*power,{lowHz:29,highHz:heavy?101:169,attack:.004,pan,tail:6.4})
+      puff(t,heavy?.87:.42,.62*power,{lowHz:150,highHz:730,attack:.003,pan})
+      puff(t,heavy?.42:.155,.51*power,{lowHz:730,highHz:7010,attack:.002,pan})
       if(heavy){
-        puff(t+.061,2.4,.51*power,24,139,.11,-pan,4.35)
+        puff(t+.061,2.4,.51*power,{lowHz:24,highHz:139,attack:.11,pan:-pan,tail:4.35})
         for(let i=0;i<36;i++){
           const delay=.07+.85*noise()**2
-          puff(t+delay,.074,.21*power*(1-delay),580,1300+noise()**2*4300,.002,noise(),6)
+          puff(t+delay,.074,.21*power*(1-delay),{lowHz:580,highHz:1300+noise()**2*4300,attack:.002,pan:noise(),tail:6})
         }
       }
     }

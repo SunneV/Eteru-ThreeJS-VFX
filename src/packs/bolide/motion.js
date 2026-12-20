@@ -5,14 +5,14 @@ export const unit=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>x*x*(3-2*x)
 export const family=s=>Math.floor(s.variant/5)
 export function flights(s){
-  const {hit,count,spread,pace}=s.cine,side=s.variant%5
+  const {hit,count,spread,pace}=s.cine,side=s.variant%5,type=family(s)
   const paths=[{hit,x:0,z:0,radius:s.cine.radius,roll:0,sign:0}]
   for(let i=1;i<count;i++){
     const u=i/(count-1),angle=u*tau+.3*side
     let x=spread*cos(angle),z=spread*sin(angle),delay=(i-1)*pace
     let radius=s.cine.radius*(.31+.22*(1-u))
     const sign=i%2?1:-1
-    switch(family(s)){
+    switch(type){
       case 2:
         radius=s.cine.radius*(i===1?.92:.69)
         x=sign*spread*(i===1?1:.7);z=i>2?1.41:0
@@ -26,12 +26,12 @@ export function flights(s){
       case 6:x=sign*(.62+u*spread);z=.94*cos(4*angle+1.4);break
       case 7:x*=.67;z*=.67;delay=pace*i;break
     }
-    paths.push({hit:hit+delay+(family(s)===2?0:.027),x,z,radius,roll:angle,sign})
+    paths.push({hit:hit+delay+(type===2?0:.027),x,z,radius,roll:angle,sign})
   }
   return paths
 }
 
-export function headAt(s,p,body){
+export function headAt(s,p,body,out=[]){
   const {height,launch,hit:mainHit,radius,drift,curve,spin}=s.cine
   const {x=0,z=0,hit=mainHit,radius:R=radius,roll=0,sign=0}=body||{}
   const prep=unit(p/launch)
@@ -64,5 +64,6 @@ export function headAt(s,p,body){
     }
   }
   if(p>hit)py-=Math.min(2,(p-hit)*94)
-  return [px,py,pz]
+  out[0]=px;out[1]=py;out[2]=pz
+  return out
 }

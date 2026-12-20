@@ -7,13 +7,18 @@ import {legacyAureole} from '../../shared/aureole/index.js'
 
 // form × 10 + substrate in the anatomy atlas. Keep the original duration,
 // palette and seed of a saved project, even when it predates the atlas.
-export function updatedRecipe(r){
-  if(r.mod)return null
-  if(r.kind==='meteor'&&!r.classicMeteor)return skyfall
-  if(r.kind==='wind')return airflow
-  if(r.kind==='steps'&&r.trackVariant!=null)return (g,s)=>tracks(g,{...s,variant:s.trackVariant})
-  if(r.kind==='vortex'&&r.waterVortex)return (g,c)=>current(g,{...c,variant:2})
-  if(r.kind==='flame'&&!r.classicFlame)return (g,s)=>hearth(g,s,true)
-  if(r.kind==='shield'&&r.aureoleWard)return legacyAureole
-  return null
+const upgrades=new Map(Object.entries({
+  meteor:r=>r.classicMeteor?null:skyfall,
+  wind:()=>airflow,
+  steps:r=>r.trackVariant==null?null:renderTrack,
+  vortex:r=>r.waterVortex?renderWhirlpool:null,
+  flame:r=>r.classicFlame?null:renderHearth,
+  shield:r=>r.aureoleWard?legacyAureole:null
+}))
+function renderTrack(group,recipe){return tracks(group,{...recipe,variant:recipe.trackVariant})}
+function renderWhirlpool(group,recipe){return current(group,{...recipe,variant:2})}
+function renderHearth(group,recipe){return hearth(group,recipe,true)}
+
+export function updatedRecipe(recipe){
+  return recipe.mod?null:upgrades.get(recipe.kind)?.(recipe)??null
 }

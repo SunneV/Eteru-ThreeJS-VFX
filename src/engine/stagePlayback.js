@@ -1,0 +1,174 @@
+import * as T from 'three'
+import {lookOf} from '../core/registry.js'
+import {cameraPose} from '../core/cameraKeys.js'
+import {sourceSeconds} from './retime.js'
+import {windAt} from './engine.js'
+import {heldTime,impactMotion} from './impactMotion.js'
+import {sampleTime} from './clock.js'
+import {warmScene} from './sceneWarmup.js'
+import {hitSurface} from './picking.js'
+
+// Live playback, capture and shader warm-up must all advance the same clock.
+function updateStage(state,{backdrop,renderer,controls},t){
+  const {studio,glow}=backdrop
+  const clock=Math.max(1e-5,(state.settings.energy??1)*(state.settings.rate??1))
+  const w=windAt(state.settings,sampleTime(state.settings,t*clock)/clock)
+  if(!Number.isFinite(w[0]))w[0]=0
+  if(!Number.isFinite(w[1]))w[1]=0
+  if(state.sceneDoc){
+    const effectTime=state.clipShot&&state.settings.viewMode==='cinema'?heldTime(state.clipShot,t,state.sceneDoc.duration):t
+    state.sceneDoc.update(effectTime,w)
+    const emitted=state.sceneDoc.getLights?.({live:true})??[]
+    backdrop.updateLights(emitted)
+    // Authored stages supply their own lighting. The preview light still
+    // points at the last standalone effect, which may be anywhere on set.
+    const staged=state.docMode==='scene'&&state.sceneRef.stage?.preset&&state.sceneRef.stage.preset!=='none'
+    glow.intensity=emitted.length||staged?0:(state.settings.lightingPower??1)*(lookOf(state.settings).glow??2.4)
+    if(studio.visible)studio.userData.update(state.settings.mood,t,state.sceneDoc.group.userData.craterCuts)
+    if(state.world.group.visible)state.world.update(t,...w)
+    state.debugOverlay?.update?.(state.sceneDoc,t)
+    state.cookingOverlay?.update?.(performance.now()*0.001)
+    return
+  }
+  if(state.settings.lod==='auto')state.fx.setDistance(controls.getDistance())
+  const d=state.settings.duration||4
+  const elapsed=t*clock
+  const phase=sampleTime(state.settings,state.settings.repeat?elapsed%d:Math.min(d,elapsed))/d
+  const release=state.previewActor?.releaseAt||0
+  const activeTime=release?Math.max(0,(phase-release)/(1-release))*d/clock:t
+  const main=state.fx.group.children[0]?.children[0]
+  if(main?.userData.beforeSweep!==undefined){
+    main.visible=main.userData.beforeSweep
+    delete main.userData.beforeSweep
+  }
+  state.fx.update(activeTime,w,state.settings)
+  state.fx.group.position.set(0,0,0)
+  state.fx.group.visible=!release||phase>=release
+  const primary=state.fx.group.children[0]?.children[0]
+  if(primary&&state.settings.main!==false){
+    if(!state.previewActor?.origins)primary.userData.setVolleyTargets?.(null)
+    if(!state.previewActor?.origins)primary.userData.setVolleyOrigins?.(null)
+    if(!state.previewActor?.releaseAt)primary.userData.setArrowRelease?.(false)
+  }
+  state.debugOverlay?.update?.(state.fx,t)
+  state.cookingOverlay?.update?.(performance.now()*0.001)
+  state.subject=backdrop.updatePreviewLight(state.settings,t,state.fx.group,state.style)
+  if(state.previewActor){
+    state.previewActor.update(phase,state.fx,glow)
+    renderer.shadowMap.needsUpdate=true
+  }
+  if(studio.visible)studio.userData.update(state.settings.mood,t)
+  if(state.world.group.visible)state.world.update(t,...w)
+}
+
+export function stagePlayback(state,context,{releaseOutgoing,render}){
+  const {scene,renderer,camera,controls,view,direct,cache,providers,captureSession,backdrop}=context
+  const {glow}=backdrop
+  const step=t=>updateStage(state,context,t)
+  const savedEye=new T.Vector3(),savedTarget=new T.Vector3(),savedRotation=new T.Quaternion()
+  function drawScene(t,alpha=false){
+    if(state.sceneDoc){
+      const tracked=state.blockCamera&&(!state.userOrbit||captureSession.active)&&!state.clipShot?.keys?.length&&!state.clipShot?.eye?
+        state.blockCamera.userData.blockCamera?.(camera.aspect):null
+      const shot=!tracked&&state.docMode==='composition'&&state.clipShot&&state.settings.viewMode==='cinema'?state.clipShot:null
+      const frame=shot?cameraPose(shot,t/state.sceneDoc.duration):null
+      const camPose=tracked??(shot?(!state.manualFrame||captureSession.active?frame:null):!state.userOrbit&&state.settings.viewMode!=='normal'?state.sceneDoc.getCamera?.(t,camera.aspect):null)
+      if(!captureSession.active)state.lastPose=camPose
+      const oldFov=camera.fov
+      if(camPose||shot){
+        savedEye.copy(camera.position)
+        savedTarget.copy(controls.target)
+        savedRotation.copy(camera.quaternion)
+      }
+      if(camPose){
+        camera.position.fromArray(camPose.eye)
+        controls.target.fromArray(camPose.aim)
+        camera.lookAt(controls.target)
+        if(camPose.roll)camera.rotateZ(camPose.roll*Math.PI/180)
+        if(camPose.fov&&camPose.fov!==camera.fov){camera.fov=camPose.fov;camera.updateProjectionMatrix()}
+      }
+      const post=state.settings.viewMode==='normal'&&state.docMode!=='composition'?{}:state.sceneDoc.getPostFx?.()??{}
+      if(shot){
+        if(!camPose&&frame?.roll)camera.rotateZ(frame.roll*Math.PI/180)
+        const motion=impactMotion(shot,t/state.sceneDoc.duration)
+        camera.fov=Math.max(12,(frame?.fov??shot.fov)+motion.fovDeg)
+        camera.updateProjectionMatrix()
+        camera.translateX(motion.sway)
+        camera.translateY(motion.heave)
+        camera.translateZ(motion.dolly)
+        camera.rotateZ(motion.roll)
+        camera.rotateX(motion.pitch)
+        camera.updateMatrixWorld()
+        post.blur=motion.blur
+        post.contact=controls.target.toArray()
+      }
+      try{
+        render(t,alpha,post,post.impact??0,post.rush??0,state.sceneDoc.atmosphere)
+      }finally{
+        releaseOutgoing()
+        if(camPose||shot){
+          camera.position.copy(savedEye);controls.target.copy(savedTarget);camera.quaternion.copy(savedRotation)
+          if(oldFov!==camera.fov){camera.fov=oldFov;camera.updateProjectionMatrix()}
+        }
+      }
+      return
+    }
+    if(state.practice&&state.previewActor&&!captureSession.active){
+      view.drawPractice(state.practice,state.previewActor,state.previewBinding,state.fx,t,alpha)
+      return
+    }
+    if(state.previewBinding?.bindMode==='blade_sweep'||state.previewBinding?.distance){
+      render(t,alpha)
+      return
+    }
+    direct(state.settings,t,controls.target,motion=>{
+      const power=glow.intensity
+      glow.intensity*=1+motion.hit*.88
+      try{
+        render(t,alpha,motion,motion.hit,motion.rush)
+      }finally{glow.intensity=power}
+    },state.subject)
+  }
+
+  function renderFrame(t,transparent=false){
+    const at=sourceSeconds(state.settings,t)
+    step(at)
+    drawScene(at,transparent)
+  }
+
+  function stats(){
+    const targetGroup=state.sceneDoc?.group??state.fx.group
+    let instances=0,meshes=0
+    targetGroup.traverse(o=>{
+      if(!o.geometry)return
+      if(o.geometry.isInstancedBufferGeometry&&Number.isFinite(o.geometry.instanceCount))instances+=o.geometry.instanceCount
+      else if(o.isInstancedMesh)instances+=o.count
+      else instances++
+      meshes++
+    })
+    return {lod:state.fx?.lod??0,instances,meshes,distance:controls.getDistance(),cache:cache.stats(),info:renderer.info?.render}
+  }
+  function pickShield(x,y,t){
+    return direct(state.settings,sourceSeconds(state.settings,t),controls.target,()=>hitSurface(state.fx.group,camera,state.settings,x,y))
+  }
+  async function prewarm(progress=()=>{},startSec=0){
+    if(state.disposed||!state.sceneDoc||!renderer.compile)return
+    state.warming?.abort()
+    state.warming=new AbortController()
+    const {signal}=state.warming
+    await providers.whenAssetsReady?.()
+    if(signal.aborted)return
+    // Keep the six slots active even when the opening shot emits no light.
+    step(0)
+    await warmScene(renderer,scene,camera,state.sceneDoc.group,progress,signal)
+    if(signal.aborted)return
+    progress('frame')
+    if(signal.aborted)return
+    const at=sourceSeconds(state.settings,startSec)
+    step(at)
+    renderer.shadowMap.needsUpdate=true
+    drawScene(at)
+    state.changed=true
+  }
+  return {renderFrame,stats,pickShield,prewarm}
+}

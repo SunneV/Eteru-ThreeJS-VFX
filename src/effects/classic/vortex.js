@@ -1,4 +1,5 @@
-import {lcg} from '../../core/rng.js'
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
+import {lcg,randomFloats} from '../../core/rng.js'
 import {fxMaterial} from '../../core/material.js'
 import {hash21_b,n2,fbmVortex} from '../../core/glsl/index.js'
 import * as T from 'three'
@@ -63,6 +64,17 @@ export function vortex(group,r) {
     mesh.frustumCulled=false; mesh.renderOrder=order;group.add(mesh)
     return mesh
   }
+  heatPool(add,basin)
+  layers(add,basin,detail)
+  streamers(add,r,detail,rand)
+  flecks(add,r,rand)
+  spray(add,r,water,detail,rand)
+  fringe(add)
+  const start=rand()*19
+  return (time,wx,wz)=>{u.clock.value=time+start;u.drift.value.set(wx,wz)}
+}
+
+function heatPool(add,basin){
   // Heat pool. Use alpha, then additive light, so both a matte and an HDR stage work.
   for(let i=0;i<2;i++) {
     const span=basin?7.22:5.15
@@ -83,6 +95,9 @@ export function vortex(group,r) {
         gl_FragColor=vec4(col,a*${i?'1.':'0.68'});END}`,1+i,{blending:i?T.AdditiveBlending:T.NormalBlending})
     pool.rotation.x=-Math.PI*.5;pool.position.y=.019
   }
+}
+
+function layers(add,basin,detail){
   // Two independently moving sheets give the column a full silhouette.
   for(let layer=0;layer<2;layer++){
     const inside=layer===0
@@ -142,25 +157,39 @@ export function vortex(group,r) {
       gl_FragColor=vec4(color,alpha*${inside?'.995':'.95'}); END
     }`,inside?4:5,{side:basin?T.DoubleSide:T.BackSide})
   }
+}
+
+function streamers(add,r,detail,rand){
   // Variable length curved brush strokes, some fly off the centrifugal edge.
-  const data=[],a1=[],a2=[],index=[]
-  const n=Math.floor(10+27*r.density), segments=Math.max(16,Math.ceil(48*detail))
+  const n=Math.max(0,Math.floor(10+27*r.density)||0),segments=Math.max(16,Math.ceil(48*detail))
+  const stride=2*(segments+1),count=n*stride
+  const geo=new T.BufferGeometry()
+  const position=new T.Float32BufferAttribute(count*3,3)
+  const first=new T.Float32BufferAttribute(count*4,4),second=new T.Float32BufferAttribute(count*4,4)
+  const Index=count>65535?T.Uint32BufferAttribute:T.Uint16BufferAttribute
+  const index=new Index(6*n*segments,1)
+  let at=0
   for(let k=0;k<n;k++){
-    const base=data.length/3, ring=k<6, flying=k%4===0
+    const base=k*stride, ring=k<6, flying=k%4===0
     const a=rand()*Math.PI*2, h=ring?.012+rand()*.082:rand(), w=(.025+rand()**2*.24)*(flying?.56:1),d=rand()
     const length=1.3+rand()*3.2, lift=ring?.1:.095+rand()*.18, speed=1.7+rand()*1.7, value=rand()
+    const type=ring?2:flying?1:0
     for(let i=0;i<=segments;i++){
-      for(let f=-1;f<=1;f+=2){
-        data.push(i/segments,f,ring?2:flying?1:0); a1.push(a,h,w,d);a2.push(length,lift,speed,value)
+      const j=base+i*2
+      position.setXYZ(j,i/segments,-1,type);position.setXYZ(j+1,i/segments,1,type)
+      first.setXYZW(j,a,h,w,d);first.setXYZW(j+1,a,h,w,d)
+      second.setXYZW(j,length,lift,speed,value);second.setXYZW(j+1,length,lift,speed,value)
+      if(i<segments){
+        const ids=index.array
+        ids[at++]=j;ids[at++]=j+1;ids[at++]=j+2
+        ids[at++]=j+2;ids[at++]=j+1;ids[at++]=j+3
       }
-      let j=base+i*2
-      if(i<segments) index.push(j,j+1,j+2,j+2,j+1,j+3)
     }
   }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(data,3))
-  geo.setAttribute('a1',new T.Float32BufferAttribute(a1,4))
-  geo.setAttribute('a2',new T.Float32BufferAttribute(a2,4));geo.setIndex(index)
+  geo.setAttribute('position',position)
+  geo.setAttribute('a1',first)
+  geo.setAttribute('a2',second)
+  geo.setIndex(index)
   add(geo,`
     attribute vec4 a1,a2;
     varying vec4 v;
@@ -198,8 +227,11 @@ export function vortex(group,r) {
       vec3 color=mix(ramp(x-.18*cut),hot,rim*.68);
       gl_FragColor=vec4(color,alpha); END
     }`,7)
+}
+
+function flecks(add,r,rand){
   const flecks=Math.max(40,Math.floor(230*r.density))
-  const bits=new T.InstancedBufferGeometry().copy(new T.OctahedronGeometry(1,0))
+  const bits=instancedFromOwned(new T.OctahedronGeometry(1,0))
   const props=new Float32Array(flecks*4)
   for(let i=0;i<props.length;i++) props[i]=rand()
   bits.setAttribute('props',new T.InstancedBufferAttribute(props,4))
@@ -222,12 +254,15 @@ export function vortex(group,r) {
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,`varying float shade;
       void main(){gl_FragColor=vec4(shade<0.?deep*.1+vec3(-shade*.13):ramp(shade),1.);END}`,9)
+}
+
+function spray(add,r,water,detail,rand){
   // The particles are analytic curves in the local vortex frame. A short
   // offset on the same curve yields a camera-relative tangent for each drop.
   if(water||detail>.58){
     const count=Math.max(24,Math.round((water?318:146)*r.density))
-    const spray=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(2,2))
-    spray.setAttribute('jet',new T.InstancedBufferAttribute(Float32Array.from({length:count*4},rand),4))
+    const spray=instancedFromOwned(new T.PlaneGeometry(2,2))
+    spray.setAttribute('jet',new T.InstancedBufferAttribute(randomFloats(count*4,rand),4))
     spray.instanceCount=count
     add(spray,`
       attribute vec4 jet;
@@ -272,8 +307,11 @@ export function vortex(group,r) {
         gl_FragColor=vec4(color,opacity*(1.-smoothstep(-gg,gg,d)));END
       }`,10)
   }
+}
+
+function fringe(add){
   // Soft fringe using a few billboards rather than a full-screen bloom pass.
-  const glows=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
+  const glows=instancedFromOwned(new T.PlaneGeometry(1,1))
   glows.setAttribute('rank',new T.InstancedBufferAttribute(new Float32Array([0,.14,.29,.45,.6,.77,.88]),1))
   glows.instanceCount=7
   add(glows,`
@@ -288,6 +326,4 @@ export function vortex(group,r) {
     varying vec2 coord; varying float h;
     void main(){float f=max(0.,1.-length(coord)*2.);gl_FragColor=vec4(mix(mid,deep,.39),(.26-.14*h)*f*f);END}
     `,8,{blending:T.AdditiveBlending})
-  const start=rand()*19
-  return (time,wx,wz)=>{u.clock.value=time+start;u.drift.value.set(wx,wz)}
 }

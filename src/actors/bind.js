@@ -1,10 +1,9 @@
 // Physical cause-and-effect actor binding planner for standalone VFX & preview modes.
 // Pure deterministic f(settings, mode, contactList) -> actor rig spec + alignment.
 import {clipPeak} from './clips.js'
+import {clamp} from './poseCurve.js'
 import {weaponAction} from './actions.js'
 import {guardPlacement,guardYaw,guardScale} from './guard.js'
-
-const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
 
 const PRIMARY_RE=/contact|cut|impact|blast|quake|wave/i
 

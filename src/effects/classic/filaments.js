@@ -1,3 +1,5 @@
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
+import {unit as glslUnit} from '../../core/glsl/math.js'
 import {sweep,cutSurface} from './swept.js'
 import * as T from 'three'
 
@@ -9,7 +11,7 @@ const prelude=`
   attribute vec4 strand,loomId;
   const float PI_ = 3.14159265359;
   const float TAU_ = 6.28318530718;
-  float unit(float x){return clamp(x,0.,1.);}
+  ${glslUnit}
   float bell(float v){return max(0.,sin(PI_*unit(v)));}
   float fade(float t,float t0,float t1,float t2,float t3){
     return smoothstep(t0,t1,t)*(1.-smoothstep(t2,t3,t));
@@ -106,7 +108,7 @@ export function createFilaments({draw,recipe,hash,detail,root}) {
     const attrs=Object.keys(specs).map(key=>'uniform float '+key+';').join('\n')+prelude+path
     const base=Array.from({length:count},(_,i)=>data(i))
     const instance=(n,samples,flecks,sides=1)=>{
-      const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,samples,sides))
+      const geo=instancedFromOwned(new T.PlaneGeometry(1,1,samples,sides))
       geo.instanceCount=n
       const strand=new Float32Array(4*n),loom=new Float32Array(4*n),grain=flecks&&new Float32Array(4*n)
       for(let j=0;j<n;j++){
@@ -123,17 +125,16 @@ export function createFilaments({draw,recipe,hash,detail,root}) {
     const samples=Math.max(14,Math.round(knots*(detail?lod===0?1:.79:lod===3?.34:.53)))
     if(solids>0&&!mod){
       const cross=instance(solids,samples,false,detail?14:7)
-      const wave=draw(cross,cutSurface,parent,order-1,sweep,attrs,uniforms)
+      const wave=draw(cross,cutSurface,{parent,order:order-1,vertex:sweep,attrs,extra:uniforms})
       wave.frustumCulled=false
       wave.name='Edge · profiled wake'
     }
-    const source=draw(instance(count,samples,false),filament(detail),parent,order,threadShape,attrs,uniforms)
+    const source=draw(instance(count,samples,false),filament(detail),{parent,order,vertex:threadShape,attrs,extra:uniforms})
     source.frustumCulled=false
     source.name='Strands'
     if(!mod && spray && lod!==3){
       const total=Math.max(18,Math.round(spray*density*(detail?1:.52)))
-      const wake=draw(instance(total,1,true),spark,parent,order+2,sprayMotion,
-        attrs+wakeShape,{...uniforms,wakeAge:{value:age},wakeSpeed:{value:speed}})
+      const wake=draw(instance(total,1,true),spark,{parent,order:order+2,vertex:sprayMotion,attrs:attrs+wakeShape,extra:{...uniforms,wakeAge:{value:age},wakeSpeed:{value:speed}}})
       wake.material.blending=T.AdditiveBlending
       wake.frustumCulled=false
       wake.name='Wake'

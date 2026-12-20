@@ -1,26 +1,25 @@
-import {spiritTechniques} from '../../shared/spiritTechniques.js'
+import {techniqueRows} from '../../shared/spirit/techniques.js'
 
-export function breathCatalog(){
-  const palette={
-    wave:'Water 02185a 008cd6 bbfff9', ice:'Ice 163a68 55dbfb f7ffff',
-    spray:'Water 09113a 00bba4 cbfff6', fog:'Air 182552 8abee8 f1ffef',
-    peach:'Nature 521049 f16081 ffe3bb', grove:'Nature 11211f 5ab14d ffef7c',
-    sun:'Fire 4a071d ff3706 ffef5f', dawn:'Light 3a0d26 ff8a31 ffffbc',
-    storm:'Lightning 2d1456 8659ff c6ffff', volt:'Lightning 45201c ffa721 fffff7',
-    ore:'Metal 11223d aab9ce fff6dd', dusk:'Shadow 140934 7632b5 f5bbff',
-    sand:'Earth 3d180c c9763a ffd48a', wind:'Air 073234 19d69b ebffcd',
-    rose:'Poison 341441 ae49d9 ffbded', ruby:'Blood 4d0828 e31b38 ffc8ac'
-  }
-  const words={
-    crest:'breaker',fin:'fin',river:'current',ripple:'ripple',
-    cascade:'cascade',coil:'water coil',oar:'oar',
-    talon:'talons',scorch:'scorch',cinder:'firebrands',
-    blaze:'ring of fire',mane:'mane',rush:'dash',
-    sparkline:'electric edge',strike:'lightning strike',rail:'lightning trail',
-    fern:'fern',petal:'petals',leaf:'leaf',cliff:'cliff',
-    silk:'silk',drift:'drift',lunar:'crescent',furrow:'furrow'
-  }
-  const rows=`Rising Breaker|wave 3.65 L 00pool 09river 21crest 35foam 44arc+22 54fin 67spray
+const palette={
+  wave:'Water 02185a 008cd6 bbfff9', ice:'Ice 163a68 55dbfb f7ffff',
+  spray:'Water 09113a 00bba4 cbfff6', fog:'Air 182552 8abee8 f1ffef',
+  peach:'Nature 521049 f16081 ffe3bb', grove:'Nature 11211f 5ab14d ffef7c',
+  sun:'Fire 4a071d ff3706 ffef5f', dawn:'Light 3a0d26 ff8a31 ffffbc',
+  storm:'Lightning 2d1456 8659ff c6ffff', volt:'Lightning 45201c ffa721 fffff7',
+  ore:'Metal 11223d aab9ce fff6dd', dusk:'Shadow 140934 7632b5 f5bbff',
+  sand:'Earth 3d180c c9763a ffd48a', wind:'Air 073234 19d69b ebffcd',
+  rose:'Poison 341441 ae49d9 ffbded', ruby:'Blood 4d0828 e31b38 ffc8ac'
+}
+const words={
+  crest:'breaker',fin:'fin',river:'current',ripple:'ripple',
+  cascade:'cascade',coil:'water coil',oar:'oar',
+  talon:'talons',scorch:'scorch',cinder:'firebrands',
+  blaze:'ring of fire',mane:'mane',rush:'dash',
+  sparkline:'electric edge',strike:'lightning strike',rail:'lightning trail',
+  fern:'fern',petal:'petals',leaf:'leaf',cliff:'cliff',
+  silk:'silk',drift:'drift',lunar:'crescent',furrow:'furrow'
+}
+const rows=`Rising Breaker|wave 3.65 L 00pool 09river 21crest 35foam 44arc+22 54fin 67spray
 Current at My Back|spray 3.04 M 00wisp 14river-17 28rush 42scoop 55ripple 67mist
 Waterfall Edge|wave 3.38 L 00rain 12cascade 27reed 38pool 49crest 62foam
 Cup of the Spring|spray 3.96 M 00droplet 12ripple 25oar 36lotus 48jet 62mist
@@ -120,5 +119,10 @@ White Gorge|ice 5.67 L 00cliff 10cascade 21drift 31flake 42talon 50fall 59shards
 Torn Silk Sky|ruby 5.39 L 00wisp 11silk 20braid 30rush 37sparkline 47scorch 57scar 68petal
 Forest Spirit Vortex|grove 5.95 L 00floor 10fern 21leaf 32swarm 41helix 50drift 61wreath 70sky
 Breath of First Light|dawn 6.37 L 00glint 09lunar 18lift 28sun 38rush 46mane 56blaze 64sparkline 72wings`
-  return spiritTechniques(rows,palette,words,'breath','elemental-swordplay',3801,'Elemental Swordplay')
+const descriptor={
+  palette,words,kind:'breath',category:'elemental-swordplay',firstId:3801,inspiration:'Elemental Swordplay'
+}
+
+export function breathCatalog(){
+  return techniqueRows(rows,descriptor)
 }

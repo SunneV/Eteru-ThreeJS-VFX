@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {byTarget,lastContact} from './events.js'
 import '../blocks/barriers.js'
 import {blockBuilderOf,createBlockContext,defaultsForBlock} from '../core/blocks.js'
 import {breaksGround,breaksOnHit,smooth,stream} from './plan.js'
@@ -6,9 +7,11 @@ import {breaksGround,breaksOnHit,smooth,stream} from './plan.js'
 // Resolve by arrival, not launch. A faster bolt can overtake a slower one.
 // The breaking blow is intercepted for its full duration, including beam holds.
 export function applyBarriers(plan){
+  let targets
   for(const {i,defense:mode} of plan.enemies){
     if(!breaksOnHit(mode))continue
-    const hits=plan.events.filter(e=>e.target===i&&!e.groupWard).sort((a,b)=>a.contact-b.contact||a.id-b.id)
+    targets??=byTarget(plan)
+    const hits=targets[i].filter(e=>!e.groupWard).sort((a,b)=>a.contact-b.contact||a.id-b.id)
     const capacity=mode==='fracture'?hits.length:breaksGround(plan.config.power)?1:2
     for(const [index,e] of hits.entries()){
       if(index<capacity){
@@ -101,7 +104,7 @@ function defense(group,o,hits,ready,config){
     // Shards remain in the original impact plane when the victim is knocked back.
     root.position.copy(after>=0?last.end:o.ward)
     root.quaternion.setFromUnitVectors(forward,after>=0?last.barrier.normal:o.front)
-    const current=hits.findLastIndex(e=>e.contact<=t)
+    const current=lastContact(hits,t)
     const hit=hits[current]
     const age=hit?t-hit.contact:0
     const prior=hits[current-1]?.barrier.damage??0

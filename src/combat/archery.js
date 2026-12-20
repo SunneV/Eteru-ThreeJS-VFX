@@ -2,16 +2,20 @@ import * as T from 'three'
 import {smooth} from './plan.js'
 
 const up=new T.Vector3(0,1,0),zero=new T.Vector3()
+const palette={
+  ferrule:0xffbf65,fletching:0x79dfff,point:0xe4efff,glow:0x508090,shaft:0x513124,
+  iron:0x303542,silver:0xc9d9f3,bronze:0xf6b154,wood:0x693726,cord:0xffe6ac
+}
 const steel=color=>new T.MeshStandardMaterial({color,metalness:.48,roughness:.36})
-function add(parent,name,geometry,material,x=0,y=0,z=0){
+function add(parent,name,geometry,material,position){
   const mesh=new T.Mesh(geometry,material)
   mesh.name=name
-  mesh.position.set(x,y,z)
+  if(position)mesh.position.fromArray(position)
   parent.add(mesh)
   return mesh
 }
 function rod(parent,name,material,radius,start,end){
-  const shaft=add(parent,name,new T.CylinderGeometry(radius,radius,end-start,8),material,0,0,(start+end)/2)
+  const shaft=add(parent,name,new T.CylinderGeometry(radius,radius,end-start,8),material,[0,0,(start+end)/2])
   shaft.rotation.x=Math.PI/2
   return shaft
 }
@@ -24,14 +28,14 @@ export function projectileMesh(group,type,colors=[]){
   const dart=new T.Group()
   dart.name=bolt?'bolt':'arrow'
   group.add(dart)
-  const bronze=steel(0xffbf65),fletching=new T.MeshBasicMaterial({color:colors[2]??0x79dfff,side:T.DoubleSide})
-  const point=steel(0xe4efff)
-  point.emissive.set(colors[1]??0x508090).multiplyScalar(.48)
+  const bronze=steel(palette.ferrule),fletching=new T.MeshBasicMaterial({color:colors[2]??palette.fletching,side:T.DoubleSide})
+  const point=steel(palette.point)
+  point.emissive.set(colors[1]??palette.glow).multiplyScalar(.48)
   const size=bolt?.091:.116
-  rod(dart,'shaft',steel(0x513124),bolt?.013:.011,-length,-size*.65)
+  rod(dart,'shaft',steel(palette.shaft),bolt?.013:.011,-length,-size*.65)
   rod(dart,'ferrule',bronze,.023,-size-.045,-size*.71)
   rod(dart,'nock',bronze,.021,-length,-length+.04)
-  const head=add(dart,'broadhead',new T.ConeGeometry(bolt?.034:.047,size,4),point,0,0,-size*.5)
+  const head=add(dart,'broadhead',new T.ConeGeometry(bolt?.034:.047,size,4),point,[0,0,-size*.5])
   head.rotation.x=Math.PI/2
   if(!bolt)head.scale.z=.38
   const quill=new T.Shape()
@@ -42,7 +46,7 @@ export function projectileMesh(group,type,colors=[]){
   quill.closePath()
   const fin=new T.ShapeGeometry(quill).rotateY(-Math.PI/2)
   for(let i=0;i<3;i++){
-    const feather=add(dart,'fletching',fin,fletching,0,0,-length+.026)
+    const feather=add(dart,'fletching',fin,fletching,[0,0,-length+.026])
     feather.rotation.z=i*Math.PI*2/3
     feather.scale.set(1,bolt?.61:.74,bolt?.63:.81)
   }
@@ -51,7 +55,8 @@ export function projectileMesh(group,type,colors=[]){
 
 // The recurved limb rotates around the riser. Its nock is at (0,span,-sweep)
 // in hinge space. The bronze inlay follows the same curved profile.
-function limb(parent,sign,cross,span,sweep,hub,base,materials){
+function limb(parent,sign,layout,materials){
+  const {cross,span,sweep,hub,base}=layout
   const joint=new T.Group(),arm=new T.Group()
   const {bright,dark,bronze,string}=materials
   parent.add(joint)
@@ -63,9 +68,9 @@ function limb(parent,sign,cross,span,sweep,hub,base,materials){
   const profile=new T.CatmullRomCurve3(points)
   const beam=add(arm,'limb',new T.TubeGeometry(profile,20,.034,7),bright)
   beam.scale.x=cross?1.12:.84
-  const inlay=add(arm,'inlay',new T.TubeGeometry(profile,18,.013,6),dark,0,0,.026)
+  const inlay=add(arm,'inlay',new T.TubeGeometry(profile,18,.013,6),dark,[0,0,.026])
   inlay.scale.x=1.44
-  const cap=add(arm,'limb_nock',new T.OctahedronGeometry(.048),bronze,0,span,-sweep)
+  const cap=add(arm,'limb_nock',new T.OctahedronGeometry(.048),bronze,[0,span,-sweep])
   cap.scale.y=1.52
   add(arm,'pivot',new T.CylinderGeometry(.053,.047,.095,8),bronze).rotation.z=Math.PI/2
   const cord=add(joint,'bowstring',new T.CylinderGeometry(.006,.006,1,5),string)
@@ -89,29 +94,30 @@ export function createWeapon(hero,type,colors=[]){
   const rail=new T.Group()
   rail.name=cross?'combat_crossbow':'combat_bow'
   hilt.add(rail)
-  const dark=steel(0x303542),bright=steel(0xc9d9f3),bronze=steel(0xf6b154),wood=steel(0x693726)
-  const materials={dark,bright,bronze,string:new T.MeshBasicMaterial({color:0xffe6ac})}
+  const dark=steel(palette.iron),bright=steel(palette.silver),bronze=steel(palette.bronze),wood=steel(palette.wood)
+  const materials={dark,bright,bronze,string:new T.MeshBasicMaterial({color:palette.cord})}
   const hub=cross?.24:0,base=cross?.062:.19,span=cross?.5:.605,sweep=cross?.155:.195
   const rest=hub-sweep,maxPull=cross?.388:.422
-  const arms=[-1,1].map(side=>limb(rail,side,cross,span,sweep,hub,base,materials))
-  const stock=(name,material,x,y,z,w,h,d)=>add(rail,name,new T.BoxGeometry(w,h,d),material,x,y,z)
+  const layout={cross,span,sweep,hub,base}
+  const arms=[-1,1].map(side=>limb(rail,side,layout,materials))
+  const stock=(name,material,position,size)=>add(rail,name,new T.BoxGeometry(...size),material,position)
   if(cross){
-    stock('stock',wood,0,-.091,-.205,.108,.103,.915)
-    stock('butt',dark,0,-.145,-.613,.126,.184,.142).rotation.x=.22
-    stock('trigger_grip',dark,0,-.202,-.366,.089,.224,.098).rotation.x=.26
-    stock('trigger',bronze,0,-.157,-.281,.026,.076,.027).rotation.x=.27
-    stock('latch',bronze,0,-.036,-.33,.094,.069,.047)
+    stock('stock',wood,[0,-.091,-.205],[.108,.103,.915])
+    stock('butt',dark,[0,-.145,-.613],[.126,.184,.142]).rotation.x=.22
+    stock('trigger_grip',dark,[0,-.202,-.366],[.089,.224,.098]).rotation.x=.26
+    stock('trigger',bronze,[0,-.157,-.281],[.026,.076,.027]).rotation.x=.27
+    stock('latch',bronze,[0,-.036,-.33],[.094,.069,.047])
     // A recessed sight channel leaves clearance for the point and vanes.
-    stock('front_mount',bronze,0,-.1,hub,.174,.078,.074)
+    stock('front_mount',bronze,[0,-.1,hub],[.174,.078,.074])
     for(const side of [-1,1]){
-      stock('mount_cheek',bronze,side*.072,-.046,hub,.038,.108,.075)
-      stock('rail',bright,side*.043,-.035,-.078,.023,.032,.653)
+      stock('mount_cheek',bronze,[side*.072,-.046,hub],[.038,.108,.075])
+      stock('rail',bright,[side*.043,-.035,-.078],[.023,.032,.653])
     }
   }else{
-    stock('riser',dark,-.043,0,0,.042,.385,.074)
-    add(rail,'grip',new T.CylinderGeometry(.039,.039,.19,9),wood,0,-.119,0)
-    for(const side of [-1,1])stock('fitting',bronze,0,side*base,0,.095,.037,.092)
-    stock('arrow_rest',bronze,0,-.033,0,.104,.022,.038)
+    stock('riser',dark,[-.043,0,0],[.042,.385,.074])
+    add(rail,'grip',new T.CylinderGeometry(.039,.039,.19,9),wood,[0,-.119,0])
+    for(const side of [-1,1])stock('fitting',bronze,[0,side*base,0],[.095,.037,.092])
+    stock('arrow_rest',bronze,[0,-.033,0],[.104,.022,.038])
   }
   const loaded=projectileMesh(rail,type,colors)
   loaded.name='loaded_'+loaded.name

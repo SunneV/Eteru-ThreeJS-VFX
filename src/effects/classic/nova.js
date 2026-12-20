@@ -109,8 +109,8 @@ function stellarVolume(samples){
   `
 }
 
-export function stellarShock({recipe,draw,glint,child,pool,push,root,filaments,detail,opacity,hash}){
-  const inward=recipe.kind==='implosion'
+export function stellarShock({shape,recipe,draw,glint,child,pool,push,root,filaments,detail,opacity,hash}){
+  const {inward=false}=shape
   const {density=1,duration=2.13,loop=false}=recipe
   const contact=inward?.787:.8
   const core=child(),centre=1.94
@@ -126,17 +126,17 @@ export function stellarShock({recipe,draw,glint,child,pool,push,root,filaments,d
     data:i=>[i*2.399963,hash(i+78),hash(i+91),hash(i+130)]
   })
   const phase={value:0},flash={value:0}
-  const screen=draw(new T.PlaneGeometry(9.54,9.54),membrane,core,3,`
+  const screen=draw(new T.PlaneGeometry(9.54,9.54),membrane,{parent:core,order:3,vertex:`
     mv=modelViewMatrix*vec4(0.,0.,0.,1.);
     mv.xy+=position.xy*length(modelViewMatrix[0].xyz);
-  `,'',{progress:phase})
+  `,attrs:'',extra:{progress:phase}})
   screen.material.blending=T.AdditiveBlending
-  const ground=draw(new T.PlaneGeometry(10.3,10.3),membrane,root,1,'','',{progress:phase})
+  const ground=draw(new T.PlaneGeometry(10.3,10.3),membrane,{parent:root,order:1,vertex:'',attrs:'',extra:{progress:phase}})
   ground.rotation.x=-Math.PI*.5;ground.position.y=.069
   ground.material.blending=T.AdditiveBlending
-  const orb=draw(new T.SphereGeometry(1,detail?68:32,detail?39:18),stellarVolume(detail?8:4),core,3,'','',{
+  const orb=draw(new T.SphereGeometry(1,detail?68:32,detail?39:18),stellarVolume(detail?8:4),{parent:core,order:3,vertex:'',attrs:'',extra:{
     contactFlash:flash,reverseField:{value:+inward}
-  })
+  }})
   orb.material.side=T.FrontSide
   const star=glint(core,0,0,.03,6.65,1.29)
   const base=pool(6.7,.044)

@@ -1,5 +1,5 @@
-import '../kinds.js'
-import {allKinds,allPacks,kindOf} from '../core/registry.js'
+import {registeredPacks} from '../kinds.js'
+import {allKinds,kindOf} from '../core/registry.js'
 import {eventMarks} from './timing.js'
 import {customEffects} from './custom.js'
 import {effects as original,categories as names} from './legacy.js'
@@ -8,7 +8,7 @@ import {reactions} from '../core/reactionSettings.js'
 
 // Packs fill the library in registration order (src/kinds.js). Classic
 // records come from the legacy catalog.
-const shelves=allPacks().filter(p=>p.catalog)
+const shelves=registeredPacks.filter(p=>p.catalog)
 export const categories=[...names,...shelves.flatMap(p=>(p.categories??[p]).map(c=>c.label))]
 // Categories are string keys (slug of the English label; a pack may name its
 // own). Records keep the numeric `cat` only as the legacy index of saved

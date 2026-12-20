@@ -1,23 +1,7 @@
 import {finish} from './common.js'
 // Four sprites cover the captive core, the travelling tip, the fireball
 // and its counter-pulse. All smaller fragments are emitted in one draw.
-export const emit=`
-  attribute vec4 info;
-  varying vec2 uv0;
-  varying float type;
-  varying vec3 color;
-  varying float alpha;
-  varying float spin0;
-  void main(){
-    float k=info.x,a=info.y,q=info.z,b=info.w;
-    type=k;
-    uv0=(uv-.5)*2.;
-    vec3 loc=vec3(0.,H,0.);
-    color=amber;
-    alpha=0.;
-    spin0=a;
-    float turn=0.;
-    vec2 extent=vec2(0.);
+const coreMotion=`
     if(k==0.){
       extent=vec2(1.14+charge*2.37+.11*sin(zt*12.));
       alpha=seal*sat(.13+.86*charge+thrust);
@@ -31,24 +15,22 @@ export const emit=`
       extent=vec2(8.67,7.44)*(.35+.91*smoothstep(.0,.41,tt));
       if(k==3.)extent*=.77;
       alpha=.49*step(0.,tt)*(1.-smoothstep(.03,.91,tt));
-    }else if(k==4.){
-      // Dust coalescing among the engraved rings.
-      float u=fract(q+zt*(.23+.46*b));
-      float phase=a+spin-4.9*u*u;
-      float r=(1.-u)*(3.48+2.01*b);
-      vec2 flat0=unit(phase)*r;
-      loc=vec3(flat0.x,H-(.12+q)*sin(u*PI)*1.79+.14*sin(a),flat0.y);
-      alpha=flow*sin(u*PI);
-      extent=vec2(.029+.071*b*b);
-      color=mod(a,2.)<.6?ink*1.94:white;
-    }else if(k==5.){
-      float u=fract(q+zt*(.82+.58*b));
-      loc=path(flight*u);
-      vec2 xz=unit(a+zt)*(.43+.82*b);
-      loc.xz+=xz;
-      alpha=thrust*sin(u*PI);
-      extent=vec2(.013+.034*b,.044+.44*q);
-      color=q<.42?ink*1.91:white;
+    }
+`.trim()
+
+const ejectaMotion=`
+    if(k>=8.){
+      float d0=max(.0,age-q*.18);
+      float radius0=front*(.3+.64*q);
+      if(k==9.)radius0*=.26;
+      vec2 plume=unit(a)*radius0+wind*.098*d0*d0;
+      loc=vec3(plume.x,.12+(.12+1.82*b)*d0,plume.y);
+      float ext=.21+smoothstep(.0,1.1,d0)*(1.08+q*1.92);
+      extent=vec2(ext,ext*(.62+q*.5));
+      if(k==9.){loc.y+=1.36*d0;extent.y*=1.46;}
+      turn=a+d0*.37;
+      alpha=smoothstep(.0,.21,d0)*(1.-smoothstep(.49,2.52,d0))*.58*afterlight;
+      color=mix(ink,amber,q);
     }else{
       float d=max(.0,age-.17*sq(b));
       float speed=1.89+q*7.9;
@@ -69,45 +51,61 @@ export const emit=`
         vec3 velocity=mat3(modelViewMatrix)*vec3(cos(a)*speed,up-2.*g*d,sin(a)*speed);
         turn=-atan(velocity.x,velocity.y+.00001);
         alpha=op;
-      }else if(k==7.){
+      }else{
         extent=vec2(.028+.131*q,.074+.276*b);
         if(school==1.)extent.y*=1.64;
         turn=a+7.4*d*q;
         color=mix(amber,ink,b);
         alpha=op;
-      }else{
-        float d0=max(.0,age-q*.18);
-        float radius0=front*(.3+.64*q);
-        if(k==9.)radius0*=.26;
-        vec2 plume=unit(a)*radius0+wind*.098*d0*d0;
-        loc=vec3(plume.x,.12+(.12+1.82*b)*d0,plume.y);
-        float ext=.21+smoothstep(.0,1.1,d0)*(1.08+q*1.92);
-        extent=vec2(ext,ext*(.62+q*.5));
-        if(k==9.){loc.y+=1.36*d0;extent.y*=1.46;}
-        turn=a+d0*.37;
-        alpha=smoothstep(.0,.21,d0)*(1.-smoothstep(.49,2.52,d0))*.58*afterlight;
-        color=mix(ink,amber,q);
       }
     }
-    vec4 mv=modelViewMatrix*vec4(loc,1.);
-    float c=cos(turn),s=sin(turn);
-    mv.xy+=mat2(c,s,-s,c)*(uv0*extent)*length(modelViewMatrix[0].xyz);
-    gl_Position=projectionMatrix*mv;
-  }`
-export const glow=`
+`.trim()
+
+export const emit=`
+  attribute vec4 info;
   varying vec2 uv0;
   varying float type;
   varying vec3 color;
   varying float alpha;
   varying float spin0;
   void main(){
-    if(alpha<.001)discard;
-    vec2 q=uv0;
-    float r=length(q);
-    if(r>1.)discard;
-    float a=atan(q.y,q.x+.00001);
-    vec3 col=color;
-    float op=alpha;
+    float k=info.x,a=info.y,q=info.z,b=info.w;
+    type=k;
+    uv0=(uv-.5)*2.;
+    vec3 loc=vec3(0.,H,0.);
+    color=amber;
+    alpha=0.;
+    spin0=a;
+    float turn=0.;
+    vec2 extent=vec2(0.);
+    ${coreMotion}
+    else if(k==4.){
+      // Dust coalescing among the engraved rings.
+      float u=fract(q+zt*(.23+.46*b));
+      float phase=a+spin-4.9*u*u;
+      float r=(1.-u)*(3.48+2.01*b);
+      vec2 flat0=unit(phase)*r;
+      loc=vec3(flat0.x,H-(.12+q)*sin(u*PI)*1.79+.14*sin(a),flat0.y);
+      alpha=flow*sin(u*PI);
+      extent=vec2(.029+.071*b*b);
+      color=mod(a,2.)<.6?ink*1.94:white;
+    }else if(k==5.){
+      float u=fract(q+zt*(.82+.58*b));
+      loc=path(flight*u);
+      vec2 xz=unit(a+zt)*(.43+.82*b);
+      loc.xz+=xz;
+      alpha=thrust*sin(u*PI);
+      extent=vec2(.013+.034*b,.044+.44*q);
+      color=q<.42?ink*1.91:white;
+    }else ${ejectaMotion}
+    // Per-instance alpha is identical at all four corners.
+    if(alpha==0.){gl_Position=vec4(0.,0.,2.,1.);return;}
+    vec4 mv=modelViewMatrix*vec4(loc,1.);
+    float c=cos(turn),s=sin(turn);
+    mv.xy+=mat2(c,s,-s,c)*(uv0*extent)*length(modelViewMatrix[0].xyz);
+    gl_Position=projectionMatrix*mv;
+  }`
+const coreLight=`
     if(type<1.5){
       float n=mist(q*4.44+unit(3.*a+zt*2.)*.46-zt);
       float rays=pow(max(.0,cos(14.*a+spin)),9.)*(1.-r);
@@ -140,7 +138,25 @@ export const glow=`
       col+=amber*(1.94*spikes+streak+crown)*flames;
       if(school==3.)col*=smoothstep(.13,.41,r+.12*n);
       op*=1.-smoothstep(.54,.91,r);
-    }else if(type==4.){
+    }
+`.trim()
+
+export const glow=`
+  varying vec2 uv0;
+  varying float type;
+  varying vec3 color;
+  varying float alpha;
+  varying float spin0;
+  void main(){
+    if(alpha<.001)discard;
+    vec2 q=uv0;
+    float r=length(q);
+    if(r>1.)discard;
+    float a=atan(q.y,q.x+.00001);
+    vec3 col=color;
+    float op=alpha;
+    ${coreLight}
+    else if(type==4.){
       float pin=exp(-min(abs(q.x),abs(q.y))*11.)*(1.-r);
       op*=1.64*exp(-sq(r)*12.)+.73*pin;
     }else if(type==7.){

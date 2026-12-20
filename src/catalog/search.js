@@ -45,18 +45,43 @@ function candidatesFor(columns,words){
   return mask
 }
 
+// When the next word is typed, an earlier long word often stays unchanged.
+// Cache only those substring checks, one byte per row. A new constraint may
+// select a sibling that was skipped after its family had a match.
+function wordMatcher(texts){
+  let word,checked
+  function contains(i){
+    if(!checked[i])checked[i]=texts[i].includes(word)?1:2
+    return checked[i]===1
+  }
+  return words=>{
+    if(!words.length)return null
+    if(word!==words[0]){
+      word=words[0]
+      if(checked)checked.fill(0)
+      else checked=new Uint8Array(texts.length)
+    }
+    if(words.length===1)return contains
+    return i=>{
+      if(!contains(i))return false
+      for(let j=1;j<words.length;j++)if(!texts[i].includes(words[j]))return false
+      return true
+    }
+  }
+}
+
 // The unfiltered catalog is already in display order. Visit only set bits,
 // from low to high, and keep the first matching item in each family.
-function matchingCards(mask,words,items,texts,families,seen,epoch){
+function matchingCards(mask,matches,items,families,seen,epoch){
   const out=[]
   for(let block=0;block<mask.length;block++){
     let bits=mask[block]
-    rows: while(bits){
+    while(bits){
       const i=block*32+31-Math.clz32(bits&-bits)
       bits&=bits-1
       const family=families[i]
       if(seen[family]===epoch)continue
-      for(let j=0;j<words.length;j++)if(!texts[i].includes(words[j]))continue rows
+      if(matches&&!matches(i))continue
       seen[family]=epoch
       out.push(items[i])
     }
@@ -115,6 +140,7 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
   }
 
   const seen=new Uint32Array(famInt.size+1)
+  const matcher=wordMatcher(texts)
   let epoch=0
 
   function search({query='',filters={},deduplicate=true,indices=null,predicate=null}={}){
@@ -147,7 +173,7 @@ export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
       epoch++
       if(epoch===0xffffffff){seen.fill(0);epoch=1}
       if(mask&&!hasFacet&&!indices&&!predicate){
-        return matchingCards(mask,verify,items,texts,famArr,seen,epoch)
+        return matchingCards(mask,matcher(verify),items,famArr,seen,epoch)
       }
     }
     const out=[]

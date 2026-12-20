@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {buildGeometry} from '../core/geometry/index.js'
+import {disposeTree} from '../core/dispose.js'
 import {lcg} from '../core/rng.js'
 
 const RING_VS=`
@@ -88,78 +89,35 @@ void main(){
   gl_FragColor=vec4(col,soft*env*uAlpha);
 }`
 
-export function createCookingVfx(){
-  const group=new T.Group()
-  group.name='aiCookingVfx'
-  group.visible=false
-
-  const goldColor=new T.Color('#ffaa33')
-  const cyanColor=new T.Color('#38d9ff')
-
-  const ringGeo1=new T.PlaneGeometry(3.4,3.4)
-  ringGeo1.rotateX(-Math.PI/2)
-  const ringMat1=fxMaterial({
+function cookingRing({name,size,height,color,ticks,direction}){
+  const geometry=new T.PlaneGeometry(size,size)
+  geometry.rotateX(-Math.PI/2)
+  const uniforms={
+    uTime:{value:0},
+    uAlpha:{value:0},
+    uReveal:{value:0},
+    uColor:{value:color}
+  }
+  if(ticks){
+    uniforms.uTicks={value:ticks}
+    uniforms.uDir={value:direction}
+  }
+  const material=fxMaterial({
     vertex:RING_VS,
-    fragment:RUNE_RING_FS,
-    uniforms:{
-      uTime:{value:0},
-      uAlpha:{value:0},
-      uReveal:{value:0},
-      uColor:{value:goldColor},
-      uTicks:{value:16},
-      uDir:{value:1}
-    },
+    fragment:ticks?RUNE_RING_FS:HALO_ARC_FS,
+    uniforms,
     transparent:true,
     blending:T.AdditiveBlending,
     depthWrite:false,
     side:T.DoubleSide
   })
-  const ring1=new T.Mesh(ringGeo1,ringMat1)
-  ring1.position.y=0.08
-  ring1.name='cookingGoldRing'
+  const mesh=new T.Mesh(geometry,material)
+  mesh.position.y=height
+  mesh.name=name
+  return mesh
+}
 
-  const ringGeo2=new T.PlaneGeometry(2.55,2.55)
-  ringGeo2.rotateX(-Math.PI/2)
-  const ringMat2=fxMaterial({
-    vertex:RING_VS,
-    fragment:RUNE_RING_FS,
-    uniforms:{
-      uTime:{value:0},
-      uAlpha:{value:0},
-      uReveal:{value:0},
-      uColor:{value:cyanColor},
-      uTicks:{value:12},
-      uDir:{value:-1}
-    },
-    transparent:true,
-    blending:T.AdditiveBlending,
-    depthWrite:false,
-    side:T.DoubleSide
-  })
-  const ring2=new T.Mesh(ringGeo2,ringMat2)
-  ring2.position.y=0.25
-  ring2.name='cookingCyanRing'
-
-  const haloGeo=new T.PlaneGeometry(4.0,4.0)
-  haloGeo.rotateX(-Math.PI/2)
-  const haloMat=fxMaterial({
-    vertex:RING_VS,
-    fragment:HALO_ARC_FS,
-    uniforms:{
-      uTime:{value:0},
-      uAlpha:{value:0},
-      uReveal:{value:0},
-      uColor:{value:goldColor}
-    },
-    transparent:true,
-    blending:T.AdditiveBlending,
-    depthWrite:false,
-    side:T.DoubleSide
-  })
-  const haloArc=new T.Mesh(haloGeo,haloMat)
-  haloArc.position.y=0.16
-  haloArc.name='cookingHaloArc'
-
+function cookingMotes(goldColor,cyanColor){
   const moteCount=72
   const rng=lcg(88421)
   const pos=new Float32Array(moteCount*3)
@@ -194,13 +152,32 @@ export function createCookingVfx(){
   const motes=new T.Points(moteGeo,moteMat)
   motes.name='cookingMotes'
   motes.frustumCulled=false
+  return motes
+}
 
+export function createCookingVfx(){
+  const group=new T.Group()
+  group.name='aiCookingVfx'
+  group.visible=false
+
+  const goldColor=new T.Color('#ffaa33')
+  const cyanColor=new T.Color('#38d9ff')
+
+  const ring1=cookingRing({
+    name:'cookingGoldRing',size:3.4,height:.08,color:goldColor,ticks:16,direction:1
+  })
+  const ring2=cookingRing({
+    name:'cookingCyanRing',size:2.55,height:.25,color:cyanColor,ticks:12,direction:-1
+  })
+  const haloArc=cookingRing({name:'cookingHaloArc',size:4,height:.16,color:goldColor})
+  const motes=cookingMotes(goldColor,cyanColor)
+  const channels=[ring1,ring2,haloArc,motes].map(mesh=>mesh.material.uniforms)
   group.add(ring1,ring2,haloArc,motes)
 
   let mode='idle' // 'idle' | 'cooking' | 'revealing'
   let revealStart=null
   let lastTime=0
-  let intensity=0
+  let intensity=0,disposed=false
   const REVEAL_DURATION=0.75
 
   function setState(next){
@@ -267,17 +244,17 @@ export function createCookingVfx(){
     ring2.scale.setScalar(ringScale*(1+reveal*0.18))
     haloArc.scale.setScalar(ringScale*(1+reveal*0.3))
 
-    for(const mat of [ringMat1,ringMat2,haloMat,moteMat]){
-      mat.uniforms.uTime.value=t
-      mat.uniforms.uAlpha.value=alpha
-      mat.uniforms.uReveal.value=reveal
+    for(const uniforms of channels){
+      uniforms.uTime.value=t
+      uniforms.uAlpha.value=alpha
+      uniforms.uReveal.value=reveal
     }
   }
 
   function dispose(){
-    for(const g of [ringGeo1,ringGeo2,haloGeo,moteGeo])g.dispose()
-    for(const m of [ringMat1,ringMat2,haloMat,moteMat])m.dispose()
-    group.removeFromParent()
+    if(disposed)return
+    disposed=true
+    disposeTree(group)
   }
 
   return {

@@ -1,3 +1,14 @@
+export const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x))
+export const lerp=(a,b,t)=>a+(b-a)*t
+
+// Match Three's endpoints even for a zero-duration cue.
+export function smooth(start,end,value){
+  if(value<=start)return 0
+  if(value>=end)return 1
+  const u=(value-start)/(end-start)
+  return u*u*(3-2*u)
+}
+
 // Non-uniform PCHIP, following the time-aware, shape-preserving motion
 // curves in Nightglass Kestrel. A hold or reversal must have a flat tangent.
 function slope(before,after,h0,h1){

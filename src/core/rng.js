@@ -6,6 +6,20 @@ export function lcg(seed){
 }
 export const generator=lcg
 
+// Keep the generator call order and float32 rounding of the buffer upload.
+export function randomFloats(length,next){
+  const data=new Float32Array(Math.max(0,length))
+  for(let i=0;i<data.length;i++)data[i]=next()
+  return data
+}
+
+// Hydro layers can rewind to an emission boundary to line up droplets and
+// their wakes. The default lcg() deliberately has no public mutable state.
+export function rewindableLcg(seed){
+  const stream={key:seed>>>0,next:()=>((stream.key=lcgStep(stream.key)>>>0)/4294967296)}
+  return stream
+}
+
 export function jumpGenerator(seed,squarings){
   let mult=1664525,offset=1013904223
   for(let i=0;i<squarings;i++){

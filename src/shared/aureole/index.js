@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {instancedPlane} from '../../core/geometry/index.js'
 import {fxMaterial} from '../../core/material.js'
 import {shared,floorVertex,floorFragment} from './light.js'
 import {surfaceVertex,surfaceFragment} from './shell.js'
@@ -43,10 +44,7 @@ function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defau
   }
   const pixels=n=>Math.ceil(n*detail)
   function batch(data,x=1,y=1){
-    const g=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,x,y))
-    g.instanceCount=data.length/4
-    g.setAttribute('info',new T.InstancedBufferAttribute(new Float32Array(data),4))
-    return g
+    return instancedPlane({width:1,height:1,segX:x,segY:y,count:data.length/4,attributes:{info:[data,4]}})
   }
   const panels=[]
   for(let i=0;i<(hand===3?16:1);i++)panels.push(i,0,0,0)

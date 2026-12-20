@@ -1,6 +1,8 @@
 import * as T from 'three'
+import {uploadPrefix} from './uploads.js'
 import {fxMaterial} from '../core/material.js'
-import {mistForces,wakeSamples} from './mistForces.js'
+import {mistSettings} from './mistSettings.js'
+import {bindMistForces,wakeSamples} from './mistForces.js'
 import {isRanged} from './plan.js'
 import {mistObstacles,visibility,obstacleField} from './mistObstacles.js'
 import {mistVolume} from '../engine/mistVolume.js'
@@ -20,6 +22,7 @@ function sourcePlane(){
   geometry.setIndex(plane.index)
   geometry.setAttribute('position',plane.attributes.position)
   geometry.setAttribute('uv',plane.attributes.uv)
+  plane.dispose()
   return geometry
 }
 
@@ -44,10 +47,12 @@ function sources(uniforms){
   const mesh=new T.Mesh(geometry,material)
   mesh.frustumCulled=false
   const heights=uniforms.heights.value
-  function emit(a,b,r,v,push,spin,clear,heat,reach,pulse){
+  function emit(start,end,motion,shape,pulse){
+    const {velocity,push,spin}=motion
+    const {radius,clear,heat,reach}=shape
     const {endpoints:ends,motion:wind,shape:profile,limits:altitude,crest:front}=geometry.attributes
     const arrow=pulse?.drop!==undefined,top=heights[layers-1]
-    const bottomY=Math.min(a.y,b.y),topY=Math.max(a.y,b.y)
+    const bottomY=Math.min(start.y,end.y),topY=Math.max(start.y,end.y)
     if(arrow&&bottomY>=top+.16)return
     const extent=reach*(arrow?1:1.6)
     for(let i=0;i<layers;i++){
@@ -55,10 +60,10 @@ function sources(uniforms){
       const sourceY=height+(pulse?.drop??0)
       if(!pulse?.band&&(bottomY>sourceY+extent||topY<sourceY-extent))continue
       const k=geometry.instanceCount++
-      ends.setXYZW(k,a.x,a.z,b.x,b.z)
-      altitude.setXYZW(k,a.y,b.y,i,height)
-      wind.setXYZW(k,v.x,v.z,push,spin)
-      profile.setXYZW(k,r,clear,heat,reach)
+      ends.setXYZW(k,start.x,start.z,end.x,end.z)
+      altitude.setXYZW(k,start.y,end.y,i,height)
+      wind.setXYZW(k,velocity.x,velocity.z,push,spin)
+      profile.setXYZW(k,radius,clear,heat,reach)
       // A zero band with a positive second component marks a flight wake.
       if(arrow)front.setXYZW(k,0,1,pulse.drop,top)
       else if(pulse)front.setXYZW(k,pulse.band,pulse.bias,pulse.seed,pulse.age)
@@ -68,17 +73,13 @@ function sources(uniforms){
   function bind(plan,cast){
     const perEvent=plan.config.variant==='furrows'?7:isRanged(plan.config.type)?wakeSamples.length+3:5
     reserve((cast.opponents.length+3+perEvent*plan.events.length)*layers)
-    forces=mistForces(plan,cast,emit)
+    forces=bindMistForces(plan,cast,emit)
   }
   function step(time){
     geometry.instanceCount=0
     forces.step(time,uniforms.dt.value)
-    for(const name of fields){
-      const input=geometry.attributes[name]
-      input.clearUpdateRanges()
-      if(geometry.instanceCount)input.addUpdateRange(0,geometry.instanceCount*4)
-      input.needsUpdate=true
-    }
+    if(!geometry.instanceCount)return
+    for(const name of fields)uploadPrefix(geometry.attributes[name],geometry.instanceCount)
   }
   return {mesh,bind,step,reset:time=>forces.reset(time)}
 }
@@ -146,7 +147,12 @@ export function createMist(renderer,quality){
     palette=colors
     stride=hz*Math.max(1,Math.ceil(plan.duration/9))
     obstacles=mistObstacles(plan,cast)
-    Object.assign(u,obstacles.uniforms)
+    // Only the two collision passes read the solids. The advection pass
+    // needs their current expansion even when reusing the grid for a new cast.
+    const {expansion,...solids}=obstacles.uniforms
+    Object.assign(mask.uniforms,solids)
+    Object.assign(input.mesh.material.uniforms,solids)
+    advect.uniforms.expansion=expansion
     input.bind(plan,cast)
   }
   function configure(settings){
@@ -216,10 +222,68 @@ export function createMist(renderer,quality){
     draw.phase.value=frame-end+1
     draw.clock.value=time
   }
+  let disposed=false
   function dispose(){
+    if(disposed)return
+    disposed=true
     volume.dispose()
     for(const resource of [...targets,...materials,triangle,input.mesh.geometry,input.mesh.material])resource.dispose()
     checkpoints.clear()
+    spare.length=0
+    targets.length=0
+    materials.length=0
   }
   return {bind,update,volume,configure,dispose}
+}
+
+// A flow can move to a new take only on the same renderer at the same
+// quality. Changing either must release the old targets before allocating.
+export function combatMist(c,plan,cast,colors){
+  let mist,device,detail,disposed=false
+  function clear(){
+    mist?.dispose()
+    mist=null
+  }
+  function setMist(enabled,settings=c){
+    if(disposed)return
+    Object.assign(c,mistSettings(settings),{mist:enabled})
+    if(!enabled)clear()
+    else if(device){
+      if(!mist){
+        mist=createMist(device,detail)
+        mist.bind(plan,cast,colors)
+      }
+      mist.configure(c)
+    }
+  }
+  function releaseMist(renderer,quality){
+    if(device!==renderer||detail!==quality)return null
+    const owned=mist
+    mist=null
+    return owned
+  }
+  function attachRenderer(renderer,quality,previous){
+    if(disposed)return
+    const ext=renderer.extensions
+    if(!ext?.has('EXT_color_buffer_float')&&!ext?.has('EXT_color_buffer_half_float')){
+      clear()
+      device=null
+      return
+    }
+    if(device!==renderer||detail!==quality)clear()
+    device=renderer
+    detail=quality
+    if(c.mist&&!mist&&previous){
+      mist=previous.releaseMist?.(renderer,quality)
+      mist?.bind(plan,cast,colors)
+    }
+    setMist(c.mist)
+  }
+  return {
+    setMist,releaseMist,attachRenderer,
+    get supported(){return !!device},
+    get volume(){return mist?.volume},
+    update(t){mist?.update(t)},
+    dispose(){disposed=true;clear();device=null}
+  }
 }

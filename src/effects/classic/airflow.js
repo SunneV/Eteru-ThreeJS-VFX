@@ -17,7 +17,7 @@ function streamlines(g,r,u){
       varying float wet;
       const float tau=6.2831853;
       const float lanes=${lanes}.;
-      vec3 streamline(float a,float i,float t){
+      vec3 streamline(float a,float i,float t,vec2 dir){
         float lane=mod(i,lanes),band=floor(i/lanes);
         float b=t*1.51+lane*(tau/lanes)+seed;
         float face=.82*sin(a*7.9-b*.51)+.38*cos(a*13.8+t*1.37);
@@ -29,21 +29,22 @@ function streamlines(g,r,u){
         float x=(a-.5)*11.8+.28*cos(phi)*bunch;
         float y=${r.lowAirflow?'1.36':'2.45'}+rad*curl+face*.53+.17*ripple+.055*band;
         float z=rad*cos(phi)+.61*sin(a*4.3-b)+ripple*.16;
-        vec2 dir=length(breeze)>.1?normalize(breeze):vec2(1.,0.);
         vec2 XZ=mat2(dir.x,dir.y,-dir.y,dir.x)*vec2(x,z);
         return vec3(XZ.x,max(.13,y),XZ.y);
       }
       void main(){
         float i=float(gl_InstanceID),band=floor(i/lanes),n=fract(i*.618+seed);
-        float time=tm*(.61+.083*length(breeze));
+        float speed=length(breeze);
+        vec2 dir=speed>.1?normalize(breeze):vec2(1.,0.);
+        float time=tm*(.61+.083*speed);
         float a=uv.x,p=tm/period;
         float flow=steady>.5?fract(.26*time+n*.46+seed):p*1.34-.18;
         float crest=abs(a-flow);
         if(steady>.5)crest=min(crest,1.-crest);
         float width=exp(-19.*crest*crest);
-        vec3 h=streamline(a,i,time);
+        vec3 h=streamline(a,i,time,dir);
         vec4 v=modelViewMatrix*vec4(h,1.);
-        vec2 tangent=(modelViewMatrix*vec4(streamline(a+.002,i,time)-h,0.)).xy;
+        vec2 tangent=(modelViewMatrix*vec4(streamline(a+.002,i,time,dir)-h,0.)).xy;
         float radius=band<.5?.24+.25*width:.032+.047*n;
         v.xy+=normalize(vec2(-tangent.y,tangent.x)+vec2(.00001))*radius*position.y*2.;
         ribbon=vec3(a,position.y*2.,band);
@@ -91,11 +92,12 @@ export function airflow(g,r){
       float rnd(float n){return fract(sin(mod(n*473.01,733.14))*9437.687);}
       void main(){
         float i=float(gl_InstanceID)+seed*31.,a=rnd(i),b=rnd(i+5.73),c=rnd(i+73.2);
-        float t=tm*(.12+length(breeze)*.019);
+        float speed=length(breeze);
+        float t=tm*(.12+speed*.019);
         float u=steady>.5?fract(t*(1.+c)+a):tm/period*1.24-.24*a;
         float rad=(.11+2.01*b)*(.74+.26*sin(4.1*t+a*7.3));
         float phi=a*14.1+u*7.3-seed*2.7-t*1.91+b;
-        vec2 dir=length(breeze)>.1?normalize(breeze):vec2(1.,0.);
+        vec2 dir=speed>.1?normalize(breeze):vec2(1.,0.);
         vec2 p=mat2(dir.x,dir.y,-dir.y,dir.x)*vec2((u-.5)*11.,rad*cos(phi));
         float y=2.38+rad*sin(phi)+.71*chaos*cos(phi*.43+b);
         vec4 v=modelViewMatrix*vec4(p.x,max(.07,y),p.y,1.);

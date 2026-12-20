@@ -2,6 +2,11 @@ import {Euler,Vector3} from 'three'
 import {frontAxis} from '../core/pathFrame.js'
 
 const ns='http://www.w3.org/2000/svg'
+const tickSteps=[.1,.25,.5,1,2,5,10,20,50,100]
+function tickStep(pixels,metres,current){
+  for(const n of tickSteps)if(n*pixels/metres>(current?12:26)&&metres/n<80)return n
+  return Math.max(1,metres/40)
+}
 const xy=p=>p.x.toFixed(1)+' '+p.y.toFixed(1)
 const between=(a,b)=>'M'+xy(a)+'L'+xy(b)
 const shift=(p,x,y)=>({x:p.x+x,y:p.y+y})
@@ -21,6 +26,7 @@ export function pathGuides(host){
   svg.setAttribute('aria-hidden','true')
   host.appendChild(svg)
   const nodes=new Map(),reserved=[],used=new Set()
+  const ndc=new Vector3(),sample=new Vector3(),rotationEuler=new Euler()
   function element(id,tag,color){
     let el=nodes.get(id)
     if(!el){
@@ -64,13 +70,14 @@ export function pathGuides(host){
     }
     return shift(origin,35,0)
   }
-  return (canvas,camera,info)=>{
-    svg.style.display=info&&camera?'':'none'
+  return (canvas,camera,info,layout)=>{
+    const display=info&&camera?'':'none'
+    if(svg.style.display!==display)svg.style.display=display
     if(!info||!camera)return
     used.clear()
-    const box=canvas.getBoundingClientRect(),root=host.getBoundingClientRect()
+    const box=layout?.rect??canvas.getBoundingClientRect(),root=layout?.view??host.getBoundingClientRect()
     const project=v=>{
-      const ndc=v.clone().project(camera)
+      ndc.copy(v).project(camera)
       if(Math.abs(ndc.z)>1)return null
       return {x:box.left-root.left+(.5+.5*ndc.x)*box.width,y:box.top-root.top+(.5-.5*ndc.y)*box.height}
     }
@@ -78,7 +85,7 @@ export function pathGuides(host){
     const {pos,spec,rotation,points,offset,measures,allHeights}=info
     const eye=project(pos)
     if(points?.length&&eye){
-      const path=points.map(v=>project(v.clone().add(offset)))
+      const path=points.map(v=>project(sample.copy(v).add(offset)))
       const a=path[0],b=path.at(-1)
       if(a)label('start',shift(a,0,-18),'START','#64efc7')
       if(b)label('end',shift(b,0,-18),'END','#ffab75')
@@ -93,8 +100,8 @@ export function pathGuides(host){
       }
       line('travel',d,'#ffe49e')
       const axis=spec.motion.frontAxis??'+Z'
-      const face=frontAxis(axis).applyEuler(new Euler(...rotation))
-      const q=project(pos.clone().addScaledVector(face,.1))
+      const face=frontAxis(axis).applyEuler(rotationEuler.set(...rotation))
+      const q=project(sample.copy(pos).addScaledVector(face,.1))
       if(q){
         const scale=68/Math.max(.0001,length(q,eye))
         const dx=(q.x-eye.x)*scale,dy=(q.y-eye.y)*scale
@@ -108,7 +115,7 @@ export function pathGuides(host){
     const focus=measures[info.focus]?info.focus:0
     const visible=[]
     measures.forEach((point,index)=>{
-      const high=project(point),foot=project(new Vector3(point.x,0,point.z))
+      const high=project(point),foot=project(sample.set(point.x,0,point.z))
       if(!high||!foot)return
       reserved.push({x:high.x,y:high.y+4,width:12})
       if(allHeights||index===focus)visible.push({point,index,high,foot})
@@ -123,9 +130,9 @@ export function pathGuides(host){
       let ticks=between(shift(foot,-cap,0),shift(foot,cap,0))
       if(pixels>1){
         ticks+=between(shift(high,-4,0),shift(high,4,0))
-        const step=[.1,.25,.5,1,2,5,10,20,50,100].find(n=>n*pixels/abs>(current?12:26)&&abs/n<80)??Math.max(1,abs/40)
+        const step=tickStep(pixels,abs,current)
         for(let n=1;n*step<abs;n++){
-          const p=project(new Vector3(point.x,Math.sign(height)*n*step,point.z))
+          const p=project(sample.set(point.x,Math.sign(height)*n*step,point.z))
           if(p)ticks+=between(shift(p,-3,0),shift(p,3,0))
         }
       }

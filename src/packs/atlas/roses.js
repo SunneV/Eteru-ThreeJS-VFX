@@ -1,3 +1,4 @@
+import {spin as glslSpin} from '../../core/glsl/index.js'
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {brush} from './brush.js'
@@ -19,10 +20,7 @@ const vertex=`
   varying float ignition;
   varying vec4 paint;
   const float PI=3.14159265;
-  mat2 spin(float a){
-    float c=cos(a),s=sin(a);
-    return mat2(c,s,-s,c);
-  }
+  ${glslSpin}
 
   // Build a cupped blade around the flower axis. The side lobes wrap
   // inward, while the central lip rolls back as the open front reaches it.

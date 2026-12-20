@@ -1,3 +1,4 @@
+import {instancedFromOwned} from '../../core/geometry/instanced.js'
 import * as T from 'three'
 
 // Annuli are engraved in radial coordinates. The satellite sectors are
@@ -31,7 +32,7 @@ export function coronet({draw,glint,pool,push,root,child,opacity,filaments,suspe
     col=mix(c0*.33,c1,.23+.61*sat(thermal));
     col=mix(col,c2,smoothstep(.22,.96,thermal))*(.42+.86*thermal);
     a=(.92*filigree+.45*aura+.29*flame)*(1.-smoothstep(.81,.985,r));
-  `,plate,4)
+  `,{parent:plate,order:4})
   central.material.blending=T.AdditiveBlending
   const orbit=draw(new T.PlaneGeometry(5.16,5.16),`
     float ang=atan(p.y,p.x+.00001);
@@ -49,7 +50,7 @@ export function coronet({draw,glint,pool,push,root,child,opacity,filaments,suspe
     float heat=trace*sweep+inner*(1.-sweep)+key+halo;
     col=mix(c1,c2,sat(heat+.17))*1.12;
     a=.69*heat*(1.-smoothstep(.922,.99,r));
-  `,plate,3)
+  `,{parent:plate,order:3})
   orbit.position.z=-.29
   orbit.material.blending=T.AdditiveBlending
   const n=halo?14:12
@@ -78,7 +79,7 @@ export function coronet({draw,glint,pool,push,root,child,opacity,filaments,suspe
       float beam=pow(sat(rays*1.16),3.)*falloff*cutoff;
       col=mix(c0,c1,.19+.76*rays);
       a=.34*beam;
-    `,crown,2)
+    `,{parent:crown,order:2})
     lens.material.blending=T.AdditiveBlending
     lens.position.y=-1.
     suspension(root,0,310)
@@ -124,7 +125,7 @@ export function telegraph({draw,filaments,root,push,recipe}){
     col=mix(c0*.66,c1,.12+.73*sat(heat));
     col=mix(col,c2,.64*smoothstep(.42,1.39,heat))*(.67+.94*heat);
     a=(.29*field+.47*misty*field+heat)*(1.-smoothstep(.78,.97,max(abs(p.x),abs(p.y))));
-  `,root,2)
+  `,{parent:root,order:2})
   lane.rotation.x=-Math.PI*.5
   lane.position.y=.069
   const rim=draw(new T.PlaneGeometry(1,1),`
@@ -132,11 +133,11 @@ export function telegraph({draw,filaments,root,push,recipe}){
     float n=mist(vec2(p.x*27.-tm*1.9,p.y*1.8-tm));
     col=mix(c0*.61,c1,n);
     a=.73*w*n*(1.-smoothstep(.76,1.,abs(p.x)));
-  `,root,3)
+  `,{parent:root,order:3})
   rim.scale.set(6.6,1.23,1)
   rim.position.set(1.009,.67,0)
   rim.rotation.y=-Math.PI*.5
-  const other=rim.clone()
+  const other=new T.Mesh(rim.geometry,rim.material).copy(rim)
   other.position.x=-1.009
   root.add(other)
   filaments({parent:root,path:`
@@ -162,7 +163,7 @@ export function telegraph({draw,filaments,root,push,recipe}){
 export function inscription({draw,parent,recipe,hash,heal=false,up=false}){
   const count=heal?11:up?15:19
   const n=Math.max(5,Math.round(count*(.37+.63*(recipe.density||1))))
-  const glyphs=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
+  const glyphs=instancedFromOwned(new T.PlaneGeometry(1,1))
   const parameters=new Float32Array(n*4)
   glyphs.instanceCount=n
   for(let i=0;i<n;i++)parameters.set([i/n,hash(i+412),hash(i+19),hash(i+54)],i*4)
@@ -195,7 +196,7 @@ export function inscription({draw,parent,recipe,hash,heal=false,up=false}){
     float beat=.63+.37*sin(phase*6.28+tm*2.9);
     col=mix(c1,c2,sat(.25+beat*.38+.33*rune))*(.81+.69*beat);
     a=(.61*sat(rune)+.29*halo)*(1.-smoothstep(.73,.96,r));
-  `,parent,5,`
+  `,{parent,order:5,vertex:`
     float age=fract(signature.x+tm*(isHeal>.5?.47:.21));
     float angle=6.283185*signature.x+tm*.52;
     float radius=raised>.5?2.54:1.97;
@@ -222,7 +223,7 @@ export function inscription({draw,parent,recipe,hash,heal=false,up=false}){
     vis*=wave;
     vp=signature.xyz;
     mv=modelViewMatrix*vec4(loc,1.);
-  `,'attribute vec4 signature;uniform float isHeal,raised;',{isHeal:{value:+heal},raised:{value:+up}})
+  `,attrs:'attribute vec4 signature;uniform float isHeal,raised;',extra:{isHeal:{value:+heal},raised:{value:+up}}})
   pattern.frustumCulled=false
   pattern.material.blending=T.AdditiveBlending
   return pattern

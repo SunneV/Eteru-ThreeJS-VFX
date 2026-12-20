@@ -3,6 +3,24 @@ import {sculpt,roughBody} from '../../shared/sculpt.js'
 
 const {sin,cos,PI,max,min}=Math
 const smooth=T.MathUtils.smoothstep
+const sides=[-1,1]
+
+// Debris positions and velocities are functions of the sample index.
+// Only the orbit, travel and breakup envelopes vary across frames.
+function debrisProfile(fine){
+  const n=fine?64:26,count=fine?220:70
+  const crust=Array.from({length:n},(_,j)=>{
+    const h=1-2*(j+.5)/n
+    return {h,length:Math.sqrt(1-h*h),lag:.016*cos(8*j),velocity:5+14*(.5+.5*sin(j*4.43)),
+      size:.081+.084*(1+sin(j*3.82)),x:sin(j*3.31),y:cos(j*3.87),z:sin(j*3.87)}
+  })
+  const dust=Array.from({length:count},(_,j)=>{
+    const f=j/count
+    return {f,span:1.12+(.4+.37*sin(17*j))*f,size:.009+.007*sin(18*j),x:.36+sin(j*3.1)*.64}
+  })
+  return {crust,dust}
+}
+const debris=[]
 
 // The two compressing fronts meet on the contact plane, then shed their crust.
 export function impactBodies(group,r,flavor){
@@ -13,9 +31,9 @@ export function impactBodies(group,r,flavor){
   const mass=batch(roughBody(fine?5:2,r.seed,crystal?.23:.103),mineral,45)
   const shell=batch(roughBody(1,r.id,.24),heavy?'dark':'basalt',180)
   const chips=batch(new T.OctahedronGeometry(1),'light',520)
-  const n=fine?64:26
+  const {crust,dust}=debris[+fine]??=debrisProfile(fine)
   const orbit=[.43,1.3,-1.23,2.77,.02,-2.16,-.54,.18,2.16,.83,-1.64,.67][flavor]
-  const count=fine?220:70
+  const orbitDepth=1.21*cos(orbit)
   function begin(t,p){
     start(t,p);mass.begin();shell.begin();chips.begin()
   }
@@ -25,34 +43,34 @@ export function impactBodies(group,r,flavor){
     const dt=p-hit,breakup=smooth(dt,0,.142)
     const swell=smooth(u,0,.39),squeeze=smooth(dt,-.022,.052)*(1-breakup)
     const dy=(flow?.47:1.08)*sin(orbit*travel)*travel
-    for(const d of [-1,1]){
+    const depth=travel*(orbitDepth+.77*sin(orbit*u*2))
+    for(const d of sides){
       const raw=(1.03+d*.136)*(.48+.52*swell)
       const radius=raw*(1-breakup),width=radius*(1-.63*squeeze)
-      const x=d*(width+(3.67-raw)*travel),y=2.6+d*dy,z=d*travel*(1.21*cos(orbit)+.77*sin(orbit*u*2))
+      const x=d*(width+(3.67-raw)*travel),y=2.6+d*dy,z=d*depth
       const elongate=radius*(1+.36*squeeze)
       mass.add(x,y,z,width,elongate,elongate,t*d*.62,0,0)
       glow.add(x,y,z-.43,radius*3.1)
       shade.add(x,.055,z,radius*3.5,radius*2.7,1,-PI/2)
-      for(let j=0;j<n;j++){
+      for(let j=0;j<crust.length;j++){
         const a=j*2.39996+d*t*(flow?1.67:.72)
-        const h=1-2*(j+.5)/n,l=Math.sqrt(1-h*h)
+        const row=crust[j],h=row.h,l=row.length
         const v=1+.22*sin(j*13.47+t*2)+.066*cos(t*5+j)
-        const fly=max(0,dt+.016*cos(8*j))
-        const f=fly*(5+14*(.5+.5*sin(j*4.43)))
-        const size=(.081+.084*(1+sin(j*3.82)))*(1-smooth(fly,.13,.36))
-        const bx=x+d*h*width*v+sin(j*3.31)*f*.62
-        const by=max(.07,y+cos(a)*l*elongate*v+cos(j*3.87)*f-17*fly*fly)
-        const bz=z+sin(a)*l*elongate*v+sin(j*3.87)*f
+        const fly=max(0,dt+row.lag),f=fly*row.velocity
+        const size=row.size*(1-smooth(fly,.13,.36))
+        const bx=x+d*h*width*v+row.x*f*.62
+        const by=max(.07,y+cos(a)*l*elongate*v+row.y*f-17*fly*fly)
+        const bz=z+sin(a)*l*elongate*v+row.z*f
         if(heavy||j%3) shell.add(bx,by,bz,size*.81,size*(crystal?1.92:.77),size*.55,t+j,a,j)
         if(heavy||crystal||j%5===0)chips.add(bx,by,bz,.021,size*(crystal?1.93:1.24),.029,t+j,a,j)
       }
-      for(let j=0;j<count;j++){
-        const f=j/count,a=2.4*j+t*d*1.1
-        const spread=(.4+.37*sin(17*j))*f
-        const l=(1.12+spread+.18*cos(t*2+j))*radius
-        const s=(.009+.007*sin(18*j))*swell*(1-breakup)
+      if(swell===0||breakup===1)continue
+      for(let j=0;j<dust.length;j++){
+        const row=dust[j],f=row.f,a=2.4*j+t*d*1.1
+        const l=(row.span+.18*cos(t*2+j))*radius
+        const s=row.size*swell*(1-breakup)
         const wake=travel*f*f*3.1
-        chips.add(x+d*(.36+sin(j*3.1)*.64)*width+d*wake,y+l*cos(a)+d*wake*dy*.2,z+l*sin(a),s*(1+f*3.3),s,s,0,0,.37*sin(a))
+        chips.add(x+d*row.x*width+d*wake,y+l*cos(a)+d*wake*dy*.2,z+l*sin(a),s*(1+f*3.3),s,s,0,0,.37*sin(a))
       }
     }
     const sweep=smooth(dt,-.088,.016)*(1-smooth(dt,.018,.148))

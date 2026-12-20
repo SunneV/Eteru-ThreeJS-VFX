@@ -7,14 +7,15 @@ export const stone=[
   void main(){
     slot=body;
     int i=int(body);
+    if(heads[i].w<.012){gl_Position=vec4(0.,0.,2.,1.);return;}
     vec3 pos=position;
     localPos=position;
-    float lumps=sin(pos.x*8.+pos.z*6.)*cos(pos.y*5.)*.054+sin(8.*pos.y+body)*sin(pos.z*4.+pos.x*3.)*.076;
-    lumps+=sin(pos.x*27.)*cos(pos.z*16.)*.027+sin(pos.z*47.)*cos(pos.y*32.)*.021;
     float radius=roots[i].w;
     float roll=clock*(1.042+body*.3)+body*12.;
     if(kind==3.)pos*=.94+.006*sin(roll*7.);
     else{
+      float lumps=sin(pos.x*8.+pos.z*6.)*cos(pos.y*5.)*.054+sin(8.*pos.y+body)*sin(pos.z*4.+pos.x*3.)*.076;
+      lumps+=sin(pos.x*27.)*cos(pos.z*16.)*.027+sin(pos.z*47.)*cos(pos.y*32.)*.021;
       pos*=1.+lumps+vec3(-.041,.09,.04);
       pos.yz=rot(.63*roll)*pos.yz;
       pos.xz=rot(.46*roll)*pos.xz;
@@ -41,34 +42,36 @@ export const stone=[
   }
   void main(){
     int i=int(slot+.2);
-    if(heads[i].w<.012)discard;
     vec3 p=normalize(localPos);
     vec2 xy=(mat3(.7,.47,.2,-.25,1.,.63,.66,.47,-.6)*p).xy;
     vec2 uv=xy*3.21+vec2(p.z*p.y,p.x*p.z)*1.5+slot;
-    float grain=cloud(uv*15.+seed);
     float waves=cloud(uv*2.17);
-    vec2 shard=cells(uv+.22*waves+.12*cloud(uv*6.)+.041*grain);
-    float vein=shard.x+.023*(grain-.5);
-    float hot=.52+.3*sin(13.*shard.y+clock*2.12)+heat*.48;
-    float outer=1.-smoothstep(.001,.027+hot*.072,vein);
-    float core=1.-smoothstep(.0,.009+heat*.016,vein);
     vec3 n=normalize(cross(dFdx(eyePos),dFdy(eyePos)));
     float rim=1.-sat(dot(n,normalize(-eyePos)));
-    float ice=sat(dot(n,normalize(vec3(-.74,-.61,-.3))));
-    float shine=pow(sat(dot(n,normalize(vec3(-.6,.64,.42)))),8.);
-    vec3 rgb=vec3(.046,.037,.037)*(.47+grain)*(.22+waves)*(.46+shard.y)*(.7+.4*n.x);
-    rgb+=vec3(.13,.28,.54)*(shine+.44*rim*rim)*(.26+grain);
-    rgb+=ink*(.38*outer+exp(-vein*6.)*.8)*hot+gold*(outer*outer*.81+core*2.)*hot*hot;
-    rgb+=white*2.68*core*core*hot*hot;
-    rgb+=mix(white,ink,.5)*pow(rim,2.)*(.65+heat*2.)+gold*ice*ice*(.31+heat*1.81);
-    rgb*=.13+.41*smoothstep(.21,.76,waves)+.23*rim;
+    // The void surface replaces the crust, so it needs no cell search.
+    vec3 rgb;
     if(kind==3.){
       rgb=ink*.024+mix(gold,white,rim)*pow(rim,4.)*2.;
       rgb+=gold*pow(.5+.5*sin(p.z*15.+waves*6.+clock),6.)*.047;
+    }else{
+      float grain=cloud(uv*15.+seed);
+      vec2 shard=cells(uv+.22*waves+.12*cloud(uv*6.)+.041*grain);
+      float vein=shard.x+.023*(grain-.5);
+      float hot=.52+.3*sin(13.*shard.y+clock*2.12)+heat*.48;
+      float outer=1.-smoothstep(.001,.027+hot*.072,vein);
+      float core=1.-smoothstep(.0,.009+heat*.016,vein);
+      float ice=sat(dot(n,normalize(vec3(-.74,-.61,-.3))));
+      float shine=pow(sat(dot(n,normalize(vec3(-.6,.64,.42)))),8.);
+      rgb=vec3(.046,.037,.037)*(.47+grain)*(.22+waves)*(.46+shard.y)*(.7+.4*n.x);
+      rgb+=vec3(.13,.28,.54)*(shine+.44*rim*rim)*(.26+grain);
+      rgb+=ink*(.38*outer+exp(-vein*6.)*.8)*hot+gold*(outer*outer*.81+core*2.)*hot*hot;
+      rgb+=white*2.68*core*core*hot*hot;
+      rgb+=mix(white,ink,.5)*pow(rim,2.)*(.65+heat*2.)+gold*ice*ice*(.31+heat*1.81);
+      rgb*=.13+.41*smoothstep(.21,.76,waves)+.23*rim;
+      if(kind==1.)rgb+=gold*(shard.y*.77+.5*waves)+white*shine*1.83;
+      if(kind==6.)rgb+=white*.74*pow(outer,4.);
+      if(kind==7.)rgb+=gold*(heat*1.32+.54);
     }
-    if(kind==1.)rgb+=gold*(shard.y*.77+.5*waves)+white*shine*1.83;
-    if(kind==6.)rgb+=white*.74*pow(outer,4.);
-    if(kind==7.)rgb+=gold*(heat*1.32+.54);
     gl_FragColor=vec4(grade(rgb),heads[i].w); FINAL
   }`]
 
@@ -81,6 +84,7 @@ export const plasma=[
     float j=form.y;
     role=j;
     vec4 h=heads[i],root=roots[i];
+    if(h.w==0.){gl_Position=vec4(0.,0.,2.,1.);return;}
     float u=uv.x,r=root.w,age=root.z;
     vec3 dir=normalize(tails[i].xyz);
     vec3 e=normalize(cross(dir,vec3(.0,.0,1.))),z=cross(dir,e);
