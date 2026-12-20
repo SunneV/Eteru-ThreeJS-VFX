@@ -46,7 +46,13 @@ async function encode(renderer,request){
     await once(child,'spawn')
     await renderer.render({...request,writeJpeg:async bytes=>{
       if(error||child.stdin.destroyed)throw Error(error||'Encoder closed')
-      await new Promise((ok,fail)=>child.stdin.write(bytes,e=>e?fail(e):ok()))
+      const timer=setTimeout(()=>{
+        error='Timed out writing a video frame'
+        child.stdin.destroy(Error(error))
+        child.kill()
+      },30000)
+      try{await new Promise((ok,fail)=>child.stdin.write(bytes,e=>e?fail(e):ok()))}
+      finally{clearTimeout(timer)}
     }})
     child.stdin.end()
     const [exit]=await closed

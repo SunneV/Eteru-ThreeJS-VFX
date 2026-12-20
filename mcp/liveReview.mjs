@@ -1,25 +1,12 @@
 import {randomUUID} from 'node:crypto'
-import {setTimeout as delay} from 'node:timers/promises'
-import {mkdir,readFile,rename,rm,writeFile} from 'node:fs/promises'
+import {inOrder,publishFile} from './publishFile.mjs'
+import {mkdir,readFile,rm} from 'node:fs/promises'
 import path from 'node:path'
 import {decodePng,encodePng,pngSize} from '../src/api/png.js'
 
 const ttl=15000
 const read=async file=>JSON.parse(await readFile(file,'utf8').catch(()=>'{ }'))
-async function atomic(file,data){
-  const temp=file+'.'+randomUUID()+'.tmp'
-  await writeFile(temp,JSON.stringify(data),{flag:'wx'})
-  // Windows can briefly lock the destination while the SSE poll reads it.
-  try{
-    for(let i=0;;i++){
-      try{return await rename(temp,file)}
-      catch(error){
-        if(i>=5||!['EBUSY','EPERM','EACCES'].includes(error.code))throw error
-        await delay(8*2**i)
-      }
-    }
-  }finally{await rm(temp,{force:true})}
-}
+const atomic=(file,data)=>publishFile(file,JSON.stringify(data))
 
 // Only the tab which started sharing may refresh or revoke this short lease.
 export function editorLease(folder){
@@ -118,27 +105,23 @@ export function finishEntry(entry,data,changes,liveDoc){
 // Keep activity across one-shot stdio clients. A bounded list also catches
 // a start and finish that occurred between two event-stream polls.
 export function activityLog(file){
-  let pending=Promise.resolve()
-  return event=>{
-    pending=pending.catch(()=>{}).then(async()=>{
-      const previous=await read(file)
-      const row={...event,updatedAt:Date.now()}
-      let budget=2<<20,slots=6,imageBudget=750000
-      const history=[row,...(previous.history??[]).filter(item=>item.id!==row.id)].slice(0,30)
-        .map(item=>{
-          if(item.thumbnail){
-            if(item.thumbnail.length>imageBudget)delete item.thumbnail
-            else imageBudget-=item.thumbnail.length
-          }
-          if(!item.doc)return item
-          const size=Buffer.byteLength(JSON.stringify(item.variants??item.doc))
-          if(slots>0&&size<=budget){slots--;budget-=size;return item}
-          const {doc,variants,...metadata}=item
-          return metadata
-        })
-      const {variants,thumbnail,...status}=row
-      await atomic(file,{...status,history})
-    })
-    return pending
-  }
+  return event=>inOrder(file,async()=>{
+    const previous=await read(file)
+    const row={...event,updatedAt:Date.now()}
+    let budget=2<<20,slots=6,imageBudget=750000
+    const history=[row,...(previous.history??[]).filter(item=>item.id!==row.id)].slice(0,30)
+      .map(item=>{
+        if(item.thumbnail){
+          if(item.thumbnail.length>imageBudget)delete item.thumbnail
+          else imageBudget-=item.thumbnail.length
+        }
+        if(!item.doc)return item
+        const size=Buffer.byteLength(JSON.stringify(item.variants??item.doc))
+        if(slots>0&&size<=budget){slots--;budget-=size;return item}
+        const {doc,variants,...metadata}=item
+        return metadata
+      })
+    const {variants,thumbnail,...status}=row
+    await atomic(file,{...status,history})
+  })
 }

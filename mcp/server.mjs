@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
+import {acceptsLoopback,liveStream} from './liveStream.mjs'
 import {finishEntry,historyEntry,thumbnail} from './liveReview.mjs'
 
 // stdout carries the protocol; route stray logs of imported modules to stderr.
@@ -19,7 +20,7 @@ const [{openWorkspace},{tools,createHandlers},{createRenderer}]=await Promise.al
 export const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 const maxMessage=8<<20
 const log=(...a)=>process.stderr.write('[eteru-vfx] '+a.join(' ')+'\n')
-const workspace=await openWorkspace(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'),{publishSaves:false})
+const workspace=await openWorkspace(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'),{publishSaves:false,log})
 let renderer
 const handlers=createHandlers({
   workspace,
@@ -97,15 +98,24 @@ async function respond(text){
 }
 
 let closing=false
-async function shutdown(code=0){
-  if(closing)return
+async function shutdown(code=0,signal=false){
+  // A second signal requests immediate termination. The exit handler can
+  // still stop the owned child if the render queue cannot drain in time.
+  if(closing){
+    if(signal)process.exit(code)
+    return
+  }
   closing=true
-  try{await renderer?.close()}catch{}
+  setTimeout(()=>{
+    log('Renderer shutdown timed out')
+    process.exit(code||1)
+  },15000).unref()
+  try{await renderer?.close()}catch(error){log('Renderer shutdown failed:',error.message)}
   process.exit(code)
 }
 process.on('exit',()=>renderer?.kill())
-process.on('SIGINT',()=>shutdown(0))
-process.on('SIGTERM',()=>shutdown(0))
+process.on('SIGINT',()=>shutdown(0,true))
+process.on('SIGTERM',()=>shutdown(0,true))
 
 function serveStdio(){
   const lines=createInterface({input:process.stdin,crlfDelay:Infinity})
@@ -122,24 +132,13 @@ function serveStdio(){
 }
 
 function serveHttp(port){
-  const local=/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/
+  const subscribe=liveStream(()=>workspace.getLiveStatus?.())
   const server=createServer((req,res)=>{
-    const origin=req.headers.origin
-    if(origin&&!local.test(origin))return res.writeHead(403).end('Forbidden origin')
-    const urlPath=new URL(req.url,'http://127.0.0.1').pathname
-    if(urlPath==='/live'&&req.method==='GET'){
-      res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive'})
-      let last=''
-      const push=()=>{
-        const text=JSON.stringify(workspace.getLiveStatus?.()??{state:'idle'})
-        if(text!==last){last=text;res.write('event: live\ndata: '+text+'\n\n')}
-      }
-      push()
-      const timer=setInterval(push,120)
-      const ping=setInterval(()=>res.write(': ping\n\n'),15000)
-      req.on('close',()=>{clearInterval(timer);clearInterval(ping)})
-      return
-    }
+    if(!acceptsLoopback(req.headers))return res.writeHead(403).end('Forbidden host or origin')
+    let urlPath
+    try{urlPath=new URL(req.url,'http://127.0.0.1').pathname}
+    catch{return res.writeHead(400).end('Invalid URL')}
+    if(urlPath==='/live'&&req.method==='GET')return subscribe(res)
     if(urlPath!=='/mcp')return res.writeHead(404).end()
     if(req.method!=='POST')return res.writeHead(405,{Allow:'POST'}).end()
     const chunks=[];let size=0

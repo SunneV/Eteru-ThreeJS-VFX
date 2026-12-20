@@ -1,10 +1,10 @@
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
-import {mkdir,readFile,realpath,rm} from 'node:fs/promises'
+import {mkdir,mkdtemp,readFile,realpath} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import path from 'node:path'
-import {randomBytes} from 'node:crypto'
 import {connect} from './cdp.mjs'
+import {browserPid,closeBrowser,removePrivateProfile,terminateBrowser} from './browserProcess.mjs'
 
 // Frame renderer for Node: one headless Edge or Chrome per session, a
 // read-only static server on 127.0.0.1 and the page in this folder.
@@ -21,7 +21,6 @@ const mime={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf
   '.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'}
 const served=['src/','vendor/','mcp/render/']
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-const alive=pid=>{try{process.kill(pid,0);return true}catch{return false}}
 
 function staticServer(root){
   const server=createServer(async (req,res)=>{
@@ -43,11 +42,12 @@ function staticServer(root){
   })
 }
 
-async function devtoolsPort(dir,child,timeout=30000){
+async function devtoolsPort(dir,child,session,timeout=30000){
   const file=path.join(dir,'DevToolsActivePort'),end=Date.now()+timeout
   while(Date.now()<end){
+    if(session.launchError)throw session.launchError
     // Edge on Windows may hand over to a relaunched process and exit with 0.
-    if(child.exitCode)throw Error('The browser exited with code '+child.exitCode)
+    if(child.signalCode||child.exitCode)throw Error('The browser exited: '+(child.signalCode||child.exitCode))
     const text=await readFile(file,'utf8').catch(()=>'')
     const [port,wsPath]=text.split(/\r?\n/)
     if(port&&wsPath)return 'ws://127.0.0.1:'+port+wsPath
@@ -56,43 +56,67 @@ async function devtoolsPort(dir,child,timeout=30000){
   throw Error('The headless browser did not open DevTools in time')
 }
 
+// Preserve a plain Uint8Array in the public frame, including on Node versions
+// without direct base64 decoding. The compatibility view shares the bytes.
+export function decodeFrame(text,width,height){
+  let data
+  if(Uint8Array.fromBase64)data=Uint8Array.fromBase64(text)
+  else{
+    const bytes=Buffer.from(text,'base64')
+    data=new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  }
+  if(data.length!==4*width*height)throw Error('Incomplete RGBA frame from the render page')
+  return {width,height,data}
+}
+
 export function createRenderer({root,profiles,log=()=>{}}){
-  let session,current,queue=Promise.resolve()
+  let current
   async function start(){
     const browser=findBrowser()
     if(!browser)throw Object.assign(Error('No Edge or Chrome found. Set VFX_BROWSER to a Chromium executable.'),{code:'needs_browser'})
     const rootReal=await realpath(root)
-    const dir=path.join(profiles,'vfx-'+process.pid+'-'+randomBytes(4).toString('hex'))
-    await mkdir(dir,{recursive:true})
-    const server=await staticServer(rootReal)
-    const child=spawn(browser,['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run',
-      '--no-default-browser-check','--disable-extensions','--disable-background-networking','--disable-sync',
-      '--disable-component-update','--mute-audio','--hide-scrollbars','--enable-unsafe-swiftshader','about:blank'],
-    {stdio:['ignore','ignore','ignore'],windowsHide:true})
-    const s={dir,server,child,errors:[]}
+    await mkdir(profiles,{recursive:true})
+    const dir=await mkdtemp(path.resolve(profiles,'vfx-'+process.pid+'-'))
+    const s={dir,errors:[]}
     try{
-      s.cdp=await connect(await devtoolsPort(dir,child))
-      const info=await s.cdp.send('SystemInfo.getProcessInfo').catch(()=>null)
-      s.pid=info?.processInfo?.find(p=>p.type==='browser')?.id
+      s.server=await staticServer(rootReal)
+      s.child=spawn(browser,['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run',
+        '--no-default-browser-check','--disable-extensions','--disable-background-mode','--disable-background-networking','--disable-sync',
+        '--disable-component-update','--mute-audio','--hide-scrollbars','--enable-unsafe-swiftshader','about:blank'],
+      {stdio:'ignore',windowsHide:true})
       current=s
+      s.child.once('error',error=>{s.launchError=error})
+      s.endpoint=await devtoolsPort(dir,s.child,s)
+      s.cdp=await connect(s.endpoint)
+      s.pid=await browserPid(s.cdp)
       const {targetId}=await s.cdp.send('Target.createTarget',{url:'about:blank'})
       const {sessionId}=await s.cdp.send('Target.attachToTarget',{targetId,flatten:true})
       s.page=(method,params)=>s.cdp.send(method,params,sessionId)
       s.cdp.on(message=>{
-        if(message.sessionId!==sessionId)return
+        if(message.sessionId!==sessionId||s.errors.length>=32)return
         if(message.method==='Runtime.exceptionThrown')s.errors.push(message.params.exceptionDetails?.exception?.description??message.params.exceptionDetails?.text)
         if(message.method==='Runtime.consoleAPICalled'&&message.params.type==='error')s.errors.push(message.params.args.map(a=>a.value??a.description).join(' '))
       })
       await s.page('Runtime.enable')
-      await s.page('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/mcp/render/page.html'})
-      const end=Date.now()+60000
-      while(!(await evaluate(s,'window.__vfx?.ready===true').catch(()=>false))){
-        if(Date.now()>end||s.errors.length)throw Error('Render page failed to load: '+(s.errors.join(' | ')||'timeout'))
-        await sleep(100)
-      }
+      const {errorText}=await s.page('Page.navigate',{url:'http://127.0.0.1:'+s.server.address().port+'/mcp/render/page.html'})
+      if(errorText)throw Error('Render page navigation failed: '+errorText)
+      await waitForPage(s)
       log('headless renderer ready · '+path.basename(browser))
       return s
     }catch(error){await stop(s);throw error}
+  }
+  async function waitForPage(s){
+    const deadline=setTimeout(()=>s.cdp.close(),60000)
+    try{
+      while(!s.cdp.closed){
+        if(s.errors.length)throw Error('Render page failed to load: '+s.errors.join(' | '))
+        // Navigation can discard a context between Page.navigate and evaluate.
+        try{if(await evaluate(s,'window.__vfx?.ready===true')&&!s.errors.length)return}
+        catch(error){if(!/context.*destroyed|cannot find context/i.test(error.message))throw error}
+        await sleep(100)
+      }
+      throw Error('Render page closed or timed out')
+    }finally{clearTimeout(deadline)}
   }
   async function evaluate(s,expression){
     const {result,exceptionDetails}=await s.page('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})
@@ -101,52 +125,32 @@ export function createRenderer({root,profiles,log=()=>{}}){
   }
   async function stop(s){
     if(!s)return
-    try{await s.cdp?.send('Browser.close')}catch{}
-    s.cdp?.close()
-    // Let Chromium flush its profile before terminating the launcher.
-    // Killing it during shutdown may leave a utility process holding a lock.
-    for(let i=0;i<60&&s.child.exitCode===null&&s.child.signalCode===null;i++)await sleep(75)
-    if(s.child.exitCode===null&&s.child.signalCode===null)s.child.kill()
-    if(s.pid&&alive(s.pid)){
-      for(let i=0;i<20&&alive(s.pid);i++)await sleep(150)
-      if(alive(s.pid))process.kill(s.pid)
-    }
+    const closed=await closeBrowser(s,log)
     if(current===s)current=null
-    s.server.close()
-    for(let i=0;i<10;i++){
-      try{await rm(s.dir,{recursive:true,force:true});break}catch(error){
-        if(i===9)log('Profile cleanup delayed: '+error.code)
-        else await sleep(350)
-      }
-    }
+    s.server?.close()
+    s.server?.closeAllConnections()
+    if(closed)await removePrivateProfile(s.dir,log)
   }
   // request: {doc?, settings, times, width, height, transparent} -> RGBA frames
-  async function draw({doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,writeJpeg}){
-    session??=start()
-    const s=await session.catch(error=>{session=null;throw error})
-    s.errors.length=0
-    await evaluate(s,'__vfx.begin('+JSON.stringify(settings)+','+width+','+height+','+!!transparent+','+JSON.stringify(doc)+','+JSON.stringify(actor)+','+JSON.stringify({distance,weapon,scenario})+')')
+  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,writeJpeg}){
     try{
+      const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario}]
+      await evaluate(s,'__vfx.begin(...'+JSON.stringify(args)+')')
       const frames=[]
       for(const t of times){
-        const data=Buffer.from(await evaluate(s,'__vfx.frame('+Number(t)+','+!!writeJpeg+')'),'base64')
-        if(writeJpeg){await writeJpeg(data);continue}
-        frames.push({width,height,data:new Uint8Array(data.buffer,data.byteOffset,data.byteLength)})
+        const encoded=await evaluate(s,'__vfx.frame('+Number(t)+','+!!writeJpeg+')')
+        if(writeJpeg)await writeJpeg(Buffer.from(encoded,'base64'))
+        else frames.push(decodeFrame(encoded,width,height))
       }
-      if(writeJpeg&&s.errors.length)throw Error('Video rendering failed: '+s.errors[0])
+      if(s.errors.length)throw Error((writeJpeg?'Video':'Frame')+' rendering failed: '+s.errors[0])
       return frames
-    }finally{await evaluate(s,'__vfx.end()').catch(()=>{})}
+    }finally{await evaluate(s,'__vfx.end()').catch(()=>s.cdp.close())}
   }
   // Runs the editor's makePort() in the page (tests compare it with the facade).
-  async function appPort(settings,options){
-    session??=start()
-    const s=await session.catch(error=>{session=null;throw error})
+  async function appPort(s,settings,options){
     return Buffer.from(await evaluate(s,'__vfx.appPort('+JSON.stringify(settings)+','+JSON.stringify(options)+')'),'base64')
   }
-  async function profile({doc,settings,width,height,times,repeats,heatmap,compare=false,playbackFps}){
-    session??=start()
-    const s=await session.catch(error=>{session=null;throw error})
-    s.errors.length=0
+  async function profile(s,{doc,settings,width,height,times,repeats,heatmap,compare=false,playbackFps}){
     const call=(name,...args)=>evaluate(s,'__vfx.'+name+'(...'+JSON.stringify(args)+')')
     try{
       await call('begin',settings,width,height,false,doc)
@@ -161,45 +165,52 @@ export function createRenderer({root,profiles,log=()=>{}}){
       const report=await call('report',heatmap)
       if(s.errors.length)throw Error('WebGL profile failed: '+s.errors.join(' | ').slice(0,1800))
       return report
-    }finally{await call('end').catch(()=>{})}
+    }finally{await call('end').catch(()=>s.cdp.close())}
   }
+  const queue=renderQueue(start,stop)
   return {
-    shader(request){
-      const run=queue.then(async()=>{
-        session??=start()
-        const s=await session.catch(error=>{session=null;throw error})
-        s.errors.length=0
-        return evaluate(s,'__vfx.shader('+JSON.stringify(request)+')')
-      })
-      queue=run.catch(()=>{})
-      return run
-    },
-    profile(request){
-      const run=queue.then(()=>profile(request))
-      queue=run.catch(()=>{})
-      return run
-    },
-    appPort(settings,options){
-      const run=queue.then(()=>appPort(settings,options))
-      queue=run.catch(()=>{})
-      return run
-    },
-    render(request){
-      const run=queue.then(()=>draw(request))
-      queue=run.catch(()=>{})
-      return run
-    },
-    get started(){return !!session},
-    async close(){
-      const s=await session?.catch(()=>null)
-      session=null
-      await stop(s)
-    },
+    shader:request=>queue.run(s=>evaluate(s,'__vfx.shader('+JSON.stringify(request)+')')),
+    profile:request=>queue.run(profile,request),
+    appPort:(settings,options)=>queue.run(appPort,settings,options),
+    render:request=>queue.run(draw,request),
+    get started(){return queue.started},
+    close:queue.close,
     // Synchronous last resort on process exit.
     kill(){
       if(!current)return
-      try{current.child.kill()}catch{}
-      if(current.pid&&alive(current.pid))try{process.kill(current.pid)}catch{}
+      terminateBrowser(current,log)
+    }
+  }
+}
+
+// Keep the next job off a failed or partially initialized page. Never replay
+// an export automatically, as its writer may have received some frames.
+export function renderQueue(start,stop,limit=32){
+  let tail=Promise.resolve(),session=null,pending=0,closing
+  async function retire(){
+    const old=session
+    session=null
+    if(old)await stop(old)
+  }
+  async function render(job,args){
+    if(session?.cdp.closed)await retire()
+    session??=await start()
+    session.errors.length=0
+    try{return await job(session,...args)}
+    catch(error){await retire();throw error}
+  }
+  return {
+    get started(){return !!session},
+    run(job,...args){
+      if(closing||pending>=limit)return Promise.reject(Error(closing?'Renderer closing':'Render queue full'))
+      pending++
+      const result=tail.then(()=>render(job,args)).finally(()=>{pending--})
+      tail=result.catch(()=>{}) // Each caller receives its own rejection.
+      return result
+    },
+    close(){
+      closing??=tail.then(retire).finally(()=>{closing=null})
+      return closing
     }
   }
 }

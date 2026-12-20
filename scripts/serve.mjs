@@ -1,5 +1,7 @@
 import {createServer} from 'node:http'
-import {mkdir,readFile,realpath,rename,stat,writeFile} from 'node:fs/promises'
+import {mkdir,open,readFile,realpath,stat} from 'node:fs/promises'
+import {inOrder,publishFile} from '../mcp/publishFile.mjs'
+import {acceptsLoopback,liveStream} from '../mcp/liveStream.mjs'
 import {editorLease} from '../mcp/liveReview.mjs'
 import {libraryBroker} from '../mcp/library.mjs'
 import path from 'node:path'
@@ -36,12 +38,36 @@ async function readLive(){
   try{return await readFile(liveFile,'utf8')}catch{return JSON.stringify({state:'idle',updatedAt:0})}
 }
 async function writeLive(payload){
-  await mkdir(workspaceRoot,{recursive:true})
   const text=JSON.stringify({...payload,updatedAt:payload.updatedAt??Date.now()},null,2)+'\n'
-  const tmp=liveFile+'.tmp'
-  await writeFile(tmp,text,'utf8');await rename(tmp,liveFile)
-  return text
+  return inOrder(liveFile,async()=>{
+    await mkdir(workspaceRoot,{recursive:true})
+    await publishFile(liveFile,text)
+    return text
+  })
 }
+// A single stat per polling interval covers every connected Studio tab.
+let version,snapshot
+const versionOf=info=>[info.mtimeMs,info.ctimeMs,info.ino,info.size].join('-')
+const subscribe=liveStream(async()=>{
+  const info=await stat(liveFile).catch(error=>{
+    if(error.code==='ENOENT')return null
+    throw error
+  })
+  if(!info){
+    if(version!=='idle')snapshot={state:'idle',updatedAt:0}
+    version='idle'
+  }else if(version!==versionOf(info)){
+    // A snapshot can be replaced atomically between the stat and open.
+    // Read the payload and its identity from the same handle.
+    const handle=await open(liveFile,'r')
+    try{
+      const current=await handle.stat()
+      snapshot=JSON.parse(await handle.readFile('utf8'))
+      version=versionOf(current)
+    }finally{await handle.close()}
+  }
+  return snapshot
+})
 let indexCache=null
 const catalogFiles=()=>indexCache??=buildCatalogIndex().then(r=>r.files)
 const mime={
@@ -75,9 +101,12 @@ async function resolve(name,searchParams){
 const server=createServer(async (req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
-  const url=new URL(req.url,'http://'+host)
-  const pathname=decodeURIComponent(url.pathname)
-  const localHost=/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i.test(req.headers.host||'')
+  let url,pathname
+  try{
+    url=new URL(req.url,'http://'+host)
+    pathname=decodeURIComponent(url.pathname)
+  }catch{return res.writeHead(400).end()}
+  const localHost=acceptsLoopback({host:req.headers.host})
   if(pathname.startsWith('/__eteru_vfx/live')){
     if(!localHost||req.headers.origin&&req.headers.origin!=='http://'+req.headers.host||
       !['none','same-origin',undefined].includes(req.headers['sec-fetch-site']))return res.writeHead(403).end()
@@ -89,40 +118,21 @@ const server=createServer(async (req,res)=>{
       return res.writeHead(200,{'Content-Type':mime['.json']}).end(JSON.stringify(localConfig))
     }
   }
-  if(pathname==='/__eteru_vfx/live'&&req.method==='GET'){
-    res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store','Connection':'keep-alive'})
-    let last='',busy=false
-    const tick=async()=>{
-      if(busy||res.writableNeedDrain)return
-      busy=true
-      try{
-        const info=await stat(liveFile).catch(()=>null)
-        const version=info?[info.mtimeMs,info.ino,info.size].join('-'):'idle'
-        if(version===last)return
-        const raw=await readLive()
-        last=version
-        res.write('event: live\ndata: '+raw.trim().replace(/\r?\n/g,' ')+'\n\n')
-      }finally{busy=false}
-    }
-    await tick()
-    const timer=setInterval(()=>tick().catch(()=>{}),120)
-    const ping=setInterval(()=>res.write(': ping\n\n'),15000)
-    req.on('close',()=>{clearInterval(timer);clearInterval(ping)})
-    return
-  }
+  if(pathname==='/__eteru_vfx/live'&&req.method==='GET')return subscribe(res)
   if(pathname==='/__eteru_vfx/live'&&req.method==='POST'){
-    const chunks=[];let bytes=0
-    req.on('data',c=>{bytes+=c.length;if(bytes<=1<<20)chunks.push(c)})
-    req.on('end',async()=>{
-      try{
-        const payload=JSON.parse(Buffer.concat(chunks).toString('utf8'))
-        const written=await writeLive(payload)
-        res.writeHead(200,{'Content-Type':'application/json'}).end(written)
-      }catch(err){res.writeHead(400).end(err.message)}
-    })
+    const chunks=[]
+    let bytes=0
+    try{
+      for await(const chunk of req){
+        bytes+=chunk.length
+        if(bytes>1<<20)return res.writeHead(413).end()
+        chunks.push(chunk)
+      }
+      const written=await writeLive(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      res.writeHead(200,{'Content-Type':'application/json'}).end(written)
+    }catch(error){res.writeHead(400).end(error.message)}
     return
   }
-  if(!['GET','HEAD'].includes(req.method))return res.writeHead(405,{Allow:'GET, HEAD'}).end()
   try{
     const result=await resolve(pathname==='/'?'index.html':pathname.slice(1),url.searchParams)
     if(!result)return res.writeHead(404).end()

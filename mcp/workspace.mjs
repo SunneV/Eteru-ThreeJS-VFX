@@ -1,5 +1,6 @@
-import {mkdir,readFile,readdir,realpath,rename,rm,stat,writeFile} from 'node:fs/promises'
+import {mkdir,readFile,readdir,realpath,rm,stat,writeFile} from 'node:fs/promises'
 import path from 'node:path'
+import {inOrder,publishFile} from './publishFile.mjs'
 import {activityLog,editorLease} from './liveReview.mjs'
 
 // Drafts and exports live in one folder. Every write is confined to it:
@@ -10,7 +11,7 @@ export const slug=text=>String(text??'').toLowerCase().normalize('NFD').replace(
   .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64).replace(/-+$/,'')
 const segment=/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
 
-export async function openWorkspace(folder,{publishSaves=true}={}){
+export async function openWorkspace(folder,{publishSaves=true,log=()=>{}}={}){
   const root=path.resolve(folder)
   await mkdir(path.join(root,'drafts'),{recursive:true})
   await mkdir(path.join(root,'exports'),{recursive:true})
@@ -32,8 +33,8 @@ export async function openWorkspace(folder,{publishSaves=true}={}){
   let lastLive={state:'idle',updatedAt:0}
   async function writeLive(payload){
     const next={...payload,updatedAt:payload.updatedAt??Date.now()}
-    lastLive=next
     await publish(next)
+    lastLive=next
     return next
   }
   return {
@@ -46,11 +47,14 @@ export async function openWorkspace(folder,{publishSaves=true}={}){
     async saveDraft(name,doc){
       const data=JSON.stringify(doc,null,2)+'\n'
       if(Buffer.byteLength(data)>limits.draft)fail('A draft is limited to '+(limits.draft>>10)+' KiB')
-      const file=await inside(draftFile(name)),temp=file+'.tmp'
-      await writeFile(temp,data,'utf8');await rename(temp,file)
-      const ref='draft:'+draftName(name)
-      if(publishSaves)await writeLive({state:'ready',tool:'save',label:'Ready · '+(doc.name||ref),ref,level:doc.level,name:doc.name,doc})
-      return {ref,path:file}
+      const desired=draftFile(name)
+      return inOrder(desired,async()=>{
+        const file=await inside(desired)
+        await publishFile(file,data)
+        const ref='draft:'+draftName(name)
+        if(publishSaves)await writeLive({state:'ready',tool:'save',label:'Ready · '+(doc.name||ref),ref,level:doc.level,name:doc.name,doc})
+        return {ref,path:file}
+      })
     },
     // comp:<slug> and scene:<slug> are drafts of that level.
     async loadDraft(ref){
@@ -58,7 +62,9 @@ export async function openWorkspace(folder,{publishSaves=true}={}){
       const file=draftFile(name)
       let doc
       try{doc=JSON.parse(await readFile(file,'utf8'))}
-      catch{
+      catch(error){
+        if(error instanceof SyntaxError)fail('Invalid JSON in draft '+name)
+        if(error.code!=='ENOENT')throw error
         const ext=prefix==='scene'?'.scene.json':'.composition.json'
         const folder=prefix==='scene'?'scenes':'examples'
         const exPath=path.join(path.dirname(real),folder,draftName(name)+ext)
@@ -75,7 +81,9 @@ export async function openWorkspace(folder,{publishSaves=true}={}){
           const doc=JSON.parse(await readFile(path.join(real,'drafts',name),'utf8'))
           out.push({ref:'draft:'+name.slice(0,-9),level:doc.level,name:doc.name,description:doc.description,origin:doc.origin,
             palette:doc.palette,layers:doc.layers?.map(l=>l.as),actors:doc.actors?.map(a=>a.as)})
-        }catch{}
+        }catch(error){
+          if(error.code!=='ENOENT')log('Skipped unreadable draft',name,error.code??error.name)
+        }
       }
       return out
     },
