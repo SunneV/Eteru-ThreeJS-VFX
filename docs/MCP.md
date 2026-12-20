@@ -60,6 +60,12 @@ Most clients accept this configuration. Replace the path with the location of yo
 | `VFX_BROWSER` | Edge, then Chrome | Chromium executable for previews and baked exports. |
 | `VFX_BROWSER_PROFILES` | `.profiles/` in the workspace | Temporary browser profiles, removed when the browser closes. |
 
+### Rendering and Live sessions
+
+The renderer accepts up to 32 outstanding requests, including the active render. It runs them in order on one page. Wait for a request to finish before retrying a `Render queue full` error. A broken page is retired before the next request. The server never retries a partially rendered export automatically. Check the export directory before repeating it.
+
+The Live event stream shares a poller across up to 32 connected clients. Extra connections receive HTTP 503 with a five-second retry delay. A slow client receives the latest available state once its outgoing buffer drains. Treat events as snapshots. Use project history to review individual edits.
+
 ## Tools
 
 | Tool | Purpose |
@@ -105,7 +111,7 @@ References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:curre
 | --- | --- |
 | `threejs-module` | `.mjs` module with the live 3D effect. `createEffect()`, `scene.add(fx.group)`, `fx.update(seconds)`. |
 | `json-project` | Editor project or editable `eteru-vfx/1` document. Open it with **Export → Load JSON project**. |
-| `atelier-bevy` | Native Atelier Eteru package with an EffectStack RON, a Bevy 0.20 Rust spawner and the source document. Import and verify it in the game separately. |
+| `atelier-bevy` | Native Atelier Eteru package with static EffectStack files, a Bevy 0.20 Rust spawner, a conversion manifest and the editable document. |
 | `index-js` | JavaScript array of catalog rows. |
 | `bevy` | Atlas + Bevy 0.20 material (`effect.wesl`, `main.rs`). |
 | `bevy-018` | Atlas + Bevy 0.18 material (`effect.wgsl`, legacy `#import` syntax). |
@@ -116,6 +122,14 @@ References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:curre
 | `png`, `png-alpha`, `spritesheet`, `gif` | Still frame, transparent still, 4 × 4 sprite sheet, animated GIF. |
 
 The Bevy, Godot, Unity and Unreal flipbook targets bake an atlas (RGBA, straight alpha, sRGB, 2-pixel gutters) with the same layout and shader files as **Export → Engine shaders** in the editor. The defaults are 8 × 8 frames of 384 px from a fixed viewpoint. Set `options` such as `{"size": 256, "columns": 8, "loop": true}`, and `settings` such as `{"style": "toon", "mood": "none"}` to change the look before baking. WebM recording needs the browser editor.
+
+### Integrating an Atelier particle export
+
+Read `AtelierBevy/creative_recipe.json` first. The `stacks` list names every RON file in layer order. Each file holds at most four layers. The first retains the name `effect_stack.ron`, followed by `effect_stack_2.ron` and so on. The manifest also lists `layerCount`, `emitterCount` and conversion `warnings`. Check for a default sparks preview if a group has no active layers. Non-uniform scale is averaged for the native particle stack.
+
+For animated playback, include `spawn_creative_vfx.rs` with the local `eteru_particle_contract` crate, call `spawn_creative_vfx` and register `update_creative_vfx` once in Bevy's update schedule. The function returns the root entity. Its children use `ParticleEmitter::stack`. To cap the number of emitters in layer order, call `spawn_creative_vfx_limited` with the desired limit. The update system pauses and hides emitters outside their active intervals. Despawn the root when the scene no longer needs it.
+
+Native playback approximates the Three.js effect. Dynamic tracks sample motion and envelopes over 32 to 240 intervals per layer. The RON files hold the static recipes. Review warnings for nested transforms, actor sockets, unmapped renderers, color changes and scene direction. Keep `document.vfx.json` for editing and verify the result in the target game.
 
 ## Worked example
 

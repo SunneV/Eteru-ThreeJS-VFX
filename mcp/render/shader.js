@@ -1,3 +1,6 @@
+const triangle=new Float32Array([-1,-1,0,0,0,3,-1,0,2,0,-1,3,0,0,2])
+const identity=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1])
+
 // Compile the generated sources with the WebGL driver and draw one UV quad.
 // No arbitrary JavaScript from an MCP client is evaluated.
 export function renderShader({vertex,fragment,size,time}){
@@ -20,7 +23,7 @@ export function renderShader({vertex,fragment,size,time}){
     gl.useProgram(program)
     const buffer=gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,0,0,3,-1,0,2,0,-1,3,0,0,2]),gl.STATIC_DRAW)
+    gl.bufferData(gl.ARRAY_BUFFER,triangle,gl.STATIC_DRAW)
     for(const [name,n,offset] of [['position',3,0],['uv',2,12]]){
       const index=gl.getAttribLocation(program,name)
       if(index<0)continue
@@ -28,7 +31,7 @@ export function renderShader({vertex,fragment,size,time}){
       gl.vertexAttribPointer(index,n,gl.FLOAT,false,20,offset)
     }
     for(const name of ['modelViewMatrix','projectionMatrix']){
-      gl.uniformMatrix4fv(gl.getUniformLocation(program,name),false,new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]))
+      gl.uniformMatrix4fv(gl.getUniformLocation(program,name),false,identity)
     }
     gl.uniform1f(gl.getUniformLocation(program,'uTime'),time)
     gl.clearColor(.018,.034,.064,1)

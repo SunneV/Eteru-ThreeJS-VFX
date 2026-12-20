@@ -17,7 +17,7 @@ export const styles = {
 
 const round = n=>+n.toFixed(5)
 const blend = (a,b,t)=>a.map((n,k)=>round(n+(b[k]-n)*t))
-const plus = (p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z].map(round)
+const plus = (point,dx,dy,dz)=>[point[0]+dx,point[1]+dy,point[2]+dz].map(round)
 function flight(from,to,style,d) {
   const x = to[0]-from[0],z = to[2]-from[2],dist = Math.hypot(x,z)
   const nx = dist ? -z/dist : 1,nz = dist ? x/dist : 0
@@ -55,7 +55,7 @@ function directCamera(doc,d,points,launch,impact) {
   doc.cameraTrack = track
 }
 
-function accents(doc,layer,d,points,launch,impact,end) {
+function accents(doc,layer,d,points,{launch,impact,end}) {
   const usedNames = new Set(doc.layers.map(l=>l.as))
   const added = []
   function add(kind,name,at,position,scale,extra={}) {
@@ -117,7 +117,7 @@ export function directSpell(doc,args,style) {
   const simLaunch = simulation(launch),simImpact = simulation(impact)
   requireInput(simLaunch<simImpact && simImpact<1,'Contact falls beyond the animated clip after time warp. Choose an earlier impact.')
   layer.at = [simLaunch,simImpact]
-  const added = accents(doc,layer,d,points,simLaunch,simImpact,Math.min(1,simulation(1)))
+  const added = accents(doc,layer,d,points,{launch:simLaunch,impact:simImpact,end:Math.min(1,simulation(1))})
   doc.postFx ??= []
   const span = Math.min(.047,impact,1-impact)
   doc.postFx.push({at:[impact-span,impact+span],bloomSpike:d.weight*1.35,

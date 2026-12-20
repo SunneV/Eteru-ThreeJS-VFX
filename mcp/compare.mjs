@@ -28,12 +28,21 @@ export const compareTools=[
 const rounded=n=>Math.round(n*10000)/10000
 const linear=Array.from({length:256},(_,i)=>i/255<=.04045?i/3294.6:((i/255+.055)/1.055)**2.4)
 const srgb=x=>Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))
+// A row is keyed by 8-bit source alpha. At most 64 KiB covers every
+// possible channel/alpha pair, using the same conversion as the exporter.
+const rows=new Array(256)
+function blackRow(alpha){
+  return rows[alpha]??=Uint8Array.from(linear,x=>srgb(x*alpha/255))
+}
 
 // Bevy samples the sRGB atlas in linear light and blends over black.
 export function blackFrame({width,height,data}){
   const out=new Uint8Array(width*height*4)
   for(let i=0;i<out.length;i+=4){
-    for(let c=0;c<3;c++)out[i+c]=srgb(linear[data[i+c]]*data[i+3]/255)
+    const row=blackRow(data[i+3])
+    out[i]=row[data[i]]
+    out[i+1]=row[data[i+1]]
+    out[i+2]=row[data[i+2]]
     out[i+3]=255
   }
   return {width,height,data:out}

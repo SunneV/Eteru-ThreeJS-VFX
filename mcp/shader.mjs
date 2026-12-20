@@ -4,6 +4,7 @@ import {slug} from './workspace.mjs'
 
 const range=(minimum,maximum)=>({type:'number',minimum,maximum})
 const types=['ring','rays','vortex','lightning','disc','embers','wave']
+const shapes=new Set(types)
 const swatch={type:'string',pattern:'^#[0-9a-fA-F]{6}$'}
 export const shaderTool={name:'vfx_shader',title:'Generate an animated GLSL material',
   description:'Compose a custom UV-space VFX shader from 1–8 procedural layers. Emit GLSL ES 3.00, a Three.js module and recipe. Optionally compile and draw in WebGL2.',
@@ -63,7 +64,7 @@ export function generateShader(args){
     {shape:'ring',width:.027,warp:.045},{shape:'rays',width:.24,count:28,speed:-2.5}
   ]}=args
   for(const layer of layers){
-    if(!types.includes(layer.shape)||!Object.hasOwn(equations,layer.blend??'add'))throw Error('Invalid procedural layer')
+    if(!shapes.has(layer.shape)||!Object.hasOwn(equations,layer.blend??'add'))throw Error('Invalid procedural layer')
   }
   const fragment=`#version 300 es
 precision highp float;

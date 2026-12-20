@@ -61,38 +61,28 @@ function buildLayers({purpose,block,peak,end,d,style}) {
   const ratio = peak/end
   const ring = (radius,intensity)=>({radius,stackCount:1,glyphDensity:12,spinSpeed:spin,intensity})
   if (purpose==='ground-marker') {
-    block('blk-runic-ring','warning',[0,b],.025,{...ring(1.95*r,1.28),glyphDensity:style==='heavy'?16:10},
-      {...steady(.075,.12),...pulse(peak/b,1.3)})
+    block('blk-runic-ring','warning',[0,b],{height:.025,params:{...ring(1.95*r,1.28),glyphDensity:style==='heavy'?16:10},envelope:{...steady(.075,.12),...pulse(peak/b,1.3)}})
   } else if (purpose==='healing') {
-    block('blk-aura-halo','renewal',[a,end],.02,{radius:.83*r,height:2.22*r,wispCount:16,
-      riseSpeed:style==='swift'?1.55:.96,intensity:.92},
-      {...steady(.21,.32),inStyle:'scale',intensityPreset:'pulse'})
-    block('blk-runic-ring','seal',[0,end],.025,{...ring(1.49*r,.85),stackCount:2,stackSpacing:.13},
-      {...steady(.09,.24),scalePreset:'custom',scaleKeys:[[0,1.14],[ratio,.72],[1,.97]]})
-    block('blk-light-pulse','soft-light',[0,end],0,{intensity:1.45*d.weight,distance:4.5,
-      peakAt:ratio,height:.9,flareSize:0,pulseHz:0},steady(.05,.18))
+    block('blk-aura-halo','renewal',[a,end],{height:.02,params:{radius:.83*r,height:2.22*r,wispCount:16,
+      riseSpeed:style==='swift'?1.55:.96,intensity:.92},envelope:{...steady(.21,.32),inStyle:'scale',intensityPreset:'pulse'}})
+    block('blk-runic-ring','seal',[0,end],{height:.025,params:{...ring(1.49*r,.85),stackCount:2,stackSpacing:.13},envelope:{...steady(.09,.24),scalePreset:'custom',scaleKeys:[[0,1.14],[ratio,.72],[1,.97]]}})
+    block('blk-light-pulse','soft-light',[0,end],{height:0,params:{intensity:1.45*d.weight,distance:4.5,
+      peakAt:ratio,height:.9,flareSize:0,pulseHz:0},envelope:steady(.05,.18)})
   } else if (purpose==='shield') {
-    block('blk-hex-barrier','ward',[a,end],.045,{shape:'dome',radius:1.78*r,stress:0,breach:false,
-      hexScale:style==='heavy'?6:8,intensity:1.08},
-      {...steady(.14,.14),scalePreset:'custom',scaleKeys:[[0,.18],[(peak-a)/(end-a),1],[1,1]]})
-    block('blk-runic-ring','perimeter',[0,end],.025,ring(1.95*r,.87),{...steady(.08,.2),inStyle:'scale'})
+    block('blk-hex-barrier','ward',[a,end],{height:.045,params:{shape:'dome',radius:1.78*r,stress:0,breach:false,
+      hexScale:style==='heavy'?6:8,intensity:1.08},envelope:{...steady(.14,.14),scalePreset:'custom',scaleKeys:[[0,.18],[(peak-a)/(end-a),1],[1,1]]}})
+    block('blk-runic-ring','perimeter',[0,end],{height:.025,params:ring(1.95*r,.87),envelope:{...steady(.08,.2),inStyle:'scale'}})
   } else if (purpose==='atmosphere') {
-    block('blk-volume-plume','mist',[0,end],.03,{radius:2.06*r,height:2.14*r,density:.63*d.weight,
-      rimGlow:.19,puffCount:16,speed:.44,turbulence:style==='spiral'?1.22:.52},
-      {...steady(.19,.28),...pulse(ratio,.94)})
-    block('blk-dust-shaft','motes',[0,end],.02,{radius:1.28*r,height:2.5,tilt:-12,moteCount:18,intensity:.33},
-      steady(.25,.36),-.52)
+    block('blk-volume-plume','mist',[0,end],{height:.03,params:{radius:2.06*r,height:2.14*r,density:.63*d.weight,
+      rimGlow:.19,puffCount:16,speed:.44,turbulence:style==='spiral'?1.22:.52},envelope:{...steady(.19,.28),...pulse(ratio,.94)}})
+    block('blk-dust-shaft','motes',[0,end],{height:.02,params:{radius:1.28*r,height:2.5,tilt:-12,moteCount:18,intensity:.33},envelope:steady(.25,.36),depth:-.52})
   } else {
     // Both native blast meshes have an intrinsic 1.2 m vertical offset.
     const flashSpan = Math.min(.25,(end-peak)*.64)
-    block('blk-impact-flash','ignition',[peak-.08*flashSpan,peak+.92*flashSpan],-.55,
-      {size:1.12*r,flashPower:1.34*d.weight,rays:7,lightIntensity:4.8*d.weight,sparkCount:28},steady(.015,.23))
-    block('blk-runic-ring','fuse',[0,peak],.018,ring(1.48*r,.95),
-      {...steady(.1,.09),scalePreset:'custom',scaleKeys:[[0,1],[.6,.89],[1,.21]]})
-    block('blk-shockwave-ring','pressure',[peak,peak+.63*(end-peak)],-1.08,
-      {maxRadius:3.08*r,tubeRadius:.087,tiltX:90,intensity:.91},steady(.01,.08))
-    block('blk-volume-plume','dust',[peak+.034*(end-peak),end],.03,
-      {radius:1.65*r,height:2.22*r,density:.92*d.weight,rimGlow:.43,puffCount:21,speed:1.1,turbulence:1.18},steady(.07,.22))
+    block('blk-impact-flash','ignition',[peak-.08*flashSpan,peak+.92*flashSpan],{height:-.55,params:{size:1.12*r,flashPower:1.34*d.weight,rays:7,lightIntensity:4.8*d.weight,sparkCount:28},envelope:steady(.015,.23)})
+    block('blk-runic-ring','fuse',[0,peak],{height:.018,params:ring(1.48*r,.95),envelope:{...steady(.1,.09),scalePreset:'custom',scaleKeys:[[0,1],[.6,.89],[1,.21]]}})
+    block('blk-shockwave-ring','pressure',[peak,peak+.63*(end-peak)],{height:-1.08,params:{maxRadius:3.08*r,tubeRadius:.087,tiltX:90,intensity:.91},envelope:steady(.01,.08)})
+    block('blk-volume-plume','dust',[peak+.034*(end-peak),end],{height:.03,params:{radius:1.65*r,height:2.22*r,density:.92*d.weight,rimGlow:.43,puffCount:21,speed:1.1,turbulence:1.18},envelope:steady(.07,.22)})
   }
 }
 
@@ -119,7 +109,7 @@ export function stationarySpell(doc,layer,args,style,d) {
     layer.at = [0,end]
     delete layer.motion
   }
-  function block(kind,name,at,y,params,envelope,z=0) {
+  function block(kind,name,at,{height:y,params,envelope,depth:z=0}) {
     const primary = !roles.length && !keep
     const l = createBlockLayer(kind,{name,usedNames:names,at,position:lift(centre,y),params,envelope,
       palette,seed:(seed+roles.length)>>>0,duration:doc.duration})
