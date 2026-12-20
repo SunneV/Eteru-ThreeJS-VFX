@@ -221,6 +221,16 @@ export function createCast(plan,group,colors){
   for(const b of plan.beats){
     if(b.i)b.from=plan.beats[b.i-1].stance.slice()
     const o=opponents[b.main]
+    // A wide group ward can enclose the starting point at short range.
+    // Step clear before release so the shot reaches the near face from outside.
+    if(!melee&&!special&&!sky&&moves[b.i][0].groupWard){
+      const {center,radius}=plan.groupWard
+      const near=center.x-radius-2
+      if(b.stance[0]>near){
+        b.stance[0]=near
+        b.yaw=yawTo(b.stance,o.enemy.home)
+      }
+    }
     poseEnemy(o,moves[b.i][0].contact,b)
     b.target=destination(o).toArray()
     if(c.type==='volley'||sky)b.target=offset(b.stance,b.yaw,.9).map((x,i)=>i===1?4.1:x)

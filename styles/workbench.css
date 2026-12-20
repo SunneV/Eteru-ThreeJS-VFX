@@ -47,7 +47,40 @@ body.noHud #panels{display:none}
 #hud .edits button{padding-inline:6px}
 #hud .actions .export{padding-inline:12px}
 #hud .cameraBar,#hud .statusBar{bottom:var(--dock-y);width:var(--side);font-size:.755rem}
-#hud .cameraBar{left:var(--edge)}
+#hud .cameraBar{left:var(--edge);overflow:visible}
+#hud .cameraBar .seedBar{
+  position:absolute;bottom:calc(100% + 7px);left:-1px;width:calc(100% + 2px);gap:5px;
+  padding:3px 4px 3px 10px;font-size:.78rem
+}
+#hud .seedBar label{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+#hud #quickSeed{min-width:0;width:100%;height:25px;padding:2px 6px;font:800 13px Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#hud .seedBar button{padding-inline:7px}
+#hud .seedBar .ico{width:16px;height:16px}
+body:is(.documentView,.creativeActive,.combatActive) #hud .seedBar{display:none}
+@media(max-width:710px){
+  #hud .cameraBar .seedBar{width:233px}
+  #hud .seedBar button span{display:none}
+}
+@media(max-width:1150px){
+  body.compactTime:not(.documentView,.creativeActive,.combatActive) #panels{margin-bottom:calc(var(--barH) + 2px)}
+}
+body:not(.compactTime,.documentView,.creativeActive,.combatActive) #panels{margin-bottom:var(--barH)}
+@media(min-width:481px) and (max-width:930px){
+  body.compactTime:not(.combatActive,.creativeActive,.sceneView) #hud :is(.cameraBar,.statusBar){
+    bottom:calc(var(--dock-y) + var(--timelineH) + var(--gap) + 40px)
+  }
+  body.compactTime:not(.documentView,.creativeActive,.combatActive) #panels{margin-bottom:calc(var(--barH) + 42px)}
+}
+@media(min-width:481px) and (max-width:1220px){
+  body.compactTime:not(.combatActive,.creativeActive) #hud #studioProBar{
+    overflow-x:auto;scrollbar-width:thin;justify-content:safe center
+  }
+  body.compactTime #hud #studioProBar button{flex:none}
+}
+@media(min-width:931px) and (max-width:1150px){
+  #hud .wsHome .wsLogo svg{display:none}
+  #hud .wsHome .wsLogo{aspect-ratio:1}
+}
 #viewSwitch{height:100%}
 #hud #viewSwitch .ico{width:15px;height:15px}
 #hud .statusBar{right:var(--edge);font-variant-numeric:tabular-nums}
@@ -373,7 +406,23 @@ body.noHud #panels{display:none}
   filter:drop-shadow(0 1px 3px #000) drop-shadow(0 1px 5px #0008)
 }
 #creatorMark strong{margin-right:3px}
-#creatorMark .releaseMark{font:750 .72rem/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent);margin-right:5px}
+.creatorLinks a.releaseMark{width:auto;text-decoration:none;white-space:nowrap;letter-spacing:.015em}
+#creatorMark .releaseMark{font:750 .72rem/1 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent);padding:0 6px;margin-right:10px}
+#dialog .homeProfiles{justify-content:center;gap:8px;margin:0 auto 20px}
+#dialog .homeProfiles a{width:46px;height:44px}
+#dialog .homeProfiles .socialIco{width:36px;height:36px}
+#dialog .homeProfiles strong{font-size:1.04rem}
+#dialog .homeProfiles a.releaseMark{width:auto;padding:0 8px;font-size:.94rem;font-weight:850;color:var(--accent)}
+#dialog.workspaces header{position:relative;justify-content:center}
+#dialog.workspaces header h2{flex:none;text-align:center;margin:0 auto}
+#dialog.workspaces header button{position:absolute;right:0;top:0}
+@media(max-width:480px){
+  #dialog .homeProfiles{gap:3px;margin-bottom:12px}
+  #dialog .homeProfiles a{width:37px}
+  #dialog .homeProfiles .socialIco{width:31px;height:31px}
+  #dialog .homeProfiles a.releaseMark{font-size:.77rem;padding:0 2px}
+  #dialog .homeProfiles strong{font-size:.86rem}
+}
 body.noHud #creatorMark{top:var(--top);bottom:auto}
 @media(min-width:931px) and (max-width:1180px) and (min-height:501px){
   body:not(.compactTime,.noHud) #creatorMark{bottom:calc(var(--toolsBottom) - var(--gap))}

@@ -72,6 +72,11 @@ const volumeFragment=depthSource+`
   varying vec3 local,ray;
   varying float cell;
   uniform float clock,grain;
+  #ifdef CUSTOM_FLAME
+    uniform vec3 flameCore;
+  #else
+    const vec3 flameCore=vec3(1.,.51,.13);
+  #endif
   // Bounded, advected gyroid noise in volume space.
   float eddy(vec3 p){
     p.y-=clock*5.;
@@ -121,18 +126,22 @@ const volumeFragment=depthSource+`
     vec3 emission=dye.rgb*(.72+min(tau,1.3));
     if(mode>1.5&&mode<2.5){
       emission=mix(.56*dye.rgb,dye.rgb*1.65,smoothstep(.06,.68,tau));
-      emission+=vec3(1.,.51,.13)*smoothstep(.41,1.39,tau)*1.48;
+      emission+=flameCore*smoothstep(.41,1.39,tau)*1.48;
     }
     if(mode>.5&&mode<1.5)emission=dye.rgb*(.25+1.25*light/max(optical,.001))*(1.-.33*min(1.,tau))+.038*light/float(STEPS);
     gl_FragColor=vec4(emission,opacity);
   }
 `
 
-export function volume(clock,grain,low){
+export function volume(clock,grain,low,core){
   const depth={value:null},projection={value:new T.Vector4()},enabled={value:0}
   const mat=fxMaterial({vertex:volumeVertex,fragment:volumeFragment,transparent:true,depthWrite:false,
     defines:{STEPS:low?6:12},uniforms:{clock,grain:{value:grain},uParticleDepth:depth,
       uParticleProjection:projection,uSoftDistance:enabled}})
+  if(core){
+    mat.defines.CUSTOM_FLAME=1
+    mat.uniforms.flameCore={value:new T.Color(core)}
+  }
   mat.onBeforeRender=(renderer,scene,camera)=>{
     enabled.value=sampleParticleDepth(renderer,camera,depth,projection)?1:0
   }

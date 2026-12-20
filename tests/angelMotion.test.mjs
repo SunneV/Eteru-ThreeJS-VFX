@@ -43,7 +43,7 @@ test('the 24 m combat planners retain the seeded event stream with distance-awar
     meteor:[1063490703,7.397220992760851]
   }
   for(const [type,[seed,duration]] of Object.entries(baseline)){
-    const plan=planCombat({type,seed:731})
+    const plan=planCombat({type,seed:731,distance:24})
     assert.equal(plan.events[0].seed,seed)
     assert.ok(plan.beats.every(b=>!b.angel))
     close(plan.duration,duration)

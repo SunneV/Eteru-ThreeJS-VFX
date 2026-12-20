@@ -102,16 +102,17 @@ function puff(f,t){
 }
 
 function loom(f,t){
+  const strands=f.variant?2+Math.floor(4*f.rand(37)):3
   const open=sin(PI*t),r=.42+open*1.13
   f.fog(0,1.7,0,r*.59,r*.59,r*.59,2,.68,3)
   f.gem(0,1.7,0,.39,r*.8,.39,1,.95,0,t*8,.16)
-  for(let j=0;j<3;j++){
+  for(let j=0;j<strands;j++){
     let px,py,pz
     for(let i=0;i<=72;i++){
-      const u=i/72,a=u*TAU+(j===1?-1:1)*t*5+TAU*j/3
+      const u=i/72,a=u*TAU+(j%2?-1:1)*t*5+TAU*j/strands
       const d=r*(1+.25*sin(3*a+5*t+j))
       const x=d*cos(a),y=1.7+1.23*sin(2*a+t*7+j)*open,z=d*sin(a)
-      const col=f.hue(u+t+j/3)
+      const col=f.hue(u+t+j/strands)
       if(i)f.line(px,py,pz,x,y,z,.022,col)
       if(i%3===0)f.fog(x,y,z,.24,.46,.24,col,.43,0,0,a,.4)
       if(i%6===0)f.gem(x,y+t**5,z,.06,.12,.06,2,1,a,0,t*7)

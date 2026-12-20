@@ -2,6 +2,13 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.12] - 2026-12-20 · Volume Atlas and seed variations
+
+- Explore 100 volumetric presets and 561 reusable minis in Volume Atlas. The catalog now has 4,925 presets.
+- Replay a variation using the seed above the camera controls. Share the link to restore the seed. In Carmine Florist, change the bouquet structure and mix petal, foliage and flame palettes independently.
+- Choose one to ten Crescent Furrows waves and aim at up to ten opponents. Combat starts at 15 m and supports 4–50 m. The reactive mist field covers 80 × 40 m.
+- Open the Eteru logo for the creator profiles and use the version link to visit the repository.
+
 ## [2026.12.11] - 2026-12-20 · Faster catalog search
 
 - Index adjacent letters exactly so short queries skip full-text scans. Longer queries still check the complete word. The Creative Studio and Combat additions from v2026.12.10 are included.

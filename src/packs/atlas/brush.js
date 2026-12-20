@@ -35,6 +35,7 @@ function batch(group,name,geometry,material,limit,order){
 
 export function brush(group,r,mask){
   const clock={value:0},low=r.quality==='eco'||r.lod>=2
+  const variant=r.variationProfile
   const random=Float32Array.from({length:4096},lcg(r.seed??1))
   const palette=[...r.colors,'#ffffff','#060414'].map(c=>c.isColor?c:new T.Color(c))
   const spectrum=Array.from({length:96},(_,i)=>new T.Color().setHSL(i/96,1,.54,T.SRGBColorSpace))
@@ -42,7 +43,7 @@ export function brush(group,r,mask){
   const transform=new T.Object3D(),point=new T.Vector3(),plane=new T.Quaternion()
   const batches=[]
   const solids=new Map()
-  const clouds=batch(group,'Medium',new T.BoxGeometry(2,2,2),volume(clock,random[0]*12,low),256,4)
+  const clouds=batch(group,'Medium',new T.BoxGeometry(2,2,2),volume(clock,random[0]*12,low,r.flameCore),256,4)
   batches.push(clouds)
   const lines=mask==null||/line|ring/.test(mask)?
     batch(group,'Filaments',new T.CylinderGeometry(1,1,2,low?6:10,1,true),surface(true),3000,6):null
@@ -100,12 +101,17 @@ export function brush(group,r,mask){
   }
   function fog(x,y,z,rx,ry,rz,color,alpha=1,mode=0,ax=0,ay=0,az=0){
     if(alpha<=0||abs(rx*ry*rz)<1e-10)return
+    if(variant){
+      rx*=variant.scatter;rz*=variant.scatter
+      if(mode!==3)ry*=.65+.35*variant.depth
+    }
     transform.rotation.set(ax,ay,az)
     clouds.buffers[2].setX(clouds.mesh.count,mode)
     write(clouds,x,y,z,rx,ry,rz,color,alpha)
   }
   function line(x,y,z,X,Y,Z,radius,color,alpha=1){
     if(alpha<=0||radius<=0)return
+    if(variant)radius*=variant.thickness
     direction.set(X-x,Y-y,Z-z)
     const length=direction.length()
     if(length<.00001)return
@@ -125,7 +131,7 @@ export function brush(group,r,mask){
     }
   }
   const density=T.MathUtils.clamp(r.density??1,.1,2)*(low?.56:1)
-  return {fog,gem,line,ring,wx:0,wz:0,rand:i=>random[i&4095],
+  return {fog,gem,line,ring,variant,wx:0,wz:0,rand:i=>random[i&4095],
     hue:u=>spectrum[Math.floor(96*(u-Math.floor(u)))%96],
     count:n=>max(1,Math.round(n*density)),
     begin(t,wx,wz,gain=1,phase=t,edge=.06){

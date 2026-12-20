@@ -45,7 +45,7 @@ function frame(s,t){
   if(paint==='crucible'&&!s.mini)return starCamera(s,t)
   const ground=['meadow','wake','bank','lens','dunes','venom'].includes(paint)||type==='ground-mark'||type==='seal'||type==='growth'
   const elevation=paint==='furrows'?.39:paint==='roses'?.58:ground?.65:type==='slash'||type==='trail'?.45:family==='flight'?.24:family==='impacts'?.36:.29
-  const yaw=(paint==='furrows'?-.75:.21)+(s.viewMode==='normal'?0:.26*Math.sin(t*5)*(s.travel??1))
+  const yaw=(paint==='furrows'?-.75:.21)+(s.viewMode==='normal'?0:.26*Math.sin(t*(paint==='roses'?2*Math.PI:5))*(s.travel??1))
   const y=paint==='festival'?2.17:paint==='breaker'||paint==='tremor'?1.02:paint==='roses'?1.57:paint==='furrows'?1.04:ground?.78:1.55
   const wide=['mountain','sword','slag','quills','rime','squall','march','cascade','nails','sovereign','fetters','festival','avalanche','breaker','tremor','wake','deflect'].includes(paint)
   const d=(paint==='roses'?6.45:paint==='furrows'?8.1:wide?9.25:type==='projectile'?6.2:family==='impacts'?7.75:family==='flight'?6.6:6.96)*Math.max(1,s.girth??1,s.stretch??1)

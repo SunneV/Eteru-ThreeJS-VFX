@@ -2,6 +2,7 @@ import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
 import {installSoftParticles} from './particleDepth.js'
 import {geometryStyle,isToon} from './look.js'
+import {variation,varyLayer} from './variation.js'
 import {effectTime} from './clock.js'
 import '../kinds.js'
 import {fallbackRuntime,runtimeOf,sharedLayers} from '../core/registry.js'
@@ -46,7 +47,7 @@ function createEmitter(config){
   }
   const cycle=config.duration||6
   const repeat=config.repeat??config.loop??true
-  const power={value:1}
+  const power={value:1},profile=variation(config)
   group.name=config.short
   const add=(kind,mod=false,i=0)=>{
     // Authored kinds render every look; classic kinds pick a detailed or a
@@ -61,6 +62,7 @@ function createEmitter(config){
       density:config.density*(mod?.82:1)*(natural?.72:toon?.76:1),
       turbulence:config.turbulence*(natural?.64:toon?1.26:1)}
     if(natural&&!d.render&&!d.detailed)r.style='natural'
+    varyLayer(node,r,profile)
     const upgrade=d.upgrade?.(r)
     ticks.push((upgrade||build)(node,r))
     // Surface reactions own their depth, secondary particles and time envelope.

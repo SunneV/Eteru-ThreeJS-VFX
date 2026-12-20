@@ -35,11 +35,12 @@ function loom(f,t){
 }
 
 function relay(f,t){
+  const n=f.variant?4+Math.floor(f.rand(54)*6):6
   channel(f,.09)
-  for(let i=0;i<6;i++){
-    const x=left+4.46*i/5,r=.16+.25*(.5+.5*cos(tau*(t*3-i*.43)))**4
+  for(let i=0;i<n;i++){
+    const x=left+4.46*i/(n-1),r=.16+.25*(.5+.5*cos(tau*(t*3-i*.43)))**4
     well(f,x,r,i%2+1)
-    const p=(t*2+i/6)%1
+    const p=(t*2+i/n)%1
     halo(f,left+p*4.46,height,0,.26+.36*sin(PI*p),'#57fcd8')
     f.fog(x,height,0,r*1.17,r*1.17,r*1.17,'#23edbe',.42,3)
   }

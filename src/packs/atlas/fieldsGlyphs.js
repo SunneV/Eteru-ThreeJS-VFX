@@ -57,7 +57,7 @@ export function matrix(f,t){
     f.line(d,y,-1.7,d,y,reach-1.7,.013,1)
   }
   for(let i=0;i<9;i++){
-    const step=t*3+i*.3,p=step%1,column=(i+Math.floor(step))%3
+    const step=t*3+i*.3+(f.variant?f.rand(71+i):0),p=step%1,column=(i+Math.floor(step))%3
     const x=(column-1+ease(p)*(column===2?-2:1))*1.13
     const z=(Math.floor(i/3)-1)*1.13,h=y+.42+.96*sin(PI*p)
     f.line(x,y,z,x,h,z,.008,2,.39)

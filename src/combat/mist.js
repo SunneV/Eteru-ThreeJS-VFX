@@ -7,12 +7,8 @@ import {mistVolume} from '../engine/mistVolume.js'
 import * as shader from './mistShaders.js'
 
 // Three ground layers plus five lighter layers up through the projectile path.
-const span=40,layers=8,spacing=.27,stretch=.02
-// Keep eight metres of runout beyond either end of the range. Ten metre
-// allocation steps align the centre texels at every supported quality.
-function arenaWidth(distance){
-  return Math.max(span,10*Math.ceil(((distance??0)+16)/10))
-}
+// The long axis follows combat X. All starting distances use the same grid.
+const span=40,width=80,layers=8,spacing=.27,stretch=.02
 // Quadratic spacing above the third sample, with a matching first
 // derivative at the transition. The volume shader uses its exact inverse.
 export const mistHeight=i=>(i+.5)*spacing+stretch*Math.max(0,i-2)**2
@@ -94,7 +90,7 @@ export function createMist(renderer,quality){
   const limit=Math.floor(renderer.capabilities.maxTextureSize/layers)
   const cells=Math.min(limit,quality==='eco'?144:quality==='ultra'?320:240)
   const targets=[]
-  let columns=cells
+  const columns=cells*width/span
   function target(){
     const rt=new T.WebGLRenderTarget(columns,cells*layers,{
       type:T.HalfFloatType,depthBuffer:false,stencilBuffer:false,
@@ -107,7 +103,7 @@ export function createMist(renderer,quality){
   let older=target(),newer=target()
   const boundaries=target(),heights=new Float32Array(layers)
   const u={heights:uniform(heights),boundaries:uniform(boundaries.texture),
-    span:uniform(span),width:uniform(span),layers:uniform(layers),cells:uniform(cells),dt:uniform(1/hz),clock:uniform(0),
+    span:uniform(span),width:uniform(width),layers:uniform(layers),cells:uniform(cells),dt:uniform(1/hz),clock:uniform(0),
     field:uniform(null),forces:uniform(forces.texture),unprojected:uniform(air.texture),strength:uniform(1),heightScale:uniform(1)}
   const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const triangle=new T.BufferGeometry()
@@ -129,12 +125,6 @@ export function createMist(renderer,quality){
     older:uniform(null),newer:uniform(null),phase:uniform(0),clock:uniform(0),mistLook:uniform(new T.Vector3(1,1,1))}
   const glow=new T.Color()
   const volume=mistVolume(renderer,quality,triangle,draw,glow,shader.shade)
-  function resize(width){
-    if(width===u.width.value)return
-    columns=Math.round(cells*width/span)
-    for(const rt of targets)rt.setSize(columns,cells*layers)
-    u.width.value=width
-  }
 
   function run(material,output,source){
     u.field.value=source?.texture??null
@@ -153,7 +143,6 @@ export function createMist(renderer,quality){
   // or checkpoint from the previous attack can participate in the new one.
   function bind(plan,cast,colors){
     invalidate()
-    resize(arenaWidth(plan.config.distance))
     palette=colors
     stride=hz*Math.max(1,Math.ceil(plan.duration/9))
     obstacles=mistObstacles(plan,cast)

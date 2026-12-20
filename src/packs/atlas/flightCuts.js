@@ -31,7 +31,7 @@ function sweep(f,t,glass,weapon){
   const len=.21+span*(head-tail)
   // Slope away from the floor on the far edge. The camera looks down
   // from +Z, so a positive tilt would flatten the arc in the hero view.
-  const pitch=glass?-.37:-.19,cy=cos(pitch),sy=sin(pitch)
+  const pitch=glass?-.37:!weapon&&f.variant?-.09-.46*f.rand(74):-.19,cy=cos(pitch),sy=sin(pitch)
   let px,py,pz
   for(let i=0;i<=64;i++){
     const u=i/64,b=end-len*u,r=2.06+(glass?.11*sin(b*14+t*7):0)

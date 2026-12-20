@@ -2,6 +2,7 @@ import {controlsOf} from '../core/registry.js'
 import {supportsAtmosphere} from '../shared/atmosphere.js'
 import {measures} from '../core/controls.js'
 import {section} from './inspector.js'
+import {variationInfo} from './variation.js'
 import {cadencePicker} from './camera.js'
 import {reactionChoices,reactions} from '../core/reactionSettings.js'
 
@@ -27,7 +28,8 @@ export function paramsContent(s,{range,optionsList,btn,icon,esc,segments,undoRed
     '<p class="hint">Orbit the effect to see the separation between light layers.</p>'):''
   const motion=staticField?'':section('motion','Motion and emission',
     range('rate')+(custom||own.steady?'':labeled('density',2)+labeled('turbulence',3))+cadencePicker(s,optionsList))
-  const roll=staticField?'':btn('seed',icon('dice')+'New variation','Change the seed and replay','action')+
-    '<div class="row between">'+undoRedo[0]+'<label class="small seedField">Seed <input class="inp" type="number" id="variationSeed" min="0" max="4294967295" step="1" value="'+esc(s.seed)+'"></label>'+undoRedo[1]+'</div>'
+  const roll=btn('seed',icon('dice')+'New variation','Change the seed and replay','action')+
+    '<div class="row between">'+undoRedo[0]+'<label class="small seedField">Seed <input class="inp" type="number" id="variationSeed" min="0" max="4294967295" step="1" value="'+esc(s.seed)+'"></label>'+undoRedo[1]+'</div>'+variationInfo(s)+
+    btn('variationLink','Copy variation link','Copy a link to this preset and seed','action')
   return reaction+pose+atmosphere+motion+roll
 }

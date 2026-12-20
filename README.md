@@ -19,6 +19,13 @@
   <a href="https://github.com/sponsors/SunneV"><img src="https://img.shields.io/badge/Sponsor-SunneV-DB4D84?style=flat&amp;logo=githubsponsors&amp;logoColor=FF82B4&amp;labelColor=202B38" alt="Sponsor SunneV on GitHub"></a>
 </p>
 
+<table align="center">
+  <tr>
+    <td align="center"><a href="https://www.youtube.com/@SunneV"><img src="docs/media/youtube.svg" width="26" height="26" align="absmiddle" alt="YouTube"> <strong>@SunneV</strong></a></td>
+    <td align="center"><a href="https://x.com/_SunneV_"><img src="docs/media/x.svg" width="26" height="26" align="absmiddle" alt="X"> <strong>@_SunneV_</strong></a></td>
+  </tr>
+</table>
+
 <p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/"><strong>Open studio</strong></a> ·
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
@@ -28,6 +35,12 @@
 </p>
 
 ## Effect highlights
+
+**Carmine Florist** · Open a bloom to replay its seed. Mix petals, leaves and flame in **Colors**.
+
+| [Carmine · Seed 15](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1) | [Ice · Seed 4868](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1) | [Amber · Seed 2025](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1) |
+| :---: | :---: | :---: |
+| [<img src="docs/media/florist-carmine.gif" width="280" alt="Two crimson roses above emerald leaves and golden trails">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1) | [<img src="docs/media/florist-ice.gif" width="280" alt="Three icy roses in blue flame, mist and rising crystals">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1) | [<img src="docs/media/florist-amber.gif" width="280" alt="Four amber roses unfolding over a ring of fire">](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1) |
 
 | [Angelic Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=angelic&power=ultimate&seed=733&wingPitch=32&impact=launch&force=154) | [Fireball vs. Hex Dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&variant=direct&camera=cinema&shell=hex&motion=dash&protector=1&fortitude=1&aim=focus&impact=push&force=140&skin=fire&seed=179&mist=true) | [Arrow through mist](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=bow&variant=direct&camera=side&motion=dash&power=normal&count=1&enemies=1&defenses=hit&force=120&skin=ice&seed=179&mist=true&mistDensity=130&mistHeight=130&mistGust=100&mistGlow=75) |
 | :---: | :---: | :---: |
@@ -45,21 +58,23 @@
 
 ## What's new
 
-**[Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 561 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Crescent Furrows**, **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
+**v2026.12.12 · [Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 561 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Crescent Furrows**, **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
 
-| Feature | v2026.12.9 | v2026.12.10 · v2026.12.11 | Change |
+Use **Seed** above the camera controls to replay and share a variation. [Carmine Florist](docs/VOLUME_ATLAS.md#carmine-florist) has independent petal, leaf and flame palettes. Combat supports ten opponents in an 80 × 40 m mist field, with a starting distance of 15 m.
+
+| Feature | v2026.12.11 | v2026.12.12 | Change |
 | :--- | ---: | ---: | ---: |
-| Playable presets | 4,812 | **4,825** | **+13** |
-| Library cards | 3,284 | **3,297** | **+13** |
-| Editable blocks | 41 | **46** | **+5** |
-| Attack variants | 33 | **34** | **+1** |
-| Fight plans | 11 | **12** | **+1** |
+| Playable presets | 4,825 | **4,925** | **+100** |
+| Library cards | 3,297 | **3,397** | **+100** |
+| Editable blocks | 46 | **46** | — |
+| Attack variants | 34 | **38** | **+4** |
+| Fight plans | 12 | **12** | — |
 | Surface reactions | 7 | **7** | — |
-
-**v2026.12.11** speeds up catalog searches as you type. The effect counts are unchanged from v2026.12.10.
 
 <details>
 <summary>Previous releases</summary>
+
+**v2026.12.11** speeds up catalog searches as you type. The effect counts are unchanged from v2026.12.10.
 
 **v2026.12.9** · Arrows and bolts push mist sideways at flight height, with a delayed wave below. Switching attacks reuses GPU resources and recent previews. [Browse attacks](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks)
 
@@ -107,7 +122,7 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 
 | Source | Contribution |
 | --- | --- |
-| [00GameDevs by @00vchannel](https://00gamedevs.com/en/) | Visual inspiration for 99 original Eteru interpretations in [Volume Atlas](docs/VOLUME_ATLAS.md) |
+| [00GameDevs](https://00gamedevs.com/en/) · [@00GameDevs on X](https://x.com/00GameDevs) | [Watercolor Rose](https://00gamedevs.com/en/effects/watercolor-rose/) inspired [Carmine Florist](#effect-highlights). The gallery inspired 99 studies in [Volume Atlas](docs/VOLUME_ATLAS.md). |
 | [Shio VFX Lab by NourMtir0722](https://github.com/NourMtir0722/shio-vfx-lab/tree/6d145119fc4d87a97f531a712bac0d7eebbe893f) | Inspiration for nine [Arcane Forms](docs/STUDIO.md#arcane-forms) |
 | [TsubuNova by HarukiExplorer](https://github.com/HarukiExplorer/tsubunova) | Inspiration for six prismatic blocks |
 | [Nightglass Kestrel by Kevin Ngo](https://github.com/kevintngo/nightglass-kestrel/tree/ef3206a4ddedcd1707c52556d246a53dffc05e6f) | Pose curves and weapon motion reference |

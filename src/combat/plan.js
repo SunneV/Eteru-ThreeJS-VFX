@@ -43,7 +43,7 @@ export const colorNames=['Shadow','Body','Edge','Core','Debris','Impact']
 export const maxShots=24
 export const maxOpponents=10
 export const maxFurrows=maxOpponents
-export const arenaRange={min:20,max:50,default:24}
+export const arenaRange={min:4,max:50,default:15}
 const choose=(map,key,def)=>typeof key==='string'&&Object.hasOwn(map,key)?key:def
 const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max,Math.round(+v))):d
 export const isBlade=type=>type==='wave'||type==='slash'
@@ -197,6 +197,12 @@ export function planCombat(input={},player=null){
       continue
     }
     const center=melee?victim.home:[-c.distance/2+.24+rand()*1.05,0,lane*(.9+rand()*1.7)]
+    // At close range keep room for the launch socket and a raised guard.
+    // Preserve the lateral step but shorten the advance toward the front rank.
+    if(!melee&&!player&&c.distance<10){
+      const front=Math.min(...enemies.map(o=>o.home[0]))
+      center[0]=Math.min(center[0],front-3.1)
+    }
     if(player&&!melee){
       const advance=({step:.2,dash:1.75,blink:2.1,teleport:2.65})[c.motion]
       const space=Math.max(0,Math.hypot(victim.home[0]-from[0],victim.home[2]-from[2])-3.5)

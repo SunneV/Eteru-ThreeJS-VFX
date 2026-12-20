@@ -13,6 +13,21 @@ The [00GameDevs gallery by @00vchannel](https://00gamedevs.com/en/) listed 99 ef
 
 Try **Hoarfrost Pike** for an assembled projectile with a separate shatter and frost front. The older **Ice Lance** carries a simple trail. **Rime March** sequences the collapse of each spire through fog, while **Ice Ridge** follows a running ground fracture. **Storm Tether** keeps both endpoints connected, while **Chain Lightning** jumps between targets.
 
+## Carmine Florist
+
+[Watercolor Rose](https://00gamedevs.com/en/effects/watercolor-rose/) by [@00GameDevs](https://x.com/00GameDevs) inspired the layered brushwork. The stem sockets, petal surfaces and flame volumes are built procedurally.
+
+| Take | Roses | Petals on flowers | Leaves |
+| --- | ---: | ---: | ---: |
+| [Carmine · Seed 15](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1) | 2 | 51 | 17 |
+| [Ice · Seed 4868](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1) | 3 | 75 | 27 |
+| [Amber · Seed 2025](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1) | 4 | 94 | 33 |
+| [Violet · Seed 98](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=98&theme=violet&view=cinema&repeat=1) | 5 | 101 | 38 |
+
+Four satellite counts, twelve central petal counts and eight central leaf counts give **384 combinations** before varying placement, tilt, branch size, opening time and loose petals. The published seed retains its original three-flower arrangement. The renderer uses the same sockets at every quality level.
+
+Use **Colors** to apply a whole palette, then adjust petals, leaves or aura independently. Ice adds rising crystal shards, low mist and a cold flame core. Try [crimson petals, amber foliage and ice](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=98&leaves=amber&aura=ice&flame=ice&view=cinema&repeat=1). Changing colors preserves the seed.
+
 ## Motion and interaction
 
 **Study and physics** in the preset editor and **Motion** in Creative expose gravity, a shape morph, signed point force and local XYZ. Gravity softens at the floor. A positive point force pushes material away and a negative one attracts it. The controls deform stroke endpoints and the axes of density volumes. Changing the speed within a phase keeps the authored contact time. Light, fire and vapour have separate release curves.

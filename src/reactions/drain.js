@@ -55,8 +55,8 @@ function pulse(group,color,compact){
 
 // Fixed arc samples keep the packet's phase identical at every quality.
 // The secondary filaments wind around the same centreline.
-function conduit(group,color,compact,solo){
-  const paths=compact?1:3,steps=compact?24:72
+function conduit(group,color,compact,solo,profile){
+  const paths=compact?1:profile?2+Math.round(3*(profile.density-.62)):3,steps=compact?24:72
   const positions=new T.BufferAttribute(new Float32Array(paths*(steps+1)*6),3).setUsage(T.DynamicDrawUsage)
   const uv=new T.BufferAttribute(new Float32Array(paths*(steps+1)*4),2)
   const geo=new T.BufferGeometry(),indices=[]
@@ -95,7 +95,7 @@ function conduit(group,color,compact,solo){
   group.add(ribbon)
   const samples=Array.from({length:73},vec),distances=new Float32Array(73)
   const side=vec(),rise=vec(),direction=vec(),mid=vec(),point=vec(),width=vec()
-  const object=new T.Object3D(),rand=lcg(2291)
+  const object=new T.Object3D(),rand=lcg(profile?.seed??2291)
   const wisps=Array.from({length:compact?0:solo?54:15},()=>[rand(),rand()*tau,rand()])
   const sparks=compact?null:new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({
     color:0xffffff,transparent:true,depthWrite:false,blending:T.AdditiveBlending
@@ -123,14 +123,14 @@ function conduit(group,color,compact,solo){
       const u=i/72,w=Math.sin(u*Math.PI)
       const at=samples[i].lerpVectors(start,end,u)
       at.addScaledVector(rise,w*(offset+.18*Math.sin(t*2.-u*tau)))
-      at.addScaledVector(side,w*.42*Math.sin(t*2.+u*tau))
+      at.addScaledVector(side,w*.42*(profile?.depth??1)*Math.sin(t*2.+u*tau+(profile?.spin??0)))
       if(i)distances[i]=distances[i-1]+at.distanceTo(samples[i-1])
     }
     for(let j=0;j<=steps;j++){
       const u=j/steps,w=Math.sin(Math.PI*u),a=u*11.-t*2.7
       sample(u,mid)
       for(let k=0;k<paths;k++){
-        const angle=a+Math.PI*k
+        const angle=profile?a*profile.turbulence+tau*k/Math.max(1,paths-1):a+Math.PI*k
         point.copy(mid)
         if(k)point.addScaledVector(side,w*.42*Math.cos(angle)).addScaledVector(rise,w*.38*Math.sin(angle))
         const focus=Math.exp(-((u-progress)**2)*210)
@@ -232,7 +232,8 @@ export function drainSolo(group,r){
   const compact=r.lod>=2,water=new T.Color(r.colors[1]),ice=new T.Color(r.colors[2])
   const left=vessel(group,water,compact),right=vessel(group,ice,compact)
   const giver=pulse(group,ice,compact),receiver=pulse(group,water,compact)
-  const flow=conduit(group,ice,compact,true)
+  const variant=r.variationProfile
+  const flow=conduit(group,ice,compact,true,variant&&{...variant,seed:r.seed})
   const a=vec(),b=vec()
   return t=>{
     const p=(t/r.duration)%1,angle=p*tau
@@ -246,6 +247,6 @@ export function drainSolo(group,r){
     left(b,.13+.78*arrive,-angle)
     giver(a,1.84,.5+1.24*(1-send),1-send)
     receiver(b,1.96,.28+1.71*arrive,arrive)
-    flow(t,a,b,u,.53+.46*send,1.1)
+    flow(t,a,b,u,.53+.46*send,1.1*(variant?.density??1))
   }
 }

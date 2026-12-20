@@ -2,12 +2,13 @@ import {tau,sat,ease,seal,sparks} from './fieldsMotifs.js'
 const {cos,sin,PI,max,min,abs}=Math
 
 export function vault(f,t){
+  const rows=f.variant?5+Math.floor(6*f.rand(17)):7
   const h=.19+1.84*ease(t*3.1)
   seal(f,t,2.1)
   f.fog(0,.01,0,1.9,h,1.9,1,.54,3)
-  for(let j=0;j<7;j++){
-    const a=1.48*j/7,y=.08+h*sin(a),r=1.88*cos(a)
-    const n=28-j*3
+  for(let j=0;j<rows;j++){
+    const a=1.48*j/rows,y=.08+h*sin(a),r=1.88*cos(a)
+    const n=28-Math.floor(j*21/rows)
     for(let i=0;i<n;i++){
       const b=tau*i/n+t*(j%2?1:-1)*.52
       const w=r*2.7/n,c=cos(b),s=sin(b)

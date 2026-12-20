@@ -32,7 +32,7 @@ export function paletteMarkup(colors,labels=['Shadow','Midtone','Highlight'],mod
 export function bindPalette(host,{read,preview,commit}){
   let pointer=-1,mode='analog',start=null
   function apply(colors,hue=hueOf(colors[1])){
-    const panel=host.querySelector('.paletteKit')
+    const panel=host.querySelector('.paletteDisk')?.closest('.paletteKit')
     if(!panel)return
     start??=read()
     preview(colors)
@@ -40,6 +40,7 @@ export function bindPalette(host,{read,preview,commit}){
     panel.querySelector('[data-hue]').value=hue
     panel.querySelector('output').textContent=hue+'°'
     panel.querySelector('.gradientLine').style.background='linear-gradient(to right,'+colors.join(',')+')'
+    host.querySelectorAll('[data-rose="colors"]').forEach((el,i)=>{el.value=colors[i]})
     panel.querySelectorAll('[data-channel]').forEach((el,i)=>{if(el.value!==colors[i])el.value=colors[i]})
   }
   function end(){

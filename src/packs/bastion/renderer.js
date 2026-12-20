@@ -68,6 +68,7 @@ export function bastion(group,r){
   const wrap=[0,3,4,5,13,16,17,19,25,27,29,31,33,34,35,36].includes(form)
   const u=value=>({value}),uniforms={build:u(1),fracture:u(0),clock:u(0),cycle:u(0),crack:u(0),shine:u(0),hit:u(-1),force:u(r.force??1),seed:u(((r.seed??r.id??0)%999)*.313),
     flow:u(new T.Vector2()),target:u(new T.Vector2((r.impactX??0)*2,(r.impactY??0)*2)),a:u(new T.Color(r.colors[0])),b:u(new T.Color(r.colors[1])),c:u(new T.Color(r.colors[2]))}
+  if(r.variationProfile)uniforms.cellPattern=u(new T.Vector2(r.variationProfile.density,r.variationProfile.spin))
   const surface=shell(form,r.lod)
   const {p:site,n:axis}=impactSite(surface,r)
   uniforms.site=u(site);uniforms.surfaceNormal=u(axis);uniforms.reach=u(r.shockRadius??1)
@@ -91,6 +92,7 @@ export function bastion(group,r){
       gl_Position=projectionMatrix*mv;
     }`,`
     varying vec3 viewer;
+    ${r.variationProfile?'uniform vec2 cellPattern;':''}
     float glow(float d,float width){return width/(abs(d)+width);}
     void main(){
       vec2 p=P.xy-vec2(0.,2.73);
@@ -104,6 +106,7 @@ export function bastion(group,r){
       float rim=exp(-abs(reflected.x-.79)*19.);
       float radius=length(p)+.0001,theta=atan(p.y,p.x+.00001);
       vec2 field=vec2(P.x+P.z*.577,P.y-P.z*.352)*2.65;
+      ${r.variationProfile?'field=rot(cellPattern.y)*field*cellPattern.x;':''}
       vec2 scale=vec2(1.,1.732);
       vec2 g=mod(field,scale)-scale*.5,h=mod(field+scale*.5,scale)-scale*.5;
       vec2 q=dot(g,g)<dot(h,h)?g:h;

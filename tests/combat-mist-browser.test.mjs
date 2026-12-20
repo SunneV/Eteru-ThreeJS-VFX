@@ -99,7 +99,9 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
   for(const arena of ranges){
     assert.equal(arena.err,0)
     assert.equal(arena.masks,11,'caster and ten opponents carve the ground')
-    assert.ok(arena.width>=arena.distance+16)
+    assert.equal(arena.width,80)
+    assert.equal(arena.span,40)
+    assert.ok(Math.min(...arena.outer)>.025,'both ends of the long axis retain mist')
     assert.equal(arena.cellsPerMetre,6)
     assert.ok(Math.min(...arena.density)>.025,'fog must reach the four outer lanes')
   }
@@ -140,7 +142,8 @@ async function sampleFlow(){
     const after=sample(x,z+1.24)
     return {before,after,outer}
   }))
-  const flight=[100,40].map(mistHeight=>run({type:'crossbow',variant:'direct',mistHeight},(fx,e)=>{
+  // Isolate the shaft from the release gust. At 4 m both occupy the midpoint.
+  const flight=[100,40].map(mistHeight=>run({type:'crossbow',variant:'direct',distance:24,mistHeight},(fx,e)=>{
     e.origin.y=e.end.y=1.665
     const time=Math.floor(30*(e.launch+e.contact)*.5)/30
     const p=missilePoint(e,'crossbow',time-.01,new T.Vector3())
@@ -150,7 +153,7 @@ async function sampleFlow(){
     fx.update(time+2/30)
     return {at,after:heat()}
   }))
-  const [wake,still]=[100,0].map(mistGust=>run({type:'bow',variant:'direct',mistGlow:0,mistGust},(fx,e)=>{
+  const [wake,still]=[100,0].map(mistGust=>run({type:'bow',variant:'direct',distance:24,mistGlow:0,mistGust},(fx,e)=>{
     const time=Math.floor(60*(e.launch+e.contact)*.5)/60
     const p=missilePoint(e,'bow',time-1/120,new T.Vector3())
     const side=e.side.clone().setY(0).normalize()
@@ -168,30 +171,32 @@ async function sampleFlow(){
   const difference=key=>Object.fromEntries(Object.entries(wake[key]).map(([k,v])=>[k,v-still[key][k]]))
   const bow={at:difference('at'),after:difference('after')}
   const {furrowPoint}=await import('./src/combat/furrows.js')
-  const banks=[100,0].map(mistGust=>run({type:'wave',variant:'furrows',shots:3,enemies:3,
-    mistGust,mistGlow:0,defenses:['hit','hit','hit']},(fx,e)=>{
-    const time=Math.floor(60*(e.launch+.67*e.flight))/60
-    fx.update(time)
-    const points=fx.plan.events.map(w=>furrowPoint(w,time-.022,.105,new T.Vector3()))
-    return points.map((p,i)=>{
-      const event=fx.plan.events[i]
-      const a=furrowPoint(event,time-.07,.105,new T.Vector3())
-      const lateral=p.clone().sub(a).cross(new T.Vector3(0,1,0)).normalize()
-      const speed=d=>{
-        const [x,z]=sample(p.x+d*lateral.x,p.z+d*lateral.z)
-        return (x*lateral.x+z*lateral.z)*Math.sign(d)
-      }
-      const mid=p.clone().lerp(points[i===2?1:i+1],.5)
-      return {left:speed(-.33),right:speed(.33),clear:-sample(p.x,p.z)[2],gap:-sample(mid.x,mid.z)[2]}
-    })
-  },'auto'))
-  const furrows=banks[0].map((row,i)=>Object.fromEntries(Object.keys(row).map(k=>[k,row[k]-banks[1][i][k]])))
+  const furrows=[4,24].flatMap(distance=>{
+    const banks=[100,0].map(mistGust=>run({type:'wave',variant:'furrows',shots:3,enemies:3,distance,
+      mistGust,mistGlow:0,defenses:['hit','hit','hit']},(fx,e)=>{
+      const time=Math.floor(60*(e.launch+.67*e.flight))/60
+      fx.update(time)
+      const points=fx.plan.events.map(w=>furrowPoint(w,time-.022,.105,new T.Vector3()))
+      return points.map((p,i)=>{
+        const event=fx.plan.events[i]
+        const a=furrowPoint(event,time-.07,.105,new T.Vector3())
+        const lateral=p.clone().sub(a).cross(new T.Vector3(0,1,0)).normalize()
+        const speed=d=>{
+          const [x,z]=sample(p.x+d*lateral.x,p.z+d*lateral.z)
+          return (x*lateral.x+z*lateral.z)*Math.sign(d)
+        }
+        const mid=p.clone().lerp(points[i===2?1:i+1],.5)
+        return {left:speed(-.33),right:speed(.33),clear:-sample(p.x,p.z)[2],gap:-sample(mid.x,mid.z)[2]}
+      })
+    },'auto'))
+    return banks[0].map((row,i)=>Object.fromEntries(Object.keys(row).map(k=>[k,row[k]-banks[1][i][k]])))
+  })
   const err=renderer.getContext().getError()
   renderer.dispose()
   return {domes,flight,bow,furrows,err}
 }
 
-// Exercise the real GPU passes across a warm change of arena size. Include
+// Exercise the real GPU passes across a warm change of starting distance. Include
 // the density and depth composite but leave the editor and actor draw out.
 async function sampleArenas(){
   const T=await import('three')
@@ -208,14 +213,14 @@ async function sampleArenas(){
   renderer.setRenderTarget(frame)
   renderer.clear()
   renderer.setRenderTarget(null)
-  let air,banks,width,fx
+  let air,banks,width,span,fx
   const render=renderer.render.bind(renderer)
   renderer.render=(mesh,camera)=>{
     render(mesh,camera)
     const u=mesh.material.uniforms
     if(u?.older&&u.columns){
       banks=renderer.getRenderTarget()
-      width=u.width.value
+      width=u.width.value;span=u.span.value
     }else if(u?.unprojected&&mesh.material.fragmentShader.includes('uniform sampler2D unprojected')){
       air=renderer.getRenderTarget()
     }
@@ -231,7 +236,7 @@ async function sampleArenas(){
   }
   const ranges=[]
   try{
-    for(const distance of [20,50,24]){
+    for(const distance of [4,15,20,50,24]){
       const previous=fx
       fx=createCombat({type:'wave',variant:'furrows',distance,enemies:10,shots:10,
         count:1,seed:179,defenses:Array(10).fill('hit'),mist:true})
@@ -253,6 +258,7 @@ async function sampleArenas(){
       for(const x of [-distance/2,distance/2])for(const z of [-8,8]){
         density.push(mass(banks,x,z,32,width,40))
       }
+      const outer=[-34,34].map(x=>mass(banks,x,0,24,width,span))
       const first=Math.ceil(fx.plan.events[0].launch*60)
       for(let i=0;i<5;i++)draw((first+i)/60)
       const samples=[],queries=[]
@@ -281,7 +287,7 @@ async function sampleArenas(){
         }
       }
       samples.sort((a,b)=>a-b)
-      ranges.push({distance,width,masks,density,cellsPerMetre:air.width/width,err:gl.getError(),
+      ranges.push({distance,width,span,outer,masks,density,cellsPerMetre:air.width/width,err:gl.getError(),
         timing:timer?'GPU ms':'synchronized frame ms',samples:samples.length,
         p50:samples[Math.floor(samples.length*.5)],p95:samples[Math.floor(samples.length*.95)]})
     }

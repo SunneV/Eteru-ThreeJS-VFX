@@ -1,3 +1,5 @@
+export const isPalette=p=>Array.isArray(p)&&p.length===3&&p.every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c))
+
 // Perceptual lightness ramp, with binary search to stay inside the sRGB gamut.
 export function swatch(L,C,h){
   const rad=h*Math.PI/180

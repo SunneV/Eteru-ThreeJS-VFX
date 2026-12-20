@@ -8,9 +8,9 @@ import {createCombat} from '../src/combat/runtime.js'
 import {furrowPoint} from '../src/combat/furrows.js'
 import {combatPage} from '../src/ui/combatStudio.js'
 
-test('all attacks keep ten separate opponents and a 20–50 m formation distance in links and Studio',()=>{
+test('all attacks keep ten separate opponents and a 4–50 m formation distance in links and Studio',()=>{
   for(const [type,school] of Object.entries(variants))for(const variant of Object.keys(school)){
-    for(const distance of [20,24,50]){
+    for(const distance of [4,15,20,24,50]){
       const config=combatConfig({type,variant,distance,enemies:10,behavior:'random',protector:10,focus:9,aim:'focus'})
       assert.deepEqual(readCombat(new URLSearchParams(combatLink(config))),config)
       const p=planCombat(config)
@@ -25,7 +25,9 @@ test('all attacks keep ten separate opponents and a 20–50 m formation distance
     }
   }
   assert.equal(combatConfig({distance:80}).distance,50)
-  assert.equal(combatConfig({distance:2}).distance,20)
+  assert.equal(combatConfig().distance,15)
+  assert.equal(readCombat(new URLSearchParams('combat=wave&variant=furrows')).distance,15)
+  assert.equal(combatConfig({distance:2}).distance,4)
   assert.ok(planCombat({type:'bow',distance:50}).events[0].flight>planCombat({type:'bow',distance:20}).events[0].flight)
 })
 

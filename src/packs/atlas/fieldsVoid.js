@@ -9,7 +9,7 @@ function core(f,y,r,c){
 
 // Streams bend above the far side of the sphere, then cross the foreground.
 function disk(f,t,y,r,spectral){
-  const tilt=spectral ? .57 : .06
+  const tilt=spectral ? .57 : f.variant ? .85*f.rand(49)-.42 : .06
   for(let i=0;i<13;i++){
     let x=0,h=0,z=0
     for(let j=0;j<=81;j++){
@@ -26,7 +26,7 @@ function disk(f,t,y,r,spectral){
 }
 
 export function lens(f,t){
-  const r=.68+.04*sin(t*12)
+  const r=(f.variant ? .51+.32*f.rand(12) : .68)+.04*sin(t*12)
   core(f,1.55,r,2)
   disk(f,t,1.55,r,false)
   f.fog(0,1.55,0,2.52,.15,1.97,1,.25)

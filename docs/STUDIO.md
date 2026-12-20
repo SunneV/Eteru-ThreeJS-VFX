@@ -111,6 +111,14 @@ Open [Conductor chain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4792&view=
 
 </details>
 
+## Replay a variation
+
+Enter a **Seed** above **Normal / Cinematic**, or use the dice to roll and replay. The link button copies the preset ID, seed, camera mode, repeat flag, environment and look. **Tune** also shows the seed and undo history. Use a project file for the full set of edits.
+
+The seed accepts all 4,294,967,296 unsigned 32-bit values. Some choices may look similar. Set the seed to the preset ID to recover its original composition. A new seed can change particle counts, turbulence, width, depth and the arrangement of a volume. Targeted attacks preserve contact anchors. See [Carmine Florist](VOLUME_ATLAS.md#carmine-florist) for a side-by-side example.
+
+Select the Eteru logo for the workspace chooser and creator links. The version opens the project repository.
+
 <details>
 <summary>Open a preset with URL parameters</summary>
 
@@ -127,6 +135,9 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 | `creative=4736` | Open a preset as editable parts on the studio grid. |
 | `tracks=impact` | Start a review at its key frame with the timeline open. |
 | `seed` | Whole number from `0` to `4294967295` for repeatable variations. |
+| `theme` | Carmine Florist palette and flame preset. Use `carmine`, `ice`, `amber` or `violet`. |
+| `petals`, `leaves`, `aura` | Override individual rose materials with a theme name or three comma-separated RGB hex codes without #. |
+| `flame` | `fire` or `ice` for rose flame motion. |
 | `view` | `cinema`, `normal` |
 | `scene` | `day`, `dusk`, `night`, `slate`, `studio`, `none` |
 | `style` | `cinematic`, `natural`, `stylized`, `ink`, `cartoon`, `toon` |

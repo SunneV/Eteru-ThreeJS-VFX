@@ -7,6 +7,7 @@ import {studies as impacts} from './impactsData.js'
 import {labels} from './mini.js'
 import {windows} from './windows.js'
 import {anatomy} from './parts.js'
+import {themes,bouquetStats} from './bouquet.js'
 
 const tones={
   fire:'Fire 80152a ff5616 fff0a3',ice:'Ice 22437c 59ceff ebfaff',
@@ -17,10 +18,12 @@ const tones={
   arcane:'Arcane 391181 a364ff fce1ff',solar:'Light a54711 ffa21e fffbc9',
   blood:'Blood 6d030e f72720 ffb253',ink:'Shadow 130f1e 545367 fffefe',
   rainbow:'Cosmos 5612ae f63898 fff7bd',ash:'Air 342e42 837e95 ddd9eb',
-  rose:'Nature 780c37 f22554 ffbaa1'
+  rose:'Nature '+themes.carmine.colors.map(c=>c.slice(1)).join(' ')
 }
 export const atlas=Object.entries({flight,fields,air,impacts})
   .flatMap(([family,list])=>list.map(s=>({...s,family}))).sort((a,b)=>a.id-b.id)
+
+const isBouquet=s=>!s.mini&&atlas[s.variant]?.paint==='roses'
 
 // Shared by the preset inspector, editable layers and document schema.
 const dynamics={
@@ -47,7 +50,7 @@ export function atlasCatalog(){
     return {
       id,cat:'volume-atlas',kind:'atlas',variant,short:title,name:note,
       inspiration:'Volume Atlas',element,scaleTag:family==='impacts'?'epic':'medium',
-      colors:colors.map(c=>'#'+c),size:1,energy:1,mods:[],loop:false,phases,
+      colors:colors.map(c=>'#'+c),...(paint==='roses'?structuredClone(themes.carmine):{}),size:1,energy:1,mods:[],loop:false,phases,
       duration:paint==='crucible'?21:paint==='deflect'?5:paint==='roses'?8:type==='feedback'?1.25:family==='impacts'?3.6:family==='flight'?2.65:4,
       contacts:hit?[{at:hit,type:'impact',point,power:.7,span:.18,x:0,y:0}]:[],
       keywords:[family,type,parts,source?'00gamedevs 00vchannel '+source:'eteru original'].join(' ')
@@ -60,11 +63,16 @@ export default definePack({key:'atlas',label:'Volume Atlas',catalog:atlasCatalog
   kinds:[defineKind({kind:'atlas',
     defaults:Object.fromEntries(motionKeys.map(key=>[key,motionParams[key].default])),
     params:{...motionParams,variant:{type:'integer',minimum:0,maximum:atlas.length-1,default:0,description:'Volume Atlas study index.'},
+      leafPalette:{type:'array',minItems:3,maxItems:3,items:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},description:'Foliage shadow, body and veins.'},
+      auraPalette:{type:'array',minItems:3,maxItems:3,items:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},description:'Spark, flame and filament colors.'},
+      roseIce:{type:'boolean',description:'Chill the flame and grow ice crystals in the mist.'},
       mini:{type:'string',enum:Object.keys(labels),description:'Isolate one animated material or geometry channel.'},
       miniFrom:{type:'number',minimum:0,maximum:1,description:'First source phase.'},
       miniTo:{type:'number',minimum:0,maximum:1,description:'Last source phase.'},
       contacts:{type:'array',description:'Contact markers in normalized time.'}},
-    controls:{measure:'spell',title:'Study and physics',keys:motionKeys,dynamics,physicsHint,clip:[
+    controls:{measure:'spell',customVariation:isBouquet,
+      bouquet:s=>isBouquet(s)?{themes,stats:bouquetStats(s.seed)}:null,
+      title:'Study and physics',keys:motionKeys,dynamics,physicsHint,clip:[
       select('studyClipID','Study',(s,ui)=>Object.fromEntries(ui.records.filter(e=>e.kind===s.kind).map(e=>[e.id,e.short])),s=>s.id),
       hint(s=>s.name),range('atlasGravity'),range('atlasMorph'),range('atlasForce'),hint(physicsHint),
       range('atlasX'),range('atlasY'),range('atlasZ')

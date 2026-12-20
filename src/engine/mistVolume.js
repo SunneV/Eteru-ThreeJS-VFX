@@ -8,8 +8,7 @@ export function mistVolume(renderer,quality,triangle,grid,glow,shade){
   const u=value=>({value})
   const limit=Math.floor(renderer.capabilities.maxTextureSize/grid.layers.value)
   const resolution=Math.min(limit,grid.cells.value*1.5)
-  // Scene mist remains square. Combat can change range between attacks
-  // while keeping the same density per metre and all eight vertical slices.
+  // The scene grid is square. Combat spans twice as many cells along X.
   const width=grid.width??grid.span,columns=u(resolution)
   const banks=new T.WebGLRenderTarget(resolution,resolution*grid.layers.value,{type:T.HalfFloatType,depthBuffer:false})
   const grain=new T.WebGLRenderTarget(256,256,{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,depthBuffer:false})

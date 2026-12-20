@@ -4,6 +4,7 @@ import {areKindsLoaded,ensureKinds,ensurePack,allKinds,controlsOf} from '../core
 import {delivery} from './delivery.js'
 import {exportMenu} from './exportMenu.js'
 import {paramsContent} from './controls.js'
+import {readVariation,restorePalettes,roseEditor,roseSelection,syncVariation,variationLink} from './variation.js'
 import {reactions,readReactions} from '../core/reactionSettings.js'
 import {responseExample} from '../combat/responseExamples.js'
 import {createRail} from './rail.js'
@@ -103,7 +104,7 @@ function parseState(data){
   for(const [key,allowed] of [['style',modes],['mood',skies],['quality',qualityLabels]])if(Object.hasOwn(allowed,data[key]))s[key]=data[key]
   for(const key of ['platform','main'])if(typeof data[key]==='boolean')s[key]=data[key]
   if(Number.isSafeInteger(data.seed))s.seed=data.seed>>>0
-  if(Array.isArray(data.colors)&&data.colors.length===3&&data.colors.every(x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x)))s.colors=data.colors
+  restorePalettes(s,data)
   if(Array.isArray(data.mods))s.mods=Array.from(new Set(data.mods.filter(m=>typeof m==='string'&&Object.hasOwn(extra,m)&&m!==s.kind))).slice(0,6)
   if(!s.mods.length)s.main=true
   if(typeof data.repeat==='boolean')s.repeat=data.repeat
@@ -152,11 +153,11 @@ if(requestedId){
   const params=new URLSearchParams(location.search),mode=params.get('mode')
   if(state.surfaceResponse)Object.assign(state,readReactions(Object.fromEntries(params),reactions[state.surfaceResponse].defaults))
   if(['auto','0','1','2','3'].includes(params.get('lod')))state.lod=params.get('lod')
-  const seed=params.get('seed')
-  if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)state.seed=Number(seed)
+  readVariation(state,params)
   if(controlsOf(state).shieldModes?.includes(mode)){
     state.shieldMode=mode;state.loop=state.repeat=!['break','raise'].includes(mode)
   }
+  if(params.get('repeat')==='0')state.repeat=false
   if(params.get('repeat')==='1'||reviewing)state.repeat=true
   if(Object.hasOwn(looks,params.get('style')))Object.assign(state,applyLook(state,params.get('style')),{duration:durationFor({...state,style:params.get('style')})})
   if(['cinema','normal'].includes(params.get('view')))state.viewMode=params.get('view')
@@ -430,9 +431,12 @@ const profiles=[
   ['yt','YouTube','https://www.youtube.com/@SunneV','@sunnev'],
   ['github','GitHub','https://github.com/SunneV','SunneV']
 ]
+const repository='https://github.com/SunneV/Eteru-ThreeJS-VFX'
+function releaseLink(cls='releaseMark'){
+  return '<a class="'+cls+'" href="'+repository+'" target="_blank" rel="noopener noreferrer" title="Open the Eteru-ThreeJS-VFX repository">v'+version+'</a>'
+}
 function creatorLinks(showVersion=false){
-  const release=showVersion?'<small class="releaseMark">v'+version+'</small>':''
-  return '<strong>SunneV</strong>'+release+profiles.map(([key,site,url,handle])=>{
+  return (showVersion?releaseLink():'')+'<strong>SunneV</strong>'+profiles.map(([key,site,url,handle])=>{
     return '<a href="'+url+'" target="_blank" rel="noopener noreferrer" title="'+url+'" aria-label="'+site+' · '+handle+'">'+
       socialBadge(key)+'</a>'
   }).join('')
@@ -468,7 +472,12 @@ function renderHud(){
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
     '<div class="paper bar" id="soloBanner" hidden></div>'+
-    '<div class="paper bar cameraBar"><div id="viewSwitch" role="group" aria-label="Camera mode"></div>'+split+
+    '<div class="paper bar cameraBar">'+
+      '<div class="paper bar seedBar" role="group" aria-label="Effect variation">'+
+      '<label>Seed <input class="inp" id="quickSeed" type="number" inputmode="numeric" min="0" max="4294967295" step="1"></label>'+
+      btn('seed',icon('dice')+'<span>Roll</span>','New seed and replay','green')+
+      ib('variationLink','link','Copy variation link')+'</div>'+
+      '<div id="viewSwitch" role="group" aria-label="Camera mode"></div>'+split+
     ib('out','minus','Zoom out (−)','')+ib('resetView','focus','Reset camera (0)','')+ib('in','plus','Zoom in (+)','')+'</div>'+
     (manualControlEnabled?'<div id="practiceHud" class="paper bar" hidden><b>WASD</b> Move · <b>Click</b> Attack · <b>Hold</b> Charge <span id="practiceStatus"></span>'+
     btn('practice','Exit · Esc','Exit practice','action')+'</div>':'')+
@@ -562,6 +571,8 @@ function syncHud(light=false){
     if(!outfits.hidden)for(const button of outfits.querySelectorAll('[data-costume]')){
       button.setAttribute('aria-pressed',String((button.dataset.costume==='classic')===classic))
     }
+    const quickSeed=$('#quickSeed')
+    if(quickSeed&&document.activeElement!==quickSeed)quickSeed.value=s.seed
     const viewKey=s.viewMode+'-'+sceneView
     if(group.dataset.key!==viewKey){
       group.dataset.key=viewKey
@@ -614,6 +625,7 @@ function refresh(keep=false){
     if(panel&&!keep)renderPanel()
     return
   }
+  if(!creativeMode&&!combat)syncVariation(state)
   updateDuration(state)
   if(state.shieldMode==='still'){isPlaying=false;t=0}
   if(!state.repeat&&t>=lengthOf()){t=0;isPlaying=true}
@@ -864,7 +876,7 @@ function renderPanel(){
     paramsContent(s,{range,optionsList,btn,icon,esc,segments,undoRedo:[ib('undo','undo','Undo','flat',stack.length?'':'disabled'),ib('redo','redo','Redo','flat',future.length?'':'disabled')]})
   if(panel==='style')body=btn('linkTheme','Match interface to style · '+(linkedTheme?'ON':'OFF'),'Match interface to style','action themeSwitch',pressed(linkedTheme))+
     styleOptions(s,{btn,icon,range,choose,modes,section,pic,cadence:cadencePicker(s,optionsList)})
-  if(panel==='colors')body=paletteMarkup(s.colors,undefined,editorPalette.mode)
+  if(panel==='colors')body=roseEditor(s,btn,paletteMarkup(s.colors,undefined,editorPalette.mode))
   if(panel==='wind')body=['wind','direction','gusts'].map(range).join('')+'<div class="grid">'+Object.entries({'0':'Calm','2.4':'Breeze','7':'Gale','15':'Storm'}).sort((a,b)=>a[0]-b[0]).map(([k,v])=>btn('air:'+k,v,v,'seg'+(s.wind===+k?' active':''))).join('')+'</div>'
   if(panel==='scene')body=section('sky','Background and lighting',choose('mood',skies)+(s.mood!=='none'?layer('Ground platform','stones',s.platform,'platform'):''))+
     btn('panel:tech',icon('grid')+'Performance · LOD · Hz','LOD','action')+btn('hide',icon('eye')+'Hide interface','Hide interface (H)','action')
@@ -896,7 +908,7 @@ function resetPanel(){
   if(panel==='style'){edit(looks[state.style]);return}
   if(panel==='params'&&state.shieldMode){isPlaying=!!controlsOf(state).shieldModes;t=0}
   const initial=defaultState(state.id)
-  let fields={camera:['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence'],tech:['hz','lod','quality'],params:[...kindKeys,'cadence',...(state.shieldMode?['shieldMode','repeat','loop']:[]),'realm','aperture','depth','force','damage','finish','branches','voltage','width','shockRadius','spall','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed'],style:['style','exposure','heat','lightingPower','bloom'],colors:['colors'],wind:['wind','direction','gusts'],scene:['mood','platform'],layers:['main','mods']}[panel]
+  let fields={camera:['viewMode','shot','travel','shake','smoothing','cadence','cameraCadence'],tech:['hz','lod','quality'],params:[...kindKeys,'cadence',...(state.shieldMode?['shieldMode','repeat','loop']:[]),'realm','aperture','depth','force','damage','finish','branches','voltage','width','shockRadius','spall','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed'],style:['style','exposure','heat','lightingPower','bloom'],colors:['colors','leafPalette','auraPalette','roseIce'],wind:['wind','direction','gusts'],scene:['mood','platform'],layers:['main','mods']}[panel]
   if(panel==='camera')fields.push('impactBlur','holdMs')
   if(panel==='params')fields.push(...controlsOf(state).extraKeys??[],'clipSeconds')
   edit(Object.fromEntries(fields.filter(k=>k in initial||k==='impactZ'||k==='clipSeconds').map(k=>[k,initial[k]])))
@@ -1061,7 +1073,7 @@ function help(){
     '<div class="about">'+
       '<div class="aboutHero">'+
         '<div class="aboutBrand">'+
-          '<h3>Eteru-ThreeJS-VFX <span class="aboutVer">v'+version+'</span></h3>'+
+          '<h3>Eteru-ThreeJS-VFX '+releaseLink('aboutVer')+'</h3>'+
           '<p>Procedural VFX generator for Three.js r187 and WebGL 2. Open Combat Studio to build attacks or browse the effect library by use.</p>'+
         '</div>'+
         '<div class="creatorLinks">'+creatorLinks()+'</div>'+
@@ -1463,7 +1475,8 @@ function launchCombat(initial=lastCombat){
   }})
 }
 function openWorkspaces(){
-  showModal('workspaces',studioLogo(),'layers',workspaceHome())
+  const socials='<nav class="creatorLinks homeProfiles" aria-label="Creator and version">'+creatorLinks(true)+'</nav>'
+  showModal('workspaces',studioLogo(),'layers',socials+workspaceHome())
   dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
 }
 function openContext(){
@@ -1719,7 +1732,7 @@ function handle(action){
     case 'salvo':{
       const partial=k==='focus'?{pattern:'barrage',aim:'focus',cadenceMode:'jitter'}:k==='scatter'?{pattern:'barrage',aim:'scatter',cadenceMode:'jitter'}:{pattern:'pincer',aim:'cluster',cadenceMode:'salvos'}
       t=0;isPlaying=true
-      edit({...partial,count:state.count===1?8:state.count,interval:state.interval||.126,seed:Math.floor(Math.random()*999999)+1})
+      edit({...partial,count:state.count===1?8:state.count,interval:state.interval||.126,seed:crypto.getRandomValues(new Uint32Array(1))[0]})
       break
     }
     case 'contact':{
@@ -1807,7 +1820,21 @@ function handle(action){
       if(k==='style'&&v===state.style)break
       edit(k==='style'?applyLook(state,v):k==='shot'?{shot:v,viewMode:v==='fixed'?'normal':'cinema'}:{[k]:v})
       break
-    case 'seed':t=0;isPlaying=true;edit({seed:Math.floor(Math.random()*999999)+1});break
+    case 'roseTheme':
+    case 'rosePart':
+    case 'roseFlame':{
+      const patch=roseSelection(state,a,k,v)
+      if(patch){t=0;isPlaying=true;edit(patch)}
+      break
+    }
+    case 'variationLink':{
+      const link=variationLink(state,location.href)
+      const fallback=()=>window.prompt('Copy variation link',link)
+      if(navigator.clipboard?.writeText)navigator.clipboard.writeText(link).then(()=>toast('Variation link copied'),fallback)
+      else fallback()
+      break
+    }
+    case 'seed':t=0;isPlaying=true;edit({seed:crypto.getRandomValues(new Uint32Array(1))[0]});break
     case 'air':edit({wind:+k});break
     case 'platform':edit({platform:!state.platform});break
     case 'main':if(state.mods.length)edit({main:!state.main});else toast('Add a second layer before hiding the main layer.');break
@@ -1831,6 +1858,14 @@ document.addEventListener('pointerdown',e=>{
 })
 editor.addEventListener('input',e=>{
   const el=e.target,{key}=el.dataset
+  if(el.dataset.rose){
+    const channel=el.dataset.rose
+    if(!dragStart)dragStart=state
+    const next=[...state[channel]]
+    next[Number(el.dataset.index)]=el.value
+    state={...state,[channel]:next};dirty=true
+    return
+  }
   if(el.id==='shieldMode'){
     timeline.clear()
     const mode=el.value
@@ -1879,6 +1914,21 @@ editor.addEventListener('input',e=>{
   }
   dirty=true
 })
+function applySeed(input){
+  const seed=Number(input.value)
+  if(input.value===''||!Number.isInteger(seed)||seed<0||seed>4294967295){
+    input.value=state.seed
+    toast('Use a whole number from 0 to 4294967295.')
+  }else if(seed!==state.seed){
+    t=0;isPlaying=true;edit({seed})
+  }
+}
+hud.addEventListener('change',e=>{
+  if(e.target.id==='quickSeed')applySeed(e.target)
+})
+hud.addEventListener('keydown',e=>{
+  if(e.target.id==='quickSeed'&&e.key==='Enter'){e.preventDefault();e.target.blur()}
+})
 editor.addEventListener('change',e=>{
   if(e.target.id==='docBarrierStrength'&&currentDoc){
     const val=Number(e.target.value),bName=currentDoc.raw.outcome?.barrier
@@ -1890,18 +1940,9 @@ editor.addEventListener('change',e=>{
     }
     return
   }
-  if(e.target.id==='variationSeed'){
-    const seed=Number(e.target.value)
-    if(e.target.value===''||!Number.isInteger(seed)||seed<0||seed>4294967295){
-      e.target.value=state.seed
-      toast('Use a whole number from 0 to 4294967295.')
-    }else if(seed!==state.seed){
-      t=0;isPlaying=true;edit({seed})
-    }
-    return
-  }
+  if(e.target.id==='variationSeed')return applySeed(e.target)
   if(dragStart){
-    const refold=(dragStart.volume===0)!==(state.volume===0)
+    const refold=!!e.target.dataset.rose||(dragStart.volume===0)!==(state.volume===0)
     saveChange(dragStart);dragStart=null;refresh(!refold)
     const local=editor.querySelector('[data-act="undo"]')
     if(local){local.disabled=!stack.length;editor.querySelector('[data-act="redo"]').disabled=!future.length}
@@ -2045,6 +2086,7 @@ try{
   const qParams=actorParams
   const urlSceneId=qParams.get('scene')
   const sceneStart=Object.hasOwn(SCENE_BY_ID,urlSceneId)||qParams.get('library')==='scenes'||qParams.get('library')==='scene-effects'
+  if(requestedId&&!sceneStart&&!query.has('seed'))syncVariation(state)
   if(!sceneStart)stage.draw(t,0,true)
   $('#loader').hidden=true
   requestAnimationFrame(animate)
