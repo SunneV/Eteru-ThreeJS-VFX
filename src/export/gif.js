@@ -72,10 +72,36 @@ function palette(work,rgba,table,first){
   return boxes.length+first
 }
 
+// Squared distance to a bin centre is separable. Each table row covers
+// the whole palette. Half-integer centres are exact in Float32 here.
+function paletteDistances(work,table,first,used){
+  const costs=work.costs??=new Float32Array(3*32*256)
+  for(let bin=0;bin<32;bin++){
+    const value=bin*8+3.5
+    for(let i=first;i<used;i++){
+      const index=bin*256+i,j=i*3
+      costs[index]=2*(value-table[j])**2
+      costs[index+8192]=3*(value-table[j+1])**2
+      costs[index+16384]=(value-table[j+2])**2
+    }
+  }
+  return costs
+}
+function nearest(costs,first,used,r,g,b){
+  const red=(r>>3)*256,green=(g>>3)*256+8192,blue=(b>>3)*256+16384
+  let distance=Infinity,best=first
+  for(let i=first;i<used;i++){
+    const score=costs[red+i]+costs[green+i]+costs[blue+i]
+    if(score<distance){best=i;distance=score}
+  }
+  return best
+}
+
 // A bounded serpentine error diffuser keeps gradients in smoke and halos.
 // Transparent texels absorb residuals, keeping distant sparks independent.
-function reduce(work,rgba,table,first,used,width,height){
-  const {indices,cache,errors}=work
+function reduce(work,rgba,table,first,used){
+  const {indices,cache,errors,width,height}=work
+  const costs=paletteDistances(work,table,first,used)
   cache.fill(-1);errors.fill(0)
   const pitch=(width+2)*3
   for(let y=0;y<height;y++){
@@ -91,15 +117,7 @@ function reduce(work,rgba,table,first,used,width,height){
       const b=Math.max(0,Math.min(255,Math.round(rgba[p+2]+errors[row+k+2]+e2)))
       const key=bin(r,g,b)
       let chosen=cache[key]
-      if(chosen<0){
-        const rr=(r&248)+3.5,gg=(g&248)+3.5,bb=(b&248)+3.5
-        let distance=Infinity
-        for(let i=first;i<used;i++){
-          const j=i*3,score=norm(rr-table[j],gg-table[j+1],bb-table[j+2])
-          if(score<distance){chosen=i;distance=score}
-        }
-        cache[key]=chosen
-      }
+      if(chosen<0)cache[key]=chosen=nearest(costs,first,used,r,g,b)
       indices[offset]=chosen
       const c=3*chosen
       e0=Math.min(24,Math.max(-24,r-table[c]))*.053
@@ -113,7 +131,7 @@ function reduce(work,rgba,table,first,used,width,height){
     }
   }
 }
-function quantize(work,rgba,table,first,width,height){
+function quantize(work,rgba,table,first){
   // Preserve small palettes exactly, including distinct nearly-black tones.
   const seen=new Map()
   let used=first
@@ -124,7 +142,7 @@ function quantize(work,rgba,table,first,width,height){
     if(i===undefined){
       if(used===256){
         used=palette(work,rgba,table,first)
-        reduce(work,rgba,table,first,used,width,height)
+        reduce(work,rgba,table,first,used)
         return used
       }
       i=used++;seen.set(key,i)
@@ -196,10 +214,10 @@ export function createGif(width,height,{loop=true,transparent=false}={}){
       throw new RangeError('Expected width × height × 4 bytes of RGBA data')
     if(!Number.isFinite(delayCs))throw new RangeError('GIF delay must be finite')
     const delay=Math.max(1,Math.min(65535,Math.round(delayCs)))
-    work??={indices:new Uint8Array(count),dict:new Uint32Array(8192),cache:new Int16Array(cells),
+    work??={width,height,indices:new Uint8Array(count),dict:new Uint32Array(8192),cache:new Int16Array(cells),
       errors:new Float32Array(6*(width+2)),fields:Array.from({length:4},()=>new Float64Array(cells))}
     const table=new Uint8Array(3*256)
-    const used=quantize(work,pixelsRGBA,table,first,width,height)
+    const used=quantize(work,pixelsRGBA,table,first)
     const bits=Math.max(1,Math.ceil(Math.log2(used)))
     const descriptor=Uint8Array.from([
       0x21,0xf9,4,transparent?9:4,delay,delay>>8,0,0,

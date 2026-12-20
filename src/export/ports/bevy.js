@@ -1,7 +1,7 @@
 // The generated shader uses the same top-left PNG origin as UV0 on a
 // Bevy Rectangle. A single uniform block controls instance playback.
 export function bevy(spec,legacy=false){
-  const {id,columns,rows,size,pad,frames,loop,interpolate,atlas}=spec
+  const {id,columns,rows,frames,atlas}=spec
   const version=legacy?'0.18':'0.20'
   const language=legacy?'WGSL':'WESL'
   const file=legacy?'effect.wgsl':'effect.wesl'
@@ -12,6 +12,17 @@ export function bevy(spec,legacy=false){
   const seconds=Number(Math.max(.000001,spec.duration).toPrecision(7))
   const duration=Number.isInteger(seconds)?seconds+'.0':String(seconds)
   const pin=spec.contact
+  const shader=flipbookShader(spec,{version,imports,group,pin})
+  const demo=exampleApp(spec,{version,file,duration})
+  const readme=instructions({id,columns,rows,frames,atlas,version,language,file,duration})
+  return [
+    {name:'Bevy/'+file,data:shader},
+    {name:'Bevy/main.rs',data:demo},
+    {name:'Bevy/README.md',data:readme}
+  ]
+}
+
+function flipbookShader({id,columns,rows,size,pad,frames},{version,imports,group,pin}){
   const playback=pin?`var cursor = select(edge, cycle, looping);
     // The impact tile was sampled at the exact contact, in source seconds.
     let impact = ${pin.cursor.toFixed(7)};
@@ -23,7 +34,7 @@ export function bevy(spec,legacy=false){
             cursor = tile + (cursor - impact) / (tile + 1.0 - impact);
         }
     }`:'let cursor = select(edge, cycle, looping);'
-  const shader=`// SPDX-License-Identifier: Apache-2.0
+  return `// SPDX-License-Identifier: Apache-2.0
 // Eteru-ThreeJS-VFX #${id}, Bevy ${version} forward material
 ${imports}
 
@@ -66,7 +77,10 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
     return vec4<f32>(energy / max(0.000001, opacity), opacity);
 }
 `
-  const demo=`// SPDX-License-Identifier: Apache-2.0
+}
+
+function exampleApp({id,loop,interpolate,atlas},{version,file,duration}){
+  return `// SPDX-License-Identifier: Apache-2.0
 // Eteru-ThreeJS-VFX #${id} · copy this example to src/main.rs in a Bevy ${version} app.
 use bevy::{
     prelude::*,
@@ -146,7 +160,10 @@ fn play(
     }
 }
 `
-  const readme=`# Eteru-ThreeJS-VFX #${id} · Bevy ${version}
+}
+
+function instructions({id,columns,rows,frames,atlas,version,language,file,duration}){
+  return `# Eteru-ThreeJS-VFX #${id} · Bevy ${version}
 
 The example uses a textured plane with the forward Material pipeline and ${language}.
 Its camera and the lighting of the effect were baked during export.
@@ -176,9 +193,4 @@ alpha at import. Use linear filtering and leave the padding in place. The shader
 reads mip level zero to avoid color bleeding between tiles. For a sprite that
 faces a moving camera, rotate the plane to match that camera in your game.
 `
-  return [
-    {name:'Bevy/'+file,data:shader},
-    {name:'Bevy/main.rs',data:demo},
-    {name:'Bevy/README.md',data:readme}
-  ]
 }

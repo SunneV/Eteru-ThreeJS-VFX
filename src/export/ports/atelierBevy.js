@@ -6,9 +6,12 @@
 //      `ParticleEmitter` stacks, array formations, and deterministic motion path systems)
 //   3. `AtelierBevy/creative_recipe.json` (structured cross-engine manifest)
 //   4. `AtelierBevy/README.md`
-// Uses dictionary lookup by renderer name for clean architecture metrics.
+import {hasNativePreset,nativePreset} from './atelierPresets.js'
 import {inferColorRole, resolveRolePalette} from '../../core/creativeColor.js'
-import {resolveArrayInstances} from '../../core/creativeMotion.js'
+import {buildRustSpawner,f32,recipeValue,singleLine} from './atelierTracks.js'
+
+// MAX_STACK_LAYERS in eteru_particle_contract. Each stack loads independently.
+const stackSize=4
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 
@@ -18,8 +21,9 @@ const srgbByteToLinear = b => {
 }
 
 function hexToLinearRgb(hex = '#ff7722') {
-  const clean = String(hex || '#ff7722').replace('#', '')
-  const n = parseInt(clean.length === 6 ? clean : 'ff7722', 16)
+  const digits=String(hex).trim().replace(/^#/,'')
+  if(!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(digits))throw Error('Atelier palette expects #RGB or #RRGGBB')
+  const n=Number.parseInt(digits.length===3?digits.split('').map(c=>c+c).join(''):digits,16)
   return [
     +clamp(srgbByteToLinear((n >> 16) & 255), 0, 1).toFixed(4),
     +clamp(srgbByteToLinear((n >> 8) & 255), 0, 1).toFixed(4),
@@ -27,135 +31,8 @@ function hexToLinearRgb(hex = '#ff7722') {
   ]
 }
 
-const f32 = n => {
-  const v = Number.isFinite(n) ? +Number(n).toFixed(4) : 0
-  return Number.isInteger(v) ? `${v}.0` : String(v)
-}
-
-const RENDERER_MAP = {
-  // The target reproduces only the radiant hit. Actors and animation belong to the game.
-  'blk-angelic-strike': {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'Point', blend: 'Additive', speed: 9.0, rate: 45, burst: 240, size: 0.4, streak: 3.2, light: 14.0},
-  'blk-ribbon-slash': {effectId: 'EnergyFlow', companion: 'EnergyStream', shape: 'Ring', blend: 'Additive', speed: 8.5, rate: 320, size: 0.24, streak: 3.2},
-  'blk-crescent-wave': {effectId: 'WindGusts', companion: 'WindStream', shape: 'Cone', blend: 'Additive', speed: 12.0, rate: 280, size: 0.3, streak: 3.8},
-  'blk-motion-trail': {effectId: 'WindGusts', companion: 'WindStream', shape: 'Cylinder', blend: 'Additive', speed: 6.5, rate: 260, size: 0.2, streak: 4.0},
-  'blk-impact-flash': {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'Point', blend: 'Additive', speed: 9.0, rate: 40, burst: 180, size: 0.34, streak: 2.8, light: 12.0},
-  'blk-zoltraak-barrage': {effectId: 'CosmicMagic', companion: 'EnergyStream', shape: 'Cone', blend: 'Additive', speed: 16.0, rate: 340, burst: 64, size: 0.22, streak: 4.5},
-  'blk-beam-tube': {effectId: 'EnergyFlow', companion: 'EnergyStream', shape: 'Cylinder', blend: 'Additive', speed: 14.0, rate: 420, size: 0.28, streak: 5.0, light: 10.0},
-  'blk-beam-clash': {effectId: 'PlasmaFire', companion: 'EnergyStream', shape: 'SphereSurface', blend: 'Additive', speed: 10.0, rate: 520, size: 0.32, streak: 3.4, light: 14.0},
-  'blk-arc-lightning': {effectId: 'Lightning', companion: 'LightningBolt', shape: 'Cylinder', blend: 'Additive', speed: 11.0, rate: 260, burst: 96, size: 0.18, streak: 4.8, light: 11.0},
-  'blk-charge-orb': {effectId: 'EnergyImplosion', companion: 'VortexDisk', shape: 'SphereSurface', blend: 'Additive', speed: -3.5, rate: 340, size: 0.22, streak: 1.8, light: 8.5},
-  'blk-hex-barrier': {effectId: 'ForceFieldSphere', companion: 'ForceFieldSphere', shape: 'SphereSurface', blend: 'AlphaBlend', speed: 0.8, rate: 120, size: 0.26, streak: 1.2, fresnel: 4.5},
-  'blk-runic-ring': {effectId: 'CosmicMagic', companion: 'VortexDisk', shape: 'Ring', blend: 'Additive', speed: 1.6, rate: 220, size: 0.18, streak: 1.4},
-  'blk-water-barrier': {effectId: 'WaterfallFoam', companion: 'ForceFieldSphere', shape: 'SphereSurface', blend: 'AlphaBlend', speed: 1.8, rate: 240, size: 0.26, streak: 1.3, refract: 0.45},
-  'blk-portal-gate': {effectId: 'Teleportation', companion: 'TeleportColumn', shape: 'Ring', blend: 'Additive', speed: 3.2, rate: 300, size: 0.22, streak: 2.0},
-  'blk-spark-burst': {effectId: 'EmbersAsh', companion: 'None', shape: 'Point', blend: 'Additive', speed: 11.5, rate: 60, burst: 220, size: 0.14, streak: 4.2, grav: -9.8},
-  'blk-ember-stream': {effectId: 'EmbersAsh', companion: 'None', shape: 'Helix', blend: 'Additive', speed: 2.8, rate: 240, size: 0.14, streak: 1.8, grav: 2.4},
-  'blk-fire-stream': {effectId: 'ClassicFire', companion: 'FlamePlume', shape: 'Cone', blend: 'Additive', speed: 7.5, rate: 420, size: 0.34, streak: 2.2, grav: 3.2},
-  'blk-volume-plume': {effectId: 'FireSmoke', companion: 'VolumetricPlume', shape: 'SphereVolume', blend: 'AlphaBlend', speed: 2.2, rate: 180, size: 0.65, streak: 1.0, grav: 1.6, flipbook: true},
-  'blk-water-splash': {effectId: 'WaterSplash', companion: 'WaterRippleQuad', shape: 'Ring', blend: 'AlphaBlend', speed: 6.4, rate: 120, burst: 160, size: 0.26, streak: 1.8, grav: -9.8},
-  'blk-ice-ribbons': {effectId: 'IceFrost', companion: 'CrystalCluster', shape: 'Helix', blend: 'AlphaBlend', speed: 4.2, rate: 240, size: 0.28, streak: 1.6, refract: 0.35},
-  'blk-ground-wave': {effectId: 'DustWave', companion: 'VolumetricPlume', shape: 'Ring', blend: 'AlphaBlend', speed: 5.5, rate: 260, burst: 140, size: 0.42, streak: 1.4},
-  'blk-ground-crack': {effectId: 'PlasmaFire', companion: 'RibbonArcs', shape: 'Plane', blend: 'Additive', speed: 1.4, rate: 180, burst: 90, size: 0.2, streak: 2.2},
-  'blk-crater-burst': {effectId: 'ClassicFire', companion: 'FlamePlume', shape: 'Cone', blend: 'Additive', speed: 9.2, rate: 220, burst: 260, size: 0.38, streak: 2.4, light: 12.0},
-  'blk-fracture-debris': {effectId: 'DriftingDust', companion: 'CrystalCluster', shape: 'SphereVolume', blend: 'AlphaBlend', speed: 5.8, rate: 140, burst: 120, size: 0.24, streak: 1.2, grav: -8.5},
-  'blk-vortex-singularity': {effectId: 'BlackHole', companion: 'BlackHoleSingularity', shape: 'SphereSurface', blend: 'AlphaBlend', speed: -5.2, rate: 380, size: 0.22, streak: 2.4, refract: 0.85, light: 9.0},
-  'blk-shockwave-ring': {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'Ring', blend: 'Additive', speed: 8.8, rate: 80, burst: 160, size: 0.3, streak: 2.0, refract: 0.65},
-  'blk-aura-halo': {effectId: 'EnergyFlow', companion: 'FlamePlume', shape: 'Cylinder', blend: 'Additive', speed: 2.6, rate: 260, size: 0.26, streak: 1.8, grav: 2.0},
-  'blk-dust-shaft': {effectId: 'DriftingDust', companion: 'None', shape: 'Cone', blend: 'AlphaBlend', speed: 0.8, rate: 140, size: 0.16, streak: 1.0, grav: -0.3},
-  'blk-light-pulse': {effectId: 'CosmicMagic', companion: 'None', shape: 'Point', blend: 'Additive', speed: 2.0, rate: 60, burst: 80, size: 0.28, streak: 1.4, light: 15.0},
-  'blk-post-cue': {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'Point', blend: 'Additive', speed: 6.0, rate: 32, burst: 64, size: 0.3, streak: 1.5},
-  'blk-aurora-weave': {effectId: 'CosmicMagic', companion: 'WindStream', shape: 'Helix', blend: 'Additive', speed: 3.0, rate: 240, size: 0.28, streak: 2.6},
-  'blk-orbital-helix': {effectId: 'VortexSwirl', companion: 'EnergyStream', shape: 'Helix', blend: 'Additive', speed: 4.2, rate: 280, size: 0.2, streak: 2.8},
-  'blk-astral-bloom': {effectId: 'FlowerPetals', companion: 'PetalFlutter', shape: 'Ring', blend: 'Additive', speed: 2.2, rate: 220, size: 0.24, streak: 1.3},
-  'blk-crystal-vein': {effectId: 'IceFrost', companion: 'CrystalCluster', shape: 'Ring', blend: 'AlphaBlend', speed: 3.4, rate: 180, burst: 110, size: 0.3, streak: 1.4, refract: 0.4},
-  'blk-solar-lensing': {effectId: 'BlackHole', companion: 'BlackHoleSingularity', shape: 'Ring', blend: 'Additive', speed: -4.0, rate: 360, size: 0.24, streak: 2.2, refract: 0.75, light: 13.0},
-  'blk-rune-shell': {effectId: 'ForceFieldSphere', companion: 'ForceFieldSphere', shape: 'SphereSurface', blend: 'Additive', speed: 1.2, rate: 180, size: 0.22, streak: 1.2},
-  'blk-homing-ribbons': {effectId: 'EnergyFlow', companion: 'EnergyStream', shape: 'Cone', blend: 'Additive', speed: 13.5, rate: 320, size: 0.2, streak: 4.4, light: 7.5},
-  'blk-inferno-plume': {effectId: 'ClassicFire', companion: 'FlamePlume', shape: 'Cone', blend: 'Additive', speed: 6.8, rate: 460, size: 0.42, streak: 1.9, grav: 3.5, light: 11.0},
-  'blk-water-serpent': {effectId: 'WaterfallFoam', companion: 'WaterCascade', shape: 'Helix', blend: 'AlphaBlend', speed: 5.4, rate: 360, size: 0.32, streak: 1.8, refract: 0.4},
-  'blk-twin-vortex': {effectId: 'Cyclone', companion: 'CycloneFunnel', shape: 'Helix', blend: 'Additive', speed: 6.2, rate: 380, size: 0.28, streak: 2.4, light: 8.0},
-  'blk-cloud-parting-blast': {effectId: 'PlasmaFire', companion: 'ShockwaveRefraction', shape: 'SphereSurface', blend: 'Additive', speed: 14.0, rate: 320, burst: 420, size: 0.48, streak: 2.8, light: 18.0},
-  'blk-butterfly-flower': {effectId: 'Fireflies', companion: 'PetalFlutter', shape: 'SphereVolume', blend: 'Additive', speed: 1.4, rate: 96, size: 0.16, streak: 1.1},
-  'blk-aether-loom': {effectId: 'CosmicMagic', companion: 'RibbonArcs', shape: 'Cylinder', blend: 'Additive', speed: 3.8, rate: 280, size: 0.2, streak: 3.4, light: 9.5},
-  'blk-chrono-astrolabe': {effectId: 'VortexSwirl', companion: 'CrystalCluster', shape: 'Ring', blend: 'Additive', speed: 2.6, rate: 260, burst: 120, size: 0.24, streak: 2.0, refract: 0.65, light: 10.0},
-  'blk-mycelium-bloom': {effectId: 'Fireflies', companion: 'CrystalCluster', shape: 'Ring', blend: 'AlphaBlend', speed: 1.1, rate: 160, size: 0.22, streak: 1.2, grav: 0.5, light: 6.5},
-  'blk-ferro-crucible': {effectId: 'PlasmaFire', companion: 'FlamePlume', shape: 'SphereSurface', blend: 'Additive', speed: 8.4, rate: 360, burst: 220, size: 0.32, streak: 2.8, grav: -7.5, light: 13.5},
-
-  // Pack & classic renderer families
-  flame: {effectId: 'ClassicFire', companion: 'FlamePlume', shape: 'Cone', blend: 'Additive', speed: 4.5, rate: 320, size: 0.32, grav: 3.0},
-  kiln: {effectId: 'PlasmaFire', companion: 'FlamePlume', shape: 'Cone', blend: 'Additive', speed: 5.8, rate: 380, size: 0.35, grav: 3.2, light: 10.0},
-  pyre: {effectId: 'ClassicFire', companion: 'FlamePlume', shape: 'Cylinder', blend: 'Additive', speed: 5.0, rate: 340, size: 0.34, grav: 3.0},
-  smoke: {effectId: 'SmokeSteam', companion: 'VolumetricPlume', shape: 'SphereVolume', blend: 'AlphaBlend', speed: 1.8, rate: 160, size: 0.58, grav: 1.5, flipbook: true},
-  plumes: {effectId: 'FireSmoke', companion: 'VolumetricPlume', shape: 'Cone', blend: 'AlphaBlend', speed: 2.6, rate: 220, size: 0.54, grav: 1.8, flipbook: true},
-  mist: {effectId: 'SmokeSteam', companion: 'VolumetricPlume', shape: 'Plane', blend: 'AlphaBlend', speed: 0.9, rate: 150, size: 0.68, grav: 0.4, flipbook: true},
-  sparks: {effectId: 'EmbersAsh', companion: 'None', shape: 'Point', blend: 'Additive', speed: 8.5, rate: 220, burst: 120, size: 0.14, streak: 3.6, grav: -6.5},
-  bolt: {effectId: 'Lightning', companion: 'LightningBolt', shape: 'Cylinder', blend: 'Additive', speed: 10.0, rate: 220, burst: 80, size: 0.18, streak: 4.4, light: 11.0},
-  electric: {effectId: 'ElectricArcs', companion: 'RibbonArcs', shape: 'SphereSurface', blend: 'Additive', speed: 9.2, rate: 280, size: 0.18, streak: 4.0, light: 10.0},
-  water: {effectId: 'WaterSplash', companion: 'WaterRippleQuad', shape: 'Ring', blend: 'AlphaBlend', speed: 4.6, rate: 260, size: 0.28},
-  current: {effectId: 'WaterfallFoam', companion: 'WaterCascade', shape: 'Helix', blend: 'AlphaBlend', speed: 5.2, rate: 340, size: 0.3, refract: 0.35},
-  breaker: {effectId: 'WaterSplash', companion: 'WaterRippleQuad', shape: 'Cone', blend: 'AlphaBlend', speed: 7.4, rate: 240, burst: 180, size: 0.32, grav: -8.5},
-  tide: {effectId: 'WaterRipples', companion: 'WaterRippleQuad', shape: 'Ring', blend: 'AlphaBlend', speed: 3.8, rate: 260, size: 0.32},
-  splash: {effectId: 'WaterSplash', companion: 'WaterRippleQuad', shape: 'Point', blend: 'AlphaBlend', speed: 6.2, rate: 120, burst: 150, size: 0.26, grav: -9.0},
-  waterfall: {effectId: 'WaterfallFoam', companion: 'WaterCascade', shape: 'Plane', blend: 'AlphaBlend', speed: 5.5, rate: 360, size: 0.3},
-  ripple: {effectId: 'WaterRipples', companion: 'WaterRippleQuad', shape: 'Ring', blend: 'AlphaBlend', speed: 3.2, rate: 160, size: 0.28},
-  snow: {effectId: 'IceFrost', companion: 'CrystalCluster', shape: 'Plane', blend: 'AlphaBlend', speed: 1.6, rate: 200, size: 0.18, grav: -1.8},
-  rain: {effectId: 'WaterSplash', companion: 'None', shape: 'Plane', blend: 'AlphaBlend', speed: 9.5, rate: 340, size: 0.14, streak: 5.0, grav: -12.0},
-  crystals: {effectId: 'IceFrost', companion: 'CrystalCluster', shape: 'Ring', blend: 'AlphaBlend', speed: 2.8, rate: 180, size: 0.28, refract: 0.4},
-  wind: {effectId: 'WindGusts', companion: 'WindStream', shape: 'Cone', blend: 'AlphaBlend', speed: 7.2, rate: 260, size: 0.24, streak: 3.5},
-  tempest: {effectId: 'Cyclone', companion: 'CycloneFunnel', shape: 'Helix', blend: 'AlphaBlend', speed: 7.8, rate: 340, size: 0.28, streak: 2.8},
-  vortex: {effectId: 'VortexSwirl', companion: 'VortexDisk', shape: 'Helix', blend: 'Additive', speed: 4.8, rate: 300, size: 0.24, streak: 2.4},
-  leaves: {effectId: 'FlowerPetals', companion: 'PetalFlutter', shape: 'SphereVolume', blend: 'AlphaBlend', speed: 2.4, rate: 160, size: 0.2, grav: -1.2},
-  fireflies: {effectId: 'Fireflies', companion: 'None', shape: 'SphereVolume', blend: 'Additive', speed: 0.9, rate: 110, size: 0.14},
-  motes: {effectId: 'DriftingDust', companion: 'None', shape: 'SphereVolume', blend: 'Additive', speed: 0.8, rate: 140, size: 0.14},
-  dust: {effectId: 'DustWave', companion: 'VolumetricPlume', shape: 'Ring', blend: 'AlphaBlend', speed: 3.4, rate: 180, size: 0.42},
-  shield: {effectId: 'ForceFieldSphere', companion: 'ForceFieldSphere', shape: 'SphereSurface', blend: 'AlphaBlend', speed: 1.0, rate: 150, size: 0.24, fresnel: 4.2},
-  bastion: {effectId: 'ForceFieldSphere', companion: 'ForceFieldSphere', shape: 'SphereSurface', blend: 'AlphaBlend', speed: 1.2, rate: 180, size: 0.26, fresnel: 4.6},
-  aureole: {effectId: 'ForceFieldSphere', companion: 'ForceFieldSphere', shape: 'SphereSurface', blend: 'Additive', speed: 1.5, rate: 220, size: 0.24, fresnel: 4.0},
-  wall: {effectId: 'ForceFieldPlane', companion: 'ForceFieldPlane', shape: 'Plane', blend: 'AlphaBlend', speed: 1.1, rate: 160, size: 0.26},
-  portal: {effectId: 'Teleportation', companion: 'TeleportColumn', shape: 'Ring', blend: 'Additive', speed: 3.0, rate: 280, size: 0.22},
-  rift: {effectId: 'DimensionRift', companion: 'DimensionSlit', shape: 'Cylinder', blend: 'Additive', speed: 3.6, rate: 300, size: 0.24},
-  fracture: {effectId: 'DimensionRift', companion: 'DimensionSlit', shape: 'SphereSurface', blend: 'Additive', speed: 5.2, rate: 320, size: 0.26, refract: 0.55},
-  eclipse: {effectId: 'BlackHole', companion: 'BlackHoleSingularity', shape: 'SphereSurface', blend: 'AlphaBlend', speed: -4.2, rate: 340, size: 0.24, refract: 0.75},
-  implosion: {effectId: 'EnergyImplosion', companion: 'VortexDisk', shape: 'SphereSurface', blend: 'Additive', speed: -6.0, rate: 320, size: 0.22, streak: 2.5},
-  beam: {effectId: 'EnergyFlow', companion: 'EnergyStream', shape: 'Cylinder', blend: 'Additive', speed: 12.5, rate: 380, size: 0.26, streak: 4.5, light: 9.0},
-  laser: {effectId: 'EnergyFlow', companion: 'EnergyStream', shape: 'Cylinder', blend: 'Additive', speed: 15.0, rate: 400, size: 0.22, streak: 5.2, light: 10.0},
-  judgment: {effectId: 'EnergyFlow', companion: 'EnergyStream', shape: 'Cylinder', blend: 'Additive', speed: 14.0, rate: 440, burst: 200, size: 0.32, streak: 4.6, light: 15.0},
-  bolide: {effectId: 'ClassicFire', companion: 'FlamePlume', shape: 'Cone', blend: 'Additive', speed: 11.0, rate: 400, burst: 260, size: 0.38, streak: 2.8, light: 14.0},
-  siege: {effectId: 'CosmicMagic', companion: 'EnergyStream', shape: 'Cone', blend: 'Additive', speed: 13.0, rate: 360, burst: 160, size: 0.24, streak: 3.8},
-  volley: {effectId: 'CosmicMagic', companion: 'EnergyStream', shape: 'Cone', blend: 'Additive', speed: 14.5, rate: 320, burst: 120, size: 0.22, streak: 4.2},
-  conflux: {effectId: 'PlasmaFire', companion: 'EnergyStream', shape: 'SphereSurface', blend: 'Additive', speed: 9.0, rate: 460, size: 0.3, streak: 3.2, light: 13.0},
-  blade: {effectId: 'WindGusts', companion: 'WindStream', shape: 'Ring', blend: 'Additive', speed: 10.5, rate: 300, size: 0.26, streak: 3.8},
-  slash: {effectId: 'WindGusts', companion: 'WindStream', shape: 'Ring', blend: 'Additive', speed: 9.8, rate: 260, size: 0.24, streak: 3.6},
-  cataclysm: {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'Ring', blend: 'Additive', speed: 11.0, rate: 340, burst: 240, size: 0.36, streak: 2.6, light: 13.0},
-  wave: {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'Ring', blend: 'Additive', speed: 8.2, rate: 180, burst: 140, size: 0.3, refract: 0.5},
-  nova: {effectId: 'Shockwave', companion: 'ShockwaveRefraction', shape: 'SphereSurface', blend: 'Additive', speed: 10.0, rate: 120, burst: 260, size: 0.34, light: 14.0},
-  burst: {effectId: 'ClassicFire', companion: 'ShockwaveRefraction', shape: 'Point', blend: 'Additive', speed: 9.5, rate: 80, burst: 240, size: 0.3, streak: 2.6, light: 11.0},
-  crack: {effectId: 'PlasmaFire', companion: 'RibbonArcs', shape: 'Plane', blend: 'Additive', speed: 1.8, rate: 180, burst: 100, size: 0.22},
-  quake: {effectId: 'DustWave', companion: 'VolumetricPlume', shape: 'Ring', blend: 'AlphaBlend', speed: 5.0, rate: 220, burst: 180, size: 0.4},
-  shards: {effectId: 'IceFrost', companion: 'CrystalCluster', shape: 'SphereVolume', blend: 'AlphaBlend', speed: 6.5, rate: 140, burst: 140, size: 0.24, grav: -7.5},
-  runes: {effectId: 'CosmicMagic', companion: 'VortexDisk', shape: 'Ring', blend: 'Additive', speed: 1.5, rate: 220, size: 0.18},
-  stars: {effectId: 'CosmicMagic', companion: 'None', shape: 'SphereVolume', blend: 'Additive', speed: 2.2, rate: 200, size: 0.18},
-  curse: {effectId: 'CursedFire', companion: 'FlamePlume', shape: 'Cone', blend: 'AlphaBlend', speed: 4.2, rate: 300, size: 0.32, grav: 2.4}
-}
-
-const DEFAULT_MAPPING = {
-  effectId: 'CosmicMagic',
-  companion: 'VortexDisk',
-  shape: 'SphereVolume',
-  blend: 'Additive',
-  speed: 4.0,
-  rate: 240,
-  burst: 0,
-  size: 0.24,
-  streak: 1.6,
-  grav: 0.5,
-  fresnel: 3.0,
-  refract: 0.0,
-  light: 4.0,
-  flipbook: false
-}
-
-function extractCreativeLayers(doc, settings = {}) {
+function extractCreativeLayers(doc,settings,warnings,depth=0){
+  if(depth>8)throw Error('Components nest deeper than 8 levels')
   if (!doc) {
     return [{
       as: settings.short || 'main',
@@ -217,9 +94,26 @@ function extractCreativeLayers(doc, settings = {}) {
     const pos = item.transform?.position ?? item.position ?? [0, 0, 0]
     const rot = item.transform?.rotation ?? item.rotation ?? [0, 0, 0]
     const rawScale = item.transform?.scale ?? item.scale ?? 1
+    if(Array.isArray(rawScale)&&rawScale.some(axis=>axis!==rawScale[0]))
+      warnings.add('Non-uniform scale is averaged for native particle layers.')
     const scale = Array.isArray(rawScale) ? (rawScale[0] + rawScale[1] + rawScale[2]) / 3 : (Number(rawScale) || 1)
+    if(sub?.level==='composition'){
+      const [start,end]=item.at??[0,1]
+      const nested=extractCreativeLayers(sub,settings,warnings,depth+1)
+      if(item.motion||item.array||item.envelope||item.anchor||rot.some(Boolean)||item.speed&&item.speed!==1)
+        warnings.add('Nested timing and transforms are approximate. Parent motion, rotation, anchors and arrays remain in the editable document.')
+      for(const child of nested){
+        const position=child.position.map((v,i)=>pos[i]+scale*v)
+        out.push({...child,as:item.as+'.'+child.as,position,
+          at:child.at.map(t=>start+t*(end-start)),scale:clamp(child.scale*scale,.15,5)})
+      }
+      continue
+    }
+    if(item.anchor||item.spawn)warnings.add('Actor sockets and projectile schedules require the original scene.')
     out.push({
       as: item.as,
+      seed: sub?.seed??doc.seed??1,
+      loop: Boolean(sub?.loop),
       rendererType,
       at: item.at ?? [0, 1],
       speed: item.speed ?? 1,
@@ -236,7 +130,9 @@ function extractCreativeLayers(doc, settings = {}) {
       envelope: item.envelope ?? null
     })
   }
-  return out.length ? out : [{
+  if(out.length)return out
+  warnings.add('A group with no active effect layers uses the default sparks preview.')
+  return [{
     as: 'fallback',
     rendererType: 'sparks',
     at: [0, 1],
@@ -256,7 +152,7 @@ function extractCreativeLayers(doc, settings = {}) {
 }
 
 function buildSlotModel(layer, duration) {
-  const m = {...DEFAULT_MAPPING, ...(RENDERER_MAP[layer.rendererType] || {})}
+  const m = nativePreset(layer.rendererType)
   const isVoid = layer.colorRole === 'void'
   const effectId = isVoid && m.effectId === 'ClassicFire' ? 'CursedFire' : m.effectId
   const blend = isVoid ? 'AlphaBlend' : m.blend
@@ -278,6 +174,8 @@ function buildSlotModel(layer, duration) {
 
   return {
     as: layer.as,
+    seed: layer.seed,
+    loop: layer.loop,
     effectId,
     enabled: true,
     solo: false,
@@ -294,7 +192,7 @@ function buildSlotModel(layer, duration) {
     recipe: {
       capacity,
       spawn_rate: clamp(m.rate * intensityParam, 0, 8000),
-      burst_count: Math.min(2048, Math.round((m.burst || 0) * intensityParam)),
+      burst_count: clamp(Math.round((m.burst || 0) * intensityParam), 0, 2048),
       lifetime_s: lifetime,
       particle_size_m: clamp(m.size * layer.scale, 0.02, 6.0),
       size_end_scale: layer.envelope?.scalePreset === 'burst' ? 0.15 : 0.45,
@@ -308,7 +206,7 @@ function buildSlotModel(layer, duration) {
       speed_mps: clamp(m.speed, -25, 40),
       gravity_y: clamp(m.grav ?? 0.5, -30, 20),
       drag: 0.65,
-      turbulence: clamp(Number(layer.params?.turbulence ?? 1.4) || 1.4, 0, 15),
+      turbulence: clamp(Number(layer.params?.turbulence ?? 1.4), 0, 15),
       vortex_tangent: m.shape === 'Helix' || m.shape === 'Ring' ? 3.2 : 0.0,
       vortex_centripetal: m.speed < 0 ? -6.5 : 0.0,
       vortex_lift: m.shape === 'Helix' ? 1.8 : 0.0,
@@ -336,56 +234,15 @@ function buildSlotModel(layer, duration) {
   }
 }
 
-function formatRecipeRon(r, indent = '            ') {
-  return `EffectRecipe(
-${indent}    capacity: ${r.capacity},
-${indent}    spawn_rate: ${f32(r.spawn_rate)},
-${indent}    burst_count: ${r.burst_count},
-${indent}    lifetime_s: ${f32(r.lifetime_s)},
-${indent}    particle_size_m: ${f32(r.particle_size_m)},
-${indent}    size_end_scale: ${f32(r.size_end_scale)},
-${indent}    streak_aspect: ${f32(r.streak_aspect)},
-${indent}    emitter_shape: ${r.emitter_shape},
-${indent}    emitter_radius_m: ${f32(r.emitter_radius_m)},
-${indent}    shape_spread: ${f32(r.shape_spread)},
-${indent}    orient_along_velocity: ${r.orient_along_velocity},
-${indent}    use_flipbook: ${r.use_flipbook},
-${indent}    hanabi_enabled: ${r.hanabi_enabled},
-${indent}    speed_mps: ${f32(r.speed_mps)},
-${indent}    gravity_y: ${f32(r.gravity_y)},
-${indent}    drag: ${f32(r.drag)},
-${indent}    turbulence: ${f32(r.turbulence)},
-${indent}    vortex_tangent: ${f32(r.vortex_tangent)},
-${indent}    vortex_centripetal: ${f32(r.vortex_centripetal)},
-${indent}    vortex_lift: ${f32(r.vortex_lift)},
-${indent}    kill_radius_m: ${f32(r.kill_radius_m)},
-${indent}    home_tether: ${f32(r.home_tether)},
-${indent}    jitter_strength: ${f32(r.jitter_strength)},
-${indent}    primary_rgb: (${f32(r.primary_rgb[0])}, ${f32(r.primary_rgb[1])}, ${f32(r.primary_rgb[2])}),
-${indent}    secondary_rgb: (${f32(r.secondary_rgb[0])}, ${f32(r.secondary_rgb[1])}, ${f32(r.secondary_rgb[2])}),
-${indent}    hdr_intensity: ${f32(r.hdr_intensity)},
-${indent}    blend_mode: ${r.blend_mode},
-${indent}    noise_scale: ${f32(r.noise_scale)},
-${indent}    scroll_speed: ${f32(r.scroll_speed)},
-${indent}    swirl_twist: ${f32(r.swirl_twist)},
-${indent}    suction_speed: ${f32(r.suction_speed)},
-${indent}    core_radius: ${f32(r.core_radius)},
-${indent}    erosion_edge: ${f32(r.erosion_edge)},
-${indent}    fresnel_power: ${f32(r.fresnel_power)},
-${indent}    refraction_strength: ${f32(r.refraction_strength)},
-${indent}    pulse_speed: ${f32(r.pulse_speed)},
-${indent}    pulse_power: ${f32(r.pulse_power)},
-${indent}    hue_shift_deg: ${f32(r.hue_shift_deg)},
-${indent}    companion: ${r.companion},
-${indent}    point_light_hdr: ${f32(r.point_light_hdr)},
-${indent})`
+function formatRecipeRon(recipe,indent){
+  const fields=Object.entries(recipe).map(([name,value])=>indent+'    '+name+': '+recipeValue(name,value)+',')
+  return 'EffectRecipe(\n'+fields.join('\n')+'\n'+indent+')'
 }
 
 function buildPrimaryStackRon(slots, settings = {}) {
-  const topFour = slots.slice(0, 4)
   const windMps = clamp(Number(settings.wind ?? 0) || 0, -20, 20)
   const windYaw = clamp(Number(settings.direction ?? 0) || 0, -180, 180)
-  const layersRon = topFour.map(s => `        LayerSlot(
+  const layersRon = slots.map(s => `        LayerSlot(
             effect_id: ${s.effectId},
             recipe: ${formatRecipeRon(s.recipe, '            ')},
             enabled: true,
@@ -416,168 +273,33 @@ ${layersRon}
 `
 }
 
-function buildRustSpawner(title, duration, loop, slots, seed = 1) {
-  const emitterEntries = []
-  for (const [idx, s] of slots.entries()) {
-    const clones = resolveArrayInstances(s.array, seed + idx * 53)
-    for (const cl of clones) {
-      const startNorm = clamp(s.at[0] + cl.delayNorm * (s.at[1] - s.at[0]), 0, 0.99)
-      const endNorm = clamp(s.at[1], startNorm + 0.01, 1.0)
-      const pos = [
-        s.position[0] + cl.offset[0],
-        s.position[1] + cl.offset[1],
-        s.position[2] + cl.offset[2]
-      ]
-      const toPos = s.motion && s.motion.mode !== 'static' && Array.isArray(s.motion.to)
-        ? [s.motion.to[0] + cl.offset[0], s.motion.to[1] + cl.offset[1], s.motion.to[2] + cl.offset[2]]
-        : pos
-      emitterEntries.push({
-        label: `${s.as}_${cl.index}`,
-        slot: s,
-        startSec: startNorm * duration,
-        endSec: endNorm * duration,
-        from: pos,
-        to: toPos,
-        arcHeight: Number(s.motion?.arcHeight ?? 0) || 0,
-        scaleMul: cl.scaleMul,
-        weightMul: cl.intensityMul
-      })
-    }
-  }
-
-  const slotBuilders = emitterEntries.map((entry, idx) => {
-    const r = entry.slot.recipe
-    return `    // Layer ${idx + 1}: ${entry.label} (${entry.slot.effectId} + ${r.companion})
-    {
-        let mut slot = LayerSlot::from_preset(EffectId::${entry.slot.effectId});
-        slot.weight = ${f32(clamp(entry.slot.weight * entry.weightMul, 0.05, 2.5))};
-        slot.scale = ${f32(clamp(entry.slot.scale * entry.scaleMul, 0.2, 3.0))};
-        slot.speed = ${f32(entry.slot.speed)};
-        slot.offset_y_m = 0.0;
-        slot.recipe.capacity = ${r.capacity};
-        slot.recipe.spawn_rate = ${f32(r.spawn_rate)};
-        slot.recipe.burst_count = ${r.burst_count};
-        slot.recipe.lifetime_s = ${f32(r.lifetime_s)};
-        slot.recipe.particle_size_m = ${f32(r.particle_size_m)};
-        slot.recipe.streak_aspect = ${f32(r.streak_aspect)};
-        slot.recipe.emitter_shape = EmitterShape::${r.emitter_shape};
-        slot.recipe.emitter_radius_m = ${f32(r.emitter_radius_m)};
-        slot.recipe.speed_mps = ${f32(r.speed_mps)};
-        slot.recipe.gravity_y = ${f32(r.gravity_y)};
-        slot.recipe.primary_rgb = [${f32(r.primary_rgb[0])}, ${f32(r.primary_rgb[1])}, ${f32(r.primary_rgb[2])}];
-        slot.recipe.secondary_rgb = [${f32(r.secondary_rgb[0])}, ${f32(r.secondary_rgb[1])}, ${f32(r.secondary_rgb[2])}];
-        slot.recipe.hdr_intensity = ${f32(r.hdr_intensity)};
-        slot.recipe.blend_mode = BlendKind::${r.blend_mode};
-        slot.recipe.companion = CompanionPass::${r.companion};
-        slot.recipe.point_light_hdr = ${f32(r.point_light_hdr)};
-        let stack = EffectStack {
-            layers: vec![slot.sanitized()],
-            mixer: StackMixer::default(),
-            paused: false,
-            burst_nonce: 0,
-        };
-        commands.entity(root).with_children(|parent| {
-            parent.spawn((
-                Transform::from_xyz(${f32(entry.from[0])}, ${f32(entry.from[1])}, ${f32(entry.from[2])}),
-                ParticleEmitter::custom(stack),
-                CreativeLayerTrack {
-                    start_s: ${f32(entry.startSec)},
-                    end_s: ${f32(entry.endSec)},
-                    from: Vec3::new(${f32(entry.from[0])}, ${f32(entry.from[1])}, ${f32(entry.from[2])}),
-                    to: Vec3::new(${f32(entry.to[0])}, ${f32(entry.to[1])}, ${f32(entry.to[2])}),
-                    arc_height: ${f32(entry.arcHeight)},
-                },
-            ));
-        });
-    }`
-  }).join('\n')
-
-  return `// SPDX-License-Identifier: Apache-2.0
-// Generated by Eteru-ThreeJS-VFX Creative Converter for Atelier Eteru (game-bevy · Bevy 0.20)
-// Composition: ${title} · Duration: ${f32(duration)} s · Emitters: ${emitterEntries.length}
-
-use bevy::prelude::*;
-use eteru_particle_contract::{
-    BlendKind, CompanionPass, EffectId, EffectStack, EmitterShape, LayerSlot, ParticleEmitter,
-    StackMixer,
-};
-
-#[derive(Component, Clone, Copy, Debug)]
-pub struct CreativeVfxClock {
-    pub elapsed_s: f32,
-    pub duration_s: f32,
-    pub looping: bool,
-}
-
-#[derive(Component, Clone, Copy, Debug)]
-pub struct CreativeLayerTrack {
-    pub start_s: f32,
-    pub end_s: f32,
-    pub from: Vec3,
-    pub to: Vec3,
-    pub arc_height: f32,
-}
-
-/// Spawns the complete multi-layer Creative VFX hierarchy into \`game-bevy\`.
-pub fn spawn_creative_vfx(commands: &mut Commands, origin: Transform) -> Entity {
-    let root = commands
-        .spawn((
-            origin,
-            Visibility::default(),
-            CreativeVfxClock {
-                elapsed_s: 0.0,
-                duration_s: ${f32(duration)},
-                looping: ${Boolean(loop)},
-            },
-        ))
-        .id();
-${slotBuilders}
-    root
-}
-
-/// Advances timed activation windows and analytic 3D trajectories for spawned Creative layers.
-pub fn update_creative_vfx(
-    time: Res<Time>,
-    mut roots: Query<(&mut CreativeVfxClock, &Children)>,
-    mut tracks: Query<(&CreativeLayerTrack, &mut Transform, &mut ParticleEmitter)>,
-) {
-    let dt = time.delta_secs();
-    for (mut clock, children) in &mut roots {
-        clock.elapsed_s += dt;
-        let t = if clock.looping {
-            clock.elapsed_s.rem_euclid(clock.duration_s.max(0.05))
-        } else {
-            clock.elapsed_s.min(clock.duration_s)
-        };
-        for child in children.iter() {
-            if let Ok((track, mut transform, mut emitter)) = tracks.get_mut(child) {
-                let active = t >= track.start_s && t <= track.end_s;
-                emitter.stack.paused = !active;
-                if active {
-                    let span = (track.end_s - track.start_s).max(1e-4);
-                    let u = ((t - track.start_s) / span).clamp(0.0, 1.0);
-                    let s = u * u * (3.0 - 2.0 * u);
-                    let mut pos = track.from.lerp(track.to, s);
-                    pos.y += 4.0 * s * (1.0 - s) * track.arc_height;
-                    transform.translation = pos;
-                }
-            }
-        }
-    }
-}
-`
-}
-
-export function atelierBevyFiles(doc, settings = {}, spec = null) {
+export function atelierBevyFiles(doc, settings = {}, spec = null, notes = []) {
   const duration = Math.max(0.2, Number(doc?.duration ?? spec?.duration ?? settings.duration ?? 3.5) || 3.5)
   const loop = Boolean(doc?.loop ?? spec?.loop ?? settings.repeat)
   const title = doc?.name || settings.short || `Preset #${settings.id ?? 0}`
   const seed = Number(doc?.seed ?? settings.seed ?? 1) >>> 0
-  const layers = extractCreativeLayers(doc, settings)
+  const warnings=new Set()
+  const layers=extractCreativeLayers(doc,settings,warnings)
+  if(layers.some(layer=>!hasNativePreset(layer.rendererType)))
+    warnings.add('Unmapped renderers use the generic native particle preset.')
+  if(layers.some(layer=>layer.motion||layer.envelope))
+    warnings.add('Rust samples motion and envelopes at up to 240 intervals per layer. RON preserves the static recipe.')
+  if(layers.some(layer=>layer.envelope?.decayShift))
+    warnings.add('Animated palette shifts remain in the editable document.')
+  if(layers.some(layer=>layer.array?.count>1||layer.rotation.some(Boolean)||layer.position[0]||layer.position[2]))
+    warnings.add('Use the Rust spawner for arrays, rotation and horizontal offsets.')
+  if(doc?.timeWarp?.length||doc?.level==='scene')
+    warnings.add('Scene direction, actors and time warps are not part of the native particle stack.')
   const slots = layers.map(l => buildSlotModel(l, duration))
 
-  const ron = buildPrimaryStackRon(slots, settings)
-  const rust = buildRustSpawner(title, duration, loop, slots, seed)
+  const stacks=[]
+  for(let i=0;i<slots.length;i+=stackSize){
+    const suffix=i?'_'+(stacks.length+1):''
+    stacks.push({name:'AtelierBevy/effect_stack'+suffix+'.ron',data:buildPrimaryStackRon(slots.slice(i,i+stackSize),settings)})
+  }
+  if(stacks.length>1)warnings.add(slots.length+' layers are split across '+stacks.length+' RON stacks of at most '+stackSize+' layers each.')
+  const rust=buildRustSpawner(title,duration,loop,slots,seed)
+  notes.push(...warnings)
   const manifest = {
     converter: 'eteru-creative-atelier-bevy/1',
     name: title,
@@ -586,6 +308,9 @@ export function atelierBevyFiles(doc, settings = {}, spec = null) {
     seed,
     colorDirector: doc?.colorDirector ?? null,
     beats: doc?.beats ?? [],
+    warnings:[...warnings],
+    stacks:stacks.map(s=>s.name),
+    emitterCount:rust.count,
     layerCount: slots.length,
     layers: slots.map(s => ({
       as: s.as,
@@ -600,22 +325,32 @@ export function atelierBevyFiles(doc, settings = {}, spec = null) {
     }))
   }
 
-  const readme = `# Atelier Eteru Native VFX Package · ${title}
+  const readme = `# Atelier Eteru Native VFX Package · ${singleLine(title).replace(/[<>]/g,c=>c==='<'?'&lt;':'&gt;')}
 
-This directory contains native GPU particle recipes for \`game-bevy\` (\`eteru_particle_contract\` + \`eteru_particle_fx\`),
-converted end-to-end from **VFX Studio Creative**:
+This package approximates the VFX Studio effect with native particles in \`game-bevy\`.
+Review \`creative_recipe.json\` for the layer order, stack filenames and conversion notes.
 
-- \`AtelierBevy/effect_stack.ron\` — Primary up-to-4-layer \`EffectStack\` ready for \`ron::from_str::<EffectStack>\` in \`eteru_particle_room\` or asset packs.
-- \`AtelierBevy/spawn_creative_vfx.rs\` — Complete Bevy 0.20 Rust module spawning every Creative layer, spatial cloner (\`array\`), timing window (\`at\`), Smart Color Director linear RGB palette, and analytic 3D trajectory (\`motion\`).
-- \`AtelierBevy/creative_recipe.json\` — Full cross-engine metadata manifest.
-${spec ? `- \`Bevy/effect.wesl\` + \`atlas.png\` — Pixel-exact baked flipbook shader companion.` : ''}
+## Static recipes
+
+Load \`effect_stack.ron\` and any numbered stacks in manifest order.
+Each file holds up to ${stackSize} layers and can be read with \`ron::from_str::<EffectStack>\`.
+
+## Animated playback
+
+Use \`spawn_creative_vfx.rs\` with Bevy 0.20 and \`eteru_particle_contract\`.
+Register \`update_creative_vfx\` once in the update schedule.
+Call \`spawn_creative_vfx\` for ${rust.count} emitters or \`spawn_creative_vfx_limited\` to cap their count in layer order.
+Keep the returned root entity and despawn it when the effect is no longer needed.
+${spec ? '\nThe package also contains a baked flipbook with an atlas and a Bevy shader.\n' : ''}
+${warnings.size?'\n## Conversion notes\n\n'+[...warnings].map(w=>'- '+w).join('\n')+'\n':''}
 `
 
   const out = [
-    {name: 'AtelierBevy/effect_stack.ron', data: ron},
-    {name: 'AtelierBevy/spawn_creative_vfx.rs', data: rust},
+    stacks[0],
+    {name: 'AtelierBevy/spawn_creative_vfx.rs', data: rust.code},
     {name: 'AtelierBevy/creative_recipe.json', data: JSON.stringify(manifest, null, 2)},
-    {name: 'AtelierBevy/README.md', data: readme}
+    {name: 'AtelierBevy/README.md', data: readme},
+    ...stacks.slice(1)
   ]
   if (doc) {
     out.push({name: 'document.vfx.json', data: JSON.stringify(doc, null, 2)})

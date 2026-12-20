@@ -30,7 +30,7 @@ export function zip(entries,source){
   }
   for(const {name,data,compressed} of entries){
     const path=enc.encode(name),bytes=asBytes(data)
-    if(path.length>65535||name.startsWith('/')||name.split('/').includes('..'))throw Error('Invalid filename')
+    if(path.length>65535||name.startsWith('/')||/(?:^|\/)\.\.(?:\/|$)/.test(name))throw Error('Invalid filename')
     const packed=compressed&&compressed.length<bytes.length?compressed:bytes
     const h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46))
     h.setUint32(0,0x04034b50,true)

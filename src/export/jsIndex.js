@@ -1,4 +1,4 @@
-import {effects} from '../catalog/collection.js'
+import {effects,byId} from '../catalog/collection.js'
 import {taxonomyOf} from '../catalog/taxonomy.js'
 import {names,category} from '../i18n/lang.js'
 
@@ -24,10 +24,12 @@ export function jsRows({includeId=false,includeTiming=false,includeTaxonomy=fals
   type='',role='',archetype='',element='',scale='',playback='',level='',collection='',family=''}={}){
   const search=fold(query.trim())
   const id=/^#?\d+$/.test(search)?Number(search.replace('#','')):null
-  const words=search.split(/\s+/).filter(Boolean)
+  const words=[...new Set(search.split(/\s+/).filter(Boolean))]
   const hasFacet=!!(type||role||archetype||element||scale||playback||level||collection||family)
   const rows=[]
-  for(const e of effects){
+  const selected=id??(scope==='current'?currentId:null)
+  const records=selected==null?effects:byId.has(selected)?[byId.get(selected)]:[]
+  for(const e of records){
     if(scope==='current'&&e.id!==currentId)continue
     if(scope==='favorites'&&!favorites.has(e.id))continue
     if(kind&&kind!==e.kind)continue
@@ -38,7 +40,10 @@ export function jsRows({includeId=false,includeTiming=false,includeTaxonomy=fals
         !same(element,t.element)||!same(scale,t.scale)||!same(playback,t.playback)||
         !same(level,t.level)||!same(collection,t.collection)||!same(family,t.family))continue
     }
-    if(id!==null?e.id!==id:search&&!words.every(w=>searchable(e).includes(w)))continue
+    if(id===null&&words.length){
+      const text=searchable(e)
+      if(!words.every(w=>text.includes(w)))continue
+    }
     const [name,description]=names(e)
     const row=includeId?{id:e.id}:{}
     Object.assign(row,{name,type:e.kind,description})
