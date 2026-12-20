@@ -17,6 +17,8 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 **Opening Combat Studio** · The editor loads the arena when you point to, focus or select a Combat control. Direct Combat links load it alongside the initial effect. Opening the parameters of a surface reaction also prepares **Try in Combat** unless the browser requests data savings. The first selection can take longer on a slow connection. To cancel a pending switch, press **Esc** or choose another workspace.
 
+**Opening an effect** · On devices with parallel shader compilation and enough memory, the editor can link the visible film preview materials together when a new selection first moves. Hover previews, cached effects and the initial view keep their existing loading paths. The first draw can still pause while the graphics driver compiles a new effect.
+
 ## Studio visits
 
 The [public studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/) records one visit request per page load through [GoatCounter](https://www.goatcounter.com/help/pixel). All presets and shared links use the same path. Local previews, offline copies, other hosts and browsers requesting Do Not Track or Global Privacy Control skip tracking and counter reads.

@@ -17,7 +17,7 @@ function stageState(settings){
   return {
     settings,disposed:false,warming:null,world:null,film:null,cinematic:undefined,
     style:undefined,nearView:false,quality:undefined,changed:true,
-    fx:null,subject:null,previewActor:null,previewBinding:null,practice:null,
+    fx:null,prepareSelection:false,subject:null,previewActor:null,previewBinding:null,practice:null,
     docMode:null,sceneDoc:null,sceneRef:null,outgoing:null,debugOverlay:null,cookingOverlay:null,
     userOrbit:false,clipShot:null,manualFrame:false,blockCamera:null,lastPose:null
   }

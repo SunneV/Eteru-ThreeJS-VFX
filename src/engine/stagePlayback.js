@@ -5,7 +5,7 @@ import {sourceSeconds} from './retime.js'
 import {windAt} from './engine.js'
 import {heldTime,impactMotion} from './impactMotion.js'
 import {sampleTime} from './clock.js'
-import {warmScene} from './sceneWarmup.js'
+import {visibleMaterials,warmScene} from './sceneWarmup.js'
 import {hitSurface} from './picking.js'
 
 // Live playback, capture and shader warm-up must all advance the same clock.
@@ -133,6 +133,12 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
   function renderFrame(t,transparent=false){
     const at=sourceSeconds(state.settings,t)
     step(at)
+    // At time zero an emitter can still hide its entire first pose. Queue
+    // visible programs together, before the first draw waits on any of them.
+    if(state.prepareSelection&&!state.sceneDoc&&at>0){
+      state.prepareSelection=false
+      if(!state.previewActor)state.film?.prepare?.(visibleMaterials(state.fx.group),camera,scene)
+    }
     drawScene(at,transparent)
   }
 

@@ -49,9 +49,15 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     const bladePaths=state.previewActor?.bladePaths
     const key=previewKey(s,bladePaths?previewSig:null)
     if(!state.fx||key!==prev) {
-      const replacement=cache.take(key)||buildPreview(s,bladePaths)
+      const cached=cache.take(key)
+      const replacement=cached||buildPreview(s,bladePaths)
+      const series=s.id+'-'+state.style
+      // Only a new selection needs linking. Hover and revisits already have
+      // programs, and the initial frame has its own startup budget.
+      state.prepareSelection=!!(state.fx&&!cached&&lastSeries!==series&&!modest&&
+        !state.previewActor&&state.film&&renderer.extensions?.has('KHR_parallel_shader_compile'))
       if(state.fx)cache.put(prev,state.fx,lastSeries)
-      lastSeries=s.id+'-'+state.style
+      lastSeries=series
       state.fx=replacement;scene.add(state.fx.group)
       prev=key
       glow.color.set(s.colors[1])

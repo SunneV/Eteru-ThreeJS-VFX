@@ -9,12 +9,11 @@ function hasHiddenBranch(node){
 // Three compiles materials even under hidden parents and gathers lights
 // from both arguments. Keep the original scene as the only lighting source.
 // This read-only view visits the visible materials without reparenting them.
-function visibleMaterials(scene){
-  if(!hasHiddenBranch(scene))return scene
+export function visibleMaterials(scene){
   const source=new Group()
   source.traverse=visit=>{
     scene.traverseVisible(node=>{
-      if(!node.isLight)visit(node)
+      if(!node.isLight&&node.material?.visible!==false)visit(node)
     })
   }
   return source
@@ -50,7 +49,7 @@ export async function warmScene(renderer,scene,camera,group,progress,signal){
       object.frustumCulled=false
     })
     renderer.setRenderTarget(target)
-    const source=visibleMaterials(scene)
+    const source=hasHiddenBranch(scene)?visibleMaterials(scene):scene
     const lighting=source===scene?undefined:scene
     if(renderer.compileAsync)await renderer.compileAsync(source,camera,lighting)
     else renderer.compile(source,camera,lighting)
