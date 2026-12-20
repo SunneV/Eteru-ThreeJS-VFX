@@ -1,8 +1,38 @@
 /* Workspaces use the current Studio skin, even while the dialog is open. */
 #curtain:has(.workspaces){background:radial-gradient(ellipse at 50% 30%,#273847f5,#080e16fc 85%);backdrop-filter:blur(16px)}
-#dialog.workspaces{width:min(1180px,94vw);max-height:94dvh;padding:16px 24px 24px;overflow:auto}
-#dialog.workspaces header{height:56px;padding-bottom:14px}
-#dialog.workspaces h2{font-size:clamp(20px,2.1vw,30px)}
+#dialog.workspaces{
+  width:min(1180px,94vw);max-height:calc(100dvh - 28px);padding:0;overflow:auto;scrollbar-width:thin;
+  background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none
+}
+.workspaceWindow{padding:clamp(18px,3.2vh,32px) 24px 24px}
+.cinematic .workspaceWindow{background:linear-gradient(135deg,#293033fa,#171d21fc)}
+#dialog.workspaces header{position:relative;justify-content:center;height:auto;margin:0 0 clamp(20px,3vh,32px)}
+#dialog.workspaces header h2{flex:none;text-align:center;margin:0 auto}
+#dialog.workspaces header button{position:absolute;right:0;top:0}
+#dialog.workspaces .wsLogo{height:clamp(78px,9vw,108px);vertical-align:middle}
+#dialog .homeFooter{
+  align-self:center;text-align:center;color:#fff4df;--accent:#f6cb81;--veil:#fff2;
+  margin-top:clamp(14px,2.8vh,30px);min-height:70px;text-shadow:0 2px 6px #05091099
+}
+#dialog .homeProfiles{justify-content:center;gap:8px;margin:0;--mark-cut:#101925}
+#dialog .homeProfiles a{width:46px;height:44px}
+#dialog .homeProfiles .socialIco{width:36px;height:36px}
+#dialog .homeProfiles strong{font-size:1.04rem;display:flex;align-items:center;gap:16px}
+#dialog .homeProfiles strong::before{content:'';width:1px;height:18px;background:#d1b58266}
+#dialog .homeProfiles a.releaseMark{width:auto;padding:0 8px;font-size:.94rem;font-weight:850;color:var(--accent)}
+#dialog .studioVisits:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:7px;margin:6px auto 0;
+  color:#b8c5d1;font-size:.84rem;font-weight:750
+}
+#dialog .studioVisits .ico{width:16px;height:16px}
+#dialog .studioVisits strong{color:#fff4df;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+  #dialog .homeProfiles{gap:3px}
+  #dialog .homeProfiles a{width:38px}
+  #dialog .homeProfiles .socialIco{width:31px;height:31px}
+  #dialog .homeProfiles a.releaseMark{font-size:.79rem;padding:0 4px}
+  #dialog .homeProfiles strong{font-size:.9rem;gap:8px}
+}
 .workspaceCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1020px){.workspaceCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .workspaceCard{
@@ -92,7 +122,9 @@ body.practicing canvas#view{cursor:crosshair}
   .workspaceCard img{grid-row:span 2;height:100%;aspect-ratio:auto}
   .workspaceCard span,.workspaceCard small{padding:10px}
   .workspaceCard small{padding-top:0;font-size:.76rem}
-  #dialog.workspaces{padding:8px 12px 12px}
+  .workspaceWindow{padding:16px 12px 12px}
+  #dialog.workspaces .wsLogo{height:clamp(54px,18vw,76px)}
+  #dialog.workspaces header{margin-bottom:18px}
   #dialog.context{padding:12px}
   #practiceHud{white-space:normal;flex-wrap:wrap;width:94vw;justify-content:center;bottom:8px}
 }

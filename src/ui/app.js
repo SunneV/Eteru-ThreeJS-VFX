@@ -4,6 +4,7 @@ import {areKindsLoaded,ensureKinds,ensurePack,allKinds,controlsOf} from '../core
 import {delivery} from './delivery.js'
 import {exportMenu} from './exportMenu.js'
 import {paramsContent} from './controls.js'
+import {studioVisits} from './visits.js'
 import {readVariation,restorePalettes,roseEditor,roseSelection,syncVariation,variationLink} from './variation.js'
 import {reactions,readReactions} from '../core/reactionSettings.js'
 import {responseExample} from '../combat/responseExamples.js'
@@ -938,7 +939,7 @@ function openPop(name){
   el.style.left=Math.min(window.innerWidth-el.offsetWidth-12,Math.max(12,rect.x+rect.width/2-el.offsetWidth/2))+'px'
   el.style.top=Math.max(7,rect.top-el.offsetHeight-9)+'px'
 }
-function showModal(type,title,image,html){
+function showModal(type,title,image,html,footer=''){
   if(modal==='sceneFx')sceneEffects.close()
   sound.stop()
   $('#notice').hidden=true
@@ -948,7 +949,8 @@ function showModal(type,title,image,html){
   curtain.hidden=false
   dialog.className='paper '+type
   const badge=type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
-  dialog.innerHTML='<header>'+badge+'<h2 id="modalName">'+title+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
+  const content='<header>'+badge+'<h2 id="modalName">'+title+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
+  dialog.innerHTML=footer?'<div class="paper workspaceWindow">'+content+'</div>'+footer:content
   dialog.scrollTop=0
   $('#dialog button')?.focus({preventScroll:true})
 }
@@ -1474,9 +1476,13 @@ function launchCombat(initial=lastCombat){
     else openWorkspaces()
   }})
 }
+const visits=studioVisits()
 function openWorkspaces(){
   const socials='<nav class="creatorLinks homeProfiles" aria-label="Creator and version">'+creatorLinks(true)+'</nav>'
-  showModal('workspaces',studioLogo(),'layers',socials+workspaceHome())
+  const counter='<div class="studioVisits" hidden>'+icon('eye')+'<span>Studio visits</span><strong></strong></div>'
+  const footer='<footer class="homeFooter">'+socials+counter+'</footer>'
+  showModal('workspaces',studioLogo(),'layers',workspaceHome(),footer)
+  visits.display(dialog.querySelector('.studioVisits'))
   dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
 }
 function openContext(){
@@ -1972,7 +1978,7 @@ document.addEventListener('keydown',e=>{
   if(modal){
     if(e.key==='Enter'&&e.target.id==='query')$('.listRow')?.click()
     if(e.key==='Tab'){
-      const els=[...dialog.querySelectorAll('button:not(:disabled), select, input, [tabindex="0"]')]
+      const els=[...dialog.querySelectorAll('button:not(:disabled), a[href], select, input, [tabindex="0"]')]
       if(e.shiftKey&&e.target===els[0]){e.preventDefault();els.at(-1)?.focus()}
       else if(!e.shiftKey&&e.target===els.at(-1)){e.preventDefault();els[0]?.focus()}
     }
@@ -2096,6 +2102,8 @@ try{
     if(modal==='gallery')frames3d.gallery(true)
   }).catch(()=>{})
   if(!sceneStart)schedulePrefetch()
+  if(document.prerendering)document.addEventListener('prerenderingchange',visits.record,{once:true})
+  else visits.record()
   const hashDoc=decodeDocHash(typeof location==='undefined'?'':location.hash)
   if(hashDoc?.format==='eteru-vfx/1'){
     openDocument(hashDoc).catch(()=>{})

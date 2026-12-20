@@ -15,6 +15,12 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 **Offline** · Download the `-offline.zip` file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and extract the entire archive. Open `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher needs Node.js 20+ or Python 3. Keep the terminal open while using the studio.
 
+## Studio visits
+
+The [public studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/) records one page load at startup through [GoatCounter](https://www.goatcounter.com/help/pixel). All presets and shared links use the same path. The request omits cookies, referrer, query parameters and fragments. Local previews, offline copies, other hosts and browsers requesting Do Not Track or Global Privacy Control skip both requests.
+
+The workspace chooser and README show [visits](https://www.goatcounter.com/help/sessions) for this project. Opening the README or choosing another effect does not add a visit. The [public counter](https://www.goatcounter.com/help/visitor-counter) must be enabled in the site settings. Totals can take up to four hours to refresh. The editor works without the counter and hides it when unavailable.
+
 ## Creative Studio
 
 Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.

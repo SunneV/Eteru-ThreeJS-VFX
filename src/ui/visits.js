@@ -1,0 +1,46 @@
+// One public path for all studio links, independent of the selected effect,
+// seed and private project data. The README reads the same path without a hit.
+const account='https://sunnev.goatcounter.com'
+const path='/Eteru-ThreeJS-VFX'
+const key=encodeURIComponent(path)
+const visitURL=account+'/count?p='+key
+export const counterURL=account+'/counter/'+key+'.json'
+
+export function studioVisits(host=globalThis){
+  const site=host.location,preferences=host.navigator
+  const allowed=site?.origin==='https://sunnev.github.io'&&
+    [path,path+'/',path+'/index.html'].includes(site.pathname)&&
+    preferences?.doNotTrack!=='1'&&!preferences?.globalPrivacyControl
+  const request={credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'}
+  let recorded=false,total
+
+  // Called at boot only. Opening Home, switching workspaces or rolling a
+  // new seed cannot emit another pageview.
+  async function record(){
+    if(!allowed||recorded)return
+    recorded=true
+    try{
+      await host.fetch(visitURL,{...request,mode:'no-cors',cache:'no-store',keepalive:true})
+    }catch{ /* Analytics blockers must not interrupt the editor. */ }
+  }
+
+  async function read(){
+    try{
+      const response=await host.fetch(counterURL,request)
+      if(!response.ok)return null
+      const {count}=await response.json()
+      const value=String(count)
+      return /^\d[\d,.\s]{0,28}$/.test(value)?value:null
+    }catch{return null}
+  }
+
+  async function display(element){
+    if(!allowed||!element)return
+    const count=await (total??=read())
+    if(count===null){total=null;return}
+    element.querySelector('strong').textContent=count
+    element.hidden=false
+  }
+
+  return {record,display}
+}
