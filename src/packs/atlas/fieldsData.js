@@ -58,5 +58,5 @@ export const studies=[
   {id:4883,title:'Viper Cauldron',type:'seal',tone:'venom',paint:'venom',parts:'runes smoke wave',source:'Bubbling Venom Sigil',
     note:'Hollow green bubbles break through a toxic cloud and leave small rings behind.'},
   {id:4884,title:'Parting Veil',type:'smoke',tone:'ash',paint:'wake',parts:'smoke trail',source:'Interactive Ground Fog',
-    note:'A moving probe pushes mist aside along a curved path and the displaced banks drift closed.'}
+    note:'Move the pointer across the mist. Banks roll away from the wake and close as the disturbance settles.'}
 ]

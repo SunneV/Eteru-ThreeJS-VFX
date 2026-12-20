@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {lcg} from '../../core/rng.js'
+import {dynamics} from './dynamics.js'
 import {surface,volume} from './material.js'
 
 const {sin,cos,PI,min,max,abs}=Math
@@ -41,7 +42,7 @@ export function brush(group,r,mask){
   const transform=new T.Object3D(),point=new T.Vector3(),plane=new T.Quaternion()
   const batches=[]
   const solids=new Map()
-  const clouds=batch(group,'Medium',new T.BoxGeometry(2,2,2),volume(clock,random[0]*12,low),160,4)
+  const clouds=batch(group,'Medium',new T.BoxGeometry(2,2,2),volume(clock,random[0]*12,low),256,4)
   batches.push(clouds)
   const lines=mask==null||/line|ring/.test(mask)?
     batch(group,'Filaments',new T.CylinderGeometry(1,1,2,low?6:10,1,true),surface(true),3000,6):null
@@ -69,7 +70,18 @@ export function brush(group,r,mask){
       write(clouds,p.x,p.y,p.z,w,h,d,hex,.48*ink[offset+3])
     }
   }
-  let fade=0
+  const transport=dynamics(r)
+  let fade=0,time=0
+  // Let highlights die before the smoke. Keep short combat strokes and
+  // authored long performances on their own attack and release curves.
+  const tail=r.kind==='atlas'&&!r.mini&&r.duration<10
+  const smooth=x=>x*x*(3-2*x)
+  function envelope(slot){
+    if(!tail)return fade
+    const mode=slot===clouds?slot.buffers[2].array[slot.mesh.count]:-1
+    const length=mode===1?.108:mode===2?.22:mode===3?.17:slot===lines?.19:.14
+    return fade*smooth(min(1,(1-time)/length))
+  }
   function write(slot,x,y,z,rx,ry,rz,color,alpha){
     const {mesh,pigment,limit}=slot
     if(mesh.count>=limit)throw Error('Volume Atlas capacity exceeded: '+mesh.name)
@@ -78,7 +90,7 @@ export function brush(group,r,mask){
     transform.scale.set(abs(rx),abs(ry),abs(rz))
     transform.updateMatrix()
     mesh.setMatrixAt(mesh.count,transform.matrix)
-    pigment.setXYZW(mesh.count,c.r,c.g,c.b,alpha*fade)
+    pigment.setXYZW(mesh.count,c.r,c.g,c.b,alpha*envelope(slot))
     mesh.count++
   }
   function gem(x,y,z,rx,ry,rz,color,alpha=1,ax=0,ay=0,az=0,shape='crystal'){
@@ -116,9 +128,10 @@ export function brush(group,r,mask){
   return {fog,gem,line,ring,wx:0,wz:0,rand:i=>random[i&4095],
     hue:u=>spectrum[Math.floor(96*(u-Math.floor(u)))%96],
     count:n=>max(1,Math.round(n*density)),
-    begin(t,wx,wz,gain=1,phase=t){
+    begin(t,wx,wz,gain=1,phase=t,edge=.06){
+      time=t
       clock.value=phase*(r.turbulence??1)
-      fade=gain*min(1,t/.06,(1-t)/.06)
+      fade=gain*smooth(min(1,t/edge,(1-t)/edge))
       this.wx=wx;this.wz=wz
       for(const {mesh} of batches)mesh.count=0
     },
@@ -127,6 +140,7 @@ export function brush(group,r,mask){
         const source=lines??solids.get(r.mini)
         if(source?.mesh.count)halo(source,Math.ceil(source.mesh.count/(low?48:120)))
       }
+      transport(batches,time,this.wx,this.wz)
       for(const {mesh,buffers} of batches){
         mesh.visible=mesh.count>0
         if(!mesh.visible)continue

@@ -24,7 +24,10 @@ const surfaceFragment=`
     float facing=abs(dot(N,normalize(eye)));
     float light=dot(N,normalize(vec3(-.4,.85,.35)));
     float edge=pow(1.-min(1.,facing),3.);
-    vec3 lit=dye.rgb*(.55+.72*max(light,0.)+edge)+.24*edge;
+    float reflected=pow(max(0.,dot(reflect(-normalize(eye),N),normalize(vec3(.4,.6,.7)))),15.);
+    float rim=pow(1.-min(1.,facing),5.);
+    vec3 lit=dye.rgb*(.29+1.14*max(light,0.)+.58*edge);
+    lit+=sqrt(dye.rgb)*(.14+.42*rim)+vec3(.69,.85,1.)*(.22*edge+.86*reflected);
     gl_FragColor=vec4(lit,dye.a);
   }
 `
@@ -50,9 +53,11 @@ const volumeVertex=`
   varying vec4 dye;
   varying float mode,viewZ;
   varying vec3 local,ray;
+  varying float cell;
   void main(){
     mat4 mv=modelViewMatrix*instanceMatrix;
     vec4 p=mv*vec4(position,1.);
+    cell=fract(float(gl_InstanceID)*.618034)*27.;
     local=position;
     ray=inverse(mat3(mv))*(isOrthographic?vec3(0.,0.,-1.):p.xyz);
     viewZ=isOrthographic?1.:-p.z;
@@ -65,12 +70,17 @@ const volumeFragment=depthSource+`
   varying vec4 dye;
   varying float mode,viewZ;
   varying vec3 local,ray;
+  varying float cell;
   uniform float clock,grain;
   // Bounded, advected gyroid noise in volume space.
   float eddy(vec3 p){
     p.y-=clock*5.;
-    p+=sin(p.yzx*1.73+grain+clock*3.)*.52;
-    return dot(sin(p),cos(p.zxy))*.33;
+    p+=vec3(cell,grain,cell*.43);
+    p+=sin(p.yzx*1.73+grain+clock*3.)*.6;
+    float broad=dot(sin(p),cos(p.zxy));
+    vec3 q=p.zxy*2.35+sin(p.yzx*1.8-clock*2.);
+    float fold=dot(sin(q),cos(q.zxy));
+    return broad*.29+fold*.18;
   }
   void main(){
     float len=length(ray);
@@ -88,7 +98,7 @@ const volumeFragment=depthSource+`
     }
     if(b<=a)discard;
     float stride=(b-a)/float(STEPS);
-    float optical=0.;
+    float optical=0.,light=0.;
     for(int i=0;i<STEPS;i++){
       vec3 p=local+d*(a+(float(i)+.5)*stride);
       float r=dot(p,p);
@@ -97,8 +107,10 @@ const volumeFragment=depthSource+`
         density=3.*smoothstep(.42,.85,r)*(1.-smoothstep(.85,1.,r));
       }else if(mode>.5){
         float v=eddy(p*vec3(4.,mode>1.5?1.9:4.,4.));
-        density=smoothstep(.04,.78,1.-r+v*.63)*(1.-r)*(.8+v);
-        if(mode>1.5)density*=1.6*smoothstep(-.4,.35,v-p.y*.48);
+        float lobe=1.-r+v*.72;
+        density=smoothstep(.08,.72,lobe)*(1.-r)*(.98+v);
+        light+=density*(.62+.36*p.y-.23*p.x+.38*v);
+        if(mode>1.5)density*=1.9*smoothstep(-.34,.3,v-p.y*.5);
       }
       optical+=density;
     }
@@ -107,8 +119,11 @@ const volumeFragment=depthSource+`
     float opacity=1.-exp(-tau*1.45);
     if(opacity<.001)discard;
     vec3 emission=dye.rgb*(.72+min(tau,1.3));
-    if(mode>1.5&&mode<2.5)emission+=vec3(.9,.52,.13)*tau*tau;
-    if(mode>.5&&mode<1.5)emission=dye.rgb*(.64+.24*center.y+.32*optical/float(STEPS));
+    if(mode>1.5&&mode<2.5){
+      emission=mix(.56*dye.rgb,dye.rgb*1.65,smoothstep(.06,.68,tau));
+      emission+=vec3(1.,.51,.13)*smoothstep(.41,1.39,tau)*1.48;
+    }
+    if(mode>.5&&mode<1.5)emission=dye.rgb*(.25+1.25*light/max(optical,.001))*(1.-.33*min(1.,tau))+.038*light/float(STEPS);
     gl_FragColor=vec4(emission,opacity);
   }
 `

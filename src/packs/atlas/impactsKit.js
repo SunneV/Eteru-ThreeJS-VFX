@@ -8,17 +8,33 @@ export const remap=(t,start)=>sat((t-start)/(1-start))
 
 export function fork(f,t,x,y,z,X,Y,Z,color=2,width=.021,alpha=1,seed=0){
   let a=x,b=y,c=z
-  const k=seed*31+floor(t*28)*137
+  const k=seed*47+floor(t*19)*137
+  const dx=X-x,dy=Y-y,dz=Z-z,len=sqrt(dx*dx+dy*dy+dz*dz)
+  const bend=min(.58,.14+.14*len),jag=min(.27,.076*len)
   for(let i=1;i<=12;i++){
-    const u=i/12,j=.35*sin(PI*u)
-    const p=x+(X-x)*u+j*(f.rand(k+i)-.5)
-    const q=y+(Y-y)*u+j*(f.rand(k+i+20)-.5)
-    const r=z+(Z-z)*u+j*(f.rand(k+i+40)-.5)
-    f.line(a,b,c,p,q,r,width*(1-.66*u),color,alpha)
-    if(i===4||i===8){
-      const dx=f.rand(k+i+77)-.5,dz=f.rand(k+i+90)-.5
-      f.line(a,b,c,a+dx,b-.19,c+dz,width*.48,color,alpha)
-      f.line(a+dx,b-.19,c+dz,a+dx*1.3,b-.55,c+dz*1.7,width*.21,color,alpha)
+    const u=i/12,j=bend*sin(PI*u)
+    const p=x+dx*u+j*(f.rand(k+i)-.5)
+    const q=y+dy*u+j*(f.rand(k+i+20)-.5)
+    const r=z+dz*u+j*(f.rand(k+i+40)-.5)
+    const w=width*(1-.61*u),gain=alpha*(.74+.26*f.rand(k+i+87))
+    f.line(a,b,c,p,q,r,w*2.35,1,gain*.32)
+    const m=(a+p)*.5+jag*(f.rand(k+i+112)-.5)
+    const n=(b+q)*.5+jag*(f.rand(k+i+144)-.5)
+    const o=(c+r)*.5+jag*(f.rand(k+i+199)-.5)
+    f.line(a,b,c,m,n,o,w,color,gain)
+    f.line(m,n,o,p,q,r,w,2,gain)
+    if(i===3||i===6||i===9){
+      const sx=(f.rand(k+i+77)-.5)*len*.6,sz=(f.rand(k+i+90)-.5)*len*.6
+      const sy=(f.rand(k+i+33)-.58)*len*.58
+      let tx=m,ty=n,tz=o
+      for(let j=1;j<=6;j++){
+        const s=j/6,wiggle=jag*.68
+        const ex=m+sx*s+wiggle*(f.rand(k+i*j)-.5)
+        const ey=n+sy*s+wiggle*(f.rand(k+33+i*j)-.5)
+        const ez=o+sz*s+wiggle*(f.rand(k+44+i*j)-.5)
+        f.line(tx,ty,tz,ex,ey,ez,w*(.58-.39*s),j%3?color:2,gain)
+        tx=ex;ty=ey;tz=ez
+      }
     }
     a=p;b=q;c=r
   }
@@ -42,9 +58,11 @@ export function debris(f,u,n=42,x=0,y=0,z=0,size=1,shape='rock',color=0){
 export function ripple(f,u,size=2.8,x=0,z=0,color=2){
   if(u<=0||u>=1)return
   const r=size*rise(u),alpha=life(u)
+  for(let i=0;i<6;i++)f.ring(x,.075+.065*sin(u*6+i),z,r*(.78+.04*i),.007+.003*i,i%2?1:color,
+    .7*alpha,.026*sin(i),i*turn,.022*cos(i),i+u*3,.78+.72*sin(i)**2)
   f.ring(x,.075,z,r,.026,color,alpha)
   f.ring(x,.11,z,r*.93,.009,color,.7*alpha)
-  f.fog(x,.08,z,r,.23,r,color,.52*alpha,3)
+  f.fog(x,.08,z,r,.19,r,1,.29*alpha,3)
 }
 
 export function cracks(f,u,n=9,x=0,z=0,size=1){
@@ -57,7 +75,11 @@ export function cracks(f,u,n=9,x=0,z=0,size=1){
       if(d>r*rise(2*u))break
       const b=a+.35*(f.rand(i*6+j)-.5)
       const p=x+d*cos(b),q=z+d*sin(b)
-      f.line(X,.037,Z,p,.037,q,(7-j)*.006,j===1?2:1,1-u*u)
+      f.line(X,.037,Z,p,.037,q,(7-j)*.007,j===1?2:1,1-u*u)
+      if(j%2){
+        const branch=b+(i%2?.62:-.62)
+        f.line(p,.039,q,p+.31*r*cos(branch),.039,q+.31*r*sin(branch),.011,1,1-u)
+      }
       X=p;Z=q
     }
   }

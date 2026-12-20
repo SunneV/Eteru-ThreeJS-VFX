@@ -41,22 +41,29 @@ export function mantle(f,t){
 
 // Across each row, plate normals turn independently along the shield.
 export function plates(f,t,scale,breakup,fold){
-  const n=4
+  const n=3
   for(let j=-1;j<=1;j++){
-    for(let i=-n;i<=n;i++){
-      const slot=(j+1)*9+i+n,a=(i+(j%2)*.5)*.291
+    const side=j!==0
+    for(let i=-n;i<=(side?n-1:n);i++){
+      const slot=(j+1)*9+i+n,a=(i+(side ? .5 : 0))*.419
       const u=ease((t-.015*abs(i)-.023*(j+1))*6)
       const k=u*(fold?1-ease((t-.76-abs(i)*.02)*6):1)
       if(!k)continue
-      const w=.43*scale*k
-      const r=1.59*scale+breakup*f.rand(slot)
+      const w=.448*scale*k
+      const r=1.94*scale+breakup*f.rand(slot)
       const x=r*sin(a),y=1.54+j*.76*scale+(1-k)*.94+breakup*(1-3.1*breakup)
-      const z=scale*(1.59-1.59*cos(a))-breakup*f.rand(slot+39)
+      const z=scale*(1.94-1.94*cos(a))-breakup*f.rand(slot+39)
       const rot=a+(1-k)*1.7+breakup*6
       const alpha=k*(1-breakup)
-      f.gem(x,y,z,w,w*1.12,w*.39,1,alpha,0,-rot,0,'crystal')
-      f.gem(x+.11*sin(-rot),y,z+.11*cos(rot),w*.74,w*.83,w*.22,2,alpha*.65,0,-rot,0,'crystal')
+      const glint=.5+.5*cos(t*13-a*3+j*.9)
+      f.gem(x,y,z,w,w*1.06,w*.37,1,alpha,0,-rot,0,'crystal')
+      f.gem(x-.135*scale*sin(rot),y,z+.135*scale*cos(rot),w*.69,w*.73,w*.11,2,alpha*(.22+.24*glint),0,-rot,0,'crystal')
       f.fog(x,y,z,w*1.28,w*1.28,w,1,alpha*.43)
+      for(let edge=0;edge<6;edge++){
+        const b=edge*PI/3+PI/2,s=w*cos(b),v=w*sin(b)
+        const X=x+cos(rot)*s-.07*sin(rot),Z=z+sin(rot)*s+.07*cos(rot)
+        f.fog(X,y+v,Z,.076,.084,.076,2,.61*glint*alpha)
+      }
     }
   }
 }
@@ -64,7 +71,7 @@ export function plates(f,t,scale,breakup,fold){
 export function rampart(f,t){
   f.fog(0,1.54,.48,1.88,1.36,.62,1,.33,1)
   plates(f,t,1.09,0,true)
-  f.ring(0,.18,1.73,1.73,.014,2,.84,0,0,0,-PI+.16,PI-.32)
+  f.ring(0,.18,2.11,2.11,.014,2,.84,0,0,0,-PI+.16,PI-.32)
 }
 
 export function parry(f,t){
@@ -75,8 +82,16 @@ export function parry(f,t){
     f.line(-2.44+2.42*p,h+.45*(1-p),2.6-2.36*p,-1.66+1.66*p,h,1.91-1.71*p,.05,2)
     return
   }
-  f.line(-2.22,h-.21,.42,2.22,h+.21,.42,.056,3,(1-q)**4)
-  f.fog(0,h,.36,.91,.91,.91,2,(1-q)**3)
+  for(let i=0;i<14;i++){
+    const a=i*PI/7+.1,w=i%7===0?2.22:.58+.42*f.rand(i)
+    let x=0,y=h
+    for(let j=1;j<=7;j++){
+      const k=j/7,X=k*w*cos(a),Y=h+k*w*sin(a)
+      f.line(x,y,.42,X,Y,.42,.046*(1-.89*k),2,(1-q)**4*(1-.54*k))
+      x=X;y=Y
+    }
+  }
+  f.fog(0,h,.36,.79,.79,.79,2,.81*(1-q)**3)
   const n=f.count(69)
   for(let i=0;i<n;i++){
     const travel=q*(.36+1.47*f.rand(i)),a=i*2.4

@@ -1,3 +1,4 @@
+import {furrowPoint} from './furrows.js'
 import {Vector3} from 'three'
 import {missilePoint,missedTail} from './flight.js'
 import {chargeEnergy} from './volume.js'
@@ -20,7 +21,7 @@ const profiles={
 const impulse={
   special:{angelic:1.55},
   slash:{chain:1,rise:.87,plunge:1.55,drive:1.19},
-  wave:{direct:1,sway:.9,spiral:1.27},
+  wave:{direct:1,sway:.9,spiral:1.27,furrows:.82},
   beam:{channel:1,pulse:1.29,vortex:1.17,sweep:.79,pillar:1.65},
   lightning:{arc:1,chain:.73,thunder:1.55,cloud:1.23,urchin:1.09,tempest:1.41},
   orb:{direct:1,lob:1.25,spiral:1.12,detonate:1.52,supernova:1.94,orchard:1.32},
@@ -67,6 +68,7 @@ export function mistForces(plan,cast,emit){
     emit(center,center,r,gust,4.2*strength,turn*strength,.86*strength,.94*strength,4.8,{band,bias,seed,age})
   }
   function release(e,beat,t,power){
+    if(c.variant==='furrows'&&e.index)return
     if(e.secondary||c.type==='special')return
     const age=t-e.launch
     if(age>.82)return
@@ -116,6 +118,23 @@ export function mistForces(plan,cast,emit){
       emit(from,to,r,direction,drive*3.1*gain,spin*gain,.69*gain,.84*gain,dropStep,sample)
     }
   }
+  // Three overlapping swept paths follow the cutting edge from the floor
+  // through the upper fog. Reuse the two-sided wake solver with zero delay.
+  const immediate={drop:0}
+  const heights=[.105,.64,1.24]
+  function bladeWake(e,t,dt,power,missed){
+    const end=e.contact+(missed?missedTail:0)
+    if(t<=e.launch||t-dt>=end)return
+    const strength=power*(missed?1-smooth((t-e.contact)/missedTail):1)
+    for(let i=0;i<heights.length;i++){
+      furrowPoint(e,Math.max(e.launch,t-dt),heights[i],from)
+      furrowPoint(e,Math.min(t,end),heights[i],to)
+      const energy=strength*(1-.18*i)
+      direction.subVectors(to,from).setY(0).normalize().multiplyScalar(1.7*energy)
+      emit(from,to,(.54+.05*i)*Math.sqrt(e.radius),direction,8.2*energy,0,
+        1.64*energy,.49*energy,.61,immediate)
+    }
+  }
   function attack(e,t,dt){
     if(t<e.launch||t>e.contact+e.hold+1.17)return
     if(e.groupWard?.primary===false)return
@@ -125,7 +144,8 @@ export function mistForces(plan,cast,emit){
     release(e,beat,t,power)
     const missed=e.defense==='evade'&&!meteor
     const tail=missed?missedTail:e.hold
-    if(ranged&&!e.secondary)arrowWake(e,t,dt,beat,power,missed)
+    if(c.variant==='furrows')bladeWake(e,t,dt,power,missed)
+    else if(ranged&&!e.secondary)arrowWake(e,t,dt,beat,power,missed)
     else if(c.type!=='slash'&&c.type!=='special'&&!e.secondary&&age<=Math.max(tail,dt)){
       if(ray){
         from.copy(e.origin)

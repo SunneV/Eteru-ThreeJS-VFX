@@ -8,7 +8,7 @@ import {mistSettings} from './mistSettings.js'
 export const attacks={slash:'Sword',wave:'Blade wave',beam:'Beam',orb:'Fireball',volley:'Sky volley',bow:'Bow',crossbow:'Crossbow',lightning:'Lightning',meteor:'Meteor',special:'Special'}
 export const variants={
   slash:{chain:'Chain',rise:'Rising',plunge:'Dive',drive:'Thrust'},
-  wave:{direct:'Straight',sway:'Swerve',spiral:'Corkscrew'},
+  wave:{direct:'Straight',sway:'Swerve',spiral:'Corkscrew',furrows:'Crescent Furrows'},
   beam:{channel:'Channel',pulse:'Pulse',vortex:'Vortex',sweep:'Sweep',pillar:'Sky pillar'},
   meteor:{fall:'Skyfall',comet:'Comet',cataclysm:'Cataclysm'},
   lightning:{arc:'Arc',chain:'Chain',thunder:'Sky strike',cloud:'Storm cloud',urchin:'Arc Urchin',tempest:'Thunder Kiln'},
@@ -41,6 +41,9 @@ export const elements={
 }
 export const colorNames=['Shadow','Body','Edge','Core','Debris','Impact']
 export const maxShots=24
+export const maxOpponents=10
+export const maxFurrows=maxOpponents
+export const arenaRange={min:20,max:50,default:24}
 const choose=(map,key,def)=>typeof key==='string'&&Object.hasOwn(map,key)?key:def
 const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max,Math.round(+v))):d
 export const isBlade=type=>type==='wave'||type==='slash'
@@ -50,7 +53,9 @@ export function combatConfig(input={}){
   const skin=choose(elements,input.skin,defaultSkin(type))
   const colors=elements[skin].colors.map((c,i)=>typeof input.colors?.[i]==='string'&&/^#[0-9a-f]{6}$/i.test(input.colors?.[i])?input.colors[i]:c)
   const special=type==='special'
-  const enemies=clamp(input.enemies,1,4,special?1:type==='meteor'?4:2)
+  const furrows=type==='wave'&&input.variant==='furrows'
+  const shots=clamp(input.shots,1,furrows?maxFurrows:maxShots,furrows?3:7)
+  const enemies=clamp(input.enemies,1,maxOpponents,furrows?shots:special?1:type==='meteor'?4:2)
   const seed=clamp(input.seed,0,2147483647,731)
   const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
   const settings={lightning:recipes.conduct,meteor:recipes.shore,slash:recipes.cuts,
@@ -65,8 +70,9 @@ export function combatConfig(input={}){
     wardHp:clamp(input.wardHp,50,1500,240),
     protector:clamp(input.protector,0,enemies,0),fortitude:clamp(input.fortitude,1,40,12),
     behavior:choose(behaviors,input.behavior,'scripted'),brainSeed:clamp(input.brainSeed,0,2147483647,seed),
-    power:choose(powers,input.power,special?'ultimate':type==='meteor'?'heavy':'normal'),count:clamp(input.count,1,6,isBlade(type)?3:1),
-    wave:choose(waves,input.wave,'arc'),enemies,shots:clamp(input.shots,1,maxShots,7),
+    power:choose(powers,input.power,special?'ultimate':type==='meteor'?'heavy':'normal'),count:clamp(input.count,1,6,isBlade(type)&&!furrows?3:1),
+    wave:choose(waves,input.wave,'arc'),enemies,shots,
+    distance:clamp(input.distance,arenaRange.min,arenaRange.max,arenaRange.default),
     motion:choose(movements,input.motion,'step'),aim:choose(patterns,input.aim,'cycle'),
     focus:clamp(input.focus,0,enemies-1,0),
     defenses:Array.from({length:enemies},(_,i)=>choose(reactions,input.defenses?.[i],'hit')),
@@ -130,11 +136,34 @@ export function planCombat(input={},player=null){
   const fast=c.power==='quick',ultimate=c.power==='ultimate',blast=explosive(c.variant)
   const rand=stream(c.seed,1),order=stream(c.seed,2)
   const beats=[],events=[]
-  const start=player?player.slice():[c.type==='slash'?-2.4:-5.9,0,(rand()-.5)*1.8]
+  const offsetZ=(rand()-.5)*1.8
+  const spawn=[-c.distance/2,0,c.behavior==='scripted'?offsetZ:0]
+  const start=player?player.slice():spawn
   const burst=c.type==='crossbow'&&c.variant==='burst'
   const meteor=c.type==='meteor',chain=c.type==='lightning'&&c.variant==='chain',sweep=c.variant==='sweep'
   const all=meteor||chain||sweep||c.variant==='thunder'
-  const count=all?c.enemies:c.type==='volley'?c.shots:burst?3:1
+  const furrows=c.variant==='furrows'
+  const count=all?c.enemies:furrows||c.type==='volley'?c.shots:burst?3:1
+  if(meteor&&c.enemies>4){
+    // Leave room for radial launches and dodges around the point of impact.
+    const radius=1.8+.15*(c.enemies-4),angle=enemies[0].phase
+    for(const enemy of enemies){
+      const a=angle+enemy.i*Math.PI*2/c.enemies
+      enemy.home=[radius*Math.cos(a),0,radius*Math.sin(a)]
+    }
+  }else if(c.enemies>4){
+    // Spread the front in an arc so the outer lanes stay inside the arena.
+    for(const enemy of enemies){
+      const lane=2*enemy.i/(c.enemies-1)-1
+      enemy.home=[4.9-2.95*lane*lane,0,lane*(c.enemies-1)*.84]
+    }
+  }
+  // Distance is measured on the ground from spawn to the formation center.
+  const mean=enemies.reduce((p,o)=>[p[0]+o.home[0]/c.enemies,p[1]+o.home[2]/c.enemies],[0,0])
+  for(const enemy of enemies){
+    enemy.home[0]+=c.distance/2-mean[0]
+    enemy.home[2]+=spawn[2]-mean[1]
+  }
   const epicenter=enemies.reduce((p,o)=>p.map((x,k)=>x+o.home[k]/c.enemies),[0,0,0])
   const hits=enemies.map(()=>0)
   function tactical(){
@@ -167,7 +196,7 @@ export function planCombat(input={},player=null){
       from=beat.stance
       continue
     }
-    const center=melee?victim.home:[-4.1+rand()*1.25,0,lane*(.9+rand()*1.7)]
+    const center=melee?victim.home:[-c.distance/2+.24+rand()*1.05,0,lane*(.9+rand()*1.7)]
     if(player&&!melee){
       const advance=({step:.2,dash:1.75,blink:2.1,teleport:2.65})[c.motion]
       const space=Math.max(0,Math.hypot(victim.home[0]-from[0],victim.home[2]-from[2])-3.5)
@@ -190,19 +219,26 @@ export function planCombat(input={},player=null){
       c.type==='beam'?'staff_cast_beam':c.type==='orb'?'staff_thrust_fire':'orbit_chant_poise'
     const beat={i,clip,start:time,from,stance,yaw,ready,release,lane,reverse:i%2===1,main:victim.i,
       bend:lane*(.16+rand()*.38),power:ultimate?1.83:heavy?1.45:fast?.74:1}
-    const interval=meteor||c.variant==='thunder'?0:sweep?.56:chain?.24:burst?.119:(heavy?.115:.078)+rand()*.024
+    const interval=furrows?.034:meteor||c.variant==='thunder'?0:sweep?.56:chain?.24:burst?.119:(heavy?.115:.078)+rand()*.024
     let finish=release
     for(const [j,target] of targets.entries()){
       const enemy=enemies[target],defense=chooseDefense(enemy,i),dodge=defense==='evade'
       const launch=chain&&j?events.at(-1).contact+.046:sweep&&j?events.at(-1).contact+.36:release+j*interval
+      const path=Math.hypot(enemy.home[0]-stance[0],enemy.home[2]-stance[2])
+      const travelScale=melee||c.variant==='rain'||chain&&j?1:
+        1+Math.max(0,path-10)*(isRanged(c.type)?.042:c.type==='beam'||c.type==='lightning'?.014:.052)
       const flight=c.variant==='pillar'?.34:c.variant==='cloud'?.245:meteor?2.45:c.variant==='thunder'?.21:sweep?.12:({lightning:.155,slash:0,beam:.12,wave:.54,orb:.76,volley:.67,bow:.46,crossbow:.33}[c.type])*
-        (.92+rand()*.16)*(fast?.74:ultimate?1.13:1)*({lob:1.75,spiral:1.36,rain:1.22,pierce:.6}[c.variant]??1)
+        travelScale*(.92+rand()*.16)*(fast?.74:ultimate?1.13:1)*({lob:1.75,spiral:1.36,rain:1.22,pierce:.6,furrows:1.65}[c.variant]??1)
       const slow=meteor?(enemies.length===1&&dodge?.49:0):dodge?(melee?.23:.49):0
       const contact=launch+flight+slow
       const event={variant:c.variant,id:events.length,beat:i,index:j,target,launch,contact,slow,flight,
         hold:c.variant==='pillar'?1.09:c.variant==='cloud'?.48:chain?.215:c.type==='lightning'?.23:sweep?.32:c.type==='beam'?(c.variant==='pulse'?.94:c.variant==='vortex'?1.1:heavy?.72:.42):0,defense,
         radius:beat.power*(.91+rand()*.16),curve:(rand()-.5)*1.2,
         roll:(rand()-.5)*.55,seed:Math.floor(rand()*0x7fffffff)}
+      if(furrows){
+        event.fan=count===1?0:2*j/(count-1)-1
+        event.radius*=.89
+      }
       if(meteor){
         event.strike=contact
         event.center=epicenter

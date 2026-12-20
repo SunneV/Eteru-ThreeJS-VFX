@@ -19,7 +19,7 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.
 
-* **Library → Minis** lists 516 reusable [Volume Atlas](VOLUME_ATLAS.md) clips. Filter by material, source name, element or phase. Drag a result to the grid or timeline. Each instance has its own palette, clock and transform.
+* **Library → Minis** lists 561 reusable [Volume Atlas](VOLUME_ATLAS.md) clips. Filter by material, source name, element or phase. Drag a result to the grid or timeline. Each instance has its own palette, clock and transform. Use **Motion** to morph the shape, set gravity or move an attractive or repulsive point. In the full preset editor these controls appear under **Study and physics**. Hover over Parting Veil to push fog or Cinder Deflection to aim the fire. Pointer history lasts for the current take and is omitted from exported settings.
 * **Library → Presets** lists all 4,925 effects. **Blocks** contains 46 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
 * **Parts** lists 139 elements from the blocks. Search for sparks, a beam core, foam or a portal rim. For the individual parts of any preset, use the layers icon beside its ID. Preview and drag each part independently. **B** or **K** focuses the same library even when folded.
 * **My FX → History** opens stored versions. Preview a version and restore it as the current edit. Export JSON to keep a copy outside the browser.

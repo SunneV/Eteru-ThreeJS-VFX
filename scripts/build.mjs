@@ -77,6 +77,11 @@ await Promise.all([
   copyTree(path.join(root,'scenes'),'scenes')
 ])
 
+if(process.env.VFX_ATLAS_REFERENCES){
+  const {compareFiles}=await import('./atlas-build.mjs')
+  await compareFiles(process.env.VFX_ATLAS_REFERENCES,outDist,common)
+}
+
 const serverScript=`import {createServer} from 'node:http'
 import {readFile,realpath} from 'node:fs/promises'
 import {exec} from 'node:child_process'

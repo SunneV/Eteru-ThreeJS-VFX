@@ -42,10 +42,11 @@ const combatSchema={type:'object',additionalProperties:false,properties:{
   shell:choice({hex:1,glass:1,prism:1,tide:1}),barrierId:{type:'integer',minimum:0,maximum:999999},
   fractureMs:{type:'integer',minimum:350,maximum:3000},
   ...Object.fromEntries(Object.entries(mistControls).map(([key,{min,max}])=>[key,{type:'integer',minimum:min,maximum:max}])),
-  mist:{type:'boolean'},camera:choice({cinema:1,side:1}),protector:{type:'integer',minimum:0,maximum:4},fortitude:{type:'integer',minimum:1,maximum:40},
-  enemies:{type:'integer',minimum:1,maximum:4},count:{type:'integer',minimum:1,maximum:6},
-  shots:{type:'integer',minimum:1,maximum:api.maxShots},aim:choice(api.patterns),focus:{type:'integer',minimum:0,maximum:3},
-  defenses:{type:'array',items:choice(api.reactions),maxItems:4},impact:choice(api.impacts),
+  mist:{type:'boolean'},camera:choice({cinema:1,side:1}),protector:{type:'integer',minimum:0,maximum:api.maxOpponents},fortitude:{type:'integer',minimum:1,maximum:40},
+  distance:{type:'integer',minimum:api.arenaRange.min,maximum:api.arenaRange.max,description:'Initial formation distance in metres.'},
+  enemies:{type:'integer',minimum:1,maximum:api.maxOpponents},count:{type:'integer',minimum:1,maximum:6},
+  shots:{type:'integer',minimum:1,maximum:api.maxShots},aim:choice(api.patterns),focus:{type:'integer',minimum:0,maximum:api.maxOpponents-1},
+  defenses:{type:'array',items:choice(api.reactions),maxItems:api.maxOpponents},impact:choice(api.impacts),
   force:{type:'integer',minimum:30,maximum:180},skin:choice(api.elements),seed:{type:'integer',minimum:0,maximum:2147483647},
   colors:{type:'array',items:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},maxItems:6}
 }}

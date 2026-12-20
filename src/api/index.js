@@ -22,7 +22,7 @@ export function search(query='',filters={},{limit=20,cursor}={}){
 export const catalogSize=count
 export {compatibleModes,actionPlan,actionProfile,ACTION_LABELS,PREVIEW_MODES,equipmentFor,EQUIPMENT_LABELS,DEFAULT_DISTANCE,previewSettings,SCENARIOS,scenariosFor} from './actions.js'
 export {combatCatalog,filterCombatCatalog} from '../combat/catalog.js'
-export {combatConfig,planCombat,attacks,movements,reactions,patterns,impacts,elements,waves,maxShots,variants,powers,behaviors} from '../combat/plan.js'
+export {combatConfig,planCombat,attacks,movements,reactions,patterns,impacts,elements,waves,maxShots,maxFurrows,maxOpponents,arenaRange,variants,powers,behaviors} from '../combat/plan.js'
 export {combatLink,readCombat} from '../combat/links.js'
 export {CONTEXT_FILTERS,contextTags} from '../catalog/contextFilters.js'
 export {lookup} from './catalog.js'

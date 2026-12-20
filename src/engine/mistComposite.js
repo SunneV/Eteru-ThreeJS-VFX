@@ -16,7 +16,7 @@ export const composite=`
   uniform mat4 worldFromClip;
   uniform vec3 eye,glow,mistLook,mistLow,mistHigh;
   uniform vec2 inverseSize;
-  uniform float span,layers,clock;
+  uniform float span,width,layers,clock,resolution;
   uniform vec4 vertical;
   float noise3(vec3 p){
     vec3 i=floor(p),f=fract(p);
@@ -57,8 +57,8 @@ export const composite=`
     float range=length(ray);
     ray/=max(.00001,range);
     vec3 inv=1./mix(ray,vec3(.00001),lessThan(abs(ray),vec3(.00001)));
-    vec3 a=(vec3(-span*.5,.0,-span*.5)-eye)*inv;
-    vec3 b=(vec3(span*.5,(vertical.w+.32)*mistLook.y+.26,span*.5)-eye)*inv;
+    vec3 a=(vec3(-width*.5,.0,-span*.5)-eye)*inv;
+    vec3 b=(vec3(width*.5,(vertical.w+.32)*mistLook.y+.26,span*.5)-eye)*inv;
     vec3 lo=min(a,b),hi=max(a,b);
     float nearT=max(0.,max(lo.x,max(lo.y,lo.z)));
     float farT=min(range,min(hi.x,min(hi.y,hi.z)));
@@ -79,7 +79,8 @@ export const composite=`
         float body=noise3(q);
         float fine=noise3(q*3.4+body*1.7);
         float warp=.31*(body-.5)+.115*(fine-.5);
-        vec2 st=clamp((p.xz+vec2(warp,-.6*warp))/span+.5,vec2(.002),vec2(.998));
+        vec2 st=(p.xz+vec2(warp,-.6*warp))/vec2(width,span)+.5;
+        st.y=clamp(st.y,.5/resolution,1.-.5/resolution);
         vec2 state=sampleMist(st,p.y+warp)*smoothstep(.05,.81,body*.66+fine*.34);
         float alpha=1.-exp(-state.x*ds*.41);
         vec3 tint=mix(mistLow,mistHigh,clamp(.19+p.y*.83,0.,1.));

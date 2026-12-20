@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {createBlockContext} from '../core/blocks.js'
 import {createTracker,makeBlockMaterial} from '../blocks/shared.js'
-import {smooth,stream} from './plan.js'
+import {maxOpponents,smooth,stream} from './plan.js'
 import {attackDamage} from './damage.js'
 
 const byContact=(a,b)=>a.contact-b.contact||a.id-b.id
@@ -104,12 +104,12 @@ function panels(radius){
 // at the last block. Entries of subsequent projectiles also clear locally.
 const opening=`
   uniform float fraction,radius;
-  uniform vec3 hole,ports[4];
+  uniform vec3 hole,ports[${maxOpponents}];
   float removal(vec3 p){
     if(fraction<0.)return 0.;
     float reach=.22+fraction*3.48;
     float gap=distance(p,hole)/radius-reach;
-    for(int i=0;i<4;i++)gap=min(gap,distance(p,ports[i])/radius-.16);
+    for(int i=0;i<${maxOpponents};i++)gap=min(gap,distance(p,ports[i])/radius-.16);
     return 1.-smoothstep(-.035,.035,gap);
   }
 `
@@ -480,7 +480,7 @@ export function createGroupWard(group,plan,cast){
   const palette=plan.wardPalette?.length>=3?plan.wardPalette:['#112875','#149aae','#87fff0']
   const ctx=createBlockContext({group:root,duration,seed:plan.config.seed,palette})
   const tracker=createTracker(ctx)
-  const ports=Array.from({length:4},()=>new T.Vector3(0,-radius*4,0))
+  const ports=Array.from({length:maxOpponents},()=>new T.Vector3(0,-radius*4,0))
   for(const e of plan.events)if(!e.groupWard&&e.launch<breach+duration&&e.contact>breach){
     ports[e.target].copy(intercept(plan,e,e.origin)).sub(center)
   }

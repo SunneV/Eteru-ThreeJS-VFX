@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compare effects · Eteru Volume Atlas</title>
+  <style>
+    :root{color-scheme:dark;--edge:#303c42;--muted:#a1b0b7;--mint:#86e2cb;--gold:#ffcb86}
+    *{box-sizing:border-box}
+    body{margin:0;background:#101519;color:#f7f9fa;font:14px/1.45 system-ui,sans-serif}
+    main{max-width:1760px;margin:auto;padding:clamp(12px,2.4vw,36px)}
+    header,.controls,.panel-title,.settings{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header{margin-bottom:20px;flex-wrap:wrap}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(21px,2vw,30px);letter-spacing:-.04em;font-weight:600}
+    h2{font-size:clamp(16px,1.35vw,22px);font-weight:550;letter-spacing:-.02em}
+    h3{font-size:14px}
+    small{color:var(--accent,var(--mint));font-size:11px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+    .controls{flex-wrap:wrap;justify-content:start;gap:8px;max-width:100%}
+    button,select,input{font:inherit;accent-color:var(--accent)}
+    button,select,input[type=number]{background:#202a30;border:1px solid #3b4b55;border-radius:7px;color:inherit;padding:9px 13px;cursor:pointer}
+    button:hover,select:hover{background:#2b3840}
+    :focus-visible{outline:2px solid var(--accent,var(--mint));outline-offset:3px}
+    button:disabled{opacity:.55}
+    #effect{width:min(36vw,480px);max-width:100%}
+    #play{min-width:88px;font-weight:650;background:var(--mint);color:#112822;border-color:transparent}
+    a{color:var(--accent);text-decoration:none;font-size:13px;font-weight:550}
+    a:hover{text-decoration:underline}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.5vw,24px)}
+    section{--accent:var(--mint);display:grid;grid-template-rows:auto auto 1fr;min-width:0;background:#182025;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+    section:first-child{--accent:var(--gold)}
+    .panel-title,.panel-body{padding:15px clamp(14px,1.5vw,22px)}
+    .panel-title{min-height:84px}
+    .panel-title a{white-space:nowrap}
+    .stage{position:relative;background:#090e13;aspect-ratio:16/9;min-width:0;border-block:1px solid var(--edge)}
+    canvas{display:block;position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none}
+    .panel-body{padding-bottom:22px}
+    .settings{margin-bottom:10px}
+    .settings button{font-size:12px;padding:4px 9px;color:var(--muted)}
+    .fields{display:grid;gap:7px}
+    label{display:grid;grid-template-columns:minmax(108px,31%) minmax(0,1fr) 58px;gap:9px;min-height:29px;align-items:center;font-size:13px;color:#d4dde2}
+    label input{margin:0;cursor:pointer}
+    label input[type=range]{width:100%;min-width:0}
+    label input:not([type=range]),label select{grid-column:2/-1;justify-self:end;max-width:100%;padding:3px 6px}
+    label input[type=color]{width:100%;border:0;background:none;padding:0}
+    output{text-align:right;font:12px ui-monospace,monospace;color:var(--accent)}
+    details{padding:6px 0;border-top:1px solid var(--edge)}
+    summary{cursor:pointer;color:var(--accent)}
+    .help,#status{margin-top:12px;font-size:13px;color:var(--muted)}
+    #status:empty{display:none}
+    #status.error{color:#ffac98}
+    @media(max-width:900px){
+      .controls{width:100%}
+      #effect{flex:1}
+      .panel-title{justify-content:center;align-items:start;flex-direction:column;gap:3px;min-height:106px}
+      label{grid-template-columns:minmax(0,1fr) 58px}
+      label span{grid-column:1/-1}
+      label input:not([type=range]),label select{grid-column:1/-1;justify-self:start}
+      .stage{aspect-ratio:4/3}
+    }
+    @media(max-width:620px){
+      #effect{flex:1 0 100%}
+      .grid{grid-template-columns:minmax(0,1fr)}
+      section{display:contents}
+      .panel-title{min-height:0;padding:4px 0}
+      .panel-body{grid-row:5;padding:12px;background:#182025;border-radius:12px}
+      section:last-child .panel-body{grid-row:6}
+      .stage{aspect-ratio:16/9}
+      label{grid-template-columns:99px minmax(0,1fr) 56px}
+      label span{grid-column:auto}
+      label input:not([type=range]),label select{grid-column:2/-1;justify-self:end}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><small>Eteru · Volume Atlas</small><h1>Compare effects</h1></div>
+      <div class="controls">
+        <select id="effect" aria-label="Effect pair" disabled></select>
+        <button id="play" disabled>Pause</button>
+        <button id="restart" disabled>Restart</button>
+      </div>
+    </header>
+    <div class="grid">
+      <section>
+        <div class="panel-title">
+          <div><small>00GameDevs · @00vchannel</small><h2 id="reference"></h2></div>
+          <a id="origin" target="_blank" rel="noopener noreferrer">View original ↗</a>
+        </div>
+        <div class="stage"><canvas id="source" aria-label="00GameDevs preview"></canvas></div>
+        <div class="panel-body">
+          <div class="settings"><h3>Original parameters</h3><button id="sourceReset" disabled>Defaults</button></div>
+          <div class="fields" id="sourceFields"></div>
+        </div>
+      </section>
+      <section>
+        <div class="panel-title">
+          <div><small id="number">Eteru</small><h2 id="title"></h2></div>
+          <a id="editor" target="_blank" rel="noopener">Open in editor ↗</a>
+        </div>
+        <div class="stage"><canvas id="local" aria-label="Eteru preview"></canvas></div>
+        <div class="panel-body">
+          <div class="settings"><h3>Eteru physics and shape</h3><button id="localReset" disabled>Defaults</button></div>
+          <div class="fields" id="localFields"></div>
+          <p class="help">Positive gravity pulls down. Negative point force attracts and positive force repels. Move the point with X, Y and Z.</p>
+        </div>
+      </section>
+    </div>
+    <p id="status" role="status">Loading previews…</p>
+  </main>
+  <script type="module" src="./compare.js"></script>
+</body>
+</html>

@@ -56,3 +56,15 @@ export const numberFields={
   turbulence:['Turbulence',0,2,.05,'%'],height:['Elevation',0,2.5,.05,' m'],
   wind:['Wind speed',0,18,.1,' m/s'],direction:['Direction',0,359,1,'°'],gusts:['Gusts',0,1,.05,'%']
 }
+
+// Keep renderer-specific ranges scoped to the current kind. Old project
+// files omit new fields and retain the preset defaults supplied by stateFor.
+export const rangeFor=(state,key)=>controlsOf(state).dynamics?.[key]??numberFields[key]
+export function restoreNumbers(state,data){
+  for(const key of Object.keys(state)){
+    const range=rangeFor(state,key)
+    if(!range||!Number.isFinite(data[key]))continue
+    const [,lo,hi,step]=range
+    state[key]=Math.max(lo,Math.min(hi,step===1?Math.round(data[key]):data[key]))
+  }
+}

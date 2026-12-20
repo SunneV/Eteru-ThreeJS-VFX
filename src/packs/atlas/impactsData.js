@@ -22,7 +22,7 @@ export const studies=[
   {id:4905,title:'Silhouette Punch',type:'feedback',tone:'ink',paint:'punch',hit:.38,parts:'orb impact sparks',source:'Impact Frame',
     note:'An ink silhouette hangs inside a pulsing shell before a second starburst throws spikes into depth.'},
   {id:4906,title:'Whiteout Puncture',type:'feedback',tone:'ink',paint:'puncture',hit:.46,parts:'orb sparks impact',source:'Impact Frame 2',
-    note:'A collapsing monochrome sphere releases a dense radial spray of ink needles and white stars.'},
+    note:'A needle pierces a collapsing monochrome sphere through five tilted shock fronts and scatters white streaks.'},
   {id:4907,title:'Furnace Fan',type:'fire',tone:'fire',paint:'fan',hit:.21,parts:'wave sparks smoke',source:'Surging Flame Tide',
     note:'A fan of fire curls up a moving front and spits embers past the crest.'},
   {id:4908,title:'Furnace Procession',type:'fire',tone:'fire',paint:'procession',hit:.29,parts:'runes vortex cracks smoke',source:'Hellfire Pillar',

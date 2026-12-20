@@ -15,7 +15,7 @@ function rod(parent,name,material,radius,start,end){
   shaft.rotation.x=Math.PI/2
   return shaft
 }
-const lengthOf=type=>type==='crossbow'?.63:.96
+const lengthOf=type=>type==='crossbow'?.56:.78
 
 // Shared by the loaded and flying models. The point, not the shaft center,
 // occupies the world-space sample of the flight path.
@@ -27,11 +27,11 @@ export function projectileMesh(group,type,colors=[]){
   const bronze=steel(0xffbf65),fletching=new T.MeshBasicMaterial({color:colors[2]??0x79dfff,side:T.DoubleSide})
   const point=steel(0xe4efff)
   point.emissive.set(colors[1]??0x508090).multiplyScalar(.48)
-  const size=bolt?.115:.16
-  rod(dart,'shaft',steel(0x513124),bolt?.018:.014,-length,-size*.65)
+  const size=bolt?.091:.116
+  rod(dart,'shaft',steel(0x513124),bolt?.013:.011,-length,-size*.65)
   rod(dart,'ferrule',bronze,.023,-size-.045,-size*.71)
   rod(dart,'nock',bronze,.021,-length,-length+.04)
-  const head=add(dart,'broadhead',new T.ConeGeometry(bolt?.043:.064,size,4),point,0,0,-size*.5)
+  const head=add(dart,'broadhead',new T.ConeGeometry(bolt?.034:.047,size,4),point,0,0,-size*.5)
   head.rotation.x=Math.PI/2
   if(!bolt)head.scale.z=.38
   const quill=new T.Shape()
@@ -44,7 +44,7 @@ export function projectileMesh(group,type,colors=[]){
   for(let i=0;i<3;i++){
     const feather=add(dart,'fletching',fin,fletching,0,0,-length+.026)
     feather.rotation.z=i*Math.PI*2/3
-    if(bolt)feather.scale.set(1,.77,.75)
+    feather.scale.set(1,bolt?.61:.74,bolt?.63:.81)
   }
   return dart
 }

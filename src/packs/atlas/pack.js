@@ -1,5 +1,5 @@
 import {defineKind,definePack} from '../../core/registry.js'
-import {hint,select} from '../../core/controls.js'
+import {hint,range,select} from '../../core/controls.js'
 import {studies as air} from './airData.js'
 import {studies as fields} from './fieldsData.js'
 import {studies as flight} from './flightData.js'
@@ -22,18 +22,33 @@ const tones={
 export const atlas=Object.entries({flight,fields,air,impacts})
   .flatMap(([family,list])=>list.map(s=>({...s,family}))).sort((a,b)=>a.id-b.id)
 
+// Shared by the preset inspector, editable layers and document schema.
+const dynamics={
+  atlasGravity:['Gravity',-2,2,.05,'',0,'Positive gravity pulls down. Negative gravity lifts.'],
+  atlasMorph:['Shape morph',0,2,.01,'×',1,'A value of 1 preserves the original shape.'],
+  atlasForce:['Point force',-2,2,.05,'',0,'Negative force attracts. Positive force repels.'],
+  atlasX:['Point X',-4,4,.05,' m',0,'Local horizontal position of the force.'],
+  atlasY:['Point Y',0,4,.05,' m',1.5,'Local height of the force.'],
+  atlasZ:['Point Z',-4,4,.05,' m',0,'Local depth of the force.']
+}
+const physicsHint='Positive gravity pulls down. Negative force attracts and positive force repels. Move the point with X, Y and Z.'
+const motionKeys=Object.keys(dynamics)
+const motionParams=Object.fromEntries(Object.entries(dynamics).map(([key,[label,minimum,maximum,,,value,description]])=>
+  [key,{type:'number',minimum,maximum,default:value,description,'x-label':label,'x-range':'editor'}]))
+
 export function atlasCatalog(){
   return atlas.map(({id,title,note,source,parts,hit,type,tone,family,paint},variant)=>{
     const [element,...colors]=tones[tone].split(' ')
-    const point=type==='projectile'?[1.61,paint==='comet'?.35:1.47,0]:
+    const point=paint==='crucible'?[-1.45,.04,0]:type==='projectile'?[1.61,paint==='comet'?.35:1.47,0]:
       type==='beam'?[paint==='deflect'?-.27:2.23,1.48,0]:[0,0,0]
-    const phases=hit?[[0,'Gather'],[hit*.58,'Release'],[hit,'Contact'],[.82,'Dissolve']]:
+    const phases=paint==='crucible'?[[0,'Blade'],[.45/21,'Unravel'],[2/21,'Vortex'],[6.5/21,'Bloom'],
+      [10.3/21,'Ignition'],[13.18/21,'Sweep'],[17.72/21,'Aftershocks'],[19.12/21,'Cool']]:hit?[[0,'Gather'],[hit*.58,'Release'],[hit,'Contact'],[.82,'Dissolve']]:
       [[0,'Form'],[.22,'Rise'],[.51,'Sustain'],[.82,'Dissolve']]
     return {
       id,cat:'volume-atlas',kind:'atlas',variant,short:title,name:note,
       inspiration:'Volume Atlas',element,scaleTag:family==='impacts'?'epic':'medium',
       colors:colors.map(c=>'#'+c),size:1,energy:1,mods:[],loop:false,phases,
-      duration:type==='feedback'?1.25:family==='impacts'?3.6:family==='flight'?2.65:4,
+      duration:paint==='crucible'?21:paint==='deflect'?5:paint==='roses'?8:type==='feedback'?1.25:family==='impacts'?3.6:family==='flight'?2.65:4,
       contacts:hit?[{at:hit,type:'impact',point,power:.7,span:.18,x:0,y:0}]:[],
       keywords:[family,type,parts,source?'00gamedevs 00vchannel '+source:'eteru original'].join(' ')
     }
@@ -43,14 +58,16 @@ export function atlasCatalog(){
 export default definePack({key:'atlas',label:'Volume Atlas',catalog:atlasCatalog,
   search:{fresh:true},
   kinds:[defineKind({kind:'atlas',
-    params:{variant:{type:'integer',minimum:0,maximum:atlas.length-1,default:0,description:'Volume Atlas study index.'},
+    defaults:Object.fromEntries(motionKeys.map(key=>[key,motionParams[key].default])),
+    params:{...motionParams,variant:{type:'integer',minimum:0,maximum:atlas.length-1,default:0,description:'Volume Atlas study index.'},
       mini:{type:'string',enum:Object.keys(labels),description:'Isolate one animated material or geometry channel.'},
       miniFrom:{type:'number',minimum:0,maximum:1,description:'First source phase.'},
       miniTo:{type:'number',minimum:0,maximum:1,description:'Last source phase.'},
       contacts:{type:'array',description:'Contact markers in normalized time.'}},
-    controls:{measure:'spell',clip:[
+    controls:{measure:'spell',title:'Study and physics',keys:motionKeys,dynamics,physicsHint,clip:[
       select('studyClipID','Study',(s,ui)=>Object.fromEntries(ui.records.filter(e=>e.kind===s.kind).map(e=>[e.id,e.short])),s=>s.id),
-      hint(s=>s.name)
+      hint(s=>s.name),range('atlasGravity'),range('atlasMorph'),range('atlasForce'),hint(physicsHint),
+      range('atlasX'),range('atlasY'),range('atlasZ')
     ]},
     search:{families:['spells'],tags:'volumetric volume atlas',classify:e=>({type:atlas[e.variant].type}),
       ward:e=>atlas[e.variant].type==='barrier',

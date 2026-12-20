@@ -108,6 +108,7 @@ export function createStage(canvas,initial) {
     if(visible.landscape&&(changedLight||!world.group.visible))world.setMood?.(m)
     world.group.visible=visible.landscape
     studio.visible=visible.floor
+    studio.material.uniforms.arena.value=combat?farScale*6:0
     world.setPlatform(visible.dais)
     if(dais.visible!==visible.dais){dais.visible=visible.dais;renderer.shadowMap.needsUpdate=true}
   }
@@ -209,7 +210,7 @@ export function createStage(canvas,initial) {
     if(doc.palette?.[1])glow.color.set(doc.palette[1])
     const hallScale=Math.max(1,Number(doc.stage?.params?.hallScale??1))
     const stageFog=doc.stage?.preset==='meadow-aqueduct'?2.4:(hallScale>1.2?Math.min(2.6,hallScale):1)
-    const fogScale=Math.max(1,Number(doc.stage?.params?.fogScale??stageFog))
+    const fogScale=Math.max(1,(take?.plan?.config?.distance??0)/12,Number(doc.stage?.params?.fogScale??stageFog))
     applyBackdrop(settings.mood||'night',settings.platform,fogScale,doc.stage?.preset,!!take)
     if(settings.quality!==quality){
       quality=settings.quality||'auto'
@@ -669,7 +670,22 @@ export function createStage(canvas,initial) {
   // starting from the displayed shot instead of the director's resting pose.
   controls.addEventListener('start',()=>{orbitPending=true})
   controls.addEventListener('end',()=>{orbitPending=false})
+  const cursor=new T.Vector2()
+  function steer(e){
+    if(sceneDoc||!fx||canvas.dataset.recording)return
+    const aim=fx.group.children[0]?.children[0]?.userData.aimRay
+    if(!aim)return
+    if(!e||e.buttons)aim(camera,null)
+    else{
+      const rect=canvas.getBoundingClientRect()
+      cursor.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height)
+      aim(camera,cursor)
+    }
+    changed=true
+  }
+  canvas.addEventListener('pointerleave',()=>steer(null))
   canvas.addEventListener('pointermove',e=>{
+    steer(e)
     if(controls.enabled&&orbitPending&&e.buttons&&(e.movementX||e.movementY))takeOrbit()
   },true)
   canvas.addEventListener('wheel',()=>{if(controls.enabled&&controls.enableZoom)takeOrbit()},true)

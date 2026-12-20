@@ -3,6 +3,7 @@
 // Director & Beats). Clean UI layer boundaries with data-driven dispatch.
 import {BLOCK_BY_ID, BLOCK_CATALOG} from '../blocks/catalog.js'
 import {byId} from '../catalog/collection.js'
+import {controlsOf} from '../core/registry.js'
 import {
   CREATIVE_BLOCK_GROUPS,
   createBlockLayer,
@@ -1120,6 +1121,9 @@ export function createCreativeStudio({
     const kind = layer.effect?.render?.kind || ''
     const blockDef = BLOCK_BY_ID[kind]
     const blockParams = layer.effect?.render?.params ?? {}
+    const {dynamics,physicsHint}=controlsOf({kind})
+    const physics=dynamics?Object.entries(dynamics).map(([key,[label,min,max,step,unit,initial]])=>
+      slider('blkParam:'+key,label,blockParams[key]??initial,min,max,step,unit)).join(''):''
 
     const blockFieldsHtml = blockDef ? Object.entries(blockDef.params || {}).map(([pk, spec]) => {
       const cur = blockParams[pk] ?? spec.default
@@ -1140,6 +1144,7 @@ export function createCreativeStudio({
     return `
       <div class="crSection">
         ${blockFieldsHtml ? `<h4>${esc(blockDef.name)}</h4>${blockFieldsHtml}</div><div class="crSection">` : ''}
+        ${physics ? `<h4>Physics and shape</h4>${physics}<p class="hint">${esc(physicsHint)}</p></div><div class="crSection">` : ''}
         <h4>Motion path</h4>
         <div class="crPills">
           ${MOTION_MODES.map(m => `<button type="button" class="seg ${(mot.mode || 'static') === m ? 'active' : ''}" data-cr="motionMode:${m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}

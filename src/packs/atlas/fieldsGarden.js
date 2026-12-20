@@ -32,16 +32,17 @@ export function briar(f,t){
 }
 
 export function meadow(f,t){
+  f.gem(0,.022,0,2.29,.047,2.29,0,.91,0,0,0,'orb')
   for(let i=0;i<11;i++){
-    const d=.47*(i%4)
-    f.fog(d*cos(i*7),.12,d*sin(i*7),.95,.36,.83,1,.32,1)
+    const d=.57*(i%4)
+    f.fog(d*cos(i*7),.12,d*sin(i*7),.95,.36,.83,1,.18,1)
   }
   const n=f.count(217)
   for(let i=0;i<n;i++){
     const r=2.26*(i/n)**.5,a=2.4*i,x=r*cos(a),z=r*sin(a)
-    const h=.23+.47*f.rand(i),wind=.37*sin(t*13+x*2.07+z)+.17*f.wx
+    const h=.31+.44*f.rand(i),wind=.29*sin(t*13+x*2.07+z)+.061*f.wx
     const sway=.21*sin(t*8+i)+.1*f.wz
-    f.gem(x+.27*wind*h,.41*h,z,.073,h*.69,.046,i%4?1:0,.97,sway,a,wind,'cone')
+    f.gem(x+.27*wind*h,.41*h,z,.14,h*.69,.115,i%4?1:0,.97,sway,a,wind,'cone')
     if(i%11===0){
       const X=x-wind*h*.58,Z=z+sway*h*.37
       f.line(x,.03,z,X,h,Z,.012,0)

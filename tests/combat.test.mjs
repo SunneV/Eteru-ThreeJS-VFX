@@ -37,8 +37,8 @@ test('combat links round-trip all controls and visual edits leave the seeded fig
 
 test('links and direct inputs enforce safe counts, valid colors and available targets',()=>{
   const hostile=decode('?combat=volley&enemies=999&focus=8&count=12&force=500&shots=999&seed=3000000000&motion=constructor&defenses=guard,invalid,hit,ward,evade&colors=00ddff,bad')
-  assert.deepEqual([hostile.enemies,hostile.focus,hostile.count,hostile.shots,hostile.force,hostile.seed],[4,3,6,24,180,2147483647])
-  assert.deepEqual(hostile.defenses,['guard','hit','hit','ward'])
+  assert.deepEqual([hostile.enemies,hostile.focus,hostile.count,hostile.shots,hostile.force,hostile.seed],[10,8,6,24,180,2147483647])
+  assert.deepEqual(hostile.defenses,['guard','hit','hit','ward','evade','hit','hit','hit','hit','hit'])
   assert.equal(hostile.motion,'step')
   assert.equal(hostile.colors[0],'#00ddff')
   assert.equal(hostile.colors[1],elements[hostile.skin].colors[1])

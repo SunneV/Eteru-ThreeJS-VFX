@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {furrowFlight} from './furrows.js'
 import {fxMaterial} from '../core/material.js'
 import {projectileMesh} from './archery.js'
 import {isRanged,flightPhase,sat,smooth,stream} from './plan.js'
@@ -16,6 +17,7 @@ export function missilePoint(e,type,t,out){
   out.y+=Math.sin(Math.PI*u)*bend*(.47+e.curve)
   out.addScaledVector(e.side,bend*e.curve*Math.sin(Math.PI*2*u))
   const k=Math.sin(Math.PI*u)
+  if(e.variant==='furrows')out.addScaledVector(e.side,e.fan*1.35*k)
   if(e.variant==='lob')out.y+=3.07*4*u*(1-u)
   if(e.variant==='spiral'){
     const a=3.75*Math.PI*u+e.roll
@@ -137,6 +139,7 @@ function coreMesh(group,orb,colors,seed){
 // A blade wave is cut in the observed sweep plane and launched along the
 // actual tip-to-target line. Mirrored cuts and cross cuts share that line.
 export function flightRenderer(group,c,colors,flavor,emit){
+  if(c.variant==='furrows')return furrowFlight(group,c,colors,missedTail)
   const type=c.type,beam=type==='beam',wave=type==='wave',orb=type==='orb'
   const ranged=isRanged(type),bolt=type==='crossbow'
   const head=ranged?projectileMesh(group,type,colors):orb||type==='volley'?coreMesh(group,orb,colors,c.seed%149):null
@@ -205,7 +208,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
       head.quaternion.setFromUnitVectors(forward,dir)
       head.rotateZ(t*(orb?4:1.6)+e.roll)
       if(orb)head.material.uniforms.uTime.value=t
-      const r=(orb?.43:.101)*size*(.07+.93*charging)*gain
+      const r=(orb?.32:.074)*size*(.07+.93*charging)*gain
       head.scale.set(r,r,r*(orb?1.1:4.7))
       halo(orb?point:e.origin,e.heading,(orb?.76:.38)*size,gain*(orb?.6:1-smooth(age/.15)),t*1.35+e.roll)
       if(orb){

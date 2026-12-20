@@ -1,6 +1,8 @@
-import {bolt,clamp,cracks,ease,halo,sparks,tau} from './flightMotion.js'
+import {weaponScale} from './weaponScale.js'
+import {bolt,clamp,ease,halo,sparks,tau} from './flightMotion.js'
+import * as impact from './flightImpacts.js'
 
-const {PI,sin,cos,max}=Math
+const {PI,sin,cos}=Math
 
 function fire(f,x,y,t,u,stars=false){
   const c=stars?'#ac3dff':1
@@ -9,7 +11,14 @@ function fire(f,x,y,t,u,stars=false){
     f.fog(x-2*a,y+sin(b)*a*.24+a*.16,cos(b)*a*.24,r*1.6,r,r,i%4?c:2,.78-a*.58,2)
   }
   f.gem(x,y,0,.37,.31,.31,2,.97,t*8,0,t*6,'orb')
-  f.fog(x,y,0,.51,.51,.51,2,.84,3)
+  f.fog(x,y,0,.54,.49,.49,1,.71,2)
+  for(let i=0;i<32;i++){
+    const v=(f.rand(i+5)+t*3)%1,a=tau*f.rand(i+73)+t*11
+    const r=(.24+.32*sin(PI*v))*(.62+f.rand(i+130)*.56)
+    const X=x-v*2.15,Y=y+cos(a)*r+.31*v,Z=sin(a)*r
+    f.fog(X,Y,Z,.46*(1-v)+.09,.12,.15,i%3?c:1,(1-v)*.86,2)
+    f.line(X,Y,Z,X-.22,Y+.054,Z,.012,2,1-v)
+  }
   if(stars)for(let i=0;i<3;i++){
     const b=t*17+tau*i/3,Y=y+.52*sin(b),Z=.52*cos(b)
     f.gem(x-.27,Y,Z,.09,.09,.09,'#ffb331',1,0,0,0,'orb')
@@ -19,7 +28,11 @@ function fire(f,x,y,t,u,stars=false){
 }
 
 function needle(f,x,y,t){
-  f.gem(x,y,0,.6,.1,.1,3)
+  f.gem(x,y,0,.73,.11,.11,3)
+  for(let i=0;i<4;i++){
+    const a=PI*i*.5+t*12
+    f.gem(x-.27,y+.12*cos(a),.12*sin(a),.33,.092,.032,1,1,a,0,-.52)
+  }
   f.fog(x-.49,y,0,1.3,.24,.24,1,.93)
   for(let j=0;j<4;j++)bolt(f,x-1.6,y,0,x+.32,y,0,t,.56,j%2+1,j,false)
   sparks(f,x-.48,y,0,t*4,15)
@@ -101,7 +114,13 @@ function arrow(f,x,y,t,u){
 function pike(f,x,y,t,u){
   const d=1-ease(t*3.4)
   f.fog(x-.16,y,0,1.46,.46,.46,1,.67,1)
-  f.gem(x,y,0,.97,.15,.15,2,1-d,t*7)
+  f.gem(x,y,0,1.31,.2,.2,2,1-d,t*7)
+  f.line(x-1.57,y,0,x+.14,y,0,.046,2,1-d)
+  for(let i=0;i<4;i++){
+    const a=PI*i/2+t*9
+    f.gem(x-.64,y+.24*cos(a),.24*sin(a),.68,.112,.093,1,1-d,a,0,-.28)
+    f.line(x-1.19,y+.48*cos(a),.48*sin(a),x+.81,y,0,.019,2,1-d)
+  }
   for(let i=0;i<18;i++){
     const a=i*2.4+t*8,b=.3+f.rand(i)*.93,r=.16+d*b
     const Y=y+r*cos(a),Z=r*sin(a),X=x-.61+i*.054
@@ -111,62 +130,25 @@ function pike(f,x,y,t,u){
   if(u)halo(f,x-.74,y,0,.43,2)
 }
 
-function eruption(f,x,y,t,u,kind){
-  const d=ease(u*3.7),v=1-u
-  const frost=kind==='ice'||kind==='rotor'||kind==='pike',burn=kind==='fire'||kind==='star'
-  const r=.21+d*(1.02-.4*u)
-  f.fog(x,y,0,r,r,r,2,.88*v,3)
-  for(let i=0;i<9;i++){
-    const a=tau*i/9,b=r*(.6+.47*f.rand(i)),Y=y+sin(a)*b
-    f.fog(x+b*cos(a),max(.15,Y+u*.4),b*sin(a*3),.52,.38+u*.4,.47,
-      burn&&u>.42?0:1,.68*v,burn&&u<.42?2:1)
-    if(frost)f.gem(x+cos(a)*r*1.4,max(.1,Y-u*u),r*sin(a*3),.11,.29,.12,2,v,a,t*13,a)
-    if(kind==='rotor')f.ring(x,y,0,r,.059*v,2,v,PI/2,u*.6,0,a-t*6,.46)
-    if(kind==='arcane'&&i<3){
-      const b=t*11+i*tau/3
-      halo(f,x,y+cos(b)*r,sin(b)*r,.29,2,v)
-      f.gem(x,y+cos(b)*r,sin(b)*r,.18,.18,.18,2,v,b,t*8)
-    }
-    if(kind==='shadow')f.ring(x,y,0,r,.064*v,1,v,t*8,a,u*4,.5,1.67)
-    if(kind==='star'&&i<4)f.line(x,y,0,x+1.6*cos(i*PI/2),y+1.6*sin(i*PI/2),0,.074*v,2,v)
-    if(kind==='fire')f.ring(x,y,0,r,.028*v,2,v,a,t*8,a,0,1.12)
-  }
-  if(burn)cracks(f,x,0,u)
-  if(kind==='pike'){
-    f.fog(x,.15,0,1.43*d,.37,1.43*d,2,v,1)
-    f.ring(x,.16,0,1.57*d,.026,1,v)
-  }
-  if(kind==='wind'){
-    for(let i=0;i<5;i++){
-      const phase=(u+i/5)%1
-      halo(f,x+.41-phase*1.8,y,0,.24+phase,2,v*(1-phase))
-    }
-  }
-  if(kind==='electric'){
-    bolt(f,x-1.42,y,0,x+.46,y,0,t,.68,2,7,true)
-    bolt(f,x-1.13,y-.71,.27,x+.43,y,0,t,.58,1,1,true)
-  }
-  if(kind==='thunder'){
-    halo(f,x,y,0,.21+d*1.21,2,v)
-    f.ring(x,y,0,.25+d*1.37,.029,2,v,.35)
-    bolt(f,x-1.27,y,0,x,y,0,t,.92,2,9,true)
-  }
-  sparks(f,x,y,0,u,48,frost)
-}
-
-function shot(head,kind,delay=0){
+function shot(head,impact,delay=0,ground=false){
   return (f,t,{hit})=>{
     const u=clamp((t-delay)/(hit-delay))
-    const y=kind==='fire'?1.68-1.33*u*u:1.47+.25*sin(PI*u)
+    const y=ground?1.68-1.33*u*u:1.47+.25*sin(PI*u)
     const x=-1.85+3.46*u
-    if(t<hit)head(f,x,y,t,u)
-    else eruption(f,x,y,t,(t-hit)/(1-hit),kind)
+    if(t<hit)head(weaponScale(f,x,y,0,head===pike||head===arrow?.61:.75),x,y,t,u)
+    else impact(f,x,y,t,(t-hit)/(1-hit))
   }
 }
 
 export const shots={
-  comet:shot(fire,'fire'),vesper:shot((f,x,y,t,u)=>fire(f,x,y,t,u,true),'star'),
-  needle:shot(needle,'electric'),splinter:shot(splinter,'ice'),cipher:shot(braid,'arcane'),
-  wheel:shot(wheel,'rotor'),glaive:shot(glaive,'shadow'),drill:shot((f,x,y,t,u)=>braid(f,x,y,t,u,true),'wind'),
-  arrow:shot(arrow,'thunder',.21),pike:shot(pike,'pike',.3)
+  comet:shot(fire,impact.inferno,0,true),
+  vesper:shot((f,x,y,t,u)=>fire(f,x,y,t,u,true),impact.starfall),
+  needle:shot(needle,impact.lightning),
+  splinter:shot(splinter,impact.frost),
+  cipher:shot(braid,impact.runeGate),
+  wheel:shot(wheel,impact.rotor),
+  glaive:shot(glaive,impact.singularity),
+  drill:shot((f,x,y,t,u)=>braid(f,x,y,t,u,true),impact.cyclone),
+  arrow:shot(arrow,impact.thunder,.21),
+  pike:shot(pike,impact.glacier,.3)
 }

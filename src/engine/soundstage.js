@@ -18,7 +18,7 @@ export function makeFloor(light){
   const cuts=Array.from({length:4},()=>new T.Vector3())
   const count={value:0}
   const surface=new T.Mesh(new T.PlaneGeometry(136,136),new T.ShaderMaterial({
-    uniforms:{grid,timer,point:{value:light.position},flux,craterCuts:{value:cuts},craterCount:count},
+    uniforms:{grid,timer,arena:{value:0},point:{value:light.position},flux,craterCuts:{value:cuts},craterCount:count},
     vertexShader:`
       varying vec3 vWorld;
       void main(){
@@ -27,7 +27,7 @@ export function makeFloor(light){
       }`,
     fragmentShader:`
       varying vec3 vWorld;
-      uniform float grid,timer;
+      uniform float grid,timer,arena;
       uniform vec3 point,flux;
       uniform vec3 craterCuts[4];
       uniform int craterCount;
@@ -59,7 +59,7 @@ export function makeFloor(light){
         if(grid>.5){
           vec2 spacing=seam(p);
           float lines=1.-smoothstep(.0,.91,min(spacing.x,spacing.y));
-          float base=1.-smoothstep(8.,23.,dist);
+          float base=1.-smoothstep(8.+arena,23.+arena,dist);
           float major=1.-smoothstep(.0,1.19,min(abs(p.x),abs(p.y))/max(.001,fwidth(p.y)));
           col=vec3(.011,.022,.028)+base*vec3(.052,.085,.098)*(lines*.62+major*.41);
           col+=.009*flux*attenuation;

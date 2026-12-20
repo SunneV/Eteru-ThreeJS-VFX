@@ -13,6 +13,7 @@ const schools={
   crossbow:['Ranged','Crossbows','kusza kuszy kusznik bełt bełty strzał']
 }
 const aliases={
+  furrows:'bruzdy sierpy wachlarz fale ziemia',
   orchard:'lodowy sad kryształy',urchin:'jeż iskry',tempest:'wir ognisty tornado burzowe',
   Blade:'broń biała walka wręcz',Magic:'magia czary zaklęcia mag kostur laska',Ranged:'strzelanie broń dystansowa',
   chain:'łańcuch łańcuchowa seria combo',rise:'podcięcie wznoszące',plunge:'skok nurkowanie z góry',drive:'pchnięcie sztych',
@@ -52,6 +53,8 @@ export const combatCatalog=[
     {wave:'cross',count:2}),
   entry('wave-spiral','Moon Spiral','A violet blade wave twists through the air and cracks a magic barrier.',302,'lunar',['fracture'],
     {wave:'rift',power:'heavy',motion:'blink'}),
+  entry('wave-furrows','Crescent Furrows','Rising pulses race along a fan of blades that plough separate glowing furrows.',4850,'ice',['hit','hit','hit'],
+    {shots:3,aim:'cycle',mistDensity:28,impact:'recoil'}),
   entry('beam-channel','Noon Duel','A steady ray of light connects the staff crystal to a raised shield.',1024,'light',['guard'],
     {power:'heavy'}),
   entry('beam-pulse','Frost Pulse','An icy ray pulses against a ward as the caster holds the staff steady.',186,'ice',['ward'],

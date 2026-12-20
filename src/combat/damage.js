@@ -3,7 +3,7 @@
 const damage={
   special:{angelic:68},
   slash:{chain:19,rise:26,plunge:35,drive:22},
-  wave:{direct:24,sway:21,spiral:29},
+  wave:{direct:24,sway:21,spiral:29,furrows:14},
   beam:{channel:36,pulse:42,vortex:54,sweep:24,pillar:62},
   meteor:{fall:70,comet:84,cataclysm:100},
   lightning:{arc:32,chain:28,thunder:43,cloud:38,urchin:34,tempest:46},

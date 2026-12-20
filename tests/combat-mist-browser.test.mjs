@@ -69,7 +69,7 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
   assert.equal(result.textures,0,'a warm attack switch reuses the mist targets')
   assert.ok(result.changed>1&&result.restored<.5,JSON.stringify(result))
 
-  const {domes:[broken,intact],flight:[high,low],bow,err}=await page.evaluate('('+sampleFlow.toString()+')()')
+  const {domes:[broken,intact],flight:[high,low],bow,furrows,err}=await page.evaluate('('+sampleFlow.toString()+')()')
   assert.deepEqual(page.errors,[])
   assert.equal(err,0)
   assert.ok(intact.outer[1]>.3,'the expanding dome pushes the outer rim along +Z')
@@ -81,11 +81,28 @@ test('browser: GPU mist restores a later impact after a seek or a toggle', {
   assert.ok(high.after[3]>high.at[3]&&high.after[3]<high.after[5],'a delayed weaker wake travels down')
   assert.ok(Math.max(...low.at)<.01,'the same bolt passes above a low bank')
   // Actual velocity on opposite sides of a real arrow, with glow disabled.
+  for(const sample of furrows){
+    assert.ok(sample.left>.15&&sample.right>.15,JSON.stringify(sample))
+    assert.ok(sample.clear>.18&&sample.clear>sample.gap,JSON.stringify(sample))
+  }
   assert.ok(bow.at.left>.4&&bow.at.right>.4,JSON.stringify(bow))
   assert.ok(bow.at.clear>.25,'the shaft opens a channel at flight height')
   assert.ok(bow.after.ground>bow.at.ground+.2,'the lower bank parts after the shaft passes')
   assert.ok(bow.after.clearGround>.1,'mist density falls under the flight path')
   assert.ok(bow.after.ground<(bow.at.left+bow.at.right)/2,'the ground receives a weaker wave')
+  // Use the idle pixel harness, so the editor's animation loop does not
+  // submit unrelated commands while the GPU timers are running.
+  await page.goto(server.origin+'/tests/pixels.html')
+  const {ranges,device}=await page.evaluate('('+sampleArenas.toString()+')()')
+  assert.deepEqual(page.errors,[])
+  t.diagnostic(JSON.stringify({device,ranges}))
+  for(const arena of ranges){
+    assert.equal(arena.err,0)
+    assert.equal(arena.masks,11,'caster and ten opponents carve the ground')
+    assert.ok(arena.width>=arena.distance+16)
+    assert.equal(arena.cellsPerMetre,6)
+    assert.ok(Math.min(...arena.density)>.025,'fog must reach the four outer lanes')
+  }
 })
 
 // Read the projected flow before volume shading so bloom, camera and the
@@ -102,8 +119,8 @@ async function sampleFlow(){
     if(mesh.material?.uniforms?.unprojected&&mesh.material.fragmentShader.includes('uniform sampler2D unprojected'))target=renderer.getRenderTarget()
   }
   function sample(x,z,i=0){
-    const n=target.width,buffer=new Uint16Array(4)
-    renderer.readRenderTargetPixels(target,Math.floor((x/40+.5)*n),Math.floor((z/40+.5+i)*n),1,1,buffer)
+    const n=target.height/8,buffer=new Uint16Array(4)
+    renderer.readRenderTargetPixels(target,Math.floor(x*n/40+target.width/2),Math.floor((z/40+.5+i)*n),1,1,buffer)
     return Array.from(buffer,T.DataUtils.fromHalfFloat)
   }
   function run(options,check,quality='eco'){
@@ -150,7 +167,124 @@ async function sampleFlow(){
   },'auto'))
   const difference=key=>Object.fromEntries(Object.entries(wake[key]).map(([k,v])=>[k,v-still[key][k]]))
   const bow={at:difference('at'),after:difference('after')}
+  const {furrowPoint}=await import('./src/combat/furrows.js')
+  const banks=[100,0].map(mistGust=>run({type:'wave',variant:'furrows',shots:3,enemies:3,
+    mistGust,mistGlow:0,defenses:['hit','hit','hit']},(fx,e)=>{
+    const time=Math.floor(60*(e.launch+.67*e.flight))/60
+    fx.update(time)
+    const points=fx.plan.events.map(w=>furrowPoint(w,time-.022,.105,new T.Vector3()))
+    return points.map((p,i)=>{
+      const event=fx.plan.events[i]
+      const a=furrowPoint(event,time-.07,.105,new T.Vector3())
+      const lateral=p.clone().sub(a).cross(new T.Vector3(0,1,0)).normalize()
+      const speed=d=>{
+        const [x,z]=sample(p.x+d*lateral.x,p.z+d*lateral.z)
+        return (x*lateral.x+z*lateral.z)*Math.sign(d)
+      }
+      const mid=p.clone().lerp(points[i===2?1:i+1],.5)
+      return {left:speed(-.33),right:speed(.33),clear:-sample(p.x,p.z)[2],gap:-sample(mid.x,mid.z)[2]}
+    })
+  },'auto'))
+  const furrows=banks[0].map((row,i)=>Object.fromEntries(Object.keys(row).map(k=>[k,row[k]-banks[1][i][k]])))
   const err=renderer.getContext().getError()
   renderer.dispose()
-  return {domes,flight,bow,err}
+  return {domes,flight,bow,furrows,err}
+}
+
+// Exercise the real GPU passes across a warm change of arena size. Include
+// the density and depth composite but leave the editor and actor draw out.
+async function sampleArenas(){
+  const T=await import('three')
+  const {createCombat}=await import('/src/combat/runtime.js')
+  const renderer=new T.WebGLRenderer(),gl=renderer.getContext()
+  const info=gl.getExtension('WEBGL_debug_renderer_info')
+  const device=gl.getParameter(info?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)
+  const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  const frame=new T.WebGLRenderTarget(960,540,{depthTexture:new T.DepthTexture(960,540)})
+  const view=new T.PerspectiveCamera(54,960/540,.1,140)
+  view.position.set(0,14,32)
+  view.lookAt(0,0,0)
+  view.updateMatrixWorld()
+  renderer.setRenderTarget(frame)
+  renderer.clear()
+  renderer.setRenderTarget(null)
+  let air,banks,width,fx
+  const render=renderer.render.bind(renderer)
+  renderer.render=(mesh,camera)=>{
+    render(mesh,camera)
+    const u=mesh.material.uniforms
+    if(u?.older&&u.columns){
+      banks=renderer.getRenderTarget()
+      width=u.width.value
+    }else if(u?.unprojected&&mesh.material.fragmentShader.includes('uniform sampler2D unprojected')){
+      air=renderer.getRenderTarget()
+    }
+  }
+  function mass(rt,x,z,n,spanX,spanZ){
+    const col=Math.floor((.5+x/spanX)*rt.width)-Math.floor(n/2)
+    const row=Math.floor((.5+z/spanZ)*rt.height/8)-Math.floor(n/2)
+    const pixels=new Uint16Array(4*n*n)
+    renderer.readRenderTargetPixels(rt,col,row,n,n,pixels)
+    let total=0
+    for(let i=2;i<pixels.length;i+=4)total+=T.DataUtils.fromHalfFloat(pixels[i])
+    return total/(n*n)
+  }
+  const ranges=[]
+  try{
+    for(const distance of [20,50,24]){
+      const previous=fx
+      fx=createCombat({type:'wave',variant:'furrows',distance,enemies:10,shots:10,
+        count:1,seed:179,defenses:Array(10).fill('hit'),mist:true})
+      fx.attachRenderer(renderer,'auto',previous)
+      previous?.dispose()
+      function draw(seconds){
+        fx.update(seconds)
+        const output=fx.atmosphere.apply(frame,view)
+        renderer.setRenderTarget(null)
+        return output
+      }
+      draw(.2)
+      const bodies=[fx.cast.hero,...fx.cast.opponents]
+      const masks=bodies.filter(o=>{
+        const {x,z}=o.rig.group.position
+        return mass(air,x,z,1,width,40)===0
+      }).length
+      const density=[]
+      for(const x of [-distance/2,distance/2])for(const z of [-8,8]){
+        density.push(mass(banks,x,z,32,width,40))
+      }
+      const first=Math.ceil(fx.plan.events[0].launch*60)
+      for(let i=0;i<5;i++)draw((first+i)/60)
+      const samples=[],queries=[]
+      const pixel=new Uint16Array(4)
+      for(let i=5;i<53;i++){
+        const query=timer&&gl.createQuery()
+        if(query){queries.push(query);gl.beginQuery(timer.TIME_ELAPSED_EXT,query)}
+        const start=performance.now()
+        const output=draw((first+i)/60)
+        if(query)gl.endQuery(timer.TIME_ELAPSED_EXT)
+        else{
+          renderer.readRenderTargetPixels(output,480,270,1,1,pixel)
+          samples.push(performance.now()-start)
+        }
+      }
+      if(timer){
+        for(let i=0;i<300&&!gl.getQueryParameter(queries.at(-1),gl.QUERY_RESULT_AVAILABLE);i++){
+          await new Promise(resolve=>setTimeout(resolve,10))
+        }
+        const valid=!gl.getParameter(timer.GPU_DISJOINT_EXT)
+        for(const query of queries){
+          if(valid&&gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)){
+            samples.push(gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6)
+          }
+          gl.deleteQuery(query)
+        }
+      }
+      samples.sort((a,b)=>a-b)
+      ranges.push({distance,width,masks,density,cellsPerMetre:air.width/width,err:gl.getError(),
+        timing:timer?'GPU ms':'synchronized frame ms',samples:samples.length,
+        p50:samples[Math.floor(samples.length*.5)],p95:samples[Math.floor(samples.length*.95)]})
+    }
+  }finally{fx?.dispose();frame.dispose();renderer.dispose()}
+  return {ranges,device}
 }

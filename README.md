@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>4,925 presets</strong> · 516 minis · 46 blocks · 139 block parts · 37 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>4,925 presets</strong> · 561 minis · 46 blocks · 139 block parts · 38 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@
 
 ## What's new
 
-**[Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 516 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
+**[Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 561 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Crescent Furrows**, **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
 
 | Feature | v2026.12.9 | v2026.12.10 · v2026.12.11 | Change |
 | :--- | ---: | ---: | ---: |
@@ -95,9 +95,9 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 
 | Workspace | Features |
 | --- | --- |
-| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic) | 516 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
+| [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic) | 561 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
 | [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx) | 4,925 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
-| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) | 37 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
+| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks) | 38 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes) | Two choreographed duels, shot selection and timeline scrubbing |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal |
 

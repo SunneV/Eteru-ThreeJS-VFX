@@ -74,7 +74,7 @@ import {myEffects} from './myEffects.js'
 import {createLiveBridge,decodeDocHash,encodeDocHash,localLiveHost} from './liveBridge.js'
 import {showLiveSetup} from './liveSetup.js'
 registerSceneProviders({previewSettings,createActor,createStage:createStagePreset,actorSolver,planActorBinding:actionPlan,createActionPreview})
-import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,styles as modes} from '../api/state.js'
+import {defaults,defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,rangeFor,restoreNumbers,styles as modes} from '../api/state.js'
 import {saveProject,saveDocument,saveFrame,saveModule,saveAtelierBevy,saveSheet,saveOffline,recordClip} from '../export/files.js'
 
 const $=q=>document.querySelector(q)
@@ -99,9 +99,7 @@ function parseState(data){
   if(s.surfaceResponse)Object.assign(s,readReactions(data,reactions[s.surfaceResponse].defaults))
   s.looks=normalizeLooks(data.looks,numberFields)
   if(Object.hasOwn(looks,data.style))Object.assign(s,looks[data.style])
-  for(const [key,[,lo,hi,step]] of Object.entries(numberFields)){
-    if(key in s&&Number.isFinite(data[key]))s[key]=Math.max(lo,Math.min(hi,step===1?Math.round(data[key]):data[key]))
-  }
+  restoreNumbers(s,data)
   for(const [key,allowed] of [['style',modes],['mood',skies],['quality',qualityLabels]])if(Object.hasOwn(allowed,data[key]))s[key]=data[key]
   for(const key of ['platform','main'])if(typeof data[key]==='boolean')s[key]=data[key]
   if(Number.isSafeInteger(data.seed))s.seed=data.seed>>>0
@@ -827,11 +825,11 @@ function undo(redo=false){
   refresh()
 }
 function display(key){
-  const v=state[key],unit=numberFields[key][4]
+  const v=state[key],unit=rangeFor(state,key)[4]
   return num(unit==='%'?v*100:v,key==='interval'?3:2)+unit
 }
 function range(key,custom){
-  let [label,min,max,step]=numberFields[key]
+  let [label,min,max,step]=rangeFor(state,key)
   if(key==='rate'&&state.clipSeconds){
     min=Math.min(min,state.rate)
     max=Math.max(max,state.rate)

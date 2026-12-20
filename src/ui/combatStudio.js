@@ -14,7 +14,7 @@ import {combatLayout} from './combatLayout.js'
 import {manualControlEnabled} from './practice.js'
 import {combatPlayer} from '../combat/player.js'
 import {loopedPosition} from './timeline.js'
-import {attacks,combatConfig,defaultSkin,elements,variants,powers,behaviors,movements,patterns,impacts,reactions,waves,maxShots,colorNames} from '../combat/plan.js'
+import {attacks,combatConfig,defaultSkin,elements,variants,powers,behaviors,movements,patterns,impacts,reactions,waves,maxShots,maxFurrows,maxOpponents,arenaRange,colorNames} from '../combat/plan.js'
 import {combatLink} from '../combat/links.js'
 import {mistControls,mistSettings} from '../combat/mistSettings.js'
 import {combatSettings,createCombat} from '../combat/runtime.js'
@@ -31,6 +31,7 @@ const hints={lightning:'Channel an arc, chain between opponents or strike from a
   bow:'Draw the string and release a fletched arrow.',crossbow:'Fire a bolt from the stock or a burst of three bolts.',
   beam:'Channel a sustained ray from the crystal.',orb:'Charge the sphere, then release it from the staff.',volley:'Conjure shots overhead and release them in sequence.'}
 const variantHints={
+  wave:{furrows:'Each wave cuts its own path. Choose Rotate in Targets to hit a different opponent with each wave.'},
   beam:{pillar:'Open a gate over the target and call down a pillar of light.',sweep:'Sweep the beam across the formation in one continuous pass.'},
   lightning:{cloud:'Gather a storm cloud above the target and release a forked bolt.',chain:'Strike the first target and jump between opponents.',thunder:'Call simultaneous bolts down on the formation.'},
   orb:{detonate:'Detonate the fireball on contact. Its shockwave can hit nearby opponents.',supernova:'Release an expanding blast. Targets near the center take more damage.'}
@@ -65,11 +66,12 @@ function mistPanel(c){
 export function combatPage(c,page,mode){
   const options=(key,values,columns=Object.keys(values).length)=>row(Object.entries(values).map(([v,label])=>
     button(key+':'+v,label,String(c[key])===v)).join(''),columns)
-  const numbers=(key,max)=>options(key,Object.fromEntries(Array.from({length:max},(_,i)=>[i+1,i+1])))
+  const furrows=c.variant==='furrows'
+  const numbers=(key,max)=>options(key,Object.fromEntries(Array.from({length:max},(_,i)=>[i+1,i+1])),max>6?5:max)
   const choices=(label,keys)=>field(label,row(keys.map(k=>button('type:'+k,equipmentIcon(attackIcons[k]),c.type===k,attacks[k]+' · '+hints[k],'cbAttack')).join(''),keys.length))
   if(page===0)return choices('Attack · '+attacks[c.type],['slash','wave','beam','orb','volley','bow','crossbow','lightning','meteor','special'])+
     button('variants',icon('layers')+'<b>'+variants[c.type][c.variant]+'</b><span>Browse variants</span>'+icon('right'),null,'Choose a variant and power','cbVariant')+
-    (c.type==='wave'?field('Wave shape',options('wave',waves)):'')+
+    (furrows?field('Waves per swing',range('shots',c.shots,1,maxFurrows)):c.type==='wave'?field('Wave shape',options('wave',waves)):'')+
     field('Power · '+attackDamage(c)+' damage per hit',options('power',powers))+
     (c.type==='special'?field('Wing motion',options('wingMotion',wingMotions))+
       field('Forward tilt °',range('wingPitch',c.wingPitch,0,60)):'')+
@@ -80,9 +82,10 @@ export function combatPage(c,page,mode){
   if(page===1){
     const protection='<div class="cbShieldChoices">'+button('page:6',equipmentIcon('shield')+(c.protector?'NPC '+c.protector+' dome':'Dome'),!!c.protector,'Group barrier and durability')+
       button('barrierLibrary',icon('layers')+'Barriers · '+barrierCatalog.length,null,'Choose a barrier from the library')+'</div>'
-    const focus=c.aim==='focus'?field('Aim at',row(c.defenses.map((_,i)=>button('focus:'+i,'NPC '+(i+1),c.focus===i)).join(''),c.enemies)):''
+    const focus=c.aim==='focus'?field('Aim at',row(c.defenses.map((_,i)=>button('focus:'+i,'NPC '+(i+1),c.focus===i)).join(''),Math.min(c.enemies,5))):''
     const behavior=field('NPC behavior',options('behavior',behaviors))
-    return field('Opponent count',numbers('enemies',4))+behavior+
+    return field('Opponent count',numbers('enemies',maxOpponents))+
+      field('Starting distance',range('distance',c.distance,arenaRange.min,arenaRange.max,' m'))+behavior+
       (c.enemies>1?field('Target selection',options('aim',patterns))+focus:'')+
       protection+(c.behavior!=='scripted'?
         field('NPC seed · '+c.brainSeed,button('randomNPC',icon('dice')+' Reroll opponents',null,'Keep attack variation','cbSummary'))+
@@ -96,7 +99,7 @@ export function combatPage(c,page,mode){
     const material=barrierOf(c.barrierId)
     return button('page:1',icon('left')+' Targets',null,'Back to targets','cbSummary')+
       field('Group barrier · caster',row([button('protector:0','Off',!c.protector),
-        ...c.defenses.map((_,i)=>button('protector:'+(i+1),'NPC '+(i+1),c.protector===i+1))].join(''),c.enemies+1))+
+        ...c.defenses.map((_,i)=>button('protector:'+(i+1),'NPC '+(i+1),c.protector===i+1))].join(''),Math.min(c.enemies+1,4)))+
       field('Dome material',options('shell',shells))+
       button('barrierLibrary',icon('layers')+(material?.name??'Browse all barriers'),null,'Barrier library','cbSummary')+
       field('Durability',options('durability',{hits:'Hit count',hp:'Damage · HP'}))+
@@ -181,7 +184,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(take)timeline.clear()
     const scroll=automatic?fields.scrollTop:0
     if(!automatic)page=0
-    generate({...next,...mistSettings(c)});fields.scrollTop=scroll
+    generate({...next,distance:c.distance,...mistSettings(c)});fields.scrollTop=scroll
     if(!automatic)toast(name)
   }
   function rollAttack(automatic=false){
@@ -334,8 +337,8 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     if(key==='type'){
       if(c.type===value){show();syncURL();return}
       next.type=value;delete next.variant
-      if(value==='special')Object.assign(next,{variant:'angelic',count:1,enemies:1,power:'ultimate',camera:'cinema',impact:'launch',force:154,skin:'light',colors:undefined,defenses:['hit'],behavior:'scripted',protector:0})
-      else if(value==='meteor')Object.assign(next,{count:1,enemies:4,power:'heavy',camera:'cinema'})
+      if(value==='special')Object.assign(next,{variant:'angelic',count:1,power:'ultimate',camera:'cinema',impact:'launch',force:154,skin:'light',colors:undefined})
+      else if(value==='meteor')Object.assign(next,{count:1,enemies:Math.max(c.enemies,4),power:'heavy',camera:'cinema'})
       else if(c.type==='meteor')next.camera='side'
       if(c.skin===defaultSkin(c.type)){next.skin=defaultSkin(value);delete next.colors}
     }else if(key.startsWith('npc')){
@@ -375,7 +378,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
       if(!preset)return
       if(undo.length>=50)undo.shift()
       undo.push(c);redo.length=0
-      page=0;generate({...preset.config,...mistSettings(c)});fields.scrollTop=0
+      page=0;generate({...preset.config,distance:c.distance,...mistSettings(c)});fields.scrollTop=0
       toast(preset.name+' · '+preset.description)
       return
     }

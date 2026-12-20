@@ -31,7 +31,7 @@ export function randomizeEnemies(c,enemies){
   const first=random()<.5?-1:1
   const dodge=order.indexOf('evade')
   if(dodge>0&&dodge<enemies.length-1){
-    const outside=first<0?0:enemies.length-1
+    const outside=first<0?0:Math.min(order.length,enemies.length)-1
     order[dodge]=order[outside]
     order[outside]='evade'
   }

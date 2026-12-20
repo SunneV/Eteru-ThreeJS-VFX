@@ -34,13 +34,13 @@ test('Angelic Strike defaults to a single ultimate duel and preserves seeded sel
   assert.deepEqual(run.events.map(e=>e.target),run.beats.map(b=>b.main))
 })
 
-test('the existing combat planners retain the original seeded timing and event stream',()=>{
+test('the 24 m combat planners retain the seeded event stream with distance-aware timing',()=>{
   const baseline={
-    slash:[893970344,4.866572297073518],wave:[2126091075,6.322507137015483],
-    beam:[2126091075,2.6453420850845006],orb:[2126091075,2.906635380491796],
-    volley:[2126091075,3.319136584911304],bow:[2126091075,2.5872791482696265],
-    crossbow:[2126091075,2.4488914476400194],lightning:[2126091075,2.492600312177087],
-    meteor:[1063490703,7.491274704914349]
+    slash:[893970344,6.261516752087323],wave:[2126091075,7.338710766929446],
+    beam:[2126091075,2.57325574930917],orb:[2126091075,3.329338045996143],
+    volley:[2126091075,3.669184007005517],bow:[2126091075,2.7458502644650546],
+    crossbow:[2126091075,2.536068590606403],lightning:[2126091075,2.4269211278453886],
+    meteor:[1063490703,7.397220992760851]
   }
   for(const [type,[seed,duration]] of Object.entries(baseline)){
     const plan=planCombat({type,seed:731})

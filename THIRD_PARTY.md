@@ -78,6 +78,10 @@ licenses and notices in those distributions separately.
 
 [Kevin Ngo's Nightglass Kestrel](https://github.com/kevintngo/nightglass-kestrel/tree/ef3206a4ddedcd1707c52556d246a53dffc05e6f) (MIT) informed the use of time-aware monotone pose curves and weapon-path sampling. Eteru implements these techniques with its own rig, motion data, geometry and particle pool. The editor does not bundle Kestrel code or media.
 
+## Optional Volume Atlas comparison
+
+The default build includes Eteru implementations. Setting VFX_ATLAS_REFERENCES during a local build additionally places the selected [00GameDevs](https://00gamedevs.com/en/) reference modules by @00vchannel in dist/compare/effects. The builder checks their MIT declaration and SHA-256 against the supplied local catalog and preserves the complete license headers. The comparison view uses Three.js r187 and its MIT-licensed addons. The main editor and exported Eteru effects do not import the comparison modules.
+
 ## Review scope
 
 This inventory covers the release's bundled JavaScript, vendored fonts,

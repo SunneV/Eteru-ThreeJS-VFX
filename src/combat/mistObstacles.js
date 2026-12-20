@@ -1,10 +1,11 @@
+import {maxOpponents} from './plan.js'
 import {Vector4} from 'three'
 import {barrierWindow} from './defenses.js'
 import {wardRise} from './groupWard.js'
 
-// One caster, four opponents, four shields and a formation dome.
+// One caster, one body and shield per opponent, and a formation dome.
 // xyz/radius and normal/kind describe each solid in stage coordinates.
-const count=10
+const count=2+2*maxOpponents
 const vectors=()=>Array.from({length:count},()=>new Vector4())
 export function mistObstacles(plan,cast){
   const solids=vectors(),normals=vectors(),active={value:0},dome=plan.groupWard
@@ -95,7 +96,7 @@ export const visibility=obstacles+`
 export const obstacleField=obstacles+`
   uniform float heights[8];
   void main(){
-    vec2 p=(cell()/cells-.5)*span;
+    vec2 p=worldAt(cell());
     float h=heights[int(layerId())];
     vec4 nearest=vec4(0.,0.,99.,0.);
     for(int i=0;i<solidCount;i++){

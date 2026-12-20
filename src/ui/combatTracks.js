@@ -101,7 +101,7 @@ export function buildCombatTracks(plan,config=plan.config){
       for(const clip of clips.filter(x=>x.type===type)){
         const prior=marks.at(-1)
         if(prior&&prior.start===clip.start){
-          // A single meteor can touch all four opponents at exactly the same instant.
+          // A single meteor can touch all opponents at exactly the same instant.
           prior.count=(prior.count??1)+1
           prior.end=Math.max(prior.end,clip.end)
           prior.detail+=' / '+clip.detail

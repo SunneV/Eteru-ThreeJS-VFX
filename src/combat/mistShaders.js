@@ -2,10 +2,13 @@
 // texel centres inside its own slice so the top never leaks into the bottom.
 export {cellVertex} from '../engine/mistComposite.js'
 export const grid=`
-  uniform float cells,span,clock,dt,layers;
+  uniform float cells,span,width,clock,dt,layers;
   uniform sampler2D field,boundaries;
+  vec2 sizeXZ(){return vec2(cells*width/span,cells);}
+  vec2 worldAt(vec2 p){return (p/sizeXZ()-.5)*vec2(width,span);}
   vec2 atlas(vec2 p,float layer){
-    vec2 uv=clamp(p,vec2(.5),vec2(cells-.5))/cells;
+    vec2 size=sizeXZ();
+    vec2 uv=clamp(p,vec2(.5),size-.5)/size;
     return vec2(uv.x,(uv.y+layer)/layers);
   }
   float layerId(){return floor(gl_FragCoord.y/cells);}
@@ -18,7 +21,7 @@ export const grid=`
 // A single instanced draw deposits all body, weapon and projectile forces.
 // Each instance covers only the bounding rectangle of its swept capsule.
 export const sourceVertex=`
-  uniform float span,layers,strength;
+  uniform float span,width,layers,strength;
   attribute vec4 endpoints,motion,shape,limits,crest;
   varying vec2 world;
   varying vec4 segment,wind,profile,altitude,front;
@@ -43,7 +46,7 @@ export const sourceVertex=`
     float pad=max(.01,profile.x)*1.6+crest.x;
     world=mix(min(a,b)-pad,max(a,b)+pad,uv);
     float row=(world.y/span+.5+limits.z)/layers;
-    gl_Position=vec4(2.*world.x/span,2.*row-1.,0.,1.);
+    gl_Position=vec4(2.*world.x/width,2.*row-1.,0.,1.);
   }
 `
 export const sourceFragment=`
@@ -116,7 +119,7 @@ export const sourceFragment=`
 
 export const initial=`
   void main(){
-    vec2 p=(cell()/cells-.5)*span+layerId()*3.05;
+    vec2 p=worldAt(cell())+layerId()*3.05;
     float n=fbm(p*.67)+.45*noise(p*2.7);
     gl_FragColor=vec4(.15+.09*sin(p.y),.08*cos(p.x),.16+1.12*n,0.);
   }
@@ -126,7 +129,7 @@ export const advect=`
   uniform float heightScale,expansion;
   void main(){
     float layer=layerId();
-    vec2 p=cell(),world=(p/cells-.5)*span;
+    vec2 p=cell(),world=worldAt(p);
     vec4 wall=boundary(p);
     if(wall.z<=0.){gl_FragColor=vec4(0.);return;}
     vec4 push=texture2D(forces,atlas(p,layer));
@@ -201,20 +204,22 @@ export const project=pressureFace+`
 // Strong movement lofts wisps into the lighter projectile layers.
 export const shade=`
   uniform sampler2D older,newer;
-  uniform float phase,span,clock,resolution,layers;
+  uniform float phase,span,width,clock,resolution,columns,layers,cells;
   void main(){
     float layer=floor(gl_FragCoord.y/resolution);
-    vec2 uv=vec2(gl_FragCoord.x,mod(gl_FragCoord.y,resolution))/resolution;
-    vec2 st=vec2(uv.x,(uv.y+layer)/layers);
+    vec2 uv=vec2(gl_FragCoord.x/columns,mod(gl_FragCoord.y,resolution)/resolution);
+    vec2 p=(uv-.5)*vec2(width,span);
+    vec2 st=vec2(uv.x,(clamp(uv.y,.5/cells,1.-.5/cells)+layer)/layers);
     vec4 air=mix(texture2D(older,st),texture2D(newer,st),phase);
-    vec2 p=(uv-.5)*span;
     vec2 q=p-vec2(clock*.21,clock*.033)-.091*air.xy+layer*vec2(.43,-.35);
     float folds=fbm(q*.92+vec2(.22*sin(p.y+clock),.33*cos(p.x-clock*.42)));
     float wisps=noise(q*vec2(2.44,4.7)+folds*3.);
     float activity=smoothstep(.48,4.7,length(air.xy)+air.w*1.4);
     float lift=.31*(folds-.5)+.115*(air.z-1.)+(.15+.28*(wisps-.5))*activity;
     float mass=smoothstep(.4,1.2,air.z+1.08*(folds-.5)+.36*(wisps-.5))*min(air.z,1.64);
-    mass*=1.-smoothstep(.27,.49,length((uv-.5)*vec2(.94,1.06)));
+    // Feather only outside the formation, including its outermost lanes.
+    vec2 margin=.5*vec2(width,span)-abs(p);
+    mass*=smoothstep(1.,8.,min(margin.x,margin.y));
     gl_FragColor=vec4(lift,activity,mass,air.w);
   }
 `

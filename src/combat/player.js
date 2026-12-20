@@ -35,7 +35,7 @@ export function combatPlayer(plan){
       const x=Math.sin(p.heading),z=Math.cos(p.heading)
       p.speed+=(sat(length)-p.speed)*(1-Math.exp(-dt*15))
       p.stride+=p.speed*dt*9
-      position[0]=Math.max(-10,Math.min(8,position[0]+(x*run-z*side)*dist))
+      position[0]=Math.max(-plan.config.distance/2-5,Math.min(plan.config.distance/2+5,position[0]+(x*run-z*side)*dist))
       position[2]=Math.max(-8,Math.min(8,position[2]+(z*run+x*side)*dist))
       for(const {home} of take.plan.enemies){
         const dx=position[0]-home[0],dz=position[2]-home[2],d=Math.hypot(dx,dz)

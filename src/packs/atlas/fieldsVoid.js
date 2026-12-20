@@ -33,7 +33,7 @@ export function lens(f,t){
 }
 
 export function quasar(f,t){
-  const p=sat((t-.73)/.27),y=1.79,r=.67*(1-.82*ease(p*3))
+  const p=sat((t-.73)/.27),y=1.79,r=.67*(1-.82*ease(p*1.72))
   core(f,y,r,1)
   disk(f,t,y,r,true)
   for(let j=-1;j<=1;j+=2){
@@ -47,7 +47,13 @@ export function quasar(f,t){
     const u=(f.rand(i)+1.85*min(t,.73))%1,a=i*2.4+4*u
     const d=(2.51-2.12*u)*(1-p)+2.71*p
     const h=(f.rand(i+300)-.5)*d
-    f.gem(d*cos(a),y+h,d*sin(a),.028,.087,.033,f.hue(i/n),1-p*.71,a,t*7,i)
+    const x=d*cos(a),z=d*sin(a),c=f.hue(i/n)
+    f.gem(x,y+h,z,.028,.087,.033,c,1-p*.71,a,t*7,i)
+    if(p>0){
+      const heat=sin(PI*p)
+      f.line(x,y+h,z,x*1.18,y+1.18*h,z*1.18,.014,c,heat)
+      if(i<83)f.fog(x,y+h,z,.176,.179,.176,c,.63*heat)
+    }
   }
 }
 

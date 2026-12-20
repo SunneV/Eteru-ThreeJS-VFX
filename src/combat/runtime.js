@@ -10,7 +10,7 @@ import {createSky} from './sky.js'
 import {calculateDamage} from './damage.js'
 import {createExplosion} from './explosion.js'
 import {createLightning} from './lightning.js'
-import {directCombat} from './direction.js'
+import {arenaCamera} from './direction.js'
 import {actorAt} from './cast.js'
 import {createCraters} from './crater.js'
 import {createCast} from './cast.js'
@@ -364,28 +364,8 @@ export function createCombat(input,player=null){
       const dx=Math.sin(a),dz=Math.cos(a)
       return {eye:[x-dist*dx,2.1+dist*.29,z-dist*dz],aim:[x+3.4*dx,volley?2.16:1.17,z+3.4*dz],fov:51,roll:0}
     }
-    if(angel)return angel.camera(t,framing,aspect)
-    const wideArena=plan.groupWard||c.variant==='supernova'
-    const width=wideArena?20:melee?11.2:15.5
-    const fov=aspect<.85?57:38
-    const span=2*Math.tan(fov*Math.PI/360)
-    const z=Math.max(volley?11.8:melee?9.1:10.4,width/(span*Math.max(.35,aspect*framing.width)),(volley?8.7:melee?6.8:7.8)*.685/(framing.height*span))+Math.max(0,c.enemies-2)*.65
-    const x=wideArena?1.55:melee?1.73:.24,y=wideArena?2.36:volley?c.variant==='rain'?2.86:2.36:c.variant==='plunge'||c.variant==='lob'?2.1:1.28
-    if(sky||c.variant==='thunder'){
-      const h=Math.max(z,15.2*.685/(span*framing.height))
-      return {aim:[1.24,4.37,0],eye:[1.24-h*.25,4.88+h*.105,h],fov,roll:0}
-    }
-    const wide={aim:[x,y,0],eye:[x-z*(melee?.36:.29),y+z*(c.enemies>1?.37:.24),z],fov,roll:0}
-    const b=actorAt(plan,t),event=eventsByBeat[b.i][0]
-    if(framing.mode==='cinema')return directCombat(t,b,event,cast,framing,aspect,wide)
-    if(meteor&&t>=event.launch-.42&&t<event.strike+.42){
-      const h=meteorPoint(event,t,source).y*smooth((t-event.launch+.42)/.42)
-      const lift=Math.max(0,h-2)
-      wide.aim[1]+=lift*.48
-      wide.eye[1]+=lift*.57
-      wide.eye[2]+=lift*1.62/framing.height
-    }
-    return wide
+    const b=actorAt(plan,t)
+    return arenaCamera(t,b,eventsByBeat[b.i],plan,cast,framing,aspect,angel)
   }
   update(0)
   return {group,plan,cast,angel,framing,recolor,update,getLights:()=>lights,getCamera,getPostFx:angel?.post,duration:plan.duration,

@@ -24,6 +24,14 @@ function funnel(f,t,s){
       px=x;py=y;pz=z
     }
   }
+  // A second, offset current turns the three ribbons into a hollow cone.
+  for(let i=0;i<62;i++){
+    const u=(f.rand(i+60)+t*.78)%1,h=reach*u,a=speed*1.4-twist*1.7*u+i*2.4
+    const radius=width*(.15+.93*h**1.4),w=(.21+.34*h)*sin(PI*u)**.38
+    const x=radius*cos(a)+lean*h,z=radius*sin(a)
+    f.fog(x,h*3.51,z,w,w*(s.burn?2.45:1.55),w,s.burn?i%6?1:0:i%3?1:2,
+      s.sand?.67:s.burn?.59:.31,s.burn?2:1,cos(a)*.67,0,-sin(a)*.67)
+  }
   if(s.runes)for(let k=0;k<4;k++){
     const h=(k+t*3)%4/4,r=.42+h*1.14,y=3.45*h*reach+.12
     f.ring(lean*h,y,0,r,.024,2,.75,.13,0,0,speed+h,5.3)
@@ -60,13 +68,13 @@ function storm(f,t){
 }
 
 function plume(f,t,s){
-  const n=s.steam?36:48
+  const n=s.steam?55:82
   for(let i=0;i<n;i++){
-    const u=(i/n+t*(s.steam?2.8:1.14))%1
+    const u=(i/n+t*(s.steam?2.32:.93))%1
     const d=(.08+.46*u)*f.rand(i)*(.65+.35*sin(t*4+i))
     const y=.08+3.5*u,a=i*2.4+t*3
-    const w=s.steam?.095+u**3*.9:.22+.7*u
-    f.fog(cos(a)*d+u*u*f.wx*.24,y,sin(a)*d+u*u*f.wz*.24,w,w*1.28,w,
+    const w=s.steam?.095+u**3*.92:.18+u*.88
+    f.fog(cos(a)*d*1.58+u*u*f.wx*.24,y,sin(a)*d*1.58+u*u*f.wz*.24,w,w*1.28,w,
       s.steam?2:i%3?1:0,(1-u**2)*.52,1,cos(a)*.3)
   }
   if(s.steam)for(let i=0;i<f.count(45);i++){

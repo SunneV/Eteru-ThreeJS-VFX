@@ -78,7 +78,7 @@ test('every mini can be dropped, serialized, rendered alone and scrubbed backwar
     assert.equal(frames[0],frames[2],part.id)
     fx.dispose()
   }
-  assert.equal(keys.size,516)
+  assert.equal(keys.size,561)
 })
 
 test('native wards and three Combat responses follow the resolved hit',()=>{

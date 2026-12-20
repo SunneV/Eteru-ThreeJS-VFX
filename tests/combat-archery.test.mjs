@@ -12,7 +12,7 @@ function near(a,b,epsilon=1e-6){
   assert.ok(gap<epsilon,'World position mismatch of '+gap+' m')
 }
 
-for(const [type,name,length] of [['bow','arrow',.96],['crossbow','bolt',.63]]){
+for(const [type,name,length] of [['bow','arrow',.78],['crossbow','bolt',.56]]){
   test(type+' projectiles face +Z, with the point at the origin and full-length shaft',t=>{
     const group=new T.Group()
     t.after(()=>disposeTree(group))

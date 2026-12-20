@@ -2,20 +2,32 @@
 
 Open **Creative → Library → Minis**. Search for a source spell or combine words such as **ice facets**, **ring hit** and **flame build**. Drag a result to the grid or the timeline. Each mini has an independent transform, palette and time window. Open the corresponding **Preset** for the complete choreography. The layers button exposes the original draw groups. **Blocks** conversion maps the motifs below to editable native approximations.
 
-The [00GameDevs gallery by @00vchannel](https://00gamedevs.com/en/) listed 99 effects on 2026-12-20. Each row links to its reference. Aurora Loom is an additional Eteru study. The pack uses original geometry, shaders and timing. It ships no website modules or reference images.
+The [00GameDevs gallery by @00vchannel](https://00gamedevs.com/en/) listed 99 effects on 2026-12-20. Each row links to its reference. Aurora Loom is an additional Eteru study. The pack uses original geometry, shaders and timing. The default build contains no website modules or reference images.
 
 ## What to reuse
 
 - **Four volume materials** integrate glow, vapour, flame or a hollow wave through rotated ellipsoids. The depth pass clips the integration interval against opaque scenery. Low detail uses six samples per ray and full detail uses twelve.
 - **Seven geometry channels** supply rings, light trails, facets, fragments, beads, tiles and spikes. Isolated geometry carries its own local density. Three single-material smoke studies already work as complete units.
-- **516 minis** are drawn from the 97 multi-channel studies. Build and Hit clips isolate the lead-in and release. A repeated motion appears once on the shelf. Run `node scripts/atlas-minis.mjs` to check the index or append `--write` after editing choreography.
-- **Combat** uses three direct-hit responses and five native wards. See [Combat Studio](COMBAT.md). Other entries remain reusable VFX and Creative layers.
+- **561 minis** are drawn from the 97 multi-channel studies. Build and Hit clips isolate the lead-in and release. A repeated motion appears once on the shelf. Run `node scripts/atlas-minis.mjs` to check the index or append `--write` after editing choreography.
+- **Combat** uses the Crescent Furrows attack, three direct-hit responses and five native wards. See [Combat Studio](COMBAT.md). Other entries remain reusable VFX and Creative layers.
 
 Try **Hoarfrost Pike** for an assembled projectile with a separate shatter and frost front. The older **Ice Lance** carries a simple trail. **Rime March** sequences the collapse of each spire through fog, while **Ice Ridge** follows a running ground fracture. **Storm Tether** keeps both endpoints connected, while **Chain Lightning** jumps between targets.
 
+## Motion and interaction
+
+**Study and physics** in the preset editor and **Motion** in Creative expose gravity, a shape morph, signed point force and local XYZ. Gravity softens at the floor. A positive point force pushes material away and a negative one attracts it. The controls deform stroke endpoints and the axes of density volumes. Changing the speed within a phase keeps the authored contact time. Light, fire and vapour have separate release curves.
+
+**Helios Crucible** lasts 21 seconds. The blade dissolves from the tip down. Its particles move along streamlines of interacting vortex filaments, gather into a four-petal core and ignite. The beam moves from first contact at 13.18 s through the end of the sweep at 17.7 s. Six bursts run along the hot seam and cool into smoke. The vortex model is a reduced flow simulation with prescribed lift and gathering.
+
+Hover over **Parting Veil** to part the mist along the ground or **Cinder Deflection** to steer new flame parcels around the target. Drag to orbit. Leaving the canvas restores automatic motion after the trail fades. Recent gestures live in the current preview only.
+
+## Optional local comparison
+
+Set the VFX_ATLAS_REFERENCES environment variable to a trusted local directory with catalog.json and originals/<slug>.js, then run node scripts/build.mjs and node scripts/serve.mjs --dir dist. Open /compare/index.html?fx=4832 on the local server. The optional build includes the 99 MIT modules in a separate comparison page with independent cameras and clocks. It verifies the local files against their declared SHA-256 values. The default editor and standalone Eteru exports work independently.
+
 ## Interpretation limits
 
-The two impact frames use scene-space ink, rays and expanding shells. They do not recolour the whole viewport. The glass cuts and singularities bend paths and split facets without sampling the background image. The weapon studies use a demonstration blade. Parting Veil uses a moving probe for deterministic scrubbing. Use Combat mist for live interactions.
+The two impact frames use scene-space ink, rays and expanding shells. They do not recolour the whole viewport. The glass cuts and singularities bend paths and split facets without sampling the background image. The weapon studies use a demonstration blade. Parting Veil follows a repeatable path when the pointer is outside the preview. Use Combat mist for live interactions.
 
 ## Index
 
@@ -26,34 +38,34 @@ The preset column gives Eteru IDs. The last column lists motifs for editing. Min
 | Preset | Reference | Use | Motion and depth | Minis | Motifs |
 | --- | --- | --- | --- | ---: | --- |
 | 4826 · Copper Loom | [Threadwoven Beam](https://00gamedevs.com/en/effects/continuous-beam/) | beam | Fine wires wind around a white trunk and unwind into a shower of red sparks at the far end. | 4 | beam, trail, sparks |
-| 4827 · Pulse Relay | [Ringpulse Ray](https://00gamedevs.com/en/effects/pulse-beam/) | beam | Pulses leap between light wells as hoops of plasma slide along the beam. | 4 | beam, orb, wave |
+| 4827 · Pulse Relay | [Ringpulse Ray](https://00gamedevs.com/en/effects/pulse-beam/) | beam | Pulses leap between light wells as hoops of plasma slide along the beam. | 5 | beam, orb, wave |
 | 4828 · Dawn Cannon | [Charged Light Cannon](https://00gamedevs.com/en/effects/charged-beam/) | beam | A dense reservoir of light snaps open and drives expanding shock fronts into a target. | 10 | orb, beam, impact, wave |
 | 4829 · Daybreak Lens | [Solar Halo Beam](https://00gamedevs.com/en/effects/radiant-beam/) | beam | A golden aperture focuses a column of light that unfurls into overlapping petals at contact. | 5 | beam, runes, flower |
-| 4830 · Hollow Veins | [Dark Energy Siphon](https://00gamedevs.com/en/effects/soul-siphon/) | beam | Dark pulses spiral back from the target and accumulate in a slowly swelling reservoir. | 6 | beam, orb, trail |
-| 4831 · Bile Fountain | [Corrosive Venom Jet](https://00gamedevs.com/en/effects/venom-stream/) | beam | A twisting jet of poisonous vapour carries droplets in a high arc that breaks into spray. | 3 | beam, trail, sparks |
-| 4832 · Helios Crucible | [Starblade Cataclysm](https://00gamedevs.com/en/effects/starblade-cataclysm/) | beam | A sword breaks into golden dust that gathers into four lobes before firing across a molten trench. | 9 | blades, flower, beam, cracks |
-| 4833 · Cinder Deflection | [Anime Flame Flow](https://00gamedevs.com/en/effects/anime-flame-shield/) | beam | A stream of fire divides around a spherical barrier and cools into dense smoke. | 5 | beam, shield, smoke |
-| 4834 · Event Horizon Lance | [Dark Annihilation Beam](https://00gamedevs.com/en/effects/dark-annihilation-beam/) | beam | A dark sphere gathers spiralling energy and vents a red jet above a trail of shattered stone. | 8 | orb, vortex, beam, cracks |
-| 4835 · Forked Current | [Forked Lightning Stream](https://00gamedevs.com/en/effects/arc-ray/) | lightning | A sharp plasma channel forks into short branches that jump out of the main plane. | 3 | beam, lightning, sparks |
-| 4836 · Storm Tether | [Sustained Arc](https://00gamedevs.com/en/effects/sustained-arc/) | lightning | Spherical electrodes hold a braided arc across a cloud of ionized air. | 3 | orb, beam, lightning |
-| 4837 · Coal Comet | [Blazing Fireball](https://00gamedevs.com/en/effects/fireball/) | projectile | A hot shell draws a rolling tail behind the core and opens into arcs above glowing fissures. | 7 | orb, trail, sparks, cracks |
-| 4838 · Ion Needle | [Plasma Dart](https://00gamedevs.com/en/effects/plasma-bolt/) | projectile | A dart pierces the air between twisting filaments and leaves a wake of charged gas. | 4 | lightning, trail, sparks |
-| 4839 · Rime Splinter | [Frostcrystal Dart](https://00gamedevs.com/en/effects/ice-shard/) | projectile | A cluster of ice points spins inside a cold wake and sheds smaller fragments on its way down. | 4 | crystals, trail, smoke |
-| 4840 · Trinity Cipher | [Runic Crystal Missiles](https://00gamedevs.com/en/effects/arcane-missile/) | projectile | Three crystals orbit a common axis, drawing helical runes through a veil of violet light. | 6 | crystals, runes, trail |
+| 4830 · Hollow Veins | [Dark Energy Siphon](https://00gamedevs.com/en/effects/soul-siphon/) | beam | Dark pulses spiral back from the target and accumulate in a slowly swelling reservoir. | 5 | beam, orb, trail |
+| 4831 · Bile Fountain | [Corrosive Venom Jet](https://00gamedevs.com/en/effects/venom-stream/) | beam | A twisting jet of poisonous vapour carries droplets in a high arc that breaks into spray. | 4 | beam, trail, sparks |
+| 4832 · Helios Crucible | [Starblade Cataclysm](https://00gamedevs.com/en/effects/starblade-cataclysm/) | beam | A sword unravels into a vortex of stars. Four petals ignite, sweep a beam across the ground and trigger six eruptions. | 10 | blades, vortex, flower, beam, cracks, impact, smoke |
+| 4833 · Cinder Deflection | [Anime Flame Flow](https://00gamedevs.com/en/effects/anime-flame-shield/) | beam | Aim with the pointer. The fire stream wraps around the sphere, sheds sparks and cools into smoke. | 9 | beam, shield, smoke |
+| 4834 · Event Horizon Lance | [Dark Annihilation Beam](https://00gamedevs.com/en/effects/dark-annihilation-beam/) | beam | A dark sphere gathers spiralling energy and vents a red jet above a trail of shattered stone. | 9 | orb, vortex, beam, cracks |
+| 4835 · Forked Current | [Forked Lightning Stream](https://00gamedevs.com/en/effects/arc-ray/) | lightning | A sharp plasma channel forks into short branches that jump out of the main plane. | 4 | beam, lightning, sparks |
+| 4836 · Storm Tether | [Sustained Arc](https://00gamedevs.com/en/effects/sustained-arc/) | lightning | Spherical electrodes hold a braided arc across a cloud of ionized air. | 4 | orb, beam, lightning |
+| 4837 · Coal Comet | [Blazing Fireball](https://00gamedevs.com/en/effects/fireball/) | projectile | A hot shell draws a rolling tail behind the core and opens into arcs above glowing fissures. | 6 | orb, trail, sparks, cracks |
+| 4838 · Ion Needle | [Plasma Dart](https://00gamedevs.com/en/effects/plasma-bolt/) | projectile | A dart pierces the air between twisting filaments and leaves a wake of charged gas. | 5 | lightning, trail, sparks |
+| 4839 · Rime Splinter | [Frostcrystal Dart](https://00gamedevs.com/en/effects/ice-shard/) | projectile | A cluster of ice points spins inside a cold wake and sheds smaller fragments on its way down. | 5 | crystals, trail, smoke |
+| 4840 · Trinity Cipher | [Runic Crystal Missiles](https://00gamedevs.com/en/effects/arcane-missile/) | projectile | Three crystals orbit a common axis, drawing helical runes through a veil of violet light. | 7 | crystals, runes, trail |
 | 4841 · Glacier Saw | [Crystal-Toothed Ice Wheel](https://00gamedevs.com/en/effects/frost-wheel/) | projectile | An open rotor scatters ice dust from a spinning crown of teeth set in a frosted rim. | 6 | crystals, wave, trail |
-| 4842 · Umbral Return | [Afterimage Glaive](https://00gamedevs.com/en/effects/shadow-glaive/) | projectile | A crescent rolls forward in a purple haze, each receding echo shedding slivers of shadow. | 4 | blades, trail, smoke |
+| 4842 · Umbral Return | [Afterimage Glaive](https://00gamedevs.com/en/effects/shadow-glaive/) | projectile | A crescent rolls forward in a purple haze, each receding echo shedding slivers of shadow. | 3 | blades, trail, smoke |
 | 4843 · Zephyr Drill | [Spiraling Wind Spear](https://00gamedevs.com/en/effects/spiral-gale/) | projectile | Tapered streams braid into a wind spear around a pressurized core and scatter on arrival. | 4 | vortex, trail, wave |
-| 4844 · Thunder Fletching | [Golden-Bladed Lightning Arrow](https://00gamedevs.com/en/effects/electric-magic-arrow-strike/) | projectile | A gilded arrow charges inside electric coils and discharges through two crossing rings. | 7 | lightning, trail, wave |
+| 4844 · Thunder Fletching | [Golden-Bladed Lightning Arrow](https://00gamedevs.com/en/effects/electric-magic-arrow-strike/) | projectile | A gilded arrow charges inside electric coils and discharges through two crossing rings. | 6 | lightning, trail, wave |
 | 4845 · Hoarfrost Pike | [Ice Lance](https://00gamedevs.com/en/effects/ice-lance-study/) | projectile | Shards lock around a frozen shaft, then break free in a billow of cold air on impact. | 6 | crystals, trail, smoke, impact |
 | 4846 · Vesper Fire | [Flame Magic Bolt](https://00gamedevs.com/en/effects/flame-magic-bolt/) | projectile | Orbiting coals shed violet flame before a four-point flash swells into smoky embers. | 4 | orb, trail, sparks, smoke |
 | 4847 · Glass Divide | [Rift-Shattering Slashes](https://00gamedevs.com/en/effects/dimensional-rend/) | slash | Intersecting cuts push a cloud of suspended glass shards apart and draw it back together. | 3 | blades, cracks, crystals |
 | 4848 · Azure Orbit | [Azure Blade Sweep](https://00gamedevs.com/en/effects/azure-sweep/) | slash | A blue edge wraps around a tilted orbit, holds briefly and dissolves from the tail. | 2 | blades, wave, trail |
 | 4849 · Parallax Cut | [Riftblade Sweep](https://00gamedevs.com/en/effects/spatial-sweep/) | slash | Offset glass fins split a curved cut into two rippling contours with a translucent core. | 2 | blades, wave, crystals |
-| 4850 · Crescent Furrows | [Energy Sword Wave](https://00gamedevs.com/en/effects/energy-sword-wave/) | slash | Three standing waves fan across the floor, scattering stones where their lower tips touch. | 4 | blades, cracks, sparks |
-| 4851 · Vermilion Flurry | [Thousand Slashes](https://00gamedevs.com/en/effects/thousand-slashes/) | slash | Rapid cuts intersect at changing depths above a widening network of red cracks. | 5 | blades, sparks, cracks |
+| 4850 · Crescent Furrows | [Energy Sword Wave](https://00gamedevs.com/en/effects/energy-sword-wave/) | slash | Pulses climb three upright crescents as their tips carve luminous channels between banks of debris. | 5 | blades, cracks, sparks |
+| 4851 · Vermilion Flurry | [Thousand Slashes](https://00gamedevs.com/en/effects/thousand-slashes/) | slash | Rapid cuts intersect at changing depths above a widening network of red cracks. | 6 | blades, sparks, cracks |
 | 4852 · Cerulean Reprise | [Gleaming Blade Trail](https://00gamedevs.com/en/effects/weapon-smear/) | trail | A sword swing fans out a blue wake with a bright outer edge and a fading interior. | 2 | blades, trail, sparks |
 | 4853 · Glass Afterstroke | [Riftblade Trail](https://00gamedevs.com/en/effects/spatial-smear/) | trail | An inclined sword draws a serrated wake of glass teeth through a thin ribbon of mist. | 2 | blades, trail, crystals |
-| 4854 · Breaker Volley | [Azure Blade Barrage](https://00gamedevs.com/en/effects/energy-blade-flying-slash/) | volley | A staggered volley of upright crescents releases smaller cuts and tumbling chips at each strike. | 6 | blades, trail, impact, sparks |
+| 4854 · Breaker Volley | [Azure Blade Barrage](https://00gamedevs.com/en/effects/energy-blade-flying-slash/) | volley | A staggered volley of upright crescents releases smaller cuts and tumbling chips at each strike. | 5 | blades, trail, impact, sparks |
 
 ### Fields, shields and portals
 
@@ -82,13 +94,13 @@ The preset column gives Eteru IDs. The last column lists motifs for editing. Min
 | 4875 · Gravity Hammer | [Dark Gravity Sphere](https://00gamedevs.com/en/effects/dark-gravity-sphere/) | impact | Rocks lift into a lightning-wrapped sphere before its plunge fractures the ground under concentric waves. | 12 | orb, vortex, lightning, impact, cracks, wave |
 | 4876 · Meridian Door | [Gate of Astral Tracery](https://00gamedevs.com/en/effects/astral-gate/) | portal | Stone segments assemble around a tunnel of starlight with a rotating throat and a deep violet rim. | 5 | portal, crystals, sparks |
 | 4877 · Orbit of Glass | [Luminous Vortex Black Hole](https://00gamedevs.com/en/effects/black-hole/) | rift | Light wraps above and below a dark sphere as a hot accretion disk feeds its rim. | 5 | orb, vortex, trail |
-| 4878 · Chromatic Quasar | [Rainbow Black Hole](https://00gamedevs.com/en/effects/rainbow-black-hole/) | rift | A slanted spectrum disk swallows crystal streams and vents two opposed jets before dissolving into stars. | 12 | orb, vortex, crystals, sparks |
+| 4878 · Chromatic Quasar | [Rainbow Black Hole](https://00gamedevs.com/en/effects/rainbow-black-hole/) | rift | A slanted spectrum disk swallows crystal streams and vents two opposed jets before dissolving into stars. | 13 | orb, vortex, crystals, sparks |
 | 4879 · Hoarfrost Compass | [Sixfold Frost Sigil](https://00gamedevs.com/en/effects/frost-field/) | seal | Six branching frost needles trace a compass while crystals climb out of the frozen haze. | 4 | runes, crystals, sparks |
 | 4880 · Suspended Cipher | [Floating Rune Matrix](https://00gamedevs.com/en/effects/arcane-matrix/) | seal | Crystal keys slide between elevated cells as light draws a square lattice under them. | 3 | runes, crystals |
 | 4881 · Violet Shackles | [Hooked Binding Sigil](https://00gamedevs.com/en/effects/binding-curse/) | seal | Three hooked seals reel curved bands inward around a tightening vapor knot. | 4 | runes, chains, vortex |
 | 4882 · Dune Triangle | [Sand-Gathering Sigil](https://00gamedevs.com/en/effects/quicksand-seal/) | seal | Three heaving dunes trade sand through a low, inward spiral of grit inside a triangle. | 4 | runes, smoke, vortex |
 | 4883 · Viper Cauldron | [Bubbling Venom Sigil](https://00gamedevs.com/en/effects/venom-pool/) | seal | Hollow green bubbles break through a toxic cloud and leave small rings behind. | 4 | runes, smoke, wave |
-| 4884 · Parting Veil | [Interactive Ground Fog](https://00gamedevs.com/en/effects/interactive-ground-fog/) | smoke | A moving probe pushes mist aside along a curved path and the displaced banks drift closed. | 1 | smoke, trail |
+| 4884 · Parting Veil | [Interactive Ground Fog](https://00gamedevs.com/en/effects/interactive-ground-fog/) | smoke | Move the pointer across the mist. Banks roll away from the wake and close as the disturbance settles. | 4 | smoke, trail |
 
 ### Air, mist and vortices
 
@@ -109,34 +121,34 @@ The preset column gives Eteru IDs. The last column lists motifs for editing. Min
 
 | Preset | Reference | Use | Motion and depth | Minis | Motifs |
 | --- | --- | --- | --- | ---: | --- |
-| 4895 · Cinder Bell | [White-Hot Fireburst](https://00gamedevs.com/en/effects/fire-explosion/) | explosion | A hot sphere swells above a torus of smoke and cools into suspended charcoal. | 6 | orb, smoke, wave, sparks |
+| 4895 · Cinder Bell | [White-Hot Fireburst](https://00gamedevs.com/en/effects/fire-explosion/) | explosion | A hot sphere swells above a torus of smoke and cools into suspended charcoal. | 7 | orb, smoke, wave, sparks |
 | 4896 · Glass Orchard | [Shattering Frostburst](https://00gamedevs.com/en/effects/ice-shatter/) | explosion | Lightning creeps across a cluster of ice spires before the outer needles break into frost. | 8 | crystals, cracks, smoke |
-| 4897 · Orrery Collapse | [Astral Ring Detonation](https://00gamedevs.com/en/effects/astral-convergence/) | explosion | Tilted orbits fold into a pearl and scatter into a sphere of starlight. | 6 | orb, vortex, trail |
-| 4898 · Charcoal Comet Bloom | [Billowing Airburst](https://00gamedevs.com/en/effects/billowing-airburst/) | explosion | An elevated fireball ejects radial smoke fingers with glowing tips that fall under gravity. | 4 | orb, trail, smoke |
-| 4899 · Solar Cross | [Starfire Explosion](https://00gamedevs.com/en/effects/starblade-explosion/) | explosion | Four diagonal plumes flare from a solar core over a bed of rolling ash and broken stone. | 6 | sparks, cracks, smoke |
+| 4897 · Orrery Collapse | [Astral Ring Detonation](https://00gamedevs.com/en/effects/astral-convergence/) | explosion | Tilted orbits fold into a pearl and scatter into a sphere of starlight. | 8 | orb, vortex, trail |
+| 4898 · Charcoal Comet Bloom | [Billowing Airburst](https://00gamedevs.com/en/effects/billowing-airburst/) | explosion | An elevated fireball ejects radial smoke fingers with glowing tips that fall under gravity. | 5 | orb, trail, smoke |
+| 4899 · Solar Cross | [Starfire Explosion](https://00gamedevs.com/en/effects/starblade-explosion/) | explosion | Four diagonal plumes flare from a solar core over a bed of rolling ash and broken stone. | 7 | sparks, cracks, smoke |
 | 4900 · Coal Avalanche | [Rolling Flame Burst](https://00gamedevs.com/en/effects/rolling-fireburst/) | explosion | Banked lobes of fire roll away from the core and dissolve from the floor upward. | 5 | smoke, sparks, wave |
-| 4901 · Umbra Spindle | [Dark Pillar Burst](https://00gamedevs.com/en/effects/dark-pillar-burst/) | explosion | Fine filaments wind into a black column as three pressure rings drive rock outward. | 7 | vortex, lightning, wave, smoke |
-| 4902 · Opal Caldera | [Rainbow Meteor](https://00gamedevs.com/en/effects/colorful-big-explosion/) | explosion | A prismatic bolide opens into scalloped clouds with colored lightning between the lobes. | 11 | orb, lightning, wave, crystals |
-| 4903 · Chrysanthemum Night | [Fireworks Bloom](https://00gamedevs.com/en/effects/fireworks-bloom/) | explosion | Three rockets burst at different depths and bend their sparkling trails into golden rain. | 4 | trail, sparks, rain |
-| 4904 · Stellar Cascade | [Stellar Explosion Magic](https://00gamedevs.com/en/effects/stellar-explosion/) | explosion | A star column descends through five suspended rings and pushes dust out in a broad gust. | 8 | runes, beam, sparks, wave |
-| 4905 · Silhouette Punch | [Impact Frame](https://00gamedevs.com/en/effects/impact-frame/) | feedback | An ink silhouette hangs inside a pulsing shell before a second starburst throws spikes into depth. | 5 | orb, impact, sparks |
-| 4906 · Whiteout Puncture | [Impact Frame 2](https://00gamedevs.com/en/effects/impact-frame-2/) | feedback | A collapsing monochrome sphere releases a dense radial spray of ink needles and white stars. | 3 | orb, sparks, impact |
-| 4907 · Furnace Fan | [Surging Flame Tide](https://00gamedevs.com/en/effects/flame-surge/) | fire | A fan of fire curls up a moving front and spits embers past the crest. | 4 | wave, sparks, smoke |
+| 4901 · Umbra Spindle | [Dark Pillar Burst](https://00gamedevs.com/en/effects/dark-pillar-burst/) | explosion | Fine filaments wind into a black column as three pressure rings drive rock outward. | 8 | vortex, lightning, wave, smoke |
+| 4902 · Opal Caldera | [Rainbow Meteor](https://00gamedevs.com/en/effects/colorful-big-explosion/) | explosion | A prismatic bolide opens into scalloped clouds with colored lightning between the lobes. | 13 | orb, lightning, wave, crystals |
+| 4903 · Chrysanthemum Night | [Fireworks Bloom](https://00gamedevs.com/en/effects/fireworks-bloom/) | explosion | Three rockets burst at different depths and bend their sparkling trails into golden rain. | 9 | trail, sparks, rain |
+| 4904 · Stellar Cascade | [Stellar Explosion Magic](https://00gamedevs.com/en/effects/stellar-explosion/) | explosion | A star column descends through five suspended rings and pushes dust out in a broad gust. | 9 | runes, beam, sparks, wave |
+| 4905 · Silhouette Punch | [Impact Frame](https://00gamedevs.com/en/effects/impact-frame/) | feedback | An ink silhouette hangs inside a pulsing shell before a second starburst throws spikes into depth. | 8 | orb, impact, sparks |
+| 4906 · Whiteout Puncture | [Impact Frame 2](https://00gamedevs.com/en/effects/impact-frame-2/) | feedback | A needle pierces a collapsing monochrome sphere through five tilted shock fronts and scatters white streaks. | 6 | orb, sparks, impact |
+| 4907 · Furnace Fan | [Surging Flame Tide](https://00gamedevs.com/en/effects/flame-surge/) | fire | A fan of fire curls up a moving front and spits embers past the crest. | 5 | wave, sparks, smoke |
 | 4908 · Furnace Procession | [Hellfire Pillar](https://00gamedevs.com/en/effects/hellfire-pillar/) | fire | A spiral furnace steps out of a summoning circle and leaves a trail of molten fractures. | 8 | runes, vortex, cracks, smoke |
 | 4909 · Basalt Wound | [Molten Vein Fissure](https://00gamedevs.com/en/effects/magma-fissure/) | impact | A jagged lava seam lifts dark stones in sequence and breathes heat from below. | 7 | cracks, smoke, sparks |
 | 4910 · Sumi Talons | [Comic Ink Arcs](https://00gamedevs.com/en/effects/comic-ink-arcs/) | impact | Tapered ink strokes curl around a smoky well in staggered planes and thin at their tips. | 3 | blades, trail, smoke |
-| 4911 · Slagfall | [Meteor Strike](https://00gamedevs.com/en/effects/meteor-strike/) | impact | An oblique stone burns through a tail of gas and punches a ring of debris from the floor. | 8 | orb, trail, smoke, cracks |
+| 4911 · Slagfall | [Meteor Strike](https://00gamedevs.com/en/effects/meteor-strike/) | impact | An oblique stone burns through a tail of gas and punches a ring of debris from the floor. | 10 | orb, trail, smoke, cracks |
 | 4912 · Mountain from Orbit | [Colossal Doomsday Meteor Impact](https://00gamedevs.com/en/effects/doomsday-meteor/) | impact | A colossal stone parts a cloud bank before a blast column opens inside the smoke ring. | 11 | orb, smoke, beam, wave, cracks |
 | 4913 · Sword of the Zenith | [Fire God Sword Descent](https://00gamedevs.com/en/effects/fire-god-sword/) | impact | A burning blade drops through a tiered seal and plants its tip in a vertical eruption. | 10 | blades, runes, beam, cracks |
-| 4914 · Arc Urchin | [Lightning Arc Burst](https://00gamedevs.com/en/effects/energy-burst/) | lightning | Forks jump from a plasma bead to points across a hemisphere and flicker out independently. | 5 | orb, lightning, sparks |
-| 4915 · Tempest Needle | [Vortex Lightning Strike](https://00gamedevs.com/en/effects/thunder-strike/) | lightning | Spirals tighten into a storm eye that discharges through a branching vertical channel. | 5 | vortex, lightning, sparks |
+| 4914 · Arc Urchin | [Lightning Arc Burst](https://00gamedevs.com/en/effects/energy-burst/) | lightning | Forks jump from a plasma bead to points across a hemisphere and flicker out independently. | 7 | orb, lightning, sparks |
+| 4915 · Tempest Needle | [Vortex Lightning Strike](https://00gamedevs.com/en/effects/thunder-strike/) | lightning | Spirals tighten into a storm eye that discharges through a branching vertical channel. | 7 | vortex, lightning, sparks |
 | 4916 · Oxblood Storm | [Dark Lightning](https://00gamedevs.com/en/effects/dark-lightning/) | lightning | A low ceiling of dark vapor discharges red forks into a glowing ring of flying stones. | 5 | lightning, cracks, wave, smoke |
 | 4917 · Five Thunder Nails | [Ultimate Thunder Lance Array](https://00gamedevs.com/en/effects/five-thunder-lances/) | lightning | Five lances pin a circular seal and ignite separate golden columns around its rim. | 10 | lightning, runes, beam |
-| 4918 · Ochre Tremor | [Dust-Raising Shockwave](https://00gamedevs.com/en/effects/shockwave/) | shockwave | A low dust front opens a hollow center while tumbling stones describe ballistic arcs. | 4 | wave, smoke, impact |
+| 4918 · Ochre Tremor | [Dust-Raising Shockwave](https://00gamedevs.com/en/effects/shockwave/) | shockwave | A low dust front opens a hollow center while tumbling stones describe ballistic arcs. | 6 | wave, smoke, impact |
 | 4919 · Rime Barrage | [Falling Frost Spear Array](https://00gamedevs.com/en/effects/frost-lance-rain/) | volley | A spiral of falling ice lances breaks into chips above lingering pockets of cold mist. | 5 | crystals, smoke, impact |
-| 4920 · Gilded Fetters | [Golden Chain Rain](https://00gamedevs.com/en/effects/golden-chain-rain/) | volley | Three volleys of linked gold plunge diagonally into a fractured seal and scatter fragments. | 6 | chains, cracks, sparks |
-| 4921 · Quills of Dusk | [Arcane Arrow Rain](https://00gamedevs.com/en/effects/arcane-arrow-rain/) | volley | Gold arrows plant four-point flares across a violet field and send feather shards aloft. | 10 | rain, sparks, wave |
+| 4920 · Gilded Fetters | [Golden Chain Rain](https://00gamedevs.com/en/effects/golden-chain-rain/) | volley | Three volleys of linked gold plunge diagonally into a fractured seal and scatter fragments. | 7 | chains, cracks, sparks |
+| 4921 · Quills of Dusk | [Arcane Arrow Rain](https://00gamedevs.com/en/effects/arcane-arrow-rain/) | volley | Gold arrows plant four-point flares across a violet field and send feather shards aloft. | 11 | rain, sparks, wave |
 | 4922 · Sovereign Arrow | [Celestial Arrow Rain](https://00gamedevs.com/en/effects/celestial-arrow-rain/) | volley | A halo of arrows precedes a massive final shaft that turns into a pillar over a split seal. | 10 | rain, runes, beam, cracks |
-| 4923 · Rift Archers | [Hyperdimensional Meteor Arrow](https://00gamedevs.com/en/effects/hyperdimensional-meteor-arrow/) | volley | Three elevated gates fire converging bolts through violet wakes into a fractured target. | 10 | portal, rain, impact, cracks |
+| 4923 · Rift Archers | [Hyperdimensional Meteor Arrow](https://00gamedevs.com/en/effects/hyperdimensional-meteor-arrow/) | volley | Three elevated gates fire converging bolts through violet wakes into a fractured target. | 9 | portal, rain, impact, cracks |
 | 4924 · Shoal Breaker | [Breaking Tidal Surge](https://00gamedevs.com/en/effects/tidal-surge/) | water-flow | A blue breaker rolls along an arc and sheds spray over its curling lip. | 8 | wave, trail, sparks |
-| 4925 · Cloudbreaker | [Thunderstorm](https://00gamedevs.com/en/effects/thunderstorm/) | weather | Slanted rain passes through a shelf of storm clouds as successive strikes send out low ripples. | 6 | rain, lightning, smoke, wave |
+| 4925 · Cloudbreaker | [Thunderstorm](https://00gamedevs.com/en/effects/thunderstorm/) | weather | Slanted rain passes through a shelf of storm clouds as successive strikes send out low ripples. | 7 | rain, lightning, smoke, wave |
