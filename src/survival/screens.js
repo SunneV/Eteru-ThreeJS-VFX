@@ -38,6 +38,7 @@ export function settings(save,inGame,markers){
     ${slider('music',t('survivalMenu.music'),t('survivalMenu.musicVolume'),save.music)}
     ${toggle('shake',t('survivalMenu.shake'),save.shake)}
     ${button('quality',t('survivalMenu.effects',{quality:label('survivalMenu',save.quality)}))}
+    ${button('fps',t('debug.fps')+' · '+t('survivalMenu.'+save.fps))}
     ${inGame?indicators.map(([id,code,title])=>toggle('marker/'+id,code.slice(-1)+' · '+markerTitle(title),markers[id])).join(''):''}
     ${inGame?'':button('new',t('survivalMenu.resetButton'),'svDestructive')}
     ${button(inGame?'pause':'home',t('survival.back'),'svPrimary')}</div></section>`

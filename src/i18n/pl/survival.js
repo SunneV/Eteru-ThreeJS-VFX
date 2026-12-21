@@ -463,6 +463,7 @@ export const survivalMenu={
   dropRate:"Od 3. poziomu {chance}% szansy przy każdym awansie.",
   on:"Wł.",
   off:"Wył.",
+  advanced:"Rozszerzony",
   sound:"Dźwięk",
   master:"Głośność",
   music:"Muzyka",

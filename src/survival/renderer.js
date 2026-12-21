@@ -158,5 +158,5 @@ export function createSurvivalRenderer(canvas,audio){
     film.dispose()
     renderer.dispose()
   }
-  return {fx,mist,rig,reset,configure,resize,begin,render,metrics,dispose,get fps(){return quality.fps}}
+  return {fx,mist,rig,reset,configure,resize,begin,render,metrics,dispose}
 }

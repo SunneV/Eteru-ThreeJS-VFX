@@ -463,6 +463,7 @@ export const survivalMenu={
   dropRate:"{chance}% za úroveň od Úr. 3.",
   on:"Zapnuto",
   off:"Vypnuto",
+  advanced:"Rozšířený",
   sound:"Zvuk",
   master:"Hlavní",
   music:"Hudba",

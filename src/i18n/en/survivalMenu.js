@@ -51,6 +51,7 @@ export default {
   dropRate:"{chance}% per level from Lv 3.",
   on:"On",
   off:"Off",
+  advanced:"Advanced",
   sound:"Sound",
   master:"Master",
   music:"Music",

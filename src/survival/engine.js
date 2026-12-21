@@ -150,7 +150,7 @@ export function createSurvivalEngine({canvas,audio,notify}){
     rebuild(){rebuild(run)}
   }
   return {
-    get fps(){return view.fps},configure,resize,showPortrait,startRun,showPreview,closePreview,frame,dispose,
+    configure,resize,showPortrait,startRun,showPreview,closePreview,frame,dispose,
     skipEntry(){
       if(!run?.entry)return
       run.entry=null
