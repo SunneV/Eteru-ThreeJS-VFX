@@ -1,6 +1,6 @@
 # Choreography & Scene Catalog Architecture (`scenes/`)
 
-Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 4,925 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
+Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 4,927 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
 
 The top-left tabs switch between **VFX**, **Combat** and **Scenes**. The logo returns to the workspace picker. **Library** (K) opens the active workspace's catalog and **Random** (L) picks another entry. In Scenes, the six style buttons change the look at the current playhead. Press C to inspect the action from the side.
 

@@ -76,7 +76,7 @@ function coreMesh(group,orb,colors,seed){
   return mesh
 }
 
-const profiles=[16,36].map(segments=>Array.from({length:segments+1},(_,i)=>{
+const profiles=[16,36,72].map(segments=>Array.from({length:segments+1},(_,i)=>{
   const f=i/segments,arc=Math.sin(f*Math.PI)
   return {arc,arrow:arc**.62,taper:f**.58}
 }))
@@ -88,8 +88,8 @@ export function flightRenderer(group,c,colors,flavor,emit){
   const ranged=isRanged(type),bolt=type==='crossbow'
   const head=ranged?projectileMesh(group,type,colors):orb||type==='volley'?coreMesh(group,orb,colors,c.seed%149):null
   const halo=seal(group,colors,orb?1:0)
-  const profile=profiles[c.compact?0:1],segments=profile.length-1
-  const strips=Array.from({length:wave&&c.wave==='cross'?4:2},()=>strip(group,colors,flavor,segments))
+  const profile=profiles[beam&&c.fineBeam?2:c.compact?0:1],segments=profile.length-1
+  const strips=Array.from({length:orb&&c.externalTrail?0:wave&&c.wave==='cross'?4:2},()=>strip(group,colors,flavor,segments))
   const body=volume(group,colors,flavor,c.compact)
   const crossing=wave&&c.wave==='cross'?volume(group,colors,flavor,c.compact):null
   const point=new T.Vector3(),start=new T.Vector3(),v=new T.Vector3(),dir=new T.Vector3(),edge=new T.Vector3()
@@ -118,7 +118,10 @@ export function flightRenderer(group,c,colors,flavor,emit){
     if(age< -appear||after>=tail){hide();return}
     const pulse=c.variant==='pulse'
     const spiral=c.variant==='vortex'
-    const size=e.radius*(e.variant==='pillar'?2.08:pulse?.65+.64*(.5+.5*Math.cos(Math.max(0,age)*Math.PI*6))**3:spiral?1.31:1)
+    // A live channel can supply its normalized hit cycle. Recorded casts
+    // retain the original three pulses per second and their exact timing.
+    const cycle=e.pulsePhase===undefined?Math.max(0,age)*Math.PI*6:e.pulsePhase*Math.PI*2
+    const size=e.radius*(e.variant==='pillar'?2.08:pulse?.65+.64*(.5+.5*Math.cos(cycle))**3:spiral?1.31:1)
     const gain=smooth((age+appear)/(type==='volley'?.38:appear))*(1-smooth(after/tail))
     const u=flightPhase(e,t)
     missileAt(e,type,t,point,u)

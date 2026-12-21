@@ -72,8 +72,8 @@ export function intercept(plan,e,origin){
 
 // Dualize an icosphere. Adjacent polygons share their corners, while all
 // triangles inside one panel share a center and therefore light up together.
-function panels(radius){
-  const facets=new T.IcosahedronGeometry(radius,6),pos=facets.attributes.position
+export function createWardPanels(radius,detail=6){
+  const facets=new T.IcosahedronGeometry(radius,detail),pos=facets.attributes.position
   const cells=new Map(),vertices=[],centers=[]
   const x=new T.Vector3(),y=new T.Vector3()
   const corners=[new T.Vector3(),new T.Vector3(),new T.Vector3()]
@@ -115,7 +115,7 @@ function panels(radius){
 function membrane(ctx,tracker,shell,radius,uniforms){
   const mode=['hex','glass','prism','tide'].indexOf(shell)
   let geometry
-  if(shell==='hex')geometry=panels(radius)
+  if(shell==='hex')geometry=createWardPanels(radius)
   else if(shell==='prism')geometry=new T.IcosahedronGeometry(radius,4)
   else geometry=new T.SphereGeometry(radius,shell==='tide'?96:64,shell==='tide'?44:28,0,Math.PI*2,0,Math.PI/2)
   const mat=makeBlockMaterial(ctx,{
@@ -152,7 +152,7 @@ function membrane(ctx,tracker,shell,radius,uniforms){
       }`,
     fragment:`
       uniform vec3 mid,high,low;
-      uniform float clock,gain,damage;
+      uniform float clock,gain,damage,contour;
       varying vec3 local,normalView,toEye,bary;
       varying float stage,crest;
       ${opening}
@@ -187,7 +187,8 @@ function membrane(ctx,tracker,shell,radius,uniforms){
           color=mix(mid,high,foam+caustic*.33);
           light=.06+foam*.6+fres*.24+stage*.21+caustic*caustic*.24;
         #endif
-        gl_FragColor=vec4(color,sat(light+base*.63)*gain*(1.-removal(local)));
+        float shellEdge=contour*(pow(fres,2.)+.82*base);
+        gl_FragColor=vec4(color,(sat(light+base*.63)*gain+shellEdge)*(1.-removal(local)));
       }`
   })
   return tracker.mesh('Ward '+shell,geometry,mat,4)
@@ -236,6 +237,29 @@ function conduit(ctx,tracker,uniforms){
 
 export const wardRise=(field,t)=>smooth((t-field.start)/.26)
 
+// Combat precomputes contacts on its timeline. Survival supplies live strikes
+// in the same shell-local coordinates and has no staff feeding the dome.
+export function createWardSurface(root,field,{shell='hex',duration=1.6,palette,seed,hits=[]}){
+  const {center,radius}=field
+  const colors=palette?.length>=3?palette:['#112875','#149aae','#87fff0']
+  const ctx=createBlockContext({group:root,duration,seed,palette:colors})
+  const tracker=createTracker(ctx)
+  const ports=Array.from({length:maxOpponents},()=>new T.Vector3(0,-radius*4,0))
+  const uniforms={
+    clock:{value:0},damage:{value:0},after:{value:0},gain:{value:0},contour:{value:0},
+    fraction:{value:-1},radius:{value:radius},ports:{value:ports},
+    hole:{value:hits.at(-1)?.end.clone().sub(center)??new T.Vector3()},
+    low:{value:new T.Color(colors[0])},mid:{value:new T.Color(colors[1])},high:{value:new T.Color(colors[2])},
+    isGlass:{value:Number(shell==='glass')},isTide:{value:Number(shell==='tide')},
+    hand:{value:new T.Vector3()},tap:{value:new T.Vector3()},
+    strikes:{value:Array.from({length:4},()=>new T.Vector4())}
+  }
+  const surface=membrane(ctx,tracker,shell,radius,uniforms)
+  if(shell==='glass')spiderweb(ctx,tracker,uniforms,hits,field)
+  const shards=shatteredGlass(ctx,tracker,field,hits,uniforms)
+  return {ctx,tracker,uniforms,surface,shards}
+}
+
 export function createGroupWard(group,plan,cast){
   const field=plan.groupWard
   if(!field){
@@ -252,25 +276,12 @@ export function createGroupWard(group,plan,cast){
   group.add(root)
   const shell=plan.config.shell??'hex'
   const duration=(plan.config.fractureMs??1600)/1000
-  const palette=plan.wardPalette?.length>=3?plan.wardPalette:['#112875','#149aae','#87fff0']
-  const ctx=createBlockContext({group:root,duration,seed:plan.config.seed,palette})
-  const tracker=createTracker(ctx)
-  const ports=Array.from({length:maxOpponents},()=>new T.Vector3(0,-radius*4,0))
+  const {ctx,tracker,uniforms}=createWardSurface(root,field,{
+    shell,duration,palette:plan.wardPalette,seed:plan.config.seed,hits
+  })
   for(const e of plan.events)if(!e.groupWard&&e.launch<breach+duration&&e.contact>breach){
-    ports[e.target].copy(intercept(plan,e,e.origin)).sub(center)
+    uniforms.ports.value[e.target].copy(intercept(plan,e,e.origin)).sub(center)
   }
-  const uniforms={
-    clock:{value:0},damage:{value:0},after:{value:0},gain:{value:0},
-    fraction:{value:-1},radius:{value:radius},ports:{value:ports},
-    hole:{value:hits.at(-1)?.end.clone().sub(center)??new T.Vector3()},
-    low:{value:new T.Color(palette[0])},mid:{value:new T.Color(palette[1])},high:{value:new T.Color(palette[2])},
-    isGlass:{value:Number(shell==='glass')},isTide:{value:Number(shell==='tide')},
-    hand:{value:new T.Vector3()},tap:{value:new T.Vector3()},
-    strikes:{value:Array.from({length:4},()=>new T.Vector4())}
-  }
-  membrane(ctx,tracker,shell,radius,uniforms)
-  if(shell==='glass')spiderweb(ctx,tracker,uniforms,hits,field)
-  shatteredGlass(ctx,tracker,field,hits,uniforms)
   const feed=conduit(ctx,tracker,uniforms)
   function update(t){
     const after=t-breach,raise=wardRise(field,t)

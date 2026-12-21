@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import '../src/runtime.js'
+import lock from '../ids.lock.json' with {type:'json'}
 import {byId,effects} from '../src/catalog/collection.js'
 import {filters,queryCards} from '../src/catalog/groups.js'
 import {defaultState} from '../src/api/state.js'
@@ -18,7 +19,7 @@ const event=(id,x,contact,defense='hit')=>({id,contact,beat:0,defense,damage:def
   end:new T.Vector3(x,1,0),origin:new T.Vector3(-4,1,0),seed:123+id})
 
 test('one shortcut to seven existing IDs and exact combat links in both qualities',()=>{
-  assert.equal(effects.length,4925)
+  assert.equal(effects.length,Object.keys(lock).length)
   const cards=queryCards({...filters(),group:'responses'})
   assert.deepEqual(cards.map(c=>c.id).sort((a,b)=>a-b),ids)
   for(const id of ids){

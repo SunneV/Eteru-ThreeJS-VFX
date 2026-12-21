@@ -69,7 +69,7 @@ test('the structural shortlist preserves full search, including ties and custom 
   }
 })
 
-test('4925 catalog calibration and temp-dir --publish preserve repo ids.lock.json',async()=>{
+test('catalog calibration and temp-dir --publish preserve repo ids.lock.json',async()=>{
   const cal=calibrateCatalog(effects)
   assert.equal(cal.total,effects.length)
   assert.ok(cal.distinctCount>100&&cal.variationCount>=0)
@@ -81,6 +81,7 @@ test('4925 catalog calibration and temp-dir --publish preserve repo ids.lock.jso
     const outShards=path.join(tmp,'recipes-gen')
     const tempLock=path.join(tmp,'ids.lock.json')
     writeFileSync(tempLock,readFileSync('./ids.lock.json','utf8'))
+    const locked=Object.keys(JSON.parse(readFileSync(tempLock,'utf8')))
 
     const res=await generateBatch({count:8,maxAttempts:40,seed:777,outDir:batchDir,checkRuntime:true})
     assert.ok(res.accepted.length>=4)
@@ -88,9 +89,9 @@ test('4925 catalog calibration and temp-dir --publish preserve repo ids.lock.jso
 
     const pub=publishBatch(batchDir,{lockFile:tempLock,outShardsDir:outShards})
     assert.equal(pub.publishedCount,res.accepted.length)
-    assert.ok(pub.firstId>4925)
+    assert.ok(pub.firstId>Math.max(...locked.map(Number)))
     const lockAfter=JSON.parse(readFileSync(tempLock,'utf8'))
-    assert.equal(Object.keys(lockAfter).length,4925+pub.publishedCount)
+    assert.equal(Object.keys(lockAfter).length,locked.length+pub.publishedCount)
   }finally{
     rmSync(tmp,{recursive:true,force:true})
   }

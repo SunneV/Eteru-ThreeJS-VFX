@@ -74,7 +74,7 @@ export function bladeWake(group,colors,flavor,emit,compact=false){
 
 // Each pair of ribbons shares a sweep plane. Only the leading layer
 // touches the ground, so the secondary strip can reuse its local frame.
-export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,lateral,segments}){
+export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,lateral,segments,project}){
   const normal=new T.Vector3(),v=new T.Vector3(),seam=new T.Vector3(),spray=new T.Vector3(),arc=new T.Vector3()
   const shape=c.wave,rift=shape==='rift'
   const tapers=Float64Array.from({length:segments+1},(_,i)=>{
@@ -87,7 +87,8 @@ export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,later
     for(let i=0;i<strips.length;i++){
       const secondary=i%2
       if(!secondary){
-        const tilt=(e.variant==='spiral'?u*Math.PI*2:0)+(rift?Math.PI*.5:shape==='cross'?(i<2?.83:-.83):b.tilt)+e.roll*.7
+        const crossTilt=b?.crossTilt??.83
+        const tilt=(e.variant==='spiral'?u*Math.PI*2:0)+(rift?Math.PI*.5:shape==='cross'?(i<2?crossTilt:-crossTilt):b.tilt)+e.roll*.7
         lateral.copy(e.side).multiplyScalar(Math.cos(tilt)).addScaledVector(up,Math.sin(tilt)).normalize()
         normal.crossVectors(lateral,e.heading).normalize()
         const cloud=i===0?body:crossing
@@ -100,6 +101,7 @@ export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,later
           const bend=rift?.48:.73
           x+=dir.y*bend*x*x/lateral.y
           seam.copy(point).addScaledVector(lateral,x*radius).addScaledVector(dir,-radius*bend*x*x)
+          project?.(x,0,0,null,seam)
           seam.y=.035
           const random=stream(e.seed,71+i)
           for(let j=0;j<(c.compact?16:52);j++){
@@ -121,6 +123,9 @@ export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,later
         arc.addScaledVector(normal,radius*(ripple[j]+secondary*.12))
         z.copy(arc)
         a.copy(arc).addScaledVector(dir,-radius*taper*(secondary?.13:rift?1.02:.68))
+        // Live arenas can project the moving edge and ground contact onto
+        // their exact damage sector while preserving the original 3D sweep.
+        project?.(x,taper,secondary,a,z)
       })
     }
   }

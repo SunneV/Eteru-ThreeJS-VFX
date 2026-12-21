@@ -26,13 +26,13 @@ import {generator} from '../../shared/random.js'
 //
 // Append `fireweed/pack.js` to src/packs/index.js and `fireweed/runtime.js` to
 // src/packs/runtime.js, then lock the new IDs with `node scripts/ids.mjs --append`.
-// IDs continue from the next free one (4926 after the built-in release); `cat`
+// Use the next available ID (4928 after the Survival release). The value of `cat`
 // is the category key, the slug of the pack label. Every field in a record must
 // belong to the adapter header or the kind's declared `params` schema (`recordKeys`
 // ratchet = 0). Shared code (src/shared/random.js) is imported, not copied.
 export function fireweedCatalog() {
   return [{
-    id: 4926, cat: 'fireweed', kind: 'fireweed', variant: 0,
+    id: 4928, cat: 'fireweed', kind: 'fireweed', variant: 0,
     short: 'Dusk Seeds',
     name: 'Two streams of seeds converge above the ground and scatter on the wind.',
     inspiration: 'Originals', element: 'Nature', scaleTag: 'medium',

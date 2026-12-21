@@ -2,6 +2,7 @@ import {spin as glslSpin} from '../../core/glsl/index.js'
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {brush} from './brush.js'
+import {floristPetal,floristIgnition,floristEdge} from './florist.js'
 import {bouquet,themes} from './bouquet.js'
 import {isPalette} from '../../core/color.js'
 
@@ -22,30 +23,7 @@ const vertex=`
   const float PI=3.14159265;
   ${glslSpin}
 
-  // Build a cupped blade around the flower axis. The side lobes wrap
-  // inward, while the central lip rolls back as the open front reaches it.
-  vec3 petal(float x,float v,float rank,float seed){
-    float open=smoothstep(shape.z+.075*(1.-rank),shape.z+.265,phase);
-    open*=clamp(morph,0.,1.4)*shape.w;
-    float scallop=.031*sin(6.*x+seed)+.016*cos(14.*x+seed*3.)+.008*sin(25.*x+seed);
-    float side=x*x;
-    float cut=v*(1.-.26*side*side-.083*side);
-    float lip=pow(cut,5.);
-    float spread=.069+1.19*rank;
-    float roll=rank*open;
-    float bud=(.042+.39*rank)*(.31+sin(2.49*cut));
-    float cup=spread*(.065+.75*sin(1.44*cut)+.33*lip+.076*sin(PI*cut));
-    float r=mix(bud,cup,open)*(1.-.18*side+.044*x);
-    float h=(1.03+.09*rank)*cut-roll*(.29*cut*cut+.29*lip+.134*sin(PI*cut));
-    h+=.085*sin(seed+2.*x)*cut+scallop*cut*cut*(.31+rank);
-    r+=scallop*lip*.66+roll*.06*lip*cos(x*8.);
-    float a=detail.y+x*(1.46-.59*rank)*(.55+.51*sin(v*1.98))+.34*v;
-    h+=.017*sin(phase*17.+seed+x)*v*v;
-    vec3 local=vec3(cos(a)*r,h,sin(a)*r);
-    local.yz=spin(shape.y)*local.yz;
-    local.xz=spin(-shape.x)*local.xz;
-    return socket.xyz+local*socket.w;
-  }
+${floristPetal}
 
   vec3 calyx(float x,float v){
     float r=.036+v*(.56+.21*shape.w);
@@ -144,9 +122,7 @@ const fragment=`
     float aa=clamp(fwidth(border),.002,.034);
     float trim=1.-smoothstep(.001,.01+aa,border+.018*(fleck-.5));
     float rise=abs(paint.x-2.)<.5 ? .064 : .37;
-    float open=phase*5.8-ignition-rise*t+.41*pigment;
-    float end=(1.-phase)*7.-.7*ignition-.14*(1.-t)+.67*pigment;
-    if(min(open,end)<0.)discard;
+${floristIgnition}
 
     vec3 color;
     if(paint.x<.5||abs(paint.x-3.)<.5){
@@ -168,7 +144,7 @@ const fragment=`
       color=mix(leafBase,leafBody,clamp(depth,.0,1.));
       if(paint.x<1.5)color+=leafRim*(veins*(1.-t)+.19*trim);
     }
-    float burn=1.-smoothstep(0.,.095,min(open,end));
+${floristEdge}
     gl_FragColor=vec4(mix(color,ember,burn),1.);
   }
 `

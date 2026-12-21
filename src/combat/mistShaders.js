@@ -1,7 +1,8 @@
 // Horizontal grids share an atlas. Clamp every sample to
 // texel centres inside its own slice so the top never leaks into the bottom.
 export {cellVertex} from '../engine/mistComposite.js'
-export const grid=`
+export function mistGrid(boundary){
+  return `
   uniform float cells,span,width,clock,dt,layers;
   uniform sampler2D field,boundaries;
   vec2 sizeXZ(){return vec2(cells*width/span,cells);}
@@ -14,9 +15,11 @@ export const grid=`
   float layerId(){return floor(gl_FragCoord.y/cells);}
   vec2 cell(){return vec2(gl_FragCoord.x,mod(gl_FragCoord.y,cells));}
   vec4 readCell(vec2 p){return texture2D(field,atlas(p,layerId()));}
-  vec4 boundary(vec2 p){return texture2D(boundaries,atlas(p,layerId()));}
+  ${boundary}
   const vec2 dx=vec2(1.,0.),dy=vec2(0.,1.);
 `
+}
+export const grid=mistGrid('vec4 boundary(vec2 p){return texture2D(boundaries,atlas(p,layerId()));}')
 
 // A single instanced draw deposits all body, weapon and projectile forces.
 // Each instance covers only the bounding rectangle of its swept capsule.
@@ -43,7 +46,7 @@ export const sourceVertex=`
       profile.yz*=strength;
       if(crest.x>0.)profile.x*=sqrt(strength);
     }
-    float pad=max(.01,profile.x)*1.6+crest.x;
+    float pad=crest.x<0.?profile.x-1.6*crest.x:max(.01,profile.x)*1.6+crest.x;
     world=mix(min(a,b)-pad,max(a,b)+pad,uv);
     float row=(world.y/span+.5+limits.z)/layers;
     gl_Position=vec4(2.*world.x/width,2.*row-1.,0.,1.);
@@ -94,13 +97,15 @@ const pressureFront=`    if(front.x>0.){
       return;
     }`
 
-export const sourceFragment=`
+export function mistSourceFragment(extra=''){
+  return `
   uniform float cells;
   varying vec2 world;
   varying vec4 segment,wind,profile,altitude,front;
   void main(){
     if(floor(gl_FragCoord.y/cells)!=altitude.z||profile.x<.001)discard;
     vec2 axis=segment.zw-segment.xy;
+${extra}
 ${shaftWake}
     vec3 shaft=vec3(axis/profile.x,(altitude.y-altitude.x)/profile.w);
     vec3 point=vec3((world-segment.xy)/profile.x,(altitude.w-altitude.x)/profile.w);
@@ -122,6 +127,8 @@ ${pressureFront}
     gl_FragColor=vec4(push,profile.y*(core-.64*rim),profile.z*(.7*core+.69*rim))*gain;
   }
 `
+}
+export const sourceFragment=mistSourceFragment()
 
 export const initial=`
   void main(){
@@ -190,7 +197,8 @@ export const relax=pressureFace+`
     gl_FragColor=c;
   }
 `
-export const project=pressureFace+`
+export function mistProjection(confinement){
+  return pressureFace+`
   uniform sampler2D unprojected;
   void main(){
     vec2 p=cell();
@@ -199,13 +207,16 @@ export const project=pressureFace+`
     if(c.w>.5){gl_FragColor=vec4(0.);return;}
     vec2 g=vec2(abs(r.z)-abs(l.z),abs(u.z)-abs(d.z));
     vec2 curl=vec2(g.y,-g.x)*c.z/max(.001,length(g));
-    air.xy+=4.2*dt*curl-.5*vec2(face(r,c.x)-face(l,c.x),face(u,c.x)-face(d,c.x));
+    air.xy+=${confinement}*dt*curl-.5*vec2(face(r,c.x)-face(l,c.x),face(u,c.x)-face(d,c.x));
     vec4 wall=boundary(p);
     air.xy-=wall.xy*min(0.,dot(air.xy,wall.xy))*(1.-smoothstep(.5,1.5,wall.z*cells/span));
     air.z=clamp(air.z-3.9*dt*c.y,.015,2.5);
     gl_FragColor=air;
   }
 `
+
+}
+export const project=mistProjection('4.2')
 
 // Strong movement lofts wisps into the lighter projectile layers.
 export const shade=`

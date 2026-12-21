@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
+import lock from '../ids.lock.json' with {type:'json'}
 import * as THREE from 'three'
 import {effects} from '../src/catalog/collection.js'
 import {createVFX, disposeTree, lodForDistance, windAt} from '../src/engine/engine.js'
@@ -194,10 +195,10 @@ function checkSample(fx, seconds, label, checkGeometry) {
 }
 
 // Rotate styles within each pack and keep LOD low for the CPU-only test suite.
-test('all 4,925 built-in presets produce finite geometry and animation data', () => {
+test('all published presets produce finite geometry and animation data', () => {
   const styles = ['cinematic', 'natural', 'stylized', 'toon', 'cartoon', 'ink']
   for (const e of effects) {
-    if (e.id > 4925) continue
+    if (!Object.hasOwn(lock,e.id)) continue
     const style = styles[(e.variant??e.id) % styles.length]
     const label = '#' + e.id + ' ' + e.kind + ' ' + style
     const fx = createVFX(configuration(e, {style, lod: 3}))

@@ -4923,5 +4923,7 @@
 "4922":{"key":"atlas:sovereign-arrow","level":"effect"},
 "4923":{"key":"atlas:rift-archers","level":"effect"},
 "4924":{"key":"atlas:shoal-breaker","level":"effect"},
-"4925":{"key":"atlas:cloudbreaker","level":"effect"}
+"4925":{"key":"atlas:cloudbreaker","level":"effect"},
+"4926":{"key":"ultimates:angel-strike","level":"effect"},
+"4927":{"key":"ultimates:dawn-pillar","level":"effect"}
 }

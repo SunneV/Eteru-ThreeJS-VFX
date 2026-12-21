@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdir,rm,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
+import lock from '../ids.lock.json' with {type:'json'}
 import * as api from '../src/api/index.js'
 import {benchSynthetic,buildCatalogIndex} from '../scripts/index.mjs'
 import {makeTemplate} from '../scripts/assets.mjs'
@@ -12,7 +13,7 @@ const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('sharded index + bucketed client query real catalog and pass 100k budgets',async()=>{
   const built=await buildCatalogIndex()
-  assert.equal(built.manifest.total,4925)
+  assert.equal(built.manifest.total,Object.keys(lock).length)
   assert.equal(built.manifest.shards.length,3)
   assert.equal(built.manifest.buckets,256)
 
@@ -30,14 +31,14 @@ test('sharded index + bucketed client query real catalog and pass 100k budgets',
   assert.ok(bench.budgets.searchOk,'searchMaxMs='+bench.searchMaxMs)
 })
 
-test('per-component threejs-module export is slim and runs in Node across 7 packs',async()=>{
+test('per-component threejs-module export is slim and runs in Node across 8 packs',async()=>{
   const full=await makeTemplate()
   const dir=path.join(root,'tmp-step6-export-test')
   await rm(dir,{recursive:true,force:true})
   await mkdir(dir,{recursive:true})
   try{
-    // Export one preset from each non-classic pack in the sample.
-    const ids=[1001,2733,4401,4505,4785,4824,4886]
+    // Include both finishers to exercise each choreography in the slim export.
+    const ids=[1001,2733,4401,4505,4785,4824,4886,4926,4927]
     const sizes={}
     for(const id of ids){
       const doc=await api.get(id)

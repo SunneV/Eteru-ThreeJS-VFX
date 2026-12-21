@@ -57,8 +57,8 @@ export function quasar(f,t){
   }
 }
 
-function arcs(f,t,y,width,height,k){
-  for(let i=0;i<9;i++){
+function arcs(f,t,y,width,height,k,count=9){
+  for(let i=0;i<count;i++){
     const a=2.4*i
     let x=0,h=y,z=0
     for(let j=1;j<=12;j++){
@@ -103,13 +103,14 @@ export function chains(f,t){
   }
 }
 
-export function gravity(f,t){
+export function gravity(f,t,_study,lod=2,orbit){
   const p=sat((t-.62)/.38),drop=ease((t-.42)/.2)
   const y=2.36-1.86*drop,r=(.36+.66*ease(t*3))*(1-p*.92)
   core(f,y,r,1)
   f.fog(0,y,0,r*1.69,r*1.59,r*1.69,1,.45,1)
-  arcs(f,t,y,1.65+p,.05,1-p)
-  for(let i=0;i<64;i++){
+  arcs(f,t,y,1.65+p,.05,1-p,3+lod*3)
+  orbit?.(f,t,y,r,lod)
+  for(let i=0;i<16+lod*24;i++){
     const u=(f.rand(i)+1.53*min(t,.62))%1,a=7*u+i
     const d=2.3-1.92*u+1.01*p,h=y*u+sin(PI*p)*f.rand(i+65)*1.93
     const w=.063+.093*f.rand(i+120)

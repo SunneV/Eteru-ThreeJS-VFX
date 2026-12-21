@@ -4,6 +4,7 @@ import {mkdir,readdir,readFile,rm,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {inflateRawSync} from 'node:zlib'
+import lock from '../ids.lock.json' with {type:'json'}
 import * as api from '../src/api/index.js'
 import * as coreDoc from '../src/core/document/index.js'
 import {defineKind,kindFields} from '../src/core/registry.js'
@@ -61,7 +62,7 @@ test('every published preset round-trips through an eteru-vfx/1 document',async(
     assert.ok(!keys.has(doc.key),'unique key '+doc.key)
     keys.add(doc.key)
   }
-  assert.equal(keys.size,4925)
+  assert.equal(keys.size,Object.keys(lock).length)
   // Six classic layer stacks are now self-contained surface renderers.
   assert.equal(compositions,867)
   assert.equal(effects.filter(e=>e.surfaceResponse&&e.surfaceResponse!=='shore'&&!e.mods.length).length,6)
@@ -89,7 +90,7 @@ test('references, search and schema',async()=>{
   const family=api.search('',{family:api.search('ember arrow',{kind:'volley'}).items[0].family},{limit:50})
   assert.ok(family.total>1&&family.items.every(e=>e.kind==='volley'))
 
-  assert.equal(api.schema('kinds').kinds.length,133)
+  assert.equal(api.schema('kinds').kinds.length,134)
   assert.ok(api.schema('babylon').properties.source.enum.includes('sun'))
   assert.equal(api.schema('volley').properties.count.maximum,24)
   assert.ok(api.schema('effect').required.includes('render'))

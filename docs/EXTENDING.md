@@ -1,6 +1,6 @@
 # Extending Eteru-ThreeJS-VFX
 
-**Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4925`), existing project files or central code (engine, camera, catalog, editor).
+**Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4927`), existing project files or central code (engine, camera, catalog, editor).
 
 ## Document Model (`eteru-vfx/1`)
 
@@ -34,7 +34,7 @@ Central code asks the registry (`kindOf`, `paramsOf`, `interfaceOf`, `runtimeOf`
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/fireweed/index.js`. It exports:
-   - `fireweedCatalog()` — the preset records, IDs from the next free ID (`4926` after the built-in release), `cat` set to the category key (see below), and only parameters declared in `params`.
+   - `fireweedCatalog()` — the preset records, IDs from the next free ID (`4928` after the built-in release), `cat` set to the category key (see below), and only parameters declared in `params`.
    - `fireweed(group, recipe)` — fills the Three.js `group` and returns a pure deterministic update `(time, windX, windZ) => void` reading `recipe.<param>` instead of `recipe.id`.
 2. Write the **light** descriptor `src/packs/fireweed/pack.js`:
    ```js
