@@ -3,6 +3,7 @@ import {disposeTree} from '../core/dispose.js'
 import {fxMaterial} from '../core/material.js'
 import {lcg,randomFloats} from '../core/rng.js'
 import {createMeadow} from './grass.js'
+import {createGrove} from './grove/layer.js'
 import {createPaving} from './paving.js'
 import {hallAxis} from './passage.js'
 import {createArcade,createRuins} from './ruins.js'
@@ -48,6 +49,8 @@ export function createGraveyardWorld(scene,mist){
   root.add(arena,hall)
   const paving=createPaving(arena,hall),ruins=createRuins(arena)
   const meadow=createMeadow(arena,paving.field,mist?.flow)
+  const grove=createGrove(arena,{field:paving.field,contact:meadow.contact,flow:mist?.flow})
+  mist?.onImpulse?.(grove.shock)
   const u={center:{value:new T.Vector2()},seconds:{value:0},scale:{value:72}}
   const dust=new T.BufferGeometry()
   const seeds=randomFloats(720*3,lcg(713))
@@ -68,6 +71,7 @@ export function createGraveyardWorld(scene,mist){
     paving.update(run,dt,lod,portrait,travel)
     ruins.sync(run,portrait,lod,view)
     meadow.update(run,lod,portrait,view)
+    grove.sync(run,dt,lod,portrait,view)
     u.center.value.set(run.entry?.x??run.x,run.entry?.z??run.z)
     if(pan)u.center.value.set(axis-travel,axis+travel)
     u.seconds.value=run.airTime
@@ -85,6 +89,7 @@ export function createGraveyardWorld(scene,mist){
   function reset(mode){
     paving.reset(mode)
     meadow.reset(mode)
+    grove.reset(mode)
   }
   return {update,hall,rear,arena,crater:paving.crater,reset,dispose}
 }

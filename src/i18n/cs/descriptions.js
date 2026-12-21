@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Šikmý déšť prochází vrstvou bouřkových mraků, zatímco následné údery vysílají nízké vlnky.",
   fx4926:"Okřídlený meč visí nad pečetí",
   fx4926Part2:"a zabodne hrot do země, načež rozptýlí zlatá pera.",
-  fx4927:"Stoupající modré jádro klesne zpět do pečeti a vytryskne vzhůru v paprsku ovinutém spirálovitým světlem."
+  fx4927:"Stoupající modré jádro klesne zpět do pečeti a vytryskne vzhůru v paprsku ovinutém spirálovitým světlem.",
+  fx4928:"Vysoký malovaný strom se nakloní do poryvu, ztratí vlečku listí a pružně se narovná.",
+  fx4929:"Široké větve se pod poryvem prohnou, postupně se zvednou a uvolní dlouhý proud listí.",
+  fx4930:"Poryv se přežene přes kopečky malovaného keře a zvedne volné listy z jeho koruny."
 }

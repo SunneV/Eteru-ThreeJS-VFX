@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Arkán formák",
   volumeAtlas:"Térfogati atlasz",
   survivalUltimates:"Túlélő végső képességek",
+  watercolorGrove:"Akvarell liget",
   aGoldenEdgeDissolvesTheCasterAnd:"Egy arany él feloldja a varázslót és a kardot.",
   lightningFollowsWaterAroundDryGround:"A villám követi a vizet a száraz talaj körül.",
   frostLocksTheCrestWhileWaterStill:"A fagy megdermeszti a hullámtarajt, miközben a víz még áramlik.",

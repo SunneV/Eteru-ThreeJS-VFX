@@ -709,7 +709,14 @@ export const creativeParams={
   paramPointY:"Pont Y",
   paramPointZ:"Pont Z",
   physicsHint:"A pozitív gravitáció lefelé húz. A negatív erő vonz, a pozitív taszít. A pontot az X, Y és Z értékekkel mozgasd.",
-  paramUltimateLevel:"Végső szint"
+  paramUltimateLevel:"Végső szint",
+  paramLeafGlow:"Levélragyogás",
+  paramPaperGrain:"Papírszemcse",
+  paramWindRibbons:"Szélszalagok",
+  paramCrownDelay:"Lombkorona késése",
+  paramCutaway:"Kivágás",
+  paramNaturalLight:"Természetes fény",
+  paramTouchResponse:"Érintésre adott válasz"
 }
 
 export const creativeParts={

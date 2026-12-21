@@ -711,7 +711,14 @@ export const creativeParams={
   paramPointY:"Bod Y",
   paramPointZ:"Bod Z",
   physicsHint:"Kladná gravitace táhne dolů. Záporná síla přitahuje a kladná síla odpuzuje. Bod přesuňte pomocí X, Y a Z.",
-  paramUltimateLevel:"Úroveň ultimátu"
+  paramUltimateLevel:"Úroveň ultimátu",
+  paramLeafGlow:"Záře listů",
+  paramPaperGrain:"Zrno papíru",
+  paramWindRibbons:"Stuhy větru",
+  paramCrownDelay:"Zpoždění koruny",
+  paramCutaway:"Odkrytí",
+  paramNaturalLight:"Přirozené světlo",
+  paramTouchResponse:"Reakce na dotek"
 }
 
 export const creativeParts={

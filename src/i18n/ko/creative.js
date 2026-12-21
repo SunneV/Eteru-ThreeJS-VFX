@@ -709,7 +709,14 @@ export const creativeParams={
   paramPointY:"점 Y",
   paramPointZ:"점 Z",
   physicsHint:"양의 중력은 아래로 당깁니다. 음의 힘은 끌어당기고 양의 힘은 밀어냅니다. X, Y, Z 값으로 점을 옮기세요.",
-  paramUltimateLevel:"궁극기 레벨"
+  paramUltimateLevel:"궁극기 레벨",
+  paramLeafGlow:"잎의 빛",
+  paramPaperGrain:"종이 질감",
+  paramWindRibbons:"바람 리본",
+  paramCrownDelay:"수관 지연",
+  paramCutaway:"단면 보기",
+  paramNaturalLight:"자연광",
+  paramTouchResponse:"접촉 반응"
 }
 
 export const creativeParts={

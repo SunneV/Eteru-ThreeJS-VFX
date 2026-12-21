@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Rézsútos eső hullik át egy viharfelhő-rétegen, miközben az egymást követő csapások alacsony gyűrűhullámokat vetnek.",
   fx4926:"Szárnyas kard lebeg egy pecsét felett",
   fx4926Part2:"majd hegyét a földbe döfi, és aranytollakat szór szét.",
-  fx4927:"Egy felemelkedő kék mag visszahull a pecsétbe, és spirális fénybe csavart, felfelé törő sugárban robban ki."
+  fx4927:"Egy felemelkedő kék mag visszahull a pecsétbe, és spirális fénybe csavart, felfelé törő sugárban robban ki.",
+  fx4928:"Egy magas, festett fa a széllökésbe dől, levelek uszályát hullatja, majd rugalmasan felegyenesedik.",
+  fx4929:"A széles ágak meghajolnak a széllökésben, sorban felemelkednek, és hosszú levéláradatot engednek el.",
+  fx4930:"Széllökés hullámzik végig egy festett bokor halmain, és laza leveleket emel le a koronájáról."
 }

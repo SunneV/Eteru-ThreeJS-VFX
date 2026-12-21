@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>4,927 presets</strong> · 561 minis · 46 blocks · 139 block parts · 38 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>4,930 presets</strong> · 561 minis · 46 blocks · 139 block parts · 38 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -131,7 +131,7 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 4,927 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 4,930 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
 | [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 38 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
@@ -144,6 +144,7 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | Source | Contribution |
 | --- | --- |
 | [00GameDevs](https://00gamedevs.com/en/) · [@00GameDevs on X](https://x.com/00GameDevs) | [Watercolor Rose](https://00gamedevs.com/en/effects/watercolor-rose/) inspired [Carmine Florist](#effect-highlights). The gallery inspired 99 studies in [Volume Atlas](docs/VOLUME_ATLAS.md). |
+| [Watercolor Tree 1](https://00gamedevs.com/en/objects/watercolor-tree/), [Watercolor Tree 2](https://00gamedevs.com/en/objects/watercolor-tree-v4/) and [Watercolor Bush](https://00gamedevs.com/en/objects/watercolor-bush/) by 00GameDevs (MIT) | Layout, shading and motion of the [Watercolor Grove](src/packs/grove/) presets |
 | [Shio VFX Lab by NourMtir0722](https://github.com/NourMtir0722/shio-vfx-lab/tree/6d145119fc4d87a97f531a712bac0d7eebbe893f) | Inspiration for nine [Arcane Forms](docs/STUDIO.md#arcane-forms) |
 | [TsubuNova by HarukiExplorer](https://github.com/HarukiExplorer/tsubunova) | Inspiration for six prismatic blocks |
 | [Nightglass Kestrel by Kevin Ngo](https://github.com/kevintngo/nightglass-kestrel/tree/ef3206a4ddedcd1707c52556d246a53dffc05e6f) | Pose curves and weapon motion reference |

@@ -185,5 +185,14 @@ export default {
   pointZ:"Point Z",
   positiveGravityPullsDownNegativeForceAttracts:"Positive gravity pulls down. Negative force attracts and positive force repels. Move the point with X, Y and Z.",
   ultimateLevel:"Ultimate level",
+  grovePlant:"Plant",
+  walkBehindPreview:"Walk-behind preview",
+  leafGlow:"Leaf glow",
+  paperGrain:"Paper grain",
+  windRibbons:"Wind ribbons",
+  crownDelay:"Crown delay",
+  cutaway:"Cutaway",
+  naturalLight:"Natural light",
+  touchResponse:"Touch response",
   finisher:"Finisher"
 }

@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"รูปแบบอาคม",
   volumeAtlas:"แผนที่ปริมาตร",
   survivalUltimates:"ท่าไม้ตายเอาตัวรอด",
+  watercolorGrove:"ป่าละเมาะสีน้ำ",
   aGoldenEdgeDissolvesTheCasterAnd:"ขอบทองสลายทั้งผู้ร่ายและดาบ",
   lightningFollowsWaterAroundDryGround:"สายฟ้าวิ่งตามน้ำไปรอบพื้นแห้ง",
   frostLocksTheCrestWhileWaterStill:"น้ำแข็งตรึงสันคลื่นไว้ขณะที่น้ำยังไหล",

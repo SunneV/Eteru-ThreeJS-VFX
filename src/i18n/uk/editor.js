@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Повний напис",
   coreApproach:"Наближення до ядра",
   orbitalRelease:"Орбітальне вивільнення",
+  calm:"Спокій",
   rootView:"Вид коренів",
   risingGrowth:"Зростання вгору",
   fullSpread:"Повне розгортання",
@@ -2017,6 +2018,15 @@ export const editorTerms={
   pointZ:"Точка Z",
   positiveGravityPullsDownNegativeForceAttracts:"Додатна гравітація тягне вниз. Від’ємна сила притягує, а додатна відштовхує. Пересувайте точку через X, Y і Z.",
   ultimateLevel:"Граничний рівень",
+  grovePlant:"Рослина",
+  walkBehindPreview:"Перегляд проходу позаду",
+  leafGlow:"Сяйво листя",
+  paperGrain:"Зерно паперу",
+  windRibbons:"Стрічки вітру",
+  crownDelay:"Запізнення крони",
+  cutaway:"Розкриття",
+  naturalLight:"Природне світло",
+  touchResponse:"Реакція на дотик",
   finisher:"Завершальний удар"
 }
 

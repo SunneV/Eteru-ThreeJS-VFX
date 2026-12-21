@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"비전 형태",
   volumeAtlas:"볼륨 아틀라스",
   survivalUltimates:"생존 모드 필살기",
+  watercolorGrove:"수채화 숲",
   aGoldenEdgeDissolvesTheCasterAnd:"시전자와 검이 금빛 가장자리부터 서서히 사라집니다.",
   lightningFollowsWaterAroundDryGround:"번개가 마른 땅을 피해 물을 따라 흐릅니다.",
   frostLocksTheCrestWhileWaterStill:"물은 계속 흐르지만 파도 마루는 서리에 얼어붙습니다.",

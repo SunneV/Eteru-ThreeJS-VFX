@@ -95,5 +95,5 @@ export function createMeadow(parent,field,flow){
     play.dispose()
     preview?.dispose()
   }
-  return {reset,update,dispose}
+  return {contact:contactField,reset,update,dispose}
 }

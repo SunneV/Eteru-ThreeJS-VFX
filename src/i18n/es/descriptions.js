@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Una lluvia oblicua atraviesa un banco de nubes de tormenta mientras impactos sucesivos propagan ondas bajas.",
   fx4926:"Una espada alada flota sobre un sello",
   fx4926Part2:"clava la punta en el suelo y esparce plumas doradas.",
-  fx4927:"Un núcleo azul ascendente vuelve a caer en el sello y estalla en un haz hacia arriba envuelto en luz en espiral."
+  fx4927:"Un núcleo azul ascendente vuelve a caer en el sello y estalla en un haz hacia arriba envuelto en luz en espiral.",
+  fx4928:"Un alto árbol pintado se inclina con la ráfaga, suelta una estela de hojas y vuelve a erguirse.",
+  fx4929:"Las ramas anchas ceden ante una ráfaga, se alzan por turnos y sueltan un largo reguero de hojas.",
+  fx4930:"Una ráfaga ondula sobre los montículos de un arbusto pintado y levanta hojas sueltas de su copa."
 }

@@ -250,5 +250,12 @@ export default {
   "paramPointY": "Point Y",
   "paramPointZ": "Point Z",
   "physicsHint": "Positive gravity pulls down. Negative force attracts and positive force repels. Move the point with X, Y and Z.",
-  "paramUltimateLevel": "Ultimate level"
+  "paramUltimateLevel": "Ultimate level",
+  "paramLeafGlow": "Leaf glow",
+  "paramPaperGrain": "Paper grain",
+  "paramWindRibbons": "Wind ribbons",
+  "paramCrownDelay": "Crown delay",
+  "paramCutaway": "Cutaway",
+  "paramNaturalLight": "Natural light",
+  "paramTouchResponse": "Touch response"
 }

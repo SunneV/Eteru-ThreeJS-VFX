@@ -32,9 +32,10 @@ import atelier from './atelier/runtime.js'
 import atlas from './atlas/runtime.js'
 import legends from './legends/runtime.js'
 import ultimates from './ultimates/runtime.js'
+import grove from './grove/runtime.js'
 
 export const packRuntimes=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,electric,breaker,
-  atelier,legends,atlas,ultimates
+  atelier,legends,atlas,ultimates,grove
 ]

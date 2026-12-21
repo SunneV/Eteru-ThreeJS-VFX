@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"完整铭文",
   coreApproach:"核心迫近",
   orbitalRelease:"轨道释放",
+  calm:"平静",
   rootView:"根部视角",
   risingGrowth:"向上生长",
   fullSpread:"完全展开",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"作用点 Z",
   positiveGravityPullsDownNegativeForceAttracts:"重力为正时向下拉。作用点的力度为负时吸引，为正时排斥。调整 X、Y、Z 即可移动作用点。",
   ultimateLevel:"终极技等级",
+  grovePlant:"植物",
+  walkBehindPreview:"身后走过预览",
+  leafGlow:"叶片光泽",
+  paperGrain:"纸张颗粒",
+  windRibbons:"风带",
+  crownDelay:"树冠延迟",
+  cutaway:"剖切显露",
+  naturalLight:"自然光",
+  touchResponse:"触碰反应",
   finisher:"终结技"
 }
 

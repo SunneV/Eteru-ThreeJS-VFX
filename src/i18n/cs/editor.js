@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Celý nápis",
   coreApproach:"Přiblížení k jádru",
   orbitalRelease:"Orbitální uvolnění",
+  calm:"Klid",
   rootView:"Pohled na kořeny",
   risingGrowth:"Vzestupný růst",
   fullSpread:"Plné rozvinutí",
@@ -2016,6 +2017,15 @@ export const editorTerms={
   pointZ:"Bod Z",
   positiveGravityPullsDownNegativeForceAttracts:"Kladná gravitace táhne dolů. Záporná síla přitahuje a kladná síla odpuzuje. Bod přesuňte pomocí X, Y a Z.",
   ultimateLevel:"Úroveň ultimátu",
+  grovePlant:"Rostlina",
+  walkBehindPreview:"Náhled průchodu za rostlinou",
+  leafGlow:"Záře listů",
+  paperGrain:"Zrno papíru",
+  windRibbons:"Stuhy větru",
+  crownDelay:"Zpoždění koruny",
+  cutaway:"Odkrytí",
+  naturalLight:"Přirozené světlo",
+  touchResponse:"Reakce na dotek",
   finisher:"Závěrečný úder"
 }
 

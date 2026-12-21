@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Pełna inskrypcja",
   coreApproach:"Najazd na rdzeń",
   orbitalRelease:"Uwolnienie z orbity",
+  calm:"Spokój",
   rootView:"Ujęcie korzeni",
   risingGrowth:"Wzrost ku górze",
   fullSpread:"Pełny rozrost",
@@ -2017,6 +2018,15 @@ export const editorTerms={
   pointZ:"Punkt Z",
   positiveGravityPullsDownNegativeForceAttracts:"Dodatnia grawitacja ciągnie w dół. Ujemna siła przyciąga, a dodatnia odpycha. Przesuń punkt osiami X, Y i Z.",
   ultimateLevel:"Poziom ostateczny",
+  grovePlant:"Roślina",
+  walkBehindPreview:"Podgląd przejścia za rośliną",
+  leafGlow:"Blask liści",
+  paperGrain:"Ziarno papieru",
+  windRibbons:"Smugi wiatru",
+  crownDelay:"Opóźnienie korony",
+  cutaway:"Odsłonięcie",
+  naturalLight:"Światło naturalne",
+  touchResponse:"Reakcja na dotyk",
   finisher:"Cios kończący"
 }
 

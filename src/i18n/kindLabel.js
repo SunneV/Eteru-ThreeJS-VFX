@@ -43,7 +43,8 @@ const collections={
   atelier:'atelierArcana',
   legends:'arcaneForms',
   atlas:'volumeAtlas',
-  ultimates:'survivalUltimates'
+  ultimates:'survivalUltimates',
+  grove:'watercolorGrove'
 }
 
 export function kindLabel(kind){

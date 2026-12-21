@@ -709,7 +709,14 @@ export const creativeParams={
   paramPointY:"Punto Y",
   paramPointZ:"Punto Z",
   physicsHint:"La gravità positiva tira verso il basso. La forza negativa attrae e quella positiva respinge. Sposta il punto con X, Y e Z.",
-  paramUltimateLevel:"Livello definitivo"
+  paramUltimateLevel:"Livello definitivo",
+  paramLeafGlow:"Bagliore delle foglie",
+  paramPaperGrain:"Grana della carta",
+  paramWindRibbons:"Nastri di vento",
+  paramCrownDelay:"Ritardo della chioma",
+  paramCutaway:"Sezione",
+  paramNaturalLight:"Luce naturale",
+  paramTouchResponse:"Risposta al tocco"
 }
 
 export const creativeParts={

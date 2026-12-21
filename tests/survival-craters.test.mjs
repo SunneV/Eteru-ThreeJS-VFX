@@ -14,7 +14,7 @@ function terrain(t){
   const {openings,openingCount}=paving.material.uniforms
   const {poses,tones}=basin.material.uniforms
   const {fronts}=faults.material.uniforms
-  const run={hero:{accent:0xffab77},walls:[],airTime:0,x:0,z:0}
+  const run={hero:{accent:0xffab77},walls:[],trees:[],bushes:[],enemies:[],airTime:0,x:0,z:0}
   function frame(time,lod=2,dt=1/60){
     run.airTime=time
     world.update(run,dt,lod,false)

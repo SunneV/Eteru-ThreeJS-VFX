@@ -48,7 +48,7 @@ test('both hostile and friendly meteors only break obstacles upon contact, shrin
     const shrine=r.shrines[0]
     meteorImpact(r,shrine.x,shrine.z,2)
     assert.ok(r.walls.includes(shrine))
-    for(const site of ['ash','graves','crypt','gate']){
+    for(const site of ['tree','graves','crypt','gate']){
       const w=r.walls.find(w=>w.site===site)
       r.hazards.push({hazardType:hostile?'boss_meteor':'meteor',x:w.x,z:w.z,radius:1.55,
         t:0,delay:.1,damage:1,hostile})
@@ -63,7 +63,7 @@ test('both hostile and friendly meteors only break obstacles upon contact, shrin
 
 test('Meteor Rain uses the same destruction as individual landing events',()=>{
   const r=createRun({ultimateId:'meteors'})
-  const w=r.walls.find(w=>w.site==='ash'&&w.x===8.55)
+  const w=r.walls.find(w=>w.site==='tree'&&w.x===8.55)
   r.x=w.x+1.12;r.z=w.z
   r.ultimaCharge=100
   assert.ok(triggerUltimate(r))

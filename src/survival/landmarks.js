@@ -76,45 +76,6 @@ export function shrine(){
   return m.build()
 }
 
-function bough(m,from,to,base,tip,c){
-  const vector=new T.Vector3().subVectors(to,from)
-  const center=from.clone().lerp(to,.5)
-  const geometry=new T.CylinderGeometry(tip,base,vector.length(),6)
-  geometry.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),vector.normalize()))
-  m.part(geometry,c,center.x,center.y,center.z)
-}
-
-export function ash(){
-  const m=createModel(),rng=lcg(366)
-  const bark=0x35293a,twig=0x4a3644
-  const p=(x,y,z)=>new T.Vector3(x,y,z)
-  const fork=p(-.14,1.28,.1),top=p(.05,2.19,-.12)
-  bough(m,p(.05,0,0),fork,.43,.27,bark)
-  bough(m,fork,top,.29,.145,bark)
-  for(let i=0;i<8;i++){
-    const a=2.4*i,x=Math.sin(a),z=Math.cos(a)
-    bough(m,p(x*.93,-.02,z*.91),p(x*.18,.41,z*.17),.022,.16,bark)
-    const start=i%2?fork:top,y=start.y+.36+rng()*.39
-    const elbow=p(x*.72,y,z*.81),end=p(x*(1.55+rng()*.54),y+.24+rng()*.61,z*1.71)
-    bough(m,start,elbow,.14,.087,bark)
-    bough(m,elbow,end,.092,.02,twig)
-    bough(m,elbow,p(elbow.x+.28*z,y+.79,elbow.z-.31*x),.063,.01,twig)
-    if(i%3===0){
-      const X=end.x*.83,Z=end.z*.83
-      const Y=end.y*.83+y*.17
-      m.box(bronze,X,Y-.26,Z,.016,.54,.016)
-      gem(m,bronze,X,Y-.56,Z,.145,.16)
-      gem(m,gold,X,Y-.74,Z,.108,.174)
-    }
-    for(let j=0;j<4;j++){
-      const c=[0x752841,0xb03d39,0x522341,0x913b46][j]
-      const scale=.19+.18*rng()
-      m.part(new T.IcosahedronGeometry(scale,0),c,end.x+(rng()-.5)*.8,end.y+rng()*.24,end.z+(rng()-.5)*.76,1.32,.42,1,rng()*.5,a,.3)
-    }
-  }
-  return m.build()
-}
-
 // Low detail clusters sit at the edge of obstacles, outside the central lanes.
 export function verge(){
   const m=createModel(),rng=lcg(711)

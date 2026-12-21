@@ -713,7 +713,14 @@ export const creativeParams={
   paramPointY:"Точка Y",
   paramPointZ:"Точка Z",
   physicsHint:"Додатна гравітація тягне вниз. Від’ємна сила притягує, а додатна відштовхує. Пересувайте точку через X, Y і Z.",
-  paramUltimateLevel:"Граничний рівень"
+  paramUltimateLevel:"Граничний рівень",
+  paramLeafGlow:"Сяйво листя",
+  paramPaperGrain:"Зерно паперу",
+  paramWindRibbons:"Стрічки вітру",
+  paramCrownDelay:"Запізнення крони",
+  paramCutaway:"Розкриття",
+  paramNaturalLight:"Природне світло",
+  paramTouchResponse:"Реакція на дотик"
 }
 
 export const creativeParts={

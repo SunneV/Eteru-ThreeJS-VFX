@@ -9,7 +9,7 @@ import {tendShrine} from '../src/survival/shrine.js'
 test('all districts leave connected lanes and restore the same sites across boundaries',()=>{
   const r=createRun({seed:734})
   const first=structuredClone(r.walls)
-  const pool=r.walls.slice()
+  const pool=r.sites.slice()
   const names=new Set()
   for(let ix=-9;ix<=8;ix++){
     for(let iz=-5;iz<=4;iz++){
@@ -17,10 +17,16 @@ test('all districts leave connected lanes and restore the same sites across boun
       r.z=iz*RUIN_SPACING
       updateRuins(r)
       names.add(r.district)
-      assert.equal(r.walls.length,SITE_CAPACITY)
-      for(const [j,w] of r.walls.entries()){
+      assert.equal(r.sites.length,SITE_CAPACITY)
+      const free=r.sites.filter(w=>w.site==='tree').length
+      assert.equal(r.walls.length,SITE_CAPACITY-free+r.trees.length)
+      for(const [j,w] of r.sites.entries()){
         assert.equal(w,pool[j])
         assert.ok(monuments[w.site])
+        assert.equal(r.walls.includes(w),w.site!=='tree')
+        if(w.site==='tree')assert.ok(r.trees.some(t=>t.x===w.x&&t.z===w.z))
+      }
+      for(const w of r.walls){
         assert.ok(Math.abs(w.x-r.x)-w.hx>=2.4)
         assert.ok(Math.abs(w.z-r.z)-w.hz>=2.4)
       }

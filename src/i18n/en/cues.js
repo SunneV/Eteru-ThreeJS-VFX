@@ -199,6 +199,7 @@ export default {
   fullInscription:"Full inscription",
   coreApproach:"Core approach",
   orbitalRelease:"Orbital release",
+  calm:"Calm",
   rootView:"Root view",
   risingGrowth:"Rising growth",
   fullSpread:"Full spread",

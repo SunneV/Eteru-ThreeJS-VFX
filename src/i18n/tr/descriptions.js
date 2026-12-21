@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Eğik yağmur, fırtına bulutlarından oluşan bir tabakadan geçer; ardışık vuruşlar alçak dalgacıklar gönderir.",
   fx4926:"Kanatlı bir kılıç, bir mühürün üzerinde asılıyken",
   fx4926Part2:"ucunu yere saplar ve altın tüyler saçar.",
-  fx4927:"Yükselen mavi bir çekirdek mühürün içine geri düşer ve sarmal ışığa sarılı yukarı doğru bir ışın halinde patlar."
+  fx4927:"Yükselen mavi bir çekirdek mühürün içine geri düşer ve sarmal ışığa sarılı yukarı doğru bir ışın halinde patlar.",
+  fx4928:"Boyanmış uzun bir ağaç rüzgâra yaslanır, bir yaprak bulutu döker ve yeniden doğrulur.",
+  fx4929:"Geniş dallar rüzgârda eğilir, sırayla yeniden kalkar ve uzun bir yaprak akışı bırakır.",
+  fx4930:"Bir esinti boyanmış çalının tümsekleri üzerinde dalgalanır ve tepesindeki gevşek yaprakları kaldırır."
 }

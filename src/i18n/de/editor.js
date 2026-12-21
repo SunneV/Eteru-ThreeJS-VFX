@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Vollständige Inschrift",
   coreApproach:"Kamerafahrt zum Kern",
   orbitalRelease:"Freigabe aus der Umlaufbahn",
+  calm:"Ruhe",
   rootView:"Blick auf die Wurzeln",
   risingGrowth:"Wachstum nach oben",
   fullSpread:"Volle Ausbreitung",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"Punkt Z",
   positiveGravityPullsDownNegativeForceAttracts:"Positive Schwerkraft zieht nach unten. Negative Kraft zieht an, positive Kraft stößt ab. Verschiebe den Punkt mit X, Y und Z.",
   ultimateLevel:"Ultimate-Stufe",
+  grovePlant:"Pflanze",
+  walkBehindPreview:"Vorschau: Gang hinter der Pflanze",
+  leafGlow:"Blattleuchten",
+  paperGrain:"Papierkorn",
+  windRibbons:"Windbänder",
+  crownDelay:"Kronenverzögerung",
+  cutaway:"Freischnitt",
+  naturalLight:"Natürliches Licht",
+  touchResponse:"Berührungsreaktion",
   finisher:"Finisher"
 }
 

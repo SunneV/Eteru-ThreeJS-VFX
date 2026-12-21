@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"秘術形態",
   volumeAtlas:"ボリュームアトラス",
   survivalUltimates:"サバイバルの必殺技",
+  watercolorGrove:"水彩の木立",
   aGoldenEdgeDissolvesTheCasterAnd:"術者と剣が、金色に輝く縁から消えていく。",
   lightningFollowsWaterAroundDryGround:"稲妻が乾いた地面を避けて水面を走る。",
   frostLocksTheCrestWhileWaterStill:"水が流れ続ける中、波頭だけが凍りつく。",

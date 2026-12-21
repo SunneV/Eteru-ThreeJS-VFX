@@ -4925,5 +4925,8 @@
 "4924":{"key":"atlas:shoal-breaker","level":"effect"},
 "4925":{"key":"atlas:cloudbreaker","level":"effect"},
 "4926":{"key":"ultimates:angel-strike","level":"effect"},
-"4927":{"key":"ultimates:dawn-pillar","level":"effect"}
+"4927":{"key":"ultimates:dawn-pillar","level":"effect"},
+"4928":{"key":"grove:watercolor-tree","level":"effect"},
+"4929":{"key":"grove:watercolor-spreading-tree","level":"effect"},
+"4930":{"key":"grove:watercolor-bush","level":"effect"}
 }

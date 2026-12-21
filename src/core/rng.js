@@ -42,3 +42,15 @@ export function lcgUint32(seed){
 export function lcgStep(seed){
   return (Math.imul(seed,1664525)+1013904223)|0
 }
+
+// Mulberry32. The authored plants keep their original card for card layout
+// only with the generator they were drawn with.
+export function mulberry32(seed){
+  let s=seed|0
+  return ()=>{
+    s=(s+1831565813)|0
+    let t=Math.imul(s^s>>>15,1|s)
+    t=t+Math.imul(t^t>>>7,61|t)^t
+    return ((t^t>>>14)>>>0)/4294967296
+  }
+}

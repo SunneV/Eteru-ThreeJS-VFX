@@ -5,6 +5,9 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 ## [Unreleased]
 
 - See [Lotus of Light](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=721) as an actual flower. Petals open one after another around the seed head, settle on a pool among lily pads and dissolve into beads that climb a column of light around the target. The loop closes without a visible seam. Single takes grow from a bud and wilt. The magic circle, spirals and loose leaves are gone.
+- Grow painted plants in the new **Watercolor Grove**: a [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929) and a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930) with a ten-second breath of wind, falling leaves and light veils. The catalog now has 4,930 presets.
+- Roll the seed for a different trunk, boughs, twigs and crown. The catalog seed keeps the authored plant.
+- Push the leaves with the pointer, open the crown for a figure that walks behind it, and switch from painted to physical light with crown shadows, sky occlusion, light shafts and the ACES curve.
 
 ## [2026.12.14] - 2026-12-21 · 16 languages
 

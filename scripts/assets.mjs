@@ -12,7 +12,7 @@ if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in 
 export const release='Eteru-ThreeJS-VFX-'+pkg.version
 const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
-const vendorNotices=['three','bree-serif','nunito','nixie-fx'].map(name=>'vendor/'+name+'.LICENSE.txt')
+const vendorNotices=['three','bree-serif','nunito','nixie-fx','watercolor-plants'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices]
 
 export async function noticeText(effect=false){
@@ -68,7 +68,7 @@ const packRuntimeImports={
   kiln:"./src/packs/kiln/runtime.js",electric:"./src/packs/electric/runtime.js",
   atelier:"./src/packs/atelier/runtime.js",
   legends:"./src/packs/legends/runtime.js",atlas:"./src/packs/atlas/runtime.js",
-  ultimates:"./src/packs/ultimates/runtime.js"
+  ultimates:"./src/packs/ultimates/runtime.js",grove:"./src/packs/grove/runtime.js"
 }
 const collectionRuntimeSpecs={
   volley:`import {volley} from './src/effects/collections/volley.js'

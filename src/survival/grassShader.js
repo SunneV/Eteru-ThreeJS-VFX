@@ -9,7 +9,8 @@ export const ROOT_GAP=.072
 // in the first row. Pack the remaining three quarters consecutively.
 const PAIR=TILE_CELLS+TILE_CELLS/2
 export const PACKED_ROOTS=PAIR*TILE_CELLS/2
-const winds=`
+// Wind over the meadow and the flow of the mist, shared with the grove.
+export const winds=`
   #ifdef MIST_FLOW
     uniform sampler2D older,newer,mistLights;
     uniform vec2 uShift,uOrigin;
