@@ -56,6 +56,12 @@
 
 ## What's new
 
+**v2026.12.14 · 16 languages**
+
+Use the studio and Eteru Survival in English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian or Russian. Pick a flag at the bottom of the start screen or switch inside any workspace. Your project and run stay as they are.
+
+The Crimson Wing Count now has 10,000 HP, outlined area attacks and a new arrival. The camera glides between heroes in the lobby.
+
 **v2026.12.13 · [Play Eteru Survival for free](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1)**
 
 A spell test grew into a single-player game inside the studio. Step through the gate as the Knight, survive six waves in Graveyard and find a rare ultimate. Recruit 15 heroes and unlock spells separately in the Forge. The game is still experimental and a strong build can quickly become overpowered.
