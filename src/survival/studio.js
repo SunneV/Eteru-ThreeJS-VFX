@@ -6,13 +6,15 @@ import {workspaceNav} from '../ui/workspaceNav.js'
 import {createSurvivalAudio} from './audio.js'
 import {createSurvivalEngine} from './engine.js'
 import {createBook} from './book.js'
+import {createFpsCounter} from './fpsCounter.js'
 import {createHud} from './hud.js'
 import {buyChest,reroll} from './progression.js'
 import {loadSurvivalSave,purchase,resetSurvivalSave,saveSurvivalSave,settleRun,toggleRelic} from './storage.js'
 import {SPELLS} from './spellbook.js'
 import * as screens from './screens.js'
 
-const quality=['auto','high','medium','low']
+const quality=['auto','high','medium','low'],fpsModes=['off','on','advanced']
+const after=(list,value)=>list[(list.indexOf(value)+1)%list.length]
 
 export function startSurvival({stageEl,onClose,fullscreen}){
   const events=listeners(),audio=createSurvivalAudio()
@@ -28,15 +30,14 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       <span class="svThreshold"><small></small><strong></strong></span>
       <button data-do="skip"></button>
     </div>
-    <span class="svFps" aria-hidden="true"></span>
+    <div class="svFps" aria-hidden="true"></div>
     <div class="svNotice" role="status" hidden></div>`
   stageEl.append(root)
   document.body.classList.add('survivalActive')
   const get=cls=>root.querySelector('.sv'+cls)
   const screen=get('Screen'),nav=get('TopNav'),bar=get('Hud'),notice=get('Notice')
-  const canvas=get('Canvas'),still=get('Still'),counter=get('Fps')
+  const canvas=get('Canvas'),still=get('Still'),counter=createFpsCounter(get('Fps'))
   const journey=get('Journey'),threshold=get('Threshold')
-  let shownFps=-1
   const engine=createSurvivalEngine({canvas,audio,notify})
   let hud=createHud(bar,engine.project,engine.markers)
   const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
@@ -54,7 +55,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     const skip=journey.querySelector('button')
     skip.setAttribute('aria-label',t('survival.skipEntrance'))
     skip.innerHTML=t('survival.skip')+' <kbd>Esc</kbd>'
-    shownFps=-1
+    counter.show(save.fps)
   }
   function chapter(stage){
     threshold.firstElementChild.textContent=t('survival.chapter',{number:stage.chapter})
@@ -324,7 +325,8 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     },
     sound(){write({sound:!save.sound});audio.setEnabled(save.sound);audio.unlock();settings()},
     shake(){write({shake:!save.shake});engine.configure(save);settings()},
-    quality(){write({quality:quality[(quality.indexOf(save.quality)+1)%quality.length]});engine.configure(save);settings()},
+    quality(){write({quality:after(quality,save.quality)});engine.configure(save);settings()},
+    fps(){write({fps:after(fpsModes,save.fps)});counter.show(save.fps);settings()},
     marker(id){engine.toggleGroundMarker(id);settings()},
     resume(){show('playing')},
     retire:home,ultimate:engine.triggerUltima,
@@ -408,15 +410,11 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   })
 
   function frame(ms,blocked=false){
-    if(disposed||blocked||languageOpen||document.hidden){last=0;return}
+    if(disposed||blocked||languageOpen||document.hidden){last=0;counter.rest();return}
+    counter.frame(ms)
     const dt=last?Math.max(0,(ms-last)/1000):1/60
     last=ms
     engine.frame(dt,page==='playing')
-    const fps=Math.round(engine.fps)
-    if(fps!==shownFps){
-      shownFps=fps
-      counter.textContent=fps?fps+' '+t('debug.fps'):''
-    }
     if(page==='passage'){passageFrame();return}
     if(page!=='playing')return
     if(run.practice&&run.elapsed>=60)run.ended=true

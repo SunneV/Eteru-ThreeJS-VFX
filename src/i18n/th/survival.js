@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"{chance}% ต่อเลเวลตั้งแต่เลเวล 3",
   on:"เปิด",
   off:"ปิด",
+  advanced:"ขั้นสูง",
   sound:"เสียง",
   master:"เสียงหลัก",
   music:"เพลง",

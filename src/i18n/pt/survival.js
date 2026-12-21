@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"{chance}% por nível a partir do nível 3.",
   on:"Ativado",
   off:"Desativado",
+  advanced:"Avançado",
   sound:"Som",
   master:"Geral",
   music:"Música",

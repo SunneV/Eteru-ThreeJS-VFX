@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"Lv 3부터 레벨당 {chance}% 확률.",
   on:"켜기",
   off:"끄기",
+  advanced:"고급",
   sound:"소리",
   master:"전체",
   music:"음악",

@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"自 3 级起，每次升级时有 {chance}% 的几率出现。",
   on:"开",
   off:"关",
+  advanced:"高级",
   sound:"声音",
   master:"主音量",
   music:"音乐",

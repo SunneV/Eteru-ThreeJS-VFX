@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"Szintenként {chance}% a 3. szinttől.",
   on:"Be",
   off:"Ki",
+  advanced:"Részletes",
   sound:"Hang",
   master:"Fő hangerő",
   music:"Zene",

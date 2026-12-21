@@ -7,8 +7,8 @@ import {sampleMotion} from '../../packs/grove/motion.js'
 import {role,species} from '../../packs/grove/species.js'
 import {bark,core,lichen,palettes} from './palette.js'
 import {BUSH,SHAPES} from './plots.js'
-import {advanceCover,createCover,hides} from './cover.js'
-import {cardGrowth,CARD_SHARE,leafGeometry,shapeOf,trunkAt,trunkGeometry} from './shapes.js'
+import {advanceCover,createCover,hides,watchBodies} from './cover.js'
+import {cardGrowth,CARD_SHARE,CLUMPS,clumpsOf,leafGeometry,shapeOf,trunkAt,trunkGeometry} from './shapes.js'
 import {barkFragment,barkVertex,leafFragment,leafVertex,shadeFragment,shadeVertex} from './shaders.js'
 import {createTornLeaves} from './tornLeaves.js'
 
@@ -51,7 +51,8 @@ export function createGrove(root,{field,contact,flow}){
       buffers[name]=new T.InstancedBufferAttribute(new Float32Array(size*CAPACITY),size)
       buffers[name].setUsage(T.DynamicDrawUsage)
     }
-    const form={height:value(1),reach:value(0),stump:value(shrub?.42:.92),middle:value(new T.Vector3()),heart:value(new T.Vector3()),
+    const slotsOf=()=>value(Array.from({length:CLUMPS},()=>new T.Vector4(0,0,0,1)))
+    const form={height:value(1),joints:slotsOf(),middles:slotsOf(),supple:value(shrub?0:1),sag:value(plant.roles.outer[0][3]*.8),stump:value(shrub?-1:.92),middle:value(new T.Vector3()),heart:value(new T.Vector3()),heel:value(new T.Vector3()),
       grow:value(1),sun:value(MOON),heading:value(WIND),seen,top:value(new T.Vector3())}
     const mesh=(name,material)=>{
       const m=new T.Mesh(new T.BufferGeometry(),material)
@@ -65,15 +66,15 @@ export function createGrove(root,{field,contact,flow}){
       defines:{...flowing,PAPER_LEAF:1},vertexChunks:['hash21_a','noise2d'],
       uniforms:{...shared,...inks,...form,contactField:contact,sheet:value(shrub?bushSheet:treeSheet),
         prints:value(['cluster','leaf','bud'].map(c=>vec(uvRect(c)))),
-        sway:value(rows(plant.roles,0)),beat:value(rows(plant.roles,1)),lift:value(rows(plant.roles,2)),rule:value(rows(plant.roles,3)),
-        flight:value(plant.flight.leaf.map(vec)),fade:value(new T.Vector2(...plant.flight.fade)),ripple:value(shrub?.17:0),dim:value(shrub?.36:.40),
+        beat:value(rows(plant.roles,1)),rule:value(rows(plant.roles,3)),
+        flight:value(plant.flight.leaf.map(vec)),fade:value(new T.Vector2(...plant.flight.fade)),dim:value(shrub?.36:.40),duck:value(shrub?.58:0),
         form:value(new T.Vector2(plant.shading?.base??0,plant.shading?.under??0)),
         grain:value(.8),shine:value(.42),scale:value(shrub?.48:.65)}}))
     const w=plant.wood
     const wood=w&&mesh('wood',fxMaterial({vertex:barkVertex,fragment:barkFragment,side:T.DoubleSide,
       defines:{...flowing,...(w.soft&&{SOFT_BARK:1})},chunks:['hash21_a','noise2d'],
       uniforms:{...shared,...form,bark:value(bark),pale:value(lichen),core:value(core),grain:value(.8),
-        swayStem:value(vec(w.trunk)),swayTwig:value(vec(w.twig)),follow:value(w.follow),collar:value(vec(w.wash))}}))
+        collar:value(vec(w.wash))}}))
     return {kind,n,plant:null,seed:null,pending:null,form,buffers,leaves,wood,count:0,collar:wood?.material.uniforms.collar}
   }
 
@@ -97,10 +98,16 @@ export function createGrove(root,{field,contact,flow}){
       form.top.value.set(...plant.wood.top)
       slot.collar.value.set(...plant.wood.wash)
       form.heart.value.copy(trunkAt(plant,form.stump.value))
+      form.heel.value.copy(trunkAt(plant,form.stump.value*.42))
     }
     form.height.value=plant.height
-    form.reach.value=plant.reach
     const n=plant.lobes.length
+    clumpsOf(plant).joints.forEach((at,i)=>{
+      const [x,y,z]=plant.lobes[i],own=i*.618%1
+      // The top of the crown sits on the trunk and gives less than a bough.
+      form.joints.value[i].set(...at,slot.wood?i?1:.6:.9)
+      form.middles.value[i].set(x,y,z,own)
+    })
     form.middle.value.set(...[0,1,2].map(k=>plant.lobes.reduce((sum,l)=>sum+l[k],0)/n))
     slot.plant=plant
     slot.seed=seed
@@ -151,10 +158,10 @@ export function createGrove(root,{field,contact,flow}){
       mood.vx+=ux*force*push
       mood.vz+=uz*force*push
       mood.shiver=Math.min(2.2,mood.shiver+force*.8)
-      if(force>.32&&now-mood.torn>.22&&!mood.broken){
+      if(force>.7&&now-mood.torn>.4&&!mood.broken){
         mood.torn=now
         const low=plant.species===BUSH?.75:shape.lobes[0][1]*.72
-        torn.tear(now,plant.x,low*plant.size,plant.z,wide*.72,ux,uz,.8+force*.9,Math.min(12,Math.ceil(force*5)),plant.leaves)
+        torn.tear(now,plant.x,low*plant.size,plant.z,wide*.72,ux,uz,.8+force*.9,Math.min(6,Math.ceil(force*2.4)),plant.leaves)
       }
     }
   }
@@ -174,19 +181,7 @@ export function createGrove(root,{field,contact,flow}){
     if(far<1e-3&&Math.hypot(mood.vx,mood.vz)<1e-2)mood.x=mood.z=mood.vx=mood.vz=0
   }
 
-  // The hero, the boss and elites, and whoever stands within reach of the
-  // hero. A crown that hides one of them opens.
   const watched=[]
-  function watch(run){
-    watched.length=0
-    watched.push([run.x,.85,run.z])
-    if(run.arrival)watched.push([run.arrival.x,1.9,run.arrival.z])
-    for(const e of run.enemies){
-      if(e.hp<=0||watched.length>9)continue
-      const far=(e.x-run.x)**2+(e.z-run.z)**2
-      if(e.isElite||e.isBoss?far<260:far<8)watched.push([e.x,e.isBoss?1.4:.7,e.z])
-    }
-  }
   // The dolly of the boss entrance passes between the hero and the portal.
   function staged(c,plant,wide){
     if(!c?.blend)return 0
@@ -217,7 +212,7 @@ export function createGrove(root,{field,contact,flow}){
     seen.value.set(run.x,.85,run.z)
     if(view?.eye)eye.copy(view.eye)
     else eye.set(run.x+11.1,11.8,run.z+11.1)
-    watch(run)
+    watchBodies(run,watched)
     pools=0
     for(const slot of slots)slot.count=0
     for(const plant of run.trees)put(run,plant,run.broken.has(plant.id),dt,step,lod,view)
@@ -258,7 +253,7 @@ export function createGrove(root,{field,contact,flow}){
     }
     if(view&&!view.visible(plant.x,tall*.5,plant.z,Math.hypot(wide,tall*.5)+.6))return
     let hidden=false
-    if(far<330)for(const [x,y,z] of watched)if(hides(plant,shape,eye,x,y,z,mood.cover.held>0?.22:0)){hidden=true;break}
+    if(far<400)for(const [x,y,z,slack] of watched)if(hides(plant,shape,eye,x,y,z,slack+(mood.cover.held>0?.3:0))){hidden=true;break}
     const cut=Math.max(advanceCover(mood.cover,hidden,broken,dt),staged(run.arrival,plant,wide))
     if(slot.count>=CAPACITY)return
     const {stand,pose:breath,state,lean}=slot.buffers,i=slot.count++

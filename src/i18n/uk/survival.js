@@ -463,6 +463,7 @@ export const survivalMenu={
   dropRate:"{chance}% за рівень, починаючи з рів. 3.",
   on:"Увімк.",
   off:"Вимк.",
+  advanced:"Розширений",
   sound:"Звук",
   master:"Загальний",
   music:"Музика",

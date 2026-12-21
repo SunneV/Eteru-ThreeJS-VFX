@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"3. Sv.'den itibaren her seviyede %{chance} olasılık.",
   on:"Açık",
   off:"Kapalı",
+  advanced:"Gelişmiş",
   sound:"Ses",
   master:"Ana ses",
   music:"Müzik",

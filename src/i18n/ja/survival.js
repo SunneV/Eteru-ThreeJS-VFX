@@ -457,6 +457,7 @@ export const survivalMenu={
   dropRate:"Lv 3以降、各レベル{chance}%で出現。",
   on:"オン",
   off:"オフ",
+  advanced:"詳細",
   sound:"サウンド",
   master:"全体音量",
   music:"音楽",

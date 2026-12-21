@@ -6,6 +6,7 @@ import {STUDIO_FLOOR_Y} from '../../engine/soundstage.js'
 import {barkPaint,inked,shrubPaint,treePaint} from '../../packs/grove/shaders.js'
 import {winds} from '../grassShader.js'
 import {TRACK_SPAN} from '../tracks.js'
+import {CLUMPS} from './shapes.js'
 
 const lamps=`
   uniform float seconds;
@@ -26,12 +27,44 @@ const lamps=`
 const planted=`${lamps}
   attribute vec4 stand,pose,state;
   attribute vec2 lean;
-  uniform float height,reach,stump;
+  uniform float height,stump,supple,sag;
+  // Joint of each clump and how far it gives, its middle and its phase.
+  uniform vec4 joints[${CLUMPS}],middles[${CLUMPS}];
   uniform vec2 heading;
   uniform vec3 seen,sun;
   const float BEAT=.62831853;
   vec2 turned(vec2 v){float c=cos(stand.z),s=sin(stand.z);return vec2(v.x*c+v.y*s,v.y*c-v.x*s);}
-  vec2 downwind(float ahead,float side){return heading*ahead+vec2(-heading.y,heading.x)*side;}`
+  vec2 downwind(float ahead,float side){return heading*ahead+vec2(-heading.y,heading.x)*side;}
+  // The trunk hardly moves. Everything else hangs on it.
+  vec2 trunk(float y){
+    float h=clamp(y/height,0.,1.);
+    return (downwind(pose.x*.16,pose.x*.02)+lean*.14)*h*h*supple;
+  }
+  // Wind and shocks push a clump as one body and turn it about its joint. The
+  // bough bends out of the trunk along the way. Returns the moved point and
+  // lights the plant by the air around the clump.
+  vec3 boughed(vec3 p,int k,float whole,float time,out vec3 glow){
+    vec3 joint=joints[k].xyz,middle=middles[k].xyz;
+    joint.xz=turned(joint.xz);
+    middle.xz=turned(middle.xz);
+    float own=middles[k].w,live=.45+min(pose.w,1.6)*.5;
+    vec2 wind;
+    airAt(stand.xy+middle.xz*stand.w,seconds,own,wind,glow);
+    vec2 pull=(wind-vec2(.11,0.))*.8;
+    vec2 push=downwind(pose.y*(.30+.10*own),pose.y*.05)+pull/max(1.,length(pull)*1.5)+lean*(.78+.34*own)
+      +downwind(sin(time*1.72+own*17.)*.055,cos(time*1.31+own*11.)*.045)*live;
+    vec3 way=middle-joint,from=p-joint;
+    float reach=length(way);
+    way/=reach;
+    // Along its bough the wind cannot move a clump, it weighs on it instead.
+    vec3 force=vec3(push.x,-.42*dot(push,way.xz)-pose.z*sag,push.y)*joints[k].w;
+    force*=min(1.,.62*reach/max(length(force),1e-3));
+    float bend=max(whole,smoothstep(0.,.72,dot(from,way)/reach));
+    vec3 to=from+cross(cross(way,force),from)*bend/reach;
+    p=joint+to*length(from)/max(length(to),1e-3);
+    p.xz+=trunk(joint.y);
+    return p;
+  }`
 const finish=`
   uniform float dusk;
   varying vec3 normal_,world;
@@ -48,10 +81,11 @@ const finish=`
 export const leafVertex=`
   attribute vec3 arm;
   attribute vec4 face,leaf;
-  uniform vec4 sway[9],beat[9],lift[9],rule[9],prints[3],flight[4];
+  attribute float clump;
+  uniform vec4 beat[9],rule[9],prints[3],flight[4];
   uniform vec2 fade;
   uniform vec3 middle;
-  uniform float grow,ripple,dim;
+  uniform float grow,dim,duck;
   uniform sampler2D contactField;
   varying vec2 cloth,patch_;
   varying vec4 card;
@@ -69,10 +103,13 @@ export const leafVertex=`
   void main(){
     int corner=int(mod(leaf.x+.5,4.)),k=int((leaf.x+.5)*.25);
     vec2 c=vec2(corner==1||corner==3?.5:-.5,corner>1?.5:-.5);
-    float gate=min(1.,state.x),time=seconds+state.w*10.,phase=leaf.z*.024639942;
+    float gate=min(1.,state.x),fold=duck>0.?clamp(state.x-1.,0.,1.):gate,time=seconds+state.w*10.,phase=leaf.z*.024639942;
     vec3 at=position,way=arm*grow;
     at.xz=turned(at.xz);
     way.xz=turned(way.xz);
+    // A bush ducks out of the view instead of folding away.
+    at.y*=1.-duck*gate;
+    way.y*=1.-duck*gate;
     vec2 root=stand.xy+at.xz*stand.w;
     vec2 wind;
     vec3 glow;
@@ -104,13 +141,12 @@ export const leafVertex=`
       illuminate(world.xz,glow,1.,state.y,state.z);
       return;
     }
-    vec4 s=sway[k],b=beat[k],l=lift[k],r=rule[k];
+    vec4 b=beat[k],r=rule[k];
     vec4 cell=prints[k==4?2:k>6?1:0];
     cloth=cell.xy+patch_*cell.zw;
     vec3 n=face.xyz;
     n.xz=turned(n.xz);
     normal_=n;
-    airAt(root,seconds,phase*.16,wind,glow);
     // The authored shadow side belongs to the light of the stage. Turn it
     // away from the moon, whichever way this plant has been planted.
     vec3 from=position-middle,to=vec3(turned(from.xz),0.).xzy;
@@ -119,28 +155,19 @@ export const leafVertex=`
 
     // Cutaway: cards near the hidden hero fold first, then the rest.
     float open=0.;
-    if(gate>0.&&at.y>stump){
+    if(fold>0.&&at.y>stump){
       vec3 body=(seen-vec3(stand.x,${STUDIO_FLOOR_Y},stand.y))/stand.w;
-      open=smoothstep(0.,.34,gate*1.34-(clamp((distance(at,body)-height*.22)/(height*.72),0.,1.)*.62+fract(phase*1.618)*.20+leaf.w/255.*.18));
+      open=smoothstep(0.,.34,fold*1.34-(clamp((distance(at,body)-height*.22)/(height*.72),0.,1.)*.62+fract(phase*1.618)*.20+leaf.w/255.*.18));
     }
     vec3 p=at+way*(1.-open)+vec3(n.x,.35,n.z)*open*.30;
-    float h=clamp(p.y/height,0.,1.),far=reach>0.?clamp(length(p.xz)/reach,0.,1.):0.;
-    float bend=h*h*mix(pose.y,pose.x,r.w);
-    bend*=1.+ripple*sin(time*BEAT*3.-clamp((dot(p.xz,heading)+2.4)/4.8,0.,1.)*2.5);
-    float edge=length(c)*2.;
-    float tip=r.y<.5?1.:r.y<1.5?edge:patch_.y*patch_.y;
-    float x=dot(p.xz,heading);
-    float ahead=bend*s.x+sin(time*BEAT*b.y+phase*b.z+x*b.w)*b.x*(r.x+pose.w)*tip*mix(1.,.35+.65*h,r.z)
-      +sin(time*BEAT*3.+phase+p.y*.8)*l.w*edge;
-    float side=bend*s.z+cos(time*BEAT*7.+phase*2.)*l.z*pose.w*tip;
-    p.y-=abs(bend)*h*s.y+far*far*h*pose.z*s.w-cos(time*BEAT*l.y+phase)*l.x*pose.w*tip;
-    p.xz+=downwind(ahead,side);
-    // Shock waves bend the plant from the root. The flow of the mist, which
-    // every spell and body stirs, takes the leaves with it.
-    p.xz+=lean*h*h;
-    p.y-=dot(lean,lean)*h*h*.10;
-    vec2 pull=(wind-vec2(.11,0.))*(.30+.55*h)*(.65+.35*edge);
-    p.xz+=pull/max(1.,length(pull)*1.15);
+    p=boughed(p,int(clump+.5),.86,time,glow);
+    // Leaves tremble in one wave that runs over the clump. Neighbours move
+    // together and none of them leaves its place.
+    float edge=length(c)*2.,tip=r.y<.5?1.:r.y<1.5?edge:patch_.y*patch_.y;
+    float wave=time*BEAT*b.y*.8+dot(at,vec3(2.1,1.4,1.8))+phase*.35;
+    float tremble=b.x*(.30+.34*min(pose.w,1.3))*tip;
+    p.xz+=downwind(sin(wave),.6*cos(wave*.83))*tremble;
+    p.y+=sin(wave*1.19+1.)*tremble*.45;
     // Feet and shoulders part the branches they walk into.
     vec4 mark=texture2D(contactField,root/${TRACK_SPAN}.);
     vec2 away=abs(root-center);
@@ -179,8 +206,7 @@ export const leafFragment=shrub=>`
 
 export const barkVertex=`
   attribute vec3 limb;
-  uniform vec4 swayStem,swayTwig;
-  uniform float follow;
+  attribute float clump;
   varying vec3 rest,branch;
   varying vec2 wrap;
   varying float saw;
@@ -195,25 +221,24 @@ export const barkVertex=`
     saw=mix(mix(height*1.2,stump,gate*(2.-gate)),stump*.42,clamp(state.x-1.,0.,1.));
     vec3 p=position;
     p.xz=turned(p.xz);
-    float h=clamp(p.y/height,0.,1.),far=reach>0.?clamp(length(p.xz)/reach,0.,1.):0.;
-    float twig=step(9.5,limb.y),t=clamp(limb.x,0.,1.),late=mix(1.,t,follow);
-    float bend=h*h*mix(pose.x*swayStem.x,mix(pose.x*swayStem.x,pose.y*swayTwig.x,late),twig);
-    vec4 s=mix(swayStem/swayStem.x,swayTwig/swayTwig.x,twig);
-    float sag=mix(swayStem.w,mix(swayStem.w,swayTwig.w,t),twig);
-    p.y-=abs(bend)*h*s.y+far*far*h*pose.z*sag+dot(lean,lean)*h*h*.10;
-    p.xz+=downwind(bend,bend*s.z)+lean*h*h;
+    float h=clamp(p.y/height,0.,1.);
+    vec3 glow;
+    if(clump>-.5)p=boughed(p,int(clump+.5),0.,seconds+state.w*10.,glow);
+    else{
+      vec2 wind;
+      airAt(stand.xy+p.xz*stand.w,seconds,0.,wind,glow);
+      p.xz+=trunk(p.y);
+    }
     vec3 n=normal;
     n.xz=turned(n.xz);
     normal_=n;
-    vec2 wind;
-    vec3 glow;
-    airAt(stand.xy+p.xz*stand.w,seconds,0.,wind,glow);
     world=vec3(stand.x,${STUDIO_FLOOR_Y},stand.y)+p*stand.w;
     illuminate(world.xz,glow,mix(1.,.55,smoothstep(.25,.6,h)),0.,state.z);
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
   }`
 export const barkFragment=`
-  uniform vec3 sun,bark,pale,core,top,heart;
+  uniform vec3 sun,bark,pale,core,top,heart,heel;
+  uniform float stump;
   uniform vec4 collar;
   uniform float grain;
   varying vec3 rest,branch;
@@ -225,13 +250,16 @@ export const barkFragment=`
   void main(){
     if(rest.y>saw)discard;
     vec3 N=normalize(normal_),V=normalize(cameraPosition-world);
-    if(!gl_FrontFacing){
+    // The sole of the trunk closes the view into a low stump.
+    if(!gl_FrontFacing||saw<=stump&&rest.y<.015){
       // Inside of a sawn limb: paint the end grain on the plane of the cut.
       float lift=${STUDIO_FLOOR_Y}+saw*stand_.w,t=(lift-cameraPosition.y)/(world.y-cameraPosition.y);
       vec2 cut=(cameraPosition.xz+(world.xz-cameraPosition.xz)*t-stand_.xy)/stand_.w;
       float c=cos(stand_.z),s=sin(stand_.z);
       cut=vec2(cut.x*c-cut.y*s,cut.y*c+cut.x*s);
-      float r=length(cut-heart.xy)/max(heart.z,1e-3),trunk=step(branch.y,.5);
+      // The trunk is wider where a meteor has broken it.
+      vec3 middle=mix(heart,heel,clamp((stump-saw)/(stump*.58),0.,1.));
+      float r=length(cut-middle.xy)/max(middle.z,1e-3),trunk=step(branch.y,.5);
       float rings=.5+.5*sin(r*24.+noise(cut*9.)*2.6);
       vec3 grain_=mix(core,core*vec3(.72,.62,.55),rings*.6*trunk);
       grain_=mix(grain_,bark*1.5,smoothstep(.84,1.02,r)*trunk);
