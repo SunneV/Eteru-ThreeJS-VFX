@@ -64,6 +64,7 @@ export function startsInScene(query){
 export function startupRoute(query,{hashDoc,reviewing,home}){
   const library=query.get('library')
   if(!hashDoc&&!query.size&&home)return {type:'home'}
+  if(!hashDoc&&query.has('survival'))return {type:'survival'}
   if(!hashDoc&&query.get('project'))return {type:'project',id:query.get('project')}
   if(!hashDoc&&wantsCombat(query)){
     const config=query.has('combat')?{...readCombat(query),shuffle:query.get('shuffle')==='1'}:undefined

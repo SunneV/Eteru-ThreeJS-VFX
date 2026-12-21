@@ -16,7 +16,7 @@ export function mistVolume(renderer,quality,triangle,grid,glow,shade){
   const grain=new T.WebGLRenderTarget(256,256,{wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,depthBuffer:false})
   const view=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false})
   const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
-  const data={mistLow:u(new T.Vector3(.082,.15,.195)),mistHigh:u(new T.Vector3(.39,.55,.65)),
+  const data={mistLow:u(new T.Vector3(.082,.15,.195)),mistHigh:u(new T.Vector3(.39,.55,.65)),mistOrigin:u(new T.Vector2(0,0)),
     ...grid,width,glow:u(glow),resolution:u(resolution),frame:u(null),depthMap:u(null),banks:u(banks.texture),grain:u(grain.texture),
     worldFromClip:u(new T.Matrix4()),eye:u(new T.Vector3()),inverseSize:u(new T.Vector2())}
   const common={vertex:cellVertex,depthTest:false,depthWrite:false,blending:T.NoBlending}

@@ -8,7 +8,8 @@ export const workspaces=[
   ['creative','Creative Studio','Build layers, draw paths and edit transitions.','context','Creative'],
   ['effects','VFX Catalog','Browse effects and compare variants.','effects','VFX'],
   ['context','Combat Studio','Direct attacks, defenses and impacts.','combat','Combat'],
-  ['scenes','Scenes','Play a sequence or jump to a shot.','meadow-aqueduct-duel','Scenes']
+  ['scenes','Scenes','Play a sequence or jump to a shot.','meadow-aqueduct-duel','Scenes'],
+  ['survival','Eteru Survival','Survive endless waves with cel-shaded pawns, clipmap grass and VFX.','survival','Survival']
 ]
 export const styleLabels={cinematic:'Cinema',natural:'Natural',stylized:'Stylized',ink:'Ink',cartoon:'Cartoon',toon:'Stepped'}
 
@@ -31,18 +32,20 @@ export function studioLogo(){
 }
 
 export function workspaceNav(mode){
-  const combat=mode==='context',scene=mode==='scenes',creative=mode==='creative'
+  const combat=mode==='context',scene=mode==='scenes',creative=mode==='creative',survival=mode==='survival'
   const attr=combat?'data-battle':'data-act'
   const command=(key,ico,text,title)=>'<button type="button" class="'+(text==='Library'?'book':'')+'" '+attr+'="'+key+'" title="'+title+'" aria-label="'+title+'">'+icon(ico)+'<span>'+text+'</span></button>'
   const subject=combat?'attack':scene?'scene':creative?'effect or block':'effect'
+  const lower=survival
+    ?'<div class="wsSurvivalTag">'+icon('play')+'<span>Eteru Survival · Roguelite Arena</span></div>'
+    :command(scene?'scenes':'catalog','layers','Library','Eteru-ThreeJS-VFX · Open '+subject+' library (K)')+
+     command(combat?'roll':'random','dice','Random','Random '+subject+' (L)')+
+     (combat?command('shuffle','shuffle','Shuffle','Change attack automatically after each take'):'<div id="now"></div>')
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
     '<div class="wsTabs" role="navigation" aria-label="Workspaces">'+
     '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · Home">'+studioLogo()+'</button>'+
     workspaces.map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+title+'" aria-label="'+title+'"'+(key===mode?' aria-current="page"':'')+'>'+short+'</button>').join('')+
-    '</div><div class="wsLibrary">'+command(scene?'scenes':'catalog','layers','Library','Eteru-ThreeJS-VFX · Open '+subject+' library (K)')+
-    command(combat?'roll':'random','dice','Random','Random '+subject+' (L)')+
-    (combat?command('shuffle','shuffle','Shuffle','Change attack automatically after each take'):'<div id="now"></div>')+
-    '</div></div>'
+    '</div><div class="wsLibrary">'+lower+'</div></div>'
 }
 
 export function exportButton(subject){

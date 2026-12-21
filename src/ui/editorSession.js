@@ -41,7 +41,7 @@ export function createEditorSession(query,requestedId,reviewing){
     state:initialState(preferences.read(stateKey,null),query,requestedId,reviewing),
     settingsHistory:createEditorHistory(64),docHistory:createEditorHistory(48),
     stage:null,currentDoc:null,soloContext:null,panel:'',
-    creativeMode:false,combat:null,practice:null,
+    creativeMode:false,combat:null,survival:null,practice:null,
     working:false,warming:false,disposed:false,
     inScene:()=>session.currentDoc?.resolved?.level==='scene',
     currentSceneId:()=>session.inScene()?session.currentDoc.sceneId:null,

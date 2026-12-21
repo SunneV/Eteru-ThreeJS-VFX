@@ -1,6 +1,7 @@
 import {byId} from '../catalog/collection.js'
 import {combatToCreativeDoc} from '../catalog/creativeConvert.js'
 import {createCombatEntry} from './combatEntry.js'
+import {createSurvivalEntry} from './survivalEntry.js'
 
 // Scenes and effects retain their own selection, timeline, panel and undo
 // history. A new FX selected from a scene only needs the FX settings back.
@@ -63,20 +64,26 @@ export function createSceneSessions({session,clock,timeline,rail,actors,view}){
   }
 }
 
-export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast,loadCombat}){
+export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast,loadCombat,loadSurvival}){
   const {rail}=catalog
   const sessions=createSceneSessions({session,clock,timeline,rail,actors,view})
   const combatEntry=createCombatEntry({session,selection,toast,load:loadCombat})
+  const survivalEntry=createSurvivalEntry({session,selection,toast,load:loadSurvival})
   let lastCombat=null,combatLook=null
 
   function switchWorkspace(key,home=false){
     if(session.warming||session.disposed)return
     selection.cancel()
     document.querySelector('#notice').hidden=true
+    if(session.survival){
+      if(key!=='survival')session.survival.close(key)
+      return
+    }
     if(session.combat){
       if(key!=='context')session.combat.close(key)
       return
     }
+    if(key==='survival')return launchSurvival({workspace:true})
     if(key==='context')return launchCombat(lastCombat,{workspace:true})
     dialogs.closeModal()
     dialogs.closePop()
@@ -162,5 +169,32 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       if(browse)session.combat.browse()
     })
   }
-  return {switchWorkspace,launchCombat,sessions,combatEntry}
+  function returnFromSurvival(destination){
+    if(session.disposed)return
+    dialogs.closePop()
+    session.survival=null
+    clock.now=0
+    session.stage?.invalidate?.()
+    view.syncHud()
+    if(destination)switchWorkspace(destination)
+    else dialogs.openWorkspaces()
+  }
+
+  function launchSurvival({workspace}={}){
+    if(session.disposed||session.working||session.warming||session.survival)return
+    if(session.combat){session.combat.close('survival');return}
+    return survivalEntry.enter(startSurvival=>{
+      selection.cancel()
+      dialogs.closeModal()
+      dialogs.closePop()
+      if(workspace&&session.creativeMode)creative.leave()
+      actors.endPractice()
+      view.closeDrawers()
+      sound.stop()
+      session.survival=startSurvival({
+        stageEl:document.getElementById('stage'),toast,onClose:returnFromSurvival
+      })
+    })
+  }
+  return {switchWorkspace,launchCombat,launchSurvival,sessions,combatEntry,survivalEntry}
 }

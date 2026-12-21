@@ -53,7 +53,8 @@ export function bindEditorKeyboard(events,{session,dialogs,studio,view,media,act
   }
   events.on(document,'keydown',e=>{
     if(session.disposed||session.warming)return
-    const {creativeMode,combat,working,practice,stage}=session
+    const {creativeMode,combat,survival,working,practice,stage}=session
+    if(survival&&!dialogs.modal&&!working){survival.key(e);return}
     const navigating=creativeMode||combat&&!combat.player
     if(navigating&&!working&&!dialogs.modal&&!dialogs.pop&&!practice&&stage.navigation?.key(e))return
     if(combat&&!dialogs.modal&&!working){combat.key(e);return}

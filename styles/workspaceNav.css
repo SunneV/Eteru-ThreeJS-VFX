@@ -3,22 +3,24 @@
 .wsLogo img{height:100%;width:auto}
 .wsLogo svg{height:100%;width:auto;max-width:66%}
 .wsSlot{height:var(--unit);min-width:0}
-:is(#hud,#combatStudio) .wsDock{
-  display:grid;gap:3px;padding:4px;width:min(100%,320px);min-width:0;
+:is(#hud,#combatStudio,#survivalStudio) .wsDock{
+  display:grid;gap:3px;padding:4px;width:min(100%,392px);min-width:0;
   pointer-events:auto;border-radius:11px;border:1px solid var(--bar-line);
   background:var(--bar-bg);backdrop-filter:blur(10px);box-shadow:0 4px 16px #02070c45
 }
 .wsTabs,.wsLibrary{display:flex;align-items:center;min-width:0;gap:2px}
 .wsLibrary{border-top:1px solid var(--bar-line);padding-top:3px}
-:is(#hud,#combatStudio) .wsDock button{
+.wsSurvivalTag{display:flex;align-items:center;gap:6px;padding:3px 8px;font:800 11px/1.2 Nunito,system-ui,sans-serif;color:var(--forest);letter-spacing:.03em;text-transform:uppercase}
+.wsSurvivalTag .ico{width:13px;height:13px}
+:is(#hud,#combatStudio,#survivalStudio) .wsDock button{
   height:29px;min-height:0;min-width:0;background:transparent;box-shadow:none;border:0;
   color:inherit;border-radius:6px;gap:4px;padding:0 6px;white-space:nowrap;font:800 12px/1 Nunito,system-ui,sans-serif
 }
-:is(#hud,#combatStudio) .wsTabs button{flex:1 0 auto;height:32px}
-:is(#hud,#combatStudio) .wsTabs .wsHome{padding:2px 6px 2px 2px;flex:none}
-#combatStudio .wsHome .wsLogo svg{height:100%;width:auto}
-:is(#hud,#combatStudio) .wsDock button:hover{background:var(--veil)}
-:is(#hud,#combatStudio) .wsTabs [aria-current],#hud .sceneLooks [aria-pressed=true],
+:is(#hud,#combatStudio,#survivalStudio) .wsTabs button{flex:1 0 auto;height:32px}
+:is(#hud,#combatStudio,#survivalStudio) .wsTabs .wsHome{padding:2px 6px 2px 2px;flex:none}
+#combatStudio .wsHome .wsLogo svg,#survivalStudio .wsHome .wsLogo svg{height:100%;width:auto}
+:is(#hud,#combatStudio,#survivalStudio) .wsDock button:hover{background:var(--veil)}
+:is(#hud,#combatStudio,#survivalStudio) .wsTabs [aria-current],#hud .sceneLooks [aria-pressed=true],
 #dialog.scenes button:is([aria-pressed=true],[aria-expanded=true],.scPlay),#combatStudio .wsDock [aria-pressed=true]{
   background:var(--forest);color:var(--paper)
 }
@@ -45,7 +47,7 @@ body.sceneView #hud .toolbar{grid-template-columns:var(--side) 1fr}
 @media(max-width:540px){#hud .sceneLooks :is(.outLaunch,.sceneMist) span{display:none}}
 body.sceneView #hud #soloBanner{top:calc(var(--top) + 88px)}
 body:not(.sceneView) #panels #editor{margin-top:38px;max-height:calc(100% - 38px)}
-#combatStudio .wsDock{width:var(--side);min-width:254px}
+#combatStudio .wsDock,#survivalStudio .wsDock{width:min(100%,392px);min-width:290px}
 #combatStudio .wsLibrary button{flex:1}
 #combatStudio .cbMeters{top:101px}
 @media(max-width:930px){

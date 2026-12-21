@@ -188,7 +188,7 @@ const creativeSession=createCreativeSession({
 const navigation=createWorkspaceNavigation({
   session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast
 })
-const {switchWorkspace,launchCombat,combatEntry}=navigation
+const {switchWorkspace,launchCombat,launchSurvival,combatEntry,survivalEntry}=navigation
 const applySelected=createPresetActivator({
   session,clock,timeline,preview:actorPreview,actors,navigation,view,review,dialogs,changes
 })
@@ -217,6 +217,10 @@ function handle(action){
   if(action.startsWith('switch:')){switchWorkspace(action.split(':')[1]);return}
   const command=parseAction(action)
   const {name,key,value}=command
+  if(session.survival&&!dialogs.modal){
+    if(name==='home'){session.survival.close(null);return}
+    return
+  }
   if(session.combat&&!dialogs.modal&&name!=='export'){
     if(name==='speed'){openPop(name);return}
     closePop()
@@ -251,6 +255,7 @@ function openStartupRoute(){
   const route=startupRoute(query,{hashDoc:transfers.loadHash(hash),reviewing,home:typeof location!=='undefined'&&!hash})
   switch(route.type){
     case 'home':openWorkspaces();break
+    case 'survival':launchSurvival();break
     case 'project':transfers.loadProject(projects,route.id,openWorkspaces);break
     case 'combat':launchCombat(route.config,route);break
     case 'scene':playCatalogScene(route.id,route.at,null,route.solo);break
@@ -284,6 +289,7 @@ function startApp(){
     document.documentElement.lang='en'
     ;({canvas,stage:session.stage}=createPreview(canvas,session.state))
     combatEntry.watch()
+    survivalEntry.watch()
     actorPreview.initialize(session.stage,session.state)
     if(manualControlEnabled)unbindPractice=bindPractice(canvas,()=>session.combat?.player??session.practice)
     renderHud();renderPanel()
@@ -318,6 +324,7 @@ function disposeApp(event){
   documents.cancelEdits()
   selection.dispose()
   combatEntry.dispose()
+  survivalEntry.dispose()
   animation.dispose()
   cancelPrefetch?.()
   status.dispose()
@@ -332,6 +339,7 @@ function disposeApp(event){
   media.dispose()
   catalog.dispose()
   session.combat?.dispose()
+  session.survival?.dispose()
   liveBridge.dispose()
   sequencer.dispose()
   studioWorkspace.dispose()

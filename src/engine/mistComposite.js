@@ -54,7 +54,7 @@ const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marc
         if(fraction<=0.)break;
         float ds=stride*fraction;
         vec3 p=eye+ray*(nearT+stride*float(i)+ds*fract(jitter+.618034*float(i)));
-        vec3 q=(p-vec3(.19,.035,.064)*clock)*vec3(1.33,2.1,1.33);
+        vec3 q=(p+vec3(mistOrigin.x,0.,mistOrigin.y)-vec3(.19,.035,.064)*clock)*vec3(1.33,2.1,1.33);
         float body=noise3(q);
         float fine=noise3(q*3.4+body*1.7);
         float warp=.31*(body-.5)+.115*(fine-.5);
@@ -72,7 +72,7 @@ export const composite=`
   uniform sampler2D frame,depthMap,banks,grain;
   uniform mat4 worldFromClip;
   uniform vec3 eye,glow,mistLook,mistLow,mistHigh;
-  uniform vec2 inverseSize;
+  uniform vec2 inverseSize,mistOrigin;
   uniform float span,width,layers,clock,resolution;
   uniform vec4 vertical;
 ${mistSampling}

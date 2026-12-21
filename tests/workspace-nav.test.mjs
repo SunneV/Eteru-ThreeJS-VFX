@@ -10,8 +10,8 @@ test('Workspace navigation keeps Library and Random in the same order with one a
   for(const key of ['effects','context','scenes','creative']){
     const {document}=parseHTML(workspaceNav(key))
     const tabs=[...document.querySelectorAll('.wsTabs [data-act^="switch:"]')]
-    assert.deepEqual(tabs.map(b=>b.textContent),['Creative','VFX','Combat','Scenes'])
-    assert.deepEqual(tabs.map(b=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes'])
+    assert.deepEqual(tabs.map(b=>b.textContent),['Creative','VFX','Combat','Scenes','Survival'])
+    assert.deepEqual(tabs.map(b=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes','Eteru Survival'])
     assert.equal(document.querySelectorAll('[aria-current]').length,1)
     assert.equal(document.querySelector('[aria-current]').dataset.act,'switch:'+key)
     assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru ThreeJS VFX/)
@@ -21,6 +21,9 @@ test('Workspace navigation keeps Library and Random in the same order with one a
     assert.equal(library.dataset.act??library.dataset.battle,key==='scenes'?'scenes':'catalog')
     assert.equal(random.dataset.act??random.dataset.battle,key==='context'?'roll':'random')
   }
+  const surv=parseHTML(workspaceNav('survival')).document
+  assert.equal(surv.querySelector('[aria-current]').dataset.act,'switch:survival')
+  assert.ok(surv.querySelector('.wsSurvivalTag'))
   const {document}=parseHTML(sceneLooks())
   assert.deepEqual([...document.querySelectorAll('[data-scene-look]')].map(b=>b.dataset.sceneLook),Object.keys(looks))
 })
