@@ -1,5 +1,5 @@
-// Real stateful world-space Verlet/PBD cloth cape anchored high at the Knight's neck collar.
-// Uses double-faced crimson & full gold-trimmed cel textures with zero BackSide ink blob occlusion.
+// The four outfits share one rest shape. Cloth uses world-space Verlet
+// integration so the hem trails turns and dashes independently of yaw.
 import * as T from 'three'
 
 const CAPE_NX=11
@@ -10,27 +10,12 @@ const CAPE_LEN=1.02
 
 const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v
 
-let sharedToonGrad=null
-function getToonGradient(){
-  if(sharedToonGrad)return sharedToonGrad
-  const data=new Uint8Array([
-    158,158,158,255,
-    180,180,180,255,
-    244,244,244,255,
-    255,255,255,255
-  ])
-  const tex=new T.DataTexture(data,4,1,T.RGBAFormat)
-  tex.minFilter=T.NearestFilter
-  tex.magFilter=T.NearestFilter
-  tex.generateMipmaps=false
-  tex.needsUpdate=true
-  sharedToonGrad=tex
-  return tex
-}
-
-function makeCapeTexture(isInner){
+function makeCapeTexture(isInner,fabric,trim){
+  const tint=new T.Color(fabric).multiplyScalar(isInner?.3:1)
+  const edge=new T.Color(trim).multiplyScalar(isInner?.61:1)
   if(typeof document==='undefined'){
-    const col=isInner?[91,16,29,255]:[166,29,47,255]
+    const rgb=tint.getHex()
+    const col=[rgb>>16,(rgb>>8)&255,rgb&255,255]
     const tex=new T.DataTexture(new Uint8Array(col),1,1,T.RGBAFormat)
     tex.colorSpace=T.SRGBColorSpace
     tex.needsUpdate=true
@@ -41,18 +26,11 @@ function makeCapeTexture(isInner){
   c.width=w;c.height=h
   const ctx=c.getContext('2d')
 
-  // Vertical crimson/burgundy fabric gradient (darker shaded near neck pleats)
   const bg=ctx.createLinearGradient(0,0,0,h)
-  if(isInner){
-    bg.addColorStop(0,'#420a14')
-    bg.addColorStop(0.35,'#5b101d')
-    bg.addColorStop(1,'#6d1424')
-  }else{
-    bg.addColorStop(0,'#7e1322')
-    bg.addColorStop(0.28,'#a61d2f')
-    bg.addColorStop(0.88,'#b22234')
-    bg.addColorStop(1,'#96192a')
-  }
+  bg.addColorStop(0,tint.clone().multiplyScalar(.52).getStyle())
+  bg.addColorStop(.28,tint.getStyle())
+  bg.addColorStop(.85,tint.clone().multiplyScalar(1.19).getStyle())
+  bg.addColorStop(1,tint.clone().multiplyScalar(.84).getStyle())
   ctx.fillStyle=bg
   ctx.fillRect(0,0,w,h)
 
@@ -60,27 +38,22 @@ function makeCapeTexture(isInner){
   for(let i=0;i<7;i++){
     const cx=(i+0.5)/7*w
     const fg=ctx.createRadialGradient(cx,h*0.48,4,cx,h*0.48,w*0.09)
-    fg.addColorStop(0,isInner?'rgba(20,2,8,0.16)':'rgba(255,95,110,0.08)')
+    fg.addColorStop(0,isInner?'rgba(8,9,16,0.16)':'rgba(255,255,255,0.07)')
     fg.addColorStop(1,'rgba(0,0,0,0)')
     ctx.fillStyle=fg
     ctx.fillRect(cx-w*0.1,0,w*0.2,h)
   }
 
-  // Full warm gold border trim along left/right edges (u < 0.085 || u > 0.915) and bottom hem (v > 0.885)
-  const goldMain=isInner?'#c49432':'#ecc050'
-  const goldBevel=isInner?'#8c6620':'#b88424'
   const sideW=Math.round(w*0.085)
   const hemH=Math.round(h*0.115)
   const bevel=Math.round(w*0.014)
 
-  // Inner dark-gold bevel seam
-  ctx.fillStyle=goldBevel
+  ctx.fillStyle=edge.clone().multiplyScalar(.45).getStyle()
   ctx.fillRect(0,0,sideW+bevel,h)
   ctx.fillRect(w-sideW-bevel,0,sideW+bevel,h)
   ctx.fillRect(0,h-hemH-bevel,w,hemH+bevel)
 
-  // Bright gold main border
-  ctx.fillStyle=goldMain
+  ctx.fillStyle=edge.getStyle()
   ctx.fillRect(0,0,sideW,h)
   ctx.fillRect(w-sideW,0,sideW,h)
   ctx.fillRect(0,h-hemH,w,hemH)
@@ -134,6 +107,9 @@ function buildTemplate(){
 
   const constraints=[]
   const addC=(a,b,stiff)=>{
+    // Both endpoints of a collar link already follow the torso. Relaxing
+    // the second one would slide it whenever the torso stretches.
+    if(b<CAPE_NX)return
     const ka=a*3,kb=b*3
     const restL=Math.hypot(
       restLocal[kb]-restLocal[ka],
@@ -158,12 +134,12 @@ function buildTemplate(){
   return {restLocal,pinLocal,constraints}
 }
 
-export function createRealPhysicsCape(scene){
+export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='#ecc050',gradientMap=null,drape=0}={}){
   template??=buildTemplate()
   const {restLocal,pinLocal,constraints}=template
 
   const group=new T.Group()
-  group.name='knight_real_physics_cape'
+  group.name=id+'_real_physics_cape'
 
   const uvs=new Float32Array(CAPE_VERTS*2)
   const idx=[]
@@ -195,20 +171,19 @@ export function createRealPhysicsCape(scene){
   innerGeo.setAttribute('uv',new T.BufferAttribute(uvs,2))
   innerGeo.setIndex(idx)
 
-  const grad=getToonGradient()
-  const outerTex=makeCapeTexture(false)
-  const innerTex=makeCapeTexture(true)
-  const outerMat=new T.MeshToonMaterial({map:outerTex,gradientMap:grad,side:T.FrontSide})
-  const innerMat=new T.MeshToonMaterial({map:innerTex,gradientMap:grad,side:T.BackSide})
+  const outerTex=makeCapeTexture(false,fabric,trim)
+  const innerTex=makeCapeTexture(true,fabric,trim)
+  const outerMat=new T.MeshToonMaterial({map:outerTex,gradientMap,side:T.FrontSide})
+  const innerMat=new T.MeshToonMaterial({map:innerTex,gradientMap,side:T.BackSide})
 
   const outerMesh=new T.Mesh(outerGeo,outerMat)
-  outerMesh.name='knight_cape_outer'
+  outerMesh.name=id+'_cape_outer'
   outerMesh.castShadow=true
   outerMesh.receiveShadow=true
   outerMesh.frustumCulled=false
 
   const innerMesh=new T.Mesh(innerGeo,innerMat)
-  innerMesh.name='knight_cape_inner'
+  innerMesh.name=id+'_cape_inner'
   innerMesh.receiveShadow=true
   innerMesh.frustumCulled=false
 
@@ -237,7 +212,7 @@ export function createRealPhysicsCape(scene){
   const rootPos=new T.Vector3()
   const prevRoot=new T.Vector3()
 
-  let initialized=false
+  let initialized=false,previousStep=0
   let needsReset=false
 
   function samplePins(torsoPivot,outX,outY,outZ){
@@ -265,6 +240,7 @@ export function createRealPhysicsCape(scene){
     prevRoot.setFromMatrixPosition(m)
     initialized=true
     needsReset=false
+    previousStep=0
     writeGeometry()
   }
 
@@ -274,12 +250,15 @@ export function createRealPhysicsCape(scene){
     const abx=capB.x-capA.x,aby=capB.y-capA.y,abz=capB.z-capA.z
     const abLenSq=Math.max(1e-6,abx*abx+aby*aby+abz*abz)
     if(headPivot)headC.set(0,0,0).applyMatrix4(headPivot.matrixWorld)
+    // Keep an abrupt turn from throwing the hem over the wearer's face
+    // or through a wide hat. The lower fabric can still roll up in wind.
+    const ceiling=Math.max(capB.y+.19,curPinY[(CAPE_NX-1)/2]+.105)
 
     for(let iter=0;iter<4;iter++){
       for(let c=0;c<constraints.length;c++){
         const {a,b,restL,stiff}=constraints[c]
         const dx=px[b]-px[a],dy=py[b]-py[a],dz=pz[b]-pz[a]
-        const dist=Math.hypot(dx,dy,dz)||1e-6
+        const dist=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6
         const diff=(dist-restL)/dist*stiff
         const pinA=a<CAPE_NX
         if(pinA){
@@ -296,21 +275,25 @@ export function createRealPhysicsCape(scene){
         const cx=capA.x+abx*t,cy=capA.y+aby*t,cz=capA.z+abz*t
         const dx=px[k]-cx,dy=py[k]-cy,dz=pz[k]-cz
         const rPill=0.245+(0.205-0.245)*t
-        const d=Math.hypot(dx,dy,dz)
-        if(d<rPill&&d>1e-5){
-          const s=rPill/d
+        const d2=dx*dx+dy*dy+dz*dz
+        if(d2<rPill*rPill&&d2>1e-10){
+          const s=rPill/Math.sqrt(d2)
           px[k]=cx+dx*s;py[k]=cy+dy*s;pz[k]=cz+dz*s
         }
         if(headPivot){
           const hdx=px[k]-headC.x,hdy=py[k]-headC.y,hdz=pz[k]-headC.z
-          const hd=Math.hypot(hdx,hdy,hdz)
+          const hd2=hdx*hdx+hdy*hdy+hdz*hdz
           const rHead=0.255
-          if(hd<rHead&&hd>1e-5){
-            const s=rHead/hd
+          if(hd2<rHead*rHead&&hd2>1e-10){
+            const s=rHead/Math.sqrt(hd2)
             px[k]=headC.x+hdx*s;py[k]=headC.y+hdy*s;pz[k]=headC.z+hdz*s
           }
         }
-        if(py[k]<0.14)py[k]=0.14
+        if(py[k]<.14)py[k]=.14
+        if(py[k]>ceiling){
+          py[k]=ceiling
+          oy[k]=Math.max(ceiling,oy[k])
+        }
       }
     }
   }
@@ -339,7 +322,7 @@ export function createRealPhysicsCape(scene){
     }
   }
 
-  function update(dt,elapsed,torsoPivot,headPivot,worldVx=0,worldVz=0,dashing=false){
+  function update(dt,elapsed,torsoPivot,headPivot,worldVx=0,worldVz=0,dashing=false,blast=0){
     if(!torsoPivot)return
     torsoPivot.updateMatrixWorld(true)
     headPivot?.updateMatrixWorld(true)
@@ -354,18 +337,27 @@ export function createRealPhysicsCape(scene){
     samplePins(torsoPivot,curPinX,curPinY,curPinZ)
     backDir.set(0,0,-1).transformDirection(torsoPivot.matrixWorld).normalize()
 
-    const clampedDt=clamp(dt||0.016,0.001,0.045)
-    const substeps=3
+    if(dt<=0)return
+    const clampedDt=clamp(dt,.00001,.045)
+    const substeps=clamp(Math.ceil(clampedDt*180-.0001),1,6)
     const subDt=clampedDt/substeps
     const subDt2=subDt*subDt
-    const damping=0.965
+    // Verlet stores displacement per step. Convert it back to the new
+    // interval on a frame-rate or cinematic time-scale change.
+    const drag=Math.exp(-6.4*subDt)
+    const carry=previousStep?Math.min(4,subDt/previousStep):1
+    previousStep=subDt
     const speed=Math.hypot(worldVx,worldVz)
-    const windBase=dashing?3.8:1.15
+    const windBase=dashing?3.8:2.86
+    // While hovering, let the asymmetrical cut open on the side opposite
+    // the weapon. In motion, actual relative air velocity takes precedence.
+    const bias=drape*(1-Math.min(1,speed*.32))
     const liftAmp=Math.min(8.2,speed*1.45+(dashing?5.2:0))
     const maxStep=0.25
 
     for(let s=1;s<=substeps;s++){
       const fPin=s/substeps
+      const damping=s===1?drag*carry:drag
       for(let i=0;i<CAPE_NX;i++){
         const tx=prevPinX[i]+(curPinX[i]-prevPinX[i])*fPin
         const ty=prevPinY[i]+(curPinY[i]-prevPinY[i])*fPin
@@ -376,6 +368,8 @@ export function createRealPhysicsCape(scene){
       }
 
       const ts=elapsed-(substeps-s)*subDt
+      const gust=(.89+.31*Math.sin(ts*2.8))*windBase+speed*.42
+      const breeze=1.36*Math.sin(ts*.92)+.47*Math.sin(ts*1.76)
       for(let j=1;j<CAPE_NY;j++){
         const v=j/(CAPE_NY-1)
         const vDrag=0.35+0.65*v
@@ -390,10 +384,9 @@ export function createRealPhysicsCape(scene){
 
           // Subtle traveling wind flutter waves scaled by cloth length & movement speed
           const wave=Math.sin(ts*7.2-v*5.6+u*2.2)*0.55+Math.cos(ts*11.0-v*7.8-u*3.0)*0.32
-          const gust=(0.75+0.35*Math.sin(ts*2.8))*windBase+speed*0.42
-          const windX=backDir.x*gust-worldVx*0.65+wave*(0.9+speed*0.18)*v
-          const windZ=backDir.z*gust-worldVz*0.65+wave*(0.9+speed*0.18)*v
-          const vertLift=liftAmp*v+Math.abs(wave)*(0.6+speed*0.15)*v
+          const windX=backDir.x*gust-worldVx*.65+blast*(.72+.21*wave)*v+(wave*(.9+speed*.18)+breeze-backDir.z*bias)*v
+          const windZ=backDir.z*gust-worldVz*.65+blast*(.72-.16*wave)*v+(wave*(.9+speed*.18)+backDir.x*bias)*v
+          const vertLift=(liftAmp+.63*Math.abs(blast))*v+Math.abs(wave)*(0.6+speed*0.15)*v
 
           const fx=(windX*2.6-vx/subDt*0.55)*vDrag+u*0.45*v
           const fy=-11.5+vertLift

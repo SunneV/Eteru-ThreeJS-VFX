@@ -1,0 +1,98 @@
+/* One viewport for the draft, with fixed card and demo tracks. */
+#survivalStudio[data-screen=draft] .svScreen{padding:0;background:#020b175c;backdrop-filter:none}
+.svChoiceBox{
+  --inset:clamp(16px,min(2vw,3vh),32px);
+  --gap:clamp(8px,1.35vh,16px);
+  width:min(1040px,91vw);height:min(45em,89dvh);display:grid;
+  grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  border:1px solid #bca0708a;background:var(--glass);box-shadow:0 12px 64px #010817b8,0 1px 5px #000b;border-radius:12px;
+}
+.svDraft{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap);padding:var(--inset);min-width:0}
+.svDraft header,.svPreview header{display:flex;align-items:center;justify-content:space-between;gap:.45em}
+.svDraft header{flex-direction:row-reverse}
+#survivalStudio .svDraft h2{font-size:clamp(25px,min(2.9vw,5.3vh),42px)}
+.svDraft .svTag{white-space:nowrap;letter-spacing:.13em}
+.svDraft .svRow{flex-wrap:nowrap}
+.svChoices{display:grid;grid-auto-rows:minmax(0,1fr);gap:var(--gap)}
+#survivalStudio .svDraft .svChoices button{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;gap:.88em;
+  padding:.55em 1em;background:#0d1928ec;min-height:0;
+}
+#survivalStudio .svDraft .svChoices button[aria-pressed=true]{
+  border-color:var(--ink);background:linear-gradient(107deg,color-mix(in srgb,var(--ink) 18%,#091528),#111c2c);
+  box-shadow:inset 3px 0 var(--ink)
+}
+.svChoices button>span:nth-child(2){display:grid;gap:.26em}
+.svChoices .svBlurb{line-height:1.28;font-weight:650;color:var(--muted);font-size:.92em;text-wrap:pretty}
+.svChoices small{display:flex;align-items:center;gap:.63em;color:var(--ink);font-weight:950;letter-spacing:.055em;text-transform:uppercase;font-size:.73em;line-height:1.2}
+.svChoices em{padding:.23em .54em;font-weight:950;font-style:normal;color:var(--tag,#d5e4ef);background:#253a50;border-radius:4px}
+.svChoices [data-gift=new]{--tag:#76f6d2}
+.svChoices [data-gift=evolution]{--tag:#ffd371}
+.svChoices [data-gift=global]{--tag:#ff99e5}
+.svChoices [data-gift=ultimate]{--tag:#d5b9ff}
+.svChoices :is([data-gift=new],[data-gift=evolution],[data-gift=ultimate],[data-gift=global]) em{color:#0a1a22;background:var(--tag)}
+.svChoices .svGem{
+  --ink:var(--skill);background:radial-gradient(color-mix(in srgb,var(--ink) 15%,#0a1421),#09121e);
+  width:3.58em;height:3.58em;display:grid;place-items:center;border:1px solid var(--ink);border-radius:50%
+}
+.svChoices b{font:normal clamp(18px,min(1.82vw,3.55vh),30px)/1.1 var(--serif)}
+.svPreviewPane{
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:#08121dd1;border-left:1px solid var(--line);border-radius:0 12px 12px 0;
+}
+.svWindow{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:0 12px 0 0}
+.svGiftSymbol{position:absolute;z-index:1;top:1em;left:1em;pointer-events:none}
+.svGiftSymbol span{display:flex;align-items:center;font-size:.92em;gap:.45em;background:#07101ded;color:var(--gift);border:1px solid color-mix(in srgb,var(--gift) 60%,#132337);padding:.32em .74em .32em .49em;border-radius:1.75em}
+.svGiftSymbol svg{width:1.62em;height:1.62em;filter:drop-shadow(0 0 .25em currentColor)}
+.svWindow:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 48px #07132091;pointer-events:none}
+.svPreview{
+  padding:1.05em 1.4em;display:grid;align-content:center;gap:.63em;
+  height:14.25em;flex:none;border-top:1px solid var(--line)
+}
+.svPreview header .svTag{letter-spacing:.12em}
+#survivalStudio .svPreview h3{font:normal 1.72em/1.1 var(--serif)}
+.svPreview .svCardNote{display:none}
+.svPreview .svRecipe{font-size:.83em}
+#survivalStudio .svPreview .svMore{font-size:.82em;gap:.25em;padding:.35em .6em;min-height:2.55em;white-space:nowrap;color:var(--gold)}
+.svCompare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.52em .45em}
+.svCompare span{display:flex;flex-direction:column;color:var(--muted);font-weight:650;font-size:.86em;line-height:1.35}
+.svCompare b{font-size:1.08em;color:var(--text);font-variant-numeric:tabular-nums}
+.svCompare del{color:var(--muted);text-decoration:none;font-weight:500}
+@media(min-width:700px) and (max-width:1070px), (min-width:560px) and (max-height:636px){
+  .svChoiceBox{width:min(97vw,1000px);height:min(46em,94dvh);--inset:1.1em;--gap:.66em;font-size:clamp(12px,1.31vw,14px)}
+  #survivalStudio .svDraft .svChoices button{padding:.36em .74em;gap:.7em}
+  .svChoices .svGem{width:3em;height:3em}
+  .svPreview{padding:.75em 1em;height:14em}
+}
+@media(max-width:699px) and (min-height:637px), (max-width:559px){
+  .svChoiceBox{width:min(95vw,534px);height:min(96dvh,875px);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 55%;--inset:1.1em;--gap:.65em;font-size:clamp(12px,1.52vh,14px)}
+  .svPreviewPane{grid-row:1;border-left:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+  .svWindow{border-radius:12px 12px 0 0}
+  #survivalStudio .svDraft .svChoices button{padding:.29em .77em;gap:.79em}
+  .svChoices kbd{display:none}
+  .svChoices .svGem{width:3em;height:3em}
+  .svPreview{padding:.6em 1em;height:10.4em;gap:.44em}
+  .svPreview .svTag,.svPreview .svRecipe{display:none}
+  #survivalStudio .svPreview h3{font-size:1.42em}
+  .svCompare{gap:.42em}
+  #survivalStudio .svDraft h2{font-size:2em}
+}
+@media(max-height:540px), (max-width:699px) and (max-height:739px), (max-width:359px){
+  .svChoiceBox{--inset:.78em;--gap:.48em;font-size:12px}
+  .svChoices .svBlurb,.svPreview .svTag,.svPreview .svRecipe{display:none}
+  .svPreview{padding:.63em .82em;height:13.33em;gap:.38em}
+  #survivalStudio .svPreview .svCardNote{display:block;line-height:1.19;font-size:.9em}
+  #survivalStudio .svPreview h3{font-size:1.37em}
+  #survivalStudio .svDraft h2{font-size:1.78em}
+  #survivalStudio .svDraft .svChoices button{gap:.57em;padding:.2em .51em}
+  #survivalStudio .svDraft .svRow button{min-height:31px;padding:.42em .72em}
+  .svChoices .svGem{width:2.85em;height:2.85em}
+  .svCompare{gap:.38em .22em}
+}
+@media(max-width:880px){
+  .svChoices kbd{display:none}
+  .svChoices small{letter-spacing:.025em}
+}
+@media(max-width:559px) and (max-height:739px){
+  .svChoiceBox{grid-template-rows:minmax(0,1fr) 46%}
+}

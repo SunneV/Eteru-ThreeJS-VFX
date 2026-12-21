@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {CHEST_TYPES,ENEMIES,HEROES,PASSIVES,PICKUP_CATEGORIES,SHIELD_LEVELS,SLASH_UPGRADES,STAGES,UPGRADE_TIERS,WEAPONS,WAVES,getHero,waveForTime} from '../src/survival/data.js'
-import {STAT_META,applyUpgradeChoice,computeGarlicProfile,computeMagicArrowPlan,computeShieldProfile,computeSlashProfile,computeStats,emptySlashState,isWithinShieldArc,rollBarrierBoost,rollEliteChestRewards,rollLevelUpChoices,rollUpgradeTier} from '../src/survival/stats.js'
+import {STAT_META,computeScytheProfile,computeMagicArrowPlan,computeShieldProfile,computeSlashProfile,computeStats,emptySlashState} from '../src/survival/stats.js'
+import {applyUpgradeChoice,rollUpgradeTier} from '../src/survival/upgrades.js'
+import {rollBarrierBoost,rollEliteChestRewards,rollLevelUpChoices} from '../src/survival/rewards.js'
 import {ICONS,renderIcon} from '../src/survival/icons.js'
 import {addSurvivalCoins,loadSurvivalSave,resetSurvivalSave,spendSurvivalCoins} from '../src/survival/storage.js'
 import * as T from 'three'
@@ -146,45 +148,16 @@ test('Luck strictly improves rolled upgrade tier distribution and Eteru Slash ap
   }
 })
 
-test('Aegis Shield levels scale from 30°/2 hits to 360°/5 hits and isWithinShieldArc checks facing cone',()=>{
-  assert.deepEqual(SHIELD_LEVELS.map(s=>[s.angleDeg,s.maxHits]),[[30,2],[60,3],[180,4],[360,5]])
-
-  const locked=computeShieldProfile({weapons:{slash:1},stats:{cooldownMult:1}})
+test('Aegis grows its first extra shell at level five',()=>{
+  const locked=computeShieldProfile({weapons:{slash:1},stats:{}})
   assert.equal(locked.unlocked,false)
-  assert.equal(locked.angleDeg,0)
-  assert.equal(locked.maxHits,0)
-
-  const lv1=computeShieldProfile({weapons:{slash:1,shield_parry:1},stats:{cooldownMult:1}})
-  assert.equal(lv1.unlocked,true)
-  assert.equal(lv1.angleDeg,30)
-  assert.equal(lv1.maxHits,2)
-
-  const lv2=computeShieldProfile({weapons:{slash:1,shield_parry:2},stats:{cooldownMult:1}})
-  assert.equal(lv2.angleDeg,60)
-  assert.equal(lv2.maxHits,3)
-
-  const lv3=computeShieldProfile({weapons:{slash:1,shield_parry:3},stats:{cooldownMult:1}})
-  assert.equal(lv3.angleDeg,180)
-  assert.equal(lv3.maxHits,4)
-
-  const lv4=computeShieldProfile({weapons:{slash:1,shield_parry:4},stats:{cooldownMult:1}})
-  assert.equal(lv4.angleDeg,360)
-  assert.equal(lv4.maxHits,5)
-
-  // Aiming along +Z (aimAngle = 0)
-  assert.equal(isWithinShieldArc(30,0,0,3),true)
-  assert.equal(isWithinShieldArc(30,0,2,0),false)
-  assert.equal(isWithinShieldArc(30,0,0,-3),false)
-
-  assert.equal(isWithinShieldArc(60,0,1,2),true)
-  assert.equal(isWithinShieldArc(60,0,3,1),false)
-
-  assert.equal(isWithinShieldArc(180,0,2,0.5),true)
-  assert.equal(isWithinShieldArc(180,0,0,-2),false)
-
-  assert.equal(isWithinShieldArc(360,0,0,-3),true)
-  assert.equal(isWithinShieldArc(360,0,-3,0),true)
-  assert.equal(isWithinShieldArc(0,0,0,3),false)
+  const profiles=SHIELD_LEVELS.map((_,i)=>computeShieldProfile({weapons:{shield_parry:i+1},stats:{}}))
+  assert.deepEqual(profiles.map(p=>p.layers),[1,1,1,1,2,2,3,4])
+  assert.deepEqual(profiles.map(p=>p.maxHits),[2,3,4,5,6,8,9,12])
+  for(let i=1;i<profiles.length;i++){
+    assert.ok(profiles[i].cooldown<profiles[i-1].cooldown)
+    assert.ok(profiles[i].radius>profiles[i-1].radius)
+  }
 })
 
 test('createRealPhysicsCape pins high at neck, trails behind movement, enforces floor clearance and disposes cleanly',()=>{
@@ -230,10 +203,10 @@ test('createRealPhysicsCape pins high at neck, trails behind movement, enforces 
   assert.equal(scene.children.includes(cape.group),false)
 })
 
-test('Magic Arrow parabolic multi-cone plan, Garlic Pulse scaling, and full SVG icon coverage',()=>{
+test('Magic Arrow parabolic multi-cone plan, Soul Scythe scaling, and full SVG icon coverage',()=>{
   assert.equal(WEAPONS.bolt.name,'Magic Arrow')
   assert.equal(WEAPONS.bolt.baseDamage,1.5)
-  assert.equal(WEAPONS.aura.name,'Garlic Pulse')
+  assert.equal(WEAPONS.aura.name,'Soul Scythe')
 
   const single=computeMagicArrowPlan(1,0.5)
   assert.equal(single.length,1)
@@ -248,11 +221,11 @@ test('Magic Arrow parabolic multi-cone plan, Garlic Pulse scaling, and full SVG 
   assert.ok(Math.abs(volley[0].fanOffset+volley[3].fanOffset)<1e-6)
   for(const a of volley)assert.ok(a.arcHeight>=1.5,'multi-cone arrows need elevated parabolic apex')
 
-  const lockedG=computeGarlicProfile({weapons:{slash:1},stats:{area:1,cooldownMult:1}})
+  const lockedG=computeScytheProfile({weapons:{slash:1},stats:{area:1,cooldownMult:1}})
   assert.equal(lockedG.unlocked,false)
   assert.equal(lockedG.range,0)
-  const g1=computeGarlicProfile({weapons:{slash:1,aura:1},stats:{area:1,cooldownMult:1}})
-  const g4=computeGarlicProfile({weapons:{slash:1,aura:4},stats:{area:1.2,cooldownMult:0.85}})
+  const g1=computeScytheProfile({weapons:{slash:1,aura:1},stats:{area:1,cooldownMult:1}})
+  const g4=computeScytheProfile({weapons:{slash:1,aura:4},stats:{area:1.2,cooldownMult:0.85}})
   assert.equal(g1.unlocked,true)
   assert.ok(g4.range>g1.range)
   assert.ok(g4.cooldown<g1.cooldown)

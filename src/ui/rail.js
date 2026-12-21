@@ -36,13 +36,14 @@ function updateNavigation(root,counter,active,total){
 
 export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   const events=listeners()
-  let large=wide(),shown=large,scope='all',search='',facets={},expanded=false,tab='action'
+  let suspended=false,large=wide(),shown=large,scope='all',search='',facets={},expanded=false,tab='action'
   let collection=null,recentOrder=[],rows=[],active=-1,cursor=-1
   let signature='',stale=true
   let box,field,refine,counter,pickViewport
   const $=selector=>root.querySelector(selector)
+  const visible=()=>shown&&!suspended
   const view=createRailView({
-    root,events,getCurrent,esc,icon,read:()=>({shown,scope,search,facets,expanded,tab,rows,active,cursor})
+    root,events,getCurrent,esc,icon,read:()=>({shown:visible(),scope,search,facets,expanded,tab,rows,active,cursor})
   })
   const {paint,queuePaint,reveal,positionFilters,updateFilters}=view
   function updateRows(state,fav,recent){
@@ -54,8 +55,8 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   }
   let previousID=-1,previousFavorites='',previousRecent='',metadata=''
   function sync(){
-    showRail(root,shown)
-    if(!shown)return
+    showRail(root,visible())
+    if(!visible())return
     if(!box)({box,field,counter,refine}=view.build())
     const {state,fav,recent}=getCurrent()
     const recentKey=scope==='recent'?recent.join(','):''
@@ -90,10 +91,17 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
     }finally{pickViewport=previous}
   }
   function step(dir){
-    if(!shown)return false
+    if(!visible())return false
     sync()
     if(rows.length)pick(active===-1?dir>0?0:rows.length-1:(active+dir+rows.length)%rows.length)
     return true
+  }
+  // A full-screen workspace owns the viewport. Keep the user's choice and
+  // filter intact without building an invisible rail or its WebGL previews.
+  function suspend(value){
+    if(suspended===value)return
+    suspended=value
+    sync()
   }
   function toggle(value=!shown){
     shown=!!value
@@ -204,5 +212,5 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
     stale=true
     sync()
   }
-  return {sync,step,toggle,setCollection,refresh,dispose,get visible(){return shown}}
+  return {sync,step,toggle,suspend,setCollection,refresh,dispose,get visible(){return visible()}}
 }

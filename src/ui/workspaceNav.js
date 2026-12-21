@@ -2,8 +2,9 @@ import {PREVIEW_MODES} from '../api/actions.js'
 import {EQUIPMENT_LABELS} from '../catalog/compatibility.js'
 import {equipmentIcon} from './equipment.js'
 import {escapeHtml as esc,updateMarkup} from './dom.js'
-import {icon} from './icons.js'
+import {engraving,icon} from './icons.js'
 
+const marks={creative:'wand',effects:'spark',context:'sword',scenes:'film',survival:'shield'}
 export const workspaces=[
   ['creative','Creative Studio','Build layers, draw paths and edit transitions.','context','Creative'],
   ['effects','VFX Catalog','Browse effects and compare variants.','effects','VFX'],
@@ -44,7 +45,7 @@ export function workspaceNav(mode){
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
     '<div class="wsTabs" role="navigation" aria-label="Workspaces">'+
     '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · Home">'+studioLogo()+'</button>'+
-    workspaces.map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+title+'" aria-label="'+title+'"'+(key===mode?' aria-current="page"':'')+'>'+short+'</button>').join('')+
+    workspaces.map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+title+'" aria-label="'+title+'"'+(key===mode?' aria-current="page"':'')+'>'+engraving(marks[key])+'<span>'+short+'</span></button>').join('')+
     '</div><div class="wsLibrary">'+lower+'</div></div>'
 }
 

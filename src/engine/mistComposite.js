@@ -39,13 +39,25 @@ const mistSampling=/* glsl */`  float noise3(vec3 p){
     float cover=1.-smoothstep(-.49,.51,sdf);
     cover+=air.y*(.46-.31*smoothstep(.46,2.15,h));
     float density=mistLook.x*air.z*cover*(1.-smoothstep(vertical.w-.69,vertical.w+.32,h));
+    #ifdef GROUND_FLOW
+    // Keep an optically dense contact layer below the lofted mist.
+    // The thin layer preserves curls even at an oblique camera angle.
+    density*=mix(1.,.35+2.6*(1.-smoothstep(.085,.56,h)),air.y);
+    #endif
     return vec2(density,density*air.w);
   }`
 
 const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marching in parallel bands.
-      float count=float(STEPS)*(1.+smoothstep(6.,22.,farT-nearT));
+      float count=clamp(mistSteps,1.,float(STEPS))*(1.+smoothstep(6.,22.,farT-nearT));
       float stride=(farT-nearT)/count;
       float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+      #ifdef GROUND_FLOW
+      // Spend more of each downward ray near the floor. Remap both ends
+      // of every interval so its optical depth still covers the same path.
+      float slope=smoothstep(.08,.44,-ray.y);
+      float bias=.56*slope;
+      float curvature=bias/max(.00001,farT-nearT);
+      #endif
       float transmittance=1.;
       vec3 haze=vec3(0.);
       float radiance=0.;
@@ -53,16 +65,39 @@ const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marc
         float fraction=clamp(count-float(i),0.,1.);
         if(fraction<=0.)break;
         float ds=stride*fraction;
-        vec3 p=eye+ray*(nearT+stride*float(i)+ds*fract(jitter+.618034*float(i)));
+        float start=stride*float(i);
+        float offset=fract(jitter+.618034*float(i));
+        #ifdef GROUND_FLOW
+        ds*=1.+bias-curvature*(2.*start+ds);
+        start*=1.+bias-curvature*start;
+        offset=mix(offset,.5,.5*slope);
+        #endif
+        vec3 p=eye+ray*(nearT+start+ds*offset);
         vec3 q=(p+vec3(mistOrigin.x,0.,mistOrigin.y)-vec3(.19,.035,.064)*clock)*vec3(1.33,2.1,1.33);
         float body=noise3(q);
         float fine=noise3(q*3.4+body*1.7);
         float warp=.31*(body-.5)+.115*(fine-.5);
+        #ifdef GROUND_FLOW
+        warp*=.58;
+        #endif
         vec2 st=(p.xz+vec2(warp,-.6*warp))/vec2(width,span)+.5;
         st.y=clamp(st.y,.5/resolution,1.-.5/resolution);
         vec2 state=sampleMist(st,p.y+warp)*smoothstep(.05,.81,body*.66+fine*.34);
         float alpha=1.-exp(-state.x*ds*.41);
         vec3 tint=mix(mistLow,mistHigh,clamp(.19+p.y*.83,0.,1.));
+        #ifdef LOCAL_LIGHTS
+        if(lightsOn>.5){
+          float slice=clamp(p.y/vertical.x-.5,0.,layers-1.);
+          float lower=floor(slice);
+          vec2 lightUV=vec2(st.x,(st.y+lower)/layers);
+          vec3 a=texture2D(mistLights,lightUV).rgb;
+          vec3 b=texture2D(mistLights,lightUV+vec2(0.,step(lower,layers-2.)/layers)).rgb;
+          vec3 emission=mix(a,b,fract(slice));
+          // A single transmittance and depth test also gates the emission.
+          float peak=max(emission.r,max(emission.g,emission.b));
+          tint+=emission*(1.31/(1.+.37*peak));
+        }
+        #endif
         haze+=transmittance*tint*alpha;
         radiance+=transmittance*state.y*ds;
         transmittance*=1.-alpha;
@@ -70,10 +105,14 @@ const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marc
 
 export const composite=`
   uniform sampler2D frame,depthMap,banks,grain;
+  #ifdef LOCAL_LIGHTS
+  uniform sampler2D mistLights;
+  uniform float lightsOn;
+  #endif
   uniform mat4 worldFromClip;
   uniform vec3 eye,glow,mistLook,mistLow,mistHigh;
   uniform vec2 inverseSize,mistOrigin;
-  uniform float span,width,layers,clock,resolution;
+  uniform float span,width,layers,clock,resolution,mistSteps;
   uniform vec4 vertical;
 ${mistSampling}
   void main(){

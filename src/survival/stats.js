@@ -1,13 +1,14 @@
-// Pure stat aggregation, Eteru Slash profile computation and Luck-tiered draft logic.
-import {BARRIER_BOOST_POOL,MAX_PASSIVE_SLOTS,MAX_WEAPON_SLOTS,PASSIVES,SHIELD_LEVELS,SLASH_UPGRADES,UPGRADE_TIERS,WEAPONS} from './data.js'
-
-const clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v
-const TIER_LIST=Object.values(UPGRADE_TIERS)
+// All distances in world metres and times in seconds. Damage includes Might, before crits.
+import {MAX_BEAMS,MAX_BLADES,MAX_CRESCENTS} from './arena.js'
+import {dashWaves} from './dashPowers.js'
+import {basicTiming} from './primary.js'
+import {clamp} from '../core/ballistics.js'
+import {DASH_LEVELS,ELEMENTS,EVOLUTIONS,MAX_ULTIMATE_LEVEL,PASSIVES,SHIELD_LEVELS,ULTIMATES,WEAPONS} from './data.js'
 
 export const STAT_META=[
   {key:'might',label:'Might / Damage',group:'offense',fmt:v=>Math.round(v*100)+'%'},
   {key:'attackSpeed',label:'Attack Speed',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'cooldownPct',label:'Cooldown Reduction',group:'offense',fmt:v=>'-'+Math.round(v*100)+'%'},
+  {key:'cooldownPct',label:'Cooldown Reduction',group:'offense',fmt:v=>Math.round(v*100)+'%'},
   {key:'area',label:'Area / Range',group:'offense',fmt:v=>Math.round(v*100)+'%'},
   {key:'projSpeed',label:'Projectile Speed',group:'offense',fmt:v=>Math.round(v*100)+'%'},
   {key:'amount',label:'Extra Amount',group:'offense',fmt:v=>'+'+Math.floor(v)},
@@ -28,6 +29,11 @@ export const STAT_META=[
   {key:'greed',label:'Coin Greed',group:'utility',fmt:v=>Math.round(v*100)+'%'},
   {key:'luck',label:'Luck',group:'utility',fmt:v=>Math.round(v*100)+'%'}
 ]
+
+export function changedStats(current,next){
+  return STAT_META.filter(s=>next[s.key]!==current[s.key])
+    .map(s=>[s.label,s.fmt(current[s.key]),s.fmt(next[s.key])])
+}
 
 export function emptyBonusStats(){
   return {
@@ -50,7 +56,7 @@ export function emptySlashState(){
 }
 
 export function computeStats(baseStats,passiveLevels={},bonusStats={}){
-  const add={...emptyBonusStats()}
+  const add=emptyBonusStats()
   for(const [k,v] of Object.entries(bonusStats||{})){
     if(k in add&&Number.isFinite(v))add[k]+=v
   }
@@ -108,14 +114,15 @@ export function computeSlashProfile(runState){
 
   const angleDeg=clamp(def.baseAngleDeg+(s.angleDeg||0)+(evolved?120:0),30,def.maxAngleDeg)
   const arcRad=angleDeg*Math.PI/180
-  const sizeMult=clamp((1+(s.sizeMult||0))*(0.7+0.3*(stats.area||1))*(evolved?1.25:1),0.7,3.2)
-  const range=clamp((def.baseRange+(s.rangeBonus||0))*(0.85+0.15*(stats.area||1))*(evolved?1.25:1),2.0,def.maxRange)
+  const sizeMult=clamp((1+(s.sizeMult||0))*(0.7+0.3*(stats.area||1))*Math.sqrt(stats.might||1)*(evolved?1.25:1),0.7,3.2)
+  const range=clamp((def.baseRange+(s.rangeBonus||0))*(0.5+0.5*(stats.area||1))*(evolved?1.25:1),2.0,def.maxRange)
   const innerRadius=clamp(range*(0.42-Math.min(0.22,(sizeMult-1)*0.12)),0.55,range*0.65)
   const speedMult=clamp(1+(s.speedMult||0)+(lv-1)*0.04,0.5,4.0)
-  const strikes=Math.min(7,def.baseStrikes+Math.floor(s.extraStrikes||0)+Math.floor(stats.amount||0)+(evolved?1:0))
-  const cooldown=Math.max(0.36,(def.baseCooldown+Math.max(0,strikes-1)*0.25)/((stats.attackSpeed||1)*speedMult))
-  const swingDuration=clamp(0.40/(0.75+0.25*speedMult),0.16,0.44)
-  const damage=def.baseDamage*(1+(lv-1)*0.22+(s.damageMult||0)+(evolved?0.75:0))
+  const strikes=Math.min(9,def.baseStrikes+Math.floor(s.extraStrikes||0)+Math.floor(stats.amount||0)+(evolved?1:0))
+  const interval=0.24/Math.sqrt(speedMult*(stats.attackSpeed||1))
+  const cooldown=Math.max(0.34,def.baseCooldown/((stats.attackSpeed||1)*speedMult))+(strikes-1)*interval
+  const swingDuration=clamp(0.365/Math.sqrt(speedMult*(stats.attackSpeed||1)),0.16,0.44)
+  const damage=def.baseDamage*(stats.might||1)*(1+(lv-1)*0.22+(s.damageMult||0)+(evolved?0.75:0))
 
   const traits={}
   for(const [id,val] of Object.entries(s.traits||{})){
@@ -123,7 +130,7 @@ export function computeSlashProfile(runState){
   }
 
   return {
-    name:evolved?def.evolvedName:def.name,
+    name:evolved?EVOLUTIONS.slash.name:def.name,
     level:lv,
     evolved,
     angleDeg,
@@ -133,51 +140,39 @@ export function computeSlashProfile(runState){
     sizeMult,
     speedMult,
     cooldown,
-    swingDuration,
+    swingDuration,interval,
     strikes,
     damage,
     traits
   }
 }
 
-export function computeShieldProfile(runState){
-  const level=clamp(Math.floor(runState?.weapons?.shield_parry||0),0,SHIELD_LEVELS.length)
-  if(level<=0){
-    return {unlocked:false,level:0,angleDeg:0,arcRad:0,maxHits:0,pushback:0,duration:0,cooldown:0,label:'Locked'}
-  }
+export function computeShieldProfile(run){
+  const level=clamp(Math.floor(run.weapons.shield_parry||0),0,SHIELD_LEVELS.length)
+  if(!level)return {level,unlocked:false,maxHits:0,radius:0,cooldown:0}
   const tier=SHIELD_LEVELS[level-1]
-  const cdMult=runState?.stats?.cooldownMult??1
-  const cooldown=Math.max(2.6,Number((tier.cooldown*cdMult).toFixed(2)))
+  const {repair=0,repulse=0,reprisal=0}=run.tuning?.shield_parry||{}
+  const {cooldownMult=1,might=1,area=1,knockback=1}=run.stats
   return {
-    unlocked:true,
-    level,
-    angleDeg:tier.angleDeg,
-    arcRad:tier.angleDeg*Math.PI/180,
-    maxHits:tier.maxHits,
-    pushback:tier.pushback,
-    duration:tier.duration,
-    cooldown,
-    label:tier.label
+    ...tier,level,maxHits:tier.layers*tier.integrity,unlocked:true,evolved:!!run.evolved?.shield_parry,
+    cooldown:Math.max(2.3,tier.cooldown*cooldownMult/(1+repair)),
+    radius:tier.radius*Math.sqrt(area),
+    damage:WEAPONS.shield_parry.baseDamage*(1+0.3*(level-1))*might*(1+reprisal),
+    pushback:(tier.pushback+repulse)*knockback,
+    breakForce:2.6*(1+repulse/tier.pushback)
   }
-}
-
-export function isWithinShieldArc(angleDeg,aimAngle,dx,dz){
-  if(angleDeg<=0)return false
-  if(angleDeg>=355)return true
-  const ang=Math.atan2(dx,dz)
-  let diff=ang-aimAngle
-  while(diff>Math.PI)diff-=Math.PI*2
-  while(diff<-Math.PI)diff+=Math.PI*2
-  return Math.abs(diff)<=(angleDeg*Math.PI/180)*0.5+0.08
 }
 
 // Multi-cone parabolic launch plan for auto-aim Magic Arrows.
 export function computeMagicArrowPlan(count,baseAngle=0){
-  const n=Math.max(1,Math.floor(count||1))
+  const n=clamp(Math.floor(count||1),1,12)
   if(n<=1){
     return [{fanOffset:0,launchAngle:baseAngle,arcHeight:1.35,controlFrac:0.45}]
   }
-  const spread=Math.min(1.65,0.62+(n-1)*0.24)
+  // Aim the pair close together. Further arrows widen the cone gradually,
+  // easing towards a total of 49.5 degrees for twelve lanes.
+  const extra=n-2
+  const spread=(n-1)*(1.55+extra*(.10-.003*extra))*Math.PI/180
   const out=[]
   for(let i=0;i<n;i++){
     const norm=(i/(n-1))*2-1 // -1..+1
@@ -193,407 +188,147 @@ export function computeMagicArrowPlan(count,baseAngle=0){
   return out
 }
 
-// Single source of truth for Garlic Pulse charging aura & wave-front stats.
-export function computeGarlicProfile(runState){
-  const level=clamp(Math.floor(runState?.weapons?.aura||0),0,WEAPONS.aura.maxLevel)
-  if(level<=0){
-    return {unlocked:false,level:0,range:0,cooldown:WEAPONS.aura.baseCooldown,damage:0,knockback:0}
-  }
-  const stats=runState?.stats||{area:1,cooldownMult:1}
-  const range=Number((WEAPONS.aura.baseRange*(stats.area||1)*(1+(level-1)*0.10)).toFixed(2))
-  const cooldown=Math.max(0.55,Number((WEAPONS.aura.baseCooldown*(stats.cooldownMult??1)*Math.pow(0.95,level-1)).toFixed(2)))
-  const damage=Number((WEAPONS.aura.baseDamage*(1+(level-1)*0.22)).toFixed(2))
-  return {unlocked:true,level,range,cooldown,damage,knockback:0.55+(level-1)*0.08}
-}
-
-export function canEvolveSlash(runState){
-  const slashLv=runState.weapons?.slash||0
-  const bandLv=runState.passives?.iron_band||0
-  return slashLv>=WEAPONS.slash.maxLevel&&bandLv>=1&&!runState.evolved?.slash
-}
-
-export function rollUpgradeTier(luck=0,minRarity='common',rng=Math.random){
-  const L=clamp(luck,0,2.5)
-  const weights={
-    common:Math.max(4,62-L*44),
-    uncommon:Math.max(12,26+L*8-Math.max(0,L-0.8)*14),
-    rare:9+L*22,
-    epic:2.5+L*16+L*L*4,
-    legendary:0.8+L*7+L*L*5
-  }
-  const minRank=UPGRADE_TIERS[minRarity]?.rank??0
-  const allowed=TIER_LIST.filter(t=>t.rank>=minRank)
-  const total=allowed.reduce((sum,t)=>sum+(weights[t.id]||1),0)
-  let pick=rng()*total
-  for(let i=0;i<allowed.length-1;i++){
-    pick-=weights[allowed[i].id]||1
-    if(pick<=0)return allowed[i]
-  }
-  return allowed[allowed.length-1]||UPGRADE_TIERS.common
-}
-
-function buildSlashChoice(def,runState,tier,profile){
-  const s=runState.slash||emptySlashState()
-  const mult=tier.mult
-  if(def.category==='param'){
-    if(def.statKey==='angleDeg'){
-      const gain=Math.round(def.baseVal*mult)
-      const next=Math.min(WEAPONS.slash.maxAngleDeg,Math.round(profile.angleDeg+gain))
-      return {
-        optionType:'slash_upgrade',
-        upgradeId:def.id,
-        id:def.id,
-        title:def.name,
-        subtitle:`Arc +${gain}° (${Math.round(profile.angleDeg)}° → ${next}°) · ${tier.label} Luck Roll`,
-        icon:def.icon,
-        accent:tier.color,
-        rarity:tier.id,
-        tier:tier.id,
-        tierMult:mult,
-        delta:{angleDeg:gain},
-        weight:def.weight,
-        badge:`${tier.label.toUpperCase()} · +${gain}°`
-      }
-    }
-    if(def.statKey==='rangeBonus'){
-      const gain=Number((def.baseVal*mult).toFixed(2))
-      const next=Math.min(WEAPONS.slash.maxRange,Number((profile.range+gain).toFixed(2)))
-      return {
-        optionType:'slash_upgrade',
-        upgradeId:def.id,
-        id:def.id,
-        title:def.name,
-        subtitle:`Reach +${gain.toFixed(2)} m (${profile.range.toFixed(1)} → ${next.toFixed(1)} m) · ${tier.label}`,
-        icon:def.icon,
-        accent:tier.color,
-        rarity:tier.id,
-        tier:tier.id,
-        tierMult:mult,
-        delta:{rangeBonus:gain},
-        weight:def.weight,
-        badge:`${tier.label.toUpperCase()} · +${gain.toFixed(1)}m`
-      }
-    }
-    if(def.statKey==='sizeMult'){
-      const sizeGain=Number((def.baseVal*mult).toFixed(2))
-      const dmgGain=Number((def.dmgVal*mult).toFixed(2))
-      return {
-        optionType:'slash_upgrade',
-        upgradeId:def.id,
-        id:def.id,
-        title:def.name,
-        subtitle:`Size +${Math.round(sizeGain*100)}% & Damage +${Math.round(dmgGain*100)}% · ${tier.label}`,
-        icon:def.icon,
-        accent:tier.color,
-        rarity:tier.id,
-        tier:tier.id,
-        tierMult:mult,
-        delta:{sizeMult:sizeGain,damageMult:dmgGain},
-        weight:def.weight,
-        badge:`${tier.label.toUpperCase()} · +${Math.round(sizeGain*100)}%`
-      }
-    }
-    if(def.statKey==='speedMult'){
-      const gain=Number((def.baseVal*mult).toFixed(2))
-      return {
-        optionType:'slash_upgrade',
-        upgradeId:def.id,
-        id:def.id,
-        title:def.name,
-        subtitle:`Slash Speed +${Math.round(gain*100)}% (faster auto-Slash & swing) · ${tier.label}`,
-        icon:def.icon,
-        accent:tier.color,
-        rarity:tier.id,
-        tier:tier.id,
-        tierMult:mult,
-        delta:{speedMult:gain},
-        weight:def.weight,
-        badge:`${tier.label.toUpperCase()} · +${Math.round(gain*100)}%`
-      }
-    }
-    if(def.statKey==='extraStrikes'){
-      const extra=tier.rank>=4?2:1
-      const dmgBonus=tier.rank>=1?Number((0.08*tier.rank).toFixed(2)):0
-      const spdBonus=tier.rank>=2?Number((0.06*(tier.rank-1)).toFixed(2)):0
-      const extras=[dmgBonus>0?`+${Math.round(dmgBonus*100)}% DMG`:'',spdBonus>0?`+${Math.round(spdBonus*100)}% SPD`:''].filter(Boolean).join(', ')
-      return {
-        optionType:'slash_upgrade',
-        upgradeId:def.id,
-        id:def.id,
-        title:def.name,
-        subtitle:`+${extra} Strike${extra>1?'s':''} (${profile.strikes} → ${Math.min(7,profile.strikes+extra)})${extras?' · '+extras:''}`,
-        icon:def.icon,
-        accent:tier.color,
-        rarity:tier.id,
-        tier:tier.id,
-        tierMult:mult,
-        delta:{extraStrikes:extra,damageMult:dmgBonus,speedMult:spdBonus},
-        weight:def.weight,
-        badge:`${tier.label.toUpperCase()} · +${extra} HIT`
-      }
-    }
-  }
-
-  // Special property / trait card
-  const prevRank=s.traits?.[def.id]?.rank||0
-  const powerGain=Number((def.basePower*mult).toFixed(2))
+export function computeScytheProfile(run){
+  const def=WEAPONS.aura
+  const level=clamp(run.weapons.aura||0,0,def.maxLevel)
+  if(!level)return {unlocked:false,level,range:0,cooldown:def.baseCooldown,damage:0}
+  const {area=1,cooldownMult=1,might=1}=run.stats
+  const evolved=!!run.evolved?.aura
+  const haste=1+(run.tuning?.aura?.haste||0)
+  const speed=cooldownMult/haste
+  const duration=clamp(.417*Math.sqrt(speed),.21,.46)
+  const count=evolved?2:1
   return {
-    optionType:'slash_upgrade',
-    upgradeId:def.id,
-    id:def.id,
-    title:def.name,
-    subtitle:`${def.summary} (+${Math.round(mult*100)}% ${tier.label} potency)`,
-    icon:def.icon,
-    accent:tier.color,
-    rarity:tier.id,
-    tier:tier.id,
-    tierMult:mult,
-    traitId:def.id,
-    powerGain,
-    weight:def.weight,
-    badge:prevRank===0?`${tier.label.toUpperCase()} · NEW TRAIT`:`${tier.label.toUpperCase()} · RANK ${prevRank+1}`
+    unlocked:true,level,evolved,range:def.baseRange*Math.sqrt(area)*(1+(level-1)*.067),
+    cooldown:Math.max(duration*count+.18,def.baseCooldown*speed*.96**(level-1)),
+    damage:def.baseDamage*(1+(level-1)*0.22)*might,
+    duration,count,angleDeg:360,knockback:1.11+(level-1)*.069
   }
 }
 
-function buildCandidates(runState,luck,minRarity,rng){
-  const out=[]
-  const wCount=Object.keys(runState.weapons||{}).filter(k=>runState.weapons[k]>0).length
-  const pCount=Object.keys(runState.passives||{}).filter(k=>runState.passives[k]>0).length
-  const s=runState.slash||emptySlashState()
-  const profile=computeSlashProfile(runState)
-
-  if(canEvolveSlash(runState)){
-    out.push({
-      optionType:'evolution',
-      id:'slash',
-      title:WEAPONS.slash.evolvedName,
-      subtitle:'EVOLUTION · Massive crimson eclipse waves + shockwave',
-      icon:'☀',
-      accent:'#ffd452',
-      rarity:'legendary',
-      tier:'legendary',
-      tierMult:3.0,
-      weight:120,
-      badge:'EVOLUTION'
-    })
+export function dashProfile(run){
+  const level=clamp(run.dashLevel||1,1,DASH_LEVELS.length)
+  const base=DASH_LEVELS[level-1]
+  const {area,might,moveSpeed,dashCooldown}=run.stats
+  const element=ELEMENTS[run.element]
+  const waves=dashWaves(run,level)
+  const distance=base.distance*Math.sqrt(moveSpeed/run.hero.baseStats.moveSpeed)+(waves.extension||0)
+  return {
+    ...base,level,element,...waves,distance,
+    cooldown:dashCooldown*(1-0.065*(level-1)),radius:(0.55+0.12*level)*area,
+    damage:(element?.damage||0)*(1+0.32*(level-1))*might,trailDuration:1.2+level*0.32
   }
+}
 
-  // Modular Eteru Slash parameter & property upgrades
-  for(const def of Object.values(SLASH_UPGRADES)){
-    if(def.category==='param'){
-      if(def.statKey==='angleDeg'&&profile.angleDeg>=WEAPONS.slash.maxAngleDeg)continue
-      if(def.statKey==='rangeBonus'&&(s.rangeBonus||0)>=def.maxCap)continue
-      if(def.statKey==='extraStrikes'&&(s.extraStrikes||0)>=def.maxCap)continue
-    }else{
-      const rank=s.traits?.[def.id]?.rank||0
-      if(rank>=def.maxRank)continue
+export function ultimateProfile(run){
+  const def=ULTIMATES[run.ultimateId]
+  if(!def)return null
+  const level=clamp(run.ultimateLevel||1,1,MAX_ULTIMATE_LEVEL)
+  const radius=Math.min(14,(def.radius+(level-1)*0.82)*Math.sqrt(run.stats.area))
+  return {...def,level,radius,charge:def.charge*(1+0.09*(level-1)),damage:(95+35*level)*run.stats.might}
+}
+
+function weaponProfile(id,run){
+  const level=run.weapons[id]
+  const {area,amount,projSpeed,might,pierce,cooldownMult}=run.stats
+  const def=WEAPONS[id],rank=level-1,evolved=!!run.evolved[id]
+  const local=run.tuning?.[id]||{}
+  const initial=id===run.hero.startWeapon?run.hero.primaryShots:1
+  const base={
+    level,evolved,range:def.baseRange,cooldown:def.baseCooldown*cooldownMult*(1-rank*0.035)/(1+(local.haste||0)),
+    damage:def.baseDamage*(1+rank*0.23)*might,count:initial+amount+(local.count||0)
+  }
+  const growth=Math.sqrt(area)*(1+0.06*rank+(local.scale||0))*Math.pow(might,0.2)
+  switch(id){
+    case 'furrows':return {...base,count:Math.min(5,base.count+Math.floor(rank/3)),
+      radius:.54*growth,speed:(10.8+rank*.71)*projSpeed,relays:evolved?2:1,fork:2,
+      jump:(4.85+.22*rank)*Math.sqrt(area),range:def.baseRange*Math.sqrt(area)}
+    case 'amber':return {...base,count:Math.min(12,base.count+3+rank),
+      radius:.96*growth,speed:(10.2+rank*.36)*projSpeed,interval:.098/Math.sqrt(projSpeed),
+      slowMult:.55-.045*rank,duration:1.55+.11*rank}
+    case 'moon_crown':return {...base,count:Math.min(12,base.count+3+rank),
+      radius:2.73*growth,draw:19+rank*1.1,eclipse:1.33+rank*.055,ramp:.105+.011*rank,breaker:1.74,
+      interval:.12/Math.sqrt(projSpeed),windup:.46*Math.sqrt(cooldownMult/projSpeed),blast:evolved?2.23*growth:0}
+    case 'moonstep':return {...base,count:Math.min(7,base.count+1+Math.floor(rank/3)+(evolved?1:0)),
+      radius:.198*growth,speed:(15.5+.61*rank)*projSpeed,window:.62+.036*rank,
+      repeat:evolved?1.98:1.48+.034*rank,interval:.173/Math.sqrt(projSpeed)}
+    case 'beam':return {...base,count:Math.min(MAX_BEAMS,base.count+Math.floor(rank/4)),
+      radius:.27*growth*(evolved?1.32:1),duration:.64+rank*.052,
+      tick:.17/Math.sqrt(projSpeed),range:def.baseRange*Math.sqrt(area)}
+    case 'wave':return {...base,count:Math.min(MAX_CRESCENTS,base.count+Math.floor(rank/3)),
+      radius:1.75*growth,speed:(9.5+rank*.9)*projSpeed,arcRad:Math.min(3.1,1.47+.13*rank+(evolved?.38:0))}
+    case 'needles':return {...base,count:Math.min(14,base.count+3+rank+(evolved?3:0)),
+      targets:evolved?5:Math.min(3,rank),radius:0.14*growth,speed:(12+rank*0.68)*projSpeed,windup:0.46*cooldownMult}
+    case 'orb':return {...base,count:Math.min(8,base.count+Math.floor(rank/3)),
+      radius:0.29*growth,blast:2.05*growth*(evolved?1.18:1),speed:(10.8+rank*0.35)*projSpeed}
+    case 'bolt':return {...base,count:Math.min(12,base.count+Math.floor(level*0.75)+(evolved?2:0)),
+      radius:0.18*growth,pierce:pierce+(evolved?2:0),speed:(12+rank*0.5)*projSpeed}
+    case 'orbit':return {...base,count:Math.min(MAX_BLADES,base.count+Math.ceil(level/2)+(evolved?2:0)),
+      radius:0.69*growth,range:def.baseRange*area,speed:(2.6+level*0.23)*projSpeed}
+    case 'lightning':return {...base,jumps:evolved?4:1,count:base.count+Math.floor(rank/2),radius:2.35*growth,delay:0.35/projSpeed}
+    case 'meteor':return {...base,count:base.count+Math.floor(level/4),radius:(1.35+.142*rank)*growth*(evolved?1.12:1),delay:(.88-.026*rank)/projSpeed}
+    default:throw Error('Missing Survival weapon profile for '+id)
+  }
+}
+
+// Rebuild only on draft or chest changes, never during the frame loop.
+export function refreshProfiles(run){
+  run.stats=computeStats(run.hero.baseStats,run.passives,run.bonusStats)
+  const profiles={dash:dashProfile(run)}
+  const ultimate=ultimateProfile(run)
+  if(ultimate)profiles.ultimate=ultimate
+  for(const id of Object.keys(run.weapons)){
+    if(!run.weapons[id])continue
+    if(id==='slash')profiles.slash=computeSlashProfile(run)
+    else if(id==='shield_parry')profiles.shield_parry=computeShieldProfile(run)
+    else if(id==='aura')profiles.aura=computeScytheProfile(run)
+    else profiles[id]=weaponProfile(id,run)
+    const power=1+(run.tuning?.[id]?.power||0)
+    profiles[id].damage*=power
+    const p=profiles[id]
+    if(id==='bolt'){
+      p.volley=computeMagicArrowPlan(p.count)
+      p.angleDeg=p.volley.at(-1).fanOffset*360/Math.PI
     }
-    const tier=rollUpgradeTier(luck,minRarity,rng)
-    out.push(buildSlashChoice(def,runState,tier,profile))
-  }
-
-  // Other unlockable weapons (Parry Shield, Aether Blades, etc.)
-  for(const def of Object.values(WEAPONS)){
-    if(def.id==='slash')continue
-    const lv=runState.weapons?.[def.id]||0
-    if(lv>=def.maxLevel)continue
-    if(lv===0&&wCount>=MAX_WEAPON_SLOTS)continue
-    const isShieldUnlock=def.id==='shield_parry'&&lv===0
-    const tier=rollUpgradeTier(luck,isShieldUnlock?'rare':minRarity,rng)
-    const bonusMight=tier.rank>=2?Number((0.06*(tier.rank-1)).toFixed(2)):0
-    let subtitle=lv===0?def.description:`Lv. ${lv} → ${lv+1}${bonusMight>0?` · +${Math.round(bonusMight*100)}% Might bonus`:''}`
-    if(def.id==='shield_parry'){
-      if(lv===0)subtitle='Unlock RMB Shield · 30° front arc · absorbs 2 hits & pushes foes back'
-      else if(lv===1)subtitle='30° → 60° front arc · 2 → 3 hits · stronger knockback'
-      else if(lv===2)subtitle='60° → 180° half-dome · 3 → 4 hits · stronger knockback'
-      else if(lv===3)subtitle='180° → 360° full protection · 4 → 5 hits · max knockback'
-    }else if(def.id==='bolt'){
-      const nextCount=1+Math.floor((lv+1)*0.75)+(runState.stats?.amount||0)
-      subtitle=lv===0?`Unlock auto-aim Magic Arrow · ${nextCount} parabolic arrow${nextCount>1?'s':''}`
-        :`Lv. ${lv} → ${lv+1} · ${nextCount} parabolic fanned arrows · auto-aim`
-    }else if(def.id==='aura'){
-      const nextR=(WEAPONS.aura.baseRange*(runState.stats?.area||1)*(1+lv*0.10)).toFixed(1)
-      subtitle=lv===0?`Unlock Garlic Pulse · ${nextR}m charging wave ripples mist`
-        :`Lv. ${lv} → ${lv+1} · ${nextR}m soft radial pulse & knockback`
-    }
-    const isCoreUnlock=(def.id==='bolt'||def.id==='aura')&&lv===0
-    out.push({
-      optionType:'weapon',
-      id:def.id,
-      title:def.name,
-      subtitle,
-      icon:def.id,
-      accent:tier.color,
-      rarity:tier.id,
-      tier:tier.id,
-      tierMult:tier.mult,
-      bonusStats:bonusMight>0?{might:bonusMight}:null,
-      nextLevel:lv+1,
-      weight:isShieldUnlock?26:isCoreUnlock?24:(lv>0?20:15),
-      badge:lv===0?(isShieldUnlock?`${tier.label.toUpperCase()} · SHIELD`:`${tier.label.toUpperCase()} · NEW`):`${tier.label.toUpperCase()} · LV ${lv+1}`
-    })
-  }
-
-  for(const def of Object.values(PASSIVES)){
-    const lv=runState.passives?.[def.id]||0
-    if(lv>=def.maxLevel)continue
-    if(lv===0&&pCount>=MAX_PASSIVE_SLOTS)continue
-    const tier=rollUpgradeTier(luck,minRarity,rng)
-    const extraLevels=tier.rank>=4&&lv+2<=def.maxLevel?1:0
-    const bonusPct=tier.rank>=2?Number((0.05*(tier.rank-1)).toFixed(2)):0
-    const bonus=bonusPct>0?{luck:def.id==='lucky_clover'?bonusPct:0,might:def.id!=='lucky_clover'?bonusPct:0}:null
-    out.push({
-      optionType:'passive',
-      id:def.id,
-      title:def.name,
-      subtitle:`${def.summary}${extraLevels?' (+2 Lv!)':''}${bonusPct>0?` · +${Math.round(bonusPct*100)}% ${def.id==='lucky_clover'?'Luck':'Might'}`:''}`,
-      icon:def.icon,
-      accent:tier.color,
-      rarity:tier.id,
-      tier:tier.id,
-      tierMult:tier.mult,
-      extraLevels,
-      bonusStats:bonus,
-      nextLevel:lv+1+extraLevels,
-      weight:lv>0?20:15,
-      badge:lv===0?`${tier.label.toUpperCase()} · PASSIVE`:`${tier.label.toUpperCase()} · LV ${lv+1+extraLevels}`
-    })
-  }
-
-  return out
-}
-
-function pickWeighted(available,rng){
-  const total=available.reduce((s,c)=>s+(c.weight||10),0)
-  let pick=rng()*total
-  let idx=0
-  for(;idx<available.length-1;idx++){
-    pick-=available[idx].weight||10
-    if(pick<=0)break
-  }
-  return available.splice(idx,1)[0]
-}
-
-export function rollLevelUpChoices(runState,count=3,{minRarity='common',rng=Math.random,luck=0}={}){
-  const available=buildCandidates(runState,luck,minRarity,rng)
-  const chosen=[]
-
-  // Guarantee at least 1 Eteru Slash card on standard 3+ card drafts.
-  if(count>=3){
-    const slashPool=available.filter(c=>c.optionType==='slash_upgrade')
-    if(slashPool.length>0){
-      const picked=pickWeighted(slashPool,rng)
-      const rmIdx=available.indexOf(picked)
-      if(rmIdx>=0)available.splice(rmIdx,1)
-      chosen.push(picked)
-    }
-  }
-
-  while(chosen.length<count&&available.length>0){
-    chosen.push(pickWeighted(available,rng))
-  }
-
-  if(chosen.length===0){
-    chosen.push(
-      {optionType:'heal',id:'heal',title:'Vitality Elixir',subtitle:'Restores 50% Max HP',icon:'❤',accent:'#52f09c',rarity:'common',tier:'common',badge:'HEAL'},
-      {optionType:'coins',id:'coins',title:'Gold Purse',subtitle:'+25 persistent coins',icon:'🪙',accent:'#ffd15c',rarity:'uncommon',tier:'uncommon',amount:25,badge:'COINS'}
-    )
-  }
-  return chosen
-}
-
-export function rollBarrierBoost(runState,rng=Math.random,luck=0){
-  const hasShield=(runState.weapons?.shield_parry||0)>0
-  const pool=BARRIER_BOOST_POOL.filter(b=>!(b.id==='unlock_shield'&&hasShield))
-  const base=pool[Math.floor(rng()*pool.length)]||pool[0]
-  if(!base?.bonus||!luck)return base
-  const tier=rollUpgradeTier(luck,'common',rng)
-  const scaled={}
-  for(const [k,v] of Object.entries(base.bonus)){
-    scaled[k]=k==='dashCharges'||k==='maxHp'?Math.round(v*Math.max(1,Math.floor(tier.mult))):Number((v*tier.mult).toFixed(2))
-  }
-  return {...base,tier:tier.id,label:`${tier.label}: ${base.label}`,accent:tier.color,bonus:scaled}
-}
-
-export function rollEliteChestRewards(runState,stats,{rng=Math.random}={}){
-  const luck=stats?.luck??0
-  const r=rng()
-  const jackpot5=clamp(0.08+luck*0.18,0.08,0.45)
-  const jackpot3=clamp(0.32+luck*0.26,0.32,0.75)
-  const rollCount=r<jackpot5?5:r<jackpot5+jackpot3?3:1
-
-  const rewards=[]
-  const simState={
-    weapons:{...(runState.weapons||{})},
-    passives:{...(runState.passives||{})},
-    evolved:{...(runState.evolved||{})},
-    slash:{
-      ...(runState.slash||emptySlashState()),
-      traits:{...(runState.slash?.traits||{})}
-    },
-    bonusStats:{...(runState.bonusStats||emptyBonusStats())},
-    stats:runState.stats||stats
-  }
-  for(let i=0;i<rollCount;i++){
-    const pick=rollLevelUpChoices(simState,1,{minRarity:i===0?'uncommon':'common',rng,luck})[0]
-    if(!pick)break
-    rewards.push(pick)
-    applyUpgradeChoice(simState,pick)
-  }
-  const bonusCoins=Math.round((12+rollCount*8)*(stats?.greed??1))
-  return {rollCount,bonusCoins,rewards}
-}
-
-export function applyUpgradeChoice(runState,choice){
-  if(!choice)return runState
-  if(choice.bonusStats){
-    runState.bonusStats??=emptyBonusStats()
-    for(const [k,v] of Object.entries(choice.bonusStats)){
-      if(k in runState.bonusStats&&Number.isFinite(v))runState.bonusStats[k]+=v
-    }
-  }
-  if(choice.optionType==='evolution'){
-    runState.evolved[choice.id]=true
-    return runState
-  }
-  if(choice.optionType==='slash_upgrade'){
-    runState.slash??=emptySlashState()
-    runState.slash.traits??={}
-    if(choice.delta){
-      for(const [k,v] of Object.entries(choice.delta)){
-        runState.slash[k]=(runState.slash[k]||0)+v
+    if(id==='slash')p.cooldown/=1+(run.tuning?.[id]?.haste||0)
+    const primary=id===run.hero.startWeapon
+    if(primary){
+      if(id==='shield_parry'){
+        p.range=p.radius+1.34*Math.sqrt(run.stats.area)
+        p.cycle=Math.max(.62,1.79*run.stats.cooldownMult)
+      }else if(id==='orbit')p.cycle=Math.max(.62,Math.PI*2/p.speed)
+      else p.cooldown/=run.hero.tempo||1
+      if(id==='needles')p.targets=Math.min(5,p.targets+1)
+      if(id==='lightning')p.jumps+=2
+      if(id==='beam')p.pull=3.5
+      if(id==='wave')p.returning=.49
+      if(id==='meteor')p.ignite=true
+      if(id==='furrows')p.chill=.46
+      if(id==='moon_crown'){
+        const reach=Math.sqrt(run.stats.area)
+        p.shatter=2.65*reach
+        p.orders=Math.min(5,2+Math.floor((p.count-4)/2)+(p.evolved?1:0))
+        p.rush=13.7*Math.sqrt(run.stats.projSpeed)
+        p.relay=5.52*reach
+        p.sweep=.47*reach
+        p.ram=p.damage*(1.59+.057*(p.count-4))
+        p.fragment=p.damage*.82
+        p.speed=14.75*run.stats.projSpeed
       }
-      runState.slash.angleDeg=clamp(runState.slash.angleDeg,0,WEAPONS.slash.maxAngleDeg-WEAPONS.slash.baseAngleDeg)
-      runState.slash.rangeBonus=clamp(runState.slash.rangeBonus,0,WEAPONS.slash.maxRange-WEAPONS.slash.baseRange)
-      runState.slash.extraStrikes=clamp(runState.slash.extraStrikes,0,5)
-    }
-    if(choice.traitId){
-      const cur=runState.slash.traits[choice.traitId]||{rank:0,power:0}
-      runState.slash.traits[choice.traitId]={
-        rank:Math.min(SLASH_UPGRADES[choice.traitId]?.maxRank||3,cur.rank+1),
-        power:Number((cur.power+(choice.powerGain||0.5)).toFixed(2))
+      if(id==='moonstep'){
+        const factor=p.radius/.198
+        p.refund=.55
+        p.traps=1+Math.floor(p.level/2)+(p.evolved?1:0)
+        p.linger=6.9+.27*(p.level-1)
+        p.trip=1.03*Math.sqrt(factor)
+        p.blast=2.43*factor
+        p.trapDamage=p.damage*(p.evolved?1.49:1.13)
       }
     }
-    const prevLv=runState.weapons.slash||1
-    runState.weapons.slash=Math.min(WEAPONS.slash.maxLevel,prevLv+1)
-    return runState
+    if(id==='beam')p.cooldown=Math.max(p.duration+.12,p.cooldown)
+    if(primary)basicTiming(id,p)
+    p.incantation=run.hero.startWeapon===id||id==='shield_parry'||id==='orbit'?0:Math.min(.38,p.cooldown*.6)
   }
-  if(choice.optionType==='weapon'){
-    const prev=runState.weapons[choice.id]||0
-    const next=Math.min(WEAPONS[choice.id].maxLevel,prev+1)
-    runState.weapons[choice.id]=next
-    return runState
-  }
-  if(choice.optionType==='passive'){
-    const prev=runState.passives[choice.id]||0
-    const gain=1+(choice.extraLevels||0)
-    const next=Math.min(PASSIVES[choice.id].maxLevel,prev+gain)
-    runState.passives[choice.id]=next
-    return runState
-  }
-  if(choice.optionType==='coins'){
-    runState.runCoins=(runState.runCoins||0)+(choice.amount||25)
-    return runState
-  }
-  return runState
+  run.profiles=profiles
+  return run
 }

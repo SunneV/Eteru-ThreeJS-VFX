@@ -31,7 +31,16 @@ The WebP data in `src/ui/impactFrames.js`, `src/ui/frames.js`, `src/ui/featured.
 `src/engine/flat/plates.js` was rendered from the procedural
 effects, terrain and portal shaders in the project.
 
-Impact and flight noises are synthesized from filtered noise by the project code. No recorded audio or third-party soundtrack is embedded.
+The VFX and Combat workspaces synthesize impact and flight noises from filtered noise.
+Survival also uses 47 Ogg Vorbis effects from Atelier Eteru. Its
+[local source manifest](assets/audio/survival/source.json) lists the original asset IDs,
+SHA-256 digests and the source of the offline layers (Stable Audio 3 Small SFX and Medium,
+Stability Community License). The game loads the mixed effects after an audio gesture.
+Keep the manifest with the sound bank. No model is bundled.
+
+The project owner supplied “Windswept Dorian”, “Stormy Polonaise” and “Portal of Doom” as local
+MP3 tracks for the Survival title, Graveyard and Count encounter. See [the music credits](assets/audio/music/README.md).
+The software license does not grant separate rights to these recordings.
 
 ## What each export contains
 

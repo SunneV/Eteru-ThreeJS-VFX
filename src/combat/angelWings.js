@@ -70,6 +70,12 @@ function plumage(colors){
         c+=uGold*(.17+.24*vInfo.b)*trim+vec3(1.,.84,.53)*groove*.35;
         float pulse=exp(-19.*abs(y+.84*vInfo.r-fract(uT*.85)*2.1));
         c+=mix(uGold,uIvory,.65)*(uFlash*(.14+.68*base)+pulse*.27);
+        #ifdef BURNING_VANES
+          float flicker=.41+.25*sin(27.*y-uT*12.+vInfo.b*30.)+.18*sin(67.*y+vInfo.r*12.-uT*3.);
+          vec3 coal=mix(vec3(.027,.001,.005),uGold*.21,base*light);
+          c=coal+vec3(1.,.129,.006)*(groove+.32*trim+.46*barb*base*base)*(.56+.72*flicker);
+          c+=mix(uGold,uIvory,base)*(.43+1.24*flicker)*(pow(y,4.)+trim*.68+pulse*.41+uFlash*.42);
+        #endif
         gl_FragColor=vec4(c,1.);
       }`
   })

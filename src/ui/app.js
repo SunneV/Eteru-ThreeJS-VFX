@@ -55,6 +55,7 @@ const keepPopover=new Set(['speed','quality','phases','frameBack','frameNext','d
 const query=new URLSearchParams(typeof location==='undefined'?'':location.search)
 query.delete('src')
 query.delete('utm_source')
+const directSurvival=query.has('survival')&&!globalThis.location?.hash
 const reviewing=query.get('review')==='legends'
 const requestedId=Number(query.get('fx'))||(reviewing?firstStudyId:0)
 const session=createEditorSession(query,requestedId,reviewing)
@@ -292,6 +293,8 @@ function startApp(){
     survivalEntry.watch()
     actorPreview.initialize(session.stage,session.state)
     if(manualControlEnabled)unbindPractice=bindPractice(canvas,()=>session.combat?.player??session.practice)
+    const gameStart=directSurvival&&survivalEntry.ready
+    if(gameStart)rail.suspend(true)
     renderHud();renderPanel()
     if(cookingVfx)session.stage.setCookingOverlay?.(cookingVfx)
     session.stage.setDebugOverlay?.(combinedDebugOverlay)
@@ -304,11 +307,11 @@ function startApp(){
     })
     const sceneStart=startsInScene(query)
     if(requestedId&&!sceneStart&&!query.has('seed'))syncVariation(session.state)
-    if(!sceneStart)session.stage.draw(clock.time,0,true)
+    if(!sceneStart&&!gameStart)session.stage.draw(clock.time,0,true)
     $('#loader').hidden=true
     animation.start()
     catalog.loadStills()
-    if(!sceneStart)cancelPrefetch=schedulePrefetch(session.state.id)
+    if(!sceneStart&&!gameStart)cancelPrefetch=schedulePrefetch(session.state.id)
     if(document.prerendering)appEvents.on(document,'prerenderingchange',visits.record,{once:true})
     else visits.record()
     openStartupRoute()
@@ -349,6 +352,7 @@ function disposeApp(event){
 appEvents.on(window,'pagehide',disposeApp)
 
 const bootKinds=[session.state.kind,...(session.state.mods||[]),'classic']
-const boot=prepareEditor(query,bootKinds,combatEntry.warm)
+const initial=prepareEditor(query,bootKinds,combatEntry.warm)
+const boot=directSurvival?Promise.all([initial,survivalEntry.warm()]):initial
 if(boot)boot.then(startApp,fail)
 else startApp()

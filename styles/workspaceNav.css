@@ -105,6 +105,30 @@ body:not(.sceneView) #panels #editor{margin-top:38px;max-height:calc(100% - 38px
   #hud .wsLibrary>button{flex:1}
 }
 
+/* Follow the dock itself. A side panel can be narrow even on desktop. */
+:is(#hud,#combatStudio) .wsDock{container:workspace / inline-size}
+.wsDock .wsTabs button>.etch{display:none}
+@container workspace (width < 363px) or (width > 445px){
+  :is(#hud,#combatStudio) .wsDock .wsTabs button{padding-inline:3px}
+  :is(#hud,#combatStudio) .wsDock .wsTabs .wsHome{padding:2px}
+  :is(#hud,#combatStudio) .wsDock .wsLogo{aspect-ratio:1}
+  :is(#hud,#combatStudio) .wsDock .wsLogo svg{display:none}
+}
+@container workspace (width < 296px){
+  :is(#hud,#combatStudio) .wsDock .wsTabs button{font-size:11px;padding-inline:2px}
+  :is(#hud,#combatStudio) .wsDock .wsLibrary>button{padding-inline:3px}
+}
+@container workspace (width < 260px){
+  :is(#hud,#combatStudio) .wsDock .wsTabs button>.etch{display:block;width:21px;height:21px;stroke-width:3}
+  :is(#hud,#combatStudio) .wsDock .wsTabs [data-act^="switch:"] span{display:none}
+  #hud .wsDock .wsLibrary>button svg{display:block}
+  #hud .wsDock .wsLibrary>button span{display:none}
+}
+@container workspace (width > 445px){
+  #combatStudio .wsDock .wsLibrary>button{padding-inline:2px;gap:2px}
+  #combatStudio .wsDock .wsLibrary>button svg{display:none}
+}
+
 /* Scene gallery reuses the attack library's grid and scroll model. */
 #dialog.scenes{
   width:min(1130px,96vw);height:min(790px,90dvh);padding:0;overflow:hidden;--ac-gap:16px;

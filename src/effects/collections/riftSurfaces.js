@@ -37,7 +37,7 @@ const starField=(lod) => `vec2 st=vec2(x,p.y*.68)*.59;
         iris+=accent*.32*pow(max(0.,drift),7.)*cloud;
         iris+=shine*.16*exp(-49.*abs(r-.16+.04*whirl));`
 
-export function aperture(mesh,r,lod){
+export function aperture(mesh,r,lod,projected=false){
   mesh(new T.PlaneGeometry(7.7,6.34,[36,27,19,12][lod],[58,41,27,16][lod]),`
     varying vec2 coord;varying vec3 dir;
     void main(){
@@ -45,13 +45,13 @@ export function aperture(mesh,r,lod){
       float h=p.y*.36;
       float aperture=border(h);
       float voidDepth=smoothstep(.03,1.1,aperture-abs(p.x-axis(h)));
-      p.z=.31*sin(p.y*1.6+t*.36)*wake-.09*p.x*p.x-.68*voidDepth*wake;
+      ${projected?'p.z=0.;':'p.z=.31*sin(p.y*1.6+t*.36)*wake-.09*p.x*p.x-.68*voidDepth*wake;'}
       coord=p.xy;
       dir=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-p;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,`
     varying vec2 coord;varying vec3 dir;
-    ${realmShader(r.lod)}
+    ${projected?'uniform sampler2D beyond; uniform vec2 pixels; uniform float realmCode;':realmShader(r.lod)}
     float field(vec2 p){
       float a=0.;float gain=.49;
       mat2 turn=rot(.68);
@@ -80,7 +80,7 @@ export function aperture(mesh,r,lod){
       vec3 iris=vec3(0.);
       if(d<.05){
         if(realmCode>.5){
-          ${realmView}
+          ${projected?'iris=texture2D(beyond,gl_FragCoord.xy/pixels).rgb;':realmView}
         }else{
           ${starField(lod)}
         }
@@ -90,7 +90,7 @@ export function aperture(mesh,r,lod){
       vec2 parallax=clamp(dir.xy/max(.53,abs(dir.z)),vec2(-1.7),vec2(1.7));
       float sideDepth=smoothstep(.05,.81,abs(h))+abs(n)*.42;
       float lip=abs(x-.24*parallax.x)-edge*.87+.065*sideDepth;
-      float recess=smoothstep(-.19,.07,lip)*smoothstep(.0,.11,-d);
+      float recess=smoothstep(-.19,.07,lip)*smoothstep(.0,.11,-d)${projected?'*smoothstep(-.18,0.,d)':''};
       iris=mix(iris,base*.087+.51*accent*pow(.24+abs(n),2.),.81*recess);
       iris+=shine*(.17+.77*abs(n))*exp(-abs(lip+.073)*57.)*recess;
       float intensity=clamp(.65+n*1.25,0.,1.4);
@@ -109,7 +109,7 @@ export function aperture(mesh,r,lod){
         }
       #endif
       vec3 c=iris+accent*intensity*flare*4.4+shine*(edgeLight*4.1+wires*1.8);
-      float glint=exp(-abs(p.y-.38*sin(seed+phase*6.)-.07)*42.)*exp(-abs(p.x)*1.25);
+      float glint=${projected?'exp(-22.*abs(d+.08))*(.34+.31*sin(9.*h+5.*t+5.*n))':'exp(-abs(p.y-.38*sin(seed+phase*6.)-.07)*42.)*exp(-abs(p.x)*1.25)'};
       c+=burst*shine*glint*3.6;
       c+=accent*.27*exp(-abs(d)*3.9)*intensity;
       float alpha=max(1.-smoothstep(-aa,.052+aa,d),min(1.,.56*exp(-4.*abs(d))+wires))+burst*glint;

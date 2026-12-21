@@ -1,795 +1,453 @@
-// Lazy-loaded Eteru Survival workspace shell:
-// One-click Hero Select -> Survival Menu (0 coins + Stage) -> One-click Stage Select (Graveyard) -> Live 3D Run.
 import {listeners} from '../engine/listeners.js'
-import {escapeHtml as esc} from '../ui/dom.js'
 import {workspaceNav} from '../ui/workspaceNav.js'
-import {CHEST_TYPES,HEROES,MAX_PASSIVE_SLOTS,MAX_WEAPON_SLOTS,PASSIVES,SLASH_UPGRADES,STAGES,WEAPONS,getHero,getStage} from './data.js'
-import {STAT_META} from './stats.js'
-import {renderIcon} from './icons.js'
-import {addSurvivalCoins,loadSurvivalSave,recordRunStats,saveSurvivalSave} from './storage.js'
+import {createSurvivalAudio} from './audio.js'
 import {createSurvivalEngine} from './engine.js'
+import {createBook} from './book.js'
+import {createHud} from './hud.js'
+import {buyChest,reroll} from './progression.js'
+import {loadSurvivalSave,purchase,resetSurvivalSave,saveSurvivalSave,settleRun,toggleRelic} from './storage.js'
+import {SPELLS} from './spellbook.js'
+import * as screens from './screens.js'
 
-const fmtTime=sec=>{
-  const s=Math.max(0,Math.floor(sec||0))
-  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
-}
+const quality=['auto','high','medium','low']
 
-export function startSurvival({stageEl,toast,onClose}){
-  let disposed=false
-  let screen='heroSelect' // 'heroSelect' | 'menu' | 'stageSelect' | 'playing'
-  let save=loadSurvivalSave()
-  let selectedHeroId=save.selectedHero||'knight'
-  let selectedStageId=save.selectedStage||'graveyard'
-  let statsOpen=false
-  let activeModal=null
-  let bannerTimer=0
-  let lastNow=0
-  let hudTick=0
-  let engine=null
-
-  const events=listeners()
+export function startSurvival({stageEl,onClose,fullscreen}){
+  const events=listeners(),audio=createSurvivalAudio()
   const root=document.createElement('section')
   root.id='survivalStudio'
   root.setAttribute('aria-label','Eteru Survival')
   root.innerHTML=`
-    <canvas class="svCanvas" aria-label="Eteru Survival 3D arena"></canvas>
+    <canvas class="svStill" hidden aria-hidden="true"></canvas>
+    <canvas class="svCanvas" aria-label="Graveyard arena"></canvas>
     <div class="svTopNav">${workspaceNav('survival')}</div>
+    <div class="svHud" hidden></div>
     <div class="svScreen"></div>
-    <div class="svHud" hidden>
-      <div class="svHudTop">
-        <div class="svLoadout">
-          <div class="svSlotRow" data-sv="weapons"></div>
-          <div class="svSlotRow svPassiveRow" data-sv="passives"></div>
-          <button type="button" class="svChipBtn" data-sv-act="toggleStats" aria-pressed="false">Stats [Tab]</button>
-          <div class="svMarkerToggles" role="group" aria-label="Ground marker toggles">
-            <button type="button" class="svMarkerBtn isDanger isOn" data-sv-marker="danger" aria-pressed="true" title="Toggle Red Enemy Markers [1]"><i></i>1 Danger</button>
-            <button type="button" class="svMarkerBtn isHeal isOn" data-sv-marker="heal" aria-pressed="true" title="Toggle Green Heal Markers [2]"><i></i>2 Heal</button>
-            <button type="button" class="svMarkerBtn isPlayer isOn" data-sv-marker="player" aria-pressed="true" title="Toggle Player Ground Indicators [3]"><i></i>3 Player</button>
-          </div>
-        </div>
-        <div class="svCenterTop">
-          <div class="svWavePill">
-            <strong data-sv="stageName">Graveyard</strong>
-            <span data-sv="wave">Wave 1</span>
-            <time data-sv="timer">00:00</time>
-          </div>
-          <div class="svBossBar" data-sv="bossWrap" hidden>
-            <div class="svBossLabel"><span data-sv="bossName"></span><span data-sv="bossHpText"></span></div>
-            <div class="svBarTrack"><i data-sv="bossFill"></i></div>
-          </div>
-          <div class="svBanner" data-sv="banner" hidden></div>
-        </div>
-        <div class="svRightTop">
-          <div class="svCounter"><span class="svIconTint">${renderIcon('kills','svSvgMini')}</span><b data-sv="kills">0</b></div>
-          <div class="svCounter svCoinCounter"><span class="svIconTint">${renderIcon('coins','svSvgMini')}</span><b data-sv="coins">0</b></div>
-          <div class="svPerf" data-sv="perf">60 FPS · 0 DC · 19m</div>
-          <button type="button" class="svIconBtn" data-sv-act="pause" title="Pause (Esc)">⏸</button>
-          <button type="button" class="svIconBtn" data-sv-act="exitMenu" title="Return to Menu">Menu</button>
-        </div>
-      </div>
-
-      <aside class="svStatsDrawer" data-sv="statsDrawer" hidden>
-        <header>
-          <strong>Character Stats</strong>
-          <button type="button" class="svIconBtn" data-sv-act="toggleStats">✕</button>
-        </header>
-        <div class="svStatsBody" data-sv="statsBody"></div>
-      </aside>
-
-      <div class="svIndicators" data-sv="indicators"></div>
-      <div class="svWorldLabels" data-sv="worldLabels"></div>
-      <div class="svFloaters" data-sv="floaters"></div>
-
-      <div class="svBottomStack">
-        <div class="svVitalWrap">
-          <div class="svHpBar">
-            <i data-sv="hpFill"></i>
-            <span data-sv="hpText">10 / 10</span>
-          </div>
-          <div class="svXpRow">
-            <span class="svLvBadge" data-sv="level">LV 1</span>
-            <div class="svXpBar"><i data-sv="xpFill"></i></div>
-          </div>
-        </div>
-        <div class="svSkills">
-          <div class="svSkill svSkillAuto">
-            <small>AUTO</small>
-            <b>${renderIcon('slash','svSvgSkill')} Eteru Slash</b>
-            <span data-sv="slashLv">60° · 3.6m · ×1</span>
-          </div>
-          <div class="svSkill" data-sv="dashSlot">
-            <small>LMB</small>
-            <b>${renderIcon('dash','svSvgSkill')} Dash</b>
-            <span class="svDots" data-sv="dashDots">●</span>
-          </div>
-          <div class="svSkill isLocked" data-sv="parrySlot">
-            <small>RMB</small>
-            <b>${renderIcon('shield_parry','svSvgSkill')} Shield</b>
-            <span data-sv="parryState">Locked</span>
-          </div>
-          <div class="svSkill isLocked" data-sv="ultimaSlot">
-            <small>SPACE</small>
-            <b>${renderIcon('ultima','svSvgSkill')} Ultima</b>
-            <span data-sv="ultimaState">Find Seal</span>
-          </div>
-        </div>
-        <div class="svKeyHint">WASD move · Cursor aims · LMB dash · RMB shield · Space ultima · 1/2/3 markers · Tab stats</div>
-      </div>
+    <div class="svJourney" hidden>
+      <span class="svThreshold"><small></small><strong></strong></span>
+      <button data-do="skip" aria-label="Skip entrance">Skip <kbd>Esc</kbd></button>
     </div>
-    <div class="svModalHost" hidden></div>
-  `
+    <span class="svFps" aria-hidden="true"></span>
+    <div class="svNotice" role="status" hidden></div>`
   stageEl.append(root)
   document.body.classList.add('survivalActive')
+  const get=cls=>root.querySelector('.sv'+cls)
+  const screen=get('Screen'),nav=get('TopNav'),bar=get('Hud'),notice=get('Notice')
+  const canvas=get('Canvas'),still=get('Still'),counter=get('Fps')
+  const journey=get('Journey'),threshold=get('Threshold')
+  let shownFps=-1
+  const engine=createSurvivalEngine({canvas,audio,notify})
+  const hud=createHud(bar,engine.project,engine.markers)
+  const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
+  events.on(document,'fullscreenchange',refreshFullscreen)
+  refreshFullscreen()
+  let section='heroes',demoItem=null
+  let save=loadSurvivalSave(),selected=save.selectedHero
+  let run,model,page='home',last,timeout,index=0,budget=0,banked=true,disposed=false
 
-  const canvas=root.querySelector('.svCanvas')
-  const topNav=root.querySelector('.svTopNav')
-  const screenEl=root.querySelector('.svScreen')
-  const hudEl=root.querySelector('.svHud')
-  const modalHost=root.querySelector('.svModalHost')
-  const el=name=>root.querySelector('[data-sv="'+name+'"]')
-
-  function showBanner(msg){
-    bannerTimer=3.4
-    const node=el('banner')
-    if(node){
-      node.textContent=msg
-      node.hidden=false
+  function notify(message){
+    clearTimeout(timeout)
+    notice.hidden=false
+    notice.textContent=message
+    timeout=setTimeout(()=>{notice.hidden=true},1900)
+  }
+  // Freeze the arena behind the dialog and move our single WebGL canvas
+  // into its preview window. No extra WebGL context or hidden simulation.
+  function freeze(){
+    still.width=canvas.width
+    still.height=canvas.height
+    still.getContext('2d',{alpha:false}).drawImage(canvas,0,0)
+    still.hidden=false
+    hud.update(run)
+    hud.overlay(run)
+  }
+  function thaw(){
+    root.insertBefore(canvas,nav)
+    engine.resize()
+    still.hidden=true
+    still.width=still.height=1
+  }
+  function show(next,html=''){
+    bar.classList.toggle('svArrivalHud',page==='passage'&&next==='playing')
+    if(page==='passage'){
+      journey.hidden=true
+      screen.inert=nav.inert=false
+      screen.style.opacity=nav.style.opacity=''
+      root.classList.remove('departing')
+    }
+    const inset=next==='draft'||next==='bestiary'
+    if((page==='draft'||page==='bestiary')&&page!==next)thaw()
+    if(page==='playing'&&next!=='playing')notice.hidden=true
+    const scroll=page===next?screen.scrollTop:0
+    page=next
+    audio.setScene?.(({home:'portrait',shop:'portrait',playing:'play',watch:'preview',results:'results'})[next]||'paused')
+    root.dataset.screen=next
+    screen.hidden=next==='playing'
+    bar.hidden=next!=='playing'&&next!=='draft'
+    bar.inert=next!=='playing'
+    nav.hidden=next!=='home'
+    if(inset&&canvas.parentElement!==root)root.insertBefore(canvas,nav)
+    screen.innerHTML=html
+    if(inset){
+      get('Window').append(canvas)
+      engine.resize()
+    }
+    screen.scrollTop=scroll
+    last=0
+    if(next==='playing'){
+      engine.setPaused(false)
+      hud.update(run)
     }
   }
-
-  function persistRunCoins(summary){
-    const earned=Math.max(0,Math.floor(summary?.runCoins||0))
-    if(earned>0)save=addSurvivalCoins(earned)
-    save=recordRunStats({time:summary?.time||0,kills:summary?.kills||0,level:summary?.level||1})
+  function write(values){
+    save=saveSurvivalSave({...save,...values})
     return save
   }
-
-  function ensureEngine(){
-    if(engine)return engine
-    engine=createSurvivalEngine({
-      canvas,
-      onEvent:showBanner,
-      onModal(payload){
-        activeModal=payload
-        renderModal()
-      },
-      onGameOver(summary){
-        const updated=persistRunCoins(summary)
-        activeModal={
-          modalType:'gameover',
-          title:summary.bossDefeated?'Glorious Victory!':'Fallen in the Graveyard',
-          summary,
-          bankCoins:updated.coins
-        }
-        renderModal()
-      }
-    })
-    return engine
+  function bank(){
+    if(!run||banked||run.entry)return
+    banked=true
+    save=settleRun(run)
   }
-
-  function renderHeroSelect(){
-    const cards=HEROES.map(h=>{
-      const active=h.unlocked&&h.id===selectedHeroId
-      const statsPreview=h.baseStats?`
-        <div class="svMiniStats">
-          <span>HP <b>${h.baseStats.maxHp}</b></span>
-          <span>Speed <b>${h.baseStats.moveSpeed.toFixed(1)}</b></span>
-          <span>Attack <b>${Math.round(h.baseStats.attackSpeed*100)}%</b></span>
-          <span>Luck <b>${Math.round(h.baseStats.luck*100)}%</b></span>
-          <span>Dash <b>${'●'.repeat(h.baseStats.dashCharges)}</b></span>
-        </div>`:''
-      const tags=h.tags?`<div class="svTagRow">${h.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''
-      const cta=h.unlocked?'<span class="svCardCta">Click to Select →</span>':''
-      return `
-        <article class="svCard ${active?'isSelected':''} ${h.unlocked?'':'isLocked'}" data-sv-hero="${esc(h.id)}">
-          <div class="svCardMedia">
-            <img src="${esc(h.portrait)}" alt="${esc(h.name)}">
-            ${h.unlocked?'<span class="svBadge">Unlocked</span>':'<span class="svBadge isSoon">Coming Soon</span>'}
-          </div>
-          <div class="svCardBody">
-            <h3>${esc(h.name)}</h3>
-            <small>${esc(h.title)} · ${esc(h.weaponName)}</small>
-            <p>${esc(h.summary)}</p>
-            ${tags}
-            ${statsPreview}
-            ${cta}
-          </div>
-        </article>`
-    }).join('')
-
-    screenEl.innerHTML=`
-      <div class="svPanel">
-        <div class="svHeader">
-          <span class="svKicker">Step 1 / 3 · Eteru Survival</span>
-          <h1>Select Character</h1>
-          <p>Click a character tile to enter the Survival Menu. Knight starts with auto-Slash and basic Dash only (no starting shield).</p>
-        </div>
-        <div class="svHeroGrid">${cards}</div>
-        <div class="svActions">
-          <button type="button" class="svBtn svBtnGhost" data-sv-act="backStudio">← Back to Studio</button>
-        </div>
-      </div>`
+  function home(){
+    bank()
+    run=null
+    model=engine.showPortrait(selected,save)
+    show('home',screens.lobby(save,model))
   }
-
-  function renderMenu(){
-    save=loadSurvivalSave()
-    const hero=getHero(selectedHeroId)
-    screenEl.innerHTML=`
-      <div class="svPanel svMenuPanel">
-        <div class="svMenuTop">
-          <div class="svHeroChip">
-            <img src="${esc(hero.portrait)}" alt="${esc(hero.name)}">
-            <div>
-              <small>Selected Character</small>
-              <strong>${esc(hero.name)} · ${esc(hero.weaponName)}</strong>
-            </div>
-            <button type="button" class="svChipBtn" data-sv-act="goHeroSelect">Change</button>
-          </div>
-          <div class="svWallet">
-            <span>🪙</span>
-            <div>
-              <small>Persistent Coins</small>
-              <strong data-sv="walletCoins">${save.coins} ${save.coins===1?'coin':'coins'}</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="svHeader">
-          <span class="svKicker">Step 2 / 3 · Survival Menu</span>
-          <h1>Eteru Survival</h1>
-          <p>Every run drops 2 pickup categories: <b>persistent coins</b> (kept in this wallet) and <b>current-run drops</b> (XP gems, healing flasks, magnets, Ultima Seal).</p>
-        </div>
-
-        <div class="svMenuGrid">
-          <button type="button" class="svMenuCard isActive" data-sv-act="openStages">
-            <img src="./assets/stills/survival/stage-graveyard.png" alt="Graveyard">
-            <div class="svMenuCardBody">
-              <span class="svBadge">Available Stage</span>
-              <h2>Stage · Graveyard</h2>
-              <p>Enter the Dusk Soul Meadow. Wave 1 opens with the weakest enemies (Mist Bat and Ash Zombie).</p>
-              <span class="svMenuCta">Select Stage →</span>
-            </div>
-          </button>
-          <div class="svMenuCard isLockedCard">
-            <div class="svLockGlyph">⚒</div>
-            <div class="svMenuCardBody">
-              <span class="svBadge isSoon">Coming Soon</span>
-              <h3>Upgrade Forge</h3>
-              <p>Permanent stat upgrades unlocked with earned coins.</p>
-            </div>
-          </div>
-          <div class="svMenuCard isLockedCard">
-            <div class="svLockGlyph">📖</div>
-            <div class="svMenuCardBody">
-              <span class="svBadge isSoon">Coming Soon</span>
-              <h3>Bestiary</h3>
-              <p>Catalog of enemies, elites, bosses and weapons.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="svBestRow">
-          <span>Best Time: <b>${fmtTime(save.bestTime)}</b></span>
-          <span>Best Kills: <b>${save.bestKills}</b></span>
-          <span>Highest Level: <b>LV ${save.bestLevel}</b></span>
-          <span>Runs Played: <b>${save.runsPlayed}</b></span>
-        </div>
-      </div>`
+  function start(practice=false,seed,entry=page==='home'||page==='shop'){
+    notice.hidden=true
+    if(!practice&&!save.owned.includes(selected))return
+    bank()
+    if(entry&&model?.hero.id!==selected)model=engine.showPortrait(selected,save)
+    run=engine.startRun(selected,save,seed,entry)
+    run.practice=practice
+    banked=practice
+    if(!run.entry){show('playing');return}
+    const {stage}=run.entry
+    page='passage'
+    screen.inert=nav.inert=true
+    root.classList.add('departing')
+    journey.hidden=false
+    threshold.firstElementChild.textContent='Chapter '+stage.chapter
+    threshold.lastElementChild.textContent=stage.name
+    threshold.style.opacity='0'
+    last=0
   }
-
-  function renderStageSelect(){
-    const cards=STAGES.map(s=>{
-      const active=s.unlocked&&s.id===selectedStageId
-      const cta=s.unlocked?'<span class="svCardCta">Click to Play →</span>':''
-      return `
-        <article class="svStageCard ${active?'isSelected':''} ${s.unlocked?'':'isLocked'}" data-sv-stage="${esc(s.id)}">
-          <div class="svStageMedia">
-            <img src="${esc(s.image)}" alt="${esc(s.name)}">
-            ${s.unlocked?'<span class="svBadge">Stage 1</span>':'<span class="svBadge isSoon">Coming Soon</span>'}
-          </div>
-          <div class="svCardBody">
-            <h3>${esc(s.name)}</h3>
-            <small>${esc(s.subtitle)}</small>
-            <p>${esc(s.summary)}</p>
-            ${s.unlocked?`
-              <div class="svTagRow">
-                <span>Wave 1: ${esc(s.wave1Preview.join(' · '))}</span>
-                <span>Boss: ${esc(s.bossName)}</span>
-              </div>
-              <div class="svChestLegend">
-                <span>🛡 ${esc(CHEST_TYPES.barrier.name)}</span>
-                <span>🪙 ${esc(CHEST_TYPES.gold.name)}</span>
-                <span>👑 ${esc(CHEST_TYPES.elite.name)}</span>
-              </div>`:''}
-            ${cta}
-          </div>
-        </article>`
-    }).join('')
-
-    screenEl.innerHTML=`
-      <div class="svPanel">
-        <div class="svHeader">
-          <span class="svKicker">Step 3 / 3 · Stage Select</span>
-          <h1>Select Stage</h1>
-          <p>Click <b>Graveyard</b> to jump straight into the clean Combat Studio grid &amp; reactive fluid mist arena.</p>
-        </div>
-        <div class="svStageGrid">${cards}</div>
-        <div class="svActions">
-          <button type="button" class="svBtn svBtnGhost" data-sv-act="backMenu">← Back to Menu</button>
-        </div>
-      </div>`
-  }
-
-  function showScreen(next){
-    screen=next
-    activeModal=null
-    statsOpen=false
-    renderModal()
-    const inGame=next==='playing'
-    topNav.hidden=inGame
-    screenEl.hidden=inGame
-    hudEl.hidden=!inGame
-    if(next==='heroSelect'){clearOverlayPools();renderHeroSelect()}
-    else if(next==='menu'){clearOverlayPools();renderMenu()}
-    else if(next==='stageSelect'){clearOverlayPools();renderStageSelect()}
-    else if(inGame){
-      clearOverlayPools()
-      const eng=ensureEngine()
-      eng.resize()
-      eng.startRun(selectedHeroId)
-      const st=getStage(selectedStageId)
-      el('stageName').textContent=st.name
-      updateHud(eng.getHudState())
-      updateWorldOverlays(eng.getOverlayState())
+  function passageFrame(){
+    const c=run.entry
+    if(!c){show('playing');return}
+    if(c.age<.41){
+      nav.style.opacity=screen.style.opacity=String(1-c.age/.41)
+    }else if(!screen.hidden){
+      // Retire the hall once it has faded. Prepare the equipment belt
+      // before controls resume, while the actual HUD is still hidden.
+      nav.hidden=screen.hidden=true
+      screen.replaceChildren()
+      hud.update(run)
+    }
+    threshold.style.opacity=String(c.veil)
+    if(c.travel>.5&&!c.music){
+      c.music=true
+      audio.setScene('play')
     }
   }
-
-  function renderModal(){
-    if(!activeModal){
-      modalHost.hidden=true
-      modalHost.innerHTML=''
-      return
+  function openShop(next='heroes',id){
+    if(page!=='shop'){
+      bank()
+      run=null
+      model=engine.showPortrait(selected,save)
     }
-    modalHost.hidden=false
-    if(activeModal.modalType==='levelup'||activeModal.modalType==='gold_chest'){
-      const cards=activeModal.choices.map((c,i)=>`
-        <button type="button" class="svChoice rarity-${esc(c.rarity||'common')}" data-sv-choice="${i}" style="--choice-accent:${esc(c.accent||'#ffd86b')}">
-          <span class="svChoiceBadge">${esc(c.badge||c.rarity||'')}</span>
-          <div class="svChoiceIcon">${renderIcon(c.upgradeId||c.id||c.optionType,'svSvgCard')}</div>
-          <h3>${esc(c.title)}</h3>
-          <p>${esc(c.subtitle)}</p>
-        </button>`).join('')
-      modalHost.innerHTML=`
-        <div class="svModal">
-          <h2>${esc(activeModal.title)}</h2>
-          <p class="svModalSub">${esc(activeModal.subtitle||'')}</p>
-          <div class="svChoiceGrid">${cards}</div>
-        </div>`
-    }else if(activeModal.modalType==='elite_chest'){
-      const rows=(activeModal.rewards||[]).map(r=>`
-        <div class="svRewardRow">
-          <span>${renderIcon(r.upgradeId||r.id||r.optionType,'svSvgSlot')}</span>
-          <div><b>${esc(r.title)}</b><small>${esc(r.subtitle)}</small></div>
-        </div>`).join('')
-      modalHost.innerHTML=`
-        <div class="svModal svModalTreasure">
-          <h2>${esc(activeModal.title)}</h2>
-          <p class="svModalSub">${esc(activeModal.subtitle)}</p>
-          <div class="svRewardList">${rows}</div>
-          <button type="button" class="svBtn svBtnPrimary" data-sv-act="closeModal">Claim & Continue</button>
-        </div>`
-    }else if(activeModal.modalType==='pause'){
-      modalHost.innerHTML=`
-        <div class="svModal svModalCompact">
-          <h2>Paused</h2>
-          <p class="svModalSub">Coins earned in this run are saved when returning to Menu.</p>
-          <div class="svModalBtns">
-            <button type="button" class="svBtn svBtnPrimary" data-sv-act="resume">Resume</button>
-            <button type="button" class="svBtn svBtnGhost" data-sv-act="restartRun">New Run</button>
-            <button type="button" class="svBtn svBtnGhost" data-sv-act="exitMenu">Return to Menu</button>
-          </div>
-        </div>`
-    }else if(activeModal.modalType==='gameover'){
-      const s=activeModal.summary
-      modalHost.innerHTML=`
-        <div class="svModal svModalCompact">
-          <h2>${esc(activeModal.title)}</h2>
-          <div class="svSummaryGrid">
-            <div><small>Time</small><b>${fmtTime(s.time)}</b></div>
-            <div><small>Kills</small><b>${s.kills}</b></div>
-            <div><small>Level</small><b>LV ${s.level}</b></div>
-            <div><small>Coins Earned</small><b>+${s.runCoins} 🪙</b></div>
-          </div>
-          <p class="svModalSub">Menu Wallet: <b>${activeModal.bankCoins} ${activeModal.bankCoins===1?'coin':'coins'}</b></p>
-          <div class="svModalBtns">
-            <button type="button" class="svBtn svBtnPrimary" data-sv-act="restartRun">Play Again</button>
-            <button type="button" class="svBtn svBtnGhost" data-sv-act="backToMenuFromEnd">Return to Menu</button>
-          </div>
-        </div>`
-    }
-  }
-
-  function renderStatsDrawer(stats,slashProfile,shieldProfile,garlicProfile,magicArrowCount){
-    const body=el('statsBody')
-    if(!body)return
-    let slashHtml=''
-    if(slashProfile){
-      const traitBadges=Object.entries(slashProfile.traits||{}).map(([id,val])=>{
-        const def=SLASH_UPGRADES[id]
-        return `<span class="svTraitBadge">${renderIcon(id,'svSvgMini')} ${esc(def?.name?.replace('Property · ','')||id)} R${val.rank}</span>`
-      }).join('')
-      slashHtml=`<section>
-        <h4>${esc(slashProfile.name)}</h4>
-        <div class="svStatRow"><span>Arc Angle</span><b>${Math.round(slashProfile.angleDeg)}°</b></div>
-        <div class="svStatRow"><span>Reach</span><b>${slashProfile.range.toFixed(1)} m</b></div>
-        <div class="svStatRow"><span>Blade Size</span><b>${Math.round(slashProfile.sizeMult*100)}%</b></div>
-        <div class="svStatRow"><span>Slash Speed</span><b>${Math.round(slashProfile.speedMult*100)}%</b></div>
-        <div class="svStatRow"><span>Cooldown</span><b>${slashProfile.cooldown.toFixed(2)} s</b></div>
-        <div class="svStatRow"><span>Strikes</span><b>×${slashProfile.strikes}</b></div>
-        <div class="svTraitList">${traitBadges||'<small class="svNoTraits">No properties infused yet</small>'}</div>
-      </section>`
-    }
-    const maHtml=`<section>
-      <h4>Magic Arrow [Auto-Aim]</h4>
-      <div class="svStatRow"><span>Arrows / Volley</span><b>${magicArrowCount>0?magicArrowCount:'Locked'}</b></div>
-      <div class="svStatRow"><span>Trajectory</span><b>${magicArrowCount>1?'Multi-Cone Parabolic':magicArrowCount===1?'Parabolic Arc':'—'}</b></div>
-    </section>`
-    const gaHtml=garlicProfile?`<section>
-      <h4>Garlic Pulse [Wave]</h4>
-      <div class="svStatRow"><span>Radius</span><b>${garlicProfile.unlocked?garlicProfile.range.toFixed(1)+' m':'Locked'}</b></div>
-      <div class="svStatRow"><span>Cooldown</span><b>${garlicProfile.unlocked?garlicProfile.cooldown.toFixed(2)+' s':'—'}</b></div>
-    </section>`:''
-    const shHtml=shieldProfile?`<section>
-      <h4>Aegis Shield [RMB]</h4>
-      <div class="svStatRow"><span>Protection Arc</span><b>${shieldProfile.unlocked?shieldProfile.angleDeg+'°':'Locked'}</b></div>
-      <div class="svStatRow"><span>Hit Capacity</span><b>${shieldProfile.unlocked?shieldProfile.maxHits+' hits':'—'}</b></div>
-      <div class="svStatRow"><span>Pushback</span><b>${shieldProfile.unlocked?shieldProfile.pushback.toFixed(1)+' m':'—'}</b></div>
-      <div class="svStatRow"><span>Cooldown</span><b>${shieldProfile.unlocked?shieldProfile.cooldown.toFixed(1)+' s':'—'}</b></div>
-    </section>`:''
-    const groups=[['offense','Offense'],['defense','Defense & Mobility'],['utility','Utility & Fortune']]
-    body.innerHTML=slashHtml+maHtml+gaHtml+shHtml+groups.map(([key,title])=>{
-      const items=STAT_META.filter(m=>m.group===key).map(m=>
-        `<div class="svStatRow"><span>${esc(m.label)}</span><b>${esc(m.fmt(stats[m.key]))}</b></div>`
-      ).join('')
-      return `<section><h4>${esc(title)}</h4>${items}</section>`
-    }).join('')
-  }
-
-  // Persistent DOM pools updated every rendered frame so labels glide smoothly with zero jumping.
-  const labelNodes=new Map()
-  const floaterNodes=new Map()
-  const indNodes=new Map()
-
-  function syncOverlayPool(container,pool,items,createFn,updateFn){
-    if(!container)return
-    const alive=new Set()
-    for(const item of items){
-      alive.add(item.id)
-      let node=pool.get(item.id)
-      if(!node){
-        node=createFn(item)
-        container.append(node)
-        pool.set(item.id,node)
-      }
-      updateFn(node,item)
-    }
-    for(const [id,node] of pool){
-      if(!alive.has(id)){
-        node.remove()
-        pool.delete(id)
+    const stock=get('Stock')
+    const scroll=stock?.scrollTop||0
+    demoItem=null
+    const prior=section
+    section=next
+    const item=id||(next==='heroes'?selected:next==='relics'?save.relic:null)
+    show('shop',screens.shop(save,section,item))
+    const panel=get('Stock')
+    if(stock&&prior===section)panel.scrollTop=scroll
+    else{
+      const active=panel.querySelector('[aria-pressed=true]')
+      if(active){
+        const center=active.getBoundingClientRect().top-panel.getBoundingClientRect().top+active.offsetHeight*.5
+        panel.scrollTop=Math.max(0,center-panel.clientHeight*.5)
       }
     }
   }
-
-  function clearOverlayPools(){
-    for(const pool of [labelNodes,floaterNodes,indNodes]){
-      for(const node of pool.values())node.remove()
-      pool.clear()
-    }
+  function pause(){
+    if(!run||run.ended||run.modal)return
+    engine.setPaused(true)
+    show('pause',screens.pause(run,save))
   }
-
-  function updateWorldOverlays(ov){
-    if(!ov)return
-    syncOverlayPool(el('indicators'),indNodes,ov.indicators,
-      item=>{
-        const d=document.createElement('div')
-        d.className='svEdgeInd'
-        d.style.setProperty('--ind-col',item.color)
-        d.innerHTML=`<span>➤</span><small>${esc(item.label)}</small>`
-        return d
-      },
-      (node,item)=>{
-        node.style.transform=`translate3d(${item.x.toFixed(1)}px,${item.y.toFixed(1)}px,0) translate(-50%,-50%)`
-        node.firstElementChild.style.transform=`rotate(${item.angle.toFixed(3)}rad)`
-        if(node.dataset.lbl!==item.label){
-          node.dataset.lbl=item.label
-          node.lastElementChild.textContent=item.label
-        }
-      }
-    )
-    syncOverlayPool(el('worldLabels'),labelNodes,ov.worldLabels,
-      ()=>{
-        const d=document.createElement('div')
-        d.className='svWorldLabel'
-        d.innerHTML='<span></span><div class="svLblBar" hidden><i></i></div>'
-        return d
-      },
-      (node,item)=>{
-        node.style.transform=`translate3d(${item.sx.toFixed(1)}px,${item.sy.toFixed(1)}px,0) translate(-50%,-100%)`
-        const cls='svWorldLabel '+(item.labelType==='barrier'?'isBarrier':item.labelType==='ready'?'isReady':`isGold ${item.affordable?'canBuy':'noMoney'}`)
-        if(node.className!==cls)node.className=cls
-        if(node.dataset.txt!==item.text){
-          node.dataset.txt=item.text
-          node.firstElementChild.textContent=item.text
-        }
-        const bar=node.lastElementChild
-        const showBar=item.labelType==='barrier'||(item.labelType==='gold'&&item.pct>0)
-        if(bar.hidden===showBar)bar.hidden=!showBar
-        if(showBar)bar.firstElementChild.style.width=Math.round(Math.max(0,Math.min(1,item.pct))*100)+'%'
-      }
-    )
-    syncOverlayPool(el('floaters'),floaterNodes,ov.floaters,
-      item=>{
-        const d=document.createElement('div')
-        d.className='svFloater'+(item.big?' isBig':'')
-        d.style.color=item.color
-        d.textContent=item.text
-        return d
-      },
-      (node,item)=>{
-        node.style.transform=`translate3d(${item.sx.toFixed(1)}px,${item.sy.toFixed(1)}px,0) translate(-50%,-50%)`
-        node.style.opacity=item.alpha.toFixed(2)
-      }
-    )
-  }
-
-  function updateHud(hud){
-    el('wave').textContent=`Wave ${hud.waveIndex}`
-    el('timer').textContent=fmtTime(hud.elapsed)
-    el('kills').textContent=String(hud.kills)
-    el('coins').textContent=String(hud.runCoins)
-    el('perf').textContent=`${hud.fps} FPS · ${hud.drawCalls} DC · ${hud.zoom}m`
-
-    el('hpFill').style.width=Math.max(0,Math.min(100,hud.hp/hud.maxHp*100))+'%'
-    el('hpText').textContent=`${Math.ceil(hud.hp)} / ${Math.round(hud.maxHp)}`
-    el('level').textContent=`LV ${hud.level}`
-    el('xpFill').style.width=Math.max(0,Math.min(100,hud.xp/hud.xpNext*100))+'%'
-
-    // Weapon & passive slots (6 + 6)
-    const wEntries=Object.entries(hud.weapons).filter(([,lv])=>lv>0)
-    el('weapons').innerHTML=Array.from({length:MAX_WEAPON_SLOTS},(_,i)=>{
-      const entry=wEntries[i]
-      if(!entry)return '<div class="svItemSlot isEmpty"></div>'
-      const [id,lv]=entry,def=WEAPONS[id]
-      const evo=hud.evolved?.[id]
-      return `<div class="svItemSlot ${evo?'isEvo':''}" style="color:${esc(def?.accent||'#ffd86b')}" title="${esc(def?.name||id)}">${renderIcon(id,'svSvgSlot')}<small>${evo?'★':lv}</small></div>`
-    }).join('')
-
-    const pEntries=Object.entries(hud.passives).filter(([,lv])=>lv>0)
-    el('passives').innerHTML=Array.from({length:MAX_PASSIVE_SLOTS},(_,i)=>{
-      const entry=pEntries[i]
-      if(!entry)return '<div class="svItemSlot isEmpty"></div>'
-      const [id,lv]=entry,def=PASSIVES[id]
-      return `<div class="svItemSlot" style="color:${esc(def?.accent||'#d8e4ff')}" title="${esc(def?.name||id)}">${renderIcon(id,'svSvgSlot')}<small>${lv}</small></div>`
-    }).join('')
-
-    // Sync [1] Danger / [2] Heal / [3] Player marker toggle pills
-    if(hud.groundMarkers){
-      for(const btn of root.querySelectorAll('[data-sv-marker]')){
-        const key=btn.dataset.svMarker
-        const on=!!hud.groundMarkers[key]
-        btn.classList.toggle('isOn',on)
-        btn.setAttribute('aria-pressed',String(on))
-      }
-    }
-
-    // Bottom-center ability slots
-    const sp=hud.slashProfile
-    el('slashLv').textContent=sp?`${Math.round(sp.angleDeg)}° · ${sp.range.toFixed(1)}m · ×${sp.strikes}`:`Lv. ${hud.weapons.slash||1}`
-    const chargingGlyph=hud.dashCharges<hud.dashMax&&hud.dashPct>0.02?'◔':'○'
-    const emptyTail=Math.max(0,hud.dashMax-hud.dashCharges-(hud.dashCharges<hud.dashMax?1:0))
-    el('dashDots').textContent='●'.repeat(hud.dashCharges)+(hud.dashCharges<hud.dashMax?chargingGlyph:'')+'○'.repeat(emptyTail)
-
-    const sh=hud.shieldProfile
-    const parrySlot=el('parrySlot')
-    parrySlot.classList.toggle('isLocked',!hud.shieldUnlocked)
-    parrySlot.classList.toggle('isReady',hud.shieldUnlocked&&hud.shieldCd<=0)
-    el('parryState').textContent=!hud.shieldUnlocked?'Locked'
-      :hud.shieldActive?`ACTIVE · ${hud.shieldHits}/${hud.shieldHitsMax}`
-      :hud.shieldCd>0?`CD ${hud.shieldCd.toFixed(1)}s`
-      :`${sh?.angleDeg||30}° · ${sh?.maxHits||2} hits`
-
-    const ultSlot=el('ultimaSlot')
-    ultSlot.classList.toggle('isLocked',!hud.ultimaUnlocked)
-    ultSlot.classList.toggle('isReady',hud.ultimaUnlocked&&hud.ultimaCharge>=100&&hud.ultimaCd<=0)
-    el('ultimaState').textContent=!hud.ultimaUnlocked?'Find Seal':hud.ultimaCd>0?hud.ultimaCd.toFixed(0)+'s':`${Math.floor(hud.ultimaCharge)}%`
-
-    // Boss bar
-    const bossWrap=el('bossWrap')
-    if(hud.boss){
-      bossWrap.hidden=false
-      el('bossName').textContent=hud.boss.name
-      el('bossHpText').textContent=`${Math.ceil(hud.boss.hp)} / ${hud.boss.maxHp}`
-      el('bossFill').style.width=Math.max(0,Math.min(100,hud.boss.hp/hud.boss.maxHp*100))+'%'
-    }else bossWrap.hidden=true
-
-    if(statsOpen)renderStatsDrawer(hud.stats,hud.slashProfile,hud.shieldProfile,hud.garlicProfile,hud.magicArrowCount)
-  }
-
-  function exitRunToMenu(){
-    if(engine&&engine.isRunning()){
-      const st=engine.debug.state()
-      persistRunCoins({time:engine.getHudState().elapsed,kills:st.kills,level:st.level,runCoins:st.runCoins})
+  let inspected
+  function stats(next='skills',id){
+    if(!run||run.ended||run.modal)return
+    if(page!=='stats'){
       engine.setPaused(true)
-    }
-    showScreen('menu')
+      inspected=id
+    }else if(id)inspected=id
+    const scroll=get('SkillRanks')?.scrollLeft||0
+    show('stats',screens.buildScreen(run,next,inspected))
+    const ranks=get('SkillRanks')
+    if(!ranks)return
+    ranks.scrollLeft=scroll
+    const active=ranks.querySelector('[aria-pressed=true]')
+    inspected=active.dataset.do.split('/')[1]
+    if(ranks.scrollWidth>ranks.clientWidth)active.scrollIntoView({block:'nearest',inline:'nearest'})
   }
-
-  function handleClick(e){
-    const heroCard=e.target.closest('[data-sv-hero]')
-    if(heroCard){
-      const id=heroCard.dataset.svHero
-      const hero=getHero(id)
-      if(hero.unlocked){
-        selectedHeroId=id
-        save=saveSurvivalSave({...save,selectedHero:id})
-        showScreen('menu')
-      }else toast?.(`${hero.name} — coming soon!`)
-      return
+  function settings(){
+    show('settings',screens.settings(save,!!run,engine.markers))
+  }
+  function preview(i){
+    const c=run?.modal?.choices?.[i]
+    if(!c||index===i)return
+    index=i
+    for(const n of screen.querySelectorAll('[data-preview]')){
+      n.setAttribute('aria-pressed',String(Number(n.dataset.preview)===i))
     }
-    const stageCard=e.target.closest('[data-sv-stage]')
-    if(stageCard){
-      const id=stageCard.dataset.svStage
-      const st=getStage(id)
-      if(st.unlocked){
-        selectedStageId=id
-        save=saveSurvivalSave({...save,selectedStage:id})
-        showScreen('playing')
-      }else toast?.(`${st.name} — coming soon!`)
-      return
-    }
-    const choiceBtn=e.target.closest('[data-sv-choice]')
-    if(choiceBtn&&activeModal?.choices){
-      const idx=Number(choiceBtn.dataset.svChoice)
-      const choice=activeModal.choices[idx]
-      activeModal=null
-      renderModal()
-      engine?.applyChoice(choice)
-      return
-    }
-    const markerBtn=e.target.closest('[data-sv-marker]')
-    if(markerBtn){
-      engine?.toggleGroundMarker(markerBtn.dataset.svMarker)
-      if(engine)updateHud(engine.getHudState())
-      return
-    }
-    const actBtn=e.target.closest('[data-sv-act]')
-    if(!actBtn)return
-    const act=actBtn.dataset.svAct
-    if(act==='backStudio')close(null)
-    else if(act==='goHeroSelect')showScreen('heroSelect')
-    else if(act==='openStages')showScreen('stageSelect')
-    else if(act==='backMenu')showScreen('menu')
-    else if(act==='startRun'||act==='restartRun')showScreen('playing')
-    else if(act==='closeModal'){activeModal=null;renderModal();engine?.setPaused(false)}
-    else if(act==='resume'){activeModal=null;renderModal();engine?.setPaused(false)}
-    else if(act==='pause'&&engine){
-      if(activeModal?.modalType==='pause'){activeModal=null;renderModal();engine.setPaused(false)}
-      else if(!activeModal){engine.setPaused(true);activeModal={modalType:'pause'};renderModal()}
-    }else if(act==='exitMenu'||act==='backToMenuFromEnd'){
-      if(act==='backToMenuFromEnd')showScreen('menu')
-      else exitRunToMenu()
-    }else if(act==='toggleStats'){
-      statsOpen=!statsOpen
-      el('statsDrawer').hidden=!statsOpen
-      actBtn.setAttribute('aria-pressed',String(statsOpen))
-      if(statsOpen&&engine){
-        const h=engine.getHudState()
-        renderStatsDrawer(h.stats,h.slashProfile,h.shieldProfile,h.garlicProfile,h.magicArrowCount)
+    screen.querySelector('[data-do="banish"]').disabled=!run.banishes||!c.key||c.scope==='global'
+    engine.showPreview(run,c)
+    get('GiftSymbol').innerHTML=screens.giftSymbol(c)
+    get('Preview').innerHTML=screens.previewDescription(run,c)
+  }
+  function draft(){
+    if(run.modal.modalType==='elite_chest'){show('trophy',screens.trophy(run));return}
+    if(page!=='draft')freeze()
+    show('draft',screens.draft(run))
+    index=-1
+    preview(0)
+  }
+  function choose(i){
+    if(page==='draft'&&engine.applyChoice(i))show('playing')
+  }
+  function buy(id){
+    const receipt=purchase(id)
+    save=receipt.save
+    if(!receipt.ok){notify('Not enough coins');return}
+    audio.cue('reward')
+    selected=save.selectedHero
+    const {hero,relic,upgrade,spell}=receipt.item
+    if(hero)home()
+    else openShop(section,id)
+    notify((hero?'Recruited · ':relic?'Equipped · ':spell?'Added to gifts · ':'Upgraded · ')+(hero||relic||upgrade||spell).name)
+  }
+  const book=createBook({engine,events,canvas,show,write,back(to){
+    if(to==='pause')pause()
+    else if(to==='home')home()
+    else show('playing')
+  }})
+  function leave(){
+    if(page==='playing')pause()
+    else if(page==='stats'||page==='pause')show('playing')
+    else if(page==='bestiary')book.close()
+    else if(page==='settings'&&run)pause()
+    else if(page==='new')settings()
+    else if(page==='watch'&&demoItem)openShop('spells',demoItem)
+    else if(page==='home')close(null)
+    else if(page!=='draft'&&page!=='trophy')home()
+  }
+  const actions={
+    skip(){
+      if(page!=='passage')return
+      engine.skipEntry()
+      show('playing')
+    },
+    home,fullscreen,start:()=>start(),trial:()=>start(true),shop:openShop,pause,stats,settings,buy,hero(id){
+      selected=id
+      if(save.owned.includes(id))write({selectedHero:id})
+      home()
+    },
+    new(){
+      if(run||page!=='settings')return
+      show('new',screens.newGame(loadSurvivalSave()))
+      screen.querySelector('[data-do="settings"]').focus()
+    },
+    reset(){
+      if(run||page!=='new')return
+      const fresh=resetSurvivalSave()
+      if(!fresh){notify('Could not reset the local save. Check browser storage.');return}
+      save=fresh
+      selected=save.selectedHero
+      engine.configure(save)
+      engine.resetControls()
+      home()
+      notify('New game · Progress reset')
+    },
+    bestiary(){book.open(page,save,run,model)},
+    closeBook:book.close,species:book.select,demonstrate:book.demonstrate,
+    report(id){if(page==='results')screens.selectReport(screen,id)},
+    metric(id){if(page==='results')screens.selectMetric(screen,run,id)},
+    journal:stats,
+    skill(id){stats('skills',id)},
+    section(id){openShop(id)},
+    inspect(id){openShop(section,id)},
+    equip(id){save=toggleRelic(id);audio.cue('reward');openShop('relics',id)},
+    practice(id){selected=id;start(true)},
+    castDemo(id){
+      const spell=SPELLS[id]
+      if(!spell||page!=='shop')return
+      demoItem=id
+      const {skill,ultimate}=spell
+      engine.showPreview(model,{id:skill,optionType:ultimate?'ultimate':'weapon',target:ultimate?'ultimate':skill,nextLevel:1})
+      show('watch','<button class="svBack" data-do="backToSpell">Back to spells</button>')
+    },
+    backToSpell:leave,
+    watch(){
+      demoItem=null
+      engine.showPreview(model,{target:model.hero.startWeapon})
+      show('watch','<button class="svBack" data-do="home">Back to heroes</button>')
+    },
+    sound(){write({sound:!save.sound});audio.setEnabled(save.sound);audio.unlock();settings()},
+    shake(){write({shake:!save.shake});engine.configure(save);settings()},
+    quality(){write({quality:quality[(quality.indexOf(save.quality)+1)%quality.length]});engine.configure(save);settings()},
+    marker(id){engine.toggleGroundMarker(id);settings()},
+    resume(){show('playing')},
+    retire:home,ultimate:engine.triggerUltima,
+    chest(){if(page==='playing')buyChest(run)},
+    choose(i){choose(Number(i))},
+    details(next){
+      const gift=run?.modal?.choices?.[index]
+      if(page==='draft'&&gift){
+        get('Preview').innerHTML=screens.previewDescription(run,gift,Number(next))
       }
-    }
+    },
+    collect(){run.modal=null;run.invuln=Math.max(run.invuln,.45);show('playing')},
+    reroll(){if(reroll(run))draft()},
+    banish(){if(reroll(run,index))draft()}
   }
-
-  events.on(root,'click',handleClick)
-  events.on(window,'resize',()=>engine?.resize())
-  events.on(window,'keyup',e=>{if(screen==='playing')engine?.onKey(e)})
-  events.on(window,'blur',()=>{
-    if(screen==='playing'&&engine&&!activeModal){
-      engine.setPaused(true)
-      activeModal={modalType:'pause'}
-      renderModal()
-    }
+  events.on(root,'click',e=>{
+    const button=e.target.closest('button[data-do]')
+    if(!button||button.disabled)return
+    const [action,value]=button.dataset.do.split('/')
+    audio.cue('click')
+    actions[action]?.(value)
   })
+  events.on(root,'input',e=>{
+    if(!e.target.matches('[data-volume],[data-music]'))return
+    const value=Number(e.target.value)/100
+    if(e.target.matches('[data-music]')){
+      write({music:value})
+      audio.setMusic(value)
+    }else{
+      write({volume:value})
+      audio.setVolume(value)
+    }
+    e.target.closest('label').querySelector('output').value=e.target.value+'%'
+  })
+  events.on(root,'change',e=>{
+    if(e.target.matches('[data-volume]'))audio.cue('click')
+  })
+  function over(e){
+    if(page==='draft'){
+      const c=e.target.closest('[data-preview]')
+      if(c)preview(Number(c.dataset.preview))
+    }else if(page==='playing')engine.setFocus(e.target.closest('[data-skill]')?.dataset.skill)
+  }
+  events.on(root,'pointerover',over)
+  events.on(root,'focusin',over)
+  events.on(root,'pointerdown',audio.unlock,true)
+  events.on(window,'pagehide',e=>{if(!e.persisted)bank()})
+  events.on(window,'blur',()=>{if(page==='playing')pause()})
+  events.on(document,'visibilitychange',()=>{
+    audio.background(document.hidden)
+    if(document.hidden&&page==='playing')pause()
+  })
+  const resize=new ResizeObserver(()=>{engine.resize();hud.resize()})
+  resize.observe(root)
+  resize.observe(canvas)
+  resize.observe(get('Map'))
 
   function frame(ms,blocked=false){
-    if(disposed||blocked||screen!=='playing'||!engine)return
-    const dt=lastNow?Math.min(0.05,(ms-lastNow)/1000):0
-    lastNow=ms
-    if(bannerTimer>0){
-      bannerTimer-=dt
-      if(bannerTimer<=0){
-        const node=el('banner')
-        if(node)node.hidden=true
-      }
+    if(disposed||blocked||document.hidden){last=0;return}
+    const dt=last?Math.max(0,(ms-last)/1000):1/60
+    last=ms
+    engine.frame(dt,page==='playing')
+    const fps=Math.round(engine.fps)
+    if(fps!==shownFps){
+      shownFps=fps
+      counter.textContent=fps?fps+' FPS':''
     }
-    if(!activeModal)engine.step(dt)
-    engine.renderFrame(dt)
-    updateWorldOverlays(engine.getOverlayState())
-    hudTick+=dt
-    if(hudTick>=0.08){
-      hudTick=0
-      updateHud(engine.getHudState())
+    if(page==='passage'){passageFrame();return}
+    if(page!=='playing')return
+    if(run.practice&&run.elapsed>=60)run.ended=true
+    if(run.ended){
+      bank()
+      audio.cue(run.bossDefeated?'victory':'defeat')
+      show('results',screens.results(run,save))
+    }else if(run.modal)draft()
+    else{
+      hud.overlay(run)
+      budget+=dt
+      if(budget>=.05){hud.update(run);budget=0}
     }
   }
-
   function key(e){
-    if(disposed)return
-    if(screen!=='playing'){
-      if(e.key==='Escape')close(null)
-      return
-    }
-    if(e.code==='Tab'){
-      e.preventDefault()
-      statsOpen=!statsOpen
-      el('statsDrawer').hidden=!statsOpen
-      root.querySelector('[data-sv-act="toggleStats"]')?.setAttribute('aria-pressed',String(statsOpen))
-      if(statsOpen&&engine){
-        const h=engine.getHudState()
-        renderStatsDrawer(h.stats,h.slashProfile,h.shieldProfile,h.garlicProfile,h.magicArrowCount)
+    if(disposed||e.altKey||e.ctrlKey||e.metaKey)return
+    audio.unlock()
+    if(page==='passage'){
+      if(!e.repeat&&['Escape','Enter','Space'].includes(e.code)){
+        e.preventDefault()
+        actions.skip()
       }
       return
     }
-    if(e.code==='Escape'&&engine){
+    if(e.code==='Escape'){
       e.preventDefault()
-      if(statsOpen){statsOpen=false;el('statsDrawer').hidden=true;return}
-      if(activeModal?.modalType==='pause'){activeModal=null;renderModal();engine.setPaused(false)}
-      else if(!activeModal){engine.setPaused(true);activeModal={modalType:'pause'};renderModal()}
-      return
+      if(!e.repeat)leave()
+    }else if(e.code==='KeyB'){
+      if(!e.repeat)page==='bestiary'?book.close():actions.bestiary()
+    }else if(page==='bestiary'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){
+      e.preventDefault()
+      if(!e.repeat)book.step(e.code==='ArrowRight'||e.code==='ArrowDown'?1:-1)
+    }else if(e.code==='Tab'&&(page==='playing'||page==='stats')){
+      e.preventDefault()
+      if(!e.repeat)page==='playing'?stats():show('playing')
+    }else if(page==='playing')engine.onKey(e)
+    else if(!e.repeat&&page==='draft'){
+      if(/^Digit[1-3]$/.test(e.code))choose(Number(e.code.slice(-1))-1)
+      if(e.code==='KeyR')actions.reroll()
+      if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+        e.preventDefault()
+        actions.details(Number(get('Compare').dataset.stats)+(e.code==='ArrowLeft'?-1:1))
+      }
+      if(e.code==='ArrowUp'||e.code==='ArrowDown'){
+        const n=run.modal.choices.length
+        preview((index+(e.code==='ArrowUp'?-1:1)+n)%n)
+        e.preventDefault()
+      }
+      if(e.code==='Enter'&&!screen.contains(e.target))choose(index)
+    }else if(!e.repeat&&e.code==='Enter'&&!root.contains(e.target)){
+      if(page==='home'||page==='results')start(!save.owned.includes(selected))
+      else if(page==='trophy')actions.collect()
     }
-    if(!activeModal)engine?.onKey(e)
   }
-
   function dispose(){
     if(disposed)return
+    bank()
     disposed=true
-    clearOverlayPools()
+    clearTimeout(timeout)
     events.dispose()
-    engine?.dispose()
-    engine=null
+    resize.disconnect()
+    engine.dispose()
+    audio.dispose()
     root.remove()
     document.body.classList.remove('survivalActive')
-    if(globalThis.__eteruSurvival===debugApi)delete globalThis.__eteruSurvival
+    if(globalThis.__eteruSurvival===debug)delete globalThis.__eteruSurvival
   }
-
   function close(destination){
     if(disposed)return
-    if(screen==='playing'&&engine&&engine.isRunning()){
-      const st=engine.debug.state()
-      persistRunCoins({time:engine.getHudState().elapsed,kills:st.kills,level:st.level,runCoins:st.runCoins})
-    }
     dispose()
     onClose?.(destination)
   }
-
-  const debugApi={
-    getScreen:()=>screen,
-    showScreen,
-    getSave:()=>loadSurvivalSave(),
-    getHud:()=>engine?.getHudState()||null,
-    getEngine:()=>engine,
-    openStats(){
-      statsOpen=true
-      el('statsDrawer').hidden=false
-      if(engine){
-        const h=engine.getHudState()
-        renderStatsDrawer(h.stats,h.slashProfile,h.shieldProfile)
-      }
+  const debug={
+    getScreen:()=>page,showScreen(id,seed){
+      if(id==='playing'||id==='passage')start(false,seed,id==='passage')
+      else home()
     },
-    closeStats(){statsOpen=false;el('statsDrawer').hidden=true}
+    getSave:loadSurvivalSave,getHud:engine.getHudState,getEngine:()=>engine,
+    openStats:stats,closeStats(){if(page==='stats')show('playing')}
   }
-  globalThis.__eteruSurvival=debugApi
-
-  showScreen('heroSelect')
-
+  globalThis.__eteruSurvival=debug
+  engine.configure(save)
+  home()
   return {frame,key,close,dispose}
 }

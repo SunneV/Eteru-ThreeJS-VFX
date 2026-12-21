@@ -5,7 +5,7 @@ import {threshold} from './threshold.js'
 import * as T from 'three'
 import {aperture,curtains,spill} from './riftSurfaces.js'
 
-export function rift(group,r){
+export function rift(group,r,view=null){
   const v=Math.floor(r.variant/10),b=r.variant%10
   const loop=v===4||v===6
   const toon=r.style==='toon',paint=r.style==='stylized',natural=r.style==='natural'
@@ -21,6 +21,8 @@ export function rift(group,r){
     tilt:u(root.rotation.z),form:u(v),detail:u(b)}
   const {noise,random:rnd}=seededVolume(r.seed??r.id)
   m.atlas=u(noise)
+  let palette=r.colors
+  if(view){m.beyond=u(view.texture);m.pixels=u(view.pixels)}
   const shared=`
     #define RIFT_DETAIL ${fine?1:0}
     uniform float t,phase,wake,burst,seed,styl,amp,wide,form,detail,tilt;
@@ -48,7 +50,7 @@ export function rift(group,r){
     part.renderOrder=order;part.frustumCulled=false;root.add(part)
     return part
   }
-  aperture(mesh,r,lod)
+  aperture(mesh,r,lod,!!view)
   threshold(mesh,lod,v)
   curtains(mesh,lod,fine,rnd)
   spill(mesh,group)
@@ -102,12 +104,23 @@ export function rift(group,r){
   }
   shards(true);shards(false)
   const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
-  return (time,wx=0,wz=0)=>{
+  return (time,wx=0,wz=0,opening)=>{
     const phase=time/r.duration,t=time
     const reveal=loop?1:smooth(phase,.022,.28)*(1-smooth(phase,.75,.995))
     m.t.value=t;m.wind.value.set(wx,wz);m.phase.value=phase
     m.wake.value=reveal*(.935+.065*Math.sin(t*2.6)+(v===3?.27*Math.sin(phase*27.):0))
     m.burst.value=loop?.3:Math.exp(-Math.abs(phase-.255)*30.)+Math.exp(-Math.abs(phase-.83)*28.)
-    root.rotation.y=.27*Math.sin(t*.66)+.07*wx
+    if(view){
+      if(view.colors&&view.colors!==palette){
+        palette=view.colors
+        m.base.value.set(palette[0])
+        m.accent.value.set(palette[1])
+        m.shine.value.set(palette[2])
+      }
+      m.wake.value=opening
+      m.burst.value=opening*(1-opening)*2.65
+      // A doorway between physical rooms has a fixed plane of travel.
+      root.rotation.y=0
+    }else root.rotation.y=.27*Math.sin(t*.66)+.07*wx
   }
 }

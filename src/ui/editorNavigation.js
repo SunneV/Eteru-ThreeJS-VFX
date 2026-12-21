@@ -173,6 +173,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     if(session.disposed)return
     dialogs.closePop()
     session.survival=null
+    rail.suspend(false)
     clock.now=0
     session.stage?.invalidate?.()
     view.syncHud()
@@ -192,8 +193,9 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       view.closeDrawers()
       sound.stop()
       session.survival=startSurvival({
-        stageEl:document.getElementById('stage'),toast,onClose:returnFromSurvival
+        stageEl:document.getElementById('stage'),fullscreen:dialogs.fullscreen,onClose:returnFromSurvival
       })
+      rail.suspend(true)
     })
   }
   return {switchWorkspace,launchCombat,launchSurvival,sessions,combatEntry,survivalEntry}

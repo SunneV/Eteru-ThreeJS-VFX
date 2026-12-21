@@ -1,16 +1,16 @@
 // Pooled GPU ground markers (1: Red enemy danger, 2: Green heal, 3: Player guides),
-// Garlic Pulse charging aura + soft wave ring, and native Combat Studio parabolic Magic Arrows.
+// Parabolic Magic Arrows reuse native Combat Studio arrow geometry.
 // Uses only fxMaterial + native src/combat/surfaces.js strip() & src/combat/archery.js projectileMesh().
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {strip} from '../combat/surfaces.js'
 import {projectileMesh} from '../combat/archery.js'
 
-const MAX_DANGER_ZONES=16
+import {MAX_ARROWS,MAX_HAZARDS} from './arena.js'
+const MAX_DANGER_ZONES=MAX_HAZARDS
 const MAX_DANGER_LANES=20
 const MAX_HEAL_MARKERS=16
 const MAX_PLAYER_ZONES=10
-const MAX_MAGIC_ARROWS=20
 const TRAIL_POINTS=12
 
 const zoneVertex=`
@@ -93,43 +93,6 @@ const healFragment=`
     }
     vec3 col=mix(baseCol,rimCol,smoothstep(0.55,1.0,r));
     gl_FragColor=vec4(col*a*1.25,a);
-  }
-`
-
-const garlicFragment=`
-  uniform float uTime,uCharge,uWave,uWaveAlpha,uShowGuide;
-  varying vec2 vXZ;
-  void main(){
-    float r=length(vXZ);
-    if(r>1.04)discard;
-    vec3 baseMint=vec3(0.53,1.0,0.83);
-    vec3 hotIvory=vec3(0.91,1.0,0.96);
-
-    float a=0.0;
-    float mixHot=0.0;
-    if(uShowGuide>0.5){
-      float guide=smoothstep(0.93,0.97,r)*(1.0-smoothstep(0.975,1.0,r));
-      float fillEdge=clamp(uCharge,0.0,1.0);
-      float fillMask=(1.0-smoothstep(fillEdge-0.04,fillEdge+0.02,r));
-      float fillRim=(1.0-smoothstep(0.0,0.045,abs(r-fillEdge)))*step(0.06,fillEdge)*step(fillEdge,0.99);
-      float breath=0.86+0.14*sin(uTime*4.2);
-      a+=((0.055*fillMask+0.18*fillRim)*breath+guide*0.26);
-      mixHot=max(mixHot,guide*0.45+fillRim*0.6);
-    }
-
-    if(uWaveAlpha>0.001){
-      float wp=clamp(uWave,0.0,1.0);
-      float outerW=exp(-pow((r-wp)/0.075,2.0));
-      float innerTrail=exp(-pow((r-wp*0.76)/0.11,2.0))*0.42;
-      float softDisc=(1.0-smoothstep(0.0,wp+0.05,r))*0.10;
-      float ripple=0.90+0.10*sin(atan(vXZ.x,vXZ.y)*12.0+uTime*6.0);
-      a+=(outerW*0.72+innerTrail+softDisc)*ripple*uWaveAlpha;
-      mixHot=max(mixHot,outerW*0.85);
-    }
-
-    if(a<=0.001)discard;
-    vec3 col=mix(baseMint,hotIvory,clamp(mixHot,0.0,1.0));
-    gl_FragColor=vec4(col*a*1.15,a);
   }
 `
 
@@ -235,7 +198,7 @@ export function createGroundMarkerSystem(parent){
       s.mesh.rotation.y=z.angle||0
       s.mesh.scale.setScalar(Math.max(0.5,z.radius||2.0))
       s.uniforms.uTime.value=elapsed
-      s.uniforms.uProgress.value=Math.max(0,Math.min(1,z.progress??(z.t/Math.max(0.01,z.dur||0.6))))
+      s.uniforms.uProgress.value=Math.max(0,Math.min(1,z.progress??(z.t/Math.max(0.01,z.delay||0.6))))
       s.uniforms.uArcRad.value=z.arcRad||Math.PI*0.26
       s.uniforms.uMode.value=z.shape==='cone'?1:0
       s.uniforms.uAlpha.value=z.alpha??1.0
@@ -297,7 +260,7 @@ export function createGroundMarkerSystem(parent){
       s.mesh.rotation.y=0
       s.mesh.scale.setScalar(Math.max(0.5,z.radius||2.0))
       s.uniforms.uTime.value=elapsed
-      s.uniforms.uProgress.value=Math.max(0,Math.min(1,z.t/Math.max(0.01,z.dur||0.8)))
+      s.uniforms.uProgress.value=Math.max(0,Math.min(1,z.t/Math.max(0.01,z.delay||0.8)))
       s.uniforms.uMode.value=0
       s.uniforms.uAlpha.value=0.95
       if(z.hazardType==='lightning'){
@@ -322,58 +285,9 @@ export function createGroundMarkerSystem(parent){
   return {sync,dispose}
 }
 
-export function createGarlicWaveVisual(parent){
-  const geo=new T.PlaneGeometry(2,2,1,1).rotateX(-Math.PI*0.5)
-  const uniforms={
-    uTime:{value:0},
-    uCharge:{value:0},
-    uWave:{value:0},
-    uWaveAlpha:{value:0},
-    uShowGuide:{value:1}
-  }
-  const mat=fxMaterial({
-    uniforms,
-    colorspace:true,
-    transparent:true,
-    depthWrite:false,
-    blending:T.AdditiveBlending,
-    side:T.DoubleSide,
-    vertex:zoneVertex,
-    fragment:garlicFragment
-  })
-  const mesh=new T.Mesh(geo,mat)
-  mesh.position.y=0.031
-  mesh.renderOrder=3
-  mesh.visible=false
-  mesh.frustumCulled=false
-  parent.add(mesh)
-
-  function update(elapsed,px,pz,range,charge,waveProgress,waveAlpha,showGuide=true){
-    const active=range>0.1&&(showGuide||waveAlpha>0.005)
-    mesh.visible=active
-    if(!active)return
-    mesh.position.set(px,0.031,pz)
-    mesh.scale.setScalar(range)
-    uniforms.uTime.value=elapsed
-    uniforms.uCharge.value=Math.max(0,Math.min(1,charge||0))
-    uniforms.uWave.value=Math.max(0,Math.min(1,waveProgress||0))
-    uniforms.uWaveAlpha.value=Math.max(0,Math.min(1,waveAlpha||0))
-    uniforms.uShowGuide.value=showGuide?1:0
-  }
-
-  function dispose(){
-    parent.remove(mesh)
-    geo.dispose()
-    mat.dispose()
-  }
-
-  return {update,dispose}
-}
-
 // Reuses native Combat Studio projectileMesh('arrow') + strip() energy ribbon trails.
 export function createParabolicArrowPool(parent,palette){
-  const upVec=new T.Vector3(0,1,0)
-  const slots=Array.from({length:MAX_MAGIC_ARROWS},()=>{
+  const slots=Array.from({length:MAX_ARROWS},()=>{
     const dart=projectileMesh(parent,'arrow',palette)
     dart.visible=false
     dart.scale.setScalar(1.38)
@@ -391,6 +305,7 @@ export function createParabolicArrowPool(parent,palette){
         continue
       }
       s.dart.visible=true
+      s.dart.scale.setScalar(1.38*a.radius/0.18)
       s.dart.position.set(a.x,a.y,a.z)
       if(Math.abs(a.vx)+Math.abs(a.vy)+Math.abs(a.vz)>1e-3){
         s.dart.lookAt(a.x+a.vx,a.y+a.vy,a.z+a.vz)
@@ -407,12 +322,10 @@ export function createParabolicArrowPool(parent,palette){
           const px=p0.x+(p1.x-p0.x)*t
           const py=p0.y+(p1.y-p0.y)*t
           const pz=p0.z+(p1.z-p0.z)*t
-          const halfW=(0.04+0.13*u)*Math.sin(Math.min(1,u*1.12)*Math.PI)
+          const halfW=a.radius/0.18*(0.04+0.13*u)*Math.sin(Math.min(1,u*1.12)*Math.PI)
           lo.set(px,py-halfW,pz)
           hi.set(px,py+halfW,pz)
-          if(Math.abs(a.vy)>0.2){
-            lo.addScaledVector(upVec,0)
-          }
+
         })
       }else{
         s.ribbon.draw(elapsed,0,()=>{})

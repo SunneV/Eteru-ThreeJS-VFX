@@ -81,5 +81,5 @@ export function createSurvivalEntry({session,selection,toast,load=()=>import('..
     intent.dispose()
     cancel()
   }
-  return {warm,watch,enter,dispose}
+  return {warm,watch,enter,dispose,get ready(){return !!startSurvival}}
 }

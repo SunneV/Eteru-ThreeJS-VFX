@@ -48,6 +48,26 @@ function picker(t,{defer=false,beforeSelect}={}){
   return {rail,box,field,root,session,calls,select,query,key,row,selected,rect}
 }
 
+test('a covering workspace suspends the rail without resetting a search or a manual hide',t=>{
+  const {rail,root,field,calls,query}=picker(t)
+  query('#412')
+  rail.suspend(true)
+  calls.length=0
+  rail.sync()
+  rail.refresh()
+  assert.equal(rail.step(1),false)
+  assert.equal(rail.visible,false)
+  assert.equal(root.hidden,true)
+  assert.deepEqual(calls,[])
+  rail.suspend(false)
+  assert.equal(rail.visible,true)
+  assert.equal(field.value,'#412')
+  rail.toggle(false)
+  rail.suspend(true)
+  rail.suspend(false)
+  assert.equal(rail.visible,false)
+})
+
 test('a synchronous cut reads the viewport once before the HUD changes and preserves the clicked row',t=>{
   const {box,root,session,calls,query,row,selected,rail}=picker(t)
   for(const id of [1,412,515,1537]){

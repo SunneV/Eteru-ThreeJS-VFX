@@ -1,0 +1,285 @@
+/* A single report, with independent combat and reward views on small screens. */
+[data-screen=results] .svScreen{padding:clamp(8px,2.1vmin,26px);background:#020811b8}
+.svSummary{
+  --medal:#ffda8b;--stroke:#afcde32b;--gutter:2em;
+  font-size:clamp(13px,min(1.07vw,1.96vh),16px);
+  width:min(71em,100%);height:min(50em,calc(100dvh - 5vmin));min-width:0;
+  display:flex;flex-direction:column;overflow:hidden;
+  border-radius:14px;border:1px solid #dcb57974;
+  background:radial-gradient(ellipse at 10% 12%,#1b3143ba,transparent 58%),linear-gradient(140deg,#111f2dfe,#081321fc);
+  box-shadow:0 25px 100px #020710b8,inset 0 0 0 4px #0e1626
+}
+.svSummary[data-result=lost]{--medal:#ff9e85}
+.svSummary[data-result=trial]{--medal:#8feee1}
+.svOutcome,.svAgain,.svOutcome small,.svTallies,.svReportBody,.svSummary nav,.svLedger>div,
+.svFlow figcaption,.svFlow footer,.svSources,.svSources li,.svHonors>div,.svHonors span{display:flex;align-items:center}
+.svOutcome{
+  position:relative;flex:none;min-height:8.7em;padding:1em var(--gutter) 1em 10.1em;overflow:hidden;
+  border-bottom:1px solid var(--stroke);
+  background:radial-gradient(ellipse 42% 140% at 15% 50%,color-mix(in srgb,var(--medal) 14%,transparent),transparent),
+    linear-gradient(95deg,#29343c24,#172738,#1a2c39)
+}
+.svOutcome:after{
+  position:absolute;bottom:0;left:2%;width:43%;height:1px;content:"";
+  background:linear-gradient(90deg,transparent,var(--medal),transparent)
+}
+.svLaurel{
+  position:absolute;left:1.55em;top:50%;transform:translateY(-50%) rotate(9deg);
+  width:7.1em;height:7.1em;border-radius:50%;border:1px solid color-mix(in srgb,var(--medal) 68%,transparent);
+  background:radial-gradient(closest-side,#46555f,#131f2e 79%,#152331 83%,#24333c);
+  box-shadow:0 0 0 5px #ffe4a00a,0 0 2em color-mix(in srgb,var(--medal) 18%,transparent)
+}
+.svLaurel:before,.svLaurel:after{position:absolute;content:"";inset:-.75em;border-radius:inherit}
+.svLaurel:before{border:1px dashed var(--medal);opacity:.28;transform:rotate(12deg)}
+.svLaurel:after{
+  inset:-1.6em;background:repeating-conic-gradient(var(--medal) 0deg 1deg,transparent 1deg 15deg);
+  mask:radial-gradient(closest-side,transparent 76%,#000 77%,#000 88%,transparent 90%);opacity:.42
+}
+.svLaurel img{
+  position:absolute;width:136%;height:136%;left:-18%;top:-15%;transform:rotate(-9deg);
+  mix-blend-mode:lighten;mask:radial-gradient(closest-side,#000 54%,transparent 84%)
+}
+.svVerdict{min-width:12em;display:grid;gap:.22em;flex:none}
+.svVerdict .svTag{color:var(--medal);letter-spacing:.155em;font-size:.73em}
+#survivalStudio .svVerdict h2{font-size:3.17em;line-height:1.01}
+.svVerdict span{font-size:.87em;color:var(--muted)}
+.svVerdict i{color:var(--medal);font-size:.67em;margin:0 .45em;font-style:normal}
+.svTallies{justify-content:space-between;flex:1;margin-left:2em}
+.svTallies div{border-left:1px solid var(--stroke);padding-left:clamp(.65em,1.4vw,1.75em)}
+.svTallies small{color:var(--muted);gap:.45em;font-weight:750;white-space:nowrap}
+.svTallies .svSvgIcon{width:1.3em;height:1.3em;color:var(--medal)}
+.svTallies b{font-size:1.6em;letter-spacing:-.03em}
+.svReportBody{flex:1;align-items:stretch;min-height:0}
+.svReportBody>section,.svEarnings{
+  display:flex;flex-direction:column;min-width:0;overflow:auto;scrollbar-width:thin;
+  padding:1.5em var(--gutter);gap:1em
+}
+.svReportBody>section{width:61%}
+.svEarnings{width:39%;background:#030e182e;border-left:1px solid var(--stroke)}
+.svSummary nav{background:#040d197d;border:1px solid var(--stroke);border-radius:8px;padding:3px;flex:none;gap:2px}
+.svSummary nav[data-tabs=report]{display:none}
+#survivalStudio .svSummary nav button{
+  font-size:.91em;flex:1;line-height:1.1;min-height:2.48em;padding:.6em .2em;
+  color:var(--muted);background:none;border-color:transparent;border-radius:5px;white-space:nowrap
+}
+#survivalStudio .svSummary nav button:is(:hover,[aria-pressed=true]){
+  background:linear-gradient(135deg,#edba6145,#b68f4824);color:#ffe0a6;border-color:#e9be756e
+}
+.svDamageChart{display:flex;flex-direction:column;flex:1;gap:.82em}
+.svDamageChart>header,.svHonors small,.svEarnings h3,.svFlow figcaption b{
+  color:var(--muted);font-size:.78em;letter-spacing:.12em;text-transform:uppercase;font-weight:900
+}
+.svDamageChart>header{display:flex;align-items:center;justify-content:space-between}
+.svDamageChart>header b{font-size:1.72em;letter-spacing:0;color:var(--text);line-height:1}
+.svDamageChart ol,.svSources ul{list-style:none;padding:0;margin:0}
+.svDamageChart ol{display:grid;gap:.5em}
+.svDamageChart li{display:grid;grid-template-columns:1.75em 9.65em minmax(2em,1fr) 5.85em 3.4em;align-items:center;gap:.58em}
+.svDamageChart ol.svHigh li{grid-template-columns:1.75em 9.65em minmax(2em,1fr) 5.85em}
+.svDamageChart li .svSvgIcon{
+  color:var(--ink);height:1.82em;width:1.82em;padding:.22em;background:color-mix(in srgb,var(--ink) 9%,#0b1521);
+  border:1px solid color-mix(in srgb,var(--ink) 33%,transparent);border-radius:5px
+}
+.svDamageChart li span{font-size:.89em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.svDamageChart li b,.svDamageChart small{text-align:right;font-size:.9em}
+.svDamageChart li small{color:var(--muted);font-size:.81em}
+.svDamageChart li i{display:block;height:.5em;background:#7392ae23;border-radius:2px}
+.svDamageChart li i i{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 68%,#142b3c),var(--ink));
+  box-shadow:0 0 .58em color-mix(in srgb,var(--ink) 28%,transparent);transform-origin:left
+}
+.svDamageChart:has(li):not(:has(li:nth-child(5))) .svFlow>div{height:8.7em}
+.svFlow{margin:auto 0 0;padding-top:.83em;border-top:1px solid var(--stroke)}
+.svFlow figcaption,.svFlow footer{justify-content:space-between;color:var(--muted)}
+.svFlow figcaption span{font-size:.84em}
+.svFlow strong{margin-left:.27em;color:#93ece3}
+.svFlow>div{height:4.45em;position:relative;display:flex;color:#71dad6;margin:.22em 0}
+.svFlow svg{position:absolute;inset:0;width:100%;height:100%}
+.svFlow footer{font-size:.74em}
+.svFlow i{position:relative;flex:1;min-width:0;font-style:normal}
+.svFlow i span{display:none;position:absolute;bottom:96%;left:50%;transform:translateX(-50%);z-index:1;
+  background:#0b1826;color:#e5fff7;border:1px solid #60b4b5;border-radius:4px;padding:.3em .53em;font-size:.82em;white-space:nowrap}
+.svFlow i.early span{left:0;transform:none}
+.svFlow i.late span{left:auto;right:0;transform:none}
+.svFlow i:hover{background:#79edeb38;box-shadow:inset 1px 0 #83d6ce}
+.svFlow i:hover span{display:block}
+.svSummary:has(.svDamageChart li):not(:has(.svDamageChart li:nth-child(5))){height:min(42.8em,calc(100dvh - 5vmin))}
+#survivalStudio .svEarnings h3{font:normal 1.74em/1.26 var(--serif);text-transform:none;letter-spacing:-.03em}
+.svSources{gap:1.55em}
+.svGoldRing{position:relative;overflow:clip;width:45%;flex:none;aspect-ratio:1;display:grid;place-items:center;
+  background:radial-gradient(closest-side,#e3b35b14,transparent)}
+.svGoldRing>svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg)}
+.svGoldRing>div{display:grid;place-items:center;gap:.2em}
+.svGoldRing .svMoney{font-size:1.22em;letter-spacing:-.04em}
+.svGoldRing .svMoney svg{width:1.22em;height:1.22em}
+.svGoldRing small{color:var(--muted);font-size:.77em}
+.svSources ul{flex:1;display:grid;gap:.38em}
+.svSources li{font-size:.9em;gap:.55em;color:var(--muted)}
+.svSources li i{width:.65em;height:.65em;border-radius:2px;transform:rotate(45deg)}
+.svSources li b{margin-left:auto;color:var(--text)}
+.svLedger{display:grid;gap:.46em;padding:1em 0;border-block:1px solid var(--stroke);color:var(--muted);font-size:.92em}
+.svLedger>div{justify-content:space-between}
+.svLedger b{color:#ffa799}
+.svLedger .svMoney{color:var(--text)}
+.svDeposit,.svLedger .svDeposit .svMoney{color:#ffda8b;font-size:1.23em;font-weight:900}
+.svHonors{font-size:.93em;color:var(--gold)}
+.svHonors small{display:block;margin-bottom:.75em}
+.svHonors>div{flex-wrap:wrap;gap:.66em 1.04em}
+.svHonors span{font-size:.92em;gap:.3em}
+.svHonors .svSvgIcon{width:1.23em;height:1.23em}
+#survivalStudio .svHonors p{margin-top:.45em;font-size:.95em}
+.svTraining{justify-content:center;align-items:center;text-align:center}
+.svTraining>.svSvgIcon{color:var(--medal);width:4em;height:4em}
+.svAgain{flex:none;padding:1.04em var(--gutter);border-top:1px solid var(--stroke);gap:.72em;background:#070e1885}
+#survivalStudio .svAgain button{min-width:8.5em}
+#survivalStudio .svAgain .svPrimary{min-width:12em;margin-left:auto}
+.svAgain .svSvgIcon{width:1.25em;height:1.25em}
+@media(max-width:425px){
+  #survivalStudio .svAgain{display:grid;grid-template-columns:1.46fr auto 1fr}
+  #survivalStudio .svAgain button,#survivalStudio .svAgain button.svPrimary{min-width:0;margin:0;font-size:.95em;line-height:1.15;height:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .svDamageChart li i i{animation:svFill .39s cubic-bezier(.15,.83,.3,1)}
+  .svGoldRing>svg{animation:svRing .5s ease-out}
+}
+@keyframes svFill{from{transform:scaleX(0)}}
+@keyframes svRing{from{opacity:.42;transform:rotate(-90deg) scale(.93)}}
+@media(max-height:780px),(max-width:980px){
+  .svSummary{--gutter:1.45em}
+  .svOutcome{min-height:7.7em;padding-left:9em}
+  .svLaurel{width:6.25em;height:6.25em;left:1.3em}
+  .svReportBody>section,.svEarnings{padding-block:1.1em;gap:.88em}
+  .svDamageChart ol{gap:.39em}
+  .svFlow>div{height:3.85em}
+  .svSources{gap:1em}
+  .svAgain{padding-block:.81em}
+}
+@media(max-width:890px){
+  .svSummary{--gutter:1.2em}
+  .svTallies{margin-left:.5em}
+  .svTallies div{padding-left:.9em}
+  .svVerdict{min-width:11em}
+  .svVerdict .svTag{font-size:.67em}
+  .svReportBody>section{width:59%}
+  .svEarnings{width:41%}
+  .svGoldRing .svMoney{font-size:1.1em}
+  .svSources ul{gap:.25em}
+  .svHonors>div{gap:.46em .83em}
+}
+@media(max-height:670px){
+  .svOutcome{min-height:6.6em;padding-block:.72em;padding-left:7.86em}
+  .svLaurel{width:5.25em;height:5.25em}
+  #survivalStudio .svVerdict h2{font-size:2.55em}
+  .svReportBody>section,.svEarnings{padding-block:.83em;gap:.73em}
+  .svGoldRing{max-width:10.1em}
+  .svDamageChart{gap:.6em}
+  .svDamageChart ol{gap:.25em}
+  .svFlow>div{height:3.14em}
+  .svAgain{padding-block:.63em}
+  #survivalStudio .svAgain .svPrimary{min-height:40px;padding-block:.5em}
+}
+@media(max-width:765px){
+  .svSummary{width:min(43em,100%);height:min(57.5em,calc(100dvh - 5vmin));--gutter:1.15em}
+  .svSummary nav[data-tabs=report]{display:flex;margin:.75em var(--gutter) .17em}
+  .svSummary[data-view=combat] .svEarnings,.svSummary[data-view=rewards] .svCombatReport{display:none}
+  .svReportBody>section,.svEarnings{width:100%;border:0}
+  .svGoldRing{max-width:12.4em}
+  .svTallies{margin-left:1em}
+  .svTallies div{padding-left:.72em}
+  .svTallies small .svSvgIcon{display:none}
+  .svTallies b{font-size:1.32em}
+  #survivalStudio .svVerdict h2{font-size:2.48em}
+  #survivalStudio .svAgain button{padding-inline:.8em;min-width:0}
+  #survivalStudio .svAgain .svPrimary{min-width:9em}
+}
+@media(max-width:590px){
+  .svSummary{--gutter:1em}
+  .svOutcome{flex-wrap:wrap;gap:.92em;padding:.95em var(--gutter)}
+  .svLaurel{width:5em;height:5em;left:1.6em;top:3.72em}
+  .svVerdict{margin-left:7.33em;min-width:0}
+  .svVerdict .svTag{font-size:.7em}
+  .svTallies{margin:0;flex:0 0 100%;border-top:1px solid var(--stroke);padding-top:.75em}
+  .svTallies div{padding-left:0;border-left:none}
+  .svTallies small{font-size:.8em}
+  .svDamageChart li,.svDamageChart ol.svHigh li{
+    grid-template-columns:1.75em 1fr auto auto;gap:.24em .65em;align-items:center
+  }
+  .svDamageChart li .svSvgIcon{grid-row:1/3}
+  .svDamageChart li>i{grid-column:2/5;grid-row:2;height:4px}
+  .svDamageChart li b{grid-column:3;grid-row:1}
+  .svDamageChart li small{grid-column:4;grid-row:1;width:3.4em}
+  .svDamageChart ol{gap:.62em}
+  #survivalStudio .svAgain .svPrimary{min-height:40px;font-size:1em;padding:.7em .83em}
+}
+@media(max-width:390px),(max-width:590px) and (max-height:690px){
+  .svSummary{--gutter:.8em}
+  .svTallies small{font-size:.73em}
+  .svVerdict{margin-left:6.42em}
+  .svLaurel{left:1.17em;width:4.7em;height:4.7em}
+  .svAgain{gap:.5em}
+  .svAgain .svSvgIcon{display:none}
+  #survivalStudio .svAgain button{padding-inline:.55em}
+  #survivalStudio .svAgain .svPrimary{min-width:0}
+  .svDamageChart ol{gap:.43em}
+  .svFlow>div{height:3em}
+}
+@media(max-height:700px) and (max-width:590px){
+  .svOutcome{padding-block:.67em;gap:.56em}
+  .svLaurel{top:3.26em}
+  .svTallies{padding-top:.52em}
+  .svDamageChart{gap:.62em}
+  .svReportBody>section,.svEarnings{padding-block:.7em}
+}
+@media(max-height:690px) and (min-width:520px) and (max-width:765px){
+  .svSummary{font-size:12px}
+  .svDamageChart ol{gap:.17em}
+  .svLedger{padding-block:.67em}
+}
+@media(max-height:700px) and (max-width:519px){
+  .svDamageChart ol{gap:.25em}
+  #survivalStudio .svAgain .svPrimary{min-height:36px;padding-block:.52em}
+  .svAgain{padding-block:.42em}
+  .svFlow>div{height:2.87em}
+}
+@media(max-height:620px) and (max-width:519px){
+  .svSummary{font-size:12px}
+  .svSummary nav[data-tabs=report]{margin-block:.45em 0}
+  .svVerdict .svTag{font-size:.64em}
+  .svOutcome{gap:.4em;padding-block:.53em}
+  #survivalStudio .svVerdict h2{font-size:2.2em}
+  .svLaurel{width:4em;height:4em;top:3em}
+  .svTallies{padding-top:.37em}
+  .svGoldRing{max-width:9.2em}
+  .svDamageChart ol{gap:.14em}
+  .svDamageChart li .svSvgIcon{width:1.55em;height:1.55em}
+  .svSummary nav[data-tabs=report]{margin-top:.22em}
+  .svFlow footer{display:none}
+  .svDamageChart li{gap:.1em .58em}
+  .svFlow{padding-top:.47em}
+  .svFlow>div{height:2.34em}
+  .svLedger{gap:.28em;padding-block:.68em}
+  .svHonors>div{gap:.39em .8em}
+  .svHonors small{margin-bottom:.55em}
+}
+@media(max-height:530px) and (min-width:520px){
+  .svSummary{font-size:12px}
+  .svOutcome{flex-wrap:nowrap;gap:.35em;min-height:4.7em;padding:.35em var(--gutter) .35em 5.78em}
+  .svLaurel{width:3.67em;height:3.67em;top:50%}
+  .svTallies{flex:1;margin:0;padding:0;border:0}
+  .svVerdict{min-width:11em;margin:0}
+  .svVerdict .svTag{display:none}
+  #survivalStudio .svVerdict h2{font-size:1.9em}
+  .svAgain{padding-block:.4em}
+  #survivalStudio .svAgain button,#survivalStudio .svAgain .svPrimary{min-height:34px;padding:.48em .83em}
+  .svSummary nav[data-tabs=report]{margin-block:.35em 0}
+  .svReportBody>section,.svEarnings{gap:.58em;padding-block:.55em}
+  .svSummary nav[data-tabs=metric]{position:sticky;top:0;background:#0b1522;z-index:2}
+  .svDamageChart li,.svDamageChart ol.svHigh li{grid-template-columns:1.75em 9.65em minmax(2em,1fr) 5.85em 3.4em;gap:.48em}
+  .svDamageChart li .svSvgIcon,.svDamageChart li>i,.svDamageChart li b,.svDamageChart li small{grid-row:auto;grid-column:auto}
+  .svDamageChart li>i{height:.46em}
+  .svDamageChart ol{gap:.13em}
+  .svSources{justify-content:center}
+  .svSources ul{max-width:15em}
+  .svLedger{padding-block:.55em}
+  .svGoldRing{max-width:9.6em}
+  .svFlow>div{height:3.5em}
+}

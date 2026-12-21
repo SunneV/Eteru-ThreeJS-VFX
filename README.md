@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>4,925 presets</strong> · 561 minis · 46 blocks · 139 block parts · 38 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>4,927 presets</strong> · 561 minis · 46 blocks · 139 block parts · 38 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -54,6 +54,10 @@
 [More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
 
 ## What's new
+
+[Survival](docs/SURVIVAL.md) is playable locally at `/?survival=1`. Recruit heroes and unlock spells separately in the Forge. Build a hero across six waves, discover a Rare ultimate and take on the Crimson Wing Count. Inspect the skill charts, gold and oaths after a run.
+
+[Angel Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4926&src=github) and [Dawn Pillar](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4927&src=github) bring two Survival ultimates to the VFX catalog. Choose **Ultimate level** from 1 to 5 to preview the reach and strength of each cast.
 
 **v2026.12.12 · [Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 561 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Crescent Furrows**, **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
 
@@ -108,9 +112,10 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 4,925 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 4,927 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
 | [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 38 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels, shot selection and timeline scrubbing |
+| [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal |
 
 [Run locally](docs/STUDIO.md#run-locally) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)

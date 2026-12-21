@@ -1,131 +1,87 @@
-// Infinite Combat Studio procedural grid floor for Eteru Survival.
-// Matches src/engine/soundstage.js grid look, anti-aliasing and lighting response,
-// with infinite world-locked coordinates and temporary glowing crater marks.
 import * as T from 'three'
+import {disposeTree} from '../core/dispose.js'
 import {fxMaterial} from '../core/material.js'
+import {lcg,randomFloats} from '../core/rng.js'
+import {createMeadow} from './grass.js'
+import {createPaving} from './paving.js'
+import {hallAxis} from './passage.js'
+import {createArcade,createRuins} from './ruins.js'
 
-export const STUDIO_FLOOR_Y=-0.018
-const FLOOR_SIZE=240
-const MAX_CRATERS=4
+const vertex=`
+  uniform vec2 center;
+  uniform float seconds,scale;
+  varying float glow;
+  varying vec3 color;
+  void main(){
+    vec3 p=position*vec3(34.,4.,34.);
+    float t=seconds*(.18+position.x*.28)+position.z*68.;
+    p.xz=mod(p.xz-center+17.,34.)+center-17.;
+    p.xz+=.4*vec2(cos(t),sin(t*1.42));
+    p.y=mod(p.y+seconds*.19,4.);
+    glow=sin(3.14159*p.y*.25)*(.6+.4*sin(t*4.));
+    color=position.x>.48?vec3(.29,.76,1.):vec3(1.,.51,.18);
+    vec4 v=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*v;
+    gl_PointSize=clamp(scale*(.45+position.z)/max(.1,-v.z),1.,21.);
+  }`
+const fragment=`
+  varying float glow;
+  varying vec3 color;
+  void main(){
+    vec2 p=gl_PointCoord*2.-1.;
+    float d=dot(p,p);
+    float v=max(0.,1.-d);
+    gl_FragColor=vec4(color*(.2+1.8*exp(-d*17.)),glow*v*v);
+  }`
 
-export function createGraveyardWorld(scene){
+export function createGraveyardWorld(scene,mist){
   const root=new T.Group()
-  root.name='survival_studio_floor'
+  root.name='Graveyard'
   scene.add(root)
-
-  const uPlayerXZ={value:new T.Vector2(0,0)}
-  const uLightPos={value:new T.Vector3(0,0.85,0)}
-  const uFlux={value:new T.Color(0xffb454).multiplyScalar(2.2)}
-  const uCraters={value:Array.from({length:MAX_CRATERS},()=>new T.Vector4(0,0,0,0))}
-  let nextCrater=0
-
-  const groundGeo=new T.PlaneGeometry(FLOOR_SIZE,FLOOR_SIZE,1,1).rotateX(-Math.PI*0.5)
-  const groundMat=fxMaterial({
-    uniforms:{uPlayerXZ,uLightPos,uFlux,uCraters},
-    colorspace:true,
-    vertex:`
-      varying vec3 vWorld;
-      void main(){
-        vWorld=(modelMatrix*vec4(position,1.0)).xyz;
-        gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.0);
-      }
-    `,
-    fragment:`
-      varying vec3 vWorld;
-      uniform vec2 uPlayerXZ;
-      uniform vec3 uLightPos,uFlux;
-      uniform vec4 uCraters[4];
-      vec2 seam(vec2 p){
-        return abs(fract(p+0.5)-0.5)/max(vec2(0.0001),fwidth(p));
-      }
-      void main(){
-        vec2 p=vWorld.xz;
-        float dist=length(p-uPlayerXZ);
-        vec3 L=uLightPos-vWorld;
-        float attenuation=1.0/(0.76+dot(L,L));
-
-        vec2 spacing=seam(p);
-        float lines=1.0-smoothstep(0.0,0.91,min(spacing.x,spacing.y));
-        vec2 blockSpacing=seam(p*0.1);
-        float major=1.0-smoothstep(0.0,1.15,min(blockSpacing.x,blockSpacing.y));
-        float base=1.0-smoothstep(14.0,44.0,dist);
-
-        vec3 col=vec3(0.011,0.022,0.028)+base*vec3(0.052,0.085,0.098)*(lines*0.62+major*0.36);
-        col+=0.012*uFlux*attenuation;
-
-        for(int i=0;i<4;i++){
-          vec4 cr=uCraters[i];
-          if(cr.w<=0.001||cr.z<=0.001)continue;
-          float cd=length(p-cr.xy)/cr.z;
-          if(cd<1.35){
-            float inner=1.0-smoothstep(0.0,0.95,cd);
-            float rim=1.0-smoothstep(0.0,0.28,abs(cd-0.78));
-            col=mix(col,vec3(0.018,0.014,0.015),inner*min(1.0,cr.w*1.2));
-            col+=vec3(1.0,0.44,0.12)*(inner*0.32+rim*0.85)*cr.w;
-          }
-        }
-        gl_FragColor=vec4(col,1.0);
-      }
-    `
-  })
-
-  const groundMesh=new T.Mesh(groundGeo,groundMat)
-  groundMesh.position.y=STUDIO_FLOOR_Y
-  groundMesh.receiveShadow=true
-  groundMesh.frustumCulled=false
-  groundMesh.name='Studio floor'
-  root.add(groundMesh)
-
-  const fields={
-    stampTrail(){},
-    stampCut(){},
-    stampCrater(wx,wz,radius,emberAmt=1.0){
-      const slot=uCraters.value[nextCrater%MAX_CRATERS]
-      nextCrater++
-      slot.set(wx,wz,Math.max(0.5,radius),Math.min(1.25,emberAmt))
-    },
-    recenter(px,pz){uPlayerXZ.value.set(px,pz)},
-    clearFarWrap(){},
-    flush(){},
-    dispose(){}
+  const hall=new T.Group(),arena=new T.Group()
+  hall.name='Chapter entrance'
+  const front=createArcade(),rear=front.clone()
+  rear.rotation.y+=Math.PI
+  rear.position.set(1.7,0,1.7)
+  rear.visible=false
+  hall.add(front,rear)
+  root.add(arena,hall)
+  const paving=createPaving(arena,hall),ruins=createRuins(arena)
+  const meadow=createMeadow(arena,paving.field,mist?.flow)
+  const u={center:{value:new T.Vector2()},seconds:{value:0},scale:{value:72}}
+  const dust=new T.BufferGeometry()
+  const seeds=randomFloats(720*3,lcg(713))
+  dust.setAttribute('position',new T.BufferAttribute(seeds,3))
+  const motes=new T.Points(dust,fxMaterial({
+    uniforms:u,vertex,fragment,transparent:true,depthWrite:false,blending:T.AdditiveBlending
+  }))
+  motes.frustumCulled=false
+  root.add(motes)
+  function update(run,dt,lod,portrait,view){
+    const axis=run.specimen?0:hallAxis
+    hall.position.set(axis,0,axis)
+    hall.rotation.y=run.specimen?0:Math.PI
+    hall.visible=portrait
+    arena.visible=!portrait
+    paving.update(run,dt,lod,portrait)
+    ruins.sync(run,portrait,lod,view)
+    meadow.update(run,lod,portrait,view)
+    u.center.value.set(run.entry?.x??run.x,run.entry?.z??run.z)
+    u.seconds.value=run.airTime
+    u.scale.value=portrait?86:67
+    dust.setDrawRange(0,200+lod*260)
   }
-
-  function setLight(light){
-    if(!light)return
-    uLightPos.value.copy(light.position)
-    uFlux.value.copy(light.color).multiplyScalar(light.intensity)
-  }
-
-  function update(dt,_elapsed,px,pz){
-    uPlayerXZ.value.set(px,pz)
-    groundMesh.position.set(px,STUDIO_FLOOR_Y,pz)
-    for(const cr of uCraters.value){
-      if(cr.w>0)cr.w=Math.max(0,cr.w-dt*0.24)
-    }
-  }
-
-  function reset(){
-    uPlayerXZ.value.set(0,0)
-    groundMesh.position.set(0,STUDIO_FLOOR_Y,0)
-    for(const cr of uCraters.value)cr.set(0,0,0,0)
-  }
-
+  let disposed=false
   function dispose(){
-    reset()
-    groundGeo.dispose()
-    groundMat.dispose()
-    scene.remove(root)
+    if(disposed)return
+    disposed=true
+    meadow.dispose()
+    disposeTree(root)
   }
-
-  return {
-    fields,
-    shrines:[],
-    urns:[],
-    breakUrn(){},
-    markShrineDone(){},
-    setLight,
-    update,
-    reset,
-    dispose
+  // The terrain keeps the active run frozen while a draft is rehearsed.
+  function reset(mode){
+    paving.reset(mode)
+    meadow.reset(mode)
   }
+  return {update,hall,rear,arena,crater:paving.crater,reset,dispose}
 }
