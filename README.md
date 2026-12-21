@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github"><strong>Open studio</strong></a> ·
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><strong>Play Survival</strong></a> ·
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
   <a href="#whats-new">What’s new</a> ·
   <a href="docs/STUDIO.md">Guide</a> ·
@@ -55,9 +56,22 @@
 
 ## What's new
 
-[Survival](docs/SURVIVAL.md) is playable locally at `/?survival=1`. Recruit heroes and unlock spells separately in the Forge. Build a hero across six waves, discover a Rare ultimate and take on the Crimson Wing Count. Inspect the skill charts, gold and oaths after a run.
+**v2026.12.13 · [Play Eteru Survival for free](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1)**
+
+A spell test grew into a single-player game inside the studio. Step through the gate as the Knight, survive six waves in Graveyard and find a rare ultimate. Recruit 15 heroes and unlock spells separately in the Forge. The game is still experimental and a strong build can quickly become overpowered.
+
+Aim with the mouse. Hold the left mouse button or Shift to preview a dash. Extra spells find targets automatically. [Read the controls and see how gifts work.](docs/SURVIVAL.md)
+
+<p align="center">
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-graveyard.webp" width="31%" alt="The Knight arrives through a rift in Graveyard"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-wave.webp" width="31%" alt="Eteru Slash and homing spells disperse a wave in the grass"></a>
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-dive.webp" width="31%" alt="Angel Strike drives a shock wave through the horde"></a>
+</p>
 
 [Angel Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4926&src=github) and [Dawn Pillar](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4927&src=github) bring two Survival ultimates to the VFX catalog. Choose **Ultimate level** from 1 to 5 to preview the reach and strength of each cast.
+
+<details>
+<summary>Previous releases</summary>
 
 **v2026.12.12 · [Volume Atlas](docs/VOLUME_ATLAS.md)** adds 100 volumetric presets and 561 standalone mini presets. Open **Creative → Library → Minis** and search for a material or spell. In Combat try **Crescent Furrows**, **Thunder Kiln**, **Glass Orchard** or **Arc Urchin**, or equip one of five new wards.
 
@@ -71,9 +85,6 @@ Use **Seed** above the camera controls to replay and share a variation. [Carmine
 | Attack variants | 34 | **38** | **+4** |
 | Fight plans | 12 | **12** | — |
 | Surface reactions | 7 | **7** | — |
-
-<details>
-<summary>Previous releases</summary>
 
 **v2026.12.11** speeds up catalog searches as you type. The effect counts are unchanged from v2026.12.10.
 

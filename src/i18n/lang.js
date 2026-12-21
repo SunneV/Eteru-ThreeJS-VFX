@@ -1,7 +1,7 @@
 import {categories} from '../catalog/collection.js'
 
 export const lang='en'
-export const version='2026.12.12'
+export const version='2026.12.13'
 export function setLanguage(){
   document.documentElement.lang='en'
   document.title='Eteru-ThreeJS-VFX · '+version

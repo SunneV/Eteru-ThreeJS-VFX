@@ -2,6 +2,15 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.13] - 2026-12-21 · Eteru Survival
+
+- [Play Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1) in the browser or open **Survival** in the offline edition. Recruit 15 heroes, choose from 19 spells, fight six waves in Graveyard and face the Crimson Wing Count.
+- Aim your primary weapon with the mouse. Additional attacks target enemies automatically. Hold the left mouse button or Shift to preview a dash. Upgrade it to Blink or Rift Gate and add elemental trails or shockwaves.
+- Find a rare ultimate during a run. Open the Forge, check the bestiary and compare damage, hits and kills in the battle report. See the [Survival guide](docs/SURVIVAL.md) for controls, progression and performance measurements. Combat balance is experimental.
+- Try [Angel Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4926) and [Dawn Pillar](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4927) in the VFX catalog at five power levels. There are now 4,927 presets.
+- Start the offline Node launcher on a consistent port so the browser can find the same save after a restart. The default is 8080. Existing saves on a custom port are available by setting `PORT` to that number.
+- Load Combat on demand and avoid repeated mist work when the field is unchanged. The studio navigation also keeps Survival inside the toolbar on narrow screens.
+
 ## [2026.12.12] - 2026-12-20 · Volume Atlas and seed variations
 
 - Explore 100 volumetric presets and 561 reusable minis in Volume Atlas. The catalog now has 4,925 presets.
