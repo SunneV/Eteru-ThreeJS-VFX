@@ -203,7 +203,7 @@ const atmosphereSettings=new Map(Object.entries({
   curse:dense,rift:dense,psyche:dense,elemental:dense,pyre:wide,umbra:wide
 }))
 export function atmosphere(group,r){
-  if(!supportsAtmosphere(r)||r.volume===0)return null
+  if(!supportsAtmosphere(r)||r.volume===0||r.lotusBloom)return null
   const lod=Math.min(3,Math.max(r.quality==='eco'?2:0,r.lod|0))
   const profile=profiles.get(r.kind),slot=value=>({value})
   const air=atmosphereSettings.get(r.kind)??{}

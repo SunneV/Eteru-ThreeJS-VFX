@@ -2,6 +2,10 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [Unreleased]
+
+- See [Lotus of Light](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=721) as an actual flower. Petals open one after another around the seed head, settle on a pool among lily pads and dissolve into beads that climb a column of light around the target. The loop closes without a visible seam. Single takes grow from a bud and wilt. The magic circle, spirals and loose leaves are gone.
+
 ## [2026.12.14] - 2026-12-21 · 16 languages
 
 - Use the studio and Eteru Survival in 16 languages: English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian and Russian. Pick a flag at the bottom of the start screen or use the flag button inside a workspace. The open view changes immediately and keeps your project, selection and run.

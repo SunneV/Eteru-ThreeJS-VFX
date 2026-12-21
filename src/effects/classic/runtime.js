@@ -34,7 +34,7 @@ set('splash ripple rain snow waterfall fountain wave',{detailed:hydro})
 set('bolt portal laser beam orb',{detailed:storm})
 set('portal',{detailedWhen:config=>config.realm})
 set('splash ripple fountain wave waterfall',{wetLens})
-set('meteor wind steps vortex flame shield',{upgrade:updatedRecipe})
+set('meteor wind steps vortex flame shield heal',{upgrade:updatedRecipe})
 const reactions=new Map([['cuts',cutsSolo],['freeze',frostSolo],['conduct',conductionSolo],
   ['dissolve',dissolveSolo],['drain',drainSolo],['bloom',bloomSolo]])
 set('nova wave ripple motes trail vines',{upgrade:r=>r.mod||r.subject==='cloud'?null:reactions.get(r.surfaceResponse)})

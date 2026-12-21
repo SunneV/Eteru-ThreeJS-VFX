@@ -281,6 +281,7 @@ set([29, 31, 32, 35, 43, 166, 432, 455, 493, 697, 769, 993], { groundedTrail: tr
 set([616, 670, 678, 754, 987], { reverseTrail: true })
 set([568, 569, 594, 600, 753], { rootVines: true })
 set(478, { blossomGrowth: true })
+set(721, { lotusBloom: true, mods: [] })
 set(457, { prisonGrowth: true })
 set([589, 750], { spireGrowth: true })
 set([407, 438], { moltenWall: true })
