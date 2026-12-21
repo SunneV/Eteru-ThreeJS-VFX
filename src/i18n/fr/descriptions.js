@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Une pluie oblique traverse un banc de nuages d'orage tandis que des impacts successifs propagent des ondulations rasantes.",
   fx4926:"Une épée ailée plane au-dessus d'un sceau",
   fx4926Part2:"enfonce sa pointe dans le sol et disperse des plumes dorées.",
-  fx4927:"Un cœur bleu ascendant retombe dans le sceau et jaillit en un faisceau vertical enveloppé d'une lumière en spirale."
+  fx4927:"Un cœur bleu ascendant retombe dans le sceau et jaillit en un faisceau vertical enveloppé d'une lumière en spirale.",
+  fx4928:"Un grand arbre peint se penche sous la rafale, perd une traînée de feuilles puis se redresse d’un ressort.",
+  fx4929:"De larges branches ploient sous une rafale, se relèvent tour à tour et libèrent un long flot de feuilles.",
+  fx4930:"Une rafale ondule sur les dômes d’un buisson peint et soulève les feuilles libres de sa cime."
 }

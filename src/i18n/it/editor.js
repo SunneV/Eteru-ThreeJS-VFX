@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Iscrizione completa",
   coreApproach:"Avvicinamento al nucleo",
   orbitalRelease:"Rilascio orbitale",
+  calm:"Calma",
   rootView:"Vista delle radici",
   risingGrowth:"Crescita ascendente",
   fullSpread:"Diffusione completa",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"Punto Z",
   positiveGravityPullsDownNegativeForceAttracts:"La gravità positiva tira verso il basso. La forza negativa attrae e quella positiva respinge. Sposta il punto con X, Y e Z.",
   ultimateLevel:"Livello definitivo",
+  grovePlant:"Pianta",
+  walkBehindPreview:"Anteprima del passaggio dietro",
+  leafGlow:"Bagliore delle foglie",
+  paperGrain:"Grana della carta",
+  windRibbons:"Nastri di vento",
+  crownDelay:"Ritardo della chioma",
+  cutaway:"Sezione",
+  naturalLight:"Luce naturale",
+  touchResponse:"Risposta al tocco",
   finisher:"Colpo finale"
 }
 

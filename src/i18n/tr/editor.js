@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Tam yazıt",
   coreApproach:"Çekirdeğe yaklaşma",
   orbitalRelease:"Yörünge salınımı",
+  calm:"Sakinlik",
   rootView:"Kök görünümü",
   risingGrowth:"Yükselen büyüme",
   fullSpread:"Tam yayılım",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"Nokta Z",
   positiveGravityPullsDownNegativeForceAttracts:"Pozitif yerçekimi aşağı çeker. Negatif kuvvet çeker, pozitif kuvvet iter. Noktayı X, Y ve Z ile hareket ettirin.",
   ultimateLevel:"Nihai seviye",
+  grovePlant:"Bitki",
+  walkBehindPreview:"Arkadan geçiş önizlemesi",
+  leafGlow:"Yaprak parıltısı",
+  paperGrain:"Kâğıt dokusu",
+  windRibbons:"Rüzgâr şeritleri",
+  crownDelay:"Taç gecikmesi",
+  cutaway:"Kesit",
+  naturalLight:"Doğal ışık",
+  touchResponse:"Dokunma tepkisi",
   finisher:"Bitirici"
 }
 

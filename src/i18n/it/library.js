@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Forme arcane",
   volumeAtlas:"Atlante dei volumi",
   survivalUltimates:"Ultimate di sopravvivenza",
+  watercolorGrove:"Boschetto ad acquerello",
   aGoldenEdgeDissolvesTheCasterAnd:"Un filo dorato dissolve l'incantatore e la spada.",
   lightningFollowsWaterAroundDryGround:"Il fulmine segue l'acqua attorno al terreno asciutto.",
   frostLocksTheCrestWhileWaterStill:"Il gelo blocca la cresta mentre l'acqua scorre ancora.",

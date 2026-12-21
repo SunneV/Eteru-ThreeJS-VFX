@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Arkane Formen",
   volumeAtlas:"Volumenatlas",
   survivalUltimates:"Ultimative Überlebensfähigkeiten",
+  watercolorGrove:"Aquarellhain",
   aGoldenEdgeDissolvesTheCasterAnd:"Eine goldene Schneide löst den Zaubernden und das Schwert auf.",
   lightningFollowsWaterAroundDryGround:"Der Blitz folgt dem Wasser und umgeht trockenen Boden.",
   frostLocksTheCrestWhileWaterStill:"Der Wellenkamm erstarrt im Frost, während das Wasser weiterfließt.",

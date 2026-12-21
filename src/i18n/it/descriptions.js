@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Pioggia obliqua attraversa uno strato di nubi temporalesche mentre impatti successivi propagano basse increspature.",
   fx4926:"Una spada alata resta sospesa sopra un sigillo",
   fx4926Part2:"conficca la punta nel terreno e sparge piume dorate.",
-  fx4927:"Un nucleo blu ascendente ricade nel sigillo ed erutta in un raggio verso l'alto avvolto da luce a spirale."
+  fx4927:"Un nucleo blu ascendente ricade nel sigillo ed erutta in un raggio verso l'alto avvolto da luce a spirale.",
+  fx4928:"Un alto albero dipinto si piega alla raffica, perde una scia di foglie e torna dritto di scatto.",
+  fx4929:"Ampi rami cedono a una raffica, si rialzano a turno e liberano un lungo flusso di foglie.",
+  fx4930:"Una raffica increspa le cupole di un cespuglio dipinto e solleva foglie sciolte dalla chioma."
 }

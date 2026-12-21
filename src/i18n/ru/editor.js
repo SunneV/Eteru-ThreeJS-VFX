@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Полная надпись",
   coreApproach:"Приближение к ядру",
   orbitalRelease:"Орбитальный отход",
+  calm:"Покой",
   rootView:"Вид от корней",
   risingGrowth:"Восходящий рост",
   fullSpread:"Полный охват",
@@ -2017,6 +2018,15 @@ export const editorTerms={
   pointZ:"Точка Z",
   positiveGravityPullsDownNegativeForceAttracts:"Положительная гравитация тянет вниз. Отрицательная сила притягивает, а положительная отталкивает. Перемещайте точку по осям X, Y и Z.",
   ultimateLevel:"Уровень ультимейта",
+  grovePlant:"Растение",
+  walkBehindPreview:"Просмотр прохода позади",
+  leafGlow:"Сияние листьев",
+  paperGrain:"Зерно бумаги",
+  windRibbons:"Ленты ветра",
+  crownDelay:"Запаздывание кроны",
+  cutaway:"Раскрытие",
+  naturalLight:"Естественный свет",
+  touchResponse:"Реакция на касание",
   finisher:"Финишер"
 }
 

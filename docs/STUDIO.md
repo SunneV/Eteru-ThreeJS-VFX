@@ -36,7 +36,7 @@ The [public counter](https://www.goatcounter.com/help/visitor-counter) is cached
 Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.
 
 * **Library → Minis** lists 561 reusable [Volume Atlas](VOLUME_ATLAS.md) clips. Filter by material, source name, element or phase. Drag a result to the grid or timeline. Each instance has its own palette, clock and transform. Use **Motion** to morph the shape, set gravity or move an attractive or repulsive point. In the full preset editor these controls appear under **Study and physics**. Hover over Parting Veil to push fog or Cinder Deflection to aim the fire. Pointer history lasts for the current take and is omitted from exported settings.
-* **Library → Presets** lists all 4,927 effects. **Blocks** contains 46 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
+* **Library → Presets** lists all 4,930 effects. **Blocks** contains 46 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
 * **Parts** lists 139 elements from the blocks. Search for sparks, a beam core, foam or a portal rim. For the individual parts of any preset, use the layers icon beside its ID. Preview and drag each part independently. **B** or **K** focuses the same library even when folded.
 * **My FX → History** opens stored versions. Preview a version and restore it as the current edit. Export JSON to keep a copy outside the browser.
 * **Insert** shows the time range for a click. **Entire timeline** fills the project, **From playhead** starts at the current time and **At impact** starts at the contact marked on the camera track. Drag the clip edges to adjust its length.
@@ -94,7 +94,9 @@ The studio prepares a preview after hovering over a result or narrowing a search
 
 ### From a preset to a fight
 
-The library groups 4,927 presets into 3,399 cards across 64 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+The library groups 4,930 presets into 3,402 cards across 65 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+
+Search for **Watercolor Grove** to find a painted [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928&src=github), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929&src=github) and a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930&src=github). **Roll** grows a new trunk, boughs and crown from the seed. Move the pointer over the leaves to push them. In **Parameters**, turn on **Walk-behind preview** to see the crown open for a figure behind the plant, or raise **Natural light** for physical shading and shadows.
 
 Search for **Survival Ultimates** to find [Angel Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4926&src=github) and [Dawn Pillar](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4927&src=github). In **Parameters**, change **Ultimate level** from 1 to 5 and scrub the timeline to compare the wings or the rising beam. **Density** controls sparks and falling feathers independently of the shockwave radius. At normal speed, the strike lands at 1.15 seconds and the wave reaches its full radius at 1.57 seconds.
 
@@ -148,7 +150,7 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 | Parameter | Values |
 | --- | --- |
-| `fx` | Preset ID from `1` through `4927`. Include it when using the options below. |
+| `fx` | Preset ID from `1` through `4930`. Include it when using the options below. |
 | `review=legends` | Open the Arcane Forms dashboard. Optional `fx` selects one of the nine spells. |
 | `creative=4736` | Open a preset as editable parts on the studio grid. |
 | `tracks=impact` | Start a review at its key frame with the timeline open. |

@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Gizemli Formlar",
   volumeAtlas:"Hacim atlası",
   survivalUltimates:"Hayatta kalma nihai yetenekleri",
+  watercolorGrove:"Suluboya Koruluğu",
   aGoldenEdgeDissolvesTheCasterAnd:"Altın bir kenar, büyücüyü ve kılıcı eritir.",
   lightningFollowsWaterAroundDryGround:"Şimşek, kuru zemin çevresinde suyu izler.",
   frostLocksTheCrestWhileWaterStill:"Don, su hâlâ akarken dalga tepesini kilitler.",

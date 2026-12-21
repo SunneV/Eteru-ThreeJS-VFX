@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Тайные формы",
   volumeAtlas:"Атлас объёмов",
   survivalUltimates:"Ультимейты выживания",
+  watercolorGrove:"Акварельная роща",
   aGoldenEdgeDissolvesTheCasterAnd:"Золотая кромка растворяет заклинателя и меч.",
   lightningFollowsWaterAroundDryGround:"Молния проходит по воде в обход сухой земли.",
   frostLocksTheCrestWhileWaterStill:"Мороз сковывает гребень, пока вода ещё течёт.",

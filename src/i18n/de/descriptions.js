@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Schräger Regen fällt durch eine Gewitterwolkenbank. Mit jedem Einschlag breiten sich flache Wellen aus.",
   fx4926:"Ein geflügeltes Schwert schwebt über einem Siegel",
   fx4926Part2:"und rammt sich mit der Spitze in den Boden. Goldene Federn stieben auseinander.",
-  fx4927:"Ein blauer Kern steigt auf, fällt ins Siegel zurück und bricht als aufwärtsgerichteter Strahl hervor, umwunden von einer Lichtspirale."
+  fx4927:"Ein blauer Kern steigt auf, fällt ins Siegel zurück und bricht als aufwärtsgerichteter Strahl hervor, umwunden von einer Lichtspirale.",
+  fx4928:"Ein hoher gemalter Baum neigt sich in eine Bö, verliert einen Schweif von Blättern und federt wieder auf.",
+  fx4929:"Weite Äste senken sich unter einer Bö, heben sich nacheinander und lassen einen langen Strom von Blättern los.",
+  fx4930:"Eine Bö läuft über die Kuppen eines gemalten Buschs und löst lose Blätter aus seiner Krone."
 }

@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Tajemné formy",
   volumeAtlas:"Objemový atlas",
   survivalUltimates:"Ultimátky přežití",
+  watercolorGrove:"Akvarelový háj",
   aGoldenEdgeDissolvesTheCasterAnd:"Zlaté ostří rozpouští sesilatele i meč.",
   lightningFollowsWaterAroundDryGround:"Blesk sleduje vodu kolem suché země.",
   frostLocksTheCrestWhileWaterStill:"Mráz sevře hřeben, zatímco voda stále proudí.",

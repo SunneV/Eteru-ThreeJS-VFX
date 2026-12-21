@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Formes arcaniques",
   volumeAtlas:"Atlas des volumes",
   survivalUltimates:"Ultimes de survie",
+  watercolorGrove:"Bosquet à l’aquarelle",
   aGoldenEdgeDissolvesTheCasterAnd:"Un tranchant doré dissout le lanceur et son épée.",
   lightningFollowsWaterAroundDryGround:"La foudre suit l’eau en contournant le sol sec.",
   frostLocksTheCrestWhileWaterStill:"Le givre fige la crête tandis que l’eau s’écoule encore.",

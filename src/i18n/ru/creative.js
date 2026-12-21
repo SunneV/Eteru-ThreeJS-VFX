@@ -713,7 +713,14 @@ export const creativeParams={
   paramPointY:"Точка Y",
   paramPointZ:"Точка Z",
   physicsHint:"Положительная гравитация тянет вниз. Отрицательная сила притягивает, а положительная отталкивает. Перемещайте точку по осям X, Y и Z.",
-  paramUltimateLevel:"Уровень ультимейта"
+  paramUltimateLevel:"Уровень ультимейта",
+  paramLeafGlow:"Сияние листьев",
+  paramPaperGrain:"Зерно бумаги",
+  paramWindRibbons:"Ленты ветра",
+  paramCrownDelay:"Запаздывание кроны",
+  paramCutaway:"Раскрытие",
+  paramNaturalLight:"Естественный свет",
+  paramTouchResponse:"Реакция на касание"
 }
 
 export const creativeParts={

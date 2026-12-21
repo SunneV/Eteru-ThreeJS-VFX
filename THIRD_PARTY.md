@@ -12,6 +12,7 @@ includes their credits in [NOTICE](NOTICE).
 | [OrbitControls](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/controls/OrbitControls.js) | 0.187.0 | `vendor/OrbitControls.js` | [MIT](vendor/three.LICENSE.txt) |
 | [flag-icons](https://github.com/lipis/flag-icons/tree/v7.9.0) | 7.9.0 | Sixteen 4×3 SVG flags for the language menu in `assets/flags/` | [MIT](assets/flags/LICENSE) |
 | [NixieFX](https://www.npmjs.com/package/nixie-fx/v/0.1.25) | 0.1.25 | `vendor/nixie-fx.js` (curl, deterministic samples and curve evaluation, built by `scripts/nixie.mjs`) | [MIT](vendor/nixie-fx.LICENSE.txt) |
+| [Watercolor Tree 1](https://00gamedevs.com/en/objects/watercolor-tree/), [Watercolor Tree 2](https://00gamedevs.com/en/objects/watercolor-tree-v4/) and [Watercolor Bush](https://00gamedevs.com/en/objects/watercolor-bush/) by 00GameDevs | 2026-12-21 | `src/packs/grove/` (rewritten: layout, leaf texture recipe, shading and motion constants of presets 4928–4930) | [MIT](vendor/watercolor-plants.LICENSE.txt) |
 | [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif) | 1.002 | `vendor/bree-serif-latin-400-normal.woff2`, `vendor/bree-serif-latin-ext-400-normal.woff2` | [SIL OFL 1.1](vendor/bree-serif.LICENSE.txt) |
 | [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) | 3.602 | `vendor/nunito-latin-wght-normal.woff2`, `vendor/nunito-latin-ext-wght-normal.woff2` | [SIL OFL 1.1](vendor/nunito.LICENSE.txt) |
 
@@ -50,7 +51,7 @@ The software license does not grant separate rights to these recordings.
   includes the selected project as `project.json`.
 - **Offline HTML.** The file embeds the editor, the source ZIP and a
   renderer template. Its text block with ID `licenses` contains LICENSE,
-  NOTICE, this inventory and all three vendor license texts.
+  NOTICE, this inventory and all five vendor license texts.
 - **Effect module.** The generated `.mjs` contains Eteru-ThreeJS-VFX rendering code
   and the selected settings. It imports `three` externally. Its header
   carries the Apache license, Eteru-ThreeJS-VFX notice and Three.js credit and

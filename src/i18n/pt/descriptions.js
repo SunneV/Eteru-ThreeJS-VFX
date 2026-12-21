@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Chuva inclinada atravessa uma camada de nuvens de tempestade enquanto impactos sucessivos propagam ondulações baixas.",
   fx4926:"Uma espada alada paira sobre um selo",
   fx4926Part2:"crava a sua ponta no chão e espalha penas douradas.",
-  fx4927:"Um núcleo azul ascendente cai de volta no selo e irrompe num feixe vertical envolto em luz espiralada."
+  fx4927:"Um núcleo azul ascendente cai de volta no selo e irrompe num feixe vertical envolto em luz espiralada.",
+  fx4928:"Uma árvore alta pintada inclina-se com a rajada, larga um rasto de folhas e volta a erguer-se.",
+  fx4929:"Os ramos largos cedem a uma rajada, erguem-se à vez e soltam um longo fluxo de folhas.",
+  fx4930:"Uma rajada ondula sobre os montes de um arbusto pintado e levanta folhas soltas da copa."
 }

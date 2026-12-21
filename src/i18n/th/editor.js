@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"จารึกเต็ม",
   coreApproach:"การเข้าใกล้แกนกลาง",
   orbitalRelease:"การปล่อยแบบโคจร",
+  calm:"สงบ",
   rootView:"มุมมองราก",
   risingGrowth:"การเติบโตขึ้น",
   fullSpread:"การแผ่เต็มที่",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"จุด Z",
   positiveGravityPullsDownNegativeForceAttracts:"แรงโน้มถ่วงค่าบวกจะดึงลงด้านล่าง แรงค่าลบจะดูดเข้าหา และแรงค่าบวกจะผลักออก เลื่อนตำแหน่งจุดด้วยค่า X, Y และ Z",
   ultimateLevel:"ระดับท่าไม้ตาย",
+  grovePlant:"พืช",
+  walkBehindPreview:"ตัวอย่างการเดินผ่านด้านหลัง",
+  leafGlow:"ประกายใบไม้",
+  paperGrain:"เนื้อกระดาษ",
+  windRibbons:"ริ้วลม",
+  crownDelay:"ความหน่วงของเรือนยอด",
+  cutaway:"ภาพตัด",
+  naturalLight:"แสงธรรมชาติ",
+  touchResponse:"การตอบสนองต่อสัมผัส",
   finisher:"ท่าปิดฉาก"
 }
 

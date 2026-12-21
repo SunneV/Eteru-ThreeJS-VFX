@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"Teljes felirat",
   coreApproach:"Mag megközelítése",
   orbitalRelease:"Keringő távolodás",
+  calm:"Nyugalom",
   rootView:"Gyökérnézet",
   risingGrowth:"Felfelé növekedés",
   fullSpread:"Teljes kiterjedés",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"Pont Z",
   positiveGravityPullsDownNegativeForceAttracts:"A pozitív gravitáció lefelé húz. A negatív erő vonz, a pozitív taszít. A pontot az X, Y és Z értékekkel mozgasd.",
   ultimateLevel:"Végső szint",
+  grovePlant:"Növény",
+  walkBehindPreview:"Mögötte elhaladás előnézete",
+  leafGlow:"Levélragyogás",
+  paperGrain:"Papírszemcse",
+  windRibbons:"Szélszalagok",
+  crownDelay:"Lombkorona késése",
+  cutaway:"Kivágás",
+  naturalLight:"Természetes fény",
+  touchResponse:"Érintésre adott válasz",
   finisher:"Befejező"
 }
 

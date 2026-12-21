@@ -57,7 +57,7 @@ export function bindEditorInputs(appEvents,{hud,editor,timeline,toast,edit,selec
     }
     if(el.id==='weapon'){selectEffect(1000+Number(el.value)*10+Math.min(10,state.count),true);return}
     if(el.id==='variant'&&variations(state).some(e=>e.id===Number(el.value))){selectEffect(Number(el.value),true);return}
-    if(el.id==='finish'||el.id==='realm'){edit({[el.id]:Number(el.value)});return}
+    if(el.id==='finish'||el.id==='realm'||el.id==='walkBehind'){edit({[el.id]:Number(el.value)});return}
     if(!key)return
     if(!dragStart)dragStart=state
     const value=Number(el.value)

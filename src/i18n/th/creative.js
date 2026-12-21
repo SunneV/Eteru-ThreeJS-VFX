@@ -709,7 +709,14 @@ export const creativeParams={
   paramPointY:"จุด Y",
   paramPointZ:"จุด Z",
   physicsHint:"แรงโน้มถ่วงค่าบวกจะดึงลงด้านล่าง แรงค่าลบจะดูดเข้าหา และแรงค่าบวกจะผลักออก เลื่อนตำแหน่งจุดด้วยค่า X, Y และ Z",
-  paramUltimateLevel:"ระดับท่าไม้ตาย"
+  paramUltimateLevel:"ระดับท่าไม้ตาย",
+  paramLeafGlow:"ประกายใบไม้",
+  paramPaperGrain:"เนื้อกระดาษ",
+  paramWindRibbons:"ริ้วลม",
+  paramCrownDelay:"ความหน่วงของเรือนยอด",
+  paramCutaway:"ภาพตัด",
+  paramNaturalLight:"แสงธรรมชาติ",
+  paramTouchResponse:"การตอบสนองต่อสัมผัส"
 }
 
 export const creativeParts={

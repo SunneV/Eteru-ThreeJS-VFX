@@ -2,6 +2,12 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## Unreleased
+
+- Grow painted plants in the new **Watercolor Grove**: a [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929) and a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930) with a ten-second breath of wind, falling leaves and light veils. The catalog now has 4,930 presets.
+- Roll the seed for a different trunk, boughs, twigs and crown. The catalog seed keeps the authored plant.
+- Push the leaves with the pointer, open the crown for a figure that walks behind it, and switch from painted to physical light with crown shadows, sky occlusion, light shafts and the ACES curve.
+
 ## [2026.12.14] - 2026-12-21 · 16 languages
 
 - Use the studio and Eteru Survival in 16 languages: English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian and Russian. Pick a flag at the bottom of the start screen or use the flag button inside a workspace. The open view changes immediately and keeps your project, selection and run.

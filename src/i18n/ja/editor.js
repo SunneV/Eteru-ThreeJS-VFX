@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"刻印全体",
   coreApproach:"核への接近",
   orbitalRelease:"軌道解放",
+  calm:"静けさ",
   rootView:"根元視点",
   risingGrowth:"上昇成長",
   fullSpread:"全面展開",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"作用点 Z",
   positiveGravityPullsDownNegativeForceAttracts:"重力を正にすると下向きに力が働きます。作用点の力は負なら引き寄せ、正なら押し出します。X、Y、Z で作用点を移動できます。",
   ultimateLevel:"必殺技レベル",
+  grovePlant:"植物",
+  walkBehindPreview:"背後を歩くプレビュー",
+  leafGlow:"葉の輝き",
+  paperGrain:"紙の質感",
+  windRibbons:"風のリボン",
+  crownDelay:"樹冠の遅れ",
+  cutaway:"切り抜き表示",
+  naturalLight:"自然光",
+  touchResponse:"接触への反応",
   finisher:"フィニッシャー"
 }
 

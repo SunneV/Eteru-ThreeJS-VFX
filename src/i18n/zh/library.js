@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"奥术形态",
   volumeAtlas:"体积特效图集",
   survivalUltimates:"生存模式终极技",
+  watercolorGrove:"水彩林苑",
   aGoldenEdgeDissolvesTheCasterAnd:"施法者和剑从泛着金光的边缘开始消散。",
   lightningFollowsWaterAroundDryGround:"闪电沿水面传导，绕过干燥的地面。",
   frostLocksTheCrestWhileWaterStill:"水仍在流动，浪峰却已凝霜冻结。",

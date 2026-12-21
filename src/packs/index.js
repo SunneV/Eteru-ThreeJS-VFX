@@ -35,9 +35,10 @@ import atelier from './atelier/pack.js'
 import atlas from './atlas/pack.js'
 import legends from './legends/pack.js'
 import ultimates from './ultimates/pack.js'
+import grove from './grove/pack.js'
 
 export const packs=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,combinations,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,
-  electric,breaker,atelier,legends,atlas,ultimates
+  electric,breaker,atelier,legends,atlas,ultimates,grove
 ]

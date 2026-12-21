@@ -63,6 +63,7 @@ export default {
   arcaneForms:"Arcane Forms",
   volumeAtlas:"Volume Atlas",
   survivalUltimates:"Survival Ultimates",
+  watercolorGrove:"Watercolor Grove",
   aGoldenEdgeDissolvesTheCasterAnd:"A golden edge dissolves the caster and sword.",
   lightningFollowsWaterAroundDryGround:"Lightning follows water around dry ground.",
   frostLocksTheCrestWhileWaterStill:"Frost locks the crest while water still flows.",

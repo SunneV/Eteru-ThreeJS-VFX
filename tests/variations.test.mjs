@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Group} from 'three'
 import {defaultState} from '../src/api/state.js'
 import {effects} from '../src/catalog/collection.js'
+import {controlsOf} from '../src/core/registry.js'
 import {toDoc,toRecord} from '../src/core/document/adapter.js'
 import {variation,varyLayer} from '../src/engine/variation.js'
 import {bouquet,bouquetStats,themes} from '../src/packs/atlas/bouquet.js'
@@ -12,8 +13,9 @@ test('all catalog presets keep their default take and alternate seeds reproduce 
   for(const entry of effects){
     const state=defaultState(entry.id)
     assert.equal(variation(state),null,entry.short)
+    // Kinds that read the seed themselves are not reshaped by the shared profile.
+    if(controlsOf(state).customVariation?.(state))continue
     const a=variation({...state,seed:0}),b=variation({...state,seed:4294967295})
-    if(entry.short==='Carmine Florist')continue
     assert.deepEqual(a,variation({...state,seed:0,lod:3}),entry.short)
     assert.notDeepEqual(a,b,entry.short)
     const layer=new Group(),recipe={...state}

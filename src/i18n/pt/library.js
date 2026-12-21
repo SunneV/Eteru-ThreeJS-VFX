@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Formas Arcanas",
   volumeAtlas:"Atlas de volumes",
   survivalUltimates:"Supremas de sobrevivência",
+  watercolorGrove:"Arvoredo de aguarela",
   aGoldenEdgeDissolvesTheCasterAnd:"Um fio dourado dissolve o conjurador e a espada.",
   lightningFollowsWaterAroundDryGround:"O raio segue a água à volta do solo seco.",
   frostLocksTheCrestWhileWaterStill:"O gelo trava a crista enquanto a água ainda flui.",

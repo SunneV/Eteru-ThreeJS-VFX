@@ -713,7 +713,14 @@ export const creativeParams={
   paramPointY:"Punkt Y",
   paramPointZ:"Punkt Z",
   physicsHint:"Dodatnia grawitacja działa w dół. Ujemna siła przyciąga, a dodatnia odpycha. Przesuń punkt wzdłuż osi X, Y i Z.",
-  paramUltimateLevel:"Poziom superzdolności"
+  paramUltimateLevel:"Poziom superzdolności",
+  paramLeafGlow:"Blask liści",
+  paramPaperGrain:"Ziarno papieru",
+  paramWindRibbons:"Smugi wiatru",
+  paramCrownDelay:"Opóźnienie korony",
+  paramCutaway:"Odsłonięcie",
+  paramNaturalLight:"Światło naturalne",
+  paramTouchResponse:"Reakcja na dotyk"
 }
 
 export const creativeParts={

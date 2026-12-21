@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Арканні форми",
   volumeAtlas:"Атлас об’ємів",
   survivalUltimates:"Ультимейти виживання",
+  watercolorGrove:"Акварельний гай",
   aGoldenEdgeDissolvesTheCasterAnd:"Золотистий край розчиняє заклинача й меч.",
   lightningFollowsWaterAroundDryGround:"Блискавка йде за водою, обходячи сушу.",
   frostLocksTheCrestWhileWaterStill:"Мороз скріплює гребінь, поки вода ще тече.",

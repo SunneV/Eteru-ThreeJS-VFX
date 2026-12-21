@@ -487,6 +487,7 @@ export const cues={
   fullInscription:"전체 각인",
   coreApproach:"중심핵 접근",
   orbitalRelease:"궤도 방출",
+  calm:"고요",
   rootView:"뿌리 시점",
   risingGrowth:"상승 성장",
   fullSpread:"전체 확산",
@@ -2015,6 +2016,15 @@ export const editorTerms={
   pointZ:"작용점 Z",
   positiveGravityPullsDownNegativeForceAttracts:"중력 값이 양수이면 아래로 당깁니다. 작용점의 힘이 음수이면 끌어당기고 양수이면 밀어냅니다. X, Y, Z 값으로 작용점을 옮기세요.",
   ultimateLevel:"필살기 레벨",
+  grovePlant:"식물",
+  walkBehindPreview:"뒤로 걷기 미리보기",
+  leafGlow:"잎의 빛",
+  paperGrain:"종이 질감",
+  windRibbons:"바람 리본",
+  crownDelay:"수관 지연",
+  cutaway:"단면 보기",
+  naturalLight:"자연광",
+  touchResponse:"접촉 반응",
   finisher:"피니셔"
 }
 

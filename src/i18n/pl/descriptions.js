@@ -3024,5 +3024,8 @@ export const prose={
   fx4925:"Ukośny deszcz przeszywa warstwę burzowych chmur, a kolejne uderzenia rozsyłają niskie fale.",
   fx4926:"Skrzydlaty miecz zawisa nad pieczęcią",
   fx4926Part2:"i wbija się czubkiem w ziemię, rozrzucając złote pióra.",
-  fx4927:"Błękitny rdzeń wznosi się, spada z powrotem w pieczęć i wybucha pionową wiązką oplecioną spiralami światła."
+  fx4927:"Błękitny rdzeń wznosi się, spada z powrotem w pieczęć i wybucha pionową wiązką oplecioną spiralami światła.",
+  fx4928:"Wysokie, malowane drzewo pochyla się w podmuchu, gubi smugę liści i sprężyście wraca do pionu.",
+  fx4929:"Szerokie konary uginają się w podmuchu, kolejno wracają do góry i uwalniają długi strumień liści.",
+  fx4930:"Podmuch przebiega falą po kępach malowanego krzewu i porywa luźne liście z jego korony."
 }

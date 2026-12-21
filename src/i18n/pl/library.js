@@ -63,6 +63,7 @@ export const catalogTerms={
   arcaneForms:"Formy arkaniczne",
   volumeAtlas:"Atlas wolumetryczny",
   survivalUltimates:"Zdolności ostateczne zwiększające przeżywalność",
+  watercolorGrove:"Akwarelowy zagajnik",
   aGoldenEdgeDissolvesTheCasterAnd:"Złota krawędź sprawia, że rzucający zaklęcie i jego miecz rozpływają się.",
   lightningFollowsWaterAroundDryGround:"Błyskawica biegnie po wodzie, omijając suchy grunt.",
   frostLocksTheCrestWhileWaterStill:"Mróz skuwa grzbiet fali, choć woda nadal płynie.",

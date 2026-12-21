@@ -709,7 +709,14 @@ export const creativeParams={
   paramPointY:"点 Y",
   paramPointZ:"点 Z",
   physicsHint:"正重力向下拉。负力为吸引，正力为排斥。使用 X、Y、Z 移动该点。",
-  paramUltimateLevel:"终极等级"
+  paramUltimateLevel:"终极等级",
+  paramLeafGlow:"叶片光泽",
+  paramPaperGrain:"纸张颗粒",
+  paramWindRibbons:"风带",
+  paramCrownDelay:"树冠延迟",
+  paramCutaway:"剖切显露",
+  paramNaturalLight:"自然光",
+  paramTouchResponse:"触碰反应"
 }
 
 export const creativeParts={
