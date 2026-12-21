@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {SITE_CAPACITY,SHRINE_RADIUS} from './districts.js'
-import {ash,crypt,graves,shrine,verge} from './landmarks.js'
+import {crypt,graves,shrine,verge} from './landmarks.js'
 import {createEpitaphs} from './epitaphs.js'
 import {createRubble} from './rubble.js'
 import {createBatch,createModel} from './enemies/batch.js'
@@ -76,7 +76,7 @@ export function createArcade(){
 }
 
 export function createRuins(root){
-  const catalog={gate:fence,graves,ash,shrine,crypt}
+  const catalog={gate:fence,graves,shrine,crypt}
   const batches={}
   for(const [id,build] of Object.entries(catalog)){
     batches[id]=createBatch(root,'District · '+id,build(),capacity)
@@ -91,13 +91,13 @@ export function createRuins(root){
   function site(run,w,lod,clearance){
     const dx=w.x-run.x,dz=w.z-run.z
     const front=(dx+dz)*.7071,side=Math.abs(dx-dz)*.7071
-    const tree=w.site==='ash',well=w.site==='shrine'
+    const well=w.site==='shrine'
     const fade=T.MathUtils.smoothstep(front,0,.68)*
       (1-T.MathUtils.smoothstep(front,w.height*1.14,w.height*1.69))*
-      (1-T.MathUtils.smoothstep(side,tree?1.55:.88,tree?2.36:1.88))
+      (1-T.MathUtils.smoothstep(side,.88,1.88))
     transform.rotation.y=w.turn?Math.PI*.5:0
     transform.position.set(w.x,0,w.z)
-    transform.scale.set(1,(1-fade*(tree?.83:.61))*clearance,1)
+    transform.scale.set(1,(1-fade*.61)*clearance,1)
     const active=well&&!run.spentShrines.has(w.id)
     batches[w.site].put(transform,well&&!active?spent:bright)
     if((w.site==='crypt'||w.site==='graves')&&dx*dx+dz*dz<680)marks.place(w,transform.scale.y,clearance)
@@ -105,7 +105,7 @@ export function createRuins(root){
     const n=long?3:1
     for(let i=0;i<n;i++){
       const d=long?i-1:0
-      ground.put(w.x+(w.turn?0:d),w.z+(w.turn?d:0),long?1.26:tree?2:1.82,0,dark,.91*clearance)
+      ground.put(w.x+(w.turn?0:d),w.z+(w.turn?d:0),long?1.26:1.82,0,dark,.91*clearance)
     }
     if(active)ground.put(w.x,w.z,SHRINE_RADIUS/.74,1,0x33e8ed,.67*clearance)
     if(lod===0||dx*dx+dz*dz>(lod===1?150:390))return
@@ -115,6 +115,7 @@ export function createRuins(root){
 
   function sync(run,portrait,lod=2,view){
     for(const w of run.walls){
+      if(w.site==='tree')continue
       if((w.x-run.x)**2+(w.z-run.z)**2>37*37)continue
       if(view&&!view.visible(w.x,w.height*.5,w.z,3.8))continue
       // Ease foreground cover out with the dolly and back with its return.

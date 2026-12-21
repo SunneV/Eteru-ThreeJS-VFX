@@ -6,8 +6,9 @@ import {canopy,surface} from './light.js'
 export const TOUCHES=6
 
 const palette='uniform vec3 shade,body,light,glow,moss;'
-const pigment=`
-  vec3 inked(vec3 c){c=max(c,vec3(0.));return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}
+export const inked=`
+  vec3 inked(vec3 c){c=max(c,vec3(0.));return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}`
+const pigment=`${inked}
   // The strokes were painted over a dark stage in display values. A linear
   // target mixes light instead, so it needs a coverage that ends up the same.
   vec4 wash(vec3 c,float a){
@@ -104,7 +105,7 @@ const foliageHead=`
   #endif`
 
 // Trees: a deep inner crown, outer leaf clouds, sunlit sprigs and a fringe.
-const treePaint=`
+export const treePaint=`
   vec3 paint(vec4 tex,vec3 N,vec3 V){
     float lit=dot(N,sun),facing=1.-abs(dot(N,V)),dark=step(card.x,-.2);
     vec3 c;
@@ -147,7 +148,7 @@ const treePaint=`
 
 // Shrub: a shadowed skirt, mounds with a height gradient, buds, moss and the
 // dark pockets between the mounds.
-const shrubPaint=`
+export const shrubPaint=`
   vec3 paint(vec4 tex,vec3 N,vec3 V){
     float lit=dot(N,sun),facing=1.-abs(dot(N,V));
     vec3 c;
@@ -163,7 +164,11 @@ const shrubPaint=`
       return c+vec3(.032,.075,.078)*smoothstep(.62,.96,tex.r);
     }
     if(card.w<2.5){
+      #ifdef PAPER_LEAF
+      float paper=(tex.g-.5)*.13*grain;
+      #else
       float paper=(noise(rest.xy*13.5)-.5)*.13*grain;
+      #endif
       float sunny=lit*.46+.34+card.x+clamp(N.y,-1.,1.)*.28+mix(-.18,.14,smoothstep(.28,1.98,rest.y));
       float base=clamp(sunny,.14,1.);
       float tone=clamp(base+(tex.r-.68)*.56+card.z*.12+paper,.04,1.);
@@ -243,6 +248,43 @@ export const woodVertex=`
     gl_Position=projectionMatrix*viewMatrix*at;
   }`
 
+// Bark of a trunk or a bough: dry columns, a pale collar over the roots and a
+// painted shadow side. `base` and `white` are its flat colour and the collar.
+export const barkPaint=`
+  // Noise that closes around the limb: the columns wrap with the bark.
+  float ring(vec2 p,float period){
+    vec2 i=floor(p),f=fract(p);
+    f=f*f*(3.-2.*f);
+    float a=mod(i.x,period),b=mod(i.x+1.,period);
+    return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);
+  }
+  vec3 paintBark(vec3 N,vec3 V,float lit,out vec3 base,out float white,out float paper){
+    float around=wrap.x*6.2831853;
+    #ifdef SOFT_BARK
+    vec2 seamless=vec2(cos(around),sin(around));
+    paper=noise(rest.xy*5.5+rest.zy*5.5)*.62+noise(rest.xz*8.+vec2(0.,rest.y*12.))*.38;
+    float dry=noise(seamless*2.4+vec2(0.,rest.y*1.8));
+    vec3 wood=bark*(.90+noise(seamless*6.5+vec2(0.,rest.y*1.4))*.20);
+    vec3 tint=vec3(.95,.96,.94);
+    #else
+    paper=noise(rest.xy*6.5+rest.zy*4.5)*.65+noise(rest.xy*15.)*.35;
+    float dry=ring(vec2(wrap.x*28.,rest.y*2.4),28.)*.65+ring(vec2(wrap.x*54.,rest.y*5.2),54.)*.35;
+    vec3 wood=bark,tint=vec3(.96,.97,.95);
+    #endif
+    float line=collar.x+(dry-.5)*collar.z+sin(around-.75)*collar.w;
+    white=(1.-step(.5,branch.y))*(1.-smoothstep(line-collar.y,line+collar.y,rest.y));
+    base=mix(wood,pale*tint,white);
+    float band=smoothstep(-.22,.28,lit+(paper-.5)*.20*grain),high=smoothstep(.48,.78,lit+(paper-.5)*.14);
+    vec3 c=base*mix(mix(vec3(.40,.48,.46),vec3(.48,.55,.54),white),mix(vec3(1.06,1.05,1.),vec3(1.02,1.01,.98),white),band);
+    c+=base*high*.11;
+    #ifdef SOFT_BARK
+    c*=mix(.84,1.,smoothstep(0.,.24,rest.y));
+    #endif
+    c*=1.-top.z*smoothstep(top.x,top.y,rest.y);
+    float edge=1.-clamp(dot(N,V),0.,1.);
+    c=mix(c,c*vec3(.48,.56,.53),clamp(smoothstep(.55,.92,edge)*.38*grain,0.,.72));
+    return c*(1.+(paper-.5)*.15*grain);
+  }`
 export const woodFragment=`
   uniform vec3 sun,bark,pale;
   uniform float grain;
@@ -258,13 +300,7 @@ export const woodFragment=`
   uniform float natural;
   ${surface}
   #endif
-  // Noise that closes around the limb: the columns wrap with the bark.
-  float ring(vec2 p,float period){
-    vec2 i=floor(p),f=fract(p);
-    f=f*f*(3.-2.*f);
-    float a=mod(i.x,period),b=mod(i.x+1.,period);
-    return mix(mix(hash(vec2(a,i.y)),hash(vec2(b,i.y)),f.x),mix(hash(vec2(a,i.y+1.)),hash(vec2(b,i.y+1.)),f.x),f.y);
-  }
+  ${barkPaint}
   void main(){
     if(gate>0.&&rest.y>saw)discard;
     vec3 N=normalize(normal_),V=normalize(cameraPosition-world);
@@ -289,31 +325,9 @@ export const woodFragment=`
       #endif
       gl_FragColor=vec4(inked(c),1.);
     }else{
-      float around=wrap.x*6.2831853;
-      #ifdef SOFT_BARK
-      vec2 seamless=vec2(cos(around),sin(around));
-      float paper=noise(rest.xy*5.5+rest.zy*5.5)*.62+noise(rest.xz*8.+vec2(0.,rest.y*12.))*.38;
-      float dry=noise(seamless*2.4+vec2(0.,rest.y*1.8));
-      vec3 wood=bark*(.90+noise(seamless*6.5+vec2(0.,rest.y*1.4))*.20);
-      vec3 tint=vec3(.95,.96,.94);
-      #else
-      float paper=noise(rest.xy*6.5+rest.zy*4.5)*.65+noise(rest.xy*15.)*.35;
-      float dry=ring(vec2(wrap.x*28.,rest.y*2.4),28.)*.65+ring(vec2(wrap.x*54.,rest.y*5.2),54.)*.35;
-      vec3 wood=bark,tint=vec3(.96,.97,.95);
-      #endif
-      float line=collar.x+(dry-.5)*collar.z+sin(around-.75)*collar.w;
-      float white=(1.-step(.5,branch.y))*(1.-smoothstep(line-collar.y,line+collar.y,rest.y));
-      vec3 base=mix(wood,pale*tint,white);
-      float band=smoothstep(-.22,.28,lit+(paper-.5)*.20*grain),high=smoothstep(.48,.78,lit+(paper-.5)*.14);
-      vec3 c=base*mix(mix(vec3(.40,.48,.46),vec3(.48,.55,.54),white),mix(vec3(1.06,1.05,1.),vec3(1.02,1.01,.98),white),band);
-      c+=base*high*.11;
-      #ifdef SOFT_BARK
-      c*=mix(.84,1.,smoothstep(0.,.24,rest.y));
-      #endif
-      c*=1.-top.z*smoothstep(top.x,top.y,rest.y);
-      float edge=1.-clamp(dot(N,V),0.,1.);
-      c=mix(c,c*vec3(.48,.56,.53),clamp(smoothstep(.55,.92,edge)*.38*grain,0.,.72));
-      c*=1.+(paper-.5)*.15*grain;
+      vec3 base;
+      float white,paper;
+      vec3 c=paintBark(N,V,lit,base,white,paper);
       #ifdef NATURAL
       c=mix(c,natural_(inked(base*mix(1.7,.82,white)+.03)*(.7+.6*paper),N,V,sun,air_.x,air_.y,.78,0.),natural);
       #endif

@@ -1,4 +1,5 @@
-import {RUIN_SPACING} from './districts.js'
+// Side of a district. The centre lines of adjacent districts always connect.
+export const RUIN_SPACING=24
 
 // An old processional path survives through an otherwise open meadow.
 // Keep the minimap and both ground shaders on the same centre line.
@@ -8,6 +9,10 @@ export function trailX(z){
   let x=0
   for(const [amplitude,rate] of bends)x+=amplitude*Math.sin(rate*z)
   return x
+}
+export function trailDistance(x,z){
+  const u=x-trailX(z)
+  return Math.abs(u-Math.round(u/TRAIL_REPEAT)*TRAIL_REPEAT)
 }
 
 export const districtGround=`

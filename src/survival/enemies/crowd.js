@@ -11,14 +11,15 @@ const detail=[1,2,4],reach=[4,6,8]
 
 export function createView(){
   const frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere()
-  const focus=new T.Vector3(),forward=new T.Vector3()
+  const focus=new T.Vector3(),forward=new T.Vector3(),eye=new T.Vector3()
   let enabled=false
   function update(camera){
     enabled=Boolean(camera)
     if(!enabled)return
     camera.updateWorldMatrix(true,false)
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-    focus.setFromMatrixPosition(camera.matrixWorld)
+    eye.setFromMatrixPosition(camera.matrixWorld)
+    focus.copy(eye)
     forward.setFromMatrixColumn(camera.matrixWorld,2).negate()
     if(Math.abs(forward.y)>.001)focus.addScaledVector(forward,(.78-focus.y)/forward.y)
   }
@@ -27,7 +28,7 @@ export function createView(){
     sphere.radius=radius
     return !enabled||frustum.intersectsSphere(sphere)
   }
-  return {update,visible,focus}
+  return {update,visible,focus,eye}
 }
 
 export function createEnemyActorPool(scene,view=createView()){

@@ -37,7 +37,7 @@ export function createRun({heroId='knight',ultimateId=null,spells,forge={},relic
     furrows:[],amber:[],crowns:[],wardBlades:[],lunar:[],shades:[],shadeSide:1,afterimage:null,
     sigils:{},beams:[],aetherWaves:[],siphonKills:0,amberKills:0,fireOrbs:[],needles:[],magicArrows:[],orbit:[],orbitAngle:0,attackCenter:{x:0,z:0},
     reap:createReap(),
-    selected:new Set(),linked:new Set(),healPulses:[],walls:[],broken:new Map(),rubble:[],shrines:[],blessing:null,sanctuary:0,spentShrines:new Set(),shrineTime:0,shrineAt:null,district:'',tides:[],hazards:[],enemyOrbs:[],
+    selected:new Set(),linked:new Set(),healPulses:[],walls:[],trees:[],bushes:[],sites:[],plots:new Map(),uprooted:new Map(),broken:new Map(),rubble:[],shrines:[],blessing:null,sanctuary:0,spentShrines:new Set(),shrineTime:0,shrineAt:null,district:'',tides:[],hazards:[],enemyOrbs:[],
     wave:WAVES[0],waveIndex:1,pressure:0,waveBonus:0,comboBonus:0,chargeFlow:0,spawnTimer:5.2,chestTimers:{barrier:36,gold:25},
     enemies:[],falling:[],pickups:[],chests:[],floaters:[],entry:null,arrival:null,boss:null,bossDefeated:false,victoryTime:0
   }

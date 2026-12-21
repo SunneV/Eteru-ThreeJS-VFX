@@ -21,7 +21,7 @@ function disabledMist(){
   return {
     supported:false,atmosphere:null,
     emitActor(){},emitBlade(){},emitArc(){},emitRotor(){},emitImpulse(){},emitField(){},emitProjectile(){},emitLight(){},
-    setLod(){},step(){},reset(){},dispose(){}
+    onImpulse(){},setLod(){},step(){},reset(){},dispose(){}
   }
 }
 
@@ -265,5 +265,12 @@ export function createSurvivalFluidMist(renderer){
   const flow={older:draw.older,newer:draw.newer,phase:draw.phase,uShift:u.uShift,
     uOrigin:u.uOrigin,cells:u.cells,span:u.span,layers:u.layers,
     mistLights:draw.mistLights,lightsOn:draw.lightsOn}
-  return {supported:true,atmosphere,flow,...history.emitters,setLod,step,reset,dispose}
+  // Plants feel the same waves as the mist, at the same place.
+  const heard=[],{emitImpulse:send}=history.emitters
+  function emitImpulse(x,z,dx,dz,size,peak,bias,turn,time){
+    send(x,z,dx,dz,size,peak,bias,turn,time)
+    for(const hear of heard)hear(x,z,dx,dz,size,peak,bias)
+  }
+  const onImpulse=hear=>heard.push(hear)
+  return {supported:true,atmosphere,flow,...history.emitters,emitImpulse,onImpulse,setLod,step,reset,dispose}
 }
