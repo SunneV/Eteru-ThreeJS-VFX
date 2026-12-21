@@ -73,7 +73,7 @@ export function growPlant(group,plant,r){
     ...(natural&&{natural:value(natural),...canopyUniforms(plant)})}
   const lit=natural?{NATURAL:1}:{}
   const heart=trunkAt(plant,clock.stump.value)
-  const reveal=createReveal(group,plant,r,{gate:clock.gate,seen:clock.seen.value,sun})
+  const reveal=createReveal(group,plant,r,{gate:clock.gate,seen:clock.seen.value})
   const add=(name,geometry,material,order)=>{
     geometry.boundingSphere=bounds
     const mesh=new T.Mesh(geometry,material)

@@ -35,7 +35,7 @@ export default definePack({key:'grove',label:title,search:{fresh:true},catalog,
   kinds:[defineKind({kind:'grove',defaults:{walkBehind:0,...Object.fromEntries(keys.map(k=>[k,params[k].default]))},
     params:{
       variant:{type:'integer',minimum:0,maximum:plants.length-1,default:0,description:'Plant species.'},
-      walkBehind:{type:'integer',minimum:0,maximum:1,default:0,description:'Preview of the cutaway: a figure walks behind the plant.'},
+      walkBehind:{type:'integer',minimum:0,maximum:1,default:0,description:'Preview of the cutaway: the swordsman walks behind the plant.'},
       ...params
     },
     controls:{measure:'field',keys,customVariation:()=>true,
