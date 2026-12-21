@@ -1,10 +1,11 @@
+import {t} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 
 const commands=new Set(['switch:survival','workspace:survival','survival'])
 const modifiers=new Set(['Shift','Control','Alt','AltGraph','Meta'])
-const loading='Loading Eteru Survival…'
 
 function showProgress(toast){
+  const loading=t('navigation.loadingEteruSurvival')
   const hint=document.querySelector('[data-act="workspace:survival"] small')
   if(hint){
     const text=hint.textContent
@@ -65,7 +66,7 @@ export function createSurvivalEntry({session,selection,toast,load=()=>import('..
       await fetchModule()
       if(!active())return
     }catch{
-      if(active())toast('Could not load Eteru Survival. Try again.')
+      if(active())toast(t('navigation.couldNotLoadEteruSurvivalTryAgain'))
       return
     }finally{
       if(pending===current)cancel()

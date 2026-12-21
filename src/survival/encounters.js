@@ -1,3 +1,6 @@
+import {isZone,prepareZone,releaseZone,TRACE_TIME} from './countZones.js'
+import {formatNumber,t} from '../i18n/runtime.js'
+import {worldName} from './words.js'
 import {inviteCount} from './count/arrival.js'
 import {landEnemy} from './launch.js'
 import {frostTick} from './conditions.js'
@@ -31,7 +34,7 @@ function nextWave(run,wave){
   run.announced=false
   run.breather=false
   if(!wave.bossType){
-    run.notify?.(wave.label)
+    run.notify?.(worldName(wave.label))
     run.fx?.cue('wave')
   }
 }
@@ -50,7 +53,7 @@ function approach(run,wave){
   if(wave.bossType?!inviteCount(run,id):!spawnAtEdge(run,id,run.rng()*TAU,10.5))return
   run.warning=null
   run.announced=true
-  if(!run.arrival)run.notify?.(ENEMIES[id].name)
+  if(!run.arrival)run.notify?.(worldName(ENEMIES[id].name))
 }
 
 function treasure(run,type,period){
@@ -82,7 +85,7 @@ export function director(run,dt){
       const payout=Math.round((26+wave.index*4)*run.stats.greed)
       run.waveBonus+=payout
       run.runCoins+=payout
-      run.notify?.('Wave secured · +'+payout+' coins')
+      run.notify?.(t('survivalHud.secured',{count:formatNumber(payout)}))
       run.fx?.cue('reward')
       for(const p of run.pickups)if(p.xp||p.value)p.magnetized=true
       for(const e of run.enemies)if(!e.isElite){e.slow=4;e.slowMult=0.51}
@@ -112,7 +115,8 @@ function fan(run,e,count,spread){
 function releaseSpecial(run,e){
   const x=e.teleX,z=e.teleZ
   e.recovery=e.isBoss?.55-.085*e.stage:1.05
-  if(e.action==='tide')releaseTide(run,e)
+  if(e.zone)releaseZone(run,e)
+  else if(e.action==='tide')releaseTide(run,e)
   else if(e.action==='hunt'){
     for(let i=-1;i<=1;i++)shootEnemy(run,e,e.teleAngle+i*0.83,4.35+(e.stage||0)*.46+i*0.66,0.38,true)
   }else if(e.action==='cage'){
@@ -154,6 +158,7 @@ function warn(run,e,angle,action){
   e.windup=e.windupMax=castTime(action,e.isElite,e.stage)
   e.teleRadius=({charge:6.5,fault:8.6,sweep:3.8,cage:3.5,dive:3.25,fan:7,hunt:6,rain:3})[action]||1.72
   if(action==='tide')startTide(e)
+  else if(isZone(action))prepareZone(e)
   e.teleCd=e.isBoss?phases[e.stage].interval:e.isElite?4.05:3.7
   if(e.isElite)run.fx?.cue('windup')
 }
@@ -280,7 +285,13 @@ export function advanceEnemies(run,dt){
   for(let i=run.enemies.length-1;i>=0;i--){
     const e=run.enemies[i]
     if(e.hp>0)conditions(run,e,dt)
-    if(e.isBoss)advancePhase(run,e)
+    if(e.isBoss){
+      if(e.zone?.released){
+        e.zone.age+=dt
+        if(e.zone.age>=TRACE_TIME)e.zone=null
+      }
+      if(!e.zone)advancePhase(run,e)
+    }
     if(e.hp<=0){run.enemies.splice(i,1);continue}
     // The decree owns this unit's motion, collisions and contact damage.
     // Conditions still tick, including fire that can end a charge early.
@@ -293,6 +304,7 @@ export function advanceEnemies(run,dt){
       const a=run.rng()*TAU
       e.x=run.x+14*Math.sin(a);e.z=run.z+14*Math.cos(a)
       e.windup=e.lift=e.lungeTimer=0
+      if(e.zone)e.zone=null
       continue
     }
     move(run,e,dt,d,Math.atan2(dx,dz))

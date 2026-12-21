@@ -1,3 +1,5 @@
+import {foldSearch} from '../catalog/searchText.js'
+import english from '../i18n/en/combatCatalog.js'
 import {attacks,combatConfig,variants} from './plan.js'
 
 const schools={
@@ -38,97 +40,105 @@ function entry(id,title,summary,settings){
 }
 
 export const combatCatalog=[
-  entry('special-angelic','Angelic Strike','Unfurl radiant wings, rise above the field and dive into a golden shockwave.',
+  entry('special-angelic',english.specialAngelic,english.specialAngelicDescription,
     {seed:733,skin:'light',defenses:['hit'],power:'ultimate',camera:'cinema',impact:'launch',force:154}),
-  entry('slash-chain','Three Red Cuts','Two cuts split the shield and the third lifts its bearer off the ground.',
+  entry('slash-chain',english.slashChain,english.slashChainDescription,
     {seed:179,skin:'eclipse',defenses:['shatter'],count:3,motion:'dash',impact:'launch',force:142}),
-  entry('slash-rise','Rising Tide','A quick step closes the gap before an icy upward cut launches the foe.',
+  entry('slash-rise',english.slashRise,english.slashRiseDescription,
     {seed:228,skin:'ice',defenses:['hit'],power:'quick',impact:'launch',force:130}),
-  entry('slash-plunge','Falling Sun','A heavy overhead cleave meets a golden barrier and shatters it on contact.',
+  entry('slash-plunge',english.slashPlunge,english.slashPlungeDescription,
     {seed:45,skin:'light',defenses:['fracture'],power:'heavy',motion:'teleport'}),
-  entry('slash-drive','Needle Point','A sudden thrust misses a sidestepping rival, then staggers the next.',
+  entry('slash-drive',english.slashDrive,english.slashDriveDescription,
     {seed:760,skin:'wind',defenses:['evade','hit'],power:'quick',motion:'blink',count:2,impact:'recoil'}),
-  entry('wave-direct','Red Horizon','A burning crescent leaves the sword tip and drives the defender back.',
+  entry('wave-direct',english.waveDirect,english.waveDirectDescription,
     {seed:121,skin:'fire',defenses:['hit'],motion:'dash',power:'heavy',force:147}),
-  entry('wave-sway','Crosswind','A shield stops the first pair of waves and the next defender dodges both.',
+  entry('wave-sway',english.waveSway,english.waveSwayDescription,
     {seed:2611,skin:'wind',defenses:['guard','evade'],wave:'cross',count:2}),
-  entry('wave-spiral','Moon Spiral','A violet blade wave twists through the air and cracks a magic barrier.',
+  entry('wave-spiral',english.waveSpiral,english.waveSpiralDescription,
     {seed:302,skin:'lunar',defenses:['fracture'],wave:'rift',power:'heavy',motion:'blink'}),
-  entry('wave-furrows','Crescent Furrows','Rising pulses race along a fan of blades that plough separate glowing furrows.',
+  entry('wave-furrows',english.waveFurrows,english.waveFurrowsDescription,
     {seed:4850,skin:'ice',defenses:['hit','hit','hit'],shots:3,aim:'cycle',mistDensity:28,impact:'recoil'}),
-  entry('beam-channel','Noon Duel','A steady ray of light connects the staff crystal to a raised shield.',
+  entry('beam-channel',english.beamChannel,english.beamChannelDescription,
     {seed:1024,skin:'light',defenses:['guard'],power:'heavy'}),
-  entry('beam-pulse','Frost Pulse','An icy ray pulses against a ward as the caster holds the staff steady.',
+  entry('beam-pulse',english.beamPulse,english.beamPulseDescription,
     {seed:186,skin:'ice',defenses:['ward'],power:'quick',motion:'dash'}),
-  entry('beam-vortex','Sunbreak','The first vortex breaks a shield and the second hits its exposed bearer.',
+  entry('beam-vortex',english.beamVortex,english.beamVortexDescription,
     {seed:684,skin:'fire',defenses:['shatter'],count:2,power:'heavy',motion:'teleport',aim:'tactical'}),
-  entry('beam-pillar','Pillar of Dawn','A solar gate opens overhead and drops a column of light onto the marked target.',
+  entry('beam-pillar',english.beamPillar,english.beamPillarDescription,
     {seed:604,skin:'light',defenses:['ward','hit'],power:'heavy',count:2}),
-  entry('beam-sweep','Scarlet Sweep','One crimson beam sweeps across four rivals and meets two kinds of cover.',
+  entry('beam-sweep',english.beamSweep,english.beamSweepDescription,
     {seed:978,skin:'eclipse',defenses:['hit','guard','ward','hit'],power:'heavy',motion:'dash',force:132}),
-  entry('lightning-arc','Short Circuit','A bright arc leaps from the crystal and snaps against a waiting shield.',
+  entry('lightning-arc',english.lightningArc,english.lightningArcDescription,
     {seed:715,skin:'ice',defenses:['guard'],power:'quick',motion:'blink'}),
-  entry('lightning-chain','Storm Relay','The first bolt jumps from the staff and arcs between four opponents.',
+  entry('lightning-chain',english.lightningChain,english.lightningChainDescription,
     {seed:810,skin:'lunar',defenses:['hit','guard','ward','hit'],power:'heavy',impact:'recoil',motion:'blink'}),
-  entry('lightning-cloud','Thunderhead','A rolling storm cloud gathers above the target and drops a forked bolt.',
+  entry('lightning-cloud',english.lightningCloud,english.lightningCloudDescription,
     {seed:651,skin:'lunar',defenses:['hit','guard'],power:'heavy',count:2}),
-  entry('lightning-thunder','Thunder Court','Three bolts fall together, pinning the defenders under a canopy of sparks.',
+  entry('lightning-thunder',english.lightningThunder,english.lightningThunderDescription,
     {seed:447,skin:'light',defenses:['hit','ward','hit'],power:'ultimate',motion:'teleport',impact:'recoil'}),
-  entry('lightning-urchin','Arc Urchin','A lightning dart plants a branching electric burst at the opponent’s feet.',
+  entry('lightning-urchin',english.lightningUrchin,english.lightningUrchinDescription,
     {seed:742,skin:'lunar',defenses:['hit'],mistDensity:42,power:'quick',camera:'cinema'}),
-  entry('lightning-tempest','Thunder Kiln','A direct arc wraps the target in a rising spiral of flame and lightning.',
+  entry('lightning-tempest',english.lightningTempest,english.lightningTempestDescription,
     {seed:578,skin:'fire',defenses:['hit'],mistDensity:52,power:'heavy',impact:'launch'}),
-  entry('meteor-fall','Frozen Star','A blue meteor drops onto the defenders and slams into their shared dome.',
+  entry('meteor-fall',english.meteorFall,english.meteorFallDescription,
     {seed:307,skin:'ice',defenses:['hit','hit','hit'],power:'heavy',protector:2,fortitude:2}),
-  entry('meteor-comet','Crimson Comet','A comet cuts diagonally across the sky and knocks two opponents away.',
+  entry('meteor-comet',english.meteorComet,english.meteorCometDescription,
     {seed:659,skin:'eclipse',defenses:['hit','hit'],force:146,motion:'dash',power:'heavy'}),
-  entry('meteor-cataclysm','Skyfall','The camera follows a blazing meteor down as its blast launches four rivals.',
+  entry('meteor-cataclysm',english.meteorCataclysm,english.meteorCataclysmDescription,
     {seed:326,skin:'fire',defenses:['hit','hit','hit','hit'],power:'ultimate',impact:'launch',force:160,camera:'cinema'}),
-  entry('orb-direct','Fire Dart','A small fireball shoots straight from the staff and staggers its target.',
+  entry('orb-direct',english.orbDirect,english.orbDirectDescription,
     {seed:973,skin:'fire',defenses:['hit'],power:'quick',motion:'dash',impact:'recoil'}),
-  entry('orb-lob','Last Ember','Three fireballs sail high over the field and the last one cracks the ward.',
+  entry('orb-lob',english.orbLob,english.orbLobDescription,
     {seed:1416,skin:'fire',defenses:['fracture'],count:3,power:'heavy'}),
-  entry('orb-spiral','Lunar Orbit','A violet sphere curls around the line of fire and lands on the barrier.',
+  entry('orb-spiral',english.orbSpiral,english.orbSpiralDescription,
     {seed:805,skin:'lunar',defenses:['ward'],motion:'teleport'}),
-  entry('orb-detonate','Blast Wave','A fireball bursts on contact and sends a ring of flame across the ground.',
+  entry('orb-detonate',english.orbDetonate,english.orbDetonateDescription,
     {seed:801,skin:'fire',defenses:['hit'],power:'heavy',motion:'dash',force:151}),
-  entry('orb-supernova','Supernova','The charged sphere erupts in a towering blast and hurls its target skyward.',
+  entry('orb-supernova',english.orbSupernova,english.orbSupernovaDescription,
     {seed:663,skin:'fire',defenses:['hit'],power:'ultimate',impact:'launch',force:174,camera:'cinema'}),
-  entry('orb-orchard','Glass Orchard','An icy orb raises a crown of frost that breaks into tumbling crystal shards.',
+  entry('orb-orchard',english.orbOrchard,english.orbOrchardDescription,
     {seed:352,skin:'ice',defenses:['hit'],mistDensity:44,power:'heavy',impact:'recoil'}),
-  entry('volley-crown','Moon Crown','Nine violet projectiles gather above the mage and batter a single ward.',
+  entry('volley-crown',english.volleyCrown,english.volleyCrownDescription,
     {seed:348,skin:'lunar',defenses:['fracture'],shots:9,aim:'focus',power:'heavy'}),
-  entry('volley-fan','Last Stand','A shared dome catches twelve of twenty shots before the rest break through.',
+  entry('volley-fan',english.volleyFan,english.volleyFanDescription,
     {seed:702,skin:'ice',defenses:['hit','hit','hit','hit'],shots:20,protector:2,fortitude:12,impact:'recoil',motion:'dash'}),
-  entry('volley-rain','Amber Rain','Twelve golden shards rain down as one opponent dodges and two take cover.',
+  entry('volley-rain',english.volleyRain,english.volleyRainDescription,
     {seed:915,skin:'light',defenses:['guard','evade','ward'],shots:12,motion:'blink'}),
-  entry('bow-direct','First Arrow','The archer dashes into position and sends a single arrow into a shield.',
+  entry('bow-direct',english.bowDirect,english.bowDirectDescription,
     {seed:105,skin:'wind',defenses:['guard'],power:'quick',motion:'dash'}),
-  entry('bow-lob','High Noon','An arrow climbs high above the archer before plunging into a magic ward.',
+  entry('bow-lob',english.bowLob,english.bowLobDescription,
     {seed:247,skin:'light',defenses:['ward'],power:'heavy'}),
-  entry('bow-spiral','Moonstep','One rival dodges the first curling arrow, but the second catches its target.',
+  entry('bow-spiral',english.bowSpiral,english.bowSpiralDescription,
     {seed:561,skin:'lunar',defenses:['evade','hit'],motion:'blink',count:2,impact:'recoil'}),
-  entry('crossbow-direct','Cold Steel','A quick bolt leaves the crossbow and staggers an unprotected opponent.',
+  entry('crossbow-direct',english.crossbowDirect,english.crossbowDirectDescription,
     {seed:109,skin:'ice',defenses:['hit'],power:'quick',motion:'dash',impact:'recoil'}),
-  entry('crossbow-pierce','Red Rail','A single heavy bolt races across the arena and breaks a reinforced ward.',
+  entry('crossbow-pierce',english.crossbowPierce,english.crossbowPierceDescription,
     {seed:530,skin:'eclipse',defenses:['shatter'],power:'heavy',motion:'teleport'}),
-  entry('crossbow-burst','Siege','Two bursts of three bolts test a brittle barrier against a stronger one.',
+  entry('crossbow-burst',english.crossbowBurst,english.crossbowBurstDescription,
     {seed:308,skin:'fire',defenses:['shatter','fracture'],count:2,shots:3,motion:'dash',force:125})
 ]
 
-const normalize=s=>String(s??'').toLowerCase().replaceAll('ł','l').normalize('NFD')
-  .replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
+const normalize=s=>foldSearch(s).replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim()
 const index=combatCatalog.map(e=>{
   const keys=[e.family,e.variant,...e.tags.map(s=>s.toLowerCase()),...e.config.defenses]
   return normalize([e.id,e.school,e.title,e.summary,attacks[e.type],variants[e.type][e.variant],
     ...keys,schools[e.type][2],...keys.map(k=>aliases[k]??'')].join(' ')).split(' ')
 })
 
-export function filterCombatCatalog({family='all',type='all',query=''}={}){
+export function filterCombatCatalog({family='all',type='all',query='',aliasesFor}={}){
   const terms=normalize(query).split(' ').filter(Boolean)
   const group=normalize(family),attack=normalize(type)
   const id=terms.join('-')
   const exact=combatCatalog.some(e=>e.id===id)
   return combatCatalog.filter((e,i)=>(group==='all'||group===normalize(e.family))&&(attack==='all'||attack===e.type)&&
-    (exact?e.id===id:terms.every(term=>index[i].some(word=>word.startsWith(term)))))
+    (exact?e.id===id:matches(e,index[i])))
+  function matches(entry,words){
+    let translated
+    return terms.every(term=>{
+      if(words.some(word=>word.startsWith(term)))return true
+      if(!aliasesFor)return false
+      translated??=normalize(aliasesFor(entry))
+      return translated.includes(term)
+    })
+  }
 }

@@ -120,6 +120,8 @@ The seven reactions extend existing presets. Try [Charged Puddle #518](https://s
 
 ## Features
 
+Choose one of 16 interface languages from the flag bar on the start screen or the flag button inside a workspace. The editor remembers the choice in this browser. See [Interface languages](docs/LOCALIZATION.md) for dictionary conventions and translation checks.
+
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 46 blocks, 139 block parts, editable paths, grouped tracks, camera keys and My FX version history |

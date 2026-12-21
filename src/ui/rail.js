@@ -43,7 +43,7 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
   const $=selector=>root.querySelector(selector)
   const visible=()=>shown&&!suspended
   const view=createRailView({
-    root,events,getCurrent,esc,icon,read:()=>({shown:visible(),scope,search,facets,expanded,tab,rows,active,cursor})
+    root,getCurrent,esc,icon,read:()=>({shown:visible(),scope,search,facets,expanded,tab,rows,active,cursor})
   })
   const {paint,queuePaint,reveal,positionFilters,updateFilters}=view
   function updateRows(state,fav,recent){
@@ -207,10 +207,22 @@ export function createRail({root,getCurrent,esc,select,icon,anticipate}){
     observer?.disconnect()
     view.dispose()
   }
+  function localize(){
+    if(!box)return
+    const top=box.scrollTop,filterTop=$('.filterBody')?.scrollTop
+    ;({box,field,counter,refine}=view.build())
+    stale=true
+    sync()
+    if(visible()){
+      box.scrollTop=top
+      if(filterTop&&$('.filterBody'))$('.filterBody').scrollTop=filterTop
+      paint()
+    }
+  }
   function refresh(){
     if(!box)return
     stale=true
     sync()
   }
-  return {sync,step,toggle,suspend,setCollection,refresh,dispose,get visible(){return visible()}}
+  return {sync,step,toggle,suspend,setCollection,refresh,localize,dispose,get visible(){return visible()}}
 }

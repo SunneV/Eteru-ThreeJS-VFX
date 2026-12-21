@@ -4,7 +4,6 @@ import {kindOf} from '../core/registry.js'
 import {layerKinds} from '../core/document/state.js'
 import {inferColorRole} from '../core/creativeColor.js'
 import {slug} from '../core/slug.js'
-import {names} from '../i18n/lang.js'
 import {byId, packKeyOf} from './collection.js'
 import {createBlockLayer, uniqueLayerName} from './creativeBlocks.js'
 
@@ -26,7 +25,7 @@ export function createPresetLayer(presetId, {
   const rec = byId.get(Number(presetId))
   if (!rec) return null
   const cleanEffect = presetEffect(rec, {...rec, mods: []})
-  const [title] = names(rec)
+  const title = rec.short
   const as = uniqueLayerName(rec.short || title.split(' · ')[0], usedNames)
   if (palette) cleanEffect.palette = [...palette]
   cleanEffect.origin = 'fx:' + rec.id

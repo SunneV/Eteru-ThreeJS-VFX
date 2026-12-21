@@ -2,16 +2,19 @@
 #stage #dialog:is(.delivery,.exports) header>.ico{color:var(--accent);width:23px;height:23px}
 #stage #dialog:is(.delivery,.exports) header h2{flex:1}
 .delivery .outSummary{overflow-wrap:anywhere}
-.delivery .outGrid label{min-width:0}
+.delivery .outGrid label{min-width:0;overflow-wrap:anywhere}
 .delivery .outGrid label:has([data-output=target]){grid-column:1/-1}
 .delivery .outGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .delivery .outGrid label{display:grid;gap:5px;font-size:.78rem}
 .delivery select{width:100%;font-size:.84rem;padding:8px 26px 8px 9px}
 .delivery .outRow,.outTick,.outFoot{display:flex;align-items:center;gap:9px;justify-content:space-between}
 .delivery .outRow{font-size:.84rem;justify-content:flex-start;gap:20px;flex-wrap:wrap}
-.outTick input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.outTick input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--accent)}
 .delivery .hint,.delivery .outSummary{font-size:.8rem;line-height:1.55}
-.delivery .outFoot{margin-top:16px}
+.delivery .outFoot{margin-top:16px;flex-wrap:wrap}
+.delivery .outFoot button:last-child{margin-inline-start:auto}
+.delivery .outFoot button,.outTick{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.delivery .outFoot button span,.delivery .outGrid select,.outTick span{min-width:0}
 .delivery .action,.progressOut .action{padding:10px 15px}
 #outBudget{border-radius:8px;padding:12px;background:var(--veil);margin:13px 0;color:var(--accent);font-size:.856rem;font-weight:770}
 .progressOut progress{width:100%;accent-color:var(--accent);margin-bottom:5px}
@@ -29,14 +32,14 @@
 .cinematic .exports .motion{--tone:#ffce83}
 .cinematic .exports .images{--tone:#8ed6ff}
 .cinematic .exports .project{--tone:#87debb}
-.exports .outGroup h3{display:flex;align-items:center;gap:10px;font:900 11px/1.5 Nunito,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--tone)}
+.exports .outGroup h3{display:flex;overflow-wrap:anywhere;align-items:center;gap:10px;font:900 11px/1.5 Nunito,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--tone)}
 .exports .outGroup h3::after{content:"";height:1px;background:var(--bar-line);flex:auto}
 .exports .outChoice{width:100%;display:grid;grid-template-columns:35px minmax(0,1fr) 16px;gap:10px;text-align:left;background:var(--veil);border:1px solid transparent;border-radius:9px;min-height:63px;padding:9px 11px;line-height:1.26}
 .exports .outChoice:hover:enabled,.exports .outChoice:focus-visible{background:color-mix(in srgb,var(--tone) 11%,var(--paper));border-color:var(--tone);filter:none}
 .exports .outChoice:focus-visible{outline:2px solid var(--tone);outline-offset:1px}
 .exports .outIcon{display:grid;place-items:center;aspect-ratio:1;border-radius:9px;background:color-mix(in srgb,var(--tone) 14%,transparent);color:var(--tone)}
 .exports .outChoice>.ico{color:var(--tone);width:16px;height:16px}
-.exports .outText{display:grid;gap:3px}
+.exports .outText{display:grid;min-width:0;gap:3px;white-space:normal;overflow-wrap:anywhere}
 .exports .outText b{font-size:14px;font-weight:900}
 .exports .outText small{font-weight:700;font-size:12px;opacity:.82}
 .exports .hint{margin-top:12px;font-size:12px}

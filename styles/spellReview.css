@@ -5,8 +5,8 @@ body.reviewSpells #panels #rail{display:none}
   color:#e7eef1;background:linear-gradient(165deg,#213337fa,#121b21fa 65%);
   border:1px solid #6c898a80;box-shadow:0 12px 40px #06141b55;
 }
-#spellReview :is(.studyHead,.studyFocus,.studyVotes,.studyTools){display:flex;align-items:center;gap:6px}
-#spellReview .studyHead strong,#spellReview h3{margin:0 auto 0 0;font:400 18px/1.2 Bree,serif;color:#fff4d7}
+#spellReview :is(.studyHead,.studyFocus,.studyVotes,.studyTools){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#spellReview .studyHead strong,#spellReview h3{margin:0 auto 0 0;font:400 18px/1.2 Bree,serif;color:#fff4d7;min-width:0;overflow-wrap:anywhere}
 #spellReview output{font-variant-numeric:tabular-nums;color:#92e7c7}
 #spellReview progress{display:block;width:100%;height:4px;accent-color:#83dfbc;margin:6px 0 10px}
 #spellReview :is(button,select,textarea){
@@ -16,12 +16,13 @@ body.reviewSpells #panels #rail{display:none}
 #spellReview button:hover{background:#40595c}
 #spellReview :focus-visible{outline:2px solid #8cebc0;outline-offset:1px}
 #spellReview .studyHead button{font-size:19px;background:transparent;line-height:1}
-#spellReview .studyTools button,#spellReview .studyVotes button,#spellReview select{flex:auto;white-space:nowrap}
-#spellReview .studyTools select{width:98px}
+#spellReview .studyTools button,#spellReview .studyVotes button,#spellReview select{flex:1 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;height:auto}
+#spellReview .studyTools:has(select){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#spellReview .studyTools select{width:100%;grid-column:1/-1}
 #spellReview .studyTools button{padding-inline:6px}
 #spellReview .studyList{display:grid;gap:2px;margin:9px 0;max-height:34vh;overflow:auto;scrollbar-width:thin}
 #spellReview .studyList button{
-  display:grid;grid-template-columns:22px 1fr auto;align-items:center;
+  display:grid;grid-template-columns:22px minmax(0,1fr) fit-content(43%);align-items:center;white-space:normal;overflow-wrap:anywhere;
   background:transparent;text-align:left;border-color:transparent;min-height:27px
 }
 #spellReview .studyList button:is(:hover,[aria-pressed=true]){background:#2a4949;border-color:#62998f}
@@ -47,7 +48,7 @@ body:not(.compactTime) #spellReview .studyList{max-height:clamp(58px,calc(100dvh
 @media(max-width:700px){
   #panels #spellReview{width:100%;padding:8px;max-height:100%}
   #spellReview .studyList{display:flex;overflow-x:auto;margin:5px 0}
-  #spellReview .studyList button{display:flex;gap:6px;white-space:nowrap}
+  #spellReview .studyList button{display:flex;gap:6px;white-space:nowrap;flex:none}
   #spellReview .studyList small,#spellReview .studyTip{display:none}
   #spellReview .studyFocus{padding-top:2px;margin-bottom:4px}
   #spellReview progress{margin:2px 0 4px}

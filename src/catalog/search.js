@@ -3,9 +3,10 @@
 // exact bitsets for ASCII letters and adjacent letter pairs,
 // and epoch-stamped family deduplication.
 
+import {foldSearch} from './searchText.js'
+
 export function fold(value){
-  const text=String(value??'').toLowerCase()
-  const plain=/[^\x00-\x7f]/.test(text)?text.normalize('NFD').replace(/[\u0300-\u036f]/g,''):text
+  const plain=foldSearch(value)
   return /[’'./-]/.test(plain)?plain.replace(/[’'./-]/g,''):plain
 }
 

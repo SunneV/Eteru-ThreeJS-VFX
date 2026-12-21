@@ -110,7 +110,7 @@ export function createEnemyActorPool(scene,view=createView()){
     const count=select(enemies,lod,arrival)
     for(let i=0;i<count;i++){
       const e=seen[i],type=ENEMIES[e.archetype]?e.archetype:'zombie'
-      const y=family(type).draw(e,e.isBoss&&arrival?arrival.shot:elapsed,near.includes(e),e.isBoss?arrival:null)
+      const y=family(type).draw(e,elapsed,near.includes(e),e.isBoss?arrival:null)
       if(arrival){seen[i]=null;continue}
       if(!e.specimen){
         wards.put(e,y)

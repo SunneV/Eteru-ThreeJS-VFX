@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {unit} from './units.js'
 import {authoredScore} from '../catalog/score.js'
 import {validTiming} from '../engine/retime.js'
 
@@ -7,7 +9,7 @@ export function compatibleTiming(state,timing){
 
 const timingKeys=new Set(['ArrowLeft','ArrowRight','Home','End'])
 const pct=u=>(u*100).toFixed(5)+'%'
-const seconds=n=>n.toFixed(2)+' s'
+const seconds=n=>n.toFixed(2)+unit(' s')
 
 // Commit on release. The pointer belongs to the lane, never to a slot which
 // may be replaced during a rebuild. A cancelled gesture leaves no undo entry.
@@ -42,8 +44,8 @@ export function bindPhaseTiming(lane,phases,s,total,commit){
     const grip=document.createElement('button')
     grip.type='button';grip.className='phaseGrip';grip.dataset.boundary=String(i)
     grip.setAttribute('role','slider')
-    grip.setAttribute('aria-label','Start of '+phases[i].title)
-    grip.title='Drag to retime '+phases[i].title+' · Arrow keys adjust by 0.01 s'
+    grip.setAttribute('aria-label',`${t('timeline.startOf')} `+phases[i].title)
+    grip.title=`${t('timeline.dragToRetime')} `+phases[i].title+` ${t('timeline.arrowKeysAdjustBy001S')}`
     lane.appendChild(grip)
     handles[i]=grip
     move(i,phases[i].start)

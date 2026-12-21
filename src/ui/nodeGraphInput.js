@@ -1,6 +1,6 @@
 import {listeners} from '../engine/listeners.js'
 import {icon} from './icons.js'
-import {mountGraph,editTiming,cues,cueAt} from './nodeGraphView.js'
+import {mountGraph,editTiming,cues,cueAt,localizeGraphFrame} from './nodeGraphView.js'
 
 export function bindGraphInput(drawer,stageEl,model){
   const {on,dispose}=listeners()
@@ -10,7 +10,6 @@ export function bindGraphInput(drawer,stageEl,model){
   drawer.id='nodeGraphDrawer'
   drawer.className='studioDrawer paper'
   drawer.hidden=true
-  drawer.setAttribute('aria-label','Node Graph Inspector')
   stageEl.appendChild(drawer)
   mountGraph(drawer)
   on(drawer,'click',click)
@@ -36,15 +35,14 @@ export function bindGraphInput(drawer,stageEl,model){
     if(act==='peek'){
       const peek=drawer.classList.toggle('ngPeek')
       target.setAttribute('aria-pressed',String(peek))
-      target.setAttribute('aria-label',peek?'Show graph':'Show scene')
-      target.title=peek?'Show graph':'Show scene with graph controls'
+      localizeGraphFrame(drawer)
       return
     }
     if(act==='expand'){
       expanded=!expanded
       drawer.classList.toggle('ngExpanded',expanded)
       target.innerHTML=icon(expanded?'exit':'full')
-      target.setAttribute('aria-label',expanded?'Restore graph':'Expand graph')
+      localizeGraphFrame(drawer)
       return
     }
     if(act.startsWith('tab:')){

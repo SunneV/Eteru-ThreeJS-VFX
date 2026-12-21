@@ -35,25 +35,27 @@
   <link rel="stylesheet" href="./styles/creativeControls.css">
   <link rel="stylesheet" href="./styles/floatingWorkspace.css">
   <link rel="stylesheet" href="./styles/survival.css">
+  <link rel="stylesheet" href="./styles/language.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
   <main id="stage">
-    <canvas id="view" aria-label="3D effect preview. Drag to orbit camera. Scroll to zoom."></canvas>
+    <canvas id="view"></canvas>
     <div id="shading"></div>
-    <div id="loader"><i></i><b>Eteru-ThreeJS-VFX</b>Preparing the 3D scene…</div>
+    <div id="loader"><i></i><b>Eteru-ThreeJS-VFX</b><span id="preparingScene"></span></div>
     <div id="hud"></div>
     <div id="panels">
-      <section id="editor" class="paper" hidden aria-label="Effect settings"></section>
+      <section id="editor" class="paper" hidden></section>
       <aside id="rail" class="paper" hidden></aside>
-      <aside id="spellReview" aria-label="Spell review" class="paper" hidden></aside>
+      <aside id="spellReview" class="paper" hidden></aside>
     </div>
     <div id="pop"></div>
     <div id="curtain" hidden><section id="dialog" class="paper" role="dialog" aria-modal="true" aria-labelledby="modalName"></section></div>
     <div id="notice" role="status" hidden></div>
-    <button id="recover" class="paper" title="Show tools (H)" hidden>Show tools</button>
+    <button id="recover" class="paper" hidden></button>
     <input id="import" type="file" accept=".json,application/json" hidden>
   </main>
+  <eteru-language id="languageFallback" data-language-slot></eteru-language>
   <script type="module" src="./src/ui/app.js"></script>
 </body>
 </html>

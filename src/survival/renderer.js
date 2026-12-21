@@ -1,3 +1,4 @@
+import {warmBatches} from './warmBatches.js'
 import * as T from 'three'
 import {createPassageRift} from './passageRift.js'
 import {createCountStage} from './count/gate.js'
@@ -43,7 +44,7 @@ export function createSurvivalRenderer(canvas,audio){
   function warm(){
     if(prepared)return
     prepared=true
-    film.prepare(scene,rig.camera,scene)
+    warmBatches(scene,sample=>film.prepare(scene,rig.camera,scene,sample))
     film.prepare(bodies.cloakedRig,rig.camera,scene)
     count.prepare(renderer,rig.camera,bodies.cloakedRig)
   }
@@ -107,11 +108,18 @@ export function createSurvivalRenderer(canvas,audio){
     preset.vignette=.83+.27*cut
     fog.near=portrait?4:demo?11:21-9*cut
     fog.far=portrait?21:demo?36:55
+    fog.near+=post.portraitPull
+    fog.far+=post.portraitPull
     glow.distance=7.5
     glow.color.set(run.specimen?.eyeColor||run.cast?.accent||run.hero.accent)
     glow.position.set(run.x,.48,run.z)
     glow.intensity=(portrait?.57:.42)+post.impact*4.1+Math.sin(run.elapsed*4.2)*.08
-    if(c){
+    if(run.trip){
+      const {from,blend,x,z}=run.trip
+      glow.color.lerp(riftColor.set(from.hero.accent),1-blend)
+      glow.position.x+=(x-run.x)*(1-blend)
+      glow.position.z+=(z-run.z)*(1-blend)
+    }else if(c){
       glow.position.set(c.x+.7*c.open,.48+.94*c.open,c.z-.54*c.open)
       glow.color.lerp(riftColor.set(c.stage.rift[1]),c.open)
       glow.intensity=.57-.15*c.travel+1.28*c.open

@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {MAX_WEAPON_SLOTS,ULTIMATES,WEAPONS} from './data.js'
 
 // Licences add an attack to the gift pool, never to a hero's loadout.
@@ -47,7 +48,7 @@ export function canFindUltimate(run){
 }
 
 export function ultimateHint(run){
-  return canFindUltimate(run)?'Find a Rare ultimate or collect an elite seal.':'Unlock an ultimate in Forge · Spells.'
+  return canFindUltimate(run)?t('survival.findUltimate'):t('survival.unlockUltimate')
 }
 
 // One roll per level. Trial cards cannot replace an equipped ultimate,

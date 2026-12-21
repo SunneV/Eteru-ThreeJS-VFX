@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {cueTime} from './playbackMenu.js'
 
 export function createPlaybackActions({session,clock,timeline,dialogs,view,sound,edit,seek,toast}){
@@ -27,8 +28,8 @@ export function createPlaybackActions({session,clock,timeline,dialogs,view,sound
       sound.toggle().then(enabled=>{
         if(session.disposed)return
         if(session.panel==='camera')view.renderPanel()
-        toast(enabled?'Impact sounds enabled':'Preview muted')
-      }).catch(()=>toast('Sound is unavailable in this view.'))
+        toast(enabled?t('controls.impactSoundsEnabled'):t('controls.previewMuted'))
+      }).catch(()=>toast(t('controls.soundIsUnavailableInThisView')))
     },
     view({key}){setView(key||(session.state.viewMode==='normal'?'cinema':'normal'))},
     'cue take contact jump'(command){

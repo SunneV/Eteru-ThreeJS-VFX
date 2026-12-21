@@ -41,8 +41,15 @@ body.creativeActive .crViewportOverlay{z-index:1}
 body.creativeActive #creativeStudioUI{z-index:3}
 .crRoot .crToolbelt{
   top:7px;left:318px;right:225px;width:fit-content;max-width:calc(100% - 543px);
-  height:36px;gap:2px;padding:3px;scrollbar-width:thin
+  height:36px;gap:5px;padding:3px;overflow:visible
 }
+/* Keep the language control reachable when the tools no longer fit one row. */
+.crRoot .crTools{
+  display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain
+}
+.crRoot .crTools button:focus-visible{outline-offset:-2px}
+.crRoot .crToolbelt eteru-language{height:30px}
+.crRoot .crToolGroup{flex:none}
 .crRoot .crToolbelt button{flex:none;padding:0 6px;min-width:26px;min-height:0;height:27px;font-size:11.5px}
 .crToolbelt kbd{font-size:9px}
 .crRoot .crToolbelt button{min-width:32px;gap:4px;justify-content:center}
@@ -53,7 +60,8 @@ body.creativeActive #creativeStudioUI{z-index:3}
 .crRoot .crGroupHead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .crRoot .crGroupHead button{height:22px;min-height:0;padding:0 6px}
 .crRoot .crGroupHead .ico{width:15px;height:15px}
-.crRoot .crEdge{display:grid;grid-template-columns:30px minmax(0,1fr) 70px 10px;align-items:center;gap:6px;margin-top:3px}
+.crRoot .crEdge{display:grid;grid-template-columns:fit-content(31%) minmax(0,1fr) 70px 10px;align-items:center;gap:6px;margin-top:3px}
+.crRoot .crEdge>span{overflow-wrap:anywhere;line-height:1.15}
 .crRoot .crEdge :is(select,input){width:100%;height:25px;min-height:0;border-radius:4px;padding:1px 5px;font:inherit;color:inherit;min-width:0;background-color:var(--veil);border:1px solid var(--bar-line)}
 .crRoot .crShelf{container-type:size}
 .crSample{margin:6px 6px 0;height:clamp(74px,18cqh,143px);flex:none;position:relative;background:#0b161d;border-radius:4px;overflow:hidden}
@@ -61,6 +69,7 @@ body.creativeActive #creativeStudioUI{z-index:3}
 .crSample>div{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:auto 0 0;padding:12px 7px 4px;color:var(--white);font-size:11px;background:linear-gradient(transparent,#050c12dc)}
 .crSample span{font-variant-numeric:tabular-nums;color:#f7d99b}
 @container (height < 360px){.crSample{display:none}}
+.crPaneSwitch{display:none}
 .crPaneArea{position:absolute;inset:var(--cr-top) var(--edge) var(--cr-bottom);pointer-events:none}
 .crRoot>.crPaneArea{pointer-events:none}
 .crRoot .crPaneArea :is(.crInspector,.crShelf){
@@ -95,9 +104,13 @@ body.creativeActive #creativeStudioUI{z-index:3}
 .crRoot .crPaneArea .crResize:hover{background:var(--accent)}
 .crRoot .crPaneArea [data-dock-side=right] .crResize{right:auto;left:0;transform:scaleX(-1);cursor:nesw-resize}
 .crRoot .crShelfModes,.crRoot .crDropWhere,.crRoot .crShelfBar{display:flex;padding:5px 6px 0;gap:3px;margin:0;flex:none}
-.crRoot .crShelfBar{flex-wrap:wrap}
+.crRoot .crShelfBar,.crRoot .crShelfModes{flex-wrap:wrap}
 .crRoot .crShelfBar :is(select,input){width:100%;height:26px;min-height:0;padding:0 6px;font-size:11.5px;color:inherit;min-width:0}
 .crRoot .crShelfModes button,.crRoot .crDropWhere button{flex:1;min-width:0;padding:0;font-size:11px;height:24px;min-height:0;white-space:nowrap;border-radius:4px}
+.crRoot .crShelfModes button{flex:1 0 auto;max-width:100%;height:auto;min-height:24px;padding:2px 3px;white-space:normal;overflow-wrap:anywhere}
+.crSample>div{gap:5px}
+.crSample>div b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.crSample>div span{white-space:nowrap}
 .crShelfModes [aria-pressed=true]{background:var(--forest);color:var(--paper)}
 .crRoot .crShelfGrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(204px,100%),1fr));align-content:start;gap:2px;margin:6px 0 0;padding:0 5px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .crRoot .crBlockCard{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-content:center;align-items:center;
@@ -127,7 +140,7 @@ body.creativeActive #creativeStudioUI{z-index:3}
 .crRoot .crLayerActions{display:flex;gap:2px;flex:none;padding:0 6px 5px;flex-wrap:wrap}
 .crRoot .crLayerActions button{font-size:10px;min-height:21px;padding-inline:5px}
 .crRoot .crTabs{flex:none;padding:0 5px 4px;gap:2px}
-.crRoot .crTabs button{min-height:24px;height:24px;min-width:0;white-space:nowrap;font-size:11px;padding:0 4px}
+.crRoot .crTabs button{min-height:24px;height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:11px;padding:2px 3px}
 .crRoot .crBody{padding:8px 9px 16px;gap:8px;flex:1;min-height:0;align-content:start;overscroll-behavior:contain;display:flex;flex-direction:column}
 .crRoot .crSection{gap:4px;padding-bottom:7px;flex:none;min-width:0;grid-template-columns:minmax(0,1fr)}
 .crRoot .crSection h4{font-size:10.5px;margin:1px 0;letter-spacing:.04em}
@@ -142,7 +155,16 @@ body.creativeActive #creativeStudioUI{z-index:3}
 .crNumber input::-webkit-inner-spin-button,.crNumber input::-webkit-outer-spin-button{appearance:none}
 .crRoot .crSection .crNumber input:is(:hover,:focus){border-color:var(--accent);color:var(--ink)}
 .crNumber small{min-width:10px;text-align:left;font-size:10px}
-.crRoot .crSliderRow>span{font-size:11px}
+.crRoot .crSliderRow>span{font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.crRoot .crRowHead,.crRoot .crMiniActs{flex-wrap:wrap;min-width:0}
+.crRoot :is(.crMiniActs,.crPills) .seg{flex:1 0 auto}
+.crRoot .crSection :is(.seg,.crChip,h4,.crSwatchPick){white-space:normal;overflow-wrap:anywhere;height:auto;max-width:100%}
+.crRoot .crSection :is(.crSelectRow,.crTextRow){grid-template-columns:fit-content(47%) minmax(0,1fr);overflow-wrap:anywhere}
+.crRoot .crSelectRow select{width:100%}
+.crRoot :is(.crVarGrid,.crThemeGrid,.crSmartToolsRow){grid-template-columns:repeat(2,minmax(0,1fr))}
+.crRoot .crSwatchesRow{grid-template-columns:repeat(auto-fit,minmax(min(85px,100%),1fr))}
+.crRoot :is(.crThemeBtn,.crVarCard){min-width:0;height:auto}
+.crRoot .crSwatchPick input[type=color]{flex:none}
 .crRoot .crSection :is(select,input:not([type=range],[type=checkbox],[type=color])){min-width:0;height:25px;padding:2px 5px;font-size:11px}
 .crRoot .crPills{flex-wrap:wrap;gap:3px}
 .crRoot .crSection input[data-path-axis]{background:var(--veil);border:1px solid var(--bar-line);border-radius:4px}
@@ -200,7 +222,19 @@ body.creativeActive #hud .edits button:disabled{opacity:.32}
   body.creativeActive #hud .toolbar .actions{max-width:46px;justify-self:end}
   body.creativeActive #hud .statusBar{display:none}
   body.creativeActive #hud .cameraBar{width:100%;max-width:calc(100% - 14px)}
-  .crRoot .crPaneArea :is(.crInspector,.crShelf){max-height:52%;max-width:calc(100% - 12px)}
+  .crRoot .crPaneSwitch{
+    position:absolute;display:flex;inset:var(--cr-top) var(--edge) auto;gap:3px;padding:2px;height:31px
+  }
+  .crPaneSwitch button{flex:1;min-width:0;height:25px;padding:0 6px;border-radius:4px;font-size:12px}
+  .crPaneSwitch button[aria-expanded=true]{background:var(--forest);color:var(--paper)}
+  .crRoot .crPaneArea{top:calc(var(--cr-top) + 35px)}
+  .crRoot .crPaneArea:not([data-panel=creativeShelf]) #creativeShelf,
+  .crRoot .crPaneArea:not([data-panel=creativeInspector]) #creativeInspector,
+  .crRoot .crPaneArea :is(.crGrip,.crDock,.crResize){display:none}
+  .crPaneArea .paper .crHead{cursor:auto;touch-action:auto}
+  body.creativeActive:not(.combatActive) #hud #studioProBar{
+    max-width:calc(100% - 2 * var(--edge));overflow-x:auto;scrollbar-width:none;justify-content:safe center
+  }
 }
 @media(max-height:540px){
   body.creativeActive{--cr-top:75px}

@@ -54,6 +54,7 @@ export function createMarkers(root,capacity){
     transparent:true,depthWrite:false
   }))
   mesh.name='Contact markers'
+  mesh.userData.warmBatch=true
   mesh.frustumCulled=mesh.visible=false
   mesh.renderOrder=1
   root.add(mesh)

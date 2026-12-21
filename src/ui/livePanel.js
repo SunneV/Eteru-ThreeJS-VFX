@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {translatedHtml as th} from './dom.js'
 import {listeners} from '../engine/listeners.js'
 
 const MAGIC_SIGIL=`<svg class="liveSigil" viewBox="0 0 36 36" aria-hidden="true">
@@ -19,8 +21,8 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
     <span class="liveDot" aria-hidden="true"></span>
     <span class="liveSpinner" aria-hidden="true">${MAGIC_SIGIL}</span>
     <span class="liveText">
-      <strong class="liveTitle">Live MCP</strong>
-      <small class="liveSub">Waiting</small>
+      <strong class="liveTitle">${th('live.mcp')}</strong>
+      <small class="liveSub">${th('live.waiting')}</small>
     </span>
   </button>
   <div class="liveShimmer" aria-hidden="true"><i></i></div>`
@@ -50,20 +52,20 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
     const titleEl=pill.querySelector('.liveTitle')
     const subEl=pill.querySelector('.liveSub')
     if(uiState==='cooking'){
-      titleEl.textContent='AI working'
-      subEl.textContent=activeMessage||'Synthesizing VFX...'
+      titleEl.textContent=t('live.working')
+      subEl.textContent=activeMessage||t('live.synthesizing')
     }else if(uiState==='ready'){
-      titleEl.textContent='AI Ready'
-      subEl.textContent=activeMessage||'Scene updated'
+      titleEl.textContent=t('live.ready')
+      subEl.textContent=activeMessage||t('live.updated')
     }else if(uiState==='error'){
-      titleEl.textContent='AI Error'
-      subEl.textContent=activeMessage||'Check MCP log'
+      titleEl.textContent=t('live.aiError')
+      subEl.textContent=activeMessage||t('live.log')
     }else if(connected){
-      titleEl.textContent='Live MCP'
-      subEl.textContent=pending?pending+' to review':'Waiting'
+      titleEl.textContent=t('live.mcp')
+      subEl.textContent=pending?t('live.pending',{count:pending}):t('live.waiting')
     }else{
-      titleEl.textContent='Live Sync'
-      subEl.textContent='Disconnected'
+      titleEl.textContent=t('live.sync')
+      subEl.textContent=t('live.disconnected')
     }
     const btn=pill.querySelector('.livePillBtn')
     btn?.setAttribute('aria-expanded',String(!popover.hidden))
@@ -71,10 +73,10 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
 
   // A connection event must not replace the live comparison or reset playback.
   function syncConnection(connected,source){
-    popover.querySelector('.liveConnection').textContent=connected?'Connected':source?'Connecting':'Offline'
+    popover.querySelector('.liveConnection').textContent=connected?t('live.connected'):source?t('live.connecting'):t('live.offline')
     const button=popover.querySelector('.livePopActions button')
     button.dataset.live=source?'disconnect':'connect'
-    button.textContent=source?'Disconnect':'Connect Live'
+    button.textContent=source?t('live.disconnect'):t('live.connect')
     button.classList.toggle('green',!source)
   }
 
@@ -82,18 +84,29 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
     popover.hidden=force===undefined?!popover.hidden:!force
     if(popover.hidden)return false
     if(!popover.firstElementChild)popover.innerHTML=`<header>
-      <strong>Live MCP</strong>
-      <button type="button" class="flat liveTest" data-live="simulate" title="Test the local activity animation">Test animation</button>
+      <strong></strong>
+      <button type="button" class="flat liveTest" data-live="simulate"></button>
       <span class="liveConnection" role="status"></span>
-      <button type="button" class="flat" data-live="close" aria-label="Close">×</button>
+      <button type="button" class="flat" data-live="close">×</button>
     </header>
     <div class="livePopBody">
       <div class="livePopActions">
         <button type="button" class="action" data-live="connect"></button>
-        <button type="button" class="action" data-live="copyUrl">Copy Live link</button>
+        <button type="button" class="action" data-live="copyUrl"></button>
       </div>
     </div>`
+    localize()
     return true
+  }
+
+  function localize(){
+    if(popover.hidden)return
+    popover.querySelector('header strong').textContent=t('live.mcp')
+    const test=popover.querySelector('.liveTest')
+    test.title=t('live.testTip')
+    test.textContent=t('live.test')
+    popover.querySelector('[data-live="close"]').setAttribute('aria-label',t('live.close'))
+    popover.querySelector('[data-live="copyUrl"]').textContent=t('live.copyLink')
   }
 
   function copyLiveUrl(){
@@ -102,14 +115,14 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
     url.searchParams.set('live','1')
     const text=url.toString()
     if(navigator.clipboard?.writeText){
-      navigator.clipboard.writeText(text).then(()=>notify?.('Copied ?live=1 URL')).catch(()=>notify?.(text))
+      navigator.clipboard.writeText(text).then(()=>notify?.(t('live.copiedLink'))).catch(()=>notify?.(text))
     }else{
       notify?.(text)
     }
   }
 
   return {
-    popover,render,syncConnection,toggle,
+    popover,render,syncConnection,toggle,localize,
     get open(){return !popover.hidden},
     dispose(){
       events.dispose()

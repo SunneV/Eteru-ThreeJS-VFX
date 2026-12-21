@@ -3,7 +3,6 @@ import {FORMAT} from '../core/document/adapter.js'
 import {stateFor} from '../core/document/state.js'
 import {inferColorRole, normalizeColorDirector} from '../core/creativeColor.js'
 import {slug} from '../core/slug.js'
-import {names} from '../i18n/lang.js'
 import {byId, durationFor, timeMarks} from './collection.js'
 import {
   CREATIVE_BLOCK_GROUPS, clamp, createBlockLayer, defaultBlockHeight,
@@ -54,7 +53,7 @@ export function presetToCreativeDoc(idOrState, {mode = 'exact'} = {}) {
   if (!rec) return createBlankCreativeDoc()
 
   const s = isObj ? {...defaultState(rec.id), ...idOrState, id: rec.id} : defaultState(rec.id)
-  const [title, desc] = names(rec)
+  const {short:title,name:desc} = rec
   const palette = Array.isArray(s.colors) && s.colors.length === 3 ? [...s.colors] : [...(rec.colors || ['#201438', '#ff7722', '#fff4d0'])]
   const duration = +(durationFor(s) / ((s.energy || 1) * (s.rate || 1))).toFixed(3)
   const beats = deriveBeats(rec, duration)

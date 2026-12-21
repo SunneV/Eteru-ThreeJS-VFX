@@ -1,16 +1,18 @@
+import {t,label} from '../i18n/runtime.js'
+import {languageSlot} from './languageMenu.js'
 import {PREVIEW_MODES} from '../api/actions.js'
 import {EQUIPMENT_LABELS} from '../catalog/compatibility.js'
 import {equipmentIcon} from './equipment.js'
-import {escapeHtml as esc,updateMarkup} from './dom.js'
+import {escapeHtml as esc,updateMarkup,translatedHtml as th} from './dom.js'
 import {engraving,icon} from './icons.js'
 
 const marks={creative:'wand',effects:'spark',context:'sword',scenes:'film',survival:'shield'}
-export const workspaces=[
-  ['creative','Creative Studio','Build layers, draw paths and edit transitions.','context','Creative'],
-  ['effects','VFX Catalog','Browse effects and compare variants.','effects','VFX'],
-  ['context','Combat Studio','Direct attacks, defenses and impacts.','combat','Combat'],
-  ['scenes','Scenes','Play a sequence or jump to a shot.','meadow-aqueduct-duel','Scenes'],
-  ['survival','Eteru Survival','Survive endless waves with cel-shaded pawns, clipmap grass and VFX.','survival','Survival']
+export const workspaces=()=>[
+  ['creative',t('workspace.creativeTitle'),t('workspace.creativeSummary'),'context',t('common.creative')],
+  ['effects',t('workspace.effectsTitle'),t('workspace.effectsSummary'),'effects','VFX'],
+  ['context',t('workspace.combatTitle'),t('workspace.combatSummary'),'combat',t('common.combat')],
+  ['scenes',t('common.scenes'),t('workspace.scenesSummary'),'meadow-aqueduct-duel',t('common.scenes')],
+  ['survival','Eteru Survival',t('workspace.survivalSummary'),'survival',t('common.survival')]
 ]
 export const styleLabels={cinematic:'Cinema',natural:'Natural',stylized:'Stylized',ink:'Ink',cartoon:'Cartoon',toon:'Stepped'}
 
@@ -35,34 +37,42 @@ export function studioLogo(){
 export function workspaceNav(mode){
   const combat=mode==='context',scene=mode==='scenes',creative=mode==='creative',survival=mode==='survival'
   const attr=combat?'data-battle':'data-act'
-  const command=(key,ico,text,title)=>'<button type="button" class="'+(text==='Library'?'book':'')+'" '+attr+'="'+key+'" title="'+title+'" aria-label="'+title+'">'+icon(ico)+'<span>'+text+'</span></button>'
-  const subject=combat?'attack':scene?'scene':creative?'effect or block':'effect'
+  const command=(key,ico,name,tip)=>{
+    const title=th('workspace.'+tip)
+    return '<button type="button" class="'+(name==='library'?'book':'')+'" '+attr+'="'+key+'" title="'+title+'" aria-label="'+title+'">'+
+      icon(ico)+'<span>'+th('common.'+name)+'</span></button>'
+  }
+  const library=combat?'openAttackLibrary':scene?'openSceneLibrary':creative?'openBlocksLibrary':'openEffectsLibrary'
+  const random=combat?'randomAttack':scene?'randomScene':creative?'randomBlock':'randomEffect'
   const lower=survival
-    ?'<div class="wsSurvivalTag">'+icon('play')+'<span>Eteru Survival · Roguelite Arena</span></div>'
-    :command(scene?'scenes':'catalog','layers','Library','Eteru-ThreeJS-VFX · Open '+subject+' library (K)')+
-     command(combat?'roll':'random','dice','Random','Random '+subject+' (L)')+
-     (combat?command('shuffle','shuffle','Shuffle','Change attack automatically after each take'):'<div id="now"></div>')
+    ?'<div class="wsSurvivalTag">'+icon('play')+'<span>'+th('workspace.arena')+'</span></div>'
+    :command(scene?'scenes':'catalog','layers','library',library)+command(combat?'roll':'random','dice','random',random)+
+     (combat?command('shuffle','shuffle','shuffle','shuffleHint'):'<div id="now"></div>')
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
-    '<div class="wsTabs" role="navigation" aria-label="Workspaces">'+
-    '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · Home">'+studioLogo()+'</button>'+
-    workspaces.map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+title+'" aria-label="'+title+'"'+(key===mode?' aria-current="page"':'')+'>'+engraving(marks[key])+'<span>'+short+'</span></button>').join('')+
+    '<div class="wsTabs" role="navigation" aria-label="'+th('common.workspaces')+'">'+
+    '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · '+th('common.home')+'">'+studioLogo()+'</button>'+
+    workspaces().map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"'+(key===mode?' aria-current="page"':'')+'>'+engraving(marks[key])+'<span>'+esc(short)+'</span></button>').join('')+
     '</div><div class="wsLibrary">'+lower+'</div></div>'
 }
 
 export function exportButton(subject){
-  return '<button type="button" class="outLaunch" data-act="export" aria-haspopup="dialog" title="Export '+subject+'" aria-label="Export '+subject+'">'+icon('download')+'<span>Export</span></button>'
+  const title=th(subject==='fight'?'workspace.exportFight':'workspace.exportScene')
+  return '<button type="button" class="outLaunch" data-act="export" aria-haspopup="dialog" title="'+title+'" aria-label="'+title+'">'+icon('download')+'<span>'+th('common.export')+'</span></button>'
 }
 
 export function sceneLooks(){
-  return '<div class="paper bar sceneLooks" role="group" aria-label="Scene style">'+
-    '<b>'+icon('image')+' Style</b>'+Object.entries(styleLabels).map(([key,label])=>
-      '<button data-act="set:style:'+key+'" data-scene-look="'+key+'" title="'+(key==='toon'?'Stepped cartoon · 15 fps':label)+'">'+label+'</button>').join('')+
-    '<button type="button" class="sceneMist" data-act="sceneMist" title="Toggle ground mist" aria-label="Ground mist" aria-pressed="false" hidden>'+icon('mist')+'<span>Mist</span></button>'+
-    exportButton('scene')+'</div>'+
-    '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="Characters" hidden>'+
-    '<strong>Characters</strong>'+
-    '<button data-act="actorCostume:classic" data-costume="classic" title="Simple characters with the original silhouette">Classic</button>'+
-    '<button data-act="actorCostume:ornate" data-costume="ornate" title="Show ceremonial dress and ornaments">Ornate</button></div>'
+  const styles=Object.entries(styleLabels).map(([key,style])=>{
+    const name=esc(label('common',style))
+    return '<button data-act="set:style:'+key+'" data-scene-look="'+key+'" title="'+(key==='toon'?th('workspace.steppedCartoon'):name)+'">'+name+'</button>'
+  }).join('')
+  return '<div class="paper bar sceneLooks" role="group" aria-label="'+th('workspace.sceneStyle')+'">'+
+    '<b>'+icon('image')+' '+th('common.style')+'</b>'+styles+
+    '<button type="button" class="sceneMist" data-act="sceneMist" title="'+th('workspace.toggleMist')+'" aria-label="'+th('common.groundMist')+'" aria-pressed="false" hidden>'+icon('mist')+'<span>'+th('common.mist')+'</span></button>'+
+    exportButton('scene')+languageSlot+'</div>'+
+    '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="'+th('common.characters')+'" hidden>'+
+    '<strong>'+th('common.characters')+'</strong>'+
+    '<button data-act="actorCostume:classic" data-costume="classic" title="'+th('workspace.classicTip')+'">'+th('common.classic')+'</button>'+
+    '<button data-act="actorCostume:ornate" data-costume="ornate" title="'+th('workspace.ornateTip')+'">'+th('common.ornate')+'</button></div>'
 }
 
 const practiceTypes=new Set(['melee','archery','cast','summon','throw','ground','movement'])
@@ -83,15 +93,15 @@ export function updateStudioBar({stage,currentDoc,practice,actorsEnabled,preview
   if(actorToggle){
     actorToggle.hidden=!!currentDoc||stage.flat===true
     actorToggle.setAttribute('aria-pressed',String(actorsEnabled))
-    actorToggle.textContent='Actors '+(actorsEnabled?'ON':'OFF')
+    actorToggle.textContent=t(actorsEnabled?'workspace.actorsOn':'workspace.actorsOff')
   }
   if(actorSelect){
     actorSelect.hidden=!!currentDoc||stage.flat===true
     const plan=stage?.getPreviewBinding?.()
-    const label=plan?(previewActorMode==='auto'?plan.profile.label:PREVIEW_MODES[previewActorMode]):'Context'
+    const name=plan?label('encounter',previewActorMode==='auto'?plan.profile.label:PREVIEW_MODES[previewActorMode]):t('common.context')
     const weapon=plan?.rig.weapon
-    updateMarkup(actorSelect,(weapon?equipmentIcon(weapon):icon('layers'))+'<span>'+esc(label)+'</span>')
-    actorSelect.title=weapon?EQUIPMENT_LABELS[weapon]+' · Choose equipment and motion':'Try with an actor'
+    updateMarkup(actorSelect,(weapon?equipmentIcon(weapon):icon('layers'))+'<span>'+esc(name)+'</span>')
+    actorSelect.title=weapon?label('encounter',EQUIPMENT_LABELS[weapon])+' · '+t('navigation.chooseEquipmentAndMotion'):t('workspace.tryWithActor')
   }
   if(bn)bn.setAttribute('aria-pressed',String(Boolean(nodeGraph?.open)))
   if(bs)bs.setAttribute('aria-pressed',String(Boolean(timeline?.nle&&!timeline?.compact)))
@@ -102,7 +112,7 @@ export function updateStudioBar({stage,currentDoc,practice,actorsEnabled,preview
     bl.setAttribute('aria-pressed',String(Boolean(liveBridge?.popOpen)))
     bl.dataset.liveState=liveBridge?.state||'disconnected'
     const count=liveBridge?.pending||0
-    bl.querySelector('span').textContent=count?'Live · '+count:liveBridge?.state==='cooking'?'AI working':'Live'
+    bl.querySelector('span').textContent=count?t('common.live')+' · '+count:liveBridge?.state==='cooking'?t('workspace.aiWorking'):t('common.live')
   }
   const drawer=!!(nodeGraph?.open||debugDrawer?.open||liveBridge?.popOpen)
   $('#crEffectTab')?.setAttribute('aria-pressed',String(!drawer&&timeline.nle))

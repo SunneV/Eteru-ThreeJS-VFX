@@ -94,5 +94,6 @@
   .svChoices small{letter-spacing:.025em}
 }
 @media(max-width:559px) and (max-height:739px){
-  .svChoiceBox{grid-template-rows:minmax(0,1fr) 46%}
+  .svChoiceBox{grid-template-rows:minmax(0,1fr) max(46%,256px)}
+  .svChoices b{font-size:1.41em}
 }

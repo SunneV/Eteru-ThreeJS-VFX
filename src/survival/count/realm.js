@@ -29,7 +29,18 @@ function horizon(parent,clock,shift){
 // A rising bridge, basalt pillars and double arches supply real occlusion
 // and parallax between the Count, the aperture and the distant citadel.
 function causeway(parent){
-  const stone=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),112)
+  const blocks=new T.BoxGeometry()
+  // Keep the glowing stone edges bright while giving the jambs and each
+  // stair a visibly darker return face at oblique camera angles.
+  const normals=blocks.attributes.normal,faces=new Float32Array(normals.count*3)
+  for(let i=0;i<normals.count;i++){
+    const light=.56+.57*normals.getY(i)+.29*normals.getZ(i)
+    faces[i*3]=Math.max(.24,light)
+    faces[i*3+1]=Math.max(.16,light*.93)
+    faces[i*3+2]=Math.max(.31,light)
+  }
+  blocks.setAttribute('color',new T.BufferAttribute(faces,3))
+  const stone=new T.InstancedMesh(blocks,new T.MeshBasicMaterial({vertexColors:true}),224)
   const pose=new T.Object3D(),color=new T.Color()
   stone.count=0
   function block(x,y,z,w,h,d,c,rotation=0){
@@ -43,6 +54,10 @@ function causeway(parent){
   for(let i=0;i<14;i++){
     block(0,-.183+.061*i,-.69-i*1.35,4.7,.32,1.32,i%2?0x331933:0x41213a)
     block(0,-.012+.061*i,-.08-i*1.35,4.55,.026,.057,0xff682d)
+    for(const s of [-1,1]){
+      block(2.12*s,.09+.061*i,-.69-i*1.35,.27,.25,1.31,0x542441)
+      block(1.91*s,.006+.061*i,-.69-i*1.35,.037,.026,1.19,0xffb345)
+    }
   }
   for(const s of [-1,1]){
     for(let i=0;i<5;i++){
@@ -53,6 +68,10 @@ function causeway(parent){
       block(x-.38*s,3.7,z,.066,4.8,.26,0xfa3f21)
       block(x-.67*s,5.75,z,.48,3.82,.64,0x3e1424,.62*s)
       block(x-.86*s,5.62,z,.086,3.64,.42,0xff713b,.62*s)
+      block(x-.11*s,3.8,z+.35,.31,4.7,.095,0x6a2840)
+      block(x-.11*s,3.8,z+.413,.045,4.38,.047,0xfd982e)
+      block(x-.66*s,3.13,z,.44,.44,.44,0xff9f40,.785)
+      block(x-.66*s,3.13,z+.198,.27,.27,.136,0x530d31,.785)
     }
   }
   stone.name='Causeway to the Sunken City'
@@ -91,16 +110,19 @@ export function createRealm(){
       if(actors){
         actors.add(boss)
         stage.add(wings)
-        if(c.depth< -1.08)boss.visible=wings.visible=false
+        if(c.depth< -1.96)boss.visible=wings.visible=false
       }
     }
   }
-  function prepare(renderer,camera,sample){
+  function prepare(renderer,camera,sample,wings){
     const prior=renderer.getRenderTarget()
     try{
       renderer.setRenderTarget(target)
       renderer.compile(scene,camera)
       renderer.compile(sample,camera,scene)
+      // The portal's offscreen target has its own output transform.
+      // Warm the three wing, fire and scythe variants before the reveal.
+      renderer.compile(wings,camera,scene)
     }finally{
       renderer.setRenderTarget(prior)
     }

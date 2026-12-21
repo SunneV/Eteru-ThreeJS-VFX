@@ -1,3 +1,6 @@
+import {t,formatNumber} from '../i18n/runtime.js'
+import {unit} from './units.js'
+
 // Each comparison owns its temporary WebGL stages and its animation frame.
 // Preserve playback when switching variants, but release GPU contexts on close.
 export function createLiveComparison({root,preview,releasePreview}){
@@ -6,7 +9,6 @@ export function createLiveComparison({root,preview,releasePreview}){
   function newCanvas(split){
     const el=document.createElement('canvas')
     if(split)el.className='aiSecond'
-    el.setAttribute('aria-label',split?'Proposed version':'AI change preview')
     return el
   }
   function release(el){
@@ -33,6 +35,8 @@ export function createLiveComparison({root,preview,releasePreview}){
     canvas??=newCanvas(false)
     if(other)second??=newCanvas(true)
     else{release(second);second=null}
+    canvas.setAttribute('aria-label',t('live.preview'))
+    second?.setAttribute('aria-label',t('live.proposedVersion'))
     const target=root.querySelector('.aiFrame'),stamp=version
     const caption=target.querySelector('span')
     target.prepend(canvas)
@@ -43,6 +47,7 @@ export function createLiveComparison({root,preview,releasePreview}){
       if(version!==stamp)return
       stop()
       caption.hidden=false
+      caption.dataset.failed='true'
       caption.textContent=error.message
     }
     try{
@@ -61,7 +66,7 @@ export function createLiveComparison({root,preview,releasePreview}){
           if(playing&&then)progress=(progress+Math.min(.1,(ms-then)/1000)/duration)%1
           then=ms
           slider.value=progress
-          label.textContent=(progress*duration).toFixed(2)+' s'
+          label.textContent=formatNumber(progress*duration,2,2)+unit(' s')
           try{
             draw(progress*duration)
             if(compare)compare(progress*duration)
@@ -83,6 +88,7 @@ export function createLiveComparison({root,preview,releasePreview}){
   }
   return {
     stop,stopFrame,releaseCanvases,show,thumbnail,
+    get currentThumbnail(){return thumbnailUrl},
     get playing(){return playing},
     get progress(){return progress},
     toggle(){playing=!playing;return playing},

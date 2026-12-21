@@ -74,6 +74,8 @@ body:not(.compactTime,.documentView,.creativeActive,.combatActive) #panels{margi
   #hud .wsHome .wsLogo{aspect-ratio:1}
 }
 #viewSwitch{height:100%}
+#hud #viewSwitch button{min-width:0;flex:0 1 auto}
+#hud #viewSwitch button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #hud #viewSwitch .ico{width:15px;height:15px}
 #hud .statusBar{right:var(--edge);font-variant-numeric:tabular-nums}
 #hud .statusBar button{padding-inline:4px}

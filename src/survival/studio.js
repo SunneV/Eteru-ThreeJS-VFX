@@ -1,3 +1,6 @@
+import {onLanguageChange,t} from '../i18n/runtime.js'
+import {screenState} from './screenState.js'
+import {forgeName,heroText,skillText,worldName} from './words.js'
 import {listeners} from '../engine/listeners.js'
 import {workspaceNav} from '../ui/workspaceNav.js'
 import {createSurvivalAudio} from './audio.js'
@@ -15,16 +18,15 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   const events=listeners(),audio=createSurvivalAudio()
   const root=document.createElement('section')
   root.id='survivalStudio'
-  root.setAttribute('aria-label','Eteru Survival')
   root.innerHTML=`
     <canvas class="svStill" hidden aria-hidden="true"></canvas>
-    <canvas class="svCanvas" aria-label="Graveyard arena"></canvas>
-    <div class="svTopNav">${workspaceNav('survival')}</div>
+    <canvas class="svCanvas"></canvas>
+    <div class="svTopNav"></div>
     <div class="svHud" hidden></div>
     <div class="svScreen"></div>
     <div class="svJourney" hidden>
       <span class="svThreshold"><small></small><strong></strong></span>
-      <button data-do="skip" aria-label="Skip entrance">Skip <kbd>Esc</kbd></button>
+      <button data-do="skip"></button>
     </div>
     <span class="svFps" aria-hidden="true"></span>
     <div class="svNotice" role="status" hidden></div>`
@@ -36,14 +38,28 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   const journey=get('Journey'),threshold=get('Threshold')
   let shownFps=-1
   const engine=createSurvivalEngine({canvas,audio,notify})
-  const hud=createHud(bar,engine.project,engine.markers)
+  let hud=createHud(bar,engine.project,engine.markers)
   const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
   events.on(document,'fullscreenchange',refreshFullscreen)
   refreshFullscreen()
+  let languageOpen=false,view
   let section='heroes',demoItem=null
   let save=loadSurvivalSave(),selected=save.selectedHero
   let run,model,page='home',last,timeout,index=0,budget=0,banked=true,disposed=false
 
+  function labels(){
+    root.setAttribute('aria-label','Eteru '+t('survival.title'))
+    canvas.setAttribute('aria-label',t('survival.arena'))
+    nav.innerHTML=workspaceNav('survival')
+    const skip=journey.querySelector('button')
+    skip.setAttribute('aria-label',t('survival.skipEntrance'))
+    skip.innerHTML=t('survival.skip')+' <kbd>Esc</kbd>'
+    shownFps=-1
+  }
+  function chapter(stage){
+    threshold.firstElementChild.textContent=t('survival.chapter',{number:stage.chapter})
+    threshold.lastElementChild.textContent=worldName(stage.name)
+  }
   function notify(message){
     clearTimeout(timeout)
     notice.hidden=false
@@ -66,7 +82,16 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     still.hidden=true
     still.width=still.height=1
   }
-  function show(next,html=''){
+  function renderScreen(){
+    const inset=page==='draft'||page==='bestiary'
+    if(inset&&canvas.parentElement!==root)root.insertBefore(canvas,nav)
+    screen.innerHTML=view?.()||''
+    if(inset){
+      get('Window').append(canvas)
+      engine.resize()
+    }
+  }
+  function show(next,render){
     bar.classList.toggle('svArrivalHud',page==='passage'&&next==='playing')
     if(page==='passage'){
       journey.hidden=true
@@ -74,7 +99,6 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       screen.style.opacity=nav.style.opacity=''
       root.classList.remove('departing')
     }
-    const inset=next==='draft'||next==='bestiary'
     if((page==='draft'||page==='bestiary')&&page!==next)thaw()
     if(page==='playing'&&next!=='playing')notice.hidden=true
     const scroll=page===next?screen.scrollTop:0
@@ -85,12 +109,8 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     bar.hidden=next!=='playing'&&next!=='draft'
     bar.inert=next!=='playing'
     nav.hidden=next!=='home'
-    if(inset&&canvas.parentElement!==root)root.insertBefore(canvas,nav)
-    screen.innerHTML=html
-    if(inset){
-      get('Window').append(canvas)
-      engine.resize()
-    }
+    view=render
+    renderScreen()
     screen.scrollTop=scroll
     last=0
     if(next==='playing'){
@@ -111,7 +131,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     bank()
     run=null
     model=engine.showPortrait(selected,save)
-    show('home',screens.lobby(save,model))
+    show('home',()=>screens.lobby(save,model))
   }
   function start(practice=false,seed,entry=page==='home'||page==='shop'){
     notice.hidden=true
@@ -127,8 +147,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     screen.inert=nav.inert=true
     root.classList.add('departing')
     journey.hidden=false
-    threshold.firstElementChild.textContent='Chapter '+stage.chapter
-    threshold.lastElementChild.textContent=stage.name
+    chapter(stage)
     threshold.style.opacity='0'
     last=0
   }
@@ -162,7 +181,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     const prior=section
     section=next
     const item=id||(next==='heroes'?selected:next==='relics'?save.relic:null)
-    show('shop',screens.shop(save,section,item))
+    show('shop',()=>screens.shop(save,section,item))
     const panel=get('Stock')
     if(stock&&prior===section)panel.scrollTop=scroll
     else{
@@ -176,7 +195,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   function pause(){
     if(!run||run.ended||run.modal)return
     engine.setPaused(true)
-    show('pause',screens.pause(run,save))
+    show('pause',()=>screens.pause(run,save))
   }
   let inspected
   function stats(next='skills',id){
@@ -186,7 +205,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       inspected=id
     }else if(id)inspected=id
     const scroll=get('SkillRanks')?.scrollLeft||0
-    show('stats',screens.buildScreen(run,next,inspected))
+    show('stats',()=>screens.buildScreen(run,next,inspected))
     const ranks=get('SkillRanks')
     if(!ranks)return
     ranks.scrollLeft=scroll
@@ -195,24 +214,28 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     if(ranks.scrollWidth>ranks.clientWidth)active.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   function settings(){
-    show('settings',screens.settings(save,!!run,engine.markers))
+    show('settings',()=>screens.settings(save,!!run,engine.markers))
   }
   function preview(i){
     const c=run?.modal?.choices?.[i]
     if(!c||index===i)return
+    engine.showPreview(run,c)
+    describe(i)
+  }
+  function describe(i,comparison=0){
+    const c=run.modal.choices[i]
     index=i
     for(const n of screen.querySelectorAll('[data-preview]')){
       n.setAttribute('aria-pressed',String(Number(n.dataset.preview)===i))
     }
     screen.querySelector('[data-do="banish"]').disabled=!run.banishes||!c.key||c.scope==='global'
-    engine.showPreview(run,c)
     get('GiftSymbol').innerHTML=screens.giftSymbol(c)
-    get('Preview').innerHTML=screens.previewDescription(run,c)
+    get('Preview').innerHTML=screens.previewDescription(run,c,comparison)
   }
   function draft(){
-    if(run.modal.modalType==='elite_chest'){show('trophy',screens.trophy(run));return}
+    if(run.modal.modalType==='elite_chest'){show('trophy',()=>screens.trophy(run));return}
     if(page!=='draft')freeze()
-    show('draft',screens.draft(run))
+    show('draft',()=>screens.draft(run))
     index=-1
     preview(0)
   }
@@ -222,13 +245,16 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   function buy(id){
     const receipt=purchase(id)
     save=receipt.save
-    if(!receipt.ok){notify('Not enough coins');return}
+    if(!receipt.ok){notify(t('survivalMenu.noCoins'));return}
     audio.cue('reward')
     selected=save.selectedHero
     const {hero,relic,upgrade,spell}=receipt.item
     if(hero)home()
     else openShop(section,id)
-    notify((hero?'Recruited · ':relic?'Equipped · ':spell?'Added to gifts · ':'Upgraded · ')+(hero||relic||upgrade||spell).name)
+    const message=hero?'survivalMenu.recruited':relic?'survivalMenu.relicEquipped':
+      spell?'survivalMenu.added':'survivalMenu.upgraded'
+    const name=hero?heroText(hero.name):spell?skillText(spell.name):forgeName((relic||upgrade).name)
+    notify(t(message,{name}))
   }
   const book=createBook({engine,events,canvas,show,write,back(to){
     if(to==='pause')pause()
@@ -258,19 +284,19 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     },
     new(){
       if(run||page!=='settings')return
-      show('new',screens.newGame(loadSurvivalSave()))
+      show('new',()=>screens.newGame(loadSurvivalSave()))
       screen.querySelector('[data-do="settings"]').focus()
     },
     reset(){
       if(run||page!=='new')return
       const fresh=resetSurvivalSave()
-      if(!fresh){notify('Could not reset the local save. Check browser storage.');return}
+      if(!fresh){notify(t('survivalMenu.resetError'));return}
       save=fresh
       selected=save.selectedHero
       engine.configure(save)
       engine.resetControls()
       home()
-      notify('New game · Progress reset')
+      notify(t('survivalMenu.resetDone'))
     },
     bestiary(){book.open(page,save,run,model)},
     closeBook:book.close,species:book.select,demonstrate:book.demonstrate,
@@ -288,13 +314,13 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       demoItem=id
       const {skill,ultimate}=spell
       engine.showPreview(model,{id:skill,optionType:ultimate?'ultimate':'weapon',target:ultimate?'ultimate':skill,nextLevel:1})
-      show('watch','<button class="svBack" data-do="backToSpell">Back to spells</button>')
+      show('watch',()=>'<button class="svBack" data-do="backToSpell">'+t('survival.toSpells')+'</button>')
     },
     backToSpell:leave,
     watch(){
       demoItem=null
       engine.showPreview(model,{target:model.hero.startWeapon})
-      show('watch','<button class="svBack" data-do="home">Back to heroes</button>')
+      show('watch',()=>'<button class="svBack" data-do="home">'+t('survival.toHeroes')+'</button>')
     },
     sound(){write({sound:!save.sound});audio.setEnabled(save.sound);audio.unlock();settings()},
     shake(){write({shake:!save.shake});engine.configure(save);settings()},
@@ -356,15 +382,40 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   resize.observe(canvas)
   resize.observe(get('Map'))
 
+  events.on(document,'eteru:language-menu',e=>{
+    languageOpen=!!e.detail
+    if(page==='playing')engine.setPaused(languageOpen)
+    last=0
+  })
+  const stopLanguage=onLanguageChange(()=>{
+    if(disposed)return
+    notice.hidden=true
+    labels()
+    resize.unobserve(get('Map'))
+    hud=createHud(bar,engine.project,engine.markers)
+    resize.observe(get('Map'))
+    refreshFullscreen()
+    if(page==='passage')chapter(run.entry.stage)
+    if(run&&(!bar.hidden||page==='passage'))hud.update(run)
+    if(!bar.hidden)hud.overlay(run)
+    if(!screen.hidden){
+      const state=screenState(screen,run)
+      renderScreen()
+      if(page==='draft')describe(index,state.comparison)
+      state.restore()
+    }
+    last=0
+  })
+
   function frame(ms,blocked=false){
-    if(disposed||blocked||document.hidden){last=0;return}
+    if(disposed||blocked||languageOpen||document.hidden){last=0;return}
     const dt=last?Math.max(0,(ms-last)/1000):1/60
     last=ms
     engine.frame(dt,page==='playing')
     const fps=Math.round(engine.fps)
     if(fps!==shownFps){
       shownFps=fps
-      counter.textContent=fps?fps+' FPS':''
+      counter.textContent=fps?fps+' '+t('debug.fps'):''
     }
     if(page==='passage'){passageFrame();return}
     if(page!=='playing')return
@@ -372,7 +423,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     if(run.ended){
       bank()
       audio.cue(run.bossDefeated?'victory':'defeat')
-      show('results',screens.results(run,save))
+      show('results',()=>screens.results(run,save))
     }else if(run.modal)draft()
     else{
       hud.overlay(run)
@@ -381,7 +432,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     }
   }
   function key(e){
-    if(disposed||e.altKey||e.ctrlKey||e.metaKey)return
+    if(disposed||languageOpen||e.altKey||e.ctrlKey||e.metaKey)return
     audio.unlock()
     if(page==='passage'){
       if(!e.repeat&&['Escape','Enter','Space'].includes(e.code)){
@@ -425,6 +476,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     bank()
     disposed=true
     clearTimeout(timeout)
+    stopLanguage()
     events.dispose()
     resize.disconnect()
     engine.dispose()
@@ -447,6 +499,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     openStats:stats,closeStats(){if(page==='stats')show('playing')}
   }
   globalThis.__eteruSurvival=debug
+  labels()
   engine.configure(save)
   home()
   return {frame,key,close,dispose}

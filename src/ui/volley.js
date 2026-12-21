@@ -1,3 +1,5 @@
+import {escapeHtml as esc,translatedHtml as th} from './dom.js'
+import {t as msg,label as term} from '../i18n/runtime.js'
 import {timecode} from '../i18n/lang.js'
 import {controlsOf} from '../core/registry.js'
 import {section} from './inspector.js'
@@ -35,10 +37,11 @@ const formations={
 }
 
 function choices(key,title,options,selected,btn){
-  const buttons=Object.entries(options).map(([value,label])=>{
+  const buttons=Object.entries(options).map(([value,text])=>{
+    const label=term(key==='pattern'?'editorTerms':'volley',text)
     const active=value===selected
     const miniature=key==='pattern'?'<svg viewBox="0 0 22 18" aria-hidden="true"><path d="'+formations[value]+'"/></svg>':''
-    return btn('volley:'+key+':'+value,miniature+'<span>'+label+'</span>',label,
+    return btn('volley:'+key+':'+value,miniature+'<span>'+esc(label)+'</span>',label,
       'shotChoice'+(active?' active':''),'aria-pressed="'+active+'"')
   }).join('')
   return '<div class="shotField"><strong>'+title+'</strong><div class="shotChoices" data-shot-field="'+key+
@@ -48,11 +51,12 @@ function choices(key,title,options,selected,btn){
 function payloadStrip(value,options,btn){
   const selected=options.includes(value)?value:'native'
   const buttons=options.map(key=>{
-    const [label,d]=projectiles[key],on=key===selected
+    const [text,d]=projectiles[key],on=key===selected
+    const label=term('volley',text)
     const glyph='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
-    return btn('payload:'+key,glyph+'<span>'+label+'</span>',label,on?'shotChoice active':'shotChoice','aria-pressed="'+on+'"')
+    return btn('payload:'+key,glyph+'<span>'+esc(label)+'</span>',label,on?'shotChoice active':'shotChoice','aria-pressed="'+on+'"')
   }).join('')
-  return '<div class="shotField"><strong>Projectile</strong><div class="shotChoices" data-shot-field="payload" role="group" aria-label="Projectile shape">'+buttons+'</div></div>'
+  return `<div class="shotField"><strong>${th('volley.projectile')}</strong><div class="shotChoices" data-shot-field="payload" role="group" aria-label="${th('volley.projectileShape')}">`+buttons+'</div></div>'
 }
 
 export function shotControls(s,{range,btn,span,encounter}){
@@ -64,21 +68,21 @@ export function shotControls(s,{range,btn,span,encounter}){
     return choices(key,caption,options,visible[key]??Object.keys(options)[0],btn)
   }
   const pair=items=>'<div class="twinFields">'+items.map(range).join('')+'</div>'
-  const buttons='<div class="presets">'+[['focus','Focus'],['scatter','Scatter'],['salvo','Volley']].map(([k,label])=>btn('salvo:'+k,label,label,'seg')).join('')+'</div>'
+  const buttons='<div class="presets">'+[['focus',msg('volley.focus')],['scatter',msg('volley.scatter')],['salvo',msg('volley.volley')]].map(([k,label])=>btn('salvo:'+k,label,label,'seg')).join('')+'</div>'
   const notice=npc?'<p class="shotOverride" role="status">'+(encounter==='crowd'?
-    '10 targets use at least 10 projectiles. Your saved count stays unchanged.':
-    'The passive opponent receives the full volley.')+' Barriers are off. Choose a barrier to switch to Solo.</p>':''
-  const targeting=picker('target','Barrier')+
-    (hasTarget(visible)?'<p class="hint">Tap the shield to aim the full volley there.</p>':'')+picker('aim','Targeting')+
+    msg('volley.text10TargetsUseAtLeast10Projectiles'):
+    msg('volley.thePassiveOpponentReceivesTheFullVolley'))+` ${th('volley.barriersAreOffChooseABarrierTo')}</p>`:''
+  const targeting=picker('target',msg('volley.barrier'))+
+    (hasTarget(visible)?`<p class="hint">${th('volley.tapTheShieldToAimTheFull')}</p>`:'')+picker('aim',msg('volley.targeting'))+
     (guided(visible)?pair(['aimX','aimY'])+(s.aim==='focus'?'':range('spread')):'')
-  return '<div class="volleyBox"><div class="row between"><b>Volley</b><span>'+timecode(span)+'</span></div>'+
-    payloadStrip(s.payload,fields.payload,btn)+range('count',encounter==='crowd'?'Saved projectile count':'Projectiles')+
-    notice+picker('pattern','Launch formation')+buttons+'</div>'+
-    (s.payload==='arrow'||!s.payload||s.payload==='native'?section('arrowProfile','Arrow profile',picker('arrow','Arrow design'),false):'')+
-    section('destination','Target and shield',targeting)+
-    section('timing','Flight and timing',picker('cadenceMode','Volley rhythm')+range('interval')+
+  return `<div class="volleyBox"><div class="row between"><b>${th('volley.volley')}</b><span>`+timecode(span)+'</span></div>'+
+    payloadStrip(s.payload,fields.payload,btn)+range('count',encounter==='crowd'?msg('volley.savedProjectileCount'):msg('filters.projectiles'))+
+    notice+picker('pattern',msg('volley.launchFormation'))+buttons+'</div>'+
+    (s.payload==='arrow'||!s.payload||s.payload==='native'?section('arrowProfile',msg('volley.arrowProfile'),picker('arrow',msg('volley.arrowDesign')),false):'')+
+    section('destination',msg('volley.targetAndShield'),targeting)+
+    section('timing',msg('volley.flightAndTiming'),picker('cadenceMode',msg('volley.volleyRhythm'))+range('interval')+
       range('flightSpeed')+(guided(visible)?range('lob'):''),false)+
-    (hasTarget(visible)?section('weakness','Durability',['damagePerHit','woundRadius','healing'].map(range).join('')):'')
+    (hasTarget(visible)?section('weakness',msg('volley.durability'),['damagePerHit','woundRadius','healing'].map(range).join('')):'')
 }
 export function shotStatus(s,t,host){
   const own=controlsOf(s)
@@ -88,8 +92,8 @@ export function shotStatus(s,t,host){
   const key=count+'-'+passed+'-'+health
   if(host.dataset.value===key)return
   host.dataset.value=key
-  if(!host.firstElementChild)host.innerHTML='<span>Hits <b></b> · Passed <b></b></span>'+
-    '<span>Local shield <b></b></span><i></i>'
+  if(!host.firstElementChild)host.innerHTML=`<span>${th('volley.hits')} <b></b> ${th('volley.passed')} <b></b></span>`+
+    `<span>${th('volley.localShield')} <b></b></span><i></i>`
   const labels=host.querySelectorAll('b')
   labels[0].textContent=count
   labels[1].textContent=passed

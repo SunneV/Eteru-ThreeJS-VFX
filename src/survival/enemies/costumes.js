@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {createModel} from './batch.js'
 import {TAU} from '../arena.js'
+import {edgeX,edgeZ} from '../count/scythe.js'
 
 const brass=0xe6ac52,iron=0x343448
 
@@ -157,8 +158,7 @@ function armCount(group,trim,accent){
   const hot=new T.Color(2.42,.12,.021)
   for(let i=0;i<14;i++){
     const u=i/14,v=(i+1)/14
-    const px=t=>-.09+1.12*t-.22*t*t,pz=t=>.94+.2*t-.38*t*t
-    const a=px(u),b=px(v),c=pz(u),d=pz(v)
+    const a=edgeX(u),b=edgeX(v),c=edgeZ(u),d=edgeZ(v)
     edge.box(hot,(a+b)*.5,0,(c+d)*.5,Math.hypot(a-b,c-d)*1.13,.052,.027,Math.atan2(c-d,b-a))
   }
   edge.part(new T.OctahedronGeometry(1),brass,0,0,1.04,.119,.08,.157)
@@ -171,7 +171,7 @@ function armCount(group,trim,accent){
 export function dressEnemy(rig,def,spec){
   const {group}=rig,accent=new T.Color(def.eyeColor).multiplyScalar(1.7)
   const head=group.getObjectByName('dummy_head_pivot'),torso=group.getObjectByName('dummy_torso_pivot')
-  const trim=new T.MeshBasicMaterial({vertexColors:true})
+  const trim=def.isBoss?new T.MeshLambertMaterial({vertexColors:true,emissive:0x240408}):new T.MeshBasicMaterial({vertexColors:true})
   const garment=new T.Mesh(costume(def,spec,accent),trim)
   garment.name='Raiment'
   torso.add(garment)

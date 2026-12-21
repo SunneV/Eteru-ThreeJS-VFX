@@ -1,3 +1,5 @@
+import {mountLanguageMenu,restoreLanguage} from './languageMenu.js'
+import {onLanguageChange,t} from '../i18n/runtime.js'
 import '../loaders.js'
 import {listeners} from '../engine/listeners.js'
 import {actionMap,bindEditorPointerActions,parseAction} from './editorActions.js'
@@ -45,6 +47,8 @@ import {createEditorTracks} from './editorTracks.js'
 import {createCreativeSession} from './creativeSession.js'
 
 setupSceneProviders()
+const languageReady=restoreLanguage()
+const disposeLanguageMenu=mountLanguageMenu()
 const appEvents=listeners()
 let view,unbindAim,unbindPractice,cancelPrefetch
 const $=q=>document.querySelector(q)
@@ -67,7 +71,10 @@ const {lengthOf,positionInCycle}=clock
 const status=createEditorStatus($('#notice'),$('#loader'))
 const {toast}=status
 const dialogs=createEditorDialogs({
-  curtain,dialog,menu,sound,pic,toast,release:type=>catalog.closeDialog(type),
+  curtain,dialog,menu,sound,pic,toast,release:type=>{
+    catalog.closeDialog(type)
+    if(type==='workspaces')view.localize()
+  },
   read:()=>({
     state:session.state,working:session.working,speed:session.combat?.speed??clock.speed,
     span:lengthOf(),marks:clock.marks,currentDoc:session.currentDoc,lastPhase:clock.lastPhase
@@ -287,7 +294,6 @@ function openStartupRoute(){
 function startApp(){
   if(session.disposed)return
   try{
-    document.documentElement.lang='en'
     ;({canvas,stage:session.stage}=createPreview(canvas,session.state))
     combatEntry.watch()
     survivalEntry.watch()
@@ -315,7 +321,7 @@ function startApp(){
     if(document.prerendering)appEvents.on(document,'prerenderingchange',visits.record,{once:true})
     else visits.record()
     openStartupRoute()
-    appEvents.on(canvas,'webglcontextlost',e=>{e.preventDefault();toast('Rendering interrupted. Waiting for graphics context recovery…')})
+    appEvents.on(canvas,'webglcontextlost',e=>{e.preventDefault();toast(t('navigation.renderingInterruptedWaitingForGraphicsContextRecovery'))})
     appEvents.on(canvas,'webglcontextrestored',()=>location.reload())
   }catch(err){fail(err)}
 }
@@ -331,6 +337,8 @@ function disposeApp(event){
   animation.dispose()
   cancelPrefetch?.()
   status.dispose()
+  disposeLanguageMenu()
+  removeLanguageListener()
   appEvents.dispose()
   visits.stop()
   unbindAim?.()
@@ -353,6 +361,27 @@ appEvents.on(window,'pagehide',disposeApp)
 
 const bootKinds=[session.state.kind,...(session.state.mods||[]),'classic']
 const initial=prepareEditor(query,bootKinds,combatEntry.warm)
-const boot=directSurvival?Promise.all([initial,survivalEntry.warm()]):initial
+const removeLanguageListener=onLanguageChange(()=>{
+  if(session.disposed||!session.stage)return
+  if(session.survival)return
+  if(session.combat){
+    queueMicrotask(()=>{if(!session.disposed)timeline.localizeCombat()})
+    return
+  }
+  if(dialogs.modal==='workspaces')return dialogs.localizeHome()
+  const top=dialog.scrollTop
+  view.localize()
+  if(dialogs.modal==='help')panels.actions.help()
+  if(dialogs.modal==='license')$('#modalName').textContent=t('about.licenses')
+  if(dialogs.modal==='context')actors.actions.context()
+  if(dialogs.modal)dialog.scrollTop=top
+  if(dialogs.pop){
+    const name=dialogs.pop
+    closePop()
+    if(name==='phases')dialogs.showPhases()
+    else openPop(name)
+  }
+})
+const boot=directSurvival||languageReady?Promise.all([initial,languageReady,directSurvival&&survivalEntry.warm()]):initial
 if(boot)boot.then(startApp,fail)
 else startApp()

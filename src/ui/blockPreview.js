@@ -1,3 +1,4 @@
+import {t as message,label,formatNumber} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 import * as T from 'three'
 import {createComposition} from '../core/compose.js'
@@ -7,6 +8,7 @@ import {byId} from '../catalog/collection.js'
 import {ensureKinds} from '../core/registry.js'
 import {previewState,framePreview} from './previewCamera.js'
 import {createVFX} from '../engine/engine.js'
+import {partName} from './partLibrary.js'
 
 const lighting={grid:0x446063,minorGrid:0x213035,sun:0xffeed4,sky:0xc9e2ff,ground:0x434956,background:0x0b161d,whiteout:0xffffff}
 const whiteoutColor=new T.Color(lighting.whiteout)
@@ -78,8 +80,8 @@ export function blockPreview(shelf,palette,lookup){
     const request=version
     id=action
     host.dataset.block=key
-    host.querySelector('b').textContent=part?.name??preset?.short??block.name
-    host.querySelector('span').textContent=preset?'#'+preset.id:block.duration+' s'
+    host.querySelector('b').textContent=part?partName(part):preset?.short??label('creativeBlocks',block.name)
+    host.querySelector('span').textContent=preset?'#'+preset.id:formatNumber(block.duration,3)+' s'
     try{
       if(preset){
         await ensureKinds([preset.kind,...(preset.mods??[])])
@@ -90,7 +92,7 @@ export function blockPreview(shelf,palette,lookup){
         // Skip renderer construction when the browser only supports Canvas2D.
         const canvas=T.createCanvasElement()
         if(!canvas.getContext('webgl2',{antialias:true,alpha:true})){
-          host.querySelector('span').textContent='Unavailable'
+          host.querySelector('span').textContent=message('creativeShelf.unavailable')
           return
         }
         renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
@@ -130,7 +132,7 @@ export function blockPreview(shelf,palette,lookup){
       if(request!==version)return
       release()
       renderer?.domElement.remove()
-      host.querySelector('span').textContent='Unavailable'
+      host.querySelector('span').textContent=message('creativeShelf.unavailable')
       console.warn('Block preview',key,error)
     }
   }

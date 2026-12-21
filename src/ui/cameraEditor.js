@@ -1,3 +1,5 @@
+import {t,formatNumber} from '../i18n/runtime.js'
+import {translatedHtml as th} from './dom.js'
 import {keyIndex,moveKey} from '../core/cameraKeys.js'
 import {icon} from './icons.js'
 
@@ -6,26 +8,26 @@ const vector=(key,label,pose)=>`<div class="crCoords"><strong>${label}</strong>$
   <input type="number" step=".05" min="-250" max="250" data-precise="frame:${key}:${i}" value="${+v.toFixed(3)}" aria-label="${label} ${'XYZ'[i]}"></label>`).join('')}</div>`
 
 export function cameraTools(tool,grid){
-  return [['orbit','rotate','Orbit'],['pan','move','Pan'],['zoom','plus','Zoom'],['grid','grid','Thirds']].map(([key,glyph,label],i)=>
+  return [['orbit','rotate',th('creativeCamera.orbit')],['pan','move',th('creativeCamera.pan')],['zoom','plus',th('creativeCamera.zoom')],['grid','grid',th('creativeCamera.thirds')]].map(([key,glyph,label],i)=>
     `<button type="button" class="crBeltBtn" data-cr="camera:${key}" aria-pressed="${key==='grid'?grid:key===tool}" title="${label} (${i+1})">${icon(glyph)}${label}<kbd>${i+1}</kbd></button>`).join('')
 }
 export function framePanel(pose,slider){
   return `<div class="crSection crFrame">
-    <div class="crCameraActions">${button('front','Front')}${button('side','Side')}${button('top','Top')}${button('center','Center')}</div>
-    ${vector('eye','Eye',pose)}${vector('aim','Aim',pose)}
-    ${slider('frame:fov','Field of view',pose.fov,24,80,.1,'°')}
-    ${slider('frame:roll','Roll',pose.roll,-180,180,.5,'°')}
-    <div class="crRowHead"><h4>Keyframes</h4><small id="crKeyTime"></small></div>
+    <div class="crCameraActions">${button('front',th('creativeCamera.front'))}${button('side',th('creativeCamera.side'))}${button('top',th('creativeCamera.top'))}${button('center',th('creativeCamera.center'))}</div>
+    ${vector('eye',th('creativeCamera.eye'),pose)}${vector('aim',th('creativeCamera.aim'),pose)}
+    ${slider('frame:fov',t('creativeCamera.fov'),pose.fov,24,80,.1,'°')}
+    ${slider('frame:roll',t('creativeCamera.roll'),pose.roll,-180,180,.5,'°')}
+    <div class="crRowHead"><h4>${th('creativeCamera.keyframes')}</h4><small id="crKeyTime"></small></div>
     <div class="crCameraActions">
-      <button data-cr="camera:prev" title="Previous key" aria-label="Previous key">◀</button>
-      <button data-cr="camera:key" title="Add or update key (Shift+K)">◆ Add key</button>
-      <button data-cr="camera:next" title="Next key" aria-label="Next key">▶</button>
-      <button data-cr="camera:delete" title="Delete key" aria-label="Delete key">${icon('trash')}</button>
-      <select aria-label="Interpolation to next key" data-cr-field="frame:ease">
-        <option value="smooth">Smooth</option><option value="linear">Linear</option><option value="hold">Hold</option>
+      <button data-cr="camera:prev" title="${th('creativeCamera.prev')}" aria-label="${th('creativeCamera.prev')}">◀</button>
+      <button data-cr="camera:key" title="${th('creativeCamera.insert')}">◆ ${th('creativeCamera.addKey')}</button>
+      <button data-cr="camera:next" title="${th('creativeCamera.next')}" aria-label="${th('creativeCamera.next')}">▶</button>
+      <button data-cr="camera:delete" title="${th('creativeCamera.delete')}" aria-label="${th('creativeCamera.delete')}">${icon('trash')}</button>
+      <select aria-label="${th('creativeCamera.interpolation')}" data-cr-field="frame:ease">
+        <option value="smooth">${th('creativeCamera.smooth')}</option><option value="linear">${th('creativeCamera.linear')}</option><option value="hold">${th('creativeCamera.hold')}</option>
       </select>
     </div>
-    <div class="crCameraActions">${button('store','Save view')}${button('recall','Recall view')}</div>
+    <div class="crCameraActions">${button('store',th('creativeCamera.save'))}${button('recall',th('creativeCamera.recall'))}</div>
   </div>`
 }
 
@@ -34,13 +36,13 @@ export function syncFrame(root,pose,shot,p,duration){
   if(!time)return
   const keys=shot.keys??[],index=keyIndex(keys,p)
   const control=key=>root.querySelector('[data-cr="camera:'+key+'"]')
-  const label=(p*duration).toFixed(2)+' s · '+keys.length+(keys.length===1?' key':' keys')
+  const label=formatNumber(p*duration,2,2)+' s · '+t('creativeCamera.keys',{count:keys.length},keys.length)
   if(time.textContent!==label)time.textContent=label
   control('prev').disabled=!keys.some(k=>k.at<p-.0001)
   control('next').disabled=!keys.some(k=>k.at>p+.0001)
   control('delete').disabled=index<0
   control('recall').disabled=!shot.eye&&!keys.length
-  const add=control('key'),action=index<0?'◆ Add key':'◆ Update'
+  const add=control('key'),action='◆ '+(index<0?t('creativeCamera.addKey'):t('creativeCamera.update'))
   if(add.textContent!==action)add.textContent=action
   const ease=root.querySelector('[data-cr-field="frame:ease"]')
   ease.disabled=index<0
@@ -63,7 +65,7 @@ export function bindCameraKeys(lane,keys,total,seek,change){
     mark.className='crCameraKey'
     mark.textContent='◆'
     mark.dataset.keyIndex=index
-    mark.title='Key '+(index+1)+' · '+(key.at*total).toFixed(3)+' s · Drag to retime'
+    mark.title=t('creativeCamera.retime',{index:index+1,time:formatNumber(key.at*total,3,3)})
     mark.setAttribute('aria-label',mark.title)
     const set=p=>{mark.style.left='clamp(8px,'+p*100+'%,100% - 8px)'}
     set(key.at)

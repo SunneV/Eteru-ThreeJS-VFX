@@ -39,16 +39,16 @@
   position:absolute;width:136%;height:136%;left:-18%;top:-15%;transform:rotate(-9deg);
   mix-blend-mode:lighten;mask:radial-gradient(closest-side,#000 54%,transparent 84%)
 }
-.svVerdict{min-width:12em;display:grid;gap:.22em;flex:none}
+.svVerdict{min-width:12em;display:grid;gap:.22em;flex:0 1 auto}
 .svVerdict .svTag{color:var(--medal);letter-spacing:.155em;font-size:.73em}
 #survivalStudio .svVerdict h2{font-size:3.17em;line-height:1.01}
 .svVerdict span{font-size:.87em;color:var(--muted)}
 .svVerdict i{color:var(--medal);font-size:.67em;margin:0 .45em;font-style:normal}
-.svTallies{justify-content:space-between;flex:1;margin-left:2em}
-.svTallies div{border-left:1px solid var(--stroke);padding-left:clamp(.65em,1.4vw,1.75em)}
-.svTallies small{color:var(--muted);gap:.45em;font-weight:750;white-space:nowrap}
+.svTallies{justify-content:space-between;flex:1;margin-left:2em;align-items:end;gap:.5em;min-width:0}
+.svTallies div{min-width:min-content;border-left:1px solid var(--stroke);padding-left:clamp(.65em,1.4vw,1.75em)}
+.svTallies small{color:var(--muted);gap:.45em;font-weight:750;text-wrap:balance;overflow-wrap:normal;hyphens:auto}
 .svTallies .svSvgIcon{width:1.3em;height:1.3em;color:var(--medal)}
-.svTallies b{font-size:1.6em;letter-spacing:-.03em}
+.svTallies b{font-size:1.6em;letter-spacing:-.03em;white-space:nowrap}
 .svReportBody{flex:1;align-items:stretch;min-height:0}
 .svReportBody>section,.svEarnings{
   display:flex;flex-direction:column;min-width:0;overflow:auto;scrollbar-width:thin;
@@ -58,9 +58,10 @@
 .svEarnings{width:39%;background:#030e182e;border-left:1px solid var(--stroke)}
 .svSummary nav{background:#040d197d;border:1px solid var(--stroke);border-radius:8px;padding:3px;flex:none;gap:2px}
 .svSummary nav[data-tabs=report]{display:none}
+#survivalStudio .svSummary nav[data-tabs=metric] button{flex:1 1 auto}
 #survivalStudio .svSummary nav button{
   font-size:.91em;flex:1;line-height:1.1;min-height:2.48em;padding:.6em .2em;
-  color:var(--muted);background:none;border-color:transparent;border-radius:5px;white-space:nowrap
+  color:var(--muted);background:none;border-color:transparent;border-radius:5px;white-space:normal;text-wrap:balance;hyphens:auto
 }
 #survivalStudio .svSummary nav button:is(:hover,[aria-pressed=true]){
   background:linear-gradient(135deg,#edba6145,#b68f4824);color:#ffe0a6;border-color:#e9be756e
@@ -180,6 +181,8 @@
 @media(max-width:765px){
   .svSummary{width:min(43em,100%);height:min(57.5em,calc(100dvh - 5vmin));--gutter:1.15em}
   .svSummary nav[data-tabs=report]{display:flex;margin:.75em var(--gutter) .17em}
+  .svSummary:has(.svDamageChart li):not(:has(.svDamageChart li:nth-child(5))){height:min(49em,calc(100dvh - 5vmin))}
+  .svDamageChart:has(li):not(:has(li:nth-child(5))) .svFlow>div{height:min(5em,8dvh)}
   .svSummary[data-view=combat] .svEarnings,.svSummary[data-view=rewards] .svCombatReport{display:none}
   .svReportBody>section,.svEarnings{width:100%;border:0}
   .svGoldRing{max-width:12.4em}
@@ -282,4 +285,23 @@
   .svLedger{padding-block:.55em}
   .svGoldRing{max-width:9.6em}
   .svFlow>div{height:3.5em}
+}
+
+@media(min-width:591px){
+  .svVerdict{max-width:37%}
+}
+@media(min-width:591px) and (max-width:980px){
+  .svTallies small .svSvgIcon{display:none}
+  #survivalStudio .svVerdict h2{font-size:clamp(1.9em,4vw,2.8em)}
+}
+@media(max-width:590px){
+  .svVerdict{overflow-wrap:anywhere}
+  .svTallies{gap:.34em}
+  .svTallies small{overflow-wrap:anywhere}
+}
+
+@media(min-width:591px) and (max-width:760px){
+  .svVerdict{max-width:32%;min-width:8em}
+  .svTallies div{padding-left:.38em}
+  .svTallies small{overflow-wrap:anywhere;line-height:1.25}
 }

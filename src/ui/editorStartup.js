@@ -1,3 +1,5 @@
+import {translatedHtml as th} from './dom.js'
+import {onLanguageChange,t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
 import {nextID} from '../catalog/groups.js'
 import {SCENE_BY_ID} from '../catalog/scenes.js'
@@ -11,12 +13,12 @@ export function createPreview(canvas,state,createStage){
   try{
     const stage=createPreviewStage(canvas,state,createStage)
     if(stage)return {canvas,stage}
-  }catch(error){console.warn('3D preview unavailable',error)}
+  }catch(error){console.warn(t('navigation.text3dPreviewUnavailable'),error)}
   // A canvas which already acquired WebGL cannot acquire a 2D context.
   const fresh=canvas.cloneNode(false)
   canvas.replaceWith(fresh)
   const stage=createFlatStage(fresh,state)
-  fresh.setAttribute('aria-label','Simplified 2D preview')
+  fresh.setAttribute('aria-label',t('navigation.simplified2dPreview'))
   return {canvas:fresh,stage}
 }
 
@@ -94,7 +96,7 @@ export function startupRoute(query,{hashDoc,reviewing,home}){
 }
 
 export function createEditorStatus(notice,loader){
-  let closed=false,timer
+  let closed=false,timer,removeListener
   function toast(message){
     if(closed)return
     notice.hidden=false
@@ -106,12 +108,19 @@ export function createEditorStatus(notice,loader){
     if(closed)return
     console.error(error)
     loader.hidden=false
-    loader.innerHTML='<b>Eteru-ThreeJS-VFX</b><p>The 3D preview requires WebGL 2. Enable hardware acceleration and open this page in a modern browser.</p><button class="action green" id="retry">Try again</button><button class="action" id="pack">Download source ZIP</button>'
+    removeListener?.()
+    removeListener=onLanguageChange(()=>{
+      loader.querySelector('p').textContent=t('navigation.the3dPreviewRequiresWebGl2')
+      loader.querySelector('#retry').textContent=t('navigation.tryAgain')
+      loader.querySelector('#pack').textContent=t('navigation.downloadSourceZip')
+    })
+    loader.innerHTML=`<b>Eteru-ThreeJS-VFX</b><p>${th('navigation.the3dPreviewRequiresWebGl2')}</p><button class="action green" id="retry">${th('navigation.tryAgain')}</button><button class="action" id="pack">${th('navigation.downloadSourceZip')}</button>`
     loader.querySelector('#retry').onclick=()=>location.reload()
     loader.querySelector('#pack').onclick=saveSource
   }
   function dispose(){
     closed=true
+    removeListener?.()
     clearTimeout(timer)
     for(const button of loader.querySelectorAll('#retry,#pack'))button.onclick=null
   }

@@ -55,6 +55,7 @@ export function createEnemyWards(parent){
     vertex,fragment,vertexChunks:['hash21_a'],depthWrite:false,transparent:true,
     blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true
   }))
+  shells.mesh.userData.warmBatch=true
   const pose=new T.Object3D(),state=new T.Color()
   let count=0
   function put(e,top){

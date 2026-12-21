@@ -166,12 +166,28 @@ export function createFilm(renderer){
     particles.dispose()
     for(const obj of [geo,frame,...levels,down,inkReduce,final,cartoon,inkPass])obj.dispose()
   }
-  function prepare(group,camera,scene){
+  function prepare(group,camera,scene,sample){
     const previous=renderer.getRenderTarget()
+    const clear=renderer.autoClear
+    // Linked shaders can still stall on the first draw with a particular
+    // vertex layout and HDR target. An optional one-pixel sample warms that
+    // path after presentation, without a second framebuffer or a full clear.
+    const viewport=sample&&frame.viewport.clone()
     try{
+      if(sample)frame.viewport.set(0,0,1,1)
       renderer.setRenderTarget(frame)
       renderer.compile(group,camera,scene)
-    }finally{renderer.setRenderTarget(previous)}
+      if(sample){
+        renderer.autoClear=false
+        renderer.render(sample,camera)
+      }
+    }finally{
+      if(sample){
+        renderer.autoClear=clear
+        frame.viewport.copy(viewport)
+      }
+      renderer.setRenderTarget(previous)
+    }
   }
   return {draw,dispose,prepare}
 }

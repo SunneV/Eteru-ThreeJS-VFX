@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {compositionShot} from '../engine/impactMotion.js'
 import {keyIndex,storeFrame} from '../core/cameraKeys.js'
 import {syncFrame} from './cameraEditor.js'
@@ -60,7 +61,7 @@ export function createCreativeCamera({root,rawDoc,getStage,getState,getTime,paus
     }
     if(arg==='reset'){delete next.cameraTrack;getStage().reset()}
     else if(positions.has(arg)){
-      if(arg==='key'&&idx<0&&keys.length>=64){notify?.('Maximum 64 camera keys reached');return}
+      if(arg==='key'&&idx<0&&keys.length>=64){notify?.(t('creativeCamera.limit'));return}
       const direction={front:[0,.12,1],side:[1,.12,0],top:[0,1,.005]}[arg]
       if(direction){
         const d=Math.hypot(...pose.eye.map((x,i)=>x-pose.aim[i]))

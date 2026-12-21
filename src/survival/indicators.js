@@ -88,7 +88,7 @@ export function createIndicators(parent){
     for(const h of run.hazards)(h.hostile?danger:friendly).push(h)
     let i=0
     for(const e of run.enemies){
-      if(e.windup<=0||e.action==='tide'||i>=enemySlots.length)continue
+      if(e.windup<=0||e.action==='tide'||e.zone||i>=enemySlots.length)continue
       const slot=enemySlots[i++]
       const atTarget=e.action==='dive'||e.action==='cage'||e.action==='rain'
       slot.x=atTarget?e.teleX:e.x

@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
 import {combatToCreativeDoc} from '../catalog/creativeConvert.js'
 import {createCombatEntry} from './combatEntry.js'
@@ -121,9 +122,10 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     combatLook=look
     session.combat=null
     clock.now=0
+    view.localize?.()
     if(destination==='creative-combat'){
       creative.enterCreative(combatToCreativeDoc(config))
-      toast('Converted combat attack into Creative Studio')
+      toast(t('navigation.convertedCombatAttackIntoCreativeStudio'))
       return
     }
     if(destination==='creative'){
@@ -153,7 +155,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     }
     if(!session.stage?.configureCombat){
       if(workspace)leaveWorkspace()
-      toast('Combat studio requires WebGL 2')
+      toast(t('navigation.combatStudioRequiresWebGl2'))
       return
     }
     return combatEntry.enter(startCombat=>{
@@ -173,6 +175,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     if(session.disposed)return
     dialogs.closePop()
     session.survival=null
+    view.localize?.()
     rail.suspend(false)
     clock.now=0
     session.stage?.invalidate?.()

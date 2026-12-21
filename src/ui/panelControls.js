@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {controlsOf} from '../core/registry.js'
 import {help,licenses} from './about.js'
 import {btn} from './editorButtons.js'
@@ -45,7 +46,7 @@ export function createPanelControls({session,clock,dialogs,view,rail,media,edit,
       view.renderHud()
       view.renderPanel()
     },
-    clearPool(){session.stage.clearCache?.();view.stats();toast('Preview cache cleared')},
+    clearPool(){session.stage.clearCache?.();view.stats();toast(t('navigation.previewCacheCleared'))},
     hz({key}){edit({hz:Number(key)})},
     compare(){media.compare(false,clock.lengthOf())},
     compareLOD(){media.compare(true,clock.lengthOf())},
@@ -85,8 +86,8 @@ export function createPanelControls({session,clock,dialogs,view,rail,media,edit,
     },
     variationLink(){
       const link=variationLink(session.state,location.href)
-      const fallback=()=>{if(!session.disposed)window.prompt('Copy variation link',link)}
-      if(navigator.clipboard?.writeText)navigator.clipboard.writeText(link).then(()=>toast('Variation link copied'),fallback)
+      const fallback=()=>{if(!session.disposed)window.prompt(t('controls.copyVariationLink'),link)}
+      if(navigator.clipboard?.writeText)navigator.clipboard.writeText(link).then(()=>toast(t('navigation.variationLinkCopied')),fallback)
       else fallback()
     },
     seed(){restartWith({seed:crypto.getRandomValues(new Uint32Array(1))[0]})},
@@ -94,7 +95,7 @@ export function createPanelControls({session,clock,dialogs,view,rail,media,edit,
     platform(){edit({platform:!session.state.platform})},
     main(){
       if(session.state.mods.length)edit({main:!session.state.main})
-      else toast('Add a second layer before hiding the main layer.')
+      else toast(t('navigation.addASecondLayerBeforeHidingThe'))
     },
     remove({key}){
       const {main,mods}=session.state

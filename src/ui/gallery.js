@@ -1,3 +1,5 @@
+import {translatedHtml as th} from './dom.js'
+import {formatNumber,t as msg} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 import {previous} from './reviewFrames.js'
 import {byId,categoryKeyOf,idOfKey,legacyCategory,packKeyOf} from '../catalog/collection.js'
@@ -23,7 +25,7 @@ const recentPacks=new Set(['judgment','bolide','siege','conflux','fracture','aur
 const allIds=()=>[...new Set([...leadKeys.map(idOfKey),...Object.keys(stills).map(Number)])].filter(id=>stills[id])
 export function createGallery({dialog,btn,showModal,esc}){
   const events=listeners()
-  let offset=0,sequence=[],family='all',part=50
+  let offset=0,sequence=[],family='all',part=50,current=null
   events.on(dialog,'input',e=>{
     if(e.target.id!=='curtainPosition')return
     part=Number(e.target.value)
@@ -36,24 +38,35 @@ export function createGallery({dialog,btn,showModal,esc}){
     dialog.querySelector('#galleryFamily')?.focus()
   })
   const label=id=>names(byId.get(id))[0]
-  const headline=()=>'3D stills'
-  const description=()=>'3D still · Cinematic · Night'
+  const headline=()=>msg('library.stills')
+  const description=()=>msg('library.text3dStillCinematicNight')
+  const moment=id=>'#'+id+' · '+timecode(stills[id][0])
+  const families=()=>[['all',msg('library.allFamilies')],['before',msg('library.beforeAndAfter')],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map(k=>[k,category(legacyCategory(k))]),['past',msg('library.moreEffects')]]
   function gallery(back=false,review=false){
     if(!Object.keys(stills).length)loadBakedStills().then(()=>{if(dialog.classList.contains('gallery'))gallery(back,review)}).catch(()=>{})
+    current=null
     if(review)family='before'
     if(!back&&!review&&family==='before')family='all'
     sequence=allIds().filter(id=>family==='all'||(family==='before'?previous[id]:family==='past'?!recentPacks.has(packKeyOf(byId.get(id))):categoryKeyOf(byId.get(id))===family))
-    const options=[['all','All families'],['before','Before and after'],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map(k=>[k,category(legacyCategory(k))]),['past','More effects']]
-    const picker='<select id="galleryFamily" aria-label="Family">'+options.map(([k,label])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
-    const cards=sequence.map(id=>{
-      const [t]=stills[id]
-      return btn('still:'+id,'<img alt="" loading="lazy" decoding="async" data-picture="'+id+'"><b>'+esc(label(id))+'</b><small>#'+id+' · '+timecode(t)+'</small>',label(id),'frameTile')
-    }).join('')
-    const cat='Library'
+    const picker=`<select id="galleryFamily" aria-label="${th('library.family')}">`+
+      families().map(([k,name])=>'<option value="'+k+'" '+(family===k?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>'
+    const cards=sequence.map(id=>btn('still:'+id,
+      '<img alt="" loading="lazy" decoding="async" data-picture="'+id+'"><b>'+esc(label(id))+'</b><small>'+esc(moment(id))+'</small>',
+      label(id),'frameTile')).join('')
+    const cat=msg('common.library')
     showModal('gallery',headline(),'film',
-      '<div class="frameActions">'+btn('catalog',icon('left')+cat,cat,'action')+picker+'<span>'+description()+'</span></div><div class="frameGrid">'+cards+'</div>','',sequence.length)
+      '<div class="frameActions">'+btn('catalog',icon('left')+'<b>'+esc(cat)+'</b>',cat,'action')+picker+
+      '<span>'+esc(description())+'</span></div><div class="frameGrid">'+cards+'</div>','',formatNumber(sequence.length,0))
     for(const image of dialog.querySelectorAll('img[data-picture]'))image.src=stills[image.dataset.picture][1]
     dialog.querySelector('.frameGrid').scrollTop=back?offset:0
+  }
+  function detailLabels(id){
+    const time=timecode(stills[id][0])
+    return {
+      title:'#'+id+' · '+label(id),open:msg('library.openEffect'),seek:msg('extraReview.pauseAt',{time}),
+      before:msg('library.before'),after:msg('library.after'),
+      caption:(previous[id]?msg('library.dragToCompareNormalCameraCinematicNight'):description())+' · '+time
+    }
   }
   function show(id){
     if(!stills[id]){
@@ -63,22 +76,69 @@ export function createGallery({dialog,btn,showModal,esc}){
     if(!sequence.length)sequence=allIds()
     const grid=dialog.querySelector('.frameGrid')
     if(grid)offset=grid.scrollTop
-    const n=sequence.length,i=sequence.indexOf(id),[t,src]=stills[id]
-    const open='Open effect',seek='Pause at '+timecode(t)
+    current=id
+    const n=sequence.length,i=sequence.indexOf(id),src=stills[id][1]
+    const {open,seek,before,after,caption,title}=detailLabels(id)
     const older=previous[id]
-    const before='Before',after='After'
     const reveal=older?
-      '<div class="wipe" style="--divide:'+part+'%"><img alt="'+after+'" src="'+src+'"><img class="past" alt="'+before+'" src="'+older+'">'+
-      '<span>'+before+' · 12.3</span><span>'+after+' · 12.4</span><i></i>'+
-      '<input type="range" min="0" max="100" step="1" value="'+part+'" id="curtainPosition" aria-label="Compare the original and revised frame"></div>':
-      '<img alt="'+esc(label(id))+'" src="'+src+'">'
-    const caption=older?'Drag to compare · Normal camera · Cinematic · Night':description()
-    showModal('frameDetail','#'+id+' · '+label(id),'film',
-      '<figure>'+reveal+'<figcaption>'+caption+' · '+timecode(t)+'</figcaption></figure>'+
+      '<div class="wipe" style="--divide:'+part+'%"><img alt="'+esc(after)+'" src="'+esc(src)+'"><img class="past" alt="'+esc(before)+'" src="'+esc(older)+'">'+
+      '<span>'+esc(before)+' · 12.3</span><span>'+esc(after)+' · 12.4</span><i></i>'+
+      '<input type="range" min="0" max="100" step="1" value="'+part+`" id="curtainPosition" aria-label="${th('library.compareTheOriginalAndRevisedFrame')}"></div>`:
+      '<img alt="'+esc(label(id))+'" src="'+esc(src)+'">'
+    showModal('frameDetail',title,'film',
+      '<figure>'+reveal+'<figcaption>'+esc(caption)+'</figcaption></figure>'+
       '<div class="frameActions">'+btn('stills:back',icon('grid'),headline(),'action')+
-      btn('still:'+sequence[(i+n-1)%n],icon('left'),'Previous','action')+
-      btn('still:'+sequence[(i+1)%n],icon('right'),'Next','action')+
-      '<span>'+(i+1)+' / '+n+'</span>'+btn('seekStill:'+id,seek,seek,'action')+btn('id:'+id,icon('play')+open,open,'action green')+'</div>')
+      btn('still:'+sequence[(i+n-1)%n],icon('left'),msg('library.previous'),'action','data-previous')+
+      btn('still:'+sequence[(i+1)%n],icon('right'),msg('library.next'),'action','data-next')+
+      '<span>'+(i+1)+' / '+n+'</span>'+btn('seekStill:'+id,'<b>'+esc(seek)+'</b>',seek,'action')+
+      btn('id:'+id,icon('play')+'<b>'+esc(open)+'</b>',open,'action green')+'</div>')
   }
-  return {gallery,show,dispose:events.dispose}
+  const find=selector=>dialog.querySelector(selector)
+  function relabel(button,text){
+    button.title=text
+    button.setAttribute('aria-label',text)
+    const caption=button.querySelector('b')
+    if(caption)caption.textContent=text
+  }
+  function localize(){
+    const heading=find('#modalName')
+    const picker=find('#galleryFamily')
+    if(picker){
+      if(heading){
+        const version=heading.querySelector('.version')
+        heading.textContent=headline()
+        if(version){
+          version.textContent=formatNumber(sequence.length,0)
+          heading.append(' ',version)
+        }
+      }
+      relabel(find('.frameActions [data-act="catalog"]'),msg('common.library'))
+      picker.setAttribute('aria-label',msg('library.family'))
+      const labels=new Map(families())
+      for(const option of picker.querySelectorAll('option'))option.textContent=labels.get(option.value)
+      find('.frameActions > span').textContent=description()
+      for(const image of dialog.querySelectorAll('img[data-picture]')){
+        image.parentElement.querySelector('small').textContent=moment(image.dataset.picture)
+      }
+      return
+    }
+    if(!current||!find('.frameActions'))return
+    const {open,seek,before,after,caption,title}=detailLabels(current)
+    if(heading)heading.textContent=title
+    find('figcaption').textContent=caption
+    if(previous[current]){
+      const [old,updated]=dialog.querySelectorAll('.wipe span')
+      old.textContent=before+' · 12.3'
+      updated.textContent=after+' · 12.4'
+      find('.wipe img').alt=after
+      find('.wipe img.past').alt=before
+      find('#curtainPosition').setAttribute('aria-label',msg('library.compareTheOriginalAndRevisedFrame'))
+    }
+    relabel(find('[data-act="stills:back"]'),headline())
+    relabel(find('[data-previous]'),msg('library.previous'))
+    relabel(find('[data-next]'),msg('library.next'))
+    relabel(find('[data-act="seekStill:'+current+'"]'),seek)
+    relabel(find('[data-act="id:'+current+'"]'),open)
+  }
+  return {gallery,show,localize,dispose:events.dispose}
 }

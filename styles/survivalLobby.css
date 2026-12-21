@@ -1,7 +1,7 @@
 /* A single purchase area keeps the balance, benefits and run action together. */
 .svHome{width:min(100%,1790px);min-width:0;display:flex;justify-content:space-between;align-items:center;
   padding:78px clamp(36px,6.35vw,126px) 28px}
-.svHead{position:absolute;right:2.5%;top:18px}
+.svHead{position:fixed;z-index:3;right:2.5%;top:18px;max-width:92vw}
 .svHead .svSvgIcon{width:1.28em}
 .svRoster,.svLoadout{display:flex;flex-direction:column;min-width:0}
 .svRoster{width:min(27vw,419px);gap:clamp(10px,1.56vh,18px)}
@@ -11,10 +11,10 @@
 .svLine:before{content:'';position:absolute;top:-3px;background:var(--gold);width:7px;height:7px;transform:rotate(45deg)}
 .svRoster strong{color:var(--hero);font-weight:900;margin-top:-.6em}
 .svRoster .svFacts{display:grid;grid-template-columns:repeat(3,1fr)}
-.svRoster .svFacts span{align-items:flex-start;flex-direction:column;gap:.1em}
+.svRoster .svFacts span{white-space:normal;min-width:0;align-items:flex-start;flex-direction:column;gap:.1em}
 .svRoster .svFacts b{font-size:1.22em}
 .svTeam{display:grid;gap:.55em}
-.svTeam header{display:flex;justify-content:space-between;font-size:.81em;font-weight:850;color:var(--muted)}
+.svTeam header{display:flex;gap:.5em;justify-content:space-between;font-size:.81em;font-weight:850;color:var(--muted)}
 .svTeam header span:first-child{text-transform:uppercase;letter-spacing:.16em;color:var(--gold)}
 .svPortraits{display:grid;gap:clamp(4px,.45vw,8px);grid-template-columns:repeat(5,minmax(0,1fr))}
 #survivalStudio .svScreen .svHero{position:relative;display:grid;overflow:hidden;height:clamp(57px,8.26vh,82px);padding:0;
@@ -35,7 +35,9 @@
 #survivalStudio .svScreen .svPrimaryWatch{padding:.75em 1em;gap:.85em;border-color:color-mix(in srgb,var(--ink) 44%,#152433);
   width:100%;min-height:4.7em;justify-content:flex-start;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 15%,#0b1422),#070f1cc7)}
 #survivalStudio .svPrimaryWatch:hover{border-color:var(--ink)}
-.svPrimaryWatch>span{display:grid;gap:.24em;text-align:left}
+.svPrimaryWatch>span{display:grid;gap:.24em;text-align:left;min-width:0;flex:1}
+.svRoster h2.svCaption{align-items:end}
+.svPrimaryWatch b.svCaption{align-items:center}
 .svPrimaryWatch b{font:normal clamp(1.13em,1.46vw,1.4em)/1.2 var(--serif)}
 .svPrimaryWatch small,.svEquip small{font-size:.83em;color:var(--muted)}
 .svPrimaryWatch>.svSvgIcon,.svEquip .svInset .svSvgIcon{color:var(--ink);width:2.1em;height:2.1em;
@@ -50,12 +52,12 @@
     linear-gradient(0deg,#08121fde 0%,transparent 73%),var(--art) 70% 31%/cover}
 .svChapter .svTag{color:#ffda90;text-shadow:0 2px 6px #000b}
 #survivalStudio .svChapter p{max-width:79%;font-size:.9em;color:#e1e9ee;line-height:1.45;text-shadow:0 1px 5px #000}
-.svLoadout .svBest{justify-content:space-between;font-size:.87em;padding:.84em var(--pad);background:#25344655;
+.svLoadout .svBest{gap:.65em 1em;justify-content:space-between;flex-wrap:wrap;font-size:.87em;padding:.84em var(--pad);background:#25344655;
   border-block:1px solid #cfddf41c}
 .svBest .svSvgIcon{color:var(--gold);width:1.25em}
 .svEquipment,.svLaunch{display:grid;gap:.72em;padding:var(--pad)}
 .svEquipment{padding-bottom:.55em;gap:.52em}
-.svEquipment>div{display:flex;align-items:center;justify-content:space-between;margin-bottom:.1em}
+.svEquipment>div{display:flex;gap:.5em;align-items:center;justify-content:space-between;margin-bottom:.1em}
 .svEquipment .svMoney{font-size:1.09em}
 #survivalStudio .svScreen .svEquip{display:grid;grid-template-columns:auto minmax(0,1fr) auto 1.2em;align-items:center;
   gap:.77em;padding:.68em .79em;text-align:left;min-height:4.4em;
@@ -65,16 +67,16 @@
 .svEquip>span.svInset{width:2.88em;height:2.88em;place-items:center;
   background:#040b1873;border-radius:7px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 32%,transparent)}
 .svEquip .svInset .svSvgIcon{width:1.84em;height:1.84em}
-.svEquip em{font-size:.78em;font-style:normal;white-space:nowrap;color:var(--muted)}
+.svEquip em{max-width:10em;text-align:end;font-size:.78em;font-style:normal;color:var(--muted)}
 .svEquip em.available{color:#8df9c0;background:#16372e;padding:.3em .51em;border-radius:4px}
 .svEquip>.svSvgIcon{color:var(--gold);width:1.19em}
 .svDropInfo{display:flex;align-items:center;gap:.6em;color:var(--muted);justify-content:center;padding:.54em .32em 0;font-size:.86em}
 .svDropInfo b,.svDropInfo .svSvgIcon{color:#88d0ff}
-.svRunActions{display:flex;gap:8px;height:3.72em;min-height:46px}
-.svRunActions button{flex:1;white-space:nowrap}
-#survivalStudio .svRunActions button{padding-inline:.6em}
+.svRunActions{display:flex;gap:8px;min-height:max(3.94em,48px)}
+.svRunActions button{flex:1;min-width:0;text-wrap:balance;flex-wrap:wrap}
+#survivalStudio .svScreen .svRunActions button{padding:.3em .43em;gap:.1em .45em;line-height:1.2;font-size:1.04em}
 .svRunActions .svPrimary{flex:1.16}
-.svCostNote{color:var(--muted);line-height:1.4;text-align:center;min-height:1.5em}
+.svCostNote{color:var(--muted);line-height:1.4;text-align:center;min-height:2lh;align-content:center}
 .svCostNote .svMoney .svSvgIcon{width:1.1em;height:1.1em}
 
 @media(min-width:850px) and (max-width:1190px){
@@ -120,10 +122,16 @@
   .svRoster{padding:10px 12px;background:linear-gradient(0deg,#060e1be6 68%,transparent)}
   #survivalStudio .svScreen .svHero{height:clamp(52px,15.7vw,72px);width:100%}
   .svHead{top:12px;right:4%}
+  #survivalStudio .svScreen .svHead button{padding-inline:.64em;min-width:0}
   .svLoadout{gap:0;--pad:1.2em}
 }
 @media(max-width:360px){
   .svPrimaryWatch em{font-size:0}
   .svPrimaryWatch em .svSvgIcon{font-size:16px}
-  .svCostNote{min-height:2.8em}
+}
+@media(max-width:460px){
+  .svHead{width:92vw;gap:5px;justify-content:flex-end}
+  #survivalStudio .svScreen .svHead button{font-size:clamp(10px,2.95vw,12px);padding:.32em .45em;gap:.32em}
+  #survivalStudio .svHead svg{flex:none}
+  .svHead .svBookButton b{right:-.2em}
 }

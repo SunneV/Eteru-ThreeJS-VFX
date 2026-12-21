@@ -1,3 +1,4 @@
+import {foldSearch} from './searchText.js'
 import {SCENES} from './scenes.js'
 import {byId,idOfKey} from './collection.js'
 import {BLOCK_BY_ID} from '../blocks/catalog.js'
@@ -39,12 +40,14 @@ export async function sceneLibrary(readScene,{scope='',signal}={}){
   }
   return items
 }
-export function findSceneEffects(items,query='',filters={}){
-  const words=query.toLowerCase().split(/[.\s_-]+/).filter(Boolean)
+export function findSceneEffects(items,query='',filters={},aliasesFor){
+  const words=foldSearch(query).split(/[.\s_-]+/).filter(Boolean)
   const matches=(a,b)=>b==null||String(a).toLowerCase()===String(b).toLowerCase()
   return items.filter(e=>{
     if(!['scene','type','kind','element','family','playback'].every(k=>matches(e[k],filters[k])))return false
-    const index=[e.name,e.kind,e.family,e.sceneName,e.source,e.target,e.element,e.type,e.presetId?'#'+e.presetId:''].join(' ').toLowerCase()
-    return words.every(w=>index.includes(w))
+    if(!words.length)return true
+    const index=foldSearch([e.name,e.kind,e.family,e.sceneName,e.source,e.target,e.element,e.type,e.presetId?'#'+e.presetId:''].join(' '))
+    let extra
+    return words.every(w=>index.includes(w)||(aliasesFor&&(extra??=foldSearch(aliasesFor(e))).includes(w)))
   })
 }

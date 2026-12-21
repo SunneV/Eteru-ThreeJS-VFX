@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 import {createLibraryOutput} from './libraryOutput.js'
 import {libraryGroups} from './libraryGroups.js'
@@ -45,7 +46,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     const rows=scope?raw.filter(e=>matches(e,scope)):raw
     const body=catalogLayout({btn,esc,groups,byKey,scope,rows,browse,expanded,order,viewMode,
       search,fav,recent,showShelves})
-    showModal('catalog','Effect library','book',body,'',version)
+    showModal('catalog',t('about.effectLibrary'),'book',body,'',version)
     results()
     const menu=$('.sections')
     menu.scrollTop=navOffset
@@ -170,6 +171,11 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     output.keydown(e)
   })
 
+  function localize(){
+    const top=$('.results')?.scrollTop
+    catalog(false)
+    if(top){$('.results').scrollTop=top;output.paint()}
+  }
   function refresh(){
     const view=$('.results')
     if(!view)return
@@ -179,5 +185,5 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     if(top)output.paint()
   }
 
-  return {catalog,openGraphFor,action,refresh,close,dispose,currentResults:()=>lastResults.slice(),getViewMode:()=>viewMode}
+  return {catalog,openGraphFor,action,refresh,localize,close,dispose,currentResults:()=>lastResults.slice(),getViewMode:()=>viewMode}
 }

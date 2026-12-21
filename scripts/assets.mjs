@@ -16,7 +16,7 @@ const vendorNotices=['three','bree-serif','nunito','nixie-fx'].map(name=>'vendor
 const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices]
 
 export async function noticeText(effect=false){
-  const files=effect?['NOTICE','LICENSE','vendor/three.LICENSE.txt']:[...projectNotices,...vendorNotices]
+  const files=effect?['NOTICE','LICENSE','vendor/three.LICENSE.txt']:[...projectNotices,...vendorNotices,'assets/flags/LICENSE']
   const sections=await Promise.all(files.map(async file=>file+'\n\n'+await readFile(path.join(root,file),'utf8')))
   return sections.join('\n\n')
 }

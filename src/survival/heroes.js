@@ -260,6 +260,6 @@ export function createHeroActor(scene,heroId){
     if(value)scene.remove(rig.group,cape.group)
     else scene.add(rig.group,cape.group)
   }
-  return {id,suspend,rig,unit:ascension.unit,triggerSlash,triggerDash,triggerHit,triggerCast,triggerShieldBlock,
+  return {id,suspend,rebase:cape.rebase,rig,unit:ascension.unit,triggerSlash,triggerDash,triggerHit,triggerCast,triggerShieldBlock,
     setProgress:progress.setProgress,setVisibility,reset,resetCape:()=>cape.reset(null),getWeaponSegment,update,dispose}
 }

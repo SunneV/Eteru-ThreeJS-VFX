@@ -1,12 +1,13 @@
+import {t} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 
 const commands=new Set(['switch:context','workspace:context','combat','testResponse'])
 const modifiers=new Set(['Shift','Control','Alt','AltGraph','Meta'])
-const loading='Loading Combat Studio…'
 
 // The standard notice overlaps the home footer on small screens. Keep
 // long-running feedback in the selected workspace card while it is visible.
 function showProgress(toast){
+  const loading=t('combat.loading')
   const hint=document.querySelector('[data-act="workspace:context"] small')
   if(hint){
     const text=hint.textContent
@@ -77,7 +78,7 @@ export function createCombatEntry({session,selection,toast,load=()=>import('./co
       await fetchModule()
       if(!active())return
     }catch{
-      if(active())toast('Could not load Combat Studio. Try again.')
+      if(active())toast(t('combat.loadFailed'))
       return
     }finally{
       if(pending===current)cancel()

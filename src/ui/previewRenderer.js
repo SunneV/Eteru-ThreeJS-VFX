@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {createStage} from '../engine/scene.js'
 
 // Probe the actual canvas. WebGL can be unavailable even when the browser
@@ -9,6 +10,6 @@ export function createPreviewStage(canvas,state,makeStage=createStage){
 
 export function createReviewStage(canvas,state){
   const stage=createPreviewStage(canvas,state)
-  if(!stage)throw Error('WebGL 2 is unavailable.')
+  if(!stage)throw Error(t('navigation.webGl2IsUnavailable'))
   return stage
 }

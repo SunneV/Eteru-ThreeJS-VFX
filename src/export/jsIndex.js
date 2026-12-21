@@ -1,17 +1,28 @@
-import {effects,byId} from '../catalog/collection.js'
+import {effects,byId,categories} from '../catalog/collection.js'
 import {taxonomyOf} from '../catalog/taxonomy.js'
-import {names,category} from '../i18n/lang.js'
+import {foldSearch} from '../catalog/searchText.js'
 
 // This is a data export. Keep the stable renderer slug in `type` by default so
 // existing consumers can dispatch directly, while exposing canonical taxonomy
 // facets when `includeTaxonomy` is requested and filtering/searching over them.
-const fold=value=>String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-const documents=new Map()
+const fold=foldSearch
+const documents=new Map(),aliasIndexes=new WeakMap()
+// The editor provides one callback per immutable locale snapshot. Once the
+// snapshot is released, its folded search text is eligible for collection.
+function aliasText(aliasesFor,e){
+  let index=aliasIndexes.get(aliasesFor)
+  if(!index){
+    index=new Map()
+    aliasIndexes.set(aliasesFor,index)
+  }
+  if(!index.has(e.id))index.set(e.id,fold(aliasesFor(e)))
+  return index.get(e.id)
+}
 function searchable(e){
   if(!documents.has(e.id)){
     const t=taxonomyOf(e)
     documents.set(e.id,fold([
-      e.kind,...names(e),category(e.cat),e.inspiration,e.element,e.keywords,
+      e.kind,e.short,e.name,categories[e.cat],e.inspiration,e.element,e.keywords,
       t.type,t.role,t.archetype,t.scale,t.playback,t.level,t.family,t.tags.join(' ')
     ].join(' ')))
   }
@@ -20,7 +31,7 @@ function searchable(e){
 const same=(a,b)=>!a||String(a).toLowerCase()===String(b).toLowerCase()
 
 export function jsRows({includeId=false,includeTiming=false,includeTaxonomy=false,
-  query='',scope='all',currentId=0,favorites=new Set(),kind='',
+  query='',scope='all',currentId=0,favorites=new Set(),kind='',aliasesFor=null,
   type='',role='',archetype='',element='',scale='',playback='',level='',collection='',family=''}={}){
   const search=fold(query.trim())
   const id=/^#?\d+$/.test(search)?Number(search.replace('#','')):null
@@ -42,9 +53,11 @@ export function jsRows({includeId=false,includeTiming=false,includeTaxonomy=fals
     }
     if(id===null&&words.length){
       const text=searchable(e)
-      if(!words.every(w=>text.includes(w)))continue
+      // Optional display aliases affect selection only, never the serialized data.
+      let extra
+      if(!words.every(w=>text.includes(w)||(aliasesFor&&(extra??=aliasText(aliasesFor,e)).includes(w))))continue
     }
-    const [name,description]=names(e)
+    const {short:name,name:description}=e
     const row=includeId?{id:e.id}:{}
     Object.assign(row,{name,type:e.kind,description})
     if(includeTiming){

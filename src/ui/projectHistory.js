@@ -1,9 +1,12 @@
+import {languageSlot} from './languageMenu.js'
+import {t,formatNumber,formatDate,onLanguageChange} from '../i18n/runtime.js'
+import {unit} from './units.js'
 import {createReviewStage} from './previewRenderer.js'
 import {icon} from './icons.js'
 
-const date=new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})
-const time=t=>Number(t).toFixed(2)+' s'
-const count=(n,label)=>n+' '+label+(n===1?'':'s')
+const dateOptions={month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}
+const time=seconds=>formatNumber(seconds,2,2)+unit(' s')
+const count=(n,key)=>t(key,{count:n},n)
 const clamp=p=>Math.max(0,Math.min(p,1))
 
 // Use the same stage as the main document, but never replace the user's
@@ -16,7 +19,7 @@ function historyPreview(getState){
     raf=null
     if(ui){
       ui.play.innerHTML=icon('play')
-      ui.play.setAttribute('aria-label','Play preview')
+      ui.play.setAttribute('aria-label',t('history.play'))
     }
   }
   function draw(value){
@@ -38,7 +41,7 @@ function historyPreview(getState){
   function toggle(){
     if(playing){stop();return}
     ui.play.innerHTML=icon('pause')
-    ui.play.setAttribute('aria-label','Pause preview')
+    ui.play.setAttribute('aria-label',t('history.pause'))
     playing=true
     last=performance.now()
     raf=requestAnimationFrame(frame)
@@ -46,7 +49,7 @@ function historyPreview(getState){
   function show(view,resolved){
     ui=view
     canvas??=document.createElement('canvas')
-    canvas.setAttribute('aria-label','Saved version preview')
+    canvas.setAttribute('aria-label',t('history.preview'))
     ui.screen.prepend(canvas)
     const state=getState()
     duration=resolved.duration||3
@@ -71,6 +74,12 @@ function historyPreview(getState){
   }
   return {
     show,
+    localize(){
+      if(!ui)return
+      canvas.setAttribute('aria-label',t('history.preview'))
+      ui.play.setAttribute('aria-label',playing?t('history.pause'):t('history.play'))
+      ui.output.textContent=time(at)+' / '+time(duration)
+    },
     dispose(){
       stage?.dispose({releaseContext:true})
       stage=null
@@ -89,26 +98,27 @@ function historyPreview(getState){
 
 function template(){
   return `<header>
-    <div><small>My FX</small><h2 id="crHistoryTitle">Version history</h2></div>
-    <button type="button" class="historyClose" aria-label="Close version history">${icon('close')}</button>
+    <div><small></small><h2 id="crHistoryTitle"></h2></div>
+    ${languageSlot}
+    <button type="button" class="historyClose">${icon('close')}</button>
   </header>
   <div class="historyBody">
-    <nav aria-label="Saved versions"></nav>
+    <nav></nav>
     <section>
       <div class="historyMeta"><b></b><small></small></div>
-      <div class="historyScreen"><span role="status">Loading preview…</span></div>
+      <div class="historyScreen"><span role="status"></span></div>
       <div class="historyPlayer">
-        <button type="button" aria-label="Play preview" disabled>${icon('play')}</button>
-        <input type="range" min="0" step=".001" value="0" disabled aria-label="Preview time">
+        <button type="button" disabled>${icon('play')}</button>
+        <input type="range" min="0" step=".001" value="0" disabled>
         <output></output>
       </div>
       <div class="historyTracks"></div>
     </section>
   </div>
   <footer>
-    <small role="status">Restoring creates a new version. All earlier saves stay available.</small>
-    <button type="button" class="historyCopy" disabled>${icon('copy')}Save a copy</button>
-    <button type="button" class="historyRestore" disabled>Restore version</button>
+    <small role="status"></small>
+    <button type="button" class="historyCopy" disabled>${icon('copy')}<span></span></button>
+    <button type="button" class="historyRestore" disabled></button>
   </footer>`
 }
 
@@ -120,23 +130,53 @@ function elements(dialog){
     copy:find('.historyCopy'),restore:find('.historyRestore')}
 }
 
-function versionList(list,versions){
+function setStatus(ui,key,args){
+  ui.statusKey=key
+  ui.statusArgs=args
+  ui.status.textContent=t(key,args)
+}
+
+function localize(ui){
+  ui.dialog.querySelector('header small').textContent=t('history.myFx')
+  ui.dialog.querySelector('#crHistoryTitle').textContent=t('history.versions')
+  ui.close.setAttribute('aria-label',t('history.close'))
+  ui.list.setAttribute('aria-label',t('history.savedVersions'))
+  ui.play.setAttribute('aria-label',t('history.play'))
+  ui.cursor.setAttribute('aria-label',t('history.time'))
+  ui.copy.querySelector('span').textContent=t('history.copy')
+  ui.restore.textContent=t('history.restore')
+  ui.message.textContent=t(ui.saveFailed?'history.versionFailed':'history.restoreTip')
+  setStatus(ui,ui.statusKey??'history.loading',ui.statusArgs)
+  if(ui.versions){
+    const scroll=ui.list.scrollTop
+    versionList(ui.list,ui.versions,ui.selected)
+    ui.list.scrollTop=scroll
+  }
+  if(ui.doc){
+    const scroll=ui.tracks.scrollTop
+    summary(ui,ui.selected,ui.doc)
+    ui.tracks.scrollTop=scroll
+  }
+}
+
+function versionList(list,versions,selected){
   const buttons=versions.map(row=>{
     const button=document.createElement('button')
     button.type='button'
     button.dataset.version=String(row.versionId)
+    button.setAttribute('aria-pressed',String(selected===row))
     button.innerHTML='<b></b><span></span><strong></strong><small></small><time></time>'
     button.querySelector('b').textContent='v'+row.versionId
-    button.querySelector('span').textContent=row.current?'Current':''
+    button.querySelector('span').textContent=row.current?t('history.current'):''
     button.querySelector('strong').textContent=row.name
     if(row.restoredFrom){
       const source=document.createElement('small')
       source.className='restoredFrom'
-      source.textContent='Restored from v'+row.restoredFrom
+      source.textContent=t('history.restoredFrom',{version:row.restoredFrom})
       button.appendChild(source)
     }
-    button.querySelector('small').textContent=count(row.tracks,'track')+' · '+time(row.duration)
-    button.querySelector('time').textContent=date.format(row.updated)
+    button.querySelector('small').textContent=count(row.tracks,'history.tracks')+' · '+time(row.duration)
+    button.querySelector('time').textContent=formatDate(row.updated,dateOptions)
     button.title=row.name
     return button
   })
@@ -144,10 +184,10 @@ function versionList(list,versions){
 }
 
 function summary(ui,row,doc){
-  ui.name.textContent=doc.name||'Untitled'
+  ui.name.textContent=doc.name||t('history.untitled')
   ui.name.title=ui.name.textContent
-  ui.info.textContent=[count(doc.layers.length,'track'),time(doc.duration),count(doc.cameraTrack?.keys?.length??0,'camera key')].join(' · ')
-  ui.restore.textContent=row.current?'Current version':'Restore v'+row.versionId
+  ui.info.textContent=[count(doc.layers.length,'history.tracks'),time(doc.duration),count(doc.cameraTrack?.keys?.length??0,'history.keys')].join(' · ')
+  ui.restore.textContent=row.current?t('history.currentVersion'):t('history.restoreVersion',{version:row.versionId})
   ui.tracks.replaceChildren(...doc.layers.map((layer,i)=>{
     const line=document.createElement('div')
     const [a,b]=layer.at??[0,1]
@@ -170,6 +210,7 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
   function close(){
     if(!current)return
     const {dialog}=current
+    current.stop()
     current=null
     preview.release()
     preview.dispose()
@@ -185,7 +226,7 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     preview.release()
     ui.cursor.disabled=ui.play.disabled=ui.restore.disabled=ui.copy.disabled=true
     ui.status.hidden=false
-    ui.status.textContent='Loading preview…'
+    setStatus(ui,'history.loading')
     ui.name.textContent=row.name
     ui.info.textContent=''
     ui.output.textContent=''
@@ -196,7 +237,7 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     try{
       const doc=await projects.version(ui.id,row.versionId)
       if(!active())return
-      if(!doc){ui.status.textContent='This version is no longer available.';return}
+      if(!doc){setStatus(ui,'history.unavailable');return}
       ui.doc=doc
       summary(ui,row,doc)
       ui.copy.disabled=false
@@ -208,7 +249,7 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     }catch(error){
       if(!active())return
       preview.release()
-      ui.status.textContent='Preview unavailable. '+error.message
+      setStatus(ui,'history.previewFailed',{error:error.message})
     }
   }
 
@@ -223,10 +264,11 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
       if(!row)throw Error('This version could not be saved.')
       if(!copy)await openProject(row.doc,row.id)
       close()
-      notify?.(copy?'Saved v'+version+' as a separate project.':'Restored v'+version+' as v'+row.versionId+'.')
+      notify?.(copy?t('history.savedCopy',{version}):t('history.restored',{from:version,to:row.versionId}))
     }catch{
       if(current!==ui)return
-      ui.message.textContent='Could not save this version. All earlier saves are still available.'
+      ui.saveFailed=true
+      ui.message.textContent=t('history.versionFailed')
       ui.copy.disabled=ui.close.disabled=false
       ui.restore.disabled=ui.selected.current
     }finally{ui.busy=false}
@@ -239,6 +281,8 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     dialog.setAttribute('aria-labelledby','crHistoryTitle')
     dialog.innerHTML=template()
     const ui=current={...elements(dialog),id,request:0}
+    localize(ui)
+    ui.stop=onLanguageChange(()=>{localize(ui);preview.localize()})
     ui.close.onclick=close
     dialog.onkeydown=e=>e.stopPropagation()
     dialog.oncancel=e=>{if(ui.busy)e.preventDefault()}
@@ -250,7 +294,8 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     try{
       const versions=await projects.versions(id)
       if(current!==ui)return
-      if(!versions.length){close();notify?.('This project has been removed.');return}
+      if(!versions.length){close();notify?.(t('history.removed'));return}
+      ui.versions=versions
       versionList(ui.list,versions)
       ui.list.onclick=e=>{
         const target=e.target.closest('button[data-version]')
@@ -260,7 +305,7 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
       }
       await choose(ui,versions[0])
     }catch{
-      if(current===ui){close();notify?.('Could not load the version history.')}
+      if(current===ui){close();notify?.(t('history.historyFailed'))}
     }
   }
   return {open,close,dispose(){close();preview.dispose()}}

@@ -1,3 +1,4 @@
+import itemsText from '../i18n/en/survivalItems.js'
 import {STARTER_ATTACKS,inPool} from './spellbook.js'
 import {clamp} from '../core/ballistics.js'
 import {BARRIER_BOOST_POOL,GUARD_MODS,MAX_PASSIVE_SLOTS,MAX_WEAPON_SLOTS,PASSIVES,SLASH_UPGRADES,UPGRADE_TIERS,WEAPONS} from './data.js'
@@ -119,7 +120,7 @@ export function rollLevelUpChoices(state,count=3,{minRarity='common',rng=Math.ra
 }
 
 function goldPurse(){
-  return {optionType:'coins',id:'coins',title:'Gold Purse',subtitle:'Keep 25 coins.',amount:25,icon:'coins',rarity:'rare'}
+  return {optionType:'coins',id:'coins',title:itemsText.goldPurse,subtitle:itemsText.goldPurseSummary,amount:25,icon:'coins',rarity:'rare'}
 }
 
 export function rollUltimateSeal(run){

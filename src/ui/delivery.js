@@ -1,5 +1,8 @@
 import {listeners} from '../engine/listeners.js'
-import {timecode,names} from '../i18n/lang.js'
+import {timecode} from '../i18n/lang.js'
+import {formatNumber,onLanguageChange,t} from '../i18n/runtime.js'
+import {deliveryForm,frameCount} from './deliveryForm.js'
+import {setExportTitle} from './exportMenu.js'
 import {layout,gifSpec,atlasEncoder} from '../export/atlasRuntime.js'
 import {download} from '../export/mediaFiles.js'
 
@@ -18,12 +21,14 @@ async function waitForEncoder(pending,signal){
   finally{signal.removeEventListener('abort',cancel)}
 }
 
-export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
+export function delivery(config){
+  const {esc,showModal,dialog,loadEncoder=loadTools}=config
+  const form=deliveryForm(config)
   const events=listeners()
-  let active,control,cancelButton,disposed=false,encoder,pending
+  let active,control,cancelButton,localizeProgress,disposed=false,encoder,pending
   function detachCancel(){
     if(cancelButton)cancelButton.onclick=null
-    cancelButton=null
+    cancelButton=localizeProgress=null
   }
   function warm(){
     if(!pending){
@@ -33,39 +38,18 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
     return pending
   }
   const get=key=>dialog.querySelector('[data-output="'+key+'"]')
-  const field=(key,label,menu,selected)=>'<label>'+label+'<select data-output="'+key+'">'+
-    Object.entries(menu).map(([v,name])=>'<option value="'+v+'" '+(String(selected)===v?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
-  const tick=(key,label,on)=>'<label class="outTick"><input type="checkbox" data-output="'+key+'" '+(on?'checked':'')+'>'+label+'</label>'
-  const numbered=(list,unit)=>Object.fromEntries(list.map(n=>[n,n+' '+unit]))
+  const unsubscribe=onLanguageChange(()=>{
+    if(localizeProgress)localizeProgress()
+    else if(active&&get('loop')){
+      form.localize(active)
+      update()
+    }
+  })
   function setup(format,s,selection,flat,capture=null,doc=null){
     if(disposed)return
-    const movie=format==='gif'
     const range=selection&&selection[1]-selection[0]>.0001?selection:null
-    const length=s.duration/(s.energy*s.rate)
-    const isFight=Boolean(capture&&!doc)
-    const form=movie?
-      field('width','Width',numbered([384,480,640,800,960],'px'),640)+
-      field('fps','Frame rate',numbered([12,15,20,24,30],'fps'),20):
-      field('target','Engine',{all:'All four engines (+ Atelier Bevy)',bevy:'Bevy 0.20 · WESL (+ Atelier RON/Rust)',bevy018:'Bevy 0.18 · WGSL (legacy)',godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL'},'all')+
-      field('columns','Grid',Object.fromEntries([4,6,8,12,16].map(n=>[n,n+' × '+n+' · '+n*n+' frames'])),8)+
-      field('size','Tile size',numbered([128,192,256,320,384,512],'px'),384)
-    const rangeCaption=range?'A–B · '+timecode(length*range[0])+' – '+timecode(length*range[1]):''
-    const title=movie?'Animated GIF':'Engine shaders'
-    const action='Export'+(movie?' GIF':' ZIP')
-    const info=isFight?'Uses the active camera. Set A and B on the timeline to save a shorter clip. Long clips use fewer frames per second.':movie?
-      'GIF uses up to 256 colors per frame. Transparent mode reduces soft alpha to on or off.':
-      'The shaders play a baked 2D view on a UV mesh. The ZIP includes the RGBA atlas, code, instructions, source document and native Atelier Bevy recipes.'
-    showModal('delivery',title,movie?'film':'cube',
-      '<div class="outSummary">'+esc(capture?.name??('#'+s.id+' · '+names(s)[0]))+' · '+timecode(length)+'</div><div class="outGrid">'+form+
-      (isFight?'':field('view','Camera',{normal:'Fixed viewpoint',current:'Current shot'},movie?'current':'normal'))+
-      (range?field('part','Range',{all:'Full cycle',ab:rangeCaption},'ab'):'')+
-      '</div><div class="outRow">'+tick('loop','Loop',movie||s.loop||!!range)+
-      (isFight?'':movie?tick('alpha','Transparent',s.mood==='none'):tick('blend','Blend frames',s.style!=='toon'))+'</div>'+
-      '<div id="outBudget" role="status"></div><p class="hint">'+info+'</p>'+
-      (flat?'<p class="hint">Export uses the simplified Canvas preview.</p>':'')+
-      '<div class="outFoot">'+btn('export',icon('left')+'Back','Back to export formats','action')+
-      btn('bake',icon('download')+action,action,'action green')+'</div>')
-    active={format,range,s,capture,doc}
+    active={format,range,s,capture,doc,flat}
+    form.show(active)
     update()
     if(!encoder)warm()
   }
@@ -82,7 +66,8 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
     let label,spec
     if(format==='gif'){
       spec=gifSpec(s,o)
-      label=spec.width+' × '+spec.height+' px · '+spec.frames+' frames · '+(spec.frames/spec.duration).toFixed(1)+' fps · '+timecode(spec.duration)
+      const fps=t('delivery.fps',{rate:formatNumber(spec.frames/spec.duration,1,1)})
+      label=spec.width+' × '+spec.height+' px · '+frameCount(spec.frames)+' · '+fps+' · '+timecode(spec.duration)
     }else{
       const max=Math.floor(4096/o.columns)
       for(const opt of get('size').querySelectorAll('option'))opt.disabled=Number(opt.value)>max
@@ -91,7 +76,7 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
         get('size').value=String(o.size)
       }
       spec=layout(s,o)
-      label=(o.size*o.columns)+'² px · '+spec.frames+' frames · '+timecode(spec.duration)+' · RGBA'
+      label=(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
     }
     active.frames=spec.frames
     dialog.querySelector('#outBudget').textContent=label
@@ -102,8 +87,8 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
     const opts=options(),isGif=active.format==='gif'
     const config={...s,...(opts.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:opts.loop}
     if(isGif&&!opts.transparent&&s.mood==='none')config.mood='slate'
-    showModal('progressOut','Rendering','film','<progress max="1" value="0"></progress><p id="outStep"></p>'+
-      '<button class="action" data-abort="true">Cancel</button>')
+    showModal('progressOut',t('delivery.render'),'film','<progress max="1" value="0"></progress><p id="outStep"></p>'+
+      '<button class="action" data-abort="true">'+esc(t('common.cancel'))+'</button>')
     const button=dialog.querySelector('[data-abort]')
     const bar=dialog.querySelector('progress'),step=dialog.querySelector('#outStep')
     const request=new AbortController()
@@ -111,10 +96,22 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
     control=request
     cancelButton=button
     if(button)button.onclick=()=>request.abort()
+    let stepKey,stepArgs
+    function status(key,args){
+      stepKey=key
+      stepArgs=args
+      if(step)step.textContent=t(key,args)
+    }
+    localizeProgress=()=>{
+      setExportTitle(dialog,t('delivery.render'))
+      if(button)button.textContent=t('common.cancel')
+      if(stepKey)status(stepKey,stepArgs)
+    }
     const progress=(i,n)=>{
       if(disposed||signal.aborted)return
       if(bar)bar.value=i/n
-      if(step)step.textContent=i===n?'Packaging…':'Frame '+(i+1)+' / '+n
+      if(i===n)status('delivery.package')
+      else status('delivery.frame',{index:i+1,total:n})
     }
     const {capture,doc,frames}=active
     let restore,started=false
@@ -127,7 +124,7 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
         const waiting=setTimeout(()=>{
           if(disposed||signal.aborted)return
           bar?.removeAttribute?.('value')
-          if(step)step.textContent='Loading export tools…'
+          status('delivery.loading')
         },300)
         try{tools=await waitForEncoder(warm(),signal)}
         finally{clearTimeout(waiting)}
@@ -159,6 +156,7 @@ export function delivery({btn,icon,esc,showModal,dialog,loadEncoder=loadTools}){
   }
   function dispose(){
     disposed=true
+    unsubscribe()
     events.dispose()
     detachCancel()
     control?.abort()

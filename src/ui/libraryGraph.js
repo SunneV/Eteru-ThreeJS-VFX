@@ -1,8 +1,20 @@
+import {catalogTerm,description} from '../i18n/catalogText.js'
+import {kindLabel} from '../i18n/kindLabel.js'
+import {formatNumber,label,t as msg} from '../i18n/runtime.js'
 import {byId,durationFor} from '../catalog/collection.js'
 import {breakdownOf,buildLibraryGraph} from '../catalog/breakdown.js'
 import {names} from '../i18n/lang.js'
 import {icon} from './icons.js'
-import {hexColor} from './dom.js'
+import {hexColor,translatedHtml as th} from './dom.js'
+
+const partText=source=>label('graphParts',label('editorTerms',catalogTerm(source)))
+const partLabel=source=>source.split(' · ').map(partText).join(' · ')
+const spanText=seconds=>msg('common.timeSeconds',{time:formatNumber(seconds,2,2)})
+function partDescription(preset,part,name){
+  if(part.previewMode==='base')return msg('graphParts.coreRendererKindIsolatedWithoutSecondaryModifier',{kind:kindLabel(preset.kind)})
+  if(part.descriptionKey)return msg(part.descriptionKey,{part:name,name:preset.short,description:description(preset.name)})
+  return partText(part.description)
+}
 
 function renderPartNodes(presetId,components,palette,{getCurrent,openParts,btn,esc}){
   const preset=byId.get(presetId)
@@ -13,27 +25,28 @@ function renderPartNodes(presetId,components,palette,{getCurrent,openParts,btn,e
     const [start,end]=part.timing.map(t=>Math.max(0,Math.min(1,t)))
     const leftPct=(start*100).toFixed(2)
     const widthPct=((end-start)*100).toFixed(2)
-    const time=(start*duration).toFixed(2)+'–'+(end*duration).toFixed(2)+'s'
+    const time=formatNumber(start*duration,2,2)+'–'+spanText(end*duration)
+    const name=partLabel(part.label)
     const paramEntries=isOpen?Object.entries(part.params||{}):null
     const detail=!isOpen?'':
       '<div class="graphPartDetail">'+
-        '<p class="graphPartDesc">'+esc(part.description)+'</p>'+
+        '<p class="graphPartDesc">'+esc(partDescription(preset,part,name))+'</p>'+
         (paramEntries.length?'<div class="graphParamChips">'+paramEntries.map(([pk,pv])=>'<span><b>'+esc(pk)+':</b> '+esc(String(pv))+'</span>').join('')+'</div>':'')+
         '<div class="graphPartFoot">'+
           '<span class="hues">'+palette.map(x=>'<i style="background:'+hexColor(x)+'"></i>').join('')+'</span>'+
-          '<span>'+time+' · '+esc(part.blockId||'Layer')+'</span>'+
+          '<span>'+time+' · '+esc(part.blockId||msg('common.layer'))+'</span>'+
         '</div>'+
       '</div>'
     return '<div class="graphPartWrap'+(isOpen?' open':'')+'">'+
       '<div class="graphConnector"></div>'+
       '<div class="graphPartCard" data-role="'+esc(part.role)+'">'+
         '<button type="button" class="graphPartMain" data-act="libExpandPart:'+esc(partKey)+'" aria-expanded="'+isOpen+'">'+
-          '<span class="graphRoleTag">'+esc(part.role)+'</span>'+
-          '<span class="graphPartText"><b>'+esc(part.label)+'</b></span>'+
+          '<span class="graphRoleTag">'+esc(partText(part.role))+'</span>'+
+          '<span class="graphPartText"><b>'+esc(name)+'</b></span>'+
           '<span class="graphPhase">'+time+'<span class="graphTimingTrack"><i style="left:'+leftPct+'%;width:'+widthPct+'%"></i></span></span>'+
           icon('chevron')+
         '</button>'+
-        btn('inspectPart:'+presetId+':'+part.partId,icon('eye')+'<span>Solo</span>','Preview only '+part.label+' in 3D','seg graphSoloBtn','aria-label="Solo '+esc(part.label)+'"')+
+        btn('inspectPart:'+presetId+':'+part.partId,icon('eye')+`<span>${th('navigation.solo')}</span>`,msg('workspace.previewOnly',{name}),'seg graphSoloBtn')+
       '</div>'+detail+
     '</div>'
   }).join('')+'</div>'
@@ -55,9 +68,9 @@ export function createLibraryGraph({dialog,btn,esc,thumbnail,exactId,getCurrent,
     if(exactId()&&search!==activeSearch&&total===1)focusedByFamily.set(graph.families[0].key,matching[0].id)
     activeSearch=search
     const rootHtml='<div class="graphSystemRoot">'+
-      '<strong>'+esc(graph.systemRoot?.title||'Results by family')+'</strong>'+
-      '<span>'+total+' '+(total===1?'group':'groups')+'</span>'+
-      '<small>Family '+icon('right')+' Variant '+icon('right')+' Layers</small></div>'
+      '<strong>'+esc(catalogTerm(graph.systemRoot?.title)||msg('library.resultsByFamily'))+'</strong>'+
+      '<span>'+th('library.familyCount',{count:total},total)+'</span>'+
+      `<small>${th('library.family')} `+icon('right')+` ${msg('library.variant')} `+icon('right')+` ${th('common.layers')}</small></div>`
 
     // Opening a deep search result should not mount thousands of preceding cards.
     const pin=graph.families.findIndex(f=>f.key===pinnedFamily)
@@ -76,20 +89,20 @@ export function createLibraryGraph({dialog,btn,esc,thumbnail,exactId,getCurrent,
       const varCards=!isOpen||fam.variants.length<2?'':
         '<div class="graphBranch">'+
           '<button type="button" class="graphBranchToggle" data-act="libExpandVars:'+esc(fam.key)+'" aria-expanded="'+varsOpen+'">'+
-            icon('chevron')+'<b>Variants ('+fam.variants.length+')</b><small>#'+activePreset.id+'</small>'+
+            icon('chevron')+'<b>'+th('library.variantList',{count:fam.variants.length})+'</b><small>#'+activePreset.id+'</small>'+
           '</button>'+
           (varsOpen?'<div class="graphVarGrid">'+visible.map(v=>{
             const [vt]=names(v)
             const cur=v.id===activePreset.id
             return '<div class="graphVarChip'+(cur?' isFocus':'')+(v.id===state.id?' current':'')+'">'+
-              '<button type="button" class="graphVarSelect" aria-pressed="'+cur+'" data-act="libFocus:'+esc(fam.key)+':'+v.id+'" title="Inspect #'+v.id+' · '+esc(vt)+'">'+
+              '<button type="button" class="graphVarSelect" aria-pressed="'+cur+'" data-act="libFocus:'+esc(fam.key)+':'+v.id+'" title="'+th('graphParts.inspectId',{id:v.id})+' · '+esc(vt)+'">'+
                 '<span class="graphVarId">#'+v.id+'</span><b>'+esc(vt)+'</b>'+
                 '<span class="hues">'+v.colors.map(x=>'<i style="background:'+hexColor(x)+'"></i>').join('')+'</span>'+
               '</button>'+
-              btn('id:'+v.id,icon('play'),'Play #'+v.id+' in 3D','flat graphVarPlay','aria-label="Play #'+v.id+' in 3D"')+
-              btn('openCreative:'+v.id,icon('wand'),'Open #'+v.id+' in Creative Studio','flat graphVarCreative','aria-label="Open #'+v.id+' in Creative Studio"')+
+              btn('id:'+v.id,icon('play'),msg('graphParts.playIdIn3d',{id:v.id}),'flat graphVarPlay')+
+              btn('openCreative:'+v.id,icon('wand'),msg('library.openCreative',{id:v.id}),'flat graphVarCreative')+
             '</div>'
-          }).join('')+(fam.variants.length>limit?btn('libMore:'+fam.key,icon('plus')+'More variants ('+(fam.variants.length-limit)+')','Load more variants','seg graphTruncNote'):'')+'</div>':'')+
+          }).join('')+(fam.variants.length>limit?btn('libMore:'+fam.key,icon('plus')+th('library.moreVariantCount',{count:fam.variants.length-limit}),msg('library.loadMoreVariants'),'seg graphTruncNote'):'')+'</div>':'')+
         '</div>'
 
       return '<article class="graphFamily'+(isOpen?' open':'')+(isCur?' current':'')+'" data-fam-key="'+esc(fam.key)+'">'+
@@ -97,20 +110,20 @@ export function createLibraryGraph({dialog,btn,esc,thumbnail,exactId,getCurrent,
           '<button type="button" class="graphExpandBtn" data-act="libExpandFam:'+esc(fam.key)+'" aria-expanded="'+isOpen+'">'+
             icon('chevron')+
             '<span class="graphNodeMeta">'+
-              '<b>'+esc(fam.title)+'</b>'+
-              '<span class="graphCounts">'+(fam.variants.length>1?fam.variants.length+' variants · ':'')+activeBd.components.length+' layers'+
+              '<b>'+esc(partLabel(fam.title))+'</b>'+
+              '<span class="graphCounts">'+(fam.variants.length>1?th('library.variantCount',{count:fam.variants.length},fam.variants.length)+' · ':'')+th('library.layerCount',{count:activeBd.components.length},activeBd.components.length)+
                 (fav.has(activePreset.id)?icon('star',true):'')+'</span>'+
-              (isOpen?'<span class="graphDescription">'+esc(activeBd.desc)+'</span>':'')+
+              (isOpen?'<span class="graphDescription">'+esc(description(activeBd.desc))+'</span>':'')+
             '</span>'+
           '</button>'+
-          '<button type="button" class="graphNodePreview" data-act="id:'+activePreset.id+'" title="Play '+esc(activeBd.title)+' in 3D" data-rep-id="'+activePreset.id+'">'+
-            thumbnail(activePreset)+'<span>'+icon('play')+'Play #'+activePreset.id+'</span>'+
+          '<button type="button" class="graphNodePreview" data-act="id:'+activePreset.id+'" title="'+th('graphParts.playNameIn3d',{name:activeBd.title})+'" data-rep-id="'+activePreset.id+'">'+
+            thumbnail(activePreset)+'<span>'+icon('play')+th('library.playEffect',{id:activePreset.id})+'</span>'+
           '</button>'+
-          btn('openCreative:'+activePreset.id,icon('wand')+'<span>Open in Creative</span>','Open #'+activePreset.id+' in Creative Studio','seg graphCreativeBtn')+
+          btn('openCreative:'+activePreset.id,icon('wand')+`<span>${th('library.openInCreative')}</span>`,msg('library.openCreative',{id:activePreset.id}),'seg graphCreativeBtn')+
         '</div>'+
         (isOpen?'<div class="graphTreeBody'+(varCards?' hasVariants':'')+'">'+varCards+
           '<div class="graphBranch graphLayers">'+
-            '<div class="graphBranchLabel"><b>#'+activePreset.id+' · '+esc(activeBd.title)+'</b><small>Layers · '+(durationFor({...activePreset,style:state.style})/(activePreset.energy||1)).toFixed(2)+'s</small></div>'+
+            '<div class="graphBranchLabel"><b>#'+activePreset.id+' · '+esc(activeBd.title)+`</b><small>${th('library.layers2')} `+spanText(durationFor({...activePreset,style:state.style})/(activePreset.energy||1))+'</small></div>'+
             renderPartNodes(activePreset.id,activeBd.components,activePreset.colors,partContext)+
           '</div>'+
         '</div>':'')+
@@ -118,7 +131,7 @@ export function createLibraryGraph({dialog,btn,esc,thumbnail,exactId,getCurrent,
     }).join('')
 
     const moreHtml=graph.families.length>graphLimit
-      ?'<div class="graphMoreWrap">'+btn('libMore',icon('plus')+'Show more families ('+(graph.families.length-graphLimit)+' remaining)','Show more grouped effect families','action')+'</div>'
+      ?'<div class="graphMoreWrap">'+btn('libMore',icon('plus')+th('library.moreFamilyCount',{count:graph.families.length-graphLimit}),msg('library.showMoreGroupedEffectFamilies'),'action')+'</div>'
       :''
     return '<div class="graphTree">'+rootHtml+famHtml+moreHtml+'</div>'
   }

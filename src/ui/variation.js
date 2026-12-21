@@ -1,3 +1,5 @@
+import {translatedHtml as th} from './dom.js'
+import {t as msg} from '../i18n/runtime.js'
 import {isPalette} from '../core/color.js'
 import {controlsOf} from '../core/registry.js'
 
@@ -73,7 +75,7 @@ export function variationInfo(s){
   const b=bouquet(s)
   const stats=b?.stats
   return '<p class="hint">'+(stats?stats.roses+' roses · '+stats.petals+' petals · '+stats.leaves+
-    ' leaves<br>384 structural combinations before placement<br>':'')+'4,294,967,296 seed values</p>'
+    ` ${th('controls.leaves')}<br>${th('controls.text384StructuralCombinationsBeforePlacement')}<br>`:'')+`${th('controls.text4294967296SeedValues')}</p>`
 }
 
 const title=k=>k.charAt(0).toUpperCase()+k.slice(1)
@@ -89,15 +91,15 @@ export function roseEditor(s,btn,standard){
     return '<section class="paletteKit"><b>'+label+'</b><div class="palettePresets">'+swatches+
       '</div><div class="channels" style="--channels:3">'+pickers+'</div></section>'
   }
-  return '<b>Whole bouquet</b><div class="grid">'+choices.map(([name])=>btn('roseTheme:'+name,title(name),
-    'Apply '+name+' to all materials','seg')).join('')+'</div>'+
-    row('colors','Petals',['Shadow','Body','Edge'])+
-    '<details><summary>Petal color wheel</summary>'+standard+'</details>'+
-    row('leafPalette','Leaves and stems',['Shadow','Body','Veins'])+
-    row('auraPalette','Flame and trails',['Sparks','Flame','Glow'])+
+  return `<b>${th('controls.wholeBouquet')}</b><div class="grid">`+choices.map(([name])=>btn('roseTheme:'+name,title(name),
+    `${msg('common.apply')} `+name+` ${msg('controls.toAllMaterials')}`,'seg')).join('')+'</div>'+
+    row('colors',msg('controls.petals'),[msg('controls.shadow'),msg('controls.body'),msg('controls.edge')])+
+    `<details><summary>${th('controls.petalColorWheel')}</summary>`+standard+'</details>'+
+    row('leafPalette',msg('controls.leavesAndStems'),[msg('controls.shadow'),msg('controls.body'),msg('controls.veins')])+
+    row('auraPalette',msg('controls.flameAndTrails'),[msg('controls.sparks'),msg('controls.flame'),msg('controls.glow')])+
     '<div class="grid">'+['fire','ice'].map(name=>btn('roseFlame:'+name,title(name),title(name)+' motion',
       'seg'+(s.roseIce===(name==='ice')?' active':''),'aria-pressed="'+(s.roseIce===(name==='ice'))+'"')).join('')+'</div>'+
-    btn('variationLink','Copy variation link','Copy seed and all three palettes','action')
+    btn('variationLink',msg('controls.copyVariationLink'),msg('controls.copySeedAndAllThreePalettes'),'action')
 }
 
 export function roseSelection(s,action,k,v){

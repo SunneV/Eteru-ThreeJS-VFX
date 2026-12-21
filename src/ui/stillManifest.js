@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 // Lazy manifest loader for baked WebP stills.
 // In Node (tests/ratchet), hydrates synchronously from assets/stills/manifest.json.
 // In the browser, fetches assets/stills/manifest.json once and resolves loadBakedStills().
@@ -70,7 +71,7 @@ export function loadBakedStills(){
   if(pending)return pending
   if(typeof fetch!=='function')return Promise.resolve(stills)
   pending=fetch('./assets/stills/manifest.json').then(r=>{
-    if(!r.ok)throw Error('Failed to load stills manifest: '+r.status)
+    if(!r.ok)throw Error(`${t('navigation.failedToLoadStillsManifest')} `+r.status)
     return r.json()
   }).then(data=>{
     hydrateStills(data)

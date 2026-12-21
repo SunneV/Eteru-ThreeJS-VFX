@@ -1,3 +1,4 @@
+import {isZone} from './countZones.js'
 import {debut} from './bestiary.js'
 import {hit} from './damage.js'
 import {assignWard,raiseWard} from './enemyWard.js'
@@ -50,8 +51,9 @@ export function createSpecimen(source,{enemy,action},{fx,mist}){
       scene.x=e.x*.5
       scene.z=e.z*.5
       scene.focus=e.isElite?1.46:1.04
-      scene.tilt=move==='tide'?.65:.42
-      scene.distance=move==='tide'?19.4:e.isElite?13.3:10.4
+      const wide=move==='tide'||isZone(move)
+      scene.tilt=wide?.72:.42
+      scene.distance=wide?19.4:e.isElite?13.3:10.4
     }
   }
   function step(dt){

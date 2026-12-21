@@ -8,6 +8,7 @@ import {createCombatFx} from './combatFx.js'
 import {createDashFx} from './dashFx.js'
 import {createParabolicArrowPool} from './groundMarkers.js'
 import {createHeroActor} from './heroes.js'
+import {portraitPose} from './camera.js'
 import {createGiftFx} from './giftFx.js'
 import {createImpactFx,frost} from './impactFx.js'
 import {createIndicators} from './indicators.js'
@@ -46,7 +47,18 @@ export function createSurvivalVfx(actors,{cue,kick,crater,glow}){
   const layers=[tide,shrines,gifts,rays,sigils,ice,impacts,combat,travel,slash,scythe,ultimateFx,sky,signs]
   const lighting=createRadiance()
   const pose={}
-  let run,hero,reserve,demo=false
+  let run,hero,reserve,outgoing,demo=false
+  function beginPortrait(next){
+    const {x,z,from}=next.trip
+    outgoing=hero
+    outgoing.rebase(x-from.x,z-from.z)
+    hero=null
+    progress(next)
+  }
+  function endPortrait(){
+    outgoing?.dispose()
+    outgoing=null
+  }
 
   // Keep the live cloth, grip, yaw and unfinished basic animation intact.
   // One cached actor handles all draft and bestiary rehearsals.
@@ -145,6 +157,11 @@ export function createSurvivalVfx(actors,{cue,kick,crater,glow}){
       dt:cast||entry||arrival?dt:stepTime,elapsed:airTime,aimAngle:angle,dashing:!!dash,
       parryActive:run.shieldFlash>.64,shieldUnlocked:!!run.shieldHitsMax,ultimaActive:!!cast,basic:run.basic,cinematic:cast,reap:run.reap})
     hero.update(pose)
+    if(outgoing&&run.trip){
+      const {x,z,from}=run.trip
+      from.elapsed=airTime
+      outgoing.update({...pose,x,z,aimAngle:portraitPose(from),shieldUnlocked:!!from.shieldHitsMax})
+    }
     parent.visible=!entry&&!run.arrival
     if(!parent.visible)return
     const {base,tip}=hero.getWeaponSegment()
@@ -165,11 +182,13 @@ export function createSurvivalVfx(actors,{cue,kick,crater,glow}){
     ultimateFx.sync(cast,lod,hero.unit)
   }
   function reset(keepPose=false){
+    endPortrait()
     if(!keepPose)hero?.reset()
     lighting.reset()
     for(const layer of layers)layer.reset?.()
   }
   function dispose(){
+    endPortrait()
     hero?.dispose()
     reserve?.dispose()
     for(const layer of layers)layer.dispose()
@@ -177,7 +196,7 @@ export function createSurvivalVfx(actors,{cue,kick,crater,glow}){
   }
   return {
     angelCamera:ultimateFx.camera,setDemo,illuminate:lighting.sync,sync,reset,dispose,progress,cue,pan,contact,block,hurt,orbImpact,stone,blast,crater,ring:impacts.ring,
-    lightning,dash,arrival,reward,
+    lightning,dash,arrival,reward,beginPortrait,endPortrait,
     shadeBlast(x,z,radius){
       lighting.flash(x,z,radius*1.26,0x936eff,2.91,.37)
       impacts.burst(x,.67,z,1.13,soul,21)

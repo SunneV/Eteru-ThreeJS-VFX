@@ -1,3 +1,5 @@
+import {translatedHtml as th} from './dom.js'
+import {t} from '../i18n/runtime.js'
 import {mountCombatTracks} from './combatTracks.js'
 import {bindTimelineControls,bindLaneControls,renderTicks,renderSelection} from './timelineControls.js'
 import {syncPlayback,visibleStart} from './timelinePlayback.js'
@@ -22,33 +24,33 @@ export function loopedPosition(p,limits){
 // Rate edits therefore preserve a selection. No DOM reads per particle.
 function timelineTemplate(btn){
   const control=(name,glyph,title,id='',cls='')=>btn(name,icon(glyph),title,cls,id?'id="'+id+'"':'')
-  return '<section id="score" class="paper" aria-label="Timeline and playback">'+
+  return `<section id="score" class="paper" aria-label="${th('timeline.timelineAndPlayback')}">`+
     '<div class="transport"><div class="shuttle">'+
-    control('restart','restart','Restart (R)','restart')+
-    control('frameBack','backFrame','Previous frame (,)')+
-    control('toggle','pause','Pause (Space)','toggle','green')+
-    control('frameNext','nextFrame','Next frame (.)')+
-    control('repeat','repeat','Repeat','repeat')+
-    btn('speed','1×'+icon('chevron'),'Playback speed','','id="speed"')+'</div>'+
-    '<div class="readout"><b id="stampNow"></b><i>/</i><span id="stampEnd"></span>'+durationField+'</div>'+
+    control('restart','restart',t('timeline.restartR'),'restart')+
+    control('frameBack','backFrame',t('timeline.previousFrame'))+
+    control('toggle','pause',t('navigation.pauseSpace'),'toggle','green')+
+    control('frameNext','nextFrame',t('timeline.nextFrame'))+
+    control('repeat','repeat',t('timeline.repeat'),'repeat')+
+    btn('speed','1×'+icon('chevron'),t('timeline.playbackSpeed'),'','id="speed"')+'</div>'+
+    '<div class="readout"><b id="stampNow"></b><i>/</i><span id="stampEnd"></span>'+durationField()+'</div>'+
     '<div class="live"><button type="button" id="phaseName" data-act="phases"></button><span id="liveDetail"></span></div>'+
     '<div class="rangeTools">'+
-    btn('markIn','A','Set range start (I)','point','id="inPoint"')+
-    btn('markOut','B','Set range end (O)','point','id="outPoint"')+
-    btn('rangeLoop',icon('loopRange')+'<span>Phase</span>','Loop this phase or the A–B range (P)','','id="rangeLoop"')+
-    control('rangeClear','close','Clear selection','clearRegion')+'</div>'+
-    '<div class="scaleTools">'+control('zoomLess','minus','Zoom out','zoomLess')+
-    btn('zoomAll','1×','Fit entire cycle','','id="zoomAll"')+control('zoomMore','plus','Zoom in','zoomMore')+
-    btn('nleMode','<span>NLE</span>','Toggle Multi-Track NLE Sequencer','','id="nleToggle" aria-pressed="false"')+
-    btn('foldTime','<span>Tracks</span>'+icon('chevron'),'Show or hide tracks (T)','','id="foldTime"')+'</div></div>'+
+    btn('markIn','A',t('timeline.setRangeStartI'),'point','id="inPoint"')+
+    btn('markOut','B',t('timeline.setRangeEndO'),'point','id="outPoint"')+
+    btn('rangeLoop',icon('loopRange')+`<span>${th('timeline.phase')}</span>`,t('timeline.loopThisPhaseOrTheAB'),'','id="rangeLoop"')+
+    control('rangeClear','close',t('timeline.clearSelection'),'clearRegion')+'</div>'+
+    '<div class="scaleTools">'+control('zoomLess','minus',t('timeline.zoomOut'),'zoomLess')+
+    btn('zoomAll','1×',t('timeline.fitEntireCycle'),'','id="zoomAll"')+control('zoomMore','plus',t('timeline.zoomIn'),'zoomMore')+
+    btn('nleMode','<span>NLE</span>',t('timeline.toggleMultiTrackNleSequencer'),'','id="nleToggle" aria-pressed="false"')+
+    btn('foldTime',`<span>${th('timeline.tracks')}</span>`+icon('chevron'),t('timeline.showOrHideTracksT'),'','id="foldTime"')+'</div></div>'+
     '<div class="timelineBody"><div class="labels">'+
-    '<button data-act="zoomAll" id="timeUnits">Seconds</button>'+
-    '<button id="phaseReset" data-act="resetTiming" title="Drag boundaries in the Effect row to change timing">'+icon('layers')+'Effect</button><span>'+icon('film')+'Camera</span>'+
-    '<span class="contactLabel">'+icon('pulse')+'Contact</span>'+impactLabels+'</div>'+
-    '<div id="lanes"><div id="roll"><div id="ruler"></div><input id="scrub" aria-label="Animation playhead" type="range" min="0" max="6" step=".001">'+
+    `<button data-act="zoomAll" id="timeUnits">${th('timeline.seconds')}</button>`+
+    `<button id="phaseReset" data-act="resetTiming" title="${th('timeline.dragBoundariesInTheEffectRowTo')}">`+icon('layers')+`${th('common.effect')}</button><span>`+icon('film')+`${th('common.camera')}</span>`+
+    '<span class="contactLabel">'+icon('pulse')+`${th('filters.contact')}</span>`+impactLabels()+'</div>'+
+    `<div id="lanes"><div id="roll"><div id="ruler"></div><input id="scrub" aria-label="${th('timeline.animationPlayhead')}" type="range" min="0" max="6" step=".001">`+
     '<div id="effectsLane" class="slotRow"></div><div id="cameraLane" class="slotRow"></div>'+
-    '<div id="hitLane"><div id="marks"></div><button type="button" id="impactCue" title="Seek to impact"></button></div>'+
-    impactGraph+'<div id="selection" hidden></div><i id="cursor"></i></div></div></div>'+
+    `<div id="hitLane"><div id="marks"></div><button type="button" id="impactCue" title="${th('timeline.seekToImpact')}"></button></div>`+
+    impactGraph()+'<div id="selection" hidden></div><i id="cursor"></i></div></div></div>'+
     '<div id="nleHost" hidden></div></section>'
 }
 
@@ -69,13 +71,23 @@ function configureZoom(el,view,keepOffset){
 export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change,
   sequencer=null,syncLaneScroll=true}){
   let root,el,source,language,lanes={phases:[],shots:[],strikes:[]},last=-1,view=1,compact=true,nle=false
-  let combat=null,prior=null
+  let combat=null,prior=null,autoFold=false
+  const smallWindow=()=>Boolean(globalThis.matchMedia?.('(max-width:760px), (max-height:540px)').matches)
+  function resize(){
+    if(!el)return
+    if(combat&&autoFold&&compact!==smallWindow()){
+      compact=!compact
+      layout()
+      zoom(view)
+    }
+    renderTicks(el,view)
+  }
   let updateControls,documentView=false,composition=null
   let a=null,b=null,region=null,follow=true,drag=false
   const find=q=>root.querySelector(q)
   const template=()=>timelineTemplate(btn)
   function connect(){
-    root=hud.querySelector('#score');source=null
+    root=hud.querySelector('#score');language=null
     updateControls=bindTimelineControls(root,{change,seek,notify})
     el=Object.fromEntries(['scrub','toggle','repeat','roll','lanes','ruler','selection','phaseName','liveDetail','cameraLane','effectsLane','marks','stampEnd','stampNow','rangeLoop','inPoint','outPoint','zoomAll','zoomLess','zoomMore','clearRegion','foldTime','nleToggle','nleHost'].map(key=>[key,find('#'+key)]))
     if(sequencer&&el.nleHost)sequencer.mount(el.nleHost)
@@ -142,12 +154,13 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     if(!prior){
       prior={compact,nle,view,a,b,region,follow,scroll:el.lanes.scrollLeft,
         max:el.scrub.max,value:el.scrub.value,title:el.nleToggle.title}
-      compact=Boolean(globalThis.matchMedia?.('(max-width:760px), (max-height:540px)').matches)
+      autoFold=true
+      compact=smallWindow()
       nle=false;view=1
       el.phaseName.removeAttribute('data-act')
-      el.phaseName.title='Jump to the beginning of this phase'
+      el.phaseName.title=t('timeline.jumpToTheBeginningOfThisPhase')
       el.phaseName.onclick=()=>seek(lanes.phases[Math.max(last,0)].start*combat.duration)
-      el.nleToggle.title='Show individual opponent tracks'
+      el.nleToggle.title=t('timeline.showIndividualOpponentTracks')
       el.nleToggle.setAttribute('aria-label',el.nleToggle.title)
     }
     if(total!==plan.duration){a=b=region=null;el.scrub.value='0'}
@@ -157,7 +170,36 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     el.stampEnd.textContent=timecode(plan.duration)
     layout();zoom(view);selection()
   }
-  function rebuild(s,total,doc=null){
+  // Combat owns its live tracks. Refresh only the fixed transport controls
+  // so a translation never replaces a playing clip or changes its position.
+  function localizeCombat(){
+    if(!combat)return
+    const copy=document.createElement('template')
+    copy.innerHTML=template()
+    const fresh=copy.content.querySelector('#score')
+    root.setAttribute('aria-label',fresh.getAttribute('aria-label'))
+    for(const node of fresh.querySelectorAll('.transport [data-act], #scrub, #impactCue')){
+      const target=node.id?find('#'+node.id):find('[data-act="'+node.dataset.act+'"]')
+      if(!target)continue
+      for(const field of ['title','aria-label']){
+        if(node.hasAttribute(field))target.setAttribute(field,node.getAttribute(field))
+      }
+    }
+    prior.title=el.nleToggle.title
+    el.nleToggle.title=t('timeline.showIndividualOpponentTracks')
+    el.nleToggle.setAttribute('aria-label',el.nleToggle.title)
+    el.phaseName.title=t('timeline.jumpToTheBeginningOfThisPhase')
+    find('#timeUnits').textContent=t('timeline.seconds')
+    el.foldTime.querySelector('span').textContent=t('timeline.tracks')
+    el.stampEnd.textContent=timecode(combat.duration)
+    last=-1
+    const running=combat.mode==='pause',repeat=combat.repeat
+    combat.mode=combat.repeat=null
+    sync({repeat},Number(el.scrub.value),combat.duration,running)
+    resize()
+    selection()
+  }
+  function rebuild(s,total,doc=null,scene=null){
     if(combat)return lanes.phases.map(p=>[p.start,p.title])
     const nextDoc=doc?.level==='composition'?doc:null
     const same=source===s&&language===lang&&Number(el.scrub.max)===total&&documentView===!!doc&&composition===nextDoc
@@ -169,7 +211,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
       const keepWidth=cut&&compact&&view===1&&!nle&&!documentView&&!doc&&!hud.hidden&&el.viewport>0
       if(cut){a=b=region=null;view=1;follow=true}
       source=s;language=lang;last=-1;documentView=!!doc
-      lanes=renderLanes(el,{s,total,doc,composition,btn,esc})
+      lanes=renderLanes(el,{s,total,doc,scene,composition,btn,esc})
       el.scrub.max=String(total);el.stampEnd.textContent=timecode(total)
       controls()
       bindLaneControls(root,el,{s,doc,composition,phases:lanes.phases,total,change,seek,retime})
@@ -196,6 +238,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     const s=state(),total=+el.scrub.max,p=+el.scrub.value/total
     if(cmd==='foldTime'){
       const previous=root.getBoundingClientRect().height
+      autoFold=false
       compact=!compact
       layout()
       zoom(view)
@@ -204,6 +247,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
         root.animate?.([{translate:'0 '+offset+'px'},{translate:'0 0'}],{duration:175,easing:'ease-out'})
       }
     }else if(cmd==='nleMode'){
+      autoFold=false
       nle=!nle
       if(nle&&compact)compact=false
       layout()
@@ -217,20 +261,20 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
       selection()
       notify((cmd==='markIn'?'A':'B')+' · '+timecode(total*p))
     }else if(cmd==='rangeLoop'){
-      if(!combat&&s.shieldMode==='still'){notify('Activate shield motion first.');return}
+      if(!combat&&s.shieldMode==='still'){notify(t('timeline.activateShieldMotionFirst'));return}
       if(region){clear();return}
       const ph=lanes.phases[Math.max(last,0)]
       if(a==null&&b==null){a=combat?ph.start:visibleStart(s,ph.start);b=combat?ph.end:visibleStart(s,ph.end)}
       region=timeWindow(a??0,b??1)
-      if(!region){clear();notify('Choose a longer range.');return}
+      if(!region){clear();notify(t('timeline.chooseALongerRange'));return}
       a=region[0];b=region[1];selection();follow=true
       play(total*a)
     }
   }
-  return {template,connect,rebuild,setCombat,sync,action,clear,follow(){follow=true},
+  return {template,connect,rebuild,setCombat,localizeCombat,sync,action,clear,follow(){follow=true},
     loopWindow(at){a=at[0];b=at[1];region=[a,b];selection();follow=true},
     setNle(enabled,{expand=false}={}){nle=Boolean(enabled);if(expand&&compact)compact=false;if(root){layout();zoom(view)}},
     get nle(){return nle},
     get compact(){return compact},
-    at:n=>lanes.phases[n],shotAt:n=>lanes.shots[n]?.start??0,get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize(){if(el)renderTicks(el,view)}}
+    at:n=>lanes.phases[n],shotAt:n=>lanes.shots[n]?.start??0,get range(){return region},get selection(){return a==null&&b==null?null:timeWindow(a??0,b??1)},resize}
 }

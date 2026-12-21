@@ -27,7 +27,7 @@ function snapshotTree(group){
 
 export function checkSeekDeterminism(target,duration=4,{t1,t2,restoreAt=0,epsilon=1e-4}={}){
   if(!target||typeof target.update!=='function'){
-    return {ok:false,t1:0,t2:0,maxDelta:Infinity,comparedNodes:0,mismatches:['No active simulation instance'],summary:'No active instance'}
+    return {ok:false,t1:0,t2:0,maxDelta:Infinity,comparedNodes:0,mismatches:['No active simulation instance'],summary:'No active instance',issue:{code:'noInstance'}}
   }
   const span=Math.max(0.4,Number(duration)||4)
   const a=Number.isFinite(t1)?t1:+(span*0.37).toFixed(4)
@@ -50,27 +50,44 @@ export function checkSeekDeterminism(target,duration=4,{t1,t2,restoreAt=0,epsilo
 
   let maxDelta=0
   const mismatches=[]
+  // Keep the text report for API consumers and identify the first failure
+  // separately so a debugger can describe it in the active UI language.
+  let issue
   const count=Math.min(snapA.length,snapB.length)
   if(snapA.length!==snapB.length){
+    issue={code:'countMismatch',values:{first:snapA.length,second:snapB.length}}
     mismatches.push(`Node count mismatch: ${snapA.length} vs ${snapB.length}`)
   }
   for(let i=0;i<count;i++){
     const sa=snapA[i],sb=snapB[i]
-    if(sa.visible!==sb.visible)mismatches.push(`${sa.name} visibility ${sa.visible} != ${sb.visible}`)
+    if(sa.visible!==sb.visible){
+      issue??={code:'visibilityMismatch',values:{name:sa.name,first:sa.visible,second:sb.visible}}
+      mismatches.push(`${sa.name} visibility ${sa.visible} != ${sb.visible}`)
+    }
     if(!sa.effectiveVisible&&!sb.effectiveVisible)continue
     for(let j=0;j<16;j++){
       const d=Math.abs(sa.mw[j]-sb.mw[j])
       if(!Number.isFinite(d)){
         maxDelta=Infinity
+        issue??={code:'matrixError',values:{name:sa.name}}
         mismatches.push(`${sa.name} non-finite matrix element`)
         break
       }
       if(d>maxDelta)maxDelta=d
     }
   }
-  if(diagA!==diagB)mismatches.push('Scene diagnostics diverged across seek')
-  if(layersA!==layersB)mismatches.push('Composition layer progress diverged across seek')
-  if(maxDelta>epsilon)mismatches.push(`Transform delta ${maxDelta.toExponential(2)} > ${epsilon}`)
+  if(diagA!==diagB){
+    issue??={code:'sceneError'}
+    mismatches.push('Scene diagnostics diverged across seek')
+  }
+  if(layersA!==layersB){
+    issue??={code:'compositionError'}
+    mismatches.push('Composition layer progress diverged across seek')
+  }
+  if(maxDelta>epsilon){
+    issue??={code:'tooFar',values:{delta:maxDelta.toExponential(2),epsilon}}
+    mismatches.push(`Transform delta ${maxDelta.toExponential(2)} > ${epsilon}`)
+  }
 
   const ok=mismatches.length===0&&maxDelta<=epsilon
   return {
@@ -80,6 +97,7 @@ export function checkSeekDeterminism(target,duration=4,{t1,t2,restoreAt=0,epsilo
     maxDelta:+maxDelta.toExponential(3),
     comparedNodes:count,
     mismatches,
+    ...(issue?{issue}:{}),
     summary:ok?`PASS · Δ ${maxDelta.toExponential(2)} across ${count} nodes (${a.toFixed(2)}s vs ${b.toFixed(2)}s→0→${a.toFixed(2)}s)`:`FAIL · ${mismatches[0]}`
   }
 }

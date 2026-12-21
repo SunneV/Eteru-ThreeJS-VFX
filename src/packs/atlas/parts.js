@@ -26,6 +26,6 @@ export function anatomy(study){
     const [block,role,label]=parts[key]
     const after=key==='impact'||key==='wave'||key==='cracks'
     return {partId:'stage:'+key,label,role,blockId:'blk-'+block,
-      timing:[after?study.hit??0:0,1],description:label+' in '+study.title+'. '+study.note}
+      timing:[after?study.hit??0:0,1],descriptionKey:'graphParts.atlasPart',description:label+' in '+study.title+'. '+study.note}
   })
 }

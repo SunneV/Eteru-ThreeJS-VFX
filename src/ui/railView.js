@@ -1,7 +1,9 @@
+import {listeners} from '../engine/listeners.js'
+import {t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
 import {filterBar,filterSheet} from './railFilters.js'
 import {rowHeight,mountRailItem} from './railRow.js'
-import {updateMarkup} from './dom.js'
+import {updateMarkup,translatedHtml as th} from './dom.js'
 
 const overscan=3
 
@@ -33,28 +35,29 @@ function scrollToRow(box,i,visible){
   }
 }
 
-export function createRailView({root,events,getCurrent,esc,icon,read}){
+export function createRailView({root,getCurrent,esc,icon,read}){
   let box,spacer,field,scopeSelect,refine,counter,empty,pending=0
-  const mounted=new Map()
+  const mounted=new Map(),events=listeners()
   const $=selector=>root.querySelector(selector)
   function action(key,symbol,title){
     return '<button type="button" class="railControl" data-rail="'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+icon(symbol)+'</button>'
   }
 
   function build(){
+    dispose()
     const {search}=read()
-    const title='Effects',hint='Name or #ID'
-    root.setAttribute('aria-label','Quick effect picker')
+    const title=th('common.effects'),hint=th('library.nameOrId')
+    root.setAttribute('aria-label',t('library.quickEffectPicker'))
     root.style.setProperty('--railRow',rowHeight+'px')
-    root.innerHTML='<div class="railHeading" title="Drag to move · Double-click to reset">'+icon('grip')+'<strong class="serif">'+title+'</strong>'+
+    root.innerHTML=`<div class="railHeading" title="${th('controls.dragToMoveDoubleClickToReset')}">`+icon('grip')+'<strong class="serif">'+title+'</strong>'+
       '<span class="railCounter" role="status" aria-live="polite"></span>'+
-        '<button class="flat openStudies" data-act="spellReview" title="Review nine Arcane Forms" aria-label="Review nine Arcane Forms">Review</button>'+
-      '<button class="flat railSceneFx" data-act="sceneEffects" title="Scene effects" aria-label="Scene effects">'+icon('film')+'</button>'+
-      action('prev','left','Previous effect')+
-      action('next','right','Next effect')+
-      action('close','close','Hide list')+'</div>'+
+        `<button class="flat openStudies" data-act="spellReview" title="${th('library.reviewNineArcaneForms')}" aria-label="${th('library.reviewNineArcaneForms')}">${th('library.review')}</button>`+
+      `<button class="flat railSceneFx" data-act="sceneEffects" title="${th('navigation.sceneEffects')}" aria-label="${th('navigation.sceneEffects')}">`+icon('film')+'</button>'+
+      action('prev','left',t('library.previousEffect'))+
+      action('next','right',t('library.nextEffect'))+
+      action('close','close',t('library.hideList'))+'</div>'+
       '<div class="railFilters"><label class="railSearch">'+icon('search')+
-      '<input class="inp" type="search" autocomplete="off" spellcheck="false" id="railQuery" placeholder="'+hint+'" aria-label="Search effects"></label>'+
+      '<input class="inp" type="search" autocomplete="off" spellcheck="false" id="railQuery" placeholder="'+hint+`" aria-label="${th('library.searchEffects')}"></label>`+
       '<div id="railScope" class="railScopeNav"></div><div id="railRefine" hidden></div></div>'+
       '<div class="railView" role="listbox" aria-label="'+title+'" tabindex="0" aria-orientation="vertical">'+
       '<div class="railSpace" role="presentation"></div></div><div class="railEmpty" hidden></div>'
@@ -78,7 +81,7 @@ export function createRailView({root,events,getCurrent,esc,icon,read}){
   function updateTotal(){
     const {rows}=read()
     const done=$('.filterDone')
-    if(done)done.textContent=rows.length?'Show '+rows.length+' '+(rows.length===1?'result':'results'):'No results · Edit filters'
+    if(done)done.textContent=rows.length?t('workspace.showResults',{count:rows.length}):t('library.noResultsEditFilters')
   }
   function updateFilters(){
     const {scope,facets,expanded,tab}=read()
@@ -146,8 +149,8 @@ export function createRailView({root,events,getCurrent,esc,icon,read}){
     box.hidden=!rows.length
     empty.hidden=!!rows.length
     if(!rows.length){
-      const reason=search?'No matching effects':scope==='favorites'?'Star an effect to save it here.':scope==='recent'?'Choose an effect to start.':'No effects'
-      const reset=search?'Clear search':'All effects'
+      const reason=search?t('library.noMatchingEffects2'):scope==='favorites'?t('library.starAnEffectToSaveItHere'):scope==='recent'?t('library.chooseAnEffectToStart'):t('library.noEffects')
+      const reset=search?t('library.clearSearch'):t('library.allEffects')
       updateMarkup(empty,'<p>'+reason+'</p><button type="button" data-rail="reset">'+reset+'</button>')
     }
     box.scrollTop=0
@@ -171,7 +174,9 @@ export function createRailView({root,events,getCurrent,esc,icon,read}){
     }
   }
   function dispose(){
+    events.dispose()
     if(pending)globalThis.cancelAnimationFrame?.(pending)
+    pending=0
     for(const node of mounted.values())node._detachThumb?.()
     mounted.clear()
   }

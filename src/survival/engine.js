@@ -2,6 +2,7 @@ import {clamp} from '../core/ballistics.js'
 import {createControls} from './controls.js'
 import {approachChapter,leaveHall,hallAxis} from './passage.js'
 import {portraitPose} from './camera.js'
+import {createPortraitRail} from './portraitRail.js'
 import {arrivalTime} from './count/timing.js'
 import {WAVES,WEAPONS,UPGRADE_TIERS,SLASH_UPGRADES} from './data.js'
 import {spawnChest,spawnEnemy} from './entities.js'
@@ -16,8 +17,9 @@ import {applyUpgradeChoice,slashChoice} from './upgrades.js'
 export function createSurvivalEngine({canvas,audio,notify}){
   const view=createSurvivalRenderer(canvas,audio)
   const {rig,fx,mist}=view
+  const gallery=createPortraitRail(view)
   const controls=createControls(canvas,rig,active,notify)
-  let run,portrait,preview,focus,paused=false,dirty=true,disposed=false
+  let run,portrait,preview,focus,departing=false,paused=false,dirty=true,disposed=false
 
   function active(){
     if(!paused&&!portrait&&!preview&&!run?.modal&&!run?.ended&&!run?.entry)return run
@@ -37,25 +39,36 @@ export function createSurvivalEngine({canvas,audio,notify}){
     controls.reset(run)
     paused=false
     preview=focus=null
+    departing=false
     fx.setDemo(false)
-    portrait=createRun({heroId,spells:save.spells,forge:save.forge,relic:save.relic,arena:false,mist,fx})
+    portrait=createRun({heroId,spells:save.spells,forge:save.forge,relic:save.relic,arena:false,mist})
+    portrait.fx=fx
     portrait.x=portrait.z=portrait.prevX=portrait.prevZ=hallAxis
     portrait.aimAngle=portraitPose(portrait)
-    view.reset('portrait',portrait)
+    gallery.select(portrait)
     return portrait
   }
   function startRun(heroId,save,seed=Math.floor(Math.random()*4294967296),enter=false){
     const source=enter&&portrait?.hero.id===heroId?portrait:null
     controls.reset(run)
-    portrait=preview=focus=null
+    departing=!!source&&gallery.moving
+    preview=focus=null
     paused=false
     fx.setDemo(false)
-    run=createRun({heroId,spells:save.spells,forge:save.forge,relic:save.relic,seed,fx,mist,notify})
+    run=createRun({heroId,spells:save.spells,forge:save.forge,relic:save.relic,seed,mist,notify})
+    run.fx=fx
     if(source)leaveHall(run,source,save.selectedStage)
-    view.reset('play',run)
+    if(!departing)beginPlay()
     return run
   }
+  function beginPlay(){
+    departing=false
+    gallery.clear()
+    portrait=null
+    view.reset('play',run)
+  }
   function showPreview(source,choice){
+    gallery.clear()
     controls.reset(run,true)
     fx.setDemo(true)
     preview=choice.enemy?createSpecimen(source,choice,view):createPreview(source,choice,view)
@@ -65,7 +78,8 @@ export function createSurvivalEngine({canvas,audio,notify}){
   function closePreview(){
     if(!preview)return
     preview=null
-    view.reset(portrait?'portrait':'play',portrait||run)
+    if(portrait)gallery.select(portrait)
+    else view.reset('play',run)
     dirty=true
   }
   function setPaused(value){
@@ -84,14 +98,12 @@ export function createSurvivalEngine({canvas,audio,notify}){
       preview.step(dt)
       state=preview.run
     }else if(portrait){
-      state=portrait
-      state.elapsed+=dt
-      state.airTime=state.elapsed
-      state.stepTime=dt
-      state.aimAngle=portraitPose(state)
-      mist.emitField(state.x,state.z,2.7,.32,.6,.16)
-      mist.emitLight(state.x,.66,state.z,3.8,state.hero.accent,.68)
-      mist.step(dt,state.x,state.z,state.elapsed)
+      state=gallery.frame(dt,departing)
+      if(departing&&!gallery.moving){
+        leaveHall(run,state,run.entry.stage.id)
+        beginPlay()
+        state=run
+      }
     }else if(crossing){
       approachChapter(run,dt)
     }else if(active()){
@@ -142,7 +154,7 @@ export function createSurvivalEngine({canvas,audio,notify}){
     skipEntry(){
       if(!run?.entry)return
       run.entry=null
-      view.reset('play',run)
+      beginPlay()
     },
     setFocus(id){focus=id},setPaused,isPaused:()=>paused,isRunning:()=>!!active(),
     applyChoice(index){closePreview();return choose(run,index)},

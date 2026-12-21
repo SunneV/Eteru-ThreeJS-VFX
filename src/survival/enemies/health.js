@@ -74,6 +74,7 @@ export function createHealthBars(root){
   const {anchor,health,ward}=geometry.attributes
   const mesh=new T.Mesh(geometry,fxMaterial({vertex,fragment,transparent:true,depthWrite:false,depthTest:false}))
   mesh.name='Enemy vitality'
+  mesh.userData.warmBatch=true
   mesh.visible=mesh.frustumCulled=false
   mesh.renderOrder=90
   root.add(mesh)

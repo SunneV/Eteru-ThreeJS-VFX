@@ -11,6 +11,7 @@
     "mcp":"node mcp/server.mjs",
     "bevy:build":"cargo build --locked --manifest-path mcp/bevy/Cargo.toml --target-dir build/bevy-parity",
     "test":"node --test tests/*.test.mjs",
+    "i18n:check":"node scripts/localization.mjs",
     "build":"node scripts/build.mjs",
     "golden:check":"node scripts/golden.mjs",
     "golden:update":"node scripts/golden.mjs --update",
@@ -23,5 +24,5 @@
   },
   "engines":{"node":">=20"},
   "dependencies":{"three":"0.187.0"},
-  "devDependencies":{"esbuild":"0.25.10","linkedom":"0.18.12"}
+  "devDependencies":{"acorn":"8.19.2","acorn-walk":"8.3.5","esbuild":"0.25.10","linkedom":"0.18.12"}
 }

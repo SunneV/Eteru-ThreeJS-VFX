@@ -1,3 +1,4 @@
+import {foldSearch as fold} from './searchText.js'
 // Dedicated Scalable Choreography & Scene Catalog (metadata + query API; zero Three.js/UI imports).
 // Strictly separates full multi-actor choreographies (scenes/*.scene.json) from individual preset cards.
 
@@ -223,8 +224,6 @@ export const SCENES=Object.freeze([
 
 export const SCENE_BY_ID=Object.freeze(Object.fromEntries(SCENES.map(s=>[s.id,s])))
 
-const fold=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-
 export function sceneStages(list=SCENES){
   return [...new Set(list.map(s=>s.stage).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'))
 }
@@ -253,7 +252,7 @@ function searchable(scene){
   return text
 }
 
-export function queryScenes({category='all',query='',stage='all',sort='featured',favorites=new Set()}={},list=SCENES){
+export function queryScenes({category='all',query='',stage='all',sort='featured',favorites=new Set(),aliasesFor}={},list=SCENES){
   const words=fold(query).split(/\s+/).filter(Boolean)
   const out=list.filter(sc=>{
     if(category==='favorites'&&!favorites.has(sc.id))return false
@@ -261,7 +260,8 @@ export function queryScenes({category='all',query='',stage='all',sort='featured'
     if(stage!=='all'&&sc.stage!==stage)return false
     if(!words.length)return true
     const text=searchable(sc)
-    return words.every(word=>text.includes(word))
+    let extra
+    return words.every(word=>text.includes(word)||(aliasesFor&&(extra??=fold(aliasesFor(sc))).includes(word)))
   })
   if(sort==='name')out.sort((a,b)=>a.name.localeCompare(b.name,'en'))
   else if(sort==='longest')out.sort((a,b)=>b.duration-a.duration||a.name.localeCompare(b.name,'en'))

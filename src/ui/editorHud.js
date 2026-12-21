@@ -1,7 +1,12 @@
+import {t,label as term} from '../i18n/runtime.js'
+import {projectTitle} from './projectTitle.js'
+import {SCENE_BY_ID} from '../catalog/scenes.js'
+import {sceneLabel,scenePartName} from './sceneText.js'
+import {languageSlot} from './languageMenu.js'
 import {controlsOf} from '../core/registry.js'
 import {qualities as qualityLabels} from '../api/state.js'
 import {names} from '../i18n/lang.js'
-import {escapeHtml as esc,updateMarkup} from './dom.js'
+import {escapeHtml as esc,updateMarkup,translatedHtml as th} from './dom.js'
 import {icon,compass} from './icons.js'
 import {creatorLinks} from './about.js'
 import {btn,ib,split,num,pad,pressed,tools} from './editorButtons.js'
@@ -12,51 +17,51 @@ const $=q=>document.querySelector(q)
 const shieldlessScenarios=new Set(['passive','crowd'])
 
 export function mountHud(hud,{pic,timeline,liveBridge,sceneView}){
-  const toolButtons=Object.entries(tools).map(([k,[i,label,title]])=>
-    btn('panel:'+k,pic(i)+'<span>'+label+'</span>',title||label,'','data-tool="'+k+'" aria-controls="editor" aria-expanded="false"')).join('')
+  const toolButtons=Object.entries(tools()).map(([k,[i,label,title]])=>
+    btn('panel:'+k,pic(i)+'<span>'+esc(label)+'</span>',title||label,'','data-tool="'+k+'" aria-controls="editor" aria-expanded="false"')).join('')
   hud.innerHTML='<div class="toolbar">'+
     '<div class="wsSlot">'+workspaceNav(sceneView?'scenes':'effects')+'</div>'+sceneLooks()+
-    '<nav aria-label="Tools" class="paper bar tools">'+toolButtons+
-    '<div class="edits">'+split+ib('undo','undo','Undo (Ctrl+Z)','','id="undo"')+ib('redo','redo','Redo (Ctrl+Y)','','id="redo"')+'</div></nav>'+
+    `<nav aria-label="${th('common.tools')}" class="paper bar tools">`+toolButtons+
+    '<div class="edits">'+split+ib('undo','undo',t('navigation.undoCtrlZ'),'','id="undo"')+ib('redo','redo',t('navigation.redoCtrlY'),'','id="redo"')+'</div></nav>'+
     '<div class="paper bar actions">'+
-    btn('railToggle',icon('rail')+'<span>Effects</span>','Effect list','','id="railToggle" aria-controls="rail"')+split+
-    btn('jsIndex',icon('code')+'<span>JS</span>','JavaScript catalog (J)','codeIndex')+
-    ib('help','help','About & shortcuts (?)','help')+ib('full',document.fullscreenElement?'exit':'full','Fullscreen (F)','','id="full"')+
-    btn('export',icon('download')+'<span>Export</span>','Export or load a project','green export','aria-haspopup="dialog"')+'</div></div>'+
-    '<div class="paper bar" id="studioProBar" aria-label="Studio Pro tools">'+
-      btn('crTrack:effect',icon('layers')+'<span>Effect</span>','Effect tracks','crTrackTab','id="crEffectTab"')+
-      btn('crTrack:camera',icon('film')+'<span>Camera</span>','Camera timeline','crTrackTab','id="crCameraTab"')+
-      btn('toggleActor','Actors','Preview choreography','','id="actorToggle" aria-pressed="true"')+
-      btn('context','Context','Choose equipment and motion','','id="actorPreview"')+
-      (manualControlEnabled?btn('practice','Play · WASD','Control the actor with WASD','','id="practiceToggle"'):'')+split+
-      btn('drawer:nodes','<span>Nodes</span>','Node Graph Inspector (N)','','id="btnNodes" aria-pressed="false"')+
-      btn('nleMode','<span>NLE</span>','Multi-Track NLE Sequencer (T)','','id="btnSequencer" aria-pressed="false"')+
-      btn('drawer:debug','<span>Debug</span>','Live Debugger & 3D Gizmos (D)','','id="btnDebug" aria-pressed="false"')+
-      btn('openCreativeCurrent',icon('wand')+'<span>Creative</span>','Open in VFX Studio Creative (Shift+C)','','id="btnCreativeOpen" aria-pressed="false"')+
-      btn('spellReview','<span>Review 9</span>','Review the nine Arcane Forms','','aria-controls="spellReview"')+
-      (liveBridge.available?btn('liveToggle','<i class="liveDotMini"></i><span>Live</span>','Live MCP Sync (Shift+L)','','id="btnLive" aria-pressed="false"')+
-        btn('liveHelp','?','Connect an AI assistant via MCP','','id="btnLiveHelp" aria-label="Connect an AI assistant via MCP"'):'')+
+    btn('railToggle',icon('rail')+`<span>${th('common.effects')}</span>`,t('navigation.effectList'),'','id="railToggle" aria-controls="rail"')+split+
+    btn('jsIndex',icon('code')+'<span>JS</span>',t('navigation.javaScriptCatalogJ'),'codeIndex')+
+    ib('help','help',t('navigation.aboutShortcuts'),'help')+ib('full',document.fullscreenElement?'exit':'full',t('navigation.fullscreenF'),'','id="full"')+
+    btn('export',icon('download')+`<span>${th('common.export')}</span>`,t('navigation.exportOrLoadAProject'),'green export','aria-haspopup="dialog"')+languageSlot+'</div></div>'+
+    `<div class="paper bar" id="studioProBar" aria-label="${th('navigation.studioProTools')}">`+
+      btn('crTrack:effect',icon('layers')+`<span>${th('common.effect')}</span>`,t('navigation.effectTracks'),'crTrackTab','id="crEffectTab"')+
+      btn('crTrack:camera',icon('film')+`<span>${th('common.camera')}</span>`,t('navigation.cameraTimeline'),'crTrackTab','id="crCameraTab"')+
+      btn('toggleActor',t('common.actors'),t('navigation.previewChoreography'),'','id="actorToggle" aria-pressed="true"')+
+      btn('context',t('common.context'),t('navigation.chooseEquipmentAndMotion'),'','id="actorPreview"')+
+      (manualControlEnabled?btn('practice',t('navigation.playWasd'),t('navigation.controlTheActorWithWasd'),'','id="practiceToggle"'):'')+split+
+      btn('drawer:nodes',`<span>${th('navigation.nodes')}</span>`,t('navigation.nodeGraphInspectorN'),'','id="btnNodes" aria-pressed="false"')+
+      btn('nleMode','<span>NLE</span>',t('navigation.multiTrackNleSequencerT'),'','id="btnSequencer" aria-pressed="false"')+
+      btn('drawer:debug',`<span>${th('navigation.debug')}</span>`,t('navigation.liveDebugger3dGizmosD'),'','id="btnDebug" aria-pressed="false"')+
+      btn('openCreativeCurrent',icon('wand')+`<span>${th('common.creative')}</span>`,t('navigation.openInVfxStudioCreativeShiftC'),'','id="btnCreativeOpen" aria-pressed="false"')+
+      btn('spellReview',`<span>${th('navigation.review9')}</span>`,t('navigation.reviewTheNineArcaneForms'),'','aria-controls="spellReview"')+
+      (liveBridge.available?btn('liveToggle',`<i class="liveDotMini"></i><span>${th('common.live')}</span>`,t('navigation.liveMcpSyncShiftL'),'','id="btnLive" aria-pressed="false"')+
+        btn('liveHelp','?',t('navigation.connectAnAiAssistantViaMcp'),'',`id="btnLiveHelp" aria-label="${th('navigation.connectAnAiAssistantViaMcp')}"`):'')+
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
     '<div class="paper bar" id="soloBanner" hidden></div>'+
     '<div class="paper bar cameraBar">'+
-      '<div class="paper bar seedBar" role="group" aria-label="Effect variation">'+
-      '<label>Seed <input class="inp" id="quickSeed" type="number" inputmode="numeric" min="0" max="4294967295" step="1"></label>'+
-      btn('seed',icon('dice')+'<span>Roll</span>','New seed and replay','green')+
-      ib('variationLink','link','Copy variation link')+'</div>'+
-      '<div id="viewSwitch" role="group" aria-label="Camera mode"></div>'+split+
-    ib('out','minus','Zoom out (−)','')+ib('resetView','focus','Reset camera (0)','')+ib('in','plus','Zoom in (+)','')+'</div>'+
-    (manualControlEnabled?'<div id="practiceHud" class="paper bar" hidden><b>WASD</b> Move · <b>Click</b> Attack · <b>Hold</b> Charge <span id="practiceStatus"></span>'+
-    btn('practice','Exit · Esc','Exit practice','action')+'</div>':'')+
+      `<div class="paper bar seedBar" role="group" aria-label="${th('navigation.effectVariation')}">`+
+      `<label>${th('common.seed')} <input class="inp" id="quickSeed" type="number" inputmode="numeric" min="0" max="4294967295" step="1"></label>`+
+      btn('seed',icon('dice')+`<span>${th('navigation.roll')}</span>`,t('navigation.newSeedAndReplay'),'green')+
+      ib('variationLink','link',t('controls.copyVariationLink'))+'</div>'+
+      `<div id="viewSwitch" role="group" aria-label="${th('navigation.cameraMode')}"></div>`+split+
+    ib('out','minus',t('navigation.zoomOut'),'')+ib('resetView','focus',t('navigation.resetCamera0'),'')+ib('in','plus',t('navigation.zoomIn'),'')+'</div>'+
+    (manualControlEnabled?`<div id="practiceHud" class="paper bar" hidden><b>WASD</b> ${th('navigation.move')} <b>${th('navigation.click')}</b> ${th('navigation.attack')} <b>${th('navigation.hold')}</b> ${th('navigation.charge')} <span id="practiceStatus"></span>`+
+    btn('practice',t('navigation.exitEsc'),t('navigation.exitPractice'),'action')+'</div>':'')+
     timeline.template()+
     '<div class="paper bar statusBar">'+
-    btn('panel:wind',compass()+'<span id="force"></span>','Wind direction and speed','windReadout')+split+
-    btn('quality','<span id="qualityLabel">Auto</span>'+icon('chevron'),'Render quality','','id="quality"')+split+
-    btn('panel:tech',icon('pulse')+'<span id="metrics">LOD</span>','Performance and refresh rate','','data-tool="tech" aria-controls="editor"')+'</div>'
+    btn('panel:wind',compass()+'<span id="force"></span>',t('navigation.windDirectionAndSpeed'),'windReadout')+split+
+    btn('quality',`<span id="qualityLabel">${th('common.auto')}</span>`+icon('chevron'),t('navigation.renderQuality'),'','id="quality"')+split+
+    btn('panel:tech',icon('pulse')+'<span id="metrics">LOD</span>',t('navigation.performanceAndRefreshRate'),'','data-tool="tech" aria-controls="editor"')+'</div>'
   timeline.connect()
   if(!$('#creatorMark')){
     $('#stage').insertAdjacentHTML('beforeend',
-      '<aside id="creatorMark" class="creatorLinks" aria-label="Creator and version">'+creatorLinks(true)+'</aside>')
+      `<aside id="creatorMark" class="creatorLinks" aria-label="${th('navigation.creatorAndVersion')}">`+creatorLinks(true)+'</aside>')
   }
   return compassUpdate(hud)
 }
@@ -77,18 +82,20 @@ function compassUpdate(hud){
 export function updateStats(stage,state,isPlaying,shownFPS){
   const d=stage.stats?.()
   if(!d)return
-  const summary=(isPlaying?(shownFPS||'…')+' FPS':'Paused')+' · '+(stage.flat?'2D':'LOD '+d.lod)
+  const summary=(isPlaying?(shownFPS||'…')+' FPS':t('navigation.paused'))+' · '+(stage.flat?'2D':'LOD '+d.lod)
   const metrics=$('#metrics')
   if(metrics.textContent!==summary)metrics.textContent=summary
   const detail=$('#statistics')
   if(!detail)return
   const txt=summary+(state.hz?' · '+state.hz+' Hz':'')
   if(stage.flat){
-    updateMarkup(detail,'<b>'+txt+'</b><br>Simplified 2D preview. Enable WebGL 2 and reload for the full simulation.')
+    updateMarkup(detail,'<b>'+txt+`</b><br>${th('navigation.simplified2dPreviewEnableWebGl2')}`)
     return
   }
-  const pool=d.cache?'<br>Cache · '+d.cache.entries+' FX · ~'+num(d.cache.bytes/1048576,1)+' MiB · '+d.cache.hits+' hits':''
-  updateMarkup(detail,'<b>'+txt+'</b><br>'+num(d.distance,1)+' m · '+d.instances.toLocaleString('en-US')+' instances and objects'+pool)
+  const pool=d.cache?'<br>'+th('workspace.cacheSummary',{
+    entries:num(d.cache.entries),size:num(d.cache.bytes/1048576,1),hits:num(d.cache.hits)
+  }):''
+  updateMarkup(detail,'<b>'+esc(txt)+'</b><br>'+num(d.distance,1)+' m · '+num(d.instances)+' '+th('navigation.instancesAndObjects')+pool)
 }
 
 // Setting an unchanged reflected attribute still notifies observers. Keep
@@ -109,13 +116,14 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
     setHidden(sb,!soloContext)
     if(soloContext?.scene){
       const {scene,start,partLabel}=soloContext
-      updateMarkup(sb,'<span class="soloTag">Solo</span><span class="soloName">'+esc(partLabel)+'</span>'+
-        btn('sceneEffectsBack',icon('left')+' Scene effects','Return to the list','seg')+
-        btn('playScene:'+scene+':'+start,icon('play')+' In scene','Play with all effects and actors','seg'))
+      updateMarkup(sb,`<span class="soloTag">${th('navigation.solo')}</span><span class="soloName">`+esc(scenePartName(partLabel))+'</span>'+
+        btn('sceneEffectsBack',icon('left')+` ${t('navigation.sceneEffects')}`,t('navigation.returnToTheList'),'seg')+
+        btn('playScene:'+scene+':'+start,icon('play')+` ${t('navigation.inScene')}`,t('navigation.playWithAllEffectsAndActors'),'seg'))
     }else if(soloContext){
-      updateMarkup(sb,'<span class="soloTag">Solo Part</span><span class="soloName" title="'+esc(soloContext.partLabel)+'">'+esc(soloContext.partLabel)+'</span>'+
-        btn('soloBack',icon('left')+'<span>Back to #'+esc(soloContext.parentId)+'</span>','Return to full preset','seg')+
-        btn('soloGraph','⑂ Graph','Return to Component Graph','seg'))
+      const part=esc(term('creativeParts',soloContext.partLabel))
+      updateMarkup(sb,`<span class="soloTag">${th('navigation.soloPart')}</span><span class="soloName" title="`+part+'">'+part+'</span>'+
+        btn('soloBack',icon('left')+'<span>'+th('workspace.backToId',{id:soloContext.parentId})+'</span>',t('navigation.returnToFullPreset'),'seg')+
+        btn('soloGraph','⑂ '+th('filters.graph'),t('navigation.returnToComponentGraph'),'seg'))
     }else updateMarkup(sb,'')
   }
   const group=$('#viewSwitch')
@@ -138,23 +146,26 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   const viewKey=s.viewMode+'-'+sceneView
   if(group.dataset.key!==viewKey){
     group.dataset.key=viewKey
-    group.innerHTML=[['normal','eye',sceneView?'Side view':'Normal'],['cinema','film','Cinematic']].map(([k,symbol,title])=>
+    group.innerHTML=[['normal','eye',sceneView?t('navigation.sideView'):t('controls.normal')],['cinema','film',t('controls.cinematic')]].map(([k,symbol,title])=>
       btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)',s.viewMode===k?'green':'',pressed(s.viewMode===k))).join('')
   }
-  const [label,desc]=currentDoc?[currentDoc.raw.name||'Scene',currentDoc.raw.description||currentDoc.raw.level]:names(s)
+  const entry=SCENE_BY_ID[currentDoc?.sceneId]
+  const [label,desc]=currentDoc?[sceneLabel(entry,projectTitle(currentDoc.raw))||t('common.scene'),
+    sceneLabel(entry,currentDoc.raw.description)||term('catalogTerms',currentDoc.raw.level)]:names(s)
   const current=currentDoc?label:controlsOf(s).count?label.replace(/\s*×\d+$/,'')+' ×'+s.count:label
-  const playback=currentDoc?currentDoc.raw.level:(s.shieldMode==='still'?'Static':s.loop?'Loop':'One-shot')
+  const playback=currentDoc?term('catalogTerms',currentDoc.raw.level):(s.shieldMode==='still'?t('navigation.static'):s.loop?t('navigation.loop'):t('navigation.oneShot'))
   const info=currentDoc?playback:'#'+pad(s.id)+' · '+playback
-  updateMarkup($('#now'),creativeMode?btn('renameProject','<span class="words"><b>'+esc(current)+'</b></span>'+icon('pencil'),'Rename project · '+current,'summary'):
+  updateMarkup($('#now'),creativeMode?btn('renameProject','<span class="words"><b>'+esc(current)+'</b></span>'+icon('pencil'),`${t('navigation.renameProject')} `+current,'summary'):
   btn(sceneView?'scenes':'catalog','<span class="words"><b>'+esc(current)+'</b><small>'+esc(info)+'</small></span>',current+' · '+info+' — '+desc,'summary')+
-  btn('fav',icon('star',on),on?'Remove from favorites':'Add to favorites','fav',pressed(on)))
+  btn('fav',icon('star',on),on?t('navigation.removeFromFavorites'):t('navigation.addToFavorites'),'fav',pressed(on)))
   rail.sync()
   setHidden($('#shieldHealth'),!!currentDoc||!controlsOf(s).active?.(s)||s.main===false||shieldlessScenarios.has(stage.getPreviewBinding?.()?.scenario))
   const quality=$('#qualityLabel')
-  if(quality.textContent!==qualityLabels[s.quality])quality.textContent=qualityLabels[s.quality]
+  const qualityName=term('editorTerms',qualityLabels[s.quality])
+  if(quality.textContent!==qualityName)quality.textContent=qualityName
   updateMarkup($('#speed'),num(speed)+'×'+icon('chevron'))
   const toggle=$('#toggle')
-  const action=isPlaying?'Pause (Space)':replay?'Replay (Space)':'Play (Space)'
+  const action=isPlaying?t('navigation.pauseSpace'):replay?t('navigation.replaySpace'):t('navigation.playSpace')
   if(toggle.title!==action)toggle.title=action
   if(toggle.getAttribute('aria-label')!==action)toggle.setAttribute('aria-label',action)
   updateMarkup(toggle,icon(isPlaying?'pause':replay?'restart':'play'))

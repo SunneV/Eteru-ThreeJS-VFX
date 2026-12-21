@@ -16,7 +16,7 @@ body.creativeActive.impactTime #crTrackHeight{
   left:25%;width:50%;height:10px;cursor:ns-resize;pointer-events:auto;background:none;border:0;touch-action:none
 }
 body.creativeActive .crContactLine{position:absolute;background:var(--c-contact);top:0;bottom:0;width:2px}
-body.creativeActive #stage :is(.studioDrawer,#livePopover){
+body.creativeActive #stage :is(.studioDrawer:not(.ngExpanded),.studioDrawer.ngPeek,#livePopover){
   z-index:6;left:auto;right:var(--edge);top:var(--cr-top);bottom:auto;transform:none;
   max-height:calc(100% - var(--cr-top) - var(--cr-bottom));overflow:auto;
   width:min(530px,85vw);border-radius:7px;background:var(--bar-bg)
@@ -34,7 +34,7 @@ body.creativeActive.crAux[data-inspector-dock="left"] #stage{--cr-left:0px}
 .crRoot .crCameraActions button,.crRoot .crMergeRow button{background:var(--veil);border:1px solid var(--bar-line)}
 .crRoot :is(.crCameraActions,.crMergeRow,.crProject) button:hover{color:var(--accent);background:var(--veil)}
 .crRoot .crInsert,.crRoot .crProjectName{
-  padding:6px 6px 0;display:grid;grid-template-columns:37px minmax(0,1fr);align-items:center;
+  padding:6px 6px 0;display:grid;grid-template-columns:fit-content(36%) minmax(0,1fr);align-items:center;overflow-wrap:anywhere;
   gap:2px 6px;font-size:11px;color:var(--tint)
 }
 .crRoot .crProjectName{grid-template-columns:1fr}
@@ -62,10 +62,10 @@ body.creativeActive.crAux[data-inspector-dock="left"] #stage{--cr-left:0px}
 .crRoot .crTiming input[type=color]{appearance:auto;padding:0 2px;cursor:pointer}
 .crRoot .crTiming input:focus{border-color:var(--accent);outline:none}
 .crRoot .crTiming :is(.crCueButtons,.crCueRow>div){display:flex;gap:3px;align-items:center}
-.crRoot .crCueButtons button{flex:1;padding-inline:0;white-space:nowrap;background:var(--veil)}
+.crRoot .crCueButtons button{flex:1;min-width:0;padding-inline:0;height:auto;white-space:normal;overflow-wrap:anywhere;background:var(--veil)}
 .crRoot .crCueRow{display:grid;gap:3px;border-left:2px solid var(--cue);background:var(--veil);border-radius:4px;padding:3px 5px}
 .crRoot .crCueRow button:first-child{margin-right:auto;min-width:0;color:var(--cue);text-overflow:ellipsis;overflow:hidden}
-.crRoot .crCueRow label{display:grid;gap:1px;flex:1;min-width:0;font-size:10.5px;color:var(--tint)}
+.crRoot .crCueRow label{display:grid;overflow-wrap:anywhere;gap:1px;flex:1;min-width:0;font-size:10.5px;color:var(--tint)}
 .crRoot .crCueRow label input{font-size:11.5px}
 .crSaveDialog{
   width:min(340px,90vw);border:1px solid var(--bar-line);border-radius:10px;background:var(--bar-bg);
@@ -73,7 +73,9 @@ body.creativeActive.crAux[data-inspector-dock="left"] #stage{--cr-left:0px}
 }
 .crSaveDialog::backdrop{background:#050a1096}
 .crSaveDialog form,.crSaveDialog label{display:grid;gap:8px;font-size:12px}
-.crSaveDialog h3{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.crSaveDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.crSaveDialog h3{margin:0;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.crSaveDialog form{grid-template-columns:minmax(0,1fr)}
 .crSaveDialog input.inp{min-width:0;width:100%;padding:7px;border:1px solid var(--accent)}
 .crSaveDialog small{color:var(--tint)}
 .crSaveDialog form>div{display:flex;justify-content:end;gap:8px;margin-top:8px}
@@ -81,12 +83,15 @@ body.creativeActive.crAux[data-inspector-dock="left"] #stage{--cr-left:0px}
 .crSaveDialog form button[type=submit]{color:var(--paper);background:var(--forest)}
 body.creativeActive #now .summary .ico{flex:none;width:13px;height:13px;color:var(--tint)}
 .crRoot .crFrame .crCameraActions{align-items:center;margin-top:1px}
-.crRoot .crFrame .crCameraActions button{min-height:26px;gap:4px;padding:2px 3px;white-space:nowrap}
+.crRoot :is(.crCameraActions,.crMergeRow){flex-wrap:wrap}
+.crRoot :is(.crCameraActions,.crMergeRow) button{flex:1 1 auto;max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere}
+.crRoot .crFrame .crCameraActions button{min-height:26px;gap:4px;padding:2px 3px}
+.crRoot .crFrame .crCameraActions select{width:auto;min-width:70px;max-width:100%;flex:1}
 .crRoot .crFrame button[aria-pressed=true]{color:var(--paper);background:var(--forest)}
 .crRoot .crFrame .ico{width:14px;height:14px}
 .crRoot .crFrame .crCameraActions button:is([data-cr="camera:prev"],[data-cr="camera:next"],[data-cr="camera:delete"],[data-cr="camera:grid"]){flex:0 0 25px}
 .crRoot .crFrame select{width:76px;font-size:11px;padding:2px 4px;min-height:25px;border:1px solid var(--bar-line)}
-.crRoot .crCoords{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:4px;align-items:center;font-size:11px}
+.crRoot .crCoords{display:grid;grid-template-columns:fit-content(26%) repeat(3,minmax(0,1fr));overflow-wrap:anywhere;gap:4px;align-items:center;font-size:11px}
 .crRoot .crCoords label{display:flex;gap:3px;align-items:center;color:var(--tint);font-size:10px}
 .crRoot .crCoords label input[data-precise]{
   background:var(--veil);border:1px solid var(--bar-line);color:var(--ink);font:inherit;font-size:11px;
@@ -111,7 +116,7 @@ body.creativeActive #now .summary .ico{flex:none;width:13px;height:13px;color:va
 .crPathGuides :is([data-guide^="height-"],[data-guide^="ticks-"],[data-guide^=leader]){stroke-width:1.2;opacity:.8}
 .crPathGuides [data-guide=metres]{font-size:12px;fill:#fff0b0}
 .crPathGuides text{fill:currentColor;font:900 11px Nunito,system-ui,sans-serif;paint-order:stroke;stroke:#0c141bef;stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
-.crRoot .crHeading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;margin:3px 0}
+.crRoot .crHeading{display:grid;grid-template-columns:minmax(0,1fr) fit-content(45%);overflow-wrap:anywhere;align-items:center;gap:4px;margin:3px 0}
 .crRoot .crHeading .crCheckRow{display:flex;gap:4px;align-items:center;margin:0;font-size:11px}
 .crRoot .crHeading .crAxis{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--tint)}
 .crRoot .crHeading select{width:63px;font-size:11px;min-height:24px;padding:2px 6px}
@@ -141,7 +146,10 @@ body.creativeActive #now .summary .ico{flex:none;width:13px;height:13px;color:va
 #crProjectHistory header small{
   display:block;color:var(--accent);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.16em;margin-bottom:3px
 }
-#crHistoryTitle{font-size:23px}
+#crHistoryTitle{font-size:clamp(17px,4.2vw,23px);overflow-wrap:anywhere}
+#crProjectHistory header eteru-language{margin-inline-start:auto}
+#crProjectHistory .historyMeta{flex-wrap:wrap}
+#crProjectHistory footer button{white-space:normal;overflow-wrap:anywhere;height:auto;max-width:100%}
 #crProjectHistory button{font:800 13px/1.2 Nunito,system-ui,sans-serif;border-radius:6px;min-height:32px;padding:5px 10px}
 #crProjectHistory button:enabled:hover{background:var(--veil);color:var(--accent)}
 #crProjectHistory button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -168,7 +176,7 @@ body.creativeActive #now .summary .ico{flex:none;width:13px;height:13px;color:va
 #crProjectHistory section{padding:16px 18px;min-width:0}
 #crProjectHistory .historyMeta{margin-bottom:10px}
 #crProjectHistory .historyMeta b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#crProjectHistory .historyMeta small{white-space:nowrap;color:var(--tint);font-size:12px}
+#crProjectHistory .historyMeta small{white-space:normal;overflow-wrap:anywhere;color:var(--tint);font-size:12px}
 #crProjectHistory .historyScreen{
   width:100%;aspect-ratio:16/9;min-height:130px;max-height:43dvh;position:relative;
   border-radius:8px;overflow:hidden;background:#0e151a;color:#ecf0f3

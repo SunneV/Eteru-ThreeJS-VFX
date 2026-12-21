@@ -1,3 +1,4 @@
+import {catalogTerm} from '../i18n/catalogText.js'
 import {isBlast} from '../catalog/actions.js'
 import {fold} from '../catalog/search.js'
 import {contextTags} from '../catalog/contextFilters.js'
@@ -86,11 +87,11 @@ const normalized=text=>fold(text).replaceAll('ł','l').replaceAll('&',' ').repla
 export function libraryGroups(){
   const groups=[],byKey=new Map(),home=new Map(),leaves=new Map()
   for(const [id,title,icon,parts] of sections){
-    const group={key:'use~'+id,title,icon,children:[],count:0}
+    const group={key:'use~'+id,get title(){return catalogTerm(title)},source:title,icon,children:[],count:0}
     groups.push(group)
     byKey.set(group.key,group)
     for(const [part,label] of Object.entries(parts)){
-      const child={key:group.key+'~'+part,title:label,count:0,parent:group}
+      const child={key:group.key+'~'+part,get title(){return catalogTerm(label)},source:label,count:0,parent:group}
       group.children.push(child)
       byKey.set(child.key,child)
       leaves.set(part,child)
@@ -109,7 +110,11 @@ export function libraryGroups(){
   const terms=new Map()
   for(const entry of byKey.values()){
     const alias=aliases[entry.key.split('~').at(-1)]
-    for(const text of [entry.title,...(alias?alias.split('|'):[])])terms.set(normalized(text),entry)
+    for(const text of [entry.source,...(alias?alias.split('|'):[])])terms.set(normalized(text),entry)
   }
-  return {groups,byKey,matches,groupNamed:text=>terms.get(normalized(text)),sectionOf:e=>home.get(groupKey(e))}
+  function groupNamed(text){
+    const token=normalized(text)
+    return terms.get(token)??groups.flatMap(g=>[g,...g.children]).find(g=>normalized(g.title)===token)
+  }
+  return {groups,byKey,matches,groupNamed,sectionOf:e=>home.get(groupKey(e))}
 }

@@ -2,7 +2,6 @@
 // seconds, retiming and cadence. No display clock is sampled in this module.
 import {onRoll} from '../engine/retime.js'
 import {timeMarks} from './collection.js'
-import {names} from '../i18n/lang.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
 import {scoreOf} from '../core/registry.js'
 import {shared,readings,directed,accents} from './scoreCaptions.js'
@@ -188,8 +187,7 @@ function nearContact(hits,time){
 
 function materialize(s,lang,l){
   const marks=markTime(s,lang),n=marks.length
-  const label=names(s,lang)
-  const summary=label?.[1]||label?.[0]||s.kind
+  const summary=s.name||s.short||s.kind
   const lines=summary.split(' — ').at(-1).split(/(?<=[.!?…])\s+/u)
   const custom=Boolean(scoreOf(s).marks?.(s)?.[0]?.[1])||(Array.isArray(s.phases?.[0])&&s.phases.length>0)
   const poses=timedMotifs(s,lang)

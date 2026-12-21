@@ -32,7 +32,7 @@
   }
 }
 #nodeGraphDrawer.ngExpanded{
-  max-height:none;width:calc(100% - 2 * var(--edge));height:calc(100dvh - 2 * var(--top));bottom:var(--top)
+  z-index:6;max-height:none;width:calc(100% - 2 * var(--edge));height:calc(100dvh - 2 * var(--top));bottom:var(--top)
 }
 body.noHud #nodeGraphDrawer{display:none}
 #nodeGraphDrawer .ico{width:16px;height:16px;flex-shrink:0}
@@ -42,7 +42,13 @@ body.noHud #nodeGraphDrawer{display:none}
 .ngHeader strong .ico{color:var(--accent);width:20px;height:20px}
 .ngDocument{color:var(--ng-muted);margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ngDocument:not(:empty)::before{content:'/';margin-right:7px;color:var(--bar-line)}
-.ngTabs{gap:3px;flex-shrink:0}
+.ngTabs{gap:3px;flex-shrink:1}
+#nodeGraphDrawer .ngTabs .seg{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#nodeGraphDrawer .ngHeader>.flat{flex:none}
+#nodeGraphDrawer:not(.ngExpanded) .ngHeader eteru-language,
+#nodeGraphDrawer.ngPeek .ngHeader eteru-language{display:none}
+#nodeGraphDrawer .ngEdit span,#nodeGraphDrawer .ngType{overflow-wrap:anywhere}
+#nodeGraphDrawer .ngActions .seg{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .ngHeader .flat{width:30px;height:30px}
 #nodeGraphDrawer .seg,#nodeGraphDrawer select{
   flex:none;padding:5px 10px;min-height:31px;height:auto;font-size:.78rem;border-radius:6px;white-space:nowrap;gap:5px
@@ -70,7 +76,8 @@ body.noHud #nodeGraphDrawer{display:none}
 .ngItem:focus-visible{outline-offset:-2px}
 .ngItem span{min-width:0;display:grid;gap:3px}
 .ngItem b,.ngIdentity b,.ngIdentity small,.ngCanvas .ngNode small,.ngCanvas .ngNode b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ngItem b,.ngNode b{text-transform:capitalize;font-weight:840}
+.ngItem b,.ngNode b{font-weight:840}
+:lang(en) :is(.ngItem,.ngNode) b{text-transform:capitalize}
 .ngItem small,.ngItem time,.ngNode small,.ngIdentity small,.ngEmpty{font-size:.73rem;font-weight:700;color:var(--ng-muted)}
 .ngItem time{margin-left:auto;font-variant-numeric:tabular-nums}
 .ngItem::before,.ngType::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bar-line);flex-shrink:0}
@@ -176,11 +183,13 @@ body.noHud #nodeGraphDrawer{display:none}
   .ngCenter,.ngBranch{max-width:none;gap:10px}
   .ngCenter{grid-row:1}
   .ngFlow .ngPeer:not(:last-child) small::before,.ngFlow .ngPeer::before,.ngFlow .ngPeer::after,.ngFlow .ngCenter::before,.ngFlow .ngCenter::after{display:none}
-  .ngIn .ngType::after{content:'· Incoming'}
-  .ngOut .ngType::after{content:'· Outgoing'}
+  .ngPeer .ngType::after{content:'· ' attr(data-direction)}
   .ngNode{gap:3px}
   .ngActions,.ngEdit{gap:4px}
   .ngHeader .flat{width:27px}
+  .ngHeader{flex-wrap:wrap}
+  .ngTabs{order:1;flex-basis:100%}
+  .ngHeader [data-ng=peek]{margin-inline-start:auto}
   .ngPeek .ngIdentity{display:none}
   .ngPeek .ngActions{justify-content:center}
   #nodeGraphDrawer .seg{padding:5px 7px}
@@ -192,13 +201,15 @@ body.noHud #nodeGraphDrawer{display:none}
 @media(max-height:540px){
   #nodeGraphDrawer{bottom:var(--top);height:calc(100dvh - 2 * var(--top))}
   #nodeGraphDrawer.ngPeek{top:var(--top)}
+  body:not(.creativeActive) #nodeGraphDrawer:not(.ngExpanded) .ngHeader eteru-language{display:inline-flex}
 }
 /* Scene graph. Each row owns its endpoints so long shots never cross wires. */
 .ngShotNav:not([hidden]){display:flex;align-items:center;gap:3px;padding:4px 8px;min-width:0;border-bottom:1px solid var(--veil-border)}
 .ngPeek .ngShotNav:not([hidden]){display:none}
 .ngShotNav .flat{width:28px;height:29px;flex:none}
 .ngShotTitle{min-width:0;padding:5px;gap:9px;justify-content:flex-start;font-size:.81rem}
-.ngShotTitle b,.ngCastCard b,.ngCastCard small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+.ngShotTitle b,.ngCastCard b,.ngCastCard small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:lang(en) :is(.ngShotTitle b,.ngCastCard b,.ngCastCard small){text-transform:capitalize}
 .ngShotTitle time{font-size:.73rem;font-weight:840;flex:none;white-space:nowrap;color:var(--ng-muted);font-variant-numeric:tabular-nums}
 .ngShotTitle time:first-child{color:var(--accent)}
 .ngCuts{display:flex;align-items:stretch;flex:1 0 34%;margin-left:7px;min-width:0;height:29px}
@@ -281,7 +292,9 @@ body.noHud #nodeGraphDrawer{display:none}
 .dbgChips{display:flex;flex-wrap:wrap;gap:4px}
 .dbgChip{padding:2px 7px;border-radius:999px;font-size:.68rem;background:var(--paper);border:1px solid var(--veil-border)}
 .dbgMeta{margin:0;font-size:.7rem;color:var(--tint)}
-.dbgSplit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dbgSplit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dbgCard,.dbgHeadActions{min-width:0;overflow-wrap:anywhere}
+.dbgHeadActions button,.dbgGizmos .seg{height:auto;white-space:normal;overflow-wrap:anywhere}
 .dbgList{max-height:92px;overflow:auto;font-size:.68rem;display:grid;gap:3px;padding:5px;border-radius:6px;background:var(--paper);border:1px solid var(--veil-border)}
 .dbgList>div{display:flex;justify-content:space-between;gap:6px}
 .dbgList code{font-family:ui-monospace,Consolas,monospace;color:var(--accent);font-size:.65rem}

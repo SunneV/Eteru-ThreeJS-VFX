@@ -1,9 +1,12 @@
+import {label,lang,t} from '../i18n/runtime.js'
 import {byId,packKeyOf} from '../catalog/collection.js'
 import {slug} from '../core/slug.js'
 import {toDoc} from '../core/document/adapter.js'
 import {areKindsLoaded,ensureKinds} from '../core/registry.js'
 import {parseState} from './editorSettings.js'
 import {decodeDocHash,encodeDocHash} from './liveProtocol.js'
+
+const levelName=level=>lang==='en'||!level?level:label('editorTerms',level[0].toUpperCase()+level.slice(1))
 
 // Shared legacy settings leave the current playhead alone. Picking a
 // legacy file explicitly starts it at zero, even if a preview was paused.
@@ -20,11 +23,11 @@ export function createDocumentTransfers({isDisposed,begin,toast,openDocument,ent
     const full=typeof location!=='undefined'?location.href.split('#')[0]+hash:hash
     const fallback=()=>{
       if(isDisposed())return
-      if(changed)toast('Updated URL #doc= hash')
-      else window.prompt('Copy document link',full)
+      if(changed)toast(t('delivery.updateUrl'))
+      else window.prompt(t('delivery.copyLink'),full)
     }
     if(typeof navigator!=='undefined'&&navigator.clipboard?.writeText){
-      navigator.clipboard.writeText(full).then(()=>{if(!isDisposed())toast('Copied #doc= Share URL')},fallback)
+      navigator.clipboard.writeText(full).then(()=>{if(!isDisposed())toast(t('delivery.copied'))},fallback)
     }else fallback()
   }
 
@@ -59,7 +62,7 @@ export function createDocumentTransfers({isDisposed,begin,toast,openDocument,ent
       if(project.format==='eteru-vfx/1'){
         closeModal()
         if(project.level==='composition'){await enterCreative(project,undefined,current);return}
-        if(await openDocument(project,{current})&&current())toast('Document loaded: '+(project.name||project.level))
+        if(await openDocument(project,{current})&&current())toast(t('delivery.loaded',{name:project.name||levelName(project.level)}))
         return
       }
       if(project.format!=='eteru-threejs-vfx-v1')throw Error('Unrecognized project file format.')
@@ -69,9 +72,9 @@ export function createDocumentTransfers({isDisposed,begin,toast,openDocument,ent
       if(!current())return
       closeModal()
       restore(next,true)
-      toast('Project loaded')
+      toast(t('delivery.projectLoaded'))
     }catch{
-      if(current())toast('Could not read the JSON project file.')
+      if(current())toast(t('delivery.readFailed'))
     }
   }
   async function loadProject(projects,id,openWorkspaces){
@@ -80,10 +83,10 @@ export function createDocumentTransfers({isDisposed,begin,toast,openDocument,ent
       const row=await projects.read(id)
       if(!current())return
       if(row)return await enterCreative(row.doc,row.id,current)
-      toast('This local project is unavailable.')
+      toast(t('delivery.missing'))
     }catch{
       if(!current())return
-      toast('Could not open this browser project.')
+      toast(t('delivery.openFailed'))
     }
     openWorkspaces()
   }

@@ -1,3 +1,5 @@
+import {label,t} from '../i18n/runtime.js'
+import hudText from '../i18n/en/survivalHud.js'
 import {openSegments} from './dashGround.js'
 import {pulse} from './shockwaves.js'
 import {echoDash} from './volleys/lunar.js'
@@ -68,7 +70,7 @@ function destination(run,preview){
   const enemy=p.transfer?Infinity:enemyContact(run,preview.bx,preview.bz)
   const contact=Math.min(wall,enemy)
   const t=contact>=1?1:Math.max(0,contact-.008/dist)
-  preview.blocked=contact>=1?null:wall<=enemy?'Wall':'Enemy'
+  preview.blocked=contact>=1?null:wall<=enemy?hudText.wall:hudText.enemy
   preview.valid=dist*t>.16
   preview.bx=x+(preview.bx-x)*t
   preview.bz=z+(preview.bz-z)*t
@@ -96,7 +98,7 @@ export function releaseDash(run){
   run.dashPreview=null
   if(run.holdTime<DASH_HOLD)destination(run,dash)
   if(!dash.valid){
-    run.notify?.(dash.blocked+' in the way')
+    run.notify?.(t('survivalHud.inTheWay',{obstacle:label('survivalHud',dash.blocked)}))
     return false
   }
   const p=run.profiles.dash

@@ -1,3 +1,6 @@
+import {escapeHtml as esc,translatedHtml as th} from './dom.js'
+import {t,label as term} from '../i18n/runtime.js'
+import {unit as unitText} from './units.js'
 import {cameraOf,runtimeReady} from '../core/registry.js'
 import {numberFields} from '../core/document/state.js'
 import {inSource,onRoll} from '../engine/retime.js'
@@ -15,15 +18,15 @@ const channels=[
 const maximum=key=>Math.round(numberFields[key][2]*(key==='holdMs'?1:100))
 const input=(key,name)=>'<label class="impactField '+key+'"><span>'+name+(key==='holdMs'?'':'<em></em>')+'</span>'+
   '<input type="number" min="0" max="'+maximum(key)+'" step="1" data-shot="'+key+'" '+
-  'aria-label="'+name+(key==='holdMs'?' in milliseconds':' intensity in percent')+'">'+
+  'aria-label="'+name+(key==='holdMs'?` ${t('timeline.inMilliseconds')}`:` ${t('timeline.intensityInPercent')}`)+'">'+
   '<small>'+(key==='holdMs'?'ms':'%')+'</small></label>'
-export const impactLabels=input('holdMs','Hit stop')+
-  channels.map(c=>input(c.key,c.name)).join('')
-export const impactGraph='<div id="impactGraph"><div class="holdBand"></div>'+
+export const impactLabels=()=>input('holdMs',t('timeline.hitStop'))+
+  channels.map(c=>input(c.key,esc(term('timeline',c.name)))).join('')
+export const impactGraph=()=>'<div id="impactGraph"><div class="holdBand"></div>'+
   channels.map(c=>'<div class="curve '+c.key+'"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'+
     '<path class="baseline" d="M0 '+c.base+'h1000"/><path class="trace"/></svg>'+
-    '<button type="button" class="peak" role="slider" aria-label="'+c.name+' intensity" aria-valuemin="0" aria-valuemax="'+maximum(c.key)+'"></button></div>').join('')+
-  '<button type="button" class="enableShot">Enable cinematic camera</button></div>'
+    '<button type="button" class="peak" role="slider" aria-label="'+th('workspace.intensity',{name:term('timeline',c.name)})+'" aria-valuemin="0" aria-valuemax="'+maximum(c.key)+'"></button></div>').join('')+
+  `<button type="button" class="enableShot">${th('timeline.enableCinematicCamera')}</button></div>`
 
 export function shotCurves(s,track){
   const settings={...s,viewMode:'cinema',shot:'auto',main:true}
@@ -62,9 +65,9 @@ export function bindImpact(root,change,seek){
       handle.style.top=(base-curve.peak*scale)+'%'
       handle.setAttribute('aria-valuenow',String(percent(s,key)))
       handle.setAttribute('aria-valuetext',percent(s,key)+'%')
-      const peak=curve.peak.toFixed(unit?1:2)+(unit==='cm'?' cm':unit)
-      output.textContent='Peak '+peak
-      handle.title=name+' · '+peak+' at '+timecode(total*curve.at)+' · Drag up or down'
+      const peak=curve.peak.toFixed(unit?1:2)+(unit==='cm'?unitText(' cm'):unit)
+      output.textContent=`${t('timeline.peak')} `+peak
+      handle.title=t('workspace.peak',{name:term('timeline',name),value:peak,time:timecode(total*curve.at)})
     })
   }
   function commit(key,value){
@@ -134,8 +137,8 @@ export function bindImpact(root,change,seek){
     band.style.width=track.hold*100+'%'
     const cue=root.querySelector('#impactCue')
     const contact=onRoll(s,cameraCue(s,track.at))
-    cue.textContent='Impact · '+timecode(total*contact)
-    cue.title='Seek to impact · Hold '+Math.round(total*track.hold*1000)+' ms'
+    cue.textContent=`${t('timeline.impact')} `+timecode(total*contact)
+    cue.title=`${t('timeline.seekToImpactHold')} `+Math.round(total*track.hold*1000)+unitText(' ms')
     cue.onclick=()=>seek(total*contact)
     paint(s)
   }

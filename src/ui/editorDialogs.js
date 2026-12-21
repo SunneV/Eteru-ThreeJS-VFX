@@ -1,17 +1,19 @@
+import {lang,t} from '../i18n/runtime.js'
+import {homeLanguages,languageSlot} from './languageMenu.js'
 import {creatorLinks} from './about.js'
-import {escapeHtml as esc} from './dom.js'
+import {escapeHtml as esc,translatedHtml as th} from './dom.js'
 import {ib} from './editorButtons.js'
 import {icon} from './icons.js'
 import {phaseMenu,settingMenu} from './playbackMenu.js'
 import {studioVisits} from './visits.js'
-import {studioLogo} from './workspaceNav.js'
+import {studioLogo,workspaces} from './workspaceNav.js'
 import {workspaceHome} from './workspaces.js'
 import {qualities as qualityLabels} from '../api/state.js'
 
 function homeFooter(){
-  const socials='<nav class="creatorLinks homeProfiles" aria-label="Creator and version">'+creatorLinks(true)+'</nav>'
-  const counter='<div class="studioVisits" hidden>'+icon('eye')+'<span>Studio visits</span><strong></strong></div>'
-  return '<footer class="homeFooter">'+socials+counter+'</footer>'
+  const socials=`<nav class="creatorLinks homeProfiles" aria-label="${th('navigation.creatorAndVersion')}">`+creatorLinks(true)+'</nav>'
+  const counter='<div class="studioVisits" hidden>'+icon('eye')+`<span>${th('navigation.studioVisits')}</span><strong></strong></div>`
+  return '<footer class="homeFooter">'+socials+counter+'</footer>'+homeLanguages()
 }
 
 export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release,read}){
@@ -44,7 +46,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     const badge=type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
     const heading=type==='workspaces'?studioLogo():esc(title)+
       (versionText==null?'':' <small class="version">'+esc(versionText)+'</small>')
-    const content='<header>'+badge+'<h2 id="modalName">'+heading+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+ib('close','close','Close')+'</header>'+html
+    const content='<header>'+badge+'<h2 id="modalName">'+heading+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+(type==='workspaces'?'':languageSlot)+ib('close','close',t('common.close'))+'</header>'+html
     dialog.innerHTML=footer?'<div class="paper workspaceWindow">'+content+'</div>'+footer:content
     dialog.scrollTop=0
     dialog.querySelector('button')?.focus({preventScroll:true})
@@ -73,16 +75,38 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
   }
 
+  // Update the visible landing page in place. Keep images, keyboard focus,
+  // the visit counter and the editor behind the dialog intact.
+  function localizeHome(){
+    for(const [key,title,summary] of workspaces()){
+      const card=dialog.querySelector('[data-act="workspace:'+key+'"]')
+      card.querySelector('strong').textContent=title
+      card.querySelector('small').textContent=summary
+    }
+    const nav=dialog.querySelector('.homeLanguages')
+    nav.setAttribute('aria-label',t('common.changeLanguage'))
+    for(const option of nav.querySelectorAll('button')){
+      option.setAttribute('aria-pressed',String(option.dataset.homeLanguage===lang))
+    }
+    const close=dialog.querySelector('[data-act="close"]')
+    close.title=t('common.close')
+    close.setAttribute('aria-label',close.title)
+    dialog.querySelector('.homeProfiles').setAttribute('aria-label',t('navigation.creatorAndVersion'))
+    dialog.querySelector('.releaseMark').title=t('about.openTheEteruThreeJsVfxRepository')
+    dialog.querySelector('.studioVisits span').textContent=t('navigation.studioVisits')
+    visits.localize()
+  }
+
   async function fullscreen(){
     try{
       if(document.fullscreenElement)await document.exitFullscreen()
       else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
       else throw Error()
-    }catch{toast('Fullscreen mode is unavailable in this view.')}
+    }catch{toast(t('navigation.fullscreenModeIsUnavailableInThisView'))}
   }
 
   return {
-    showModal,closeModal,showPhases,openPop,closePop,modalKey,fullscreen,openWorkspaces,visits,
+    showModal,closeModal,showPhases,openPop,closePop,modalKey,fullscreen,openWorkspaces,localizeHome,visits,
     get modal(){return modal},
     get pop(){return pop}
   }

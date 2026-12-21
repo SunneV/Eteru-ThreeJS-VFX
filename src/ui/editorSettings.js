@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {byId,durationFor} from '../catalog/collection.js'
 import {compatibleTiming} from './phaseTiming.js'
 import {fitClip,validClipSeconds} from '../core/document/state.js'
@@ -13,7 +14,7 @@ export function updateDuration(s){
   fitClip(s)
 }
 export function parseState(data){
-  if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error('Unrecognized effect ID.')
+  if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error(t('navigation.unrecognizedEffectId'))
   const s=defaultState(data.id)
   if(s.surfaceResponse)Object.assign(s,readReactions(data,reactions[s.surfaceResponse].defaults))
   s.looks=normalizeLooks(data.looks,numberFields)

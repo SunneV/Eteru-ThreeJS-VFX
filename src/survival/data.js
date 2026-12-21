@@ -1,3 +1,6 @@
+import skillsText from '../i18n/en/survivalSkills.js'
+import itemsText from '../i18n/en/survivalItems.js'
+import worldText from '../i18n/en/survivalWorld.js'
 // Core catalogs for Eteru Survival: heroes, stages, weapons, passives,
 // chests, pickup categories, enemies and Graveyard wave progression.
 
@@ -7,54 +10,54 @@ export {FORGE} from './forge.js'
 
 export const DASH_HOLD=.13
 export const DASH_LEVELS=[
-  {name:'Dash',distance:3.85,duration:0.215,invulnerable:0.32,transfer:0,accent:'#71ffd5',
-    description:'Rush forward. Enemies and walls stop your dash.'},
-  {name:'Blink',distance:6.25,duration:0.18,invulnerable:0.39,transfer:.45,accent:'#be94ff',
-    description:'Blink through enemies. A wall stops you on the near side.'},
-  {name:'Rift Gate',distance:8.25,duration:0.37,invulnerable:0.58,transfer:.5,gate:true,accent:'#939bff',
-    description:'Teleport through enemies and walls. Aim for open ground on the far side.'}
+  {name:skillsText.dash,distance:3.85,duration:0.215,invulnerable:0.32,transfer:0,accent:'#71ffd5',
+    description:skillsText.dashDescription},
+  {name:skillsText.blink,distance:6.25,duration:0.18,invulnerable:0.39,transfer:.45,accent:'#be94ff',
+    description:skillsText.blinkDescription},
+  {name:skillsText.riftGate,distance:8.25,duration:0.37,invulnerable:0.58,transfer:.5,gate:true,accent:'#939bff',
+    description:skillsText.riftGateDescription}
 ]
 export const ELEMENTS={
-  fire:{id:'fire',name:'Ember Path',accent:'#ff8d49',damage:1.35,description:'Set enemies alight for 3 seconds, even after they leave the trail.'},
-  ice:{id:'ice',name:'Frost Path',accent:'#69e6ff',damage:0.74,description:'Chill on contact. Freeze on a second hit. Heavy foes slow by up to 50%.'},
-  earth:{id:'earth',name:'Stone Path',accent:'#e3c677',damage:0.88,description:'Raise jagged stones and stagger enemies.'}
+  fire:{id:'fire',name:skillsText.trailFire,accent:'#ff8d49',damage:1.35,description:skillsText.trailFireDescription},
+  ice:{id:'ice',name:skillsText.trailIce,accent:'#69e6ff',damage:0.74,description:skillsText.trailIceDescription},
+  earth:{id:'earth',name:skillsText.trailEarth,accent:'#e3c677',damage:0.88,description:skillsText.trailEarthDescription}
 }
 
 export const STAGES=[
   {
     id:'graveyard',
-    name:'Graveyard',
+    name:worldText.stageGraveyard,
     chapter:'I',rift:['#071239','#2699ba','#ffe2a6'],
-    subtitle:'Dusk Soul Meadow',
+    subtitle:worldText.stageGraveyardSubtitle,
     unlocked:true,
     image:'./assets/stills/survival/stage-graveyard.png',
     bossImage:'./assets/stills/survival/boss-count.png',
-    bossName:'Crimson Wing Count',
-    wave1Preview:['Mist Bat','Ash Zombie'],
+    bossName:worldText.enemyBossCount,
+    wave1Preview:[worldText.enemyBat,worldText.enemyZombie],
     coinBonus:1.0,
-    summary:'Break through the mist and defeat the Crimson Wing Count.'
+    summary:worldText.stageGraveyardSummary
   },
   {
     id:'glacier',
-    name:'Glacier Bastion',
+    name:worldText.stageGlacier,
     chapter:'II',rift:['#091c49','#3087eb','#afffff'],
-    subtitle:'Frozen Citadel',
+    subtitle:worldText.stageGlacierSubtitle,
     unlocked:false,
     comingSoon:true,
     image:'./assets/stills/survival/stage-glacier.png',
-    bossName:'Crystal Blizzard Queen',
-    summary:'Frozen stronghold overrun by frostbound sentinels.'
+    bossName:worldText.glacierBoss,
+    summary:worldText.stageGlacierSummary
   },
   {
     id:'eclipse',
-    name:'Eclipse Sanctum',
+    name:worldText.stageEclipse,
     chapter:'III',rift:['#210b38','#922de8','#ffd5ad'],
-    subtitle:'Sanctum of the Eclipse',
+    subtitle:worldText.stageEclipseSubtitle,
     unlocked:false,
     comingSoon:true,
     image:'./assets/stills/survival/stage-eclipse.png',
-    bossName:'Lord of the Eclipse',
-    summary:'Astral altar bombarded by meteors and elite hosts.'
+    bossName:worldText.eclipseBoss,
+    summary:worldText.stageEclipseSummary
   }
 ]
 
@@ -62,9 +65,9 @@ export const MAX_WEAPON_SLOTS=6
 export const MAX_PASSIVE_SLOTS=6
 
 export const GUARD_MODS={
-  repair:{name:'Quick Mend',description:'Rebuild each missing Aegis hit faster.',amount:.16},
-  repulse:{name:'Repulsor',description:'Widen the blast when a shell breaks and push the horde further back.',amount:.47},
-  reprisal:{name:'Reprisal',description:'Increase Aegis counter damage and the power of reflected shots.',amount:.26}
+  repair:{name:skillsText.guardRepair,description:skillsText.guardRepairDescription,amount:.16},
+  repulse:{name:skillsText.guardRepulse,description:skillsText.guardRepulseDescription,amount:.47},
+  reprisal:{name:skillsText.guardReprisal,description:skillsText.guardReprisalDescription,amount:.26}
 }
 
 export const SHIELD_LEVELS=[
@@ -79,39 +82,39 @@ export const SHIELD_LEVELS=[
 ]
 
 export const ULTIMATES={
-  angel:{id:'angel',name:'Angel Strike',accent:'#ffdc8c',radius:8.6,charge:1,
-    description:'Soar on radiant wings. Dive at the nearest enemy and restore your guard.'},
-  meteors:{id:'meteors',name:'Meteor Rain',accent:'#ff8854',radius:9.6,charge:0.87,
-    description:'A storm of fire clears the widest circle and scorches the earth.'},
-  gravity:{id:'gravity',name:'Gravity Hammer',accent:'#c19aff',radius:8.95,charge:.91,
-    description:'Draw in unguarded foes. Slam a dark sphere into the earth and blast them outwards.'},
-  pillar:{id:'pillar',name:'Dawn Pillar',accent:'#8cefff',radius:7.6,charge:1.24,
-    description:'Light tears through the ground. Charges faster and restores a dash.'}
+  angel:{id:'angel',name:skillsText.angel,accent:'#ffdc8c',radius:8.6,charge:1,
+    description:skillsText.angelDescription},
+  meteors:{id:'meteors',name:skillsText.meteors,accent:'#ff8854',radius:9.6,charge:0.87,
+    description:skillsText.meteorsDescription},
+  gravity:{id:'gravity',name:skillsText.gravity,accent:'#c19aff',radius:8.95,charge:.91,
+    description:skillsText.gravityDescription},
+  pillar:{id:'pillar',name:skillsText.pillar,accent:'#8cefff',radius:7.6,charge:1.24,
+    description:skillsText.pillarDescription}
 }
 export const MAX_ULTIMATE_LEVEL=5
 
 export const EVOLUTIONS={
-  slash:{name:'Eclipse Cleaver',partner:'iron_band',level:5,description:'One extra cut, a wider arc and a final shockwave.'},
-  shield_parry:{name:'Mirror Citadel',partner:'warden_plate',level:3,description:'Every block sends a damaging ring through the horde.'},
-  orb:{name:'Solar Flare',partner:'crimson_candelabra',level:3,description:'Each fireball ignites its blast zone and detonates twice.'},
-  bolt:{name:'Starfall',partner:'soul_magnet',level:3,description:'A larger fan of arrows pierces two extra targets.'},
-  needles:{name:'North Star',partner:'scholar_crown',level:3,description:'Lock on to five targets and send an extra shard at each.'},
-  orbit:{name:'Twin Moons',partner:'silver_wings',level:3,description:'An inner ring of violet shuriken spins against the outer ring.'},
-  aura:{name:'Midnight Harvest',partner:'vital_heart',level:3,description:'Reap twice and steal life from the fourth hit.'},
-  lightning:{name:'Chain Storm',partner:'quick_tome',level:3,description:'Each bolt jumps to nearby enemies.'},
-  beam:{name:'Tidal Helix',partner:'silver_wings',level:4,description:'Intertwined beams draw enemies into the current.'},
-  wave:{name:'Moon Fracture',partner:'iron_band',level:4,description:'Every crescent crosses its twin and shatters on impact.'},
-  furrows:{name:'Glacial Fault',partner:'silver_wings',level:4,description:'Each fork sends one last crescent to a fresh target.'},
-  amber:{name:'Amber Bloom',partner:'gilded_mask',level:4,description:'The slowing pools burst into a second wave of amber shards.'},
-  moon_crown:{name:'Regal Eclipse',partner:'scholar_crown',level:4,description:'Pull enemies into a crown. Every third hit on the same foe adds a lunar blast.'},
-  moonstep:{name:'Midnight Hunt',partner:'quick_tome',level:4,description:'One extra echo. Repeat hits deal double damage and stun longer.'},
-  meteor:{name:'Rupture',partner:'lucky_clover',level:3,description:'Each crater erupts a second time with a wider blast.'}
+  slash:{name:skillsText.evolvedSlash,partner:'iron_band',level:5,description:skillsText.evolvedSlashDescription},
+  shield_parry:{name:skillsText.evolvedShieldParry,partner:'warden_plate',level:3,description:skillsText.evolvedShieldParryDescription},
+  orb:{name:skillsText.evolvedOrb,partner:'crimson_candelabra',level:3,description:skillsText.evolvedOrbDescription},
+  bolt:{name:skillsText.evolvedBolt,partner:'soul_magnet',level:3,description:skillsText.evolvedBoltDescription},
+  needles:{name:skillsText.evolvedNeedles,partner:'scholar_crown',level:3,description:skillsText.evolvedNeedlesDescription},
+  orbit:{name:skillsText.evolvedOrbit,partner:'silver_wings',level:3,description:skillsText.evolvedOrbitDescription},
+  aura:{name:skillsText.evolvedAura,partner:'vital_heart',level:3,description:skillsText.evolvedAuraDescription},
+  lightning:{name:skillsText.evolvedLightning,partner:'quick_tome',level:3,description:skillsText.evolvedLightningDescription},
+  beam:{name:skillsText.evolvedBeam,partner:'silver_wings',level:4,description:skillsText.evolvedBeamDescription},
+  wave:{name:skillsText.evolvedWave,partner:'iron_band',level:4,description:skillsText.evolvedWaveDescription},
+  furrows:{name:skillsText.evolvedFurrows,partner:'silver_wings',level:4,description:skillsText.evolvedFurrowsDescription},
+  amber:{name:skillsText.evolvedAmber,partner:'gilded_mask',level:4,description:skillsText.evolvedAmberDescription},
+  moon_crown:{name:skillsText.evolvedMoonCrown,partner:'scholar_crown',level:4,description:skillsText.evolvedMoonCrownDescription},
+  moonstep:{name:skillsText.evolvedMoonstep,partner:'quick_tome',level:4,description:skillsText.evolvedMoonstepDescription},
+  meteor:{name:skillsText.evolvedMeteor,partner:'lucky_clover',level:3,description:skillsText.evolvedMeteorDescription}
 }
 
 export const WEAPONS={
   slash:{
     id:'slash',
-    name:'Eteru Slash',
+    name:skillsText.slash,
     icon:'⚔',
     accent:'#ff5c52',
     slotType:'weapon',
@@ -124,31 +127,31 @@ export const WEAPONS={
     maxAngleDeg:360,
     baseArc:Math.PI/3,
     baseStrikes:1,
-    description:'Cut a crescent through the enemies in front of you.'
+    description:skillsText.slashDescription
   },
   shield_parry:{
     id:'shield_parry',
-    name:'Aegis Hex Shield',
+    name:skillsText.shieldParry,
     icon:'🛡',
     accent:'#5ce4ff',
     slotType:'weapon',
     maxLevel:SHIELD_LEVELS.length,
     baseDamage:4,
-    description:'Reflect shots and regrow charges. A second shell forms at level 5.'
+    description:skillsText.shieldParryDescription
   },
   orb:{
-    id:'orb', name:'Fire Orb', accent:'#ff893a', slotType:'weapon',
+    id:'orb', name:skillsText.orb, accent:'#ff893a', slotType:'weapon',
     maxLevel:8, baseDamage:5, baseCooldown:2.15, baseRange:13,
-    description:'Launch a fireball that explodes on the first enemy or barrier.'
+    description:skillsText.orbDescription
   },
   needles:{
-    id:'needles',name:'Shard Halo',accent:'#7ee6ff',slotType:'weapon',
+    id:'needles',name:skillsText.needles,accent:'#7ee6ff',slotType:'weapon',
     maxLevel:6,baseDamage:2.5,baseCooldown:2.08,baseRange:12,
-    description:'Raise crystal needles overhead and scatter them. Upgrade to lock on to nearby targets.'
+    description:skillsText.needlesDescription
   },
   orbit:{
     id:'orbit',
-    name:'Aether Shuriken',
+    name:skillsText.orbit,
     icon:'✦',
     accent:'#6ee7ff',
     slotType:'weapon',
@@ -156,11 +159,11 @@ export const WEAPONS={
     baseDamage:2,
     baseCooldown:0.15,
     baseRange:2.75,
-    description:'Spinning stars slice nearby enemies and draw spirals through the mist.'
+    description:skillsText.orbitDescription
   },
   aura:{
     id:'aura',
-    name:'Soul Scythe',
+    name:skillsText.aura,
     icon:'aura',
     accent:'#d398ff',
     slotType:'weapon',
@@ -168,11 +171,11 @@ export const WEAPONS={
     baseDamage:2.24,
     baseCooldown:1.57,
     baseRange:3.26,
-    description:'Swing a full circle, knocking enemies aside. Walls stop the blade.'
+    description:skillsText.auraDescription
   },
   bolt:{
     id:'bolt',
-    name:'Magic Arrow',
+    name:skillsText.bolt,
     icon:'bolt',
     accent:'#5ce4ff',
     slotType:'weapon',
@@ -180,11 +183,11 @@ export const WEAPONS={
     baseDamage:1.5,
     baseCooldown:1.45,
     baseRange:17.0,
-    description:'Guide arrows in an arc toward the nearest enemy. Pierce to seek another target.'
+    description:skillsText.boltDescription
   },
   lightning:{
     id:'lightning',
-    name:'Storm Spire',
+    name:skillsText.lightning,
     icon:'⚡',
     accent:'#9be8ff',
     slotType:'weapon',
@@ -192,41 +195,41 @@ export const WEAPONS={
     baseDamage:7,
     baseCooldown:3.4,
     baseRange:13.0,
-    description:'Strike nearby targets with lightning. Each bolt arcs to a neighbour.'
+    description:skillsText.lightningDescription
   },
   beam:{
-    id:'beam',name:'Tidal Ray',accent:'#75efda',slotType:'weapon',
+    id:'beam',name:skillsText.beam,accent:'#75efda',slotType:'weapon',
     maxLevel:6,baseDamage:2,baseCooldown:3.18,baseRange:11,
-    description:'Channel a piercing ray. At level 3 each hit sends a pulse along the beam.'
+    description:skillsText.beamDescription
   },
   wave:{
-    id:'wave',name:'Moon Edge',accent:'#e598ff',slotType:'weapon',
+    id:'wave',name:skillsText.wave,accent:'#e598ff',slotType:'weapon',
     maxLevel:6,baseDamage:4,baseCooldown:2.6,baseRange:10.4,
-    description:'Fire a travelling crescent that cuts every enemy in its path.'
+    description:skillsText.waveDescription
   },
   furrows:{
-    id:'furrows',name:'Crescent Furrows',accent:'#55e8ff',slotType:'weapon',
+    id:'furrows',name:skillsText.furrows,accent:'#55e8ff',slotType:'weapon',
     maxLevel:6,baseDamage:4.7,baseCooldown:2.86,baseRange:10.4,
-    description:'Carve a trench. On impact, two more blades hunt different nearby foes.'
+    description:skillsText.furrowsDescription
   },
   amber:{
-    id:'amber',name:'Amber Rain',accent:'#ffbd4e',slotType:'weapon',
+    id:'amber',name:skillsText.amber,accent:'#ffbd4e',slotType:'weapon',
     maxLevel:6,baseDamage:2.45,baseCooldown:3.85,baseRange:11.5,
-    description:'Rain golden shards across the horde. Sticky pools slow pursuers.'
+    description:skillsText.amberDescription
   },
   moon_crown:{
-    id:'moon_crown',name:'Moon Crown',accent:'#cb83ff',slotType:'weapon',
+    id:'moon_crown',name:skillsText.moonCrown,accent:'#cb83ff',slotType:'weapon',
     maxLevel:6,baseDamage:1.65,baseCooldown:3.08,baseRange:12.5,
-    description:'Crown a foe and pull others in. Each jewel hits harder. The last crushes the crowd.'
+    description:skillsText.moonCrownDescription
   },
   moonstep:{
-    id:'moonstep',name:'Moonstep',accent:'#80beff',slotType:'weapon',
+    id:'moonstep',name:skillsText.moonstep,accent:'#80beff',slotType:'weapon',
     maxLevel:6,baseDamage:2.78,baseCooldown:2.88,baseRange:12,
-    description:'A phantom follows your shot. Dash before it fires to loose a bonus arrow.'
+    description:skillsText.moonstepDescription
   },
   meteor:{
     id:'meteor',
-    name:'Cinder Meteor',
+    name:skillsText.meteor,
     icon:'☄',
     accent:'#ff8c3a',
     slotType:'weapon',
@@ -234,23 +237,23 @@ export const WEAPONS={
     baseDamage:12,
     baseCooldown:5.0,
     baseRange:14.0,
-    description:'Call down a blazing meteor after a short warning.'
+    description:skillsText.meteorDescription
   }
 }
 
 export const UPGRADE_TIERS={
-  common:{id:'common',rank:0,label:'Common',mult:1.0,color:'#9db2c8',glow:'rgba(157,178,200,0.22)'},
-  uncommon:{id:'uncommon',rank:1,label:'Uncommon',mult:1.35,color:'#52e69c',glow:'rgba(82,230,156,0.25)'},
-  rare:{id:'rare',rank:2,label:'Rare',mult:1.75,color:'#52c8ff',glow:'rgba(82,200,255,0.28)'},
-  epic:{id:'epic',rank:3,label:'Epic',mult:2.25,color:'#c87eff',glow:'rgba(200,126,255,0.32)'},
-  legendary:{id:'legendary',rank:4,label:'Legendary',mult:3.0,color:'#ffd452',glow:'rgba(255,212,82,0.38)'}
+  common:{id:'common',rank:0,label:itemsText.rarityCommonLabel,mult:1.0,color:'#9db2c8',glow:'rgba(157,178,200,0.22)'},
+  uncommon:{id:'uncommon',rank:1,label:itemsText.rarityUncommonLabel,mult:1.35,color:'#52e69c',glow:'rgba(82,230,156,0.25)'},
+  rare:{id:'rare',rank:2,label:itemsText.rarityRareLabel,mult:1.75,color:'#52c8ff',glow:'rgba(82,200,255,0.28)'},
+  epic:{id:'epic',rank:3,label:itemsText.rarityEpicLabel,mult:2.25,color:'#c87eff',glow:'rgba(200,126,255,0.32)'},
+  legendary:{id:'legendary',rank:4,label:itemsText.rarityLegendaryLabel,mult:3.0,color:'#ffd452',glow:'rgba(255,212,82,0.38)'}
 }
 
 export const SLASH_UPGRADES={
   slash_angle:{
     id:'slash_angle',
     category:'param',
-    name:'Eteru Slash · Wide Arc',
+    name:skillsText.slash+' · '+itemsText.modifierSlashAngle,
     icon:'🌙',
     accent:'#ff9852',
     baseVal:24,
@@ -258,12 +261,12 @@ export const SLASH_UPGRADES={
     statKey:'angleDeg',
     maxCap:300,
     weight:28,
-    summary:'Widens the crescent arc angle in front of you.'
+    summary:itemsText.modifierSlashAngleSummary
   },
   slash_range:{
     id:'slash_range',
     category:'param',
-    name:'Eteru Slash · Crescent Reach',
+    name:skillsText.slash+' · '+itemsText.modifierSlashRange,
     icon:'➶',
     accent:'#ff7552',
     baseVal:0.80,
@@ -271,222 +274,222 @@ export const SLASH_UPGRADES={
     statKey:'rangeBonus',
     maxCap:5.4,
     weight:28,
-    summary:'Extends slash distance farther through the mist.'
+    summary:itemsText.modifierSlashRangeSummary
   },
   slash_size:{
     id:'slash_size',
     category:'param',
-    name:'Eteru Slash · Heavy Crescent',
+    name:skillsText.slash+' · '+itemsText.modifierSlashSize,
     icon:'⚔',
     accent:'#ff5c52',
     baseVal:0.16,
     dmgVal:0.18,
     statKey:'sizeMult',
     weight:26,
-    summary:'Thickens the crescent blade and increases slash damage.'
+    summary:itemsText.modifierSlashSizeSummary
   },
   slash_speed:{
     id:'slash_speed',
     category:'param',
-    name:'Eteru Slash · Swift Tempo',
+    name:skillsText.slash+' · '+itemsText.modifierSlashSpeed,
     icon:'⚡',
     accent:'#6ee7ff',
     baseVal:0.14,
     statKey:'speedMult',
     weight:26,
-    summary:'Boosts Eteru Slash attack speed and swing tempo.'
+    summary:itemsText.modifierSlashSpeedSummary
   },
   slash_count:{
     id:'slash_count',
     category:'param',
-    name:'Eteru Slash · Flurry Strikes',
+    name:skillsText.slash+' · '+itemsText.modifierSlashCount,
     icon:'✦',
     accent:'#ffe06b',
     baseVal:1,
     statKey:'extraStrikes',
     maxCap:5,
     weight:20,
-    summary:'Adds sequential crescent strikes per auto-attack cycle.'
+    summary:itemsText.modifierSlashCountSummary
   },
   aether_wave:{
     id:'aether_wave',
     category:'trait',
-    name:'Property · Aether Wave',
+    name:'Property · '+itemsText.modifierAetherWave,
     icon:'🌊',
     accent:'#62e4ff',
     maxRank:3,
     basePower:0.65,
     weight:18,
-    summary:'Sends a travelling crescent energy wave forward beyond melee reach.'
+    summary:itemsText.modifierAetherWaveSummary
   },
   cinder_burn:{
     id:'cinder_burn',
     category:'trait',
-    name:'Property · Cinder Burn',
+    name:'Property · '+itemsText.modifierCinderBurn,
     icon:'🔥',
     accent:'#ff7b3a',
     maxRank:3,
     basePower:1.0,
     weight:18,
-    summary:'Ignites slashed foes with burning embers over 3 seconds.'
+    summary:itemsText.modifierCinderBurnSummary
   },
   frost_edge:{
     id:'frost_edge',
     category:'trait',
-    name:'Property · Frost Edge',
+    name:'Property · '+itemsText.modifierFrostEdge,
     icon:'❄',
     accent:'#7ce8ff',
     maxRank:3,
     basePower:0.35,
     weight:18,
-    summary:'Chill foes. Two quick frost hits freeze ordinary enemies.'
+    summary:itemsText.modifierFrostEdgeSummary
   },
   storm_arc:{
     id:'storm_arc',
     category:'trait',
-    name:'Property · Storm Arc',
+    name:'Property · '+itemsText.modifierStormArc,
     icon:'⚡',
     accent:'#b4c8ff',
     maxRank:3,
     basePower:1.0,
     weight:16,
-    summary:'Chains forked lightning from slashed foes to nearby enemies.'
+    summary:itemsText.modifierStormArcSummary
   },
   vortex_draw:{
     id:'vortex_draw',
     category:'trait',
-    name:'Property · Mist Vortex',
+    name:'Property · '+itemsText.modifierVortexDraw,
     icon:'🌀',
     accent:'#c888ff',
     maxRank:3,
     basePower:1.0,
     weight:16,
-    summary:'Swirls enemies inward and carves a vortex cyclone in the mist.'
+    summary:itemsText.modifierVortexDrawSummary
   },
   soul_siphon:{
     id:'soul_siphon',
     category:'trait',
-    name:'Property · Soul Edge',
+    name:'Property · '+itemsText.modifierSoulSiphon,
     icon:'🩸',
     accent:'#ff5878',
     maxRank:3,
     basePower:0.08,
     weight:15,
-    summary:'Boosts slash crit chance and restores HP on every few slash kills.'
+    summary:itemsText.modifierSoulSiphonSummary
   }
 }
 
 export const PASSIVES={
   iron_band:{
     id:'iron_band',
-    name:'Might Band',
+    name:itemsText.ironBand,
     icon:'💪',
     accent:'#ff7562',
     maxLevel:5,
     rarity:'common',
-    summary:'+15% Damage / lv',
+    summary:itemsText.ironBandSummary,
     perLevel:{might:0.15}
   },
   quick_tome:{
     id:'quick_tome',
-    name:'Haste Tome',
+    name:itemsText.quickTome,
     icon:'⏱',
     accent:'#6ee7ff',
     maxLevel:5,
     rarity:'common',
-    summary:'+14% Attack Speed / lv',
+    summary:itemsText.quickTomeSummary,
     perLevel:{attackSpeed:0.14}
   },
   silver_wings:{
     id:'silver_wings',
-    name:'Silver Wings',
+    name:itemsText.silverWings,
     icon:'🪽',
     accent:'#8df5c3',
     maxLevel:5,
     rarity:'common',
-    summary:'+12% Move Speed / lv, +1 Dash charge at Lv 2 & 4',
+    summary:itemsText.silverWingsSummary,
     perLevel:{moveSpeedPct:0.12,dashCooldown:-0.22},
     milestones:{2:{dashCharges:1},4:{dashCharges:1}}
   },
   lucky_clover:{
     id:'lucky_clover',
-    name:'Fate Clover',
+    name:itemsText.luckyClover,
     icon:'🍀',
     accent:'#92f78b',
     maxLevel:5,
     rarity:'uncommon',
-    summary:'+15% Luck / lv (better chests, drops & rarity)',
+    summary:itemsText.luckyCloverSummary,
     perLevel:{luck:0.15,critChance:0.025}
   },
   vital_heart:{
     id:'vital_heart',
-    name:'Vital Heart',
+    name:itemsText.vitalHeart,
     icon:'❤',
     accent:'#ff5c7c',
     maxLevel:5,
     rarity:'common',
-    summary:'+2 Max HP & +0.08 HP/s regen / lv',
+    summary:itemsText.vitalHeartSummary,
     perLevel:{maxHp:2,hpRegen:0.08}
   },
   warden_plate:{
     id:'warden_plate',
-    name:'Warden Plate',
+    name:itemsText.wardenPlate,
     icon:'⛨',
     accent:'#b7c4dc',
     maxLevel:5,
     rarity:'common',
-    summary:'+1 Armor & +15% Knockback / lv',
+    summary:itemsText.wardenPlateSummary,
     perLevel:{armor:1,knockback:0.15}
   },
   soul_magnet:{
     id:'soul_magnet',
-    name:'Soul Magnet',
+    name:itemsText.soulMagnet,
     icon:'🧲',
     accent:'#79b9ff',
     maxLevel:5,
     rarity:'common',
-    summary:'+1.6 m Pickup Range / lv',
+    summary:itemsText.soulMagnetSummary,
     perLevel:{magnet:1.6}
   },
   scholar_crown:{
     id:'scholar_crown',
-    name:'Scholar Crown',
+    name:itemsText.scholarCrown,
     icon:'✧',
     accent:'#b89bff',
     maxLevel:5,
     rarity:'uncommon',
-    summary:'+15% XP Growth / lv',
+    summary:itemsText.scholarCrownSummary,
     perLevel:{growth:0.15}
   },
   gilded_mask:{
     id:'gilded_mask',
-    name:'Gilded Mask',
+    name:itemsText.gildedMask,
     icon:'🪙',
     accent:'#ffd15c',
     maxLevel:5,
     rarity:'uncommon',
-    summary:'+25% Coin Greed / lv',
+    summary:itemsText.gildedMaskSummary,
     perLevel:{greed:0.25}
   },
   crimson_candelabra:{
     id:'crimson_candelabra',
-    name:'Crimson Lens',
+    name:itemsText.crimsonCandelabra,
     icon:'◉',
     accent:'#ff9b66',
     maxLevel:5,
     rarity:'uncommon',
-    summary:'+12% Area, +6% Crit & +0.20× Crit Mult / lv',
+    summary:itemsText.crimsonCandelabraSummary,
     perLevel:{area:0.12,critChance:0.06,critMult:0.20}
   },
   echo_duplicator:{
     scope:'global',
     id:'echo_duplicator',
-    name:'Echo Ring',
+    name:itemsText.echoDuplicator,
     icon:'♊',
     accent:'#ffe885',
     maxLevel:2,
     rarity:'legendary',
-    summary:'+1 projectile, strike or blade on compatible attacks and +1 arrow pierce, including future skills.',
+    summary:itemsText.echoDuplicatorSummary,
     perLevel:{amount:1,pierce:1}
   }
 }
@@ -494,30 +497,30 @@ export const PASSIVES={
 export const CHEST_TYPES={
   barrier:{
     id:'barrier',
-    name:'Barrier Chest',
+    name:itemsText.chestBarrier,
     accent:'#52dcff',
     barrierHpBase:9,
-    description:'Destroy the energy barrier with attacks first, then walk in for a random boost.'
+    description:itemsText.chestBarrierDescription
   },
   gold:{
     id:'gold',
-    name:'Gold Chest',
+    name:itemsText.chestGold,
     accent:'#f4c44e',
     costs:[15,25,40,60],
-    description:'No barrier — pay coins to roll a Rare+ skill upgrade.'
+    description:itemsText.chestGoldDescription
   },
   elite:{
     id:'elite',
-    name:'Elite Trophy Chest',
+    name:itemsText.chestElite,
     accent:'#ff6b57',
-    description:'Dropped by large elites and bosses. Rolls 1/3/5 jackpot rewards!'
+    description:itemsText.chestEliteDescription
   }
 }
 
 export const PICKUP_CATEGORIES={
   coin:{
     id:'coin',
-    label:'Coins (Persistent)',
+    label:itemsText.dropCoinLabel,
     items:{
       coin_bronze:{id:'coin_bronze',category:'coin',value:1,color:'#f2bc49',radius:0.24},
       coin_silver:{id:'coin_silver',category:'coin',value:2,color:'#d8e4ff',radius:0.29},
@@ -526,7 +529,7 @@ export const PICKUP_CATEGORIES={
   },
   run:{
     id:'run',
-    label:'Current Run Drops',
+    label:itemsText.dropRunLabel,
     items:{
       xp_small:{id:'xp_small',category:'run',xp:6,color:'#47d8ff',radius:0.22},
       xp_med:{id:'xp_med',category:'run',xp:18,color:'#9c78ff',radius:0.27},
@@ -541,7 +544,7 @@ export const PICKUP_CATEGORIES={
 export const ENEMIES={
   bat:{
     archetype:'bat',
-    name:'Mist Bat',
+    name:worldText.enemyBat,
     tier:1,
     bodyType:'bat',
     hp:2,
@@ -557,7 +560,7 @@ export const ENEMIES={
   },
   zombie:{
     archetype:'zombie',
-    name:'Ash Zombie',
+    name:worldText.enemyZombie,
     tier:1,
     bodyType:'pawn',
     hp:5,
@@ -573,7 +576,7 @@ export const ENEMIES={
   },
   slime:{
     archetype:'slime',
-    name:'Aether Slime',
+    name:worldText.enemySlime,
     tier:2,
     bodyType:'slime',
     hp:8,
@@ -590,7 +593,7 @@ export const ENEMIES={
   },
   mini_slime:{
     archetype:'mini_slime',
-    name:'Mini Slime',
+    name:worldText.enemyMiniSlime,
     tier:1,
     bodyType:'slime',
     hp:3,
@@ -606,7 +609,7 @@ export const ENEMIES={
   },
   skeleton:{
     archetype:'skeleton',
-    name:'Skeleton Sentinel',
+    name:worldText.enemySkeleton,
     tier:2,
     bodyType:'pawn',
     hp:10,
@@ -622,7 +625,7 @@ export const ENEMIES={
   },
   cultist:{
     archetype:'cultist',
-    name:'Mist Cultist',
+    name:worldText.enemyCultist,
     tier:3,
     bodyType:'pawn',
     hp:8,
@@ -640,7 +643,7 @@ export const ENEMIES={
   },
   elite_skeleton:{
     archetype:'elite_skeleton',
-    name:'Grave Warden',
+    name:worldText.enemyEliteSkeleton,
     tier:4,
     bodyType:'pawn',
     hp:42,
@@ -658,7 +661,7 @@ export const ENEMIES={
   },
   elite_gargoyle:{
     archetype:'elite_gargoyle',
-    name:'Basalt Gargoyle',
+    name:worldText.enemyEliteGargoyle,
     tier:4,
     bodyType:'pawn',
     hp:65,
@@ -675,16 +678,16 @@ export const ENEMIES={
     eyeColor:'#ff9838'
   },
   elite_oracle:{
-    archetype:'elite_oracle',name:'Veil Oracle',tier:4,bodyType:'pawn',hp:95,speed:1.55,
+    archetype:'elite_oracle',name:worldText.enemyEliteOracle,tier:4,bodyType:'pawn',hp:95,speed:1.55,
     damage:3,radius:0.86,scale:1.5,isElite:true,dropsChest:'elite',xp:'xp_large',
     coinChance:1,coinValue:'coin_gold',bodyColor:'#49327a',eyeColor:'#f592ff'
   },
   boss_count:{
     archetype:'boss_count',
-    name:'Crimson Wing Count',
+    name:worldText.enemyBossCount,
     tier:5,
     bodyType:'boss',
-    hp:2330,
+    hp:10000,
     speed:1.75,
     damage:4,
     radius:1.25,
@@ -702,32 +705,32 @@ export const ENEMIES={
 
 // The last eight seconds of each movement are a breather to collect spoils.
 export const WAVES=[
-  {index:1,start:0,end:38,label:'Mist Awakening',spawnInterval:2.55,minAlive:2,maxAlive:7,batch:1,
+  {index:1,start:0,end:38,label:worldText.wave1Label,spawnInterval:2.55,minAlive:2,maxAlive:7,batch:1,
     pool:['bat','zombie']},
-  {index:2,start:38,end:88,label:'Buried Kings',spawnInterval:1.92,minAlive:3,maxAlive:13,batch:2,
+  {index:2,start:38,end:88,label:worldText.wave2Label,spawnInterval:1.92,minAlive:3,maxAlive:13,batch:2,
     pool:['bat','zombie','slime'],eliteAt:62,eliteType:'elite_skeleton'},
-  {index:3,start:88,end:143,label:'Ember March',spawnInterval:1.46,minAlive:6,maxAlive:20,batch:2,
+  {index:3,start:88,end:143,label:worldText.wave3Label,spawnInterval:1.46,minAlive:6,maxAlive:20,batch:2,
     pool:['zombie','bat','skeleton','cultist','slime'],eliteAt:118,eliteType:'elite_gargoyle'},
-  {index:4,start:143,end:200,label:'The Hollow Choir',spawnInterval:1.09,minAlive:9,maxAlive:30,batch:3,
+  {index:4,start:143,end:200,label:worldText.wave4Label,spawnInterval:1.09,minAlive:9,maxAlive:30,batch:3,
     pool:['bat','cultist','slime','skeleton','zombie'],eliteAt:172,eliteType:'elite_oracle'},
-  {index:5,start:200,end:260,label:'Blood Moon',spawnInterval:0.92,minAlive:14,maxAlive:41,batch:3,
+  {index:5,start:200,end:260,label:worldText.wave5Label,spawnInterval:0.92,minAlive:14,maxAlive:41,batch:3,
     pool:['skeleton','cultist','bat','slime','zombie'],eliteAt:232,eliteType:'elite_skeleton'},
-  {index:6,start:260,end:315,label:'Last Vigil',spawnInterval:0.84,minAlive:17,maxAlive:52,batch:4,
+  {index:6,start:260,end:315,label:worldText.wave6Label,spawnInterval:0.84,minAlive:17,maxAlive:52,batch:4,
     pool:['skeleton','slime','cultist','bat'],eliteAt:288,eliteType:'elite_gargoyle'},
-  {index:7,start:315,end:Infinity,label:'Crimson Wing Count',spawnInterval:1.65,minAlive:6,maxAlive:18,batch:2,
+  {index:7,start:315,end:Infinity,label:worldText.enemyBossCount,spawnInterval:1.65,minAlive:6,maxAlive:18,batch:2,
     pool:['bat','zombie','skeleton'],bossAt:315,bossType:'boss_count'}
 ]
 
 export const BARRIER_BOOST_POOL=[
-  {id:'might_up',label:'+18% Might (Damage)',icon:'💪',accent:'#ff7562',bonus:{might:0.18}},
-  {id:'haste_up',label:'+16% Attack Speed',icon:'⏱',accent:'#6ee7ff',bonus:{attackSpeed:0.16}},
-  {id:'speed_up',label:'+14% Move Speed',icon:'🪽',accent:'#8df5c3',bonus:{moveSpeedPct:0.14}},
-  {id:'luck_up',label:'+20% Luck',icon:'🍀',accent:'#92f78b',bonus:{luck:0.20}},
-  {id:'crit_up',label:'+10% Crit Chance',icon:'◉',accent:'#ff9b66',bonus:{critChance:0.10}},
-  {id:'dash_dot',label:'+1 Dash Charge',icon:'●',accent:'#8be8ff',bonus:{dashCharges:1}},
-  {id:'magnet_up',label:'+2.0 m Magnet & +15% Greed',icon:'🧲',accent:'#ffd15c',bonus:{magnet:2.0,greed:0.15}},
-  {id:'heal_max',label:'+3 Max HP + Full Heal',icon:'❤',accent:'#52f09c',bonus:{maxHp:3},fullHeal:true},
-  {id:'unlock_shield',label:'Aegis Hex Shield · Automatic',icon:'🛡',accent:'#f3c65d',grantWeapon:'shield_parry'}
+  {id:'might_up',label:itemsText.boostMightUpLabel,icon:'💪',accent:'#ff7562',bonus:{might:0.18}},
+  {id:'haste_up',label:itemsText.boostHasteUpLabel,icon:'⏱',accent:'#6ee7ff',bonus:{attackSpeed:0.16}},
+  {id:'speed_up',label:itemsText.boostSpeedUpLabel,icon:'🪽',accent:'#8df5c3',bonus:{moveSpeedPct:0.14}},
+  {id:'luck_up',label:itemsText.boostLuckUpLabel,icon:'🍀',accent:'#92f78b',bonus:{luck:0.20}},
+  {id:'crit_up',label:itemsText.boostCritUpLabel,icon:'◉',accent:'#ff9b66',bonus:{critChance:0.10}},
+  {id:'dash_dot',label:itemsText.boostDashDotLabel,icon:'●',accent:'#8be8ff',bonus:{dashCharges:1}},
+  {id:'magnet_up',label:itemsText.boostMagnetUpLabel,icon:'🧲',accent:'#ffd15c',bonus:{magnet:2.0,greed:0.15}},
+  {id:'heal_max',label:itemsText.boostHealMaxLabel,icon:'❤',accent:'#52f09c',bonus:{maxHp:3},fullHeal:true},
+  {id:'unlock_shield',label:itemsText.boostUnlockShieldLabel,icon:'🛡',accent:'#f3c65d',grantWeapon:'shield_parry'}
 ]
 
 export function getHero(id){

@@ -167,24 +167,53 @@ body.practicing canvas#view{cursor:crosshair}
 .sceneFxTabs{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:thin;padding-block:2px}
 .sceneFxTabs button{flex:none}
 .sceneFxBar .seg{flex:0 0 auto;padding-inline:15px}
-.sceneFxBar input{flex:1;min-width:145px}
+.sceneFxBar input{flex:1;min-width:145px;padding-inline:12px;text-overflow:ellipsis}
 .sceneFxCount,.sceneFxLabel small{font-size:.77rem;opacity:.8}
-.sceneFxResults{min-height:0;overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:5px}
-.sceneFxResults article{display:grid;grid-template-columns:9px minmax(0,1fr) 80px 166px;align-items:center;gap:10px;padding:8px 11px;background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px}
+#dialog .sceneFxResults{flex:1 1 74px;min-height:74px;overflow-y:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:5px}
+.sceneFxResults article{display:grid;grid-template-columns:9px minmax(0,1fr) minmax(74px,auto) minmax(96px,auto) minmax(82px,auto);align-items:center;gap:8px;padding:8px 11px;background:color-mix(in srgb,currentColor 4%,transparent);border-radius:8px}
 .sceneFxResults article:hover,.sceneFxResults article:focus-within{background:color-mix(in srgb,var(--accent) 11%,transparent)}
 .sceneFxLabel{display:grid;gap:3px;overflow-wrap:anywhere}
 .sceneFxTone{display:flex;flex-direction:column;border-radius:4px;overflow:hidden;height:32px}
 .sceneFxTone i{flex:1}
 .sceneFxTabs button[aria-pressed=true]{color:#211c15;background:var(--accent)}
-.sceneFxResults button{justify-content:center;min-height:32px}
+.sceneFxResults button{justify-content:center;min-height:32px;min-width:0;gap:5px;max-width:12em;padding-inline:8px;white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.25}
+.sceneFxResults button:last-child{font-variant-numeric:tabular-nums}
+.sceneFxResults button svg{flex-shrink:0}
 #rail .railSceneFx{width:26px;height:26px;display:grid;place-items:center}
 @media(max-width:600px){
-  .sceneFxResults article{grid-template-columns:9px minmax(0,1fr) minmax(0,1.9fr);gap:7px}
-  .sceneFxLabel{grid-column:span 2}
-  .sceneFxResults article button:first-of-type{grid-column:2}
+  .sceneFxResults article{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;position:relative}
+  .sceneFxLabel{grid-column:1/-1;padding-inline-start:15px}
+  .sceneFxTone{position:absolute;inset:8px auto auto 8px;width:9px}
+  .sceneFxResults button{padding-inline:3px;font-size:12px;max-width:none}
+  .sceneFxResults button svg{display:none}
   .sceneFxTabs button{font-size:11px}
   .sceneFxBar input{order:-1;flex-basis:100%}
   .sceneFxBar .seg{padding-inline:10px}
   .sceneFxPages{margin-left:auto}
   #soloBanner .soloName{display:none}
+}
+@media(max-width:480px){
+  #dialog.sceneFx{gap:9px}
+  #dialog.sceneFx header{margin-bottom:3px}
+  #dialog.sceneFx header h2{font-size:clamp(15px,4.7vw,21px);line-break:strict;overflow-wrap:anywhere}
+  .sceneFxResults article{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:5px}
+  .sceneFxBar input::placeholder{font-size:clamp(12px,3.8vw,16px)}
+}
+@media(max-width:360px){
+  #dialog.sceneFx header .art{display:none}
+}
+@media(max-width:360px),(max-width:640px) and (max-height:430px){
+  .sceneFxBar>.seg svg{display:none}
+}
+@media(max-height:430px){
+  #dialog.sceneFx{padding:9px;gap:6px;max-height:96dvh;height:96dvh}
+  #dialog.sceneFx header{margin:0}
+  .sceneFxBar input{flex:1 1 130px;min-width:100px;padding:5px 8px}
+  .sceneFxBar input::placeholder{font-size:clamp(12px,2vw,16px)}
+}
+@media(max-width:480px),(max-height:430px){
+  .sceneFxBar,.sceneFxBar .sceneFxPages{gap:5px}
+  .sceneFxCount,.sceneFxBar .sceneFxPages{font-size:12px}
+  .sceneFxBar .seg{min-height:34px;padding:4px 7px;gap:4px;font-size:12px}
+  .sceneFxPages .seg{width:32px;padding:0}
 }

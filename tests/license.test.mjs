@@ -24,7 +24,7 @@ function resolveThreeDir(){
   throw Error('Could not resolve node_modules/three')
 }
 const threeDir=resolveThreeDir()
-const credits=['LICENSE','NOTICE','THIRD_PARTY.md',
+const credits=['LICENSE','NOTICE','THIRD_PARTY.md','assets/flags/LICENSE',
   'vendor/three.LICENSE.txt','vendor/nixie-fx.LICENSE.txt','vendor/bree-serif.LICENSE.txt','vendor/nunito.LICENSE.txt']
 
 test('release metadata and local copies of the Three.js files agree',async()=>{

@@ -62,7 +62,8 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 #survivalStudio[data-screen=playing]:has(.svCursor:not([hidden])) .svCanvas{cursor:none}
 [data-screen=playing] .svCanvas{cursor:crosshair}
 .svCaption{display:grid}
-.svCaption span{grid-area:1/1}
+.svCaption>span{grid-area:1/1}
+.svCaption [data-reserve]::before{content:attr(data-reserve)}
 .svCaption [aria-hidden=true]{visibility:hidden}
 @keyframes svArrival{from{opacity:0}to{opacity:1}}
 .svArrivalHud{animation:svArrival .33s ease-out}
@@ -79,8 +80,8 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 @media (max-width:680px){.svThreshold{bottom:15%}.svJourney kbd{display:none}}
 .svTopNav{position:absolute;top:18px;left:2.5%;z-index:4}
 #survivalStudio .wsLibrary{display:none}
-#survivalStudio .wsDock{background:#071220c2;border-color:var(--line)}
-.svScreen{z-index:2;display:grid;place-items:center;overflow:auto;scrollbar-width:thin;padding:24px;
+#survivalStudio .svTopNav .wsDock{background:#071220c2;border-color:var(--line);width:max-content;min-width:0}
+.svScreen{z-index:2;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;overflow:auto;scrollbar-width:thin;padding:24px;
   background:#060b14ae;backdrop-filter:blur(5px)}
 [data-screen=home] .svScreen{background:linear-gradient(90deg,#050c18f5,#06101ebf 21%,#07111d00 42% 55%,#040914ae 80%,#040914ea),
   linear-gradient(0deg,#070e1cdc,transparent 28% 74%,#060b15c4);backdrop-filter:none;padding:0}
@@ -102,16 +103,16 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 #survivalStudio .svMenu .svDestructive:hover{color:#fff4ed;border-color:#ff9974;background:#803443}
 .svMenu{display:grid;gap:.55em}
 .svRow{gap:10px;justify-content:space-between;flex-wrap:wrap}
-.svRow h2{flex:1}
+.svRow h2{flex:1;min-width:0}
 [data-screen=watch] .svScreen{background:none;backdrop-filter:none;place-items:start}
 .svNotice{position:absolute;z-index:6;left:50%;top:19%;transform:translateX(-50%);background:#061322df;
   border:1px solid var(--line);padding:.65em 1.25em;color:var(--gold);border-radius:5px;pointer-events:none}
 
 .svFps{position:absolute;z-index:6;left:2.1%;top:3.3%;pointer-events:none;color:#b1fae0;background:#040e17b5;
   font:700 12px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.03em;padding:.35em .6em;border-radius:4px;contain:layout paint}
-[data-screen=watch] .svFps{left:auto;right:2.1%}
+[data-screen=watch] .svFps{left:auto;right:calc(94px + max(16px,env(safe-area-inset-right)))}
 .svFps:empty,#survivalStudio:not([data-screen="playing"]):not([data-screen="watch"]) .svFps{display:none}
-.svHud{pointer-events:none;z-index:1;box-shadow:inset 0 0 14vh #e2181800}
+.svHud{pointer-events:none;z-index:1}
 .svHud:before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 14vh #ff2828;opacity:var(--pain,0)}
 .svHud button{pointer-events:auto}
 .svTools,.svTime,.svBelt,.svHelp,.svCast,.svPrompt{position:absolute;text-shadow:0 1px 5px #010811}
@@ -143,6 +144,12 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svFoot{position:absolute;top:0;left:0;z-index:2;pointer-events:none;will-change:transform}
 .svFoot,.svResources{display:grid;justify-items:center;gap:3px}
 .svResources{gap:2px}
+.svRisk{
+  position:absolute;right:calc(100% + 6px);top:-5px;width:26px;height:26px;
+  background:#821429;outline:2px solid #280c15;border-radius:50%;
+  font:1000 17px/26px Nunito,system-ui,sans-serif;text-align:center;color:#fff4d2
+}
+.svRisk svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke:#ffe69e;stroke-width:3}
 .svStride{position:relative;display:flex;align-items:center;gap:2px;height:18px;border:1px solid #a2fae18a;padding:0 7px 0 2px;
   background:#041724f2;box-shadow:0 1px 5px #010811c9,inset 0 0 0 1px #021220;color:#9ffff1;border-radius:4px}
 .svStride .svSvgIcon{width:18px;height:18px;stroke-width:2.6}
@@ -175,27 +182,26 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
   .svMap canvas{width:clamp(61px,19vw,84px)}
 }
 .svTime,.svBelt,.svCast,.svPrompt{left:50%;transform:translateX(-50%);text-align:center}
-.svTime{top:2.7%;min-width:16em}
+.svTime{top:2.7%;min-width:16em;max-width:29vw;text-wrap:balance;overflow-wrap:anywhere}
 .svTime b{display:block;font:normal 2.45em/1.1 var(--serif);font-variant-numeric:tabular-nums}
 .svTime small,.svCast small{text-transform:uppercase;letter-spacing:.13em;font-weight:900;color:#ffe4b2}
 .svTime>div{height:4px;margin:.45em auto;box-shadow:none;background:#0007;border:0}
 .svTime i{background:var(--gold)}
 /* Solid fills keep the first boss frame on the same paint path as the HUD. */
-.svTime .boss{background:#e34454;box-shadow:inset 0 2px #ff8e98,inset 0 -2px #ba213c}
-.svTime.duel{width:clamp(245px,31vw,495px);background:#070f1dd6;padding:.25em .6em .56em;border-radius:6px;z-index:2}
+.svTime .boss{background:#e34454;border-top:2px solid #ff8e98;border-bottom:2px solid #ba213c}
+.svTime.duel{width:clamp(245px,31vw,495px);background:#070f1de0;text-shadow:none;padding:.25em .6em .56em;border-radius:6px;z-index:2}
 .svTime.duel b{font:800 .91em/1.2 Nunito,system-ui,sans-serif;color:#e2ebf5;margin-bottom:.3em}
 .svTime.duel small{letter-spacing:.082em;color:#ffe5c4}
 .svTime.duel>div{height:1em;background:#1f1426;border:1px solid #964452;border-radius:4px;margin:.29em auto}
 .svTime em{display:none}
-.svTime.duel em{display:block;position:absolute;bottom:0;left:0;height:37%;background:#c9b0ff;box-shadow:0 0 7px #9a6bfe}
+.svTime.duel em{display:block;position:absolute;bottom:0;left:0;height:37%;background:#cfbaff;border-bottom:1px solid #a477ee}
 .svTime.duel strong{font-size:.87em;color:white;font-variant-numeric:tabular-nums}
 .svTime output:not(:empty){display:table;margin:.4em auto 0;background:#300a19df;border:1px solid #f26477a6;border-radius:5px;color:#ffcccc;font-weight:900;padding:.36em .85em;font-variant-numeric:tabular-nums}
 .svTime output.gap:not(:empty){background:#052825ed;color:#9dffdc;border-color:#50c796}
-@media(min-width:591px) and (max-width:970px){.svTime.duel{top:10%}}
 .svTime strong{color:#ffabab}
 .svTools .svFullscreen .ico{width:1.42em;height:1.42em}
 .svTools{right:2.1%;top:3.3%;gap:.6em}
-.svTools span{display:inline-flex;align-items:center;gap:.32em;margin-right:.56em;font-size:1.07em}
+.svTools>span{display:inline-flex;align-items:center;gap:.32em;margin-right:.56em;font-size:1.07em}
 #survivalStudio .svTools button{min-height:0;padding:.6em .8em;border-color:#a1cce44d;background:#081621be}
 .svBelt{bottom:max(26px,3.8%);display:flex;align-items:center;gap:1em}
 .svWeapons{display:flex;align-items:center;gap:.55em}
@@ -210,7 +216,7 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svWeapons b{font-size:.92em}
 .svWeapons .svShades{position:absolute;top:-.66em;left:-.28em;padding:.1em .33em;border-radius:.32em;
   background:#191134;color:#dfc4ff;border:1px solid #bb83ff99;font-size:.81em;font-style:normal;font-variant-numeric:tabular-nums}
-.svWeapons .svAcquired:after{content:'NEW';position:absolute;top:-1.55em;background:#76f6d2;color:#041e22;
+.svWeapons .svAcquired:after{content:attr(data-acquired);text-transform:uppercase;white-space:nowrap;position:absolute;top:-1.55em;background:#76f6d2;color:#041e22;
   border-radius:4px;font-size:.75em;font-weight:1000;letter-spacing:.08em;padding:.2em .48em;box-shadow:0 0 15px #65ffcc77;
   animation:svAcquired 3.5s both;animation-delay:inherit;pointer-events:none}
 @keyframes svAcquired{0%{opacity:0;transform:translateY(.6em)}12%,84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.46em)}}
@@ -222,7 +228,7 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svUlt .svSvgIcon{width:2.1em;height:2.1em}
 #survivalStudio .svBelt .svUlt:disabled{opacity:.9;border-color:#7893aa94;font-size:.94em;cursor:help}
 .svUlt.ready{box-shadow:0 0 24px #ffdb7b7d}
-.svHelp{right:2%;bottom:max(26px,4%);display:flex;gap:.55em;align-items:center;font-size:.82em}
+.svHelp{right:2%;bottom:max(26px,4%);display:flex;gap:.55em;align-items:center;font-size:.82em;max-width:35%;flex-wrap:wrap;justify-content:end}
 #survivalStudio .svHud .svPrompt{bottom:16%;border-color:var(--gold);background:#0a1222d5;padding:.5em 1em;white-space:nowrap}
 #survivalStudio .svHud .svPrompt:disabled{opacity:1;pointer-events:none;border-color:#51fff5;color:#b8fffc}
 @media(max-width:590px){#survivalStudio .svHud .svPrompt{bottom:24%}}
@@ -231,8 +237,9 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svHud.countEntry .svCast{top:auto;bottom:0;width:100%;padding:5vh 0 4vh;background:linear-gradient(transparent,#090515ed);animation:none;pointer-events:none}
 .svHud.countEntry .svCast h2{font-size:clamp(23px,min(7.7vw,5.5vh),62px);letter-spacing:.045em;line-height:1.13}
 .svHud.countEntry .svCast small{display:block;color:#ffdfa9;font-size:clamp(9px,1.5vh,16px);letter-spacing:.32em;margin-bottom:.6em}
-.svHud.filming .svTools button{pointer-events:none}
-.svHud.filming>:is(.svMap,.svBlessing,.svPrompt,.svTouchHint,.svTools,.svHelp,.svBelt,.svXp,.svLabels,.svTime){opacity:0;pointer-events:none}
+.svHud[inert] .svTools eteru-language,.departing .svHead eteru-language,
+.svHud.filming .svTools>:not(eteru-language){visibility:hidden;pointer-events:none}
+.svHud.filming>:is(.svMap,.svBlessing,.svPrompt,.svTouchHint,.svHelp,.svBelt,.svXp,.svLabels,.svTime){opacity:0;pointer-events:none}
 .svLabels span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:950;font-size:1.14em;text-shadow:0 0 3px #01050e,0 1px 5px #000}
 #survivalStudio .svHud .svPrompt.short,.svLabels span.short{color:#ff979a;background:#310f1aeb;border-color:#ff657688}
 .svLabels .big{font-size:1.57em}
@@ -241,19 +248,63 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 @media(max-width:1190px){.svHelp{display:none}}
 @media(max-width:849px){
   #survivalStudio{font-size:12px}
+  [data-screen=home] .svScreen{
+    background:linear-gradient(180deg,#050c18aa 0,transparent 16%,transparent 40%,#060e1bcd 55%,#050c18f0 100%)
+  }
   .svTopNav{top:62px;left:4%}
   .svTime{min-width:135px;font-size:.82em}
   .svTools{gap:.3em}
-  .svTools span{margin-right:0;font-size:.87em}
+  .svTools>span{margin-right:0;font-size:.87em}
   .svBelt{font-size:clamp(8px,1.4vw,12px)}
 }
 @media(max-width:590px){
-  .svTools{display:grid;grid-template-columns:1fr 32px 32px;width:125px;justify-items:end}
-  .svTools>span:first-child{grid-column:1/3;justify-self:center}
-  #survivalStudio .svTools button{height:32px;width:100%;padding:0}
-  .svTime{top:max(12%,76px)}
   .svBelt{flex-direction:column-reverse}
-  .svTopNav .wsLogo{display:none}
+  .svTopNav{width:92%}
+  #survivalStudio .svTopNav .wsDock{width:100%}
   .svPanel{padding:15px}
   .svScreen{padding:12px}
+}
+
+/* The picker stays accessible in cinematic views and above modal controls. */
+@media(max-width:1560px){
+  #survivalStudio[data-screen=bestiary] .svScreen{padding-top:calc(42px + max(16px,env(safe-area-inset-top)))}
+}
+@media(max-width:1240px){
+  #survivalStudio:not([data-screen=home],[data-screen=playing],[data-screen=watch]) .svScreen{
+    grid-template-rows:minmax(0,1fr);padding-block:calc(42px + max(16px,env(safe-area-inset-top))) 10px
+  }
+  #survivalStudio .svScreen>:is(.svSummary,.svJournal,.svChoiceBox,.svPanel){max-height:100%}
+}
+@media(max-width:1300px){
+  .svTools{display:grid;grid-template-columns:min(11vw,120px) 34px 34px 74px;gap:.3em;justify-items:end}
+  .svTools>span{margin-right:0;grid-row:2}
+  .svTools>span:first-child{grid-column:1/3}
+  .svTools>.svMoney{grid-column:3/5}
+  #survivalStudio .svTools button{min-height:34px;width:100%;padding:.18em;overflow-wrap:anywhere}
+  .svMap{top:calc(3.3% + 66px)}
+  .svTime.duel{min-width:0}
+}
+@media(max-width:739px){
+  .svTools{grid-template-columns:min(26vw,120px) 34px 34px 74px;top:10px}
+  .svTime{top:max(10%,78px);max-width:65vw}
+  .svTime.duel{top:68px;width:min(87vw,360px);max-width:none;padding:.25em .55em}
+  .svTime.duel small{letter-spacing:.045em}
+  .svTime.duel output:not(:empty){margin-top:.22em;padding:.2em .72em}
+}
+@media(max-width:590px){
+  .svMap{top:auto}
+  #survivalStudio .svHud .svPrompt{max-width:92vw;white-space:normal;width:max-content}
+}
+#survivalStudio:lang(th) :is(.svTag,h1,h2,h3,h4,small,.svTeam header span){letter-spacing:normal;line-height:1.42}
+#survivalStudio:is(:lang(ja),:lang(ko),:lang(zh)) :is(.svTag,h1,h2,h3,h4,small){letter-spacing:.015em}
+@media(max-width:980px) and (min-width:350px){
+  #survivalStudio .svTopNav .wsLogo{aspect-ratio:1}
+  #survivalStudio .svTopNav .wsLogo svg{display:none}
+}
+@media(max-width:484px){
+  #survivalStudio .svTopNav .wsTabs button{padding-inline:3px;font-size:11px}
+}
+@media(max-width:380px){
+  #survivalStudio .svTopNav .wsTabs button>.etch{display:block;width:21px;height:21px;stroke-width:3}
+  #survivalStudio .svTopNav .wsTabs [data-act^="switch:"] span{display:none}
 }

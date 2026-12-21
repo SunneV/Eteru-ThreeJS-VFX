@@ -1,3 +1,4 @@
+import {t as msg,formatNumber} from '../i18n/runtime.js'
 import {displayedCue,inSource,onRoll,sourceSeconds} from '../engine/retime.js'
 import {cameraTime} from '../engine/cameraClock.js'
 import {poseRate} from '../engine/clock.js'
@@ -6,7 +7,7 @@ import {icon} from './icons.js'
 
 const clamp=x=>Math.max(0,Math.min(1,x))
 const pct=p=>(clamp(p)*100).toFixed(5)+'%'
-const precision=(n,dec=2)=>n.toFixed(dec)
+const precision=(n,dec=2)=>formatNumber(n,dec,dec)
 const indexAt=(events,t)=>Math.max(0,events.findLastIndex(e=>e.start<=t+1e-8))
 export function visibleStart(s,p){
   const hz=poseRate(s)
@@ -18,14 +19,14 @@ function syncCombat(el,combat,s,seconds,running){
   if(repeat!==combat.repeat){
     combat.repeat=repeat
     el.repeat.setAttribute('aria-pressed',String(repeat))
-    el.repeat.title=repeat?'Loop enabled':'Play once'
+    el.repeat.title=repeat?msg('timeline.loopEnabled'):msg('timeline.playOnce')
     el.repeat.setAttribute('aria-label',el.repeat.title)
   }
   const replay=!repeat&&!running&&seconds>=combat.duration
   const mode=running?'pause':replay?'restart':'play'
   if(mode!==combat.mode){
     combat.mode=mode
-    el.toggle.title=running?'Pause (Space)':replay?'Replay (Space)':'Play (Space)'
+    el.toggle.title=running?msg('navigation.pauseSpace'):replay?msg('navigation.replaySpace'):msg('navigation.playSpace')
     el.toggle.setAttribute('aria-label',el.toggle.title)
     updateMarkup(el.toggle,icon(mode))
   }

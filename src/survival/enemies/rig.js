@@ -6,6 +6,7 @@ import {ENEMIES} from '../data.js'
 import {MAX_ENEMIES} from '../arena.js'
 import {bakeMeshes,createBatch} from './batch.js'
 import {dressEnemy} from './costumes.js'
+import {bindCountPose} from '../count/pose.js'
 
 import {enemyHeight,outfits} from './outfits.js'
 
@@ -39,10 +40,11 @@ function mergeWeapon(group,type){
 function makeRig(def,spec){
   const clip=spec.spell?'mage_standoff_breath':'idle_ready'
   const motion={clip,at:[0,1],from:[0,0,0],yaw:0}
+  const expression={at:[0,1],browAngry:.86}
   const rig=createActor({as:'enemy_'+def.archetype,rig:{
     style:'archmage_dusk',weapon:spec.weapon||'none',
     cloak:Boolean(spec.cloak),scale:spec.size,colors:['#19192b',def.bodyColor,def.eyeColor],
-    expressions:[{at:[0,1],browAngry:.86}],motions:[motion]
+    expressions:[expression],motions:[motion]
   }},{duration:1})
   const {group}=rig
   const initialScale=group.scale.clone()
@@ -51,6 +53,7 @@ function makeRig(def,spec){
   const base=new T.Color(def.bodyColor),eye=new T.Color(def.eyeColor)
   if(spec.weapon)mergeWeapon(group,spec.weapon)
   const wings=dressEnemy(rig,def,spec)
+  const count=def.isBoss?bindCountPose(rig,expression):null
   const shadows=[]
   group.traverse(node=>{
     if(node.name.startsWith('dummy_shadow_'))shadows.push(node)
@@ -58,23 +61,22 @@ function makeRig(def,spec){
   })
   function pose(e,elapsed,y,lean,bounce,arrival){
     const phase=e.phase||0
-    let progress=.5-.5*Math.cos((elapsed*(.85+(e.speed||1)*.16)+phase)*Math.PI)
-    motion.clip=clip
-    if(arrival){
-      motion.clip='hover_aura_burst'
-      progress=sat(.09+.45*arrival.travel+.24*arrival.roar)
-      lean+=.18*Math.sin(Math.PI*arrival.travel)-.31*arrival.roar
-    }else if(e.stun>0||e.flash>.03){
-      motion.clip='stagger_knockback'
-      progress=.3
-    }else if(e.castTimer>0){
-      motion.clip='staff_thrust_fire'
-      progress=sat(1-e.castTimer/.45)
+    if(count)count(e,elapsed,arrival)
+    else{
+      let progress=.5-.5*Math.cos((elapsed*(.85+(e.speed||1)*.16)+phase)*Math.PI)
+      motion.clip=clip
+      if(e.stun>0||e.flash>.03){
+        motion.clip='stagger_knockback'
+        progress=.3
+      }else if(e.castTimer>0){
+        motion.clip='staff_thrust_fire'
+        progress=sat(1-e.castTimer/.45)
+      }
+      rig.update(progress,1,.3)
+      group.position.set(e.x,y,e.z)
+      group.rotation.set(lean,e.angle||0,bounce,'YXZ')
     }
-    rig.update(progress,1,.3)
     for(const shadow of shadows)shadow.visible=false
-    group.position.set(e.x,y,e.z)
-    group.rotation.set(lean,e.angle||0,bounce,'YXZ')
     if(spec.slime)group.scale.set(spec.size*1.86,spec.size*.63,spec.size*1.86)
     else group.scale.copy(initialScale)
     if(e.size!=null)group.scale.multiplyScalar(e.size)
@@ -91,7 +93,7 @@ function makeRig(def,spec){
     else if(e.windup>0)body.color.lerp(warning,.48)
     eyes.color.copy(eye)
     eyes.emissive.copy(e.commanded?sworn:eye)
-    if(arrival)eyes.emissive.multiplyScalar(2.45+arrival.roar*3)
+    if(count)eyes.emissive.multiplyScalar(1.76+expression.manaSpark*2.7)
   }
   pose({x:0,z:0},.2,0,0,0)
   return {group,pose,rig,gradientMap:body.gradientMap}

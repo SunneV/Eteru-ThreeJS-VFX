@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {duplicateTrack as duplicate} from '../core/creativeGroups.js'
 import {clamp,cueEdit,layerLimit,moveClip,moveCue,reorder} from './trackEdits.js'
 import {pct,seconds} from './trackView.js'
@@ -102,7 +103,7 @@ export function createTrackCommands(model,gesture){
       host.classList.add('receiving')
       ui.canvas.style.setProperty('--drop',pct(at))
       insertionLine(index)
-      message('Insert · '+seconds(at*duration))
+      message(`${t('timeline.insert')} `+seconds(at*duration))
       return
     }
     clearDrop()

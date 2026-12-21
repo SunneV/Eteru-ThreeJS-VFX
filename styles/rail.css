@@ -59,7 +59,7 @@
 }
 #rail .railPic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #rail .railPic .etch{width:28px;height:28px;color:var(--railTip);filter:drop-shadow(0 0 5px var(--railMid))}
-#rail .railCaption{min-width:0;flex:1;display:grid;gap:3px}
+#rail .railCaption{min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
 #rail .railCaption b,#rail .railCaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rail .railCaption b{font-size:.815rem;line-height:1.28;font-weight:800}
 #rail .railCaption small{display:flex;align-items:baseline;gap:5px;line-height:1.28}

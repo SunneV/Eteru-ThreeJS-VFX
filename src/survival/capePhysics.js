@@ -417,5 +417,19 @@ export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='
     innerTex.dispose()
   }
 
-  return {group,update,reset,dispose}
+  // Move both Verlet samples and anchor history together when the portrait
+  // rail changes origin. Rebasing must not inject momentum into the fabric.
+  function rebase(dx,dz){
+    if(!initialized)return
+    for(let i=0;i<CAPE_VERTS;i++){
+      px[i]+=dx;ox[i]+=dx
+      pz[i]+=dz;oz[i]+=dz
+    }
+    for(let i=0;i<CAPE_NX;i++){
+      prevPinX[i]+=dx;prevPinZ[i]+=dz
+    }
+    prevRoot.x+=dx;prevRoot.z+=dz
+    writeGeometry()
+  }
+  return {group,update,reset,rebase,dispose}
 }

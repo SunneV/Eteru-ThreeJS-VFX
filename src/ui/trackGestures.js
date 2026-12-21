@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {duplicateTrack as duplicate} from '../core/creativeGroups.js'
 import {sameData} from './editorData.js'
 import {layerLimit,moveBeat,moveClip,moveCue,reorder,spanOf} from './trackEdits.js'
@@ -72,7 +73,7 @@ export function createTrackGestures(model){
       const dest=insertionIndex(e.clientY)
       insertionLine(dest)
       drag.next=reorder(drag.base,drag.index,dest)
-      message('Track '+(drag.next.layers.findIndex(l=>l.as===drag.name)+1)+' · '+drag.name)
+      message(`${t('timeline.track')} `+(drag.next.layers.findIndex(l=>l.as===drag.name)+1)+' · '+drag.name)
       return
     }
     if(drag.cue){
@@ -89,7 +90,7 @@ export function createTrackGestures(model){
       const [a,b]=spanOf(layer)
       if(drag.ghost)drag.ghost.style.left=pct(a)
       const fade=drag.operation.startsWith('fade')
-      message((drag.copy?'Copy · ':'')+(fade?seconds(layer.envelope[drag.operation]*(b-a)*duration):
+      message((drag.copy?`${t('timeline.copy')} `:'')+(fade?seconds(layer.envelope[drag.operation]*(b-a)*duration):
         seconds(a*duration)+' – '+seconds(b*duration)+' · '+seconds((b-a)*duration)))
     }
     updateClips(ui,drag.next)

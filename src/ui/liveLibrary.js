@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+
 export async function readProject(projects,{action,id,query,version,offset=0,limit=25}){
   if(action==='get'){
     const doc=version?await projects.version(id,version):(await projects.read(id))?.doc
@@ -21,7 +23,7 @@ export function libraryShare(endpoint,projects,changed,notify){
   const post=async data=>{
     const response=await fetch(endpoint,{method:'POST',mode:'same-origin',redirect:'error',keepalive:!!data.stop,
       headers:{'X-Eteru-Studio':'library','Content-Type':'application/json'},body:JSON.stringify(data)})
-    if(!response.ok)throw Error(await response.text()||'My FX unavailable')
+    if(!response.ok)throw Error(await response.text()||t('live.libraryUnavailable'))
     return response.json()
   }
   function stop(){

@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {ensureKinds,ensurePack} from '../core/registry.js'
 import {resolve} from '../core/document/resolve.js'
 import {byId} from '../catalog/collection.js'
@@ -23,7 +24,7 @@ export function createCreativeOpener({read,selection,openDocument,activate,close
     const current=request??selection.begin()
     try{
       let doc=sourceDoc??projectForSelection(context)
-      if(!Array.isArray(doc?.layers))throw Error('A composition with layers is required.')
+      if(!Array.isArray(doc?.layers))throw Error(t('creative.needComposition'))
       await Promise.all([ensureKinds([...collectDocKinds(doc)]),ensurePack('blocks')])
       if(!current())return false
       if(!projectId&&doc.layers.length&&(sourceDoc||!context.currentDoc)&&
@@ -36,7 +37,7 @@ export function createCreativeOpener({read,selection,openDocument,activate,close
       activate(doc,projectId)
       return true
     }catch(error){
-      if(current())toast('Could not open Creative project: '+error.message)
+      if(current())toast(t('creative.cannotOpen',{error:error.message}))
       return false
     }
   }
@@ -52,10 +53,10 @@ export function createCreativeOpener({read,selection,openDocument,activate,close
       const {state,currentDoc}=read()
       const source=(!currentDoc&&state.id===id)?state:rec.id
       if(!await enterCreative(presetToCreativeDoc(source,{mode}),null,current))return false
-      if(current())toast('Opened #'+rec.id+' in Creative Studio')
+      if(current())toast(t('creative.openedPreset',{id:rec.id}))
       return current()
     }catch(error){
-      if(current())toast('Could not open preset: '+error.message)
+      if(current())toast(t('creative.presetError',{error:error.message}))
       return false
     }
   }
@@ -69,15 +70,15 @@ export function createCreativeOpener({read,selection,openDocument,activate,close
       const scene=await readScene(entry)
       if(!current())return false
       const findActor=source=>source.actors?.find(a=>!a.rig&&a.as===actorName)
-      if(!findActor(scene)){toast('Unknown scene effect '+actorName);return false}
+      if(!findActor(scene)){toast(t('creative.unknownSceneEffect',{name:actorName}));return false}
       const resolved=await resolve(scene,catalogReference,{look:read().state.style})
       if(!current())return false
       const extracted=standaloneRecipe(findActor(resolved))
       if(!await enterCreative(ensureCreativeComposition(extracted),null,current))return false
-      if(current())toast('Opened "'+actorName+'" in Creative Studio')
+      if(current())toast(t('creative.openedActor',{name:actorName}))
       return current()
     }catch(error){
-      if(current())toast('Could not convert scene effect: '+(error?.message||'error'))
+      if(current())toast(t('creative.convertSceneError',{error:error?.message||t('creative.error')}))
       return false
     }
   }

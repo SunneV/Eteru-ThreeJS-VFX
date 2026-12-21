@@ -1,6 +1,8 @@
+import {names} from '../i18n/lang.js'
+import {t,label,formatDate,formatNumber,locale} from '../i18n/runtime.js'
 import {BLOCK_CATALOG} from '../blocks/catalog.js'
 import {CREATIVE_BLOCK_GROUPS} from '../catalog/creativeConvert.js'
-import {escapeHtml as escapeText,hexColor,updateMarkup} from './dom.js'
+import {escapeHtml as escapeText,hexColor,updateMarkup,translatedHtml as th} from './dom.js'
 import {icon} from './icons.js'
 
 function presetRow(doc){
@@ -18,12 +20,12 @@ function showPreset(row,entry,index,total,height){
   card.dataset.cr='addPreset:'+entry.id
   card.setAttribute('aria-setsize',total)
   card.setAttribute('aria-posinset',index+1)
-  card.title=entry.name??''
+  card.title=names(entry)[1]??''
   card.firstElementChild.style.setProperty('--dye',hexColor(entry.colors[1]))
   card.querySelector('b').textContent=entry.short
   card.lastElementChild.textContent='#'+entry.id
   parts.dataset.cr='partsOf:'+entry.id
-  parts.title='Browse parts of '+entry.short
+  parts.title=t('creativeShelf.browseParts',{name:entry.short})
   parts.setAttribute('aria-label',parts.title)
 }
 
@@ -36,7 +38,7 @@ export function presetList(grid,rows,sample){
   if(!rows.length){
     const empty=grid.ownerDocument.createElement('p')
     empty.className='crEmpty'
-    empty.textContent='No matching presets.'
+    empty.textContent=t('creativeShelf.noPresets')
     grid.replaceChildren(empty)
     sample.mount()
     return
@@ -95,31 +97,35 @@ export function presetList(grid,rows,sample){
 }
 
 const requests=new WeakMap()
-export async function savedList(grid,projects,query){
+export async function savedList(grid,projects,query,scroll){
   const ticket=(requests.get(grid)??0)+1
   requests.set(grid,ticket)
   grid.dataset.query=query
   const rows=await projects.list()
   if(!grid.isConnected||requests.get(grid)!==ticket)return
-  const visible=rows.filter(r=>String(r.doc.name||'Untitled').toLowerCase().includes(query))
+  const visible=rows.filter(r=>String(r.doc.name||t('history.untitled')).toLocaleLowerCase(locale).includes(query))
   grid.closest('#creativeShelf').querySelector('.crLibraryCount').textContent=visible.length+' / '+rows.length
   updateMarkup(grid,visible.map(({doc,id,updated,versionId=1})=>`
     <div class="crProject" data-current="${id===projects.active}">
-      <button data-cr="loadProject:${escapeText(id)}" title="Open project">
-        <b>${escapeText(doc.name||'Untitled')}</b><small>${Number(doc.layers?.length??0)} tracks · ${Number(doc.duration)} s · ${new Date(updated).toLocaleDateString()}</small>
+      <button data-cr="loadProject:${escapeText(id)}" title="${th('history.open')}">
+        <b>${escapeText(doc.name||t('history.untitled'))}</b><small>${th('history.tracks',{count:doc.layers?.length??0},doc.layers?.length??0)} · ${formatNumber(doc.duration,3)} s · ${formatDate(updated)}</small>
       </button>
-      <button class="crVersionButton" data-cr="history:${escapeText(id)}" aria-label="Version history for ${escapeText(doc.name)}" title="Version history · Preview and restore">${icon('restart')}v${Number(versionId)}</button>
-      <button data-cr="renameProject:${escapeText(id)}" aria-label="Rename project" title="Rename">${icon('pencil')}</button>
-      <button data-cr="copyProject:${escapeText(id)}" aria-label="Duplicate project" title="Duplicate">${icon('copy')}</button>
-      <button data-cr="removeProject:${escapeText(id)}" aria-label="Delete project" title="Delete">${icon('trash')}</button>
-    </div>`).join('')||'<p class="crEmpty">'+(rows.length?'No matching projects.':'Your projects appear here after the first edit.')+'</p>')
+      <button class="crVersionButton" data-cr="history:${escapeText(id)}" aria-label="${th('history.historyOf',{name:doc.name??t('history.untitled')})}" title="${th('history.versionsTip')}">${icon('restart')}v${Number(versionId)}</button>
+      <button data-cr="renameProject:${escapeText(id)}" aria-label="${th('history.renameProject')}" title="${th('history.rename')}">${icon('pencil')}</button>
+      <button data-cr="copyProject:${escapeText(id)}" aria-label="${th('history.duplicateProject')}" title="${th('history.duplicate')}">${icon('copy')}</button>
+      <button data-cr="removeProject:${escapeText(id)}" aria-label="${th('history.deleteProject')}" title="${th('history.delete')}">${icon('trash')}</button>
+    </div>`).join('')||'<p class="crEmpty">'+(rows.length?th('history.noMatches'):th('history.empty'))+'</p>')
+  if(scroll!==undefined)grid.scrollTop=scroll
 }
 
 const blockGroups=new Map(CREATIVE_BLOCK_GROUPS.map(group=>[group.key,new Set(group.blocks)]))
-export const blockCategories = [{key: 'all', label: `All (${BLOCK_CATALOG.length})`}, ...CREATIVE_BLOCK_GROUPS]
+export const blockCategories = [
+  {key:'all',get label(){return t('creativeShelf.all',{count:BLOCK_CATALOG.length})}},
+  ...CREATIVE_BLOCK_GROUPS.map(group=>({...group,get label(){return label('creativeBlocks',group.label)}}))
+]
 
 export function blockList(grid,count,sample,shelfCategory,shelfSearch){
-  const q = shelfSearch.trim().toLowerCase()
+  const q = shelfSearch.trim().toLocaleLowerCase(locale)
   const allowedIds = shelfCategory === 'all'
     ? null
     : blockGroups.get(shelfCategory)??new Set()
@@ -127,14 +133,15 @@ export function blockList(grid,count,sample,shelfCategory,shelfSearch){
   const blocks = BLOCK_CATALOG.filter(b => {
     if (allowedIds && !allowedIds.has(b.id)) return false
     if (!q) return true
-    return `${b.id} ${b.name} ${b.description} ${b.element} ${b.type}`.toLowerCase().includes(q)
+    const terms=[b.name,b.description,b.element]
+    return [b.id,b.type,...terms,...terms.map(text=>label('creativeBlocks',text))].join(' ').toLocaleLowerCase(locale).includes(q)
   })
 
   count.textContent=blocks.length+' / '+BLOCK_CATALOG.length
   updateMarkup(grid,blocks.map(b => `
-    <button type="button" draggable="true" class="crBlockCard" data-cr="addBlock:${escapeText(b.id)}" title="${escapeText(b.description)}">
-      <span class="crCardGrip">⠿</span><b>${escapeText(b.name)}</b><small>${escapeText(b.element)}</small>
+    <button type="button" draggable="true" class="crBlockCard" data-cr="addBlock:${escapeText(b.id)}" title="${escapeText(label('creativeBlocks',b.description))}">
+      <span class="crCardGrip">⠿</span><b>${escapeText(label('creativeBlocks',b.name))}</b><small>${escapeText(label('creativeBlocks',b.element))}</small>
     </button>
-  `).join('') || `<p class="crEmpty">No blocks match "${escapeText(shelfSearch)}".</p>`)
+  `).join('') || `<p class="crEmpty">${th('creativeShelf.noBlocks',{query:shelfSearch})}</p>`)
   sample?.mount()
 }

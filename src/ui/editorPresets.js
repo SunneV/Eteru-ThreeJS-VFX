@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
 import {allKinds,areKindsLoaded,controlsOf,ensureKinds} from '../core/registry.js'
 import {defaults,defaultState} from '../api/state.js'
@@ -101,10 +102,10 @@ export function createEditorSelection({read,apply,toast}){
     const current=begin()
     const needed=[rec.kind,...(rec.mods||[]),'classic']
     if(areKindsLoaded(needed)){apply(id,keepVariant,fromRail,reviewingSpell);return}
-    toast('Loading '+rec.kind+'…')
+    toast(`${t('navigation.loading')} `+rec.kind+'…')
     ensureKinds(needed).then(()=>{
       if(current())apply(id,keepVariant,fromRail,reviewingSpell)
-    }).catch(error=>{if(current())toast('Failed to load effect: '+error.message)})
+    }).catch(error=>{if(current())toast(`${t('navigation.failedToLoadEffect')} `+error.message)})
   }
   function dispose(){
     closed=true

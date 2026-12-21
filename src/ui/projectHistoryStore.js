@@ -20,7 +20,7 @@ function database(){
     req.onerror=()=>reject(req.error)
     req.onblocked=()=>{
       blocked=true
-      reject(new Error('Close older editor tabs, then retry My FX.'))
+      reject(Object.assign(new Error('Close older editor tabs, then retry My FX.'),{code:'MY_FX_BLOCKED'}))
     }
     req.onsuccess=()=>{
       const db=req.result

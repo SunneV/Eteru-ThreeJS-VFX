@@ -1,7 +1,8 @@
 import {restoredIds,studyIds,isRestored} from './restored.js'
-import {effects,byId,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
+import {effects,byId,categories,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
 import {allPacks,packOf,searchOf} from '../core/registry.js'
-import {names,category} from '../i18n/lang.js'
+import {lang} from '../i18n/runtime.js'
+import {catalogTerm,description} from '../i18n/catalogText.js'
 import {contacts} from '../engine/events/index.js'
 import {groupKey,playbackOf,facetsOf} from './taxonomy.js'
 import {createSearchIndex,fold} from './search.js'
@@ -41,8 +42,7 @@ export const techniques=[...mechanics.map(row=>row.slice(0,2)),['other','Other t
 const techIndex=new WeakMap()
 export function techniqueKeys(e){
   if(!techIndex.has(e)){
-    const [label,description]=names(e)
-    const input=[label,description,e.cues,e.sequence?.join?.(' '),e.source,e.flight,e.impact].filter(Boolean).join(' ').toLowerCase()
+    const input=[e.short,e.name,e.cues,e.sequence?.join?.(' '),e.source,e.flight,e.impact].filter(Boolean).join(' ').toLowerCase()
     const keys=mechanics.filter(row=>row[2].test(input)).map(row=>row[0])
     if(!keys.length)keys.push('other')
     techIndex.set(e,keys)
@@ -166,15 +166,20 @@ function seriesMatch(e,key){
 }
 
 // Fast indexed search over `arranged` (built lazily on first query).
-let index=null
+let index=null,indexLanguage='en'
 const groupIndices=new Map()
-function getIndex(){
-  if(!index){
+function getIndex(search){
+  // Non-text filters reuse the same numeric facets. Pay the cost of indexing
+  // a translation only on a real query in that language, once per switch.
+  if(!index||(search&&indexLanguage!==lang)){
+    indexLanguage=search?lang:'en'
     index=createSearchIndex(arranged,{
       getTaxonomy:facetsOf,
       getGroupKey:groupKey,
       getText:(e,t)=>[
-        e.name,e.short,category(e.cat),e.inspiration,e.element,
+        e.name,e.short,categories[e.cat],e.inspiration,e.element,
+        indexLanguage==='en'?'':[description(e.name),catalogTerm(categories[e.cat]),catalogTerm(e.element),
+          catalogTerm(e.influence),catalogTerm(e.inspiration)].join(' '),
         refs.get(e.kind),e.influence,e.kind,t.type,t.role,t.archetype,
         t.level,t.tags.join(' '),visualActionsOf(e).map(tag=>tag.words).join(' '),
         isNew(e)?'cinematic trailer epic impact new':'',
@@ -209,7 +214,7 @@ const hasFilter=v=>v!==undefined&&v!==null&&v!==''&&v!==allValue
 export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinematic'){
   const q=fold(query.trim()).replace(/^#/,'')
   if(/^\d+$/.test(q))return [byId.get(+q)].filter(Boolean)
-  const idx=getIndex()
+  const idx=getIndex(q)
   const indices=indicesForGroup(f.group,favorites,recent)
   const hasSeries=hasFilter(f.series)
   const hasTheme=hasFilter(f.theme)

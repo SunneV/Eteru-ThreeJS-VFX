@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {attackText,rangeValue} from './combatText.js'
 import {listeners} from '../engine/listeners.js'
 import {applyLook} from './profiles.js'
 import {combatExamples} from './combatExamples.js'
@@ -55,7 +57,7 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
     if(key==='roll'){rollAttack();return}
     if(key==='shuffle'){
       if(session.shuffle){session.shuffle=false;show();syncURL()}
-      else if(library.size<2)toast('Select two or more variants in Catalog.')
+      else if(library.size<2)toast(t('combat.selectTwo'))
       else{session.shuffle=true;rollAttack()}
       return
     }
@@ -71,7 +73,7 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
       if(session.undo.length>=50)session.undo.shift()
       session.undo.push(session.config);session.redo.length=0
       session.page=0;generate({...preset.config,distance:session.config.distance,...mistSettings(session.config)});fields.scrollTop=0
-      toast(preset.name+' · '+preset.description)
+      toast(attackText(preset.name)+' · '+attackText(preset.description))
       return
     }
     if(key==='mistPanel'){
@@ -125,7 +127,11 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
       if(option==='mistDensity'||option==='mistGlow')changeMist({[option]:Number(el.value)})
       return
     }
-    if(key&&el.type==='range')el.nextElementSibling.textContent=el.value+({force:'%',wardHp:' HP',fractureMs:' ms',transferSpeed:' m/s'}[key]??'')
+    if(key&&el.type==='range'){
+      const value=rangeValue(key,el.value)
+      el.nextElementSibling.textContent=value
+      el.setAttribute('aria-valuetext',value)
+    }
   })
   events.on(root,'change',e=>{
     const option=e.target.dataset.mist

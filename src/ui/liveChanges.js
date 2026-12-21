@@ -1,10 +1,32 @@
-const names={vfx_editor:'Read project',vfx_search:'Search library',vfx_get:'Read effect',vfx_schema:'Read schema',
-  vfx_validate:'Validate',vfx_edit:'Edit',vfx_compose:'Compose',vfx_export:'Export',vfx_preview:'Render preview',
-  vfx_storyboard_render:'Render storyboard',vfx_capabilities:'Inspect studio',vfx_engines:'Check formats',
-  vfx_library:'Read My FX',vfx_director:'Direct spell',vfx_gizmo:'Edit handles',vfx_variants:'Make variants',
-  vfx_shader:'Generate shader',vfx_compare:'Visual diff',vfx_bevy_parity:'Bevy parity',vfx_profile:'Profile GPU',
-  vfx_optimize:'Optimize',vfx_review:'Check frames',vfx_playback:'Playback',vfx_video:'Export MP4'}
-export const toolLabel=name=>names[name]??'Live update'
+import {t} from '../i18n/runtime.js'
+
+const names={
+  vfx_editor:'liveTools.editor',
+  vfx_search:'liveTools.search',
+  vfx_get:'liveTools.get',
+  vfx_schema:'liveTools.schema',
+  vfx_validate:'liveTools.validate',
+  vfx_edit:'liveTools.edit',
+  vfx_compose:'liveTools.compose',
+  vfx_export:'liveTools.export',
+  vfx_preview:'liveTools.preview',
+  vfx_storyboard_render:'liveTools.storyboardRender',
+  vfx_capabilities:'liveTools.capabilities',
+  vfx_engines:'liveTools.engines',
+  vfx_library:'liveTools.library',
+  vfx_director:'liveTools.director',
+  vfx_gizmo:'liveTools.gizmo',
+  vfx_variants:'liveTools.variants',
+  vfx_shader:'liveTools.shader',
+  vfx_compare:'liveTools.compare',
+  vfx_bevy_parity:'liveTools.bevyParity',
+  vfx_profile:'liveTools.profile',
+  vfx_optimize:'liveTools.optimize',
+  vfx_review:'liveTools.review',
+  vfx_playback:'liveTools.playback',
+  vfx_video:'liveTools.video'
+}
+export const toolLabel=name=>t(Object.hasOwn(names,name)?names[name]:'liveTools.update')
 
 // Only the project visible when Share was pressed can publish snapshots.
 // Sharing is independent of subscribing to the local activity feed.
@@ -13,7 +35,7 @@ export function shareEditor(snapshot,changed,notify,endpoint){
   const post=async(data,keepalive=false)=>{
     const response=await fetch(endpoint,{method:'POST',mode:'same-origin',redirect:'error',
       headers:{'X-Eteru-Studio':'editor','Content-Type':'application/json'},body:JSON.stringify(data),keepalive})
-    if(!response.ok)throw Error(response.status===413?'Shared project exceeds 1 MiB':await response.text()||'Sharing unavailable')
+    if(!response.ok)throw Error(response.status===413?t('live.oversize'):await response.text()||t('live.unavailable'))
   }
   function stop(){
     if(!client)return

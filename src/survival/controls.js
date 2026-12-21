@@ -1,3 +1,6 @@
+import {label,t} from '../i18n/runtime.js'
+import menuText from '../i18n/en/survivalMenu.js'
+import gameText from '../i18n/en/survival.js'
 import {listeners} from '../engine/listeners.js'
 import {prepareDash,readMovement,readStick,releaseDash} from './movement.js'
 import {buyChest} from './progression.js'
@@ -5,9 +8,10 @@ import {triggerUltimate} from './ultimate.js'
 
 const directions=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])
 export const indicators=[
-  ['danger','Digit1','Danger zones'],['heal','Digit2','Healing zones'],
-  ['player','Digit3','Attack guides'],['foot','Digit4','Dash and shield'],['map','KeyM','Map']
+  ['danger','Digit1',menuText.danger],['heal','Digit2',menuText.heal],
+  ['player','Digit3',menuText.player],['foot','Digit4',menuText.foot],['map','KeyM',gameText.map]
 ]
+export const markerTitle=title=>title===gameText.map?t('survival.map'):label('survivalMenu',title)
 const markerKeys=new Map(indicators.map(([id,code])=>[code,id]))
 const dashKeys=new Set(['ShiftLeft','ShiftRight'])
 
@@ -29,8 +33,8 @@ export function createControls(canvas,rig,active,notify){
     const entry=indicators.find(([key])=>key===id)
     if(!entry)return
     markers[id]=!markers[id]
-    const title=entry[2]
-    notify?.(title+(markers[id]?' on':' off'))
+    const name=markerTitle(entry[2])
+    notify?.(markers[id]?t('survivalHud.toggleOn',{name}):t('survivalHud.toggleOff',{name}))
   }
   function target(e){
     const run=active()

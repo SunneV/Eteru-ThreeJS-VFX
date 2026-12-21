@@ -1,3 +1,4 @@
+import {formatNumber,t} from '../i18n/runtime.js'
 import {SHRINE_RADIUS} from './districts.js'
 import {restoreCharge} from './damage.js'
 import {heal} from './entities.js'
@@ -35,10 +36,10 @@ export function tendShrine(run,dt){
     run.fx?.ring(w.x,w.z,SHRINE_RADIUS*1.35,'#84ffe4')
     run.mist?.emitImpulse(w.x,w.z,-dx,-dz,SHRINE_RADIUS*1.34,1.64,.8,1.22,.47)
     const gains=[]
-    if(hp>=run.maxHp)gains.push('Sanctuary · +1 protected hit')
-    if(run.hp>hp)gains.push('+'+Number((run.hp-hp).toFixed(1))+' HP')
-    if(run.ultimaCharge>before)gains.push('+'+Math.round(run.ultimaCharge-before)+'% ultimate')
-    run.notify?.('Shrine blessing · '+gains.join(' · '))
+    if(hp>=run.maxHp)gains.push(t('survivalHud.protected'))
+    if(run.hp>hp)gains.push(t('survival.hp',{value:'+'+formatNumber(Number((run.hp-hp).toFixed(1)))}))
+    if(run.ultimaCharge>before)gains.push(t('survivalHud.ultimateGain',{amount:Math.round(run.ultimaCharge-before)}))
+    run.notify?.(t('survivalHud.shrine')+' · '+gains.join(' · '))
     return
   }
   run.shrineTime=0

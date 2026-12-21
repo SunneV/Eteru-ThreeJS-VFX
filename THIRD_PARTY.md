@@ -10,6 +10,7 @@ includes their credits in [NOTICE](NOTICE).
 | --- | --- | --- | --- |
 | [Three.js](https://github.com/mrdoob/three.js/tree/r187) | 0.187.0 | `vendor/three.module.min.js`, `vendor/three.core.min.js` | [MIT](vendor/three.LICENSE.txt) |
 | [OrbitControls](https://github.com/mrdoob/three.js/blob/r187/examples/jsm/controls/OrbitControls.js) | 0.187.0 | `vendor/OrbitControls.js` | [MIT](vendor/three.LICENSE.txt) |
+| [flag-icons](https://github.com/lipis/flag-icons/tree/v7.9.0) | 7.9.0 | Sixteen 4×3 SVG flags for the language menu in `assets/flags/` | [MIT](assets/flags/LICENSE) |
 | [NixieFX](https://www.npmjs.com/package/nixie-fx/v/0.1.25) | 0.1.25 | `vendor/nixie-fx.js` (curl, deterministic samples and curve evaluation, built by `scripts/nixie.mjs`) | [MIT](vendor/nixie-fx.LICENSE.txt) |
 | [Bree Serif](https://github.com/google/fonts/tree/main/ofl/breeserif) | 1.002 | `vendor/bree-serif-latin-400-normal.woff2`, `vendor/bree-serif-latin-ext-400-normal.woff2` | [SIL OFL 1.1](vendor/bree-serif.LICENSE.txt) |
 | [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) | 3.602 | `vendor/nunito-latin-wght-normal.woff2`, `vendor/nunito-latin-ext-wght-normal.woff2` | [SIL OFL 1.1](vendor/nunito.LICENSE.txt) |
@@ -67,6 +68,8 @@ The ZIP contains dependency declarations and excludes `node_modules`.
 
 | Tool | Version | Purpose | Package license |
 | --- | --- | --- | --- |
+| [Acorn](https://github.com/acornjs/acorn) | 8.19.2 | Parse UI code for localization checks | MIT |
+| [acorn-walk](https://github.com/acornjs/acorn) | 8.3.5 | Inspect UI references and dictionary definitions in tests | MIT |
 | [esbuild](https://github.com/evanw/esbuild) | 0.25.10 | Bundling HTML and effect modules, development exports and tests | MIT |
 | [linkedom](https://github.com/WebReflection/linkedom) | 0.18.12 | DOM simulation in UI tests | ISC |
 

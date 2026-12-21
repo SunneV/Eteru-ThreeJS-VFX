@@ -1,3 +1,4 @@
+import {createZoneFx} from './countZoneFx.js'
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {sparks} from '../combat/surfaces.js'
@@ -60,8 +61,22 @@ export function createTideFx(parent){
   mesh.renderOrder=3
   root.add(mesh)
   const embers=sparks(root,248),p=new T.Vector3(),v=new T.Vector3()
+  const zones=createZoneFx(root,embers)
   const red=new T.Color('#ff183c'),hot=new T.Color('#ff904e'),green=new T.Color('#50ffb1')
   function sync(run,show,lod){
+    // The Count never releases two specials together. Reuse the tide's
+    // spark pool for the line and ring cues.
+    const zone=run.boss?.zone
+    if(zone&&(show||zone.released)){
+      root.visible=true
+      mesh.visible=false
+      root.position.set(0,0,0)
+      root.rotation.y=0
+      zones.sync(run.boss,run.elapsed,lod)
+      return
+    }
+    zones.hide()
+    mesh.visible=true
     const t=run.tides?.[0]
     const e=!t&&show&&run.boss?.action==='tide'&&run.boss.windup>0&&run.boss
     root.visible=!!(t||e)

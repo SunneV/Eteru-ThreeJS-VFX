@@ -6,6 +6,7 @@ import {EQUIPMENT_LABELS} from '../catalog/compatibility.js'
 import {breakdownOf} from '../catalog/breakdown.js'
 import {playback,variations} from '../catalog/groups.js'
 import {taxonomyOf} from '../catalog/taxonomy.js'
+import {catalogTerm} from '../i18n/catalogText.js'
 import {names,timecode} from '../i18n/lang.js'
 
 // The current preset in the rail can have edited playback and shot count.
@@ -22,10 +23,10 @@ export function librarySummary(entry,span){
   const summary=presetSummary(entry)
   const tags=contextTags(entry)
   const impact=Number.isFinite(entry.cine?.hit)&&(!isStudy(entry)||entry.contacts?.length)
-  summary.desc=reactions[entry.surfaceResponse]?.brief??summary.desc
+  summary.desc=catalogTerm(reactions[entry.surfaceResponse]?.brief)??summary.desc
   summary.parts=breakdownOf(entry).components.length
   summary.impact=impact?timecode(span*entry.cine.hit):null
   summary.tags=tags
-  summary.tool=tags.weapon!=='none'?EQUIPMENT_LABELS[tags.weapon]:null
+  summary.tool=tags.weapon!=='none'?catalogTerm(EQUIPMENT_LABELS[tags.weapon]):null
   return summary
 }

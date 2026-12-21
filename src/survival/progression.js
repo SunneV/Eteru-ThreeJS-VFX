@@ -1,11 +1,14 @@
+import {t} from '../i18n/runtime.js'
+import {barrierReward,rewardTitle} from './history.js'
+import {giftNote,giftTitle,needCoins,readyNotice} from './words.js'
 import {STARTER_ATTACKS,discovery} from './spellbook.js'
 import {missingCoins,nearbyGold} from './arena.js'
 import {syncShield} from './shield.js'
-import {WEAPONS,UPGRADE_TIERS,xpForNextLevel} from './data.js'
+import {UPGRADE_TIERS,xpForNextLevel} from './data.js'
 import {floater,heal} from './entities.js'
 import {applyUpgradeChoice} from './upgrades.js'
 import {GLOBAL_CHANCE,rollBarrierBoost,rollEliteChestRewards,rollLevelUpChoices,rollUltimateSeal} from './rewards.js'
-import {changedStats,refreshProfiles} from './stats.js'
+import {refreshProfiles} from './stats.js'
 
 export function rebuild(run){
   const before=run.profiles
@@ -63,20 +66,17 @@ export function levelUp(run){
 
 function award(run,choice,origin){
   applyUpgradeChoice(run,choice)
-  const {title,icon,rarity,target,subtitle,optionType,nextLevel}=choice
-  const name=optionType==='tune'?WEAPONS[target].name:''
-  const ranked=optionType==='dash_power'||optionType==='weapon'||optionType==='passive'||optionType==='ultimate'
-  const prefix=ranked?'Lv '+nextLevel+' · ':name?name+' · ':''
+  const {icon,rarity,target,optionType}=choice
   const fresh=!choice.level&&(optionType==='weapon'||optionType==='ultimate')
-  if(choice.trial)run.notify?.(title+' · This run only')
-  else if(fresh&&optionType==='ultimate')run.notify?.(title+' unlocked · Space')
-  run.history.push({time:run.elapsed,level:run.level,title,icon,rarity,origin,target,fresh,detail:(choice.trial?'This run only · ':'')+prefix+(subtitle||'')})
+  if(choice.trial)run.notify?.(giftTitle(choice)+' · '+t('survival.thisRun'))
+  else if(fresh&&optionType==='ultimate')run.notify?.(t('survivalHud.ultimateUnlocked',{name:giftTitle(choice)}))
+  run.history.push({time:run.elapsed,level:run.level,choice,icon,rarity,origin,target,fresh})
 }
 
 export function choose(run,index){
   const choice=run.modal?.choices?.[index]
   if(!choice)return false
-  award(run,choice,run.modal.modalType==='gold_chest'?'Gold chest':'Level up')
+  award(run,choice,run.modal.modalType==='gold_chest'?'survivalBuild.goldChest':'survival.levelUp')
   run.modal=null
   run.nextDraft=run.elapsed+3.5
   rebuild(run)
@@ -105,7 +105,7 @@ function openTreasure(run,c){
   run.fx?.ring(c.x,c.z,2.45,'#ffd57f')
   if(c.chestType==='elite'){
     const pack=rollEliteChestRewards(run,run.stats,{rng:run.draftRng})
-    for(const choice of pack.rewards)award(run,choice,'Elite trophy')
+    for(const choice of pack.rewards)award(run,choice,'survivalBuild.eliteTrophy')
     run.trophyBonus+=pack.bonusCoins
     run.runCoins+=pack.bonusCoins
     rebuild(run)
@@ -118,14 +118,9 @@ function openTreasure(run,c){
     rebuild(run)
     if(boost.fullHeal)heal(run,run.maxHp)
     run.fx?.reward(run,UPGRADE_TIERS[boost.tier||'rare'])
-    const delta=changedStats(before,run.stats).filter(([name])=>name!=='Cooldown Reduction')
-      .map(([name,a,b])=>name+' '+a+' → '+b)
-    if(boost.fullHeal)delta.push('Full heal')
-    const title=boost.grantWeapon?'Aegis Hex Shield online':delta.join(' · ')||'Already at maximum'
-    run.history.push({time:run.elapsed,level:run.level,title,icon:boost.grantWeapon||'barrier',
-      target:boost.grantWeapon,fresh:!!boost.grantWeapon,
-      rarity:boost.tier||'rare',origin:'Barrier chest'})
-    run.notify?.(title)
+    const reward=barrierReward(boost,before,run.stats)
+    run.history.push({time:run.elapsed,level:run.level,...reward})
+    run.notify?.(rewardTitle(reward))
   }
 }
 
@@ -134,7 +129,7 @@ export function buyChest(run){
   const chest=nearbyGold(run)
   if(!chest)return false
   const gap=missingCoins(run,chest)
-  if(gap){run.notify?.('Need '+gap+' more coins');return false}
+  if(gap){run.notify?.(needCoins(gap));return false}
   run.runCoins-=chest.cost
   run.spent+=chest.cost
   run.goldChestsOpened++
@@ -160,15 +155,15 @@ function collect(run,p){
   }else if(p.ultima){
     if(!run.ultimateId){
       const gift=rollUltimateSeal(run)
-      award(run,gift,'Rare elite seal')
+      award(run,gift,'survivalBuild.rareSeal')
       rebuild(run)
       run.fx?.reward(run,UPGRADE_TIERS.rare)
-      if(!run.ultimateId)run.notify?.(gift.subtitle)
+      if(!run.ultimateId)run.notify?.(giftNote(gift))
     }else if(run.ultimaCharge<100){
       run.ultimaCharge=100
       run.chargeFlow=0
       run.fx?.cue('ready')
-      run.notify?.(run.profiles.ultimate.name+' ready · Space')
+      run.notify?.(readyNotice(run.profiles.ultimate.name))
     }
   }
 }

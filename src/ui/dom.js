@@ -1,9 +1,13 @@
+import {t} from '../i18n/runtime.js'
+
 // Use escaped text for both HTML content and quoted attributes.
 // Inline CSS needs a more restrictive value than HTML escaping provides.
 export function escapeHtml(value){
   return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
     .replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
+
+export const translatedHtml=(id,args,count)=>escapeHtml(t(id,args,count))
 
 // Callers provide trusted templates with escaped data. Keep focus and listeners
 // when the generated controls have not changed. Another owner (Combat Studio)

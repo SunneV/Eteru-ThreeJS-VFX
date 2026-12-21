@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {term,attackText} from './combatText.js'
 import {bindPalette} from './paletteEditor.js'
 import {barrierLibrary} from './barrierLibrary.js'
 import {attackLibrary} from './attackLibrary.js'
@@ -21,7 +23,7 @@ export function bindCombatCatalogs(session,{view,stage,generate,show,syncURL,toa
     session.undo.push(session.config);session.redo.length=0
     session.page=scope==='dome'?6:1
     generate(next)
-    toast(entry.name+' · '+(scope==='ward'&&entry.native?'Original surface':'Adapted '+shells[entry.profile]))
+    toast(entry.name+' · '+(scope==='ward'&&entry.native?t('combat.original'):t('combat.adapted',{material:term(shells[entry.profile])})))
   })
   const library=attackLibrary(root,(entry,keep,power)=>{
     session.shuffle=false
@@ -39,11 +41,11 @@ export function bindCombatCatalogs(session,{view,stage,generate,show,syncURL,toa
     const scroll=automatic?fields.scrollTop:0
     if(!automatic)session.page=0
     generate({...next,distance:session.config.distance,...mistSettings(session.config)});fields.scrollTop=scroll
-    if(!automatic)toast(name)
+    if(!automatic)toast(attackText(name))
   }
   function rollAttack(automatic=false){
     const entry=library.draw(session.take?session.config:null)
-    if(!entry){session.shuffle=false;show();syncURL();toast('Choose a catalog group with results.');return}
+    if(!entry){session.shuffle=false;show();syncURL();toast(t('combat.noResults'));return}
     const next={...entry.config}
     if(library.power!=='preset')next.power=library.power
     if(session.config.behavior!=='scripted'){

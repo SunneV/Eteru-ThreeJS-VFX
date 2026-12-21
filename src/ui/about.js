@@ -1,6 +1,7 @@
+import {t as msg} from '../i18n/runtime.js'
 import {icon,socialBadge} from './icons.js'
 import {version} from '../i18n/lang.js'
-import {escapeHtml as esc} from './dom.js'
+import {escapeHtml as esc,translatedHtml as th} from './dom.js'
 
 const profiles=[
   ['x','X','https://x.com/_SunneV_','@_SunneV_'],
@@ -9,7 +10,7 @@ const profiles=[
 ]
 const repository='https://github.com/SunneV/Eteru-ThreeJS-VFX'
 function releaseLink(cls='releaseMark'){
-  return '<a class="'+cls+'" href="'+repository+'" target="_blank" rel="noopener noreferrer" title="Open the Eteru-ThreeJS-VFX repository">v'+version+'</a>'
+  return '<a class="'+cls+'" href="'+repository+`" target="_blank" rel="noopener noreferrer" title="${th('about.openTheEteruThreeJsVfxRepository')}">v`+version+'</a>'
 }
 export function creatorLinks(showVersion=false){
   return (showVersion?releaseLink():'')+'<strong>SunneV</strong>'+profiles.map(([key,site,url,handle])=>{
@@ -20,35 +21,35 @@ export function creatorLinks(showVersion=false){
 
 export function help(showModal,btn){
   const features=[
-    ['Choose an effect','Search the library by name or #ID. Roll the dice for a random preset.'],
-    ['Generate a variation','Use Tune to adjust scale and motion. Try a new palette, wind direction or render style.'],
-    ['Export','Save a Three.js module, a shader atlas, an image or a video. Save a JSON project to reuse the settings.']
+    [msg('about.chooseAnEffect'),msg('about.searchTheLibraryByNameOrId')],
+    [msg('about.generateAVariation'),msg('about.useTuneToAdjustScaleAndMotion')],
+    [msg('common.export'),msg('about.saveAThreeJsModuleAShader')]
   ]
   const shortcutGroups=[
-    ['Playback & Timeline',[['Space','Play / pause'],['R','Replay from start'],[', / .','Step frame'],['I / O','Set A–B points'],['P','Loop phase or range'],['T','Show / hide tracks'],['Drag divider','Retime effect phases']]],
-    ['Library & Navigation',[['K','Effect library'],['J','JavaScript catalog'],['G','3D stills gallery'],['L','Random effect'],['←  →','Previous / next effect']]],
-    ['Studio Pro & Camera',[['Shift+S','Scene Catalog'],['N','Node Graph Inspector'],['D','Live Debugger & Gizmos'],['Shift+L','Live MCP Sync'],['0 / C','Reset camera / View'],['M','Preview sound']]],
-    ['Workspace',[['Ctrl Z / Y','Undo / Redo'],['H','Hide / show HUD'],['F','Fullscreen'],['?','About & shortcuts'],['Drag header','Move panel'],['Double-click header','Reset panel position']]]
+    [msg('about.playbackTimeline'),[['Space',msg('about.playPause')],['R',msg('about.replayFromStart')],[', / .',msg('about.stepFrame')],['I / O',msg('about.setABPoints')],['P',msg('about.loopPhaseOrRange')],['T',msg('about.showHideTracks')],[msg('about.dragDivider'),msg('about.retimeEffectPhases')]]],
+    [msg('about.libraryNavigation'),[['K',msg('about.effectLibrary')],['J',msg('about.javaScriptCatalog')],['G',msg('about.text3dStillsGallery')],['L',msg('about.randomEffect')],['←  →',msg('about.previousNextEffect')]]],
+    [msg('about.studioProCamera'),[['Shift+S',msg('about.sceneCatalog')],['N',msg('about.nodeGraphInspector')],['D',msg('about.liveDebuggerGizmos')],['Shift+L',msg('about.liveMcpSync')],['0 / C',msg('about.resetCameraView')],['M',msg('about.previewSound')]]],
+    [msg('about.workspace'),[['Ctrl Z / Y',msg('about.undoRedo')],['H',msg('about.hideShowHud')],['F',msg('common.fullscreen')],['?',msg('about.aboutShortcuts')],[msg('about.dragHeader'),msg('about.movePanel')],[msg('about.doubleClickHeader'),msg('about.resetPanelPosition')]]]
   ]
-  showModal('help','About & Shortcuts','book',
+  showModal('help',msg('about.aboutShortcuts2'),'book',
     '<div class="about">'+
       '<div class="aboutHero">'+
         '<div class="aboutBrand">'+
           '<h3>Eteru-ThreeJS-VFX '+releaseLink('aboutVer')+'</h3>'+
-          '<p>Procedural VFX generator for Three.js r187 and WebGL 2. Open Combat Studio to build attacks or browse the effect library by use.</p>'+
+          `<p>${th('about.proceduralVfxGeneratorForThreeJsR187')}</p>`+
         '</div>'+
         '<div class="creatorLinks">'+creatorLinks()+'</div>'+
       '</div>'+
       '<div class="aboutCards">'+features.map(([t,d])=>'<div class="aboutCard"><b>'+t+'</b><p>'+d+'</p></div>').join('')+'</div>'+
-      '<div class="aboutSectionTitle">Keyboard Shortcuts</div>'+
+      `<div class="aboutSectionTitle">${th('about.keyboardShortcuts')}</div>`+
       '<div class="shortcutGrid">'+shortcutGroups.map(([title,rows])=>
         '<div class="shortcutGroup"><h4>'+title+'</h4>'+
         rows.map(([k,label])=>'<div class="shortcutRow"><span>'+label+'</span><kbd>'+k+'</kbd></div>').join('')+
         '</div>').join('')+
       '</div>'+
       '<div class="aboutFoot">'+
-        '<span class="aboutCredit">Apache-2.0 · <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX" target="_blank" rel="noopener noreferrer">Source code</a></span>'+
-        btn('licenses',icon('file')+'Licenses & Notices','View Apache-2.0 and third-party licenses','action')+
+        `<span class="aboutCredit">Apache-2.0 · <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX" target="_blank" rel="noopener noreferrer">${th('about.sourceCode')}</a></span>`+
+        btn('licenses',icon('file')+msg('about.licensesNotices'),msg('about.viewApache20AndThirdParty'),'action')+
       '</div>'+
     '</div>')
 }
@@ -61,5 +62,5 @@ export async function licenses(showModal){
   if(!text)try{
     text=(await Promise.all(['LICENSE','NOTICE','THIRD_PARTY.md',...['three','bree-serif','nunito'].map(k=>'vendor/'+k+'.LICENSE.txt')].map(async name=>(await fetch('./'+name)).text()))).join('\n\n')
   }catch{text='LICENSE · NOTICE · THIRD_PARTY.md'}
-  showModal('license','Licenses','book','<pre>'+esc(text)+'</pre>')
+  showModal('license',msg('about.licenses'),'book','<pre>'+esc(text)+'</pre>')
 }

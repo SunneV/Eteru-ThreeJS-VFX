@@ -1,3 +1,5 @@
+import {label,t} from '../i18n/runtime.js'
+import {sceneLabel} from './sceneText.js'
 import {buildSoloPartDocument} from '../catalog/breakdown.js'
 import {byId} from '../catalog/collection.js'
 import {SCENE_BY_ID} from '../catalog/scenes.js'
@@ -21,7 +23,7 @@ export function createSoloInspector({session,clock,dialogs,view,timeline,selecti
       try{
         if(!areKindsLoaded(needed))await ensureKinds(needed)
       }catch(error){
-        if(current())toast('Failed to load effect: '+error.message)
+        if(current())toast(t('scenes.effectFailed',{error:error.message}))
         return
       }
       if(!current())return
@@ -44,7 +46,7 @@ export function createSoloInspector({session,clock,dialogs,view,timeline,selecti
       if(!current())return
       if(!loaded){session.soloContext=previous;return}
     }
-    toast('Solo component: '+built.label)
+    toast(t('scenes.component',{name:label('creativeParts',built.label)}))
   }
 }
 
@@ -76,7 +78,7 @@ export function createScenePlayer({session,clock,dialogs,view,timeline,studio,op
       if(toolAction==='nle')timeline.setNle(true)
       view.syncStudioBar()
     }catch(error){
-      if(!session.disposed)toast('Could not load scene '+entry.name+': '+(error?.message||'error'))
+      if(!session.disposed)toast(t('scenes.sceneFailed',{name:sceneLabel(entry,entry.name),error:error?.message||t('scenes.error')}))
     }
   }
 }

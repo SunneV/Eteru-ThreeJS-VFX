@@ -1,5 +1,9 @@
 import {delivery} from './delivery.js'
-import {exportMenu} from './exportMenu.js'
+import {exportMenu,localizeExportMenu,setExportLabel,setExportTitle} from './exportMenu.js'
+import {deliveryMessage} from './deliveryErrors.js'
+import {label,onLanguageChange,t} from '../i18n/runtime.js'
+import {SCENE_BY_ID} from '../catalog/scenes.js'
+import {sceneLabel} from './sceneText.js'
 import {slug} from '../core/slug.js'
 import {contacts} from '../engine/events/index.js'
 import {names,timecode} from '../i18n/lang.js'
@@ -14,9 +18,44 @@ export function activeCapture({combat,currentDoc},positionInCycle){
   const name=currentDoc.raw.name||'Composition'
   return {name,slug:slug(name).slice(0,70)||'document',time:positionInCycle()}
 }
+function compareLabels({lodOnly,modesList,frame}){
+  return {
+    title:lodOnly?t('delivery.lodCompare'):t('delivery.styleCompare'),
+    hint:t('delivery.compareHint',{time:timecode(frame)}),
+    styles:modesList.map(key=>lodOnly?'LOD '+key:label('editorTerms',modes[key][0]))
+  }
+}
+
 export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeModal,sound,timeline,
   positionInCycle,syncHud,toast,setWorking,setPlayback,resetClock}){
-  const media=delivery({btn,icon,esc,showModal,dialog})
+  function captureName(capture,doc){
+    if(!doc)return read().combat?.capture?.name??capture.name
+    if(!doc.raw.name)return label('editorTerms','Composition')
+    const scene=SCENE_BY_ID[doc.sceneId]
+    return scene?.name===doc.raw.name?sceneLabel(scene,doc.raw.name):doc.raw.name
+  }
+  const media=delivery({btn,icon,esc,showModal,dialog,captureName})
+  let menu,comparison,progress
+  const unsubscribe=onLanguageChange(()=>{
+    if(menu&&dialog.querySelector('.outGroups')){
+      const {state,combat,currentDoc}=read()
+      if(combat||currentDoc)menu.name=captureName(combat?.capture,currentDoc)
+      else menu.name='#'+state.id+' · '+names(state)[0]
+      localizeExportMenu(dialog,menu)
+      setExportTitle(dialog,progress?t(progress.key,progress.args):t('common.export'))
+    }
+    if(comparison&&dialog.querySelector('.fourViews')){
+      const labels=compareLabels(comparison)
+      setExportTitle(dialog,labels.title)
+      dialog.querySelector('.fourViews + .small').textContent=labels.hint
+      dialog.querySelectorAll('.comparison').forEach((button,i)=>setExportLabel(button,'b',labels.styles[i]))
+    }
+  })
+  function dispose(){
+    unsubscribe()
+    media.dispose()
+    menu=comparison=progress=null
+  }
   function exporting(){
     const snapshot=read()
     const {state,combat,creativeMode,currentDoc,modal,canvas,stage}=snapshot
@@ -24,11 +63,13 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
     const mode=combat?'combat':(creativeMode||currentDoc?.resolved?.level==='composition')?'creative':currentDoc?'document':'preset'
     const back=modal==='delivery'?media.format:null
     const canRecord=typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported?.('video/webm')&&!!canvas.captureStream
-    showModal('exports','Export','download',exportMenu({
-      btn,esc,mode,name:capture?.name??('#'+state.id+' · '+names(state)[0]),
+    progress=null
+    menu={
+      btn,esc,mode,name:capture?captureName(capture,currentDoc):'#'+state.id+' · '+names(state)[0],
       time:capture?.time??positionInCycle(),selection:timeline.selection,duration:s.duration/(s.energy*s.rate),
       canRecord,audio:!capture&&sound.enabled&&contacts(state).length,flat:stage.flat
-    }))
+    }
+    showModal('exports',t('common.export'),'download',exportMenu(menu))
     dialog.querySelector('[data-act="save:'+(back||'gif')+'"]')?.focus()
   }
   async function exportFile(k){
@@ -43,8 +84,13 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
     setWorking(true)
     try{
       dialog.querySelectorAll('button').forEach(b=>b.disabled=true)
-      const update=msg=>{if(!read().disposed)dialog.querySelector('#modalName').textContent=msg}
-      update('Preparing file…')
+      const update=(_text,args)=>{
+        if(read().disposed)return
+        const key=!args?'delivery.prepare':k==='sheet'?'delivery.sheetFrame':'delivery.recording'
+        progress={key,args}
+        setExportTitle(dialog,t(key,args))
+      }
+      update()
       if(k==='json'){
         if(currentDoc)saveDocument(currentDoc.raw,capture.slug)
         else saveProject(state)
@@ -66,9 +112,9 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
         stage.draw(0,0,true)
         await recordClip(state,canvas,update,sound)
       }
-      if(!read().disposed){setWorking(false);closeModal();toast('File ready to download')}
+      if(!read().disposed){setWorking(false);closeModal();toast(t('delivery.download'))}
     }catch(err){
-      if(!read().disposed){console.error(err);setWorking(false);exporting();toast('Export failed. '+err.message)}
+      if(!read().disposed){console.error(err);setWorking(false);exporting();toast(err?.message?t('delivery.failedWithReason',{message:deliveryMessage(err.message)}):t('delivery.failed'))}
     }finally{
       setWorking(false)
       if(!read().disposed){
@@ -88,13 +134,13 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
       setWorking(false)
       closeModal()
       resetClock()
-      toast(saved?'Export ready':'Export cancelled')
+      toast(saved?t('delivery.ready'):t('delivery.cancelled'))
     }catch(error){
       if(read().disposed)return
       setWorking(false)
       console.error(error)
       closeModal()
-      toast(error?.message?'Export error · '+error.message:'Export failed')
+      toast(error?.message?t('delivery.error',{message:deliveryMessage(error.message)}):t('delivery.failed'))
     }
   }
 
@@ -102,8 +148,11 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
     const {state:initial,time}=read()
     const modesList=lodOnly?['0','1','2','3']:Object.keys(modes)
     const at=time>=span&&!initial.repeat?span*.42:time
-    const content=modesList.map((k,i)=>btn((lodOnly?'applyLod:':'applyStyle:')+k,'<span class="still" id="still'+i+'"></span><b>'+(lodOnly?'LOD '+k:modes[k][0])+'</b>',lodOnly?'LOD '+k:modes[k][0],'comparison')).join('')
-    showModal('compare',lodOnly?'LOD comparison':'Style comparison','layers','<div class="fourViews">'+content+'</div><p class="small">Frame '+timecode(at%span)+' · Choose a version to apply it.</p>')
+    comparison={lodOnly,modesList,frame:at%span}
+    const labels=compareLabels(comparison)
+    const content=modesList.map((key,i)=>btn((lodOnly?'applyLod:':'applyStyle:')+key,
+      '<span class="still" id="still'+i+'"></span><b>'+esc(labels.styles[i])+'</b>',labels.styles[i],'comparison')).join('')
+    showModal('compare',labels.title,'layers','<div class="fourViews">'+content+'</div><p class="small">'+esc(labels.hint)+'</p>')
     const host=dialog.querySelector('.fourViews')
     for(const [i,k] of modesList.entries()){
       await new Promise(resolve=>requestAnimationFrame(resolve))
@@ -121,5 +170,5 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
     }
   }
 
-  return {compare,exporting,exportFile,bake,saveSource:()=>saveOffline(read().state),cancel:media.cancel,dispose:media.dispose}
+  return {compare,exporting,exportFile,bake,saveSource:()=>saveOffline(read().state),cancel:media.cancel,dispose}
 }

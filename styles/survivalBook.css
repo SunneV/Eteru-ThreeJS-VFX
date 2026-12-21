@@ -72,7 +72,8 @@
   .svBook>header{gap:1em}
   #survivalStudio .svBook>header button{padding:.45em .72em}
   .svDiscovery{font-size:.86em}
-  .svDiscovery b{display:block}
+  .svBook>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.18em 1em}
+  .svBook>header button{grid-area:1/2/3/3}
   .svBook>article{gap:.85em;border:0;border-top:1px solid var(--line);overflow:auto}
   .svIdentity{display:flex;align-items:center;justify-content:space-between;gap:.9em}
   #survivalStudio .svIdentity h2{order:-1;font-size:1.84em;margin:0}
@@ -123,3 +124,5 @@
   .svBookStage small{display:none}
   #survivalStudio .svBook .svToModel{min-height:28px;padding:.32em .6em;margin:.55em}
 }
+
+.svMenu .svBookButton b{right:.45em;top:.45em}

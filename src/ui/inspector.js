@@ -1,3 +1,5 @@
+import {t,label} from '../i18n/runtime.js'
+import {escapeHtml as esc} from './dom.js'
 import {listeners} from '../engine/listeners.js'
 import {effects,byId} from '../catalog/collection.js'
 import {controlsOf} from '../core/registry.js'
@@ -25,10 +27,11 @@ function rows(list,s,ui){
     if(row.when&&!row.when(s))continue
     if(row.type==='range')html+=ui.range(row.key)
     else if(row.type==='pair')html+='<div class="twinFields">'+row.keys.map(ui.range).join('')+'</div>'
-    else if(row.type==='hint')html+='<p class="hint">'+(typeof row.text==='function'?row.text(s,ui):row.text)+'</p>'
+    else if(row.type==='hint')html+='<p class="hint">'+esc(typeof row.text==='function'?ui.names(s)[1]:label('editorTerms',row.text))+'</p>'
     else if(row.type==='select'){
-      const options=typeof row.options==='function'?row.options(s,ui):row.options
-      html+=ui.select(row.key,row.label,options,row.value?row.value(s,ui):s[row.key])
+      const options=typeof row.options==='function'?row.options(s,ui):
+        Object.fromEntries(Object.entries(row.options).map(([id,name])=>[id,label('editorTerms',name)]))
+      html+=ui.select(row.key,esc(label('editorTerms',row.label)),options,row.value?row.value(s,ui):s[row.key])
     }
   }
   return html
@@ -42,18 +45,18 @@ export function specific(s,{range,optionsList,volleyOptions}){
   else if(s.cine)html+=sequencePickers(s,select)
   html+=rows(own.lead,s,ui)
   if(isArsenal(s)){
-    html+=select('weapon','Blade profile',{
-      12:'Dawn · shield guard',20:'Royal · broad',29:'Zenith · long'
+    html+=select('weapon',t('library.bladeProfile'),{
+      12:t('library.dawnShieldGuard'),20:t('library.royalBroad'),29:t('library.zenithLong')
     },s.variant)
   }else if(list.length>1&&!own.panel){
     const variants=Object.fromEntries(list.map(e=>[e.id,names(e)[0].split(' · ').at(-1)]))
-    html+=select('variant','Variant',variants,s.id)
+    html+=select('variant',t('library.variant'),variants,s.id)
   }
   // A kind with its own panel (volley) renders it here and keeps no section.
   if(own.panel)html+=volleyOptions()
-  if(s.shieldMode&&!own.shieldModes)html+=select('shieldMode','Behavior',{still:'Static',active:'Active surface'},s.shieldMode)
+  if(s.shieldMode&&!own.shieldModes)html+=select('shieldMode',t('library.behavior'),{still:t('navigation.static'),active:t('library.activeSurface')},s.shieldMode)
   html+=rows(own.fields,s,ui)
   if(own.panel)return html
-  const title=s.cine?'Sequence':own.title??'Variation'
+  const title=s.cine?t('library.sequence'):esc(label('editorTerms',own.title)??t('library.variation'))
   return section('specific-'+s.kind,title,html)
 }

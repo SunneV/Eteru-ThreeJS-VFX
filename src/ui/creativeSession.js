@@ -1,3 +1,4 @@
+import {newProjectTitle} from './projectTitle.js'
 import {createEmptyCreativeDoc} from '../catalog/creativeConvert.js'
 
 // Keep the previous look across consecutive projects. The opening request
@@ -9,7 +10,7 @@ export function createCreativeSession({session,clock,studio,tracks,projects,dial
 
   async function newProject(){
     if(session.disposed||session.warming)return
-    if(!await opener.enterCreative(createEmptyCreativeDoc()))return
+    if(!await opener.enterCreative(newProjectTitle(createEmptyCreativeDoc())))return
     if(!session.disposed&&session.creativeMode&&!session.currentDoc.raw.layers.length&&!projects.active)
       history.replaceState(history.state,'','?creative=new')
   }

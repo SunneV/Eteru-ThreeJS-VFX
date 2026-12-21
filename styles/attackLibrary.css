@@ -16,10 +16,20 @@
   #combatStudio .acActions{padding:6px;gap:4px}
   #combatStudio .acActions button{padding-inline:5px;font-size:11px}
   #combatStudio .acActions b{display:none}
-  .acPower{width:100%}
+  .acPower{width:100%;flex-wrap:wrap}
+  #combatStudio .acActions .acPower button{flex:1 0 auto;padding-inline:4px}
   #combatStudio .acActions button{flex:1}
 }
-#combatStudio .acTop strong{display:block;margin-right:auto;white-space:nowrap}
+#combatStudio .acTop strong{display:block;flex:1;margin-right:auto;min-width:0;line-height:1.2}
+#combatStudio .acTop label{min-width:0}
+#combatStudio .acTop>svg,#combatStudio .acTop [data-dismiss],#combatStudio .acTop [data-stars]{flex:none}
+#combatStudio .attackBrowser{overflow-wrap:anywhere;hyphens:auto}
+#combatStudio .acPower{min-width:0;max-width:100%}
+#combatStudio .acInfo b{max-width:46%;flex-shrink:0}
+#combatStudio .acText button{line-height:1.25}
+#combatStudio .acActions button{line-height:1.22}
+#combatStudio .acActions button span{min-width:0}
+#combatStudio .acTop label:focus-within{border-color:var(--cb-active)}
 .acTop label{background:var(--veil);border:1px solid var(--bar-line);padding:6px 9px;border-radius:6px;width:min(35%,350px)}
 .acTop input[type=search]{border:0;width:100%;outline:none;background:transparent}
 .acTop input::placeholder{color:inherit;opacity:.72}
@@ -48,7 +58,7 @@
 .acText{padding:9px 11px 10px;display:flex;flex:1 0 auto;flex-direction:column;gap:3px;align-items:start}
 .acText b{font:17px/1.1 Bree,Georgia,serif}
 .acText p{font-size:12px;line-height:1.35;font-weight:650;margin:4px 0 7px;opacity:.85}
-.acText small{color:var(--forest);font-size:11px;text-transform:capitalize}
+.acText small{color:var(--forest);font-size:11px}
 .acText>div{margin-top:auto;width:100%}
 #combatStudio .acText button{flex:1}
 #combatStudio .acText [data-play]{background:var(--cb-active);color:var(--cb-on)}
@@ -73,4 +83,27 @@
   #combatStudio .acText button{font-size:11px;padding:4px}
   #combatStudio .acStill span{font-size:10px;padding-left:6px}
 }
-@media(max-width:360px){.acGrid{grid-template-columns:1fr}}
+@media(max-width:670px) and (min-height:511px){
+  #combatStudio .wardBrowser .acDivider{display:none}
+  #combatStudio .wardBrowser [data-scope]{flex:1 0 calc(50% - 2px)}
+  #combatStudio .wardBrowser [data-material]{flex:1 0 auto;padding-inline:3px;font-size:clamp(10px,3vw,11px)}
+  #combatStudio .wardBrowser [data-original]{flex:1 0 100%}
+}
+@media(max-width:490px){
+  #combatStudio .acTop [data-stars] span{display:none}
+  #combatStudio .acTop strong{padding:0;font-size:13px}
+  #combatStudio .acTop{gap:5px}
+  #combatStudio .acText>div{flex-wrap:wrap;gap:4px}
+  #combatStudio .acText button{flex:1 1 4.8em}
+}
+@media(max-width:390px){.acGrid{grid-template-columns:1fr}}
+@media(max-height:510px){
+  #combatStudio .attackBrowser{height:97dvh}
+  #combatStudio .attackBrowser .acTop{padding:4px 8px;flex-wrap:nowrap}
+  #combatStudio .acTop label{width:37%;order:0}
+  #combatStudio .acTop [data-stars] span{display:none}
+  #combatStudio .acActions{flex-wrap:nowrap;overflow-x:auto;padding:3px 8px;gap:4px;scrollbar-width:thin}
+  #combatStudio .acActions button{white-space:nowrap;flex:none}
+  #combatStudio .acPower{flex:none;width:auto;max-width:none}
+  #combatStudio .acInfo{margin:5px 8px}
+}

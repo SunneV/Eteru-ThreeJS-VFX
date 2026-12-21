@@ -59,14 +59,17 @@ export function createGraveyardWorld(scene,mist){
   root.add(motes)
   function update(run,dt,lod,portrait,view){
     const axis=run.specimen?0:hallAxis
-    hall.position.set(axis,0,axis)
+    const pan=run.trip
+    const travel=pan?(pan.offset-.92*pan.arc)*Math.SQRT1_2:0
+    hall.position.set(axis-travel,0,axis+travel)
     hall.rotation.y=run.specimen?0:Math.PI
     hall.visible=portrait
     arena.visible=!portrait
-    paving.update(run,dt,lod,portrait)
+    paving.update(run,dt,lod,portrait,travel)
     ruins.sync(run,portrait,lod,view)
     meadow.update(run,lod,portrait,view)
     u.center.value.set(run.entry?.x??run.x,run.entry?.z??run.z)
+    if(pan)u.center.value.set(axis-travel,axis+travel)
     u.seconds.value=run.airTime
     u.scale.value=portrait?86:67
     dust.setDrawRange(0,200+lod*260)

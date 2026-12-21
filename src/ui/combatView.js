@@ -1,4 +1,7 @@
-import {escapeHtml as esc,updateMarkup} from './dom.js'
+import {languageSlot} from './languageMenu.js'
+import {formatNumber,label,t} from '../i18n/runtime.js'
+import {npcCount,term} from './combatText.js'
+import {escapeHtml as esc,translatedHtml as th,updateMarkup} from './dom.js'
 import {isFilm} from '../engine/look.js'
 import {exampleMarkup} from './combatExamples.js'
 import {workspaceNav,styleLabels,exportButton} from './workspaceNav.js'
@@ -11,22 +14,12 @@ import {pages,tabs,button,field,row,titleOf,combatPage} from './combatPanel.js'
 export function mountCombatView(){
   const root=document.createElement('section')
   root.id='combatStudio'
-  root.setAttribute('aria-label','Attack builder')
-  const tool=(cmd,glyph,tip,word='')=>button(cmd,icon(glyph)+(word?'<span>'+word+'</span>':''),null,tip)
   root.innerHTML='<div class="cbTop">'+workspaceNav('context')+
-    '<div class="paper cbBar cbTools">'+tool('undo','undo','Undo (Ctrl+Z)')+tool('redo','redo','Redo (Ctrl+Y)')+
-    tool('examples','film','Choose a fight plan','Fight plans')+(manualControlEnabled?tool('manual','play','Control the attacker (G)','Play · WASD'):'')+
-    tool('view','eye','Toggle cinematic or side camera (C)','Side')+tool('out','minus','Zoom out')+tool('camera','focus','Reset camera (0)')+tool('in','plus','Zoom in (+)')+
-    tool('mist','mist','Toggle reactive ground mist','Mist')+
-    tool('style','image','Style and quality','Style')+tool('openCreative','wand','Open attack VFX in Creative Studio','Creative')+tool('full','full','Fullscreen (F)')+
-    exportButton('fight')+
-    tool('inspector','rail','Show or hide attack settings')+'</div></div>'+
-    (manualControlEnabled?'<div class="paper cbHelp" hidden>WASD · Move &nbsp; / &nbsp; Click · Attack &nbsp; / &nbsp; Hold · Charge <b></b></div>':'')+
-    '<aside class="paper"><header><b></b>'+
-    tool('inspector','close','Hide settings')+'</header>'+
-    '<nav aria-label="Build an attack"></nav><div class="cbFields"></div>'+
-    '<footer><label>Seed <input type="number" aria-label="Seed" min="0" max="2147483647" data-battle-field="seed"></label>'+
-    tool('random','dice','New variation and opponent positions','Reroll')+'</footer></aside>'
+    '<div class="paper cbBar cbTools"><div class="cbActions"></div>'+languageSlot+'</div></div>'+
+    (manualControlEnabled?'<div class="paper cbHelp" hidden><span></span> <b></b></div>':'')+
+    '<aside class="paper"><header><b></b></header>'+
+    '<nav></nav><div class="cbFields"></div>'+
+    '<footer><label><span></span> <input type="number" min="0" max="2147483647" data-battle-field="seed"></label></footer></aside>'
   document.getElementById('stage').append(root)
   document.body.classList.add('combatActive')
   const $=q=>root.querySelector(q),fields=$('.cbFields')
@@ -34,13 +27,47 @@ export function mountCombatView(){
   const hud=document.getElementById('hud'),hudWasHidden=hud.hidden
   hud.hidden=false
 
+  function translate(){
+    const tool=(cmd,glyph,tip,word)=>button(cmd,icon(glyph)+(word?'<span>'+th(word)+'</span>':''),null,t(tip))
+    root.setAttribute('aria-label',t('combat.builder'))
+    updateMarkup($('.cbActions'),tool('undo','undo','combat.undo')+tool('redo','redo','combat.redo')+
+      tool('examples','film','combat.choosePlan','combat.plans')+(manualControlEnabled?tool('manual','play','combat.manualControl','combat.manual'):'')+
+      tool('view','eye','combat.toggleCamera','combat.side')+tool('out','minus','combat.zoomOut')+tool('camera','focus','combat.resetCamera')+tool('in','plus','combat.zoomIn')+
+      tool('mist','mist','combat.toggleMist','combat.mist')+
+      tool('style','image','combat.styleQuality','common.style')+tool('openCreative','wand','combat.openCreative','common.creative')+
+      tool('full','full','combat.fullscreen')+exportButton('fight')+tool('inspector','rail','combat.toggleSettings'))
+    if(manualControlEnabled)$('.cbHelp span').textContent=[t('combat.move'),t('combat.click'),t('combat.hold')].join('  /  ')
+    $('nav').setAttribute('aria-label',t('combat.build'))
+    $('footer label span').textContent=t('combat.seed')
+    $('[data-battle-field=seed]').setAttribute('aria-label',t('combat.seed'))
+    $('header button')?.remove()
+    $('header').insertAdjacentHTML('beforeend',tool('inspector','close','combat.hideSettings'))
+    $('footer button')?.remove()
+    $('footer').insertAdjacentHTML('beforeend',tool('random','dice','combat.newVariation','combat.reroll'))
+  }
+  translate()
+
+  function retranslate(show){
+    const seed=$('[data-battle-field=seed]'),value=seed.value
+    const scroll=fields.scrollTop,tools=$('.cbActions').scrollLeft
+    const focus=document.activeElement,within=root.contains(focus)&&!focus.closest('[data-language-slot]')
+    const index=within?[...root.querySelectorAll('button,input,select')].indexOf(focus):-1
+    $('.wsDock').outerHTML=workspaceNav('context')
+    translate()
+    show()
+    seed.value=value
+    fields.scrollTop=scroll
+    $('.cbActions').scrollLeft=tools
+    if(index>=0&&!focus.isConnected)root.querySelectorAll('button,input,select')[index]?.focus({preventScroll:true})
+  }
+
   function setSpeed(speed){
-    updateMarkup(score.querySelector('#speed'),speed+'×'+icon('chevron'))
+    updateMarkup(score.querySelector('#speed'),formatNumber(speed)+'×'+icon('chevron'))
   }
   function syncShuffle(shuffle,library){
     const random=$('[data-battle=shuffle]')
     random.setAttribute('aria-pressed',String(shuffle))
-    random.title=shuffle?'Stop shuffle · '+library.size+' variants':'Shuffle · '+library.size+' variants'
+    random.title=t(shuffle?'combat.stopShuffle':'combat.shuffle',{count:library.size})
     random.setAttribute('aria-label',random.title)
   }
   function syncMist(c,take,mistOpen){
@@ -48,14 +75,14 @@ export function mountCombatView(){
     for(const button of root.querySelectorAll('[data-battle=mist]')){
       button.disabled=!take.mistSupported
       button.setAttribute('aria-pressed',String(on))
-      button.title=button.disabled?'Mist requires floating-point WebGL targets':on?'Turn ground mist off':'Turn ground mist on'
-      button.setAttribute('aria-label','Reactive ground mist')
-      button.querySelector('span').textContent=on?'Mist ON':'Mist OFF'
+      button.title=t(button.disabled?'combat.mistSupport':on?'combat.mistOffTip':'combat.mistOnTip')
+      button.setAttribute('aria-label',t('combat.groundMist'))
+      button.querySelector('span').textContent=t(on?'combat.mistOn':'combat.mistOff')
     }
     const head=$('.cbMistHead')
     if(!head)return
     head.setAttribute('aria-expanded',String(mistOpen))
-    head.querySelector('small').textContent=on?c.mistDensity+'%':'Off'
+    head.querySelector('small').textContent=on?c.mistDensity+'%':t('common.off')
     $('#mistFields').hidden=!mistOpen
     for(const slider of fields.querySelectorAll('[data-mist]')){
       slider.disabled=!on
@@ -65,12 +92,12 @@ export function mountCombatView(){
     }
   }
   function show({c,page,player,palette,look,speed,linkedTheme,undo,redo,take,mistOpen,shuffle,library}){
-    const labels=[titleOf(c),c.enemies+' NPC'+(c.enemies>1?'s':''),impacts[c.impact],elements[c.skin].name]
-    $('header b').textContent=labels[0]+' · '+labels[3]
-    updateMarkup($('nav'),pages.map((name,i)=>button('page:'+i,(i?icon(tabs[i]):equipmentIcon('sword'))+esc(name),i===page,name+' · '+labels[i])).join(''))
-    const choices=(key,values)=>row(Object.entries(values).map(([v,name])=>button(key+':'+v,esc(name),look[key]===v)).join(''),3)
-    const markup=page===5?exampleMarkup(c):page===4?field('Style',choices('style',styleLabels))+
-      field('Quality',choices('quality',{eco:'Eco',auto:'Auto',ultra:'Ultra'})):combatPage(c,page,palette.mode)
+    const labels=[titleOf(c),npcCount(c.enemies),term(impacts[c.impact]),term(elements[c.skin].name)]
+    $('header b').title=$('header b').textContent=labels[0]+' · '+labels[3]
+    updateMarkup($('nav'),pages().map((name,i)=>button('page:'+i,(i?icon(tabs[i]):equipmentIcon('sword'))+esc(name),i===page,name+' · '+labels[i])).join(''))
+    const choices=(key,values)=>row(Object.entries(values).map(([v,name])=>button(key+':'+v,esc(label('common',name)),look[key]===v)).join(''),3)
+    const markup=page===5?exampleMarkup(c):page===4?field(th('common.style'),choices('style',styleLabels))+
+      field(th('common.quality'),choices('quality',{eco:'Eco',auto:'Auto',ultra:'Ultra'})):combatPage(c,page,palette.mode)
     // Form values are mutable DOM state. User input invalidates the last
     // template even when undo restores the exact original markup.
     if(markup!==previous){
@@ -82,12 +109,12 @@ export function mountCombatView(){
     for(const [key,val] of Object.entries({manual:!!player,examples:page===5&&!$('aside').hidden,style:page===4&&!$('aside').hidden,inspector:!$('aside').hidden})){
       $('[data-battle='+key+']')?.setAttribute('aria-pressed',String(val))
     }
-    if(manualControlEnabled)$('[data-battle=manual] span').textContent=player?'Exit play':'Play · WASD'
+    if(manualControlEnabled)$('[data-battle=manual] span').textContent=t(player?'combat.leavePlay':'combat.manual')
     if(manualControlEnabled)$('.cbHelp').hidden=!player
     syncShuffle(shuffle,library)
     const view=$('[data-battle=view]')
     view.setAttribute('aria-pressed',String(c.camera==='cinema'))
-    view.querySelector('span').textContent=c.camera==='cinema'?'Cinema':'Side'
+    view.querySelector('span').textContent=t(c.camera==='cinema'?'common.cinema':'combat.side')
     $('[data-battle=undo]').disabled=!undo.length
     $('[data-battle=redo]').disabled=!redo.length
     document.body.classList.toggle('cinematic',!linkedTheme||isFilm(look.style))
@@ -102,5 +129,5 @@ export function mountCombatView(){
     hud.hidden=hudWasHidden
     document.body.classList.remove('combatActive')
   }
-  return {root,fields,$,syncMist,syncShuffle,show,setSpeed,dispose}
+  return {root,fields,$,retranslate,syncMist,syncShuffle,show,setSpeed,dispose}
 }

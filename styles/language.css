@@ -1,0 +1,112 @@
+/* Language selection is part of the active view, including top-layer dialogs. */
+eteru-language[data-language-slot]{
+  --lang-edge:#a2b3c047;--lang-fill:#13202ff5;--lang-ink:#f7ecd5;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 74px;
+  min-width:74px;width:74px;height:34px;padding:4px 5px;gap:5px;
+  border:1px solid var(--lang-edge);border-radius:8px;
+  background:var(--lang-fill);color:var(--lang-ink);pointer-events:auto;
+  font:900 12px/1 Nunito,system-ui,sans-serif;cursor:pointer;letter-spacing:.025em;
+  user-select:none;touch-action:manipulation;transition:border-color .15s,background-color .15s
+}
+body:not(.cinematic,.combatActive,.survivalActive,.creativeActive) eteru-language[data-language-slot]{
+  --lang-fill:var(--paper);--lang-edge:var(--bar-line);--lang-ink:var(--forest)
+}
+eteru-language[data-language-slot]:is(:hover,[aria-expanded=true]){border-color:#f5c46b;background-color:#273441;color:#fff4db}
+eteru-language[data-language-slot]:focus-visible{outline:2px solid #ffc563;outline-offset:2px}
+eteru-language[data-language-slot]>img,#languageMenu .languageGrid img{
+  display:block;width:24px;height:18px;flex:none;border-radius:3px;box-shadow:0 0 0 1px #93a6b766;object-fit:cover
+}
+eteru-language[data-language-slot]>b{display:inline;font:inherit;color:inherit;white-space:nowrap;letter-spacing:inherit;padding:0}
+eteru-language[data-language-slot]>svg{display:block;width:9px;height:6px;flex:none;margin:0;color:inherit;opacity:.76}
+eteru-language[data-language-slot]>*{pointer-events:none}
+#languageFallback{
+  position:fixed;inset:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto auto;
+  z-index:90;display:none
+}
+body.noHud #languageFallback,body:has(#loader:not([hidden])) #languageFallback,
+body.survivalActive:has(#survivalStudio.departing) #languageFallback,
+body.survivalActive:has(#survivalStudio:not([data-screen="home"],[data-screen="playing"])) #languageFallback{display:inline-flex}
+body.creativeActive #hud .actions eteru-language,body:has(#curtain:not([hidden])) :is(#languageFallback,#hud eteru-language){display:none}
+#dialog header eteru-language{margin-inline-start:auto}
+#dialog header eteru-language+button{margin-inline-start:0}
+#languageMenu{
+  position:fixed;inset:10px auto auto 10px;overflow:auto;overscroll-behavior:contain;
+  max-height:calc(100dvh - 20px);margin:0;padding:12px;width:min(460px,100vw - 20px);max-width:calc(100vw - 20px);
+  color:#f8efd9;background:linear-gradient(145deg,#172636,#0b1420);border:1px solid #9faabc59;
+  border-radius:14px;box-shadow:0 22px 65px #0008,0 1px 3px #0005;
+  font:800 14px/1.35 Nunito,system-ui,sans-serif;color-scheme:dark;scrollbar-width:thin
+}
+#languageMenu::backdrop{background:#0107104d}
+#languageMenu header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;padding:0 0 0 6px}
+#languageMenu h2{color:#ffdc95;font:900 16px/1.35 Nunito,system-ui,sans-serif;margin:0}
+#languageMenu .languageClose{width:32px;height:32px;border-radius:7px;color:#c5d2dd;font:normal 24px/1 system-ui}
+#languageMenu .languageGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#languageMenu [data-locale]{
+  display:grid;grid-template-columns:24px 1fr 21px;align-items:center;text-align:left;gap:9px;
+  min-height:44px;padding:7px 10px;border:1px solid transparent;border-radius:8px;
+  line-height:1.35;background:#ffffff06;color:#f5f2ea
+}
+#languageMenu .languageGrid b{font:900 11px/1 Nunito,system-ui,sans-serif;color:#95acbf;text-align:end}
+#languageMenu button:hover{background:#ffffff12}
+#languageMenu button:focus-visible{outline:2px solid #e8c984;outline-offset:-2px}
+#languageMenu [aria-pressed=true]{border-color:#e4b85caa;background:#ffca681c}
+#languageMenu [aria-pressed=true] :is(b,span){color:#ffda8c}
+#languageMenu p{color:#ffb19a;margin:10px}
+@media(max-width:445px){
+  #languageMenu{padding:9px}
+  #languageMenu [data-locale]{gap:4px;padding:5px;font-size:12px;grid-template-columns:24px 1fr 17px}
+  #languageMenu .languageGrid b{font-size:10px}
+}
+@media(max-width:364px){
+  #languageMenu .languageGrid{grid-template-columns:1fr}
+}
+@media(max-height:520px){
+  #languageMenu [data-locale]{min-height:36px}
+}
+:lang(th) :is(button,input,select,label,small,.svTag),#languageMenu [lang=th]{line-height:1.45;letter-spacing:normal}
+:root:is(:lang(ja),:lang(ko),:lang(zh),:lang(th),:lang(ru),:lang(uk)){font-synthesis:weight}
+:root:lang(ko){word-break:keep-all}
+
+/* Keep every language reachable while the workspace cards scroll independently. */
+#curtain:has(.workspaces){
+  --language-bar:54px;
+  --home-edge:max(10px,env(safe-area-inset-bottom));
+  --home-reserve:calc(var(--language-bar) + var(--home-edge) + 10px);
+  padding:10px 0 var(--home-reserve)
+}
+#dialog.workspaces{max-height:calc(100dvh - var(--home-reserve) - 10px)}
+#dialog .homeLanguages{
+  position:fixed;z-index:2;bottom:var(--home-edge);inset-inline:0;margin-inline:auto;
+  width:min(1136px,calc(100vw - 24px));height:var(--language-bar);
+  display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;align-items:stretch;
+  padding:5px;border:1px solid #aebccd3b;border-radius:13px;
+  background:linear-gradient(180deg,#172636,#101b28);box-shadow:0 6px 24px #02071159
+}
+#dialog .homeLanguages button{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0;
+  background:transparent;border-radius:8px;color:#c5d2df;border:1px solid transparent;
+  transition:background-color .15s,color .15s,border-color .15s
+}
+#dialog .homeLanguages img{
+  display:block;width:24px;height:18px;border-radius:3px;box-shadow:0 0 0 1px #cdd9e438
+}
+#dialog .homeLanguages b{font:900 12px/1 Nunito,system-ui,sans-serif;letter-spacing:.03em;color:inherit}
+#dialog .homeLanguages button:hover{background:#ffffff10;color:#fff4db}
+#dialog .homeLanguages button[aria-pressed=true]{border-color:#f4c572;background:#f8cf791c;color:#ffe0a6}
+#dialog .homeLanguages button:focus-visible{outline:2px solid #fff3cd;outline-offset:-3px}
+@media(max-width:1020px){
+  #curtain:has(.workspaces){--language-bar:94px}
+  #dialog .homeLanguages{grid-template-columns:repeat(8,minmax(0,1fr));max-width:660px}
+}
+@media(max-width:555px){
+  #curtain:has(.workspaces){--language-bar:104px}
+  #dialog .homeLanguages{width:calc(100vw - 12px);padding:3px;gap:2px}
+  #dialog .homeLanguages button{flex-direction:column;gap:4px}
+  #dialog .homeLanguages b{font-size:11px}
+}
+@media(max-height:500px) and (min-width:600px){
+  #curtain:has(.workspaces){--language-bar:55px;--home-edge:max(4px,env(safe-area-inset-bottom))}
+  #dialog .homeLanguages{grid-template-columns:repeat(16,minmax(0,1fr));max-width:none;padding:3px;gap:1px}
+  #dialog .homeLanguages button{flex-direction:column;gap:3px}
+  #dialog .homeLanguages b{font-size:10px}
+}

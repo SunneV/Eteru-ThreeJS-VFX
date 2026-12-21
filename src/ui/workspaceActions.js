@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {responseExample} from '../combat/responseExamples.js'
 import {showLiveSetup} from './liveSetup.js'
 
@@ -17,7 +18,7 @@ export function createWorkspaceActions({session,studio,timeline,dialogs,view,nav
       if(!session.creativeMode)return
       const {stage,state}=session
       const camera=key==='camera'
-      if(camera&&!stage?.cameraFrame){toast('Camera editing requires WebGL 2');return}
+      if(camera&&!stage?.cameraFrame){toast(t('navigation.cameraEditingRequiresWebGl2'));return}
       view.closeDrawers()
       liveBridge.openPopover(false)
       timeline.setNle(!camera,{expand:true})

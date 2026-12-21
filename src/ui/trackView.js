@@ -1,9 +1,11 @@
-import {escapeHtml as esc,isHexColor} from './dom.js'
+import {t} from '../i18n/runtime.js'
+import {unit as unitText} from './units.js'
+import {escapeHtml as esc,isHexColor,translatedHtml as th} from './dom.js'
 import {icon} from './icons.js'
 import {sameData} from './editorData.js'
 import {clamp,layerLimit,spanOf} from './trackEdits.js'
 
-export const seconds=x=>x.toFixed(2)+' s'
+export const seconds=x=>x.toFixed(2)+unitText(' s')
 export const pct=v=>(clamp(v,0,1)*100).toFixed(4)+'%'
 const tickSteps=[1,2,2.5,5,10]
 const beatColor=color=>isHexColor(color)?color:'#f59e0b'
@@ -12,34 +14,34 @@ function rowHeader(row,editable,count){
   const button=(action,text,title,on,disabled=false)=>
     `<button type="button" class="nleTiny ${on?'on':''}" data-nle="${action}:${esc(row.id)}" title="${title}" aria-label="${title}"${on==null?'':` aria-pressed="${on}"`}${disabled?' disabled':''}>${text}</button>`
   const id=esc(row.targetName)
-  const grip=editable?`<button type="button" class="nleGrip" data-nle="order:${id}" data-nle-drag="order" data-layer-as="${id}" title="Drag to reorder · Up or Down" aria-label="Reorder ${id}"></button>`:''
+  const grip=editable?`<button type="button" class="nleGrip" data-nle="order:${id}" data-nle-drag="order" data-layer-as="${id}" title="${th('timeline.dragToReorderUpOrDown')}" aria-label="Reorder ${id}"></button>`:''
   const label=editable?`<button type="button" class="nleRowSelect" data-nle="select:${id}" title="Select ${id}">${esc(row.label)}</button>`:
     `<span class="nleRowLabel" title="${esc(row.label)}">${esc(row.label)}</span>`
-  const visibility=hidden=>button('mute',icon(hidden?'hiddenEye':'eye'),hidden?'Show track':'Hide track',hidden)
-  const toggles=row.cue?`<span class="nleMS">${visibility(row.muted)}${button('dup',icon('copy'),'Clone cue')}${button('del','×','Delete cue')}</span>`:row.canMute?`<span class="nleMS">
-    ${editable?visibility(row.ownMute):button('mute','M','Mute track',row.ownMute)}
-    ${button('solo','S','Solo track',row.solo)}
-    ${editable?button('lock','L','Lock palette',row.lockedColor)+button('dup',icon('copy'),'Clone this track only',null,count>=layerLimit)+button('del','×','Delete track',null):''}</span>`:''
+  const visibility=hidden=>button('mute',icon(hidden?'hiddenEye':'eye'),hidden?t('timeline.showTrack'):t('timeline.hideTrack'),hidden)
+  const toggles=row.cue?`<span class="nleMS">${visibility(row.muted)}${button('dup',icon('copy'),t('timeline.cloneCue'))}${button('del','×',t('timeline.deleteCue'))}</span>`:row.canMute?`<span class="nleMS">
+    ${editable?visibility(row.ownMute):button('mute','M',t('timeline.muteTrack'),row.ownMute)}
+    ${button('solo','S',t('timeline.soloTrack'),row.solo)}
+    ${editable?button('lock','L',t('timeline.lockPalette'),row.lockedColor)+button('dup',icon('copy'),t('timeline.cloneThisTrackOnly'),null,count>=layerLimit)+button('del','×',t('timeline.deleteTrack'),null):''}</span>`:''
   return `<div class="nleHeadRow" data-row-id="${esc(row.id)}" style="--track-color:${row.color}">
     ${grip}<i class="nleCatDot"></i>${label}
     ${row.badge?`<span class="nleBadge ${esc(row.badge.toLowerCase())}">${esc(row.badge)}</span>`:''}
     ${toggles}</div>`
 }
 
-const handles=[
-  ['trimL','nleTrim nleTrimL','Trim start · Alt to change speed'],
-  ['trimR','nleTrim nleTrimR','Trim end · Alt to change speed'],
-  ['fadeIn','nleFadeHandle nleFadeL','Adjust fade in'],
-  ['fadeOut','nleFadeHandle nleFadeR','Adjust fade out']
+const handles=()=>[
+  ['trimL','nleTrim nleTrimL',t('timeline.trimStartAltToChangeSpeed')],
+  ['trimR','nleTrim nleTrimR',t('timeline.trimEndAltToChangeSpeed')],
+  ['fadeIn','nleFadeHandle nleFadeL',t('timeline.adjustFadeIn')],
+  ['fadeOut','nleFadeHandle nleFadeR',t('timeline.adjustFadeOut')]
 ]
 function rowLane(row,editable,duration){
   const as=esc(row.targetName)
   const target=row.cue?'':'data-layer-as="'+as+'"'
-  const grips=editable||row.cue?(row.cue?handles.slice(0,2):handles).map(([op,cls,label])=>
+  const grips=editable||row.cue?(row.cue?handles().slice(0,2):handles()).map(([op,cls,label])=>
     `<i class="${cls}" data-nle-drag="${op}" ${target} title="${row.cue?label.split(' · ')[0]:label}"></i>`).join(''):''
   const clips=row.clips.map((c,i)=>{
     const attrs=editable||row.cue?`data-nle-drag="move" ${target}`:''
-    const hint=row.cue?' · Drag to move · Drag edges to trim · Click to preview':editable?' · Drag to move · Shift bypasses snapping · Alt duplicates · Left / Right nudges by 0.01 s · Double-click to seek':''
+    const hint=row.cue?` ${t('timeline.dragToMoveDragEdgesToTrim')}`:editable?` ${t('timeline.dragToMoveShiftBypassesSnappingAlt')}`:''
     const title=`${esc(c.label)} · ${seconds(c.start*duration)} – ${seconds(c.end*duration)}${hint}`
     return `<button type="button" class="nleClip ${editable||row.cue?'editable':''}" data-nle="clip:${esc(row.id)}:${i}" ${attrs}
       style="left:${pct(c.start)};width:${pct(c.end-c.start)};--fade-in:${pct(row.fadeIn||0)};--fade-out:${pct(row.fadeOut||0)}"
@@ -53,7 +55,7 @@ function rowLane(row,editable,duration){
 function trackMarkup(rows,doc,duration,canAdd){
   const layers=doc?.level==='composition'?doc.layers:null
   const beats=layers?doc.beats??[]:[]
-  const add=layers&&canAdd?`<button type="button" class="nleTiny nleAddBtn" data-nle="addLayer" title="Add a layer (B)" ${layers.length>=layerLimit?'disabled':''}>+ Layer</button>`:''
+  const add=layers&&canAdd?`<button type="button" class="nleTiny nleAddBtn" data-nle="addLayer" title="${th('timeline.addALayerB')}" ${layers.length>=layerLimit?'disabled':''}>${th('timeline.layer')}</button>`:''
   const markers=beats.map(b=>{
     const col=beatColor(b.color)
     const label=esc(b.label||b.id)
@@ -62,12 +64,12 @@ function trackMarkup(rows,doc,duration,canAdd){
   }).join('')
   const guides=beats.map(b=>`<i class="nleBeatGuide" style="left:${pct(b.at)};--beat-col:${beatColor(b.color)}" aria-hidden="true"></i>`).join('')
   return `<div class="nleGrid ${layers?'layerTracks':''} ${beats.length?'hasBeats':''}">
-    <div class="nleHeaders"><div class="nleRulerHead"><span>Tracks <b>${rows.length}</b></span>${add}</div>
+    <div class="nleHeaders"><div class="nleRulerHead"><span>${th('timeline.tracks')} <b>${rows.length}</b></span>${add}</div>
     ${rows.map(r=>rowHeader(r,!!layers&&r.editable,layers?.length)).join('')}</div>
     <div class="nleTrackScroll"><div class="nleTrackCanvas">
-      <div class="nleRuler" title="Drag to scrub"><div class="nleTicks"></div>${markers}</div>
+      <div class="nleRuler" title="${th('timeline.dragToScrub')}"><div class="nleTicks"></div>${markers}</div>
       ${guides}<div class="nlePlayhead" aria-hidden="true"></div>
-      ${layers&&!rows.length?'<button class="crEmptyLane" data-nle="addLayer">Drop a preset, block or part here</button>':''}
+      ${layers&&!rows.length?`<button class="crEmptyLane" data-nle="addLayer">${th('timeline.dropAPresetBlockOrPartHere')}</button>`:''}
       ${rows.map(r=>rowLane(r,!!layers&&r.editable,duration)).join('')}
     </div></div><output class="nleFeedback" hidden></output>
   </div>`
@@ -83,7 +85,7 @@ export function ticks(ui,duration,width=ui.canvas.clientWidth||0){
   for(let i=0;i*step<duration;i++){
     const left=i*step/duration
     if(left>.975)break
-    html+=`<span style="left:${pct(left)}">${+(i*step).toFixed(3)}s</span>`
+    html+=`<span style="left:${pct(left)}">${+(i*step).toFixed(3)}${unitText('s')}</span>`
   }
   ui.canvas.style.setProperty('--tick',step/duration*100+'%')
   ui.ruler.querySelector('.nleTicks').innerHTML=html

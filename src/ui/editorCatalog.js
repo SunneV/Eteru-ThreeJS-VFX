@@ -38,6 +38,14 @@ export function createEditorCatalog({events,dialog,panels,railRoot,reviewRoot,re
     if(modal==='sceneFx')sceneEffects.close()
     if(modal==='catalog')library.close()
   }
+  function localize(){
+    const {modal}=read()
+    rail.localize()
+    review.localize?.()
+    if(modal==='catalog')library.localize()
+    if(modal==='jsIndex')jsIndex.localize?.()
+    if(modal==='gallery'||modal==='frameDetail')frames3d.localize?.()
+  }
   function loadStills(){
     loadBakedStills().then(()=>{
       if(disposed)return
@@ -59,5 +67,5 @@ export function createEditorCatalog({events,dialog,panels,railRoot,reviewRoot,re
     sceneCatalog.dispose()
     sceneEffects.close()
   }
-  return {rail,review,jsIndex,frames3d,library,sceneEffects,sceneCatalog,closeDialog,loadStills,dispose}
+  return {rail,review,jsIndex,frames3d,library,sceneEffects,sceneCatalog,closeDialog,localize,loadStills,dispose}
 }

@@ -1,10 +1,12 @@
+import {formatNumber,t} from '../i18n/runtime.js'
+import {damage,heroText,itemText,level as shortLevel,metres,seconds,skillText,speed} from './words.js'
 import {EVOLUTIONS,PASSIVES,WEAPONS} from './data.js'
 import {changedStats} from './stats.js'
 import {previewBuild} from './upgrades.js'
 import {ultimateTiming,ULTIMATE_WAVE_TIME} from './ultimateFx/timing.js'
 import {CHAIN_RANGE} from './melee.js'
 
-export const number=value=>Number(value.toFixed(2))
+export const number=value=>formatNumber(Number(value.toFixed(2)))
 export const clock=sec=>String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0')
 export const percent=v=>Math.min(100,Math.max(0,100*v))+'%'
 
@@ -12,91 +14,93 @@ export function skillInfo(run,id){
   const p=run.profiles[id]
   const def=WEAPONS[id]||p
   if(!def)return null
-  const name=p.evolved?EVOLUTIONS[id].name:def.name
+  const name=skillText(p.evolved?EVOLUTIONS[id].name:def.name)
   const accent=p.element?.accent||def.accent||'#77e7e1'
-  const description=p.traps&&p.evolved?'Leave one extra shade. Repeated arrows hit twice as hard and stun longer.':p.traps||p.returning||p.orders?run.hero.summary:id==='dash'?p.description+(p.element?' '+p.element.description:' Hold to aim, release to travel.')
-    :p.evolved?EVOLUTIONS[id].description:def.description
+  const description=p.traps&&p.evolved?t('survivalBuild.phantomBenefit'):
+    p.traps||p.returning||p.orders?heroText(run.hero.summary):
+    id==='dash'?skillText(p.description)+' '+(p.element?skillText(p.element.description):t('survivalBuild.dashGuide')):
+    skillText(p.evolved?EVOLUTIONS[id].description:def.description)
   const metrics={}
   if(id==='ultimate'){
     const timing=ultimateTiming(p.id)
-    metrics.Impact=number(timing.impact)+' s'
-    metrics.Film=number(timing.duration)+' s'
-    metrics.Sweep=number(ULTIMATE_WAVE_TIME)+' s'
+    metrics.Impact=seconds(number(timing.impact))
+    metrics.Film=seconds(number(timing.duration))
+    metrics.Sweep=seconds(number(ULTIMATE_WAVE_TIME))
   }
   if(id==='dash'){
-    metrics.Walls=p.gate?'Pass through':'Blocked'
-    metrics.Enemies=p.transfer?'Pass through':'Blocked'
+    metrics.Walls=p.gate?t('survivalStats.passThrough'):t('survivalStats.blocked')
+    metrics.Enemies=p.transfer?t('survivalStats.passThrough'):t('survivalStats.blocked')
     if(p.aftershock){
-      metrics.Landing=number(p.aftershock.damage)+' dmg'
-      metrics.Shockwave=number(p.aftershock.range)+' m'
+      metrics.Landing=damage(number(p.aftershock.damage))
+      metrics.Shockwave=metres(number(p.aftershock.range))
       metrics.Launch=number(p.aftershock.force)+'×'
     }
     if(p.undertow){
-      metrics.Departure=number(p.undertow.damage)+' dmg'
-      metrics.Vortex=number(p.undertow.range)+' m'
+      metrics.Departure=damage(number(p.undertow.damage))
+      metrics.Vortex=metres(number(p.undertow.range))
       metrics.Pull=number(p.undertow.force)+'×'
     }
     if(p.collapse){
       metrics.Collapse='2 × '+number(p.collapse.damage)
-      metrics.Rings=number(p.collapse.range)+' m'
+      metrics.Rings=metres(number(p.collapse.range))
       metrics.Impulse=number(p.collapse.force)+'×'
-      metrics.Delay=number(p.collapse.delay)+' s'
+      metrics.Delay=seconds(number(p.collapse.delay))
     }
   }
-  if(p.cycle)metrics.Cooldown=number(p.cycle)+' s'
+  if(p.cycle)metrics.Cooldown=seconds(number(p.cycle))
   if(p.layers)metrics['Shells × hits']=p.layers+' × '+p.integrity
   if(p.count)metrics[id==='orbit'?'Shuriken':id==='aura'?'Sweeps':id==='moon_crown'?'Jewels':'Shots']=String(p.count)
-  if(p.relays)metrics.Relays=p.relays+' × '+number(p.jump)+' m'
+  if(p.relays)metrics.Relays=p.relays+' × '+metres(number(p.jump))
   if(p.slowMult)metrics.Slow=Math.round((1-p.slowMult)*100)+'%'
-  if(p.interval&&id!=='slash')metrics.Spacing=number(p.interval)+' s'
+  if(p.interval&&id!=='slash')metrics.Spacing=seconds(number(p.interval))
   if(p.orders){
     metrics.Bearers=String(p.orders)
-    metrics.Charge=number(p.relay)+' m'
-    metrics.Trample=number(p.ram)+' dmg'
-    metrics.Shrapnel=number(p.fragment)+' dmg'
+    metrics.Charge=metres(number(p.relay))
+    metrics.Trample=damage(number(p.ram))
+    metrics.Shrapnel=damage(number(p.fragment))
   }
   if(p.breaker)metrics['Vs ward']=number(p.breaker)+'×'
-  if(p.eclipse)metrics.Eclipse=number(p.damage*p.eclipse)+' dmg'
+  if(p.eclipse)metrics.Eclipse=damage(number(p.damage*p.eclipse))
   if(p.ramp)metrics['Per hit']='+'+number(100*p.ramp)+'%'
-  if(p.window)metrics['Dash window']=number(p.window)+' s'
+  if(p.window)metrics['Dash window']=seconds(number(p.window))
   if(p.repeat)metrics['Repeat hit']=number(p.repeat)+'×'
   if(p.strikes)metrics.Cuts=String(p.strikes)
   if(p.damage)metrics[id==='dash'?'Trail tick':id==='ultimate'?'Boss damage':'Damage']=String(number(p.damage))
-  if(p.cooldown)metrics[p.layers?'One charge':id==='orbit'?'Hit interval':'Cooldown']=number(p.cooldown)+' s'
-  if(p.range)metrics.Range=number(p.range)+' m'
-  if(p.distance)metrics.Distance=number(p.distance)+' m'
+  if(p.cooldown)metrics[p.layers?'One charge':id==='orbit'?'Hit interval':'Cooldown']=seconds(number(p.cooldown))
+  if(p.range)metrics.Range=metres(number(p.range))
+  if(p.distance)metrics.Distance=metres(number(p.distance))
   if(p.angleDeg)metrics[id==='bolt'?'Fan':'Arc']=number(p.angleDeg)+'°'
-  if(p.release)metrics.Release=number(p.release)+' s'
-  if(p.targets!=null)metrics.Lock=p.targets?String(p.targets):'Scatter'
+  if(p.release)metrics.Release=seconds(number(p.release))
+  if(p.targets!=null)metrics.Lock=p.targets?String(p.targets):t('survivalStats.scatter')
   if(p.pierce!=null)metrics.Pierce=String(p.pierce)
-  if(p.radius)metrics.Radius=number(p.radius)+' m'
-  if(p.blast)metrics.Blast=number(p.blast)+' m'
+  if(p.radius)metrics.Radius=metres(number(p.radius))
+  if(p.blast)metrics.Blast=metres(number(p.blast))
   if(p.pushback){
-    metrics.Blast=number(p.radius+p.pushback)+' m'
+    metrics.Blast=metres(number(p.radius+p.pushback))
     metrics.Push=number(p.breakForce)+'×'
   }
   if(p.traps){
     metrics.Shades=String(p.traps)
-    metrics.Linger=number(p.linger)+' s'
-    metrics.Trigger=number(p.trip)+' m'
-    metrics.Detonation=number(p.trapDamage)+' dmg'
+    metrics.Linger=seconds(number(p.linger))
+    metrics.Trigger=metres(number(p.trip))
+    metrics.Detonation=damage(number(p.trapDamage))
   }
-  if(p.refund)metrics['Dash refund']=number(p.refund)+' s'
+  if(p.refund)metrics['Dash refund']=seconds(number(p.refund))
   if(p.returning)metrics.Return='2 × '+Math.round(p.returning*100)+'%'
-  if(p.shatter)metrics.Shatter=number(p.shatter)+' m'
+  if(p.shatter)metrics.Shatter=metres(number(p.shatter))
   if(p.chill)metrics.Chill=Math.round(p.chill*100)+'%'
-  if(p.ignite)metrics.Burn=number(p.damage*.22)+'/s'
-  if(id==='lightning')metrics.Jumps=p.jumps+' × '+CHAIN_RANGE+' m'
+  if(p.ignite)metrics.Burn=t('survival.rate',{value:number(p.damage*.22)})
+  if(id==='lightning')metrics.Jumps=p.jumps+' × '+metres(number(CHAIN_RANGE))
   if(p.charge)metrics.Charge=number(p.charge)+'×'
-  if(p.tick)metrics.Tick=number(p.tick)+' s'
-  if(p.delay)metrics.Delay=number(p.delay)+' s'
-  if(p.invulnerable)metrics.Immunity=number(p.invulnerable)+' s'
-  if(p.incantation)metrics.Cast=number(p.incantation)+' s'
-  if(p.windup)metrics.Windup=number(p.windup)+' s'
-  if(p.duration)metrics.Duration=number(p.duration)+' s'
-  if(p.swingDuration)metrics.Swing=number(p.swingDuration)+' s'
-  if(p.speed)metrics.Speed=number(p.speed)+(id==='orbit'?' rad/s':' m/s')
-  if(p.element)metrics.Trail=number(p.trailDuration)+' s'
+  if(p.tick)metrics.Tick=seconds(number(p.tick))
+  if(p.delay)metrics.Delay=seconds(number(p.delay))
+  if(p.invulnerable)metrics.Immunity=seconds(number(p.invulnerable))
+  if(p.incantation)metrics.Cast=seconds(number(p.incantation))
+  if(p.windup)metrics.Windup=seconds(number(p.windup))
+  if(p.duration)metrics.Duration=seconds(number(p.duration))
+  if(p.swingDuration)metrics.Swing=seconds(number(p.swingDuration))
+  if(p.speed)metrics.Speed=id==='orbit'?t('survival.radians',{value:number(p.speed)}):speed(number(p.speed))
+  if(p.element)metrics.Trail=seconds(number(p.trailDuration))
   return {name,description,accent,metrics,level:p.level,icon:id==='ultimate'?p.id:id}
 }
 
@@ -119,5 +123,5 @@ export function compare(run,choice,next=previewBuild(run,choice)){
 export function evolutionHint(run,id){
   if(!EVOLUTIONS[id]||run.evolved[id])return ''
   const {name,level,partner}=EVOLUTIONS[id]
-  return name+' · Lv '+level+' + '+PASSIVES[partner].name+(run.passives[partner]?' ✓':'')
+  return skillText(name)+' · '+shortLevel(level)+' + '+itemText(PASSIVES[partner].name)+(run.passives[partner]?' ✓':'')
 }

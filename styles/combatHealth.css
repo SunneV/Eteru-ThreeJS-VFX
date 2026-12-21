@@ -1,8 +1,12 @@
-#combatStudio .cbMeters{position:absolute;left:12px;top:62px;padding:5px 9px 7px;min-width:172px;max-width:215px}
+#combatStudio .cbMeters{position:absolute;overflow:auto;scrollbar-width:thin;max-height:calc(100% - var(--cb-track) - 109px);left:12px;top:62px;padding:5px 9px 7px;min-width:172px;max-width:215px}
 #combatStudio .cbMeters button{width:100%;padding:0 2px;justify-content:start;min-height:21px;gap:6px;border:0;background:none;font-size:11px;color:var(--cb-active)}
 #combatStudio .cbHealth{display:grid;padding:3px 0;gap:2px;min-width:152px;font-size:10px;font-variant-numeric:tabular-nums;--hp:#49c9cb}
 #combatStudio .cbHPs .cbHealth{--hp:#73c78d}
-#combatStudio .cbHealth>div{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#combatStudio .cbHealth>div{display:flex;align-items:center;gap:7px;justify-content:space-between;overflow-wrap:anywhere}
+#combatStudio .cbHealth b{min-width:0}
+#combatStudio .cbMeters>.cbHealth>div{flex-wrap:wrap;row-gap:1px}
+#combatStudio .cbMeters>.cbHealth strong{margin-inline-start:auto}
+#combatStudio .cbHealth strong{text-align:right}
 #combatStudio .cbHealth em{font-style:normal;color:var(--cb-active);min-width:22px;text-align:right}
 #combatStudio .cbHealth strong{font:800 10px/1.2 Nunito,sans-serif;letter-spacing:0;padding:0}
 #combatStudio .cbHealth progress{width:100%;height:4px;appearance:none;border:0;background:var(--veil);accent-color:var(--hp);filter:brightness(calc(1 + .85 * var(--flash)))}
@@ -29,5 +33,13 @@
   #combatStudio .cbHPs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
   #combatStudio .cbHPs .cbHealth{min-width:82px}
   #combatStudio .cbHPs .cbHealth em{display:none}
+  #combatStudio .cbHPs .cbHealth>div{gap:3px}
+}
+@media(max-width:760px) and (min-height:511px){
+  #combatStudio:has(aside:not([hidden])) .cbMeters{max-height:max(30px,calc(66% - var(--cb-track) - 99px))}
+}
+@media(max-width:630px){
+  #combatStudio .cbTop~.cbMeters{max-width:46%;top:92px}
+  #combatStudio .cbHPs{grid-template-columns:1fr}
 }
 @media(max-width:490px){#combatStudio .wardBrowser .acGrid{grid-template-columns:1fr 1fr}}

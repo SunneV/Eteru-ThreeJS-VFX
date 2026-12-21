@@ -1,3 +1,5 @@
+import {t,onLanguageChange} from '../i18n/runtime.js'
+import {translatedHtml as th} from './dom.js'
 import {listeners} from '../engine/listeners.js'
 import {preferences} from './preferences.js'
 
@@ -24,24 +26,39 @@ function read(){
   return layout
 }
 const grip='<span class="crGrip" aria-hidden="true">⠿</span>'
-export const dockTools=grip+'<button type="button" class="crDock" data-dock="left" title="Dock left" aria-label="Dock left">◧</button>'+
-  '<button type="button" class="crDock" data-dock="right" title="Dock right" aria-label="Dock right">◨</button>'
-export const resizeTools='<button class="crResize" type="button" aria-label="Resize panel" title="Drag to resize · Arrow keys resize" data-resize></button>'
+export const dockTools=()=>grip+`<button type="button" class="crDock" data-dock="left" title="${th('creative.dockLeft')}" aria-label="${th('creative.dockLeft')}">◧</button>
+  <button type="button" class="crDock" data-dock="right" title="${th('creative.dockRight')}" aria-label="${th('creative.dockRight')}">◨</button>`
+export const resizeTools=()=>`<button class="crResize" type="button" aria-label="${th('creative.resizePanel')}" title="${th('creative.resizePanelTip')}" data-resize></button>`
 
 export function bindCreativeLayout(root){
   const {on,dispose:clear}=listeners()
   const area=root.querySelector('.crPaneArea'),body=document.body
   const panels=[...area.children]
+  const paneSwitch=root.querySelector('.crPaneSwitch')
+  // Narrow screens share one panel slot. Never persist phone dimensions as desktop docks.
+  function showPanel(id){
+    area.dataset.panel=id
+    for(const button of paneSwitch.querySelectorAll('button')){
+      button.setAttribute('aria-expanded',String(id===button.dataset.pane))
+    }
+  }
+  showPanel('creativeShelf')
   let layout=read(),drag=null
   function save(){preferences.write(key,layout)}
   function update(){
     if(root.hidden)return
     const {width:w,height:h}=area.getBoundingClientRect()
     if(!w||!h)return
+    const compact=paneSwitch.offsetWidth>0
     const offset={left:0,right:0}
     for(const panel of panels){
       if(panel.hidden)continue
       const model=layout[panel.id],collapsed=panel.classList.contains('collapsed')
+      if(compact){
+        if(collapsed&&area.dataset.panel===panel.id)showPanel('')
+        Object.assign(panel.style,{left:'0',top:'0',width:'100%',height:collapsed?'32px':'min(100%, max(280px, 60%))'})
+        continue
+      }
       const width=bound(model.width,Math.min(236,w),Math.min(w,Math.max(266,Math.min(530,w*.36))))
       const height=collapsed?32:bound(model.height||(model.side==='free'?Math.min(h,665):h),Math.min(h,176),h)
       const x=model.side==='left'?0:model.side==='right'?w-width:(model.x??.5)*(w-width)
@@ -69,11 +86,14 @@ export function bindCreativeLayout(root){
     update();save()
   }
   on(root,'click',e=>{
+    const pane=e.target.closest('[data-pane]')?.dataset.pane
+    if(pane)showPanel(area.dataset.panel===pane?'':pane)
     const button=e.target.closest('[data-dock]')
     if(button)dock(button.closest('.crPaneArea > *'),button.dataset.dock)
     if(e.target.closest('[data-layout-reset]')){layout=initial();update();save()}
   })
   on(root,'dblclick',e=>{
+    if(paneSwitch.offsetWidth)return
     const panel=e.target.closest('.crPaneArea > *')
     if(!panel||!e.target.closest('.crHead,[data-resize]')||e.target.closest('button:not([data-resize])'))return
     const defaults=initial()[panel.id]
@@ -89,7 +109,7 @@ export function bindCreativeLayout(root){
   })
   on(area,'pointerdown',e=>{
     const panel=e.target.closest('.crPaneArea > *')
-    if(!panel||e.button!==0)return
+    if(!panel||e.button!==0||paneSwitch.offsetWidth)return
     for(const p of panels)p.classList.toggle('front',p===panel)
     const resize=!!e.target.closest('[data-resize]')
     if(!resize&&(!e.target.closest('.crHead')||e.target.closest('button,input,select')))return
@@ -138,8 +158,12 @@ export function bindCreativeLayout(root){
   const trackHandle=document.createElement('button')
   trackHandle.type='button'
   trackHandle.id='crTrackHeight'
-  trackHandle.title='Drag to resize timeline · Double-click to reset'
-  trackHandle.setAttribute('aria-label','Resize timeline')
+  function localizeHandle(){
+    trackHandle.title=t('creative.resizeTimelineTip')
+    trackHandle.setAttribute('aria-label',t('creative.resizeTimeline'))
+  }
+  localizeHandle()
+  const stop=onLanguageChange(localizeHandle)
   root.appendChild(trackHandle)
   function tracks(h){
     if(body.classList.contains('crCamera'))layout.cameraHeight=bound(h,225,Math.max(225,innerHeight*.49))
@@ -160,5 +184,5 @@ export function bindCreativeLayout(root){
     if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return
     e.preventDefault();e.stopPropagation();tracks(document.getElementById('score').offsetHeight+(e.key==='ArrowUp'?16:-16));save()
   }
-  return {update,dispose(){clear();observer?.disconnect();trackHandle.remove()}}
+  return {update,showPanel,dispose(){stop();clear();observer?.disconnect();trackHandle.remove()}}
 }

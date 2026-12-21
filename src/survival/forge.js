@@ -1,45 +1,52 @@
+import {formatNumber,t} from '../i18n/runtime.js'
+import {metres,metricName,seconds} from './words.js'
+import forgeText from '../i18n/en/survivalForge.js'
+import statsText from '../i18n/en/survivalStats.js'
 // A purchase always changes one stat. Prices, the effect preview and the
 // permanent run bonus all read the same definition.
 export const departments={
-  heroes:{label:'Heroes',note:'Recruit once. Try any locked hero for 60 seconds.'},
-  spells:{label:'Spells',note:'All heroes share unlocks. A locked skill can drop for one run.'},
-  offense:{label:'Training',note:'Permanent attack training for every hero.'},
-  defense:{label:'Guard',note:'Survive longer and recover between waves.'},
-  utility:{label:'Fortune',note:'Improve your rewards and control the next draft.'},
-  relics:{label:'Relics',note:'Equip one starting gift. Switch freely between runs.'},
-  oaths:{label:'Oaths',note:'Finish a run to earn each bounty once. Practice and retreats do not count.'}
+  heroes:{label:forgeText.heroesLabel,note:forgeText.heroesNote},
+  spells:{label:forgeText.spellsLabel,note:forgeText.spellsNote},
+  offense:{label:forgeText.offenseLabel,note:forgeText.offenseNote},
+  defense:{label:forgeText.defenseLabel,note:forgeText.defenseNote},
+  utility:{label:forgeText.utilityLabel,note:forgeText.utilityNote},
+  relics:{label:forgeText.relicsLabel,note:forgeText.relicsNote},
+  oaths:{label:forgeText.oathsLabel,note:forgeText.oathsNote}
 }
 
 function rank(section,name,icon,stat,amount,prices,unit='%'){
   return {section,name,icon,stat,amount,prices,unit}
 }
 export const FORGE={
-  temper:rank('offense','Tempered edge','slash','might',.05,[120,240,480,750]),
-  tempo:rank('offense','Quick draw','quick_tome','attackSpeed',.035,[155,330,610]),
-  lens:rank('offense','Faultless eye','aim','critChance',.018,[135,285,510,840]),
-  reach:rank('offense','Wide horizon','wave','area',.045,[190,395,690]),
-  fletching:rank('offense','Tailwind','bolt','projSpeed',.065,[95,210,375]),
-  vitality:rank('defense','Vitality','vital_heart','maxHp',1,[80,160,320,640],''),
-  stride:rank('defense','Light step','silver_wings','moveSpeedPct',.04,[100,200,400]),
-  armor:rank('defense','Fitted plate','warden_plate','armor',1,[360,890],''),
-  renewal:rank('defense','Second wind','heal','hpRegen',.015,[170,370,740],' HP/s'),
-  reflex:rank('defense','Fleet recovery','dash','dashCooldown',-.16,[140,295,560],' s'),
-  purse:rank('utility','Bounty','coins','greed',.10,[125,250,500]),
-  fortune:rank('utility','Fortune','lucky_clover','luck',.08,[150,300,600]),
-  draw:rank('utility','Second chance','refresh','rerolls',1,[200,500],''),
-  lodestone:rank('utility','Lodestone','soul_magnet','magnet',.55,[90,205,435],' m'),
-  study:rank('utility','Field notes','scholar_crown','growth',.045,[145,340,665])
+  temper:rank('offense',forgeText.trainingTemper,'slash','might',.05,[120,240,480,750]),
+  tempo:rank('offense',forgeText.trainingTempo,'quick_tome','attackSpeed',.035,[155,330,610]),
+  lens:rank('offense',forgeText.trainingLens,'aim','critChance',.018,[135,285,510,840]),
+  reach:rank('offense',forgeText.trainingReach,'wave','area',.045,[190,395,690]),
+  fletching:rank('offense',forgeText.trainingFletching,'bolt','projSpeed',.065,[95,210,375]),
+  vitality:rank('defense',forgeText.trainingVitality,'vital_heart','maxHp',1,[80,160,320,640],''),
+  stride:rank('defense',forgeText.trainingStride,'silver_wings','moveSpeedPct',.04,[100,200,400]),
+  armor:rank('defense',forgeText.trainingArmor,'warden_plate','armor',1,[360,890],''),
+  renewal:rank('defense',forgeText.trainingRenewal,'heal','hpRegen',.015,[170,370,740],' HP/s'),
+  reflex:rank('defense',forgeText.trainingReflex,'dash','dashCooldown',-.16,[140,295,560],' s'),
+  purse:rank('utility',forgeText.trainingPurse,'coins','greed',.10,[125,250,500]),
+  fortune:rank('utility',forgeText.utilityLabel,'lucky_clover','luck',.08,[150,300,600]),
+  draw:rank('utility',forgeText.trainingDraw,'refresh','rerolls',1,[200,500],''),
+  lodestone:rank('utility',forgeText.trainingLodestone,'soul_magnet','magnet',.55,[90,205,435],' m'),
+  study:rank('utility',forgeText.trainingStudy,'scholar_crown','growth',.045,[145,340,665])
 }
 const labels={
-  might:'Damage',attackSpeed:'Attack speed',critChance:'Critical chance',area:'Attack size',
-  projSpeed:'Projectile speed',maxHp:'Maximum health',moveSpeedPct:'Movement speed',armor:'Armor',
-  hpRegen:'Regeneration',dashCooldown:'Dash cooldown',greed:'Coin value',luck:'Luck',
-  rerolls:'Rerolls',magnet:'Pickup range',growth:'Experience gained'
+  might:statsText.damage,attackSpeed:statsText.trainingAttackSpeed,critChance:statsText.criticalChance,area:statsText.attackSize,
+  projSpeed:statsText.trainingProjectileSpeed,maxHp:statsText.maximumHealth,moveSpeedPct:statsText.movementSpeed,armor:statsText.armor,
+  hpRegen:statsText.regeneration,dashCooldown:statsText.trainingDashCooldown,greed:statsText.coinValue,luck:statsText.luck,
+  rerolls:statsText.rerolls,magnet:statsText.pickupRange,growth:statsText.experienceGained
 }
 export function rankEffect(def,rank){
   const n=def.amount*rank
   const value=Number((n*(def.unit==='%'?100:1)).toFixed(3))
-  return {label:labels[def.stat],value:(value>0?'+':'')+value+def.unit}
+  const signed=(value>0?'+':'')+formatNumber(value,3)
+  const amount=def.unit===' m'?metres(signed):def.unit===' s'?seconds(signed):
+    def.unit===' HP/s'?t('survival.healthRate',{value:signed}):signed+def.unit
+  return {label:metricName(labels[def.stat]),value:amount}
 }
 export function forgeBonus(forge={}){
   const bonus={rerolls:0}
@@ -51,18 +58,18 @@ export function forgeBonus(forge={}){
 }
 
 export const RELICS={
-  ward:{name:'First light',icon:'shield_parry',price:630,accent:'#69daff',
-    description:'Start with level 1 Aegis. It occupies one skill slot.'},
-  ember:{name:'Cinder boots',icon:'fire',price:520,accent:'#ff8d49',
-    description:'Every dodge leaves a damaging trail of fire from level 1.',element:'fire'},
-  frost:{name:'Winter tracks',icon:'ice',price:570,accent:'#69e6ff',
-    description:'Dodge to chill enemies. Repeated frost hits freeze ordinary foes.',element:'ice'},
-  stone:{name:'Fault line',icon:'earth',price:590,accent:'#e3c677',
-    description:'Every dodge raises a ridge of stones that staggers enemies.',element:'earth'},
-  spring:{name:'Storm step',icon:'dash',price:720,accent:'#65f1d2',
-    description:'Start with Blink. Rift Gate is your next movement upgrade.'},
-  crown:{name:'Dawn seal',icon:'angel',price:840,accent:'#ffe08c',
-    description:'Your first Rare ultimate arrives fully charged at level 2.'}
+  ward:{name:forgeText.relicWard,icon:'shield_parry',price:630,accent:'#69daff',
+    description:forgeText.relicWardDescription},
+  ember:{name:forgeText.relicEmber,icon:'fire',price:520,accent:'#ff8d49',
+    description:forgeText.relicEmberDescription,element:'fire'},
+  frost:{name:forgeText.relicFrost,icon:'ice',price:570,accent:'#69e6ff',
+    description:forgeText.relicFrostDescription,element:'ice'},
+  stone:{name:forgeText.relicStone,icon:'earth',price:590,accent:'#e3c677',
+    description:forgeText.relicStoneDescription,element:'earth'},
+  spring:{name:forgeText.relicSpring,icon:'dash',price:720,accent:'#65f1d2',
+    description:forgeText.relicSpringDescription},
+  crown:{name:forgeText.relicCrown,icon:'angel',price:840,accent:'#ffe08c',
+    description:forgeText.relicCrownDescription}
 }
 export function equipStart(run,id){
   const relic=RELICS[id]
@@ -74,13 +81,13 @@ export function equipStart(run,id){
 }
 
 export const OATHS=[
-  {id:'dawn',name:'First watch',goal:'Secure the first wave',icon:'vital_heart',value:1,key:'waves',coins:50},
-  {id:'champion',name:'Giant slayer',goal:'Defeat an elite',icon:'elite',value:1,key:'elites',coins:65},
-  {id:'hundred',name:'Grave keeper',goal:'Defeat 100 foes in a run',icon:'kills',value:100,key:'kills',coins:80},
-  {id:'streak',name:'Unbroken',goal:'Chain 25 defeats',icon:'lightning',value:25,key:'streak',coins:90},
-  {id:'aegis',name:'Hold the line',goal:'Block 40 hits in a run',icon:'shield_parry',value:40,key:'blocks',coins:100},
-  {id:'evolution',name:'Awakened',goal:'Evolve two skills in a run',icon:'evolution',value:2,key:'evolutions',coins:125},
-  {id:'count',name:'Crimson dawn',goal:'Defeat the Crimson Wing Count',icon:'ultima',value:1,key:'victories',coins:180}
+  {id:'dawn',name:forgeText.oathDawn,goal:forgeText.oathDawnGoal,icon:'vital_heart',value:1,key:'waves',coins:50},
+  {id:'champion',name:forgeText.oathChampion,goal:forgeText.oathChampionGoal,icon:'elite',value:1,key:'elites',coins:65},
+  {id:'hundred',name:forgeText.oathHundred,goal:forgeText.oathHundredGoal,icon:'kills',value:100,key:'kills',coins:80},
+  {id:'streak',name:forgeText.oathStreak,goal:forgeText.oathStreakGoal,icon:'lightning',value:25,key:'streak',coins:90},
+  {id:'aegis',name:forgeText.oathAegis,goal:forgeText.oathAegisGoal,icon:'shield_parry',value:40,key:'blocks',coins:100},
+  {id:'evolution',name:forgeText.oathEvolution,goal:forgeText.oathEvolutionGoal,icon:'evolution',value:2,key:'evolutions',coins:125},
+  {id:'count',name:forgeText.oathCount,goal:forgeText.oathCountGoal,icon:'ultima',value:1,key:'victories',coins:180}
 ]
 export function achievements(run){
   return {

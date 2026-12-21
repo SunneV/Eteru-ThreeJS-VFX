@@ -2,6 +2,13 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [Unreleased] · 16 languages
+
+- Use the studio and Eteru Survival in 16 languages: English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian and Russian. Pick a flag at the bottom of the start screen or use the flag button inside a workspace. The open view changes immediately and keeps your project, selection and run.
+- Read effect descriptions, timeline captions and catalog terms in the selected language. Search matches both the original and the translated text. See [Interface languages](docs/LOCALIZATION.md) for the dictionary conventions.
+- Face a harder Crimson Wing Count with 10,000 HP, new outlined area attacks and reworked arrival, movement and attack animations.
+- Glide the camera from one hero to the next when choosing a character.
+
 ## [2026.12.13] - 2026-12-21 · Eteru Survival
 
 - [Play Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1) in the browser or open **Survival** in the offline edition. Recruit 15 heroes, choose from 19 spells, fight six waves in Graveyard and face the Crimson Wing Count.

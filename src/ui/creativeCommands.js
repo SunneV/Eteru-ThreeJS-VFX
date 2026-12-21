@@ -1,3 +1,4 @@
+import {t,label,lang} from '../i18n/runtime.js'
 import {colorCommand} from './creativeColorActions.js'
 import {layerCommand} from './creativeLayerActions.js'
 import {cueEdit} from './trackEdits.js'
@@ -12,10 +13,10 @@ export function createCreativeCommands({selectedTracks,selectLayer,getTime,getSt
   async function groupAction(doc,layer,action,arg){
     if(!layer)return
     if(action==='split'&&(layer.motion||layer.array||layer.envelope)&&
-      !confirm('Split into individual tracks? Child settings are kept. Group motion, copies and fades will be removed.'))return
+      !confirm(t('creative.confirmSplit')))return
     const names=selectedTracks.size>1?selectedTracks:new Set(doc.layers.filter(l=>arg==='all'||l.group===layer.group).map(l=>l.as))
     const result=action==='split'?splitTrack(doc,layer.as):mergeTracks(doc,names)
-    if(!result){notify?.('Select two or more tracks, up to 64 per composition.');return}
+    if(!result){notify?.(t('creative.trackRange'));return}
     selectedTracks.clear()
     selectLayer(result.select)
     await onCommitDoc?.(result.doc,doc)
@@ -30,7 +31,7 @@ export function createCreativeCommands({selectedTracks,selectLayer,getTime,getSt
     if(action==='addBeat'){
       const next={...doc,beats:doc.beats?.slice()??[]}
       const marker=addMarker(next,getTime()/next.duration)
-      if(!marker){notify?.('Maximum 32 markers reached');return}
+      if(!marker){notify?.(t('creative.markerLimit'));return}
       await onCommitDoc(next,doc)
       find('[data-cr-field="beat:'+marker.id+':label"]')?.select()
       return
@@ -50,7 +51,7 @@ export function createCreativeCommands({selectedTracks,selectLayer,getTime,getSt
       const next={...doc,[key]:doc[key]?.slice()??[]}
       const at=doc.cameraTrack||doc.beats?.some(b=>b.id==='impact')?compositionShot(doc).at:getTime()/doc.duration
       const cue=addCue(next,arg,at)
-      if(!cue){notify?.('Maximum 32 clips of this type reached');return}
+      if(!cue){notify?.(t('creative.cueLimit'));return}
       await onCommitDoc(next,doc)
       const id=cue.key+':'+cue.index
       find('[data-cr="seekCue:'+id+'"]')?.closest('.crCueRow').scrollIntoView({block:'nearest'})
@@ -59,7 +60,7 @@ export function createCreativeCommands({selectedTracks,selectLayer,getTime,getSt
     }
     const next=cueEdit(doc,{key:arg,index:+index},action.slice(0,-3))
     if(next)await onCommitDoc(next,doc)
-    else notify?.('Maximum 32 clips of this type reached')
+    else notify?.(t('creative.cueLimit'))
   }
 
   return async function edit(doc,layer,act,arg,arg2){
@@ -77,7 +78,7 @@ export function createCreativeCommands({selectedTracks,selectLayer,getTime,getSt
     const mood=act==='matchStage'?(getState?.()?.mood||'night'):undefined
     const next=colorCommand(doc,act,arg,mood)??layerCommand(doc,layer,act,arg,arg2)
     if(!next){
-      if(act==='dupLayer'&&layer)notify?.('Maximum 64 layers reached')
+      if(act==='dupLayer'&&layer)notify?.(t('creative.layerLimit'))
       return
     }
     if(act==='dupLayer'){
@@ -88,6 +89,9 @@ export function createCreativeCommands({selectedTracks,selectLayer,getTime,getSt
     if(act==='motionPreset'||act==='motionMode'&&arg!=='static')gizmos?.setTool('path')
     await onCommitDoc?.(next,doc)
     if(act!=='groupSolo'&&act!=='copyEdges')render()
-    if(act==='matchStage')notify?.(`Matched Smart Color contrast to "${mood}" stage lighting`)
+    if(act==='matchStage'){
+      const name=mood[0].toUpperCase()+mood.slice(1)
+      notify?.(t('creative.matchedStage',{mood:lang==='en'?mood:label('editorTerms',name)}))
+    }
   }
 }

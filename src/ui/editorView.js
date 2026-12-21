@@ -1,3 +1,6 @@
+import {SCENE_BY_ID} from '../catalog/scenes.js'
+import {lang,t} from '../i18n/runtime.js'
+import {unit} from './units.js'
 import {controlsOf} from '../core/registry.js'
 import {sourceSeconds} from '../engine/retime.js'
 import {num} from './editorButtons.js'
@@ -14,10 +17,11 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
   const {nodeGraph,debugDrawer,debugGizmos,creativeStudio,liveBridge}=studio
   const {rail,review}=catalog
   const {settings,inScene,filmUI}=session
-  let compass
+  let compass,hudLanguage
 
   function renderHud(){
-    $('#view').setAttribute('aria-label',session.stage.flat?'Simplified 2D preview':'3D preview. Drag to orbit and scroll to zoom.')
+    hudLanguage=lang
+    $('#view').setAttribute('aria-label',session.stage.flat?t('navigation.simplified2dPreview'):t('navigation.text3dPreviewDragToOrbitAndScroll'))
     document.body.classList.toggle('cinematic',filmUI())
     compass=mountHud(hud,{pic,timeline,liveBridge,sceneView:inScene()})
     syncHud()
@@ -60,7 +64,7 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
   function rebuildTrack(){
     const {state,currentDoc}=session
     const duration=clock.lengthOf()
-    clock.marks=timeline.rebuild(state,duration,currentDoc?.raw)
+    clock.marks=timeline.rebuild(state,duration,currentDoc?.raw,SCENE_BY_ID[currentDoc?.sceneId])
     sequencer.setData({doc:currentDoc,schedule:currentDoc?.schedule,state,duration,revision:currentDoc??state})
     debugGizmos.setDocument(currentDoc?.resolved??currentDoc?.raw,currentDoc?.schedule,state)
     updateTrack(duration)
@@ -81,12 +85,20 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
         replay:!state.repeat&&!clock.playing&&clock.time>=clock.lengthOf(),
         canUndo:stack.length,canRedo:future.length})
     }
-    const force=$('#force'),wind=num(state.wind,1)+' m/s'
+    const force=$('#force'),wind=num(state.wind,1)+unit(' m/s')
     if(force.textContent!==wind)force.textContent=wind
     updateCompass()
     rebuildTrack()
     stats()
     syncStudioBar()
+  }
+  function localize(){
+    if(hudLanguage===lang)return
+    const top=editor.scrollTop
+    renderHud()
+    renderPanel()
+    editor.scrollTop=top
+    catalog.localize()
   }
   function refreshHud(){
     if(document.body.classList.contains('cinematic')!==filmUI())renderHud()
@@ -94,12 +106,12 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
   }
   function updatePractice(frame){
     const status=$('#practiceStatus')
-    const label=frame.charge?'Charge '+Math.round(frame.charge*100)+'%':frame.active?'Attack '+frame.hits:'Ready'
+    const label=frame.charge?`${t('navigation.charge')} `+Math.round(frame.charge*100)+'%':frame.active?`${t('navigation.attack2')} `+frame.hits:t('navigation.ready')
     if(status.textContent!==label)status.textContent=label
   }
 
   return {
-    renderHud,refreshHud,syncHud,syncStudioBar,stats,renderPanel,
+    renderHud,refreshHud,localize,syncHud,syncStudioBar,stats,renderPanel,
     updateTrack,rebuildTrack,updateCompass,updatePractice,
     closeDrawers(){nodeGraph.setOpen(false);debugDrawer.setOpen(false)},
     refreshNodes:()=>nodeGraph.refresh(),

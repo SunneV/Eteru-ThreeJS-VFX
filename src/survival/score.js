@@ -1,3 +1,5 @@
+import statsText from '../i18n/en/survivalStats.js'
+import gameText from '../i18n/en/survival.js'
 // Keep combat history in fixed five-second bins. Render frames and pause
 // duration never influence the series. No hit objects are retained.
 const interval=5
@@ -17,7 +19,7 @@ export function recordHit(run,source,damage,amount,killed){
   run.damage+=damage
 }
 
-export const metrics={damage:'Damage',hits:'Hits',kills:'Kills',best:'Best hit'}
+export const metrics={damage:statsText.damage,hits:gameText.hits,kills:gameText.kills,best:gameText.bestHit}
 const combine=(key,a,b)=>key==='best'?Math.max(a,b):a+b
 
 export function ranking(run,key){

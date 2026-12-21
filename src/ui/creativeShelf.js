@@ -1,18 +1,22 @@
+import {lang,locale,label as translate,formatNumber} from '../i18n/runtime.js'
+import {unit} from './units.js'
 import {byId} from '../catalog/collection.js'
 import {createCreativeInsertion} from './creativeInsertion.js'
-import {escapeHtml as esc} from './dom.js'
+import {escapeHtml as esc,translatedHtml as th} from './dom.js'
 import {icon} from './icons.js'
 import {dockTools,resizeTools} from './creativeLayout.js'
 import {presetList,savedList,blockList,blockCategories} from './studioLibrary.js'
 import {partLibrary} from './partLibrary.js'
 import {blockPreview} from './blockPreview.js'
 
-const searchText=new WeakMap()
+let searchLanguage,searchText
 function matchesPreset(entry,query){
   if(!query||String(entry.id)===query)return true
+  if(searchLanguage!==lang){searchLanguage=lang;searchText=new WeakMap()}
   let text=searchText.get(entry)
   if(text===undefined){
-    text=(entry.short+' '+entry.element+' '+entry.kind+' '+(entry.keywords??'')).toLowerCase()
+    text=[entry.short,entry.element,entry.kind,entry.keywords,
+      translate('catalogTerms',entry.element),translate('catalogTerms',entry.kind)].join(' ').toLocaleLowerCase(locale)
     searchText.set(entry,text)
   }
   return text.includes(query)
@@ -40,17 +44,17 @@ export function createCreativeShelf({root,layout,projects,rawDoc,getState,getTim
     const label=find('#crWindow')
     if(!label||!rawDoc())return
     const {at}=dropWindow(rawDoc())
-    const text=at.map(p=>(p*rawDoc().duration).toFixed(2)).join(' – ')+' s'
+    const text=at.map(p=>formatNumber(p*rawDoc().duration,2,2)).join(' – ')+unit(' s')
     if(label.textContent!==text)label.textContent=text
   }
-  function renderShelfGrid() {
+  function renderShelfGrid(scroll) {
     const grid = find('#crShelfGrid')
     if (!grid) return
-    const q = shelfSearch.trim().toLowerCase()
+    const q = shelfSearch.trim().toLocaleLowerCase(locale)
     const count=find('.crLibraryCount')
-    if(shelfMode==='mine'){savedList(grid,projects,q);return}
+    if(shelfMode==='mine'){savedList(grid,projects,q,scroll);return}
     if(shelfMode==='parts'||shelfMode==='minis'){
-      libraryParts.show(grid,count,sample,partSource,q,esc,shelfMode==='minis')
+      libraryParts.show(grid,count,sample,partSource,q,esc,shelfMode==='minis',scroll)
       return
     }
     if(shelfMode==='presets'){
@@ -65,6 +69,7 @@ export function createCreativeShelf({root,layout,projects,rawDoc,getState,getTim
   }
 
   function focusLibrary(){
+    layout?.showPanel('creativeShelf')
     shelfOpen=true
     renderShelf()
     find('#crShelfQuery')?.select()
@@ -77,40 +82,40 @@ export function createCreativeShelf({root,layout,projects,rawDoc,getState,getTim
     if (!shelfOpen) {
       sample?.release()
       delete shelf.dataset.content
-      shelf.innerHTML=`<header class="crHead" title="Drag to dock">${dockTools}<strong>Library</strong>
-        <button type="button" class="flat" data-cr="shelf" aria-expanded="false" aria-label="Expand library" title="Expand library (B)">▾</button></header>`
+      shelf.innerHTML=`<header class="crHead" title="${th('creative.dragDock')}">${dockTools()}<strong>${th('creativeShelf.title')}</strong>
+        <button type="button" class="flat" data-cr="shelf" aria-expanded="false" aria-label="${th('creativeShelf.expand')}" title="${th('creativeShelf.expandTip')}">▾</button></header>`
       layout?.update()
       return
     }
-    const content=[shelfMode,rawDoc()?.palette].join('|')
+    const content=[shelfMode,rawDoc()?.palette,lang].join('|')
     if(shelf.dataset.content===content){updateWindow();return}
     sample?.release()
     const sameMode=shelf.dataset.content?.startsWith(shelfMode+'|')
     shelf.dataset.content=content
     const scroll=sameMode?find('#crShelfGrid')?.scrollTop||0:0
     shelf.innerHTML = `
-      <header class="crHead" title="Drag to float or dock">
-        ${dockTools}<strong>Library</strong><small class="crLibraryCount"></small>
-        <button type="button" class="flat" data-cr="shelf" aria-expanded="true" aria-label="Fold library" title="Fold library">▴</button>
+      <header class="crHead" title="${th('creative.dragFloat')}">
+        ${dockTools()}<strong>${th('creativeShelf.title')}</strong><small class="crLibraryCount"></small>
+        <button type="button" class="flat" data-cr="shelf" aria-expanded="true" aria-label="${th('creativeShelf.fold')}" title="${th('creativeShelf.fold')}">▴</button>
       </header>
       <div class="crShelfModes">
-        ${[['presets','Presets'],['blocks','Blocks'],['parts','Parts'],['minis','Minis'],['mine','My FX']].map(([k,label])=>`<button data-cr="shelfMode:${k}" aria-pressed="${shelfMode===k}">${label}</button>`).join('')}
+        ${[['presets',th('creativeShelf.presets')],['blocks',th('creativeShelf.blocks')],['parts',th('creativeShelf.parts')],['minis',th('creativeShelf.minis')],['mine',th('history.myFx')]].map(([k,label])=>`<button data-cr="shelfMode:${k}" aria-pressed="${shelfMode===k}">${label}</button>`).join('')}
       </div>
       <div class="crShelfBar">
-        ${shelfMode==='parts'&&partSource?`<button class="crPartSource" data-cr="shelfMode:parts" title="Return to basic parts">← #${partSource} · ${esc(byId.get(partSource).short)}</button>`:''}
-        <input id="crShelfQuery" class="inp" type="search" aria-label="Filter library" placeholder="${shelfMode==='blocks'?'Find a block':shelfMode==='minis'?'Find a mini by effect or material':shelfMode==='parts'?'Find a part or source':shelfMode==='mine'?'Find a project':'Find a preset or #ID'}" value="${esc(shelfSearch)}">
-        ${shelfMode==='blocks'?`<select aria-label="Block category" id="crGroup">${blockCategories.map(c=>`<option value="${esc(c.key)}" ${shelfCategory===c.key?'selected':''}>${esc(c.label)}</option>`).join('')}</select>`:''}
+        ${shelfMode==='parts'&&partSource?`<button class="crPartSource" data-cr="shelfMode:parts" title="${th('creativeShelf.returnParts')}">← #${partSource} · ${esc(byId.get(partSource).short)}</button>`:''}
+        <input id="crShelfQuery" class="inp" type="search" aria-label="${th('creativeShelf.filter')}" placeholder="${shelfMode==='blocks'?th('creativeShelf.findBlock'):shelfMode==='minis'?th('creativeShelf.findMini'):shelfMode==='parts'?th('creativeShelf.findPart'):shelfMode==='mine'?th('creativeShelf.findProject'):th('creativeShelf.findPreset')}" value="${esc(shelfSearch)}">
+        ${shelfMode==='blocks'?`<select aria-label="${th('creativeShelf.category')}" id="crGroup">${blockCategories.map(c=>`<option value="${esc(c.key)}" ${shelfCategory===c.key?'selected':''}>${esc(c.label)}</option>`).join('')}</select>`:''}
       </div>
-      ${shelfMode==='mine'?`<label class="crProjectName">Project name<input maxlength="120" data-cr-field="docName" value="${esc(rawDoc()?.name)}"></label>`:
-        `<label class="crInsert">Insert<select id="crInsert">${[['full','Entire timeline'],['playhead','From playhead'],['impact','At impact']].map(([k,label])=>
+      ${shelfMode==='mine'?`<label class="crProjectName">${th('history.name')}<input maxlength="120" data-cr-field="docName" value="${esc(rawDoc()?.name)}"></label>`:
+        `<label class="crInsert">${th('creativeShelf.insert')}<select id="crInsert">${[['full',th('creativeShelf.timeline')],['playhead',th('creativeShelf.fromCursor')],['impact',th('creativeShelf.atImpact')]].map(([k,label])=>
           `<option value="${k}" ${dropTarget===k?'selected':''}>${label}</option>`).join('')}</select><small id="crWindow"></small></label>
          <div class="crSample"><div><b></b><span></span></div></div>`}
       <div id="crShelfGrid" class="crShelfGrid"></div>
-      <footer>${shelfMode==='mine'?'Saved in this browser':shelfMode==='presets'?'Click to add · '+icon('layers')+' Browse parts':'Drag to the scene or timeline'}</footer>${resizeTools}
+      <footer>${shelfMode==='mine'?th('history.savedHere'):shelfMode==='presets'?th('creativeShelf.add')+' · '+icon('layers')+' '+th('creativeShelf.browse'):th('creativeShelf.drag')}</footer>${resizeTools()}
     `
     const group=find('#crGroup')
     if(group)group.onchange=()=>{shelfCategory=group.value;renderShelfGrid()}
-    renderShelfGrid()
+    renderShelfGrid(scroll)
     updateWindow()
     find('#crShelfGrid').scrollTop=scroll
   }

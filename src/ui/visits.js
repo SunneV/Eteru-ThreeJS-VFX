@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 // Every entry point counts toward one project path. Date-filtered counters
 // are cached separately by GoatCounter, even when the totals should agree.
 const account='https://sunnev.goatcounter.com'
@@ -63,12 +64,12 @@ function counterView(host,allowed){
   function show(count){
     if(count===null){
       delay=Math.min(delay*2,300000)
-      if(!element.hidden)element.title='Last known total · Waiting for GoatCounter'
+      if(!element.hidden)element.title=t('navigation.lastKnownTotalWaitingForGoatCounter')
       return
     }
     const label=element.querySelector('strong')
     if(label.textContent!==count)label.textContent=count
-    element.title='Studio visits · Checked every 10 seconds while visible. GoatCounter may serve a cached total.'
+    element.title=t('navigation.studioVisitsCheckedEvery10SecondsWhile')
     element.hidden=false
     delay=refreshMs
   }
@@ -108,7 +109,11 @@ function counterView(host,allowed){
     }
     return refresh()
   }
-  return {display,stop}
+  function localize(){
+    if(!element||element.hidden)return
+    element.title=delay>refreshMs?t('navigation.lastKnownTotalWaitingForGoatCounter'):t('navigation.studioVisitsCheckedEvery10SecondsWhile')
+  }
+  return {display,stop,localize}
 }
 
 export function studioVisits(host=globalThis){

@@ -1,7 +1,22 @@
-const gizmoButtons=[
-  ['anchors','Anchors & Sockets'],['trajectories','Trajectories'],['bounds','World Bounds'],['grid','Ground Grid']
-]
-const statLabels=['FPS','Draw Calls','Triangles','Geometries','Textures','LOD / Inst']
+import {t,formatNumber,label,lang} from '../i18n/runtime.js'
+import {unit} from './units.js'
+import {translatedHtml as th} from './dom.js'
+import {motionText} from './nodeGraphLabels.js'
+
+const gizmoButtons=['anchors','trajectories','bounds','grid']
+const statLabels=['debug.fps','debug.calls','debug.triangles','debug.geometries','debug.textures','debug.lod']
+const coordinate=v=>formatNumber(v,3)
+const fixed=v=>formatNumber(v,2,2)
+
+function reportTitle(report){
+  if(lang==='en')return report.summary
+  if(report.legacy)return t('debug.legacy')
+  if(report.ok)return t('debug.passed',{delta:report.maxDelta.toExponential(2),count:formatNumber(report.comparedNodes),
+    from:fixed(report.t1),to:fixed(report.t2)})
+  if(report.issue?.code==='noInstance')return t('debug.noInstance')
+  const reason=report.issue?t('debug.'+report.issue.code,report.issue.values):report.mismatches?.[0]??report.summary
+  return t('debug.failed',{reason})
+}
 
 function text(element,value){
   const next=String(value)
@@ -51,34 +66,34 @@ function syncLayers(parent,actors,layers,fallback){
       if(layer.active&&!layer.muted)item(`${layer.as} (${(layer.u*100).toFixed(0)}%)`)
     }
   }else item(fallback)
-  if(!count)item('No active layers','dbgMeta')
+  if(!count)item(t('debug.noLayers'),'dbgMeta')
   while(parent.childElementCount>count)parent.lastElementChild.remove()
 }
 
 // Mount stable controls once. Only values and changing list entries refresh.
 export function mountDebugPanel(drawer){
   drawer.innerHTML=`<header class="drawerHead">
-    <strong>Live Debugger &amp; 3D Gizmos</strong>
+    <strong>${th('debug.title')}</strong>
     <div class="dbgHeadActions">
-      <button type="button" class="action green" data-dbg="seekCheck">Check Seek Determinism</button>
-      <button type="button" class="flat" data-dbg="close" aria-label="Close Debugger">×</button>
+      <button type="button" class="action green" data-dbg="seekCheck">${th('debug.check')}</button>
+      <button type="button" class="flat" data-dbg="close" aria-label="${th('debug.close')}">×</button>
     </div>
   </header>
   <div class="dbgGrid">
     <div class="dbgCard">
-      <h4>GPU &amp; Render Budget</h4>
-      <div class="dbgStats">${statLabels.map(label=>`<div><span>${label}</span><b></b></div>`).join('')}</div>
-      <h4>3D Viewport Gizmos</h4>
-      <div class="dbgGizmos">${gizmoButtons.map(([key,label])=>
-        `<button type="button" class="seg" data-dbg="gizmo:${key}">${label}</button>`).join('')}</div>
+      <h4>${th('debug.gpu')}</h4>
+      <div class="dbgStats">${statLabels.map(label=>`<div><span>${th(label)}</span><b></b></div>`).join('')}</div>
+      <h4>${th('debug.gizmos')}</h4>
+      <div class="dbgGizmos">${gizmoButtons.map(key=>
+        `<button type="button" class="seg" data-dbg="gizmo:${key}">${th('debug.'+key)}</button>`).join('')}</div>
       <p class="dbgMeta" data-bounds hidden></p>
     </div>
     <div class="dbgCard">
-      <h4>Seek Determinism &amp; Active Layers</h4>
-      <div class="dbgSeekResult"><b hidden></b><span>Click to compare (0 → t1) vs (t2 → 0 → t1)</span></div>
+      <h4>${th('debug.seek')}</h4>
+      <div class="dbgSeekResult"><b hidden></b><span>${th('debug.compare')}</span></div>
       <div class="dbgChips"></div>
       <p class="dbgMeta" data-simulation hidden><span></span><b></b></p>
-      <h4>Actor Sockets &amp; Event Log</h4>
+      <h4>${th('debug.events')}</h4>
       <div class="dbgSplit"><div class="dbgList"></div><div class="dbgList"></div></div>
     </div>
   </div>`
@@ -90,36 +105,36 @@ export function mountDebugPanel(drawer){
 
   return function update({stats,render,memory,fps,flags,readout,diag,layers,fallback,report,events,scene}){
     text(fields[0],fps||'—')
-    text(fields[1],render.calls??'—')
-    text(fields[2],(render.triangles??0).toLocaleString('en-US'))
-    text(fields[3],memory.geometries??'—')
-    text(fields[4],memory.textures??'—')
-    text(fields[5],(stats.lod??0)+' · '+(stats.instances??0))
-    for(const [index,[key]] of gizmoButtons.entries()){
+    text(fields[1],render.calls==null?'—':formatNumber(render.calls))
+    text(fields[2],formatNumber(render.triangles??0,0))
+    text(fields[3],memory.geometries==null?'—':formatNumber(memory.geometries))
+    text(fields[4],memory.textures==null?'—':formatNumber(memory.textures))
+    text(fields[5],formatNumber(stats.lod??0)+' · '+formatNumber(stats.instances??0))
+    for(const [index,key] of gizmoButtons.entries()){
       toggles[index].classList.toggle('active',!!flags[key])
     }
     bounds.hidden=!readout.bounds
-    if(readout.bounds)text(bounds,`Bounds size: [${readout.bounds.size.join(', ')}] m · Trajectories: ${readout.trajectories}`)
+    if(readout.bounds)text(bounds,t('debug.size',{size:readout.bounds.size.map(coordinate).join(', '),count:readout.trajectories}))
     if(report){
       result.className='dbgSeekResult '+(report.ok?'pass':'fail')
       result.firstElementChild.hidden=false
-      text(result.firstElementChild,report.ok?'PASS':'FAIL')
-      text(result.lastElementChild,report.summary)
+      text(result.firstElementChild,report.ok?t('debug.pass'):t('debug.fail'))
+      text(result.lastElementChild,reportTitle(report))
     }
     syncLayers(chips,diag?.activeActors,layers,fallback)
     simulation.hidden=!diag
     if(diag){
-      const outcome=diag.outcome?.rule==='integrity'?diag.outcome.result.toUpperCase():''
-      text(simulation.firstElementChild,`tDisplay ${diag.tDisplay.toFixed(2)}s · tSim ${diag.tSim.toFixed(2)}s (${diag.timeWarpRate}×)`+(outcome?' · Outcome: ':''))
-      text(simulation.lastElementChild,outcome)
+      const outcome=diag.outcome?.rule==='integrity'?label('debug',diag.outcome.result.toUpperCase()):''
+      text(simulation.firstElementChild,t('debug.simulation',{display:fixed(diag.tDisplay),sim:fixed(diag.tSim),rate:formatNumber(diag.timeWarpRate,3)}))
+      text(simulation.lastElementChild,outcome?' · '+t('debug.outcome',{result:outcome}):'')
     }
-    syncList(sockets,readout.sockets,'Enable Anchors gizmo or load Scene',(row,socket)=>{
+    syncList(sockets,readout.sockets,t('debug.noSockets'),(row,socket)=>{
       text(row.firstElementChild,socket.name)
-      text(row.lastElementChild,'['+socket.position.join(', ')+']')
+      text(row.lastElementChild,'['+socket.position.map(coordinate).join(', ')+']')
     })
-    syncList(log,events,scene?'Play scene to log events':'No scene events yet',(row,event)=>{
-      text(row.firstElementChild,event.actor+'.'+event.type)
-      text(row.lastElementChild,Number(event.t).toFixed(2)+'s')
+    syncList(log,events,scene?t('debug.playScene'):t('debug.noEvents'),(row,event)=>{
+      text(row.firstElementChild,(event.actor||t('debug.scene'))+'.'+motionText(event.type))
+      text(row.lastElementChild,fixed(event.t)+unit('s'))
     })
   }
 }

@@ -1,3 +1,4 @@
+import worldText from '../i18n/en/survivalWorld.js'
 import {lcgStep} from '../core/rng.js'
 
 // The centre lines of adjacent districts always connect. Leave 2.4 m
@@ -16,10 +17,10 @@ export const monuments={
 }
 
 const districts=[
-  {name:'Lantern Court',sites:['graves','gate','crypt','ash']},
-  {name:'Ashen Grove',sites:['ash','ash','graves','crypt']},
-  {name:'Sunken Chapel',sites:['graves','gate','crypt','gate']},
-  {name:'Royal Tombs',sites:['crypt','graves','gate','graves']}
+  {name:worldText.districtLantern,sites:['graves','gate','crypt','ash']},
+  {name:worldText.districtAshen,sites:['ash','ash','graves','crypt']},
+  {name:worldText.districtSunken,sites:['graves','gate','crypt','gate']},
+  {name:worldText.districtRoyal,sites:['crypt','graves','gate','graves']}
 ]
 
 const centre=[
@@ -52,7 +53,7 @@ function stamp(run,ix,iz,i){
   const district=districts[(bits>>>26)&3]
   const origin=!ix&&!iz
   const well=sacredSite(run.seed,ix,iz)
-  if(ix===run.cellX&&iz===run.cellZ)run.district=origin?'Vigil Square':district.name
+  if(ix===run.cellX&&iz===run.cellZ)run.district=origin?worldText.districtVigil:district.name
   const rotation=(bits>>>18)&3
   for(let n=0;n<sites;n++){
     const wall=run.walls[i+n]??={}

@@ -1,3 +1,5 @@
+import {lang} from '../i18n/runtime.js'
+import {SCENE_BY_ID} from '../catalog/scenes.js'
 import {listeners} from '../engine/listeners.js'
 import {createTrackGestures} from './trackGestures.js'
 import {createTrackCommands} from './trackCommands.js'
@@ -67,14 +69,14 @@ export function createSequencer({
     duration=Math.max(.0001,span||schedule?.duration||source?.resolved?.duration||doc?.duration||state?.duration||4)
     // An installed editor document is immutable for track purposes. External
     // callers may instead mutate their objects and omit the revision.
-    if(ui&&revision!==undefined&&sourceKey?.revision===revision&&sourceKey.schedule===schedule&&sourceKey.duration===duration){
+    if(ui&&revision!==undefined&&sourceKey?.lang===lang&&sourceKey.revision===revision&&sourceKey.schedule===schedule&&sourceKey.duration===duration){
       paintSelection(true)
       return
     }
-    const list=buildTrackRows(source?.resolved??doc??docFromState(state),schedule)
+    const list=buildTrackRows(source?.resolved??doc??docFromState(state),schedule,SCENE_BY_ID[source?.sceneId])
     const previous=sourceKey
-    sourceKey={duration,revision,schedule,level:doc?.level,beats:doc?.beats?.map(b=>({...b}))}
-    if(ui&&previous?.duration===duration&&previous.level===doc?.level&&sameData(previous.beats,doc?.beats)
+    sourceKey={lang,duration,revision,schedule,level:doc?.level,beats:doc?.beats?.map(b=>({...b}))}
+    if(ui&&previous?.lang===lang&&previous.duration===duration&&previous.level===doc?.level&&sameData(previous.beats,doc?.beats)
       &&patchTracks(host,ui,{rows,list,doc,duration})){
       rows=list
       const changed=highlighted!==(getSelectedLayer?.()??selected)

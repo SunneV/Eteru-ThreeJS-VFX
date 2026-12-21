@@ -1,13 +1,14 @@
+import skillsText from '../i18n/en/survivalSkills.js'
 // Traversal and damage progress independently. No movement tier alone
 // harms enemies. Each impact keeps its own damage, reach and force rank.
 export const DASH_POWERS={
-  aftershock:{name:'Aftershock',description:'Launch enemies at your landing point. Heavy foes are pushed back.',
+  aftershock:{name:skillsText.aftershock,description:skillsText.aftershockDescription,
     minimum:2,maxRank:3,weight:33,range:2.68,damage:2.92,duration:.32,force:2.46},
-  undertow:{name:'Undertow',description:'Pull enemies into a damaging vortex where you disappear.',
+  undertow:{name:skillsText.undertow,description:skillsText.undertowDescription,
     minimum:2,maxRank:3,weight:29,range:3.18,damage:1.95,duration:.35,force:.93,inward:true},
-  longstep:{name:'Long Step',description:'Extend Blink and Rift Gate by 1.05 m. Hold to choose a shorter jump.',
+  longstep:{name:skillsText.longstep,description:skillsText.longstepDescription,
     minimum:2,maxRank:3,weight:24,distance:1.05},
-  collapse:{name:'Twin Collapse',description:'Both gates erupt again after a delay. Overlap the rings to hit twice.',
+  collapse:{name:skillsText.collapse,description:skillsText.collapseDescription,
     minimum:3,maxRank:2,weight:82,needs:['aftershock','undertow'],range:3.23,damage:3.41,duration:.33,force:2.78,delay:.47}
 }
 

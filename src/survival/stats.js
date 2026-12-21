@@ -1,3 +1,6 @@
+import {formatNumber,t} from '../i18n/runtime.js'
+import {metres,seconds,speed} from './words.js'
+import statsText from '../i18n/en/survivalStats.js'
 // All distances in world metres and times in seconds. Damage includes Might, before crits.
 import {MAX_BEAMS,MAX_BLADES,MAX_CRESCENTS} from './arena.js'
 import {dashWaves} from './dashPowers.js'
@@ -6,28 +9,28 @@ import {clamp} from '../core/ballistics.js'
 import {DASH_LEVELS,ELEMENTS,EVOLUTIONS,MAX_ULTIMATE_LEVEL,PASSIVES,SHIELD_LEVELS,ULTIMATES,WEAPONS} from './data.js'
 
 export const STAT_META=[
-  {key:'might',label:'Might / Damage',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'attackSpeed',label:'Attack Speed',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'cooldownPct',label:'Cooldown Reduction',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'area',label:'Area / Range',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'projSpeed',label:'Projectile Speed',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'amount',label:'Extra Amount',group:'offense',fmt:v=>'+'+Math.floor(v)},
-  {key:'critChance',label:'Crit Chance',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'critMult',label:'Crit Multiplier',group:'offense',fmt:v=>v.toFixed(2)+'×'},
-  {key:'knockback',label:'Knockback',group:'offense',fmt:v=>Math.round(v*100)+'%'},
-  {key:'pierce',label:'Pierce',group:'offense',fmt:v=>'+'+Math.floor(v)},
+  {key:'might',label:statsText.might,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'attackSpeed',label:statsText.attackSpeed,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'cooldownPct',label:statsText.cooldownReduction,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'area',label:statsText.area,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'projSpeed',label:statsText.projectileSpeed,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'amount',label:statsText.extraAmount,group:'offense',fmt:v=>'+'+Math.floor(v)},
+  {key:'critChance',label:statsText.critChance,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'critMult',label:statsText.critMultiplier,group:'offense',fmt:v=>formatNumber(v,2,2)+'×'},
+  {key:'knockback',label:statsText.knockback,group:'offense',fmt:v=>Math.round(v*100)+'%'},
+  {key:'pierce',label:statsText.pierce,group:'offense',fmt:v=>'+'+Math.floor(v)},
 
-  {key:'maxHp',label:'Max HP',group:'defense',fmt:v=>String(Math.round(v))},
-  {key:'hpRegen',label:'HP Regen',group:'defense',fmt:v=>v.toFixed(2)+'/s'},
-  {key:'armor',label:'Armor',group:'defense',fmt:v=>String(Math.round(v))},
-  {key:'moveSpeed',label:'Move Speed',group:'defense',fmt:v=>v.toFixed(1)+' m/s'},
-  {key:'dashCharges',label:'Dash Charges',group:'defense',fmt:v=>String(Math.floor(v))},
-  {key:'dashCooldown',label:'Dash Cooldown',group:'defense',fmt:v=>v.toFixed(2)+' s'},
+  {key:'maxHp',label:statsText.maxHp,group:'defense',fmt:v=>String(Math.round(v))},
+  {key:'hpRegen',label:statsText.hpRegen,group:'defense',fmt:v=>t('survival.rate',{value:formatNumber(v,2,2)})},
+  {key:'armor',label:statsText.armor,group:'defense',fmt:v=>String(Math.round(v))},
+  {key:'moveSpeed',label:statsText.moveSpeed,group:'defense',fmt:v=>speed(formatNumber(v,1,1))},
+  {key:'dashCharges',label:statsText.dashCharges,group:'defense',fmt:v=>String(Math.floor(v))},
+  {key:'dashCooldown',label:statsText.dashCooldown,group:'defense',fmt:v=>seconds(formatNumber(v,2,2))},
 
-  {key:'magnet',label:'Magnet Range',group:'utility',fmt:v=>v.toFixed(1)+' m'},
-  {key:'growth',label:'XP Growth',group:'utility',fmt:v=>Math.round(v*100)+'%'},
-  {key:'greed',label:'Coin Greed',group:'utility',fmt:v=>Math.round(v*100)+'%'},
-  {key:'luck',label:'Luck',group:'utility',fmt:v=>Math.round(v*100)+'%'}
+  {key:'magnet',label:statsText.magnetRange,group:'utility',fmt:v=>metres(formatNumber(v,1,1))},
+  {key:'growth',label:statsText.xpGrowth,group:'utility',fmt:v=>Math.round(v*100)+'%'},
+  {key:'greed',label:statsText.coinGreed,group:'utility',fmt:v=>Math.round(v*100)+'%'},
+  {key:'luck',label:statsText.luck,group:'utility',fmt:v=>Math.round(v*100)+'%'}
 ]
 
 export function changedStats(current,next){

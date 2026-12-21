@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import '../loaders.js'
 import {createThumbQueue} from './thumbQueue.js'
 import {createWebGLThumbRenderer} from './thumbRenderer.js'
@@ -127,7 +128,7 @@ export function createThumbEngine({
   now=()=>performance.now(),
   schedule=cb=>(typeof requestAnimationFrame==='function'?requestAnimationFrame(cb):setTimeout(()=>cb(now()),16)),
   Observe=globalThis.IntersectionObserver,
-  onError=error=>console.warn('Thumbnail preview',error),
+  onError=error=>console.warn(t('navigation.thumbnailPreview'),error),
   toUrl=blob=>typeof URL!=='undefined'&&URL.createObjectURL?URL.createObjectURL(blob):null
 }={}){
   const mem=new Map()

@@ -14,7 +14,7 @@ const vertex=`
   }`
 const fragment=`
   varying vec2 floorXZ;
-  uniform vec2 center;
+  uniform vec2 center,medallions;
   uniform vec3 light;
   uniform float focus,detail,dusk;
   ${floorCuts}
@@ -39,7 +39,15 @@ const fragment=`
 
   void main(){
     vec2 p=floorXZ;
-    float dist=length(center-p);
+    // The local floor turns with the hall. Use the closest brass seal
+    // for the contact shadow, leaving the stone grain continuous.
+    vec2 sealPoint=p;
+    if(focus>.5){
+      vec2 a=p-vec2(medallions.x,-medallions.x);
+      vec2 b=p-vec2(medallions.y,-medallions.y);
+      sealPoint=dot(a,a)<dot(b,b)?a:b;
+    }
+    float dist=length(center-sealPoint);
     float pixels=length(fwidth(p));
     float ash=groundDamage(p);
     float relief=fbm(p*.48);
@@ -60,7 +68,7 @@ const fragment=`
     col+=mix(vec3(.017,.041,.067),vec3(.021,.062,.059),vein)*wet;
     col*=.81+.19*smoothstep(-.4,.8,cos(.24*p.x+.17*p.y+relief*4.));
 
-    float d=length(p);
+    float d=length(sealPoint);
     if(focus<.5){
       float path=trailDistance(p);
       float garden=meadowCover(p,path,relief,dust);
@@ -74,13 +82,13 @@ const fragment=`
       col*=mix(vec3(.87,.97,1.04),vec3(1.32,.68,.91),dusk);
     }
     if(d<2.1){
-      float seal=inlay(p,d,pixels);
+      float seal=inlay(sealPoint,d,pixels);
       float wear=mix(.15+.65*smoothstep(.16,.68,relief*vein),.95,focus);
       col+=seal*wear*vec3(.31,.18,.068);
     }
     col+=light*vec3(.049,.036,.034)/(.68+dist*dist);
     vec2 offset=vec2(.22,-.32);
-    col*=.42+.58*smoothstep(.06,.68,length((center-p-offset)*vec2(1.05,.86)));
+    col*=.42+.58*smoothstep(.06,.68,length((center-sealPoint-offset)*vec2(1.05,.86)));
     col*=.47+.53*smoothstep(.08,.74,dist);
 
     col*=1.-ash*(.78-.41*dust);
@@ -93,7 +101,7 @@ export function createPaving(parent,hall){
   const {cuts,crater,reset,advance}=createImpactTerrain(parent)
   const focus={value:0},detail={value:2},dusk={value:0}
   const mat=fxMaterial({
-    uniforms:{center:{value:center},light:{value:light},...cuts,focus,detail,dusk},
+    uniforms:{center:{value:center},medallions:{value:new T.Vector2()},light:{value:light},...cuts,focus,detail,dusk},
     fragmentChunks:['hash21_a','noise2d','fbm3'],vertex,fragment
   })
   const mesh=new T.Mesh(new T.PlaneGeometry(200,200).rotateX(-Math.PI/2),mat)
@@ -104,10 +112,12 @@ export function createPaving(parent,hall){
   dais.position.y=STUDIO_FLOOR_Y
   dais.name='Hall of vows · inlay'
   hall.add(dais)
-  function update(run,dt,lod,portrait){
+  function update(run,dt,lod,portrait,travel=0){
     const {x,z,cast}=run
     light.set(cast?.accent||run.hero.accent)
     center.set(x,z)
+    const seals=dais.material.uniforms.medallions.value
+    seals.set(-travel,-travel-(run.trip?.span??0)*Math.SQRT1_2)
     dais.material.uniforms.light.value.copy(light)
     dais.material.uniforms.detail.value=lod
     focus.value=Number(portrait)

@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
 import {variations} from '../catalog/groups.js'
 import {controlsOf} from '../core/registry.js'
@@ -84,7 +85,7 @@ export function bindEditorInputs(appEvents,{hud,editor,timeline,toast,edit,selec
     const seed=Number(input.value)
     if(input.value===''||!Number.isInteger(seed)||seed<0||seed>4294967295){
       input.value=state.seed
-      toast('Use a whole number from 0 to 4294967295.')
+      toast(t('controls.useAWholeNumberFrom0To'))
     }else if(seed!==state.seed){
       restart(true);edit({seed})
     }

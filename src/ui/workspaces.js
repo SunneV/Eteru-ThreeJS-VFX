@@ -1,3 +1,5 @@
+import {t,label} from '../i18n/runtime.js'
+import {unit} from './units.js'
 import {manualControlEnabled} from './practice.js'
 import {equipmentIcon} from './equipment.js'
 import {equipmentFor,EQUIPMENT_LABELS} from '../catalog/compatibility.js'
@@ -10,10 +12,10 @@ import {compatibleModes,scenariosFor,SCENARIOS,isBlast} from '../api/actions.js'
 import {workspaces} from './workspaceNav.js'
 
 export function workspaceHome(){
-  return '<div class="workspaceCards">'+workspaces.map(([key,title,desc,image])=>
+  return '<div class="workspaceCards">'+workspaces().map(([key,title,desc,image])=>
     '<button type="button" class="workspaceCard" data-act="workspace:'+key+'">'+
       '<img src="./assets/stills/studio/'+image+'.png" alt="">'+
-      '<span><strong>'+title+'</strong>'+icon('right')+'</span><small>'+desc+'</small></button>'
+      '<span><strong>'+esc(title)+'</strong>'+icon('right')+'</span><small>'+esc(desc)+'</small></button>'
   ).join('')+'</div>'
 }
 
@@ -33,29 +35,33 @@ const symbol=id=>paths[id]?'<svg aria-hidden="true" width="22" height="22" viewB
   equipmentIcon(({guard:'shield',mage:'wand',ward:'crescent_staff',slam:'hammer'})[id]||id)
 
 export function actionPicker(s,{mode,weapon,distance,scenario='auto',compact=false}){
+  const term=text=>label('encounter',text)
   const profile=actionProfile(s)
   const gear=equipmentFor(s,profile)
   const item=(act,name,mark,selected,hint=name)=>
     '<button type="button" class="contextChoice" data-act="'+act+'" title="'+esc(hint)+'" aria-label="'+
     esc(hint)+'" aria-pressed="'+selected+'">'+mark+'<span>'+esc(name)+'</span></button>'
   const row=(label,cells)=>'<section><h3>'+label+'</h3><div class="contextRow">'+cells+'</div></section>'
-  const motions=compatibleModes(s).map(k=>item('motion:'+k,k==='auto'?'Auto':PREVIEW_MODES[k],symbol(k),k===mode)).join('')
-  const tools=gear.compatible.map(k=>item('equip:'+k,EQUIPMENT_LABELS[k],equipmentIcon(k),k===(weapon||gear.recommended),
-    EQUIPMENT_LABELS[k]+(k===gear.recommended?' · Recommended':' · Compatible'))).join('')
+  const motions=compatibleModes(s).map(k=>item('motion:'+k,term(PREVIEW_MODES[k]),symbol(k),k===mode)).join('')
+  const tools=gear.compatible.map(k=>{
+    const equipment=term(EQUIPMENT_LABELS[k])
+    const hint=t(k===gear.recommended?'encounter.recommended':'encounter.compatible',{equipment})
+    return item('equip:'+k,equipment,equipmentIcon(k),k===(weapon||gear.recommended),hint)
+  }).join('')
   const targets=scenariosFor(s)
   const selected=scenario==='auto'?(isBlast(s)?'blast':profile.action==='melee'&&mode!=='actor'?'passive':'solo'):scenario
-  const encounter=targets.length>1?row('Opponent',targets.map(k=>item('encounter:'+k,SCENARIOS[k],
+  const encounter=targets.length>1?row(esc(t('encounter.opponent')),targets.map(k=>item('encounter:'+k,term(SCENARIOS[k]),
     symbol(k==='counter'?'sword':k==='solo'?'actor':k==='crowd'?'auto':'aura'),k===selected)).join('')):''
   const distanceRow=isBlast(s)||['cast','summon','throw','archery'].includes(profile.action)?
-    row('Distance',[6,10,14,18,24].map(n=>item('distance:'+n,n+' m',icon('right'),distance===n)).join('')):''
-  const equipment=gear.recommended==='none'&&gear.compatible.length===1?'':row('Equipment',tools)
+    row(esc(t('encounter.distance')),[6,10,14,18,24].map(n=>item('distance:'+n,n+unit(' m'),icon('right'),distance===n)).join('')):''
+  const equipment=gear.recommended==='none'&&gear.compatible.length===1?'':row(esc(t('encounter.equipment')),tools)
   const practice=['melee','archery','cast','summon','throw','ground','movement'].includes(profile.action)||isBlast(s)
   return '<div class="contextPicker'+(compact?' compact':'')+'">'+
-    (compact?'':'<p>'+esc(s.short)+' &nbsp; / &nbsp; '+esc(profile.label)+'</p>')+
-    encounter+(compatibleModes(s).length>1?row('Motion',motions):'')+distanceRow+
+    (compact?'':'<p>'+esc(s.short)+' &nbsp; / &nbsp; '+esc(term(profile.label))+'</p>')+
+    encounter+(compatibleModes(s).length>1?row(esc(t('encounter.motion')),motions):'')+distanceRow+
     (compact?'':equipment)+'<div class="contextActions">'+
-    (compact?'<button class="action" data-act="context">Equipment</button>':'<button class="action" data-act="motion:off">Just VFX</button>')+
-    (manualControlEnabled&&practice?'<button class="action practiceStart" data-act="practice">Play · WASD</button>':'')+'</div></div>'
+    (compact?'<button class="action" data-act="context">'+esc(t('encounter.equipment'))+'</button>':'<button class="action" data-act="motion:off">'+esc(t('encounter.justVfx'))+'</button>')+
+    (manualControlEnabled&&practice?'<button class="action practiceStart" data-act="practice">'+esc(t('encounter.practice'))+'</button>':'')+'</div></div>'
 }
 
 const symbols={melee:'sword',archery:'bow',throw:'dagger',cast:'wand',guard:'shield',ward:'crescent_staff',

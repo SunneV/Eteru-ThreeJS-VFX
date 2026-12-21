@@ -1,3 +1,4 @@
+import {onLanguageChange} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 import {bindCreativeInputs,bindCreativePointers} from './creativeInputs.js'
 import {createCreativeActions} from './creativeActions.js'
@@ -65,6 +66,16 @@ export function createCreativeStudio({
   })
   if(root&&stageEl){
     unbindDrop=bindLayerDrop(root,stageEl.querySelector('#view'),getStage,dropLayer)
+    events.on(root,'click',event=>{
+      const pane=event.target.closest('[data-pane]')?.dataset.pane
+      if(pane==='creativeShelf'&&find('#creativeShelf').classList.contains('collapsed')){
+        shelf.setOpen(true)
+        renderShelf()
+      }else if(pane==='creativeInspector'&&selection.inspectorCollapsed){
+        selection.inspectorCollapsed=false
+        renderInspector()
+      }
+    })
     events.on(root,'click', handleClick)
     bindCreativeInputs(events,root,{
       camera,shelf,gizmos,getStage,find,rawDoc,ensureSelection,
@@ -99,12 +110,33 @@ export function createCreativeStudio({
     renderInspector()
   }
 
+  // A language switch is a view update, never a project edit. Keep a pending
+  // keyboard edit and the caret even if its inspector row has to be replaced.
+  const stopLanguage=onLanguageChange(()=>{
+    if(!active||!root)return
+    const focused=document.activeElement
+    const panel=focused?.closest?.('#creativeShelf,#creativeInspector')
+    const fields='input,select,textarea'
+    const index=panel?[...panel.querySelectorAll(fields)].indexOf(focused):-1
+    const belt=find('.crTools'),offset=belt.scrollLeft
+    render()
+    belt.scrollLeft=offset
+    if(index<0)return
+    const field=panel.querySelectorAll(fields)[index]
+    if(!field||field.type!==focused.type)return
+    field.value=focused.value
+    if(field.type==='checkbox')field.checked=focused.checked
+    field.focus({preventScroll:true})
+    if(focused.selectionStart!=null)field.setSelectionRange?.(focused.selectionStart,focused.selectionEnd)
+  })
+
   return {
     dropLayer,
     nameProject,
     focusLibrary,
     refreshProjects:shelf.refreshProjects,
     setCameraMode(value){
+      if(value)layout?.showPanel('creativeInspector')
       camera.setMode(value)
       gizmos?.setEnabled(active&&!value)
       if(active){renderToolbelt();renderInspector()}
@@ -141,6 +173,7 @@ export function createCreativeStudio({
     },
     openShelf(open = true) {
       shelf.setOpen(open)
+      if(open)layout?.showPanel('creativeShelf')
       if (active) { renderToolbelt(); renderShelf() }
     },
     refresh() {
@@ -150,6 +183,7 @@ export function createCreativeStudio({
     dispose() {
       if(disposed)return
       disposed=true
+      stopLanguage()
       camera.dispose()
       stopAbCompare?.()
       if(active){

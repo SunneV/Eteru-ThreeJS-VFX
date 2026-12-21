@@ -1,10 +1,12 @@
+import {t} from '../i18n/runtime.js'
 import {records,species} from './bestiary.js'
 import {fieldGuide} from './fieldGuide.js'
 
-const labels={home:'Heroes',pause:'Pause',playing:'Resume'}
+const labels={home:'survivalForge.heroesLabel',pause:'survival.pause',playing:'survival.resume'}
 
 export function createBook({engine,canvas,events,show,write,back}){
-  let origin,source,save,found,id,preview,drag
+  let origin,source,save,found,id,preview,drag,currentAction
+  const render=()=>fieldGuide(found,id,currentAction,t(labels[origin]))
 
   function select(key,action){
     if(!origin||!species.includes(key))return
@@ -19,7 +21,8 @@ export function createBook({engine,canvas,events,show,write,back}){
       }
     }
     preview=engine.showPreview(source,{enemy:id,action})
-    show('bestiary',fieldGuide(found,id,action,labels[origin]))
+    currentAction=action
+    show('bestiary',render)
   }
 
   function open(page,snapshot,run,model){

@@ -1,8 +1,9 @@
+import {t,label} from '../i18n/runtime.js'
 import {BLOCK_BY_ID} from '../blocks/catalog.js'
 import {byId} from '../catalog/collection.js'
 import {createBlockLayer,presetToCreativeDoc} from '../catalog/creativeConvert.js'
 import {compositionShot} from '../engine/impactMotion.js'
-import {instanceOfPart} from './partLibrary.js'
+import {instanceOfPart,partName} from './partLibrary.js'
 import {presetParts} from './presetParts.js'
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
@@ -49,18 +50,18 @@ export function createCreativeInsertion({
   async function insertPart(id,fraction,index,point){
     const part=libraryParts.lookup(id),doc=rawDoc()
     if(!part||!doc)return
-    if(doc.layers.length>=64){notify?.('Maximum 64 layers reached');return}
+    if(doc.layers.length>=64){notify?.(t('creative.layerLimit'));return}
     const next={...doc,layers:doc.layers.slice()},win=insertion(doc,fraction)
     const layer=instanceOfPart(part,next,win)
     place(next,layer,index,point)
     await onCommitDoc(next,doc)
     if(!doc.layers.length)onSeek(next.duration*(win.at[0]+.36*(win.at[1]-win.at[0])))
-    notify?.('Added '+part.name)
+    notify?.(t('creative.addedPart',{part:partName(part)}))
   }
   async function addBlockToComposition(blockId,fraction,index,point) {
     const doc = rawDoc()
     if (!doc || doc.level !== 'composition') return
-    if (doc.layers.length >= 64) { notify?.('Maximum 64 layers reached'); return }
+    if (doc.layers.length >= 64) { notify?.(t('creative.layerLimit')); return }
     const before = doc
     const next = {...doc,layers:doc.layers.slice()}
     const used = new Set(next.layers.map(l => l.as))
@@ -81,15 +82,15 @@ export function createCreativeInsertion({
     await onCommitDoc?.(next, before)
     if(!before.layers.length)onSeek?.(next.duration*(win.at[0]+.36*(win.at[1]-win.at[0])))
     render()
-    notify?.(`Added block: ${BLOCK_BY_ID[blockId]?.name || blockId}`)
+    notify?.(t('creative.addedBlock',{block:label('creativeBlocks',BLOCK_BY_ID[blockId]?.name)||blockId}))
   }
 
   async function addPresetLayerById(presetId,fraction,index,point) {
     const doc = rawDoc()
     if (!doc || doc.level !== 'composition') return
     const rec = byId.get(Number(presetId))
-    if (!rec) { notify?.(`No preset #${presetId}`); return }
-    if(doc.layers.length>=64){notify?.('Maximum 64 layers reached');return}
+    if (!rec) { notify?.(t('creative.noPreset',{id:presetId})); return }
+    if(doc.layers.length>=64){notify?.(t('creative.layerLimit'));return}
     const before = doc
     const next = {...doc,layers:doc.layers.slice()}
     const win = insertion(next,fraction)
@@ -100,7 +101,7 @@ export function createCreativeInsertion({
       next.palette=data.palette
       if(!next.cameraTrack&&data.cameraTrack)next.cameraTrack=data.cameraTrack
     }
-    if(data.layers.length+next.layers.length>64){notify?.('This preset needs more free tracks');return}
+    if(data.layers.length+next.layers.length>64){notify?.(t('creative.needTracks'));return}
     const parts=await presetParts(data.layers,getState(),next.layers)
     if(doc!==rawDoc()||!isActive())return
     for(const [i,layer] of parts.entries()){
@@ -112,7 +113,7 @@ export function createCreativeInsertion({
     await onCommitDoc?.(next, before)
     if(!before.layers.length)onSeek?.(next.duration*(win.at[0]+.4*(win.at[1]-win.at[0])))
     render()
-    notify?.(`${rec.short} · ${parts.length} tracks`)
+    notify?.(rec.short+' · '+t('history.tracks',{count:parts.length},parts.length))
   }
 
   return {dropWindow,dropLayer,addBlockToComposition,addPresetLayerById,insertPart}

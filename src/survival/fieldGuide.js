@@ -1,3 +1,7 @@
+import {t} from '../i18n/runtime.js'
+import {escapeHtml as esc} from '../ui/dom.js'
+import {speed,waveTitle,worldName} from './words.js'
+import worldText from '../i18n/en/survivalWorld.js'
 import {debut,records,species} from './bestiary.js'
 import {ENEMIES} from './data.js'
 import {renderIcon as icon} from './icons.js'
@@ -6,97 +10,106 @@ import {button,stat} from './markup.js'
 import {castTime,moves,phases} from './patterns.js'
 
 const tactics={
-  bat:'Flies over walls. Keep it in front of you and cut across its path.',
-  zombie:'Let it close in, then step sideways when the red line appears.',
-  slime:'Splits into two smaller slimes on death. Keep a second strike ready or finish it with an ultimate.',
-  mini_slime:'Faster than its parent. Draw both into the same swing.',
-  skeleton:'Sidestep its thrust. Attack from the flank as it recovers.',
-  cultist:'Fires from a distance. Break its line of sight behind a monument.',
-  elite_skeleton:'Punish the long recovery after a missed rush. Stay clear of its sweeping arc.',
-  elite_gargoyle:'Keep a dash ready. Once the landing circle locks, leave it and strike after impact.',
-  elite_oracle:'Lead tracking bolts into solid cover. Finish the Oracle before its ward returns.',
-  boss_count:'Save a dash for the tide. Move toward the teal gap before the expanding wave reaches you.'
+  bat:worldText.tacticsBat,
+  zombie:worldText.tacticsZombie,
+  slime:worldText.tacticsSlime,
+  mini_slime:worldText.tacticsMiniSlime,
+  skeleton:worldText.tacticsSkeleton,
+  cultist:worldText.tacticsCultist,
+  elite_skeleton:worldText.tacticsEliteSkeleton,
+  elite_gargoyle:worldText.tacticsEliteGargoyle,
+  elite_oracle:worldText.tacticsEliteOracle,
+  boss_count:worldText.tacticsBossCount
 }
 const counters={
-  chase:'Move across the pursuit path before contact.',
-  lunge:'A short thrust along the marked line. Strafe as the line fills.',
-  split:'Two smaller enemies emerge from the body. An ultimate prevents the split.',
-  orb:'Step off the line or put a wall between you and the bolt.',
-  charge:'A straight rush through the marked lane. Move sideways, then strike.',
-  sweep:'Leave the circle before the shock lands. The sweep hits all sides.',
-  fault:'Five eruptions travel down the line. Cross the line early.',
-  dive:'The landing point stays fixed. Dash out before the wings fold.',
-  fan:'Let the thorns spread apart. Pass between two bolts at a distance.',
-  hunt:'Three bolts turn toward you. Lead them into a solid obstacle.',
-  cage:'The outer ring erupts first. Leave through a gap before the centre explodes.',
-  rain:'Five staggered impacts destroy cover. Follow a crater after it erupts.',
-  tide:'Enter the teal gap or dash through the front. The final wave travels faster.'
+  chase:worldText.counterChase,
+  lunge:worldText.counterLunge,
+  split:worldText.counterSplit,
+  orb:worldText.counterOrb,
+  charge:worldText.counterCharge,
+  sweep:worldText.counterSweep,
+  fault:worldText.counterFault,
+  dive:worldText.counterDive,
+  fan:worldText.counterFan,
+  hunt:worldText.counterHunt,
+  cage:worldText.counterCage,
+  rain:worldText.counterRain,
+  tide:worldText.counterTide,
+  shears:worldText.counterShears,
+  lattice:worldText.counterLattice,
+  eclipse:worldText.counterEclipse
 }
 
 function protection(e,ward){
-  if(e.isBoss)return 'New guard at '+phases.slice(1).map(p=>Math.round(p.threshold*100)+'%').join(' and ')+' HP · '+phases.map(p=>p.ward).join(' / ')
+  if(e.isBoss)return t('survivalGuide.atHp',{
+    first:Math.round(phases[1].threshold*100),second:Math.round(phases[2].threshold*100),
+    layers:phases.map(p=>p.ward).join(' / ')
+  })
   if(!ward)return ''
-  return (ward.from?'Some from wave '+ward.from+' · ':'')+Math.round(100*ward.share)+'% HP as guard'+
-    (ward.recharge?' · Reforms in '+ward.recharge+' s':'')
+  return [
+    ward.from&&t('survivalGuide.wardFrom',{wave:ward.from}),
+    t('survivalGuide.wardHp',{percent:Math.round(100*ward.share)}),
+    ward.recharge&&t('survivalGuide.wardTime',{seconds:number(ward.recharge)})
+  ].filter(Boolean).join(' · ')
 }
 
 export function bookButton(save,run=null){
   const count=Object.values(records(save.bestiary,run)).filter(v=>!v.read).length
-  return button('bestiary',icon('bestiary')+' Bestiary'+(run?' <kbd>B</kbd>':'')+
-    (count?'<b title="New entries">'+count+'</b>':''),'svBookButton')
+  return button('bestiary',icon('bestiary')+' '+t('survival.bestiary')+(run?' <kbd>B</kbd>':'')+
+    (count?'<b title="'+esc(t('survivalGuide.newEntries'))+'">'+count+'</b>':''),'svBookButton')
 }
 
 function roster(id,found){
   return species.map(key=>{
     const e=ENEMIES[key],record=found[key]
-    return `<button class="svSpecies" data-do="species/${key}" aria-label="${e.name}" title="${e.name}" aria-pressed="${id===key}"
-      style="--ink:${e.eyeColor}">${icon(key)}<span>${e.name}</span>
-      ${record&&!record.read?'<em>New</em>':record?'<i></i>':''}</button>`
+    return `<button class="svSpecies" data-do="species/${key}" aria-label="${esc(worldName(e.name))}" title="${esc(worldName(e.name))}" aria-pressed="${id===key}"
+      style="--ink:${e.eyeColor}">${icon(key)}<span>${esc(worldName(e.name))}</span>
+      ${record&&!record.read?'<em>'+t('survival.new')+'</em>':record?'<i></i>':''}</button>`
   }).join('')
 }
 
 export function fieldGuide(found,id,action,back){
   const e=ENEMIES[id],entry=debut(id),record=found[id]
   const guard=protection(e,entry.ward)
-  const elite=e.isBoss?'Boss':e.isElite?'Elite':e.ranged?'Ranged':e.bodyType==='bat'?'Flying':'Melee'
+  const elite=e.isBoss?t('survivalGuide.boss'):e.isElite?t('survivalGuide.elite'):e.ranged?t('survivalGuide.ranged'):e.bodyType==='bat'?t('survivalGuide.flying'):t('survivalGuide.melee')
   const first=entry.wave.index
   const sequence=entry.actions.includes(action)?action:null
   const time=castTime(sequence,e.isElite)
-  const duration=sequence&&time?' · '+time+' s wind-up':''
+  const duration=sequence&&time?' · '+t('survivalGuide.windup',{seconds:number(time)}):''
   const attacks=entry.actions.map(key=>
-    `<button data-do="demonstrate/${key}" aria-pressed="${sequence===key}">${icon('play')}${moves[key]}</button>`
+    `<button data-do="demonstrate/${key}" aria-pressed="${sequence===key}">${icon('play')}${worldName(moves[key])}</button>`
   ).join('')
   const studied=Object.keys(found).length
-  return `<section class="svBook" style="--ink:${e.eyeColor}" aria-label="Bestiary">
+  return `<section class="svBook" style="--ink:${e.eyeColor}" aria-label="${t('survival.bestiary')}">
     <header>
-      <h2>${icon('bestiary')} Bestiary</h2>
-      <div class="svDiscovery"><b>${studied} / ${species.length}</b> encountered</div>
+      <h2>${icon('bestiary')} ${t('survival.bestiary')}</h2>
+      <div class="svDiscovery">${t('survivalGuide.progress',{count:'<b>'+studied+'</b>',total:'<b>'+species.length+'</b>'})}</div>
       ${button('closeBook',back+' <kbd>B</kbd>')}
     </header>
-    <nav aria-label="Creatures" class="svBookIndex">${roster(id,found)}</nav>
+    <nav aria-label="${t('survivalGuide.creatures')}" class="svBookIndex">${roster(id,found)}</nav>
     <div class="svWindow ${sequence?'svPlayback':''}">
       <div class="svBookStage">
-        <small>${sequence?'Attack preview':'Specimen '+String(species.indexOf(id)+1).padStart(2,'0')}</small>
-        <span>${sequence?moves[sequence]:'Drag to rotate'}</span>
+        <small>${sequence?t('survivalGuide.attackPreview'):t('survivalGuide.specimen',{number:String(species.indexOf(id)+1).padStart(2,'0')})}</small>
+        <span>${sequence?worldName(moves[sequence]):t('survivalGuide.rotate')}</span>
       </div>
-      ${sequence?button('demonstrate','Back to model','svToModel'):''}
+      ${sequence?button('demonstrate',t('survivalGuide.model'),'svToModel'):''}
     </div>
     <article>
-      <div class="svIdentity"><small class="svTag">${elite} · Wave ${first} · ${clock(entry.time)}</small>
-        <h2>${e.name}</h2></div>
-      <div class="svBookStats" title="At first appearance">
-        ${stat('Health',entry.hp)}${stat('Speed',number(entry.speed)+' m/s')}${stat('Damage',e.damage)}
+      <div class="svIdentity"><small class="svTag">${elite} · ${waveTitle(first)} · ${clock(entry.time)}</small>
+        <h2>${esc(worldName(e.name))}</h2></div>
+      <div class="svBookStats" title="${t('survivalGuide.firstSeen')}">
+        ${stat(t('survivalStats.health'),number(entry.hp))}${stat(t('survivalStats.speed'),speed(number(entry.speed)))}${stat(t('survivalStats.damage'),e.damage)}
       </div>
       ${guard?'<div class="svGuardNote">'+icon('shield_parry')+'<span>'+guard+'</span></div>':''}
       <section class="svTactics">
-        <h4>Attacks</h4>
+        <h4>${t('survivalGuide.attacks')}</h4>
         <div class="svMoves">${attacks}</div>
         <div class="svCounter" aria-live="polite">
-          <b>${sequence?moves[sequence]+duration:'How to fight'}</b>
-          <p>${sequence?counters[sequence]:tactics[id]}</p>
+          <b>${sequence?worldName(moves[sequence])+duration:t('survivalGuide.advice')}</b>
+          <p>${worldName(sequence?counters[sequence]:tactics[id])}</p>
         </div>
       </section>
-      <footer>${stat('Encountered',record?.seen||0)}${stat('Defeated',record?.kills||0)}</footer>
+      <footer>${stat(t('survivalGuide.encountered'),number(record?.seen||0))}${stat(t('survivalGuide.defeated'),number(record?.kills||0))}</footer>
     </article>
   </section>`
 }

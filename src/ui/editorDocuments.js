@@ -1,3 +1,4 @@
+import {inheritProjectTitle} from './projectTitle.js'
 import {compileScene} from '../core/scene.js'
 import {compositionShot} from '../engine/impactMotion.js'
 import {sameData} from './editorData.js'
@@ -57,7 +58,9 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
     const {stage,creativeMode}=session
     const span=editing?clock.lengthOf():0
     const fraction=editing?clock.positionInCycle(span)/span:0
-    session.currentDoc={raw:structuredClone(doc),resolved,sceneId}
+    const raw=structuredClone(doc)
+    inheritProjectTitle(editing?session.currentDoc?.raw:doc,raw)
+    session.currentDoc={raw,resolved,sceneId}
     session.state=documentSettings(session.state,resolved,{creativeMode,editing,view:viewMode})
     const instance=stage.configureDoc?.(resolved,session.state,null,creativeMode||!!editing)
     if(creativeMode&&!editing&&doc.cameraTrack?.eye)stage.setShot?.(compositionShot(doc),true)

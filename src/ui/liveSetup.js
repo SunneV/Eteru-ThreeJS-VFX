@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {translatedHtml as th} from './dom.js'
 import {liveClientConfig} from './liveProtocol.js'
 
 export function clientSetup(config,format){
@@ -7,40 +9,72 @@ export function clientSetup(config,format){
     '','[mcp_servers.eteru-vfx.env]','VFX_WORKSPACE = '+JSON.stringify(server.env.VFX_WORKSPACE)].join('\n')
 }
 
+// Escape the translated sentence before inserting our fixed inline markup.
+// Neither a translation nor a path from the server may supply markup.
+function instruction(key,parts){
+  return th(key).replace(/\{(\w+)\}/g,(token,name)=>Object.hasOwn(parts,name)?parts[name]:token)
+}
+
+export function localizeLiveSetup(dialog){
+  const field=dialog?.querySelector('#mcpConfig')
+  if(!field)return
+  const title=dialog.querySelector('#modalName')
+  if(title)title.textContent=t('liveSetup.title')
+  const bold=key=>'<b>'+th(key)+'</b>'
+  const lines=dialog.querySelectorAll('.mcpGuide li')
+  lines[0].innerHTML=instruction('liveSetup.connect',{server:'<b>eteru-vfx</b>',transport:'<b>stdio</b>'})
+  lines[1].textContent=t('liveSetup.config')
+  lines[2].innerHTML=instruction('liveSetup.reload',{tool:'<code>vfx_capabilities</code>'})
+  lines[3].innerHTML=instruction('liveSetup.share',{
+    connect:'<b>Live → '+th('live.connect')+'</b>',share:bold('live.share')
+  })
+  lines[4].innerHTML=instruction('liveSetup.review',{
+    tool:'<code>vfx_editor</code>',current:bold('live.current'),proposed:bold('live.proposed'),
+    apply:bold('live.apply'),reject:bold('live.reject'),undo:bold('live.undo')
+  })
+  dialog.querySelector('.mcpGuide p').textContent=t('liveSetup.stop')
+  const copy=dialog.querySelector('#copyMcpConfig')
+  copy.textContent=t(copy.dataset.label)
+  field.setAttribute('aria-label',t('liveSetup.aria'))
+  if(field.dataset.label)field.value=t(field.dataset.label)
+}
+
 export async function showLiveSetup(showModal,dialog){
-  showModal('mcpHelp','Connect an AI assistant','book',`
+  showModal('mcpHelp',t('liveSetup.title'),'book',`
     <div class="mcpGuide">
-      <ol>
-        <li>Open the MCP settings in your AI client. Add <b>eteru-vfx</b> as a local <b>stdio</b> server.</li>
-        <li>Copy the entry below into the client configuration. Keep existing servers. The paths point to this checkout and its workspace.</li>
-      </ol>
+      <ol><li></li><li></li></ol>
       <div class="mcpConfigBar"><button data-format="json" aria-pressed="true">JSON</button>
         <button data-format="toml" aria-pressed="false">TOML</button>
-        <button class="green" id="copyMcpConfig" disabled>Copy configuration</button></div>
-      <textarea id="mcpConfig" aria-label="Local MCP configuration" readonly spellcheck="false">Loading local paths…</textarea>
-      <ol start="3">
-        <li>Reload the client to start the server. Check that <code>vfx_capabilities</code> is available.</li>
-        <li>Choose <b>Live → Connect Live</b> to see AI activity. In Creative Studio, click <b>Share project</b> to share only the open project, selected layer and playhead.</li>
-        <li>Ask the assistant to read <code>vfx_editor</code> and propose an edit. Compare <b>Current</b> and <b>Proposed</b>, then choose <b>Apply</b> or <b>Reject</b>. Use <b>Undo AI</b> to revert the latest accepted edit.</li>
-      </ol>
-      <p>Stop sharing or switch projects to end access. The local workspace keeps the last 30 calls and up to 6 proposal snapshots. Your AI client manages its own MCP connection.</p>
+        <button class="green" id="copyMcpConfig" data-label="liveSetup.copy" disabled></button></div>
+      <textarea id="mcpConfig" data-label="liveSetup.loading" readonly spellcheck="false"></textarea>
+      <ol start="3"><li></li><li></li><li></li></ol>
+      <p></p>
     </div>`)
+  localizeLiveSetup(dialog)
   const field=dialog.querySelector('#mcpConfig'),copy=dialog.querySelector('#copyMcpConfig')
+  function copyLabel(key){
+    copy.dataset.label=key
+    copy.textContent=t(key)
+  }
   try{
     const config=await liveClientConfig()
     if(!field.isConnected)return
     const buttons=dialog.querySelectorAll('[data-format]')
     function render(format){
+      delete field.dataset.label
       field.value=clientSetup(config,format)
       for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.format===format))
       copy.disabled=false
-      copy.textContent='Copy configuration'
+      copyLabel('liveSetup.copy')
     }
     for(const b of buttons)b.onclick=()=>render(b.dataset.format)
     render('json')
     copy.onclick=async()=>{
-      try{await navigator.clipboard.writeText(field.value);copy.textContent='Copied'}
-      catch{field.select();copy.textContent='Press Ctrl+C'}
+      try{await navigator.clipboard.writeText(field.value);copyLabel('liveSetup.copied')}
+      catch{field.select();copyLabel('liveSetup.shortcut')}
     }
-  }catch{field.value='Start the editor from the project directory with npm run dev and reopen this guide.'}
+  }catch{
+    field.dataset.label='liveSetup.error'
+    field.value=t('liveSetup.error')
+  }
 }

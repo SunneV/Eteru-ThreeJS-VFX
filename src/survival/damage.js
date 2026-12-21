@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {readyNotice,worldName} from './words.js'
 import {recordHit} from './score.js'
 import {hitWard,hurtRadius} from './enemyWard.js'
 import {syncShield} from './shield.js'
@@ -10,7 +12,7 @@ export function restoreCharge(run,value){
   run.ultimaCharge=Math.min(100,run.ultimaCharge+value*run.profiles.ultimate.charge)
   if(run.ultimaCharge>=100){
     run.fx?.cue('ready')
-    run.notify?.(run.profiles.ultimate.name+' ready · Space')
+    run.notify?.(readyNotice(run.profiles.ultimate.name))
   }
 }
 
@@ -29,7 +31,7 @@ function death(run,e,source){
     const payout=Math.ceil((run.combo/5)*(1+run.pressure)*run.stats.greed)
     run.runCoins+=payout
     run.comboBonus+=payout
-    floater(run,run,run.combo+' streak · +'+payout,'#ffdb75',true)
+    floater(run,run,'survivalHud.streak','#ffdb75',true,payout,run.combo)
     run.fx?.cue('coin')
   }
   if(source==='slash'&&run.slash.traits.soul_siphon){
@@ -63,7 +65,7 @@ function death(run,e,source){
     run.elites++
     spawnChest(run,'elite',e.x,e.z)
     spawnPickup(run,'ultima_seal',e.x+0.8,e.z)
-    run.notify?.(e.name+' defeated · Trophy dropped')
+    run.notify?.(t('survivalHud.trophyDrop',{enemy:worldName(e.name)}))
   }
   if(e.isElite){
     run.fx?.blast(e.x,e.z,e.isBoss?5:3)
@@ -96,7 +98,7 @@ export function hit(run,e,source,base,dx,dz,force=1){
   const flesh=Math.min(e.hp,ult?amount:Math.max(0,amount-absorbed))
   const effective=flesh+absorbed
   e.hp=Math.round((e.hp-flesh)*100)/100
-  if(absorbed&&!e.ward&&(e.isElite||run.floaters.length<12))floater(run,e,'SHATTER','#c5b4ff',true)
+  if(absorbed&&!e.ward&&(e.isElite||run.floaters.length<12))floater(run,e,'survivalHud.shatter','#c5b4ff',true)
   e.flash=0.13
   const killed=e.hp<=0
   recordHit(run,source,effective,amount,killed)
@@ -107,7 +109,7 @@ export function hit(run,e,source,base,dx,dz,force=1){
   const power=Math.min(2.4,(0.68+0.18*Math.sqrt(amount))*force)
   if(flesh)run.fx?.contact(e,crit,killed,dx,dz,power,source)
   if(!ult&&(crit||e.isElite||run.floaters.length<18)){
-    floater(run,e,Math.round(amount*10)/10+(crit?'!':''),absorbed?'#b9bdff':crit?'#ffda78':'#fff3df',crit)
+    floater(run,e,'hit',absorbed?'#b9bdff':crit?'#ffda78':'#fff3df',crit,Math.round(amount*10)/10)
   }
   if(killed){
     launch(run,e,source,dx,dz,power)
@@ -165,7 +167,7 @@ function block(run,amount,dx,dz,attacker,guided){
     run.mist?.emitImpulse(run.x,run.z,0,0,radius,1.8,0,0.8,0.45)
     strikeArea(run,'shield_parry',run.x,run.z,radius,p.damage*(p.evolved?1:0.45),p.breakForce)
   }
-  floater(run,run,broken?'BREAK':'BLOCK','#78edff',true)
+  floater(run,run,broken?'survivalHud.broken':'survivalHud.blocked','#78edff',true)
   return broken?'broken':'blocked'
 }
 
@@ -183,7 +185,7 @@ export function hurt(run,amount,source,dx,dz,attacker=null,guided=false){
     run.fx?.cue('block')
     run.fx?.ring(run.x,run.z,1.96,'#86fff3')
     run.mist?.emitImpulse(run.x,run.z,dx,dz,2.2,1.68,.7,1.7)
-    floater(run,run,'SANCTUARY','#8affed',true)
+    floater(run,run,'survivalHud.sanctuary','#8affed',true)
     return 'protected'
   }
   if(run.shieldHits>0)return block(run,amount,dx,dz,attacker,guided)
@@ -194,6 +196,6 @@ export function hurt(run,amount,source,dx,dz,attacker=null,guided=false){
   run.hurtFlash=1
   run.fx?.hurt(-dx,-dz,damage)
   run.mist?.emitImpulse(run.x,run.z,-dx,-dz,2.1,1,0.75,0.4)
-  floater(run,run,'−'+damage,'#ff746f',true)
+  floater(run,run,'injury','#ff746f',true,damage)
   return 'hit'
 }

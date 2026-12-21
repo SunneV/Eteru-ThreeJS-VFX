@@ -1,3 +1,4 @@
+import {worldName} from './words.js'
 import {TRAIL_REPEAT,trailX} from './trail.js'
 import {TAU} from './arena.js'
 
@@ -86,7 +87,7 @@ export function createMap(panel){
     if(!show){last=-1;return}
     if(run===lastRun&&run.elapsed-last<.108)return
     if(run.district!==previous){
-      title.textContent=run.district
+      title.textContent=worldName(run.district)
       previous=run.district
     }
     plot(run)

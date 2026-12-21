@@ -1,3 +1,5 @@
+import {languageSlot} from './languageMenu.js'
+import {t,onLanguageChange} from '../i18n/runtime.js'
 // The editable document is stored locally, without serializing renderer objects.
 import {readProject,listProjects,projectVersions,projectVersion,writeProject,deleteProject} from './projectHistoryStore.js'
 export function projectNameDialog(name,rename){
@@ -6,44 +8,55 @@ export function projectNameDialog(name,rename){
     dialog.className='crSaveDialog'
     dialog.setAttribute('aria-labelledby','crSaveHeading')
     dialog.innerHTML=`<form>
-      <h3 id="crSaveHeading">${rename?'Rename project':'Save to My FX'}</h3>
-      <label>Project name<input class="inp" required maxlength="120" autocomplete="off" placeholder="Untitled"></label>
-      <small>Saved in this browser</small>
-      <div><button type="button">Cancel</button><button type="submit" class="action">${rename?'Rename':'Save'}</button></div>
+      <header><h3 id="crSaveHeading"></h3>${languageSlot}</header>
+      <label><span></span><input class="inp" required maxlength="120" autocomplete="off"></label>
+      <small></small>
+      <div><button type="button"></button><button type="submit" class="action"></button></div>
     </form>`
     const input=dialog.querySelector('input'),submit=dialog.querySelector('[type=submit]')
+    const cancel=dialog.querySelector('form > div [type=button]')
+    function localize(){
+      dialog.querySelector('h3').textContent=rename?t('history.renameProject'):t('history.saveTo')
+      dialog.querySelector('label span').textContent=t('history.name')
+      input.placeholder=t('history.untitled')
+      dialog.querySelector('small').textContent=t('history.savedHere')
+      cancel.textContent=t('history.cancel')
+      submit.textContent=rename?t('history.rename'):t('history.save')
+    }
+    const stop=onLanguageChange(localize)
+    localize()
     input.value=name
     input.oninput=()=>{submit.disabled=!input.value.trim()}
     dialog.querySelector('form').onsubmit=e=>{
       e.preventDefault()
       if(input.value.trim())dialog.close(input.value.trim())
     }
-    dialog.querySelector('[type=button]').onclick=()=>dialog.close()
+    cancel.onclick=()=>dialog.close()
     dialog.onkeydown=e=>{
       e.stopPropagation()
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();submit.click()}
     }
-    dialog.onclose=()=>{dialog.remove();resolve(dialog.returnValue)}
+    dialog.onclose=()=>{stop();dialog.remove();resolve(dialog.returnValue)}
     document.body.append(dialog)
     dialog.showModal()
     input.select()
   })
 }
 export function myEffects(notify,refresh){
-  let active=null,write=Promise.resolve(),version=0,status='Save'
+  let active=null,write=Promise.resolve(),version=0,status='history.save'
   function queue(task){
     write=write.catch(()=>{}).then(task)
     return write
   }
-  function setStatus(text){
-    status=text
+  function setStatus(key){
+    status=key
     const el=globalThis.document?.querySelector('[data-save-status]')
-    if(el)el.textContent=text
+    if(el)el.textContent=t(status)
   }
   function select(id){
     active=id??null
     version++
-    setStatus(active?'Saved':'Save')
+    setStatus(active?'history.saved':'history.save')
     if(typeof history==='undefined')return
     const url=new URL(location.href)
     if(active){
@@ -53,28 +66,28 @@ export function myEffects(notify,refresh){
     history.replaceState(history.state,'',url)
   }
   function report(error,fallback){
-    notify(error?.message?.startsWith('Close older editor tabs')?error.message:fallback)
+    notify(error?.code==='MY_FX_BLOCKED'?t('history.closeOlder'):fallback)
   }
   async function save(doc,copy=false){
     if(!doc)return
-    if(typeof indexedDB==='undefined'){notify('Browser storage unavailable. Export your project as JSON.');return}
+    if(typeof indexedDB==='undefined'){notify(t('history.storageUnavailable'));return}
     const id=copy||!active?crypto.randomUUID():active
     const snapshot=structuredClone(doc)
     if(copy)snapshot.name=(snapshot.name||'Untitled').slice(0,90)+' copy'
     if(!copy&&!active)active=id
     const ticket=++version
-    setStatus('Saving…')
+    setStatus('history.saving')
     try{
       const data=await queue(()=>writeProject(id,{doc:snapshot}))
       if(ticket===version){
         if(!copy)select(id)
-        else setStatus(active?'Saved':'Save')
+        else setStatus(active?'history.saved':'history.save')
         refresh()
       }
       return data
     }catch(error){
-      if(ticket===version)setStatus('Retry')
-      report(error,'Could not save this edit. Export your project as JSON.')
+      if(ticket===version)setStatus('history.retry')
+      report(error,t('history.saveFailed'))
     }
   }
   async function read(id){
@@ -82,11 +95,11 @@ export function myEffects(notify,refresh){
     return readProject(id)
   }
   return {
-    select,save,read,get active(){return active},get status(){return status},
+    select,save,read,get active(){return active},get status(){return t(status)},
     async list(){
       await write.catch(()=>{})
       try{return await listProjects()}
-      catch(error){report(error,'Cannot read this browser’s project library.');return []}
+      catch(error){report(error,t('history.readFailed'));return []}
     },
     async versions(id){
       await write.catch(()=>{})
@@ -108,7 +121,7 @@ export function myEffects(notify,refresh){
     },
     async remove(id){
       const row=await read(id)
-      if(!row||!confirm('Delete “'+row.doc.name+'” and all its versions from My FX?'))return
+      if(!row||!confirm(t('history.confirmDelete',{name:row.doc.name})))return
       await queue(()=>deleteProject(id))
       if(active===id)select(null)
       refresh()

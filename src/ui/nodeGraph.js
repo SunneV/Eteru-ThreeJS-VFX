@@ -1,5 +1,9 @@
+import {t,onLanguageChange} from '../i18n/runtime.js'
+import {SCENE_BY_ID} from '../catalog/scenes.js'
+import {sceneLabel} from './sceneText.js'
+import {localizeGraph} from './nodeGraphLabels.js'
 import {listeners} from '../engine/listeners.js'
-import {overview,connections,updateIndex,renderFooter,keywords} from './nodeGraphView.js'
+import {overview,connections,updateIndex,renderFooter,keywords,localizeGraphFrame} from './nodeGraphView.js'
 import {sceneMap,shotAt,shotBar} from './nodeGraphShots.js'
 import {bindGraphInput} from './nodeGraphInput.js'
 import {buildGraphModel} from './nodeGraphModel.js'
@@ -73,7 +77,11 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
         action?.focus?.({preventScroll:true})
       }
     }catch(error){
-      if(open)find('.ngFooter [role="status"]').textContent='Update failed. '+error.message
+      if(open){
+        const message=find('.ngFooter [role="status"]')
+        message.dataset.error=error.message
+        message.textContent=t('nodes.failed',{error:error.message})
+      }
     }finally{
       pending=false
       drawer.removeAttribute('aria-busy')
@@ -104,7 +112,7 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
     if(selectFirst&&visible.length)choose(visible[0].node.id)
   }
 
-  function draw(scroll){
+  function draw(scroll,localizing=false){
     const n=selected(),view=find('.ngViewport')
     if(!n)return
     for(const entry of index){
@@ -115,8 +123,18 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
     find('[data-ng="tab:scene"]').setAttribute('aria-pressed',String(!all&&!shotMode))
     find('[data-ng="tab:all"]').setAttribute('aria-pressed',String(all))
     renderView(view,n)
-    timingEvents.dispose()
-    renderFooter(find('.ngFooter'),n,model,duration,getDoc?.()?.raw,getState?.()?.id)
+    if(!localizing||!find('.ngEdit')){
+      const previous=find('.ngFooter [role="status"]')?.dataset.error
+      const value=localizing?find('[data-cue]')?.value:null
+      timingEvents.dispose()
+      renderFooter(find('.ngFooter'),n,model,duration,getDoc?.()?.raw,getState?.()?.id)
+      if(value&&find('[data-cue]'))find('[data-cue]').value=value
+      if(localizing&&previous){
+        const message=find('.ngFooter [role="status"]')
+        message.dataset.error=previous
+        message.textContent=t('nodes.failed',{error:previous})
+      }
+    }
     if(!all&&(!shotMode||scroll)){view.scrollTop=0;view.scrollLeft=0}
     else if(scroll)find('.ngNode.selected')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
     sync()
@@ -139,23 +157,25 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
     activity=[...index,...[...view.querySelectorAll('.ngNode')].map(el=>({el,node:model.byId.get(el.dataset.nodeId)}))]
   }
 
-  function refresh(){
+  function refresh(localizing=false){
     if(!drawer||!open)return
     const obj=getDoc?.(),state=getState?.()
     const revision=getRevision?.(),schedule=getSchedule?.(),binding=obj?null:getPreviewBinding?.()
     const doc=obj?.resolved??obj?.raw??obj??presetDoc(state)
     const span=Math.max(1e-5,getDuration?.()||doc.duration||4)
-    if(revision!==undefined&&lastModel?.revision===revision&&lastModel.schedule===schedule&&lastModel.binding===binding&&duration===span){
+    if(!localizing&&revision!==undefined&&lastModel?.revision===revision&&lastModel.schedule===schedule&&lastModel.binding===binding&&duration===span){
       sync()
       return
     }
     const key=obj?doc.level+':'+doc.name:'preset:'+state?.id
     const reset=context!==key
     if(reset){context=key;selectedId=null;find('input').value=''}
-    model=buildGraphModel(doc,'auto',schedule,binding)
+    const scene=doc.level==='scene'&&obj?.sceneId?SCENE_BY_ID[obj.sceneId]:null
+    model=localizeGraph(buildGraphModel(doc,'auto',schedule,binding),doc,!obj,scene)
     lastModel={revision,schedule,binding}
     duration=span
-    shots=(model.byId.get('camera:postfx')?.meta.shots??[]).filter(s=>Array.isArray(s.at)&&s.at.length===2)
+    const camera=model.byId.get('camera:postfx')
+    shots=(camera?.displayShots??camera?.meta.shots??[]).filter(s=>Array.isArray(s.at)&&s.at.length===2)
     cut=-1
     find('[data-ng="tab:shot"]').hidden=!shots.length
     if(reset){shotMode=shots.length>0;all=false}
@@ -164,12 +184,12 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
       const time=position()
       selectedId=firstActiveNode(model,time)
     }
-    find('.ngDocument').textContent=doc.name||'Effect'
+    find('.ngDocument').textContent=!obj&&!state?.short?t('nodes.effect'):sceneLabel(scene,doc.name)||t('nodes.effect')
     const list=find('.ngItems'),top=reset?0:list.scrollTop
     index=updateIndex(list,index,model.nodes,duration)
     filter(false)
     list.scrollTop=top
-    draw(true)
+    draw(!localizing,localizing)
     if(reset)find('.ngItem[aria-current="true"]')?.scrollIntoView?.({block:'nearest',inline:'nearest'})
   }
 
@@ -185,6 +205,16 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
     }
   }
 
+  const stopLanguage=onLanguageChange(()=>{
+    if(!drawer?.firstElementChild)return
+    localizeGraphFrame(drawer)
+    if(!open)return
+    const view=find('.ngViewport'),top=view.scrollTop,left=view.scrollLeft
+    refresh(true)
+    view.scrollTop=top
+    view.scrollLeft=left
+  })
+
   function setOpen(next){
     open=Boolean(next)
     if(drawer)drawer.hidden=!open
@@ -192,5 +222,5 @@ export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTi
     if(open)refresh()
     else{timingEvents.dispose();lastModel=null}
   }
-  return {setOpen,toggle(){setOpen(!open);return open},refresh,sync,get open(){return open},dispose(){open=false;timingEvents.dispose();clear();drawer?.remove()}}
+  return {setOpen,toggle(){setOpen(!open);return open},refresh,sync,get open(){return open},dispose(){open=false;stopLanguage();timingEvents.dispose();clear();drawer?.remove()}}
 }

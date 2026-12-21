@@ -1,3 +1,4 @@
+import {t} from '../i18n/runtime.js'
 import {manualControlEnabled,practiceInput} from './practice.js'
 
 // Practice temporarily borrows the active actor and playhead. Restore the
@@ -56,7 +57,7 @@ export function createActorControls({session,clock,preview,dialogs,view,catalog,
     view.syncHud()
   }
   const actions={
-    context(){dialogs.showModal('context','Context + VFX','layers',preview.options(session.state))},
+    context(){dialogs.showModal('context',t('encounter.context'),'layers',preview.options(session.state))},
     tryFx({key,value}){startContext(+key,value!=='off','auto',value==='off'?null:value)},
     'motion equip encounter distance'({name,key}){
       if(!preview.choose(session.state,name,key))return

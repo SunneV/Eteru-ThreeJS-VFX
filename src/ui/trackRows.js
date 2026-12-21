@@ -1,3 +1,7 @@
+import {kindLabel} from '../i18n/kindLabel.js'
+import {motionText,shotTitle} from './nodeGraphLabels.js'
+import {scenePartName} from './sceneText.js'
+import {t} from '../i18n/runtime.js'
 import {trackColor} from './trackColor.js'
 import {cues} from './creativeCues.js'
 
@@ -11,7 +15,8 @@ function groupBy(items,key){
   return groups
 }
 
-function sceneRows(rows,d,schedule,duration){
+function sceneRows(rows,d,schedule,duration,scene){
+  const display=name=>scene?scenePartName(name.replaceAll('_',' ')):name
   const rawActors=d.actors??[]
   const hasSolo=rawActors.some(a=>a.solo)
   const eventsByActor=groupBy(schedule?.events,'actor')
@@ -21,12 +26,12 @@ function sceneRows(rows,d,schedule,duration){
     const clips=[]
     if(a.rig?.motions?.length){
       for(const [mi,m] of a.rig.motions.entries()){
-        clips.push({id:`motion:${a.as}:${mi}`,label:m.clip,start:m.at[0],end:m.at[1],kind:'motion'})
+        clips.push({id:`motion:${a.as}:${mi}`,label:motionText(m.clip),start:m.at[0],end:m.at[1],kind:'motion'})
       }
     }else if(a.spawn){
-      clips.push({id:`spawn:${a.as}`,label:`${a.as} ×${a.spawn.count??1} (${a.spawn.pattern||'fan'})`,start:a0,end:a1,kind:'spawn'})
+      clips.push({id:`spawn:${a.as}`,label:`${display(a.as)} ×${a.spawn.count??1} (${a.spawn.pattern||'fan'})`,start:a0,end:a1,kind:'spawn'})
     }else{
-      clips.push({id:`actor:${a.as}`,label:a.as,start:a0,end:a1,kind:'actor'})
+      clips.push({id:`actor:${a.as}`,label:display(a.as),start:a0,end:a1,kind:'actor'})
     }
     const events=(eventsByActor.get(a.as)??[])
       .map(ev=>({
@@ -39,7 +44,7 @@ function sceneRows(rows,d,schedule,duration){
     rows.push({
       id:'actor:'+a.as,
       targetName:a.as,
-      label:a.as,
+      label:display(a.as),
       category:a.rig?'rig':a.spawn?'spawner':'actor',
       color:a.rig?'#a855f7':a.spawn?'#f59e0b':'#34d399',
       at:[a0,a1],
@@ -74,16 +79,16 @@ function sceneRows(rows,d,schedule,duration){
         at:outcome.breakNorm,
         t:outcome.breakAt??+(outcome.breakNorm*duration).toFixed(3),
         type:'break',
-        label:`${outcome.barrier||'barrier'} BREAK`,
+        label:`${outcome.barrier||'barrier'} ${t('timeline.break')}`,
         color:'#ef4444'
       })
     }
     rows.push({
       id:'track:links',
-      label:'Links & Outcome',
+      label:t('timeline.linksOutcome'),
       category:'links',
       color:result==='BREAK'?'#ef4444':'#10b981',
-      badge:outcome.rule==='integrity'?result:null,
+      badge:outcome.rule==='integrity'?(result==='BREAK'?t('timeline.break'):t('debug.protect')):null,
       at:[0,1],
       muted:false,
       solo:false,
@@ -114,7 +119,7 @@ function compositionRows(rows,d,duration){
       }
     })
     const arrayBadge=(l.array?.count??1)>1?` ×${l.array.count}`:''
-    const motionBadge=l.motion?.mode&&l.motion.mode!=='static'?` · ${l.motion.mode}`:''
+    const motionBadge=l.motion?.mode&&l.motion.mode!=='static'?` · ${motionText(l.motion.mode)}`:''
     const beatBadge=l.beatAnchor?` ⚓${l.beatAnchor}`:''
     rows.push({
       id:'layer:'+l.as,
@@ -134,7 +139,7 @@ function compositionRows(rows,d,duration){
       fadeOut:l.envelope?.fadeOut??0,
       clips:[{
         id:'layer:'+l.as,
-        label:`${l.group?l.group+' / ':''}${l.as}${renderer===l.as||l.group?'':' ('+renderer+')'}${arrayBadge}${motionBadge}${beatBadge}`,
+        label:`${l.group?l.group+' / ':''}${l.as}${renderer===l.as||l.group?'':' ('+kindLabel(renderer)+')'}${arrayBadge}${motionBadge}${beatBadge}`,
         start:a0,
         end:a1,
         kind:l.mod?'mod':'layer'
@@ -148,7 +153,7 @@ function effectRow(rows,d,duration){
   rows.push({
     id:'layer:'+(d.name||'effect'),
     targetName:d.name||'effect',
-    label:d.name||'Effect',
+    label:d.name||t('common.effect'),
     category:'layer',
     color:'#f59e0b',
     at:[0,1],
@@ -156,33 +161,33 @@ function effectRow(rows,d,duration){
     solo:false,
     canMute:false,
     editable:false,
-    clips:[{id:'effect:main',label:d.render?.kind||'effect',start:0,end:1,kind:'layer'}],
+    clips:[{id:'effect:main',label:kindLabel(d.render?.kind||'effect'),start:0,end:1,kind:'layer'}],
     events:(d.events??[]).map(ev=>({at:ev.at,t:+(ev.at*duration).toFixed(3),type:ev.type,label:ev.type,color:'#fb923c'}))
   })
 }
 
 export function docFromState(s){
-  if(!s)return {level:'effect',name:'Effect',duration:4,render:{kind:'classic'}}
-  const layers=[{as:s.short||'Main',effect:{level:'effect',render:{kind:s.kind}},at:[0,1],mute:s.main===false}]
+  if(!s)return {level:'effect',name:t('common.effect'),duration:4,render:{kind:'classic'}}
+  const layers=[{as:s.short||t('timeline.main'),effect:{level:'effect',render:{kind:s.kind}},at:[0,1],mute:s.main===false}]
   for(const mod of s.mods??[])layers.push({as:mod,mod:true,effect:{level:'effect',render:{kind:mod}},at:[0,1]})
-  return {level:layers.length>1?'composition':'effect',name:s.short||'Effect',duration:s.duration||4,layers,render:{kind:s.kind}}
+  return {level:layers.length>1?'composition':'effect',name:s.short||t('common.effect'),duration:s.duration||4,layers,render:{kind:s.kind}}
 }
 
-export function buildTrackRows(doc,schedule=null){
-  const d=doc??{level:'effect',name:'Effect',duration:4}
+export function buildTrackRows(doc,schedule=null,scene=null){
+  const d=doc??{level:'effect',name:t('common.effect'),duration:4}
   const duration=Math.max(1e-4,schedule?.duration??d.duration??4)
   const rows=[]
 
   if(d.stage||d.fields?.length){
     const clips=[]
-    if(d.stage?.preset)clips.push({id:'stage:preset',label:'Stage · '+d.stage.preset,start:0,end:1,kind:'stage'})
+    if(d.stage?.preset)clips.push({id:'stage:preset',label:`${t('timeline.stage')} `+d.stage.preset,start:0,end:1,kind:'stage'})
     for(const [i,f] of (d.fields??[]).entries()){
       const [a,b]=f.at??[0,1]
       clips.push({id:`field:${i}`,label:`${f.as||f.type} (${f.type})`,start:a,end:b,kind:'field'})
     }
     rows.push({
       id:'track:stage',
-      label:'Stage & Fields',
+      label:t('timeline.stageFields'),
       category:'stage',
       color:'#38d9ff',
       at:[0,1],
@@ -195,7 +200,7 @@ export function buildTrackRows(doc,schedule=null){
     })
   }
 
-  if(d.level==='scene')sceneRows(rows,d,schedule,duration)
+  if(d.level==='scene')sceneRows(rows,d,schedule,duration,scene)
   else if(d.level==='composition')compositionRows(rows,d,duration)
   else effectRow(rows,d,duration)
 
@@ -203,7 +208,7 @@ export function buildTrackRows(doc,schedule=null){
   if(shots.length){
     rows.push({
       id:'track:camera',
-      label:'Camera Shots',
+      label:t('timeline.cameraShots'),
       category:'camera',
       color:'#2dd4bf',
       at:[0,1],
@@ -211,7 +216,7 @@ export function buildTrackRows(doc,schedule=null){
       solo:false,
       canMute:false,
       editable:false,
-      clips:shots.map((sh,i)=>({id:`shot:${i}`,label:sh.as||`Shot ${i+1} (${sh.fov??38}°)`,start:sh.at[0],end:sh.at[1],kind:'camera'})),
+      clips:shots.map((sh,i)=>({id:`shot:${i}`,label:sh.as&&shotTitle(sh,scene)||`${t('controls.shot')} ${i+1} (${sh.fov??38}°)`,start:sh.at[0],end:sh.at[1],kind:'camera'})),
       events:[]
     })
   }
@@ -229,7 +234,7 @@ export function buildTrackRows(doc,schedule=null){
   if(warps.length||postFx.length){
     rows.push({
       id:'track:timepost',
-      label:'TimeWarp & PostFX',
+      label:t('timeline.timeWarpPostFx'),
       category:'post',
       color:'#eab308',
       at:[0,1],
@@ -238,8 +243,8 @@ export function buildTrackRows(doc,schedule=null){
       canMute:false,
       editable:false,
       clips:[
-        ...warps.map((w,i)=>({id:`warp:${i}`,label:w.label||`${w.rate}× warp`,start:w.at[0],end:w.at[1],kind:'warp'})),
-        ...postFx.map((pf,i)=>({id:`post:${i}`,label:pf.whiteout?'Whiteout':pf.impactInk?'Impact Ink':pf.bloomSpike?'Bloom':'PostFX',start:pf.at[0],end:pf.at[1],kind:'post'}))
+        ...warps.map((w,i)=>({id:`warp:${i}`,label:w.label||`${w.rate}${t('timeline.warp')}`,start:w.at[0],end:w.at[1],kind:'warp'})),
+        ...postFx.map((pf,i)=>({id:`post:${i}`,label:pf.whiteout?t('timeline.whiteout'):pf.impactInk?t('timeline.impactInk'):pf.bloomSpike?t('timeline.bloom'):t('timeline.postFx'),start:pf.at[0],end:pf.at[1],kind:'post'}))
       ],
       events:[]
     })

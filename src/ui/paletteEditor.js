@@ -1,6 +1,7 @@
+import {t,label} from '../i18n/runtime.js'
 import {roseEditor} from './variation.js'
 import {listeners} from '../engine/listeners.js'
-import {escapeHtml as esc,hexColor} from './dom.js'
+import {escapeHtml as esc,hexColor,translatedHtml as th} from './dom.js'
 import {hueOf,harmonize,colorWheel,swatch,chords} from './color.js'
 
 export const palettes=[['#ee3412','#ff9317','#fff6a1'],['#1259d2','#25c6ff','#deffff'],['#421896','#b556ff','#ffdbfc'],['#086151','#29df88','#fbffae'],['#af4335','#ff7196','#ffe8d9'],['#31343b','#9ca7b5','#fafaff']]
@@ -19,16 +20,16 @@ function chordIcon(key){
     chords[key].map((deg,i)=>'<circle cx="12" cy="'+(key==='mono'?4+i*6:3)+'" r="2.45" fill="currentColor" transform="rotate('+deg+' 12 12)"/>').join('')+'</svg>'
 }
 
-export function paletteMarkup(colors,labels=['Shadow','Midtone','Highlight'],mode='analog'){
+export function paletteMarkup(colors,labels=[t('controls.shadow'),t('controls.midtone'),t('controls.highlight')],mode='analog'){
   colors=colors.map(hexColor)
   const angle=hueOf(colors[1])
   return '<section class="paletteKit"><div class="harmony"><div class="paletteDisk" style="background:'+colorWheel+'"><div class="palettePins">'+pins(colors)+'</div></div>'+
-    '<div class="stack"><b data-harmony-label>'+modes[mode]+'</b><div class="chords">'+
-    Object.entries(modes).map(([k,name])=>'<button type="button" data-chord="'+k+'" title="'+name+'" aria-label="'+name+'" aria-pressed="'+(mode===k)+'">'+chordIcon(k)+'</button>').join('')+
-    '</div><label>Hue <output>'+angle+'°</output><input data-hue type="range" min="0" max="359" aria-label="Hue" value="'+angle+'"></label></div></div>'+
+    '<div class="stack"><b data-harmony-label>'+esc(label('controls',modes[mode]))+'</b><div class="chords">'+
+    Object.entries(modes).map(([k,name])=>'<button type="button" data-chord="'+k+'" title="'+esc(label('controls',name))+'" aria-label="'+esc(label('controls',name))+'" aria-pressed="'+(mode===k)+'">'+chordIcon(k)+'</button>').join('')+
+    `</div><label>${th('controls.hue')} <output>`+angle+`°</output><input data-hue type="range" min="0" max="359" aria-label="${th('controls.hue')}" value="`+angle+'"></label></div></div>'+
     '<div class="gradientLine" style="background:linear-gradient(to right,'+colors.join(',')+')"></div>'+
     '<div class="channels" style="--channels:'+colors.length+'">'+colors.map((c,i)=>'<label title="'+esc(labels[i])+'"><input type="color" aria-label="'+esc(labels[i])+'" data-channel="'+i+'" value="'+c+'">'+esc(labels[i])+'</label>').join('')+'</div>'+
-    '<b>Preset palettes</b><div class="palettePresets">'+palettes.map((p,i)=>'<button type="button" data-act="palette:'+i+'" data-scheme="'+i+'" title="'+names[i]+'" aria-label="'+names[i]+'">'+p.map(c=>'<i style="background:'+c+'"></i>').join('')+'</button>').join('')+'</div></section>'
+    `<b>${th('controls.presetPalettes')}</b><div class="palettePresets">`+palettes.map((p,i)=>'<button type="button" data-act="palette:'+i+'" data-scheme="'+i+'" title="'+esc(label('controls',names[i]))+'" aria-label="'+esc(label('controls',names[i]))+'">'+p.map(c=>'<i style="background:'+c+'"></i>').join('')+'</button>').join('')+'</div></section>'
 }
 
 // Both workspaces preview a drag in place. Only one history entry is posted
@@ -98,7 +99,7 @@ export function bindPalette(host,{read,preview,commit}){
     if(btn.dataset.chord){
       mode=btn.dataset.chord
       const panel=btn.closest('.paletteKit')
-      panel.querySelector('[data-harmony-label]').textContent=modes[mode]
+      panel.querySelector('[data-harmony-label]').textContent=label('controls',modes[mode])
       panel.querySelectorAll('[data-chord]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
       hue(+panel.querySelector('[data-hue]').value)
     }else apply(expandPalette(palettes[+btn.dataset.scheme],read().length))

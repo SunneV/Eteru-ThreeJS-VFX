@@ -1,3 +1,5 @@
+import {t,onLanguageChange} from '../i18n/runtime.js'
+import english from '../i18n/en/debug.js'
 import {listeners} from '../engine/listeners.js'
 import {mountDebugPanel} from './debugPanel.js'
 import {checkSeekDeterminism} from '../engine/debugGizmos.js'
@@ -15,7 +17,7 @@ export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getD
     drawer.id='debugDrawer'
     drawer.className='studioDrawer paper debugDrawer'
     drawer.hidden=true
-    drawer.setAttribute('aria-label','Live Debugger & Gizmos')
+    drawer.setAttribute('aria-label',t('debug.label'))
     stageEl.appendChild(drawer)
 
     events.on(drawer,'click',e=>{
@@ -56,7 +58,8 @@ export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getD
         maxDelta:0,
         comparedNodes:1,
         mismatches:[],
-        summary:'PASS · Load a composition/scene or active instance for full tree seek audit (legacy clock invariant)'
+        summary:english.legacy,
+        legacy:true
       }
     }
     stage?.invalidate?.()
@@ -73,7 +76,7 @@ export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getD
     eventLog=diag.firedEvents.slice(-14).reverse().map(ev=>({
       t:ev.t??0,
       type:ev.type,
-      actor:ev.actor||'scene',
+      actor:ev.actor,
       target:ev.target||''
     }))
   }
@@ -91,11 +94,21 @@ export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getD
       stats,render:rInfo.render??stats.info??{},memory:rInfo.memory??{},fps:getFps?.(),
       flags:debugGizmos?.flags??{},
       readout:debugGizmos?.getReadout?.()??{sockets:[],bounds:null,trajectories:0},
-      diag,layers:inst?.layers,fallback:getState?.()?.short||'Active FX',
+      diag,layers:inst?.layers,fallback:getState?.()?.short||t('debug.active'),
       report:lastSeekReport,events:eventLog,scene:(doc?.resolved??doc?.raw)?.level==='scene'
     })
   }
 
+  const stopLanguage=onLanguageChange(()=>{
+    if(!drawer)return
+    drawer.setAttribute('aria-label',t('debug.label'))
+    updatePanel=null
+    if(!open)return
+    const grid=drawer.querySelector('.dbgGrid')
+    const scroll=grid?.scrollTop||0
+    render()
+    if(scroll)drawer.querySelector('.dbgGrid').scrollTop=scroll
+  })
   let lastSyncMs=0
   function sync(){
     if(!open)return
@@ -118,6 +131,6 @@ export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getD
     sync,
     runSeekCheck,
     get open(){return open},
-    dispose(){open=false;events.dispose();drawer?.remove()}
+    dispose(){open=false;stopLanguage();events.dispose();drawer?.remove()}
   }
 }

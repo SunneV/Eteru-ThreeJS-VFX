@@ -1,14 +1,16 @@
+import {translatedHtml as th} from './dom.js'
+import {t} from '../i18n/runtime.js'
 import {looks,lookKeys,applyLook,normalizeLooks} from '../engine/looks.js'
 export {looks,lookKeys,applyLook,normalizeLooks}
 
 export function styleOptions(s,{btn,icon,range,modes,section,pic,cadence}){
   const profiles={
-    cinematic:['Cinema','Bloom & depth'],
-    natural:['Natural','Soft lighting'],
-    stylized:['Stylized','Color blocks'],
-    ink:['Ink & Glow','Outline & radiance'],
-    cartoon:['Cartoon','Smooth'],
-    toon:['Cartoon','Stepped · 15']
+    cinematic:[t('common.cinema'),t('controls.bloomDepth')],
+    natural:[t('common.natural'),t('controls.softLighting')],
+    stylized:[t('common.stylized'),t('controls.colorBlocks')],
+    ink:[t('controls.inkGlow'),t('controls.outlineRadiance')],
+    cartoon:[t('common.cartoon'),t('controls.smooth')],
+    toon:[t('common.cartoon'),t('controls.stepped15')]
   }
   const keys={
     cinematic:['fringe'],natural:['softness'],stylized:['facets'],ink:['levels','fringe'],toon:['levels'],cartoon:['levels']
@@ -19,11 +21,11 @@ export function styleOptions(s,{btn,icon,range,modes,section,pic,cadence}){
   const rows=list=>list.map(key=>range(key)).join('')
   const optics=['resolve','lensBlur',...(['natural','cinematic','ink'].includes(s.style)?['air']:[]),'vignette','heat']
   return '<div class="profileTabs">'+cells+'</div>'+
-    btn('compare',icon('grid')+'Compare 6 styles','Compare styles','action')+
-    section('character','Look controls',rows(keys[s.style])+range('outline')+cadence+
-    '<p class="cadenceNote">Camera sampling is independent. Adjust it in Camera.</p>')+
-    section('light','Light',rows(['exposure','bloom','lightingPower']))+
-    section('look','Color',rows(['saturation','contrast']))+
-    section('optics','Optics',rows(optics)+
-      '<small class="hint">Eco reduces optical processing.</small>',false)
+    btn('compare',icon('grid')+t('controls.compare6Styles'),t('controls.compareStyles'),'action')+
+    section('character',t('controls.lookControls'),rows(keys[s.style])+range('outline')+cadence+
+    `<p class="cadenceNote">${th('controls.cameraSamplingIsIndependentAdjustItIn')}</p>`)+
+    section('light',t('controls.light'),rows(['exposure','bloom','lightingPower']))+
+    section('look',t('common.color'),rows(['saturation','contrast']))+
+    section('optics',t('controls.optics'),rows(optics)+
+      `<small class="hint">${th('controls.ecoReducesOpticalProcessing')}</small>`,false)
 }

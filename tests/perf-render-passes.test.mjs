@@ -254,3 +254,37 @@ test('renderer adapters and active XR sessions retain the guarded size path',()=
   setStageBuffer(renderer,311,239,1)
   assert.deepEqual(calls,[.78,[701,409,false],1,[311,239,false]])
 })
+
+test('optional film warmup draws one pixel into the HDR target and restores renderer state',t=>{
+  const renderer=device(),film=createFilm(renderer)
+  t.after(()=>film.dispose())
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(),sample=new T.Group()
+  film.draw(scene,camera,0,{kind:'sparks'})
+  const frame=renderer.calls[0].target
+  const destination={}
+  renderer.setRenderTarget(destination)
+  const viewport=frame.viewport.clone()
+  let draws=0
+  renderer.compile=()=>assert.equal(renderer.getRenderTarget(),frame)
+  renderer.render=(group,eye)=>{
+    draws++
+    assert.equal(group,sample)
+    assert.equal(eye,camera)
+    assert.equal(renderer.autoClear,false)
+    assert.equal(renderer.getRenderTarget(),frame)
+    assert.deepEqual(frame.viewport.toArray(),[0,0,1,1])
+    if(draws===2)throw Error('lost context')
+  }
+  film.prepare(scene,camera,scene)
+  assert.equal(draws,0)
+  film.prepare(scene,camera,scene,sample)
+  assert.equal(draws,1)
+  assert.equal(renderer.getRenderTarget(),destination)
+  assert.equal(renderer.autoClear,true)
+  assert.ok(frame.viewport.equals(viewport))
+  renderer.autoClear=false
+  assert.throws(()=>film.prepare(scene,camera,scene,sample),/lost context/)
+  assert.equal(renderer.getRenderTarget(),destination)
+  assert.equal(renderer.autoClear,false)
+  assert.ok(frame.viewport.equals(viewport))
+})

@@ -3,7 +3,6 @@
 import {searchOf} from '../core/registry.js'
 import {BLOCK_BY_ID} from '../blocks/catalog.js'
 import {layerKinds} from '../core/document/state.js'
-import {names} from '../i18n/lang.js'
 import {variations} from './groups.js'
 import {groupKey,taxonomyOf} from './taxonomy.js'
 import {MOD_BLOCK_HINT,PACK_STAGES,ARCHETYPE_FALLBACK} from './breakdownStages.js'
@@ -13,7 +12,7 @@ const breakdownCache=new WeakMap()
 
 export function breakdownOf(e){
   if(breakdownCache.has(e))return breakdownCache.get(e)
-  const [title,desc]=names(e)
+  const {short:title,name:desc}=e
   const t=taxonomyOf(e)
   const vars=variations(e)
   const components=[]
@@ -58,6 +57,7 @@ export function breakdownOf(e){
       blockId:stage.blockId,
       timing:stage.timing||[0,1],
       description:stage.description,
+      descriptionKey:stage.descriptionKey,
       params:stage.params||{},
       previewMode:'block'
     })
@@ -119,7 +119,7 @@ function familyGroupingKey(e,singleKind){
     return 'bolide-school:'+Math.floor(e.variant/5)
   }
   if(singleKind){
-    const title=names(e)[0]
+    const title=e.short
     const head=title.split(/[·—–]/)[0].replace(/\s×\d+$/,'').trim()
     const g=groupKey(e)
     return g!==e.id?('grp:'+e.kind+':'+g):('sub:'+e.kind+':'+(e.influence||e.element||head))
@@ -137,9 +137,9 @@ function familyTitle(e,repList,singleKind,key){
   }
   if(key.startsWith('pack:')){
     const bd=breakdownOf(e)
-    return bd.collection==='Originals'?names(e)[0].split(' · ')[0]:bd.collection
+    return bd.collection==='Originals'?e.short.split(' · ')[0]:bd.collection
   }
-  const [title]=names(e)
+  const title=e.short
   return repList.length>1?title.split(' · ')[0].replace(/ ×\d+$/,''):title
 }
 
@@ -186,7 +186,7 @@ export function buildLibraryGraph(matching){
     const bd=breakdownOf(lead)
     systemRoot={
       kind:singleKind,
-      title:bd.collection==='Originals'?(names(lead)[0]):bd.collection,
+      title:bd.collection==='Originals'?lead.short:bd.collection,
       summary:matching.length+' presets · '+families.length+' archetypes sharing '+bd.components.length+' modular sub-effects',
       rep:lead,
       components:bd.components

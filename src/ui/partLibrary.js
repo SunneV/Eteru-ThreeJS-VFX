@@ -1,3 +1,4 @@
+import {label as translate,lang,locale} from '../i18n/runtime.js'
 import {BLOCK_CATALOG} from '../blocks/catalog.js'
 import {searchOf} from '../core/registry.js'
 import {byId} from '../catalog/collection.js'
@@ -5,7 +6,44 @@ import {createBlockLayer,presetToCreativeDoc,uniqueLayerName} from '../catalog/c
 import {createComposition} from '../core/compose.js'
 import {renderParts} from '../core/renderParts.js'
 import {presetParts} from './presetParts.js'
-import {updateMarkup} from './dom.js'
+import {updateMarkup,translatedHtml as th} from './dom.js'
+
+// Render part keys belong to the simulation. Normalize legacy labels only at display time.
+const partAliases={
+  "Drogi drobin": "Particle paths",
+  "Inkrustowana klinga": "Inlaid blade",
+  "Kipiel": "Breaking surf",
+  "Kwiatostany": "Flower clusters",
+  "Ostrze i smugi": "Blade and trails",
+  "Otulina": "Outer veil",
+  "Pasma": "Bands",
+  "Rozwidlenia": "Branches",
+  "Rumowisko": "Rubble",
+  "Sfera": "Sphere",
+  "Smugi balistyczne": "Ballistic trails",
+  "Strugi": "Streams",
+  "Tory energii": "Energy tracks",
+  "Wylot": "Muzzle",
+  "Ziarna": "Grains",
+  "Eye l rim": "Left eye rim",
+  "Eye l glow": "Left eye glow",
+  "Wing mesh l": "Left wing mesh",
+  "Dummy shadow handl": "Left hand shadow",
+  "Clash helix l": "Left clash helix",
+  "Clash helix r": "Right clash helix"
+}
+
+export function partName(part){
+  if(part.tags)return part.name.split(' · ').map(word=>translate('creativeParts',word)).join(' · ')
+  if(!part.layer?.part)return part.name
+  const base=part.name.replace(/ \d+$/,'')
+  const name=Object.hasOwn(partAliases,base)?partAliases[base]:base
+  return translate('creativeParts',name)+part.name.slice(base.length)
+}
+
+function partSource(item){
+  return item.blockId?translate('creativeBlocks',item.source):item.source
+}
 
 const label=id=>id.replaceAll('-',' ').replace(/^./,x=>x.toUpperCase())
 
@@ -79,21 +117,22 @@ export function miniComponents(){
 }
 
 export function partLibrary(settings){
-  let blocks,minis,source,request=0
-  const items=new Map(),searchText=new WeakMap()
+  let blocks,minis,source,request=0,searchLanguage,searchText
+  const items=new Map()
   return {
     lookup:key=>items.get(key),
-    async show(grid,count,sample,id,query,esc,mini=false){
+    async show(grid,count,sample,id,query,esc,mini=false,scroll=0){
       const tick=++request
       try{
         if(id&&source?.id!==id)source={id,rows:presetComponents(id,settings())}
         const rows=mini?(minis??=miniComponents()):await (id?source.rows:(blocks??=blockComponents()))
         if(tick!==request||!grid.isConnected)return
+        if(searchLanguage!==lang){searchLanguage=lang;searchText=new WeakMap()}
         const terms=query.split(/\s+/)
         const hits=rows.filter(item=>{
           let text=searchText.get(item)
           if(text===undefined){
-            text=[item.name,item.source,item.id,item.tags].join(' ').toLowerCase()
+            text=[item.name,item.source,item.id,item.tags,partName(item),partSource(item)].join(' ').toLocaleLowerCase(locale)
             searchText.set(item,text)
           }
           return terms.every(q=>text.includes(q))
@@ -102,15 +141,16 @@ export function partLibrary(settings){
         items.clear()
         updateMarkup(grid,hits.map(part=>{
           items.set(part.id,part)
-          return `<button type="button" class="crBlockCard crPartCard" draggable="true" data-cr="addPart:${esc(part.id)}" title="${esc(part.source+' · '+part.name)}">
-            <span class="crCardGrip">⠿</span><b>${esc(part.name)}</b><small>${esc(part.source)}</small></button>`
-        }).join('')||'<p class="crEmpty">No matching parts.</p>')
-        grid.scrollTop=0
+          const name=partName(part),sourceName=partSource(part)
+          return `<button type="button" class="crBlockCard crPartCard" draggable="true" data-cr="addPart:${esc(part.id)}" title="${esc(sourceName+' · '+name)}">
+            <span class="crCardGrip">⠿</span><b>${esc(name)}</b><small>${esc(sourceName)}</small></button>`
+        }).join('')||`<p class="crEmpty">${th('creativeShelf.noParts')}</p>`)
+        grid.scrollTop=scroll
         sample.mount()
       }catch(error){
         if(tick!==request||!grid.isConnected)return
         items.clear()
-        updateMarkup(grid,'<p class="crEmpty">Cannot load these parts.</p>')
+        updateMarkup(grid,`<p class="crEmpty">${th('creativeShelf.loadFailed')}</p>`)
         console.warn('Part library',error)
       }
     }

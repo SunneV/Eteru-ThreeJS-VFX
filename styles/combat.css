@@ -7,7 +7,13 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
   box-shadow:inset 0 1px #ffffff12,0 4px 16px #02070c45,0 1px 3px #02070c30;backdrop-filter:blur(10px)}
 .cbTop{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
 #combatStudio :is(.cbBar,header,footer){display:flex;align-items:center;gap:3px;padding:4px}
-#combatStudio .cbBar{height:40px}
+#combatStudio .cbBar{height:42px;min-width:0}
+#combatStudio .cbActions{display:flex;align-items:center;min-width:0;height:100%;gap:inherit;overflow-x:auto;scrollbar-width:thin}
+#combatStudio .cbActions button{flex:none;white-space:nowrap}
+#combatStudio aside{overflow-wrap:anywhere;hyphens:auto}
+#combatStudio aside :is(button,b,small,span){min-width:0}
+#combatStudio .cbReactions :is(small,b){line-height:1.24}
+#combatStudio .cbVariant :is(b,span){text-wrap:balance}
 #combatStudio strong{font:18px/1.15 Bree,Georgia,serif;padding-inline:5px 12px}
 #combatStudio button{min-width:0;border:1px solid var(--bar-line);background:var(--veil);border-radius:6px;gap:4px;font:800 12px/1.1 Nunito,system-ui,sans-serif;min-height:29px;padding:4px 5px;box-shadow:none;white-space:normal}
 #combatStudio :is(.cbBar,header) button{background:transparent;min-width:29px;border-color:transparent}
@@ -22,8 +28,8 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
 #combatStudio header{cursor:grab;touch-action:none;padding:4px 7px 4px 12px;height:38px;flex-shrink:0}
 #combatStudio header b{flex:1;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #combatStudio header b:before{content:'⠿';margin-right:7px;opacity:.63}
-#combatStudio nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 10px 9px;border-bottom:1px solid var(--bar-line)}
-#combatStudio nav button{flex-direction:column;padding:5px 2px;gap:3px;font-size:11px}
+#combatStudio nav{display:flex;gap:4px;padding:0 10px 9px;border-bottom:1px solid var(--bar-line)}
+#combatStudio nav button{flex:1 1 auto;flex-direction:column;padding:5px 2px;gap:3px;font-size:11px}
 #combatStudio .cbFields{padding:0 11px 12px;overflow:auto;min-height:0;scrollbar-width:thin}
 #combatStudio h3{margin:11px 0 5px;font:900 10px/1.2 Nunito,system-ui,sans-serif;letter-spacing:.085em;text-transform:uppercase;color:var(--cb-active)}
 .cbReactions{display:grid;grid-template-columns:40px repeat(6,minmax(0,1fr));align-items:center;gap:4px;margin-top:12px}
@@ -32,11 +38,18 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
 #combatStudio .cbReactions button{padding:3px 1px;gap:0}
 #combatStudio .cbReactions button:has(svg+svg) svg{width:12px}
 #combatStudio .cbReactions small{font-size:9px}
+#combatStudio .cbReactions.cbNamed{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#combatStudio .cbNamed b{grid-column:1/-1;color:var(--cb-active)}
+#combatStudio .cbNamed b~b{margin-top:5px}
+#combatStudio .cbNamed button{flex-wrap:wrap;font-size:10px}
+#combatStudio .cbNamed button span{width:100%;margin-top:2px}
+#combatStudio .cbFlow{display:flex;flex-wrap:wrap}
+#combatStudio .cbFlow button{flex:1 0 auto;max-width:100%;font-size:11px;padding-inline:4px}
 .cbChoices{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
 #combatStudio .cbAttack{font-size:11px;padding-inline:1px;height:30px}
 #combatStudio .cbChoices:has(.cbAttack){gap:2px}
 #combatStudio .cbReactions+ .cbHint{margin-top:5px}
-@media(min-width:761px) and (max-width:980px){#combatStudio .cbBar span{display:none}}
+@media(max-width:1390px){#combatStudio .cbActions [data-battle=openCreative] span,#combatStudio .cbActions [data-battle=style] span{display:none}}
 #combatStudio .cbAttack svg{width:18px;height:18px}
 #combatStudio .cbSwatch i{width:21px;height:14px;border-radius:4px;flex-shrink:0;border:1px solid #fff3}
 #combatStudio .cbSwatch{justify-content:start;padding:4px;font-size:11px}
@@ -47,7 +60,7 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
 #combatStudio .cbPlans .cbHint{display:none}
 #combatStudio .cbVariant{margin-top:9px;padding:7px;display:flex;width:100%;text-align:left}
 #combatStudio .cbVariant span{margin-left:auto;font-size:11px;color:var(--cb-active)}
-@media(max-width:1150px){#combatStudio .cbTop .cbBar button span{display:none}}
+@media(max-width:1200px){#combatStudio .cbActions button span{display:none}}
 @media(max-width:570px){
   #combatStudio .cbTop [data-battle=undo],#combatStudio .cbTop [data-battle=redo],
   #combatStudio .cbTop [data-battle=in],#combatStudio .cbTop [data-battle=out]{display:none}
@@ -74,11 +87,15 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
   #combatStudio .cbMistFoot button{min-height:23px}
 }
 #combatStudio footer{padding:8px 11px;justify-content:space-between;border-top:1px solid var(--bar-line)}
-#combatStudio footer label,.cbRange{display:flex;align-items:center;gap:7px}
+#combatStudio footer label,.cbRange{display:flex;align-items:center;gap:7px;min-width:0}
+#combatStudio footer button{max-width:48%}
+#combatStudio footer label span{flex:none;max-width:62%;overflow-wrap:normal}
+#combatStudio footer input[type=number]{flex:1 1 105px}
+#combatStudio .cbMistFoot{gap:4px}
 #combatStudio input{accent-color:var(--cb-active);min-width:0;font:inherit;color:inherit;cursor:pointer}
 #combatStudio input[type=number]{background:var(--veil);border:1px solid var(--bar-line);width:105px;padding:6px;border-radius:6px;font-variant-numeric:tabular-nums}
 #combatStudio input[type=range]{width:100%;flex:1;appearance:auto;background:transparent;height:22px}
-#combatStudio .cbRange output{min-width:36px;color:var(--cb-active)}
+#combatStudio .cbRange output{min-width:36px;color:var(--cb-active);white-space:nowrap}
 #combatStudio input[type=color]{width:100%;height:30px;border:0;padding:0;background:transparent}
 @media(max-height:770px){
   #combatStudio h3{margin:7px 0 4px}
@@ -93,7 +110,6 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
   .nleTime #combatStudio .cbReactions button{min-height:25px}
 }
 @media(max-width:850px){
-  #combatStudio .cbBar span{display:none}
   #combatStudio strong{font-size:14px;padding-inline:3px}
   #combatStudio .cbBar{gap:1px}
 }
@@ -101,8 +117,8 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
   #combatStudio aside{top:auto;bottom:var(--cb-track);left:6px;right:6px;width:auto;max-height:38%;height:34%}
   #combatStudio .cbTop{inset:6px 6px auto;gap:3px}
   #combatStudio .cbBar button{min-width:27px;padding:3px}
-  #combatStudio .cbBar{height:36px;padding:2px}
-  #combatStudio strong,#combatStudio [data-battle=full]{display:none}
+  #combatStudio .cbBar{height:40px;padding:2px}
+  #combatStudio strong{display:none}
   #combatStudio .cbHelp{top:48px;left:6px;max-width:95%;font-size:10px;padding:5px}
   #combatStudio header{height:30px;cursor:default}
   #combatStudio nav{padding:0 7px 5px}
@@ -110,6 +126,7 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
   #combatStudio footer{padding:4px 9px}
 }
 @media(max-width:350px){
+  #combatStudio nav button svg{display:none}
   #combatStudio .cbBar [data-battle=out],#combatStudio .cbBar [data-battle=in]{display:none}
 }
 @media(max-height:510px){
@@ -117,6 +134,39 @@ body.combatActive #hud{display:block;opacity:1;visibility:visible}
   #combatStudio strong{display:none}
   #combatStudio nav button{flex-direction:row;font-size:10px}
   #combatStudio .cbHelp{font-size:10px}
+}
+
+/* Keep the picker outside scrolling tool rows and visible in short landscape views. */
+@media(max-width:800px) and (min-height:511px){
+  #combatStudio .cbTop .cbTools{
+    display:grid;grid-template-columns:repeat(var(--tool-columns,8),minmax(0,1fr));
+    height:auto;padding:3px;gap:2px;flex:0 1 270px
+  }
+  #combatStudio .cbActions{display:contents}
+  #combatStudio .cbTop .cbActions button{min-width:0;padding:2px;grid-column:auto}
+  #combatStudio .cbTop .cbTools eteru-language{grid-column:-4/-1;min-width:0;width:min(74px,100%);justify-self:end}
+  #combatStudio .cbTop .cbTools [data-battle=inspector]{grid-column:auto}
+}
+@media(min-width:761px) and (max-width:800px) and (min-height:511px){
+  #combatStudio aside{top:var(--cb-top,94px);max-height:calc(100% - 94px - var(--cb-track))}
+}
+@media(max-width:570px){#combatStudio .cbTop{--tool-columns:6}}
+@media(max-width:364px){#combatStudio .cbTop{--tool-columns:4}}
+@media(max-width:720px) and (max-height:510px){
+  #combatStudio .cbTop .cbTools{display:flex;height:42px;padding:3px;flex:auto;min-width:102px}
+  #combatStudio .cbActions{scrollbar-width:none}
+  #combatStudio .cbTop .cbActions button{min-width:27px;padding:2px}
+  #combatStudio .cbFields{padding-bottom:4px}
+  #combatStudio aside{top:var(--cb-top,93px);max-height:calc(100% - 93px - var(--cb-track))}
+}
+
+@media(max-height:400px){
+  #combatStudio header{height:28px}
+  #combatStudio nav button svg{display:none}
+  #combatStudio nav{padding-bottom:3px}
+  #combatStudio footer{padding-block:3px}
+  #combatStudio aside{overflow-y:auto;scrollbar-width:thin}
+  #combatStudio aside .cbFields{min-height:44px}
 }
 
 /* Presets stay inside the scrollable fight inspector. */

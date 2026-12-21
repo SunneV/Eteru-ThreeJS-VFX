@@ -70,11 +70,14 @@ export function spawnChest(run,chestType,x,z){
   return chest
 }
 
-export function floater(run,point,text,color,big=false){
+export function floater(run,point,key,color,big=false,value=0,count=0){
   if(run.floaters.length>=42)run.floaters.shift()
+  // Damage and a shattered ward can be announced by the same hit.
+  const last=run.floaters.at(-1)
+  const row=last&&last.t<.12&&last.x===point.x&&last.z===point.z?(last.row+1)%3:0
   run.floaters.push({
     id:run.nextId++,x:point.x,y:point.isBoss?3.2:point.isElite?2.75:1.92,z:point.z,
-    text,color,big,t:0,dur:big?0.80:0.54
+    key,value,count,color,big,row,t:0,dur:big?0.80:0.54
   })
 }
 
@@ -82,7 +85,7 @@ export function heal(run,amount){
   if(run.hp>=run.maxHp||run.hp<=0)return
   const gain=Math.min(amount,run.maxHp-run.hp)
   run.hp+=gain
-  floater(run,run,'+'+Number(gain.toFixed(1))+' HP','#6effbc',true)
+  floater(run,run,'survival.hp','#6effbc',true,Number(gain.toFixed(1)))
   if(run.healPulses.length<8)run.healPulses.push({x:run.x,z:run.z,radius:2.4,t:0,dur:0.62})
   run.mist?.emitField(run.x,run.z,2.4,-1.7,1.3,1)
   run.fx?.cue('heal')

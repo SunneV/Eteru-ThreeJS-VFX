@@ -1,3 +1,5 @@
+import {t,onLanguageChange} from '../i18n/runtime.js'
+import {localizeLiveSetup} from './liveSetup.js'
 import {createLivePanel} from './livePanel.js'
 import {createLiveReview} from './liveReview.js'
 import {toolLabel} from './liveChanges.js'
@@ -12,7 +14,7 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
   let source=null
   let connected=false
   let uiState='disconnected' // 'disconnected' | 'idle' | 'cooking' | 'ready' | 'error'
-  let activeMessage=''
+  let message=null
   let lastAppliedAt=0
   let readyTimer=null
   let simTimer=null
@@ -30,13 +32,14 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
 
   function renderPill(){
     if(!panel)return
+    const activeMessage=message?.()??''
     panel.render({source,connected,uiState,activeMessage,pending:review?.pending})
     onStatusChange?.({connected,state:uiState,message:activeMessage})
   }
 
   function resetStatus(){
     uiState=connected?'idle':'disconnected'
-    activeMessage=''
+    message=null
     renderPill()
   }
 
@@ -53,7 +56,7 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
     clearTimeout(readyTimer)
     if(msg.state==='cooking'){
       uiState='cooking'
-      activeMessage=msg.tool?toolLabel(msg.tool):msg.label||'Composing VFX…'
+      message=()=>msg.tool?toolLabel(msg.tool):msg.label||t('live.composing')
       if(!review||snapshot()?.mode!=='creative')cookingVfx?.setState('cooking')
       renderPill()
       return
@@ -63,7 +66,7 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
       if(msg.updatedAt>lastAppliedAt)lastAppliedAt=msg.updatedAt
       if(isNew&&(msg.doc||msg.updatedAt>0)){
         uiState='ready'
-        activeMessage=msg.doc?'Ready to review':toolLabel(msg.tool)
+        message=()=>msg.doc?t('live.readyToReview'):toolLabel(msg.tool)
         if(!review||snapshot()?.mode!=='creative')cookingVfx?.triggerReveal()
         renderPill()
         readyTimer=setTimeout(resetStatus,2500)
@@ -72,14 +75,14 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
     }
     if(msg.state==='error'){
       uiState='error'
-      activeMessage=msg.label||'Live error'
+      message=()=>msg.label||t('live.error')
       cookingVfx?.setState('idle')
       renderPill()
       readyTimer=setTimeout(resetStatus,3500)
       return
     }
     uiState=connected?'idle':'disconnected'
-    activeMessage=''
+    message=null
     cookingVfx?.setState('idle')
     renderPill()
   }
@@ -88,7 +91,7 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
     if(!available||typeof EventSource==='undefined')return false
     if(source)return true
     uiState='connecting'
-    activeMessage=''
+    message=null
     renderPill()
     try{
       source=openLiveStream(endpoints.sseUrl,{
@@ -127,7 +130,7 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
     }
     connected=false
     uiState='disconnected'
-    activeMessage=''
+    message=null
     cookingVfx?.setState('idle')
     renderPill()
     syncConnection()
@@ -148,6 +151,13 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
     renderPill()
   }
 
+  const stopLanguage=panel&&onLanguageChange(()=>{
+    renderPill()
+    panel.localize()
+    syncConnection()
+    if(panel.open)review?.localize()
+    localizeLiveSetup(globalThis.document?.querySelector?.('#dialog.mcpHelp'))
+  })
   if(available&&endpoints.autoConnect)connect()
   else renderPill()
 
@@ -165,6 +175,7 @@ export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview
     get state(){return uiState},
     get endpoints(){return endpoints},
     dispose(){
+      stopLanguage?.()
       panel?.dispose()
       disconnect()
       review?.dispose()

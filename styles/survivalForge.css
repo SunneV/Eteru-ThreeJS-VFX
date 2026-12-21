@@ -19,15 +19,16 @@
 .svPrice{font-size:.91em;color:#84e4bd}
 .svItem{min-height:0;min-width:0;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-radius:8px;
   background:radial-gradient(ellipse at 50% 24%,color-mix(in srgb,var(--ink) 10%,#142435),#08131f 71%);
-  text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.05em;padding:1.5em}
-.svItem>small:not(.svTag){height:1.5em;flex:none}
+  text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.05em;padding:1.5em;
+  overflow:auto;scrollbar-width:thin}
+.svItem>small:not(.svTag){min-height:1.5em;flex:none}
 .svItem h2{width:100%}
 .svShopInfo{display:flex;align-items:center;gap:.45em;flex-wrap:wrap;font-size:.92em;line-height:1.35}
 .svShopInfo,.svForge>nav,.svForge>.svRow{flex:none}
 .svItem .svFacts{min-height:3.3em}
 .svForge .svCatalog{grid-template-rows:minmax(0,1fr)}
 .svItem .svActions{flex:none}
-.svItem p{min-height:3lh}
+.svItem p{min-height:3lh;flex:none}
 .svItem .svTag{color:var(--ink);margin-bottom:0}
 .svItem .svFacts{justify-content:center;gap:1.6em}
 .svItem .svFacts b{color:var(--ink)}
@@ -37,8 +38,9 @@
   background:#0b1524;outline:1px solid color-mix(in srgb,var(--ink) 42%,transparent);outline-offset:6px;border-radius:50%;
   display:grid;place-items:center;box-shadow:0 0 3em color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden;margin:.6em 0;flex:none}
 .svMedallion .svSvgIcon{width:55%;height:55%;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ink) 33%,transparent))}
-.svActions{height:max(3.55em,48px);align-self:stretch;display:flex;justify-content:center;gap:.6em;flex-wrap:wrap}
-.svActions button{flex:1;white-space:nowrap}
+.svActions{min-height:max(3.55em,48px);align-self:stretch;display:flex;justify-content:center;gap:.6em;flex-wrap:wrap}
+.svActions button{flex:1;text-wrap:balance;min-width:0;flex-wrap:wrap}
+#survivalStudio .svForge .svActions button{padding-block:.4em;gap:.22em .55em}
 #survivalStudio .svActions .svPrimary{font-size:1.01em}
 .svActions:empty{visibility:hidden}
 @media(max-height:760px){
@@ -49,9 +51,9 @@
 @media(max-width:780px){
   .svPanel.svForge{height:calc(100dvh - 26px);max-height:calc(100dvh - 26px);padding:14px;gap:.75em}
   .svForge nav{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .svForge .svCatalog{grid-template-columns:1fr;grid-template-rows:minmax(135px,1fr) auto;gap:.66em}
+  .svForge .svCatalog{grid-template-columns:1fr;grid-template-rows:minmax(108px,1fr) max-content;gap:.66em}
   .svStamp{height:2.9em;width:2.9em}
-  .svItem{display:grid;grid-template-columns:auto 1fr;text-align:left;gap:.72em;padding:1.1em}
+  .svItem{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:max-content;overflow:visible;text-align:left;gap:.72em;padding:1.1em}
   .svMedallion{grid-column:1;grid-row:1/4;width:60px;margin:.45em .7em}
   .svItem p,.svItem h2,.svItem .svTag{grid-column:2}
   .svItem p{min-height:4lh}
@@ -64,7 +66,7 @@
   .svMedallion{width:44px}
   #survivalStudio .svItem h2{font-size:1.65em;line-height:1.1;min-height:2.2em;display:flex;align-items:center}
   #survivalStudio .svForge .svStock button{min-height:6.25em;gap:.55em}
-  #survivalStudio .svActions button{padding-inline:.4em;font-size:.95em}
+  #survivalStudio .svForge .svActions button{padding-inline:.4em;font-size:.95em}
   .svStamp{width:2.4em;height:2.4em}
   #survivalStudio .svForge .svStock button{max-height:8.5em;height:auto;flex:none;min-height:6em}
 }
@@ -77,4 +79,19 @@
   .svCatalog{min-height:340px}
   .svMedallion{width:52px}
   .svStock{max-height:325px}
+}
+
+@media(max-width:780px) and (max-height:740px){
+  .svPanel.svForge{padding:10px;gap:.56em}
+  #survivalStudio .svItem h2{min-height:0}
+  .svItem p{min-height:0}
+  .svItem{gap:.47em;padding:.75em}
+  #survivalStudio .svForge nav button{padding:.49em .26em;hyphens:auto}
+  .svForge .svRow{gap:.42em}
+  .svForge .svRow>.svMoney{margin-right:0}
+}
+@media(max-width:360px) and (max-height:630px){
+  #survivalStudio .svForge .svRow h2{font-size:1.55em}
+  .svShopInfo .svCaption [aria-hidden=true]{display:none}
+  .svForge .svCatalog{grid-template-rows:minmax(85px,1fr) max-content;min-height:min-content}
 }

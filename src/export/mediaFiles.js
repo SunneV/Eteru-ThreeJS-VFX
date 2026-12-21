@@ -57,7 +57,7 @@ export async function saveSheet(state,stage,t,progress){
   const ctx=sheet.getContext('2d')
   if(!ctx)throw Error('Could not create a 2D context for the sprite sheet.')
   for(let i=0;i<16;i++){
-    progress('Frame '+(i+1)+' of 16')
+    progress('Frame '+(i+1)+' of 16',{index:i+1,total:16})
     await new Promise(resolve=>requestAnimationFrame(resolve))
     const f=stage.capture(span*i/16,size,size,true)
     ctx.drawImage(f,(i%4)*size,Math.floor(i/4)*size)
@@ -80,8 +80,9 @@ export async function recordClip(state,canvas,progress,monitor){
     const seconds=state.duration/(state.rate*state.energy)
     let n=Math.ceil(seconds)
     recorder.start();audio?.start()
-    progress('Recording · '+n+' s')
-    countdown=setInterval(()=>progress('Recording · '+Math.max(1,--n)+' s'),1000)
+    const report=seconds=>progress('Recording · '+seconds+' s',{seconds})
+    report(n)
+    countdown=setInterval(()=>report(Math.max(1,--n)),1000)
     timeout=setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop()},seconds*1000)
     await done
     download(new Blob(chunks,{type:'video/webm'}),base(state)+'.webm')

@@ -1,3 +1,5 @@
+import {t} from '../i18n/runtime.js'
+import {deliveryMessage} from './deliveryErrors.js'
 import {byId,idOfKey,packKeyOf} from '../catalog/collection.js'
 import {slug} from '../core/slug.js'
 import {toDoc} from '../core/document/adapter.js'
@@ -31,8 +33,11 @@ export function catalogReference(ref){
 
 export async function prepareEditorDocument(doc,look,localLibrary){
   const check=validate(doc)
-  if(!check.ok)throw Error('Invalid document: '+check.errors[0].path+' '+check.errors[0].message)
-  const load=async ref=>{
+  if(!check.ok){
+    const {path,message}=check.errors[0]
+    throw Error(t('deliveryErrors.invalidDocument',{path,reason:deliveryMessage(message)}))
+  }
+  const lookup=async ref=>{
     if(/^(?:fx:|key:|\d+$)/.test(ref))return catalogReference(ref)
     const match=String(ref).match(/^(comp:|scene:|draft:)?(.+)$/)
     if(!match)return null
@@ -44,7 +49,18 @@ export async function prepareEditorDocument(doc,look,localLibrary){
     const res=await fetch((scene?'./scenes/':'./examples/')+match[2]+(scene?'.scene.json':'.composition.json'))
     return res.ok?res.json():null
   }
-  const resolved=await resolve(doc,load,{look})
+  const load=async reference=>{
+    const child=await lookup(reference)
+    if(!child)throw Error(t('deliveryErrors.missingReference',{reference}))
+    return child
+  }
+  let resolved
+  try{resolved=await resolve(doc,load,{look})}
+  catch(error){
+    const message=deliveryMessage(error?.message)
+    if(message===error?.message)throw error
+    throw Object.assign(Error(message,{cause:error}),{code:error.code})
+  }
   await ensureKinds([...collectDocKinds(resolved)])
   return resolved
 }

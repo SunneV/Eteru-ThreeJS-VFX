@@ -1,3 +1,4 @@
+import itemsText from '../i18n/en/survivalItems.js'
 import {inPool} from './spellbook.js'
 import {clamp} from '../core/ballistics.js'
 import {DASH_LEVELS,ELEMENTS,EVOLUTIONS,GUARD_MODS,MAX_ULTIMATE_LEVEL,PASSIVES,SLASH_UPGRADES,ULTIMATES,UPGRADE_TIERS,WEAPONS,getHero} from './data.js'
@@ -5,6 +6,9 @@ import {canLearnDashPower,DASH_POWERS,dashRank} from './dashPowers.js'
 import {emptyBonusStats,emptySlashState,refreshProfiles} from './stats.js'
 
 export const projectileSkills=['orb','bolt','meteor','lightning','orbit','needles','beam','wave','furrows','amber','moon_crown','moonstep']
+const EXTRA_SHOT={beam:itemsText.extraRay,wave:itemsText.extraCrescent,orbit:itemsText.extraShuriken,
+  lightning:itemsText.extraBolt,meteor:itemsText.extraMeteor,furrows:itemsText.extraBlade,
+  amber:itemsText.extraShard,moon_crown:itemsText.extraGem,moonstep:itemsText.extraEcho}
 const TIER_LIST=Object.values(UPGRADE_TIERS)
 const round=value=>Math.round(value*100)/100
 
@@ -75,16 +79,15 @@ export function localChoice(run,id,field,tier){
     const value=round(mod.amount*tier.mult)
     const level=run.tuning?.[id]?.[field]||0
     return card('tune',id,mod,tier,14,{
-      key:id+'/'+field,field,value,level,nextLevel:round(level+value),icon:id
+      key:id+'/'+field,field,value,level,nextLevel:round(level+value),icon:id,guardMod:true
     })
   }
   const value=field==='count'?1:round(0.13*tier.mult)
-  const label=field==='count'?'+1 '+({beam:'ray',wave:'crescent',orbit:'shuriken',lightning:'bolt',meteor:'meteor',furrows:'blade',amber:'shard',moon_crown:'gem',moonstep:'echo'}[id]||'projectile')
-    :field==='haste'?'Faster casts':'Larger impact'
+  const label=field==='count'?(EXTRA_SHOT[id]||itemsText.extraProjectile):field==='haste'?itemsText.haste:itemsText.scale
   const level=run.tuning?.[id]?.[field]||0
   return card('tune',id,def,tier,18,{
     key:id+'/'+field,field,value,level,nextLevel:round(level+value),title:label,
-    subtitle:field==='count'?'Adds one to this attack only.':field==='haste'?'Shortens the interval between attacks.':'Increases the size of this attack.'
+    subtitle:field==='count'?itemsText.extraSummary:field==='haste'?itemsText.hasteSummary:itemsText.scaleSummary
   })
 }
 
@@ -100,9 +103,10 @@ export function movementChoices(run,tier){
     const floor=power.needs?UPGRADE_TIERS.epic:UPGRADE_TIERS.rare
     const rarity=tier.rank>=floor.rank?tier:floor
     const rank=dashRank(run,id)
-    const subtitle=rank&&power.range?'Increase '+power.name+' damage, radius and force.':power.description
+    const improvedPower=!!(rank&&power.range)
+    const subtitle=improvedPower?itemsText.improvePower.replace('{power}',power.name):power.description
     out.push(card('dash_power',id,power,rarity,rank?power.weight*.61:power.weight,{
-      target:'dash',level:rank,nextLevel:rank+1,subtitle
+      target:'dash',level:rank,nextLevel:rank+1,improvedPower,subtitle
     }))
   }
   if(!run.element&&level>=2){

@@ -1,9 +1,11 @@
+import {onLanguageChange,t} from '../i18n/runtime.js'
+import {term} from './combatText.js'
 import {bindCombatControls} from './combatControls.js'
 import {bindCombatCatalogs,rollSeed} from './combatCatalogs.js'
 import {combatMeters} from './combatMeters.js'
 import {combatLayout} from './combatLayout.js'
 import {loopedPosition} from './timeline.js'
-import {combatConfig} from '../combat/plan.js'
+import {attacks,combatConfig} from '../combat/plan.js'
 import {combatLink} from '../combat/links.js'
 import {combatSettings,createCombat} from '../combat/runtime.js'
 import {mountCombatView} from './combatView.js'
@@ -31,6 +33,12 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   const controls=bindCombatControls(session,{
     view,stage,viewport,toast,fullscreen,timeline,library,barriers,rollAttack,
     generate,show,syncURL,close,action,changeMist
+  })
+
+  const offLanguage=onLanguageChange(()=>{
+    view.retranslate(show)
+    meters(session.take.plan,time)
+    viewport.layout()
   })
 
   function changeMist(values){
@@ -91,6 +99,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   function dispose(){
     if(disposed)return
     disposed=true
+    offLanguage()
     controls.dispose()
     library.dispose()
     barriers.dispose()
@@ -115,7 +124,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
       rebuild();time=0
     }
     const label=$('.cbHelp b')
-    if(!p.active){label.textContent='Ready';return}
+    if(!p.active){label.textContent=t('combat.ready');return}
     const first=session.take.plan.beats[0]
     if(p.held&&!p.queued&&p.heldFor>.36&&session.take.plan.config.power!=='heavy'&&time<first.release){
       const frac=Math.max(0,(time-first.ready)/(first.release-first.ready))
@@ -127,7 +136,8 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     const wait=p.held&&!p.queued
     if(wait&&time>=b.release-.026)p.sustain+=dt
     time=Math.min(wait?b.release-.026:session.take.duration,time+dt*speed)
-    label.textContent=wait?'Charge '+Math.min(100,Math.round(p.heldFor*130))+'%':p.queued?'Queued':session.take.plan.config.power==='heavy'?'Heavy':'Attack'
+    label.textContent=wait?t('combat.charging',{value:Math.min(100,Math.round(p.heldFor*130))}):
+      t(p.queued?'combat.queued':session.take.plan.config.power==='heavy'?'combatTerms.powerHeavy':'combat.attack')
     if(time>=session.take.duration||(p.queued&&time>=session.take.plan.beats.at(-1).end)){
       p.finish(session.take);time=0
     }
@@ -165,9 +175,9 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   if(fresh)rollAttack(true)
   else generate(session.config)
   return {frame,key:controls.key,close,dispose,action,seek,browse:()=>library.show(session.config),get speed(){return speed},get state(){return settings},get player(){return session.player},
-    get capture(){return {name:'Combat · '+session.config.type+' · Seed '+session.config.seed,slug:'combat-'+session.config.type+'-'+session.config.seed,time,width:1920,height:1080,prepare:prepareCapture}},
+    get capture(){return {name:t('combat.capture',{attack:term(attacks[session.config.type]),seed:session.config.seed}),slug:'combat-'+session.config.type+'-'+session.config.seed,time,width:1920,height:1080,prepare:prepareCapture}},
     async copyLink(){
-      try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast('Attack link copied')}
-      catch{toast('The address bar contains this attack link')}
+      try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast(t('combat.copied'))}
+      catch{toast(t('combat.linkInAddress'))}
     }}
 }
