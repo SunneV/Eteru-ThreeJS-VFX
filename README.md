@@ -56,7 +56,7 @@
 
 ## What's new
 
-**v2026.12.16 · Survival on your phone**
+**v2026.12.17 · Survival on your phone, now smoother**
 
 Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate.
 

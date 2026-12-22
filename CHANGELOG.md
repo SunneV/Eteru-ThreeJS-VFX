@@ -2,6 +2,14 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.17] - 2026-12-22 · Smoother on phones
+
+- Play Eteru Survival on a phone with about a third of the previous drawing work on Low. Grass, trees and foes look the same.
+- Fights no longer stall when Auto raises the detail for the first time. Every shader is ready before the first wave.
+- Auto reacts within half a second, takes two steps down at once under heavy load and waits longer before it tries a tier that failed.
+- Displays of 120 Hz and more show an even 60 frames per second or better instead of wavering. Choose High for the full rate.
+- The Advanced FPS counter also shows how long the processor and the graphics chip work on a frame.
+
 ## [2026.12.16] - 2026-12-22 · Survival on your phone
 
 - Play Eteru Survival with two thumbs on a phone or tablet. Drag on the left to run, swipe anywhere on the right to aim a dash by direction and length, tap a spot to land there, and cast the ultimate with the round button at the bottom right.
