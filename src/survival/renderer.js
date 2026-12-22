@@ -3,9 +3,10 @@ import * as T from 'three'
 import {createPassageRift} from './passageRift.js'
 import {createCountStage} from './count/gate.js'
 import {createFilm} from '../engine/film.js'
+import {createFrameCost} from './frameCost.js'
 import {createSurvivalRenderers} from './actors.js'
 import {createSurvivalCamera} from './camera.js'
-import {createSurvivalFluidMist} from './fluidMist.js'
+import {MIST_DETAIL,createSurvivalFluidMist} from './fluidMist.js'
 import {skipHiddenMatrices} from './matrices.js'
 import {HANDHELD,createQualityController} from './quality.js'
 import {handheld} from './touch.js'
@@ -20,7 +21,7 @@ const lobbyMarkers={player:false,danger:false,heal:false}
 const demoMarkers={player:true,danger:true,heal:true}
 
 export function createSurvivalRenderer(canvas,audio){
-  const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})
+  const renderer=new T.WebGLRenderer({canvas,antialias:false,depth:false,powerPreference:'high-performance'})
   renderer.info.autoReset=false
   const scene=new T.Scene()
   skipHiddenMatrices(scene)
@@ -36,9 +37,9 @@ export function createSurvivalRenderer(canvas,audio){
 
   const phone=handheld()
   const rig=createSurvivalCamera(),quality=createQualityController(phone?HANDHELD:{})
-  const film=createFilm(renderer)
-  const mist=createSurvivalFluidMist(renderer)
-  const world=createGraveyardWorld(scene,mist)
+  const film=createFilm(renderer),timing=createFrameCost(renderer.getContext())
+  const mist=createSurvivalFluidMist(renderer,phone?MIST_DETAIL.phone:MIST_DETAIL.desk)
+  const world=createGraveyardWorld(scene,mist,phone)
   const bodies=createSurvivalRenderers(scene)
   const count=createCountStage(scene)
   const passage=createPassageRift(scene,world,bodies)
@@ -78,11 +79,13 @@ export function createSurvivalRenderer(canvas,audio){
   function applyDetail(){
     mist.setLod(quality.lod)
     preset.quality=quality.lod?'auto':'eco'
+    preset.soft=!phone||quality.relief<1
     resize(true)
   }
   function configure(save){
     shake=save.shake
     quality.set(save.quality)
+    timing.watch(save.fps==='advanced')
     applyDetail()
   }
   function reset(next,state){
@@ -95,6 +98,7 @@ export function createSurvivalRenderer(canvas,audio){
     mist.reset(mode,state)
   }
   function begin(dt){
+    timing.begin()
     renderer.info.reset()
     if(quality.sample(dt))applyDetail()
   }
@@ -147,6 +151,7 @@ export function createSurvivalRenderer(canvas,audio){
     }
     if(c)passage.draw(renderer,camera,c,lod)
     film.draw(scene,camera,run.airTime,preset,false,post.impact,post.rush,post,mist.atmosphere)
+    timing.end()
     warm()
   }
   function metrics(){
@@ -163,7 +168,8 @@ export function createSurvivalRenderer(canvas,audio){
     world.dispose()
     mist.dispose()
     film.dispose()
+    timing.dispose()
     renderer.dispose()
   }
-  return {fx,mist,rig,reset,configure,resize,begin,render,metrics,dispose}
+  return {fx,mist,rig,cost:timing.cost,reset,configure,resize,begin,render,metrics,dispose}
 }

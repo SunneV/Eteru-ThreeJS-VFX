@@ -239,6 +239,19 @@ test('a fast body sheds opposite eddies behind its path while walkers leave a na
   assert.ok(rush.endpoints[17]*rush.endpoints[33]<0)
 })
 
+test('low detail builds the shader of the ground trace once, before any fight needs it',t=>{
+  const {mist,traces}=setup(t)
+  mist.setLod(0)
+  for(let i=0;i<8;i++)mist.step(tick,i*.1,0,(i+1)*tick)
+  assert.deepEqual(traces,[1])
+  mist.reset('play',{})
+  mist.step(tick,0,0,tick)
+  assert.deepEqual(traces,[1])
+  mist.setLod(1)
+  mist.step(tick,0,0,2*tick)
+  assert.deepEqual(traces,[1,1])
+})
+
 test('the tracer reseeds after a grid reset or returning from low LOD',t=>{
   const {mist,traces,views,original}=setup(t)
   const camera=new T.PerspectiveCamera()

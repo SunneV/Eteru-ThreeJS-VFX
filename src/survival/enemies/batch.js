@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {uploadPrefix} from '../../combat/uploads.js'
+import {uploadChanged} from '../../combat/uploads.js'
 
 // Build one indexed, vertex-coloured mesh from rigid parts. This permits
 // batching both hand-authored loot and baked Eteru poses without material
@@ -93,8 +93,8 @@ export function createBatch(root,name,geometry,capacity,material=new T.MeshLambe
   function flush(){
     mesh.count=count
     mesh.visible=count>0
-    uploadPrefix(mesh.instanceMatrix,count)
-    uploadPrefix(mesh.instanceColor,count)
+    uploadChanged(mesh.instanceMatrix,count)
+    uploadChanged(mesh.instanceColor,count)
     count=0
   }
   return {mesh,put,flush}

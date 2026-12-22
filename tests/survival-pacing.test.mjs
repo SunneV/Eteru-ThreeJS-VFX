@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {COLUMNS,STEP,createFramePacing} from '../src/survival/framePacing.js'
+import {COLUMNS,STEP,createCadence,createFramePacing} from '../src/survival/framePacing.js'
 import {defaultSurvivalSave,saveSurvivalSave} from '../src/survival/storage.js'
 
 const near=(a,b,slack)=>assert.ok(Math.abs(a-b)<=slack,`${a} is not ${b}`)
@@ -50,6 +50,27 @@ test('the graph keeps every slow frame and stays true to time',()=>{
   assert.equal(tall().filter(gap=>gap===STEP*5).length,5)
   run(pacing,now,5,COLUMNS*STEP/5+STEP)
   assert.equal(tall().length,0)
+})
+
+// Frames drawn in a second of a display, after it has found its refresh.
+function drawn(cadence,hz,odd=[]){
+  let now=1000,frames=0
+  for(let i=0;i<hz*3;i++){
+    now+=odd.includes(i)?2:1000/hz
+    if(cadence.due(now)&&i>=hz*2)frames++
+  }
+  return frames
+}
+
+test('a phone draws in even steps of its display and never below sixty',()=>{
+  for(const [hz,frames] of [[60,60],[90,90],[120,60],[144,72],[165,83],[240,60]])
+    near(drawn(createCadence(),hz),frames,1)
+  // One odd timestamp does not pass for a faster display.
+  near(drawn(createCadence(),90,[40,41]),90,1)
+  // A late frame is shown at once, whatever the step.
+  const cadence=createCadence()
+  drawn(cadence,120)
+  assert.ok(cadence.due(9000)&&!cadence.due(9008.3)&&cadence.due(9025))
 })
 
 test('the counter setting survives a save and rejects unknown values',()=>{

@@ -3,6 +3,7 @@ import {inkDown,illustration} from './illustration.js'
 import {sampleTime} from './clock.js'
 import {contacts} from './events/index.js'
 import {reduceLight,finalGrade} from './filmShaders.js'
+import {overwrite} from './overwrite.js'
 import {particlePass} from './particleDepth.js'
 import * as T from 'three'
 
@@ -101,6 +102,7 @@ export function createFilm(renderer){
         filter.inv.value.set(spread/prev.width,spread/prev.height)
         filter.threshold.value=i===0?(half?.64:.52):0
         renderer.setRenderTarget(level)
+        overwrite(renderer)
         renderer.render(quad,cam)
         prev=level
       }
@@ -111,7 +113,7 @@ export function createFilm(renderer){
     const w=dims.x,h=dims.y
     frame.setSize(w,h)
     renderer.setRenderTarget(frame)
-    particles.render(scene,camera)
+    particles.render(scene,camera,s.soft)
     const prev=atmosphere?.apply(frame,camera)??frame
     const flat=s.style==='cartoon'||s.style==='toon',ink=s.style==='ink'
     const illustrated=flat||ink,eco=s.quality==='eco'

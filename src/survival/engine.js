@@ -150,7 +150,7 @@ export function createSurvivalEngine({canvas,audio,notify}){
     rebuild(){rebuild(run)}
   }
   return {
-    configure,resize,showPortrait,startRun,showPreview,closePreview,frame,dispose,
+    cost:view.cost,configure,resize,showPortrait,startRun,showPreview,closePreview,frame,dispose,
     skipEntry(){
       if(!run?.entry)return
       run.entry=null

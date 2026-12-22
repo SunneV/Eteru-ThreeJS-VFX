@@ -35,7 +35,7 @@ const fragment=`
     gl_FragColor=vec4(color*(.2+1.8*exp(-d*17.)),glow*v*v);
   }`
 
-export function createGraveyardWorld(scene,mist){
+export function createGraveyardWorld(scene,mist,phone){
   const root=new T.Group()
   root.name='Graveyard'
   scene.add(root)
@@ -48,7 +48,7 @@ export function createGraveyardWorld(scene,mist){
   hall.add(front,rear)
   root.add(arena,hall)
   const paving=createPaving(arena,hall),ruins=createRuins(arena)
-  const meadow=createMeadow(arena,paving.field,mist?.flow)
+  const meadow=createMeadow(arena,paving.field,mist?.flow,phone)
   const grove=createGrove(arena,{field:paving.field,contact:meadow.contact,flow:mist?.flow})
   mist?.onImpulse?.(grove.shock)
   const u={center:{value:new T.Vector2()},seconds:{value:0},scale:{value:72}}

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {instancedPlane} from '../../core/geometry/instanced.js'
 import {sat} from '../../combat/math.js'
-import {uploadPrefix} from '../../combat/uploads.js'
+import {uploadChanged,uploadPrefix} from '../../combat/uploads.js'
 import {MAX_ENEMIES} from '../arena.js'
 
 // Sizes follow perspective within a readable range. Deriving the aspect from
@@ -90,8 +90,8 @@ export function createHealthBars(root){
     mesh.visible=count>0
     geometry.instanceCount=count
     uploadPrefix(anchor,count)
-    uploadPrefix(health,count)
-    uploadPrefix(ward,count)
+    uploadChanged(health,count)
+    uploadChanged(ward,count)
     count=0
   }
   return {put,flush}

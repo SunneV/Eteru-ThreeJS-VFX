@@ -65,10 +65,10 @@ export function installSoftParticles(root){
 }
 
 export function particlePass(renderer,frame){
-  let copy,ready=false
+  let copy,ready=false,soft=true
   const bindings=new Set()
   function sample(camera,depth,projection){
-    if(renderer.getRenderTarget()!==frame||!frame.depthTexture||renderer.capabilities.logarithmicDepthBuffer)return false
+    if(!soft||renderer.getRenderTarget()!==frame||!frame.depthTexture||renderer.capabilities.logarithmicDepthBuffer)return false
     if(!ready){
       copy??=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1,frame.depthTexture.type)})
       copy.setSize(frame.width,frame.height)
@@ -84,8 +84,11 @@ export function particlePass(renderer,frame){
     return true
   }
   const pass={sample}
-  function render(scene,camera){
+  // Copying depth in the middle of a frame makes the tiled GPU of a phone
+  // write out and reload the whole picture. Hard edges cost nothing.
+  function render(scene,camera,blend=true){
     ready=false
+    soft=blend
     passes.set(renderer,pass)
     try{renderer.render(scene,camera)}
     finally{

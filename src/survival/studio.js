@@ -7,6 +7,7 @@ import {createSurvivalAudio} from './audio.js'
 import {createSurvivalEngine} from './engine.js'
 import {createBook} from './book.js'
 import {createFpsCounter} from './fpsCounter.js'
+import {createCadence} from './framePacing.js'
 import {createHud} from './hud.js'
 import {buyChest,reroll} from './progression.js'
 import {loadSurvivalSave,purchase,resetSurvivalSave,saveSurvivalSave,settleRun,toggleRelic} from './storage.js'
@@ -48,7 +49,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
   events.on(document,'fullscreenchange',refreshFullscreen)
   refreshFullscreen()
-  const touch=createTouch(root,press)
+  const touch=createTouch(root,press),cadence=createCadence()
   let languageOpen=false,view,shown=0,picked=-1
   let section='heroes',demoItem=null
   let save=loadSurvivalSave(),selected=save.selectedHero
@@ -344,7 +345,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     sound(){write({sound:!save.sound});audio.setEnabled(save.sound);audio.unlock();settings()},
     shake(){write({shake:!save.shake});engine.configure(save);settings()},
     quality(){write({quality:after(quality,save.quality)});engine.configure(save);settings()},
-    fps(){write({fps:after(fpsModes,save.fps)});counter.show(save.fps);settings()},
+    fps(){write({fps:after(fpsModes,save.fps)});counter.show(save.fps);engine.configure(save);settings()},
     marker(id){engine.toggleGroundMarker(id);settings()},
     resume(){show('playing')},
     retire:home,ultimate:engine.triggerUltima,
@@ -441,7 +442,9 @@ export function startSurvival({stageEl,onClose,fullscreen}){
 
   function frame(ms,blocked=false){
     if(disposed||blocked||languageOpen||document.hidden){last=0;counter.rest();return}
-    counter.frame(ms)
+    // High is the choice for whoever wants every frame of the display.
+    if(touch.on&&!cadence.due(ms)&&save.quality!=='high')return
+    counter.frame(ms,engine.cost)
     const dt=last?Math.max(0,(ms-last)/1000):1/60
     last=ms
     engine.frame(dt,page==='playing')

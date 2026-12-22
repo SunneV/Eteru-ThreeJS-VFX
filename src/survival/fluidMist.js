@@ -2,6 +2,7 @@
 // are shared with the gallery. Survival scrolls the grid and streams forces.
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
+import {overwrite} from '../engine/overwrite.js'
 import {mistVolume} from '../engine/mistVolume.js'
 import * as shader from '../combat/mistShaders.js'
 import {arcInlet} from './mistArcs.js'
@@ -9,9 +10,12 @@ import {createMistHistory} from './mistHistory.js'
 import {boundary,createMistTerrain,passageField} from './mistTerrain.js'
 import {initial,advect,trace,shade,swirlInlet} from './mistShaders.js'
 
-const SPAN=48,DETAIL_STEP=.1,LAYERS=4,SPACING=.44,STRETCH=.14
+const SPAN=48,LAYERS=4,SPACING=.44,STRETCH=.14
 const TICK=1/30,MAX_TICKS=2
-const SAMPLE_COUNTS=[8,12,16]
+// Metres of one cell and samples along a ray. The solver writes its whole
+// atlas several times per tick: on a phone that was ten times the pixels of
+// the picture itself, and half of all shader work.
+export const MIST_DETAIL={desk:{cell:.1,steps:[8,12,16]},phone:{cell:.2,steps:[6,9,12]}}
 const NOISE=['hash21_a','noise2d','fbm3']
 const heightAt=i=>(i+.5)*SPACING+STRETCH*Math.max(0,i-2)**2
 const uniform=value=>({value})
@@ -25,11 +29,11 @@ function disabledMist(){
   }
 }
 
-export function createSurvivalFluidMist(renderer){
+export function createSurvivalFluidMist(renderer,{cell,steps}=MIST_DETAIL.desk){
   const ext=renderer.extensions
   if(!ext?.has('EXT_color_buffer_float')&&!ext?.has('EXT_color_buffer_half_float'))return disabledMist()
 
-  const samples=Math.min(Math.floor(renderer.capabilities.maxTextureSize/LAYERS),Math.round(SPAN/DETAIL_STEP))
+  const samples=Math.min(Math.floor(renderer.capabilities.maxTextureSize/LAYERS),Math.round(SPAN/cell))
   const cells=samples
   const cellSize=SPAN/cells
   const targets=[]
@@ -95,7 +99,7 @@ export function createSurvivalFluidMist(renderer){
     older:uniform(null),newer:uniform(null),phase:uniform(0),clock:uniform(0),
     uOrigin:u.uOrigin,mistOrigin:u.uOrigin,uShift:u.uShift,
     olderTrace:uniform(null),newerTrace:uniform(null),traceWeight:uniform(0),
-    mistSteps:uniform(SAMPLE_COUNTS[2]),mistLook:uniform(new T.Vector3(1.42,.78,.2))
+    mistSteps:uniform(steps[2]),mistLook:uniform(new T.Vector3(1.42,.78,.2))
   }
   let revision=0,iterations=3
   const volume=mistVolume(renderer,'auto',triangle,draw,new T.Color('#ffb575'),{fragment:shade,resolution:samples,revision:()=>revision})
@@ -127,6 +131,7 @@ export function createSurvivalFluidMist(renderer){
     u.field.value=src?.texture??null
     quad.material=material
     renderer.setRenderTarget(out)
+    overwrite(renderer)
     renderer.render(quad,ortho)
   }
 
@@ -139,6 +144,17 @@ export function createSurvivalFluidMist(renderer){
     bank.olderTrace=olderTrace?priorTrace.texture:nextTrace.texture
     bank.priorTrace=nextTrace
     bank.nextTrace=priorTrace
+  }
+
+  // Low detail draws no ground trace. Without this pass its shader would be
+  // built in the middle of the first fight that raises the detail.
+  let traceReady=false
+  function warmTrace(){
+    if(traceReady)return
+    traceReady=true
+    u.seedTrace.value=1
+    u.lastTrace.value=bank.priorTrace.texture
+    runPass(traceMat,bank.nextTrace,bank.newer)
   }
 
   function tick(px,pz,elapsed,from,to){
@@ -180,6 +196,7 @@ export function createSurvivalFluidMist(renderer){
         u.clock.value=elapsed-bank.accumulator-ticks*TICK
         runPass(initMat,bank.newer)
         runPass(initMat,bank.older)
+        if(iterations===1)warmTrace()
         transport()
         bank.initialized=true
       }
@@ -215,7 +232,7 @@ export function createSurvivalFluidMist(renderer){
     const lod=T.MathUtils.clamp(Math.round(level),0,2)
     if(!Number.isFinite(lod))throw RangeError('Invalid mist LOD')
     if(iterations===1+lod)return
-    draw.mistSteps.value=SAMPLE_COUNTS[lod]
+    draw.mistSteps.value=steps[lod]
     iterations=1+lod
     applyDetail(lod)
   }
