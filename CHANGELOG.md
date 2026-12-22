@@ -2,7 +2,7 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
-## Unreleased
+## [2026.12.15] - 2026-12-22 · Watercolor Grove
 
 - Grow painted plants in the new **Watercolor Grove**: a [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929) and a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930) with a ten-second breath of wind, falling leaves and light veils. The catalog now has 4,930 presets.
 - Roll the seed for a different trunk, boughs, twigs and crown. The catalog seed keeps the authored plant.

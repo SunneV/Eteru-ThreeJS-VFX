@@ -56,6 +56,12 @@
 
 ## What's new
 
+**v2026.12.15 · Watercolor Grove**
+
+Grow a painted [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928&src=github), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929&src=github) or a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930&src=github). Whole boughs bend in the wind, leaves fall and every new seed grows another plant. Push the leaves with the pointer.
+
+The same trees and bushes now stand in [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1). They bend under blasts, meteors break them, and a crown that hides you or a foe folds away. Settings add an FPS counter.
+
 **v2026.12.14 · 16 languages**
 
 Use the studio and Eteru Survival in English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian or Russian. Pick a flag at the bottom of the start screen or switch inside any workspace. Your project and run stay as they are.
