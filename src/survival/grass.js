@@ -82,7 +82,7 @@ export function createMeadow(parent,field,flow){
   function update(run,lod,portrait,view){
     seconds.value=run.airTime
     lodScale.value=width[lod]
-    if(!portrait)tracks.update(run)
+    if(!portrait)tracks.update(run,lod)
     for(const level of levels)level.sync(run.x,run.z,portrait?-1:lod,view)
   }
   function reset(mode='play'){

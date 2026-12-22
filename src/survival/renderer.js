@@ -6,10 +6,16 @@ import {createFilm} from '../engine/film.js'
 import {createSurvivalRenderers} from './actors.js'
 import {createSurvivalCamera} from './camera.js'
 import {createSurvivalFluidMist} from './fluidMist.js'
-import {createQualityController} from './quality.js'
+import {skipHiddenMatrices} from './matrices.js'
+import {HANDHELD,createQualityController} from './quality.js'
+import {handheld} from './touch.js'
 import {createSurvivalVfx} from './vfx.js'
 import {createGraveyardWorld} from './world.js'
 
+// Physical pixels on Low, Medium and High, independent of the density of the
+// display. A phone draws them with a tenth of the graphics power, and its
+// controller may still drop to the two smaller steps below Low.
+const PIXELS=[1.15e6,1.74e6,2.7e6],PHONE_PIXELS=[.62e6,.92e6,1.4e6],RELIEF=[1,.68,.46]
 const lobbyMarkers={player:false,danger:false,heal:false}
 const demoMarkers={player:true,danger:true,heal:true}
 
@@ -17,6 +23,7 @@ export function createSurvivalRenderer(canvas,audio){
   const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})
   renderer.info.autoReset=false
   const scene=new T.Scene()
+  skipHiddenMatrices(scene)
   scene.background=new T.Color(0x243546)
   const fog=scene.fog=new T.Fog(0x243546,21,52)
   const key=new T.DirectionalLight(0xfff1de,1.49)
@@ -27,7 +34,8 @@ export function createSurvivalRenderer(canvas,audio){
   const glow=new T.PointLight(0xffb454,.85,7.5,1.8)
   scene.add(key,rim,hemi,glow)
 
-  const rig=createSurvivalCamera(),quality=createQualityController()
+  const phone=handheld()
+  const rig=createSurvivalCamera(),quality=createQualityController(phone?HANDHELD:{})
   const film=createFilm(renderer)
   const mist=createSurvivalFluidMist(renderer)
   const world=createGraveyardWorld(scene,mist)
@@ -61,8 +69,7 @@ export function createSurvivalRenderer(canvas,audio){
     const w=canvas.clientWidth||1,h=canvas.clientHeight||1
     if(!force&&w===width&&h===height)return
     width=w;height=h
-    // Also cap physical pixels on very large displays, independently of DPR.
-    const cap=[1.15,1.74,2.7][quality.lod]*1e6
+    const cap=(phone?PHONE_PIXELS:PIXELS)[quality.lod]*RELIEF[quality.relief]
     const ratio=Math.min(window.devicePixelRatio||1,Math.sqrt(cap/(w*h)),1.6)
     renderer.setPixelRatio(ratio)
     renderer.setSize(w,h,false)

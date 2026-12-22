@@ -169,6 +169,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Vybrat",
   atHp:"Nová ochrana při {first}% a {second}% HP · {layers}",
   wardFrom:"Některé od vlny {wave}",
   wardHp:"Ochrana ve výši {percent}% HP",
@@ -273,7 +274,7 @@ export const survivalHud={
   exitFullscreen:"Ukončit celou obrazovku",
   protectedHits:"Svatyně · Zablokované zásahy",
   guardCharges:"Nabití ochrany",
-  touchControls:"Táhněte vlevo pro pohyb · Podržením vpravo uhnete",
+  touchControls:"Levý palec: tažením se pohybuj · Pravý: přejetím uhni, klepnutím skoč na dané místo",
   move:"Pohyb",
   mouse:"Myš",
   aim:"Mířit",
@@ -489,6 +490,13 @@ export const survivalMenu={
   resetConfirm:"Smazat postup a začít znovu",
   controls:"Pohybuj se klávesami WASD nebo šipkami. Podrž levé tlačítko myši nebo Shift, zamiř úskok a uvolněním vyraz vpřed. Základní útok zamiř myší. Další kouzla si cíle hledají sama. Kouzla odemkneš za zlato ve Výhni. Vzácnou ultimátní schopnost získáš z daru nebo pečeti elitního nepřítele. Aktivuj ji mezerníkem.",
   mapHelp:"Mapu otevřete klávesou M. Zlato značí poklad, růžová elity. Každá svatyně funguje jednou za běh. Zůstaňte v kruhu {seconds} s, nabijte ji a vyléčte 25 % HP. Při plném zdraví místo toho zablokuje další zásah.",
+  touchHelp:"Tažením vlevo se pohybuj. Přejetím vpravo zamiř úskok a uvolněním ho proveď. Klepnutí tě přenese na dané místo. Útoky si cíle hledají samy. Až se kulaté tlačítko rozzáří, klepnutím sešli ultimátní schopnost. Zůstaň v kruhu svatyně {seconds} s, dobij ji a vyléč 25 % HP.",
+  play:"START",
+  prepare:"Hrdinové a vylepšení",
+  installTitle:"Celá obrazovka na iPhonu",
+  installShare:"Klepni na Sdílet. Pokud ho nevidíš, nejdřív otevři •••.",
+  installAdd:"Vyber Přidat na plochu.",
+  installOpen:"Spusť hru z nové ikony.",
   retreatCost:"Předčasný odchod vás bude stát {percent}% mincí z tohoto běhu (−{penalty}).",
   leavePractice:"Ukončit trénink",
   leaveWith:"Odejít s {amount}",

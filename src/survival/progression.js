@@ -69,7 +69,8 @@ function award(run,choice,origin){
   const {icon,rarity,target,optionType}=choice
   const fresh=!choice.level&&(optionType==='weapon'||optionType==='ultimate')
   if(choice.trial)run.notify?.(giftTitle(choice)+' · '+t('survival.thisRun'))
-  else if(fresh&&optionType==='ultimate')run.notify?.(t('survivalHud.ultimateUnlocked',{name:giftTitle(choice)}))
+  else if(fresh&&optionType==='ultimate')run.notify?.(run.input.touch?t('survivalGuide.newUltimate')+' · '+giftTitle(choice):
+    t('survivalHud.ultimateUnlocked',{name:giftTitle(choice)}))
   run.history.push({time:run.elapsed,level:run.level,choice,icon,rarity,origin,target,fresh})
 }
 
@@ -163,7 +164,7 @@ function collect(run,p){
       run.ultimaCharge=100
       run.chargeFlow=0
       run.fx?.cue('ready')
-      run.notify?.(readyNotice(run.profiles.ultimate.name))
+      run.notify?.(readyNotice(run))
     }
   }
 }

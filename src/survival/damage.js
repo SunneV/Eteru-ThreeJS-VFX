@@ -12,7 +12,7 @@ export function restoreCharge(run,value){
   run.ultimaCharge=Math.min(100,run.ultimaCharge+value*run.profiles.ultimate.charge)
   if(run.ultimaCharge>=100){
     run.fx?.cue('ready')
-    run.notify?.(readyNotice(run.profiles.ultimate.name))
+    run.notify?.(readyNotice(run))
   }
 }
 

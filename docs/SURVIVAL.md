@@ -32,7 +32,7 @@ Aegis Hex Shield intercepts attacks automatically. It regenerates one hit at a t
 
 | Input | Action |
 | --- | --- |
-| WASD or arrows | Move. On touch, drag on the left side. |
+| WASD or arrows | Move. |
 | Move pointer | Aim the primary attack. When the pointer leaves the arena the hero can auto-target. |
 | Left mouse button or Shift | Tap to evade. Hold to preview the landing and release to commit. |
 | Wheel | Adjust camera distance. |
@@ -41,6 +41,18 @@ Aegis Hex Shield intercepts attacks automatically. It regenerates one hit at a t
 | 1, 2, 3, 4 and M | Toggle enemy danger, healing, attack guides, dash and shield, and the radar independently. Health stays under the hero. The full-width level bar sits against the bottom edge. |
 | Tab, B, Esc | Inspect the build, open the bestiary, pause or go back. Fullscreen is next to Pause. |
 | Up or down, left or right, Enter, R | Preview a gift, page through its changes, confirm, or reroll. Number keys 1–3 also select a gift. |
+
+A phone or tablet starts with one large button that opens full screen and begins a run. **Heroes and upgrades** below it leads to the lobby. The game then follows two thumbs:
+
+| Touch | Action |
+| --- | --- |
+| Drag on the left | Move. The stick appears under the thumb and follows it. |
+| Swipe anywhere else | Aim a dash. The direction and length of the swipe set the landing. Let go to dash, or return to the start to cancel. |
+| Tap | Dash straight to that spot, as far as the dash reaches. A resting finger shows the landing first. |
+| Round button, bottom right | Cast a charged ultimate. |
+| Tap a gift | Show it. Tap it again to take it. |
+
+Every finger works on its own, so the hero keeps running while the other thumb aims, casts or pauses. Safari on iPhone offers full screen only to installed pages: use Share → Add to Home Screen. The first screen shows those steps on an iPhone only. See [welcome.js](../src/survival/welcome.js), [controls.js](../src/survival/controls.js) and [touch.js](../src/survival/touch.js).
 
 **Dash** stops at enemies and walls. **Blink** crosses enemies. **Rift Gate** also crosses walls when the exit is clear. Elemental upgrades leave fire, frost or earth trails. Repeated frost contacts can freeze ordinary enemies. Elites and bosses retain at least half speed. Long Step adds 1.05 m at each of three ranks. Undertow pulls at departure and Aftershock launches at the destination. Each has three independent damage, radius and force ranks. Learning both with Rift Gate unlocks two ranks of Twin Collapse. The camera widens for a held jump and settles on the landing. The preview and release use the same path test.
 
@@ -73,6 +85,8 @@ The end report ranks skills by damage, hits, kills or strongest hit. Bar length 
 * Leaves hang on the bough that carries them. Wind, the mist flow and pressure waves push a mound of leaves as one body and turn it about the point where its bough leaves the trunk, while the trunk stays almost still. Footsteps part the branches of a bush, strong blows tear off a few leaves, and meteors leave a stump. Trunks are obstacles, bushes are not.
 * A crown that hides the hero, a foe within 13 m or an elite within 17 m folds away down to the trunk. The test looks 0.6 seconds ahead along the movement or the prepared dash, so the view is clear before the hero gets there. The circle leans 3 m towards the heading. Bushes duck instead of folding. See [cover.js](../src/survival/grove/cover.js).
 * Enemy poses, health bars, wards, pickups and orbiting stars use bounded batches. Enemy count is capped at 128. Each shuriken has a four-lobed mist inlet. The evolved ring rotates in the opposite direction. Increasing the count adds instances to the existing draw.
+* Labels differ in length by half between languages. [fit.js](../src/survival/fit.js) lowers the letters of a crowded part in small steps, never below nine pixels, and lets words break or a panel scroll only when that is not enough.
+* Touch devices start on Low, climb no further than Medium by themselves and draw about half the pixels of a desktop tier. Under pressure Auto also has two smaller resolutions below Low. Low keeps full enemy rigs for bosses and commanded foes, and halves the cloth work of the cape. See [quality.js](../src/survival/quality.js).
 * Auto quality reacts to sustained slow frames and backs off after an unsuccessful promotion. Full GPU timing is confined to the benchmark. The FPS button in Settings switches the counter between Off, On and Advanced. It averages the browser's animation timestamps over the last second, independently of the quality controller and of the 50 ms limit of a simulation step. Advanced adds the frame time and a graph of the last 5 seconds, where each column is the slowest frame of 80 ms and the line marks 60 FPS. Off measures nothing.
 * The hero walks through the [Spatial Rift](../src/effects/collections/rift.js) in one 6.92 second shot. The camera passes through the same doorway as the hero and switches the clipped view to the hall behind them. Press Escape, Space or Enter to skip. The game clock begins after the transition.
 * The Count uses the articulated [Combat wing rig](../src/combat/angelWings.js) with burning vanes. The [Meridian Door](../src/packs/atlas/fieldsIce.js) frames a separate 3D causeway in front of the Sunken City. The second camera pass runs only while the entrance is open. The Count moves between both passes with one pose and depth-tested occlusion.

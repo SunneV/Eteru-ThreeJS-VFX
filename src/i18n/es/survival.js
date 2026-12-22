@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Elegir",
   atHp:"Nueva guardia al {first}% y {second}% de PS · {layers}",
   wardFrom:"Algunos desde la oleada {wave}",
   wardHp:"{percent}% de PS como guardia",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Salir de pantalla completa",
   protectedHits:"Santuario · Golpes protegidos",
   guardCharges:"Cargas de guardia",
-  touchControls:"Arrastra en la zona izquierda para moverte · Mantén pulsada la derecha y suelta para esquivar",
+  touchControls:"Pulgar izquierdo: arrastra para moverte · Derecho: desliza para esquivar, toca para saltar a ese punto",
   move:"Moverse",
   mouse:"Ratón",
   aim:"Apuntar",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"Borrar progreso y empezar de cero",
   controls:"Muévete con WASD o las flechas. Mantén pulsado el botón izquierdo del ratón o Shift para apuntar un impulso. Suelta para desplazarte. Mueve el ratón para apuntar tu ataque principal. Los hechizos adicionales buscan objetivos automáticamente. Desbloquea hechizos con oro en la Forja. Consigue una definitiva rara mediante un don o el sello de un élite y pulsa Space para lanzarla.",
   mapHelp:"Pulsa M para ver el mapa. El dorado marca tesoros y el rosa, enemigos de élite. Cada santuario se usa una vez por partida. Quédate en el círculo {seconds} s para recargar la definitiva y recuperar un 25% de PS. Si ya tienes todos los PS, en vez de curarte bloqueas el siguiente golpe.",
+  touchHelp:"Arrastra en la parte izquierda para moverte. Desliza en la derecha para apuntar un impulso y suelta para lanzarte. Un toque te lleva a ese punto. Los ataques buscan objetivos por sí solos. Toca el botón redondo cuando brille para lanzar tu definitiva. Quédate en el círculo de un santuario {seconds} s para recargarla y recuperar un 25% de PS.",
+  play:"JUGAR",
+  prepare:"Héroes y mejoras",
+  installTitle:"Pantalla completa en iPhone",
+  installShare:"Toca Compartir. Si no aparece, abre antes •••.",
+  installAdd:"Elige Añadir a pantalla de inicio.",
+  installOpen:"Abre el juego desde su nuevo icono.",
   retreatCost:"Salir antes cuesta el {percent}% de las monedas de esta partida (−{penalty}).",
   leavePractice:"Salir de la práctica",
   leaveWith:"Salir con {amount}",

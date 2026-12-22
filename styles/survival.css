@@ -4,6 +4,8 @@
 @import url('./survivalBuild.css');
 @import url('./survivalBook.css');
 @import url('./survivalResults.css');
+@import url('./survivalTouch.css');
+@import url('./survivalFit.css');
 
 /* Survival is loaded as part of the editor. Keep all overrides local. */
 body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:none!important}
@@ -52,14 +54,11 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svCursor.aimDash{color:#40ffff}
 .svCursor .svOutline{stroke:#060e1a;stroke-width:6}
 .svStick,.svStick i{border-radius:50%;border:2px solid #fff4bf;background:#0509147a;box-shadow:0 1px 6px #000b}
-.svStick{width:94px;height:94px;display:grid;place-items:center}
+.svStick{width:94px;height:94px;display:none;place-items:center}
+.svStick.held{display:grid}
 .svStick i{width:34px;height:34px;background:#ffe4a59e}
-.svTouchHint{display:none}
-@media(pointer:coarse){
-  .svTouchHint{display:block;position:absolute;bottom:19%;width:100%;text-align:center;text-shadow:0 1px 5px #000}
-  #survivalStudio .svHelp,.svHud kbd{display:none}
-}
-#survivalStudio[data-screen=playing]:has(.svCursor:not([hidden])) .svCanvas{cursor:none}
+.svTouchHint,.svTake{display:none}
+#survivalStudio.svAiming[data-screen=playing] .svCanvas{cursor:none}
 [data-screen=playing] .svCanvas{cursor:crosshair}
 .svCaption{display:grid}
 .svCaption>span{grid-area:1/1}
@@ -122,6 +121,8 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svTools,.svTime,.svBelt,.svHelp,.svCast,.svPrompt{position:absolute;text-shadow:0 1px 5px #010811}
 .svTime>div{height:7px;background:#13111ef5;overflow:hidden;border:1px solid #0b111c;box-shadow:0 0 0 1px #ffdeb969;position:relative;border-radius:3px;margin-top:5px}
 .svHealth i,.svTime i,.svUlt i{background:linear-gradient(#fb7469,#c23047);display:block;height:100%;transition:width .14s linear}
+.svTime i{transform-origin:left;transition:transform .14s linear}
+.svUlt i{width:var(--charge,0%)}
 .svXp{position:absolute;inset:auto 0 0;width:100%;height:clamp(15px,1.8vh,22px);isolation:isolate;
   background:linear-gradient(#09192bed,#06101dfc);box-shadow:0 -1px 0 #91c6db88,0 -2px 6px #03081682;
   color:#fff;display:flex;align-items:center;justify-content:space-between;font:950 clamp(10px,1.24vh,14px)/1 Nunito,system-ui;
@@ -144,7 +145,7 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svWards .lit{background:#aaf6ff;box-shadow:0 0 6px #58dcec}
 /* Axis-aligned fills share the same paint path for ready and charging states. */
 .svWards .regen{box-shadow:0 0 0 1px #5299c1;overflow:hidden}
-.svWards .regen::before{content:'';display:block;height:100%;width:var(--regen);background:#4eeaff}
+.svWards .regen::before{content:'';display:block;height:100%;transform:scaleX(var(--regen,0));transform-origin:left;background:#4eeaff}
 .svFoot{position:absolute;top:0;left:0;z-index:2;pointer-events:none;will-change:transform}
 .svFoot,.svResources{display:grid;justify-items:center;gap:3px}
 .svResources{gap:2px}
@@ -160,7 +161,7 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svStride b{position:absolute;left:calc(100% + 3px);color:#fff;font:800 12px/1.35 Nunito,system-ui;background:#05121ef0;padding:0 4px;border-radius:3px}
 .svStride b:empty{display:none}
 .svDashes i{height:8px;width:var(--lane);background:#243946;overflow:hidden;border:1px solid #95c7ce88;border-radius:3px}
-.svDashes i:not(.ready)::before{content:'';display:block;height:100%;width:var(--dash);background:#42dcce}
+.svDashes i:not(.ready)::before{content:'';display:block;height:100%;transform:scaleX(var(--dash,0));transform-origin:left;background:#42dcce}
 .svDashes i.ready{background:#63ffe0;border-color:#95ffea;box-shadow:0 0 6px #16ffd29e;animation:svCharged .32s ease-out}
 .svFoot.primed .svStride{border-color:white;box-shadow:0 0 9px #26dece}
 .svFoot.empty .svStride{border-color:#bfd2e193;color:#a8bbce}
@@ -176,7 +177,7 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svMap span{position:relative;top:-.54em}
 .svBlessing{position:absolute;white-space:nowrap;top:66%;left:50%;transform:translateX(-50%);color:#affff6;letter-spacing:.055em;text-align:center}
 .svBlessing i{display:block;height:4px;width:100%;margin:.34em 0;border-radius:2px;overflow:hidden;background:#304553}
-.svBlessing i::before{content:'';display:block;height:100%;width:var(--blessed);background:#71e6dc}
+.svBlessing i::before{content:'';display:block;height:100%;transform:scaleX(var(--blessed,0));transform-origin:left;background:#71e6dc}
 @media(max-width:850px){
   .svMap canvas{width:85px}
   .svMap span{display:none}
@@ -210,11 +211,10 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svBelt{bottom:max(26px,3.8%);display:flex;align-items:center;gap:1em}
 .svWeapons{display:flex;align-items:center;gap:.55em}
 #survivalStudio .svWeapons button{display:grid;place-items:center;position:relative;color:var(--ink);height:3.55em;width:3.55em;background:#143040d9;isolation:isolate;
-  border:1px solid color-mix(in srgb,var(--ink) 70%,black);border-radius:10px;padding:0;box-shadow:0 3px 10px #0005}
-.svWeapons button::before{content:'';position:absolute;inset:2px 2px auto;border-radius:7px;z-index:-1;
-  background:#050e19da;height:var(--rest,0%);max-height:calc(100% - 4px)}
+  border:1px solid color-mix(in srgb,var(--ink) 70%,black);border-radius:10px;padding:0;box-shadow:0 3px 10px #0005;contain:layout style}
+.svWeapons button>i{position:absolute;inset:2px;border-radius:7px;z-index:-1;background:#050e19da;transform:scaleY(0);transform-origin:top}
 .svWeapons .svSvgIcon{width:2.1em;height:2.1em;filter:drop-shadow(0 1px 5px #081017)}
-.svWeapons button:has(b:not(:empty)) .svSvgIcon{opacity:.55}
+.svWeapons .resting .svSvgIcon{opacity:.55}
 .svWeapons span,.svWeapons b{position:absolute;line-height:1;color:#fff;text-shadow:0 0 4px #000}
 .svWeapons span{right:-4px;bottom:-5px;color:var(--ink);padding:.21em .35em;font-size:.78em;border:1px solid;border-radius:4px;background:#0a1422}
 .svWeapons b{font-size:.92em}
@@ -232,7 +232,7 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svUlt .svSvgIcon{width:2.1em;height:2.1em}
 #survivalStudio .svBelt .svUlt:disabled{opacity:.9;border-color:#7893aa94;font-size:.94em;cursor:help}
 .svUlt.ready{box-shadow:0 0 24px #ffdb7b7d}
-.svHelp{right:2%;bottom:max(26px,4%);display:flex;gap:.55em;align-items:center;font-size:.82em;max-width:35%;flex-wrap:wrap;justify-content:end}
+.svHelp{right:2%;bottom:max(26px,4%);display:flex;gap:.55em;align-items:center;font-size:.82em;max-width:27%;flex-wrap:wrap;justify-content:end}
 #survivalStudio .svHud .svPrompt{bottom:16%;border-color:var(--gold);background:#0a1222d5;padding:.5em 1em;white-space:nowrap}
 #survivalStudio .svHud .svPrompt:disabled{opacity:1;pointer-events:none;border-color:#51fff5;color:#b8fffc}
 @media(max-width:590px){#survivalStudio .svHud .svPrompt{bottom:24%}}
@@ -244,7 +244,8 @@ body.survivalActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:non
 .svHud[inert] .svTools eteru-language,.departing .svHead eteru-language,
 .svHud.filming .svTools>:not(eteru-language){visibility:hidden;pointer-events:none}
 .svHud.filming>:is(.svMap,.svBlessing,.svPrompt,.svTouchHint,.svHelp,.svBelt,.svXp,.svLabels,.svTime){opacity:0;pointer-events:none}
-.svLabels span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:950;font-size:1.14em;text-shadow:0 0 3px #01050e,0 1px 5px #000}
+.svLabels{contain:strict}
+.svLabels span{position:absolute;contain:layout style;left:0;top:0;white-space:nowrap;font-weight:950;font-size:1.14em;text-shadow:0 0 3px #01050e,0 1px 5px #000}
 #survivalStudio .svHud .svPrompt.short,.svLabels span.short{color:#ff979a;background:#310f1aeb;border-color:#ff657688}
 .svLabels .big{font-size:1.57em}
 .svLabels :is(.chest,.edge){padding:.23em .76em;font-size:.84em;border-radius:4px;background:#071321cc;border:1px solid #9de7ff48}

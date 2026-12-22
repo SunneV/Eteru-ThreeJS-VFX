@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Choisir",
   atHp:"Nouvelle garde à {first} % et {second} % de PV · {layers}",
   wardFrom:"Certains dès la vague {wave}",
   wardHp:"{percent} % des PV en garde",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Quitter le plein écran",
   protectedHits:"Sanctuaire · Coups protégés",
   guardCharges:"Charges de garde",
-  touchControls:"Faites glisser à gauche pour bouger · Maintenez à droite pour esquiver",
+  touchControls:"Pouce gauche : glissez pour bouger · Droit : balayez pour esquiver, touchez pour bondir à cet endroit",
   move:"Déplacement",
   mouse:"Souris",
   aim:"Viser",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"Effacer et recommencer",
   controls:"Déplacez-vous avec WASD ou les flèches. Maintenez le bouton gauche de la souris ou Maj pour viser une ruée. Relâchez pour vous déplacer. Visez l’attaque principale avec la souris. Les sorts supplémentaires ciblent automatiquement. Débloquez des sorts avec de l’or à la Forge. Obtenez un ultime rare grâce à un cadeau ou au sceau d’un élite, puis appuyez sur Espace pour le lancer.",
   mapHelp:"Appuyez sur M pour ouvrir la carte. L’or indique un trésor, le rose un élite. Chaque sanctuaire ne sert qu’une fois par partie. Restez dans son cercle {seconds} s pour recharger et récupérer 25 % de PV. Si vos PV sont au maximum, bloquez plutôt le prochain coup.",
+  touchHelp:"Faites glisser à gauche pour vous déplacer. Balayez à droite pour viser une ruée et relâchez pour vous élancer. Un toucher vous amène à cet endroit. Les attaques trouvent leurs cibles seules. Touchez le bouton rond quand il brille pour lancer votre ultime. Restez {seconds} s dans le cercle d’un sanctuaire pour le recharger et récupérer 25 % de PV.",
+  play:"JOUER",
+  prepare:"Héros et améliorations",
+  installTitle:"Plein écran sur iPhone",
+  installShare:"Touchez Partager. S’il est masqué, ouvrez d’abord •••.",
+  installAdd:"Choisissez Sur l’écran d’accueil.",
+  installOpen:"Lancez le jeu depuis sa nouvelle icône.",
   retreatCost:"Partir avant la fin coûte {percent} % des pièces de cette partie (−{penalty}).",
   leavePractice:"Quitter l’entraînement",
   leaveWith:"Partir avec {amount}",

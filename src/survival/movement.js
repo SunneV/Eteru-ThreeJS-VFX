@@ -27,6 +27,16 @@ export function readStick(input,stick){
   input.z=(stick.dy-stick.dx)*scale
 }
 
+// A swipe of this many CSS pixels is a dash of full length.
+const SWIPE_FULL=72
+export function aimSwipe(run,swipe){
+  const {input,profiles}=run,{dx,dy}=swipe
+  const n=Math.hypot(dx,dy)||1,reach=Math.min(1,n/SWIPE_FULL)*profiles.dash.distance/(Math.SQRT2*n)
+  input.touch=input.hasPointer=true
+  input.tx=run.x+(dx+dy)*reach
+  input.tz=run.z+(dy-dx)*reach
+}
+
 export const dashTransfer=level=>DASH_LEVELS[level-1].transfer
 export const usesGate=dash=>!!dash&&!!DASH_LEVELS[dash.level-1].gate
 
@@ -52,7 +62,9 @@ export function dashProgress(dash){
 function destination(run,preview){
   const p=run.profiles.dash
   const {x,z,input}=run
-  const trace=input.hasPointer&&run.holdTime>=DASH_HOLD
+  // A finger points at the ground from the first moment, a mouse button has
+  // to be held: a quick click keeps dashing where the hero runs.
+  const trace=input.hasPointer&&(input.touch||run.holdTime>=DASH_HOLD)
   let dx=trace?input.tx-x:input.x,dz=trace?input.tz-z:input.z
   if(dx*dx+dz*dz<0.0001){
     const towardPointer=input.hasPointer&&!trace

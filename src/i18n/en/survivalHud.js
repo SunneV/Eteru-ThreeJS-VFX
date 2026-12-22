@@ -6,7 +6,7 @@ export default {
   exitFullscreen:"Exit full screen",
   protectedHits:"Sanctuary · Protected hits",
   guardCharges:"Guard charges",
-  touchControls:"Drag left to move · Hold right to evade",
+  touchControls:"Left thumb: drag to move · Right thumb: swipe to dash, tap to land on a spot",
   move:"Move",
   mouse:"Mouse",
   aim:"Aim",

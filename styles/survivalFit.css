@@ -1,0 +1,39 @@
+/* fit.js makes these letters smaller until whole words fit. Words may only
+   break after it has given up and left `svBreak` behind. */
+#survivalStudio .svScreen :is(.svRoster h1,.svFacts,.svEquip>span,.svRunActions,.svForge nav,.svItem h2,.svActions,.svBookStats,.svIdentity,
+  .svJournal nav,.svSummary nav,.svTallies,.svVerdict h2,.svAgain,.svChoices small,.svCompare,.svDraft .svRow,.svMenu,.svWelcome h1,.svStart):not(.svBreak,.svBreak *){
+  overflow-wrap:normal;hyphens:manual
+}
+#survivalStudio .svScreen :is(.svForge nav,.svJournal nav,.svSummary nav,.svTallies) :is(button,small):not(.svBreak *){overflow-wrap:normal;hyphens:manual}
+#survivalStudio .svScreen .svBreak,#survivalStudio .svScreen .svBreak *{overflow-wrap:anywhere;hyphens:auto}
+
+/* The first screen on a phone. */
+.svWelcome{width:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;gap:16px;
+  padding:calc(var(--top) + 18px) calc(var(--right) + 18px) calc(var(--bottom) + 22px) calc(var(--left) + 18px)}
+.svWelcome header{margin-bottom:auto;text-align:center;text-shadow:0 2px 14px #050c18}
+.svWelcome .svTag{letter-spacing:.58em;margin-right:-.58em}
+#survivalStudio .svWelcome h1{font-size:46px;line-height:1.05}
+.svStart{display:grid;gap:12px;width:min(100%,340px);flex:none}
+#survivalStudio .svScreen .svStart .svPrimary{min-height:88px;border-radius:20px;font-size:34px;font-weight:950;letter-spacing:.06em;
+  box-shadow:0 0 0 5px #efcd8a2e,0 10px 44px #efcd8a59;animation:svInvite 1.5s ease-in-out infinite alternate}
+#survivalStudio .svScreen .svStart button:not(.svPrimary){min-height:46px;font-size:14px;background:#0d1928e0}
+@keyframes svInvite{to{box-shadow:0 0 0 9px #efcd8a24,0 10px 60px #efcd8a8c}}
+@media(prefers-reduced-motion:reduce){#survivalStudio .svScreen .svStart .svPrimary{animation:none}}
+#survivalStudio[data-screen][data-screen=welcome] .svScreen{overflow:hidden;padding:0;
+  background:linear-gradient(180deg,#050c18c9,transparent 26% 48%,#060e1bd9 76%,#050c18f5)}
+.svInstall{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#0a1525ed;width:min(100%,420px);flex:none}
+.svInstall :is(b,summary){color:var(--gold);font-weight:900}
+.svInstall ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.svInstall li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.svInstall :is(svg,img){width:30px;height:30px;padding:5px;border-radius:8px;background:#ffffff14;color:#6cb8ff}
+.svInstall img{padding:2px}
+@media(max-height:500px) and (min-aspect-ratio:7/5){
+  .svWelcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:end;gap:10px 24px;padding-block:calc(var(--top) + 12px) calc(var(--bottom) + 18px)}
+  .svWelcome header{grid-column:1/-1;align-self:start;text-align:left}
+  #survivalStudio .svWelcome h1{font-size:36px}
+  .svStart{grid-column:2;grid-row:2;justify-self:end;width:min(100%,250px)}
+  .svWelcome .svInstall{grid-column:1;grid-row:2;width:min(100%,300px);padding:9px 12px;font-size:11.5px}
+  .svWelcome .svInstall :is(svg,img){width:26px;height:26px}
+  .svWelcome .svInstall ol{gap:5px;margin-top:5px}
+  #survivalStudio[data-screen][data-screen=welcome] .svScreen{background:linear-gradient(90deg,#050c18e0,transparent 38% 60%,#050c18e8)}
+}

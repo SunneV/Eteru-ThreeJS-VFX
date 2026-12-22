@@ -244,7 +244,7 @@ export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='
     writeGeometry()
   }
 
-  function projectConstraints(torsoPivot,headPivot){
+  function projectConstraints(torsoPivot,headPivot,rounds){
     capA.set(0,0.22,0).applyMatrix4(torsoPivot.matrixWorld)
     capB.set(0,0.88,0).applyMatrix4(torsoPivot.matrixWorld)
     const abx=capB.x-capA.x,aby=capB.y-capA.y,abz=capB.z-capA.z
@@ -254,7 +254,7 @@ export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='
     // or through a wide hat. The lower fabric can still roll up in wind.
     const ceiling=Math.max(capB.y+.19,curPinY[(CAPE_NX-1)/2]+.105)
 
-    for(let iter=0;iter<4;iter++){
+    for(let iter=0;iter<rounds;iter++){
       for(let c=0;c<constraints.length;c++){
         const {a,b,restL,stiff}=constraints[c]
         const dx=px[b]-px[a],dy=py[b]-py[a],dz=pz[b]-pz[a]
@@ -322,7 +322,7 @@ export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='
     }
   }
 
-  function update(dt,elapsed,torsoPivot,headPivot,worldVx=0,worldVz=0,dashing=false,blast=0){
+  function update(dt,elapsed,torsoPivot,headPivot,worldVx=0,worldVz=0,dashing=false,blast=0,lod=2){
     if(!torsoPivot)return
     torsoPivot.updateMatrixWorld(true)
     headPivot?.updateMatrixWorld(true)
@@ -339,7 +339,8 @@ export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='
 
     if(dt<=0)return
     const clampedDt=clamp(dt,.00001,.045)
-    const substeps=clamp(Math.ceil(clampedDt*180-.0001),1,6)
+    // On Low a slow frame must not order more cloth work than a fast one.
+    const substeps=clamp(Math.ceil(clampedDt*180-.0001),1,lod?6:3)
     const subDt=clampedDt/substeps
     const subDt2=subDt*subDt
     // Verlet stores displacement per step. Convert it back to the new
@@ -398,7 +399,7 @@ export function createRealPhysicsCape(scene,{id='knight',fabric='#a61d2f',trim='
         }
       }
 
-      projectConstraints(torsoPivot,headPivot)
+      projectConstraints(torsoPivot,headPivot,lod?4:2)
     }
 
     prevPinX.set(curPinX)

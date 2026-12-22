@@ -1,4 +1,4 @@
-.svPanel.svForge{width:min(980px,100%);height:min(760px,94dvh);gap:1em;padding:clamp(16px,2.4vw,36px)}
+.svPanel.svForge{width:min(980px,100%);height:min(56em,94dvh);gap:1em;padding:clamp(16px,2.4vw,36px)}
 .svForge nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45em}
 #survivalStudio .svForge nav button{padding:.75em .4em;font-size:.94em}
 .svForge .svRow>.svMoney{font-size:1.26em;margin-right:.65em}

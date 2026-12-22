@@ -125,7 +125,8 @@ export function createSurvivalCamera(){
     clock+=dt
     const portrait=mode==='portrait'
     const demo=mode==='preview'
-    const compact=width<850
+    // A phone on its side keeps the wide layout of the lobby.
+    const compact=width<850&&(height>500||width<height*1.4)
     const tall=height>width
     let yaw=heading,tilt=elevation,focus=.78
     let u=.5,v=.485
@@ -201,7 +202,7 @@ export function createSurvivalCamera(){
         const fit=reach*Math.max(1.93,2.24/camera.aspect)/scale
         framing=mix(framing,Math.max(framing,Math.min(50,fit)),held)
         const pan=held*.45
-        if(run.input.hasPointer){
+        if(run.input.hasPointer&&!run.input.swipe){
           const side=edgeDrag(uv.x),near=-edgeDrag(uv.y)
           const swing=pan*span*Math.SQRT1_2
           tx+=swing*(side+near)

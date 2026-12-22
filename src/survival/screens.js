@@ -9,6 +9,8 @@ import {SHRINE_SECONDS} from './shrine.js'
 import {payout,RETREAT_COST} from './storage.js'
 
 export {lobby} from './lobby.js'
+export {welcome} from './welcome.js'
+import {installHelp} from './welcome.js'
 import {button,heading,money,stat} from './markup.js'
 export {shop} from './shop.js'
 
@@ -26,11 +28,11 @@ export function trophy(run){
 function slider(id,label,description,level){
   const value=Math.round(level*100)
   return `<label class="svVolume"><span>${label}</span>
-    <input type="range" min="0" max="100" step="1" value="${value}" data-${id} aria-label="${esc(description)}">
+    <input type="range" min="0" max="100" step="1" value="${value}" style="--pct:${value}%" data-${id} aria-label="${esc(description)}">
     <output>${value}%</output></label>`
 }
 
-export function settings(save,inGame,markers){
+export function settings(save,inGame,markers,touch){
   const toggle=(id,title,enabled)=>button(id,title+' · '+(enabled?t('survivalMenu.on'):t('survivalMenu.off')))
   return `<section class="svPanel">${heading(t('survival.title'),t('survival.settings'))}
     <div class="svMenu">${toggle('sound',t('survivalMenu.sound'),save.sound)}
@@ -41,7 +43,7 @@ export function settings(save,inGame,markers){
     ${button('fps',t('debug.fps')+' · '+t('survivalMenu.'+save.fps))}
     ${inGame?indicators.map(([id,code,title])=>toggle('marker/'+id,code.slice(-1)+' · '+markerTitle(title),markers[id])).join(''):''}
     ${inGame?'':button('new',t('survivalMenu.resetButton'),'svDestructive')}
-    ${button(inGame?'pause':'home',t('survival.back'),'svPrimary')}</div></section>`
+    ${button(inGame?'pause':'home',t('survival.back'),'svPrimary')}</div>${touch?.install&&!inGame?installHelp():''}</section>`
 }
 
 export function newGame(save){
@@ -56,12 +58,12 @@ export function newGame(save){
   </section>`
 }
 
-export function pause(run,save){
+export function pause(run,save,touch){
   const {penalty,net}=payout(run)
   return `<section class="svPanel">${heading(waveTitle(run.waveIndex)+' · '+clock(run.elapsed),t('survival.gamePaused'))}
-    <p>${t('survivalMenu.controls')}</p>
-    <p>${t('survivalMenu.mapHelp',{seconds:SHRINE_SECONDS})}</p>
-    <div class="svMenu">${resume()}${button('stats',t('survival.yourBuild')+' · Tab')}${bookButton(save,run)}${button('settings',t('survival.settings'))}
+    ${touch?.on?'<p>'+t('survivalMenu.touchHelp',{seconds:SHRINE_SECONDS})+'</p>':
+      '<p>'+t('survivalMenu.controls')+'</p><p>'+t('survivalMenu.mapHelp',{seconds:SHRINE_SECONDS})+'</p>'}
+    <div class="svMenu">${resume()}${button('stats',t('survival.yourBuild')+(touch?.on?'':' · Tab'))}${bookButton(save,run)}${button('settings',t('survival.settings'))}
     ${run.practice?'':'<small>'+t('survivalMenu.retreatCost',{percent:RETREAT_COST,penalty:formatNumber(penalty)})+'</small>'}
     ${button('retire',run.practice?t('survivalMenu.leavePractice'):t('survivalMenu.leaveWith',{amount:money(net)}))}</div></section>`
 }

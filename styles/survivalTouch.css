@@ -1,0 +1,133 @@
+/* Two thumbs: the stick on the left, the ultimate on the right. The root gets
+   `svTouch` while fingers play, whatever the size of the screen. */
+#survivalStudio{
+  --left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+}
+#survivalStudio.svTouch{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#survivalStudio.svTouch button{touch-action:manipulation}
+/* A blurred arena behind every menu costs a phone more than the menu. */
+#survivalStudio.svTouch .svScreen{backdrop-filter:none}
+#survivalStudio.svTouch:not([data-screen=home],[data-screen=welcome],[data-screen=watch],[data-screen=draft]) .svScreen{background:#060b14d9}
+#survivalStudio.svTouch :is(.svHelp,.svHud kbd,.svChoices kbd,.svPanel kbd,.svPrimary kbd,.svJourney kbd){display:none}
+#survivalStudio.svTouch .svTouchHint{display:block;position:absolute;left:50%;transform:translateX(-50%);width:min(50%,34em);
+  bottom:calc(var(--bottom) + 84px);text-align:center;text-wrap:balance;text-shadow:0 1px 5px #000,0 0 3px #000}
+
+.svTouch .svStick{display:grid;width:104px;height:104px;left:calc(var(--left) + 26px);top:auto;bottom:calc(var(--bottom) + 34px);opacity:.42}
+.svTouch .svStick i{width:42px;height:42px}
+.svTouch .svStick.held{left:0;top:0;bottom:auto;opacity:.9}
+.svTouch .svSwipe{display:none}
+.svTouch .svSwipe.held{display:grid;border-color:#7dfff0;opacity:.75}
+.svTouch .svSwipe i{border-color:#7dfff0;background:#40ffff8c}
+
+/* The belt gives up its box, so both of its parts can take their own place. */
+.svTouch .svBelt{display:contents}
+.svTouch .svWeapons{position:absolute;left:50%;bottom:calc(var(--bottom) + 26px);transform:translateX(-50%);
+  pointer-events:none;font-size:10px;text-shadow:0 1px 5px #010811}
+#survivalStudio.svTouch .svWeapons button{pointer-events:none}
+#survivalStudio.svTouch .svBelt .svUlt{position:absolute;right:calc(var(--right) + 22px);bottom:calc(var(--bottom) + 34px);
+  width:88px;height:88px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;align-content:center;gap:1px;
+  font-size:11px;line-height:1.1;white-space:normal;touch-action:none;isolation:isolate;
+  background:radial-gradient(circle,#0b1525f0 62%,transparent 63%),
+    conic-gradient(var(--ink) var(--charge,0%),#0a1322d9 0)}
+.svTouch .svUlt i{display:none}
+#survivalStudio.svTouch .svUlt .svSvgIcon{width:36px;height:36px}
+.svTouch .svUlt b{max-width:66px}
+#survivalStudio.svTouch .svBelt .svUlt:disabled{opacity:.62;font-size:9px}
+#survivalStudio.svTouch .svBelt .svUlt.ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 38%,transparent),0 0 30px var(--ink);
+  animation:svReady 1.1s ease-in-out infinite alternate}
+@keyframes svReady{to{transform:scale(1.07)}}
+/* Without an Escape key this button is the only way out of a long ultimate. */
+.svTouch .svHud.filming .svTools>[data-do=pause]{visibility:visible;pointer-events:auto}
+.svTouch .svHud.filming .svBelt>*,.svTouch .svHud.filming .svStick{opacity:0;pointer-events:none}
+#survivalStudio.svTouch:not([data-screen=playing]) :is(.svStick,.svBelt>*,.svTouchHint){visibility:hidden}
+
+#survivalStudio.svTouch .svTools{top:calc(var(--top) + 8px);right:calc(var(--right) + 10px);gap:4px 6px;
+  grid-template-columns:min(24vw,104px) 46px 46px}
+#survivalStudio.svTouch .svTools button{min-height:44px}
+.svTouch .svTools eteru-language,body.survivalActive:has(#survivalStudio.svTouch[data-screen=draft]) #languageFallback{display:none}
+.svTouch .svTools>.svMoney{grid-column:2/4}
+.svTouch .svTools>span:first-child{grid-column:1}
+#survivalStudio.svTouch[data-screen=playing] .svFps{left:calc(var(--left) + 10px);top:calc(var(--top) + 10px)}
+.svTouch .svMap{top:calc(var(--top) + 82px);right:calc(var(--right) + 14px);bottom:auto}
+#survivalStudio.svTouch .svHud .svPrompt{min-height:44px;bottom:calc(var(--bottom) + 76px)}
+#survivalStudio.svTouch .svHud .svPrompt:disabled{min-height:0}
+.svTouch .svXp{height:calc(16px + var(--bottom)*.5);padding-inline:var(--left) var(--right)}
+
+.svTouch .svChoices small{flex-wrap:wrap;gap:.2em .63em}
+/* The first tap on a gift shows it. The chosen one offers itself. */
+.svTouch .svChoices [aria-pressed=true] .svTake{display:block;font-style:normal;font-weight:950;color:#322412;
+  background:linear-gradient(#ffeaba,#e4b468);border-radius:6px;padding:.62em .95em;white-space:nowrap}
+
+/* Upright: both thumbs sit under the hero, the skills under the thumbs. */
+@media(orientation:portrait){
+  #survivalStudio.svTouch .svHud .svPrompt{bottom:calc(var(--bottom) + 214px)}
+  #survivalStudio.svTouch .svTouchHint{width:min(88%,34em);bottom:calc(var(--bottom) + 214px)}
+  .svTouch .svStick{bottom:calc(var(--bottom) + 84px)}
+  #survivalStudio.svTouch .svBelt .svUlt{bottom:calc(var(--bottom) + 92px)}
+  .svTouch .svMap{top:calc(var(--top) + 148px)}
+  /* The run starts from the first screen, not from the end of a long page. */
+  #survivalStudio.svTouch .svHome{padding-bottom:calc(var(--bottom) + 92px)}
+  #survivalStudio.svTouch .svHome .svLaunch{position:fixed;z-index:3;inset:auto 0 0;gap:0;padding:26px 14px calc(var(--bottom) + 14px);
+    background:linear-gradient(transparent,#060e1bf5 34%)}
+  #survivalStudio.svTouch .svHome .svCostNote{display:none}
+}
+
+/* A phone on its side. Three columns, as on the desktop, in a third of the height. */
+@media(max-height:500px) and (min-aspect-ratio:7/5){
+  #survivalStudio .svTopNav{top:calc(var(--top) + 8px);left:calc(var(--left) + 10px);width:auto}
+  #survivalStudio .svTopNav .wsDock{width:max-content}
+  #survivalStudio .svHead{top:calc(var(--top) + 8px);right:calc(var(--right) + 10px);width:auto}
+  #survivalStudio[data-screen=home] .svScreen{overflow:hidden;
+    background:linear-gradient(90deg,#050c18f5,#06101ebf 24%,#07111d00 42% 58%,#040914ae 78%,#040914ea)}
+  #survivalStudio .svHome{flex-direction:row;align-items:stretch;justify-content:space-between;gap:0;height:100dvh;
+    padding:calc(var(--top) + 60px) calc(var(--right) + 12px) calc(var(--bottom) + 10px) calc(var(--left) + 12px)}
+  #survivalStudio :is(.svRoster,.svLoadout){width:36%;max-width:360px;overflow:hidden auto;scrollbar-width:none;font-size:11px}
+  #survivalStudio .svRoster{padding:0;gap:5px;background:none}
+  #survivalStudio .svRoster h2{text-align:left;font-size:21px}
+  #survivalStudio .svRoster :is(.svTeam header,strong),.svHero .svMoney .svSvgIcon{display:none}
+  #survivalStudio .svRoster p{line-height:1.35}
+  #survivalStudio .svRoster .svFacts{gap:0 8px}
+  #survivalStudio .svRoster :is(.svPrimaryWatch,.svFacts){flex:none}
+  #survivalStudio .svScreen .svHero{height:42px}
+  #survivalStudio .svScreen .svPrimaryWatch{min-height:0;padding:.5em .8em}
+  #survivalStudio .svLoadout{--pad:10px;gap:0}
+  #survivalStudio .svChapter{min-height:0;padding-block:8px;gap:2px;flex:none}
+  #survivalStudio .svChapter h2{font-size:20px}
+  #survivalStudio .svChapter p,#survivalStudio :is(.svBest,.svDropInfo,.svCostNote){display:none}
+  #survivalStudio .svEquipment{padding-block:6px;gap:5px}
+  #survivalStudio .svScreen .svEquip{min-height:44px;padding-block:3px;flex:none}
+  #survivalStudio .svEquip>span.svInset{width:2.5em;height:2.5em}
+  #survivalStudio .svLaunch{position:sticky;bottom:0;margin-top:auto;padding-block:6px 10px;
+    background:linear-gradient(transparent,#0a1424 26%)}
+  /* The height goes to the menu. Its header holds the language picker, or
+     another button that needs the corner more. */
+  #survivalStudio.svTouch:not([data-screen=home],[data-screen=welcome],[data-screen=watch],[data-screen=draft]) .svScreen{
+    padding-block:calc(var(--top) + 8px) calc(var(--bottom) + 8px)}
+  body.survivalActive:has(#survivalStudio.svTouch:is([data-screen=shop],[data-screen=bestiary],[data-screen=stats],[data-screen=results])) #languageFallback{display:none}
+  #survivalStudio .svPanel{width:min(620px,100%);gap:8px;padding:10px 18px}
+  #survivalStudio .svPanel:not(.svForge)>.svTag{display:none}
+  #survivalStudio .svPanel h2{font-size:25px}
+  #survivalStudio .svPanel .svMenu{gap:6px 10px}
+  #survivalStudio .svPanel .svMenu button{min-height:34px;padding-block:.42em}
+  #survivalStudio .svPanel.svForge{width:min(860px,100%);height:100%;max-height:none}
+  #survivalStudio .svForge nav{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  #survivalStudio .svForge nav button{padding:.4em .2em;min-height:36px}
+  #survivalStudio .svForge .svShopInfo{display:none}
+  #survivalStudio .svForge .svCatalog{grid-template:minmax(0,1fr)/1.07fr 1fr;gap:10px;min-height:0}
+  #survivalStudio .svStock{max-height:none}
+  #survivalStudio .svForge .svStock button{min-height:46px;max-height:none;flex:1 0 auto;padding-block:.3em}
+  #survivalStudio .svItem{display:flex;min-height:0;overflow:auto;gap:.4em;padding:.6em .9em;text-align:center}
+  #survivalStudio .svItem :is(.svFacts,p){min-height:0}
+  #survivalStudio .svItem>*{flex:none}
+  #survivalStudio .svItem .svMedallion{display:none}
+  #survivalStudio .svItem h2{font-size:20px}
+  #survivalStudio .svItem .svActions{min-height:42px;margin-top:auto}
+  #survivalStudio .svJournal,#survivalStudio .svSummary{height:100%;max-height:none}
+  #survivalStudio .svJournal>header{padding-block:.4em .1em}
+  #survivalStudio .svJournal>header img{width:2.6em;height:2.6em}
+  #survivalStudio:is([data-screen=pause],[data-screen=settings]) .svMenu{grid-template-columns:1fr 1fr;align-items:center}
+  #survivalStudio .svChoiceBox{height:100%;max-height:none}
+  /* Between the health of the hero and the skills. */
+  #survivalStudio.svTouch .svTouchHint{bottom:calc(var(--bottom) + 66px)}
+}

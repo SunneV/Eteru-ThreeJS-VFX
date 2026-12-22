@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Scegli",
   atHp:"Nuova guardia al {first}% e al {second}% degli HP · {layers}",
   wardFrom:"Alcuni dalla {wave}ª ondata",
   wardHp:"{percent}% HP come guardia",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Esci da schermo intero",
   protectedHits:"Santuario · Colpi protetti",
   guardCharges:"Cariche guardia",
-  touchControls:"Trascina a sinistra per muoverti · Tieni a destra per schivare",
+  touchControls:"Pollice sinistro: trascina per muoverti · Destro: scorri per schivare, tocca per saltare in quel punto",
   move:"Muovi",
   mouse:"Mouse",
   aim:"Mira",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"Cancella i progressi e ricomincia",
   controls:"Muoviti con WASD o le frecce. Tieni premuto il tasto sinistro del mouse o Shift per mirare uno scatto. Rilascia per scattare. Muovi il mouse per mirare l'attacco principale. Gli incantesimi aggiuntivi cercano automaticamente i bersagli. Sblocca incantesimi con l'oro nella Fucina. Ottieni un'ultima rara da un dono o dal sigillo di un'élite, poi premi Spazio per lanciarla.",
   mapHelp:"Premi M per la mappa. L'oro indica i tesori, il rosa le élite. Ogni altare funziona una volta per partita. Resta nel cerchio per {seconds} s per ricaricarti e curarti del 25% degli HP. Con la salute al massimo, blocchi invece il prossimo colpo.",
+  touchHelp:"Trascina a sinistra per muoverti. Scorri a destra per mirare uno scatto e rilascia per lanciarti. Un tocco ti porta in quel punto. Gli attacchi trovano i bersagli da soli. Tocca il pulsante rotondo quando brilla per lanciare l'ultima. Resta nel cerchio di un altare per {seconds} s per ricaricarla e curarti del 25% degli HP.",
+  play:"GIOCA",
+  prepare:"Eroi e miglioramenti",
+  installTitle:"Schermo intero su iPhone",
+  installShare:"Tocca Condividi. Se non lo vedi, apri prima •••.",
+  installAdd:"Scegli Aggiungi alla schermata Home.",
+  installOpen:"Avvia il gioco dalla nuova icona.",
   retreatCost:"Abbandonare in anticipo costa il {percent}% delle monete di questa partita (−{penalty}).",
   leavePractice:"Abbandona la pratica",
   leaveWith:"Vai via con {amount}",
