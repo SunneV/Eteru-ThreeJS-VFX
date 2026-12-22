@@ -2,6 +2,14 @@
 
 All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
+## [2026.12.16] - 2026-12-22 · Survival on your phone
+
+- Play Eteru Survival with two thumbs on a phone or tablet. Drag on the left to run, swipe anywhere on the right to aim a dash by direction and length, tap a spot to land there, and cast the ultimate with the round button at the bottom right.
+- Start on a phone with one large button that also opens full screen. An iPhone sees three short steps for adding the game to its Home Screen, where it opens without the browser bars.
+- Use lobby, menus and gifts made for small screens in both orientations. The first tap on a gift shows it and the second takes it.
+- Read every Survival menu without clipped or broken words in all 16 languages. Text that is too long for its place gets slightly smaller letters, and short menus no longer scroll.
+- Phones start on a lighter tier with fewer pixels and drop further under load. The HUD no longer restyles the page in every frame, which also helps desktops.
+
 ## [2026.12.15] - 2026-12-22 · Watercolor Grove
 
 - Grow painted plants in the new **Watercolor Grove**: a [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929) and a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930) with a ten-second breath of wind, falling leaves and light veils. The catalog now has 4,930 presets.
