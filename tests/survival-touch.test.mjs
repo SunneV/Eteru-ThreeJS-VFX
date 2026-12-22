@@ -18,7 +18,7 @@ function phone(t){
     getBoundingClientRect:()=>({left:0,top:0}),removeEventListener(){},
     addEventListener(type,handler){handlers.set(type,handler)}}
   const aimed={x:0,y:0}
-  const rig={pointer(x,y){aimed.x=x;aimed.y=y},zoomBy(){},aimAt(input){
+  const rig={zoom:1,pinch(ratio){rig.zoom*=ratio},pointer(x,y){aimed.x=x;aimed.y=y},zoomBy(){},aimAt(input){
     input.tx=run.x+(aimed.x-400)/10
     input.tz=run.z+(aimed.y-180)/10
   }}
@@ -28,7 +28,7 @@ function phone(t){
   const send=(type,pointerId,x,y,after=0)=>handlers.get(type)({pointerId,clientX:x,clientY:y,button:0,
     pointerType:'touch',timeStamp:performance.now()+after,preventDefault(){}})
   const step=(count=1)=>{for(let n=0;n<count;n++){controls.update(run);advanceMovement(run,1/60)}}
-  return {run,controls,send,step,pause(){playing=false},resume(){playing=true}}
+  return {run,rig,controls,send,step,pause(){playing=false},resume(){playing=true}}
 }
 
 test('a tap lands on the tapped ground instead of the walking direction',t=>{
@@ -172,6 +172,58 @@ test('a crowded label keeps the largest size that fits',()=>{
   share(k=>{tried.push(k);return false},10)
   assert.ok(Math.min(...tried)*10>=9-1e-6)
   assert.equal(share(k=>k===1,8),1)
+})
+
+test('two fingers of one hand zoom and leave the hero alone',t=>{
+  const {run,rig,send,step}=phone(t)
+  send('pointerdown',1,330,200)
+  send('pointerdown',2,470,150,90)
+  send('pointermove',1,300,210)
+  send('pointermove',2,540,125)
+  step(20)
+  assert.ok(rig.zoom<.62&&rig.zoom>.55,'spreading comes closer: '+rig.zoom)
+  assert.equal(run.input.stick,null)
+  assert.equal(run.dashPreview,null)
+  send('pointermove',2,340,200)
+  assert.ok(rig.zoom>2)
+  // The finger that stays longer has nothing left to do.
+  send('pointerup',2,340,200)
+  const {zoom}=rig
+  send('pointermove',1,200,300)
+  step(20)
+  send('pointerup',1,200,300)
+  assert.equal(rig.zoom,zoom)
+  assert.equal(run.dash,null)
+  assert.equal(run.input.stick,null)
+  send('pointerdown',3,100,300)
+  send('pointermove',3,150,300)
+  assert.ok(run.input.stick,'the stick is back for the next touch')
+})
+
+test('two thumbs that start together still run and dash',t=>{
+  const {run,rig,send,step}=phone(t)
+  send('pointerdown',1,100,300)
+  send('pointerdown',2,640,200,40)
+  send('pointermove',1,60,300)
+  send('pointermove',2,710,200)
+  step(2)
+  assert.equal(rig.zoom,1)
+  assert.ok(run.input.stick&&run.dashPreview)
+  send('pointerup',2,710,200,200)
+  assert.ok(run.dash)
+  // Nor does a late second finger near the middle.
+  send('pointerdown',2,420,150,900)
+  send('pointermove',2,480,150,950)
+  step(2)
+  assert.equal(rig.zoom,1)
+  assert.ok(run.input.stick)
+})
+
+test('only a phone that can hold a turned screen offers the other way',()=>{
+  const phone={on:true,install:false,turns:true}
+  assert.match(welcome(phone,false),/data-do="turn"[^>]*>Play upright/)
+  assert.match(welcome(phone,true),/data-do="turn"[^>]*>Play sideways/)
+  assert.ok(!welcome({...phone,turns:false},false).includes('data-do="turn"'))
 })
 
 test('the first screen explains the iPhone only to an iPhone',()=>{

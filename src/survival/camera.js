@@ -47,7 +47,7 @@ export function createSurvivalCamera(){
   const skyCamera=createSkyCamera()
   let width=1,height=1,clock=0,force=0,zoom=normalDistance,distance=zoom
   let peak=0,nextX=0,nextZ=0,age=1,busy=0
-  let x=0,z=0,offsetX=0,offsetY=0,duel=0,widen=0
+  let x=0,z=0,offsetX=0,offsetY=0,duel=0,widen=0,wide=0
   function aimAt(input){
     raycaster.setFromCamera(uv,camera)
     if(!raycaster.ray.intersectPlane(ground,point))return
@@ -87,6 +87,9 @@ export function createSurvivalCamera(){
   function resize(w,h){
     width=w;height=h
     camera.aspect=w/h
+    // An upright phone is narrow. Flying back would end in the fog, so the
+    // lens opens until the sides show what comes.
+    wide=w<h?clamp(.68*h/w-1,0,.5):0
     offsetX=offsetY=NaN
   }
   function frameAt(u,v){
@@ -153,6 +156,7 @@ export function createSurvivalCamera(){
         radius+=post.portraitPull
       }
       if(run.entry){
+        lens=wide*run.entry.lift
         const reveal=smooth(run.entry.age/.67)
         u=mix(u,.5,reveal)
         v=mix(v,.485,reveal)
@@ -199,7 +203,7 @@ export function createSurvivalCamera(){
       if(held){
         const span=run.profiles.dash.distance
         const reach=span+Math.min(1.6,d.aftershock?.range||d.radius)
-        const fit=reach*Math.max(1.93,2.24/camera.aspect)/scale
+        const fit=reach*Math.max(1.93,2.24/camera.aspect)/scale/(1+wide)
         framing=mix(framing,Math.max(framing,Math.min(50,fit)),held)
         const pan=held*.45
         if(run.input.hasPointer&&!run.input.swipe){
@@ -226,7 +230,7 @@ export function createSurvivalCamera(){
       widen+=(extra-widen)*(extra>widen?1-Math.exp(-dt*8.2):ease)
       v=mix(.485,.54,duel)
       radius=distance*scale
-      lens=widen
+      lens=Math.max(wide,widen)
     }
     const c=run.cast
     let flash=0
@@ -291,5 +295,5 @@ export function createSurvivalCamera(){
     post.whiteout=flash*.23
     post.rush=run.dash?.28:0
   }
-  return {camera,post,resize,update,kick,pointer,aimAt,project,setZoom,reset,zoomBy(delta){setZoom(zoom+delta)}}
+  return {camera,post,resize,update,kick,pointer,aimAt,project,setZoom,reset,zoomBy(delta){setZoom(zoom+delta)},pinch(ratio){setZoom(zoom*ratio)}}
 }

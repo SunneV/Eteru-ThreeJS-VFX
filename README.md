@@ -58,7 +58,7 @@
 
 **v2026.12.17 · Survival on your phone, now smoother**
 
-Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate.
+Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate. Pinch to zoom, and turn the game upright or sideways with one button.
 
 **v2026.12.15 · Watercolor Grove**
 

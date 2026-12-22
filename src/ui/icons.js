@@ -36,6 +36,7 @@ const paths={
   plus:'M4 12h16M12 4v16',minus:'M4 12h16',
   full:'M3 9V4h5M16 4h5v5M3 15v5h5m8 0h5v-5',
   exit:'M8 3v5H3m13-5v5h5M3 16h5v5m8 0v-5h5',
+  turn:'M3 3h7v13H3zM13 14h8v7H8M14 4a6 6 0 0 1 6 6m-2.6-2.4L20 10.2l2.6-2.6',
   restart:'M3 10a9 9 0 1 1 2.5 8M3 4v6h6',
   close:'m6 6 12 12M6 18 18 6',
   search:'M16 16l5 5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0',

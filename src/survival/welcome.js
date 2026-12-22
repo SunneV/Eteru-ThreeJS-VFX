@@ -10,8 +10,12 @@ const steps=()=>`<ol>
     <li><img width="22" height="22" src="./assets/dummy.svg" alt=""><span>${t('survivalMenu.installOpen')}</span></li></ol>`
 export const installHelp=()=>`<details class="svInstall"><summary>${t('survivalMenu.installTitle')}</summary>${steps()}</details>`
 
-export const welcome=touch=>`<div class="svWelcome">
+// The button names the way the screen will turn.
+export const turnButton=upright=>button('turn',t(upright?'survivalMenu.sideways':'survivalMenu.upright'))
+
+export const welcome=(touch,upright)=>`<div class="svWelcome">
   <header><small class="svTag">Eteru</small><h1>${t('survival.title')}</h1></header>
   ${touch.install?'<section class="svInstall"><b>'+t('survivalMenu.installTitle')+'</b>'+steps()+'</section>':''}
   <div class="svStart">${button('start',t('survivalMenu.play'),'svPrimary')}
+    ${touch.turns?turnButton(upright):''}
     ${button('heroes',t('survivalMenu.prepare'))}</div></div>`

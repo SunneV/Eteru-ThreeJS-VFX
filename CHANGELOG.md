@@ -4,6 +4,9 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [2026.12.17] - 2026-12-22 · Smoother on phones
 
+- Turn the game upright or sideways with a button on the first screen, next to full screen or in the settings. The game remembers your choice and pauses while the phone turns.
+- See more to both sides when you hold the phone upright.
+- Pinch with two fingers to zoom in and out. Running and dashing with two thumbs works as before.
 - Play Eteru Survival on a phone with much less drawing work per frame on Low. Grass, trees and foes look the same.
 - Fights no longer stall when Auto raises the detail for the first time. Every shader is ready before the first wave.
 - Auto reacts within half a second, takes two steps down at once under heavy load and waits longer before it tries a tier that failed.

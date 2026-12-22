@@ -63,6 +63,7 @@ export function createHud(root,project,markers){
     <div class="svTools">
       <span>${icon('kills')}<b></b></span><span class="svMoney">${icon('coins')}<b></b></span>
       <button data-do="stats" title="${t('survivalHud.build')} · Tab">${t('survivalHud.build')}</button>
+      <button data-do="turn" class="svTurn">${toolIcon('turn')}</button>
       <button data-do="fullscreen" class="svFullscreen" aria-label="${t('survivalHud.fullscreen')}"></button>
       <button data-do="pause" aria-label="${t('survival.pause')}" title="${t('survival.pause')} · Esc">${icon('pause')}</button>
       ${languageSlot}
@@ -386,5 +387,10 @@ export function createHud(root,project,markers){
     button.setAttribute('aria-label',button.title)
     button.innerHTML=toolIcon(enabled?'exit':'full')
   }
-  return {update,overlay,fullscreen,resize}
+  function turned(upright){
+    const button=get('Turn')
+    button.title=t(upright?'survivalMenu.sideways':'survivalMenu.upright')
+    button.setAttribute('aria-label',button.title)
+  }
+  return {update,overlay,fullscreen,turned,resize}
 }

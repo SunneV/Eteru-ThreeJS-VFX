@@ -49,10 +49,11 @@ A phone or tablet starts with one large button that opens full screen and begins
 | Drag on the left | Move. The stick appears under the thumb and follows it. |
 | Swipe anywhere else | Aim a dash. The direction and length of the swipe set the landing. Let go to dash, or return to the start to cancel. |
 | Tap | Dash straight to that spot, as far as the dash reaches. A resting finger shows the landing first. |
+| Pinch with two fingers | Zoom in or out. Two thumbs in their own corners never zoom. |
 | Round button, bottom right | Cast a charged ultimate. |
 | Tap a gift | Show it. Tap it again to take it. |
 
-Every finger works on its own, so the hero keeps running while the other thumb aims, casts or pauses. Safari on iPhone offers full screen only to installed pages: use Share → Add to Home Screen. The first screen shows those steps on an iPhone only. See [welcome.js](../src/survival/welcome.js), [controls.js](../src/survival/controls.js) and [touch.js](../src/survival/touch.js).
+Every finger works on its own, so the hero keeps running while the other thumb aims, casts or pauses. **Play upright** and **Play sideways** turn the screen where the browser can hold it, which needs full screen. The same button sits next to Pause and in the settings. Other devices follow the way you hold them. Safari on iPhone offers full screen only to installed pages: use Share → Add to Home Screen. The first screen shows those steps on an iPhone only. See [welcome.js](../src/survival/welcome.js), [controls.js](../src/survival/controls.js) and [touch.js](../src/survival/touch.js).
 
 **Dash** stops at enemies and walls. **Blink** crosses enemies. **Rift Gate** also crosses walls when the exit is clear. Elemental upgrades leave fire, frost or earth trails. Repeated frost contacts can freeze ordinary enemies. Elites and bosses retain at least half speed. Long Step adds 1.05 m at each of three ranks. Undertow pulls at departure and Aftershock launches at the destination. Each has three independent damage, radius and force ranks. Learning both with Rift Gate unlocks two ranks of Twin Collapse. The camera widens for a held jump and settles on the landing. The preview and release use the same path test.
 

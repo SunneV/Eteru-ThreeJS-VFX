@@ -50,6 +50,13 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   events.on(document,'fullscreenchange',refreshFullscreen)
   refreshFullscreen()
   const touch=createTouch(root,press),cadence=createCadence()
+  const tall=globalThis.matchMedia?.('(orientation:portrait)')
+  function turned(){
+    hud.turned(touch.upright)
+    if(page==='settings')settings()
+  }
+  if(tall)events.on(tall,'change',turned)
+  hud.turned(touch.upright)
   let languageOpen=false,view,shown=0,picked=-1
   let section='heroes',demoItem=null
   let save=loadSurvivalSave(),selected=save.selectedHero
@@ -150,7 +157,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   function welcome(){
     greeted=true
     model=engine.showPortrait(selected,save)
-    show('welcome',()=>screens.welcome(touch))
+    show('welcome',()=>screens.welcome(touch,save.upright))
   }
   function start(practice=false,seed,entry=['welcome','home','shop'].includes(page)){
     notice.hidden=true
@@ -297,10 +304,18 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       engine.skipEntry()
       show('playing')
     },
-    home,heroes(){touch.enter();home()},fullscreen,start(){touch.enter();start()},trial(){touch.enter();start(true)},shop:openShop,pause,stats,settings,buy,hero(id){
+    home,heroes(){touch.enter(save.upright);home()},fullscreen,start(){touch.enter(save.upright);start()},trial(){touch.enter(save.upright);start(true)},shop:openShop,pause,stats,settings,buy,hero(id){
       selected=id
       if(save.owned.includes(id))write({selectedHero:id})
       home()
+    },
+    // The fight waits while the phone turns over in the hands.
+    turn(){
+      const first=page==='welcome',upright=!(first?save.upright:touch.upright)
+      if(page==='playing')pause()
+      write({upright})
+      touch.turn(upright)
+      if(first)start()
     },
     new(){
       if(run||page!=='settings')return
@@ -428,6 +443,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     hud=createHud(bar,engine.project,engine.markers)
     resize.observe(get('Map'))
     refreshFullscreen()
+    hud.turned(touch.upright)
     if(page==='passage')chapter(run.entry.stage)
     if(run&&(!bar.hidden||page==='passage'))hud.update(run)
     if(!bar.hidden)hud.overlay(run)
