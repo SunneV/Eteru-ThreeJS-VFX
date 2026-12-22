@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Wählen",
   atHp:"Neue Abwehr bei {first}% und {second}% LP · {layers}",
   wardFrom:"Teilweise ab Welle {wave}",
   wardHp:"{percent}% LP als Abwehr",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Vollbild beenden",
   protectedHits:"Schutzheiligtum · Geblockte Treffer",
   guardCharges:"Abwehrladungen",
-  touchControls:"Zum Bewegen links ziehen · Rechts halten zum Ausweichen",
+  touchControls:"Linker Daumen: ziehen zum Bewegen · Rechter: wischen zum Spurten, tippen für einen Sprung dorthin",
   move:"Bewegen",
   mouse:"Maus",
   aim:"Zielen",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"Fortschritt löschen und neu starten",
   controls:"Bewege dich mit WASD oder den Pfeiltasten. Halte die linke Maustaste oder die Umschalttaste gedrückt, um den Spurt auszurichten. Lass los, um loszuspurten. Ziele mit der Maus für deinen Hauptangriff. Weitere Zauber suchen sich automatisch ein Ziel. Schalte Zauber in der Schmiede mit Gold frei. Du erhältst eine seltene ultimative Fähigkeit als Geschenk oder durch ein Elitesiegel. Drücke die Leertaste, um sie einzusetzen.",
   mapHelp:"Drücke M für die Karte. Gold markiert Schätze, Pink Eliten. Jeder Schrein wirkt einmal pro Durchlauf. Bleib {seconds} s im Ring, um ihn aufzuladen und 25 % LP zu heilen. Bei vollen LP blockt er stattdessen den nächsten Treffer.",
+  touchHelp:"Ziehe links, um dich zu bewegen. Wische rechts, um einen Spurt auszurichten, und lass los, um loszuspurten. Ein Tippen bringt dich an diese Stelle. Angriffe suchen ihre Ziele selbst. Tippe auf den runden Knopf, sobald er leuchtet, um deine ultimative Fähigkeit einzusetzen. Bleib {seconds} s im Ring eines Schreins, um sie aufzuladen und 25 % LP zu heilen.",
+  play:"START",
+  prepare:"Helden und Verbesserungen",
+  installTitle:"Vollbild auf dem iPhone",
+  installShare:"Tippe auf Teilen. Falls es fehlt, öffne zuerst •••.",
+  installAdd:"Wähle Zum Home-Bildschirm.",
+  installOpen:"Starte das Spiel über das neue Symbol.",
   retreatCost:"Bei vorzeitigem Verlassen verlierst du {percent}% der Münzen dieses Durchlaufs (−{penalty}).",
   leavePractice:"Übung verlassen",
   leaveWith:"Mit {amount} verlassen",

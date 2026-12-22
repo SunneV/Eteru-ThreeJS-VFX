@@ -169,6 +169,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Wybierz",
   atHp:"Nowa osłona przy {first}% i {second}% HP · {layers}",
   wardFrom:"U części wrogów od fali {wave}",
   wardHp:"{percent}% HP jako osłona",
@@ -273,7 +274,7 @@ export const survivalHud={
   exitFullscreen:"Wyjdź z pełnego ekranu",
   protectedHits:"Sanktuarium · Pozostałe bloki",
   guardCharges:"Ładunki osłony",
-  touchControls:"Przeciągaj po lewej, by się poruszać · Przytrzymaj po prawej, by wykonać unik",
+  touchControls:"Lewy kciuk: przeciągaj, by iść · Prawy: przeciągnij, by wykonać unik, stuknij, by skoczyć w to miejsce",
   move:"Ruch",
   mouse:"Mysz",
   aim:"Celuj",
@@ -489,6 +490,13 @@ export const survivalMenu={
   resetConfirm:"Usuń postępy i zacznij od nowa",
   controls:"Poruszaj się klawiszami WASD lub strzałkami. Przytrzymaj lewy przycisk myszy lub Shift, by wycelować unik. Puść, by go wykonać. Atak podstawowy kieruj myszą. Dodatkowe zaklęcia same szukają celów. Odblokowuj zaklęcia w Kuźni za złoto. Zdobądź rzadką superzdolność z daru lub pieczęci elity i naciśnij spację, by jej użyć.",
   mapHelp:"Naciśnij M, by otworzyć mapę. Złoty kolor oznacza skarby, różowy wskazuje elity. Każda kapliczka działa raz na podejście. Pozostań w jej kręgu przez {seconds} s, by odzyskać 25% HP i doładować superzdolność. Przy pełnym zdrowiu zamiast leczenia zablokujesz następne trafienie.",
+  touchHelp:"Przeciągaj po lewej stronie, by się poruszać. Przeciągnij po prawej, by wycelować unik, i puść, by go wykonać. Stuknięcie przenosi w wybrane miejsce. Ataki same szukają celów. Stuknij okrągły przycisk, gdy świeci, by użyć superzdolności. Pozostań w kręgu kapliczki przez {seconds} s, by ją doładować i odzyskać 25% HP.",
+  play:"START",
+  prepare:"Bohaterowie i ulepszenia",
+  installTitle:"Pełny ekran na iPhonie",
+  installShare:"Stuknij Udostępnij. Jeśli go nie widać, otwórz najpierw •••.",
+  installAdd:"Wybierz Do ekranu początkowego.",
+  installOpen:"Uruchom grę z nowej ikony.",
   retreatCost:"Za wcześniejsze wyjście stracisz {percent}% monet z tego podejścia (−{penalty}).",
   leavePractice:"Zakończ trening",
   leaveWith:"Wyjdź z {amount}",

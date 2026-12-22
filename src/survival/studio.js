@@ -11,9 +11,14 @@ import {createHud} from './hud.js'
 import {buyChest,reroll} from './progression.js'
 import {loadSurvivalSave,purchase,resetSurvivalSave,saveSurvivalSave,settleRun,toggleRelic} from './storage.js'
 import {SPELLS} from './spellbook.js'
+import {createTouch} from './touch.js'
+import {fit} from './fit.js'
 import * as screens from './screens.js'
 
 const quality=['auto','high','medium','low'],fpsModes=['off','on','advanced']
+// A finger that was still fighting must not answer the next screen.
+const SETTLE=350
+let greeted=false
 const after=(list,value)=>list[(list.indexOf(value)+1)%list.length]
 
 export function startSurvival({stageEl,onClose,fullscreen}){
@@ -43,7 +48,8 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
   events.on(document,'fullscreenchange',refreshFullscreen)
   refreshFullscreen()
-  let languageOpen=false,view
+  const touch=createTouch(root,press)
+  let languageOpen=false,view,shown=0,picked=-1
   let section='heroes',demoItem=null
   let save=loadSurvivalSave(),selected=save.selectedHero
   let run,model,page='home',last,timeout,index=0,budget=0,banked=true,disposed=false
@@ -91,6 +97,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       get('Window').append(canvas)
       engine.resize()
     }
+    fit(screen)
   }
   function show(next,render){
     bar.classList.toggle('svArrivalHud',page==='passage'&&next==='playing')
@@ -101,7 +108,12 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       root.classList.remove('departing')
     }
     if((page==='draft'||page==='bestiary')&&page!==next)thaw()
-    if(page==='playing'&&next!=='playing')notice.hidden=true
+    if(page==='playing'&&next!=='playing'){
+      notice.hidden=true
+      // Counted from the first frame that shows the screen, late or not.
+      shown=Infinity
+      requestAnimationFrame(now=>{shown=now})
+    }
     const scroll=page===next?screen.scrollTop:0
     page=next
     audio.setScene?.(({home:'portrait',shop:'portrait',playing:'play',watch:'preview',results:'results'})[next]||'paused')
@@ -134,7 +146,12 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     model=engine.showPortrait(selected,save)
     show('home',()=>screens.lobby(save,model))
   }
-  function start(practice=false,seed,entry=page==='home'||page==='shop'){
+  function welcome(){
+    greeted=true
+    model=engine.showPortrait(selected,save)
+    show('welcome',()=>screens.welcome(touch))
+  }
+  function start(practice=false,seed,entry=['welcome','home','shop'].includes(page)){
     notice.hidden=true
     if(!practice&&!save.owned.includes(selected))return
     bank()
@@ -196,7 +213,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   function pause(){
     if(!run||run.ended||run.modal)return
     engine.setPaused(true)
-    show('pause',()=>screens.pause(run,save))
+    show('pause',()=>screens.pause(run,save,touch))
   }
   let inspected
   function stats(next='skills',id){
@@ -215,7 +232,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     if(ranks.scrollWidth>ranks.clientWidth)active.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   function settings(){
-    show('settings',()=>screens.settings(save,!!run,engine.markers))
+    show('settings',()=>screens.settings(save,!!run,engine.markers,touch))
   }
   function preview(i){
     const c=run?.modal?.choices?.[i]
@@ -232,6 +249,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     screen.querySelector('[data-do="banish"]').disabled=!run.banishes||!c.key||c.scope==='global'
     get('GiftSymbol').innerHTML=screens.giftSymbol(c)
     get('Preview').innerHTML=screens.previewDescription(run,c,comparison)
+    fit(get('PreviewPane'))
   }
   function draft(){
     if(run.modal.modalType==='elite_chest'){show('trophy',()=>screens.trophy(run));return}
@@ -278,7 +296,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       engine.skipEntry()
       show('playing')
     },
-    home,fullscreen,start:()=>start(),trial:()=>start(true),shop:openShop,pause,stats,settings,buy,hero(id){
+    home,heroes(){touch.enter();home()},fullscreen,start(){touch.enter();start()},trial(){touch.enter();start(true)},shop:openShop,pause,stats,settings,buy,hero(id){
       selected=id
       if(save.owned.includes(id))write({selectedHero:id})
       home()
@@ -301,8 +319,8 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     },
     bestiary(){book.open(page,save,run,model)},
     closeBook:book.close,species:book.select,demonstrate:book.demonstrate,
-    report(id){if(page==='results')screens.selectReport(screen,id)},
-    metric(id){if(page==='results')screens.selectMetric(screen,run,id)},
+    report(id){if(page==='results'){screens.selectReport(screen,id);fit(screen)}},
+    metric(id){if(page==='results'){screens.selectMetric(screen,run,id);fit(screen)}},
     journal:stats,
     skill(id){stats('skills',id)},
     section(id){openShop(id)},
@@ -331,24 +349,29 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     resume(){show('playing')},
     retire:home,ultimate:engine.triggerUltima,
     chest(){if(page==='playing')buyChest(run)},
-    choose(i){choose(Number(i))},
+    choose(i){
+      // Fingers cannot hover. The first tap shows a gift, the next takes it.
+      if(touch.on&&picked!==Number(i))preview(Number(i))
+      else choose(Number(i))
+    },
     details(next){
       const gift=run?.modal?.choices?.[index]
       if(page==='draft'&&gift){
         get('Preview').innerHTML=screens.previewDescription(run,gift,Number(next))
+        fit(get('PreviewPane'))
       }
     },
     collect(){run.modal=null;run.invuln=Math.max(run.invuln,.45);show('playing')},
     reroll(){if(reroll(run))draft()},
     banish(){if(reroll(run,index))draft()}
   }
-  events.on(root,'click',e=>{
-    const button=e.target.closest('button[data-do]')
-    if(!button||button.disabled)return
+  function press(button){
+    if(!button||button.disabled||touch.on&&page!=='playing'&&!(performance.now()-shown>=SETTLE))return
     const [action,value]=button.dataset.do.split('/')
     audio.cue('click')
     actions[action]?.(value)
-  })
+  }
+  events.on(root,'click',e=>press(e.target.closest('button[data-do]')))
   events.on(root,'input',e=>{
     if(!e.target.matches('[data-volume],[data-music]'))return
     const value=Number(e.target.value)/100
@@ -359,12 +382,14 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       write({volume:value})
       audio.setVolume(value)
     }
+    e.target.style.setProperty('--pct',e.target.value+'%')
     e.target.closest('label').querySelector('output').value=e.target.value+'%'
   })
   events.on(root,'change',e=>{
     if(e.target.matches('[data-volume]'))audio.cue('click')
   })
   function over(e){
+    if(e.pointerType==='touch')return
     if(page==='draft'){
       const c=e.target.closest('[data-preview]')
       if(c)preview(Number(c.dataset.preview))
@@ -372,14 +397,19 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   }
   events.on(root,'pointerover',over)
   events.on(root,'focusin',over)
-  events.on(root,'pointerdown',audio.unlock,true)
+  events.on(root,'pointerdown',()=>{picked=index;audio.unlock()},true)
+  // Touch screens grant sound when the finger lifts.
+  events.on(root,'touchend',audio.unlock,true)
   events.on(window,'pagehide',e=>{if(!e.persisted)bank()})
   events.on(window,'blur',()=>{if(page==='playing')pause()})
   events.on(document,'visibilitychange',()=>{
     audio.background(document.hidden)
     if(document.hidden&&page==='playing')pause()
   })
-  const resize=new ResizeObserver(()=>{engine.resize();hud.resize()})
+  const refit=()=>{if(!screen.hidden)fit(screen)}
+  // Letters of another alphabet arrive after the text that needs them.
+  events.on(document.fonts,'loadingdone',refit)
+  const resize=new ResizeObserver(()=>{engine.resize();hud.resize();refit()})
   resize.observe(root)
   resize.observe(canvas)
   resize.observe(get('Map'))
@@ -426,7 +456,8 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     else{
       hud.overlay(run)
       budget+=dt
-      if(budget>=.05){hud.update(run);budget=0}
+      // Every update restyles the belt. Phones spend that time on the arena.
+      if(budget>=(touch.on?.1:.05)){hud.update(run);budget=0}
     }
   }
   function key(e){
@@ -465,7 +496,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       }
       if(e.code==='Enter'&&!screen.contains(e.target))choose(index)
     }else if(!e.repeat&&e.code==='Enter'&&!root.contains(e.target)){
-      if(page==='home'||page==='results')start(!save.owned.includes(selected))
+      if(page==='welcome'||page==='home'||page==='results')start(!save.owned.includes(selected))
       else if(page==='trophy')actions.collect()
     }
   }
@@ -476,6 +507,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     clearTimeout(timeout)
     stopLanguage()
     events.dispose()
+    touch.dispose()
     resize.disconnect()
     engine.dispose()
     audio.dispose()
@@ -491,6 +523,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   const debug={
     getScreen:()=>page,showScreen(id,seed){
       if(id==='playing'||id==='passage')start(false,seed,id==='passage')
+      else if(id==='welcome')welcome()
       else home()
     },
     getSave:loadSurvivalSave,getHud:engine.getHudState,getEngine:()=>engine,
@@ -499,6 +532,6 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   globalThis.__eteruSurvival=debug
   labels()
   engine.configure(save)
-  home()
+  touch.on&&!greeted?welcome():home()
   return {frame,key,close,dispose}
 }

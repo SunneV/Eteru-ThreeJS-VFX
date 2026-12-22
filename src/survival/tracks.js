@@ -7,7 +7,8 @@ export const TRACK_SPAN=32
 export const TRACK_SIZE=256
 const SCALE=TRACK_SIZE/TRACK_SPAN
 const MASK=TRACK_SIZE-1,CAPACITY=TRACK_SIZE**2
-const TICK=1/30,HALF=TRACK_SPAN*.5
+// Seconds between two prints on Low, Medium and High.
+const TICKS=[1/20,1/30,1/30],HALF=TRACK_SPAN*.5
 export const RECOVERY=3.45
 
 export function createTracks(){
@@ -93,10 +94,10 @@ export function createTracks(){
     }
   }
 
-  function update(run){
+  function update(run,lod=2){
     const elapsed=run.airTime||0
     const dt=elapsed-last
-    if(dt>=0&&dt<TICK-1e-6)return
+    if(dt>=0&&dt<TICKS[lod]-1e-6)return
     if(dt<0)clear()
     last=elapsed
     x=run.x;z=run.z

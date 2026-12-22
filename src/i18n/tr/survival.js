@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Seç",
   atHp:"{first}% ve {second}% HP'de yeni kalkan · {layers}",
   wardFrom:"{wave}. dalgadan itibaren bazıları",
   wardHp:"Kalkan olarak %{percent} HP",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Tam ekrandan çık",
   protectedHits:"Sığınak · Korunan darbeler",
   guardCharges:"Koruma yükleri",
-  touchControls:"Hareket etmek için sola sürükle · Kaçınmak için sağda basılı tut",
+  touchControls:"Sol başparmak: sürükleyip hareket et · Sağ: kaydırıp atıl, dokunup o noktaya sıçra",
   move:"Hareket",
   mouse:"Fare",
   aim:"Nişan al",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"İlerlemeyi sil ve yeniden başla",
   controls:"WASD veya ok tuşlarıyla hareket et. Atılmayı nişan almak için sol fare tuşunu ya da Shift tuşunu basılı tut. Hareket etmek için bırak. Temel saldırını nişan almak için fareyi hareket ettir. Ek büyüler otomatik olarak hedef arar. Demirci'de altınla büyü aç. Bir hediyeden Nadir nihai yetenek veya bir elitin mührünü kazan, ardından kullanmak için Space tuşuna bas.",
   mapHelp:"Haritayı açmak için M tuşuna bas. Altın hazineyi, pembe işaretler elitleri gösterir. Her tapınak tur başına bir kez çalışır. Yeniden dolup %25 HP iyileşmek için {seconds} sn çemberinde kal. Canın doluyken bunun yerine bir sonraki darbeyi engeller.",
+  touchHelp:"Hareket etmek için solda sürükle. Atılmayı nişan almak için sağda kaydır, atılmak için bırak. Dokunuş seni o noktaya götürür. Saldırılar hedeflerini kendileri bulur. Yuvarlak düğme parladığında ultini kullanmak için dokun. Yeniden dolup %25 HP iyileşmek için bir tapınağın çemberinde {seconds} sn kal.",
+  play:"BAŞLA",
+  prepare:"Kahramanlar ve geliştirmeler",
+  installTitle:"iPhone’da tam ekran",
+  installShare:"Paylaş’a dokun. Göremiyorsan önce ••• menüsünü aç.",
+  installAdd:"Ana Ekrana Ekle’yi seç.",
+  installOpen:"Oyunu yeni simgesinden başlat.",
   retreatCost:"Erken ayrılmak, bu turda kazandığın altının %{percent} kadarına mal olur (−{penalty}).",
   leavePractice:"Antrenmandan ayrıl",
   leaveWith:"{amount} ile ayrıl",

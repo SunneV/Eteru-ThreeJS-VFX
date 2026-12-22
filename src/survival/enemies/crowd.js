@@ -88,7 +88,8 @@ export function createEnemyActorPool(scene,view=createView()){
       const {x,z}=view.focus
       const dx=x-e.x,dz=z-e.z
       const score=e.isBoss?-1:e.commanded?0:(dx*dx+dz*dz)*(e.isElite?.43:1)*(previous.includes(e)?.8:1)
-      if(score>reach[lod]**2)continue
+      // A full rig is a quarter of the draws on Low. Only commanders keep it.
+      if(score>(lod?reach[lod]**2:0))continue
       let i=n
       while(i>0&&score<scores[i-1])i--
       if(i>=detail[lod])continue

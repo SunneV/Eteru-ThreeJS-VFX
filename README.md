@@ -56,6 +56,16 @@
 
 ## What's new
 
+**v2026.12.16 · Survival on your phone**
+
+Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate.
+
+**v2026.12.15 · Watercolor Grove**
+
+Grow a painted [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4928&src=github), a [spreading tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4929&src=github) or a [bush](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4930&src=github). Whole boughs bend in the wind, leaves fall and every new seed grows another plant. Push the leaves with the pointer.
+
+The same trees and bushes now stand in [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1). They bend under blasts, meteors break them, and a crown that hides you or a foe folds away. Settings add an FPS counter.
+
 **v2026.12.14 · 16 languages**
 
 Use the studio and Eteru Survival in English, Polish, German, Japanese, Korean, Chinese, Spanish, European Portuguese, French, Turkish, Thai, Ukrainian, Italian, Czech, Hungarian or Russian. Pick a flag at the bottom of the start screen or switch inside any workspace. Your project and run stay as they are.
@@ -66,7 +76,7 @@ The Crimson Wing Count now has 10,000 HP, outlined area attacks and a new arriva
 
 A spell test grew into a single-player game inside the studio. Step through the gate as the Knight, survive six waves in Graveyard and find a rare ultimate. Recruit 15 heroes and unlock spells separately in the Forge. The game is still experimental and a strong build can quickly become overpowered.
 
-Aim with the mouse. Hold the left mouse button or Shift to preview a dash. Extra spells find targets automatically. [Read the controls and see how gifts work.](docs/SURVIVAL.md)
+Aim with the mouse. Hold the left mouse button or Shift to preview a dash. Extra spells find targets automatically. On a phone the left thumb runs, the right thumb swipes or taps to dash. [Read the controls and see how gifts work.](docs/SURVIVAL.md)
 
 <p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><img src="docs/media/survival-graveyard.webp" width="31%" alt="The Knight arrives through a rift in Graveyard"></a>

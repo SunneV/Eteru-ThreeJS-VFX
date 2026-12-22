@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"選ぶ",
   atHp:"HPが{first}%と{second}%で新たな守護 · {layers}",
   wardFrom:"ウェーブ{wave}から一部出現",
   wardHp:"HPの{percent}%分の守護",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"全画面表示を終了",
   protectedHits:"聖域 · 防いだ攻撃",
   guardCharges:"守護チャージ",
-  touchControls:"左にドラッグして移動 · 右を長押しして回避",
+  touchControls:"左親指：ドラッグで移動 · 右親指：スワイプで回避、タップでその場所へ跳ぶ",
   move:"移動",
   mouse:"マウス",
   aim:"狙う",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"消去して最初から",
   controls:"WASDまたは矢印キーで移動。マウス左ボタンまたはShiftを長押しして回避の狙いを定め、離すと移動。マウスで通常攻撃を狙う。追加魔法は自動で敵を追尾。鍛冶場でゴールドを使って魔法を解放。ギフトまたはエリートの印からレア必殺技を獲得し、Spaceで発動。",
   mapHelp:"Mでマップを表示。金色は宝、ピンクはエリート。各祠は1プレイにつき1回使用可能。輪の中に{seconds}秒とどまると再充填し、HPを25%回復。HP満タンなら次の一撃を防ぐ。",
+  touchHelp:"左側をドラッグして移動。右側をスワイプして回避の狙いを定め、離すと発動。タップするとその場所へ移動。攻撃は自動で敵を狙う。丸いボタンが光ったらタップして必殺技を発動。祠の輪の中に{seconds}秒とどまると再充填し、HPを25%回復。",
+  play:"スタート",
+  prepare:"ヒーローと強化",
+  installTitle:"iPhoneで全画面にする",
+  installShare:"共有をタップ。見つからないときは先に•••を開く。",
+  installAdd:"「ホーム画面に追加」を選択。",
+  installOpen:"新しいアイコンからゲームを起動。",
   retreatCost:"途中で離脱すると今回のコインの{percent}%（−{penalty}）を失います。",
   leavePractice:"練習を終了",
   leaveWith:"{amount}を持って終了",

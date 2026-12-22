@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Escolher",
   atHp:"Nova proteção aos {first}% e {second}% de PV · {layers}",
   wardFrom:"Alguns a partir da vaga {wave}",
   wardHp:"Proteção equivalente a {percent}% dos PV",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Sair do ecrã inteiro",
   protectedHits:"Santuário · Golpes protegidos",
   guardCharges:"Cargas de proteção",
-  touchControls:"Arraste na zona esquerda para se mover · Mantenha premido à direita e largue para se esquivar",
+  touchControls:"Polegar esquerdo: arraste para se mover · Direito: deslize para se esquivar, toque para saltar para esse ponto",
   move:"Mover",
   mouse:"Rato",
   aim:"Apontar",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"Apagar o progresso e recomeçar",
   controls:"Use WASD ou as setas para se mover. Mantenha premido o botão esquerdo do rato ou Shift para apontar a investida. Largue para avançar. Mova o rato para apontar o ataque principal. Os outros feitiços procuram alvos automaticamente. Use ouro para desbloquear feitiços na Forja. Obtenha um supremo raro numa dádiva ou num selo de elite e prima a barra de espaço para o lançar.",
   mapHelp:"Prima M para abrir o mapa. O dourado assinala tesouros e o cor-de-rosa assinala inimigos de elite. Cada santuário só pode ser usado uma vez por partida. Fique no círculo durante {seconds} s para recarregar o supremo e recuperar 25% dos PV. Se tiver a vida cheia, bloqueia o próximo golpe em vez de recuperar PV.",
+  touchHelp:"Arraste no lado esquerdo para se mover. Deslize no direito para apontar a investida e largue para avançar. Um toque leva-o a esse ponto. Os ataques procuram alvos sozinhos. Toque no botão redondo quando brilhar para lançar o supremo. Fique no círculo de um santuário durante {seconds} s para o recarregar e recuperar 25% dos PV.",
+  play:"JOGAR",
+  prepare:"Heróis e melhorias",
+  installTitle:"Ecrã inteiro no iPhone",
+  installShare:"Toque em Partilhar. Se não o vir, abra primeiro •••.",
+  installAdd:"Escolha Adicionar ao ecrã principal.",
+  installOpen:"Abra o jogo pelo novo ícone.",
   retreatCost:"Sair mais cedo custa {percent}% do ouro desta partida (−{penalty}).",
   leavePractice:"Sair do treino",
   leaveWith:"Sair com {amount}",

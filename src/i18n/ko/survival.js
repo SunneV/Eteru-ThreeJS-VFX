@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"선택",
   atHp:"{first}% 및 {second}% HP에서 방어막 생성 · {layers}",
   wardFrom:"웨이브 {wave}부터 일부 등장",
   wardHp:"방어막 HP {percent}%",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"전체 화면 종료",
   protectedHits:"성역 · 보호한 공격",
   guardCharges:"방어 충전 횟수",
-  touchControls:"왼쪽을 밀어 이동 · 오른쪽을 눌러 회피",
+  touchControls:"왼쪽 엄지: 밀어서 이동 · 오른쪽 엄지: 쓸어서 회피, 탭하면 그 자리로 도약",
   move:"이동",
   mouse:"마우스",
   aim:"조준",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"진행 삭제 후 다시 시작",
   controls:"WASD 또는 방향키로 이동하세요. 마우스 왼쪽 버튼이나 Shift를 눌러 회피 방향을 조준하세요. 놓으면 이동합니다. 마우스로 기본 공격을 조준하세요. 추가 주문은 자동으로 대상을 찾습니다. 대장간에서 골드로 주문을 해금하세요. 선물이나 정예 인장으로 희귀 필살기를 얻은 뒤 Space를 눌러 시전하세요.",
   mapHelp:"M을 눌러 지도를 여세요. 골드는 보물, 분홍색은 정예를 나타냅니다. 제단은 플레이당 한 번만 사용할 수 있습니다. 고리 안에서 {seconds}초 머물러 충전하고 HP를 25% 회복하세요. HP가 가득 차면 다음 공격을 막습니다.",
+  touchHelp:"왼쪽을 밀어 이동하세요. 오른쪽을 쓸어 회피 방향을 조준하고 놓으면 발동합니다. 탭하면 그 자리로 이동합니다. 공격은 스스로 대상을 찾습니다. 둥근 버튼이 빛나면 탭해 필살기를 시전하세요. 제단의 고리 안에서 {seconds}초 머물러 충전하고 HP를 25% 회복하세요.",
+  play:"시작",
+  prepare:"영웅과 강화",
+  installTitle:"iPhone에서 전체 화면",
+  installShare:"공유를 누르세요. 보이지 않으면 먼저 •••를 여세요.",
+  installAdd:"홈 화면에 추가를 선택하세요.",
+  installOpen:"새 아이콘으로 게임을 실행하세요.",
   retreatCost:"일찍 나가면 이번 플레이 코인의 {percent}%를 잃습니다 (−{penalty}).",
   leavePractice:"연습 종료",
   leaveWith:"{amount} 획득 후 종료",

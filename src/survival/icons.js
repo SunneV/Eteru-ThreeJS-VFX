@@ -17,6 +17,8 @@ export const ICONS=Object.freeze({
   boss_count:S('<path d="m2 3 7 4 3-4 3 4 7-4-2 10-3-2-2 7-3 4-3-4-2-7-3 2Zm6 7 4 3 4-3M12 13v5"/>'),
   forge:S('<path d="M3 9h18v2l-5 3h-5V9M3 9l2 3 6 1M9 14v2l-3 3v1h12v-1l-4-3v-2"/><path d="M15 7 11 3M5 6l5-4 3 3-5 4M19 3l-1 2M21 6l-2 1"/>'),
   relic:S('<path d="M12 2 4 8l3 10 5 4 5-4 3-10Z" fill="currentColor" fill-opacity=".12"/><path d="m12 6 4 5-4 7-4-7ZM4 8l4 3m12-3-4 3M12 2v4m0 12v4"/>'),
+  share:S('<path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/>'),
+  addHome:S('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8m-4-4h8"/>'),
   next:S('<path d="m9 6 6 6-6 6"/>'),
   play:S('<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/>'),
   time:S('<circle cx="12" cy="13" r="8"/><path d="M10 2h4M12 2v3m5 1 1-2m-6 5v4l3 2"/>'),

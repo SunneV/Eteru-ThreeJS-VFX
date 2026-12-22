@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createQualityController} from '../src/survival/quality.js'
+import {HANDHELD,createQualityController} from '../src/survival/quality.js'
 import {meadowRadii} from '../src/survival/grass.js'
 import {PACKED_ROOTS,TILE_CELLS} from '../src/survival/grassShader.js'
 
@@ -16,7 +16,7 @@ test('a single shader hitch is isolated while recurring slow frames reduce detai
 })
 
 test('an unsuccessful recovery backs off and an explicit choice stays locked',()=>{
-  const tier=createQualityController(1)
+  const tier=createQualityController({start:1})
   const feed=(count,seconds)=>{for(let n=0;n<count;n++)tier.sample(seconds)}
   feed(7*60,1/60)
   assert.equal(tier.lod,2)
@@ -30,6 +30,27 @@ test('an unsuccessful recovery backs off and an explicit choice stays locked',()
   feed(150,1/28)
   assert.equal(tier.lod,2)
   assert.ok(Math.abs(tier.fps-28)<.01)
+})
+
+test('a phone starts light, sheds pixels below Low and never climbs to High by itself',()=>{
+  const tier=createQualityController(HANDHELD)
+  const feed=(count,seconds)=>{for(let n=0;n<count;n++)tier.sample(seconds)}
+  assert.deepEqual([tier.lod,tier.relief],[0,0])
+  feed(60,1/30)
+  assert.deepEqual([tier.lod,tier.relief],[0,1])
+  feed(200,1/30)
+  assert.deepEqual([tier.lod,tier.relief],[0,2])
+  feed(60*120,1/60)
+  assert.deepEqual([tier.lod,tier.relief],[1,0])
+  tier.set('high')
+  assert.equal(tier.lod,2)
+  tier.set('auto')
+  assert.equal(tier.lod,1)
+  tier.set('low')
+  assert.deepEqual([tier.lod,tier.relief],[0,1])
+  const desk=createQualityController()
+  desk.set('low')
+  assert.deepEqual([desk.lod,desk.relief],[0,0])
 })
 
 test('the meadow extends beyond twice the former horizon with no double roots',()=>{

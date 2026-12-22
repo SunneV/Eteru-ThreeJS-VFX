@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"选择",
   atHp:"生命降至 {first}% 与 {second}% 时生成新护盾 · {layers}",
   wardFrom:"第 {wave} 波起部分单位附带",
   wardHp:"{percent}% HP 等效护盾",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"退出全屏",
   protectedHits:"圣佑 · 免伤次数",
   guardCharges:"护盾格数",
-  touchControls:"左侧拖动移动 · 右侧长按闪避",
+  touchControls:"左拇指：拖动移动 · 右拇指：滑动冲刺，点按跃至该处",
   move:"移动",
   mouse:"鼠标",
   aim:"瞄准",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"清除进度并重新开始",
   controls:"使用 WASD 或方向键移动。按住鼠标左键或 Shift 瞄准冲刺方向，松开即可位移。移动鼠标瞄准主攻击，其余法术会自动索敌。可在锻造坊消耗金币解锁法术。通过馈赠或精英印记获得稀有终极技后，按 Space 施放。",
   mapHelp:"按 M 打开地图。金色代表宝藏，粉色代表精英。每座圣坛每局只能激活一次。站在光环内 {seconds} s 即可为终极技能充能并恢复 25% HP。若生命值已满，仍可充能，治疗效果改为格挡下一次攻击。",
+  touchHelp:"在左侧拖动以移动。在右侧滑动瞄准冲刺方向，松开即可冲刺。点按可跃至该处。攻击会自动索敌。圆形按钮发光时点按，即可施放终极技。站在圣坛光环内 {seconds} s 即可充能并恢复 25% HP。",
+  play:"开始",
+  prepare:"英雄与强化",
+  installTitle:"在 iPhone 上全屏",
+  installShare:"点按“共享”。如果找不到，请先打开 •••。",
+  installAdd:"选择“添加到主屏幕”。",
+  installOpen:"从新图标启动游戏。",
   retreatCost:"提前撤离将损失本局 {percent}% 的金币（−{penalty}）。",
   leavePractice:"结束试玩",
   leaveWith:"带走 {amount} 并撤离",

@@ -1,7 +1,9 @@
 // Sample the browser frame clock. A short cluster of slow frames matters
 // even when the average stays high, while a single hitch must not resize
 // the render targets. Back off when a trial tier immediately overloads.
-export function createQualityController(start=2){
+// Levels under zero belong to phones: the detail of Low in fewer pixels.
+export const HANDHELD={start:0,least:-2,most:1}
+export function createQualityController({start=2,least=0,most=2}={}){
   let frames=0,seconds=0,longest=0,late=0,stable=0,trial=0,wait=6,level=start,mode='auto',fps=0
   function sample(dt){
     if(!Number.isFinite(dt)||dt<=0||dt>1)return false
@@ -16,7 +18,7 @@ export function createQualityController(start=2){
     const smooth=fps>=59&&late<=1
     frames=seconds=longest=late=0
     if(mode!=='auto')return false
-    if(pressure&&level>0){
+    if(pressure&&level>least){
       if(trial)wait=Math.min(48,wait*2)
       trial=stable=0
       level--
@@ -27,7 +29,7 @@ export function createQualityController(start=2){
       if(!trial)wait=6
     }
     stable=smooth?stable+1:0
-    if(level<2&&stable>=wait){
+    if(level<most&&stable>=wait){
       level++
       stable=0
       trial=3
@@ -37,9 +39,9 @@ export function createQualityController(start=2){
   }
   function set(value){
     mode=value
-    level=({low:0,medium:1,high:2})[value]??level
+    level=({low:Math.max(least,-1),medium:1,high:2})[value]??Math.min(level,most)
     frames=seconds=longest=stable=trial=late=0
     wait=6
   }
-  return {sample,set,get lod(){return level},get fps(){return fps}}
+  return {sample,set,get lod(){return Math.max(0,level)},get relief(){return Math.max(0,-level)},get fps(){return fps}}
 }

@@ -22,6 +22,7 @@ export default {
   encountered:"Encountered",
   defeated:"Defeated",
   gift:"Choose a gift",
+  take:"Take",
   goldenChest:"Golden chest",
   reroll:"Reroll",
   banish:"Banish",

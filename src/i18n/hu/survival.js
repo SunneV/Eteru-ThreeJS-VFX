@@ -167,6 +167,7 @@ export const survivalForge={
 }
 
 export const survivalGuide={
+  take:"Választ",
   atHp:"Új védőréteg {first}% és {second}% HP-nál · {layers}",
   wardFrom:"Egyesek a(z) {wave}. hullámtól",
   wardHp:"{percent}% HP mint védelem",
@@ -269,7 +270,7 @@ export const survivalHud={
   exitFullscreen:"Kilépés a teljes képernyőből",
   protectedHits:"Szentély · Védett találatok",
   guardCharges:"Védelmi töltetek",
-  touchControls:"Bal oldalt húzd a mozgáshoz · Jobb oldalt tartsd a kitéréshez",
+  touchControls:"Bal hüvelyk: húzd a mozgáshoz · Jobb: húzd el a kitéréshez, koppints az odaugráshoz",
   move:"Mozgás",
   mouse:"Egér",
   aim:"Célzás",
@@ -483,6 +484,13 @@ export const survivalMenu={
   resetConfirm:"Haladás törlése és újrakezdés",
   controls:"Mozogj a WASD vagy a nyílbillentyűkkel. Tartsd lenyomva a bal egérgombot vagy a Shiftet a kitérés célzásához, majd engedd fel a mozgáshoz. Mozgasd az egeret az alaptámadás célzásához. A további varázslatok automatikusan keresnek célpontot. Oldj fel varázslatokat arannyal a Kohóban. Szerezz ritka végső képességet ajándékból vagy elit pecsétjéből, majd nyomd meg a Space billentyűt a bevetéshez.",
   mapHelp:"Nyomd meg az M gombot a térképhez. Az arany kincset, a rózsaszín elitet jelöl. Minden szentély futamonként egyszer használható. Maradj a körében {seconds} s-ig az újratöltéshez és 25% HP gyógyuláshoz. Teljes életerőnél a következő találatot hárítod el helyette.",
+  touchHelp:"Húzd az ujjad a bal oldalon a mozgáshoz. A jobb oldalon húzással célozd a kitérést, és engedd el a végrehajtáshoz. Egy koppintás arra a pontra visz. A támadások maguktól keresnek célpontot. Koppints a kerek gombra, amikor világít, hogy bevesd a végső képességed. Maradj egy szentély körében {seconds} s-ig az újratöltéshez és 25% HP gyógyuláshoz.",
+  play:"START",
+  prepare:"Hősök és fejlesztések",
+  installTitle:"Teljes képernyő iPhone-on",
+  installShare:"Koppints a Megosztás gombra. Ha nem látod, előbb nyisd meg a ••• menüt.",
+  installAdd:"Válaszd a Főképernyőhöz adás lehetőséget.",
+  installOpen:"Indítsd a játékot az új ikonról.",
   retreatCost:"A korai kilépés a futam érméinek {percent}%-ába kerül (−{penalty}).",
   leavePractice:"Gyakorlás elhagyása",
   leaveWith:"Kilépés · {amount}",

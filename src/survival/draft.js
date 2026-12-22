@@ -37,7 +37,7 @@ export function draft(run){
     return `<button data-do="choose/${i}" data-preview="${i}" data-gift="${badge}" style="--ink:${tier.color};--skill:${tint}">
       <span class="svGem">${icon(c.icon)}</span>
       <span><small><em>${label}</em>${itemText(tier.label)}${rank?' · '+rank:''}</small>
-      <b>${esc(giftTitle(c))}</b><span class="svBlurb">${esc(giftNote(c))}</span></span><kbd>${i+1}</kbd>
+      <b>${esc(giftTitle(c))}</b><span class="svBlurb">${esc(giftNote(c))}</span></span><kbd>${i+1}</kbd><i class="svTake">${t('survivalGuide.take')}</i>
       </button>`
   }).join('')
   return `<div class="svChoiceBox" role="dialog" aria-modal="true" aria-label="${t('survivalGuide.gift')}">

@@ -198,7 +198,7 @@ export function createHeroActor(scene,heroId){
       flames?.(elapsed,motion.yaw,0,0,1)
       adorn?.(elapsed,1,true,lod)
       silk?.update(elapsed,dt,motion.yaw,0,0,1)
-      cape.update(dt,elapsed,torso,head,0,0,airborne.air>.2)
+      cape.update(dt,elapsed,torso,head,0,0,airborne.air>.2,0,lod)
       return
     }
     ascension.land()
@@ -238,7 +238,7 @@ export function createHeroActor(scene,heroId){
     flames?.(elapsed,motion.yaw,vx,vz,flare)
     adorn?.(elapsed,flare,false,lod)
     silk?.update(elapsed,dt,motion.yaw,vx,vz,flare)
-    if(visibility>0)cape.update(dt,elapsed,torso,head,vx,vz,state.dash>0,entry?.gust)
+    if(visibility>0)cape.update(dt,elapsed,torso,head,vx,vz,state.dash>0,entry?.gust,lod)
     if(visibility!==1)applyVisibility()
   }
 

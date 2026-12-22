@@ -20,7 +20,7 @@ function slot(run,id){
     Object.entries(info.metrics).map(([k,v])=>metricName(k,id)+' '+v).join(' · ')
   const counter=run.profiles[id].traps?'<em class="svShades"></em>':''
   return `<button data-skill="${id}" data-do="skill/${id}" style="--ink:${info.accent}" title="${esc(title)}" aria-label="${esc(info.name)}">
-    ${icon(info.icon)}${counter}<span>${info.level}</span><b></b></button>`
+    ${icon(info.icon)}<i></i>${counter}<span>${info.level}</span><b></b></button>`
 }
 function shieldDots(run){
   let html=''
@@ -33,6 +33,28 @@ function shieldDots(run){
   }
   return html
 }
+
+// Every write to a custom property restyles all elements below it, also with
+// the same value. Remember what is there and write only real changes.
+const written=new WeakMap()
+function style(el,name,value){
+  let known=written.get(el)
+  if(!known)written.set(el,known={})
+  if(known[name]===value)return
+  known[name]=value
+  el.style.setProperty(name,value)
+}
+const hide=(el,hidden)=>{if(el.hidden!==hidden)el.hidden=hidden}
+function write(el,text){
+  const node=el.firstChild
+  if(!node||node.nextSibling)el.textContent=text
+  else if(node.data!==text)node.data=text
+}
+// Fingers cover a small screen. Show them fewer ordinary numbers at once.
+const TOUCH_NUMBERS=9
+// Whole steps are finer than the bars they fill.
+const part=value=>Math.min(1,Math.max(0,value)).toFixed(2)
+const share=value=>Math.round(part(value)*100)+'%'
 
 export function createHud(root,project,markers){
   root.innerHTML=`
@@ -65,7 +87,8 @@ export function createHud(root,project,markers){
       <button class="svUlt" data-do="ultimate"><i></i><span></span><b></b><kbd>${t('survival.space')}</kbd></button>
     </div>
     <button class="svPrompt" data-do="chest" hidden></button>
-    <div class="svStick" hidden><i></i></div>
+    <div class="svStick"><i></i></div>
+    <div class="svStick svSwipe"><i></i></div>
     <svg class="svCursor" viewBox="-25 -25 50 50" aria-hidden="true" hidden>
       <path class="svOutline" d="M0 -20V-9M20 0H9M0 20V9M-20 0H-9"/>
       <circle r="13" class="svOutline"/>
@@ -84,14 +107,14 @@ export function createHud(root,project,markers){
   const band=get('Time'),ward=get('Time em'),threat=get('Time output'),risk=get('Risk')
   const riskArc=get('Risk circle')
   const warning=get('Time strong'),kills=get('Tools b'),coins=get('Money b'),skills=get('Weapons')
-  const ultimate=get('Ult'),fill=get('Ult i'),charge=get('Ult b'),glyph=get('Ult span')
+  const ultimate=get('Ult'),charge=get('Ult b'),glyph=get('Ult span')
   const cast=get('Cast'),name=get('Cast h2'),school=get('Cast small'),labels=get('Labels')
-  const prompt=get('Prompt'),help=get('Help'),cursor=get('Cursor'),stick=get('Stick'),hint=get('TouchHint')
+  const prompt=get('Prompt'),help=get('Help'),cursor=get('Cursor'),stick=get('Stick'),swipe=get('Swipe'),hint=get('TouchHint')
   let revision,hero,items=[],charges=[],evades=[],prior
   // A language change creates a fresh HUD. Cache raw values here to keep
   // number formatting and text replacement out of unchanged animation frames.
-  const last={},pool=[],overlayLabels=createOverlayLabels()
-  let sealReady=false,count=0,w=0,h,mapLeft,mapTop,mapBottom,mapHidden
+  const taken=[],last={},tags=new Map(),stamps=new WeakMap(),pool=[],overlayLabels=createOverlayLabels()
+  let sealReady=false,turn=0,w=0,h,mapLeft,mapTop,mapBottom,mapHidden
   function mount(run){
     hero=run.hero
     revision=run.revision
@@ -104,7 +127,7 @@ export function createHud(root,project,markers){
     ultimate.title=p?skillText(p.name)+' · '+metres(number(p.radius))+' · '+t('survival.space'):ultimateHint(run)
     ultimate.querySelector('kbd').hidden=!p
     skills.innerHTML=[...Object.keys(run.weapons),'dash'].map(id=>slot(run,id)).join('')
-    items=[...skills.children].map(el=>({el,id:el.dataset.skill,b:el.querySelector('b'),counter:el.querySelector('.svShades')}))
+    items=[...skills.children].map(el=>({el,id:el.dataset.skill,b:el.querySelector('b'),cover:el.querySelector('i'),counter:el.querySelector('.svShades')}))
     for(let i=run.history.length-1;i>=0;i--){
       const award=run.history[i]
       if(run.elapsed-award.time>3.5)break
@@ -125,7 +148,7 @@ export function createHud(root,project,markers){
     if(revision!==run.revision||hero!==run.hero||run!==prior)mount(run)
     prior=run
     map(run,markers.map)
-    blessing.hidden=run.shrineAt==null
+    hide(blessing,run.shrineAt==null)
     if(!blessing.hidden){
       const spent=run.spentShrines.has(run.shrineAt)
       blessing.classList.toggle('depleted',spent)
@@ -133,11 +156,11 @@ export function createHud(root,project,markers){
       const name=spent?run.blessing?.id===run.shrineAt?t('survivalHud.blessed'):t('survivalHud.spent'):
         run.profiles.ultimate&&run.ultimaCharge<100?t('survivalHud.charge',{reward}):reward
       const remaining=spent?'':' · '+seconds(timeLeft((1-run.shrineTime)*SHRINE_SECONDS))
-      blessing.style.setProperty('--blessed',percent(spent?1:run.shrineTime))
+      style(blessing,'--blessed',part(spent?1:run.shrineTime))
       if(shrineText.textContent!==name)shrineText.textContent=name
       if(countdown.textContent!==remaining)countdown.textContent=remaining
     }
-    favor.hidden=!run.sanctuary
+    hide(favor,!run.sanctuary)
     if(!favor.hidden&&protectedHits.value!==String(run.sanctuary))protectedHits.value=run.sanctuary
     const health=Math.ceil(run.hp*10)/10
     if(health!==last.health||run.maxHp!==last.maxHp){
@@ -179,9 +202,10 @@ export function createHud(root,project,markers){
         boss?worldName(boss.name)+'  ·  '+worldName(stage.name):waveTitle(run.waveIndex)+' · '+worldName(stage.label)
     }
     band.classList.toggle('duel',!!boss)
-    progress.style.width=percent(run.bossDefeated?1:boss?boss.hp/boss.maxHp:(run.elapsed-run.wave.start)/(run.wave.end-run.wave.start))
+    const done=run.bossDefeated?1:boss?boss.hp/boss.maxHp:(run.elapsed-run.wave.start)/(run.wave.end-run.wave.start)
+    style(progress,'transform','scaleX('+Math.min(1,Math.max(0,done)).toFixed(3)+')')
     progress.classList.toggle('boss',!!boss)
-    ward.style.width=boss?.ward?percent(boss.ward/boss.wardMax):'0%'
+    style(ward,'width',boss?.ward?percent(boss.ward/boss.wardMax):'0%')
     const bossHp=Math.ceil(boss?.hp||0),bossWard=Math.ceil(boss?.ward||0)
     if(last.boss!==boss||last.bossHp!==bossHp||last.bossWard!==bossWard||last.warning!==run.warning){
       last.boss=boss
@@ -194,7 +218,7 @@ export function createHud(root,project,markers){
     }
     const tell=boss?.windup>0?boss.action:''
     const exposed=markers.danger&&tell&&boss.zone&&insideZone(boss.zone,run.x,run.z)
-    risk.hidden=!exposed
+    hide(risk,!exposed)
     if(exposed)riskArc.style.strokeDashoffset=String(100*boss.windup/boss.windupMax)
     threat.classList.toggle('gap',tell==='tide'||!!run.tides.length)
     threat.textContent=tell?worldName(moves[tell])+' · '+seconds(timeLeft(boss.windup)):
@@ -214,29 +238,33 @@ export function createHud(root,project,markers){
       dot.classList.toggle('lit',i<run.shieldHits)
       dot.classList.toggle('regen',i===run.shieldHits)
     })
-    guards.style.setProperty('--regen',percent(run.shieldPct))
+    style(guards,'--regen',part(run.shieldPct))
     const cooldown=run.profiles.dash.cooldown
     evades.forEach((lane,i)=>{
       lane.classList.toggle('ready',i<run.dashCharges)
-      lane.style.setProperty('--dash',percent(i===run.dashCharges?run.dashTimer/cooldown:0))
+      style(lane,'--dash',part(i===run.dashCharges?run.dashTimer/cooldown:0))
     })
-    until.textContent=run.dashCharges?'':timeLeft(Math.max(.01,cooldown-run.dashTimer))
+    const wait=run.dashCharges?'':timeLeft(Math.max(.01,cooldown-run.dashTimer))
+    write(until,wait)
     foot.classList.toggle('empty',!run.dashCharges)
     foot.classList.toggle('primed',!!run.dashPreview)
-    for(const {el,id,b,counter} of items){
+    for(const {el,id,b,cover,counter} of items){
       const p=run.profiles[id]
       const remaining=id==='dash'?(run.dashCharges?0:p.cooldown-run.dashTimer)
         :id==='shield_parry'&&!p.cycle?run.shieldCd:run.cooldowns[id]
-      el.style.setProperty('--rest',percent(remaining/(p.cycle||p.cooldown)))
-      if(counter)counter.textContent=activeShades(run)+'/'+p.traps
+      style(cover,'transform','scaleY('+part(remaining/(p.cycle||p.cooldown))+')')
+      const shades=counter&&activeShades(run)+'/'+p.traps
+      if(counter&&counter.textContent!==shades)counter.textContent=shades
       const label=remaining>0?formatNumber(remaining,1,1):''
-      if(b.textContent!==label)b.textContent=label
+      write(b,label)
+      if(el.classList.contains('resting')!==!!label)el.classList.toggle('resting',!!label)
     }
     const ready=!!run.ultimateId&&run.ultimaCharge>=100
     ultimate.classList.toggle('ready',ready)
-    fill.style.width=percent(run.ultimaCharge/100)
-    charge.textContent=!run.ultimateId?sealReady?t('survivalHud.rareDrop'):t('survival.forge'):ready?t('survivalHud.ready'):Math.floor(run.ultimaCharge)+'%'
-    cast.hidden=!run.cast&&!run.arrival
+    style(ultimate,'--charge',share(run.ultimaCharge/100))
+    const status=!run.ultimateId?sealReady?t('survivalHud.rareDrop'):t('survival.forge'):ready?t('survivalHud.ready'):Math.floor(run.ultimaCharge)+'%'
+    write(charge,status)
+    hide(cast,!run.cast&&!run.arrival)
     root.classList.toggle('filming',!!(run.cast||run.arrival))
     root.classList.toggle('countEntry',!!run.arrival)
     cast.style.opacity=run.arrival?String(run.arrival.blend):''
@@ -249,27 +277,40 @@ export function createHud(root,project,markers){
       school.textContent=t('survival.ultimate')+' · '+shortLevel(run.cast.level)
       cast.style.setProperty('--ink',run.cast.accent)
     }
-    help.hidden=run.elapsed>14
+    hide(help,run.elapsed>14)
     const gold=run.arrival||run.cast?null:nearbyGold(run)
     const gap=gold?missingCoins(run,gold):0
     const d=run.dashPreview
-    prompt.hidden=!gold&&!d
-    prompt.disabled=!!d||!gold||gap>0
+    hide(prompt,!gold&&!d)
+    const locked=!!d||!gold||gap>0
+    if(prompt.disabled!==locked)prompt.disabled=locked
     prompt.classList.toggle('short',!d&&gap>0)
     if(d)prompt.textContent=dashHint(run.profiles.dash,d)
     else if(gap)prompt.textContent=needCoins(gap)
     else if(gold)prompt.textContent=(run.input.touch?'':'F  ·  ') +t('survivalHud.openChest',{cost:formatNumber(gold.cost)})
-    hint.hidden=run.elapsed>12||!prompt.hidden
+    hide(hint,run.elapsed>12||!prompt.hidden)
   }
-  function label(x,y,text,color,cls,opacity=1){
-    const node=pool[count]??=labels.appendChild(document.createElement('span'))
-    count++
+  // Every chest and number keeps its own element from the first to the last
+  // frame. Only the place changes, never the text of all its neighbours.
+  function label(owner,x,y,text,color,cls,opacity=1){
+    let node=tags.get(owner)
+    if(!node)tags.set(owner,node=pool.pop()??labels.appendChild(document.createElement('span')))
+    stamps.set(node,turn)
     if(node.className!==cls)node.className=cls
-    if(node.textContent!==text)node.textContent=text
-    if(node.hidden)node.hidden=false
-    node.style.color=color
-    node.style.opacity=opacity
-    node.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'
+    write(node,text)
+    // Not the hidden attribute: rules with :has() watch that one for the page.
+    style(node,'display','block')
+    style(node,'color',color)
+    style(node,'opacity',String(opacity))
+    style(node,'transform','translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)')
+  }
+  // A thumb pad appears under the finger. At rest the styles place it.
+  function thumb(pad,grip){
+    if(!grip&&!pad.classList.contains('held'))return
+    pad.classList.toggle('held',!!grip)
+    const size=grip?Math.max(1,Math.hypot(grip.dx,grip.dy)/38):1
+    pad.style.transform=grip?'translate3d('+grip.x+'px,'+grip.y+'px,0) translate(-50%,-50%)':''
+    pad.firstElementChild.style.transform=grip?'translate('+grip.dx/size+'px,'+grip.dy/size+'px)':''
   }
   // Geometry reads belong to viewport changes, never the animated label loop.
   function resize(){w=0}
@@ -282,28 +323,26 @@ export function createHud(root,project,markers){
       mapTop=radar.offsetTop-15
       mapBottom=mapTop+radar.offsetHeight+31
     }
-    const previous=count
-    count=0
+    turn++
     const {input}=run
-    foot.hidden=!!(run.cast||run.arrival)
-    resources.hidden=!markers.foot
+    hide(foot,!!(run.cast||run.arrival))
+    hide(resources,!markers.foot)
     if(!foot.hidden){
       const pos=project(run.x,0,run.z)
-      foot.style.transform='translate3d('+Math.round(pos.x)+'px,'+Math.round(pos.y+17)+'px,0) translateX(-50%)'
+      style(foot,'transform','translate3d('+Math.round(pos.x)+'px,'+Math.round(pos.y+17)+'px,0) translateX(-50%)')
     }
-    const handle=input.stick
     const showCursor=input.hasPointer&&!input.touch&&!run.cast&&!run.arrival&&input.px!=null
     if(showCursor){
       cursor.style.transform='translate3d('+input.px+'px,'+input.py+'px,0) translate(-50%,-50%)'
       cursor.classList.toggle('aimDash',!!run.dashPreview)
     }
-    cursor.toggleAttribute('hidden',!showCursor)
-    stick.hidden=!handle
-    if(handle){
-      const size=Math.max(1,Math.hypot(handle.dx,handle.dy)/38)
-      stick.style.transform='translate3d('+handle.x+'px,'+handle.y+'px,0) translate(-50%,-50%)'
-      stick.firstElementChild.style.transform='translate('+handle.dx/size+'px,'+handle.dy/size+'px)'
+    if(cursor.hasAttribute('hidden')===showCursor){
+      cursor.toggleAttribute('hidden',!showCursor)
+      root.parentElement?.classList.toggle('svAiming',showCursor)
     }
+    thumb(stick,input.stick)
+    thumb(swipe,run.dashPreview&&input.swipe)
+    taken.length=0
     for(const c of run.chests){
       if(c.opened)continue
       const p=project(c.x,1.87,c.z)
@@ -313,24 +352,33 @@ export function createHud(root,project,markers){
       const short=c.chestType==='gold'&&missingCoins(run,c)>0
       const color=short?'#ff8086':c.chestType==='gold'?'#ffda88':c.chestType==='elite'?'#ffa298':'#8de4ff'
       let x=w*.5+dx/t
-      const y=h*.5+dy/t
+      let y=h*.5+dy/t
       if(x>mapLeft&&y>mapTop&&y<mapBottom)x=mapLeft
-      label(x,y,title,color,(t>1?'edge':'chest')+(short?' short':''),t>1?.88:1)
+      // Chests behind the same edge share one spot. Stack their labels.
+      while(taken.some(o=>Math.abs(o.x-x)<110&&Math.abs(o.y-y)<27))y-=27
+      taken.push({x,y})
+      label(c,x,y,title,color,(t>1?'edge':'chest')+(short?' short':''),t>1?.88:1)
     }
     for(const item of run.pickups){
       if(!item.ultima||item.magnetized)continue
       const p=project(item.x,2.88,item.z)
       if(Math.abs(p.z)>1)continue
-      label(p.x,p.y,overlayLabels.seal(run.ultimateId,sealReady),sealReady?'#87d9ff':'#ffda88','chest',1)
+      label(item,p.x,p.y,overlayLabels.seal(run.ultimateId,sealReady),sealReady?'#87d9ff':'#ffda88','chest',1)
     }
     for(const f of run.floaters){
       const u=f.t/f.dur
+      if(!tags.has(f)&&!f.big&&input.touch&&(u>.2||tags.size>=TOUCH_NUMBERS))continue
       const p=project(f.x,f.y+u*1.13,f.z)
       if(Math.abs(p.z)>1)continue
-      label(p.x+((f.id%5)-2)*8,p.y+f.row*26,overlayLabels.hit(f),f.color,f.big?'big':'hit',Math.min(1,(1-u)*2.5))
+      label(f,p.x+((f.id%5)-2)*8,p.y+f.row*26,overlayLabels.hit(f),f.color,f.big?'big':'hit',Math.min(1,(1-u)*2.5))
     }
-    for(let i=count;i<previous;i++)pool[i].hidden=true
-    root.style.setProperty('--pain',run.hurtFlash*.52)
+    for(const [owner,node] of tags){
+      if(stamps.get(node)===turn)continue
+      style(node,'display','none')
+      tags.delete(owner)
+      pool.push(node)
+    }
+    style(root,'--pain',(run.hurtFlash*.52).toFixed(2))
   }
   function fullscreen(enabled){
     const button=get('Fullscreen')
