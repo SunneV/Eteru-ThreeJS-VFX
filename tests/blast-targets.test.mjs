@@ -8,6 +8,7 @@ import {createBlastTargets} from '../src/actors/blastTargets.js'
 import {effects} from '../src/catalog/collection.js'
 import {byKey} from '../src/catalog/identity.js'
 import {stateFor} from '../src/core/document/state.js'
+import {takeOf} from '../src/core/forms.js'
 
 const row=key=>stateFor(byKey(key))
 const bone=(g,name)=>g.getObjectByName('Blast targets · dummy_'+name)
@@ -26,8 +27,10 @@ test('meteor opponents use the same local impact clock as the renderer, after in
     const target=createBlastTargets(plan,s,group)
     try{
       const release=plan.events[0]
-      const expected=s.cine?.hit??(s.ringMeteor?.326:s.influence?.56:.41)
-      assert.equal(target.hit,release+(1-release)*expected,s.short)
+      // A form may begin before the take of its kind and end after it.
+      const {lead,tail}=takeOf(s),own=s.cine?.hit??(s.ringMeteor?.326:s.influence?.56:.41)
+      const expected=(lead+own*(s.duration-lead-tail))/s.duration
+      assert.ok(Math.abs(target.hit-release-(1-release)*expected)<1e-9,s.short)
       assert.equal(bone(group,'head').count,4)
       assert.ok(group.children[0].children.length<=15)
       target.update(1)

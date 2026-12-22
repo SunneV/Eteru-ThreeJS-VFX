@@ -1,5 +1,5 @@
 import {t} from '../i18n/runtime.js'
-import {ensureKinds,ensurePack} from '../core/registry.js'
+import {ensureKinds,ensurePack,kindsOf} from '../core/registry.js'
 import {resolve} from '../core/document/resolve.js'
 import {byId} from '../catalog/collection.js'
 import {SCENE_BY_ID} from '../catalog/scenes.js'
@@ -48,7 +48,7 @@ export function createCreativeOpener({read,selection,openDocument,activate,close
     if(!rec)return false
     const current=selection.begin()
     try{
-      await ensureKinds([rec.kind,...(rec.mods||[]),'classic'])
+      await ensureKinds([...kindsOf(rec),'classic'])
       if(!current())return false
       const {state,currentDoc}=read()
       const source=(!currentDoc&&state.id===id)?state:rec.id

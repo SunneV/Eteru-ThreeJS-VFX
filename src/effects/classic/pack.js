@@ -1,5 +1,6 @@
 // Classic kinds (IDs 1-1000): light descriptors (no renderers).
 import {defineKind,definePack} from '../../core/registry.js'
+import {takeOf} from '../../core/forms.js'
 import {period} from './period.js'
 import {classicContacts} from './contacts.js'
 import {portalRows} from '../../core/controls.js'
@@ -106,7 +107,7 @@ function classifyClassic(e,{categoryKey,base}){
 
 const shotPreview=s=>({
   action:s.arrowProjectile?'archery':'cast',delivery:'projectile',
-  origin:[-3.46,s.reboundPath?.41:1.31,0]
+  origin:[-3.46*takeOf(s).reach,s.reboundPath?.41:1.31,0]
 })
 const preview={
   slash:s=>({

@@ -86,6 +86,7 @@ export default {
   tools:'Tools',
   parameters:'Parameters',
   tune:'Tune',
+  info:'Info',
   library:'Library',
   effects:'Effects',
   effect:'Effect',

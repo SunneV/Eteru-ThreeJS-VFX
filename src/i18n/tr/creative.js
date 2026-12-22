@@ -1476,6 +1476,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"Puanları oku",
   editor:"Projeyi oku",
   search:"Kütüphanede ara",
   get:"Efekti oku",

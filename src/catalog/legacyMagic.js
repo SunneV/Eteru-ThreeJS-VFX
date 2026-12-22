@@ -8,7 +8,7 @@ runes arcane 54 ripple 1 Arcane 5 Casting Circle|Runic rings rotate beneath the 
 runes violet 75 stars,motes 1 Arcane 5 Arcane Mandalas|Layered magical patterns hover in front of the caster.
 laser rainbow 77 stars 1 Light 5 Prismatic Split|Light separates into rainbow-colored beams.
 crack cosmos 88 shards 0 Arcane 3.66 Shattered Reality|Glasslike fractures spread across the view.
-eclipse void 45 motes 1 Cosmos 5 Tiny Black Hole|A small event horizon bends the surrounding light.
+eclipse void 45 motes 1 Cosmos 5 Tiny Black Hole|A small event horizon bends the surrounding light.|form=tinyBlackHole
 implosion cosmos 74 shards,motes 1 Cosmos 2.13 Gravity Well|Gravity draws loose objects and dust inward.
 beam violet 65 shards 1 Cosmos 5 Reverse Gravity|Rocks float upward beside vertical energy streaks.
 meteor blue 75 stars 1 Cosmos 2.343337222614209 Starfall|Blue and silver streaks fall from the sky.
@@ -31,7 +31,7 @@ trail blue 55 motes 1 Arcane 4 Mana Drain|A blue ribbon of energy flows toward t
 burst blue 67 sparks,runes 0 Arcane 2.86 Mana Burn|Blue sparks scatter as runes crack.
 aura cyan 56 stars 1 Arcane 5 Mirror Image|The character splits into three illusions.
 smoke violet 46 sparks 0 Arcane 4.464285714285714 Broken Illusion|A struck illusion dissolves in violet smoke and sparks.
-orb violet 32 runes 1 Arcane 2.4390243902439024 Scouting Eye|A magical eye floats in the air.
+orb violet 32 - 1 Arcane 2.4390243902439024 Scouting Eye|A magical eye floats in the air.|form=scoutingEye
 wall cyan 65 sparks 1 Arcane 5.555555555555555 Invisible Barrier|A wall of force flashes into view on contact.
 runes red 57 beam,sparks 1 Arcane 5 Rune Trap|Stepping inside triggers an eruption of bright glyphs.
 portal cosmos 68 crack,stars 0 Arcane 3.5211267605633805 Spatial Cleave|A sword opens a narrow cosmic rift.
@@ -51,7 +51,7 @@ orb cosmos 65 stars 1 Cosmos 2.4390243902439024 Orbiting Moons|Small moons circl
 ripple arcane 75 runes 0 Arcane 1.639344262295082 Detect Magic|A scanning pulse reveals hidden secrets.
 bolt arcane 79 sparks,shards 0 Lightning 1.0389610389610389 Artifact Discharge|An overloaded artifact releases erratic arcs.`},
   {category:'Light & healing',rows:`beam light 88 ripple,sparks 0 Light 2.026833970057931 Holy Smite|A pillar of holy light strikes from the sky.
-projectile gold 46 stars 0 Light 2.426223990982544 Golden Light Bolt|A golden projectile leaves a brilliant, clean trail.
+projectile gold 46 stars 0 Light 2.426223990982544 Golden Light Bolt|A golden projectile leaves a brilliant, clean trail.|form=goldenBolt
 heal mint 45 sparks 0 Light 2.3 Healing Flash|Green and gold sparks rise from a warm flash.
 laser mint 53 motes 1 Light 5 Healing Link|A continuous beam connects a priest to an ally.
 nova gold 86 ripple 0 Light 2.13 Healing Nova|A golden ring spreads across the ground.
@@ -80,7 +80,7 @@ rain gold 32 motes 0 Light 2.4 Anointing|Golden drops run down a suit of armor.
 runes amber 35 flame 1 Light 5 Heretic’s Brand|A golden mark burns on the enemy’s brow.
 laser light 57 sparks 0 Light 2.4 Reflected Radiance|A beam rebounds from a shield in a cone of light.
 burst gold 88 stars,ripple 0 Light 2.86 Solar Crown|Eight rays burst from a solar corona.
-meteor light 68 beam 0 Light 1.5705747176285876 Sword of Heaven|A shining sword drops like a guillotine.
+meteor light 68 - 0 Light 1.5705747176285876 Sword of Heaven|A shining sword drops like a guillotine.|form=swordOfHeaven
 mist gold 82 motes 1 Light 5 Restorative Mist|Fine golden mist surrounds the camp.
 heal light 65 ripple 1 Light 2.3 Heart of Light|A healing wave pulses once a second.
 web gold 45 motes 0 Light 2.4 Healing Touch|Golden veins spread from the point of contact.
@@ -100,12 +100,12 @@ heal cyan 55 ripple 0 Light 2.3 Purified Waters|A cleansing flash turns poisoned
 beam gold 98 smoke,ripple 0 Light 2.4 Divine Intervention|A beam breaks through parting storm clouds.
 implosion light 67 runes 0 Light 2.13 Seal of Light|A luminous seal closes a dark portal.
 crystals gold 85 beam,ripple 1 Light 5.555555555555555 Healing Obelisk|A golden monument descends and radiates healing.`},
-  {category:'Shadow & void',rows:`projectile shadow 46 smoke 0 Shadow 2.636905027673347 Shadow Bolt|A violet rim and black smoke surround a dark projectile.
+  {category:'Shadow & void',rows:`projectile shadow 46 smoke 0 Shadow 2.636905027673347 Shadow Bolt|A violet rim and black smoke surround a dark projectile.|form=shadowBolt
 nova shadow 87 smoke 0 Shadow 2.13 Shadow Nova|A wave of darkness travels across the ground.
-vines void 76 runes,smoke 1 Shadow 5.555555555555555 Void Tentacles|Tendrils emerge from a black portal underfoot.
+vines void 76 runes,smoke 1 Shadow 5.555555555555555 Void Tentacles|Tendrils emerge from a black portal underfoot.|form=voidTentacles
 trail soul 55 motes 1 Shadow 4 Soul Drain|A blue-green streak draws the soul out of the body.
 burst soul 67 motes,smoke 0 Shadow 2.86 Burst of Souls|Wailing spectral skulls fly from the fallen.
-crack jade 66 shards,smoke 0 Shadow 3.66 Raise Skeleton|Green mist rises from cracked earth as bones assemble.
+crack jade 66 - 0 Shadow 3.66 Raise Skeleton|Green mist rises from cracked earth as bones assemble.|form=raiseSkeleton
 smoke shadow 55 motes 0 Shadow 4.464285714285714 Summon Wraith|Black smoke gathers into a spectral silhouette.
 smoke jade 98 beam,crack 0 Shadow 4.464285714285714 Army of the Dead|Columns of green smoke rise across a graveyard.
 mist venom 74 - 1 Shadow 5 Death Cloud|A sickly haze hangs close to the ground.
@@ -120,7 +120,7 @@ runes shadow 53 crack 1 Shadow 5 Pinned Shadow|A shadow is pinned to the ground 
 aura shadow 55 smoke 1 Shadow 5 Shadow Double|Black smoke assumes the shape of a duplicate.
 trail shadow 46 smoke 0 Shadow 2.0943951023931953 Melt into Shadow|A flattened shadow glides along the ground.
 web soul 54 motes 1 Shadow 5 Phantom Chains|Spectral chains drag a soul downward.
-projectile bone 56 smoke 0 Shadow 2.467617897147247 Bone Spear|A white streak leaves bone dust in its wake.
+projectile bone 56 smoke 0 Shadow 2.467617897147247 Bone Spear|A white streak leaves bone dust in its wake.|form=boneSpear
 wall bone 66 crack 1 Shadow 5.555555555555555 Bone Prison|A cage of ribs rises around the target.
 shield bone 57 shards 1 Shadow 2.4390243902439024 Bone Shield|Bone shards whirl around the necromancer.
 projectile jade 58 flame,smoke 0 Shadow 2.7144827402844385 Burning Skull|A flying skull explodes in necrotic fire.

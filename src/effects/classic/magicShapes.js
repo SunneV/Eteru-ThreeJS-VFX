@@ -20,7 +20,7 @@ function slashContact({recipe},pressure){
   }
 }
 function projectileContact({recipe,hash},pressure){
-  if(recipe.earlyContact)pressure(.42,2.7,1.31+Math.sin(Math.PI*.89)*(1.12+.55*hash(7)),-.26,3.43)
+  if(recipe.earlyContact)pressure(.42,2.7*(recipe.take?.reach??1),1.31+Math.sin(Math.PI*.89)*(1.12+.55*hash(7)),-.26,3.43)
   if(recipe.reboundPath){
     pressure(2/3-.47,1.15,.41,-.35,2.54,.29)
     pressure(1+1/3-.47,-1.15,.41,.35,2.18,.24)

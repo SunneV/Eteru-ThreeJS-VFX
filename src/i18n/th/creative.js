@@ -1476,6 +1476,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"อ่านคะแนน",
   editor:"อ่านโปรเจกต์",
   search:"ค้นหาคลัง",
   get:"อ่านเอฟเฟกต์",

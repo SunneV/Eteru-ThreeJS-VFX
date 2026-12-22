@@ -1,7 +1,9 @@
-import {translatedHtml as th} from './dom.js'
+import {translatedHtml as th,escapeHtml} from './dom.js'
 import {t as msg} from '../i18n/runtime.js'
+import {forms} from '../core/forms.js'
 import {isPalette} from '../core/color.js'
 import {controlsOf} from '../core/registry.js'
+import {versionOf,versionsOf,withVersion} from '../catalog/versions.js'
 
 const channels={petals:'colors',leaves:'leafPalette',aura:'auraPalette'}
 const same=(a,b)=>a?.join()===b?.join()
@@ -15,6 +17,11 @@ export function restorePalettes(s,data){
 }
 
 export function readVariation(s,params){
+  const version=Number(params.get('v'))
+  if(versionsOf(s.id).includes(version)){
+    delete s.form
+    Object.assign(s,withVersion(s,version))
+  }
   const seed=params.get('seed')
   if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)s.seed=Number(seed)
   const themes=bouquet(s)?.themes
@@ -36,8 +43,9 @@ export function readVariation(s,params){
 export function variationLink(s,base,keep=false){
   const url=new URL(base),p=url.searchParams
   if(!keep){url.search='';url.hash=''}
-  for(const key of ['theme','flame',...Object.keys(channels),'mode'])p.delete(key)
+  for(const key of ['theme','flame',...Object.keys(channels),'mode','v'])p.delete(key)
   p.set('fx',s.id)
+  if(versionsOf(s.id).length>1)p.set('v',versionOf(s))
   p.set('seed',s.seed>>>0)
   p.set('view',s.viewMode)
   p.set('repeat',s.repeat?'1':'0')
@@ -71,10 +79,22 @@ export function syncVariation(s){
   if(link!==url.href)history.replaceState(history.state,'',link)
 }
 
+// The aspects a form declares, for example "layout (4 versions)".
+function seedPlan(s){
+  const plan=forms[s.form]
+  if(!plan)return ''
+  const list=Object.entries(plan).map(([key,value])=>{
+    const label=msg('seedPlan.'+key)
+    return Array.isArray(value)?msg('seedPlan.counts',{label,min:value[0],max:value[1]}):
+      value===true?label:msg('seedPlan.versions',{label,count:value})
+  })
+  return '<p class="hint seedPlan"><b>'+th('seedPlan.title')+'</b> '+list.map(escapeHtml).join(' · ')+'</p>'
+}
+
 export function variationInfo(s){
   const b=bouquet(s)
   const stats=b?.stats
-  return '<p class="hint">'+(stats?stats.roses+' roses · '+stats.petals+' petals · '+stats.leaves+
+  return seedPlan(s)+'<p class="hint">'+(stats?stats.roses+' roses · '+stats.petals+' petals · '+stats.leaves+
     ` ${th('controls.leaves')}<br>${th('controls.text384StructuralCombinationsBeforePlacement')}<br>`:'')+`${th('controls.text4294967296SeedValues')}</p>`
 }
 

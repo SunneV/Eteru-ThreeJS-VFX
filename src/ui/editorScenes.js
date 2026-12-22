@@ -3,7 +3,7 @@ import {sceneLabel} from './sceneText.js'
 import {buildSoloPartDocument} from '../catalog/breakdown.js'
 import {byId} from '../catalog/collection.js'
 import {SCENE_BY_ID} from '../catalog/scenes.js'
-import {areKindsLoaded,ensureKinds} from '../core/registry.js'
+import {areKindsLoaded,ensureKinds,kindsOf} from '../core/registry.js'
 import {names} from '../i18n/lang.js'
 import {presetSettings} from './editorPresets.js'
 
@@ -19,7 +19,7 @@ export function createSoloInspector({session,clock,dialogs,view,timeline,selecti
     const previous=session.soloContext
     const context={parentId:rec.id,parentTitle:names(rec)[0],partId,partLabel:built.label}
     if(built.mode==='preset-layer'){
-      const needed=[rec.kind,...(rec.mods||[]),'classic']
+      const needed=[...kindsOf(rec),'classic']
       try{
         if(!areKindsLoaded(needed))await ensureKinds(needed)
       }catch(error){

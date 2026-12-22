@@ -5,7 +5,7 @@ import {createComposition} from '../core/compose.js'
 import {BLOCK_BY_ID} from '../blocks/catalog.js'
 import {createBlockLayer} from '../catalog/creativeConvert.js'
 import {byId} from '../catalog/collection.js'
-import {ensureKinds} from '../core/registry.js'
+import {ensureKinds,kindsOf} from '../core/registry.js'
 import {previewState,framePreview} from './previewCamera.js'
 import {createVFX} from '../engine/engine.js'
 import {partName} from './partLibrary.js'
@@ -84,7 +84,7 @@ export function blockPreview(shelf,palette,lookup){
     host.querySelector('span').textContent=preset?'#'+preset.id:formatNumber(block.duration,3)+' s'
     try{
       if(preset){
-        await ensureKinds([preset.kind,...(preset.mods??[])])
+        await ensureKinds(kindsOf(preset))
         if(request!==version)return
       }
       if(!renderer){

@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"정보",
   creative:"크리에이티브",
   combat:"전투",
   survival:"생존",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"버전",
+  versionOriginal:"버전 1: 원본 효과",
+  versionRedrawn:"버전 {number}: 다시 만든 효과",
+  effectInfo:"이 효과 정보",
+  copyName:"이름 복사",
+  copyLink:"링크 복사",
+  nameCopied:"이름을 복사했습니다",
+  whatHappens:"진행 과정",
+  tags:"태그",
+  rateVersion:"평가",
+  rateScore:"5점 만점에 {score}점",
+  versionNote:"댓글",
+  versionNoteHint:"좋은 점, 바꿀 점",
+  ratingNotSaved:"평가를 저장하지 못했습니다. 로컬 서버가 실행 중인지 확인하세요.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"렌더링이 중단되었습니다. 그래픽 컨텍스트 복구를 기다리는 중…",
   creatorAndVersion:"제작자 및 버전",
   studioVisits:"스튜디오 방문 수",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"{name}만 미리보기",
   showResults:"{count}개 결과 보기",
   weapons:"무기"
+}
+export const seedPlan={
+  title:"이 시드가 바꾸는 것:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count}가지)",
+  count:"요소 수",
+  layout:"배치",
+  shape:"모양",
+  size:"비율",
+  path:"경로",
+  order:"순서",
+  rhythm:"리듬",
+  pattern:"무늬",
+  direction:"방향",
+  debris:"파편과 입자",
+  ending:"마무리",
+  pose:"자세",
+  plates:"판의 크기",
+  star:"별의 꼭짓점",
+  signs:"문양 수",
+  beats:"맥동 수",
+  arms:"소용돌이 줄기 수"
 }

@@ -1,6 +1,7 @@
 import {SCENE_BY_ID} from '../catalog/scenes.js'
 import {lang,t} from '../i18n/runtime.js'
 import {unit} from './units.js'
+import {createInfoThumb} from './infoThumb.js'
 import {controlsOf} from '../core/registry.js'
 import {sourceSeconds} from '../engine/retime.js'
 import {num} from './editorButtons.js'
@@ -11,9 +12,9 @@ import {updateStudioBar} from './workspaceNav.js'
 
 // Individual drawers and timelines own their event listeners. This view
 // projects one session onto the mounted HUD and coordinates their updates.
-export function createEditorView({session,clock,actors,studio,catalog,timeline,sequencer,palette,sound,pic}){
+export function createEditorView({session,clock,actors,studio,catalog,timeline,sequencer,palette,sound,pic,versions,ratings}){
   const $=selector=>document.querySelector(selector)
-  const hud=$('#hud'),editor=$('#editor')
+  const hud=$('#hud'),editor=$('#editor'),infoThumb=createInfoThumb(editor)
   const {nodeGraph,debugDrawer,debugGizmos,creativeStudio,liveBridge}=studio
   const {rail,review}=catalog
   const {settings,inScene,filmUI}=session
@@ -46,6 +47,8 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
       audio:sound.enabled,encounter:actors.scenario,lengthOf:clock.lengthOf,pic
     })
     if(panel)stats()
+    ratings.sync()
+    infoThumb.sync(state)
   }
   function updateTrack(span=clock.lengthOf()){
     const {state,creativeMode}=session
@@ -73,6 +76,7 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
     clock.pendingHud=false
     const {state,currentDoc,soloContext,creativeMode,stage}=session
     review.sync(currentDoc?null:state.id)
+    versions.sync()
     document.body.classList.toggle('cinematic',filmUI())
     const look=settings.linkedTheme?state.style:'cinematic'
     if(document.body.dataset.look!==look)document.body.dataset.look=look

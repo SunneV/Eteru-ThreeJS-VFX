@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"信息",
   creative:"创意",
   combat:"战斗",
   survival:"生存模式",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"版本",
+  versionOriginal:"版本 1:原始效果",
+  versionRedrawn:"版本 {number}:重制效果",
+  effectInfo:"关于此效果",
+  copyName:"复制名称",
+  copyLink:"复制链接",
+  nameCopied:"名称已复制",
+  whatHappens:"过程",
+  tags:"标签",
+  rateVersion:"评分",
+  rateScore:"评分 {score}/5",
+  versionNote:"评论",
+  versionNoteHint:"哪些可取,哪些要改",
+  ratingNotSaved:"评分未保存。请检查本地服务器是否正在运行。",
   renderingInterruptedWaitingForGraphicsContextRecovery:"渲染已中断，正在等待图形上下文恢复…",
   creatorAndVersion:"创作者与版本",
   studioVisits:"工作室访问量",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"仅预览 {name}",
   showResults:"显示 {count} 项",
   weapons:"武器"
+}
+export const seedPlan={
+  title:"此种子决定：",
+  counts:"{label} {min}–{max}",
+  versions:"{label}（{count} 种）",
+  count:"元素数量",
+  layout:"布局",
+  shape:"形状",
+  size:"比例",
+  path:"轨迹",
+  order:"顺序",
+  rhythm:"节奏",
+  pattern:"图案",
+  direction:"方向",
+  debris:"碎屑与微粒",
+  ending:"结尾",
+  pose:"姿态",
+  plates:"板片大小",
+  star:"星形角数",
+  signs:"符号数",
+  beats:"脉动次数",
+  arms:"螺旋臂数"
 }

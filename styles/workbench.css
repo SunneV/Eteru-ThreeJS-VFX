@@ -49,6 +49,41 @@ body.noHud #panels{display:none}
 #hud .seedBar button{padding-inline:7px}
 #hud .seedBar .ico{width:16px;height:16px}
 body:is(.documentView,.creativeActive,.combatActive) #hud .seedBar{display:none}
+
+/* The original and its redraws, under the tool tabs. */
+#hud #versionBar{
+  position:absolute;top:var(--toolsTop);left:50%;transform:translateX(-50%);z-index:4;pointer-events:auto;display:flex;gap:3px;padding:4px;
+  background:var(--bar-bg);border-radius:11px;border:1px solid var(--bar-line);
+  box-shadow:inset 0 1px #ffffff12,0 4px 16px #02070c45,0 1px 3px #02070c30;backdrop-filter:blur(10px)
+}
+#hud #versionBar[hidden]{display:none}
+#versionBar button{height:28px;min-width:46px;border-radius:7px;border:1px solid transparent;font-size:.82rem;font-weight:850}
+#versionBar button:hover{background-color:var(--veil)}
+#versionBar button[aria-pressed=true],.rateRow button[aria-pressed=true]{background:var(--forest);color:var(--paper);border-color:var(--accent)}
+
+/* Info: what the effect is, and the rating given to it in the local editor. */
+.effectInfo{display:grid;gap:7px;font-size:.82rem;line-height:1.42}
+.effectInfo :is(h3,h4,p,ol,ul){margin:0}
+.infoHead{display:grid;grid-template-columns:104px minmax(0,1fr);gap:11px;align-items:center}
+.infoHead .thumb{width:104px;height:78px;min-height:0;max-height:none;border-radius:7px}
+.infoHead .thumb>.etch{width:26px;height:26px;color:var(--color2)}
+.infoHead h3{margin:0 0 3px}
+.effectInfo h3{font:850 1.2rem/1.2 Nunito,system-ui,sans-serif;color:var(--ink)}
+.effectInfo :is(h4,label){font-size:.8rem;font-weight:850;margin-top:7px}
+.effectInfo p,.effectInfo li{font-weight:680}
+.effectInfo ol{padding:0;list-style:none;display:grid;gap:5px}
+.effectInfo .tagList{padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
+.tagList li{padding:2px 8px;border-radius:6px;background:var(--veil);font-size:.74rem}
+.copyRow{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.copyRow .ico{width:14px;height:14px}
+.rateRow{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#editor .rateRow .seg{height:38px;padding:0;font-size:1rem;font-weight:850;border:1px solid var(--bar-line)}
+#versionNote{
+  width:100%;min-height:84px;padding:8px 10px;resize:vertical;font:700 .82rem/1.4 Nunito,system-ui,sans-serif;
+  color:var(--ink);background:var(--veil);border:1px solid var(--bar-line);border-radius:7px
+}
+body.hasVersions #hud :is(.shieldHealth,#soloBanner),body.hasVersions #livePill{top:calc(var(--toolsTop) + 46px)}
+body.hasVersions #livePopover{top:calc(var(--toolsTop) + 88px)}
 @media(max-width:710px){
   #hud .cameraBar .seedBar{width:233px}
   #hud .seedBar button span{display:none}
@@ -234,6 +269,10 @@ body:not(.compactTime,.documentView,.creativeActive,.combatActive) #panels{margi
   #hud #score .scaleTools{padding-left:5px}
   #hud .transport{gap:7px}
   #score .live{padding-left:6px}
+}
+/* Between the wide docks the tabs keep their names and drop the icons. */
+@media(min-width:1560px) and (max-width:1780px){
+  #hud .tools .art{display:none}
 }
 @media(max-width:1300px){
   #hud .tools button{font-size:.765rem;gap:3px}

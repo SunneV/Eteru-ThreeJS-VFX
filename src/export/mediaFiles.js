@@ -1,6 +1,7 @@
 import {sourceArchive,moduleTemplate} from './source.js'
 import {projectArchive} from './archive.js'
 import {renderModule} from './module.js'
+import {kindsOf} from '../core/registry.js'
 
 export const project=s=>JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)
 const fileSlug=text=>String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
@@ -34,7 +35,7 @@ export async function saveModule(state,doc=null,usedKinds=null){
     return
   }
   const settings=structuredClone(state)
-  const used=[settings.kind,...(settings.mods||[])]
+  const used=kindsOf(settings)
   const out=renderModule(await moduleTemplate(used),settings)
   download(new Blob([out],{type:'text/javascript'}),base(settings)+'.mjs')
 }

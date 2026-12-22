@@ -18,7 +18,7 @@ import {createCreativeOpener} from './creativeOpener.js'
 import {onRoll} from '../engine/retime.js'
 import {createMonitor} from './monitor.js'
 import {bindAim} from './aim.js'
-import {createEditorStatus,createPreview,prepareEditor,schedulePrefetch,startsInScene,startupRoute} from './editorStartup.js'
+import {createEditorStatus,createPreview,prepareEditor,schedulePrefetch,startsInScene,startupKinds,startupRoute} from './editorStartup.js'
 import {art} from './art.js'
 import {icon,engraving} from './icons.js'
 import {bindPalette} from './paletteEditor.js'
@@ -38,6 +38,9 @@ import {createSceneControls,createScenePlayer,createSoloInspector} from './edito
 import {createWorkspaceNavigation} from './editorNavigation.js'
 import {createWorkspaceActions} from './workspaceActions.js'
 import {createPanelControls} from './panelControls.js'
+import {createVersionBar} from './versionBar.js'
+import {createRatings} from './infoPanel.js'
+import {localLiveHost} from './liveProtocol.js'
 import {createLibraryActions} from './libraryActions.js'
 import {createPlaybackActions} from './playbackActions.js'
 import {createEditorDocuments} from './editorDocuments.js'
@@ -64,6 +67,8 @@ const reviewing=query.get('review')==='legends'
 const requestedId=Number(query.get('fx'))||(reviewing?firstStudyId:0)
 const session=createEditorSession(query,requestedId,reviewing)
 const {settings,filmUI,inScene,currentSceneId}=session
+// The local editor is where effects are reviewed, so it opens with Info.
+if(localLiveHost(globalThis.location,document)&&innerWidth>=1050)session.panel='info'
 const pic=k=>'<span class="art">'+(filmUI()?engraving(k):art(k))+'</span>'
 const actorPreview=createActorPreview(session.state,query)
 const clock=createEditorClock(session,actorPreview,requestedId)
@@ -153,8 +158,10 @@ const editorPalette=bindPalette(editor,{
   preview(colors){session.state={...session.state,colors};clock.dirty=true},
   commit(colors){saveChange({...session.state,colors});refresh(true)}
 })
+const versions=createVersionBar({hud,session,restart(next){clock.time=0;clock.playing=true;edit(next)}})
+const ratings=createRatings({events:appEvents,editor,session,toast})
 view=createEditorView({
-  session,clock,actors:actorPreview,studio:studioWorkspace,catalog,timeline,sequencer,palette:editorPalette,sound,pic
+  session,clock,actors:actorPreview,studio:studioWorkspace,catalog,timeline,sequencer,palette:editorPalette,sound,pic,versions,ratings
 })
 const {renderHud,syncHud,renderPanel}=view
 const changes=createEditorChanges({session,clock,documents,view})
@@ -217,7 +224,7 @@ const shareActions={
 }
 
 const actions=actionMap(
-  workspaceActions,scenes.actions,actors.actions,catalogActions,playbackActions,panels.actions,shareActions
+  workspaceActions,scenes.actions,actors.actions,catalogActions,playbackActions,panels.actions,versions.actions,ratings.actions,shareActions
 )
 
 function handle(action){
@@ -359,8 +366,7 @@ function disposeApp(event){
 }
 appEvents.on(window,'pagehide',disposeApp)
 
-const bootKinds=[session.state.kind,...(session.state.mods||[]),'classic']
-const initial=prepareEditor(query,bootKinds,combatEntry.warm)
+const initial=prepareEditor(query,startupKinds(session.state),combatEntry.warm)
 const removeLanguageListener=onLanguageChange(()=>{
   if(session.disposed||!session.stage)return
   if(session.survival)return

@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Инфо",
   creative:"Творчество",
   combat:"Бой",
   survival:"Выживание",
@@ -2351,6 +2352,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Версия",
+  versionOriginal:"Версия 1: исходный эффект",
+  versionRedrawn:"Версия {number}: переработанный эффект",
+  effectInfo:"Об этом эффекте",
+  copyName:"Копировать имя",
+  copyLink:"Копировать ссылку",
+  nameCopied:"Имя скопировано",
+  whatHappens:"Что происходит",
+  tags:"Теги",
+  rateVersion:"Оценка",
+  rateScore:"Оценка {score} из 5",
+  versionNote:"Комментарий",
+  versionNoteHint:"Что работает, что изменить",
+  ratingNotSaved:"Оценка не сохранена. Проверьте, запущен ли локальный сервер.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Рендеринг прерван. Ожидание восстановления графического контекста…",
   creatorAndVersion:"Автор и версия",
   studioVisits:"Посещения студии",
@@ -2686,4 +2701,26 @@ export const workspace={
   previewOnly:"Предпросмотр только: {name}",
   showResults:"Показать ({count})",
   weapons:"Оружие"
+}
+export const seedPlan={
+  title:"Это зерно определяет:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} (версий: {count})",
+  count:"число элементов",
+  layout:"расположение",
+  shape:"формы",
+  size:"пропорции",
+  path:"траектории",
+  order:"порядок",
+  rhythm:"ритм",
+  pattern:"рисунок",
+  direction:"направление",
+  debris:"осколки и частицы",
+  ending:"завершение",
+  pose:"позы",
+  plates:"размер пластин",
+  star:"лучи звезды",
+  signs:"знаки",
+  beats:"пульсации",
+  arms:"витки"
 }

@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Info",
   creative:"Kreator",
   combat:"Walka",
   survival:"Przetrwanie",
@@ -2351,6 +2352,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Wersja",
+  versionOriginal:"Wersja 1: oryginalny efekt",
+  versionRedrawn:"Wersja {number}: przerobiony efekt",
+  effectInfo:"O tym efekcie",
+  copyName:"Kopiuj nazwę",
+  copyLink:"Kopiuj link",
+  nameCopied:"Nazwa skopiowana",
+  whatHappens:"Co się dzieje",
+  tags:"Tagi",
+  rateVersion:"Ocena",
+  rateScore:"Ocena {score} na 5",
+  versionNote:"Komentarz",
+  versionNoteHint:"Co działa, co zmienić",
+  ratingNotSaved:"Ocena nie została zapisana. Sprawdź, czy działa serwer lokalny.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Renderowanie przerwane. Oczekiwanie na odzyskanie kontekstu graficznego…",
   creatorAndVersion:"Twórca i wersja",
   studioVisits:"Wizyty w studiu",
@@ -2686,4 +2701,26 @@ export const workspace={
   previewOnly:"Podgląd tylko: {name}",
   showResults:"Pokaż wyniki ({count})",
   weapons:"Broń"
+}
+export const seedPlan={
+  title:"To ziarno zmienia:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} (wersje: {count})",
+  count:"liczba elementów",
+  layout:"układ",
+  shape:"kształty",
+  size:"proporcje",
+  path:"tory ruchu",
+  order:"kolejność",
+  rhythm:"rytm",
+  pattern:"rysunek",
+  direction:"kierunek",
+  debris:"drobiny i odłamki",
+  ending:"zakończenie",
+  pose:"pozy",
+  plates:"wielkość płyt",
+  star:"ramiona gwiazdy",
+  signs:"znaki",
+  beats:"pulsy",
+  arms:"zwoje"
 }

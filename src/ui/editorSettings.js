@@ -8,6 +8,7 @@ import {defaultState,layerKinds as extra,moods as skies,numberFields,qualities a
 import {shots,rates} from './camera.js'
 import {applyLook,looks,normalizeLooks} from './profiles.js'
 import {readVariation,restorePalettes} from './variation.js'
+import {versionOf,withVersion} from '../catalog/versions.js'
 
 export function updateDuration(s){
   s.duration=durationFor(s)
@@ -15,7 +16,7 @@ export function updateDuration(s){
 }
 export function parseState(data){
   if(!data||!Number.isInteger(data.id)||!byId.has(data.id))throw new Error(t('navigation.unrecognizedEffectId'))
-  const s=defaultState(data.id)
+  const s=withVersion(defaultState(data.id),versionOf(data))
   if(s.surfaceResponse)Object.assign(s,readReactions(data,reactions[s.surfaceResponse].defaults))
   s.looks=normalizeLooks(data.looks,numberFields)
   if(Object.hasOwn(looks,data.style))Object.assign(s,looks[data.style])
@@ -30,7 +31,7 @@ export function parseState(data){
   if([0,15,24,30,60,90,120,144,165,240].includes(data.hz))s.hz=data.hz
   if(['auto','0','1','2','3'].includes(data.lod))s.lod=data.lod
   const own=controlsOf(s)
-  if(!own.shieldModes&&s.shieldMode&&data.shieldMode==='active')s.shieldMode='active'
+  if(!own.shieldModes&&s.shieldMode&&['active','still'].includes(data.shieldMode))s.shieldMode=data.shieldMode
   if(own.shieldModes)own.parse(s,data)
   if(['effect',...rates.slice(1)].includes(data.cameraCadence))s.cameraCadence=data.cameraCadence
   if(rates.includes(data.cadence))s.cadence=data.cadence

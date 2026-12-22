@@ -3,6 +3,7 @@ import {allKinds,kindOf} from '../core/registry.js'
 import {eventMarks} from './timing.js'
 import {customEffects} from './custom.js'
 import {effects as original,categories as names} from './legacy.js'
+import {takeOf} from '../core/forms.js'
 import {slug} from '../core/slug.js'
 import {reactions} from '../core/reactionSettings.js'
 
@@ -57,11 +58,20 @@ for(const [reaction,{key,kind,defaults}] of Object.entries(reactions)){
 
 // Launch formations of the kind that declares them (volley).
 export const patternNames=allKinds().find(d=>d.controls?.patterns)?.controls.patterns??{}
+// A record without the time that its form adds to the take.
+function published(id){
+  const ref=byId.get(id),{lead,tail}=ref?takeOf(ref):{}
+  return lead||tail?{...ref,duration:ref.duration-lead-tail}:ref
+}
 export function durationFor(s){
+  const {lead,tail}=takeOf(s)
+  return firstDuration(s)+lead+tail
+}
+function firstDuration(s){
   const d=kindOf(s.kind)
   // Classic emitters derive their take from the emitter period of the look.
   if(d.period)return d.period({...s,style:s.style==='natural'?'cinematic':s.style},s.loop)
-  const ref=byId.get(s.id)
+  const ref=published(s.id)
   return d.duration?d.duration(s,ref):ref.duration
 }
 export function timeMarks(s){

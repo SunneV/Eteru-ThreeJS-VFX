@@ -5,6 +5,7 @@ import {cameraPanel,cadencePicker} from './camera.js'
 import {colorPanel} from './paletteEditor.js'
 import {styleOptions} from './profiles.js'
 import {section} from './inspector.js'
+import {infoPanel} from './infoPanel.js'
 import {escapeHtml as esc,translatedHtml as th} from './dom.js'
 import {icon} from './icons.js'
 import {btn,ib,num,pressed,tick,tools} from './editorButtons.js'
@@ -57,6 +58,7 @@ export function renderEditorPanel(editor,panel,context){
   const [image,label,title]=panel==='tech'?tech():tools()[panel]
   let body=''
   if(panel==='tech')body=performancePanel()
+  if(panel==='info')body=infoPanel(s)
   if(panel==='camera')body=cameraPanel(s,{range,optionsList,btn,icon,audio})
   if(panel==='params')body=parameterPanel(context,{range,optionsList,segments})
   if(panel==='style')body=btn('linkTheme',`${t('controls.matchInterfaceToStyle')} `+(linkedTheme?t('controls.on'):t('controls.off')),t('controls.matchInterfaceToStyle2'),'action themeSwitch',pressed(linkedTheme))+
@@ -68,6 +70,6 @@ export function renderEditorPanel(editor,panel,context){
   if(panel==='layers')body=layerPanel(context,layer)
   const previous=editor.dataset.panel===panel?editor.scrollTop:0
   editor.dataset.panel=panel
-  editor.innerHTML=`<header title="${th('controls.dragToMoveDoubleClickToReset')}">`+icon('grip')+pic(image)+'<h2>'+esc(title||label)+'</h2>'+ib('resetPanel','restart',t('controls.resetSectionSettings'))+ib('closePanel','close',t('controls.closePanel'))+'</header><div class="content">'+body+'</div>'
+  editor.innerHTML=`<header title="${th('controls.dragToMoveDoubleClickToReset')}">`+icon('grip')+pic(image)+'<h2>'+esc(title||label)+'</h2>'+(panel==='info'?'':ib('resetPanel','restart',t('controls.resetSectionSettings')))+ib('closePanel','close',t('controls.closePanel'))+'</header><div class="content">'+body+'</div>'
   editor.scrollTop=previous
 }

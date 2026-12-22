@@ -127,8 +127,22 @@ function collectRuntimes(mod){
   return out
 }
 export function isPackLoaded(key){return loaded.has(key)}
+// An authored form redraws a single preset of a shared kind. Each one is a
+// module of its own, loaded with the kind and layers of the record using it.
+const formKey=name=>'form:'+name,forms=new Map()
+export const kindsOf=record=>[record.kind,...(record.mods??[]),...(record.form?[formKey(record.form)]:[])]
+// The same list for the render block of a document.
+export const kindsOfRender=({kind,params})=>kindsOf({kind,form:params?.form})
+export function registerForm(name,build){
+  forms.set(name,build)
+  loaded.add(formKey(name))
+}
+export function registerFormLoader(name,load){
+  registerLoader(formKey(name),[formKey(name)],async()=>{registerForm(name,(await load()).default)})
+}
+export const formOf=name=>forms.get(name)
 export function isKindLoaded(kind){
-  return runtimes.has(kind)||(loaded.has('classic')&&!kindOwner.has(kind))
+  return runtimes.has(kind)||loaded.has(kind)||(loaded.has('classic')&&!kindOwner.has(kind))
 }
 export function areKindsLoaded(list){
   if(!loaded.has('classic')&&loaders.has('classic'))return false

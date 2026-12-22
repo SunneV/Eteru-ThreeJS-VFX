@@ -1,5 +1,6 @@
 // Renderer metadata, the static fallback model and dynamic registry entries.
 import {allKinds,controlsOf,kindOf,knownKind} from '../registry.js'
+import {formNames} from '../forms.js'
 import {defaults,layerKinds,numberFields} from './state.js'
 import {reactionChoices,reactions} from '../reactionSettings.js'
 
@@ -89,6 +90,7 @@ const classicSharedParams={
   ...Object.fromEntries(Object.entries(classicStrings).map(([k,v])=>[k,{description:'Classic renderer parameter.',type:'string',enum:v}])),
   ...Object.fromEntries(classicNumbers.map(k=>[k,{description:'Classic renderer parameter.',type:['boltContacts','boltCycles','beamColumns','projectileCount','sealLobes','shieldCopies','streamLanes','sunbeamRays','swirlArms','trackVariant'].includes(k)?'integer':'number'}])),
   ...Object.fromEntries(classicBooleans.map(k=>[k,{description:'Classic renderer flag.',type:'boolean'}])),
+  form:{description:'Authored form that replaces the shared renderer of this kind.',type:'string',enum:formNames},
   fieryFilm:{description:'Classic film flag.',type:'boolean'},
   hearthCandle:{description:'Classic hearth candle flag.',type:'boolean'},
   hearthFuel:{description:'Hearth fuel mode.',type:'string',enum:['bed','wide']},

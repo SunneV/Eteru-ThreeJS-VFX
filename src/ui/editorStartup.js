@@ -4,7 +4,7 @@ import {byId} from '../catalog/collection.js'
 import {nextID} from '../catalog/groups.js'
 import {SCENE_BY_ID} from '../catalog/scenes.js'
 import {readCombat} from '../combat/links.js'
-import {areKindsLoaded,ensureKinds} from '../core/registry.js'
+import {areKindsLoaded,ensureKinds,kindsOf} from '../core/registry.js'
 import {createFlatStage} from '../engine/flat/stage.js'
 import {createPreviewStage} from './previewRenderer.js'
 import {decodeDocHash} from './liveProtocol.js'
@@ -27,8 +27,7 @@ export function schedulePrefetch(currentId){
   for(const id of [nextID(currentId,-1),nextID(currentId,1)]){
     const rec=byId.get(id)
     if(!rec)continue
-    kinds.add(rec.kind)
-    for(const mod of rec.mods||[])kinds.add(mod)
+    for(const kind of kindsOf(rec))kinds.add(kind)
   }
   for(const k of ['babylon','vault','kiln','electric','current','bastion','volley'])kinds.add(k)
   const pending=[...kinds].filter(k=>!areKindsLoaded([k]))
@@ -46,6 +45,10 @@ export function schedulePrefetch(currentId){
 }
 
 const wantsCombat=query=>query.has('combat')||query.get('library')==='attacks'
+
+// A link opens an effect before the picker runs, so the form that redraws the
+// preset has to be loaded here too.
+export const startupKinds=state=>[...kindsOf(state),'classic']
 
 // Resolve direct attack links alongside the initial effect. The loader
 // stays visible until both are ready. Shared documents have priority.

@@ -1,3 +1,4 @@
+import {kindsOf} from '../core/registry.js'
 import {serialize} from '../export/jsIndex.js'
 import {renderModule} from '../export/module.js'
 import {base as fileBase,project} from '../export/files.js'
@@ -94,7 +95,7 @@ export async function exportState(s,target,opts={}){
     return {files:out,notes}
   }
   if(target==='threejs-module'){
-    const usedKinds=[...new Set([s.kind,...(s.mods||[])].filter(Boolean))]
+    const usedKinds=[...new Set(kindsOf(s).filter(Boolean))]
     const template=opts.template??await opts.loadTemplate?.(usedKinds)
     if(typeof template!=='string')fail('threejs-module needs opts.template, the linked effect template (Node: makeTemplate() in scripts/assets.mjs; browser: moduleTemplate()).','needs_template')
     return {files:[text(fileBase(s)+'.mjs',renderModule(template,structuredClone(s)))],notes}

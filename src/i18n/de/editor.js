@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Info",
   creative:"Kreativ",
   combat:"Kampf",
   survival:"Überleben",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Version",
+  versionOriginal:"Version 1: ursprünglicher Effekt",
+  versionRedrawn:"Version {number}: überarbeiteter Effekt",
+  effectInfo:"Über diesen Effekt",
+  copyName:"Name kopieren",
+  copyLink:"Link kopieren",
+  nameCopied:"Name kopiert",
+  whatHappens:"Was passiert",
+  tags:"Tags",
+  rateVersion:"Bewertung",
+  rateScore:"{score} von 5 Punkten",
+  versionNote:"Kommentar",
+  versionNoteHint:"Was funktioniert, was sich ändern soll",
+  ratingNotSaved:"Bewertung nicht gespeichert. Prüfen Sie, ob der lokale Server läuft.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Rendering unterbrochen. Warte auf Wiederherstellung des Grafikkontexts…",
   creatorAndVersion:"Ersteller und Version",
   studioVisits:"Studio-Besuche",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"Nur {name} in Vorschau",
   showResults:"{count} anzeigen",
   weapons:"Waffen"
+}
+export const seedPlan={
+  title:"Dieser Seed bestimmt:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} Versionen)",
+  count:"Anzahl der Elemente",
+  layout:"Anordnung",
+  shape:"Formen",
+  size:"Proportionen",
+  path:"Bahnen",
+  order:"Reihenfolge",
+  rhythm:"Rhythmus",
+  pattern:"Zeichnung",
+  direction:"Richtung",
+  debris:"lose Teilchen",
+  ending:"Ausklang",
+  pose:"Posen",
+  plates:"Größe der Platten",
+  star:"Zacken des Sterns",
+  signs:"Zeichen",
+  beats:"Pulse",
+  arms:"Windungen"
 }

@@ -1476,6 +1476,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"Értékelések olvasása",
   editor:"Projekt olvasása",
   search:"Könyvtár keresése",
   get:"Effekt olvasása",

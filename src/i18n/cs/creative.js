@@ -1480,6 +1480,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"Číst hodnocení",
   editor:"Načíst projekt",
   search:"Hledat v knihovně",
   get:"Načíst efekt",

@@ -5,6 +5,7 @@ import {deflateRawSync,gzipSync} from 'node:zlib'
 import {build} from 'esbuild'
 import {zip} from '../src/export/archive.js'
 import {placeholder,renderModule} from '../src/export/module.js'
+import {formNames} from '../src/core/forms.js'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
@@ -110,14 +111,22 @@ export async function makeTemplate(kinds=null){
     runtimeSetup=["import './src/runtime.js'"]
     needActors=true;needStage=true
   }else{
-    const imports=["import './src/kinds.js'","import {definePackRuntime,defineRuntime,registerRuntime} from './src/core/registry.js'"]
+    const imports=["import './src/kinds.js'","import {definePackRuntime,defineRuntime,registerForm,registerRuntime} from './src/core/registry.js'"]
     const regNames=[]
     const seenPackFiles=new Set()
     let needClassic=false,needBlocks=false
+    const formSetup=[]
     for(const k of list){
       if(k==='__actors__'){needActors=true;continue}
       if(k==='__stage__'){needStage=true;continue}
       if(k.startsWith('blk-')){needBlocks=true;continue}
+      if(k.startsWith('form:')){
+        const name=k.slice(5)
+        if(!formNames.includes(name))throw Error('Unknown form '+name)
+        imports.push(`import form_${name} from './src/effects/forms/${name}.js'`)
+        formSetup.push(`registerForm('${name}',form_${name})`)
+        continue
+      }
       if(Object.hasOwn(packRuntimeImports,k)){
         const file=packRuntimeImports[k]
         if(!seenPackFiles.has(file)){
@@ -148,7 +157,7 @@ export async function makeTemplate(kinds=null){
       imports.push("const rt_shared=definePackRuntime({key:'*',kinds:[],layers:[{key:'transport',build:transport},{key:'volume',build:atmosphere,main:true,supports:supportsAtmosphere}]})")
       regNames.push('rt_shared')
     }
-    runtimeSetup=[...imports,`registerRuntime(${regNames.join(',')})`]
+    runtimeSetup=[...imports,...formSetup,`registerRuntime(${regNames.join(',')})`]
   }
 
   const runtimeMods=[

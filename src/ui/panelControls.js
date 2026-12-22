@@ -6,6 +6,7 @@ import {panelDefaults} from './editorPresets.js'
 import {icon} from './icons.js'
 import {registerSections} from './inspector.js'
 import {bindPanels} from './panels.js'
+import {names} from '../i18n/lang.js'
 import {applyLook} from './profiles.js'
 import {roseSelection,variationLink} from './variation.js'
 
@@ -33,6 +34,11 @@ export function createPanelControls({session,clock,dialogs,view,rail,media,edit,
   function raiseRail(){
     if(innerWidth<1050)closePanel()
     raise($('#rail'))
+  }
+  function copy(text,label,done){
+    const fallback=()=>{if(!session.disposed)window.prompt(label,text)}
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>toast(done),fallback)
+    else fallback()
   }
   function restartWith(patch){
     clock.time=0
@@ -85,10 +91,10 @@ export function createPanelControls({session,clock,dialogs,view,rail,media,edit,
       if(patch)restartWith(patch)
     },
     variationLink(){
-      const link=variationLink(session.state,location.href)
-      const fallback=()=>{if(!session.disposed)window.prompt(t('controls.copyVariationLink'),link)}
-      if(navigator.clipboard?.writeText)navigator.clipboard.writeText(link).then(()=>toast(t('navigation.variationLinkCopied')),fallback)
-      else fallback()
+      copy(variationLink(session.state,location.href),t('controls.copyVariationLink'),t('navigation.variationLinkCopied'))
+    },
+    copyName(){
+      copy(names(session.state)[0],t('navigation.copyName'),t('navigation.nameCopied'))
     },
     seed(){restartWith({seed:crypto.getRandomValues(new Uint32Array(1))[0]})},
     air({key}){edit({wind:+key})},

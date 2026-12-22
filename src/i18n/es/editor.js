@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Info",
   creative:"Creativo",
   combat:"Combate",
   survival:"Supervivencia",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Versión",
+  versionOriginal:"Versión 1: efecto original",
+  versionRedrawn:"Versión {number}: efecto rediseñado",
+  effectInfo:"Sobre este efecto",
+  copyName:"Copiar nombre",
+  copyLink:"Copiar enlace",
+  nameCopied:"Nombre copiado",
+  whatHappens:"Qué ocurre",
+  tags:"Etiquetas",
+  rateVersion:"Valoración",
+  rateScore:"Valoración {score} de 5",
+  versionNote:"Comentario",
+  versionNoteHint:"Qué funciona, qué cambiar",
+  ratingNotSaved:"No se guardó la valoración. Comprueba que el servidor local esté en marcha.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Renderizado interrumpido. Esperando a que se recupere el contexto gráfico…",
   creatorAndVersion:"Autor y versión",
   studioVisits:"Visitas al estudio",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"Previsualizar solo {name}",
   showResults:"Mostrar {count}",
   weapons:"Armas"
+}
+export const seedPlan={
+  title:"Esta semilla decide:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} versiones)",
+  count:"número de elementos",
+  layout:"disposición",
+  shape:"formas",
+  size:"proporciones",
+  path:"trayectorias",
+  order:"orden",
+  rhythm:"ritmo",
+  pattern:"dibujo",
+  direction:"dirección",
+  debris:"fragmentos y partículas",
+  ending:"final",
+  pose:"poses",
+  plates:"tamaño de las placas",
+  star:"puntas de la estrella",
+  signs:"signos",
+  beats:"pulsos",
+  arms:"espirales"
 }

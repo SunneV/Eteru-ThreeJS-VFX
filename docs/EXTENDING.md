@@ -31,6 +31,19 @@ Each kind and pack is split into two descriptors in [src/core/registry.js](../sr
 
 Central code asks the registry (`kindOf`, `paramsOf`, `interfaceOf`, `runtimeOf`, `cameraOf`, `lookOf`, `searchOf`, `controlsOf`, `scoreOf`, `packOf`) and never compares kind names; the ratchet keeps `kindCentral` at 0. `kindFields`, `runtimeFields`, `packFields`, and `packRuntimeFields` in [src/core/registry.js](../src/core/registry.js) validate every field at definition time, so typos fail immediately.
 
+## Redrawing One Preset (Authored Forms)
+
+A form redraws a single preset and keeps its ID, name, palette, duration and contacts. It is a module of its own, loaded only when a preset needs it.
+
+The published preset stays version 1 and is what opens by default. A redraw is version 2, and a correction of it replaces that form. When the owner prefers a redraw, it takes the place of the original: its row in `src/catalog/legacy*.js` gets `form=<name>` (and only the layers it still uses), the ID leaves the list of version 2, and what served the old look alone goes. The preset then has one version. The editor shows **V1** and **V2** under the tool tabs, links choose with `&v=2`, and [src/catalog/versions.js](../src/catalog/versions.js) turns settings from one version into another. In the local editor **Info** gives every version a score from 1 to 5 and a comment. The dev server keeps them in `.vfx-workspace/ratings.json`, and the MCP tool `vfx_ratings` reads them.
+
+1. Write `src/effects/forms/<name>.js`. The default export is `(group, recipe) => update(time, windX, windZ)`. The named export `plan(seed)` returns everything the seed decides, structure first: counts, layout, shapes, paths.
+2. Build it from the parts in [src/effects/formKit/](../src/effects/formKit/index.js): `surface` (bent sheets, tubes, shells), `bodies` (rigid copies), `volume` (marched fire, smoke, mist), `motes` (loose matter) and `mark` (drawings on the ground). The parts own normals, soft depth, copies and draw order. The look stays in the form.
+3. Describe the seed in [src/core/forms.js](../src/core/forms.js): `count:[5,9]` for a range, `layout:3` for versions, `path:true` for a free change. The editor shows it under the seed field and the API returns it as `seedDecides`.
+4. Export the form in `src/effects/formRuntime.js` and name its preset IDs in [src/catalog/authored.js](../src/catalog/authored.js), in the list of the version (a preset that has no original to keep takes `form=<name>` in its row). A form that only adds to the original also goes into `accents` and sets `accent=true` on its function: the original then draws as before.
+
+`tests/forms.test.mjs` checks every form: the seed description must be true over 400 seeds, level of detail 2 keeps less than 40 % of the vertices, at most seven draws, and equal seeds give equal takes. Read contact times through `contacts(recipe)` so sound and camera stay in step.
+
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/fireweed/index.js`. It exports:

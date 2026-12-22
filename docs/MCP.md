@@ -82,6 +82,7 @@ The Live event stream shares a poller across up to 32 connected clients. Extra c
 | `vfx_engines` | List export targets, engine versions, shader languages and options. |
 | `vfx_capabilities` | Read registered blocks, sockets, weapons, motion clips, stages, preview modes, renderer kinds and live sync status. |
 | `vfx_editor` | Read the explicitly shared Creative project, selected layer, playhead in seconds and revision token. |
+| `vfx_ratings` | Read the scores (1 to 5) and comments given under **Info** in the local editor. Filter by `id`, `max_score`, `unrated` or `noted`. |
 | `vfx_library` | After **Share My FX**, list projects, get a document or list versions. Read an exact version with `myfx:<id>:<version>`. |
 | `vfx_gizmo` | Edit 31 document controls including transforms, spline knots, layer groups, timing, markers and camera keys. See [the handle reference](AUTHOR.md). |
 | `vfx_director` | Plan a projectile, detonation, healing pulse, shield, ground marker or atmosphere from an effect. |

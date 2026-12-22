@@ -2,12 +2,12 @@ import {t} from '../i18n/runtime.js'
 import '../loaders.js'
 import {createThumbQueue} from './thumbQueue.js'
 import {createWebGLThumbRenderer} from './thumbRenderer.js'
-import {ensureKinds} from '../core/registry.js'
-import {packKeyOf} from '../catalog/collection.js'
+import {ensureKinds,kindsOf} from '../core/registry.js'
+import {byId,packKeyOf} from '../catalog/collection.js'
 import {slug} from '../core/slug.js'
 import {reactions} from '../core/reactionSettings.js'
 import {version} from '../i18n/lang.js'
-import {featured,loadBakedStills,previews,stills} from './stillManifest.js'
+import {featured,loadBakedStills,previews,redrawn,stills} from './stillManifest.js'
 
 export {loadBakedStills}
 
@@ -15,9 +15,11 @@ const FRAME_BUDGET_MS=4,MAX_MEM=256
 const DB_NAME='eteru-vfx-thumbs-v1',STORE_NAME='thumbs'
 export const RENDERER_VERSION=version+'-t1'
 
-export const stillFor=e=>e&&!e.surfaceResponse?stills[e.id]?.[1]||previews[e.id]||featured[e.id]||null:null
+// A further version has no baked picture. The one under its ID shows what the
+// preset opens with.
+export const stillFor=e=>e&&!e.surfaceResponse&&e.form===byId.get(e.id)?.form?redrawn[e.id]||stills[e.id]?.[1]||previews[e.id]||featured[e.id]||null:null
 
-const recipeFields=['id','kind','variant','colors','duration','loop','seed','shieldMode','main','mods',
+const recipeFields=['id','kind','form','variant','colors','duration','loop','seed','shieldMode','main','mods',
   'density','scale','height','girth','stretch','volume','parallax','rate','turbulence',
   'count','interval','pattern','realm','depth','aperture','target','arrow','aim','cine']
 
@@ -182,7 +184,7 @@ export function createThumbEngine({
       if(!job)return
       try{
         if(!staged){
-          await ensureKinds([job.e.kind,...(job.e.mods||[]),'classic'])
+          await ensureKinds([...kindsOf(job.e),'classic'])
           if(!queue.owns(job))return
           if(!job.targets.size)continue
           const prep=renderer.prepare(job.e,job.state)

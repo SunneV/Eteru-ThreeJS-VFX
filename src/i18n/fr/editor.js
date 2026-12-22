@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Infos",
   creative:"Créatif",
   combat:"Combat",
   survival:"Survie",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Version",
+  versionOriginal:"Version 1 : effet d’origine",
+  versionRedrawn:"Version {number} : effet retravaillé",
+  effectInfo:"À propos de cet effet",
+  copyName:"Copier le nom",
+  copyLink:"Copier le lien",
+  nameCopied:"Nom copié",
+  whatHappens:"Ce qui se passe",
+  tags:"Étiquettes",
+  rateVersion:"Note",
+  rateScore:"Note {score} sur 5",
+  versionNote:"Commentaire",
+  versionNoteHint:"Ce qui fonctionne, ce qu’il faut changer",
+  ratingNotSaved:"Note non enregistrée. Vérifiez que le serveur local est lancé.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Rendu interrompu. Attente de la restauration du contexte graphique…",
   creatorAndVersion:"Créateur et version",
   studioVisits:"Visites du studio",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"Aperçu seul : {name}",
   showResults:"Afficher {count}",
   weapons:"Armes"
+}
+export const seedPlan={
+  title:"Cette graine décide :",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} versions)",
+  count:"nombre d’éléments",
+  layout:"disposition",
+  shape:"formes",
+  size:"proportions",
+  path:"trajectoires",
+  order:"ordre",
+  rhythm:"rythme",
+  pattern:"dessin",
+  direction:"direction",
+  debris:"débris et particules",
+  ending:"fin",
+  pose:"poses",
+  plates:"taille des plaques",
+  star:"branches de l’étoile",
+  signs:"signes",
+  beats:"pulsations",
+  arms:"spires"
 }

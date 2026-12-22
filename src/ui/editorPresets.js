@@ -1,6 +1,6 @@
 import {t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
-import {allKinds,areKindsLoaded,controlsOf,ensureKinds} from '../core/registry.js'
+import {allKinds,areKindsLoaded,controlsOf,ensureKinds,kindsOf} from '../core/registry.js'
 import {defaults,defaultState} from '../api/state.js'
 import {looks,lookKeys} from './profiles.js'
 import {updateDuration} from './editorSettings.js'
@@ -79,7 +79,7 @@ export function createEditorSelection({read,apply,toast}){
     preview=job
     // A single search result can be selected immediately with Enter. Start
     // only the module fetch here. The heavier GPU preview stays debounced.
-    const kinds=[rec.kind,...(rec.mods||[])]
+    const kinds=kindsOf(rec)
     if(source==='search'&&!areKindsLoaded(kinds)){
       ensureKinds(kinds).catch(()=>{ /* The preview and explicit selection can retry. */ })
     }
@@ -100,7 +100,7 @@ export function createEditorSelection({read,apply,toast}){
     const rec=byId.get(id)
     if(!rec)return
     const current=begin()
-    const needed=[rec.kind,...(rec.mods||[]),'classic']
+    const needed=[...kindsOf(rec),'classic']
     if(areKindsLoaded(needed)){apply(id,keepVariant,fromRail,reviewingSpell);return}
     toast(`${t('navigation.loading')} `+rec.kind+'…')
     ensureKinds(needed).then(()=>{

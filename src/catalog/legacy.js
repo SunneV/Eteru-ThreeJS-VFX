@@ -1,4 +1,5 @@
 // Numeration and titles for the 1,000 original VFX presets.
+import {takeOf} from '../core/forms.js'
 import {legacyOverrides} from './legacyOverrides.js'
 import {worldCategories} from './legacyWorld.js'
 import {combatCategories} from './legacyCombat.js'
@@ -28,10 +29,12 @@ const palettes = {
 const scale = [0, .55, .68, .8, .9, 1, 1.05, 1.12, 1.2, 1.25]
 
 const paletteColors=Object.fromEntries(Object.entries(palettes).map(([name,value])=>[name,value.split(' ').map(c=>'#'+c)]))
-const extraFields=new Set(['fieryFilm','hearthCandle','hearthFuel','hotGlow','phases','shieldMode','sink','wardRestore','whirlpoolRig'])
+const extraFields=new Set(['fieryFilm','form','hearthCandle','hearthFuel','hotGlow','phases','shieldMode','sink','wardRestore','whirlpoolRig'])
 
 // One row per preset. Motion, palette, size/energy (1–9), layers, loop (0/1),
-// element, duration, compact label, unabridged title, optional flags.
+// element, duration, compact label, unabridged title, optional flags. `form`
+// names the module of src/effects/forms that draws the preset; the time that
+// it needs before and after its take is added to the duration of the row.
 function decodePreset(line, id, cat) {
   const [recipe, name, extras] = line.split('|')
   const [kind, palette, levels, layers, loopFlag, element, duration, ...words] = recipe.split(' ')
@@ -54,6 +57,10 @@ function decodePreset(line, id, cat) {
       else if (k === 'sink') entry.sink = Number(v)
       else entry[k] = v === '1' ? true : v
     }
+  }
+  if(entry.form){
+    const {lead,tail}=takeOf(entry)
+    entry.duration+=lead+tail
   }
   return entry
 }

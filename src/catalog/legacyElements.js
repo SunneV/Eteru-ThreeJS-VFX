@@ -1,12 +1,12 @@
 // Original preset IDs 401-650. Order within each category is part of the saved project format.
 export const elementsCategories=[
-  {category:'Fire & lava',rows:`projectile fire 67 flame,sparks 0 Fire 2.4808341000228027 Fireball|A burning core drags a tail of flame and sparks.
+  {category:'Fire & lava',rows:`projectile fire 67 sparks 0 Fire 2.4808341000228027 Fireball|A burning core drags a tail of flame and sparks.|form=fireball
 burst fire 78 smoke,crack,flame 0 Fire 2.86 Fireball Detonation|A sphere of embers leaves a smoke plume and scorched earth.
-projectile fire 49 sparks 0 Fire 2.7229416832511193 Firebolt|A sharp needle of flame darts forward.
+projectile fire 49 sparks 0 Fire 2.7229416832511193 Firebolt|A sharp needle of flame darts forward.|form=firebolt
 fireflies fire 58 sparks 0 Fire 2.4 Seeking Embers|A volley of small flames homes in on the target.
 flame amber 78 sparks 1 Fire 5 Flame Jet|A cone of flame streams from the caster’s hand.
 laser fire 68 sparks,flame 1 Fire 5 Fire Beam|A concentrated stream of fire forms a continuous beam.
-wall fire 77 flame,sparks 1 Fire 5.555555555555555 Wall of Fire|A line of flames rises from the ground.
+wall fire 77 - 1 Fire 5.555555555555555 Wall of Fire|A line of flames rises from the ground.|form=wallOfFire
 nova fire 88 flame,ripple 0 Fire 2.13 Fire Nova|A ring of fire expands around the caster.
 beam fire 88 flame,smoke 0 Fire 2.026833970057931 Fire Pillar|A column of fire strikes from above or below.
 meteor fire 88 smoke,sparks 1 Fire 1.779235953294701 Meteor Shower|Burning boulders trail black smoke across the sky.
@@ -23,7 +23,7 @@ flame fire 99 sparks,smoke 1 Fire 5 Dragon Fire|A massive stream of flame carrie
 flame blue 57 - 1 Fire 5 Blue Fire|Intense blue flames burn with magical heat.
 flame venom 66 - 1 Fire 5 Hellfire|Green flames rise through dark smoke.
 flame light 77 stars 1 Fire 5 Solar Fire|A dazzling plasma core burns white.
-flame void 66 motes 1 Fire 5 Black Fire|A bright rim outlines a dark flame.
+flame void 66 - 1 Fire 5 Black Fire|A bright rim outlines a dark flame.|form=blackFire
 smoke ash 74 sparks 1 Fire 4.464285714285714 Choking Ash|Hot embers drift in a dense cloud of ash.
 slash amber 68 flame 0 Fire 1.4155968870951439 Flame Whip|A ribbon of fire bends with each movement.
 web lava 66 flame 1 Fire 5 Burning Chains|Chains of flame bind the target.
@@ -42,7 +42,7 @@ steps ash 43 - 1 Fire 2.7777777777777777 Scorched Ground|A smoldering burn mark 
 smoke white 54 ripple 0 Fire 4.464285714285714 Doused Flame|White steam billows where water meets fire.
 smoke red 77 bolt 0 Fire 4.464285714285714 Volcanic Smoke Bomb|Red lightning flickers inside volcanic smoke.
 runes fire 56 sparks 1 Fire 5 Burning Runes|Fiery symbols burn into the air during casting.
-meteor amber 78 flame,runes 0 Fire 1.4082618665239715 Falling Fire Swords|A circle of burning blades descends from above.
+meteor amber 78 runes 0 Fire 1.4082618665239715 Falling Fire Swords|A circle of burning blades descends from above.|form=fireSwords
 shards lava 78 sparks,smoke 0 Fire 1.5625 Volcanic Glass Burst|Obsidian shards explode through hot embers.
 steps fire 67 - 1 Fire 2.7777777777777777 Flaming Hoofprints|A fiery mount or chariot leaves burning hoofprints.
 vortex lava 77 flame,sparks 0 Fire 3.6 Coiling Fire Dragon|A dragon of flame winds around the target.|hotGlow=1
@@ -50,15 +50,15 @@ implosion amber 55 flame 0 Fire 2.13 Fire Absorption|Nearby flames stream into t
 ripple red 65 motes 0 Fire 1.639344262295082 Elemental Heat Pulse|Heat radiates from a fire elemental’s heart.
 sparks fire 52 motes 0 Fire 0.92 Fading Fire Spell|The spell breaks into slowly falling sparks.
 smoke amber 57 sparks 0 Fire 4.464285714285714 Overheat|Steam and sparks vent from the caster’s body.`},
-  {category:'Ice & frost',rows:`projectile ice 58 snow 0 Ice 2.4550451118324417 Ice Lance|A sharp crystal leaves a trail of frost.
+  {category:'Ice & frost',rows:`projectile ice 58 - 0 Ice 2.4550451118324417 Ice Lance|A sharp crystal leaves a trail of frost.|form=iceLance
 shards ice 58 - 0 Ice 1.5625 Icicle Barrage|Small shards of ice fly in a volley.
 orb ice 66 shards,snow 0 Ice 2.4390243902439024 Frost Orb|A rotating sphere fires icicles.
-nova ice 87 shards,snow 0 Ice 2.13 Frost Nova|A ring of frost and spikes bursts outward.
+nova ice 87 - 0 Ice 2.13 Frost Nova|A ring of frost and spikes bursts outward.|form=frostNova
 trail ice 55 crack 0 Ice 2.0943951023931953 Creeping Freeze|Ice spreads across the ground toward the enemy.
 wall ice 77 crack,shards 1 Ice 5.555555555555555 Wall of Ice|A solid wall cracks up through the ground.
 crystals ice 65 snow 1 Ice 5.555555555555555 Ice Prison|A clear block of ice seals the target inside.
 burst ice 77 shards,smoke 0 Ice 2.86 Frozen Shatter|A frozen target breaks into chunks and icy dust.
-snow ice 78 shards 1 Ice 5 Blizzard|Falling chunks of ice swirl in a localized snowstorm.
+snow ice 78 - 1 Ice 5 Blizzard|Falling chunks of ice swirl in a localized snowstorm.|form=blizzard
 mist white 66 shards 1 Ice 5 Frost Breath|A cone of white mist carries tiny crystals.
 laser ice 68 snow 1 Ice 5 Frost Beam|A continuous beam freezes the target.
 crystals ice 67 crack 0 Ice 5.555555555555555 Ice Spike Chain|Ice spikes erupt from the ground in succession.
@@ -69,7 +69,7 @@ crack cyan 57 shards 0 Ice 3.66 Ice Fissure|The ice cracks beneath the enemy’s
 vortex ice 77 shards,snow 1 Ice 6 Ice Cyclone|A whirlwind catches snow and ice crystals.
 aura ice 42 snow 1 Ice 5 Frosted Armor|Frost slowly coats the armor.
 crystals ice 32 motes 1 Ice 5.555555555555555 Frozen Weapon|Growing icicles slow the enemy’s weapon.
-steps cyan 55 - 1 Ice 2.7777777777777777 Ice Bridge|A bridge of ice forms beneath each step.
+steps cyan 55 - 1 Ice 2.7777777777777777 Ice Bridge|A bridge of ice forms beneath each step.|form=iceBridge
 runes ice 65 snow 1 Ice 5 Frost Runes|A circle of icy runes appears in the snow.
 mist white 75 snow 1 Ice 5 Snow Veil|A dense cloud of powder snow obscures the view.
 shield ice 65 ripple 1 Ice 2.4390243902439024 Ice Enclosure|A ring of ice seals and protects an area.
@@ -85,7 +85,7 @@ web ice 45 shards 1 Ice 5 Frozen Shackles|Ice binds the enemy’s feet.
 burst white 66 smoke,snow 0 Ice 2.86 Cryogenic Burst|A sudden freeze produces a cloud of vapor.
 projectile cyan 58 shards 0 Ice 2.3334634132235075 Ice Disc|A disc of ice ricochets between enemies.
 crystals ice 77 runes,snow 1 Ice 5.555555555555555 Ice Summoning|Chunks of ice assemble into a wolf or golem.
-waterfall ice 44 smoke 0 Ice 2.4 Thawing Spell|Water drips and vapor rises as the spell melts.
+waterfall ice 44 smoke 0 Ice 2.4 Thawing Spell|Water drips and vapor rises as the spell melts.|form=thawingSpell
 aurora cyan 74 snow 1 Ice 5 Frost Aurora|An aurora shimmers above the spell area.
 burst cyan 58 shards,stars 0 Ice 2.86 Resonant Crystals|Splitting crystals release sharp flashes of light.
 orb white 55 snow 0 Ice 2.4390243902439024 Rolling Snowball|A snowball grows as it rolls.
@@ -100,7 +100,7 @@ crack white 45 - 0 Ice 3.66 Hairline Ice Cracks|White fractures spread just befo
 burst ice 58 shards 0 Ice 2.86 Ice Counterstrike|Ice spikes shoot outward from armor.
 wind ice 89 snow,shards 1 Ice 5 Dragon Frost|A dragon’s breath crystallizes everything in its path.
 snow white 96 crack,motes 1 Ice 5 Eternal Winter|Snow gradually covers the entire landscape.`},
-  {category:'Lightning',rows:`bolt bolt 88 smoke,beam 0 Lightning 0.5194805194805194 Lightning Strike|A vertical bolt hits with a dazzling core and rising smoke.
+  {category:'Lightning',rows:`bolt bolt 88 smoke,beam 0 Lightning 0.5194805194805194 Lightning Strike|A vertical bolt hits with a dazzling core and rising smoke.|form=lightningStrike
 bolt cyan 48 sparks 0 Lightning 0.5194805194805194 Lightning Bolt|A fast, branching arc leaps from the caster’s hand.
 bolt blue 77 sparks 0 Lightning 1.0389610389610389 Chain Lightning|Lightning jumps from one target to the next.
 laser bolt 68 bolt,sparks 1 Lightning 5 Twin Lightning Streams|Continuous lightning pours from both hands.
@@ -110,7 +110,7 @@ nova cyan 87 bolt 0 Lightning 2.13 Shock Nova|An electric wave races across the 
 web bolt 65 sparks 1 Lightning 5 Electric Net|A charged grid stretches between two posts.
 smoke storm 63 bolt 1 Lightning 4.464285714285714 Targeted Storm Cloud|A storm cloud hovers directly above the target.
 bolt storm 99 rain,sparks 1 Lightning 2.0779220779220777 Lightning Barrage|Bolts strike at random across a wide area.
-projectile bolt 68 bolt,ripple 0 Lightning 2.725966330374067 Lightning Spear|A spear of pure lightning flies with a thunderclap.
+projectile bolt 68 bolt,ripple 0 Lightning 2.725966330374067 Lightning Spear|A spear of pure lightning flies with a thunderclap.|form=lightningSpear
 slash cyan 57 sparks,bolt 0 Lightning 1.3467188216515933 Electric Whip|Every swing throws electric sparks.
 implosion blue 65 shards,sparks 1 Lightning 2.13 Magnetic Pull|A magnetic field draws in metal and sparks.
 nova bolt 76 sparks 0 Lightning 2.13 Static Repulsion|An electrostatic field pushes objects away.
@@ -151,7 +151,7 @@ wind storm 88 rain,bolt 0 Lightning 0.84 Storm Gust|A gust brings rain and elect
 meteor bolt 89 bolt,crack 0 Lightning 2.110043725283176 Storm Hammer|A hammer falls from the sky amid lightning.
 laser storm 97 bolt 1 Lightning 5 Peak Lightning|A lightning discharge bridges two mountain peaks.`},
   {category:'Earth & nature',rows:`crack earth 77 smoke 0 Earth 3.66 Earth Fissure|A crack travels in a straight line through the ground.
-crystals stone 67 crack,shards 0 Earth 5.555555555555555 Rock Spikes|Stone spikes erupt beneath the enemy.
+crystals stone 67 crack,shards 0 Earth 5.555555555555555 Rock Spikes|Stone spikes erupt beneath the enemy.|form=rockSpikes
 wall stone 84 smoke,crack 1 Earth 5.555555555555555 Stone Wall|A wall of rock rises from the ground.
 projectile earth 65 smoke,leaves 0 Earth 2.39660337510184 Boulder Throw|A hurled boulder sheds dust and tufts of grass.
 meteor stone 76 shards 1 Earth 2.1717252270360765 Rockfall|A shower of stones falls from above.
@@ -193,7 +193,7 @@ leaves earth 63 smoke 0 Nature 2 Withering|Nearby plants turn brown and crumble 
 motes amber 42 - 1 Nature 5 Honey Pollen|Golden pollen drifts through a slowing spell.
 fireflies gold 55 motes 1 Nature 5 Guiding Fireflies|A swarm of fireflies leads the way.
 aura mint 65 leaves,stars 1 Nature 5 Forest Spirit|Leaves and light form a spectral wolf or stag.
-vines wood 77 shards,leaves 0 Nature 5.555555555555555 Tree Awakening|Bark falls away as a tree becomes a living guardian.
+vines wood 77 shards,leaves 0 Nature 5.555555555555555 Tree Awakening|Bark falls away as a tree becomes a living guardian.|form=treeAwakening
 rain leaf 58 shards 1 Nature 5 Cactus Spine Rain|A shower of cactus spines descends.
 wave stone 76 shards,smoke 0 Earth 3.6110260386089577 Stone Surf|Moving earth carries the rider on a wave of stone.
 crystals shadow 88 crack,shards 0 Earth 5.555555555555555 Obsidian Blades|Glasslike black blades burst from a fissure.
@@ -202,7 +202,7 @@ shield stone 83 shards 1 Earth 2.4390243902439024 Stone Dome|A protective dome o
 vines jade 97 beam,motes,leaves 0 Nature 5.555555555555555 Forest Awakening|Glowing veins of energy spread along tree trunks.`},
   {category:'Water, blood & poison',rows:`projectile water 46 ripple 0 Water 2.4420655587506186 Water Bolt|Compressed water leaves a fluid trail and splashes on impact.
 slash cyan 57 - 0 Water 1.5049293345615662 Water Whip|A jet of water cuts like a blade.
-wave ocean 98 ripple 0 Water 3.6110260386089577 Tidal Wave|A wall of water sweeps enemies away.
+wave ocean 98 ripple 0 Water 3.6110260386089577 Tidal Wave|A wall of water sweeps enemies away.|form=tidalWave
 fountain water 78 ripple 1 Water 5 Water Geyser|A powerful jet launches the enemy into the air.
 orb water 55 motes 1 Water 2.4390243902439024 Water Prison|A floating bubble traps the target underwater.
 splash cyan 69 ripple 0 Water 1.7857142857142856 Water Sphere Burst|Droplets scatter in every direction.

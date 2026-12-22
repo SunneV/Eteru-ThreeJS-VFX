@@ -73,9 +73,9 @@ export const flightPath=`
     float f=clock-u*tailLife;
     float h=sin(PI_*f)*strand.y;
     if(rebound>.5)h=abs(sin(1.5*TAU_*f))*(2.99-.89*f)-.9;
-    vec3 pos=vec3((f-.5)*6.92,1.31+strand.z+h+.018*wind.x*f,.41*sin(TAU_*f)+wind.y*f*.11+strand.z*.55);
-    if(gravity>.5)pos=vec3(strand.z+(f-.9)*lean+wind.x*f*.091,
-      strand.y*(1.-f),wind.y*f*.105+strand.w);
+    vec3 pos=vec3((f-.5)*6.92*reach,1.31+strand.z+h+.018*wind.x*f,.41*sin(TAU_*f)+wind.y*f*.11+strand.z*.55);
+    if(gravity>.5)pos=vec3(strand.z+(f-.9-(reach-1.)*max(0.,.88-f))*lean+wind.x*f*.091,
+      strand.y*(1.-f+(reach-1.)*max(0.,.88-f)),wind.y*f*.105+strand.w);
     if(circle>.5)pos=vec3(strand.z,strand.y*(1.-f),strand.w);
     float braid=loomId.x;
     float w=loomId.y;

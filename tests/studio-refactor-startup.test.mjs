@@ -1,11 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
+import {byId} from '../src/catalog/collection.js'
 import {SCENES} from '../src/catalog/scenes.js'
-import {createPreview,startsInScene,startupRoute} from '../src/ui/editorStartup.js'
+import {createPreview,startsInScene,startupKinds,startupRoute} from '../src/ui/editorStartup.js'
+import {defaultState} from '../src/api/state.js'
+import {readVariation,variationLink} from '../src/ui/variation.js'
 import {createReviewStage} from '../src/ui/previewRenderer.js'
 import {createDocumentTransfers} from '../src/ui/editorTransfers.js'
 import {decodeDocHash,encodeDocHash} from '../src/ui/liveProtocol.js'
+
+test('a direct link loads the form that redraws its preset',()=>{
+  assert.ok(startupKinds(defaultState(501)).includes('form:lightningStrike'))
+  const record=byId.get(506),state=defaultState(506)
+  assert.ok(!startupKinds(state).some(k=>k.startsWith('form:')))
+  readVariation(state,new URLSearchParams('v=2'))
+  assert.deepEqual(startupKinds(state),['burst','ripple','crack','form:lightningBlast','classic'])
+  assert.equal(new URL(variationLink(state,'http://127.0.0.1/')).searchParams.get('v'),'2')
+  readVariation(state,new URLSearchParams('v=1'))
+  assert.deepEqual([state.form,state.mods],[undefined,record.mods])
+  assert.deepEqual(startupKinds({kind:'bolt',mods:['sparks']}),['bolt','sparks','classic'])
+})
 
 test('startup preserves explicit scene and creative links, review and project precedence',()=>{
   const route=(params,flags={})=>startupRoute(new URLSearchParams(params),flags)

@@ -1476,6 +1476,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"評価を読み取り",
   editor:"プロジェクトを読み取る",
   search:"ライブラリを検索",
   get:"エフェクトを読み取る",

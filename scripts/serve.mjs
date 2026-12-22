@@ -4,6 +4,7 @@ import {inOrder,publishFile} from '../mcp/publishFile.mjs'
 import {acceptsLoopback,liveStream} from '../mcp/liveStream.mjs'
 import {editorLease} from '../mcp/liveReview.mjs'
 import {libraryBroker} from '../mcp/library.mjs'
+import {ratingsEndpoint} from '../mcp/ratings.mjs'
 import path from 'node:path'
 import {root,makeArchive,makeTemplate,publicPath} from './assets.mjs'
 import {buildCatalogIndex} from './index.mjs'
@@ -17,7 +18,7 @@ const rootReal=await realpath(baseDir)
 const workspaceRoot=path.resolve(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'))
 const liveFile=path.join(workspaceRoot,'.live.json')
 const editor=editorLease(workspaceRoot)
-const library=libraryBroker(workspaceRoot)
+const library=libraryBroker(workspaceRoot),ratings=ratingsEndpoint(workspaceRoot)
 setInterval(()=>editor.expire().catch(()=>{}),5000).unref()
 async function updateEditor(req,res){
   if(req.method!=='POST'||req.headers['x-eteru-studio']!=='editor'||
@@ -111,6 +112,7 @@ const server=createServer(async (req,res)=>{
     if(!localHost||req.headers.origin&&req.headers.origin!=='http://'+req.headers.host||
       !['none','same-origin',undefined].includes(req.headers['sec-fetch-site']))return res.writeHead(403).end()
     if(pathname==='/__eteru_vfx/live/editor')return updateEditor(req,res)
+    if(pathname==='/__eteru_vfx/live/ratings')return ratings(req,res)
     if(pathname==='/__eteru_vfx/live/library')return library(req,res,server.address().port)
     if(pathname==='/__eteru_vfx/live/config'){
       if(req.method!=='GET'||req.headers['x-eteru-studio']!=='setup')return res.writeHead(403).end()

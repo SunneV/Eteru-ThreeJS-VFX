@@ -3,6 +3,8 @@ import {effects,packKeyOf} from '../catalog/collection.js'
 import {filters as noFilters,queryCards,variations} from '../catalog/groups.js'
 import {ARCHETYPES,ROLES,TYPES,taxonomyOf} from '../catalog/taxonomy.js'
 import {toDoc} from '../core/document/adapter.js'
+import {forms} from '../core/forms.js'
+import {formOfVersion,versionsOf} from '../catalog/versions.js'
 import {contextTags,fitsContext,CONTEXT_FILTERS} from '../catalog/contextFilters.js'
 
 // Published presets behind the facade: stable keys from ids.lock.json (via
@@ -31,7 +33,9 @@ export function entryOf(e){
     type:t.type,role:t.role,archetype:t.archetype,element:t.element,
     scale:t.scale,playback:t.playback,collection:t.collection,
     family:t.family,tags:t.tags,palette:e.colors,
-    seconds:+(e.duration/e.energy).toFixed(3),variants:variations(e).length
+    seconds:+(e.duration/e.energy).toFixed(3),variants:variations(e).length,
+    ...(versionsOf(e.id).length>1?{versions:versionsOf(e.id).slice(1).map(v=>({version:v,form:formOfVersion(e.id,v),seedDecides:forms[formOfVersion(e.id,v)]}))}:{}),
+    ...(e.form?{form:e.form,seedDecides:forms[e.form]}:{})
   }
 }
 

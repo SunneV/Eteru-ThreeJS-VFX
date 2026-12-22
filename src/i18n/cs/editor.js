@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Info",
   creative:"Tvorba",
   combat:"Souboj",
   survival:"Přežití",
@@ -2350,6 +2351,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Verze",
+  versionOriginal:"Verze 1: původní efekt",
+  versionRedrawn:"Verze {number}: přepracovaný efekt",
+  effectInfo:"O tomto efektu",
+  copyName:"Kopírovat název",
+  copyLink:"Kopírovat odkaz",
+  nameCopied:"Název zkopírován",
+  whatHappens:"Co se děje",
+  tags:"Štítky",
+  rateVersion:"Hodnocení",
+  rateScore:"Hodnocení {score} z 5",
+  versionNote:"Komentář",
+  versionNoteHint:"Co funguje, co změnit",
+  ratingNotSaved:"Hodnocení se neuložilo. Zkontrolujte, zda běží místní server.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Vykreslování přerušeno. Čeká se na obnovení grafického kontextu…",
   creatorAndVersion:"Autor a verze",
   studioVisits:"Návštěvy studia",
@@ -2685,4 +2700,26 @@ export const workspace={
   previewOnly:"Náhled pouze {name}",
   showResults:"Zobrazit {count}",
   weapons:"Zbraně"
+}
+export const seedPlan={
+  title:"Tento seed určuje:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} (verze: {count})",
+  count:"počet prvků",
+  layout:"rozložení",
+  shape:"tvary",
+  size:"proporce",
+  path:"dráhy",
+  order:"pořadí",
+  rhythm:"rytmus",
+  pattern:"kresba",
+  direction:"směr",
+  debris:"úlomky a částice",
+  ending:"zakončení",
+  pose:"pózy",
+  plates:"velikost plátů",
+  star:"cípy hvězdy",
+  signs:"znaky",
+  beats:"pulzy",
+  arms:"závity"
 }

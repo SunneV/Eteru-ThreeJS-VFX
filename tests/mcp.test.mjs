@@ -70,7 +70,7 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     const {tools}=(await server.rpc('tools/list')).result
     assert.deepEqual(tools.map(t=>t.name),['vfx_search','vfx_get','vfx_schema','vfx_validate','vfx_edit','vfx_editor',
       'vfx_compose','vfx_preview','vfx_export','vfx_engines','vfx_capabilities','vfx_storyboard_render',
-      'vfx_library','vfx_gizmo','vfx_director','vfx_variants','vfx_compare','vfx_bevy_parity','vfx_shader','vfx_profile','vfx_optimize','vfx_review','vfx_video','vfx_playback'])
+      'vfx_library','vfx_ratings','vfx_gizmo','vfx_director','vfx_variants','vfx_compare','vfx_bevy_parity','vfx_shader','vfx_profile','vfx_optimize','vfx_review','vfx_video','vfx_playback'])
     for(const tool of tools)assert.ok(tool.description.length>60&&tool.inputSchema.type==='object',tool.name)
 
     const found=await server.call('vfx_search',{query:'fire',limit:5})

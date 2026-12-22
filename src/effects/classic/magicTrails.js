@@ -227,22 +227,23 @@ export function projectiles(ctx){
   const tracking=m===1?attach():null;
   const soloFlight=tracking&&shape.flightAnchor&&!mod;
   if(soloFlight)carrier.name='Flight anchor';
-  const bounce=!!recipe.reboundPath,lead=recipe.heavyTripleMeteor?-3.8:recipe.steepMeteor?2.36:(recipe.flatProjectile||sword)?.08:1.95;
+  const bounce=!!recipe.reboundPath,lead=recipe.heavyTripleMeteor?-3.8:(recipe.flatProjectile||sword)?.08:1.95;
   const local=new T.Matrix4();
   function path(i,f,wx,wz,to){
     if(fall){
       const spread=many?hash(i)*3.9-1.95:0;
       const length=6.1+hash(i+4)*.68;
-      to.set(spread+(f-.9)*lead+wx*f*.091,length*(1-f),wz*f*.105+(many?3.4*hash(i+93)-1.7:0));
+      const far=(reach-1)*max(0,.88-f);
+      to.set(spread+(f-.9-far)*lead+wx*f*.091,length*(1-f+far),wz*f*.105+(many?3.4*hash(i+93)-1.7:0));
       if(recipe.ringMeteor)to.set(1.75*cos(i*tau/m),length*(1-f),1.75*sin(i*tau/m));
     }else{
       const h=bounce?abs(sin(tau*f*1.5))*(2.99-.89*f)-.9:sin(PI*f)*(1.12+.55*hash(i+7));
       const offset=m>1?(hash(i+8)-.5)*2.21:0;
-      to.set((f-.5)*6.92,1.31+offset+h+.018*wx*f,.41*sin(tau*f)+wz*f*.11+offset*.55);
+      to.set((f-.5)*6.92*reach,1.31+offset+h+.018*wx*f,.41*sin(tau*f)+wz*f*.11+offset*.55);
     }
   }
   const p1=new T.Vector3();
-  const recycle=!!(recipe.loop||m>1||mod);
+  const recycle=!!(recipe.loop||m>1||mod),reach=recipe.take?.reach??1;
   const contact=fall?.41:recipe.earlyContact?.42:.79;
   const distanceAtHit=fall?.88:.89;
   const phase=(i,t)=>{
@@ -297,7 +298,7 @@ export function projectiles(ctx){
   const tail=detail?(many?4:7):3;
   filaments({
     path:flightPath,count:m*tail,spray:many?550:330,age:fall?.43:.76,speed:fall?2.36:.83,knots:52,
-    specs:{period,gravity:+fall,lean:lead,tipSize:size,bodyWidth:arrow?.21:sword?.39:.89,
+    specs:{period,reach,gravity:+fall,lean:lead,tipSize:size,bodyWidth:arrow?.21:sword?.39:.89,
       circle:+!!recipe.ringMeteor,contact,recycle:+recycle,rebound:+bounce,distanceAtHit,tailLife:arrow?.58:.54,shaft:+arrow},
     data:i=>{
       const j=i%m,k=Math.floor(i/m);

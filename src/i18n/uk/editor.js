@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Інфо",
   creative:"Творча студія",
   combat:"Бій",
   survival:"Виживання",
@@ -2351,6 +2352,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Версія",
+  versionOriginal:"Версія 1: початковий ефект",
+  versionRedrawn:"Версія {number}: перероблений ефект",
+  effectInfo:"Про цей ефект",
+  copyName:"Копіювати назву",
+  copyLink:"Копіювати посилання",
+  nameCopied:"Назву скопійовано",
+  whatHappens:"Що відбувається",
+  tags:"Теги",
+  rateVersion:"Оцінка",
+  rateScore:"Оцінка {score} з 5",
+  versionNote:"Коментар",
+  versionNoteHint:"Що працює, що змінити",
+  ratingNotSaved:"Оцінку не збережено. Перевірте, чи працює локальний сервер.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Відтворення перервано. Очікування відновлення графічного контексту…",
   creatorAndVersion:"Автор і версія",
   studioVisits:"Відвідування студії",
@@ -2686,4 +2701,26 @@ export const workspace={
   previewOnly:"Лише попередній перегляд: {name}",
   showResults:"Показати: {count}",
   weapons:"Зброя"
+}
+export const seedPlan={
+  title:"Це зерно визначає:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} (версій: {count})",
+  count:"кількість елементів",
+  layout:"розташування",
+  shape:"форми",
+  size:"пропорції",
+  path:"траєкторії",
+  order:"порядок",
+  rhythm:"ритм",
+  pattern:"малюнок",
+  direction:"напрямок",
+  debris:"уламки й частинки",
+  ending:"завершення",
+  pose:"пози",
+  plates:"розмір пластин",
+  star:"промені зірки",
+  signs:"знаки",
+  beats:"пульсації",
+  arms:"витки"
 }

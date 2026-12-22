@@ -1476,6 +1476,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"读取评分",
   editor:"实时工具.读取项目",
   search:"实时工具.搜索库",
   get:"实时工具.读取特效",

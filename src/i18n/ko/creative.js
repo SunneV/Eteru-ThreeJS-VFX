@@ -1476,6 +1476,7 @@ export const liveSetup={
 }
 
 export const liveTools={
+  ratings:"평가 읽기",
   editor:"프로젝트 읽기",
   search:"라이브러리 검색",
   get:"이펙트 읽기",

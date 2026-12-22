@@ -5,11 +5,11 @@ import {slug} from '../core/slug.js'
 import {toDoc} from '../core/document/adapter.js'
 import {validate} from '../core/document/validate.js'
 import {resolve} from '../core/document/resolve.js'
-import {ensureKinds} from '../core/registry.js'
+import {ensureKinds,kindsOfRender} from '../core/registry.js'
 
 export function collectDocKinds(node,out=new Set(['classic'])){
   if(!node||typeof node!=='object')return out
-  if(node.render?.kind)out.add(node.render.kind)
+  if(node.render?.kind)for(const kind of kindsOfRender(node.render))out.add(kind)
   for(const x of [...(node.layers??[]),...(node.actors??[])]){
     if(x.effect)collectDocKinds(x.effect,out)
     if(x.composition)collectDocKinds(x.composition,out)

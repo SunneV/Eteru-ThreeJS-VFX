@@ -13,8 +13,9 @@ export function lances(ctx){
   for(let i=0;i<cols;i++){
     const ofs=i-.5*(cols-1),axis=new T.Vector3(),begin=new T.Vector3(),end=new T.Vector3()
     if(laser){
-      begin.set(-3.48,2.1,0)
-      end.set(3.48,2.12+ofs*1.52,.04)
+      const half=3.48*(recipe.take?.reach??1)
+      begin.set(-half,2.1,0)
+      end.set(half,2.12+ofs*1.52,.04)
       if(recipe.twinBeam)begin.y+=ofs*.74
       if(recipe.highStrike)end.y+=1.84
       if(recipe.lowLaserEnd)end.y=.21

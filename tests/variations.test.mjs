@@ -13,8 +13,8 @@ test('all catalog presets keep their default take and alternate seeds reproduce 
   for(const entry of effects){
     const state=defaultState(entry.id)
     assert.equal(variation(state),null,entry.short)
-    // Kinds that read the seed themselves are not reshaped by the shared profile.
-    if(controlsOf(state).customVariation?.(state))continue
+    // Kinds and forms that read the seed themselves are not reshaped by the shared profile.
+    if(state.form||controlsOf(state).customVariation?.(state))continue
     const a=variation({...state,seed:0}),b=variation({...state,seed:4294967295})
     assert.deepEqual(a,variation({...state,seed:0,lod:3}),entry.short)
     assert.notDeepEqual(a,b,entry.short)

@@ -14,6 +14,7 @@ const names={
   vfx_capabilities:'liveTools.capabilities',
   vfx_engines:'liveTools.engines',
   vfx_library:'liveTools.library',
+  vfx_ratings:'liveTools.ratings',
   vfx_director:'liveTools.director',
   vfx_gizmo:'liveTools.gizmo',
   vfx_variants:'liveTools.variants',

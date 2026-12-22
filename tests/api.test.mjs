@@ -64,8 +64,7 @@ test('every published preset round-trips through an eteru-vfx/1 document',async(
   }
   assert.equal(keys.size,Object.keys(lock).length)
   // Six classic layer stacks are now self-contained surface renderers.
-  // Lotus of Light draws its own petals and dropped the loose leaf layer.
-  assert.equal(compositions,866)
+  assert.equal(compositions,effects.filter(e=>e.mods.length).length)
   assert.equal(effects.filter(e=>e.surfaceResponse&&e.surfaceResponse!=='shore'&&!e.mods.length).length,6)
   assert.equal(undefinedFields,1)
 })

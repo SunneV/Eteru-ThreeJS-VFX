@@ -10,6 +10,8 @@ export const breakerFrames={}
 export const vaultFrames={}
 export const featured={}
 export const previews={}
+// Presets whose redraw took the place of the original.
+export const redrawn={}
 export const stills={}
 
 const pairTargets=[
@@ -23,7 +25,8 @@ const pairTargets=[
 const urlTargets=[
   ['previous',previous],
   ['featured',featured],
-  ['previews',previews]
+  ['previews',previews],
+  ['redraw',redrawn]
 ]
 
 let hydrated=false

@@ -1,3 +1,4 @@
+import {takeOf} from '../../core/forms.js'
 import {kindOf} from '../../core/registry.js'
 
 // The clock contains contacts only. A change of phase, fading layer, or
@@ -12,11 +13,18 @@ export function contacts(s){
   let events
   if(Array.isArray(s.contacts))events=s.contacts.map(e=>e.type==='wave'&&s.cine?{...e,shock:true}:e)
   else if(Number.isFinite(s.impactAt))events=[{at:s.impactAt,type:'impact',span:.25,power:1}]
-  else events=kindOf(s.kind).contacts?.(s)||quiet
+  else events=ownContacts(s)
   const list=events.length?events.filter(e=>Number.isFinite(e.at)&&e.at>=0&&e.at<1&&e.power>0)
     .map(e=>({...e,x:e.x||0,y:e.y||0,span:e.span||.25})).sort((a,b)=>a.at-b.at):quiet
   memo.set(s,list)
   return list
+}
+// The contacts of the kind, moved by the time a version adds before and after.
+function ownContacts(s){
+  const {lead,tail}=takeOf(s),of=kindOf(s.kind).contacts
+  if(!lead&&!tail)return of?.(s)||quiet
+  const first=s.duration-lead-tail
+  return (of?.({...s,duration:first})||quiet).map(e=>({...e,at:(lead+e.at*first)/s.duration}))
 }
 export function eventLabel(e){
   const labels={shock:'Shock wave',wave:'Wave crest',splash:'Splash',cut:'Cut',quake:'Ground impact',

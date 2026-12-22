@@ -4,7 +4,8 @@ import {jumpGenerator} from '../core/rng.js'
 // The published take is the identity. Derive the whole profile once per seed,
 // outside the variable-length streams used for particle counts and LODs.
 export function variation(s){
-  if(!Number.isInteger(s.seed)||s.seed===s.id)return null
+  // A form builds its own variation from the seed.
+  if(!Number.isInteger(s.seed)||s.seed===s.id||s.form)return null
   const spec=kindOf(s.kind)
   if(spec.controls?.customVariation?.(s))return null
   const rng=jumpGenerator(s.seed,6)

@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"情報",
   creative:"クリエイティブ",
   combat:"戦闘",
   survival:"サバイバル",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"バージョン",
+  versionOriginal:"バージョン1:元のエフェクト",
+  versionRedrawn:"バージョン{number}:描き直したエフェクト",
+  effectInfo:"このエフェクトについて",
+  copyName:"名前をコピー",
+  copyLink:"リンクをコピー",
+  nameCopied:"名前をコピーしました",
+  whatHappens:"展開",
+  tags:"タグ",
+  rateVersion:"評価",
+  rateScore:"5点中{score}点",
+  versionNote:"コメント",
+  versionNoteHint:"良い点、変えたい点",
+  ratingNotSaved:"評価を保存できませんでした。ローカルサーバーが動作しているか確認してください。",
   renderingInterruptedWaitingForGraphicsContextRecovery:"描画が中断されました。グラフィックスコンテキストの復旧を待機中…",
   creatorAndVersion:"制作者・バージョン情報",
   studioVisits:"スタジオ訪問数",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"{name} のみプレビュー",
   showResults:"{count} 件を表示",
   weapons:"武器"
+}
+export const seedPlan={
+  title:"このシードで変わるもの：",
+  counts:"{label} {min}～{max}",
+  versions:"{label}（{count}種類）",
+  count:"要素の数",
+  layout:"配置",
+  shape:"形",
+  size:"比率",
+  path:"軌道",
+  order:"順序",
+  rhythm:"リズム",
+  pattern:"模様",
+  direction:"向き",
+  debris:"破片と粒子",
+  ending:"終わり方",
+  pose:"ポーズ",
+  plates:"板の大きさ",
+  star:"星の角の数",
+  signs:"記号の数",
+  beats:"脈動の回数",
+  arms:"渦の筋の数"
 }

@@ -1,7 +1,8 @@
-// Re-renders featured stills reproducibly via the headless CDP renderer
-// into assets/stills/featured/ and updates assets/stills/manifest.json.
+// Re-renders the stills of a set (featured, or redraw for presets whose redraw
+// took the place of the original) reproducibly via the headless CDP renderer
+// into assets/stills/<set>/ and updates assets/stills/manifest.json.
 // Usage:
-//   node scripts/bake-stills.mjs [--ids 44,171] [--all] [--out <dir>] [--width 280] [--height 170] [--look cinematic] [--update-manifest]
+//   node scripts/bake-stills.mjs [--set redraw] [--ids 44,171] [--all] [--out <dir>] [--width 280] [--height 170] [--look cinematic] [--update-manifest]
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -13,8 +14,9 @@ const option=(name,fallback=null)=>{const i=args.indexOf(name);return i<0?fallba
 const hasFlag=name=>args.includes(name)
 
 const manifestPath=path.resolve(root,option('--manifest','assets/stills/manifest.json'))
-const outDir=path.resolve(root,option('--out','assets/stills/featured'))
-const defaultOut=outDir===path.resolve(root,'assets/stills/featured')
+const set=option('--set','featured')
+const outDir=path.resolve(root,option('--out','assets/stills/'+set))
+const defaultOut=outDir===path.resolve(root,'assets/stills/'+set)
 const updateManifest=defaultOut||hasFlag('--update-manifest')
 const width=Number(option('--width',280))
 const height=Number(option('--height',170))
@@ -30,7 +32,7 @@ const [{byId},{featuredIds}]=await Promise.all([
 let ids
 if(option('--ids'))ids=option('--ids').split(',').map(Number).filter(n=>byId.has(n))
 else if(hasFlag('--all'))ids=featuredIds.filter(n=>byId.has(n))
-else ids=Object.keys(manifest.sets.featured||{}).map(Number).filter(n=>byId.has(n))
+else ids=Object.keys(manifest.sets[set]||{}).map(Number).filter(n=>byId.has(n))
 
 await mkdir(outDir,{recursive:true})
 const server=await serve()
@@ -69,10 +71,10 @@ try{
     baked[id]={file:rel}
   }
   if(updateManifest){
-    manifest.sets.featured={...manifest.sets.featured,...baked}
+    manifest.sets[set]={...manifest.sets[set],...baked}
     await writeFile(manifestPath,JSON.stringify(manifest)+'\n')
   }
-  console.log('Baked '+ids.length+' featured WebP stills → '+outDir)
+  console.log('Baked '+ids.length+' '+set+' WebP stills → '+outDir)
 }finally{
   await browser.close()
   server.close()

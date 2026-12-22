@@ -12,6 +12,7 @@ export default {
   "capabilities": "Inspect studio",
   "engines": "Check formats",
   "library": "Read My FX",
+  "ratings": "Read ratings",
   "director": "Direct spell",
   "gizmo": "Edit handles",
   "variants": "Make variants",

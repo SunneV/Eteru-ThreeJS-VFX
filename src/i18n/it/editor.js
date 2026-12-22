@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Info",
   creative:"Creativo",
   combat:"Combattimento",
   survival:"Sopravvivenza",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Versione",
+  versionOriginal:"Versione 1: effetto originale",
+  versionRedrawn:"Versione {number}: effetto rielaborato",
+  effectInfo:"Su questo effetto",
+  copyName:"Copia nome",
+  copyLink:"Copia link",
+  nameCopied:"Nome copiato",
+  whatHappens:"Cosa succede",
+  tags:"Tag",
+  rateVersion:"Voto",
+  rateScore:"Voto {score} su 5",
+  versionNote:"Commento",
+  versionNoteHint:"Cosa funziona, cosa cambiare",
+  ratingNotSaved:"Voto non salvato. Controlla che il server locale sia attivo.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Rendering interrotto. In attesa del ripristino del contesto grafico…",
   creatorAndVersion:"Autore e versione",
   studioVisits:"Visite allo studio",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"Anteprima solo di {name}",
   showResults:"Mostra {count} risultati",
   weapons:"Armi"
+}
+export const seedPlan={
+  title:"Questo seed decide:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} versioni)",
+  count:"numero di elementi",
+  layout:"disposizione",
+  shape:"forme",
+  size:"proporzioni",
+  path:"traiettorie",
+  order:"ordine",
+  rhythm:"ritmo",
+  pattern:"disegno",
+  direction:"direzione",
+  debris:"frammenti e particelle",
+  ending:"finale",
+  pose:"pose",
+  plates:"dimensione delle lastre",
+  star:"punte della stella",
+  signs:"segni",
+  beats:"pulsazioni",
+  arms:"spire"
 }

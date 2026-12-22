@@ -76,6 +76,7 @@ function describe(tool,data){
   if(tool==='vfx_playback')return data.playback.action+(data.playback.time!=null?' · '+data.playback.time+' s':'')
   if(tool==='vfx_review')return data.times.length+' frames · '+(data.quality?.status??'Preview')+' · '+(data.checks.map(c=>c.code).join(', ')||'No automatic warnings')+' · Inspect visually'
   if(tool==='vfx_shader')return data.compiled?'GLSL ES 3.00 · WebGL2 verified':'Code generated · Uncompiled'
+  if(tool==='vfx_ratings')return data.total+' effects'
   if(tool==='vfx_library')return data.doc?.name??(data.total+' entries')
   if(tool==='vfx_variants')return data.variants?.length+' takes · Select a take to apply'
   if(tool==='vfx_director'&&data.plan)return 'Impact '+data.plan.impactSeconds.toFixed(2)+' s · '+data.plan.cameraKeys+' camera keys'

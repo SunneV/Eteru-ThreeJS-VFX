@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"ข้อมูล",
   creative:"สร้างสรรค์",
   combat:"การต่อสู้",
   survival:"เอาชีวิตรอด",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"เวอร์ชัน",
+  versionOriginal:"เวอร์ชัน 1: เอฟเฟกต์ต้นฉบับ",
+  versionRedrawn:"เวอร์ชัน {number}: เอฟเฟกต์ที่ทำใหม่",
+  effectInfo:"เกี่ยวกับเอฟเฟกต์นี้",
+  copyName:"คัดลอกชื่อ",
+  copyLink:"คัดลอกลิงก์",
+  nameCopied:"คัดลอกชื่อแล้ว",
+  whatHappens:"เกิดอะไรขึ้น",
+  tags:"แท็ก",
+  rateVersion:"คะแนน",
+  rateScore:"ให้ {score} จาก 5 คะแนน",
+  versionNote:"ความคิดเห็น",
+  versionNoteHint:"อะไรดี อะไรควรเปลี่ยน",
+  ratingNotSaved:"บันทึกคะแนนไม่สำเร็จ ตรวจสอบว่าเซิร์ฟเวอร์ในเครื่องทำงานอยู่",
   renderingInterruptedWaitingForGraphicsContextRecovery:"การเรนเดอร์หยุดชะงัก กำลังรอการกู้คืนบริบทกราฟิก…",
   creatorAndVersion:"ผู้สร้างและเวอร์ชัน",
   studioVisits:"จำนวนครั้งที่เข้าสตูดิโอ",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"แสดงตัวอย่าง {name} เท่านั้น",
   showResults:"แสดง {count} รายการ",
   weapons:"อาวุธ"
+}
+export const seedPlan={
+  title:"ซีดนี้กำหนด:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} แบบ)",
+  count:"จำนวนองค์ประกอบ",
+  layout:"การจัดวาง",
+  shape:"รูปทรง",
+  size:"สัดส่วน",
+  path:"เส้นทาง",
+  order:"ลำดับ",
+  rhythm:"จังหวะ",
+  pattern:"ลวดลาย",
+  direction:"ทิศทาง",
+  debris:"เศษและอนุภาค",
+  ending:"ตอนจบ",
+  pose:"ท่าทาง",
+  plates:"ขนาดแผ่น",
+  star:"จำนวนแฉกของดาว",
+  signs:"จำนวนอักขระ",
+  beats:"จำนวนจังหวะเต้น",
+  arms:"จำนวนเกลียว"
 }

@@ -1,11 +1,12 @@
 import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
 import {installSoftParticles} from './particleDepth.js'
+import {takeOf} from '../core/forms.js'
 import {geometryStyle,isToon} from './look.js'
 import {variation,varyLayer} from './variation.js'
 import {effectTime} from './clock.js'
 import '../kinds.js'
-import {fallbackRuntime,runtimeOf,sharedLayers} from '../core/registry.js'
+import {fallbackRuntime,formOf,runtimeOf,sharedLayers} from '../core/registry.js'
 import {applyPlayEnvelope} from '../core/material.js'
 import {disposeTree} from '../core/dispose.js'
 import * as T from 'three'
@@ -34,7 +35,7 @@ export function windAt(state,t) {
 
 // One clock shared by the preview, capture tools and exported module.
 function createEmitter(config){
-  const group=new T.Group(), ticks=[]
+  const group=new T.Group(), ticks=[], accents=[], nodes=[]
   const natural=config.style==='natural', toon=isToon(config.style), detail=geometryStyle(config.style)==='cinematic'
   const retint=hex=>{
     const col=new T.Color(hex)
@@ -43,10 +44,16 @@ function createEmitter(config){
     if(config.style==='stylized')col.offsetHSL(.015,.07,.035)
     return '#'+col.getHexString()
   }
-  const cycle=config.duration||6
+  const cycle=config.duration||6,take=takeOf(config),first=Math.max(.05,cycle-take.lead-take.tail)
   const repeat=config.repeat??config.loop??true
   const power={value:1},profile=variation(config)
   group.name=config.short
+  // Any kind as a part of an accent, drawn in the look of the preset.
+  const layer=r=>(node,kind,patch)=>{
+    const d=runtimeOf(kind),build=d.render||(detail||natural)&&d.detailed||d.basic||fallbackRuntime().basic
+    const own={...r,take:undefined,form:undefined,mods:[],...patch,kind,sourceKind:kind,mod:false}
+    return (d.upgrade?.(own)||build)(node,own)
+  }
   const add=(kind,mod=false,i=0)=>{
     // Authored kinds render every look; classic kinds pick a detailed or a
     // stylized renderer by look.
@@ -55,20 +62,31 @@ function createEmitter(config){
     const node=new T.Group()
     node.name=kind
     group.add(node)
-    const r={...config,look:config.style,style:geometryStyle(config.style),sourceKind:config.kind,kind,mod,seed:config.seed+127*i,
+    nodes.push(node)
+    const r={...config,take,duration:first,look:config.style,style:geometryStyle(config.style),sourceKind:config.kind,kind,mod,seed:config.seed+127*i,
       colors:config.colors.map(retint),
       density:config.density*(mod?.82:1)*(natural?.72:toon?.76:1),
       turbulence:config.turbulence*(natural?.64:toon?1.26:1)}
     if(natural&&!d.render&&!d.detailed)r.style='natural'
     varyLayer(node,r,profile)
-    const upgrade=d.upgrade?.(r)
-    ticks.push((upgrade||build)(node,r))
+    const own=!mod&&r.form?formOf(r.form):null,accent=own?.accent?own:null,form=accent?null:own
+    const upgrade=form??d.upgrade?.(r)
+    ticks.push((upgrade||build)(node,form?{...r,duration:cycle,layer:layer(r)}:r))
+    // A form that redraws a preset brings its own air, light, birth and end. An
+    // accent joins the renderer of the preset and brings the loose matter.
+    if(form)return
+    if(accent){
+      const own=new T.Group()
+      own.name=r.form
+      group.add(own)
+      accents.push(accent(own,{...r,duration:cycle,layer:layer(r)}))
+    }
     // Surface reactions own their depth, secondary particles and time envelope.
     if(upgrade&&r.surfaceResponse)return
     if(!mod&&d.wetLens&&['Ice','Water','Arcane'].includes(r.element))ticks.push(d.wetLens(node,r))
     // Shared layers registered by packs (debris transport, atmosphere).
     for(const layer of sharedLayers()){
-      if(mod&&layer.main)continue
+      if(accent||mod&&layer.main)continue
       const tick=layer.build(node,r)
       if(tick)ticks.push(tick)
     }
@@ -103,14 +121,18 @@ function createEmitter(config){
     const rigid=config.shieldMode==='still'
     const t=rigid?cycle*.42:effectTime(timing,live,tempo)
     const phase=raw/cycle
-    power.value=config.loop?1:T.MathUtils.smoothstep(phase,0,.038)*(1-T.MathUtils.smoothstep(phase,.78,1))
-    for(let i=0;i<ticks.length;i++)ticks[i](t,rigid?0:wind[0],rigid?0:wind[1])
+    const wx=rigid?0:wind[0],wz=rigid?0:wind[1],own=t-take.lead,moment=take.lead||take.tail?(raw-take.lead)/first:phase
+    power.value=config.loop?1:T.MathUtils.smoothstep(moment,0,.038)*(1-T.MathUtils.smoothstep(moment,.78,1))
+    // Before and after its own take the original waits, only the accent plays.
+    if(accents.length)for(const node of nodes)node.visible=config.loop||moment>=0&&moment<1
+    for(let i=0;i<ticks.length;i++)ticks[i](accents.length?Math.min(config.loop?own:first,Math.max(0,own)):t,wx,wz)
+    for(let i=0;i<accents.length;i++)accents[i](t,wx,wz)
   }
   update(0)
   function dispose(){
-    try{disposeAll(ticks)}
+    try{disposeAll([...ticks,...accents])}
     finally{
-      ticks.length=0
+      ticks.length=accents.length=0
       disposeTree(group)
     }
   }

@@ -2,7 +2,7 @@ import {label,lang,t} from '../i18n/runtime.js'
 import {byId,packKeyOf} from '../catalog/collection.js'
 import {slug} from '../core/slug.js'
 import {toDoc} from '../core/document/adapter.js'
-import {areKindsLoaded,ensureKinds} from '../core/registry.js'
+import {areKindsLoaded,ensureKinds,kindsOf} from '../core/registry.js'
 import {parseState} from './editorSettings.js'
 import {decodeDocHash,encodeDocHash} from './liveProtocol.js'
 
@@ -37,7 +37,7 @@ export function createDocumentTransfers({isDisposed,begin,toast,openDocument,ent
       if(doc.format==='eteru-vfx/1')return await openDocument(doc,{current})
       if(doc.format!=='eteru-threejs-vfx-v1'||!doc.settings)return
       const next=parseState(doc.settings)
-      await ensureKinds([next.kind,...(next.mods||[]),'classic'])
+      await ensureKinds([...kindsOf(next),'classic'])
       if(current())restore(next,false)
     }catch(error){
       if(current())console.warn('Could not load the shared document',error)
@@ -67,7 +67,7 @@ export function createDocumentTransfers({isDisposed,begin,toast,openDocument,ent
       }
       if(project.format!=='eteru-threejs-vfx-v1')throw Error('Unrecognized project file format.')
       const next=parseState(project.settings)
-      const needed=[next.kind,...(next.mods||[]),'classic']
+      const needed=[...kindsOf(next),'classic']
       if(!areKindsLoaded(needed))await ensureKinds(needed)
       if(!current())return
       closeModal()

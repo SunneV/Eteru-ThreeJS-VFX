@@ -2,6 +2,9 @@ import * as api from '../src/api/index.js'
 import {slug} from './workspace.mjs'
 import {changeList} from '../src/core/changeList.js'
 import {readMyFx,myFxRef} from './library.mjs'
+import {ratingLines,readRatings} from './ratings.mjs'
+import {redrawnIds,versionsOf} from '../src/catalog/versions.js'
+import {byId} from '../src/catalog/collection.js'
 import {createAuthorHandlers} from './author.mjs'
 import {renderHandlers} from './renderTools.mjs'
 import {tools,combatSchema} from './toolDefinitions.mjs'
@@ -78,6 +81,10 @@ export function createHandlers({workspace,template,renderer,limits={}}){
     async vfx_library(args){
       const data=await readMyFx(workspace.root,args)
       return {text:json(data),data}
+    },
+    async vfx_ratings(args){
+      const data=await readRatings(workspace.root,redrawnIds,id=>({id,name:byId.get(id)?.short??'',versions:versionsOf(id)}),args)
+      return {text:ratingLines(data),data}
     },
     ...catalogHandlers({workspace,ctx,source,playable,tools,combatSchema,json,fail}),
     async vfx_editor(){

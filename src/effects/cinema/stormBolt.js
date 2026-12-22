@@ -155,7 +155,8 @@ export function leaders({group,recipe,seed,density,turbulence,mod,natural,lod,de
         A=[cos(a),sin(a),.04];B=[cos(u),sin(u),.04]
         rough=.079;width=.027
       }else if(skipping){
-        A=[-3.68,2.1,0];B=[3.68,2.1,0];rough=.64;width=.102
+        const half=3.68*(recipe.take?.reach??1)
+        A=[-half,2.1,0];B=[half,2.1,0];rough=.64;width=.102
       }else if(mode==='fork'){
         A=[sin(a)*4.4,6.6,cos(a)*4.4]
         B=recipe.ringedBolt?[cos(a)*1.6,.01,sin(a)*1.6]:[.0,.03,0]
@@ -197,7 +198,8 @@ export function discharge(ctx){
 
     if(!mod)motes(group,'hit',320,2.85)
   }else if(horizontal){
-    flare(-3.61,2.1,0,2.12,{intensity:1.,streak:.55});flare(3.61,2.1,0,2.13,{intensity:1.14,streak:.55})
+    const half=3.61*(recipe.take?.reach??1)
+    flare(-half,2.1,0,2.12,{intensity:1.,streak:.55});flare(half,2.1,0,2.13,{intensity:1.14,streak:.55})
   }
   steps.push(t=>{
     const age=((t*3.85+seed*.013)%1+1)%1

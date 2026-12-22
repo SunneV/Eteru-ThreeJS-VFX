@@ -10,6 +10,7 @@ import {resolve as resolveDoc} from './resolve.js'
 import {standaloneRecipe} from './sceneRecipe.js'
 import {composeAtlas,exportState,stateOf,targets,engineOptions} from './export.js'
 import {decodePng,encodePng,pngSize} from './png.js'
+import {kindsOfRender} from '../core/registry.js'
 
 export {FORMAT,toDoc,toRecord,legacyShape,publishedId,entryOf,targets,engineOptions,stateOf,composeAtlas,decodePng,encodePng,pngSize,kinds,modKinds}
 const error=(message,code)=>Object.assign(Error(message),{code})
@@ -140,7 +141,7 @@ export async function settings(doc,overrides={},ctx={}){
 
 function collectKinds(node,out=new Set(['classic'])){
   if(!node||typeof node!=='object')return out
-  if(node.render?.kind)out.add(node.render.kind)
+  if(node.render?.kind)for(const kind of kindsOfRender(node.render))out.add(kind)
   for(const l of node.layers??[]){
     if(l.effect)collectKinds(l.effect,out)
     if(l.composition)collectKinds(l.composition,out)

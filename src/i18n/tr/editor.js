@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Bilgi",
   creative:"Yaratıcı",
   combat:"Çatışma",
   survival:"Hayatta Kalma",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Sürüm",
+  versionOriginal:"Sürüm 1: özgün efekt",
+  versionRedrawn:"Sürüm {number}: yeniden çizilen efekt",
+  effectInfo:"Bu efekt hakkında",
+  copyName:"Adı kopyala",
+  copyLink:"Bağlantıyı kopyala",
+  nameCopied:"Ad kopyalandı",
+  whatHappens:"Neler oluyor",
+  tags:"Etiketler",
+  rateVersion:"Puan",
+  rateScore:"5 üzerinden {score} puan",
+  versionNote:"Yorum",
+  versionNoteHint:"Ne iyi, ne değişmeli",
+  ratingNotSaved:"Puan kaydedilmedi. Yerel sunucunun çalıştığını kontrol edin.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"Render kesildi. Grafik bağlamı kurtarılması bekleniyor…",
   creatorAndVersion:"Yapımcı ve sürüm",
   studioVisits:"Stüdyo ziyaretleri",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"Yalnızca {name} önizle",
   showResults:"{count} göster",
   weapons:"Silahlar"
+}
+export const seedPlan={
+  title:"Bu tohumun belirledikleri:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} sürüm)",
+  count:"öğe sayısı",
+  layout:"düzen",
+  shape:"biçimler",
+  size:"oranlar",
+  path:"yollar",
+  order:"sıra",
+  rhythm:"ritim",
+  pattern:"çizim",
+  direction:"yön",
+  debris:"kırıntı ve parçacıklar",
+  ending:"bitiş",
+  pose:"pozlar",
+  plates:"plaka boyutu",
+  star:"yıldızın kolları",
+  signs:"işaretler",
+  beats:"atımlar",
+  arms:"sarmallar"
 }

@@ -45,6 +45,7 @@ export const about={
 }
 
 export const common={
+  info:"Infó",
   creative:"Kreatív",
   combat:"Harc",
   survival:"Túlélés",
@@ -2349,6 +2350,20 @@ export const graphParts={
 }
 
 export const navigation={
+  version:"Verzió",
+  versionOriginal:"1. verzió: eredeti effekt",
+  versionRedrawn:"{number}. verzió: átdolgozott effekt",
+  effectInfo:"Az effektről",
+  copyName:"Név másolása",
+  copyLink:"Hivatkozás másolása",
+  nameCopied:"Név másolva",
+  whatHappens:"Mi történik",
+  tags:"Címkék",
+  rateVersion:"Értékelés",
+  rateScore:"Értékelés: {score} / 5",
+  versionNote:"Megjegyzés",
+  versionNoteHint:"Mi működik, min kell változtatni",
+  ratingNotSaved:"Az értékelés nem lett elmentve. Ellenőrizze, hogy fut-e a helyi kiszolgáló.",
   renderingInterruptedWaitingForGraphicsContextRecovery:"A renderelés megszakadt. Várakozás a grafikus környezet helyreállítására…",
   creatorAndVersion:"Készítő és verzió",
   studioVisits:"Stúdiólátogatások",
@@ -2684,4 +2699,26 @@ export const workspace={
   previewOnly:"Csak a(z) {name} előnézete",
   showResults:"{count} találat megjelenítése",
   weapons:"Fegyverek"
+}
+export const seedPlan={
+  title:"Ez a seed határozza meg:",
+  counts:"{label} {min}–{max}",
+  versions:"{label} ({count} változat)",
+  count:"elemek száma",
+  layout:"elrendezés",
+  shape:"formák",
+  size:"arányok",
+  path:"pályák",
+  order:"sorrend",
+  rhythm:"ritmus",
+  pattern:"rajzolat",
+  direction:"irány",
+  debris:"törmelék és részecskék",
+  ending:"befejezés",
+  pose:"pózok",
+  plates:"lapok mérete",
+  star:"a csillag ágai",
+  signs:"jelek",
+  beats:"lüktetések",
+  arms:"csavarulatok"
 }

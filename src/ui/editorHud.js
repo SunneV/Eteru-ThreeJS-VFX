@@ -12,6 +12,7 @@ import {creatorLinks} from './about.js'
 import {btn,ib,split,num,pad,pressed,tools} from './editorButtons.js'
 import {workspaceNav,sceneLooks} from './workspaceNav.js'
 import {manualControlEnabled} from './practice.js'
+import {versionBarHtml} from './versionBar.js'
 
 const $=q=>document.querySelector(q)
 const shieldlessScenarios=new Set(['passive','crowd'])
@@ -43,7 +44,7 @@ export function mountHud(hud,{pic,timeline,liveBridge,sceneView}){
         btn('liveHelp','?',t('navigation.connectAnAiAssistantViaMcp'),'',`id="btnLiveHelp" aria-label="${th('navigation.connectAnAiAssistantViaMcp')}"`):'')+
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
-    '<div class="paper bar" id="soloBanner" hidden></div>'+
+    '<div class="paper bar" id="soloBanner" hidden></div>'+versionBarHtml()+
     '<div class="paper bar cameraBar">'+
       `<div class="paper bar seedBar" role="group" aria-label="${th('navigation.effectVariation')}">`+
       `<label>${th('common.seed')} <input class="inp" id="quickSeed" type="number" inputmode="numeric" min="0" max="4294967295" step="1"></label>`+

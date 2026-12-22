@@ -2,7 +2,8 @@
 // Node test runners and golden checks can still import src/runtime.js directly.
 import './kinds.js'
 import {BLOCK_IDS} from './blocks/index.js'
-import {definePackRuntime,defineRuntime,registerLoader,ensureKind,ensureKinds,areKindsLoaded,isKindLoaded,loadAllRuntimes} from './core/registry.js'
+import {formNames} from './core/forms.js'
+import {definePackRuntime,defineRuntime,registerFormLoader,registerLoader,ensureKind,ensureKinds,areKindsLoaded,isKindLoaded,loadAllRuntimes} from './core/registry.js'
 
 registerLoader('blocks',BLOCK_IDS,()=>import('./blocks/runtime.js'))
 
@@ -12,6 +13,8 @@ const packList=[
   'fracture','aureole','kiln','electric','atelier','legends','atlas','ultimates','grove'
 ]
 for(const key of packList)registerLoader(key,[key],()=>import('./packs/'+key+'/runtime.js'))
+
+for(const name of formNames)registerFormLoader(name,()=>import('./effects/forms/'+name+'.js'))
 
 const currentLoader=()=>import('./packs/current/runtime.js')
 registerLoader('current',['current'],currentLoader)

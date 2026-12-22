@@ -2,6 +2,7 @@ import * as api from '../src/api/index.js'
 import {mistControls} from '../src/combat/mistSettings.js'
 import {wingMotions} from '../src/combat/plan.js'
 import {libraryTool} from './library.mjs'
+import {ratingsTool} from './ratings.mjs'
 import {authorTools} from './author.mjs'
 import {renderTools} from './renderTools.mjs'
 
@@ -121,7 +122,7 @@ export const tools=[
       normalized:{type:'boolean',default:false,description:'Interpret times as normalized 0..1 fractions of duration.'},
       labels:{type:'boolean',default:true,description:'Draw crisp timestamp labels onto each tile.'},
       transparent:{type:'boolean',default:false}}}},
-  libraryTool,...authorTools,...renderTools(combatSchema),
+  libraryTool,ratingsTool,...authorTools,...renderTools(combatSchema),
   {name:'vfx_playback',title:'Control the shared playhead',
     description:'Play, pause, restart or seek the current shared Creative timeline in seconds. Requires Auto apply, a current revision and a local editor.',
     annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
