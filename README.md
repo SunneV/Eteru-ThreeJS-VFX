@@ -56,6 +56,10 @@
 
 ## What's new
 
+**v2026.12.18 · Redrawn spells**
+
+See [Frost Nova](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=454&src=github), [Lightning Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=501&src=github), [Raise Skeleton](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=756&src=github) and 20 more spells in a new look. Fifteen others keep their original and offer the redraw as **V2** under the tool tabs. Each new seed builds another version of a redrawn spell.
+
 **v2026.12.16 · Survival on your phone**
 
 Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate.
