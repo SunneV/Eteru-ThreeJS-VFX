@@ -92,12 +92,13 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
       assert.ok(cam.eye.every(Number.isFinite)&&cam.aim.every(Number.isFinite),'cam finite @ '+t)
       inst.update(t,[0,0])
     }
-    let peak=0
+    // The fire itself is the light of the blast. A white or inked frame over it would hide its shape.
+    let white=0,ink=0
     for(let t=36.5;t<38;t+=.05){
       inst.update(t,[0,0])
-      peak=Math.max(peak,inst.getPostFx().whiteout)
+      const post=inst.getPostFx();white=Math.max(white,post.whiteout);ink=Math.max(ink,post.impactInk??0)
     }
-    assert.ok(peak>.3&&peak<.6,'the great blast is bright and still shows its shape: '+peak)
+    assert.ok(white>0&&white<.2&&ink<.4,'the great blast shows its fire, white '+white+', ink '+ink)
     inst.update(62.1,[0,0])
     assert.ok(inst.getPostFx().fadeBlack>0.5,'ends with theatrical fade to black')
     inst.dispose()
