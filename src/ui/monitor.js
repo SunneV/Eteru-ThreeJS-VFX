@@ -2,8 +2,10 @@ import {renderFoley} from '../engine/foley.js'
 
 // The AudioContext is created by a user gesture and starts
 // muted on every page load. Avoid rebuilding samples while dragging a slider.
-export function createMonitor(){
-  let ctx,on=false,source,key,buffer,stamp=0,rate=1,looping=false
+// An effect is voiced from its contacts. A scene brings a finished mix, which
+// is fetched the first time it is heard.
+export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
+  let ctx,on=false,source,key,buffer,loading,stamp=0,rate=1,looping=false
   function stop(){
     if(!source)return
     source.stop();source.disconnect();source=null
@@ -17,7 +19,26 @@ export function createMonitor(){
     on=true
     return true
   }
-  function prepare(s){
+  async function load(src){
+    loading?.abort()
+    const request=loading=new AbortController()
+    try{
+      const response=await fetchAsset('./'+src,{signal:request.signal})
+      if(!response.ok)throw Error('HTTP '+response.status)
+      const decoded=await ctx.decodeAudioData(await response.arrayBuffer())
+      if(key===src)buffer=decoded
+    }catch(error){
+      if(!request.signal.aborted)console.warn('Scene sound unavailable: '+src,error?.message)
+    }
+  }
+  function prepare(s,track){
+    if(track){
+      if(key!==track.src){
+        stop();key=track.src;buffer=null
+        load(key)
+      }
+      return buffer
+    }
     if(key!==s){
       stop();key=s;buffer=null
       const channels=renderFoley(s)
@@ -29,8 +50,8 @@ export function createMonitor(){
   }
   // Recording has its own output so there is no speaker feedback. A muted
   // preview produces a video-only WebM, with no silent audio track.
-  function recording(s,stream){
-    if(!on||!prepare(s))return
+  function recording(s,stream,track){
+    if(!on||!prepare(s,track))return
     const out=ctx.createMediaStreamDestination()
     const node=ctx.createBufferSource()
     node.buffer=buffer
@@ -43,10 +64,10 @@ export function createMonitor(){
       close(){if(started)node.stop();node.disconnect();out.disconnect()}
     }
   }
-  function sync(s,seconds,speed,playing){
+  function sync(s,seconds,speed,playing,track){
     if(!on)return
     if(!playing){stop();return}
-    prepare(s)
+    prepare(s,track)
     if(!buffer)return
     const target=s.rate*s.energy*speed
     const elapsed=seconds*s.rate*s.energy
@@ -62,6 +83,7 @@ export function createMonitor(){
   function dispose(){
     stop()
     on=false
+    loading?.abort()
     ctx?.close?.()
     ctx=buffer=key=null
   }

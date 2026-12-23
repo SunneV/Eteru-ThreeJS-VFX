@@ -28,6 +28,7 @@ export function createPlaybackActions({session,clock,timeline,dialogs,view,sound
       sound.toggle().then(enabled=>{
         if(session.disposed)return
         if(session.panel==='camera')view.renderPanel()
+        view.syncHud()
         toast(enabled?t('controls.impactSoundsEnabled'):t('controls.previewMuted'))
       }).catch(()=>toast(t('controls.soundIsUnavailableInThisView')))
     },

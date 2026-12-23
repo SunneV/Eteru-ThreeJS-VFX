@@ -110,7 +110,7 @@ function setHidden(node,hidden){
 }
 
 export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMode,fav,stage,rail,speed,
-  isPlaying,replay,canUndo,canRedo}){
+  isPlaying,replay,canUndo,canRedo,audio=false}){
   const s=state,on=fav.has(s.id)
   const sb=$('#soloBanner')
   if(sb){
@@ -133,6 +133,9 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   if($('#hud .wsDock').dataset.mode!==mode)$('#hud .wsSlot').innerHTML=workspaceNav(mode)
   for(const choice of hud.querySelectorAll('[data-scene-look]'))setPressed(choice,choice.dataset.sceneLook===s.style)
   const scene=sceneView?stage?.getSceneInstance?.():null
+  const speaker=hud.querySelector('.sceneSound')
+  setHidden(speaker,!sceneView||!currentDoc?.resolved?.sound)
+  setPressed(speaker,audio)
   const mist=hud.querySelector('.sceneMist')
   setHidden(mist,scene?.mistEnabled===undefined)
   setPressed(mist,!!scene?.mistEnabled)

@@ -1,5 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import '../src/runtime.js'
 import {PerspectiveCamera,Vector3} from 'three'
 import {effects,timeMarks,byId} from '../src/catalog/collection.js'
@@ -133,4 +135,38 @@ test('the preview is initially muted and recording uses an isolated stereo sourc
   assert.equal(startCount,1);assert.equal(stopCount,1)
   await monitor.toggle()
   assert.equal(monitor.recording(s,stream),undefined)
+})
+
+test('a scene plays its own mix from the playhead and stays silent until it is asked to',async t=>{
+  const {createMonitor}=await import('../src/ui/monitor.js')
+  const asked=[],started=[],ctx=globalThis.AudioContext
+  t.after(()=>{globalThis.AudioContext=ctx})
+  globalThis.AudioContext=class{
+    currentTime=0
+    resume(){}
+    decodeAudioData(data){return Promise.resolve({duration:data.byteLength})}
+    createBufferSource(){return {connect(){},disconnect(){},playbackRate:{},start(when,offset){started.push([this.buffer.duration,offset,this.playbackRate.value])},stop(){}}}
+  }
+  const monitor=createMonitor(async url=>{asked.push(url);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(52)}})
+  const scene={rate:1,energy:1,duration:52,repeat:false},track={src:'assets/audio/scenes/archmage-gothic-duel.mp3'}
+  monitor.sync(scene,3,1,true,track)
+  assert.deepEqual(asked,[],'nothing is fetched for a muted page')
+  await monitor.toggle()
+  monitor.sync(scene,3,1,true,track)
+  await new Promise(resolve=>setTimeout(resolve))
+  monitor.sync(scene,12.5,.5,true,track)
+  monitor.sync({...scene},12.5,.5,true,track)
+  assert.deepEqual(asked,['./'+track.src],'one request, also when the settings change')
+  assert.deepEqual(started,[[52,12.5,.5]])
+  monitor.dispose()
+})
+
+test('both duels bring a mix as long as the scene',()=>{
+  const {files}=JSON.parse(readFileSync(new URL('../assets/audio/scenes/source.json',import.meta.url),'utf8'))
+  for(const {file,scene,sha256} of files){
+    const doc=JSON.parse(readFileSync(new URL('../'+scene,import.meta.url),'utf8'))
+    assert.equal(doc.sound.src,'assets/audio/scenes/'+file)
+    const data=readFileSync(new URL('../'+doc.sound.src,import.meta.url))
+    assert.equal(createHash('sha256').update(data).digest('hex'),sha256)
+  }
 })

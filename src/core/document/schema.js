@@ -191,6 +191,8 @@ const sceneBody={type:'object',required:['level','actors'],additionalProperties:
   timeWarp:{type:'array',items:timeWarpSpec,maxItems:64},
   postFx:{type:'array',items:postFxSpec,maxItems:64},
   impacts:{type:'array',items:impactSpec,maxItems:64},
+  sound:{type:'object',required:['src'],additionalProperties:false,description:'A finished mix as long as the scene. It follows the playhead.',properties:{
+    src:{type:'string',maxLength:120,pattern:'^assets/audio/[a-z0-9-]+/[a-z0-9_-]+\\.(mp3|ogg)$'}}},
   curves:{type:'object',additionalProperties:{type:'array',items:{type:'array',prefixItems:[unit,{type:'number'}],minItems:2,maxItems:2}}},
   actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:160},
   links:{type:'array',items:{$ref:'#/$defs/link'},maxItems:256},

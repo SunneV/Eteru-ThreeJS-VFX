@@ -1,0 +1,19 @@
+{
+  "origin": "Atelier Eteru, original sound design of the two duels. Layered from local AI takes, the game effects of Atelier Eteru and synthesised bass and air. No melody.",
+  "license": "Atelier Eteru game audio. Source layers: Stable Audio 3 Small SFX and Stable Audio 3 Medium (Stability Community License)",
+  "format": "MP3, 48 kHz stereo, as long as the scene",
+  "files": [
+    {
+      "file": "archmage-gothic-duel.mp3",
+      "scene": "scenes/archmage-gothic-duel.scene.json",
+      "sha256": "81d04c49279551b4c8707c25b1b0a6a348ad6b50f5c1857708973dafd5bf88f7",
+      "description": "A stone nave with five seconds of reverberation."
+    },
+    {
+      "file": "meadow-aqueduct-duel.mp3",
+      "scene": "scenes/meadow-aqueduct-duel.scene.json",
+      "sha256": "4f0e91f51ed8287e3f03c95669c060172c0184c37995d7820f8761ce4a6230d5",
+      "description": "An open valley: wind, grass and a short echo from the hills."
+    }
+  ]
+}

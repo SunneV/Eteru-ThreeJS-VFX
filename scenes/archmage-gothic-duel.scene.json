@@ -17,6 +17,7 @@
   "duration": 52,
   "loop": false,
   "seed": 4401,
+  "sound": { "src": "assets/audio/scenes/archmage-gothic-duel.mp3" },
   "stage": {
     "preset": "cathedral",
     "params": {

@@ -57,7 +57,7 @@ export function createEditorAnimation({session,clock,timeline,dialogs,view,sound
     if(cookingVfx&&cookingVfx.state!=='idle')stage.invalidate()
     const moving=clock.playing&&!clock.dragging
     stage.draw(clock.time,dt,moving)
-    sound.sync(state,clock.time,clock.speed,moving&&!working&&!dialogs.modal&&!inputs.dragging&&!document.hidden)
+    sound.sync(state,clock.time,clock.speed,moving&&!working&&!dialogs.modal&&!inputs.dragging&&!document.hidden,session.currentDoc?.resolved.sound)
     if(reached)view.syncHud()
     if(elapsedMS>.72){
       clock.fps=Math.round(frames/elapsedMS)

@@ -46,10 +46,10 @@ body.sceneView #hud .toolbar{grid-template-columns:var(--side) minmax(0,1fr)}
 #hud .sceneLooks button{font-size:12px;padding:0 9px}
 #hud .sceneLooks .outLaunch{color:var(--paper);background:var(--forest);margin-left:3px;gap:5px}
 #hud .sceneLooks .outLaunch .ico{width:15px;height:15px}
-#hud .sceneLooks .sceneMist{gap:4px;margin-left:3px}
-#hud .sceneMist .ico{width:16px;height:16px}
+#hud .sceneLooks :is(.sceneSound,.sceneMist){gap:4px;margin-left:3px}
+#hud :is(.sceneSound,.sceneMist) .ico{width:16px;height:16px}
 @media(max-width:1150px){
-  #hud .toolbar .sceneLooks :is(.outLaunch,.sceneMist) span,#hud .toolbar .sceneLooks b{display:none}
+  #hud .toolbar .sceneLooks :is(.outLaunch,.sceneSound,.sceneMist) span,#hud .toolbar .sceneLooks b{display:none}
   #hud .toolbar .sceneLooks button{font-size:11px;padding-inline:4px}
 }
 @media(min-width:931px) and (max-width:1150px){
@@ -102,7 +102,7 @@ body:not(.sceneView) #panels #editor{margin-top:38px;max-height:calc(100% - 38px
 }
 @media(max-width:410px){
   #hud .toolbar .sceneLooks button{font-size:10px;padding:0 3px}
-  #hud .sceneLooks :is(.sceneMist,.outLaunch){min-width:24px;margin-left:0}
+  #hud .sceneLooks :is(.sceneSound,.sceneMist,.outLaunch){min-width:24px;margin-left:0}
 }
 @media(max-width:350px){
   #hud .sceneLooks{gap:0}

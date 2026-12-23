@@ -67,7 +67,7 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
     menu={
       btn,esc,mode,name:capture?captureName(capture,currentDoc):'#'+state.id+' · '+names(state)[0],
       time:capture?.time??positionInCycle(),selection:timeline.selection,duration:s.duration/(s.energy*s.rate),
-      canRecord,audio:!capture&&sound.enabled&&contacts(state).length,flat:stage.flat
+      canRecord,audio:sound.enabled&&(capture?!!currentDoc?.resolved.sound:contacts(state).length),flat:stage.flat
     }
     showModal('exports',t('common.export'),'download',exportMenu(menu))
     dialog.querySelector('[data-act="save:'+(back||'gif')+'"]')?.focus()
@@ -110,7 +110,7 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
         setPlayback({time:0,speed:1,playing:true})
         resetClock()
         stage.draw(0,0,true)
-        await recordClip(state,canvas,update,sound)
+        await recordClip(state,canvas,update,sound,currentDoc?.resolved.sound)
       }
       if(!read().disposed){setWorking(false);closeModal();toast(t('delivery.download'))}
     }catch(err){

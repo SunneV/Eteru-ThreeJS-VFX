@@ -67,6 +67,7 @@ export function sceneLooks(){
   }).join('')
   return '<div class="paper bar sceneLooks" role="group" aria-label="'+th('workspace.sceneStyle')+'">'+
     '<b>'+icon('image')+' '+th('common.style')+'</b>'+styles+
+    '<button type="button" class="sceneSound" data-act="sound" title="'+th('controls.previewSoundM')+'" aria-label="'+th('controls.previewSoundM')+'" aria-pressed="false" hidden>'+icon('sound')+'<span>'+th('survivalMenu.sound')+'</span></button>'+
     '<button type="button" class="sceneMist" data-act="sceneMist" title="'+th('workspace.toggleMist')+'" aria-label="'+th('common.groundMist')+'" aria-pressed="false" hidden>'+icon('mist')+'<span>'+th('common.mist')+'</span></button>'+
     exportButton('scene')+languageSlot+'</div>'+
     '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="'+th('common.characters')+'" hidden>'+

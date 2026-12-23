@@ -66,13 +66,13 @@ export async function saveSheet(state,stage,t,progress){
   }
   download(await png(sheet),base(state)+'-4x4-'+span.toFixed(3)+'s.png')
 }
-export async function recordClip(state,canvas,progress,monitor){
+export async function recordClip(state,canvas,progress,monitor,track){
   const stream=canvas.captureStream(30)
   canvas.dataset.recording='yes'
   const chunks=[]
   let recorder,timeout,countdown,audio
   try{
-    audio=monitor?.recording(state,stream)
+    audio=monitor?.recording(state,stream,track)
     recorder=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:9000000})
     const done=new Promise((resolve,reject)=>{
       recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data)}

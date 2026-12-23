@@ -87,7 +87,7 @@ export function createEditorView({session,clock,actors,studio,catalog,timeline,s
       updateHud(hud,{state,currentDoc,soloContext,sceneView:inScene(),creativeMode,
         fav:settings.fav,stage,rail,speed:clock.speed,isPlaying:clock.playing,
         replay:!state.repeat&&!clock.playing&&clock.time>=clock.lengthOf(),
-        canUndo:stack.length,canRedo:future.length})
+        canUndo:stack.length,canRedo:future.length,audio:sound.enabled})
     }
     const force=$('#force'),wind=num(state.wind,1)+unit(' m/s')
     if(force.textContent!==wind)force.textContent=wind
