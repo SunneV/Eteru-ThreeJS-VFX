@@ -186,7 +186,8 @@ export function createDirector(camera){
         const lens=frame.lens*PI/360
         // A rig with an authored lens fits narrow screens by backing up.
         const fit=frame.fitAspect?max(1,frame.fitAspect/max(.2,camera.aspect)):1
-        const portrait=frame.fitAspect?1:max(1,(s.cine?.height?1.13:1.43)/max(.2,camera.aspect))
+        // A rig in the open world keeps its place and takes a wider lens: behind it stand mountains.
+        const portrait=frame.fitAspect?1:max(1,(frame.fitLens??(s.cine?.height?1.13:1.43))/max(.2,camera.aspect))
         const vfov=min(1.08,Math.atan(Math.tan(lens)*portrait))
         camera.fov=vfov*360/PI
         camera.far=max(far,scale*96)

@@ -24,5 +24,5 @@ export function viewAt(s,phase){
   const flow=(k,j,v,to)=>{const h=b[0]-a[0],m=slope(o,a,b,k,j)*h,n=slope(a,b,c,k,j)*h;return v+w*(m+w*(3*(to-v)-2*m-n+w*(m+n-2*(to-v))))}
   const mix=k=>a[k].map((v,j)=>keys.flows?flow(k,j,v,b[k][j]):v+(b[k][j]-v)*u)
   const eye=mix(1),aim=mix(2),angle=k=>k[3]??37,lens=angle(a)+(angle(b)-angle(a))*u
-  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((v,j)=>v-aim[j]))*(lens===37?.334:Math.tan(lens*Math.PI/360)),fitAspect:.6}
+  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((v,j)=>v-aim[j]))*(lens===37?.334:Math.tan(lens*Math.PI/360)),fitLens:.6}
 }
