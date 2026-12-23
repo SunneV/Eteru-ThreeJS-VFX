@@ -26,18 +26,7 @@ export function scenePlayer(schedule,opts,{
     postState.impact=Math.max(postState.impact,pf.impact??0)
   }
 
-  // The house answers to the same hits as the mist, the light and the lens.
-  let told=!stageCtrl?.setHits
-  function tellStage(){
-    told=true
-    stageCtrl.setHits(impacts.flatMap(h=>{
-      const at=placeOf(h)
-      return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal,kind:h.kind,heat:h.heat,digs:h.digs}]:[]
-    }))
-  }
-
   return function play(curT,tSim,wind,isolated){
-    if(!told)tellStage()
     // Effects share the hold of a hit with the bodies. The lens does not.
     const now=held?held(curT):curT
     const p=clamp(now/Math.max(1e-5,schedule.duration),0,1)

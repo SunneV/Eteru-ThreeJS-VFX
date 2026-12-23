@@ -90,7 +90,7 @@ test('references, search and schema',async()=>{
   const family=api.search('',{family:api.search('ember arrow',{kind:'volley'}).items[0].family},{limit:50})
   assert.ok(family.total>1&&family.items.every(e=>e.kind==='volley'))
 
-  assert.equal(api.schema('kinds').kinds.length,148)
+  assert.equal(api.schema('kinds').kinds.length,149)
   assert.ok(api.schema('babylon').properties.source.enum.includes('sun'))
   assert.equal(api.schema('volley').properties.count.maximum,24)
   assert.ok(api.schema('effect').required.includes('render'))

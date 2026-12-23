@@ -12,7 +12,7 @@ import {assignSpline} from '../src/core/creativeMotion.js'
 
 test('all block parts and Tunnel Threads are independently usable draw groups',async()=>{
   const parts=await blockComponents()
-  assert.equal(parts.length,199)
+  assert.equal(parts.length,200)
   const portal=await presetComponents(4736,{style:'cinematic',lod:0})
   assert.equal(portal.length,6)
   assert.equal(new Set(parts.map(p=>p.id)).size,parts.length)

@@ -2,6 +2,7 @@
 import * as T from 'three'
 import {sceneSpace} from './sceneSpace.js'
 import {prepareCasts} from './castPlan.js'
+import {tellStage} from './impacts.js'
 import {sceneFocus} from './sceneFocus.js'
 import {blockOf} from './blocks.js'
 import {disposeTree} from './dispose.js'
@@ -35,6 +36,8 @@ export function instantiateScene(schedule,opts={}){
   let {rigWindows,spawnVisuals,triggeredInsts,finish}=attachActors(schedule,opts,{
     root,stageCtrl,rigActors,actorInsts,actorsByName,anchorApi,fieldsApi
   })
+  // The ground has to know its craters before anybody takes aim from it.
+  tellStage(schedule,stageCtrl,resolveAnchorPoint)
   if(stageCtrl?.heightAt)for(const rig of rigActors.values())rig.setFloor?.(stageCtrl.heightAt)
   prepareCasts(schedule,rigActors,resolveAnchorPoint)
 

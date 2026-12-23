@@ -33,6 +33,16 @@ export function hitPlace(schedule,resolveAnchorPoint){
   }
 }
 
+// The house answers to the same hits as the mist, the light and the lens.
+export function tellStage(schedule,stage,resolveAnchorPoint){
+  if(!stage?.setHits)return
+  const placeOf=hitPlace(schedule,resolveAnchorPoint)
+  stage.setHits((schedule.impacts??[]).flatMap(h=>{
+    const at=placeOf(h)
+    return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal,kind:h.kind,heat:h.heat,digs:h.digs}]:[]
+  }))
+}
+
 // How much of the hold is lost by a share of it. Bodies brake within a tenth
 // and set off over the last third, so a fast flight does not start with a jerk.
 const brake=x=>1.25*(x<.1?x*x*5:x<.7?x-.05:x-.05-(x-.7)**2/.6)

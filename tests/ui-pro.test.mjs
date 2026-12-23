@@ -210,7 +210,7 @@ test('MCP v2 vfx_capabilities and vfx_storyboard_render return complete metadata
     assert.equal(cap.data.counts.weapons,15)
     assert.equal(cap.data.counts.motionClips,34)
     for(const clip of ['unarmed_punch','spinning_kick'])assert.ok(cap.data.motionClips.includes(clip))
-    assert.equal(cap.data.counts.stages,4)
+    assert.equal(cap.data.counts.stages,5)
     assert.equal(cap.data.liveSync.sseEndpoint,'/__eteru_vfx/live')
     assert.equal(cap.data.liveSync.liveUrlParam,'?live=1')
 

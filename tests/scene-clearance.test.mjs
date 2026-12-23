@@ -58,15 +58,17 @@ test('the palm projects the horizon clear of the caster, and the closing camera 
     const center=point(fx,'twin_counter_vortex.origin',time)
     assert.ok(point(fx,'nocturne_witch.chest',time)[0]-center[0]>2.5)
   }
+  // The wide shots of the clash hold both mages, each close shot its own.
+  const seen={'32_symmetrical_beam_clash':['ivory_mage','nocturne_witch'],'33_ivory_holds':['ivory_mage'],'34_witch_holds':['nocturne_witch'],'35_core_swells':['ivory_mage','nocturne_witch']}
   for(let n=0;n<=174;n++){
     const time=40.65+n/60
-    const {eye,aim,roll,fov}=fx.getCamera(time)
+    const {eye,aim,roll,fov,shot}=fx.getCamera(time)
     const cam=new PerspectiveCamera(fov,16/9,.03,1000)
     cam.position.fromArray(eye)
     cam.lookAt(...aim)
     cam.rotateZ(roll*Math.PI/180)
     cam.updateMatrixWorld()
-    for(const name of ['ivory_mage','nocturne_witch']){
+    for(const name of seen[shot.as]){
       const p=new Vector3(...point(fx,name+'.head',time)).project(cam)
       assert.ok(Math.abs(p.x)<.94&&Math.abs(p.y)<.9,name+' leaves frame at '+time)
     }
