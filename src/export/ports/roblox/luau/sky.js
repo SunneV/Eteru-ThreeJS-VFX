@@ -69,7 +69,7 @@ function Sky.new(root, holder, studs, tier)
 	-- With pictures a ray is a soft light drawn long: one runs through the middle
 	-- to both sides.
 	local star = if rich
-		then Kit.look({ picture = "Glow", color = Kit.colors(body, glow, body), segments = 2, front = 4 })
+		then Kit.look({ picture = "Glow", color = Kit.colors(body, glow, body), segments = 4, front = 4, alpha = { { 0, 1 }, { 0.5, 0.35 }, { 1, 1 } } })
 		else Kit.look({ color = Kit.colors(glow, body:Lerp(glow, 0.5), deep), segments = 2, front = 4, alpha = { { 0, 1 }, { 0.3, 0.5 }, { 1, 0 } } })
 	self.star = {}
 	local points = if rich then 7 else 14
@@ -195,10 +195,12 @@ function Sky:render(T, eye, bird)
 		local from, to = c + toEye * (r * 1.02), c + toEye * (r * 1.02) + way * (flare * s.long)
 		local wide0, wide1 = flare * 0.06, 0.02
 		if self.disc then
-			from -= way * (flare * s.long)
-			wide0, wide1 = flare * 0.16, flare * 0.16
+			-- The light of the picture is spent at two thirds of its way.
+			local reach = way * (flare * (0.75 + 0.75 * s.long))
+			from, to = from - reach, from + reach
+			wide0, wide1 = flare * 0.2, flare * 0.2
 		end
-		Kit.curve(s.strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, wide0, wide1, smooth(0.1, 0.6, white) * burns, if self.disc then 5 else 1.6)
+		Kit.curve(s.strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, wide0, wide1, smooth(0.1, 0.6, white) * burns, if self.disc then 12 else 1.6)
 	end
 end
 
