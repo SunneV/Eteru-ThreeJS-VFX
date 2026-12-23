@@ -56,6 +56,10 @@
 
 ## What's new
 
+**v2026.12.22 · A voice for every spell**
+
+Both duels sound new. Ice and glass ring high, lightning snaps, stone and fire carry the weight, and everything goes quiet for a moment before the great blows. A song from Eteru Survival plays under each fight. Open the [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) or the [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) and press the speaker button.
+
 **v2026.12.21 · Two duels, rebuilt**
 
 Watch two mages take down a [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) and a [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github). Both fights have new places, new figures, heavier hits, fog and grass that move out of the way, and sound. Press the speaker button to hear them. Their spells are in the library as 20 new effects, starting with [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&src=github).

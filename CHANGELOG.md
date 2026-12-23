@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.22] - 2026-12-23 · A voice for every spell
+
 - Hear a new sound in both duels. Every spell has its own voice now: ice and glass ring high, lightning snaps, stone and fire carry the weight. The sound stops for a moment before the great blows. A song from Eteru Survival plays under each fight: **Portal of Doom** in the cathedral and **Windswept Dorian** over the meadow.
 
 ## [2026.12.21] - 2026-12-23 · Two duels, rebuilt
