@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Hear a new sound in both duels. Every spell has its own voice now: ice and glass ring high, lightning snaps, stone and fire carry the weight. The sound stops for a moment before the great blows. A song from Eteru Survival plays under each fight: **Portal of Doom** in the cathedral and **Windswept Dorian** over the meadow.
+
 ## [2026.12.21] - 2026-12-23 · Two duels, rebuilt
 
 - Watch [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) in a new cathedral with stained glass, vaults, banners and candles. Walls lose stones, columns break and fall, a window bursts into its panes, the chandelier comes down and the ceiling caves in. What breaks stays broken until the end.

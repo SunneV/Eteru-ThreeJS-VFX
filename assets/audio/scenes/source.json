@@ -1,19 +1,20 @@
 {
-  "origin": "Atelier Eteru, original sound design of the two duels. Layered from local AI takes, the game effects of Atelier Eteru and synthesised bass and air. No melody.",
+  "origin": "Atelier Eteru, original sound design of the two duels: every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass. Under it plays a song of Eteru Survival.",
   "license": "Atelier Eteru game audio. Source layers: Stable Audio 3 Small SFX and Stable Audio 3 Medium (Stability Community License)",
   "format": "MP3, 48 kHz stereo, as long as the scene",
   "files": [
     {
       "file": "archmage-gothic-duel.mp3",
       "scene": "scenes/archmage-gothic-duel.scene.json",
-      "sha256": "81d04c49279551b4c8707c25b1b0a6a348ad6b50f5c1857708973dafd5bf88f7",
-      "description": "A stone nave with five seconds of reverberation."
+      "sha256": "4ade39733510f47c3a666ee5e2d5653067a86d17a0e73af5c34adc33dac3633c",
+      "description": "A stone nave with five seconds of reverberation. Song: Portal of Doom from 0:44, silent before the great blows."
     },
     {
       "file": "meadow-aqueduct-duel.mp3",
       "scene": "scenes/meadow-aqueduct-duel.scene.json",
-      "sha256": "4f0e91f51ed8287e3f03c95669c060172c0184c37995d7820f8761ce4a6230d5",
-      "description": "An open valley: wind, grass and a short echo from the hills."
+      "sha256": "cbd01b761a429c07fd29713a4fdc14999682f8e43875973bcb673b9c0dbda5e0",
+      "description": "An open valley with a short echo from the hills. Song: Windswept Dorian from 0:37, gone when the valley goes."
     }
-  ]
+  ],
+  "music": "Supplied by the project owner, see assets/audio/music/README.md. No separate licence to redistribute the songs is asserted."
 }
