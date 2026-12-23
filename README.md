@@ -64,9 +64,9 @@ Summon the new [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419&src=
 
 See [Frost Nova](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=454&src=github), [Lightning Strike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=501&src=github), [Raise Skeleton](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=756&src=github) and 20 more spells in a new look. Fifteen others keep their original and offer the redraw as **V2** under the tool tabs. Each new seed builds another version of a redrawn spell.
 
-**v2026.12.16 · Survival on your phone**
+**v2026.12.17 · Survival on your phone, now smoother**
 
-Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate.
+Open [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) on a phone and tap START. The left thumb runs. Swipe with the right thumb to dash, or tap a spot to land there. The round button casts your ultimate. Pinch to zoom, and turn the game upright or sideways with one button.
 
 **v2026.12.15 · Watercolor Grove**
 

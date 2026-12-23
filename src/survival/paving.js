@@ -106,6 +106,8 @@ export function createPaving(parent,hall){
   })
   const mesh=new T.Mesh(new T.PlaneGeometry(200,200).rotateX(-Math.PI/2),mat)
   mesh.name='Weathered slate'
+  // After everything that stands on it, so hidden floor is never shaded.
+  mesh.renderOrder=.5
   parent.add(mesh)
   const dais=new T.Mesh(mesh.geometry,mat.clone())
   dais.material.uniforms.focus.value=1

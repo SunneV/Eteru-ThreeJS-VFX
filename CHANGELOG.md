@@ -21,6 +21,17 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Roll the seed of a redrawn spell for another version of it instead of a small change. The editor lists under **Seed** what it decides: the number of elements, the layout, shapes, paths or order.
 - Open **Info**, the first tool tab, for a picture, the course and the tags of an effect, and to copy its name or link. The local editor also takes a score from 1 to 5 and a comment for each version. An AI assistant reads them with the MCP tool `vfx_ratings`.
 
+## [2026.12.17] - 2026-12-22 · Smoother on phones
+
+- Turn the game upright or sideways with a button on the first screen, next to full screen or in the settings. The game remembers your choice and pauses while the phone turns.
+- See more to both sides when you hold the phone upright.
+- Pinch with two fingers to zoom in and out. Running and dashing with two thumbs works as before.
+- Play Eteru Survival on a phone with much less drawing work per frame on Low. Grass, trees and foes look the same.
+- Fights no longer stall when Auto raises the detail for the first time. Every shader is ready before the first wave.
+- Auto reacts within half a second, takes two steps down at once under heavy load and waits longer before it tries a tier that failed.
+- Displays of 120 Hz and more show an even 60 frames per second or better instead of wavering. Choose High for the full rate.
+- The Advanced FPS counter also shows how long the processor and the graphics chip work on a frame.
+
 ## [2026.12.16] - 2026-12-22 · Survival on your phone
 
 - Play Eteru Survival with two thumbs on a phone or tablet. Drag on the left to run, swipe anywhere on the right to aim a dash by direction and length, tap a spot to land there, and cast the ultimate with the round button at the bottom right.

@@ -96,7 +96,7 @@ test('the cinematic meets the follow camera at the saved zoom, including narrow 
       assert.ok(a.camera.matrixWorld.elements.every(Number.isFinite))
     }
     assert.ok(far>3)
-    assert.equal(a.camera.fov,34)
+    assert.equal(a.camera.fov,b.camera.fov)
     assert.deepEqual(a.camera.matrixWorld.elements,b.camera.matrixWorld.elements)
   }
 })

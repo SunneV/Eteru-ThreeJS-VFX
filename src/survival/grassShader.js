@@ -62,12 +62,12 @@ export const grassVertex=`
     // Thinning never moves a surviving root, even on a diagonal tile seam.
     float gridStep=tileOrigin.z,clipRadius=tileOrigin.w;
     #ifdef PACKED_ROOTS
-      int i=gl_InstanceID%${PACKED_ROOTS};
+      int i=int(position.z);
       int col=i%${PAIR};
       bool first=col<${TILE_CELLS/2};
       vec2 local=vec2(first?col*2+1:col-${TILE_CELLS/2},(i/${PAIR})*2+(first?0:1));
     #else
-      int i=gl_InstanceID%${TILE_CELLS*TILE_CELLS};
+      int i=int(position.z);
       vec2 local=vec2(i%${TILE_CELLS},i/${TILE_CELLS});
       if(gridStep<8.&&mod(local.x,2.)+mod(local.y,2.)<.5)return;
     #endif

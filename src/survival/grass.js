@@ -1,22 +1,30 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
-import {uploadPrefix} from '../combat/uploads.js'
+import {uploadChanged} from '../combat/uploads.js'
 import {grassFragment,grassVertex,PACKED_ROOTS,ROOT_GAP,TILE_CELLS} from './grassShader.js'
 import {createTracks} from './tracks.js'
 
 // The last two lattices share a single-triangle blade and a draw call.
 export const meadowRadii=[[0,11,21,36],[7,15,28,46],[11.3,21,34,58]]
 const width=[1.54,1.15,1]
+// Joints of a blade per sheet. On a phone a blade is one or two pixels wide
+// and nobody sees it bend.
+const JOINTS=[4,2,1],PHONE_JOINTS=[2,1,1]
 
-function makeStrip(segments){
-  const vertices=[],indices=[]
-  for(let i=0;i<segments;i++){
-    const j=i*2,t=i/segments
-    vertices.push(-1,t,0,1,t,0)
-    indices.push(j,j+1,j+2)
-    if(i+1<segments)indices.push(j+2,j+1,j+3)
+// All roots of a tile in one mesh, numbered in z. A GPU fills its vertex
+// batches from one instance at a time, so an instance per blade would leave
+// them nearly empty.
+function makeTile(segments,roots){
+  const vertices=[],indices=[],size=segments*2+1
+  for(let root=0;root<roots;root++){
+    for(let i=0;i<segments;i++){
+      const j=root*size+i*2,t=i/segments
+      vertices.push(-1,t,root,1,t,root)
+      indices.push(j,j+1,j+2)
+      if(i+1<segments)indices.push(j+2,j+1,j+3)
+    }
+    vertices.push(0,1,root)
   }
-  vertices.push(0,1,0)
   const geometry=new T.InstancedBufferGeometry()
   geometry.setIndex(indices)
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
@@ -25,17 +33,17 @@ function makeStrip(segments){
 }
 
 // One instanced draw per nested grid. Only visible tiles enter the instance
-// buffer. A tile origin is reused for every root in the tile via the divisor.
-function createSheet(parent,uniforms,flow,index){
+// buffer.
+function createSheet(parent,uniforms,flow,index,joints){
   const rings=index===2?[2,3]:[index]
   const capacity=rings.reduce((n,i)=>{
     const tiles=Math.ceil(meadowRadii[2][i]/(ROOT_GAP*TILE_CELLS*2**i))+1
     return n+(2*tiles+1)**2
   },0)
-  const count=index<2?PACKED_ROOTS:TILE_CELLS**2
-  const origin=new T.InstancedBufferAttribute(new Float32Array(4*capacity),4,false,count)
+  const roots=index<2?PACKED_ROOTS:TILE_CELLS**2
+  const origin=new T.InstancedBufferAttribute(new Float32Array(4*capacity),4)
   origin.setUsage(T.DynamicDrawUsage)
-  const geometry=makeStrip([4,2,1][index])
+  const geometry=makeTile(joints[index],roots)
   geometry.setAttribute('tileOrigin',origin)
   const mat=fxMaterial({
     uniforms:{...uniforms,...flow},
@@ -66,19 +74,19 @@ function createSheet(parent,uniforms,flow,index){
         }
       }
     }
-    uploadPrefix(origin,used)
-    geometry.instanceCount=used*count
+    uploadChanged(origin,used)
+    geometry.instanceCount=used
     mesh.visible=used>0
   }
   return {sync}
 }
 
-export function createMeadow(parent,field,flow){
+export function createMeadow(parent,field,flow,phone=false){
   const play=createTracks()
   let preview,tracks=play
   const contactField={value:tracks.texture},seconds={value:0},lodScale={value:1}
   const uniforms={...field,contactField,seconds,lodScale}
-  const levels=Array.from({length:3},(_,i)=>createSheet(parent,uniforms,flow,i))
+  const levels=Array.from({length:3},(_,i)=>createSheet(parent,uniforms,flow,i,phone?PHONE_JOINTS:JOINTS))
   function update(run,lod,portrait,view){
     seconds.value=run.airTime
     lodScale.value=width[lod]

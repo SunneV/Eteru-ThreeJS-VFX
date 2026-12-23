@@ -14,6 +14,7 @@ import {footfalls} from './heroes/footfalls.js'
 import {charms} from './heroes/charms.js'
 import {shadowFlame} from './heroes/shadowflame.js'
 import {createHeroProgress} from './heroes/progress.js'
+import {fuseRigid} from './heroes/fuse.js'
 
 const {clamp,smoothstep}=T.MathUtils
 const hit=new T.Color(0xff565a),rush=new T.Color(0x84e7ff)
@@ -40,7 +41,9 @@ function buildHero(scene,hero){
   const state={leftShadow:find('shadow_handL'),rightShadow:find('shadow_handR'),
     cut:false,mirror:false,cast:0,guard:0,dash:0,recoil:0,swing:0,hop:0,ultimate:0,phase:0,leanX:0,leanZ:0}
   scene.add(rig.group)
-  return {...nodes,state,shield,cape,progress,grip,adorn:charms(nodes),silk:windRibbons(nodes)}
+  const adorn=charms(nodes),silk=windRibbons(nodes)
+  fuseRigid(rig.group)
+  return {...nodes,state,shield,cape,progress,grip,adorn,silk}
 }
 
 export function createKnightActor(scene){return createHeroActor(scene,'knight')}

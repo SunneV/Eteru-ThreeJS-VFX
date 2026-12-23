@@ -7,6 +7,7 @@ import {createSurvivalAudio} from './audio.js'
 import {createSurvivalEngine} from './engine.js'
 import {createBook} from './book.js'
 import {createFpsCounter} from './fpsCounter.js'
+import {createCadence} from './framePacing.js'
 import {createHud} from './hud.js'
 import {buyChest,reroll} from './progression.js'
 import {loadSurvivalSave,purchase,resetSurvivalSave,saveSurvivalSave,settleRun,toggleRelic} from './storage.js'
@@ -48,7 +49,14 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
   events.on(document,'fullscreenchange',refreshFullscreen)
   refreshFullscreen()
-  const touch=createTouch(root,press)
+  const touch=createTouch(root,press),cadence=createCadence()
+  const tall=globalThis.matchMedia?.('(orientation:portrait)')
+  function turned(){
+    hud.turned(touch.upright)
+    if(page==='settings')settings()
+  }
+  if(tall)events.on(tall,'change',turned)
+  hud.turned(touch.upright)
   let languageOpen=false,view,shown=0,picked=-1
   let section='heroes',demoItem=null
   let save=loadSurvivalSave(),selected=save.selectedHero
@@ -149,7 +157,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   function welcome(){
     greeted=true
     model=engine.showPortrait(selected,save)
-    show('welcome',()=>screens.welcome(touch))
+    show('welcome',()=>screens.welcome(touch,save.upright))
   }
   function start(practice=false,seed,entry=['welcome','home','shop'].includes(page)){
     notice.hidden=true
@@ -296,10 +304,18 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       engine.skipEntry()
       show('playing')
     },
-    home,heroes(){touch.enter();home()},fullscreen,start(){touch.enter();start()},trial(){touch.enter();start(true)},shop:openShop,pause,stats,settings,buy,hero(id){
+    home,heroes(){touch.enter(save.upright);home()},fullscreen,start(){touch.enter(save.upright);start()},trial(){touch.enter(save.upright);start(true)},shop:openShop,pause,stats,settings,buy,hero(id){
       selected=id
       if(save.owned.includes(id))write({selectedHero:id})
       home()
+    },
+    // The fight waits while the phone turns over in the hands.
+    turn(){
+      const first=page==='welcome',upright=!(first?save.upright:touch.upright)
+      if(page==='playing')pause()
+      write({upright})
+      touch.turn(upright)
+      if(first)start()
     },
     new(){
       if(run||page!=='settings')return
@@ -344,7 +360,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     sound(){write({sound:!save.sound});audio.setEnabled(save.sound);audio.unlock();settings()},
     shake(){write({shake:!save.shake});engine.configure(save);settings()},
     quality(){write({quality:after(quality,save.quality)});engine.configure(save);settings()},
-    fps(){write({fps:after(fpsModes,save.fps)});counter.show(save.fps);settings()},
+    fps(){write({fps:after(fpsModes,save.fps)});counter.show(save.fps);engine.configure(save);settings()},
     marker(id){engine.toggleGroundMarker(id);settings()},
     resume(){show('playing')},
     retire:home,ultimate:engine.triggerUltima,
@@ -427,6 +443,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     hud=createHud(bar,engine.project,engine.markers)
     resize.observe(get('Map'))
     refreshFullscreen()
+    hud.turned(touch.upright)
     if(page==='passage')chapter(run.entry.stage)
     if(run&&(!bar.hidden||page==='passage'))hud.update(run)
     if(!bar.hidden)hud.overlay(run)
@@ -441,7 +458,9 @@ export function startSurvival({stageEl,onClose,fullscreen}){
 
   function frame(ms,blocked=false){
     if(disposed||blocked||languageOpen||document.hidden){last=0;counter.rest();return}
-    counter.frame(ms)
+    // High is the choice for whoever wants every frame of the display.
+    if(touch.on&&!cadence.due(ms)&&save.quality!=='high')return
+    counter.frame(ms,engine.cost)
     const dt=last?Math.max(0,(ms-last)/1000):1/60
     last=ms
     engine.frame(dt,page==='playing')

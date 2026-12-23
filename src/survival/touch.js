@@ -7,10 +7,12 @@ export const handheld=()=>!!globalThis.matchMedia?.('(pointer:coarse)').matches
 // several fingers press buttons and opens the first run in full screen.
 export function createTouch(root,press){
   const events=listeners(),held=new Map(),page=document.documentElement
-  let on=handheld(),opened=false
+  let on=handheld(),opened=false,refused=false
+  const turns=()=>on&&!refused&&!!page.requestFullscreen&&!!globalThis.screen?.orientation?.lock
   function mark(value){
     on=value
     root.classList.toggle('svTouch',on)
+    root.classList.toggle('svTurns',turns())
   }
   // Hybrids switch whenever the player changes hands.
   events.on(root,'pointerdown',e=>{
@@ -45,12 +47,18 @@ export function createTouch(root,press){
   })
 
   // Only a tap may ask for this. A player who leaves full screen keeps that
-  // choice, and phones that hold the page upright simply refuse the lock.
-  function enter(){
-    if(!on||opened||document.fullscreenElement||!page.requestFullscreen)return
+  // choice. A locked screen ignores how the phone is held, so the game needs
+  // its own way to turn. Devices that refuse the lock follow the hand.
+  function turn(upright){
     opened=true
-    Promise.resolve(page.requestFullscreen({navigationUI:'hide'}))
-      .then(()=>globalThis.screen?.orientation?.lock?.('landscape')).catch(()=>{})
+    Promise.resolve(document.fullscreenElement||page.requestFullscreen({navigationUI:'hide'})).then(()=>
+      globalThis.screen?.orientation?.lock?.(upright?'portrait':'landscape')).catch(error=>{
+      refused=error?.name==='NotSupportedError'
+      mark(on)
+    })
+  }
+  function enter(upright){
+    if(on&&!opened&&!document.fullscreenElement&&page.requestFullscreen)turn(upright)
   }
   function dispose(){
     events.dispose()
@@ -62,8 +70,10 @@ export function createTouch(root,press){
   mark(on)
   return {
     get on(){return on},
+    get turns(){return turns()},
+    get upright(){return !!globalThis.matchMedia?.('(orientation:portrait)').matches},
     // Safari on iPhone has no full screen for pages, only for installed ones.
     get install(){return on&&iphone()&&!page.requestFullscreen&&!installed()},
-    enter,dispose
+    enter,turn,dispose
   }
 }

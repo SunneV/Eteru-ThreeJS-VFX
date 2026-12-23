@@ -24,6 +24,13 @@ const TAP_MOVE=10,TAP_TIME=200
 export const onPad=(x,y,width,height)=>height>width?
   x<width*.5&&y>height*.54:x<width*.42&&y>height*.2
 
+// Two thumbs play from their own corners. Two fingers that come down together
+// anywhere else belong to one hand, and that hand zooms.
+const TOGETHER=300,SPREAD=16
+export const thumbs=(a,b,width,height)=>height>width?
+  Math.min(a.fromY,b.fromY)>height*.54&&(a.fromX<width*.5)!==(b.fromX<width*.5):
+  Math.min(a.fromX,b.fromX)<width*.34&&Math.max(a.fromX,b.fromX)>width*.66
+
 export function steer(stick,x,y){
   const dx=x-stick.x,dy=y-stick.y,far=Math.hypot(dx,dy)
   const keep=far>STICK_REACH?STICK_REACH/far:1
@@ -35,13 +42,15 @@ export function steer(stick,x,y){
 }
 
 export function createControls(canvas,rig,active,notify){
-  const events=listeners(),keys=new Set()
+  const events=listeners(),keys=new Set(),fingers=new Map()
   const markers=Object.fromEntries(indicators.map(([id])=>[id,true]))
-  let source=null,stick=null,aim=null
+  let source=null,stick=null,aim=null,gap=0
   function reset(state,keepKeys=false){
     if(!keepKeys)keys.clear()
     if(!keepKeys||!state?.arrival)stick=null
     source=null
+    gap=0
+    fingers.clear()
     const run=state?.input?state:active()
     if(aim&&run)drop(run)
     aim=null
@@ -92,6 +101,35 @@ export function createControls(canvas,rig,active,notify){
     run.input.swipe=null
     run.input.hasPointer=false
   }
+  // The hand lets go of the stick and the dash it may have touched on the way.
+  function pinch(run){
+    const [a,b,more]=fingers.values()
+    if(!b||more)return gap>0
+    const now=Math.hypot(a.x-b.x,a.y-b.y)
+    if(!gap){
+      const start=Math.hypot(a.fromX-b.fromX,a.fromY-b.fromY)
+      if(Math.abs(now-start)<SPREAD||Math.abs(a.since-b.since)>TOGETHER)return false
+      if(thumbs(a,b,canvas.clientWidth,canvas.clientHeight))return false
+      // A resting thumb on the pad steers. Only a moving pair is a pinch there.
+      const against=(a.x-a.fromX)*(b.x-b.fromX)+(a.y-a.fromY)*(b.y-b.fromY)
+      if(stick&&against>=0)return false
+      if(aim){
+        if(source===aim.id)source=run.dashPreview=null
+        drop(run)
+      }
+      run.input.stick=stick=null
+      gap=start
+    }
+    if(!run.arrival)rig.pinch(gap/Math.max(now,1))
+    gap=Math.max(now,1)
+    return true
+  }
+  function lift(id){
+    const zooming=gap>0
+    fingers.delete(id)
+    if(!fingers.size)gap=0
+    return zooming
+  }
   function startDash(key){
     const run=active()
     if(!run||source!=null||run.arrival)return false
@@ -128,7 +166,12 @@ export function createControls(canvas,rig,active,notify){
   events.on(canvas,'pointermove',e=>{
     const run=active()
     if(!run)return
-    const [x,y]=place(e),touch=e.pointerType==='touch'
+    const [x,y]=place(e),touch=e.pointerType==='touch',finger=fingers.get(e.pointerId)
+    if(finger){
+      finger.x=x
+      finger.y=y
+      if(pinch(run))return
+    }
     if(stick?.id===e.pointerId)steer(stick,x,y)
     // A thumb that rested on the pad behind a menu goes on steering.
     else if(touch&&aim?.id!==e.pointerId)takeStick(run,e,x,y)
@@ -143,6 +186,8 @@ export function createControls(canvas,rig,active,notify){
     canvas.setPointerCapture?.(e.pointerId)
     const [x,y]=place(e),touch=e.pointerType==='touch'
     if(touch){
+      if(gap)return
+      fingers.set(e.pointerId,{fromX:x,fromY:y,x,y,since:e.timeStamp})
       // The dash itself waits until the finger swipes, rests or lifts.
       if(!takeStick(run,e,x,y)&&!aim)aim={id:e.pointerId,x,y,dx:0,dy:0,swipe:false,since:e.timeStamp}
       return
@@ -151,8 +196,8 @@ export function createControls(canvas,rig,active,notify){
     startDash(e.pointerId)
   })
   events.on(canvas,'pointerup',e=>{
-    const run=active()
-    if(!run)return
+    const run=active(),zoomed=lift(e.pointerId)
+    if(!run||zoomed)return
     if(stick?.id===e.pointerId){
       const {x,y,moved,since}=stick
       run.input.stick=stick=null
@@ -181,6 +226,7 @@ export function createControls(canvas,rig,active,notify){
   // The system may take one finger away. The others keep playing.
   events.on(canvas,'pointercancel',e=>{
     const run=active()
+    lift(e.pointerId)
     if(!run||e.pointerType!=='touch'){reset();return}
     if(stick?.id===e.pointerId)run.input.stick=stick=null
     if(aim?.id!==e.pointerId)return

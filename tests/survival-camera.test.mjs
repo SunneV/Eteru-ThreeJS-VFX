@@ -55,6 +55,27 @@ test('consecutive critical hits never change the gameplay clock or interrupt mot
   }
 })
 
+test('an upright phone shows the sides, and a pinch zooms within the limits of the wheel',()=>{
+  const reach=(w,h,ratio=1)=>{
+    const rig=createSurvivalCamera(),r=createRun({arena:false})
+    rig.resize(w,h)
+    rig.pinch(ratio)
+    rig.reset(r,'play')
+    rig.update(r,1/60,'play',false)
+    const p=rig.project(1,0,-1),step=(p.x-w/2)/Math.SQRT2
+    return w/2/step
+  }
+  assert.ok(reach(390,844)>4.4,'metres to each side of the hero: '+reach(390,844))
+  assert.ok(reach(390,844,1.4)>reach(390,844)*1.25)
+  assert.ok(reach(390,844,.7)<reach(390,844)*.8)
+  assert.equal(reach(390,844,50),reach(390,844,500))
+  const rig=createSurvivalCamera(),r=createRun({arena:false})
+  rig.resize(844,390)
+  rig.reset(r,'play')
+  rig.update(r,1/60,'play',false)
+  assert.equal(rig.camera.fov,34)
+})
+
 test('long held teleports fit both endpoints, release eases the lens back and taps leave it still',()=>{
   for(const [w,h] of [[1920,1080],[390,844],[800,720]]){
     const rig=createSurvivalCamera()

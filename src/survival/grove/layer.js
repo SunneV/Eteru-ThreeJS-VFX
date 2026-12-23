@@ -20,6 +20,8 @@ const rows=(roles,index)=>{
 }
 const reach=[[25,32,38],[20,27,34]]
 const CAPACITY=48,POOLS=260
+// What moves with a plant in every frame: floats and their place in a record.
+const LIVE={stand:[4,0],pose:[4,4],state:[4,8],lean:[2,12]},RECORD=14
 // Where the wind goes and how fast one gust crosses the meadow.
 const WIND=new T.Vector2(.96,.28),GUST_SPEED=9
 // The key light, turned a little to the side: seen along the light a crown
@@ -42,15 +44,16 @@ export function createGrove(root,{field,contact,flow}){
 
   // One slot per shape: its geometry changes with the seed of the run, its
   // materials and instance buffers stay.
+  // All plants share one buffer, a part for each shape, and so one upload.
+  const live=new T.InstancedInterleavedBuffer(new Float32Array(RECORD*CAPACITY*SHAPES.reduce((a,b)=>a+b)),RECORD)
+  live.setUsage(T.DynamicDrawUsage)
   const slots=SHAPES.flatMap((count,kind)=>Array.from({length:count},(_,n)=>createSlot(kind,n)))
   const slotOf=plant=>slots[plant.species*SHAPES[0]+plant.shape]
   function createSlot(kind,n){
     const plant=species[kind],shrub=kind===BUSH
     const buffers={}
-    for(const [name,size] of [['stand',4],['pose',4],['state',4],['lean',2]]){
-      buffers[name]=new T.InstancedBufferAttribute(new Float32Array(size*CAPACITY),size)
-      buffers[name].setUsage(T.DynamicDrawUsage)
-    }
+    const part=(SHAPES.slice(0,kind).reduce((a,b)=>a+b,0)+n)*CAPACITY*RECORD
+    for(const [name,[size,at]] of Object.entries(LIVE))buffers[name]=new T.InterleavedBufferAttribute(live,size,part+at)
     const slotsOf=()=>value(Array.from({length:CLUMPS},()=>new T.Vector4(0,0,0,1)))
     const form={height:value(1),joints:slotsOf(),middles:slotsOf(),supple:value(shrub?0:1),sag:value(plant.roles.outer[0][3]*.8),stump:value(shrub?-1:.92),middle:value(new T.Vector3()),heart:value(new T.Vector3()),heel:value(new T.Vector3()),
       grow:value(1),sun:value(MOON),heading:value(WIND),seen,top:value(new T.Vector3())}
@@ -59,6 +62,9 @@ export function createGrove(root,{field,contact,flow}){
       m.name='Grove '+name+' '+plant.key+' '+n
       m.userData.warmBatch=!n
       m.frustumCulled=m.visible=false
+      // Leaves of all shapes, then all wood: two programs instead of a
+      // switch with every tree.
+      m.renderOrder=name==='wood'?.1:0
       group.add(m)
       return m
     }
@@ -82,6 +88,8 @@ export function createGrove(root,{field,contact,flow}){
   // frames, and the old shape stays up until both are ready.
   function dress(slot,geometry,mesh){
     for(const [name,buffer] of Object.entries(slot.buffers))geometry.setAttribute(name,buffer)
+    // The shared buffer outlives the shape.
+    for(const name of Object.keys(LIVE))mesh.geometry.deleteAttribute(name)
     mesh.geometry.dispose()
     mesh.geometry=geometry
   }
@@ -219,6 +227,7 @@ export function createGrove(root,{field,contact,flow}){
     for(const plant of run.bushes)put(run,plant,run.uprooted.has(plant.id),dt,step,lod,view)
     waves.length=0
     for(const slot of slots)flush(slot,lod)
+    live.needsUpdate=true
     uploadPrefix(pool.attributes.pool,pools)
     uploadPrefix(pool.attributes.mood,pools)
     pool.instanceCount=pools
@@ -267,13 +276,12 @@ export function createGrove(root,{field,contact,flow}){
     if(!shrub)shadow(plant.x,plant.z,.62*plant.size/.65,.62,plant.phase,0)
   }
 
-  function flush({buffers,count,leaves,wood,form},lod){
+  function flush({count,leaves,wood,form},lod){
     for(const mesh of wood?[leaves,wood]:[leaves]){
       mesh.visible=count>0
       mesh.geometry.instanceCount=count
     }
     if(!count)return
-    for(const buffer of Object.values(buffers))uploadPrefix(buffer,count)
     const [from,length]=leaves.geometry.userData.ranges[lod]
     leaves.geometry.setDrawRange(from,length)
     form.grow.value=cardGrowth(CARD_SHARE[lod])

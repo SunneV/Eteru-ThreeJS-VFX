@@ -154,7 +154,7 @@ test('the duel keeps both actors in frame and eases back to the saved zoom on vi
       const tick=()=>rig.update(run,1/60,'play',false)
       rig.reset(run,'play')
       tick()
-      const rest=rig.camera.position.clone()
+      const rest=rig.camera.position.clone(),lens=rig.camera.fov
       const boss=spawnEnemy(run,'boss_count',1,2)
       for(let i=0;i<8;i++){
         boss.x=12.9*Math.sin(i*Math.PI/4)
@@ -174,7 +174,7 @@ test('the duel keeps both actors in frame and eases back to the saved zoom on vi
         assert.ok(Math.hypot(start.x-next.x,start.y-next.y)<.022*h)
         for(let j=0;j<240;j++)tick()
         assert.ok(rest.distanceTo(rig.camera.position)<.001)
-        assert.ok(Math.abs(rig.camera.fov-34)<.001)
+        assert.ok(Math.abs(rig.camera.fov-lens)<.001)
       }
     }
   }

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {instancedPlane} from '../../core/geometry/instanced.js'
-import {uploadPrefix} from '../../combat/uploads.js'
+import {uploadChanged} from '../../combat/uploads.js'
 
 const vertex=`
   attribute vec4 center,shade;
@@ -65,8 +65,8 @@ export function createMarkers(root,capacity){
     shade.setXYZW(count++,tmp.r,tmp.g,tmp.b,strength)
   }
   function flush(elapsed){
-    uploadPrefix(center,count)
-    uploadPrefix(shade,count)
+    uploadChanged(center,count)
+    uploadChanged(shade,count)
     mesh.visible=count>0
     geometry.instanceCount=count
     clock.value=elapsed

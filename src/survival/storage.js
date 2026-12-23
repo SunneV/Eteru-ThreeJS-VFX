@@ -17,7 +17,7 @@ export function defaultSurvivalSave(){
     runsPlayed:0,
     spellVersion:SPELL_VERSION,owned:['knight'],spells:[...STARTER_SPELLS],forge:{},relics:[],relic:null,records:{},wins:0,
     selectedHero:'knight',
-    sound:true,volume:.8,music:.65,shake:true,quality:'auto',fps:'on',
+    sound:true,volume:.8,music:.65,shake:true,quality:'auto',fps:'on',upright:false,
     selectedStage:'graveyard'
   }
 }
@@ -54,7 +54,7 @@ function sanitizeSave(raw){
     spellVersion:base.spellVersion,owned,forge,records,spells,bestiary:bestiaryRecords(raw.bestiary),relics,relic:relics.includes(raw.relic)?raw.relic:null,wins:Math.floor(num(raw.wins)),
     sound:raw.sound!==false,volume:Math.min(1,num(raw.volume,base.volume)),music:Math.min(1,num(raw.music,base.music)),shake:raw.shake!==false,
     quality:['auto','high','medium','low'].includes(raw.quality)?raw.quality:'auto',
-    fps:['off','on','advanced'].includes(raw.fps)?raw.fps:'on',
+    fps:['off','on','advanced'].includes(raw.fps)?raw.fps:'on',upright:raw.upright===true,
     coins:Math.floor(num(raw.coins,0))+refund,
     bestTime:num(raw.bestTime,0),
     bestKills:Math.floor(num(raw.bestKills,0)),

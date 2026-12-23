@@ -44,9 +44,14 @@
 
 #survivalStudio.svTouch .svTools{top:calc(var(--top) + 8px);right:calc(var(--right) + 10px);gap:4px 6px;
   grid-template-columns:min(24vw,104px) 46px 46px}
+#survivalStudio.svTouch.svTurns .svTools{grid-template-columns:min(24vw,104px) 46px 46px 46px}
+#survivalStudio:not(.svTouch.svTurns) .svTurn{display:none}
+.svTurn .ico{width:1.7em;height:1.7em}
 #survivalStudio.svTouch .svTools button{min-height:44px}
 .svTouch .svTools eteru-language,body.survivalActive:has(#survivalStudio.svTouch[data-screen=draft]) #languageFallback{display:none}
 .svTouch .svTools>.svMoney{grid-column:2/4}
+.svTouch.svTurns .svTools>.svMoney{grid-column:3/5}
+.svTouch.svTurns .svTools>span:first-child{grid-column:1/3}
 .svTouch .svTools>span:first-child{grid-column:1}
 #survivalStudio.svTouch[data-screen=playing] .svFps{left:calc(var(--left) + 10px);top:calc(var(--top) + 10px)}
 .svTouch .svMap{top:calc(var(--top) + 82px);right:calc(var(--right) + 14px);bottom:auto}
