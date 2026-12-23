@@ -187,7 +187,7 @@ export const SCENES=Object.freeze([
     scale:'epic',
     stage:'Moonlit Gothic Cathedral (2.5x)',
     duration:52,
-    shotCount:35,
+    shotCount:38,
     actorCount:63,
     reference:'6ij3gCop92D5RIL0.mp4 · 44s',
     addedAt:'2026-12-18',

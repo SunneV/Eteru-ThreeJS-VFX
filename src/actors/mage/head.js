@@ -23,6 +23,19 @@ function hoodSheet({peak=.10,deep=.27,loose=1}){
   return grid.geo
 }
 
+// Hair and ears under a hood lie flat: what would stick through the cloth is pressed in.
+function covered(geo,{peak=.10,deep=.27}={}){
+  const p=geo.attributes.position
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i)*FACE,y=p.getY(i)*FACE-.012,z=p.getZ(i)*FACE+.012,v=clamp((.112-z)/deep,0,.93)
+    if(v<.12)continue
+    const round=Math.sqrt(1-v**2.3),middle=.004+peak*v*v*.6,wide=.158*round*.86,high=.176*round*.84,over=Math.hypot(x/wide,(y-middle)/high)
+    if(over>1)p.setXYZ(i,x/over/FACE,(middle+(y-middle)/over+.012)/FACE,(Math.max(z,.112-deep*.93)-.012)/FACE)
+  }
+  geo.computeVertexNormals()
+  return geo
+}
+
 // Brim and cone are one sheet each. The tip hangs back and nods.
 function hat(material,metal,gem,add){
   const brim=sheet(48,9,{closed:true}),cone=sheet(28,15,{closed:true,flip:true}),tip=new T.Vector3()
@@ -97,9 +110,9 @@ export function mageHead(look,{cloth,metal,gem,face,hair,cap}){
   const mask=add(new T.Group())
   mask.scale.setScalar(FACE)
   mask.position.set(0,-.012,.012)
-  const mien=faceMaterial(look),skin=new T.Mesh(faceGeometry(),mien.material)
+  const mien=faceMaterial(look),skin=new T.Mesh(look.hat?faceGeometry():covered(faceGeometry(),look.hood),mien.material)
   skin.name='mage_face'
-  mask.add(skin,new T.Mesh(capGeometry(),cap),new T.Mesh(fringeGeometry(look.seed,look.part),hair))
+  mask.add(skin,new T.Mesh(look.hat?capGeometry():covered(capGeometry(),look.hood),cap),new T.Mesh(fringeGeometry(look.seed,look.part),hair))
   const neck=add(new T.Mesh(neckGeometry(look),face))
   neck.position.set(0,-.165,-.012)
   const moving=[]
@@ -119,6 +132,9 @@ export function mageHead(look,{cloth,metal,gem,face,hair,cap}){
       const f=i/(look.hair.count-1),a=lerp(-1,1,f)*look.hair.spread+Math.PI,front=look.hair.front&&i<look.hair.front
       // Locks in front start at the temples and frame the face.
       const b=front?(i%2?1:-1)*(.80+.17*Math.floor(i/2)):a,r=front?.134:.128
+      // Under a hood the long hair comes out at the nape.
+      if(!look.hat&&!front)return {at:new T.Vector3(Math.sin(b)*.088,-.100-.028*roll(i+3),-.028+Math.cos(b)*.050),out:new T.Vector3(Math.sin(b)*.8,-.55,Math.cos(b)*.8).normalize(),
+        length:look.hair.length*(.78+.4*roll(i)),wide:look.hair.wide*(.7+.6*roll(i+9)),stiff:.30,clear:.17}
       return {at:new T.Vector3(Math.sin(b)*r,(front?.050-.012*Math.floor(i/2):.055-.10*roll(i+3)),Math.cos(b)*r*(front?.90:1)-.004),
         out:new T.Vector3(Math.sin(b)*(front?.35:.7),front?-.9:-.25,Math.cos(b)*(front?.35:.7)).normalize(),
         length:look.hair.length*(front?.62:1)*(.78+.4*roll(i)),wide:look.hair.wide*(.7+.6*roll(i+9)),stiff:front?.35:.18,clear:front?0:.17}

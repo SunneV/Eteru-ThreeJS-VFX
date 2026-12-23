@@ -224,9 +224,13 @@ export function sceneMist(renderer,quality,schedule){
     a.setFromMatrixPosition(matrix).toArray(start)
     wake(start,start,radius*matrix.getMaxScaleOnAxis(),strength)
   }
-  const interaction={trail,shield,wave}
-  function begin(sim,rigs){
+  const interaction={trail,shield,wave},look=grid.mistLook.value.clone(),low=grid.mistLow.value.clone(),high=grid.mistHigh.value.clone(),greyLow=new T.Vector3(.20,.20,.24),greyHigh=new T.Vector3(.74,.72,.78)
+  // haze: how much smoke the place itself adds to the bank, 0 to 1.
+  function begin(sim,rigs,haze=0){
     if(!volume)return
+    grid.mistLook.value.set(look.x*(1+1.5*haze),look.y,look.z)
+    grid.mistLow.value.lerpVectors(low,greyLow,haze)
+    grid.mistHigh.value.lerpVectors(high,greyHigh,haze)
     if(!Object.is(grid.clock.value,sim))revision++
     grid.clock.value=sim
     grid.activeWakes.value=0

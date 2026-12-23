@@ -52,7 +52,9 @@ float stoneHigh;
           own=cellular(vec3(floor(c),3.));
         }
         #else
+          // A broken stone shows the way it split: steps and hollows.
           own=vOwn;
+          float split=strata(p*1.7+own*9.),shelf=abs(fract(split*4.5+.5*lattice(p*3.1)+.2*lattice(p*11.))-.5),sharp=smoothstep(.35,.6,lattice(p*1.1+own*20.));
           // Fresh faces are pale, their broken edges paler still.
           grain=lattice(p*17.);fine=lattice(p*46.);
           diffuseColor.rgb*=(.80+.34*strata(p*3.6))*(.80+.36*fine);
@@ -60,6 +62,10 @@ float stoneHigh;
         float px=fwidth(joint),fade=1.-smoothstep(.10,.40,px),edge=joint+.022*(grain-.5);
         float mortar=(1.-smoothstep(.014,.034+px,edge))*fade,worn=(1.-smoothstep(.02,.12,edge))*fade;
         stoneHigh=-.020*mortar-.010*worn+.0065*grain+.0028*fine;
+        #ifdef STONE_MOVING
+        stoneHigh+=.075*split+.03*grain*split+.026*sharp*smoothstep(.0,.16,shelf);
+        diffuseColor.rgb*=1.-.22*sharp*(1.-smoothstep(.0,.13,shelf));
+        #endif
         diffuseColor.rgb*=(.74+.34*own)*(.70+.62*wide)*(.90+.20*fine);
         diffuseColor.rgb*=mix(vec3(1.),vec3(.34,.37,.44),mortar);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.02,.86),.5*smoothstep(.45,.8,lattice(p*.21+3.)));

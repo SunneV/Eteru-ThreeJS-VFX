@@ -1,4 +1,4 @@
-import {Color,Vector3} from 'three'
+import {Color,Vector3,Vector4} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta,smoothstep} from '../shared.js'
 import {FIRE,VOLT,sun} from '../../core/formKit/index.js'
@@ -19,6 +19,16 @@ vec3 wayOf(float v){
 }
 float powerOf(vec4 seat,vec4 trait,float v){float q=fract(life*cycle*(1.1+.7*trait.y)+trait.x)*1.25-v*.34;return pressed*smoothstep(0.,.06,q)*pow(max(0.,1.-q),1.4);}
 `
+// What does not get through streams back past the one who casts.
+const recoil=`
+uniform vec4 tip;
+vec3 wayOf(float v){
+  float q=fract(life*cycle*(1.5+trait.y)+trait.x)*1.3-v*.30,e=max(0.,q),a=trait.z*6.2832;
+  vec3 x,z;square(axis,x,z);
+  return tip.xyz+axis*tip.w*e*5.2+(x*cos(a)+z*sin(a))*(.06+1.15*pow(e,.75)*(.35+trait.w))+wander(e*1.7+trait.x*9.-life*cycle*.8,seat.w*5.)*wild*.35*e;
+}
+float powerOf(vec4 seat,vec4 trait,float v){float q=fract(life*cycle*(1.5+trait.y)+trait.x)*1.3-v*.30;return pressed*.8*smoothstep(0.,.05,q)*pow(max(0.,1.-q),1.2);}
+`
 // 56. blk-force-clash
 // Fire against storm: two beams meet, the place where they meet is fought
 // over, swells and throws both forces out to the sides.
@@ -32,9 +42,13 @@ defineBlock({
     const beams=[[fire,'clash-beam-left'],[storm,'clash-beam-right']].map(([a,name])=>strandBeam(ctx.group,{name,uniforms:a.uniforms,detail:a.detail,roll:a.roll}))
     const sunNow={value:[0,0,0,0]},moodNow={value:[0,0,-1,0]}
     sun(ctx.group,{roll:fire.roll,where,uniforms:{...fire.uniforms,sunNow,moodNow},detail:fire.detail,order:7,storm:[1.5,1.9,1.6,5]})
-    const meets=params.meetAt,reach=params.sphereRadius*3.4
+    const meets=params.meetAt,reach=params.sphereRadius*3.4,tips=[]
     for(const [a,lean] of [[fire,-1],[storm,1]]){
       a.ribbons({name:'Thrown force',count:34,wide:R*.62,wire:.8,rows:[36,22,12],way:spray,extra:{fan:{value:[reach,-lean*-1.5,lean]}},
+        fill:(i,n)=>[[0,0,0,i+1],[(i+a.roll.next())/n,a.roll.next(),a.roll.next(),a.roll.next()]]})
+      const tip={value:new Vector4(0,0,0,lean)}
+      tips.push(tip)
+      a.ribbons({name:'Recoil',count:18,wide:R*.20,wire:1,rows:[30,18,10],way:recoil,extra:{tip},
         fill:(i,n)=>[[0,0,0,i+1],[(i+a.roll.next())/n,a.roll.next(),a.roll.next(),a.roll.next()]]})
       const beats=[0,.16,.34,.5,.66,.82].map(f=>meets+f*(.96-meets))
       a.sparks(beats.map((at,i)=>({mode:'burst',spot:0,at,count:46+12*i,span:1.1})),{throwOf:[reach*3.4,.35,5,.22],grain:[.012,.05],stretch:9})
@@ -53,6 +67,7 @@ defineBlock({
         // First one gains ground, then the other, faster and faster.
         const s=(p-meets)*span,sway=met*params.struggle*(Math.sin(s*2.9)*.7+Math.sin(s*7.3)*.18*press),ratio=params.clashRatio+sway
         hub.value.lerpVectors(ends.start,ends.end,ratio)
+        ;[ends.start,ends.end].forEach((p,i)=>tips[i].value.set(p.x,p.y,p.z,tips[i].value.w))
         const shake=.05*press*press
         hub.value.y+=Math.sin(s*61)*shake
         hub.value.z+=Math.sin(s*53+1)*shake
@@ -68,8 +83,8 @@ defineBlock({
         for(const a of [fire,storm])a.tick(Math.min(t,span*.9999))
         ctx.group.localToWorld(place.copy(hub.value))
         if(on<.02)return
-        ctx.emitLight({color:warm,position:v.lerpVectors(ends.from,place,.6).toArray(),intensity:(3+6*press)*on*met,distance:20})
-        ctx.emitLight({color:cold,position:v.lerpVectors(ends.to,place,.6).toArray(),intensity:(3+6*press)*on*met,distance:20})
+        ctx.emitLight({color:warm,position:v.lerpVectors(ends.from,place,.14).toArray(),intensity:(4+6*press)*on*(.4+.6*met),distance:18})
+        ctx.emitLight({color:cold,position:v.lerpVectors(ends.to,place,.14).toArray(),intensity:(4+6*press)*on*(.4+.6*met),distance:18})
         ctx.emitLight({color:0xffe6c4,position:place.toArray(),intensity:(4+16*press)*on*met,distance:26})
       },
       dispose:release(ctx,fire,storm)

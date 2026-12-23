@@ -8,12 +8,13 @@ import {disposeTree} from '../../core/dispose.js'
 import {lcg} from '../../core/rng.js'
 import {clamp,smooth} from '../stageProgress.js'
 import {pieces,rockGeometry,rubbleOf} from '../ruin.js'
+import {cutStone} from '../stone.js'
 import {createAir} from './air.js'
 import {createAqueduct} from './aqueduct.js'
 import {createFinale} from './finale.js'
 import {plantMeadow} from './grass.js'
 import {createGround} from './ground.js'
-import {createLand} from './land.js'
+import {createLand,landChunk} from './land.js'
 import {createForest,createRays,createSky,SUN_AT} from './sky.js'
 
 const pulse=(t,from,to,ease=1)=>smooth((t-from)/ease)*(1-smooth((t-to)/ease))
@@ -37,7 +38,7 @@ export function createMeadowAqueduct(params={},opts={}){
   land.setHits(own,params.rushes)
   const {mood}=createSky(group,{radius,seed,eco,now:land.uniforms.now})
   createRays(group,{seed,eco,mood,now:land.uniforms.now})
-  createGround(group,land,{radius,eco})
+  createGround(group,land,{radius,eco,heart:[-1,-5,fullBlastAt,74]})
   createForest(group,land,{seed,eco})
   const plants=plantMeadow(group,land,{seed,eco,flowerAt:flowerPos,wind})
   const masonry=createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,flowerAt:flowerPos,
@@ -46,7 +47,8 @@ export function createMeadowAqueduct(params={},opts={}){
   const finale=createFinale(group,land,{at:flowerPos,seed,greenAt})
 
   // Clods of turf and stone out of the ground.
-  const material=color=>new T.MeshStandardMaterial({color,roughness:.97,flatShading:true}),sod=material(0x4a3a22),flint=material(0x6b6258)
+  const material=(key,color)=>cutStone({color,key,rough:.97,metal:0,dirt:0,moving:true,family:'meadow',uniforms:land.uniforms,light:landChunk,
+    extra:'{vec3 b=burnt(vPlace.xz,.5);diffuseColor.rgb*=1.-.72*b.x*(1.-.7*ash);}'}),sod=material('sod',0x5a4428),flint=material('flint',0x8a8072)
   let clods=[]
   function setHits(list){
     const all=[...own,...list]
@@ -62,7 +64,7 @@ export function createMeadowAqueduct(params={},opts={}){
   const ashLights=[{color:'#ffd9ac',position:[-22,16,-30],intensity:3.4,distance:95},{color:'#ffdca8',position:[flowerPos[0]-1.3,2.1,flowerPos[2]-1.5],intensity:0,distance:7.5}]
   const sunLights=[{color:'#ffba74',position:[-18,12,-24],intensity:3.6,distance:85},{color:'#ffe6c4',position:[6,5,16],intensity:2.1,distance:45}]
   const tint=new T.Color(),warm={fill:new T.Color(0xb8b4d6),low:new T.Color(0xffb266)},red={fill:new T.Color(0xb0707c),low:new T.Color(0xff5a26)},grey={fill:new T.Color(0xaeb6d2),low:new T.Color(0xffc98e)},clear={fill:new T.Color(0xaec6f0),low:new T.Color(0xffeccc)}
-  let archBroken=false,scorched=false,blasted=false,cloudsParted=false,curLights,snapshot
+  let haze=0,archBroken=false,scorched=false,blasted=false,cloudsParted=false,curLights,snapshot
   function getLights(options){
     // Rendering borrows the current frame. The public view remains stable
     // when a caller keeps it across subsequent updates or a backwards seek.
@@ -78,6 +80,8 @@ export function createMeadowAqueduct(params={},opts={}){
     fill.intensity=.95-.25*storm+.10*ash
     low.intensity=2.3-.5*storm-.35*ash+.5*open*(1-ash)
     for(const [light,key] of [[fill,'fill'],[low,'low']])light.color.copy(warm[key]).lerp(red[key],storm*.8).lerp(clear[key],open*.7).lerp(grey[key],ash)
+    // Smoke of the burnt field lies down and stays.
+    haze=ash*(1-.45*smooth((t-greenAt+2)/4))
     const burnt=scorched?smooth((t-scorchAt)/2):0,embers=burnt*(1-smooth((t-fullBlastAt-6)/4))
     air.mood.value.set((1-burnt)*(eco?.8:.55),embers*.42,.9*ash)
     const gust=pulse(t,furrowAt-.6,furrowAt+1.6,.35),dying=1-smooth((t-ashAt)/3)*.55
@@ -113,6 +117,6 @@ export function createMeadowAqueduct(params={},opts={}){
   }
   update(0)
   return {group,preset:'meadow-aqueduct',setHits,getAnchor,getLights,update,heightAt:land.heightAt,landings:masonry.landings,
-    get archBroken(){return archBroken},get scorched(){return scorched},get blasted(){return blasted},get cloudsParted(){return cloudsParted},
+    get haze(){return haze},get archBroken(){return archBroken},get scorched(){return scorched},get blasted(){return blasted},get cloudsParted(){return cloudsParted},
     dispose:()=>disposeTree(group)}
 }

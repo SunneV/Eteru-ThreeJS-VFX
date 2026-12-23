@@ -35,6 +35,7 @@ export function instantiateScene(schedule,opts={}){
   let {rigWindows,spawnVisuals,triggeredInsts,finish}=attachActors(schedule,opts,{
     root,stageCtrl,rigActors,actorInsts,actorsByName,anchorApi,fieldsApi
   })
+  if(stageCtrl?.heightAt)for(const rig of rigActors.values())rig.setFloor?.(stageCtrl.heightAt)
   prepareCasts(schedule,rigActors,resolveAnchorPoint)
 
   // Keep the entire socket graph alive. Muting the characters would silently

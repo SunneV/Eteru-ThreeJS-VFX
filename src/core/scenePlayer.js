@@ -60,7 +60,7 @@ export function scenePlayer(schedule,opts,{
       group.visible=visible&&!isolated&&p>=at[0]-1e-6&&p<=at[1]+1e-6
     }
 
-    const mist=isolated?undefined:opts.mist?.begin(tSim,rigActors)
+    const mist=isolated?undefined:opts.mist?.begin(tSim,rigActors,stageCtrl?.haze)
     // 3. Update non-spawn actors
     for(const ai of actorInsts){
       const {spec,node,comp,offset}=ai

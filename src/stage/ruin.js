@@ -52,6 +52,9 @@ export function rockGeometry(seed=5,cuts=9){
   for(let i=0;i<p.count;i++){
     v.fromBufferAttribute(p,i)
     for(const {n,d} of planes){const over=v.dot(n)-d;if(over>0)v.addScaledVector(n,-over)}
+    // Split faces are never quite flat.
+    const rough=Math.sin(v.x*7.1+v.y*3.7+seed)+Math.sin(v.y*8.3-v.z*5.1)+Math.sin(v.z*6.7+v.x*4.9-seed)
+    v.multiplyScalar(1+.022*rough)
     p.setXYZ(i,v.x,v.y*.86,v.z)
   }
   geo.computeVertexNormals()

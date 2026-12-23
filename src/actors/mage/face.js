@@ -73,7 +73,7 @@ void paintFace(inout vec3 skin){
   float crease=(1.-smoothstep(.015,.07,abs(e.y-lid-.40-.10*open)))*smoothstep(-.95,-.2,e.x)*(1.-smoothstep(.75,1.15,e.x))*.50;
   skin=mix(skin,ink,max(lash,max(under,crease)));
   float bx=(f.x-.355)/.205,inner=.5-.5*bx,by=.112+.040*dome(clamp(bx,-1.,1.),1.)-.020*bx-(.095*furrow-.018)*inner+.085*raise*inner;
-  float brow=drawn(.030*(1.-.74*smoothstep(-.4,1.,bx))-abs(f.y-by))*step(abs(bx),1.)*(.72+.28*sin((f.x*1.7+f.y*2.4)*120.));
+  float brow=drawn(.030*(1.-.74*smoothstep(-.4,1.,bx))-abs(f.y-by))*step(abs(bx),1.)*(.90+.10*sin((f.x*1.7+f.y*2.4)*64.))*(1.-.35*smoothstep(.2,1.,bx));
   skin=mix(skin,browTone*.42,brow*.92);
   // Nose and mouth.
   skin*=1.-.55*exp(-pow((f.x-.050)/.020,2.)-pow((p.y+.378)/.011,2.));

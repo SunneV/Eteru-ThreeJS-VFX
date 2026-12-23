@@ -122,7 +122,7 @@ export function createActor(spec,opts={}){
   const defaultDuration=Math.max(1e-5,opts.duration??4)
   let curT=0,curDuration=defaultDuration,lastSample=-1,lastPose
   let frameTime=-1,frameDuration=-1
-  let direct,prepare,wake,costume,disposed=false
+  let direct,prepare,wake,costume,floor,disposed=false
   // Speed of the body now and at some moments before, in its own space: the
   // cloth of a costume lags behind it.
   const air=Array.from({length:5},()=>new T.Vector3()),turned=new T.Quaternion()
@@ -156,9 +156,19 @@ export function createActor(spec,opts={}){
     frameTime=lastSample=-1
     wake=castWake(visual.root,cues,sampleActorSocket)
   }
+  // The ground a body walks on may sink under it. In the air it does not count.
+  function stand(tNorm){
+    const pose=poseFor(cfg,tNorm),p=pose.rootPosition
+    if(floor)p[1]+=floor(p[0],p[2],tNorm*curDuration)*(1-T.MathUtils.smoothstep(p[1],.35,1.7))
+    return pose
+  }
+  function setFloor(heightAt){
+    floor=heightAt
+    frameTime=lastSample=-1
+  }
   function poseAt(tNorm){
     if(lastSample===tNorm)return
-    lastPose=poseFor(cfg,tNorm)
+    lastPose=stand(tNorm)
     applyPose(kinematic,lastPose)
     direct?.(kinematic,tNorm*curDuration)
     lastSample=tNorm
@@ -179,7 +189,7 @@ export function createActor(spec,opts={}){
   function update(tSec=0,duration=defaultDuration,windMag=0.45){
     curT=Math.max(0,tSec)
     curDuration=Math.max(1e-5,duration||defaultDuration)
-    const pose=poseFor(cfg,Math.min(1,curT/curDuration))
+    const pose=stand(Math.min(1,curT/curDuration))
     applyPose(visual,pose)
     direct?.(visual,curT)
     prepare?.(curT)
@@ -215,7 +225,7 @@ export function createActor(spec,opts={}){
   update(0,defaultDuration)
 
   return {
-    group:visual.root,setCastTrack,dress,captureRecovery:()=>recoveryPose(visual,dummy),
+    group:visual.root,setCastTrack,setFloor,dress,captureRecovery:()=>recoveryPose(visual,dummy),
     style:cfg.style,
     weapon:cfg.weapon,
     cloak:cfg.hasCloak,

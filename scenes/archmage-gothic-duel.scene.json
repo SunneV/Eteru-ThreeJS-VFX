@@ -170,6 +170,7 @@
           {"at": [0.573284, 0.595399], "manaSpark": 0.66, "blink": 0.45},
           {"at": [0.655976, 0.696361], "browAngry": 0.77, "manaSpark": 1, "ramp": true},
           {"at": [0.749153, 0.794968], "browAngry": 0.86, "grimace": 0.55},
+          {"at": [0.796154, 0.848077], "browAngry": 1, "grimace": 0.55, "eyeWide": 0.35, "manaSpark": 1},
           {"at": [0.849038, 0.879808], "eyeWide": 0.9, "grimace": 0.6},
           {"at": [0.913462, 0.980769], "browAngry": 0.7, "manaSpark": 0.6}
         ]
@@ -283,6 +284,7 @@
           {"at": [0.419922, 0.448192], "browAngry": 0.45, "blink": 0.28},
           {"at": [0.699245, 0.749922], "browAngry": 0.88, "manaSpark": 0.96, "ramp": true},
           {"at": [0.749922, 0.797853], "grimace": 0.83},
+          {"at": [0.796154, 0.848077], "browAngry": 1, "grimace": 0.55, "eyeWide": 0.35, "manaSpark": 1},
           {"at": [0.849038, 0.879808], "eyeWide": 0.9, "grimace": 0.6},
           {"at": [0.913462, 0.980769], "browAngry": 0.7, "manaSpark": 0.6}
         ]
@@ -1778,9 +1780,9 @@
     },
     {
       "as": "32_symmetrical_beam_clash",
-      "at": [0.776769, 0.868269],
+      "at": [0.776769, 0.801923],
       "eye": [0, 5.72, 17.15],
-      "eyeTo": [0, 6.28, 18.41],
+      "eyeTo": [0.4, 5.9, 15.6],
       "aim": [0, 5.92, 0],
       "fov": 45,
       "fovTo": 47,
@@ -1788,10 +1790,59 @@
       "shakeDecay": 1.2,
       "drift": 0.075,
       "ease": "smoother",
-      "path": [[0, 5.72, 17.15], [0.56, 5.84, 17.8], [0.24, 5.94, 16.2], [-0.34, 6.02, 16.7], [0, 6.19, 19.01]]
+      "path": [[0, 5.72, 17.15], [0.3, 5.8, 16.6], [0.4, 5.9, 15.6]]
     },
     {
-      "as": "33_rose_breaks",
+      "as": "33_ivory_holds",
+      "at": [0.801923, 0.816346],
+      "ease": "smoother",
+      "drift": 0.05,
+      "eye": [-5.3, 5.5, 2.5],
+      "eyeTo": [-5.9, 5.7, 2],
+      "aim": "ivory_mage.head",
+      "aimSmooth": 0.12,
+      "aimOffset": [1.25, -0.14, 0],
+      "fov": 38,
+      "fovTo": 33,
+      "roll": -3,
+      "rollTo": -5,
+      "shake": 0.12,
+      "shakeDecay": 0.3
+    },
+    {
+      "as": "34_witch_holds",
+      "at": [0.816346, 0.828846],
+      "ease": "smoother",
+      "drift": 0.05,
+      "eye": [5.2, 5.4, 2.7],
+      "eyeTo": [5.9, 5.65, 2.1],
+      "aim": "nocturne_witch.head",
+      "aimSmooth": 0.12,
+      "aimOffset": [-1.25, -0.14, 0],
+      "fov": 38,
+      "fovTo": 33,
+      "roll": 3,
+      "rollTo": 5,
+      "shake": 0.14,
+      "shakeDecay": 0.3
+    },
+    {
+      "as": "35_core_swells",
+      "at": [0.828846, 0.868269],
+      "ease": "smoother",
+      "drift": 0.05,
+      "eye": [-0.5, 3.4, 12.4],
+      "path": [[-0.5, 3.4, 12.4], [-0.2, 3.9, 14.2], [0, 5.4, 18.2], [0, 6.19, 19.6]],
+      "eyeTo": [0, 6.19, 19.6],
+      "aim": [0, 5.6, 0],
+      "aimTo": [0, 5.92, 0],
+      "fov": 50,
+      "fovTo": 47,
+      "shake": 0.17,
+      "shakeDecay": 1.1
+    },
+    {
+      "as": "36_rose_breaks",
       "at": [0.868269, 0.903846],
       "ease": "smoother",
       "drift": 0.05,
@@ -1806,7 +1857,7 @@
       "shakeDecay": 1.3
     },
     {
-      "as": "34_columns_down",
+      "as": "37_columns_down",
       "at": [0.903846, 0.930769],
       "ease": "smoother",
       "drift": 0.05,
@@ -1819,7 +1870,7 @@
       "fovTo": 41
     },
     {
-      "as": "35_quiet_moon",
+      "as": "38_quiet_moon",
       "at": [0.930769, 1],
       "ease": "smoother",
       "drift": 0.05,
