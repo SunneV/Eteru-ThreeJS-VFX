@@ -194,5 +194,7 @@ export default {
   cutaway:"Cutaway",
   naturalLight:"Natural light",
   touchResponse:"Touch response",
-  finisher:"Finisher"
+  finisher:"Finisher",
+  spellReach:"Reach",
+  weightOfHit:"Weight of the hit"
 }

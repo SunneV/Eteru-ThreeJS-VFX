@@ -2030,7 +2030,9 @@ export const editorTerms={
   cutaway:"Розкриття",
   naturalLight:"Природне світло",
   touchResponse:"Реакція на дотик",
-  finisher:"Завершальний удар"
+  finisher:"Завершальний удар",
+  spellReach:"Дальність",
+  weightOfHit:"Вага удару"
 }
 
 export const extraKinds={

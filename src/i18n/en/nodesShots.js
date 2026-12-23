@@ -64,5 +64,11 @@ export default {
   "silentBasin": "Silent basin",
   "lastTear": "The last tear",
   "ashPullback": "Pullback through ash",
-  "violetFlower": "Violet flower"
+  "violetFlower": "Violet flower",
+  "ivoryHolds": "Ivory holds her beam",
+  "witchHolds": "The witch holds hers",
+  "coreSwells": "The core swells",
+  "roseBreaks": "The rose window breaks",
+  "columnsDown": "The columns fall",
+  "quietMoon": "Quiet moonlight"
 }

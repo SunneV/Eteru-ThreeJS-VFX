@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"Erősítések",
   relicsSeals:"Relikviák és pecsétek",
   bladeArsenal:"Pengearzenál",
-  firePlasma:"Tűz és plazma"
+  firePlasma:"Tűz és plazma",
+  archmageDuel:"Főmágusok párbaja"
 }
 
 export const filters={

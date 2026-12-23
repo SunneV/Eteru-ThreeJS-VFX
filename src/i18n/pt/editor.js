@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"Corte",
   naturalLight:"Luz natural",
   touchResponse:"Resposta ao toque",
-  finisher:"Golpe final"
+  finisher:"Golpe final",
+  spellReach:"Alcance",
+  weightOfHit:"Peso do golpe"
 }
 
 export const extraKinds={

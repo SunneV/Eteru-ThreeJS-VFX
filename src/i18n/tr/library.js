@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"Güçlendirmeler",
   relicsSeals:"Emanetler ve mühürler",
   bladeArsenal:"Kılıç cephaneliği",
-  firePlasma:"Ateş ve plazma"
+  firePlasma:"Ateş ve plazma",
+  archmageDuel:"Başbüyücü Düellosu"
 }
 
 export const filters={

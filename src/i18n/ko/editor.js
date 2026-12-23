@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"단면 보기",
   naturalLight:"자연광",
   touchResponse:"접촉 반응",
-  finisher:"피니셔"
+  finisher:"피니셔",
+  spellReach:"사거리",
+  weightOfHit:"타격의 무게"
 }
 
 export const extraKinds={

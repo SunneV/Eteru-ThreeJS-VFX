@@ -1,6 +1,6 @@
 # Extending Eteru-ThreeJS-VFX
 
-**Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4930`), existing project files or central code (engine, camera, catalog, editor).
+**Eteru-ThreeJS-VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..4950`), existing project files or central code (engine, camera, catalog, editor).
 
 ## Document Model (`eteru-vfx/1`)
 

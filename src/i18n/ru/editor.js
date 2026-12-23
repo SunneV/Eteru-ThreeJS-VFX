@@ -2030,7 +2030,9 @@ export const editorTerms={
   cutaway:"Раскрытие",
   naturalLight:"Естественный свет",
   touchResponse:"Реакция на касание",
-  finisher:"Финишер"
+  finisher:"Финишер",
+  spellReach:"Дальность",
+  weightOfHit:"Вес удара"
 }
 
 export const extraKinds={

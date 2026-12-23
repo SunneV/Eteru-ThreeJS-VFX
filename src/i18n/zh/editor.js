@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"剖切显露",
   naturalLight:"自然光",
   touchResponse:"触碰反应",
-  finisher:"终结技"
+  finisher:"终结技",
+  spellReach:"射程",
+  weightOfHit:"命中的分量"
 }
 
 export const extraKinds={

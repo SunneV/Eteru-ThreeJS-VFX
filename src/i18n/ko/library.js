@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"강화 효과",
   relicsSeals:"유물과 인장",
   bladeArsenal:"도검 무기고",
-  firePlasma:"불꽃과 플라스마"
+  firePlasma:"불꽃과 플라스마",
+  archmageDuel:"대마법사 결투"
 }
 
 export const filters={

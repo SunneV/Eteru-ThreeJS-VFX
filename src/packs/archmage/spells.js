@@ -17,7 +17,7 @@ const hit=(at,place,matter,radius,power,normal,floor=true)=>[
   ...(floor?[{block:'blk-impact-mark',at:[at+.02,at+4.5],place:[place[0],0,place[2]],params:{matter,radius:radius*.8}}]:[])]
 const circle=(at,place,facing,params,palette)=>({block:'blk-spell-circle',at,place,facing,palette,params:{tiltX:90,tiltY:-90,...params}})
 
-export const spells=[
+const list=[
   {short:'Dawnlance',shot:true,element:'Light',scale:'epic',colors:GOLD,duration:4.9,hits:[[1.98,1]],
     name:'A small sun is wound up inside three circles, drains into a lance of gold and splits the ground where it lands.',
     keywords:'beam lance sun circle ray archmage',seed:{layout:3,count:[2,4],direction:true,size:true,pattern:true},
@@ -242,3 +242,6 @@ export const spells=[
       }).flat()
     }}
 ]
+
+// Whatever a hit leaves behind cools down before the spell is over.
+export const spells=list.map(s=>({...s,build:v=>s.build(v).map(l=>({...l,at:[l.at[0],Math.min(l.at[1],s.duration)]}))}))

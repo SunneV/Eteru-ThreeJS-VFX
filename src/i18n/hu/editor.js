@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"Kivágás",
   naturalLight:"Természetes fény",
   touchResponse:"Érintésre adott válasz",
-  finisher:"Befejező"
+  finisher:"Befejező",
+  spellReach:"Hatótáv",
+  weightOfHit:"A találat súlya"
 }
 
 export const extraKinds={

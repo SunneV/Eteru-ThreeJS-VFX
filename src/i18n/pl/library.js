@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"Wzmocnienia",
   relicsSeals:"Relikty i pieczęcie",
   bladeArsenal:"Arsenał ostrzy",
-  firePlasma:"Ogień i plazma"
+  firePlasma:"Ogień i plazma",
+  archmageDuel:"Pojedynek arcymagów"
 }
 
 export const filters={

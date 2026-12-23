@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"ภาพตัด",
   naturalLight:"แสงธรรมชาติ",
   touchResponse:"การตอบสนองต่อสัมผัส",
-  finisher:"ท่าปิดฉาก"
+  finisher:"ท่าปิดฉาก",
+  spellReach:"ระยะยิง",
+  weightOfHit:"น้ำหนักของการปะทะ"
 }
 
 export const extraKinds={

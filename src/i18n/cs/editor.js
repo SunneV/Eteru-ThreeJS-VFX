@@ -2029,7 +2029,9 @@ export const editorTerms={
   cutaway:"Odkrytí",
   naturalLight:"Přirozené světlo",
   touchResponse:"Reakce na dotek",
-  finisher:"Závěrečný úder"
+  finisher:"Závěrečný úder",
+  spellReach:"Dosah",
+  weightOfHit:"Váha zásahu"
 }
 
 export const extraKinds={

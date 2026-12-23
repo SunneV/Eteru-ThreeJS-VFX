@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"增益",
   relicsSeals:"圣物与封印",
   bladeArsenal:"刀剑武库",
-  firePlasma:"火焰与等离子体"
+  firePlasma:"火焰与等离子体",
+  archmageDuel:"大法师对决"
 }
 
 export const filters={

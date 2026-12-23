@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"Mejoras",
   relicsSeals:"Reliquias y sellos",
   bladeArsenal:"Arsenal de hojas",
-  firePlasma:"Fuego y plasma"
+  firePlasma:"Fuego y plasma",
+  archmageDuel:"Duelo de archimagos"
 }
 
 export const filters={

@@ -2030,7 +2030,9 @@ export const editorTerms={
   cutaway:"Odsłonięcie",
   naturalLight:"Światło naturalne",
   touchResponse:"Reakcja na dotyk",
-  finisher:"Cios kończący"
+  finisher:"Cios kończący",
+  spellReach:"Zasięg",
+  weightOfHit:"Ciężar trafienia"
 }
 
 export const extraKinds={

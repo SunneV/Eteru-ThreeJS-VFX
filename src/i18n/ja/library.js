@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"強化効果",
   relicsSeals:"レリック・封印",
   bladeArsenal:"ブレード・アーセナル",
-  firePlasma:"炎とプラズマ"
+  firePlasma:"炎とプラズマ",
+  archmageDuel:"大魔導師の決闘"
 }
 
 export const filters={

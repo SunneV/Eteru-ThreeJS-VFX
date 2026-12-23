@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"Усиления",
   relicsSeals:"Реликвии и печати",
   bladeArsenal:"Арсенал клинков",
-  firePlasma:"Огонь и плазма"
+  firePlasma:"Огонь и плазма",
+  archmageDuel:"Дуэль архимагов"
 }
 
 export const filters={

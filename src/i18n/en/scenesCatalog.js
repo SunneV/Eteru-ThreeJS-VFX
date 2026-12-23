@@ -9,7 +9,7 @@ export default {
   archmageName:'Archmage Gothic Duel',
   archmageStage:'Moonlit Gothic Cathedral (2.5x)',
   archmageSubtitle:'A duel beneath the cathedral vaults',
-  archmageDescription:'Trace the first shot from the staff to the shield and into a stone pillar. Follow the mages up to the chandelier and through the final beam clash.',
+  archmageDescription:'Trace the first shot from the staff to the shield and into a stone pillar. Follow the mages up to the chandelier, through the beam clash and into the nova that breaks the rose window.',
   themeSpellDuels:'Spell duels',
   themeGothicNight:'Gothic night',
   themeBeamClash:'Beam clash',
@@ -18,7 +18,7 @@ export default {
   archmageAct1:'Across the nave',
   archmageSummary1:'The camera crosses the moonlit cathedral and closes in on the emerald eyes of Nocturne Witch.',
   archmageAct2:'The deflected lance',
-  archmageSummary2:'Ivory fires from the tip of her crescent staff. A tilted hex shield sends the golden beam into a pillar.',
+  archmageSummary2:'Ivory fires from the tip of her crescent staff. A tilted pane of glass throws the golden beam into a column, and the column comes down.',
   archmageAct3:'A volley against the shield',
   archmageSummary3:'Ice bolts streak from the rune circle. Ivory raises a golden wall and runs through the barrage.',
   archmageAct4:'A narrow escape',
@@ -40,7 +40,7 @@ export default {
   archmageAct12:'A second sun',
   archmageSummary12:'A fiery sphere grows at the tip of the crescent staff. Five runic rings converge around the opposing crystal.',
   archmageAct13:'The beam clash',
-  archmageSummary13:'The two mages rise to the same height. Gold and blue beams collide between them in a burst of white light.',
+  archmageSummary13:'The two mages rise to the same height. Gold and blue beams collide, the core swells and a nova throws them both down.',
   meadowName:'Meadow Aqueduct Duel',
   meadowStage:'Sunset Meadow & Ruined Aqueduct',
   meadowSubtitle:'Two mages at sunset',
@@ -71,5 +71,7 @@ export default {
   meadowAct11:'The sky opens',
   meadowSummary11:'A ring passes through the clouds. Sunlight returns to the charred valley.',
   meadowAct12:'A single violet',
-  meadowSummary12:'The camera draws back from Ivory. A luminous butterfly lands on the last flower.'
+  meadowSummary12:'The camera draws back from Ivory. A luminous butterfly lands on the last flower.',
+  archmageAct14:'The rose window falls',
+  archmageSummary14:'The blast breaks the rose window. The last column falls, and two mages stand in the moonlight.'
 }

@@ -1,6 +1,6 @@
 # Choreography & Scene Catalog Architecture (`scenes/`)
 
-Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 4,930 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
+Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 4,950 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
 
 The top-left tabs switch between **VFX**, **Combat** and **Scenes**. The logo returns to the workspace picker. **Library** (K) opens the active workspace's catalog and **Random** (L) picks another entry. In Scenes, the six style buttons change the look at the current playhead. Press C to inspect the action from the side.
 
@@ -58,8 +58,8 @@ A shot with `eyeAnchor` defaults to an actor-local offset. Set `eyeSpace` to `wo
 
 | Scene | Duration | Shots | Chapters | Characters | Effect uses |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `archmage-gothic-duel` | 44 s | 32 | 13 | 2 | 76 |
-| `meadow-aqueduct-duel` | 62.4 s | 34 | 12 | 2 | 38 |
+| `archmage-gothic-duel` | 52 s | 38 | 14 | 2 | 51 |
+| `meadow-aqueduct-duel` | 62.4 s | 34 | 12 | 2 | 35 |
 
 Use **Side view** or `?scene=meadow-aqueduct-duel&view=side&t=24` to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
 

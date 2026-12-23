@@ -1,6 +1,6 @@
 # Native VFX Blocks (`src/blocks/`)
 
-The `blocks` pack contains **46 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
+The `blocks` pack contains **59 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
 
 | Block | Controls |
 | --- | --- |
@@ -125,6 +125,26 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 |---|---|---|---|
 | `blk-cloud-parting-blast` | `explosion` / `attack` | `once` | Nuclear thermal sun-dome, crackling violet-blue plasma lightning arcs, Wilson condensation ring, and analytical cloud-sea parting into open sky with `emitLight` & `emitPost`. |
 | `blk-butterfly-flower` | `growth` / `ambient` | `once` | A translucent butterfly follows a Bézier curve to the moving stamen. After contact its body follows the flower as the wings fold. |
+
+### Spells of the Archmages ([src/blocks/spells/](../src/blocks/spells/), [src/blocks/impact/](../src/blocks/impact/))
+
+Both duels are built from these blocks. A spell follows one course: it gathers around something visible, lets go, lands with weight and leaves a mark that cools. [src/packs/archmage](../src/packs/archmage/spells.js) puts them together as 20 library effects, IDs 4931–4950.
+
+| ID | What it draws |
+|---|---|
+| `blk-impact-burst` | One hit in seven matters: fire, frost, volt, light, wind, stone and matter. An uneven flash, a shockwave along the surface, thrown matter, bouncing sparks and dust. |
+| `blk-impact-mark` | Cracks and soot, or rime, that cool from their thin ends. |
+| `blk-force-beam` | Twisted strands in a torn sheath with rings of pressed air. |
+| `blk-spell-circle` | Circles written by a pen of light, stacked into a barrel or a tower. |
+| `blk-sun-orb` | A sun wound from threads of fire. It boils and drains into the next spell. |
+| `blk-ward-glass` | Panes that reflect the place, ripple, crack and burst. |
+| `blk-comet-volley` | Shots that swing out, turn late and each end in a hit of their own. |
+| `blk-wind-crescent` | A blade of pressed air with a slipstream that pulls the mist. |
+| `blk-flight-wake` | The way of a flying body as torn silk. |
+| `blk-force-clash` | Two beams that fight over their meeting point. |
+| `blk-twin-gale` | Two counter-rotating funnels that carry splinters. |
+| `blk-nova-burst` | A sun that draws in, bursts and rolls over the ground. |
+| `blk-event-horizon` | A hole with a burning disc and bent light. |
 
 ## Verification
 

@@ -248,5 +248,6 @@ export default {
   buffs:"Buffs",
   relicsSeals:"Relics & Seals",
   bladeArsenal:"Blade Arsenal",
-  firePlasma:"Fire & Plasma"
+  firePlasma:"Fire & Plasma",
+  archmageDuel:"Archmage Duel"
 }

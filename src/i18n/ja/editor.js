@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"切り抜き表示",
   naturalLight:"自然光",
   touchResponse:"接触への反応",
-  finisher:"フィニッシャー"
+  finisher:"フィニッシャー",
+  spellReach:"射程",
+  weightOfHit:"一撃の重み"
 }
 
 export const extraKinds={

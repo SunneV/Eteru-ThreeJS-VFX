@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"บัฟ",
   relicsSeals:"โบราณวัตถุและตราผนึก",
   bladeArsenal:"คลังดาบ",
-  firePlasma:"ไฟและพลาสมา"
+  firePlasma:"ไฟและพลาสมา",
+  archmageDuel:"การดวลของจอมเวทย์"
 }
 
 export const filters={

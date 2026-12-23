@@ -248,7 +248,8 @@ export const catalogTerms={
   buffs:"Posílení",
   relicsSeals:"Relikvie a pečetě",
   bladeArsenal:"Arzenál čepelí",
-  firePlasma:"Oheň a plazma"
+  firePlasma:"Oheň a plazma",
+  archmageDuel:"Souboj arcimágů"
 }
 
 export const filters={

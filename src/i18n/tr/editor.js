@@ -2028,7 +2028,9 @@ export const editorTerms={
   cutaway:"Kesit",
   naturalLight:"Doğal ışık",
   touchResponse:"Dokunma tepkisi",
-  finisher:"Bitirici"
+  finisher:"Bitirici",
+  spellReach:"Menzil",
+  weightOfHit:"Darbenin ağırlığı"
 }
 
 export const extraKinds={
