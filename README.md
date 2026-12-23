@@ -50,11 +50,15 @@
 
 | [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) | [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) |
 | :---: | :---: |
-| ![Gold and blue beams collide in the cathedral nave](docs/media/duel-clash.gif) | ![Ivory dodges a staff and counters behind a hexagonal shield](docs/media/duel-counter.gif) |
+| ![Gold and blue beams collide in the cathedral nave](docs/media/duel-clash.gif) | ![Ivory ducks under a staff, their beams meet and a glass shield breaks](docs/media/duel-counter.gif) |
 
 [More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
 
 ## What's new
+
+**v2026.12.21 · Two duels, rebuilt**
+
+Watch two mages take down a [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) and a [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github). Both fights have new places, new figures, heavier hits, fog and grass that move out of the way, and sound. Press the speaker button to hear them. Their spells are in the library as 20 new effects, starting with [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&src=github).
 
 **v2026.12.20 · Phoenix in Roblox**
 

@@ -4,6 +4,15 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.21] - 2026-12-23 · Two duels, rebuilt
+
+- Watch [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) in a new cathedral with stained glass, vaults, banners and candles. Walls lose stones, columns break and fall, a window bursts into its panes, the chandelier comes down and the ceiling caves in. What breaks stays broken until the end.
+- Watch [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) in a valley with tall grass, flowers, forests and snowy peaks. Shots mow the grass, the aqueduct collapses arch by arch and the last blast tears a hole into the clouds. One flower is left in the ash.
+- See the mages as our round figures in full dress: a hat, hoods, coats, mantles and cloaks with signs along their hems. They have no arms and no legs, they hover, and their cloth follows every flight. **Characters → Classic** still shows the plain figures.
+- Feel the hits. Every spell gathers first, lets go and lands with a flash, thrown stones, dust and cracks that cool. Fog, grass and debris move away from it.
+- Turn on the sound of both duels with the speaker button next to **Mist**. It follows the playhead, the speed and the pause. A recorded clip keeps the sound. There is no music in it.
+- Use the spells of the duels in your own work. Twenty new effects from [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931) to [Weight of Stone](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4950) are in the library, with 13 new blocks for the graph. The [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) plays 51 effects and the [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) 35. Open any of them from the scene on its own.
+
 ## [2026.12.20] - 2026-12-23 · Phoenix in Roblox
 
 - Take a phoenix to Roblox that looks like the one in the editor. Its feathers burn, flames stream, the sun boils inside a corona and the strike throws up a ball of fire. The export paints 12 images from your seed and colours. Upload them to Roblox once and paste their ids into the script **Pictures**. Without them the phoenix flies in plain colours as before.

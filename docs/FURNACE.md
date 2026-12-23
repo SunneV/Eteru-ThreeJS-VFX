@@ -1,6 +1,6 @@
 # Archmage Gothic Duel
 
-Open the duel from the scene library. Under **Style**, use **Characters** to switch from the default **Classic** to **Ornate**. Both share the same skin, floating hands and body. The latter adds only dress and head ornaments. Switching preserves the camera, clip clock, effect emitters and target sockets. Set `stage.params.classicActors` to false for an ornate opening.
+Open the duel from the scene library. Under **Style**, use **Characters** to switch between **Ornate**, which opens first, and **Classic**. Both are the same round figure with a ball for a head, two loose hands and no arms or legs. [The costume](../src/actors/mage/index.js) adds the coat, mantle, cloak, sleeves and what is on the head, and keeps the eyes and tears of the figure. Switching preserves the camera, clip clock, effect emitters and target sockets. Set `stage.params.classicActors` to true for a plain opening.
 
 The sprint wall and the impacts share `advance_guard`, a plane beyond the tip of the staff. Shot 09 tracks backwards ahead of the wall so the charge is seen head-on. The planted shield still uses `front_guard`. The pull, lens and debris follow `gravity_focus` as it moves out from the left palm. The two counter-vortices sit ahead of the defender on `vortex_guard`. Check the side view at 7.6, 32.8 and 34.7 seconds. The final shot uses the wider beam composition and keeps both casters in frame.
 

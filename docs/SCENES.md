@@ -27,7 +27,8 @@ During `npm run build` (`scripts/build.mjs` + `scripts/assets.mjs`) and dev serv
 ## Recommended Choreography Recipe (High-Quality VFX + Massive Scale)
 
 ### 1. Stage Scale (`hallScale` & `meadow-aqueduct`)
-- **Moonlit Cathedral**: Use `stage.preset = "dungeon-hall"` with `"mood": "moonlit"` and `"hallScale": 2.5` so fighters have a colossal cathedral nave (~`72m × 24.5m × 23.5m`), stained-glass apse rose tracery, volumetric silver-blue light shafts, destructible columns, falling iron chandelier, and 40 ceiling shatter boulders.
+- **Cathedral**: Use `stage.preset = "cathedral"` (`scenes/archmage-gothic-duel.scene.json`, 52 s) for a nave with stained glass, vaults and candles that breaks for good. `fallingColumns`, `brokenGlass`, `chandelierDropAt` and `ceilingShatterAt` set what falls and when. The floor sinks under every ground hit of the scene.
+- **Moonlit hall**: Use `stage.preset = "dungeon-hall"` with `"mood": "moonlit"` and `"hallScale": 2.5` so fighters have a colossal cathedral nave (~`72m × 24.5m × 23.5m`), stained-glass apse rose tracery, volumetric silver-blue light shafts, destructible columns, falling iron chandelier, and 40 ceiling shatter boulders.
 - **Sunset Meadow & Ruined Aqueduct**: Use `stage.preset = "meadow-aqueduct"` (`scenes/meadow-aqueduct-duel.scene.json`, 62.4s) with snowy alpine ridges, 4-phase Color Script (`skyShiftAt`, `scorchAt`, `fullBlastAt`, `cloudPartAt`, `ashAt`), 2-stage 7-arch demolition, falling `parkour_boulder`, floating gravity-anomaly boulders, and an unobstructed `stage.flower` finale outcrop.
 
 ### 2. Layer Flagship Presets (`use: "key:..."`) with Socket-Bound Blocks (`blk-*`)
@@ -53,6 +54,10 @@ Set `rampSeconds` on a `timeWarp` window to ease the change in playback rate on 
 A shot with `eyeAnchor` defaults to an actor-local offset. Set `eyeSpace` to `world` to track the socket while keeping the camera offset independent of the character's rotation. A gap in the shot list keeps the preceding shot active.
 
 [Staff wakes](../src/actors/castWake.js) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
+
+#### Sound
+
+Set `sound.src` in a scene to a mix as long as the scene, for example `"sound": {"src": "assets/audio/scenes/archmage-gothic-duel.mp3"}`. The scene bar then shows a speaker button. The sound starts off, and the file is fetched when somebody turns it on. It follows the playhead, the speed and the pause, and goes into a recorded clip. List the source and the checksum of the file in [source.json](../assets/audio/scenes/source.json).
 
 ### 4. Built-in scenes
 

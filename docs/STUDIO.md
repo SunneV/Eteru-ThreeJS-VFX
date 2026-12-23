@@ -193,7 +193,7 @@ Combat simulates eight layers on the GPU at **60 Hz** in Auto and Ultra, or **30
 
 | [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) | [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) |
 | :---: | :---: |
-| ![Gold and blue beams collide in the cathedral nave](media/duel-clash.gif) | ![Ivory dodges a staff and counters behind a hexagonal shield](media/duel-counter.gif) |
+| ![Gold and blue beams collide in the cathedral nave](media/duel-clash.gif) | ![Ivory ducks under a staff, their beams meet and a glass shield breaks](media/duel-counter.gif) |
 | **44 seconds** · 13 acts · 32 shots | **62.4 seconds** · 12 acts · 34 shots |
 | [Shield volley · 6.60 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&t=6.6) · [Beam clash · 40.49 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&t=40.49) | [Mist and impact · 5.85 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=5.85) · [Counter · 32 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&t=32) |
 
