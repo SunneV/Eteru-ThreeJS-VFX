@@ -1421,7 +1421,7 @@
     {"at": [0.120192, 0.127404], "bloomSpike": 0.35, "impact": 0.25},
     {"at": [0.278365, 0.297436], "bloomSpike": 0.28, "exposure": 0.94, "rush": 0.32},
     {"at": [0.553846, 0.558013], "bloomSpike": 0.45, "impact": 0.48},
-    {"at": [0.598878, 0.607051], "impactInk": 0.8, "whiteout": 0.42, "bloomSpike": 0.4},
+    {"at": [0.598878, 0.607051], "impactInk": 0.22, "whiteout": 0.08, "bloomSpike": 0.25},
     {"at": [0.980769, 1], "fadeBlack": 1}
   ],
   "timeWarp": [
