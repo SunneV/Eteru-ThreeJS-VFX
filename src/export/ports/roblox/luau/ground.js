@@ -50,10 +50,10 @@ function Ground.new(root, holder, studs, tier)
 		local flash = Kit.look({ picture = "Glow", emission = 1, segments = 1, front = 2, steps = 24 })
 		self.flashes = { Kit.strand(root, flash), Kit.strand(root, flash) }
 		-- Broad shafts of red light that break out behind a burst.
-		local shaft = Kit.look({ picture = "Streak", color = Kit.colors(body, deep, deep), emission = 0.8, segments = 2, front = -6, foot = 1, tip = 3, alpha = { { 0, 0 }, { 0.14, 0.6 }, { 1, 0 } } })
+		local shaft = Kit.look({ picture = "Glow", color = Kit.colors(deep, body, deep), emission = 0.8, segments = 2, front = -6, alpha = { { 0, 0.7 }, { 1, 0.7 } } })
 		self.shafts = {}
-		for i = 1, 11 do
-			self.shafts[i] = { a = (i + dice:NextNumber(-0.35, 0.35)) / 11 * 2 * pi, long = dice:NextNumber(0.6, 1.1), wide = dice:NextNumber(0.7, 1.4), strand = Kit.strand(root, shaft) }
+		for i = 1, 6 do
+			self.shafts[i] = { a = (i + dice:NextNumber(-0.35, 0.35)) / 6 * pi, long = dice:NextNumber(0.6, 1.1), wide = dice:NextNumber(0.7, 1.4), strand = Kit.strand(root, shaft) }
 		end
 	end
 	for i = 1, if rich then 0 else Look.star[1] do
@@ -183,8 +183,9 @@ function Ground:shine(T, prey, eye)
 			local a = s.a + 0.12 * u
 			local way = right * cos(a) + Vector3.yAxis * sin(a)
 			local long = (if last then 15 else 13) * s.long * (0.5 + 0.5 * (1 - (1 - u) ^ 3)) * studs
-			local shown = if last and sin(a) < -0.05 then 0 else math.min(1, u * 8) * (1 - u) ^ 1.3
-			Kit.curve(s.strand, middle, middle + way * (long * 0.33), middle + way * (long * 0.67), middle + way * long, s.wide * 1.4 * studs, s.wide * 2.4 * studs, shown, 1.2)
+			-- Each one is a soft light drawn long, through the middle to both sides.
+			local wide = s.wide * 3.4 * studs
+			Kit.curve(s.strand, middle - way * long, middle - way * (long * 0.33), middle + way * (long * 0.33), middle + way * long, wide, wide, math.min(1, u * 8) * (1 - u) ^ 1.3, 1.1)
 		end
 	end
 end

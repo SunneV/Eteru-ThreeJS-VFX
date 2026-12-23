@@ -66,11 +66,15 @@ function Sky.new(root, holder, studs, tier)
 	end
 	local limb = Kit.look({ picture = "Streak", foot = 3, tip = 3, color = Kit.colors(body, body), segments = 10, front = 0.5, alpha = { { 0, 0.7 }, { 1, 0.7 } } })
 	self.limb, self.wave = Kit.ring(root, 12, limb), Kit.ring(root, 12, limb)
-	local star = Kit.look({ picture = "Streak", foot = 3.4, tip = 4, color = Kit.colors(glow, body:Lerp(glow, 0.5), deep), segments = 2, front = 4, alpha = { { 0, 1 }, { 0.3, 0.5 }, { 1, 0 } } })
+	-- With pictures a ray is a soft light drawn long: one runs through the middle
+	-- to both sides.
+	local star = if rich
+		then Kit.look({ picture = "Glow", color = Kit.colors(body, glow, body), segments = 2, front = 4 })
+		else Kit.look({ color = Kit.colors(glow, body:Lerp(glow, 0.5), deep), segments = 2, front = 4, alpha = { { 0, 1 }, { 0.3, 0.5 }, { 1, 0 } } })
 	self.star = {}
-	local points = if rich then 10 else 14
+	local points = if rich then 7 else 14
 	for i = 1, points do
-		self.star[i] = { a = (i + dice:NextNumber(-0.3, 0.3)) / points * 2 * pi, long = dice:NextNumber(0.35, 1), strand = Kit.strand(root, star) }
+		self.star[i] = { a = (i + dice:NextNumber(-0.3, 0.3)) / points * (if rich then 1 else 2) * pi, long = dice:NextNumber(0.35, 1), strand = Kit.strand(root, star) }
 	end
 	local stream = Kit.look({ picture = "Streak", foot = 2.6, tip = 1.5, tile = 5 * studs, run = 0.8, color = Kit.colors(if rich then glow else gold, body, deep), segments = tier.segments + 6, alpha = { { 0, 0 }, { 0.1, 0.8 }, { 0.6, 0.5 }, { 1, 0 } } })
 	self.streams = {}
@@ -189,7 +193,12 @@ function Sky:render(T, eye, bird)
 	for _, s in self.star do
 		local way = right * cos(s.a) + up * sin(s.a)
 		local from, to = c + toEye * (r * 1.02), c + toEye * (r * 1.02) + way * (flare * s.long)
-		Kit.curve(s.strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, flare * 0.06, if self.disc then flare * 0.03 else 0.02, smooth(0.1, 0.6, white) * burns, 1.6)
+		local wide0, wide1 = flare * 0.06, 0.02
+		if self.disc then
+			from -= way * (flare * s.long)
+			wide0, wide1 = flare * 0.16, flare * 0.16
+		end
+		Kit.curve(s.strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, wide0, wide1, smooth(0.1, 0.6, white) * burns, 1.6)
 	end
 end
 
