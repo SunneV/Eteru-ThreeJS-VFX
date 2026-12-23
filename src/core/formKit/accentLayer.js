@@ -1,5 +1,5 @@
 import {Group,MathUtils} from 'three'
-import {applyPlayEnvelope} from '../../core/material.js'
+import {applyPlayEnvelope} from '../material.js'
 
 // A whole effect of the library as a part of an accent: the explosion at the
 // end of a shot is the real explosion. It plays from its own moment at its

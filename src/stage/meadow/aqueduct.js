@@ -45,7 +45,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
   const ground=(x,z)=>land.heightAt(x,z)
   // The cut of the red beam, in the plane of the wall.
   const cut={from:[span*1.15,height*.05],to:[-span*.65,height*.98]},cutD=[cut.to[0]-cut.from[0],cut.to[1]-cut.from[1]],cutL=cutD[0]**2+cutD[1]**2
-  function lay(kind,local,size,{roll=0,at,push,late=0,fixed=false}){
+  function lay(kind,local,size,{roll=0,at,push,late=0,fixed=false,room=.46}){
     point.set(...local).applyMatrix4(frame)
     const place=point.toArray(),turn=turned.clone().multiply(new T.Quaternion().setFromAxisAngle(axisZ,roll))
     const k=Math.max(0,Math.min(1,((local[0]-cut.from[0])*cutD[0]+(local[1]-cut.from[1])*cutD[1])/cutL)),off=Math.hypot(local[0]-cut.from[0]-cutD[0]*k,local[1]-cut.from[1]-cutD[1]*k)
@@ -53,7 +53,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
     if(at===times.pillar)hot=[at,Math.max(hot[1]*.2,Math.max(0,1-Math.hypot(place[0]-20.8,place[1]-2.8)/8))]
     const wild=()=>(random()-.5)
     if(fixed||at==null){lots[kind].push({from:Infinity,before:true,size,hot,flight:resting(place,turn)});return}
-    const throwIt=()=>delayed(late,{at:place,turn,velocity:push(place,wild),spin:spin(),reach:Math.min(...size)*(kind==='bay'?.42:.46),ground,bounce:.18,grip:.55})
+    const throwIt=()=>delayed(late,{at:place,turn,velocity:push(place,wild),spin:spin(),reach:Math.min(...size)*room,ground,bounce:.18,grip:.55})
     lots[kind].push({from:at,before:true,size,hot,flight:clearOf(throwIt)})
   }
   function clearOf(make){
@@ -115,7 +115,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
     for(let i=0;i<3;i++){
       if(a===0&&i<2||a===arches-1&&i>0||a===1&&i===1||a===4&&i===2)continue
       const local=[cx+(i-1)*span/3,y0+top+.34+1.65,0],slab=[local[0],local[1]+1.84,0]
-      lay('bay',local,[1,1,1],fate(f,local,.18+.05*i))
+      lay('bay',local,[1,1,1],{...fate(f,local,.18+.05*i),room:.42})
       if(random()>.22)lay('block',slab,[span/3-.03,.36,2.1],fate(f,slab,.24+.05*i))
     }
   }

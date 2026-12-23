@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,blow,onRing,shotOf,trails,VOLT} from '../formKit/index.js'
+import {accentOf,accentPlan,blow,onRing,shotOf,trails,VOLT} from '../../core/formKit/index.js'
 
 // An accent of the original spear: the charge draws together, the spear flies
 // more than ten metres, drops arcs to the ground below it and strikes with

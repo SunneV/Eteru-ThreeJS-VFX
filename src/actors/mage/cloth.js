@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {noise3} from '../../effects/formKit/glsl.js'
-import {sealPaint} from '../../effects/formKit/circle.js'
+import {noise3} from '../../core/formKit/glsl.js'
+import {sealPaint} from '../../core/formKit/circle.js'
 
 // A sheet of cloth whose corners are written every frame. `cloth` holds what
 // the paint needs: how deep a fold lies, metres to the nearest hem, metres

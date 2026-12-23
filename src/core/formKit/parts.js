@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {fxMaterial} from '../../core/material.js'
-import {instancedFromOwned} from '../../core/geometry/index.js'
+import {fxMaterial} from '../material.js'
+import {instancedFromOwned} from '../geometry/index.js'
 import {depthSource,sampleParticleDepth} from '../../engine/particleDepth.js'
 import {lighting,noise3,wander} from './glsl.js'
 

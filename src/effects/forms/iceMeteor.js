@@ -1,6 +1,6 @@
 import {NormalBlending} from 'three'
 import {contacts} from '../../engine/events/index.js'
-import {bodies,boulder,clockOf,copiesOf,crystal,detailOf,dice,falls,flightHead,flightOf,flightPast,flightRibbons,FROST,gainOf,iceSkin,joined,mark,merged,motes,paletteOf,strewn,strikes,surface} from '../formKit/index.js'
+import {bodies,boulder,clockOf,copiesOf,crystal,detailOf,dice,falls,flightHead,flightOf,flightPast,flightRibbons,FROST,gainOf,iceSkin,joined,mark,merged,motes,paletteOf,strewn,strikes,surface} from '../../core/formKit/index.js'
 
 // A dirty snowball from the edge of the sky: a core of ice bristling with
 // crystals, wrapped in boiling cold. It splashes into the ground, and the

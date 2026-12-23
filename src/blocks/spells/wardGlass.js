@@ -2,7 +2,7 @@ import {AdditiveBlending,Color,Group,Vector3,Vector4} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {contactPattern,planeRotation} from '../contactPlane.js'
 import {blockMeta,smoothstep} from '../shared.js'
-import {SOFT,copiesOf,surface} from '../../effects/formKit/index.js'
+import {SOFT,copiesOf,surface} from '../../core/formKit/index.js'
 import {formAccent} from '../formAccent.js'
 import {release} from './places.js'
 

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {noise3} from '../../effects/formKit/glsl.js'
+import {noise3} from '../../core/formKit/glsl.js'
 import {smooth} from '../stageProgress.js'
 
 // The ground everything in the valley shares: the grass, the trees, the stones
@@ -113,7 +113,7 @@ export function createLand({ashAt,trench}){
   // A hit counts for the ground when it happened close to it.
   function setHits(hits,rushes=[]){
     list=hits.map(h=>{
-      const high=h.at[1]-hills(h.at[0],h.at[2]),near=smooth((h.radius*1.1-high)/(h.radius*.8)),hot=h.kind==='fire'?1:h.kind==='volt'?.55:0
+      const high=h.at[1]-hills(h.at[0],h.at[2]),near=smooth((h.radius*1.1-high)/(h.radius*.8)),hot=h.heat??0
       return {...h,push:h.power*near,deep:high<h.radius*.5&&h.power>.6?(h.deep??Math.min(1.1,.055*h.radius*h.power)):0,burn:h.burn??hot*h.radius*1.15*near,speed:h.speed??13}
     }).filter(h=>h.push>.05||h.burn>0).sort((a,b)=>b.power*b.radius-a.power*a.radius).slice(0,HITS).sort((a,b)=>a.t-b.t)
     list.forEach((h,i)=>{

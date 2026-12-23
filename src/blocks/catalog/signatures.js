@@ -111,7 +111,7 @@ export const signatureBlocks=[
     anchors:{origin:[0,0,0],sky:[0,16,0],impact:[0,4,0]},
     events:[{at:0.22,type:'blast',power:1.0,span:0.45},{at:0.58,type:'wave',power:0.9,span:0.35}],
     actions:['start','stop','fade'],
-    budgets:stdBudgets(5,5200,1)
+    budgets:stdBudgets(5,12100,1)
   },
   {
     id:'blk-butterfly-flower',

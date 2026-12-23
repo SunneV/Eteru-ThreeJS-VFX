@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {buildGeometry} from '../../core/geometry/index.js'
+import {buildGeometry} from '../geometry/index.js'
 
 // Closed bodies for rigid copies. All stand on y=0 and grow to y=1 unless
 // noted, with flat facets where the material breaks along planes.

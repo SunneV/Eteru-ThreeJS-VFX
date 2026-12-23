@@ -1,6 +1,6 @@
 import {AdditiveBlending,NormalBlending} from 'three'
 import {contacts} from '../../engine/events/index.js'
-import {block,bodies,clockOf,copiesOf,detailOf,dice,falls,gainOf,hammer,mark,metalSkin,motes,paletteOf,SOFT,stoneSkin,strikes,surface,volume} from '../formKit/index.js'
+import {block,bodies,clockOf,copiesOf,detailOf,dice,falls,gainOf,hammer,mark,metalSkin,motes,paletteOf,SOFT,stoneSkin,strikes,surface,volume} from '../../core/formKit/index.js'
 
 // The clouds are torn open, a war hammer is pushed through the slit, hangs
 // for a heartbeat and falls. It ends as leaves of gold.

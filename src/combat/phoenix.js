@@ -1,6 +1,6 @@
 import * as T from 'three'
 import phoenixForm,{plan as birdOf} from '../effects/forms/phoenix.js'
-import {BIRD,birdPlace} from '../effects/formKit/birdPath.js'
+import {BIRD,birdPlace} from '../core/formKit/birdPath.js'
 import {combustion} from '../effects/cinema/combustion.js'
 import {smooth} from './plan.js'
 

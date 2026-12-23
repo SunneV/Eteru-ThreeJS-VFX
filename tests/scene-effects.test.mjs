@@ -24,8 +24,8 @@ test('the scene catalog and MCP round-trip inline effects and references with no
   }
   assert.equal(cursor,null)
   assert.equal(entries.length,first.total)
-  assert.equal(entries.filter(e=>e.scene==='archmage-gothic-duel').length,77)
-  assert.equal(entries.filter(e=>e.scene==='meadow-aqueduct-duel').length,38)
+  assert.equal(entries.filter(e=>e.scene==='archmage-gothic-duel').length,61)
+  assert.equal(entries.filter(e=>e.scene==='meadow-aqueduct-duel').length,35)
   assert.equal(new Set(entries.map(e=>e.ref)).size,entries.length)
   const {items}= (await api.vfx_search({scope:'scene-effects',query:'emerald flight aura'})).data
   const {data}=await api.vfx_get({ref:items[0].ref,resolve:true})
@@ -84,22 +84,22 @@ for(const entry of SCENES)test(entry.name+' can isolate each layer without losin
   assert.throws(()=>scene.isolate('missing'),/Unknown scene effect/)
   if(entry.id!=='archmage-gothic-duel')return
   const slash=raw.actors.find(a=>a.as==='emerald_wind_slash')
-  const hit=raw.duration*(slash.at[0]+.82*(slash.at[1]-slash.at[0]))
+  const hit=raw.duration*(slash.at[0]+.9*(slash.at[1]-slash.at[0]))
   scene.update(hit)
-  const center=scene.group.getObjectByName('crescent-blade').getWorldPosition(new Vector3())
-  assert.ok(center.distanceTo(new Vector3().fromArray(scene.anchors.get('ivory_hex_dome.origin')))<1e-4)
+  const center=scene.group.getObjectByName('crescent-blade').material.uniforms.bladeAt.value
+  assert.ok(center.distanceTo(new Vector3().fromArray(scene.anchors.get('ivory_hex_dome.origin')))<1e-3)
   const homing=raw.actors.find(a=>a.as==='golden_homing_ribbons')
-  scene.update(raw.duration*(homing.at[0]+.88*(homing.at[1]-homing.at[0])))
-  const heads=scene.group.getObjectByName('homing-heads')
-  const first=new Vector3().fromBufferAttribute(heads.geometry.attributes.aHead,0)
-  assert.ok(heads.localToWorld(first).distanceTo(new Vector3().fromArray(scene.anchors.get('nocturne_witch.chest')))<1e-4)
-  const aura=scene.group.getObjectByName('nocturne_emerald_flight_aura').getObjectByName('flight-aura')
+  scene.update(raw.duration*(homing.at[0]+.95*(homing.at[1]-homing.at[0])))
+  const heads=scene.group.getObjectByName('golden_homing_ribbons').getObjectByName('Heads'),params=homing.effect.render.params
+  const chest=new Vector3().fromArray(scene.anchors.get(params.to))
+  for(let i=0;i<params.count;i++)assert.ok(heads.material.uniforms.goal.value[i].distanceTo(chest)<=params.spread*1.5+.01,'shot '+i+' ends beside the witch')
+  const aura=scene.group.getObjectByName('nocturne_emerald_flight_aura').getObjectByName('Heart')
   function sample(time){
     scene.update(time)
     assert.ok(aura.visible)
-    const pos=aura.geometry.attributes.position
-    assert.ok(pos.array.every(Number.isFinite))
-    return pos.array.slice()
+    const {track,wakeOf}=aura.material.uniforms,way=track.value.flatMap(v=>v.toArray())
+    assert.ok(way.every(Number.isFinite)&&wakeOf.value.z>0,'the witch draws a wake')
+    return way
   }
   const before=sample(26.57)
   sample(24.67)

@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,blow,shotOf,trails,FIRE} from '../formKit/index.js'
+import {accentOf,accentPlan,blow,shotOf,trails,FIRE} from '../../core/formKit/index.js'
 
 // An accent of the original bolt: a needle of flame that is wound tight
 // before it goes, cuts more than ten metres of air and bursts forward.

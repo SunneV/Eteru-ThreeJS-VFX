@@ -17,7 +17,7 @@ const load=async file=>resolve(JSON.parse(await readFile(new URL('../scenes/'+fi
 const sides={
   'archmage-gothic-duel':[
     ['opening_golden_beam',2.93],['hat_graze_laser',9.38],['golden_homing_ribbons',13.59],['ivory_inferno_torrent',19.85],
-    ['violet_lightning_cataclysm',27.62],['climax_dual_beam_clash',41.3]
+    ['witch_ice_volley_fx',6.9],['violet_counterwound_helix_fx',27.62],['climax_dual_beam_clash',41.3]
   ],
   'meadow-aqueduct-duel':[
     ['prism_barrage',5.35],['crimson_tracking_beam',8.28],['aerial_crimson_orbs',11.52],
@@ -63,11 +63,14 @@ for(const [file,shots] of Object.entries(sides)){
       assert.ok(angle<1.5,name+' angle '+angle+'°')
       scene.getCamera(time)
       assert.ok(point(p.from).distanceTo(orb)<1e-6)
-      const contact=scene.group.getObjectByName(name).getObjectByName('contact-smooth-union')
-      if(contact&&p.clashRatio!=null){
-        const position=contact.getWorldPosition(new T.Vector3())
-        const line=new T.Line3(orb,point(p.to))
-        assert.ok(line.closestPointToPoint(position,true,new T.Vector3()).distanceTo(position)<1e-5)
+      // Two opposed beams leave their own orb and meet between the mages.
+      const left=scene.group.getObjectByName(name).getObjectByName('clash-beam-left')
+      if(left){
+        scene.group.updateMatrixWorld(true)
+        const half=left.material.uniforms.uSpan.value/2
+        const line=new T.Line3(orb,point(p.to)),meet=left.localToWorld(new T.Vector3(half,0,0))
+        assert.ok(left.localToWorld(new T.Vector3(-half,0,0)).distanceTo(orb)<1e-4)
+        assert.ok(line.closestPointToPoint(meet,true,new T.Vector3()).distanceTo(meet)<.12,name+' meets off the line at '+time)
       }
     }
   })

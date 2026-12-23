@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,falls,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,falls,strikes,SOFT} from '../../core/formKit/index.js'
 
 // A blade of light as tall as a tower forms
 // in the sky, hangs for a breath and drops like a guillotine. The ground is

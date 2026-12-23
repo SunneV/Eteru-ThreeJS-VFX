@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,shoots,shotOf,FROST} from '../formKit/index.js'
+import {accentOf,accentPlan,shoots,shotOf,FROST} from '../../core/formKit/index.js'
 
 // Cold is wound into a lance of light, long and thin and without a body. It
 // flies more than ten metres, and where it strikes a flower of ice opens,

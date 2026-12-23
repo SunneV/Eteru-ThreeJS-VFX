@@ -1,5 +1,5 @@
 import {AdditiveBlending,Vector3} from 'three'
-import {clockOf,copiesOf,detailOf,dice,mark,motes,paletteOf,surface,gainOf,SOFT,strikes,wingArm} from '../formKit/index.js'
+import {clockOf,copiesOf,detailOf,dice,mark,motes,paletteOf,surface,gainOf,SOFT,strikes,wingArm} from '../../core/formKit/index.js'
 
 // Two wounds of light open at shoulder height. Wings grow from them, feather
 // over feather. They rise, strike down together and glide, every stroke

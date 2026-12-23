@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,onRing,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,onRing,strikes,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original spikes: the ground rumbles, light runs through its
 // cracks, the spikes break out in a wall of dust, two aftershocks shake them

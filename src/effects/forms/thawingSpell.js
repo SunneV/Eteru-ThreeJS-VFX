@@ -1,5 +1,5 @@
 import {Color} from 'three'
-import {accentOf,accentPlan,onRing,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,onRing,strikes,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original fall of melt water: warmth glows up behind it,
 // drops run down in streaks and ring on the pool, steam rises in long veils.

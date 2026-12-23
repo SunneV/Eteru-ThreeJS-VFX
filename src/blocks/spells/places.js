@@ -34,12 +34,6 @@ export function layBetween(object,start,end){
   return span
 }
 
-export const release=(ctx,...accents)=>()=>{
-  for(const a of accents)a.tick.dispose()
-  ctx.group.traverse(o=>{
-    if(!o.isMesh)return
-    o.geometry?.dispose()
-    o.material?.dispose()
-  })
-  ctx.group.clear()
-}
+// The owner of the instance frees the meshes. A detail level that is put away
+// lies under another root by then, so its group must not be cleared here.
+export const release=(ctx,...accents)=>()=>{for(const a of accents)a.tick.dispose()}

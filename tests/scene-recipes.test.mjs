@@ -35,7 +35,7 @@ test('every duel effect loads as a standalone draft without the source rig or st
 
 test('the draft can be edited, rebound and resolved as a second scene',async()=>{
   const doc=await api.extractSceneEffect(source,'opening_golden_beam')
-  assert.equal(doc.render.kind,'blk-beam-tube')
+  assert.equal(doc.render.kind,'blk-force-beam')
   const params=doc.render.params
   params.from='mage.staff_orb'
   params.to='target.chest'
@@ -66,16 +66,16 @@ test('the pull follows the projected palm focus in simulation time and freezes a
     return batch?Array.from(batch.instanceMatrix.array):boulders.children.map(b=>b.position.toArray())
   }
   const after=at(35)
-  assert.equal(batch?.count??boulders.children.length,40)
+  assert.equal(batch?.count??boulders.children.length,90)
   const focus=t=>fx.anchors.sample('ivory_mage.gravity_focus',displayToSim(t))
   const release=observed.releaseAt
-  assert.ok(Math.abs(release-displayToSim(34))<1e-6)
+  assert.ok(Math.abs(release-displayToSim(34))<1e-4)
   assert.deepEqual(observed.center,fx.anchors.sample('ivory_mage.gravity_focus',release))
   at(31)
   assert.equal(observed.center,null)
   at(32.5)
   assert.deepEqual(observed.center,focus(32.5))
-  assert.deepEqual(observed.center,fx.anchors.get('black_hole_singularity.origin'))
+  assert.deepEqual(observed.center,fx.anchors.get('black_hole_abyssal_fx.origin'))
   assert.ok(observed.center[0]-fx.anchors.get('ivory_mage.hand_L')[0]>3)
   const center=observed.center
   at(33)

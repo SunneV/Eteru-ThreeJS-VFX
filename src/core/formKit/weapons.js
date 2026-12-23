@@ -1,4 +1,4 @@
-import {buildGeometry} from '../../core/geometry/index.js'
+import {buildGeometry} from '../geometry/index.js'
 import {blade,block,creased,joined,limb,merged,reshaped,turned} from './solids.js'
 
 // Weapons that more than one form lets fall, fly or swing.

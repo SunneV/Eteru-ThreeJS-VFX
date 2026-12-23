@@ -182,7 +182,7 @@ test('Spatial arrays, 3D motion paths, and parameter envelopes are pure and dete
   }
 })
 
-test('Creative input converter covers all 46 blocks, catalog presets in exact & blocks modes, and combat recipes', async () => {
+test('Creative input converter covers all 59 blocks, catalog presets in exact & blocks modes, and combat recipes', async () => {
   const groupedIds = CREATIVE_BLOCK_GROUPS.flatMap(g => g.blocks)
   assert.equal(new Set(groupedIds).size, BLOCK_CATALOG.length)
   for (const b of BLOCK_CATALOG) {

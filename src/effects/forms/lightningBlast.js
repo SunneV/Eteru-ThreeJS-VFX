@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,onRing,VOLT} from '../formKit/index.js'
+import {accentOf,accentPlan,onRing,VOLT} from '../../core/formKit/index.js'
 
 // An accent of the original blast: plasma is drawn together before it, forks
 // shoot out over the ground with it and die in the scorched ring.

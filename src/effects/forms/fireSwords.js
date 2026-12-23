@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,falls,strikes,FIRE} from '../formKit/index.js'
+import {accentOf,accentPlan,falls,strikes,FIRE} from '../../core/formKit/index.js'
 
 // An accent of the original ring of blades: the circle lights up in the sky,
 // fire is drawn into it, the swords come down one by one and burst, and the

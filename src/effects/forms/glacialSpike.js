@@ -1,6 +1,6 @@
 import {NormalBlending} from 'three'
 import {contacts} from '../../engine/events/index.js'
-import {bodies,clockOf,copiesOf,crystal,detailOf,dice,falls,FROST,gainOf,iceSkin,mark,motes,paletteOf,strikes,volume} from '../formKit/index.js'
+import {bodies,clockOf,copiesOf,crystal,detailOf,dice,falls,FROST,gainOf,iceSkin,mark,motes,paletteOf,strikes,volume} from '../../core/formKit/index.js'
 
 // Cold runs together under a snow cloud and a cluster of icicles grows down
 // from it. Its root cracks, the mass drops point first, and the ground answers

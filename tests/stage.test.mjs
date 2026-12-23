@@ -9,7 +9,7 @@ import {STAGE_PRESETS,createStage} from '../src/stage/index.js'
 const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('stage exports all presets and creates valid Three.js hierarchies without ShaderMaterial',()=>{
-  assert.deepEqual([...STAGE_PRESETS],['dungeon-hall','training-arena','meadow-aqueduct','none'])
+  assert.deepEqual([...STAGE_PRESETS],['dungeon-hall','cathedral','training-arena','meadow-aqueduct','none'])
   for(const preset of STAGE_PRESETS){
     const stage=createStage({preset})
     assert.equal(stage.preset,preset)

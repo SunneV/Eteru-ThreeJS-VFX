@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {lcg} from '../../core/rng.js'
 import {fused,put} from '../../core/solid.js'
-import {noise3} from '../../effects/formKit/glsl.js'
-import {sealPaint} from '../../effects/formKit/circle.js'
+import {noise3} from '../../core/formKit/glsl.js'
+import {sealPaint} from '../../core/formKit/circle.js'
 import {flightOf,pieces} from '../ruin.js'
 import {BAY,END,RISE,SIDE,SPRING} from './nave.js'
 

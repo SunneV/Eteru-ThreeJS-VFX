@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original hole: a disc of light falls into it on a spiral,
 // jets shoot out of its poles, and from time to time it swallows too much

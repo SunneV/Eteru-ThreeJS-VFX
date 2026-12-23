@@ -1,6 +1,6 @@
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta} from '../shared.js'
-import {mark} from '../../effects/formKit/index.js'
+import {mark} from '../../core/formKit/index.js'
 import {floorFrame,formAccent} from '../formAccent.js'
 
 const paint=`

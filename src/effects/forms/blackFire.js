@@ -1,5 +1,5 @@
 import {Vector4} from 'three'
-import {blaze,clockOf,detailOf,dice,gainOf,mark,paletteOf,streamed,strikes,SOFT} from '../formKit/index.js'
+import {blaze,clockOf,detailOf,dice,gainOf,mark,paletteOf,streamed,strikes,SOFT} from '../../core/formKit/index.js'
 
 // Fire that eats light. Its body is black, only the rim burns. It draws in
 // every glimmer around it, swells, and throws the light back in one ring.

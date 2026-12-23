@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {mulberry32} from '../../core/rng.js'
+import {mulberry32} from '../rng.js'
 
 // Structure first: a form draws its counts, layout and proportions from one
 // stream, so two seeds differ in build and not only in jitter.

@@ -1,5 +1,5 @@
 import {Group,Vector3} from 'three'
-import {accentOf,dice} from '../effects/formKit/index.js'
+import {accentOf,dice} from '../core/formKit/index.js'
 
 // The parts of the authored forms inside a native block: one clock, one
 // palette and one seed come from the block, the places from its GLSL.

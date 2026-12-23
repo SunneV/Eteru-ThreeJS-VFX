@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,falls,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,falls,strikes,SOFT} from '../../core/formKit/index.js'
 
 // Flat circles light up in the sky one by
 // one, a blade of light forms under each and shoots down, every hit flashes

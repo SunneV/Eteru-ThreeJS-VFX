@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,FIRE} from '../formKit/index.js'
+import {accentOf,accentPlan,FIRE} from '../../core/formKit/index.js'
 
 // The original breath, no head and no throat: a wide and long stream. Hot
 // tongues run from the mouth to the far end, thick black smoke rolls off it

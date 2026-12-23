@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {noise3} from '../../effects/formKit/glsl.js'
+import {noise3} from '../../core/formKit/glsl.js'
 
 export const BREAKS=4
 // Leaded glass with the moon behind it. uv runs over the pane. A pane that a
@@ -86,6 +86,7 @@ vec4 glass(){
 }
 `
 export function glassMaterial(kind,{time,breaks}){
+  const round=kind.startsWith('rose')
   const material=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,fog:false})
   const uniforms={time,breaks,shine:{value:1}}
   material.defines={OCTAVES:2,BREAKS}
@@ -98,14 +99,14 @@ export function glassMaterial(kind,{time,breaks}){
         seated=instanceMatrix*seated;vSelf=float(gl_InstanceID);
       #endif
       vPlace=(modelMatrix*seated).xyz;`)
-    shader.fragmentShader=noise3+shared+(kind==='rose'?rose:lancet)+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader=noise3+shared+(round?rose:lancet)+shader.fragmentShader.replace('#include <color_fragment>',`
       vec4 g=glass();
       float id=floor(g.w/10.)/99.,lead=mod(g.w,10.);
       if(gone(floor(vPlace*3.+.5)/3.,cellular(vec3(floor(vPane*vec2(17.,31.)),id*9.+vSelf))))discard;
       float w=fwidth(lead)+1e-4,line=smoothstep(.022-w,.050+w,lead);
       // Old glass: streaks, bubbles and a moon that passes slowly behind it.
       float streak=.72+.56*strata(vec3(vPane*vec2(38.,13.)+id*20.,vSelf)),moon=.62+.55*smoothstep(1.1,.1,distance(vPane,vec2(.45+.1*sin(time*.05),.62)));
-      diffuseColor.rgb=g.rgb*streak*moon*line*(.75+.5*cellular(vec3(id*50.,vSelf,2.)))*shine*${kind==='rose'?'1.55':'1.'}+NIGHT*.08;
+      diffuseColor.rgb=g.rgb*streak*moon*line*(.75+.5*cellular(vec3(id*50.,vSelf,2.)))*shine*${round?'1.55':'1.'}+NIGHT*.08;
       `)
   }
   material.customProgramCacheKey=()=>'cathedral-glass-'+kind

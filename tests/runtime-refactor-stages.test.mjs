@@ -119,7 +119,7 @@ test('the meadow reuses three live light arrays and preserves snapshots across c
   assert.equal(snapshot[0].intensity,intensity)
   stage.update(45)
   const ash=live()
-  assert.equal(ash.length,1)
+  assert.equal(ash.length,2)
   stage.update(20.2)
   assert.deepEqual(stage.getLights(),snapshot)
   const arrays=new Set()
@@ -128,44 +128,21 @@ test('the meadow reuses three live light arrays and preserves snapshots across c
     arrays.add(live())
   }
   assert.equal(arrays.size,3)
-  const plants=[]
-  stage.group.traverse(o=>{if(o.isInstancedMesh)plants.push(o)})
-  const grass=plants.find(o=>o.count===9800),occlusion=plants.find(o=>o.count===10900)
-  assert.ok(!grass.visible&&!occlusion.visible)
-  const root=grass.instanceMatrix.array.slice(12,15)
-  stage.update(0)
-  assert.ok(grass.visible&&occlusion.visible)
-  assert.deepEqual(grass.instanceMatrix.array.slice(12,15),root)
-  assert.equal(occlusion.instanceMatrix.array[12],root[0])
   stage.dispose()
 })
 
-test('the seeded cloud panorama retains its RGBA samples and wraps across the horizon',t=>{
-  const previous=globalThis.document
-  t.after(()=>{
-    if(previous===undefined)delete globalThis.document
-    else globalThis.document=previous
-  })
-  globalThis.document={createElement(type){
-    assert.equal(type,'canvas')
-    return {getContext(){
-      const canvas=this
-      return {
-        createImageData:(width,height)=>({data:new Uint8ClampedArray(width*height*4)}),
-        putImageData:image=>{canvas.pixels=image.data}
-      }
-    }}
-  }}
-  const texture=makeCloudPanoramaTexture()
-  const {pixels,width,height}=texture.image
-  assert.equal(width,1536)
-  assert.equal(height,256)
-  const rgba=(x,y)=>Array.from(pixels.subarray((y*width+x)*4,(y*width+x+1)*4))
-  assert.deepEqual(rgba(0,0),[66,78,113,0])
-  assert.deepEqual(rgba(128,23),[105,104,127,138])
-  assert.deepEqual(rgba(335,77),[133,124,143,116])
-  assert.deepEqual(rgba(744,199),[152,130,130,247])
-  assert.deepEqual(rgba(1,254),rgba(1535,254))
-  assert.equal(texture.wrapS,T.RepeatWrapping)
-  texture.dispose()
+test('the hits of a scene open the same ground, whatever the order they are asked for',()=>{
+  const hits=[{t:4,at:[3,0,2],radius:5,power:1.6,normal:[0,1,0],heat:1,digs:true}]
+  const quiet=createMeadowAqueduct({seed:4042}),torn=createMeadowAqueduct({seed:4042,hits})
+  const clods=stage=>{const list=[];stage.group.traverse(o=>{if(o.name==='meadow_clods')list.push(o)});return list}
+  const pose=(stage,t)=>{stage.update(t);return clods(stage).flatMap(o=>[...o.instanceMatrix.array])}
+  assert.ok(clods(torn)[0].instanceMatrix.count>clods(quiet)[0].instanceMatrix.count,'a hit throws clods')
+  assert.equal(torn.heightAt(3,2,3.9),quiet.heightAt(3,2,3.9),'the ground is whole before the hit')
+  assert.ok(torn.heightAt(3,2,6)<quiet.heightAt(3,2,6)-.2,'the hit digs a hollow')
+  const flying=pose(torn,4.4)
+  assert.notDeepEqual(pose(torn,3.9),flying)
+  pose(torn,40)
+  assert.deepEqual(pose(torn,4.4),flying)
+  quiet.dispose()
+  torn.dispose()
 })

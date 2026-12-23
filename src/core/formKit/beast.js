@@ -1,4 +1,4 @@
-import {buildGeometry} from '../../core/geometry/index.js'
+import {buildGeometry} from '../geometry/index.js'
 import {limb,loft,merged,stone} from './solids.js'
 
 // Long animals. A form gives the middle line `vec3 bodyAt(float k)` from the

@@ -1,5 +1,5 @@
 import {AdditiveBlending} from 'three'
-import {copiesOf,surface} from '../../effects/formKit/index.js'
+import {copiesOf,surface} from '../../core/formKit/index.js'
 
 // A beam of plasma on one strip that faces the eye: a white heart, five
 // strands that wind round it, a torn sheath and pulses that run forward. It is

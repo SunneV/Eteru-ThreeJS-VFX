@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,shoots,shotOf,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,shoots,shotOf,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original spear: bone dust is wound into a long shaft, a
 // white streak hangs in the air behind it, and it splinters at the hit.

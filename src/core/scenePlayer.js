@@ -32,7 +32,7 @@ export function scenePlayer(schedule,opts,{
     told=true
     stageCtrl.setHits(impacts.flatMap(h=>{
       const at=placeOf(h)
-      return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal,kind:h.kind}]:[]
+      return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal,kind:h.kind,heat:h.heat,digs:h.digs}]:[]
     }))
   }
 
@@ -81,7 +81,10 @@ export function scenePlayer(schedule,opts,{
       }
       const winNorm=clamp((p-a0)/Math.max(1e-5,a1-a0),0,1)*spec.speed
       const localSec=(spec.doc?.loop?winNorm%1:clamp(winNorm,0,1))*comp.duration
-      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,outcome:schedule.outcome,schedule,mist})
+      // Bodies run on their own clock. `when` tells a spell where a target
+      // stands at another moment of the spell, also across slow motion.
+      const when=local=>schedule.clockToSim((a0+(a1-a0)*(Math.floor(spec.doc?.loop?winNorm:0)+local/comp.duration)/spec.speed)*schedule.duration)
+      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,when,outcome:schedule.outcome,schedule,mist})
       for(const l of comp.getLights?.()??[]){
         if(offset&&l.position){
           const pos=lightPos.fromArray(l.position).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position)

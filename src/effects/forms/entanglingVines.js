@@ -1,4 +1,4 @@
-import {bodies,clockOf,copiesOf,detailOf,dice,gainOf,limb,mark,onRing,paletteOf,serpent,SOFT,strikes,surface} from '../formKit/index.js'
+import {bodies,clockOf,copiesOf,detailOf,dice,gainOf,limb,mark,onRing,paletteOf,serpent,SOFT,strikes,surface} from '../../core/formKit/index.js'
 
 // Vines break out around the prey, crawl in, climb it turn by turn and pull
 // tight. Leaves open behind the tips. Old vines wither as new ones arrive.

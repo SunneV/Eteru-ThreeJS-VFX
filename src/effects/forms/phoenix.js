@@ -1,5 +1,5 @@
 import {Color,DataUtils,Vector2,Vector3} from 'three'
-import {BIRD,FLOWN,birdFlights,birdPath,clockOf,copiesOf,detailOf,dice,fires,gainOf,mark,paletteOf,richFire,richPlumage,richPlume,sealInk,strikes,strokes,sun,surface,vanes,FIRE} from '../formKit/index.js'
+import {BIRD,FLOWN,birdFlights,birdPath,clockOf,copiesOf,detailOf,dice,fires,gainOf,mark,paletteOf,richFire,richPlumage,richPlume,sealInk,strikes,strokes,sun,surface,vanes,FIRE} from '../../core/formKit/index.js'
 
 // The summoning, told in shots: a burning feather falls out of the sky and
 // sets a circle alight. Out of the circle a bud of wings grows, feather by

@@ -3,7 +3,7 @@ import {sat,smooth,mix,stream} from './math.js'
 import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
 import {fromSky,isAngelic,isPhoenix} from './kinds.js'
 import {mistSettings} from './mistSettings.js'
-import {BIRD} from '../effects/formKit/birdPath.js'
+import {BIRD} from '../core/formKit/birdPath.js'
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.

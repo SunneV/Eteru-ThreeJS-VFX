@@ -1,4 +1,4 @@
-import {dice,gainOf,gaze,mark,strikes,SOFT} from '../formKit/index.js'
+import {dice,gainOf,gaze,mark,strikes,SOFT} from '../../core/formKit/index.js'
 
 // A great eye of light opens in the air and searches the ground. Its look
 // falls down as a fan of light, runs from place to place and draws the shape

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {meteorPoint,meteorRadius} from './meteor.js'
 import {missilePoint} from './flight.js'
-import {BIRD} from '../effects/formKit/birdPath.js'
+import {BIRD} from '../core/formKit/birdPath.js'
 import {birdPoint,birdSeconds} from './phoenix.js'
 import {sat,smooth,mix} from './plan.js'
 

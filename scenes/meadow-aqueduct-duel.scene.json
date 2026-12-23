@@ -162,7 +162,7 @@
           },
           {
             "clip": "dual_beam_clash_hold",
-            "at": [0.544, 0.557692],
+            "at": [0.544, 0.554808],
             "from": [-4.1, 0.08, 1.1],
             "to": [-4.1, 0.08, 1.1],
             "yaw": 1.5708,
@@ -171,7 +171,7 @@
           },
           {
             "clip": "staff_cast_beam",
-            "at": [0.557692, 0.573718],
+            "at": [0.554808, 0.573718],
             "from": [-4.1, 0.08, 1.1],
             "to": [-4.1, 0.08, 1.1],
             "yaw": 1.5708,
@@ -980,7 +980,7 @@
         "seed": 6305,
         "render": {
           "kind": "blk-force-beam",
-          "params": {"from": "ivory_midair_hex.origin", "yaw": 92.29, "pitch": 55.08, "length": 26, "radius": 0.11, "matter": "volt", "splash": false}
+          "params": {"from": "ivory_midair_hex.origin", "yaw": 88.51, "pitch": 47.15, "length": 26, "radius": 0.11, "matter": "volt", "splash": false}
         }
       },
       "position": [0, 0, 0]
@@ -1440,7 +1440,7 @@
       "kind": "stone",
       "power": 2,
       "radius": 10,
-      "hold": 0.1,
+      "hold": 0.12,
       "normal": [-0.2, 0.1, 1],
       "mist": 1.4,
       "palette": ["#4a3830", "#e0a468", "#fff0cc"]
@@ -1451,7 +1451,7 @@
       "kind": "fire",
       "power": 0.95,
       "radius": 3.4,
-      "hold": 0.05,
+      "hold": 0.08,
       "stage": 0,
       "normal": [-0.5, 0.8, 0.2]
     },
@@ -1476,7 +1476,7 @@
       "kind": "fire",
       "power": 0.6,
       "radius": 1.7,
-      "hold": 0.1,
+      "hold": 0.07,
       "normal": [-1, 0.15, 0],
       "stage": 0,
       "mist": 0.7

@@ -11,11 +11,13 @@ export const impactPalettes={
   fire:['#3a0a02','#ff7a1c','#fff0c4'],frost:['#0b2a52','#5cd4ff','#f4fdff'],volt:['#1a0a52','#7a7cff','#f6f0ff'],
   light:['#3a2206','#ffbe48','#fffbe6'],wind:['#05302a','#3df0b4','#eafff6'],stone:['#1a1c24','#8b93a6','#fff1d8']
 }
-const defaults={power:1,radius:5,kind:'light',normal:[0,1,0],mark:0,hold:0,mist:1,kick:1,span:2.6}
+// What a matter leaves in the ground: how hot it stays and whether it digs.
+const traits={fire:{heat:1},volt:{heat:.55},wind:{digs:false}}
+const defaults={heat:0,digs:true,power:1,radius:5,kind:'light',normal:[0,1,0],mark:0,hold:0,mist:1,kick:1,span:2.6}
 
 export function impactPlan(doc,duration){
   return (doc.impacts??[]).filter(h=>!h.mute).map((h,i)=>{
-    const hit={...defaults,...h,as:h.as??'impact_'+i,t:h.at*duration}
+    const hit={...defaults,...traits[h.kind],...h,as:h.as??'impact_'+i,t:h.at*duration}
     hit.palette=h.palette??impactPalettes[hit.kind]
     return hit
   }).sort((a,b)=>a.t-b.t)
@@ -31,6 +33,9 @@ export function hitPlace(schedule,resolveAnchorPoint){
   }
 }
 
+// How much of the hold is lost by a share of it. Bodies brake within a tenth
+// and set off over the last third, so a fast flight does not start with a jerk.
+const brake=x=>1.25*(x<.1?x*x*5:x<.7?x-.05:x-.05-(x-.7)**2/.6)
 // Bodies stop for `hold` seconds of the hit and win the lost time back over
 // the next three holds. The clock never runs backwards and nothing after the
 // hold moves away from its key.
@@ -42,8 +47,7 @@ export function holdClock(hits){
     for(const {t:at,hold} of holds){
       const s=t-at
       if(s<=0||s>=4*hold)continue
-      const in1=Math.min(1,s/hold)
-      lag=Math.max(lag,s<hold?hold*.9*(in1-.12*in1*(1-in1)):hold*.9*(1-ease((s-hold)/(3*hold))))
+      lag=Math.max(lag,hold*.72*(s<hold?brake(s/hold):1-ease((s-hold)/(3*hold))))
     }
     return t-lag
   }

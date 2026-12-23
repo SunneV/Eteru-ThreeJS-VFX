@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,shoots,shotOf,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,shoots,shotOf,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original bolt: light is drawn into one point, runs ten
 // metres on a clean ribbon of gold and opens at the hit like a sun.

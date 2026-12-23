@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,strikes,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original wave: water is drawn in from all sides, the crest
 // tears off as spray, and when it comes down the whole ground answers with

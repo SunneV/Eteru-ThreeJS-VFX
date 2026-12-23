@@ -1,5 +1,5 @@
 import {Vector4} from 'three'
-import {blaze,clockOf,detailOf,dice,gainOf,mark,paletteOf,streamed,strikes,FIRE} from '../formKit/index.js'
+import {blaze,clockOf,detailOf,dice,gainOf,mark,paletteOf,streamed,strikes,FIRE} from '../../core/formKit/index.js'
 
 // Fire that stands in a line of ground that burns. A flare runs along it from
 // hearth to hearth: each one shoots up as a tall tongue, flashes and throws

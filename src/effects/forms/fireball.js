@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,blow,shotOf,trails,FIRE} from '../formKit/index.js'
+import {accentOf,accentPlan,blow,shotOf,trails,FIRE} from '../../core/formKit/index.js'
 
 // An accent of the original fireball: flames are drawn together, the ball
 // flies more than ten metres on a burning tail and ends in a real explosion.

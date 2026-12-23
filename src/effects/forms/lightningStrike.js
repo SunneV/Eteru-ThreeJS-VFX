@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,onRing,VOLT} from '../formKit/index.js'
+import {accentOf,accentPlan,onRing,VOLT} from '../../core/formKit/index.js'
 
 // An accent of the original strike: the ground is charged first, streamers
 // climb towards the sky, the bolt answers, the current runs out over the

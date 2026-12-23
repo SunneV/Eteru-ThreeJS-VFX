@@ -1,5 +1,5 @@
 import {Color,NormalBlending,Vector4} from 'three'
-import {stone,besideTear,bodies,bone,boneSkin,clockOf,copiesOf,detailOf,dice,FIRE,gainOf,hand,jaw,joined,limb,mark,merged,motes,paletteOf,skull,skullHollows,stoneSkin,strikes,surface,tearField,tearOf,TEARS,tearUniforms} from '../formKit/index.js'
+import {stone,besideTear,bodies,bone,boneSkin,clockOf,copiesOf,detailOf,dice,FIRE,gainOf,hand,jaw,joined,limb,mark,merged,motes,paletteOf,skull,skullHollows,stoneSkin,strikes,surface,tearField,tearOf,TEARS,tearUniforms} from '../../core/formKit/index.js'
 
 // A grave splits. Its bones are thrown up one by one, hesitate in the green
 // mist and snap into their joints. The dead one looks up, then the spell lets

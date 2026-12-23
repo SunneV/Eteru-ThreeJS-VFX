@@ -1,6 +1,6 @@
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta} from '../shared.js'
-import {FIRE,FROST,SOFT,VOLT} from '../../effects/formKit/index.js'
+import {FIRE,FROST,SOFT,VOLT} from '../../core/formKit/index.js'
 import {floorFrame,formAccent} from '../formAccent.js'
 
 const spots='uniform float high;vec3 spot(float k,float t){return k<.5?vec3(0.,high,0.):k<1.5?vec3(0.,.04,0.):vec3(0.,high*.5,0.);}\n'

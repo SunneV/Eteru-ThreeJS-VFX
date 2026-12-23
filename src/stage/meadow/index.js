@@ -33,7 +33,7 @@ export function createMeadowAqueduct(params={},opts={}){
 
   const land=createLand({ashAt,trench:{line:params.furrow??[2.2,2.05,-9.6,1.8],at:furrowAt,span:.34}})
   // Its own two great fires, whatever else the scene lets fall here.
-  const own=[{t:scorchAt,at:[4.5,0,-13.5],radius:10,power:1.9,kind:'fire',burn:30,speed:15,deep:.75},{t:fullBlastAt,at:[-1,0,-5],radius:15,power:2.7,kind:'fire',burn:74,speed:44,deep:.95}]
+  const own=[{t:scorchAt,at:[4.5,0,-13.5],radius:10,power:1.9,heat:1,burn:30,speed:15,deep:.75},{t:fullBlastAt,at:[-1,0,-5],radius:15,power:2.7,heat:1,burn:74,speed:44,deep:.95}]
   land.setHits(own,params.rushes)
   const {mood}=createSky(group,{radius,seed,eco,now:land.uniforms.now})
   createRays(group,{seed,eco,mood,now:land.uniforms.now})
@@ -52,7 +52,7 @@ export function createMeadowAqueduct(params={},opts={}){
     const all=[...own,...list]
     land.setHits(all,params.rushes)
     for(const lot of clods)lot.mesh?.removeFromParent(),lot.mesh?.geometry.dispose()
-    const near=all.filter(h=>h.at[1]<3.5&&h.power>.5&&h.kind!=='wind'),away=item=>!(item.size[2]>.16&&masonry.inTheWay(item.flight.last))&&Math.hypot(item.flight.last[0]-flowerPos[0],item.flight.last[2]-flowerPos[2])>2.2
+    const near=all.filter(h=>h.at[1]<3.5&&h.power>.5&&h.digs!==false),away=item=>!(item.size[2]>.16&&masonry.inTheWay(item.flight.last))&&Math.hypot(item.flight.last[0]-flowerPos[0],item.flight.last[2]-flowerPos[2])>2.2
     const make=(seedOf,count,tone,mat,name)=>pieces(group,rockGeometry(seedOf,7),mat,rubbleOf(near,seed+seedOf,{count,tone,ground:(x,z)=>land.heightAt(x,z)}).filter(away),{name})
     clods=[make(5,eco?18:46,.62,sod,'meadow_clods'),make(8,eco?10:24,1,flint,'meadow_stones')]
   }

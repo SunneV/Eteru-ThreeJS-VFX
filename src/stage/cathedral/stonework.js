@@ -1,5 +1,5 @@
 import {cutStone} from '../stone.js'
-import {sealPaint} from '../../effects/formKit/circle.js'
+import {sealPaint} from '../../core/formKit/circle.js'
 
 // Light of the candles at the columns, worked out from the place alone: they
 // stand in rows, so one formula serves all of them.

@@ -3,7 +3,8 @@
 // recursion when both actors aim at each other and makes scrubbing reproducible.
 const attacks=new Map([
   ['blk-beam-tube','beam'],['blk-inferno-plume','beam'],['blk-arc-lightning','arc'],
-  ['blk-beam-clash','opposed'],['blk-zoltraak-barrage','salvo'],['blk-homing-ribbons','salvo']
+  ['blk-beam-clash','opposed'],['blk-zoltraak-barrage','salvo'],['blk-homing-ribbons','salvo'],
+  ['blk-force-beam','beam'],['blk-force-clash','opposed'],['blk-comet-volley','salvo'],['blk-wind-crescent','salvo']
 ])
 const focus=ref=>typeof ref==='string'&&ref.endsWith('.staff_orb')
 const radians=Math.PI/180

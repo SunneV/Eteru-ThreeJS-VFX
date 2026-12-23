@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,onRing,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,onRing,strikes,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original portal: arms of violet light whip out of the
 // black, sway, coil, and at every beat they all snap shut over the middle.

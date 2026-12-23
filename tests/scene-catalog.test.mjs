@@ -20,8 +20,8 @@ test('dedicated Scene Catalog registers both showcase choreographies and query A
   assert.equal(SCENES[1].id,'meadow-aqueduct-duel')
   assert.ok(SCENE_BY_ID['archmage-gothic-duel'])
   assert.ok(SCENE_BY_ID['meadow-aqueduct-duel'])
-  assert.equal(SCENES[0].chapters.length,13)
-  assert.equal(SCENES[0].duration,44.0)
+  assert.equal(SCENES[0].chapters.length,14)
+  assert.equal(SCENES[0].duration,52)
   assert.equal(SCENES[1].chapters.length,12)
   assert.equal(SCENES[1].duration,62.4)
 
@@ -50,7 +50,7 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
     assert.equal(v.ok,true,'validation errors: '+JSON.stringify(v.errors))
     const resolved=await api.resolve(doc)
     const sched=compileScene(resolved,{actorSolver})
-    assert.equal(sched.shots.length,32)
+    assert.equal(sched.shots.length,SCENE_BY_ID['archmage-gothic-duel'].shotCount)
 
     const inst=instantiateScene(sched,{createActor,createStage,settings:{style:'cinematic'},lod:0,palette:doc.palette})
     const c0=inst.getCamera(12.2)
@@ -63,9 +63,13 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
     inst.update(41.5,[0,0])
     const lights=inst.getLights()
     assert.ok(lights.length>=2,'climax beam clash emits multi-color lighting')
-    inst.update(43.2,[0,0])
-    assert.ok(inst.getPostFx().whiteout>0.5,'climax peaks in whiteout')
-    inst.update(43.95,[0,0])
+    let peak=0
+    for(let t=43.9;t<44.8;t+=.05){
+      inst.update(t,[0,0])
+      peak=Math.max(peak,inst.getPostFx().whiteout)
+    }
+    assert.ok(peak>.2&&peak<.6,'the nova is bright and still shows its shape: '+peak)
+    inst.update(51.8,[0,0])
     assert.ok(inst.getPostFx().fadeBlack>0.5,'ends with theatrical fade to black')
     inst.dispose()
   }
@@ -78,7 +82,8 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
     const sched=compileScene(resolved,{actorSolver})
     const catalog=SCENE_BY_ID['meadow-aqueduct-duel']
     assert.equal(sched.shots.length,catalog.shotCount)
-    assert.equal(sched.actors.length,catalog.actorCount)
+    // The bursts and scars of the hits come on top of what the author placed.
+    assert.equal(sched.actors.filter(a=>!a.impact).length,catalog.actorCount)
     assert.equal(sched.duration,catalog.duration)
 
     const inst=instantiateScene(sched,{createActor,createStage,settings:{style:'cinematic'},lod:0,palette:doc.palette})
@@ -87,8 +92,12 @@ test('both showcase scenes validate, resolve, compile, and run deterministically
       assert.ok(cam.eye.every(Number.isFinite)&&cam.aim.every(Number.isFinite),'cam finite @ '+t)
       inst.update(t,[0,0])
     }
-    inst.update(37.65,[0,0])
-    assert.ok(inst.getPostFx().whiteout>=0.5,'nuclear dome impact frame peaks in whiteout')
+    let peak=0
+    for(let t=36.5;t<38;t+=.05){
+      inst.update(t,[0,0])
+      peak=Math.max(peak,inst.getPostFx().whiteout)
+    }
+    assert.ok(peak>.3&&peak<.6,'the great blast is bright and still shows its shape: '+peak)
     inst.update(62.1,[0,0])
     assert.ok(inst.getPostFx().fadeBlack>0.5,'ends with theatrical fade to black')
     inst.dispose()
@@ -136,7 +145,7 @@ test('meadow navigation and contact planes stay synchronized with actor animatio
   }
   close(sched.shots.at(-1).at[1],1)
 
-  for(const [name,seconds] of [['dusk_muzzle_compression',4.26],['crimson_staff_charge',7.23],['ambush_lethal_charge',32.5]]){
+  for(const [name,seconds] of [['dusk_ignition_flare',3.9],['crimson_staff_charge',7.23],['ambush_lethal_charge',32.5]]){
     inst.update(seconds,[0,0])
     const target=inst.anchors.get(actor(name).anchor)
     const local=actor(name).doc.anchors.origin
@@ -154,22 +163,26 @@ test('meadow navigation and contact planes stay synchronized with actor animatio
   assert.equal(shield.shape,'wall')
   for(const key of ['yaw','pitch','count','spread'])assert.equal(attack[key],shield[key])
   for(const key of ['impactAt','lastImpactAt'])close(time(salvo,attack[key]),time(wall,shield[key]))
-  const bolts=object(salvo.as).getObjectByName('barrage-bolts').geometry.attributes.aHead
-  assert.equal(bolts.count,attack.count)
-  inst.update(time(salvo,0),[0,0])
-  const start=inst.anchors.get(attack.from)
-  for(let k=0;k<3;k++)close(bolts.array[k],start[k])
-  for(let i=0;i<bolts.count;i++){
-    const phase=attack.impactAt+(attack.lastImpactAt-attack.impactAt)*i/(bolts.count-1)
-    inst.update(time(salvo,phase),[0,0])
-    close(bolts.getX(i),wall.position[0])
-    assert.ok(Math.hypot(bolts.getY(i)-wall.position[1],bolts.getZ(i)-wall.position[2])<=shield.spread+0.001)
+  // Every shot leaves the orb where it is at its own moment and ends on the glass.
+  const {muzzle,goal,shots}=object(salvo.as).getObjectByName('Heads').material.uniforms
+  inst.update(time(salvo,.3),[0,0])
+  for(let i=0;i<attack.count;i++){
+    const phase=attack.impactAt+(attack.lastImpactAt-attack.impactAt)*i/(attack.count-1)
+    close(shots.value[i].x,phase)
+    const orb=inst.anchors.sample(attack.from,sched.displayToSim(time(salvo,.3))+(phase-.3)*(salvo.at[1]-salvo.at[0])*sched.duration-shots.value[i].y)
+    muzzle.value[i].toArray().forEach((v,k)=>close(v,orb[k]))
+    close(goal.value[i].x,wall.position[0])
+    assert.ok(Math.hypot(goal.value[i].y-wall.position[1],goal.value[i].z-wall.position[2])<=shield.spread+0.001)
   }
-  const tilted=props('ivory_midair_hex'),beam=props('aerial_dusk_zoltraak')
+  // The mirror throws the beam back by the law of reflection.
+  const tilted=props('ivory_midair_hex'),beam=props('aerial_dusk_zoltraak'),back=props('mirror_return')
   assert.equal(tilted.shape,'wall')
-  assert.ok(beam.reflectLength>0&&tilted.pitch>0)
-  assert.equal(beam.normalPitch,tilted.pitch)
-  assert.equal(beam.normalYaw,tilted.yaw)
+  assert.equal(back.from,beam.to)
+  const way=({yaw,pitch})=>{const y=yaw*Math.PI/180,p=pitch*Math.PI/180;return [Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p)]}
+  const moment=sched.displayToSim(13.1),from=inst.anchors.sample(beam.from,moment),at=actor('ivory_midair_hex').position
+  const span=Math.hypot(...at.map((v,k)=>v-from[k])),coming=at.map((v,k)=>(v-from[k])/span),normal=way(tilted)
+  const along=2*coming.reduce((s,v,k)=>s+v*normal[k],0),leaving=way(back)
+  assert.ok(coming.reduce((s,v,k)=>s+(v-along*normal[k])*leaving[k],0)>.995,'the reflection leaves the mirror line')
   const amber=actor('dusk_break_hex_shatter')
   assert.equal(props(amber.as).shape,'single')
   close(sched.outcome.breakAt,time(amber,props(amber.as).impactAt))

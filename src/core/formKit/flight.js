@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {flightNumbers} from '../classic/camera.js'
+import {flightNumbers} from '../flightNumbers.js'
 
 // Projectile presets share one path, because the camera, the light and the
 // sound follow it. `clock` runs 0..1 over the take, the hit falls on `hit`.

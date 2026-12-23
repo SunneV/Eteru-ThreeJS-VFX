@@ -1,7 +1,7 @@
 import {AdditiveBlending,Color,Group,Vector2,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {DEG,blockMeta,smoothstep} from '../shared.js'
-import {SOFT,copiesOf,sealInk,surface} from '../../effects/formKit/index.js'
+import {SOFT,copiesOf,sealInk,surface} from '../../core/formKit/index.js'
 import {floorFrame,formAccent} from '../formAccent.js'
 import {release} from './places.js'
 

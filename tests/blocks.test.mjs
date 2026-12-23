@@ -40,7 +40,7 @@ const snapshotGroup=group=>{
 }
 
 test('src/blocks/index.js registers all light descriptors without loading runtime builders',()=>{
-  assert.equal(BLOCK_IDS.length,46)
+  assert.equal(BLOCK_IDS.length,59)
   assert.equal(BLOCK_CATALOG.length,BLOCK_IDS.length)
   assert.equal(new Set(BLOCK_IDS).size,BLOCK_IDS.length)
 

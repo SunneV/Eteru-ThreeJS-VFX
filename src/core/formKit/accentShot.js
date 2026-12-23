@@ -1,4 +1,4 @@
-import {flightNumbers} from '../classic/camera.js'
+import {flightNumbers} from '../flightNumbers.js'
 import {flightPath} from './flight.js'
 
 // The flight of the original for the parts of an accent.

@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,strikes,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original bubble: water climbs out of a pool into it, coils
 // around whoever is inside, and with every pulse the ball closes tighter and

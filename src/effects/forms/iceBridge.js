@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,FROST} from '../formKit/index.js'
+import {accentOf,accentPlan,FROST} from '../../core/formKit/index.js'
 
 // An accent of the original steps: every stretch freezes with a flash, frost
 // shoots out to both sides and threads of cold draw the next one.

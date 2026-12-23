@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {lcg} from '../../core/rng.js'
-import {noise3} from '../../effects/formKit/glsl.js'
+import {noise3} from '../../core/formKit/glsl.js'
 import {smooth} from '../stageProgress.js'
 
 export const SUN_AT=[-.10,.115,-1]

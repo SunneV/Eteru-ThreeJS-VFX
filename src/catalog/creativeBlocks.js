@@ -11,27 +11,27 @@ export const CREATIVE_BLOCK_GROUPS = [
   {
     key: 'cores',
     label: 'Cores & Orbs',
-    blocks: ['blk-charge-orb', 'blk-vortex-singularity', 'blk-solar-lensing', 'blk-astral-bloom', 'blk-orbital-helix', 'blk-aura-halo']
+    blocks: ['blk-charge-orb', 'blk-vortex-singularity', 'blk-solar-lensing', 'blk-astral-bloom', 'blk-orbital-helix', 'blk-aura-halo', 'blk-sun-orb', 'blk-event-horizon']
   },
   {
     key: 'strikes',
     label: 'Slashes, Beams & Volleys',
-    blocks: ['blk-angelic-strike', 'blk-ribbon-slash', 'blk-crescent-wave', 'blk-beam-tube', 'blk-beam-clash', 'blk-arc-lightning', 'blk-zoltraak-barrage', 'blk-homing-ribbons', 'blk-motion-trail']
+    blocks: ['blk-angelic-strike', 'blk-ribbon-slash', 'blk-crescent-wave', 'blk-beam-tube', 'blk-beam-clash', 'blk-arc-lightning', 'blk-zoltraak-barrage', 'blk-homing-ribbons', 'blk-motion-trail', 'blk-force-beam', 'blk-force-clash', 'blk-comet-volley', 'blk-wind-crescent', 'blk-flight-wake']
   },
   {
     key: 'seals',
     label: 'Seals, Shields & Portals',
-    blocks: ['blk-runic-ring', 'blk-rune-shell', 'blk-hex-barrier', 'blk-water-barrier', 'blk-portal-gate']
+    blocks: ['blk-runic-ring', 'blk-rune-shell', 'blk-hex-barrier', 'blk-water-barrier', 'blk-portal-gate', 'blk-spell-circle', 'blk-ward-glass']
   },
   {
     key: 'impacts',
     label: 'Impacts, Ground & Debris',
-    blocks: ['blk-impact-flash', 'blk-shockwave-ring', 'blk-ground-wave', 'blk-ground-crack', 'blk-crater-burst', 'blk-fracture-debris', 'blk-crystal-vein', 'blk-cloud-parting-blast']
+    blocks: ['blk-impact-flash', 'blk-shockwave-ring', 'blk-ground-wave', 'blk-ground-crack', 'blk-crater-burst', 'blk-fracture-debris', 'blk-crystal-vein', 'blk-cloud-parting-blast', 'blk-nova-burst', 'blk-impact-burst', 'blk-impact-mark']
   },
   {
     key: 'elements',
     label: 'Fire, Water, Ice & Smoke',
-    blocks: ['blk-inferno-plume', 'blk-fire-stream', 'blk-ember-stream', 'blk-spark-burst', 'blk-volume-plume', 'blk-water-serpent', 'blk-water-splash', 'blk-ice-ribbons', 'blk-twin-vortex']
+    blocks: ['blk-inferno-plume', 'blk-fire-stream', 'blk-ember-stream', 'blk-spark-burst', 'blk-volume-plume', 'blk-water-serpent', 'blk-water-splash', 'blk-ice-ribbons', 'blk-twin-vortex', 'blk-twin-gale']
   },
   {
     key: 'cues',
@@ -46,7 +46,7 @@ export const CREATIVE_BLOCK_GROUPS = [
 ]
 
 export const GROUND_BLOCKS = new Set([
-  'blk-ground-wave', 'blk-ground-crack', 'blk-crater-burst', 'blk-volume-plume', 'blk-water-splash', 'blk-crystal-vein', 'blk-mycelium-bloom'
+  'blk-ground-wave', 'blk-ground-crack', 'blk-crater-burst', 'blk-volume-plume', 'blk-water-splash', 'blk-crystal-vein', 'blk-mycelium-bloom', 'blk-impact-mark'
 ])
 const ELEVATED_BLOCKS = new Set([
   'blk-charge-orb', 'blk-vortex-singularity', 'blk-solar-lensing', 'blk-impact-flash',

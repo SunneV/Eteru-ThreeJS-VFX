@@ -1,5 +1,5 @@
 import {contacts} from '../../engine/events/index.js'
-import {bodies,boulder,clockOf,copiesOf,detailOf,dice,emberSkin,falls,FIRE,flightBloom,flightFlames,flightHead,flightOf,flightSmoke,gainOf,mark,paletteOf,strikes,surface} from '../formKit/index.js'
+import {bodies,boulder,clockOf,copiesOf,detailOf,dice,emberSkin,falls,FIRE,flightBloom,flightFlames,flightHead,flightOf,flightSmoke,gainOf,mark,paletteOf,strikes,surface} from '../../core/formKit/index.js'
 
 // A mountain of burning rock tears down through the sky. The ground gives way
 // in a ragged wall of broken crust around a lake of melt that slowly closes.

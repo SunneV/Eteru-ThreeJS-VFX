@@ -130,8 +130,8 @@ test('mist culls only disjoint panels and clears masks on rewind, in either regi
     [-1,1,-1,1],[-3,0,3,0],[10,1,10,1],[0,1,0,1],[19,1,19,1]
   ])
   mist.begin(0,new Map())
-  for(let i=0;i<20;i++)trace.wave(holder(0,1,0),1,1)
-  assert.equal(grid.activeWakes.value,16)
+  for(let i=0;i<30;i++)trace.wave(holder(0,1,0),1,1)
+  assert.equal(grid.activeWakes.value,24)
   assert.ok(grid.panelMask.value.every(n=>n===0))
   trace.shield(holder(0,9,0),2,true,1)
   assert.ok(grid.panelMask.value.every(n=>n===0))

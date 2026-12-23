@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {noise3} from '../effects/formKit/glsl.js'
+import {noise3} from '../core/formKit/glsl.js'
 
 // Cut stone: courses of blocks with mortar, a tone for every block, worn
 // edges, damp near the floor. style.blocks: width and height of a block,

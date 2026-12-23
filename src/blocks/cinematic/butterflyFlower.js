@@ -3,7 +3,7 @@ import {
   blockMeta,clamp,createTracker,lerp,makeBlockMaterial,paletteUniforms,
   smoothstep,timeState
 } from '../shared.js'
-import {SOFT} from '../../effects/formKit/index.js'
+import {SOFT} from '../../core/formKit/index.js'
 import {formAccent} from '../formAccent.js'
 import {release} from '../spells/places.js'
 
@@ -304,7 +304,7 @@ defineBlock({
         wingPivotL.rotation.z=wingAngle
         wingPivotR.rotation.z=-wingAngle
       },
-      dispose:release(ctx,dust,tracker)
+      dispose:release(ctx,dust)
     }
   }
 })

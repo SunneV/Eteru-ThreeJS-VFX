@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,shoots,shotOf,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,shoots,shotOf,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original bolt: shadow is sucked into one point, its flight
 // tears a rag of black smoke with a violet edge, and the hit first swallows

@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,strikes,FROST} from '../formKit/index.js'
+import {accentOf,accentPlan,strikes,FROST} from '../../core/formKit/index.js'
 
 // An accent of the original nova: everything cold streams in and tightens,
 // for a blink it is still, then the wave breaks out, the ground turns white

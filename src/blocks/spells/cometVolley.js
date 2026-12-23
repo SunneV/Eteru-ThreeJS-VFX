@@ -2,7 +2,7 @@ import {AdditiveBlending,Color,Vector3,Vector4} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {contactPattern,planeRotation} from '../contactPlane.js'
 import {blockMeta,resolvePoint,toLocalVec} from '../shared.js'
-import {FIRE,FROST,SOFT,VOLT,copiesOf,surface} from '../../effects/formKit/index.js'
+import {FIRE,FROST,SOFT,VOLT,copiesOf,surface} from '../../core/formKit/index.js'
 import {formAccent} from '../formAccent.js'
 import {release} from './places.js'
 
@@ -97,9 +97,10 @@ defineBlock({
     const color=new Color(ctx.palette[1]).lerp(new Color(ctx.palette[2]),.3).getHex(),v=new Vector3(),w=new Vector3(),world=Array.from({length:SHOTS},()=>[new Vector3(),new Vector3()])
     return {
       update(t,extra={}){
-        const scene=extra.tScene??t,p=t/span
+        const scene=extra.tScene??t,p=t/span,when=extra.when??(local=>scene-t+local)
         plan.forEach(({x,y,at},i)=>{
-          const flown=shots.value[i].y,from=resolvePoint(ctx,params.from,scene-t+at*span-flown,null)??[-4.4,1.4,0],to=resolvePoint(ctx,params.to,scene-t+at*span,null)??[4.4,1.4,0]
+          // The hit rides on with a target that moves.
+          const from=resolvePoint(ctx,params.from,when(at*span-shots.value[i].y),null)??[-4.4,1.4,0],to=resolvePoint(ctx,params.to,when(Math.max(t,at*span)),null)??[4.4,1.4,0]
           w.set(x,y,0).applyQuaternion(turned)
           world[i][0].fromArray(from)
           world[i][1].fromArray(to).add(w)

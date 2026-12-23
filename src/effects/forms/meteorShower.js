@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bodies,boulder,burning,clockOf,copiesOf,detailOf,dice,emberSkin,falls,FIRE,gainOf,mark,motes,paletteOf,strikes as strikesOf,surface,volume} from '../formKit/index.js'
+import {bodies,boulder,burning,clockOf,copiesOf,detailOf,dice,emberSkin,falls,FIRE,gainOf,mark,motes,paletteOf,strikes as strikesOf,surface,volume} from '../../core/formKit/index.js'
 
 // The clouds burn from inside and let boulders through, each at its own
 // moment and on its own way. They drag black smoke and strike small craters

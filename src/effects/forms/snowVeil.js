@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,FROST} from '../formKit/index.js'
+import {accentOf,accentPlan,FROST} from '../../core/formKit/index.js'
 
 // An accent of the original cloud: powder snow boils up in waves, long veils
 // are drawn through it and everything behind it disappears.

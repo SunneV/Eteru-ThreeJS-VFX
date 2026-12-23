@@ -206,6 +206,8 @@ export function compileScene(doc,{actorSolver}={}){
     phases,
     impacts,held,
     displayToSim:held?t=>timeWarp.displayToSim(held(t)):timeWarp.displayToSim,
+    // The same for the clock of the effects, which already carries the hold.
+    clockToSim:timeWarp.displayToSim,
     rateAt:timeWarp.rateAt
   }
 }

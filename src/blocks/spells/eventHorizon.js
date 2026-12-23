@@ -1,7 +1,7 @@
 import {Color,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {DEG,blockMeta,smoothstep} from '../shared.js'
-import {SOFT,surface} from '../../effects/formKit/index.js'
+import {SOFT,surface} from '../../core/formKit/index.js'
 import {formAccent} from '../formAccent.js'
 import {release} from './places.js'
 

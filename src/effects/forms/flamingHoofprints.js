@@ -1,5 +1,5 @@
 import {NormalBlending} from 'three'
-import {bodies,burning,clockOf,copiesOf,detailOf,dice,emberSkin,FIRE,gainOf,joined,limb,mark,metalSkin,motes,paletteOf,reshaped,surface,tongues,turned} from '../formKit/index.js'
+import {bodies,burning,clockOf,copiesOf,detailOf,dice,emberSkin,FIRE,gainOf,joined,limb,mark,metalSkin,motes,paletteOf,reshaped,surface,tongues,turned} from '../../core/formKit/index.js'
 
 // Only the hooves of the horse can be seen: iron shoes, charred horn and a
 // mane of fire above them. They gallop round, and every shoe that comes down

@@ -1,4 +1,4 @@
-import {accentOf,accentPlan,strikes,SOFT} from '../formKit/index.js'
+import {accentOf,accentPlan,strikes,SOFT} from '../../core/formKit/index.js'
 
 // An accent of the original growth: a heart begins to beat in the wood, roots
 // of light run out from it, two eyes open and the bark flies off in a storm

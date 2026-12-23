@@ -1,4 +1,4 @@
-import {bodies,breaker,clockOf,copiesOf,crystal,detailOf,dice,FROST,gainOf,iceSkin,mark,motes,onRing,paletteOf,strikes,waterTone} from '../formKit/index.js'
+import {bodies,breaker,clockOf,copiesOf,crystal,detailOf,dice,FROST,gainOf,iceSkin,mark,motes,onRing,paletteOf,strikes,waterTone} from '../../core/formKit/index.js'
 import {buildGeometry} from '../../core/geometry/index.js'
 import {contacts} from '../../engine/events/index.js'
 import {NormalBlending} from 'three'
