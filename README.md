@@ -56,9 +56,13 @@
 
 ## What's new
 
+**v2026.12.20 · Phoenix in Roblox**
+
+Take the phoenix to [Roblox](docs/STUDIO.md#roblox) with burning feathers, streaming flames and a boiling sun, in real 3D. The export paints 12 images from your seed and colours, and you upload them once. Every other effect exports as a flipbook, now brighter, sharper and in its true size.
+
 **v2026.12.19 · Phoenix**
 
-Summon the new [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419&src=github). It is born from a burning feather, climbs, bursts its own sun and dives. Roll the seed for another bird, call it into a fight as a [special attack](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=phoenix&src=github), or take it to [Roblox](docs/STUDIO.md#roblox) as a native 3D effect.
+Summon the new [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419&src=github). It is born from a burning feather, climbs, bursts its own sun and dives. Roll the seed for another bird, or call it into a fight as a [special attack](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=phoenix&src=github).
 
 **v2026.12.18 · Redrawn spells**
 

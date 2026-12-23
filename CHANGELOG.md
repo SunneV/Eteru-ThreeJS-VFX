@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.20] - 2026-12-23 · Phoenix in Roblox
+
 - Take a phoenix to Roblox that looks like the one in the editor. Its feathers burn, flames stream, the sun boils inside a corona and the strike throws up a ball of fire. The export paints 12 images from your seed and colours. Upload them to Roblox once and paste their ids into the script **Pictures**. Without them the phoenix flies in plain colours as before.
 - It draws about half as many beams, so it runs lighter, and prepares them before the wings open.
 - Every other effect comes out in Roblox much closer to the editor. Glow and faint light no longer vanish, small sparks, snow and rain stay bright, the size matches the README, the effect stands on the ground under its part, and loops repeat without a blink. The export frames the take from the first spark to the last impact and draws only that square, at four times the size, so the picture is sharper.

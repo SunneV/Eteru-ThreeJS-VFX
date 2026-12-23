@@ -3,7 +3,7 @@ import {formatNumber,label,lang,t} from './runtime.js'
 import {description} from './catalogText.js'
 export {lang,locale,setLanguage} from './runtime.js'
 
-export const version='2026.12.19'
+export const version='2026.12.20'
 export function names(entry){
   if(lang==='en')return [entry.short,entry.name]
   const published=byId.get(entry.id)
