@@ -44,7 +44,7 @@ export function burning({size,...look}){
 // A flipbook of one billow of an explosion: it swells, folds, cools from gold
 // to smoke and falls apart. A cloud of them is a ball of fire.
 export function billow({size,pattern,deep,body,glow}){
-  const soot=times(deep,.16),ember=times(blend(deep,body,.25),.8),hot=times(blend(body,glow,.7),1.35)
+  const soot=times(deep,.16),ember=times(blend(deep,body,.25),.8),hot=times(blend(body,glow,.42),1.12)
   return painted(size,size,(a,b)=>{
     const c=Math.floor(a*FRAMES),r=Math.floor(b*FRAMES),x=((a*FRAMES-c)*2-1)*1.04,y=((b*FRAMES-r)*2-1)*1.04,far=Math.hypot(x,y)
     if(far>=1)return null
@@ -52,7 +52,7 @@ export function billow({size,pattern,deep,body,glow}){
     const wx=lattice(X*1.3,Y*1.3,z)-.5,wy=lattice(X*1.3+7,Y*1.3+3,z)-.5,n=strata(X+wx*1.5,Y+wy*1.5,z),fold=1-Math.abs(2*strata(X*1.7+wy*2.2,Y*1.7-wx*2.2,z+9,3)-1)
     const body0=1-far*1.12,mass=1.5*body0+2.1*(n-.5)+.3*(fold-.7)-.02-1.05*t**1.7
     if(mass<=0)return null
-    const heat=.86-.80*t+1.6*(n-.5)+.9*(fold-.74)+.18*body0
+    const heat=.72-.70*t+1.6*(n-.5)+.9*(fold-.74)+.18*body0
     let col=blend(soot,ember,smooth(.02,.40,heat))
     col=blend(col,times(body,1.05),smooth(.34,.70,heat))
     col=blend(col,hot,smooth(.66,1.12,heat))

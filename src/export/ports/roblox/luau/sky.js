@@ -198,7 +198,7 @@ function Sky:render(T, eye, bird)
 			from -= way * (flare * s.long)
 			wide0, wide1 = flare * 0.16, flare * 0.16
 		end
-		Kit.curve(s.strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, wide0, wide1, smooth(0.1, 0.6, white) * burns, 1.6)
+		Kit.curve(s.strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, wide0, wide1, smooth(0.1, 0.6, white) * burns, if self.disc then 5 else 1.6)
 	end
 end
 

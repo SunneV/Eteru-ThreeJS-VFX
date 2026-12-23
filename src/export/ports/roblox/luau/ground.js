@@ -185,7 +185,7 @@ function Ground:shine(T, prey, eye)
 			local long = (if last then 15 else 13) * s.long * (0.5 + 0.5 * (1 - (1 - u) ^ 3)) * studs
 			-- Each one is a soft light drawn long, through the middle to both sides.
 			local wide = s.wide * 3.4 * studs
-			Kit.curve(s.strand, middle - way * long, middle - way * (long * 0.33), middle + way * (long * 0.33), middle + way * long, wide, wide, math.min(1, u * 8) * (1 - u) ^ 1.3, 1.1)
+			Kit.curve(s.strand, middle - way * long, middle - way * (long * 0.33), middle + way * (long * 0.33), middle + way * long, wide, wide, math.min(1, u * 8) * (1 - u) ^ 1.3, 3.5)
 		end
 	end
 end

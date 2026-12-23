@@ -7,7 +7,8 @@ import * as atlas from '../src/export/atlas.js'
 import {base64,attributes,rbxmx,script} from '../src/export/ports/roblox/rbxmx.js'
 import {isNative} from '../src/export/ports/roblox/rules.js'
 import {framed,squareOf,wideFrame} from '../src/export/ports/roblox/framing.js'
-import {pictures} from '../src/export/ports/roblox/pictures/index.js'
+import {pictures,turned} from '../src/export/ports/roblox/pictures/index.js'
+import {decodePng} from '../src/export/png.js'
 import {delivery} from '../src/ui/delivery.js'
 import {btn} from '../src/ui/editorButtons.js'
 import {icon} from '../src/ui/icons.js'
@@ -74,6 +75,19 @@ test('the package brings the pictures that its scripts ask for',async()=>{
     assert.match(scripts,new RegExp('"'+name+'"'),name+' is drawn')
   }
   assert.match(text(named('README.md')),/Asset Manager/)
+  // Studio leaves a bloom of strength 0 in old places: it is no reason to add none.
+  assert.match(scripts,/effect:IsA\("BloomEffect"\) and effect\.Enabled and effect\.Intensity > 0/)
+  // A Beam starts at the top of its picture (seen in Studio 0.751): the narrow
+  // burning end of a feather lies below, a flame of a particle stands upright.
+  const cover=async(name,from,to)=>{
+    const {width,height,data}=await decodePng(named('pictures/Eteru'+name+'.png'))
+    let sum=0
+    for(let y=Math.floor(from*height);y<to*height;y++)for(let x=0;x<width;x++)sum+=data[(y*width+x)*4+3]
+    return sum
+  }
+  assert.ok(await cover('Feather',0,.15)>1.3*await cover('Feather',.85,1))
+  const small={width:1,height:2,data:Uint8Array.from([1,2,3,4,5,6,7,8])}
+  assert.deepEqual([...turned(small).data],[5,6,7,8,1,2,3,4])
 })
 
 test('a painted picture is not blank and keeps the colours of the record',()=>{

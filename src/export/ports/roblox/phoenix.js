@@ -157,7 +157,7 @@ painted out of both. The colours of the light and of the sparks are also in
 
 ## Good to know
 
-- The show adds a BloomEffect to Lighting when there is none and removes it at
+- The show adds a BloomEffect to Lighting when none of yours glows and removes it at
   the end. \`bloom = false\` keeps your lighting as it is.
 - Sparks and dust use two textures that come with Roblox: the default sparkle of
   a ParticleEmitter and its smoke.

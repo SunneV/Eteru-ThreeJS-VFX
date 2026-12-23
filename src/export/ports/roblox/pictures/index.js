@@ -8,7 +8,7 @@ import {crater,seal} from './circle.js'
 // The pictures that a native effect of Roblox is drawn with, painted on the
 // processor out of the seed and the three colours of the record. A Beam reads
 // only pictures that were uploaded, so they lie next to the model as files.
-// Each one: what it shows, and how it is painted.
+// Each one: what it shows, and how it is painted, its foot below.
 export const pictures={
   Feather:{shows:'a long feather whose end burns',paint:c=>feather({...c,width:256,height:1024,long:2.6,torn:1.05,point:.74,dark:.42,id:11.3})},
   Covert:{shows:'a short feather of the rows above',paint:c=>feather({...c,width:256,height:512,long:1.15,torn:.62,point:.86,dark:.12,id:29.7})},
@@ -23,6 +23,14 @@ export const pictures={
   Circle:{shows:'the circle of the summoning',paint:(c,r)=>seal({...c,size:1024,signs:r.signs,star:r.star})},
   Crater:{shows:'the split ground after the hit',paint:c=>crater({...c,size:1024})}
 }
+// A Beam starts at the top of its picture, so what lies on beams is turned
+// over. A particle shows a picture the way it is.
+const upright=['Fire','Blast']
+export function turned({width,height,data}){
+  const out=new Uint8Array(data.length),row=width*4
+  for(let y=0;y<height;y++)out.set(data.subarray(y*row,(y+1)*row),(height-1-y)*row)
+  return {width,height,data:out}
+}
 const breath=()=>new Promise(resolve=>setTimeout(resolve))
 let last={}
 // One after another, so the page that asks for them can draw its progress. The
@@ -36,7 +44,8 @@ export async function paintedFiles(record,{progress,signal}={}){
     progress?.(files.length,all.length)
     await breath()
     if(signal?.aborted)throw new DOMException('Cancelled','AbortError')
-    files.push({name:'pictures/Eteru'+name+'.png',data:await encodePng(paint(look,record))})
+    const image=paint(look,record)
+    files.push({name:'pictures/Eteru'+name+'.png',data:await encodePng(upright.includes(name)?image:turned(image))})
   }
   last={key,files}
   return files

@@ -604,7 +604,7 @@ function Bird:drawLoose(T, prey)
 				round = 5.2 * sin(w * 7) * (1 - w) * w
 				opacity = smooth(M.reborn - 0.1, M.reborn + 0.6, T) * (1 - smooth(M.take - 0.8, M.take, T))
 			end
-			power = 2
+			power = if Kit.rich then 1.1 else 2
 		else
 			local s = T - (M.opens + 0.12 + 0.3 * f.late)
 			local life = 1.7 + 1.1 * f.id

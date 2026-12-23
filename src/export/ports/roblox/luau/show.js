@@ -75,7 +75,7 @@ function Sparks.new(root, bird, holder, studs, tier)
 		self.fireball = cloud({
 			Color = Kit.colors(Color3.new(1, 1, 1), Color3.new(1, 0.9, 0.8)),
 			LightEmission = 0.06,
-			Brightness = 1.15,
+			Brightness = 1.3,
 			Size = Kit.numbers({ { 0, 3 * studs }, { 0.2, 5.4 * studs }, { 1, 8 * studs } }),
 			Transparency = Kit.numbers({ { 0, 0.1 }, { 0.6, 0.15 }, { 1, 1 } }),
 			Lifetime = range(0.75, 1.3),
@@ -314,6 +314,17 @@ local function placeOf(target)
 	return nil
 end
 
+-- A place can hold a bloom that does nothing: Studio adds one of strength 0 to
+-- places of the old lighting.
+local function glows()
+	for _, effect in Lighting:GetChildren() do
+		if effect:IsA("BloomEffect") and effect.Enabled and effect.Intensity > 0 then
+			return true
+		end
+	end
+	return false
+end
+
 -- Builds a show without starting it, so a fight can prepare it early.
 function Phoenix.new(options)
 	assert(RunService:IsClient(), "Eteru Phoenix is drawn on the client: call it from a LocalScript.")
@@ -356,7 +367,7 @@ function Show:Play()
 	local options = self.options
 	self.time = options.startAt or 0
 	self.holder.Parent = workspace
-	if options.bloom ~= false and not Lighting:FindFirstChildOfClass("BloomEffect") then
+	if options.bloom ~= false and not glows() then
 		local bloom = Instance.new("BloomEffect")
 		bloom.Name = "EteruPhoenixBloom"
 		bloom.Intensity, bloom.Size, bloom.Threshold = 0.7, 32, 1.15
