@@ -16,7 +16,8 @@ function formLabels({format,range,s,capture,doc},captureName){
   ]:[
     ['target',t('delivery.engine'),{
       all:t('delivery.everyEngine'),bevy:t('delivery.bevy'),bevy018:t('delivery.legacyBevy'),
-      godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL'
+      godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL',
+      roblox:'Roblox · rbxmx'
     },'all'],
     ['columns',t('delivery.grid'),numbered([4,6,8,12,16],grid),8],
     ['size',t('delivery.tile'),numbered([128,192,256,320,384,512],pixels),384]

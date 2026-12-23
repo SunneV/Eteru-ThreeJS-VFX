@@ -80,9 +80,11 @@ async function renderFrames(stage,spec,{width,height,alpha,progress,signal},onFr
 
 // One implementation for synchronous module clients and the editor's
 // optional encoder bundle. Keep the public functions' signatures intact.
-export function atlasEncoder({ports,createGif,atelierBevyFiles}){
+export function atlasEncoder({ports,createGif,atelierBevyFiles,flipbookFiles}){
   const {bevy}=ports
+  const projectFile=s=>({name:'project.json',data:JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)})
   function portFiles(s,spec,png,target='all',source='WebGL 2',doc=null){
+    if(target==='roblox')return [...flipbookFiles(spec,png,doc?.name||s.short||'Effect'),projectFile(s)]
     const legacy=target==='bevy018'
     const engine=legacy?'bevy':target
     if(engine!=='all'&&!Object.hasOwn(ports,engine))throw Error('Unknown shader target')
@@ -101,7 +103,7 @@ export function atlasEncoder({ports,createGif,atelierBevyFiles}){
     return [
       {name:'atlas.png',data:png},
       {name:'effect.json',data:JSON.stringify(manifest,null,2)},
-      {name:'project.json',data:JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)},
+      projectFile(s),
       {name:'README.md',data:`# Eteru-ThreeJS-VFX · SunneV · ${titleLabel}
 
 The atlas contains ${spec.frames} RGBA tiles for ${spec.duration.toFixed(3)} seconds. Source renderer is ${source}.
@@ -123,6 +125,10 @@ Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0
   }
 
   async function makePort(s,stage,options,progress,signal,doc=null){
+    if(options.native){
+      const {nativeFiles}=await import('./ports/roblox/index.js')
+      return zip(nativeFiles(s))
+    }
     const spec=layout(s,options)
     const sheet=surface(spec.columns*spec.size,spec.rows*spec.size)
     const ctx=sheet.getContext('2d')

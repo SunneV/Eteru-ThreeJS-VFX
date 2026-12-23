@@ -1,5 +1,5 @@
-import {Color,Vector2,Vector3} from 'three'
-import {BIRD,birdFlights,birdPath,clockOf,copiesOf,detailOf,dice,fires,gainOf,mark,paletteOf,richFire,richPlumage,richPlume,sealInk,strikes,strokes,sun,surface,vanes,FIRE} from '../formKit/index.js'
+import {Color,DataUtils,Vector2,Vector3} from 'three'
+import {BIRD,FLOWN,birdFlights,birdPath,clockOf,copiesOf,detailOf,dice,fires,gainOf,mark,paletteOf,richFire,richPlumage,richPlume,sealInk,strikes,strokes,sun,surface,vanes,FIRE} from '../formKit/index.js'
 
 // The summoning, told in shots: a burning feather falls out of the sky and
 // sets a circle alight. Out of the circle a bud of wings grows, feather by
@@ -25,6 +25,20 @@ export function plan(seed){
 const storms=[[1,1,1,1],[2.1,1.75,.8,1.9],[-1,.7,1.75,.6]]
 // Lift of the great pair and of the small ones when they are open.
 const stands=[[1.18,.22,-.42],[.98,.1,-.5],[1.08,.02,-.6]]
+export const TALL=1.1
+// The wings of one bird. The great pair rules in width and in length, the
+// others are its echo. slims: how long the feathers of each pair are.
+export function wingsOf({count,layout,shape,size}){
+  const lifts=stands[layout],scales=[2.25,count>2?1.3:1.4,.92]
+  return {vane:vanes[shape],slims:[count>2?1.5:1.62,1.1,.95],reach:size*1.24,
+    pairs:Array.from({length:3},(_,i)=>i<count?[count<3&&i?lifts[1]-.2:lifts[i],[1,.96,.94][i],scales[i],[1,.8,.68][i]]:[0,0,0,0])}
+}
+// Every feather: the first one, those that the opening wings shake off, and
+// all that grow on the wings.
+export function quillsOf({roll,size,count},{vane,slims},level){
+  const many=[26,16,8][level],singles=[[[1,0,8,0],[roll.next(),2.7,.95,0]],...Array.from({length:many},(_,i)=>[[1,(i+roll.next())/many,9,roll.next()],[roll.next(),roll.range(.8,1.5),roll.range(.28,.46),0]])]
+  return [...richPlumage({roll,vane,size,count},level,slims),...singles]
+}
 
 // How it holds itself on its way.
 const flight=birdPath+`
@@ -366,16 +380,12 @@ vec3 spot(float k,float t){
 }
 `
 export default function phoenix(group,recipe){
-  const form=plan(recipe.seed),{roll,count,layout,shape,tails,signs,star,direction,size,path,debris,climb,dive}=form,detail=detailOf(recipe),clock=clockOf(recipe),cycle=recipe.duration,prey=recipe.prey??new Vector3(),vane=vanes[shape]
-  // The great pair rules in width and in length, the others are its echo.
-  const slims=[count>2?1.5:1.62,1.1,.95],lifts=stands[layout],scales=[2.25,count>2?1.3:1.4,.92]
-  const pairs=Array.from({length:3},(_,i)=>{return i<count?[count<3&&i?lifts[1]-.2:lifts[i],[1,.96,.94][i],scales[i],[1,.8,.68][i]]:[0,0,0,0]})
-  const tall=1.1,flights=birdFlights({heading:direction,climb,dive,pairs,reach:size*1.24,tall},recipe.places??[prey]),first=flights.to(recipe.places?.[0]??prey)
+  const form=plan(recipe.seed),{roll,tails,signs,star,direction,path,debris,climb,dive}=form,detail=detailOf(recipe),clock=clockOf(recipe),cycle=recipe.duration,prey=recipe.prey??new Vector3(),wings=wingsOf(form),{vane,slims,pairs,reach}=wings
+  const tall=TALL,flights=birdFlights({heading:direction,climb,dive,pairs,reach,tall},recipe.places??[prey]),first=flights.to(recipe.places?.[0]??prey)
   const own={lively:{value:path*(recipe.turbulence??1)*.6},pace:{value:4},slender:{value:slims[0]},second:{value:TAKE},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:direction},prey:{value:prey},tall:{value:tall},
     strokes:{value:strokes.map(([a,b,c])=>new Vector3(at(a),at(b),c))},bodyMap:{value:first.bodyMap},wingMap:{value:first.wingMap},summit:{value:first.summit}}
   const uniforms={...paletteOf(recipe),...clock.uniforms,pattern:{value:form.pattern},...own}
-  const singles=[[[1,0,8,0],[roll.next(),2.7,.95,0]],...Array.from({length:detail.pick(26,16,8)},(_,i)=>[[1,(i+roll.next())/detail.pick(26,16,8),9,roll.next()],[roll.next(),roll.range(.8,1.5),roll.range(.28,.46),0]])]
-  const quills=[...richPlumage({roll,vane,size,count},detail.level,slims),...singles]
+  const quills=quillsOf(form,wings,detail.level)
   const drawing=mark(group,{name:'Incantation',radius:6.2,uniforms:{...uniforms,signs:{value:signs},star:{value:new Vector2(star,star>6?3:2)}},detail,paint:circle})
   surface(group,{name:'Body',columns:detail.pick(20,14,8),rows:detail.pick(64,40,22),closed:true,uniforms,detail,shape:body,paint:bodyPaint})
   surface(group,{name:'Feathers of fire',columns:detail.pick(4,3,2),rows:detail.pick(12,7,4),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:feather,paint:flame,transparent:true})
@@ -461,4 +471,16 @@ float powerOf(vec4 seat,vec4 trait,float v){
     drawing.visible=!(struck&&recipe.prey)
   }),free=tick.dispose
   return Object.assign(tick,{dispose(){free?.();flights.dispose()}})
+}
+// What one bird is, as plain numbers: its flight, its feathers and all that the
+// seed decides. An exporter draws it in another engine from this.
+phoenix.record=({seed,colors})=>{
+  const form=plan(seed),wings=wingsOf(form),flights=birdFlights({heading:form.direction,climb:form.climb,dive:form.dive,pairs:wings.pairs,reach:wings.reach,tall:TALL},[]),prey=new Vector3(),{bodyMap,wingMap,summit}=flights.to(prey)
+  const {data,width}=bodyMap.image,nodes=wingMap.image.data,four=(from,i)=>[...from.subarray(i*4,i*4+4)]
+  flights.dispose()
+  return {seed,colors,moments:{...BIRD},strokes,heading:form.direction,pairs:form.count,tails:form.tails,signs:form.signs,star:[form.star,form.star>6?3:2],storm:storms[form.sun],slender:wings.slims[0],tall:TALL,summit:summit.toArray(),
+    ...FLOWN,columns:width,place:i=>[four(data,i).slice(0,3),four(data,width+i)],
+    // Joint 0 to 5 of a wing, then the ends of its feathers. The fourth number of a joint is the scale of its pair.
+    wing:(i,pair,side,joint)=>four(nodes,((pair*2+side)*12+joint)*width+i).map(DataUtils.fromHalfFloat),
+    feathers:quillsOf(form,wings,0).map(([[side,s,pair,lift],[id,long,wide]])=>[side,s,pair,lift,id,long,wide])}
 }

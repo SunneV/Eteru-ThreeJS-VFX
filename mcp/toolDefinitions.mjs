@@ -100,7 +100,7 @@ export const tools=[
       times:{type:'array',items:{type:'number',minimum:0},minItems:1,maxItems:8,description:'Seconds from the start. Combat times must fit the take. Defaults to evenly spaced frames.'},
       transparent:{type:'boolean',default:false}}}},
   {name:'vfx_export',title:'Export an effect',annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},
-    description:'Export to any target (vfx_engines lists them): threejs-module, json-project, index-js, bevy (0.20 WESL), bevy-018 (WGSL), godot, unity, unreal, all-engines, png, png-alpha, spritesheet, gif, atelier-bevy. Flipbook targets bake a flipbook atlas with the editor renderer and write the ZIP plus its unpacked files. Writes into the workspace and returns file paths and a summary; small text files are also returned inline.',
+    description:'Export to any target (vfx_engines lists them): threejs-module, json-project, index-js, bevy (0.20 WESL), bevy-018 (WGSL), godot, unity, unreal, all-engines, roblox (.rbxmx + Luau), png, png-alpha, spritesheet, gif, atelier-bevy. Flipbook targets bake a flipbook atlas with the editor renderer and write the ZIP plus its unpacked files. Writes into the workspace and returns file paths and a summary; small text files are also returned inline.',
     inputSchema:{type:'object',additionalProperties:false,required:['target'],properties:{ref:refSchema,doc:docSchema,target,
       settings:settingsSchema,options:{type:'object',description:'Target options from vfx_engines, e.g. {"size":256,"columns":8,"loop":true} for engines, {"width":480,"fps":15} for gif, {"time":2.5} for png.'},
       folder:{type:'string',description:'Export folder name in the workspace; default <name>-<target>.'},

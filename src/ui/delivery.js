@@ -4,6 +4,7 @@ import {formatNumber,onLanguageChange,t} from '../i18n/runtime.js'
 import {deliveryForm,frameCount} from './deliveryForm.js'
 import {setExportTitle} from './exportMenu.js'
 import {layout,gifSpec,atlasEncoder} from '../export/atlasRuntime.js'
+import {grids,isNative,tileFor} from '../export/ports/roblox/rules.js'
 import {download} from '../export/mediaFiles.js'
 
 // The menu and dimensions are synchronous. Only opening a GIF or engine
@@ -53,16 +54,36 @@ export function delivery(config){
     update()
     if(!encoder)warm()
   }
+  // Roblox reads two grids at one sheet size, and draws some effects natively.
+  // The choice made for the other engines returns with them.
+  function rules(){
+    const target=get('target').value,roblox=target==='roblox',columns=get('columns'),size=get('size')
+    const native=active.native=roblox&&!active.capture&&isNative(active.s,active.doc?.raw)
+    if(roblox&&!active.sheet)active.sheet=[columns.value,size.value]
+    else if(!roblox&&active.sheet){
+      ;[columns.value,size.value]=active.sheet
+      active.sheet=null
+    }
+    for(const option of columns.querySelectorAll('option'))option.disabled=roblox&&!grids.includes(Number(option.value))
+    if(roblox){
+      if(!grids.includes(Number(columns.value)))columns.value='8'
+      size.value=String(tileFor(Number(columns.value)))
+    }
+    for(const input of dialog.querySelectorAll('[data-output]'))input.disabled=native&&input!==get('target')
+    size.disabled=roblox
+    dialog.querySelector('.hint').textContent=t(native?'delivery.robloxNative':roblox?'delivery.robloxInfo':active.capture&&!active.doc?'delivery.fightInfo':'delivery.shaderInfo')
+  }
   function options(){
     const val=k=>get(k)?.value||get(k)?.querySelector('option[selected]')?.value
     const range=val('part')==='ab'?active.range:null
     return {range,target:val('target'),size:Number(val('size')),columns:Number(val('columns')),width:Number(val('width')),
-      fps:Number(val('fps')),loop:get('loop').checked,interpolate:get('blend')?.checked,transparent:get('alpha')?.checked,view:val('view')}
+      fps:Number(val('fps')),loop:get('loop').checked,interpolate:get('blend')?.checked,native:!!active.native,transparent:get('alpha')?.checked,view:val('view')}
   }
   function update(){
     if(!get('loop'))return
-    const o=options()
     const {format,s}=active
+    if(format!=='gif')rules()
+    const o=options()
     let label,spec
     if(format==='gif'){
       spec=gifSpec(s,o)
@@ -76,7 +97,7 @@ export function delivery(config){
         get('size').value=String(o.size)
       }
       spec=layout(s,o)
-      label=(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
+      label=active.native?'3D · Luau · '+timecode(spec.duration):(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
     }
     active.frames=spec.frames
     dialog.querySelector('#outBudget').textContent=label
@@ -138,7 +159,7 @@ export function delivery(config){
         ?await tools.makeGif(config,stage,opts,progress,signal)
         :await tools.makePort(config,stage,opts,progress,signal,doc?.raw??null)
       if(signal.aborted)return false
-      download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+'-shaders.zip'))
+      download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+(opts.target==='roblox'?'.zip':'-shaders.zip')))
       return true
     }catch(error){
       if(signal.aborted||error?.name==='AbortError')return false

@@ -149,7 +149,7 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 38 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
-| [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal |
+| [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, models for Roblox |
 
 [Run locally](docs/STUDIO.md#run-locally) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)
 

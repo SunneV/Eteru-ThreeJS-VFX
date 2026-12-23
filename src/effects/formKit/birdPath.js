@@ -106,7 +106,8 @@ export function birdTurn(T,bird,prey,out){
 }
 
 // The maps: one column is a moment, 60 a second.
-const from=2.4,until=hits+.36,hz=60,columns=Math.ceil((until-from)*hz)+1
+export const FLOWN={from:2.4,hz:60}
+const {from,hz}=FLOWN,until=hits+.36,columns=Math.ceil((until-from)*hz)+1
 function bake({prey,pairs,reach,tall,...bird}){
   const place=new Float32Array(columns*2*4),rows=pairs.length*24
   const wings=heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place:(T,out)=>birdPlace(T,bird,prey,out),turn:(T,out)=>birdTurn(T,bird,prey,out),write:(i,p,q)=>{

@@ -5,6 +5,7 @@ import {base as fileBase,project} from '../export/files.js'
 import {zip} from '../export/archive.js'
 import {gifSpec,layout,pinContact,portFiles,timeForFrame} from '../export/atlas.js'
 import {atelierBevyFiles} from '../export/ports/atelierBevy.js'
+import {SHEET,grids,isNative,tileFor} from '../export/ports/roblox/rules.js'
 import {createGif} from '../export/gif.js'
 import {encodePng} from './png.js'
 export {stateOf} from './state.js'
@@ -13,7 +14,7 @@ export {stateOf} from './state.js'
 // injected renderer, opts.frames({doc, settings, times, width, height,
 // transparent, look}) -> [{width, height, data: RGBA8}], so the same code runs
 // with WebGL in the browser and with the headless renderer of mcp/ in Node.
-const ports={bevy:'bevy','bevy-018':'bevy018',godot:'godot',unity:'unity',unreal:'unreal','all-engines':'all'}
+const ports={bevy:'bevy','bevy-018':'bevy018',godot:'godot',unity:'unity',unreal:'unreal','all-engines':'all',roblox:'roblox'}
 export const targets={
   'threejs-module':{file:'.mjs',baked:false,summary:'Three.js ES module with the live 3D effect: createEffect(), scene.add(fx.group), fx.update(seconds). Three.js r187 is a peer import.',options:['settings','template']},
   'json-project':{file:'.json',baked:false,summary:'Editor project (format eteru-threejs-vfx-v1 or eteru-vfx/1 composition). Open it in the editor with Load JSON project.',options:['settings']},
@@ -25,6 +26,7 @@ export const targets={
   unity:{engine:'Unity',version:'URP',language:'ShaderLab / HLSL',file:'.zip',baked:true,summary:'Flipbook atlas + URP unlit shader and EteruVfxPlayer.cs.',options:['size','columns','interpolate','loop','range','view','settings']},
   unreal:{engine:'Unreal Engine',version:'5',language:'HLSL Custom expression',file:'.zip',baked:true,summary:'Flipbook atlas + Custom node HLSL.',options:['size','columns','interpolate','loop','range','view','settings']},
   'all-engines':{engine:'Bevy 0.20, Godot 4, Unity URP, Unreal 5',file:'.zip',baked:true,summary:'One atlas with the shaders of all four engines.',options:['size','columns','interpolate','loop','range','view','settings']},
+  roblox:{engine:'Roblox',version:'Studio',language:'Luau + .rbxmx',file:'.zip',baked:true,summary:'Phoenix Summoning (#419): a native 3D effect of beams, trails and particles with its flight, no upload needed. Every other effect: a 1024 px flipbook and a ParticleEmitter model; upload atlas.png in Studio and paste its asset id.',options:['columns','interpolate','loop','range','view','settings']},
   png:{file:'.png',baked:true,summary:'Still frame with background, 1920 × 1080 by default.',options:['time','width','height','settings']},
   'png-alpha':{file:'.png',baked:true,summary:'Still frame of the effect only with alpha, 1536 × 1536.',options:['time','size','settings']},
   spritesheet:{file:'.png',baked:true,summary:'16 transparent frames over the full take, 4 × 4 tiles of 512 px.',options:['settings']},
@@ -106,9 +108,19 @@ export async function exportState(s,target,opts={}){
     return {files:[text('Eteru-ThreeJS-VFX-effects.js',serialize({query,kind,scope,includeId,includeTiming,currentId:s.id}))],notes}
   }
   const request=(settings,times,width,height,transparent)=>({doc:opts.doc,settings,times,width,height,transparent,look:settings.style})
+  if(target==='roblox'&&isNative(s,opts.doc)){
+    const [{ensureKinds},{nativeFiles}]=await Promise.all([import('../core/registry.js'),import('../export/ports/roblox/index.js'),import('../loaders.js')])
+    await ensureKinds(kindsOf(s))
+    const files=nativeFiles(s),name='Eteru-ThreeJS-VFX-'+tag+'-roblox.zip'
+    notes.push('Native 3D effect for Roblox: drag EteruPhoenix.rbxmx into Studio and press Play. Seed, colours, size and tempo come from the settings; looks and moods do not.')
+    const out=[{name,data:await bytes(zip(files))}]
+    if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
+    return {files:out,notes}
+  }
   if(ports[target]){
-    const range=opts.range??null
-    const o={size:opts.size??384,columns:opts.columns??8,loop:opts.loop??(s.loop||!!range),
+    const range=opts.range??null,roblox=target==='roblox',columns=opts.columns??8
+    if(roblox&&(!grids.includes(columns)||(opts.size??0)*columns>SHEET))fail('Roblox reads flipbooks of 4 × 4 or 8 × 8 frames up to '+SHEET+' px.')
+    const o={size:opts.size??(roblox?tileFor(columns):384),columns,loop:opts.loop??(s.loop||!!range),
       interpolate:opts.interpolate??s.style!=='toon',range,view:opts.view??'normal'}
     const config={...s,...(o.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:o.loop}
     const spec=layout(config,o),edge=spec.size-2*spec.pad
@@ -119,7 +131,8 @@ export async function exportState(s,target,opts={}){
     const times=Array.from({length:spec.frames},(_,i)=>timeForFrame(spec,i))
     const atlas=composeAtlas(await frames(opts,request(config,times,edge,edge,true)),spec)
     const files=portFiles(config,spec,await encodePng(atlas),ports[target],'WebGL 2',opts.doc)
-    const name='Eteru-ThreeJS-VFX-'+tag+'-'+ports[target]+'-shaders.zip'
+    const name='Eteru-ThreeJS-VFX-'+tag+'-'+ports[target]+(roblox?'.zip':'-shaders.zip')
+    if(roblox)notes.push('Upload atlas.png in Roblox Studio and paste its asset id into the emitter, see README.md.')
     notes.push(atlas.width+' × '+atlas.height+' px atlas · '+spec.frames+' frames · '+spec.duration.toFixed(3)+' s · RGBA, straight alpha')
     const out=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))

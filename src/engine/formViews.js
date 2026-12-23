@@ -12,6 +12,8 @@ const views={
     [12.4,[0,18.2,30.6],[0,22.2,-5]],[12.9,[0,15.6,31],[0,19.4,-3.4],40],[13.4,[0,10.8,30],[0,14.8,-2],46],[13.8,[0,6.6,28.5],[0,10,-.4],47],[14.05,[0,5.2,28],[0,8.2,0],46],[14.6,[0,4.6,26],[0,5.8,0],41],[15.2,[0,3.7,21],[0,3.4,0]],[15.8,[0,3.1,16.4],[0,2.9,0]],[16.4,[0,3.1,14.2],[0,4.4,0]],[17.4,[0,4.4,15],[0,8.6,0]]])
 }
 export const viewedForms=Object.keys(views)
+// The keys of one form in seconds of its take, for exporters.
+export const viewKeys=(form,take)=>views[form]?.map(([at,...key])=>[at*take,...key])
 const eased=u=>u*u*(3-2*u)
 export const hasView=s=>!!s.form&&Object.hasOwn(views,s.form)&&s.viewMode!=='normal'&&s.main!==false
 export function viewAt(s,phase){

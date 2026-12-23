@@ -207,10 +207,19 @@ The menu follows the active workspace. An arrow opens settings, a download icon 
 | --- | --- |
 | **All workspaces** | **Animated GIF** captures a full take or a marked range. **PNG still** saves the current frame. Both use the selected camera and omit editor controls. |
 | **Combat** | **Copy attack link** keeps the recipe, seed, style and mist controls. |
-| **VFX** | **Three.js module** runs the effect in 3D. **Engine shaders** packages an RGBA atlas and shaders for Bevy, Godot 4, Unity URP or Unreal Engine. |
+| **VFX** | **Three.js module** runs the effect in 3D. **Engine shaders** packages an RGBA atlas and shaders for Bevy, Godot 4, Unity URP or Unreal Engine, or a model for [Roblox](#roblox). |
 | **VFX** | **WebM recording** saves a full cycle in supported browsers. **Transparent PNG** isolates the effect. **Sprite sheet** saves 16 frames in a 4 × 4 grid. |
 | **VFX** | **JSON project** preserves editable settings. **Full generator ZIP** includes the editor and source. **JS** (`J`) exports a searchable preset list. |
 | **Scenes** | **Document JSON** preserves the choreography and the Mist switch. Reopen it with **VFX → Export → Load JSON project**. |
+
+### Roblox
+
+Choose **Export → Engine shaders → Roblox**.
+
+- [Phoenix Summoning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) is a native 3D effect. The ZIP holds `EteruPhoenix.rbxmx` with the flight, the wings, the sun and the strike as beams, trails, particles and lights. Drag the file into Roblox Studio and press **Play**. No picture has to be uploaded. The seed, the colours, the size and the tempo come from the editor. Three quality levels scale the number of feathers and flames, and phones start with the light one.
+- Every other effect is a flipbook of 4 × 4 or 8 × 8 frames on a sheet of 1024 px and `EteruEffect.rbxmx` with a ParticleEmitter. Upload `atlas.png` in Roblox Studio and paste its asset id into the emitter.
+
+The README in the ZIP lists the attributes and shows how a LocalScript calls the phoenix with a target, a tempo and a callback for the moment it strikes. The scripts are also in `src/` for Rojo. The files are checked against the class list of Roblox and the Luau code runs in a test bench outside of Roblox. Look at the effect in your place before you ship it.
 
 ### Save a fight as a GIF
 
