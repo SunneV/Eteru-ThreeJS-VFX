@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Frappe angélique",
   specialAngelicDescription:"Déployez vos ailes rayonnantes, prenez de la hauteur puis plongez en déclenchant une onde de choc dorée.",
+  specialPhoenix:"Invocation du phénix",
+  specialPhoenixDescription:"Une plume ardente embrase un cercle d’où s’élève un phénix qui plonge et renverse trois adversaires.",
   slashChain:"Trois entailles rouges",
   slashChainDescription:"Deux coups fendent le bouclier, le troisième soulève son porteur.",
   slashRise:"Marée montante",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Canalisez un arc électrique, enchaînez entre les adversaires ou frappez depuis les airs.",
   attackSpecial:"Frappe angélique · Des ailes s’ouvrent aux omoplates. Prenez de l’altitude, repliez-les en piqué et plongez la lame dans la cible. La puissance modifie l’ascension, l’envergure et l’impact.",
+  variantSpecialPhoenix:"Invocation du phénix · Une plume embrase le cercle et l’oiseau en surgit. Il déploie quatre à six ailes de feu, prend de l’altitude et plonge au milieu du groupe. La puissance change le rythme, la graine change les ailes.",
   attackMeteor:"Invoquez un météore à 54 m au-dessus de la formation. Basculez entre Cinéma et Latérale pour observer la chute.",
   attackSlash:"Rapprochez-vous et suivez le fil de l’épée.",
   attackWave:"Un croissant s’échappe de la lame au sommet de chaque mouvement.",

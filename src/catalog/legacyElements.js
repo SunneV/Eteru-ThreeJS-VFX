@@ -18,7 +18,7 @@ wave amber 66 motes 0 Fire 3.6110260386089577 Heat Wave|Hot air shimmers without
 burst red 68 flame 0 Fire 2.86 Inner Combustion|Flames erupt from within the target.
 runes lava 44 sparks 1 Fire 5 Fire Mine|A glowing rune pulses on the ground.
 burst fire 69 ripple,sparks 0 Fire 1.48 Chain of Blasts|Successive explosions travel in a straight line.
-aura fire 78 flame,leaves,beam 0 Fire 2.4 Phoenix Summoning|A bird of fire takes shape amid glowing feathers.
+aura fire 78 - 0 Fire 2.4 Phoenix Summoning|A bird of fire takes shape amid glowing feathers.|form=phoenix
 flame fire 99 sparks,smoke 1 Fire 5 Dragon Fire|A massive stream of flame carries thick black smoke.
 flame blue 57 - 1 Fire 5 Blue Fire|Intense blue flames burn with magical heat.
 flame venom 66 - 1 Fire 5 Hellfire|Green flames rise through dark smoke.

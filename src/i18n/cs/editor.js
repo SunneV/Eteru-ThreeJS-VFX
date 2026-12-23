@@ -2721,5 +2721,9 @@ export const seedPlan={
   star:"cípy hvězdy",
   signs:"znaky",
   beats:"pulzy",
-  arms:"závity"
+  arms:"závity",
+  tails:"ocasní pera",
+  climb:"cesta vzhůru",
+  dive:"Výpad shora",
+  sun:"Slunce",
 }

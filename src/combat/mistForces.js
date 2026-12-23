@@ -3,7 +3,7 @@ import {Vector3} from 'three'
 import {missilePoint,missedTail} from './flight.js'
 import {chargeEnergy} from './volume.js'
 import {meteorPoint} from './meteor.js'
-import {flightPhase,isRanged,sat,smooth} from './plan.js'
+import {flightPhase,fromSky,isAngelic,isPhoenix,isRanged,sat,smooth} from './plan.js'
 
 // Width of the wake in metres, forward momentum, blast radius, impulse,
 // signed rotation. These affect the air only, never the damage simulation.
@@ -19,7 +19,7 @@ const profiles={
 // Relative impulse at equal spell power. A sustained channel and a burst
 // distribute their energy over different numbers of ticks.
 const impulse={
-  special:{angelic:1.55},
+  special:{angelic:1.55,phoenix:1.8},
   slash:{chain:1,rise:.87,plunge:1.55,drive:1.19},
   wave:{direct:1,sway:.9,spiral:1.27,furrows:.82},
   beam:{channel:1,pulse:1.29,vortex:1.17,sweep:.79,pillar:1.65},
@@ -66,7 +66,7 @@ function pressureSchedule(plan,{radius,blast,width,spin,force,vertical,ray,meteo
     const releaseSize=Math.min(5.5,(2.3+width)*Math.sqrt(power))*spread
     return {
       event:e,beat,power,defended,response,
-      release:e.secondary||c.type==='special'||c.variant==='furrows'&&e.index?null:
+      release:e.secondary||isAngelic(c)||c.variant==='furrows'&&e.index?null:
         waveProfile(releaseSize,power*.61*spread,.8,-spin*beat.lane,e.id+2.34),
       impact:waveProfile(size,energy,bias,spin*beat.lane,e.id),
       echo:ray&&e.hold>.24?waveProfile(size*.81,energy*.57,bias,-spin,e.id+4):null
@@ -134,9 +134,9 @@ export function bindMistForces(plan,cast,emit){
   const c=plan.config
   const [width,drive,radius,blast,swirl]=profiles[c.type]
   const ranged=isRanged(c.type)
-  const blade=c.type==='slash'||c.type==='wave'||c.type==='special'
+  const blade=c.type==='slash'||c.type==='wave'||isAngelic(c)
   const ray=c.type==='beam'||c.type==='lightning'
-  const meteor=c.type==='meteor'
+  const meteor=fromSky(c),phoenix=isPhoenix(c)
   const focus=cast.hero.rig.sockets[blade||ranged?'weapon_tip':'staff_orb']
   const vertical=meteor||c.type==='special'||['thunder','cloud','pillar'].includes(c.variant)
   const spin=c.variant==='vortex'?2.8:c.variant==='spiral'?1.9:swirl
@@ -222,11 +222,17 @@ export function bindMistForces(plan,cast,emit){
     const {beat,power,defended,response}=item
     const age=t-e.contact
     release(e,beat,t,item.release)
+    // The heat of a phoenix burns the mist off before the blast could press it
+    // into a white wall in front of the flames.
+    if(phoenix&&age>-.55&&age<.6){
+      direction.set(0,0,0)
+      emit(e.landing,e.landing,motion(direction,0,0),shape(5+10*smooth((age+.55)/.6),1.3,0,4.2))
+    }
     const missed=e.defense==='evade'&&!meteor
     const tail=missed?missedTail:e.hold
     if(c.variant==='furrows')bladeWake(e,t,dt,power,missed)
     else if(ranged&&!e.secondary)arrowWake(e,t,dt,beat,power,missed)
-    else if(c.type!=='slash'&&c.type!=='special'&&!e.secondary&&age<=Math.max(tail,dt)){
+    else if(c.type!=='slash'&&!isAngelic(c)&&!e.secondary&&age<=Math.max(tail,dt)){
       if(ray){
         from.copy(e.origin)
         if(c.type==='beam'&&!vertical)from.setFromMatrixPosition(focus.matrixWorld)

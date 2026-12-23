@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"punte della stella",
   signs:"segni",
   beats:"pulsazioni",
-  arms:"spire"
+  arms:"spire",
+  tails:"penne della coda",
+  climb:"ascesa",
+  dive:"Tuffo",
+  sun:"Sole",
 }

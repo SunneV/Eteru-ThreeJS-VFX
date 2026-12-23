@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"puntas de la estrella",
   signs:"signos",
   beats:"pulsos",
-  arms:"espirales"
+  arms:"espirales",
+  tails:"plumas de la cola",
+  climb:"ascenso",
+  dive:"En picado",
+  sun:"Sol",
 }

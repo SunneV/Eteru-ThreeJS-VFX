@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {disposeTree} from '../engine/engine.js'
-import {combatConfig,elements,isBlade,isRanged,breaksOnHit,planCombat,sat,smooth} from './plan.js'
+import {combatConfig,elements,isAngelic,isBlade,isRanged,breaksOnHit,planCombat,sat,smooth} from './plan.js'
 import {applyBarriers,createBarriers} from './defenses.js'
 import {createGroupWard,applyGroupWard} from './groupWard.js'
 import {barrierOf} from './barrierCatalog.js'
@@ -53,7 +53,7 @@ function contactShadows(group,cast,player){
   }
 }
 
-function equipWeapons(group,cast,colors,{blade,ranged,type}){
+function equipWeapons(group,cast,colors,{blade,ranged,special}){
   // Light the cutting edge itself as it charges, including edge-on views.
   const metal=blade?cast.hero.rig.group.getObjectByName('weapon_katana'):null
   const glow=metal?.children.find(m=>m.material?.emissiveIntensity>1)?.material
@@ -61,16 +61,15 @@ function equipWeapons(group,cast,colors,{blade,ranged,type}){
   const bladeLine=blade?new T.Mesh(new T.CylinderGeometry(.011,.019,1,7),
     new T.MeshBasicMaterial({color:colors[2],transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending})):null
   if(bladeLine)group.add(bladeLine)
-  const special=type==='special'
   const staff=blade||ranged||special?null:new T.Mesh(new T.CylinderGeometry(.025,.013,1,7),
     new T.MeshStandardMaterial({color:'#f9edcf',emissive:colors[2],emissiveIntensity:.31,metalness:.5}))
   if(staff)group.add(staff)
-  return {glow,bladeLine,staff,special}
+  return {glow,bladeLine,staff}
 }
 
 export function createCombat(input,player=null){
   const c=combatConfig(input),plan=calculateDamage(applyBarriers(applyGroupWard(planCombat(c,player?.position))))
-  const blade=isBlade(c.type),ranged=isRanged(c.type),volley=c.type==='volley'
+  const special=isAngelic(c),blade=isBlade(c.type),ranged=isRanged(c.type),volley=c.type==='volley'
   const group=new T.Group()
   group.name='Combat'
   const colors=colorsOf(c.colors)
@@ -93,11 +92,11 @@ export function createCombat(input,player=null){
   const seedCloud=volume(group,colors,flavor,c.compact)
   const blooms=cast.opponents.map(o=>o.enemy.defense==='ward'?volume(group,wardColor,2,c.compact):volume(group,colors,flavor,c.compact))
   const ground=seal(group,colors,1)
-  const {glow,bladeLine,staff,special}=equipWeapons(group,cast,colors,{blade,ranged,type:c.type})
+  const {glow,bladeLine,staff}=equipWeapons(group,cast,colors,{blade,ranged,special})
   const slash=blade?bladeWake(group,colors,flavor,emit,c.compact):null
   const flashes=cast.opponents.map(()=>[seal(group,colors,1),seal(group,wardColor,2),seal(group,clockColor),seal(group,colors,1)])
   const portals=[seal(group,colors),seal(group,colors)]
-  const {angel,responses,attack}=createAttacks({
+  const {angel,responses,attack,dispose:disposeAttacks}=createAttacks({
     group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,equipment:[staff,bladeLine].filter(Boolean)
   })
   const lights=[]
@@ -225,6 +224,7 @@ export function createCombat(input,player=null){
     if(disposed)return
     disposed=true
     angel?.dispose()
+    disposeAttacks()
     mist.dispose()
     responses.dispose()
     for(const layer of personal)layer?.dispose()

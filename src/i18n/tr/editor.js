@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"yıldızın kolları",
   signs:"işaretler",
   beats:"atımlar",
-  arms:"sarmallar"
+  arms:"sarmallar",
+  tails:"kuyruk tüyleri",
+  climb:"yükseliş",
+  dive:"Dalış",
+  sun:"Güneş",
 }

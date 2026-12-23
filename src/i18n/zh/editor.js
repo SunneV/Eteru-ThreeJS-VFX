@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"星形角数",
   signs:"符号数",
   beats:"脉动次数",
-  arms:"螺旋臂数"
+  arms:"螺旋臂数",
+  tails:"尾羽",
+  climb:"上升路线",
+  dive:"俯冲",
+  sun:"太阳",
 }

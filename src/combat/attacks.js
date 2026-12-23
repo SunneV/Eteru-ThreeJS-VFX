@@ -1,7 +1,8 @@
 import * as T from 'three'
-import {explosive,smooth} from './plan.js'
+import {explosive,isAngelic,isPhoenix,smooth} from './plan.js'
 import {flightRenderer,missilePoint} from './flight.js'
 import {createMeteor,meteorPoint} from './meteor.js'
+import {createPhoenix} from './phoenix.js'
 import {createSky} from './sky.js'
 import {createExplosion} from './explosion.js'
 import {createLightning} from './lightning.js'
@@ -16,11 +17,12 @@ export function createAttacks(context){
   const sky=['cloud','pillar'].includes(c.variant)?createSky(group,c,colors,emit):null
   const meteor=c.type==='meteor'?createMeteor(group,plan,cast,colors,emit):null
   const lightning=c.type==='lightning'?createLightning(group,colors,emit,c.compact):null
+  const phoenix=isPhoenix(c)?createPhoenix(group,c,light,eventsByBeat):null
   const responses=createResponses(group,c,plan,cast,colors,equipment)
   const sweep=c.variant==='sweep'
   const explosion=explosive(c.variant)?createExplosion(group,colors,emit):null
   const flights=Array.from({length:melee||meteor||lightning||special?0:sweep||explosion?1:plan.events.length/c.count},()=>flightRenderer(group,c,colors,flavor,emit))
-  const angel=special?bindAngelStrike(context):null
+  const angel=isAngelic(c)?bindAngelStrike(context):null
   const source=new T.Vector3()
   const sweeps=sweep?eventsByBeat.map(shots=>{
     const first=shots[0],last=shots.at(-1)
@@ -31,6 +33,7 @@ export function createAttacks(context){
     const shots=eventsByBeat[b.i]
     sky?.(t,b,shots)
     lightning?.(t,b,muzzle,shots)
+    phoenix?.update(t,b)
     if(explosion){
       explosion(t,b,shots)
       const main=shots[0],age=t-main.contact
@@ -56,5 +59,5 @@ export function createAttacks(context){
       }
     }
   }
-  return {angel,responses,attack}
+  return {angel,responses,attack,dispose:()=>phoenix?.dispose()}
 }

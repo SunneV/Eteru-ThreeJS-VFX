@@ -1,0 +1,26 @@
+// Where the camera stands for a form that needs more than the usual stage:
+// matter that falls from high up, or a sequence that is told in shots. Keys
+// are [phase, eye, aim, lens]; one key is a still picture. A lens is an angle
+// in degrees, 37 unless a key says more.
+// Keys in seconds of a take, with a way that never stops at one of them.
+const seconds=(take,keys)=>Object.assign(keys.map(([t,...k])=>[t/take,...k]),{flows:true})
+const views={
+  // It falls as a feather, rises, flies up into the sky and shows itself there,
+  // then the camera falls with it.
+  phoenix:seconds(17.4,[[0,[0,4.4,15],[0,8.6,0]],[.9,[0,3,12.5],[0,5.2,0]],[1.7,[0,2,9.4],[0,1.3,0]],[2.5,[0,2.8,11.5],[0,1.8,0]],[3.2,[0,2.6,15.5],[0,4.2,0]],[4.4,[0,2.3,23],[0,7.4,0]],[5.4,[0,2.1,27],[0,7.6,0]],
+    [6.9,[0,1.8,28],[0,8,0]],[7.8,[0,3.4,29.5],[0,11.4,0]],[8.8,[0,9.5,31],[0,17.4,-2]],[9.9,[0,16.4,31.5],[0,21.8,-4]],[10.4,[0,17.8,31],[0,22.6,-5]],[11.25,[0,19.6,25.6],[0,23.3,-5]],[11.6,[0,19.7,25.5],[0,23.3,-5]],
+    [12.4,[0,18.2,30.6],[0,22.2,-5]],[12.9,[0,15.6,31],[0,19.4,-3.4],40],[13.4,[0,10.8,30],[0,14.8,-2],46],[13.8,[0,6.6,28.5],[0,10,-.4],47],[14.05,[0,5.2,28],[0,8.2,0],46],[14.6,[0,4.6,26],[0,5.8,0],41],[15.2,[0,3.7,21],[0,3.4,0]],[15.8,[0,3.1,16.4],[0,2.9,0]],[16.4,[0,3.1,14.2],[0,4.4,0]],[17.4,[0,4.4,15],[0,8.6,0]]])
+}
+export const viewedForms=Object.keys(views)
+const eased=u=>u*u*(3-2*u)
+export const hasView=s=>!!s.form&&Object.hasOwn(views,s.form)&&s.viewMode!=='normal'&&s.main!==false
+export function viewAt(s,phase){
+  const keys=views[s.form],i=keys.findIndex(([at])=>at>phase),b=keys[i<0?keys.length-1:i],a=i>0?keys[i-1]:b
+  const w=a===b?0:(phase-a[0])/(b[0]-a[0]),u=eased(w),o=i>1?keys[i-2]:a,c=keys[Math.min(keys.length-1,i<0?keys.length-1:i+1)]
+  // The slope at a key is flat where the way turns round there, so it never overshoots.
+  const slope=(p,q,r,k,j)=>{const x=(q[k][j]-p[k][j])/(q[0]-p[0]||1),y=(r[k][j]-q[k][j])/(r[0]-q[0]||1);return x*y>0?2*x*y/(x+y):0}
+  const flow=(k,j,v,to)=>{const h=b[0]-a[0],m=slope(o,a,b,k,j)*h,n=slope(a,b,c,k,j)*h;return v+w*(m+w*(3*(to-v)-2*m-n+w*(m+n-2*(to-v))))}
+  const mix=k=>a[k].map((v,j)=>keys.flows?flow(k,j,v,b[k][j]):v+(b[k][j]-v)*u)
+  const eye=mix(1),aim=mix(2),angle=k=>k[3]??37,lens=angle(a)+(angle(b)-angle(a))*u
+  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((v,j)=>v-aim[j]))*(lens===37?.334:Math.tan(lens*Math.PI/360)),fitAspect:.6}
+}

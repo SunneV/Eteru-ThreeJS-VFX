@@ -2,12 +2,12 @@ import * as T from 'three'
 import {moveEnemy} from './behavior.js'
 import {byBeat} from './events.js'
 import {angular} from './math.js'
-import {offset,sat,smooth,yawTo} from './plan.js'
+import {fromSky,isAngelic,offset,sat,smooth,yawTo} from './plan.js'
 
 // Sort once by contact during construction. Each beat keeps that same order,
 // including overtaking missiles and overlapping beam holds.
 export function opponentPoses(plan,opponents,sky){
-  const c=plan.config,melee=c.type==='slash',special=c.type==='special',meteor=c.type==='meteor'
+  const c=plan.config,melee=c.type==='slash',special=isAngelic(c),meteor=fromSky(c)
   const impactDistance={recoil:.19,push:1.04,launch:.63}[c.impact]
   const actions=opponents.map(o=>byBeat(plan,o.events))
   const pivot=new T.Vector3(),prior=new T.Vector3()
@@ -71,7 +71,7 @@ export function opponentPoses(plan,opponents,sky){
       const force=c.force/100*impact.power
       const x=enemy.home[0]-after.center[0],z=enemy.home[2]-after.center[2]
       const angle=Math.atan2(x,z)+.11*Math.sin(enemy.phase)
-      const reach=(c.variant==='cataclysm'?4.45:3.06)+.62*force
+      const reach=({cataclysm:4.45,phoenix:4.9}[c.variant]??3.06)+.62*force
       const distance=Math.max(1.05,reach-Math.hypot(x,z))
       const flight=.82+Math.min(.36,force*.17)+.045*Math.sin(enemy.phase)
       const q=sat(age/flight),bounce=sat((age-flight)/.31)

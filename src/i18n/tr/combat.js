@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Melek Darbesi",
   specialAngelicDescription:"Işıltılı kanatlarını aç, savaş alanının üzerine yüksel ve altın bir şok dalgasına dal.",
+  specialPhoenix:"Anka Çağırma",
+  specialPhoenixDescription:"Yanan bir tüy çemberi tutuşturur; içinden yükselen anka kuşu dalışa geçip üç rakibi yere serer.",
   slashChain:"Üç Kızıl Kesik",
   slashChainDescription:"İki kesik kalkanı yarar, üçüncüsü ise taşıyıcısını yerden havalandırır.",
   slashRise:"Yükselen Dalga",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Bir yıldırım yayı yönlendirin, rakipler arasında zincirleyin veya yukarıdan indirin.",
   attackSpecial:"Melek Vuruşu · Kürek kemiklerinden kanatlar açılır. Yükselin, kanatları toplayıp dalışa geçin ve kılıcı hedefe saplayın. Güç; yükselişi, kanat açıklığını ve darbeyi değiştirir.",
+  variantSpecialPhoenix:"Anka Çağırma · Bir tüy çemberi tutuşturur ve kuş içinden yükselir. Dört ila altı ateş kanadını açar, yükselir ve grubun ortasına dalar. Güç tempoyu, tohum kanatları değiştirir.",
   attackMeteor:"Dizilişin 54 m yukarısından bir meteor çağırın. Düşüşü incelemek için Sinema ve Yan görünümleri arasında geçiş yapın.",
   attackSlash:"Yaklaşın ve kılıcın ağzını takip edin.",
   attackWave:"Her savuruşun zirvesinde kılıçtan bir hilal dalgası çıkar.",

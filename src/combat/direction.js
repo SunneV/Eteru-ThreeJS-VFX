@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {meteorPoint,meteorRadius} from './meteor.js'
 import {missilePoint} from './flight.js'
+import {BIRD} from '../effects/formKit/birdPath.js'
+import {birdPoint,birdSeconds} from './phoenix.js'
 import {sat,smooth,mix} from './plan.js'
 
 // Synchronous projections consume the coordinates before returning a fresh
@@ -99,7 +101,11 @@ function overview(t,b,shots,plan,cast,framing,aspect){
       if(shot.variant==='lob')include((origin.x+end.x)/2,5,(origin.z+end.z)/2,1.5)
     }
   }
-  if(e.landing){
+  if(e.pace){
+    // The bird flies high above everybody, with its wings wide open.
+    const p=birdPoint(e,t,projected),wide=smooth((birdSeconds(e,t)-BIRD.opens)/1.2)
+    include(p.x,Math.max(1,p.y+2*wide),p.z,2+10*wide)
+  }else if(e.landing){
     const p=meteorPoint(e,t,projected)
     const rise=smooth((t-e.launch+.85)/.85)
     include(p.x,p.y*rise,p.z,meteorRadius(e)*1.5)
@@ -165,6 +171,34 @@ function meteorLanding(t,e,framing,aspect){
   return camera
 }
 
+// One unbroken shot of the summoning: from the caster to the circle, up with
+// the closed wings, back when they open, after it into the sky, still while it
+// shows itself in front of the sun, then down with the dive.
+function birdWatch(t,b,e,cast,framing,aspect){
+  const s=birdSeconds(e,t),share=(from,span)=>smooth((s-from)/span)
+  const age=t-e.strike,home=cast.hero.rig.group.position
+  let p=[home.x,home.y+1.35,home.z],size=1.75
+  const turn=(to,r,u)=>{p=mix(p,to,u);size+=(r-size)*u}
+  turn([(home.x+e.circle.x)*.5+1.2,1.7,(home.z+e.circle.z)*.5],4.6,share(.15,1.5))
+  const bird=birdPoint(e,t,projected).toArray()
+  turn(bird,5.4,share(BIRD.lands+.7,1.4))
+  turn(bird,11.2,share(BIRD.opens,1.2))
+  turn(bird,12.6,share(BIRD.climbs,1.4))
+  // Closer for its cry.
+  turn(bird,9.6,share(BIRD.cries-.45,.6)*(1-share(BIRD.cries+.75,.6)))
+  // The dive outruns the camera, which already looks where it will hit.
+  turn([e.landing.x,e.landing.y+4.2,e.landing.z],8.6,share(BIRD.leaves+.55,1.15))
+  // Up with the feather that is left of it.
+  turn([e.landing.x,e.landing.y+6.2,e.landing.z],7.2,share(BIRD.reborn+.2,1.7))
+  const down=share(BIRD.leaves+.35,1.2),up=share(BIRD.climbs,2)
+  const {include,finish}=framingPlanes(framing,aspect,.5-.28*share(2.4,2.6)+.3*down,.05-.1*share(2.4,1.6)-.07*up*(1-down)+.19*down,42)
+  include(...p,size)
+  const camera=finish(),impulse=age<0?0:Math.exp(-age*4)*Math.sin(age*58)
+  camera.eye[1]=Math.max(.55,camera.eye[1]+.42*impulse)
+  camera.roll=1.6*impulse
+  return camera
+}
+
 export function arenaCamera(t,b,shots,plan,cast,framing,aspect,angel){
   if(framing.mode!=='cinema')return overview(t,b,shots,plan,cast,framing,aspect)
   const e=shots[0]
@@ -183,6 +217,7 @@ export function arenaCamera(t,b,shots,plan,cast,framing,aspect,angel){
     }
     return shot
   }
+  if(e.pace)return birdWatch(t,b,e,cast,framing,aspect)
   const cuts=combatCameraCuts(b,e)
   if(e.landing&&t>=cuts.landing)return meteorLanding(t,e,framing,aspect)
   if(e.landing||t<cuts.follow)return directCombat(t,b,e,cast,framing,aspect)

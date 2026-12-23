@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Colpo angelico",
   specialAngelicDescription:"Spiega le ali luminose, levati sopra il campo e piomba al suolo in un’onda d’urto dorata.",
+  specialPhoenix:"Evoca la fenice",
+  specialPhoenixDescription:"Una piuma ardente accende un cerchio da cui sorge una fenice che sale, si tuffa e travolge tre rivali.",
   slashChain:"Tre tagli rossi",
   slashChainDescription:"Due fendenti spezzano lo scudo; il terzo solleva da terra chi lo impugna.",
   slashRise:"Marea ascendente",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Incanala un arco, fallo rimbalzare tra gli avversari o colpisci dall'alto.",
   attackSpecial:"Colpo Angelico · Le ali si spiegano dalle scapole. Sali in quota, chiudile in picchiata e affonda la lama nel bersaglio. La potenza modifica l'ascesa, l'apertura alare e l'impatto.",
+  variantSpecialPhoenix:"Evoca la fenice · Una piuma incendia il cerchio e ne sorge l’uccello. Apre da quattro a sei ali di fuoco, sale e si tuffa al centro del gruppo. La potenza cambia il ritmo, il seme cambia le ali.",
   attackMeteor:"Evoca una meteora 54 m sopra la formazione. Passa da Cinema a Laterale per osservarne la caduta.",
   attackSlash:"Avvicinati e segui il filo della spada.",
   attackWave:"Una mezzaluna si stacca dalla lama al culmine di ogni fendente.",

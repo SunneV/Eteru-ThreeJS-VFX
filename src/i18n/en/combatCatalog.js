@@ -1,6 +1,8 @@
 export default {
   specialAngelic:'Angelic Strike',
   specialAngelicDescription:'Unfurl radiant wings, rise above the field and dive into a golden shockwave.',
+  specialPhoenix:'Summon Phoenix',
+  specialPhoenixDescription:'A feather lights a circle, and a phoenix rises from it to dive on three rivals.',
   slashChain:'Three Red Cuts',
   slashChainDescription:'Two cuts split the shield and the third lifts its bearer off the ground.',
   slashRise:'Rising Tide',

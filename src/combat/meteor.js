@@ -5,15 +5,17 @@ import {instancedFromOwned} from '../core/geometry/index.js'
 import {stone,plasma} from '../packs/bolide/rock.js'
 import {sat,smooth,stream} from './plan.js'
 import {volume} from './volume.js'
+import {birdPoint} from './phoenix.js'
 import {waterWeight} from '../reactions/shoreMask.js'
 
 const up=new T.Vector3(0,1,0),front=new T.Vector3(0,0,1),tau=2*Math.PI
 const U=value=>({value})
-export const meteorRadius=e=>e.variant==='cataclysm'?1.85:1.15
+export const meteorRadius=e=>e.variant==='phoenix'?3:e.variant==='cataclysm'?1.85:1.15
 
 // The director and renderer sample one path at absolute time. The irregular
 // mantle extends beyond the unit sphere, so stop it above an intact dome.
 export function meteorPoint(e,t,out){
+  if(e.pace)return birdPoint(e,t,out)
   const u=sat((t-e.launch)/Math.max(.0001,e.strike-e.launch))
   const f=u*(.16+.84*u)
   out.lerpVectors(e.origin,e.landing,f)

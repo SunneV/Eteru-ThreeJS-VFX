@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {lookOf} from '../core/registry.js'
 import {createVFX,lodForDistance} from './engine.js'
+import {hasView} from './formViews.js'
 import {isFilm} from './look.js'
 import {previewKey} from './previewKey.js'
 
@@ -35,7 +36,7 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     const s=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
     if(state.docMode)clearDoc()
     const {mood:m,platform,quality:q,lod,height,scale,girth,stretch,rate}=s
-    const needsClose=!!lookOf(s).close
+    const needsClose=!!lookOf(s).close&&!hasView(s)
     const newPerspective=needsClose!==state.nearView||state.cinematic!==isFilm(s.style)
     state.nearView=needsClose
     if(state.style!==s.style){

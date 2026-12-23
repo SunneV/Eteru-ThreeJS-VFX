@@ -1,7 +1,9 @@
 import {randomizeEnemies,chooseDefense} from './behavior.js'
 import {sat,smooth,mix,stream} from './math.js'
 import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
+import {fromSky,isAngelic,isPhoenix} from './kinds.js'
 import {mistSettings} from './mistSettings.js'
+import {BIRD} from '../effects/formKit/birdPath.js'
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.
@@ -16,7 +18,7 @@ export const variants={
   volley:{crown:'Crown',fan:'Fan',rain:'Rain'},
   bow:{direct:'Hunter',lob:'High arc',spiral:'Seeker'},
   crossbow:{direct:'Bolt',pierce:'Rail shot',burst:'Triple'},
-  special:{angelic:'Angelic Strike'}
+  special:{angelic:'Angelic Strike',phoenix:'Summon Phoenix'}
 }
 export const shells={hex:'Hex',glass:'Glass',prism:'Prism',tide:'Tide'}
 export const powers={quick:'Quick',normal:'Normal',heavy:'Heavy',ultimate:'Ultimate'}
@@ -24,6 +26,7 @@ export const wingMotions={falcon:'Falcon dive',flutter:'Wing beats',butterfly:'B
 export const behaviors={scripted:'Custom',random:'Random',wild:'Every loop'}
 export const explosive=v=>v==='detonate'||v==='supernova'
 export const breaksGround=power=>power==='heavy'||power==='ultimate'
+export {fromSky,isAngelic,isPhoenix}
 export const isRanged=type=>type==='bow'||type==='crossbow'
 export const breaksOnHit=d=>d==='fracture'||d==='shatter'
 export const movements={step:'Step',dash:'Dash',blink:'Blink',teleport:'Teleport'}
@@ -47,22 +50,22 @@ export const arenaRange={min:4,max:50,default:15}
 const choose=(map,key,def)=>typeof key==='string'&&Object.hasOwn(map,key)?key:def
 const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max,Math.round(+v))):d
 export const isBlade=type=>type==='wave'||type==='slash'
-export const defaultSkin=type=>({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar',special:'light'})[type]
+export const defaultSkin=(type,variant)=>variant==='phoenix'?'fire':({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar',special:'light'})[type]
 export function combatConfig(input={}){
   const type=choose(attacks,input.type,'wave')
-  const skin=choose(elements,input.skin,defaultSkin(type))
+  const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
+  const skin=choose(elements,input.skin,defaultSkin(type,variant))
   const colors=elements[skin].colors.map((c,i)=>typeof input.colors?.[i]==='string'&&/^#[0-9a-f]{6}$/i.test(input.colors?.[i])?input.colors[i]:c)
-  const special=type==='special'
+  const special=type==='special',angelic=isAngelic({type,variant})
   const furrows=type==='wave'&&input.variant==='furrows'
   const shots=clamp(input.shots,1,furrows?maxFurrows:maxShots,furrows?3:7)
-  const enemies=clamp(input.enemies,1,maxOpponents,furrows?shots:special?1:type==='meteor'?4:2)
+  const enemies=clamp(input.enemies,1,maxOpponents,furrows?shots:angelic?1:special?3:type==='meteor'?4:2)
   const seed=clamp(input.seed,0,2147483647,731)
-  const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
   const settings={lightning:recipes.conduct,meteor:recipes.shore,slash:recipes.cuts,
     beam:recipes.drain,volley:recipes.bloom}[type]
   const compact=input.compact??(Number(input.lod)>=2)
   return {type,variant,compact:compact===true||compact==='true'||compact==='1'||compact===1,
-    ...(special?{wingMotion:choose(wingMotions,input.wingMotion,'falcon'),wingPitch:clamp(input.wingPitch,0,60,29)}:{}),
+    ...(angelic?{wingMotion:choose(wingMotions,input.wingMotion,'falcon'),wingPitch:clamp(input.wingPitch,0,60,29)}:{}),
     ...readReactions(input,settings?.defaults??{}),
     camera:choose({cinema:1,side:1},input.camera,special||type==='meteor'?'cinema':'side'),
     shell:choose(shells,input.shell,'hex'),barrierId:clamp(input.barrierId,0,999999,0),
@@ -83,6 +86,8 @@ export {sat,smooth,mix,stream}
 export const yawTo=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2])
 export const offset=(v,yaw,forward,side=0)=>[v[0]+Math.sin(yaw)*forward+Math.cos(yaw)*side,v[1],v[2]+Math.cos(yaw)*forward-Math.sin(yaw)*side]
 
+// How fast the summoning is told.
+const birdPace={quick:2.2,normal:1.85,heavy:1.6,ultimate:1.4}
 const angelTimings={
   quick:   {step:.32,open:.43,rise:.65,hang:1.92,dive:.45,brace:.14,land:.78,height:4.9,force:.74},
   normal:  {step:.36,open:.52,rise:.76,hang:2.16,dive:.51,brace:.18,land:.96,height:6.1,force:1},
@@ -132,7 +137,7 @@ export function planCombat(input={},player=null){
   const spawn=[-c.distance/2,0,c.behavior==='scripted'?offsetZ:0]
   const start=player?player.slice():spawn
   const burst=c.type==='crossbow'&&c.variant==='burst'
-  const meteor=c.type==='meteor',chain=c.type==='lightning'&&c.variant==='chain',sweep=c.variant==='sweep'
+  const meteor=fromSky(c),bird=isPhoenix(c),pace=birdPace[c.power],chain=c.type==='lightning'&&c.variant==='chain',sweep=c.variant==='sweep'
   const all=meteor||chain||sweep||c.variant==='thunder'
   const furrows=c.variant==='furrows'
   const count=all?c.enemies:furrows||c.type==='volley'?c.shots:burst?3:1
@@ -181,7 +186,7 @@ export function planCombat(input={},player=null){
     const targets=Array.from({length:count},(_,j)=>all?(first+j)%c.enemies:select(j))
     const victim=enemies[targets[0]],melee=c.type==='slash'
     const lane=side*(i%2===0?1:-1)
-    if(c.type==='special'){
+    if(isAngelic(c)){
       const {beat,event}=angelBeat(c,victim,{i,start:time,from,lane},rand)
       beats.push(beat)
       events.push(event)
@@ -205,7 +210,7 @@ export function planCombat(input={},player=null){
     const stance=melee?offset(center,yaw,-(1.48+(chooseDefense(victim,i)==='ward'?.83:chooseDefense(victim,i)==='guard'?.61:0))):center
     const run=Math.hypot(stance[0]-from[0],stance[2]-from[2])
     const travel=(fast?.76:1)*({step:.23+run*.083,dash:.14+run*.033,blink:.215,teleport:.43}[c.motion])
-    const charge=(c.variant==='cloud'?.69:c.variant==='pillar'?.56:0)+(fast?.62:ultimate?1.38:1)*(meteor?(heavy?2.05:1.68):(heavy?.82:.4)+(blade?0:.18)+rand()*.082+
+    const charge=bird?BIRD.leaves/pace:(c.variant==='cloud'?.69:c.variant==='pillar'?.56:0)+(fast?.62:ultimate?1.38:1)*(meteor?(heavy?2.05:1.68):(heavy?.82:.4)+(blade?0:.18)+rand()*.082+
       ({plunge:.41,drive:-.1,rise:.07,vortex:.22,lob:.14,pierce:.24,pulse:-.09}[c.variant]??0))
     const ready=time+travel,release=ready+charge
     const clip=skyCast?'water_serpent_summon':meteor?'ultimate_sun_charge':c.type==='lightning'?(c.variant==='thunder'?'water_serpent_summon':'staff_cast_beam'):isRanged(c.type)?'bow_draw_release':
@@ -225,9 +230,9 @@ export function planCombat(input={},player=null){
       const path=Math.hypot(enemy.home[0]-stance[0],enemy.home[2]-stance[2])
       const travelScale=melee||c.variant==='rain'||chain&&j?1:
         1+Math.max(0,path-10)*(isRanged(c.type)?.042:c.type==='beam'||c.type==='lightning'?.014:.052)
-      const flight=c.variant==='pillar'?.34:c.variant==='cloud'?.245:meteor?2.45:c.variant==='thunder'?.21:sweep?.12:({lightning:.155,slash:0,beam:.12,wave:.54,orb:.76,volley:.67,bow:.46,crossbow:.33}[c.type])*
+      const flight=bird?(BIRD.hits-BIRD.leaves)/pace:c.variant==='pillar'?.34:c.variant==='cloud'?.245:meteor?2.45:c.variant==='thunder'?.21:sweep?.12:({lightning:.155,slash:0,beam:.12,wave:.54,orb:.76,volley:.67,bow:.46,crossbow:.33}[c.type])*
         travelScale*(.92+rand()*.16)*(fast?.74:ultimate?1.13:1)*({lob:1.75,spiral:1.36,rain:1.22,pierce:.6,furrows:1.65}[c.variant]??1)
-      const slow=meteor?(enemies.length===1&&dodge?.49:0):dodge?(melee?.23:.49):0
+      const slow=bird?0:meteor?(enemies.length===1&&dodge?.49:0):dodge?(melee?.23:.49):0
       const contact=launch+flight+slow
       const event={variant:c.variant,id:events.length,beat:i,index:j,target,launch,contact,slow,flight,
         hold:c.variant==='pillar'?1.09:c.variant==='cloud'?.48:chain?.215:c.type==='lightning'?.23:sweep?.32:c.type==='beam'?(c.variant==='pulse'?.94:c.variant==='vortex'?1.1:heavy?.72:.42):0,defense,
@@ -239,6 +244,7 @@ export function planCombat(input={},player=null){
       }
       if(meteor){
         event.strike=contact
+        if(bird)event.pace=pace
         event.center=epicenter
       }
       events.push(event)
@@ -262,7 +268,7 @@ export function planCombat(input={},player=null){
         }
       }
     }
-    beat.end=finish+(meteor?1.86:blast?1.24:ultimate?.72:heavy?.54:fast?.26:.38)
+    beat.end=finish+(bird?(BIRD.take-BIRD.hits)/pace:meteor?1.86:blast?1.24:ultimate?.72:heavy?.54:fast?.26:.38)
     beats.push(beat)
     time=beat.end
     from=stance

@@ -7,9 +7,9 @@ import {combatLink,readCombat} from '../src/combat/links.js'
 const ids=filter=>filterCombatCatalog(filter).map(e=>e.id)
 const matches=query=>ids({query})
 
-test('All 38 combat variants have unique, compact descriptions and canonical playable configurations',()=>{
+test('All 39 combat variants have unique, compact descriptions and canonical playable configurations',()=>{
   const keys=Object.entries(variants).flatMap(([type,map])=>Object.keys(map).map(v=>type+'-'+v))
-  assert.equal(keys.length,38)
+  assert.equal(keys.length,39)
   assert.deepEqual(combatCatalog.map(e=>e.id).sort(),keys.sort())
   assert.equal(new Set(combatCatalog.map(e=>e.title)).size,keys.length)
   assert.equal(new Set(combatCatalog.map(e=>e.school)).size,Object.keys(attacks).length)

@@ -2722,5 +2722,9 @@ export const seedPlan={
   star:"ramiona gwiazdy",
   signs:"znaki",
   beats:"pulsy",
-  arms:"zwoje"
+  arms:"zwoje",
+  tails:"pióra ogona",
+  climb:"wzlot",
+  dive:"Nurkowanie",
+  sun:"Słońce",
 }

@@ -3,7 +3,7 @@ import {uploadPrefix} from './uploads.js'
 import {crater} from './craterSurface.js'
 import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'
-import {sat,smooth,stream,breaksGround,explosive} from './plan.js'
+import {sat,smooth,stream,breaksGround,explosive,fromSky} from './plan.js'
 import {waterWeight} from '../reactions/shoreMask.js'
 
 const tau=2*Math.PI
@@ -112,7 +112,7 @@ function stoneBatch(group,capacity,colors){
 // One terrain opening per opponent. Repeated salvos deepen the old basin
 // rather than stacking coplanar disks. All animation uses absolute seconds.
 export function createCraters(group,plan,colors){
-  const meteor=plan.config.type==='meteor'
+  const meteor=fromSky(plan.config)
   const {shore,compact}=plan.config
   const coast=meteor&&plan.config.variant==='comet'&&Number.isFinite(shore)
   if(coast&&shore>=1)return ()=>{}
@@ -141,7 +141,7 @@ export function createCraters(group,plan,colors){
   const pits=[...sites.values()]
   const force=plan.config.force/100
   for(const pit of pits){
-    pit.radius=(meteor?plan.config.variant==='cataclysm'?3.76:2.44:volley?1.12:plan.config.power==='ultimate'?2.17:1.55)*(.81+.19*force)
+    pit.radius=(meteor?{cataclysm:3.76,phoenix:3.5}[plan.config.variant]??2.44:volley?1.12:plan.config.power==='ultimate'?2.17:1.55)*(.81+.19*force)
     for(const other of pits){
       if(other===pit)continue
       pit.radius=Math.min(pit.radius,.48*Math.hypot(pit.x-other.x,pit.z-other.z))

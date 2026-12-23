@@ -2,7 +2,8 @@
 // took the place of the original) reproducibly via the headless CDP renderer
 // into assets/stills/<set>/ and updates assets/stills/manifest.json.
 // Usage:
-//   node scripts/bake-stills.mjs [--set redraw] [--ids 44,171] [--all] [--out <dir>] [--width 280] [--height 170] [--look cinematic] [--update-manifest]
+//   node scripts/bake-stills.mjs [--set redraw] [--ids 44,171] [--all] [--out <dir>] [--width 280] [--height 170] [--look cinematic] [--at <seconds>] [--update-manifest]
+// A moment given with --at stays in the manifest for the next time.
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -21,6 +22,7 @@ const updateManifest=defaultOut||hasFlag('--update-manifest')
 const width=Number(option('--width',280))
 const height=Number(option('--height',170))
 const look=option('--look','cinematic')
+const at=option('--at')
 const profile=path.resolve(option('--profile',path.join(root,'build','.browser-bake')))
 
 const manifest=JSON.parse(await readFile(manifestPath,'utf8'))
@@ -61,14 +63,15 @@ try{
   for(const id of ids){
     const e=byId.get(id)
     const span=e.duration/(e.energy||1)
-    const fraction=e.previewAt!=null?e.previewAt/span:e.cine?.hit!=null?e.cine.hit:.42
+    const time=at?Number(at):manifest.sets[set]?.[id]?.time
+    const fraction=time!=null?time/span:e.previewAt!=null?e.previewAt/span:e.cine?.hit!=null?e.cine.hit:.42
     const b64=await page.evaluate(`__bakeWebp(${id},${JSON.stringify(look)},${fraction},${width},${height})`)
     const buf=Buffer.from(b64,'base64')
     if(buf.toString('ascii',0,4)!=='RIFF'||buf.toString('ascii',8,12)!=='WEBP')throw Error('Invalid WebP output for #'+id)
     const filePath=path.join(outDir,id+'.webp')
     await writeFile(filePath,buf)
     const rel=path.relative(root,filePath).replaceAll('\\','/')
-    baked[id]={file:rel}
+    baked[id]={file:rel,...(time!=null?{time}:{})}
   }
   if(updateManifest){
     manifest.sets[set]={...manifest.sets[set],...baked}

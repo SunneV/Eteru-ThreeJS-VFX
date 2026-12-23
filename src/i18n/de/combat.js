@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Engelsschlag",
   specialAngelicDescription:"Entfalte strahlende Schwingen, steige über das Feld auf und stürze in eine goldene Schockwelle.",
+  specialPhoenix:"Phönix beschwören",
+  specialPhoenixDescription:"Eine brennende Feder entzündet einen Kreis, aus dem ein Phönix aufsteigt, herabstürzt und drei Rivalen umreißt.",
   slashChain:"Drei rote Schnitte",
   slashChainDescription:"Zwei Schnitte spalten den Schild, und der dritte hebt seinen Träger vom Boden ab.",
   slashRise:"Steigende Flut",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Lenke einen Blitz, leite ihn durch Gegner weiter oder schlage aus der Höhe zu.",
   attackSpecial:"Engelsschlag · Die Flügel öffnen sich an den Schulterblättern. Steige auf, lege sie zum Sturzflug an und ramme die Klinge ins Ziel. Die Stärke verändert Aufstieg, Spannweite und Einschlag.",
+  variantSpecialPhoenix:"Phönix beschwören · Eine Feder setzt den Kreis in Brand, und der Vogel steigt daraus auf. Er öffnet vier bis sechs Feuerschwingen, steigt hoch und stürzt mitten in die Gruppe. Die Stärke ändert das Tempo, der Seed die Schwingen.",
   attackMeteor:"Beschwöre einen Meteoriten 54 m über der Formation. Wechsle zwischen Kino und Seite, um den Fall zu beobachten.",
   attackSlash:"Geh näher heran und folge der Schwertkante.",
   attackWave:"Am höchsten Punkt jedes Schwungs löst sich eine Mondsichel von der Klinge.",

@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"branches de l’étoile",
   signs:"signes",
   beats:"pulsations",
-  arms:"spires"
+  arms:"spires",
+  tails:"plumes de la queue",
+  climb:"ascension",
+  dive:"Plongeon",
+  sun:"Soleil",
 }

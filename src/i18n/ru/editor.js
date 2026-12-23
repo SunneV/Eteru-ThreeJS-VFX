@@ -2722,5 +2722,9 @@ export const seedPlan={
   star:"лучи звезды",
   signs:"знаки",
   beats:"пульсации",
-  arms:"витки"
+  arms:"витки",
+  tails:"перья хвоста",
+  climb:"взлёт",
+  dive:"Пике",
+  sun:"Солнце",
 }

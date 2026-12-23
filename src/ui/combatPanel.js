@@ -5,7 +5,7 @@ import {paletteMarkup} from './paletteEditor.js'
 import {reactionChoices,reactionRanges} from '../core/reactionSettings.js'
 import {barrierOf,barrierCatalog} from '../combat/barrierCatalog.js'
 import {attackDamage} from '../combat/damage.js'
-import {shells,wingMotions,attacks,elements,powers,behaviors,movements,patterns,impacts,reactions,waves,maxShots,maxFurrows,maxOpponents,arenaRange,colorNames} from '../combat/plan.js'
+import {isAngelic,shells,wingMotions,attacks,elements,powers,behaviors,movements,patterns,impacts,reactions,waves,maxShots,maxFurrows,maxOpponents,arenaRange,colorNames} from '../combat/plan.js'
 import {mistControls} from '../combat/mistSettings.js'
 import {icon} from './icons.js'
 import {equipmentIcon} from './equipment.js'
@@ -24,7 +24,8 @@ const variantHints={
   wave:{furrows:'combatHints.variantWaveFurrows'},
   beam:{pillar:'combatHints.variantBeamPillar',sweep:'combatHints.variantBeamSweep'},
   lightning:{cloud:'combatHints.variantLightningCloud',chain:'combatHints.variantLightningChain',thunder:'combatHints.variantLightningThunder'},
-  orb:{detonate:'combatHints.variantOrbDetonate',supernova:'combatHints.variantOrbSupernova'}
+  orb:{detonate:'combatHints.variantOrbDetonate',supernova:'combatHints.variantOrbSupernova'},
+  special:{phoenix:'combatHints.variantSpecialPhoenix'}
 }
 const reactionHints={
   fracture:'combatHints.reactionFracture',shatter:'combatHints.reactionShatter',hit:'combatHints.reactionHit',
@@ -100,7 +101,7 @@ export function combatPage(c,page,mode){
     button('variants',icon('layers')+'<b>'+esc(variantName(c))+'</b><span>'+th('combat.browse')+'</span>'+icon('right'),null,t('combat.chooseVariant'),'cbVariant')+
     (furrows?range(c,'shots','combat.waves',1,maxFurrows):c.type==='wave'?field(th('combat.waveShape'),options('wave',waves)):'')+
     field(th('combat.power',{damage:attackDamage(c)}),options('power',powers))+
-    (c.type==='special'?field(th('combat.wingMotion'),options('wingMotion',wingMotions))+
+    (isAngelic(c)?field(th('combat.wingMotion'),options('wingMotion',wingMotions))+
       range(c,'wingPitch','combat.tilt',0,60):'')+
     field(c.count===1?th('combat.single'):th('combat.combo',{count:c.count}),numbers('count',6))+
     (c.type==='volley'?range(c,'shots','combat.shots',1,maxShots):'')+

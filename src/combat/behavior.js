@@ -1,3 +1,4 @@
+import {fromSky} from './kinds.js'
 import {sat,smooth,stream} from './math.js'
 
 // NPC intent is authored once, before the attack planner picks targets.
@@ -23,7 +24,7 @@ export function randomizeEnemies(c,enemies){
   }
   const spacing=2.28+.18*random()
   const rank=3.96+.61*random()
-  const sky=c.type==='meteor'||c.variant==='thunder'||c.variant==='rain'
+  const sky=fromSky(c)||c.variant==='thunder'||c.variant==='rain'
   for(const enemy of enemies){
     const i=enemy.i,lane=i-(enemies.length-1)/2
     const rng=stream(seed,i+1)
@@ -44,7 +45,7 @@ export function randomizeEnemies(c,enemies){
       else choices.push(defense==='hit'?'ward':'hit')
     }
     const stagger=(i%2?first:-first)*(.19+.26*rng())
-    if(c.type==='meteor'&&enemies.length>2){
+    if(fromSky(c)&&enemies.length>2){
       // A radial blast needs an open exit for each defender. An inner rank
       // would be thrown directly through a stationary outer defender.
       const angle=lane*Math.PI*2/enemies.length+(rng()-.5)*.14

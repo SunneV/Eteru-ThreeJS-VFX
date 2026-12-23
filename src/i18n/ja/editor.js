@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"星の角の数",
   signs:"記号の数",
   beats:"脈動の回数",
-  arms:"渦の筋の数"
+  arms:"渦の筋の数",
+  tails:"尾羽",
+  climb:"上昇の軌道",
+  dive:"急降下",
+  sun:"太陽",
 }

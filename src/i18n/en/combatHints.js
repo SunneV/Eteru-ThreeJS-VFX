@@ -1,6 +1,7 @@
 export default {
   attackLightning:'Channel an arc, chain between opponents or strike from above.',
   attackSpecial:'Angelic Strike · Wings open at the shoulder blades. Climb, fold into a dive and drive the blade into the target. Power changes the ascent, wingspan and impact.',
+  variantSpecialPhoenix:'Summon Phoenix · A feather sets the circle alight and the bird rises out of it. It opens four to six wings of fire, climbs and dives into the middle of the formation. Power changes the pace, the seed the wings.',
   attackMeteor:'Summon a meteor 54 m above the formation. Switch between Cinema and Side to inspect the fall.',
   attackSlash:'Close in and follow the edge of the sword.',
   attackWave:'A crescent leaves the blade at the peak of each swing.',

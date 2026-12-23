@@ -2,6 +2,7 @@ import {cameraOf} from '../core/registry.js'
 import {cameraPhase} from './cameraClock.js'
 export {cameraTime,cameraPhase,cameraRate,cameraCue} from './cameraClock.js'
 import {battleLight} from './battleCamera.js'
+import {hasView,viewAt} from './formViews.js'
 import {canStage,stageList} from './lenses.js'
 // Shots use normalized simulation time. Evaluation has no history: scrub,
 // replay, single-frame capture and the game module all get the same camera.
@@ -133,6 +134,7 @@ function tune(s,path,p){
 }
 const breakerOverheads=new Set([6,10,13])
 export function frameAt(s,t,motion){
+  if(hasView(s))return viewAt(s,isAutomatic(s)?cameraPhase(s,t):0)
   const cam=cameraOf(s)
   if(cam.rail&&(cam.battle?cam.battle(s):true)){
     if(!isAutomatic(s)||s.travel===0)return cam.overview?.(s)??null

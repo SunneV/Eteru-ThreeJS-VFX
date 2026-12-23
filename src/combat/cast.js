@@ -7,7 +7,8 @@ import {createWeapon} from './archery.js'
 import {createAngelMotion} from './angelMotion.js'
 import {createActor} from '../actors/index.js'
 import {clipPeak} from '../actors/clips.js'
-import {alignAngelPath,approach,isBlade,isRanged,offset,sat,smooth,yawTo} from './plan.js'
+import {layCircle} from './phoenix.js'
+import {alignAngelPath,approach,fromSky,isAngelic,isBlade,isRanged,offset,sat,smooth,yawTo} from './plan.js'
 
 const v=a=>new T.Vector3().fromArray(a)
 const staffAxis=new T.Vector3(),aimAxis=new T.Vector3(),orientation=new T.Quaternion(),swing=new T.Quaternion()
@@ -45,8 +46,8 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
   const c=plan.config,blade=isBlade(c.type),melee=c.type==='slash'
   const ranged=isRanged(c.type),sweep=c.variant==='sweep'
   const vertical=c.variant==='thunder'||c.variant==='cloud'||c.variant==='pillar'
-  const meteor=c.type==='meteor',sky=meteor||vertical
-  const special=c.type==='special',sword=blade||special
+  const meteor=fromSky(c),sky=meteor||vertical
+  const special=isAngelic(c),sword=blade||special
   const hero=makeUnit(group,'Attacker',sword||ranged?'knight':'mage',ranged?'bow':sword?'katana':'crystal_staff')
   const angel=special?createAngelMotion(hero):null
   const aimWeapon=ranged?createWeapon(hero,c.type,colors):null
@@ -206,10 +207,13 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
       if(c.variant==='chain'&&e.index)e.origin.copy(moves[b.i][e.index-1].end)
       if(meteor){
         e.landing=e.groupWard?e.end.clone():v(e.center)
-        e.origin.copy(e.landing)
-        if(c.variant==='comet')e.origin.x-=19
-        e.origin.y+=54
-        e.origin.z+=b.lane*(c.variant==='comet'?10:2)
+        if(e.pace)layCircle(e,c.seed,b.stance,b.yaw)
+        else{
+          e.origin.copy(e.landing)
+          if(c.variant==='comet')e.origin.x-=19
+          e.origin.y+=54
+          e.origin.z+=b.lane*(c.variant==='comet'?10:2)
+        }
       }
       if(melee)e.origin.copy(e.end)
       e.heading=e.end.clone().sub(e.origin)

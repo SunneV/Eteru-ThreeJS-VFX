@@ -1,7 +1,7 @@
 // Damage per contact, including a complete beam hold. A volley pays per shot.
 // Visual size, knockback force and palette never change the damage budget.
 const damage={
-  special:{angelic:68},
+  special:{angelic:68,phoenix:88},
   slash:{chain:19,rise:26,plunge:35,drive:22},
   wave:{direct:24,sway:21,spiral:29,furrows:14},
   beam:{channel:36,pulse:42,vortex:54,sweep:24,pillar:62},

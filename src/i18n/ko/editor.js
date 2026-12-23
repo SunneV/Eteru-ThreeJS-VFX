@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"별의 꼭짓점",
   signs:"문양 수",
   beats:"맥동 수",
-  arms:"소용돌이 줄기 수"
+  arms:"소용돌이 줄기 수",
+  tails:"꼬리깃",
+  climb:"상승 경로",
+  dive:"급강하",
+  sun:"태양",
 }

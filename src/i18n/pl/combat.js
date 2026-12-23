@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Anielskie uderzenie",
   specialAngelicDescription:"Rozwiń świetliste skrzydła, wznieś się nad polem walki i zanurkuj, wywołując złotą falę uderzeniową.",
+  specialPhoenix:"Przywołanie feniksa",
+  specialPhoenixDescription:"Płonące pióro zapala krąg, z którego wzbija się feniks. Ptak pikuje i zwala z nóg trzech rywali.",
   slashChain:"Trzy czerwone cięcia",
   slashChainDescription:"Dwa cięcia rozbijają tarczę, a trzecie odrywa obrońcę od ziemi.",
   slashRise:"Przypływ",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Wystrzel łuk elektryczny, połącz cele łańcuchem błyskawic lub uderz z nieba.",
   attackSpecial:"Anielskie uderzenie · Z łopatek wyrastają skrzydła. Wzbij się, złóż skrzydła i zanurkuj z ostrzem wymierzonym w cel. Moc zmienia wysokość lotu, rozpiętość skrzydeł i siłę uderzenia.",
+  variantSpecialPhoenix:"Przywołanie feniksa · Pióro podpala krąg, a z niego wyłania się ptak. Rozkłada od czterech do sześciu ognistych skrzydeł, wzbija się i pikuje w środek grupy. Moc zmienia tempo, a ziarno skrzydła.",
   attackMeteor:"Przywołaj meteoryt 54 m nad przeciwnikami. Przełącz kamerę kinową na widok z boku, aby obejrzeć jego lot.",
   attackSlash:"Skróć dystans i śledź ruch ostrza.",
   attackWave:"W szczytowym punkcie każdego zamachu z ostrza odrywa się półksiężyc.",

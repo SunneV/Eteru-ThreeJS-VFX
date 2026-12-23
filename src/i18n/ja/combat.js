@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"天翼の一閃",
   specialAngelicDescription:"光翼を広げて戦場の上空へと舞い上がり、黄金の衝撃波とともに急降下する。",
+  specialPhoenix:"フェニックス召喚",
+  specialPhoenixDescription:"燃える羽根が魔法陣に火を灯し、現れた不死鳥が舞い上がって急降下、3人の敵をなぎ倒します。",
   slashChain:"赤き三連斬",
   slashChainDescription:"二撃で盾を割り、三撃目でその担い手を宙へと打ち上げる。",
   slashRise:"昇潮",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"電撃の弧を放ち、相手の間を連鎖させるか上空から撃ち落とします。",
   attackSpecial:"天翼降臨撃 · 肩甲骨から翼を展開して上昇し、翼を畳んで急降下しながら標的へ刃を叩き込みます。威力に応じて上昇高度、翼幅、着弾の衝撃が変化します。",
+  variantSpecialPhoenix:"フェニックス召喚 · 羽根が魔法陣を燃え上がらせ、そこから不死鳥が現れます。4〜6枚の炎の翼を広げて上昇し、敵陣の中央へ急降下します。威力でテンポ、シードで翼が変わります。",
   attackMeteor:"隊列の上空 54 m に隕石を召喚します。「シネマ」と「サイド」を切り替えて落下を確認できます。",
   attackSlash:"間合いを詰め、剣の刃筋を追います。",
   attackWave:"各振りの頂点で刀身から三日月状の斬撃波が放たれます。",

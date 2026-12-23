@@ -4,7 +4,7 @@ Open the middle workspace card, select **Combat** on the editor toolbar, or open
 
 ## Directing an attack
 
-Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 38 variants into Blade, Magic, Ranged and Special. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
+Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 39 variants into Blade, Magic, Ranged and Special. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.
 
 Choose **Special → Angelic Strike** or open [the full attack](http://127.0.0.1:8080/?combat=special&variant=angelic&power=ultimate&seed=733&impact=launch&force=154&mist=true). **Forward tilt** adjusts the wing roots by 0–60° while airborne. The same dummy and sword sockets drive takeoff, two slower strokes at the apex and the dive. A direct hit launches a vertical wave through four rings over the target. An evade or guard prevents the eruption. In Creative, use `?creative=angelic` and open **Motion** to tune the wing and mist settings.
 
@@ -14,7 +14,7 @@ Open **Fight plans** for twelve editable sequences. **The Third Cut** breaks a g
 
 | Attack | Variants |
 | --- | --- |
-| Special | Angelic Strike with Falcon dive, Wing beats or Butterfly motion |
+| Special | Angelic Strike with Falcon dive, Wing beats or Butterfly motion, Summon Phoenix |
 | Sword | Chain, Rising, Dive, Thrust |
 | Blade wave | Straight, Swerve, Corkscrew with independent Crescent, Cross or Rift shape |
 | Beam | Channel, Pulse, Vortex, Sweep, Sky pillar |

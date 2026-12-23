@@ -19,5 +19,9 @@ export default {
   star:"points of the star",
   signs:"signs",
   beats:"pulses",
-  arms:"windings"
+  arms:"windings",
+  tails:"tail plumes",
+  climb:"way up",
+  dive:"dive",
+  sun:"sun"
 }

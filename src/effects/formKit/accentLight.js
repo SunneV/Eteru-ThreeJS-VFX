@@ -74,7 +74,8 @@ vec4 ring(float r,float a,float b,float id,float power,float drag){
   return vec4(warm(light)*(1.+.5*front),min(1.,light*power)*fade*smoothstep(1.,.93,r));
 }
 vec4 pool(vec2 p,float r,float power){
-  float b=past(life,vSeat.z)/vSeat.w,k=1.-ahead(life,vSeat.z)/vSeat.w,after=b<0.||b>1.?0.:(.65*exp(-7.*b)+.55*exp(-1.6*b))*(1.-b*b),before=k<0.||k>1.?0.:.5*k*k;
+  // A hair early: right at the moment the rounding of single pixels would show.
+  float start=vSeat.z-4e-6,b=past(life,start)/vSeat.w,k=1.-ahead(life,start)/vSeat.w,after=b<0.||b>1.?0.:(.65*exp(-7.*b)+.55*exp(-1.6*b))*(1.-b*b),before=k<0.||k>1.?0.:.5*k*k;
   float n=strata(vec3(p*3.4,pattern)),grit=lattice(vec3(p*19.,pattern+3.)),light=(after+before)*pow(max(0.,1.-r),2.2)*(.35+.65*n)*(.55+.6*grit);
   return vec4(mix(deep,body,.4+.5*n)*(1.+after),min(1.,light*power));
 }

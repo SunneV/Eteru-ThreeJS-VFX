@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Golpe angelical",
   specialAngelicDescription:"Abra as asas radiantes, eleve-se sobre o campo e mergulhe numa onda de choque dourada.",
+  specialPhoenix:"Invocar a fénix",
+  specialPhoenixDescription:"Uma pena em chamas acende um círculo de onde se ergue uma fénix que mergulha e derruba três rivais.",
   slashChain:"Três Cortes Rubros",
   slashChainDescription:"Dois cortes fendem o escudo e o terceiro ergue o portador do chão.",
   slashRise:"Maré Crescente",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Canalize um arco elétrico, faça o raio saltar entre os adversários ou ataque de cima.",
   attackSpecial:"Golpe angelical · As asas abrem-se junto às omoplatas. Suba, recolha-as ao mergulhar e crave a lâmina no alvo. A potência altera a subida, a envergadura e o impacto.",
+  variantSpecialPhoenix:"Invocar a fénix · Uma pena incendeia o círculo e dele surge a ave. Abre quatro a seis asas de fogo, sobe e mergulha no meio do grupo. A potência altera o ritmo e a semente altera as asas.",
   attackMeteor:"Invoque um meteoro 54 m acima da formação. Alterne entre Cinema e Lateral para observar a queda.",
   attackSlash:"Aproxime-se e acompanhe o fio da espada.",
   attackWave:"Um crescente sai da lâmina no auge de cada golpe.",

@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"pontas da estrela",
   signs:"sinais",
   beats:"pulsos",
-  arms:"espirais"
+  arms:"espirais",
+  tails:"penas da cauda",
+  climb:"subida",
+  dive:"Mergulho",
+  sun:"Sol",
 }

@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"a csillag ágai",
   signs:"jelek",
   beats:"lüktetések",
-  arms:"csavarulatok"
+  arms:"csavarulatok",
+  tails:"faroktollak",
+  climb:"emelkedés",
+  dive:"Zuhanó",
+  sun:"Nap",
 }

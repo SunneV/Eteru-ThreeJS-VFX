@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Golpe angelical",
   specialAngelicDescription:"Despliega unas alas radiantes, elévate sobre el campo y lánzate en picado hacia una onda expansiva dorada.",
+  specialPhoenix:"Invocar al fénix",
+  specialPhoenixDescription:"Una pluma ardiente enciende un círculo del que surge un fénix que se eleva, cae en picado y derriba a tres rivales.",
   slashChain:"Tres tajos rojos",
   slashChainDescription:"Dos tajos parten el escudo y el tercero alza a su portador del suelo.",
   slashRise:"Marea creciente",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Canaliza un arco, encadénalo entre rivales o descarga el rayo desde arriba.",
   attackSpecial:"Golpe angelical · Despliega las alas desde los omóplatos. Asciende, pliega las alas para lanzarte en picado y clava la espada en el objetivo. La potencia modifica el ascenso, la envergadura y el impacto.",
+  variantSpecialPhoenix:"Invocar al fénix · Una pluma prende el círculo y de él surge el ave. Abre de cuatro a seis alas de fuego, asciende y cae en picado en medio del grupo. La potencia cambia el ritmo y la semilla, las alas.",
   attackMeteor:"Invoca un meteorito a 54 m sobre la formación. Alterna entre Cinemática y Lateral para observar su caída.",
   attackSlash:"Acércate y sigue el filo de la espada.",
   attackWave:"Una media luna sale de la hoja en el punto álgido de cada golpe.",

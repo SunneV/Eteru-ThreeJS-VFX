@@ -2720,5 +2720,9 @@ export const seedPlan={
   star:"Zacken des Sterns",
   signs:"Zeichen",
   beats:"Pulse",
-  arms:"Windungen"
+  arms:"Windungen",
+  tails:"Schweiffedern",
+  climb:"Aufstieg",
+  dive:"Sturz",
+  sun:"Sonne",
 }

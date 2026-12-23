@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Angyali csapás",
   specialAngelicDescription:"Bontsd ki fénylő szárnyaidat, emelkedj a harcmező fölé, majd csapj le arany lökéshullámmal.",
+  specialPhoenix:"Főnix megidézése",
+  specialPhoenixDescription:"Egy égő toll lángra gyújt egy kört, amelyből főnix emelkedik fel, majd lecsap és három ellenfelet leterít.",
   slashChain:"Három vörös vágás",
   slashChainDescription:"Két vágás széthasítja a pajzsot, a harmadik pedig elemel a földről.",
   slashRise:"Feltörő áradat",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Vezess végig egy elektromos ívet, vezesd tovább ellenfelek között, vagy sújts le felülről.",
   attackSpecial:"Angyali csapás · A szárnyak a lapockáknál nyílnak ki. Emelkedj fel, zuhanás közben csukd össze őket, és vágd a pengét a célpontba. Az erő módosítja az emelkedést, a szárnyfesztávot és a becsapódást.",
+  variantSpecialPhoenix:"Főnix megidézése · A toll lángra gyújtja a kört, és felszáll belőle a madár. Négy-hat tűzszárnyat nyit, felemelkedik, majd a csoport közepébe csap. Az erő a tempót, a mag a szárnyakat változtatja.",
   attackMeteor:"Idézz meteort 54 m-rel az alakzat fölé. A zuhanás megfigyeléséhez válts a Mozi és az Oldalnézet között.",
   attackSlash:"Zárkózz fel, és kövesd a kard élét.",
   attackWave:"Minden lendítés csúcspontján egy holdsarló alakú hullám válik le a pengéről.",

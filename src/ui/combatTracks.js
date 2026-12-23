@@ -1,7 +1,7 @@
 import {listeners} from '../engine/listeners.js'
 import {formatNumber,label,onLanguageChange,t} from '../i18n/runtime.js'
 import {attackName,npc as npcLabel,term,variantName} from './combatText.js'
-import {attacks,elements,impacts,movements,reactions} from '../combat/plan.js'
+import {attacks,elements,fromSky,impacts,movements,reactions} from '../combat/plan.js'
 import {combatCameraCuts} from '../combat/direction.js'
 import {icon} from './icons.js'
 
@@ -77,7 +77,7 @@ export function buildCombatTracks(plan,config=plan.config){
       finish=Math.max(finish,hit.contact+hit.hold)
     }
     const audience=audienceSize(byTarget.size)
-    const info=hits[0].blastRadius?t('combatTimeline.explosion')+' · '+audience:c.type==='meteor'?name+' · '+audience:
+    const info=hits[0].blastRadius?t('combatTimeline.explosion')+' · '+audience:fromSky(c)?name+' · '+audience:
       hits.length>1?t('combatTimeline.shots',{count:hits.length})+' · '+audience:target(hits[0])
     const end=beats[i+1]?.start??duration
     if(camera){

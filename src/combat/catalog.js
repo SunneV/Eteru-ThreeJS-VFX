@@ -3,7 +3,7 @@ import english from '../i18n/en/combatCatalog.js'
 import {attacks,combatConfig,variants} from './plan.js'
 
 const schools={
-  special:['Special','Divine Arts','angel wings falcon dive anioł anielskie anielskiego uderzenie lot skrzydła pióra sokół'],
+  special:['Special','Divine Arts','angel wings falcon dive anioł anielskie anielskiego uderzenie lot skrzydła pióra sokół feniks ptak ognisty przywołanie'],
   slash:['Blade','Swordplay','miecz miecza mieczem szermierka cięcie cięcia cios katana'],
   wave:['Blade','Blade Waves','miecz fala fale ostrza ostrze cięcie dystansowe'],
   beam:['Magic','Beams','laser lasery promień promienie strumień wiązka wiązki'],
@@ -22,6 +22,7 @@ const aliases={
   direct:'prosty lot',sway:'skręt zakrzywiony',spiral:'spirala wirujący',channel:'ciągły',vortex:'wir',
   pillar:'słup światła z nieba',cloud:'piorun z chmury grzmot',
   sweep:'zamiatanie szeroki przemiatanie',pulse:'puls impuls',arc:'wyładowanie elektryczne',thunder:'pioruny z nieba',
+  phoenix:'feniks ognisty ptak przywołanie krąg wybuch',
   comet:'kometa',fall:'upadek spadanie',cataclysm:'kataklizm eksplozja',lob:'parabola wysoki tor',
   detonate:'detonacja wybuch eksplozja fala uderzeniowa',supernova:'supernowa wybuch eksplozja',
   crown:'korona',rain:'deszcz',fan:'wachlarz',burst:'seria potrójna',pierce:'przebicie',
@@ -42,6 +43,8 @@ function entry(id,title,summary,settings){
 export const combatCatalog=[
   entry('special-angelic',english.specialAngelic,english.specialAngelicDescription,
     {seed:733,skin:'light',defenses:['hit'],power:'ultimate',camera:'cinema',impact:'launch',force:154}),
+  entry('special-phoenix',english.specialPhoenix,english.specialPhoenixDescription,
+    {seed:419,skin:'fire',defenses:['hit','hit','hit'],power:'ultimate',camera:'cinema',impact:'launch',force:160}),
   entry('slash-chain',english.slashChain,english.slashChainDescription,
     {seed:179,skin:'eclipse',defenses:['shatter'],count:3,motion:'dash',impact:'launch',force:142}),
   entry('slash-rise',english.slashRise,english.slashRiseDescription,

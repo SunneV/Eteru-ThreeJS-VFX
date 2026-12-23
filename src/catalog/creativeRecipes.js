@@ -106,7 +106,9 @@ const COMBAT_TYPE_BLOCKS = {
   bow: {lead: 'blk-homing-ribbons', impact: 'blk-impact-flash', wave: 'blk-spark-burst'},
   crossbow: {lead: 'blk-zoltraak-barrage', impact: 'blk-spark-burst', wave: 'blk-shockwave-ring'},
   lightning: {lead: 'blk-arc-lightning', impact: 'blk-impact-flash', wave: 'blk-ground-crack'},
-  meteor: {lead: 'blk-inferno-plume', impact: 'blk-crater-burst', wave: 'blk-shockwave-ring'}
+  meteor: {lead: 'blk-inferno-plume', impact: 'blk-crater-burst', wave: 'blk-shockwave-ring'},
+  // Only the summoned phoenix gets here, the angelic strike has a block of its own.
+  special: {lead: 'blk-inferno-plume', impact: 'blk-crater-burst', wave: 'blk-shockwave-ring'}
 }
 
 export function combatToCreativeDoc(combatCfg = {}) {
@@ -130,6 +132,7 @@ export function combatToCreativeDoc(combatCfg = {}) {
     ? combatCfg.colors.slice(0, 3)
     : ['#2e0d08', '#f55314', '#ffe794']
   const director = normalizeColorDirector({enabled: true, mode: 'duotone'}, colors)
+  const falls = combatCfg.type === 'meteor' || combatCfg.type === 'special'
   const spec = COMBAT_TYPE_BLOCKS[combatCfg.type] || COMBAT_TYPE_BLOCKS.orb
   const count = clamp(Number(combatCfg.count ?? 1) || 1, 1, 6)
   const duration = +(2.6 + count * 0.55).toFixed(2)
@@ -158,11 +161,11 @@ export function combatToCreativeDoc(combatCfg = {}) {
       duration,
       seed: ((combatCfg.seed ?? 701) + 31) >>> 0,
       array: count > 1 ? {count, pattern: 'fan', radius: 0.9, arcDeg: Math.min(120, count * 22), stagger: 0.12} : null,
-      motion: ['orb', 'wave', 'meteor'].includes(combatCfg.type)
+      motion: falls || ['orb', 'wave'].includes(combatCfg.type)
         ? {
-            mode: combatCfg.type === 'meteor' ? 'linear' : 'arc',
-            from: combatCfg.type === 'meteor' ? [-1.5, 5.5, -1.8] : [0, 1.2, -2.0],
-            to: [0, combatCfg.type === 'meteor' ? 0.1 : 1.1, 2.2],
+            mode: falls ? 'linear' : 'arc',
+            from: falls ? [-1.5, 5.5, -1.8] : [0, 1.2, -2.0],
+            to: [0, falls ? 0.1 : 1.1, 2.2],
             arcHeight: combatCfg.type === 'orb' ? 0.8 : 0.25,
             orientToPath: true,
             ease: 'cubicIn'

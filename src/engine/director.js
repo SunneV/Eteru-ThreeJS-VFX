@@ -5,6 +5,7 @@ import {canStage,stageMovement} from './lenses.js'
 import {cameraOf} from '../core/registry.js'
 import {frameAt,isAutomatic} from './storyboard.js'
 import {contacts} from './events/index.js'
+import {hasView} from './formViews.js'
 import {poseRate} from './clock.js'
 import {Vector3,Quaternion} from 'three'
 
@@ -15,6 +16,7 @@ const cutoff=(x,a,b)=>min(1,max(0,(x-a)/(b-a)))
 const smooth=x=>x*x*(3-2*x)
 export function autoShot(s){
   if(s.viewMode==='normal'||s.shieldMode==='still')return 'fixed'
+  if(hasView(s))return contacts(s).length?'impact':'fixed'
   if(isBattle(s)&&s.main!==false)return 'story'
   if(s.shieldMode==='powered')return 'fixed'
   // A kind's camera says whether it has a story rail, a lead shot, holds

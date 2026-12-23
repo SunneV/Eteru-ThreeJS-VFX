@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"천사의 일격",
   specialAngelicDescription:"빛나는 날개를 펼쳐 전장 위로 솟구친 뒤, 황금빛 충격파를 일으키며 급강하합니다.",
+  specialPhoenix:"불사조 소환",
+  specialPhoenixDescription:"불타는 깃털이 마법진에 불을 붙이고, 솟아오른 불사조가 급강하해 적 세 명을 쓰러뜨립니다.",
   slashChain:"붉은 세 번 베기",
   slashChainDescription:"두 번 베어 방패를 가르고, 마지막 일격으로 방패 든 적을 공중에 띄웁니다.",
   slashRise:"솟구치는 물결",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"번개 줄기를 모아 상대 사이로 연쇄시키거나 위에서 내리치세요.",
   attackSpecial:"천사의 강타 · 날개를 어깨뼈에서 펼칩니다. 솟구쳐 오른 뒤 몸을 접어 급강하하고 검을 대상에 꽂으세요. 위력에 따라 상승, 날개 폭, 충격이 달라집니다.",
+  variantSpecialPhoenix:"불사조 소환 · 깃털이 마법진을 불태우면 그 안에서 새가 솟아오릅니다. 네 장에서 여섯 장의 불꽃 날개를 펼치고 상승한 뒤 적진 한가운데로 급강하합니다. 위력은 속도를, 시드는 날개를 바꿉니다.",
   attackMeteor:"대형 위 54 m 높이에 운석을 소환합니다. 시네마와 측면을 전환해 낙하를 살펴보세요.",
   attackSlash:"다가가 검날을 따라 움직이세요.",
   attackWave:"휘두를 때마다 정점에서 초승달 파동이 검을 떠납니다.",

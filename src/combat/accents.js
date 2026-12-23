@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {dashProgress,isBlade,isRanged,sat,smooth,stream} from './plan.js'
+import {dashProgress,isAngelic,isBlade,isRanged,sat,smooth,stream} from './plan.js'
 import {eddy,chargeEnergy} from './volume.js'
 
 const up=new T.Vector3(0,1,0),tau=2*Math.PI
@@ -20,8 +20,8 @@ function trailSeeds(c,i){
 export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,seedCloud,charge,ground,emit,light}){
   const blade=isBlade(c.type),ranged=isRanged(c.type),melee=c.type==='slash'
   const warp=c.motion==='teleport',skip=c.motion==='blink',dash=c.motion==='dash'
-  const trails=warp||skip||c.type==='special'?null:eventsByBeat.map((_,i)=>trailSeeds(c,i))
-  const chargeSeeds=ranged||c.type==='special'?null:eventsByBeat.map((_,i)=>
+  const trails=warp||skip||isAngelic(c)?null:eventsByBeat.map((_,i)=>trailSeeds(c,i))
+  const chargeSeeds=ranged||isAngelic(c)?null:eventsByBeat.map((_,i)=>
     Float64Array.from({length:c.compact?24:68},stream(c.seed,i+722)))
   const p=new T.Vector3(),v=new T.Vector3(),d=new T.Vector3(),center=new T.Vector3(),normal=new T.Vector3()
   function motion(b,pose,t){

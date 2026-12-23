@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"天使斩",
   specialAngelicDescription:"展开辉光之翼，升至战场上空，再俯冲而下，掀起金色冲击波。",
+  specialPhoenix:"召唤凤凰",
+  specialPhoenixDescription:"燃烧的羽毛点燃法阵，凤凰从中升起，俯冲而下，击倒三名对手。",
   slashChain:"三重赤斩",
   slashChainDescription:"前两斩劈开护盾，第三斩将持盾者挑离地面。",
   slashRise:"涌潮上挑",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"引导一道电弧，在敌人之间连锁跳跃，或自高空劈落。",
   attackSpecial:"天使强袭 · 双翼自肩胛展开，攀升后收翼俯冲，将剑刃贯入目标。威力会影响攀升高度、翼展大小与冲击力。",
+  variantSpecialPhoenix:"召唤凤凰 · 羽毛点燃法阵，凤凰自其中升起。它展开四到六只火焰之翼，直上高空，再俯冲到敌阵中央。威力改变节奏，种子改变翅膀。",
   attackMeteor:"在阵型上方 54 m 处召唤陨石。可在“电影”与“侧面”视角间切换以观察坠落轨迹。",
   attackSlash:"贴近目标，顺剑锋展开斩击。",
   attackWave:"每次挥砍达到顶点时，刃口会斩出一道月牙剑气。",

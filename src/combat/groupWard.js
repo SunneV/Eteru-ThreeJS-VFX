@@ -2,7 +2,7 @@ import * as T from 'three'
 import {byBeat,lastContact} from './events.js'
 import {createBlockContext} from '../core/blocks.js'
 import {createTracker,makeBlockMaterial} from '../blocks/shared.js'
-import {maxOpponents,smooth} from './plan.js'
+import {fromSky,maxOpponents,smooth} from './plan.js'
 import {opening,shatteredGlass,spiderweb} from './wardFracture.js'
 import {attackDamage} from './damage.js'
 
@@ -20,7 +20,7 @@ export function applyGroupWard(plan){
   const hp=plan.config.wardHp??240,hpMode=plan.config.durability==='hp'
   const field=plan.groupWard={center,radius,caster:protector-1,start:0,breach:Infinity,fortitude,hp}
   // A meteor has one physical body and several per-victim reaction events.
-  const meteor=type==='meteor'
+  const meteor=fromSky(plan.config)
   const batches=meteor?byBeat(plan):null
   const impacts=plan.events.filter(e=>!e.secondary&&(!meteor||!e.index)).sort(byContact)
   let spent=0
@@ -50,7 +50,7 @@ export function applyGroupWard(plan){
 export function intercept(plan,e,origin){
   const {center,radius}=plan.groupWard
   const {type,variant}=plan.config
-  if(type==='meteor')return center.clone().setY(center.y+radius)
+  if(fromSky(plan.config))return center.clone().setY(center.y+radius)
   const point=new T.Vector3().fromArray(plan.enemies[e.target].home)
   if(variant==='thunder'||variant==='pillar'||variant==='cloud'||type==='volley'&&variant==='rain'){
     point.y=center.y+Math.sqrt(radius*radius-point.distanceToSquared(center))

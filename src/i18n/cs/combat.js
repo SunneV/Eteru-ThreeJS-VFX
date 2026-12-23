@@ -105,6 +105,8 @@ export const combat={
 export const combatCatalog={
   specialAngelic:"Andělský úder",
   specialAngelicDescription:"Rozepni zářivá křídla, vznes se nad bojiště a střemhlav udeř ve zlaté rázové vlně.",
+  specialPhoenix:"Vyvolání fénixe",
+  specialPhoenixDescription:"Hořící pero zapálí kruh, z něhož vzlétne fénix, střemhlav udeří a srazí tři soupeře.",
   slashChain:"Tři rudé seky",
   slashChainDescription:"Dva seky rozetnou štít a třetí zvedne jeho nositele ze země.",
   slashRise:"Stoupající příliv",
@@ -199,6 +201,7 @@ export const combatCatalog={
 export const combatHints={
   attackLightning:"Veďte elektrický oblouk, přeskakujte mezi protivníky nebo udeřte shora.",
   attackSpecial:"Andělský úder · Křídla se rozevřou u lopatek. Vyšplhejte vzhůru, složte křídla do střemhlavého letu a vrazte čepel do cíle. Síla ovlivňuje vzlet, rozpětí křídel i dopad.",
+  variantSpecialPhoenix:"Vyvolání fénixe · Pero zapálí kruh a vyletí z něj pták. Rozevře čtyři až šest ohnivých křídel, vystoupá a střemhlav udeří doprostřed skupiny. Síla mění tempo, seed křídla.",
   attackMeteor:"Přivolejte meteor 54 m nad skupinu. Přepínejte mezi kamerou Kino a Boční a sledujte jeho pád.",
   attackSlash:"Přibližte se a sledujte ostří meče.",
   attackWave:"V nejvyšším bodě každého švihu vyletí od čepele srpek.",
