@@ -35,6 +35,19 @@ local function tints(dark, middle, bright, lit)
 	return low, high
 end
 
+-- What multiplies the picture of a feather in the same steps: its foot lies in
+-- the shadow of the arm, the light of the sun turns it from red to gold.
+local function shades(dark)
+	local list = {}
+	for step = 0, TINTS do
+		local u = step / TINTS
+		local foot = Color3.new(dark, dark * 0.7, dark * 0.56):Lerp(Color3.new(1, 0.86, 0.72), u * 0.6)
+		local tip = Color3.new(1, 0.74, 0.6):Lerp(Color3.new(1, 0.9, 0.84), u)
+		list[step + 1] = Kit.colors(foot, tip, tip)
+	end
+	return list
+end
+
 local function open(k, T)
 	local u = (T - M.opens - 0.13 * k) / 0.85
 	return if u <= 0 then 0 else 1 - exp(-3.1 * u) * cos(3.3 * u)
@@ -63,6 +76,16 @@ function Bird.new(root, holder, studs, tier)
 	self.part = Kit.anchor("Bird", root.CFrame, holder)
 	self.arms, self.ahead, self.behind, self.past = {}, {}, {}, {}
 	self.groups, self.loose, self.tips = {}, {}, {}
+	local rich = Kit.rich
+	local flame = { picture = "Flame", tile = 3.4 * studs, foot = 1.7, tip = 0.4, segments = tier.segments }
+	-- Streams of fire with an end that thins out.
+	local function sheet(options)
+		for name, value in flame do
+			options[name] = options[name] or value
+		end
+		return Kit.look(options)
+	end
+	self.sheet = sheet
 	local looks = {}
 	for pair = 0, Look.pairs - 1 do
 		local lit = if pair == 0 then 1 else 0.55
@@ -76,7 +99,8 @@ function Bird.new(root, holder, studs, tier)
 			local low, high = tints(set[1], set[2], set[3], lit)
 			looks[pair][kind] = {
 				low = low,
-				high = high,
+				high = if rich then shades(({ 0.84, 0.72 })[kind]) else high,
+				sheet = Kit.look({ picture = ({ "Feather", "Covert" })[kind], emission = 0.08, segments = tier.segments, foot = 1.34, tip = 1.34 }),
 				foot = Kit.look({ color = low[1], emission = 0.12, segments = tier.segments, alpha = { { 0, 0.6 }, { 1, 0.95 } } }),
 				tip = Kit.look({ color = high[1], emission = 0.2, segments = tier.segments, alpha = { { 0, 0.95 }, { 0.8, 0.9 }, { 1, 0.3 } } }),
 				whole = Kit.look({ color = high[1], emission = 0.16, segments = tier.segments, alpha = { { 0, 0.6 }, { 0.3, 0.92 }, { 0.8, 0.88 }, { 1, 0.3 } } }),
@@ -85,13 +109,14 @@ function Bird.new(root, holder, studs, tier)
 	end
 	local quill = Kit.look({ color = Kit.colors(gold, body), emission = 0.6, segments = 6, alpha = { { 0, 0.9 }, { 1, 0.9 } } })
 	local vane = Kit.look({ color = Kit.colors(body, deep:Lerp(body, 0.4), deep), emission = 0.6, segments = 6, alpha = { { 0, 0.9 }, { 0.7, 0.8 }, { 1, 0.1 } } })
+	local single = Kit.look({ picture = "Feather", emission = 0.35, segments = 6, foot = 1.3, tip = 1.3 })
 	local kept, due = 0, 0
 	for _, row in Look.feathers do
 		local side, s, pair, lift, id, long, wide = table.unpack(row)
 		due += tier.share
 		if pair > 7 then
 			if pair == 8 or due >= kept + 1 then
-				table.insert(self.loose, { first = pair == 8, a = s * 2 * math.pi, late = lift, id = id, long = long, wide = wide, leaf = Kit.leaf(root, quill, vane) })
+				table.insert(self.loose, { first = pair == 8, a = s * 2 * math.pi, late = lift, id = id, long = long, wide = wide, leaf = Kit.leaf(root, quill, vane, 0, single) })
 			end
 		elseif due >= kept + 1 then
 			kept += 1
@@ -113,50 +138,85 @@ function Bird.new(root, holder, studs, tier)
 				born = M.rises + 0.1 + 1.05 * s + 0.12 * pair + (0.115 - lift) * 2.4 + 0.2 * id + (1 - smooth(0.02, 0.05, lift)) * (0.95 + 0.15 * s),
 				on = Flight.weights(s),
 				look = look,
-				leaf = if outer and tier.leaves then Kit.leaf(self.part, look.foot, look.tip, front) else nil,
-				strand = if outer and tier.leaves then nil else Kit.strand(self.part, look.whole, front),
+				leaf = if rich or outer and tier.leaves then Kit.leaf(self.part, look.foot, look.tip, front, look.sheet) else nil,
+				strand = if rich or outer and tier.leaves then nil else Kit.strand(self.part, look.whole, front),
 			})
 		end
 	end
 	self:dress()
+	self.waiting = table.clone(self.groups)
 	return self
+end
+
+-- Makes the beams of some feathers ahead of time, so that the opening wings do
+-- not have to wait for all of them at once.
+function Bird:prepare(count)
+	for key, group in self.waiting do
+		for _ = 1, count do
+			local f = group.list[(group.ready or 0) + 1]
+			if not f then
+				self.waiting[key] = nil
+				return
+			end
+			group.ready = (group.ready or 0) + 1
+			local leaf = f.leaf
+			if leaf and leaf.one then
+				Kit.prepare(leaf.one)
+			elseif f.strand then
+				Kit.prepare(f.strand)
+			end
+		end
+		return
+	end
 end
 
 -- Body, tail, crest, the fire of the dive and what burns off the wings.
 function Bird:dress()
-	local tier, part, root = self.tier, self.part, self.root
+	local tier, part, root, rich, sheet = self.tier, self.part, self.root, Kit.rich, self.sheet
 	local skin = Kit.look({ color = Kit.colors(deep:Lerp(black, 0.35), deep:Lerp(body, 0.2)), emission = 0.1, segments = 6, front = 1.4, alpha = { { 0, 1 }, { 1, 1 } } })
 	local heart = Kit.look({ color = Kit.colors(deep:Lerp(body, 0.7), body:Lerp(glow, 0.3)), emission = 0.5, segments = 6, front = 1.9, alpha = { { 0, 0.75 }, { 1, 0.75 } } })
 	local beak = Kit.look({ color = Kit.colors(gold, glow), emission = 0.8, segments = 4, front = 2, alpha = { { 0, 1 }, { 1, 1 } } })
 	self.skin, self.heart = {}, {}
 	for i = 1, 6 do
+		if rich then
+			-- Whole rows of scales on every piece of the body.
+			skin = Kit.look({ picture = "Scales", emission = 0.12, segments = 6, front = 1.4, times = ({ 2, 1, 1, 2, 1, 1 })[i] })
+		else
+			self.heart[i] = Kit.strand(part, heart)
+		end
 		self.skin[i] = Kit.strand(part, skin)
-		self.heart[i] = Kit.strand(part, heart)
 	end
 	self.beak = { Kit.strand(part, beak), Kit.strand(part, beak) }
 	self.eye = Kit.ball("Eye", glow, part)
 	local low = Kit.look({ color = Kit.colors(deep, deep:Lerp(body, 0.55)), emission = 0.35, segments = tier.segments, front = -0.5, alpha = { { 0, 0.8 }, { 1, 0.85 } } })
 	local high = Kit.look({ color = Kit.colors(deep:Lerp(body, 0.55), body:Lerp(glow, 0.2), deep), emission = 0.45, segments = tier.segments, front = -0.5, alpha = { { 0, 0.85 }, { 0.6, 0.7 }, { 1, 0 } } })
 	self.tail, self.crest, self.cone, self.licks = {}, {}, {}, {}
+	local plume = sheet({ color = Kit.colors(Color3.new(1, 1, 0.9), Color3.new(1, 0.86, 0.7), Color3.new(1, 0.6, 0.4)), emission = 0.35, front = -0.5, run = 0.7, foot = 1, tip = 1.5, alpha = { { 0, 0.9 }, { 0.6, 0.85 }, { 1, 0 } } })
+	local crown = Kit.look({ picture = "Streak", color = Kit.colors(Color3.new(1, 1, 1), Color3.new(1, 0.7, 0.4)), emission = 0.7, segments = 6, front = 1.5, foot = 1.4, alpha = { { 0, 0.9 }, { 1, 0 } } })
 	for i = 1, Look.tails do
-		self.tail[i] = { a = 2 * (i - 1) / (Look.tails - 1) - 1, id = i, long = (i * 0.618) % 1, wide = 0.8 + 0.4 * ((i * 0.377) % 1), leaf = Kit.leaf(root, low, high) }
+		self.tail[i] = { a = 2 * (i - 1) / (Look.tails - 1) - 1, id = i, long = (i * 0.618) % 1, wide = 0.8 + 0.4 * ((i * 0.377) % 1), leaf = Kit.leaf(root, low, high, 0, plume) }
 	end
 	for i = 1, 3 do
-		self.crest[i] = { a = i - 2, id = i + 20, strand = Kit.strand(part, Kit.look({ color = Kit.colors(gold, body, deep), emission = 0.8, segments = 6, front = 1.5, alpha = { { 0, 0.9 }, { 1, 0 } } })) }
+		self.crest[i] = { a = i - 2, id = i + 20, strand = Kit.strand(part, if rich then crown else Kit.look({ color = Kit.colors(gold, body, deep), emission = 0.8, segments = 6, front = 1.5, alpha = { { 0, 0.9 }, { 1, 0 } } })) }
 	end
 	local pressed = Kit.look({ color = Kit.colors(glow, body, deep), segments = tier.segments, front = 2.5, alpha = { { 0, 0 }, { 0.12, 0.6 }, { 1, 0 } } })
+	if rich then
+		pressed = sheet({ color = Kit.colors(Color3.new(1, 1, 1), Color3.new(1, 0.8, 0.55), Color3.new(1, 0.45, 0.3)), emission = 0.6, front = 2.5, run = 1.6, foot = 1.4, tip = 1.2, alpha = { { 0, 0 }, { 0.12, 0.8 }, { 1, 0 } } })
+	end
 	for i = 1, tier.cone do
 		self.cone[i] = { a = 2 * i / tier.cone, id = i + 40, long = (i * 0.618) % 1, strand = Kit.strand(root, pressed) }
 	end
 	local spark = Kit.look({ color = Kit.colors(body, deep:Lerp(body, 0.5)), segments = 6, front = 0.6, alpha = { { 0, 0 }, { 1, 0.5 } } })
 	local lick = Kit.look({ color = Kit.colors(deep:Lerp(body, 0.5), deep), segments = 6, front = 0.6, alpha = { { 0, 0.5 }, { 1, 0 } } })
+	local tongue = sheet({ color = Kit.colors(Color3.new(1, 0.95, 0.8), Color3.new(1, 0.72, 0.5)), emission = 0.25, front = 0.6, run = 0.9, foot = 1.5, tip = 0.5, alpha = { { 0, 0 }, { 0.3, 0.9 }, { 0.7, 0.7 }, { 1, 0 } } })
 	for i = 1, tier.licks do
 		local s = 0.3 + 0.7 * ((i - 1) // 2 + (i * 0.618) % 1) * 2 / tier.licks
-		self.licks[i] = { side = if i % 2 == 0 then 1 else -1, s = math.min(1, s), on = Flight.weights(s), id = i + 60, long = (i * 0.377) % 1, wide = 0.7 + 0.5 * ((i * 0.733) % 1), leaf = Kit.leaf(root, spark, lick) }
+		self.licks[i] = { side = if i % 2 == 0 then 1 else -1, s = math.min(1, s), on = Flight.weights(s), id = i + 60, long = (i * 0.377) % 1, wide = 0.7 + 0.5 * ((i * 0.733) % 1), leaf = Kit.leaf(root, spark, lick, 0, tongue) }
 	end
-	-- Both wing tips draw a line of light into the air.
+	-- Both wing tips draw lines of light into the air.
 	self.trails = {}
-	for _, side in { -1, 1 } do
+	for i = 1, (if rich then tier.trails else 1) * 2 do
+		local side, k = if i % 2 == 1 then -1 else 1, (i - 1) // 2
 		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 		a.Parent, b.Parent = part, part
 		local trail = Instance.new("Trail")
@@ -164,14 +224,21 @@ function Bird:dress()
 		trail.FaceCamera = true
 		trail.LightInfluence = 0
 		trail.LightEmission = 1
-		trail.Lifetime = 0.55
+		trail.Lifetime = 0.55 + 0.12 * (k * 2 % 3)
 		trail.MinLength = 0.3
 		trail.Color = Kit.colors(glow, body, deep)
 		trail.Transparency = Kit.numbers({ { 0, 0.35 }, { 0.5, 0.7 }, { 1, 1 } })
 		trail.WidthScale = Kit.numbers({ { 0, 1 }, { 1, 0.1 } })
+		if rich then
+			trail.Texture = Kit.address("Streak")
+			trail.TextureMode = Enum.TextureMode.Stretch
+			trail.Color = Kit.colors(Color3.new(1, 1, 1), Color3.new(1, 0.8, 0.5), deep)
+			trail.Transparency = Kit.numbers({ { 0, 1 }, { 0.08, 0.05 }, { 0.5, 0.35 }, { 1, 1 } })
+		end
 		trail.Enabled = false
 		trail.Parent = part
-		table.insert(self.trails, { side = side, a = a, b = b, trail = trail })
+		local s = 1 - 0.075 * k
+		table.insert(self.trails, { side = side, k = k, on = Flight.weights(s), reach = 1.6 - 0.12 * k, a = a, b = b, trail = trail })
 	end
 end
 
@@ -341,8 +408,7 @@ function Bird:drawWings(T, struck)
 			local opacity = left * math.min(1, u * 2)
 			if f.leaf then
 				Kit.drawLeaf(f.leaf, p0, p1, p2, p3, wide, opacity, shine, 0.45)
-				Kit.tint(f.leaf.low, f.look.low[tint])
-				Kit.tint(f.leaf.high, f.look.high[tint])
+				Kit.tintLeaf(f.leaf, f.look.low[tint], f.look.high[tint])
 			else
 				Kit.curve(f.strand, p0, p1, p2, p3, wide * 0.95, wide * 0.06, opacity, shine)
 				Kit.tint(f.strand, f.look.high[tint])
@@ -396,8 +462,10 @@ function Bird:drawBody(T, struck)
 		local opacity = seen * math.clamp((grown - from) * 4, 0, 1)
 		local a, b, c, d = self:near(spineAt(from, stout)), self:near(spineAt(from + step, stout)), self:near(spineAt(from + step * 2, stout)), self:near(spineAt(to, stout))
 		Kit.through(self.skin[i], a, b, c, d, girths[i] * thick, girths[i + 1] * thick, opacity, shine)
-		local pulse = 0.4 + 0.08 * sin(T * 9 - i)
-		Kit.through(self.heart[i], a, b, c, d, girths[i] * thick * pulse, girths[i + 1] * thick * pulse, opacity * 0.9, shine)
+		local pulse, heart = 0.4 + 0.08 * sin(T * 9 - i), self.heart[i]
+		if heart then
+			Kit.through(heart, a, b, c, d, girths[i] * thick * pulse, girths[i + 1] * thick * pulse, opacity * 0.9, shine)
+		end
 	end
 	-- The halves of the beak turn away from one another when it cries.
 	local a, b = self:near(spineAt(0.875, stout)), self:near(spineAt(1, stout))
@@ -488,15 +556,22 @@ function Bird:drawFlames(T, struck)
 			end
 			Kit.leafThrough(f.leaf, at(0), at(0.333), at(0.667), at(1), 0.8 * f.wide * studs, opacity, 1.1)
 		end
-		local t = self.trails[if side < 0 then 1 else 2]
-		local tip = arms[6] + reach[6].Unit * (1.6 * scale * Look.slender * 0.9)
-		local inside = arms[6] + reach[6].Unit * (1.6 * scale * Look.slender * 0.62)
-		if cloak > 0.01 then
-			tip, inside = cloaked(tip, 0, cloak), cloaked(inside, 0, cloak)
+		for _, t in self.trails do
+			if t.side ~= side then
+				continue
+			end
+			local foot, way = Flight.on(arms, t.on), Flight.on(reach, t.on).Unit * (t.reach * scale * Look.slender)
+			-- The thread of light lies in the middle of its picture.
+			local tip, inside = foot + way * (if Kit.rich then 1.15 else 0.9), foot + way * 0.62
+			if cloak > 0.01 then
+				tip, inside = cloaked(tip, 0, cloak), cloaked(inside, 0, cloak)
+			end
+			t.a.Position, t.b.Position = self:near(tip), self:near(inside)
+			if t.k == 0 then
+				self.tips[side] = tip
+			end
+			t.trail.Enabled = seen > 0 and T > M.opens + 1.6
 		end
-		t.a.Position, t.b.Position = self:near(tip), self:near(inside)
-		self.tips[side] = tip
-		t.trail.Enabled = seen > 0 and T > M.opens + 1.6
 	end
 end
 

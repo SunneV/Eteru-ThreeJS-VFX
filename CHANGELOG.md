@@ -4,6 +4,10 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Take a phoenix to Roblox that looks like the one in the editor. Its feathers burn, flames stream, the sun boils inside a corona and the strike throws up a ball of fire. The export paints 12 images from your seed and colours. Upload them to Roblox once and paste their ids into the script **Pictures**. Without them the phoenix flies in plain colours as before.
+- It draws about half as many beams, so it runs lighter, and prepares them before the wings open.
+- Roblox flipbooks show the whole effect. The export frames the take from the first spark to the last impact and fades the borders, so projectiles and explosions are no longer cut off.
+
 ## [2026.12.19] - 2026-12-23 · Phoenix
 
 - Summon the [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) in one unbroken sequence of 17 seconds. A burning feather falls out of the night and lights a circle. A bud of wings rises out of the fire and opens row by row. Three heavy strokes throw the bird up, its fire falls into one spark and bursts into a sun with a boiling surface and a corona. The bird shows its full span there, cries and dives: the body falls first, the wings are torn after it, and the weight goes into the strike. One feather rises out of the ash. The new phoenix replaces the original, so there is one version and no switch.

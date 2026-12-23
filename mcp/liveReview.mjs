@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {inOrder,publishFile} from './publishFile.mjs'
 import {mkdir,readFile,rm} from 'node:fs/promises'
 import path from 'node:path'
-import {decodePng,encodePng,pngSize} from '../src/api/png.js'
+import {decodePng,encodePng,pngSize} from '../src/export/png.js'
 
 const ttl=15000
 const read=async file=>JSON.parse(await readFile(file,'utf8').catch(()=>'{ }'))

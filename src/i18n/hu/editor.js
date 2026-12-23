@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"A GIF képkockánként legfeljebb 256 színt használ. Az átlátszó mód a lágy alfát be- vagy kikapcsolt értékre redukálja.",
   shaderInfo:"A shaderek egy előre sütött 2D nézetet játszanak le egy UV-hálón. A ZIP tartalmazza az RGBA-atlaszt, a kódot, az útmutatót, a forrásdokumentumot és a natív Atelier Bevy recepteket.",
   robloxInfo:"A Roblox ZIP egy 1024 px-es flipbookot és egy kész, emitteres modellt tartalmaz. Töltsd fel az atlas.png fájlt a Roblox Studióban, és illeszd be az azonosítóját.",
-  robloxNative:"Ez az effekt valódi 3D-ben fut a Robloxban. Húzd az .rbxmx fájlt a Roblox Studióba, és indítsd el a játékot. Semmit sem kell feltölteni.",
+  robloxNative:"Ez az effekt valódi 3D-ben fut a Robloxban. Húzd az .rbxmx fájlt a Roblox Studióba, és indítsd el a játékot. A teljes látványhoz töltsd fel egyszer a pictures mappa képeit, lásd a README-t.",
   fixed:"Rögzített nézőpont",
   current:"Jelenlegi felvétel",
   part:"Időtartomány",

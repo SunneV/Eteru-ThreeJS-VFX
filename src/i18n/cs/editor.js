@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"GIF používá až 256 barev na snímek. Průhledný režim převede jemnou průhlednost na úplnou nebo žádnou.",
   shaderInfo:"Shadery přehrávají předpečený 2D pohled na UV síti. ZIP obsahuje atlas RGBA, kód, instrukce, zdrojový dokument a nativní recepty Atelier Bevy.",
   robloxInfo:"ZIP pro Roblox obsahuje flipbook 1024 px a hotový model s emitorem. Nahrajte atlas.png v Roblox Studiu a vložte jeho ID.",
-  robloxNative:"Tento efekt běží v Robloxu jako skutečné 3D. Přetáhněte soubor .rbxmx do Roblox Studia a spusťte hru. Nic není třeba nahrávat.",
+  robloxNative:"Tento efekt běží v Robloxu jako skutečné 3D. Přetáhněte soubor .rbxmx do Roblox Studia a spusťte hru. Pro plný vzhled jednou nahrajte obrázky ze složky pictures, viz README.",
   fixed:"Pevný pohled",
   current:"Aktuální záběr",
   part:"Časový rozsah",

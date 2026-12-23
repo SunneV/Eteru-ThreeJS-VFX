@@ -1,4 +1,4 @@
-import {crc32} from '../export/archive.js'
+import {crc32} from './archive.js'
 
 // RGBA8 PNG encoder for Node and browsers (CompressionStream, no DOM).
 // Rows pick the filter with the smallest absolute sum, like most encoders.

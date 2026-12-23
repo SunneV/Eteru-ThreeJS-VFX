@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {compareShots} from '../scripts/pixels.mjs'
 import {encodePNG,decodePNG} from '../scripts/png.mjs'
-import {encodePng,decodePng,unfilterRGBA} from '../src/api/png.js'
+import {encodePng,decodePng,unfilterRGBA} from '../src/export/png.js'
 
 async function fixture(t){
   const root=await mkdtemp(path.join(os.tmpdir(),'vfx-pixels-'))

@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"GIF her karede en fazla 256 renk kullanır. Şeffaf mod, yumuşak alfayı açık veya kapalı olarak indirger.",
   shaderInfo:"Gölgelendiriciler, bir UV ağı üzerinde pişirilmiş 2B görünümü gösterir. ZIP; RGBA atlasını, kodu, talimatları, kaynak belgeyi ve yerel Atelier Bevy tariflerini içerir.",
   robloxInfo:"Roblox ZIP dosyası 1024 px flipbook ve yayıcılı hazır bir model içerir. atlas.png dosyasını Roblox Studio’ya yükleyip varlık kimliğini yapıştırın.",
-  robloxNative:"Bu efekt Roblox’ta gerçek 3B olarak çalışır. .rbxmx dosyasını Roblox Studio’ya sürükleyip Play’e basın. Hiçbir şey yüklemeniz gerekmez.",
+  robloxNative:"Bu efekt Roblox’ta gerçek 3B olarak çalışır. .rbxmx dosyasını Roblox Studio’ya sürükleyip Play’e basın. Tam görünüm için pictures klasöründeki görselleri bir kez yükleyin, README’ye bakın.",
   fixed:"Sabit bakış açısı",
   current:"Geçerli çekim",
   part:"Zaman aralığı",

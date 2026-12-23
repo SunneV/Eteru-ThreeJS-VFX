@@ -7,7 +7,7 @@ import {gifSpec,layout,pinContact,portFiles,timeForFrame} from '../export/atlas.
 import {atelierBevyFiles} from '../export/ports/atelierBevy.js'
 import {SHEET,grids,isNative,tileFor} from '../export/ports/roblox/rules.js'
 import {createGif} from '../export/gif.js'
-import {encodePng} from './png.js'
+import {encodePng} from '../export/png.js'
 export {stateOf} from './state.js'
 
 // Export targets of the facade. Baked targets draw frames through an
@@ -26,7 +26,7 @@ export const targets={
   unity:{engine:'Unity',version:'URP',language:'ShaderLab / HLSL',file:'.zip',baked:true,summary:'Flipbook atlas + URP unlit shader and EteruVfxPlayer.cs.',options:['size','columns','interpolate','loop','range','view','settings']},
   unreal:{engine:'Unreal Engine',version:'5',language:'HLSL Custom expression',file:'.zip',baked:true,summary:'Flipbook atlas + Custom node HLSL.',options:['size','columns','interpolate','loop','range','view','settings']},
   'all-engines':{engine:'Bevy 0.20, Godot 4, Unity URP, Unreal 5',file:'.zip',baked:true,summary:'One atlas with the shaders of all four engines.',options:['size','columns','interpolate','loop','range','view','settings']},
-  roblox:{engine:'Roblox',version:'Studio',language:'Luau + .rbxmx',file:'.zip',baked:true,summary:'Phoenix Summoning (#419): a native 3D effect of beams, trails and particles with its flight, no upload needed. Every other effect: a 1024 px flipbook and a ParticleEmitter model; upload atlas.png in Studio and paste its asset id.',options:['columns','interpolate','loop','range','view','settings']},
+  roblox:{engine:'Roblox',version:'Studio',language:'Luau + .rbxmx',file:'.zip',baked:true,summary:'Phoenix Summoning (#419): a native 3D effect of beams, trails and particles with its flight; for the full look upload the images in pictures/ once and paste their ids. Every other effect: a 1024 px flipbook and a ParticleEmitter model; upload atlas.png in Studio and paste its asset id.',options:['columns','interpolate','loop','range','view','settings']},
   png:{file:'.png',baked:true,summary:'Still frame with background, 1920 × 1080 by default.',options:['time','width','height','settings']},
   'png-alpha':{file:'.png',baked:true,summary:'Still frame of the effect only with alpha, 1536 × 1536.',options:['time','size','settings']},
   spritesheet:{file:'.png',baked:true,summary:'16 transparent frames over the full take, 4 × 4 tiles of 512 px.',options:['settings']},
@@ -111,8 +111,8 @@ export async function exportState(s,target,opts={}){
   if(target==='roblox'&&isNative(s,opts.doc)){
     const [{ensureKinds},{nativeFiles}]=await Promise.all([import('../core/registry.js'),import('../export/ports/roblox/index.js'),import('../loaders.js')])
     await ensureKinds(kindsOf(s))
-    const files=nativeFiles(s),name='Eteru-ThreeJS-VFX-'+tag+'-roblox.zip'
-    notes.push('Native 3D effect for Roblox: drag EteruPhoenix.rbxmx into Studio and press Play. Seed, colours, size and tempo come from the settings; looks and moods do not.')
+    const files=await nativeFiles(s),name='Eteru-ThreeJS-VFX-'+tag+'-roblox.zip'
+    notes.push('Native 3D effect for Roblox: drag EteruPhoenix.rbxmx into Studio and press Play. For the full look upload the images in pictures/ and paste their ids into the script Pictures, see README.md. Seed, colours, size and tempo come from the settings; looks and moods do not.')
     const out=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
     return {files:out,notes}
@@ -129,7 +129,13 @@ export async function exportState(s,target,opts={}){
       pinContact(spec,opts.contact)
     }
     const times=Array.from({length:spec.frames},(_,i)=>timeForFrame(spec,i))
-    const atlas=composeAtlas(await frames(opts,request(config,times,edge,edge,true)),spec)
+    let list
+    if(roblox){
+      const {framed,wideFrame}=await import('../export/ports/roblox/framing.js'),{width,height}=wideFrame(edge)
+      const cut=framed(await frames(opts,request(config,times,width,height,true)),edge)
+      list=cut.list;spec.frame=cut.frame
+    }else list=await frames(opts,request(config,times,edge,edge,true))
+    const atlas=composeAtlas(list,spec)
     const files=portFiles(config,spec,await encodePng(atlas),ports[target],'WebGL 2',opts.doc)
     const name='Eteru-ThreeJS-VFX-'+tag+'-'+ports[target]+(roblox?'.zip':'-shaders.zip')
     if(roblox)notes.push('Upload atlas.png in Roblox Studio and paste its asset id into the emitter, see README.md.')

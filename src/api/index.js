@@ -9,7 +9,7 @@ import {validate as validateDoc,validateSettings} from './validate.js'
 import {resolve as resolveDoc} from './resolve.js'
 import {standaloneRecipe} from './sceneRecipe.js'
 import {composeAtlas,exportState,stateOf,targets,engineOptions} from './export.js'
-import {decodePng,encodePng,pngSize} from './png.js'
+import {decodePng,encodePng,pngSize} from '../export/png.js'
 import {kindsOfRender} from '../core/registry.js'
 
 export {FORMAT,toDoc,toRecord,legacyShape,publishedId,entryOf,targets,engineOptions,stateOf,composeAtlas,decodePng,encodePng,pngSize,kinds,modKinds}

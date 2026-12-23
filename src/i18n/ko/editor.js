@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"GIF는 프레임당 최대 256색을 사용합니다. 투명 모드에서는 부드러운 알파가 불투명 또는 투명으로 단순화됩니다.",
   shaderInfo:"셰이더는 UV 메시 위에서 베이크된 2D 뷰를 재생합니다. ZIP에는 RGBA 아틀라스, 코드, 안내서, 원본 문서 및 네이티브 Atelier Bevy 레시피가 포함됩니다.",
   robloxInfo:"Roblox ZIP에는 1024 px 플립북과 이미터가 포함된 모델이 들어 있습니다. Roblox Studio에서 atlas.png를 업로드하고 에셋 ID를 붙여 넣으세요.",
-  robloxNative:"이 효과는 Roblox에서 실제 3D로 작동합니다. .rbxmx 파일을 Roblox Studio로 끌어 놓고 Play를 누르세요. 업로드할 것이 없습니다.",
+  robloxNative:"이 효과는 Roblox에서 실제 3D로 작동합니다. .rbxmx 파일을 Roblox Studio로 끌어 놓고 Play를 누르세요. 완전한 모습을 보려면 pictures 폴더의 이미지를 한 번 업로드하세요. README를 참고하세요.",
   fixed:"고정 시점",
   current:"현재 샷",
   part:"내보낼 구간",

@@ -1,12 +1,28 @@
 // Luau: the few shapes that everything of a native Roblox effect is drawn
-// with. Beams need no texture, so a package works without any upload.
+// with. A Beam carries one of the pictures of the package; without them the
+// same shapes are drawn in plain colours, so it runs before any upload.
 export const kit=String.raw`--!native
 --!optimize 2
 -- Shapes of light drawn with Beams. Every strand is one Bezier curve between
 -- two attachments, made when it is shown for the first time.
+local Pictures = require(script.Parent.Pictures)
 local Kit = {}
 
-local STEPS = 10
+-- "rich" is true when every picture was uploaded and has its id.
+local addresses = {}
+Kit.rich, Kit.addresses = true, {}
+for name, id in Pictures do
+	local text = if type(id) == "number" then string.format("%.0f", id) else id
+	if string.match(text, "^%d+$") then
+		text = if tonumber(text) > 0 then "rbxassetid://" .. text else ""
+	end
+	if text == "" then
+		Kit.rich = false
+	end
+	addresses[name] = text
+	table.insert(Kit.addresses, text)
+end
+
 local X, Y = Vector3.xAxis, Vector3.yAxis
 
 function Kit.smooth(a, b, x)
@@ -53,16 +69,34 @@ function Kit.numbers(points)
 	end))
 end
 
+function Kit.address(name)
+	return addresses[name]
+end
+
+local whole, plain = { { 0, 1 }, { 1, 1 } }, ColorSequence.new(Color3.new(1, 1, 1))
+
 -- How a group of strands looks. alpha: { {place, opacity}, ... } along it.
+-- picture: what it carries, once along the strand or every "tile" studs, and
+-- "run" pictures a second from its foot to its end. foot, tip: how much wider
+-- than its shape the picture is.
 function Kit.look(options)
-	local fades = table.create(STEPS)
-	for step = 1, STEPS do
-		fades[step] = NumberSequence.new(sequence(options.alpha, function(point)
-			return NumberSequenceKeypoint.new(point[1], 1 - point[2] * step / STEPS)
+	local steps = options.steps or 10
+	local fades = table.create(steps)
+	for step = 1, steps do
+		fades[step] = NumberSequence.new(sequence(options.alpha or whole, function(point)
+			return NumberSequenceKeypoint.new(point[1], 1 - point[2] * step / steps)
 		end))
 	end
+	local picture = Kit.rich and options.picture and addresses[options.picture] or nil
 	return {
-		color = options.color,
+		steps = steps,
+		picture = picture,
+		tile = options.tile,
+		times = options.times or 1,
+		run = options.run or 0,
+		foot = picture and options.foot or 1,
+		tip = picture and options.tip or 1,
+		color = options.color or plain,
 		fades = fades,
 		emission = options.emission or 1,
 		segments = options.segments or 8,
@@ -77,8 +111,10 @@ local function aimed(at, way)
 	return CFrame.fromMatrix(at, way, side:Cross(way), side)
 end
 
+local strands = 0
 function Kit.strand(part, look, front)
-	return { part = part, look = look, front = look.front + (front or 0), shown = false, step = 0, power = 0 }
+	strands += 1
+	return { id = strands, part = part, look = look, front = look.front + (front or 0), shown = false, step = 0, power = 0 }
 end
 
 local function make(strand, from)
@@ -91,6 +127,16 @@ local function make(strand, from)
 	beam.ZOffset = strand.front
 	beam.Color = look.color
 	beam.Enabled = false
+	if look.picture then
+		beam.Texture = look.picture
+		beam.TextureMode = if look.tile then Enum.TextureMode.Wrap else Enum.TextureMode.Stretch
+		beam.TextureLength = look.tile or look.times
+		beam.TextureSpeed = look.run
+		if look.run ~= 0 then
+			-- No two flames burn in step.
+			beam:SetTextureOffset(strand.id * 0.618 % 1)
+		end
+	end
 	if not from then
 		from = Instance.new("Attachment")
 		from.Parent = part
@@ -102,6 +148,13 @@ local function make(strand, from)
 	strand.beam, strand.from, strand.to = beam, from, to
 end
 
+-- Makes the beam of a strand before it is needed.
+function Kit.prepare(strand)
+	if not strand.beam then
+		make(strand)
+	end
+end
+
 function Kit.hide(strand)
 	if strand.shown then
 		strand.shown = false
@@ -111,7 +164,8 @@ end
 
 local function show(strand, opacity, power)
 	local beam = strand.beam
-	local step = math.clamp(math.ceil(opacity * STEPS - 0.5), 1, STEPS)
+	local steps = strand.look.steps
+	local step = math.clamp(math.ceil(opacity * steps - 0.5), 1, steps)
 	if step ~= strand.step then
 		strand.step = step
 		beam.Transparency = strand.look.fades[step]
@@ -147,11 +201,11 @@ function Kit.curve(strand, p0, p1, p2, p3, wide0, wide1, opacity, power)
 	if not strand.beam then
 		make(strand)
 	end
-	local beam = strand.beam
+	local beam, look = strand.beam, strand.look
 	strand.from.CFrame = aimed(p0, a / m)
 	strand.to.CFrame = aimed(p3, b / n)
 	beam.CurveSize0, beam.CurveSize1 = m, n
-	beam.Width0, beam.Width1 = wide0, wide1
+	beam.Width0, beam.Width1 = wide0 * look.foot, wide1 * look.tip
 	show(strand, opacity, power)
 end
 
@@ -160,18 +214,65 @@ function Kit.through(strand, a, b, c, d, wide0, wide1, opacity, power)
 	Kit.curve(strand, a, (b * 18 - a * 5 - c * 9 + d * 2) / 6, (a * 2 - b * 9 + c * 18 - d * 5) / 6, d, wide0, wide1, opacity, power)
 end
 
+-- A square picture that faces the eye: right and up span it, "half" is half
+-- its side.
+function Kit.card(strand, middle, right, up, half, turn, opacity, power)
+	if opacity <= 0.04 then
+		return Kit.hide(strand)
+	end
+	local way = up * math.cos(turn) - right * math.sin(turn)
+	local from, to = middle - way * half, middle + way * half
+	Kit.curve(strand, from, from:Lerp(to, 0.33), from:Lerp(to, 0.67), to, half * 2, half * 2, opacity, power)
+end
+
+-- The same, flat on the ground.
+function Kit.lay(strand, middle, half, turn, opacity, power)
+	if opacity <= 0.04 then
+		return Kit.hide(strand)
+	end
+	if not strand.beam then
+		make(strand)
+		strand.beam.FaceCamera = false
+	end
+	local way, across = Vector3.new(math.sin(turn), 0, math.cos(turn)), Vector3.new(math.cos(turn), 0, -math.sin(turn))
+	local frame = CFrame.fromMatrix(Vector3.zero, way, across, way:Cross(across))
+	strand.from.CFrame, strand.to.CFrame = frame + (middle - way * half), frame + (middle + way * half)
+	local beam = strand.beam
+	beam.Width0, beam.Width1 = half * 2, half * 2
+	show(strand, opacity, power)
+end
+
 -- A leaf: narrow at its foot, widest at two fifths, a point at its end. Two
--- beams share the attachment in the middle.
-function Kit.leaf(part, foot, tip, front)
+-- beams share the attachment in the middle. With pictures it is one beam that
+-- carries "sheet".
+function Kit.leaf(part, foot, tip, front, sheet)
+	if Kit.rich and sheet then
+		return { one = Kit.strand(part, sheet, front) }
+	end
 	return { low = Kit.strand(part, foot, front), high = Kit.strand(part, tip, front), shown = false }
 end
 
 function Kit.hideLeaf(leaf)
+	if leaf.one then
+		return Kit.hide(leaf.one)
+	end
 	Kit.hide(leaf.low)
 	Kit.hide(leaf.high)
 end
 
+function Kit.tintLeaf(leaf, low, high)
+	if leaf.one then
+		return Kit.tint(leaf.one, high)
+	end
+	Kit.tint(leaf.low, low)
+	Kit.tint(leaf.high, high)
+end
+
 function Kit.drawLeaf(leaf, p0, p1, p2, p3, wide, opacity, power, foot)
+	local one = leaf.one
+	if one then
+		return Kit.curve(one, p0, p1, p2, p3, wide, wide, opacity, power)
+	end
 	if opacity <= 0.04 then
 		return Kit.hideLeaf(leaf)
 	end

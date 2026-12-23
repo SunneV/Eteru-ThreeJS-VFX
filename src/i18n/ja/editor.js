@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"GIFは1フレームあたり最大256色を使用します。透過モードでは半透明アルファがオン／オフの2値になります。",
   shaderInfo:"シェーダーはUVメッシュ上でベイク済み2Dビューを再生します。ZIPにはRGBAアトラス、コード、手順書、ソースドキュメント、ネイティブAtelier Bevyレシピが含まれます。",
   robloxInfo:"Roblox用ZIPには1024 pxのフリップブックとエミッター付きモデルが入っています。Roblox Studioでatlas.pngをアップロードし、アセットIDを貼り付けてください。",
-  robloxNative:"このエフェクトはRobloxで本物の3Dとして動きます。.rbxmxファイルをRoblox Studioにドラッグし、Playを押してください。アップロードは不要です。",
+  robloxNative:"このエフェクトはRobloxで本物の3Dとして動きます。.rbxmxファイルをRoblox Studioにドラッグし、Playを押してください。完全な見た目にするには、picturesフォルダーの画像を一度アップロードしてください（READMEを参照）。",
   fixed:"固定視点",
   current:"現在のショット",
   part:"出力範囲",

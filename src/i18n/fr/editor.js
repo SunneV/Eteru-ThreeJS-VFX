@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"Le GIF utilise jusqu’à 256 couleurs par image. Le mode transparent réduit l’alpha doux à deux valeurs : plein ou nul.",
   shaderInfo:"Les shaders jouent une vue 2D précalculée sur un maillage UV. Le ZIP contient l’atlas RGBA, le code, les instructions, le document source et les recettes natives Atelier Bevy.",
   robloxInfo:"Le ZIP pour Roblox contient un flipbook de 1024 px et un modèle prêt avec émetteur. Importez atlas.png dans Roblox Studio et collez son identifiant.",
-  robloxNative:"Cet effet fonctionne dans Roblox en vraie 3D. Glissez le fichier .rbxmx dans Roblox Studio et lancez le jeu. Rien n’est à importer.",
+  robloxNative:"Cet effet fonctionne dans Roblox en vraie 3D. Glissez le fichier .rbxmx dans Roblox Studio et lancez le jeu. Pour le rendu complet, importez une fois les images du dossier pictures, voir le README.",
   fixed:"Point de vue fixe",
   current:"Plan actuel",
   part:"Plage temporelle",

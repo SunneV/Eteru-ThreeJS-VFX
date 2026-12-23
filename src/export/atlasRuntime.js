@@ -78,6 +78,25 @@ async function renderFrames(stage,spec,{width,height,alpha,progress,signal},onFr
   }finally{batch?.close()}
 }
 
+// Pictures for a particle: drawn wide, then cut to the square that holds them.
+async function fittedTiles(ctx,stage,spec,edge,progress,signal){
+  const {framed,wideFrame}=await import('./ports/roblox/framing.js')
+  const {width,height}=wideFrame(edge),c=surface(width,height),reader=c.getContext('2d',{willReadFrequently:true}),list=[]
+  try{
+    await renderFrames(stage,spec,{width,height,alpha:true,progress,signal},canvas=>{
+      reader.clearRect(0,0,width,height);reader.drawImage(canvas,0,0)
+      list.push(reader.getImageData(0,0,width,height))
+    })
+    const cut=framed(list,edge)
+    spec.frame=cut.frame
+    c.width=c.height=edge
+    cut.list.forEach(({data},i)=>{
+      reader.putImageData(new ImageData(new Uint8ClampedArray(data),edge,edge),0,0)
+      writeTile(ctx,c,i,spec)
+    })
+  }finally{c.width=c.height=1}
+}
+
 // One implementation for synchronous module clients and the editor's
 // optional encoder bundle. Keep the public functions' signatures intact.
 export function atlasEncoder({ports,createGif,atelierBevyFiles,flipbookFiles}){
@@ -127,7 +146,7 @@ Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0
   async function makePort(s,stage,options,progress,signal,doc=null){
     if(options.native){
       const {nativeFiles}=await import('./ports/roblox/index.js')
-      return zip(nativeFiles(s))
+      return zip(await nativeFiles(s,{progress,signal}))
     }
     const spec=layout(s,options)
     const sheet=surface(spec.columns*spec.size,spec.rows*spec.size)
@@ -135,7 +154,8 @@ Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0
     ctx.imageSmoothingEnabled=false
     const edge=spec.size-2*spec.pad
     try{
-      await renderFrames(stage,spec,{width:edge,height:edge,alpha:true,progress,signal},(canvas,i)=>writeTile(ctx,canvas,i,spec))
+      if(options.target==='roblox')await fittedTiles(ctx,stage,spec,edge,progress,signal)
+      else await renderFrames(stage,spec,{width:edge,height:edge,alpha:true,progress,signal},(canvas,i)=>writeTile(ctx,canvas,i,spec))
       const png=new Uint8Array(await (await toPng(sheet)).arrayBuffer())
       return zip(portFiles(s,spec,png,options.target,stage.flat?'Canvas 2D':'WebGL 2',doc))
     }finally{sheet.width=sheet.height=1}

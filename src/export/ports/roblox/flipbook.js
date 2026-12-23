@@ -38,7 +38,9 @@ Script by SunneV, SPDX-License-Identifier Apache-2.0.
 `
 export function flipbookFiles(spec,png,name){
   if(!grids.includes(spec.columns)||spec.columns*spec.size>SHEET)throw Error('Roblox reads sheets of 4 × 4 or 8 × 8 frames up to '+SHEET+' px')
-  const seconds=Math.min(LONGEST,spec.duration),studs=24
+  const {size,middle}=spec.frame??{size:1,middle:.5}
+  // The view of the editor is 24 studs high and stands on the ground.
+  const seconds=Math.min(LONGEST,spec.duration),view=24,studs=+(view*size).toFixed(2)
   const flat=value=>({NumberSequence:[[0,value],[1,value]]})
   const emitter={class:'ParticleEmitter',name:'Effect',properties:{
     Texture:{Content:''},FlipbookLayout:{token:spec.columns===8?3:2},FlipbookMode:{token:1},FlipbookBlendFrames:{bool:spec.interpolate},
@@ -48,7 +50,7 @@ export function flipbookFiles(spec,png,name){
   }}
   const part={class:'Part',name:'EteruEffect',properties:{
     Anchored:{bool:true},CanCollide:{bool:false},CanQuery:{bool:false},CanTouch:{bool:false},CastShadow:{bool:false},Transparency:{float:1},
-    size:{Vector3:[1,1,1]},CFrame:{CoordinateFrame:[0,studs/2,0]},AttributesSerialize:{BinaryString:attributes({Loop:true,Pause:spec.loop?0:1})}
+    size:{Vector3:[1,1,1]},CFrame:{CoordinateFrame:[0,+(view*middle).toFixed(2),0]},AttributesSerialize:{BinaryString:attributes({Loop:true,Pause:spec.loop?0:1})}
   },children:[emitter,clientScript('Player',player)]}
   return [
     {name:'EteruEffect.rbxmx',data:rbxmx([part])},

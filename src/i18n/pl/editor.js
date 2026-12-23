@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"GIF używa do 256 kolorów na klatkę. Tryb przezroczystości upraszcza miękką alfę do pełnej przezroczystości lub krycia.",
   shaderInfo:"Shadery odtwarzają wypieczony widok 2D na siatce UV. ZIP zawiera atlas RGBA, kod, instrukcje, dokument źródłowy i natywne receptury Atelier Bevy.",
   robloxInfo:"ZIP dla Robloxa zawiera arkusz klatek 1024 px i gotowy model z emiterem. Wgraj atlas.png w Roblox Studio i wklej jego identyfikator.",
-  robloxNative:"Ten efekt działa w Robloxie jako prawdziwe 3D. Przeciągnij plik .rbxmx do Roblox Studio i uruchom grę. Niczego nie trzeba wgrywać.",
+  robloxNative:"Ten efekt działa w Robloxie jako prawdziwe 3D. Przeciągnij plik .rbxmx do Roblox Studio i uruchom grę. Aby zobaczyć pełny wygląd, wgraj raz obrazki z folderu pictures, zobacz README.",
   fixed:"Stały punkt widzenia",
   current:"Bieżące ujęcie",
   part:"Zakres czasu",

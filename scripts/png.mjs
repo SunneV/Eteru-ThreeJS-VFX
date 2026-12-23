@@ -1,6 +1,6 @@
 // Minimal 8-bit RGBA PNG writer and reader for the pixel harness.
 import {crc32,deflateSync,inflateSync} from 'node:zlib'
-import {unfilterRGBA} from '../src/api/png.js'
+import {unfilterRGBA} from '../src/export/png.js'
 
 function chunk(type,data){
   const out=Buffer.alloc(12+data.length)

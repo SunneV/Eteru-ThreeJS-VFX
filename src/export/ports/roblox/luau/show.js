@@ -51,14 +51,77 @@ function Sparks.new(root, bird, holder, studs, tier)
 		Drag = 2.6,
 	})
 	self.flash = Kit.emitter(center, {
+		Texture = if Kit.rich then Kit.address("Glow") else "rbxasset://textures/particles/sparkles_main.dds",
 		Color = Kit.colors(glow, body),
 		Size = Kit.numbers({ { 0, 5 * studs }, { 0.3, 20 * studs }, { 1, 14 * studs } }),
 		Transparency = Kit.numbers({ { 0, 0.1 }, { 1, 1 } }),
 		Lifetime = range(0.35, 0.4),
 		Speed = range(0, 0),
 		ZOffset = 4 * studs,
-		Brightness = 3,
+		Brightness = if Kit.rich then 1 else 3,
 	})
+	if Kit.rich then
+		-- The ball of fire: billows that are thrown up, stop in the air and cool.
+		local function cloud(options)
+			options.Texture = Kit.address("Blast")
+			options.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8
+			options.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+			options.Rotation = range(0, 360)
+			options.RotSpeed = range(-35, 35)
+			return Kit.emitter(self.hearth, options)
+		end
+		-- A flat drum over the ground: its rim throws the ring of fire outwards.
+		self.hearth = Kit.anchor("Hearth", root.CFrame, holder, Vector3.new(5 * studs, 0.2, 5 * studs))
+		self.fireball = cloud({
+			Color = Kit.colors(Color3.new(1, 1, 1), Color3.new(1, 0.9, 0.8)),
+			LightEmission = 0.06,
+			Brightness = 1.15,
+			Size = Kit.numbers({ { 0, 3 * studs }, { 0.2, 5.4 * studs }, { 1, 8 * studs } }),
+			Transparency = Kit.numbers({ { 0, 0.1 }, { 0.6, 0.15 }, { 1, 1 } }),
+			Lifetime = range(0.75, 1.3),
+			Speed = range(5 * studs, 28 * studs),
+			SpreadAngle = Vector2.new(68, 68),
+			Acceleration = Vector3.new(0, 3 * studs, 0),
+			Drag = 3.4,
+			ZOffset = 0.5 * studs,
+		})
+		self.smoke = cloud({
+			Color = Kit.colors(Color3.new(1, 0.72, 0.5), Color3.new(0.55, 0.4, 0.34)),
+			LightEmission = 0.1,
+			Size = Kit.numbers({ { 0, 4 * studs }, { 1, 11 * studs } }),
+			Transparency = Kit.numbers({ { 0, 1 }, { 0.2, 0.5 }, { 0.6, 0.6 }, { 1, 1 } }),
+			Lifetime = range(1.6, 2.6),
+			Speed = range(6 * studs, 12 * studs),
+			SpreadAngle = Vector2.new(35, 35),
+			Acceleration = Vector3.new(0, 1.5 * studs, 0),
+			Drag = 1.6,
+		})
+		-- Flames that burn on their foot, wherever they are looked at from.
+		local function fire(options)
+			options.Texture = Kit.address("Fire")
+			options.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8
+			options.FlipbookMode = Enum.ParticleFlipbookMode.Loop
+			options.FlipbookFramerate = NumberRange.new(34, 46)
+			options.FlipbookStartRandom = true
+			options.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+			options.Color = Kit.colors(Color3.new(1, 1, 1), Color3.new(1, 0.86, 0.7), Color3.new(1, 0.5, 0.35))
+			options.LightEmission = 0.2
+			options.Brightness = 1.1
+			options.Transparency = Kit.numbers({ { 0, 1 }, { 0.12, 0.1 }, { 0.6, 0.25 }, { 1, 1 } })
+			return Kit.emitter(self.hearth, options)
+		end
+		local function ringed(size, speed, life, drag)
+			local ring = fire({ Size = Kit.numbers({ { 0, 1.6 * size * studs }, { 0.25, 3 * size * studs }, { 1, 1.7 * size * studs } }), Lifetime = range(life * 0.75, life), Speed = range(speed * studs * 0.9, speed * studs * 1.08), Drag = drag })
+			ring.Shape = Enum.ParticleEmitterShape.Cylinder
+			ring.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+			ring.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+			ring.EmissionDirection = Enum.NormalId.Top
+			return ring
+		end
+		self.wave = ringed(1, 15, 1.15, 2.6)
+		self.storm = ringed(1.35, 24, 1.4, 2.5)
+		self.left = fire({ Size = Kit.numbers({ { 0, 0.8 * studs }, { 0.3, 2 * studs }, { 1, 1.1 * studs } }), Lifetime = range(0.7, 1.3), Speed = range(0, 0.4 * studs) })
+	end
 	local function light(parent, color, reach)
 		local lamp = Instance.new("PointLight")
 		lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = color, reach, 0, false
@@ -79,6 +142,14 @@ function Sparks.new(root, bird, holder, studs, tier)
 		{ M.hits + 0.03, self.dust, 40 },
 		{ M.reborn, self.rise, 50 },
 	}
+	if self.wave then
+		table.insert(self.once, { M.opens + 0.14, self.wave, 46 })
+		table.insert(self.once, { M.climbs + 0.12, self.wave, 46 })
+		table.insert(self.once, { M.hits + 0.05, self.storm, 64 })
+		table.insert(self.once, { M.hits + 0.02, self.fireball, 34 })
+		table.insert(self.once, { M.hits + 0.14, self.fireball, 14 })
+		table.insert(self.once, { M.hits + 0.45, self.smoke, 12 })
+	end
 	self.last = -1
 	return self
 end
@@ -89,6 +160,12 @@ function Sparks:render(T, prey, sun)
 		self.ground.CFrame = root * CFrame.new(prey * studs + Vector3.new(0, 0.2, 0))
 	else
 		self.ground.CFrame = root * CFrame.new(0, 0.2, 0)
+	end
+	if self.hearth then
+		-- Emitters of its size and height: a flame stands on its foot.
+		self.hearth.CFrame = self.ground.CFrame * CFrame.new(0, 1.1 * studs, 0)
+		self.left.Enabled = T > M.hits + 0.1 and T < M.hits + 1.7
+		self.left.Rate = 26 * share * (1 - smooth(M.hits + 0.8, M.hits + 1.7, T))
 	end
 	if sun then
 		self.sky.CFrame = root * CFrame.new(sun * studs)
@@ -172,6 +249,8 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
 
+local ContentProvider = game:GetService("ContentProvider")
+
 local Look = require(script.Look)
 local Kit = require(script.Kit)
 local Flight = require(script.Flight)
@@ -182,15 +261,24 @@ local Sparks = require(script.Sparks)
 local Camera = require(script.Camera)
 
 local M = Look.moments
+if Kit.rich then
+	-- They are there before the first feather falls.
+	task.spawn(function()
+		ContentProvider:PreloadAsync(Kit.addresses)
+	end)
+else
+	warn("Eteru Phoenix: drawn in plain colours. Upload the folder pictures and enter the ids in " .. script:GetFullName() .. ".Pictures")
+end
+
 local Phoenix = { Length = M.take, HitsAt = M.hits, Moments = M }
 local Show = {}
 Show.__index = Show
 
 -- How much is drawn: "high" for computers, "low" for phones.
 local TIERS = {
-	high = { level = 1, share = 1, wide = 1, leaves = true, segments = 8, cone = 9, licks = 24, ring = 30, left = 12, wave = 36, blast = 22, cracks = 14, threads = 90, spots = 3, rays = 64, loops = 6, streams = 18, sparks = 1 },
-	medium = { level = 2, share = 0.7, wide = 1.2, leaves = true, segments = 6, cone = 7, licks = 14, ring = 22, left = 8, wave = 26, blast = 15, cracks = 10, threads = 56, spots = 2, rays = 44, loops = 5, streams = 12, sparks = 0.6 },
-	low = { level = 3, share = 0.42, wide = 1.6, leaves = false, segments = 5, cone = 5, licks = 8, ring = 14, left = 5, wave = 16, blast = 9, cracks = 7, threads = 30, spots = 2, rays = 26, loops = 4, streams = 8, sparks = 0.35 },
+	high = { level = 1, share = 1, wide = 1, leaves = true, segments = 8, cone = 9, licks = 24, ring = 30, left = 12, wave = 36, blast = 22, cracks = 14, threads = 90, spots = 3, boil = 4, trails = 5, rays = 64, loops = 6, streams = 18, sparks = 1 },
+	medium = { level = 2, share = 0.7, wide = 1.2, leaves = true, segments = 6, cone = 7, licks = 14, ring = 22, left = 8, wave = 26, blast = 15, cracks = 10, threads = 56, spots = 2, boil = 3, trails = 3, rays = 44, loops = 5, streams = 12, sparks = 0.6 },
+	low = { level = 3, share = 0.42, wide = 1.6, leaves = false, segments = 5, cone = 5, licks = 8, ring = 14, left = 5, wave = 16, blast = 9, cracks = 7, threads = 30, spots = 2, boil = 2, trails = 2, rays = 26, loops = 4, streams = 8, sparks = 0.35 },
 }
 
 local MOMENTS = {
@@ -320,8 +408,11 @@ function Show:Render(T)
 		camera.CFrame, camera.FieldOfView = Camera.at(T, self.stage, self.studs)
 	end
 	local eye = self.stage:PointToObjectSpace(camera.CFrame.Position) / self.studs
+	if T < M.opens + 1 then
+		self.bird:prepare(6)
+	end
 	self.bird:render(T, self.prey)
-	self.ground:render(T, self.prey)
+	self.ground:render(T, self.prey, eye)
 	self.sky:render(T, eye, self.bird)
 	self.sparks:render(T, self.prey, self.sky.place)
 end

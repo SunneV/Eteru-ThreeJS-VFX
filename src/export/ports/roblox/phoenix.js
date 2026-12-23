@@ -4,11 +4,14 @@ import {flight} from './luau/flight.js'
 import {bird} from './luau/bird.js'
 import {ground} from './luau/ground.js'
 import {sky} from './luau/sky.js'
+import {disc} from './luau/disc.js'
+import {pictures} from './pictures/index.js'
 import {sparks,camera,phoenix,demo} from './luau/show.js'
 
 // The phoenix as a native 3D effect of Roblox. The flight is the one of the
 // editor, with the same seed and colours, 30 times a second; the scripts draw
-// it with beams, trails and particles, so no picture has to be uploaded.
+// it with beams, trails and particles. Those carry the pictures of pictures/,
+// which are uploaded once; without them everything is drawn in plain colours.
 const HZ=30
 const whole=(x,unit)=>Math.max(-32767,Math.min(32767,Math.round(x*unit)))
 function packed(count,fill){
@@ -73,10 +76,15 @@ return {
 `
 }
 
+const ids=`-- The ids of the uploaded pictures, see README.md: paste the number of each one
+-- behind its name. While one is missing, all of it is drawn in plain colours.
+return {
+${Object.entries(pictures).map(([name,{shows}])=>`	${name} = 0, -- Eteru${name}.png, ${shows}`).join('\n')}
+}
+`
 const readme=record=>`# Eteru Phoenix for Roblox
 
-A native 3D effect: beams, trails, particles and lights. No picture and no mesh
-has to be uploaded. The bird flies the same way as in Eteru-ThreeJS-VFX, with
+A native 3D effect: beams, trails, particles and lights. The bird flies the same way as in Eteru-ThreeJS-VFX, with
 seed ${record.seed} and the colours of your export.
 
 ## See it
@@ -87,6 +95,24 @@ seed ${record.seed} and the colours of your export.
 3. Move the invisible part **Pad** to where the circle shall lie. The front of
    the pad is where the bird looks.
 4. Press **Play**. The summoning takes ${n(record.moments.take)} seconds and starts again.
+
+It now flies in plain colours. The next step gives it its feathers.
+
+## Its full look
+
+Roblox draws beams only with pictures that belong to your account, so the
+${Object.keys(pictures).length} files of the folder **pictures** have to be uploaded once:
+
+1. Publish or save your place to Roblox, then open the **Asset Manager** in Studio.
+2. Import all files of the folder **pictures** at once and wait until Roblox has
+   checked them.
+3. Copy the asset id of each picture and paste the number behind its name in the
+   script **EteruPhoenix › Phoenix › Pictures**, for example \`Feather = 123456,\`.
+4. Press **Play**. Studio writes a line to the Output as long as an id is missing.
+
+If a group owns the game, upload the pictures to the group.
+
+## Set it up
 
 The model has four attributes. \`Scale\` is 1 for a bird that climbs to about 65
 studs. \`Speed\` is the tempo. \`Quality\` is auto, high, medium or low; auto draws the light version on
@@ -125,16 +151,18 @@ start (${n(record.moments.hits)} s at normal speed).
 
 ## Repaint it
 
-Open **Phoenix › Look** and change \`deep\`, \`body\` and \`glow\`. For another flight,
-another number of wings or another circle, change the seed in the editor and
-export again.
+Change the colours or the seed in the editor and export again: the pictures are
+painted out of both. The colours of the light and of the sparks are also in
+**Phoenix › Look** as \`deep\`, \`body\` and \`glow\`.
 
 ## Good to know
 
 - The show adds a BloomEffect to Lighting when there is none and removes it at
   the end. \`bloom = false\` keeps your lighting as it is.
-- It uses two textures that come with Roblox: the default sparkle of a
-  ParticleEmitter and its smoke.
+- Sparks and dust use two textures that come with Roblox: the default sparkle of
+  a ParticleEmitter and its smoke.
+- Build the show early with \`Phoenix.new\` when it has to start on a beat: its
+  beams and pictures are then ready before the first feather falls.
 - The folder **src** has the same scripts as files, for Rojo and code review.
 
 Scripts by SunneV, SPDX-License-Identifier Apache-2.0.
@@ -143,7 +171,7 @@ Scripts by SunneV, SPDX-License-Identifier Apache-2.0.
 // record: what the form tells about itself, see \`record\` in forms/phoenix.js.
 export function phoenixFiles(record){
   const {frames,body,wings}=flightText(record),data=text=>'return "'+text+'"\n'
-  const parts={Look:look(record,frames),Kit:kit,Bird:bird,Ground:ground,Sky:sky,Sparks:sparks,Camera:camera}
+  const parts={Look:look(record,frames),Pictures:ids,Kit:kit,Bird:bird,Ground:ground,Sky:sky,Disc:disc,Sparks:sparks,Camera:camera}
   const flown=[['Body',body],...wings.map((text,i)=>['Wings'+(i+1),text])]
   const pad={class:'Part',name:'Pad',properties:{Anchored:{bool:true},CanCollide:{bool:false},CanQuery:{bool:false},CanTouch:{bool:false},CastShadow:{bool:false},Transparency:{float:1},size:{Vector3:[20,.2,20]},CFrame:{CoordinateFrame:[0,.1,0]}}}
   const model={class:'Model',name:'EteruPhoenix',properties:{AttributesSerialize:{BinaryString:attributes({Quality:'auto',Scale:+record.scale.toFixed(3),Speed:+record.speed.toFixed(3),FilmCamera:false})}},children:[

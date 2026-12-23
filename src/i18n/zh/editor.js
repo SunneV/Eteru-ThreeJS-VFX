@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"GIF 每帧最多支持 256 色。透明模式会将半透明渐隐简化为全透或不透。",
   shaderInfo:"着色器将在 UV 网格上播放烘焙后的 2D 视图。ZIP 包内含 RGBA 图集、代码、使用说明、源文档及原生 Atelier Bevy 配方。",
   robloxInfo:"Roblox 的 ZIP 包含 1024 px 序列帧图和带发射器的现成模型。在 Roblox Studio 中上传 atlas.png 并粘贴其资源 ID。",
-  robloxNative:"此效果在 Roblox 中以真正的 3D 运行。将 .rbxmx 文件拖入 Roblox Studio 并点击 Play，无需上传任何内容。",
+  robloxNative:"此效果在 Roblox 中以真正的 3D 运行。将 .rbxmx 文件拖入 Roblox Studio 并点击 Play。要获得完整外观，请上传一次 pictures 文件夹中的图片，详见 README。",
   fixed:"固定视角",
   current:"当前镜头",
   part:"导出区间",

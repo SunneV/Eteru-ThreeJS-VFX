@@ -4,7 +4,7 @@ import {blackFrame,comparison,comparePixels} from '../mcp/compare.mjs'
 import {generateShader} from '../mcp/shader.mjs'
 import {qualityChecks,inspectFrame,reviewTimes} from '../mcp/review.mjs'
 import {createHandlers} from '../mcp/tools.mjs'
-import {decodePng,encodePng} from '../src/api/png.js'
+import {decodePng,encodePng} from '../src/export/png.js'
 import {layout,pinContact,timeForFrame} from '../src/export/atlas.js'
 import {readProject} from '../src/ui/liveLibrary.js'
 

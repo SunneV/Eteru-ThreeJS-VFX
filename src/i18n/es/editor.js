@@ -1716,7 +1716,7 @@ export const delivery={
   gifInfo:"El formato GIF admite hasta 256 colores por fotograma. El modo transparente reduce el alfa suave a activado o desactivado.",
   shaderInfo:"Los shaders reproducen una vista 2D precalculada sobre una malla UV. El ZIP incluye el atlas RGBA, el código, las instrucciones, el documento fuente y las recetas nativas de Atelier Bevy.",
   robloxInfo:"El ZIP para Roblox incluye un flipbook de 1024 px y un modelo listo con emisor. Sube atlas.png en Roblox Studio y pega su ID de recurso.",
-  robloxNative:"Este efecto funciona en Roblox como 3D real. Arrastra el archivo .rbxmx a Roblox Studio y pulsa Play. No hay que subir nada.",
+  robloxNative:"Este efecto funciona en Roblox como 3D real. Arrastra el archivo .rbxmx a Roblox Studio y pulsa Play. Para el aspecto completo, sube una vez las imágenes de la carpeta pictures; consulta el README.",
   fixed:"Punto de vista fijo",
   current:"Plano actual",
   part:"Intervalo",

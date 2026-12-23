@@ -6,6 +6,8 @@ import {defaultState} from '../src/api/state.js'
 import * as atlas from '../src/export/atlas.js'
 import {base64,attributes,rbxmx,script} from '../src/export/ports/roblox/rbxmx.js'
 import {isNative} from '../src/export/ports/roblox/rules.js'
+import {framed,squareOf,wideFrame} from '../src/export/ports/roblox/framing.js'
+import {pictures} from '../src/export/ports/roblox/pictures/index.js'
 import {delivery} from '../src/ui/delivery.js'
 import {btn} from '../src/ui/editorButtons.js'
 import {icon} from '../src/ui/icons.js'
@@ -33,15 +35,15 @@ test('the model file names types, escapes text and keeps scripts whole',()=>{
   assert.throws(()=>script('Script','Long','x'.repeat(200001)),/200,000/)
 })
 
-test('the phoenix is a native effect with its own flight, and nothing is baked',async()=>{
+test('the phoenix is a native effect with its own flight, and no frame is baked',async()=>{
   const never=()=>assert.fail('a native export draws no frames')
   const result=await api.exportDoc(await api.resolve('fx:419'),'roblox',{unpack:true,frames:never})
   assert.match(result.files[0].name,/419-roblox\.zip$/)
   assert.ok(Buffer.from(result.files[0].data).includes('EteruPhoenix.rbxmx'))
   const files=unpacked(result),model=files['EteruPhoenix.rbxmx'],look=files['src/Phoenix/Look.luau']
   well(model)
-  for(const name of ['Pad','Show','Phoenix','Look','Kit','Bird','Ground','Sky','Sparks','Camera','Flight','Body','Wings1'])assert.ok(model.includes('<string name="Name">'+name+'</string>'),name)
-  assert.ok(!/rbxassetid|http:\/\/(?!www\.w3|www\.roblox\.com\/roblox\.xsd)/.test(model),'no uploaded asset')
+  for(const name of ['Pad','Show','Phoenix','Look','Pictures','Kit','Bird','Ground','Sky','Disc','Sparks','Camera','Flight','Body','Wings1'])assert.ok(model.includes('<string name="Name">'+name+'</string>'),name)
+  assert.ok(!/rbxassetid:\/\/\d|http:\/\/(?!www\.w3|www\.roblox\.com\/roblox\.xsd)/.test(model),'no uploaded asset')
   assert.match(look,/seed = 419,/)
   assert.match(look,/deep = Color3\.fromRGB\(238, 52, 18\)/)
   for(const [name,data] of Object.entries(files))if(name.endsWith('.luau'))assert.ok(data.length<200000,name)
@@ -60,6 +62,53 @@ test('seed, colours, size and tempo reach the native package',async()=>{
   const fast=unpacked(await api.exportDoc('fx:419','roblox',{unpack:true,settings:{rate:1.5,scale:2}}))
   assert.deepEqual(['Speed','Scale'].map(name=>attribute(base,name)),[1,1])
   assert.deepEqual(['Speed','Scale'].map(name=>attribute(fast,name)),[1.5,2])
+})
+
+test('the package brings the pictures that its scripts ask for',async()=>{
+  const {files}=await api.exportDoc('fx:419','roblox',{unpack:true}),named=name=>files.find(f=>f.name.endsWith('/'+name))?.data
+  const ids=text(named('src/Phoenix/Pictures.luau')),scripts=files.filter(f=>f.name.endsWith('.luau')).map(f=>text(f.data)).join('\n')
+  for(const name of Object.keys(pictures)){
+    const {width,height}=api.pngSize(named('pictures/Eteru'+name+'.png'))
+    assert.ok(width<=1024&&height<=1024&&width%64===0&&height%64===0,name)
+    assert.match(ids,new RegExp('^\\t'+name+' = 0,','m'))
+    assert.match(scripts,new RegExp('"'+name+'"'),name+' is drawn')
+  }
+  assert.match(text(named('README.md')),/Asset Manager/)
+})
+
+test('a painted picture is not blank and keeps the colours of the record',()=>{
+  const look={deep:[.8,.03,.01],body:[1,.3,.01],glow:[1,.9,.35],pattern:4},record={seed:4,storm:[1,1,1,1],signs:9,star:[7,3]}
+  const blue={...look,deep:[.01,.03,.8],body:[.01,.3,1],glow:[.35,.9,1]}
+  const mean=({data})=>{
+    const sum=[0,0,0,0]
+    for(let i=0;i<data.length;i+=4){sum[3]+=data[i+3];for(let k=0;k<3;k++)sum[k]+=data[i+k]*data[i+3]}
+    return [...sum.slice(0,3).map(x=>x/sum[3]),sum[3]/(data.length/4)]
+  }
+  for(const name of ['Covert','Scales','Flame','Glow','Streak']){
+    const warm=mean(pictures[name].paint(look,record)),cold=mean(pictures[name].paint(blue,record))
+    assert.ok(warm[3]>20&&warm[0]>warm[2]&&cold[2]>cold[0],name+' '+warm+' / '+cold)
+  }
+})
+
+test('a flipbook holds the whole take and its borders fade',()=>{
+  const side=60,{width,height}=wideFrame(side)
+  // A bolt that flies through the lower half and bursts near the right edge.
+  const list=[.1,.5,.9].map(at=>{
+    const data=new Uint8Array(width*height*4),cx=width*at,cy=height*.7
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(Math.hypot(x-cx,y-cy)<6)data.set([250,120,20,255],(y*width+x)*4)
+    return {data}
+  })
+  const square=squareOf(list,{width,height}),cut=framed(list,side)
+  assert.ok(square.x<=width*.1-6&&square.x+square.size>=width*.9+6,'both ends are inside')
+  assert.ok(cut.frame.size>1&&cut.frame.middle>0&&cut.frame.middle<1)
+  for(const {data} of cut.list){
+    let seen=0
+    for(let i=0;i<side;i++)for(const o of [i,(side-1)*side+i,i*side,i*side+side-1])assert.ok(data[o*4+3]<40,'a hard edge')
+    for(let i=3;i<data.length;i+=4)seen=Math.max(seen,data[i])
+    assert.ok(seen>200,'the bolt is there')
+  }
+  const empty=framed([{data:new Uint8Array(width*height*4)}],side)
+  assert.ok(empty.list[0].data.every(x=>x===0))
 })
 
 test('every other effect is a flipbook of 1024 px with an emitter',async()=>{

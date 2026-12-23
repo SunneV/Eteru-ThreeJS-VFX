@@ -216,8 +216,8 @@ The menu follows the active workspace. An arrow opens settings, a download icon 
 
 Choose **Export → Engine shaders → Roblox**.
 
-- [Phoenix Summoning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) is a native 3D effect. The ZIP holds `EteruPhoenix.rbxmx` with the flight, the wings, the sun and the strike as beams, trails, particles and lights. Drag the file into Roblox Studio and press **Play**. No picture has to be uploaded. The seed, the colours, the size and the tempo come from the editor. Three quality levels scale the number of feathers and flames, and phones start with the light one.
-- Every other effect is a flipbook of 4 × 4 or 8 × 8 frames on a sheet of 1024 px and `EteruEffect.rbxmx` with a ParticleEmitter. Upload `atlas.png` in Roblox Studio and paste its asset id into the emitter.
+- [Phoenix Summoning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) is a native 3D effect. The ZIP holds `EteruPhoenix.rbxmx` with the flight, the wings, the sun and the strike as beams, trails, particles and lights. Drag the file into Roblox Studio and press **Play**. For the full look, upload the images in `pictures/` once and paste their ids into the script **Pictures**: feathers, fire, sun, corona, circle and crater are painted from your seed and colours. Without them the phoenix flies in plain colours. The seed, the colours, the size and the tempo come from the editor. Three quality levels scale the number of feathers and flames, and phones start with the light one.
+- Every other effect is a flipbook of 4 × 4 or 8 × 8 frames on a sheet of 1024 px and `EteruEffect.rbxmx` with a ParticleEmitter. The export frames the whole take and fades its borders. Upload `atlas.png` in Roblox Studio and paste its asset id into the emitter.
 
 The README in the ZIP lists the attributes and shows how a LocalScript calls the phoenix with a target, a tempo and a callback for the moment it strikes. The scripts are also in `src/` for Rojo. The files are checked against the class list of Roblox and the Luau code runs in a test bench outside of Roblox. Look at the effect in your place before you ship it.
 
