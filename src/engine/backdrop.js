@@ -123,6 +123,12 @@ export function createBackdrop(scene,renderer){
     }
     const source=lightAt(settings,t)
     glow.distance=cinematic?9:6
+    // A spell that knows its own light names the brightest place of the moment.
+    const own=group.getObjectByName(settings.kind)?.userData.light
+    if(own!==undefined&&settings.main){
+      glow.intensity=(settings.lightingPower??1)*(own?.intensity??0)*1.6*(style==='natural'?.67:1)
+      if(own){glow.position.fromArray(own.position);glow.distance=own.distance}
+    }
     if(source){
       glow.position.fromArray(source.point).multiplyScalar(power)
       glow.position.y+=settings.height

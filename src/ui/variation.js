@@ -81,7 +81,7 @@ export function syncVariation(s){
 
 // The aspects a form declares, for example "layout (4 versions)".
 function seedPlan(s){
-  const plan=forms[s.form]
+  const plan=forms[s.form]??controlsOf(s).seedPlan?.(s)
   if(!plan)return ''
   const list=Object.entries(plan).map(([key,value])=>{
     const label=msg('seedPlan.'+key)

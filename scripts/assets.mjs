@@ -69,7 +69,8 @@ const packRuntimeImports={
   kiln:"./src/packs/kiln/runtime.js",electric:"./src/packs/electric/runtime.js",
   atelier:"./src/packs/atelier/runtime.js",
   legends:"./src/packs/legends/runtime.js",atlas:"./src/packs/atlas/runtime.js",
-  ultimates:"./src/packs/ultimates/runtime.js",grove:"./src/packs/grove/runtime.js"
+  ultimates:"./src/packs/ultimates/runtime.js",grove:"./src/packs/grove/runtime.js",
+  archmage:"./src/packs/archmage/runtime.js"
 }
 const collectionRuntimeSpecs={
   volley:`import {volley} from './src/effects/collections/volley.js'
