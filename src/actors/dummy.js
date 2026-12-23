@@ -121,7 +121,7 @@ export function createDummyFrame(root){
   return {dummyRoot,torsoPivot,headPivot,velocity,apply,eye:eyeAnchor,headRadius}
 }
 
-function buildPillGeometry(seg=44){
+export function buildPillGeometry(seg=44){
   const pts=[]
   const rBot=.218,rTop=shoulderRadius,yBot=.218,yTop=shoulderY
   const botSteps=12

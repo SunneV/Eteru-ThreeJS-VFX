@@ -101,6 +101,15 @@ export function clothMaterial({color,lining,trim,rune,rim,hem=0,seal=0,rough=.74
   return Object.assign(material,{userData:{mana:uniforms.mana}})
 }
 
+// The dark line round every part of the practice figure: the same shape a
+// little larger, seen from inside.
+export function inkMaterial(color,width=.0105){
+  const material=new T.MeshBasicMaterial({color,side:T.BackSide})
+  material.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*'+width.toFixed(5)+';')}
+  material.customProgramCacheKey=()=>'mage-ink-'+width
+  return material
+}
+
 // Metal, leather and porcelain with the same light round the outline.
 export function solidMaterial({color,rim,rough=.4,metal=0,glow=0,emissive=0,painted=false}){
   const material=new T.MeshStandardMaterial({color,vertexColors:painted,roughness:rough,metalness:metal,emissive,emissiveIntensity:glow})
