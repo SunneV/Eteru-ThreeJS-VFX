@@ -10,6 +10,7 @@ import {DUMMY_PALETTES,buildCelDummy,evalExpressions} from './dummy.js'
 import {castAim,castDetail} from './castDetail.js'
 import {castWake} from './castWake.js'
 import {recoveryPose} from './recovery.js'
+import {createMage,hasMage} from './mage/index.js'
 
 const DEFAULT_COLORS={
   silhouette:['#161922','#f3f5f8','#ff6b3d'],
@@ -121,7 +122,31 @@ export function createActor(spec,opts={}){
   const defaultDuration=Math.max(1e-5,opts.duration??4)
   let curT=0,curDuration=defaultDuration,lastSample=-1,lastPose
   let frameTime=-1,frameDuration=-1
-  let direct,prepare,wake,disposed=false
+  let direct,prepare,wake,costume,disposed=false
+  // Speed of the body now and at some moments before, in its own space: the
+  // cloth of a costume lags behind it.
+  const air=Array.from({length:5},()=>new T.Vector3()),turned=new T.Quaternion()
+  function airAt(tSec){
+    turned.copy(visual.root.quaternion).invert()
+    const at=t=>sampleRootPosition(cfg.motions,Math.min(1,Math.max(0,t)/curDuration),cfg.rootPos,cfg.rootRot,cfg.motionSeconds)
+    let [x,y,z]=at(tSec)
+    for(const v of air){
+      tSec-=.085
+      const [a,b,c]=at(tSec)
+      v.set(x-a,y-b,z-c).divideScalar(.085).applyQuaternion(turned)
+      x=a;y=b;z=c
+    }
+    return air
+  }
+  // The full costume is built when somebody first asks for it.
+  function dress(on){
+    if(!hasMage(cfg.style)||cfg.isGhost)return false
+    if(on&&!costume)costume=createMage(visual,cfg)
+    costume?.show(on)
+    frameTime=-1
+    if(on)update(curT,curDuration)
+    return true
+  }
   function setCastTrack(cues){
     if(disposed)return
     if(prepare)disposeTree(prepare.group)
@@ -162,6 +187,7 @@ export function createActor(spec,opts={}){
     applyFrame(visual,cfg,pose,curT,curDuration)
     const expState=evalExpressions(cfg.expressions,curT,curDuration,cfg.seedHash,expression)
     dummy.update(curT,pose,expState,windMag,cfg.seedHash)
+    costume?.update({time:curT,air:airAt(curT),expression:expState,wind:windMag,seed:cfg.seedHash*.173})
     return pose
   }
 
@@ -189,7 +215,7 @@ export function createActor(spec,opts={}){
   update(0,defaultDuration)
 
   return {
-    group:visual.root,setCastTrack,captureRecovery:()=>recoveryPose(visual,dummy),
+    group:visual.root,setCastTrack,dress,captureRecovery:()=>recoveryPose(visual,dummy),
     style:cfg.style,
     weapon:cfg.weapon,
     cloak:cfg.hasCloak,

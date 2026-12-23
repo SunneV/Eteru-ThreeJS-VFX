@@ -6,7 +6,7 @@ const defaultCenter=[0,2.2,0]
 
 // All motion is a function of scene time. Cache only the fixed launch
 // conditions, so a cut or a reverse seek never depends on a previous pose.
-export function createBoulders(group,params,{S,R,rng,rubble,materials}){
+export function createBoulders(group,params,{S,R,rng,rubble,materials,count=40,grow=1,from}){
   const g=4.9*S
   const {boulderMat}=materials
   // 40 ceiling shatter boulders (for ceilingShatterAt & gravityPullAt..gravityReleaseAt)
@@ -14,8 +14,8 @@ export function createBoulders(group,params,{S,R,rng,rubble,materials}){
   const boulderGroup=new T.Group()
   boulderGroup.name='ceiling_boulders'
   group.add(boulderGroup)
-  for(let b=0;b<40;b++){
-    const rad=(0.18+rng()*0.28)*R*(params.gravityField ? .39 : 1)
+  for(let b=0;b<count;b++){
+    const big=(0.18+rng()*0.28)*(grow>1&&b%7===0?grow:1),rad=big*R*(params.gravityField ? .39 : 1)*(grow>1?1.15:1)
     const mesh=new T.Object3D()
     mesh.scale.setScalar(rad)
     mesh.castShadow=true
@@ -24,16 +24,22 @@ export function createBoulders(group,params,{S,R,rng,rubble,materials}){
       mesh,
       launch:new T.Vector3(),velocity:new T.Vector3(),land:0,speed:0,
       groundY:rad*0.72,
-      start:[(rng()-0.5)*7.8*S,(8.4+rng()*1.1)*S,(rng()-0.5)*11.5*S],
+      start:from?around(from,(8.4+rng()*.7)*S):[(rng()-0.5)*7.8*S,(8.4+rng()*1.1)*S,(rng()-0.5)*11.5*S],
       fallVel:[(rng()-0.5)*1.2*S,-(1.2+rng()*2.6)*S,(rng()-0.5)*1.2*S],
       rotSpeed:[(rng()-0.5)*5,(rng()-0.5)*5,(rng()-0.5)*5],
-      orbitBaseAngle:(b/40)*Math.PI*2+rng()*0.4,
+      orbitBaseAngle:(b/count)*Math.PI*2+rng()*0.4,
       orbitSpeed:(b%2===0?1:-1)*(1.6+rng()*1.4),
       orbitRadius:(1.6+rng()*3.4)*(0.78*S),
       orbitHeightOffset:(rng()-0.5)*1.9*R,
       blastSpeed:(6.5+rng()*5.5)*(0.75*S),
       seed:rng()*6.28
     })
+  }
+
+  // Pieces of a hole start inside it: from=[x,z,radius].
+  function around([x,z,radius],y){
+    const a=rng()*Math.PI*2,r=Math.sqrt(rng())*radius
+    return [x+Math.cos(a)*r,y,z+Math.sin(a)*r]
   }
 
   const syncBoulders=movingBatch(boulderGroup,rubble,boulderMat,boulders)

@@ -145,6 +145,10 @@ export function moonstone(stage,actors,classic=true){
   const updates=[]
   for(const [key,rig] of actors){
     if(!rig.group)continue
+    if(rig.dress?.(!classic)){
+      updates.push({toggle:plain=>rig.dress(!plain)})
+      continue
+    }
     const fn=vestments(rig.group,key.startsWith('ivory'))
     if(fn)updates.push(fn)
   }

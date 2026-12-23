@@ -2,6 +2,7 @@
 import {motionRails} from './rails.js'
 import {buildTimeWarp} from './warpClock.js'
 import {clamp,sceneSpawnPaths} from './ballistics.js'
+import {holdClock,impactActors,impactPlan} from './impacts.js'
 
 function collectEvents(actors,resolveActorAnchor,{duration,seed,actorSolver}){
   const spawns=[],events=[]
@@ -142,7 +143,9 @@ export function compileScene(doc,{actorSolver}={}){
   const duration=doc.duration??6
   const seed=(doc.seed??1)>>>0
   const timeWarp=buildTimeWarp(doc.timeWarp,duration)
-  const {actors:rawActors,shots}=motionRails(doc)
+  const impacts=impactPlan(doc,duration),held=holdClock(impacts)
+  const rails=motionRails(doc),{shots}=rails
+  const rawActors=impacts.length?[...rails.actors,...impactActors(impacts,duration)]:rails.actors
   const hasSolo=rawActors.some(a=>a.solo)
   const actorMap=new Map()
   const actors=[]
@@ -160,7 +163,7 @@ export function compileScene(doc,{actorSolver}={}){
       // socket sampling, even when only their dependent layer is selected.
       supportOnly:hasSolo&&!a.solo&&!a.mute,
       as:a.as,index:idx,muted,position:pos,rotation:rot,scale,at,speed,anchor:a.anchor??null,
-      rig:a.rig??null,spawn:a.spawn??null,doc:subDoc,actionsScheduled:[],resolvedMode:null
+      rig:a.rig??null,spawn:a.spawn??null,doc:subDoc,impact:a.impact??null,actionsScheduled:[],resolvedMode:null
     }
     actorMap.set(a.as,rec)
     actors.push(rec)
@@ -201,7 +204,8 @@ export function compileScene(doc,{actorSolver}={}){
     curves:doc.curves??{},
     timeWarp:timeWarp.segments,
     phases,
-    displayToSim:timeWarp.displayToSim,
+    impacts,held,
+    displayToSim:held?t=>timeWarp.displayToSim(held(t)):timeWarp.displayToSim,
     rateAt:timeWarp.rateAt
   }
 }

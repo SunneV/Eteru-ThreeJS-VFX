@@ -26,7 +26,8 @@ export function mistVolume(renderer,quality,triangle,grid,glow,shade){
   const density=fxMaterial({...common,uniforms:{...grid,columns,resolution:data.resolution},fragment,
     fragmentChunks:['hash21_a','noise2d','fbm3'],colorspace:false})
   const shadeVolume=fxMaterial({...common,uniforms:data,fragment:composite,
-    defines:{STEPS:maxSteps,SINGLE_BANK:grid.layers.value===1,LOCAL_LIGHTS:!!grid.mistLights,GROUND_FLOW:!!grid.olderTrace}})
+    defines:{STEPS:maxSteps,SINGLE_BANK:grid.layers.value===1,LOCAL_LIGHTS:!!grid.mistLights,GROUND_FLOW:!!grid.olderTrace,
+      ...(grid.lamps?{LAMPS:grid.lamps.value.length}:{})}})
   const quad=new T.Mesh(triangle,density)
   quad.frustumCulled=false
   // Density belongs to the simulated world. Reproject it for every camera

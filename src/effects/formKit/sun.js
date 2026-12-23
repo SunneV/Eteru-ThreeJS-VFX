@@ -42,6 +42,14 @@ vec3 hot(float h){
   col=mix(col,mix(deep,body,.50)*.72,smoothstep(.32,.68,h));
   return mix(col,mix(body,glow,.30)*1.02,smoothstep(.68,1.12,h));
 }
+// A small sun that boils fast is hotter than a big one: dark orange is its
+// coldest tone, its threads are white.
+float small(){return smoothstep(2.4,3.2,storm.w);}
+vec3 blaze(float h){
+  vec3 col=mix(deep*.55,mix(deep,body,.72),smoothstep(-.05,.42,h));
+  col=mix(col,mix(body,glow,.42)*1.12,smoothstep(.40,.80,h));
+  return mix(col,mix(glow,vec3(1.),.35)*1.5,smoothstep(.82,1.35,h));
+}
 `
 const disc=`
 vec4 discAt(vec2 p,float r,float T,vec4 s,vec4 m,float edge){
@@ -64,8 +72,11 @@ vec4 discAt(vec2 p,float r,float T,vec4 s,vec4 m,float edge){
   heat*=1.-m.x*(.46+.22*smoothstep(1.,.35,far));
   heat+=.40*pow(limb,3.6)*(.6+.8*web)+m.x*(.52*pow(limb,1.9)+.16*web)+.62*wave*(.5+web);
   heat=heat*(1.-.55*s.w)-.10*s.w;
-  heat+=1.25*m.y;
-  return vec4(mix(hot(clamp(heat,0.,1.2)),glow*(1.15+.6*web)+.35,m.y*m.y),smoothstep(1.,1.-edge*1.6,r)*min(1.,s.y*1.6));
+  float fast=small();
+  heat=mix(heat,.10+.55*broad+.62*pow(strata(q*5.2+well*2.2+vec3(0.,pattern,-T*.42)),1.5)+.30*grain+.45*pow(limb,1.6),fast*.72);
+  // The folds stay dark while it gets hotter, so it never turns flat.
+  heat+=1.25*m.y*mix(1.,.35+1.1*web,fast)+fast*.30*(web-.35);
+  return vec4(mix(mix(hot(clamp(heat,0.,1.2)),blaze(heat),fast),glow*(1.15+.6*web)+.35,m.y*m.y),smoothstep(1.,1.-edge*1.6-.10*fast*grain,r)*min(1.,s.y*1.6));
 }
 `
 const crown=loops=>`
@@ -79,7 +90,7 @@ vec4 crownAt(vec2 p,float r,float T,vec4 s,vec4 m){
   float sway=strata(vec3((d+bend*.30*(.3+up))*9.5,up*3.6-T*1.05+pattern)),tall=.05+.26*pow(lattice(q*1.9+vec3(0.,0.,T*.18)),2.)+.06*s.z+.34*m.w;
   float tongues=smoothstep(.42,.95,sway+.30*exp(-up/tall*1.6)-.26*up/tall)*exp(-up/tall*.7);
   float rays=pow(strata(vec3((d+bend*.10*up)*7.5,T*.10+pattern)),2.4)*exp(-up*2.3/(storm.z*(1.+1.3*m.w)))*(.5+.8*sway)*(.6+.4*storm.z+1.1*m.w);
-  float light=.62*tongues+1.30*rays+.26*exp(-up*11.)+.13*exp(-up*2.3);
+  float light=.62*tongues*(1.+1.1*small())+1.30*rays+.26*exp(-up*11.)+.13*exp(-up*2.3);
   // The wave leaves the edge and goes on as a front of torn light.
   if(m.z>=0.)light+=1.5*exp(-abs(r-m.z*1.9)/(.035+.05*m.z))*exp(-m.z*2.1)*(.35+.9*sway);
   // Loops stand on two feet, rise, thin out and let go.

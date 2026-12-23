@@ -1,6 +1,7 @@
 // Evaluate camera rails and blended shots at arbitrary display times.
 import {clamp} from './ballistics.js'
 import {catmullRom3} from './spline.js'
+import {cameraKick,hitPlace} from './impacts.js'
 
 const GAUSS_7=[0.06,0.11,0.17,0.22,0.20,0.15,0.09]
 const vecLerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
@@ -17,6 +18,7 @@ function easeOf(name,u){
 }
 
 export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
+  const {impacts=[]}=schedule,placeOf=hitPlace(schedule,resolveAnchorPoint)
   function resolveShotAim(targetSpec,tQ,smoothWindow,aimOffset){
     let res
     if(typeof targetSpec==='string'){
@@ -125,6 +127,9 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
       eye[2]+=(Math.sin(tDisplay*41.9+0.8)*0.5+Math.cos(tDisplay*23.1)*0.5)*amp*0.04
       roll+=Math.sin(tDisplay*37.9)*amp*1.4
     }
-    return {eye,aim:pose.aim,fov:pose.fov,roll,shot}
+    const view={eye,aim:pose.aim,fov:pose.fov,roll,shot}
+    // The path of a shot stays smooth, a hit shakes the lens on top of it.
+    const kick=impacts.length?cameraKick(impacts,tDisplay,view,placeOf):null
+    return kick?{...view,kick}:view
   }
 }

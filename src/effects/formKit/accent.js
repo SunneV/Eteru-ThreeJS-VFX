@@ -3,6 +3,7 @@ import {crown} from './accentCrown.js'
 import {dome} from './accentDome.js'
 import {lights} from './accentLight.js'
 import {sparks} from './accentSparks.js'
+import {firecloud} from './accentFirecloud.js'
 import {puffs} from './accentPuffs.js'
 import {rime} from './accentRime.js'
 import {arcs,links,ribbons} from './accentStrands.js'
@@ -68,7 +69,8 @@ export function accentOf(group,recipe,own,{spots,style=SOFT,axis=[0,1,0],colors=
     when:(phase,seconds=0)=>(lead+phase*first+seconds)/cycle,
     crown:options=>crown(kit,options),
     dome:options=>dome(kit,options),
-    puffs:options=>puffs(kit,options)}
+    puffs:options=>puffs(kit,options),
+    firecloud:options=>firecloud(kit,options)}
   return a
 }
 // The same parts around a body that a form builds itself: its own dice, so

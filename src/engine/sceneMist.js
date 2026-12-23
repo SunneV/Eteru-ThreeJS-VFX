@@ -4,8 +4,12 @@ import {mistVolume} from './mistVolume.js'
 // A long take must support arbitrary cuts, reverse seeks and offline frames.
 // Evaluate a low bank directly from the authored clock and a short swept path.
 // The volume pass adds height, 3D noise, light and scene-depth occlusion.
-const capacity=16
+const capacity=24
 const maxShields=4
+const maxBlasts=6
+const maxLamps=8
+// Seconds until the hole of a blast has closed again.
+const healing=7.5
 const shade=`
   uniform float resolution,span,clock;
   uniform vec2 breeze;
@@ -13,10 +17,47 @@ const shade=`
   uniform vec4 shields[${maxShields}],normals[${maxShields}];
   uniform int panelMask[${capacity}];
   uniform vec4 paths[${capacity}],shapes[${capacity}];
+  uniform int blastCount;
+  uniform vec4 blasts[${maxBlasts}],blastShapes[${maxBlasts}];
   void main(){
     vec2 uv=gl_FragCoord.xy/resolution;
     vec2 p=(uv-.5)*span;
-    vec2 q=p-breeze*clock;
+    // A blast carries the mist along instead of painting a ring over it: read
+    // the bank where this air came from. What was near its middle now stands
+    // in the rim, so the threads stretch outwards and flow back as it heals.
+    vec2 from=p;
+    float swept=1.,crest=0.,spout=0.;
+    for(int i=0;i<blastCount;i++){
+      vec4 b=blasts[i],s=blastShapes[i];
+      vec2 d=p-b.xy;
+      float r=length(d);
+      if(r>s.x*1.7)continue;
+      vec2 dir=d/max(r,.001);
+      float age=b.z,power=min(1.,b.w),torn=noise(dir*2.7+s.w)-.5+.5*(noise(dir*7.9+s.w*1.7)-.5);
+      float front=s.x*(1.-exp(-age*s.y))*(1.+.34*torn);
+      float open=power*exp(-age*age*s.z)*smoothstep(0.,.1,age);
+      float hole=front*.80*sqrt(open);
+      from-=dir*(r-sqrt(max(0.,r*r-hole*hole)));
+      from+=vec2(-dir.y,dir.x)*(.55*open*exp(-abs(r-front)/(.3*front+.2))*(torn*2.6+.6));
+      swept*=1.-open*(1.-smoothstep(front*.52,front*.96,r));
+      float width=.42+.13*front,ridge=exp(-(r-front)*(r-front)/(width*width));
+      float late=exp(-age*1.15);
+      crest+=b.w*ridge*late*(.55+.9*(torn+.5));
+      spout+=b.w*exp(-r*r/(.5+1.6*age))*exp(-age*2.1)*smoothstep(0.,.06,age);
+    }
+    // Bodies that run through it leave two curls behind them.
+    for(int i=0;i<activeWakes;i++){
+      if(shapes[i].w>=0.)continue;
+      vec2 a=paths[i].xy,v=paths[i].zw-a;
+      float len=length(v);
+      if(len<.12)continue;
+      v/=len;
+      vec2 d=p-a;
+      float x=dot(d,v),y=dot(d,vec2(-v.y,v.x)),w=shapes[i].x;
+      float near=exp(-y*y/(w*w*1.7))*smoothstep(-w,.0,x)*smoothstep(len+w,len,x);
+      from+=(v*.62-vec2(-v.y,v.x)*y*.7)*near*-shapes[i].w*.8;
+    }
+    vec2 q=from-breeze*clock;
     float billow=fbm(q*.42+vec2(.14*sin(q.y+clock*.27),.23*cos(q.x*.74-clock*.22)));
     float tendrils=noise(q*vec2(.91,2.1)+billow*2.7);
     float mass=smoothstep(.22,.86,billow+.28*(tendrils-.5));
@@ -64,7 +105,10 @@ const shade=`
       flash+=amount*rim*max(0.,shape.w);
     }
     mass=openAir*(mass+min(.66,energy*.43))*(1.-smoothstep(.32,.49,length(uv-.5)));
-    gl_FragColor=vec4(lift+.23*min(1.,energy),min(1.,energy*.69),mass,min(flash,1.));
+    float wall=min(2.4,crest),jet=min(2.6,spout);
+    mass=min(1.7,mass*swept+wall*(.26+.62*mass)+.9*jet*(.4+.6*tendrils));
+    lift+=wall*(.55+.8*tendrils)+jet*(1.1+1.5*tendrils);
+    gl_FragColor=vec4(lift+.23*min(1.,energy),min(1.,energy*.69)*swept,mass,min(flash,1.));
   }
 `
 const uniform=value=>({value})
@@ -89,6 +133,10 @@ function mistGrid(quality,fields,outdoor){
     mistHigh:uniform(new T.Vector3(...(outdoor?[.91,.73,.53]:[.44,.55,.72]))),
     paths:vectors(capacity),shapes:vectors(capacity),activeWakes:uniform(0),
     shields:vectors(maxShields),normals:vectors(maxShields),shieldCount:uniform(0),
+    blasts:vectors(maxBlasts),blastShapes:vectors(maxBlasts),blastCount:uniform(0),
+    lamps:vectors(maxLamps),lampColors:uniform(Array.from({length:maxLamps},()=>new T.Vector3())),lampCount:uniform(0),
+    // How much light the air of the place throws back, in front of and above the bank.
+    airlight:uniform(outdoor?.006:.011),
     panelMask:uniform(new Int32Array(capacity))
   }
 }
@@ -100,14 +148,15 @@ export function sceneMist(renderer,quality,schedule){
   // Breeze and grid size are fixed for this take. At a paused time an edit
   // may still move a rig, change a traced path or resize a raised panel.
   // The panel mask is a deterministic function of these same vectors.
-  let revision=0,wakes=0,shields=0
+  let revision=0,wakes=0,shields=0,open=0
   function setVector(v,x,y,z,w){
     if(Object.is(v.x,x)&&Object.is(v.y,y)&&Object.is(v.z,z)&&Object.is(v.w,w))return
     v.set(x,y,z,w)
     revision++
   }
   function densityRevision(){
-    if(wakes!==grid.activeWakes.value||shields!==grid.shieldCount.value){
+    if(wakes!==grid.activeWakes.value||shields!==grid.shieldCount.value||open!==grid.blastCount.value){
+      open=grid.blastCount.value
       wakes=grid.activeWakes.value
       shields=grid.shieldCount.value
       revision++
@@ -188,11 +237,61 @@ export function sceneMist(renderer,quality,schedule){
       const then=rig.sampleSocket?.('origin',Math.max(0,sim-.34))??now
       const travel=Math.hypot(now[0]-then[0],now[2]-then[2])
       wake(travel>6?now:then,now,.83+Math.min(travel,3)*.17)
+      // The furrow behind a runner stays open for two seconds and fills up.
+      if(rig.sampleSocket&&schedule.impacts?.length&&quality!=='eco'){
+        let head=then
+        for(let i=1;i<=3;i++){
+          const back=Math.max(0,sim-.34-.55*i),tail=rig.sampleSocket('origin',back)?.slice()
+          if(!tail)break
+          const run=Math.hypot(head[0]-tail[0],head[2]-tail[2])
+          if(run>.2&&run<9)wake(tail,head,.8+.22*i,-(1-.27*i))
+          head=tail
+        }
+      }
     }
     return interaction
   }
-  function update(display,actors,spawns,anchors){
+  // Hits of the plan, strongest answer first in time. Their age runs on the
+  // clock of the lens: the wave goes on while the bodies are held.
+  function burst({t,impacts,placeOf}){
+    let n=0,top=1.65
+    for(let i=impacts.length-1;i>=0&&n<maxBlasts;i--){
+      const h=impacts[i],age=t-h.t
+      if(age<=0||age>healing||!h.mist)continue
+      const p=placeOf(h)
+      if(!p)continue
+      // A burst high above the floor reaches it later and weaker.
+      const high=Math.max(0,p[1]-(h.ground??0)),fall=Math.max(0,age-high*.016),power=h.power*h.mist/(1+(high/(h.radius*1.4))**2)
+      if(fall<=0||power<.05)continue
+      setVector(grid.blasts.value[n],p[0],p[2],fall,power)
+      setVector(grid.blastShapes.value[n],h.radius*1.9,2.3,1.6/(healing*.5)**2,h.t%17)
+      top=Math.max(top,1.65+4.6*Math.min(1.4,power)*Math.exp(-fall*.75))
+      n++
+    }
+    grid.blastCount.value=n
+    grid.vertical.value.w=top
+  }
+  const tint=new T.Color()
+  function light(list){
+    let n=0
+    for(const l of list){
+      if(n>=maxLamps)break
+      const power=l.intensity??4
+      if(!(power>.02)||!l.position)continue
+      tint.set(l.color??0xffaa44)
+      const p=l.position,far=l.distance??12
+      grid.lamps.value[n].set(p[0],p[1],p[2],far)
+      grid.lampColors.value[n].set(tint.r,tint.g,tint.b).multiplyScalar(Math.min(26,power))
+      n++
+    }
+    grid.lampCount.value=n
+  }
+  function update(display,actors,spawns,anchors,answer){
     if(!volume)return
+    if(answer){
+      burst(answer)
+      light(answer.lights)
+    }
     const endpoint=ref=>Array.isArray(ref)?ref:anchors.get(ref)
     for(const {node,spec} of actors){
       if(!node.visible)continue

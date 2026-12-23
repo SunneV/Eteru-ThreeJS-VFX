@@ -12,6 +12,8 @@ import './duel.js'
 import './cinematic.js'
 import './atelier.js'
 import './angelStrike.js'
+import './impact.js'
+import './spells.js'
 import {allBlocks,registerBlockRuntime} from '../core/blocks.js'
 import {BLOCK_CATALOG,BLOCK_IDS} from './catalog.js'
 

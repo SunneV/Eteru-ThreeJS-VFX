@@ -5,7 +5,7 @@ import {SCENE_BY_ID} from '../src/catalog/scenes.js'
 import {allBlocks} from '../src/core/blocks.js'
 import {ACTOR_SOCKETS,ACTOR_WEAPONS,MOTION_CLIPS} from '../src/actors/index.js'
 
-const CANONICAL_STAGES=['dungeon-hall','training-arena','meadow-aqueduct','none']
+const CANONICAL_STAGES=['dungeon-hall','cathedral','training-arena','meadow-aqueduct','none']
 
 export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchema,json,fail}){
   const readScene=async entry=>JSON.parse(await readFile(new URL('../'+entry.file,import.meta.url),'utf8'))

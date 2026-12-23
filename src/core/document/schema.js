@@ -4,6 +4,7 @@ import {FORMAT} from './adapter.js'
 import {base,clipLimits,defaults,moods,numberFields,qualities,styles} from './state.js'
 import {unit,modKinds,kindsList,kindParams,hasKind} from './parameterSchema.js'
 import {COLOR_ROLES,DIRECTOR_MODES} from '../creativeColor.js'
+import {IMPACT_KINDS} from '../impacts.js'
 import {ARRAY_PATTERNS,EASE_NAMES,EDGE_STYLES,ENVELOPE_PRESETS,MOTION_MODES} from '../creativeMotion.js'
 
 export {modKinds,kindsList,kindParams,hasKind}
@@ -162,6 +163,17 @@ const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:f
   dolly:vec3,drift:{type:'number',minimum:0,maximum:2},
   shake:{type:'number',minimum:0},shakeDecay:{type:'number',minimum:0,maximum:10},
   ease:{type:'string'},blendIn:{type:'number',minimum:0,maximum:0.5}}}
+const impactSpec={type:'object',required:['at','point'],additionalProperties:false,
+  description:'A hit. Its burst, light, wave in the mist, camera kick, hold and mark follow from this one entry.',properties:{
+  as:name,mute:{type:'boolean'},at:unit,point:{anyOf:[vec3,{type:'string',description:'"<actor>.<socket>" at the moment of the hit'}]},
+  kind:{enum:IMPACT_KINDS},palette:{type:'array',items:color,minItems:3,maxItems:3},normal:vec3,seed:{type:'integer',minimum:0},
+  power:{type:'number',minimum:0,maximum:3},radius:{type:'number',exclusiveMinimum:0,maximum:60},span:{type:'number',minimum:.3,maximum:8},
+  ground:{type:'number',description:'Height of the floor below the hit.'},
+  mark:{type:'number',minimum:0,maximum:1,description:'How deep a mark stays on the floor.'},
+  hold:{type:'number',minimum:0,maximum:.4,description:'Seconds for which bodies stop.'},
+  stage:{type:'number',minimum:0,maximum:2,description:'How hard the building feels it, 0 for not at all.'},
+  mist:{type:'number',minimum:0,maximum:3},kick:{type:'number',minimum:0,maximum:3},
+  art:{type:'boolean',description:'False keeps the answers and leaves the burst to other actors.'}}}
 const timeWarpSpec={type:'object',required:['at','rate'],additionalProperties:false,properties:{
   mute:{type:'boolean'},
   at:window,rate:{type:'number',exclusiveMinimum:0,maximum:4},rampSeconds:{type:'number',minimum:0,maximum:1},label:{type:'string'}}}
@@ -178,6 +190,7 @@ const sceneBody={type:'object',required:['level','actors'],additionalProperties:
   shots:{type:'array',items:shotSpec,maxItems:96},
   timeWarp:{type:'array',items:timeWarpSpec,maxItems:64},
   postFx:{type:'array',items:postFxSpec,maxItems:64},
+  impacts:{type:'array',items:impactSpec,maxItems:64},
   curves:{type:'object',additionalProperties:{type:'array',items:{type:'array',prefixItems:[unit,{type:'number'}],minItems:2,maxItems:2}}},
   actors:{type:'array',items:{$ref:'#/$defs/actor'},minItems:1,maxItems:160},
   links:{type:'array',items:{$ref:'#/$defs/link'},maxItems:256},

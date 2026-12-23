@@ -219,6 +219,7 @@ const STAGE_MOOD_DIRECTORS = {
   slate: {mode: 'blackbody', primaryHue: 36, accentHue: 188, temperature: 0.2, contrast: 1.12, saturation: 1.06},
   studio: {mode: 'harmony', harmony: 'triad', primaryHue: 190, accentHue: 320, temperature: 0, contrast: 1.08, saturation: 1.05},
   none: {mode: 'blackbody', primaryHue: 24, accentHue: 195, temperature: 0.18, contrast: 1.1, saturation: 1.08},
+  cathedral: {mode: 'duotone', primaryHue: 44, accentHue: 212, temperature: 0.06, contrast: 1.16, saturation: 1.12},
   'dungeon-hall': {mode: 'duotone', primaryHue: 44, accentHue: 212, temperature: 0.12, contrast: 1.18, saturation: 1.12},
   'meadow-aqueduct': {mode: 'duotone', primaryHue: 198, accentHue: 24, temperature: -0.08, contrast: 1.16, saturation: 1.12}
 }

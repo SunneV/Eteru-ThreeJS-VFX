@@ -1,6 +1,8 @@
 import {Vector3} from 'three'
 import {clamp,positionAt} from './ballistics.js'
+import {hitPlace,impactAnswer} from './impacts.js'
 
+const reach=l=>(l.intensity??4)*(l.distance??12)
 const smooth01=x=>{const c=clamp(x,0,1);return c*c*(3-2*c)}
 
 // The camera and socket samplers may seek independently. Consume the pair
@@ -10,6 +12,9 @@ export function scenePlayer(schedule,opts,{
   dynamicLights,postState,resolveAnchorPoint,socketRotation,anchorApi,finish
 }){
   const lightPos=new Vector3(),projectile=[0,0,0]
+  const {impacts=[],held}=schedule
+  const emit=light=>dynamicLights.push(light)
+  const placeOf=hitPlace(schedule,resolveAnchorPoint)
   const mergeCompPost=pf=>{
     if(!pf)return
     postState.whiteout=Math.max(postState.whiteout,pf.whiteout??0)
@@ -21,11 +26,28 @@ export function scenePlayer(schedule,opts,{
     postState.impact=Math.max(postState.impact,pf.impact??0)
   }
 
+  // The house answers to the same hits as the mist, the light and the lens.
+  let told=!stageCtrl?.setHits
+  function tellStage(){
+    told=true
+    stageCtrl.setHits(impacts.flatMap(h=>{
+      const at=placeOf(h)
+      return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal}]:[]
+    }))
+  }
+
   return function play(curT,tSim,wind,isolated){
-    const p=clamp(curT/Math.max(1e-5,schedule.duration),0,1)
+    if(!told)tellStage()
+    // Effects share the hold of a hit with the bodies. The lens does not.
+    const now=held?held(curT):curT
+    const p=clamp(now/Math.max(1e-5,schedule.duration),0,1)
     dynamicLights.length=0
     postState.whiteout=0;postState.bloomSpike=0;postState.exposureBoost=1
     postState.impactInk=0;postState.fadeBlack=0;postState.rush=0;postState.impact=0
+    if(impacts.length){
+      postState.blur=0;postState.contact=null
+      if(!isolated)impactAnswer(impacts,curT,placeOf,emit,postState)
+    }
 
     // 1. Update stage (pillar fracture, floor cracks, chandelier)
     stageCtrl?.update?.(tSim,schedule.outcome,schedule.events,stageGravity(tSim))
@@ -47,7 +69,7 @@ export function scenePlayer(schedule,opts,{
       node.visible=inWin
       if(!inWin)continue
       if(spec.anchor&&!spec.anchor.includes('..')){
-        const pt=resolveAnchorPoint(spec.anchor,tSim)
+        const pt=spec.impact?placeOf(spec.impact):resolveAnchorPoint(spec.anchor,tSim)
         if(pt){
           if(ai.localAxis){
             socketRotation(ai,tSim,pt,node.quaternion)
@@ -72,7 +94,7 @@ export function scenePlayer(schedule,opts,{
     // 4. Update volley spawns deterministically along Bezier flight curves
     for(const sv of spawnVisuals){
       const [a0,a1]=sv.at
-      const tInWin=curT-a0*schedule.duration
+      const tInWin=now-a0*schedule.duration
       const {path:pt,node,comp}=sv
       const active=(!isolated||isolated===sv.spec)&&tInWin>=pt.delay&&tInWin<=pt.hit+0.45&&p<=a1+0.05
       node.visible=active
@@ -100,7 +122,9 @@ export function scenePlayer(schedule,opts,{
     finish?.update(tSim)
     // 6. Scene postFx keyframes
     if(isolated)return
-    opts.mist?.update(curT,actorInsts,spawnVisuals,anchorApi)
+    // Only six lights reach the stone. The weakest ones stay out.
+    if(impacts.length&&dynamicLights.length>6)dynamicLights.sort((a,b)=>reach(b)-reach(a))
+    opts.mist?.update(now,actorInsts,spawnVisuals,anchorApi,{t:curT,lights:dynamicLights,impacts,placeOf})
     for(const pf of schedule.postFx){
       if(p>=pf.at[0]&&p<=pf.at[1]){
         const u=clamp((p-pf.at[0])/Math.max(1e-5,pf.at[1]-pf.at[0]),0,1)

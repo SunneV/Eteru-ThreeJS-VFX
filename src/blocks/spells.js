@@ -1,0 +1,12 @@
+// Spells of the duels, built from the parts of the authored forms.
+import './spells/forceBeam.js'
+import './spells/spellCircle.js'
+import './spells/sunOrb.js'
+import './spells/wardGlass.js'
+import './spells/cometVolley.js'
+import './spells/windCrescent.js'
+import './spells/flightWake.js'
+import './spells/forceClash.js'
+import './spells/twinGale.js'
+import './spells/novaBurst.js'
+import './spells/eventHorizon.js'

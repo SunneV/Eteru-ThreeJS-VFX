@@ -85,7 +85,12 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
         controls.target.fromArray(camPose.aim)
         camera.lookAt(controls.target)
         if(camPose.roll)camera.rotateZ(camPose.roll*Math.PI/180)
-        if(camPose.fov&&camPose.fov!==camera.fov){camera.fov=camPose.fov;camera.updateProjectionMatrix()}
+        const {kick}=camPose,fov=camPose.fov?camPose.fov+(kick?.fov??0):0
+        if(kick){
+          camera.translateX(kick.x);camera.translateY(kick.y);camera.translateZ(kick.z)
+          camera.rotateX(kick.pitch);camera.rotateY(kick.yaw);camera.rotateZ(kick.roll*Math.PI/180)
+        }
+        if(fov&&fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
       }
       const post=state.settings.viewMode==='normal'&&state.docMode!=='composition'?{}:state.sceneDoc.getPostFx?.()??{}
       if(shot){

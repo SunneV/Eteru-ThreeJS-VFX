@@ -47,6 +47,39 @@ const mistSampling=/* glsl */`  float noise3(vec3 p){
     return vec2(density,density*air.w);
   }`
 
+// Lights of a scene. Inside the bank every step is lit by them, outside of it
+// the clear air of the place still carries a soft glow around each one: the
+// integral of its light along the free part of the ray has a closed form.
+const lampLight=/* glsl */`
+  #ifdef LAMPS
+  uniform vec4 lamps[LAMPS];
+  uniform vec3 lampColors[LAMPS];
+  uniform int lampCount;
+  uniform float airlight;
+  vec3 lampsAt(vec3 p){
+    vec3 sum=vec3(0.);
+    for(int i=0;i<LAMPS;i++){
+      if(i>=lampCount)break;
+      vec3 d=lamps[i].xyz-p;
+      float s=dot(d,d),edge=max(0.,1.-s/(lamps[i].w*lamps[i].w));
+      sum+=lampColors[i]*edge*edge/(1.6+s);
+    }
+    return sum;
+  }
+  vec3 lampsAlong(vec3 eye,vec3 ray,float range){
+    vec3 sum=vec3(0.);
+    for(int i=0;i<LAMPS;i++){
+      if(i>=lampCount)break;
+      vec3 d=lamps[i].xyz-eye;
+      float along=dot(d,ray),h=sqrt(max(.16,dot(d,d)-along*along)),reach=lamps[i].w;
+      if(h>reach)continue;
+      float edge=1.-h/reach;
+      sum+=lampColors[i]*edge*edge*(atan((range-along)/h)+atan(along/h))/h;
+    }
+    return sum*airlight;
+  }
+  #endif`
+
 const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marching in parallel bands.
       float count=clamp(mistSteps,1.,float(STEPS))*(1.+smoothstep(6.,22.,farT-nearT));
       float stride=(farT-nearT)/count;
@@ -98,6 +131,10 @@ const integrateMist=/* glsl */`      // Keep neighbouring grazing rays from marc
           tint+=emission*(1.31/(1.+.37*peak));
         }
         #endif
+        #ifdef LAMPS
+        vec3 lit=lampsAt(p);
+        tint+=lit*(.8/(1.+.62*max(lit.r,max(lit.g,lit.b))));
+        #endif
         haze+=transmittance*tint*alpha;
         radiance+=transmittance*state.y*ds;
         transmittance*=1.-alpha;
@@ -115,6 +152,7 @@ export const composite=`
   uniform float span,width,layers,clock,resolution,mistSteps;
   uniform vec4 vertical;
 ${mistSampling}
+${lampLight}
   void main(){
     vec2 uv=gl_FragCoord.xy*inverseSize;
     vec4 base=texture2D(frame,uv);
@@ -136,6 +174,11 @@ ${integrateMist}
       haze+=glow*(.59*mistLook.z)*(1.-exp(-.43*radiance));
       base.rgb=haze+base.rgb*mix(transmittance,1.,smoothstep(.3,1.7,bright));
     }
+    #ifdef LAMPS
+    vec3 air=lampsAlong(eye,ray,min(range,70.));
+    // A strong flash fills the air up to a veil, never to a white wall.
+    base.rgb+=air/(1.+2.6*max(air.r,max(air.g,air.b)));
+    #endif
     gl_FragColor=base;
   }
 `

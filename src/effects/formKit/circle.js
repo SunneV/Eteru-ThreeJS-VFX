@@ -37,6 +37,8 @@ vec4 sealAt(vec2 p,float signs,vec2 star,float id){
   return vec4(line,inked(d,.014),k,exp(-26.*min(rim,inner))*.5+exp(-16.*d));
 }
 `
+// The same for a material that brings no kit of its own.
+export const sealPaint=sealInk.replace(glyphs,()=>glyphs+'mat2 spun(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\n')
 // Signs of light that hang in the air and face the eye. rows: {at:[x,y,z],
 // when,size}. The form gives
 //   vec3 signAt(vec3 home,vec4 trait): where it is now
