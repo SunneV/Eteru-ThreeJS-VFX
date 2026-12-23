@@ -4,6 +4,13 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.19] - 2026-12-23 · Phoenix
+
+- Summon the [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) in one unbroken sequence of 17 seconds. A burning feather falls out of the night and lights a circle. A bud of wings rises out of the fire and opens row by row. Three heavy strokes throw the bird up, its fire falls into one spark and bursts into a sun with a boiling surface and a corona. The bird shows its full span there, cries and dives: the body falls first, the wings are torn after it, and the weight goes into the strike. One feather rises out of the ash. The new phoenix replaces the original, so there is one version and no switch.
+- Roll its seed for another bird: the number of wings and tails, the climb, the dive, the sun and the signs of the circle change with it.
+- Fight with it in Combat Studio. [Summon Phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=special&variant=phoenix) is a new special attack that dives into the middle of the formation.
+- Take the phoenix to Roblox. **Export → Engine shaders → Roblox** saves an `.rbxmx` model with Luau scripts that draw the same flight, wings, sun and strike as native 3D. Drag it into Roblox Studio and press **Play**, no picture has to be uploaded. A LocalScript can set the place, a target, the size and the tempo and is told when the bird strikes. Three quality levels include a light one for phones.
+- Export every other effect to Roblox as a 1024 px flipbook with a ready ParticleEmitter. See [Roblox](docs/STUDIO.md#roblox).
 - See [Lotus of Light](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=721) as an actual flower. Petals open one after another around the seed head, settle on a pool among lily pads and dissolve into beads that climb a column of light around the target. The loop closes without a visible seam. Single takes grow from a bud and wilt. The magic circle, spirals and loose leaves are gone.
 
 ## [2026.12.18] - 2026-12-22 · Redrawn spells
