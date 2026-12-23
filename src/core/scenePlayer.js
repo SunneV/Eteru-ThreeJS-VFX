@@ -32,7 +32,7 @@ export function scenePlayer(schedule,opts,{
     told=true
     stageCtrl.setHits(impacts.flatMap(h=>{
       const at=placeOf(h)
-      return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal}]:[]
+      return at&&h.stage!==0?[{t:schedule.displayToSim(h.t),at,radius:h.radius,power:h.power*(h.stage??1),normal:h.normal,kind:h.kind}]:[]
     }))
   }
 

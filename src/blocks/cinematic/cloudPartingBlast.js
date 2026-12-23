@@ -89,15 +89,15 @@ function furnaceFragment(samples){
       float arc=bell((mu-.69+(plume-.5)*.49+(grain-.5)*.23)*8.);
       float intensity=.16+source*.68+mu*.17+(grain-.5)*.66+(plume-.5)*.49;
       intensity+=.1*fissure+.095*arc+.11*uHeat-.54*charred;
-      intensity-=.036+.08*uAir+.17*limb-.066*mu;
+      intensity-=.115+.08*uAir+.17*limb-.066*mu;
       intensity-=uAir*smoothstep(.24,.91,-n.y)*(.21+.48*uWake);
       intensity+=.17*(1.-uAir)*(1.-smoothstep(.0,.34,n.y));
       vec3 soot=vec3(.055,.007,.004)+.19*uShadow;
       vec3 flame=mix(soot,vec3(.71,.055,.005),smoothstep(.13,.41,intensity));
       flame=mix(flame,mix(vec3(1.11,.29,.034),uMid,.21),smoothstep(.39,.64,intensity));
       flame=mix(flame,vec3(1.38,.83,.37),smoothstep(.55,.82,intensity));
-      flame=mix(flame,vec3(1.96,1.6,1.26),smoothstep(.76,1.02,intensity));
-      flame+=uHigh*.41*fissure*smoothstep(.52,.81,intensity);
+      flame=mix(flame,vec3(1.62,1.16,.66),smoothstep(.84,1.22,intensity));
+      flame+=uHigh*.26*fissure*smoothstep(.52,.81,intensity);
       // Fine, intermittent discharges live only in the cooler outer rind.
       if(uAir>0.0 && charred>.22){
         float charge=floor(uTime*12.)*.19;
@@ -291,7 +291,7 @@ defineBlock({
     const partR=params.partRadius??46
     const peakAt=params.peakAt??.26
     const whiteoutPeak=params.whiteoutPeak??.12
-    const seg=Math.max(16,Math.round(46*ctx.lodFactor))
+    const seg=Math.max(16,Math.round(84*ctx.lodFactor**1.6))
     const lean=ctx.lodFactor<=.2
     const volume=densityVolume(ctx)
     const uniforms={

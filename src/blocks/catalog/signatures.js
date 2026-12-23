@@ -116,7 +116,7 @@ export const signatureBlocks=[
   {
     id:'blk-butterfly-flower',
     name:'Butterfly & Flower',
-    description:'A translucent white butterfly alights on the swaying crown of a violet wildflower.',
+    description:'A white butterfly with a shimmer on its wings lands on a wet violet flower in low sun and shakes the pollen out of it.',
     type:'growth',role:'ambient',archetype:'aura-trail',element:'Nature',scale:'small',playback:'once',duration:6.0,
     params:{
       flowerScale:num(1.0,0.2,4.0,'Flower Scale','Scale of the violet wildflower.'),
@@ -130,7 +130,7 @@ export const signatureBlocks=[
     anchors:{origin:[0,0,0],flower:[0,0.38,0]},
     events:[{at:0.58,type:'phase:Alight',power:0.4,span:0.35}],
     actions:['start','stop','fade'],
-    budgets:stdBudgets(6,1600,18)
+    budgets:stdBudgets(34,18000,140)
   },
   {
     id:'blk-zoltraak-barrage',

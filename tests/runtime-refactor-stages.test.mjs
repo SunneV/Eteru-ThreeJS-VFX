@@ -3,8 +3,7 @@ import test from 'node:test'
 import * as T from 'three'
 import {bakeMasonry} from '../src/stage/cathedralBatches.js'
 import {createDungeonHall} from '../src/stage/dungeonHall.js'
-import {createMeadowAqueduct} from '../src/stage/meadowAqueduct.js'
-import {makeCloudPanoramaTexture} from '../src/stage/meadowTextures.js'
+import {createMeadowAqueduct} from '../src/stage/meadow/index.js'
 import {disposeTree} from '../src/core/dispose.js'
 
 test('pillars reuse local geometry, keep separate pivots, and dispose every instance once',()=>{

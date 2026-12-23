@@ -12,7 +12,7 @@ export function loadStageDocument(doc,{providers,settings,style,scene,renderer,q
     try{
       instance=instantiateScene(schedule,{
         mist,createActor:providers.createActor,createStage:providers.createStage,
-        settings,style,lod,palette:doc.palette??settings.colors
+        settings,style,lod,quality,palette:doc.palette??settings.colors
       })
     }catch(error){
       mist?.dispose()

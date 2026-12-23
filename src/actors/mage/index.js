@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {clothMaterial,solidMaterial} from './cloth.js'
-import {mageHead} from './head.js'
+import {headRadius} from '../dummyFace.js'
+import {FACE,mageHead} from './head.js'
 import {between,boot,elbowOf,gripHand,openHand,pauldron,pauldronEdges} from './limbs.js'
 import {cloak,robe,sleeve,strands} from './robe.js'
 
@@ -16,25 +17,25 @@ const looks={
 }
 export const hasMage=style=>Object.hasOwn(looks,style)
 
-function hairMaterial({hairColor,hairTip,rim}){
+function hairMaterial({hairColor,hairTip,rim},cap=false){
   const material=new T.MeshStandardMaterial({color:hairColor,roughness:.42,side:T.DoubleSide}),tip={value:new T.Color(hairTip)},edge={value:new T.Color(rim)}
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{tipColor:tip,rimColor:edge})
-    shader.vertexShader='varying vec2 vLock;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLock=uv;')
-    shader.fragmentShader='varying vec2 vLock;uniform vec3 tipColor,rimColor;\n'+shader.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\nfloat strand=vLock.x*53.,cell=floor(strand),own=mix(fract(sin(cell*311.7)*437.5),fract(sin((cell+1.)*311.7)*437.5),smoothstep(.2,.8,fract(strand)));diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*own),tipColor,.65*smoothstep(.45,1.,vLock.y));')
+    shader.vertexShader=(cap?'attribute float edge;varying float vEdge;\n':'')+'varying vec2 vLock;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLock=uv;'+(cap?'vEdge=edge;':''))
+    shader.fragmentShader=(cap?'varying float vEdge;\n':'')+'varying vec2 vLock;uniform vec3 tipColor,rimColor;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(cap?'if(vEdge<.05*sin(vLock.x*260.))discard;':'')+'float strand=vLock.x*53.,cell=floor(strand),own=mix(fract(sin(cell*311.7)*437.5),fract(sin((cell+1.)*311.7)*437.5),smoothstep(.2,.8,fract(strand)));diffuseColor.rgb=mix(diffuseColor.rgb*(.7+.6*own),tipColor,.65*smoothstep(.45,1.,vLock.y));')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         float band=exp(-pow((vLock.y-.22-.06*own)/.05,2.))+.5*exp(-pow((vLock.y-.55)/.06,2.));
         totalEmissiveRadiance+=rimColor*(.16*band+.30*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.5))+tipColor*.12*smoothstep(.6,1.,vLock.y);`)
   }
-  material.customProgramCacheKey=()=>'mage-hair-1'
+  material.customProgramCacheKey=()=>'mage-hair-'+cap
   return material
 }
 
 const shoulderAt=[.158,.972,0]
 // A mage on the skeleton of the practice figure. The cloth answers to where
 // the body was a moment ago, so any moment can be shown without a past.
-export function createMage(skel,{style,expressions=[]}){
+export function createMage(skel,{style}){
   const look=looks[style],{frame,bones,sockets}=skel,{dummyRoot,torsoPivot,headPivot}=frame
   const group=new T.Group(),onTorso=new T.Group()
   group.name='mage_costume'
@@ -44,7 +45,7 @@ export function createMage(skel,{style,expressions=[]}){
   const rim=look.rim,cloth=(color,more={})=>clothMaterial({color,lining:look.lining,trim:look.trim,rune:look.rune,rim,...more})
   const coat=cloth(look.coat,{hem:.026}),inner=cloth(look.robe,{hem:.020,lining:look.robe}),mantleCloth=cloth(look.coat,{hem:.019}),hoodCloth=cloth(look.coat,{hem:.013}),cloakCloth=cloth(look.coat,{hem:.024,seal:.36}),sleeveCloth=cloth(look.coat,{hem:.019}),sash=cloth(look.lining,{lining:look.lining})
   const metal=solidMaterial({color:look.trim,rim,rough:.28,metal:.86,emissive:look.trim,glow:.07}),plate=solidMaterial({color:look.plate,rim,rough:.34,metal:.62}),leather=solidMaterial({color:look.leather,rim,rough:.55}),gem=solidMaterial({color:look.gem,rim,rough:.12,emissive:look.gem,glow:2}),
-    face=solidMaterial({color:look.face,rim,rough:.50,painted:true}),hair=hairMaterial(look)
+    face=solidMaterial({color:look.face,rim,rough:.50,painted:true}),hair=hairMaterial(look),cap=hairMaterial(look,true)
   const mesh=(parent,geo,mat,cast=true)=>{
     const m=new T.Mesh(geo,mat)
     m.castShadow=cast
@@ -87,7 +88,9 @@ export function createMage(skel,{style,expressions=[]}){
   const tails=strands([-1,1,-1,1].map((s,i)=>({at:new T.Vector3(s*(.030+.022*(i>1)),.70,.112),out:new T.Vector3(s*.05,-1,.18).normalize(),length:.40+.12*(i>1),wide:.030,stiff:.25,clear:.16+.02*(i>1)})),{rows:9,flat:.12})
   mesh(group,tails.geo,sash)
   // Head, hair and hat.
-  const head=mageHead(frame,look,{cloth:hoodCloth,metal,gem,face,hair},expressions)
+  const head=mageHead(look,{cloth:hoodCloth,metal,gem,face,hair,cap})
+  // Whoever aims at an eye meets the eye of this smaller head.
+  for(const side of [1,-1])sockets[side>0?'eye_L':'eye_R']?.position.set(side*.350*headRadius*FACE,-.012-.080*headRadius*FACE,.012+.93*headRadius*FACE)
   headPivot.add(head.pivot)
   head.pivot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}})
   if(head.locks)mesh(group,head.locks.geo,hair)
@@ -155,7 +158,8 @@ export function createMage(skel,{style,expressions=[]}){
   function show(value){
     on=value
     for(const root of roots)root.visible=value
-    for(const part of plain)part.visible=!value
+    // Its face switches its own tears, so a hidden part also leaves every layer.
+    for(const part of plain){part.visible=!value;part.layers.mask=value?0:1}
   }
   return {update,show}
 }

@@ -4,8 +4,8 @@ import {lcg} from '../core/rng.js'
 // What breaks and falls. A path is worked out once, when the stage is built,
 // and only looked up afterwards: any moment can be shown without its past.
 const RATE=30,STEP=1/120,UP=new T.Vector3(0,1,0)
-export function flightOf({at,velocity,spin=[0,0,0],reach,lying=false,ground=0,gravity=9.8,bounce=.26,grip=.62,until=7}){
-  const p=at.slice(),v=velocity.slice(),w=new T.Vector3().fromArray(spin),q=new T.Quaternion().setFromEuler(new T.Euler(spin[2]*.31,spin[0]*.47,spin[1]*.23)),step=new T.Quaternion(),axis=new T.Vector3(),flat=new T.Vector3(),lay=new T.Quaternion(),one=new T.Quaternion()
+export function flightOf({at,velocity,turn,spin=[0,0,0],reach,lying=false,ground=0,gravity=9.8,bounce=.26,grip=.62,until=7}){
+  const p=at.slice(),v=velocity.slice(),w=new T.Vector3().fromArray(spin),q=turn?turn.clone():new T.Quaternion().setFromEuler(new T.Euler(spin[2]*.31,spin[0]*.47,spin[1]*.23)),step=new T.Quaternion(),axis=new T.Vector3(),flat=new T.Vector3(),lay=new T.Quaternion(),one=new T.Quaternion()
   const path=[],floor=typeof ground==='function'?ground:()=>ground
   let first=-1,still=0,t=0
   for(let n=0;t<until;n++){
@@ -36,7 +36,7 @@ export function flightOf({at,velocity,spin=[0,0,0],reach,lying=false,ground=0,gr
     t+=STEP
   }
   const frames=path.length/7
-  return {first,end:(frames-1)/RATE,sample(age,position,rotation){
+  return {first,last:path.slice(-7,-4),end:(frames-1)/RATE,sample(age,position,rotation){
     const x=Math.min(frames-1,Math.max(0,age)*RATE),i=Math.min(frames-2,Math.floor(x)),f=x-i,a=Math.max(0,i)*7,b=Math.min(frames-1,i+1)*7
     position.set(path[a]+(path[b]-path[a])*f,path[a+1]+(path[b+1]-path[a+1])*f,path[a+2]+(path[b+2]-path[a+2])*f)
     rotation.fromArray(path,a+3).slerp(one.fromArray(path,b+3),f)
@@ -56,6 +56,13 @@ export function rockGeometry(seed=5,cuts=9){
   }
   geo.computeVertexNormals()
   return geo
+}
+
+// A piece that never moves, and one that sets off a moment after the others.
+export const resting=(at,turn)=>({end:0,first:0,sample(_,p,q){p.fromArray(at);q.copy(turn)}})
+export function delayed(late,spec){
+  const fly=flightOf({until:9,...spec})
+  return {end:fly.end+late,first:fly.first+late,last:fly.last,sample(age,p,q){fly.sample(Math.max(0,age-late),p,q)}}
 }
 
 const position=new T.Vector3(),rotation=new T.Quaternion(),scale=new T.Vector3(),matrix=new T.Matrix4(),none=new T.Matrix4().makeScale(0,0,0)

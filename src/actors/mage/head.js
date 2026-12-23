@@ -1,55 +1,11 @@
 import * as T from 'three'
-import {attachFace,eyeMaterials,headRadius} from '../dummyFace.js'
+import {capGeometry,faceGeometry,faceMaterial,fringeGeometry} from './face.js'
 import {sheet} from './cloth.js'
 import {strands} from './robe.js'
 
 const TAU=Math.PI*2,{smoothstep,lerp,clamp}=T.MathUtils
-// The face of the practice head keeps its eyes, its brows and its tears. It
-// gets cheeks, a nose and a chin and shrinks to the size of a person's.
+// The mask shrinks from the head of the practice figure to a person's.
 export const FACE=.64
-function faceGeometry(look){
-  const geo=new T.SphereGeometry(headRadius,46,34),p=geo.attributes.position
-  for(let i=0;i<p.count;i++){
-    let x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const down=smoothstep(-y,.035,headRadius),front=smoothstep(z,-.05,.2)
-    x*=1-.40*down*down-.05*down
-    z*=1-.16*down*(1-front)
-    y-=.040*down*down
-    z+=front*(.034*Math.exp(-((x/.020)**2)-((y+.070)/.030)**2)+.012*Math.exp(-((x/.013)**2)-((y+.03)/.045)**2))
-    z+=front*(.009*Math.exp(-((x/.040)**2)-((y+.128)/.016)**2)+.014*Math.exp(-((x/.040)**2)-((y+.195)/.028)**2)-.006*Math.exp(-((x/.05)**2)-((y+.112)/.007)**2))
-    // The eyes lie on the old sphere, the skin steps back around them.
-    const eye=Math.exp(-(((Math.abs(x)-.078)/.052)**2)-((y+.022)/.034)**2)
-    const s=1-.018*eye*front
-    p.setXYZ(i,x*s,y*s,z*s)
-  }
-  geo.computeVertexNormals()
-  // Paint: shade round the eyes, brows, a warm cheek and lips.
-  const paint=new Float32Array(p.count*3),skin=new T.Color(1,1,1),tone=new T.Color(look.shade),lip=new T.Color(look.lip),blush=new T.Color(look.blush),c=new T.Color()
-  for(let i=0;i<p.count;i++){
-    const x=Math.abs(p.getX(i)),y=p.getY(i),z=p.getZ(i),front=smoothstep(z,.02,.14)
-    const shade=Math.exp(-(((x-.080)/.056)**2)-((y+.008)/.036)**2),brow=Math.exp(-(((x-.082)/.044)**2)-((y-.050-.10*(x-.08))/.0085)**2)
-    const mouth=Math.exp(-((x/.036)**2)-((y+.128)/.0105)**2),cheek=Math.exp(-(((x-.098)/.036)**2)-((y+.085)/.030)**2),side=smoothstep(x,.09,.2)
-    c.copy(skin).lerp(tone,Math.min(.92,.80*shade+.9*brow+.35*side*side)*front+.25*(1-front)).lerp(blush,.40*cheek*front).lerp(lip,.95*Math.min(1,mouth*1.2)*front)
-    c.toArray(paint,i*3)
-  }
-  geo.setAttribute('color',new T.BufferAttribute(paint,3))
-  return geo
-}
-
-// The hair that lies on the head, with a parting and combed grooves.
-function capGeometry(){
-  const geo=new T.SphereGeometry(headRadius*1.055,48,26,0,TAU,0,2.05),p=geo.attributes.position,uv=geo.attributes.uv
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z),comb=1+.012*Math.sin(a*31+Math.sin(y*18)*1.5)
-    // It ends above the brow and falls beside the face.
-    const front=Math.max(0,Math.cos(a))**.8,line=.085-.02*Math.cos(a*2)-.055*Math.exp(-(((Math.abs(a)-.62)/.25)**2)),lift=smoothstep(line-y,0,.05)*front
-    p.setXYZ(i,x*comb*(1-.16*lift),Math.max(y,line*front+y*(1-front)),z*comb*(1-.22*lift))
-    uv.setXY(i,a/TAU+.5,.10+.16*(1-y/headRadius))
-  }
-  geo.computeVertexNormals()
-  return geo
-}
-
 function hoodSheet({peak=.10,deep=.27,loose=1}){
   const columns=36,rows=16,grid=sheet(columns,rows,{closed:true,flip:true})
   for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
@@ -135,18 +91,15 @@ function neckGeometry(look){
   return geo
 }
 
-export function mageHead(frame,look,{cloth,metal,gem,face,hair},expressions){
+export function mageHead(look,{cloth,metal,gem,face,hair,cap}){
   const pivot=new T.Group(),add=object=>{pivot.add(object);return object}
   pivot.name='mage_head'
   const mask=add(new T.Group())
   mask.scale.setScalar(FACE)
   mask.position.set(0,-.012,.012)
-  const skin=new T.Mesh(faceGeometry(look),face)
+  const mien=faceMaterial(look),skin=new T.Mesh(faceGeometry(),mien.material)
   skin.name='mage_face'
-  mask.add(skin)
-  const lids=eyeMaterials({eye:look.eye,eyeHot:look.eyeHot},false,1)
-  const expression=attachFace({headPivot:mask,eye:frame.eye},expressions,lids)
-  if(hair)mask.add(new T.Mesh(capGeometry(),hair))
+  mask.add(skin,new T.Mesh(capGeometry(),cap),new T.Mesh(fringeGeometry(look.seed,look.part),hair))
   const neck=add(new T.Mesh(neckGeometry(look),face))
   neck.position.set(0,-.165,-.012)
   const moving=[]
@@ -173,7 +126,7 @@ export function mageHead(frame,look,{cloth,metal,gem,face,hair},expressions){
     locks=strands(roots)
   }
   return {pivot,locks,update(ctx){
-    expression(ctx.expression)
+    mien.update(ctx.expression,ctx.time)
     for(const m of moving)m.update(ctx.time,m.crown?ctx.air[1]:ctx.mana)
   },hairMesh:locks?new T.Mesh(locks.geo,hair):null}
 }

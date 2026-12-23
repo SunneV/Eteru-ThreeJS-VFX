@@ -329,7 +329,10 @@
         "duration": 1.15,
         "loop": false,
         "seed": 4404,
-        "render": {"kind": "blk-force-beam", "params": {"from": "ivory_mage.staff_orb", "to": "witch_hex_shield.origin", "radius": 0.17, "matter": "fire"}}
+        "render": {
+          "kind": "blk-force-beam",
+          "params": {"from": "ivory_mage.staff_orb", "to": "witch_hex_shield.origin", "radius": 0.15, "matter": "fire", "intensity": 0.62}
+        }
       },
       "position": [0, 0, 0],
       "at": [0.036538, 0.066346],
@@ -372,7 +375,7 @@
         "seed": 4406,
         "render": {
           "kind": "blk-force-beam",
-          "params": {"from": "witch_hex_shield.origin", "to": "pillar_ricochet_sparks.impact", "radius": 0.15, "matter": "fire"}
+          "params": {"from": "witch_hex_shield.origin", "to": "pillar_ricochet_sparks.impact", "radius": 0.14, "matter": "fire", "intensity": 0.7}
         }
       },
       "position": [0, 0, 0],
@@ -857,12 +860,20 @@
     },
     {
       "as": "ivory_noon_eclipse",
-      "use": "key:kiln:noon-eclipse",
-      "with": {"palette": ["#3a1204", "#ff901c", "#ffe699"], "duration": 1.6},
       "anchor": "ivory_mage.origin",
-      "position": [-1.2, 7.2, 0],
-      "scale": 0.14,
-      "at": [0.421385, 0.451846]
+      "position": [0, 0.05, 0],
+      "at": [0.421385, 0.451846],
+      "effect": {
+        "level": "effect",
+        "palette": ["#3c1c06", "#ffb02e", "#fff2c4"],
+        "duration": 1.6,
+        "loop": false,
+        "seed": 7,
+        "render": {
+          "kind": "blk-spell-circle",
+          "params": {"radius": 2.6, "stackCount": 4, "stackSpacing": 0.55, "glyphDensity": 20, "spinSpeed": 1.1, "writeTime": 0.45}
+        }
+      }
     },
     {
       "as": "ivory_flame_burst_aura",
@@ -1318,9 +1329,9 @@
     {"at": [0.776769, 0.790308], "rate": 0.4, "rampSeconds": 0.15, "label": "Climax Ink Ignition"}
   ],
   "postFx": [
-    {"at": [0.176508, 0.1793], "impactInk": 1, "impact": 1.15, "rush": 1, "bloomSpike": 1.4},
-    {"at": [0.394308, 0.410385], "whiteout": 0.28, "bloomSpike": 1.8, "exposure": 1.3},
-    {"at": [0.524996, 0.539846], "bloomSpike": 1.45, "exposure": 1.08, "impact": 0.32},
+    {"at": [0.176508, 0.1793], "impactInk": 0.62, "impact": 1.15, "rush": 1, "bloomSpike": 0.84},
+    {"at": [0.394308, 0.410385], "whiteout": 0.16, "bloomSpike": 1.08, "exposure": 1.05},
+    {"at": [0.524996, 0.539846], "bloomSpike": 0.87, "exposure": 1.05, "impact": 0.32},
     {"at": [0.777108, 0.782506], "fadeBlack": 1},
     {"at": [0.849038, 0.855769], "whiteout": 0.3, "bloomSpike": 1.2, "exposure": 1.12},
     {"at": [0.975, 1], "fadeBlack": 1}
@@ -1822,14 +1833,14 @@
     }
   ],
   "impacts": [
-    {"at": 0.0625, "point": "witch_hex_shield.origin", "kind": "light", "power": 0.8, "radius": 2.5, "hold": 0.07, "normal": [-0.8, 0.12, 0.58]},
+    {"at": 0.0625, "point": "witch_hex_shield.origin", "kind": "light", "power": 0.55, "radius": 2.1, "hold": 0.07, "normal": [-0.8, 0.12, 0.58]},
     {"at": 0.07, "point": "pillar_ricochet_sparks.impact", "kind": "fire", "power": 1.25, "radius": 4.6, "hold": 0.06, "normal": [-0.6, 0.2, -0.7]},
     {"at": 0.127692, "point": "ivory_hex_dome.origin", "kind": "frost", "power": 0.35, "radius": 2, "art": false, "stage": 0},
     {"at": 0.135577, "point": "ivory_hex_dome.origin", "kind": "frost", "power": 0.35, "radius": 2, "art": false, "stage": 0},
     {"at": 0.144231, "point": "ivory_hex_dome.origin", "kind": "frost", "power": 0.4, "radius": 2, "art": false, "stage": 0},
     {"at": 0.155769, "point": "ivory_hex_dome.origin", "kind": "frost", "power": 1.05, "radius": 3.6, "hold": 0.07, "normal": [1, 0, 0]},
     {"at": 0.177692, "point": "ivory_mage.staff_orb", "kind": "light", "power": 0.55, "radius": 3, "art": false, "stage": 0},
-    {"at": 0.276538, "point": [7.35, 0.06, 0.24], "kind": "volt", "power": 1.7, "radius": 8.5, "hold": 0.1, "mark": 1},
+    {"at": 0.276538, "point": [7.35, 0.06, 0.24], "kind": "volt", "power": 1.15, "radius": 7, "hold": 0.1, "mark": 1},
     {"at": 0.094038, "point": [8.85, 0.4, 13.36], "kind": "stone", "power": 0.85, "radius": 6, "stage": 0, "kick": 0.55},
     {"at": 0.301923, "point": [-8.85, 0.4, -10.13], "kind": "stone", "power": 0.85, "radius": 6, "stage": 0, "kick": 0.55},
     {"at": 0.427981, "point": [8.85, 0.4, -10.3], "kind": "stone", "power": 0.85, "radius": 6, "stage": 0, "kick": 0.55},

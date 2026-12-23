@@ -6,7 +6,7 @@ import * as T from 'three'
 import {disposeTree} from '../../core/dispose.js'
 import {lcg} from '../../core/rng.js'
 import {createBoulders} from '../dungeonBoulders.js'
-import {flightOf,pieces,rockGeometry,rubbleOf} from '../ruin.js'
+import {delayed,flightOf,pieces,resting,rockGeometry,rubbleOf} from '../ruin.js'
 import {BREAKS,glassMaterial,nightMaterial} from './glass.js'
 import {BAY,BAYS,BREAK,END,RISE,ROSE,SIDE,SPRING,WALL,bosses,capital,choirSteps,columnHigh,columnLow,columnsAt,drum,endPanes,endWall,pane,tracery,vaultRibs,vaultSheet,wallBay} from './nave.js'
 import {fused} from '../../core/solid.js'
@@ -156,13 +156,8 @@ function withOwn(geo,count){
   geo.setAttribute('own',new T.InstancedBufferAttribute(Float32Array.from({length:count},(_,i)=>i*.618034%1),1))
   return geo
 }
-const still=(at,turn)=>({end:0,first:0,sample(_,p,q){p.fromArray(at);q.setFromAxisAngle(up,turn)}})
+const still=(at,turn)=>resting(at,new T.Quaternion().setFromAxisAngle(up,turn))
 const up=new T.Vector3(0,1,0)
-// The lower course goes first, the others follow it a moment later.
-function delayed(late,spec){
-  const fly=flightOf({...spec,until:9})
-  return {end:fly.end+late,first:fly.first,sample(age,p,q){fly.sample(Math.max(0,age-late),p,q)}}
-}
 function glassfall(group,windows,random){
   if(!windows.length)return {update(){}}
   const shard=new T.BufferGeometry()

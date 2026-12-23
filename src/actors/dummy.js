@@ -231,6 +231,7 @@ export function evalExpressions(expressions,tSec,duration=4,seedHash=0,st={}){
   st.tearDrop=0
   st.pupil=0
   st.manaSpark=0
+  st.mouth=0;st.smile=0;st.gazeX=0;st.gazeY=0;st.talk=false
   const dur=Math.max(1e-5,duration)
   const tNorm=clamp(tSec/dur,0,1)
   if(Array.isArray(expressions)){
@@ -255,6 +256,9 @@ export function evalExpressions(expressions,tSec,duration=4,seedHash=0,st={}){
       if(cue.browAngry!==undefined)st.browFurrow=st.browFurrow*(1-w)+(0.2+cue.browAngry*0.95)*w
       if(cue.grimace!==undefined)st.browFurrow=Math.max(st.browFurrow,(0.3+cue.grimace*0.75)*w)
       if(cue.browSad!==undefined)st.browRaise=st.browRaise*(1-w)+cue.browSad*0.9*w
+      if(cue.mouth!==undefined){st.mouth=Math.max(st.mouth,cue.mouth*w);st.talk||=Boolean(cue.talk)}
+      if(cue.smile!==undefined)st.smile=st.smile*(1-w)+cue.smile*w
+      if(cue.gaze){st.gazeX=st.gazeX*(1-w)+cue.gaze[0]*w;st.gazeY=st.gazeY*(1-w)+cue.gaze[1]*w}
       if(cue.pupil!==undefined)st.pupil=Math.max(st.pupil,clamp(cue.pupil,0,1)*w)
       if(cue.manaSpark!==undefined)st.manaSpark=Math.max(st.manaSpark,cue.manaSpark*w)
       if(cue.tears!==undefined)st.tears=Math.max(st.tears,cue.tears*w)
