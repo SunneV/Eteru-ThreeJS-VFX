@@ -259,5 +259,5 @@ export function createPhysicsCape(pal,isGhost,gradientMap){
     hemGeo.computeVertexNormals()
   }
 
-  return {group,update}
+  return {group,mesh:capeMesh,update}
 }

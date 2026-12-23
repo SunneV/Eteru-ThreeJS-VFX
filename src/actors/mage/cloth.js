@@ -33,7 +33,7 @@ export function sheet(columns,rows,{closed=false,flip=false}={}){
         const p=(j*across+a)*3,q=(j*across+b)*3,r=(c*across+i)*3,s=(d*across+i)*3,k=(j*across+i)*3
         const ux=position[q]-position[p],uy=position[q+1]-position[p+1],uz=position[q+2]-position[p+2]
         const vx=position[s]-position[r],vy=position[s+1]-position[r+1],vz=position[s+2]-position[r+2]
-        const x=vy*uz-vz*uy,y=vz*ux-vx*uz,z=vx*uy-vy*ux,l=(flip?-1:1)/(Math.hypot(x,y,z)||1)
+        const x=vy*uz-vz*uy,y=vz*ux-vx*uz,z=vx*uy-vy*ux,l=(flip?-1:1)/(Math.sqrt(x*x+y*y+z*z)||1)
         normal[k]=x*l;normal[k+1]=y*l;normal[k+2]=z*l
       }
       // A row drawn together to one point has no normal of its own.

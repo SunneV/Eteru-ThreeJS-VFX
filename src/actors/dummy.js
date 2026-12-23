@@ -345,7 +345,8 @@ export function buildCelDummy(skel,style,hasCloak,colors,isGhost,expressions=[])
     }
     updateFace(expState)
     updateShadows(pose,vHandL,vHandR)
-    if(cape)cape.update(tSec,velocity,windMag,seedHash)
+    // Under a costume nobody sees it.
+    if(cape?.mesh.visible)cape.update(tSec,velocity,windMag,seedHash)
   }
 
   return {dummyRoot,handLNode,handRNode,update}

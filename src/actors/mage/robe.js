@@ -20,11 +20,16 @@ export function dragOf(air,share,out){
   return out.copy(a).lerp(b,x-i)
 }
 
-const tilted=new T.Euler(),spot=new T.Vector3(),drag=new T.Vector3(),size=[0,0]
+// The sines round a closed sheet never change. With them the sine of a sum
+// costs two products at every corner.
+const round=(columns,k,shift=0)=>Array.from({length:columns+1},(_,i)=>i/columns*TAU*k+shift)
+const sines=list=>[Float64Array.from(list,Math.sin),Float64Array.from(list,Math.cos)]
+
+const tilted=new T.Euler(),turned=new T.Quaternion(),spot=new T.Vector3(),drag=new T.Vector3(),size=[0,0]
 // The closed robe and the open coat above it. gap: half the slit in front at
 // the hem, in radians.
 export function robe({columns=44,rows=22,grow=1,low=0,high=1.055,gap=0,folds=11,deep=.085,shift=0}){
-  const grid=sheet(columns,rows,{closed:!gap})
+  const grid=sheet(columns,rows,{closed:!gap}),angles=new Float64Array(columns+1)
   function update({frame,air,legs,floor,time,seed}){
     const {base,tilt}=frame,stretch=frame.stretch
     for(let j=0;j<=rows;j++){
@@ -35,24 +40,38 @@ export function robe({columns=44,rows=22,grow=1,low=0,high=1.055,gap=0,folds=11,
       const cx=clamp(-drag.x*.062,-.5,.5)*late,cy=clamp(-drag.y*.045,-.10,.42)*late,cz=clamp(-drag.z*.062,-.5,.5)*late
       const speed=drag.length(),flare=1+late*clamp(.035*speed-.06*clamp(drag.y,0,4),-.2,.42)
       widthAt(y,size)
-      const slit=gap*smoothstep(.70-y,0,.66)
+      const slit=gap*smoothstep(.70-y,0,.66),ring=ringAt(slit),swing=time*(2.1+.4*speed)+seed
+      const fold=deep*hang**.8*(1+.35*clamp(speed*.2,0,1)),tall=clamp(y/.56,0,1),floorY=floor+.012
+      const s1=Math.sin(y*3.2-swing*.35),c1=Math.cos(y*3.2-swing*.35),s2=Math.sin(y*7-swing*.6),c2=Math.cos(y*7-swing*.6),s3=Math.sin(swing),c3=Math.cos(swing)
+      turned.setFromEuler(tilted)
       for(let i=0;i<=columns;i++){
-        const u=i/columns,a=slit+u*(TAU-2*slit),s=Math.sin(a),c=Math.cos(a)
-        const swing=time*(2.1+.4*speed)+seed,wave=Math.sin(a*folds+shift+1.3*Math.sin(a*3+shift)+y*3.2-swing*.35)*.65+Math.sin(a*(folds*2+1)+y*7-swing*.6)*.35
-        const fold=deep*hang**.8*(1+.35*clamp(speed*.2,0,1)),r=(1+fold*wave+.02*Math.sin(a*3+swing)*late)*grow*flare
+        const a=angles[i],s=ring[0][i],c=ring[1][i]
+        const wave=(ring[2][i]*c1+ring[3][i]*s1)*.65+(ring[4][i]*c2+ring[5][i]*s2)*.35
+        const r=(1+fold*wave+.02*(ring[6][i]*c3+ring[7][i]*s3)*late)*grow*flare
         let x=s*size[0]*r,z=c*size[1]*r
         // Legs that stride push it out.
-        for(const leg of legs){
-          const q=clamp(y/.56,0,1),lx=lerp(leg.low.x,leg.high.x,q)-base.x-cx,lz=lerp(leg.low.z,leg.high.z,q)-base.z-cz,l=Math.hypot(x,z)||1,need=(lx*x+lz*z)/l+.078*grow
-          if(need>l&&y<.58){x*=need/l;z*=need/l}
+        if(y<.58)for(const leg of legs){
+          const lx=lerp(leg.low.x,leg.high.x,tall)-base.x-cx,lz=lerp(leg.low.z,leg.high.z,tall)-base.z-cz,l=Math.sqrt(x*x+z*z)||1,need=(lx*x+lz*z)/l+.078*grow
+          if(need>l){x*=need/l;z*=need/l}
         }
-        spot.set(x,y*stretch,z).applyEuler(tilted)
-        const px=spot.x+base.x+cx,py=Math.max(floor+.012,spot.y+base.y+cy),pz=spot.z+base.z+cz
+        spot.set(x,y*stretch,z).applyQuaternion(turned)
+        const px=spot.x+base.x+cx,py=Math.max(floorY,spot.y+base.y+cy),pz=spot.z+base.z+cz
         const side=gap?Math.min(a-slit,TAU-slit-a)*size[1]*grow:9,foot=(y-low)*1.02
         grid.set(i,j,px,py,pz,clamp(.55+.5*wave,0,1)*hang+(1-hang)*.9,gap?Math.min(side,foot):foot,side<foot?y:a*size[0]*2)
       }
     }
     grid.finish()
+  }
+  // The slit of a row stays as it is, so its ring is worked out once.
+  const rings=new Map()
+  function ringAt(slit){
+    for(let i=0;i<=columns;i++)angles[i]=slit+i/columns*(TAU-2*slit)
+    let ring=rings.get(slit)
+    if(!ring){
+      ring=[angles,angles.map(a=>a*folds+shift+1.3*Math.sin(a*3+shift)),angles.map(a=>a*(folds*2+1)),angles.map(a=>a*3)].flatMap(list=>sines(list))
+      rings.set(slit,ring)
+    }
+    return ring
   }
   return {geo:grid.geo,update}
 }
@@ -61,6 +80,7 @@ export function robe({columns=44,rows=22,grow=1,low=0,high=1.055,gap=0,folds=11,
 // border hangs down and lags behind the arm.
 export function sleeve({columns=18,rows=15,wide=.135,tight=.050,long=1}){
   const grid=sheet(columns,rows,{closed:true,flip:true}),p=new T.Vector3(),along=new T.Vector3(),x=new T.Vector3(),z=new T.Vector3(),q=new T.Vector3(),down=new T.Vector3(0,-1,0)
+  const [s1,c1]=sines(round(columns,1)),[s6,c6]=sines(round(columns,6)),[s3,c3]=sines(round(columns,3))
   function update({shoulder,elbow,wrist},air,time){
     for(let j=0;j<=rows;j++){
       const v=j/rows*long,k=v*2
@@ -75,8 +95,9 @@ export function sleeve({columns=18,rows=15,wide=.135,tight=.050,long=1}){
       z.crossVectors(x,along).normalize()
       const open=smoothstep(v,.42,1),r=lerp(lerp(.068,tight,smoothstep(v,0,.4)),wide,open**1.5)
       dragOf(air,.25+.5*v,drag)
+      const sa=Math.sin(v*7+time*1.6),ca=Math.cos(v*7+time*1.6),sb=Math.sin(time-v*5),cb=Math.cos(time-v*5)
       for(let i=0;i<=columns;i++){
-        const t=i/columns*TAU,s=Math.sin(t),d=Math.cos(t),wave=Math.sin(t*6+v*7+time*1.6)*.5+.5*Math.sin(t*3-v*5+time)
+        const t=i/columns*TAU,s=s1[i],d=c1[i],wave=(s6[i]*ca+c6[i]*sa+s3[i]*cb+c3[i]*sb)*.5
         // What lies under the arm hangs.
         const low=clamp((z.y>0?-d:d),0,1),sag=open*open*wide*(.9*low*low)
         const rr=r*(1+(.05+.09*open)*wave)
@@ -95,6 +116,7 @@ export function sleeve({columns=18,rows=15,wide=.135,tight=.050,long=1}){
 // body and settles in folds behind a standing one.
 export function cloak({columns=26,rows=22,length=1.06,torn=0}){
   const grid=sheet(columns,rows,{flip:true}),way=new T.Vector3(),at=new T.Vector3(),back=new T.Vector3(),matrix=new T.Matrix4(),dirs=Array.from({length:rows+1},()=>new T.Vector3())
+  const rush=new Float64Array(rows+1),swell=new Float64Array(rows+1),flat=new Float64Array(rows+1),rib=new Float64Array(rows+1),phases=new Float64Array(rows+1)
   function update({frame,air,floor,time,seed,wind}){
     const {base,tilt}=frame,step=length/rows,stretch=frame.stretch
     matrix.makeRotationFromEuler(tilt)
@@ -105,26 +127,28 @@ export function cloak({columns=26,rows=22,length=1.06,torn=0}){
       dragOf(air,v*.95,drag)
       const speed=drag.length(),gust=(.10+.16*wind)*Math.sin(time*2.3-v*3.1+seed)
       dirs[j].set(-drag.x*.34+gust*.6,-1.15-clamp(drag.y,-6,6)*.30,-drag.z*.34).addScaledVector(back,.16+.25*Math.exp(-v*6)+gust*.5+.02*speed).normalize()
+      const s=rush[j]=Math.min(9,speed)
+      phases[j]=time*(3.4+.55*s)-v*(5.2+.4*s)+seed
+      swell[j]=(.035+.030*s)*v
+      flat[j]=.030*(1-Math.min(.7,s*.08))*smoothstep(v,.02,.5)
+      rib[j]=Math.sin(v*3+seed)*.8
     }
+    const sideX=Math.cos(tilt.y),sideZ=Math.sin(tilt.y)
     for(let i=0;i<=columns;i++){
       const u=i/columns*2-1
       at.set(Math.sin(u*1.32)*.182,(.995-.055*u*u)*stretch,-Math.cos(u*1.32)*.118-.008).applyMatrix4(matrix).add(base)
       for(let j=0;j<=rows;j++){
-        const v=j/rows,d=dirs[j]
-        dragOf(air,v*.95,drag)
-        const speed=Math.min(9,drag.length())
+        const v=j/rows,speed=rush[j]
         if(j){
-          const phase=time*(3.4+.55*speed)-v*(5.2+.4*speed)+seed
-          const wave=(Math.sin(phase+u*2.3)*.55+Math.sin(phase*1.6-u*4.1+2)*.30)*(.035+.030*speed)*v
-          const pleat=Math.cos(u*13+Math.sin(v*3+seed)*.8)*.030*(1-Math.min(.7,speed*.08))*smoothstep(v,.02,.5)
-          at.addScaledVector(d,step)
-          at.x+=u*step*(.30+.055*speed)*Math.cos(tilt.y)
-          at.z+=-u*step*(.30+.055*speed)*Math.sin(tilt.y)
+          const phase=phases[j],wave=(Math.sin(phase+u*2.3)*.55+Math.sin(phase*1.6-u*4.1+2)*.30)*swell[j],pleat=Math.cos(u*13+rib[j])*flat[j]
+          at.addScaledVector(dirs[j],step)
+          at.x+=u*step*(.30+.055*speed)*sideX
+          at.z+=-u*step*(.30+.055*speed)*sideZ
           spot.copy(at).addScaledVector(back,pleat+wave)
           // It lies on the robe, not in it.
           const h=clamp((spot.y-base.y)/stretch,0,1.05)
           widthAt(h,size)
-          const dx=spot.x-base.x,dz=spot.z-base.z,l=Math.hypot(dx,dz)||1,need=Math.max(size[0],size[1])*(h<.7?1.10:.86)+.02
+          const dx=spot.x-base.x,dz=spot.z-base.z,l=Math.sqrt(dx*dx+dz*dz)||1,need=Math.max(size[0],size[1])*(h<.7?1.10:.86)+.02
           if(l<need&&speed<4){spot.x=base.x+dx/l*need;spot.z=base.z+dz/l*need}
           if(spot.y<floor+.02){spot.y=floor+.02+.012*Math.sin(u*9+j);}
           const side=(1-Math.abs(u))*(.19+.26*v),foot=(1-v)*length,rip=torn?torn*Math.max(0,Math.sin(u*17+seed)*.5+Math.sin(u*31)*.5)*smoothstep(v,.8,1):0
@@ -173,7 +197,7 @@ export function strands(roots,{rows=9,flat=.35}={}){
         d.lerp(pull,clamp(give*.55,0,1)).normalize()
         if(j)p.addScaledVector(d,step)
         // Keep clear of the body.
-        const dx=p.x-centre.x,dz=p.z-centre.z,l=Math.hypot(dx,dz)||1,clear=root.clear??0
+        const dx=p.x-centre.x,dz=p.z-centre.z,l=Math.sqrt(dx*dx+dz*dz)||1,clear=root.clear??0
         if(p.y<centre.y&&l<clear&&j){p.x=centre.x+dx/l*clear;p.z=centre.z+dz/l*clear}
         p.y=Math.max(p.y,floor+.02)
         face.set(p.x-centre.x,0,p.z-centre.z).normalize()
