@@ -119,7 +119,7 @@ References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:curre
 | `godot` | Atlas + Godot 4 spatial shader and `play.gd`. |
 | `unity` | Atlas + Unity URP unlit shader and `EteruVfxPlayer.cs`. |
 | `unreal` | Atlas + HLSL for a Custom expression. |
-| `roblox` | #419: a native 3D effect as `.rbxmx` with Luau scripts. Other effects: a 1024 px flipbook and a ParticleEmitter model. |
+| `roblox` | #419: a native 3D effect as `.rbxmx` with Luau scripts. Other effects: flipbook sheets of 1024 px and a model that plays them. `columns: 4` gives four sheets and twice the sharpness. |
 | `all-engines` | One atlas with the files of all four engines. |
 | `png`, `png-alpha`, `spritesheet`, `gif` | Still frame, transparent still, 4 × 4 sprite sheet, animated GIF. |
 

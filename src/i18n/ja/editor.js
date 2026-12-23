@@ -1715,7 +1715,7 @@ export const delivery={
   fightInfo:"現在のカメラを使用します。タイムライン上でAとBを設定すると短いクリップを保存できます。長いクリップはフレームレートが下がります。",
   gifInfo:"GIFは1フレームあたり最大256色を使用します。透過モードでは半透明アルファがオン／オフの2値になります。",
   shaderInfo:"シェーダーはUVメッシュ上でベイク済み2Dビューを再生します。ZIPにはRGBAアトラス、コード、手順書、ソースドキュメント、ネイティブAtelier Bevyレシピが含まれます。",
-  robloxInfo:"Roblox用ZIPには1024 pxのフリップブックとエミッター付きモデルが入っています。Roblox Studioでatlas.pngをアップロードし、アセットIDを貼り付けてください。",
+  robloxInfo:"Roblox用ZIPには1024 pxのフリップブックとエミッター付きモデルが入っています。Roblox Studioでatlas.pngをアップロードし、アセットIDを貼り付けてください。4 × 4のグリッドでは画像が4枚になり、鮮明さが2倍になります。",
   robloxNative:"このエフェクトはRobloxで本物の3Dとして動きます。.rbxmxファイルをRoblox Studioにドラッグし、Playを押してください。完全な見た目にするには、picturesフォルダーの画像を一度アップロードしてください（READMEを参照）。",
   fixed:"固定視点",
   current:"現在のショット",

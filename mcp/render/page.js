@@ -4,6 +4,7 @@ import '../../src/runtime.js'
 import {createStage} from '../../src/engine/scene.js'
 import {setupSceneProviders} from '../../src/sceneProviders.js'
 import {makePort} from '../../src/export/atlas.js'
+import {matte} from '../../src/export/ports/roblox/matte.js'
 import {createProfiler} from './perfStage.js'
 import {renderShader} from './shader.js'
 import {combatSettings,createCombat} from '../../src/combat/runtime.js'
@@ -11,7 +12,7 @@ import {combatSettings,createCombat} from '../../src/combat/runtime.js'
 setupSceneProviders()
 
 const canvas=document.querySelector('#view')
-let stage,batch,tile,ctx,size,profiler
+let stage,batch,tile,ctx,size,profiler,matted
 function base64(bytes){
   if(bytes.toBase64)return bytes.toBase64()
   let out=''
@@ -32,19 +33,25 @@ window.__vfx={
       stage.configure(safe)
       stage.setPreviewActor(actor,options.distance,options.weapon,options.scenario)
     }
-    batch=stage.beginCapture(width,height,transparent)
+    matted=!!options.matte
+    batch=stage.beginCapture(width,height,transparent,{window:options.window})
     tile=document.createElement('canvas')
     tile.width=width;tile.height=height;size=[width,height]
     ctx=tile.getContext('2d',{willReadFrequently:true})
     ctx.imageSmoothingEnabled=false
   },
   frame(t,jpeg=false){
-    const image=batch.frame(t)
-    ctx.clearRect(0,0,...size)
-    ctx.drawImage(image,0,0)
+    const read=image=>{
+      ctx.clearRect(0,0,...size)
+      ctx.drawImage(image,0,0)
+      return jpeg?null:ctx.getImageData(0,0,...size).data
+    }
+    const data=read(batch.frame(t))
     if(jpeg)return tile.toDataURL('image/jpeg',.98).split(',')[1]
-    return base64(new Uint8Array(ctx.getImageData(0,0,...size).data.buffer))
+    if(matted)matte(data,read(batch.frame(t,{black:true})))
+    return base64(new Uint8Array(data.buffer))
   },
+  view:()=>batch.view(),
   startProfile(compare){
     profiler=createProfiler(stage,batch,...size,compare)
   },

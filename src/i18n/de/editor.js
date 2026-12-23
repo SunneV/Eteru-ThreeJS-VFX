@@ -1715,7 +1715,7 @@ export const delivery={
   fightInfo:"Verwendet die aktive Kamera. Lege A und B in der Zeitleiste fest, um einen kürzeren Clip zu speichern. Lange Clips nutzen eine niedrigere Bildrate.",
   gifInfo:"GIFs verwenden bis zu 256 Farben pro Frame. Im Transparenzmodus wird weiche Alpha-Transparenz auf ein oder aus reduziert.",
   shaderInfo:"Die Shader geben eine vorgebackene 2D-Ansicht auf einem UV-Mesh wieder. Das ZIP enthält das RGBA-Atlas, den Code, eine Anleitung, das Quelldokument und native Atelier-Bevy-Rezepte.",
-  robloxInfo:"Das ZIP für Roblox enthält ein Flipbook mit 1024 px und ein fertiges Modell mit Emitter. Lade atlas.png in Roblox Studio hoch und füge die Asset-ID ein.",
+  robloxInfo:"Das ZIP für Roblox enthält ein Flipbook mit 1024 px und ein fertiges Modell mit Emitter. Lade atlas.png in Roblox Studio hoch und füge die Asset-ID ein. Das Raster 4 × 4 ergibt vier Bilder und doppelte Schärfe.",
   robloxNative:"Dieser Effekt läuft in Roblox als echtes 3D. Ziehe die .rbxmx-Datei in Roblox Studio und starte das Spiel. Für das volle Aussehen lade die Bilder aus dem Ordner pictures einmal hoch, siehe README.",
   fixed:"Feste Ansicht",
   current:"Aktuelle Einstellung",

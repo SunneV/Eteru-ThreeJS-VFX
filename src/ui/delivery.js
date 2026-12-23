@@ -4,7 +4,7 @@ import {formatNumber,onLanguageChange,t} from '../i18n/runtime.js'
 import {deliveryForm,frameCount} from './deliveryForm.js'
 import {setExportTitle} from './exportMenu.js'
 import {layout,gifSpec,atlasEncoder} from '../export/atlasRuntime.js'
-import {grids,isNative,tileFor} from '../export/ports/roblox/rules.js'
+import {grids,isNative,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
 import {download} from '../export/mediaFiles.js'
 
 // The menu and dimensions are synchronous. Only opening a GIF or engine
@@ -76,7 +76,8 @@ export function delivery(config){
   function options(){
     const val=k=>get(k)?.value||get(k)?.querySelector('option[selected]')?.value
     const range=val('part')==='ab'?active.range:null
-    return {range,target:val('target'),size:Number(val('size')),columns:Number(val('columns')),width:Number(val('width')),
+    const columns=Number(val('columns'))
+    return {range,target:val('target'),size:Number(val('size')),columns,sheets:val('target')==='roblox'?sheetsFor(columns):1,width:Number(val('width')),
       fps:Number(val('fps')),loop:get('loop').checked,interpolate:get('blend')?.checked,native:!!active.native,transparent:get('alpha')?.checked,view:val('view')}
   }
   function update(){
@@ -97,7 +98,7 @@ export function delivery(config){
         get('size').value=String(o.size)
       }
       spec=layout(s,o)
-      label=active.native?'3D · Luau · '+timecode(spec.duration):(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
+      label=active.native?'3D · Luau · '+timecode(spec.duration):(spec.sheets>1?spec.sheets+' × ':'')+(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
     }
     active.frames=spec.frames
     dialog.querySelector('#outBudget').textContent=label

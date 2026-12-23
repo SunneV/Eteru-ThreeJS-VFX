@@ -4,13 +4,14 @@ import {phaseScore} from '../catalog/score.js'
 const delay=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 const atlasCols=new Set([4,6,8,12,16]),atlasSizes=new Set([128,192,256,320,384,512])
 const gifFps=new Set([12,15,20,24,30]),gifWidths=new Set([384,480,640,800,960])
-export function layout(s,{size=384,columns=8,interpolate=true,loop=s.repeat,range=null}={}){
+export function layout(s,{size=384,columns=8,sheets=1,interpolate=true,loop=s.repeat,range=null}={}){
   const [a,b]=range??[0,1]
   const duration=s.duration/(s.energy*s.rate)
   if(!atlasCols.has(columns)||!atlasSizes.has(size)||size*columns>4096)
     throw Error('Atlas size exceeds 4096 pixels')
+  const count=typeof sheets==='function'?sheets((b-a)*duration):sheets
   if(!(0<=a&&b<=1&&b>a&&Number.isFinite(duration)&&duration>0))throw Error('Invalid capture range')
-  return {id:s.id,atlas:'atlas.png',size,pad:2,rows:columns,columns,frames:columns**2,duration:(b-a)*duration,
+  return {id:s.id,atlas:'atlas.png',size,pad:2,rows:columns,columns,frames:columns**2*count,...(count>1?{sheets:count}:{}),duration:(b-a)*duration,
     start:a*duration,loop:!!loop,interpolate:!!interpolate,origin:'top-left',color:'sRGB',alpha:'straight'}
 }
 export function timeForFrame(spec,index){
@@ -78,21 +79,41 @@ async function renderFrames(stage,spec,{width,height,alpha,progress,signal},onFr
   }finally{batch?.close()}
 }
 
-// Pictures for a particle: drawn wide, then cut to the square that holds them.
-async function fittedTiles(ctx,stage,spec,edge,progress,signal){
-  const {framed,wideFrame}=await import('./ports/roblox/framing.js')
-  const {width,height}=wideFrame(edge),c=surface(width,height),reader=c.getContext('2d',{willReadFrequently:true}),list=[]
+// Pictures for a particle: a glance finds the square, then it is drawn large.
+async function fittedTiles(sheets,stage,spec,edge,progress,signal){
+  const [{fitted},{matte}]=await Promise.all([import('./ports/roblox/framing.js'),import('./ports/roblox/matte.js')])
+  const c=surface(1,1),reader=c.getContext('2d',{willReadFrequently:true})
+  const check=()=>{if(signal?.aborted)throw new DOMException('Cancelled','AbortError')}
+  async function draw(times,{width,height,window},each){
+    c.width=width;c.height=height
+    const read=image=>{
+      reader.clearRect(0,0,width,height);reader.drawImage(image,0,0)
+      return reader.getImageData(0,0,width,height)
+    }
+    const list=[],whole=width===height,batch=stage.beginCapture?.(width,height,true,{window})
+    try{
+      for(const [i,t] of times.entries()){
+        if(i%2===0){
+          check()
+          if(whole)progress(i,spec.frames)
+          await delay()
+          check()
+        }
+        const picture=read(batch?batch.frame(t):stage.capture(t,width,height,true))
+        if(batch)matte(picture.data,read(batch.frame(t,{black:true})).data)
+        list.push(each(picture))
+      }
+      return {list,view:batch?.view()}
+    }finally{batch?.close()}
+  }
   try{
-    await renderFrames(stage,spec,{width,height,alpha:true,progress,signal},canvas=>{
-      reader.clearRect(0,0,width,height);reader.drawImage(canvas,0,0)
-      list.push(reader.getImageData(0,0,width,height))
-    })
-    const cut=framed(list,edge)
+    const cut=await fitted(draw,Array.from({length:spec.frames},(_,i)=>timeForFrame(spec,i)),edge),each=spec.columns**2
+    progress(spec.frames,spec.frames)
     spec.frame=cut.frame
     c.width=c.height=edge
     cut.list.forEach(({data},i)=>{
       reader.putImageData(new ImageData(new Uint8ClampedArray(data),edge,edge),0,0)
-      writeTile(ctx,c,i,spec)
+      writeTile(sheets[Math.floor(i/each)],c,i%each,spec)
     })
   }finally{c.width=c.height=1}
 }
@@ -103,7 +124,7 @@ export function atlasEncoder({ports,createGif,atelierBevyFiles,flipbookFiles}){
   const {bevy}=ports
   const projectFile=s=>({name:'project.json',data:JSON.stringify({format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s},null,2)})
   function portFiles(s,spec,png,target='all',source='WebGL 2',doc=null){
-    if(target==='roblox')return [...flipbookFiles(spec,png,doc?.name||s.short||'Effect'),projectFile(s)]
+    if(target==='roblox')return [...flipbookFiles(spec,[].concat(png),doc?.name||s.short||'Effect'),projectFile(s)]
     const legacy=target==='bevy018'
     const engine=legacy?'bevy':target
     if(engine!=='all'&&!Object.hasOwn(ports,engine))throw Error('Unknown shader target')
@@ -149,16 +170,17 @@ Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0
       return zip(await nativeFiles(s,{progress,signal}))
     }
     const spec=layout(s,options)
-    const sheet=surface(spec.columns*spec.size,spec.rows*spec.size)
-    const ctx=sheet.getContext('2d')
-    ctx.imageSmoothingEnabled=false
+    const sheets=Array.from({length:spec.sheets??1},()=>surface(spec.columns*spec.size,spec.rows*spec.size))
+    const pens=sheets.map(sheet=>sheet.getContext('2d'))
+    for(const ctx of pens)ctx.imageSmoothingEnabled=false
     const edge=spec.size-2*spec.pad
     try{
-      if(options.target==='roblox')await fittedTiles(ctx,stage,spec,edge,progress,signal)
-      else await renderFrames(stage,spec,{width:edge,height:edge,alpha:true,progress,signal},(canvas,i)=>writeTile(ctx,canvas,i,spec))
-      const png=new Uint8Array(await (await toPng(sheet)).arrayBuffer())
-      return zip(portFiles(s,spec,png,options.target,stage.flat?'Canvas 2D':'WebGL 2',doc))
-    }finally{sheet.width=sheet.height=1}
+      if(options.target==='roblox')await fittedTiles(pens,stage,spec,edge,progress,signal)
+      else await renderFrames(stage,spec,{width:edge,height:edge,alpha:true,progress,signal},(canvas,i)=>writeTile(pens[0],canvas,i,spec))
+      const pngs=[]
+      for(const sheet of sheets)pngs.push(new Uint8Array(await (await toPng(sheet)).arrayBuffer()))
+      return zip(portFiles(s,spec,pngs.length>1?pngs:pngs[0],options.target,stage.flat?'Canvas 2D':'WebGL 2',doc))
+    }finally{for(const sheet of sheets)sheet.width=sheet.height=1}
   }
 
   async function makeGif(s,stage,options,progress,signal){

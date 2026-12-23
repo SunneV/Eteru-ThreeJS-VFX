@@ -5,8 +5,9 @@ import * as api from '../src/api/index.js'
 import {defaultState} from '../src/api/state.js'
 import * as atlas from '../src/export/atlas.js'
 import {base64,attributes,rbxmx,script} from '../src/export/ports/roblox/rbxmx.js'
-import {isNative} from '../src/export/ports/roblox/rules.js'
-import {framed,squareOf,wideFrame} from '../src/export/ports/roblox/framing.js'
+import {isNative,sheetsFor} from '../src/export/ports/roblox/rules.js'
+import {tile,windowOf} from '../src/export/ports/roblox/framing.js'
+import {lift,lifted,matte} from '../src/export/ports/roblox/matte.js'
 import {pictures,turned} from '../src/export/ports/roblox/pictures/index.js'
 import {decodePng} from '../src/export/png.js'
 import {delivery} from '../src/ui/delivery.js'
@@ -104,39 +105,88 @@ test('a painted picture is not blank and keeps the colours of the record',()=>{
   }
 })
 
-test('a flipbook holds the whole take and its borders fade',()=>{
-  const side=60,{width,height}=wideFrame(side)
-  // A bolt that flies through the lower half and bursts near the right edge.
-  const list=[.1,.5,.9].map(at=>{
-    const data=new Uint8Array(width*height*4),cx=width*at,cy=height*.7
-    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(Math.hypot(x-cx,y-cy)<6)data.set([250,120,20,255],(y*width+x)*4)
-    return {data}
-  })
-  const square=squareOf(list,{width,height}),cut=framed(list,side)
-  assert.ok(square.x<=width*.1-6&&square.x+square.size>=width*.9+6,'both ends are inside')
-  assert.ok(cut.frame.size>1&&cut.frame.middle>0&&cut.frame.middle<1)
-  for(const {data} of cut.list){
-    let seen=0
-    for(let i=0;i<side;i++)for(const o of [i,(side-1)*side+i,i*side,i*side+side-1])assert.ok(data[o*4+3]<40,'a hard edge')
-    for(let i=3;i<data.length;i+=4)seen=Math.max(seen,data[i])
-    assert.ok(seen>200,'the bolt is there')
+// A round spot of light, 0 to 1 from the top left corner of the picture.
+const spot=(width,height,spots,color=[250,120,20,255])=>{
+  const data=new Uint8Array(width*height*4)
+  for(const [x,y,r] of spots)for(let j=0;j<height;j++)for(let i=0;i<width;i++)if(Math.hypot(i-x*width,j-y*height)<r*height)data.set(color,(j*width+i)*4)
+  return {width,height,data}
+}
+test('a glance finds the square that holds the whole take',()=>{
+  const glance={width:426,height:240,window:{x:0,y:0,size:2.4}},look=(...lists)=>windowOf(lists.map(l=>spot(426,240,l)),glance)
+  // A bolt that flies through the lower half and bursts further right.
+  const flight=look([[.4,.6,.02]],[[.5,.6,.02]],[[.6,.6,.03]])
+  assert.ok(!flight.round&&Math.abs(flight.x)<.05&&Math.abs(flight.y-.24)<.05,'the middle of the path')
+  assert.ok(flight.size>.2*426/240*2.4&&flight.size<1.3,'both ends are inside')
+  assert.equal(look([[.5,.5,.005]]).size,.4,'a spark is not blown up without end')
+  // Rain is everywhere: what the editor shows is kept, and the corners fade.
+  const rain=look([[.1,.5,.3],[.5,.5,.6],[.9,.5,.3]])
+  assert.ok(rain.round&&rain.size<=2.1&&Math.abs(rain.x)<.01)
+  assert.deepEqual(look([]),{x:0,y:0,size:1})
+})
+test('a tile fades at its borders, and in a circle when the light goes on',()=>{
+  const side=60,whole=spot(240,240,[[.5,.5,1]]),alpha=(t,x,y)=>t.data[(y*side+x)*4+3]
+  const tiles=[tile(whole,side),tile(whole,side,true)]
+  for(const t of tiles){
+    for(let i=0;i<side;i++)for(const [x,y] of [[i,0],[i,side-1],[0,i],[side-1,i]])assert.ok(alpha(t,x,y)<40,'a hard edge')
+    assert.equal(alpha(t,30,30),255)
+    assert.deepEqual([...t.data.slice((30*side+30)*4,(30*side+30)*4+3)],[250,120,20])
   }
-  const empty=framed([{data:new Uint8Array(width*height*4)}],side)
-  assert.ok(empty.list[0].data.every(x=>x===0))
+  assert.ok(alpha(tiles[0],7,7)>200&&alpha(tiles[1],7,7)===0)
+})
+test('the matte shows over black what the editor shows, and lifts what Roblox darkens',()=>{
+  // Glow with little alpha, dark smoke, grain of the film, nothing.
+  const clear=Uint8Array.from([255,200,90,40, 20,20,20,200, 0,0,0,0, 0,0,0,0]),black=Uint8Array.from([120,90,40,255, 16,16,16,255, 4,4,4,255, 0,0,0,255])
+  matte(clear,black)
+  const over=(data,o)=>[0,1,2].map(k=>data[o+k]*data[o+3]/255),near=(a,b)=>a.forEach((x,k)=>assert.ok(Math.abs(x-b[k])<2,a+' '+b))
+  near(over(clear,0),[120,90,40])
+  assert.equal(clear[7],200,'smoke covers as much as before')
+  assert.deepEqual([...clear.slice(8)],[0,0,0,0,0,0,0,0])
+  // A dim tile gets more light, its colour and its cover stay.
+  const dim=lift(Uint8Array.from([255,128,0,24, 20,20,20,200, 250,250,250,250, 0,0,0,0]))
+  near(over(dim,0),[lifted(24),lifted(24)/2,0])
+  near(over(dim,4),[1,1,1].map(()=>lifted(20*200/255)))
+  assert.deepEqual([dim[7],...dim.slice(12)],[200,0,0,0,0])
+  assert.ok(lifted(24)>34&&Math.abs(lifted(160)-160)<1)
 })
 
-test('every other effect is a flipbook of 1024 px with an emitter',async()=>{
+test('every other effect is a flipbook of 1024 px that plays where the part stands',async()=>{
   for(const columns of [4,8]){
-    const result=await api.exportDoc('fx:4767','roblox',{unpack:true,frames,columns})
+    const result=await api.exportDoc('fx:1','roblox',{unpack:true,frames,columns}),sheets=columns===4?4:1
     const files=Object.fromEntries(result.files.slice(1).map(f=>[f.name.replace(/^[^/]+\//,''),f.data])),model=files['EteruEffect.rbxmx']
     well(model)
-    assert.deepEqual(api.pngSize(files['atlas.png']),{width:1024,height:1024})
-    assert.match(model,new RegExp('<token name="FlipbookLayout">'+(columns===8?3:2)+'</token>'))
-    assert.match(model,/<Item class="ParticleEmitter"/)
+    const names=sheets===1?['atlas.png']:[1,2,3,4].map(i=>'atlas-'+i+'.png')
+    assert.deepEqual(Object.keys(files).filter(n=>n.endsWith('.png')),names)
+    for(const name of names)assert.deepEqual(api.pngSize(files[name]),{width:1024,height:1024})
+    assert.equal(model.split('<token name="FlipbookLayout">'+(columns===8?3:2)+'</token>').length-1,sheets)
+    assert.equal(model.split('<Item class="ParticleEmitter"').length-1,sheets)
     assert.match(files['README.md'],/asset id/)
+    // A particle is twice as wide as its Size, and an emitter in a part starts
+    // it anywhere inside (both seen in Studio 0.751).
+    const width=+model.match(/WIDTH, ACROSS, UP = ([\d.]+)/)[1],size=+model.match(/name="Size">0 ([\d.]+)/)[1]
+    assert.ok(Math.abs(width-2*size)<.01,width+' '+size)
+    assert.match(model,/<Item class="Attachment"[\s\S]*<Item class="ParticleEmitter"/)
   }
   await assert.rejects(api.exportDoc('fx:4767','roblox',{frames,columns:6}),/4 × 4 or 8 × 8/)
   await assert.rejects(api.exportDoc('fx:4767','roblox',{frames,size:384}),/1024 px/)
+})
+test('one picture hands over to the next without a gap, and a long take gets more of them',()=>{
+  const s=defaultState(2),png=new Uint8Array(),lives=(spec,count)=>{
+    const model=atlas.portFiles(s,spec,Array(count).fill(png),'roblox')[0].data
+    return [...model.matchAll(/name="Lifetime">([\d.]+)[\s\S]*?name="Transparency">([\d. ]+)</g)].map(([,life,keys])=>[+life,keys.trim().split(/ +/).map(Number)])
+  }
+  const spec={...atlas.layout(s,{size:128,columns:8}),duration:6}
+  const [[once,plain]]=lives({...spec,loop:false},1),[[loop,faded]]=lives({...spec,loop:true},1)
+  assert.equal(once,6)
+  assert.deepEqual([plain[1],plain.at(-2)],[0,0])
+  assert.ok(loop>6.05&&loop<6.2,'the next turn begins before this one ends')
+  assert.deepEqual([faded[1],faded.at(-2)],[1,1])
+  const four=lives({...spec,loop:false},4)
+  assert.deepEqual(four.map(([life])=>life>1.5),[true,true,true,false])
+  assert.deepEqual([four[0][1][1],four[1][1][1],four[3][1].at(-2)],[0,1,0])
+  const count=(seconds,columns)=>sheetsFor(columns)(seconds)
+  assert.deepEqual([count(3,8),count(8,8),count(9,8),count(17,8),count(90,8),count(3,4)],[1,1,2,3,4,4])
+  const long=atlas.layout({...s,duration:9*s.energy*s.rate},{size:128,columns:8,sheets:sheetsFor(8)})
+  assert.deepEqual([long.sheets,long.frames],[2,128])
 })
 
 test('a take longer than a Roblox particle is shortened and says so',()=>{

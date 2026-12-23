@@ -131,10 +131,11 @@ export function createRenderer({root,profiles,log=()=>{}}){
     s.server?.closeAllConnections()
     if(closed)await removePrivateProfile(s.dir,log)
   }
-  // request: {doc?, settings, times, width, height, transparent} -> RGBA frames
-  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,writeJpeg}){
+  // request: {doc?, settings, times, width, height, transparent} -> RGBA frames.
+  // matte and window serve the flipbooks of Roblox, whose frames know their view.
+  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,matte,window,writeJpeg}){
     try{
-      const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario}]
+      const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario,matte,window}]
       await evaluate(s,'__vfx.begin(...'+JSON.stringify(args)+')')
       const frames=[]
       for(const t of times){
@@ -143,6 +144,7 @@ export function createRenderer({root,profiles,log=()=>{}}){
         else frames.push(decodeFrame(encoded,width,height))
       }
       if(s.errors.length)throw Error((writeJpeg?'Video':'Frame')+' rendering failed: '+s.errors[0])
+      if(matte)frames.view=await evaluate(s,'__vfx.view()')
       return frames
     }finally{await evaluate(s,'__vfx.end()').catch(()=>s.cdp.close())}
   }

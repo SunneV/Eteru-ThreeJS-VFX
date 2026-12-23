@@ -5,7 +5,7 @@ import {base as fileBase,project} from '../export/files.js'
 import {zip} from '../export/archive.js'
 import {gifSpec,layout,pinContact,portFiles,timeForFrame} from '../export/atlas.js'
 import {atelierBevyFiles} from '../export/ports/atelierBevy.js'
-import {SHEET,grids,isNative,tileFor} from '../export/ports/roblox/rules.js'
+import {SHEET,grids,isNative,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
 import {createGif} from '../export/gif.js'
 import {encodePng} from '../export/png.js'
 export {stateOf} from './state.js'
@@ -120,7 +120,7 @@ export async function exportState(s,target,opts={}){
   if(ports[target]){
     const range=opts.range??null,roblox=target==='roblox',columns=opts.columns??8
     if(roblox&&(!grids.includes(columns)||(opts.size??0)*columns>SHEET))fail('Roblox reads flipbooks of 4 × 4 or 8 × 8 frames up to '+SHEET+' px.')
-    const o={size:opts.size??(roblox?tileFor(columns):384),columns,loop:opts.loop??(s.loop||!!range),
+    const o={size:opts.size??(roblox?tileFor(columns):384),columns,sheets:roblox?sheetsFor(columns):1,loop:opts.loop??(s.loop||!!range),
       interpolate:opts.interpolate??s.style!=='toon',range,view:opts.view??'normal'}
     const config={...s,...(o.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:o.loop}
     const spec=layout(config,o),edge=spec.size-2*spec.pad
@@ -131,15 +131,20 @@ export async function exportState(s,target,opts={}){
     const times=Array.from({length:spec.frames},(_,i)=>timeForFrame(spec,i))
     let list
     if(roblox){
-      const {framed,wideFrame}=await import('../export/ports/roblox/framing.js'),{width,height}=wideFrame(edge)
-      const cut=framed(await frames(opts,request(config,times,width,height,true)),edge)
+      const {fitted}=await import('../export/ports/roblox/framing.js')
+      const cut=await fitted(async(at,{width,height,window},each)=>{
+        const drawn=await frames(opts,{...request(config,at,width,height,true),matte:true,window})
+        return {list:drawn.map(each),view:drawn.view}
+      },times,edge)
       list=cut.list;spec.frame=cut.frame
     }else list=await frames(opts,request(config,times,edge,edge,true))
-    const atlas=composeAtlas(list,spec)
-    const files=portFiles(config,spec,await encodePng(atlas),ports[target],'WebGL 2',opts.doc)
+    const each=columns**2,sheets=spec.sheets??1,atlases=Array.from({length:sheets},(_,i)=>composeAtlas(list.slice(i*each,(i+1)*each),spec)),[atlas]=atlases
+    const pngs=[]
+    for(const sheet of atlases)pngs.push(await encodePng(sheet))
+    const files=portFiles(config,spec,roblox?pngs:pngs[0],ports[target],'WebGL 2',opts.doc)
     const name='Eteru-ThreeJS-VFX-'+tag+'-'+ports[target]+(roblox?'.zip':'-shaders.zip')
-    if(roblox)notes.push('Upload atlas.png in Roblox Studio and paste its asset id into the emitter, see README.md.')
-    notes.push(atlas.width+' × '+atlas.height+' px atlas · '+spec.frames+' frames · '+spec.duration.toFixed(3)+' s · RGBA, straight alpha')
+    if(roblox)notes.push((sheets>1?'Upload atlas-1.png to atlas-'+sheets+'.png in Roblox Studio and paste their asset ids into the emitters':'Upload atlas.png in Roblox Studio and paste its asset id into the emitter')+', see README.md.')
+    notes.push((sheets>1?sheets+' × ':'')+atlas.width+' × '+atlas.height+' px atlas · '+spec.frames+' frames · '+spec.duration.toFixed(3)+' s · RGBA, straight alpha')
     const out=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
     return {files:out,notes,spec}

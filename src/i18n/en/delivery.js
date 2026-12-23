@@ -54,7 +54,7 @@ export default {
   "fightInfo": "Uses the active camera. Set A and B on the timeline to save a shorter clip. Long clips use fewer frames per second.",
   "gifInfo": "GIF uses up to 256 colors per frame. Transparent mode reduces soft alpha to on or off.",
   "shaderInfo": "The shaders play a baked 2D view on a UV mesh. The ZIP includes the RGBA atlas, code, instructions, source document and native Atelier Bevy recipes.",
-  "robloxInfo": "The Roblox ZIP holds a 1024 px flipbook and a ready model with an emitter. Upload atlas.png in Roblox Studio and paste its asset id.",
+  "robloxInfo": "The Roblox ZIP holds a 1024 px flipbook and a ready model with an emitter. Upload atlas.png in Roblox Studio and paste its asset id. The 4 × 4 grid gives four images and twice the sharpness.",
   "robloxNative": "This effect runs in Roblox as real 3D. Drag the .rbxmx file into Roblox Studio and press Play. For the full look, upload the images in the pictures folder once, see the README.",
   "fixed": "Fixed viewpoint",
   "current": "Current shot",

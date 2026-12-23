@@ -1715,7 +1715,7 @@ export const delivery={
   fightInfo:"Etkin kamerayı kullanır. Daha kısa bir klip kaydetmek için zaman çizelgesinde A ve B’yi ayarlayın. Uzun klipler saniyede daha az kare kullanır.",
   gifInfo:"GIF her karede en fazla 256 renk kullanır. Şeffaf mod, yumuşak alfayı açık veya kapalı olarak indirger.",
   shaderInfo:"Gölgelendiriciler, bir UV ağı üzerinde pişirilmiş 2B görünümü gösterir. ZIP; RGBA atlasını, kodu, talimatları, kaynak belgeyi ve yerel Atelier Bevy tariflerini içerir.",
-  robloxInfo:"Roblox ZIP dosyası 1024 px flipbook ve yayıcılı hazır bir model içerir. atlas.png dosyasını Roblox Studio’ya yükleyip varlık kimliğini yapıştırın.",
+  robloxInfo:"Roblox ZIP dosyası 1024 px flipbook ve yayıcılı hazır bir model içerir. atlas.png dosyasını Roblox Studio’ya yükleyip varlık kimliğini yapıştırın. 4 × 4 ızgara dört görsel ve iki kat keskinlik sağlar.",
   robloxNative:"Bu efekt Roblox’ta gerçek 3B olarak çalışır. .rbxmx dosyasını Roblox Studio’ya sürükleyip Play’e basın. Tam görünüm için pictures klasöründeki görselleri bir kez yükleyin, README’ye bakın.",
   fixed:"Sabit bakış açısı",
   current:"Geçerli çekim",

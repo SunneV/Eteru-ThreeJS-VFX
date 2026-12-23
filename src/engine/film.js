@@ -108,7 +108,11 @@ export function createFilm(renderer){
       }
     }finally{renderer.autoClear=clear}
   }
+  // alpha: true for a picture with alpha, 'black' for the same effect over
+  // black, without what a camera adds to the whole picture.
   function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={},atmosphere){
+    const black=alpha==='black'
+    if(black)alpha=false
     renderer.getDrawingBufferSize(dims)
     const w=dims.x,h=dims.y
     frame.setSize(w,h)
@@ -121,11 +125,11 @@ export function createFilm(renderer){
     const a=output.uniforms
     a.image.value=prev.texture
     a.inv.value.set(1/w,1/h);a.exposure.value=(s.exposure??1)*(post.exposureBoost??1);a.glare.value=(s.bloom??.75)+(post.bloomSpike??0)
-    a.whiteout.value=post.whiteout??0
+    a.whiteout.value=black?0:post.whiteout??0
     a.bloomSpike.value=post.bloomSpike??0
     a.exposureBoost.value=post.exposureBoost??1
-    a.impactInk.value=post.impactInk??0
-    a.fadeBlack.value=post.fadeBlack??0
+    a.impactInk.value=black?0:post.impactInk??0
+    a.fadeBlack.value=black?0:post.fadeBlack??0
     a.economy.value=+eco
     a.planes.value.set(camera.near,camera.far,Math.max(3,Math.hypot(camera.position.x,camera.position.y-2.25,camera.position.z)))
     a.resolve.value=s.resolve??.94
@@ -149,7 +153,7 @@ export function createFilm(renderer){
     a.grade.value=s.contrast??1
     a.outline.value=s.outline??(a.mode.value>1?1:0)
     a.bands.value=s.levels??5
-    a.vignette.value=s.vignette??1
+    a.vignette.value=black?0:s.vignette??1
     a.phase.value=t;a.alphaMode.value=alpha?1:0
     if(illustrated){
       const seconds=sampleTime(s,Math.max(0,t*(s.energy??1)*(s.rate??1)))

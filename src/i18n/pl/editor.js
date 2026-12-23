@@ -1715,7 +1715,7 @@ export const delivery={
   fightInfo:"Używa aktywnej kamery. Ustaw A i B na osi czasu, by zapisać krótszy klip. Długie klipy mają mniej klatek na sekundę.",
   gifInfo:"GIF używa do 256 kolorów na klatkę. Tryb przezroczystości upraszcza miękką alfę do pełnej przezroczystości lub krycia.",
   shaderInfo:"Shadery odtwarzają wypieczony widok 2D na siatce UV. ZIP zawiera atlas RGBA, kod, instrukcje, dokument źródłowy i natywne receptury Atelier Bevy.",
-  robloxInfo:"ZIP dla Robloxa zawiera arkusz klatek 1024 px i gotowy model z emiterem. Wgraj atlas.png w Roblox Studio i wklej jego identyfikator.",
+  robloxInfo:"ZIP dla Robloxa zawiera arkusz klatek 1024 px i gotowy model z emiterem. Wgraj atlas.png w Roblox Studio i wklej jego identyfikator. Siatka 4 × 4 daje cztery obrazki i dwa razy większą ostrość.",
   robloxNative:"Ten efekt działa w Robloxie jako prawdziwe 3D. Przeciągnij plik .rbxmx do Roblox Studio i uruchom grę. Aby zobaczyć pełny wygląd, wgraj raz obrazki z folderu pictures, zobacz README.",
   fixed:"Stały punkt widzenia",
   current:"Bieżące ujęcie",
