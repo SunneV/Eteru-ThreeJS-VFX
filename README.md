@@ -56,6 +56,10 @@
 
 ## What's new
 
+**v2026.12.24 · Happy New Year**
+
+Wave a flag made of nothing but sparks. The new category [Flags](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&cat=flags&src=github) has 51 countries, 45 of them from Europe: every flag climbs out of the grass, flies in the wind and breaks into fireworks of its own colours. Watch [Happy New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year&src=github), a scene with music, where a golden [clock](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4963&src=github) breaks at midnight and the new year catches fire. All wings of the library have weight now: the body moves first and the feathers are torn after it. Effects that were missing on phones show up again.
+
 **v2026.12.23 · Merry Christmas**
 
 Watch [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christmas-eve&src=github), a scene with music: a tree grows out of the snow, a great star opens and ten gifts burst open, each with a living wonder inside. All of it is in the library as well: the [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4961&src=github), the [gift](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4962&src=github) and ten new effects from a [black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github) to a [jellyfish of moonlight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github). Press **?** in any view to see what is where.
