@@ -89,3 +89,11 @@ test('the camera keeps ten metres of stage and never stands in the ground',()=>{
     }
   }
 })
+
+test('a phone held upright shows a wonder from the same place, through a wider lens',()=>{
+  for(const [i,w] of wonders.entries()){
+    const frame=cameraOf(stateOf(i)).frame(stateOf(i),.5)
+    assert.equal(frame.fitAspect,undefined,w.short+' would back into the hills')
+    assert.ok(frame.fitLens>=1&&frame.fitLens<=1.4,w.short)
+  }
+})

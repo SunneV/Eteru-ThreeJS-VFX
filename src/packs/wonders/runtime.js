@@ -12,6 +12,8 @@ function render(group,recipe){
   return forms[wonderOf(recipe).form](group,recipe)
 }
 
+// On a narrow screen the camera keeps its place and takes a wider lens: behind
+// it stand mountains. `fit` is the width a wonder needs against its height.
 // The camera runs through the marks of a wonder: phase, eye, aim, lens. The
 // calm view stands where it sees everything.
 function frame(s,p){
@@ -21,7 +23,7 @@ function frame(s,p){
   const [a,b]=[camera[i-1],camera[i]],u=smooth(Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0]))))
   const wide=camera.reduce((far,k)=>Math.hypot(...k[1])>Math.hypot(...far[1])?k:far),far=(s.spellReach??1)*(s.girth??1)
   const part=n=>a[n].map((x,j)=>mix(wide[n][j],mix(x,b[n][j],u),calm)*far),eye=part(1),aim=part(2),lens=mix(wide[3],mix(a[3],b[3],u),calm)
-  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((x,j)=>x-aim[j]))*Math.tan(lens*Math.PI/360),fitAspect:1.5}
+  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((x,j)=>x-aim[j]))*Math.tan(lens*Math.PI/360),fitLens:wonderOf(s).fit??1}
 }
 const camera={story:true,rail:true,frame,overview:s=>frame({...s,viewMode:'normal'},0),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]}
 
