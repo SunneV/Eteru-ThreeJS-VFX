@@ -145,6 +145,7 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
     if(e.target?.matches('input:not(#scrub)'))return
     if(session.player?.key(e.code,true)){e.preventDefault();return}
     if(e.code==='Space'&&e.target?.matches('button')&&e.target.matches(':focus-visible'))return
+    if(e.key==='?'){e.preventDefault();$('.guideLaunch')?.click();return}
     const cmd={Space:'toggle',KeyR:'restart',Comma:'frameBack',Period:'frameNext',KeyT:'foldTime',KeyI:'markIn',KeyO:'markOut',KeyP:'rangeLoop'}[e.code]
     if(cmd){e.preventDefault();action(cmd);return}
     const key=(e.ctrlKey||e.metaKey)?({KeyZ:e.shiftKey?'redo':'undo',KeyY:'redo'})[e.code]:

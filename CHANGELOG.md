@@ -6,6 +6,10 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 - Watch ten new spectacles in **Living Wonders**. A black hole bends the light around it and tears a star into a glowing thread. Two veiltail fish circle with silk fins and strike. A spider lily shoots its fire into the night, lightning freezes into a tree of ice and bursts, a jellyfish of moonlight swims with her young, and a willow of gold hangs in the sky. Sand draws the tone of a bronze bell, two thousand fish close behind a marlin, a soap bubble tears in slow motion and a block of air glitches out of this world.
 - Roll the seed of any of them for another layout, other counts, sizes, paths and patterns. Each has three levels of detail.
+- Press **?** in any view to see what is where. Each area lights up, an arrow points at it from a short note, and icons without a caption get their name and key. On a phone the notes come one after another. The dialog with all shortcuts is one click further.
+- Find tools faster. The bars are grouped by task in every workspace, each button has its own icon, and gold means one thing: the open workspace or the main action. Help, full screen, export and language end the bar everywhere.
+- Find **Info** next to the library, at the top left. It opens with every visit to the effects view and tells what the effect is, what happens when, and its tags.
+- Read the phases of an effect as a short table with times, without the description repeated in every line.
 
 ## [2026.12.22] - 2026-12-23 · A voice for every spell
 

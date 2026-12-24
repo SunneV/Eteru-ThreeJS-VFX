@@ -6,12 +6,22 @@ import {taxonomyOf} from '../catalog/taxonomy.js'
 import {catalogTerm,localizedPhases} from '../i18n/catalogText.js'
 import {category,names} from '../i18n/lang.js'
 import {lang,t} from '../i18n/runtime.js'
-import {btn,pad,pressed} from './editorButtons.js'
+import {btn,num,pad,pressed} from './editorButtons.js'
 import {engraving,icon} from './icons.js'
 import {escapeHtml as esc,hexColor,translatedHtml as th} from './dom.js'
 import {LIVE_NS,localLiveHost} from './liveProtocol.js'
 
 const scores=[1,2,3,4,5]
+// The phases in order with their times. A sentence that several phases share,
+// or that the description already holds, is not repeated.
+function phaseList(phases,description,duration){
+  const told=[description]
+  return '<ol class="phaseTimes">'+phases.map(({start,end,title,detail})=>{
+    const text=detail&&!told.some(line=>line.includes(detail))?detail:''
+    if(text)told.push(text)
+    return `<li><b>${esc(title)}</b><time>${num(start*duration,1)}–${num(end*duration,1)} s</time>${text?`<p>${esc(text)}</p>`:''}</li>`
+  }).join('')+'</ol>'
+}
 const isLocal=()=>localLiveHost(globalThis.location,document)
 
 function tagsOf(entry){
@@ -26,8 +36,7 @@ export function infoPanel(state){
     `<div><h3>${esc(name)}</h3><p class="small">#${pad(state.id)} · ${esc(category(entry.cat))}${many?' · V'+versionOf(state):''}</p></div></div>`+
     '<div class="copyRow">'+btn('copyName',icon('copy')+th('navigation.copyName'),t('navigation.copyName'),'seg')+
     btn('variationLink',icon('link')+th('navigation.copyLink'),t('controls.copyALinkToThisPresetAnd'),'seg')+'</div>'+
-    `<p>${esc(description)}</p>`+(phases.length>1?`<h4>${th('navigation.whatHappens')}</h4><ol>`+
-    phases.map(row=>`<li><b>${esc(row.title)}</b> ${esc(row.detail)}</li>`).join('')+'</ol>':'')+
+    `<p>${esc(description)}</p>`+(phases.length>1?`<h4>${th('navigation.whatHappens')}</h4>`+phaseList(phases,description,state.duration):'')+
     `<h4>${th('navigation.tags')}</h4><ul class="tagList">${tagsOf(entry).map(tag=>`<li>${esc(tag)}</li>`).join('')}</ul>`+
     (isLocal()?`<h4>${th('navigation.rateVersion')}</h4><div class="rateRow" role="group" aria-label="${th('navigation.rateVersion')}">`+
       scores.map(n=>btn('rateVersion:'+n,String(n),t('navigation.rateScore',{score:n}),'seg',pressed(false))).join('')+'</div>'+

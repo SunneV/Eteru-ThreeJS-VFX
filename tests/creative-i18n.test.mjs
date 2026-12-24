@@ -41,8 +41,8 @@ test('Creative keeps the document, selection, shelf query, tab, scroll and pendi
   context.after(()=>studio.dispose())
   studio.setActive(true)
   studio.selectLayer(raw.layers[1].as)
-  const switcher=get('#creativeToolbelt eteru-language')
-  assert.ok(switcher)
+  const belt=get('#creativeToolbelt')
+  assert.ok(belt)
   get('[data-cr="shelfMode:blocks"]').click()
   const query=get('#crShelfQuery')
   query.value='blk-'
@@ -57,7 +57,7 @@ test('Creative keeps the document, selection, shelf query, tab, scroll and pendi
   get('.crBody').scrollTop=21
   get('#crShelfGrid').scrollTop=53
   await setLanguage('pl')
-  assert.equal(get('#creativeToolbelt eteru-language'),switcher)
+  assert.equal(get('#creativeToolbelt'),belt)
   assert.equal(studio.selectedLayer,raw.layers[1].as)
   assert.equal(get(field).value,unsaved)
   assert.equal(get('#crShelfQuery').value,'blk-')

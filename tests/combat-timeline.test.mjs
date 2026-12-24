@@ -117,7 +117,7 @@ test('Shared score seeks, loops, zooms and restores the previous document on exi
   timeline.setCombat(plan,multi)
   assert.equal(get('#score'),score)
   assert.equal(timeline.range,null)
-  assert.equal(get('#zoomAll').textContent,'1×')
+  assert.equal(get('#zoomAll').textContent,'100%')
   assert.equal(get('#score #scrub').max,String(duration))
   assert.equal(document.querySelectorAll('#roll .ctTrack').length,8)
   const first=plan.events[0]

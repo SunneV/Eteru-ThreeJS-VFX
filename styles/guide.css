@@ -1,0 +1,52 @@
+/* "What is where": one layer over any view, with a lit frame, a note and an
+   arrow for each area. The colors stay the same in light and dark views. */
+#viewGuide{
+  --g-gold:#f2cb84;--g-ink:#fdf4e1;--g-soft:#cfc6b4;--g-card:#17212bf7;
+  position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;overflow:hidden;background:none;color:var(--g-ink);
+  font:700 12.5px/1.4 Nunito,system-ui,sans-serif;cursor:pointer
+}
+#viewGuide::backdrop{background:none}
+.guideShade{position:absolute;inset:0;width:100%;height:100%;animation:guideIn .16s ease-out}
+.guideDim{fill:#050b12c4}
+.guideFrame{fill:none;stroke:#f2cb8473;stroke-width:1.5}
+.guideLines path:not(.guideFrame){fill:none;stroke:var(--g-gold);stroke-width:2;stroke-linecap:round;opacity:.86}
+.guideShade marker path{fill:var(--g-gold)}
+.guideLines .guideFrame.on{stroke:var(--g-gold);stroke-width:2.5}
+.guideLines path.on{opacity:1}
+.guideNote{
+  position:absolute;left:0;top:0;width:max-content;max-width:min(272px,calc(100vw - 24px));max-height:calc(100dvh - 90px);
+  padding:9px 12px 10px;border-radius:10px;background:var(--g-card);border:1px solid #f2cb8459;
+  box-shadow:0 10px 30px #0007;cursor:default;outline:0;animation:guideIn .2s ease-out;overflow:auto;scrollbar-width:thin
+}
+.guideNote[hidden]{display:none}
+.guideNote:is(.on,:focus-visible){border-color:var(--g-gold);box-shadow:0 0 0 1px var(--g-gold),0 10px 30px #0008}
+.guideNote h3{margin:0 0 2px;color:var(--g-gold);font:850 13.5px/1.3 Nunito,system-ui,sans-serif}
+.guideNote p{margin:0;text-wrap:pretty}
+.guideNote ul{display:grid;gap:3px;margin:7px 0 0;padding:7px 0 0;list-style:none;border-top:1px solid #f2cb8433}
+.guideNote ul.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.guideNote:has(.two){max-width:min(360px,calc(100vw - 24px))}
+.guideNote li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:7px;color:var(--g-soft);font-size:11.5px;line-height:1.3}
+.guideNote li svg{width:16px;height:16px;color:var(--g-gold)}
+.guideNote kbd{font:800 10.5px/1.5 Nunito,system-ui,sans-serif;padding:0 5px;border-radius:4px;background:#ffffff14;color:var(--g-ink)}
+.guideBar{
+  position:absolute;left:50%;top:var(--bar-y,50%);transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+  padding:7px 8px 7px 15px;border-radius:999px;background:var(--g-card);border:1px solid #f2cb8473;
+  box-shadow:0 10px 34px #0009;white-space:nowrap;cursor:default;max-width:calc(100vw - 16px)
+}
+.guideBar strong{color:var(--g-gold);font-weight:850;font-size:14px}
+.guideHint{color:var(--g-soft)}
+.guideBar button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:999px;color:inherit;background:#ffffff12;font:inherit;font-weight:800;cursor:pointer}
+.guideBar button:hover{background:#ffffff24}
+.guideBar button:focus-visible{outline:2px solid var(--g-gold);outline-offset:2px}
+.guideBar .guideClose{background:var(--g-gold);color:#241a0c}
+.guideBar .guideClose:hover{background:#ffdf9f}
+.guideBar .ico{width:16px;height:16px;flex:none}
+.guideSteps{display:none;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.guideSteps button{padding:0;width:34px;justify-content:center}
+#viewGuide.single .guideSteps{display:inline-flex}
+#viewGuide.single :is(.guideHint,.guideBar [data-guide=keys] span){display:none}
+#viewGuide.single .guideBar{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+@media(max-width:480px){.guideBar{gap:6px;padding-left:12px}.guideBar strong{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}}
+@keyframes guideIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.guideShade,.guideNote{animation:none}}

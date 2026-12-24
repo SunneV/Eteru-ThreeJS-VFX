@@ -32,6 +32,10 @@ function editorPreferences(){
   return settings
 }
 
+// The effects view opens with "About this effect" wherever it fits beside the
+// scene. Closing it holds until the view is entered again.
+export const homePanel=()=>innerWidth>=1050?'info':''
+
 // A session survives document changes. The settings and document themselves
 // are replaced on edit, so readers must obtain them at the point of use.
 export function createEditorSession(query,requestedId,reviewing){

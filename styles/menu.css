@@ -1,0 +1,93 @@
+/* One hierarchy for the bars of every view. Solid gold marks the open
+   workspace and the main action, a gold tint marks what is switched on, and
+   everything else stays quiet. Thin rules part the groups. */
+:root{
+  --on-fill:color-mix(in srgb,var(--forest) 20%,transparent);
+  --on-line:color-mix(in srgb,var(--forest) 45%,transparent)
+}
+:is(#hud .bar,#hud #studioProBar,#hud .sceneLooks,#combatStudio .cbTop .cbBar,.crRoot .crToolbelt) button:is([aria-pressed=true],[aria-expanded=true]):not(.outLaunch,.export){
+  color:var(--forest);background:var(--on-fill);border-color:var(--on-line);box-shadow:none
+}
+:is(#hud .bar,#hud #studioProBar,#combatStudio .cbTop .cbBar) button[aria-pressed=true]:hover:enabled{
+  background:color-mix(in srgb,var(--forest) 26%,transparent)
+}
+#hud .bar button[aria-expanded=true] .art svg{color:inherit;filter:none}
+:is(#hud .bar,#combatStudio .cbBar) .line{
+  flex:none;width:1px;height:18px;margin:0 3px;border:0;background:var(--bar-line);box-shadow:none
+}
+:is(#hud .bar,#combatStudio .cbBar) button .ico{flex:none}
+#hud .bar .guideLaunch,#combatStudio .guideLaunch{color:var(--accent)}
+
+/* Workspaces, then what this one can open. */
+.wsDock .wsLibrary>button .ico{width:16px;height:16px}
+#combatStudio .wsLibrary button{flex:0 0 auto}
+#hud #now .fav{margin-inline-start:auto}
+
+/* Figures and weapon, how the effect is built, hand it to an assistant. */
+#hud #studioProBar .ico{width:15px;height:15px;flex:none}
+#hud #studioProBar :is(#btnLive,#btnLiveHelp){color:var(--tint)}
+body #hud #studioProBar #btnLiveHelp{width:24px;height:24px;min-width:24px;border:0;border-radius:6px;padding:0;justify-content:center}
+#rail .railHeading .railSceneFx{width:27px;height:28px;padding:0;border-radius:6px;color:var(--rail-accent)}
+#rail .railHeading .railSceneFx .ico{width:17px;height:17px}
+#rail .openStudies{display:none}
+
+/* Phases as a short table: name, time and only what is new about it. */
+.effectInfo .phaseTimes{gap:0}
+.effectInfo .phaseTimes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--bar-line) 45%,transparent)}
+.effectInfo .phaseTimes li:first-child{border-top:0;padding-top:0}
+.effectInfo .phaseTimes time{color:var(--tint);font-weight:760;font-variant-numeric:tabular-nums}
+.effectInfo .phaseTimes p{grid-column:1/-1;color:var(--tint)}
+
+/* The layer you are editing has a name, not only a dot. */
+.crRoot .crLayerStrip b{
+  flex:0 1 auto;min-width:0;max-width:62%;margin-inline-end:6px;font-size:12px;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+
+@media(min-width:1560px){
+  /* Combat shows no title here, so the names of the three buttons fit. */
+  #combatStudio .wsDock{container-type:normal;width:max-content}
+  #combatStudio .wsDock .wsLogo{aspect-ratio:1}
+  #combatStudio .wsDock .wsLogo svg{display:none}
+  #combatStudio .wsDock .wsTabs button{padding-inline:4px}
+  #combatStudio .wsLibrary button{gap:5px}
+}
+/* The drawer opens between the side panels, never over their edges. */
+@media(min-width:1151px){
+  body:not(.creativeActive,.sceneView) #nodeGraphDrawer:not(.ngExpanded){
+    max-width:calc(100% - 2 * (var(--edge) + var(--side) + var(--gap)))
+  }
+}
+
+/* Creative ends its bar like every other view. */
+body.creativeActive #hud .toolbar .actions eteru-language{display:inline-flex}
+body.creativeActive #hud .toolbar{grid-template-columns:305px minmax(0,1fr) 270px}
+@media(min-width:1151px){.crRoot .crToolbelt{left:325px;right:345px;max-width:calc(100% - 670px)}}
+@media(min-width:1560px){
+  body.creativeActive #hud .toolbar{grid-template-columns:515px minmax(0,1fr) 270px}
+  .crRoot .crToolbelt{left:535px;right:345px;max-width:calc(100% - 880px)}
+}
+body.creativeActive #hud .toolbar .tools>.line{display:none}
+body.creativeActive #hud .toolbar .tools .edits{right:276px}
+@media(max-width:880px){body.creativeActive #hud .toolbar .tools .edits{right:0}}
+@media(max-width:600px){
+  body.creativeActive #hud .toolbar{grid-template-columns:minmax(0,1fr) auto}
+  body.creativeActive #hud .toolbar .actions{max-width:none;flex-wrap:nowrap}
+  body.creativeActive #hud .toolbar .actions button.guideLaunch{display:inline-flex}
+}
+/* Words alone are clearer than words with tiny pictures, and they fit. */
+@media(min-width:1151px){#hud .toolbar .tools .art{display:none}}
+#combatStudio .wsDock [data-battle=shuffle][aria-pressed=true]{color:var(--forest);background:var(--on-fill)}
+/* Four tabs stay on one line in every language. */
+#rail .railTabs button{min-width:0}
+@media(max-width:1440px){#rail .railTabs .ico{display:none}}
+/* A mark too short for its word shows the point alone. */
+#hud #score #marks .markButton.contactMark{container-type:inline-size}
+@container (max-width:64px){#score #marks .contactMark b{display:none}}
+@media(max-width:600px){#nleHost .nleBeatPin{padding:0 3px}}
+#dialog.workspaces header button.guideLaunch{right:42px}
+/* About the effect stands by the library and keeps its name; the dice says
+   enough without one. */
+#hud .wsDock .aboutLaunch[aria-expanded=true]{color:var(--forest);background:var(--on-fill)}
+#hud .wsDock[data-mode=effects] .wsLibrary>[data-act=random] span{display:none}
+@media(min-width:1560px){#hud .wsDock .wsLibrary>.aboutLaunch span{display:inline}}

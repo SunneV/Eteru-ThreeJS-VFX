@@ -2,6 +2,7 @@ import {t} from '../i18n/runtime.js'
 import {byId} from '../catalog/collection.js'
 import {combatToCreativeDoc} from '../catalog/creativeConvert.js'
 import {createCombatEntry} from './combatEntry.js'
+import {homePanel} from './editorSession.js'
 import {createSurvivalEntry} from './survivalEntry.js'
 
 // Scenes and effects retain their own selection, timeline, panel and undo
@@ -53,6 +54,7 @@ export function createSceneSessions({session,clock,timeline,rail,actors,view}){
     if(selecting){
       session.state=effects.state
       session.settingsHistory=effects.settingsHistory
+      session.panel=homePanel()
       timeline.setNle(effects.nle)
     }else restore(effects)
     effects=null
@@ -98,6 +100,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       if(key==='effects'){
         const origin=/^fx:(\d+)$/.exec(session.currentDoc?.raw?.origin||'')
         const id=origin?Number(origin[1]):session.state.id
+        session.panel=homePanel()
         selection.selectEffect(byId.has(id)?id:4767)
         if(home&&innerWidth>=1050)rail.toggle(true)
         return

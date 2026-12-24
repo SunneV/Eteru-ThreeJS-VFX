@@ -40,8 +40,8 @@ function timelineTemplate(btn){
     btn('rangeLoop',icon('loopRange')+`<span>${th('timeline.phase')}</span>`,t('timeline.loopThisPhaseOrTheAB'),'','id="rangeLoop"')+
     control('rangeClear','close',t('timeline.clearSelection'),'clearRegion')+'</div>'+
     '<div class="scaleTools">'+control('zoomLess','minus',t('timeline.zoomOut'),'zoomLess')+
-    btn('zoomAll','1×',t('timeline.fitEntireCycle'),'','id="zoomAll"')+control('zoomMore','plus',t('timeline.zoomIn'),'zoomMore')+
-    btn('nleMode','<span>NLE</span>',t('timeline.toggleMultiTrackNleSequencer'),'','id="nleToggle" aria-pressed="false"')+
+    btn('zoomAll','100%',t('timeline.fitEntireCycle'),'','id="zoomAll"')+control('zoomMore','plus',t('timeline.zoomIn'),'zoomMore')+
+    btn('nleMode',icon('tracks')+`<span>${th('guide.sequencer')}</span>`,t('timeline.toggleMultiTrackNleSequencer'),'','id="nleToggle" aria-pressed="false"')+
     btn('foldTime',`<span>${th('timeline.tracks')}</span>`+icon('chevron'),t('timeline.showOrHideTracksT'),'','id="foldTime"')+'</div></div>'+
     '<div class="timelineBody"><div class="labels">'+
     `<button data-act="zoomAll" id="timeUnits">${th('timeline.seconds')}</button>`+
@@ -56,7 +56,7 @@ function timelineTemplate(btn){
 
 // Read layout once after changing the roll. Ruler updates invalidate it.
 function configureZoom(el,view,keepOffset){
-  const width=view*100+'%',caption=view+'×'
+  const width=view*100+'%',caption=width
   if(el.roll.style.width!==width)el.roll.style.width=width
   if(el.zoomAll.textContent!==caption)el.zoomAll.textContent=caption
   if(el.zoomLess.disabled!==(view===1))el.zoomLess.disabled=view===1

@@ -34,6 +34,13 @@ export function studioLogo(){
   </span>`
 }
 
+// About the current effect: first thing to read, so it sits by the library.
+function aboutButton(){
+  const title=th('navigation.effectInfo')
+  return '<button type="button" class="aboutLaunch" data-act="panel:info" data-tool="info" aria-controls="editor" aria-expanded="false" title="'+title+'" aria-label="'+title+'">'+
+    icon('info')+'<span>'+th('common.info')+'</span></button>'
+}
+
 export function workspaceNav(mode){
   const combat=mode==='context',scene=mode==='scenes',creative=mode==='creative',survival=mode==='survival'
   const attr=combat?'data-battle':'data-act'
@@ -46,7 +53,7 @@ export function workspaceNav(mode){
   const random=combat?'randomAttack':scene?'randomScene':creative?'randomBlock':'randomEffect'
   const lower=survival
     ?'<div class="wsSurvivalTag">'+icon('play')+'<span>'+th('workspace.arena')+'</span></div>'
-    :command(scene?'scenes':'catalog','layers','library',library)+command(combat?'roll':'random','dice','random',random)+
+    :command(scene?'scenes':'catalog','library','library',library)+(mode==='effects'?aboutButton():'')+command(combat?'roll':'random','dice','random',random)+
      (combat?command('shuffle','shuffle','shuffle','shuffleHint'):'<div id="now"></div>')
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
     '<div class="wsTabs" role="navigation" aria-label="'+th('common.workspaces')+'">'+
@@ -55,6 +62,10 @@ export function workspaceNav(mode){
     '</div><div class="wsLibrary">'+lower+'</div></div>'
 }
 
+// The same end on every bar: what is where, full screen, export, language.
+export function guideButton(){
+  return '<button type="button" class="guideLaunch" data-act="guide" title="'+th('guide.open')+'" aria-label="'+th('guide.open')+'">'+icon('help')+'</button>'
+}
 export function exportButton(subject){
   const title=th(subject==='fight'?'workspace.exportFight':'workspace.exportScene')
   return '<button type="button" class="outLaunch" data-act="export" aria-haspopup="dialog" title="'+title+'" aria-label="'+title+'">'+icon('download')+'<span>'+th('common.export')+'</span></button>'
@@ -69,6 +80,8 @@ export function sceneLooks(){
     '<b>'+icon('image')+' '+th('common.style')+'</b>'+styles+
     '<button type="button" class="sceneSound" data-act="sound" title="'+th('controls.previewSoundM')+'" aria-label="'+th('controls.previewSoundM')+'" aria-pressed="false" hidden>'+icon('sound')+'<span>'+th('survivalMenu.sound')+'</span></button>'+
     '<button type="button" class="sceneMist" data-act="sceneMist" title="'+th('workspace.toggleMist')+'" aria-label="'+th('common.groundMist')+'" aria-pressed="false" hidden>'+icon('mist')+'<span>'+th('common.mist')+'</span></button>'+
+    '<span class="line"></span>'+guideButton()+
+    '<button type="button" class="sceneFull" data-act="full" title="'+th('navigation.fullscreenF')+'" aria-label="'+th('navigation.fullscreenF')+'">'+icon('full')+'</button>'+
     exportButton('scene')+languageSlot+'</div>'+
     '<div class="paper bar sceneLooks actorLooks" role="group" aria-label="'+th('common.characters')+'" hidden>'+
     '<strong>'+th('common.characters')+'</strong>'+
@@ -94,14 +107,14 @@ export function updateStudioBar({stage,currentDoc,practice,actorsEnabled,preview
   if(actorToggle){
     actorToggle.hidden=!!currentDoc||stage.flat===true
     actorToggle.setAttribute('aria-pressed',String(actorsEnabled))
-    actorToggle.textContent=t(actorsEnabled?'workspace.actorsOn':'workspace.actorsOff')
+    actorToggle.title=t(actorsEnabled?'workspace.actorsOn':'workspace.actorsOff')+' · '+t('navigation.previewChoreography')
   }
   if(actorSelect){
     actorSelect.hidden=!!currentDoc||stage.flat===true
     const plan=stage?.getPreviewBinding?.()
-    const name=plan?label('encounter',previewActorMode==='auto'?plan.profile.label:PREVIEW_MODES[previewActorMode]):t('common.context')
+    const name=plan?label('encounter',previewActorMode==='auto'?plan.profile.label:PREVIEW_MODES[previewActorMode]):t('encounter.equipment')
     const weapon=plan?.rig.weapon
-    updateMarkup(actorSelect,(weapon?equipmentIcon(weapon):icon('layers'))+'<span>'+esc(name)+'</span>')
+    updateMarkup(actorSelect,(weapon?equipmentIcon(weapon):icon('path'))+'<span>'+esc(name)+'</span>')
     actorSelect.title=weapon?label('encounter',EQUIPMENT_LABELS[weapon])+' · '+t('navigation.chooseEquipmentAndMotion'):t('workspace.tryWithActor')
   }
   if(bn)bn.setAttribute('aria-pressed',String(Boolean(nodeGraph?.open)))

@@ -10,15 +10,18 @@ import {escapeHtml as esc,updateMarkup,translatedHtml as th} from './dom.js'
 import {icon,compass} from './icons.js'
 import {creatorLinks} from './about.js'
 import {btn,ib,split,num,pad,pressed,tools} from './editorButtons.js'
-import {workspaceNav,sceneLooks} from './workspaceNav.js'
+import {guideButton,workspaceNav,sceneLooks} from './workspaceNav.js'
 import {manualControlEnabled} from './practice.js'
 import {versionBarHtml} from './versionBar.js'
 
 const $=q=>document.querySelector(q)
 const shieldlessScenarios=new Set(['passive','crowd'])
 
+// Change its look, change what surrounds it, take it apart.
+const toolGroups=new Set(['wind','layers'])
+
 export function mountHud(hud,{pic,timeline,liveBridge,sceneView}){
-  const toolButtons=Object.entries(tools()).map(([k,[i,label,title]])=>
+  const toolButtons=Object.entries(tools()).filter(([k])=>k!=='info').map(([k,[i,label,title]])=>(toolGroups.has(k)?split:'')+
     btn('panel:'+k,pic(i)+'<span>'+esc(label)+'</span>',title||label,'','data-tool="'+k+'" aria-controls="editor" aria-expanded="false"')).join('')
   hud.innerHTML='<div class="toolbar">'+
     '<div class="wsSlot">'+workspaceNav(sceneView?'scenes':'effects')+'</div>'+sceneLooks()+
@@ -27,28 +30,27 @@ export function mountHud(hud,{pic,timeline,liveBridge,sceneView}){
     '<div class="paper bar actions">'+
     btn('railToggle',icon('rail')+`<span>${th('common.effects')}</span>`,t('navigation.effectList'),'','id="railToggle" aria-controls="rail"')+split+
     btn('jsIndex',icon('code')+'<span>JS</span>',t('navigation.javaScriptCatalogJ'),'codeIndex')+
-    ib('help','help',t('navigation.aboutShortcuts'),'help')+ib('full',document.fullscreenElement?'exit':'full',t('navigation.fullscreenF'),'','id="full"')+
+    guideButton()+ib('full',document.fullscreenElement?'exit':'full',t('navigation.fullscreenF'),'','id="full"')+
     btn('export',icon('download')+`<span>${th('common.export')}</span>`,t('navigation.exportOrLoadAProject'),'green export','aria-haspopup="dialog"')+languageSlot+'</div></div>'+
     `<div class="paper bar" id="studioProBar" aria-label="${th('navigation.studioProTools')}">`+
       btn('crTrack:effect',icon('layers')+`<span>${th('common.effect')}</span>`,t('navigation.effectTracks'),'crTrackTab','id="crEffectTab"')+
-      btn('crTrack:camera',icon('film')+`<span>${th('common.camera')}</span>`,t('navigation.cameraTimeline'),'crTrackTab','id="crCameraTab"')+
-      btn('toggleActor',t('common.actors'),t('navigation.previewChoreography'),'','id="actorToggle" aria-pressed="true"')+
-      btn('context',t('common.context'),t('navigation.chooseEquipmentAndMotion'),'','id="actorPreview"')+
+      btn('crTrack:camera',icon('camera')+`<span>${th('common.camera')}</span>`,t('navigation.cameraTimeline'),'crTrackTab','id="crCameraTab"')+
+      btn('toggleActor',icon('mannequin')+`<span>${th('common.actors')}</span>`,t('navigation.previewChoreography'),'','id="actorToggle" aria-pressed="true"')+
+      btn('context',t('encounter.equipment'),t('navigation.chooseEquipmentAndMotion'),'','id="actorPreview"')+
       (manualControlEnabled?btn('practice',t('navigation.playWasd'),t('navigation.controlTheActorWithWasd'),'','id="practiceToggle"'):'')+split+
-      btn('drawer:nodes',`<span>${th('navigation.nodes')}</span>`,t('navigation.nodeGraphInspectorN'),'','id="btnNodes" aria-pressed="false"')+
-      btn('nleMode','<span>NLE</span>',t('navigation.multiTrackNleSequencerT'),'','id="btnSequencer" aria-pressed="false"')+
-      btn('drawer:debug',`<span>${th('navigation.debug')}</span>`,t('navigation.liveDebugger3dGizmosD'),'','id="btnDebug" aria-pressed="false"')+
-      btn('openCreativeCurrent',icon('wand')+`<span>${th('common.creative')}</span>`,t('navigation.openInVfxStudioCreativeShiftC'),'','id="btnCreativeOpen" aria-pressed="false"')+
-      btn('spellReview',`<span>${th('navigation.review9')}</span>`,t('navigation.reviewTheNineArcaneForms'),'','aria-controls="spellReview"')+
-      (liveBridge.available?btn('liveToggle',`<i class="liveDotMini"></i><span>${th('common.live')}</span>`,t('navigation.liveMcpSyncShiftL'),'','id="btnLive" aria-pressed="false"')+
-        btn('liveHelp','?',t('navigation.connectAnAiAssistantViaMcp'),'',`id="btnLiveHelp" aria-label="${th('navigation.connectAnAiAssistantViaMcp')}"`):'')+
+      btn('drawer:nodes',icon('graph')+`<span>${th('navigation.nodes')}</span>`,t('navigation.nodeGraphInspectorN'),'','id="btnNodes" aria-pressed="false"')+
+      btn('nleMode',icon('tracks')+`<span>${th('guide.sequencer')}</span>`,t('navigation.multiTrackNleSequencerT'),'','id="btnSequencer" aria-pressed="false"')+
+      btn('drawer:debug',icon('bug')+`<span>${th('navigation.debug')}</span>`,t('navigation.liveDebugger3dGizmosD'),'','id="btnDebug" aria-pressed="false"')+
+      btn('openCreativeCurrent',icon('pencil')+`<span>${th('common.edit')}</span>`,t('navigation.openInVfxStudioCreativeShiftC'),'','id="btnCreativeOpen" aria-pressed="false"')+
+      (liveBridge.available?split+btn('liveToggle',`<i class="liveDotMini"></i><span>${th('common.live')}</span>`,t('navigation.liveMcpSyncShiftL'),'','id="btnLive" aria-pressed="false"')+
+        ib('liveHelp','plug',t('navigation.connectAnAiAssistantViaMcp'),'','id="btnLiveHelp"'):'')+
     '</div>'+
     '<div class="paper shieldHealth" id="shieldHealth" hidden></div>'+
     '<div class="paper bar" id="soloBanner" hidden></div>'+versionBarHtml()+
     '<div class="paper bar cameraBar">'+
       `<div class="paper bar seedBar" role="group" aria-label="${th('navigation.effectVariation')}">`+
       `<label>${th('common.seed')} <input class="inp" id="quickSeed" type="number" inputmode="numeric" min="0" max="4294967295" step="1"></label>`+
-      btn('seed',icon('dice')+`<span>${th('navigation.roll')}</span>`,t('navigation.newSeedAndReplay'),'green')+
+      btn('seed',icon('dice')+`<span>${th('navigation.roll')}</span>`,t('navigation.newSeedAndReplay'))+
       ib('variationLink','link',t('controls.copyVariationLink'))+'</div>'+
       `<div id="viewSwitch" role="group" aria-label="${th('navigation.cameraMode')}"></div>`+split+
     ib('out','minus',t('navigation.zoomOut'),'')+ib('resetView','focus',t('navigation.resetCamera0'),'')+ib('in','plus',t('navigation.zoomIn'),'')+'</div>'+
@@ -130,7 +132,11 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   const group=$('#viewSwitch')
   const mode=creativeMode?'creative':sceneView?'scenes':'effects'
   if(document.body.dataset.workspace!==mode)document.body.dataset.workspace=mode
-  if($('#hud .wsDock').dataset.mode!==mode)$('#hud .wsSlot').innerHTML=workspaceNav(mode)
+  if($('#hud .wsDock').dataset.mode!==mode){
+    $('#hud .wsSlot').innerHTML=workspaceNav(mode)
+    const editor=$('#editor')
+    $('#hud .aboutLaunch')?.setAttribute('aria-expanded',String(!editor.hidden&&editor.dataset.panel==='info'))
+  }
   for(const choice of hud.querySelectorAll('[data-scene-look]'))setPressed(choice,choice.dataset.sceneLook===s.style)
   const scene=sceneView?stage?.getSceneInstance?.():null
   const speaker=hud.querySelector('.sceneSound')
@@ -151,7 +157,7 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   if(group.dataset.key!==viewKey){
     group.dataset.key=viewKey
     group.innerHTML=[['normal','eye',sceneView?t('navigation.sideView'):t('controls.normal')],['cinema','film',t('controls.cinematic')]].map(([k,symbol,title])=>
-      btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)',s.viewMode===k?'green':'',pressed(s.viewMode===k))).join('')
+      btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)','',pressed(s.viewMode===k))).join('')
   }
   const entry=SCENE_BY_ID[currentDoc?.sceneId]
   const [label,desc]=currentDoc?[sceneLabel(entry,projectTitle(currentDoc.raw))||t('common.scene'),

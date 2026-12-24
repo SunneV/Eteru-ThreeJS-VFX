@@ -14,6 +14,7 @@ export function createLibraryActions({session,catalog,dialogs,view,panels,studio
     jsIndex(){jsIndex.open()},
     spellReview(){
       if(!document.querySelector('#spellReview').hidden){review.close();return}
+      if(dialogs.modal)dialogs.closeModal()
       if(innerWidth<850)panels.closePanel()
       review.open(session.currentDoc?null:session.state.id)
     },

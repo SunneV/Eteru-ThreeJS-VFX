@@ -4,7 +4,7 @@ import {npcCount,term} from './combatText.js'
 import {escapeHtml as esc,translatedHtml as th,updateMarkup} from './dom.js'
 import {isFilm} from '../engine/look.js'
 import {exampleMarkup} from './combatExamples.js'
-import {workspaceNav,styleLabels,exportButton} from './workspaceNav.js'
+import {workspaceNav,styleLabels,exportButton,guideButton} from './workspaceNav.js'
 import {manualControlEnabled} from './practice.js'
 import {elements,impacts} from '../combat/plan.js'
 import {icon} from './icons.js'
@@ -30,12 +30,13 @@ export function mountCombatView(){
   function translate(){
     const tool=(cmd,glyph,tip,word)=>button(cmd,icon(glyph)+(word?'<span>'+th(word)+'</span>':''),null,t(tip))
     root.setAttribute('aria-label',t('combat.builder'))
-    updateMarkup($('.cbActions'),tool('undo','undo','combat.undo')+tool('redo','redo','combat.redo')+
-      tool('examples','film','combat.choosePlan','combat.plans')+(manualControlEnabled?tool('manual','play','combat.manualControl','combat.manual'):'')+
-      tool('view','eye','combat.toggleCamera','combat.side')+tool('out','minus','combat.zoomOut')+tool('camera','focus','combat.resetCamera')+tool('in','plus','combat.zoomIn')+
-      tool('mist','mist','combat.toggleMist','combat.mist')+
-      tool('style','image','combat.styleQuality','common.style')+tool('openCreative','wand','combat.openCreative','common.creative')+
-      tool('full','full','combat.fullscreen')+exportButton('fight')+tool('inspector','rail','combat.toggleSettings'))
+    const rule='<span class="line"></span>'
+    updateMarkup($('.cbActions'),tool('undo','undo','combat.undo')+tool('redo','redo','combat.redo')+rule+
+      tool('examples','plan','combat.choosePlan','combat.plans')+(manualControlEnabled?tool('manual','play','combat.manualControl','combat.manual'):'')+
+      tool('mist','mist','combat.toggleMist','combat.mist')+tool('style','image','combat.styleQuality','common.style')+rule+
+      tool('view','eye','combat.toggleCamera','combat.side')+tool('out','minus','combat.zoomOut')+tool('camera','focus','combat.resetCamera')+tool('in','plus','combat.zoomIn')+rule+
+      tool('openCreative','pencil','combat.openCreative','common.edit')+tool('inspector','rail','combat.toggleSettings')+rule+
+      guideButton()+tool('full','full','combat.fullscreen')+exportButton('fight'))
     if(manualControlEnabled)$('.cbHelp span').textContent=[t('combat.move'),t('combat.click'),t('combat.hold')].join('  /  ')
     $('nav').setAttribute('aria-label',t('combat.build'))
     $('footer label span').textContent=t('combat.seed')

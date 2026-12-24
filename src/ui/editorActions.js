@@ -25,7 +25,7 @@ export function parseAction(action){
   return {action,name,key,value,tail}
 }
 
-const shortcuts={'i':'markIn','o':'markOut','p':'rangeLoop','t':'foldTime','j':'jsIndex','n':'drawer:nodes','d':'drawer:debug',' ':'toggle','r':'restart','l':'random','k':'catalog','g':'stills','c':'view','m':'sound','?':'help','0':'resetView','+':'in','=':'in','-':'out','f':'full','h':'hide'}
+const shortcuts={'i':'markIn','o':'markOut','p':'rangeLoop','t':'foldTime','j':'jsIndex','n':'drawer:nodes','d':'drawer:debug',' ':'toggle','r':'restart','l':'random','k':'catalog','g':'stills','c':'view','m':'sound','?':'guide','0':'resetView','+':'in','=':'in','-':'out','f':'full','h':'hide'}
 export function editorShortcut(key){
   return Object.hasOwn(shortcuts,key)?shortcuts[key]:null
 }

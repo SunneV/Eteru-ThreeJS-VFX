@@ -1,4 +1,3 @@
-import {languageSlot} from './languageMenu.js'
 import {t} from '../i18n/runtime.js'
 import {escapeHtml as esc,updateMarkup,translatedHtml as th} from './dom.js'
 import {icon} from './icons.js'
@@ -21,7 +20,6 @@ export function mountCreativeView(stageEl){
     root.innerHTML = `
       <div id="creativeToolbelt" class="paper crToolbelt" role="toolbar">
         <div class="crTools"></div>
-        ${languageSlot}
       </div>
       <div class="crPaneSwitch paper">
         <button type="button" aria-controls="creativeShelf" data-pane="creativeShelf"></button>
@@ -156,7 +154,7 @@ export function createCreativeView({find,rawDoc,layout,projects,ensureSelection,
       ${layer?.group?`<div class="crGroupHead">${icon('layers')}<b>${esc(layer.group)}</b>
         <button data-cr="groupSolo" title="${th('creative.soloEffect')}" aria-label="${th('creative.soloEffect')}" aria-pressed="${doc.layers.filter(l=>l.group===layer.group).every(l=>l.solo)}">${icon('solo')}</button>
         <button data-cr="groupMute" title="${th('creative.toggleGroup')}" aria-label="${th('creative.toggleGroup')}">${icon(doc.layers.some(l=>l.group===layer.group&&!l.mute)?'eye':'hiddenEye')}</button></div>`:''}
-      <div class="crLayerStrip">${layerPills}</div>
+      <div class="crLayerStrip"><b>${esc(layer.as)}</b>${layerPills}</div>
       <div class="crMergeRow">
         ${layer.composition?`<button data-cr="split">${th('creative.splitGroup')}</button>`:''}
         ${selectedTracks.size>1?`<button data-cr="merge">${th('creative.mergeSelected',{count:selectedTracks.size})}</button>`:

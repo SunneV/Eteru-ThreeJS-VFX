@@ -1,4 +1,5 @@
 import {languageSlot} from '../ui/languageMenu.js'
+import {guideButton} from '../ui/workspaceNav.js'
 import {formatNumber,t} from '../i18n/runtime.js'
 import {escapeHtml as esc} from '../ui/dom.js'
 import {forgeName,gold,heroText,metres,seconds,skillText,speed,worldName} from './words.js'
@@ -64,7 +65,7 @@ function start(save,h){
 export function lobby(save,model){
   const h=model.hero,p=model.profiles[h.startWeapon],stage=playableStage(save.selectedStage)
   const basic=WEAPONS[h.startWeapon],stats=model.stats
-  return `<div class="svHead">${bookButton(save)}${button('settings',icon('settings')+' '+t('survival.settings'))}${languageSlot}</div>
+  return `<div class="svHead">${bookButton(save)}${button('settings',icon('settings')+' '+t('survival.settings'))}${guideButton()}${languageSlot}</div>
   <div class="svHome" style="--hero:${h.accent}">
     <section class="svRoster">
       <small class="svTag">Eteru</small>

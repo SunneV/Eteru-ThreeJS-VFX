@@ -29,7 +29,7 @@ import {compositionShot} from '../engine/impactMotion.js'
 import {myEffects} from './myEffects.js'
 import {createDocumentTransfers} from './editorTransfers.js'
 import {createEditorSelection,createPresetActivator} from './editorPresets.js'
-import {createEditorSession} from './editorSession.js'
+import {createEditorSession,homePanel} from './editorSession.js'
 import {createEditorClock} from './editorClock.js'
 import {createEditorView} from './editorView.js'
 import {createEditorAnimation} from './editorAnimation.js'
@@ -40,7 +40,6 @@ import {createWorkspaceActions} from './workspaceActions.js'
 import {createPanelControls} from './panelControls.js'
 import {createVersionBar} from './versionBar.js'
 import {createRatings} from './infoPanel.js'
-import {localLiveHost} from './liveProtocol.js'
 import {createLibraryActions} from './libraryActions.js'
 import {createPlaybackActions} from './playbackActions.js'
 import {createEditorDocuments} from './editorDocuments.js'
@@ -48,6 +47,8 @@ import {createEditorChanges} from './editorChanges.js'
 import {bindEditorKeyboard,editorShortcuts} from './editorKeyboard.js'
 import {createEditorTracks} from './editorTracks.js'
 import {createCreativeSession} from './creativeSession.js'
+import {createViewGuide} from './viewGuide.js'
+import {currentView} from './guideViews.js'
 
 setupSceneProviders()
 const languageReady=restoreLanguage()
@@ -67,8 +68,7 @@ const reviewing=query.get('review')==='legends'
 const requestedId=Number(query.get('fx'))||(reviewing?firstStudyId:0)
 const session=createEditorSession(query,requestedId,reviewing)
 const {settings,filmUI,inScene,currentSceneId}=session
-// The local editor is where effects are reviewed, so it opens with Info.
-if(localLiveHost(globalThis.location,document)&&innerWidth>=1050)session.panel='info'
+session.panel=homePanel()
 const pic=k=>'<span class="art">'+(filmUI()?engraving(k):art(k))+'</span>'
 const actorPreview=createActorPreview(session.state,query)
 const clock=createEditorClock(session,actorPreview,requestedId)
@@ -95,6 +95,10 @@ const selection=createEditorSelection({
   apply:(...args)=>applySelected(...args),toast
 })
 const {anticipate,selectEffect}=selection
+const guide=createViewGuide({
+  view:()=>currentView({modal:dialogs.modal,survival:session.survival,combat:session.combat,creativeMode:session.creativeMode,scene:inScene()}),
+  shortcuts:()=>panels.actions.help()
+})
 const projects=myEffects(toast,()=>studioWorkspace?.creativeStudio.refreshProjects())
 const tracks=createEditorTracks({
   hud,session,clock,getStudio:()=>studioWorkspace,getDocuments:()=>documents,
@@ -232,6 +236,11 @@ function handle(action){
   if(action.startsWith('switch:')){switchWorkspace(action.split(':')[1]);return}
   const command=parseAction(action)
   const {name,key,value}=command
+  if(name==='guide'){
+    closePop()
+    if(!guide.open()&&!session.survival)panels.actions.help()
+    return
+  }
   if(session.survival&&!dialogs.modal){
     if(name==='home'){session.survival.close(null);return}
     return
@@ -352,6 +361,7 @@ function disposeApp(event){
   unbindPractice?.()
   $('#import').onchange=null
   panels.dispose()
+  guide.close()
   editorPalette.dispose()
   transfers.dispose()
   media.dispose()

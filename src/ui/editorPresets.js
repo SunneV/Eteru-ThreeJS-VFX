@@ -135,7 +135,7 @@ export function createPresetActivator({session,clock,timeline,preview,actors,nav
     clock.playing=next.shieldMode!=='still'
     session.settings.remember(id)
     if(session.panel==='params'&&state.kind!==next.kind&&innerWidth<720&&!keepVariant)session.panel=''
-    if(!fromRail&&(controlsOf(next).panel||next.shieldMode||keepVariant))session.panel='params'
+    if(!fromRail&&session.panel!=='info'&&(controlsOf(next).panel||next.shieldMode||keepVariant))session.panel='params'
     changes.edit(next)
     stage.invalidate()
     if(preview.enabled||lastMode!==preview.mode)actors.applyPreviewMode()

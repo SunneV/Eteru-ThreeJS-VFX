@@ -1,3 +1,4 @@
+import {cueText} from '../i18n/catalogText.js'
 import {t} from '../i18n/runtime.js'
 import {unit as unitText} from './units.js'
 import {escapeHtml as esc,isHexColor,translatedHtml as th} from './dom.js'
@@ -58,7 +59,7 @@ function trackMarkup(rows,doc,duration,canAdd){
   const add=layers&&canAdd?`<button type="button" class="nleTiny nleAddBtn" data-nle="addLayer" title="${th('timeline.addALayerB')}" ${layers.length>=layerLimit?'disabled':''}>${th('timeline.layer')}</button>`:''
   const markers=beats.map(b=>{
     const col=beatColor(b.color)
-    const label=esc(b.label||b.id)
+    const label=esc(cueText(b.label||b.id))
     return `<button type="button" class="nleBeatPin" data-nle-beat="${esc(b.id)}" style="left:${pct(b.at)};--pin-x:${b.at*100}cqw;--beat-col:${col}"
       title="${label} · ${seconds(b.at*duration)} · Drag anchored layers">◆<b>${label}</b></button>`
   }).join('')

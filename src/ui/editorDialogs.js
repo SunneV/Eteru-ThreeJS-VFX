@@ -6,7 +6,7 @@ import {ib} from './editorButtons.js'
 import {icon} from './icons.js'
 import {phaseMenu,settingMenu} from './playbackMenu.js'
 import {studioVisits} from './visits.js'
-import {studioLogo,workspaces} from './workspaceNav.js'
+import {guideButton,studioLogo,workspaces} from './workspaceNav.js'
 import {workspaceHome} from './workspaces.js'
 import {qualities as qualityLabels} from '../api/state.js'
 
@@ -15,6 +15,9 @@ function homeFooter(){
   const counter='<div class="studioVisits" hidden>'+icon('eye')+`<span>${th('navigation.studioVisits')}</span><strong></strong></div>`
   return '<footer class="homeFooter">'+socials+counter+'</footer>'+homeLanguages()
 }
+
+// Dialogs that are views of their own and answer "what is where".
+const explained=new Set(['workspaces','catalog','scenes'])
 
 export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release,read}){
   const document=dialog.ownerDocument
@@ -46,10 +49,10 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     const badge=type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
     const heading=type==='workspaces'?studioLogo():esc(title)+
       (versionText==null?'':' <small class="version">'+esc(versionText)+'</small>')
-    const content='<header>'+badge+'<h2 id="modalName">'+heading+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+(type==='workspaces'?'':languageSlot)+ib('close','close',t('common.close'))+'</header>'+html
+    const content='<header>'+badge+'<h2 id="modalName">'+heading+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+(explained.has(type)?guideButton():'')+(type==='workspaces'?'':languageSlot)+ib('close','close',t('common.close'))+'</header>'+html
     dialog.innerHTML=footer?'<div class="paper workspaceWindow">'+content+'</div>'+footer:content
     dialog.scrollTop=0
-    dialog.querySelector('button')?.focus({preventScroll:true})
+    dialog.querySelector('button:not(.guideLaunch)')?.focus({preventScroll:true})
   }
   function closeModal(){
     if(!modal||read().working)return

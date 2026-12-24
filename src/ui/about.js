@@ -29,7 +29,7 @@ export function help(showModal,btn){
     [msg('about.playbackTimeline'),[['Space',msg('about.playPause')],['R',msg('about.replayFromStart')],[', / .',msg('about.stepFrame')],['I / O',msg('about.setABPoints')],['P',msg('about.loopPhaseOrRange')],['T',msg('about.showHideTracks')],[msg('about.dragDivider'),msg('about.retimeEffectPhases')]]],
     [msg('about.libraryNavigation'),[['K',msg('about.effectLibrary')],['J',msg('about.javaScriptCatalog')],['G',msg('about.text3dStillsGallery')],['L',msg('about.randomEffect')],['←  →',msg('about.previousNextEffect')]]],
     [msg('about.studioProCamera'),[['Shift+S',msg('about.sceneCatalog')],['N',msg('about.nodeGraphInspector')],['D',msg('about.liveDebuggerGizmos')],['Shift+L',msg('about.liveMcpSync')],['0 / C',msg('about.resetCameraView')],['M',msg('about.previewSound')]]],
-    [msg('about.workspace'),[['Ctrl Z / Y',msg('about.undoRedo')],['H',msg('about.hideShowHud')],['F',msg('common.fullscreen')],['?',msg('about.aboutShortcuts')],[msg('about.dragHeader'),msg('about.movePanel')],[msg('about.doubleClickHeader'),msg('about.resetPanelPosition')]]]
+    [msg('about.workspace'),[['Ctrl Z / Y',msg('about.undoRedo')],['H',msg('about.hideShowHud')],['F',msg('common.fullscreen')],['?',msg('guide.title')],[msg('about.dragHeader'),msg('about.movePanel')],[msg('about.doubleClickHeader'),msg('about.resetPanelPosition')]]]
   ]
   showModal('help',msg('about.aboutShortcuts2'),'book',
     '<div class="about">'+
@@ -49,6 +49,7 @@ export function help(showModal,btn){
       '</div>'+
       '<div class="aboutFoot">'+
         `<span class="aboutCredit">Apache-2.0 · <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX" target="_blank" rel="noopener noreferrer">${th('about.sourceCode')}</a></span>`+
+        btn('spellReview',icon('star')+msg('library.reviewNineArcaneForms'),msg('library.reviewNineArcaneForms'),'action')+
         btn('licenses',icon('file')+msg('about.licensesNotices'),msg('about.viewApache20AndThirdParty'),'action')+
       '</div>'+
     '</div>')
