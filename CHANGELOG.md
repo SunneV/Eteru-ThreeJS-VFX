@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.23] - 2026-12-24 · Merry Christmas
+
 - Watch ten new spectacles in **Living Wonders**. A black hole bends the light around it and tears a star into a glowing thread. Two veiltail fish circle with silk fins and strike. A spider lily shoots its fire into the night, lightning freezes into a tree of ice and bursts, a jellyfish of moonlight swims with her young, and a willow of gold hangs in the sky. Sand draws the tone of a bronze bell, two thousand fish close behind a marlin, a soap bubble tears in slow motion and a block of air glitches out of this world.
 - Watch a Christmas tree grow in [Christmas Evergreen](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4961). A spark brings the snow, boughs unroll tier by tier, glass runs down them and turns into gifts, and lamps climb back to the top. The night holds its breath, a great star opens, and its fire writes **Merry Christmas**. The camera follows in one move without a cut, and a phone held upright shows the words in two lines.
 - Unwrap an [Opening Gift](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4962) beside the lit tree. It drops into the snow and something in it knocks. The lid flies, the walls fall open, and one of the ten wonders grows out of the light and plays its whole story. The seed picks the wonder, the paper and the way the lid flies. Or pick the wonder yourself under **What is inside**.
