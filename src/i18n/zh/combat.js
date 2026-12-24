@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"一朵紫罗兰",
   meadowSummary12:"镜头从象牙大法师身边拉远。一只发光的蝴蝶停在最后一朵花上。",
   archmageAct14:"玫瑰窗坠落",
-  archmageSummary14:"爆炸震碎玫瑰窗。最后一根石柱倒下，两位法师伫立在月光中。"
+  archmageSummary14:"爆炸震碎玫瑰窗。最后一根石柱倒下，两位法师伫立在月光中。",
+  christmasName:"平安夜",
+  christmasStage:"夜晚的雪原高地",
+  christmasSubtitle:"一棵树、一颗星和十份礼物",
+  christmasDescription:"雪中长出一棵圣诞树，树顶绽开一颗大星，十份礼物随着音乐依次打开，每一份里都走出一个鲜活的奇迹。",
+  themeChristmas:"圣诞",
+  themeWinterNight:"冬夜",
+  themeLivingWonders:"鲜活的奇迹",
+  christmasAct1:"雪中的火花",
+  christmasSummary1:"火焰短暂地写下祝福。随后一粒火花沉入雪中，长出一棵圣诞树。",
+  christmasAct2:"彩球与灯光",
+  christmasSummary2:"彩球沿着树枝滑下，礼物落在树下，灯光顺着彩带攀升。",
+  christmasAct3:"大星",
+  christmasSummary3:"树顶的星绽开，它的火焰写下 Merry Christmas。",
+  christmasAct4:"十份礼物",
+  christmasSummary4:"礼物踩着节拍一份接一份打开，鲜活的奇迹从光中生长。",
+  christmasAct5:"圣诞快乐",
+  christmasSummary5:"星再次绽开，祝福在雪上燃烧。"
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"黄昏跃起尾迹",
   ivoryLeapWake:"象牙跃起尾迹",
   mirrorReturn:"镜面回击",
-  valleyNova:"山谷新星"
+  valleyNova:"山谷新星",
+  christmasTree:"圣诞树",
+  treeLeftOfGifts:"礼物左侧的树",
+  treeRightOfGifts:"礼物右侧的树",
+  treeBehindWillow:"金柳后的树",
+  treeWithWishes:"带祝福的树",
+  devouredStar:"被吞噬的星",
+  veiltailDuel:"纱尾之斗",
+  redSpiderLily:"红色彼岸花",
+  frozenThunder:"冰封雷霆",
+  moonMedusa:"月光水母",
+  goldenWillow:"金柳",
+  singingSand:"歌唱的沙",
+  silverShoal:"银色鱼群",
+  irisBubble:"虹彩泡泡",
+  realityGlitch:"现实故障"
 }

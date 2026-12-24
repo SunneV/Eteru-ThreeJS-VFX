@@ -30,11 +30,12 @@ export function createStageCamera(canvas,camera,{invalidate,takeOrbit,aimRay,res
     }else if(docMode==='scene'){
       // Full combat lane, including the paths outside the edited shot.
       const exterior=sceneRef?.stage?.preset==='meadow-aqueduct'
-      const width=exterior?34:27
-      const depth=Math.max(exterior?35:34,width/(2*aspect*Math.tan(camera.fov*Math.PI/360)))
+      // Effects without a stage stand close together in the clearing.
+      const [width,near,aim,height]=exterior?[34,35,7.5,12]:sceneRef?.stage?[27,34,8.45,10.8]:[13,15,2.9,4.6]
+      const depth=Math.max(near,width/(2*aspect*Math.tan(camera.fov*Math.PI/360)))
       controls.maxDistance=Math.max(65,depth*1.6)
-      controls.target.set(0,exterior?7.5:8.45,0)
-      camera.position.set(0,exterior?12:10.8,depth)
+      controls.target.set(0,aim,0)
+      camera.position.set(0,height,depth)
     }else if(docMode==='composition'){
       const wide=sceneRef.layers?.some(l=>l.part&&l.effect?.taxonomy?.scale==='epic')
       const y=wide?2.12:1.42,d=wide?Math.max(11.9,12.8/aspect):Math.max(9.8,8.5/aspect)

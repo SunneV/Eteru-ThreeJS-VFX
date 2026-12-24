@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Una sola viola",
   meadowSummary12:"La camera si allontana da Avorio. Una farfalla luminosa si posa sull'ultimo fiore.",
   archmageAct14:"La caduta del rosone",
-  archmageSummary14:"L'esplosione infrange il rosone. Cade l'ultima colonna e due maghe restano in piedi al chiaro di luna."
+  archmageSummary14:"L'esplosione infrange il rosone. Cade l'ultima colonna e due maghe restano in piedi al chiaro di luna.",
+  christmasName:"La vigilia di Natale",
+  christmasStage:"Altopiano innevato di notte",
+  christmasSubtitle:"Un albero, una stella e dieci regali",
+  christmasDescription:"Un albero cresce dalla neve, una grande stella si apre in cima e dieci regali si aprono a tempo di musica. Da ognuno esce una meraviglia viva.",
+  themeChristmas:"Natale",
+  themeWinterNight:"Notte d’inverno",
+  themeLivingWonders:"Meraviglie vive",
+  christmasAct1:"Una scintilla nella neve",
+  christmasSummary1:"Il fuoco scrive per un attimo gli auguri. Poi una scintilla affonda nella neve e ne cresce un albero.",
+  christmasAct2:"Palline e luci",
+  christmasSummary2:"Le decorazioni scendono lungo i rami, sotto atterrano i regali e la luce sale lungo la ghirlanda.",
+  christmasAct3:"La grande stella",
+  christmasSummary3:"La stella si apre in cima all’albero. Il suo fuoco scrive Merry Christmas.",
+  christmasAct4:"Dieci regali",
+  christmasSummary4:"I regali si aprono uno dopo l’altro a tempo, e dalla luce cresce una meraviglia viva.",
+  christmasAct5:"Buon Natale",
+  christmasSummary5:"La stella si apre ancora una volta e gli auguri bruciano sopra la neve."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Scia del balzo di Crepuscolo",
   ivoryLeapWake:"Scia del balzo d'Avorio",
   mirrorReturn:"Ritorno dello specchio",
-  valleyNova:"Nova della valle"
+  valleyNova:"Nova della valle",
+  christmasTree:"Albero di Natale",
+  treeLeftOfGifts:"Albero a sinistra dei regali",
+  treeRightOfGifts:"Albero a destra dei regali",
+  treeBehindWillow:"Albero dietro il salice dorato",
+  treeWithWishes:"Albero con gli auguri",
+  devouredStar:"Stella divorata",
+  veiltailDuel:"Duello di code a velo",
+  redSpiderLily:"Giglio ragno rosso",
+  frozenThunder:"Tuono ghiacciato",
+  moonMedusa:"Medusa lunare",
+  goldenWillow:"Salice dorato",
+  singingSand:"Sabbia che canta",
+  silverShoal:"Banco d’argento",
+  irisBubble:"Bolla iridescente",
+  realityGlitch:"Errore della realtà"
 }

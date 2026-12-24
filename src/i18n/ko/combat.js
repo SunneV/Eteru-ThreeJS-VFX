@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"보랏빛 한 송이",
   meadowSummary12:"카메라가 상아의 대마법사에게서 물러납니다. 빛을 내는 나비 한 마리가 마지막 꽃에 내려앉습니다.",
   archmageAct14:"장미창의 붕괴",
-  archmageSummary14:"폭발이 장미창을 깨뜨립니다. 마지막 기둥이 쓰러지고 두 마법사가 달빛 속에 서 있습니다."
+  archmageSummary14:"폭발이 장미창을 깨뜨립니다. 마지막 기둥이 쓰러지고 두 마법사가 달빛 속에 서 있습니다.",
+  christmasName:"크리스마스이브",
+  christmasStage:"눈 덮인 고원의 밤",
+  christmasSubtitle:"트리와 별, 그리고 선물 열 개",
+  christmasDescription:"눈 속에서 트리가 자라고 꼭대기에서 큰 별이 열리며, 선물 열 개가 음악에 맞춰 터집니다. 선물마다 살아 있는 경이가 나옵니다.",
+  themeChristmas:"크리스마스",
+  themeWinterNight:"겨울밤",
+  themeLivingWonders:"살아 있는 경이",
+  christmasAct1:"눈 속의 불꽃",
+  christmasSummary1:"불이 잠시 인사말을 씁니다. 이어 불꽃이 눈 속에 가라앉고 그 자리에서 트리가 자랍니다.",
+  christmasAct2:"장식과 전구",
+  christmasSummary2:"장식이 가지를 타고 내려오고 그 아래 선물이 내려앉으며, 빛이 장식 줄을 따라 오릅니다.",
+  christmasAct3:"큰 별",
+  christmasSummary3:"트리 꼭대기에서 별이 열립니다. 별의 불이 Merry Christmas를 씁니다.",
+  christmasAct4:"선물 열 개",
+  christmasSummary4:"선물이 박자에 맞춰 차례로 터지고, 빛 속에서 살아 있는 경이가 자랍니다.",
+  christmasAct5:"메리 크리스마스",
+  christmasSummary5:"별이 한 번 더 열리고 인사말이 눈 위에서 타오릅니다."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"황혼 도약 항적",
   ivoryLeapWake:"상아 도약 항적",
   mirrorReturn:"거울의 되돌림",
-  valleyNova:"계곡 노바"
+  valleyNova:"계곡 노바",
+  christmasTree:"크리스마스트리",
+  treeLeftOfGifts:"선물 왼쪽의 트리",
+  treeRightOfGifts:"선물 오른쪽의 트리",
+  treeBehindWillow:"황금 버드나무 뒤의 트리",
+  treeWithWishes:"인사말이 있는 트리",
+  devouredStar:"삼켜진 별",
+  veiltailDuel:"베일테일의 결투",
+  redSpiderLily:"붉은 석산",
+  frozenThunder:"얼어붙은 천둥",
+  moonMedusa:"달 해파리",
+  goldenWillow:"황금 버드나무",
+  singingSand:"노래하는 모래",
+  silverShoal:"은빛 물고기 떼",
+  irisBubble:"무지갯빛 방울",
+  realityGlitch:"현실의 오류"
 }

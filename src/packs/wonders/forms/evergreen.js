@@ -8,7 +8,7 @@ import {giftsOf,parcels} from '../evergreen/gifts.js'
 import {crown} from '../evergreen/crown.js'
 import {greeting} from '../evergreen/greeting.js'
 import {energy,lamps} from '../evergreen/lamps.js'
-import {land,mound} from '../evergreen/snowfield.js'
+import {afterSnow,land,mound} from '../evergreen/snowfield.js'
 import {goldleaf,radiance,spike} from '../evergreen/star.js'
 import {winter} from '../evergreen/winter.js'
 
@@ -54,7 +54,7 @@ export default (group,recipe,{alone=true}={})=>{
   const w=wonder(group,recipe,own,{spots:[[0,.10,0],[0,CROWN*k,0],[0,.05,0],[0,1.0,0]],
     uniforms:{garland:{value:[arms,roll.range(0,6.283),own.count]},beyond:{value:0}}})
   const base={uniforms:w.uniforms,detail:w.detail},{H,M}=w,boughs=boughsOf(own),hangers=hangersOf(own,boughs),gifts=giftsOf(own),dyes=dyesOf(own.trim),kit={...w,...own,base,boughs,hangers,gifts,dyes,alone,words:recipe.greeting!==0}
-  if(alone)land(group,kit)
+  if(alone)land(group,kit.words?kit:{...kit,bare:-1})
   mound(group,kit)
   winter(group,kit)
   wood(group,kit)
@@ -65,6 +65,8 @@ export default (group,recipe,{alone=true}={})=>{
   bodies(group,{name:'Star',geometry:starBody(star),...base,uniforms:{...base.uniforms,rays:{value:star}},pose:H+spike,paint:H+goldleaf})
   radiance(group,{...kit,rays:star})
   if(alone)story(group,kit,w,own)
+  // Without the words it is part of a place, on any ground: snow lies under it as well.
+  if(alone&&!kit.words)afterSnow(group,1.3)
   const up=(from,to,a,b)=>t=>[0,(a+(b-a)*Math.min(1,Math.max(0,(t-from)/(to-from))))*k,1.4]
   const tick=lamp(w,[{at:.4,rise:.8,hold:.3,fall:1.2,power:7,place:[0,.5,.4]},{at:WHEN.grow+.3,rise:1,hold:1.8,fall:1.4,power:6,place:up(WHEN.grow,WHEN.hang,.6,TALL)},
     {at:WHEN.light,rise:.8,hold:1.9,fall:.5,power:12,place:up(WHEN.light,WHEN.lit,.8,4.2)},{at:WHEN.star,rise:.06,hold:.35,fall:1.8,power:34,place:[0,CROWN*k-.4,1.2]},{at:WHEN.star+.9,rise:.9,hold:3.6,fall:1.3,power:14,place:[0,3.2,1.6]}])

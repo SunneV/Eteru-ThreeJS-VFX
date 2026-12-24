@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Uma única violeta",
   meadowSummary12:"A câmara afasta-se de Marfim. Uma borboleta luminosa pousa na última flor.",
   archmageAct14:"A queda da rosácea",
-  archmageSummary14:"A explosão parte a rosácea. Cai a última coluna e duas magas ficam de pé ao luar."
+  archmageSummary14:"A explosão parte a rosácea. Cai a última coluna e duas magas ficam de pé ao luar.",
+  christmasName:"Véspera de Natal",
+  christmasStage:"Planalto nevado à noite",
+  christmasSubtitle:"Uma árvore, uma estrela e dez presentes",
+  christmasDescription:"Uma árvore cresce da neve, uma grande estrela se abre no topo e dez presentes se abrem no ritmo da música. De cada um sai uma maravilha viva.",
+  themeChristmas:"Natal",
+  themeWinterNight:"Noite de inverno",
+  themeLivingWonders:"Maravilhas vivas",
+  christmasAct1:"Uma faísca na neve",
+  christmasSummary1:"O fogo escreve a saudação por um instante. Depois uma faísca afunda na neve e dela cresce uma árvore.",
+  christmasAct2:"Bolas e luzes",
+  christmasSummary2:"Os enfeites descem pelos galhos, os presentes pousam embaixo e a luz sobe pela guirlanda.",
+  christmasAct3:"A grande estrela",
+  christmasSummary3:"A estrela se abre no topo da árvore. Seu fogo escreve Merry Christmas.",
+  christmasAct4:"Dez presentes",
+  christmasSummary4:"Os presentes se abrem um após o outro no compasso, e da luz cresce uma maravilha viva.",
+  christmasAct5:"Feliz Natal",
+  christmasSummary5:"A estrela se abre mais uma vez e os votos ardem sobre a neve."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Rasto do salto do Crepúsculo",
   ivoryLeapWake:"Esteira do salto de Marfim",
   mirrorReturn:"Retorno do espelho",
-  valleyNova:"Nova do vale"
+  valleyNova:"Nova do vale",
+  christmasTree:"Árvore de Natal",
+  treeLeftOfGifts:"Árvore à esquerda dos presentes",
+  treeRightOfGifts:"Árvore à direita dos presentes",
+  treeBehindWillow:"Árvore atrás do salgueiro dourado",
+  treeWithWishes:"Árvore com os votos",
+  devouredStar:"Estrela devorada",
+  veiltailDuel:"Duelo de caudas-de-véu",
+  redSpiderLily:"Lírio-aranha vermelho",
+  frozenThunder:"Trovão congelado",
+  moonMedusa:"Água-viva lunar",
+  goldenWillow:"Salgueiro dourado",
+  singingSand:"Areia cantante",
+  silverShoal:"Cardume de prata",
+  irisBubble:"Bolha iridescente",
+  realityGlitch:"Falha da realidade"
 }

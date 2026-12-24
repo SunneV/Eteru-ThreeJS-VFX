@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Tek bir menekşe",
   meadowSummary12:"Kamera Fildişi'nden uzaklaşır. Işıltılı bir kelebek son çiçeğe konar.",
   archmageAct14:"Gül pencerenin düşüşü",
-  archmageSummary14:"Patlama gül pencereyi kırar. Son sütun da düşer ve iki büyücü ay ışığında kalır."
+  archmageSummary14:"Patlama gül pencereyi kırar. Son sütun da düşer ve iki büyücü ay ışığında kalır.",
+  christmasName:"Noel Arifesi",
+  christmasStage:"Gece Karlı Yayla",
+  christmasSubtitle:"Bir ağaç, bir yıldız ve on hediye",
+  christmasDescription:"Kardan bir ağaç büyür, tepesinde büyük bir yıldız açılır ve on hediye müziğin ritmiyle patlayarak açılır. Her birinden yaşayan bir harika çıkar.",
+  themeChristmas:"Noel",
+  themeWinterNight:"Kış gecesi",
+  themeLivingWonders:"Yaşayan harikalar",
+  christmasAct1:"Karda bir kıvılcım",
+  christmasSummary1:"Ateş bir an için dileği yazar. Sonra bir kıvılcım kara gömülür ve içinden bir ağaç büyür.",
+  christmasAct2:"Süsler ve ışıklar",
+  christmasSummary2:"Süsler dallardan aşağı iner, altlarına hediyeler konar ve ışık çelenge tırmanır.",
+  christmasAct3:"Büyük yıldız",
+  christmasSummary3:"Yıldız ağacın tepesinde açılır. Ateşi Merry Christmas yazar.",
+  christmasAct4:"On hediye",
+  christmasSummary4:"Hediyeler ritimle art arda açılır ve ışıktan yaşayan bir harika büyür.",
+  christmasAct5:"Mutlu Noeller",
+  christmasSummary5:"Yıldız bir kez daha açılır ve dilekler karın üstünde yanar."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Alacakaranlık Sıçrayış İzi",
   ivoryLeapWake:"Fildişi Sıçrayış İzi",
   mirrorReturn:"Aynanın Dönüşü",
-  valleyNova:"Vadi Novası"
+  valleyNova:"Vadi Novası",
+  christmasTree:"Noel Ağacı",
+  treeLeftOfGifts:"Hediyelerin Solundaki Ağaç",
+  treeRightOfGifts:"Hediyelerin Sağındaki Ağaç",
+  treeBehindWillow:"Altın Söğüdün Arkasındaki Ağaç",
+  treeWithWishes:"Dilekli Ağaç",
+  devouredStar:"Yutulan Yıldız",
+  veiltailDuel:"Tül Kuyruk Düellosu",
+  redSpiderLily:"Kırmızı Örümcek Zambağı",
+  frozenThunder:"Donmuş Gök Gürültüsü",
+  moonMedusa:"Ay Denizanası",
+  goldenWillow:"Altın Söğüt",
+  singingSand:"Şarkı Söyleyen Kum",
+  silverShoal:"Gümüş Sürü",
+  irisBubble:"Yanardöner Baloncuk",
+  realityGlitch:"Gerçeklik Hatası"
 }

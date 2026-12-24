@@ -655,7 +655,24 @@ export const scenesCatalog={
   meadowAct12:"Одинокая фиалка",
   meadowSummary12:"Камера отъезжает от Архимага Слоновой Кости. Светящаяся бабочка садится на последний цветок.",
   archmageAct14:"Падение окна-розы",
-  archmageSummary14:"Взрыв разбивает окно-розу. Падает последняя колонна, и два мага стоят в лунном свете."
+  archmageSummary14:"Взрыв разбивает окно-розу. Падает последняя колонна, и два мага стоят в лунном свете.",
+  christmasName:"Сочельник",
+  christmasStage:"Заснеженное нагорье ночью",
+  christmasSubtitle:"Ёлка, звезда и десять подарков",
+  christmasDescription:"Из снега вырастает ёлка, на её вершине раскрывается большая звезда, а десять подарков распахиваются в такт музыке. Из каждого выходит живое чудо.",
+  themeChristmas:"Рождество",
+  themeWinterNight:"Зимняя ночь",
+  themeLivingWonders:"Живые чудеса",
+  christmasAct1:"Искра в снегу",
+  christmasSummary1:"Огонь на миг выводит поздравление. Затем искра уходит в снег, и из неё вырастает ёлка.",
+  christmasAct2:"Шары и огоньки",
+  christmasSummary2:"Шары бегут вниз по ветвям, под ними ложатся подарки, а свет поднимается по гирлянде.",
+  christmasAct3:"Большая звезда",
+  christmasSummary3:"На вершине ёлки раскрывается звезда. Её огонь пишет Merry Christmas.",
+  christmasAct4:"Десять подарков",
+  christmasSummary4:"Подарки один за другим распахиваются в такт, и из света вырастает живое чудо.",
+  christmasAct5:"С Рождеством",
+  christmasSummary5:"Звезда раскрывается ещё раз, и поздравление горит над снегом."
 }
 
 export const scenesComponents={
@@ -758,5 +775,20 @@ export const scenesComponents={
   duskLeapWake:"Сумеречный след прыжка",
   ivoryLeapWake:"След прыжка Слоновой Кости",
   mirrorReturn:"Возврат зеркала",
-  valleyNova:"Нова в долине"
+  valleyNova:"Нова в долине",
+  christmasTree:"Рождественская ёлка",
+  treeLeftOfGifts:"Ёлка слева от подарков",
+  treeRightOfGifts:"Ёлка справа от подарков",
+  treeBehindWillow:"Ёлка за золотой ивой",
+  treeWithWishes:"Ёлка с поздравлением",
+  devouredStar:"Поглощённая звезда",
+  veiltailDuel:"Дуэль вуалехвостов",
+  redSpiderLily:"Красная паучья лилия",
+  frozenThunder:"Замёрзший гром",
+  moonMedusa:"Лунная медуза",
+  goldenWillow:"Золотая ива",
+  singingSand:"Поющий песок",
+  silverShoal:"Серебряный косяк",
+  irisBubble:"Радужный пузырь",
+  realityGlitch:"Сбой реальности"
 }

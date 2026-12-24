@@ -2,6 +2,7 @@
 import {motionRails} from './rails.js'
 import {buildTimeWarp} from './warpClock.js'
 import {clamp,sceneSpawnPaths} from './ballistics.js'
+import {clipClock} from './clipClock.js'
 import {holdClock,impactActors,impactPlan} from './impacts.js'
 
 function collectEvents(actors,resolveActorAnchor,{duration,seed,actorSolver}){
@@ -163,7 +164,7 @@ export function compileScene(doc,{actorSolver}={}){
       // socket sampling, even when only their dependent layer is selected.
       supportOnly:hasSolo&&!a.solo&&!a.mute,
       as:a.as,index:idx,muted,position:pos,rotation:rot,scale,at,speed,anchor:a.anchor??null,
-      rig:a.rig??null,spawn:a.spawn??null,doc:subDoc,impact:a.impact??null,actionsScheduled:[],resolvedMode:null
+      rig:a.rig??null,spawn:a.spawn??null,doc:subDoc,clock:clipClock(a.retime,(at[1]-at[0])*duration),impact:a.impact??null,actionsScheduled:[],resolvedMode:null
     }
     actorMap.set(a.as,rec)
     actors.push(rec)

@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"一輪のスミレ",
   meadowSummary12:"カメラがアイボリーから引いていく。光り輝く蝶が最後の花にとまる。",
   archmageAct14:"薔薇窓の崩落",
-  archmageSummary14:"爆風が薔薇窓を砕く。最後の柱が倒れ、二人の大魔導師が月明かりの中に立つ。"
+  archmageSummary14:"爆風が薔薇窓を砕く。最後の柱が倒れ、二人の大魔導師が月明かりの中に立つ。",
+  christmasName:"クリスマス・イブ",
+  christmasStage:"夜の雪の高原",
+  christmasSubtitle:"ツリーと星と十の贈り物",
+  christmasDescription:"雪の中からツリーが育ち、頂で大きな星が開き、十の贈り物が音楽に合わせてはじけます。それぞれから生きた奇跡が現れます。",
+  themeChristmas:"クリスマス",
+  themeWinterNight:"冬の夜",
+  themeLivingWonders:"生きた奇跡",
+  christmasAct1:"雪に落ちた火花",
+  christmasSummary1:"炎が一瞬だけ祝いの言葉を描きます。やがて火花が雪に沈み、そこからツリーが育ちます。",
+  christmasAct2:"オーナメントと灯り",
+  christmasSummary2:"オーナメントが枝を伝い、その下に贈り物が降り、光がガーランドを登ります。",
+  christmasAct3:"大きな星",
+  christmasSummary3:"ツリーの頂で星が開き、その炎が Merry Christmas と描きます。",
+  christmasAct4:"十の贈り物",
+  christmasSummary4:"贈り物が拍に合わせて次々とはじけ、光の中から生きた奇跡が育ちます。",
+  christmasAct5:"メリークリスマス",
+  christmasSummary5:"星がもう一度開き、祝いの言葉が雪の上で燃えます。"
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"ダスクの跳躍の航跡",
   ivoryLeapWake:"アイボリーの跳躍の航跡",
   mirrorReturn:"鏡の返し",
-  valleyNova:"谷のノヴァ"
+  valleyNova:"谷のノヴァ",
+  christmasTree:"クリスマスツリー",
+  treeLeftOfGifts:"贈り物の左のツリー",
+  treeRightOfGifts:"贈り物の右のツリー",
+  treeBehindWillow:"金の柳の後ろのツリー",
+  treeWithWishes:"祝いの言葉のツリー",
+  devouredStar:"呑まれた星",
+  veiltailDuel:"ベールテールの決闘",
+  redSpiderLily:"赤い彼岸花",
+  frozenThunder:"凍った雷",
+  moonMedusa:"月のクラゲ",
+  goldenWillow:"金の柳",
+  singingSand:"歌う砂",
+  silverShoal:"銀の魚群",
+  irisBubble:"虹色のシャボン玉",
+  realityGlitch:"現実の乱れ"
 }

@@ -31,7 +31,7 @@ function point(model,ref,label){
   if(typeof ref==='string'){
     const [name,port]=ref.split('.')
     const node=model.byId.get(name==='stage'?'stage:main':'actor:'+name)
-    if(node)return {node,label:label+' · '+pretty(motionText(port))}
+    if(node)return {node,label:port?label+' · '+pretty(motionText(port)):label}
   }
   return {title:label,label:vector(ref)||th('nodes.world')}
 }
@@ -74,8 +74,9 @@ export function sceneMap(model,selected,duration,shot){
     // Show the result once, at the end of the barrier row.
     if(!overlaps(n,shot)||(shot&&n.role==='outcome'))continue
     if(n.role==='camera'&&shot){
-      const eye=[point(model,shot.eyeAnchor??shot.eye,th('nodes.eye'))]
-      const aim=[point(model,shot.aim,th('nodes.aim'))]
+      // A shot taken by an effect has no eye and aim of its own.
+      const eye=[point(model,shot.camera??shot.eyeAnchor??shot.eye,th('nodes.eye'))]
+      const aim=shot.camera?[]:[point(model,shot.aim,th('nodes.aim'))]
       if(shot.eyeToAnchor&&shot.eyeToAnchor!==shot.eyeAnchor)eye.push(point(model,shot.eyeToAnchor,th('nodes.endPoint')))
       if(typeof shot.aimTo==='string'&&shot.aimTo!==shot.aim)aim.push(point(model,shot.aimTo,th('nodes.endPoint')))
       const lens=shot.fov?formatNumber(shot.fov)+'°'+(shot.fovTo?' → '+formatNumber(shot.fovTo)+'°':''):t('nodes.camera')

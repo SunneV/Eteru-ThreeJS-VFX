@@ -151,9 +151,9 @@ vec4 paint(Hit h){
   col+=(col*mix(2.7,.80,snow)+vec3(.040,.022,.003))*amber*lamps*(.40+.60*max(tips,snow))*(.35+.65*outer);
   col+=(col*mix(2.3,.90,snow)+vec3(.022,.016,.005))*glow*star*(.4+.6*outer);
   // Growing wood carries the spark that woke it in its tips.
-  vec3 mid1=vec3(.10,.55,.04);
+  vec3 mid1=vec3(.12,.36,.07);
   float fresh=young*(kind<.5?.25:kind<1.5?.45:1.)*(.35+.65*outer);
-  col=mix(col,(col*1.7+vec3(.030,.110,.012))*vec3(1.15,1.2,.6),.75*fresh);
+  col=mix(col,(col*1.45+vec3(.024,.064,.016))*vec3(1.08,1.08,.78),.75*fresh);
   col+=mix(mid1,glow,.55)*fresh*.9*pow(clamp(tips,0.,1.),3.)*smoothstep(.55,1.,v)*(.4+.6*grain);
   return vec4(burnt(col,left),1.);
 }

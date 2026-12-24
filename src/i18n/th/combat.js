@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"ไวโอเล็ตดอกเดียว",
   meadowSummary12:"กล้องถอยห่างจากจอมเวทย์งาช้าง ผีเสื้อเรืองแสงเกาะลงบนดอกไม้ดอกสุดท้าย",
   archmageAct14:"หน้าต่างกุหลาบร่วงหล่น",
-  archmageSummary14:"แรงระเบิดทำลายหน้าต่างกุหลาบ เสาต้นสุดท้ายล้มลง และจอมเวทย์สองคนยืนอยู่ใต้แสงจันทร์"
+  archmageSummary14:"แรงระเบิดทำลายหน้าต่างกุหลาบ เสาต้นสุดท้ายล้มลง และจอมเวทย์สองคนยืนอยู่ใต้แสงจันทร์",
+  christmasName:"คืนก่อนวันคริสต์มาส",
+  christmasStage:"ที่ราบสูงหิมะยามค่ำคืน",
+  christmasSubtitle:"ต้นคริสต์มาส ดวงดาว และของขวัญสิบกล่อง",
+  christmasDescription:"ต้นคริสต์มาสงอกขึ้นจากหิมะ ดาวดวงใหญ่บานที่ยอด และของขวัญสิบกล่องเปิดออกตามจังหวะเพลง แต่ละกล่องมีสิ่งมหัศจรรย์ที่มีชีวิตออกมา",
+  themeChristmas:"คริสต์มาส",
+  themeWinterNight:"คืนฤดูหนาว",
+  themeLivingWonders:"สิ่งมหัศจรรย์ที่มีชีวิต",
+  christmasAct1:"ประกายไฟในหิมะ",
+  christmasSummary1:"เปลวไฟเขียนคำอวยพรเพียงชั่วครู่ จากนั้นประกายไฟจมลงในหิมะ แล้วต้นคริสต์มาสก็งอกขึ้นมา",
+  christmasAct2:"ลูกบอลแก้วและดวงไฟ",
+  christmasSummary2:"เครื่องประดับไหลลงตามกิ่ง ของขวัญร่วงลงใต้ต้น และแสงไต่ขึ้นตามสายไฟ",
+  christmasAct3:"ดาวดวงใหญ่",
+  christmasSummary3:"ดาวบานที่ยอดต้นคริสต์มาส เปลวไฟของมันเขียนคำว่า Merry Christmas",
+  christmasAct4:"ของขวัญสิบกล่อง",
+  christmasSummary4:"ของขวัญเปิดออกทีละกล่องตามจังหวะ และสิ่งมหัศจรรย์ที่มีชีวิตงอกขึ้นจากแสง",
+  christmasAct5:"สุขสันต์วันคริสต์มาส",
+  christmasSummary5:"ดาวบานอีกครั้ง และคำอวยพรลุกโชนเหนือหิมะ"
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"รอยกระโจนสนธยา",
   ivoryLeapWake:"รอยกระโจนงาช้าง",
   mirrorReturn:"การสะท้อนกลับของกระจก",
-  valleyNova:"โนวาแห่งหุบเขา"
+  valleyNova:"โนวาแห่งหุบเขา",
+  christmasTree:"ต้นคริสต์มาส",
+  treeLeftOfGifts:"ต้นไม้ทางซ้ายของของขวัญ",
+  treeRightOfGifts:"ต้นไม้ทางขวาของของขวัญ",
+  treeBehindWillow:"ต้นไม้หลังต้นหลิวทอง",
+  treeWithWishes:"ต้นไม้กับคำอวยพร",
+  devouredStar:"ดาวที่ถูกกลืน",
+  veiltailDuel:"ศึกปลาทองหางม่าน",
+  redSpiderLily:"พลับพลึงแดง",
+  frozenThunder:"สายฟ้าเยือกแข็ง",
+  moonMedusa:"แมงกะพรุนจันทร์",
+  goldenWillow:"หลิวทอง",
+  singingSand:"ทรายขับขาน",
+  silverShoal:"ฝูงปลาสีเงิน",
+  irisBubble:"ฟองสีรุ้ง",
+  realityGlitch:"ความจริงที่ขัดข้อง"
 }

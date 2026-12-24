@@ -655,7 +655,24 @@ export const scenesCatalog={
   meadowAct12:"Одна фіалка",
   meadowSummary12:"Камера відсувається від Білокості. Світний метелик сідає на останню квітку.",
   archmageAct14:"Падіння вікна-троянди",
-  archmageSummary14:"Вибух розбиває вікно-троянду. Падає остання колона, і двоє магів стоять у місячному сяйві."
+  archmageSummary14:"Вибух розбиває вікно-троянду. Падає остання колона, і двоє магів стоять у місячному сяйві.",
+  christmasName:"Святвечір",
+  christmasStage:"Засніжене нагір’я вночі",
+  christmasSubtitle:"Ялинка, зірка й десять подарунків",
+  christmasDescription:"Зі снігу виростає ялинка, на її верхівці розкривається велика зірка, а десять подарунків розчиняються в такт музиці. З кожного виходить живе диво.",
+  themeChristmas:"Різдво",
+  themeWinterNight:"Зимова ніч",
+  themeLivingWonders:"Живі дива",
+  christmasAct1:"Іскра в снігу",
+  christmasSummary1:"Вогонь на мить виводить вітання. Потім іскра падає в сніг, і з неї виростає ялинка.",
+  christmasAct2:"Кульки й вогники",
+  christmasSummary2:"Кульки збігають гілками, під ними лягають подарунки, а світло підіймається гірляндою.",
+  christmasAct3:"Велика зірка",
+  christmasSummary3:"На верхівці ялинки розкривається зірка. Її вогонь пише Merry Christmas.",
+  christmasAct4:"Десять подарунків",
+  christmasSummary4:"Подарунки один за одним розчиняються в такт, і зі світла виростає живе диво.",
+  christmasAct5:"З Різдвом",
+  christmasSummary5:"Зірка розкривається ще раз, і вітання палає над снігом."
 }
 
 export const scenesComponents={
@@ -758,5 +775,20 @@ export const scenesComponents={
   duskLeapWake:"Слід стрибка Сутіні",
   ivoryLeapWake:"Слід стрибка Білокості",
   mirrorReturn:"Повернення дзеркала",
-  valleyNova:"Нова в долині"
+  valleyNova:"Нова в долині",
+  christmasTree:"Різдвяна ялинка",
+  treeLeftOfGifts:"Ялинка ліворуч від подарунків",
+  treeRightOfGifts:"Ялинка праворуч від подарунків",
+  treeBehindWillow:"Ялинка за золотою вербою",
+  treeWithWishes:"Ялинка з вітанням",
+  devouredStar:"Поглинута зірка",
+  veiltailDuel:"Дуель вуалехвостів",
+  redSpiderLily:"Червона павуча лілія",
+  frozenThunder:"Замерзлий грім",
+  moonMedusa:"Місячна медуза",
+  goldenWillow:"Золота верба",
+  singingSand:"Співочий пісок",
+  silverShoal:"Срібна зграя",
+  irisBubble:"Райдужна бульбашка",
+  realityGlitch:"Збій реальності"
 }

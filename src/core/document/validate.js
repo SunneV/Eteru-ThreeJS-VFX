@@ -123,6 +123,15 @@ function semantics(doc,path,context,top=false){
         errors.push({path:path+'/fields/'+i+'/anchor',message:'expected a rig socket on an attractor'})
       }
     }
+    const effects=new Set(doc.actors.filter(a=>!a.rig).map(a=>a.as))
+    for(const [i,s] of (doc.shots??[]).entries()){
+      if(s.camera===undefined){
+        for(const key of ['eye','aim'])if(!s[key])errors.push({path:path+'/shots/'+i+'/'+key,message:'is required without "camera"'})
+      }else if(!effects.has(s.camera))errors.push({path:path+'/shots/'+i+'/camera',message:'expected the name of an effect of this scene'})
+    }
+    doc.actors.forEach((a,i)=>a.retime?.forEach((pair,k,all)=>{
+      if(pair[0]>1||k&&pair[0]<all[k-1][0])errors.push({path:path+'/actors/'+i+'/retime/'+k,message:'parts of the window run from 0 to 1 and never back'})
+    }))
     const gravityField=doc.stage?.params?.gravityField
     if(gravityField!=null){
       const matches=(doc.fields??[]).filter(f=>f.as===gravityField)

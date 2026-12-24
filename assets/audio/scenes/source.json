@@ -1,6 +1,6 @@
 {
-  "origin": "Atelier Eteru, original sound design of the two duels: every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass. Under it plays a song of Eteru Survival.",
-  "license": "Atelier Eteru game audio. Source layers: Stable Audio 3 Small SFX and Stable Audio 3 Medium (Stability Community License)",
+  "origin": "Atelier Eteru, original sound design of the scenes. In the two duels every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass, over a song of Eteru Survival. The Christmas scene has effects made for it with ElevenLabs over a song of the project owner.",
+  "license": "Atelier Eteru game audio. Source layers: Stable Audio 3 Small SFX and Stable Audio 3 Medium (Stability Community License), ElevenLabs Sound Effects",
   "format": "MP3, 48 kHz stereo, as long as the scene",
   "files": [
     {
@@ -14,6 +14,12 @@
       "scene": "scenes/meadow-aqueduct-duel.scene.json",
       "sha256": "cbd01b761a429c07fd29713a4fdc14999682f8e43875973bcb673b9c0dbda5e0",
       "description": "An open valley with a short echo from the hills. Song: Windswept Dorian from 0:37, gone when the valley goes."
+    },
+    {
+      "file": "christmas-eve.mp3",
+      "scene": "scenes/christmas-eve.scene.json",
+      "sha256": "73a1fd4fec5f25be90eb899777579e1ea48e05ab61e30638ff021d5b96f50e84",
+      "description": "Sleigh bells, glass and ten gifts on the beat. Song: Winter's Warm Embrace from 0:18, with its last chorus on the final star."
     }
   ],
   "music": "Supplied by the project owner, see assets/audio/music/README.md. No separate licence to redistribute the songs is asserted."

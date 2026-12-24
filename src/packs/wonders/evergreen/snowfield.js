@@ -1,4 +1,4 @@
-import {BackSide,BoxGeometry,Mesh,Vector4} from 'three'
+import {BackSide,BoxGeometry,Mesh,NoBlending,Vector4} from 'three'
 import {surface} from '../../../core/formKit/index.js'
 import {lighting,noise3,wander} from '../../../core/formKit/glsl.js'
 import {fxMaterial} from '../../../core/material.js'
@@ -106,6 +106,15 @@ void main(){
   gl_FragColor=vec4(mix(cold,snowAt(p.xz,soft1,view,n,fine,t),lies),cover*mix(.80,.96,lies)*(1.-smoothstep(13.,17.,r)*.8));
 }
 `
+// The snow of the land lies on whatever the scene drew before it. The bodies
+// of this take come after it, so they keep their colours.
+export function afterSnow(group,order,lift=0){
+  group.traverse(o=>{
+    if(!o.isMesh)return
+    if(o.material.transparent){o.renderOrder+=lift;return}
+    o.material.transparent=true;o.material.blending=NoBlending;o.renderOrder=order
+  })
+}
 // `bare`: radius round the middle in which nothing turns white.
 export function land(group,{base,detail,bare=2.6}){
   const depth={value:null},projection={value:new Vector4()},soft={value:0}

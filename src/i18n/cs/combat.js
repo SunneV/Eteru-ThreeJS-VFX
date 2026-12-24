@@ -649,7 +649,24 @@ export const scenesCatalog={
   meadowAct12:"Jediná fialka",
   meadowSummary12:"Kamera couvne od Slonovinové. Zářivý motýl přisedne na poslední květ.",
   archmageAct14:"Pád rozety",
-  archmageSummary14:"Výbuch rozbije rozetu. Padne poslední sloup a dvě čarodějky stojí v měsíčním světle."
+  archmageSummary14:"Výbuch rozbije rozetu. Padne poslední sloup a dvě čarodějky stojí v měsíčním světle.",
+  christmasName:"Štědrý večer",
+  christmasStage:"Zasněžená vysočina v noci",
+  christmasSubtitle:"Stromek, hvězda a deset dárků",
+  christmasDescription:"Ze sněhu vyroste stromek, na jeho špičce se otevře velká hvězda a deset dárků se otevírá do rytmu hudby. Z každého vyjde živý zázrak.",
+  themeChristmas:"Vánoce",
+  themeWinterNight:"Zimní noc",
+  themeLivingWonders:"Živé zázraky",
+  christmasAct1:"Jiskra ve sněhu",
+  christmasSummary1:"Oheň nakrátko napíše přání. Pak jiskra zapadne do sněhu a vyroste z ní stromek.",
+  christmasAct2:"Ozdoby a světýlka",
+  christmasSummary2:"Ozdoby stékají po větvích, pod nimi přistávají dárky a světlo šplhá po girlandě.",
+  christmasAct3:"Velká hvězda",
+  christmasSummary3:"Na špičce stromku se otevře hvězda. Její oheň napíše Merry Christmas.",
+  christmasAct4:"Deset dárků",
+  christmasSummary4:"Dárek za dárkem se otevírá do rytmu a ze světla vyrůstá živý zázrak.",
+  christmasAct5:"Veselé Vánoce",
+  christmasSummary5:"Hvězda se otevře ještě jednou a nad sněhem hoří přání."
 }
 
 export const scenesComponents={
@@ -752,5 +769,20 @@ export const scenesComponents={
   duskLeapWake:"Soumraková stopa skoku",
   ivoryLeapWake:"Slonovinová stopa skoku",
   mirrorReturn:"Odraz zrcadla",
-  valleyNova:"Nova v údolí"
+  valleyNova:"Nova v údolí",
+  christmasTree:"Vánoční stromek",
+  treeLeftOfGifts:"Stromek nalevo od dárků",
+  treeRightOfGifts:"Stromek napravo od dárků",
+  treeBehindWillow:"Stromek za zlatou vrbou",
+  treeWithWishes:"Stromek s přáním",
+  devouredStar:"Pohlcená hvězda",
+  veiltailDuel:"Souboj závojnatek",
+  redSpiderLily:"Červená pavoučí lilie",
+  frozenThunder:"Zmrzlý hrom",
+  moonMedusa:"Měsíční medúza",
+  goldenWillow:"Zlatá vrba",
+  singingSand:"Zpívající písek",
+  silverShoal:"Stříbrné hejno",
+  irisBubble:"Duhová bublina",
+  realityGlitch:"Porucha reality"
 }

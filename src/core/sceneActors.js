@@ -37,7 +37,7 @@ export function attachActors(schedule,opts,{root,stageCtrl,rigActors,actorInsts,
       continue
     }
     if(spec.doc){
-      const comp=createComposition(spec.doc,{...opts,anchors:anchorApi,fields:fieldsApi})
+      const comp=createComposition(spec.doc,{...opts,anchors:anchorApi,fields:fieldsApi,ownLights:true})
       const node=new T.Group()
       node.name=spec.as
       node.position.set(spec.position[0],spec.position[1],spec.position[2])

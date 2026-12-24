@@ -1,9 +1,9 @@
-import {Color,Group,NoBlending,Vector4} from 'three'
+import {Color,Group,Vector4} from 'three'
 import {common,lamp,wonder} from '../kit.js'
 import evergreen from '../forms/evergreen.js'
 import {forms} from '../forms/index.js'
 import {plan as treePlan} from '../forms/evergreen.js'
-import {land,mound} from '../evergreen/snowfield.js'
+import {afterSnow,land,mound} from '../evergreen/snowfield.js'
 import {burst} from './burst.js'
 import {box} from './chest.js'
 import {ASH,inside,LAND,OPEN,wayInto,wonderIn} from './timing.js'
@@ -14,16 +14,6 @@ import {ASH,inside,LAND,OPEN,wayInto,wonderIn} from './timing.js'
 export const plan=seed=>common(seed,roll=>({inside:roll.int(0,inside.length-1),layout:roll.int(0,2),wrap:roll.int(0,4),count:roll.int(8,13),yaw:roll.range(.18,.62)*roll.sign(),
   lid:[roll.range(1.7,4.5),roll.range(2.3,3.1),roll.int(1,2)+roll.range(.03,.09)]}))
 export const wonderOf=s=>wonderIn(s.inside??0,plan(s.seed).inside)
-
-// The snow of the land lies on whatever the scene drew before it. The bodies
-// of this take come after it, so they keep their colours.
-function afterSnow(group,order,lift=0){
-  group.traverse(o=>{
-    if(!o.isMesh)return
-    if(o.material.transparent){o.renderOrder+=lift;return}
-    o.material.transparent=true;o.material.blending=NoBlending;o.renderOrder=order
-  })
-}
 
 // The tree waits in a calm second of its story, only wind and lamps go on. The
 // snow round the gift takes one before the lamps: cold, so that the light of

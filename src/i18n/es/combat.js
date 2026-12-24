@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Una sola violeta",
   meadowSummary12:"La cámara se aleja de Marfil. Una mariposa luminosa se posa sobre la última flor.",
   archmageAct14:"Cae el rosetón",
-  archmageSummary14:"La explosión rompe el rosetón. Cae la última columna y dos magas quedan en pie a la luz de la luna."
+  archmageSummary14:"La explosión rompe el rosetón. Cae la última columna y dos magas quedan en pie a la luz de la luna.",
+  christmasName:"Nochebuena",
+  christmasStage:"Tierras altas nevadas de noche",
+  christmasSubtitle:"Un árbol, una estrella y diez regalos",
+  christmasDescription:"Un árbol crece en la nieve, una gran estrella se abre en su punta y diez regalos se abren al ritmo de la música. De cada uno sale una maravilla viva.",
+  themeChristmas:"Navidad",
+  themeWinterNight:"Noche de invierno",
+  themeLivingWonders:"Maravillas vivas",
+  christmasAct1:"Una chispa en la nieve",
+  christmasSummary1:"El fuego escribe el saludo un instante. Luego una chispa se hunde en la nieve y de ella crece un árbol.",
+  christmasAct2:"Bolas y luces",
+  christmasSummary2:"Los adornos bajan por las ramas, los regalos caen debajo y la luz sube por la guirnalda.",
+  christmasAct3:"La gran estrella",
+  christmasSummary3:"La estrella se abre en la punta del árbol. Su fuego escribe Merry Christmas.",
+  christmasAct4:"Diez regalos",
+  christmasSummary4:"Los regalos se abren uno tras otro al compás, y de la luz crece una maravilla viva.",
+  christmasAct5:"Feliz Navidad",
+  christmasSummary5:"La estrella se abre una vez más y los deseos arden sobre la nieve."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Estela del salto del Crepúsculo",
   ivoryLeapWake:"Estela del salto de Marfil",
   mirrorReturn:"Retorno del espejo",
-  valleyNova:"Nova del valle"
+  valleyNova:"Nova del valle",
+  christmasTree:"Árbol de Navidad",
+  treeLeftOfGifts:"Árbol a la izquierda de los regalos",
+  treeRightOfGifts:"Árbol a la derecha de los regalos",
+  treeBehindWillow:"Árbol tras el sauce dorado",
+  treeWithWishes:"Árbol con los deseos",
+  devouredStar:"Estrella devorada",
+  veiltailDuel:"Duelo de peces velo",
+  redSpiderLily:"Lirio araña roja",
+  frozenThunder:"Trueno congelado",
+  moonMedusa:"Medusa lunar",
+  goldenWillow:"Sauce dorado",
+  singingSand:"Arena cantarina",
+  silverShoal:"Cardumen de plata",
+  irisBubble:"Burbuja irisada",
+  realityGlitch:"Fallo de la realidad"
 }

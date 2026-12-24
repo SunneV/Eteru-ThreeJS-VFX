@@ -657,7 +657,24 @@ export const scenesCatalog={
   meadowAct12:"Pojedynczy fiołek",
   meadowSummary12:"Kamera oddala się od Ivory. Na ostatnim kwiecie siada świetlisty motyl.",
   archmageAct14:"Upadek rozety",
-  archmageSummary14:"Wybuch rozbija rozetę. Pada ostatnia kolumna, a dwie czarodziejki stoją w świetle księżyca."
+  archmageSummary14:"Wybuch rozbija rozetę. Pada ostatnia kolumna, a dwie czarodziejki stoją w świetle księżyca.",
+  christmasName:"Wigilia",
+  christmasStage:"Zaśnieżone wyżyny nocą",
+  christmasSubtitle:"Choinka, gwiazda i dziesięć prezentów",
+  christmasDescription:"Ze śniegu wyrasta choinka, na jej czubku otwiera się wielka gwiazda, a dziesięć prezentów otwiera się w rytm muzyki. Z każdego wychodzi żywy cud.",
+  themeChristmas:"Święta",
+  themeWinterNight:"Zimowa noc",
+  themeLivingWonders:"Żywe cuda",
+  christmasAct1:"Iskra w śniegu",
+  christmasSummary1:"Ogień na chwilę wypisuje życzenia. Potem iskra wpada w śnieg i wyrasta z niej choinka.",
+  christmasAct2:"Bombki i lampki",
+  christmasSummary2:"Bombki spływają po gałęziach, pod nimi lądują prezenty, a światło wspina się po girlandzie.",
+  christmasAct3:"Wielka gwiazda",
+  christmasSummary3:"Na czubku choinki otwiera się gwiazda. Jej ogień wypisuje Merry Christmas.",
+  christmasAct4:"Dziesięć prezentów",
+  christmasSummary4:"Prezent za prezentem otwiera się w rytm muzyki, a ze światła wyrasta żywy cud.",
+  christmasAct5:"Wesołych Świąt",
+  christmasSummary5:"Gwiazda otwiera się jeszcze raz, a nad śniegiem płoną życzenia."
 }
 
 export const scenesComponents={
@@ -760,5 +777,20 @@ export const scenesComponents={
   duskLeapWake:"Ślad skoku Dusk",
   ivoryLeapWake:"Ślad skoku Ivory",
   mirrorReturn:"Odbicie z lustra",
-  valleyNova:"Nova w dolinie"
+  valleyNova:"Nova w dolinie",
+  christmasTree:"Choinka",
+  treeLeftOfGifts:"Choinka na lewo od prezentów",
+  treeRightOfGifts:"Choinka na prawo od prezentów",
+  treeBehindWillow:"Choinka za złotą wierzbą",
+  treeWithWishes:"Choinka z życzeniami",
+  devouredStar:"Pożarta gwiazda",
+  veiltailDuel:"Pojedynek welonek",
+  redSpiderLily:"Czerwona lilia pajęcza",
+  frozenThunder:"Zamarznięty grom",
+  moonMedusa:"Księżycowa meduza",
+  goldenWillow:"Złota wierzba",
+  singingSand:"Śpiewający piasek",
+  silverShoal:"Srebrna ławica",
+  irisBubble:"Tęczowa bańka",
+  realityGlitch:"Usterka rzeczywistości"
 }

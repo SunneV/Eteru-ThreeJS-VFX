@@ -55,8 +55,18 @@ export function instantiateScene(schedule,opts={}){
     return spec?.at??null
   }
 
-  let cameraAt=sceneCamera(schedule,rigActors,resolveAnchorPoint)
-  function getCamera(tDisplay=curT){return disposed?null:focus??cameraAt(tDisplay)}
+  // A shot can hand the camera to an effect that has a rail of its own.
+  function viewOf(as,tDisplay,aspect){
+    const {spec,comp,node}=actorsByName.get(as)??{}
+    if(!comp?.view)return null
+    const [a0,a1]=spec.at,now=(schedule.held?.(tDisplay)??tDisplay)/Math.max(1e-5,schedule.duration)
+    const part=T.MathUtils.clamp((now-a0)/Math.max(1e-5,a1-a0),0,1)
+    const view=comp.view(spec.clock?.local(part)??Math.min(1,part*spec.speed)*comp.duration,aspect)
+    const world=p=>new T.Vector3().fromArray(p).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position).toArray()
+    return view&&{...view,eye:world(view.eye),aim:world(view.aim)}
+  }
+  let cameraAt=sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf)
+  function getCamera(tDisplay=curT,aspect){return disposed?null:focus??cameraAt(tDisplay,aspect)}
 
   let play=scenePlayer(schedule,opts,{
     stageCtrl,stageGravity,rigActors,rigWindows,actorInsts,spawnVisuals,triggeredInsts,

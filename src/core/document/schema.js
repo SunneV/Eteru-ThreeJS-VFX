@@ -134,6 +134,8 @@ const rigSpec={type:'object',required:['type'],additionalProperties:false,proper
 const actor={type:'object',required:['as'],additionalProperties:false,properties:{
   as:name,use:ref,effect:{$ref:'#/$defs/effect'},composition:{$ref:'#/$defs/composition'},rig:rigSpec,
   position:vec3,rotation:vec3,scale:{type:'number',exclusiveMinimum:0},with:values,at:window,speed:{type:'number',exclusiveMinimum:0,maximum:16},
+  retime:{type:'array',items:{type:'array',items:{type:'number',minimum:0},minItems:2,maxItems:2},minItems:2,maxItems:32,
+    description:'Speed ramp as pairs [part of the window, second of the effect]. Two pairs at one part cut. Replaces speed.'},
   anchor:{type:'string',description:'Optional live actor/stage socket or range "<actor>.<socket>" or "<actor>.<a>..<actor>.<b>".'},
   mute:{type:'boolean'},solo:{type:'boolean'},
   spawn:{type:'object',additionalProperties:false,properties:{count:{type:'integer',minimum:1,maximum:64},
@@ -151,7 +153,8 @@ const fieldSpec={type:'object',required:['as','type'],additionalProperties:false
   as:name,type:{enum:['wind','gravity','vortex','turbulence','attractor','curl','floorBounce','sphereCollider']},position:vec3,
   radius:{type:'number',exclusiveMinimum:0},strength:{type:'number'},direction:vec3,at:window,
   bounce:{type:'number',minimum:0,maximum:1},friction:{type:'number',minimum:0,maximum:1},floorY:{type:'number'}}}
-const shotSpec={type:'object',required:['at','eye','aim'],additionalProperties:false,properties:{
+const shotSpec={type:'object',required:['at'],additionalProperties:false,properties:{
+  camera:{...name,description:'Actor whose own camera takes this shot, in place of eye and aim.'},
   as:{type:'string'},at:window,eye:vec3,eyeTo:vec3,
   eyeAnchor:{type:'string'},eyeToAnchor:{type:'string'},eyeSpace:{enum:['actor','world']},
   path:{type:'array',items:vec3,minItems:2,maxItems:16},

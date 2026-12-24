@@ -68,14 +68,14 @@ export function scenePlayer(schedule,opts,{
           if(offset)node.position.sub(offset)
         }
       }
-      const winNorm=clamp((p-a0)/Math.max(1e-5,a1-a0),0,1)*spec.speed
-      const localSec=(spec.doc?.loop?winNorm%1:clamp(winNorm,0,1))*comp.duration
+      const part=clamp((p-a0)/Math.max(1e-5,a1-a0),0,1),winNorm=part*spec.speed,{clock}=spec
+      const localSec=clock?clock.local(part):(spec.doc?.loop?winNorm%1:clamp(winNorm,0,1))*comp.duration
       // Bodies run on their own clock. `when` tells a spell where a target
       // stands at another moment of the spell, also across slow motion.
-      const when=local=>schedule.clockToSim((a0+(a1-a0)*(Math.floor(spec.doc?.loop?winNorm:0)+local/comp.duration)/spec.speed)*schedule.duration)
-      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,when,outcome:schedule.outcome,schedule,mist})
+      const when=local=>schedule.clockToSim(clock?(a0+(a1-a0)*clock.when(local))*schedule.duration:(a0+(a1-a0)*(Math.floor(spec.doc?.loop?winNorm:0)+local/comp.duration)/spec.speed)*schedule.duration)
+      comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,when,outcome:schedule.outcome,schedule,mist,beyond:clock?.beyond(part)})
       for(const l of comp.getLights?.()??[]){
-        if(offset&&l.position){
+        if((offset||l.own)&&l.position){
           const pos=lightPos.fromArray(l.position).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position)
           dynamicLights.push({...l,position:pos.toArray()})
         }else dynamicLights.push(l)

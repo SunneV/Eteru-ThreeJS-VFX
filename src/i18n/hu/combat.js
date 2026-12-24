@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Egyetlen ibolya",
   meadowSummary12:"A kamera távolodik Elefántcsonttól. Egy fénylő pillangó száll az utolsó virágra.",
   archmageAct14:"A rózsaablak leomlása",
-  archmageSummary14:"A robbanás betöri a rózsaablakot. Ledől az utolsó oszlop, és két mágus áll a holdfényben."
+  archmageSummary14:"A robbanás betöri a rózsaablakot. Ledől az utolsó oszlop, és két mágus áll a holdfényben.",
+  christmasName:"Szenteste",
+  christmasStage:"Havas felföld éjjel",
+  christmasSubtitle:"Egy fa, egy csillag és tíz ajándék",
+  christmasDescription:"A hóból fenyőfa nő, a csúcsán nagy csillag nyílik, és tíz ajándék pattan ki a zene ütemére. Mindegyikből egy élő csoda lép elő.",
+  themeChristmas:"Karácsony",
+  themeWinterNight:"Téli éjszaka",
+  themeLivingWonders:"Élő csodák",
+  christmasAct1:"Szikra a hóban",
+  christmasSummary1:"A tűz egy pillanatra kiírja a jókívánságot. Aztán egy szikra a hóba süllyed, és fenyőfa nő belőle.",
+  christmasAct2:"Gömbök és fények",
+  christmasSummary2:"A díszek végigfutnak az ágakon, alájuk ajándékok érkeznek, a fény pedig felkúszik a füzéren.",
+  christmasAct3:"A nagy csillag",
+  christmasSummary3:"A fa csúcsán kinyílik a csillag. Tüze kiírja: Merry Christmas.",
+  christmasAct4:"Tíz ajándék",
+  christmasSummary4:"Az ajándékok sorra pattannak ki az ütemre, és a fényből élő csoda nő.",
+  christmasAct5:"Boldog karácsonyt",
+  christmasSummary5:"A csillag még egyszer kinyílik, és a jókívánság a hó fölött lángol."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Alkony ugrásának nyoma",
   ivoryLeapWake:"Elefántcsont ugrásának nyoma",
   mirrorReturn:"A tükör visszavágása",
-  valleyNova:"Nova a völgyben"
+  valleyNova:"Nova a völgyben",
+  christmasTree:"Karácsonyfa",
+  treeLeftOfGifts:"Fa az ajándékoktól balra",
+  treeRightOfGifts:"Fa az ajándékoktól jobbra",
+  treeBehindWillow:"Fa az aranyfűz mögött",
+  treeWithWishes:"Fa a jókívánságokkal",
+  devouredStar:"Elnyelt csillag",
+  veiltailDuel:"Fátyolfarkúak párbaja",
+  redSpiderLily:"Vörös pókliliom",
+  frozenThunder:"Fagyott mennydörgés",
+  moonMedusa:"Holdmedúza",
+  goldenWillow:"Aranyfűz",
+  singingSand:"Éneklő homok",
+  silverShoal:"Ezüst halraj",
+  irisBubble:"Szivárványbuborék",
+  realityGlitch:"A valóság hibája"
 }

@@ -1,0 +1,89 @@
+{
+  "format": "eteru-vfx/1",
+  "level": "scene",
+  "name": "Christmas Eve",
+  "description": "A tree grows out of the snow, glass and lamps climb it, and a great star opens. Ten gifts burst open beside it, each with a living wonder inside. Then fire writes Merry Christmas once more.",
+  "taxonomy": {
+    "type": "summon",
+    "role": "ambient",
+    "element": "Light",
+    "scale": "epic",
+    "playback": "once",
+    "tags": [
+      "christmas",
+      "tree",
+      "gift",
+      "star",
+      "snow",
+      "winter",
+      "wonder",
+      "greeting"
+    ]
+  },
+  "palette": [
+    "#d0521a",
+    "#ffb03e",
+    "#fff2cf"
+  ],
+  "duration": 48.9667,
+  "seed": 4961,
+  "sound": {
+    "src": "assets/audio/scenes/christmas-eve.mp3"
+  },
+  "phases": [
+    [
+      0,
+      "Seed of light"
+    ],
+    [
+      0.10211,
+      "Glass and lamps"
+    ],
+    [
+      0.265487,
+      "The star"
+    ],
+    [
+      0.373724,
+      "Ten gifts"
+    ],
+    [
+      0.865214,
+      "Merry Christmas"
+    ]
+  ],
+  "actors": [
+    {"as":"christmas_tree","use":"fx:4961","at":[0,0.373724],"retime":[[0,14.05],[0.06102,15.1667],[0.06102,1.1167],[1,18.3]]},
+    {"as":"tree_with_wishes","use":"fx:4961","at":[0.865214,1],"retime":[[0,12.98],[1,17.6]]},
+    {"as":"tree_left_of_gifts","use":"fx:4961","with":{"greeting":0},"at":[0.373724,0.582029],"retime":[[0,16.2],[1,16.2]],"position":[-2.7,0,-7.4]},
+    {"as":"tree_right_of_gifts","use":"fx:4961","with":{"greeting":0},"at":[0.582029,0.812798],"retime":[[0,16.2],[1,16.2]],"position":[2.7,0,-7.4]},
+    {"as":"tree_behind_willow","use":"fx:4961","with":{"greeting":0},"at":[0.812798,0.865214],"retime":[[0,16.2],[1,16.2]],"position":[-2.7,0,-7.4]},
+    {"as":"red_spider_lily","use":"fx:4962","with":{"inside":3,"scenery":0,"seed":21},"at":[0.373724,0.443499],"retime":[[0,0],[0.43415,1.5],[0.49951,1.7233],[0.5518,2.243],[0.59756,3.0859],[0.64332,4.0567],[0.69561,5.0357],[0.76098,5.6],[1,6.4983]]},
+    {"as":"moon_medusa","use":"fx:4962","with":{"inside":5,"scenery":0,"seed":5},"at":[0.443499,0.489789],"retime":[[0,1.1833],[0.13971,1.5],[0.23971,1.7267],[0.31971,2.2471],[0.38971,3.0885],[0.45971,4.0571],[0.53971,5.0342],[0.63971,5.6],[1,6.4167]]},
+    {"as":"devoured_star","use":"fx:4962","with":{"inside":1,"scenery":0,"seed":33},"at":[0.489789,0.536079],"retime":[[0,1.1833],[0.13971,1.5],[0.23971,1.7267],[0.31971,2.2471],[0.38971,3.0885],[0.45971,4.0571],[0.53971,5.0342],[0.63971,5.6],[1,6.825]]},
+    {"as":"iris_bubble","use":"fx:4962","with":{"inside":9,"scenery":0,"seed":4},"at":[0.536079,0.582029],"retime":[[0,1.2],[0.13333,1.5],[0.23407,1.7267],[0.31467,2.2471],[0.38519,3.0885],[0.4557,4.0571],[0.5363,5.0342],[0.63704,5.6],[1,6.2533]]},
+    {"as":"veiltail_duel","use":"fx:4962","with":{"inside":2,"scenery":0,"seed":14},"at":[0.582029,0.628319],"retime":[[0,1.1833],[0.13971,1.5],[0.23971,1.7267],[0.31971,2.2471],[0.38971,3.0885],[0.45971,4.0571],[0.53971,5.0342],[0.63971,5.6],[1,6.4167]]},
+    {"as":"frozen_thunder","use":"fx:4962","with":{"inside":4,"scenery":0,"seed":8},"at":[0.628319,0.674609],"retime":[[0,1.2],[0.13235,1.5],[0.23235,1.7267],[0.31235,2.2471],[0.38235,3.0885],[0.45235,4.0571],[0.53235,5.0342],[0.63235,5.6],[1,6.4333]]},
+    {"as":"silver_shoal","use":"fx:4962","with":{"inside":8,"scenery":0,"seed":61},"at":[0.674609,0.720558],"retime":[[0,1.1833],[0.14074,1.5],[0.24,1.7233],[0.31941,2.243],[0.38889,3.0859],[0.45837,4.0567],[0.53778,5.0357],[0.63704,5.6],[1,6.4167]]},
+    {"as":"reality_glitch","use":"fx:4962","with":{"inside":10,"scenery":0,"seed":7},"at":[0.720558,0.766848],"retime":[[0,1.2],[0.13235,1.5],[0.23382,1.73],[0.315,2.2512],[0.38603,3.0911],[0.45706,4.0574],[0.53824,5.0328],[0.63971,5.6],[1,6.4983]]},
+    {"as":"singing_sand","use":"fx:4962","with":{"inside":7,"scenery":0,"seed":12},"at":[0.766848,0.812798],"retime":[[0,1.1833],[0.14074,1.5],[0.24,1.7233],[0.31941,2.243],[0.38889,3.0859],[0.45837,4.0567],[0.53778,5.0357],[0.63704,5.6],[1,6.58]]},
+    {"as":"golden_willow","use":"fx:4962","with":{"inside":6,"scenery":0,"seed":3},"at":[0.812798,0.865214],"retime":[[0,1.2],[0.11688,1.5],[0.20519,1.7267],[0.27584,2.2471],[0.33766,3.0885],[0.39948,4.0571],[0.47013,5.0342],[0.55844,5.6],[1,8.0933]]}
+  ],
+  "shots": [
+    {"at":[0,0.373724],"camera":"christmas_tree"},
+    {"at":[0.373724,0.443499],"camera":"red_spider_lily"},
+    {"at":[0.443499,0.489789],"camera":"moon_medusa"},
+    {"at":[0.489789,0.536079],"camera":"devoured_star"},
+    {"at":[0.536079,0.582029],"camera":"iris_bubble"},
+    {"at":[0.582029,0.628319],"camera":"veiltail_duel"},
+    {"at":[0.628319,0.674609],"camera":"frozen_thunder"},
+    {"at":[0.674609,0.720558],"camera":"silver_shoal"},
+    {"at":[0.720558,0.766848],"camera":"reality_glitch"},
+    {"at":[0.766848,0.812798],"camera":"singing_sand"},
+    {"at":[0.812798,0.865214],"camera":"golden_willow"},
+    {"at":[0.865214,1],"camera":"tree_with_wishes"}
+  ],
+  "postFx": [
+    {"at":[0.982301,1],"fadeBlack":1}
+  ]
+}

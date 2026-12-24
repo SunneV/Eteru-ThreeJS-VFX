@@ -2,6 +2,7 @@ import {legacyShape,toRecord} from './document/adapter.js'
 import {stateFor} from './document/state.js'
 import {applyLook} from '../engine/looks.js'
 import {createVFX,windAt} from '../engine/engine.js'
+import {effectView} from '../engine/director.js'
 import {hasBlock} from './blocks.js'
 import {instantiateBlock} from './blockInstance.js'
 
@@ -46,6 +47,12 @@ export function singleInstance(doc,opts){
   if(legacy&&opts.trackClock)cfg.holdMs=0
   const fx=createVFX(cfg)
   if(legacy)fx.update(0,windAt(cfg,0))
+  // On its own a spell lights the preview. In a scene it hands its light to
+  // the lamps of the scene.
+  const ownLight=()=>{
+    const light=opts.ownLights&&fx.group.getObjectByName(cfg.kind)?.userData.light
+    return light?[{...light,own:true,intensity:light.intensity*1.6*(cfg.lightingPower??1)}]:[]
+  }
   return {
     group:fx.group,
     get duration(){return fx.duration},
@@ -54,11 +61,12 @@ export function singleInstance(doc,opts){
     events:(doc.events??[]).map(e=>({...e})),
     anchors:{origin:[0,0,0],impact:[0,1.2,0],...(legacy?{ground:[0,0,0]}:{}),...(doc.anchors??{})},
     layers:[{as:doc.name||(legacy?'main':'effect'),kind:cfg.kind,at:[0,1],u:0,active:true,muted:false}],
-    update:legacy?(t,w=windAt(cfg,t))=>fx.update(t,w):(t,w)=>fx.update(t,w),
+    update:legacy?(t,w=windAt(cfg,t),extra)=>fx.update(t,w,undefined,extra?.beyond):(t,w,extra)=>fx.update(t,w,undefined,extra?.beyond),
+    view:(t,aspect)=>effectView(cfg,t,aspect),
     setLOD:n=>fx.setLOD(n),
     setDistance:d=>fx.setDistance(d),
     setTransform:(...a)=>fx.setTransform(...a),
-    getLights:()=>[],
+    getLights:ownLight,
     getPostFx:()=>({whiteout:0,bloomSpike:0,exposureBoost:1}),
     dispose:()=>fx.dispose()
   }

@@ -162,6 +162,32 @@ export function motionAt(s,seconds){
   }
   return {yaw,lift,aim,bank,pan,rush,zoom:zoom+cap(kick,.12),sway:cap(dx,.256),heave:cap(dy,.256),roll:cap(roll,.03),hit:cap(hit,1.32)}
 }
+// A narrow screen gets a wider lens, or a camera farther back where a kind
+// asks for it. `back` keeps the size when the lens reaches its limit.
+function fitted(s,frame,aspect){
+  const lens=frame.lens*PI/360,shape=max(.2,aspect)
+  // A rig with an authored lens fits narrow screens by backing up.
+  const fit=frame.fitAspect?max(1,frame.fitAspect/shape):1
+  // A rig in the open world keeps its place and takes a wider lens: behind it stand mountains.
+  const portrait=frame.fitAspect?1:max(1,(frame.fitLens??(s.cine?.height?1.13:1.43))/shape)
+  const vfov=min(1.08,Math.atan(Math.tan(lens)*portrait))
+  return {fit,vfov,back:max(1,Math.tan(lens)*portrait/Math.tan(vfov))}
+}
+// The view an effect has of itself, for a shot of a scene that hands over to
+// it: the same rail and the same answers to its hits, without the user's orbit.
+export function effectView(settings,t,aspect=16/9){
+  const s={...settings,viewMode:'cinema',shot:'auto'},m=motionAt(s,t),frame=frameAt(s,t,m)
+  if(!frame)return null
+  const scale=(s.size||1)*(s.scale||1),{fit,vfov,back}=fitted(s,frame,aspect)
+  const aim=new Vector3().fromArray(frame.aim),way=new Vector3().fromArray(frame.eye).sub(aim)
+  way.applyAxisAngle(new Vector3(0,1,0),m.yaw).multiplyScalar(scale*fit/m.zoom*back)
+  aim.multiplyScalar(scale)
+  aim.x+=m.pan||0
+  aim.y+=(s.height||0)+(m.aim||0)
+  way.y=max(.12-aim.y,way.y+m.lift)
+  return {eye:way.add(aim).toArray(),aim:aim.toArray(),fov:vfov*360/PI,roll:(frame.bank||m.bank||0)*180/PI,
+    kick:{x:m.sway,y:m.heave,z:m.dolly??0,pitch:m.pitch??0,yaw:0,roll:m.roll*180/PI}}
+}
 // Position and lens are restored together. Camera cuts never alter the user's
 // orbit pose, including when a capture or render callback is interrupted.
 export function createDirector(camera){
@@ -183,12 +209,7 @@ export function createDirector(camera){
         orbit.copy(base).sub(target)
         const yaw=Math.atan2(orbit.x,orbit.z)
         const delta=Math.atan2(orbit.y,Math.hypot(orbit.x,orbit.z))-pitch
-        const lens=frame.lens*PI/360
-        // A rig with an authored lens fits narrow screens by backing up.
-        const fit=frame.fitAspect?max(1,frame.fitAspect/max(.2,camera.aspect)):1
-        // A rig in the open world keeps its place and takes a wider lens: behind it stand mountains.
-        const portrait=frame.fitAspect?1:max(1,(frame.fitLens??(s.cine?.height?1.13:1.43))/max(.2,camera.aspect))
-        const vfov=min(1.08,Math.atan(Math.tan(lens)*portrait))
+        const {fit,vfov,back}=fitted(s,frame,camera.aspect)
         camera.fov=vfov*360/PI
         camera.far=max(far,scale*96)
         camera.updateProjectionMatrix()
@@ -198,7 +219,7 @@ export function createDirector(camera){
         offset.applyAxisAngle(up,yaw+m.yaw)
         right.crossVectors(offset,up).normalize()
         offset.applyAxisAngle(right,delta)
-        offset.multiplyScalar(scale*fit*base.distanceTo(target)/stand/m.zoom*max(1,Math.tan(lens)*portrait/Math.tan(vfov)))
+        offset.multiplyScalar(scale*fit*base.distanceTo(target)/stand/m.zoom*back)
       }else offset.copy(base).sub(target).applyAxisAngle(up,m.yaw).multiplyScalar(1/m.zoom)
       // Follow the rendered head in scene space. Its actual transform
       // already contains wind, seed, height, cadence and projectile speed.

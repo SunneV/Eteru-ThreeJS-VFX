@@ -73,5 +73,22 @@ export default {
   meadowAct12:'A single violet',
   meadowSummary12:'The camera draws back from Ivory. A luminous butterfly lands on the last flower.',
   archmageAct14:'The rose window falls',
-  archmageSummary14:'The blast breaks the rose window. The last column falls, and two mages stand in the moonlight.'
+  archmageSummary14:'The blast breaks the rose window. The last column falls, and two mages stand in the moonlight.',
+  christmasName:'Christmas Eve',
+  christmasStage:'Snowy Highlands at Night',
+  christmasSubtitle:'A tree, a star and ten gifts',
+  christmasDescription:'A tree grows out of the snow, a great star opens at its top, and ten gifts burst open to the music. A living wonder comes out of each.',
+  themeChristmas:'Christmas',
+  themeWinterNight:'Winter night',
+  themeLivingWonders:'Living wonders',
+  christmasAct1:'A spark in the snow',
+  christmasSummary1:'Fire writes the greeting once. Then a spark sinks into the snow, and a tree grows out of it.',
+  christmasAct2:'Glass and lamps',
+  christmasSummary2:'Ornaments run down the boughs, gifts land under them, and light climbs the garland.',
+  christmasAct3:'The great star',
+  christmasSummary3:'The star opens at the top of the tree. Its fire writes Merry Christmas.',
+  christmasAct4:'Ten gifts',
+  christmasSummary4:'Gift after gift bursts open on the beat, and a living wonder grows out of the light.',
+  christmasAct5:'Merry Christmas',
+  christmasSummary5:'The star opens once more, and the wishes burn over the snow.'
 }

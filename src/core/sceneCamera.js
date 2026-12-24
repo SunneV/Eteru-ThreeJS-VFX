@@ -17,7 +17,7 @@ function easeOf(name,u){
   return x*x*x*(x*(x*6-15)+10)
 }
 
-export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
+export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
   const {impacts=[]}=schedule,placeOf=hitPlace(schedule,resolveAnchorPoint)
   function resolveShotAim(targetSpec,tQ,smoothWindow,aimOffset){
     let res
@@ -54,11 +54,14 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
     return offsetVec.slice()
   }
 
-  function evalShotPose(shot,p,tSample){
+  function evalShotPose(shot,p,tSample,aspect){
     const u=clamp((p-shot.at[0])/Math.max(1e-5,shot.at[1]-shot.at[0]),0,1)
     const e=easeOf(shot.ease||'smoother',u)
+    // The actor itself takes this shot.
+    const own=shot.camera&&viewOf?.(shot.camera,tSample,aspect)
+    if(own)return {...own,u,e}
     const smoothWin=shot.aimSmooth??0
-    const aimA=resolveShotAim(shot.aim,tSample,smoothWin,shot.aimOffset)
+    const aimA=resolveShotAim(shot.aim??[0,1.4,0],tSample,smoothWin,shot.aimOffset)
     const aim=shot.aimTo?vecLerp(aimA,resolveShotAim(shot.aimTo,tSample,smoothWin,shot.aimOffset),e):aimA
     let eye
     if(shot.path?.length>=2){
@@ -82,7 +85,7 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
     }else if(shot.dolly){
       eye=[shot.eye[0]+shot.dolly[0]*e,shot.eye[1]+shot.dolly[1]*e,shot.eye[2]+shot.dolly[2]*e]
     }else{
-      eye=shot.eye.slice()
+      eye=(shot.eye??[0,2,9]).slice()
     }
     const baseFov=shot.fov??38
     const fov=shot.fovTo!=null?baseFov+(shot.fovTo-baseFov)*e:baseFov
@@ -91,7 +94,7 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
     return {eye,aim,fov,roll,u,e}
   }
 
-  return function getCamera(tDisplay){
+  return function getCamera(tDisplay,aspect){
     if(!schedule.shots.length)return null
     const p=clamp(tDisplay/Math.max(1e-5,schedule.duration),0,1)
     let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]&&p<=s.at[1])
@@ -99,9 +102,9 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
     if(shotIdx<0)shotIdx=Math.max(0,schedule.shots.findLastIndex(s=>p>s.at[1]))
     const shot=schedule.shots[shotIdx]
     const prevShot=shotIdx>0?schedule.shots[shotIdx-1]:null
-    let pose=evalShotPose(shot,p,tDisplay)
+    let pose=evalShotPose(shot,p,tDisplay,aspect)
     if(shot.blendIn>0&&pose.u<shot.blendIn&&prevShot){
-      const prevEnd=evalShotPose(prevShot,prevShot.at[1],prevShot.at[1]*schedule.duration)
+      const prevEnd=evalShotPose(prevShot,prevShot.at[1],prevShot.at[1]*schedule.duration,aspect)
       const b=easeOf('smoother',pose.u/shot.blendIn)
       pose={
         ...pose,
@@ -129,7 +132,7 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint){
     }
     const view={eye,aim:pose.aim,fov:pose.fov,roll,shot}
     // The path of a shot stays smooth, a hit shakes the lens on top of it.
-    const kick=impacts.length?cameraKick(impacts,tDisplay,view,placeOf):null
+    const kick=impacts.length?cameraKick(impacts,tDisplay,view,placeOf):pose.kick
     return kick?{...view,kick}:view
   }
 }

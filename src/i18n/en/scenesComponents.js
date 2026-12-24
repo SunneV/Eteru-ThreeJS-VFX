@@ -98,5 +98,20 @@ export default {
   duskLeapWake:'Dusk Leap Wake',
   ivoryLeapWake:'Ivory Leap Wake',
   mirrorReturn:'Mirror Return',
-  valleyNova:'Valley Nova'
+  valleyNova:'Valley Nova',
+  christmasTree:'Christmas Tree',
+  treeLeftOfGifts:'Tree Left Of Gifts',
+  treeRightOfGifts:'Tree Right Of Gifts',
+  treeBehindWillow:'Tree Behind Willow',
+  treeWithWishes:'Tree With Wishes',
+  devouredStar:'Devoured Star',
+  veiltailDuel:'Veiltail Duel',
+  redSpiderLily:'Red Spider Lily',
+  frozenThunder:'Frozen Thunder',
+  moonMedusa:'Moon Medusa',
+  goldenWillow:'Golden Willow',
+  singingSand:'Singing Sand',
+  silverShoal:'Silver Shoal',
+  irisBubble:'Iris Bubble',
+  realityGlitch:'Reality Glitch'
 }

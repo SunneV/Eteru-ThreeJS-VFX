@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Une seule violette",
   meadowSummary12:"La caméra s’éloigne d’Ivoire. Un papillon lumineux se pose sur la dernière fleur.",
   archmageAct14:"La chute de la rosace",
-  archmageSummary14:"L’explosion brise la rosace. La dernière colonne tombe et deux mages se tiennent au clair de lune."
+  archmageSummary14:"L’explosion brise la rosace. La dernière colonne tombe et deux mages se tiennent au clair de lune.",
+  christmasName:"La veille de Noël",
+  christmasStage:"Hautes terres enneigées, la nuit",
+  christmasSubtitle:"Un sapin, une étoile et dix cadeaux",
+  christmasDescription:"Un sapin pousse dans la neige, une grande étoile s’ouvre à sa cime et dix cadeaux s’ouvrent au rythme de la musique. Une merveille vivante sort de chacun.",
+  themeChristmas:"Noël",
+  themeWinterNight:"Nuit d’hiver",
+  themeLivingWonders:"Merveilles vivantes",
+  christmasAct1:"Une étincelle dans la neige",
+  christmasSummary1:"Le feu écrit un instant les vœux. Puis une étincelle s’enfonce dans la neige et un sapin en sort.",
+  christmasAct2:"Boules et lumières",
+  christmasSummary2:"Les boules descendent le long des branches, les cadeaux se posent dessous et la lumière grimpe sur la guirlande.",
+  christmasAct3:"La grande étoile",
+  christmasSummary3:"L’étoile s’ouvre à la cime du sapin. Son feu écrit Merry Christmas.",
+  christmasAct4:"Dix cadeaux",
+  christmasSummary4:"Les cadeaux s’ouvrent l’un après l’autre en rythme, et une merveille vivante naît de la lumière.",
+  christmasAct5:"Joyeux Noël",
+  christmasSummary5:"L’étoile s’ouvre encore une fois et les vœux brûlent au-dessus de la neige."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Sillage du bond du Crépuscule",
   ivoryLeapWake:"Sillage du bond d’Ivoire",
   mirrorReturn:"Retour du miroir",
-  valleyNova:"Nova de la vallée"
+  valleyNova:"Nova de la vallée",
+  christmasTree:"Sapin de Noël",
+  treeLeftOfGifts:"Sapin à gauche des cadeaux",
+  treeRightOfGifts:"Sapin à droite des cadeaux",
+  treeBehindWillow:"Sapin derrière le saule doré",
+  treeWithWishes:"Sapin aux vœux",
+  devouredStar:"Étoile dévorée",
+  veiltailDuel:"Duel de voiles de Chine",
+  redSpiderLily:"Lys araignée rouge",
+  frozenThunder:"Tonnerre gelé",
+  moonMedusa:"Méduse lunaire",
+  goldenWillow:"Saule doré",
+  singingSand:"Sable chantant",
+  silverShoal:"Banc d’argent",
+  irisBubble:"Bulle irisée",
+  realityGlitch:"Bug de la réalité"
 }

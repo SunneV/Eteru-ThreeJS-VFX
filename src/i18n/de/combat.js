@@ -645,7 +645,24 @@ export const scenesCatalog={
   meadowAct12:"Ein einsames Veilchen",
   meadowSummary12:"Die Kamera zieht sich von Elfenbein zurück. Ein leuchtender Schmetterling landet auf der letzten Blume.",
   archmageAct14:"Das Rosettenfenster fällt",
-  archmageSummary14:"Die Explosion zerbricht das Rosettenfenster. Die letzte Säule fällt, und zwei Magierinnen stehen im Mondlicht."
+  archmageSummary14:"Die Explosion zerbricht das Rosettenfenster. Die letzte Säule fällt, und zwei Magierinnen stehen im Mondlicht.",
+  christmasName:"Heiligabend",
+  christmasStage:"Verschneites Hochland bei Nacht",
+  christmasSubtitle:"Ein Baum, ein Stern und zehn Geschenke",
+  christmasDescription:"Aus dem Schnee wächst ein Baum, an seiner Spitze öffnet sich ein großer Stern, und zehn Geschenke springen im Takt der Musik auf. Aus jedem kommt ein lebendes Wunder.",
+  themeChristmas:"Weihnachten",
+  themeWinterNight:"Winternacht",
+  themeLivingWonders:"Lebende Wunder",
+  christmasAct1:"Ein Funke im Schnee",
+  christmasSummary1:"Feuer schreibt kurz den Gruß. Dann sinkt ein Funke in den Schnee, und ein Baum wächst daraus.",
+  christmasAct2:"Kugeln und Lichter",
+  christmasSummary2:"Schmuck läuft die Zweige hinab, darunter landen Geschenke, und Licht klettert die Girlande hinauf.",
+  christmasAct3:"Der große Stern",
+  christmasSummary3:"An der Spitze des Baums öffnet sich der Stern. Sein Feuer schreibt Merry Christmas.",
+  christmasAct4:"Zehn Geschenke",
+  christmasSummary4:"Geschenk um Geschenk springt im Takt auf, und aus dem Licht wächst ein lebendes Wunder.",
+  christmasAct5:"Frohe Weihnachten",
+  christmasSummary5:"Der Stern öffnet sich noch einmal, und die Wünsche brennen über dem Schnee."
 }
 
 export const scenesComponents={
@@ -748,5 +765,20 @@ export const scenesComponents={
   duskLeapWake:"Dämmerungs-Sprungspur",
   ivoryLeapWake:"Elfenbein-Sprungspur",
   mirrorReturn:"Rückwurf des Spiegels",
-  valleyNova:"Nova im Tal"
+  valleyNova:"Nova im Tal",
+  christmasTree:"Weihnachtsbaum",
+  treeLeftOfGifts:"Baum links der Geschenke",
+  treeRightOfGifts:"Baum rechts der Geschenke",
+  treeBehindWillow:"Baum hinter der Goldweide",
+  treeWithWishes:"Baum mit den Wünschen",
+  devouredStar:"Verschlungener Stern",
+  veiltailDuel:"Duell der Schleierschwänze",
+  redSpiderLily:"Rote Spinnenlilie",
+  frozenThunder:"Gefrorener Donner",
+  moonMedusa:"Mondqualle",
+  goldenWillow:"Goldweide",
+  singingSand:"Singender Sand",
+  silverShoal:"Silberschwarm",
+  irisBubble:"Schillernde Blase",
+  realityGlitch:"Riss in der Wirklichkeit"
 }

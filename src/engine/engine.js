@@ -112,7 +112,7 @@ function createEmitter(config){
     tempo=rate
   }
   setTransform(config.scale,config.height,config.rate)
-  function update(seconds,wind=windAt(config,seconds),timing=config){
+  function update(seconds,wind=windAt(config,seconds),timing=config,beyond=0){
     const elapsed=Math.max(0,seconds*config.energy*tempo)
     const raw=repeat?elapsed%cycle:Math.min(cycle,elapsed)
     group.visible=repeat||elapsed<cycle
@@ -125,6 +125,8 @@ function createEmitter(config){
     power.value=config.loop?1:T.MathUtils.smoothstep(moment,0,.038)*(1-T.MathUtils.smoothstep(moment,.78,1))
     // Before and after its own take the original waits, only the accent plays.
     if(accents.length)for(const node of nodes)node.visible=config.loop||moment>=0&&moment<1
+    // While a scene holds the story of an effect, its wind and lamps run on.
+    for(const tick of ticks)tick.beyond?.(beyond)
     for(let i=0;i<ticks.length;i++)ticks[i](accents.length?Math.min(config.loop?own:first,Math.max(0,own)):t,wx,wz)
     for(let i=0;i<accents.length;i++)accents[i](t,wx,wz)
   }
@@ -174,10 +176,10 @@ export function createVFX(config){
     }
     level=n
   }
-  function update(s,w,clock=config){
+  function update(s,w,clock=config,beyond=0){
     if(disposed)return
     seconds=sourceSeconds(config,s,rate);wind=w;timing=clock
-    active.update(seconds,w,timing)
+    active.update(seconds,w,timing,beyond)
   }
   function setTransform(nextScale,nextHeight,nextRate,nextGirth=girth,nextStretch=stretch){
     if(disposed)return

@@ -173,6 +173,39 @@ export const MEADOW_AQUEDUCT_CHAPTERS=Object.freeze([
   })
 ])
 
+export const CHRISTMAS_EVE_CHAPTERS=Object.freeze([
+  Object.freeze({
+    id:'ce-act-1',act:'Act I',title:'A spark in the snow',
+    timeRange:[0,5],
+    summary:'Fire writes the greeting once. Then a spark sinks into the snow, and a tree grows out of it.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ce-act-2',act:'Act II',title:'Glass and lamps',
+    timeRange:[5,13],
+    summary:'Ornaments run down the boughs, gifts land under them, and light climbs the garland.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ce-act-3',act:'Act III',title:'The great star',
+    timeRange:[13,18.3],
+    summary:'The star opens at the top of the tree. Its fire writes Merry Christmas.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ce-act-4',act:'Act IV',title:'Ten gifts',
+    timeRange:[18.3,42.37],
+    summary:'Gift after gift bursts open on the beat, and a living wonder grows out of the light.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ce-act-5',act:'Act V',title:'Merry Christmas',
+    timeRange:[42.37,48.97],
+    summary:'The star opens once more, and the wishes burn over the snow.',
+    blocks:[]
+  })
+])
+
 export const SCENES=Object.freeze([
   Object.freeze({
     id:'archmage-gothic-duel',
@@ -225,6 +258,28 @@ export const SCENES=Object.freeze([
     flagshipPacks:Object.freeze([]),
     tags:Object.freeze(['62s','cel-dummy','staff','ricochet','anime-duel','meadow','aqueduct','cloud-parting','butterfly','ambush']),
     chapters:MEADOW_AQUEDUCT_CHAPTERS
+  }),
+  Object.freeze({
+    id:'christmas-eve',
+    ref:'scene:christmas-eve',
+    file:'scenes/christmas-eve.scene.json',
+    name:'Christmas Eve',
+    subtitle:'A tree, a star and ten gifts',
+    themes:Object.freeze(['Christmas','Winter night','Living wonders']),
+    description:'A tree grows out of the snow, a great star opens at its top, and ten gifts burst open to the music. A living wonder comes out of each.',
+    category:'Spell Showcases',
+    categoryKey:'spell-showcases',
+    scale:'epic',
+    stage:'Snowy Highlands at Night',
+    duration:48.9667,
+    shotCount:12,
+    actorCount:15,
+    addedAt:'2026-12-24',
+    palette:['#d0521a','#ffb03e','#fff2cf'],
+    actors:Object.freeze([]),
+    flagshipPacks:Object.freeze(['wonders']),
+    tags:Object.freeze(['49s','christmas','tree','star','gifts','snow','music','living-wonders']),
+    chapters:CHRISTMAS_EVE_CHAPTERS
   })
 ])
 
