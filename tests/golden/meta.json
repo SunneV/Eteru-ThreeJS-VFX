@@ -23,8 +23,8 @@
   "quantization": "float32 rounded to 20 mantissa bits, |x| < 2^-30 is 0, one NaN code",
   "hash": "sha1 of the entry stream, first 48 bits in base64url",
   "source": {
-    "commit": "6670a85",
+    "commit": "222bade",
     "dirtySrc": false
   },
-  "presets": 4983
+  "presets": 5016
 }
