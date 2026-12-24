@@ -73,20 +73,20 @@ vec4 paint(Hit h){
   // Its own element and the heart are mirrored in the gold. In the great
   // breath the heart is the only light that is left.
   float lamp1=max(0.,dot(n,heart1));
-  col+=hue[k]*flash*nigh*(.55+.8*max(0.,dot(n,-out1)))+hue[k]*seen*.16*max(0.,.4+dot(n,-out1));
+  col+=hue[k]*flash*nigh*(.30+.5*max(0.,dot(n,-out1)))+hue[k]*seen*.16*max(0.,.4+dot(n,-out1));
   if(s<0.)col+=warm1*(core.y*(.16+.10*mood.z)*(1.-.75*stir.w)+mood.y*.35)*lamp1*scratch;
   float inlaid=clamp((x-4.)/w+.5,0.,1.)*clamp((5.-x)/w+.5,0.,1.);
   if(inlaid>0.){
     // The floor of the channel: dark enamel with signs that glow.
     float y=f.x+.035,deep1=clamp(at,0.,1.);
-    vec3 floor1=(vec3(.050,.012,.085)*(.5+.6*scratch)+tint*.05)*(.12+.95*day);
+    vec3 floor1=(vec3(.020,.014,.012)*(.5+.6*scratch)+tint*.02)*(.12+.95*day);
     if(slim<.5){
       float cell=turned*60.,id=floor(cell);
       vec2 q=vec2((fract(cell)-.5)*${2*Math.PI*RIM/60},y)/.110;
       bool gem=mod(id+.5,5.)>4.||mod(id+.5,5.)<1.;
       float d=gem||abs(q.x)>.80?9.:glyph(q*vec2(1.12,1.),id+pattern),wave=.55+.45*sin(turned*37.7-t*2.2*turn+3.*lattice(vec3(id,floor(t*.8),1.)));
       float sign1=hair(d,.075,px/.11),halo=exp(-max(0.,d)*5.5);
-      floor1+=tint*(sign1*(.55+.75*wave)+halo*(.05+.14*wave))*(.30+.70*day)+hot[k]*(flash*nigh*(sign1*1.5+halo*.35)+rung*(sign1*1.3+halo*.3));
+      floor1+=tint*(sign1*(.34+.38*wave)+halo*(.02+.05*wave))*(.30+.70*day)+hot[k]*(flash*nigh*(sign1*1.5+halo*.35)+rung*(sign1*1.3+halo*.3));
     }else{
       float minute=turned*60.,which=floor(minute+.5),e=(minute-which)*${2*Math.PI*MINUTES/60},five=step(mod(which+.5,5.),1.);
       float d=mix(max(abs(e)-.011,abs(y)-.075),abs(e)*1.3+abs(y)*.72-.066,five),mark1=smoothstep(.006,-.004,d),run=exp(-pow((mod(minute-12.*t*turn+30.,60.)-30.)*.28,2.));

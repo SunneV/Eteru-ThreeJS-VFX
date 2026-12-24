@@ -99,7 +99,7 @@ export default {
   themeFireworks:'Fireworks',
   themeSixteenLanguages:'Sixteen languages',
   newYearAct1:'Twelve ticks',
-  newYearSummary1:'A clock of light counts the last seconds. Every tick calls another element into the glass.',
+  newYearSummary1:'A clock of light counts the last seconds. Every tick sends golden sparks into the glass.',
   newYearAct2:'The breath',
   newYearSummary2:'The hands meet and everything falls silent. Then the glass cracks.',
   newYearAct3:'Greetings to the world',

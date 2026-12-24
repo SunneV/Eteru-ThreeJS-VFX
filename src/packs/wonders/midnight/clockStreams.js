@@ -33,8 +33,9 @@ vec3 surface(vec2 u){
   if(seat.w>.5){
     if(since>.75)return vec3(0.,-9.,0.);
     vec3 c=hung(streamAt(k,.02)+vec3(0.,0.,.12)),toEye=normalize(eyePoint()-c),right=normalize(cross(vec3(0.,1.,0.),toEye)+1e-5),up=cross(toEye,right);
-    // Every tick bursts a little wider than the one before.
-    vec2 f=(u-.5)*2.*(1.22+.045*k)*manner[i].y;
+    // Every tick bursts a little wider than the one before, but none covers
+    // the hours beside it.
+    vec2 f=(u-.5)*2.*(.72+.02*k)*manner[i].y;
     return c+toEye*.3+right*f.x+up*f.y;
   }
   float head=headOf(k),tail=tailOf(k);
@@ -61,7 +62,7 @@ vec4 burst(vec2 p,int i,float s,float id){
   else if(kind<3.5){float g=lattice(vec3(p*26./(.35+open1),id)),n=lattice(vec3(d*6.,id));l=smoothstep(.62,.85,g+.12*n)*smoothstep(open1*(.55+.5*n),open1*.2,r)*1.7;}
   else{float c=abs(cos(a*3.+id)),fine=abs(cos(a*6.+id*3.));l=smoothstep(open1*(.35+.60*pow(c,14.)),0.,r)*(pow(c,46.)*1.3+.6*pow(fine,90.)+.10)+exp(-abs(r-open1*.6)*30.)*.35;}
   l=l*out1*.85+exp(-r*r*40.)*1.3*exp(-7.*s)+exp(-r*5.)*.22*out1;
-  return vec4(mix(hue[i],hot[i],smoothstep(.6,1.6,l))*(1.+.35*l),min(1.,l)*smoothstep(1.,.72,r)*smoothstep(0.,.02,s));
+  return vec4(mix(hue[i],hot[i],smoothstep(.6,1.6,l))*(1.+.35*l),.62*min(1.,l)*smoothstep(1.,.72,r)*smoothstep(0.,.02,s));
 }
 vec4 paint(Hit h){
   float k=h.seat.x,since=sinceTick(k),t=stir.z,id=h.trait.x*30.+k*7.;
@@ -100,12 +101,12 @@ vec4 paint(Hit h){
   }
   // The front of a new stream burns, then the light calms down.
   float front=exp(-(1.-h.uv.y)*9.)*(1.-smoothstep(.45,.75,since))+exp(-h.uv.y*7.)*mood.z*1.2;
-  float light=(l*(.20+.08*exp(-.5*since)+.66*new1)+front*(1.-edge)*(1.-edge)*.5)*smoothstep(0.,.03,h.uv.y)*smoothstep(1.,.95,h.uv.y)*smoothstep(0.,.05,since);
+  float light=.62*(l*(.10+.08*exp(-.5*since)+.62*new1)+front*(1.-edge)*(1.-edge)*.5)*smoothstep(0.,.03,h.uv.y)*smoothstep(1.,.95,h.uv.y)*smoothstep(0.,.05,since);
   // Before the bright heart they thin out, so that it keeps its shape, and
   // where the eye looks through them at a hand they give way to it.
   vec3 q=(h.pos-vec3(0.,HIGH,0.)-shift)*stand/size,to=h.view*stand;
   float by=toHands(q.xy-to.xy*(q.z-.17)/max(.3,to.z));
-  light*=mix(1.,.45,smoothstep(.72,1.,v))*mix(.22,1.,smoothstep(.05,.26,by))*max(stir.x,.75*smoothstep(0.,.3,mood.z));
+  light*=mix(1.,.45,smoothstep(.72,1.,v))*mix(.06,1.,smoothstep(.05,.30,by))*max(stir.x,.75*smoothstep(0.,.3,mood.z));
   vec3 col=mix(hue[i],hot[i],clamp(core1*core1*.6+front*.5,0.,1.))*(.95+.5*core1+.6*front);
   return vec4(col*force,min(1.,light));
 }
@@ -119,10 +120,11 @@ const orb=works+ways+opened+gl`
 vec3 surface(vec2 u){
   float s=now()-BLOW;
   if(core.y<=0.||s>1.1)return vec3(0.,-9.,0.);
+  // It lies on the dial, under the hands. The flash looks at the eye.
+  if(s<0.)return hung(HEART+vec3((u-.5)*2.*core.x*4.2,0.));
   vec3 c=hung(HEART),toEye=normalize(eyePoint()-c),right=normalize(cross(vec3(0.,1.,0.),toEye)+1e-5),up=cross(toEye,right);
-  float far=s<0.?core.x*4.2:wideAt(s);
-  vec2 f=(u-.5)*2.*far*size;
-  return c+toEye*(s<0.?core.x*.8:1.2)+right*f.x+up*f.y;
+  vec2 f=(u-.5)*2.*wideAt(s)*size;
+  return c+toEye*1.2+right*f.x+up*f.y;
 }
 `
 const sun=works+opened+gl`

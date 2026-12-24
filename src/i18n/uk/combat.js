@@ -681,7 +681,7 @@ export const scenesCatalog={
   themeFireworks:"Феєрверки",
   themeSixteenLanguages:"Шістнадцять мов",
   newYearAct1:"Дванадцять ударів",
-  newYearSummary1:"Годинник зі світла відлічує останні секунди. Кожен удар кличе до скла нову стихію.",
+  newYearSummary1:"Годинник зі світла відлічує останні секунди. Кожен удар посилає в скло золоті іскри.",
   newYearAct2:"Подих",
   newYearSummary2:"Стрілки сходяться, і все стихає. Потім скло тріскає.",
   newYearAct3:"Вітання світові",

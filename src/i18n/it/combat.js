@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Fuochi d’artificio",
   themeSixteenLanguages:"Sedici lingue",
   newYearAct1:"Dodici rintocchi",
-  newYearSummary1:"Un orologio di luce conta gli ultimi secondi. Ogni rintocco chiama un altro elemento nel vetro.",
+  newYearSummary1:"Un orologio di luce conta gli ultimi secondi. Ogni rintocco manda scintille d’oro nel vetro.",
   newYearAct2:"Il respiro",
   newYearSummary2:"Le lancette si incontrano e tutto tace. Poi il vetro si incrina.",
   newYearAct3:"Auguri al mondo",

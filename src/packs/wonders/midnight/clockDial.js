@@ -66,52 +66,53 @@ vec4 paint(Hit h){
   vec3 mine=mix(hue[int(id*11.99)],warm1,.22),heart1=hung(vec3(0.,0.,.5))-h.pos;
   float near=length(heart1);heart1/=max(near,1e-3);
   if(wall>.5){
-    // The cut of the glass: green in the depth, with the fire of the blow in it.
+    // The cut of the glass: amber in the depth, with the fire of the blow in it.
     // The large piece passes close to the eye, so its cut stays deep and dark.
     float lit=(.35+.65*abs(dot(n,heart1)))*(vHome.z>1.?.42:1.);
-    return vec4((mix(vec3(.04,.13,.42),mine*1.5,s>0.?.85*exp(-1.3*s)+.12:.0)*(.30+.7*fresnel(n,h.view,2.)+.5*lattice(h.rest*24.))*lit+mine*2.2*(1.-leftOf(vHome)))*force,1.);
+    return vec4((mix(vec3(.16,.11,.07),mine*1.5,s>0.?.85*exp(-1.3*s)+.12:.0)*(.30+.7*fresnel(n,h.view,2.)+.5*lattice(h.rest*24.))*lit+mine*2.2*(1.-leftOf(vHome)))*force,1.);
   }
   float mist=strata(vec3(deep1*.95+vec2(t*.03,0.),pattern));
-  vec3 col=mix(vec3(.006,.012,.050),vec3(.040,.016,.120),smoothstep(.40,.66,mist))+vec3(.010,.045,.150)*smoothstep(.45,.78,mist)*(1.2-.35*r);
+  // A calm face, almost black: the numerals and the hands have it for themselves.
+  vec3 col=mix(vec3(.005,.007,.013),vec3(.013,.015,.026),smoothstep(.35,.75,mist));
   col*=1.25-.38*r;
   if(h.rest.z>0.){
-    col+=heavens(deep1,px)*(1.-.5*asleep);
+    col+=heavens(deep1,px)*.30*(1.-.5*asleep);
     float train=wheelAt(mid1,0,px)+wheelAt(mid1,1,px)+wheelAt(mid1,2,px),step1=exp(-6.*beat.y);
     // Where the numerals stand the wheels step back. They are copper, only
     // the hands are pure gold.
-    col+=mix(body,deep,.10)*train*(.21+.42*step1)*lamp1*mix(1.,.28,smoothstep(1.52,1.72,length(mid1)));
+    col+=mix(body,deep,.10)*train*(.13+.24*step1)*lamp1*mix(1.,.20,smoothstep(1.52,1.72,length(mid1)));
   }
   // Engine turning round the middle and hairline circles: the work of a
   // watchmaker.
   float a=turned*6.2831853,petal=r+.050*cos(a*12.),guilloche=hair((fract(petal*15.)-.5)/15.,.0025,px)*smoothstep(1.30,1.22,r)*smoothstep(.36,.5,r);
   float lines=hair(r-2.33,.007,px)+.8*hair(r-1.60,.007,px)+.6*hair(r-1.56,.003,px)+.8*hair(r-1.28,.005,px),dash=hair((fract(turned*60.+.5)-.5)*r*.10472,.006,px)*step(2.33,r)+hair((fract(turned*12.+.5)-.5)*r*.5236,.010,px)*step(1.28,r)*step(r,1.56);
-  col+=body*(.10*guilloche+.40*lines+.45*dash)*lamp1;
-  // Numerals: gold inlaid in the glass. The light of its element fills one
-  // when its tick has fallen. In the great breath only the twelve stays lit.
+  col+=body*(.05*guilloche+.42*lines+.62*dash)*lamp1;
+  // Numerals: large and of pale gold, to be read at once. One shines up when
+  // its tick has fallen. In the great breath only the twelve stays lit.
   float hours=turned*12.,nigh=floor(hours+.5),off=(hours-nigh)*.5235988;
   int k=int(mod(nigh+11.,12.)+.5);
   vec2 q=vec2(sin(off),cos(off))*r-vec2(0.,1.95);
   float noon=k==11?1.:0.,since=sinceTick(float(k)),lit=smoothstep(0.,.06,since),flash=exp(-3.2*max(0.,since))*lit;
   float seen=lit*(1.-mix(.86,.10,noon)*asleep)*(.75+.25*sin(t*2.+float(k)*1.7))*(s>0.?1.:.35+.65*min(1.,stir.x+rung+mood.z));
-  col+=hue[k]*exp(-4.2*length(q*vec2(1.,1.15)))*(.13*seen+.8*flash+.75*rung);
-  if(abs(q.y)<.34){
-    float d=numeralAt(q,k),soft=px*.8,in1=smoothstep(soft,-soft,d);
+  col+=hue[k]*exp(-4.6*length(q*vec2(1.,1.15)))*(.05*seen+.42*flash+.45*rung);
+  if(abs(q.y)<.38){
+    float d=numeralAt(q/1.16,k)*1.16,soft=px*.8,in1=smoothstep(soft,-soft,d);
     vec2 g=vec2(dFdx(d),dFdy(d));
     float bevel=smoothstep(-.022,-.004,d),face=dot(g/max(length(g),1e-5),vec2(-.6,.8))*bevel;
-    vec3 inlay=mix(body*.92,glow,.16)*(.50+.50*face+.10*bevel)*(.45+.55*max(lamp1,noon*asleep));
-    inlay=mix(inlay,mix(hue[k],hot[k],.12+.30*(1.-bevel)+.35*flash)*(.95+.30*(1.-bevel)),seen*.9)+hot[k]*(1.3*flash+1.5*rung);
+    vec3 inlay=mix(body,glow,.50)*(.86+.22*face)*(.40+.60*max(lamp1,noon*asleep));
+    inlay=mix(inlay,mix(hue[k],hot[k],.12+.30*(1.-bevel)+.35*flash)*(.95+.30*(1.-bevel)),seen*.45)+hot[k]*(.12*seen+.85*flash+.7*rung);
     if(s>0.)inlay+=mix(hue[k],hot[k],.4)*1.1*exp(-1.1*s);
-    col=mix(col,inlay,in1)+mix(body*.05,hue[k]*.55,seen)*exp(-max(0.,d)*30.)*(1.-in1)*(.45+.55*seen+2.*flash+2.2*rung);
+    col=mix(col,inlay,in1)+mix(body*.05,hue[k]*.30,seen)*exp(-max(0.,d)*34.)*(1.-in1)*(.45+.55*seen+1.4*flash+1.2*rung);
   }
   // The heart shines on its glass, and the bell runs over it.
   vec3 fed=mix(warm1,hot[int(clamp(beat.x,0.,11.))],.35);
-  if(s<0.)col+=fed*core.y*(.20*exp(-3.2*max(0.,r-core.x))+.30*exp(-7.*beat.y)*exp(-1.5*r));
+  if(s<0.)col+=fed*core.y*(.13*exp(-4.4*max(0.,r-core.x))+.12*exp(-7.*beat.y)*exp(-1.8*r));
   if(rung>0.)col+=mix(body,glow,.25)*(.9*exp(-abs(r-bellAt())*5.)+.20*exp(-1.4*max(0.,bellAt()-r)))*rung;
-  col+=shine*(.045+.45*fresnel(n,h.view,4.))+vec3(.55,.65,1.)*.05*smoothstep(.02,.0,abs(fract(dot(p,vec2(.42,.31))+slip.x*.35+.2)-.5)-.09)*smoothstep(2.4,1.2,r);
+  col+=shine*(.045+.45*fresnel(n,h.view,4.))+vec3(.80,.80,.86)*.03*smoothstep(.02,.0,abs(fract(dot(p,vec2(.42,.31))+slip.x*.35+.2)-.5)-.09)*smoothstep(2.4,1.2,r);
   if(s<0.){
     // The hands stand before the glass and throw a soft shadow on it.
     float drawn=smoothstep(.7,1.1,t),by=toHands(p-vec2(.05,-.07)+slip*.12);
-    col*=1.-.72*drawn*smoothstep(.30,.03,by);
+    col*=1.-.80*drawn*smoothstep(.30,.03,by);
     if(t>12.1)col=cracked(col,p,r,px,asleep);
     col+=warm1*1.3*exp(-13.*born);
   }else{

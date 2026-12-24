@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Feux d’artifice",
   themeSixteenLanguages:"Seize langues",
   newYearAct1:"Douze secondes",
-  newYearSummary1:"Une horloge de lumière compte les dernières secondes. Chaque battement appelle un nouvel élément dans le verre.",
+  newYearSummary1:"Une horloge de lumière compte les dernières secondes. Chaque battement envoie des étincelles d’or dans le verre.",
   newYearAct2:"Le souffle",
   newYearSummary2:"Les aiguilles se rejoignent et tout se tait. Puis le verre se fissure.",
   newYearAct3:"Vœux au monde entier",

@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"花火",
   themeSixteenLanguages:"十六の言語",
   newYearAct1:"十二の刻",
-  newYearSummary1:"光の時計が最後の数秒を刻みます。ひと刻みごとに新しい属性がガラスの中に現れます。",
+  newYearSummary1:"光の時計が最後の数秒を刻みます。ひと刻みごとに金の火花がガラスの中へ流れ込みます。",
   newYearAct2:"ひと息",
   newYearSummary2:"針が重なり、すべてが静まります。そしてガラスにひびが入ります。",
   newYearAct3:"世界への挨拶",

@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"烟花",
   themeSixteenLanguages:"十六种语言",
   newYearAct1:"十二次滴答",
-  newYearSummary1:"光之钟数着最后几秒。每一次滴答都把一种新的元素召入表盘。",
+  newYearSummary1:"光之钟数着最后几秒。每一次滴答都把金色火花送入表盘。",
   newYearAct2:"屏息",
   newYearSummary2:"指针重合，一切安静下来。随后玻璃出现裂纹。",
   newYearAct3:"写给世界的祝福",

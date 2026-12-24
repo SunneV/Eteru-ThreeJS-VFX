@@ -14,14 +14,16 @@ export const DRAW=[.05,.68]
 // more of it, and the first time right across the dial.
 export const BURSTS=[12.2,12.74,13.12,13.42,13.62]
 
-// Twelve elements: colour, hot core, what its matter is like (0 tongues, 1
-// forks, 2 silk, 3 grains, 4 crystals), girth, how torn, how fast.
+// Twelve kinds of golden light: colour, hot core, what its matter is like (0
+// tongues, 1 forks, 2 silk, 3 grains, 4 crystals), girth, how torn, how fast.
+// All of them are one quiet gold from copper to champagne, so that nothing on
+// the dial is louder than its numerals and its hands.
 const matter=[
-  ['#ff4d0c','#ffd782',0,1.25,1,1.5],['#46bcff','#e6fbff',4,.95,.2,.7],['#a58bff','#f4efff',1,1.1,.5,2.4],['#0a86ff','#a5f2ff',2,1.15,.15,1],
-  ['#2fe03c','#e2ff9a',2,.8,.35,.6],['#ffa61f','#fff0bd',3,1.2,.8,1.2],['#7413f2','#ff8bff',0,1.35,.8,.7],['#ffe07a','#fffdf0',3,.9,.1,.9],
-  ['#ff0f2a','#ff9a7a',2,1,.3,.8],['#4fefc4','#f0fffa',2,1.3,.75,1.9],['#2447ff','#c6dcff',3,1,.3,1],['#ff3f97','#ffe0ee',0,1,.35,.6]]
+  ['#c9782c','#ffe0ac',0,1.25,1,1.5],['#e6bd74','#fff6e2',4,.95,.2,.7],['#dcae62','#fff3dc',1,1.1,.5,2.4],['#cf9440','#ffeac4',2,1.15,.15,1],
+  ['#dba650','#fff0d0',2,.8,.35,.6],['#d28e36','#ffe8bc',3,1.2,.8,1.2],['#c47a30','#ffdfb0',0,1.35,.8,.7],['#ecc885','#fffaec',3,.9,.1,.9],
+  ['#cc8638','#ffe5b8',2,1,.3,.8],['#e2b566','#fff4de',2,1.3,.75,1.9],['#d79c46','#ffecc8',3,1,.3,1],['#d08a3a','#ffe6bc',0,1,.35,.6]]
 // Neighbours on the dial have to differ: of some shuffles the one wins whose
-// closest pair is farthest apart.
+// closest pair is farthest apart, in its matter first and then in its tone.
 export function orderOf(roll){
   const tone=matter.map(([hex])=>new Color(hex)),apart=(a,b)=>Math.hypot(tone[a].r-tone[b].r,tone[a].g-tone[b].g,tone[a].b-tone[b].b)+(matter[a][2]!==matter[b][2]?.35:0)
   let best=null,most=-1
@@ -67,7 +69,7 @@ export function worksOf(own){
       if(i>6&&b>0)swell+=.13*(i-6)*Math.exp(-9*b)*held(0,.05,b)
     }
     const last=held(13.3,13.92,t),fed=held(11,13,t)
-    u.core.value.set((held(.7,1.1,t)*.13+.030*count+.045*swell+.10*fed)*(1-.40*last)*(1-.42*gulp)*(1+.03*Math.sin(t*9)+.05*shiver*Math.sin(t*47)),held(.6,1.1,t)*(.8+.2*fed+.8*last)*(1-.35*dark),count,-.095*(1-(bell?spring(s):0)))
+    u.core.value.set((held(.7,1.1,t)*.10+.012*count+.030*swell+.07*fed)*(1-.40*last)*(1-.42*gulp)*(1+.03*Math.sin(t*9)+.05*shiver*Math.sin(t*47)),held(.6,1.1,t)*(.8+.2*fed+.8*last)*(1-.35*dark),count,-.095*(1-(bell?spring(s):0)))
     // mood: light of the gold, light of a crack that springs, how much has been
     // drawn in, the blaze before the end.
     u.mood.value.set((1+.30*hit*Math.exp(-5*s)-.90*held(11,13.1,t))*(1-.72*dark),snap,held(11,13.3,t),held(13.42,13.8,t))
@@ -108,7 +110,7 @@ float toHands(vec2 p){return min(toHand(p,core.w,.5,1.45),toHand(p,beat.w,.85,2.
 // through the air before the glass to the heart (v 1). flow: how far it comes
 // forward, its turn, its bow, own number.
 export const ways=gl`
-const vec3 HEART=vec3(0.,0.,.62);
+const vec3 HEART=vec3(0.,0.,.06);
 vec3 streamAt(float k,float v){
   vec4 f=flow[int(k+.5)];
   float t=now(),e=v*v*(3.-2.*v),air=sin(3.1416*v),a=(k+1.)*.5235988+turn*f.y*e+.10*sin(t*.9+f.w+v*4.)*air;
@@ -120,7 +122,7 @@ vec3 streamAt(float k,float v){
 float headOf(float k){float s=sinceTick(k)/.55;return s<=0.?0.:1.-pow(max(0.,1.-min(1.,s)),2.2);}
 float tailOf(float k){return smoothstep(0.,1.,(now()-STRIKE-.25-.075*k)/1.25);}
 `
-// Polished gold is what it mirrors: a violet night, a warm horizon, a broad
+// Polished gold is what it mirrors: a dark night, a warm horizon, a broad
 // lamp above and a narrow cold one at the side.
 export const gold=gl`
 // A line of a width in metres that never gets thinner than a pixel, px is
@@ -130,10 +132,10 @@ float hair(float d,float wide,float px){return smoothstep(wide+px,max(0.,wide-px
 
 vec3 mirrored(vec3 r){
   float key=dot(r,vec3(-.449,.748,.489));
-  vec3 c=mix(vec3(.030,.008,.045),vec3(.020,.026,.085),r.y*.5+.5);
+  vec3 c=mix(vec3(.026,.016,.012),vec3(.022,.026,.042),r.y*.5+.5);
   c+=vec3(1.,.50,.18)*.34*exp(-22.*pow(r.y+.12,2.))*(.6+.4*sin(r.x*9.));
   c+=vec3(1.,.86,.62)*(1.25*smoothstep(.80,.93,key)+.22*smoothstep(.1,.9,key));
-  c+=vec3(.42,.52,1.)*.55*smoothstep(.91,.97,dot(r,vec3(.85,.10,.517)));
+  c+=vec3(.74,.78,.92)*.42*smoothstep(.91,.97,dot(r,vec3(.85,.10,.517)));
   return c;
 }
 // Metal that was turned on a lathe: the light lies across its grooves and

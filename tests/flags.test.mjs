@@ -16,7 +16,9 @@ import {CELLS} from '../src/shared/flags/maps.data.js'
 import {breaks,smouldering} from '../src/shared/flags/signs.js'
 
 const first=4966,ids=countries.map((_,i)=>first+i),seeds=Array.from({length:160},(_,i)=>i*7919+3)
-const order='Poland United-States Germany United-Kingdom Japan South-Korea China Spain Portugal Brazil France Turkey Thailand Ukraine Italy Czechia Hungary Russia'.split(' ').map(n=>n.replace('-',' '))
+const order=('Poland United-States Germany United-Kingdom Japan South-Korea China Spain Portugal Brazil France Turkey Thailand Ukraine Italy Czechia Hungary Russia '+
+  'Netherlands Belgium Sweden Norway Denmark Finland Ireland Iceland Switzerland Austria Greece Croatia Slovakia Slovenia Serbia Bosnia-and-Herzegovina Montenegro North-Macedonia Albania Kosovo '+
+  'Bulgaria Romania Moldova Lithuania Latvia Estonia Belarus Luxembourg Malta Cyprus Georgia Armenia Azerbaijan').split(' ').map(n=>n.replaceAll('-',' '))
 const stateOf=(id,patch)=>({...defaultState(id),...patch}),copies=g=>g.instanceCount<1e9?g.instanceCount??1:1
 // Sparks of a field near and far, as an effect and over a greeting.
 const levels=[2300,1850,1200,980,600,480]
@@ -44,8 +46,8 @@ function toneAt(code,u,v){
   for(const byte of bytes){at+=(byte>>3)+1;if(at>cell)return byte&7}
 }
 
-test('eighteen flags stand on a shelf of their own, one for each country',()=>{
-  assert.equal(countries.length,18)
+test('51 flags stand on a shelf of their own, one for each country',()=>{
+  assert.equal(countries.length,51)
   assert.deepEqual(names,order)
   assert.deepEqual(effects.filter(e=>categoryKeyOf(e)==='flags').map(e=>e.id),ids)
   assert.equal(categories[categoryKeys.indexOf('flags')],'Flags')
@@ -61,7 +63,7 @@ test('eighteen flags stand on a shelf of their own, one for each country',()=>{
     assert.deepEqual(entry.colors,lightsOf(countries[i]))
     seen.add(JSON.stringify([mapOf(countries[i])[1],burning(countries[i]),starsOf(countries[i])])).add(entry.name).add(entry.keywords)
   })
-  assert.equal(seen.size,54,'two countries share a flag or words')
+  assert.equal(seen.size,153,'two countries share a flag or words')
 })
 
 test('the marks of a flag fall on its two blows',()=>{
@@ -91,8 +93,8 @@ test('every colour of a flag gets its sparks, and black ones only smoulder',()=>
     assert.ok(right>.97,code+' '+right)
     assert.equal(formationOf(code,1500),spots,'worked out once')
   }
-  assert.deepEqual(countries.filter(code=>burning(code).some(isBlack)).sort(),['de','ko'])
-  assert.deepEqual(countries.filter(smouldering),['de'],'the bars of Korea stay dark')
+  assert.deepEqual(countries.filter(code=>burning(code).some(isBlack)).sort(),['be','de','ee','ko'])
+  assert.deepEqual(countries.filter(smouldering),['de','be','ee'],'the bars of Korea stay dark')
 })
 
 // Colours of places that everybody knows: across from the staff, upwards.
@@ -101,7 +103,18 @@ const known={
   en:'.5 .5 red, .5 .9 red, .2 .5 red, .33 .93 blue, .05 .33 blue, .95 .67 blue, .59 .8 white',ja:'.5 .5 red, .1 .5 white, .5 .72 red, .5 .9 white',ko:'.5 .65 red, .5 .35 blue, .05 .5 white, .5 .93 white',
   zh:'.167 .75 gold, .167 .85 gold, .5 .5 red, .03 .95 red',es:'.8 .9 red, .8 .5 gold, .8 .1 red, .17 .5 gold',pt:'.2 .5 green, .7 .5 red, .4 .72 gold',br:'.05 .9 green, .25 .5 gold, .5 .35 blue, .5 .8 gold',
   fr:'.15 .5 blue, .5 .5 white, .85 .5 red',tr:'.19 .5 white, .35 .5 red, .553 .5 white, .9 .5 red',th:'.5 .93 red, .5 .75 white, .5 .5 blue, .5 .25 white, .5 .07 red',uk:'.5 .8 blue, .5 .2 gold',
-  it:'.15 .5 green, .5 .5 white, .85 .5 red',cs:'.1 .5 blue, .6 .8 white, .6 .2 red',hu:'.5 .85 red, .5 .5 white, .5 .15 green',ru:'.5 .85 white, .5 .5 blue, .5 .15 red'
+  it:'.15 .5 green, .5 .5 white, .85 .5 red',cs:'.1 .5 blue, .6 .8 white, .6 .2 red',hu:'.5 .85 red, .5 .5 white, .5 .15 green',ru:'.5 .85 white, .5 .5 blue, .5 .15 red',
+  nl:'.5 .85 red, .5 .5 white, .5 .15 blue',be:'.17 .5 black, .5 .5 gold, .83 .5 red',se:'.1 .8 blue, .375 .2 gold, .8 .5 gold, .8 .2 blue',
+  no:'.1 .85 red, .36 .8 blue, .8 .5 blue, .8 .1 red',dk:'.1 .8 red, .38 .85 white, .8 .5 white, .8 .2 red',fi:'.1 .85 white, .39 .85 blue, .8 .5 blue, .8 .15 white',
+  ie:'.17 .5 green, .5 .5 white, .83 .5 gold',is:'.1 .85 blue, .333 .85 red, .8 .5 red, .8 .15 blue',ch:'.5 .5 white, .1 .5 red, .5 .72 white, .5 .93 red',
+  at:'.5 .85 red, .5 .5 white, .5 .15 red',gr:'.05 .92 blue, .185 .9 white, .8 .94 blue, .8 .83 white, .5 .06 blue',hr:'.1 .85 red, .1 .5 white, .1 .15 blue',
+  sk:'.8 .85 white, .8 .5 blue, .8 .15 red, .347 .36 blue',si:'.8 .85 white, .8 .5 blue, .8 .15 red, .264 .60 white',rs:'.8 .85 red, .8 .5 blue, .8 .15 white, .361 .74 gold',
+  ba:'.1 .3 blue, .75 .7 gold, .97 .5 blue',me:'.1 .5 red, .5 .985 gold, .62 .60 gold, .5 .36 gold',mk:'.5 .5 gold, .97 .5 gold, .8 .7 gold, .25 .6 red',
+  al:'.05 .5 red, .95 .5 red, .5 .03 red',xk:'.1 .3 blue, .5 .45 gold, .9 .7 blue',bg:'.5 .85 white, .5 .5 green, .5 .15 red',
+  ro:'.17 .5 blue, .5 .5 gold, .83 .5 red',md:'.17 .5 blue, .5 .92 gold, .83 .5 red',lt:'.5 .85 gold, .5 .5 green, .5 .15 red',
+  lv:'.5 .85 red, .5 .5 white, .5 .15 red',ee:'.5 .85 blue, .5 .5 black, .5 .15 white',by:'.6 .7 red, .6 .15 green',
+  lu:'.5 .85 red, .5 .5 white, .5 .15 blue',mt:'.3 .3 white, .75 .5 red',cy:'.1 .5 white, .5 .57 gold, .9 .5 white',
+  ge:'.5 .5 red, .5 .9 red, .2 .97 white, .217 .8 red, .78 .2 red',am:'.5 .85 red, .5 .5 blue, .5 .15 gold',az:'.1 .85 blue, .1 .5 red, .1 .15 green, .583 .5 white'
 }
 const nameOf=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return isBlack(hex)?'black':Math.min(r,g,b)>200?'white':b>r&&b>g?'blue':g>r?'green':g>130?'gold':'red'}
 
@@ -167,7 +180,7 @@ test('an effect can show another country, and it burns in the colours of that on
   const mine=['#ff00ff','#00ffff','#ffff00']
   assert.equal(lightsIn(mine,9),mine,'colours of one\'s own stay')
   const print=patch=>{const take=built(stateOf(4966,{lod:2,...patch})),s=inputs(take)+[...sparksOf(take).attributes.seat.array].map(x=>x.toFixed(3));take.free();return s}
-  assert.equal(new Set(countries.map((_,i)=>print({country:i+1}))).size,18)
+  assert.equal(new Set(countries.map((_,i)=>print({country:i+1}))).size,51)
 })
 
 test('golden heads lead the sparks, and the largest sparks draw the tails',()=>{

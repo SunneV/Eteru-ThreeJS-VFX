@@ -8,9 +8,9 @@ const record=(i,kind,{last,hits,phases,...rest})=>({id:first+i,cat:'living-wonde
 
 // The three parts of the New Year show. Each is an effect of its own.
 export const records=()=>[
-  record(0,'midnight',{last:CLOCK.last,short:'Five to Midnight',colors:['#7a1fd0','#ffb03e','#fff2cf'],
-    name:'A clock of light hangs in the night at five to twelve. Every tick calls one more element into its heart. The hands meet, it holds its breath, and it breaks.',
-    keywords:'clock midnight new year eve countdown time hands dial numerals shatter glass gears elements celebration',
+  record(0,'midnight',{last:CLOCK.last,short:'Five to Midnight',colors:['#6a3a12','#e2a548','#fff0d2'],
+    name:'A clock of light hangs in the night at five to twelve. Every tick sends a stream of golden sparks into its heart. The hands meet, it holds its breath, and it breaks.',
+    keywords:'clock midnight new year eve countdown time hands dial numerals shatter glass gears gold classic celebration',
     hits:[[tickAt(TICKS),.7,HIGH],[CLOCK.blow,1,HIGH]],phases:[[0,'Gather'],[CLOCK.first,'Charge'],[CLOCK.strike,'Hold'],[CLOCK.blow,'Impact'],[CLOCK.last-2.2,'Dissolve']]}),
   record(1,'wish',{last:WISH.last,short:'Rocket of Wishes',colors:['#c23a12','#ffb03e','#fff2cf'],
     name:'A rocket breaks in the night, and its stars write Happy New Year in one of sixteen languages. Above the words, sparks gather to the flag of the country and wave until everything comes down as glitter.',

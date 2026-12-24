@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"불꽃놀이",
   themeSixteenLanguages:"열여섯 언어",
   newYearAct1:"열두 번의 초침",
-  newYearSummary1:"빛의 시계가 마지막 순간을 셉니다. 초침이 움직일 때마다 새로운 속성이 유리 안에 나타납니다.",
+  newYearSummary1:"빛의 시계가 마지막 순간을 셉니다. 초침이 움직일 때마다 금빛 불꽃이 유리 안으로 흘러듭니다.",
   newYearAct2:"숨 고르기",
   newYearSummary2:"시곗바늘이 만나고 모든 것이 고요해집니다. 그리고 유리에 금이 갑니다.",
   newYearAct3:"세계에 보내는 인사",

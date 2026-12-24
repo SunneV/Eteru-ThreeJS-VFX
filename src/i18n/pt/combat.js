@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Fogos de artifício",
   themeSixteenLanguages:"Dezesseis idiomas",
   newYearAct1:"Doze tiques",
-  newYearSummary1:"Um relógio de luz conta os últimos segundos. Cada tique chama outro elemento para o vidro.",
+  newYearSummary1:"Um relógio de luz conta os últimos segundos. Cada tique lança faíscas douradas para dentro do vidro.",
   newYearAct2:"O fôlego",
   newYearSummary2:"Os ponteiros se encontram e tudo fica em silêncio. Então o vidro racha.",
   newYearAct3:"Votos para o mundo",

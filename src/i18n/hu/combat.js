@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Tűzijáték",
   themeSixteenLanguages:"Tizenhat nyelv",
   newYearAct1:"Tizenkét kattanás",
-  newYearSummary1:"Egy fényből szőtt óra számolja az utolsó másodperceket. Minden kattanás újabb elemet hív az üvegbe.",
+  newYearSummary1:"Egy fényből szőtt óra számolja az utolsó másodperceket. Minden kattanás arany szikrákat küld az üvegbe.",
   newYearAct2:"A lélegzet",
   newYearSummary2:"A mutatók összeérnek, és minden elcsendesül. Aztán megreped az üveg.",
   newYearAct3:"Jókívánság a világnak",

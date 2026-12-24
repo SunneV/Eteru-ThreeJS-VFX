@@ -133,9 +133,9 @@ vec4 paint(Hit h){
       // A cut stone: fire inside, sharp mirrors outside. It wakes with its tick.
       int k=int(vPiece-9.5);
       float seen=lit*(1.-.75*mood.z),sparkle=pow(max(0.,dot(n,normalize(v+vec3(.3*sin(t*1.3+vPiece),.5,.2)))),30.);
-      vec3 stone1=mix(deep*.55+vec3(.02,.02,.10),hue[k]*(.75+.35*sin(t*2.6+vPiece*2.)),max(seen,rung));
+      vec3 stone1=mix(deep*.80+vec3(.05,.03,.02),hue[k]*(.75+.35*sin(t*2.6+vPiece*2.)),max(seen,rung));
       col=(stone1*(.35+.9*pow(max(0.,dot(n,v)),2.))+mirrored(reflect(-v,n))*.35+mix(glow,hot[k],seen)*(1.4*sparkle+.40*h.edge))*(.25+.75*mood.x)+hot[k]*(2.2*flash+2.4*rung);
-    }else col=gilded(n,v)*(.45+.6*mood.x)+hue[int(vPiece-9.5)]*flash;
+    }else col=gilded(n,v)*(.45+.6*mood.x)+hue[int(vPiece-9.5)]*flash*.6;
   }else if(vPiece<1.5){
     // Both sides fall away from a ridge, the edge carries light.
     float side=h.rest.x>0.?1.:-1.,front=step(.6,abs(normalize(vFace).z));
@@ -143,7 +143,7 @@ vec4 paint(Hit h){
     float along1=h.rest.y,wave=exp(-pow(along1-fract(t*.55+.3*vPiece)*3.6+.6,2.)*7.);
     // They are the purest gold of the clock, and the last to go dark.
     float shone=.80+.20*mood.x;
-    col=(gilded(n,v)*1.35+mix(body,glow,.35)*.16)*shone+mix(body,glow,.55)*(slope*(.55+.9*hit+.7*wave)+.16*wave+.10*hit)*shone*(1.-.35*stir.w);
+    col=(gilded(n,v)*1.10+mix(body,glow,.55)*.42)*shone+mix(body,glow,.55)*(slope*(.55+.9*hit+.7*wave)+.16*wave+.10*hit)*shone*(1.-.35*stir.w);
     // What stands over the bright heart is lit from it.
     col+=warm1*(s<0.?core.y*(.30+.35*mood.z):0.)*exp(-(2.2-1.1*mood.z)*length(h.rest.xy));
     col+=mix(body,glow,.7)*.95*rung;

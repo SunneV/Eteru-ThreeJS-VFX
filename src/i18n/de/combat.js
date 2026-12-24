@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Feuerwerk",
   themeSixteenLanguages:"Sechzehn Sprachen",
   newYearAct1:"Zwölf Schläge",
-  newYearSummary1:"Eine Uhr aus Licht zählt die letzten Sekunden. Jeder Schlag ruft ein weiteres Element ins Glas.",
+  newYearSummary1:"Eine Uhr aus Licht zählt die letzten Sekunden. Jeder Schlag schickt goldene Funken ins Glas.",
   newYearAct2:"Der Atemzug",
   newYearSummary2:"Die Zeiger treffen sich, und alles wird still. Dann bekommt das Glas Risse.",
   newYearAct3:"Grüße an die Welt",

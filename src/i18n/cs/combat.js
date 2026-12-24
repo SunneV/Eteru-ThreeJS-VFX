@@ -675,7 +675,7 @@ export const scenesCatalog={
   themeFireworks:"Ohňostroje",
   themeSixteenLanguages:"Šestnáct jazyků",
   newYearAct1:"Dvanáct tiknutí",
-  newYearSummary1:"Hodiny ze světla odpočítávají poslední sekundy. Každé tiknutí přivolá do skla další živel.",
+  newYearSummary1:"Hodiny ze světla odpočítávají poslední sekundy. Každé tiknutí vyšle do skla zlaté jiskry.",
   newYearAct2:"Nádech",
   newYearSummary2:"Ručičky se setkají a všechno ztichne. Potom sklo popraská.",
   newYearAct3:"Přání celému světu",

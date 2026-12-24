@@ -1,8 +1,11 @@
 import {maps} from './maps.data.js'
 
-// The eighteen countries in the order of the library, by the code of their
-// greeting. What is no field, stripe or disc is a spark of its own: a star.
-export const countries=['pl','us','de','en','ja','ko','zh','es','pt','br','fr','tr','th','uk','it','cs','hu','ru']
+// The countries in the order of the library: first the eighteen that have a
+// greeting, by its code, then the rest of Europe by the code of the country.
+// What is no field, stripe or disc is a spark of its own: a star.
+export const countries=['pl','us','de','en','ja','ko','zh','es','pt','br','fr','tr','th','uk','it','cs','hu','ru',
+  'nl','be','se','no','dk','fi','ie','is','ch','at','gr','hr','sk','si','rs','ba','me',
+  'mk','al','xk','bg','ro','md','lt','lv','ee','by','lu','mt','cy','ge','am','az']
 export const WHITE='#ebecf3',GOLD='#ffb43a'
 
 // A star: [across, up, radius, turn in radians]. Across and up run from 0 to 1
@@ -22,7 +25,13 @@ const sky=[[228,-228,1],[-600,-132,1],[-535,177,1],[-625,243,2],[-463,132,4],[-3
   [367,551,3],[441,419,3],[500,382,2],[365,405,3],[-280,30,2],[200,-37,3],[0,330,1],[85,184,2],[0,118,2],[-74,184,3],[-37,235,4],[220,495,2],
   [283,430,3],[162,412,3],[-295,390,1],[0,575,5]]
 const globe=()=>sky.map(([x,y,order])=>[.5+x/210/21,.5-y/210/14,[.0158,.0140,.0122,.0104,.0092][order-1],0])
-const drawn={us:union,zh:small,br:globe},dyes={zh:1}
+// Bosnia and Herzegovina: seven whole stars along the triangle, the two half
+// ones at its ends are in the map. Kosovo: six in an arc over the country.
+// Slovenia: three of gold over the mountain. Numbers in cells of the map.
+const row=()=>Array.from({length:7},(_,k)=>[(27.4+12*k)/144,1-(k+1)/8,.062,0])
+const arc=()=>[-1,1].flatMap(side=>[[8.6,15.2],[25.4,17.2],[41,21.4]].map(([x,y])=>[.5+side*x/144,1-y/96,.046,0]))
+const three=()=>[[-5.6,20.4],[5.6,20.4],[0,26]].map(([x,y])=>[(38+x)/144,1-y/96,.026,0])
+const drawn={us:union,zh:small,br:globe,ba:row,xk:arc,si:three},dyes={zh:1,si:3}
 export const starsOf=code=>drawn[code]?.()??[]
 // The number of the colour a star burns in.
 export const starTone=code=>dyes[code]??burning(code).indexOf(WHITE)

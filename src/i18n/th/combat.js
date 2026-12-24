@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"ดอกไม้ไฟ",
   themeSixteenLanguages:"สิบหกภาษา",
   newYearAct1:"สิบสองจังหวะ",
-  newYearSummary1:"นาฬิกาแห่งแสงนับวินาทีสุดท้าย ทุกจังหวะเรียกธาตุใหม่เข้ามาในกระจก",
+  newYearSummary1:"นาฬิกาแห่งแสงนับวินาทีสุดท้าย ทุกจังหวะส่งประกายไฟสีทองเข้าไปในกระจก",
   newYearAct2:"ลมหายใจ",
   newYearSummary2:"เข็มนาฬิกามาบรรจบกันและทุกอย่างเงียบลง จากนั้นกระจกก็ร้าว",
   newYearAct3:"คำอวยพรถึงทั่วโลก",

@@ -13,9 +13,9 @@ vec3 heavens(vec2 p,float px){
   if(cellular(vec3(i,pattern+3.))>.55)near=min(near,lineTo(q,mid,starOf(i+vec2(0.,1.))));
   if(cellular(vec3(i-vec2(0.,1.),pattern+3.))>.55)near=min(near,lineTo(q,mid,starOf(i-vec2(0.,1.))));
   float wink=.7+.3*sin(now()*(1.5+3.*w)+w*50.);
-  vec3 c=vec3(.42,.58,1.)*(.17*hair(near,.004,px*1.75)*smoothstep(.10,.2,d)+wink*(1.2*exp(-d*d*700.)+.12*exp(-d*22.)));
+  vec3 c=vec3(1.,.86,.62)*(.17*hair(near,.004,px*1.75)*smoothstep(.10,.2,d)+wink*(1.2*exp(-d*d*700.)+.12*exp(-d*22.)));
   vec2 q2=p*7.5,i2=floor(q2);vec3 r=cellular3(vec3(i2,pattern+9.));
-  return c+mix(vec3(.45,.60,1.),vec3(1.,.75,.50),r.z)*exp(-dot(q2-i2-.2-.6*r.xy,q2-i2-.2-.6*r.xy)*(60.+90.*r.z))*step(.45,r.x)*(.12+.55*r.y);
+  return c+mix(vec3(.90,.88,.92),vec3(1.,.78,.48),r.z)*exp(-dot(q2-i2-.2-.6*r.xy,q2-i2-.2-.6*r.xy)*(60.+90.*r.z))*step(.45,r.x)*(.12+.55*r.y);
 }
 `
 
@@ -42,7 +42,7 @@ vec3 cracked(vec3 col,vec2 p,float r,float px,float asleep){
   float reach=mix(3.4,.25,stir.w),rest=1.-smoothstep(reach-.7,reach,r),front=stir.w>0.&&stir.w<1.?exp(-pow((r-reach+.35)*3.4,2.)):0.;
   float crack=hair(d,wide,px),glowed=exp(-d*mix(60.,22.,mood.w)),tip=exp(-3.5*abs(ran-.12))*step(0.,ran),pulse=.72+.28*sin(t*9.-r*6.+n*5.);
   float side1=hair(splinters(p*4.7)/4.7,.0011,px)*smoothstep(.20,.02,d)*smoothstep(.42,.62,lattice(vec3(p*2.1,pattern+21.)))*smoothstep(.1,.6,ran);
-  vec3 cold=mix(vec3(.24,.50,1.),glow,.35),fire1=mix(cold,mix(body,glow,.30),mood.w);
+  vec3 cold=mix(vec3(.86,.80,.74),glow,.45),fire1=mix(cold,mix(body,glow,.30),mood.w);
   col*=(1.-.45*asleep)*(1.-.62*stir.w);
   float light=crack*(.22+.55*power+(.55+1.5*loud)*(1.-mood.w)+1.7*tip+1.5*mood.y+1.9*mood.w*(.45+1.1*n))+glowed*(.03+.16*loud*(1.-mood.w)+.5*tip+.35*mood.y*power+.62*mood.w*power*n)+side1*(.30+.7*mood.w+.8*mood.y);
   // A thin mirror of the crack lies in the depth of the glass.

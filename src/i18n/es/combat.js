@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Fuegos artificiales",
   themeSixteenLanguages:"Dieciséis idiomas",
   newYearAct1:"Doce tics",
-  newYearSummary1:"Un reloj de luz cuenta los últimos segundos. Cada tic llama a otro elemento al cristal.",
+  newYearSummary1:"Un reloj de luz cuenta los últimos segundos. Cada tic envía chispas doradas al cristal.",
   newYearAct2:"El aliento",
   newYearSummary2:"Las agujas se juntan y todo queda en silencio. Luego el cristal se agrieta.",
   newYearAct3:"Felicitaciones al mundo",

@@ -671,7 +671,7 @@ export const scenesCatalog={
   themeFireworks:"Havai fişekler",
   themeSixteenLanguages:"On altı dil",
   newYearAct1:"On iki tik",
-  newYearSummary1:"Işıktan bir saat son saniyeleri sayar. Her tik cama yeni bir element çağırır.",
+  newYearSummary1:"Işıktan bir saat son saniyeleri sayar. Her tik camın içine altın kıvılcımlar gönderir.",
   newYearAct2:"Nefes",
   newYearSummary2:"Akrep ile yelkovan buluşur ve her şey susar. Sonra cam çatlar.",
   newYearAct3:"Dünyaya dilekler",

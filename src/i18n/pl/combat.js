@@ -683,7 +683,7 @@ export const scenesCatalog={
   themeFireworks:"Fajerwerki",
   themeSixteenLanguages:"Szesnaście języków",
   newYearAct1:"Dwanaście tyknięć",
-  newYearSummary1:"Zegar ze światła odlicza ostatnie sekundy. Każde tyknięcie wzywa do tarczy kolejny żywioł.",
+  newYearSummary1:"Zegar ze światła odlicza ostatnie sekundy. Każde tyknięcie posyła do tarczy złote iskry.",
   newYearAct2:"Oddech",
   newYearSummary2:"Wskazówki się spotykają i zapada cisza. Potem pęka szkło.",
   newYearAct3:"Życzenia dla świata",
