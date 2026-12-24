@@ -68,3 +68,38 @@ test('Christmas Eve shows one story after another through the eyes of its effect
   scene.update(sched.duration-.05,[0,0])
   assert.ok(scene.getPostFx().fadeBlack>.5)
 })
+
+const small=async(doc,options={})=>{
+  const sched=compileScene(await api.resolve({format:'eteru-vfx/1',level:'scene',name:'Small',...doc}))
+  return {sched,scene:instantiateScene(sched,{settings:{style:'cinematic'},lod:2,...options})}
+}
+
+test('the frame of a cut shows only what comes next',async t=>{
+  const doc=await read(),sched=compileScene(await api.resolve(doc)),scene=instantiateScene(sched,{settings:{style:'cinematic'},lod:2})
+  t.after(()=>scene.dispose())
+  for(const [i,shot] of doc.shots.entries()){
+    if(!i)continue
+    const time=shot.at[0]*sched.duration
+    scene.update(time,[0,0])
+    const gifts=sched.actors.filter(a=>scene.group.getObjectByName(a.as).visible).map(a=>a.as)
+    assert.ok(gifts.includes(shot.camera)&&!gifts.includes(doc.shots[i-1].camera),'cut '+i+' shows '+gifts)
+  }
+})
+
+test('a ramp moves the events, a solo uses the camera of its effect, lamps stand by their effect',async t=>{
+  const effect={format:'eteru-vfx/1',level:'effect',name:'Tick',duration:2,render:{kind:'sparks'},palette:['#ffffff','#ffffff','#ffffff'],events:[{at:.5,type:'contact'}]}
+  const ramp=compileScene(await api.resolve({format:'eteru-vfx/1',level:'scene',name:'Ramp',duration:10,actors:[{as:'a',at:[0,1],retime:[[0,0],[.8,1],[1,2]],effect}],shots:[]}))
+  near(ramp.events.find(e=>e.actor==='a').t,8,.02)
+  const {scene}=await small({duration:4.9,shots:[{at:[0,1],camera:'plain'}],actors:[{as:'lance',at:[0,1],use:'fx:4931',position:[5,0,0]},{as:'tree',at:[0,1],use:'fx:4961'},{as:'plain',at:[0,1],use:'fx:1',position:[20,0,0]}]})
+  t.after(()=>scene.dispose())
+  // An effect without a camera is filmed from a place in front of it.
+  assert.ok(Math.abs(scene.getCamera(1,1).aim[0]-20)<2)
+  scene.isolate('tree')
+  assert.ok(scene.getCamera(4.5,16/9).eye[2]>8,'the tree fits into its solo')
+  scene.isolate('lance')
+  scene.update(1.9,[0,0])
+  const light=scene.getLights()[0],alone=await small({duration:4.9,shots:[],actors:[{as:'lance',at:[0,1],use:'fx:4931'}]})
+  t.after(()=>alone.scene.dispose())
+  alone.scene.update(1.9,[0,0])
+  near(light.position[0],alone.scene.getLights()[0].position[0]+5,.05)
+})

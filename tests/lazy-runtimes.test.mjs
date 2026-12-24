@@ -16,3 +16,8 @@ test('the studio can load the code of every effect in the library',async()=>{
   assert.ok(used.length>50)
   for(const kind of ['wonder','gift'])assert.equal(typeof runtimeOf(kind).render,'function')
 })
+
+test('a module with one kind brings the renderer of that kind',async()=>{
+  const {makeTemplate}=await import('../scripts/assets.mjs')
+  for(const [kind,part] of [['wonder','evergreen'],['gift','lidWay'],['archmage','Dawnlance']])assert.ok((await makeTemplate([kind])).includes(part),kind)
+})

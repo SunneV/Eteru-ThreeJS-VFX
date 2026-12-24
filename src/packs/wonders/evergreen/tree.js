@@ -44,7 +44,7 @@ float rootOf(float h){return mix(1.02,${TALL-.30},h);}
 float lengthOf(float h,float id){return mix(${REACH},${TOP},pow(h,${SLIM}))*(.86+.26*id);}
 float bornAt(float h,float id){return ${WHEN.grow+.10}+${SPAN}*(1.-pow(1.-rootOf(h)/${TALL},.588))+.32*fract(abs(id)*7.3);}
 // Moments of the two waves that dress the tree: glass downwards, light upwards.
-float hangAt(float h,float id){return ${WHEN.hang}+${HANGS}*pow(1.-h,.85)+.18*abs(id);}
+float hangAt(float h,float id){return ${WHEN.hang}+${HANGS}*pow(max(0.,1.-h),.85)+.18*abs(id);}
 float lampAt(float way1){return ${WHEN.light}+${CLIMB}*pow(way1,.62);}
 // A heavy spring: it swings past its place and comes back.
 float sprung(float s){return s<=0.?0.:1.-exp(-2.7*s)*(cos(4.4*s)+.61*sin(4.4*s));}

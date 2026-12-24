@@ -70,7 +70,7 @@ Use `?creative=angelic&wingMotion=butterfly` for a softer stroke or `?creative=a
 
 ## Arcane Forms
 
-Open **VFX → Review 9** or append `?review=legends&fx=4824&actor=off&view=cinema&tracks=impact` to open the impact frame. Use **Replay** to watch the motion and **Key frame** to pause at a characteristic pose. Drag the viewport to check the silhouette.
+Press **?**, open the keyboard shortcuts and choose **Review nine Arcane Forms**, or append `?review=legends&fx=4824&actor=off&view=cinema&tracks=impact` to open the impact frame. Use **Replay** to watch the motion and **Key frame** to pause at a characteristic pose. Drag the viewport to check the silhouette.
 
 The nine studies below draw inspiration from [Shio VFX Lab by NourMtir0722](https://github.com/NourMtir0722/shio-vfx-lab/tree/6d145119fc4d87a97f531a712bac0d7eebbe893f). Each linked spell points to its reference clip. The Eteru versions use procedural geometry and materials built for WebGL 2. The character and animation assets from Shio are excluded.
 
@@ -96,11 +96,11 @@ The studio prepares a preview after hovering over a result or narrowing a search
 
 The library groups 4,962 presets into 3,434 cards across 67 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
 
-Search for **Living Wonders** to find ten spectacles that each tell a short story: [a star torn apart by a black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github), [two veiltail fish in a duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4952&src=github), [a spider lily](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4953&src=github), [a frozen bolt of lightning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4954&src=github), [a moonlit jellyfish](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github), [a willow of gold](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4956&src=github), [sand that draws the tone of a bell](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4957&src=github), [a silver shoal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4958&src=github), [a giant soap bubble](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4959&src=github) and [a block of air that glitches](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4960&src=github). **Seed** changes the layout, counts, sizes, paths and patterns of every one of them.
+Search for **Living Wonders** to find ten spectacles that each tell a short story: [a star torn apart by a black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github), [two veiltail fish in a duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4952&src=github), [a spider lily](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4953&src=github), [a frozen bolt of lightning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4954&src=github), [a moonlit jellyfish](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github), [a willow of gold](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4956&src=github), [sand that draws the tone of a bell](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4957&src=github), [a silver shoal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4958&src=github), [a giant soap bubble](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4959&src=github) and [a block of air that glitches](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4960&src=github). **Seed** changes the layout, counts, sizes and patterns, and in most of them the paths.
 
 Play [Christmas Evergreen](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4961&src=github) in the same collection for one unbroken take of 20 seconds: a tree grows out of the snow, glass, gifts and lamps cover it, and a star writes **Merry Christmas** with its fire. The words stand on both sides of the star in a wide picture and in two lines above it in a tall one. **Seed** changes the boughs, the colours and patterns of the baubles, the gifts, the garland, the star and the swashes of the script.
 
-Open the [Opening Gift](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4962&src=github) to unwrap one of the ten wonders beside the lit tree. **Parameters → What is inside** picks the wonder. With **The seed decides** every seed brings another one. It also changes the paper, the bow and the flight of the lid. **Place → Only the gift** leaves the tree out. The scene [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christmas-eve&src=github) plays the tree and all ten gifts to music. Press the speaker button in the scene bar to hear it.
+Open the [Opening Gift](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4962&src=github) to unwrap one of the ten wonders beside the lit tree. **Parameters → What is inside** picks the wonder. With **The seed decides** the seed picks it. The seed also changes the paper, the bow and the flight of the lid. **Place → Only the gift** leaves the tree out. The scene [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christmas-eve&src=github) plays the tree and all ten gifts to music. Press the speaker button in the scene bar to hear it.
 
 Search for **Archmage Duel** to find the 20 spells of the two duels, from [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&src=github) to [Weight of Stone](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4950&src=github). **Seed** decides the number, layout, path and order of what flies. In **Parameters**, **Reach** sets how far a shot travels and **Weight of the hit** how hard it lands.
 
@@ -127,7 +127,7 @@ Seven existing presets now react to the surface they hit. Open [Surface reaction
 
 ![Heart of the Tide with floating controls and the Effects list](media/ui-editor.png)
 
-Drag a panel by its header. Double-click the header to reset its position. Press **H** to hide the controls, **C** to change the camera and **?** for shortcuts.
+Drag a panel by its header. Double-click the header to reset its position. Press **H** to hide the controls, **C** to change the camera and **?** to see what is where. All shortcuts are one click further.
 
 ![The same moment rendered in six styles](media/ui-style-compare.png)
 
@@ -305,7 +305,7 @@ Open [Heart of the Eclipse](https://sunnev.github.io/Eteru-ThreeJS-VFX/?sceneDoc
 The local server exposes 24 tools. `vfx_playback` controls the shared timeline. `vfx_video` renders silent H.264 MP4 clips up to 15 seconds with FFmpeg on PATH.
 
 1. In a source checkout, run `npm ci` once and start the editor with `npm run dev`. Open the loopback address printed in the terminal. The hosted demo and standalone build omit Live.
-2. Click **?** next to **Live**. Copy the JSON or TOML into your MCP client. The client launches `node mcp/server.mjs` over stdio. The editor and server must use the same `VFX_WORKSPACE`.
+2. Click the plug icon next to **Live**. Copy the JSON or TOML into your MCP client. The client launches `node mcp/server.mjs` over stdio. The editor and server must use the same `VFX_WORKSPACE`.
 3. Open **Live → Connect Live**. **AI activity** shows the last 30 calls. **Share project** gives the client the current document, playhead and selection. **Share My FX** separately enables read-only access to the browser library and saved versions.
 4. Ask the client to read `vfx_editor` and use its revision to edit `editor:active`. Turn on **Auto apply** to send matching single edits directly to the main viewport. Switch it off for manual review. **Split** compares two versions and **Undo AI** reverts the last applied edit while the document is unchanged.
 

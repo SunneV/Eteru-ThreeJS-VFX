@@ -49,7 +49,8 @@ export function help(showModal,btn){
       '</div>'+
       '<div class="aboutFoot">'+
         `<span class="aboutCredit">Apache-2.0 · <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX" target="_blank" rel="noopener noreferrer">${th('about.sourceCode')}</a></span>`+
-        btn('spellReview',icon('star')+msg('library.reviewNineArcaneForms'),msg('library.reviewNineArcaneForms'),'action')+
+        // The review stands in the effects view, beside its library.
+        (document.body.classList.contains('creativeActive')||document.body.classList.contains('combatActive')?'':btn('spellReview',icon('star')+msg('library.reviewNineArcaneForms'),msg('library.reviewNineArcaneForms'),'action'))+
         btn('licenses',icon('file')+msg('about.licensesNotices'),msg('about.viewApache20AndThirdParty'),'action')+
       '</div>'+
     '</div>')

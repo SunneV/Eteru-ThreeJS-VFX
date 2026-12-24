@@ -46,7 +46,7 @@ vec3 surface(vec2 u){
   vec2 q=vec2(sin(th)-sin(from),cos(from)-cos(th))/b*l;
   vec3 p=seat.xyz+a*(q.x+.05*s)+d*(q.y+.03*s);
   vec3 out1=-a*sin(th)+d*cos(th);
-  float wide=.118*s*pow(sin(3.1416*pow(clamp(v,.0,1.),.62)),.75)*(.55+.45*o)+.004*s;
+  float wide=.118*s*pow(max(0.,sin(3.1416*pow(clamp(v,.0,1.),.62))),.75)*(.55+.45*o)+.004*s;
   float ruffle=sin(v*23.+trait.w*20.)*.040*s*k*k*o*smoothstep(.05,.4,v)*(k>0.?1.:-1.);
   p+=e*k*wide*(1.-.12*abs(ruffle))+cross(e,normalize(a*cos(th)+d*sin(th)))*(ruffle+.05*s*k*k*(1.-o));
   return p+breeze(p,t-v*.2,trait.w*7.)*v*s;

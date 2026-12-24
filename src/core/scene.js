@@ -61,12 +61,26 @@ export function instantiateScene(schedule,opts={}){
     if(!comp?.view)return null
     const [a0,a1]=spec.at,now=(schedule.held?.(tDisplay)??tDisplay)/Math.max(1e-5,schedule.duration)
     const part=T.MathUtils.clamp((now-a0)/Math.max(1e-5,a1-a0),0,1)
-    const view=comp.view(spec.clock?.local(part)??Math.min(1,part*spec.speed)*comp.duration,aspect)
+    const run=part*spec.speed
+    const view=comp.view(spec.clock?.local(part)??(spec.doc.loop?run%1:Math.min(1,run))*comp.duration,aspect)
     const world=p=>new T.Vector3().fromArray(p).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position).toArray()
     return view&&{...view,eye:world(view.eye),aim:world(view.aim)}
   }
-  let cameraAt=sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf)
-  function getCamera(tDisplay=curT,aspect){return disposed?null:focus??cameraAt(tDisplay,aspect)}
+  // Most effects have no camera of their own, and a muted one is not there.
+  // A shot of these stands still in front of their place.
+  const frames=new Map()
+  function shotOf(as,tDisplay,aspect){
+    const own=viewOf(as,tDisplay,aspect)
+    if(own)return own
+    const spec=schedule.actors.find(a=>a.doc&&a.as===as)
+    if(spec&&!frames.has(as))frames.set(as,sceneFocus(spec,schedule,resolveAnchorPoint))
+    return frames.get(as)??null
+  }
+  let cameraAt=sceneCamera(schedule,rigActors,resolveAnchorPoint,shotOf)
+  function getCamera(tDisplay=curT,aspect){
+    if(disposed)return null
+    return isolated?viewOf(isolated.as,tDisplay,aspect)??focus:cameraAt(tDisplay,aspect)
+  }
 
   let play=scenePlayer(schedule,opts,{
     stageCtrl,stageGravity,rigActors,rigWindows,actorInsts,spawnVisuals,triggeredInsts,
@@ -94,6 +108,8 @@ export function instantiateScene(schedule,opts={}){
     setClassicActors(classic){if(!disposed)finish?.setClassic(classic)},
     update,
     getCamera,isolate,
+    // True when effects in here bring a lamp of their own.
+    get lit(){return actorInsts.some(({comp})=>comp.lit)},
     getLights({live=false}={}){
       // Only the renderer may borrow this frame's stage lights.
       if(live&&dynamicLights.length<=6)return dynamicLights

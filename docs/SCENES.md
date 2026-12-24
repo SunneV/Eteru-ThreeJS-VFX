@@ -55,7 +55,7 @@ A shot with `eyeAnchor` defaults to an actor-local offset. Set `eyeSpace` to `wo
 
 Give an effect a speed ramp with `retime`, a list of pairs `[part of its window, second of the effect]`. The speed changes smoothly between the pairs. Two pairs at one part cut to another second, and a pair that repeats a second holds it. Wind, lamps and flakes of an effect that knows `beyond` go on while its story waits. `retime` takes the place of `speed`.
 
-Write `"camera": "<actor>"` in a shot to let an effect film itself. The shot then follows the camera that the effect has on its own, with its answers to the hits and its wider lens on a narrow screen. Such a shot needs no `eye` and `aim`. `christmas-eve` uses both.
+Write `"camera": "<actor>"` in a shot to let an effect film itself. The shot then follows the camera that the effect has on its own, with its answers to the hits and its wider lens on a narrow screen. Such a shot needs no `eye` and `aim`. Effects with a camera path of their own can do this, for example Living Wonders, Archmage Duel and the volleys. In front of any other effect the camera stands still. `christmas-eve` uses both.
 
 [Staff wakes](../src/actors/castWake.js) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
 

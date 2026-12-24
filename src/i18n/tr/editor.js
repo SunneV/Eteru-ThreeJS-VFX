@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"Dokunma tepkisi",
   finisher:"Bitirici",
   spellReach:"Menzil",
-  weightOfHit:"Darbenin ağırlığı"
+  weightOfHit:"Darbenin ağırlığı",
+  whatIsInside:"İçinde ne var",
+  place:"Yer",
+  greeting:"Kutlama",
+  theSeedDecides:"Tohum belirler",
+  byTheTree:"Ağacın yanında",
+  onlyTheGift:"Yalnızca hediye"
 }
 
 export const extraKinds={

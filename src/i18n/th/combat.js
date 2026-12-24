@@ -772,7 +772,7 @@ export const scenesComponents={
   treeBehindWillow:"ต้นไม้หลังต้นหลิวทอง",
   treeWithWishes:"ต้นไม้กับคำอวยพร",
   devouredStar:"ดาวที่ถูกกลืน",
-  veiltailDuel:"ศึกปลาทองหางม่าน",
+  veiltailDuel:"ศึกปลากัดหางม่าน",
   redSpiderLily:"พลับพลึงแดง",
   frozenThunder:"สายฟ้าเยือกแข็ง",
   moonMedusa:"แมงกะพรุนจันทร์",

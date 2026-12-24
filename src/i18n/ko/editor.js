@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"접촉 반응",
   finisher:"피니셔",
   spellReach:"사거리",
-  weightOfHit:"타격의 무게"
+  weightOfHit:"타격의 무게",
+  whatIsInside:"안에 든 것",
+  place:"장소",
+  greeting:"인사말",
+  theSeedDecides:"시드가 결정",
+  byTheTree:"트리 옆",
+  onlyTheGift:"선물만"
 }
 
 export const extraKinds={

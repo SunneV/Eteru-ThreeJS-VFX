@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"触碰反应",
   finisher:"终结技",
   spellReach:"射程",
-  weightOfHit:"命中的分量"
+  weightOfHit:"命中的分量",
+  whatIsInside:"里面是什么",
+  place:"地点",
+  greeting:"祝福语",
+  theSeedDecides:"由种子决定",
+  byTheTree:"圣诞树旁",
+  onlyTheGift:"仅礼物"
 }
 
 export const extraKinds={

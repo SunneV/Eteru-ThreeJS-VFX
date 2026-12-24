@@ -2031,7 +2031,13 @@ export const editorTerms={
   touchResponse:"Reakce na dotek",
   finisher:"Závěrečný úder",
   spellReach:"Dosah",
-  weightOfHit:"Váha zásahu"
+  weightOfHit:"Váha zásahu",
+  whatIsInside:"Co je uvnitř",
+  place:"Místo",
+  greeting:"Přání",
+  theSeedDecides:"Rozhoduje seed",
+  byTheTree:"U stromečku",
+  onlyTheGift:"Jen dárek"
 }
 
 export const extraKinds={

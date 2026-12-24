@@ -111,6 +111,8 @@ export function createViewGuide({view,shortcuts}){
     if(single){
       index=(index+by+notes.length)%notes.length
       draw();mark(index)
+      // The note with the focus is gone now, and keys would reach the editor.
+      layer.querySelector('[data-note="'+index+'"]').focus({preventScroll:true})
       return
     }
     const cards=[...layer.querySelectorAll('.guideNote')],now=cards.indexOf(document.activeElement)

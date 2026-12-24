@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"การตอบสนองต่อสัมผัส",
   finisher:"ท่าปิดฉาก",
   spellReach:"ระยะยิง",
-  weightOfHit:"น้ำหนักของการปะทะ"
+  weightOfHit:"น้ำหนักของการปะทะ",
+  whatIsInside:"ข้างในมีอะไร",
+  place:"สถานที่",
+  greeting:"คำอวยพร",
+  theSeedDecides:"Seed เป็นผู้เลือก",
+  byTheTree:"ข้างต้นคริสต์มาส",
+  onlyTheGift:"เฉพาะของขวัญ"
 }
 
 export const extraKinds={

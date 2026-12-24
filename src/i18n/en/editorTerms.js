@@ -196,5 +196,11 @@ export default {
   touchResponse:"Touch response",
   finisher:"Finisher",
   spellReach:"Reach",
-  weightOfHit:"Weight of the hit"
+  weightOfHit:"Weight of the hit",
+  whatIsInside:"What is inside",
+  place:"Place",
+  greeting:"Greeting",
+  theSeedDecides:"The seed decides",
+  byTheTree:"By the tree",
+  onlyTheGift:"Only the gift"
 }

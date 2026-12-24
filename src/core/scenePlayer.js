@@ -54,7 +54,8 @@ export function scenePlayer(schedule,opts,{
     for(const ai of actorInsts){
       const {spec,node,comp,offset}=ai
       const [a0,a1]=spec.at
-      const inWin=!spec.supportOnly&&(!isolated||isolated===spec)&&p>=a0-1e-6&&p<=a1+1e-6
+      // The frame of a cut belongs to what comes next.
+      const inWin=!spec.supportOnly&&(!isolated||isolated===spec)&&p>=a0-1e-6&&(p<a1-1e-6||a1>=1)
       node.visible=inWin
       if(!inWin)continue
       if(spec.anchor&&!spec.anchor.includes('..')){
@@ -75,7 +76,7 @@ export function scenePlayer(schedule,opts,{
       const when=local=>schedule.clockToSim(clock?(a0+(a1-a0)*clock.when(local))*schedule.duration:(a0+(a1-a0)*(Math.floor(spec.doc?.loop?winNorm:0)+local/comp.duration)/spec.speed)*schedule.duration)
       comp.update(localSec,wind,{actor:spec,anchorRef:spec.anchor,tScene:tSim,tDisplay:curT,when,outcome:schedule.outcome,schedule,mist,beyond:clock?.beyond(part)})
       for(const l of comp.getLights?.()??[]){
-        if((offset||l.own)&&l.position){
+        if((offset&&!l.world||l.own)&&l.position){
           const pos=lightPos.fromArray(l.position).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position)
           dynamicLights.push({...l,position:pos.toArray()})
         }else dynamicLights.push(l)

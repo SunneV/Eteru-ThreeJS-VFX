@@ -489,7 +489,10 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       }
       return
     }
-    if(e.code==='Escape'){
+    if(e.key==='?'&&page==='home'){
+      e.preventDefault()
+      root.querySelector('.guideLaunch')?.click()
+    }else if(e.code==='Escape'){
       e.preventDefault()
       if(!e.repeat)leave()
     }else if(e.code==='KeyB'){

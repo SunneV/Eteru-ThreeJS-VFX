@@ -138,7 +138,7 @@ Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `du
 
 ![JavaScript Catalog](media/ui-js-catalog.png)
 
-### About & Shortcuts Dialog (`?`)
+### About & Shortcuts Dialog (`?` → **Keyboard shortcuts**)
 The help window lists shortcuts and links to the source code and licenses. The X, YouTube and GitHub icons beside **SunneV** link to the creator profiles.
 
 ![About and Shortcuts](media/ui-about.png)

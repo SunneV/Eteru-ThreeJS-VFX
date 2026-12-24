@@ -75,7 +75,7 @@ The GPU simulation follows the ground-flow approach in Atelier Eteru. Combat use
 
 ## Playback
 
-- Scrub in seconds or select a clip. Motion, charge, flight or strike and impact share the scene timeline. **NLE** adds an individual track per NPC. The marker tooltip gives the precise time for each projectile.
+- Scrub in seconds or select a clip. Motion, charge, flight or strike and impact share the scene timeline. **Sequencer** adds an individual track per NPC. The marker tooltip gives the precise time for each projectile.
 - **Space** toggles playback. **R** restarts. Comma and period step by 1/60 s. **I**, **O** and **P** select and loop a range. **T** folds the tracks. **C** toggles the side and cinematic cameras. **0** resets the camera.
 - The preview plays the configured sequence automatically. Manual WASD control is disabled. A shared link includes the combat recipe and look.
 

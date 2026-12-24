@@ -2032,7 +2032,13 @@ export const editorTerms={
   touchResponse:"Реакция на касание",
   finisher:"Финишер",
   spellReach:"Дальность",
-  weightOfHit:"Вес удара"
+  weightOfHit:"Вес удара",
+  whatIsInside:"Что внутри",
+  place:"Место",
+  greeting:"Поздравление",
+  theSeedDecides:"Решает сид",
+  byTheTree:"У ёлки",
+  onlyTheGift:"Только подарок"
 }
 
 export const extraKinds={

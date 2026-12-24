@@ -2032,7 +2032,13 @@ export const editorTerms={
   touchResponse:"Реакція на дотик",
   finisher:"Завершальний удар",
   spellReach:"Дальність",
-  weightOfHit:"Вага удару"
+  weightOfHit:"Вага удару",
+  whatIsInside:"Що всередині",
+  place:"Місце",
+  greeting:"Привітання",
+  theSeedDecides:"Вирішує зерно",
+  byTheTree:"Біля ялинки",
+  onlyTheGift:"Лише подарунок"
 }
 
 export const extraKinds={

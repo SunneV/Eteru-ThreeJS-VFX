@@ -94,6 +94,8 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     const close=dialog.querySelector('[data-act="close"]')
     close.title=t('common.close')
     close.setAttribute('aria-label',close.title)
+    const guide=dialog.querySelector('.guideLaunch')
+    if(guide){guide.title=t('guide.open');guide.setAttribute('aria-label',guide.title)}
     dialog.querySelector('.homeProfiles').setAttribute('aria-label',t('navigation.creatorAndVersion'))
     dialog.querySelector('.releaseMark').title=t('about.openTheEteruThreeJsVfxRepository')
     dialog.querySelector('.studioVisits span').textContent=t('navigation.studioVisits')

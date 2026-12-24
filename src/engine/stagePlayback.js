@@ -19,11 +19,20 @@ function updateStage(state,{backdrop,renderer,controls},t){
     const effectTime=state.clipShot&&state.settings.viewMode==='cinema'?heldTime(state.clipShot,t,state.sceneDoc.duration):t
     state.sceneDoc.update(effectTime,w)
     const emitted=state.sceneDoc.getLights?.({live:true})??[]
-    backdrop.updateLights(emitted)
     // Authored stages supply their own lighting. The preview light still
     // points at the last standalone effect, which may be anywhere on set.
     const staged=state.docMode==='scene'&&state.sceneRef.stage?.preset&&state.sceneRef.stage.preset!=='none'
-    glow.intensity=emitted.length||staged?0:(state.settings.lightingPower??1)*(lookOf(state.settings).glow??2.4)
+    // Land without a stage sees one lamp. The strongest of the effects takes
+    // it, and between two flashes it stays dark.
+    const lit=state.docMode==='scene'&&!staged&&state.sceneDoc.lit
+    const key=lit?emitted.reduce((best,l)=>l.intensity>(best?.intensity??0)?l:best,null):null
+    backdrop.updateLights(key?emitted.filter(l=>l!==key):emitted)
+    glow.intensity=key?key.intensity:emitted.length||staged||lit?0:(state.settings.lightingPower??1)*(lookOf(state.settings).glow??2.4)
+    if(key){
+      glow.color.set(key.color??0xffaa44)
+      glow.position.fromArray(key.position)
+      glow.distance=key.distance??12
+    }
     if(studio.visible)studio.userData.update(state.settings.mood,t,state.sceneDoc.group.userData.craterCuts)
     if(state.world.group.visible)state.world.update(t,...w)
     state.debugOverlay?.update?.(state.sceneDoc,t)

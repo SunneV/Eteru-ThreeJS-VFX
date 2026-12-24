@@ -128,7 +128,7 @@ const marlin=spine+gl`
 vec3 surface(vec2 u){
   float v=u.y,a=u.x*6.28318;vec3 c,f,x,y;slice(v,c,f,x,y);
   float b=clamp((v-.24)/.70,0.,1.),bill=.018*smoothstep(0.,.24,v);
-  float high=max(bill,.40*pow(sin(3.1416*pow(b,.52)),1.1)*(1.-.3*b)+.030*step(.24,v)),wide=high*(v<.24?.9:.52);
+  float high=max(bill,.40*pow(max(0.,sin(3.1416*pow(b,.52))),1.1)*(1.-.3*b)+.030*step(.24,v)),wide=high*(v<.24?.9:.52);
   // The forked tail: a flat sickle.
   float tail=smoothstep(.92,1.,v);high+=.80*tail*tail;wide=mix(wide,.012,smoothstep(.90,.95,v));
   float up=sin(a);

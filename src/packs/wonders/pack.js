@@ -50,7 +50,7 @@ export default definePack({key:'wonders',label:title,search:{fresh:true},catalog
       clip:[
         select('studyClipID','Spell',(s,ui)=>Object.fromEntries(ui.records.filter(e=>e.kind===s.kind).map(e=>[e.id,e.short])),s=>s.id),
         hint((s,ui)=>ui.names?.(s)?.[1]??s.name),...keys.map(range),
-        ...when(s=>wonders[s.variant]?.form==='evergreen',select('greeting','Greeting',()=>({1:'Merry Christmas',0:'None'}),s=>s.greeting??1))
+        ...when(s=>wonders[s.variant]?.form==='evergreen',select('greeting','Greeting',{1:'Merry Christmas',0:'None'},s=>s.greeting??1))
       ]},
     search:{families:['spells','elements'],tags:'wonder living creature cosmos flower spectacle',classify:s=>wonders[s.variant]?.sort??wonders[0].sort},
     interface:{inputs:{greeting:{type:'integer',min:0,max:1,default:1,bind:['render.params.greeting']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
@@ -63,7 +63,7 @@ export default definePack({key:'wonders',label:title,search:{fresh:true},catalog
     },
     controls:{measure:'spell',keys,seedPlan:()=>({inside:inside.length,wrap:5,layout:3,direction:true,size:true,pattern:true,count:[8,13]}),
       dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),
-      clip:[select('inside','What is inside',()=>Object.fromEntries(within.map((label,i)=>[i,label])),s=>s.inside??0),select('scenery','Place',()=>({1:'By the tree',0:'Only the gift'}),s=>s.scenery??1),...keys.map(range)]},
+      clip:[select('inside','What is inside',Object.fromEntries(within.map((label,i)=>[i,label])),s=>s.inside??0),select('scenery','Place',{1:'By the tree',0:'Only the gift'},s=>s.scenery??1),...keys.map(range)]},
     search:{families:['spells','elements'],tags:'gift present christmas surprise wonder spectacle',classify:()=>({type:'summon',role:'ambient'})},
     interface:{inputs:{inside:{type:'integer',min:0,max:inside.length,default:0,bind:['render.params.inside']},scenery:{type:'integer',min:0,max:1,default:1,bind:['render.params.scenery']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
   })]})

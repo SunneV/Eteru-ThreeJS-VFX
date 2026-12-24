@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"Risposta al tocco",
   finisher:"Colpo finale",
   spellReach:"Portata",
-  weightOfHit:"Peso del colpo"
+  weightOfHit:"Peso del colpo",
+  whatIsInside:"Cosa c’è dentro",
+  place:"Luogo",
+  greeting:"Auguri",
+  theSeedDecides:"Decide il seme",
+  byTheTree:"Accanto all’albero",
+  onlyTheGift:"Solo il regalo"
 }
 
 export const extraKinds={

@@ -66,7 +66,12 @@ export function bindEditorKeyboard(events,{session,dialogs,studio,view,media,act
     if(working){if(e.key==='Escape')media.cancel();return}
     if(!dialogs.modal&&!dialogs.pop&&creativeStudio?.handleKey(e))return
     if(e.key==='Escape'){dismiss();return}
-    if(dialogs.modal){dialogs.modalKey(e);return}
+    if(dialogs.modal){
+      const guide=e.key==='?'&&!e.target.closest?.('input,select,textarea')&&document.querySelector('#dialog .guideLaunch')
+      if(guide){e.preventDefault();guide.click()}
+      else dialogs.modalKey(e)
+      return
+    }
     shortcuts(e,liveBridge.available)
   })
 }

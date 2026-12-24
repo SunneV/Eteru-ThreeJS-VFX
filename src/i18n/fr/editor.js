@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"Réaction au toucher",
   finisher:"Coup final",
   spellReach:"Portée",
-  weightOfHit:"Poids du coup"
+  weightOfHit:"Poids du coup",
+  whatIsInside:"Ce qu’il contient",
+  place:"Lieu",
+  greeting:"Vœux",
+  theSeedDecides:"La graine décide",
+  byTheTree:"Près du sapin",
+  onlyTheGift:"Le cadeau seul"
 }
 
 export const extraKinds={

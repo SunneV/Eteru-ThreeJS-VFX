@@ -59,7 +59,9 @@ function render(root,recipe){
     lights.length=0
     for(const layer of layers)layer.tick(t*pace,wx,wz)
     // The stage has one lamp. It stands where the spell is brightest.
-    root.userData.light=lights.reduce((best,l)=>l.intensity>(best?.intensity??0)?l:best,null)
+    // Its blocks ask for their ends in the space of the world.
+    const best=lights.reduce((best,l)=>l.intensity>(best?.intensity??0)?l:best,null)
+    root.userData.light=best&&{...best,world:true}
   }
   tick.dispose=()=>{for(const layer of layers)layer.dispose()}
   return tick

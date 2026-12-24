@@ -91,8 +91,8 @@ vec4 speck(vec2 f,float speed){
   return vec4(mix(body,glow,core)*(1.1+1.6*core*blink),min(1.,core*1.2+.5*x*blink));
 }
 `
-export function winter(group,{base,M,roll,crowd,swash,alone}){
-  const counts=[crowd(430,60),crowd(460,70),crowd(300,40),crowd(420,60),crowd(420,60),alone?crowd(620,90):0,alone?crowd(150,40):0],own=counts.flatMap((n,k)=>Array(n).fill(k))
+export function winter(group,{base,M,roll,crowd,swash,alone,words}){
+  const counts=[crowd(430,60),crowd(460,70),crowd(300,40),crowd(420,60),crowd(420,60),alone&&words?crowd(620,90):0,alone&&words?crowd(150,40):0],own=counts.flatMap((n,k)=>Array(n).fill(k))
   const spots=[5,6].flatMap(k=>inkSpots(roll,swash,counts[k])),plain=own.length-spots.length
   motes(group,{name:'Flakes',...base,mote:M+flake,speck:crystal1,stretch:1.4,copies:copiesOf(own.length,i=>own[i]===0
     ?[[roll.range(-5.4,5.4),roll.next(),roll.range(-5.4,5.4),roll.range(-1,3)],[roll.next(),roll.next(),roll.next(),0]]

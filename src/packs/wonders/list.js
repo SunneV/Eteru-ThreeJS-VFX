@@ -65,7 +65,7 @@ export const wonders=[
   {form:'evergreen',short:'Christmas Evergreen',element:'Nature',scale:'epic',colors:['#d0521a','#ffb03e','#fff2cf'],duration:20,
     name:'A spark sinks into the snow and a Christmas tree grows out of it, bough by bough, until glass, gifts and lamps cover it. At its top a great star opens, and its fire writes Merry Christmas into the night.',
     keywords:'christmas tree xmas evergreen fir pine winter holiday star baubles ornaments garland lamps lights gifts presents snow new year',
-    hits:[[13,1,5.6,'wave',1.8]],phases:[[0,'Gather'],[1.3,'Grow'],[5,'Bloom'],[9.15,'Rise'],[13,'Impact'],[18.3,'Dissolve']],sort:{type:'growth',role:'ambient'},
+    hits:[[13,1,5.6,'wave',1.8]],phases:[[0,'Gather'],[1.3,'Growth'],[5,'Bloom'],[9.15,'Rise'],[13,'Impact'],[18.3,'Dissolve']],sort:{type:'growth',role:'ambient'},
     seed:{layout:3,order:3,direction:true,size:true,pattern:true,path:true,count:[44,62],arms:[4,6],star:true},
     fit:.70,camera:[[0,[-1.5,3.4,13.2],[0,3.7,0],38],[1,[1.5,3.4,13.2],[0,3.7,0],38]],
     flight:[[0,-172,5.6,1.25,.75,42],[1.4,-166,5.3,1.2,.75,42],[3.2,-151,6.2,2.1,2.1,44],[5.1,-118,6.2,3.6,3.6,44],[6.6,-80,5.8,3.1,2.9,42],[8.3,-38,5.5,1.65,1.15,42],[9.9,-12,5.8,1.65,1.35,42],[11.4,13,6.0,3.4,3.6,43],[13,28,10.4,3.7,3.8,42],[14.3,35,12.9,3.8,3.8,39.5],[20,44,13.3,3.7,3.82,38]]}

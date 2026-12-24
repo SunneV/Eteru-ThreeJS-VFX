@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"接触への反応",
   finisher:"フィニッシャー",
   spellReach:"射程",
-  weightOfHit:"一撃の重み"
+  weightOfHit:"一撃の重み",
+  whatIsInside:"中身",
+  place:"場所",
+  greeting:"あいさつ",
+  theSeedDecides:"シードが決める",
+  byTheTree:"ツリーのそば",
+  onlyTheGift:"プレゼントだけ"
 }
 
 export const extraKinds={

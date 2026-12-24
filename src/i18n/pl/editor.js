@@ -2032,7 +2032,13 @@ export const editorTerms={
   touchResponse:"Reakcja na dotyk",
   finisher:"Cios kończący",
   spellReach:"Zasięg",
-  weightOfHit:"Ciężar trafienia"
+  weightOfHit:"Ciężar trafienia",
+  whatIsInside:"Co jest w środku",
+  place:"Miejsce",
+  greeting:"Życzenia",
+  theSeedDecides:"Decyduje ziarno",
+  byTheTree:"Przy choince",
+  onlyTheGift:"Sam prezent"
 }
 
 export const extraKinds={

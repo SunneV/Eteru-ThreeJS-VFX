@@ -195,7 +195,7 @@ Use `vfx_validate` before preview and export. Use `vfx_engines` to check the sel
 
 ## Review AI edits in Live
 
-Run `npm run dev` in the source checkout. Open the local editor and choose **?** beside **Live** to copy JSON or TOML with the absolute server and workspace paths. Configure your MCP client, then choose **Live → Connect Live** or open `http://127.0.0.1:8080/?live=1`. Substitute the port printed by the editor. The editor listens for updates and the MCP client launches the server. Public deployments and standalone static copies hide Live and ignore automatic connection requests.
+Run `npm run dev` in the source checkout. Open the local editor and choose the plug icon beside **Live** to copy JSON or TOML with the absolute server and workspace paths. Configure your MCP client, then choose **Live → Connect Live** or open `http://127.0.0.1:8080/?live=1`. Substitute the port printed by the editor. The editor listens for updates and the MCP client launches the server. Public deployments and standalone static copies hide Live and ignore automatic connection requests.
 
 1. The development server provides `GET /__eteru_vfx/live` for Server-Sent Events and `GET /__eteru_vfx/live/latest` for the latest draft. Both use `.vfx-workspace/.live.json`. The optional `?relay=<url>` accepts loopback HTTP or HTTPS addresses only.
 2. **Share project** in Creative Studio lets local MCP clients read the current document, selected layer and playhead through `vfx_editor`. Sharing uses a same-origin request and a short lease in `.editor.json`. Switching projects, stopping sharing or disconnecting revokes project access. A lost tab expires after 15 seconds. Only one tab can share a project at a time.

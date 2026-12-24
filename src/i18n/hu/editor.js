@@ -2030,7 +2030,13 @@ export const editorTerms={
   touchResponse:"Érintésre adott válasz",
   finisher:"Befejező",
   spellReach:"Hatótáv",
-  weightOfHit:"A találat súlya"
+  weightOfHit:"A találat súlya",
+  whatIsInside:"Mi van benne",
+  place:"Helyszín",
+  greeting:"Üdvözlet",
+  theSeedDecides:"A kezdőérték dönt",
+  byTheTree:"A fa mellett",
+  onlyTheGift:"Csak az ajándék"
 }
 
 export const extraKinds={

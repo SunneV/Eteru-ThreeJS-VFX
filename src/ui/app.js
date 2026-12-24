@@ -382,6 +382,7 @@ const removeLanguageListener=onLanguageChange(()=>{
   if(session.survival)return
   if(session.combat){
     queueMicrotask(()=>{if(!session.disposed)timeline.localizeCombat()})
+    if(dialogs.modal==='help')panels.actions.help()
     return
   }
   if(dialogs.modal==='workspaces')return dialogs.localizeHome()

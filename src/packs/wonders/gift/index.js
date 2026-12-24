@@ -65,7 +65,7 @@ export function render(group,recipe){
   const own=plan(recipe.seed),{roll,direction,layout,wrap,count,yaw,lid}=own,within=wonderOf(recipe),s=t=>t/recipe.duration
   group.scale.setScalar(recipe.spellReach??1)
   const far=lid[0]*direction
-  const w=wonder(group,recipe,own,{spots:[[0,.62,0],[0,.05,0],[Math.sin(far)*lid[1],.08,Math.cos(far)*lid[1]]],
+  const w=wonder(group,recipe,own,{spots:[[0,.62,0],[0,.05,0],[Math.sin(far-yaw)*lid[1],.08,Math.cos(far-yaw)*lid[1]]],
     uniforms:{yaw:{value:yaw},falls:{value:layout},lidWay:{value:new Vector4(Math.sin(far),Math.cos(far),lid[1],lid[2])}}})
   const base={uniforms:w.uniforms,detail:w.detail},dye=(hex,to,k)=>({value:new Color(hex).lerp(new Color(to),k)})
   const colors={cloth:dye(within.colors[0],within.colors[1],.10),trim:dye(within.colors[1],within.colors[2],.18),silk:dye(recipe.colors[2],recipe.colors[1],.34)}

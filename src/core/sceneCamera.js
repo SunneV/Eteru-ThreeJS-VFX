@@ -97,9 +97,9 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
   return function getCamera(tDisplay,aspect){
     if(!schedule.shots.length)return null
     const p=clamp(tDisplay/Math.max(1e-5,schedule.duration),0,1)
-    let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]&&p<=s.at[1])
+    let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]-1e-6&&(p<s.at[1]-1e-6||s.at[1]>=1))
     // A gap (including rounded cut times) holds the preceding shot.
-    if(shotIdx<0)shotIdx=Math.max(0,schedule.shots.findLastIndex(s=>p>s.at[1]))
+    if(shotIdx<0)shotIdx=Math.max(0,schedule.shots.findLastIndex(s=>p>=s.at[1]-1e-6))
     const shot=schedule.shots[shotIdx]
     const prevShot=shotIdx>0?schedule.shots[shotIdx-1]:null
     let pose=evalShotPose(shot,p,tDisplay,aspect)

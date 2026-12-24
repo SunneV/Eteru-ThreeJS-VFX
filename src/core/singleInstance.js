@@ -49,9 +49,10 @@ export function singleInstance(doc,opts){
   if(legacy)fx.update(0,windAt(cfg,0))
   // On its own a spell lights the preview. In a scene it hands its light to
   // the lamps of the scene.
+  const lit=()=>!!opts.ownLights&&'light' in (fx.group.getObjectByName(cfg.kind)?.userData??{})
   const ownLight=()=>{
-    const light=opts.ownLights&&fx.group.getObjectByName(cfg.kind)?.userData.light
-    return light?[{...light,own:true,intensity:light.intensity*1.6*(cfg.lightingPower??1)}]:[]
+    const light=lit()&&fx.group.getObjectByName(cfg.kind).userData.light
+    return light?[{color:cfg.colors?.[1],...light,own:!light.world,intensity:light.intensity*1.6*(cfg.lightingPower??1)}]:[]
   }
   return {
     group:fx.group,
@@ -67,6 +68,7 @@ export function singleInstance(doc,opts){
     setDistance:d=>fx.setDistance(d),
     setTransform:(...a)=>fx.setTransform(...a),
     getLights:ownLight,
+    get lit(){return lit()},
     getPostFx:()=>({whiteout:0,bloomSpike:0,exposureBoost:1}),
     dispose:()=>fx.dispose()
   }

@@ -110,7 +110,7 @@ void pose(inout vec3 p,inout vec3 n){
   if(trait.y<.33)order1=order1.yzx;else if(trait.y<.66)order1=order1.zxy;
   vec3 at=c+to*order1;
   at.y-=.55*g*g*trait.z;at.y=max(at.y,-${HIGH}+.12);
-  float cube=${SIDE/CUTS}*mix(1.,.35+.75*trait.z*trait.z,smoothstep(0.,.35,g))*(1.-.92*step(.93,fract(id*31.+floor(t*9.)*.37))*step(.05,g));
+  float cube=seat.w*mix(1.,.35+.75*trait.z*trait.z,smoothstep(0.,.35,g))*(1.-.92*step(.93,fract(id*31.+floor(t*9.)*.37))*step(.05,g));
   p=(at+p*cube)*size;p.y+=${HIGH}*size;
 }
 `
@@ -205,7 +205,7 @@ export default (group,recipe)=>{
   for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++)if([x,y,z].some(v=>v===0||v===n-1)||roll.chance(.3))cells.push([x,y,z].map(v=>((v+.5)/n-.5)*SIDE))
   mark(group,{name:'Wrong tiles',radius:6.4,...base,paint:G+tiles,order:1})
   bodies(group,{name:'Slices',geometry:cube(),...base,copies:copiesOf(pieces.length,i=>pieces[i]),pose:H+slip,paint:H+pane})
-  bodies(group,{name:'Cubes',geometry:cube(),...base,copies:copiesOf(cells.length,i=>[[...cells[i],0],[roll.next(),roll.next(),roll.next(),roll.next()]]),pose:H+fling,paint:H+chip})
+  bodies(group,{name:'Cubes',geometry:cube(),...base,copies:copiesOf(cells.length,i=>[[...cells[i],SIDE/n],[roll.next(),roll.next(),roll.next(),roll.next()]]),pose:H+fling,paint:H+chip})
   surface(group,{name:'Bad signal',columns:1,rows:1,...base,copies:copiesOf(detail.pick(34,24,12),()=>[[0,0,0,0],[roll.next(),roll.next(),roll.next(),roll.next()]]),shape:H+tornLine,paint:H+lineLight,transparent:true,blending:AdditiveBlending,order:6})
   motes(group,{name:'Pixels',...base,mote:M+dust,speck:square,stretch:0,copies:copiesOf(crowd(900,90),i=>i%2
     ?[[roll.range(-1,1),roll.range(-1,1),roll.range(-1,1),0],[roll.next(),roll.next(),roll.next(),1]]

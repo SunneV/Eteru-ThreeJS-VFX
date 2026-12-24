@@ -61,7 +61,7 @@ body #hud #studioProBar #btnLiveHelp{width:24px;height:24px;min-width:24px;borde
 
 /* Creative ends its bar like every other view. */
 body.creativeActive #hud .toolbar .actions eteru-language{display:inline-flex}
-body.creativeActive #hud .toolbar{grid-template-columns:305px minmax(0,1fr) 270px}
+@media(min-width:881px){body.creativeActive #hud .toolbar{grid-template-columns:305px minmax(0,1fr) 270px}}
 @media(min-width:1151px){.crRoot .crToolbelt{left:325px;right:345px;max-width:calc(100% - 670px)}}
 @media(min-width:1560px){
   body.creativeActive #hud .toolbar{grid-template-columns:515px minmax(0,1fr) 270px}
@@ -91,3 +91,5 @@ body.creativeActive #hud .toolbar .tools .edits{right:276px}
 #hud .wsDock .aboutLaunch[aria-expanded=true]{color:var(--forest);background:var(--on-fill)}
 #hud .wsDock[data-mode=effects] .wsLibrary>[data-act=random] span{display:none}
 @media(min-width:1560px){#hud .wsDock .wsLibrary>.aboutLaunch span{display:inline}}
+/* On a phone the tools of a fight are cells of a grid: no dividers there. */
+@media(max-width:800px){#combatStudio .cbTools .line{display:none}}
