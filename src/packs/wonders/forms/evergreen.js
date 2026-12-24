@@ -3,8 +3,9 @@ import {buildGeometry} from '../../../core/geometry/index.js'
 import {common,gl,lamp,wonder} from '../kit.js'
 import {CROWN,TALL,WHEN} from '../evergreen/tree.js'
 import {boughsOf,wood} from '../evergreen/wood.js'
-import {dyesOf,glassware} from '../evergreen/glass.js'
+import {dyesOf,glassware,hangersOf} from '../evergreen/glass.js'
 import {giftsOf,parcels} from '../evergreen/gifts.js'
+import {crown} from '../evergreen/crown.js'
 import {greeting} from '../evergreen/greeting.js'
 import {energy,lamps} from '../evergreen/lamps.js'
 import {snowfield} from '../evergreen/snowfield.js'
@@ -45,15 +46,18 @@ function story(group,kit,w,own){
 }
 
 // `alone:false` builds the lit tree as a place for another effect: what stands
-// there, without the greeting and the light and matter in flight.
+// there, without the greeting and the light and matter in flight. While that
+// effect holds the story, `tick.beyond(seconds)` lets wind, lamps, star and
+// flakes run on.
 export default (group,recipe,{alone=true}={})=>{
   const own=plan(recipe.seed),{roll,arms,star}=own,k=own.size
   const w=wonder(group,recipe,own,{spots:[[0,.10,0],[0,CROWN*k,0],[0,.05,0],[0,1.0,0]],
-    uniforms:{garland:{value:[arms,roll.range(0,6.283),own.count]}}})
-  const base={uniforms:w.uniforms,detail:w.detail},{H,M}=w,boughs=boughsOf(own),gifts=giftsOf(own),dyes=dyesOf(own.trim),kit={...w,...own,base,boughs,gifts,dyes,alone}
+    uniforms:{garland:{value:[arms,roll.range(0,6.283),own.count]},beyond:{value:0}}})
+  const base={uniforms:w.uniforms,detail:w.detail},{H,M}=w,boughs=boughsOf(own),hangers=hangersOf(own,boughs),gifts=giftsOf(own),dyes=dyesOf(own.trim),kit={...w,...own,base,boughs,hangers,gifts,dyes,alone}
   snowfield(group,kit)
   winter(group,kit)
   wood(group,kit)
+  crown(group,kit)
   glassware(group,kit)
   parcels(group,kit)
   lamps(group,{...kit,count:w.detail.pick(1,.8,.55)*(70+arms*7)|0})
@@ -61,6 +65,8 @@ export default (group,recipe,{alone=true}={})=>{
   radiance(group,{...kit,rays:star})
   if(alone)story(group,kit,w,own)
   const up=(from,to,a,b)=>t=>[0,(a+(b-a)*Math.min(1,Math.max(0,(t-from)/(to-from))))*k,1.4]
-  return lamp(w,[{at:.4,rise:.8,hold:.3,fall:1.2,power:7,place:[0,.5,.4]},{at:WHEN.grow+.3,rise:1,hold:1.8,fall:1.4,power:6,place:up(WHEN.grow,WHEN.hang,.6,TALL)},
+  const tick=lamp(w,[{at:.4,rise:.8,hold:.3,fall:1.2,power:7,place:[0,.5,.4]},{at:WHEN.grow+.3,rise:1,hold:1.8,fall:1.4,power:6,place:up(WHEN.grow,WHEN.hang,.6,TALL)},
     {at:WHEN.light,rise:.8,hold:1.9,fall:.5,power:12,place:up(WHEN.light,WHEN.lit,.8,4.2)},{at:WHEN.star,rise:.06,hold:.35,fall:1.8,power:34,place:[0,CROWN*k-.4,1.2]},{at:WHEN.star+.9,rise:.9,hold:3.6,fall:1.3,power:14,place:[0,3.2,1.6]}])
+  tick.beyond=seconds=>{w.uniforms.beyond.value=seconds}
+  return tick
 }

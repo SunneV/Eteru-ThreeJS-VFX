@@ -147,3 +147,12 @@ test('the lit tree can stand behind another effect without its greeting and flyi
   assert.ok(['Greeting','Line of energy','Sparks','Light'].every(n=>all.includes(n)&&!calm.includes(n)),calm.join())
   assert.ok(['Snow on the land','Trunk','Boughs','Baubles','Gifts','Lamps','Star','Glory'].every(n=>calm.includes(n)),calm.join())
 })
+
+test('wind and lamps of the tree run on while its story is held',()=>{
+  const state=stateOf(wonders.findIndex(w=>w.form==='evergreen'),{lod:2}),root=new Group(),tick=forms.evergreen(root,state,{alone:false}),clocks=new Set()
+  root.traverse(o=>{const u=o.material?.uniforms;if(u?.beyond)clocks.add(u.beyond);if(/live\(t\)/.test(o.material?.vertexShader??''))assert.ok(u.beyond,o.name)})
+  assert.equal(clocks.size,1,'one clock for everything that lives')
+  tick.beyond(7.5)
+  assert.equal([...clocks][0].value,7.5)
+  tick.dispose()
+})
