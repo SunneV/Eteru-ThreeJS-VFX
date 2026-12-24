@@ -17,6 +17,7 @@
     "golden:update":"node scripts/golden.mjs --update",
     "ratchet":"node scripts/ratchet.mjs",
     "pixels":"node scripts/pixels.mjs",
+    "look":"node scripts/look.mjs",
     "measure":"node scripts/measure.mjs",
     "measure:survival":"node scripts/measure/survival.mjs",
     "measure:scenes":"node scripts/measure/scenes.mjs",

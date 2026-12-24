@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Check how every effect looks with `npm run look`. It walks through the whole take, turns around the best moment, tries two other seeds and lists effects that are empty, faint, flat, cropped, burnt to white, cut off, jumping at the loop or costly, with a picture of each. `vfx_review` does the same for one effect with `sides:true` and in the final review. See [Look at an effect from every side](docs/MCP.md#look-at-an-effect-from-every-side).
+
 ## [2026.12.23] - 2026-12-24 · Merry Christmas
 
 - Watch ten new spectacles in **Living Wonders**. A black hole bends the light around it and tears a star into a glowing thread. Two veiltail fish circle with silk fins and strike. A spider lily shoots its fire into the night, lightning freezes into a tree of ice and bursts, a jellyfish of moonlight swims with her young, and a willow of gold hangs in the sky. Sand draws the tone of a bronze bell, two thousand fish close behind a marlin, a soap bubble tears in slow motion and a block of air glitches out of this world.

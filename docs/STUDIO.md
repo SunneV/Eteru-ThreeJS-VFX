@@ -285,6 +285,7 @@ Run `cargo run` and press **Space** to replay. Keep the `.wesl` extension for sh
 | --- | --- |
 | `npm test` | Tests for rendering, timing, controls, documents and exports |
 | `npm run measure:scenes` | First and repeat loads, program counts and document requests in Edge or Chrome |
+| `npm run look -- --ids 419,4931-4962 --sheets` | Effects that are empty, flat, cropped, burnt out, cut off or costly, with a picture of each |
 | `npm run golden:check` | Preset geometry, transforms, materials and uniforms against reference data |
 | `npm run build` | Split browser bundles in `dist/` and an offline ZIP in `build/` |
 | `npm run release` | Tests followed by the website and offline build |

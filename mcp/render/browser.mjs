@@ -91,7 +91,7 @@ export function createRenderer({root,profiles,log=()=>{}}){
       s.pid=await browserPid(s.cdp)
       const {targetId}=await s.cdp.send('Target.createTarget',{url:'about:blank'})
       const {sessionId}=await s.cdp.send('Target.attachToTarget',{targetId,flatten:true})
-      s.page=(method,params)=>s.cdp.send(method,params,sessionId)
+      s.page=(method,params,limit)=>s.cdp.send(method,params,sessionId,limit)
       s.cdp.on(message=>{
         if(message.sessionId!==sessionId||s.errors.length>=32)return
         if(message.method==='Runtime.exceptionThrown')s.errors.push(message.params.exceptionDetails?.exception?.description??message.params.exceptionDetails?.text)
@@ -118,8 +118,8 @@ export function createRenderer({root,profiles,log=()=>{}}){
       throw Error('Render page closed or timed out')
     }finally{clearTimeout(deadline)}
   }
-  async function evaluate(s,expression){
-    const {result,exceptionDetails}=await s.page('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})
+  async function evaluate(s,expression,limit){
+    const {result,exceptionDetails}=await s.page('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},limit)
     if(exceptionDetails)throw Error(exceptionDetails.exception?.description??exceptionDetails.text)
     return result.value
   }
@@ -169,10 +169,19 @@ export function createRenderer({root,profiles,log=()=>{}}){
       return report
     }finally{await call('end').catch(()=>s.cdp.close())}
   }
+  // Console errors come back with the numbers: a broken effect is a finding.
+  // The time runs from the first line drawn, not from the start of the browser.
+  async function look(s,{limit=150000,...request}){
+    const result=await evaluate(s,'__vfx.look('+JSON.stringify(request)+')',limit).catch(error=>{
+      throw /timed out/.test(error.message)?Object.assign(Error('No answer in '+limit/1000+' s'),{hang:true}):error
+    })
+    return {...result,sheet:result.sheet&&Buffer.from(result.sheet,'base64'),errors:s.errors.slice(0,4)}
+  }
   const queue=renderQueue(start,stop)
   return {
     shader:request=>queue.run(s=>evaluate(s,'__vfx.shader('+JSON.stringify(request)+')')),
     profile:request=>queue.run(profile,request),
+    look:request=>queue.run(look,request),
     appPort:(settings,options)=>queue.run(appPort,settings,options),
     render:request=>queue.run(draw,request),
     get started(){return queue.started},

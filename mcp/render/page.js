@@ -7,6 +7,7 @@ import {makePort} from '../../src/export/atlas.js'
 import {matte} from '../../src/export/ports/roblox/matte.js'
 import {createProfiler} from './perfStage.js'
 import {renderShader} from './shader.js'
+import {survey} from './look/survey.js'
 import {combatSettings,createCombat} from '../../src/combat/runtime.js'
 
 setupSceneProviders()
@@ -19,20 +20,24 @@ function base64(bytes){
   for(let i=0;i<bytes.length;i+=0x8000)out+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000))
   return btoa(out)
 }
+// Puts a document or a preset on the stage, as the editor does.
+function prepare(settings,doc=null,actor='off',options={}){
+  const safe={mods:[],lod:0,kind:'sparks',...settings}
+  stage??=createStage(canvas,safe)
+  if(doc?.combat)stage.configureCombat(createCombat(doc.combat),combatSettings(doc.combat,safe))
+  else if(doc&&(doc.level==='scene'||doc.level==='composition'||(doc.level==='effect'&&String(doc.render?.kind||'').startsWith('blk-'))))stage.configureDoc(doc,safe)
+  else{
+    if(stage.getPreviewBinding())stage.setPreviewActor('off')
+    stage.configure(safe)
+    stage.setPreviewActor(actor,options.distance,options.weapon,options.scenario)
+  }
+}
 window.__vfx={
   ready:true,
   shader:renderShader,
   begin(settings,width,height,transparent,doc=null,actor='off',options={}){
     if(batch)this.end()
-    const safe={mods:[],lod:0,kind:'sparks',...settings}
-    stage??=createStage(canvas,safe)
-    if(doc?.combat)stage.configureCombat(createCombat(doc.combat),combatSettings(doc.combat,safe))
-    else if(doc&&(doc.level==='scene'||doc.level==='composition'||(doc.level==='effect'&&String(doc.render?.kind||'').startsWith('blk-'))))stage.configureDoc(doc,safe)
-    else{
-      if(stage.getPreviewBinding())stage.setPreviewActor('off')
-      stage.configure(safe)
-      stage.setPreviewActor(actor,options.distance,options.weapon,options.scenario)
-    }
+    prepare(settings,doc,actor,options)
     matted=!!options.matte
     batch=stage.beginCapture(width,height,transparent,{window:options.window})
     tile=document.createElement('canvas')
@@ -52,6 +57,17 @@ window.__vfx={
     return base64(new Uint8Array(data.buffer))
   },
   view:()=>batch.view(),
+  // The numbers mcp/look.mjs judges. The cache of the last effects is dropped,
+  // because a pass over the library never comes back to them.
+  async look(request){
+    if(batch)this.end()
+    try{
+      stage??=createStage(canvas,{mods:[],lod:0,kind:'sparks',...request.settings})
+      const started=performance.now()
+      prepare(request.settings,request.doc)
+      return await survey({...request,stage,prepare,started})
+    }finally{stage?.clearCache()}
+  },
   startProfile(compare){
     profiler=createProfiler(stage,batch,...size,compare)
   },

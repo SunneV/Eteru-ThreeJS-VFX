@@ -92,9 +92,23 @@ The Live event stream shares a poller across up to 32 connected clients. Extra c
 | `vfx_shader` | Generate GLSL ES 3.00 and a Three.js module with up to eight layers selected from seven procedural shapes. Enable verification to compile and draw it. |
 | `vfx_profile` | Measure WebGL submission, timer queries and overdraw. Use `playback_fps:60` for pre-roll or omit it to include seek costs. |
 | `vfx_optimize` | Measure a lower density candidate and check image drift before proposing a change. See [profiling](PROFILING.md). |
-| `vfx_review` | Inspect an ordered contact sheet. Use `final:true` with `purpose` for a 1920 × 1080 playback report and coverage map. |
+| `vfx_review` | Inspect an ordered contact sheet. Add `sides:true` to judge one effect over its whole take, from five sides and with other seeds. Use `final:true` with `purpose` for a 1920 × 1080 playback report and coverage map. |
 | `vfx_playback` | With Auto apply on, send the editor revision and an action of `play`, `pause`, `restart` or `seek` with `time` in seconds. Read back `playing` and `playhead` after the editor receives it. |
 | `vfx_video` | Render silent MP4 from the active revision, a document, reference or Combat recipe. Install FFmpeg with libx264 on PATH. The tool uses a fresh export folder. |
+
+### Look at an effect from every side
+
+`vfx_review` with `sides:true` walks through the whole take in small steps, then looks closely at up to nine moments, turns around the best one and tries two other seeds. `final:true` includes it. The result has a `look` block with a score, a second picture and findings:
+
+| Level | Codes |
+| --- | --- |
+| `fault` | `error`, `hang`, `empty` |
+| `warn` | `faint`, `late`, `cut`, `vanish`, `still`, `flat`, `billboard`, `white`, `crop`, `loop` |
+| `note` | `small`, `gap`, `seed`, `heavy`, `slow` |
+
+Every finding names the moment, the measured value and what to try. A finding is a reason to look, not a verdict: a slash seen from its edge is thin by nature. What an effect is meant to be is taken into account, so a still is not `still`, weather is not `crop` and footprints are not `flat`.
+
+`npm run look` does the same for the library. It writes one line of numbers per effect to `build/look/surveys.jsonl` and goes on from there after a stop. `--ids` takes ranges and always looks again at what it names, `--sheets` adds the pictures, `--workers` sets the number of browsers and `--judge` applies changed limits from `mcp/look.mjs` to the numbers already there.
 
 ### Review and render a take
 

@@ -181,6 +181,7 @@ Every renderer must support arbitrary timeline scrubbing (seeking backward and f
   node scripts/pixels.mjs --compare <before-dir> <after-dir>
   ```
   Add `--exact` to the comparison for a strict RGBA check. This mode requires equal sample sets, the same browser, renderer and view, no reported page errors and identical channel values. The default retains the original RGB thresholds. Inspect `changedPixels`, `changedChannels`, `maxAlpha` and `exactMatch` in `compare.json` in either mode. A contact sheet highlights differences in any channel.
+- `npm run look -- --ids <new ids> --sheets` looks at new presets over the whole take, from five sides and with other seeds. Read `build/look/report.json` and the pictures in `build/look/sheets`. See [the MCP guide](MCP.md#look-at-an-effect-from-every-side) for the findings.
 - `node scripts/ratchet.mjs` checks the ratchet in `ratchet.json` (central `kind` checks, preset-ID literals, inline images, copies of GLSL helpers, record keys outside the declared schema, layer violations). These numbers may only go down; after removing cases run it with `--lower`.
 - `node scripts/ids.mjs` checks the catalog against `ids.lock.json`.
 - `node scripts/measure.mjs --label <name> --out <dir>` records catalog import time, test and build times, bundle sizes, GPU program counts and browser start-up and open-preset times, and compares them with `measure-baseline.json` in the same folder.
