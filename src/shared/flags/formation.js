@@ -12,8 +12,8 @@ const known=new Map(),grounds=new Map()
 // The union of America lies between fifty large stars: it needs more and finer
 // sparks, and they may come closer to a star. The crescent of Turkey is a sign.
 // The eagle of Albania is a hole in the red, the one of Montenegro is gold on
-// red: both need a fine edge.
-const dense={us:{tone:2,fine:2.3,clear:.86,free:.95},tr:{tone:1,fine:1.35,sign:1},al:{tone:0,fine:1.75,sign:1},me:{tone:1,fine:1.8,sign:1}}
+// red: both need a fine edge. The great stars of Bosnia leave little blue.
+const dense={us:{tone:2,fine:2.3,clear:.86,free:.95},tr:{tone:1,fine:1.35,sign:1},al:{tone:0,fine:1.75,sign:1},me:{tone:1,fine:1.62,sign:1},ba:{tone:0,fine:1.14},xk:{tone:0,fine:1.06}}
 
 export function groundOf(code){
   if(grounds.has(code))return grounds.get(code)

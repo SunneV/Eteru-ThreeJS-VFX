@@ -53,7 +53,8 @@ test('the greeting is written in the sixteen languages of the studio, in the ord
   assert.deepEqual(languages,tongues.map(l=>l.code))
   assert.equal(languages.length,16)
   assert.deepEqual(greetings,[...languages,'us','br'])
-  assert.deepEqual([...greetings].sort(),[...countries].sort(),'every greeting has a flag')
+  // The countries of the greetings come first in the list of flags, the rest of Europe after them.
+  assert.deepEqual([...greetings].sort(),countries.slice(0,18).sort(),'every greeting has a flag')
   const pages=new Set()
   for(const code of greetings){
     const {places,wide,high}=wishOf(code)

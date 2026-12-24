@@ -210,7 +210,7 @@ export const NEW_YEAR_CHAPTERS=Object.freeze([
   Object.freeze({
     id:'ny-act-1',act:'Act I',title:'Twelve ticks',
     timeRange:[0,9.6],
-    summary:'A clock of light counts the last seconds. Every tick calls another element into the glass.',
+    summary:'A clock of light counts the last seconds. Every tick sends golden sparks into the glass.',
     blocks:[]
   }),
   Object.freeze({

@@ -105,11 +105,11 @@ const known={
   fr:'.15 .5 blue, .5 .5 white, .85 .5 red',tr:'.19 .5 white, .35 .5 red, .553 .5 white, .9 .5 red',th:'.5 .93 red, .5 .75 white, .5 .5 blue, .5 .25 white, .5 .07 red',uk:'.5 .8 blue, .5 .2 gold',
   it:'.15 .5 green, .5 .5 white, .85 .5 red',cs:'.1 .5 blue, .6 .8 white, .6 .2 red',hu:'.5 .85 red, .5 .5 white, .5 .15 green',ru:'.5 .85 white, .5 .5 blue, .5 .15 red',
   nl:'.5 .85 red, .5 .5 white, .5 .15 blue',be:'.17 .5 black, .5 .5 gold, .83 .5 red',se:'.1 .8 blue, .375 .2 gold, .8 .5 gold, .8 .2 blue',
-  no:'.1 .85 red, .36 .8 blue, .8 .5 blue, .8 .1 red',dk:'.1 .8 red, .38 .85 white, .8 .5 white, .8 .2 red',fi:'.1 .85 white, .39 .85 blue, .8 .5 blue, .8 .15 white',
+  no:'.1 .85 red, .36 .8 blue, .8 .5 blue, .8 .1 red',dk:'.1 .8 red, .333 .85 white, .8 .5 white, .8 .2 red',fi:'.1 .85 white, .39 .85 blue, .8 .5 blue, .8 .15 white',
   ie:'.17 .5 green, .5 .5 white, .83 .5 gold',is:'.1 .85 blue, .333 .85 red, .8 .5 red, .8 .15 blue',ch:'.5 .5 white, .1 .5 red, .5 .72 white, .5 .93 red',
   at:'.5 .85 red, .5 .5 white, .5 .15 red',gr:'.05 .92 blue, .185 .9 white, .8 .94 blue, .8 .83 white, .5 .06 blue',hr:'.1 .85 red, .1 .5 white, .1 .15 blue',
-  sk:'.8 .85 white, .8 .5 blue, .8 .15 red, .347 .36 blue',si:'.8 .85 white, .8 .5 blue, .8 .15 red, .264 .60 white',rs:'.8 .85 red, .8 .5 blue, .8 .15 white, .361 .74 gold',
-  ba:'.1 .3 blue, .75 .7 gold, .97 .5 blue',me:'.1 .5 red, .5 .985 gold, .62 .60 gold, .5 .36 gold',mk:'.5 .5 gold, .97 .5 gold, .8 .7 gold, .25 .6 red',
+  sk:'.8 .85 white, .8 .5 blue, .8 .15 red, .347 .36 blue',si:'.8 .85 white, .8 .5 blue, .8 .15 red, .264 .60 white',rs:'.8 .85 red, .8 .5 blue, .8 .15 white, .358 .815 gold',
+  ba:'.1 .3 blue, .75 .7 gold, .97 .5 blue',me:'.1 .5 red, .5 .985 gold, .62 .60 gold, .5 .36 gold',mk:'.5 .5 gold, .97 .5 gold, .74 .76 gold, .25 .6 red',
   al:'.05 .5 red, .95 .5 red, .5 .03 red',xk:'.1 .3 blue, .5 .45 gold, .9 .7 blue',bg:'.5 .85 white, .5 .5 green, .5 .15 red',
   ro:'.17 .5 blue, .5 .5 gold, .83 .5 red',md:'.17 .5 blue, .5 .92 gold, .83 .5 red',lt:'.5 .85 gold, .5 .5 green, .5 .15 red',
   lv:'.5 .85 red, .5 .5 white, .5 .15 red',ee:'.5 .85 blue, .5 .5 black, .5 .15 white',by:'.6 .7 red, .6 .15 green',
@@ -163,7 +163,9 @@ test('the special sparks have their right number and their official places',()=>
     assert.ok(Math.min(Math.abs(off),1-Math.abs(off))<.03,'a star of China looks away: '+off)
   }
   // No other spark burns inside a star.
-  for(const code of ['us','br','zh'])for(const s of starsOf(code))assert.ok(![2700,620].some(many=>formationOf(code,many).some(p=>inside(p,s))),code)
+  // The stars of Bosnia stand in line along the gold, the six of Kosovo in an arc.
+  assert.deepEqual(['ba','xk','si'].map(c=>starsOf(c).length),[7,6,3])
+  for(const code of ['us','br','zh','ba','xk'])for(const s of starsOf(code))assert.ok(![2700,620].some(many=>formationOf(code,many).some(p=>inside(p,s))),code)
   for(const [i,code] of countries.entries()){
     const take=built(stateOf(first+i,{lod:1}))
     assert.equal(kindsIn(sparksOf(take))[1]??0,starsOf(code).length,code)
