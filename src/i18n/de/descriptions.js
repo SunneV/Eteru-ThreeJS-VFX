@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Eine türhohe Seifenblase voller Nebel wölbt sich aus einer Pfütze.",
   fx4959Part2:"Ihre Farben fließen und werden dünn, bis sie in Zeitlupe reißt und der Nebel allein stehen bleibt.",
   fx4960:"Ein Block Luft zeigt einen anderen Ort.",
-  fx4960Part2:"Seine Scheiben geraten aus dem Takt, das Bild hängt, zerfällt in Würfel, läuft rückwärts und erlischt wie ein alter Bildschirm."
+  fx4960Part2:"Seine Scheiben geraten aus dem Takt, das Bild hängt, zerfällt in Würfel, läuft rückwärts und erlischt wie ein alter Bildschirm.",
+  fx4961:"Ein Funke versinkt im Schnee, und Ast für Ast wächst ein Weihnachtsbaum daraus, bis Glas, Geschenke und Lichter ihn schmücken.",
+  fx4961Part2:"An der Spitze öffnet sich ein großer Stern, und sein Feuer schreibt Merry Christmas in die Nacht."
 }

@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Une bulle de savon haute comme une porte gonfle hors d'une flaque, pleine de brume.",
   fx4959Part2:"Ses couleurs coulent et s'amincissent jusqu'à ce qu'elle se déchire au ralenti, et la brume reste seule.",
   fx4960:"Un bloc d'air montre un autre lieu.",
-  fx4960Part2:"Ses tranches se décalent, l'image se fige, éclate en cubes, repart en arrière et s'éteint comme un vieil écran."
+  fx4960Part2:"Ses tranches se décalent, l'image se fige, éclate en cubes, repart en arrière et s'éteint comme un vieil écran.",
+  fx4961:"Une étincelle s'enfonce dans la neige et un sapin de Noël en sort, branche après branche, bientôt couvert de verre, de cadeaux et de lumières.",
+  fx4961Part2:"À la cime s'ouvre une grande étoile, et son feu écrit Merry Christmas dans la nuit."
 }

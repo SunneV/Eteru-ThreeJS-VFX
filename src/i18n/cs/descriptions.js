@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Mýdlová bublina vysoká jako dveře se vzdouvá z louže, plná mlhy.",
   fx4959Part2:"Její barvy stékají a tenčí se, až se zpomaleně protrhne a mlha zůstane stát sama.",
   fx4960:"Blok vzduchu ukazuje jiné místo.",
-  fx4960Part2:"Jeho plátky se rozejdou, obraz se zasekne, rozpadne na krychle, běží zpátky a zhasne jako stará obrazovka."
+  fx4960Part2:"Jeho plátky se rozejdou, obraz se zasekne, rozpadne na krychle, běží zpátky a zhasne jako stará obrazovka.",
+  fx4961:"Jiskra zapadne do sněhu a větev po větvi z ní vyroste vánoční strom, až ho pokryje sklo, dárky a světýlka.",
+  fx4961Part2:"Na vrcholu se otevře velká hvězda a její oheň napíše do noci Merry Christmas."
 }

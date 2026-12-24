@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Ajtó magas szappanbuborék duzzad ki egy tócsából, tele köddel.",
   fx4959Part2:"Színei folynak és vékonyodnak, míg lassítva fel nem szakad, és a köd egyedül marad.",
   fx4960:"Egy tömb levegő egy másik helyet mutat.",
-  fx4960Part2:"Szeletei elcsúsznak, a kép lefagy, kockákra robban, visszafelé fut, és kialszik, mint egy régi képernyő."
+  fx4960Part2:"Szeletei elcsúsznak, a kép lefagy, kockákra robban, visszafelé fut, és kialszik, mint egy régi képernyő.",
+  fx4961:"Egy szikra a hóba süllyed, és ágról ágra karácsonyfa nő belőle, míg üveg, ajándék és fény nem borítja.",
+  fx4961Part2:"A csúcsán nagy csillag nyílik, és tüze Merry Christmas feliratot ír az éjszakába."
 }

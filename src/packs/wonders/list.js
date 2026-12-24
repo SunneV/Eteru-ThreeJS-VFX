@@ -61,5 +61,12 @@ export const wonders=[
     keywords:'glitch reality broken screen cube voxel pixel signal portal other world synthwave rewind error digital',
     hits:[[5.05,1,2.15]],phases:[[0,'Gather'],[1.1,'Rise'],[5.05,'Impact'],[6.65,'Return'],[8.35,'Dissolve']],sort:{type:'rift',role:'attack'},
     seed:{layout:3,direction:true,size:true,pattern:true,count:[11,17]},
-    camera:[[0,[-1.38,2.09,6.81],[0,2.0,0],44],[.34,[.64,2.28,6.62],[0,2.1,0],44],[.52,[1.38,2.56,6.62],[0,2.1,0],44],[.6,[1.47,2.66,9.02],[0,2.2,0],50],[1,[-.83,2.28,7.91],[0,2.1,0],48]]}
+    camera:[[0,[-1.38,2.09,6.81],[0,2.0,0],44],[.34,[.64,2.28,6.62],[0,2.1,0],44],[.52,[1.38,2.56,6.62],[0,2.1,0],44],[.6,[1.47,2.66,9.02],[0,2.2,0],50],[1,[-.83,2.28,7.91],[0,2.1,0],48]]},
+  {form:'evergreen',short:'Christmas Evergreen',element:'Nature',scale:'epic',colors:['#d0521a','#ffb03e','#fff2cf'],duration:20,
+    name:'A spark sinks into the snow and a Christmas tree grows out of it, bough by bough, until glass, gifts and lamps cover it. At its top a great star opens, and its fire writes Merry Christmas into the night.',
+    keywords:'christmas tree xmas evergreen fir pine winter holiday star baubles ornaments garland lamps lights gifts presents snow new year',
+    hits:[[13,1,5.6,'wave',1.8]],phases:[[0,'Gather'],[1.3,'Grow'],[5,'Bloom'],[9.15,'Rise'],[13,'Impact'],[18.3,'Dissolve']],sort:{type:'growth',role:'ambient'},
+    seed:{layout:3,order:3,direction:true,size:true,pattern:true,path:true,count:[44,62],arms:[4,6],star:true},
+    fit:.70,camera:[[0,[-1.5,3.4,13.2],[0,3.7,0],38],[1,[1.5,3.4,13.2],[0,3.7,0],38]],
+    flight:[[0,-172,5.6,1.25,.75,42],[1.4,-166,5.3,1.2,.75,42],[3.2,-151,6.2,2.1,2.1,44],[5.1,-118,6.2,3.6,3.6,44],[6.6,-80,5.8,3.1,2.9,42],[8.3,-38,5.5,1.65,1.15,42],[9.9,-12,5.8,1.65,1.35,42],[11.4,13,6.0,3.4,3.6,43],[13,28,10.4,3.7,3.8,42],[14.3,35,12.9,3.8,3.8,39.5],[20,44,13.3,3.7,3.82,38]]}
 ]

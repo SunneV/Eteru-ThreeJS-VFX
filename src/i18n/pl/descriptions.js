@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Bańka mydlana wielkości drzwi wzbiera z kałuży, pełna mgły.",
   fx4959Part2:"Jej barwy płyną i cienieją, aż pęka w zwolnionym tempie, a mgła zostaje sama.",
   fx4960:"Blok powietrza pokazuje inne miejsce.",
-  fx4960Part2:"Jego plastry się rozjeżdżają, obraz zawisa, rozpada się na sześciany, cofa się i gaśnie jak stary ekran."
+  fx4960Part2:"Jego plastry się rozjeżdżają, obraz zawisa, rozpada się na sześciany, cofa się i gaśnie jak stary ekran.",
+  fx4961:"Iskra zapada w śnieg i gałąź po gałęzi wyrasta z niej choinka, aż pokryją ją bombki, prezenty i lampki.",
+  fx4961Part2:"Na czubku otwiera się wielka gwiazda, a jej ogień wypisuje w nocy Merry Christmas."
 }

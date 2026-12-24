@@ -8,5 +8,6 @@ import singingSand from './singingSand.js'
 import silverShoal from './silverShoal.js'
 import irisBubble from './irisBubble.js'
 import realityGlitch from './realityGlitch.js'
+import evergreen from './evergreen.js'
 
-export const forms={devouredStar,veiltailDuel,spiderLily,frozenThunder,moonMedusa,goldenWillow,singingSand,silverShoal,irisBubble,realityGlitch}
+export const forms={devouredStar,veiltailDuel,spiderLily,frozenThunder,moonMedusa,goldenWillow,singingSand,silverShoal,irisBubble,realityGlitch,evergreen}

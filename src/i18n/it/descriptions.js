@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Una bolla di sapone alta come una porta si gonfia da una pozza, piena di nebbia.",
   fx4959Part2:"I suoi colori scorrono e si assottigliano finché si strappa al rallentatore e la nebbia resta sola.",
   fx4960:"Un blocco d'aria mostra un altro luogo.",
-  fx4960Part2:"Le sue fette vanno fuori tempo, l'immagine si blocca, esplode in cubi, torna indietro e si spegne come un vecchio schermo."
+  fx4960Part2:"Le sue fette vanno fuori tempo, l'immagine si blocca, esplode in cubi, torna indietro e si spegne come un vecchio schermo.",
+  fx4961:"Una scintilla affonda nella neve e ne cresce, ramo dopo ramo, un albero di Natale che si copre di vetro, regali e luci.",
+  fx4961Part2:"In cima si apre una grande stella e il suo fuoco scrive Merry Christmas nella notte."
 }

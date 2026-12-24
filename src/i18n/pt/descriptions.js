@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Uma bolha de sabão da altura de uma porta cresce de uma poça, cheia de névoa.",
   fx4959Part2:"Suas cores correm e se afinam até ela se rasgar em câmera lenta, e a névoa fica sozinha.",
   fx4960:"Um bloco de ar mostra outro lugar.",
-  fx4960Part2:"Suas fatias perdem o compasso, a imagem trava, explode em cubos, volta atrás e se apaga como uma tela antiga."
+  fx4960Part2:"Suas fatias perdem o compasso, a imagem trava, explode em cubos, volta atrás e se apaga como uma tela antiga.",
+  fx4961:"Uma faísca afunda na neve e dela cresce, galho a galho, uma árvore de Natal que se cobre de vidro, presentes e luzes.",
+  fx4961Part2:"No topo abre-se uma grande estrela, e o seu fogo escreve Merry Christmas na noite."
 }

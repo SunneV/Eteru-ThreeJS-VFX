@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Kapı boyunda bir sabun köpüğü, sis dolu olarak bir birikintiden kabarır.",
   fx4959Part2:"Renkleri akar ve incelir, ağır çekimde yırtılır ve sis tek başına kalır.",
   fx4960:"Bir hava bloğu başka bir yeri gösterir.",
-  fx4960Part2:"Dilimleri kayar, görüntü donar, küplere patlar, geri sarar ve eski bir ekran gibi söner."
+  fx4960Part2:"Dilimleri kayar, görüntü donar, küplere patlar, geri sarar ve eski bir ekran gibi söner.",
+  fx4961:"Bir kıvılcım kara gömülür ve içinden dal dal bir Noel ağacı büyür, sonunda cam süsler, hediyeler ve ışıklarla kaplanır.",
+  fx4961Part2:"Tepesinde büyük bir yıldız açılır ve ateşi geceye Merry Christmas yazar."
 }

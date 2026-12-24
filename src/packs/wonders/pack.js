@@ -16,7 +16,7 @@ function catalog(){
     return {
       id:first+variant,cat:'living-wonders',kind:'wonder',variant,short,name,inspiration:title,element,scaleTag:scale,keywords,
       colors:[...colors],size:1,energy:1,mods:[],loop,duration,
-      contacts:hits.map(([t,power,y=1])=>({at:at(t),type:'impact',power,span:.2,x:0,y,point:[0,y,0]})),
+      contacts:hits.map(([t,power,y=1,type='impact',span=.2])=>({at:at(t),type,power,span,x:0,y,point:[0,y,0]})),
       phases:phases.map(([t,label])=>[at(t),label])
     }
   })
@@ -36,5 +36,5 @@ export default definePack({key:'wonders',label:title,search:{fresh:true},catalog
         hint((s,ui)=>ui.names?.(s)?.[1]??s.name),...keys.map(range)
       ]},
     search:{families:['spells','elements'],tags:'wonder living creature cosmos flower spectacle',classify:s=>wonders[s.variant]?.sort??wonders[0].sort},
-    interface:{anchors:{origin:[0,0,0]},events:['impact'],actions:['start','stop','fade']}
+    interface:{anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
   })]})

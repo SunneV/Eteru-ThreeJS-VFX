@@ -3075,5 +3075,7 @@ export const prose={
   fx4959:"Una pompa de jabón alta como una puerta se hincha desde un charco, llena de niebla.",
   fx4959Part2:"Sus colores corren y se afinan hasta que se rasga a cámara lenta y la niebla queda sola.",
   fx4960:"Un bloque de aire muestra otro lugar.",
-  fx4960Part2:"Sus láminas pierden el compás, la imagen se cuelga, estalla en cubos, retrocede y se apaga como una pantalla vieja."
+  fx4960Part2:"Sus láminas pierden el compás, la imagen se cuelga, estalla en cubos, retrocede y se apaga como una pantalla vieja.",
+  fx4961:"Una chispa se hunde en la nieve y de ella crece, rama a rama, un árbol de Navidad que se cubre de cristal, regalos y luces.",
+  fx4961Part2:"En lo alto se abre una gran estrella y su fuego escribe Merry Christmas en la noche."
 }

@@ -84,7 +84,7 @@ test('catalog lint: title/description length, punctuation, family uniqueness, an
     familyTitles.get(fam).add(tl)
     familyDescs.get(fam).add(dl)
   }
-  assert.equal(cards.length,3432)
+  assert.equal(cards.length,3433)
   assert.equal(cards.reduce((sum,c)=>sum+variations(c).length,0),effects.length)
 })
 

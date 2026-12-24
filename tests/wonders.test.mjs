@@ -7,6 +7,8 @@ import {cameraOf,runtimeOf} from '../src/core/registry.js'
 import * as words from '../src/i18n/en/seedPlan.js'
 import {wonders} from '../src/packs/wonders/list.js'
 import {forms} from '../src/packs/wonders/forms/index.js'
+import {arcsOf,greetingOf} from '../src/packs/wonders/evergreen/letters.js'
+import {WHEN} from '../src/packs/wonders/evergreen/tree.js'
 
 const first=4951,seeds=Array.from({length:60},(_,i)=>i*7919+3)
 const stateOf=(i,patch)=>({...defaultState(first+i),...patch})
@@ -31,7 +33,8 @@ test('every wonder has its own form, words and moments',()=>{
   assert.deepEqual(Object.keys(forms).sort(),wonders.map(w=>w.form).sort())
   for(const w of wonders){
     assert.ok(w.name.length>90&&w.name.split('. ').length===2,w.short+' needs two sentences')
-    assert.ok(w.duration>=7&&w.duration<=12,w.short)
+    // A wonder with a camera flight of its own may tell a longer story.
+    assert.ok(w.duration>=7&&w.duration<=(w.flight?20:12),w.short)
     assert.deepEqual(w.phases.map(p=>p[0]),[...w.phases.map(p=>p[0])].sort((a,b)=>a-b),w.short)
     // The blow has a run-up and leaves time for what follows.
     const [blow]=[...w.hits].sort((a,b)=>b[1]-a[1])
@@ -94,6 +97,53 @@ test('a phone held upright shows a wonder from the same place, through a wider l
   for(const [i,w] of wonders.entries()){
     const frame=cameraOf(stateOf(i)).frame(stateOf(i),.5)
     assert.equal(frame.fitAspect,undefined,w.short+' would back into the hills')
-    assert.ok(frame.fitLens>=1&&frame.fitLens<=1.4,w.short)
+    // A tree is taller than wide: it asks for less width than height.
+    assert.ok(frame.fitLens>=(w.form==='evergreen'?.65:1)&&frame.fitLens<=1.4,w.short)
   }
+})
+
+test('the tree is dressed in one line: up with the wood, down with the glass, up with the lamps, the star last',()=>{
+  const {sink,grow,hang,give,light,lit,star,write,written,fade,ash}=WHEN,moments=[sink,grow,hang,give,light,lit,star,write,written,fade,ash]
+  assert.deepEqual(moments,[...moments].sort((a,b)=>a-b))
+  const evergreen=wonders.find(w=>w.form==='evergreen')
+  assert.equal(evergreen.hits[0][0],star)
+  assert.ok(star-lit>.5,'the night holds its breath before the star')
+  assert.ok(fade-written>=2.5,'the words stand long enough to be read')
+  assert.ok(ash>fade&&ash<evergreen.duration-1,'the words go before the tree')
+})
+
+test('a camera flight has no cut, no stop and no jerk',()=>{
+  for(const [i,w] of wonders.entries())if(w.flight){
+    const camera=cameraOf(stateOf(i)),hz=60,n=w.duration*hz,eyes=Array.from({length:n+1},(_,k)=>camera.frame(stateOf(i),k/n).eye)
+    const step=(a,b)=>a.map((x,j)=>(b[j]-x)*hz),speeds=eyes.slice(1).map((e,k)=>step(eyes[k],e)),pushes=speeds.slice(1).map((v,k)=>Math.hypot(...step(speeds[k],v)))
+    const pace=speeds.map(v=>Math.hypot(...v))
+    assert.ok(Math.max(...pace)<4&&Math.min(...pace.slice(0,-hz))>.05,w.short+' '+Math.min(...pace)+'..'+Math.max(...pace))
+    assert.ok(Math.max(...pushes)<5,w.short+' pushes '+Math.max(...pushes))
+    for(const [k,push] of pushes.slice(1).entries())assert.ok(Math.abs(push-pushes[k])<.5,w.short+' jerks at '+k/hz)
+  }
+})
+
+test('the greeting keeps its words whatever its swashes do',()=>{
+  const arcs=[0,1,2].map(swash=>arcsOf(greetingOf(swash)))
+  for(const swash of [0,1,2]){
+    const words=greetingOf(swash)
+    assert.deepEqual(words.map(w=>w.strokes.length),greetingOf(0).map(w=>w.strokes.length))
+    assert.ok(words.every(w=>w.strokes.every(s=>(s.length-2)%6===0&&s.every(Number.isFinite))))
+    // The fire runs along it from the first letter to the last.
+    let at=0
+    for(const a of arcs[swash]){assert.ok(a.from>=at-1e-9&&a.part>0);at=a.from}
+    assert.ok(Math.abs(at+arcs[swash].at(-1).part-1)<1e-9)
+  }
+  assert.equal(new Set(arcs.map(a=>JSON.stringify(a.map(r=>r.p)))).size,3)
+})
+
+test('the lit tree can stand behind another effect without its greeting and flying light',()=>{
+  const state=stateOf(wonders.findIndex(w=>w.form==='evergreen'),{lod:1}),names=alone=>{
+    const root=new Group(),tick=forms.evergreen(root,state,{alone}),list=[]
+    tick(16,0,0);root.traverse(o=>{if(o.isMesh)list.push(o.name)});tick.dispose()
+    return list
+  }
+  const all=names(true),calm=names(false)
+  assert.ok(['Greeting','Line of energy','Sparks','Light'].every(n=>all.includes(n)&&!calm.includes(n)),calm.join())
+  assert.ok(['Snow on the land','Trunk','Boughs','Baubles','Gifts','Lamps','Star','Glory'].every(n=>calm.includes(n)),calm.join())
 })
