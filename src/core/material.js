@@ -2,6 +2,7 @@ import * as T from 'three'
 import {resolveChunks} from './glsl/index.js'
 import {wrapPlayEnvelope} from './glsl/envelope.js'
 import {lookIndex} from './glsl/style.js'
+import {wholePowers} from './glsl/whole.js'
 
 // One catalog sweep produces about 1,160 distinct programs. Leave room for
 // user variations without retaining every shader ever previewed.
@@ -34,8 +35,8 @@ export function compileShaderPair({vertex,fragment,vertexChunks,fragmentChunks,c
     return cached
   }
   cacheMisses++
-  let vs=prependChunks(vertex,vAll)
-  let fs=prependChunks(fragment,fAll)
+  const vs=wholePowers(prependChunks(vertex,vAll))
+  let fs=wholePowers(prependChunks(fragment,fAll))
   if(colorspace!==false)fs=injectBeforeMainEnd(fs)
   if(envelope)fs=wrapPlayEnvelope(fs)
   const entry={vertexShader:vs,fragmentShader:fs,key:nextShaderKey++}

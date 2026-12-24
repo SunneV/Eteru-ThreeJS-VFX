@@ -9,6 +9,7 @@ export * from './hash.js'
 export * from './noise.js'
 export * from './envelope.js'
 export * from './style.js'
+export * from './whole.js'
 
 export const GLSL_CHUNKS={
   sat:math.sat,

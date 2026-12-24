@@ -24,6 +24,17 @@ test('shader cache evicts cold entries without reusing keys across clears',()=>{
   const pair=(vertex,fragment)=>compileShaderPair({vertex,fragment,colorspace:false})
   assert.notEqual(pair('ab','c').key,pair('a','bc').key)
 })
+// GLSL leaves pow open below zero: phones answer with NaN where a desktop multiplies.
+test('whole powers are multiplied out, so a base below zero is safe on every device',()=>{
+  const pair=compileShaderPair({vertex:'void main(){float a=pow(uv.x-.5,4.);}',fragment:'void main(){float a=pow(pow (b-1.,2.)-c,3.0)+pow(d,1.5)+pow(d,k);vec3 e=pow(f,vec3(2.));}'})
+  assert.match(pair.vertexShader,/float whole4\(float x\)[\s\S]+a=whole4\(uv\.x-\.5\);/)
+  assert.ok(pair.fragmentShader.includes('a=whole3(whole2(b-1.)-c)+pow(d,1.5)+pow(d,k);vec3 e=whole2(f);'))
+  for(const n of [2,3])assert.equal(pair.fragmentShader.split('float whole'+n+'(float x)').length,2)
+  // A finished source that goes through once more keeps one set of helpers.
+  const again=compileShaderPair({vertex:pair.vertexShader,fragment:pair.fragmentShader})
+  assert.equal(again.vertexShader,pair.vertexShader)
+  assert.equal(again.fragmentShader,pair.fragmentShader)
+})
 test('materials isolate uniform names while preserving live shared cells',()=>{
   const uniforms={time:{value:0}}
   const a=fxMaterial({...sources,uniforms}),b=fxMaterial({...sources,uniforms})
