@@ -4,6 +4,48 @@ import {prismFacets} from './facets.js'
 import {prismScore} from './score.js'
 import {prismCatalog} from './catalog.js'
 import {frontier} from '../../shared/frontier.js'
+import {crystalWings} from './wings.js'
+
+// Enamel of a facet. Wings add the heat of their strokes.
+const glass=(fine,wings=false)=>`
+      uniform vec3 dusk,accent,tip;
+      uniform float time,phase,mode;
+      varying vec3 uvw,local;
+      varying vec4 info;${wings?'varying vec2 beat;':''}
+      void main(){
+        vec3 d=uvw/max(fwidth(uvw),vec3(.00001));
+        float distanceEdge=min(d.x,min(d.y,d.z));
+        float edge=1.-smoothstep(.14,1.03,distanceEdge);${wings?`
+        // A plate seen from its side is all border, it must not turn white.
+        vec3 slim=fwidth(uvw);
+        edge*=1.-.75*smoothstep(.1,.4,max(slim.x,max(slim.y,slim.z)));`:''}
+        vec3 normal=normalize(cross(dFdx(local),dFdy(local))+vec3(1e-7));
+        float light=dot(normal,normalize(vec3(-.32,.68,.69)))*.5+.5;
+        float tone=.69*info.x+.31*light;
+        float cell=floor(tone*5.)*.25;
+        vec3 enamel=mix(dusk,accent,.086+.76*cell);
+        vec3 facets=mix(enamel,tip,.84*smoothstep(.57,.85,tone));
+        float lead=pow(max(0.,1.-info.z),3.);
+        float flash=exp(-abs(uvw.z+.37*uvw.x+info.z*2.-1.03)*27.);
+        float stripe=step(.51,info.x)*smoothstep(.53,.87,uvw.z);
+        vec3 col=facets*(.63+.51*cell)+tip*(.58*flash+.43*stripe+.36*lead);
+        vec3 rim=mix(dusk*.57,tip*1.32,smoothstep(.47,.67,info.x));
+        col=mix(col,rim,edge*.84);
+        ${fine?`
+        float notch=abs(uvw.z+.25*uvw.y-.58);
+        float foil=1.-smoothstep(.004,.023+fwidth(notch),notch);
+        col+=tip*foil*.32*step(.49,info.x);
+        `:''}
+        if(mode==0.)col=mix(col,vec3(dot(col,vec3(.27,.62,.11))),.21)*.79;
+        if(mode==3.)col=mix(floor(col*4.+.39)*.25,dusk*.21,step(.66,edge));
+        ${wings?`// A stroke drives light to the tips, there the crystal is thinnest. It runs
+        // along the edges, dark facets stay dark: they are what makes it crystal.
+        col+=tip*(beat.x*.6*edge*(.2+.8*beat.y)*(.3+.7*smoothstep(.47,.67,info.x))+.5*smoothstep(.72,1.1,beat.y)*(.2+.8*edge));
+        `:''}float fade=smoothstep(.0,.16,info.w)*(1.-smoothstep(86.,100.,phase));
+        if(fade<.005)discard;
+        gl_FragColor=vec4(col,fade*(info.y>1.5?.85:.96));
+      }
+    `
 
 // The common renderer owns the animation clock. Collect matching faces at
 // each scored gesture without touching its random stream or launch times.
@@ -12,10 +54,21 @@ export function prism(group,r){
   const lod=r.lod??0,fine=lod<2&&r.quality!=='eco'
   const {sin,PI}=Math,tau=PI*2
   const {foil,node,track,frame,add,finish}=prismFacets(fine)
-  const first=group.children.length
+  const first=group.children.length,pairs=[]
   const update=frontier(group,r,(idx,tools)=>{
     const script=r.script||prismCatalog()[idx].script
     const api={...tools}
+    // Their plates are no longer fragments of the common batch. The random
+    // stream runs on as if they were, so the rest of the score keeps its shape.
+    const skip=n=>{while(n--)tools.random()}
+    for(const cue of script.split(' '))if(cue[0]==='F')pairs.push(crystalWings({...r,script},Number(cue.slice(1)),{fine,lod}))
+    api.wings=t=>{pairs.find(pair=>pair.from===t).spread();skip(14*13)}
+    api.quill=(t,tip,width)=>{
+      const pair=pairs.find(pair=>t>pair.from&&t<pair.until-20)
+      if(!pair)return false
+      pair.quill(t,tip,width,.35);skip(13)
+      return true
+    }
     const collect=(name,action)=>{api[name]=(...args)=>{action(...args);return tools[name](...args)}}
     collect('rock',(t,p,v,w=.43,life=49)=>foil(t,p,add(p,v),w,life))
     collect('line',(t,p,q,w=.12,dt=13)=>{
@@ -114,42 +167,12 @@ export function prism(group,r){
         if(reveal<.001)gl_Position=vec4(3.,3.,1.,1.);
       }
     `,
-    fragment:`
-      uniform vec3 dusk,accent,tip;
-      uniform float time,phase,mode;
-      varying vec3 uvw,local;
-      varying vec4 info;
-      void main(){
-        vec3 d=uvw/max(fwidth(uvw),vec3(.00001));
-        float distanceEdge=min(d.x,min(d.y,d.z));
-        float edge=1.-smoothstep(.14,1.03,distanceEdge);
-        vec3 normal=normalize(cross(dFdx(local),dFdy(local))+vec3(1e-7));
-        float light=dot(normal,normalize(vec3(-.32,.68,.69)))*.5+.5;
-        float tone=.69*info.x+.31*light;
-        float cell=floor(tone*5.)*.25;
-        vec3 enamel=mix(dusk,accent,.086+.76*cell);
-        vec3 facets=mix(enamel,tip,.84*smoothstep(.57,.85,tone));
-        float lead=pow(max(0.,1.-info.z),3.);
-        float flash=exp(-abs(uvw.z+.37*uvw.x+info.z*2.-1.03)*27.);
-        float stripe=step(.51,info.x)*smoothstep(.53,.87,uvw.z);
-        vec3 col=facets*(.63+.51*cell)+tip*(.58*flash+.43*stripe+.36*lead);
-        vec3 rim=mix(dusk*.57,tip*1.32,smoothstep(.47,.67,info.x));
-        col=mix(col,rim,edge*.84);
-        ${fine?`
-        float notch=abs(uvw.z+.25*uvw.y-.58);
-        float foil=1.-smoothstep(.004,.023+fwidth(notch),notch);
-        col+=tip*foil*.32*step(.49,info.x);
-        `:''}
-        if(mode==0.)col=mix(col,vec3(dot(col,vec3(.27,.62,.11))),.21)*.79;
-        if(mode==3.)col=mix(floor(col*4.+.39)*.25,dusk*.21,step(.66,edge));
-        float fade=smoothstep(.0,.16,info.w)*(1.-smoothstep(86.,100.,phase));
-        if(fade<.005)discard;
-        gl_FragColor=vec4(col,fade*(info.y>1.5?.85:.96));
-      }
-    `
+    fragment:glass(fine)
   })
   const mesh=new T.Mesh(geometry,material)
   mesh.frustumCulled=false;mesh.renderOrder=4;mesh.name='Prism · folded optics'
   group.add(mesh)
-  return update
+  if(!pairs.length)return update
+  const strokes=pairs.map(pair=>pair.mount(group,uniforms,glass(fine,true)))
+  return (...args)=>{update(...args);for(const beat of strokes)beat()}
 }

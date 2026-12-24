@@ -1,13 +1,13 @@
 // The inner engraving lies physically behind the front skin. At oblique
 // angles the near and far glyphs diverge. Neither mesh moves over time.
-export function innerSkin(add,surface,round,raising,breaking){
-  const inner=add(surface,`
+export function innerSkin(add,surface,round,raising,breaking,carried=''){
+  const inner=add(surface,`${carried}
     attribute float part;
     void main(){
       P=position;tile=uv;groupID=part;
       vec3 center=vec3(0.,2.71,0.);
       vec3 v=center+(P-center)*vec3(.972,.972,.935);
-      ${round?'':'v.z-=.178;'}
+      ${round?'':'v.z-=.178;'}${carried&&'v=poised(v,poise,hit);'}
       gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);
     }`,`
     float band(float p,float w){return 1.-smoothstep(w,w+fwidth(p)+.003,abs(p));}

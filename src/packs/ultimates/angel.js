@@ -1,15 +1,13 @@
 import * as T from 'three'
-import {bindAngelWings} from '../../combat/angelWings.js'
 import {createAngelHalos} from '../../combat/angelHalos.js'
 import {sat,smooth} from '../../combat/math.js'
 import {seal} from '../../combat/surfaces.js'
 import {buildGeometry} from '../../core/geometry/index.js'
+import {swordWings} from './angelWings.js'
 
 const guardY=2.97
-const beat={
-  start:0,ready:.12,release:.82,end:2.08,
-  angel:{lift:.37,hover:.63,launch:.82,contact:1,flight:.18}
-}
+// Shares of the time before the blow: when the blade lets go and how long it falls.
+const release=.82,fall=.18
 const haloNormal=new T.Vector3(0,.27,1).normalize()
 const origin=new T.Vector3()
 
@@ -58,8 +56,7 @@ export function angelStrike(stage,colors,emit){
   rig.add(sword)
   stage.add(rig)
   const options={wingSpan:1,wingPitch:6,wingMotion:'falcon'}
-  const back={left:new T.Vector3(),right:new T.Vector3(),quaternion:new T.Quaternion()}
-  const wings=bindAngelWings(rig,colors,true,options)
+  const wings=swordWings(rig,colors,options)
   const halo=seal(rig,colors)
   const center=new T.Vector3(0,guardY,-.45)
   const rings=createAngelHalos(stage,colors,true)
@@ -85,29 +82,29 @@ export function angelStrike(stage,colors,emit){
     const t=cast.age-cast.impact
     const clock=cast.age/cast.impact
     const reveal=smooth(clock/.34)
-    const plunge=sat((clock-beat.release)/beat.angel.flight)
+    const plunge=sat((clock-release)/fall)
     const fade=1-smooth((t-.63)/.54)
     const rise=(1.68+.46*smooth(clock/.72))*(1-plunge**3)
     const size=(.94+.14*power)*reveal
     rig.visible=size*fade>.001
     if(rig.visible){
-      rig.position.set(0,rise-.58*smooth(t/.093),-.56*(1-plunge**3))
-      rig.rotation.y=(1-reveal)*1.54
+      // The blade is the body: it sinks and is thrown up by its wings until the
+      // ground holds it.
+      const free=1-plunge**3,[lifted,lean,,tilt]=wings.follow(cast)
+      rig.position.set(0,rise-.58*smooth(t/.093)+lifted*3.1*free,-.56*free)
+      rig.rotation.set(lean*.8*free,(1-reveal)*1.54,tilt*free)
       rig.scale.setScalar(size)
       sword.scale.set(fade,fade,fade)
-      rig.updateWorldMatrix(true,false)
-      rig.getWorldQuaternion(back.quaternion)
-      back.left.set(.14,guardY*fade,-.09).applyMatrix4(rig.matrixWorld)
-      back.right.set(-.14,guardY*fade,-.09).applyMatrix4(rig.matrixWorld)
       options.wingSpan=.94+.15*power
-      wings.update(clock,beat,back,'ultimate')
+      wings.update(cast,fade)
       // The weapon sockets sit higher than a character's shoulder girdle.
-      // Bank each fan outwards until the blade drops to the floor.
+      // Bank each fan outwards until the blade is in the ground.
+      const landed=smooth((t+.1)/.4)
       for(let i=0;i<2;i++){
         const fan=wings.roots[i]
-        const opening=1-smooth((clock-.36)/.12)
-        fan.rotateZ((i?1:-1)*(.36+.05*opening-.29*plunge))
-        fan.scale.set(1,.66-.11*opening+.21*plunge,.76)
+        fan.position.set(i?-.14:.14,guardY*fade,-.09)
+        fan.rotation.set(0,0,(i?1:-1)*(.33-.27*landed))
+        fan.scale.set(1+.1*landed,.7+.25*landed,.76)
       }
       center.y=guardY*fade
       halo(center,haloNormal,1.28+.28*power,.83*reveal*fade,clock*.9)

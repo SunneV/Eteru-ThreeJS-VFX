@@ -33,17 +33,19 @@ export function nearSurface(s,x,y){
 }
 
 // Most effects move the fill over a rigid shell. Only separated panels
-// change either the projection or the winding of the silhouette.
-export function projectSurface(variant,low,split,damage,seed,hash){
+// change either the projection or the winding of the silhouette. Wings move:
+// `carry` takes a resting point to its place of this moment.
+export function projectSurface(variant,low,split,damage,seed,hash,carry){
   const grid=surface(variant,low)
-  if(grid.ready&&grid.split===split&&(!split||grid.damage===damage&&grid.seed===seed))return grid
+  if(!carry&&grid.ready&&grid.split===split&&(!split||grid.damage===damage&&grid.seed===seed))return grid
   const {n,w,h,stride,p,X,Y,side}=grid,row=w+1
   grid.runs.length=grid.edges.length=0
   for(let i=0;i<n;i++){
     const scale=split?(.21+hash(i)*.32)*damage*damage:0
     const displacement=split?Math.sin(i*53)*damage:0
     for(let k=i*stride,end=k+stride;k<end;k++){
-      const x=p[k*3],y=p[k*3+1],depth=p[k*3+2]+displacement
+      let x=p[k*3],y=p[k*3+1],depth=p[k*3+2]+displacement
+      if(carry)[x,y,depth]=carry(x,y,depth)
       X[k]=x+.095*depth+x*scale
       Y[k]=y-.159*depth+(y-2.73)*scale
     }
@@ -56,7 +58,7 @@ export function projectSurface(variant,low,split,damage,seed,hash){
       recordRow(grid,start,j)
     }
   }
-  grid.ready=true;grid.split=split;grid.damage=damage;grid.seed=seed
+  grid.ready=!carry;grid.split=split;grid.damage=damage;grid.seed=seed
   return grid
 }
 

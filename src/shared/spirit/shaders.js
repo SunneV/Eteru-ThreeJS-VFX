@@ -1,3 +1,5 @@
+import {wings} from './flights.js'
+
 const head=`
     uniform vec3 lo,mid,hi;
     uniform vec2 wind;
@@ -7,21 +9,25 @@ const head=`
     float gate(){return smoothstep(.0,.021,age)*(1.-smoothstep(.88,1.,age));}
   `
 
-function ink(detail){
-  const vertex=head+`
+// `air`: the code of flights.js for a score with wings, else ''.
+function ink(detail,air=''){
+  const vertex=head+air+`
     attribute vec4 pathN,record;
     attribute vec3 tint;
     void main(){
       float f=record.x,z=(age-record.y)/record.z;
       float delay=f*.425;
-      float p=z-delay;
+      float p=z-delay;${air&&`
+      vec4 flown=vec4(0.);
+      if(air.z>0.&&air.z<${wings}.5){flown=inked(f);z=flown.x;p=flown.y;}`}
       float begin=smoothstep(.0,.099,p);
       float end=1.-smoothstep(.26,.65,p);
       float alpha=begin*end*gate();
       if(z<0.||z>1.1){gl_Position=vec4(2.,2.,2.,1.);px=ink=vec4(0.);return;}
       vec3 at=position;
       float n=record.w;
-      vec3 tangent=pathN.xyz;
+      vec3 tangent=pathN.xyz;${air&&`
+      if(air.z>0.){at=aloft(position,f);tangent=aloft(position+.05*tangent,f)-at;}`}
       float progress=sat(z);
       float fade=pow(sat(4.*f*(1.-f)),tint.x<.5?.71:.21);
       float off=.023*sin(f*16.+n*48.-time*4.)+.009*cos(f*35.-time*7.5);
@@ -33,7 +39,10 @@ function ink(detail){
       vec4 mv=modelViewMatrix*vec4(at,1.);
       vec2 dir=normalize((modelViewMatrix*vec4(tangent,0.)).xy+vec2(.0001));
       float side=pathN.w*fade*(.65+.55*begin)*(.55+.45*end);
-      side*=mode==3.?1.34:mode==1.?.83:1.;
+      side*=mode==3.?1.34:mode==1.?.83:1.;${air&&`
+      // The air spreads the feathers, a stroke drives fresh ink out to the tips.
+      side*=1.+.3*clamp(flown.w,-.5,1.);
+      p-=.14*min(1.,flown.z)*smoothstep(.15,.24,p)*(1.-smoothstep(.24,.32,p));`}
       mv.xy+=vec2(-dir.y,dir.x)*side*1.28*length(modelViewMatrix[0].xyz);
       px=vec4(f,sign(pathN.w)*1.28,sat(p),alpha);
       ink=vec4(tint.x,n,tint.z,abs(pathN.w));
@@ -107,6 +116,7 @@ function ink(detail){
 
 export const fineInk=ink(true)
 export const plainInk=ink(false)
+export const wingedInk=ink
 export const sparks={
   vertex:head+`
     attribute vec4 flight,trail;attribute vec3 parcel;

@@ -2,8 +2,9 @@ import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {gestureWindows} from './spiritTechniques.js'
 import {spiritBrush} from './spirit/brush.js'
+import {flightCode,scoreFlights} from './spirit/flights.js'
 import {gestures} from './spirit/gestures.js'
-import {fineInk,plainInk,sparks} from './spirit/shaders.js'
+import {fineInk,plainInk,sparks,wingedInk} from './spirit/shaders.js'
 
 // Curse, Breath and authored motifs share this positional interface.
 function extensionTools({stroke,line,ellipse,radial,polygon,burst,flash,random,jitter}){
@@ -15,10 +16,10 @@ function extensionTools({stroke,line,ellipse,radial,polygon,burst,flash,random,j
   }
 }
 
-function paint(brush,windows,extras){
+function paint(brush,windows,extras,flights){
   let api
   for(const beat of windows){
-    brush.select(beat.start,beat.span,beat.rotation)
+    brush.select(beat.start,beat.span,beat.rotation,flights.of(beat))
     const shape=beat.shape
     if(typeof shape==='string'&&Object.hasOwn(gestures,shape)){
       gestures[shape](brush.tools,shape)
@@ -60,14 +61,19 @@ export function spirit(group,r,extras,{windows,motif,domain=false,water=false,ma
   const uniforms={lo:u(palette[0]),mid:u(palette[1]),hi:u(palette[2]),age:u(0),time:u(0),wind:u(new T.Vector2()),power:u(r.turbulence??1),mode:u(mode),theme:u(mood)}
   const budget=[1,.82,.59,.39][r.lod]??1
   const detail=Math.max(.34,budget*(cel?.91:1)*(r.quality==='ultra'?1.12:1))
-  const brush=spiritBrush(r,{detail,domain,water,main})
-  const api=paint(brush,windows||gestureWindows(r),extras)
+  windows||=gestureWindows(r)
+  // Wings hang on masses worked out beforehand.
+  const flights=scoreFlights(r,windows),winged=flights.list.length>0
+  const brush=spiritBrush(r,{detail,domain,water,main,winged})
+  const api=paint(brush,windows,extras,flights)
   if(main&&motif){
     brush.unrotate()
     motif(group,r,uniforms,motifTools(brush,api??extensionTools(brush.tools)))
   }
 
-  draw(group,uniforms,brush.lines,budget>.6?fineInk:plainInk,7)
+  const fine=budget>.6
+  if(winged)draw(group,{...uniforms,...flights.uniforms},brush.lines,wingedInk(fine,flightCode(flights.list,r.lod<2)),7)
+  else draw(group,uniforms,brush.lines,fine?fineInk:plainInk,7)
   draw(group,uniforms,brush.sparks,sparks,9)
   return (time,wx,wz)=>{
     uniforms.time.value=time

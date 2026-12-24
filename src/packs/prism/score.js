@@ -1,6 +1,6 @@
 // Share gesture timing between the renderer and the impact detector.
 export function prismScore(script,tools){
-  const {C,G,H,L,R,A,B,both,many,plus,ring,face,mix,path,arc,line,circle,spiral,zap,puff,solid,rock,dust,hit,fissure,burst,wall,roar,eddy,slide,sin,cos,PI,tau,random}=tools
+  const {C,G,H,L,R,A,B,both,many,plus,ring,face,mix,path,arc,line,circle,spiral,zap,puff,solid,rock,dust,hit,fissure,burst,wall,roar,eddy,slide,sin,cos,PI,tau,random,wings,quill}=tools
   const U=[-2.86,4.35,-.3],V=[2.86,4.35,-.3]
   // Facets are born along one edge and unfold towards the opposite tip.
   const facet=(start,origin,tip,width=.48,life=37)=>rock(start,origin,tip.map((value,i)=>value-origin[i]),width,life)
@@ -10,6 +10,9 @@ export function prismScore(script,tools){
       puff(t+j*dt,points[j],[0,0,0],w*3,2,17)
     }
   }
+  // Wings hang on a body, see wings.js. A plate that is born between them while
+  // they are open goes with them. Who only reads contacts has neither.
+  const ride=(start,tip,width)=>{if(!quill?.(start,tip,width))facet(start,C,tip,width)}
   const crown=(start,origin,radius,count,height)=>many(count,(angle,index)=>{
     const base=ring(origin,angle,radius)
     facet(start+1.5*index,base,ring(origin,angle+.18,radius*1.18,height*(index%2?.72:1)),.24)
@@ -20,7 +23,7 @@ export function prismScore(script,tools){
     C:t=>{crown(t,C,1.08,14,1.85);circle(t,C,1.21,.1,18,.21)},
     D:t=>many(4,(a,j)=>{const p=ring(G,a,2.65);line(t,p,H,.16,18);facet(t+j,p,H,.59)}),
     E:t=>roar(t,[0,2.1,-3],[0,2.28,3.8],1.53),
-    F:t=>both(s=>many(7,(a,j)=>facet(t+j,C,[s*(3.52-.21*j),4.75-.61*j,-.5+.25*j],.42))),
+    F:t=>wings?.(t),
     G:t=>{burst(t,G,1.12);facet(t,G,H,.86);crown(t,G,.74,8,2.3)},
     H:t=>{for(let j=-3;j<=3;j++){line(t+j+3,plus(G,.69*j,0),plus(H,.69*j,0),.079,17,4);line(t+5,plus(L,0,.62*j),plus(R,0,.62*j),.097,17)}},
     I:t=>{facet(t,G,[0,5.51,0],.52,49);line(t,G,[0,5.9,0],.17,14);hit(t+13,H,.73)},
@@ -36,7 +39,7 @@ export function prismScore(script,tools){
     S:t=>many(9,(a,j)=>{const p=ring(G,a,1.95);line(t+j,plus(p,.8,5.9),p,.17,14);hit(t+14+j,p,.39)}),
     T:t=>both(s=>{facet(t,plus(C,3*s,0),C,1.05);line(t,plus(C,3.45*s,0),C,.23)}),
     U:t=>many(26,(a,j)=>solid(t+random()*7,G,[cos(a)*4,4+random()*4,sin(a)*4],.1+.2*random(),0,39)),
-    V:t=>both(s=>{route(t,[G,C,[3.5*s,4,0]],8,.3);facet(t+6,C,[3*s,3.3,.15],.53)}),
+    V:t=>both(s=>{route(t,[G,C,[3.5*s,4,0]],8,.3);ride(t+6,[3*s,3.3,.15],.53)}),
     W:t=>many(11,(a,j)=>{const p=face(G,.28+.26*j,3.85);facet(t+j,G,p,.27);line(t+j,G,p,.077,17)}),
     X:t=>{line(t,U,B,.39,15);line(t+4,V,A,.39,15);hit(t+10,C,.7)},
     Y:t=>{line(t,G,C,.49,9);many(5,(a,j)=>line(t+9,C,plus(H,1.42*(j-2),0),.16,12))},

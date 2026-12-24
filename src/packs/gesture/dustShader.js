@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 
-const vertex=`
+const vertex=flown=>`
       attribute vec4 spread;
       varying vec4 plume,air;
       void main(){
@@ -30,7 +30,9 @@ const vertex=`
           vec3 vel=delta/max(.15,length(delta))*.73+gas*(.17+.84*c);
           if(kind==2||kind==7||kind==5)vel.y+=.93;
           if(kind==51||kind==13||kind==30)vel.y-=.91;
-          if(kind==33||kind==9)vel*=1.77;
+          if(kind==33||kind==9)vel*=1.77;${flown.length?`
+          // It keeps the speed of the feather that threw it.
+          if(${flown.map(n=>`kind==${n}`).join('||')})vel+=delta*7.;`:''}
           p+=vel*age+gas*weights.x*.86;
           p.xz+=wind*age*age*.097;
           p.y-=.93*age*age;
@@ -93,11 +95,11 @@ const fragment=`
         gl_FragColor=vec4(color,alpha);
       }`
 
-export function dustMaterial(uniforms,pathCode){
+export function dustMaterial(uniforms,pathCode,flown=[]){
   return fxMaterial({
     uniforms,transparent:true,blending:T.AdditiveBlending,depthWrite:false,forceSinglePass:true,side:T.DoubleSide,
     vertexChunks:['sat'],
-    vertex:pathCode+vertex,
+    vertex:pathCode+vertex(flown),
     fragment
   })
 }

@@ -1,18 +1,28 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 
-const vertex=`
+// `flown`: numbers of the paths that hang on a body, see flights.js.
+const vertex=flown=>`
     void main(){
       float age=(phase-params.y-weights.y*.044)/weights.w;
       float t=sat(age),u=position.x;
       float amp0=smoothstep(.0,.13,t)*(1.-smoothstep(.59,1.,t));
       if(age<=.0||age>=1.){fx=vec4(0.);nonce=halo=0.;gl_Position=vec4(3.,3.,3.,1.);return;}
       float layer=weights.z;
-      float echo=step(2.5,layer);
-      t=max(0.,t-echo*(.061+.07*weights.y));
+      float echo=step(2.5,layer);${flown.length?`
+      bool carried=${flown.map(n=>`params.x==${n}.`).join('||')};`:''}
+${flown.length?`      // The echo of a wing goes with it: one that came later would still hang in
+      // the air as loose hooks when a stroke has brought the wing down.
+`:''}      t=max(0.,t-echo*(.061+.07*weights.y)${flown.length?'*(carried?0.:1.)':''});
       vec3 centre=trace(u,t);
       vec4 mv=modelViewMatrix*vec4(centre,1.);
-      vec2 path=(modelViewMatrix*vec4(trace(u+.003,t)-trace(u-.003,t),0.)).xy;
+${flown.length?`      // A feather bends in steps, so its side is read over a longer piece. Where
+      // it points at the viewer that side jumps, there it gets thin.
+      float near=carried?.03:.003;
+      vec3 piece=carried?trace(min(1.,u+near),t)-trace(max(0.,u-near),t):trace(u+near,t)-trace(u-near,t);
+      vec2 path=(modelViewMatrix*vec4(piece,0.)).xy;
+      float shown=carried?smoothstep(.08,.6,length(path)/(length(piece)*length(modelViewMatrix[0].xyz)+.00001)):1.;`:
+      '      vec2 path=(modelViewMatrix*vec4(trace(u+.003,t)-trace(u-.003,t),0.)).xy;'}
       vec2 n=normalize(vec2(-path.y,path.x)+vec2(.000001));
       float taper=pow(max(0.,sin(u*3.14159265)),.68);
       int kind=int(params.x+.2);
@@ -20,13 +30,17 @@ const vertex=`
       if(kind==27)taper=pow(max(0.,sin(u*3.14159265)),.19);
       if(kind==12)taper=min(1.,.51+4.7*min(u,1.-u));
       if(kind==2||kind==5||kind==7)taper*=.85+.52*u;
-      if(layer>1.5&&kind==12)width*=.66;
+      if(layer>1.5&&kind==12)width*=.66;${flown.length?`
+      // Closed feathers lie on each other, the air spreads them.
+      vec3 blown=airOf(kind,u,t);
+      width*=(.34+.66*blown.z)*(1.+.24*clamp(blown.y,-.5,1.))*(.2+.8*shown);
+      amp0*=smoothstep(.0,.08,blown.z);`:''}
       float drift=sin(14.*u+weights.y*17.-time*2.7)*.115;
       float shift=layer==1.?weights.x*(.24+drift):0.;
       if(layer==1.&&(kind==12||kind==27||kind==26))width=0.;
-      shift+=echo*weights.x*(.8+1.6*weights.y+sin(7.*u+time*3.)*.43);
+      shift+=echo*weights.x*(.8+1.6*weights.y+sin(7.*u+time*3.)*.43)${flown.length?'*(carried?.5:1.)':''};
       float depth=(modelViewMatrix*vec4(centre-vec3(0.,2.27,0.),0.)).z/max(.001,length(modelViewMatrix[0].xyz));
-      signature=vec3(params.x,clamp(.53+.15*depth,0.,1.),params.z);
+      signature=vec3(params.x,clamp(.53+.15*depth,0.,1.),${flown.length?'blown.x':'params.z'});
       mv.xy+=n*(position.y*width+shift)*taper*sqrt(amp0)*length(modelViewMatrix[0].xyz);
       gl_Position=projectionMatrix*mv;
       fx=vec4(u,position.y,amp0,t);nonce=weights.y;halo=weights.z;
@@ -87,7 +101,7 @@ const details=`          if(kind==2||kind==5||kind==7||kind==16){
             a*=.53+.47*smoothstep(.03,.31,grain)+.27*blade;
           }`
 
-const paint=lod=>`
+const paint=(lod,flown)=>`
       uniform vec3 ink,mid,high; uniform float style,time;
       varying vec4 fx;varying float nonce,halo;varying vec3 signature;
       float warp(vec2 p){
@@ -134,7 +148,9 @@ const paint=lod=>`
           float stria=exp(-abs(.51-z-.26*wash)*14.);
           c+=high*(.32*stria+.077*wash)+mid*grain*.28;
           a*=.26+.51*fringe+.22*grain+.18*ripples;
-${details}
+${details}${flown.length?`
+          // The heat that a stroke drives out to the tips.
+          if(${flown.map(n=>`kind==${n}`).join('||')})c+=(mid*.2+high*.4)*signature.z;`:''}
           if(style==2.)c=mix(c,floor(6.*c+.5)/6.,.58);
         }
         if(style==1.)a*=.68;
@@ -143,10 +159,10 @@ ${details}
         gl_FragColor=vec4(c,a);
       }`
 
-export function strokeMaterial(uniforms,pathCode,lod){
+export function strokeMaterial(uniforms,pathCode,lod,flown=[]){
   return fxMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,uniforms,
     vertexChunks:['sat'],fragmentChunks:['hash21_d'],
-    vertex:pathCode+vertex,
-    fragment:paint(lod)
+    vertex:pathCode+vertex(flown),
+    fragment:paint(lod,flown)
   })
 }

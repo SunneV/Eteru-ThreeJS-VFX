@@ -32,7 +32,8 @@ export function celestialPaths({lod,quality,random}){
   let key=0
 
   // Material ids: filament, quill, glass, vapor, glint, etched metal.
-  // Motion ids: idle, orbit, rotate, fall, rise, flap, dart, radiate, inhale.
+  // Motion ids: idle, orbit, rotate, fall, rise, flap, dart, radiate, inhale,
+  // from 14 on those that fly with weight, see flights.js.
   function path(count,width,skin,motion,fn,{bias=0,mode=0}={}){
     const steps=mode===1?count:max(3,Math.round(count*quality))
     const points=[]

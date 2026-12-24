@@ -30,10 +30,12 @@ export const fragment=`
     }
   `
 
-export const ribbon={
+// `air`: the code of mythosFlights.js for a score with wings or feathers, else ''.
+const ribbonOf=(air='')=>({
   vertex:`
       attribute vec4 ribbon,schedule;
-      attribute vec3 neighbour;
+      attribute vec3 neighbour;${air&&`
+      varying vec3 flew;${air}`}
       void main(){
         float q=age(schedule.xy),u=ribbon.x,k=ribbon.w;
         float hit=dt(q);
@@ -55,16 +57,41 @@ export const ribbon={
           p.y+=.24*turb*sin(7.*u+chrono*6.8+k)*smoothstep(.0,.4,q);
           p.x+=turb*.087*sin(33.*u-chrono*7.+k*24.);
         }
-        vec4 mv=modelViewMatrix*vec4(p,1.);
+        ${air&&`flew=vec3(0.);
+        float way=schedule.z;
+        vec2 last=burning(way,schedule.w);
+        float burn=smoothstep(last.x,last.x+last.y,q+.14*(k-.5));
+        if(way>7.5){
+          float tick=schedule.w,ahead=u+.02;
+          vec2 blown=airOf(position,u,k,way,tick);
+          p=airborne(position,u,k,way,tick,0.);
+          dp=airborne(position+neighbour*.5,ahead,k,way,tick,0.)-p;
+          // It opens as one piece and burns down from the tips when it is over.
+          extent=smoothstep(-.05,.08,smoothstep(.0,.2,q)*1.12-u)*smoothstep(.0,.16,1.17-1.25*burn-u);
+          float live=.026*turb*sin(9.*u-chrono*5.+k*TAU)*u;
+          if(culture==1.)live+=.06*turb*sin(6.*u-chrono*7.+k*TAU)*u;
+          if(way>47.5){
+            extent=smoothstep(.0,.3,q)*(1.-burn)*(1.-smoothstep(.55,1.,u));
+            live*=2.;
+          }else if(way>15.5)extent=smoothstep(.05,.2,q-.1*k)*smoothstep(.0,.3,1.3-1.6*burn-u);
+          p.xy+=live*vec2(-.4,1.);
+          p.xz+=wind*(.018*q+.021*q*q)*p.y*.45;
+          flew=vec3(blown,way>15.5&&way<47.5?1.:0.);
+        }
+        `}vec4 mv=modelViewMatrix*vec4(p,1.);
         vec2 tangent=(modelViewMatrix*vec4(dp,0.)).xy;
         vec2 across=vec2(-tangent.y,tangent.x)/max(.0001,length(tangent));
         float halfWidth=ribbon.z*(.33+.67*sqrt(max(.0,sin(u*3.14))))*sqrt(extent);
-        mv.xy+=across*ribbon.y*halfWidth*length(modelViewMatrix[0].xyz)*1.62;
+        ${air&&`// The air spreads the vanes, a loose feather is a leaf with a point.
+        halfWidth*=1.+.3*clamp(flew.y,-.5,1.);
+        if(flew.z>.5)halfWidth=ribbon.z*sqrt(extent)*pow(max(.0,sin(3.14*pow(u,.7))),.62);
+        `}mv.xy+=across*ribbon.y*halfWidth*length(modelViewMatrix[0].xyz)*1.62;
         gl_Position=projectionMatrix*mv;
         uv0=ribbon.xy;
         vt=vec4(q,hit*extent,k,schedule.w);
       }`,
-  fragment:`
+  fragment:`${air&&`
+      varying vec3 flew;`}
       void main(){
         vec2 p=uv0;
         float u=p.x;
@@ -82,7 +109,16 @@ export const ribbon={
           lightLeak=band(edge-curl,.013)*(.19+.58*ion)*grain;
           d=mix(d,edge,.49+.22*d);
         }
-        float stroke=1.-smoothstep(.01,.91,d);
+        float stroke=1.-smoothstep(.01,.91,d);${air&&`
+        if(flew.z>.5){
+          // Fine barbs that lean to the tip on both sides of a bright quill, one
+          // vane narrower than the other and torn open here and there.
+          d=abs(p.y)*(p.y>0.?1.34:1.);
+          float barb=u*1.9-.34*d,torn=smoothstep(.78,.97,sin(barb*13.+k*40.))*smoothstep(.2,.7,d);
+          stroke=(1.-smoothstep(.72,1.,d))*(.86+.14*sin(barb*88.))*(1.-.75*torn);
+          filament=band(p.y,.055)*(1.-.7*u);
+          lightLeak=0.;
+        }`}
         float crown=pow(.5+.5*cos(u*13.+k*21.-chrono*5.81),4.);
         float f=pow(stroke,2.)*(.46+.43*grain)+filament*.66;
         if(culture==1.){
@@ -97,13 +133,13 @@ export const ribbon={
         if(culture==1.&&style<2.){
           col=grade(.61*f+.14*grain+.13*crown)*(.56+.66*crown+filament);
         }
-        col+=light*lightLeak*1.57;
+        col+=light*lightLeak*1.57;${air&&'\n        col+=(tint*.3+light*(.05+.5*filament))*flew.x;'}
         if(style==3.)col=mix(dark,col,step(d,.49));
         float alpha=vt.y*sat(.74*f+.24*stroke+.49*lightLeak)*(1.-smoothstep(.77,1.,abs(p.y)));
         if(style==3.)alpha=vt.y*step(d,.58);
         gl_FragColor=vec4(col,alpha);
       }`
-}
+})
 
 export const crystal={
   vertex:`
@@ -171,8 +207,8 @@ export const crystal={
     }`
 }
 
-export const spark={
-  vertex:`
+const sparkOf=(air='')=>({
+  vertex:`${air}
     void main(){
       float q=age(at1.xy),strength=dt(q);
       if(strength<.001){gl_Position=vec4(3.,3.,3.,1.);return;}
@@ -182,7 +218,16 @@ export const spark={
       float u=stepTime;
       vec2 rs=vec2(1.);
       vec2 radial=vec2(cos(TAU*a),sin(TAU*a));
-      if(key<.5||key==9.){
+      ${air&&`if(key>19.5){
+        // It rides on its feather until the air tears it off, and then keeps the
+        // speed of that feather for a while.
+        float f=fract(chrono*(.5+.45*a)+b),old=f*(.35+.5*c)*smoothstep(.25,.85,at1.w+.3*b-.15);
+        p=airborne(at0.xyz,at1.w,a,at1.z,key-20.,old);
+        p.xz+=radial*(.05+.22*f+.3*old);
+        p.y+=(culture==1.?.5:-.45)*old*old;
+        u=.1+.86*f;
+        rs=vec2(.67,1.43);
+      }else `}if(key<.5||key==9.){
         p.xz=rot(at1.z*(q-.43))*p.xz;
         p.xz+=radial*u*(.11+.53*c);
         p.y+=u*(b-.26)*.96;
@@ -236,4 +281,8 @@ export const spark={
       }else if(style==3.)alpha=step(abs(uv0.x)+abs(uv0.y),.77);
       gl_FragColor=vec4(c,vt.y*alpha);
     }`
-}
+})
+// The code of a score without wings is written once.
+export const ribbon=ribbonOf()
+export const spark=sparkOf()
+export const airborne=air=>({air,ribbon:ribbonOf(air),spark:sparkOf(air)})

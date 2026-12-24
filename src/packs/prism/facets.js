@@ -92,5 +92,5 @@ export function prismFacets(fine){
       geometry.setAttribute(name,new T.Float32BufferAttribute(data,size))
     return geometry
   }
-  return {foil,node,track,frame,add,finish}
+  return {tri,foil,node,track,frame,add,finish,size:()=>positions.length/3}
 }

@@ -127,13 +127,14 @@ const special=reflection=>`      }else if(n==16){
         if(n==43)pos=vec3(dir.x*(1.-v)*3.,2.1+dir.y*(1.-v)*2.,5.*v-3.-u*2.);
       }`
 
-const source=reflection=>`
+// `air`: the code of flights.js for a score with wings, else ''.
+const source=(reflection,air)=>`
     uniform float phase, time, amp, style, offset;
     uniform vec2 wind;
     attribute vec4 params,weights;
     varying vec4 fx;varying float nonce,halo;varying vec3 signature;
     const float tau=6.28318530718;
-    ${glslPolar}
+    ${glslPolar}${air}
     vec3 trace(float u,float v){
       float a=tau*params.z,i=params.w,z=weights.y,s=mod(i,2.)<.5?-1.:1.;
       float e=1.-pow(max(0.,1.-v),2.6),f=2.*u-1.,b=u*tau,p=sin(b*.5),q=sin(tau*.5*v);
@@ -145,13 +146,14 @@ const source=reflection=>`
 ${strokes}
 ${columns}
 ${rings}
-${special(reflection)}
+${special(reflection)}${air&&'\n      pos=aloft(n,pos,u,v,a,s,z,p);'}
       pos.xz+=wind*(.067*v*v+.013*p);
       if(n!=12)pos.y+=.036*amp*sin(13.*u+spin*2.)*s;
       return pos;
     }`
 let normal,mirrored
 
-export function gesturePath(reflection){
-  return reflection?(mirrored??=source(true)):(normal??=source(false))
+export function gesturePath(reflection,air=''){
+  if(air)return source(reflection,air)
+  return reflection?(mirrored??=source(true,'')):(normal??=source(false,''))
 }

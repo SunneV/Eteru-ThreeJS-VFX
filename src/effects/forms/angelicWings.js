@@ -1,25 +1,52 @@
 import {AdditiveBlending,Vector3} from 'three'
+import {wingCarry,wingFlight} from '../../shared/wings/index.js'
 import {clockOf,copiesOf,detailOf,dice,mark,motes,paletteOf,surface,gainOf,SOFT,strikes,wingArm} from '../../core/formKit/index.js'
 
 // Two wounds of light open at shoulder height. Wings grow from them, feather
-// over feather. They rise, strike down together and glide, every stroke
+// over feather. They hang on a body that falls and is thrown up again: they
+// rise with the hand folded in, slam down, swing over and settle. Every stroke
 // sends light through the quills and a gust over the ground.
 export function plan(seed){
   const roll=dice(seed)
   return {roll,layout:roll.int(0,2),count:roll.int(8,12),size:roll.range(.92,1.16),shape:roll.next(),rhythm:roll.next(),path:roll.range(.6,1.3)}
 }
-// One wing: lift and spread of its arm, scale, how much it beats and lags.
+// One wing: lift and spread of its arm, scale, how much it beats and lags
+// (share of the loop).
 const pairs=[
   ({shape})=>[[.5+.35*shape,1,1,1,0]],
   ({shape})=>[[1.15+.3*shape,.82,1.05,.8,0]],
   ({shape})=>[[1.05+.3*shape,.86,.86,.8,0],[.34,1.02,.8,1,.03],[-.42+.2*shape,.8,.72,.7,.06]]
 ]
-// Beats of a loop: start, length and strength of each stroke.
-const rhythms=[
-  [[.04,.2,1],[.25,.2,1.1]],
-  [[.06,.3,1.25]],
-  [[.02,.15,.8],[.18,.15,.9],[.35,.22,1.2]]
-]
+// Most strokes in a loop. When they come and how hard is up to the seed, the
+// heaviest lands in the middle, where the camera comes in.
+const rhythms=[3,2,4]
+// Every pair has a flight of its own on the same body: one that stands high
+// has little way left to rise, the lowest must not dig into the ground.
+function flightsOf({layout,rhythm,size,...form},{seed,duration:seconds=5,loop=true},fine){
+  const beats=rhythms[Math.min(2,Math.floor(rhythm*3))]
+  const list=pairs[layout](form).map(([lift,,,beat],k)=>wingFlight({name:'wing'+k,seed,seconds,loop:!!loop,beats,opens:.02*seconds,
+    hits:[(loop?.5:.4)*seconds],leaves:loop?null:.72*seconds,size:5.2*size,lead:lift,trail:-1.6,fold:-1.45,swing:.7*beat,loose:.42,
+    high:k||lift<1?lift+.62:1.52,...(k>1?{low:-1}:{})}))
+  // `borne` moves a point of the resting wing, x outward, to where it is at the
+  // second `t`. `airOn` is the air under it, `torn` a mote that left it.
+  const each=line=>list.map((_,k)=>(k<list.length-1?`if(k<${k}.5)`:'')+line('wing'+k)).join('\n  ')
+  const seat='float far=(3.3*spread+1.15)*reach;p.x*=side;vec3 hangs=vec3(.13*side,2.35,-.12);'
+  const code=wingArm+list.map((_,k)=>wingCarry('wing'+k,fine)).join('')+`
+uniform float cycle;
+vec3 borne(vec3 p,float k,float spread,float side,float t){
+  ${seat}
+  ${each(name=>`return ${name}Carry(p,hangs,side,far,t);`)}
+}
+vec3 torn(vec3 p,float k,float spread,float side,float t,float age){
+  ${seat}
+  ${each(name=>`return ${name}Shed(p,hangs,side,far,t,age);`)}
+}
+float airOn(float k,float side,float s,float t){
+  ${each(name=>`return ${name}Load(side,s,t);`)}
+}
+`
+  return {code,strokes:list[0].plan.strokes,uniforms:Object.assign({},...list.map(f=>f.uniforms))}
+}
 // Rows of feathers: share of the arm they cover, length, width, how far they
 // lie in front of the row below.
 const rows=[
@@ -30,36 +57,39 @@ const rows=[
 ]
 function plumage({roll,layout,count,size,...form},level){
   const out=[]
-  pairs[layout](form).forEach(([lift,spread,scale,beat,lag],w)=>{
+  pairs[layout](form).forEach(([lift,spread,scale,,lag],w)=>{
     for(const side of [-1,1])rows.forEach((row,r)=>{
       const n=Math.round(count*row.many*(level>1?.6:1))
       for(let i=0;i<n;i++){
         const s=row.from+(row.to-row.from)*(i+.5+roll.range(-.12,.12))/n
         const tip=r===1?1-.28*Math.max(0,(s-.8)/.2)**2:r===0?.72+.5*s:.8+.35*s
-        out.push([[side,s,lift+w*10,spread+Math.round(lag*100)],[roll.next(),scale*size*row.long*tip*roll.range(.94,1.06),scale*size*row.wide*(level>1?1.5:1)*roll.range(.9,1.12),row.lift*scale+Math.round(beat*10)]])
+        out.push([[side,s,lift+w*10,spread+Math.round(lag*100)],[roll.next(),scale*size*row.long*tip*roll.range(.94,1.06),scale*size*row.wide*(level>1?1.5:1)*roll.range(.9,1.12),row.lift*scale]])
       }
     })
   })
   return out
 }
 
-const feather=wingArm+`
+const feather=code=>code+`
+uniform float life,lively;
 vec3 surface(vec2 u){
   float side=seat.x,s=seat.y,w=floor((seat.z+3.)/10.),lift=seat.z-w*10.,late=.01*floor(seat.w+.0001),spread=seat.w-floor(seat.w+.0001);
   if(spread<.3){spread+=1.;late-=.01;}
-  float beat=.1*floor(trait.w+.001),raise=fract(trait.w),id=trait.x,v=u.y;
-  vec3 root=armAt(s,lift,spread,late,beat,side);
-  // The tip of a feather follows its quill a moment later.
-  float a=mix(layAt(s,lift,late,beat),layAt(s,lift,late+.03,beat),v)+.05*wander(life+id,id*7.).x*lively;
+  float raise=trait.w,id=trait.x,v=u.y;
+  vec3 root=armAt(s,lift,spread);
+  float a=layAt(s,lift)+.05*wander(life+id,id*7.).x*lively;
+  // The tip of a feather follows its quill a moment later, each in its own time.
+  float t=(life-late)*cycle-v*(.012+.035*id),air=airOn(w,side,.25+.7*s,t);
   vec2 way=vec2(cos(a),sin(a)),across=vec2(-way.y,way.x);
   // Vane: narrow quill, full middle, round tip that curls away.
   float vane=pow(max(0.,sin(3.1416*pow(v*.93+.035,.72))),.55)*smoothstep(1.02,.86,v);
   float x=(u.x-.5)*trait.z*(.12+.88*vane)*(u.x<.5?.78:1.2);
-  float curl=(.17+.5*beatAt(life-late-.03).z*beat)*v*v*trait.y+.05*trait.y*sin(6.2832*(life*2.+id)-v*3.)*v*lively;
+  float curl=(.17+.55*air)*v*v*trait.y+.05*trait.y*sin(6.2832*(life*2.+id)-v*3.)*v*lively;
   vec3 p=root+vec3(way*v*trait.y+across*(x+.16*trait.y*v*v*.5),raise+.02*id);
+  // The air bows it and shakes its end in a hard stroke, in whole turns of the loop.
   p.z+=curl*.55-.7*abs(x)*abs(x)/max(.05,trait.z)-w*.12;
-  p.x*=side;
-  return p;
+  p.xy+=across*.03*air*v*v*sin(6.2832*floor(cycle*3.4)*life+id*41.);
+  return borne(p,w,spread,side,t);
 }
 `
 const vane=`
@@ -96,12 +126,13 @@ vec4 paint(Hit h){
 }
 `
 // Shed feathers: they rock from side to side, turn and dissolve in light.
-const loose=wingArm+`
+const loose=code=>code+`
+uniform float life;
 vec3 surface(vec2 u){
   float q=fract(life*trait.w+trait.x),id=trait.x*31.,v=u.y-.5;
   float grow=smoothstep(0.,.05,q)*(1.-smoothstep(.86,1.,q));
-  vec3 from=armAt(seat.y,seat.z,seat.w,0.,1.,seat.x)+vec3(0.,-.5,.1);
-  from.x*=seat.x;
+  // It leaves the wing where that was then, with some of its speed.
+  vec3 from=torn(armAt(seat.y,seat.z,seat.w)+vec3(0.,-.5,.1),0.,seat.w,seat.x,life*cycle,q*cycle/trait.w);
   float rock=sin(q*13.+id);
   vec3 c=from+vec3(.5*rock*q+.35*sin(id)*q,-2.25*q-.1*abs(rock)*q,.35*cos(q*9.+id)*q+.8*q);
   float a=.95*cos(q*13.+id)+id,b=.5*rock+.35;
@@ -114,14 +145,14 @@ const looseVane=vane.replace('return vec4(col,1.);',`float q=fract(life*h.trait.
   if(left<0.)discard;
   return vec4(col*1.05+body*.6*smoothstep(.09,0.,left)*step(.6,q),1.);`)
 // The wounds: threads of light that fray along the shoulders.
-const thread=wingArm+`
+const thread=code=>code+`
+uniform float life,lively;
 vec3 surface(vec2 u){
   float side=seat.x,v=u.y;
-  vec3 a=armAt(v*seat.y,seat.z,seat.w,0.,1.,side),n=wander(life*2.+v*.7,trait.x*19.)*lively;
+  vec3 a=armAt(v*seat.y,seat.z,seat.w),n=wander(life*2.+v*.7,trait.x*19.)*lively;
   a+=vec3(.0,.02,.13)+n*vec3(.1,.14,.08)*sin(3.1416*v)*(.4+trait.y);
   a.y+=(u.x-.5)*(.03+.1*sin(3.1416*min(1.,v*1.4+.12)))*trait.z;
-  a.x*=side;
-  return a;
+  return borne(a,0.,seat.w,side,life*cycle-.03*v*trait.y);
 }
 `
 const threadPaint=`
@@ -144,12 +175,11 @@ vec4 mark(vec2 p,float r,float a){
   return vec4(mix(deep,body,.4)*.3,soft*(.12+.4*smoothstep(.42,.75,n+.2*rib-.1))*.6);
 }
 `
-const mote=wingArm.replace('uniform float life,','uniform float ').replaceAll('life','0.')+`
+const mote=code=>code+`
 vec4 mote(float t){
   float q=fract(t*trait.w+trait.x),id=trait.x;
-  vec3 p=armAt(seat.y,seat.z,seat.w,0.,1.,1.);
-  p.x*=seat.x;
-  p+=vec3(.3*sin(id*40.),-.25-1.3*trait.y,.25)+wander(q*.6+id,id*21.)*.45*(.3+q)+vec3(0.,.75*q,0.);
+  vec3 p=torn(armAt(seat.y,seat.z,seat.w)+vec3(0.,-.25-1.3*trait.y,.25),0.,seat.w,seat.x,t*cycle,q*cycle/trait.w);
+  p+=vec3(.3*sin(id*40.),0.,0.)+wander(q*.6+id,id*21.)*.45*(.3+q)+vec3(0.,.75*q,0.);
   return vec4(p,trait.z*smoothstep(0.,.2,q)*(1.-smoothstep(.5,1.,q)));
 }
 `
@@ -161,20 +191,21 @@ vec4 speck(vec2 f,float speed){float c=pow(max(0.,1.-length(f)),2.);return vec4(
 export default function angelicWings(group,recipe){
   const form=plan(recipe.seed),{roll,layout,path}=form,detail=detailOf(recipe),clock=clockOf(recipe)
   const uniforms={...paletteOf(recipe),...clock.uniforms,lively:{value:path*(recipe.turbulence??1)},reach:{value:form.size}}
-  const beats=rhythms[Math.min(2,Math.floor(form.rhythm*3))]
-  uniforms.strokes={value:Array.from({length:3},(_,i)=>new Vector3(...(beats[i]??[0,1,0])))}
+  const {code,strokes:beats,uniforms:masses}=flightsOf(form,recipe,detail.level<2),cycle=clock.uniforms.cycle.value
+  Object.assign(uniforms,masses)
+  uniforms.strokes={value:Array.from({length:3},(_,i)=>beats[i]?new Vector3((beats[i][0]-.72*beats[i][1])/cycle,beats[i][1]/cycle,beats[i][2]):new Vector3(0,1,0))}
   const quills=plumage(form,detail.level),[lift,spread]=pairs[layout](form)[0],arm=[lift,Math.min(.99,spread)]
   mark(group,{name:'Light on the ground',radius:2.8,uniforms,detail,paint:halo,blending:AdditiveBlending})
-  surface(group,{name:'Feathers',columns:detail.pick(6,4,2),rows:detail.pick(14,8,5),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:feather,paint:vane})
-  surface(group,{name:'Shed feathers',columns:detail.pick(4,4,2),rows:detail.pick(10,6,4),uniforms,detail,shape:loose,paint:looseVane,
+  surface(group,{name:'Feathers',columns:detail.pick(6,4,2),rows:detail.pick(14,8,5),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:feather(code),paint:vane})
+  surface(group,{name:'Shed feathers',columns:detail.pick(4,4,2),rows:detail.pick(10,6,4),uniforms,detail,shape:loose(code),paint:looseVane,
     copies:copiesOf(detail.pick(9,7,4),i=>[[roll.sign(),roll.range(.2,.95),...arm],[(i+roll.next()*.8)/9,roll.range(.3,.62),roll.range(.12,.18),1]])})
-  surface(group,{name:'Threads of light',columns:2,rows:detail.pick(30,18,10),uniforms,detail,shape:thread,paint:threadPaint,transparent:true,blending:AdditiveBlending,order:5,
+  surface(group,{name:'Threads of light',columns:2,rows:detail.pick(30,18,10),uniforms,detail,shape:thread(code),paint:threadPaint,transparent:true,blending:AdditiveBlending,order:5,
     copies:copiesOf(detail.pick(14,10,6),i=>[[i%2?1:-1,roll.range(.3,.95),...arm],[roll.next(),roll.next(),roll.range(.7,1.6),0]])})
-  motes(group,{name:'Down and dust',detail,uniforms,mote,speck,blending:AdditiveBlending,copies:copiesOf(detail.copies(90,14),()=>
+  motes(group,{name:'Down and dust',detail,uniforms,mote:mote(code),speck,blending:AdditiveBlending,copies:copiesOf(detail.copies(90,14),()=>
     [[roll.sign(),roll.next(),...arm],[roll.next(),roll.next(),roll.range(.009,.022),roll.int(1,2)]])})
   // What the stroke does to the air: a gust over the ground, dust of light.
-  const at=beats.map(([start,length])=>start+.72*length),a=gainOf(group,recipe,{size:form.size},{spots:[[0,2,0],[0,.05,0],[-2.4*form.size,2.6,.2],[2.4*form.size,2.6,.2]],style:SOFT})
-  strikes(a,at.map((when,i)=>({at:when,radius:4.2*beats[i][2],power:.4})),{gather:0,bells:[[1.52,3.6,.12]],span:1})
+  const at=beats.map(([land])=>land/cycle),a=gainOf(group,recipe,{size:form.size},{spots:[[0,2,0],[0,.05,0],[-2.4*form.size,2.6,.2],[2.4*form.size,2.6,.2]],style:SOFT})
+  strikes(a,at.map((when,i)=>({at:when,radius:3.9*beats[i][2],power:.4})),{gather:0,bells:[[1.52,3.6,.12]],span:1})
   a.ribbons({name:'Gust',count:22*at.length,wide:.3,wire:.4,rows:[24,14,8],way:`
 vec3 wayOf(float v){float s=max(0.,past(life,seat.y)-v*.28),r=.6+4.6*(1.-exp(-2.1*s)),a=trait.x*6.2832+.5*s;return vec3(cos(a)*r*1.15,2.2*exp(-5.*s)*trait.y+.1+.5*trait.z*s,sin(a)*r*.8)+wander(s*2.+trait.x*20.,seat.w*7.)*wild*.35*s;}
 float powerOf(vec4 seat,vec4 trait,float v){float s=past(life,seat.y);return s>1.5?0.:smoothstep(0.,.12,s-v*.1)*smoothstep(1.5,.5,s)*.6;}
