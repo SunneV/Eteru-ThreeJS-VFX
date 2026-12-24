@@ -9,13 +9,16 @@ const STRIKE=4.9,HEART=2.75,SPEED=10
 export const plan=seed=>common(seed,roll=>({layout:roll.int(0,2),count:roll.int(1700,2300),steep:roll.range(.55,1.05),stripes:roll.int(9,15)}))
 
 // The way of the hunter: straight through the heart, then up and away.
+// It cruises in from the side on a wide bend, sees its line and dashes.
 const hunt=gl`
 uniform vec3 aim;
 uniform float form;
 const vec3 HEART=vec3(0.,${HEART},0.);
 vec3 hunter(float t){
-  float s=t-${STRIKE},g=s<0.?s:(1.-exp(-1.7*s))/1.7;
+  float s=t-${STRIKE},far=max(0.,-s-.30),g=s<0.?s+.62*(far-.38*(1.-exp(-far/.38))):(1.-exp(-1.7*s))/1.7;
   vec3 p=HEART*size+aim*${SPEED}*g;
+  float bend=far*far/(1.+.45*far);
+  p+=normalize(vec3(-aim.z,0.,aim.x))*turn*2.1*bend;p.y-=1.15*bend*(1.-.25*min(far,2.));
   // It turns before it meets the ground and climbs out on the far side.
   float c=max(0.,s-.05);p.y+=5.6*c*c/(1.+.55*c)+.8*(1.-exp(-6.*c));p.xz+=vec2(aim.x,aim.z)*c*c*2.2;p.z+=c*c*2.4;
   return p;
@@ -23,6 +26,7 @@ vec3 hunter(float t){
 `
 const shoal=hunt+gl`
 float arrived(vec4 trait,float t){return smoothstep(0.,1.,(t-.05-trait.y*1.35)/2.1);}
+float stroke(vec4 trait,float t){return t*(2.6+1.5*trait.z)+trait.w*40.;}
 float leaving(vec4 trait,float t){float u=max(0.,t-7.5-1.1*trait.y);return u;}
 vec3 way1(vec4 seat,vec4 trait,float t){
   float h=seat.x,in1=arrived(trait,t),fear=smoothstep(${STRIKE-1.1},${STRIKE-.1},t)*(1.-smoothstep(${STRIKE},${STRIKE+.4},t));
@@ -30,7 +34,8 @@ vec3 way1(vec4 seat,vec4 trait,float t){
   // The seed: a ball, a ring with an open eye, or a tall pillar.
   if(form>.5&&form<1.5){ring=.62+.42*(seat.y-.75)*2.+.12*round1;tall1=.62;}
   if(form>1.5){ring=(.42+.20*sin(h*4.+pattern))*(.45+.62*seat.y);tall1=1.42;}
-  float a=seat.z+turn*(1.28*way*t)/(.45+.6*ring)*(.8+.2*trait.x)+.18*sin(t*1.3+trait.z*6.28);
+  // A fish swims in strokes: a few beats carry it forward, then it glides.
+  float a=seat.z+turn*(1.28*way*t)/(.45+.6*ring)*(.8+.2*trait.x)+.10*sin(t*.9+trait.z*6.28)-turn*.085*cos(stroke(trait,t))/(.4+ring);
   float tight=(1.+.07*sin(t*.9+pattern))*(1.-.24*fear);
   vec3 p=vec3(cos(a)*ring,h*tall1,sin(a)*ring)*2.05*tight;
   // Neighbours bend together: the whole body has lumps and wisps.
@@ -58,15 +63,22 @@ float shownOf(vec4 trait,float t){return smoothstep(0.,.25,arrived(trait,t))*(1.
 const swim=shoal+gl`
 void pose(inout vec3 p,inout vec3 n){
   float t=now(),k=(.80+.45*trait.x)*shownOf(trait,t)*size*FISH;
-  vec3 c=way1(seat,trait,t),go=way1(seat,trait,t+.025)-way1(seat,trait,t-.025);
-  float fast=min(3.,length(go)*20.);
+  vec3 c=way1(seat,trait,t),ahead=way1(seat,trait,t+.05),past=way1(seat,trait,t-.05),go=ahead-past;
+  float fast=min(3.,length(go)*10.);
   vec3 f=normalize(go+vec3(1e-5,0.,0.)),x=normalize(cross(vec3(0.,1.,0.),f)+vec3(1e-4)),y=cross(f,x);
-  // It leans into the turn, and rolls over when it bolts.
-  float roll1=turn*.42+.25*sin(t*2.3+trait.w*20.)+.9*smoothstep(1.2,2.6,fast)*sin(t*9.+trait.w*30.);
+  // How hard its own way bends, sideways, against its speed.
+  float curve=clamp(dot(ahead+past-2.*c,x)*4./max(dot(go,go),2e-3),-3.2,3.2);
+  // It banks a little into the turn. A bolting fish shows its flank.
+  float roll1=-.16*curve+.13*sin(t*1.7+trait.w*20.)+.55*smoothstep(1.3,2.8,fast)*sin(t*6.+trait.w*30.);
   vec3 x2=x*cos(roll1)+y*sin(roll1);y=y*cos(roll1)-x*sin(roll1);x=x2;
-  // The wave of the body runs to the tail.
-  float back=.5-p.z,beat=sin(t*(17.+4.*trait.z)+trait.w*40.-back*4.)*.075*back*back*(1.+.25*fast);
-  p.x+=beat;
+  // One wave runs from the still head to the tail: strong while it strokes,
+  // faint while it glides, wild while it flees.
+  float back=.5-p.z,push=smoothstep(-.35,.65,sin(stroke(trait,t))),power=.22+.95*push+.55*smoothstep(1.1,2.4,fast);
+  float phase=t*(15.+5.*trait.z)+trait.w*40.-back*5.4,reach=(.006+.012*back+.088*back*back)*power;
+  p.x+=sin(phase)*reach;
+  n.z-=n.x*cos(phase)*reach*5.4;
+  // The spine follows the bend of the way, so a startled fish folds to a C.
+  p.x+=.5*curve*p.z*p.z*k*.50;
   p=c+(x*p.x+y*p.y+f*p.z)*k*.50;
   n=normalize(x*n.x+y*n.y+f*n.z);
 }
@@ -96,14 +108,20 @@ vec4 paint(Hit h){
 }
 `
 // The hunter: every slice of its body stands where the head was a moment ago.
+// How long ago depends on its speed there, so the fish keeps its length.
 const spine=hunt+gl`
+float pace(float t){return max(1.5,length(hunter(t+.02)-hunter(t-.02))*25.);}
 void slice(float v,out vec3 c,out vec3 f,out vec3 x,out vec3 y){
-  float t=now()-v*4.4/${SPEED}*.92*smoothstep(-.5,.6,1.-max(0.,now()-${STRIKE}-.2)*.25);
+  float len=v*4.05*size,ago=len/pace(now());vec3 head=hunter(now());
+  for(int i=0;i<3;i++)ago=max(0.,ago+(len-distance(head,hunter(now()-ago)))/pace(now()-ago));
+  float t=now()-ago;
   c=hunter(t);f=normalize(hunter(t+.02)-hunter(t-.02));
   x=normalize(cross(vec3(0.,1.,0.),f)+vec3(1e-4));y=cross(f,x);
-  float s=now()-${STRIKE},bank=.9*turn*smoothstep(.0,.5,s);
+  // Slow strokes on the way in, hard ones in the dash, long ones after it.
+  float s=now()-${STRIKE},far=max(0.,-s-.30),bank=.9*turn*smoothstep(.0,.5,s)-.55*turn*smoothstep(.15,.9,far);
   vec3 x2=x*cos(bank)+y*sin(bank);y=y*cos(bank)-x*sin(bank);x=x2;
-  c+=x*sin(now()*13.-v*5.5)*.20*v*v;
+  float dash=tanh((s+.12)/.42),beat=6.2*s+3.6*dash,power=.62+.65*(1.-dash*dash);
+  c+=x*(sin(beat-v*4.6)*(.012+.30*v*v)-.02*sin(beat))*power;
 }
 `
 const marlin=spine+gl`
@@ -129,7 +147,7 @@ vec4 paint(Hit h){
   col+=mix(body,glow,.35)*bar*on*(1.15+.45*sin(t*23.+v*20.))*(.45+.55*back)+mix(deep,body,.8)*1.2*pow(1.-face,2.4);
   col+=glow*.55*pow(max(0.,dot(reflect(-h.view,h.normal),KEY)),22.);
   col*=1.-.9*smoothstep(.016,.009,length(vec2((v-.285)*1.,(up-.12)*.05)));
-  float seen=smoothstep(-1.0,-.45,s)*(1.-smoothstep(1.5,2.3,s));
+  float seen=smoothstep(-2.1,-1.2,s)*(1.-smoothstep(1.5,2.3,s));
   if(seen<lattice(h.pos*9.)*.98+.01)discard;
   return vec4(col,1.);
 }
@@ -151,7 +169,7 @@ const web=TONES+hunt+gl`
 vec4 paint(Hit h){
   float t=now(),s=t-${STRIKE},ray1=pow(.5+.5*sin(h.uv.x*70.),3.),face=abs(dot(h.normal,h.view));
   vec3 col=deep*.22+mix(deep,body,.65)*(.30+.60*ray1)*(.4+.6*keyed(h.normal))+body*.30*pow(1.-face,2.)+mix(body,glow,.4)*.55*smoothstep(.90,1.,h.uv.y);
-  float seen=smoothstep(-1.0,-.45,s)*(1.-smoothstep(1.5,2.3,s));
+  float seen=smoothstep(-2.1,-1.2,s)*(1.-smoothstep(1.5,2.3,s));
   if(seen<lattice(h.pos*9.)*.98+.01)discard;
   return vec4(col,.92);
 }
