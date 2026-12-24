@@ -1,0 +1,18 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+// The studio reads the code of an effect when somebody opens it. Do not import
+// src/runtime.js here: it brings every pack at once and hides a missing one.
+import {ensureKinds,isKindLoaded} from '../src/loaders.js'
+import {allKinds,kindsOf,packKeyForKind,runtimeOf} from '../src/core/registry.js'
+import {effects} from '../src/catalog/collection.js'
+
+test('the studio can load the code of every effect in the library',async()=>{
+  const used=[...new Set(effects.flatMap(kindsOf))],missing=[]
+  for(const kind of used){
+    await ensureKinds([kind])
+    if(!isKindLoaded(kind))missing.push(kind+' of '+packKeyForKind(kind))
+  }
+  assert.deepEqual(missing,[],'no loader in src/loaders.js')
+  assert.ok(used.length>50)
+  for(const kind of ['wonder','gift'])assert.equal(typeof runtimeOf(kind).render,'function')
+})

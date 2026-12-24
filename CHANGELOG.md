@@ -13,6 +13,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Find tools faster. The bars are grouped by task in every workspace, each button has its own icon, and gold means one thing: the open workspace or the main action. Help, full screen, export and language end the bar everywhere.
 - Find **Info** next to the library, at the top left. It opens with every visit to the effects view and tells what the effect is, what happens when, and its tags.
 - Read the phases of an effect as a short table with times, without the description repeated in every line.
+- Open the 20 spells of the duels from the library again. The studio did not load their code, so [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931) and its neighbours showed an empty meadow.
 - Build scenes with speed ramps: `retime` slows, rushes, cuts or holds an effect inside its window, and a shot can use the camera of an effect with `camera`. See [Scenes](docs/SCENES.md).
 
 ## [2026.12.22] - 2026-12-23 · A voice for every spell
