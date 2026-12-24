@@ -4948,5 +4948,15 @@
 "4947":{"key":"archmage:first-flower","level":"effect"},
 "4948":{"key":"archmage:weight-of-fire","level":"effect"},
 "4949":{"key":"archmage:weight-of-storm","level":"effect"},
-"4950":{"key":"archmage:weight-of-stone","level":"effect"}
+"4950":{"key":"archmage:weight-of-stone","level":"effect"},
+"4951":{"key":"wonders:devoured-star","level":"effect"},
+"4952":{"key":"wonders:veiltail-duel","level":"effect"},
+"4953":{"key":"wonders:red-spider-lily","level":"effect"},
+"4954":{"key":"wonders:frozen-thunder","level":"effect"},
+"4955":{"key":"wonders:moon-medusa","level":"effect"},
+"4956":{"key":"wonders:golden-willow","level":"effect"},
+"4957":{"key":"wonders:singing-sand","level":"effect"},
+"4958":{"key":"wonders:silver-shoal","level":"effect"},
+"4959":{"key":"wonders:iris-bubble","level":"effect"},
+"4960":{"key":"wonders:reality-glitch","level":"effect"}
 }

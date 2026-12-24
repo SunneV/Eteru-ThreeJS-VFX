@@ -45,7 +45,8 @@ const collections={
   atlas:'volumeAtlas',
   ultimates:'survivalUltimates',
   grove:'watercolorGrove',
-  archmage:'archmageDuel'
+  archmage:'archmageDuel',
+  wonder:'livingWonders'
 }
 
 export function kindLabel(kind){

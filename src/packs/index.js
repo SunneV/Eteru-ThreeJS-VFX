@@ -37,9 +37,10 @@ import legends from './legends/pack.js'
 import ultimates from './ultimates/pack.js'
 import grove from './grove/pack.js'
 import archmage from './archmage/pack.js'
+import wonders from './wonders/pack.js'
 
 export const packs=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,combinations,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,
-  electric,breaker,atelier,legends,atlas,ultimates,grove,archmage
+  electric,breaker,atelier,legends,atlas,ultimates,grove,archmage,wonders
 ]

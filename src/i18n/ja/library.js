@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"レリック・封印",
   bladeArsenal:"ブレード・アーセナル",
   firePlasma:"炎とプラズマ",
-  archmageDuel:"大魔導師の決闘"
+  archmageDuel:"大魔導師の決闘",
+  livingWonders:"生ける奇跡"
 }
 
 export const filters={

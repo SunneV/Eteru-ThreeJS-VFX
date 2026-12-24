@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"Реліквії і печатки",
   bladeArsenal:"Арсенал клинків",
   firePlasma:"Вогонь і плазма",
-  archmageDuel:"Двобій архімагів"
+  archmageDuel:"Двобій архімагів",
+  livingWonders:"Живі дива"
 }
 
 export const filters={

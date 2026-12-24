@@ -124,7 +124,7 @@ Scrubbing any timestamp recomputes exact procedural state with zero accumulated 
 ![Conductor chain with Tune open and all three playback tracks visible](media/ui-tracks.png)
 
 ### 5-Pillar Effect Library (`K`)
-Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,422 cards (4,950 effect variations).
+Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,432 cards (4,960 effect variations).
 
 ![Effect Library](media/ui-library.png)
 
@@ -134,7 +134,7 @@ Choose **Style → Compare 6 styles** to compare the same frame of Heart of the 
 ![Style Comparison UI](media/ui-style-compare.png)
 
 ### JavaScript Catalog Modal (`J`)
-Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 4,950 presets.
+Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 4,960 presets.
 
 ![JavaScript Catalog](media/ui-js-catalog.png)
 

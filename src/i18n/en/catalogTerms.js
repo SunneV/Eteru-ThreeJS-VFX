@@ -249,5 +249,6 @@ export default {
   relicsSeals:"Relics & Seals",
   bladeArsenal:"Blade Arsenal",
   firePlasma:"Fire & Plasma",
-  archmageDuel:"Archmage Duel"
+  archmageDuel:"Archmage Duel",
+  livingWonders:"Living Wonders"
 }

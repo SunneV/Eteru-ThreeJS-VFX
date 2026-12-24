@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"Relikvie a pečetě",
   bladeArsenal:"Arzenál čepelí",
   firePlasma:"Oheň a plazma",
-  archmageDuel:"Souboj arcimágů"
+  archmageDuel:"Souboj arcimágů",
+  livingWonders:"Živé divy"
 }
 
 export const filters={

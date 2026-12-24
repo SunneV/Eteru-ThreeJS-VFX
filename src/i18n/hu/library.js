@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"Relikviák és pecsétek",
   bladeArsenal:"Pengearzenál",
   firePlasma:"Tűz és plazma",
-  archmageDuel:"Főmágusok párbaja"
+  archmageDuel:"Főmágusok párbaja",
+  livingWonders:"Élő csodák"
 }
 
 export const filters={

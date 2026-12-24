@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"โบราณวัตถุและตราผนึก",
   bladeArsenal:"คลังดาบ",
   firePlasma:"ไฟและพลาสมา",
-  archmageDuel:"การดวลของจอมเวทย์"
+  archmageDuel:"การดวลของจอมเวทย์",
+  livingWonders:"สิ่งมหัศจรรย์มีชีวิต"
 }
 
 export const filters={

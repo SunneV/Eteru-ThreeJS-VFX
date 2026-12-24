@@ -4,6 +4,9 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Watch ten new spectacles in **Living Wonders**. A black hole bends the light around it and tears a star into a glowing thread. Two veiltail fish circle with silk fins and strike. A spider lily shoots its fire into the night, lightning freezes into a tree of ice and bursts, a jellyfish of moonlight swims with her young, and a willow of gold hangs in the sky. Sand draws the tone of a bronze bell, two thousand fish close behind a marlin, a soap bubble tears in slow motion and a block of air glitches out of this world.
+- Roll the seed of any of them for another layout, other counts, sizes, paths and patterns. Each has three levels of detail.
+
 ## [2026.12.22] - 2026-12-23 · A voice for every spell
 
 - Hear a new sound in both duels. Every spell has its own voice now: ice and glass ring high, lightning snaps, stone and fire carry the weight. The sound stops for a moment before the great blows. A song from Eteru Survival plays under each fight: **Portal of Doom** in the cathedral and **Windswept Dorian** over the meadow.

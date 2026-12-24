@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"Emanetler ve mühürler",
   bladeArsenal:"Kılıç cephaneliği",
   firePlasma:"Ateş ve plazma",
-  archmageDuel:"Başbüyücü Düellosu"
+  archmageDuel:"Başbüyücü Düellosu",
+  livingWonders:"Yaşayan Harikalar"
 }
 
 export const filters={

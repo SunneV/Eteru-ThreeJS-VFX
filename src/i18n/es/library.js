@@ -249,7 +249,8 @@ export const catalogTerms={
   relicsSeals:"Reliquias y sellos",
   bladeArsenal:"Arsenal de hojas",
   firePlasma:"Fuego y plasma",
-  archmageDuel:"Duelo de archimagos"
+  archmageDuel:"Duelo de archimagos",
+  livingWonders:"Maravillas vivas"
 }
 
 export const filters={

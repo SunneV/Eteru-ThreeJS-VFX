@@ -70,11 +70,11 @@ vec4 speck(vec2 f,float speed){
 // look: {grain:[small,large],stretch,throwOf:[speed,spread,fall,bounce],
 // pullOf:[radius,turns,height,lift],shedOf:[speed,carried,fall,sway],airOf:[radius,height,up,sway]}
 export function sparks({group,uniforms,detail,at,roll},list,{name='Sparks',grain=[.013,.04],stretch=5,
-  throwOf=[7,1,3,.12],pullOf=[3,.4,.6,0],shedOf=[.6,.2,1.4,.2],airOf=[2,2.4,1,.3],blending}={}){
+  throwOf=[7,1,3,.12],pullOf=[3,.4,.6,0],shedOf=[.6,.2,1.4,.2],airOf=[2,2.4,1,.3],blending,order}={}){
   const counts=list.map(g=>detail.copies(g.count,8)),total=counts.reduce((a,b)=>a+b,0)
   const own=[];list.forEach((g,i)=>{for(let k=0;k<counts[i];k++)own.push(g)})
   const four=v=>({value:new Vector4(...v)})
-  return motes(group,{name,detail,stretch,...(blending?{blending}:{}),
+  return motes(group,{name,detail,stretch,...(blending?{blending}:{}),...(order?{order}:{}),
     uniforms:{...uniforms,throwOf:four(throwOf),pullOf:four(pullOf),shedOf:four(shedOf),airOf:four(airOf),grain:{value:grain}},
     copies:copiesOf(total,i=>{
       const {mode,spot=0,at:when=0,span=.8,spread=0}=own[i],m=modes[mode]
