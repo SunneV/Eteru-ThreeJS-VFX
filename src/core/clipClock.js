@@ -34,10 +34,13 @@ function runsOf(pairs){
 export function clipClock(retime,span){
   if(!retime?.length)return null
   const runs=runsOf(retime),local=u=>(runs.findLast(r=>u>=r.from)??runs[0]).at(u),first=local(0)
+  const runOf=second=>runs.find(r=>r.at(r.from)<=second&&second<=r.at(r.to))
   return {local,beyond:u=>u*span+first-local(u),
+    // False for a second that was cut out.
+    shows:second=>Boolean(runOf(second)),
     // The first moment at which the effect shows this second.
     when(second){
-      const run=runs.find(r=>r.at(r.from)<=second&&second<=r.at(r.to))
+      const run=runOf(second)
       if(!run)return second<first?0:1
       let a=run.from,b=run.to
       for(let i=0;i<24;i++){const m=(a+b)/2;if(run.at(m)<second)a=m;else b=m}

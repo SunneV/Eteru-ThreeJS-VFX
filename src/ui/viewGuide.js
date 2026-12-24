@@ -109,10 +109,11 @@ export function createViewGuide({view,shortcuts}){
   }
   function step(by){
     if(single){
+      const inNote=document.activeElement?.closest?.('.guideNote')
       index=(index+by+notes.length)%notes.length
       draw();mark(index)
-      // The note with the focus is gone now, and keys would reach the editor.
-      layer.querySelector('[data-note="'+index+'"]').focus({preventScroll:true})
+      // A hidden note loses the focus, and keys would reach the editor.
+      if(inNote)layer.querySelector('[data-note="'+index+'"]').focus({preventScroll:true})
       return
     }
     const cards=[...layer.querySelectorAll('.guideNote')],now=cards.indexOf(document.activeElement)

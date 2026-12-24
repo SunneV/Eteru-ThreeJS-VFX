@@ -92,9 +92,11 @@ vec4 speck(vec2 f,float speed){
 }
 `
 export function winter(group,{base,M,roll,crowd,swash,alone,words}){
-  const counts=[crowd(430,60),crowd(460,70),crowd(300,40),crowd(420,60),crowd(420,60),alone&&words?crowd(620,90):0,alone&&words?crowd(150,40):0],own=counts.flatMap((n,k)=>Array(n).fill(k))
+  const counts=[crowd(430,60),crowd(460,70),crowd(300,40),crowd(420,60),crowd(420,60),alone?crowd(620,90):0,alone?crowd(150,40):0],own=counts.flatMap((n,k)=>Array(n).fill(k))
   const spots=[5,6].flatMap(k=>inkSpots(roll,swash,counts[k])),plain=own.length-spots.length
-  motes(group,{name:'Flakes',...base,mote:M+flake,speck:crystal1,stretch:1.4,copies:copiesOf(own.length,i=>own[i]===0
+  // The same dice fall with and without the greeting, so the tree stays the same.
+  const rows=own.map((k,i)=>k===0
     ?[[roll.range(-5.4,5.4),roll.next(),roll.range(-5.4,5.4),roll.range(-1,3)],[roll.next(),roll.next(),roll.next(),0]]
-    :[i<plain?[roll.next(),roll.next(),0,roll.next()]:spots[i-plain],[roll.next(),roll.next(),roll.next(),own[i]]])})
+    :[i<plain?[roll.next(),roll.next(),0,roll.next()]:spots[i-plain],[roll.next(),roll.next(),roll.next(),k]]),kept=words?rows:rows.slice(0,plain)
+  motes(group,{name:'Flakes',...base,mote:M+flake,speck:crystal1,stretch:1.4,copies:copiesOf(kept.length,i=>kept[i])})
 }

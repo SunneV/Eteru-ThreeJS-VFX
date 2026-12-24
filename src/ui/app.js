@@ -383,6 +383,7 @@ const removeLanguageListener=onLanguageChange(()=>{
   if(session.combat){
     queueMicrotask(()=>{if(!session.disposed)timeline.localizeCombat()})
     if(dialogs.modal==='help')panels.actions.help()
+    if(dialogs.modal==='license')$('#modalName').textContent=t('about.licenses')
     return
   }
   if(dialogs.modal==='workspaces')return dialogs.localizeHome()

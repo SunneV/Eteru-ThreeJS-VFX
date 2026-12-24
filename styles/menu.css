@@ -92,4 +92,4 @@ body.creativeActive #hud .toolbar .tools .edits{right:276px}
 #hud .wsDock[data-mode=effects] .wsLibrary>[data-act=random] span{display:none}
 @media(min-width:1560px){#hud .wsDock .wsLibrary>.aboutLaunch span{display:inline}}
 /* On a phone the tools of a fight are cells of a grid: no dividers there. */
-@media(max-width:800px){#combatStudio .cbTools .line{display:none}}
+@media(max-width:800px) and (min-height:511px){#combatStudio .cbTools .line{display:none}}

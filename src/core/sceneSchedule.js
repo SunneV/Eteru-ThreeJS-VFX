@@ -33,7 +33,9 @@ function collectEvents(actors,resolveActorAnchor,{duration,seed,actorSolver}){
       }
     }else if(rec.doc){
       for(const ev of rec.doc.events??[]){
-        const part=rec.clock?rec.clock.when(ev.at*(rec.doc.duration??4)):ev.at/rec.speed
+        const second=ev.at*(rec.doc.duration??4)
+        if(rec.clock&&!rec.clock.shows(second))continue
+        const part=rec.clock?rec.clock.when(second):ev.at/rec.speed
         const mappedNorm=clamp(a0+part*(a1-a0),0,1)
         events.push({...ev,at:mappedNorm,t:+(mappedNorm*duration).toFixed(4),actor:rec.as,point:ev.point??[rec.position[0],rec.position[1]+1.2,rec.position[2]]})
       }

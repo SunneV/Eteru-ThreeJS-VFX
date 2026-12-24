@@ -79,7 +79,10 @@ export function instantiateScene(schedule,opts={}){
   let cameraAt=sceneCamera(schedule,rigActors,resolveAnchorPoint,shotOf)
   function getCamera(tDisplay=curT,aspect){
     if(disposed)return null
-    return isolated?viewOf(isolated.as,tDisplay,aspect)??focus:cameraAt(tDisplay,aspect)
+    if(!isolated)return cameraAt(tDisplay,aspect)
+    // An effect tied to a socket keeps the still frame around its whole way.
+    const {anchor,doc,as}=isolated,{from,to}=doc.render?.params??{}
+    return ([anchor,from,to].some(ref=>typeof ref==='string')?null:viewOf(as,tDisplay,aspect))??focus
   }
 
   let play=scenePlayer(schedule,opts,{

@@ -90,6 +90,8 @@ test('a ramp moves the events, a solo uses the camera of its effect, lamps stand
   const effect={format:'eteru-vfx/1',level:'effect',name:'Tick',duration:2,render:{kind:'sparks'},palette:['#ffffff','#ffffff','#ffffff'],events:[{at:.5,type:'contact'}]}
   const ramp=compileScene(await api.resolve({format:'eteru-vfx/1',level:'scene',name:'Ramp',duration:10,actors:[{as:'a',at:[0,1],retime:[[0,0],[.8,1],[1,2]],effect}],shots:[]}))
   near(ramp.events.find(e=>e.actor==='a').t,8,.02)
+  const cut=compileScene(await api.resolve({format:'eteru-vfx/1',level:'scene',name:'Cut',duration:10,actors:[{as:'a',at:[0,1],retime:[[0,0],[.5,.6],[.5,1.4],[1,2]],effect}],shots:[]}))
+  assert.equal(cut.events.filter(e=>e.actor==='a').length,0,'a second that was cut out has no hit')
   const {scene}=await small({duration:4.9,shots:[{at:[0,1],camera:'plain'}],actors:[{as:'lance',at:[0,1],use:'fx:4931',position:[5,0,0]},{as:'tree',at:[0,1],use:'fx:4961'},{as:'plain',at:[0,1],use:'fx:1',position:[20,0,0]}]})
   t.after(()=>scene.dispose())
   // An effect without a camera is filmed from a place in front of it.
