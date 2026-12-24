@@ -31,7 +31,7 @@ const archetypeArt={
 }
 const quickLinks=[['all','All effects','grid'],['responses','Surface reactions','pulse'],['favorites','Favorites','star'],['recent','Recent','restart']]
 const collectionsNav=[
-  ['featured','Featured','film'],['new','New','plus'],['flags','Flags','spark'],['living-wonders','Living Wonders','star'],
+  ['featured','Featured','film'],['new','New','plus'],['flags','Flags','flag'],['living-wonders','Living Wonders','star'],
   ['restored','Before & after','image'],
   ['collections','Themed series','wand'],['combined','Combinations','layers']
 ]
