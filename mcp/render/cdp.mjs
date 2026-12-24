@@ -1,5 +1,5 @@
 // Minimal Chrome DevTools Protocol client over Node's global WebSocket.
-export async function connect(url,{timeout=15000,commandTimeout=120000}={}){
+export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX_RENDER_TIMEOUT||120000}={}){
   if(typeof WebSocket!=='function')throw Error('Previews and baked exports need Node.js 22 or later (global WebSocket).')
   const ws=new WebSocket(url)
   const pending=new Map(),listeners=new Set(),waiting=new Set()

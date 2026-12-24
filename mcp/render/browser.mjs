@@ -42,7 +42,8 @@ function staticServer(root){
   })
 }
 
-async function devtoolsPort(dir,child,session,timeout=30000){
+// A busy computer needs longer to start a browser; one that fails is noticed at once.
+async function devtoolsPort(dir,child,session,timeout=90000){
   const file=path.join(dir,'DevToolsActivePort'),end=Date.now()+timeout
   while(Date.now()<end){
     if(session.launchError)throw session.launchError
