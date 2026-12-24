@@ -330,7 +330,7 @@ export function icon(ctx,name){
 export function wings(ctx){
   const {hash,root,detail,push,draw,filaments,glint,pool,seal,ribbons,recipe}=ctx
   const phoenix=recipe.wingStyle==='phoenix';
-  spanFeathers({recipe,draw,root,detail,hash,filaments});
+  const {rise}=spanFeathers({recipe,draw,root,detail,hash,filaments});
   if(phoenix){
     ribbons(7,28,(i,f,t,wx,wz,set)=>{
       const a=t*3.8+i*1.81+f*5.2;
@@ -338,9 +338,10 @@ export function wings(ctx){
     },1,1);
   }
   if(recipe.wingStyle!=='boots'){
-    glint(root,0,2.18,0,4.32,.42);
+    const heart=glint(root,0,2.18,0,4.32,.42);
     const crown=seal(root,1.56,false);
-    push(t=>{crown.position.y=3.12+.09*sin(2.4*t)});
+    // Both hang on the body between the wings, the ring follows a moment later.
+    push(t=>{heart.position.y=2.18+rise(t);crown.position.y=3.12+.05*sin(2.4*t)+rise(t-.13)});
   }
   pool();
 }

@@ -107,7 +107,7 @@ export function babylon(group,r){
   }
   const floor=[0,.092,0],up=[0,4.36,-.62],left=[-2.85,3.98,-.4],right=[2.6,.83,.5]
   const frame={t,h,wx,wz}
-  const ctx={frame,scene,steps,detail,u,add,between,polar,each,both,down,portal,path,line,flare,
+  const ctx={r,frame,scene,steps,detail,u,add,between,polar,each,both,down,portal,path,line,flare,
     arc,rune,rayBeam,links,shard,floor,up,left,right}
   const cast=bindCast(ctx)
   const launch=bindLaunch(ctx)

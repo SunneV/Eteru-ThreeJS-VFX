@@ -2,7 +2,7 @@
 // of procedural disks, line art and thermal effects. Script shares the seal branch.
 const DISK=1,LINE=2,HEAT=4
 
-export const maskVertex=`
+const maskVertexOf=(air='')=>`${air}
     void main(){
       float q=age(at1.xy),strength=dt(q);
       if(strength<.001){gl_Position=vec4(3.,3.,3.,1.);return;}
@@ -13,7 +13,7 @@ export const maskVertex=`
       if(type==15.)radius=at0.w*(.14+.86*(1.-pow(1.-q,3.8)));
       if(type==2.)p.y+=.24*sin(q*TAU);
       if(type==3.)p.y+=.47*sin(q*TAU);
-      p.xz+=wind*.02*q;
+      p.xz+=wind*.02*q;${air&&'\n      if(type<1.5||type==3.||type>6.5&&type<10.5)p=heart(p,at1.x);'}
       vec2 uv=position.xy;
       if(type==14.){
         uv=rot(at2.y)*uv;
@@ -28,6 +28,10 @@ export const maskVertex=`
       uv0=position.xy;
       vt=vec4(q,strength,type,at1.w);
     }`
+export const maskVertex=maskVertexOf()
+// A sun, a star or a pearl between two wings is their body: it goes up and down
+// with every stroke.
+export const ridingMask=maskVertexOf
 
 const cases=[
   ['sun',DISK,`if(key<.5){

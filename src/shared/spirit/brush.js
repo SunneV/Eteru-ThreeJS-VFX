@@ -1,6 +1,7 @@
 import {lcg} from '../../core/rng.js'
 import {pushStripQuad} from '../../core/geometry/ribbon.js'
 import {scoreBatch,set3,set4} from '../scoreGeometry.js'
+import {shed} from './flights.js'
 
 const {PI,sin,cos,max,min,hypot,floor}=Math,tau=2*PI
 const still=[0,0,0]
@@ -33,16 +34,16 @@ function appendPair(data,vertex,point,normal,paint){
 
 // A stroke emits particles in sample order. In particular, some curves
 // consume random values themselves, before salt and emission are drawn.
-export function spiritBrush(r,{detail,domain,water,main}){
+export function spiritBrush(r,{detail,domain,water,main,winged}){
   const random=lcg(r.seed??r.id)
   const jitter=()=>random()*2-1
   random() // Reserved initial angle in the original sequence.
   const scale=r.scaleTag==='small'?.81:r.scaleTag==='medium'?.924:1
   const emission=(r.density??1)*(r.quality==='eco'?.65:1)
-  const lines=scoreBatch({position:3,pathN:4,record:4,tint:3})
+  const lines=scoreBatch({position:3,pathN:4,record:4,tint:3,...winged&&{air:3}})
   const sparks=scoreBatch({position:3,flight:4,trail:4,parcel:3})
   const particle=particles(sparks,random)
-  let start=0,span=1,cs=1,sn=0
+  let start=0,span=1,cs=1,sn=0,pair
   const spin=([x,y,z=0])=>[(x*cs-y*sn)*scale,max(.04,2.46+(x*sn+y*cs)*scale),z*scale]
 
   function flash(pos,radius=1,delay=.36,type=1){
@@ -63,7 +64,7 @@ export function spiritBrush(r,{detail,domain,water,main}){
     }
   }
 
-  function stroke(curve,width=.2,tone=0,lag=0,{segments=46,drift=0,glint=1}={}){
+  function stroke(curve,width=.2,tone=0,lag=0,{segments=46,drift=0,glint=1,wing}={}){
     // Wide flowing contours get a finer mesh than straight filaments.
     const extra=width>.195&&segments>=22&&!domain?1.31:1
     const n=max(segments>=36?16:3,Math.ceil(detail*segments*extra))
@@ -84,6 +85,7 @@ export function spiritBrush(r,{detail,domain,water,main}){
       normal[0]=dx*inv;normal[1]=dy*inv;normal[2]=dz*inv
       paint.phase=f
       appendPair(lines.data,base+2*i,p,normal,paint)
+      if(wing&&pair)for(const side of [0,1])set3(lines.data.air,base+2*i+side,wing[0],wing[1],pair.key)
       if(i<n)pushStripQuad(lines.index,indexBase+2*i)
       accum+=grain*(.67+1/inv*12)*18
       if(accum>=1){
@@ -91,15 +93,17 @@ export function spiritBrush(r,{detail,domain,water,main}){
         const reach=random()*.75+.18
         const v=[inv*dx*reach+jitter()*.44,inv*dy*reach+jitter()*.46+.17,inv*dz*reach+jitter()*.51]
         const kind=water&&r.element==='Water'&&i%2===0?4:domain&&i%5===0?2:0
-        particle(p,v,begin+life*(.04+f*.42),life*(.26+random()*.43),(.008+.019*random())*(kind===2?2.45:1),
+        const born=begin+life*(.04+f*.42),long=life*(.26+random()*.43)
+        const mote=wing&&pair?shed(pair,p,wing,f,long,v,born):{at:p,flight:v,born}
+        particle(mote.at,mote.flight,mote.born,long,(.008+.019*random())*(kind===2?2.45:1),
           {style:kind,color:random()})
       }
     }
   }
 
-  function line(a,b,width=.09,tone=1,lag=0,bend=0){
+  function line(a,b,width=.09,tone=1,lag=0,bend=0,wing){
     stroke(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+bend*sin(t*PI),a[2]+(b[2]-a[2])*t],
-      width,tone,lag,{segments:12})
+      width,tone,lag,{segments:12,wing})
   }
 
   function ellipse(rx,ry,z,width=.088,tone=1,{lag=0,x=0,y=0,tilt=0,phi=0}={}){
@@ -118,8 +122,9 @@ export function spiritBrush(r,{detail,domain,water,main}){
     radial(sides,(angle,i)=>line(point(angle),point(angle+tau/sides),width,tone,lag+i*.13/sides))
   }
 
-  function select(onset,duration,rotation){
-    start=onset;span=duration
+  // `flown`: the flight of what the gesture draws, see flights.js.
+  function select(onset,duration,rotation,flown){
+    start=onset;span=duration;pair=flown
     const angle=rotation*PI/180
     cs=cos(angle);sn=sin(angle)
   }

@@ -9,22 +9,26 @@ function wings({flare,lance},name){
       const f=i/(size-1)
       const a=[s*(.14+.92*(1-f)),2.42+.59*(1-f),.25*(f-.5)]
       const b=[s*(1.12+2.03*cos(f*1.52)+.22*sin(f*PI)),1.09+3.99*(1-f)+.31*sin(f*tau),-.22-.69*sin(f*PI)]
-      lance(a,b,dark?.47:.19,dark?2:1,5,{bow:s*.51,depth:.51,bias:f*.088})
-      if(dark)lance(a,b,.038,0,5,{bow:s*.51,depth:.48,bias:f*.088})
-      else if(i%2===0)lance([s*.09,2.4,.37],[b[0]*.7,b[1]*.77+.38,.54],.116,1,5,{bow:s*.25,depth:.23})
+      // Feathers further back hang behind the front edge.
+      const motion=14+.5*f
+      lance(a,b,dark?.47:.19,dark?2:1,motion,{bow:s*.51,depth:.51,bias:f*.088})
+      if(dark)lance(a,b,.038,0,motion,{bow:s*.51,depth:.48,bias:f*.088})
+      else if(i%2===0)lance([s*.09,2.4,.37],[b[0]*.7,b[1]*.77+.38,.54],.116,1,motion,{bow:s*.25,depth:.23})
     }
-    lance([s*.05,2.33,0],[s*3.13,5.08,-.24],.13,0,5,{bow:s*.91,depth:.42})
+    lance([s*.05,2.33,0],[s*3.13,5.08,-.24],.13,0,14,{bow:s*.91,depth:.42})
   }
-  flare(0,2.4,0,.68)
+  flare(0,2.4,0,.68,14)
 }
 
+// A flock is single feathers, each on its own way. A fan is one row of them, 0
+// on the left to 22 on the right, that opens and closes from the middle.
 function flock({lance,random},name){
   const free=name==='flock'
   for(let i=0;i<23;i++){
     const a=i/22*2.85-1.42
     const x=free?(random()-.5)*6.9:.33*sin(a),y=free?.27+random()*3.86:1.04
     const X=free?x+.56*sin(i):3.36*sin(a),Y=free?y+.91:1.17+3.67*cos(a)
-    lance([x,y,.33*cos(i)],[X,Y,-.37*cos(i*.68)],free?.107:.194,1,free?4:5,{bow:.21*cos(i*2),depth:.34})
+    lance([x,y,.33*cos(i)],[X,Y,-.37*cos(i*.68)],free?.107:.194,1,(free?16:15)+i/32,{bow:.21*cos(i*2),depth:.34})
   }
 }
 
@@ -67,7 +71,7 @@ function hands({lance},name){
   for(const s of both)for(let i=0;i<7;i++){
     const f=i/6
     if(jaws)lance([(f-.5)*4,2.5+s*(1.64-.6*abs(f-.5)),0],[(f-.5)*3.56,2.5+s*(.82-.7*(i%2)),0],.21,5,8,{bow:.12*s,depth:.46})
-    else lance([s*(.35+.3*f),.13,-1+2*f],[s*(1.08+f),1.69+f*2.3,-1+2*f],.161,5,8,{bow:s*(1.2-.46*f),depth:.34})
+    else lance([s*(.35+.3*f),.13,-1+2*f],[s*(1.08+f),1.69+f*2.3,-1+2*f],.161,5,17+.5*f,{bow:s*(1.2-.46*f),depth:.34})
   }
 }
 

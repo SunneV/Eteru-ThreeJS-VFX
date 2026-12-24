@@ -143,10 +143,11 @@ function pages({ellipse,jitter,line,polygon,random,stroke},shape){
       line([x,y,0],[x+cos(a),y+sin(a),.16],.127,0,.024*i,.19*sin(a))
     }
   }else if(shape==='quill'){
-    line([-1.53,-2.,0],[1.53,2.,0],.073,1)
+    // The shaft bends as a whole, a barb goes with its place on the shaft.
+    line([-1.53,-2.,0],[1.53,2.,0],.073,1,0,0,[1,0])
     for(let i=0;i<13;i++)for(let s of [-1,1]){
       const x=-1.24+.19*i,y=x*1.3
-      line([x,y,0],[x+.34+.54*s,y+.43-.39*s,.21],.081,0,.03*i,-.13*s)
+      line([x,y,0],[x+.34+.54*s,y+.43-.39*s,.21],.081,0,.03*i,-.13*s,[.22,(x+1.53)/3.06])
     }
   }else{
     for(let i=0;i<8;i++)stroke(t=>[t*6.37-3.2,1.05*sin(t*7.61-.75)+i*.09-.32,.45*sin(t*10.+i*.31)],i===0?.37:.062,2,.017*i)
@@ -176,7 +177,7 @@ function flowers({ellipse,flash,jitter,line,main,radial,random,stroke},shape){
   }else if(shape==='wings'){
     for(let i=0;i<12;i++)for(let s of [-1,1]){
       const f=i/11
-      stroke(t=>[s*t*(3.52-1.6*f),-.52+sin(t*PI)*(.94-.45*f)+t*(2.92-3.68*f),t*1.17-.81*f],.187,i%3===0?1:0,i*.016,{segments:28})
+      stroke(t=>[s*t*(3.52-1.6*f),-.52+sin(t*PI)*(.94-.45*f)+t*(2.92-3.68*f),t*1.17-.81*f],.187,i%3===0?1:0,i*.016,{segments:28,wing:[s,f]})
     }
   }else if(shape==='crown'){
     stroke(t=>[sin(t*Tau)*2.,.46+pow(abs(sin(t*PI*9.)),.72)*1.44,cos(t*Tau)*1.54],.153,0,0,{segments:91})

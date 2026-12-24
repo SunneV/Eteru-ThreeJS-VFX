@@ -1,4 +1,5 @@
 import {sat} from '../../core/glsl/index.js'
+import {rookLines} from './rook.js'
 
 const chips=[`
     float f=sat(age),id=launch.w,size=event.z;
@@ -275,9 +276,9 @@ function shaders(fine){
       return max(vec3(0.),pal);
     }
   `
-  function pass([vs,fs],ribbon=false){
+  function pass([vs,fs,more=''],ribbon=false){
     return {
-      vertex:shared+`
+      vertex:shared+more+`
       attribute vec3 coord;
       attribute vec4 launch,event;
       void main(){
@@ -297,7 +298,7 @@ function shaders(fine){
       }`
     }
   }
-  return {shared,chips:pass(chips),lines:pass(lines,true),flecks:pass(flecks)}
+  return {shared,chips:pass(chips),lines:pass(lines,true),flecks:pass(flecks),winged:()=>pass(rookLines(lines,fine),true)}
 }
 
 export const fineShaders=shaders(true)

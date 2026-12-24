@@ -6,6 +6,7 @@ import {mountCraft} from './frontier/craft.js'
 import {frontierPrimitives} from './frontier/primitives.js'
 import {frontierTools} from './frontier/tools.js'
 import {frontierWakes} from './frontier/wakes.js'
+import {rookWings} from './frontier/rook.js'
 import {fineShaders,plainShaders} from './frontier/shaders.js'
 
 const {max,min}=Math
@@ -30,16 +31,17 @@ function compileScore(r,score,{prism,psy}){
   const context={variant,forged,water,prism,psy,lod,fine,quality,random,stage,hits,wards,strokes}
   const batches=frontierPrimitives(context)
   const tools=frontierTools(batches,context)
-  const perform=score||frontierScore
-  perform(variant,{...tools})
+  const perform=score||frontierScore,rook=forged&&variant===89&&rookWings(r,context)
+  perform(variant,rook?rook.tools(tools,batches.path):{...tools})
+  if(rook)rook.finish(batches.puff)
   if(forged)frontierWakes(batches,tools.dust,{...context,element:r.element})
-  return {batches,fine,contacts:forged?{hits,wards,strokes}:null,real,ink,paint}
+  return {batches,rook,fine,contacts:forged?{hits,wards,strokes}:null,real,ink,paint}
 }
 
 // Compile the score into three immutable batches. All passes share colours
 // in linear RGB. Additive sparks go last, after grit and pressure trails.
 export function frontier(group,r,score,{prism=false,psy=false}={}){
-  const {batches,fine,contacts,real,ink,paint}=compileScore(r,score,{prism,psy})
+  const {batches,rook,fine,contacts,real,ink,paint}=compileScore(r,score,{prism,psy})
   const uniform=value=>({value})
   const [a,b,c]=r.colors.map(x=>new T.Color(x))
   const uniforms={dusk:uniform(a),accent:uniform(b),tip:uniform(c),gust:uniform(new T.Vector2()),time:uniform(0),phase:uniform(0),
@@ -48,11 +50,13 @@ export function frontier(group,r,score,{prism=false,psy=false}={}){
   const animateCraft=contacts&&mountCraft(group,r,uniforms,shaders.shared,contacts)
   draw(group,uniforms,batches.chips,shaders.chips,{label:'Frontier · material fragments',order:3,depthWrite:true})
   draw(group,uniforms,batches.lines,shaders.lines,{label:'Frontier · ribbons and chains',order:6})
+  if(rook)draw(group,Object.assign(rook.uniforms,uniforms),rook.ribbon,shaders.winged(),{label:'Frontier · rook wings',order:5})
   draw(group,uniforms,batches.flecks,shaders.flecks,{label:'Frontier · pressure sparks and ash',order:8})
   return (time,wx=0,wz=0)=>{
     uniforms.time.value=time
     uniforms.phase.value=100*max(0,min(1,time/r.duration))
     if(animateCraft)animateCraft(uniforms.phase.value)
+    if(rook)rook.update(uniforms.phase.value)
     uniforms.gust.value.set(wx,wz)
   }
 }

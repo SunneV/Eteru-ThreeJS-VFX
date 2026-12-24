@@ -2,9 +2,10 @@ import {lcg} from '../core/rng.js'
 import {fxMaterial} from '../core/material.js'
 import * as T from 'three'
 import {instancedFromOwned} from '../core/geometry/instanced.js'
-import {maskFragment,maskVertex} from './mythosMasks.js'
+import {maskFragment,maskVertex,ridingMask} from './mythosMasks.js'
 import {compileScore} from './mythosScore.js'
-import {base,fragment,ribbon,crystal,spark} from './mythosShaders.js'
+import {flightCode,scoreFlights} from './mythosFlights.js'
+import {airborne,base,fragment,ribbon,crystal,spark} from './mythosShaders.js'
 
 const plane=()=>new T.PlaneGeometry(2,2)
 
@@ -22,7 +23,8 @@ function shardGeometry(lod,style){
 
 // A score is compiled once to static strips, billboards and shard instances.
 // Every vertex follows absolute time, so backward seeking costs no simulation.
-export function mythos(group,r,{fallback,culture=0}={}){
+// `hold`: moment and length of a pause that the caller puts into the time.
+export function mythos(group,r,{fallback,culture=0,hold}={}){
   const {max,min}=Math
   const style=['cinematic','natural','stylized','toon'].indexOf(r.style),eco=r.quality==='eco'
   const {variant=0,score=fallback()[variant].score}=r
@@ -56,20 +58,27 @@ export function mythos(group,r,{fallback,culture=0}={}){
     const geo=instancedFromOwned(create(),count,{at0:[at0,4],at1:[at1,4],at2:[at2,4]})
     mesh(geo,'attribute vec4 at0,at1,at2;\n'+vert,fs,order,add)
   }
-  const {stars,stones,masks,points,dirs,uvs,states,indices}=compileScore(score,{kind:r.kind,style,eco,pathSegments,density,random})
+  const {stars,stones,masks,points,dirs,uvs,states,indices}=compileScore(score,{kind:r.kind,style,eco,pathSegments,density,random,seed:r.seed||r.id||1,hold})
+  // Wings and loose feathers hang on masses worked out beforehand.
+  const {list,uniforms:flown,clock}=scoreFlights(r,score,hold)
+  const heavy=list.length&&airborne(flightCode(list,lod<2))
+  if(heavy)Object.assign(uniforms,flown,{flown:um(0)})
+  const beats=heavy&&list.some(f=>f.form==='wing')
   if(points.length){
     const geo=new T.BufferGeometry()
     geo.setIndex(indices)
     for(const [name,arr,dim] of [['position',points,3],['neighbour',dirs,3],['ribbon',uvs,4],['schedule',states,4]])
       geo.setAttribute(name,new T.Float32BufferAttribute(arr,dim))
-    mesh(geo,ribbon.vertex,ribbon.fragment,9)
+    const strip=heavy?heavy.ribbon:ribbon
+    mesh(geo,strip.vertex,strip.fragment,9)
   }
-  if(masks.length)many(plane,masks,maskVertex,maskFragment(masks),4,false)
+  if(masks.length)many(plane,masks,beats?ridingMask(heavy.air):maskVertex,maskFragment(masks),4,false)
   many(()=>shardGeometry(lod,style),stones,crystal.vertex,crystal.fragment,6,false)
-  many(plane,stars,spark.vertex,spark.fragment,11)
+  many(plane,stars,(heavy?heavy.spark:spark).vertex,spark.fragment,11)
   return (time,wx=0,wz=0)=>{
     const t=time
     uniforms.chrono.value=t;uniforms.phase.value=Math.max(0,Math.min(1,t/r.duration))
     uniforms.wind.value.set(wx,wz)
+    if(heavy)uniforms.flown.value=clock(uniforms.phase.value)
   }
 }

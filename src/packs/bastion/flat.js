@@ -1,4 +1,5 @@
 import {nearSurface,projectSurface,silhouette,outline} from './flatSurface.js'
+import {isRaven,ravenFlight,ravenPose} from './raven.js'
 
 export {nearSurface}
 
@@ -28,7 +29,8 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   if(shine<=.001){ctx.restore();return}
   const low=s.lod>=2
   const split=v===39&&(steady||mode==='powered')
-  const grid=projectSurface(v,low,split,damage,s.seed??s.id??1,hash)
+  const grid=projectSurface(v,low,split,damage,s.seed??s.id??1,hash,
+    isRaven(s)?ravenPose(ravenFlight(s),{t:phase*duration,age:hit,force,fracture,target:(s.impactX??0)*2}):undefined)
   const [ink,mid,tip]=s.colors,x0=(s.impactX??0)*2,y0=2.73+(s.impactY??0)*2
   const alpha=ctx.globalAlpha*shine*(s.style==='natural'?.76:1)
   const width=s.style==='toon'?1.68:s.style==='stylized'?1.28:1

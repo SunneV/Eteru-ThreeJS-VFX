@@ -1,9 +1,13 @@
+import {bindWings} from './wings.js'
+
 const {sin:S,cos:C,PI:pi}=Math,tau=2*pi
 
 export function bindFinish(ctx){
   const {frame,scene,steps,add,polar,each,both,down,portal,path,line,flare,arc,rune,shard}=ctx
+  const wings=scene.impact==='wings'&&bindWings(ctx)
   return function finish(p,g,b){
     const {t,wx,wz}=frame
+    if(wings)return wings(p)
     if(g<.003)return
     const R=g*(1+b*.72),at=add(p,0,.071)
     flare(p,1.64*g,.91)
@@ -34,9 +38,6 @@ export function bindFinish(ctx){
       case 'well':
         portal(at,R*1.73,R*1.73,{type:0,spin:0,tilt:1.39})
         each(5,a=>path(steps,.139*g,1.,v=>polar(at,(2.57-2.28*v)*R,a+v*4.11-t,1.42),.91))
-        break
-      case 'wings':
-        both(i=>{for(let j=0;j<9;j++)shard(at,add(at,i*R*(1.31+j*.15),g*(2.63-.23*j),.34*C(j)),.087*g)})
         break
       case 'lava':
         each(10,(a,j)=>path(21,.12*g,1.,v=>polar(at,2.36*v*R,a+.12*S(v*24+j),down),.62))

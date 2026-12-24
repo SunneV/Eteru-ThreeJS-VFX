@@ -1,12 +1,14 @@
 import {glyphOps} from './mythosMasks.js'
 import {spellSchedule} from '../engine/events/flames.js'
+import {flies,flightWindow,looseFeathers,onPlume,onWake,onWing} from './mythosFlights.js'
 
 const {sin,cos,pow,PI,abs,max,min}=Math,tau=2*PI
 const polar=(a,s,y,z=s)=>[cos(a)*s,y,sin(a)*z]
 const stoneOps=['core','field','teeth','hail','gear','rupture','halo','bladeRain']
 const dustOps=['rain','pyre','soul','dust','wave','blast','fog','embers']
 
-// Curve definitions do not depend on the caller, seed or detail level.
+// Curve definitions do not depend on the caller, seed or detail level. Wings and
+// loose feathers are drawn at rest, mythosFlights.js gives them their weight.
 const strokes=new Map([
   ['bird',[30,.128,.16,(u,i,a,h)=>{
     const k=i/30,arc=sin(u*PI)
@@ -36,7 +38,7 @@ const strokes=new Map([
   ['bolt',[9,.04,.64,(u,i,a)=>polar(a+.4*sin(71.*u+a),2.85*(1.-u)**2+.33*sin(u*55+i),5.87-5.73*u)]],
   ['cannon',[11,.122,.01,(u,i,a)=>[(.18+.36*sin(u*9.))*sin(a+u*9.),2.79+.23*cos(a+u*7.)-.85*u,-4.76+8.37*u]]],
   ['sword',[8,.103,.38,(u,i,a,h)=>i<6?[h*(.18+.12*(i%3))*abs(sin(PI*u))**.52,.23+5.12*u,.22*cos(a)]:[h*1.36*u,4.27-.4*u,.03]]],
-  ['feather',[22,.079,-.4,(u,i,a)=>[3.4*cos(a)+.72*sin(u*5.+a),4.4-3.93*u+.31*sin(a),1.49*sin(a+u*.44)]]],
+  ['feather',[22,.079]],
   ['snow',[18,.093,.23,(u,i,a,h)=>{
     const angle=tau*Math.floor(i/3)/6+.14,branch=i%3,rad=branch?1.19+.57*u:2.33*u
     const s=(branch-1.5)*u*(branch?1.36:0)
@@ -72,16 +74,17 @@ const strokes=new Map([
   ['spire',[8,.095,1.2,(u,i,a)=>polar(a+1.71*u,.28+2.18*abs(2.*u-1.)**4,.09+u*5.82)]]
 ])
 
-export function compileScore(score,{kind,style,eco,pathSegments,density,random}){
+export function compileScore(score,{kind,style,eco,pathSegments,density,random,seed=1,hold}){
   const stars=[],stones=[],masks=[],points=[],dirs=[],uvs=[],states=[],indices=[]
   const schedules=spellSchedule(kind)
-  const pen=(tick,count,width,spin,path)=>{
-    const [start,span]=schedules[tick]
-    const N=pathSegments,weight=style===3?1.26:style===2?1.18:style===1?.79:1.
+  // `way` in place of a spin marks what flies, `motes` 0 leaves the sparks out.
+  const pen=(tick,count,width,spin,path,{window=schedules[tick],way,share=1,motes=1}={})=>{
+    const [start,span]=window
+    const N=max(5,Math.round(pathSegments*share)),weight=style===3?1.26:style===2?1.18:style===1?.79:1.
     for(let i=0;i<count;i++){
-      const sign=i%2===0?1:-1,offset=random(),a=tau*i/count
+      const sign=i%2===0?1:-1,offset=motes?random():(i*.618+.31)%1,a=tau*i/count
       let front=path(0,i,a,sign),back=front
-      const nstars=Math.ceil((9+58*min(1,width*6))*density)
+      const nstars=motes&&Math.ceil((9+58*min(1,width*6))*density),flown=way?.(i)
       const v0=points.length/3,first=start+offset*.035*span
       for(let j=0;j<=N;j++){
         const f=j/N,next=j===N?front:path((j+1)/N,i,a,sign)
@@ -89,7 +92,7 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random})
           points.push(...front)
           dirs.push(next[0]-back[0],next[1]-back[1],next[2]-back[2])
           uvs.push(f,side,width*weight,offset)
-          states.push(first,span-.035*span,spin,tick)
+          states.push(first,span-.035*span,flown??spin,tick)
         }
         if(j<N){
           const k=v0+j*2
@@ -99,7 +102,7 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random})
       }
       for(let j=0;j<nstars;j++){
         const x=random(),p=path(x,i,a,sign)
-        stars.push(...p,.008+.028*random()**3,first,span,spin,x,random(),random(),random(),0)
+        stars.push(...p,.008+.028*random()**3,first,span,flown??spin,x,random(),random(),random(),flown==null?0:20+tick)
       }
     }
   }
@@ -161,6 +164,16 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random})
     }
     const stroke=strokes.get(key)
     if(!stroke)throw Error('Unknown mythos cue '+key)
+    if(flies(key)){
+      const window=flightWindow(kind,stage,key,hold),[count,width,,path]=stroke
+      if(path)pen(stage,...stroke,{window,way:i=>onWing((i>>1)/(count/2-1))})
+      else{
+        const loose=looseFeathers(seed+stage)
+        pen(stage,count,width*.56,0,(u,i)=>loose[i].wake(u),{window,way:onWake,share:.7})
+        pen(stage,count,width*1.7,0,(u,i)=>loose[i].plume(u),{window,way:onPlume,share:.24,motes:0})
+      }
+      return
+    }
     pen(stage,...stroke)
   }
   score.split(' ').forEach((beat,k)=>beat.split('+').forEach(op=>cue(op,k)))

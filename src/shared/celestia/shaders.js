@@ -1,6 +1,7 @@
 import {grain as glslGrain} from '../../core/glsl/noise.js'
 
-const common=`
+// `air`: the code of flights.js for a score whose wings have weight, else ''.
+const commonOf=air=>`
     uniform vec3 ink,mid,tip;
     uniform vec2 drift;
     uniform float clock,phase,theme,style,turbo,sustain,load;
@@ -13,10 +14,10 @@ const common=`
       float length0=k==0.?.61:k==1.?.74:k==2.?.62:.495;
       return sat((phase-offset-bias)/(length0-bias));
     }
-    float envelope(float age){return smoothstep(.0,.148,age)*(1.-smoothstep(.62,.999,age));}
+    ${air}float envelope(float age${air&&',float k'}){return smoothstep(.0,.148,age)*(1.-smoothstep(${air?'fades(k)':'.62'},.999,age));}
     vec3 warp(vec3 p,float motion,float age,float k,float rnd,float u){
       float a=smoothstep(.0,.51,age),f=k*.91+clock;
-      float exit0=smoothstep(.58,1.,age);
+      float exit0=smoothstep(.58,1.,age);${air&&'\n      if(motion>13.5)p=airborne(p,motion,k,u,since(k));'}
       if(motion==1.)p.xz=roll(f*.63)*p.xz;
       if(motion==2.)p.xy=vec2(0.,2.61)+roll((a-.83)*.69+.38*f*mix(1.,-1.,mod(k,2.)))*(p.xy-vec2(0.,2.61));
       if(motion==3.)p.y+=1.77*(1.-a)-exit0*1.37+.11*sin(f*3.1+rnd*7.);
@@ -32,7 +33,7 @@ const common=`
       if(motion==8.)p.xz*=1.51-.54*a-.86*exit0;
       p.xz+=drift*.019*max(0.,p.y)*(.24+.54*u);
       p.xz+=.022*turbo*vec2(sin(f*2.7+p.y*3.),cos(f*2.1-p.x*2.1));
-      if(theme==2.){
+      if(theme==2.${air&&'&&motion<13.5'}){
         if(motion==10.){
           p.y=max(.064,p.y)*(.18+.82*a);
           p.xz+=u*vec2(sin(p.y*3.1-clock*4.6+rnd*7.),cos(p.y*2.7-clock*3.1+rnd*5.))*.17;
@@ -50,15 +51,15 @@ const common=`
     }
   `
 
-function ribbon(detail){
-  const vertex=common+`
+function ribbon(detail,air=''){
+  const vertex=commonOf(air)+`
     attribute vec3 along;
     attribute vec4 attrs,modes;
-    varying vec4 uvw,info;
+    varying vec4 uvw,info;${air&&'\n    varying float struck;'}
     void main(){
       float u=attrs.x,w=attrs.y,k=modes.x,m=modes.y,rnd=modes.z;
       float age=ageAt(k,modes.w);
-      float a=envelope(age);
+      float a=envelope(age${air&&',k'});
       vec3 p=warp(position,m,age,k,rnd,u);
       vec3 q=warp(position+along*.024,m,age,k,rnd,u);
       vec4 mv=modelViewMatrix*vec4(p,1.);
@@ -66,7 +67,14 @@ function ribbon(detail){
       vec2 normal=normalize(vec2(-axis.y,axis.x)+vec2(.0000001));
       float size=attrs.z*length(modelViewMatrix[0].xyz);
       if(attrs.w!=4.)size*=style==3.?1.54:style==2.?1.29:style==1.?.78:1.;
-      size*=.4+.6*a;
+      size*=.4+.6*a;${air&&`
+      struck=0.;
+      if(m>13.5){
+        // The air spreads the vanes, a stroke drives heat out to the tips.
+        vec2 blown=airOf(position,m,k,u,since(k));
+        struck=blown.x;
+        size*=1.+.22*clamp(blown.y,-.6,1.);
+      }`}
       if(attrs.w==4.){
         // Camera-facing flare remains circular at every orbit angle.
         vec3 center=position-vec3((2.*u-1.)*attrs.z,0.,0.);
@@ -77,8 +85,8 @@ function ribbon(detail){
       uvw=vec4(u,w,rnd,attrs.w);
       info=vec4(age,k,m,a);
     }`
-  const fragment=common+`
-    varying vec4 uvw,info;
+  const fragment=commonOf('')+`
+    varying vec4 uvw,info;${air&&'\n    varying float struck;'}
     void main(){
       float u=uvw.x,w=uvw.y,rnd=uvw.z,skin=uvw.w;
       float age=info.x,k=info.y,m=info.z,a=info.w;
@@ -162,7 +170,7 @@ function ribbon(detail){
         color+=tip*head*fade*.87;
       }
       if(theme==1.)color+=tip*.15*step(.65,g)*step(.89,speck);
-      if(style==0.)color+=mid*.27*speck;
+      if(style==0.)color+=mid*.27*speck;${air&&'\n      if(m>13.5)color+=(mid*.22+tip*(.06+.5*hot))*struck*fade;'}
       if(style==1.){
         color=mix(color,vec3(dot(color,vec3(.22,.62,.16))),.24)*.74;
         opacity*=.76+.34*speck;
@@ -178,10 +186,8 @@ function ribbon(detail){
   return {vertex,fragment}
 }
 
-export const etchedRibbon=ribbon(true)
-export const plainRibbon=ribbon(false)
-export const residue={
-  vertex:common+`
+const residueOf=(air='')=>({
+  vertex:commonOf(air)+`
     attribute vec4 seed4,origin4,anchor4;
     varying vec4 point;
     void main(){
@@ -191,7 +197,13 @@ export const residue={
       vec3 velocity=vec3(cos(dir),seed4.x*2.33+.18,sin(dir));
       velocity.xz+=drift*.16;
       vec3 p=warp(origin4.xyz,anchor4.x,age,origin4.w,anchor4.y,anchor4.w)+velocity*f*seed4.w;
-      p.y-=(theme==2.?.3:2.1)*f*f*seed4.w;
+      p.y-=(theme==2.?.3:2.1)*f*f*seed4.w;${air&&`
+      if(anchor4.x>13.5){
+        // It rides on its feather until a stroke tears it off at the tip.
+        float old=f/(.28+seed4.x*.4)*smoothstep(.3,.85,anchor4.w+.3*seed4.z-.15);
+        p=shed(origin4.xyz,anchor4.x,origin4.w,anchor4.w,since(origin4.w),old)+velocity*(.25*f+.12*old)*seed4.w;
+        p.y-=.5*old*old*(.3+seed4.w);
+      }`}
       p.xz+=.16*vec2(cos(clock+5.*p.y),sin(p.x+clock))*turbo*f;
       float size=(.006+.026*seed4.w*seed4.w)*(.53+.81*sin(3.14*f));
       if(style==3.)size*=1.52;
@@ -200,13 +212,18 @@ export const residue={
       vec2 along=normalize(heading+vec2(.00001));
       mv.xy+=(position.x*vec2(along.y,-along.x)+position.y*along*(.92+2.41*seed4.w))*size*length(modelViewMatrix[0].xyz);
       gl_Position=projectionMatrix*mv;
-      point=vec4(position.xy,seed4.x,envelope(age)*sin(3.14159265*f));
+      point=vec4(position.xy,seed4.x,envelope(age${air&&',origin4.w'})*sin(3.14159265*f));
     }`,
-  fragment:common+`
+  fragment:commonOf('')+`
     varying vec4 point;
     void main(){
       float g=length(point.xy);
       float a=style==3.?step(abs(point.x)+abs(point.y),.72):(.29*exp(-2.6*g*g)+.86*exp(-8.*g*g))*(1.-smoothstep(.72,1.,g));
       gl_FragColor=vec4(mix(mid,tip,point.z)*(style==0.?3.:1.45),a*point.w);
     }`
-}
+})
+// The code of a score without wings is written once.
+export const etchedRibbon=ribbon(true)
+export const plainRibbon=ribbon(false)
+export const residue=residueOf()
+export const airborneShaders=(detail,air)=>({ribbon:ribbon(detail,air),residue:residueOf(air)})

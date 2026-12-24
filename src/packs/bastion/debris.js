@@ -1,11 +1,11 @@
-export function debris(add,geometry,breaking,duration){
-  add(geometry,`attribute vec4 anchor;
+export function debris(add,geometry,breaking,duration,carried=''){
+  add(geometry,`${carried}attribute vec4 anchor;
     varying vec3 info;
     void main(){
       float sid=abs(anchor.w),ra=hash(vec2(sid,seed)),rb=hash(vec2(sid,seed+57.));
       vec3 p=anchor.xyz;
       float rad=length(p-site);
-      float pin=step(anchor.w,0.);
+      float pin=step(anchor.w,0.);${carried&&'if(pin>.5)p=poised(p,poise,hit);'}
       float alpha=.0,angle=.0;
       vec2 extent;
       if(pin>.5){
@@ -16,7 +16,7 @@ export function debris(add,geometry,breaking,duration){
       }else{
         float detach=${breaking?`(.079+.029*rad+ra*.111)*${duration.toFixed(5)}`:'ra*.21'};
         float age=hit-detach;
-        float t=max(age,0.),theta=rb*6.283;
+        float t=max(age,0.),theta=rb*6.283;${carried&&'p=poised(p,poise-t,hit-t);'}
         vec3 direction=normalize(p-site+vec3(.001));
         vec3 vel=(vec3(sin(theta),cos(theta),ra*.5+.09)*(1.+3.*ra)+direction*.87)*force;
         ${breaking?'vel*=.63;vel.y+=.74;':'p=mix(site,p,.043);'}

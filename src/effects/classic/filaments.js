@@ -103,7 +103,8 @@ function filament(detail){
 
 export function createFilaments({draw,recipe,hash,detail,root}) {
   const {density=1,mod=false,lod=0}=recipe
-  return ({parent=root, count, path, data, specs={}, knots=70, spray=300, age=.53, speed=1.38, order=4, solids=0})=>{
+  // `maps`: uniforms that `path` declares itself.
+  return ({parent=root, count, path, data, specs={}, maps, knots=70, spray=300, age=.53, speed=1.38, order=4, solids=0})=>{
     const uniforms=Object.fromEntries(Object.entries(specs).map(([k,value])=>[k,{value}]))
     const attrs=Object.keys(specs).map(key=>'uniform float '+key+';').join('\n')+prelude+path
     const base=Array.from({length:count},(_,i)=>data(i))
@@ -126,16 +127,19 @@ export function createFilaments({draw,recipe,hash,detail,root}) {
     if(solids>0&&!mod){
       const cross=instance(solids,samples,false,detail?14:7)
       const wave=draw(cross,cutSurface,{parent,order:order-1,vertex:sweep,attrs,extra:uniforms})
+      Object.assign(wave.material.uniforms,maps)
       wave.frustumCulled=false
       wave.name='Edge · profiled wake'
     }
     const source=draw(instance(count,samples,false),filament(detail),{parent,order,vertex:threadShape,attrs,extra:uniforms})
+    Object.assign(source.material.uniforms,maps)
     source.frustumCulled=false
     source.name='Strands'
     if(!mod && spray && lod!==3){
       const total=Math.max(18,Math.round(spray*density*(detail?1:.52)))
       const wake=draw(instance(total,1,true),spark,{parent,order:order+2,vertex:sprayMotion,attrs:attrs+wakeShape,extra:{...uniforms,wakeAge:{value:age},wakeSpeed:{value:speed}}})
       wake.material.blending=T.AdditiveBlending
+      Object.assign(wake.material.uniforms,maps)
       wake.frustumCulled=false
       wake.name='Wake'
     }

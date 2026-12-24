@@ -4,8 +4,8 @@ import {mythos} from '../../shared/mythos.js'
 
 export function pyre(group,r){
   if(!r.score)r={...r,score:pyreCatalog()[r.variant||0].score}
-  const tick=mythos(group,r,{culture:1})
   const pause=pyreHold(r.variant)
+  const tick=mythos(group,r,{culture:1,hold:pause})
   if(!pause)return tick
   const [stop,hold]=pause
   return (time,wx,wz)=>{

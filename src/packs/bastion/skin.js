@@ -55,26 +55,29 @@ function movingLines({finish,raise,breaking}){
       `
 }
 
-export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaking}){
+export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaking,carried=''}){
   const finish=r.finish??0
   return add(surface,`
-    varying vec3 viewer;
+    varying vec3 viewer;${carried&&`
+    varying vec3 bent;varying float heat;${carried}`}
     attribute float part;
     void main(){
       P=position;tile=uv;groupID=part;
       // Rigid in world space. Only released fragments can separate.
       vec3 pos=P;
-      ${form===39&&(steady||r.shieldMode==='powered')?'pos.xy+=(P.xy-vec2(0.,2.73))*(.21+hash(vec2(part))*.32)*crack*crack;pos.z+=sin(part*53.)*crack;':''}
+      ${form===39&&(steady||r.shieldMode==='powered')?'pos.xy+=(P.xy-vec2(0.,2.73))*(.21+hash(vec2(part))*.32)*crack*crack;pos.z+=sin(part*53.)*crack;':''}${carried&&`
+      pos=bent=poised(P,poise,hit);
+      heat=ravenFlush(rowOf(P).x,poise);`}
       vec4 mv=modelViewMatrix*vec4(pos,1.);
       viewer=-mv.xyz*mat3(modelViewMatrix);
       gl_Position=projectionMatrix*mv;
     }`,`
-    varying vec3 viewer;
+    varying vec3 viewer;${carried&&'varying vec3 bent;varying float heat;'}
     ${r.variationProfile?'uniform vec2 cellPattern;':''}
     float glow(float d,float width){return width/(abs(d)+width);}
     void main(){
       vec2 p=P.xy-vec2(0.,2.73);
-      vec3 normal=normalize(cross(dFdx(P),dFdy(P))+vec3(.000001));
+      vec3 normal=normalize(cross(dFdx(${carried?'bent':'P'}),dFdy(${carried?'bent':'P'}))+vec3(.000001));
       vec3 eye=normalize(viewer);
       float fres=pow(max(0.,1.-abs(dot(normal,eye))),2.);
       vec3 reflected=reflect(-eye,normal);
@@ -119,7 +122,7 @@ export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaki
       }
       float edgeGlint=(.13+.41*fres)*gleam+.35*sun+.13*rim;
       float bright=.057+.57*plate+.53*trim+.71*edge+.38*fres+.095*id+shock+split;
-      bright+=.055*sky+edgeGlint+.33*cellLight*edgeGlint;
+      bright+=.055*sky+edgeGlint+.33*cellLight*edgeGlint;${carried&&'\n      bright+=heat*(.10+.34*edge+.2*plate);'}
       float visibility=1.;
       ${steady?'':movingLines({finish,raise,breaking})}
 
