@@ -3,8 +3,9 @@ import {buildGeometry} from '../../../core/geometry/index.js'
 import {common,gl,lamp,wonder} from '../kit.js'
 import {CROWN,TALL,WHEN} from '../evergreen/tree.js'
 import {boughsOf,wood} from '../evergreen/wood.js'
-import {dyesOf,glassware} from '../evergreen/glass.js'
+import {dyesOf,glassware,hangersOf} from '../evergreen/glass.js'
 import {giftsOf,parcels} from '../evergreen/gifts.js'
+import {crown} from '../evergreen/crown.js'
 import {greeting} from '../evergreen/greeting.js'
 import {energy,lamps} from '../evergreen/lamps.js'
 import {land,mound} from '../evergreen/snowfield.js'
@@ -37,7 +38,7 @@ function starBody(rays){
 function story(group,kit,w,own){
   const {s}=w
   energy(w,own)
-  greeting(group,kit)
+  if(kit.words)greeting(group,kit)
   w.sparks([{mode:'gather',spot:0,at:s(WHEN.sink),count:190,span:1.1},{mode:'burst',spot:0,at:s(WHEN.grow),count:90,span:1.2},{mode:'gather',spot:1,at:s(WHEN.star-.32),count:170,span:.95},{mode:'burst',spot:1,at:s(WHEN.star),count:260,span:1.7}],
     {pullOf:[2.6,1.1,.55,.45],throwOf:[7.5,1,2.0,.1],grain:[.008,.028],stretch:5})
   w.lights([{kind:'gather',spot:0,at:s(WHEN.sink),span:1.0,radius:1.7,power:.55},{kind:'flash',spot:0,at:s(WHEN.sink),span:.6,radius:.9,power:.8},{kind:'ring',spot:2,at:s(WHEN.sink),span:.9,radius:2.6,power:.5},
@@ -45,16 +46,19 @@ function story(group,kit,w,own){
 }
 
 // `alone:false` builds the lit tree as a place for another effect: what stands
-// there, without the greeting, the snow on the land and what is in flight.
+// there, without the greeting, the snow on the land and what is in flight. While that
+// effect holds the story, `tick.beyond(seconds)` lets wind, lamps, star and
+// flakes run on.
 export default (group,recipe,{alone=true}={})=>{
   const own=plan(recipe.seed),{roll,arms,star}=own,k=own.size
   const w=wonder(group,recipe,own,{spots:[[0,.10,0],[0,CROWN*k,0],[0,.05,0],[0,1.0,0]],
-    uniforms:{garland:{value:[arms,roll.range(0,6.283),own.count]}}})
-  const base={uniforms:w.uniforms,detail:w.detail},{H,M}=w,boughs=boughsOf(own),gifts=giftsOf(own),dyes=dyesOf(own.trim),kit={...w,...own,base,boughs,gifts,dyes,alone}
+    uniforms:{garland:{value:[arms,roll.range(0,6.283),own.count]},beyond:{value:0}}})
+  const base={uniforms:w.uniforms,detail:w.detail},{H,M}=w,boughs=boughsOf(own),hangers=hangersOf(own,boughs),gifts=giftsOf(own),dyes=dyesOf(own.trim),kit={...w,...own,base,boughs,hangers,gifts,dyes,alone,words:recipe.greeting!==0}
   if(alone)land(group,kit)
   mound(group,kit)
   winter(group,kit)
   wood(group,kit)
+  crown(group,kit)
   glassware(group,kit)
   parcels(group,kit)
   lamps(group,{...kit,count:w.detail.pick(1,.8,.55)*(70+arms*7)|0})
@@ -62,6 +66,8 @@ export default (group,recipe,{alone=true}={})=>{
   radiance(group,{...kit,rays:star})
   if(alone)story(group,kit,w,own)
   const up=(from,to,a,b)=>t=>[0,(a+(b-a)*Math.min(1,Math.max(0,(t-from)/(to-from))))*k,1.4]
-  return lamp(w,[{at:.4,rise:.8,hold:.3,fall:1.2,power:7,place:[0,.5,.4]},{at:WHEN.grow+.3,rise:1,hold:1.8,fall:1.4,power:6,place:up(WHEN.grow,WHEN.hang,.6,TALL)},
+  const tick=lamp(w,[{at:.4,rise:.8,hold:.3,fall:1.2,power:7,place:[0,.5,.4]},{at:WHEN.grow+.3,rise:1,hold:1.8,fall:1.4,power:6,place:up(WHEN.grow,WHEN.hang,.6,TALL)},
     {at:WHEN.light,rise:.8,hold:1.9,fall:.5,power:12,place:up(WHEN.light,WHEN.lit,.8,4.2)},{at:WHEN.star,rise:.06,hold:.35,fall:1.8,power:34,place:[0,CROWN*k-.4,1.2]},{at:WHEN.star+.9,rise:.9,hold:3.6,fall:1.3,power:14,place:[0,3.2,1.6]}])
+  tick.beyond=seconds=>{w.uniforms.beyond.value=seconds}
+  return tick
 }

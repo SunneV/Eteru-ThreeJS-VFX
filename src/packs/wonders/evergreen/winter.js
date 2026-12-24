@@ -11,9 +11,9 @@ const flake=tree+lettering+gl`
 vec4 mote(float l){
   float t=l*cycle,own=trait.x,k=trait.w,star=t-${WHEN.star};
   if(k<.5){
-    float speed=.42+.38*trait.y,fall=fract(seat.y-t*speed/7.4),y=fall*7.4,in1=smoothstep(.0,1.6,t-seat.w)*(1.-smoothstep(${WHEN.ash+.6},${WHEN.ash+1.55},t));
+    float speed=.42+.38*trait.y,fall=fract(seat.y-live(t)*speed/7.4),y=fall*7.4,in1=smoothstep(.0,1.6,t-seat.w)*(1.-smoothstep(${WHEN.ash+.6},${WHEN.ash+1.55},t));
     vec2 w=windOf(t-.3*own)*(.55+.4*trait.z);
-    vec3 p=vec3(seat.x,y,seat.z)+vec3(w.x,0.,w.y)*(1.2-.5*fall)+vec3(sin(t*(.9+own)+own*40.),0.,cos(t*(.8+trait.y)+own*31.))*.16*wild;
+    vec3 p=vec3(seat.x,y,seat.z)+vec3(w.x,0.,w.y)*(1.2-.5*fall)+vec3(sin(live(t)*(.9+own)+own*40.),0.,cos(live(t)*(.8+trait.y)+own*31.))*.16*wild;
     // The front of the burst pushes them outwards.
     vec3 off=p-vec3(0.,3.2,0.);float d=length(off),hit=star-d*.09;
     if(hit>0.)p+=off/d*1.1*(1.-exp(-3.*hit))*exp(-.55*hit);
@@ -73,11 +73,11 @@ vec4 mote(float l){
 }
 `
 const crystal1=TONES+gl`
-uniform float life,cycle;
+uniform float life,cycle,beyond;
 vec4 speck(vec2 f,float speed){
   float r=length(f),k=vTrait.w,t=life*cycle;
   if(r>1.)discard;
-  float core=pow(1.-r,2.),x=max(exp(-9.*abs(f.x))*(1.-abs(f.y)),exp(-9.*abs(f.y))*(1.-abs(f.x))),blink=.55+.45*sin(t*(3.+5.*vTrait.x)+vTrait.y*50.);
+  float core=pow(1.-r,2.),x=max(exp(-9.*abs(f.x))*(1.-abs(f.y)),exp(-9.*abs(f.y))*(1.-abs(f.x))),blink=.55+.45*sin((t+beyond)*(3.+5.*vTrait.x)+vTrait.y*50.);
   if(k>5.5){
     // A petal of flame, broad behind and thin in front.
     float w=length(vec2(f.x*(1.5+1.1*f.y),f.y)),fire=smoothstep(1.,.15,w);

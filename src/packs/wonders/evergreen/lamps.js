@@ -9,7 +9,7 @@ vec3 surface(vec2 u){
   float t=now(),q=u.y;
   if(t<lampAt(max(0.,q-.01)))return vec3(0.,-9.,0.);
   vec3 p=garlandAt(q,t),go=normalize(garlandAt(min(1.,q+.004),t)-garlandAt(max(0.,q-.004),t)+1e-6),side=normalize(cross(go,eyePoint()/size-p)+1e-6);
-  float twist=q*garland.x*46.+t*.4,fresh=exp(-3.*(t-lampAt(q)));
+  float twist=q*garland.x*46.+live(t)*.4,fresh=exp(-3.*(t-lampAt(q)));
   return (p+side*(u.x-.5)*(.030+.030*abs(sin(twist))+.05*fresh))*size;
 }
 `
@@ -21,7 +21,7 @@ vec4 paint(Hit h){
   if(born<0.||left<0.)discard;
   float strand1=lattice(vec3(q*garland.x*150.,k*2.6,3.)),cut=smoothstep(1.,.5,abs(k)+.9*(strand1-.45));
   if(cut<.4)discard;
-  float flash=pow(max(0.,sin(strand1*37.+t*2.2+dot(h.view,vec3(19.,11.,23.)))),8.);
+  float flash=pow(max(0.,sin(strand1*37.+live(t)*2.2+dot(h.view,vec3(19.,11.,23.)))),8.);
   vec3 col=mix(body*.34,glow*.55,strand1*strand1)*(.45+.6*keyed(h.normal))+mix(body,glow,.7)*flash*(.9+1.6*starOn(p,t));
   col+=mix(body,glow,.4)*(3.4*exp(-4.5*born)+.55*breathOf(t)*step(0.,born))*(.6+.4*strand1);
   // A run of light goes up the finished garland, the last one feeds the star.
@@ -46,7 +46,7 @@ vec4 mote(float l){
   // Most hang on the garland, some sit alone on the tips of the boughs.
   p=trait.w>.5?boughAt(highOf(seat.x),trait.z*6.28318,.5,.97,t):garlandAt(seat.x,t);
   vec3 out1=normalize(vec3(p.x,.25,p.z)+1e-5),eye=normalize((inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz/size-p);
-  float twinkle=.80+.20*sin(t*(1.7+2.*trait.x)+trait.y*40.),flare=1.+1.5*exp(-5.*s);
+  float twinkle=.80+.20*sin(live(t)*(1.7+2.*trait.x)+trait.y*40.),flare=1.+1.5*exp(-5.*s);
   return vec4((p+out1*.05+eye*.16*smoothstep(-.1,.4,dot(out1,eye)))*size,seat.z*flare*twinkle*(.30+.70*breathOf(t))*(1.+.30*smoothstep(${WHEN.star},${WHEN.star+.8},t))*smoothstep(0.,.06,s));
 }
 `
@@ -97,6 +97,6 @@ float powerOf(vec4 seat,vec4 trait,float v){
 }
 `
 export function energy(w,{roll}){
-  w.ribbons({name:'Line of energy',way:line,count:8,wide:.095,rows:[110,64,34],extra:{breeze:w.uniforms.breeze,garland:w.uniforms.garland},
+  w.ribbons({name:'Line of energy',way:line,count:8,wide:.095,rows:[110,64,34],extra:{breeze:w.uniforms.breeze,garland:w.uniforms.garland,beyond:w.uniforms.beyond},
     fill:(i,n)=>[[i,i/n*6.283,.10*i,i+1],[roll.next(),roll.next(),roll.next(),roll.next()]]})
 }

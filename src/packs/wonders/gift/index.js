@@ -25,19 +25,26 @@ function afterSnow(group,order,lift=0){
   })
 }
 
-// The tree lives in its last calm seconds. The snow round the gift takes the
-// ones before the lamps: cold, so that the light of the gift is warm.
-const TREE=[-2.7,0,-7.4],calm=t=>15.6+t*.19,cold=t=>7.8+t*.09
+// The tree waits in a calm second of its story, only wind and lamps go on. The
+// snow round the gift takes one before the lamps: cold, so that the light of
+// the gift is warm. In a scene that has its tree the gift brings the snow alone.
+export const TREE=[-2.7,0,-7.4]
+const CALM=16.2,cold=t=>7.8+t*.09
 function scenery(group,recipe,own){
   const place=new Group(),near=Math.min(2,(recipe.lod??0)+1),tree={...recipe,seed:recipe.seed*7+3,duration:20,colors:['#d0521a','#ffb03e','#fff2cf'],loop:false}
   const field=wonder(group,tree,treePlan(tree.seed)),kit={...field,base:{uniforms:field.uniforms,detail:field.detail}}
-  land(group,{...kit,bare:-1})
   mound(group,kit)
+  if(recipe.scenery===0){
+    const snow=(t,...wind)=>field.tick(cold(t),...wind)
+    snow.dispose=()=>field.tick.dispose()
+    return snow
+  }
+  land(group,{...kit,bare:-1})
   place.position.set(TREE[0]*own.direction,TREE[1],TREE[2])
   group.add(place)
   const update=evergreen(place,{...tree,lod:near},{alone:false})
   afterSnow(place,1.3)
-  const tick=(t,...wind)=>{field.tick(cold(t),...wind);update(calm(t),...wind)}
+  const tick=(t,...wind)=>{field.tick(cold(t),...wind);update.beyond(t);update(CALM,...wind)}
   tick.dispose=()=>{field.tick.dispose();update.dispose()}
   return tick
 }
