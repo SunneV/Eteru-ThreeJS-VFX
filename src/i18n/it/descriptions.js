@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Un blocco d'aria mostra un altro luogo.",
   fx4960Part2:"Le sue fette vanno fuori tempo, l'immagine si blocca, esplode in cubi, torna indietro e si spegne come un vecchio schermo.",
   fx4961:"Una scintilla affonda nella neve e ne cresce, ramo dopo ramo, un albero di Natale che si copre di vetro, regali e luci.",
-  fx4961Part2:"In cima si apre una grande stella e il suo fuoco scrive Merry Christmas nella notte."
+  fx4961Part2:"In cima si apre una grande stella e il suo fuoco scrive Merry Christmas nella notte.",
+  fx4962:"Un regalo cade nella neve accanto all’albero di Natale e qualcosa bussa da dentro.",
+  fx4962Part2:"Il coperchio vola via, le pareti si aprono e una di dieci meraviglie viventi cresce dalla luce."
 }

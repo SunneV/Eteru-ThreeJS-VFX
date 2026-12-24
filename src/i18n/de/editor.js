@@ -2729,6 +2729,8 @@ export const seedPlan={
   climb:"Aufstieg",
   dive:"Sturz",
   sun:"Sonne",
+  inside:"Inhalt",
+  wrap:"Papier",
 }
 
 export const guide={

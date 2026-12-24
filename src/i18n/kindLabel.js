@@ -46,7 +46,7 @@ const collections={
   ultimates:'survivalUltimates',
   grove:'watercolorGrove',
   archmage:'archmageDuel',
-  wonder:'livingWonders'
+  wonder:'livingWonders',gift:'livingWonders'
 }
 
 export function kindLabel(kind){

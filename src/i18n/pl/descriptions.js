@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Blok powietrza pokazuje inne miejsce.",
   fx4960Part2:"Jego plastry się rozjeżdżają, obraz zawisa, rozpada się na sześciany, cofa się i gaśnie jak stary ekran.",
   fx4961:"Iskra zapada w śnieg i gałąź po gałęzi wyrasta z niej choinka, aż pokryją ją bombki, prezenty i lampki.",
-  fx4961Part2:"Na czubku otwiera się wielka gwiazda, a jej ogień wypisuje w nocy Merry Christmas."
+  fx4961Part2:"Na czubku otwiera się wielka gwiazda, a jej ogień wypisuje w nocy Merry Christmas.",
+  fx4962:"Prezent spada w śnieg przy choince i coś w nim puka.",
+  fx4962Part2:"Pokrywka odlatuje, ścianki się rozkładają, a ze światła wyrasta jeden z dziesięciu żywych cudów."
 }

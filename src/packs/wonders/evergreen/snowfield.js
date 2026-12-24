@@ -34,7 +34,7 @@ vec3 snowAt(vec2 p,vec3 normal,vec3 view,float n,float fine,float t){
 }
 `
 // The mound: it heaves and cracks where the trunk breaks through.
-const mound=tree+gl`
+const heap=tree+gl`
 float heapAt(vec2 p,float t){
   float r=length(p),up=smoothstep(${WHEN.sink-.1},${WHEN.grow+.5},t);
   return .20*strata(vec3(p*.55,pattern))*smoothstep(.4,2.4,r)+.035*lattice(vec3(p*2.6,pattern+4.))+up*(.17*exp(-r*r*3.2)+.05*exp(-pow((r-.62)/.26,2.)));
@@ -68,10 +68,11 @@ void main(){
   viewZ=-p.z;
   gl_Position=projectionMatrix*p;
 }`
-const land=depthSource+'varying vec3 local,ray;varying float viewZ;\nuniform float life;\n'+noise3+wander+lighting+gl`
+const cover=depthSource+'varying vec3 local,ray;varying float viewZ;\nuniform float life;\n'+noise3+wander+lighting+gl`
 uniform float again,cycle,size,wild,turn,pattern,force;
 float now(){return life*cycle;}
 `+bed+gl`
+uniform float bare;
 vec3 seen(ivec2 q){
   q=clamp(q,ivec2(0),textureSize(uParticleDepth,0)-1);
   float z=texelFetch(uParticleDepth,q,0).r;
@@ -97,7 +98,7 @@ void main(){
   normal*=dot(normal,view)<0.?-1.:1.;
   float n=strata(vec3(p.xz*1.15,pattern+2.)),fine=lattice(vec3(p.xz*9.,1.)),drifts=strata(vec3(p.xz*.42,pattern+8.));
   // The white wave starts at the spark and runs to the edge of the clearing.
-  float front=17.5*pow(clamp((t-${WHEN.sink})/3.3,0.,1.),1.2),cover=smoothstep(front,front*.72-.5,r+2.6*(drifts-.5))*smoothstep(2.6,3.4,r)*melted(n,t);
+  float front=17.5*pow(clamp((t-${WHEN.sink})/3.3,0.,1.),1.2),cover=smoothstep(front,front*.72-.5,r+2.6*(drifts-.5))*smoothstep(bare,bare+.8,r)*melted(n,t);
   if(cover<=.004)discard;
   float lies=smoothstep(.22,.62,normal.y+.55*(n-.5)+.25*(fine-.5)),far=smoothstep(10.,16.5,r);
   vec3 soft1=normalize(mix(normal,vec3(0.,1.,0.),.55)+.60*vec3(lattice(p*2.1+3.)-.5,0.,lattice(p*2.1+31.)-.5));
@@ -105,13 +106,16 @@ void main(){
   gl_FragColor=vec4(mix(cold,snowAt(p.xz,soft1,view,n,fine,t),lies),cover*mix(.80,.96,lies)*(1.-smoothstep(13.,17.,r)*.8));
 }
 `
-export function snowfield(group,{base,H,detail}){
+// `bare`: radius round the middle in which nothing turns white.
+export function land(group,{base,detail,bare=2.6}){
   const depth={value:null},projection={value:new Vector4()},soft={value:0}
-  const material=fxMaterial({vertex:box,fragment:land,transparent:true,depthWrite:false,depthTest:false,side:BackSide,defines:{OCTAVES:detail.pick(4,3,1)},
-    uniforms:{...base.uniforms,uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft}})
+  const material=fxMaterial({vertex:box,fragment:cover,transparent:true,depthWrite:false,depthTest:false,side:BackSide,defines:{OCTAVES:detail.pick(4,3,1)},
+    uniforms:{...base.uniforms,uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft,bare:{value:bare}}})
   material.onBeforeRender=(renderer,scene,camera)=>{soft.value=camera.isPerspectiveCamera&&sampleParticleDepth(renderer,camera,depth,projection)?1:0}
   const mesh=new Mesh(new BoxGeometry(60,60,60),material)
   mesh.name='Snow on the land';mesh.frustumCulled=false;mesh.renderOrder=.5
   group.add(mesh)
-  surface(group,{name:'Snow on the ground',columns:detail.pick(64,40,24),rows:detail.pick(26,16,9),closed:true,...base,transparent:true,order:1,shape:H+mound,paint:H+snow})
+}
+export function mound(group,{base,H,detail}){
+  surface(group,{name:'Snow on the ground',columns:detail.pick(64,40,24),rows:detail.pick(26,16,9),closed:true,...base,transparent:true,order:1,shape:H+heap,paint:H+snow})
 }

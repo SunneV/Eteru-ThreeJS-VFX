@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Egy tömb levegő egy másik helyet mutat.",
   fx4960Part2:"Szeletei elcsúsznak, a kép lefagy, kockákra robban, visszafelé fut, és kialszik, mint egy régi képernyő.",
   fx4961:"Egy szikra a hóba süllyed, és ágról ágra karácsonyfa nő belőle, míg üveg, ajándék és fény nem borítja.",
-  fx4961Part2:"A csúcsán nagy csillag nyílik, és tüze Merry Christmas feliratot ír az éjszakába."
+  fx4961Part2:"A csúcsán nagy csillag nyílik, és tüze Merry Christmas feliratot ír az éjszakába.",
+  fx4962:"Egy ajándék a hóba hull a karácsonyfa mellett, és valami kopog benne.",
+  fx4962Part2:"A fedele elrepül, a falai szétnyílnak, és a fényből kinő a tíz élő csoda egyike."
 }

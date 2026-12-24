@@ -7,7 +7,7 @@ import {dyesOf,glassware} from '../evergreen/glass.js'
 import {giftsOf,parcels} from '../evergreen/gifts.js'
 import {greeting} from '../evergreen/greeting.js'
 import {energy,lamps} from '../evergreen/lamps.js'
-import {snowfield} from '../evergreen/snowfield.js'
+import {land,mound} from '../evergreen/snowfield.js'
 import {goldleaf,radiance,spike} from '../evergreen/star.js'
 import {winter} from '../evergreen/winter.js'
 
@@ -45,13 +45,14 @@ function story(group,kit,w,own){
 }
 
 // `alone:false` builds the lit tree as a place for another effect: what stands
-// there, without the greeting and the light and matter in flight.
+// there, without the greeting, the snow on the land and what is in flight.
 export default (group,recipe,{alone=true}={})=>{
   const own=plan(recipe.seed),{roll,arms,star}=own,k=own.size
   const w=wonder(group,recipe,own,{spots:[[0,.10,0],[0,CROWN*k,0],[0,.05,0],[0,1.0,0]],
     uniforms:{garland:{value:[arms,roll.range(0,6.283),own.count]}}})
   const base={uniforms:w.uniforms,detail:w.detail},{H,M}=w,boughs=boughsOf(own),gifts=giftsOf(own),dyes=dyesOf(own.trim),kit={...w,...own,base,boughs,gifts,dyes,alone}
-  snowfield(group,kit)
+  if(alone)land(group,kit)
+  mound(group,kit)
   winter(group,kit)
   wood(group,kit)
   glassware(group,kit)

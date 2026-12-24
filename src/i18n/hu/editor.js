@@ -2729,6 +2729,8 @@ export const seedPlan={
   climb:"emelkedés",
   dive:"Zuhanó",
   sun:"Nap",
+  inside:"tartalom",
+  wrap:"papír",
 }
 
 export const guide={

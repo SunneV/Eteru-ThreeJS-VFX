@@ -2730,6 +2730,8 @@ export const seedPlan={
   climb:"cesta vzhůru",
   dive:"Výpad shora",
   sun:"Slunce",
+  inside:"obsah",
+  wrap:"papír",
 }
 
 export const guide={

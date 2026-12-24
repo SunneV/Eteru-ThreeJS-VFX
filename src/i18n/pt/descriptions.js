@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Um bloco de ar mostra outro lugar.",
   fx4960Part2:"Suas fatias perdem o compasso, a imagem trava, explode em cubos, volta atrás e se apaga como uma tela antiga.",
   fx4961:"Uma faísca afunda na neve e dela cresce, galho a galho, uma árvore de Natal que se cobre de vidro, presentes e luzes.",
-  fx4961Part2:"No topo abre-se uma grande estrela, e o seu fogo escreve Merry Christmas na noite."
+  fx4961Part2:"No topo abre-se uma grande estrela, e o seu fogo escreve Merry Christmas na noite.",
+  fx4962:"Um presente cai na neve junto à árvore de Natal, e algo bate lá dentro.",
+  fx4962Part2:"A tampa voa, as paredes se abrem e uma de dez maravilhas vivas cresce da luz."
 }

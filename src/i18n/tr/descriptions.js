@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Bir hava bloğu başka bir yeri gösterir.",
   fx4960Part2:"Dilimleri kayar, görüntü donar, küplere patlar, geri sarar ve eski bir ekran gibi söner.",
   fx4961:"Bir kıvılcım kara gömülür ve içinden dal dal bir Noel ağacı büyür, sonunda cam süsler, hediyeler ve ışıklarla kaplanır.",
-  fx4961Part2:"Tepesinde büyük bir yıldız açılır ve ateşi geceye Merry Christmas yazar."
+  fx4961Part2:"Tepesinde büyük bir yıldız açılır ve ateşi geceye Merry Christmas yazar.",
+  fx4962:"Noel ağacının yanında karın içine bir hediye düşer ve içinden bir şey vurur.",
+  fx4962Part2:"Kapağı uçar, yanları açılır ve ışıktan on canlı harikadan biri yükselir."
 }

@@ -23,5 +23,7 @@ export default {
   tails:"tail plumes",
   climb:"way up",
   dive:"dive",
-  sun:"sun"
+  sun:"sun",
+  inside:"what is inside",
+  wrap:"paper"
 }

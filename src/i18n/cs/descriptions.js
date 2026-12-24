@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Blok vzduchu ukazuje jiné místo.",
   fx4960Part2:"Jeho plátky se rozejdou, obraz se zasekne, rozpadne na krychle, běží zpátky a zhasne jako stará obrazovka.",
   fx4961:"Jiskra zapadne do sněhu a větev po větvi z ní vyroste vánoční strom, až ho pokryje sklo, dárky a světýlka.",
-  fx4961Part2:"Na vrcholu se otevře velká hvězda a její oheň napíše do noci Merry Christmas."
+  fx4961Part2:"Na vrcholu se otevře velká hvězda a její oheň napíše do noci Merry Christmas.",
+  fx4962:"Dárek spadne do sněhu u vánočního stromku a něco v něm klepe.",
+  fx4962Part2:"Víko odletí, stěny se rozevřou a ze světla vyroste jeden z deseti živých divů."
 }

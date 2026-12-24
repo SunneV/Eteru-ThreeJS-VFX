@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Un bloc d'air montre un autre lieu.",
   fx4960Part2:"Ses tranches se décalent, l'image se fige, éclate en cubes, repart en arrière et s'éteint comme un vieil écran.",
   fx4961:"Une étincelle s'enfonce dans la neige et un sapin de Noël en sort, branche après branche, bientôt couvert de verre, de cadeaux et de lumières.",
-  fx4961Part2:"À la cime s'ouvre une grande étoile, et son feu écrit Merry Christmas dans la nuit."
+  fx4961Part2:"À la cime s'ouvre une grande étoile, et son feu écrit Merry Christmas dans la nuit.",
+  fx4962:"Un cadeau tombe dans la neige près du sapin de Noël, et quelque chose y frappe.",
+  fx4962Part2:"Le couvercle s’envole, les parois s’ouvrent et l’une des dix merveilles vivantes grandit dans la lumière."
 }

@@ -3077,5 +3077,7 @@ export const prose={
   fx4960:"Ein Block Luft zeigt einen anderen Ort.",
   fx4960Part2:"Seine Scheiben geraten aus dem Takt, das Bild hängt, zerfällt in Würfel, läuft rückwärts und erlischt wie ein alter Bildschirm.",
   fx4961:"Ein Funke versinkt im Schnee, und Ast für Ast wächst ein Weihnachtsbaum daraus, bis Glas, Geschenke und Lichter ihn schmücken.",
-  fx4961Part2:"An der Spitze öffnet sich ein großer Stern, und sein Feuer schreibt Merry Christmas in die Nacht."
+  fx4961Part2:"An der Spitze öffnet sich ein großer Stern, und sein Feuer schreibt Merry Christmas in die Nacht.",
+  fx4962:"Ein Geschenk fällt neben dem Weihnachtsbaum in den Schnee, und etwas klopft darin.",
+  fx4962Part2:"Der Deckel fliegt, die Wände klappen auf, und eines von zehn lebenden Wundern wächst aus dem Licht."
 }

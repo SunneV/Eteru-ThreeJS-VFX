@@ -2729,6 +2729,8 @@ export const seedPlan={
   climb:"上昇の軌道",
   dive:"急降下",
   sun:"太陽",
+  inside:"中身",
+  wrap:"包み紙",
 }
 
 export const guide={

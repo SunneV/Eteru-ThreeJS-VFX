@@ -145,5 +145,6 @@ test('the lit tree can stand behind another effect without its greeting and flyi
   }
   const all=names(true),calm=names(false)
   assert.ok(['Greeting','Line of energy','Sparks','Light'].every(n=>all.includes(n)&&!calm.includes(n)),calm.join())
-  assert.ok(['Snow on the land','Trunk','Boughs','Baubles','Gifts','Lamps','Star','Glory'].every(n=>calm.includes(n)),calm.join())
+  assert.ok(!calm.includes('Snow on the land'),'the place it stands in brings its own snow')
+  assert.ok(['Trunk','Boughs','Baubles','Gifts','Lamps','Star','Glory'].every(n=>calm.includes(n)),calm.join())
 })

@@ -2731,6 +2731,8 @@ export const seedPlan={
   climb:"взлёт",
   dive:"Пике",
   sun:"Солнце",
+  inside:"содержимое",
+  wrap:"бумага",
 }
 
 export const guide={

@@ -1,6 +1,7 @@
 import {defineKind,definePack} from '../../core/registry.js'
 import {hint,range,select} from '../../core/controls.js'
 import {wonders} from './list.js'
+import {BLOW,inside,LAST,OPEN} from './gift/timing.js'
 
 const title='Living Wonders',first=4951
 const slider=(label,minimum,maximum,description)=>({type:'number',minimum,maximum,default:1,'x-label':label,'x-range':'editor',description})
@@ -22,7 +23,21 @@ function catalog(){
   })
 }
 
-export default definePack({key:'wonders',label:title,search:{fresh:true},catalog,
+// The gift under the tree. Its paper wears the colours of the wonder in it.
+const GIFT=4962,within=['The seed decides',...inside.map(w=>w.short)]
+function gift(){
+  const at=t=>+(t/LAST).toFixed(4)
+  return {
+    id:GIFT,cat:'living-wonders',kind:'gift',short:'Opening Gift',inspiration:title,element:'Light',scaleTag:'epic',
+    name:'A gift falls into the snow by the Christmas tree, and something in it knocks. The lid flies, the walls fall open, and one of ten living wonders grows out of the light.',
+    keywords:'christmas gift present box surprise open unwrap ribbon bow confetti xmas winter snow tree holiday birthday reward loot',
+    colors:['#d0521a','#ffb03e','#fff2cf'],size:1,energy:1,mods:[],loop:false,duration:LAST,
+    contacts:[[OPEN,.7,.6],[BLOW,1,2.6]].map(([t,power,y])=>({at:at(t),type:'impact',power,span:.2,x:0,y,point:[0,y,0]})),
+    phases:[[0,'Gather'],[OPEN,'Bloom'],[BLOW,'Impact'],[LAST-1.5,'Dissolve']].map(([t,label])=>[at(t),label])
+  }
+}
+
+export default definePack({key:'wonders',label:title,search:{fresh:true},catalog:()=>[...catalog(),gift()],
   kinds:[defineKind({kind:'wonder',defaults:Object.fromEntries(keys.map(k=>[k,1])),
     params:{
       variant:{type:'integer',minimum:0,maximum:Math.max(0,wonders.length-1),default:0,description:'Wonder of the shelf.'},
@@ -36,5 +51,16 @@ export default definePack({key:'wonders',label:title,search:{fresh:true},catalog
         hint((s,ui)=>ui.names?.(s)?.[1]??s.name),...keys.map(range)
       ]},
     search:{families:['spells','elements'],tags:'wonder living creature cosmos flower spectacle',classify:s=>wonders[s.variant]?.sort??wonders[0].sort},
+    interface:{anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
+  }),defineKind({kind:'gift',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),inside:0},
+    params:{
+      inside:{type:'integer',minimum:0,maximum:inside.length,default:0,'x-label':'What is inside','x-range':'editor',description:'The wonder in the gift. 0 leaves the choice to the seed, 1 to 10 are the wonders in the order of the shelf.'},
+      contacts:{type:'array',description:'Impact markers in normalized time.'},
+      ...params
+    },
+    controls:{measure:'spell',keys,seedPlan:()=>({inside:inside.length,wrap:5,layout:3,direction:true,size:true,pattern:true,count:[8,13]}),
+      dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),
+      clip:[select('inside','What is inside',()=>Object.fromEntries(within.map((label,i)=>[i,label])),s=>s.inside??0),...keys.map(range)]},
+    search:{families:['spells','elements'],tags:'gift present christmas surprise wonder spectacle',classify:()=>({type:'summon',role:'ambient'})},
     interface:{anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
   })]})
