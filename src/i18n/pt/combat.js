@@ -662,22 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Dez presentes",
   christmasSummary4:"Os presentes se abrem um após o outro no compasso, e da luz cresce uma maravilha viva.",
   christmasAct5:"Feliz Natal",
-  christmasSummary5:"A estrela se abre mais uma vez e os votos ardem sobre a neve.",
+  christmasSummary5:"A estrela abre-se mais uma vez e os votos ardem sobre a neve.",
   newYearName:"Feliz Ano Novo",
   newYearStage:"Planalto à meia-noite",
-  newYearSubtitle:"Doze tiques, dezesseis idiomas, um ano em chamas",
-  newYearDescription:"Um relógio de luz conta os últimos doze segundos e se quebra. A câmera voa por fogos de artifício que escrevem os votos de Ano Novo em dezesseis idiomas. As faíscas formam as bandeiras tremulantes dos países. Depois, o ano novo arde na noite.",
+  newYearSubtitle:"Doze tiques, dezasseis idiomas, um ano em chamas",
+  newYearDescription:"Um relógio de luz conta os últimos doze segundos e parte-se. A câmara voa por fogos de artifício que escrevem os votos de Ano Novo em dezasseis idiomas. As faíscas formam as bandeiras tremulantes dos países. Depois, o ano novo arde na noite.",
   themeNewYear:"Ano Novo",
   themeFireworks:"Fogos de artifício",
-  themeSixteenLanguages:"Dezesseis idiomas",
+  themeSixteenLanguages:"Dezasseis idiomas",
   newYearAct1:"Doze tiques",
   newYearSummary1:"Um relógio de luz conta os últimos segundos. Cada tique chama outro elemento para o vidro.",
   newYearAct2:"O fôlego",
-  newYearSummary2:"Os ponteiros se encontram e tudo fica em silêncio. Então o vidro racha.",
+  newYearSummary2:"Os ponteiros encontram-se e tudo fica em silêncio. Então o vidro racha.",
   newYearAct3:"Votos para o mundo",
-  newYearSummary3:"O relógio se quebra. Fogos de artifício escrevem os votos em dezesseis idiomas, e milhares de faíscas formam uma bandeira tremulante acima de cada um.",
+  newYearSummary3:"O relógio parte-se. Fogos de artifício escrevem os votos em dezasseis idiomas, e milhares de faíscas formam uma bandeira tremulante acima de cada um.",
   newYearAct4:"O ano novo",
-  newYearSummary4:"O ano pega fogo sobre a clareira, derrama faíscas e se abre mais uma vez."
+  newYearSummary4:"O ano pega fogo sobre a clareira, derrama faíscas e abre-se mais uma vez."
 }
 
 export const scenesComponents={

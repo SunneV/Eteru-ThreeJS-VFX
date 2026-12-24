@@ -90,6 +90,7 @@ const families={
   responses:e=>!!e.surfaceResponse,
   all:()=>true,restored:isRestored,new:isNew,collections:isCollection,combined:isCombined,
   featured:e=>selected.has(e.id),classic:e=>packKeyOf(e)==='classic',
+  ...Object.fromEntries(['flags','living-wonders'].map(k=>[k,e=>categoryKeyOf(e)===k])),
   ...Object.fromEntries(['gates','weather','bastion','fluids','electric','fire','elements','spells','encounters','aura','finishers'].map(k=>[k,family(k)]))
 }
 const buckets=new Map()
