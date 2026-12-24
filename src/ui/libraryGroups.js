@@ -3,6 +3,7 @@ import {isBlast} from '../catalog/actions.js'
 import {fold} from '../catalog/search.js'
 import {contextTags} from '../catalog/contextFilters.js'
 import {cards,groupKey} from '../catalog/groups.js'
+import {categoryKeyOf} from '../catalog/collection.js'
 
 // Each card has one home. Classify by the actor's action before the visual
 // type so e.g. a slash-shaped spell is not presented as a sword attack.
@@ -33,7 +34,7 @@ const sections=[
   }],
   ['world','Environment','drop',{
     weather:'Weather & wind',water:'Water',plants:'Growth',smoke:'Fire & smoke',
-    rubble:'Debris & ice',scenery:'Other scenery'
+    rubble:'Debris & ice',flags:'Flags',scenery:'Other scenery'
   }]
 ]
 
@@ -42,6 +43,7 @@ const summonBranches={
   ritual:'rituals',curse:'curses',grimoire:'books',celestia:'wings',umbra:'shadows',mythos:'myths'
 }
 function branchOf(e){
+  if(categoryKeyOf(e)==='flags')return 'flags'
   const {action,type,weapon}=contextTags(e)
   switch(action){
     case 'melee':
@@ -80,7 +82,7 @@ const aliases={
   hands:'bez broni|pięści',sword:'miecze|miecz',heavy:'ciężka broń',reach:'kosy i włócznie',
   bows:'łuk|łucznictwo',throws:'rzuty',shots:'pociski',volleys:'salwy',arcs:'błyskawice',
   beams:'promienie',sky:'meteory|meteor',portals:'portale',ward:'bariery',guard:'bloki',
-  trails:'smugi',weapons:'zaklinanie broni',body:'aury',heals:'leczenie',dagger:'sztylety'
+  flags:'flagi|flaga',trails:'smugi',weapons:'zaklinanie broni',body:'aury',heals:'leczenie',dagger:'sztylety'
 }
 const normalized=text=>fold(text).replaceAll('ł','l').replaceAll('&',' ').replace(/\s+/g,' ').trim()
 
