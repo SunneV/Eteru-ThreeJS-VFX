@@ -19,11 +19,11 @@ export function shotBar(shots,i,duration){
   const move=(d,title,arrow)=>'<button type="button" class="flat" data-ng="shot:'+d+'" title="'+title+'" aria-label="'+title+'"'+
     (shots[i+d]?'':' disabled')+'>'+icon(arrow)+'</button>'
   const ticks=shots.map((s,k)=>{
-    const label=th('nodes.shotAt',{index:k+1})+' · '+pretty(s.displayName??s.as)+' · '+span(s,duration)
+    const label=th('nodes.shotAt',{index:k+1})+' · '+pretty(s.displayName??s.as??s.camera)+' · '+span(s,duration)
     return '<button type="button" data-ng="cut:'+k+'" aria-label="'+label+'" title="'+label+'" aria-current="'+(i===k)+'"></button>'
   }).join('')
   return move(-1,th('nodes.previous'),'left')+'<button type="button" class="ngShotTitle" data-ng="cut:'+i+'" title="'+th('nodes.seekTo',{time:span(shot,duration)})+'">'+
-    '<time>'+(i+1)+' / '+shots.length+'</time><b>'+pretty(shot.displayName||shot.as||t('nodes.shot'))+'</b><time>'+span(shot,duration)+'</time></button>'+
+    '<time>'+(i+1)+' / '+shots.length+'</time><b>'+pretty(shot.displayName||shot.as||shot.camera||t('nodes.shot'))+'</b><time>'+span(shot,duration)+'</time></button>'+
     move(1,th('nodes.next'),'right')+'<div class="ngCuts">'+ticks+'</div>'
 }
 

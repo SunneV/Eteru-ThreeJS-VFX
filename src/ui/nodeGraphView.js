@@ -16,7 +16,7 @@ const titleOf=n=>n.displayTitle??n.title
 const subtitleOf=n=>n.displaySubtitle??n.subtitle
 export const cues=n=>n.motions??n.displayShots??n.meta?.rig?.motions??n.meta?.shots??[]
 export const cueAt=c=>c.displayAt===undefined?c.at?.[0]??0:c.displayAt
-const cueName=c=>c.displayName??motionText(c.clip)??c.as??t('nodes.shot')
+const cueName=c=>c.displayName??motionText(c.clip)??c.as??c.camera??t('nodes.shot')
 export const keywords=s=>String(s).toLocaleLowerCase(locale).replace(/[_\- ]+/g,' ')
 function nodeButton(n,duration,cls='',extra=''){
   const time=seconds(n.at[0]*duration)+' – '+seconds(n.at[1]*duration)

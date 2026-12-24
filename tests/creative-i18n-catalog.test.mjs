@@ -11,7 +11,7 @@ import {CREATIVE_THEMES,COLOR_ROLES} from '../src/core/creativeColor.js'
 import {ARRAY_PATTERNS,EASE_NAMES,ENVELOPE_PRESETS,MOTION_MODES} from '../src/core/creativeMotion.js'
 import {MOTION_PRESETS} from '../src/ui/creativeLayerActions.js'
 import {miniComponents,partName} from '../src/ui/partLibrary.js'
-import {creativeBlocks,creativeParams,creativeMotion,creativeParts,nodesMotion,nodesShots} from '../src/i18n/en/index.js'
+import {creativeBlocks,creativeParams,creativeMotion,creativeParts,nodesMotion,nodesShots,scenesComponents} from '../src/i18n/en/index.js'
 
 function expectLabel(table){
   const words=new Set(Object.values(table))
@@ -55,6 +55,7 @@ test('the node graph has display terms for all built-in motion clips, sockets, s
   for(const id of [...MOTION_CLIPS,...ACTOR_SOCKETS,...ACTOR_STYLES])assert.ok(nodesMotion[keyOf(id)],id)
   for(const scene of SCENES){
     const raw=JSON.parse(readFileSync(new URL('../'+scene.file,import.meta.url),'utf8'))
-    for(const shot of raw.shots)assert.ok(nodesShots[keyOf(shot.as)],shot.as)
+    // A shot that an effect takes itself is called like the effect.
+    for(const shot of raw.shots)assert.ok(shot.camera?scenesComponents[keyOf(shot.camera)]:nodesShots[keyOf(shot.as)],shot.as??shot.camera)
   }
 })

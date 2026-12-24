@@ -37,7 +37,8 @@ function kind(item,fallback){
 }
 
 export function shotTitle(shot,scene){
-  if(!shot.as)return t('nodes.shot')
+  // A shot that an effect takes itself bears the name of the effect.
+  if(!shot.as)return shot.camera?scenePartName(shot.camera.replaceAll('_',' ').replace(/\b[a-z]/g,c=>c.toUpperCase())):t('nodes.shot')
   if(lang==='en'||!publishedScene(scene))return shot.as
   const id='nodesShots.'+camel(shot.as.replace(/^\d+[_-]/,''))
   const name=t(id)

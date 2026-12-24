@@ -216,7 +216,7 @@ export function buildTrackRows(doc,schedule=null,scene=null){
       solo:false,
       canMute:false,
       editable:false,
-      clips:shots.map((sh,i)=>({id:`shot:${i}`,label:sh.as&&shotTitle(sh,scene)||`${t('controls.shot')} ${i+1} (${sh.fov??38}°)`,start:sh.at[0],end:sh.at[1],kind:'camera'})),
+      clips:shots.map((sh,i)=>({id:`shot:${i}`,label:(sh.as||sh.camera)&&shotTitle(sh,scene)||`${t('controls.shot')} ${i+1} (${sh.fov??38}°)`,start:sh.at[0],end:sh.at[1],kind:'camera'})),
       events:[]
     })
   }

@@ -180,6 +180,7 @@ function sceneGraph(doc,schedule){
   node({id:'camera:postfx',title:'Camera & PostFX',subtitle:shots.length+' shots · '+(doc.postFx?.length??0)+' effects',
     meta:{shots,timeWarp:doc.timeWarp,postFx:doc.postFx},role:'camera',column:2})
   for(const shot of shots){
+    if(shot.camera)link('actor:'+shot.camera,'camera:postfx','anchor','Eye · origin')
     for(const key of ['eyeAnchor','eyeToAnchor','aim','aimTo']){
       const ref=socketSource(shot[key])
       if(ref)link(ref.id,'camera:postfx','anchor',(key.startsWith('aim')?'Aim · ':'Eye · ')+ref.port)

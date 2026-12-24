@@ -53,6 +53,10 @@ Set `rampSeconds` on a `timeWarp` window to ease the change in playback rate on 
 
 A shot with `eyeAnchor` defaults to an actor-local offset. Set `eyeSpace` to `world` to track the socket while keeping the camera offset independent of the character's rotation. A gap in the shot list keeps the preceding shot active.
 
+Give an effect a speed ramp with `retime`, a list of pairs `[part of its window, second of the effect]`. The speed changes smoothly between the pairs. Two pairs at one part cut to another second, and a pair that repeats a second holds it. Wind, lamps and flakes of an effect that knows `beyond` go on while its story waits. `retime` takes the place of `speed`.
+
+Write `"camera": "<actor>"` in a shot to let an effect film itself. The shot then follows the camera that the effect has on its own, with its answers to the hits and its wider lens on a narrow screen. Such a shot needs no `eye` and `aim`. `christmas-eve` uses both.
+
 [Staff wakes](../src/actors/castWake.js) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
 
 #### Sound
@@ -65,6 +69,7 @@ Set `sound.src` in a scene to a mix as long as the scene, for example `"sound": 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `archmage-gothic-duel` | 52 s | 38 | 14 | 2 | 51 |
 | `meadow-aqueduct-duel` | 62.4 s | 34 | 12 | 2 | 35 |
+| `christmas-eve` | 49 s | 12 | 5 | 0 | 15 |
 
 Use **Side view** or `?scene=meadow-aqueduct-duel&view=side&t=24` to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
 

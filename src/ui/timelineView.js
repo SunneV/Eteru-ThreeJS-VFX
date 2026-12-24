@@ -30,7 +30,7 @@ export function renderLanes(el,{s,total,doc,scene,composition,btn,esc}){
   const sceneShots=doc?.shots??[]
   const phases=doc?(sceneShots.length?sceneShots.map((item,i)=>({
     start:item.at[0],end:item.at[1],
-    title:(item.as&&shotTitle(item,scene)||`${t('controls.shot')} `+(i+1)).replace(/^\d+_/,'').replaceAll('_',' '),
+    title:((item.as||item.camera)&&shotTitle(item,scene)||`${t('controls.shot')} `+(i+1)).replace(/^\d+_/,'').replaceAll('_',' '),
     detail:sceneLabel(scene,projectTitle(doc))
   })):[{start:0,end:1,title:sceneLabel(scene,projectTitle(doc))||t('filters.composition'),detail:cueText(sceneLabel(scene,doc.description)||'')}]):localizedPhases(phaseScore(s))
   const list=doc?[]:shotList(s)

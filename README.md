@@ -56,6 +56,10 @@
 
 ## What's new
 
+**v2026.12.23 · Merry Christmas**
+
+Watch [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christmas-eve&src=github), a scene with music: a tree grows out of the snow, a great star opens and ten gifts burst open, each with a living wonder inside. All of it is in the library as well: the [tree](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4961&src=github), the [gift](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4962&src=github) and ten new effects from a [black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github) to a [jellyfish of moonlight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github). Press **?** in any view to see what is where.
+
 **v2026.12.22 · A voice for every spell**
 
 Both duels sound new. Ice and glass ring high, lightning snaps, stone and fire carry the weight, and everything goes quiet for a moment before the great blows. A song from Eteru Survival plays under each fight. Open the [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) or the [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) and press the speaker button.
@@ -163,7 +167,7 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 59 blocks, 200 block parts, editable paths, grouped tracks, camera keys and My FX version history |
 | [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 4,962 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
 | [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
-| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels, shot selection and timeline scrubbing |
+| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels and a Christmas night, all with sound, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, models for Roblox |
 
