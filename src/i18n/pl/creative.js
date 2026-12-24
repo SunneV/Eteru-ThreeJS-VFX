@@ -1843,5 +1843,8 @@ export const nodesShots={
   coreSwells:"Rdzeń puchnie",
   roseBreaks:"Pęka rozeta",
   columnsDown:"Padają kolumny",
-  quietMoon:"Cisza w świetle księżyca"
+  quietMoon:"Cisza w świetle księżyca",
+  clockBreaks:"Zegar pęka",
+  nextGreeting:"Następne życzenia",
+  toTheYear:"Do nowego roku"
 }

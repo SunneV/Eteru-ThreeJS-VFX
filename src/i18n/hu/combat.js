@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Tíz ajándék",
   christmasSummary4:"Az ajándékok sorra pattannak ki az ütemre, és a fényből élő csoda nő.",
   christmasAct5:"Boldog karácsonyt",
-  christmasSummary5:"A csillag még egyszer kinyílik, és a jókívánság a hó fölött lángol."
+  christmasSummary5:"A csillag még egyszer kinyílik, és a jókívánság a hó fölött lángol.",
+  newYearName:"Boldog új évet",
+  newYearStage:"Felföld éjfélkor",
+  newYearSubtitle:"Tizenkét kattanás, tizenhat nyelv, egy lángoló év",
+  newYearDescription:"Egy fényből szőtt óra leszámolja az utolsó tizenkét másodpercet, majd széttörik. A kamera olyan tűzijátékokon repül át, amelyek tizenhat nyelven írják ki az újévi jókívánságot. Szikráikból az országok lobogó zászlói állnak össze. Aztán az új év lángol az éjszakában.",
+  themeNewYear:"Újév",
+  themeFireworks:"Tűzijáték",
+  themeSixteenLanguages:"Tizenhat nyelv",
+  newYearAct1:"Tizenkét kattanás",
+  newYearSummary1:"Egy fényből szőtt óra számolja az utolsó másodperceket. Minden kattanás újabb elemet hív az üvegbe.",
+  newYearAct2:"A lélegzet",
+  newYearSummary2:"A mutatók összeérnek, és minden elcsendesül. Aztán megreped az üveg.",
+  newYearAct3:"Jókívánság a világnak",
+  newYearSummary3:"Az óra széttörik. A tűzijáték tizenhat nyelven írja ki a jókívánságot, és mindegyik fölött szikrák ezrei formálnak lobogó zászlót.",
+  newYearAct4:"Az új év",
+  newYearSummary4:"A tisztás fölött lángra kap az év, szikrákat ont, és még egyszer kinyílik."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Éneklő homok",
   silverShoal:"Ezüst halraj",
   irisBubble:"Szivárványbuborék",
-  realityGlitch:"A valóság hibája"
+  realityGlitch:"A valóság hibája",
+  midnightClock:"Éjféli óra",
+  polishGreeting:"Jókívánság: lengyel",
+  americanGreeting:"Jókívánság: amerikai angol",
+  germanGreeting:"Jókívánság: német",
+  britishGreeting:"Jókívánság: brit angol",
+  japaneseGreeting:"Jókívánság: japán",
+  koreanGreeting:"Jókívánság: koreai",
+  chineseGreeting:"Jókívánság: kínai",
+  spanishGreeting:"Jókívánság: spanyol",
+  portugueseGreeting:"Jókívánság: európai portugál",
+  brazilianGreeting:"Jókívánság: brazíliai portugál",
+  frenchGreeting:"Jókívánság: francia",
+  turkishGreeting:"Jókívánság: török",
+  thaiGreeting:"Jókívánság: thai",
+  ukrainianGreeting:"Jókívánság: ukrán",
+  italianGreeting:"Jókívánság: olasz",
+  czechGreeting:"Jókívánság: cseh",
+  hungarianGreeting:"Jókívánság: magyar",
+  russianGreeting:"Jókívánság: orosz",
+  yearOfFire:"Lángoló év"
 }

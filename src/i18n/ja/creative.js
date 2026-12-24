@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"核が膨らむ",
   roseBreaks:"薔薇窓が砕ける",
   columnsDown:"柱が崩れる",
-  quietMoon:"静かな月"
+  quietMoon:"静かな月",
+  clockBreaks:"時計が砕ける",
+  nextGreeting:"次の挨拶",
+  toTheYear:"新しい年へ"
 }

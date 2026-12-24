@@ -90,5 +90,20 @@ export default {
   christmasAct4:'Ten gifts',
   christmasSummary4:'Gift after gift bursts open on the beat, and a living wonder grows out of the light.',
   christmasAct5:'Merry Christmas',
-  christmasSummary5:'The star opens once more, and the wishes burn over the snow.'
+  christmasSummary5:'The star opens once more, and the wishes burn over the snow.',
+  newYearName:'Happy New Year',
+  newYearStage:'Highlands at Midnight',
+  newYearSubtitle:'Twelve ticks, sixteen languages, one burning year',
+  newYearDescription:'A clock of light counts the last twelve seconds and breaks. The camera flies through fireworks that write Happy New Year in sixteen languages. Their sparks form the waving flag of every country. Then the new year burns in the night.',
+  themeNewYear:'New Year',
+  themeFireworks:'Fireworks',
+  themeSixteenLanguages:'Sixteen languages',
+  newYearAct1:'Twelve ticks',
+  newYearSummary1:'A clock of light counts the last seconds. Every tick calls another element into the glass.',
+  newYearAct2:'The breath',
+  newYearSummary2:'The hands meet and everything falls silent. Then the glass cracks.',
+  newYearAct3:'Greetings to the world',
+  newYearSummary3:'The clock breaks. Fireworks write Happy New Year in sixteen languages, and thousands of sparks form a waving flag above every greeting.',
+  newYearAct4:'The new year',
+  newYearSummary4:'The year catches fire over the clearing, pours sparks and opens once more.'
 }

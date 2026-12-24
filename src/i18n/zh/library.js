@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"刀剑武库",
   firePlasma:"火焰与等离子体",
   archmageDuel:"大法师对决",
-  livingWonders:"鲜活奇观"
+  livingWonders:"鲜活奇观",
+  newYear:"新年",
+  flags:"国旗"
 }
 
 export const filters={

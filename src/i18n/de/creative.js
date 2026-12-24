@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"Der Kern schwillt an",
   roseBreaks:"Das Rosettenfenster bricht",
   columnsDown:"Die Säulen fallen",
-  quietMoon:"Stilles Mondlicht"
+  quietMoon:"Stilles Mondlicht",
+  clockBreaks:"Die Uhr zerbricht",
+  nextGreeting:"Nächster Gruß",
+  toTheYear:"Zum neuen Jahr"
 }

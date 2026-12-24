@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"十份礼物",
   christmasSummary4:"礼物踩着节拍一份接一份打开，鲜活的奇迹从光中生长。",
   christmasAct5:"圣诞快乐",
-  christmasSummary5:"星再次绽开，祝福在雪上燃烧。"
+  christmasSummary5:"星再次绽开，祝福在雪上燃烧。",
+  newYearName:"新年快乐",
+  newYearStage:"午夜的高地",
+  newYearSubtitle:"十二次滴答，十六种语言，一个燃烧的新年",
+  newYearDescription:"光之钟数完最后十二秒，随后碎裂。镜头穿过用十六种语言写出新年祝福的烟花。它们的火花组成各国飘扬的旗帜。最后，新的一年在夜空中燃烧。",
+  themeNewYear:"新年",
+  themeFireworks:"烟花",
+  themeSixteenLanguages:"十六种语言",
+  newYearAct1:"十二次滴答",
+  newYearSummary1:"光之钟数着最后几秒。每一次滴答都把一种新的元素召入表盘。",
+  newYearAct2:"屏息",
+  newYearSummary2:"指针重合，一切安静下来。随后玻璃出现裂纹。",
+  newYearAct3:"写给世界的祝福",
+  newYearSummary3:"时钟碎裂。烟花用十六种语言写出新年祝福，每句祝福上方，数千点火花组成一面飘扬的旗帜。",
+  newYearAct4:"新的一年",
+  newYearSummary4:"空地上方，年份燃起火焰，洒下火花，再一次绽放。"
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"歌唱的沙",
   silverShoal:"银色鱼群",
   irisBubble:"虹彩泡泡",
-  realityGlitch:"现实故障"
+  realityGlitch:"现实故障",
+  midnightClock:"午夜之钟",
+  polishGreeting:"祝福：波兰语",
+  americanGreeting:"祝福：美国英语",
+  germanGreeting:"祝福：德语",
+  britishGreeting:"祝福：英国英语",
+  japaneseGreeting:"祝福：日语",
+  koreanGreeting:"祝福：韩语",
+  chineseGreeting:"祝福：中文",
+  spanishGreeting:"祝福：西班牙语",
+  portugueseGreeting:"祝福：欧洲葡萄牙语",
+  brazilianGreeting:"祝福：巴西葡萄牙语",
+  frenchGreeting:"祝福：法语",
+  turkishGreeting:"祝福：土耳其语",
+  thaiGreeting:"祝福：泰语",
+  ukrainianGreeting:"祝福：乌克兰语",
+  italianGreeting:"祝福：意大利语",
+  czechGreeting:"祝福：捷克语",
+  hungarianGreeting:"祝福：匈牙利语",
+  russianGreeting:"祝福：俄语",
+  yearOfFire:"燃烧的年份"
 }

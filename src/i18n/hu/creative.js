@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"A mag megduzzad",
   roseBreaks:"Betörik a rózsaablak",
   columnsDown:"Ledőlnek az oszlopok",
-  quietMoon:"Csendes holdfény"
+  quietMoon:"Csendes holdfény",
+  clockBreaks:"Az óra széttörik",
+  nextGreeting:"Következő jókívánság",
+  toTheYear:"Az új év felé"
 }

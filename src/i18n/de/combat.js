@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Zehn Geschenke",
   christmasSummary4:"Geschenk um Geschenk springt im Takt auf, und aus dem Licht wächst ein lebendes Wunder.",
   christmasAct5:"Frohe Weihnachten",
-  christmasSummary5:"Der Stern öffnet sich noch einmal, und die Wünsche brennen über dem Schnee."
+  christmasSummary5:"Der Stern öffnet sich noch einmal, und die Wünsche brennen über dem Schnee.",
+  newYearName:"Frohes neues Jahr",
+  newYearStage:"Hochland um Mitternacht",
+  newYearSubtitle:"Zwölf Schläge, sechzehn Sprachen, ein brennendes Jahr",
+  newYearDescription:"Eine Uhr aus Licht zählt die letzten zwölf Sekunden und zerbricht. Die Kamera fliegt durch Feuerwerke, die den Neujahrsgruß in sechzehn Sprachen schreiben. Ihre Funken bilden die wehenden Flaggen der Länder. Dann brennt das neue Jahr in der Nacht.",
+  themeNewYear:"Neujahr",
+  themeFireworks:"Feuerwerk",
+  themeSixteenLanguages:"Sechzehn Sprachen",
+  newYearAct1:"Zwölf Schläge",
+  newYearSummary1:"Eine Uhr aus Licht zählt die letzten Sekunden. Jeder Schlag ruft ein weiteres Element ins Glas.",
+  newYearAct2:"Der Atemzug",
+  newYearSummary2:"Die Zeiger treffen sich, und alles wird still. Dann bekommt das Glas Risse.",
+  newYearAct3:"Grüße an die Welt",
+  newYearSummary3:"Die Uhr zerbricht. Feuerwerke schreiben den Neujahrsgruß in sechzehn Sprachen, und über jedem bilden Tausende Funken eine wehende Flagge.",
+  newYearAct4:"Das neue Jahr",
+  newYearSummary4:"Über der Lichtung fängt das Jahr Feuer, sprüht Funken und öffnet sich noch einmal."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Singender Sand",
   silverShoal:"Silberschwarm",
   irisBubble:"Schillernde Blase",
-  realityGlitch:"Riss in der Wirklichkeit"
+  realityGlitch:"Riss in der Wirklichkeit",
+  midnightClock:"Mitternachtsuhr",
+  polishGreeting:"Gruß: Polnisch",
+  americanGreeting:"Gruß: Englisch (Vereinigte Staaten)",
+  germanGreeting:"Gruß: Deutsch",
+  britishGreeting:"Gruß: Englisch (Vereinigtes Königreich)",
+  japaneseGreeting:"Gruß: Japanisch",
+  koreanGreeting:"Gruß: Koreanisch",
+  chineseGreeting:"Gruß: Chinesisch",
+  spanishGreeting:"Gruß: Spanisch",
+  portugueseGreeting:"Gruß: Portugiesisch (Portugal)",
+  brazilianGreeting:"Gruß: Portugiesisch (Brasilien)",
+  frenchGreeting:"Gruß: Französisch",
+  turkishGreeting:"Gruß: Türkisch",
+  thaiGreeting:"Gruß: Thailändisch",
+  ukrainianGreeting:"Gruß: Ukrainisch",
+  italianGreeting:"Gruß: Italienisch",
+  czechGreeting:"Gruß: Tschechisch",
+  hungarianGreeting:"Gruß: Ungarisch",
+  russianGreeting:"Gruß: Russisch",
+  yearOfFire:"Brennendes Jahr"
 }

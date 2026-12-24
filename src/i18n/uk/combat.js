@@ -672,7 +672,22 @@ export const scenesCatalog={
   christmasAct4:"Десять подарунків",
   christmasSummary4:"Подарунки один за одним розкриваються в такт, і зі світла виростає живе диво.",
   christmasAct5:"З Різдвом",
-  christmasSummary5:"Зірка розкривається ще раз, і вітання палає над снігом."
+  christmasSummary5:"Зірка розкривається ще раз, і вітання палає над снігом.",
+  newYearName:"З Новим роком",
+  newYearStage:"Нагір’я опівночі",
+  newYearSubtitle:"Дванадцять ударів, шістнадцять мов, один палаючий рік",
+  newYearDescription:"Годинник зі світла відлічує останні дванадцять секунд і розбивається. Камера летить крізь феєрверки, що пишуть новорічне вітання шістнадцятьма мовами. Їхні іскри складаються в прапори країн, що майорять. Потім новий рік палає в ночі.",
+  themeNewYear:"Новий рік",
+  themeFireworks:"Феєрверки",
+  themeSixteenLanguages:"Шістнадцять мов",
+  newYearAct1:"Дванадцять ударів",
+  newYearSummary1:"Годинник зі світла відлічує останні секунди. Кожен удар кличе до скла нову стихію.",
+  newYearAct2:"Подих",
+  newYearSummary2:"Стрілки сходяться, і все стихає. Потім скло тріскає.",
+  newYearAct3:"Вітання світові",
+  newYearSummary3:"Годинник розбивається. Феєрверки пишуть вітання шістнадцятьма мовами, і над кожним тисячі іскор складаються в прапор, що майорить.",
+  newYearAct4:"Рік настав",
+  newYearSummary4:"Рік загоряється над галявиною, сипле іскрами й розкривається ще раз."
 }
 
 export const scenesComponents={
@@ -790,5 +805,25 @@ export const scenesComponents={
   singingSand:"Співочий пісок",
   silverShoal:"Срібна зграя",
   irisBubble:"Райдужна бульбашка",
-  realityGlitch:"Збій реальності"
+  realityGlitch:"Збій реальності",
+  midnightClock:"Годинник опівночі",
+  polishGreeting:"Вітання: польська",
+  americanGreeting:"Вітання: англійська (Сполучені Штати)",
+  germanGreeting:"Вітання: німецька",
+  britishGreeting:"Вітання: англійська (Велика Британія)",
+  japaneseGreeting:"Вітання: японська",
+  koreanGreeting:"Вітання: корейська",
+  chineseGreeting:"Вітання: китайська",
+  spanishGreeting:"Вітання: іспанська",
+  portugueseGreeting:"Вітання: португальська (Португалія)",
+  brazilianGreeting:"Вітання: португальська (Бразилія)",
+  frenchGreeting:"Вітання: французька",
+  turkishGreeting:"Вітання: турецька",
+  thaiGreeting:"Вітання: тайська",
+  ukrainianGreeting:"Вітання: українська",
+  italianGreeting:"Вітання: італійська",
+  czechGreeting:"Вітання: чеська",
+  hungarianGreeting:"Вітання: угорська",
+  russianGreeting:"Вітання: російська",
+  yearOfFire:"Палаючий рік"
 }

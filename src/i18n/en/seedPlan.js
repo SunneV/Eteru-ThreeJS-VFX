@@ -25,5 +25,14 @@ export default {
   dive:"dive",
   sun:"sun",
   inside:"what is inside",
-  wrap:"paper"
+  wrap:"paper",
+  arcs:"pieces of the rim",
+  tongue:"language",
+  ball:"shape of the burst",
+  lit:"way the letters light up",
+  free:"way the letters fall",
+  stars:"number of stars",
+  forming:"way the flag forms",
+  climbing:"rising sparks",
+  gusts:"gusts of wind"
 }

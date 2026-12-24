@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Dieci regali",
   christmasSummary4:"I regali si aprono uno dopo l’altro a tempo, e dalla luce cresce una meraviglia viva.",
   christmasAct5:"Buon Natale",
-  christmasSummary5:"La stella si apre ancora una volta e gli auguri bruciano sopra la neve."
+  christmasSummary5:"La stella si apre ancora una volta e gli auguri bruciano sopra la neve.",
+  newYearName:"Buon anno",
+  newYearStage:"Altopiano a mezzanotte",
+  newYearSubtitle:"Dodici rintocchi, sedici lingue, un anno in fiamme",
+  newYearDescription:"Un orologio di luce conta gli ultimi dodici secondi e si rompe. La camera vola tra fuochi d’artificio che scrivono gli auguri di Capodanno in sedici lingue. Le loro scintille formano le bandiere dei paesi che sventolano. Poi il nuovo anno brucia nella notte.",
+  themeNewYear:"Capodanno",
+  themeFireworks:"Fuochi d’artificio",
+  themeSixteenLanguages:"Sedici lingue",
+  newYearAct1:"Dodici rintocchi",
+  newYearSummary1:"Un orologio di luce conta gli ultimi secondi. Ogni rintocco chiama un altro elemento nel vetro.",
+  newYearAct2:"Il respiro",
+  newYearSummary2:"Le lancette si incontrano e tutto tace. Poi il vetro si incrina.",
+  newYearAct3:"Auguri al mondo",
+  newYearSummary3:"L’orologio si rompe. I fuochi d’artificio scrivono gli auguri in sedici lingue, e sopra ognuno migliaia di scintille formano una bandiera che sventola.",
+  newYearAct4:"Il nuovo anno",
+  newYearSummary4:"L’anno prende fuoco sopra la radura, versa scintille e si apre ancora una volta."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Sabbia che canta",
   silverShoal:"Banco d’argento",
   irisBubble:"Bolla iridescente",
-  realityGlitch:"Errore della realtà"
+  realityGlitch:"Errore della realtà",
+  midnightClock:"Orologio di mezzanotte",
+  polishGreeting:"Auguri: polacco",
+  americanGreeting:"Auguri: inglese americano",
+  germanGreeting:"Auguri: tedesco",
+  britishGreeting:"Auguri: inglese britannico",
+  japaneseGreeting:"Auguri: giapponese",
+  koreanGreeting:"Auguri: coreano",
+  chineseGreeting:"Auguri: cinese",
+  spanishGreeting:"Auguri: spagnolo",
+  portugueseGreeting:"Auguri: portoghese europeo",
+  brazilianGreeting:"Auguri: portoghese brasiliano",
+  frenchGreeting:"Auguri: francese",
+  turkishGreeting:"Auguri: turco",
+  thaiGreeting:"Auguri: thailandese",
+  ukrainianGreeting:"Auguri: ucraino",
+  italianGreeting:"Auguri: italiano",
+  czechGreeting:"Auguri: ceco",
+  hungarianGreeting:"Auguri: ungherese",
+  russianGreeting:"Auguri: russo",
+  yearOfFire:"Anno in fiamme"
 }

@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"Çekirdek şişiyor",
   roseBreaks:"Gül pencere kırılıyor",
   columnsDown:"Sütunlar yıkılıyor",
-  quietMoon:"Sessiz ay ışığı"
+  quietMoon:"Sessiz ay ışığı",
+  clockBreaks:"Saat kırılır",
+  nextGreeting:"Sonraki dilek",
+  toTheYear:"Yeni yıla doğru"
 }

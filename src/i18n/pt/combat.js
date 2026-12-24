@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Dez presentes",
   christmasSummary4:"Os presentes se abrem um após o outro no compasso, e da luz cresce uma maravilha viva.",
   christmasAct5:"Feliz Natal",
-  christmasSummary5:"A estrela se abre mais uma vez e os votos ardem sobre a neve."
+  christmasSummary5:"A estrela se abre mais uma vez e os votos ardem sobre a neve.",
+  newYearName:"Feliz Ano Novo",
+  newYearStage:"Planalto à meia-noite",
+  newYearSubtitle:"Doze tiques, dezesseis idiomas, um ano em chamas",
+  newYearDescription:"Um relógio de luz conta os últimos doze segundos e se quebra. A câmera voa por fogos de artifício que escrevem os votos de Ano Novo em dezesseis idiomas. As faíscas formam as bandeiras tremulantes dos países. Depois, o ano novo arde na noite.",
+  themeNewYear:"Ano Novo",
+  themeFireworks:"Fogos de artifício",
+  themeSixteenLanguages:"Dezesseis idiomas",
+  newYearAct1:"Doze tiques",
+  newYearSummary1:"Um relógio de luz conta os últimos segundos. Cada tique chama outro elemento para o vidro.",
+  newYearAct2:"O fôlego",
+  newYearSummary2:"Os ponteiros se encontram e tudo fica em silêncio. Então o vidro racha.",
+  newYearAct3:"Votos para o mundo",
+  newYearSummary3:"O relógio se quebra. Fogos de artifício escrevem os votos em dezesseis idiomas, e milhares de faíscas formam uma bandeira tremulante acima de cada um.",
+  newYearAct4:"O ano novo",
+  newYearSummary4:"O ano pega fogo sobre a clareira, derrama faíscas e se abre mais uma vez."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Areia cantante",
   silverShoal:"Cardume de prata",
   irisBubble:"Bolha iridescente",
-  realityGlitch:"Falha da realidade"
+  realityGlitch:"Falha da realidade",
+  midnightClock:"Relógio da meia-noite",
+  polishGreeting:"Votos: polonês",
+  americanGreeting:"Votos: inglês (Estados Unidos)",
+  germanGreeting:"Votos: alemão",
+  britishGreeting:"Votos: inglês (Reino Unido)",
+  japaneseGreeting:"Votos: japonês",
+  koreanGreeting:"Votos: coreano",
+  chineseGreeting:"Votos: chinês",
+  spanishGreeting:"Votos: espanhol",
+  portugueseGreeting:"Votos: português (Portugal)",
+  brazilianGreeting:"Votos: português (Brasil)",
+  frenchGreeting:"Votos: francês",
+  turkishGreeting:"Votos: turco",
+  thaiGreeting:"Votos: tailandês",
+  ukrainianGreeting:"Votos: ucraniano",
+  italianGreeting:"Votos: italiano",
+  czechGreeting:"Votos: tcheco",
+  hungarianGreeting:"Votos: húngaro",
+  russianGreeting:"Votos: russo",
+  yearOfFire:"Ano em chamas"
 }

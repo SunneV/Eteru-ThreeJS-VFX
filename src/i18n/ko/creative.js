@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"핵이 부풀다",
   roseBreaks:"장미창이 깨지다",
   columnsDown:"기둥이 무너지다",
-  quietMoon:"고요한 달빛"
+  quietMoon:"고요한 달빛",
+  clockBreaks:"시계가 부서지다",
+  nextGreeting:"다음 인사",
+  toTheYear:"새해로"
 }

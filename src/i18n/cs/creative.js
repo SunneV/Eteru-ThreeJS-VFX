@@ -1835,5 +1835,8 @@ export const nodesShots={
   coreSwells:"Jádro bobtná",
   roseBreaks:"Rozeta se tříští",
   columnsDown:"Sloupy padají",
-  quietMoon:"Tichý měsíc"
+  quietMoon:"Tichý měsíc",
+  clockBreaks:"Hodiny praskají",
+  nextGreeting:"Další přání",
+  toTheYear:"K novému roku"
 }

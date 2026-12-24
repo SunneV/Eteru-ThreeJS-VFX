@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"十の贈り物",
   christmasSummary4:"贈り物が拍に合わせて次々とはじけ、光の中から生きた奇跡が育ちます。",
   christmasAct5:"メリークリスマス",
-  christmasSummary5:"星がもう一度開き、祝いの言葉が雪の上で燃えます。"
+  christmasSummary5:"星がもう一度開き、祝いの言葉が雪の上で燃えます。",
+  newYearName:"明けましておめでとう",
+  newYearStage:"真夜中の高原",
+  newYearSubtitle:"十二の刻、十六の言語、燃える一年",
+  newYearDescription:"光の時計が最後の十二秒を刻み、砕け散ります。カメラは、十六の言語で新年の挨拶を書く花火の中を飛び抜けます。その火花は、はためく各国の旗になります。最後に新しい年が夜空に燃えます。",
+  themeNewYear:"新年",
+  themeFireworks:"花火",
+  themeSixteenLanguages:"十六の言語",
+  newYearAct1:"十二の刻",
+  newYearSummary1:"光の時計が最後の数秒を刻みます。ひと刻みごとに新しい属性がガラスの中に現れます。",
+  newYearAct2:"ひと息",
+  newYearSummary2:"針が重なり、すべてが静まります。そしてガラスにひびが入ります。",
+  newYearAct3:"世界への挨拶",
+  newYearSummary3:"時計が砕けます。花火が十六の言語で新年の挨拶を書き、その上で何千もの火花がはためく旗を形づくります。",
+  newYearAct4:"新しい年",
+  newYearSummary4:"空き地の上で年の数字が燃え上がり、火花を降らせ、もう一度開きます。"
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"歌う砂",
   silverShoal:"銀の魚群",
   irisBubble:"虹色のシャボン玉",
-  realityGlitch:"現実の乱れ"
+  realityGlitch:"現実の乱れ",
+  midnightClock:"真夜中の時計",
+  polishGreeting:"挨拶：ポーランド語",
+  americanGreeting:"挨拶：アメリカ英語",
+  germanGreeting:"挨拶：ドイツ語",
+  britishGreeting:"挨拶：イギリス英語",
+  japaneseGreeting:"挨拶：日本語",
+  koreanGreeting:"挨拶：韓国語",
+  chineseGreeting:"挨拶：中国語",
+  spanishGreeting:"挨拶：スペイン語",
+  portugueseGreeting:"挨拶：ポルトガル語 (イベリア半島)",
+  brazilianGreeting:"挨拶：ポルトガル語 (ブラジル)",
+  frenchGreeting:"挨拶：フランス語",
+  turkishGreeting:"挨拶：トルコ語",
+  thaiGreeting:"挨拶：タイ語",
+  ukrainianGreeting:"挨拶：ウクライナ語",
+  italianGreeting:"挨拶：イタリア語",
+  czechGreeting:"挨拶：チェコ語",
+  hungarianGreeting:"挨拶：ハンガリー語",
+  russianGreeting:"挨拶：ロシア語",
+  yearOfFire:"燃える年"
 }

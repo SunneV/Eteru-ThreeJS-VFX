@@ -666,7 +666,22 @@ export const scenesCatalog={
   christmasAct4:"Deset dárků",
   christmasSummary4:"Dárek za dárkem se otevírá do rytmu a ze světla vyrůstá živý zázrak.",
   christmasAct5:"Veselé Vánoce",
-  christmasSummary5:"Hvězda se otevře ještě jednou a nad sněhem hoří přání."
+  christmasSummary5:"Hvězda se otevře ještě jednou a nad sněhem hoří přání.",
+  newYearName:"Šťastný nový rok",
+  newYearStage:"Vysočina o půlnoci",
+  newYearSubtitle:"Dvanáct tiknutí, šestnáct jazyků, jeden hořící rok",
+  newYearDescription:"Hodiny ze světla odpočítají posledních dvanáct sekund a prasknou. Kamera proletí ohňostroji, které píší novoroční přání v šestnácti jazycích. Jejich jiskry vytvoří vlající vlajky zemí. Potom v noci hoří nový rok.",
+  themeNewYear:"Nový rok",
+  themeFireworks:"Ohňostroje",
+  themeSixteenLanguages:"Šestnáct jazyků",
+  newYearAct1:"Dvanáct tiknutí",
+  newYearSummary1:"Hodiny ze světla odpočítávají poslední sekundy. Každé tiknutí přivolá do skla další živel.",
+  newYearAct2:"Nádech",
+  newYearSummary2:"Ručičky se setkají a všechno ztichne. Potom sklo popraská.",
+  newYearAct3:"Přání celému světu",
+  newYearSummary3:"Hodiny se rozpadnou. Ohňostroje píší přání v šestnácti jazycích a nad každým tisíce jisker vytvoří vlající vlajku.",
+  newYearAct4:"Rok je tady",
+  newYearSummary4:"Nad mýtinou vzplane rok, sype jiskry a otevře se ještě jednou."
 }
 
 export const scenesComponents={
@@ -784,5 +799,25 @@ export const scenesComponents={
   singingSand:"Zpívající písek",
   silverShoal:"Stříbrné hejno",
   irisBubble:"Duhová bublina",
-  realityGlitch:"Porucha reality"
+  realityGlitch:"Porucha reality",
+  midnightClock:"Půlnoční hodiny",
+  polishGreeting:"Přání: polština",
+  americanGreeting:"Přání: angličtina (USA)",
+  germanGreeting:"Přání: němčina",
+  britishGreeting:"Přání: angličtina (Velká Británie)",
+  japaneseGreeting:"Přání: japonština",
+  koreanGreeting:"Přání: korejština",
+  chineseGreeting:"Přání: čínština",
+  spanishGreeting:"Přání: španělština",
+  portugueseGreeting:"Přání: portugalština (Evropa)",
+  brazilianGreeting:"Přání: portugalština (Brazílie)",
+  frenchGreeting:"Přání: francouzština",
+  turkishGreeting:"Přání: turečtina",
+  thaiGreeting:"Přání: thajština",
+  ukrainianGreeting:"Přání: ukrajinština",
+  italianGreeting:"Přání: italština",
+  czechGreeting:"Přání: čeština",
+  hungarianGreeting:"Přání: maďarština",
+  russianGreeting:"Přání: ruština",
+  yearOfFire:"Hořící rok"
 }

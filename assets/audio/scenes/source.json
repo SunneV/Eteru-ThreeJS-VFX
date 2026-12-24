@@ -1,5 +1,5 @@
 {
-  "origin": "Atelier Eteru, original sound design of the scenes. In the two duels every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass, over a song of Eteru Survival. The Christmas scene has effects made for it with ElevenLabs over a song of the project owner.",
+  "origin": "Atelier Eteru, original sound design of the scenes. In the two duels every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass, over a song of Eteru Survival. The Christmas scene has effects made for it with ElevenLabs over a song of the project owner. The New Year scene uses the same takes, a clock and glass computed for it, and another song of the project owner.",
   "license": "Atelier Eteru game audio. Source layers: Stable Audio 3 Small SFX and Stable Audio 3 Medium (Stability Community License), ElevenLabs Sound Effects",
   "format": "MP3, 48 kHz stereo, as long as the scene",
   "files": [
@@ -20,6 +20,12 @@
       "scene": "scenes/christmas-eve.scene.json",
       "sha256": "73a1fd4fec5f25be90eb899777579e1ea48e05ab61e30638ff021d5b96f50e84",
       "description": "Sleigh bells, glass and ten gifts on the beat. Song: Winter's Warm Embrace from 0:18, with its last chorus on the final star."
+    },
+    {
+      "file": "new-year.mp3",
+      "scene": "scenes/new-year.scene.json",
+      "sha256": "3889509b5afed60f6eb97ab2f0e3fc87bd54e18d3e3e3270855a235eba554fe1",
+      "description": "Twelve ticks of a great clock, glass, eighteen rockets and a burning year. Song: Thunderous Unison from 1:50 and its last chorus."
     }
   ],
   "music": "Supplied by the project owner, see assets/audio/music/README.md. No separate licence to redistribute the songs is asserted."

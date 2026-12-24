@@ -14,10 +14,10 @@ test('the studio can load the code of every effect in the library',async()=>{
   }
   assert.deepEqual(missing,[],'no loader in src/loaders.js')
   assert.ok(used.length>50)
-  for(const kind of ['wonder','gift'])assert.equal(typeof runtimeOf(kind).render,'function')
+  for(const kind of ['wonder','gift','midnight','wish','yearfire','countryflag'])assert.equal(typeof runtimeOf(kind).render,'function')
 })
 
 test('a module with one kind brings the renderer of that kind',async()=>{
   const {makeTemplate}=await import('../scripts/assets.mjs')
-  for(const [kind,part] of [['wonder','evergreen'],['gift','lidWay'],['archmage','Dawnlance']])assert.ok((await makeTemplate([kind])).includes(part),kind)
+  for(const [kind,part] of [['wonder','evergreen'],['gift','lidWay'],['midnight','wishOf'],['wish','wishOf'],['yearfire','wishOf'],['countryflag','flagOfSparks'],['archmage','Dawnlance']])assert.ok((await makeTemplate([kind])).includes(part),kind)
 })

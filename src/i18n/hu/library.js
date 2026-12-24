@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"Pengearzenál",
   firePlasma:"Tűz és plazma",
   archmageDuel:"Főmágusok párbaja",
-  livingWonders:"Élő csodák"
+  livingWonders:"Élő csodák",
+  newYear:"Újév",
+  flags:"Zászlók"
 }
 
 export const filters={

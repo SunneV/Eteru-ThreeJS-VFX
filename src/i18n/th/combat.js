@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"ของขวัญสิบกล่อง",
   christmasSummary4:"ของขวัญเปิดออกทีละกล่องตามจังหวะ และสิ่งมหัศจรรย์ที่มีชีวิตงอกขึ้นจากแสง",
   christmasAct5:"สุขสันต์วันคริสต์มาส",
-  christmasSummary5:"ดาวบานอีกครั้ง และคำอวยพรลุกโชนเหนือหิมะ"
+  christmasSummary5:"ดาวบานอีกครั้ง และคำอวยพรลุกโชนเหนือหิมะ",
+  newYearName:"สวัสดีปีใหม่",
+  newYearStage:"ที่ราบสูงยามเที่ยงคืน",
+  newYearSubtitle:"สิบสองจังหวะ สิบหกภาษา หนึ่งปีที่ลุกโชน",
+  newYearDescription:"นาฬิกาแห่งแสงนับสิบสองวินาทีสุดท้ายแล้วแตกกระจาย กล้องบินผ่านดอกไม้ไฟที่เขียนคำอวยพรปีใหม่ในสิบหกภาษา ประกายไฟรวมตัวเป็นธงของแต่ละประเทศที่โบกสะบัด จากนั้นปีใหม่ก็ลุกโชนกลางราตรี",
+  themeNewYear:"ปีใหม่",
+  themeFireworks:"ดอกไม้ไฟ",
+  themeSixteenLanguages:"สิบหกภาษา",
+  newYearAct1:"สิบสองจังหวะ",
+  newYearSummary1:"นาฬิกาแห่งแสงนับวินาทีสุดท้าย ทุกจังหวะเรียกธาตุใหม่เข้ามาในกระจก",
+  newYearAct2:"ลมหายใจ",
+  newYearSummary2:"เข็มนาฬิกามาบรรจบกันและทุกอย่างเงียบลง จากนั้นกระจกก็ร้าว",
+  newYearAct3:"คำอวยพรถึงทั่วโลก",
+  newYearSummary3:"นาฬิกาแตกกระจาย ดอกไม้ไฟเขียนคำอวยพรปีใหม่ในสิบหกภาษา และประกายไฟนับพันรวมตัวเป็นธงที่โบกสะบัดเหนือทุกคำอวยพร",
+  newYearAct4:"ปีใหม่มาถึง",
+  newYearSummary4:"ตัวเลขปีลุกเป็นไฟเหนือลานโล่ง โปรยประกายไฟ และบานอีกครั้ง"
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"ทรายขับขาน",
   silverShoal:"ฝูงปลาสีเงิน",
   irisBubble:"ฟองสีรุ้ง",
-  realityGlitch:"ความจริงที่ขัดข้อง"
+  realityGlitch:"ความจริงที่ขัดข้อง",
+  midnightClock:"นาฬิกาเที่ยงคืน",
+  polishGreeting:"คำอวยพร: โปแลนด์",
+  americanGreeting:"คำอวยพร: อังกฤษ - สหรัฐอเมริกา",
+  germanGreeting:"คำอวยพร: เยอรมัน",
+  britishGreeting:"คำอวยพร: อังกฤษ - สหราชอาณาจักร",
+  japaneseGreeting:"คำอวยพร: ญี่ปุ่น",
+  koreanGreeting:"คำอวยพร: เกาหลี",
+  chineseGreeting:"คำอวยพร: จีน",
+  spanishGreeting:"คำอวยพร: สเปน",
+  portugueseGreeting:"คำอวยพร: โปรตุเกส - ยุโรป",
+  brazilianGreeting:"คำอวยพร: โปรตุเกส - บราซิล",
+  frenchGreeting:"คำอวยพร: ฝรั่งเศส",
+  turkishGreeting:"คำอวยพร: ตุรกี",
+  thaiGreeting:"คำอวยพร: ไทย",
+  ukrainianGreeting:"คำอวยพร: ยูเครน",
+  italianGreeting:"คำอวยพร: อิตาลี",
+  czechGreeting:"คำอวยพร: เช็ก",
+  hungarianGreeting:"คำอวยพร: ฮังการี",
+  russianGreeting:"คำอวยพร: รัสเซีย",
+  yearOfFire:"ปีที่ลุกโชน"
 }

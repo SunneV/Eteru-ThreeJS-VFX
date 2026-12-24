@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"คลังดาบ",
   firePlasma:"ไฟและพลาสมา",
   archmageDuel:"การดวลของจอมเวทย์",
-  livingWonders:"สิ่งมหัศจรรย์มีชีวิต"
+  livingWonders:"สิ่งมหัศจรรย์มีชีวิต",
+  newYear:"ปีใหม่",
+  flags:"ธงชาติ"
 }
 
 export const filters={

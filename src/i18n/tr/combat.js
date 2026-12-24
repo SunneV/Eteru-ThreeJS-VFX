@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"On hediye",
   christmasSummary4:"Hediyeler ritimle art arda açılır ve ışıktan yaşayan bir harika büyür.",
   christmasAct5:"Mutlu Noeller",
-  christmasSummary5:"Yıldız bir kez daha açılır ve dilekler karın üstünde yanar."
+  christmasSummary5:"Yıldız bir kez daha açılır ve dilekler karın üstünde yanar.",
+  newYearName:"Mutlu Yıllar",
+  newYearStage:"Gece Yarısı Yayla",
+  newYearSubtitle:"On iki tik, on altı dil, yanan bir yıl",
+  newYearDescription:"Işıktan bir saat son on iki saniyeyi sayar ve kırılır. Kamera, yeni yıl dileğini on altı dilde yazan havai fişeklerin içinden uçar. Kıvılcımları ülkelerin dalgalanan bayraklarını oluşturur. Sonra yeni yıl gecede yanar.",
+  themeNewYear:"Yeni yıl",
+  themeFireworks:"Havai fişekler",
+  themeSixteenLanguages:"On altı dil",
+  newYearAct1:"On iki tik",
+  newYearSummary1:"Işıktan bir saat son saniyeleri sayar. Her tik cama yeni bir element çağırır.",
+  newYearAct2:"Nefes",
+  newYearSummary2:"Akrep ile yelkovan buluşur ve her şey susar. Sonra cam çatlar.",
+  newYearAct3:"Dünyaya dilekler",
+  newYearSummary3:"Saat kırılır. Havai fişekler yeni yıl dileğini on altı dilde yazar ve her dileğin üstünde binlerce kıvılcım dalgalanan bir bayrak oluşturur.",
+  newYearAct4:"Yeni yıl geldi",
+  newYearSummary4:"Açıklığın üstünde yıl alev alır, kıvılcımlar döker ve bir kez daha açılır."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Şarkı Söyleyen Kum",
   silverShoal:"Gümüş Sürü",
   irisBubble:"Yanardöner Baloncuk",
-  realityGlitch:"Gerçeklik Hatası"
+  realityGlitch:"Gerçeklik Hatası",
+  midnightClock:"Gece Yarısı Saati",
+  polishGreeting:"Dilek: Lehçe",
+  americanGreeting:"Dilek: Amerikan İngilizcesi",
+  germanGreeting:"Dilek: Almanca",
+  britishGreeting:"Dilek: İngiliz İngilizcesi",
+  japaneseGreeting:"Dilek: Japonca",
+  koreanGreeting:"Dilek: Korece",
+  chineseGreeting:"Dilek: Çince",
+  spanishGreeting:"Dilek: İspanyolca",
+  portugueseGreeting:"Dilek: Avrupa Portekizcesi",
+  brazilianGreeting:"Dilek: Brezilya Portekizcesi",
+  frenchGreeting:"Dilek: Fransızca",
+  turkishGreeting:"Dilek: Türkçe",
+  thaiGreeting:"Dilek: Tayca",
+  ukrainianGreeting:"Dilek: Ukraynaca",
+  italianGreeting:"Dilek: İtalyanca",
+  czechGreeting:"Dilek: Çekçe",
+  hungarianGreeting:"Dilek: Macarca",
+  russianGreeting:"Dilek: Rusça",
+  yearOfFire:"Yanan Yıl"
 }

@@ -2,6 +2,8 @@ import {defineKind,definePack} from '../../core/registry.js'
 import {hint,range,select,when} from '../../core/controls.js'
 import {wonders} from './list.js'
 import {BLOW,inside,LAST,OPEN} from './gift/timing.js'
+import {records} from './midnight/records.js'
+import {greetings} from './midnight/words.js'
 
 const title='Living Wonders',first=4951
 const slider=(label,minimum,maximum,description)=>({type:'number',minimum,maximum,default:1,'x-label':label,'x-range':'editor',description})
@@ -37,7 +39,30 @@ function gift(){
   }
 }
 
-export default definePack({key:'wonders',label:title,search:{fresh:true},catalog:()=>[...catalog(),gift()],
+// The New Year show: a clock, a rocket that writes, and the year itself.
+const spoken={en:'en-GB',us:'en-US',pt:'pt-PT',br:'pt-BR'}
+const tongues=['The seed decides',...greetings.map(code=>new Intl.DisplayNames(['en'],{type:'language'}).of(spoken[code]??code))]
+const show=(kind,{own={},rows=[],defaults={},inputs={},seedPlan,tags,classify})=>defineKind({kind,defaults:{...Object.fromEntries(keys.map(k=>[k,1])),...defaults},
+  params:{...own,contacts:{type:'array',description:'Impact markers in normalized time.'},...params},
+  controls:{measure:'spell',keys,seedPlan,
+    dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),clip:[...rows,...keys.map(range)]},
+  search:{families:['spells','elements'],tags:'new year celebration spectacle '+tags,classify:()=>classify},
+  interface:{inputs,anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}})
+const wish={type:'integer',minimum:0,maximum:greetings.length,default:0,'x-label':'Language','x-range':'editor',description:'Language of the greeting. 0 leaves the choice to the seed, 1 to 16 are the languages of the studio in the order of its menu, 17 is American English and 18 Brazilian Portuguese.'}
+const year={type:'integer',minimum:0,maximum:9999,default:2027,'x-label':'Year','x-range':'editor',description:'The number that burns.'}
+const flag={type:'integer',minimum:0,maximum:1,default:1,'x-label':'Flag','x-range':'editor',description:'1 lets the flag of the country wave over its greeting, 0 leaves the greeting alone.'}
+const aloft={type:'integer',minimum:0,maximum:1,default:0,description:'1 is for a shell that breaks high over the land: nothing is drawn on the ground and the rocket is first seen in the air.'}
+const wishes={type:'integer',minimum:0,maximum:1,default:1,'x-label':'Wishes','x-range':'editor',description:'1 turns the sixteen greetings around the year, 0 leaves the figures alone.'}
+const newYear=[
+  show('midnight',{tags:'clock countdown midnight',classify:{type:'summon',role:'ambient'},seedPlan:()=>({layout:3,direction:true,size:true,pattern:true,count:[20,30]})}),
+  show('wish',{tags:'firework greeting letters',classify:{type:'explosion',role:'ambient'},own:{language:wish,flag,aloft},defaults:{language:0,flag:1,aloft:0},seedPlan:()=>({layout:3,direction:true,size:true,pattern:true,count:[20,30]}),
+    rows:[select('language','Language',Object.fromEntries(tongues.map((label,i)=>[i,label])),s=>s.language??0),select('flag','Flag',{1:'Shown',0:'Hidden'},s=>s.flag??1)],inputs:{language:{type:'integer',min:0,max:greetings.length,default:0,bind:['render.params.language']},flag:{type:'integer',min:0,max:1,default:1,bind:['render.params.flag']},aloft:{type:'integer',min:0,max:1,default:0,bind:['render.params.aloft']}}}),
+  show('yearfire',{tags:'firework year number',classify:{type:'explosion',role:'ambient'},own:{year,wishes},defaults:{year:2027,wishes:1},seedPlan:()=>({layout:3,direction:true,size:true,pattern:true,count:[20,30]}),
+    rows:[select('year','Year',Object.fromEntries(Array.from({length:8},(_,i)=>[2025+i,String(2025+i)])),s=>s.year??2027),select('wishes','Wishes',{1:'Sixteen languages',0:'None'},s=>s.wishes??1)],
+    inputs:{year:{type:'integer',min:0,max:9999,default:2027,bind:['render.params.year']},wishes:{type:'integer',min:0,max:1,default:1,bind:['render.params.wishes']}}})
+]
+
+export default definePack({key:'wonders',label:title,search:{fresh:true},catalog:()=>[...catalog(),gift(),...records()],
   kinds:[defineKind({kind:'wonder',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),greeting:1},
     params:{
       variant:{type:'integer',minimum:0,maximum:Math.max(0,wonders.length-1),default:0,description:'Wonder of the shelf.'},
@@ -66,4 +91,4 @@ export default definePack({key:'wonders',label:title,search:{fresh:true},catalog
       clip:[select('inside','What is inside',Object.fromEntries(within.map((label,i)=>[i,label])),s=>s.inside??0),select('scenery','Place',{1:'By the tree',0:'Only the gift'},s=>s.scenery??1),...keys.map(range)]},
     search:{families:['spells','elements'],tags:'gift present christmas surprise wonder spectacle',classify:()=>({type:'summon',role:'ambient'})},
     interface:{inputs:{inside:{type:'integer',min:0,max:inside.length,default:0,bind:['render.params.inside']},scenery:{type:'integer',min:0,max:1,default:1,bind:['render.params.scenery']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
-  })]})
+  }),...newYear]})

@@ -250,5 +250,7 @@ export default {
   bladeArsenal:"Blade Arsenal",
   firePlasma:"Fire & Plasma",
   archmageDuel:"Archmage Duel",
-  livingWonders:"Living Wonders"
+  livingWonders:"Living Wonders",
+  newYear:"New Year",
+  flags:"Flags"
 }

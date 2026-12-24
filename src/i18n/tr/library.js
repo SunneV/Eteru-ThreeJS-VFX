@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"Kılıç cephaneliği",
   firePlasma:"Ateş ve plazma",
   archmageDuel:"Başbüyücü Düellosu",
-  livingWonders:"Yaşayan Harikalar"
+  livingWonders:"Yaşayan Harikalar",
+  newYear:"Yeni Yıl",
+  flags:"Bayraklar"
 }
 
 export const filters={

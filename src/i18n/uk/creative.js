@@ -1843,5 +1843,8 @@ export const nodesShots={
   coreSwells:"Ядро набухає",
   roseBreaks:"Розбивається вікно-троянда",
   columnsDown:"Падають колони",
-  quietMoon:"Тихий місяць"
+  quietMoon:"Тихий місяць",
+  clockBreaks:"Годинник розбивається",
+  nextGreeting:"Наступне вітання",
+  toTheYear:"До нового року"
 }

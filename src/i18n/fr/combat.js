@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Dix cadeaux",
   christmasSummary4:"Les cadeaux s’ouvrent l’un après l’autre en rythme, et une merveille vivante naît de la lumière.",
   christmasAct5:"Joyeux Noël",
-  christmasSummary5:"L’étoile s’ouvre encore une fois et les vœux brûlent au-dessus de la neige."
+  christmasSummary5:"L’étoile s’ouvre encore une fois et les vœux brûlent au-dessus de la neige.",
+  newYearName:"Bonne année",
+  newYearStage:"Hautes terres à minuit",
+  newYearSubtitle:"Douze secondes, seize langues, une année en feu",
+  newYearDescription:"Une horloge de lumière compte les douze dernières secondes et se brise. La caméra traverse des feux d’artifice qui écrivent les vœux du Nouvel An en seize langues. Leurs étincelles forment les drapeaux flottants des pays. Puis la nouvelle année brûle dans la nuit.",
+  themeNewYear:"Nouvel An",
+  themeFireworks:"Feux d’artifice",
+  themeSixteenLanguages:"Seize langues",
+  newYearAct1:"Douze secondes",
+  newYearSummary1:"Une horloge de lumière compte les dernières secondes. Chaque battement appelle un nouvel élément dans le verre.",
+  newYearAct2:"Le souffle",
+  newYearSummary2:"Les aiguilles se rejoignent et tout se tait. Puis le verre se fissure.",
+  newYearAct3:"Vœux au monde entier",
+  newYearSummary3:"L’horloge se brise. Des feux d’artifice écrivent les vœux en seize langues, et des milliers d’étincelles forment un drapeau flottant au-dessus de chacun.",
+  newYearAct4:"La nouvelle année",
+  newYearSummary4:"L’année prend feu au-dessus de la clairière, verse des étincelles et s’ouvre encore une fois."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Sable chantant",
   silverShoal:"Banc d’argent",
   irisBubble:"Bulle irisée",
-  realityGlitch:"Bug de la réalité"
+  realityGlitch:"Bug de la réalité",
+  midnightClock:"Horloge de minuit",
+  polishGreeting:"Vœux : polonais",
+  americanGreeting:"Vœux : anglais américain",
+  germanGreeting:"Vœux : allemand",
+  britishGreeting:"Vœux : anglais britannique",
+  japaneseGreeting:"Vœux : japonais",
+  koreanGreeting:"Vœux : coréen",
+  chineseGreeting:"Vœux : chinois",
+  spanishGreeting:"Vœux : espagnol",
+  portugueseGreeting:"Vœux : portugais européen",
+  brazilianGreeting:"Vœux : portugais brésilien",
+  frenchGreeting:"Vœux : français",
+  turkishGreeting:"Vœux : turc",
+  thaiGreeting:"Vœux : thaï",
+  ukrainianGreeting:"Vœux : ukrainien",
+  italianGreeting:"Vœux : italien",
+  czechGreeting:"Vœux : tchèque",
+  hungarianGreeting:"Vœux : hongrois",
+  russianGreeting:"Vœux : russe",
+  yearOfFire:"Année en feu"
 }

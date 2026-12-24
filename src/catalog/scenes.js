@@ -206,6 +206,33 @@ export const CHRISTMAS_EVE_CHAPTERS=Object.freeze([
   })
 ])
 
+export const NEW_YEAR_CHAPTERS=Object.freeze([
+  Object.freeze({
+    id:'ny-act-1',act:'Act I',title:'Twelve ticks',
+    timeRange:[0,9.6],
+    summary:'A clock of light counts the last seconds. Every tick calls another element into the glass.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ny-act-2',act:'Act II',title:'The breath',
+    timeRange:[9.6,12.8],
+    summary:'The hands meet and everything falls silent. Then the glass cracks.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ny-act-3',act:'Act III',title:'Greetings to the world',
+    timeRange:[12.8,28.8],
+    summary:'The clock breaks. Fireworks write Happy New Year in sixteen languages, and thousands of sparks form a waving flag above every greeting.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'ny-act-4',act:'Act IV',title:'The new year',
+    timeRange:[28.8,38.4],
+    summary:'The year catches fire over the clearing, pours sparks and opens once more.',
+    blocks:[]
+  })
+])
+
 export const SCENES=Object.freeze([
   Object.freeze({
     id:'archmage-gothic-duel',
@@ -280,6 +307,28 @@ export const SCENES=Object.freeze([
     flagshipPacks:Object.freeze(['wonders']),
     tags:Object.freeze(['49s','christmas','tree','star','gifts','snow','music','living-wonders']),
     chapters:CHRISTMAS_EVE_CHAPTERS
+  }),
+  Object.freeze({
+    id:'new-year',
+    ref:'scene:new-year',
+    file:'scenes/new-year.scene.json',
+    name:'Happy New Year',
+    subtitle:'Twelve ticks, sixteen languages, one burning year',
+    themes:Object.freeze(['New Year','Fireworks','Sixteen languages']),
+    description:'A clock of light counts the last twelve seconds and breaks. The camera flies through fireworks that write Happy New Year in sixteen languages. Their sparks form the waving flag of every country. Then the new year burns in the night.',
+    category:'Spell Showcases',
+    categoryKey:'spell-showcases',
+    scale:'epic',
+    stage:'Highlands at Midnight',
+    duration:38.4,
+    shotCount:21,
+    actorCount:20,
+    addedAt:'2026-12-31',
+    palette:['#7a1fd0','#ffb03e','#fff2cf'],
+    actors:Object.freeze([]),
+    flagshipPacks:Object.freeze(['wonders']),
+    tags:Object.freeze(['38s','new-year','clock','midnight','fireworks','flags','languages','music']),
+    chapters:NEW_YEAR_CHAPTERS
   })
 ])
 

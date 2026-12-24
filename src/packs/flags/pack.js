@@ -1,0 +1,25 @@
+import {defineKind,definePack} from '../../core/registry.js'
+import {range,select} from '../../core/controls.js'
+import {catalog,names} from './list.js'
+
+const slider=(label,minimum,maximum,description)=>({type:'number',minimum,maximum,default:1,'x-label':label,'x-range':'editor',description})
+const params={
+  spellReach:slider('Reach',.7,1.8,'Size of the flag and of its fireworks.'),
+  hitPower:slider('Weight of the hit',.4,1.6,'Brightness of the sparks and of both blows.')
+}
+const keys=Object.keys(params)
+
+export default definePack({key:'flags',label:'Flags',search:{fresh:true},catalog,
+  // The old library has a kind `flag`, a waving banner. This one is its own.
+  kinds:[defineKind({kind:'countryflag',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),country:1},
+    params:{
+      country:{type:'integer',minimum:1,maximum:names.length,default:1,'x-label':'Country','x-range':'editor',description:'The flag that burns: '+names.map((name,i)=>(i+1)+' '+name).join(', ')+'.'},
+      contacts:{type:'array',description:'Impact markers in normalized time.'},
+      ...params
+    },
+    controls:{measure:'spell',keys,seedPlan:()=>({forming:3,ending:3,climbing:[3,7],layout:3,gusts:true,direction:true,size:true,pattern:true}),
+      dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),
+      clip:[select('country','Country',Object.fromEntries(names.map((name,i)=>[i+1,name])),s=>s.country??1),...keys.map(range)]},
+    search:{families:['spells','elements'],tags:'country flag sparks fireworks celebration sport national day',classify:()=>({type:'explosion',role:'ambient'})},
+    interface:{inputs:{country:{type:'integer',min:1,max:names.length,default:1,bind:['render.params.country']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
+  })]})

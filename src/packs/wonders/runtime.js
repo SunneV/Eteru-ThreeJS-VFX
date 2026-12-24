@@ -5,6 +5,9 @@ import {forms} from './forms/index.js'
 import {render as unwrap,wonderOf as wonderInside} from './gift/index.js'
 import {LAST,OPEN,wayInto} from './gift/timing.js'
 import {wonders} from './list.js'
+import * as clock from './midnight/clock.js'
+import * as rocket from './midnight/rocket.js'
+import * as year from './midnight/year.js'
 
 const wonderOf=s=>wonders[s.variant]??wonders[0]
 const smooth=u=>u*u*(3-2*u),mix=(a,b,k)=>a+(b-a)*k
@@ -52,8 +55,11 @@ function giftFrame(s,p){
 }
 const giftCamera={...camera,frame:giftFrame,overview:s=>giftFrame({...s,viewMode:'normal'},0)}
 
+// The parts of the New Year show bring their own marks for the camera.
+const watched=part=>{const frame=(s,p)=>shotOf(frameOf(part,s,p));return {...camera,frame,overview:s=>frame({...s,viewMode:'normal'},0)}}
 const look={glow:2,light:6}
 export default definePackRuntime({key:'wonders',kinds:[
   defineRuntime({kind:'wonder',render,camera,look,loopRestart:true}),
-  defineRuntime({kind:'gift',render:unwrap,camera:giftCamera,look,loopRestart:true})
+  defineRuntime({kind:'gift',render:unwrap,camera:giftCamera,look,loopRestart:true}),
+  ...Object.entries({midnight:clock,wish:rocket,yearfire:year}).map(([kind,part])=>defineRuntime({kind,render:part.render,camera:watched(part),look,loopRestart:true}))
 ]})

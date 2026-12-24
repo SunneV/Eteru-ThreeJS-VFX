@@ -1843,5 +1843,8 @@ export const nodesShots={
   coreSwells:"Ядро набухает",
   roseBreaks:"Разбивается окно-роза",
   columnsDown:"Падают колонны",
-  quietMoon:"Тихая луна"
+  quietMoon:"Тихая луна",
+  clockBreaks:"Часы разбиваются",
+  nextGreeting:"Следующее поздравление",
+  toTheYear:"К новому году"
 }

@@ -1,6 +1,6 @@
 # MCP server
 
-Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 4962 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
+Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 4983 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
 
 The server works on **eteru-vfx/1 documents** (JSON). An `effect` is one renderer with its parameters. A `composition` stacks layers of components. A `scene` places actors and links their events. Every published preset is available as a document: presets without layers are effects, presets with extra layers (`mods`) are compositions.
 

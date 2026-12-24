@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"Arzenál čepelí",
   firePlasma:"Oheň a plazma",
   archmageDuel:"Souboj arcimágů",
-  livingWonders:"Živé divy"
+  livingWonders:"Živé divy",
+  newYear:"Nový rok",
+  flags:"Vlajky"
 }
 
 export const filters={

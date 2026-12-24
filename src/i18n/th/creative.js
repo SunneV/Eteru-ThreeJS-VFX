@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"แกนพองตัว",
   roseBreaks:"หน้าต่างกุหลาบแตก",
   columnsDown:"เสาพังทลาย",
-  quietMoon:"แสงจันทร์อันเงียบงัน"
+  quietMoon:"แสงจันทร์อันเงียบงัน",
+  clockBreaks:"นาฬิกาแตก",
+  nextGreeting:"คำอวยพรถัดไป",
+  toTheYear:"สู่ปีใหม่"
 }

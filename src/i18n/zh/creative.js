@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"核心膨胀",
   roseBreaks:"玫瑰窗破碎",
   columnsDown:"立柱倒塌",
-  quietMoon:"寂静月光"
+  quietMoon:"寂静月光",
+  clockBreaks:"时钟碎裂",
+  nextGreeting:"下一句祝福",
+  toTheYear:"飞向新年"
 }

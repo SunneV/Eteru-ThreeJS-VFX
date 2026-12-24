@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"선물 열 개",
   christmasSummary4:"선물이 박자에 맞춰 차례로 터지고, 빛 속에서 살아 있는 경이가 자랍니다.",
   christmasAct5:"메리 크리스마스",
-  christmasSummary5:"별이 한 번 더 열리고 인사말이 눈 위에서 타오릅니다."
+  christmasSummary5:"별이 한 번 더 열리고 인사말이 눈 위에서 타오릅니다.",
+  newYearName:"새해 복 많이 받으세요",
+  newYearStage:"자정의 고원",
+  newYearSubtitle:"열두 번의 초침, 열여섯 언어, 불타는 한 해",
+  newYearDescription:"빛의 시계가 마지막 열두 초를 세고 부서집니다. 카메라는 열여섯 언어로 새해 인사를 쓰는 불꽃놀이 사이를 날아갑니다. 그 불똥은 펄럭이는 각 나라의 깃발이 됩니다. 그리고 새해가 밤하늘에 타오릅니다.",
+  themeNewYear:"새해",
+  themeFireworks:"불꽃놀이",
+  themeSixteenLanguages:"열여섯 언어",
+  newYearAct1:"열두 번의 초침",
+  newYearSummary1:"빛의 시계가 마지막 순간을 셉니다. 초침이 움직일 때마다 새로운 속성이 유리 안에 나타납니다.",
+  newYearAct2:"숨 고르기",
+  newYearSummary2:"시곗바늘이 만나고 모든 것이 고요해집니다. 그리고 유리에 금이 갑니다.",
+  newYearAct3:"세계에 보내는 인사",
+  newYearSummary3:"시계가 부서집니다. 불꽃이 열여섯 언어로 새해 인사를 쓰고, 그 위에서 수천 개의 불똥이 펄럭이는 깃발을 이룹니다.",
+  newYearAct4:"새해",
+  newYearSummary4:"공터 위에서 새해 숫자가 불타오르고, 불똥을 쏟아 내며 다시 한번 터집니다."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"노래하는 모래",
   silverShoal:"은빛 물고기 떼",
   irisBubble:"무지갯빛 방울",
-  realityGlitch:"현실의 오류"
+  realityGlitch:"현실의 오류",
+  midnightClock:"자정의 시계",
+  polishGreeting:"인사: 폴란드어",
+  americanGreeting:"인사: 영어(미국)",
+  germanGreeting:"인사: 독일어",
+  britishGreeting:"인사: 영어(영국)",
+  japaneseGreeting:"인사: 일본어",
+  koreanGreeting:"인사: 한국어",
+  chineseGreeting:"인사: 중국어",
+  spanishGreeting:"인사: 스페인어",
+  portugueseGreeting:"인사: 포르투갈어(유럽)",
+  brazilianGreeting:"인사: 포르투갈어(브라질)",
+  frenchGreeting:"인사: 프랑스어",
+  turkishGreeting:"인사: 튀르키예어",
+  thaiGreeting:"인사: 태국어",
+  ukrainianGreeting:"인사: 우크라이나어",
+  italianGreeting:"인사: 이탈리아어",
+  czechGreeting:"인사: 체코어",
+  hungarianGreeting:"인사: 헝가리어",
+  russianGreeting:"인사: 러시아어",
+  yearOfFire:"불타는 해"
 }

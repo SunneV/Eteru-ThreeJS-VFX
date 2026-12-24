@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"Arsenal de hojas",
   firePlasma:"Fuego y plasma",
   archmageDuel:"Duelo de archimagos",
-  livingWonders:"Maravillas vivas"
+  livingWonders:"Maravillas vivas",
+  newYear:"Año Nuevo",
+  flags:"Banderas"
 }
 
 export const filters={

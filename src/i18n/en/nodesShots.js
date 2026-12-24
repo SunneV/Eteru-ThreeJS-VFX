@@ -70,5 +70,8 @@ export default {
   "coreSwells": "The core swells",
   "roseBreaks": "The rose window breaks",
   "columnsDown": "The columns fall",
-  "quietMoon": "Quiet moonlight"
+  "quietMoon": "Quiet moonlight",
+  "clockBreaks": "Clock breaks",
+  "nextGreeting": "Next greeting",
+  "toTheYear": "To the year"
 }

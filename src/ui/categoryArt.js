@@ -17,6 +17,6 @@ export const categoryArt={
   'grand-rituals':'sun','spellblade-duels':'snow','astral-arsenal':'portal','barriers':'shield','ocean':'drop',
   'combinations':'sword','sky-judgments':'sun','meteors':'fire','sieges':'shield','elemental-clashes':'bolt',
   'dimensional-fractures':'portal','light-vaults':'shield','water-choreography':'drop','living-fire':'fire',
-  'electricity':'bolt','atelier-arcana':'wand','survival-ultimates':'sun','watercolor-grove':'leaf','archmage-duel':'wand','living-wonders':'gem'
+  'electricity':'bolt','atelier-arcana':'wand','survival-ultimates':'sun','watercolor-grove':'leaf','archmage-duel':'wand','living-wonders':'gem','flags':'sun'
 }
 export const artOfCategory=e=>categoryArt[categoryKeyOf(e)]

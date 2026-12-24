@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"Arsenał ostrzy",
   firePlasma:"Ogień i plazma",
   archmageDuel:"Pojedynek arcymagów",
-  livingWonders:"Żywe cuda"
+  livingWonders:"Żywe cuda",
+  newYear:"Nowy Rok",
+  flags:"Flagi"
 }
 
 export const filters={

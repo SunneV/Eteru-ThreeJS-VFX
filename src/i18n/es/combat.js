@@ -662,7 +662,22 @@ export const scenesCatalog={
   christmasAct4:"Diez regalos",
   christmasSummary4:"Los regalos se abren uno tras otro al compás, y de la luz crece una maravilla viva.",
   christmasAct5:"Feliz Navidad",
-  christmasSummary5:"La estrella se abre una vez más y los deseos arden sobre la nieve."
+  christmasSummary5:"La estrella se abre una vez más y los deseos arden sobre la nieve.",
+  newYearName:"Feliz Año Nuevo",
+  newYearStage:"Tierras altas a medianoche",
+  newYearSubtitle:"Doce tics, dieciséis idiomas, un año en llamas",
+  newYearDescription:"Un reloj de luz cuenta los últimos doce segundos y se rompe. La cámara vuela entre fuegos artificiales que escriben la felicitación de Año Nuevo en dieciséis idiomas. Sus chispas forman las banderas ondeantes de los países. Después, el año nuevo arde en la noche.",
+  themeNewYear:"Año Nuevo",
+  themeFireworks:"Fuegos artificiales",
+  themeSixteenLanguages:"Dieciséis idiomas",
+  newYearAct1:"Doce tics",
+  newYearSummary1:"Un reloj de luz cuenta los últimos segundos. Cada tic llama a otro elemento al cristal.",
+  newYearAct2:"El aliento",
+  newYearSummary2:"Las agujas se juntan y todo queda en silencio. Luego el cristal se agrieta.",
+  newYearAct3:"Felicitaciones al mundo",
+  newYearSummary3:"El reloj se rompe. Los fuegos artificiales escriben la felicitación en dieciséis idiomas, y sobre cada una miles de chispas forman una bandera que ondea.",
+  newYearAct4:"El año nuevo",
+  newYearSummary4:"El año prende sobre el claro, derrama chispas y se abre una vez más."
 }
 
 export const scenesComponents={
@@ -780,5 +795,25 @@ export const scenesComponents={
   singingSand:"Arena cantarina",
   silverShoal:"Cardumen de plata",
   irisBubble:"Burbuja irisada",
-  realityGlitch:"Fallo de la realidad"
+  realityGlitch:"Fallo de la realidad",
+  midnightClock:"Reloj de medianoche",
+  polishGreeting:"Felicitación: polaco",
+  americanGreeting:"Felicitación: inglés estadounidense",
+  germanGreeting:"Felicitación: alemán",
+  britishGreeting:"Felicitación: inglés británico",
+  japaneseGreeting:"Felicitación: japonés",
+  koreanGreeting:"Felicitación: coreano",
+  chineseGreeting:"Felicitación: chino",
+  spanishGreeting:"Felicitación: español",
+  portugueseGreeting:"Felicitación: portugués de Portugal",
+  brazilianGreeting:"Felicitación: portugués de Brasil",
+  frenchGreeting:"Felicitación: francés",
+  turkishGreeting:"Felicitación: turco",
+  thaiGreeting:"Felicitación: tailandés",
+  ukrainianGreeting:"Felicitación: ucraniano",
+  italianGreeting:"Felicitación: italiano",
+  czechGreeting:"Felicitación: checo",
+  hungarianGreeting:"Felicitación: húngaro",
+  russianGreeting:"Felicitación: ruso",
+  yearOfFire:"Año en llamas"
 }

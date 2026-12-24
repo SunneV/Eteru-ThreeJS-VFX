@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"Арсенал клинків",
   firePlasma:"Вогонь і плазма",
   archmageDuel:"Двобій архімагів",
-  livingWonders:"Живі дива"
+  livingWonders:"Живі дива",
+  newYear:"Новий рік",
+  flags:"Прапори"
 }
 
 export const filters={

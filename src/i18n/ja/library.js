@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"ブレード・アーセナル",
   firePlasma:"炎とプラズマ",
   archmageDuel:"大魔導師の決闘",
-  livingWonders:"生ける奇跡"
+  livingWonders:"生ける奇跡",
+  newYear:"新年",
+  flags:"国旗"
 }
 
 export const filters={

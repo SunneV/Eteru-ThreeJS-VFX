@@ -1827,5 +1827,8 @@ export const nodesShots={
   coreSwells:"O núcleo incha",
   roseBreaks:"A rosácea parte-se",
   columnsDown:"As colunas caem",
-  quietMoon:"Lua silenciosa"
+  quietMoon:"Lua silenciosa",
+  clockBreaks:"O relógio se quebra",
+  nextGreeting:"Próximos votos",
+  toTheYear:"Rumo ao ano novo"
 }

@@ -250,7 +250,9 @@ export const catalogTerms={
   bladeArsenal:"도검 무기고",
   firePlasma:"불꽃과 플라스마",
   archmageDuel:"대마법사 결투",
-  livingWonders:"살아 있는 경이"
+  livingWonders:"살아 있는 경이",
+  newYear:"새해",
+  flags:"국기"
 }
 
 export const filters={

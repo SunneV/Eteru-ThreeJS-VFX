@@ -71,7 +71,9 @@ const packRuntimeImports={
   legends:"./src/packs/legends/runtime.js",atlas:"./src/packs/atlas/runtime.js",
   ultimates:"./src/packs/ultimates/runtime.js",grove:"./src/packs/grove/runtime.js",
   archmage:"./src/packs/archmage/runtime.js",
-  wonder:"./src/packs/wonders/runtime.js",gift:"./src/packs/wonders/runtime.js"
+  wonder:"./src/packs/wonders/runtime.js",gift:"./src/packs/wonders/runtime.js",midnight:"./src/packs/wonders/runtime.js",
+  wish:"./src/packs/wonders/runtime.js",yearfire:"./src/packs/wonders/runtime.js",
+  countryflag:"./src/packs/flags/runtime.js"
 }
 const collectionRuntimeSpecs={
   volley:`import {volley} from './src/effects/collections/volley.js'

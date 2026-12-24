@@ -674,7 +674,22 @@ export const scenesCatalog={
   christmasAct4:"Dziesięć prezentów",
   christmasSummary4:"Prezent za prezentem otwiera się w rytm muzyki, a ze światła wyrasta żywy cud.",
   christmasAct5:"Wesołych Świąt",
-  christmasSummary5:"Gwiazda otwiera się jeszcze raz, a nad śniegiem płoną życzenia."
+  christmasSummary5:"Gwiazda otwiera się jeszcze raz, a nad śniegiem płoną życzenia.",
+  newYearName:"Szczęśliwego Nowego Roku",
+  newYearStage:"Wyżyny o północy",
+  newYearSubtitle:"Dwanaście tyknięć, szesnaście języków, jeden płonący rok",
+  newYearDescription:"Zegar ze światła odlicza ostatnie dwanaście sekund i pęka. Kamera przelatuje przez fajerwerki, które wypisują noworoczne życzenia w szesnastu językach. Ich iskry układają się w powiewające flagi krajów. Na koniec w ciemności płonie nowy rok.",
+  themeNewYear:"Nowy Rok",
+  themeFireworks:"Fajerwerki",
+  themeSixteenLanguages:"Szesnaście języków",
+  newYearAct1:"Dwanaście tyknięć",
+  newYearSummary1:"Zegar ze światła odlicza ostatnie sekundy. Każde tyknięcie wzywa do tarczy kolejny żywioł.",
+  newYearAct2:"Oddech",
+  newYearSummary2:"Wskazówki się spotykają i zapada cisza. Potem pęka szkło.",
+  newYearAct3:"Życzenia dla świata",
+  newYearSummary3:"Zegar się rozpada. Fajerwerki wypisują życzenia w szesnastu językach, a nad każdymi tysiące iskier układają powiewającą flagę.",
+  newYearAct4:"Nowy rok",
+  newYearSummary4:"Nad polaną zapala się rok, sypie iskrami i wybucha jeszcze raz."
 }
 
 export const scenesComponents={
@@ -792,5 +807,25 @@ export const scenesComponents={
   singingSand:"Śpiewający piasek",
   silverShoal:"Srebrna ławica",
   irisBubble:"Tęczowa bańka",
-  realityGlitch:"Usterka rzeczywistości"
+  realityGlitch:"Usterka rzeczywistości",
+  midnightClock:"Zegar o północy",
+  polishGreeting:"Życzenia: polski",
+  americanGreeting:"Życzenia: angielski amerykański",
+  germanGreeting:"Życzenia: niemiecki",
+  britishGreeting:"Życzenia: angielski brytyjski",
+  japaneseGreeting:"Życzenia: japoński",
+  koreanGreeting:"Życzenia: koreański",
+  chineseGreeting:"Życzenia: chiński",
+  spanishGreeting:"Życzenia: hiszpański",
+  portugueseGreeting:"Życzenia: europejski portugalski",
+  brazilianGreeting:"Życzenia: brazylijski portugalski",
+  frenchGreeting:"Życzenia: francuski",
+  turkishGreeting:"Życzenia: turecki",
+  thaiGreeting:"Życzenia: tajski",
+  ukrainianGreeting:"Życzenia: ukraiński",
+  italianGreeting:"Życzenia: włoski",
+  czechGreeting:"Życzenia: czeski",
+  hungarianGreeting:"Życzenia: węgierski",
+  russianGreeting:"Życzenia: rosyjski",
+  yearOfFire:"Płonący rok"
 }
