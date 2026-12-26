@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Watch the spells of the archmages on a phone. On a narrow screen their camera backed up behind the mountains and showed only rock. It stays in the clearing now and takes a wider lens. The same holds for the ultimates.
+
 ## [2026.12.24] - 2026-12-24 · Happy New Year
 
 - Ring in the new year with three new effects in **Living Wonders**. [Five to Midnight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4963) hangs a classic golden clock in the night. It ticks twelve times, and with every tick golden sparks stream into its heart. The hands meet, it holds its breath, and it breaks. [Rocket of Wishes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4964) bursts, and its stars run together and write **Happy New Year** in one of sixteen languages, under the flag of the country, made of sparks. Pick yours under **Language** or let the seed decide. [Year of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4965) burns in huge figures, fire pours from them like water, and the last blow opens a sky of gold. Set any of the next years under **Year**, and take the greetings around it away under **Wishes**.

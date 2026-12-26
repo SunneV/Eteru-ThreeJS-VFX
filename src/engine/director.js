@@ -166,10 +166,13 @@ export function motionAt(s,seconds){
 // asks for it. `back` keeps the size when the lens reaches its limit.
 function fitted(s,frame,aspect){
   const lens=frame.lens*PI/360,shape=max(.2,aspect)
-  // A rig with an authored lens fits narrow screens by backing up.
-  const fit=frame.fitAspect?max(1,frame.fitAspect/shape):1
-  // A rig in the open world keeps its place and takes a wider lens: behind it stand mountains.
-  const portrait=frame.fitAspect?1:max(1,(frame.fitLens??(s.cine?.height?1.13:1.43))/shape)
+  // A rig with an authored lens fits narrow screens by backing up, as far as its
+  // `reach` allows. The lens takes the rest: behind the clearing stand mountains.
+  const wanted=frame.fitAspect?max(1,frame.fitAspect/shape):1
+  const away=frame.reach?Math.hypot(frame.eye[0]-frame.aim[0],frame.eye[2]-frame.aim[2])*(s.size||1)*(s.scale||1):0
+  const fit=away?min(wanted,max(1,frame.reach/away)):wanted
+  // A rig in the open world keeps its place and takes a wider lens.
+  const portrait=frame.fitAspect?wanted/fit:max(1,(frame.fitLens??(s.cine?.height?1.13:1.43))/shape)
   const vfov=min(1.08,Math.atan(Math.tan(lens)*portrait))
   return {fit,vfov,back:max(1,Math.tan(lens)*portrait/Math.tan(vfov))}
 }

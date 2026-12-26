@@ -78,7 +78,7 @@ function frame(s,p){
   const mix=(x,y,k)=>x+(y-x)*k,part=n=>a[n].map((x,j)=>mix(wide[n][j],mix(x,b[n][j],u),calm))
   const lens=mix(wide[3],mix(a[3],b[3],u),calm),far=(spellOf(s).shot?v.reach:s.spellReach??1)*(s.girth??1)
   const [ex,ey,ez]=part(1),[ax,ay,az]=part(2),eye=[ex*far*v.turn,ey*Math.sqrt(far),ez*far],aim=[ax*far*v.turn,ay,az*far]
-  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((x,j)=>x-aim[j]))*Math.tan(lens*Math.PI/360),fitAspect:1.5}
+  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((x,j)=>x-aim[j]))*Math.tan(lens*Math.PI/360),fitAspect:1.5,reach:17.5}
 }
 const camera={story:true,rail:true,frame,overview:s=>frame({...s,viewMode:'normal'},0),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]}
 

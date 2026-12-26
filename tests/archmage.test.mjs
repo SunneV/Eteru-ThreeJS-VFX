@@ -100,3 +100,14 @@ test('the camera keeps the spell in front of it and turns round with it',()=>{
   })
   assert.ok(Object.keys(defaultsForBlock('blk-force-beam')).includes('radius'))
 })
+test('a narrow screen never sends the camera behind the mountains',async()=>{
+  const {effectView}=await import('../src/engine/director.js'),api=await import('../src/api/index.js')
+  for(const id of [4927,4931,4932,4938,4939,4940,4941,4944,4946]){
+    const {state}=await api.settings(await api.get(id),{viewMode:'cinema',shot:'auto'})
+    for(const aspect of [1,9/16])for(const k of [.15,.4,.7]){
+      const {eye,fov}=effectView(state,state.duration*k,aspect)
+      assert.ok(Math.hypot(eye[0],eye[2])<22,`${id} stands ${Math.hypot(eye[0],eye[2]).toFixed(1)} m away at ${aspect}`)
+      assert.ok(fov<118,`${id} looks through a lens of ${fov.toFixed(0)} degrees`)
+    }
+  }
+})

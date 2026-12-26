@@ -39,7 +39,7 @@ function frame(s,p){
   const distance=(rising?14.1-5.15*gather:11.2-2.78*gather)*Math.max(1,framing,s.girth??1,s.stretch??1)
   const radius=distance*Math.cos(elevation)
   return {eye:[radius*Math.sin(angle),y+distance*Math.sin(elevation),radius*Math.cos(angle)],
-    aim:[0,y,0],lens:42,bank:0,rush:0,half:distance*Math.tan(21*Math.PI/180),fitAspect:1.2}
+    aim:[0,y,0],lens:42,bank:0,rush:0,half:distance*Math.tan(21*Math.PI/180),fitAspect:1.2,reach:17.5}
 }
 
 const camera={story:true,rail:true,frame,overview:s=>frame({...s,viewMode:'normal'},0),
