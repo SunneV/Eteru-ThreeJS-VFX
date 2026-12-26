@@ -80,9 +80,10 @@ const burn=`
     float edge=exp(-rift*(4.6-1.6*quick)/max(.2,ragged*2.6));
     float seams=exp(-rift*9./max(.2,ragged*3.))*chain*chain;
     vec3 glow=mix(molten,ember,clamp(.5*fine*fine*cooling+.5*quick,0.,1.));
-    outgoingLight+=glow*(veins*spread*(.55+1.6*fine)*(broke>.5?cooling*cooling:1.)*.8);
+    outgoingLight+=glow*(veins*spread*(.55+1.6*fine)*(broke>.5?.4*cooling*cooling:1.)*.8);
     outgoingLight+=glow*(seams*(1.-broke)*2.4+broke*edge*(.25+2.6*fine*grain)*(1.5*quick+cooling));
-    if(!gl_FrontFacing)outgoingLight=molten*(.05+(.3+1.9*grain*fine)*cooling*broke)+ember*quick*broke*1.4*grain;
+    // Inside: dark ribs, embers in the cracks, glow only along the tear.
+    if(!gl_FrontFacing)outgoingLight=molten*broke*(.012+cooling*(exp(-rift*1.5/ragged)*(.25+1.7*grain*fine)+.8*smoothstep(.56,.8,grain)*fine))+ember*quick*broke*1.4*grain;
     // In the flash itself the hull stands as a silhouette with lit edges.
     float blind=broke*exp(-11.*open);
     float brim=1.-abs(dot(normalize(normal),normalize(vViewPosition)));

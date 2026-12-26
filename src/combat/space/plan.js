@@ -68,7 +68,7 @@ function exchanges(c,fleet,entry,rate){
       const order=i<senders.length?i:senders.length-1+(i-senders.length+1)*1.32
       const reply=poseOf(c)==='eclipse'&&origin.left===Boolean(round%2)?.79:0
       const launch=entry+(1.16+reply+order*cadence+round*(period??1.46+cadence*(count-1)))/rate
-      schedule.push({origin,receivers,aim:(i+round)%focusOf(c,receivers.length),round,gun:i,launch,weapon,flight})
+      schedule.push({origin,receivers,aim:(i+round)%focusOf(c,receivers.length,round),round,gun:i,launch,weapon,flight})
     }
   }
   for(let round=0;round<c.salvos;round++){
@@ -177,7 +177,9 @@ export function spacePlan(input){
   plan.groupWard={caster:0,start:0,breach,hp:enemies.reduce((sum,e)=>sum+e.capacity,0)}
   const minimum=maneuver[poseOf(c)]?.minimum??0
   const finales=fleet.units.filter(u=>u.core<Infinity).map(u=>u.core+aftermath(u.key)/rate)
-  plan.duration=Math.max(shots.at(-1).contact+2.35/rate,entry+minimum/rate,...finales)
+  // A formation has nothing left to show once the last volley has faded.
+  const linger=poseOf(c)==='line'?1.7:2.35
+  plan.duration=Math.max(shots.at(-1).contact+linger/rate,entry+minimum/rate,...finales)
   for(const salvo of plan.batteries){
     if(beats[salvo.round])continue
     beats.push({i:salvo.round,start:salvo.launch-1.16/rate,ready:salvo.launch-.74/rate,release:salvo.launch,

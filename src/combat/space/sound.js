@@ -2,6 +2,7 @@ import * as T from 'three'
 import {stream} from '../math.js'
 import {classes} from './classes.js'
 import {flightAt,ignitionDelay} from './flight.js'
+import {breath,isCapital} from './finale.js'
 import {weaponOf} from './command.js'
 import {weaponProfile} from '../../packs/space/catalog.js'
 
@@ -38,8 +39,13 @@ export function battleCues(plan){
       cue('ignition',unit.arrival+stop/rate,unit,.37*weight,1.21-.25*weight)
     }
     if(Number.isFinite(unit.destroyed)){
-      cue('core',unit.destroyed,unit,1.27,.99-.082*weight)
-      if(mass>1.3)cue('shear',unit.destroyed+.22/rate,unit,.63,.94)
+      // Blasts walk to the stern, silence for one breath, then the reactor.
+      if(isCapital(unit.key)){
+        const walk=(unit.core-unit.destroyed)*rate-breath-.12
+        for(let k=0;k<4;k++)cue('breach',unit.destroyed+walk*k/3.4/rate,unit,.62+.09*k,.92-.05*k)
+        cue('shear',unit.core+.24/rate,unit,.7,.86)
+      }
+      cue('core',unit.core,unit,isCapital(unit.key)?1.5:.9,.99-.1*weight)
     }
     if(!unit.index&&unit.left){
       const start=plan.entry?unit.arrival+.58/rate:0

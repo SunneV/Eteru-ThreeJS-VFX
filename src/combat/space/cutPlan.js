@@ -89,7 +89,10 @@ export function cutPlan(plan,shots,pilots=[]){
     else if(!finish?.loss&&(capital||units.length>2&&tactic!=='wing'&&tactic!=='intercept')){
       // No ship was lost: finish behind the flagship that held the line.
       const host=capital&&classes[victim.key].mass>1.3?victim:lead
-      cut('shoulder',max(safe,take.at(-1)?.end??0),duration,host,host===lead?victim:lead)
+      const foe=host===lead?victim:lead,from=max(safe,take.at(-1)?.end??0)
+      const turn=duration-from>3?from+.52*(duration-from):duration
+      cut('shoulder',from,turn,host,foe)
+      cut('pass',turn,duration,host,foe)
     }
     return take
   }

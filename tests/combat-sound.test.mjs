@@ -20,9 +20,9 @@ test('the sound bank is local and every take places events in the right phase',(
       assert.ok(keys.has(cue.id),cue.id)
       assert.ok(cue.at>=0&&cue.at<plan.duration&&cue.gain>0&&cue.pitch>0&&Math.abs(cue.pan)<=1)
       if(cue.id==='jump')assert.ok(plan.units.some(u=>u.arrival===cue.at))
-      if(cue.id==='core')assert.ok(plan.units.some(u=>u.destroyed===cue.at))
+      if(cue.id==='core')assert.ok(plan.units.some(u=>u.core===cue.at))
       if(cue.id==='field'||cue.id==='fracture')assert.ok(plan.shots.some(s=>s.contact===cue.at))
-      if(cue.id==='breach')assert.ok(plan.strikes.some(s=>s.contact===cue.at))
+      if(cue.id==='breach')assert.ok(plan.strikes.some(s=>s.contact===cue.at)||plan.units.some(u=>cue.at>=u.destroyed&&cue.at<u.core))
     }
     const straight=battleCues(spacePlan({...preset,entry:'none'}))
     assert.ok(!straight.some(c=>['jump','ignition'].includes(c.id)))

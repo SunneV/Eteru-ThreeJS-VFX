@@ -39,6 +39,9 @@ void main(){
   // The battle is seen against the brightest part of the cloud.
   vec2 g=(q-galactic.xy*vec2(.3,-.35))*vec2(1.05,1.75);
   float dawn=exp(-1.5*dot(g,g));
+  // Two more clearings wait where the lens looks over a flagship's shoulder.
+  vec2 w=vec2(abs(q.x)-1.22,q.y+.12+.14*sin(q.x*2.));
+  dawn+=.82*exp(-2.6*dot(w,w));
   vec3 gas=mix(tintA,tintB,smoothstep(.3,.68,plume+.22*q.x));
   vec3 pale=mix(gas,vec3(dot(gas,vec3(.5,.4,.3)))*vec3(1.05,.95,.9),.35);
   float sheet=smoothstep(.22,.8,cloud)*(.18+.82*belt);

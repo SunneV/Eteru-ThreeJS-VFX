@@ -3,7 +3,7 @@ import {smooth,sat} from '../math.js'
 import {classes} from './classes.js'
 import {flightAt} from './flight.js'
 import {cutPlan} from './cutPlan.js'
-import {chase,doom,pass,shoulder} from './heroShots.js'
+import {chase,doom,pass,shoulder,tallness} from './heroShots.js'
 
 const {sin,cos,max,min,abs,PI}=Math
 const mix=(from,to,u)=>from+(to-from)*u
@@ -177,7 +177,7 @@ export function closeShots(plan,shots,pilots){
       return max((size[0]+1.73)/width,(size[1]+2.16)/height)*(1+.29*sin(PI*u))
     }
     flightAt(plan,goal,max(goal.arrival,t-.069/plan.rate),there)
-    if(take.type==='shoulder')return shoulder(take,u,frame,here,there,aim)
+    if(take.type==='shoulder'||take.type==='exchange'&&tallness(frame)>.5)return shoulder(take,u,frame,here,there,aim)
     const battle=take.type==='exchange'||take.type==='crane'||take.type==='reverse'
     const weight=battle?exchange(take,u,frame):
       take.type==='crossfire'?crossing(take,u,frame):escort(take,u,frame)
