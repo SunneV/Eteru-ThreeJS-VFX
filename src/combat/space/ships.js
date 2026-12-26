@@ -2,6 +2,8 @@ import * as T from 'three'
 import {drydock} from './drydock.js'
 import {plating} from './plating.js'
 import {classes} from './classes.js'
+import {living} from './fleets/living.js'
+import {prism} from './fleets/prism.js'
 import {foundry} from './foundry.js'
 import {carrier} from './carrier.js'
 import {eclipse} from './eclipse.js'
@@ -13,8 +15,7 @@ import {forge} from './fleets/forge.js'
 
 const iron='#252e39',coal='#101720',steel='#455365',bone='#727f89'
 const cyan='#2798bb',red='#6b3533',brass='#96694d',amber='#ce6423'
-const builders={shrike:interceptor,caldera:frigate,...foundry,...capital,...carrier,eclipse,...solar,...forge}
-export const isBuilt=key=>Object.hasOwn(builders,key)
+const builders={shrike:interceptor,caldera:frigate,...foundry,...capital,...carrier,eclipse,...solar,...forge,...living,...prism}
 
 // Shrike. A swept interceptor with a hollow rail running under the bridge.
 function interceptor(d,small){
@@ -155,9 +156,12 @@ export function buildShip(parent,key,compact){
   const {scale,style,mass,radii}=classes[key],{jet,flame,livery}=styles[style]
   const dock=drydock(group,group.name,jet,scale,style)
   const {hearths=[],decks=99,...body}=builders[key](liveried(dock,livery),compact)
-  body.trim.hullSize.value.set(...radii)
-  body.trim.decks.value=decks*scale
-  if(mass<1.3)body.trim.cabin.value.w=0
-  hearths.forEach((row,i)=>body.trim.hearths.value[i].fromArray(row).multiplyScalar(scale))
+  if(body.trim){
+    const {hullSize,decks:reach,cabin,hearths:fires}=body.trim
+    hullSize.value.set(...radii)
+    reach.value=decks*scale
+    if(mass<1.3)cabin.value.w=0
+    hearths.forEach((row,i)=>fires.value[i].fromArray(row).multiplyScalar(scale))
+  }
   return {...body,group,thrust:exhaust(jet,flame)}
 }

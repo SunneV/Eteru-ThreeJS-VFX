@@ -16,7 +16,9 @@ export const weaponOf=id=>spaceWeapons.find(entry=>entry.id===Number(id))??space
 const clamp=(value,min,max,base)=>Number.isFinite(+value)&&value!==''?Math.max(min,Math.min(max,Math.round(+value))):base
 const wing=value=>Array.isArray(value)?value:typeof value==='string'&&value?value.split(','):[]
 const flag=v=>[true,1,'1','true'].includes(v)
-const arsenal={shrike:1,manta:7,caldera:8,arbalest:12,vesper:5,rampart:3,meridian:11,aerie:15,kestrel:2,monolith:4,eclipse:3}
+const arsenal={shrike:1,manta:7,caldera:8,arbalest:12,vesper:5,rampart:3,meridian:11,aerie:15,kestrel:2,monolith:4,eclipse:3,
+  heron:12,solstice:8,aureole:15,rivet:9,anvil:7,crucible:0,
+  lamprey:10,thresher:13,leviathan:11,splinter:0,prisma:12,cathedra:3}
 function division(input,left){
   const key=left?'attacker':'defender',count=key+'s',ships=left?'leftWing':'rightWing'
   const lead=shipClass(input[key],left?'shrike':'caldera')
@@ -82,7 +84,13 @@ export const deployments={
   pincer:{...order('pincer','rift',['shrike','manta','kestrel','shrike'],['meridian'],13,11,'break',36,2,[4,1]),
     leftArms:[spaceWeapons[7].id,spaceWeapons[1].id,spaceWeapons[5].id]},
   eclipse:{...order('eclipse','rift',['eclipse','arbalest'],['monolith','vesper'],3,2,'impact',43,3,[14,10]),
-    screen:6,leftArms:[spaceWeapons[8].id],rightArms:[spaceWeapons[15].id]}
+    screen:6,leftArms:[spaceWeapons[8].id],rightArms:[spaceWeapons[15].id]},
+  // Whole yards against each other.
+  sunforge:{...order('line','rift',['aureole','solstice','heron','heron'],['crucible','anvil','rivet','rivet'],15,4,'break',44,3,[7,6]),screen:10},
+  hive:{...order('orbit','warp',['rampart','vesper','shrike','kestrel'],['leviathan','thresher','lamprey','lamprey'],1,1,'break',40,3,[11,0]),screen:10},
+  shatter:{...order('broadside','pulse',['cathedra','prisma','splinter','splinter'],['crucible','anvil','rivet'],3,4,'break',44,3,[9,7]),screen:8},
+  armada:{...order('line','warp',['aureole','cathedra','rampart','solstice','heron','splinter'],
+    ['leviathan','crucible','thresher','anvil','lamprey','rivet'],14,1,'break',52,2,[11,6]),screen:16}
 }
 
 // One independent stream per shuffle. Refreshing a saved take resumes the

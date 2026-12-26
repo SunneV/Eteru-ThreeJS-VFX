@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {torches as flames} from './fleets/torches.js'
+import {torches} from './fleets/torches.js'
+import {flames} from './fleets/flames.js'
 
 const vertex=`
 attribute vec3 heading;
@@ -38,7 +39,7 @@ void main(){
   vec3 col=vec3(.77,.91,1.)*(white*2.46+band*.69);
   col+=motor.rgb*(glow*.53+diamonds*.42+inner*(1.46-.61*node)+white*2.1);
   col*=tail*pressure*(.983+.043*slip+.068*ripple);
-  gl_FragColor=vec4(col,0.);
+  gl_FragColor=vec4(col,1.);
 }`
 
 // Flight supplies the exact sampling function and gain. Transit toggles the
@@ -55,16 +56,17 @@ export function exhaust(color,flame='ion'){
   return drive
 }
 
+const plumes={...torches,...flames}
 const torch={name:'Ion exhaust',fragment,reach:8.4,history:.21,spread:2.08}
 
 // One draw for every kind of drive in the fleet.
 export function fleetExhaust(parent,actors,compact){
   const kinds=Map.groupBy(actors,actor=>actor.thrust.flame)
-  const streams=[...kinds].map(([kind,ships])=>stream(parent,ships,compact,flames[kind]??torch))
+  const streams=[...kinds].map(([kind,ships])=>stream(parent,ships,compact,plumes[kind]??torch))
   return (t,rate)=>{for(const update of streams)update(t,rate)}
 }
 
-function stream(parent,actors,compact,{name,fragment,reach,history,spread}){
+function stream(parent,actors,compact,{name,fragment,reach,history,spread,soot}){
   const steps=compact?8:18
   const uv=[],width=[],slot=[],index=[]
   const ranges=actors.map(({jets,thrust},hull)=>{
@@ -86,7 +88,9 @@ function stream(parent,actors,compact,{name,fragment,reach,history,spread}){
   geo.setAttribute('slot',new T.Float32BufferAttribute(slot,1))
   const time={value:0},motors={value:actors.map(actor=>actor.thrust.motor)}
   const mat=fxMaterial({vertex,fragment,defines:{HULLS:actors.length,SPREAD:spread.toFixed(2)},uniforms:{motors,time},
-    transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
+    // Soot covers the sky behind it, every other plume only adds light.
+    ...(soot?{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}:{blending:T.AdditiveBlending}),
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
   const mesh=new T.Mesh(geo,mat)
   mesh.name=name
   mesh.frustumCulled=false

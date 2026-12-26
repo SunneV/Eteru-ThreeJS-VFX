@@ -28,6 +28,13 @@ function shell(d,small,face,thick,rows){
   petal(d,gold,{...form,sides:4},...rows.map(([x,y,h,w,a])=>[x+.1,y,h-.6*thick,w-.6*thick,a?a+.04:.004]))
 }
 
+// Solari guns are gilded calyxes with a pearl of light, no carriage.
+function calyx(d,small,x,y,z,r,dy,dz){
+  const at=(k,h,w=h)=>[x+k*.35*r,y+k*dy*r,z+k*dz*r,h*r,w*r]
+  sweep(d,gold,{sides:small?6:10,steps:small?2:5,up:[1,0,0]},at(-.6,.75),at(.1,1),at(.75,.62))
+  sweep(d.lights,pale,{sides:small?5:8,up:[1,0,0]},at(.7,.46),at(1.02,.3))
+}
+
 function heron(d,small){
   const fine=small?8:16,steps=small?6:15,nozzle=(...a)=>d.nozzle(...a,bell(d,small))
   tube(d,ivory,{sides:fine,steps},[-2.02,.02,0,.16,.18],[-1.2,.05,0,.33,.37],[0,.03,0,.32,.33],[1.25,-.04,0,.17,.19],[2.1,-.09,0,.085,.1])
@@ -88,6 +95,10 @@ function solstice(d,small){
     }
   }
   nozzle(-4.85,.02,0,.38)
+  for(const s of both){
+    calyx(d,small,1.9,.66*s,0,.13,s,0)
+    calyx(d,small,.9,.1,.76*s,.13,0,s)
+  }
   return {...d.finish(),decks:1.12,hearths:[[-2.2,.1,0,1.5]]}
 }
 
@@ -156,6 +167,12 @@ function aureole(d,small){
     }
   }
   nozzle(-8.25,-.02,0,.66)
+  for(const s of both){
+    calyx(d,small,3.3,.06+1.02*s,0,.16,s,0)
+    calyx(d,small,2.4,.05,1.02*s,.16,0,s)
+    calyx(d,small,0,.1,1.43*s,.18,0,s)
+    for(const k of both)calyx(d,small,-1.95,.1+3.12*k,3.12*s,.24,.2*k,.2*s)
+  }
   return {...d.finish(),decks:1.95,hearths:[[-2,.1,0,2.6],[.3,2.4,0,1.1],[-6.9,.1,0,1.7]]}
 }
 

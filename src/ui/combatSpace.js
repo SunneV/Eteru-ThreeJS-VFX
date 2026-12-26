@@ -1,4 +1,5 @@
 import {classes,lineup} from '../combat/space/classes.js'
+import {styles} from '../combat/space/styles.js'
 import {deployments,entries,fieldOf,hasSalvo,limits,tactics,spaceConfig,spaceFields,spaceRange,spaceWeapons,weaponOf} from '../combat/space/plan.js'
 import {names} from '../i18n/lang.js'
 import {t} from '../i18n/runtime.js'
@@ -26,6 +27,18 @@ const silhouettes={
   kestrel:'M29 12 6 6 9 11 2 12 9 13 6 18Z',
   meridian:'M30 11 13 9 15 6 28 5 12 2 8 1 6 9 1 10 1 14 6 15 8 23 12 22 28 19 15 18 13 15 30 13Z',
   eclipse:'M26 7 19 2 11 1 5 5 3 12 5 19 11 23 19 22 26 17 26 15 18 19 12 18 9 14 12 12 9 10 12 6 18 5 26 9Z',
+  heron:'M31 12 20 11 14 10 12 4 5 1 8 7 10 10 3 8 8 11 2 12 8 13 3 16 10 14 8 17 5 23 12 20 14 14 20 13Z',
+  solstice:'M31 12 22 10 16 9 13 2 4 1 9 7 10 9 3 10 3 14 10 15 9 17 4 23 13 22 16 15 22 14Z',
+  aureole:'M31 12 21 10 14 9 14 1 11 1 11 3 1 5 11 6 11 9 2 11 2 13 11 15 11 18 1 19 11 21 11 23 14 23 14 15 21 14Z',
+  rivet:'M18 6 8 4 3 7 1 8 1 15 8 17 18 15 18 14 30 14 30 10 18 10Z',
+  anvil:'M27 4 19 6 19 10 14 10 14 5 9 3 2 6 2 18 8 20 14 19 14 18 30 18 30 15 27 15Z',
+  crucible:'M31 10 24 10 22 7 20 7 20 2 10 2 10 7 8 7 6 3 4 7 1 9 1 17 5 19 10 19 12 22 18 22 20 19 26 19 31 15Z',
+  lamprey:'M31 10 24 8 17 9 25 1 14 4 9 10 1 7 8 12 1 17 9 14 14 20 25 23 17 15 24 16 31 14 26 12Z',
+  thresher:'M31 10 24 6 17 8 11 1 12 8 7 10 1 4 4 12 1 20 7 14 12 16 11 23 17 16 24 18 31 14 25 12Z',
+  leviathan:'M31 9 24 7 19 6 13 1 13 5 7 7 1 3 4 12 1 21 7 17 13 19 13 23 19 18 24 17 31 15 25 12Z',
+  splinter:'M31 12 15 9 9 11 15 14ZM22 8 6 3 1 4ZM22 16 6 21 1 20ZM7 12 3 10 1 12 3 14Z',
+  prisma:'M31 12 21 9 17 12 21 15ZM15 10 6 3 1 2 8 9ZM15 14 6 21 1 22 8 15ZM12 12 6 10 2 12 6 14Z',
+  cathedra:'M31 12 21 9 18 12 21 15ZM15 1 12 7 15 10 18 7ZM15 23 12 17 15 14 18 17ZM12 12 7 9 1 12 7 15ZM8 3 7 7 10 9ZM8 21 7 17 10 15Z',
   monolith:'M12 1 17 2 20 7 23 10 23 14 20 17 17 22 12 23 13 16 8 14 8 10 13 8Z'
 }
 const shipMark=key=>'<svg class="cbShip" viewBox="0 0 32 24" fill="'+hexColor(classes[key].paint)+
@@ -35,7 +48,7 @@ const shipMark=key=>'<svg class="cbShip" viewBox="0 0 32 24" fill="'+hexColor(cl
 const fleetText=id=>t('combat.fleet_'+id)
 const lead=(key,count)=>classes[key].name+(count>1?' + '+(count-1):'')
 const groupName=c=>lead(c.attacker,c.attackers+(c.tactic==='raid'?c.screen:0))+(c.returnFire?' ⇄ ':' → ')+lead(c.defender,c.defenders)
-const shipLabel=k=>classes[k].name+' · '+fleetText(classes[k].role)
+const shipLabel=k=>classes[k].name+' · '+fleetText(classes[k].style)+' · '+fleetText(classes[k].role)
 function select(key,label,values,selected){
   const options=values.map(([id,text])=>'<option value="'+esc(String(id))+'"'+
     (selected===id?' selected':'')+'>'+esc(text)+'</option>').join('')
@@ -66,17 +79,18 @@ function fleetPage(c,{field,row,button,range,options}){
   function vessels(left){
     const key=left?'attacker':'defender',count=key+'s',wing=left?'leftWing':'rightWing'
     const title=left?'leftFleet':'rightFleet'
-    const first=Object.entries(classes).map(([id,{name,role}])=>button(key+':'+id,shipMark(id)+
-      '<span>'+esc(name)+'<small>'+esc(fleetText(role))+'</small></span>',c[key]===id,shipLabel(id),'cbVessel'))
+    const hulls=yard=>Object.entries(classes).filter(([,{style}])=>style===yard).map(([id,{name,role}])=>button(key+':'+id,
+      shipMark(id)+'<span>'+esc(name)+'<small>'+esc(fleetText(role))+'</small></span>',c[key]===id,shipLabel(id),'cbVessel'))
+    const yards=Object.keys(styles).map(yard=>'<p class="cbHint">'+esc(fleetText(yard))+'</p>'+row(hulls(yard).join(''),2))
     const arms=left?'leftArms':'rightArms'
     const weapons=spaceWeapons.map(w=>[w.id,names(w)[0]])
     const arm=i=>left||c.returnFire?select(arms+'-'+i,t('combat.weapon')+' '+(i+2),weapons,c[arms][i]):''
-    return range(c,count,'combat.fleet_'+title,...limits[count])+row(first.join(''),2)+
+    return range(c,count,'combat.fleet_'+title,...limits[count])+yards.join('')+
       c[wing].map((id,i)=>select(wing+'-'+i,fleetText(title)+' '+(i+2),values,id)+arm(i)).join('')
   }
-  const styles=Object.fromEntries(tactics.map(id=>[id,'combat.fleet_'+id]))
+  const maneuvers=Object.fromEntries(tactics.map(id=>[id,'combat.fleet_'+id]))
   const arrivals=Object.fromEntries(entries.map(id=>[id,'combat.fleet_'+(id==='none'?'skip':id)]))
-  return field(th('combat.fleet_tactic'),options('tactic',styles,2,t))+
+  return field(th('combat.fleet_tactic'),options('tactic',maneuvers,2,t))+
     field(th('combat.fleet_entry'),options('entry',arrivals,2,t))+
     field(th('combat.fleet_returnFire'),options('returnFire',{false:'combat.fleet_oneWay',true:'combat.fleet_returnFire'},2,t))+
     range(c,'screen','combat.fleet_screen',...limits.screen)+

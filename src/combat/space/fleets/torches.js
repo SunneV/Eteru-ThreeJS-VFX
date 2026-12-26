@@ -1,6 +1,6 @@
 // Drives of the foundry yards. A row replaces the ion torch of engines.js
-// for one kind of flame. The alpha of a color only covers what lies behind
-// it, so soot can darken the sky while the fire stays pure light.
+// for one kind of flame. With `soot` the alpha of a color covers what lies
+// behind it, so smoke can darken the sky while the fire stays pure light.
 const head=`
 varying vec2 trail;
 varying vec4 motor;
@@ -20,10 +20,10 @@ void main(){
   vec3 col=vec3(1.,.97,.9)*core*2.2+motor.rgb*veil*.85;
   col+=vec3(1.,.62,.2)*(rail*1.25+.3*exp(-3.6*y*y-2.4*u));
   col*=(1.-smoothstep(.62,1.,u))*pressure*(.97+.05*sin(17.*u-21.*time));
-  gl_FragColor=vec4(col,0.);
+  gl_FragColor=vec4(col,1.);
 }`},
   // A furnace blast that rolls, cools and leaves soot.
-  furnace:{name:'Furnace exhaust',reach:7.4,history:.27,spread:3,fragment:head+`
+  furnace:{name:'Furnace exhaust',soot:true,reach:7.4,history:.27,spread:3,fragment:head+`
 void main(){
   float u=trail.x;
   float pressure=clamp(motor.w,0.,1.61);

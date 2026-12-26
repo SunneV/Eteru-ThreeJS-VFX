@@ -25,7 +25,13 @@ export const classes={
   aureole:styled('solar','Aureole','mothership',1,9.4,3.8,[11.4,6.6,6.6]),
   rivet:styled('forge','Rivet','fighter',.72,2.78,.93,[3.5,1.8,2.3]),
   anvil:styled('forge','Anvil','cruiser',1,4.9,2.4,[6.4,4,4.8]),
-  crucible:styled('forge','Crucible','dreadnought',1,8.2,4.4,[10.8,6.4,6.8])
+  crucible:styled('forge','Crucible','dreadnought',1,8.2,4.4,[10.8,6.4,6.8]),
+  lamprey:styled('living','Lamprey','fighter',.8,2.9,.82,[4.6,2.4,4.1]),
+  thresher:styled('living','Thresher','cruiser',1,4.6,1.95,[7.3,5.1,5.3]),
+  leviathan:styled('living','Leviathan','dreadnought',1,7.4,3.9,[10.5,7.4,7.4]),
+  splinter:styled('prism','Splinter','interceptor',.85,3.1,.7,[4.2,2.2,3.8]),
+  prisma:styled('prism','Prisma','cruiser',1,5,1.9,[6.4,4.2,4.2]),
+  cathedra:styled('prism','Cathedra','mothership',1,6.2,4,[7.4,9.4,5.8])
 }
 
 export const shipClass=(key,base)=>typeof key==='string'&&Object.hasOwn(classes,key)?key:base

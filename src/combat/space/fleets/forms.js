@@ -1,6 +1,16 @@
 // Curved pieces for hulls that are not cut from plates. Every form is one
 // closed component of the batch, so a wreck still breaks along its edges.
 const {cos,sin,hypot,PI}=Math
+
+// The same dock with everything set down to one side of the keel.
+export function aside(d,dz){
+  const far=([x,y,z,...rest])=>[x,y,z+dz,...rest]
+  const shift=b=>({...b,loft:(c,...rows)=>b.loft(c,...rows.map(far)),plate:(c,cut,...p)=>b.plate(c,cut,...p.map(far)),
+    facets:(c,p,n)=>b.facets(c,p.map(far),n),panel:(c,x,y,z,...size)=>b.panel(c,x,y,z+dz,...size)})
+  return {...shift(d),lights:shift(d.lights),
+    nozzle:(x,y,z,r,bell)=>d.nozzle(x,y,z+dz,r,bell&&((px,py,pz,pr)=>bell(px,py,pz-dz,pr)))}
+}
+
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]

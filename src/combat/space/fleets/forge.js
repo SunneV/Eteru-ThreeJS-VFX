@@ -1,4 +1,4 @@
-import {hoop,pipe,sweep,tube} from './forms.js'
+import {aside,hoop,pipe,sweep,tube} from './forms.js'
 
 // Ironclad. Foundries that learned to fly: black castings, warning paint,
 // fires that nobody bothered to cover, and no two sides alike.
@@ -44,7 +44,9 @@ function stack(d,small,x,y,z,r,top,lean){
   sweep(d.lights,fire,{sides:6,up:[0,0,1]},[x-lean*.99,y+(top-y)*.99,z,r*.62,r*.62],[x-lean*1.02,y+(top-y)*1.015,z,r*.6,r*.6])
 }
 
-function rivet(d,small){
+function rivet(dock,small){
+  // The gun lies near the keel, so the rest of the ship hangs off to port.
+  const d=aside(dock,-.66)
   const nozzle=(...a)=>d.nozzle(...a,cowl(d,small)),{loft,lights}=d,round=small?8:14
   // A furnace drum, a slab of a cabin to port, one absurd gun to starboard.
   tube(d,cast,{sides:round,smooth:false},[-1.62,0,0,.5,.5],[-1.4,0,0,.7,.7],[-.42,0,0,.7,.7],[-.12,0,0,.5,.52])
@@ -79,7 +81,7 @@ function rivet(d,small){
   }
   nozzle(-2.12,0,0,.41)
   nozzle(-1.5,-.08,.98,.17)
-  return {...d.finish(),hearths:[[-1,0,0,1.1]]}
+  return {...d.finish(),hearths:[[-1,0,-.66,.72]]}
 }
 
 function anvil(d,small){

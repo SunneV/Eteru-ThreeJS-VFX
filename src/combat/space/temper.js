@@ -116,7 +116,7 @@ export function temper(){
   // anybody lives and up to three hearths.
   const trim={hullSize:{value:new T.Vector3(1,1,1)},cabin:{value:new T.Vector4()},decks:{value:99},
     hearths:{value:Array.from({length:3},()=>new T.Vector4())}}
-  function bind(program,gloss){
+  function bind(program,gloss=''){
     Object.assign(program.uniforms,parameters,trim)
     program.fragmentShader=uniforms+program.fragmentShader.replace('#include <opaque_fragment>',finish.replace('/*gloss*/',gloss+cabins)+'\n#include <opaque_fragment>')
   }
