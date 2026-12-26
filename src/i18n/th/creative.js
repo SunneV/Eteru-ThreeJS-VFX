@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"มุมมองจาน",
   paramReach:"ระยะยิง",
   paramWeightOfTheHit:"น้ำหนักของการปะทะ",
+  paramHeightOfALine:"ความสูงของบรรทัด",
+  paramWrittenAfter:"เขียนเสร็จหลัง",
+  paramLetsGoAfter:"สลายหลัง",
+  paramBeat:"ห้องเพลง",
   paramFlightTime:"เวลาเดินทาง"
 }
 

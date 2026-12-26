@@ -20,6 +20,9 @@ float beatAt(float t){
   return u-bar.z*step(bar.z,u)-(bar.w-bar.z)*step(bar.w,u)+9.*step(t-when.x,when.y+.3);
 }
 `
+// It stands upright and is read from +z.
+export const upright=gl`void facing(out vec3 right,out vec3 up,out vec3 front){right=vec3(1.,0.,0.);up=vec3(0.,1.,0.);front=vec3(0.,0.,1.);}
+`
 // The same page for corners. Whoever writes says how it stands: 'facing' is GLSL
 // 'void facing(out vec3 right,out vec3 up,out vec3 front)'.
 export const standing=facing=>page+facing+gl`

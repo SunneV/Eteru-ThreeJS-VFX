@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Ein goldener Adler leuchtet auf einem Streifen aus weißen Funken zwischen rotem Feuer und schwelendem Schwarz: die Flagge Ägyptens.",
   fx5056Part2:"Sie weht im Wüstenwind, und ihre Glut leuchtet in der Nacht weiter.",
   fx5057:"Grüne, weiße und grüne Funken stehen Seite an Seite wie Felder an einem hellen Fluss und bilden die Flagge Nigerias.",
-  fx5057Part2:"Sie tanzt im Wind und fällt als grüner und weißer Regen."
+  fx5057Part2:"Sie tanzt im Wind und fällt als grüner und weißer Regen.",
+  fx5058:"Eine Feder aus Funken schreibt eigene Worte in goldenem Feuer.",
+  fx5058Part2:"Nach dem letzten Strich flammen sie auf, brennen im Takt der Musik und fliegen als Glitzer auseinander."
 }

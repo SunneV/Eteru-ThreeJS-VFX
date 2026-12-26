@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Diskin görünümü",
   paramReach:"Menzil",
   paramWeightOfTheHit:"Darbenin ağırlığı",
+  paramHeightOfALine:"Satır yüksekliği",
+  paramWrittenAfter:"Yazılma süresi",
+  paramLetsGoAfter:"Dağılma süresi",
+  paramBeat:"Ölçü",
   paramFlightTime:"Uçuş süresi"
 }
 

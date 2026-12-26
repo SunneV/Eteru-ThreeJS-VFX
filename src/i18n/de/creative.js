@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Blick auf die Scheibe",
   paramReach:"Reichweite",
   paramWeightOfTheHit:"Wucht des Treffers",
+  paramHeightOfALine:"Zeilenhöhe",
+  paramWrittenAfter:"Geschrieben nach",
+  paramLetsGoAfter:"Löst sich nach",
+  paramBeat:"Takt",
   paramFlightTime:"Flugzeit"
 }
 

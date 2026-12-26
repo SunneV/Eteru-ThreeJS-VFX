@@ -804,6 +804,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Вигляд диска",
   paramReach:"Дальність",
   paramWeightOfTheHit:"Вага удару",
+  paramHeightOfALine:"Висота рядка",
+  paramWrittenAfter:"Написано через",
+  paramLetsGoAfter:"Розсипається через",
+  paramBeat:"Такт",
   paramFlightTime:"Час польоту"
 }
 

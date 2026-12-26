@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Kırmızı ateş ile için için yanan siyah arasında, beyaz kıvılcımlardan bir şeritte altın bir kartal parlar: Mısır bayrağı.",
   fx5056Part2:"Çöl rüzgarında dalgalanır ve korları gecede parlamayı sürdürür.",
   fx5057:"Yeşil, beyaz ve yeşil kıvılcımlar parlak bir nehir boyundaki tarlalar gibi yan yana durup Nijerya bayrağını oluşturur.",
-  fx5057Part2:"Rüzgarda dans eder, yeşil ve beyaz bir yağmur gibi iner."
+  fx5057Part2:"Rüzgarda dans eder, yeşil ve beyaz bir yağmur gibi iner.",
+  fx5058:"Kıvılcımlardan bir kalem kendi sözlerini altın ateşle yazar.",
+  fx5058Part2:"Son çizgide parlar, müziğin ritmiyle yanar ve simler gibi dağılırlar."
 }

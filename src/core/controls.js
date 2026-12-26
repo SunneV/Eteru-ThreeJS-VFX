@@ -4,6 +4,8 @@
 // gives records, byId and names.
 export const range=key=>({type:'range',key})
 export const select=(key,label,options,value)=>({type:'select',key,label,options,value})
+// A field for free text. It is taken over when the reader leaves it.
+export const text=(key,label,longest)=>({type:'text',key,label,longest})
 export const hint=text=>({type:'hint',text})
 export const pair=(...keys)=>({type:'pair',keys})
 export const when=(test,...rows)=>rows.map(row=>({...row,when:test}))

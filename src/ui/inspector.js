@@ -29,7 +29,10 @@ function rows(list,s,ui){
     if(row.type==='range')html+=ui.range(row.key)
     else if(row.type==='pair')html+='<div class="twinFields">'+row.keys.map(ui.range).join('')+'</div>'
     else if(row.type==='hint')html+='<p class="hint">'+esc(typeof row.text==='function'?ui.names(s)[1]:label('editorTerms',row.text))+'</p>'
-    else if(row.type==='select'){
+    else if(row.type==='text'){
+      const name=esc(label('editorTerms',row.label))
+      html+='<label class="picker">'+name+'<textarea class="inp" rows="2" maxlength="'+row.longest+'" spellcheck="false" data-text="'+row.key+'" aria-label="'+name+'">'+esc(s[row.key])+'</textarea></label>'
+    }else if(row.type==='select'){
       const options=typeof row.options==='function'?row.options(s,ui):
         Object.fromEntries(Object.entries(row.options).map(([id,name])=>[id,label('editorTerms',name)]))
       html+=ui.select(row.key,esc(label('editorTerms',row.label)),options,row.value?row.value(s,ui):s[row.key])

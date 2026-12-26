@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"円盤の見え方",
   paramReach:"射程",
   paramWeightOfTheHit:"一撃の重み",
+  paramHeightOfALine:"行の高さ",
+  paramWrittenAfter:"書き終わるまで",
+  paramLetsGoAfter:"散るまで",
+  paramBeat:"小節",
   paramFlightTime:"飛行時間"
 }
 

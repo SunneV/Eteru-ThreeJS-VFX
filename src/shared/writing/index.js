@@ -8,6 +8,7 @@ import {hueOf,lens,tonesOf} from './tones.js'
 
 export {canWrite,greetingOf,greetings,setText} from './strokes.js'
 export {penned} from './pen.js'
+export {upright} from './page.js'
 
 // Fire that can be read: the pen keeps its width, the core of a stroke burns
 // evenly, and the flames stay low. The gleam runs the way one reads.

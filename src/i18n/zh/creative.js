@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"圆盘视角",
   paramReach:"射程",
   paramWeightOfTheHit:"命中的分量",
+  paramHeightOfALine:"行高",
+  paramWrittenAfter:"写完时间",
+  paramLetsGoAfter:"散开时间",
+  paramBeat:"小节",
   paramFlightTime:"飞行时间"
 }
 

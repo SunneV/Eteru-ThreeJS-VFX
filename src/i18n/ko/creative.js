@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"원반이 보이는 각도",
   paramReach:"사거리",
   paramWeightOfTheHit:"타격의 무게",
+  paramHeightOfALine:"줄 높이",
+  paramWrittenAfter:"다 쓰는 시점",
+  paramLetsGoAfter:"흩어지는 시점",
+  paramBeat:"마디",
   paramFlightTime:"비행 시간"
 }
 

@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Na pasie białych iskier, między czerwonym ogniem a tlącą się czernią, lśni złoty orzeł: flaga Egiptu.",
   fx5056Part2:"Powiewa na pustynnym wietrze, a jej żar świeci dalej w nocy.",
   fx5057:"Zielone, białe i zielone iskry stoją obok siebie jak pola wzdłuż jasnej rzeki i tworzą flagę Nigerii.",
-  fx5057Part2:"Tańczy na wietrze i opada zielonym i białym deszczem."
+  fx5057Part2:"Tańczy na wietrze i opada zielonym i białym deszczem.",
+  fx5058:"Pióro z iskier pisze twoje własne słowa złotym ogniem.",
+  fx5058Part2:"Rozbłyskują przy ostatniej kresce, płoną w rytm muzyki i rozlatują się jak brokat."
 }

@@ -14,3 +14,6 @@ export const YEAR={light:.6,blow:7,last:11}
 // Where they stand: over the ground, all in one place, so that a scene can
 // let one grow out of the other.
 export const HIGH=4.3,ROUND=3.3
+// Words of Fire. Seconds, metres of a line, seconds of a bar of music. All of
+// them are only where it starts, a document sets its own.
+export const TITLE={text:'Happy\nNew Year',line:1.7,lit:.9,free:5.2,beat:1.6,last:7.6}

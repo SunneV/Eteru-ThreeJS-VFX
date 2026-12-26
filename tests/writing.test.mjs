@@ -2,11 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
 import '../src/runtime.js'
+import {settings} from '../src/api/index.js'
 import {defaultState} from '../src/api/state.js'
+import {byId} from '../src/catalog/collection.js'
 import {disposeTree} from '../src/core/dispose.js'
-import {runtimeOf} from '../src/core/registry.js'
+import {cameraOf,runtimeOf} from '../src/core/registry.js'
 import {coloursOf,INK,nameOf,placed} from '../src/packs/flags/greeting.js'
 import {LONG,MIDDLE,SHOW,TALL} from '../src/packs/flags/timing.js'
+import {TITLE} from '../src/packs/wonders/midnight/timing.js'
+import {pageOf} from '../src/packs/wonders/midnight/title.js'
 import {countries,isBlack} from '../src/shared/flags/countries.js'
 import {canWrite,greetingOf,greetings,penned,setText} from '../src/shared/writing/index.js'
 
@@ -103,4 +107,31 @@ test('without a greeting nothing is made, with one there are three draws for eac
   assert.ok(middle.value.y<2.4&&ground.value<0)
   assert.ok(copies(far.own[2])<copies(high.own[2])*.5)
   for(const b of [none,low,high,far])b.free()
+})
+
+const words=5058,wordsOf=patch=>({...defaultState(words),lod:0,...patch})
+test('Words of Fire writes any text at its own moments',async()=>{
+  const entry=byId.get(words),{contacts,duration}=entry
+  assert.deepEqual([entry.kind,entry.short,duration],['firewords','Words of Fire',TITLE.last])
+  assert.deepEqual(contacts.map(c=>+(c.at*duration).toFixed(2)),[TITLE.lit,TITLE.free])
+  const doc={format:'eteru-vfx/1',level:'scene',name:'Title',description:'A title.',taxonomy:{type:'explosion',role:'ambient',element:'Light',scale:'epic',playback:'once'},palette:['#6a3a12','#e2a548','#fff0d2'],duration:10,seed:1,
+    actors:[{as:'title',use:'fx:'+words,with:{text:'64 countries\nOne midnight',line:1.1,lit:.8,free:7.6,beat:1.6,duration:10},at:[0,1]}]}
+  const {resolved}=await settings(doc),{render,duration:long}=resolved.actors[0].effect
+  assert.deepEqual([render.params.text,render.params.line,render.params.lit,render.params.free,long],['64 countries\nOne midnight',1.1,.8,7.6,10])
+  const take=built({text:'64 countries\nOne midnight',line:1.1,lit:.8,free:7.6,duration:10},words),{when,bar,sheet}=take.own[1].material.uniforms
+  assert.deepEqual(take.own.map(m=>m.name),names)
+  assert.ok(Math.abs(when.value.x+when.value.y-.8)<1e-6&&Math.abs(when.value.x+when.value.z-7.6)<1e-6)
+  assert.deepEqual(bar.value.toArray().map(v=>+v.toFixed(3)),[.8,1.6,.6,1.2])
+  assert.ok(Math.abs(sheet.value.x*2-setText('64 countries\nOne midnight',{space:.07}).wide*1.1)<1e-6)
+  take.free()
+  const empty=built({text:' '},words);assert.equal(empty.meshes.length,0);empty.free()
+})
+
+test('the camera of Words of Fire sees the whole page, however long it is',()=>{
+  const {frame}=cameraOf(wordsOf())
+  for(const text of ['Hi','Happy\nNew Year','A long title that runs on and on','1\n2\n3\n4'])for(const line of [.6,1.7,3])for(const p of [0,.3,.5,1]){
+    const s=wordsOf({text,line}),{wide,high,middle}=pageOf(s),{eye,aim,lens}=frame(s,p),far=Math.hypot(...eye.map((x,i)=>x-aim[i])),half=far*Math.tan(lens*Math.PI/360)
+    assert.ok(half>wide/2&&half>high/2&&eye[1]>1,text+' '+line+' at '+p)
+    assert.ok(middle-high/2>=.299)
+  }
 })

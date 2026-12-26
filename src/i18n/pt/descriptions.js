@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Uma águia dourada brilha numa faixa de faíscas brancas entre o fogo vermelho e um negro em brasa: é a bandeira do Egito.",
   fx5056Part2:"Ondula no vento do deserto, e as suas brasas continuam a brilhar na noite.",
   fx5057:"Faíscas verdes, brancas e verdes ficam lado a lado como campos ao longo de um rio claro e formam a bandeira da Nigéria.",
-  fx5057Part2:"Dança ao vento e cai como chuva verde e branca."
+  fx5057Part2:"Dança ao vento e cai como chuva verde e branca.",
+  fx5058:"Uma pena de faíscas escreve as suas próprias palavras em fogo dourado.",
+  fx5058Part2:"Inflamam-se no último traço, ardem ao ritmo da música e dispersam-se em brilhos."
 }

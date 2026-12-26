@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Na pruhu bílých jisker mezi rudým ohněm a doutnající černí září zlatý orel: vlajka Egypta.",
   fx5056Part2:"Vlaje v pouštním větru a její uhlíky žhnou dál do noci.",
   fx5057:"Zelené, bílé a zelené jiskry stojí vedle sebe jako pole podél jasné řeky a tvoří vlajku Nigérie.",
-  fx5057Part2:"Tančí ve větru a snáší se jako zelený a bílý déšť."
+  fx5057Part2:"Tančí ve větru a snáší se jako zelený a bílý déšť.",
+  fx5058:"Pero z jisker píše vaše vlastní slova zlatým ohněm.",
+  fx5058Part2:"Po posledním tahu se rozzáří, hoří v rytmu hudby a rozletí se jako třpyt."
 }
