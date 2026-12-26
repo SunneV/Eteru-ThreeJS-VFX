@@ -8,16 +8,20 @@ const params={
   hitPower:slider('Weight of the hit',.4,1.6,'Brightness of the sparks and of both blows.')
 }
 const keys=Object.keys(params)
+// How a flag appears. The last four are there on one blow, for a show with music.
+const entrances={0:'By the seed',1:'Ribbons',2:'Winding',3:'Sewn',4:'Strikes',5:'Shell',6:'Rush',7:'Scroll'}
 
 export default definePack({key:'flags',label:'Flags',search:{fresh:true},catalog,
   // The old library has a kind `flag`, a waving banner. This one is its own.
-  kinds:[defineKind({kind:'countryflag',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),country:1},
+  kinds:[defineKind({kind:'countryflag',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),country:1,entrance:0,beat:0},
     params:{
       country:{type:'integer',minimum:1,maximum:names.length,default:1,'x-label':'Country','x-range':'editor',description:'The flag that burns: '+names.map((name,i)=>(i+1)+' '+name).join(', ')+'.'},
+      entrance:{type:'integer',minimum:0,maximum:7,default:0,'x-label':'Entrance','x-range':'editor',description:'How the flag appears: '+Object.entries(entrances).map(([k,name])=>k+' '+name).join(', ')+'.'},
+      beat:{type:'number',minimum:0,maximum:4,default:0,'x-label':'Beat','x-range':'editor',description:'Seconds of a bar of music. The flag flares up three times in it, from the staff to its free end. 0 is still. For the entrances Strikes, Shell, Rush and Scroll.'},
       contacts:{type:'array',description:'Impact markers in normalized time.'},
       ...params
     },
-    controls:{measure:'spell',keys,seedPlan:()=>({forming:3,ending:3,climbing:[3,7],layout:3,gusts:true,direction:true,size:true,pattern:true}),
+    controls:{measure:'spell',keys,seedPlan:()=>({forming:7,ending:3,climbing:[3,7],layout:3,gusts:true,direction:true,size:true,pattern:true}),
       dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),
       clip:[select('country','Country',Object.fromEntries(names.map((name,i)=>[i+1,name])),s=>s.country??1),...keys.map(range)]},
     search:{families:['spells','elements'],tags:'country flag sparks fireworks celebration sport national day',classify:()=>({type:'explosion',role:'ambient'})},
