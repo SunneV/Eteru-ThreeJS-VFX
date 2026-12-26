@@ -22,7 +22,7 @@ const spore=head+`
   float s2=exp(-thin*b*b)*(1.-.65*near)*(.42+1.6*bead2*bead2*bead2);
   float veil=exp(-7.*v*v-3.4*u)*(.75+.25*sin(u*40.-time*19.));
   float seed=exp(-46.*v*v-22.*u);
-  vec3 color=motor.rgb*motor.rgb*(s1*1.9+veil*.42)+vec3(.05,.9,.42)*s2*1.15+vec3(1.,.72,.92)*seed*1.3;
+  vec3 color=motor.rgb*motor.rgb*(s1*3.1+veil*.6)+vec3(.05,1.,.45)*s2*1.7+vec3(1.,.72,.92)*seed*1.3;
   gl_FragColor=vec4(color*end*power*.82,1.);
 }`
 // A band of light that turns over as it falls behind: bright on both edges,

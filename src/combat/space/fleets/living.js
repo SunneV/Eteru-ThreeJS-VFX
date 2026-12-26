@@ -4,8 +4,8 @@ import {livingSkin} from './livingSkin.js'
 // Brood. Nothing here is built: a spine grows, shells overlap on its back,
 // ribs hang below it. Coordinates are [x,y,z,half-height,half-width] along
 // each limb, from its root to its tip, so the sway always starts at zero.
-const shell='#2b1848',plum='#43205c',teal='#123f49',hide='#38203f',flesh='#56234f',ink='#150c1e'
-const horn='#a99ab8',tusk='#d4c5cf',rose='#ff3f9e',mint='#3dffae'
+const shell='#1a0c33',plum='#2d1145',teal='#082a33',hide='#1d0d25',flesh='#3b1036',ink='#0b0512'
+const horn='#6c5c84',tusk='#a892ab',rose='#ff2d8c',mint='#36ffa8'
 const {sin,cos,PI}=Math
 const both=[-1,1],shellLook={light:-1,belly:.62}
 
@@ -39,7 +39,7 @@ function carapace(d,at,{from,to,count,reach=1.75,wall=.1,flare=.2,sides=8,spike=
 function siphon(d,x,y,z,r,color=flesh){
   d.tube(color,{sides:10,steps:3,seed:x},[x+r*4.2,y*.86,z*.7,r*.4,r*.35],[x+r*2,y*.97,z*.95,r*1.22,r*1.1],
     [x+r*.6,y,z,r*1.02,r*.98],[x,y,z,r*1.3,r*1.26])
-  d.vent(rose,x-.012,y,z,r*1.1)
+  d.vent(rose,x-.012,y,z,r*.66)
 }
 
 const bulb=(d,color,x,y,z,r,options)=>d.tube(color,{sides:6,steps:2,light:1,...options},
@@ -154,10 +154,12 @@ function leviathan(d,small){
     d.tube(plum,{sides:small?10:16,steps:steps+2,sway:.62,stiff:2,seed:s},[2.1,.55,1.6*s,.34,1.25],[1.7,.3,3.1*s,.23,1.12],[.7,-.15,4.6*s,.13,.8],[-.8,-.72,5.7*s,.06,.38],[-2.4,-1.3,6.2*s,0,0])
     d.tube(shell,{sides:small?6:8,steps:steps+1,light:-1,sway:.48,stiff:2,seed:s},[3.1,.62,1.7*s,.36,.3],[2.7,.36,3.15*s,.25,.22],[1.6,-.08,4.55*s,.15,.14],[.1,-.62,5.5*s,0,0])
     d.tube(flesh,{sides:small?8:12,steps,sway:.5,seed:2+s},[-3,.4,1.1*s,.2,.72],[-3.7,.1,2.3*s,.12,.6],[-4.8,-.45,3.3*s,.06,.3],[-6,-1,3.8*s,0,0])
+    // A row of eyes behind the beak, the first one by far the largest.
+    for(let i=0;i<(small?2:4);i++)bulb(d,mint,4.95-.5*i,.52+.05*i,(1.03+.2*i)*s,.17-.036*i,{light:1.3,steps:1})
     if(small)continue
     // Cells of light in uneven rows give the size away.
-    for(let i=0;i<34;i++){
-      const x=4.3-.265*i,[y,h,w]=at(x),row=i%3,a=1.5+.17*row+.05*sin(i*7)
+    for(let i=0;i<32;i++){
+      const x=4.3-.28*i,[y,h,w]=at(x),row=i%3,a=1.5+.17*row+.05*sin(i*7)
       bulb(d,i%7===3?rose:mint,x,y+h*1.02*cos(a),w*1.03*sin(a)*s,.034+.016*(i%4===0),{sides:4,steps:1})
     }
     for(let i=0;i<8;i++)d.tube(horn,{sides:4,steps:1,light:-1},[3.9-1.05*i,at(3.9-1.05*i)[0]+.42,at(3.9-1.05*i)[2]*1.08*s,.09,.09],[3.2-1.05*i,at(3.9-1.05*i)[0]+.5,at(3.9-1.05*i)[2]*1.27*s,0,0])
