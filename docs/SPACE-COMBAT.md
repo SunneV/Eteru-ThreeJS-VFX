@@ -21,7 +21,7 @@ After a jump the drive cuts out. Small craft restart first. A heavier hull coast
 | Panel | Controls |
 | --- | --- |
 | Weapon | Pick the left flagship's weapon. With return fire enabled, the selector above the grid sets the right flagship's weapon. Spread separates a volley on the curved shield. Each ID link opens the individual effect. |
-| Shield | Select the right fleet's field and the contact response. With return fire, the upper selector assigns a field to the left fleet. |
+| Shield | Select the right fleet's field and the contact response. With return fire, the upper selector assigns a field to the left fleet. **Shield invisible until hit** (`veil`, 0 to 100, default 100) hides the shields between hits: [asleep until struck](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=duel&attacker=cathedra&defender=crucible&weaponId=5029&fieldId=5027&response=absorb&seed=5&camera=cinema&salvos=2&returnFire=1&counterWeaponId=5038&counterFieldId=5025), [flowers against runes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=duel&attacker=aureole&defender=leviathan&weaponId=5029&fieldId=5063&response=absorb&seed=5&camera=cinema&salvos=2&returnFire=1&counterWeaponId=5038&counterFieldId=5064), [always in view](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=duel&attacker=cathedra&defender=crucible&weaponId=5029&fieldId=5027&response=absorb&seed=5&camera=cinema&salvos=2&returnFire=1&counterWeaponId=5038&counterFieldId=5025&veil=0). |
 | Fleet | Set tactics, arrival, return fire, the fighter screen, salvos, tempo, camera distance, formation distance and impact force. Select each flagship, then assign each wing slot a hull and a weapon. |
 | VFX | Adjust the left flagship's weapon palette. Reset restores the weapon colors. Compact reduces particles and geometry detail. |
 
@@ -61,7 +61,7 @@ The camera first establishes the opposing lines. It then moves alongside the fir
 | --- | --- |
 | Absorb | The shield intercepts the shot and spends charge. Hull HP stays unchanged. |
 | Hit and recover | The field takes the hit, then recovers charge after the last contact. |
-| Breach | The shield breaks. The shot continues for 0.24 seconds to an armor plate. The second impulse lifts glowing fragments from the hull and reduces HP. |
+| Breach | The shield breaks. A hidden field flares under the first salvos and breaks on the middle one, a field in view breaks on the first. The shot continues for 0.24 seconds to an armor plate. The second impulse lifts glowing fragments from the hull and reduces HP. |
 | Raise and disperse | The shield assembles before launch, intercepts the volley and holds for 0.76 seconds after the final hit before dispersing. |
 
 Each projectile has its own launch and contact marker. Use the timeline to seek to an individual hit or loop the breach. At zero spread, every projectile in a volley aims at the same spot. At the default 82%, subsequent shots hit different points on the moving ellipsoid. Shield flares, hull strikes, debris and the camera response follow these points.
@@ -74,7 +74,7 @@ Salvos are an upper limit. Once a ship runs out of HP it cannot start another sa
 
 For a quick test, send `{"combat":{"type":"space","tactic":"belt","seed":105},"frames":6}` to `vfx_preview`. Substitute `raid`, `pincer` or `eclipse` to load the other formations.
 
-Use `vfx_search` with `{"scope":"fleets","query":"carrier"}` or `{"scope":"attacks","filters":{"type":"space"}}`. Results include a reusable `combat` configuration, tags, duration and a `previewUrl`. Search by translated class or formation names, a ship, a weapon or an effect ID. The Space Game catalog provides 12 fields (5017–5028) and 16 weapons (5029–5044).
+Use `vfx_search` with `{"scope":"fleets","query":"carrier"}` or `{"scope":"attacks","filters":{"type":"space"}}`. Results include a reusable `combat` configuration, tags, duration and a `previewUrl`. Search by translated class or formation names, a ship, a weapon or an effect ID. The Space Game catalog provides 18 fields (5017–5028 and 5059–5064) and 16 weapons (5029–5044).
 
 Both `vfx_preview` and `vfx_video` accept a `combat` object. Use `vfx_capabilities` for current ship classes, effect IDs and reaction names. Transparent captures omit the orbit background.
 
@@ -120,6 +120,7 @@ Both `vfx_preview` and `vfx_video` accept a `combat` object. Use `vfx_capabiliti
 | `camera`, `cameraRange` | `side` or `cinema`, 65–150% viewing distance |
 | `distance`, `force`, `tempo` | 12–100 metres, 30–180% impact force, 60–160% tempo |
 | `screen`, `salvos`, `spread` | 0–16 fighters per side (left only for `raid`), 1–4 salvos, 0–100% dispersion |
+| `veil` | 0–100, how well the shields hide between hits. Default 100 |
 
 The same seed, controls and playhead reproduce the same flight and camera motion. Example seeds show an ocean planet (731), rings in shadow (391), a gas giant and its moon (105), a volcanic world (621), an eclipse (247) or stellar flares (269).
 

@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Aiguille électromagnétique",
   fx5042Title:"Lame en croissant",
   fx5043Title:"Charge du pulsar",
-  fx5044Title:"Salve de photons"
+  fx5044Title:"Salve de photons",
+  fx5059Title:"Eau dormante",
+  fx5060Title:"Maille de scarabée",
+  fx5061Title:"Méridien de tempête",
+  fx5062Title:"Marée de nacre",
+  fx5063Title:"Jardin de nuit",
+  fx5064Title:"Écriture muette"
 }
 
 export const filters={

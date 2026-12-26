@@ -7,6 +7,8 @@ import {controlsOf} from '../core/registry.js'
 import {versionOf,versionsOf,withVersion} from '../catalog/versions.js'
 
 const channels={petals:'colors',leaves:'leafPalette',aura:'auraPalette'}
+// Numbers between 0 and 1 that belong to a link when the effect has them.
+const shares=['spread','veil']
 const same=(a,b)=>a?.join()===b?.join()
 const bouquet=s=>controlsOf(s).bouquet?.(s)
 
@@ -24,8 +26,10 @@ export function readVariation(s,params){
     Object.assign(s,withVersion(s,version))
   }
   readWardChoices(s,Object.fromEntries(params))
-  const spread=params.get('spread')
-  if(Number.isFinite(s.spread)&&spread?.trim()&&Number.isFinite(+spread))s.spread=Math.min(1,Math.max(0,+spread))
+  for(const key of shares){
+    const value=params.get(key)
+    if(Number.isFinite(s[key])&&value?.trim()&&Number.isFinite(+value))s[key]=Math.min(1,Math.max(0,+value))
+  }
   const seed=params.get('seed')
   if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)s.seed=Number(seed)
   const themes=bouquet(s)?.themes
@@ -62,8 +66,10 @@ export function variationLink(s,base,keep=false){
     if(s[key])p.set(key,s[key])
     else p.delete(key)
   }
-  if(Number.isFinite(s.spread))p.set('spread',s.spread)
-  else p.delete('spread')
+  for(const key of shares){
+    if(Number.isFinite(s[key]))p.set(key,s[key])
+    else p.delete(key)
+  }
   const themes=bouquet(s)?.themes
   if(themes){
     const choices=Object.entries(themes)

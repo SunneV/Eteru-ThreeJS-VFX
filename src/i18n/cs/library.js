@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Elektromagnetická jehla",
   fx5042Title:"Srpové ostří",
   fx5043Title:"Nálož pulsaru",
-  fx5044Title:"Fotonová salva"
+  fx5044Title:"Fotonová salva",
+  fx5059Title:"Tichá hladina",
+  fx5060Title:"Skarabí zbroj",
+  fx5061Title:"Bouřkový poledník",
+  fx5062Title:"Perleťový příliv",
+  fx5063Title:"Noční zahrada",
+  fx5064Title:"Němé písmo"
 }
 
 export const filters={

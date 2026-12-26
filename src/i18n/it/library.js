@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Ago elettromagnetico",
   fx5042Title:"Lama di luna",
   fx5043Title:"Carica della pulsar",
-  fx5044Title:"Salva di fotoni"
+  fx5044Title:"Salva di fotoni",
+  fx5059Title:"Acqua quieta",
+  fx5060Title:"Maglia di scarabeo",
+  fx5061Title:"Meridiano di tempesta",
+  fx5062Title:"Marea di madreperla",
+  fx5063Title:"Giardino notturno",
+  fx5064Title:"Scrittura silente"
 }
 
 export const filters={

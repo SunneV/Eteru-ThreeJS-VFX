@@ -36,7 +36,7 @@ const pixel=(head,body)=>fieldSpace+openSpace+head+`
     float t=max(0.,age);
     float opening=1.-ruptured*smoothstep(.015,.1,t-.6*stand)*(1.-smoothstep(.019,.14,length(dir-site)));
     float split=min(vEdge.x,min(vEdge.y,vEdge.z));
-    f+=ruptured*smoothstep(.1,.31,t)*(1.-smoothstep(.02,.06,split))*.4;
+    f+=ruptured*smoothstep(0.,.2,t-stand)*(1.-smoothstep(.02,.06,split))*.16;
     float back=gl_FrontFacing?1.:.5;
     gl_FragColor=vec4(mix(color,pearl,white),min(1.,f)*back*strength*raised(dir)*smoothstep(0.,.18,extent)*opening*fragmentAlpha);
   }`

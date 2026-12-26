@@ -25,7 +25,7 @@ const fields=[
   ['Heliocentric Crown','Six gold arcs slide over a second skin and lock into a rotating crown.','Light','91220e ffaa32 fff9dd',
     'heliocentric crown golden rotating arcs layered sphere spherical bubble'],
   // Invisible until struck. Each of them wakes up in a way of its own.
-  ['Stillwater','Nothing is there until a shot falls into it. Rings run around the hull like rain on a still lake.','Water','05324f 2fb4d8 e9fbff',
+  ['Stillwater','Nothing is there until a shot falls into it and sends rings around the hull like rain on a still lake.','Water','05324f 2fb4d8 e9fbff',
     'stillwater water rain ripples rings drops lake invisible'],
   ['Scarab Mail','Folded scales snap down one after another and close around the ship in shimmering green mail.','Earth','8a2c0a 27d17c ffe9a8',
     'scarab mail scales plates beetle folding domino iridescent invisible'],

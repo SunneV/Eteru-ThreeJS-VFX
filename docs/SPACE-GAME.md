@@ -21,6 +21,21 @@ Try the same field with [a charge drawn into the armour](http://127.0.0.1:8080/?
 | [5027 Aurora Curtain](http://127.0.0.1:8080/?fx=5027) | Emerald ribbons climbing the flanks |
 | [5028 Heliocentric Crown](http://127.0.0.1:8080/?fx=5028) | Six golden arcs revolving over a second skin |
 
+### Invisible until struck
+
+These six start with nothing but a thin edge of light. Each wakes up in a way of its own.
+
+| ID and field | How it wakes up |
+| --- | --- |
+| [5059 Stillwater](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5059) | Rings leave the contact, meet at the far side and return, while drops of rain fall behind them |
+| [5060 Scarab Mail](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5060) | Folded scales snap flat one after another and close around the hull |
+| [5061 Tempest Meridian](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5061) | Lightning crawls to both poles, runs down the meridians and meets at the equator |
+| [5062 Nacre Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5062) | A film of oil runs over the hull in fingers and drains off the keel |
+| [5063 Night Garden](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5063) | Light climbs hidden stems and opens every bud it reaches |
+| [5064 Silent Script](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5064) | Rows of signs are written stroke by stroke, away from the contact |
+
+`veil` sets how well a field hides, from 0 (always in view) to 1 (a breath of light until something lands). It is the **Invisible until hit** slider in the inspector and a part of the link: compare [the honeycomb in view](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017&veil=0) with [the same field asleep](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017&veil=1). The twelve fields above start at 0.7, the six here at 1. A hit gives a white contact, a front that runs around the shell in about 0.35 seconds, the whole pattern behind it, and an ebb that begins at the far side. Hits add up. Heavier weapons light the field brighter and for longer. A field that breaks stands in full for a moment first. `powered`, `still` and the two ends of `raise` keep the field in view, because showing it is what they are for.
+
 Each field defaults to `absorb`. Use `mode=powered` for uninterrupted motion, `impact` to recover after a hit, `break` for penetration, `raise` to build and dissolve the field or `still` to inspect its shape. Break and raise play once by default. In Space Combat, raise also holds the field for 0.76 seconds after the final hit.
 
 For a hit, move the contact with `impactX` and `impactY` in the inspector. Adjust `force` for impact strength, `shockRadius` for the reach of the wave and `spall` for the amount of debris. Zero force leaves the field undisturbed.
@@ -87,8 +102,10 @@ function dispose() {
 
 Add `group` to your scene. Pass absolute seconds to `seek`, including when scrubbing backwards. Keep each vector alive. `point` lies on the ellipsoid, and `normal` points out of its surface. For `break`, the shot travels from `point` to `to` in 0.24 seconds. The target set retains each shot's point, normal and destination. Use the same coordinate frame for each set of vectors passed to a renderer.
 
+Pass `veil` to `createSpaceField` to set how well it hides. The default is 1. A fifth argument to `field.update` replaces the contacts of the target set with a list of your own, newest first: `{point, age, weight}` with the point in the frame of the field and the age in seconds. Up to six of them light the shell at once.
+
 For multiple volleys, a third argument to `field.update` sets the signed time since the final hit of the entire sequence. A negative value keeps a raised field active until that hit. Change the palette with `weapon.recolor(['#122457', '#228cff', '#e7ffff'])` or `field.recolor`. Rebuilding with the same seed and seeking to the same time restores the motion. Change the seed to vary the paths, field currents and particle distribution.
 
 ## Verify the pack
 
-Run `node --test tests/space.test.mjs` for catalog links, localizations, field timing, moving targets, seek stability and resource cleanup. Use `node scripts/look.mjs --ids 5017-5044 --sheets --out build/space/review` to render contact sheets for all 28 entries.
+Run `node --test tests/space.test.mjs` for catalog links, localizations, field timing, moving targets, seek stability and resource cleanup. Use `node scripts/look.mjs --ids 5017-5044 --sheets --out build/space/review` to render contact sheets for the first 28 entries, and `--ids 5059-5064` for the invisible shields.

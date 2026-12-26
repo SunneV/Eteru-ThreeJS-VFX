@@ -24,7 +24,7 @@ const body=`
     vec2 key=vec2(slot,row)+vec2(seed,seed*.37);
     float luck=hash(key*1.31+9.7);
     vec3 part=openAt(seat,.112,.05*luck,.02);
-    float told=max(part.z/.11,step(.5,max(bare,rouse))*9.);
+    float told=max(part.z/.11,step(.02,max(bare,rouse))*9.);
     float lit=bare+hold*min(1.,part.x+rouse);
     // Strokes join points of a small grid. Half of the signs are mirrored.
     vec2 p=vec2(mix(u,.5-abs(u-.5),step(.45,luck)),v);

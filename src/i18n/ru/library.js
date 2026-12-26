@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Рельсовая игла",
   fx5042Title:"Серповидный резак",
   fx5043Title:"Заряд пульсара",
-  fx5044Title:"Фотонный залп"
+  fx5044Title:"Фотонный залп",
+  fx5059Title:"Тихая вода",
+  fx5060Title:"Панцирь скарабея",
+  fx5061Title:"Грозовой меридиан",
+  fx5062Title:"Перламутровый прилив",
+  fx5063Title:"Ночной сад",
+  fx5064Title:"Безмолвные письмена"
 }
 
 export const filters={

@@ -28,19 +28,19 @@ const body=`
       height+=live*gain*(out1.y+home.y);
       stir+=live*(out1.z+home.z);
     }
+    // A calm sheet in view still breathes, and the rain goes on falling on it.
+    float calm=max(rouse,bare),woken=step(0.,wakes[0].w);
     for(int i=0;i<${most};i++){
       vec3 at=drops[i].xyz;
-      float q=wakes[0].w-drops[i].w-wakeArc(at,wakes[0].xyz)*.12;
-      float live=step(0.,q);
+      float q=mix(fract(cycle*.4774648+drops[i].w*1.7)*1.5,wakes[0].w-drops[i].w-wakeArc(at,wakes[0].xyz)*.12,woken);
+      float live=step(0.,q)*step(drops[i].w,50.)*mix(calm,1.,woken);
       q=max(0.,q);
       float a=length(dir-at),lag=a-q*1.25;
-      float env=live*step(0.,wakes[0].w)*(1.-smoothstep(0.,.05,lag))*exp(-5.*max(0.,-lag))*exp(-1.5*q)*smoothstep(0.,.05,a);
+      float env=live*(1.-smoothstep(0.,.05,lag))*exp(-5.*max(0.,-lag))*exp(-1.5*q)*smoothstep(0.,.05,a);
       slope+=(dir-at)/max(.05,a)*cos(lag*40.)*env*2.1;
       height+=sin(lag*40.)*env*1.9;
       stir+=env*.7;
     }
-    // A calm sheet in view still breathes, or a static field would be a ball.
-    float calm=max(rouse,bare);
     height+=calm*.5*sin(dir.y*21.+2.*sin(dir.x*3.+cycle)+cycle*3.);
     slope.y+=calm*.35*cos(dir.y*21.+2.*sin(dir.x*3.+cycle)+cycle*3.);
     float lit=awake(wake.x)*min(1.,.35+stir+calm);

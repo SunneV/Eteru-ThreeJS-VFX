@@ -21,6 +21,7 @@ import {initialState,parseState} from '../src/ui/editorSettings.js'
 import {breachDelay,spaceFields,spaceWeapons} from '../src/packs/space/catalog.js'
 import {fieldHit,fieldExtent,fieldModes,fieldMarks,shotMarks,patternOf,travelTime} from '../src/packs/space/timing.js'
 import {variationLink} from '../src/ui/variation.js'
+import {maxWakes} from '../src/packs/space/wake.js'
 import {createSpaceField,createSpaceWeapon,createSpaceTargets} from '../src/packs/space/fleet.js'
 
 const records=[...spaceFields,...spaceWeapons]
@@ -29,11 +30,11 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' vs '+b)
 const find=(group,name)=>group.getObjectByName(name)
 const uniforms=(group,name)=>find(group,name).material.uniforms
 
-test('Space Game has 28 individually addressable V1 effects in two shelves',()=>{
+test('Space Game has 34 individually addressable V1 effects in two shelves',()=>{
   const {groupNamed,sectionOf}=libraryGroups()
   const space=groupNamed('Space Game')
-  assert.deepEqual(ids(sourceFor('space')),Array.from({length:28},(_,i)=>5017+i))
-  assert.deepEqual(space.children.map(section=>section.count),[12,16])
+  assert.deepEqual(ids(sourceFor('space')),[...Array.from({length:28},(_,i)=>5017+i),...Array.from({length:6},(_,i)=>5059+i)])
+  assert.deepEqual(space.children.map(section=>section.count),[18,16])
   for(const rows of [spaceFields,spaceWeapons]){
     const category=rows[0].cat
     for(const filter of ['?library=vfx&group='+category,'?library=vfx&cat='+category]){
@@ -62,6 +63,7 @@ test('Space Game documents and API filters share searchable, effect-specific tag
     'honeycomb hexagonal','frontal crescent','orbital lattice','iris shutters',
     'egg plates','egg magnetic','filaments net','egg diamond','frozen cracks',
     'vortex horizon','egg ribbons','rotating crown',
+    'rain drops','folding scales','meridian poles','oil rainbow','flowers petals','runes writing',
     'laser beam','phaser beam','forked lightning','split beam','gravity beam',
     'trident spiral','green plasma ball','plasma torpedo','comets spread',
     'finned missile','swarm missiles rockets','singularity implosion',
@@ -113,7 +115,7 @@ test('localized titles, descriptions, categories and selectors retain published 
         assert.ok(panel.includes(names(state)[0]))
         if(rows===spaceFields){
           assert.match(panel,/id="shieldMode"/)
-          for(const key of ['force','shockRadius','spall','impactX','impactY'])assert.ok(panel.includes('['+key+']'))
+          for(const key of ['veil','force','shockRadius','spall','impactX','impactY'])assert.ok(panel.includes('['+key+']'))
         }else assert.ok(panel.includes('[flight]'))
       }
     }
@@ -382,4 +384,46 @@ test('warheads scatter from their own surface normals and detonate in arrival or
     point.set(1,1,1)
     normal.set(-1,0,0)
   }
+})
+
+test('a veiled field sleeps until a contact, adds up its wakes and keeps the modes that show it',()=>{
+  const center=new T.Vector3(),radii=new T.Vector3(3,2,2)
+  const point=new T.Vector3(-3,0,0),normal=new T.Vector3(-1,0,0)
+  const make=(id,options)=>{
+    const group=new T.Group(),field=createSpaceField(group,{seed:5,id,center,radii,point,normal,mode:'impact',...options})
+    return {field,group,u:group.children[0].children[0].material.uniforms}
+  }
+  for(const {id} of spaceFields){
+    const {field,group,u}=make(id,{veil:1})
+    const moving=group.children[0].children.filter(m=>/currents|scales|arcs|Petals|Stems/.test(m.name))
+    field.update(1,-.5)
+    assert.equal(u.bare.value,0)
+    assert.ok(u.wakes.value.every(w=>w.w<0)&&moving.every(m=>!m.visible),'asleep '+id)
+    field.update(1.6,.1)
+    near(u.wakes.value[0].w,.1)
+    near(u.wakes.value[0].x,-1)
+    assert.ok(moving.every(m=>m.visible),'awake '+id)
+    field.update(9,7.5)
+    assert.ok(moving.every(m=>!m.visible),'asleep again '+id)
+    field.dispose()
+  }
+  const rounds=Array.from({length:8},(_,i)=>({point:new T.Vector3(0,2,0),age:i*.1,weight:1}))
+  const {field,u}=make(5017,{veil:1})
+  field.update(2,0,0,1,rounds)
+  assert.equal(u.wakes.value.length,maxWakes)
+  assert.ok(u.wakes.value.every((w,i)=>w.w>=0&&w.y===1&&u.wakeForce.value[i]>0))
+  field.dispose()
+  const heavy=make(5017,{veil:1,weaponId:5043}),light=make(5017,{veil:1,weaponId:5029})
+  for(const {field} of [heavy,light])field.update(3,1.2)
+  assert.ok(heavy.u.wakeForce.value[0]>light.u.wakeForce.value[0]&&heavy.u.wakes.value[0].w<light.u.wakes.value[0].w)
+  for(const [mode,at] of [['powered',2],['still',2],['raise',.4]]){
+    const {field,u}=make(5017,{veil:1,mode})
+    field.update(at,at-4)
+    assert.ok(u.rouse.value>.6,mode)
+    field.dispose()
+  }
+  const open=make(5017,{veil:0})
+  assert.equal(open.u.bare.value,1)
+  const broken=make(5017,{veil:1,mode:'break'})
+  assert.ok(broken.u.stand.value>.1&&open.u.stand.value===0)
 })

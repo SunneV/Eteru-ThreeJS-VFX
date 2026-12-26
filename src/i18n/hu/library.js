@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Mágneses tű",
   fx5042Title:"Sarlópenge",
   fx5043Title:"Pulzártöltet",
-  fx5044Title:"Fotonsortűz"
+  fx5044Title:"Fotonsortűz",
+  fx5059Title:"Csendes víz",
+  fx5060Title:"Szkarabeuszpáncél",
+  fx5061Title:"Viharmeridián",
+  fx5062Title:"Gyöngyházár",
+  fx5063Title:"Éjszakai kert",
+  fx5064Title:"Néma írás"
 }
 
 export const filters={

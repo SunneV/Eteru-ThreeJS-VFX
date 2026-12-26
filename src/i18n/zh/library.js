@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"电磁轨道针",
   fx5042Title:"新月之刃",
   fx5043Title:"脉冲星炸弹",
-  fx5044Title:"光子齐射"
+  fx5044Title:"光子齐射",
+  fx5059Title:"静水",
+  fx5060Title:"圣甲鳞铠",
+  fx5061Title:"风暴子午线",
+  fx5062Title:"珠母潮",
+  fx5063Title:"夜之花园",
+  fx5064Title:"无声铭文"
 }
 
 export const filters={

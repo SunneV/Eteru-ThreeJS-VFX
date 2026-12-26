@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"전자기 바늘",
   fx5042Title:"초승달 칼날",
   fx5043Title:"펄서 폭약",
-  fx5044Title:"광자 연사"
+  fx5044Title:"광자 연사",
+  fx5059Title:"고요한 수면",
+  fx5060Title:"풍뎅이 비늘 갑옷",
+  fx5061Title:"폭풍의 자오선",
+  fx5062Title:"자개빛 물결",
+  fx5063Title:"밤의 정원",
+  fx5064Title:"침묵의 문자"
 }
 
 export const filters={
