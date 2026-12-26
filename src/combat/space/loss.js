@@ -104,10 +104,20 @@ export function loss(parent,plan,unit,flight,ship,impact){
   const hull=new T.Mesh(slabGeometry(geometry,pieces),ruinMaterial(ship.armor.material,uniforms))
   hull.name='Tumbling hull sections'
   group.add(hull)
-  for(const mesh of [...ship.group.children]){
-    if(!mesh.isMesh||mesh===ship.armor)continue
-    const lamps=/running lights/.test(mesh.name)
-    const copy=new T.Mesh(slabGeometry(mesh.geometry,pieces),lamps?lampMaterial(uniforms):ruinMaterial(mesh.material,uniforms))
+  // Whatever else a style hangs on its hull breaks along the same cuts.
+  const rest=[]
+  ship.group.traverse(node=>{
+    if(node.isMesh&&!node.isInstancedMesh&&!node.geometry.isInstancedBufferGeometry&&node!==ship.armor)rest.push(node)
+  })
+  for(const mesh of rest){
+    const lamps=/running lights/.test(mesh.name),matrix=new T.Matrix4()
+    for(let node=mesh;node!==ship.group;node=node.parent){
+      node.updateMatrix()
+      matrix.premultiply(node.matrix)
+    }
+    const source=matrix.equals(new T.Matrix4())?mesh.geometry:mesh.geometry.clone().applyMatrix4(matrix)
+    const copy=new T.Mesh(slabGeometry(source,pieces),lamps?lampMaterial(uniforms):
+      ruinMaterial(mesh.material,uniforms,!!source.attributes.color))
     copy.name=lamps?'Failing windows':mesh.name+' · wreck'
     group.add(copy)
   }

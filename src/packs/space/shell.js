@@ -70,18 +70,18 @@ const vertex=fieldSpace+`
 const struckMask=`
     float shown=.018+.05*rim*rim;
     float front=dist-t*(1.5+.35*reach);
-    float lap=activeHit*(exp(-2.4*t)*exp(-2.1*dist*dist)*1.25+exp(-1.9*t)*exp(-16.*front*front)*(.75-.3*dist));
+    float lap=activeHit*(exp(-2.4*t)*exp(-2.1*dist*dist)*1.1+exp(-1.9*t)*exp(-16.*front*front)*max(0.,.62-.36*dist));
     for(int i=1;i<${maxShots};i++){
       float since=age-float(i)*fieldDelay;
       if(float(i)>=fieldShots||since<0.)break;
       float gone=length(dir-(strikeSites[i]-centre)/radii);
       float run=gone-since*1.6;
-      lap+=exp(-3.*since)*(exp(-3.4*gone*gone)+.5*exp(-19.*run*run));
+      lap=max(lap,exp(-3.*since)*(exp(-4.4*gone*gone)+max(0.,.5-.3*gone)*exp(-19.*run*run)));
     }
     shown+=max(0.,lap)*(.3+1.1*plate+.9*trace+.35*guide);
     shown=mix(shown,1.,ruptured*activeHit*smoothstep(0.,.05,t));
     shown=max(shown,(1.-smoothstep(.55,1.,extent))*.7*smoothstep(.0,.1,extent));
-    f*=min(1.15,shown);`
+    f=min(f,1.5+ruptured)*min(1.1,shown);`
 function fragment(variant,struckSide){
   return fieldSpace+`
   float line(float d,float w){
