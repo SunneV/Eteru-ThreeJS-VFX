@@ -5,7 +5,7 @@ import {indicators,laminate,plateDetail} from './fittings.js'
 // half-width]. Keep the lit facets and the hot seams in separate draw calls.
 const rim=[[-.62,1],[.62,1],[1,.48],[1,-.48],[.62,-1],[-.62,-1],[-1,-.48],[-1,.48]]
 function batch(scale){
-  const coords=[],tints=[],ends=[]
+  const coords=[],tints=[],ends=[],curves=[]
   const tint=new T.Color()
   function tri(a,b,c,shade){
     coords.push(...a,...b,...c)
@@ -51,6 +51,17 @@ function batch(scale){
     }
     ends.push(coords.length/3)
   }
+  // A curved piece brings its own corners and the normals of its surface.
+  function facets(color,corners,normals){
+    tint.set(color)
+    if(normals)curves.push([coords.length,normals])
+    corners.forEach((p,i)=>{
+      const shade=normals?.87+.14*normals[3*i+1]:1
+      coords.push(...p)
+      tints.push(tint.r*shade,tint.g*shade,tint.b*shade)
+    })
+    ends.push(coords.length/3)
+  }
   function panel(color,x,y,z,l,h,w){
     loft(color,[x-l*.5,y,z,h*.5,w*.5],[x+l*.5,y,z,h*.5,w*.5])
   }
@@ -60,6 +71,7 @@ function batch(scale){
     geometry.setAttribute('color',new T.Float32BufferAttribute(tints,3))
     geometry.scale(scale,scale,scale)
     geometry.computeVertexNormals()
+    for(const [start,list] of curves)geometry.attributes.normal.array.set(list,start)
     return geometry
   }
   function mount(group,name,mat){
@@ -68,16 +80,20 @@ function batch(scale){
     group.add(mesh)
     return mesh
   }
-  return {loft,panel,plate,mount,ends,shape}
+  return {loft,panel,plate,facets,mount,ends,shape}
 }
 
 export const machine=()=>batch(1)
 
-export function drydock(group,name,tint,scale=1){
+export function drydock(group,name,tint,scale=1,style='steel'){
   const hull=batch(scale),lights=batch(scale),jets=[],ranges=[]
-  function nozzle(x,y,z,r){
+  function housing(x,y,z,r){
     hull.loft('#192437',[x,y,z,r,r],[x+r*.5,y,z,r*1.14,r*1.14],[x+r*2,y,z,r*1.2,r*1.2])
     for(let i=0;i<3;i++)hull.panel(i===1?'#253341':'#56616b',x+r*(.27+i*.66),y,z,r*(i===1?.36:.215),r*2.39,r*2.39)
+  }
+  // `bell` builds the housing of a style that does not use the plain one.
+  function nozzle(x,y,z,r,bell=housing){
+    bell(x,y,z,r)
     const start=lights.ends.at(-1)??0
     lights.panel(tint,x-.008,y,z,.025,r*1.65,r*1.65)
     ranges.push([start,lights.ends.at(-1),y*scale,z*scale,r*scale])
@@ -85,14 +101,14 @@ export function drydock(group,name,tint,scale=1){
   }
   function finish(){
     const main=jets.length>0
-    const coat=main?laminate():null
+    const coat=main?laminate(style):null
     const armor=hull.mount(group,name+' · armor',coat?.material??new T.MeshStandardMaterial({
       vertexColors:true,fog:false,roughness:.43,metalness:.28,flatShading:true}))
     if(main)plateDetail(armor,hull.ends)
-    const power=main?indicators(lights,ranges,group,name):null
+    const power=main?indicators(lights,ranges,group,name,style):null
     if(!main)lights.mount(group,name+' · running lights',new T.MeshBasicMaterial({
       vertexColors:true,fog:false,color:new T.Color(3.2,3.2,3.2)}))
-    return {jets,armor,ends:hull.ends,power,coat:coat?.prepare}
+    return {jets,armor,ends:hull.ends,power,coat:coat?.prepare,trim:coat?.trim}
   }
   return {...hull,lights,nozzle,finish}
 }

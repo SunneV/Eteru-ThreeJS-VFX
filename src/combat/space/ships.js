@@ -7,10 +7,14 @@ import {carrier} from './carrier.js'
 import {eclipse} from './eclipse.js'
 import {capital} from './capital.js'
 import {exhaust} from './engines.js'
+import {dress,styles} from './styles.js'
+import {solar} from './fleets/solar.js'
+import {forge} from './fleets/forge.js'
 
 const iron='#252e39',coal='#101720',steel='#455365',bone='#727f89'
 const cyan='#2798bb',red='#6b3533',brass='#96694d',amber='#ce6423'
-const builders={shrike:interceptor,caldera:frigate,...foundry,...capital,...carrier,eclipse}
+const builders={shrike:interceptor,caldera:frigate,...foundry,...capital,...carrier,eclipse,...solar,...forge}
+export const isBuilt=key=>Object.hasOwn(builders,key)
 
 // Shrike. A swept interceptor with a hollow rail running under the bridge.
 function interceptor(d,small){
@@ -136,11 +140,24 @@ function frigate(d,small){
   return d.finish()
 }
 
+// A yard paints whatever its plans call for in its own livery.
+function liveried(dock,livery){
+  if(!livery)return dock
+  const paint=dress(livery),out={...dock}
+  for(const key of ['loft','plate','panel'])out[key]=(color,...rest)=>dock[key](paint(color),...rest)
+  return out
+}
+
 export function buildShip(parent,key,compact){
   const group=new T.Group()
   group.name=classes[key].name
   parent.add(group)
-  const color=classes[key].paint
-  const body=builders[key](drydock(group,group.name,color,classes[key].scale),compact)
-  return {...body,group,thrust:exhaust(color)}
+  const {scale,style,mass,radii}=classes[key],{jet,flame,livery}=styles[style]
+  const dock=drydock(group,group.name,jet,scale,style)
+  const {hearths=[],decks=99,...body}=builders[key](liveried(dock,livery),compact)
+  body.trim.hullSize.value.set(...radii)
+  body.trim.decks.value=decks*scale
+  if(mass<1.3)body.trim.cabin.value.w=0
+  hearths.forEach((row,i)=>body.trim.hearths.value[i].fromArray(row).multiplyScalar(scale))
+  return {...body,group,thrust:exhaust(jet,flame)}
 }
