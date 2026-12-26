@@ -4,6 +4,7 @@ import {plating} from './plating.js'
 import {screenFlights} from './screenFlight.js'
 import {strikePlan} from './screenShots.js'
 import {screenCover} from './screenCover.js'
+import {girth,isCapital} from './finale.js'
 import {screenTrails} from './screenTrails.js'
 
 // Keep the two small craft legible even when they are only a few pixels
@@ -96,12 +97,42 @@ function squadron(group,pilots,left){
   }
 }
 
+// A dying reactor throws every fighter that its pressure ring reaches off
+// its course. The craft rolls, then flies back onto the baked path.
+function shockwave(plan,actors,pilots){
+  const blasts=actors.filter(a=>a.unit.core<Infinity&&isCapital(a.unit.key))
+    .map(({unit,flight})=>({at:flight.at.bind(flight),core:unit.core,size:girth(unit.key),heart:new T.Vector3()}))
+  if(!blasts.length)return
+  const away=new T.Vector3(),roll=new T.Quaternion(),axis=new T.Vector3(1,0,0)
+  for(const blast of blasts)blast.at(blast.core,blast.heart)
+  for(const pilot of pilots){
+    const course=pilot.sample,origin=new T.Vector3(),hand=pilot.lane
+    const hits=blasts.map(blast=>{
+      course(blast.core,origin)
+      const range=origin.distanceTo(blast.heart)
+      return {...blast,range,power:Math.max(0,1-range/(4.2*blast.size))}
+    }).filter(hit=>hit.power>0)
+    if(!hits.length)continue
+    pilot.sample=(t,p,q)=>{
+      course(t,p,q)
+      for(const {core,heart,range,power,size} of hits){
+        const age=(t-core)*plan.rate-range/(3.4*size)
+        if(age<=0)continue
+        const push=power*size*1.5*age*Math.exp(1-2.1*age)
+        p.addScaledVector(away.subVectors(p,heart).normalize(),push)
+        if(q)q.multiply(roll.setFromAxisAngle(axis,hand*7*power*(1-Math.exp(-1.8*age))*Math.exp(-.7*age)))
+      }
+    }
+  }
+}
+
 export function fighterScreen(group,plan,actors,secondary=[]){
   const pilots=screenFlights(plan,actors)
   if(!pilots.length){
     if(secondary.length)return screenTrails(group,[],secondary,plan.config.compact,plan.rate)
     return ()=>{}
   }
+  shockwave(plan,actors,pilots)
   const wing=new T.Group()
   wing.name='Fighter screen'
   group.add(wing)

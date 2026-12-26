@@ -12,7 +12,7 @@ const budgets={
   shrike:[3,3504,1968],manta:[3,2944,1792],caldera:[4,4368,2416],
   arbalest:[3,3056,1776],vesper:[4,4768,2688],rampart:[6,9136,6832],meridian:[4,9696,4448],
   aerie:[6,10488,5440],kestrel:[3,2400,1688],monolith:[11,8408,3624],eclipse:[9,9328,6032],
-  heron:[3,7300,2300],solstice:[3,14300,4100],aureole:[5,36200,10600],
+  heron:[3,7300,2300],solstice:[3,14300,4100],aureole:[5,38200,10700],
   rivet:[2,2800,1600],anvil:[3,4700,2200],crucible:[6,9700,4200],
   lamprey:[2,6900,3200],thresher:[4,14600,6000],leviathan:[6,28000,9300],
   splinter:[3,700,450],prisma:[4,1900,950],cathedra:[5,4000,1500]

@@ -58,13 +58,13 @@ void main(){
     float a=atan(disc.y,disc.x+.00001);
     vec2 v=vec2(cos(a),sin(a));
     float wave=n2(v*5.+seed)*.6+n2(v*17.-seed+t*.6)*.4;
-    float rim=.93-.035*wave;
+    float rim=.93-(kind<1.5?.035:.014)*wave;
     float width=kind<1.5?mix(60.,24.,exp(-2.*t)):90.;
     float front=exp(-abs(r-rim)*width);
     float inner=smoothstep(.1,rim,r)*step(r,rim)*pow(r,5.);
     float streaks=.35+1.3*n2(vec2(a*11.+seed,r*2.-t*.8))*n2(v*31.+r*3.);
     float life=kind<1.5?exp(-1.15*t):exp(-2.3*t);
-    color=ringColor*front*(1.2+1.6*wave)*life*(kind<1.5?2.3:.8)+coreColor*front*exp(-4.*t)*3.4;
+    color=ringColor*front*(1.2+1.6*wave)*life*(kind<1.5?2.3:.38)+coreColor*front*exp(-4.*t)*3.4;
     color+=mix(fireColor,ringColor,r)*inner*streaks*life*(kind<1.5?1.05:.12);
     color*=smoothstep(0.,.03,t);
   }else{

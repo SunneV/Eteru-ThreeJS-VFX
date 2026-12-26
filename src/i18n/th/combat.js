@@ -66,7 +66,7 @@ export const combat={
   fleet_sunforge:"ตะวันกับเหล็กกล้า",
   fleet_hive:"ทลายฝูงฟัก",
   fleet_shatter:"แก้วกับไฟ",
-  fleet_armada:"ศึกห้ากองยาน",
+  fleet_yards:"ศึกห้ากองยาน",
   loading:"กำลังโหลด Combat Studio…",
   loadFailed:"โหลด Combat Studio ไม่สำเร็จ โปรดลองอีกครั้ง",
   copied:"คัดลอกลิงก์การโจมตีแล้ว",

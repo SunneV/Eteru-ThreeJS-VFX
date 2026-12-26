@@ -68,20 +68,20 @@ varying float lamp;
 vec3 course(float s){
   vec3 a=mix(launch.xyz,bend.xyz,s),b=mix(bend.xyz,goal.xyz,s);
   vec3 p=mix(a,b,s);
-  float w=trait.z*sin(s*23.+trait.y*40.)*s*(1.-s);
+  float w=trait.z*sin(s*9.+trait.y*40.)*s*(1.-s);
   return p+vec3(0.,cos(trait.y*50.),sin(trait.y*50.))*w;
 }
 void main(){
   float t=time-launch.w,span=bend.w,stop=goal.w;
   float now=t/span,head=min(now,stop);
-  float s=max(0.,head-(1.-position.x)*min(head,1.15/span));
+  float s=max(0.,head-(1.-position.x)*min(head,.8/span));
   float old=max(0.,now-s)*span;
   vec3 p=course(s),q=course(s+.004)-course(s-.004);
   float on=step(0.,t)*step(t,stop*span+1.3);
-  p+=vec3(.3,.8,.2)*sin(s*31.+trait.y*70.+old*1.7)*.09*old;
+  p+=vec3(.3,.8,.2)*sin(s*31.+trait.y*70.+old*1.7)*.06*old*old;
   vec3 view=(modelViewMatrix*vec4(p,1.)).xyz;
   vec3 side=cross(mat3(modelViewMatrix)*q,view);
-  float width=(.05+.27*sqrt(old))*trait.x*on;
+  float width=(.035+.2*old)*trait.x*on;
   view+=side/max(.0001,length(side))*position.y*width;
   smoke=vec4(position.y,old,trait.y+s*9.,smoothstep(1.5,6.,-view.z)*on);
   lamp=step(now,stop);
@@ -95,9 +95,9 @@ void main(){
   float v=smoke.x,old=smoke.y;
   float grain=n2(vec2(v*1.6+smoke.z,smoke.z*2.7-old*.4))*.6+n2(vec2(v*4.+3.,smoke.z*8.3))*.4;
   float body=smoothstep(1.,.25,abs(v)+.55*(grain-.5));
-  float alpha=body*exp(-1.9*old)*.62*smoke.w*(1.-smoothstep(.95,1.25,old));
-  float burn=exp(-old*17.)*lamp*exp(-3.*v*v)*smoke.w;
-  vec3 color=vec3(.29,.28,.31)*(.45+.8*grain-.25*v)*alpha;
+  float alpha=body*exp(-3.1*old)*.5*smoke.w*(1.-smoothstep(.6,.95,old));
+  float burn=exp(-old*13.)*lamp*exp(-2.*v*v)*smoke.w;
+  vec3 color=vec3(.52,.55,.62)*(.45+.8*grain-.25*v)*alpha;
   color+=(fireColor*2.2+hotColor*3.4*burn)*burn;
   gl_FragColor=vec4(color,alpha);
 }`

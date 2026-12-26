@@ -66,7 +66,7 @@ export const combat={
   fleet_sunforge:"太陽と鉄",
   fleet_hive:"ブルードを打ち破れ",
   fleet_shatter:"硝子と炎",
-  fleet_armada:"五艦隊の激突",
+  fleet_yards:"五艦隊の激突",
   loading:"コンバットスタジオを読み込み中…",
   loadFailed:"コンバットスタジオを読み込めませんでした。もう一度お試しください。",
   copied:"攻撃リンクをコピーしました",

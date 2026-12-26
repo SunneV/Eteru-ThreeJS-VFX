@@ -43,7 +43,7 @@ export const veiled=`
     float drift1=dot(dir,normalize(vec3(sin(cycle),.55*cos(cycle*2.),cos(cycle))))-1.5*cos(cycle+seed);
     float glint=ridge(drift1,30.)*(trace+.7*pin+.15*plate);
     float hold=1.-bare;
-    f=mix(f,f*.55+.42*trace+.3*pin,hold)*awake(wake.x);
+    f=mix(f,min(f,1.6)*.55+.42*trace+.3*pin,hold)*awake(wake.x);
     f+=hold*(.012*rim+.06*rim*rim+.12*glint);
     if(layer<.5)f+=hold*(wake.y*(.2+1.25*trace+.62*plate+pin)+wake.z);`
 

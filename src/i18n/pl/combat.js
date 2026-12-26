@@ -66,7 +66,7 @@ export const combat={
   fleet_sunforge:"Słońce i żelazo",
   fleet_hive:"Przełamać Wylęg",
   fleet_shatter:"Szkło i ogień",
-  fleet_armada:"Starcie pięciu flot",
+  fleet_yards:"Starcie pięciu flot",
   loading:"Ładowanie Combat Studio…",
   loadFailed:"Nie udało się wczytać Combat Studio. Spróbuj ponownie.",
   copied:"Skopiowano link do ataku",

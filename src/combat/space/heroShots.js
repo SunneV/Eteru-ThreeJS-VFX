@@ -46,13 +46,16 @@ export function doom(take,sec,frame,here,aim){
   const core=take.core,before=smooth((sec-take.start)/(core-take.start))
   const age=max(0,sec-core),kick=1-exp(-3.4*age),side=ship.left?1:-1
   const tall=tallness(frame)
-  frame.yaw=side*(.5-.36*before-.05*min(4,age))+.24*take.angle
+  // On a tall screen the hull points into the picture instead of across it.
+  const across=.5-.36*before-.05*min(4,age),into=1.02-.16*before-.05*min(4,age)
+  frame.yaw=side*mix(across,into,tall)+.24*take.angle*(1-.6*tall)
   frame.pitch=.2+.16*before+.02*min(5,age)+.07*take.angle
   frame.roll=side*(1.6-2.6*before)+(frame.wave||0)*1.8*cos(5.9*age)
   frame.lens=43-4*before+4.6*(frame.wave||0)
   aim.copy(here)
   aim.y+=.04*size
-  const wide=max(size*.98/frame.width,max(radii[1],size*.42)*1.1/frame.height)
+  const span=size*mix(.98,.86*abs(cos(frame.yaw))+.3,tall)
+  const wide=max(span/frame.width,max(radii[1],size*.42)*1.1/frame.height)
   const reach=mix(1.36,1.02,before)+mix(1.02,.62,tall)*kick-.05*min(4,age)*kick
   return wide*reach
 }

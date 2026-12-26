@@ -87,12 +87,14 @@ export const deployments={
     screen:6,leftArms:[spaceWeapons[8].id],rightArms:[spaceWeapons[15].id]},
   // Set pieces: two flagships at close range, whole fleets, one against five.
   titans:{...order('titans','warp',['meridian'],['rampart'],15,4,'break',24,3,[4,7]),screen:10},
+  armada:{...order('armada','rift',['meridian','rampart','vesper','arbalest','shrike','kestrel'],
+    ['aerie','monolith','vesper','caldera','manta','shrike'],11,0,'break',46,3,[7,9]),screen:14},
   laststand:{...order('laststand','pulse',['rampart'],['vesper','arbalest','caldera','manta','shrike'],3,8,'break',38,3,[13,4]),screen:9},
   // Whole yards against each other.
   sunforge:{...order('line','rift',['aureole','solstice','heron','heron'],['crucible','anvil','rivet','rivet'],15,4,'break',44,3,[7,6]),screen:10},
   hive:{...order('orbit','warp',['rampart','vesper','shrike','kestrel'],['leviathan','thresher','lamprey','lamprey'],1,1,'break',40,3,[11,0]),screen:10},
   shatter:{...order('broadside','pulse',['cathedra','prisma','splinter','splinter'],['crucible','anvil','rivet'],3,4,'break',44,3,[9,7]),screen:8},
-  armada:{...order('armada','rift',['aureole','cathedra','rampart','solstice','heron','splinter'],
+  yards:{...order('line','warp',['aureole','cathedra','rampart','solstice','heron','splinter'],
     ['leviathan','crucible','thresher','anvil','lamprey','rivet'],14,1,'break',52,2,[11,6]),screen:16}
 }
 

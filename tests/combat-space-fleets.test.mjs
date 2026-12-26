@@ -162,7 +162,7 @@ test('MCP returns the same fleet plans, searches localized hull names and preser
     assert.ok(item.tags.includes(item.combat.tactic))
   }
   const {data:carriers}=await api.vfx_search({scope:'attacks',query:'lotniskowiec',filters:{type:'space'}})
-  assert.deepEqual(carriers.items.map(item=>item.id),['space-line','space-carrierWing','space-eclipse'])
+  assert.deepEqual(carriers.items.map(item=>item.id),['space-line','space-carrierWing','space-eclipse','space-armada'])
   const {data:cutters}=await api.vfx_search({scope:'fleets',query:'#5042',filters:{element:'Air'}})
   assert.ok(cutters.items.some(item=>item.id==='space-siege'))
 })

@@ -18,7 +18,7 @@ void main(){
   float b=n2(q*3.7+2.3*a-1.6*u);
   float c=n2(q*8.9+1.9*b);
   float body=.5*a+.32*b+.18*c;
-  float dense=smoothstep(.0,.34,dome*.92+body*1.25-.86-.62*u*u);
+  float dense=smoothstep(.0,.36+.42*u,dome*.98+body*1.15-.84-.5*u*u);
   float heat=clamp(1.7*body+.35*dome-.42-1.5*u+.25*(c-.5),0.,1.)*heatScale;
   float shade=.35+.65*clamp(.5+.55*disc.y+.35*disc.x+1.4*(body-.5),0.,1.);
   vec3 smoke=ashColor*shade*(.5+.9*c);

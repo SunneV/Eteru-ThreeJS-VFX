@@ -66,7 +66,7 @@ export const combat={
   fleet_sunforge:"Nap és vas",
   fleet_hive:"Törd meg az Ivadékot",
   fleet_shatter:"Üveg és tűz",
-  fleet_armada:"Öt flotta összecsapása",
+  fleet_yards:"Öt flotta összecsapása",
   loading:"A Combat Studio betöltése…",
   loadFailed:"A Combat Studio nem tölthető be. Próbáld újra.",
   copied:"Támadáslink másolva",
