@@ -86,8 +86,8 @@ test('letters wear the bright colours of the flag, in its order',()=>{
   assert.equal(coloursOf('se',1).layout,0,'one line burns from side to side')
 })
 
-test('the drum hits when the greeting is done, and the name follows',()=>{
-  assert.deepEqual(Object.values(INK).map(v=>+(v-SHOW.blow).toFixed(3)).slice(0,3),[.22,.6,.8])
+test('the greeting is whole before the second drum, which makes it flare up',()=>{
+  assert.deepEqual(Object.values(INK).map(v=>+(v-SHOW.blow).toFixed(3)).slice(0,4),[-.02,.45,.55,.6])
   assert.ok(INK.free>=SHOW.rip&&INK.free<SHOW.rip+.1)
 })
 
@@ -101,8 +101,8 @@ test('without a greeting nothing is made, with one there are three draws for eac
   assert.deepEqual(low.meshes.filter(m=>!names.includes(m.name)).map(copies),none.meshes.map(copies))
   assert.equal(copies(high.own[1]),penned(greetingOf('pl')).pieces.length)
   assert.ok(high.own.reduce((n,m)=>n+copies(m),0)<4000)
-  const {when,bar,middle,low:ground}=high.own[1].material.uniforms
-  assert.deepEqual([when.value.x,when.value.y,when.value.z].map(v=>+v.toFixed(3)),[INK.pen,INK.whole-INK.pen,INK.free-INK.pen].map(v=>+v.toFixed(3)))
+  const {when,span,bar,middle,low:ground}=high.own[1].material.uniforms
+  assert.deepEqual([when.value.x,span.value,when.value.y,when.value.z].map(v=>+v.toFixed(3)),[INK.pen,INK.whole-INK.pen,INK.flash-INK.pen,INK.free-INK.pen].map(v=>+v.toFixed(3)))
   assert.deepEqual(bar.value.toArray().map(v=>+v.toFixed(3)),[SHOW.blow,1.6,.6,1.2])
   assert.ok(middle.value.y<2.4&&ground.value<0)
   assert.ok(copies(far.own[2])<copies(high.own[2])*.5)

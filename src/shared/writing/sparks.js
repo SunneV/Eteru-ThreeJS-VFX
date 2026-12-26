@@ -6,7 +6,7 @@ import {gl} from '../showKit.js'
 // on the page, its turn or a free number, what it is. trait: three free numbers
 // and its colour.
 //   0 on its way from the blow into a letter   1 thrown by the pen
-//   2 thrown by all letters when the last stroke is done   3 fire that drips, or rises off them
+//   2 thrown by all letters when they flare up   3 fire that drips, or rises off them
 //   4 a crumb of a stroke that lets go
 const ways=gl`
 vec3 round1(float a,float h){return vec3(vec2(cos(a),sin(a))*sqrt(max(0.,1.-h*h)),h).xzy;}
@@ -41,7 +41,8 @@ const shapeOf=nose=>ways+gl`
 vec3 surface(vec2 u){
   float t=now(),s=t-when.x,v=u.y,k=seat.w,a,wide;vec3 p,b,none=vec3(0.,-9.,0.);
   if(k<.5){
-    float end=litAt(seat.z)*(.94+.06*trait.y);
+    // The first letters may burn before the blow: their sparks still need time to fly.
+    float end=max(litAt(seat.z)*(.94+.06*trait.y),.16-when.w);
     if(s<-when.w||s-.10>end)return none;
     a=max(-when.w,min(s,end)-.10*v);
     p=toLetter(a,end);b=toLetter(a+.008,end);wide=.075*(1.-.7*v);

@@ -24,15 +24,15 @@ const nibOf=full=>.036*Math.min(1,Math.max(.74,1.22-1.15*full))
 //   facing   GLSL, how the page stands
 //   line     metres of a line of text
 //   colors   one to three colours, `layout` 0 lays them along the lines, 1 down the page, 2 across
-//   when     {start, written, free}: seconds of the effect at which the pen is set down, all is written, and the letters let go
+//   when     {start, written, flash, free}: seconds of the effect at which the pen is set down, all is written, all flares up (with the last stroke if it is left out), and the letters let go
 //   from     the moment of a blow whose sparks run into the letters
 //   blast    {place, power}: what throws the letters apart
 //   bar      [a moment of the beat, length of a bar, two more beats in it]
 //   low      height of the ground, `shade` how dark the smoke behind the letters is, `share` how many sparks
-export function writing(w,text,{middle,sway=1,facing,line,colors,layout=0,when:{start,written,free},from=null,blast,bar=[start,1.6,.6,1.2],low=.03,shade=.9,share=1,bold=1,ends=2,roll}){
+export function writing(w,text,{middle,sway=1,facing,line,colors,layout=0,when:{start,written,flash=written,free},from=null,blast,bar=[start,1.6,.6,1.2],low=.03,shade=.9,share=1,bold=1,ends=2,roll}){
   const own=penned(text),half=[text.wide*line/2,text.high*line/2],list=colors.length<2?[colors[0],colors[0]]:colors.slice(0,3),place=blast?.place??middle
   const uniforms={...w.uniforms,...tonesOf(list,'#ffb4a0'),sheet:{value:new Vector4(...half,line,list.length)},order:{value:new Vector3(layout,1,ends)},middle:{value:new Vector4(...middle,sway)},
-    when:{value:new Vector4(start,written-start,free-start,from===null?0:start-from)},bar:{value:new Vector4(...bar)},blast:{value:new Vector4(...place,blast?.power??5)},nib:{value:nibOf(own.full)*bold},low:{value:low},shade:{value:shade}}
+    span:{value:written-start},when:{value:new Vector4(start,flash-start,free-start,from===null?0:start-from)},bar:{value:new Vector4(...bar)},blast:{value:new Vector4(...place,blast?.power??5)},nib:{value:nibOf(own.full)*bold},low:{value:low},shade:{value:shade}}
   const all={...w,uniforms},kit={page:standing(facing),light:page+lens},metres=([x,y,turn])=>[x*line,y*line,turn,hueOf(layout,x*line/half[0],y*line/half[1])]
   const strokes=own.pieces.map(([ends1,first,last,fuel])=>[ends1.map(v=>v*line),first,last,fuel]),spots=own.spots.map(metres)
   if(shade>0)shadeOf(all,strokes,{...kit,order:9})

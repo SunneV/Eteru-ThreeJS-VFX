@@ -8,9 +8,11 @@ import {LONG,MIDDLE,SHOW,TALL} from './timing.js'
 
 // Under its flag a country writes Happy New Year in its own language, in sparks
 // that the first blow throws down, and the second blow tears the letters apart.
+// All pens start with the blow, so that a flag that stands for one bar of music
+// can be read. The letters flare up on the second beat of that bar.
 // greeting 1: between the flag and the ground. greeting 2: for a flag high in
 // the air, as wide as the flag, with the name of the country in gold.
-export const INK={pen:SHOW.blow+.22,whole:SHOW.blow+.60,named:SHOW.blow+.80,free:SHOW.rip+.03}
+export const INK={pen:SHOW.blow-.02,whole:SHOW.blow+.45,named:SHOW.blow+.55,flash:SHOW.blow+.60,free:SHOW.rip+.03}
 // A bar of music has a beat at 0, 3 and 6 eighths, as the flag has it.
 const BAR=1.6,barOf=bar=>[SHOW.blow,bar,.375*bar,.75*bar],LOW=[.15,2.2]
 // Metres: the room under a high flag, the largest line, the line of the name.
@@ -67,6 +69,6 @@ export function greeting(w,mode,country,facing,seed,bar){
   const code=countries[country],text=greetingOf(code),name=mode>1?setText(nameOf(code),{space:.12}):null
   const {line,y,under,below}=placed(mode,w.own.size,text,name),{colors,layout}=coloursOf(code,text.lines.length),roll=dice(seed,64)
   const all={facing,roll,bar:barOf(bar||BAR),blast:{place:[0,MIDDLE,0],power:mode>1?9:7},low:mode>1?-60:.03}
-  writing(w,text,{...all,middle:[0,y,.40],line,colors,layout,when:{start:INK.pen,written:INK.whole,free:INK.free},from:SHOW.blow})
-  if(name)writing(w,name,{...all,middle:[0,below,.40],line:under,colors:[GOLD],when:{start:INK.whole,written:INK.named,free:INK.free+.08},share:.4,bold:1.12})
+  writing(w,text,{...all,middle:[0,y,.40],line,colors,layout,when:{start:INK.pen,written:INK.whole,flash:INK.flash,free:INK.free},from:SHOW.blow})
+  if(name)writing(w,name,{...all,middle:[0,below,.40],line:under,colors:[GOLD],when:{start:INK.pen,written:INK.named,flash:INK.flash,free:INK.free+.08},share:.4,bold:1.12})
 }
