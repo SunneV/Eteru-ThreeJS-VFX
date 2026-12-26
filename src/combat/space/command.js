@@ -16,7 +16,8 @@ export const weaponOf=id=>spaceWeapons.find(entry=>entry.id===Number(id))??space
 const clamp=(value,min,max,base)=>Number.isFinite(+value)&&value!==''?Math.max(min,Math.min(max,Math.round(+value))):base
 const wing=value=>Array.isArray(value)?value:typeof value==='string'&&value?value.split(','):[]
 const flag=v=>[true,1,'1','true'].includes(v)
-const arsenal={shrike:1,manta:7,caldera:8,arbalest:12,vesper:5,rampart:3,meridian:11,aerie:15,kestrel:2,monolith:4,eclipse:3}
+const arsenal={shrike:1,manta:7,caldera:8,arbalest:12,vesper:5,rampart:3,meridian:11,aerie:15,kestrel:2,monolith:4,eclipse:3,
+  lamprey:10,thresher:13,leviathan:11,splinter:0,prisma:12,cathedra:3}
 function division(input,left){
   const key=left?'attacker':'defender',count=key+'s',ships=left?'leftWing':'rightWing'
   const lead=shipClass(input[key],left?'shrike':'caldera')

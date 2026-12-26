@@ -110,6 +110,7 @@ export function fleetArtillery(parent,actors,packets,plan){
       if(!actor.group.visible)continue
       const targets=opponents[actor.unit.id]
       for(const gun of actor.guns){
+        if(gun.bare)continue
         const opponent=targets[gun.slot%targets.length]
         pulse.setX(n,track(actor,gun,opponent,t,plan.rate))
         guns.setMatrixAt(n++,pose.matrix)

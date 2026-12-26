@@ -2,6 +2,9 @@ import * as T from 'three'
 import {drydock} from './drydock.js'
 import {plating} from './plating.js'
 import {classes} from './classes.js'
+import {styles} from './styles.js'
+import {living} from './fleets/living.js'
+import {prism} from './fleets/prism.js'
 import {foundry} from './foundry.js'
 import {carrier} from './carrier.js'
 import {eclipse} from './eclipse.js'
@@ -10,7 +13,7 @@ import {exhaust} from './engines.js'
 
 const iron='#252e39',coal='#101720',steel='#455365',bone='#727f89'
 const cyan='#2798bb',red='#6b3533',brass='#96694d',amber='#ce6423'
-const builders={shrike:interceptor,caldera:frigate,...foundry,...capital,...carrier,eclipse}
+const builders={shrike:interceptor,caldera:frigate,...foundry,...capital,...carrier,eclipse,...living,...prism}
 
 // Shrike. A swept interceptor with a hollow rail running under the bridge.
 function interceptor(d,small){
@@ -142,5 +145,5 @@ export function buildShip(parent,key,compact){
   parent.add(group)
   const color=classes[key].paint
   const body=builders[key](drydock(group,group.name,color,classes[key].scale),compact)
-  return {...body,group,thrust:exhaust(color)}
+  return {...body,group,thrust:exhaust(color,styles[classes[key].style]?.flame)}
 }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {classes} from './classes.js'
 import {eclipseSeats} from './eclipse.js'
+import {styles} from './styles.js'
 
 // Mount coordinates are unscaled shipyard positions. Rotation, recoil,
 // muzzle flashes and projectiles always use the same local datum.
@@ -20,7 +21,14 @@ const mounts={
   eclipse:eclipseSeats.flatMap(row=>mirrored(...row)),
   monolith:[...mirrored(1.58,2.12,.76),...mirrored(1.58,-1.86,.76),...mirrored(-1.92,4.91,1.43),...mirrored(-1.92,-4.32,1.43)]
 }
-const length={caldera:.67,arbalest:.81,vesper:.98,rampart:1.28,meridian:1.33,aerie:1.11,monolith:1.38,eclipse:.88}
+const bow=(x,y=0)=>[[x,y,0]]
+Object.assign(mounts,{
+  thresher:[...bow(4.3),...mirrored(.6,.62,1.05),...mirrored(-1.2,.6,.95)],
+  leviathan:[...bow(6.9,-.2),...mirrored(2.6,1.5,2.05),...mirrored(.2,1.9,2.2),...mirrored(-2.4,1.3,1.6)],
+  prisma:[...bow(4.9),...mirrored(.9,-.6,1.05),[.9,1.2,0]],
+  cathedra:[...bow(6.1),[-.1,2.4,0],[-.1,-2.2,0],...mirrored(1.7,1.5,1.3),...mirrored(1.7,-1.3,1.3)]
+})
+const length={thresher:.42,leviathan:.6,prisma:.4,cathedra:.6,caldera:.67,arbalest:.81,vesper:.98,rampart:1.28,meridian:1.33,aerie:1.11,monolith:1.38,eclipse:.88}
 
 function station(key,point,slot,battery){
   const [x,y,z]=point
@@ -29,7 +37,7 @@ function station(key,point,slot,battery){
   if(battery)pivot.z+=Math.sign(z)*size*.125
   else if(key==='monolith')pivot.z+=Math.sign(z)*size*.08
   else pivot.y+=Math.sign(y)*size*.119
-  return {pivot,size,slot,battery,orders:[]}
+  return {pivot,size,slot,battery,bare:!!styles[classes[key].style]?.bare,orders:[]}
 }
 
 export function hardpoints(key){
