@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"轨道攻击",
   fleet_evasion:"规避",
   fleet_cameraRange:"镜头范围",
+  fleet_veil:"命中前隐形的护盾",
   fleet_carrierWing:"舰载机群",
   fleet_barrage:"火力封锁",
   fleet_steel:"先锋",

@@ -36,7 +36,8 @@ function shield(group,s){
   const reference=mode==='break'&&record.variant===0?'laser':interceptors[record.variant]
   const bolt=spaceWeapons.find(entry=>weaponProfile(entry.variant)===reference)
   const field=makeField(group,{...quality(s),center,radii:radius,point,normal,mode,colors:s.colors,
-    force:s.force,shockRadius:s.shockRadius,spall:s.spall,period:s.duration,weaponId:bolt.id},record)
+    force:s.force,shockRadius:s.shockRadius,spall:s.spall,period:s.duration,weaponId:bolt.id,
+    veil:s.veil??0,linger:mode==='absorb'?1:.4},record)
   const shot=isShot(mode)?makeWeapon(group,{...quality(s),scale:.53+.34*(s.force??1),from,point,to,normal,mode,
     impact:mode==='break'||reference==='rocket'||reference==='void'},bolt):null
   return t=>{

@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"การกระจายความลึก",
   shockReach:"ระยะคลื่นกระแทก",
   barrierDebris:"เศษซากม่านพลัง",
+  invisibleUntilHit:"ล่องหนจนกว่าจะถูกยิง",
   shake:"การสั่น",
   cameraTravel:"ระยะเคลื่อนกล้อง",
   smoothing:"ความนุ่มนวล",

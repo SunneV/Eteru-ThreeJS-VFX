@@ -9,7 +9,7 @@ export const spaceResponses=['absorb','impact','break','raise']
 export const tactics=['duel','intercept','wing','broadside','line','orbit','evasion','belt','raid','pincer','eclipse','titans','armada','laststand']
 export const entries=['warp','rift','pulse','none']
 export const spaceRange={min:12,max:100,default:16}
-export const limits={attackers:[1,6],defenders:[1,6],salvos:[1,4],tempo:[60,160],screen:[0,16],cameraRange:[65,150]}
+export const limits={attackers:[1,6],defenders:[1,6],salvos:[1,4],tempo:[60,160],screen:[0,16],cameraRange:[65,150],veil:[0,100]}
 export const fieldOf=id=>spaceFields.find(entry=>entry.id===Number(id))??spaceFields[0]
 export const weaponOf=id=>spaceWeapons.find(entry=>entry.id===Number(id))??spaceWeapons[0]
 
@@ -55,7 +55,7 @@ export function spaceConfig(input={}){
     distance:clamp(input.distance,spaceRange.min,spaceRange.max,spaceRange.default),
     camera:input.camera==='side'?'side':'cinema',compact:flag(input.compact??(Number(input.lod)>=2)),
     force:clamp(input.force,30,180,100),seed:clamp(input.seed,0,2147483647,731),
-    spread:clamp(input.spread,0,100,82),colors}
+    spread:clamp(input.spread,0,100,82),veil:clamp(input.veil,...limits.veil,100),colors}
 }
 
 // Plain command objects feed the catalog, copyable URLs and the MCP schema.

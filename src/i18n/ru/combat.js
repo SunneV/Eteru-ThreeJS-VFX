@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Орбитальная атака",
   fleet_evasion:"Уклонение",
   fleet_cameraRange:"Дальность камеры",
+  fleet_veil:"Щит невидим до попадания",
   fleet_carrierWing:"Палубная авиация",
   fleet_barrage:"Заградительный огонь",
   fleet_steel:"Авангард",

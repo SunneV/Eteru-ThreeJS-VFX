@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"Tiefenausbreitung",
   shockReach:"Schockreichweite",
   barrierDebris:"Barrierentrümmer",
+  invisibleUntilHit:"Unsichtbar bis zum Treffer",
   shake:"Erschütterung",
   cameraTravel:"Kamerafahrt",
   smoothing:"Glättung",

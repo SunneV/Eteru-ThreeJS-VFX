@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Atak orbitalny",
   fleet_evasion:"Unik",
   fleet_cameraRange:"Zasięg kamery",
+  fleet_veil:"Tarcza niewidzialna do trafienia",
   fleet_carrierWing:"Skrzydła lotniskowca",
   fleet_barrage:"Ogień zaporowy",
   fleet_steel:"Awangarda",

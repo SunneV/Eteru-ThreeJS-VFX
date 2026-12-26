@@ -60,6 +60,9 @@ const weapons=[
   ['Photon Fusillade','Golden photon bolts strike in quick succession across a target or converge on a single point.','Light','bb310a ffc94a fffce3',.63,'pulse','volley',
     'photon fusillade bolts golden rapid burst salvo spread scatter barrage']
 ]
+// How hard a round of each weapon shakes the field it lands on.
+const heft={laser:.8,twin:.8,arc:.74,prism:.95,drill:1.1,plasma:1.14,solar:1.25,comet:.62,rocket:1.36,swarm:.7,void:1.4,rail:1.2,pulsar:1.42,pulse:.5}
+export const weaponWeight=variant=>heft[weaponProfile(variant)]??1
 export const breachDelay=.24
 export const fieldDuration=5.4
 export const launchDelay=.6
@@ -74,7 +77,7 @@ const base=([short,name,element,swatches],variant)=>({
 export const spaceFields=fields.map((row,i)=>({
   ...base(row,i),id:5017+i,kind:'spacefield',cat:'space-fields',
   keywords:'space game force field energy shield fleet barrier starship defense '+row[4],
-  loop:true,duration:fieldDuration,shieldMode:'absorb',force:1,shockRadius:1,spall:1,impactX:0,impactY:0
+  loop:true,duration:fieldDuration,shieldMode:'absorb',force:1,shockRadius:1,spall:1,veil:.7,impactX:0,impactY:0
 }))
 export const spaceWeapons=weapons.map((row,i)=>({
   ...base(row,i),id:5029+i,kind:'spaceweapon',cat:'space-weapons',

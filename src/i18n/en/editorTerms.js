@@ -38,6 +38,7 @@ export default {
   depthSpread:"Depth spread",
   shockReach:"Shock reach",
   barrierDebris:"Barrier debris",
+  invisibleUntilHit:"Invisible until hit",
   shake:"Shake",
   cameraTravel:"Camera travel",
   smoothing:"Smoothing",

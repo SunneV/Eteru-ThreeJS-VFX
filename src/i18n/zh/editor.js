@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"深度扩散",
   shockReach:"冲击范围",
   barrierDebris:"屏障碎片",
+  invisibleUntilHit:"命中前隐形",
   shake:"震动",
   cameraTravel:"相机移动幅度",
   smoothing:"平滑",

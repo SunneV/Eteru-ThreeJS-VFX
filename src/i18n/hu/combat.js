@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Orbitális támadás",
   fleet_evasion:"Kitérés",
   fleet_cameraRange:"Kameratávolság",
+  fleet_veil:"Pajzs láthatatlan a találatig",
   fleet_carrierWing:"Fedélzeti kötelék",
   fleet_barrage:"Zárótűz",
   fleet_steel:"Élcsapat",

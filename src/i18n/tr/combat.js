@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Yörünge saldırısı",
   fleet_evasion:"Kaçınma",
   fleet_cameraRange:"Kamera mesafesi",
+  fleet_veil:"İsabete kadar görünmez kalkan",
   fleet_carrierWing:"Gemi filosu",
   fleet_barrage:"Baraj ateşi",
   fleet_steel:"Öncüler",

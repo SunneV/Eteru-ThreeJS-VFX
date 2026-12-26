@@ -1877,6 +1877,7 @@ export const editorTerms={
   depthSpread:"Разброс по глубине",
   shockReach:"Дальность ударной волны",
   barrierDebris:"Обломки барьера",
+  invisibleUntilHit:"Невидим до попадания",
   shake:"Тряска",
   cameraTravel:"Перемещение камеры",
   smoothing:"Сглаживание",

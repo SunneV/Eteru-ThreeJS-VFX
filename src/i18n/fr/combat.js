@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Attaque orbitale",
   fleet_evasion:"Esquive",
   fleet_cameraRange:"Portée de caméra",
+  fleet_veil:"Bouclier invisible jusqu’à l’impact",
   fleet_carrierWing:"Escadrilles embarquées",
   fleet_barrage:"Tir de barrage",
   fleet_steel:"Avant-garde",

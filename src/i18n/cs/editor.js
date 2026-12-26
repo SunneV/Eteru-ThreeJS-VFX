@@ -1876,6 +1876,7 @@ export const editorTerms={
   depthSpread:"Šíření do hloubky",
   shockReach:"Dosah rázové vlny",
   barrierDebris:"Úlomky bariéry",
+  invisibleUntilHit:"Neviditelný do zásahu",
   shake:"Otřes",
   cameraTravel:"Posun kamery",
   smoothing:"Vyhlazení",

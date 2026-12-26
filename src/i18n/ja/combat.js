@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"軌道攻撃",
   fleet_evasion:"回避",
   fleet_cameraRange:"カメラ範囲",
+  fleet_veil:"命中まで見えないシールド",
   fleet_carrierWing:"艦載航空隊",
   fleet_barrage:"弾幕",
   fleet_steel:"ヴァンガード",

@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"Mélységi szóródás",
   shockReach:"Lökéshatótáv",
   barrierDebris:"Védőfal-törmelék",
+  invisibleUntilHit:"Láthatatlan a találatig",
   shake:"Rázkódás",
   cameraTravel:"Kameramozgás",
   smoothing:"Simítás",

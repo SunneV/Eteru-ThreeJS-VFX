@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"奥行きの広がり",
   shockReach:"衝撃の到達距離",
   barrierDebris:"バリアの破片",
+  invisibleUntilHit:"命中まで不可視",
   shake:"シェイク",
   cameraTravel:"カメラの移動量",
   smoothing:"スムージング",

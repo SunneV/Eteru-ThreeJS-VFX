@@ -39,6 +39,7 @@ export const numberFields={
   branches:['Branches',0,18,1,''],voltage:['Voltage',.2,2,.05,'×'],width:['Arc thickness',.35,2.5,.05,'×'],
   volume:['Air scatter',0,2,.05,'%'],parallax:['Depth spread',.25,2,.05,'×'],
   shockRadius:['Shock reach',.3,1.8,.05,'%'],spall:['Barrier debris',0,2,.05,'%'],
+  veil:['Invisible until hit',0,1,.01,'%'],
   shake:['Shake',0,1.5,.01,'%'],travel:['Camera travel',0,1.5,.01,'%'],smoothing:['Smoothing',0,1,.01,'%'],
   impactBlur:['Impact blur',0,1,.01,'%'],holdMs:['Hit stop',0,500,1,' ms'],
   lensBlur:['Depth of field',0,1.5,.01,'%'],resolve:['Edge resolve',0,1,.01,'%'],air:['Light scatter',0,1.5,.01,'%'],
