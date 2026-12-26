@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eteru VFX • Przegląd</title><link rel="stylesheet" href="/board.css">
+<header><strong>✧ Eteru <em>VFX</em></strong><div id="switch"><button id="fxTab" class="active">Efekty</button><button id="battleTab" title="Pojedynki i bitwy flot">Bitwy</button><button id="teamTab">Agenci</button><button id="recheckTab" title="Oceń poprawione efekty">Po poprawkach</button></div><b id="task"></b><progress id="bar"></progress><span id="counts"></span><small id="live">Łączenie…</small></header>
+<main><aside>
+<input type="search" id="search" autocomplete="off" placeholder="Szukaj nazwy lub ID" aria-label="Wyszukaj efekt">
+<select id="filter" aria-label="Filtruj efekty"><option value="">Wszystkie efekty</option>
+<option value="recheck">Po poprawkach · do ponownej oceny</option>
+<option value="unrated">Do oceny</option>
+<option value="rated">Ocenione</option>
+<option value="unseen">Jeszcze nieoglądane</option>
+<option value="seen">Odwiedzone</option>
+<option value="ready">Gotowe porównania</option>
+<option value="classic">Tarcze klasyczne</option>
+<option value="still">Dawniej nieruchome</option>
+<option value="powered">Bastion</option>
+<option value="space">Space Game</option>
+<option value="spacefield">Pola siłowe</option>
+<option value="spaceweapon">Broń kosmiczna</option>
+<option value="combat">Bitwy i pojedynki</option>
+<option value="tuned">Ziarno, pętle i kadry</option>
+<option value="notes">Z opinią</option>
+<option value="bad">Do poprawy</option></select>
+<nav></nav></aside>
+<article>
+<div class="row heading">
+<button id="prev" title="Poprzedni efekt (←)" aria-label="Poprzedni efekt">‹</button><button id="next" title="Następny efekt (→)" aria-label="Następny efekt">›</button>
+<h1 id="name"></h1><button id="copy" aria-label="Kopiuj nazwę i numer" title="Kopiuj nazwę i numer"></button>
+<a id="shuffle" target="_blank" rel="noopener" title="Otwórz w Eteru VFX z nowym ziarnem" aria-label="Wylosuj nowe ziarno"></a>
+<a id="open" target="_blank" rel="noopener">Otwórz efekt ↗</a></div>
+<div id="tabs"></div><div id="pair"></div>
+<div class="row controls"><button id="pause">Pauza</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Przewiń obie wersje"><output id="time"></output><button id="slow">1×</button><button id="speaker" hidden aria-pressed="false"></button><button id="expand" title="Pełny ekran" aria-label="Pełny ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button></div>
+<div id="summary"><b id="changeTitle">W trakcie</b><span id="detail"></span></div>
+<section id="feedback">
+<form><b id="review">Uwagi</b><div id="vote"><button type="button" aria-label="OK" title="OK i dalej (↑)" data-vote="👍"></button><button type="button" aria-label="Nie OK" title="Nie OK i dalej (↓)" data-vote="👎"></button></div><textarea rows="1" aria-label="Komentarz" placeholder="Komentarz · ✓ lub × zapisuje i przechodzi dalej" maxlength="1150"></textarea></form>
+<div class="row"><div id="notes"></div><span id="saved" role="status"></span></div>
+<dialog><form method="dialog" id="history"><b>Opinie</b><button>Zamknij</button></form><div id="message"></div><div class="row"><button id="older">‹</button><span id="number"></span><button id="newer">›</button></div></dialog>
+</section>
+</article></main><section id="agents" hidden></section><script type="module" src="/board.js"></script></html>

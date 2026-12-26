@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"寒冷之力",
   paramViewOfTheDisc:"圆盘视角",
   paramReach:"射程",
-  paramWeightOfTheHit:"命中的分量"
+  paramWeightOfTheHit:"命中的分量",
+  paramFlightTime:"飞行时间"
 }
 
 export const creativeParts={

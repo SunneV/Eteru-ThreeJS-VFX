@@ -27,7 +27,7 @@ export const kindFields={
   phases:'[[at, label]]: default marks of one-shots',
   loopMarks:'false keeps `phases` for loops instead of quarter-cycle marks',
   cueStarts:'(state) => [onset fractions] of the named cues of one take',
-  score:'{author(s, l), barrier, marks(s), ending, layered, direct(s, i, key, lines), trim, debris}: phase score, see catalog/score.js',
+  score:'{author(s, l), barrier, ward, marks(s), ending, layered, direct(s, i, key, lines), trim, debris}: phase score, see catalog/score.js',
   search:'library data: tags, theme, reference, family filters, series, study',
   // Behaviour
   preview:'Actor action or (record) => action, optional renderer-local launch coordinates',

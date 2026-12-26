@@ -19,7 +19,7 @@ export function legacyAureole(group,r,timing){
 export function aureole(group,r,timing){
   return mount(group,r,r.variant,false,timing)
 }
-function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defaultFirst,secondHit=defaultSecond}={}){
+function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defaultFirst,secondHit=defaultSecond,petals}={}){
   // Match the protected radius in the earlier catalogue. Larger legacy
   // prefabs also scale the optional secondary layers separately.
   if(legacy&&r.size>1.16)group.scale.setScalar(1.055/r.size)
@@ -30,6 +30,9 @@ function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defau
   const stylePower={natural:.78,stylized:1.04,toon:1.19}[r.style]??1
   const entries={insignia:legacy?r.id:0,restore:1,gem,metal,pearl,seed,stylePower,hand,hitA:new T.Vector3(...a),hitB:new T.Vector3(...b),
     wind:new T.Vector2(),zt:0,p:0,openWard:0,tear:0,afterglow:0,phaseA:0,phaseB:0,forceA:0,forceB:0}
+  const profile=!legacy&&r.variationProfile
+  if(profile)entries.inlay=new T.Vector4(profile.spin,profile.density,profile.depth,profile.height)
+  if(petals)Object.assign(entries,{petalTurn:0,petalSplit:0,petalBreak:0})
   const us=Object.fromEntries(Object.entries(entries).map(([k,value])=>[k,{value}]))
   function draw(label,g,vert,frag,order,glass=false){
     const material=fxMaterial({uniforms:us,vertex:shared+vert,fragment:shared+frag,
@@ -48,7 +51,8 @@ function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defau
   }
   const panels=[]
   for(let i=0;i<(hand===3?16:1);i++)panels.push(i,0,0,0)
-  const glass=draw('Laminated light',batch(panels,hand===3?pixels(18):12*pixels(16),pixels(hand===3?36:78)),surfaceVertex,surfaceFragment,4,true)
+  const pattern=profile?'#define SEEDED_INLAY\n':''
+  const glass=draw('Laminated light',batch(panels,hand===3?pixels(18):12*pixels(16),pixels(hand===3?36:78)),pattern+surfaceVertex,pattern+surfaceFragment,4,true)
   draw('Ground engraving',new T.PlaneGeometry(12,12),floorVertex,floorFragment,2)
 
   const steady=legacy&&r.loop
@@ -99,6 +103,7 @@ function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defau
     us.phaseB.value=elapsedB
     us.forceA.value=elapsedA<0||hand===3||legacy?0:Math.exp(-5.3*elapsedA)
     us.forceB.value=elapsedB<0||hand===3||legacy?0:Math.exp(-7.3*elapsedB)
+    if(petals)petals(us)
     glass.visible=p>.183&&p<.95
     if(chips)chips.visible=p>.801&&p<.986
   }

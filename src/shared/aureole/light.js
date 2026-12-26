@@ -5,6 +5,7 @@ import {sat,hash21_a,noise2} from '../../core/glsl/index.js'
 export const shared=`
 uniform vec3 gem,metal,pearl,hitA,hitB;
 uniform vec2 wind;
+uniform float petalTurn,petalSplit,petalBreak;
 uniform float insignia,restore,zt,p,openWard,tear,afterglow,phaseA,phaseB,forceA,forceB,hand,seed,stylePower;
 const float PI=3.14159265359, TAU=6.28318530718;
 ${sat}
@@ -58,6 +59,30 @@ vec3 body(float u,float v,float panel){
     d=wheel(panel*TAU/8.+inner*.393+s*(.016+.72*profile)+v*.31);
     radius=.93+inner*.49+(.55+.97*inner)*v+(1.77-.78*inner)*sin(v*PI*.92)-.33*s*s*profile;
     y=.105+h*v-.34*s*s*profile;
+    if(insignia>0.){
+      float a=petalTurn+panel*2.39+seed*TAU;
+      float rise=sin(a)*.36+.19*sin(2.*a);
+      float bend=v*v*rise;
+      float shock=forceA*exp(-.56*distance(hitA,vec3(d.x*radius,y,d.y*radius)));
+      float flutter=.058*sin(a+v*PI)+.37*petalSplit*sin(panel);
+      vec2 sc=wheel(flutter);
+      d=mat2(sc.y,sc.x,-sc.x,sc.y)*d;
+      radius+=bend-.66*shock;
+      y+=.29*bend;
+      if(petalBreak==1.){
+        float angle=3.1*petalSplit;
+        radius*=1.-petalSplit;
+        d=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*d;
+        y=mix(y,2.52,petalSplit);
+      }else if(petalBreak==2.){
+        float side=sign(sin(panel*TAU/8.+.26+inner*.393));
+        d.x+=side*petalSplit*1.41;
+        y+=side*petalSplit*1.89;
+      }else{
+        radius+=petalSplit*(2.91+1.81*sin(panel*6.86));
+        y+=petalSplit*(1.9+1.15*cos(panel*4.)-3.72*petalSplit);
+      }
+    }
   }else if(hand==4.){
     float wall=fract(u*6.+.5)-.5;
     float corner=sqrt(wall*wall+.00015);

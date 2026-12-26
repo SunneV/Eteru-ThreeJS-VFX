@@ -1,5 +1,7 @@
 import * as api from '../src/api/index.js'
 import {mistControls} from '../src/combat/mistSettings.js'
+import {classes} from '../src/combat/space/classes.js'
+import {spaceFields,spaceWeapons,spaceResponses,spaceRange,limits,tactics,entries} from '../src/combat/space/plan.js'
 import {wingMotions} from '../src/combat/plan.js'
 import {libraryTool} from './library.mjs'
 import {ratingsTool} from './ratings.mjs'
@@ -11,16 +13,32 @@ const refSchema={description:'Effect reference: scene-fx:<scene>/<actor> (scene 
 const docSchema={type:'object',description:'An eteru-vfx/1 document (see vfx_schema). Use either ref or doc.'}
 const settingsSchema={type:'object',description:'Editor settings applied on top of the preset, e.g. {"style":"toon","mood":"none","density":1.3}. See vfx_schema of "settings".'}
 const choice=values=>({type:'string',enum:Object.keys(values)})
-export const combatSchema={type:'object',additionalProperties:false,properties:{
+const spaceChoice=items=>({type:'integer',enum:items.map(item=>item.id),
+  description:items.map(item=>item.id+' '+item.short).join(', ')})
+const spaceWing={type:'array',maxItems:limits.attackers[1]-1,items:choice(classes),
+  description:'Escort classes after the lead ship in formation order.'}
+const spaceArms={type:'array',maxItems:limits.attackers[1]-1,items:spaceChoice(spaceWeapons),
+  description:'Weapon IDs for the escort ships, one per wing slot. The lead ship uses weaponId or counterWeaponId.'}
+export const combatSchema={type:'object',additionalProperties:false,
+  description:'Use type space for opposing fleets. Pick lead ships with attacker and defender, then leftWing and rightWing for escorts. Choose returnFire, salvos, tactic and an entry effect. Use belt to dodge asteroids, raid for a fighter swarm against one dreadnought, pincer for a diving attack from above and below, or eclipse for a carrier and a dreadnought exchanging fire. For duels use a single ship per side. Camera side holds the wide shot. Cinema follows the attack.',
+  properties:{
+  attacker:choice(classes),defender:choice(classes),leftWing:spaceWing,rightWing:spaceWing,
+  leftArms:spaceArms,rightArms:spaceArms,returnFire:{type:'boolean'},
+  counterWeaponId:spaceChoice(spaceWeapons),counterFieldId:spaceChoice(spaceFields),
+  entry:{type:'string',enum:entries},tactic:{type:'string',enum:tactics},
+  ...Object.fromEntries(Object.entries(limits).map(([key,[minimum,maximum]])=>[key,{type:'integer',minimum,maximum}])),
+  spread:{type:'integer',minimum:0,maximum:100,description:'Space salvo dispersion as a percentage of the shield. Use 0 for a concentrated strike or 100 for maximum separation.'},
+  weaponId:spaceChoice(spaceWeapons),fieldId:spaceChoice(spaceFields),compact:{type:'boolean'},
+  response:{type:'string',enum:spaceResponses,description:'The shield absorbs the shot, recovers after impact, breaks to let the shot hit the hull, or assembles and disperses.'},
   wingMotion:choice(wingMotions),
   wingPitch:{type:'integer',minimum:0,maximum:60},
-  type:choice(api.attacks),variant:choice(Object.assign({},...Object.values(api.variants))),power:choice(api.powers),behavior:choice(api.behaviors),brainSeed:{type:'integer',minimum:0,maximum:2147483647},motion:choice(api.movements),wave:choice(api.waves),
+  type:choice({...api.attacks,space:true}),variant:choice(Object.assign({},...Object.values(api.variants))),power:choice(api.powers),behavior:choice(api.behaviors),brainSeed:{type:'integer',minimum:0,maximum:2147483647},motion:choice(api.movements),wave:choice(api.waves),
   durability:choice({hits:1,hp:1}),wardHp:{type:'integer',minimum:50,maximum:1500},
   shell:choice({hex:1,glass:1,prism:1,tide:1}),barrierId:{type:'integer',minimum:0,maximum:999999},
   fractureMs:{type:'integer',minimum:350,maximum:3000},
   ...Object.fromEntries(Object.entries(mistControls).map(([key,{min,max}])=>[key,{type:'integer',minimum:min,maximum:max}])),
   mist:{type:'boolean'},camera:choice({cinema:1,side:1}),protector:{type:'integer',minimum:0,maximum:api.maxOpponents},fortitude:{type:'integer',minimum:1,maximum:40},
-  distance:{type:'integer',minimum:api.arenaRange.min,maximum:api.arenaRange.max,description:'Initial formation distance in metres.'},
+  distance:{type:'integer',minimum:api.arenaRange.min,maximum:Math.max(api.arenaRange.max,spaceRange.max),description:'Initial formation distance in metres. Space Combat uses '+spaceRange.min+' to '+spaceRange.max+'.'},
   enemies:{type:'integer',minimum:1,maximum:api.maxOpponents},count:{type:'integer',minimum:1,maximum:6},
   shots:{type:'integer',minimum:1,maximum:api.maxShots},aim:choice(api.patterns),focus:{type:'integer',minimum:0,maximum:api.maxOpponents-1},
   defenses:{type:'array',items:choice(api.reactions),maxItems:api.maxOpponents},impact:choice(api.impacts),
@@ -55,10 +73,10 @@ const target={type:'string',enum:Object.keys(api.targets)}
 
 export const tools=[
   {name:'vfx_search',title:'Search effects',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:`Find effects in the published catalog (${api.catalogSize()} presets) or in workspace drafts. Use scope attacks for Combat Studio recipes accepted by vfx_preview. Use scope scene-effects for timed scene variants. Search names, descriptions, elements and series or filter by type, kind, family and element. Returns one result per variant family unless filters.family is set. Entries include ref, name, kind, type, element, duration and palette.`,
+    description:`Find effects in the published catalog (${api.catalogSize()} presets) or in workspace drafts. Use scope attacks for Fantasy Combat or fleets for Space Combat. Both return combat configurations accepted by vfx_preview and vfx_video. Search for a ship class, a tactic or a weapon in fleets. Use scope scene-effects for timed scene variants. Search names, descriptions, elements and series or filter by type, kind, family and element. Returns one result per variant family unless filters.family is set. Entries include ref, name, kind, type, element, duration and palette.`,
     inputSchema:{type:'object',additionalProperties:false,properties:{
       query:{type:'string',description:'Words, e.g. "fire orb", or "#4767" for one ID.'},filters:filtersSchema,
-      scope:{type:'string',enum:['catalog','drafts','all','scene-effects','attacks'],default:'catalog'},
+      scope:{type:'string',enum:['catalog','drafts','all','scene-effects','attacks','fleets'],default:'catalog'},
       limit:{type:'integer',minimum:1,maximum:100,default:20},cursor:{type:'string',description:'"next" from the previous page.'}}}},
   {name:'vfx_get',title:'Get an effect document',annotations:{readOnlyHint:true,openWorldHint:false},
     description:'Fetch an eteru-vfx/1 document: header (name, palette, duration, taxonomy), the renderer kind and params (effect) or layers (composition). resolve=true inlines references and adds derived phases and contact events. settings=true also returns the full editor state used for exports.',
@@ -92,7 +110,7 @@ export const tools=[
       outcome:{type:'object'},camera:{type:'object'},inputs:{type:'object'},anchors:{type:'object'},
       save_as:{type:'string',description:'Draft name; defaults to the name.'}}}},
   {name:'vfx_preview',title:'Preview frames',annotations:{readOnlyHint:true,openWorldHint:false},
-    description:'Use combat for an attack-first preview without a preset, or give ref or doc. Render a few frames of an effect with the editor renderer in a headless browser and return one PNG strip. First call starts the browser (a few seconds).',
+    description:'Use combat for a fantasy attack or a space duel with a force field and ship weapons, or give ref or doc. Render a few frames of an effect with the editor renderer in a headless browser and return one PNG strip. First call starts the browser (a few seconds).',
     inputSchema:{type:'object',additionalProperties:false,properties:{ref:refSchema,doc:docSchema,settings:settingsSchema,
       ...actionOptions,combat:combatSchema,
       actor:{type:'string',enum:Object.keys(api.PREVIEW_MODES),default:'off',description:'Choose auto to use the same action as the studio.'},

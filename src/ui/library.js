@@ -33,6 +33,10 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
   }
   let lastResults=[],layout='auto',viewMode='list',order='all',navOffset=0
   let {search,browse,expanded}=catalogLocation()
+  if(browse.group==='space'||browse.group.startsWith('space-')){
+    scope=sections().byKey.get(browse.group==='space'?'use~space':'use~space~'+browse.group)
+    browse.group='all'
+  }
   const sectionOf=e=>sections().sectionOf(e)
   const {thumbnail,cardInner,collectionRows}=createLibraryCards({btn,esc,artFor,exactId,sectionOf,collapsed})
   const graph=createLibraryGraph({dialog,btn,esc,thumbnail,exactId,getCurrent,results})

@@ -1,3 +1,4 @@
+import {wardContact} from '../../core/wardModes.js'
 import {takeOf} from '../../core/forms.js'
 import {kindOf} from '../../core/registry.js'
 
@@ -21,7 +22,7 @@ export function contacts(s){
 }
 // The contacts of the kind, moved by the time a version adds before and after.
 function ownContacts(s){
-  const {lead,tail}=takeOf(s),of=kindOf(s.kind).contacts
+  const {lead,tail}=takeOf(s),of=kindOf(s.kind).contacts??(s.shieldMode?wardContact:null)
   if(!lead&&!tail)return of?.(s)||quiet
   const first=s.duration-lead-tail
   return (of?.({...s,duration:first})||quiet).map(e=>({...e,at:(lead+e.at*first)/s.duration}))

@@ -4,7 +4,7 @@ export function unreal(spec){
   const {id,columns,rows,size,pad,frames,loop,interpolate,atlas}=spec
   const duration=Math.max(.000001,Number(spec.duration)).toFixed(8)
   const shader=`// SPDX-License-Identifier: Apache-2.0
-// Eteru-ThreeJS-VFX #${id} · UE5 Custom expression, CMOT Float 4
+// Eteru VFX #${id} · UE5 Custom expression, CMOT Float 4
 // Inputs: Sheet (Texture Object), Coords (float2), AgeSeconds (float).
 const float frameCount = ${frames}.0;
 const float durationSeconds = ${duration};
@@ -30,7 +30,7 @@ float opacity = lerp(a.a, b.a, w);
 float3 energy = lerp(a.rgb * a.a, b.rgb * b.a, w);
 return float4(energy / max(0.000001, opacity), opacity);
 `
-  const readme=`# Eteru-ThreeJS-VFX #${id} · Unreal Engine 5
+  const readme=`# Eteru VFX #${id} · Unreal Engine 5
 
 Import the root-level ${atlas} into your project as a color texture with sRGB
 and alpha enabled. Use NoMipmaps, Bilinear filtering, Clamp on X and Y, and

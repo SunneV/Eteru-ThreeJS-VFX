@@ -2,6 +2,8 @@
 
 Open the middle workspace card, select **Combat** on the editor toolbar, or open [a heavy blade wave](http://127.0.0.1:8080/?combat=wave&power=heavy&wave=rift&skin=eclipse&motion=dash&count=3&enemies=3&defenses=ward,hit,evade). Click the dummy head on the toolbar to return to the workspaces. The browser tab uses the same SVG icon. The previous preset, document and timeline layout remain available. **Just VFX** includes the earlier effect library, grouped by use. Pick a preset and use **Context** for its original equipment preview.
 
+The arena switch selects **Fantasy Combat** or [**Space Combat**](SPACE-COMBAT.md). Use Fantasy for characters and Space for starships. Both have a configurable attack catalog, Shuffle and seeded rerolls. Switching back restores the current setup in the other arena.
+
 ## Directing an attack
 
 Press **K** for the [attack catalog](http://127.0.0.1:8080/?library=attacks). It groups 39 variants into Blade, Magic, Ranged and Special. Search in English or Polish. **L** picks an attack from the current results. **Shuffle** changes attacks after each take. **Reroll** keeps the attack and changes the seed.

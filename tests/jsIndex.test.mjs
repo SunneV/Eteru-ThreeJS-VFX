@@ -100,7 +100,7 @@ test('JS modal changes data, copies only matches, then selects the full source o
   t.mock.method(window.HTMLAnchorElement.prototype,'click',function(){saved=this.download})
   t.mock.method(globalThis,'setTimeout',()=>0)
   $('download').click()
-  assert.equal(saved,'Eteru-ThreeJS-VFX-effects.js')
+  assert.equal(saved,'Eteru-VFX-effects.js')
   assert.equal(await blob.text(),code.value)
   denied=true
   $('copy').click()

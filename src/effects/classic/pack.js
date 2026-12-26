@@ -2,6 +2,8 @@
 import {defineKind,definePack} from '../../core/registry.js'
 import {takeOf} from '../../core/forms.js'
 import {period} from './period.js'
+import {setupWard} from '../wards/catalog.js'
+import {wardModes} from '../../core/wardModes.js'
 import {classicContacts} from './contacts.js'
 import {portalRows} from '../../core/controls.js'
 
@@ -39,7 +41,7 @@ set('crystals aura runes vines heal',{controls:{measure:'aura'}})
 set('shield',{controls:{rigid:true,steady:true}})
 set('steps',{normalize:e=>{e.mods=[]}})
 set('flame',{normalize:e=>{if(!e.keepMods)e.mods=e.mods.filter(k=>k!=='smoke'&&k!=='sparks')}})
-set('shield',{normalize:e=>{if(e.loop)e.shieldMode='still'}})
+set('shield rain aura vortex smoke',{normalize:setupWard,score:{ward:true}})
 set('portal',{defaults:{realm:2,depth:1,aperture:1}})
 
 set('dust shards',{search:{taxonomy:{type:'debris',role:'ambient',archetype:'debris-fracture'}}})
@@ -74,7 +76,7 @@ const stdIface=(anchors,events=[],actions=['start','stop','fade'])=>({interface:
 set('sparks smoke flame motes aura runes orb vines',stdIface({origin:[0,0,0],ground:[0,0,0]}))
 set('burst implosion nova',stdIface({origin:[0,1,0],impact:[0,0.4,0],ground:[0,0,0]},['blast','impact']))
 set('projectile',stdIface({origin:[0,0,0],muzzle:[0,1.2,-2],target:[0,1.2,2],impact:[0,1.2,2]},['contact','impact'],['launch','start','stop']))
-set('shield',stdIface({origin:[0,0,0],impact:[0,1.5,0]},['contact','impact','break'],['impact','break','raise','still','powered']))
+set('shield',stdIface({origin:[0,0,0],impact:[0,1.5,0]},['contact','impact','break'],Object.keys(wardModes)))
 set('slash',stdIface({origin:[0,1.2,0],impact:[0,1.2,1.5]},['cut','impact']))
 set('beam bolt crack',stdIface({origin:[0,0,0],muzzle:[0,1.5,0],target:[0,1.5,4],impact:[0,1.5,4]},['contact','impact']))
 set('vortex portal',stdIface({origin:[0,1.2,0],ground:[0,0,0]},['blast']))
@@ -92,7 +94,7 @@ function classifyClassic(e,{categoryKey,base}){
   if(e.lootBeam)return {type:'loot',role:'feedback',archetype:'beam-ray'}
   if(e.blackHoleOrb)return {type:'rift',role:'attack',archetype:'vortex-gravity'}
   if(e.sandstorm)return {type:'weather',role:'environment',archetype:'weather-sky'}
-  if(e.energyWall||e.aureoleWard||e.hexShield||e.domeShield)return {type:'barrier',role:'defense',archetype:'shield-barrier'}
+  if(e.shieldMode||e.energyWall||e.aureoleWard||e.hexShield||e.domeShield)return {type:'barrier',role:'defense',archetype:'shield-barrier'}
   if(e.dashTrail)return {type:'trail',role:'movement',archetype:'aura-trail'}
   if(categoryKey==='barriers-shields')return {type:base.type==='aura'?'buff':'barrier',role:'defense',archetype:base.type==='aura'?'aura-trail':'shield-barrier'}
   if(categoryKey==='teleportation')return {type:base.type==='portal'?'portal':'trail',role:'movement',archetype:base.type==='portal'?'vortex-gravity':'aura-trail'}

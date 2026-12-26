@@ -117,7 +117,7 @@ export function createEditorStatus(notice,loader){
       loader.querySelector('#retry').textContent=t('navigation.tryAgain')
       loader.querySelector('#pack').textContent=t('navigation.downloadSourceZip')
     })
-    loader.innerHTML=`<b>Eteru-ThreeJS-VFX</b><p>${th('navigation.the3dPreviewRequiresWebGl2')}</p><button class="action green" id="retry">${th('navigation.tryAgain')}</button><button class="action" id="pack">${th('navigation.downloadSourceZip')}</button>`
+    loader.innerHTML=`<b>Eteru VFX</b><p>${th('navigation.the3dPreviewRequiresWebGl2')}</p><button class="action green" id="retry">${th('navigation.tryAgain')}</button><button class="action" id="pack">${th('navigation.downloadSourceZip')}</button>`
     loader.querySelector('#retry').onclick=()=>location.reload()
     loader.querySelector('#pack').onclick=saveSource
   }

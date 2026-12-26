@@ -1,4 +1,4 @@
-export function elementSurfaces({move}){
+export function elementSurfaces({move,gale}){
   const waterShade=`
     vec3 noiseOffset=vec3(macro-.5,fine-.5,grain-.5)*.48;
     vec3 n=${move===2?'facet(noiseOffset)':'normalize(streamNormal+noiseOffset+vec3(.00001))'};
@@ -34,7 +34,7 @@ export function elementSurfaces({move}){
   `
   const cloud=`
     vec2 h=q*2.1+flowCoord*34.;
-    float n=V(h+V(h*1.52-t*.41)*1.3);
+    float n=V(h+V(h*1.52-${gale?'eddy':'t'}*.41)*1.3);
     float m=smoothstep(.03,.85,n+.03-dot(q,q)*.68);
     col=mix(mid,hot,n)*.72;
     alpha*=m*sat(1.-dot(q,q));

@@ -4,7 +4,7 @@ import {category,names} from '../i18n/lang.js'
 import {catalogTerm} from '../i18n/catalogText.js'
 import {listeners} from '../engine/listeners.js'
 import {effects} from '../catalog/collection.js'
-import {jsRows,serialize,source} from '../export/jsIndex.js'
+import {indexFilename,jsRows,serialize,source} from '../export/jsIndex.js'
 export {jsRows,serialize}
 
 function download(source){
@@ -12,7 +12,7 @@ function download(source){
   const url=URL.createObjectURL(file)
   const a=document.createElement('a')
   a.href=url
-  a.download='Eteru-ThreeJS-VFX-effects.js'
+  a.download=indexFilename
   document.body.append(a)
   try{a.click()}finally{
     a.remove()
@@ -88,7 +88,7 @@ export function createJsIndex({dialog,showModal,getCurrent,esc,icon}){
     code.scrollTop=code.scrollLeft=0
     code.lang='en'
     counters()
-    $('[data-js="file"]').textContent='Eteru-ThreeJS-VFX-effects.js'
+    $('[data-js="file"]').textContent=indexFilename
     $('[data-js="copy"]').disabled=!total
     $('[data-js="download"]').disabled=!total
     $('[data-js="clear"]').hidden=!opts.query&&!opts.kind&&opts.scope==='all'

@@ -34,11 +34,16 @@ export function elemental(group,r){
     flowCount:u(paths),hand:u(twist),reach:u(stretch),heightScale:u(lift),girth:u(width),
     variation:u(v),style:u(film?0:natural?1:brush?2:3),energy:u(r.turbulence??1),randSeed:u(rand()*37.)
   }
-  const batch=createElementalBatch({group,detail,rand,uniforms})
-  const path=streamPath({r,move})
+  const gale=move===10&&r.loop
+  if(gale){
+    uniforms.period=u(duration)
+    uniforms.eddy=u(new T.Vector2())
+  }
+  const batch=createElementalBatch({group,detail,rand,uniforms,gale})
+  const path=streamPath({r,move,gale})
   const shape=is(3,12,20,21)?coreField(batch,move,detail,r.quality==='eco'):null
-  const {waterShade,cloud,bead,spark}=elementSurfaces({move})
-  const ctx={move,fire,water,air,nature,arc,film,natural,cel,brush,paths,detail,lod,batch,path,shape,waterShade,density,cloud,bead,spark,ice,extra}
+  const {waterShade,cloud,bead,spark}=elementSurfaces({move,gale})
+  const ctx={move,gale,fire,water,air,nature,arc,film,natural,cel,brush,paths,detail,lod,batch,path,shape,waterShade,density,cloud,bead,spark,ice,extra}
   if(move===2)breaker(ctx)
   else if(!rock)stream(ctx)
   if(rock||ice)geology(ctx)
@@ -49,9 +54,9 @@ export function elemental(group,r){
     p.xz*=reach;
   `,`
     float r=length(q);
-    float m=V(q*8.+t*.41);
-    float d=V(q*22.-drift*t*.026);
-    float w=sin(r*43.-t*5.+(d-.5)*2.12+(m-.5)*2.4);
+    float m=V(q*8.+${gale?'eddy':'t'}*.41);
+    float d=V(q*22.-drift*${gale?'eddy':'t'}*.026);
+    float w=sin(r*43.-${gale?'turns(5.)':'t*5.'}+(d-.5)*2.12+(m-.5)*2.4);
     float ring=smoothstep(.62,.95,w)*(1.-smoothstep(.21,.82,r))*smoothstep(.16,.81,d);
     float pool=1.-smoothstep(.14,.83,r+.34*(m-.5));
     col=mix(deep*.36,mid,m*.61+.18);
@@ -63,6 +68,12 @@ export function elemental(group,r){
       alpha*=pool*.22+ring*.11;`}
     if(style==3.)alpha=pool*.37;
   `)
+  if(gale){
+    // The atmosphere joins this same layer after its renderer. Share the
+    // sampled displacement and wind, including for a backwards seek.
+    group.userData.atmosphereFlow={offset:uniforms.eddy.value,wind:uniforms.drift.value}
+    return galeClock(r,uniforms,duration)
+  }
   return (time,wx=0,wz=0)=>{
     const age=satTime(time)
     uniforms.phase.value=age/duration
@@ -75,4 +86,21 @@ export function elemental(group,r){
     return t
   }
   function smooth(a,b,z){const t=Math.max(0,Math.min(1,(z-a)/(b-a)));return t*t*(3-2*t)}
+}
+
+// The ambient wind is sampled in scene time. At each join the wall takes
+// its steady component alone, then smoothly admits the current gust.
+function galeClock(r,uniforms,period){
+  const tau=Math.PI*2,angle=(r.direction??0)*Math.PI/180
+  const x=(r.wind??0)*Math.sin(angle),z=-(r.wind??0)*Math.cos(angle)
+  return (time,wx=x,wz=z)=>{
+    const turns=Math.max(0,time)/period
+    const cycle=turns-Math.floor(turns)
+    const phase=cycle>1-1e-10?0:cycle
+    const a=phase*tau,bend=1-Math.cos(a)
+    uniforms.phase.value=phase
+    uniforms.t.value=phase*period
+    uniforms.eddy.value.set(Math.sin(a),bend).multiplyScalar(period/tau)
+    uniforms.drift.value.set(x+(wx-x)*bend*.5,z+(wz-z)*bend*.5)
+  }
 }

@@ -23,6 +23,11 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
     loading?.abort()
     const request=loading=new AbortController()
     try{
+      if(typeof src.render==='function'){
+        const data=await src.render(ctx,fetchAsset,request.signal)
+        if(key===src&&!request.signal.aborted)buffer=data
+        return
+      }
       const response=await fetchAsset('./'+src,{signal:request.signal})
       if(!response.ok)throw Error('HTTP '+response.status)
       const decoded=await ctx.decodeAudioData(await response.arrayBuffer())
@@ -33,8 +38,9 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
   }
   function prepare(s,track){
     if(track){
-      if(key!==track.src){
-        stop();key=track.src;buffer=null
+      const ref=track.render?track:track.src
+      if(key!==ref){
+        stop();key=ref;buffer=null
         load(key)
       }
       return buffer

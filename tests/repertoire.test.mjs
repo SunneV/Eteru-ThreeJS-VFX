@@ -78,7 +78,9 @@ test('legacy cinematic framing moves gently without force and is reversible',()=
     if(!contacts(s).length)assert.equal(a.hit+b.hit,0)
     assert.equal(motionAt({...s,viewMode:'normal'},.35).zoom,1)
   }
-  assert.equal(autoShot({...defaults,...byId.get(801)}),'fixed')
+  const shield={...defaults,...byId.get(801)}
+  assert.equal(autoShot(shield),'stage')
+  assert.equal(autoShot({...shield,shieldMode:'still'}),'fixed')
 })
 
 test('all 24 studies replay exactly after random seeks in four looks and at four LODs',()=>{

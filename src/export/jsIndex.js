@@ -30,6 +30,7 @@ function searchable(e){
 }
 const same=(a,b)=>!a||String(a).toLowerCase()===String(b).toLowerCase()
 
+export const indexFilename='Eteru-VFX-effects.js'
 export function jsRows({includeId=false,includeTiming=false,includeTaxonomy=false,
   query='',scope='all',currentId=0,favorites=new Set(),kind='',aliasesFor=null,
   type='',role='',archetype='',element='',scale='',playback='',level='',collection='',family=''}={}){
@@ -85,7 +86,7 @@ export function source(rows){
     const fields=Object.entries(row).map(([key,value])=>JSON.stringify(key)+': '+JSON.stringify(value))
     return '  { '+fields.join(', ')+' }'
   })
-  return ('const effects = [\n'+lines.join(',\n')+'\n];\n// Eteru-ThreeJS-VFX · SunneV · Apache-2.0\n')
+  return ('const effects = [\n'+lines.join(',\n')+'\n];\n// Eteru VFX · SunneV · Apache-2.0\n')
     .replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029')
 }
 export function serialize(options={}){return source(jsRows(options))}

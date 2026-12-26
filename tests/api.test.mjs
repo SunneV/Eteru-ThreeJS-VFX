@@ -90,7 +90,7 @@ test('references, search and schema',async()=>{
   const family=api.search('',{family:api.search('ember arrow',{kind:'volley'}).items[0].family},{limit:50})
   assert.ok(family.total>1&&family.items.every(e=>e.kind==='volley'))
 
-  assert.equal(api.schema('kinds').kinds.length,155)
+  assert.equal(api.schema('kinds').kinds.length,157)
   assert.ok(api.schema('babylon').properties.source.enum.includes('sun'))
   assert.equal(api.schema('volley').properties.count.maximum,24)
   assert.ok(api.schema('effect').required.includes('render'))
@@ -200,7 +200,7 @@ test('json-project equals the editor project of the same state',async()=>{
   const out=await api.exportDoc((await api.edit(4767,{palette})).doc,'json-project')
   // The editor: defaultState(id), then a colour edit replaces state.colors.
   assert.equal(out.files[0].data,project({...defaultState(4767),colors:palette}))
-  assert.equal(out.files[0].name,'eteru-threejs-vfx-4767-heart-of-the-tide.json')
+  assert.equal(out.files[0].name,'eteru-vfx-4767-heart-of-the-tide.json')
   assert.equal((await api.exportDoc(4401,'json-project')).files[0].data,project(defaultState(4401)))
   // A look change brings its profile and the look's duration (app.js ?style).
   const id=effects.find(e=>e.id<1001&&durationFor({...defaultState(e.id),...applyLook(defaultState(e.id),'toon')})!==e.duration).id
@@ -214,7 +214,7 @@ test('threejs-module of an edited preset imports in Node and plays',async()=>{
   const {makeTemplate}=await import('../scripts/assets.mjs')
   const {doc}=await api.edit(4773,{palette,render:{params:{size:1.2}}})
   const out=await api.exportDoc(doc,'threejs-module',{template:await makeTemplate()})
-  assert.match(out.files[0].name,/^eteru-threejs-vfx-4773-cinder-sphere\.mjs$/)
+  assert.match(out.files[0].name,/^eteru-vfx-4773-cinder-sphere\.mjs$/)
   // Inside the repository so the bare "three" import resolves from node_modules.
   const dir=path.resolve('.vfx-workspace','test-api-'+process.pid)
   await mkdir(dir,{recursive:true})
@@ -239,7 +239,7 @@ test('threejs-module of an edited preset imports in Node and plays',async()=>{
 test('baked exports use the editor atlas layout and port files',async()=>{
   const opts={frames:fakeFrames,size:128,columns:4}
   const out=await api.exportDoc(4767,'bevy',{...opts,unpack:true})
-  assert.equal(out.files[0].name,'Eteru-ThreeJS-VFX-4767-bevy-shaders.zip')
+  assert.equal(out.files[0].name,'Eteru-VFX-4767-bevy-shaders.zip')
   const entries=readZip(out.files[0].data)
   const {state}=await api.settings(4767)
   const config={...state,viewMode:'normal',shot:'fixed',repeat:false}
@@ -256,7 +256,7 @@ test('baked exports use the editor atlas layout and port files',async()=>{
   assert.deepEqual(at(atlas,128*1+2+10,128*2+2+20),at(frames[9],10,20))
   assert.deepEqual(at(atlas,128*1,128*2),at(frames[9],0,0))
   assert.deepEqual(at(atlas,128*2-1,128*3-1),at(frames[9],123,123))
-  assert.ok(out.files.some(f=>f.name==='Eteru-ThreeJS-VFX-4767-bevy-shaders/Bevy/effect.wesl'))
+  assert.ok(out.files.some(f=>f.name==='Eteru-VFX-4767-bevy-shaders/Bevy/effect.wesl'))
 
   const legacy=readZip((await api.exportDoc(4767,'bevy-018',opts)).files[0].data)
   assert.ok(legacy.has('Bevy/effect.wgsl')&&text(legacy.get('Bevy/effect.wgsl')).includes('#import bevy_pbr::forward_io::VertexOutput'))

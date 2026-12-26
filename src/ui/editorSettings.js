@@ -3,6 +3,7 @@ import {byId,durationFor} from '../catalog/collection.js'
 import {compatibleTiming} from './phaseTiming.js'
 import {fitClip,validClipSeconds} from '../core/document/state.js'
 import {reactions,readReactions} from '../core/reactionSettings.js'
+import {restoreWard,wardLoops,readWardChoices} from '../core/wardModes.js'
 import {controlsOf} from '../core/registry.js'
 import {defaultState,layerKinds as extra,moods as skies,numberFields,qualities as qualityLabels,restoreNumbers,styles as modes} from '../api/state.js'
 import {shots,rates} from './camera.js'
@@ -31,7 +32,8 @@ export function parseState(data){
   if([0,15,24,30,60,90,120,144,165,240].includes(data.hz))s.hz=data.hz
   if(['auto','0','1','2','3'].includes(data.lod))s.lod=data.lod
   const own=controlsOf(s)
-  if(!own.shieldModes&&s.shieldMode&&['active','still'].includes(data.shieldMode))s.shieldMode=data.shieldMode
+  readWardChoices(s,data)
+  if(!own.shieldModes)restoreWard(s,data.shieldMode)
   if(own.shieldModes)own.parse(s,data)
   if(['effect',...rates.slice(1)].includes(data.cameraCadence))s.cameraCadence=data.cameraCadence
   if(rates.includes(data.cadence))s.cadence=data.cadence
@@ -60,7 +62,9 @@ export function initialState(saved,params,requestedId,reviewing){
     if(['auto','0','1','2','3'].includes(params.get('lod')))state.lod=params.get('lod')
     readVariation(state,params)
     if(controlsOf(state).shieldModes?.includes(mode)){
-      state.shieldMode=mode;state.loop=state.repeat=!['break','raise'].includes(mode)
+      state.shieldMode=mode;state.loop=state.repeat=wardLoops(mode)
+    }else if(!controlsOf(state).shieldModes&&state.shieldMode){
+      restoreWard(state,mode);state.repeat=state.loop
     }
     if(params.get('repeat')==='0')state.repeat=false
     if(params.get('repeat')==='1'||reviewing)state.repeat=true

@@ -10,6 +10,7 @@ import {resolve as resolveDoc} from './resolve.js'
 import {standaloneRecipe} from './sceneRecipe.js'
 import {composeAtlas,exportState,stateOf,targets,engineOptions} from './export.js'
 import {decodePng,encodePng,pngSize} from '../export/png.js'
+import {slugPrefix} from '../export/mediaFiles.js'
 import {kindsOfRender} from '../core/registry.js'
 
 export {FORMAT,toDoc,toRecord,legacyShape,publishedId,entryOf,targets,engineOptions,stateOf,composeAtlas,decodePng,encodePng,pngSize,kinds,modKinds}
@@ -216,7 +217,7 @@ export async function exportDoc(doc,target,opts={},ctx={}){
     if(!template)throw error('threejs-module needs opts.template or opts.loadTemplate','needs_template')
     const {renderModule}=await import('../export/module.js')
     const safeName=(resolved.name||'scene').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'scene'
-    return {files:[{name:'eteru-threejs-vfx-'+safeName+'.mjs',data:renderModule(template,resolved)}],notes:['Bundled '+resolved.level+' with '+used.length+' renderer kind(s).']}
+    return {files:[{name:slugPrefix+safeName+'.mjs',data:renderModule(template,resolved)}],notes:['Bundled '+resolved.level+' with '+used.length+' renderer kind(s).']}
   }
   return exportState(state,target,{...opts,doc:resolved})
 }

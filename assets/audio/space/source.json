@@ -1,0 +1,88 @@
+{
+  "origin": "Generated for Eteru VFX with ElevenLabs Sound Effects",
+  "engine": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs customer output under the project account terms. No provider credentials are included.",
+  "url": "https://elevenlabs.io/docs/overview/capabilities/sound-effects",
+  "effects": [
+    {
+      "id": "jump",
+      "duration": 2.45,
+      "prompt": "Sudden displaced air and a deep subsonic thwump at the very beginning as a huge interstellar battleship drops into normal space. Fine electric tearing snaps back into a narrowing pressure wave tail. Dramatic dry sci-fi sound effect. No music or voices."
+    },
+    {
+      "id": "ignition",
+      "duration": 2.35,
+      "prompt": "Reactor igniting on a massive ship: two mechanical clutches engage, then a huge thruster roars up, smooth bass swell with high plasma fizz that trails away. A single isolated cinematic spacecraft engine startup sound. No music or voices."
+    },
+    {
+      "id": "battery",
+      "duration": 1.72,
+      "prompt": "One enormous electromagnetic naval cannon shot. Immediate hard steel kick, sharp capacitor crack, two heavy recoil piston impacts, low resonating industrial tail. A punchy film sound effect. No music or voices."
+    },
+    {
+      "id": "bolt",
+      "duration": 0.83,
+      "prompt": "A single nimble fighter weapon blast. Instant crisp electric snap into a focused descending laser bolt whip with a very short low mechanical tail. Close dry sci-fi effect. No music or voices."
+    },
+    {
+      "id": "field",
+      "duration": 1.62,
+      "prompt": "A single powerful hit on an energy shield. Immediate glassy knock and a wide heavy downward warping electric membrane resonance, resolving to soft fizz, clean sci-fi impact. No music or voices."
+    },
+    {
+      "id": "fracture",
+      "duration": 2.15,
+      "prompt": "One thick force field collapsing, huge immediate impact followed by sharp crystalline shearing in a cascade, tumbling rattling shards and a sudden implosion of air. Dry cinematic game effect. No music or voices."
+    },
+    {
+      "id": "breach",
+      "duration": 1.35,
+      "prompt": "A hypervelocity projectile punching through thick metal armor: instant punchy metal slam followed by gritty short tearing metal shards, bass ringing through the hull. Close, aggressive, isolated. No music or voices."
+    },
+    {
+      "id": "core",
+      "duration": 3.65,
+      "prompt": "Capital ship reactor detonation. Immediate thunderous low blast, two staggered smaller bursting tanks and shredded metal, roiling thunder tail slowly diminishing. A powerful cinematic explosion with detailed transients. No music or voices."
+    },
+    {
+      "id": "flyby",
+      "duration": 1.5,
+      "prompt": "One small interceptor passes the listener at great speed, engine swells from far away to a razor sharp doppler whoosh then drops rapidly in pitch as it recedes. Isolated stereo flyby. No music or voices."
+    },
+    {
+      "id": "missile",
+      "duration": 1.27,
+      "prompt": "Single rocket launching from a mechanical rail, a quick hard pneumatic kick followed by a streak of rushing hot exhaust fading into the distance. Dry sci-fi missile effect. No music or voices."
+    },
+    {
+      "id": "arc",
+      "duration": 1.08,
+      "prompt": "Single fast energy beam. Abrupt high voltage snap with sizzly buzzing on the way out and a falling short electric chirp. Isolated hard science-fiction weapon effect, no gunshot. No music or voices."
+    },
+    {
+      "id": "rail",
+      "duration": 1.37,
+      "prompt": "A single extreme velocity rail cannon discharge: a needle crack, a sharp fast electric whip past the listener, then a short low piston kick with a metallic clank. No music or voices."
+    },
+    {
+      "id": "plasma",
+      "duration": 1.32,
+      "prompt": "One plasma emitter releases a heavy ball of energy, low electrical pulse and liquid searing rush of expanding gas. A big rounded sci-fi thud, immediate attack, fast fade. No music or voices."
+    },
+    {
+      "id": "shear",
+      "duration": 2.52,
+      "prompt": "Huge steel ship hull buckling and twisting in half, tearing struts cascade down the deck, grinding stressed metal moan and fragments rattling away. Isolated dramatic industrial sound design. No music or voices."
+    },
+    {
+      "id": "drive",
+      "duration": 5.81,
+      "prompt": "Steady low rolling turbine rumble from inside a very large moving spaceship, slow evolving deep airy thrust with fine engine grit and a very distant turbine whistle. A constant neutral mechanical ambience with no beats, no dramatic hit. No music or voices."
+    },
+    {
+      "id": "pass",
+      "duration": 0.76,
+      "prompt": "An isolated laser round narrowly whips past, extremely fast pitch drop followed by a sharp compressed air snap. A short futuristic flyby with a hard Doppler transient. No music or voices."
+    }
+  ]
+}

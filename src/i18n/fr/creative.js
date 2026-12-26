@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"Force froide",
   paramViewOfTheDisc:"Vue du disque",
   paramReach:"Portée",
-  paramWeightOfTheHit:"Poids du coup"
+  paramWeightOfTheHit:"Poids du coup",
+  paramFlightTime:"Temps de vol"
 }
 
 export const creativeParts={

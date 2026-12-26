@@ -159,6 +159,13 @@ export default {
   static:"Static",
   buildAndDissolve:"Build and dissolve",
   hitAndRecover:"Hit and recover",
+  breachPattern:"Breach pattern",
+  shatter:"Shatter",
+  implode:"Implode",
+  cleave:"Cleave",
+  lotus:"Lotus",
+  peony:"Peony",
+  absorb:"Absorb",
   hitAndBreak:"Hit and break",
   tapTheSurfaceToStrikeItDrag:"Tap the surface to strike it. Drag to move the view.",
   hexCells:"Hex cells",
@@ -280,5 +287,8 @@ export default {
   cyprus:"Cyprus",
   georgia:"Georgia",
   armenia:"Armenia",
-  azerbaijan:"Azerbaijan"
+  azerbaijan:"Azerbaijan",
+  variation:"Variation",
+  flightTime:"Flight time",
+  flightTimeHint:"Travel time from muzzle to contact."
 }

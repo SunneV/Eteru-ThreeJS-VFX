@@ -35,6 +35,9 @@ const sections=[
   ['world','Environment','drop',{
     weather:'Weather & wind',water:'Water',plants:'Growth',smoke:'Fire & smoke',
     rubble:'Debris & ice',flags:'Flags',scenery:'Other scenery'
+  }],
+  ['space','Space Game','star',{
+    'space-fields':'Force fields','space-weapons':'Space weapons'
   }]
 ]
 
@@ -43,7 +46,8 @@ const summonBranches={
   ritual:'rituals',curse:'curses',grimoire:'books',celestia:'wings',umbra:'shadows',mythos:'myths'
 }
 function branchOf(e){
-  if(categoryKeyOf(e)==='flags')return 'flags'
+  const category=categoryKeyOf(e)
+  if(['flags','space-fields','space-weapons'].includes(category))return category
   const {action,type,weapon}=contextTags(e)
   switch(action){
     case 'melee':
@@ -82,6 +86,7 @@ const aliases={
   hands:'bez broni|pięści',sword:'miecze|miecz',heavy:'ciężka broń',reach:'kosy i włócznie',
   bows:'łuk|łucznictwo',throws:'rzuty',shots:'pociski',volleys:'salwy',arcs:'błyskawice',
   beams:'promienie',sky:'meteory|meteor',portals:'portale',ward:'bariery',guard:'bloki',
+  space:'kosmos|gra kosmiczna','space-fields':'pola siłowe|osłony statków','space-weapons':'broń kosmiczna|uzbrojenie statków',
   flags:'flagi|flaga',trails:'smugi',weapons:'zaklinanie broni',body:'aury',heals:'leczenie',dagger:'sztylety'
 }
 const normalized=text=>fold(text).replaceAll('ł','l').replaceAll('&',' ').replace(/\s+/g,' ').trim()

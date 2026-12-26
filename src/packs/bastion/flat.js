@@ -1,5 +1,9 @@
+import {barrierTime,pulsePattern} from './pulse.js'
+import {fractureOf} from './fracture.js'
+import {splitPane,incision} from './flatFracture.js'
+import {ravenLayer} from './flatRaven.js'
+import {drawStrike} from './flatStrike.js'
 import {nearSurface,projectSurface,silhouette,outline} from './flatSurface.js'
-import {isRaven,ravenFlight,ravenPose} from './raven.js'
 
 export {nearSurface}
 
@@ -16,21 +20,15 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   ctx.save()
   const hash=i=>{const f=sin(i*81.13+(s.seed??s.id??1)*.79)*5281.37;return f-floor(f)}
   const v=s.variant,mode=s.shieldMode||'still',steady=mode==='still',breaking=mode==='break'
-  const impact=mode==='impact',raise=mode==='raise',duration=s.duration||6
-  const phase=impact||mode==='powered'?(t/duration)%1:min(1,t/duration)
-  const hit=steady||mode==='powered'||raise?1.6:impact||breaking?(phase-.36)*duration:-1
-  const force=steady||mode==='powered'||raise?0:s.force??1,age=max(0,hit)
-  const build=raise?smooth(phase,0,.24)*(1-smooth(phase,.8,1)):1
-  const fracture=breaking?smooth(phase,.39,.77):0
-  t=steady?0:phase*tau
-  const shine=breaking?1-smooth(phase,.78,1):1
-  const damage=steady||mode==='powered'||raise?s.damage:impact||breaking?max(breaking?.82:.13,s.damage??0)*smooth(phase,.36,.52)*(impact?1-smooth(phase,.72,.98):1):0
+  const raise=mode==='raise',duration=s.duration||6
+  const {phase,hit,force,damage,build,fracture,shine}=barrierTime(s,t)
+  const age=max(0,hit)
+  t=phase*tau
   const energy=hit>=0?force*exp(-1.67*age):0
   if(shine<=.001){ctx.restore();return}
   const low=s.lod>=2
   const split=v===39&&(steady||mode==='powered')
-  const grid=projectSurface(v,low,split,damage,s.seed??s.id??1,hash,
-    isRaven(s)?ravenPose(ravenFlight(s),{t:phase*duration,age:hit,force,fracture,target:(s.impactX??0)*2}):undefined)
+  const grid=projectSurface(v,low,split,damage,s.seed??s.id??1,hash)
   const [ink,mid,tip]=s.colors,x0=(s.impactX??0)*2,y0=2.73+(s.impactY??0)*2
   const alpha=ctx.globalAlpha*shine*(s.style==='natural'?.76:1)
   const width=s.style==='toon'?1.68:s.style==='stylized'?1.28:1
@@ -38,22 +36,36 @@ export function drawBarrier(ctx,s,t,wx=0,wz=0){
   const ring=(x,y,r)=>{ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,tau)}
   ctx.lineJoin='round';ctx.lineCap='round'
   const frame={ctx,s,t,wx,grid,hash,steady,breaking,raise,duration,phase,hit,force,age,build,fracture,damage,energy,
-    low,ink,mid,tip,x0,y0,alpha,stroke,ring}
+    low,ink,mid,tip,x0,y0,alpha,stroke,ring,kind:fractureOf(s)}
+  if(frame.kind==='cleave'){
+    pane(frame,1)
+    pane(frame,-1)
+  }else pane(frame,0)
+  ctx.globalCompositeOperation='lighter'
+  drawStrike(frame)
+  if(mode!=='absorb'&&frame.kind!=='implode')fragments(frame)
+  ctx.restore()
+}
+
+function pane(frame,side){
+  const {ctx,grid,steady}=frame
   ctx.save()
+  splitPane(frame,side)
   clipCells(frame)
   silhouette(ctx,grid)
   ctx.save()
   ctx.clip()
-  glassLayer(frame)
-  if(!steady)movingLines(frame)
+  if(grid.variant===6)ravenLayer(frame)
+  else{
+    glassLayer(frame)
+    if(!steady)movingLines(frame)
+  }
   contact(frame)
+  if(side)incision(frame)
   ctx.restore()
   ctx.globalCompositeOperation='lighter'
   outline(ctx,grid)
   highlights(frame)
-  ctx.restore()
-  ctx.globalCompositeOperation='lighter'
-  fragments(frame)
   ctx.restore()
 }
 
@@ -126,7 +138,8 @@ function glassLayer({ctx,s,t,grid,x0,y0,alpha,ink,mid,age,damage,low,hash,stroke
 function movingLines({ctx,s,t,grid,x0,y0,phase,mid,tip,raise,build,stroke}){
   // Scrolling gilding, currents, diamond rails, prismatic sweeps and
   // spiral etching use different local paths, clipped to the rigid glass.
-  const start=phase*2-floor(phase*2)
+  const [turns,offset]=pulsePattern(s),pass=phase*turns+offset
+  const start=pass-floor(pass)
   ctx.beginPath()
   switch(s.finish){
     case 1:
@@ -174,12 +187,14 @@ function movingLines({ctx,s,t,grid,x0,y0,phase,mid,tip,raise,build,stroke}){
   }
 }
 
-function contact({ctx,x0,y0,mid,tip,age,energy,damage,alpha,hash,stroke,ring}){
+function contact({ctx,s,kind,x0,y0,mid,tip,age,energy,damage,alpha,hash,stroke,ring}){
   if(energy>.01){
     const glow=ctx.createRadialGradient(x0,y0,0,x0,y0,1.52)
     glow.addColorStop(0,tip);glow.addColorStop(.29,mid);glow.addColorStop(1,mid+'00')
     ctx.fillStyle=glow;ctx.globalAlpha=alpha*min(1,energy);ctx.fillRect(x0-2,y0-2,4,4)
-    ctx.beginPath();ring(x0,y0,age*6.4);ring(x0,y0,age*4)
+    ctx.beginPath()
+    if(s.shieldMode==='absorb'||kind==='implode')ring(x0,y0,2.9*(1-smooth(age,0,1.1))*(s.shockRadius??1))
+    else{ring(x0,y0,age*6.4);ring(x0,y0,age*4)}
     stroke(mid,energy*.52,.158);stroke(tip,energy,.033)
   }
   if(damage>.001){
@@ -196,8 +211,8 @@ function contact({ctx,x0,y0,mid,tip,age,energy,damage,alpha,hash,stroke,ring}){
   }
 }
 
-function highlights({ctx,s,t,grid:{X,Y},mid,tip,steady,fracture,low,hash,stroke,ring}){
-  stroke(mid,.29,.098);stroke(mid,.76,.045);stroke(tip,.9,.012)
+function highlights({ctx,s,t,grid:{X,Y,variant},mid,tip,steady,fracture,low,hash,stroke,ring}){
+  if(variant!==6){stroke(mid,.29,.098);stroke(mid,.76,.045);stroke(tip,.9,.012)}
   if(!steady&&fracture<.82){
     const count=Math.floor((low?24:61)*min(1.7,s.density??1))
     for(let i=0;i<count;i++){
@@ -214,7 +229,7 @@ function highlights({ctx,s,t,grid:{X,Y},mid,tip,steady,fracture,low,hash,stroke,
 function fragments({ctx,s,wx,grid:{X,Y},x0,y0,energy,breaking,hit,tip,low,hash,force,duration,alpha}){
   if(energy>.016||breaking&&hit>0){
     ctx.fillStyle=tip
-    const count=Math.floor((low?29:76)*min(1.7,s.density??1)),drift=max(-7,min(7,wx))*.09
+    const count=Math.floor((low?29:76)*min(1.7,s.density??1)*(s.spall??1)),drift=max(-7,min(7,wx))*.09
     for(let i=0;i<count;i++){
       const k=floor(hash(i+457)*X.length),sx=breaking?X[k]:x0,sy=breaking?Y[k]:y0
       const q=hash(i),v=hash(i+319),a=v*tau
@@ -234,5 +249,5 @@ function fragments({ctx,s,wx,grid:{X,Y},x0,y0,energy,breaking,hit,tip,low,hash,f
 export const bastionPick={active:()=>true,limit:1.65,flat:nearSurface,
   aim:(s,x,y,uv)=>{
     const breakApart=s.shieldMode==='break'
-    return [{impactX:x,impactY:y,impactZ:uv[2],shieldMode:breakApart?'break':'impact',force:s.force||1,loop:!breakApart,repeat:breakApart?s.repeat:true},.36]
+    return [{impactX:x,impactY:y,impactZ:uv[2],shieldMode:breakApart?'break':s.shieldMode==='absorb'?'absorb':'impact',force:s.force||1,loop:!breakApart,repeat:breakApart?s.repeat:true},.36]
   }}

@@ -41,19 +41,19 @@ export function mantle(f,t){
 }
 
 // Across each row, plate normals turn independently along the shield.
-export function plates(f,t,scale,breakup,fold){
+export function plates(f,t,scale,breakup,fold,curve=1){
   const n=3
   for(let j=-1;j<=1;j++){
     const side=j!==0
     for(let i=-n;i<=(side?n-1:n);i++){
-      const slot=(j+1)*9+i+n,a=(i+(side ? .5 : 0))*.419
+      const slot=(j+1)*9+i+n,a=(i+(side ? .5 : 0))*.419*curve
       const u=ease((t-.015*abs(i)-.023*(j+1))*6)
       const k=u*(fold?1-ease((t-.76-abs(i)*.02)*6):1)
       if(!k)continue
       const w=.448*scale*k
-      const r=1.94*scale+breakup*f.rand(slot)
+      const r=1.94*scale/curve+breakup*f.rand(slot)
       const x=r*sin(a),y=1.54+j*.76*scale+(1-k)*.94+breakup*(1-3.1*breakup)
-      const z=scale*(1.94-1.94*cos(a))-breakup*f.rand(slot+39)
+      const z=scale*(1.94-1.94*cos(a))/curve-breakup*f.rand(slot+39)
       const rot=a+(1-k)*1.7+breakup*6
       const alpha=k*(1-breakup)
       const glint=.5+.5*cos(t*13-a*3+j*.9)
@@ -77,14 +77,18 @@ export function rampart(f,t){
 
 export function parry(f,t){
   const q=sat((t-.46)*2.5),p=ease(t/.46),h=1.51
-  plates(f,t,.65,0,true)
+  // Tighten the arc without opening gaps between adjacent plates.
+  const rim=f.variant?(f.variant.width+f.variant.height)*.5:1
+  const curve=f.variant?.depth??1
+  plates(f,t,.65*rim,0,true,.55+.45*curve)
   f.fog(0,h,.28,1.15,.84,.59,1,.27+.57*(1-q))
   if(t<.46){
     f.line(-2.44+2.42*p,h+.45*(1-p),2.6-2.36*p,-1.66+1.66*p,h,1.91-1.71*p,.05,2)
     return
   }
-  for(let i=0;i<14;i++){
-    const a=i*PI/7+.1,w=i%7===0?2.22:.58+.42*f.rand(i)
+  const pairs=f.variant?5+Math.floor(f.rand(57)*5):7
+  for(let i=0;i<2*pairs;i++){
+    const a=i*PI/pairs+.1+(f.variant?.spin??0),w=i%pairs===0?2.22*rim:.58+.42*f.rand(i)
     let x=0,y=h
     for(let j=1;j<=7;j++){
       const k=j/7,X=k*w*cos(a),Y=h+k*w*sin(a)
@@ -111,12 +115,13 @@ function splinters(f,p,x,y,z,n){
 }
 
 export function buckler(f,t){
-  const p=sat((t-.66)/.34),r=.61+.88*ease(t*4)
+  const rim=f.variant?.width??1,teeth=f.variant?18+Math.floor(13*f.rand(42)):24
+  const p=sat((t-.66)/.34),r=(.61+.88*ease(t*4))*rim
   f.fog(0,1.51,0,r,r,r,1,.81*(1-p),3)
   f.fog(0,.21,0,1.87,.37+.6*p,1.35,2,.48,1)
-  plates(f,t,.86,p,false)
-  for(let i=0;i<24;i++){
-    const a=tau*i/24,d=r+.11
+  plates(f,t,.86*rim,p,false)
+  for(let i=0;i<teeth;i++){
+    const a=tau*i/teeth+(f.variant?.spin??0),d=r+.11
     f.gem(d*cos(a),1.53+d*sin(a)-p*p*3,p*cos(i*4),.15,.26+.36*f.rand(i),.18,2,1-p,p*7,0,a-1.57)
   }
   if(p>0)splinters(f,p,0,1.53,.1,81)

@@ -314,5 +314,6 @@ export default {
   "paramColdForce": "Cold force",
   "paramViewOfTheDisc": "View of the disc",
   "paramReach": "Reach",
-  "paramWeightOfTheHit": "Weight of the hit"
+  "paramWeightOfTheHit": "Weight of the hit",
+  "paramFlightTime": "Flight time"
 }

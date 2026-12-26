@@ -35,7 +35,7 @@ export function help(showModal,btn){
     '<div class="about">'+
       '<div class="aboutHero">'+
         '<div class="aboutBrand">'+
-          '<h3>Eteru-ThreeJS-VFX '+releaseLink('aboutVer')+'</h3>'+
+          '<h3>Eteru VFX '+releaseLink('aboutVer')+'</h3>'+
           `<p>${th('about.proceduralVfxGeneratorForThreeJsR187')}</p>`+
         '</div>'+
         '<div class="creatorLinks">'+creatorLinks()+'</div>'+

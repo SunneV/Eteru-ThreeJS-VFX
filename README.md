@@ -1,11 +1,11 @@
 <h1 align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github">
-    <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru ThreeJS VFX">
+    <img src="docs/media/eteru-on-light.svg" width="360" alt="Eteru VFX">
   </a>
 </h1>
 
 <p align="center">
-  <strong>5,016 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>5,044 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -55,6 +55,8 @@
 [More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
 
 ## What's new
+
+Explore the [animated wards](docs/WARDS.md) and [Space Game effects](docs/SPACE-GAME.md). In [Space Combat](docs/SPACE-COMBAT.md), choose a flight plan, equip both fleets, and follow a volley from the turret to the shield. Use the [local review dashboard](docs/REVIEW.md) to compare saved clips and rate the changes.
 
 **v2026.12.24 · Happy New Year**
 
@@ -169,8 +171,8 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 59 blocks, 200 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,016 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
-| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 attacks, 12 fight plans, four power levels, reactive mist and seven surface reactions |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,044 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 fantasy attacks, 12 fantasy fight plans, 14 [fleet plans](docs/SPACE-COMBAT.md), 11 hulls, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels and a Christmas night, all with sound, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, models for Roblox |

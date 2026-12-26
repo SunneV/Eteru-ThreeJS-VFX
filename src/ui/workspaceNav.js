@@ -19,7 +19,7 @@ export const styleLabels={cinematic:'Cinema',natural:'Natural',stylized:'Stylize
 // Keep the small silhouette identical to the tab icon. The drawn lettering
 // follows the active ink color, including light and stepped themes.
 export function studioLogo(){
-  return `<span class="wsLogo" role="img" aria-label="Eteru ThreeJS VFX">
+  return `<span class="wsLogo" role="img" aria-label="Eteru VFX">
     <img width="30" height="30" src="./assets/dummy.svg" alt="">
     <svg viewBox="0 0 116 56" aria-hidden="true" fill="currentColor">
       <g transform="translate(6,1) skewX(-9)">
@@ -29,7 +29,10 @@ export function studioLogo(){
         <path d="M71 11h7v3q4-5 11-4l-3 7q-8-1-8 7v11h-7zM90 11h7v15q0 8 8 1V11h7v24h-7v-2q-15 8-15-6z"/>
       </g>
       <path fill="var(--accent)" d="m109 0 1.8 4.1L115 6l-4.2 1.8L109 12l-1.8-4.2L103 6l4.2-1.9z"/>
-      <text x="1" y="54" textLength="111" lengthAdjust="spacingAndGlyphs" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">ThreeJS VFX</text>
+      <g transform="translate(30 41) skewX(-9)">
+        <path d="M0 0h5l4 10 4-10h5l-7 15H7zM22 0h14l-2 4h-7v2h7l-2 4h-5v5h-5zM38 0h6l4 4.7L52 0h6l-7 7.4 7 7.6h-6l-4-4.8-4 4.8h-6l7-7.6z"/>
+        <path fill="var(--accent)" d="M-28 7.5-6 6l1.5 3zM62 6l22 1.5L60 9z"/>
+      </g>
     </svg>
   </span>`
 }
@@ -57,7 +60,7 @@ export function workspaceNav(mode){
      (combat?command('shuffle','shuffle','shuffle','shuffleHint'):'<div id="now"></div>')
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
     '<div class="wsTabs" role="navigation" aria-label="'+th('common.workspaces')+'">'+
-    '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru ThreeJS VFX · '+th('common.home')+'">'+studioLogo()+'</button>'+
+    '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru VFX · '+th('common.home')+'">'+studioLogo()+'</button>'+
     workspaces().map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"'+(key===mode?' aria-current="page"':'')+'>'+engraving(marks[key])+'<span>'+esc(short)+'</span></button>').join('')+
     '</div><div class="wsLibrary">'+lower+'</div></div>'
 }

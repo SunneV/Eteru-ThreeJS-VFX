@@ -1,5 +1,5 @@
 export default {
-  openTheEteruThreeJsVfxRepository:"Open the Eteru-ThreeJS-VFX repository",
+  openTheEteruThreeJsVfxRepository:"Open the Eteru VFX repository",
   chooseAnEffect:"Choose an effect",
   searchTheLibraryByNameOrId:"Search the library by name or #ID. Roll the dice for a random preset.",
   generateAVariation:"Generate a variation",

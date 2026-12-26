@@ -1,4 +1,5 @@
 import * as api from '../src/api/index.js'
+import {weaponOf,fieldOf} from '../src/combat/space/plan.js'
 import {defaultState} from '../src/api/state.js'
 import {slug} from './workspace.mjs'
 import {stampLabel} from './stampLabel.mjs'
@@ -36,7 +37,8 @@ export function deliveryHandlers({workspace,source,ctx,frames,template,limits,fa
       const list=await frames({doc,settings:state,times,width:size,height:size,transparent:!!args.transparent,actor,distance,weapon,scenario})
       const columns=Math.min(4,list.length)
       const {sheet,images}=await contactSheet(list,size,columns)
-      const text=(combat?api.attacks[combat.type]+' · Seed '+combat.seed:'#'+state.id+' '+state.short)+' · '+times.length+' frames at '+times.map(t=>t+' s').join(', ')+' of '+span.toFixed(3)+' s · '+state.style+' look, '+state.mood+' sky'
+      const subject=combat?.type==='space'?'Space Combat · '+weaponOf(combat.weaponId).short+' / '+fieldOf(combat.fieldId).short+' · '+combat.response:api.attacks[combat?.type]
+      const text=(combat?subject+' · Seed '+combat.seed:'#'+state.id+' '+state.short)+' · '+times.length+' frames at '+times.map(t=>t+' s').join(', ')+' of '+span.toFixed(3)+' s · '+state.style+' look, '+(combat?.type==='space'?'orbital':state.mood)+' sky'
       return {text,images,data:{times,seconds:span,width:sheet.width,height:sheet.height,...(combat?{combat,previewUrl:api.combatLink(combat)}:{})}}
     },
     async vfx_export(args){

@@ -144,7 +144,7 @@ export function atlasEncoder({ports,createGif,atelierBevyFiles,flipbookFiles}){
       {name:'atlas.png',data:png},
       {name:'effect.json',data:JSON.stringify(manifest,null,2)},
       projectFile(s),
-      {name:'README.md',data:`# Eteru-ThreeJS-VFX · SunneV · ${titleLabel}
+      {name:'README.md',data:`# Eteru VFX · SunneV · ${titleLabel}
 
 The atlas contains ${spec.frames} RGBA tiles for ${spec.duration.toFixed(3)} seconds. Source renderer is ${source}.
 Open the README in each target directory. The supplied unlit shaders play

@@ -47,7 +47,8 @@ const collections={
   grove:'watercolorGrove',
   archmage:'archmageDuel',
   wonder:'livingWonders',gift:'livingWonders',midnight:'livingWonders',wish:'livingWonders',yearfire:'livingWonders',
-  countryflag:'flags'
+  countryflag:'flags',
+  spacefield:'forceFields',spaceweapon:'spaceWeapons'
 }
 
 export function kindLabel(kind){

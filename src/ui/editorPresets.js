@@ -22,7 +22,7 @@ export function panelDefaults(state,panel){
   if(panel==='style')return looks[state.style]
   const initial=defaultState(state.id)
   const fields=panel==='params'
-    ? [...kindKeys,'cadence',...(state.shieldMode?['shieldMode','repeat','loop']:[]),
+    ? [...kindKeys,'cadence',...(state.shieldMode?['shieldMode','wardShape','wardBreak','repeat','loop']:[]),
        ...parameters,...(controlsOf(state).extraKeys??[]),'clipSeconds']
     : resetFields[panel]
   return Object.fromEntries(fields.filter(k=>k in initial||k==='impactZ'||k==='clipSeconds').map(k=>[k,initial[k]]))

@@ -5,14 +5,20 @@ import {babylonCatalog} from './catalog.js'
 import {bindSurfaces} from './materials.js'
 import {bindCast} from './cast.js'
 import {bindLaunch} from './launch.js'
+import {bindSandStair} from './sandStair.js'
 import {bindFinish} from './finish.js'
 
 export function babylon(group,r){
   const {sin:S,cos:C,abs:A,PI:pi,min,max}=Math,tau=2*pi
   const k=r.variant%100,scene=r.source&&r.flight&&r.impact?r:babylonCatalog()[k]
+  // Match each seal to the ward it conjures.
+  const engraving=['wall','fence','prison'].includes(scene.impact)&&r.variationProfile
+  const aperture=engraving?.width??1
+  const spread=engraving?.scatter??1
   const mode={natural:1,stylized:2,toon:3}[r.style]||0,lod=min(3,max(0,r.lod|0))
   const detail=lod<2&&r.quality!=='eco',steps=[detail?(r.quality==='ultra'?108:84):42,62,42,27][lod],u=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
-  const {uni,gateGeo,streamGeo,gates,streams,gp,guv,xyz,dir,style,cap}=bindSurfaces(group,r,{mode,lod,detail})
+  const shrine=scene.source==='steps'&&scene.flight==='rake'&&scene.impact==='wall'
+  const {draw,uni,gateGeo,streamGeo,gates,streams,gp,guv,xyz,dir,style,cap}=bindSurfaces(group,r,{mode,lod,detail,shrine})
   let t=0,h=0,n=0,m=0,wx=0,wz=0
   const {shift:add,mix:between,reset}=framePoints()
   function polar(p,radius,angle,tilt=0){
@@ -107,9 +113,9 @@ export function babylon(group,r){
   }
   const floor=[0,.092,0],up=[0,4.36,-.62],left=[-2.85,3.98,-.4],right=[2.6,.83,.5]
   const frame={t,h,wx,wz}
-  const ctx={r,frame,scene,steps,detail,u,add,between,polar,each,both,down,portal,path,line,flare,
+  const ctx={r,frame,scene,engraving,steps,detail,u,add,between,polar,each,both,down,portal,path,line,flare,
     arc,rune,rayBeam,links,shard,floor,up,left,right}
-  const cast=bindCast(ctx)
+  const cast=shrine?bindSandStair(ctx,draw):bindCast(ctx)
   const launch=bindLaunch(ctx)
   const finish=bindFinish(ctx)
   const gateBuffers=Object.values(gateGeo.attributes),streamBuffers=Object.values(streamGeo.attributes)
@@ -130,16 +136,18 @@ export function babylon(group,r){
     uni.t.value=t;uni.phase.value=h;uni.air.value.set(wx,wz)
     uni.strength.value=u(h,0,.12)*(1-u(h,.82,1))
     const b=u(h,.49,.79),g=u(h,.01,.26)*(1-.79*u(h,.67,.95))
-    const [a,p]=cast(g,b)
+    const [a,p]=cast(g*aperture,b)
     uni.center.value.set(...p)
-    launch(a,p,u(h,.29,gateContact),u(h,.17,.37)*(1.-u(h,.64,.82)))
-    finish(p,u(h,.49,.65),u(h,.59,.9))
+    if(!shrine){
+      launch(a,p,u(h,.29,gateContact),u(h,.17,.37)*(1.-u(h,.64,.82)))
+      finish(p,u(h,.49,.65),u(h,.59,.9))
+    }
     if(hasShock){
       // An initial compressed rim precedes the wider kick of displaced ground.
       const shock=delay=>{
         const age=(h-gateContact+.024-delay)/.245
         if(age<=0||age>=1)return
-        const reach=(delay?3.5:4.7)*(1-(1-age)**3)
+        const reach=(delay?3.5:4.7)*(1-(1-age)**3)*spread
         portal(add(p,0,.066),reach,reach,{type:5,spin:.17*t,tilt:down,opacity:u(age,0,.1)*(1-u(age,.12,.95))*(delay?.61:1)})
       }
       shock(0)

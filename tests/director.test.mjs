@@ -65,8 +65,9 @@ test('all 40 barriers have a rigid shell with animated light and an explicit sti
   }
 })
 test('legacy hex shields keep their original orientation during gusts',()=>{
-  const s=byId.get(802)
-  assert.equal(s.shieldMode,'still')
+  const preset=byId.get(802)
+  assert.equal(preset.shieldMode,'impact')
+  const s={...preset,shieldMode:'still'}
   const fx=createVFX({...s,seed:802,style:'cinematic',height:0,density:1,scale:1,rate:1,turbulence:1})
   const sample=(t,w)=>{
     fx.update(t,w)

@@ -27,18 +27,29 @@ function barrier(s,l){
     add(0,'Assembly','The first sections illuminate in sequence.')
     add(.24,'Lock','The complete shell holds its shape.')
     add(.8,'Dissolve','The field unravels and loses its glow.')
+  }else if(s.shieldMode==='absorb'){
+    add(0,'Guard','The shield holds its original shape.')
+    add(.36,'Contact','A local flare spreads across the struck surface.')
+    add(.52,'Inward spiral','Trails curl inwards from the surrounding ring.')
+    add(.8,'Recovery','The shield returns to its original shape.')
   }else if(s.shieldMode==='break'||s.shieldMode==='impact'){
     const shatter=s.shieldMode==='break'
     add(0,'Guard','The shield holds its original shape.')
     if(s.force>0)add(Math.max(0,.36-1.04/s.duration),'Incoming lance',
       'A focused lance races towards the chosen point on the shield.')
     add(.36,'Contact','A flash radiates from the chosen hit point.')
-    add(.52,shatter?'Shatter':'Cracks',shatter?
-      'Detached fragments fly out from the damaged shell.':
-      'Fracture lines stay lit around the point of contact.')
-    add(shatter?.8:.72,shatter?'Debris':'Repair',shatter?
-      'The scattered pieces dim and disappear.':
-      'The fractures close as the shield recharges.')
+    if(shatter){
+      if(s.wardBreak==='implode')add(.52,'Implosion','The fragments rush towards the impact point.')
+      else if(s.wardBreak==='cleave')add(.52,'Cleave','The two halves drift apart along the cut.')
+      else add(.52,'Shatter','Detached fragments fly out from the damaged shell.')
+      add(.8,'Debris','The scattered pieces dim and disappear.')
+    }else if(scoreOf(s).ward){
+      add(.52,'Pulse','A local flare spreads across the struck surface.')
+      add(.72,'Recovery','The shield returns to its original shape.')
+    }else{
+      add(.52,'Cracks','Fracture lines stay lit around the point of contact.')
+      add(.72,'Repair','The fractures close as the shield recharges.')
+    }
   }else{
     add(0,'Power','Light gathers along the rigid surface.')
     add(.25,'Current','A luminous front moves along the pattern.')
@@ -88,7 +99,7 @@ export function authoredScore(s,lang='en'){
   // A kind may author its own phases (score.author) or read as a barrier.
   const own=scoreOf(s)
   if(own.author)return fit(own.author(s,l))
-  if(own.barrier||s.shieldMode==='still')return fit(barrier(s,l))
+  if(own.barrier||own.ward&&s.shieldMode||s.shieldMode==='still')return fit(barrier(s,l))
   return fit(materialize(s,lang,l))
 }
 

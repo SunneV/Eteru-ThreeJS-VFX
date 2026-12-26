@@ -63,6 +63,7 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     assert.equal(init.result.protocolVersion,'2025-06-18')
     assert.deepEqual(init.result.capabilities,{tools:{listChanged:false}})
     assert.equal(init.result.serverInfo.name,'eteru-threejs-vfx')
+    assert.equal(init.result.serverInfo.title,'Eteru VFX')
     server.raw(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'}))
     assert.equal((await server.rpc('initialize',{protocolVersion:'1999-01-01'})).result.protocolVersion,'2025-11-25')
     assert.deepEqual((await server.rpc('ping')).result,{})
@@ -123,6 +124,9 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     const engines=await server.call('vfx_engines',{})
     assert.ok(engines.structuredContent.targets.bevy.language==='WESL'&&engines.structuredContent.targets['bevy-018'].version==='0.18')
     assert.equal(await server.stop(),0)
+    const log=Buffer.concat(server.stderr).toString('utf8')
+    assert.match(log,/\[Eteru VFX\] \[MCP\] vfx_get failed \S+ \d+ ms/)
+    assert.doesNotMatch(log,/draft:\.\.\//)
   }finally{
     await server.stop()
     if(!browser)await rm(workspace,{recursive:true,force:true})

@@ -1,7 +1,7 @@
 // Evaluate the inverse in the vertex shader. A CPU inverse rounds differently
 // on nonuniformly scaled or rotated layers and changes the volume boundary.
 export function stream(ctx){
-  const {move,fire,water,air,nature,arc,film,natural,cel,brush,paths,detail,lod,batch,path,shape,waterShade}=ctx
+  const {move,gale,fire,water,air,nature,arc,film,natural,cel,brush,paths,detail,lod,batch,path,shape,waterShade}=ctx
   const baseWidth=[.34,.29,0,.24,.14,.26,0,0,0,0,.14,.21,.21,.32,.27,.39,.042,.087,.048,.14,.35,.095,.102,.136][move]
   const layers=detail<.48?1:detail<.7?2:film?4:natural?3:2
   const bands=Math.max(5,Math.round((cel?8:brush?10:water?17:12)*(.27+.73*detail)))
@@ -12,9 +12,9 @@ export function stream(ctx){
       float z=v;
       float angle=tau*u;
       float lifeSpan=trim(z,k);
-      float stream=z*14.-t*4.4+k*5.+randSeed;
-      float pulse=N(vec2(stream*1.23,k*4.+layer));
-      float vapor=V(vec2(z*7.7-t*1.6+layer*7.,sin(angle)*1.22+cos(angle)*.55+k*11.));
+      float stream=z*14.-${gale?'eddy.x':'t'}*4.4+k*5.+randSeed;
+      float pulse=N(vec2(stream*1.23,k*4.+layer${gale?'-eddy.y*4.4':''}));
+      float vapor=V(vec2(z*7.7-${gale?'eddy.x':'t'}*1.6+layer*7.,sin(angle)*1.22+cos(angle)*.55+k*11.${gale?'-eddy.y*1.6':''}));
       float width=${baseWidth.toFixed(4)}*girth*(.56+.57*pulse+.39*vapor);
       if(style==1.)width*=.81;
       if(style==2.)width*=1.24;
@@ -25,12 +25,12 @@ export function stream(ctx){
       // Periodic sampling avoids a visible seam where the tube wraps.
       vec2 circumference=polar(angle);
       vec3 flowP=vec3(circumference*(1.71+energy*.32),stream*.73);
-      float warp=slab(atlas,flowP+randSeed);
+      ${gale?'flowP.y-=eddy.y*3.21;\n      ':''}float warp=slab(atlas,flowP+randSeed);
       float tide=slab(atlas,flowP*2.9+warp+3.3);
       if(style<2.5)width*=1.+(.61*(warp-.5)+.28*(tide-.5))*min(1.63,energy);
       float dist=width;
       if(layer>.5){
-        float phi=layer*2.47+18.*z-t*3.13;
+        float phi=layer*2.47+18.*z-${gale?'turns(3.13)':'t*3.13'};
         float offset=width*(.72+layer*.52);
         vec2 crossSection=polar(phi)*offset+polar(angle)*width*(layer>1.5?.104:.187);
         theta=atan(crossSection.y,crossSection.x);
@@ -44,7 +44,7 @@ export function stream(ctx){
       ${water||air||fire?`
       if(layer<.5&&style<1.5){
         vec2 surface=polar(theta)*vec2(1.32+.41*vapor,.39+.26*pulse);
-        float tilt=2.61*z+.44*sin(9.*z+k*1.82)+t*.51;
+        float tilt=2.61*z+.44*sin(9.*z+k*1.82)+${gale?'turns(.51)':'t*.51'};
         vec2 R=polar(tilt);
         surface=mat2(R.x,R.y,-R.y,R.x)*surface;
         theta=atan(surface.y,surface.x);
@@ -62,7 +62,7 @@ export function stream(ctx){
       rayEnd=(p-centre)/radii;
       rayStart=normalize(((inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-p)/radii);
       `:''}
-      flowCoord=vec2(z*13.-t*3.4,angle+13.*k+12.*layer);
+      flowCoord=vec2(z*13.-${gale?'eddy.x':'t'}*3.4,angle+13.*k+12.*layer${gale?'-eddy.y*3.4':''});
       info=vec4(z,layer,vapor,lifeSpan*(layer>.5?.77:1.));
     `,`
       float z=info.x;
@@ -157,17 +157,17 @@ export function stream(ctx){
 }
 
 function streamDebris(ctx){
-  const {fire,water,air,nature,arc,film,cel,paths,detail,density,batch,path,cloud,bead,spark}=ctx
+  const {gale,fire,water,air,nature,arc,film,cel,paths,detail,density,batch,path,cloud,bead,spark}=ctx
   const total=nature?1600:water?3800:arc?2100:2900
   batch('drogi drobin',{order:8,instances:total*density,columns:1,rows:1},`
       float k=floor(c*flowCount);
-      float z=fract(a+t*(.24+.38*f));
+      float z=fract(a+${gale?'laps(.24+.38*f)':'t*(.24+.38*f)'});
       ${nature?'z=a;':''}
       float spread=(.13+.61*b*b)*(.29+.92*e)*girth;
-      float angle=tau*d+t*(.74+.78*c);
+      float angle=tau*d+${gale?'turns(.74+.78*c)':'t*(.74+.78*c)'};
       p=onTrack(z,k,angle,spread);
       velocity=(pointOn(z+.004,k)-pointOn(z,k))*200.;
-      float age=fract(f+t*.72);
+      float age=${gale?'z':'fract(f+t*.72)'};
       p.xz+=drift*age*age*.037;
       float w=.0038+.013*pow(b,3.);
       size=vec2(w,w+.0017*length(velocity)*f);
@@ -214,8 +214,8 @@ function streamDebris(ctx){
     `,path)
   if(!cel)batch('otulina',{order:6,instances:(fire?135:air?140:90)*density,columns:1,rows:1},`
       float k=floor(c*flowCount);
-      float z=fract(a+t*(.164+.25*d));
-      float arc=tau*b+t*.87;
+      float z=fract(a+${gale?'laps(.164+.25*d)':'t*(.164+.25*d)'});
+      float arc=tau*b+${gale?'turns(.87)':'t*.87'};
       p=onTrack(z,k,arc,.46*e);
       p.xz+=drift*(.014+.033*f);
       velocity.xy=polar(arc);

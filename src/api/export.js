@@ -1,7 +1,7 @@
 import {kindsOf} from '../core/registry.js'
-import {serialize} from '../export/jsIndex.js'
+import {indexFilename,serialize} from '../export/jsIndex.js'
 import {renderModule} from '../export/module.js'
-import {base as fileBase,project} from '../export/files.js'
+import {base as fileBase,filePrefix,project,slugPrefix} from '../export/mediaFiles.js'
 import {zip} from '../export/archive.js'
 import {gifSpec,layout,pinContact,portFiles,timeForFrame} from '../export/atlas.js'
 import {atelierBevyFiles} from '../export/ports/atelierBevy.js'
@@ -84,7 +84,7 @@ export async function exportState(s,target,opts={}){
   const tag=s.id?String(s.id):safeSlug
   if(target==='json-project'){
     if(opts.doc&&!s.id){
-      return {files:[text('eteru-threejs-vfx-'+safeSlug+'.'+opts.doc.level+'.json',JSON.stringify(opts.doc,null,2))],notes:['Saved editable eteru-vfx/1 '+opts.doc.level+' document.']}
+      return {files:[text(slugPrefix+safeSlug+'.'+opts.doc.level+'.json',JSON.stringify(opts.doc,null,2))],notes:['Saved editable eteru-vfx/1 '+opts.doc.level+' document.']}
     }
     return {files:[text(fileBase(s)+'.json',project(s))],notes}
   }
@@ -105,13 +105,13 @@ export async function exportState(s,target,opts={}){
   if(target==='index-js'){
     const {query='',kind='',scope=opts.query||opts.kind?'all':'current',includeId=true,includeTiming=true}=opts
     notes.push('Rows come from the published catalog, not from draft edits.')
-    return {files:[text('Eteru-ThreeJS-VFX-effects.js',serialize({query,kind,scope,includeId,includeTiming,currentId:s.id}))],notes}
+    return {files:[text(indexFilename,serialize({query,kind,scope,includeId,includeTiming,currentId:s.id}))],notes}
   }
   const request=(settings,times,width,height,transparent)=>({doc:opts.doc,settings,times,width,height,transparent,look:settings.style})
   if(target==='roblox'&&isNative(s,opts.doc)){
     const [{ensureKinds},{nativeFiles}]=await Promise.all([import('../core/registry.js'),import('../export/ports/roblox/index.js'),import('../loaders.js')])
     await ensureKinds(kindsOf(s))
-    const files=await nativeFiles(s),name='Eteru-ThreeJS-VFX-'+tag+'-roblox.zip'
+    const files=await nativeFiles(s),name=filePrefix+tag+'-roblox.zip'
     notes.push('Native 3D effect for Roblox: drag EteruPhoenix.rbxmx into Studio and press Play. For the full look upload the images in pictures/ and paste their ids into the script Pictures, see README.md. Seed, colours, size and tempo come from the settings; looks and moods do not.')
     const out=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
@@ -142,7 +142,7 @@ export async function exportState(s,target,opts={}){
     const pngs=[]
     for(const sheet of atlases)pngs.push(await encodePng(sheet))
     const files=portFiles(config,spec,roblox?pngs:pngs[0],ports[target],'WebGL 2',opts.doc)
-    const name='Eteru-ThreeJS-VFX-'+tag+'-'+ports[target]+(roblox?'.zip':'-shaders.zip')
+    const name=filePrefix+tag+'-'+ports[target]+(roblox?'.zip':'-shaders.zip')
     if(roblox)notes.push((sheets>1?'Upload atlas-1.png to atlas-'+sheets+'.png in Roblox Studio and paste their asset ids into the emitters':'Upload atlas.png in Roblox Studio and paste its asset id into the emitter')+', see README.md.')
     notes.push((sheets>1?sheets+' × ':'')+atlas.width+' × '+atlas.height+' px atlas · '+spec.frames+' frames · '+spec.duration.toFixed(3)+' s · RGBA, straight alpha')
     const out=[{name,data:await bytes(zip(files))}]
@@ -175,7 +175,7 @@ export async function exportState(s,target,opts={}){
     const at=i=>Math.round(i*100*duration/spec.frames)
     list.forEach((f,i)=>gif.add(f.data,Math.max(1,at(i+1)-at(i))))
     notes.push(width+' × '+height+' px · '+spec.frames+' frames · '+duration.toFixed(3)+' s')
-    return {files:[{name:'Eteru-ThreeJS-VFX-'+tag+'.gif',data:await bytes(gif.finish())}],notes}
+    return {files:[{name:filePrefix+tag+'.gif',data:await bytes(gif.finish())}],notes}
   }
   fail('Target "'+target+'" is not implemented.','unsupported')
 }

@@ -31,5 +31,5 @@ function bastionFrame(s,p){
     13.12-1.37*close-(dome?.97:seal?2.36:3.46)*approach,38+.86*close)
 }
 export const bastionSource=s=>contacts(s).length?{point:[2*(s.impactX||0),2.73+2*(s.impactY||0),1],power:5}:null
-export const bastionCamera={battle:s=>s.viewMode==='cinema'&&s.shieldMode!=='still',rail:true,
+export const bastionCamera={battle:s=>s.viewMode==='cinema'&&s.shieldMode!=='still'&&s.shieldMode!=='powered',rail:true,
   shots:bastionShots,frame:bastionFrame,source:bastionSource,cuts:()=>[.36]}

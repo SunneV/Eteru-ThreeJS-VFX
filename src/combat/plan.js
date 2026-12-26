@@ -1,3 +1,4 @@
+import {spaceConfig,spacePlan} from './space/plan.js'
 import {randomizeEnemies,chooseDefense} from './behavior.js'
 import {sat,smooth,mix,stream} from './math.js'
 import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
@@ -52,6 +53,7 @@ const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max
 export const isBlade=type=>type==='wave'||type==='slash'
 export const defaultSkin=(type,variant)=>variant==='phoenix'?'fire':({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar',special:'light'})[type]
 export function combatConfig(input={}){
+  if(input.type==='space')return spaceConfig(input)
   const type=choose(attacks,input.type,'wave')
   const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
   const skin=choose(elements,input.skin,defaultSkin(type,variant))
@@ -128,6 +130,7 @@ function formation(c){
   })
 }
 export function planCombat(input={},player=null){
+  if(input.type==='space')return spacePlan(input)
   const {skin,colors,mist,mistDensity,mistHeight,mistGust,mistGlow,...c}=combatConfig(input)
   const enemies=randomizeEnemies(c,formation(c)),heavy=breaksGround(c.power),blade=isBlade(c.type)
   const fast=c.power==='quick',ultimate=c.power==='ultimate',blast=explosive(c.variant)

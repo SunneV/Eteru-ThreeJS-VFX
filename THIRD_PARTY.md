@@ -1,6 +1,6 @@
-# Eteru-ThreeJS-VFX · Third-party components
+# Eteru VFX · Third-party components
 
-The original Eteru-ThreeJS-VFX code uses the [Apache License 2.0](LICENSE).
+The original Eteru VFX code uses the [Apache License 2.0](LICENSE).
 The following components retain their own licenses. The distribution
 includes their credits in [NOTICE](NOTICE).
 
@@ -33,7 +33,13 @@ The WebP data in `src/ui/impactFrames.js`, `src/ui/frames.js`, `src/ui/featured.
 `src/engine/flat/plates.js` was rendered from the procedural
 effects, terrain and portal shaders in the project.
 
-The VFX and Combat workspaces synthesize impact and flight noises from filtered noise.
+The VFX and Fantasy Combat workspaces synthesize impact and flight noises from filtered noise.
+
+Space Combat plays 16 local sound effects generated for Eteru VFX with ElevenLabs Sound Effects.
+The [sound manifest](assets/audio/space/source.json) lists the model, prompts and durations.
+Keep the manifest with the bank. Use of these outputs is subject to the project account terms.
+The editor operates offline after the assets have loaded.
+
 Survival also uses 47 Ogg Vorbis effects from Atelier Eteru. Its
 [local source manifest](assets/audio/survival/source.json) lists the original asset IDs,
 SHA-256 digests and the source of the offline layers (Stable Audio 3 Small SFX and Medium,
@@ -52,9 +58,9 @@ The software license does not grant separate rights to these recordings.
 - **Offline HTML.** The file embeds the editor, the source ZIP and a
   renderer template. Its text block with ID `licenses` contains LICENSE,
   NOTICE, this inventory and all five vendor license texts.
-- **Effect module.** The generated `.mjs` contains Eteru-ThreeJS-VFX rendering code
+- **Effect module.** The generated `.mjs` contains Eteru VFX rendering code
   and the selected settings. It imports `three` externally. Its header
-  carries the Apache license, Eteru-ThreeJS-VFX notice and Three.js credit and
+  carries the Apache license, Eteru VFX notice and Three.js credit and
   license. The module omits the editor, OrbitControls and fonts.
 - **Media and data.** PNG frames, sheets, WebM recordings and JSON
   settings are separate outputs. This code license does not establish

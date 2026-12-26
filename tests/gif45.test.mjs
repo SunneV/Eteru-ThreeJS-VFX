@@ -24,7 +24,7 @@ async function decode(blob){
     if(tag===0x21){
       const ext=get()
       if(ext===254){
-        assert.equal(text(get()),'Eteru-ThreeJS-VFX by SunneV')
+        assert.equal(text(get()),'Eteru VFX by SunneV')
       }else if(ext===255){
         assert.equal(text(get()),'NETSCAPE2.0')
         assert.equal(get(),3);assert.equal(get(),1);loop=short()

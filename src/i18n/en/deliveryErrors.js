@@ -59,7 +59,7 @@ export default {
   "directoryOffset": "Invalid directory offset",
   "filename": "Invalid filename",
   "zipLimit": "ZIP32 size exceeded",
-  "invalidArchive": "Invalid Eteru-ThreeJS-VFX archive",
+  "invalidArchive": "Invalid Eteru VFX archive",
   "gifDimensions": "GIF dimensions must be integers between 1 and 65535",
   "gifFinished": "GIF already finished",
   "size": "Expected width × height × 4 bytes of RGBA data",

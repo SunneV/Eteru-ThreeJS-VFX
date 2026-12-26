@@ -65,6 +65,6 @@ export function zip(entries,source){
 export function projectArchive(source,project){
   const length=view(source).getUint16(26,true)
   const name=new TextDecoder().decode(source.subarray(30,30+length)).split('/')[0]
-  if(!/^Eteru-ThreeJS-VFX-\d{4}\.\d{2}\.\d+$/.test(name))throw Error('Invalid Eteru-ThreeJS-VFX archive')
+  if(!/^Eteru-(?:ThreeJS-)?VFX-\d{4}\.\d{2}\.\d+$/.test(name))throw Error('Invalid Eteru VFX archive')
   return {file:zip([{name:name+'/project.json',data:project}],source),name:name+'.zip'}
 }

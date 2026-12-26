@@ -1,13 +1,13 @@
 // The inner engraving lies physically behind the front skin. At oblique
 // angles the near and far glyphs diverge. Neither mesh moves over time.
-export function innerSkin(add,surface,round,raising,breaking,carried=''){
-  const inner=add(surface,`${carried}
+export function innerSkin(add,surface,round,raising,breaking){
+  const inner=add(surface,`
     attribute float part;
     void main(){
       P=position;tile=uv;groupID=part;
       vec3 center=vec3(0.,2.71,0.);
       vec3 v=center+(P-center)*vec3(.972,.972,.935);
-      ${round?'':'v.z-=.178;'}${carried&&'v=poised(v,poise,hit);'}
+      ${round?'':'v.z-=.178;'}
       gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);
     }`,`
     float band(float p,float w){return 1.-smoothstep(w,w+fwidth(p)+.003,abs(p));}
@@ -42,6 +42,7 @@ export function innerSkin(add,surface,round,raising,breaking,carried=''){
 // A short approach in local 3D. A ribbon bundles into a single penetrating
 // point before t=0. Only released debris may respond to wind afterwards.
 const orbit=`
+  uniform float approachOffset,breach;
   vec3 curve(float s,float lane){
     vec3 n=surfaceNormal;
     vec3 U=normalize(cross(abs(n.y)>.94?vec3(1.,0.,0.):vec3(0.,1.,0.),n));
@@ -59,9 +60,7 @@ export const lanceVertex=orbit+`
   varying vec4 ray;
   void main(){
     float lane=instanceKey;
-    float t=1.+hit*.98;
-    float f=t*(.54+.46*t);
-    float along=max(.0,1.-f+(1.-uv.x)*.54);
+    float along=approachOffset+(1.-uv.x)*.54;
     float flare=step(lane,.1);
     float span=mix(.029,.196,flare)*(.17+.83*uv.x);
     vec3 center=curve(along,lane);
@@ -69,7 +68,7 @@ export const lanceVertex=orbit+`
     vec4 mv=modelViewMatrix*vec4(center,1.);
     mv.xy+=normalize(vec2(-dir.y,dir.x)+vec2(.0001))*span*position.y*length(modelViewMatrix[0].xyz);
     gl_Position=projectionMatrix*mv;
-    float opacity=smoothstep(-1.04,-.73,hit)*(1.-smoothstep(.0,.22,hit));
+    float opacity=smoothstep(-1.04,-.73,hit)*(1.-smoothstep(.72*breach,.22+.84*breach,hit));
     ray=vec4(uv.x,position.y,opacity*sat(force),flare);
   }
 `
@@ -91,10 +90,8 @@ export const casingVertex=orbit+`
   varying vec3 localView;
   varying vec3 enamel;
   void main(){
-    float t=1.+hit*.98;
-    float f=t*(.54+.46*t);
-    float along=max(.0,1.-f);
-    float alpha=smoothstep(-1.04,-.73,hit)*(1.-smoothstep(.0,.089,hit));
+    float along=approachOffset;
+    float alpha=smoothstep(-1.04,-.73,hit)*(1.-smoothstep(.65*breach,.089+.79*breach,hit));
     float size=alpha*(.54+.46*sat(force));
     float z=uv.y;
     float vane=step(.5,layerIndex);
@@ -103,7 +100,7 @@ export const casingVertex=orbit+`
     vec3 U=normalize(cross(abs(dir.y)>.94?vec3(1.,0.,0.):vec3(0.,1.,0.),dir));
     vec3 V=cross(dir,U);
     float phi=6.2831853*uv.x;
-    float turn=layerIndex*2.094395+clock*2.7+z*2.12;
+    float turn=layerIndex*2.094395+clock*3.+z*2.12;
     vec3 radial=cos(turn)*U+sin(turn)*V;
     vec3 side=cross(dir,radial);
     float taper=pow(max(0.,sin(3.1415926*z)),.63);

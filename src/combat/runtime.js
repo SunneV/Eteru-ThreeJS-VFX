@@ -15,6 +15,7 @@ import {createAttacks} from './attacks.js'
 import {volume} from './volume.js'
 import {createAccents} from './accents.js'
 import {seal,sparks} from './surfaces.js'
+import {createSpaceCombat} from './space/runtime.js'
 import {combatMist} from './mist.js'
 
 const up=new T.Vector3(0,1,0)
@@ -27,7 +28,8 @@ export function combatSettings(input,base){
   const c=combatConfig(input)
   return {...base,style:base.style||'cinematic',mood:'studio',platform:false,repeat:true,loop:true,rate:1,energy:1,
     viewMode:'cinema',phaseTiming:null,shieldMode:undefined,cameraCadence:'native',hz:0,duration:planCombat(c).duration,
-    colors:c.colors.slice(0,3),lightingPower:.38}
+    colors:c.colors.slice(0,3),lightingPower:.38,
+    ...(c.type==='space'?{scale:1,size:1,height:0,girth:1,stretch:1,air:0,lensBlur:.15}:{})}
 }
 
 function contactShadows(group,cast,player){
@@ -68,6 +70,7 @@ function equipWeapons(group,cast,colors,{blade,ranged,special}){
 }
 
 export function createCombat(input,player=null){
+  if(input?.type==='space')return createSpaceCombat(input)
   const c=combatConfig(input),plan=calculateDamage(applyBarriers(applyGroupWard(planCombat(c,player?.position))))
   const special=isAngelic(c),blade=isBlade(c.type),ranged=isRanged(c.type),volley=c.type==='volley'
   const group=new T.Group()

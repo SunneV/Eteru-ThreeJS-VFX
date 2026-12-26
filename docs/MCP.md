@@ -1,8 +1,12 @@
 # MCP server
 
-Eteru-ThreeJS-VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 5016 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
+Eteru VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 5044 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
 
 The server works on **eteru-vfx/1 documents** (JSON). An `effect` is one renderer with its parameters. A `composition` stacks layers of components. A `scene` places actors and links their events. Every published preset is available as a document: presets without layers are effects, presets with extra layers (`mods`) are compositions.
+
+### Inspect a ward
+
+Use `vfx_get` with `{"ref":"fx:199"}` and inspect the published inputs before rendering a variation. The [ward guide](WARDS.md) lists the available impact modes, fractures and shapes. For standalone [Space Game effects](SPACE-GAME.md), use IDs 5017–5028 for fields and 5029–5044 for weapons.
 
 ### Preview an attack
 
@@ -15,6 +19,16 @@ Search for a Combat Studio recipe with `vfx_search({scope:'attacks',query:'pioru
 ```
 
 The optional `variant` belongs to the selected attack type. The [attack table](COMBAT.md) lists the available forms. For example, `{"combat":{"type":"crossbow","variant":"burst","aim":"tactical","count":2,"enemies":2,"defenses":["shatter","fracture"]},"frames":6}` sends two three-bolt bursts against breakable defenses.
+
+### Preview a fleet
+
+Use `vfx_search` with `{"scope":"fleets","query":"asteroid"}` to find the belt engagement. The fourteen [Space Combat plans](SPACE-COMBAT.md) cover eleven hull designs. Search by formation, class name, ship, weapon or effect ID. Each result includes a `previewUrl` and a `combat` object ready for `vfx_preview` or `vfx_video`.
+
+A tactic without a roster loads its complete formation. This example sends four lead fighters and twelve escorts against the Monolith dreadnought. Use `"tactic":"pincer"` for the two-level pass behind a mothership, `"tactic":"belt"` for the asteroid field or `"tactic":"eclipse"` for the carrier duel.
+
+```json
+{"combat":{"type":"space","tactic":"raid","seed":269},"frames":6,"size":320}
+```
 
 ### Find an action or a scene effect
 
@@ -37,6 +51,8 @@ npm run mcp
 The server speaks JSON-RPC 2.0 over stdio, one message per line. To serve Streamable HTTP instead, run `node mcp/server.mjs --http 8765` and connect to `http://127.0.0.1:8765/mcp`. The HTTP server listens on 127.0.0.1 only and rejects requests from other origins.
 
 Previews and engine exports draw frames with the editor renderer in a headless Edge or Chrome, and need Node.js 22 or later. The server starts the browser on first use and closes it on exit. Set `VFX_BROWSER` to the path of a Chromium-based browser if neither Edge nor Chrome is installed in the default location.
+
+Diagnostics go to stderr with UTC timestamps and a component name. Failed tool calls include the tool, error code and elapsed milliseconds. Live reports a repeated failure once and logs when it recovers. The visible server title is **Eteru VFX**. Existing clients can keep the same server ID, paths and project formats.
 
 ### Client configuration
 

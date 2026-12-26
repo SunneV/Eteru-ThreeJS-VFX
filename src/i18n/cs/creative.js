@@ -801,7 +801,8 @@ export const creativeParams={
   paramColdForce:"Chladná síla",
   paramViewOfTheDisc:"Pohled na disk",
   paramReach:"Dosah",
-  paramWeightOfTheHit:"Váha zásahu"
+  paramWeightOfTheHit:"Váha zásahu",
+  paramFlightTime:"Doba letu"
 }
 
 export const creativeParts={

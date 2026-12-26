@@ -5,6 +5,7 @@ import {BLOCK_IDS} from './blocks/index.js'
 import {formNames} from './core/forms.js'
 import {definePackRuntime,defineRuntime,registerFormLoader,registerLoader,ensureKind,ensureKinds,areKindsLoaded,isKindLoaded,loadAllRuntimes} from './core/registry.js'
 
+registerLoader('space',['spacefield','spaceweapon'],()=>import('./packs/space/runtime.js'))
 registerLoader('blocks',BLOCK_IDS,()=>import('./blocks/runtime.js'))
 
 const packList=[

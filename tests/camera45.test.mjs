@@ -17,7 +17,11 @@ test('every animated family has an English camera sequence with ordered, address
   for(const s of effects){
     const cfg=state(s.id)
     const list=shotList(cfg)
-    if(s.shieldMode==='still'){assert.equal(list.length,0);continue}
+    if(s.shieldMode==='still'||s.shieldMode==='powered'){
+      assert.equal(list.length,0,'#'+s.id)
+      assert.ok(shotList({...cfg,shieldMode:'impact'}).length>=2,'#'+s.id)
+      continue
+    }
     assert.ok(list.length>=2,'#'+s.id)
     families.add(s.kind)
     for(const [i,[at,label]] of list.entries()){

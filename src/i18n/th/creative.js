@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"พลังเย็น",
   paramViewOfTheDisc:"มุมมองจาน",
   paramReach:"ระยะยิง",
-  paramWeightOfTheHit:"น้ำหนักของการปะทะ"
+  paramWeightOfTheHit:"น้ำหนักของการปะทะ",
+  paramFlightTime:"เวลาเดินทาง"
 }
 
 export const creativeParts={

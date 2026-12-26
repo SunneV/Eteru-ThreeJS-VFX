@@ -1,4 +1,5 @@
 import {t} from '../i18n/runtime.js'
+import {spaceLabels,spacePage} from './combatSpace.js'
 import {attackName,npc,rangeValue,term,variantName} from './combatText.js'
 import {escapeHtml as esc,hexColor,translatedHtml as th} from './dom.js'
 import {paletteMarkup} from './paletteEditor.js'
@@ -50,6 +51,7 @@ function responseRange(c,key,title){
 }
 
 export function titleOf(c){
+  if(c.type==='space')return spaceLabels(c)[0]
   const attack=attackName(c)
   return c.count>1?t('combatTerms.attackCount',{attack,count:c.count}):attack
 }
@@ -94,6 +96,7 @@ export function combatPage(c,page,mode){
     const buttons=entries.map(([v,text])=>button(key+':'+v,esc(translate(text)),String(c[key])===v))
     return row(buttons.join(''),columns??entries.length,flow)
   }
+  if(c.type==='space')return spacePage(c,page,mode,{button,field,range,row,options})
   const furrows=c.variant==='furrows'
   const numbers=(key,max)=>options(key,Object.fromEntries(Array.from({length:max},(_,i)=>[i+1,i+1])),max>6?5:max)
   const choices=(title,keys)=>field(title,row(keys.map(k=>button('type:'+k,equipmentIcon(attackIcons[k]),c.type===k,term(attacks[k])+' · '+t(hints[k]),'cbAttack')).join(''),keys.length))

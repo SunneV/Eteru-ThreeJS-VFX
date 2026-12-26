@@ -35,7 +35,7 @@ function flipbookShader({id,columns,rows,size,pad,frames},{version,imports,group
         }
     }`:'let cursor = select(edge, cycle, looping);'
   return `// SPDX-License-Identifier: Apache-2.0
-// Eteru-ThreeJS-VFX #${id}, Bevy ${version} forward material
+// Eteru VFX #${id}, Bevy ${version} forward material
 ${imports}
 
 // age seconds, seconds per take, repeat, interpolate
@@ -81,7 +81,7 @@ fn fragment(mesh: VertexOutput) -> @location(0) vec4<f32> {
 
 function exampleApp({id,loop,interpolate,atlas},{version,file,duration}){
   return `// SPDX-License-Identifier: Apache-2.0
-// Eteru-ThreeJS-VFX #${id} · copy this example to src/main.rs in a Bevy ${version} app.
+// Eteru VFX #${id} · copy this example to src/main.rs in a Bevy ${version} app.
 use bevy::{
     prelude::*,
     reflect::TypePath,
@@ -163,7 +163,7 @@ fn play(
 }
 
 function instructions({id,columns,rows,frames,atlas,version,language,file,duration}){
-  return `# Eteru-ThreeJS-VFX #${id} · Bevy ${version}
+  return `# Eteru VFX #${id} · Bevy ${version}
 
 The example uses a textured plane with the forward Material pipeline and ${language}.
 Its camera and the lighting of the effect were baked during export.

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mulberry32} from '../../core/rng.js'
 import {instancedPlane} from '../../core/geometry/instanced.js'
 import {point,profiles} from './surfaces.js'
 
@@ -36,12 +37,13 @@ export function shell(shape,lod){
 // sampled once from the same analytic patch used by the shell.
 export function anchors(r,{form,simple,attack,wrap}){
   const {count,closed}=profiles[form],density=Math.max(.15,r.density??1)
-  const pins=Math.max(9,Math.floor((simple?34:88)*density))
+  const next=mulberry32(r.seed??r.id??1)
+  const pins=Math.max(9,Math.floor((simple?34:88)*density*(.84+.32*next())))
   const fragments=attack?Math.floor((simple?46:149)*density*(r.spall??1)):0
   const n=pins+fragments,positions=new Float32Array(n*4)
   const fract=x=>x-Math.floor(x)
   for(let i=0;i<n;i++){
-    const u=fract(.377+i*.61803398875),v=fract(.186+i*.754877666)
+    const u=fract(next()*.24+i*.61803398875),v=fract(next()*.21+i*.754877666)
     const edge=i%4
     const a=point(form,i<pins&&!wrap&&edge===0?0:u,i<pins&&edge===1&&closed?1:v,i%count)
     const pos=4*i

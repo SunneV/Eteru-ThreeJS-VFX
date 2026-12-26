@@ -1,4 +1,5 @@
 import {t} from '../i18n/runtime.js'
+import {wardLoops,wardChoices} from '../core/wardModes.js'
 import {byId} from '../catalog/collection.js'
 import {variations} from '../catalog/groups.js'
 import {controlsOf} from '../core/registry.js'
@@ -34,11 +35,15 @@ export function bindEditorInputs(appEvents,{hud,editor,timeline,toast,edit,selec
       preview({...state,[channel]:next},false)
       return
     }
+    if(Object.hasOwn(wardChoices,el.id)){
+      if(state[el.id]&&Object.hasOwn(wardChoices[el.id],el.value))edit({[el.id]:el.value})
+      return
+    }
     if(el.id==='shieldMode'){
       timeline.clear()
       const mode=el.value
       restart(mode!=='still')
-      const loop=!['break','raise'].includes(mode)
+      const loop=wardLoops(mode)
       edit({shieldMode:mode,loop,repeat:loop})
       return
     }

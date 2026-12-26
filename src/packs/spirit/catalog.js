@@ -115,7 +115,7 @@ Litany of Petals|Every sheet folds into a blossom before the scroll dissolves in
 Book of Tides|Watery pages lift two waves into a canopy above a vortex.|sea 5.36 L 00pool 12pages 23wave 36dome 50helix 60foam 74waves
 Ancient Deadbolt|Chains tighten around a rising pillar and a final seal closes off its light.|steel 5.28 L 00reed 13chain 23lasso 38box 51lock 63seal 72glint
 Day Without Sky|Dark bands collide above the ground. A fracture uncovers the sun and scatters stars.|dusk 6.05 L 00mirror 14drain 27hole 38scar 49sun 63sky 71roar`.split('\n')
-  const motifs={1:'breath-edge',24:'seven-shores',40:'blooming-blades',72:'mist-blade',91:'burial-of-the-sun'}
+  const motifs={1:'breath-edge',24:'seven-shores',40:'blooming-blades',72:'mist-blade',90:'feather-sanctuary',91:'burial-of-the-sun'}
   const glintScales={1:.71,91:.8}
   return lines.map((row,i)=>{
     const [short,name,notes]=row.split('|')

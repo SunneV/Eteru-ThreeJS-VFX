@@ -5,12 +5,26 @@ const links=`
 varying vec3 pos,eye,direction;
 varying vec2 tile;
 varying float panelNo;
+#ifdef SEEDED_INLAY
+uniform vec4 inlay;
+#endif
 `
 export const surfaceVertex=links+form+`
 attribute vec4 info;
 void main(){
   tile=uv;panelNo=info.x;
   pos=body(uv.x,uv.y,panelNo);
+  #ifdef SEEDED_INLAY
+  if(hand==3.){
+    // Wind the two whorls in opposite directions, leaving roots seated.
+    float fold=cos(panelNo*2.39+TAU*inlay.x);
+    float turn=uv.y*(inlay.x*sign(7.5-panelNo)+.17*fold);
+    vec2 d=wheel(turn);
+    pos.xz=mat2(d.y,d.x,-d.x,d.y)*pos.xz;
+    pos.xz*=1.+uv.y*(.32*(inlay.z-1.)+.084*fold);
+    pos.y+=uv.y*(.34*fold+inlay.w-1.);
+  }
+  #endif
   vec4 view=modelViewMatrix*vec4(pos,1.);
   eye=-view.xyz;
   vec3 center=vec3(0.,hand==1.?2.98:.105,0.);
@@ -27,6 +41,10 @@ vec3 pulse(vec3 location,float t,float power){
   vec3 n=hand==5.?vec3(0.,0.,1.):normalize(location-vec3(0.,hand==1.?2.98:.105,0.));
   vec3 u=normalize(cross(n,vec3(0.,1.,0.)));
   vec2 panel=vec2(dot(q,u),dot(q,cross(n,u)));
+  #ifdef SEEDED_INLAY
+  vec2 pitch=wheel(inlay.x);
+  panel=mat2(pitch.y,pitch.x,-pitch.x,pitch.y)*panel*inlay.z;
+  #endif
   float propagation=7.6*max(t,0.);
   float hex=cell(panel*3.48)-.5;
   float front=dist-propagation;
@@ -53,7 +71,13 @@ vec2 satin(float u,float v){
   return vec2(silk,glint);
 }
 void main(){
-  float a=tile.x*TAU,v=tile.y;
+  float u=tile.x,v=tile.y;
+  #ifdef SEEDED_INLAY
+  // Rotate the embroidery on circular surfaces. Ribbed faces instead
+  // preserve their seams and change the pattern within each panel.
+  if(hand<1.5||hand==5.)u+=inlay.x+.039*zt*(inlay.y-1.);
+  #endif
+  float a=u*TAU;
   vec3 n=hand<1.5?normalize(direction):normalize(cross(dFdx(eye),dFdy(eye)));
   float edge=sat(1.-abs(dot(n,normalize(eye))));
   float glaze=sq(edge)*(.47+.53*edge);
@@ -71,7 +95,7 @@ void main(){
   float sweep=0.,spark=0.,shine=0.;
   vec3 base=mix(gem,metal,.61+.15*cloud);
   if(hand==0.){
-    float longitude=tile.x*8.+zt*.184+seed;
+    float longitude=u*8.+zt*.184+seed;
     float wave=.35*sin(5.*v);
     float limb=fract(longitude+.5)-.5;
     float cord=abs(limb)-wave;
@@ -82,11 +106,11 @@ void main(){
     float seated=1.-smoothstep(.052,.15,length(pearlNode));
     engrave=tip*(.34*embroidery*(1.-seated)+.78*stroke(gemLine,.0063));
     junction=tip*(ray(pearlNode,.008)*.79+.86*ray(node,.007)+.15*seated);
-    vec2 folded=satin(tile.x,v);
+    vec2 folded=satin(u,v);
     sweep=folded.x;spark=folded.y;
     shine=.21*flare(v-.029,.086);
   }else if(hand==1.){
-    vec2 q=vec2(fract(10.*tile.x+zt*.15+.5)-.5,v-.5);
+    vec2 q=vec2(fract(10.*u+zt*.15+.5)-.5,v-.5);
     float meridian=stroke(q.x,.009);
     float belt=stroke(abs(q.y)-.126,.0024)+.74*stroke(q.y,.0034);
     float brace=stroke(abs(q.y)-.132*sin(q.x*TAU),.0025);
@@ -99,6 +123,10 @@ void main(){
   }else if(hand==2.){
     float lancet=fract(tile.x*8.+.5)-.5;
     vec2 q=vec2(abs(lancet),v);
+    #ifdef SEEDED_INLAY
+    q.y*=inlay.w;
+    q.x*=.35+.65*inlay.z;
+    #endif
     float archD=length(vec2(q.x+.52,max(0.,q.y-.224)*1.62))-.97;
     float inset=length(vec2(abs(q.x-.205)+.22,max(0.,q.y-.172)*1.41))-.39;
     vec2 bud=vec2(lancet,q.y*1.61-.967);
@@ -116,6 +144,11 @@ void main(){
     float vein=abs(s)-.109*sin(12.*v);
     float fine=fract(10.*v-2.6*abs(s)+.05*panelNo)-.5;
     float trail=fract(.37*zt+.13*panelNo);
+    #ifdef SEEDED_INLAY
+    trail=fract(trail+inlay.x+.14*panelNo*inlay.y);
+    vein=abs(s)-.23*sin(12.*v*inlay.w+inlay.x*panelNo);
+    fine=fract(10.*v*inlay.z-3.1*abs(s)+.05*panelNo)-.5;
+    #endif
     engrave=stroke(border,.008)+.36*stroke(s,.0045)+.22*stroke(fine,.011)*(1.-abs(s)*1.9);
     shine=.31*flare(border,.055)+.33*flare(v-.96,.061);
     junction=ray(vec2(s,2.76*(v-trail)),.025);
@@ -127,6 +160,10 @@ void main(){
     float face=fract(tile.x*6.+.5)-.5;
     vec2 q=vec2(face,v);
     float hex=cell(vec2(face,v*1.34)*6.);
+    #ifdef SEEDED_INLAY
+    hex=cell(vec2(face,v*1.34)*(6.*inlay.z)+cloud*inlay.x);
+    q.y*=inlay.w;
+    #endif
     float border=.50-abs(face);
     float panel=lozenge(q-vec2(0.,.56),vec2(.295,.36));
     float burn=.54+.46*sin(23.*face+3.*zt+6.*v);
@@ -139,7 +176,7 @@ void main(){
     sweep=burn*flare(hex-.49,.051)*cloud;
   }else{
     float radius=1.-v;
-    vec2 q=vec2(fract(tile.x*12.+.43*zt+.5)-.5,radius-.743);
+    vec2 q=vec2(fract(u*12.+.43*zt+.5)-.5,radius-.743);
     float teeth=stroke(abs(q.x)-.416,.028)*(1.-smoothstep(.087,.132,abs(q.y)));
     float ridge=stroke(radius-.91,.007)+stroke(radius-.95,.0029)+stroke(radius-.54,.0057);
     float rosette=sin(a*8.-zt)*.22+.374-radius;
@@ -151,6 +188,18 @@ void main(){
     opaque=.199;
     base=mix(gem,metal,sq(edge));
   }
+  #ifdef SEEDED_INLAY
+  float count=floor(7.*inlay.y+.5);
+  float sweepAngle=count*a+TAU*(inlay.x+.13*zt);
+  if(hand==2.||hand==4.)sweepAngle=(hand==2.?8.:6.)*a+inlay.x*TAU;
+  if(hand==3.)sweepAngle=panelNo*2.39+inlay.x*TAU+abs(u-.5)*5.;
+  float fold=sin(sweepAngle+v*inlay.x*6.);
+  float trace=v-.49-.26*fold-.12*sin(2.3*zt+sweepAngle);
+  float limb=flare(trace,.083);
+  engrave+=.78*stroke(abs(trace)-.027,.007)*tip;
+  shine+=.64*limb*tip;
+  sweep+=.41*limb*(.5+.5*fold);
+  #endif
   if(insignia>0.){
     vec3 glyph=emblem(tile.x,v,p);
     if(insignia==803.||insignia==839.||insignia==850.){
@@ -170,6 +219,13 @@ void main(){
   light+=lit(.76)*(.94*spark+.76*pow(edge,10.));
   light+=contact;
   float closure=exp(-sq((p-.373)*50.));
+  #ifdef SEEDED_INLAY
+  if(hand==3.){
+    float petal=.5+.5*cos(sweepAngle+1.93*zt-v*7.);
+    light*=.37+.79*petal;
+    closure*=.28+.78*petal;
+  }
+  #endif
   light+=lit(.87)*closure*(.078+2.4*flare(v-.957,.064));
   light=light*mask+lit(.82)*edgeLight*(1.+flash*.45);
   float alpha=sat(.086+opaque+.19*edge+.50*sweep+.27*engrave+.39*glaze)*mask+.52*edgeLight;

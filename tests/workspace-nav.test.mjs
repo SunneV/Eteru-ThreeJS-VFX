@@ -14,7 +14,7 @@ test('Workspace navigation keeps Library and Random in the same order with one a
     assert.deepEqual(tabs.map(b=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes','Eteru Survival'])
     assert.equal(document.querySelectorAll('[aria-current]').length,1)
     assert.equal(document.querySelector('[aria-current]').dataset.act,'switch:'+key)
-    assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru ThreeJS VFX/)
+    assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru VFX/)
     const [library,...rest]=document.querySelectorAll('.wsLibrary>button'),random=rest.find(b=>/random|roll/.test(b.dataset.act??b.dataset.battle))
     assert.equal(rest[0].dataset.act==='panel:info',key==='effects')
     assert.match(library.title,/library \(K\)/)

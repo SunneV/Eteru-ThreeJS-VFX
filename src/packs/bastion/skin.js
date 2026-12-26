@@ -1,3 +1,6 @@
+import {releaseVertex,releaseFragment,fractureOf} from './fracture.js'
+import {movingLines,absorption,fissureCurrent,panelFlow} from './currents.js'
+
 const glassForms=new Set([3,4,5,9,10,12,16,17,26,34,35])
 const design=[
   'float plate=0.36*edge+.57*cellLight;float trim=smoothstep(.64,.79,cellLight)*.16;',
@@ -16,68 +19,32 @@ const design=[
   `float lines=.5+.5*cos(theta*12.+radius*8.+sin(3.*P.y+clock)*3.+4.*clock);
    float plate=.65*pow(lines,5.)+.17*step(.46,lines);float trim=.35*cellLight+.32*edge;`
 ]
-// These travelling signals act only on emission. The shell positions
-// remain in the original coordinate frame, even under maximum wind.
-const conduit=[
-  'P.y*.36+.083*floor(field.x)+.026*field.y',
-  'radius*.67+theta*.31830989',
-  'P.y*.51+.087*sin(P.x*2.7+P.z+clock)',
-  '(P.x+P.z)*.37+abs(P.y-2.67)*.31',
-  'P.y*.26-P.x*.42+.075*id',
-  'theta*.47746483+radius*.44+.061*sin(3.*P.y-clock)'
-]
-
-function movingLines({finish,raise,breaking}){
-  return `
-      // Short bright leading rail, a broader wake, and a counter-flow in
-      // the cell boundaries. Each finish has its own propagation direction.
-      float path=${conduit[finish]||conduit[0]};
-      float band=abs(fract(path-2.*cycle+.5)-.5);
-      float lead=1.-smoothstep(.007,.036+min(.045,fwidth(path)),band);
-      float trail=exp(-14.*band);
-      float runner=pow(.5+.5*cos(6.283185*(tile.x+tile.y+groupID*.23)-clock*3.),8.);
-      float nodes=exp(-length(q)*18.)*pow(.5+.5*sin(clock*3.+id*31.),6.);
-      float inkTrace=trail*(.17+.41*plate+.33*trim)+lead*(.18+.36*cellLight);
-      bright+=inkTrace+edge*(.15+.95*runner)+nodes*.83;
-      bright+=.08*sin(clock*2.+P.y+P.x*.42)*plate;
-      ${raise?`
-      float delay=.052+.69*sat((P.y+.21*P.x+.28*P.z)/6.43)+id*.13;
-      delay*=1.-edge*.42;
-      visibility=smoothstep(max(0.,delay-.05),delay+.094,build);
-      bright+=1.17*exp(-abs(delay-build)*29.);
-      `:''}
-      ${breaking?`
-      float release=.096+.46*sat(radius*.26)+.32*id+.08*hash(vec2(groupID,seed));
-      visibility=1.-smoothstep(release-.041,release+.02,fracture);
-      bright+=.91*exp(-abs(release-fracture)*39.);
-      `:''}
-      if(visibility<.002)discard;
-      `
-}
-
-export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaking,carried=''}){
-  const finish=r.finish??0
+export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaking}){
+  const finish=r.finish??0,kind=fractureOf(r)
+  // Additive layers in a closed bloom or a cluster of ice spires overlap.
+  // Budget each pane separately so the internal ribs keep their colour.
+  const transmission=({14:.34,35:.44,28:.67,12:.68,15:.76,24:.73,9:.72})[form]??(glassForms.has(form)?.82:1)
   return add(surface,`
-    varying vec3 viewer;${carried&&`
-    varying vec3 bent;varying float heat;${carried}`}
+    ${releaseVertex(kind)}
+    varying vec3 viewer;
     attribute float part;
     void main(){
       P=position;tile=uv;groupID=part;
       // Rigid in world space. Only released fragments can separate.
-      vec3 pos=P;
-      ${form===39&&(steady||r.shieldMode==='powered')?'pos.xy+=(P.xy-vec2(0.,2.73))*(.21+hash(vec2(part))*.32)*crack*crack;pos.z+=sin(part*53.)*crack;':''}${carried&&`
-      pos=bent=poised(P,poise,hit);
-      heat=ravenFlush(rowOf(P).x,poise);`}
+      vec3 pos=displaced(P);
+      ${form===39&&(steady||r.shieldMode==='powered')?'pos.xy+=(P.xy-vec2(0.,2.73))*(.21+hash(vec2(part))*.32)*crack*crack;pos.z+=sin(part*53.)*crack;':''}
       vec4 mv=modelViewMatrix*vec4(pos,1.);
       viewer=-mv.xyz*mat3(modelViewMatrix);
       gl_Position=projectionMatrix*mv;
     }`,`
-    varying vec3 viewer;${carried&&'varying vec3 bent;varying float heat;'}
+    ${releaseFragment(kind)}
+    varying vec3 viewer;
     ${r.variationProfile?'uniform vec2 cellPattern;':''}
     float glow(float d,float width){return width/(abs(d)+width);}
     void main(){
+      float heat=rupture();
       vec2 p=P.xy-vec2(0.,2.73);
-      vec3 normal=normalize(cross(dFdx(${carried?'bent':'P'}),dFdy(${carried?'bent':'P'}))+vec3(.000001));
+      vec3 normal=normalize(cross(dFdx(P),dFdy(P))+vec3(.000001));
       vec3 eye=normalize(viewer);
       float fres=pow(max(0.,1.-abs(dot(normal,eye))),2.);
       vec3 reflected=reflect(-eye,normal);
@@ -108,6 +75,7 @@ export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaki
       float ignite=ring*exp(-abs(front)*3.6);
       float shock=ring*(1.06*glow(front,.071)+.56*glow(shockDistance-age*4.,.12)+1.71*exp(-radius*3.3));
       shock+=ignite*(.61*cellLight+.36*plate+.19*id)+ring*cellLight*glow(front+.71,.16);
+      ${r.shieldMode==='absorb'?absorption:''}
       float relight=${impact?'smoothstep(.61,.79,cycle)*(1.-smoothstep(.89,.99,cycle))':'0.'};
       shock+=relight*glow(radius-16.*(.96-cycle),.134)*(.4+.58*cellLight);
       float damage=crack*smoothstep(-.6,.25,age*8.*reach-radius);
@@ -122,16 +90,19 @@ export function skinMaterial(add,surface,r,{form,steady,wrap,impact,raise,breaki
       }
       float edgeGlint=(.13+.41*fres)*gleam+.35*sun+.13*rim;
       float bright=.057+.57*plate+.53*trim+.71*edge+.38*fres+.095*id+shock+split;
-      bright+=.055*sky+edgeGlint+.33*cellLight*edgeGlint;${carried&&'\n      bright+=heat*(.10+.34*edge+.2*plate);'}
+      bright+=.055*sky+edgeGlint+.33*cellLight*edgeGlint;
       float visibility=1.;
-      ${steady?'':movingLines({finish,raise,breaking})}
+      ${steady?'':form===2&&r.shieldMode==='powered'?fissureCurrent:movingLines({form,finish,raise,breaking,wrap,kind})}
+      ${r.shieldMode==='powered'?panelFlow(form):''}
 
       ${r.style==='toon'?'bright=floor(bright*4.)*.31;':r.style==='natural'?'bright*=.77;':r.style==='stylized'?'bright=.26*floor(4.*bright)+.12;':''}
       float pane=pow(sat(1.-2.*hexd),3.);
       vec3 rgb=mix(a,b,sat(bright*1.36))+c*(.32*trim+max(0.,bright-.65)*1.03);
       rgb+=c*(sun*.41+.14*gleam+.12*pane)+mix(a,b,.56)*sky*.23;
+      float glass=${transmission.toFixed(3)};
+      ${finish===4?'rgb=mix(a,b,sat(bright*.89))*.94+c*(.23*trim+.55*max(0.,bright-.87)+.13*pane);':''}
       rgb*=1.-.52*damage*exp(-radius*1.7);
-      float glass=${glassForms.has(form)?'.82':'1.'};
-      gl_FragColor=vec4(rgb,sat(bright*.73)*shine*visibility*(gl_FrontFacing?.93:.72)*glass);
+      rgb+=heat*(b+c*.92);
+      gl_FragColor=vec4(rgb,sat(bright*.73+heat)*shine*visibility*(gl_FrontFacing?.93:.72)*glass);
     }`,4)
 }

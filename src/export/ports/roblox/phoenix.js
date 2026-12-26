@@ -46,7 +46,7 @@ const color=hex=>{const v=parseInt(hex.slice(1),16);return `Color3.fromRGB(${v>>
 const vector=v=>`Vector3.new(${v.map(n).join(', ')})`
 function look(record,frames){
   const {moments}=record
-  return `-- What the seed ${record.seed} decides, written by Eteru-ThreeJS-VFX. Change the three
+  return `-- What the seed ${record.seed} decides, written by Eteru VFX. Change the three
 -- colours here to repaint the whole bird.
 return {
 	seed = ${record.seed},
@@ -84,7 +84,7 @@ ${Object.entries(pictures).map(([name,{shows}])=>`	${name} = 0, -- Eteru${name}.
 `
 const readme=record=>`# Eteru Phoenix for Roblox
 
-A native 3D effect: beams, trails, particles and lights. The bird flies the same way as in Eteru-ThreeJS-VFX, with
+A native 3D effect: beams, trails, particles and lights. The bird flies the same way as in Eteru VFX, with
 seed ${record.seed} and the colours of your export.
 
 ## See it

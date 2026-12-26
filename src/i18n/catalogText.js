@@ -1,3 +1,5 @@
+import {packOf} from '../core/registry.js'
+import {packKeyOf} from '../catalog/collection.js'
 import {label,lang,onLanguageChange,t} from './runtime.js'
 import {descriptionParts} from './descriptionParts.js'
 
@@ -5,6 +7,9 @@ import {descriptionParts} from './descriptionParts.js'
 // free text identical to a catalog label and must keep the author's wording.
 export function catalogTerm(value){
   return label('library',label('catalogTerms',label('filters',value)))
+}
+export function catalogTitle(entry){
+  return packOf(packKeyOf(entry))?.search?.localizedTitles?label('catalogTerms',entry.short):entry.short
 }
 const rendered=new Map()
 onLanguageChange(()=>rendered.clear())

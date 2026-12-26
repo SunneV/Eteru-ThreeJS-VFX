@@ -1,4 +1,4 @@
-export function streamPath({r,move}){
+export function streamPath({r,move,gale}){
   const motion=[
     // Coiling water emerging from two sides.
     `float a=ang+.74*spin+hand*(u*6.51+.65*sin(u*4.2-spin));
@@ -21,7 +21,7 @@ export function streamPath({r,move}){
     `float x=(u-.5)*4.46;
       p=vec3(x*cos(ang)+.56*sin(4.*u+spin+ang),.05+bell(u)*(3.45+.84*sin(ang+spin)),x*sin(ang)*.71+.47*cos(u*5.+spin));`,
     '','','','',
-    `float a=ang+spin*.43+hand*(u*4.26+sin(3.13*u+spin)*.6);float r=2.17+.52*sin(u*3.76+spin);
+    `float a=ang+${gale?'sign(hand)*(spin-.54*sin(spin))':'spin*.43'}+hand*(u*4.26+sin(3.13*u+spin)*.6);float r=2.17+.52*sin(u*3.76+spin);
       p=vec3(cos(a)*r,.12+u*4.33+.14*sin(3.*a),.68*r*sin(a));`,
     `float a=u*3.8-1.9+spin*.26-.63;
       float signX=mod(k,2.)<.5?1.:-1.;
@@ -65,7 +65,7 @@ export function streamPath({r,move}){
       float ang=k*tau/flowCount;
       float spin=h*tau;
       if(variation==6.)spin-=k*.48;
-      if(variation==8.)spin*=1.24;
+      if(variation==8.)${gale?'spin+=.24*sin(spin);':'spin*=1.24;'}
       vec3 p=vec3(0.);
       ${motion}
       p.xz+=vec2(.041*sin(u*17.+spin+ang),.052*cos(u*26.-spin+ang))*energy;

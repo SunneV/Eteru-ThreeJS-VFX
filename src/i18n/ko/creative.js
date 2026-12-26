@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"차가운 힘",
   paramViewOfTheDisc:"원반이 보이는 각도",
   paramReach:"사거리",
-  paramWeightOfTheHit:"타격의 무게"
+  paramWeightOfTheHit:"타격의 무게",
+  paramFlightTime:"비행 시간"
 }
 
 export const creativeParts={

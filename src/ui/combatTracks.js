@@ -2,6 +2,8 @@ import {listeners} from '../engine/listeners.js'
 import {formatNumber,label,onLanguageChange,t} from '../i18n/runtime.js'
 import {attackName,npc as npcLabel,term,variantName} from './combatText.js'
 import {attacks,elements,fromSky,impacts,movements,reactions} from '../combat/plan.js'
+import {classes} from '../combat/space/classes.js'
+import {responseName,weaponName,fieldName} from './combatSpace.js'
 import {combatCameraCuts} from '../combat/direction.js'
 import {icon} from './icons.js'
 
@@ -18,7 +20,7 @@ const npc=i=>npcLabel(i+1)
 export function buildCombatTracks(plan,config=plan.config){
   const {beats,events,enemies,duration}=plan,c=plan.config
   const blade=c.type==='slash'
-  const name=term(attacks[c.type]),element=term(elements[config.skin]?.name)
+  const name=c.type==='space'?weaponName(c.weaponId):term(attacks[c.type]),element=term(elements[config.skin]?.name)
   const phases=[],rows=[]
   const row=(label,glyph,tone,target=false)=>{
     const clips=[]
@@ -26,6 +28,11 @@ export function buildCombatTracks(plan,config=plan.config){
     return (start,end,title,detail='',type='',cue=start)=>{
       if(end>start)clips.push({start,end:Math.min(duration,end),title,detail,type,cue})
     }
+  }
+  if(c.type==='space'){
+    spaceTracks(plan,row,phases,name)
+    for(const entry of rows)mergeContacts(entry,duration,name)
+    return {phases,rows,duration}
   }
   const motion=row(t('combatTimeline.motion'),'pulse','motion')
   const charge=row(t('combatTimeline.charge'),'layers','charge')
@@ -120,6 +127,54 @@ export function buildCombatTracks(plan,config=plan.config){
   }
   for(const row of rows)mergeContacts(row,duration,name)
   return {phases,rows,duration}
+}
+
+function spaceTracks(plan,row,phases,name){
+  const {config:c,duration,shots,strikes,units,entry,rate,beats,batteries,enemies}=plan
+  const first=shots[0],last=shots.at(-1),breach=strikes.length>0
+  const charge=t('combatTimeline.charge'),hull=t('combat.hull'),response=responseName(c)
+  const shield=fieldName(units[first.target].fieldId)
+  const title=actor=>classes[actor.key].name+(actor.index?' '+(actor.index+1):'')
+  const description=shot=>title(units[shot.source])+' → '+title(units[shot.target])
+  const phase=(start,end,title,detail)=>{
+    if(end>start)phases.push({start:start/duration,end:end/duration,title,detail})
+  }
+  const motion=row(t('combatTimeline.motion'),'pulse','motion')
+  const buildup=row(charge,'layers','charge')
+  const launch=beats[0].release,arrival=t('combat.fleet_'+(c.entry==='none'?'skip':c.entry))
+  const tactic=t('combat.fleet_'+c.tactic)
+  const tail=breach?strikes.at(-1).contact:last.contact+.31/rate
+  phase(0,entry,arrival,tactic)
+  phase(entry,beats[0].ready,t('combat.fleet_formation'),tactic)
+  phase(beats[0].ready,launch,charge,name)
+  phase(launch,first.contact,t('combatTimeline.flight'),description(first))
+  phase(first.contact,tail,breach?t('combat.fleet_overload'):response,shield)
+  const ending=enemies.some(unit=>Number.isFinite(unit.destroyed))?t('combat.fleet_wreckage'):t('combatTimeline.recovery')
+  phase(tail,duration,ending,breach?hull:title(units[last.target]))
+  motion(0,entry,arrival)
+  motion(entry,duration,tactic)
+  for(const beat of beats)buildup(beat.ready,beat.release,charge,attackNumber(beat.i+1))
+  const flight=row(c.returnFire?t('combat.fleet_leftFleet'):t('combatTimeline.flight'),'wind','attack')
+  const counter=c.returnFire?row(t('combat.fleet_rightFleet'),'wind','attack'):null
+  const hit=row(t('combatTimeline.impact'),'focus','contact')
+  const field=row(t('combat.shield'),'layers','dome')
+  const targets=enemies.map(actor=>row((actor.left?'◀ ':'▶ ')+title(actor),'pulse','target',true))
+  field(entry,first.contact,shield,response)
+  field(first.contact,duration,response,shield,breach?'ctBreach':'response')
+  for(const shot of shots){
+    const number=t('combatTimeline.shot',{number:shot.index+1})
+    const detail=description(shot)+' · '+number
+    const weapon=weaponName(batteries[shot.battery].weaponId)
+    const lane=units[shot.source].left?flight:counter
+    lane(shot.launch,shot.contact,weapon,detail+' · '+contactTime(shot.contact),shots.length>1?'launch':'')
+    hit(shot.contact,shot.contact+.58/rate,response,weapon+' · '+detail,'impact')
+    if(!breach)targets[shot.target](shot.contact,shot.contact+.63/rate,response,detail,'pin')
+  }
+  for(const strike of strikes)targets[strike.target](strike.contact,strike.contact+.68/rate,hull,
+    description(strike)+' · '+t('combat.damage')+' · '+strike.damage+' HP','pin')
+  for(const unit of enemies){
+    if(unit.destroyed<duration)targets[unit.id](unit.destroyed,duration,t('combat.fleet_wreckage'),title(unit),'ctBreach')
+  }
 }
 
 // Slowed shots can arrive out of launch order. Merge coincident contacts

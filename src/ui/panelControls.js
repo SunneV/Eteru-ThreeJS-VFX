@@ -1,5 +1,4 @@
 import {t} from '../i18n/runtime.js'
-import {controlsOf} from '../core/registry.js'
 import {help,licenses} from './about.js'
 import {btn} from './editorButtons.js'
 import {panelDefaults} from './editorPresets.js'
@@ -71,11 +70,12 @@ export function createPanelControls({session,clock,dialogs,view,rail,media,edit,
     closePanel,
     resetPanel(){
       const {state,panel}=session
+      const reset=panelDefaults(state,panel)
       if(panel==='params'&&state.shieldMode){
-        clock.playing=!!controlsOf(state).shieldModes
+        clock.playing=reset.shieldMode!=='still'
         clock.time=0
       }
-      edit(panelDefaults(state,panel))
+      edit(reset)
     },
     undo(){undo()},
     redo(){undo(true)},

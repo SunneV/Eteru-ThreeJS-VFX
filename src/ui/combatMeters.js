@@ -1,6 +1,7 @@
 import {lang,t} from '../i18n/runtime.js'
 import {escapeHtml as esc,translatedHtml as th} from './dom.js'
 import {npc,term} from './combatText.js'
+import {classes} from '../combat/space/classes.js'
 import {damageAt,initialHP} from '../combat/damage.js'
 import {equipmentIcon} from './equipment.js'
 
@@ -13,10 +14,15 @@ export function combatMeters(root){
   root.append(host)
   let actors,ward,previous,language,last=-1,collapsed=false
   function mount(plan){
+    const ship=plan.config.type==='space'
+    const grouped=ship&&plan.enemies.length>2
+    if(grouped!==(previous?.config.type==='space'&&previous.enemies.length>2))collapsed=grouped
     previous=plan;language=lang;last=-1
+    const name=unit=>ship?(plan.enemies.length>1?(unit.left?'◀ ':'▶ ')+(unit.index+1)+' · ':'')+
+      classes[unit.key].name:npc(unit.i+1)
     host.innerHTML='<button data-fold-health title="'+th('combat.toggleMeters')+'">'+equipmentIcon('shield')+'<span>'+th('combat.damage')+'</span></button>'+
-      (plan.groupWard?bar(t('combat.domeNpc',{index:plan.groupWard.caster+1})):'')+
-      '<div class="cbHPs">'+plan.enemies.map(o=>bar(npc(o.i+1),'<em></em>')).join('')+'</div>'
+      (plan.groupWard?bar(ship?t('combat.shield'):t('combat.domeNpc',{index:plan.groupWard.caster+1})):'')+
+      '<div class="cbHPs">'+plan.enemies.map(o=>bar(name(o),'<em></em>')).join('')+'</div>'
     const elements=[...host.querySelectorAll('.cbHealth')].map(el=>({
       el,amount:el.querySelector('strong'),value:el.querySelector('progress'),last:el.querySelector('em')}))
     ward=plan.groupWard?elements.shift():null
@@ -51,12 +57,12 @@ export function combatMeters(root){
     }
     for(const [i,row] of actors.entries()){
       const a=info.enemies[i]
-      paint(row,a.hp,initialHP,'HP',a.flash)
+      paint(row,a.hp,plan.enemies[i].capacity??initialHP,'HP',a.flash)
       const block=a.blocked&&a.flash>0
       if(row.total===a.total&&row.hit===a.lastHit&&row.block===block)continue
       row.total=a.total;row.hit=a.lastHit;row.block=block
       row.last.textContent=block?t('combatTerms.reactionGuard'):a.total?'−'+a.total:''
-      row.el.title=t('combat.totals',{index:i+1,last:a.lastHit,total:a.total})
+      row.el.title=plan.config.type==='space'?t('combat.hull')+' · '+t('combat.damage')+' '+a.total:t('combat.totals',{index:i+1,last:a.lastHit,total:a.total})
     }
   }
 }

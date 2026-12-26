@@ -2,6 +2,7 @@ import {t,label} from '../i18n/runtime.js'
 import {escapeHtml as esc} from './dom.js'
 import {listeners} from '../engine/listeners.js'
 import {effects,byId} from '../catalog/collection.js'
+import {wardModes,wardShapes,wardBreaks} from '../core/wardModes.js'
 import {controlsOf} from '../core/registry.js'
 import {sequencePickers} from './sequence.js'
 import {isArsenal,variations} from '../catalog/groups.js'
@@ -54,8 +55,13 @@ export function specific(s,{range,optionsList,volleyOptions}){
   }
   // A kind with its own panel (volley) renders it here and keeps no section.
   if(own.panel)html+=volleyOptions()
-  if(s.shieldMode&&!own.shieldModes)html+=select('shieldMode',t('library.behavior'),{still:t('navigation.static'),active:t('library.activeSurface')},s.shieldMode)
+  const translated=choices=>Object.fromEntries(Object.entries(choices).map(([k,v])=>[k,label('editorTerms',v)]))
+  if(s.wardShape)html+=select('wardShape',t('library.variant'),translated(wardShapes),s.wardShape)
+  if(s.shieldMode&&!own.shieldModes)html+=select('shieldMode',t('library.behavior'),translated(wardModes),s.shieldMode==='active'?'powered':s.shieldMode)
   html+=rows(own.fields,s,ui)
+  if(s.shieldMode==='break'&&s.wardBreak){
+    html+=select('wardBreak',label('editorTerms','Breach pattern'),translated(wardBreaks),s.wardBreak)
+  }
   if(own.panel)return html
   const title=s.cine?t('library.sequence'):esc(label('editorTerms',own.title)??t('library.variation'))
   return section('specific-'+s.kind,title,html)

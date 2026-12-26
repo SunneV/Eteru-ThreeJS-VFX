@@ -168,7 +168,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       view.closeDrawers()
       sound.stop()
       session.combat=startCombat({
-        stage:session.stage,base:combatLook??session.state,initial,toast,timeline,
+        stage:session.stage,base:combatLook??session.state,initial,toast,timeline,sound,
         fullscreen:dialogs.fullscreen,linkedTheme:session.settings.linkedTheme,onClose:returnFromCombat
       })
       if(browse)session.combat.browse()

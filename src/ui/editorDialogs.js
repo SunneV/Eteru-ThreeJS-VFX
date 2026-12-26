@@ -73,7 +73,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
 
   const visits=studioVisits()
   function openWorkspaces(){
-    showModal('workspaces','Eteru ThreeJS VFX','layers',workspaceHome(),homeFooter())
+    showModal('workspaces','Eteru VFX','layers',workspaceHome(),homeFooter())
     visits.display(dialog.querySelector('.studioVisits'))
     dialog.querySelector('.workspaceCard')?.focus?.({preventScroll:true})
   }

@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"Kalte Kraft",
   paramViewOfTheDisc:"Blick auf die Scheibe",
   paramReach:"Reichweite",
-  paramWeightOfTheHit:"Wucht des Treffers"
+  paramWeightOfTheHit:"Wucht des Treffers",
+  paramFlightTime:"Flugzeit"
 }
 
 export const creativeParts={

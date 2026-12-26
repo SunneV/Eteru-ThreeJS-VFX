@@ -198,7 +198,7 @@ fountain wind 77 smoke 0 Water 2.4 Steam Vent|A burst of steam escapes an underw
 crack ice 74 snow,stars 0 Ice 3.66 Freezing Lake|A branching sheet of ice spreads over a lake.
 crack white 67 shards 0 Ice 3.66 Splitting Ice|A drifting ice floe cracks apart.
 wave water 99 beam,ripple 0 Water 3.6110260386089577 Parting Waters|A shock wave forces water to either side.
-rain ocean 57 ripple 1 Water 5 Elemental Shield|Water streams down a sea elemental’s shield.|shieldMode=still
+rain ocean 57 ripple 1 Water 5 Elemental Shield|Two curling waves form a water shield that bends on impact.
 fountain cyan 63 motes 1 Water 5 Reverse Gravity|Water rises against gravity.`},
   {category:'Environment',rows:`flame fire 34 - 1 Fire 5 Wall Torch|A small flame sheds occasional sparks.
 smoke ash 22 - 0 Fire 4.464285714285714 Extinguished Torch|A wisp of smoke rises from a spent torch.

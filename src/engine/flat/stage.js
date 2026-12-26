@@ -95,6 +95,7 @@ export function createFlatStage(canvas,initial){
       ctx.restore()
     }
     const layer=kind=>{
+      kit.mod=kind!==s.kind
       const r=kind===s.kind?params:{...params,kind,density:params.density*.45}
       ctx.save()
       ;(runtimeOf(kind).flat||drawSpell)(ctx,r,t,wx,wz,kit)

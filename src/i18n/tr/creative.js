@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"Soğuk güç",
   paramViewOfTheDisc:"Diskin görünümü",
   paramReach:"Menzil",
-  paramWeightOfTheHit:"Darbenin ağırlığı"
+  paramWeightOfTheHit:"Darbenin ağırlığı",
+  paramFlightTime:"Uçuş süresi"
 }
 
 export const creativeParts={

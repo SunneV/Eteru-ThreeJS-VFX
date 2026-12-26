@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"Hideg erő",
   paramViewOfTheDisc:"Rálátás a korongra",
   paramReach:"Hatótáv",
-  paramWeightOfTheHit:"A találat súlya"
+  paramWeightOfTheHit:"A találat súlya",
+  paramFlightTime:"Repülési idő"
 }
 
 export const creativeParts={

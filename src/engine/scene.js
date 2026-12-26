@@ -54,7 +54,7 @@ export function createStage(canvas,initial) {
   const captureSession=createStageCapture({
     canvas,renderer,scene,camera,controls,resize,reset,
     state:()=>({
-      layers:[dais,state.world.group,studio],cinematic:state.cinematic,userOrbit:state.userOrbit,
+      layers:[dais,state.world.group,studio,state.sceneDoc?.sky].filter(Boolean),cinematic:state.cinematic,userOrbit:state.userOrbit,
       sceneDoc:state.sceneDoc,previewBinding:state.previewBinding,docMode:state.docMode,fx:state.fx
     }),
     renderFrame:(t,transparent)=>renderFrame(t,transparent)

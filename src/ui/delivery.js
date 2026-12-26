@@ -5,7 +5,7 @@ import {deliveryForm,frameCount} from './deliveryForm.js'
 import {setExportTitle} from './exportMenu.js'
 import {layout,gifSpec,atlasEncoder} from '../export/atlasRuntime.js'
 import {grids,isNative,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
-import {download} from '../export/mediaFiles.js'
+import {download,filePrefix} from '../export/mediaFiles.js'
 
 // The menu and dimensions are synchronous. Only opening a GIF or engine
 // form starts loading the encoders. A cancelled import can serve a later bake.
@@ -160,7 +160,7 @@ export function delivery(config){
         ?await tools.makeGif(config,stage,opts,progress,signal)
         :await tools.makePort(config,stage,opts,progress,signal,doc?.raw??null)
       if(signal.aborted)return false
-      download(blob,'Eteru-ThreeJS-VFX-'+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+(opts.target==='roblox'?'.zip':'-shaders.zip')))
+      download(blob,filePrefix+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+(opts.target==='roblox'?'.zip':'-shaders.zip')))
       return true
     }catch(error){
       if(signal.aborted||error?.name==='AbortError')return false

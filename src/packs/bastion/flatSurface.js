@@ -8,7 +8,7 @@ function surface(variant,low){
   if(cache?.variant===variant&&cache.low===low)return cache
   const {count:n,closed,flatColumns}=profiles[variant],step=(low?.64:1)/Math.sqrt(n)
   const w=Math.max(4,Math.ceil(flatColumns??40*step))
-  const h=Math.max(4,Math.ceil((closed?13:24)*step+3))
+  const h=Math.max(variant===6?(low?7:13):4,Math.ceil((closed?13:24)*step+3))
   const stride=(w+1)*(h+1),count=stride*n,p=new Float32Array(count*3)
   for(let i=0,k=0;i<n;i++)for(let y=0;y<=h;y++)for(let x=0;x<=w;x++,k+=3){
     const pos=point(variant,x/w,y/h,i)
@@ -33,19 +33,17 @@ export function nearSurface(s,x,y){
 }
 
 // Most effects move the fill over a rigid shell. Only separated panels
-// change either the projection or the winding of the silhouette. Wings move:
-// `carry` takes a resting point to its place of this moment.
-export function projectSurface(variant,low,split,damage,seed,hash,carry){
+// change either the projection or the winding of the silhouette.
+export function projectSurface(variant,low,split,damage,seed,hash){
   const grid=surface(variant,low)
-  if(!carry&&grid.ready&&grid.split===split&&(!split||grid.damage===damage&&grid.seed===seed))return grid
+  if(grid.ready&&grid.split===split&&(!split||grid.damage===damage&&grid.seed===seed))return grid
   const {n,w,h,stride,p,X,Y,side}=grid,row=w+1
   grid.runs.length=grid.edges.length=0
   for(let i=0;i<n;i++){
     const scale=split?(.21+hash(i)*.32)*damage*damage:0
     const displacement=split?Math.sin(i*53)*damage:0
     for(let k=i*stride,end=k+stride;k<end;k++){
-      let x=p[k*3],y=p[k*3+1],depth=p[k*3+2]+displacement
-      if(carry)[x,y,depth]=carry(x,y,depth)
+      const x=p[k*3],y=p[k*3+1],depth=p[k*3+2]+displacement
       X[k]=x+.095*depth+x*scale
       Y[k]=y-.159*depth+(y-2.73)*scale
     }
@@ -58,7 +56,7 @@ export function projectSurface(variant,low,split,damage,seed,hash,carry){
       recordRow(grid,start,j)
     }
   }
-  grid.ready=!carry;grid.split=split;grid.damage=damage;grid.seed=seed
+  grid.ready=true;grid.split=split;grid.damage=damage;grid.seed=seed
   return grid
 }
 

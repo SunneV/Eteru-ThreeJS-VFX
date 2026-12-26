@@ -3,7 +3,7 @@ import {fxMaterial} from '../../core/material.js'
 import {instancedFromOwned,dynamicAttribute} from '../../core/geometry/index.js'
 import * as T from 'three'
 
-export function bindSurfaces(group,r,{mode,lod,detail}){
+export function bindSurfaces(group,r,{mode,lod,detail,shrine}){
   const [ink,ray,star]=r.colors.map(c=>new T.Color(c)),U=value=>({value})
   const uni={ink:U(ink),ray:U(ray),star:U(star),t:U(0),phase:U(0),mode:U(mode),
     chaos:U(r.turbulence??1),strength:U(1),air:U(new T.Vector2()),center:U(new T.Vector3()),level:U(lod)}
@@ -34,8 +34,8 @@ export function bindSurfaces(group,r,{mode,lod,detail}){
   const gp=dynamic(gateGeo,'position',72,3),guv=dynamic(gateGeo,'gateInfo',72,4)
   const gates=gateSurface(draw,gateGeo)
   const {streams,xyz,dir,style,cap}=streamSurface(draw,streamGeo,dynamic,detail)
-  emitSparks(draw,r,mode)
-  return {uni,gateGeo,streamGeo,gates,streams,gp,guv,xyz,dir,style,cap}
+  if(!shrine)emitSparks(draw,r,mode)
+  return {draw,uni,gateGeo,streamGeo,gates,streams,gp,guv,xyz,dir,style,cap}
 }
 
 const gateFoam=`float age=sat((phase-.526)*4.1);

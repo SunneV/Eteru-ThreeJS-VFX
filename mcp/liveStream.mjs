@@ -1,6 +1,9 @@
+import {monitor} from './diagnostics.mjs'
+
 // One poller for all local Live clients. Only the newest state matters to
 // slow readers, so skip writes while their outgoing buffer is full.
 export function liveStream(status,limit=32){
+  const report=monitor('Read stream')
   const clients=new Map()
   // Readers return a new snapshot when state changes. A single shared
   // encoding avoids serializing the same large Live project on every tick.
@@ -23,8 +26,9 @@ export function liveStream(status,limit=32){
         client.write('event: live\ndata: '+text+'\n\n')
         if(clients.has(client))clients.set(client,version)
       }
+      report()
     }catch(error){
-      console.error('Live stream update failed:',error.message)
+      if(session===generation)report(error)
     }finally{if(session===generation)busy=false}
   }
   return function subscribe(res){

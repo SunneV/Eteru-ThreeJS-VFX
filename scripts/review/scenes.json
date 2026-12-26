@@ -1,0 +1,114 @@
+[
+  {
+    "id": 90001,
+    "name": "Rubinowa lanca przebija osłonę",
+    "element": "Space Combat",
+    "query": "?combat=space&weaponId=5029&fieldId=5017&response=break&attacker=shrike&defender=caldera&seed=731",
+    "poster": 3.03
+  },
+  {
+    "id": 90002,
+    "name": "Manta pochłania salwę rakiet",
+    "element": "Space Combat",
+    "query": "?combat=space&weaponId=5039&fieldId=5018&response=absorb&attacker=arbalest&defender=manta&seed=731",
+    "poster": 4.17
+  },
+  {
+    "id": 90003,
+    "name": "Gwiazda pustki kontra złota korona",
+    "element": "Space Combat",
+    "query": "?combat=space&weaponId=5040&fieldId=5028&response=impact&attacker=caldera&defender=arbalest&seed=247",
+    "poster": 3.98
+  },
+  {
+    "id": 90004,
+    "name": "Piorun i zanik czerwonej osłony",
+    "element": "Space Combat",
+    "query": "?combat=space&weaponId=5031&fieldId=5021&response=raise&attacker=manta&defender=shrike&seed=269",
+    "poster": 3.02
+  },
+  {
+    "id": 90005,
+    "name": "Lodowa salwa rozbija kopułę",
+    "element": "Fantasy Combat",
+    "query": "?combat=volley&variant=fan&motion=dash&count=1&shots=16&enemies=4&protector=2&fortitude=10&distance=10&impact=recoil&force=102&skin=ice&seed=702&barrierId=802&mist=0&camera=cinema",
+    "poster": 2.36
+  },
+  {
+    "id": 90006,
+    "name": "Nalot eskadry na fregatę",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=wing&entry=rift&attacker=shrike&leftWing=manta,shrike&defender=caldera&response=absorb&distance=19&salvos=1&weaponId=5039&fieldId=5018&seed=621",
+    "poster": 4.53
+  },
+  {
+    "id": 90007,
+    "name": "Salwy burtowe w eskorcie",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=broadside&entry=warp&attacker=vesper&defender=rampart&response=impact&distance=22&salvos=3&weaponId=5044&fieldId=5021&returnFire=true&counterWeaponId=5033&counterFieldId=5024&screen=5&seed=105",
+    "poster": 3.35
+  },
+  {
+    "id": 90008,
+    "name": "Lotniskowiec kontra statek matka",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=orbit&entry=warp&attacker=aerie&leftWing=kestrel,kestrel,manta&defender=meridian&rightWing=caldera,shrike&response=impact&distance=39&salvos=2&weaponId=5041&fieldId=5021&returnFire=true&counterWeaponId=5043&counterFieldId=5019&screen=14&seed=391",
+    "poster": 2.52
+  },
+  {
+    "id": 90009,
+    "name": "Bitwa dwóch flot",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=line&entry=rift&attacker=meridian&leftWing=vesper,caldera,shrike&defender=aerie&rightWing=rampart,arbalest,kestrel&response=break&distance=46&salvos=2&weaponId=5040&fieldId=5017&returnFire=true&counterWeaponId=5036&counterFieldId=5026&screen=8&seed=731",
+    "poster": 4.49
+  },
+  {
+    "id": 90010,
+    "name": "Ostatnia obrona statku matki",
+    "element": "Space Combat",
+    "query": "?combat=space&weaponId=5042&fieldId=5028&response=break&attacker=arbalest&leftWing=caldera,manta,shrike&defender=meridian&tactic=wing&entry=pulse&salvos=4&screen=6&distance=23&camera=cinema&seed=143",
+    "poster": 7.12
+  },
+  {
+    "id": 90011,
+    "name": "Zasadzka na konwój Vespera",
+    "element": "Space Combat",
+    "query": "?combat=space&weaponId=5033&fieldId=5022&response=break&attacker=rampart&leftWing=arbalest,shrike&defender=vesper&rightWing=shrike,kestrel,manta&returnFire=true&counterWeaponId=5042&counterFieldId=5023&tactic=evasion&entry=pulse&salvos=4&screen=8&distance=42&camera=cinema&seed=849",
+    "poster": 9.24
+  },
+  {
+    "id": 90012,
+    "name": "Dwie floty • 44 jednostki",
+    "element": "Space Combat",
+    "query": "?combat=space&attacker=meridian&leftWing=aerie,rampart,vesper,shrike,kestrel&leftArms=5044,5036,5037,5029,5042&defender=aerie&rightWing=meridian,rampart,caldera,manta,kestrel&rightArms=5039,5033,5034,5040,5041&returnFire=true&tactic=line&entry=rift&weaponId=5042&counterWeaponId=5039&fieldId=5017&counterFieldId=5026&response=break&screen=16&salvos=4&distance=58&camera=cinema&seed=105",
+    "poster": 5.68
+  },
+  {
+    "id": 90013,
+    "name": "Pościg w pasie asteroid",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=belt&seed=105",
+    "poster": 5.42
+  },
+  {
+    "id": 90014,
+    "name": "Rój kontra Monolith",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=raid&seed=269",
+    "poster": 4.37
+  },
+  {
+    "id": 90015,
+    "name": "Ostrza z dwóch stron",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=pincer&seed=391",
+    "poster": 8.65
+  },
+  {
+    "id": 90016,
+    "name": "Eclipse kontra Monolith",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=eclipse&seed=247",
+    "poster": 2.48
+  }
+]

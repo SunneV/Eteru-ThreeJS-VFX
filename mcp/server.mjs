@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Eteru-ThreeJS-VFX MCP server: find, fetch, edit, mix and export effects.
+// Eteru VFX MCP server: find, fetch, edit, mix and export effects.
 // stdio (newline-delimited JSON-RPC 2.0) by default; --http <port> serves
 // Streamable HTTP POST /mcp on 127.0.0.1 only. See docs/MCP.md.
 import {createServer} from 'node:http'
@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {createInterface} from 'node:readline'
 import {fileURLToPath} from 'node:url'
+import {diagnostic,monitor} from './diagnostics.mjs'
 import {acceptsLoopback,liveStream} from './liveStream.mjs'
 import {finishEntry,historyEntry,thumbnail} from './liveReview.mjs'
 
@@ -19,7 +20,7 @@ const [{openWorkspace},{tools,createHandlers},{createRenderer}]=await Promise.al
 
 export const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05']
 const maxMessage=8<<20
-const log=(...a)=>process.stderr.write('[eteru-vfx] '+a.join(' ')+'\n')
+const log=diagnostic('MCP')
 const workspace=await openWorkspace(process.env.VFX_WORKSPACE||path.join(root,'.vfx-workspace'),{publishSaves:false,log})
 let renderer
 const handlers=createHandlers({
@@ -27,7 +28,7 @@ const handlers=createHandlers({
   renderer:()=>renderer??=createRenderer({root,profiles:process.env.VFX_BROWSER_PROFILES||path.join(workspace.root,'.profiles'),log}),
   template:async kinds=>(await import('../scripts/assets.mjs')).makeTemplate(kinds)
 })
-const instructions='Eteru-ThreeJS-VFX: procedural Three.js VFX presets as eteru-vfx/1 documents (effect, composition, scene). '+
+const instructions='Eteru VFX: procedural Three.js VFX presets as eteru-vfx/1 documents (effect, composition, scene). '+
   'Call vfx_editor first for a shared project. Edit editor:active at its revision with vfx_edit or vfx_gizmo. Auto apply is controlled by the tab. Read back the applied revision. Keep My FX private unless separately shared. '+
   'Stage the requested action first. Use native actors, animated sockets and a single contact clock. Preserve the silhouette and read the action from multiple views. Give materials volume through depth, occlusion, parallax and secondary motion. Avoid using glow to substitute for geometry. '+
   'Use vfx_director for compatible actions, vfx_variants and vfx_compare for alternatives. Prefer instancing, bounded coverage and lower detail for distant effects. Before delivery run vfx_validate and vfx_review with final:true and purpose. Inspect the returned frames, resolve clipping and cost regressions, and rerun. State measured budgets or missing evidence. Never infer GPU speed or native engine equivalence from a thumbnail. '+
@@ -35,10 +36,12 @@ const instructions='Eteru-ThreeJS-VFX: procedural Three.js VFX presets as eteru-
 
 const error=(id,code,message,data)=>({jsonrpc:'2.0',id,error:{code,message,...(data?{data}:{})}})
 const result=(id,value)=>({jsonrpc:'2.0',id,result:value})
-const publish=entry=>workspace.setLiveStatus(entry).catch(error=>log('Live update failed:',error.message))
+const writeStatus=monitor('Write Live state',log)
+const publish=entry=>workspace.setLiveStatus(entry).then(()=>writeStatus(),writeStatus)
 async function call(name,args){
   const handler=Object.hasOwn(handlers,name)&&handlers[name]
   if(!handler)return null
+  const start=performance.now()
   const entry=historyEntry(name,args)
   await publish(entry)
   try{
@@ -49,6 +52,7 @@ async function call(name,args){
     const content=[...(out.images??[]).map(i=>({type:'image',...i})),{type:'text',text:out.text}]
     return {content,...(out.data!==undefined?{structuredContent:out.data}:{}),isError:false}
   }catch(failure){
+    log(name,'failed',failure.code||failure.name,Math.round(performance.now()-start)+' ms')
     await publish({...entry,state:'error',label:failure.message.slice(0,200)})
     const errors=failure.errors?.slice(0,20)
     return {content:[{type:'text',text:'Error: '+failure.message+(errors?'\n'+errors.map(e=>e.path+' '+e.message).join('\n'):'')}],isError:true}
@@ -69,7 +73,7 @@ export async function handle(message){
       case 'initialize':{
         const asked=params?.protocolVersion
         return result(id,{protocolVersion:versions.includes(asked)?asked:versions[0],
-          capabilities:{tools:{listChanged:false}},serverInfo:{name:'eteru-threejs-vfx',title:'Eteru-ThreeJS-VFX',version:pkg.version},instructions})
+          capabilities:{tools:{listChanged:false}},serverInfo:{name:'eteru-threejs-vfx',title:'Eteru VFX',version:pkg.version},instructions})
       }
       case 'ping':return result(id,{})
       case 'tools/list':return result(id,{tools})
@@ -82,7 +86,7 @@ export async function handle(message){
       default:return error(id,-32601,'Method not found: '+method)
     }
   }catch(failure){
-    log('internal error',failure.stack??failure)
+    log('Internal error',failure.code||failure.name,failure.stack?.split('\n')[1]??'')
     return error(id,-32603,'Internal error: '+failure.message)
   }
 }

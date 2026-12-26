@@ -4,7 +4,7 @@ import {instancedGrid} from '../../core/geometry/index.js'
 import * as T from 'three'
 import {sampleVolume} from './spatial.js'
 
-export function createElementalBatch({group,detail,rand,uniforms}){
+export function createElementalBatch({group,detail,rand,uniforms,gale}){
   const header=`
     ${sampleVolume}
     uniform sampler2D atlas;
@@ -15,7 +15,13 @@ export function createElementalBatch({group,detail,rand,uniforms}){
     varying vec3 world,rayStart,rayEnd,streamNormal;
     varying vec4 info;
     const float tau=6.28318530718;
-    ${parabolicBell}
+    ${gale?`
+    uniform float period;
+    uniform vec2 eddy;
+    // Keep forward advection while fitting a whole number of laps.
+    float laps(float hz){return phase*max(1.,floor(.5+period*hz));}
+    float turns(float radians){return tau*laps(radians/tau);}
+    `:''}${parabolicBell}
     ${atlasFieldNoise(detail>.6)}
     ${glslPolar}
     vec3 palette(float h){return mix(mix(deep,mid,sat(2.*h)),hot,sat(2.*h-1.));}
@@ -25,9 +31,15 @@ export function createElementalBatch({group,detail,rand,uniforms}){
       p.y*=heightScale;
       p.z*=min(reach,1.07);
       p.xz+=drift*min(p.y,5.)*.014;
-      if(variation==3.)p.x*=cos(phase*tau*.62);
+      ${gale?`
+      if(variation==3.){
+        p.x*=.8+.2*cos(phase*tau);
+        p.z+=.47*sin(phase*tau)*p.x;
+      }
+      if(variation==5.)p.x+=.22*sin(phase*tau+.27*p.y);
+      `:`if(variation==3.)p.x*=cos(phase*tau*.62);
       if(variation==5.)p.x+=.22*sin(phase*tau*.93+.27*p.y);
-      if(variation==7.)p.z+=.34*sin(3.*p.y+phase*tau);
+      `}if(variation==7.)p.z+=.34*sin(3.*p.y+phase*tau);
       if(variation==9.)p.xz*=1.+.069*cos(phase*tau*2.-p.y);
       return p;
     }

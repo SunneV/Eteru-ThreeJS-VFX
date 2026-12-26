@@ -1,3 +1,4 @@
+import {wardInputs} from '../core/wardModes.js'
 import {byId,idOf as idOfKey,keyOf,lookup} from '../catalog/identity.js'
 import {effects,packKeyOf} from '../catalog/collection.js'
 import {filters as noFilters,queryCards,variations} from '../catalog/groups.js'
@@ -21,7 +22,9 @@ export function facetsOf(e){
 }
 export const publishedDoc=e=>{
   const t=taxonomyOf(e)
-  return toDoc(e,{key:keyOf(e.id),taxonomy:{type:t.type,role:t.role,playback:t.playback,family:t.family}})
+  const doc=toDoc(e,{key:keyOf(e.id),taxonomy:{type:t.type,role:t.role,playback:t.playback,family:t.family}})
+  if(e.wardBreak&&doc.level==='effect')doc.inputs=wardInputs(e)
+  return doc
 }
 
 export function entryOf(e){

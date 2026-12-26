@@ -113,7 +113,7 @@ server.on('error',error=>{
 })
 server.listen(port,'127.0.0.1',()=>{
   const url='http://127.0.0.1:'+server.address().port+'/'
-  console.log('Eteru-ThreeJS-VFX · '+url+' · Ctrl+C to stop')
+  console.log('Eteru VFX · '+url+' · Ctrl+C to stop')
   if(!process.env.NO_OPEN)exec((process.platform==='win32'?'start "" ':process.platform==='darwin'?'open ':'xdg-open ')+url)
 })
 `

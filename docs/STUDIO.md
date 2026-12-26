@@ -15,6 +15,8 @@ Open the address printed by the server, usually [127.0.0.1:8080](http://127.0.0.
 
 **Offline** · Download the `-offline.zip` file from the [latest release](https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest) and extract the entire archive. Open `run.bat` on Windows or run `sh run.sh` on macOS or Linux. The launcher needs Node.js 20+ or Python 3. Keep the terminal open while using the studio.
 
+Use **Fantasy Combat** for the [character arena](COMBAT.md) or **Space Combat** to stage a [fleet engagement](SPACE-COMBAT.md). Open the [review dashboard](REVIEW.md) locally to compare changes, add notes and watch the 1080p montage.
+
 **Opening Combat Studio** · The editor loads the arena when you point to, focus or select a Combat control. Direct Combat links load it alongside the initial effect. Opening the parameters of a surface reaction also prepares **Try in Combat** unless the browser requests data savings. The first selection can take longer on a slow connection. To cancel a pending switch, press **Esc** or choose another workspace.
 
 **Opening an effect** · On devices with parallel shader compilation and enough memory, the editor can link the visible film preview materials together when a new selection first moves. Hover previews, cached effects and the initial view keep their existing loading paths. The first draw can still pause while the graphics driver compiles a new effect.
@@ -36,7 +38,7 @@ The [public counter](https://www.goatcounter.com/help/visitor-counter) is cached
 Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.
 
 * **Library → Minis** lists 561 reusable [Volume Atlas](VOLUME_ATLAS.md) clips. Filter by material, source name, element or phase. Drag a result to the grid or timeline. Each instance has its own palette, clock and transform. Use **Motion** to morph the shape, set gravity or move an attractive or repulsive point. In the full preset editor these controls appear under **Study and physics**. Hover over Parting Veil to push fog or Cinder Deflection to aim the fire. Pointer history lasts for the current take and is omitted from exported settings.
-* **Library → Presets** lists all 5,016 effects. **Blocks** contains 59 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
+* **Library → Presets** lists all 5,044 effects. **Blocks** contains 59 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
 * **Parts** lists 200 elements from the blocks. Search for sparks, a beam core, foam or a portal rim. For the individual parts of any preset, use the layers icon beside its ID. Preview and drag each part independently. **B** or **K** focuses the same library even when folded.
 * **My FX → History** opens stored versions. Preview a version and restore it as the current edit. Export JSON to keep a copy outside the browser.
 * **Insert** shows the time range for a click. **Entire timeline** fills the project, **From playhead** starts at the current time and **At impact** starts at the contact marked on the camera track. Drag the clip edges to adjust its length.
@@ -94,7 +96,7 @@ The studio prepares a preview after hovering over a result or narrowing a search
 
 ### From a preset to a fight
 
-The library groups 5,016 presets into 3,488 cards across 68 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+The library groups 5,044 presets into 3,516 cards across 70 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
 
 Search for **Living Wonders** to find ten spectacles that each tell a short story: [a star torn apart by a black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github), [two veiltail fish in a duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4952&src=github), [a spider lily](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4953&src=github), [a frozen bolt of lightning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4954&src=github), [a moonlit jellyfish](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github), [a willow of gold](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4956&src=github), [sand that draws the tone of a bell](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4957&src=github), [a silver shoal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4958&src=github), [a giant soap bubble](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4959&src=github) and [a block of air that glitches](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4960&src=github). **Seed** changes the layout, counts, sizes and patterns, and in most of them the paths.
 
@@ -162,7 +164,7 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 | Parameter | Values |
 | --- | --- |
-| `fx` | Preset ID from `1` through `5016`. Include it when using the options below. |
+| `fx` | Preset ID from `1` through `5044`. Include it when using the options below. |
 | `review=legends` | Open the Arcane Forms dashboard. Optional `fx` selects one of the nine spells. |
 | `creative=4736` | Open a preset as editable parts on the studio grid. |
 | `tracks=impact` | Start a review at its key frame with the timeline open. |
@@ -173,7 +175,9 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 | `view` | `cinema`, `normal` |
 | `scene` | `day`, `dusk`, `night`, `slate`, `studio`, `none` |
 | `style` | `cinematic`, `natural`, `stylized`, `ink`, `cartoon`, `toon` |
-| `mode` | For reactive barriers, choose `still`, `powered`, `raise`, `impact` or `break`. |
+| `mode` | [Animated wards](WARDS.md) support `powered`, `impact`, `absorb`, `break`, `raise` and `still`. |
+| `wardBreak` | With `mode=break`, select `burst`, `implode` or `cleave`. |
+| `wardShape` | Select `lotus` or `peony` on #833. |
 | `repeat` | Set to `1` to loop playback. |
 
 </details>
@@ -289,7 +293,7 @@ Run `cargo run` and press **Space** to replay. Keep the `.wesl` extension for sh
 | --- | --- |
 | `npm test` | Tests for rendering, timing, controls, documents and exports |
 | `npm run measure:scenes` | First and repeat loads, program counts and document requests in Edge or Chrome |
-| `npm run look -- --ids 419,4931-5016 --sheets` | Effects that are empty, flat, cropped, burnt out, cut off or costly, with a picture of each |
+| `npm run look -- --ids 419,4931-5044 --sheets` | Effects that are empty, flat, cropped, burnt out, cut off or costly, with a picture of each |
 | `npm run golden:check` | Preset geometry, transforms, materials and uniforms against reference data |
 | `npm run build` | Split browser bundles in `dist/` and an offline ZIP in `build/` |
 | `npm run release` | Tests followed by the website and offline build |

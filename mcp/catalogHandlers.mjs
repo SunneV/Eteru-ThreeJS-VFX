@@ -1,5 +1,6 @@
 import * as api from '../src/api/index.js'
 import {readFile} from 'node:fs/promises'
+import {fleetRecipes} from './fleetCatalog.mjs'
 import {sceneLibrary,findSceneEffects} from '../src/catalog/sceneEffects.js'
 import {SCENE_BY_ID} from '../src/catalog/scenes.js'
 import {allBlocks} from '../src/core/blocks.js'
@@ -22,13 +23,15 @@ export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchem
   return {
     async vfx_search({query='',filters={},scope='catalog',limit=20,cursor}){
       const out={items:[],total:0,next:null}
-      if(scope==='attacks'){
+      if(scope==='attacks'||scope==='fleets'){
         for(const key of Object.keys(filters))if(!['family','type','element'].includes(key))fail('Unsupported attack filter: '+key)
-        const rows=api.filterCombatCatalog({query,family:filters.family,type:filters.type})
-          .filter(row=>!filters.element||row.config.skin===filters.element.toLowerCase())
+        const fleet=scope==='fleets'||filters.type?.toLowerCase()==='space'||filters.family?.toLowerCase()==='space'
+        const rows=fleet?await fleetRecipes(query,filters):
+          api.filterCombatCatalog({query,family:filters.family,type:filters.type})
+            .filter(row=>!filters.element||row.config.skin===filters.element.toLowerCase())
         const start=Math.max(0,Number.parseInt(cursor,10)||0),end=start+Math.min(100,Math.max(1,limit))
-        const items=rows.slice(start,end).map(({id,title,summary,school,config})=>({
-          id,name:title,school,summary,combat:config,seconds:api.planCombat(config).duration,previewUrl:api.combatLink(config)
+        const items=rows.slice(start,end).map(({id,title,summary,school,config,tags})=>({
+          id,name:title,school,summary,tags,combat:config,seconds:api.planCombat(config).duration,previewUrl:api.combatLink(config)
         }))
         const next=end<rows.length?String(end):null
         const lines=items.map(e=>e.id+' · '+e.name+' · '+e.summary)
@@ -136,7 +139,7 @@ export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchem
         }
       }
       const text=[
-        `Eteru-ThreeJS-VFX Capabilities · ${blocks.length} blocks · ${actorSockets.length} sockets · ${weapons.length} weapons · ${motionClips.length} MotionClips · ${stages.length} stages`,
+        `Eteru VFX Capabilities · ${blocks.length} blocks · ${actorSockets.length} sockets · ${weapons.length} weapons · ${motionClips.length} MotionClips · ${stages.length} stages`,
         `Blocks: ${blocks.map(b=>b.id).join(', ')}`,
         `Actor Sockets: ${actorSockets.join(', ')}`,
         `Weapons: ${weapons.join(', ')}`,

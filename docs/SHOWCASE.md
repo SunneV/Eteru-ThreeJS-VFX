@@ -1,6 +1,6 @@
-# Eteru-ThreeJS-VFX — Visual Showcase
+# Eteru VFX — Visual Showcase
 
-These previews show WebGL 2 frames rendered by **Eteru-ThreeJS-VFX** in headless Chromium. Run `npm run dev` and append a preset query such as `?fx=4767` to the local URL to try an effect.
+These previews show WebGL 2 frames rendered by **Eteru VFX** in headless Chromium. Run `npm run dev` and append a preset query such as `?fx=4767` to the local URL to try an effect.
 
 **SunneV** · [X](https://x.com/_SunneV_) · [YouTube](https://www.youtube.com/@SunneV) · [GitHub](https://github.com/SunneV) · [Back to README](../README.md)
 
@@ -60,7 +60,7 @@ Nine signature procedural effects spanning sky judgments, water choreography, li
 
 ## 2. Six Render Styles — Side-by-Side Comparison
 
-Every effect in **Eteru-ThreeJS-VFX** switches live between six post-processing and cadence profiles without changing geometry or deterministic timing:
+Every effect in **Eteru VFX** switches live between six post-processing and cadence profiles without changing geometry or deterministic timing:
 
 - **Cinematic** (`?style=cinematic`): high-contrast bloom, dark atmospheric framing, dramatic rim glow.
 - **Natural** (`?style=natural`): balanced exposure and neutral tonal curve for grounded engine lighting.
@@ -124,7 +124,7 @@ Scrubbing any timestamp recomputes exact procedural state with zero accumulated 
 ![Conductor chain with Tune open and all three playback tracks visible](media/ui-tracks.png)
 
 ### 5-Pillar Effect Library (`K`)
-Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,488 cards (5,016 effect variations).
+Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,516 cards (5,044 effect variations).
 
 ![Effect Library](media/ui-library.png)
 
@@ -134,7 +134,7 @@ Choose **Style → Compare 6 styles** to compare the same frame of Heart of the 
 ![Style Comparison UI](media/ui-style-compare.png)
 
 ### JavaScript Catalog Modal (`J`)
-Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 5,016 presets.
+Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 5,044 presets.
 
 ![JavaScript Catalog](media/ui-js-catalog.png)
 

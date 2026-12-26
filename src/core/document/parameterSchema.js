@@ -1,5 +1,6 @@
 // Renderer metadata, the static fallback model and dynamic registry entries.
 import {allKinds,controlsOf,kindOf,knownKind} from '../registry.js'
+import {wardModes,wardShapes,wardBreaks} from '../wardModes.js'
 import {formNames} from '../forms.js'
 import {defaults,layerKinds,numberFields} from './state.js'
 import {reactionChoices,reactions} from '../reactionSettings.js'
@@ -23,6 +24,8 @@ const known={
   interval:'Seconds between shots.',
   pattern:'Volley formation.',
   shieldMode:'Barrier behaviour.',
+  wardBreak:'Breach response. Shatter into fragments, implode towards the strike or split along a cut.',
+  wardShape:'Petal Shield silhouette. Choose a protective lotus bowl or a frontal peony.',
   source:'Grammar: where the strike comes from.',
   flight:'Grammar: how it travels.',
   impact:'Grammar: how it lands.',
@@ -44,7 +47,7 @@ const volleyFallbackOptions={
   cadenceMode:['regular','pairs','accelerate','jitter','salvos']
 }
 const volleyFallbackPatterns=['fan','line','helix','rain','swarm','orbit','barrage','pincer','cascade','serpent','bow','sweep']
-const shieldFallbackModes=['powered','still','raise','impact','break']
+const shieldFallbackModes=Object.keys(wardModes)
 const integers=new Set(['variant','cat','count','branches','realm','finish'])
 const num=(key,int=integers.has(key))=>{
   const range=numberFields[key]
@@ -57,6 +60,7 @@ const str=(key,enumValues,rangeType)=>({
   description:known[key]??'Renderer parameter.',type:'string',
   ...(enumValues?{enum:enumValues,'x-range':rangeType??'editor'}:{})
 })
+const wardBreak=str('wardBreak',Object.keys(wardBreaks))
 const variant=max=>({description:known.variant,type:'integer',minimum:0,maximum:max,'x-range':'observed'})
 const arr=key=>({description:known[key]??'Renderer parameter.',type:'array'})
 const obj=key=>({description:known[key]??'Renderer parameter.',type:'object'})
@@ -106,15 +110,16 @@ const classicKinds=['aura','aurora','beam','bolt','burst','crack','crystals','du
 
 const kindParamSpecs={
   ...Object.fromEntries(classicKinds.map(k=>[k,{...classicSharedParams}])),
-  aura:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  rain:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  shield:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
-  vortex:{...classicSharedParams,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  aura:{...classicSharedParams,wardBreak,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  smoke:{...classicSharedParams,wardBreak,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  rain:{...classicSharedParams,wardBreak,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  shield:{...classicSharedParams,wardBreak,wardShape:str('wardShape',Object.keys(wardShapes)),shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
+  vortex:{...classicSharedParams,wardBreak,shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode)},
   portal:{...classicSharedParams,realm:num('realm'),depth:num('depth'),aperture:num('aperture')},
 
   aureole:{variant:variant(5),contacts:arr('contacts'),cine:obj('cine')},
   babylon:{variant:variant(99),influence:str('influence'),source:str('source',babylonSources,'observed'),flight:str('flight',babylonFlights,'observed'),impact:str('impact',babylonImpacts,'observed')},
-  bastion:{variant:variant(39),finish:num('finish'),damage:num('damage'),impactX:num('impactX'),impactY:num('impactY'),force:num('force'),shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode),shockRadius:num('shockRadius'),spall:num('spall'),strength:{type:'number',minimum:0.1,maximum:10,default:1,description:'Barrier integrity strength multiplier for scene combat resolution.'}},
+  bastion:{variant:variant(39),wardBreak,finish:num('finish'),damage:num('damage'),impactX:num('impactX'),impactY:num('impactY'),force:num('force'),shieldMode:()=>str('shieldMode',dynamicEnums().shieldMode),shockRadius:num('shockRadius'),spall:num('spall'),strength:{type:'number',minimum:0.1,maximum:10,default:1,description:'Barrier integrity strength multiplier for scene combat resolution.'}},
   biome:{variant:variant(99),cues:str('cues')},
   blade:{variant:variant(319),paletteName:str('paletteName')},
   bolide:{variant:variant(39),contacts:arr('contacts'),cine:obj('cine')},

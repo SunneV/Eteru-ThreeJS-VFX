@@ -5,7 +5,7 @@ import * as T from 'three'
 import {turbulenceTexture} from './infernoNoise.js'
 import {funnelVolume} from './infernoVolume.js'
 
-const flowField=`
+const flowField=eye=>`
 uniform float clock, chaos, weight, funnel, burn, phase;
 uniform vec2 breeze;
 uniform vec3 shadowHue, brightHue, coreHue;
@@ -14,11 +14,13 @@ vec2 axis(float h){
   return .108*breeze*h*h+chaos*h*vec2(.237*sin(h*7.1-clock*1.86)+.085*cos(h*12.6+clock*2.7),.26*cos(h*8.6-clock*1.65));
 }
 float radius(float h){
+  ${eye?'return 1.93+.47*h+.36*h*h+.22*exp(-h*17.)+.072*chaos*sin(clock*3.4-h*15.);':''}
   return .335+.69*h+.49*h*h+.67*exp(-h*17.)+.029*chaos*sin(clock*3.4-h*15.);
 }
 mat2 swing(float x){float c=cos(x),s=sin(x);return mat2(c,s,-s,c);}
 `
-export function inferno(group,s){
+export function inferno(group,s,eye=null){
+  const field=flowField(eye)
   const water=!!s.waterVortex,down=!!s.basinVortex
   const fire=!!s.fireVortex, magic=!fire&&!s.plainVortex
   const lod=s.lod??0,eco=lod>=2||s.quality==='eco',hero=lod===0&&!eco
@@ -29,15 +31,16 @@ export function inferno(group,s){
     shadowHue:v(new T.Color(s.colors[0])),brightHue:v(new T.Color(s.colors[1])),coreHue:v(new T.Color(s.colors[2])),
     flowTex:v(turbulenceTexture()),burn:v(fire?1:magic?.63:water?.06:.0),
     funnel:v(down?1.54:5.94),quality:v(s.lod===3?19:s.lod===2?27:s.lod===1?40:s.quality==='eco'?36:s.quality==='ultra'?82:58)}
+  if(eye)Object.assign(u,{wallAge:eye.age,wallHit:eye.site,wallBreach:eye.shatter,rupture:eye.rupture})
   function part(geometry,vert,frag,order,options={}){
     const material=fxMaterial({
       uniforms:u,transparent:true,depthWrite:false,forceSinglePass:true,
-      vertex:flowField+vert,fragment:flowField+frag.replace(/END_COLOR/g,''),
+      vertex:field+vert,fragment:field+frag.replace(/END_COLOR/g,''),
       ...options})
     const m=new T.Mesh(geometry,material)
     m.frustumCulled=false;m.renderOrder=order;group.add(m);return m
   }
-  const settings={s,water,fire,eco,hero,dust,petals,rnd}
+  const settings={s,water,fire,eco,hero,dust,petals,rnd,eye}
   funnelVolume(part,settings)
   contact(part)
   embers(part,settings)
@@ -141,7 +144,7 @@ function embers(part,{s,water,fire,eco,dust,petals,rnd}){
     }`,13,{side:T.DoubleSide})
 }
 
-function sheets(part,{s,water,eco,hero,dust,rnd}){
+function sheets(part,{s,water,eco,hero,dust,rnd,eye}){
   // Suspended sheets of incandescent gas, spray or lifted dust follow the
   // outer shear layer. All streamers share one strip and the volume texture.
   // They fade on the far side of the column instead of drawing through it.
@@ -160,7 +163,7 @@ function sheets(part,{s,water,eco,hero,dust,rnd}){
         float a=eddy.x*TAU+h*${s.dragonVortex?'-13.5':water?'-8.2':dust?'-9.5':'-10.6'}+clock*2.35;
         float hook=sin(5.*u+eddy.z*TAU+clock*.87);
         a+=.29*hook-.36*u*u-.17*chaos*sin(3.*u+clock+eddy.w*TAU);
-        float r=radius(max(h,0.))*(1.12+.32*eddy.w)+.13+.56*eddy.y+.14*hook;
+        float r=radius(max(h,0.))*${eye?'(1.+.081*eddy.w)+.29*eddy.y':'(1.12+.32*eddy.w)+.13+.56*eddy.y'}+.14*hook;
         if(funnel<2.)r=2.15*sqrt(max(0.,h))+.47*eddy.w;
         vec2 lateral=axis(h)+r*vec2(cos(a),sin(a));
         return vec3(lateral.x,h*funnel+.12*hook,lateral.y);

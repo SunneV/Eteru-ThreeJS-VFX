@@ -35,10 +35,11 @@ import ultimates from './ultimates/runtime.js'
 import grove from './grove/runtime.js'
 import archmage from './archmage/runtime.js'
 import wonders from './wonders/runtime.js'
+import space from './space/runtime.js'
 import flags from './flags/runtime.js'
 
 export const packRuntimes=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,electric,breaker,
-  atelier,legends,atlas,ultimates,grove,archmage,wonders,flags
+  atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space
 ]

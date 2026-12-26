@@ -100,7 +100,8 @@ export function catalogLocation(url=globalThis.location?.search){
     }
     const visual=params.get('visual')
     if(visualActions.some(([key])=>key===visual)){browse.visual=visual;expanded=true}
-    if(params.get('group')==='responses')browse.group='responses'
+    const group=params.get('group')
+    if(['responses','space','space-fields','space-weapons'].includes(group))browse.group=group
     if(params.get('q'))search=params.get('q')
   }
   return {browse,search,expanded}

@@ -80,7 +80,7 @@ test('summon subgroups keep portals and shields in their own branches',()=>{
 test('every published preset remains reachable from exactly one usage subgroup and by ID',()=>{
   const {groups,matches,sectionOf}=libraryGroups()
   const seen=new Set()
-  assert.equal(groups.length,8)
+  assert.equal(groups.length,9)
   for(const group of groups){
     assert.equal(group.count,cards.filter(e=>matches(e,group)).length)
     assert.equal(group.count,group.children.reduce((sum,c)=>sum+c.count,0))
@@ -125,7 +125,7 @@ test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 p
   })
   lib.catalog(false)
   assert.equal(lib.getViewMode(),'list')
-  assert.equal(dialog.querySelectorAll('.sections [data-section^="use~"]').length,8)
+  assert.equal(dialog.querySelectorAll('.sections [data-section^="use~"]').length,9)
   assert.ok(dialog.querySelector('.sections [data-act="sceneEffects"]'))
   assert.ok(dialog.querySelector('.familyPicker [data-act="sceneEffects"]'))
   assert.ok(dialog.querySelector('#libraryFilters').hidden)

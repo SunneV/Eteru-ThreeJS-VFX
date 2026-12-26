@@ -1,3 +1,5 @@
+import {spaceCharge,spaceDamage} from './space/plan.js'
+
 // Damage per contact, including a complete beam hold. A volley pays per shot.
 // Visual size, knockback force and palette never change the damage budget.
 const damage={
@@ -16,6 +18,7 @@ const scales={quick:.75,normal:1,heavy:1.5,ultimate:2.4}
 export const initialHP=150
 
 export function attackDamage(c,e={}){
+  if(c.type==='space')return e.rawDamage??spaceDamage(c)
   const variants=damage[c.type]
   const variant=e.variant??c.variant
   const base=variants[variant]??Object.values(variants)[0]
@@ -33,6 +36,8 @@ export function attackDamage(c,e={}){
 // Run once after both shield passes. Preserve event identity and launch order
 // because cast and flight geometry refer to the original event objects.
 export function calculateDamage(plan){
+  // The fleet plan apportions damage between field and hull contacts.
+  if(plan.config.type==='space')return plan
   for(const e of plan.events){
     const blocked=e.groupWard||e.barrier||e.defense==='guard'||e.defense==='ward'
     e.rawDamage=attackDamage(plan.config,e)
@@ -56,7 +61,7 @@ function wardState(plan,t){
 // Reconstruct state from absolute time. A late release may land before an
 // earlier one, so never stop at the first event beyond the playhead.
 export function damageAt(plan,t){
-  const enemies=plan.enemies.map(()=>({total:0,hp:initialHP,flash:0,lastHit:0,blocked:false}))
+  const enemies=plan.enemies.map(unit=>({total:0,hp:unit.capacity??initialHP,flash:0,lastHit:0,blocked:false}))
   const ward=wardState(plan,t)
   const latest=[]
   for(const e of plan.events){
@@ -71,13 +76,17 @@ export function damageAt(plan,t){
     if(!e.damage&&!e.absorbed)continue
     const actor=enemies[e.target]
     actor.total+=e.damage
-    actor.hp=Math.max(0,initialHP-actor.total)
+    actor.hp=Math.max(0,(plan.enemies[e.target].capacity??initialHP)-actor.total)
     const previous=latest[e.target]
     if(previous&&(previous.contact>e.contact||previous.contact===e.contact&&previous.id>e.id))continue
     latest[e.target]=e
     actor.lastHit=e.damage
     actor.blocked=e.absorbed>0
     actor.flash=flash
+  }
+  if(ward&&plan.config.type==='space'){
+    ward.remaining=spaceCharge(plan,t)
+    if(ward.broken)for(const actor of enemies)actor.blocked=false
   }
   return {enemies,ward}
 }

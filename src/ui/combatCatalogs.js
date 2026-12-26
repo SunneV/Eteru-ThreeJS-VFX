@@ -3,6 +3,8 @@ import {term,attackText} from './combatText.js'
 import {bindPalette} from './paletteEditor.js'
 import {barrierLibrary} from './barrierLibrary.js'
 import {attackLibrary} from './attackLibrary.js'
+import {weaponName} from './combatSpace.js'
+import {shuffleFleet} from '../combat/space/plan.js'
 import {shells} from '../combat/plan.js'
 import {mistSettings} from '../combat/mistSettings.js'
 
@@ -40,10 +42,16 @@ export function bindCombatCatalogs(session,{view,stage,generate,show,syncURL,toa
     if(session.take)timeline.clear()
     const scroll=automatic?fields.scrollTop:0
     if(!automatic)session.page=0
-    generate({...next,distance:session.config.distance,...mistSettings(session.config)});fields.scrollTop=scroll
+    generate(next.type==='space'?next:{...next,distance:session.config.distance,...mistSettings(session.config)});fields.scrollTop=scroll
     if(!automatic)toast(attackText(name))
   }
   function rollAttack(automatic=false){
+    if(session.config.type==='space'){
+      const fleet=shuffleFleet(session.config)
+      if(session.shuffle)session.repeat=true
+      openAttack(fleet,weaponName(fleet.weaponId),automatic)
+      return
+    }
     const entry=library.draw(session.take?session.config:null)
     if(!entry){session.shuffle=false;show();syncURL();toast(t('combat.noResults'));return}
     const next={...entry.config}

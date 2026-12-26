@@ -4,12 +4,14 @@ const {sin:S,cos:C,PI:pi}=Math,tau=2*pi
 
 export function bindFinish(ctx){
   const {frame,scene,steps,add,polar,each,both,down,portal,path,line,flare,arc,rune,shard}=ctx
+  const {spin=0,height=1,width=1,density=1}=ctx.engraving||{}
+  const ribs=Math.round(3*(density-1))
   const wings=scene.impact==='wings'&&bindWings(ctx)
   return function finish(p,g,b){
     const {t,wx,wz}=frame
     if(wings)return wings(p)
     if(g<.003)return
-    const R=g*(1+b*.72),at=add(p,0,.071)
+    const R=g*(1+b*.72)*width,at=add(p,0,.071)
     flare(p,1.64*g,.91)
     switch(scene.impact){
       case 'crater':
@@ -20,9 +22,9 @@ export function bindFinish(ctx){
         each(11,(a,i)=>path(27,.077*g,.87,f=>polar(add(at,0,.65*g*S(f*pi)),R*2.27*S(f*pi),a+.59*(f-.5)+.37*t,1.1),.83))
         break
       case 'fence':
-        for(let i=-7;i<=7;i++){
+        for(let i=-7-ribs;i<=7+ribs;i++){
           const x=i*.34*R
-          path(13,.081*g,.91,v=>add(at,x+.092*S(v*37+i+t*20),v*(1.26+.73*S(i+t))*g,.23*S(i*3)),.54)
+          path(13,.081*g,.91,v=>add(at,x+.092*S(v*37+i+t*20),v*(1.26+.73*S(i+t+spin))*g*height,.23*S(i*3)+spin*v*v),.54)
         }
         break
       case 'wave':
@@ -32,8 +34,8 @@ export function bindFinish(ctx){
         for(let i=-2;i<=2;i++)path(17,.133*g,1.74,v=>add(at,(i*.79+1.47*(v-.5))*R,.07+v*1.36*g,(v-.5)*1.26),.96)
         break
       case 'prison':
-        each(9,a=>path(23,.088*g,.95,v=>polar(add(at,0,v*2.26*g),R*1.41*(1.-.83*v**3),a+v*.54,down),.31))
-        rune(at,1.54*R,t,down)
+        each(9+2*ribs,a=>path(23,.088*g,.95,v=>polar(add(at,0,v*2.26*g*height),R*1.41*(1.-.83*v**3),a+spin+v*(.54+spin),down),.31))
+        rune(at,1.54*R,t+spin,down)
         break
       case 'well':
         portal(at,R*1.73,R*1.73,{type:0,spin:0,tilt:1.39})
@@ -49,8 +51,8 @@ export function bindFinish(ctx){
         })
         break
       case 'wall':
-        for(let i=-4;i<=4;i++){
-          const x=.53*i*R,h=(1.74+.48*S(i*4))*g
+        for(let i=-4-ribs;i<=4+ribs;i++){
+          const x=.53*i*R,h=(1.74+.48*S(i*4+spin*5))*g*height
           both(s=>line(add(at,x+.19*s*R),add(at,x+.19*s*R,h),.081*g))
           line(add(at,x-.19*R,h),add(at,x+.19*R,h),.083*g)
         }

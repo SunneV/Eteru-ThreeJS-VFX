@@ -1,4 +1,5 @@
 import {onLanguageChange,t} from '../i18n/runtime.js'
+import {weaponName} from './combatSpace.js'
 import {term} from './combatText.js'
 import {bindCombatControls} from './combatControls.js'
 import {bindCombatCatalogs,rollSeed} from './combatCatalogs.js'
@@ -9,17 +10,19 @@ import {attacks,combatConfig} from '../combat/plan.js'
 import {combatLink} from '../combat/links.js'
 import {combatSettings,createCombat} from '../combat/runtime.js'
 import {mountCombatView} from './combatView.js'
+import {fleetMixer} from './fleetSound.js'
 export {combatPage} from './combatPanel.js'
 
-export function startCombat({stage,base,initial,onClose,toast,timeline,fullscreen,linkedTheme}){
+export function startCombat({stage,base,initial,onClose,toast,timeline,fullscreen,linkedTheme,sound}){
   let disposed=false
   const fresh=!initial?.type
   const session={
     config:combatConfig(fresh?{behavior:'random'}:initial),
     look:base,repeat:true,shuffle:initial?.shuffle??fresh,
-    page:0,undo:[],redo:[],mistOpen:false,take:null,player:null
+    page:0,arenas:{},undo:[],redo:[],mistOpen:false,take:null,player:null
   }
-  let playing=true,speed=1,time=0,now=0,settings
+  const mix=fleetMixer()
+  let playing=true,speed=1,time=0,now=0,settings,track
   const attackURL=()=>location.pathname+combatLink(session.config)+'&style='+session.look.style
   const syncURL=()=>history.replaceState(null,'',attackURL()+(session.shuffle?'&shuffle=1':''))
   const view=mountCombatView()
@@ -32,7 +35,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   })
   const controls=bindCombatControls(session,{
     view,stage,viewport,toast,fullscreen,timeline,library,barriers,rollAttack,
-    generate,show,syncURL,close,action,changeMist
+    generate,show,syncURL,close,action,changeMist,toggleSound
   })
 
   const offLanguage=onLanguageChange(()=>{
@@ -41,17 +44,27 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     viewport.layout()
   })
 
+  async function toggleSound(){
+    try{
+      const enabled=await sound.toggle()
+      if(disposed)return
+      show()
+      toast(t(enabled?'controls.impactSoundsEnabled':'controls.previewMuted'))
+    }catch{toast(t('controls.soundIsUnavailableInThisView'))}
+  }
   function changeMist(values){
     session.config={...session.config,...values}
     session.take.setMist(session.config.mist,session.config)
     view.syncMist(session.config,session.take,session.mistOpen);syncURL();stage.invalidate();now=0
   }
   function show(){
-    view.show({...session,c:session.config,palette,speed,linkedTheme,library})
+    view.show({...session,c:session.config,palette,speed,linkedTheme,library,audio:!!sound?.enabled})
   }
   function rebuild(config=session.config){
     session.take=(!session.player&&stage.takeCombat?.(JSON.stringify(config)))||createCombat(config,session.player)
     settings={...combatSettings(config,session.look),duration:session.take.duration,repeat:session.repeat}
+    sound?.stop()
+    track=config.type==='space'?mix(session.take.plan):null
     stage.configureCombat(session.take,settings,!!session.player)
     timeline.setCombat(session.take.plan,config)
     viewport.layout()
@@ -59,6 +72,15 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     now=0
   }
   function generate(next,keep=false){
+    const space=session.config.type==='space'
+    const switching=space!==(next.type==='space')
+    if(switching){
+      session.arenas[space?'space':'fantasy']=session.config
+      session.shuffle=false;session.page=0;fields.scrollTop=0
+      session.player?.cancel();session.player=null
+      timeline.clear()
+      stage.reset()
+    }
     session.config=combatConfig(next)
     if(session.player){session.player.active=false;session.player.cancel()}
     rebuild()
@@ -99,6 +121,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
   function dispose(){
     if(disposed)return
     disposed=true
+    sound?.stop()
     offLanguage()
     controls.dispose()
     library.dispose()
@@ -149,7 +172,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     return ()=>{Object.assign(session.take.framing,previous);viewport.layout();now=0}
   }
   function frame(ms,blocked=false){
-    if(blocked||library.open||barriers.open){now=0;return}
+    if(blocked||library.open||barriers.open){now=0;sound?.stop();return}
     const dt=now?Math.min(.12,(ms-now)/1000):0
     now=ms
     if(session.player)control(dt)
@@ -169,13 +192,14 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     }
     const running=session.player?session.player.active:playing
     stage.draw(time,dt,!!session.player||playing)
+    if(track)sound?.sync(settings,time,speed,running&&!document.hidden,track)
     meters(session.take.plan,time)
     timeline.sync(settings,time,session.take.duration,running)
   }
   if(fresh)rollAttack(true)
   else generate(session.config)
-  return {frame,key:controls.key,close,dispose,action,seek,browse:()=>library.show(session.config),get speed(){return speed},get state(){return settings},get player(){return session.player},
-    get capture(){return {name:t('combat.capture',{attack:term(attacks[session.config.type]),seed:session.config.seed}),slug:'combat-'+session.config.type+'-'+session.config.seed,time,width:1920,height:1080,prepare:prepareCapture}},
+  return {frame,key:controls.key,close,dispose,action,seek,browse:()=>$('[data-battle=catalog]').click(),get speed(){return speed},get state(){return settings},get player(){return session.player},
+    get capture(){return {name:t('combat.capture',{attack:session.config.type==='space'?weaponName(session.config.weaponId):term(attacks[session.config.type]),seed:session.config.seed}),slug:'combat-'+session.config.type+'-'+session.config.seed,time,width:1920,height:1080,prepare:prepareCapture}},
     async copyLink(){
       try{await navigator.clipboard.writeText(new URL(attackURL(),location.href).href);toast(t('combat.copied'))}
       catch{toast(t('combat.linkInAddress'))}

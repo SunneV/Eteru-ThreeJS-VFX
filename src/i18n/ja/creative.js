@@ -799,7 +799,8 @@ export const creativeParams={
   paramColdForce:"冷たい力",
   paramViewOfTheDisc:"円盤の見え方",
   paramReach:"射程",
-  paramWeightOfTheHit:"一撃の重み"
+  paramWeightOfTheHit:"一撃の重み",
+  paramFlightTime:"飛行時間"
 }
 
 export const creativeParts={

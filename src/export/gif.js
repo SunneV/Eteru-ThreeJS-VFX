@@ -203,7 +203,7 @@ export function createGif(width,height,{loop=true,transparent=false}={}){
     throw new RangeError('GIF dimensions must be integers between 1 and 65535')
   const count=width*height,first=transparent?1:0
   const header=[71,73,70,56,57,97,width,width>>8,height,height>>8,0xf0,0,0,0,0,0,255,255,255]
-  const credit=new TextEncoder().encode("Eteru-ThreeJS-VFX by SunneV")
+  const credit=new TextEncoder().encode("Eteru VFX by SunneV")
   header.push(0x21,0xfe,credit.length,...credit,0)
   if(loop)header.push(0x21,0xff,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0)
   const chunks=[Uint8Array.from(header)]

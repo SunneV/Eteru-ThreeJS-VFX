@@ -1,5 +1,6 @@
 import {translatedHtml as th,escapeHtml} from './dom.js'
 import {t as msg} from '../i18n/runtime.js'
+import {readWardChoices,wardChoices} from '../core/wardModes.js'
 import {forms} from '../core/forms.js'
 import {isPalette} from '../core/color.js'
 import {controlsOf} from '../core/registry.js'
@@ -22,6 +23,9 @@ export function readVariation(s,params){
     delete s.form
     Object.assign(s,withVersion(s,version))
   }
+  readWardChoices(s,Object.fromEntries(params))
+  const spread=params.get('spread')
+  if(Number.isFinite(s.spread)&&spread?.trim()&&Number.isFinite(+spread))s.spread=Math.min(1,Math.max(0,+spread))
   const seed=params.get('seed')
   if(/^\d{1,10}$/.test(seed)&&Number(seed)<=4294967295)s.seed=Number(seed)
   const themes=bouquet(s)?.themes
@@ -54,6 +58,12 @@ export function variationLink(s,base,keep=false){
     else p.delete(name)
   }
   if(s.shieldMode)p.set('mode',s.shieldMode)
+  for(const key of Object.keys(wardChoices)){
+    if(s[key])p.set(key,s[key])
+    else p.delete(key)
+  }
+  if(Number.isFinite(s.spread))p.set('spread',s.spread)
+  else p.delete('spread')
   const themes=bouquet(s)?.themes
   if(themes){
     const choices=Object.entries(themes)

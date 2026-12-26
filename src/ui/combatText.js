@@ -28,6 +28,9 @@ export function rangeValue(key,value){
   const amount=formatNumber(value)
   switch(key){
     case 'distance':return amount+unit(' m')
+    case 'tempo':
+    case 'cameraRange':
+    case 'spread':
     case 'force':return amount+'%'
     case 'wardHp':return amount+' '+t('combatTerms.healthUnit')
     case 'fractureMs':return amount+unit(' ms')

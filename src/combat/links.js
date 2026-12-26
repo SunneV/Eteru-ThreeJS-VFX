@@ -2,7 +2,8 @@ import {combatConfig} from './plan.js'
 
 export function combatLink(input){
   const {type,colors,defenses,...rest}=combatConfig(input)
-  return '?'+new URLSearchParams({combat:type,...rest,defenses:defenses.join(','),colors:colors.map(x=>x.slice(1)).join(',')})
+  const reactions=type==='space'?{}:{defenses:defenses.join(',')}
+  return '?'+new URLSearchParams({combat:type,...rest,...reactions,colors:colors.map(x=>x.slice(1)).join(',')})
 }
 
 export function readCombat(params){

@@ -1,3 +1,4 @@
+import {featherCount,ravenPoint} from './raven.js'
 // Each function maps a unit square to one patch of a 3D shell, in metres.
 // The vertex shader animates these points, so there is no per-frame mesh allocation.
 const {sin:s,cos:c,PI,abs,sqrt,pow}=Math,t=2*PI
@@ -6,15 +7,15 @@ const plate=(a,r,z)=>[r*s(a),2.85+r*c(a),z]
 const face=(angle,offset,height,radius)=>[offset*c(angle)+radius*s(angle),height,radius*c(angle)-offset*s(angle)]
 const polygon=(a,n)=>c(PI/n)/c(a%(t/n)-PI/n)
 const wrapVariants=new Set([0,3,4,5,13,16,17,19,25,27,29,31,33,34,35,36])
-export const patches=[1,1,1,1,1,1,2,1,5,12,16,6,6,1,8,2,1,3,2,1,1,2,20,4,8,1,7,1,6,1,9,1,8,8,2,12,1,8,1,24]
+export const patches=[1,1,1,1,1,1,featherCount,1,5,12,16,6,6,1,8,2,1,3,2,1,1,2,20,4,8,1,7,1,6,1,9,1,8,8,2,12,1,8,1,24]
 
 // Both renderers must agree on seam closure. The rosette and the pillars
 // have authored column counts instead of the usual density per patch.
 export const profiles=patches.map((count,variant)=>({
   count,wrap:wrapVariants.has(variant),closed:variant!==16,
-  columns:variant===35?10:variant===33?46:112/Math.sqrt(count),
-  rows:variant===16?48:32/Math.sqrt(count)+9,
-  flatColumns:variant===35?8:variant===33?21:null
+  columns:variant===6?8:variant===35?10:variant===33?46:112/Math.sqrt(count),
+  rows:variant===6?17:variant===16?48:32/Math.sqrt(count)+9,
+  flatColumns:variant===6?6:variant===35?8:variant===33?21:null
 }))
 
 export function point(id,u,v,i){
@@ -26,7 +27,7 @@ export function point(id,u,v,i){
     case 3:case 34:return radial(a,(3.66-i*.6)*c(v*1.57),.04+(3.87-i*.46)*s(v*1.57))
     case 4:return radial(a,2.77*c(y*1.57),2.84+2.77*s(y*1.57))
     case 5:return radial(a,2.38,h)
-    case 6:return [k*(.12+3.46*u),.47+3.48*v+1.6*u-.55*u*abs(s(6*u*PI))*(1-v),.62-1.6*u*u]
+    case 6:return ravenPoint(u,v,i)
     case 7:return [2.26*x,.11+v*(3.25+2.2*sqrt(1-x*x)),.5-.44*x*x]
     case 8:return face((i-2)*.516,x*.78*(1-.46*pow(abs(y),6)),.18+h-abs(i-2)*.28,2.9+.08*c(x*2))
     case 9:return [(i-5.5)*.62+.37*x*(1-v**7)+.42*v,.07+(4.5+.91*c(i*2.8))*v,.4*c(i*4)+.32*(1-abs(x))]

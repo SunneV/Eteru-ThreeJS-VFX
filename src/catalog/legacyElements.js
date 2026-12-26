@@ -210,7 +210,7 @@ vortex ocean 76 - 1 Water 6 Whirlpool|A rotating current pulls targets inward.|w
 laser water 68 rain 0 Water 2.4 Hydro Pump|A high-pressure jet of water shoots forward.
 rain cyan 64 stars 1 Water 5 Healing Rain|Blue droplets fall with a soft glow.
 mist water 73 - 1 Water 5 Cloaking Mist|Water mist conceals nearby allies.
-aura water 44 motes 1 Water 5 Droplet Shield|Suspended droplets form a shield around the character.|shieldMode=still
+aura water 44 motes 1 Water 5 Droplet Shield|Suspended droplets form a shield around the character.
 smoke white 57 ripple 1 Water 4.464285714285714 Scalding Steam|Dense white steam burns targets in its path.
 aura ocean 44 rain,ripple 1 Water 5 Water Double|A watery clone collapses into a puddle when struck.
 projectile blood 46 motes 0 Blood 2.734825527422654 Blood Bolt|A thick dark streak trails drops of blood.

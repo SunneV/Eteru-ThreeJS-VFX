@@ -2,6 +2,7 @@ import {createServer} from 'node:http'
 import {mkdir,open,readFile,realpath,stat} from 'node:fs/promises'
 import {inOrder,publishFile} from '../mcp/publishFile.mjs'
 import {acceptsLoopback,liveStream} from '../mcp/liveStream.mjs'
+import {diagnostic,monitor} from '../mcp/diagnostics.mjs'
 import {editorLease} from '../mcp/liveReview.mjs'
 import {libraryBroker} from '../mcp/library.mjs'
 import {ratingsEndpoint} from '../mcp/ratings.mjs'
@@ -9,7 +10,12 @@ import path from 'node:path'
 import {root,makeArchive,makeTemplate,publicPath} from './assets.mjs'
 import {buildCatalogIndex} from './index.mjs'
 
+const log=diagnostic('Studio')
 const port=Number(process.env.PORT||8080)
+if(!Number.isInteger(port)||port<0||port>65535){
+  log('PORT must be an integer from 0 to 65535. Use 0 for a free port.')
+  process.exit(2)
+}
 const host='127.0.0.1'
 const dirArg=process.argv.indexOf('--dir')
 const serveDir=dirArg>=0?path.resolve(root,process.argv[dirArg+1]):process.env.SERVE_DIR?path.resolve(root,process.env.SERVE_DIR):null
@@ -19,7 +25,8 @@ const workspaceRoot=path.resolve(process.env.VFX_WORKSPACE||path.join(root,'.vfx
 const liveFile=path.join(workspaceRoot,'.live.json')
 const editor=editorLease(workspaceRoot)
 const library=libraryBroker(workspaceRoot),ratings=ratingsEndpoint(workspaceRoot)
-setInterval(()=>editor.expire().catch(()=>{}),5000).unref()
+const leaseStatus=monitor('Expire editor lease'),readStatus=monitor('Read latest state')
+setInterval(()=>editor.expire().then(()=>leaseStatus(),leaseStatus),5000).unref()
 async function updateEditor(req,res){
   if(req.method!=='POST'||req.headers['x-eteru-studio']!=='editor'||
     req.headers.origin!=='http://'+req.headers.host)return res.writeHead(403).end()
@@ -36,7 +43,14 @@ async function updateEditor(req,res){
   }catch(error){res.writeHead(409).end(error.message)}
 }
 async function readLive(){
-  try{return await readFile(liveFile,'utf8')}catch{return JSON.stringify({state:'idle',updatedAt:0})}
+  try{
+    const data=await readFile(liveFile,'utf8')
+    readStatus()
+    return data
+  }catch(error){
+    readStatus(error.code==='ENOENT'?undefined:error)
+    return JSON.stringify({state:'idle',updatedAt:0})
+  }
 }
 async function writeLive(payload){
   const text=JSON.stringify({...payload,updatedAt:payload.updatedAt??Date.now()},null,2)+'\n'
@@ -147,12 +161,15 @@ const server=createServer(async (req,res)=>{
   }catch(error){
     if(error instanceof URIError)return res.writeHead(400).end()
     if(['ENOENT','EISDIR','ENOTDIR'].includes(error.code))return res.writeHead(404).end()
-    console.error(error)
+    log('Request failed',req.method,JSON.stringify(pathname),error.code||error.name,error.message)
     res.writeHead(500).end('Build error. See the terminal.')
   }
 })
 server.on('error',error=>{
-  console.error(error.code==='EADDRINUSE'?'Port '+port+' is busy. Set PORT=8081 and retry.':error.message)
+  log('Listen failed',error.code,error.code==='EADDRINUSE'?'Port '+port+' is busy. Close the other server or set PORT=0 for a free port.':error.message)
   process.exitCode=1
 })
-server.listen(port,host,()=>console.log('Eteru-ThreeJS-VFX · http://'+host+':'+server.address().port+' · Ctrl+C'))
+server.listen(port,host,()=>{
+  console.log('Eteru VFX · http://'+host+':'+server.address().port+' · Ctrl+C to stop')
+  log(serveDir?'Static preview':'Development server','· workspace',workspaceRoot)
+})

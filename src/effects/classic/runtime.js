@@ -3,8 +3,12 @@ import {definePackRuntime,defineRuntime} from '../../core/registry.js'
 import {particles} from './particles.js'
 import {magic} from './magic.js'
 import {vortex} from './vortex.js'
+import {wardOf} from '../wards/ward.js'
+import {eyeCamera} from '../wards/living.js'
 import {updatedRecipe} from './restoration.js'
 import {arrowAnchor,meteorMove} from './camera.js'
+import {drawWard} from '../wards/flat.js'
+import {drawSpell} from '../../engine/flat/spell.js'
 import {drawNature} from '../../engine/flat/nature.js'
 import {portalFlat} from '../../engine/flat/portal.js'
 import {inferno} from '../cinema/inferno.js'
@@ -34,7 +38,8 @@ set('splash ripple rain snow waterfall fountain wave',{detailed:hydro})
 set('bolt portal laser beam orb',{detailed:storm})
 set('portal',{detailedWhen:config=>config.realm})
 set('splash ripple fountain wave waterfall',{wetLens})
-set('meteor wind steps vortex flame shield heal',{upgrade:updatedRecipe})
+set('meteor wind steps flame heal',{upgrade:updatedRecipe})
+set('rain aura vortex shield smoke',{upgrade:r=>wardOf(r)??updatedRecipe(r)})
 const reactions=new Map([['cuts',cutsSolo],['freeze',frostSolo],['conduct',conductionSolo],
   ['dissolve',dissolveSolo],['drain',drainSolo],['bloom',bloomSolo]])
 set('nova wave ripple motes trail vines',{upgrade:r=>r.mod||r.subject==='cloud'?null:reactions.get(r.surfaceResponse)})
@@ -53,7 +58,7 @@ set('waterfall',{camera:{rig:'cascade'}})
 set('mist rain snow',{camera:{rig:'weather'}})
 set('burst nova',{camera:{rig:'blast'}})
 set('smoke',{camera:{rig:'smoke'}})
-set('vortex',{camera:{rig:'vortex'}})
+set('vortex',{camera:{rig:'vortex',move:eyeCamera}})
 set('bolt beam laser',{camera:{rig:'beam'}})
 set('rainbow aurora eclipse',{camera:{rig:'sky'}})
 set('meteor',{camera:{rig:'meteor'}})
@@ -75,6 +80,14 @@ set('shield rain snow motes smoke mist wave',{camera:{calm:true}})
 
 set('smoke vortex flame burst mist dust rain snow wind leaves steps fountain waterfall splash ripple wave',{flat:drawNature})
 set('portal',{flat:portalFlat,covers:['runes']})
+function withWard(draw){
+  return (ctx,r,t,wx,wz,kit)=>{
+    const render=!kit?.mod&&wardOf(r)?drawWard:draw
+    render(ctx,r,t,wx,wz,kit)
+  }
+}
+set('rain vortex smoke',{flat:withWard(drawNature)})
+set('shield aura',{flat:withWard(drawSpell)})
 
 set('flame meteor',{look:{hot:true,fiery:true}})
 set('burst',{look:{fiery:true,light:19}})

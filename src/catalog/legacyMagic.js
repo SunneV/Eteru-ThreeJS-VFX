@@ -158,7 +158,7 @@ shield gold 65 runes,stars 1 Light 2.4390243902439024 Cathedral Ward|Gold light 
 shield fire 67 flame 1 Fire 2.4390243902439024 Flame Barrier|A rotating ring of fire scorches attackers.
 shield ice 54 snow 1 Ice 2.4390243902439024 Ice Barrier|A transparent crystal shell covers the wearer.
 shield bolt 58 bolt 1 Lightning 2.4390243902439024 Lightning Barrier|Electric arcs crackle across a sphere.
-vortex wind 67 leaves 1 Air 6 Wind Barrier|A swirling current deflects arrows.|shieldMode=still
+vortex wind 67 leaves 1 Air 6 Wind Barrier|A vortex deflects the shot around its calm eye.
 shield water 55 ripple 1 Water 2.4390243902439024 Water Barrier|A liquid surface absorbs incoming blows.
 shield shadow 53 smoke 1 Shadow 2.4390243902439024 Shadow Barrier|A dark, smoky shell absorbs light.
 shield blood 56 motes 1 Blood 2.4390243902439024 Blood Barrier|A crimson membrane pulses around the target.
@@ -182,7 +182,7 @@ aura soul 43 motes 1 Arcane 5 Ghost Form|The silhouette turns translucent blue.
 shield lava 56 flame,sparks 1 Fire 2.4390243902439024 Volatile Shell|A fiery shell explodes when destroyed.
 shield arcane 66 motes 1 Arcane 2.4390243902439024 Orbiting Shields|Three rotating runic shields each block one blow.
 wave cyan 77 ripple 0 Arcane 3.6110260386089577 Repulsion Wave|A defensive pulse pushes attackers away.
-shield rose 56 leaves 1 Nature 2.4390243902439024 Petal Shield|Flower petals or feathers gather into a shield.
+shield rose 56 leaves 1 Nature 2.4390243902439024 Petal Shield|Layers of lotus or peony petals absorb the blow.
 wall blue 54 shards 1 Arcane 5.555555555555555 Suspended Shots|Projectiles hang in a force field before falling.
 laser light 45 motes 1 Arcane 5 Shared Damage|A bright thread links a protector to an ally.
 crystals leaf 57 sparks 0 Nature 5.555555555555555 Thorn Counter|Thorns flare with each incoming hit.
@@ -191,7 +191,7 @@ aura arcane 47 - 1 Arcane 5 Displacement|The silhouette trembles slightly out of
 shield ash 72 - 1 Arcane 2.4390243902439024 Dome of Silence|Colors appear muted inside a silent bubble.
 aura amber 42 - 1 Fire 5 Thermal Ward|A faint warm or cool aura resists extreme temperatures.
 shield bone 56 leaves,runes 1 Arcane 2.4390243902439024 Flying Library|Books or scrolls orbit as a protective screen.
-vortex sand 56 shards 1 Earth 6 Sand Barrier|Whirling sand forms a defensive wall.
+vortex sand 56 shards 1 Earth 6 Sand Barrier|Sandstone pylons rise from moving dunes. Cascades of sand guard a solar hourglass as a blow splits the stone.
 shield red 65 runes 1 Arcane 2.4390243902439024 Runic Door Lock|A red lattice appears when someone tries to open the door.
 shield blue 66 motes 0 Arcane 2.4390243902439024 Dismiss Barrier|The protective dome contracts to a single point.
 shield violet 58 sparks 0 Arcane 2.4390243902439024 Barrier Overload|A flickering ward showers warning sparks.

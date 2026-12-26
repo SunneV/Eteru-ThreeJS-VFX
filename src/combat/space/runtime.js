@@ -1,0 +1,156 @@
+import * as T from 'three'
+import {disposeTree} from '../../core/dispose.js'
+import {classes} from './classes.js'
+import {hardpoints} from './hardpoints.js'
+import {supportingFire} from './support.js'
+import {assignCover,fleetArtillery} from './artillery.js'
+import {impulse,orbitCamera} from './direction.js'
+import {flightPath} from './flight.js'
+import {fleetExhaust} from './engines.js'
+import {fleetDebris} from './debris.js'
+import {orbit} from './orbit.js'
+import {panorama} from './panorama.js'
+import {asteroidBelt} from './asteroids.js'
+import {turbineRings} from './rotors.js'
+import {battery,shield} from './ordnance.js'
+import {fieldOf,spacePlan,weaponOf} from './plan.js'
+import {buildShip} from './ships.js'
+import {transit} from './transit.js'
+import {fighterScreen} from './swarm.js'
+
+function lamp(color,distance){
+  return {position:[0,0,0],color:new T.Color(color),intensity:0,distance}
+}
+function place(lamp,position,power){
+  position.toArray(lamp.position)
+  lamp.intensity=power
+}
+function illumination(c){
+  const muzzle=lamp(c.colors[1],5),field=lamp(fieldOf(c.fieldId).colors[1],7),hot=lamp('#ff8732',6)
+  const rear=lamp(classes[c.attacker].paint,4),front=lamp(classes[c.defender].paint,4)
+  const cold=lamp('#97c6ff',7)
+  const p=new T.Vector3()
+  function engine(t,ship,light,gain){
+    p.set(-ship.radii.x*.78,.47,.29).applyQuaternion(ship.group.quaternion).add(ship.group.position)
+    place(light,p,(3.4+.42*Math.sin(t*17))*gain)
+  }
+  return {lights:[muzzle,field,hot,rear,front,cold],tint:muzzle.color,shieldTint:field.color,engine:(t,attacker,defender,a,d)=>{
+    engine(t,attacker,rear,a)
+    engine(t,defender,front,d)
+    place(cold,p.copy(attacker.group.position).addScalar(1.7),a?5.4:0)
+  },flash:({charge,muzzle:shot,hit,breach},from,point,to,active)=>{
+    place(muzzle,p.copy(from).addScalar(.39),8*charge+27*shot)
+    place(field,p.copy(point).addScalar(.62),active*(3.7+58*hit))
+    place(hot,p.copy(to).addScalar(.36),54*breach)
+  }}
+}
+
+function vessel(group,plan,unit){
+  const body=buildShip(group,unit.key,plan.config.compact)
+  const flight=flightPath(plan,unit)
+  let arrive,wear
+  const nose=new T.Vector3(),radii=new T.Vector3(...classes[unit.key].radii)
+  function update(t){
+    const drive=flight(t,body,nose)
+    arrive?.(t)
+    wear(t)
+    body.power(t*plan.rate,drive)
+    return body.group.visible?drive:0
+  }
+  const actor={...body,unit,flight,update,radii,drive:1,charge:1,guns:hardpoints(unit.key)}
+  // Weapon planning resolves the lethal impact on the solid hull before
+  // the wreck is split. This also handles a ship firing its last round.
+  actor.prepare=(packets,world)=>{
+    wear=body.coat(world,plan,unit,packets)
+    const fatal=unit.lethal
+    const impact=fatal?packets[fatal.battery].anchors[fatal.index]:null
+    arrive=transit(group,plan,unit,flight,body,impact)
+  }
+  if(plan.config.tactic==='raid')assignCover(actor)
+  return actor
+}
+
+function highlights(plan,packets,lighting,framing,post){
+  const {shots,strikes,config:c}=plan
+  return t=>{
+    const force=impulse(plan,t)
+    const impact=shots.findLast(shot=>t>=shot.contact)??shots[0]
+    const strike=strikes.findLast(shot=>t>=shot.contact)
+    const hitPacket=packets[impact.battery]
+    const muzzlePacket=packets[force.battery]
+    const site=hitPacket.contacts.points[impact.index]
+    const plate=strike?packets[strike.battery].contacts.destinations[strike.index]:hitPacket.to
+    const {attacker,from}=muzzlePacket,{defender}=hitPacket
+    lighting.engine(t,attacker,defender,attacker.drive,defender.drive)
+    lighting.tint.set(muzzlePacket.primary?c.colors[1]:weaponOf(muzzlePacket.salvo.weaponId).colors[1])
+    lighting.shieldTint.set(fieldOf(defender.unit.fieldId).colors[1])
+    lighting.flash(force,from,site,plate,defender.charge)
+    const {shake,breach,hit,muzzle}=force
+    post.impact=.52*shake
+    post.bloomSpike=.33*shake
+    post.whiteout=.071*shake
+    post.rush=.46*shake
+    post.blur=framing.mode==='cinema'?.29*shake:0
+    const focus=breach>hit?plate:muzzle>hit?from:site
+    focus.toArray(post.contact)
+  }
+}
+
+export function createSpaceCombat(input){
+  const plan=spacePlan(input),{config:c,duration}=plan
+  const group=new T.Group(),sky=new T.Group()
+  group.name='Space Combat'
+  sky.name='Orbit'
+  group.add(sky)
+  const world=panorama(c.seed)
+  const drift=orbit(sky,c.seed,c.compact,world)
+  const actors=plan.units.map(unit=>vessel(group,plan,unit))
+  const exhaust=fleetExhaust(group,actors,c.compact)
+  const belt=asteroidBelt(group,plan,actors)
+  const rings=turbineRings(group,actors,plan)
+  const chips=[]
+  const packets=plan.batteries.map(salvo=>battery(group,plan,actors,salvo,chips))
+  for(const actor of actors)actor.prepare(packets,world)
+  const artillery=fleetArtillery(group,actors,packets,plan)
+  const secondary=supportingFire(plan,actors)
+  const screen=fighterScreen(group,plan,actors,secondary)
+  const fragments=fleetDebris(group,chips,plan.rate)
+  const fields=actors.map(actor=>shield(plan,actor,packets)).filter(Boolean)
+  const framing={width:1,height:1,mode:c.camera}
+  const post={contact:[0,0,0]},lighting=illumination(c)
+  const highlight=highlights(plan,packets,lighting,framing,post)
+  function update(seconds){
+    const t=Math.max(0,Math.min(seconds,duration))
+    drift(t*plan.rate)
+    for(const actor of actors)actor.drive=actor.update(t)
+    belt(t)
+    exhaust(t,plan.rate)
+    rings?.(t)
+    screen(t)
+    for(const packet of packets)packet.update(t)
+    artillery?.(t)
+    fragments?.(t)
+    for(const field of fields)field.update(t)
+    highlight(t)
+  }
+  function recolor(next){
+    c.colors=next.slice(0,3)
+    lighting.tint.set(c.colors[1])
+    for(const packet of packets)if(packet.primary)packet.recolor(c.colors)
+  }
+  let disposed=false
+  function dispose(){
+    if(disposed)return
+    disposed=true
+    for(const field of fields)field.dispose()
+    for(const packet of packets)packet.dispose()
+    disposeTree(group)
+  }
+  update(0)
+  const {durability,...key}=c
+  const {attacker,defender,from,to,point,normal,radii,contacts}=packets[0]
+  return {group,sky,plan,framing,duration,update,recolor,dispose,mistSupported:false,
+    ships:{attacker,defender,from,to,point,normal,radii,contacts,actors,packets,secondary},getLights:()=>lighting.lights,
+    getCamera:orbitCamera(plan,framing,actors),getPostFx:()=>post,
+    get previewKey(){return JSON.stringify({...key,colors:c.colors,camera:framing.mode})}}
+}

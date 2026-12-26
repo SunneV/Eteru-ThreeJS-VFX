@@ -56,6 +56,20 @@ function particleRows(base,groups){
 // wind are updated per frame, even when replaying a large chain reaction.
 export function siege(group,r){
   const {nodes,paths,hits,cine}=score(r.variant)
+  // The reflecting cannon, mine ring and pike volley keep their
+  // strike points. Bend the wake only between its endpoints.
+  const reflected=nodes.length===2&&nodes[0].kind==='wall'&&paths[0].kind==='lance'
+  const ring=nodes[1]?.kind==='mine'&&paths.at(-1)?.kind==='lance'
+  const volley=nodes[0].kind==='wall'&&nodes.at(-1).kind==='gate'
+  const profile=(reflected||ring||volley)&&r.variationProfile
+  if(profile){
+    r={...r,shockRadius:(r.shockRadius??1)*profile.scatter}
+    for(const path of paths){
+      path.bank+=profile.spin*1.6
+      path.arc*=profile.depth
+      path.width*=profile.height
+    }
+  }
   const detail=[1,.77,.53,.29][r.lod]??1
   const wallScars=Array.from({length:8},()=>new T.Vector4(0,0,0,0))
   const uniforms={wallScars:{value:wallScars},blastReach:{value:r.shockRadius??1},phase:{value:0},wind:{value:new T.Vector2()},elapsed:{value:0},duration:{value:r.duration},
@@ -81,6 +95,7 @@ export function siege(group,r){
   nodes.forEach(({kind,o,r:size,tilt,mode},i)=>{
     const start=i*.009+.014
     const type=kinds.indexOf(kind)
+    if(profile)size*=type===0?profile.width:profile.height
     if(type===1&&o[0]>0&&Math.cos(tilt)>0)tilt=Math.PI-tilt
     const impacts=hits.filter(h=>dist(h.o,o)<(type===0?2.36:.73))
     const last=impacts.at(-1),first=impacts[0]
@@ -100,7 +115,8 @@ export function siege(group,r){
     // Separate engraved hoops and spaced brass teeth give each aperture
     // parallax instead of treating a firing mechanism as a single decal.
     if(type!==3){
-      const count=[20,12,8,0,7,12][type]
+      const teeth=[20,12,8,0,7,12][type]
+      const count=profile?2*Math.round(teeth*(.65+.35*profile.density)/2):teeth
       for(let j=0;j<count;j++)facets.push([...o,size,type,tilt,start,end,j,count,mode,open,0,0,0,0])
       if(type===1||type===5)glyphs.push([...o,size*.79,type,tilt,start+.043,end,i,mode,open,last?.at??.953,-.41,1,0,0])
     }

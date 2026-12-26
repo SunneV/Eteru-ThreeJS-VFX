@@ -9,6 +9,7 @@ import {manualControlEnabled} from './practice.js'
 import {elements,impacts} from '../combat/plan.js'
 import {icon} from './icons.js'
 import {equipmentIcon} from './equipment.js'
+import {fleetPlans,fleetSize,spaceLabels,spacePages} from './combatSpace.js'
 import {pages,tabs,button,field,row,titleOf,combatPage} from './combatPanel.js'
 
 export function mountCombatView(){
@@ -18,7 +19,7 @@ export function mountCombatView(){
     '<div class="paper cbBar cbTools"><div class="cbActions"></div>'+languageSlot+'</div></div>'+
     (manualControlEnabled?'<div class="paper cbHelp" hidden><span></span> <b></b></div>':'')+
     '<aside class="paper"><header><b></b></header>'+
-    '<nav></nav><div class="cbFields"></div>'+
+    '<div class="cbArena"></div><nav></nav><div class="cbFields"></div>'+
     '<footer><label><span></span> <input type="number" min="0" max="2147483647" data-battle-field="seed"></label></footer></aside>'
   document.getElementById('stage').append(root)
   document.body.classList.add('combatActive')
@@ -36,7 +37,7 @@ export function mountCombatView(){
       tool('mist','mist','combat.toggleMist','combat.mist')+tool('style','image','combat.styleQuality','common.style')+rule+
       tool('view','eye','combat.toggleCamera','combat.side')+tool('out','minus','combat.zoomOut')+tool('camera','focus','combat.resetCamera')+tool('in','plus','combat.zoomIn')+rule+
       tool('openCreative','pencil','combat.openCreative','common.edit')+tool('inspector','rail','combat.toggleSettings')+rule+
-      guideButton()+tool('full','full','combat.fullscreen')+exportButton('fight'))
+      tool('sfx','sound','controls.previewSoundM')+guideButton()+tool('full','full','combat.fullscreen')+exportButton('fight'))
     if(manualControlEnabled)$('.cbHelp span').textContent=[t('combat.move'),t('combat.click'),t('combat.hold')].join('  /  ')
     $('nav').setAttribute('aria-label',t('combat.build'))
     $('footer label span').textContent=t('combat.seed')
@@ -68,7 +69,7 @@ export function mountCombatView(){
   function syncShuffle(shuffle,library){
     const random=$('[data-battle=shuffle]')
     random.setAttribute('aria-pressed',String(shuffle))
-    random.title=t(shuffle?'combat.stopShuffle':'combat.shuffle',{count:library.size})
+    random.title=t(shuffle?'combat.stopShuffle':'combat.shuffle',{count:root.classList.contains('spaceCombat')?fleetSize:library.size})
     random.setAttribute('aria-label',random.title)
   }
   function syncMist(c,take,mistOpen){
@@ -92,12 +93,29 @@ export function mountCombatView(){
       slider.setAttribute('aria-valuetext',slider.value+'%')
     }
   }
-  function show({c,page,player,palette,look,speed,linkedTheme,undo,redo,take,mistOpen,shuffle,library}){
-    const labels=[titleOf(c),npcCount(c.enemies),term(impacts[c.impact]),term(elements[c.skin].name)]
-    $('header b').title=$('header b').textContent=labels[0]+' · '+labels[3]
-    updateMarkup($('nav'),pages().map((name,i)=>button('page:'+i,(i?icon(tabs[i]):equipmentIcon('sword'))+esc(name),i===page,name+' · '+labels[i])).join(''))
+  function show({c,page,player,palette,look,speed,linkedTheme,undo,redo,take,mistOpen,shuffle,library,audio}){
+    const space=c.type==='space'
+    root.classList.toggle('spaceCombat',space)
+    const labels=space?spaceLabels(c):[titleOf(c),npcCount(c.enemies),term(impacts[c.impact]),term(elements[c.skin].name)]
+    $('header b').title=$('header b').textContent=space?labels[2]:labels[0]+' · '+labels[3]
+    updateMarkup($('.cbArena'),button('arena:fantasy',equipmentIcon('sword')+th('combat.fantasy'),!space)+
+      button('arena:space',icon('star')+th('combat.space'),space))
+    const marks=space?[icon('focus'),equipmentIcon('shield'),icon('wind'),icon('layers')]:tabs.map((key,i)=>i?icon(key):equipmentIcon('sword'))
+    updateMarkup($('nav'),(space?spacePages():pages()).map((name,i)=>button('page:'+i,marks[i]+esc(name),i===page,name+' · '+labels[i])).join(''))
+    for(const action of ['manual','mist','openCreative']){
+      const tool=$('.cbActions [data-battle='+action+']')
+      if(tool)tool.hidden=space
+    }
+    const speaker=$('[data-battle=sfx]')
+    speaker.hidden=!space
+    speaker.setAttribute('aria-pressed',String(!!audio))
+    speaker.title=t(audio?'controls.mutePreview':'controls.enableImpactSounds')+' (M)'
+    speaker.setAttribute('aria-label',speaker.title)
+    const catalog=$('[data-battle=catalog]')
+    catalog.title=space?t('combat.weapon')+' · '+t('combat.shield'):t('workspace.openAttackLibrary')
+    catalog.setAttribute('aria-label',catalog.title)
     const choices=(key,values)=>row(Object.entries(values).map(([v,name])=>button(key+':'+v,esc(label('common',name)),look[key]===v)).join(''),3)
-    const markup=page===5?exampleMarkup(c):page===4?field(th('common.style'),choices('style',styleLabels))+
+    const markup=page===5?(space?fleetPlans(c):exampleMarkup(c)):page===4?field(th('common.style'),choices('style',styleLabels))+
       field(th('common.quality'),choices('quality',{eco:'Eco',auto:'Auto',ultra:'Ultra'})):combatPage(c,page,palette.mode)
     // Form values are mutable DOM state. User input invalidates the last
     // template even when undo restores the exact original markup.

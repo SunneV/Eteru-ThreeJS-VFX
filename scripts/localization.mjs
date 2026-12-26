@@ -50,7 +50,7 @@ function* modules(folder){
 // and direct references to translation helpers, including renamed imports.
 const copyAttributes=new Set(['title','alt','placeholder','aria-label','aria-description'])
 const textProps=new Set([...copyAttributes,'innerText','textContent'])
-const technical=/^(?:[A-Z0-9+./ -]{1,14}|Three\.js|GitHub|WebGL 2|YouTube|Eteru(?:[- ]ThreeJS[- ]VFX)?|SunneV|Apache-2\.0 ·|ThreeJS VFX|Eteru-ThreeJS-VFX-effects\.js|eteru-vfx|stdio|vfx_capabilities|vfx_editor|GoatCounter|WASD|Ctrl|Space|Shift|Enter|Esc|Escape|Tab|WebM|WebAudio|WebP|MP4|macOS)$/u
+const technical=/^(?:[A-Z0-9+./ -]{1,14}|Three\.js|GitHub|WebGL 2|YouTube|Eteru(?: VFX)?|SunneV|Apache-2\.0 ·|Eteru-VFX-effects\.js|eteru-vfx|stdio|vfx_capabilities|vfx_editor|GoatCounter|WASD|Ctrl|Space|Shift|Enter|Esc|Escape|Tab|WebM|WebAudio|WebP|MP4|macOS)$/u
 const human=text=>text&&/[a-zA-Z]{3}/.test(text)&&!technical.test(text)
 const messageSinks=new Set(['toast','notify','alert','confirm','prompt'])
 

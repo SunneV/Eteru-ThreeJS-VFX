@@ -207,6 +207,7 @@ export function atmosphere(group,r){
   const lod=Math.min(3,Math.max(r.quality==='eco'?2:0,r.lod|0))
   const profile=profiles.get(r.kind),slot=value=>({value})
   const air=atmosphereSettings.get(r.kind)??{}
+  const flow=group.userData.atmosphereFlow
   const seed=(r.seed??r.id??0)>>>0
   const rand=lcg(seed)
   const k=rand(),sign=rand()>.5?1:-1
@@ -264,9 +265,11 @@ export function atmosphere(group,r){
       dirX+=impulse*(ev.x||0);dirY+=impulse*(ev.y||0)
     }
     // Drift back through the same noise field when the orbital clock wraps.
-    u.seconds.value=r.loop&&air.orbit?1.31*Math.sin(phase*Math.PI*2):time
+    u.seconds.value=flow?.offset.x??(r.loop&&air.orbit?1.31*Math.sin(phase*Math.PI*2):time)
     u.reaction.value.set(Math.min(1,pushed),Math.min(1,flash))
-    u.thrust.value.set(dirX,dirY);u.air.value.set(wx,wz)
+    u.thrust.value.set(dirX,dirY)
+    if(flow)u.air.value.copy(flow.wind)
+    else u.air.value.set(wx,wz)
     u.gain.value=power*strength*(1+.47*Math.min(1,flash))
     for(const mesh of objects)mesh.visible=u.gain.value>.003
   }

@@ -4,7 +4,7 @@ export function godot(spec){
   const {id,columns,rows,size,pad,frames,loop,interpolate,atlas}=spec
   const duration=Math.max(.000001,Number(spec.duration)).toFixed(8)
   const shader=`// SPDX-License-Identifier: Apache-2.0
-// Eteru-ThreeJS-VFX #${id} · Godot 4.x
+// Eteru VFX #${id} · Godot 4.x
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
 
@@ -54,7 +54,7 @@ var effect: ShaderMaterial
 func _ready() -> void:
     var source := get_active_material(0) as ShaderMaterial
     if source == null:
-        push_error("Assign the Eteru-ThreeJS-VFX ShaderMaterial to this QuadMesh first.")
+        push_error("Assign the Eteru VFX ShaderMaterial to this QuadMesh first.")
         set_process(false)
         return
     effect = source.duplicate() as ShaderMaterial
@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
     if playing:
         seek(age + delta * speed)
 `
-  const readme=`# Eteru-ThreeJS-VFX #${id} · Godot 4.x
+  const readme=`# Eteru VFX #${id} · Godot 4.x
 
 1. Place effect.gdshader, play.gd and the root-level ${atlas} in your Godot project.
 2. Use a MeshInstance3D with a QuadMesh. Set Material Override to a new ShaderMaterial.

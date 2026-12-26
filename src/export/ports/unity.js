@@ -4,7 +4,7 @@ export function unity(spec){
   const {id,columns,rows,size,pad,frames,loop,interpolate,atlas}=spec
   const duration=Math.max(.000001,Number(spec.duration)).toFixed(8)
   const shader=`// SPDX-License-Identifier: Apache-2.0
-Shader "Eteru-ThreeJS-VFX/Flipbook ${id}"
+Shader "Eteru VFX/Flipbook ${id}"
 {
     Properties
     {
@@ -133,14 +133,14 @@ public sealed class EteruVfxPlayer : MonoBehaviour
     }
 }
 `
-  const readme=`# Eteru-ThreeJS-VFX #${id} · Unity URP
+  const readme=`# Eteru VFX #${id} · Unity URP
 
 1. Copy effect.shader, EteruVfxPlayer.cs and the root-level ${atlas} into Assets.
    Only one copy of EteruVfxPlayer.cs is needed across all exports.
 2. Use a Default 2D texture with sRGB enabled and alpha from input. Keep the
    original ${columns*size} × ${rows*size} resolution, NPOT scaling off, Wrap Mode Clamp,
    Filter Mode Bilinear, no mipmaps and no compression. Use Linear color space.
-3. Create a material with Eteru-ThreeJS-VFX/Flipbook ${id} and put the PNG in Atlas.
+3. Create a material with Eteru VFX/Flipbook ${id} and put the PNG in Atlas.
 4. Assign the material to a Quad with standard UV0. Attach EteruVfxPlayer and
    enter Play Mode. Position the plane in front of the camera.
 

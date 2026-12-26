@@ -76,10 +76,13 @@ function firstDuration(s){
 }
 export function timeMarks(s){
   if(s.phases?.length && Array.isArray(s.phases[0]))return s.phases
+  const d=kindOf(s.kind)
+  if(d.controls?.shieldModes&&!d.score?.barrier&&d.marks)return d.marks(s)
   if(s.shieldMode==='powered')return [[0,'Charging'],[.25,'Flow'],[.5,'Resonance'],[.75,'Return']]
   if(s.shieldMode==='raise')return [[0,'Assembly'],[.24,'Stable field'],[.8,'Dispersion']]
+  if(s.shieldMode==='absorb')return [[0,'Protective field'],[.36,'Impact'],[.52,'Absorb'],[.8,'Recovery']]
+  if(s.shieldMode==='impact'||s.shieldMode==='break')return [[0,'Protective field'],[.36,'Impact'],[.52,'Response'],[.8,s.loop?'Recovery':'Fade-out']]
   if(s.shieldMode==='still')return [[0,'Static field']]
-  const d=kindOf(s.kind)
   const own=d.marks?.(s)
   if(own)return own
   const events=eventMarks(s)

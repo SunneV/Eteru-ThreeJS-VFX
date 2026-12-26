@@ -2,10 +2,26 @@ import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {biome} from '../../shared/biome.js'
 
+// On a reroll only the hood and its binding helix change. The lightning
+// still leaves the kernel on the authored bearing and frame.
+function domeCues(r){
+  const profile=r.variationProfile
+  if(!profile||!r.cues?.startsWith('hood:')||!r.cues.includes(' bolt:'))return r
+  const slant=profile.spin*32
+  const cues=r.cues.split(' ').map(cue=>{
+    const [shape,start,end,size=1,angle=0]=cue.split(':')
+    if(shape!=='hood'&&shape!=='snare')return cue
+    const hood=shape==='hood'
+    const radius=hood?profile.width:profile.depth
+    return [shape,start,end,size*radius,+angle+(hood?slant:-slant)].join(':')
+  }).join(' ')
+  return {...r,cues}
+}
+
 // A turbulent, camera-facing mass of vapor gathers around the focal point.
 // The hot kernel then travels outwards along the authored launch vector.
 export function tempest(group,r){
-  const step=biome(group,r,{mode:1}),angle=(r.tilt||0)*Math.PI/180
+  const step=biome(group,domeCues(r),{mode:1}),angle=(r.tilt||0)*Math.PI/180
   const uniforms={
     seconds:{value:0},phase:{value:0},hold:{value:r.loop?1:0},wind:{value:new T.Vector2()},
     course:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},

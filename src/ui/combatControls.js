@@ -1,4 +1,5 @@
 import {t} from '../i18n/runtime.js'
+import {deployments} from '../combat/space/plan.js'
 import {attackText,rangeValue} from './combatText.js'
 import {listeners} from '../engine/listeners.js'
 import {applyLook} from './profiles.js'
@@ -10,12 +11,12 @@ import {defaultSkin} from '../combat/plan.js'
 import {mistSettings} from '../combat/mistSettings.js'
 
 export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen,timeline,
-  library,barriers,rollAttack,generate,show,syncURL,close,action,changeMist}){
+  library,barriers,rollAttack,generate,show,syncURL,close,action,changeMist,toggleSound}){
   const events=listeners()
   const {root,fields,$}=view
   let scrollFrame
   function manual(enabled){
-    if(!manualControlEnabled)return
+    if(!manualControlEnabled||session.config.type==='space')return
     session.player?.cancel()
     session.player=enabled?combatPlayer(session.take.plan):null
     generate(session.config)
@@ -23,12 +24,17 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
   function edit(key,value){
     const next={...session.config}
     if(key!=='behavior'&&key!=='brainSeed')session.shuffle=false
+    if(key==='weaponId'&&Number(value)!==session.config.weaponId)delete next.colors
     if(key==='shell'){next.barrierId=0;next.protector=session.config.protector||1}
     if(['durability','wardHp','fortitude','fractureMs'].includes(key))next.protector=session.config.protector||1
     const keep=['skin','resetColors','compact','wetPath','shore','soil','guardSurface','transferSpeed'].includes(key)
     if(key==='behavior'&&value!=='scripted')next.brainSeed=rollSeed()
     if(key==='seed'&&session.config.behavior!=='scripted')next.brainSeed=Number(value)
-    if(key==='type'){
+    if(next.type==='space'&&/^(left|right)(Wing|Arms)-[0-4]$/.test(key)){
+      const [list,index]=key.split('-')
+      next[list]=next[list].slice()
+      next[list][+index]=value
+    }else if(key==='type'){
       if(session.config.type===value){show();syncURL();return}
       next.type=value;delete next.variant
       if(value==='special')Object.assign(next,{variant:'angelic',count:1,power:'ultimate',camera:'cinema',impact:'launch',force:154,skin:'light',colors:undefined})
@@ -52,12 +58,36 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
     const action=e.target.closest('[data-battle]')?.dataset.battle
     if(!action)return
     const [key,value]=action.split(':')
+    const space=session.config.type==='space'
+    if(key==='sfx'){if(space)toggleSound();return}
+    if(key==='arena'){
+      if(space===(value==='space'))return
+      if(session.undo.length>=50)session.undo.shift()
+      session.undo.push(session.config);session.redo.length=0
+      generate(session.arenas[value]??{type:value==='space'?'space':'wave',seed:session.config.seed})
+      $('[data-battle="'+action+'"]')?.focus({preventScroll:true})
+      return
+    }
+    if(space&&key==='catalog'){
+      session.page=0;$('aside').hidden=false;show();fields.scrollTop=0;viewport.layout()
+      return
+    }
+    if(space&&['openCreative','manual','mist'].includes(key))return
+    if(space&&key==='deployment'&&Object.hasOwn(deployments,value)){
+      if(session.undo.length>=50)session.undo.shift()
+      session.undo.push(session.config);session.redo.length=0
+      session.shuffle=false
+      const {seed,compact,camera}=session.config
+      session.page=0;fields.scrollTop=0
+      generate({...deployments[value],seed,compact,camera})
+      return
+    }
     if(key==='catalog'||key==='variants'){library.show(session.config,key==='variants'?session.config.type:'all');return}
     if(key==='barrierLibrary'){barriers.show(session.config);return}
     if(key==='roll'){rollAttack();return}
     if(key==='shuffle'){
       if(session.shuffle){session.shuffle=false;show();syncURL()}
-      else if(library.size<2)toast(t('combat.selectTwo'))
+      else if(!space&&library.size<2)toast(t('combat.selectTwo'))
       else{session.shuffle=true;rollAttack()}
       return
     }
@@ -92,7 +122,13 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
     }
     if(key==='undo'||key==='redo'){
       const source=key==='undo'?session.undo:session.redo
-      if(source.length){session.shuffle=false;(source===session.undo?session.redo:session.undo).push(session.config);generate({...source.pop(),...mistSettings(session.config)})}
+      if(source.length){
+        session.shuffle=false
+        const next=source.pop()
+        const target=source===session.undo?session.redo:session.undo
+        target.push(session.config)
+        generate(space||next.type==='space'?next:{...next,...mistSettings(session.config)})
+      }
       return
     }
     if(key==='style'&&!value){session.page=session.page===4?0:4;$('aside').hidden=false;show();return}
@@ -142,14 +178,14 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
   function key(e){
     if(library.open||barriers.open)return
     if(e.key==='Escape'){if(session.player)manual(false);else close();return}
-    if(e.target?.matches('input:not(#scrub)'))return
+    if(e.target?.matches('input:not(#scrub),select'))return
     if(session.player?.key(e.code,true)){e.preventDefault();return}
     if(e.code==='Space'&&e.target?.matches('button')&&e.target.matches(':focus-visible'))return
     if(e.key==='?'){e.preventDefault();$('.guideLaunch')?.click();return}
     const cmd={Space:'toggle',KeyR:'restart',Comma:'frameBack',Period:'frameNext',KeyT:'foldTime',KeyI:'markIn',KeyO:'markOut',KeyP:'rangeLoop'}[e.code]
     if(cmd){e.preventDefault();action(cmd);return}
     const key=(e.ctrlKey||e.metaKey)?({KeyZ:e.shiftKey?'redo':'undo',KeyY:'redo'})[e.code]:
-      ({KeyL:'roll',KeyK:'catalog',KeyC:'view',KeyG:manualControlEnabled?'manual':null,KeyF:'full',Digit0:'camera',Minus:'out',Equal:'in'})[e.code]
+      ({KeyL:'roll',KeyM:session.config.type==='space'?'sfx':null,KeyK:'catalog',KeyC:'view',KeyG:manualControlEnabled?'manual':null,KeyF:'full',Digit0:'camera',Minus:'out',Equal:'in'})[e.code]
     if(key&&!e.repeat){e.preventDefault();$('[data-battle='+key+']')?.click()}
   }
   return {

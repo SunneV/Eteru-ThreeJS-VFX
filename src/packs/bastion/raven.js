@@ -1,71 +1,67 @@
-import {bodyAt,wingAt,wingCarry,wingFlight} from '../../shared/wings/index.js'
+// A fixed pair of swept wings. Each row describes the root, bend, tip and
+// half width of a feather. Long primaries carry the silhouette. Shorter
+// coverts overlap them toward the shoulder, in front of the viewer.
+const primaries=[
+  [.91,3.54,2.77,3.86,4.08,5.91,.236],
+  [1.01,3.44,2.99,3.72,4.59,5.31,.284],
+  [1.13,3.31,3.04,3.36,4.72,4.67,.323],
+  [1.22,3.19,3.14,3.04,4.62,3.93,.352],
+  [1.11,3.11,2.83,2.76,4.43,3.21,.357],
+  [1.14,3.05,2.66,2.43,4.08,2.49,.377],
+  [1.08,3.08,2.57,2.24,3.65,1.94,.388],
+  [.94,3.16,2.22,1.97,3.13,1.46,.394],
+  [.85,3.19,1.95,1.84,2.59,1.10,.379],
+  [.65,3.16,1.52,1.72,2.04,.87,.377],
+  [.47,3.16,1.05,1.69,1.49,.67,.350],
+  [.32,3.28,.78,1.52,.98,.53,.346],
+  [.09,3.10,.49,1.46,.55,.39,.326],
+  [.05,3.15,.10,1.76,.10,.27,.25]
+]
+const coverts=[
+  [.36,3.42,1.41,4.26,3.22,5.09,.243],
+  [.51,3.29,1.92,4.09,3.60,4.68,.301],
+  [.55,3.28,1.99,3.64,3.69,4.11,.330],
+  [.59,3.19,2.10,3.34,3.71,3.57,.333],
+  [.66,3.11,2.19,3.04,3.55,3.04,.344],
+  [.63,2.99,2.06,2.66,3.29,2.55,.335],
+  [.58,3.11,1.90,2.42,2.96,2.12,.348],
+  [.46,3.16,1.73,2.37,2.52,1.76,.343],
+  [.36,3.21,1.31,2.31,2.07,1.48,.332],
+  [.17,3.18,1.19,2.17,1.65,1.26,.331],
+  [.13,3.03,.86,2.13,1.18,1.09,.320],
+  [.04,3.08,.51,2.12,.73,.96,.315],
+  [.02,3.29,.17,2.27,.29,.88,.266]
+]
+const mantle=[
+  [.08,3.24,.75,4.48,2.22,4.80,.226],
+  [.06,3.19,.94,4.24,2.54,4.44,.283],
+  [.09,3.15,1.12,3.98,2.62,4.01,.285],
+  [.02,3.08,1.23,3.63,2.46,3.50,.277],
+  [.07,3.04,1.21,3.29,2.29,3.08,.285],
+  [.08,3.12,1.22,2.99,2.06,2.68,.289],
+  [.04,3.12,1.01,2.82,1.69,2.31,.263],
+  [.02,3.13,.77,2.67,1.26,1.97,.264],
+  [.03,3.18,.44,2.60,.84,1.76,.258],
+  [.01,3.18,.08,2.48,.38,1.58,.246]
+]
+const feathers=[...primaries,...coverts,...mantle]
+export const featherCount=2*feathers.length
 
-// Raven wings: two panes on one rail. Every row of a pane is a long feather that
-// hangs on the rail at its own height, so the inner edges keep standing while the
-// wings breathe, unfold and give way. The pattern, the picks and the contact stay
-// in the resting shape, only what is drawn is carried.
-const {sin,cos,exp,abs,min,max,PI}=Math,J=7,reach=3.8
-const held=x=>min(1,max(0,x)),ease=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)}
-export const isRaven=r=>r.variant===6&&!!r.shieldMode&&r.shieldMode!=='still'
-
-export function ravenFlight(r){
-  const seconds=r.duration||6,build={name:'raven',seed:r.seed??r.id??1,seconds,size:6.4,lead:.5,trail:-.35,loose:.3,high:1.25,low:-.75}
-  // Raised, it falls open under its own weight, swings over and settles. In all
-  // other modes it stands from the first moment on and only breathes.
-  return r.shieldMode==='raise'
-    ?wingFlight({...build,size:9,opens:.05*seconds,leaves:.8*seconds,fold:-1.15,swing:.3,beats:2})
-    :wingFlight({...build,loop:true,swing:.2,beats:2})
-}
-
-// The blow of a lance: an arm that is struck swings back like a spring that is
-// slack at its tip. The shock runs outward, so the tips answer last. Before it
-// lands the wings lift a little against it. `side` struck away from the hit gives
-// way less.
-const dip=(s,age)=>{const a=age-.12*s;return a>0?-s*(1.25-.25*s)*exp(-2.1*a)*sin((8.4-3*s)*a):0}
-const brace=age=>ease(-.85,-.12,age)*(1-ease(0,.24,age))
-export const ravenCode=fine=>`
-  ${wingCarry('raven',fine)}
-  uniform float poise;
-  float swung(float s,float side,float age){
-    float a=age-.12*s,far=step(side*target.x,0.)*smoothstep(.2,1.5,abs(target.x));
-    float d=a>0.?-s*(1.25-.25*s)*exp(-2.1*a)*sin((8.4-3.*s)*a):0.;
-    float up=smoothstep(-.85,-.12,age)*(1.-smoothstep(0.,.24,age));
-    return force*(.58*d*(1.-.4*far)+.1*s*up)-.42*s*s*fracture;
-  }
-  vec2 rowOf(vec3 p){
-    float u=clamp((abs(p.x)-.12)/3.46,0.,1.),notch=.55*u*abs(sin(18.8495559*u));
-    return vec2(u,clamp((p.y-.47-1.6*u+notch)/(3.48+notch),0.,1.));
-  }
-  vec3 poised(vec3 p,float t,float age){
-    vec2 at=rowOf(p);
-    float s=at.x,v=1.-at.y,side=p.x<0.?-1.:1.;
-    vec3 rail=vec3(side*.12,.47+3.48*at.y,.62);
-    // The lowest rows have the ground under them and give less.
-    vec3 q=mix(p,ravenCarry(p,rail,side,${reach.toFixed(1)},s,v,t-.09*v),1.-.55*v*v);
-    float turn=swung(s,side,age-.05*v)*(1.-.5*v*v),a=turn*side;
-    q-=rail;
-    q=vec3(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a),q.z+1.5*turn*s);
-    q+=rail;
-    q.y=max(.05,q.y);
-    return q;
-  }
-`
-
-// The same in JavaScript for one moment: for the flat picture and for the place
-// where the lance meets the glass. Gives a function from a resting point.
-export function ravenPose(flight,{t,age,force,fracture=0,target=0}){
-  const rows=[-1,1].map(side=>[0,1].map(tip=>Array.from({length:J},(_,j)=>wingAt(flight,side,(j+1)/J,tip,t-.09*tip))))
-  const [height,lean,,tilt]=bodyAt(flight,t)
-  return (x,y,z)=>{
-    const s=held((abs(x)-.12)/3.46),notch=.55*s*abs(sin(6*PI*s)),up=held((y-.47-1.6*s+notch)/(3.48+notch)),v=1-up,side=x<0?-1:1
-    const [arm,tips]=rows[side<0?0:1],k=min(J-1,max(0,s*J-1)),i=min(J-2,k|0),u=k-i
-    const at=c=>(arm[i][c]*(1-u)+arm[i+1][c]*u)*(1-v)+(tips[i][c]*(1-u)+tips[i+1][c]*u)*v
-    const X=side*.12,Y=.47+3.48*up,Z=.62,a=at(0)*side,l=1+at(2),dx=x-X,dy=y-Y,keep=1-.55*v*v
-    let qx=l*(dx*cos(a)-dy*sin(a)),qy=l*(dx*sin(a)+dy*cos(a)),qz=z-Z+at(1)*Math.hypot(dx,dy)
-    ;[qy,qz]=[qy-lean*qz,qz+lean*qy];[qx,qy]=[qx-tilt*qy,qy+tilt*qx];qy+=height*reach
-    qx=dx+(qx-dx)*keep;qy=dy+(qy-dy)*keep;qz=z-Z+(qz-z+Z)*keep
-    const far=side*target<=0?ease(.2,1.5,abs(target)):0,late=age-.05*v
-    const turn=(force*(.58*dip(s,late)*(1-.4*far)+.1*s*brace(late))-.42*s*s*fracture)*(1-.5*v*v),b=turn*side
-    return [X+qx*cos(b)-qy*sin(b),max(.05,Y+qx*sin(b)+qy*cos(b)),Z+qz+1.5*turn*s]
-  }
+export function ravenPoint(u,v,i){
+  const k=i%feathers.length,side=i<feathers.length?-1:1
+  const [x,y,bx,by,X,Y,width]=feathers[k]
+  const layer=k<primaries.length?0:k<primaries.length+coverts.length?1:2
+  const dx=(bx-x)*(1-v)+(X-bx)*v,dy=(by-y)*(1-v)+(Y-by)*v
+  const tilt=u*2-1
+  const arc=Math.sin(Math.PI*v)
+  const taper=layer===0?.73:.55
+  const gap=.055*Math.sin(53*v+k*17)*Math.abs(tilt)**4
+  const vane=width*Math.pow(Math.max(0,arc),taper)*(1.23-.43*v+gap)*tilt*(1+.21*tilt)
+  const lateral=vane/Math.max(.001,Math.hypot(dx,dy))
+  const a=(1-v)**2,b=2*(1-v)*v,c=v*v
+  const px=x*a+bx*b+X*c-dy*lateral
+  const py=y*a+by*b+Y*c+dx*lateral
+  const bow=.65-.063*px*px-.045*(py-3)**2
+  const z=bow+.147*layer+.006*k+arc*(.096-.078*Math.abs(tilt)+.096*tilt)
+  return [side*px,py,z]
 }

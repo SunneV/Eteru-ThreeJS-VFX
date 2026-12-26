@@ -803,7 +803,8 @@ export const creativeParams={
   paramColdForce:"Zimna moc",
   paramViewOfTheDisc:"Widok dysku",
   paramReach:"Zasięg",
-  paramWeightOfTheHit:"Ciężar trafienia"
+  paramWeightOfTheHit:"Ciężar trafienia",
+  paramFlightTime:"Czas lotu"
 }
 
 export const creativeParts={

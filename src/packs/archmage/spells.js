@@ -47,7 +47,7 @@ const list=[
   {short:'Cathedral Ward',shot:true,element:'Light',scale:'epic',colors:GOLD,duration:4.8,hits:[[1.5,.5],[2.62,1]],
     name:'Thirteen panes of golden glass take a volley shot by shot, crack further with each hit and burst into splinters.',
     keywords:'shield ward barrier glass shatter ice volley block archmage',seed:{layout:3,count:[7,12],direction:true,size:true},
-    camera:[[0,[-9.8,2.4,5.4],[-5.6,1.8,0],44],[.13,[-8.2,2.4,6.4],[-3.6,1.8,0],48],[.30,[-1.2,2.2,8.2],[2.2,1.8,0],46],[.52,[1.6,1.9,6.2],[3.9,1.7,0],42],[1,[2.6,2.2,7.4],[4.4,1.3,0],44]],
+    camera:[[0,[-9.8,2.4,5.4],[-5.6,1.8,0],44],[.13,[-8.2,2.4,6.4],[-3.6,1.8,0],48],[.30,[-1.2,2.4,9.3],[2.88,1.8,0],47],[.52,[1.1,2.23,7.84],[4.12,1.85,0],45],[1,[2.6,2.2,7.4],[4.4,1.3,0],44]],
     build(v){
       const from=[-7.6*v.turn,1.8,0],wall=[4.6*v.turn,1.8,0],grid={count:v.count,spread:.95*v.size}
       return [

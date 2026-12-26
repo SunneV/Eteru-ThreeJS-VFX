@@ -78,9 +78,12 @@ test('source archive and offline credits retain complete license texts',async()=
   assert.equal([...files.keys()].some(n=>n.includes('/node_modules/')),false)
   assert.ok(files.has(release+'/assets/stills/manifest.json'))
   assert.ok(files.has(release+'/assets/plates/manifest.json'))
+  for(const name of ['docs/media/eteru-on-light.svg','docs/media/eteru-on-dark.svg']){
+    assert.equal(files.get(release+'/'+name)?.toString('utf8'),await read(name),name)
+  }
 })
 
-test('ESM export retains Eteru-ThreeJS-VFX notices and an external Three.js dependency',async()=>{
+test('ESM export retains Eteru VFX notices and an external Three.js dependency',async()=>{
   const template=await makeTemplate()
   assert.match(template.slice(0,200),/SPDX-License-Identifier: Apache-2.0/)
   for(const file of ['LICENSE','NOTICE','vendor/three.LICENSE.txt']){

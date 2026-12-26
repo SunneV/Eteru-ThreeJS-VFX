@@ -144,13 +144,16 @@ const motifs={
       if(i%2===0)burst([x,-1.91,z],13,2,.14)
     }
   },
-  silk({ribbon}){
-    for(let i=0;i<2;i++)ribbon(t=>[7.22*t-3.61,1.31*sin(9*t+i*1.36),1.2*cos(9*t+i*1.36)],.41,.08*i,72)
+  silk({ribbon,cloud}){
+    const shift=cloud?.spin??0
+    for(let i=0;i<2;i++)ribbon(t=>[7.22*t-3.61,1.31*sin(9*t+i*1.36+shift),1.2*cos(9*t+i*1.36+shift)],.41,.08*i,72)
   },
-  drift({stroke,burst,jitter}){
-    for(let i=0;i<17;i++){
-      const h=.25*i-1.94
-      stroke(t=>[3.7-7.4*t,h+.63*sin(7*t+h*.46)+.34*t,.56*sin(6*t+h)],i%5===0?.26:.058,i%2,i*.013,36,.57)
+  drift({stroke,burst,jitter,cloud}){
+    const count=cloud?17+Math.round(7*(cloud.density-1)):17
+    const phase=(cloud?.spin??0)*2,wave=.63*(cloud?.height??1)
+    for(let i=0;i<count;i++){
+      const h=4*i/(count-1)-1.94
+      stroke(t=>[3.7-7.4*t,h+wave*sin(7*t+h*.46+phase)+.34*t,.56*sin(6*t+h+phase)],i%5===0?.26:.058,i%2,i*.013,36,.57)
       if(i%3===0)burst([jitter()*2.2,h,0],17,4,.13,1.51)
     }
   },
@@ -173,6 +176,9 @@ const motifs={
 const lightning=new Set(['sparkline','strike','rail'])
 
 export function breath(group,r){
+  const cloudRibbon=r.spiritScore?.includes('drift')&&r.spiritScore.includes('dome')
+  const cloud=cloudRibbon&&r.variationProfile
+  if(cloudRibbon)r={...r,glintScale:r.glintScale??.62}
   return spirit(group,r,(shape,tools)=>{
     const key=lightning.has(shape)?'sparkline':shape
     if(!Object.hasOwn(motifs,key))return false
@@ -204,7 +210,7 @@ export function breath(group,r){
       }
       burst([cx,cy+.6*R,z],16,4,lag+.32,1.3*R)
     }
-    motifs[key]({...tools,ribbon,curl},shape)
+    motifs[key]({...tools,ribbon,curl,cloud},shape)
     return true
   },{water:true})
 }

@@ -174,6 +174,6 @@ for(const p of allPacks()){
 export function legacyCategoryTaxonomy(catKey){
   if(Object.hasOwn(legacyCatMap,catKey))return legacyCatMap[catKey]
   const p=packByCat.get(catKey)
-  if(p)return {collection:p.label}
+  if(p)return {collection:p.label,...p.categories?.find(c=>c.key===catKey)?.facets}
   return {}
 }

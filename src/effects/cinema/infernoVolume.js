@@ -78,7 +78,31 @@ const scatterLight=(s,hero,water) => `float oxygen=clamp(.40+.42*hot+.21*large.y
         col+=warm*ashes*incident*occlusion*.27;
         col=mix(scatter,col,fire);`
 
-export function funnelVolume(part,{s,water,eco,hero,dust}){
+// The annular storm has an empty eye. Dents travel along the cylinder
+// from the actual impact point rather than through the protected space.
+const pressure=`
+        vec3 delta=p-wallHit;
+        float age=max(wallAge,0.);
+        float d=length(delta);
+        float front=age*14.-d;
+        float wave=exp(-abs(front)*4.)*step(0.,wallAge);
+        float seep=smoothstep(.03,.24,age)*wallBreach;
+        float gap=d-.18-.27*sin(9.*p.y+3.*p.x);
+        float cut=dot(delta.xy,vec2(.64,.7682));
+        if(rupture==2.)gap=abs(cut)*3.;
+        float shield=span-.42*wave-.15*sin(angle*2.+4.*p.y);
+        float shell=abs(len-shield);
+        float curlFlow=.5+.5*cos(h*18.-t*3.+atan(lateral.y,lateral.x+.001)*2.);
+        radial=shell/(.31+.24*curlFlow);
+        if(radial>2.42||len<1.17||seep>0.&&gap<seep*2.7)continue;`
+const air=`
+        float windArc=pow(curlFlow,7.)*(1.-smoothstep(.04,.72,abs(len-shield)));
+        float swirling=.92*pow(abs(dot(normalize(lateral),rd.xz)),2.);
+        matter*=.34+.49*curlFlow-.31*swirling;
+        matter+=.43*wave*cap;
+        col+=brightHue*(.64*windArc+.42*wave)+coreHue*wave*.86;
+        col*=.67+.34*curlFlow;`
+export function funnelVolume(part,{s,water,eco,hero,dust,eye}){
   // Integrate emission and extinction along each view ray. All samples stay
   // attached to the local flow, including under camera orbit and non-unit scale.
   part(new T.BoxGeometry(2,2,2),`
@@ -93,6 +117,7 @@ export function funnelVolume(part,{s,water,eco,hero,dust}){
     varying vec3 eye,back,halfBox;
     uniform sampler3D flowTex;
     uniform float quality;
+    ${eye?'uniform vec3 wallHit; uniform float wallAge,wallBreach,rupture;':''}
     float randPixel(vec2 p){vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
     // Signed distances are expressed in local funnel radii. A polynomial
     // union avoids hard seams where independent circulation cells meet.
@@ -129,6 +154,7 @@ export function funnelVolume(part,{s,water,eco,hero,dust}){
         if(len>span*2.05+.19)continue;
         float radial=len/span;
         float angle=h*${s.dragonVortex?'13.5':water?'8.2':dust?'9.5':'10.6'}-t*2.35+.31*sin(h*9.13-t*2.18);
+        ${eye?pressure:''}
         vec2 twisted=swing(angle)*lateral;
         // The large eddy drags the fine field with it. Differential rotation
         // folds the illuminated shell back into the cooler outer smoke.
@@ -145,6 +171,7 @@ export function funnelVolume(part,{s,water,eco,hero,dust}){
         ${flameDensity(s,eco)}
 
         ${scatterLight(s,hero,water)}
+        ${eye?air:''}
         float trans=exp(attenuation*matter);
         light+=through*(1.-trans)*col;
         through*=trans;

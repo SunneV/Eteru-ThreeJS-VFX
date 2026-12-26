@@ -2,7 +2,7 @@ import {restoredIds,studyIds,isRestored} from './restored.js'
 import {effects,byId,categories,packKeyOf,categoryKeyOf,idOfKey} from './collection.js'
 import {allPacks,packOf,searchOf} from '../core/registry.js'
 import {lang} from '../i18n/runtime.js'
-import {catalogTerm,description} from '../i18n/catalogText.js'
+import {catalogTerm,catalogTitle,description} from '../i18n/catalogText.js'
 import {contacts} from '../engine/events/index.js'
 import {groupKey,playbackOf,facetsOf} from './taxonomy.js'
 import {createSearchIndex,fold} from './search.js'
@@ -90,8 +90,8 @@ const families={
   responses:e=>!!e.surfaceResponse,
   all:()=>true,restored:isRestored,new:isNew,collections:isCollection,combined:isCombined,
   featured:e=>selected.has(e.id),classic:e=>packKeyOf(e)==='classic',
-  ...Object.fromEntries(['flags','living-wonders'].map(k=>[k,e=>categoryKeyOf(e)===k])),
-  ...Object.fromEntries(['gates','weather','bastion','fluids','electric','fire','elements','spells','encounters','aura','finishers'].map(k=>[k,family(k)]))
+  ...Object.fromEntries(['flags','living-wonders','space-fields','space-weapons'].map(k=>[k,e=>categoryKeyOf(e)===k])),
+  ...Object.fromEntries(['gates','weather','bastion','fluids','electric','fire','elements','spells','encounters','aura','finishers','space'].map(k=>[k,family(k)]))
 }
 const buckets=new Map()
 for(const e of effects){
@@ -179,7 +179,7 @@ function getIndex(search){
       getGroupKey:groupKey,
       getText:(e,t)=>[
         e.name,e.short,categories[e.cat],e.inspiration,e.element,
-        indexLanguage==='en'?'':[description(e.name),catalogTerm(categories[e.cat]),catalogTerm(e.element),
+        indexLanguage==='en'?'':[catalogTitle(e),description(e.name),catalogTerm(categories[e.cat]),catalogTerm(e.element),
           catalogTerm(e.influence),catalogTerm(e.inspiration)].join(' '),
         refs.get(e.kind),e.influence,e.kind,t.type,t.role,t.archetype,
         t.level,t.tags.join(' '),visualActionsOf(e).map(tag=>tag.words).join(' '),

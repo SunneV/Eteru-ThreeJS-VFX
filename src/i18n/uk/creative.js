@@ -803,7 +803,8 @@ export const creativeParams={
   paramColdForce:"Холодна сила",
   paramViewOfTheDisc:"Вигляд диска",
   paramReach:"Дальність",
-  paramWeightOfTheHit:"Вага удару"
+  paramWeightOfTheHit:"Вага удару",
+  paramFlightTime:"Час польоту"
 }
 
 export const creativeParts={
