@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"Sonne und Eisen",
   fleet_hive:"Brecht die Brut",
   fleet_shatter:"Glas und Feuer",
-  fleet_armada:"Kampf der fünf Flotten",
+  fleet_yards:"Kampf der fünf Flotten",
   loading:"Combat Studio wird geladen …",
   loadFailed:"Combat Studio konnte nicht geladen werden. Bitte erneut versuchen.",
   copied:"Angriffslink kopiert",

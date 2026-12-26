@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"Sol e ferro",
   fleet_hive:"Quebrar a Ninhada",
   fleet_shatter:"Vidro e fogo",
-  fleet_armada:"Choque de cinco frotas",
+  fleet_yards:"Choque de cinco frotas",
   loading:"A carregar o Estúdio de Combate…",
   loadFailed:"Não foi possível carregar o Estúdio de Combate. Tente novamente.",
   copied:"Ligação do ataque copiada",

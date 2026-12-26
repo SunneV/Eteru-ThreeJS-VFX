@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"Sol y hierro",
   fleet_hive:"Quebrar la Progenie",
   fleet_shatter:"Cristal y fuego",
-  fleet_armada:"Choque de cinco flotas",
+  fleet_yards:"Choque de cinco flotas",
   loading:"Cargando el estudio de combate…",
   loadFailed:"No se pudo cargar el estudio de combate. Inténtalo de nuevo.",
   copied:"Enlace de ataque copiado",

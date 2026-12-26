@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"Slunce a železo",
   fleet_hive:"Zlomit Líheň",
   fleet_shatter:"Sklo a oheň",
-  fleet_armada:"Střet pěti flotil",
+  fleet_yards:"Střet pěti flotil",
   loading:"Načítání Combat Studio…",
   loadFailed:"Combat Studio se nepodařilo načíst. Zkuste to znovu.",
   copied:"Odkaz na útok zkopírován",

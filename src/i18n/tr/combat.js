@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"Güneş ve demir",
   fleet_hive:"Kuluçkayı kır",
   fleet_shatter:"Cam ve ateş",
-  fleet_armada:"Beş filonun çarpışması",
+  fleet_yards:"Beş filonun çarpışması",
   loading:"Savaş Stüdyosu yükleniyor…",
   loadFailed:"Savaş Stüdyosu yüklenemedi. Tekrar deneyin.",
   copied:"Saldırı bağlantısı kopyalandı",

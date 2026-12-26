@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"Солнце и железо",
   fleet_hive:"Сломить Выводок",
   fleet_shatter:"Стекло и огонь",
-  fleet_armada:"Битва пяти флотов",
+  fleet_yards:"Битва пяти флотов",
   loading:"Загрузка Боевой студии…",
   loadFailed:"Не удалось загрузить Боевую студию. Попробуйте ещё раз.",
   copied:"Ссылка на атаку скопирована",

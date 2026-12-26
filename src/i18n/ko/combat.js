@@ -65,7 +65,7 @@ export const combat={
   fleet_sunforge:"태양과 강철",
   fleet_hive:"브루드 격파",
   fleet_shatter:"유리와 불꽃",
-  fleet_armada:"다섯 함대의 격돌",
+  fleet_yards:"다섯 함대의 격돌",
   loading:"Combat Studio 불러오는 중…",
   loadFailed:"Combat Studio를 불러오지 못했습니다. 다시 시도하세요.",
   copied:"공격 링크를 복사했습니다",
