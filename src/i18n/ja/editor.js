@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"年",
   wishes:"お祝いの言葉",
   sixteenLanguages:"16の言語",
+  underTheFlag:"旗の下",
+  largeWithTheCountry:"大きく、国名つき",
   english:"英語",
   polish:"ポーランド語",
   german:"ドイツ語",

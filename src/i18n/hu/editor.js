@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"Év",
   wishes:"Jókívánságok",
   sixteenLanguages:"Tizenhat nyelv",
+  underTheFlag:"A zászló alatt",
+  largeWithTheCountry:"Nagy, az ország nevével",
   english:"Angol",
   polish:"Lengyel",
   german:"Német",

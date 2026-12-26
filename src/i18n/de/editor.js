@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"Jahr",
   wishes:"Wünsche",
   sixteenLanguages:"Sechzehn Sprachen",
+  underTheFlag:"Unter der Flagge",
+  largeWithTheCountry:"Groß, mit dem Land",
   english:"Englisch",
   polish:"Polnisch",
   german:"Deutsch",

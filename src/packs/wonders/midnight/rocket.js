@@ -1,10 +1,11 @@
 import {Color,Vector2,Vector3,Vector4} from 'three'
+import {hueOf,tonesOf} from '../../../shared/writing/tones.js'
 import {common,lamp,wonder} from '../kit.js'
 import {ascent} from './rocketClimb.js'
 import {dust} from './rocketDust.js'
 import {flag,LOWER,ROOM} from './rocketFlag.js'
 import {ink} from './rocketInk.js'
-import {flagOf,LINE,SPAN} from './rocketPage.js'
+import {LINE,SPAN} from './rocketPage.js'
 import {writingOf} from './rocketPen.js'
 import {smoke} from './rocketSmoke.js'
 import {shellFor,stars} from './rocketStars.js'
@@ -18,12 +19,10 @@ import {languageIn,wishOf} from './words.js'
 // ball: as the country breaks it, with a heart, or torn. lit, free: the order
 // in which the letters are written and let go.
 export const plan=seed=>common(seed,roll=>({layout:roll.int(0,2),count:roll.int(20,30),tongue:roll.int(0,15),ball:roll.int(0,2),lit:roll.int(0,2),free:roll.int(0,2)}))
-// Where the colour of a place comes from, the same sum as in the shader.
-const hueOf=(layout,x,y)=>Math.min(1,Math.max(0,layout===0?.5+.5*x:layout===1?.5-.5*y:.5+.36*x-.20*y))
 
 export function render(group,recipe){
   const own=plan(recipe.seed),{roll,layout,direction}=own,wish=wishOf(languageIn(recipe.language??0,own.tongue)),flagged=recipe.flag??1,aloft=!!recipe.aloft
-  const line=Math.min(SPAN/wish.wide,LINE,flagged?ROOM/wish.high:LINE),half=[wish.wide*line/2,wish.high*line/2],tones=flagOf(wish)
+  const line=Math.min(SPAN/wish.wide,LINE,flagged?ROOM/wish.high:LINE),half=[wish.wide*line/2,wish.high*line/2],tones=tonesOf(wish.colors)
   group.scale.setScalar(recipe.spellReach??1)
   const [coal,brass,straw]=recipe.colors.map(c=>new Color(c))
   const foot=new Vector2(-direction*roll.range(.9,1.9),roll.range(-.9,.5))

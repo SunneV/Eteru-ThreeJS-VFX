@@ -2052,6 +2052,8 @@ export const editorTerms={
   year:"Рік",
   wishes:"Побажання",
   sixteenLanguages:"Шістнадцять мов",
+  underTheFlag:"Під прапором",
+  largeWithTheCountry:"Велике, з назвою країни",
   english:"Англійська",
   polish:"Польська",
   german:"Німецька",

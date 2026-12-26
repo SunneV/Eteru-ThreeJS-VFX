@@ -1,7 +1,8 @@
 import {AdditiveBlending} from 'three'
 import {copiesOf,mark,surface} from '../../../core/formKit/index.js'
+import {lens} from '../../../shared/writing/tones.js'
 import {gl} from '../kit.js'
-import {air,lens,page} from './rocketPage.js'
+import {air,page} from './rocketPage.js'
 import {climb} from './rocketClimb.js'
 import {HIGH,WISH} from './timing.js'
 

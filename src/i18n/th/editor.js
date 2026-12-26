@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"ปี",
   wishes:"คำอวยพร",
   sixteenLanguages:"16 ภาษา",
+  underTheFlag:"ใต้ธง",
+  largeWithTheCountry:"ตัวใหญ่ พร้อมชื่อประเทศ",
   english:"อังกฤษ",
   polish:"โปแลนด์",
   german:"เยอรมัน",

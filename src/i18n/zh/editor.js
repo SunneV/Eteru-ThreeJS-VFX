@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"年份",
   wishes:"祝福",
   sixteenLanguages:"十六种语言",
+  underTheFlag:"旗帜下方",
+  largeWithTheCountry:"大字，附国名",
   english:"英语",
   polish:"波兰语",
   german:"德语",

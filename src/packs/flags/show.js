@@ -4,6 +4,7 @@ import {flagOfSparks} from '../../shared/flags/sparks.js'
 import {common,gl,lamp,wonder} from '../../shared/showKit.js'
 import {climbing} from './climb.js'
 import {glitter} from './glitter.js'
+import {greeting} from './greeting.js'
 import {scenery} from './scenery.js'
 import {LONG,MIDDLE,SHOW,STAFF,TALL} from './timing.js'
 
@@ -35,6 +36,7 @@ export function render(group,recipe){
     long:LONG*size,tall,tempo:own.wave,turn:.10*direction,pole:[STAFF*size,MIDDLE,0],wind:[...own.gusts,1.5+.8*own.gusts[0]],folds:own.folds,torn:crowd(150,24),
     when:[SHOW.blow,SHOW.stands-SHOW.blow,SHOW.rip,spread],ways:[forming,ending,.11,SHOW.last-SHOW.rip-spread-.04],staff:[-MIDDLE+.05,tall/2+.22],heart,order:7})
   glitter(all)
+  greeting(all,recipe.greeting??0,country,facing,recipe.seed)
   return lamp(w,[{at:.05,rise:.3,hold:.2,fall:.3,power:4,place:[0,.7,1.2]},{at:SHOW.climb,rise:.2,hold:.5,fall:.2,power:7,place:t=>[0,1+Math.max(0,t-SHOW.climb)*4,1]},
     {at:SHOW.blow,rise:.03,hold:.10,fall:.8,power:32,place:[heart[0],MIDDLE,1.5]},{at:SHOW.blow+.5,rise:.5,hold:SHOW.rip-SHOW.blow-1.6,fall:.5,power:12,place:[0,3.4,2.4]},
     {at:SHOW.rip,rise:.03,hold:.14,fall:1.3,power:52,place:[0,MIDDLE,1.5]},{at:SHOW.rip+.6,rise:.4,hold:.6,fall:1,power:10,place:[.8,1.2,2]}])

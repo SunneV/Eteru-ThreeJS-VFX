@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"연도",
   wishes:"새해 인사",
   sixteenLanguages:"16개 언어",
+  underTheFlag:"깃발 아래",
+  largeWithTheCountry:"크게, 나라 이름과 함께",
   english:"영어",
   polish:"폴란드어",
   german:"독일어",

@@ -2050,6 +2050,8 @@ export const editorTerms={
   year:"Yıl",
   wishes:"Dilekler",
   sixteenLanguages:"On altı dil",
+  underTheFlag:"Bayrağın altında",
+  largeWithTheCountry:"Büyük, ülke adıyla",
   english:"İngilizce",
   polish:"Lehçe",
   german:"Almanca",

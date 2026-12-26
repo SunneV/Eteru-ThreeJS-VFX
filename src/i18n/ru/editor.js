@@ -2052,6 +2052,8 @@ export const editorTerms={
   year:"Год",
   wishes:"Пожелания",
   sixteenLanguages:"Шестнадцать языков",
+  underTheFlag:"Под флагом",
+  largeWithTheCountry:"Крупно, с названием страны",
   english:"Английский",
   polish:"Польский",
   german:"Немецкий",

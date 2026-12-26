@@ -2051,6 +2051,8 @@ export const editorTerms={
   year:"Rok",
   wishes:"Přání",
   sixteenLanguages:"Šestnáct jazyků",
+  underTheFlag:"Pod vlajkou",
+  largeWithTheCountry:"Velký, s názvem země",
   english:"Angličtina",
   polish:"Polština",
   german:"Němčina",

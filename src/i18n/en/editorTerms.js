@@ -213,6 +213,8 @@ export default {
   year:"Year",
   wishes:"Wishes",
   sixteenLanguages:"Sixteen languages",
+  underTheFlag:"Under the flag",
+  largeWithTheCountry:"Large, with the country",
   english:"English",
   polish:"Polish",
   german:"German",

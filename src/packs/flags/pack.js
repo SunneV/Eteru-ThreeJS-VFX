@@ -11,15 +11,16 @@ const keys=Object.keys(params)
 
 export default definePack({key:'flags',label:'Flags',search:{fresh:true},catalog,
   // The old library has a kind `flag`, a waving banner. This one is its own.
-  kinds:[defineKind({kind:'countryflag',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),country:1},
+  kinds:[defineKind({kind:'countryflag',defaults:{...Object.fromEntries(keys.map(k=>[k,1])),country:1,greeting:0},
     params:{
       country:{type:'integer',minimum:1,maximum:names.length,default:1,'x-label':'Country','x-range':'editor',description:'The flag that burns: '+names.map((name,i)=>(i+1)+' '+name).join(', ')+'.'},
+      greeting:{type:'integer',minimum:0,maximum:2,default:0,'x-label':'Greeting','x-range':'editor',description:'Happy New Year in the language of the country, written in sparks. 0 writes nothing. 1 writes it between the flag and the ground. 2 is for a flag high in the air: large letters right under the flag, down to 4.5 m below it, and the name of the country in gold.'},
       contacts:{type:'array',description:'Impact markers in normalized time.'},
       ...params
     },
     controls:{measure:'spell',keys,seedPlan:()=>({forming:3,ending:3,climbing:[3,7],layout:3,gusts:true,direction:true,size:true,pattern:true}),
       dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),
-      clip:[select('country','Country',Object.fromEntries(names.map((name,i)=>[i+1,name])),s=>s.country??1),...keys.map(range)]},
+      clip:[select('country','Country',Object.fromEntries(names.map((name,i)=>[i+1,name])),s=>s.country??1),select('greeting','Greeting',{0:'None',1:'Under the flag',2:'Large, with the country'},s=>s.greeting??0),...keys.map(range)]},
     search:{families:['spells','elements'],tags:'country flag sparks fireworks celebration sport national day',classify:()=>({type:'explosion',role:'ambient'})},
-    interface:{inputs:{country:{type:'integer',min:1,max:names.length,default:1,bind:['render.params.country']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
+    interface:{inputs:{country:{type:'integer',min:1,max:names.length,default:1,bind:['render.params.country']},greeting:{type:'integer',min:0,max:2,default:0,bind:['render.params.greeting']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
   })]})
