@@ -2,7 +2,7 @@ import {hoop,petal,pipe,sweep,tube} from './forms.js'
 
 // Solari. Porcelain shells over a gilded frame, sails swept like feathers
 // and a halo that stands behind the bridge.
-const ivory='#f3ecdd',shade='#d8cfbe',gold='#cf9330',night='#141d30',glass='#101c33'
+const ivory='#ebdfc8',shade='#c6bba6',gold='#cf9330',night='#141d30',glass='#101c33'
 const warm='#ffb14f',pale='#ffe2b0'
 const both=[-1,1]
 
@@ -139,6 +139,9 @@ function aureole(d,small){
       sweep(d,m<0?gold:ivory,{sides:small?4:6,steps:small?3:9,up:[1,0,0]},[x+2,y+1.45*c,1.34*k,.17,.06],[x+1.05,y+2.4*c2,2.34*k2,.08,.032],[x+.2,y+3.68*c2,3.68*k2,.06,.03],[x,y+4.36*c2,4.36*k2,.1,.045])
     }
   }
+  // Gilded bands and a lower row of lit galleries give the stern its scale.
+  for(const [px,h,w] of small?[[-5.75,1.4,1.34]]:[[-3.35,1.61,1.51],[-4.6,1.52,1.44],[-5.75,1.4,1.34],[-6.7,1.16,1.13]])
+    hoop(d,gold,{x:px,y:.1,r:h+.02,flat:w/h,long:.05,deep:.035,steps:small?16:44,sides:small?4:6})
   // Short sails steady the long stern inside the crown.
   for(let i=0;i<4;i++){
     const a=(.25+.5*i)*Math.PI,c=Math.cos(a),k=Math.sin(a),up=[0,-k,c]
@@ -173,7 +176,7 @@ function aureole(d,small){
     calyx(d,small,0,.1,1.43*s,.18,0,s)
     for(const k of both)calyx(d,small,-1.95,.1+3.12*k,3.12*s,.24,.2*k,.2*s)
   }
-  return {...d.finish(),decks:1.95,hearths:[[-2,.1,0,2.6],[.3,2.4,0,1.1],[-6.9,.1,0,1.7]]}
+  return {...d.finish(),decks:1.95,hearths:[[-2,.1,0,2.2],[.3,2.4,0,1.1],[-6.9,.1,0,1.7]]}
 }
 
 export const solar={heron,solstice,aureole}
