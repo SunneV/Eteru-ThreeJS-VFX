@@ -76,8 +76,11 @@ export function cutPlan(plan,shots,pilots=[]){
     if(pilot){
       cut('chase',start,dive,lead,victim,hand,{pilot})
       start=dive
+    }else if(units.length>2&&dive-start>1.3&&classes[victim.key].mass>1.3){
+      cut('pass',start,dive,victim,lead)
+      start=dive
     }
-    if(safe-start>(pilot?1.3:2.19)){
+    if(safe-start>(start===dive?1.3:2.19)){
       const volley=plan.batteries.find(b=>b.round>0&&b.contact*rate>start+.43&&
         b.launch*rate<safe-.24&&units[b.origin].destroyed*rate>safe&&units[b.target].destroyed*rate>safe)
       if(volley)cut('exchange',start,safe,units[volley.origin],units[volley.target],hand)

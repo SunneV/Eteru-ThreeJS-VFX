@@ -3,6 +3,7 @@ import {disposeTree} from '../../core/dispose.js'
 import {classes} from './classes.js'
 import {girth,hush,isCapital,mannerOf,release} from './finale.js'
 import {hardpoints} from './hardpoints.js'
+import {melee} from './melee.js'
 import {supportingFire} from './support.js'
 import {assignCover,fleetArtillery} from './artillery.js'
 import {impulse,orbitCamera} from './direction.js'
@@ -94,7 +95,7 @@ function reactors(plan,actors){
       const manner=mannerOf(unit.key),flash=release(age)*weight
       state.dark=Math.max(state.dark,big?hush(age):0)
       state.flash=Math.max(state.flash,flash)
-      const blaze=age<0?(big?34+22*Math.sin(age*41)*Math.sin(age*17):16)*(1-hush(age)):46*Math.exp(-.7*age)*weight+1500*flash
+      const blaze=age<0?(big?34+22*Math.sin(age*41)*Math.sin(age*17):16)*(1-hush(age)):15*Math.exp(-.8*age)*weight+1300*flash
       if(blaze<=best)continue
       best=lamp=blaze
       reach=girth(unit.key)*(age<0?2.2:3+9*release(age*.4))
@@ -128,9 +129,9 @@ function highlights(plan,actors,packets,lighting,framing,post){
     post.rush=.46*shake
     post.blur=framing.mode==='cinema'?.29*shake:0
     const heart=reactor(t,lighting)
-    post.exposureBoost=1-.62*heart.dark+.5*heart.flash
-    post.whiteout+=.42*heart.flash*heart.flash
-    post.bloomSpike+=.8*heart.flash-.2*heart.dark
+    post.exposureBoost=1-.62*heart.dark
+    post.whiteout+=.1*heart.flash*heart.flash
+    post.bloomSpike+=.3*heart.flash-.2*heart.dark
     post.rush+=.4*heart.flash
     const focus=breach>hit?plate:muzzle>hit?from:site
     if(heart.flash>.05)post.contact=heart.at.toArray()
@@ -156,6 +157,7 @@ export function createSpaceCombat(input){
   const artillery=fleetArtillery(group,actors,packets,plan)
   const secondary=supportingFire(plan,actors)
   const screen=fighterScreen(group,plan,actors,secondary)
+  const crossfire=melee(group,plan,actors,screen.pilots)
   const fragments=fleetDebris(group,chips,plan.rate)
   const fields=actors.map(actor=>shield(plan,actor,packets)).filter(Boolean)
   const framing={width:1,height:1,mode:c.camera}
@@ -172,6 +174,7 @@ export function createSpaceCombat(input){
     for(const packet of packets)packet.update(t)
     artillery?.(t)
     fragments?.(t)
+    crossfire?.(t)
     for(const field of fields)field.update(t)
     highlight(t)
   }

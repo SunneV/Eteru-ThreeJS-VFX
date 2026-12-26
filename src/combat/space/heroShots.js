@@ -27,6 +27,18 @@ export function shoulder(take,u,frame,here,there,aim){
   return Math.tan(frame.lens*PI/360)*reach
 }
 
+// A low pass along the plates of a flagship, close enough to lose her ends.
+export function pass(take,u,frame,here,rotation,aim){
+  const [x,y,z]=classes[take.ship.key].radii,size=max(x,z),side=take.sign
+  frame.yaw=side*(.98-.95*u)+.08*take.angle
+  frame.pitch=.2+.13*sin(PI*u)+.03*take.angle
+  frame.roll=side*(1.9-3.2*u)
+  frame.lens=52-6*u
+  const along=vec().set(z>x?0:x*(1.05*u-.6),.12*y,z>x?z*(1.05*u-.6):.2*z)
+  aim.copy(here).add(along.applyQuaternion(rotation))
+  return max(size*.46/max(.8,frame.width),max(y,z*.5)*.92/frame.height)*mix(1,1.3,u)
+}
+
 // Push in while the hull burns, hold for the breath, and be thrown back by
 // the pressure wave. The sections then drift through a slowly closing frame.
 export function doom(take,sec,frame,here,aim){
@@ -60,7 +72,7 @@ export function choosePilot(plan,pilots,start,end){
   const {rate}=plan,axis=vec(),last=vec()
   for(const pilot of pilots){
     if(pilot.launch*rate>start-.5)continue
-    let score=0,fits=true,first=true
+    let score=0,fits=true,first=true,seen=0,all=0
     const enemy=plan.units[pilot.target]
     for(let sec=start;sec<=end&&fits;sec+=1/30){
       const t=sec/rate
@@ -71,9 +83,13 @@ export function choosePilot(plan,pilots,start,end){
       pilot.sample(t,point)
       flightAt(plan,enemy,t,target)
       const gap=target.sub(point),range=gap.length()
-      score+=gap.divideScalar(range).dot(heading)*1.4-abs(range-15)*.045
+      gap.divideScalar(range)
+      all++
+      // An enemy hull has to stand ahead of the pilot, large in the frame.
+      if(-gap.dot(axis)>.9&&range<27)seen++
+      score+=gap.dot(heading)*1.4-abs(range-12)*.045
     }
-    if(fits&&score>top){top=score;best=pilot}
+    if(fits&&seen>.55*all&&score>top){top=score;best=pilot}
   }
   return best
 }

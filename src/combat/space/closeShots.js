@@ -3,7 +3,7 @@ import {smooth,sat} from '../math.js'
 import {classes} from './classes.js'
 import {flightAt} from './flight.js'
 import {cutPlan} from './cutPlan.js'
-import {chase,doom,shoulder} from './heroShots.js'
+import {chase,doom,pass,shoulder} from './heroShots.js'
 
 const {sin,cos,max,min,abs,PI}=Math
 const mix=(from,to,u)=>from+(to-from)*u
@@ -157,6 +157,7 @@ export function closeShots(plan,shots,pilots){
     frame.height=height
     if(take.type==='doom')return doom(take,sec,frame,here,aim)
     if(take.type==='chase')return chase(take,progress,t,plan.rate,frame,aim)
+    if(take.type==='pass')return pass(take,u,frame,here,rotation,aim)
     if(take.type==='crescent')return crescent(take,u,size,frame,axis,aim,rotation)
     if(take.type==='battery')return battery(take,u,size,frame,axis,aim,rotation)
     if(take.type==='launch'){

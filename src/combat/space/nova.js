@@ -21,7 +21,9 @@ void main(){
   if(kind>.5&&kind<2.5)view=modelViewMatrix*vec4(heart+(across*position.x+up*position.y)*reach,1.);
   else{
     view=modelViewMatrix*vec4(heart,1.);
-    float lift=min(.6,.9*size/max(1.,-view.z));
+    // Before the release the point shines through. The flash then stands
+    // behind the plates, which cut their outline out of it.
+    float lift=core<0.?min(.6,.9*size/max(1.,-view.z)):0.;
     if(kind<.5)view.xyz*=1.-lift;
     view.xy+=position.xy*reach*(kind<.5?1.-lift:1.);
   }
@@ -41,13 +43,13 @@ void main(){
       // The last light collapses into one point with a dark halo.
       float k=smoothstep(-.4,-.02,state.z);
       float ring=exp(-abs(r-.62*(1.-k*k)-.02)*42.)*k*(1.-k)*3.;
-      color=coreColor*(exp(-r*r*900.)*6.*k+exp(-r*34.)*1.4*k+ring*.8);
+      color=coreColor*(exp(-r*r*900.)*6.*k+exp(-r*34.)*1.4*k+ring*.35);
       color+=coreColor*exp(-abs(disc.y)*180.)*exp(-abs(disc.x)*7.)*k*k*1.2;
     }else{
       float a=atan(disc.y,disc.x+.00001);
       float rays=.5+.5*sin(a*7.+seed)*sin(a*13.-seed*2.);
       float flash=exp(-9.5*t),glow=exp(-1.9*t);
-      color=coreColor*flash*(.034/(r*r+.008)*(1.-smoothstep(.2,.95,r))+.9*exp(-r*6.5)*(.25+1.3*rays));
+      color=coreColor*flash*(.017/(r*r+.006)*(1.-smoothstep(.12,.8,r))+.55*exp(-r*7.5)*(.15+1.5*rays));
       color+=coreColor*flash*2.3*exp(-abs(disc.y)*150.)*exp(-abs(disc.x)*2.6);
       color+=mix(fireColor,ringColor,.4)*glow*(.42*exp(-r*r*46.)+.11*exp(-r*5.));
       color*=smoothstep(0.,.02,state.z)*.4+.6;
@@ -62,7 +64,7 @@ void main(){
     float inner=smoothstep(.1,rim,r)*step(r,rim)*pow(r,5.);
     float streaks=.35+1.3*n2(vec2(a*11.+seed,r*2.-t*.8))*n2(v*31.+r*3.);
     float life=kind<1.5?exp(-1.15*t):exp(-2.3*t);
-    color=ringColor*front*(1.2+1.6*wave)*life*(kind<1.5?2.3:.8)+coreColor*front*exp(-4.*t)*2.2;
+    color=ringColor*front*(1.2+1.6*wave)*life*(kind<1.5?2.3:.8)+coreColor*front*exp(-4.*t)*3.4;
     color+=mix(fireColor,ringColor,r)*inner*streaks*life*(kind<1.5?1.05:.12);
     color*=smoothstep(0.,.03,t);
   }else{

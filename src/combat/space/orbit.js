@@ -42,12 +42,12 @@ void main(){
   vec3 gas=mix(tintA,tintB,smoothstep(.3,.68,plume+.22*q.x));
   vec3 pale=mix(gas,vec3(dot(gas,vec3(.5,.4,.3)))*vec3(1.05,.95,.9),.35);
   float sheet=smoothstep(.22,.8,cloud)*(.18+.82*belt);
-  vec3 color=vec3(.0011,.0018,.0052);
+  vec3 color=vec3(.0012,.002,.006)+gas*.035;
   float fine=noise(p*17.+plume*5.);
   color+=gas*sheet*(.05+1.25*plume*plume*plume+.2*plume*fine);
   color+=pale*dawn*(.1+1.75*cloud*plume*(.72+.5*fine));
   float curtain=smoothstep(.43,.69,dust);
-  color*=1.-.86*curtain;
+  color*=1.-.74*curtain;
   color+=pale*exp(-abs(dust-.45)*21.)*(.05+.42*dawn)*plume*(.6+.8*fine);
   float distant=stars(q*168.,78.);
   float near=stars(q*59.,470.);
