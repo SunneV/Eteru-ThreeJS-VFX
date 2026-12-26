@@ -89,7 +89,7 @@ export const deployments={
   sunforge:{...order('line','rift',['aureole','solstice','heron','heron'],['crucible','anvil','rivet','rivet'],15,4,'break',44,3,[7,6]),screen:10},
   hive:{...order('orbit','warp',['rampart','vesper','shrike','kestrel'],['leviathan','thresher','lamprey','lamprey'],1,1,'break',40,3,[11,0]),screen:10},
   shatter:{...order('broadside','pulse',['cathedra','prisma','splinter','splinter'],['crucible','anvil','rivet'],3,4,'break',44,3,[9,7]),screen:8},
-  armada:{...order('line','warp',['aureole','cathedra','rampart','solstice','heron','splinter'],
+  yards:{...order('line','warp',['aureole','cathedra','rampart','solstice','heron','splinter'],
     ['leviathan','crucible','thresher','anvil','lamprey','rivet'],14,1,'break',52,2,[11,6]),screen:16}
 }
 

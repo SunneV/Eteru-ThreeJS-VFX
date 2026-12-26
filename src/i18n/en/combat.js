@@ -62,7 +62,7 @@ export default {
   fleet_sunforge:"Sun and iron",
   fleet_hive:"Break the Brood",
   fleet_shatter:"Glass and fire",
-  fleet_armada:"Clash of five fleets",
+  fleet_yards:"Clash of five fleets",
   loading:'Loading Combat Studio…',
   loadFailed:'Could not load Combat Studio. Try again.',
   copied:'Attack link copied',

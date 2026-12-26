@@ -62,7 +62,7 @@ export const combat={
   fleet_sunforge:"Sole e ferro",
   fleet_hive:"Spezzare la Covata",
   fleet_shatter:"Vetro e fuoco",
-  fleet_armada:"Scontro di cinque flotte",
+  fleet_yards:"Scontro di cinque flotte",
   loading:"Caricamento di Combat Studio…",
   loadFailed:"Impossibile caricare Combat Studio. Riprova.",
   copied:"Link dell'attacco copiato",

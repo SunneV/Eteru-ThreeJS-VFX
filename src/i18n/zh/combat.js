@@ -62,7 +62,7 @@ export const combat={
   fleet_sunforge:"烈日与钢铁",
   fleet_hive:"击溃巢群",
   fleet_shatter:"琉璃与烈火",
-  fleet_armada:"五大舰队决战",
+  fleet_yards:"五大舰队决战",
   loading:"正在加载战斗工坊…",
   loadFailed:"无法加载战斗工坊，请重试。",
   copied:"攻击链接已复制",
