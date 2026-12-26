@@ -39,7 +39,7 @@ test('the recorder, editor links, captions and selectable modes share a catalog'
   assert.equal(new Set(list.map(r=>r.id)).size,list.length)
   assert.equal(list.filter(r=>r.old==='still').length,40)
   assert.equal(list.filter(r=>r.kind==='spaceweapon').length,16)
-  assert.equal(list.filter(r=>r.kind==='spacefield').length,12)
+  assert.equal(list.filter(r=>r.kind==='spacefield').length,18)
   for(const row of list){
     assert.ok(status.descriptions[row.id]?.length>20,String(row.id))
     assert.ok(row.seconds>0&&row.seconds<=120)
