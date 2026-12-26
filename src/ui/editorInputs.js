@@ -63,7 +63,12 @@ export function bindEditorInputs(appEvents,{hud,editor,timeline,toast,edit,selec
     if(el.id==='weapon'){selectEffect(1000+Number(el.value)*10+Math.min(10,state.count),true);return}
     if(el.id==='variant'&&variations(state).some(e=>e.id===Number(el.value))){selectEffect(Number(el.value),true);return}
     if(el.id==='finish'||el.id==='realm'||el.id==='walkBehind'){edit({[el.id]:Number(el.value)});return}
-    if(!key)return
+    if(!key){
+      // The pickers that a kind lists as data (core/controls.js).
+      const own=controlsOf(state),picker=['clip','lead','fields'].some(k=>own[k]?.some(row=>row.type==='select'&&row.key===el.id))
+      if(picker)edit({[el.id]:Number(el.value)})
+      return
+    }
     if(!dragStart)dragStart=state
     const value=Number(el.value)
     state={...state,[key]:value}
@@ -109,6 +114,7 @@ export function bindEditorInputs(appEvents,{hud,editor,timeline,toast,edit,selec
       return
     }
     if(e.target.id==='variationSeed')return applySeed(e.target)
+    if(e.target.dataset.text)return edit({[e.target.dataset.text]:e.target.value})
     if(dragStart){
       const state=getState()
       const refold=!!e.target.dataset.rose||(dragStart.volume===0)!==(state.volume===0)

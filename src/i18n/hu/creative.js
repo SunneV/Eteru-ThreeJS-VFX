@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Rálátás a korongra",
   paramReach:"Hatótáv",
   paramWeightOfTheHit:"A találat súlya",
+  paramHeightOfALine:"Sormagasság",
+  paramWrittenAfter:"Kész ennyi idő után",
+  paramLetsGoAfter:"Szétesik ennyi idő után",
+  paramBeat:"Ütem",
   paramFlightTime:"Repülési idő"
 }
 

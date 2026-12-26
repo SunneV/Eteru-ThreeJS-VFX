@@ -804,6 +804,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Widok dysku",
   paramReach:"Zasięg",
   paramWeightOfTheHit:"Ciężar trafienia",
+  paramHeightOfALine:"Wysokość wiersza",
+  paramWrittenAfter:"Napisane po",
+  paramLetsGoAfter:"Rozpada się po",
+  paramBeat:"Takt",
   paramFlightTime:"Czas lotu"
 }
 

@@ -802,6 +802,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Pohled na disk",
   paramReach:"Dosah",
   paramWeightOfTheHit:"Váha zásahu",
+  paramHeightOfALine:"Výška řádku",
+  paramWrittenAfter:"Napsáno za",
+  paramLetsGoAfter:"Rozpadne se za",
+  paramBeat:"Takt",
   paramFlightTime:"Doba letu"
 }
 

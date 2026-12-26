@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Un águila dorada brilla en una franja de chispas blancas entre fuego rojo y un negro que arde sin llama: es la bandera de Egipto.",
   fx5056Part2:"Ondea en el viento del desierto, y sus brasas siguen ardiendo en la noche.",
   fx5057:"Chispas verdes, blancas y verdes se alzan lado a lado como campos junto a un río claro y forman la bandera de Nigeria.",
-  fx5057Part2:"Baila en el viento y cae como lluvia verde y blanca."
+  fx5057Part2:"Baila en el viento y cae como lluvia verde y blanca.",
+  fx5058:"Una pluma de chispas escribe tus propias palabras con fuego dorado.",
+  fx5058Part2:"Se avivan con el último trazo, arden al compás de la música y se dispersan en destellos."
 }

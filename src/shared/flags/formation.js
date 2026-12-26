@@ -43,7 +43,7 @@ function cellsOf(code){
 }
 
 // Fields: cells of one colour that touch each other.
-function fieldsOf(cells){
+export function fieldsOf(cells){
   const field=new Int16Array(cells.length).fill(-1),list=[]
   for(let first=0;first<cells.length;first++){
     if(cells[first]<0||field[first]>=0)continue

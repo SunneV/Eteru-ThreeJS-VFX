@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {parseHTML} from 'linkedom'
 import {defaultState} from '../src/api/state.js'
 import {listeners} from '../src/engine/listeners.js'
+import {specific} from '../src/ui/inspector.js'
 import {bindEditorInputs,withBarrierStrength} from '../src/ui/editorInputs.js'
 import {initialState,parseState} from '../src/ui/editorSettings.js'
 import {activeCapture,createEditorExports} from '../src/ui/editorExports.js'
@@ -79,6 +80,23 @@ test('editor range input previews each value, commits once, and releases event b
   events.dispose()
   send(field,'input','2')
   assert.equal(state.rate,1.5)
+})
+
+test('pickers and texts of a kind change the effect',()=>{
+  const {document,window}=parseHTML('<main></main><aside></aside>'),editor=document.querySelector('aside'),events=listeners(),edits=[]
+  let state=defaultState(4966)
+  bindEditorInputs(events,{hud:document.querySelector('main'),editor,toast(){},edit:patch=>edits.push(patch),getState:()=>state,getDoc:()=>null,getHistory:()=>({stack:[],future:[]}),saveChange(){},refresh(){},lengthOf:()=>1,preview(){},restart(){}})
+  const tools={range:()=>'',optionsList:map=>Object.keys(map).map(k=>'<option value="'+k+'"></option>').join(''),volleyOptions:()=>''}
+  const send=(selector,type,value)=>{const el=editor.querySelector(selector);Object.defineProperty(el,'value',{value});el.dispatchEvent(new window.Event(type,{bubbles:true}))}
+  editor.innerHTML=specific(state,tools)
+  send('#country','input','30')
+  send('#greeting','input','2')
+  state={...defaultState(5058),text:'<b>'}
+  editor.innerHTML=specific(state,tools)
+  assert.match(specific(state,tools),/&lt;b&gt;<\/textarea>/)
+  send('textarea','change','Thank you\n2027')
+  assert.deepEqual(edits,[{country:30},{greeting:2},{text:'Thank you\n2027'}])
+  events.dispose()
 })
 
 test('export metadata and menu refer to the current take, project, or preset',async()=>{

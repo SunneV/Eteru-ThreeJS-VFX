@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Arany sas ragyog a fehér szikrák sávján a vörös tűz és a parázsló feketeség között: ez Egyiptom zászlaja.",
   fx5056Part2:"A sivatagi szélben lobog, és parazsa tovább izzik az éjszakában.",
   fx5057:"Zöld, fehér és zöld szikrák állnak egymás mellett, mint földek egy fényes folyó mentén: ez Nigéria zászlaja.",
-  fx5057Part2:"Táncol a szélben, majd zöld és fehér esőként hull alá."
+  fx5057Part2:"Táncol a szélben, majd zöld és fehér esőként hull alá.",
+  fx5058:"Egy szikrából való toll arany tűzzel írja le a saját szavaidat.",
+  fx5058Part2:"Az utolsó vonásnál fellobbannak, a zene ütemére égnek, majd csillámként szétrepülnek."
 }

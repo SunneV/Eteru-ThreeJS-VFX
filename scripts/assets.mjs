@@ -73,7 +73,7 @@ const packRuntimeImports={
   ultimates:"./src/packs/ultimates/runtime.js",grove:"./src/packs/grove/runtime.js",
   archmage:"./src/packs/archmage/runtime.js",
   wonder:"./src/packs/wonders/runtime.js",gift:"./src/packs/wonders/runtime.js",midnight:"./src/packs/wonders/runtime.js",
-  wish:"./src/packs/wonders/runtime.js",yearfire:"./src/packs/wonders/runtime.js",
+  wish:"./src/packs/wonders/runtime.js",yearfire:"./src/packs/wonders/runtime.js",firewords:"./src/packs/wonders/runtime.js",
   countryflag:"./src/packs/flags/runtime.js",
   spacefield:"./src/packs/space/runtime.js",spaceweapon:"./src/packs/space/runtime.js"
 }

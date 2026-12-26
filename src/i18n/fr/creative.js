@@ -800,6 +800,10 @@ export const creativeParams={
   paramViewOfTheDisc:"Vue du disque",
   paramReach:"Portée",
   paramWeightOfTheHit:"Poids du coup",
+  paramHeightOfALine:"Hauteur de ligne",
+  paramWrittenAfter:"Écrit après",
+  paramLetsGoAfter:"Se défait après",
+  paramBeat:"Mesure",
   paramFlightTime:"Temps de vol"
 }
 

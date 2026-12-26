@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Un’aquila d’oro splende su una fascia di scintille bianche tra il fuoco rosso e un nero che cova: è la bandiera dell’Egitto.",
   fx5056Part2:"Sventola nel vento del deserto, e le sue braci ardono ancora nella notte.",
   fx5057:"Scintille verdi, bianche e verdi stanno fianco a fianco come campi lungo un fiume luminoso e formano la bandiera della Nigeria.",
-  fx5057Part2:"Danza nel vento e cade come pioggia verde e bianca."
+  fx5057Part2:"Danza nel vento e cade come pioggia verde e bianca.",
+  fx5058:"Una penna di scintille scrive le tue parole con fuoco dorato.",
+  fx5058Part2:"Divampano all’ultimo tratto, bruciano a tempo di musica e volano via come polvere scintillante."
 }

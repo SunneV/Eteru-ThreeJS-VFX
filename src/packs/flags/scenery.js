@@ -34,9 +34,9 @@ vec4 mark(vec2 p,float r,float a){
 const burst=gl`
 vec3 surface(vec2 u){
   float s=now()-seat.w;
-  if(s<0.||s>(trait.z>.5?.62:.30))return vec3(0.,-9.,0.);
+  if(s<0.||s>(max(trait.z,trait.w)>.5?.62:.30))return vec3(0.,-9.,0.);
   vec3 toEye=normalize(eyePoint()-seat.xyz),right=normalize(cross(vec3(0.,1.,0.),toEye)+1e-5),up=cross(toEye,right);
-  return seat.xyz+(right*(u.x*2.-1.)+up*(u.y*2.-1.))*mix(5.6,9.5,trait.z)*size-toEye*.3;
+  return seat.xyz+(right*(u.x*2.-1.)+up*(u.y*2.-1.))*mix(5.6,9.5,max(trait.z,.75*trait.w))*size-toEye*.3;
 }
 `
 const rays=thin+gl`
@@ -52,7 +52,7 @@ vec4 paint(Hit h){
   ray1*=mix(1.,torn,smoothstep(.02,.07,s));
   float heart1=exp(-r*r*mix(200.,1500.,min(1.,s*9.)))*exp(-14.*s);
   // The second blow drives a torn front of fine needles through the air.
-  float ring=(r-(1.-exp(-5.*s))*(.55+.60*broad))/(.05+.10*s),wave=h.trait.z*exp(-ring*ring)*exp(-9.*s)*smoothstep(.02,.08,s)*(2.6*hair+1.2*needle*needle);
+  float ring=(r-(1.-exp(-5.*s))*(.55+.60*broad))/(.05+.10*s),wave=max(h.trait.z,h.trait.w)*exp(-ring*ring)*exp(-9.*s)*smoothstep(.02,.08,s)*(2.6*hair+1.2*needle*needle);
   vec3 col=rim*(ray1*hit*1.7+exp(-r*4.)*(1.-r)*(1.-r)*.45*hit+wave*.9)+pale*(heart1*1.8*h.trait.x+ray1*ray1*hit*.45);
   return faint(col*smoothstep(1.,.8,r)*smoothstep(0.,.012,s)*force);
 }
@@ -92,7 +92,7 @@ export function scenery(w){
   const {group,own,H,G,uniforms,detail,roll,heart}=w,base={uniforms:{...uniforms,size1:{value:own.size},core1:{value:new Vector3(...heart)}},detail},puffs=detail.pick(12,8,4),low=detail.pick(7,5,3),last=[1.05,1.35,1.15][own.ending]
   mark(group,{name:'Lit ground',radius:10,...base,blending:AdditiveBlending,paint:G+field,order:1})
   surface(group,{name:'Both blows',columns:1,rows:1,...base,transparent:true,blending:AdditiveBlending,order:4,shape:H+burst,paint:H+rays,
-    copies:copiesOf(2,i=>[i?[0,MIDDLE,0,SHOW.rip]:[...heart,SHOW.blow],[i?last:.85,roll.next(),i,0]])})
+    copies:copiesOf(2,i=>[i?[0,MIDDLE,0,SHOW.rip]:[...heart,SHOW.blow],[i?last:own.forming>2?.62:.85,roll.next(),i,own.forming>2?1:0]])})
   surface(group,{name:'Smoke',columns:1,rows:1,...base,transparent:true,order:3,shape:H+puff,paint:H+lit,copies:copiesOf(puffs*2+low,i=>
     [[(i%puffs+roll.range(.1,.9))/puffs*6.283,roll.range(.6,2.6),roll.range(1.1,1.9),i<puffs?roll.range(.9,1.5):i<puffs*2?roll.range(1.4,2.2):roll.range(1.5,1.95)],[roll.next(),roll.next(),roll.next(),i<puffs?0:i<puffs*2?1:2]])})
 }

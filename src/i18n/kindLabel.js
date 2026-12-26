@@ -46,7 +46,7 @@ const collections={
   ultimates:'survivalUltimates',
   grove:'watercolorGrove',
   archmage:'archmageDuel',
-  wonder:'livingWonders',gift:'livingWonders',midnight:'livingWonders',wish:'livingWonders',yearfire:'livingWonders',
+  wonder:'livingWonders',gift:'livingWonders',midnight:'livingWonders',wish:'livingWonders',yearfire:'livingWonders',firewords:'livingWonders',
   countryflag:'flags',
   spacefield:'forceFields',spaceweapon:'spaceWeapons'
 }

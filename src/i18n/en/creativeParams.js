@@ -315,5 +315,9 @@ export default {
   "paramViewOfTheDisc": "View of the disc",
   "paramReach": "Reach",
   "paramWeightOfTheHit": "Weight of the hit",
+  "paramHeightOfALine": "Height of a line",
+  "paramWrittenAfter": "Written after",
+  "paramLetsGoAfter": "Lets go after",
+  "paramBeat": "Beat",
   "paramFlightTime": "Flight time"
 }

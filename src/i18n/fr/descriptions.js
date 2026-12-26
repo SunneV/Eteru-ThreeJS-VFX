@@ -3244,5 +3244,7 @@ export const prose={
   fx5056:"Un aigle d’or brille sur une bande d’étincelles blanches entre un feu rouge et un noir qui couve : le drapeau de l’Égypte.",
   fx5056Part2:"Il flotte dans le vent du désert, et ses braises luisent encore dans la nuit.",
   fx5057:"Des étincelles vertes, blanches et vertes se dressent côte à côte comme des champs le long d’une rivière claire et forment le drapeau du Nigeria.",
-  fx5057Part2:"Il danse dans le vent et retombe en pluie verte et blanche."
+  fx5057Part2:"Il danse dans le vent et retombe en pluie verte et blanche.",
+  fx5058:"Une plume d’étincelles écrit vos propres mots en feu doré.",
+  fx5058Part2:"Ils s’embrasent au dernier trait, brûlent au rythme de la musique et s’envolent en paillettes."
 }
