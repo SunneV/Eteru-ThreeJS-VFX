@@ -22,8 +22,9 @@ export default definePack({key:'flags',label:'Flags',search:{fresh:true},catalog
       ...params
     },
     controls:{measure:'spell',keys,seedPlan:()=>({forming:7,ending:3,climbing:[3,7],layout:3,gusts:true,direction:true,size:true,pattern:true}),
-      dynamics:Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]])),
-      clip:[select('country','Country',Object.fromEntries(names.map((name,i)=>[i+1,name])),s=>s.country??1),...keys.map(range)]},
+      dynamics:{beat:['Beat',0,4,.05,' s',0,'Seconds of a bar of music: the flag flares up three times in it. 0 is still.'],...Object.fromEntries(keys.map(k=>[k,[params[k]['x-label'],params[k].minimum,params[k].maximum,.01,'×',1,params[k].description]]))},
+      clip:[select('country','Country',Object.fromEntries(names.map((name,i)=>[i+1,name])),s=>s.country??1),
+        select('entrance','Entrance',entrances,s=>s.entrance??0),range('beat'),...keys.map(range)]},
     search:{families:['spells','elements'],tags:'country flag sparks fireworks celebration sport national day',classify:()=>({type:'explosion',role:'ambient'})},
     interface:{inputs:{country:{type:'integer',min:1,max:names.length,default:1,bind:['render.params.country']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
   })]})
