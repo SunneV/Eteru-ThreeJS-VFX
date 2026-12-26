@@ -81,10 +81,12 @@ vec4 paint(Hit h){
     a=line1*(pow(max(0.,1.-v),1.5)*.6+head)*mix(.10,1.,smoothstep(.3,2.2,length(h.pos-blast.xyz)));
     return vec4(mix(mix(rim,flag,.6),mix(flag,hot,.6)*1.5,head*core),min(1.,a)*seen);
   }
-  float born=k<1.5?litAt(h.seat.z):k<2.5?when.y:k<3.5?mix(when.y+.15,when.z-.35,h.seat.z):freeAt(h.seat.xy)+.05*h.seat.z;
-  float life1=k<1.5?.20+.45*h.trait.z:k<2.5?.25+.60*h.trait.z:k<3.5?.40+.40*h.trait.x:.70+1.1*h.trait.x,b=clamp((s-born)/life1,0.,1.);
+  // No nested choices: the compiler of Windows gives up on them.
+  vec4 what=vec4(step(k,1.5),step(1.5,k)*step(k,2.5),step(2.5,k)*step(k,3.5),step(3.5,k));
+  float born=dot(what,vec4(litAt(h.seat.z),when.y,mix(when.y+.15,when.z-.35,h.seat.z),freeAt(h.seat.xy)+.05*h.seat.z));
+  float b=clamp((s-born)/dot(what,vec4(.20+.45*h.trait.z,.25+.60*h.trait.z,.40+.40*h.trait.x,.70+1.1*h.trait.x)),0.,1.);
   // Glitter crackles before it goes out.
-  float blink=k>3.5?mix(1.,step(.38,fract(s*13.+h.trait.y*37.)),smoothstep(.35,.8,b)):1.;
+  float blink=1.-what.w*smoothstep(.35,.8,b)*step(fract(s*13.+h.trait.y*37.),.38);
   a=line1*(pow(max(0.,1.-v),1.5)*mix(1.,smoothstep(.2,.7,grit),step(3.5,k))*.85+exp(-v*11.)*core)*(1.-b*b)*blink;
   return vec4(mix(mix(rim,flag,.6),hot*1.6,exp(-v*6.)*core)*min(1.25,force),min(1.,a)*seen);
 }

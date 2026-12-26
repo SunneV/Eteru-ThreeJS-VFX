@@ -29,8 +29,8 @@ float apart(vec3 p){return smoothstep(.06,.52,length(p-heart)/cloth.y);}
 // Many sparks that fly close together add up to white. So each of them burns
 // low in a young ball and near the staff out of which a winding comes.
 float crowded(vec3 p,float t){
-  if(ways.x>1.5)return 1.;
-  if(ways.x<.5)return mix(.32,1.,smoothstep(.10,.55,(t-when.x)/when.y));
+  if(FORM>1.5)return 1.;
+  if(FORM<.5)return mix(.32,1.,smoothstep(.10,.55,(t-when.x)/when.y));
   vec3 right,up,front;frame(right,up,front);
   return mix(.17,1.,smoothstep(.12,.75,abs(dot(p-vec3(0.,pole.y,0.),right)-pole.x)/cloth.y));
 }
@@ -80,14 +80,15 @@ void main(){
     if(star>.5){
       // A star is always there. It breathes, and one after another they flash.
       float on=(t-when.x)/when.y-.92-.55*own.x;
-      lum=(.62+.38*bright)*(.90+.12*quick)*mix(.75*apart(p),1.,still)+1.3*exp(-on*on*90.);
+      lum=(.62+.38*bright)*(.90+.12*quick)*mix(.75*apart(p),1.,still)+1.3*exp(-on*on*90.);lum*=flying(t);
       flare=.55*exp(-on*on*60.)+.5*pow(max(0.,sin(t*(1.1+.8*trait.x)+id)),30.);
     }else if(jet>.5){lum=lit*1.15*quick;hot=.9;}
     else{
-      lum=mix((hot>.7?.62:.95)*crowded(p,t)*(ways.x<.5?mix(1.25,.36,step(.3,trait.z)):1.)*apart(p)*(ways.x>1.5?smoothstep(0.,.03*when.y,t-when.x-sewn().y):1.),bright*lit*quick,still);
+      lum=mix((hot>.7?.62:.95)*flying(t)*crowded(p,t)*(FORM<.5?mix(1.25,.36,step(.3,trait.z)):1.)*apart(p)*(FORM>1.5?smoothstep(0.,.03*when.y,t-when.x-sewn().y):1.),bright*lit*quick,still);
       hot*=mix(.55,1.,lit)*mix(.8,1.,still);
       flare=still*pow(max(0.,sin(t*(1.7+1.9*trait.x)+id*1.7)),40.)*step(.80,trait.z)*lit;
     }
+    lum+=landed(t)*(jet>.5?0.:hot>.7?.7:1.);lum*=1.+1.5*pulseAt(seat.x,t)*(jet>.5?.5:1.);
     lum=(lum*(1.-.45*dark)+fuse*1.9)*(1.-.72*held);
     vDye=mix(vDye,vec3(1.,.55,.14),min(.75,fuse)*step(.01,dark));
     // The blow runs through what still stands.
@@ -203,7 +204,7 @@ void main(){
   if(hot<0.)vDye*=.5;
   if(k>5.5){life1=1.7*(1.-smoothstep(leads()+(own.x*v-.05)*when.y,leads()+own.x*v*when.y+.05,s));hot=1.;}
   else if(old>0.)life1=(1.-smoothstep(.45,.92,old/burn))*smoothstep(.01,.12,old)*1.25;
-  else life1=mix(1.05*apart(p)*crowded(p,t)*(ways.x>1.5?smoothstep(0.,.05*when.y,s-sewn().y):1.),.62*lit*litAt(seat.xy,t),still)*(1.-.6*dread(t));
+  else life1=mix(1.05*apart(p)*flying(t)*crowded(p,t)*(FORM>1.5?smoothstep(0.,.05*when.y,s-sewn().y):1.),.62*lit*litAt(seat.xy,t),still)*(1.-.6*dread(t))*(1.+1.2*pulseAt(seat.x,t));
   vPath=vec4(position.x*2.,v,k>5.5?t*.3-v*.10:t-v*.3,trait.y*60.);
   vLook=vec4(life1*min(1.25,force),abs(hot),0.,0.);vForm=vec4(0.);
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);

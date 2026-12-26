@@ -17,7 +17,7 @@ float flashAt(float s){return s<when.y?0.:exp(-7.*(s-when.y));}
 // Seconds since the last beat, and a long time before the text is written.
 float beatAt(float t){
   float u=mod(t-bar.x,bar.y);
-  return t-when.x<when.y+.3?9.:u<bar.z?u:u<bar.w?u-bar.z:u-bar.w;
+  return u-bar.z*step(bar.z,u)-(bar.w-bar.z)*step(bar.w,u)+9.*step(t-when.x,when.y+.3);
 }
 `
 // The same page for corners. Whoever writes says how it stands: 'facing' is GLSL

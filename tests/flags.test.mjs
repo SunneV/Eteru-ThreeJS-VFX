@@ -245,7 +245,7 @@ test('few draws, and far fewer corners far away',()=>{
 test('the seed changes the ways of a flag, not only its noise',()=>{
   const plans=seeds.map(plan),entry=byId.get(4966)
   assert.equal(new Set(plans.map(p=>JSON.stringify(p))).size,seeds.length)
-  assert.equal(new Set(plans.map(p=>p.forming+' '+p.ending)).size,9,'every way to form meets every way to end')
+  assert.equal(new Set(plans.map(p=>p.forming+' '+p.ending)).size,21,'every way to form meets every way to end')
   for(const [key,claim] of Object.entries(controlsOf(entry).seedPlan(entry))){
     const values=plans.map(p=>p[key])
     assert.ok(values.every(v=>v!==undefined),key+' is missing from the plan')

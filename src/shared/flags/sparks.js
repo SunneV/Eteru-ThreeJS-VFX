@@ -4,7 +4,8 @@ import {instancedFromOwned} from '../../core/geometry/index.js'
 import {fxMaterial} from '../../core/material.js'
 import {cloth} from './cloth.js'
 import {burning,GOLD,isBlack,starsOf,starTone} from './countries.js'
-import {flight,steadyFlight} from './flight.js'
+import {strikeOf} from './arrivals.js'
+import {flight} from './flight.js'
 import {formationOf,toneAt} from './formation.js'
 import {DYES,headPaint,headShape,pointedPaint,trailPaint,trailShape} from './glow.js'
 import {orderOf,smouldering} from './signs.js'
@@ -59,7 +60,7 @@ const round=['ja','ko','br','tr','zh','ca','in','au','ph','mx','ar','pk','bd','v
 // field, `trails`: how many of them draw a bending tail. The rest are the
 // numbers of the uniforms in cloth.js and flight.js. `staff`: foot and top in
 // metres over the middle of the flag.
-export function flagOfSparks(w,{code,facing,many,trails,rows=9,steps=8,long,tall,tempo=1,turn=.13,pole,wind=[0,-9,-9,1.4],folds=[2.55,1,1,0],when,ways,staff,heart,torn=90,order=6}){
+export function flagOfSparks(w,{code,facing,many,trails,rows=9,steps=8,long,tall,tempo=1,turn=.13,pole,wind=[0,-9,-9,1.4],folds=[2.55,1,1,0],when,ways,staff,heart,torn=90,beat=[0,0,0],order=6}){
   const {group,H,detail,roll}=w,room=Math.sqrt(1.5/many),wide=long/tall,tones=burning(code),plan=[],[foot,top]=staff
   const put=(kind,x,y,tone,size,{turn=roll.next(),order=0,reach=0,life=.55+.65*roll.next(),scale=1}={})=>plan.push([[x,y,tone+16*kind,size],[roll.next(),roll.next(),roll.next(),turn],[order,reach,life,scale]])
   // Many fine ones and a few large ones, one to four.
@@ -68,12 +69,13 @@ export function flagOfSparks(w,{code,facing,many,trails,rows=9,steps=8,long,tall
   if(smouldering(code))for(let i=0;i<detail.pick(80,46,22);i++){
     const u=roll.next(),v=roll.next();if(isBlack(tones[toneAt(code,u,v)]??'#ffffff'))put(SOOT,u,v,0,.135,{order:u,reach:.10,life:2+roll.next()*1.4,scale:.8+.6*roll.next()});else i--
   }
-  const field=plan.length,calm=steady.includes(code)?.003:.012
+  const struck=ways[0]===3,field=plan.length,calm=steady.includes(code)?.003:.012
   for(const [u,v,tone,size,reach,sign] of formationOf(code,many)){
     const black=isBlack(tones[tone])
     // A dark field needs few sparks, and a sign needs even ones.
     if(black&&(!smouldering(code)||roll.next()>.42))continue
-    put(GROUND,u,v,tone,sign?size*1.22:size,{order:orderOf(code,u,v,tone),reach:sign?calm:Math.min(reach,.080+.075*roll.next()),scale:sign?.80+.45*roll.next():scale()})
+    const [at,middle]=struck?strikeOf(code,u,v):[orderOf(code,u,v,tone)]
+    put(GROUND,u,v,tone,sign?size*1.22:size,{turn:struck?middle:roll.next(),order:at,reach:sign?calm:Math.min(reach,.080+.075*roll.next()),scale:sign?.80+.45*roll.next():scale()})
   }
   const last=plan.length
   const stars=starsOf(code),pointed=stars.some(s=>s[4])
@@ -94,12 +96,12 @@ export function flagOfSparks(w,{code,facing,many,trails,rows=9,steps=8,long,tall
     if(at<when[2]-.05)put(TORN,i%4?u:1-.12*(1-u)*(1-u),v,tone,room*1.1,{order:at,scale:.6+1.1*roll.next()**2})
   }
   // Two comets sew, one head draws the staff. They shower sparks behind them.
-  const leading=ways[0]>1?[0,1,2]:[2]
+  const leading=ways[0]===2?[0,1,2]:[2]
   for(const which of leading)for(let i=0;i<=detail.pick(54,30,14)*(which<2?1:.5);i++)put(HEAD,which,0,SEAM,room,{turn:i?0:1})
   const dyes=[...Array(DYES)].map((_,i)=>i===SEAM?GOLD:tones[Math.min(i,tones.length-1)]),value=v=>({value:v}),v4=list=>value(new Vector4(...list))
   const uniforms={...w.uniforms,cloth:v4([long,tall,tempo,turn]),pole:v4([...pole,round.includes(code)?.16:.34]),wind:v4(wind),folds:v4(calmed(code,folds)),when:v4(when),ways:v4(ways),
-    staff:v4([foot,top,room*tall,0]),heart:value(new Vector3(...heart)),dyes:value(dyes.map(hex=>new Vector4(...strong(hex)))),hearts:value(dyes.map(heartOf)),pixel:value(.0007)}
-  const head=start+noise3+wander+H+facing+cloth(steps)+(steady.includes(code)?steadyFlight:flight)
+    staff:v4([foot,top,room*tall,0]),heart:value(new Vector3(...heart)),beat:value(new Vector3(...beat)),dyes:value(dyes.map(hex=>new Vector4(...strong(hex)))),hearts:value(dyes.map(heartOf)),pixel:value(.0007)}
+  const head=start+noise3+wander+H+facing+cloth(steps)+flight(ways,steady.includes(code))
   mesh(group,{name:'Sparks of the flag',geometry:plane(0),rows:plan,vertex:head+headShape,fragment:noise3+(pointed?pointedPaint:headPaint),uniforms,order:order+1,blending:CustomBlending,blendSrc:OneFactor,blendDst:OneMinusSrcAlphaFactor})
   // The largest ones draw the tails, and everything that is torn off.
   const drawn=plan.slice(field).filter(([seat])=>{const k=Math.floor(seat[2]/16);return k!==STAR&&k!==JET&&k!==HEAD}),bold=row=>row[2][3]+(row[0][2]>=16*TORN?.6:0)
