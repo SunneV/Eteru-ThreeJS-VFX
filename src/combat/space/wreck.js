@@ -78,7 +78,7 @@ const burn=`
     // Soot first, then everything that glows on top of it.
     outgoingLight*=1.-min(.8,sootiness*(.5*spread*grain+broke*(.2+.5*grain)*(1.-quick)));
     float edge=exp(-rift*(4.6-1.6*quick)/max(.2,ragged*2.6));
-    float seams=exp(-rift*9./max(.2,ragged*3.))*chain*chain;
+    float seams=(exp(-rift*34./max(.2,ragged*3.))+.16*exp(-rift*6./max(.2,ragged*3.)))*chain*chain;
     vec3 glow=mix(molten,ember,clamp(.5*fine*fine*cooling+.5*quick,0.,1.));
     outgoingLight+=glow*(veins*spread*(.55+1.6*fine)*(broke>.5?.4*cooling*cooling:1.)*.8);
     outgoingLight+=glow*(seams*(1.-broke)*2.4+broke*edge*(.25+2.6*fine*grain)*(1.5*quick+cooling));
@@ -89,13 +89,14 @@ const burn=`
     float brim=1.-abs(dot(normalize(normal),normalize(vViewPosition)));
     outgoingLight*=1.-.9*blind;
     outgoingLight+=ember*blind*brim*brim*brim*1.6;
-    outgoingLight+=ruin.w*molten*broke*exp(-1.5*open)*(.12+1.5*smoothstep(.52,.85,fine)+.7*smoothstep(.55,.8,grain));
+    // Torn plates are dark metal with hot rims that cool as they tumble.
+    outgoingLight+=ruin.w*broke*(glow*exp(-1.3*open)*(1.7*brim*brim+.1)+molten*exp(-.7*open)*veins*.5);
   }
 `
 
-export function ruinMaterial(base,uniforms){
+export function ruinMaterial(base,uniforms,tinted=true){
   const own=base?.isMeshStandardMaterial
-  const material=own?base.clone():new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.5,metalness:.3,flatShading:true})
+  const material=own?base.clone():new T.MeshStandardMaterial({vertexColors:tinted,color:tinted?'#ffffff':'#4a5160',fog:false,roughness:.5,metalness:.3,flatShading:true})
   material.side=T.DoubleSide
   material.userData.ruin=uniforms
   material.transparent=false

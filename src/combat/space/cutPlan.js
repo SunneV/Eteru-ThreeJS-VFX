@@ -36,7 +36,8 @@ export function cutPlan(plan,shots,pilots=[]){
   const last=grave||(finish?.loss?finish.burn-1.42:min(duration-2.11,end-1.24))
   const safe=min(last,lead.destroyed*rate-.19,victim.destroyed*rate-.19)
   // The camera stays with a dying flagship until her sections have parted.
-  const bury=until=>grave&&cut('doom',max(grave,take.at(-1)?.end??0),until,fallen,fallen.left?victim:lead,hand,{core:fallen.core*rate})
+  // A short rest before the fatal hit joins this take: she still fights in it.
+  const bury=(until,early=grave)=>grave&&cut('doom',max(grave-early<1.7?min(early,grave):grave,take.at(-1)?.end??0),until,fallen,fallen.left?victim:lead,hand,{core:fallen.core*rate})
   if(safe<fire+1.25){
     if(sortie||rocks)return []
     bury(duration)
@@ -85,7 +86,7 @@ export function cutPlan(plan,shots,pilots=[]){
         b.launch*rate<safe-.24&&units[b.origin].destroyed*rate>safe&&units[b.target].destroyed*rate>safe)
       if(volley)cut('exchange',start,safe,units[volley.origin],units[volley.target],hand)
     }
-    if(grave)bury(duration)
+    if(grave)bury(duration,max(start,take.at(-1)?.end??0))
     else if(!finish?.loss&&(capital||units.length>2&&tactic!=='wing'&&tactic!=='intercept')){
       // No ship was lost: finish behind the flagship that held the line.
       const host=capital&&classes[victim.key].mass>1.3?victim:lead

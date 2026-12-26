@@ -151,7 +151,7 @@ function targetTrack(plan,shots,actors){
     const chase=sin(PI*frame.travel)
     const braking=shots.span*frame.travel*frame.travel*(1-frame.passage)
     const path=near+(open-near)*fast*(chase*chase*(.26+.19*shots.span)+.26*braking)
-    return open*(actors.length>2?.8:1)*frame.wide*frame.entry+path*frame.primary*frame.dolly+end*frame.finish
+    return open*(actors.length>2?.8:1)*frame.wide*frame.entry*(1-.24*frame.exit)+path*frame.primary*frame.dolly+end*frame.finish
   }
   return {aimAt,extent}
 }

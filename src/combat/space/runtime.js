@@ -4,6 +4,7 @@ import {classes} from './classes.js'
 import {girth,hush,isCapital,mannerOf,release} from './finale.js'
 import {hardpoints} from './hardpoints.js'
 import {melee} from './melee.js'
+import {hulks} from './hulks.js'
 import {supportingFire} from './support.js'
 import {assignCover,fleetArtillery} from './artillery.js'
 import {impulse,orbitCamera} from './direction.js'
@@ -157,6 +158,7 @@ export function createSpaceCombat(input){
   const artillery=fleetArtillery(group,actors,packets,plan)
   const secondary=supportingFire(plan,actors)
   const screen=fighterScreen(group,plan,actors,secondary)
+  const graves=hulks(group,plan,actors)
   const crossfire=melee(group,plan,actors,screen.pilots)
   const fragments=fleetDebris(group,chips,plan.rate)
   const fields=actors.map(actor=>shield(plan,actor,packets)).filter(Boolean)
@@ -175,6 +177,7 @@ export function createSpaceCombat(input){
     artillery?.(t)
     fragments?.(t)
     crossfire?.(t)
+    graves?.(t)
     for(const field of fields)field.update(t)
     highlight(t)
   }
