@@ -21,7 +21,8 @@ export const wakeSpace=`
   vec3 wakeAt(vec3 dir,float rag){
     vec3 sum=vec3(0.);
     for(int i=0;i<${maxWakes};i++){
-      float s=wakes[i].w,live=step(0.,s)*wakeForce[i];
+      float s=wakes[i].w,live=wakeForce[i];
+      if(s<0.)break;
       float arc=wakeArc(dir,wakes[i].xyz),far=clamp(arc*.3183,0.,1.);
       float front=s*(1.+.7*ruptured)*(13.5-4.6*smoothstep(0.,.4,s))+rag*.5*smoothstep(0.,.12,s);
       float lit=smoothstep(0.,.42,front-arc);
@@ -56,7 +57,8 @@ export function wakesOf(uniforms,{veil=1,linger=0,mode,force=1},variant){
   const stand=mode==='break'?.2*(1-bare):0
   Object.assign(uniforms,{wakes:cell(list),wakeForce:cell(force6),bare:cell(bare),rouse:cell(0),
     linger:cell(linger),reachArc:cell(bow?2*asin(limit/2):PI),stand:cell(stand)})
-  // contacts: [{point, age, weight}] in the space of the field.
+  // contacts: [{point, age, weight}] in the space of the field. Those that
+  // have landed come first, so the shader may stop at the first empty slot.
   function update(contacts,site,center,radii,elapsed,extent){
     let level=0
     for(let i=0;i<maxWakes;i++){

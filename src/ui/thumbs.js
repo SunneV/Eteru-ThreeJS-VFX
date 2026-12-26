@@ -19,7 +19,7 @@ export const RENDERER_VERSION=version+'-t1'
 // preset opens with.
 export const stillFor=e=>e&&!e.surfaceResponse&&e.form===byId.get(e.id)?.form?redrawn[e.id]||stills[e.id]?.[1]||previews[e.id]||featured[e.id]||null:null
 
-const recipeFields=['id','kind','form','variant','colors','duration','loop','seed','shieldMode','wardShape','wardBreak','main','mods',
+const recipeFields=['id','kind','form','variant','colors','duration','loop','seed','shieldMode','veil','wardShape','wardBreak','main','mods',
   'density','scale','height','girth','stretch','volume','parallax','rate','turbulence',
   'count','interval','pattern','realm','depth','aperture','target','arrow','aim','cine']
 

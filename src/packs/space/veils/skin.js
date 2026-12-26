@@ -9,7 +9,8 @@ export const openSpace=`
   vec3 openAt(vec3 dir,float pace,float jitter,float rise){
     vec3 best=vec3(0.,0.,-1.);
     for(int i=0;i<6;i++){
-      float s=wakes[i].w,live=step(0.,s)*min(1.,.25+.85*wakeForce[i]);
+      float s=wakes[i].w,live=min(1.,.25+.85*wakeForce[i]);
+      if(s<0.)break;
       float arc=wakeArc(dir,wakes[i].xyz),q=s-arc*pace-jitter;
       float ebb=1.-smoothstep(0.,.42,s-.55-linger-.4*(1.-arc*.3183)-jitter);
       float open=live*smoothstep(0.,rise,q)*mix(ebb,1.,ruptured);
@@ -36,7 +37,7 @@ const pixel=(head,body)=>fieldSpace+openSpace+head+`
     float t=max(0.,age);
     float opening=1.-ruptured*smoothstep(.015,.1,t-.6*stand)*(1.-smoothstep(.019,.14,length(dir-site)));
     float split=min(vEdge.x,min(vEdge.y,vEdge.z));
-    f+=ruptured*smoothstep(0.,.2,t-stand)*(1.-smoothstep(.02,.06,split))*.16;
+    f+=ruptured*smoothstep(0.,.1,t-stand-.3*length(dir-site))*(1.-smoothstep(.02,.06,split))*.3;
     float back=gl_FrontFacing?1.:.5;
     gl_FragColor=vec4(mix(color,pearl,white),min(1.,f)*back*strength*raised(dir)*smoothstep(0.,.18,extent)*opening*fragmentAlpha);
   }`

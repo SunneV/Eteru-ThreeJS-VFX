@@ -12,7 +12,8 @@ const body=`
     float finger=.68*comb+.32*comb2-.5;
     float cover=0.,lip=0.;
     for(int i=0;i<6;i++){
-      float s=wakes[i].w,live=step(0.,s)*wakeForce[i];
+      float s=wakes[i].w,live=wakeForce[i];
+      if(s<0.)break;
       vec3 at=wakes[i].xyz;
       float arc=wakeArc(dir,at),below=at.y-dir.y;
       float due=arc*(.125-.034*below)-.3*finger*min(1.,arc*1.3);
