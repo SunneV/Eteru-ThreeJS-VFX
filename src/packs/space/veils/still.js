@@ -19,7 +19,8 @@ const body=`
     vec3 slope=vec3(0.);
     float height=0.,stir=0.;
     for(int i=0;i<6;i++){
-      float s=wakes[i].w,live=step(0.,s)*wakeForce[i];
+      float s=wakes[i].w,live=wakeForce[i];
+      if(s<0.)break;
       vec3 at=wakes[i].xyz,away=dir*dot(dir,at)-at;
       away/=max(.06,length(away));
       float arc=wakeArc(dir,at),gain=1./sqrt(.3+sin(min(arc,3.14)));
