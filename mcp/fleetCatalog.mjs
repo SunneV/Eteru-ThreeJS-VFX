@@ -16,7 +16,7 @@ function record([key,input]){
   const config=spaceConfig(input),id='space-'+key
   const left=lineup(config,true),right=lineup(config,false)
   const weapon=weaponOf(config.weaponId),shield=fieldOf(config.fieldId)
-  const roles=[...left,...right].flatMap(k=>[classes[k].role,classes[k].style])
+  const roles=[...left,...right].map(k=>classes[k].role)
   const systems=[weapon,shield,...config.leftArms.map(weaponOf)]
   if(config.returnFire)systems.push(weaponOf(config.counterWeaponId),fieldOf(config.counterFieldId),
     ...config.rightArms.map(weaponOf))

@@ -1,5 +1,5 @@
 // One small program per finish. `pattern` paints the plates and must leave
-// plane, seam, stamp and level for the wounds. `gloss` adds what the metal
+// plane, seam, stamp and level for the wounds, lodging for the windows. `gloss` adds what the metal
 // mirrors. Both run in the frame of the hull, so nothing swims in flight.
 const plates=(x,y,shift,groove)=>`
   vec3 plane=abs(facetNormal);
@@ -33,6 +33,7 @@ const mirror=`
 const lacquer={
   material:{roughness:.42,metalness:.12},
   pattern:plates(2.77,5.1,.39,.016)+`
+  float lodging=1.;
   float edge=smoothstep(.018,.029,dist.y)*(1.-smoothstep(.032,.034+width.y,dist.y));
   // A chevron over the pale plates and a pin stripe behind it.
   float pale=smoothstep(.28,.5,low);
@@ -53,11 +54,14 @@ const porcelain={
   // Hairlines follow the length of a shell and only a few cross it, so it
   // never reads as masonry. One line in four is inlaid with gold.
   float gild=smoothstep(.45,.62,rich)*step(diffuseColor.b,diffuseColor.r);
+  float lodging=1.-gild;
   float hair=1.-channels.y;
   seam=max(hair,(1.-channels.x)*step(.8,stamp));
   float vein=hair*step(.74,chipGrain(vec2(cell.y,3.7)))*(1.-gild)*level;
   diffuseColor.rgb*=mix(1.,.975+.05*stamp-.2*seam*(1.-vein),level);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.4,.1),vein*.85);
+  // Undersides fall into a cool shade, so white shells keep their form.
+  diffuseColor.rgb*=mix(vec3(.62,.68,.8),vec3(1.),smoothstep(-.75,.45,facetNormal.y));
   gild=max(gild,vein*.7);`,
   rough:'-.12*gild',
   gloss:mirror+`
@@ -78,6 +82,7 @@ const iron={
   float ledge=(1.-seam)*(1.-smoothstep(.012,.02+width.y,abs(dist.y-.022)));
   float tone=fract(stamp*7.3+halved*(across>.5?step(.4,local.y):step(.62,local.x))*.37);
   float paint=smoothstep(.7,.85,rich)*smoothstep(.2,.32,high);
+  float lodging=1.-paint;
   float hazard=paint*smoothstep(.66,.74,high);
   float grime=patina(facetPos.xy*2.1+facetPos.z*1.7);
   float flake=patina(facetPos.xz*9.+facetPos.y*7.3);

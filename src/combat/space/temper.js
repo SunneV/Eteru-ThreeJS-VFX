@@ -34,7 +34,7 @@ const cabins=`
     vec2 thin=fwidth(deck);
     vec2 berth=floor(deck),pane=abs(fract(deck)-.5);
     float run=step(1.-cabin.w*.62,chipGrain(vec2(berth.y*3.1,floor(berth.x/23.)+berth.y)));
-    run*=smoothstep(.5,.7,abs(facetNormal.z))*step(length(facetPos.yz),decks);
+    run*=smoothstep(.5,.7,abs(facetNormal.z))*step(length(facetPos.yz),decks)*lodging;
     float lit=step(.3,chipGrain(berth+vec2(3.7,9.1)));
     vec2 glass=1.-smoothstep(vec2(.27,.13),vec2(.27,.13)+max(thin,vec2(.02)),pane);
     float close=1.-smoothstep(.4,1.3,max(thin.x,thin.y));
@@ -45,7 +45,7 @@ const cabins=`
     vec3 ray=hearths[i].xyz-facetPos;
     float reach=dot(ray,ray)/max(.0001,hearths[i].w*hearths[i].w);
     float facing=.35+.65*clamp(dot(normalize(ray),facetNormal),0.,1.);
-    outgoingLight+=cabin.rgb*(diffuseColor.rgb+.03)*step(.001,hearths[i].w)*facing*4.6*exp(-2.4*reach);
+    outgoingLight+=cabin.rgb*(min(diffuseColor.rgb,vec3(.2))+.03)*step(.001,hearths[i].w)*facing*4.6*exp(-2.4*reach);
   }
 `
 const finish=`
@@ -112,13 +112,14 @@ export function temper(){
     planetTint:{value:new T.Vector3(.6,.7,.9)},
     breaches:{value:wounds},woundCount:count,scorchSize:{value:1}
   }
+  // A finish has a gloss and says in `lodging` which parts may have windows.
   // Set once by the shipyard: extent, window light, how far from the keel
   // anybody lives and up to three hearths.
   const trim={hullSize:{value:new T.Vector3(1,1,1)},cabin:{value:new T.Vector4()},decks:{value:99},
     hearths:{value:Array.from({length:3},()=>new T.Vector4())}}
   function bind(program,gloss=''){
     Object.assign(program.uniforms,parameters,trim)
-    program.fragmentShader=uniforms+program.fragmentShader.replace('#include <opaque_fragment>',finish.replace('/*gloss*/',gloss+cabins)+'\n#include <opaque_fragment>')
+    program.fragmentShader=uniforms+program.fragmentShader.replace('#include <opaque_fragment>',finish.replace('/*gloss*/',gloss&&gloss+cabins)+'\n#include <opaque_fragment>')
   }
   function prepare(world,plan,unit,packets){
     parameters.sunVector.value.copy(world.sun)
