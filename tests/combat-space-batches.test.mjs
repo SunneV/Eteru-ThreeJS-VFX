@@ -5,6 +5,7 @@ import {Color,Vector3} from 'three'
 import '../src/runtime.js'
 import {defaultState} from '../src/api/state.js'
 import {classes} from '../src/combat/space/classes.js'
+import {styles} from '../src/combat/space/styles.js'
 import {deployments} from '../src/combat/space/plan.js'
 import {createSpaceCombat} from '../src/combat/space/runtime.js'
 import {createRenderer} from '../mcp/render/browser.mjs'
@@ -31,7 +32,7 @@ function inspectNozzles(take,trail){
     const visible=actor.group.visible&&actor.group.scale.x>.2
     assert.equal(actor.thrust.mesh.visible,visible)
     const motor=motors.value[slot]
-    assert.deepEqual(motor.toArray().slice(0,3),new Color(classes[actor.unit.key].paint).toArray())
+    assert.deepEqual(motor.toArray().slice(0,3),new Color(styles[classes[actor.unit.key].style].jet).toArray())
     for(const [x,y,z,r] of actor.jets){
       if(visible){
         assert.equal(index.getX(used),base)

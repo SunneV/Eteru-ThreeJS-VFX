@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
+import {torches} from './fleets/torches.js'
+import {flames} from './fleets/flames.js'
 
 const vertex=`
 attribute vec3 heading;
@@ -13,7 +15,7 @@ void main(){
   vec3 p=(modelViewMatrix*vec4(position,1.)).xyz;
   vec3 tangent=mat3(modelViewMatrix)*heading;
   vec3 width=cross(tangent,p);
-  p+=width/max(.0001,length(width))*uv.y*radius*(2.08+.21*motor.w);
+  p+=width/max(.0001,length(width))*uv.y*radius*(SPREAD+.21*motor.w);
   gl_Position=projectionMatrix*vec4(p,1.);
 }`
 const fragment=`
@@ -42,7 +44,7 @@ void main(){
 
 // Flight supplies the exact sampling function and gain. Transit toggles the
 // hull's strip range independently of the rest of the fleet.
-export function exhaust(color){
+export function exhaust(color,flame='ion'){
   const tint=new T.Color(color)
   function drive(t,sample,gain){
     drive.sample=sample
@@ -50,10 +52,21 @@ export function exhaust(color){
   }
   drive.motor=new T.Vector4(tint.r,tint.g,tint.b,1)
   drive.mesh={visible:true}
+  drive.flame=flame
   return drive
 }
 
+const plumes={...torches,...flames}
+const torch={name:'Ion exhaust',fragment,reach:8.4,history:.21,spread:2.08}
+
+// One draw for every kind of drive in the fleet.
 export function fleetExhaust(parent,actors,compact){
+  const kinds=Map.groupBy(actors,actor=>actor.thrust.flame)
+  const streams=[...kinds].map(([kind,ships])=>stream(parent,ships,compact,plumes[kind]??torch))
+  return (t,rate)=>{for(const update of streams)update(t,rate)}
+}
+
+function stream(parent,actors,compact,{name,fragment,reach,history,spread,soot}){
   const steps=compact?8:18
   const uv=[],width=[],slot=[],index=[]
   const ranges=actors.map(({jets,thrust},hull)=>{
@@ -74,10 +87,12 @@ export function fleetExhaust(parent,actors,compact){
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)).setAttribute('radius',new T.Float32BufferAttribute(width,1))
   geo.setAttribute('slot',new T.Float32BufferAttribute(slot,1))
   const time={value:0},motors={value:actors.map(actor=>actor.thrust.motor)}
-  const mat=fxMaterial({vertex,fragment,defines:{HULLS:actors.length},uniforms:{motors,time},
-    transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
+  const mat=fxMaterial({vertex,fragment,defines:{HULLS:actors.length,SPREAD:spread.toFixed(2)},uniforms:{motors,time},
+    // Soot covers the sky behind it, every other plume only adds light.
+    ...(soot?{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}:{blending:T.AdditiveBlending}),
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
   const mesh=new T.Mesh(geo,mat)
-  mesh.name='Ion exhaust'
+  mesh.name=name
   mesh.frustumCulled=false
   parent.add(mesh)
   // Repack only the index buffer on entry, destruction or reverse seek.
@@ -106,10 +121,10 @@ export function fleetExhaust(parent,actors,compact){
       mask|=1<<n
       for(let i=0;i<=steps;i++){
         const u=i/steps
-        thrust.sample(t-u*.21*Math.min(thrust.motor.w,1)/rate,origin,q)
+        thrust.sample(t-u*history*Math.min(thrust.motor.w,1)/rate,origin,q)
         dir.set(-1,0,0).applyQuaternion(q)
         for(let j=0;j<jets.length;j++){
-          const [x,y,z,r]=jets[j],scale=(8.4+.68*Math.sin(t*rate*11+j))*thrust.motor.w*r
+          const [x,y,z,r]=jets[j],scale=(reach+.68*Math.sin(t*rate*11+j))*thrust.motor.w*r
           p.set(x-scale*u,y,z).applyQuaternion(q).add(origin)
           const a=offset+2*(j*(steps+1)+i)
           position.setXYZ(a,p.x,p.y,p.z).setXYZ(a+1,p.x,p.y,p.z)

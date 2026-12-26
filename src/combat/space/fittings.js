@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {temper} from './temper.js'
+import {styles} from './styles.js'
+import {finishOf} from './finishes.js'
 import {fxMaterial} from '../../core/material.js'
 
 // Keep the contiguous, closed pieces used for fracture and raycasts.
@@ -31,41 +33,23 @@ export function plateDetail(mesh,ends){
   }
 }
 
-const steel=`
-  // Stagger the plate pattern in local space, fade the joins below a
-  // pixel. Distant forms keep the same average albedo without sparkling.
-  vec3 plane=abs(facetNormal);
-  vec2 panelUV=plane.x>max(plane.y,plane.z)?facetPos.zy:plane.z>plane.y?facetPos.xy:facetPos.xz;
-  panelUV*=vec2(2.77,5.1);
-  vec2 width=clamp(fwidth(panelUV),.0001,1.);
-  panelUV.x+=.39*floor(panelUV.y);
-  vec2 local=fract(panelUV);
-  vec2 cell=floor(panelUV);
-  float stamp=fract(dot(fract(cell*vec2(.1031,.11369)),vec2(41.53,43.53)));
-  vec2 dist=min(local,1.-local);
-  vec2 channels=smoothstep(vec2(.003),width+vec2(.016),dist);
-  float seam=1.-min(channels.x,channels.y);
-  float edge=smoothstep(.018,.029,dist.y)*(1.-smoothstep(.032,.034+width.y,dist.y));
-  float level=1.-smoothstep(.048,.36,max(width.x,width.y));
-  float metal=.93+.32*(stamp-.5)-.57*seam;
-  diffuseColor.rgb*=mix(.88,metal,level);
-  diffuseColor.rgb+=vec3(.039,.052,.065)*edge*level;
-`
-
-export function laminate(){
-  const {bind,prepare}=temper()
-  const m=new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.5,metalness:.27,flatShading:true})
+export function laminate(style){
+  const {finish,cabin}=styles[style],look=finishOf(finish)
+  const {bind,prepare,trim}=temper()
+  trim.cabin.value.set(...new T.Color(cabin.color).toArray(),cabin.share)
+  // Curved shells carry their own normals, flat plates one per face.
+  const m=new T.MeshStandardMaterial({vertexColors:true,fog:false,...look.material})
   const fields='varying vec3 facetPos,facetNormal;\n'
   m.onBeforeCompile=program=>{
     program.vertexShader=fields+program.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nfacetPos=position;facetNormal=normal;')
     program.fragmentShader=fields+program.fragmentShader.replace('#include <color_fragment>',
-      '#include <color_fragment>\n'+steel)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor+=level*(.11*(stamp-.5)+.22*seam);')
-    bind(program)
+      '#include <color_fragment>\n'+look.pattern)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+level*('+look.rough+'),.08,1.);')
+    bind(program,look.gloss)
   }
-  m.customProgramCacheKey=()=>'fleet-laminate'
-  return {material:m,prepare}
+  m.customProgramCacheKey=()=>'fleet-'+finish
+  return {material:m,prepare,trim}
 }
 
 const vertex=`
@@ -74,11 +58,19 @@ attribute vec4 nozzle;
 varying vec3 tint;
 varying vec4 jet;
 varying float marker;
+varying vec3 seat;
 uniform float time;
 void main(){
+  seat=position;
   jet=nozzle;
   tint=color;
   marker=.93+.25*sin(position.x*1.7-time*3.1);
+  // Furnaces flicker, veins carry a slow pulse from bow to stern.
+#if UNREST==2
+  marker=.62+.55*sin(position.x*1.3+time*4.2)*sin(position.x*.7+time*2.1);
+#elif UNREST==1
+  marker=.95+.14*sin(time*11.+position.x*3.+position.y*5.)+.09*sin(time*23.+position.z*9.);
+#endif
   vec4 p=modelViewMatrix*vec4(position,1.);
   gl_Position=projectionMatrix*p;
 }`
@@ -86,9 +78,18 @@ const fragment=`
 varying vec3 tint;
 varying vec4 jet;
 varying float marker;
-uniform float time,gain;
+varying vec3 seat;
+uniform float time,gain,glow;
+uniform vec3 core;
 void main(){
-  vec3 color=tint*marker*2.35;
+  vec3 color=tint*marker*glow;
+#if UNREST==1
+  // Slag drifts over the melt and cracks open where it is thin.
+  vec2 flow=seat.xz*1.7+seat.y*1.3+vec2(.13,-.09)*time;
+  float slag=n2(flow+.8*n2(flow*1.9-time*.16));
+  float crack=1.-smoothstep(.0,.16,abs(slag-.5));
+  color=color*(.2+.75*smoothstep(.3,.75,slag))+vec3(1.,.62,.2)*glow*.62*crack;
+#endif
   if(jet.w>.5){
     float r=length(jet.xy);
     float start=smoothstep(.0,.28,gain);
@@ -97,14 +98,17 @@ void main(){
     float band=exp(-86.*(r-.68)*(r-.68))*swirl;
     color=vec3(.003,.007,.012);
     color+=tint*(.08+4.*band+hot*4.4)*start;
-    color+=vec3(.75,.92,1.)*hot*2.27*gain;
+    color+=core*hot*2.27*gain;
   }
   gl_FragColor=vec4(color,1.);
 }`
 
-export function indicators(lights,ranges,group,name){
+export function indicators(lights,ranges,group,name,style){
+  const lamp=styles[style].glow
   const time={value:0},gain={value:0}
-  const mesh=lights.mount(group,name+' · running lights',fxMaterial({vertex,fragment,uniforms:{time,gain}}))
+  const glow={value:lamp.gain},core={value:new T.Vector3(...lamp.core)}
+  const mesh=lights.mount(group,name+' · running lights',fxMaterial({vertex,fragment,
+    defines:{UNREST:lamp.unrest},uniforms:{time,gain,glow,core},fragmentChunks:lamp.unrest===1?['hash21_a','n2']:[]}))
   const {position:p}=mesh.geometry.attributes
   const jet=new T.BufferAttribute(new Float32Array(p.count*4),4)
   for(const [start,end,y,z,r] of ranges){

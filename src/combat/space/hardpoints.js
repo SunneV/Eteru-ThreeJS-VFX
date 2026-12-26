@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {classes} from './classes.js'
 import {eclipseSeats} from './eclipse.js'
+import {styles} from './styles.js'
 
 // Mount coordinates are unscaled shipyard positions. Rotation, recoil,
 // muzzle flashes and projectiles always use the same local datum.
@@ -20,7 +21,20 @@ const mounts={
   eclipse:eclipseSeats.flatMap(row=>mirrored(...row)),
   monolith:[...mirrored(1.58,2.12,.76),...mirrored(1.58,-1.86,.76),...mirrored(-1.92,4.91,1.43),...mirrored(-1.92,-4.32,1.43)]
 }
-const length={caldera:.67,arbalest:.81,vesper:.98,rampart:1.28,meridian:1.33,aerie:1.11,monolith:1.38,eclipse:.88}
+const bow=(x,y=0)=>[[x,y,0]]
+Object.assign(mounts,{
+  // Slot 0 of an Ironclad sits inside the muzzle of its fixed giant.
+  solstice:[...bow(5.3,-.15),[1.9,.7,0],[1.9,-.7,0],...mirrored(.9,.1,.8)],
+  aureole:[...bow(9,-.24),[3.3,1.12,0],[3.3,-1,0],...mirrored(-1.8,3.22,3.12),...mirrored(-1.8,-3.02,3.12),
+    ...mirrored(2.4,.05,1.08),...mirrored(0,.1,1.5)],
+  anvil:[[3.85,-.7,2.02],[2.9,1.23,.7],[-2.6,1.66,-.4],[2.7,-.86,-.6],[-2.6,-1.38,.2]],
+  crucible:[[6.95,.13,3.3],[4.9,1.42,-1.35],[4.9,1.42,.35],[-6.6,1.7,-1.5],[4.6,-1.86,-1.3],[4.6,-1.86,.6],[-5,-2.11,0]],
+  thresher:[...bow(4.3),...mirrored(.6,.62,1.05),...mirrored(-1.2,.6,.95)],
+  leviathan:[...bow(6.9,-.2),...mirrored(2.6,1.5,2.05),...mirrored(.2,1.9,2.2),...mirrored(-2.4,1.3,1.6)],
+  prisma:[...bow(4.9),...mirrored(.9,-.6,1.05),[.9,1.2,0]],
+  cathedra:[...bow(6.1),[-.1,2.4,0],[-.1,-2.2,0],...mirrored(1.7,1.5,1.3),...mirrored(1.7,-1.3,1.3)]
+})
+const length={solstice:.36,aureole:.44,anvil:.95,crucible:1.22,thresher:.42,leviathan:.6,prisma:.4,cathedra:.6,caldera:.67,arbalest:.81,vesper:.98,rampart:1.28,meridian:1.33,aerie:1.11,monolith:1.38,eclipse:.88}
 
 function station(key,point,slot,battery){
   const [x,y,z]=point
@@ -29,7 +43,7 @@ function station(key,point,slot,battery){
   if(battery)pivot.z+=Math.sign(z)*size*.125
   else if(key==='monolith')pivot.z+=Math.sign(z)*size*.08
   else pivot.y+=Math.sign(y)*size*.119
-  return {pivot,size,slot,battery,orders:[]}
+  return {pivot,size,slot,battery,bare:!!styles[classes[key].style]?.bare,orders:[]}
 }
 
 export function hardpoints(key){

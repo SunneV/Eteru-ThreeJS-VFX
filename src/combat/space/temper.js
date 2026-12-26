@@ -9,6 +9,9 @@ uniform vec3 sunVector,planetVector,planetTint;
 uniform vec4 breaches[${limit}];
 uniform int woundCount;
 uniform float scorchSize;
+uniform vec3 hullSize;
+uniform vec4 cabin,hearths[3];
+uniform float decks;
 float chipGrain(vec2 p){
   vec3 q=fract(p.xyx*vec3(.113,.097,.112));
   q+=dot(q,q.yzx+17.71);
@@ -23,6 +26,28 @@ float patina(vec2 p){
 }
 `
 
+// Rows of lit cabins. A deck glows in long runs and leaves calm plates in
+// between; below a pixel the rows fade to their average light.
+const cabins=`
+  if(cabin.w>0.){
+    vec2 deck=vec2(facetPos.x*15.,facetPos.y*8.6);
+    vec2 thin=fwidth(deck);
+    vec2 berth=floor(deck),pane=abs(fract(deck)-.5);
+    float run=step(1.-cabin.w*.62,chipGrain(vec2(berth.y*3.1,floor(berth.x/23.)+berth.y)));
+    run*=smoothstep(.5,.7,abs(facetNormal.z))*step(length(facetPos.yz),decks);
+    float lit=step(.3,chipGrain(berth+vec2(3.7,9.1)));
+    vec2 glass=1.-smoothstep(vec2(.27,.13),vec2(.27,.13)+max(thin,vec2(.02)),pane);
+    float close=1.-smoothstep(.4,1.3,max(thin.x,thin.y));
+    outgoingLight*=1.-.5*run*close*(1.-smoothstep(.24,.3,pane.y));
+    outgoingLight+=cabin.rgb*run*mix(.075,lit*glass.x*glass.y*(1.3+1.4*chipGrain(berth)),close);
+  }
+  for(int i=0;i<3;i++){
+    vec3 ray=hearths[i].xyz-facetPos;
+    float reach=dot(ray,ray)/max(.0001,hearths[i].w*hearths[i].w);
+    float facing=.35+.65*clamp(dot(normalize(ray),facetNormal),0.,1.);
+    outgoingLight+=cabin.rgb*(diffuseColor.rgb+.03)*step(.001,hearths[i].w)*facing*4.6*exp(-2.4*reach);
+  }
+`
 const finish=`
   // Both normals and the view vector use camera space.
   vec3 sun=mat3(viewMatrix)*sunVector;
@@ -41,6 +66,7 @@ const finish=`
   outgoingLight+=planetTint*(.024*fill*fill+.033*rim*rim);
   outgoingLight+=glint*(.065*key*rim+.075*sheen+.27*sheen*sheen*sheen)*(1.-.86*level*seam);
 
+  /*gloss*/
   // Cool a hot annulus into exposed metal surrounded by soot. Sample
   // only the nearest wound so repeated hits cannot overlap to white.
   vec3 offset=vec3(0.);
@@ -86,9 +112,13 @@ export function temper(){
     planetTint:{value:new T.Vector3(.6,.7,.9)},
     breaches:{value:wounds},woundCount:count,scorchSize:{value:1}
   }
-  function bind(program){
-    Object.assign(program.uniforms,parameters)
-    program.fragmentShader=uniforms+program.fragmentShader.replace('#include <opaque_fragment>',finish+'\n#include <opaque_fragment>')
+  // Set once by the shipyard: extent, window light, how far from the keel
+  // anybody lives and up to three hearths.
+  const trim={hullSize:{value:new T.Vector3(1,1,1)},cabin:{value:new T.Vector4()},decks:{value:99},
+    hearths:{value:Array.from({length:3},()=>new T.Vector4())}}
+  function bind(program,gloss=''){
+    Object.assign(program.uniforms,parameters,trim)
+    program.fragmentShader=uniforms+program.fragmentShader.replace('#include <opaque_fragment>',finish.replace('/*gloss*/',gloss+cabins)+'\n#include <opaque_fragment>')
   }
   function prepare(world,plan,unit,packets){
     parameters.sunVector.value.copy(world.sun)
@@ -112,5 +142,5 @@ export function temper(){
       }
     }
   }
-  return {bind,prepare}
+  return {bind,prepare,trim}
 }
