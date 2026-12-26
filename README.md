@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>5,044 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>5,057 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ Explore the [animated wards](docs/WARDS.md) and [Space Game effects](docs/SPACE-
 
 **v2026.12.24 · Happy New Year**
 
-Wave a flag made of nothing but sparks. The new category [Flags](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&cat=flags&src=github) has 51 countries, 45 of them from Europe: every flag climbs out of the grass, flies in the wind and breaks into fireworks of its own colours. Watch [Happy New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year&src=github), a scene with music, where a golden [clock](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4963&src=github) breaks at midnight and the new year catches fire. All wings of the library have weight now: the body moves first and the feathers are torn after it. Effects that were missing on phones show up again.
+Wave a flag made of nothing but sparks. The new category [Flags](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&cat=flags&src=github) has 64 countries on six continents, 45 of them from Europe: every flag climbs out of the grass, flies in the wind and breaks into fireworks of its own colours. Watch [Happy New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year&src=github), a scene with music, where a golden [clock](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4963&src=github) breaks at midnight and the new year catches fire. All wings of the library have weight now: the body moves first and the feathers are torn after it. Effects that were missing on phones show up again.
 
 **v2026.12.23 · Merry Christmas**
 
@@ -171,7 +171,7 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 59 blocks, 200 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,044 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,057 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
 | [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 fantasy attacks, 12 fantasy fight plans, 14 [fleet plans](docs/SPACE-COMBAT.md), 11 hulls, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels and a Christmas night, all with sound, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |

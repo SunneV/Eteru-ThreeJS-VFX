@@ -22,7 +22,7 @@ float drawnAt(float part){float w=2.356*max(0.,part-.07)/.56;return 1.-exp(-.8*w
 // burns before it is lit again, its size.
 //   0 a field of colour  1 a star  2 the frayed edge  3 the staff  4 torn off
 //   by the wind  5 dark smoke  6 a head that leads, or what it sheds
-export const flight=heads+gl`
+const flightOf=lifted=>heads+gl`
 uniform vec4 ways,staff;
 uniform vec3 heart;
 // ways: how it forms, how it ends, the ground, seconds a spark burns at the
@@ -102,7 +102,7 @@ vec3 homeAt(float t,float back){
   // Metres downwind. A gust draws the tongues out.
   float go=own.y*cloth.y*(.55+.90*c.x)*(1.+1.5*blown)*still,edge=k>1.5?sign(seat.y-.5)*step(.5,abs(seat.y-.5)):0.;
   q+=vec2((x-(k>1.5?0.:.32))*go/cloth.x,((c.y-.5)*.45+edge*(.30+.5*c.y))*x*go/cloth.y);
-  q.x=max(q.x,0.);lift=(c.z-.5)*.05*cloth.y*still;
+  q.x=max(q.x,0.);lift=(c.z-.5)*.05*cloth.y*still${lifted};
   }
   return clothAt(q,t,deep)+front*lift;
 }
@@ -205,3 +205,7 @@ vec3 sparkAt(float t,float back){
   return t>go?fallAt(t-go,home):formAt(t,home);
 }
 `
+export const flight=flightOf('')
+// In a fine drawing the sparks of a sign stay in the cloth: a spoke is thinner
+// than the way by which the others float before and behind it.
+export const steadyFlight=flightOf('*min(1.,own.y*33.)')

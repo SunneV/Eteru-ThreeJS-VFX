@@ -1,14 +1,16 @@
 import {maps} from './maps.data.js'
 
 // The countries in the order of the library: first the eighteen that have a
-// greeting, by its code, then the rest of Europe by the code of the country.
+// greeting, by its code, then the rest of Europe and at last thirteen from the
+// other continents, by the code of the country.
 // What is no field, stripe or disc is a spark of its own: a star.
 export const countries=['pl','us','de','en','ja','ko','zh','es','pt','br','fr','tr','th','uk','it','cs','hu','ru',
   'nl','be','se','no','dk','fi','ie','is','ch','at','gr','hr','sk','si','rs','ba','me',
-  'mk','al','xk','bg','ro','md','lt','lv','ee','by','lu','mt','cy','ge','am','az']
+  'mk','al','xk','bg','ro','md','lt','lv','ee','by','lu','mt','cy','ge','am','az',
+  'ca','in','au','ph','mx','ar','id','pk','bd','vn','za','eg','ng']
 export const WHITE='#ebecf3',GOLD='#ffb43a'
 
-// A star: [across, up, radius, turn in radians]. Across and up run from 0 to 1
+// A star: [across, up, radius, turn in radians, points if they are not five]. Across and up run from 0 to 1
 // from the lower corner at the staff, the radius is a share of the height.
 // The United States: fifty in nine rows of six and five, on a union of two
 // fifths of the length and seven of thirteen stripes.
@@ -31,7 +33,13 @@ const globe=()=>sky.map(([x,y,order])=>[.5+x/210/21,.5-y/210/14,[.0158,.0140,.01
 const row=()=>Array.from({length:7},(_,k)=>[(27.4+12*k)/144,1-(k+1)/8,.062,0])
 const arc=()=>[-1,1].flatMap(side=>[[8.6,15.2],[25.4,17.2],[41,21.4]].map(([x,y])=>[.5+side*x/144,1-y/96,.046,0]))
 const three=()=>[[-5.6,20.4],[5.6,20.4],[0,26]].map(([x,y])=>[(38+x)/144,1-y/96,.026,0])
-const drawn={us:union,zh:small,br:globe,ba:row,xk:arc,si:three},dyes={zh:1,si:3}
+// Australia: the Southern Cross in the free half. The law counts from its middle
+// in shares of its length and height. Four stars have seven points, the smallest
+// one five. Its great star is a figure of many sparks (signs.js).
+const cross=()=>[[0,1/3,1/14,7],[-1/4,1/16,1/14,7],[0,-1/3,1/14,7],[2/9,31/240,1/14,7],[1/10,-1/24,1/24,5]].map(([x,y,r,points])=>[.75+x/2,.5+y,r,0,points])
+// The Philippines: a star in each corner of the triangle, and each points to it.
+const corners=()=>[[-1/2,Math.sqrt(3)/2],[-1/2,-Math.sqrt(3)/2],[1,0]].map(([x,y])=>[(27.7+x*40.6)/144,.5+y*40.6/96,.050,Math.atan2(x,y)])
+const drawn={us:union,zh:small,br:globe,ba:row,xk:arc,si:three,au:cross,ph:corners},dyes={zh:1,si:3,ph:3}
 export const starsOf=code=>drawn[code]?.()??[]
 // The number of the colour a star burns in.
 export const starTone=code=>dyes[code]??burning(code).indexOf(WHITE)

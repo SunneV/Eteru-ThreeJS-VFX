@@ -1,7 +1,9 @@
 import {countries,lightsOf} from '../../shared/flags/countries.js'
 import {MIDDLE,SHOW} from './timing.js'
 
-const first=4966
+// The thirteen countries from the other continents came after the Space Game: a
+// second block of ids.
+const FIRST=51,idOf=i=>i<FIRST?4966+i:5045+i-FIRST
 // Country, its name in the title, what one sees, and the words one looks for.
 const flags=[
   ['Poland','Poland','Sparks climb out of the grass, break, and stream together to the white and red flag of Poland. It waves on a staff of gold until a second blow turns it into white and red rain.','polish polska white red eagle warsaw independence day november 11 constitution day may 3'],
@@ -54,12 +56,25 @@ const flags=[
   ['Cyprus','Cyprus','A copper island glows in a field of white sparks, and two green olive branches light up under it: the flag of Cyprus. It waves softly and falls like petals.','cypriot kypros white copper orange island olive nicosia independence day october 1'],
   ['Georgia','Georgia','A great red cross and four small ones light up in a field of white sparks: the flag of Georgia. It waves in the wind of the Caucasus until all five crosses burst.','georgian sakartvelo white red five crosses caucasus tbilisi independence day may 26'],
   ['Armenia','Armenia','Red, blue and apricot sparks lie down in three rows as the flag of Armenia. It waves like the evening sky over a mountain and falls as warm rain.','armenian hayastan red blue orange apricot tricolour caucasus yerevan independence day september 21'],
-  ['Azerbaijan','Azerbaijan','A white crescent and a star with eight points light up between blue, red and green sparks on the flag of Azerbaijan. It waves like a flame in the wind and scatters in the night.','azerbaijani azeri blue red green crescent star caucasus baku independence day may 28']
+  ['Azerbaijan','Azerbaijan','A white crescent and a star with eight points light up between blue, red and green sparks on the flag of Azerbaijan. It waves like a flame in the wind and scatters in the night.','azerbaijani azeri blue red green crescent star caucasus baku independence day may 28'],
+  ['Canada','Canada','A red maple leaf with eleven points lights up in a field of white sparks between two bands of red: the flag of Canada. It waves in the wind and comes down like leaves in autumn.','canadian maple leaf red white ottawa toronto montreal canada day july 1'],
+  ['India','India','A blue wheel with twenty-four spokes lights up between saffron, white and green sparks on the flag of India. It waves in a warm wind and bursts like a handful of coloured powder.','indian bharat tiranga tricolour saffron orange white green ashoka chakra wheel delhi mumbai republic day january 26 independence day august 15'],
+  ['Australia','Australia','The Southern Cross rises in a field of blue sparks beside the Union Jack and a great star with seven points: the flag of Australia. It waves in the night wind until its stars fly off over the grass.','australian aussie blue red white southern cross commonwealth star union jack canberra sydney melbourne australia day january 26'],
+  ['Philippines','the Philippines','A golden sun with eight rays and three stars light up in a white triangle beside blue and red sparks: the flag of the Philippines. It waves in the sea wind and breaks like a wave of light.','filipino pilipinas philippine sun stars triangle blue red white yellow manila independence day june 12'],
+  ['Mexico','Mexico','An eagle with a snake in its beak lands on a cactus between green, white and red sparks: the flag of Mexico. It waves in the night and opens like fireworks at a fiesta.','mexican mexicano green white red eagle snake cactus tricolour mexico city fiesta independence day september 16'],
+  ['Argentina','Argentina','A golden sun with a crown of fine rays rises between two bands of sky blue sparks: the flag of Argentina. It waves like a clear morning in the wind and comes down in blue and white.','argentine argentinian celeste light blue white sun of may buenos aires independence day july 9 flag day june 20'],
+  ['Indonesia','Indonesia','Red sparks settle over white ones and draw the flag of Indonesia into the night. It waves in a warm wind from the sea, breaks, and rains down in two colours.','indonesian merah putih red white jakarta bali java independence day august 17'],
+  ['Pakistan','Pakistan','A white crescent and its star light up in a field of deep green sparks beside a band of white: the flag of Pakistan. It waves in the night wind and falls as green and silver glitter.','pakistani green white crescent moon star islamabad karachi lahore independence day august 14 pakistan day march 23'],
+  ['Bangladesh','Bangladesh','A red sun of sparks rises in a field of green: the flag of Bangladesh. It waves like young rice in the wind until a blow scatters red light over the clearing.','bangladeshi bengali green red disc circle sun dhaka independence day march 26 victory day december 16'],
+  ['Vietnam','Vietnam','One great golden star lights up in a field of red sparks: the flag of Vietnam. It waves like a flame in the wind and bursts, and golden rain follows.','vietnamese viet nam red gold yellow star hanoi saigon ho chi minh city national day september 2'],
+  ['South Africa','South Africa','Six colours of sparks run together like two roads that become one and draw the flag of South Africa. It waves with a dark glow at the staff and breaks into all its colours at once.','south african rainbow nation green gold black white red blue pretoria cape town johannesburg freedom day april 27'],
+  ['Egypt','Egypt','A golden eagle shines on a band of white sparks between red fire and smouldering black: the flag of Egypt. It waves in the desert wind, and its embers glow on in the night.','egyptian misr red white black gold eagle of saladin cairo nile national day july 23'],
+  ['Nigeria','Nigeria','Green, white and green sparks stand side by side like fields along a bright river and form the flag of Nigeria. It dances in the wind and comes down as green and white rain.','nigerian naija green white abuja lagos independence day october 1']
 ]
 export const names=flags.map(f=>f[0])
 const at=t=>+(t/SHOW.last).toFixed(4)
 const contact=([t,power,type,span])=>({at:at(t),type,power,span,x:0,y:MIDDLE,point:[0,MIDDLE,0]})
-export const catalog=()=>flags.map(([,title,name,words],i)=>({id:first+i,cat:'flags',kind:'countryflag',country:i+1,short:'Flag of '+title,name,inspiration:'Flags',element:'Light',scaleTag:'epic',
+export const catalog=()=>flags.map(([,title,name,words],i)=>({id:idOf(i),cat:'flags',kind:'countryflag',country:i+1,short:'Flag of '+title,name,inspiration:'Flags',element:'Light',scaleTag:'epic',
   keywords:'flag country nation national day sparks fireworks celebration sport '+words,colors:lightsOf(countries[i]),size:1,energy:1,mods:[],loop:false,duration:SHOW.last,
   contacts:[[SHOW.blow,.8,'impact',.2],[SHOW.rip,1,'impact',.2]].map(contact),
   phases:[[0,'Gather'],[SHOW.climb,'Rise'],[SHOW.blow,'Bloom'],[SHOW.rip,'Impact'],[SHOW.rip+1.1,'Dissolve']].map(([t,label])=>[at(t),label])}))

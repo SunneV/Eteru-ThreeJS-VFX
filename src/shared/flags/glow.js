@@ -126,20 +126,12 @@ void main(){
 }
 `
 // Light is added. Only the smoke of a black field covers what lies behind it.
-export const headPaint=gl`
+const paintOf=starred=>gl`
 varying vec2 vFace;
 varying vec3 vDye,vHeart;
 varying vec4 vLook,vForm;
 varying float vKind;
-// Distance to a star of five points, below zero inside.
-float starred(vec2 p,float r){
-  const vec2 a=vec2(.809017,-.587785),b=vec2(-.809017,-.587785);
-  p.x=abs(p.x);p-=2.*max(dot(a,p),0.)*a;p-=2.*max(dot(b,p),0.)*b;
-  p.x=abs(p.x);p.y-=r;
-  vec2 e=.40*vec2(.587785,.809017)-vec2(0.,1.);
-  return length(p-e*clamp(dot(p,e)/dot(e,e),0.,r))*sign(p.y*e.x-p.x*e.y);
-}
-void main(){
+${starred}void main(){
   float r=length(vFace);
   if(vKind>4.5){
     float n=strata(vec3(vFace*1.5-vec2(vForm.y*.5,0.),vForm.x)),cover=smoothstep(.20,.95,(1.-r)*1.25+(n-.5)*1.3)*.54*vLook.x;
@@ -165,6 +157,24 @@ void main(){
   gl_FragColor=vec4(c*vLook.x,0.);
 }
 `
+export const headPaint=paintOf(`// Distance to a star of five points, below zero inside.
+float starred(vec2 p,float r){
+  const vec2 a=vec2(.809017,-.587785),b=vec2(-.809017,-.587785);
+  p.x=abs(p.x);p-=2.*max(dot(a,p),0.)*a;p-=2.*max(dot(b,p),0.)*b;
+  p.x=abs(p.x);p.y-=r;
+  vec2 e=.40*vec2(.587785,.809017)-vec2(0.,1.);
+  return length(p-e*clamp(dot(p,e)/dot(e,e),0.,r))*sign(p.y*e.x-p.x*e.y);
+}
+`)
+// Stars that say how many points they have: as many as their turn has whole
+// rounds. Their notches are as deep as the law of Australia wants them.
+export const pointedPaint=paintOf(`// Distance to a star, below zero inside.
+float starred(vec2 p,float r){
+  float part=3.14159265/floor(vForm.y/6.2831853+.5),a=abs(mod(atan(p.x,p.y)+part,2.*part)-part);
+  vec2 q=length(p)*vec2(sin(a),cos(a))-vec2(0.,r),e=.444*vec2(sin(part),cos(part))-vec2(0.,1.);
+  return length(q-e*clamp(dot(q,e)/dot(e,e),0.,r))*sign(q.y*e.x-q.x*e.y);
+}
+`)
 // Tails that bend: the same way, a little earlier. A seated spark draws a
 // tongue that lies on the fold it streams along.
 export const trailShape=rows=>looks+gl`

@@ -4,6 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Wave thirteen more flags made of sparks. [Flags](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&cat=flags) has 64 countries now. [Canada](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5045) lights its maple leaf, [India](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5046) its wheel with twenty-four spokes, [Australia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5047) the Southern Cross, and [Mexico](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5049) its eagle on the cactus. [The Philippines](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5048), [Argentina](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5050), [Indonesia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5051), [Pakistan](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5052), [Bangladesh](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5053), [Vietnam](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5054), [South Africa](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5055), [Egypt](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5056) and [Nigeria](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5057) are there too. **Parameters → Country** offers all of them in every flag.
 - Watch the spells of the archmages on a phone. On a narrow screen their camera backed up behind the mountains and showed only rock. It stays in the clearing now and takes a wider lens. The same holds for the ultimates.
 
 ## [2026.12.24] - 2026-12-24 · Happy New Year

@@ -12,8 +12,10 @@ const known=new Map(),grounds=new Map()
 // The union of America lies between fifty large stars: it needs more and finer
 // sparks, and they may come closer to a star. The crescent of Turkey is a sign.
 // The eagle of Albania is a hole in the red, the one of Montenegro is gold on
-// red: both need a fine edge. The great stars of Bosnia leave little blue.
-const dense={us:{tone:2,fine:2.3,clear:.86,free:.95},tr:{tone:1,fine:1.35,sign:1},al:{tone:0,fine:1.75,sign:1},me:{tone:1,fine:1.62,sign:1},ba:{tone:0,fine:1.14},xk:{tone:0,fine:1.06}}
+// red: both need a fine edge. The great stars of Bosnia leave little blue. The
+// leaf of Canada and the eagles of Mexico and Egypt are fine drawings.
+const dense={us:{fine:{2:2.3},clear:.86,free:.95},tr:{fine:{1:1.35},sign:1},al:{fine:{0:1.75},sign:1},me:{fine:{1:1.62},sign:1},ba:{fine:{0:1.14}},xk:{fine:{0:1.06}},
+  ca:{fine:{2:1.7},sign:1},mx:{fine:{3:4,4:4.6,5:4},sign:1},eg:{fine:{3:4.4},sign:1},pk:{fine:{2:2.3},sign:1}}
 
 export function groundOf(code){
   if(grounds.has(code))return grounds.get(code)
@@ -98,9 +100,9 @@ export function formationOf(code,many){
   const key=code+many
   if(known.has(key))return known.get(key)
   const cells=cellsOf(code),{field,list}=fieldsOf(cells),room=NX*NY/many,px=[],py=[],of=[],more=dense[code]
-  const small=list.map(({own,tone})=>{if(more?.sign&&more.tone===tone)return 1;const share=Math.min(1,Math.max(0,(own.length/cells.length-.004)/.05));return 1-share*share*(3-2*share)})
+  const small=list.map(({own,tone})=>{if(more?.sign&&more.fine[tone])return 1;const share=Math.min(1,Math.max(0,(own.length/cells.length-.004)/.05));return 1-share*share*(3-2*share)})
   const quota=list.map(({own,tone},f)=>{
-    const fine=more?.tone===tone?more.fine:(1+.9*small[f])*(isWhite(code,tone)?1.15:1)
+    const fine=more?.fine[tone]??(1+.9*small[f])*(isWhite(code,tone)?1.15:1)
     return own.length<room*.4?0:Math.max(1,Math.round(own.length*fine/room))
   })
   const put=(x,y,f)=>{px.push(x);py.push(y);of.push(f)},left=[...quota]

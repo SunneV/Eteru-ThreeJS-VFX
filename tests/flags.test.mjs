@@ -15,10 +15,12 @@ import {formationOf} from '../src/shared/flags/formation.js'
 import {CELLS} from '../src/shared/flags/maps.data.js'
 import {breaks,smouldering} from '../src/shared/flags/signs.js'
 
-const first=4966,ids=countries.map((_,i)=>first+i),seeds=Array.from({length:160},(_,i)=>i*7919+3)
+// The ids of the flags lie in two blocks. The Space Game stands between them.
+const ids=countries.map((_,i)=>i<51?4966+i:5045+i-51),seeds=Array.from({length:160},(_,i)=>i*7919+3)
 const order=('Poland United-States Germany United-Kingdom Japan South-Korea China Spain Portugal Brazil France Turkey Thailand Ukraine Italy Czechia Hungary Russia '+
   'Netherlands Belgium Sweden Norway Denmark Finland Ireland Iceland Switzerland Austria Greece Croatia Slovakia Slovenia Serbia Bosnia-and-Herzegovina Montenegro North-Macedonia Albania Kosovo '+
-  'Bulgaria Romania Moldova Lithuania Latvia Estonia Belarus Luxembourg Malta Cyprus Georgia Armenia Azerbaijan').split(' ').map(n=>n.replaceAll('-',' '))
+  'Bulgaria Romania Moldova Lithuania Latvia Estonia Belarus Luxembourg Malta Cyprus Georgia Armenia Azerbaijan '+
+  'Canada India Australia Philippines Mexico Argentina Indonesia Pakistan Bangladesh Vietnam South-Africa Egypt Nigeria').split(' ').map(n=>n.replaceAll('-',' '))
 const stateOf=(id,patch)=>({...defaultState(id),...patch}),copies=g=>g.instanceCount<1e9?g.instanceCount??1:1
 // Sparks of a field near and far, as an effect and over a greeting.
 const levels=[2300,1850,1200,980,600,480]
@@ -46,8 +48,8 @@ function toneAt(code,u,v){
   for(const byte of bytes){at+=(byte>>3)+1;if(at>cell)return byte&7}
 }
 
-test('51 flags stand on a shelf of their own, one for each country',()=>{
-  assert.equal(countries.length,51)
+test('64 flags stand on a shelf of their own, one for each country',()=>{
+  assert.equal(countries.length,64)
   assert.deepEqual(names,order)
   assert.deepEqual(effects.filter(e=>categoryKeyOf(e)==='flags').map(e=>e.id),ids)
   assert.equal(categories[categoryKeys.indexOf('flags')],'Flags')
@@ -63,7 +65,7 @@ test('51 flags stand on a shelf of their own, one for each country',()=>{
     assert.deepEqual(entry.colors,lightsOf(countries[i]))
     seen.add(JSON.stringify([mapOf(countries[i])[1],burning(countries[i]),starsOf(countries[i])])).add(entry.name).add(entry.keywords)
   })
-  assert.equal(seen.size,153,'two countries share a flag or words')
+  assert.equal(seen.size,192,'two countries share a flag or words')
 })
 
 test('the marks of a flag fall on its two blows',()=>{
@@ -93,8 +95,8 @@ test('every colour of a flag gets its sparks, and black ones only smoulder',()=>
     assert.ok(right>.97,code+' '+right)
     assert.equal(formationOf(code,1500),spots,'worked out once')
   }
-  assert.deepEqual(countries.filter(code=>burning(code).some(isBlack)).sort(),['be','de','ee','ko'])
-  assert.deepEqual(countries.filter(smouldering),['de','be','ee'],'the bars of Korea stay dark')
+  assert.deepEqual(countries.filter(code=>burning(code).some(isBlack)).sort(),['be','de','ee','eg','ko','za'])
+  assert.deepEqual(countries.filter(smouldering),['de','be','ee','za','eg'],'the bars of Korea stay dark')
 })
 
 // Colours of places that everybody knows: across from the staff, upwards.
@@ -114,7 +116,11 @@ const known={
   ro:'.17 .5 blue, .5 .5 gold, .83 .5 red',md:'.17 .5 blue, .5 .92 gold, .83 .5 red',lt:'.5 .85 gold, .5 .5 green, .5 .15 red',
   lv:'.5 .85 red, .5 .5 white, .5 .15 red',ee:'.5 .85 blue, .5 .5 black, .5 .15 white',by:'.6 .7 red, .6 .15 green',
   lu:'.5 .85 red, .5 .5 white, .5 .15 blue',mt:'.3 .3 white, .75 .5 red',cy:'.1 .5 white, .5 .57 gold, .9 .5 white',
-  ge:'.5 .5 red, .5 .9 red, .2 .97 white, .217 .8 red, .78 .2 red',am:'.5 .85 red, .5 .5 blue, .5 .15 gold',az:'.1 .85 blue, .1 .5 red, .1 .15 green, .583 .5 white'
+  ge:'.5 .5 red, .5 .9 red, .2 .97 white, .217 .8 red, .78 .2 red',am:'.5 .85 red, .5 .5 blue, .5 .15 gold',az:'.1 .85 blue, .1 .5 red, .1 .15 green, .583 .5 white',
+  ca:'.1 .5 red, .5 .55 red, .3 .9 white, .9 .5 red',in:'.5 .85 gold, .1 .5 white, .5 .5 blue, .5 .15 green',au:'.25 .75 red, .25 .25 white, .5 .1 blue, .95 .9 blue',
+  ph:'.7 .8 blue, .7 .2 red, .2 .5 gold, .05 .7 white',mx:'.1 .5 green, .5 .93 white, .9 .5 red, .5 .5 red',ar:'.5 .9 blue, .1 .5 white, .5 .5 gold, .5 .1 blue',
+  id:'.5 .75 red, .5 .25 white',pk:'.1 .5 white, .35 .9 green, .725 .633 white, .9 .2 green',bd:'.45 .5 red, .1 .1 green, .9 .5 green, .45 .75 red',vn:'.5 .5 gold, .5 .75 gold, .1 .5 red, .9 .9 red',
+  za:'.7 .9 red, .7 .5 green, .7 .1 blue, .05 .5 black, .05 .9 green',eg:'.5 .85 red, .1 .5 white, .5 .5 gold, .5 .15 black',ng:'.15 .5 green, .5 .5 white, .85 .5 green'
 }
 const nameOf=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return isBlack(hex)?'black':Math.min(r,g,b)>200?'white':b>r&&b>g?'blue':g>r?'green':g>130?'gold':'red'}
 
@@ -146,6 +152,19 @@ test('the signs of Korea and the great stars can be read at every level',()=>{
   }
 })
 
+test('the wheel and the suns keep their rays at every level',()=>{
+  // How often it turns from dark to light on the way round a circle.
+  const rays=(code,x,y,r,many)=>{
+    const own=formationOf(code,many).filter(s=>Math.abs(Math.hypot((s[0]-x)*1.5,s[1]-y)-r)<.030&&toneAt(code,s[0],s[1])===s[2]).map(s=>Math.atan2(s[1]-y,(s[0]-x)*1.5)).sort((a,b)=>a-b)
+    return own.filter((a,i)=>(i?a-own[i-1]:a+Math.PI*2-own.at(-1))>.09).length
+  }
+  for(const many of levels){
+    const spokes=rays('in',.5,.5,.10,many),sun=rays('ar',.5,.5,.13,many)
+    assert.ok(spokes===(many>1000?24:12),'the wheel of India has '+spokes+' spokes with '+many)
+    assert.ok(sun===(many>1500?32:16),'the Sun of May has '+sun+' rays with '+many)
+  }
+})
+
 test('the special sparks have their right number and their official places',()=>{
   const inside=([u,v],[x,y,r])=>Math.hypot((u-x)*1.5,v-y)<r*.9,us=starsOf('us'),br=starsOf('br'),zh=starsOf('zh')
   assert.equal(us.length,50)
@@ -165,9 +184,13 @@ test('the special sparks have their right number and their official places',()=>
   // No other spark burns inside a star.
   // The stars of Bosnia stand in line along the gold, the six of Kosovo in an arc.
   assert.deepEqual(['ba','xk','si'].map(c=>starsOf(c).length),[7,6,3])
-  for(const code of ['us','br','zh','ba','xk'])for(const s of starsOf(code))assert.ok(![2700,620].some(many=>formationOf(code,many).some(p=>inside(p,s))),code)
+  // The Southern Cross: four stars with seven points and one with five.
+  assert.deepEqual(starsOf('au').map(s=>s[4]??5).sort(),[5,7,7,7,7])
+  assert.ok(starsOf('au').every(([u])=>u>.5),'it stands in the half away from the staff')
+  assert.equal(starsOf('ph').length,3)
+  for(const code of ['us','br','zh','ba','xk','au','ph'])for(const s of starsOf(code))assert.ok(![2700,620].some(many=>formationOf(code,many).some(p=>inside(p,s))),code)
   for(const [i,code] of countries.entries()){
-    const take=built(stateOf(first+i,{lod:1}))
+    const take=built(stateOf(ids[i],{lod:1}))
     assert.equal(kindsIn(sparksOf(take))[1]??0,starsOf(code).length,code)
     take.free()
   }
@@ -182,7 +205,7 @@ test('an effect can show another country, and it burns in the colours of that on
   const mine=['#ff00ff','#00ffff','#ffff00']
   assert.equal(lightsIn(mine,9),mine,'colours of one\'s own stay')
   const print=patch=>{const take=built(stateOf(4966,{lod:2,...patch})),s=inputs(take)+[...sparksOf(take).attributes.seat.array].map(x=>x.toFixed(3));take.free();return s}
-  assert.equal(new Set(countries.map((_,i)=>print({country:i+1}))).size,51)
+  assert.equal(new Set(countries.map((_,i)=>print({country:i+1}))).size,64)
 })
 
 test('golden heads lead the sparks, and the largest sparks draw the tails',()=>{

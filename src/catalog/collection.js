@@ -7,8 +7,9 @@ import {takeOf} from '../core/forms.js'
 import {slug} from '../core/slug.js'
 import {reactions} from '../core/reactionSettings.js'
 
-// Packs fill the library in registration order (src/kinds.js). Classic
-// records come from the legacy catalog.
+// Packs fill the library (src/kinds.js), and it stands in the order of the IDs:
+// a pack that grew later has a second block of them. Classic records come from
+// the legacy catalog.
 const shelves=registeredPacks.filter(p=>p.catalog)
 export const categories=[...names,...shelves.flatMap(p=>(p.categories??[p]).map(c=>c.label))]
 // Categories are string keys (slug of the English label; a pack may name its
@@ -23,7 +24,7 @@ const from=(key,list)=>{for(const e of list)origin.set(e,key);return list}
 const builtins=[
   ...from('classic',original),
   ...shelves.flatMap(p=>from(p.key,p.catalog()))
-]
+].sort((a,b)=>a.id-b.id)
 export const effects=[...builtins,...from('custom',customEffects(builtins))]
 for(const e of effects){
   if(typeof e.cat==='string'){

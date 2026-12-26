@@ -1,4 +1,5 @@
 import {burning,isBlack,starsOf,WHITE} from './countries.js'
+import {inRays,raysIn} from './rays.js'
 
 // What a flag needs beside its fields of colour: signs that are placed spark
 // by spark, and the order in which its parts come together.
@@ -25,45 +26,49 @@ const barsOf=many=>{
     return [...lines,...rim,...broken.flatMap((is,i)=>is?two.flatMap(l=>[-.0125,.0125].map(d=>put(l,(i-1)*(BAR+GAP)+d,step*.9))):[])]
   })
 }
-// The great star of China and the star of Turkey are drawn by many sparks that
-// stand in line along its edges: across, up, radius, where its first point
-// looks, its colour. The size is that of the law.
-const NOTCH=.42,FIFTH=Math.PI/5,great={zh:[5/30,.75,.15,Math.PI/2,1],tr:[.553,.5,.125,Math.PI,1]}
-const corner=(k,r)=>{const a=k*FIFTH,far=(k%2?NOTCH:1)*r;return [Math.cos(a)*far,Math.sin(a)*far]}
-const inStar=(x,y,r,first)=>{
-  const a=Math.abs((((Math.atan2(y,x)-first)/(2*FIFTH)+.5)%1+1)%1-.5)*2*FIFTH,s=NOTCH*Math.sin(FIFTH)
-  return Math.hypot(x,y)<r*s/(Math.cos(a)*s-Math.sin(a)*(NOTCH*Math.cos(FIFTH)-1))
+// The great stars are drawn by many sparks that stand in line along their
+// edges: across, up, radius, where the first point looks, the colour. The size
+// is that of the law. Then how many points, how deep the notches are, the lines
+// of sparks from the edge to the middle, and how fine they are.
+const great={zh:[5/30,.75,.15,Math.PI/2,1],tr:[.553,.5,.125,Math.PI,1],au:[.25,.25,.15,Math.PI/2,1,7,4/9,[.96,.72,.48,.24],.78],
+  pk:[.72465,.63287,.1,Math.atan2(96,108),2,5,.40,[.96,.66,.36,.10],.62],vn:[.5,.5,.3,Math.PI/2,1,5,.382,[.97,.80,.63,.46,.29,.12],.94]}
+const corner=(k,r,part,notch)=>{const a=k*part,far=(k%2?notch:1)*r;return [Math.cos(a)*far,Math.sin(a)*far]}
+const inStar=(x,y,[,,size,first,,points=5,notch=.42],grown)=>{
+  const part=Math.PI/points,r=size*grown,a=Math.abs((((Math.atan2(y,x)-first)/(2*part)+.5)%1+1)%1-.5)*2*part,s=notch*Math.sin(part)
+  return Math.hypot(x,y)<r*s/(Math.cos(a)*s-Math.sin(a)*(notch*Math.cos(part)-1))
 }
-function starOf([x,y,r,first,tone],step){
-  const c=Math.cos(first),s=Math.sin(first)
-  return [.95,.53,.16].flatMap(scale=>{
+function starOf([x,y,r,first,tone,points=5,notch=.42,lines=[.95,.53,.16],fine=1],room){
+  const step=room*fine,c=Math.cos(first),s=Math.sin(first),around=Math.PI/points
+  return lines.flatMap(scale=>{
     const each=Math.max(1,Math.round(.70*r*scale/step))
-    return Array.from({length:10*each},(_,i)=>{
-      const k=Math.floor(i/each),part=i%each/each,[a,b]=[corner(k,r*scale),corner(k+1,r*scale)],px=a[0]+(b[0]-a[0])*part,py=a[1]+(b[1]-a[1])*part
+    return Array.from({length:2*points*each},(_,i)=>{
+      const k=Math.floor(i/each),part=i%each/each,[a,b]=[corner(k,r*scale,around,notch),corner(k+1,r*scale,around,notch)],px=a[0]+(b[0]-a[0])*part,py=a[1]+(b[1]-a[1])*part
       return [x+(px*c-py*s)/1.5,y+px*s+py*c,tone,step*(scale>.5?1:.8)]
     }).filter((_,i)=>scale>.2||i%2)
   })
 }
 // Is this place kept free for signs? Across and up from 0 to 1.
 export function keptIn(code,u,v){
-  if(great[code]){const [x,y,r,first]=great[code];return inStar((u-x)*1.5,v-y,r*1.13,first)}
-  if(code!=='ko')return false
+  if(great[code]){const [x,y]=great[code];return inStar((u-x)*1.5,v-y,great[code],1.13)}
+  if(code!=='ko')return inRays(code,u,v)
   return signs.some(({out,along,middle})=>{
     const x=(u-.5)*1.5-middle[0],y=v-.5-middle[1]
     return Math.abs(x*along[0]+y*along[1])<SPAN/2+RIM+.009&&Math.abs(x*out[0]+y*out[1])<DEEP/2+RIM+.009
   })
 }
-export const placedIn=(code,many)=>code==='ko'?barsOf(many):great[code]?starOf(great[code],stepOf(many)):[]
+export const placedIn=(code,many)=>code==='ko'?barsOf(many):great[code]?starOf(great[code],stepOf(many)):raysIn(code,stepOf(many))
 // For tests: the places of all broken bars.
 export const breaks=()=>signs.flatMap(({out,middle,broken})=>broken.flatMap((is,i)=>is?[[.5+(middle[0]+out[0]*(i-1)*(BAR+GAP))/1.5,.5+middle[1]+out[1]*(i-1)*(BAR+GAP)]]:[]))
 
 // When a spark comes home, from 0 to 1: the side of the staff first, and in
 // between what the flag tells. The sun of Japan rises before its sky, the
 // diamond of Brazil opens from the middle, the wheat of Ukraine grows from
-// below, and the crosses of the Union Jack stand before its blue.
+// below, and the crosses of the Union Jack stand before its blue. The leaf of
+// Canada, the suns, the wheel and the stars stand before their fields.
 const far=(u,v)=>Math.min(1,Math.hypot((u-.5)*1.5,v-.5)/.9),near=(a,b)=>(u,v,tone)=>tone===a?.1:b
 const tales={ja:(u,v,tone)=>tone===1?.35*v:.35+.65*far(u,v),br:far,uk:(u,v)=>v,en:(u,v,tone)=>tone===2?.1+.25*u:tone===1?.45:.8,tr:near(1,.7),zh:near(1,.7),
-  cs:(u,v,tone)=>tone===2?.5*u:.6,ko:(u,v,tone)=>tone===1||tone===2?.1:.35+.65*far(u,v),pt:far,es:(u,v)=>Math.abs(v-.5)*2}
+  cs:(u,v,tone)=>tone===2?.5*u:.6,ko:(u,v,tone)=>tone===1||tone===2?.1:.35+.65*far(u,v),pt:far,es:(u,v)=>Math.abs(v-.5)*2,ca:near(2,.6),in:(u,v,tone)=>tone===3?.1:.35+.65*far(u,v),au:near(1,.6),ph:near(3,.6),ar:near(2,.6),pk:near(2,.7),bd:(u,v,tone)=>tone===1?.35*v:.35+.65*far(u,v),vn:near(1,.7),
+  za:(u,v,tone)=>tone>1&&tone<4?.5*u:.7,mx:far,eg:(u,v)=>Math.abs(v-.5)*2}
 export const orderOf=(code,u,v,tone)=>tales[code]?.35*u+.65*tales[code](u,v,tone):u
 
 // Black fields that only smoulder. In Korea black is left out.
