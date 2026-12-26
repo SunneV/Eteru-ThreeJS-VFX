@@ -42,29 +42,34 @@ const hide=`
 `
 const wet=`
   // The body stays close to black. Its colour comes from film and gloss.
-  outgoingLight*=.42;
+  // Fins are skin and swallow the sun, only the shell throws it back.
+  outgoingLight*=mix(.09,.42,shell);
+  outgoingLight+=vColor.rgb*vec3(1.1,.5,1.5)*(1.-shell)*.16;
   vec3 eye=normalize(vViewPosition);
-  float facing=clamp(dot(normal,eye),0.,1.),edge=1.-facing;
+  float facing=clamp(dot(normal,eye),0.,1.),edge=min(.9,1.-facing);
   vec3 back=reflect(-eye,normal),star=mat3(viewMatrix)*sunVector;
   // A sky in the reflection: one cold band, a violet floor and the star.
   float band=exp(-9.*(back.y-.36)*(back.y-.36));
   vec3 sky=vec3(.0,.095,.14)*band+vec3(.13,.015,.2)*smoothstep(.3,-.7,back.y);
   float glare=max(0.,dot(back,star));
   float gloss=mix(.24,1.,shell)*(1.-.8*min(1.,organ));
-  float schlick=.09+.91*edge*edge*edge*edge;
+  float schlick=.09+(.3+.61*shell)*edge*edge*edge*edge;
   outgoingLight+=sky*gloss*(.2+2.1*schlick);
   // A film on the shell: violet when it faces the eye, teal on the turn.
   float slide=smoothstep(.3,.86,edge+.16*sin(facetPos.x*1.3+tissue.y)-.1*normal.y);
   vec3 film=mix(vec3(.1,.006,.21),vec3(.0,.105,.115),slide);
   float lit=.25+.75*max(0.,dot(normal,star)*.6+.4);
   outgoingLight+=film*lit*lit*shell*(.72+.2*ring*level);
-  outgoingLight+=(vec3(1.,.9,1.)*1.2*exp(120.*(glare-1.))+film*7.*exp(15.*(glare-1.)))*gloss;
-  outgoingLight+=mix(vec3(.27,.05,.42),vec3(.03,.38,.41),clamp(.5+.8*normal.y,0.,1.))*edge*edge*edge*edge*.8;
+  outgoingLight+=(vec3(1.,.9,1.)*1.2*exp(120.*(glare-1.))+film*7.*shell*exp(15.*(glare-1.)))*gloss*(.3+.7*shell);
+  // A fin seen along its plane would be one pale sheet, so the rim follows
+  // how fast the surface turns away and not the angle alone.
+  float turning=clamp(length(fwidth(normal))*9.,0.,1.);
+  outgoingLight+=mix(vec3(.27,.05,.42),vec3(.03,.38,.41),clamp(.5+.8*normal.y,0.,1.))*edge*edge*edge*edge*(.16+.74*turning);
   // The pulse runs from the heart to both ends.
   float heart=.5+.5*sin(time*2.3-abs(facetPos.x)*.74+tissue.y*.2);
   heart*=heart;
   heart*=heart;
-  outgoingLight+=mix(vec3(.01,.3,.2),vec3(.16,2.3,1.15),heart)*vein*(.34+1.5*heart)*(.4+.6*facing);
+  outgoingLight+=mix(vec3(.01,.3,.2),vec3(.16,2.3,1.15),heart)*vein*(.5+1.5*heart)*(.62+.38*facing);
   // A sac is a dark bag of light with something curled up in it. A lamp,
   // with more light than one, burns through.
   float sac=clamp((1.-organ)*3.,0.,1.)*step(.01,organ);
