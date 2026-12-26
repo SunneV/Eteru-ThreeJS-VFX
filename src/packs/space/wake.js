@@ -63,7 +63,8 @@ export function wakesOf(uniforms,{veil=1,linger=0,mode,force=1},variant){
     let level=0
     for(let i=0;i<maxWakes;i++){
       const contact=contacts[i]
-      if(!contact||contact.age<0){list[i].w=-1;force6[i]=0;continue}
+      // Clear the whole slot, or a seek back keeps the direction of the hit.
+      if(!contact||contact.age<0){list[i].set(0,0,1,-1);force6[i]=0;continue}
       const {point,age,weight=1}=contact
       if(bow)dir.copy(site)
       else dir.subVectors(point,center).divide(radii).normalize()
