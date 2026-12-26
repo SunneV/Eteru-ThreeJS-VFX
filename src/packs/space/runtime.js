@@ -10,11 +10,14 @@ import {makeField} from './field.js'
 const radii=[
   [2.91,2.91,2.91],[3.3,2.72,2.9],[3.45,2.52,2.66],[3.22,2.67,2.9],
   [3.7,2.36,2.67],[4.15,2.08,2.55],[2.75,2.88,2.74],[4.22,1.89,2.41],
-  [3.53,2.46,2.9],[2.84,2.84,2.84],[3.82,2.31,2.44],[2.83,2.83,2.83]
+  [3.53,2.46,2.9],[2.84,2.84,2.84],[3.82,2.31,2.44],[2.83,2.83,2.83],
+  // The six veiled shields.
+  [2.95,2.62,2.95],[3.9,2.1,2.5],[2.6,3.05,2.6],[3.6,2.3,2.62],[2.9,2.75,2.9],[3.2,2.6,2.75]
 ]
 // Each field has a reference munition in the isolated gallery. The fleet
 // scene can override both independently via the public IDs.
-const interceptors=['helix','laser','prism','solar','rocket','arc','drill','rail','plasma','void','twin','crescent']
+const interceptors=['helix','laser','prism','solar','rocket','arc','drill','rail','plasma','void','twin','crescent',
+  'pulsar','rail','arc','plasma','comet','laser']
 const {sin,PI}=Math
 const {smoothstep}=T.MathUtils
 const strength=s=>s.viewMode==='normal'?0:Math.min(1,(s.travel??.74)/.74)

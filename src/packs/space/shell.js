@@ -6,7 +6,7 @@ import {veiled,wakeSpace} from './wake.js'
 
 // A shattered lamina has a centre of mass and barycentric edges of its own.
 // Local directions are kept separately so that the highlights stay attached.
-function plates(detail){
+export function plates(detail){
   const sphere=new T.IcosahedronGeometry(1,detail)
   const pos=sphere.attributes.position,centres=new Float32Array(pos.count*3)
   const corners=new Float32Array(pos.count*3)
@@ -30,10 +30,10 @@ export const fieldSpace=`
   uniform vec3 strikeSites[${maxShots}];
   uniform float fieldShots,fieldDelay,explosive;
   uniform float ruptured,feeding,cycle,extent,limit,layer,amplitude,reach,shed,stand;
-  varying vec3 vDir,vEye,vNormal,vEdge;
+  varying vec3 vDir,vEye,vNormal,vEdge,vGaze;
   varying float fragmentAlpha;
 `+wakeSpace
-const vertex=fieldSpace+`
+export const shellVertex=(bump='')=>fieldSpace+`
   attribute vec3 facetCentre,corner;
   void main(){
     vec3 n=position;
@@ -43,6 +43,7 @@ const vertex=fieldSpace+`
     float gap=.064+.014*sin(2.*cycle+3.*n.y);
     // Reveal the charged area at the full protective radius, outside the hull.
     vec3 p=n*(1.+warp*amplitude-layer*gap);
+    ${bump}
     float salt=hash(facetCentre.xy*91.+facetCentre.z+seed);
     float away=length(facetCentre-site);
     float lift=max(.0,age-stand-.025-.33*away-.13*salt)*ruptured;
@@ -62,6 +63,7 @@ const vertex=fieldSpace+`
     vec4 eye=modelViewMatrix*vec4(centre+p*radii,1.);
     vNormal=normalMatrix*(n/radii);
     vEye=eye.xyz;
+    vGaze=transpose(mat3(modelViewMatrix))*eye.xyz;
     gl_Position=projectionMatrix*eye;
   }
 `
@@ -156,6 +158,7 @@ const eclipse=fieldSpace+`
 `
 
 export function hull(effect,variant){
+  const vertex=shellVertex()
   const {options,uniforms,add}=effect
   const simple=options.lod>=2||options.quality==='eco'
   const outside=plates(simple?7:options.lod===1?10:15)
