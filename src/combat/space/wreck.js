@@ -100,8 +100,10 @@ export function ruinMaterial(base,uniforms,tinted=true){
   material.side=T.DoubleSide
   material.userData.ruin=uniforms
   material.transparent=false
+  // Keep the hull's own patch as it is now: the profiler wraps live hooks.
+  const hull=own?base.onBeforeCompile:null
   material.onBeforeCompile=(program,renderer)=>{
-    if(own)base.onBeforeCompile(program,renderer)
+    hull?.call(base,program,renderer)
     Object.assign(program.uniforms,uniforms)
     program.vertexShader=motion+program.vertexShader
       .replace('#include <defaultnormal_vertex>','objectNormal=ruinFace(objectNormal);\n#include <defaultnormal_vertex>')

@@ -4,6 +4,7 @@ import {shotPlan} from './shotPlan.js'
 import {lensMotion} from './cameraMotion.js'
 import {closeShots} from './closeShots.js'
 import {avoidBelt} from './beltLayout.js'
+import {tallness} from './heroShots.js'
 
 const {sin,cos,exp,max,min,abs,PI}=Math
 function pulse(t,events,key,fall){
@@ -173,6 +174,9 @@ export function orbitCamera(plan,framing,actors,pilots=[]){
     move(sec,frame)
     let half=close(sec,width,height,aim,frame)
     if(!half){
+      // A tall screen cannot hold both ends of the volley. After the cut it
+      // waits at the target and lets the fire come in.
+      if(actors.length>2)frame.travel=mix(frame.travel,.86+.14*frame.travel,tallness({width,height})*smooth((sec-shots.launch)/.19))
       center.lerpVectors(start,end,frame.exit)
       const open=formation(actors,t,width,height,frame.yaw,frame.pitch,center,tracked,nose)
       half=track.extent(frame,open,width,height)

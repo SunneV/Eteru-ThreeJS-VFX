@@ -5,6 +5,7 @@ import {createSpaceCombat} from '../src/combat/space/runtime.js'
 import {screenFlights} from '../src/combat/space/screenFlight.js'
 import {deployments} from '../src/combat/space/plan.js'
 import {launchRail} from '../src/combat/space/carrier.js'
+import {ruinMaterial} from '../src/combat/space/wreck.js'
 
 function run(input,check){
   const scene=createSpaceCombat(input)
@@ -127,4 +128,14 @@ test('a destroyed carrier separates at the authored seams, cools and rewinds',()
     c.update(death+.37)
     assert.deepEqual(wreck.position,after)
   })
+})
+
+test('a wreck keeps the hull patch it was built with, so a later wrap of the hull runs once',()=>{
+  const base=new T.MeshStandardMaterial()
+  let own=0,wrapped=0
+  base.onBeforeCompile=()=>{own++}
+  const ruin=ruinMaterial(base,{clock:{value:0}})
+  base.onBeforeCompile=()=>{wrapped++}
+  ruin.onBeforeCompile({uniforms:{},vertexShader:'',fragmentShader:''})
+  assert.deepEqual([own,wrapped],[1,0])
 })
