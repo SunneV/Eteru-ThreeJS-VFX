@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>5,058 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>5,064 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
 </p>
 
 <p align="center">
@@ -56,7 +56,15 @@
 
 ## What's new
 
-Explore the [animated wards](docs/WARDS.md) and [Space Game effects](docs/SPACE-GAME.md). In [Space Combat](docs/SPACE-COMBAT.md), choose a flight plan, equip both fleets, and follow a volley from the turret to the shield. Use the [local review dashboard](docs/REVIEW.md) to compare saved clips and rate the changes.
+**v2026.12.25 · Fleets at war**
+
+Which fleet would you join? [Space Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&src=github) sends five of them to war in your browser: 23 ships, 21 battle plans, 16 weapons and 18 shields, with sound. Watch [the clash of all five fleets](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=armada&entry=warp&attacker=aureole&leftWing=cathedra,rampart,solstice,heron,splinter&defender=leviathan&rightWing=crucible,thresher,anvil,lamprey,rivet&weaponId=5043&fieldId=5018&returnFire=1&counterWeaponId=5040&counterFieldId=5023&response=break&distance=48&salvos=3&screen=14&camera=cinema&seed=12&src=github), [a duel of two giants](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=titans&entry=warp&attacker=crucible&defender=aureole&weaponId=5043&fieldId=5028&returnFire=1&counterWeaponId=5044&counterFieldId=5020&response=break&distance=24&salvos=3&screen=10&camera=cinema&seed=105&src=github) or [a last stand](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=laststand&seed=5&camera=cinema&src=github). Every shield, beam and missile is [an effect for your own space game](docs/SPACE-GAME.md).
+
+| [Clash of five fleets](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=armada&entry=warp&attacker=aureole&leftWing=cathedra,rampart,solstice,heron,splinter&defender=leviathan&rightWing=crucible,thresher,anvil,lamprey,rivet&weaponId=5043&fieldId=5018&returnFire=1&counterWeaponId=5040&counterFieldId=5023&response=break&distance=48&salvos=3&screen=14&camera=cinema&seed=12&src=github) | [Shields that wake when they are hit](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017&src=github) |
+| :---: | :---: |
+| ![A capital ship loses its core in the middle of a fleet battle](docs/media/space-battle.gif) | ![A volley wakes the invisible shield of a mothership](docs/media/space-shield.gif) |
+
+[Words of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5058&src=github) writes any text you like, and every flag can wish a happy new year in the language of its country. The old [wards](docs/WARDS.md) move now, too. Compare saved clips and rate changes in the [local review dashboard](docs/REVIEW.md).
 
 **v2026.12.24 · Happy New Year**
 
@@ -171,8 +179,8 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 59 blocks, 200 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,058 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
-| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 fantasy attacks, 12 fantasy fight plans, 14 [fleet plans](docs/SPACE-COMBAT.md), 11 hulls, reactive mist and seven surface reactions |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,064 presets, live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 fantasy attacks, 12 fantasy fight plans, 21 [fleet plans](docs/SPACE-COMBAT.md), 23 ships of five fleets, reactive mist and seven surface reactions |
 | [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels and a Christmas night, all with sound, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, models for Roblox |
