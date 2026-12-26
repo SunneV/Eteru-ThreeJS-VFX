@@ -21,12 +21,12 @@ function plansOf(code){
     let left=NX,right=0,low=NY,high=0,x=0,y=0
     for(const at of own){const u=at%NX,v=Math.floor(at/NX);left=Math.min(left,u);right=Math.max(right,u);low=Math.min(low,v);high=Math.max(high,v);x+=u;y+=v}
     const wide=(right-left+1)/NX,tall=(high-low+1)/NY,share=own.length/(NX*NY),middle=[(x/own.length+.5)/NX,(y/own.length+.5)/NY]
-    const edge=left<1||right>NX-2||low<1||high>NY-2,kind=!edge?'sign':wide>.9&&tall>.9&&share<.4?'cross':wide>.9&&tall<.62?'row':tall>.9&&wide<.62?'column':'ground'
-    return {kind,middle,share}
+    const edge=left<1||right>NX-2||low<1||high>NY-2,part=!edge?'sign':wide>.9&&tall>.9&&share<.4?'cross':wide>.9&&tall<.62?'row':tall>.9&&wide<.62?'column':'ground'
+    return {part,middle,share}
   })
   // One after another: grounds, stripes, crosses. Without a sign the last stripe is the blow.
-  const rows=plans.filter(p=>p.kind==='row').sort((a,b)=>b.middle[1]-a.middle[1]),columns=plans.filter(p=>p.kind==='column').sort((a,b)=>a.middle[0]-b.middle[0])
-  const signs=plans.some(p=>p.kind==='sign'&&p.share>.004),turns=[plans.filter(p=>p.kind==='ground'),...rows.map(p=>[p]),...columns.map(p=>[p]),...plans.filter(p=>p.kind==='cross').sort((a,b)=>b.share-a.share).map(p=>[p])].filter(t=>t.length)
+  const rows=plans.filter(p=>p.part==='row').sort((a,b)=>b.middle[1]-a.middle[1]),columns=plans.filter(p=>p.part==='column').sort((a,b)=>a.middle[0]-b.middle[0])
+  const signs=plans.some(p=>p.part==='sign'&&p.share>.004),turns=[plans.filter(p=>p.part==='ground'),...rows.map(p=>[p]),...columns.map(p=>[p]),...plans.filter(p=>p.part==='cross').sort((a,b)=>b.share-a.share).map(p=>[p])].filter(t=>t.length)
   const last=signs?-.12:0
   turns.forEach((turn,i)=>turn.forEach(p=>{p.end=HIT+(turns.length>1?last-(FIRST+last)*(1-i/(turns.length-1)):last)}))
   const made={field,plans}
@@ -38,9 +38,9 @@ function plansOf(code){
 export function strikeOf(code,u,v){
   const {field,plans}=plansOf(code),x=Math.min(NX-1,Math.max(0,Math.floor(u*NX))),y=Math.min(NY-1,Math.max(0,Math.floor(v*NY))),at=y*NX+x,p=plans[field[at]]
   if(!p)return [HIT-RUN*(1-u),0]
-  if(p.kind==='sign')return [4+HIT-.05,Math.floor(p.middle[0]*63)+Math.min(.99,p.middle[1])]
-  let up=p.kind==='column'
-  if(p.kind==='cross'){
+  if(p.part==='sign')return [4+HIT-.05,Math.floor(p.middle[0]*63)+Math.min(.99,p.middle[1])]
+  let up=p.part==='column'
+  if(p.part==='cross'){
     // An arm goes where it is longer.
     const run=step=>{let n=0;for(const s of [-step,step])for(let i=at+s,k=0;k<40&&i>=0&&i<field.length&&field[i]===field[at];i+=s,k++)n++;return n}
     up=run(NX)>run(1)
