@@ -11,7 +11,7 @@ const kindKeys=allKinds().flatMap(d=>d.controls?.keys??[])
 const variantFields=[...kindKeys,'density','rate','turbulence','scale','height','repeat','count',
   'interval','pattern','realm','depth','aperture']
 const parameters=['realm','aperture','depth','force','damage','finish','branches','voltage','width',
-  'shockRadius','spall','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed']
+  'shockRadius','spall','veil','impactX','impactY','interval','count','pattern',...Object.keys(defaults).filter(k=>k!=='main'),'seed']
 const resetFields={
   camera:[...camera,'impactBlur','holdMs'],tech:['hz','lod','quality'],
   colors:['colors','leafPalette','auraPalette','roseIce'],wind:['wind','direction','gusts'],

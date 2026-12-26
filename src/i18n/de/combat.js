@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Orbitalangriff",
   fleet_evasion:"Ausweichen",
   fleet_cameraRange:"Kamerabereich",
+  fleet_veil:"Schild bis zum Treffer unsichtbar",
   fleet_carrierWing:"Trägerstaffeln",
   fleet_barrage:"Sperrfeuer",
   fleet_steel:"Vorhut",

@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"Derinlik yayılımı",
   shockReach:"Şok menzili",
   barrierDebris:"Bariyer enkazı",
+  invisibleUntilHit:"İsabete kadar görünmez",
   shake:"Sarsıntı",
   cameraTravel:"Kamera ilerlemesi",
   smoothing:"Yumuşatma",

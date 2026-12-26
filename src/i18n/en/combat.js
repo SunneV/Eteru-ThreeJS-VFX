@@ -55,6 +55,7 @@ export default {
   fleet_orbit:"Orbital attack",
   fleet_evasion:"Evasion",
   fleet_cameraRange:"Camera range",
+  fleet_veil:"Shield invisible until hit",
   fleet_carrierWing:"Carrier wings",
   fleet_barrage:"Barrage",
   fleet_steel:"Vanguard",

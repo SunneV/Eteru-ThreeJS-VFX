@@ -119,7 +119,7 @@ function engage(plan,order){
 }
 
 const byContact=(a,b)=>a.contact-b.contact
-function resolveUnit(unit,entry,rate){
+function resolveUnit(unit,entry,rate,veil){
   unit.incoming.sort(byContact)
   unit.damage.sort(byContact)
   unit.shots=unit.incoming.flatMap(b=>b.shots).sort(byContact)
@@ -135,6 +135,9 @@ function resolveUnit(unit,entry,rate){
     unit.core=unit.destroyed+collapse(unit.key)/rate
     break
   }
+  // A veiled field flares under the first salvos and fails half way, a
+  // field that is always in view fails at the first.
+  unit.fall=veil?Math.floor(unit.incoming.filter(b=>b.contact<unit.destroyed).length/2):0
   let loss=0
   for(const shot of unit.shots){
     loss+=shot.absorbed
@@ -151,7 +154,7 @@ export function spaceCharge(plan,t){
     for(const shot of actor.shots){
       if(shot.contact>t)break
       amount=Math.max(0,amount-shot.absorbed)
-      if(c.response==='break')amount=0
+      if(c.response==='break'&&shot.contact>=actor.incoming[actor.fall].contact)amount=0
     }
     const last=actor.shots.at(-1)?.contact??plan.duration
     const age=(t-last)*rate
@@ -172,8 +175,8 @@ export function spacePlan(input){
   plan.shots.sort(byContact)
   plan.strikes.sort(byContact)
   const {enemies,shots,beats}=plan
-  for(const unit of fleet.units)resolveUnit(unit,entry,rate)
-  const breach=c.response==='break'?Math.max(...enemies.map(u=>u.shots[0]?.contact??Infinity)):Infinity
+  for(const unit of fleet.units)resolveUnit(unit,entry,rate,c.veil)
+  const breach=c.response==='break'?Math.max(...enemies.map(u=>u.incoming[u.fall]?.contact??Infinity)):Infinity
   plan.groupWard={caster:0,start:0,breach,hp:enemies.reduce((sum,e)=>sum+e.capacity,0)}
   const minimum=maneuver[poseOf(c)]?.minimum??0
   const finales=fleet.units.filter(u=>u.core<Infinity).map(u=>u.core+aftermath(u.key)/rate)

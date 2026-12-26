@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"궤도 공격",
   fleet_evasion:"회피",
   fleet_cameraRange:"카메라 범위",
+  fleet_veil:"피격 전까지 보이지 않는 방어막",
   fleet_carrierWing:"함재 편대",
   fleet_barrage:"탄막",
   fleet_steel:"뱅가드",

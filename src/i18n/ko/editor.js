@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"깊이 확산",
   shockReach:"충격 범위",
   barrierDebris:"보호막 파편",
+  invisibleUntilHit:"피격 전까지 투명",
   shake:"흔들림",
   cameraTravel:"카메라 이동 거리",
   smoothing:"스무딩",

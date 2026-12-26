@@ -129,7 +129,7 @@ export function spacePage(c,page,mode,helpers){
       loadout(c.returnFire?'combat.fleet_leftFleet':'combat.weapon','weaponId',weapon,spaceWeapons)+
       button('page:1',th('combat.shield')+' · '+esc(fieldName(shield.id))+icon('right'),null,responseName(c),'cbSummary')
   }
-  if(page===1)return field(th('combat.contact'),options('response',responses,2,t))+
+  if(page===1)return field(th('combat.contact'),options('response',responses,2,t))+range(c,'veil','combat.fleet_veil',...limits.veil)+
     counter('counterFieldId',spaceFields,'leftFleet')+
     loadout(c.returnFire?'combat.fleet_rightFleet':'combat.shield','fieldId',shield,spaceFields)
   if(page===2)return fleetPage(c,helpers)

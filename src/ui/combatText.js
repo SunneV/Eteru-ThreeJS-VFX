@@ -31,6 +31,7 @@ export function rangeValue(key,value){
     case 'tempo':
     case 'cameraRange':
     case 'spread':
+    case 'veil':
     case 'force':return amount+'%'
     case 'wardHp':return amount+' '+t('combatTerms.healthUnit')
     case 'fractureMs':return amount+unit(' ms')

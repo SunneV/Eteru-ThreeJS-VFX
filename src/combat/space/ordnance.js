@@ -1,6 +1,9 @@
 import * as T from 'three'
 import {createSpaceField,createSpaceTargets,createSpaceWeapon} from '../../packs/space/fleet.js'
 import {fieldExtent} from '../../packs/space/timing.js'
+import {weaponWeight} from '../../packs/space/catalog.js'
+import {maxWakes} from '../../packs/space/wake.js'
+import {weaponOf} from './command.js'
 import {classes} from './classes.js'
 import {poseOf} from './stance.js'
 import {solveSalvo} from './ballistics.js'
@@ -38,7 +41,7 @@ function socket(key,slot,broadside){
 
 const weight=c=>c.response==='raise'?1.65:c.response==='impact'?1.43:1
 const spare=c=>({group:new T.Object3D(),nose:new T.Vector3(),flight:c.flight})
-const visual=c=>({combat:true,struckSide:true,quality:c.compact?'eco':'high',mode:c.response})
+const visual=c=>({combat:true,quality:c.compact?'eco':'high',mode:c.response})
 const origin=new T.Vector3()
 
 export function battery(group,plan,actors,salvo,chips){
@@ -73,6 +76,7 @@ export function battery(group,plan,actors,salvo,chips){
   sample(salvo.contact)
   const targets=createSpaceTargets({id:salvo.weaponId,seed,spread:c.spread*.01,point:surface,
     normal:outward,center:origin,radii,from:source,to:bow})
+  const sites=targets.points.map(p=>p.clone())
   const anchors=hullAnchors(defender.armor,salvo,targets,sample,bow)
     .map((point,i)=>salvo.strikes[i]?.contact>defender.unit.destroyed&&point!==bow?
       point.clone().multiplyScalar(.16):point)
@@ -94,64 +98,80 @@ export function battery(group,plan,actors,salvo,chips){
     contacts.update()
     weapon.update((t-plan.entry)*rate,(t-salvo.contact)*rate,salvo.flight*rate)
   }
-  return {salvo,gun,path,anchors,primary,targets,contacts,attacker,defender,from,to,point,normal,radii,
+  return {salvo,gun,path,anchors,sites,primary,targets,contacts,attacker,defender,from,to,point,normal,radii,
     update,dispose:weapon.dispose,recolor:weapon.recolor}
 }
 
 export function shield(plan,actor,packets){
   const {config:c,rate}=plan
   const {unit}=actor
-  const salvos=unit.incoming
-  if(!salvos.length)return null
-  const first=salvos[0],last=unit.shots.at(-1)
-  const ids=c.response==='break'?[first.weaponId]:[...new Set(salvos.map(s=>s.weaponId))]
-  const layers=ids.map(id=>shieldLayer(c,unit,actor,packets[salvos.find(s=>s.weaponId===id).id]))
+  if(!unit.incoming.length)return null
+  const breaks=c.response==='break',lead=c.veil?0:.28/rate
+  const salvos=breaks?unit.incoming.slice(0,unit.fall+1):unit.incoming
+  const first=salvos[0],final=salvos.at(-1),last=unit.shots.at(-1)
+  const layers=new Map(),layerOf=salvo=>breaks&&salvo===final?'break':salvo.weaponId
+  for(const salvo of salvos){
+    const key=layerOf(salvo)
+    if(!layers.has(key))layers.set(key,shieldLayer(c,unit,actor,packets[salvo.id],key==='break'?key:breaks?'impact':c.response))
+  }
+  // Every round that has landed keeps its own wake, frozen where it struck.
+  const landed=salvos.flatMap(salvo=>salvo.shots.map(shot=>({at:shot.contact,age:-1,
+    point:packets[salvo.id].sites[shot.index],weight:weaponWeight(weaponOf(salvo.weaponId).variant)})))
+    .sort((a,b)=>b.at-a.at)
+  const recent=[]
   function update(t){
-    const active=c.response==='break'?first:salvos.findLast(s=>t>=s.contact-.28/rate)??first
-    const age=(t-active.contact)*rate,elapsed=(t-plan.entry)*rate,tail=(t-last.contact)*rate
     if(t>=unit.destroyed){
       actor.charge=0
-      for(const layer of layers)layer.hide()
+      for(const layer of layers.values())layer.hide()
       return
     }
-    // Hold the hull in silhouette between hits. The full charge remains
-    // mechanical, while its visible envelope rises around a real contact.
+    const active=salvos.findLast(s=>t>=s.contact-lead)??first
+    const age=(t-active.contact)*rate,elapsed=(t-plan.entry)*rate,tail=(t-last.contact)*rate
+    recent.length=0
+    for(const round of landed){
+      round.age=(t-round.at)*rate
+      if(round.age>=0&&recent.length<maxWakes)recent.push(round)
+    }
     const gain=visibleCharge(c,age,(t-active.shots.at(-1).contact)*rate)
-    for(const layer of layers)layer.update(packets[active.id],elapsed,age,tail,gain)
+    const current=layers.get(layerOf(active))
+    for(const layer of layers.values()){
+      if(layer===current)layer.update(packets[active.id],elapsed,age,tail,gain,recent)
+      else layer.hide()
+    }
     actor.charge=c.response==='raise'?fieldExtent(elapsed,tail,true):
-      c.response==='break'?Math.min(1,Math.max(0,1-age)):1
+      breaks&&active===final?Math.min(1,Math.max(0,1-age)):1
   }
   return {update,dispose:()=>layers.forEach(l=>l.dispose())}
 }
 
+// The veil of the field hides it between hits. Without one the envelope
+// rises around a contact and never falls to nothing.
 function visibleCharge(c,age,last){
   if(c.response==='raise')return .8
   const charge=smooth((age+.45)/.42)
   const decay=1-smooth((last-.12)/(c.response==='break'?1.39:1.04))
-  const idle=c.response==='absorb'?.3:0
-  return Math.max(idle,charge*decay)
+  return Math.max(.45+.55*Math.sqrt(c.veil*.01),charge*decay)
 }
 
-function shieldLayer(c,unit,actor,packet){
+function shieldLayer(c,unit,actor,packet,mode){
   const {count,delay}=packet.targets
   const group=new T.Group(),radii=actor.radii
   actor.group.add(group)
   const weaponId=packet.salvo.weaponId
   const vectors=()=>Array.from({length:count},()=>new T.Vector3())
   const targets={count,delay,points:vectors(),normals:vectors(),destinations:vectors()}
-  const field=createSpaceField(group,{...visual(c),seed:c.seed+unit.id*371,id:unit.fieldId,weaponId,
+  const field=createSpaceField(group,{...visual(c),mode,veil:c.veil*.01,seed:c.seed+unit.id*371,id:unit.fieldId,weaponId,
     center:origin,radii,point:targets.points[0],normal:targets.normals[0],targets,impact:true,
     force:weight(c)*c.force/(count>1?132:100),shockRadius:Math.sqrt(weight(c))})
-  function update(current,elapsed,age,tail,gain){
-    group.visible=gain>.0001&&current.salvo.weaponId===weaponId
-    if(!group.visible)return
+  function update(current,elapsed,age,tail,gain,landed){
+    group.visible=true
     const sites=current.targets
     for(let i=0;i<count;i++){
       targets.points[i].copy(sites.points[i])
       targets.normals[i].copy(sites.normals[i])
       targets.destinations[i].copy(sites.destinations[i])
     }
-    field.update(elapsed,age,tail,gain)
+    field.update(elapsed,age,tail,gain,landed)
   }
   return {update,hide:()=>{group.visible=false},dispose:field.dispose}
 }

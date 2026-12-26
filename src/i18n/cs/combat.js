@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"Orbitální útok",
   fleet_evasion:"Úhyb",
   fleet_cameraRange:"Dosah kamery",
+  fleet_veil:"Štít neviditelný do zásahu",
   fleet_carrierWing:"Palubní letka",
   fleet_barrage:"Přehradná palba",
   fleet_steel:"Předvoj",

@@ -20,6 +20,7 @@ const field=defineKind({
     force:tune(0,2,1,'Strength of the arriving shot. Zero leaves the field undisturbed.'),
     shockRadius:tune(.3,1.8,1,'Reach of the surface wave and impact rings.'),
     spall:tune(0,2,1,'Amount of material released by the impact.'),
+    veil:tune(0,1,.7,'How well the field hides until something strikes it. 0 keeps it in view, 1 leaves a breath of light on the edge.'),
     impactX:tune(-1.65,1.65,0,'Horizontal offset of the contact on the shell.'),
     impactY:tune(-1.65,1.65,0,'Vertical offset of the contact on the shell.'),
     shieldMode:{type:'string',enum:modes,default:'absorb',description:'Response of the force field at contact.'}},
@@ -27,7 +28,7 @@ const field=defineKind({
     anchors:{origin:[0,0,0],impact:[-2.6,3,0]},events:['contact','impact','break'],actions:modes},
   marks:fieldMarks,contacts:fieldContacts,loopMarks:false,score:{barrier:true},
   controls:{measure:'field',shieldModes:modes,parse,seedPlan:paletteSeed,
-    clip:clip(spaceFields),fields:[select('shieldMode','Behavior',fieldModes),
+    clip:clip(spaceFields),fields:[select('shieldMode','Behavior',fieldModes),range('veil'),
       ...when(s=>isShot(s.shieldMode),range('force'),range('shockRadius'),range('spall'),pair('impactX','impactY'))]},
   search:{families:['space'],tags:'space starship shield plating energy',
     taxonomy:{type:'barrier',role:'defense',archetype:'shield-barrier'}}

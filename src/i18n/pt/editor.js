@@ -1875,6 +1875,7 @@ export const editorTerms={
   depthSpread:"Propagação em profundidade",
   shockReach:"Alcance do choque",
   barrierDebris:"Detritos da barreira",
+  invisibleUntilHit:"Invisível até o impacto",
   shake:"Tremor",
   cameraTravel:"Deslocamento da câmara",
   smoothing:"Suavização",

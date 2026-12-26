@@ -2,6 +2,7 @@ import * as T from 'three'
 import {cell} from './light.js'
 import {maxShots} from './targets.js'
 import {surfaceOf,cutOff,guideOf} from './patterns.js'
+import {veiled,wakeSpace} from './wake.js'
 
 // A shattered lamina has a centre of mass and barycentric edges of its own.
 // Local directions are kept separately so that the highlights stay attached.
@@ -28,10 +29,10 @@ export const fieldSpace=`
   uniform vec3 centre,radii,site,tangent,bitangent;
   uniform vec3 strikeSites[${maxShots}];
   uniform float fieldShots,fieldDelay,explosive;
-  uniform float ruptured,feeding,cycle,extent,limit,layer,amplitude,reach,shed;
+  uniform float ruptured,feeding,cycle,extent,limit,layer,amplitude,reach,shed,stand;
   varying vec3 vDir,vEye,vNormal,vEdge;
   varying float fragmentAlpha;
-`
+`+wakeSpace
 const vertex=fieldSpace+`
   attribute vec3 facetCentre,corner;
   void main(){
@@ -44,7 +45,7 @@ const vertex=fieldSpace+`
     vec3 p=n*(1.+warp*amplitude-layer*gap);
     float salt=hash(facetCentre.xy*91.+facetCentre.z+seed);
     float away=length(facetCentre-site);
-    float lift=max(.0,age-.025-.33*away-.13*salt)*ruptured;
+    float lift=max(.0,age-stand-.025-.33*away-.13*salt)*ruptured;
     float loss=smoothstep(.0,1.29,lift);
     vec3 shift=n-facetCentre;
     vec3 normal=normalize(facetCentre);
@@ -64,25 +65,7 @@ const vertex=fieldSpace+`
     gl_Position=projectionMatrix*eye;
   }
 `
-// A fleet reads the ships first. The bubble answers only around the point
-// of contact: its own pattern lights up and runs outwards behind the wave.
-// The whole surface shows for the moment in which it breaks.
-const struckMask=`
-    float shown=.018+.05*rim*rim;
-    float front=dist-t*(1.5+.35*reach);
-    float lap=activeHit*(exp(-2.4*t)*exp(-2.1*dist*dist)*1.25+exp(-1.9*t)*exp(-16.*front*front)*(.75-.3*dist));
-    for(int i=1;i<${maxShots};i++){
-      float since=age-float(i)*fieldDelay;
-      if(float(i)>=fieldShots||since<0.)break;
-      float gone=length(dir-(strikeSites[i]-centre)/radii);
-      float run=gone-since*1.6;
-      lap+=exp(-3.*since)*(exp(-3.4*gone*gone)+.5*exp(-19.*run*run));
-    }
-    shown+=max(0.,lap)*(.3+1.1*plate+.9*trace+.35*guide);
-    shown=mix(shown,1.,ruptured*activeHit*smoothstep(0.,.05,t));
-    shown=max(shown,(1.-smoothstep(.55,1.,extent))*.7*smoothstep(.0,.1,extent));
-    f*=min(1.15,shown);`
-function fragment(variant,struckSide){
+function fragment(variant){
   return fieldSpace+`
   float line(float d,float w){
     float px=clamp(.65*fwidth(d),.00001,.24);
@@ -132,7 +115,7 @@ function fragment(variant,struckSide){
     float current=.47+.33*lit+.56*guide;
     float f=.023+.12*plate*current+.48*rim+trace*(.17+.59*current)+.92*pin+seam;
     float load=sqrt(amplitude);
-    f+=.055*noiseCell+load*(.57*ripple*(.56+.86*plate+1.3*trace)+.94*heat);
+    f+=.055*noiseCell+load*(.57*ripple*(.56+.86*plate+1.3*trace)+(.4+.54*bare)*heat);
     // Stress fractures branch outwards, then seal from their tips.
     float fissure=sin(5.*angle+2.7*noiseCell+dist*3.1+seed);
     float cracks=line(fissure,.035)+.61*line(abs(fissure)-.26,.025)*step(.4,noiseCell);
@@ -140,7 +123,7 @@ function fragment(variant,struckSide){
     float path=cracks*stress*(1.-smoothstep(.25,1.02,dist/reach));
     f+=path*(1.-feeding)*load;
     float aperture=1.-smoothstep(.019,.14,dist);
-    float opening=1.-ruptured*smoothstep(.015,.1,t)*aperture;
+    float opening=1.-ruptured*smoothstep(.015,.1,t-.6*stand)*aperture;
     float split=min(vEdge.x,min(vEdge.y,vEdge.z));
     f+=ruptured*smoothstep(.04,.31,t)*line(split,.033)*.68;
     float fade=smoothstep(0.,.18,extent);
@@ -150,11 +133,11 @@ function fragment(variant,struckSide){
     if(layer>.5){
       f=.55*rim+.26*guide+.08*plate+.22*pin+.08*trace+.25*ripple;
     }
-    ${struckSide?struckMask:''}
+${veiled}
     float back=gl_FrontFacing?1.:.46;
     float alpha=min(1.,f*1.2)*cutoff*back*strength*fade*opening*assemble*fragmentAlpha;
     vec3 color=mix(ink,hue,sat(.14+.58*lit+.15*plate+.51*trace+.58*ripple+.28*rim));
-    color=mix(color,pearl,sat(.15*rim+.31*pin+.2*guide+.56*ripple+.67*heat+.32*seam+path*.64));
+    color=mix(color,pearl,sat(.15*rim+.31*pin+.2*guide+.56*ripple+.67*heat+.32*seam+path*.64+hold*(.75*wake.y+wake.z)));
     gl_FragColor=vec4(color,alpha);
   }`
 }
@@ -165,8 +148,8 @@ const eclipse=fieldSpace+`
   void main(){
     float dist=length(normalize(vDir)-site);
     float throat=.37+.016*sin(cycle*3.+seed);
-    float collapse=ruptured*smoothstep(.02,.35,age);
-    float fade=smoothstep(.14,.46,extent)*(1.-collapse)*strength;
+    float collapse=ruptured*smoothstep(.02,.35,age-stand);
+    float fade=smoothstep(.14,.46,extent)*(1.-collapse)*strength*min(1.,awake(wakeAt(normalize(vDir),0.).x));
     float alpha=(1.-smoothstep(throat-.06,throat+.055,dist))*fade*fragmentAlpha;
     gl_FragColor=vec4(mix(vec3(.002,.0008,.006),ink*.31,smoothstep(.07,throat,dist)),alpha);
   }
@@ -177,10 +160,10 @@ export function hull(effect,variant){
   const simple=options.lod>=2||options.quality==='eco'
   const outside=plates(simple?7:options.lod===1?10:15)
   Object.assign(uniforms,{limit:cell(cutOff(variant)),layer:cell(0)})
-  const pixel=fragment(variant,options.struckSide)
+  const pixel=fragment(variant)
   const horizon=variant===9?add('Event horizon',outside,vertex,eclipse,6,{blending:T.NormalBlending}):null
   add('Reactive armour',outside,vertex,pixel,8)
-  if(!simple&&!options.struckSide){
+  if(!simple&&!options.combat){
     const skin=add('Recessed field',outside,vertex,pixel,7)
     skin.material.uniforms.layer=cell(1)
   }

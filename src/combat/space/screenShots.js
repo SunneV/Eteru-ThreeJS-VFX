@@ -15,7 +15,7 @@ export function protectedAt(plan,actors,target,contact,center,rotation,local){
   const {rate,config:c}=plan,{unit,radii}=target
   const salvos=unit.incoming
   if(!salvos.length)return false
-  const active=c.response==='break'?salvos[0]:salvos.findLast(s=>contact>=s.contact-.28/rate)??salvos[0]
+  const active=c.response==='break'?salvos[unit.fall]:salvos.findLast(s=>contact>=s.contact-.28/rate)??salvos[0]
   const limit=cutOff(fieldOf(unit.fieldId).variant)
   if(limit>2&&c.response!=='raise'&&c.response!=='break')return true
   const site=vec(),source=vec(),bow=vec()

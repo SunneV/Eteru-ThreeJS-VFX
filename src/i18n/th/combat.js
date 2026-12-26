@@ -55,6 +55,7 @@ export const combat={
   fleet_orbit:"โจมตีจากวงโคจร",
   fleet_evasion:"หลบหลีก",
   fleet_cameraRange:"ระยะกล้อง",
+  fleet_veil:"โล่ล่องหนจนกว่าจะถูกยิง",
   fleet_carrierWing:"ฝูงบินประจำเรือ",
   fleet_barrage:"ยิงสกัดกั้น",
   fleet_steel:"กองหน้า",
