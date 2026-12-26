@@ -23,7 +23,20 @@ const fields=[
   ['Aurora Curtain','Ribbons of emerald light climb the shield and ripple out along its flank.','Air','112b83 17daae e1ff70',
     'aurora curtain green ribbons waves ripple elongated oval egg ellipsoid'],
   ['Heliocentric Crown','Six gold arcs slide over a second skin and lock into a rotating crown.','Light','91220e ffaa32 fff9dd',
-    'heliocentric crown golden rotating arcs layered sphere spherical bubble']
+    'heliocentric crown golden rotating arcs layered sphere spherical bubble'],
+  // Invisible until struck. Each of them wakes up in a way of its own.
+  ['Stillwater','Nothing is there until a shot falls into it and sends rings around the hull like rain on a still lake.','Water','05324f 2fb4d8 e9fbff',
+    'stillwater water rain ripples rings drops lake invisible'],
+  ['Scarab Mail','Folded scales snap down one after another and close around the ship in shimmering green mail.','Earth','8a2c0a 27d17c ffe9a8',
+    'scarab mail scales plates beetle folding domino iridescent invisible'],
+  ['Tempest Meridian','Lightning crawls from the hit to both poles, leaps along the meridians and closes the net at the equator.','Lightning','5a0c86 ff4fc4 fff0fb',
+    'tempest meridian lightning net poles pink arcs crawling invisible'],
+  ['Nacre Tide','A film of oil wells up from the wound, runs over the hull in every colour and drains off the keel.','Arcane','8a35ff 12d3c2 ffd3ea',
+    'nacre tide oil film rainbow liquid flowing mother pearl invisible'],
+  ['Night Garden','Light climbs through hidden stems, and every bud it finds throws its petals open.','Nature','159a5b ff5c93 fff1c9',
+    'night garden flowers blossoms petals stems bloom rose invisible'],
+  ['Silent Script','Rows of forgotten signs write themselves around the ship, stroke by stroke, away from the point of contact.','Arcane','0b4a58 5ff0c4 ffffff',
+    'silent script runes signs letters writing glyphs text invisible']
 ]
 // Profile keys are local to the renderer. The records only need their stable variant.
 const weapons=[
@@ -75,9 +88,9 @@ const base=([short,name,element,swatches],variant)=>({
   size:1,energy:1,scaleTag:'epic',inspiration:'Space Game',mods:[]
 })
 export const spaceFields=fields.map((row,i)=>({
-  ...base(row,i),id:5017+i,kind:'spacefield',cat:'space-fields',
+  ...base(row,i),id:i<12?5017+i:5047+i,kind:'spacefield',cat:'space-fields',
   keywords:'space game force field energy shield fleet barrier starship defense '+row[4],
-  loop:true,duration:fieldDuration,shieldMode:'absorb',force:1,shockRadius:1,spall:1,veil:.7,impactX:0,impactY:0
+  loop:true,duration:fieldDuration,shieldMode:'absorb',force:1,shockRadius:1,spall:1,veil:i<12?.7:1,impactX:0,impactY:0
 }))
 export const spaceWeapons=weapons.map((row,i)=>({
   ...base(row,i),id:5029+i,kind:'spaceweapon',cat:'space-weapons',

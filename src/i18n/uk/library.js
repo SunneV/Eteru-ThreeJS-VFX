@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Електромагнітна голка",
   fx5042Title:"Серпоподібний різак",
   fx5043Title:"Заряд пульсара",
-  fx5044Title:"Фотонний залп"
+  fx5044Title:"Фотонний залп",
+  fx5059Title:"Тиха вода",
+  fx5060Title:"Панцир скарабея",
+  fx5061Title:"Грозовий меридіан",
+  fx5062Title:"Перламутровий приплив",
+  fx5063Title:"Нічний сад",
+  fx5064Title:"Німі письмена"
 }
 
 export const filters={

@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Agulha eletromagnética",
   fx5042Title:"Lâmina crescente",
   fx5043Title:"Carga de pulsar",
-  fx5044Title:"Rajada de fótons"
+  fx5044Title:"Rajada de fótons",
+  fx5059Title:"Águas paradas",
+  fx5060Title:"Malha de escaravelho",
+  fx5061Title:"Meridiano da tempestade",
+  fx5062Title:"Maré de nácar",
+  fx5063Title:"Jardim noturno",
+  fx5064Title:"Escrita silenciosa"
 }
 
 export const filters={

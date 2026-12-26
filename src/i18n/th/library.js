@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"เข็มแม่เหล็กไฟฟ้า",
   fx5042Title:"คมจันทร์เสี้ยว",
   fx5043Title:"ระเบิดพัลซาร์",
-  fx5044Title:"ชุดยิงโฟตอน"
+  fx5044Title:"ชุดยิงโฟตอน",
+  fx5059Title:"ผืนน้ำนิ่ง",
+  fx5060Title:"เกราะเกล็ดด้วง",
+  fx5061Title:"เส้นเมริเดียนพายุ",
+  fx5062Title:"คลื่นมุก",
+  fx5063Title:"สวนราตรี",
+  fx5064Title:"อักษรเงียบ"
 }
 
 export const filters={

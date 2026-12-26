@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"電磁の針",
   fx5042Title:"三日月の刃",
   fx5043Title:"パルサー弾",
-  fx5044Title:"光子の一斉射撃"
+  fx5044Title:"光子の一斉射撃",
+  fx5059Title:"静かな水面",
+  fx5060Title:"スカラベの鱗鎧",
+  fx5061Title:"嵐の子午線",
+  fx5062Title:"真珠の潮",
+  fx5063Title:"夜の庭",
+  fx5064Title:"沈黙の文字"
 }
 
 export const filters={

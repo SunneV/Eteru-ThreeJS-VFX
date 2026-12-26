@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Elektromanyetik iğne",
   fx5042Title:"Hilal bıçağı",
   fx5043Title:"Pulsar yükü",
-  fx5044Title:"Foton yaylımı"
+  fx5044Title:"Foton yaylımı",
+  fx5059Title:"Durgun su",
+  fx5060Title:"Skarabe zırhı",
+  fx5061Title:"Fırtına meridyeni",
+  fx5062Title:"Sedef gelgiti",
+  fx5063Title:"Gece bahçesi",
+  fx5064Title:"Sessiz yazı"
 }
 
 export const filters={

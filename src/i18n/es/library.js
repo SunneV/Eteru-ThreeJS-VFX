@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Aguja electromagnética",
   fx5042Title:"Filo de media luna",
   fx5043Title:"Carga de púlsar",
-  fx5044Title:"Salva de fotones"
+  fx5044Title:"Salva de fotones",
+  fx5059Title:"Aguas tranquilas",
+  fx5060Title:"Malla de escarabajo",
+  fx5061Title:"Meridiano de tormenta",
+  fx5062Title:"Marea de nácar",
+  fx5063Title:"Jardín nocturno",
+  fx5064Title:"Escritura silenciosa"
 }
 
 export const filters={

@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Igła elektromagnetyczna",
   fx5042Title:"Ostrze półksiężyca",
   fx5043Title:"Ładunek pulsara",
-  fx5044Title:"Salwa fotonowa"
+  fx5044Title:"Salwa fotonowa",
+  fx5059Title:"Spokojna toń",
+  fx5060Title:"Skarabeuszowa łuska",
+  fx5061Title:"Burzowy południk",
+  fx5062Title:"Perłowy przypływ",
+  fx5063Title:"Nocny ogród",
+  fx5064Title:"Milczące pismo"
 }
 
 export const filters={

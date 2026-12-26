@@ -8,6 +8,7 @@ import {shock} from './shock.js'
 import {fieldSpace,hull} from './shell.js'
 import {bowShield} from './patterns.js'
 import {wakesOf} from './wake.js'
+import {firstVeil,veil} from './veils/index.js'
 
 // A charged trace moves along the armour and accelerates into the impact
 // point during recovery. Follow its tangent for the entire length of the tail.
@@ -82,9 +83,10 @@ export function makeField(group,opts,recipe){
   })
   const wakes=wakesOf(uniforms,{...opts,mode,force},recipe.variant)
   const own=Array.from({length:count},(_,i)=>({point:targets?.points[i]??point,age:-1,weight:attack?weaponWeight(attack.variant):1}))
-  const horizon=hull(fx,recipe.variant)
+  const own6=recipe.variant>=firstVeil,sleepers=own6?veil(fx,recipe.variant):[]
+  const horizon=own6?null:hull(fx,recipe.variant)
   const amount=major+dimensions(opts,bowShield(recipe.variant)?110:190,34)
-  const trails=fx.add('Surface currents',strips(amount,opts.lod>=2?8:16,seed+7),trailVertex,trailPixel,9)
+  if(!own6)sleepers.push(fx.add('Surface currents',strips(amount,opts.lod>=2?8:16,seed+7),trailVertex,trailPixel,9))
   if(opts.combat)fieldBounds(fx,horizon)
   const formedHit=deploy&&!!opts.impact
   const burst=isShot(mode)||formedHit?shock(fx,{targets,count,delay,size:(count>1?.73:1)*(breaking?1.24:formedHit?1.36:.94)*shockRadius*Math.sqrt(force),profile:mode}):null
@@ -103,7 +105,7 @@ export function makeField(group,opts,recipe){
     uniforms.strength.value=breaking?1-smoothstep(hit-wakes.stand,1.16,2.06):deploy?smoothstep(uniforms.extent.value,0,.26):1
     uniforms.strength.value*=gain
     fx.group.visible=uniforms.strength.value>.0001
-    trails.visible=awake&&(!breaking||hit-wakes.stand<.92)
+    for(const layer of sleepers)layer.visible=awake&&(!breaking||hit-wakes.stand<(own6?1.7:.92))
     burst?.(age,point,normal)
   }
   return {update,dispose:fx.dispose,recolor:fx.recolor}

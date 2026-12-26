@@ -283,5 +283,11 @@ export default {
   fx5041Title:"Rail Needle",
   fx5042Title:"Crescent Cutter",
   fx5043Title:"Pulsar Charge",
-  fx5044Title:"Photon Fusillade"
+  fx5044Title:"Photon Fusillade",
+  fx5059Title:"Stillwater",
+  fx5060Title:"Scarab Mail",
+  fx5061Title:"Tempest Meridian",
+  fx5062Title:"Nacre Tide",
+  fx5063Title:"Night Garden",
+  fx5064Title:"Silent Script"
 }

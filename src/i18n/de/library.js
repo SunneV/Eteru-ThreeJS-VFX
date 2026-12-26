@@ -283,7 +283,13 @@ export const catalogTerms={
   fx5041Title:"Magnetnadel",
   fx5042Title:"Sichelklinge",
   fx5043Title:"Pulsarladung",
-  fx5044Title:"Photonensalve"
+  fx5044Title:"Photonensalve",
+  fx5059Title:"Stilles Wasser",
+  fx5060Title:"Skarabäuspanzer",
+  fx5061Title:"Sturmmeridian",
+  fx5062Title:"Perlmuttflut",
+  fx5063Title:"Nachtgarten",
+  fx5064Title:"Stumme Schrift"
 }
 
 export const filters={
