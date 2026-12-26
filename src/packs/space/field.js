@@ -10,7 +10,7 @@ import {bowShield} from './patterns.js'
 
 // A charged trace moves along the armour and accelerates into the impact
 // point during recovery. Follow its tangent for the entire length of the tail.
-const trailVertex=fieldSpace+`
+const trailVertex=quiet=>fieldSpace+`
   attribute vec4 lane;
   uniform float lanes,variant,drift;
   varying vec4 stroke;
@@ -45,6 +45,7 @@ const trailVertex=fieldSpace+`
     float k=length(normalize(dir)-site);
     float visible=(1.-smoothstep(limit-.06,limit,k))*(1.-smoothstep(.1,.92,ruptured*age));
     visible*=1.-smoothstep(extent*2.28,extent*2.28+.1,k);
+    ${quiet?'visible*=.02+step(0.,age)*exp(-1.7*age)*exp(-1.1*k*k)+ruptured*step(0.,age);':''}
     float pulse=.55+.45*cos(lane.w*21.+cycle*4.);
     stroke=vec4(u,edge,visible*pulse,lane.y);
   }
@@ -80,7 +81,7 @@ export function makeField(group,opts,recipe){
   })
   const horizon=hull(fx,recipe.variant)
   const amount=major+dimensions(opts,bowShield(recipe.variant)?110:190,34)
-  const trails=fx.add('Surface currents',strips(amount,opts.lod>=2?8:16,seed+7),trailVertex,trailPixel,9)
+  const trails=fx.add('Surface currents',strips(amount,opts.lod>=2?8:16,seed+7),trailVertex(opts.struckSide),trailPixel,9)
   if(opts.combat)fieldBounds(fx,horizon)
   const formedHit=deploy&&!!opts.impact
   const burst=isShot(mode)||formedHit?shock(fx,{targets,count,delay,size:(count>1?.73:1)*(breaking?1.24:formedHit?1.36:.94)*shockRadius*Math.sqrt(force),profile:mode}):null

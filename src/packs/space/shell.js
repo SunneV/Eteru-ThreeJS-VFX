@@ -64,7 +64,25 @@ const vertex=fieldSpace+`
     gl_Position=projectionMatrix*eye;
   }
 `
-function fragment(variant){
+// A fleet reads the ships first. The bubble answers only around the point
+// of contact: its own pattern lights up and runs outwards behind the wave.
+// The whole surface shows for the moment in which it breaks.
+const struckMask=`
+    float shown=.018+.05*rim*rim;
+    float front=dist-t*(1.5+.35*reach);
+    float lap=activeHit*(exp(-2.4*t)*exp(-2.1*dist*dist)*1.25+exp(-1.9*t)*exp(-16.*front*front)*(.75-.3*dist));
+    for(int i=1;i<${maxShots};i++){
+      float since=age-float(i)*fieldDelay;
+      if(float(i)>=fieldShots||since<0.)break;
+      float gone=length(dir-(strikeSites[i]-centre)/radii);
+      float run=gone-since*1.6;
+      lap+=exp(-3.*since)*(exp(-3.4*gone*gone)+.5*exp(-19.*run*run));
+    }
+    shown+=max(0.,lap)*(.3+1.1*plate+.9*trace+.35*guide);
+    shown=mix(shown,1.,ruptured*activeHit*smoothstep(0.,.05,t));
+    shown=max(shown,(1.-smoothstep(.55,1.,extent))*.7*smoothstep(.0,.1,extent));
+    f*=min(1.15,shown);`
+function fragment(variant,struckSide){
   return fieldSpace+`
   float line(float d,float w){
     float px=clamp(.65*fwidth(d),.00001,.24);
@@ -132,6 +150,7 @@ function fragment(variant){
     if(layer>.5){
       f=.55*rim+.26*guide+.08*plate+.22*pin+.08*trace+.25*ripple;
     }
+    ${struckSide?struckMask:''}
     float back=gl_FrontFacing?1.:.46;
     float alpha=min(1.,f*1.2)*cutoff*back*strength*fade*opening*assemble*fragmentAlpha;
     vec3 color=mix(ink,hue,sat(.14+.58*lit+.15*plate+.51*trace+.58*ripple+.28*rim));
@@ -158,10 +177,10 @@ export function hull(effect,variant){
   const simple=options.lod>=2||options.quality==='eco'
   const outside=plates(simple?7:options.lod===1?10:15)
   Object.assign(uniforms,{limit:cell(cutOff(variant)),layer:cell(0)})
-  const pixel=fragment(variant)
+  const pixel=fragment(variant,options.struckSide)
   const horizon=variant===9?add('Event horizon',outside,vertex,eclipse,6,{blending:T.NormalBlending}):null
   add('Reactive armour',outside,vertex,pixel,8)
-  if(!simple){
+  if(!simple&&!options.struckSide){
     const skin=add('Recessed field',outside,vertex,pixel,7)
     skin.material.uniforms.layer=cell(1)
   }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {createSpaceField,createSpaceTargets,createSpaceWeapon} from '../../packs/space/fleet.js'
 import {fieldExtent} from '../../packs/space/timing.js'
 import {classes} from './classes.js'
+import {poseOf} from './stance.js'
 import {solveSalvo} from './ballistics.js'
 import {smooth} from '../math.js'
 import {assignGun,gunPulse,muzzleAt} from './hardpoints.js'
@@ -37,14 +38,14 @@ function socket(key,slot,broadside){
 
 const weight=c=>c.response==='raise'?1.65:c.response==='impact'?1.43:1
 const spare=c=>({group:new T.Object3D(),nose:new T.Vector3(),flight:c.flight})
-const visual=c=>({combat:true,quality:c.compact?'eco':'high',mode:c.response})
+const visual=c=>({combat:true,struckSide:true,quality:c.compact?'eco':'high',mode:c.response})
 const origin=new T.Vector3()
 
 export function battery(group,plan,actors,salvo,chips){
   const {config:c,rate}=plan
   const attacker=actors[salvo.origin],defender=actors[salvo.target]
   const {radii}=defender
-  const slot=salvo.gun+salvo.round,broadside=c.tactic==='broadside'
+  const slot=salvo.gun+salvo.round,broadside=poseOf(c)==='broadside'
   const muzzle=socket(attacker.unit.key,slot,broadside),bow=socket(defender.unit.key,slot,broadside)
   const gun=assignGun(attacker,slot,broadside)
   const wreck=salvo.strikes[0]?.contact>defender.unit.destroyed
@@ -124,11 +125,11 @@ export function shield(plan,actor,packets){
 }
 
 function visibleCharge(c,age,last){
-  if(c.response==='raise')return .58
+  if(c.response==='raise')return .8
   const charge=smooth((age+.45)/.42)
   const decay=1-smooth((last-.12)/(c.response==='break'?1.39:1.04))
-  const idle=c.response==='absorb'?.072:0
-  return idle+charge*decay*(c.response==='break'?.76:.59)
+  const idle=c.response==='absorb'?.3:0
+  return Math.max(idle,charge*decay)
 }
 
 function shieldLayer(c,unit,actor,packet){

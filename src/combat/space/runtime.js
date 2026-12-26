@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {disposeTree} from '../../core/dispose.js'
 import {classes} from './classes.js'
+import {girth,hush,isCapital,mannerOf,release} from './finale.js'
 import {hardpoints} from './hardpoints.js'
 import {supportingFire} from './support.js'
 import {assignCover,fleetArtillery} from './artillery.js'
@@ -37,11 +38,21 @@ function illumination(c){
   return {lights:[muzzle,field,hot,rear,front,cold],tint:muzzle.color,shieldTint:field.color,engine:(t,attacker,defender,a,d)=>{
     engine(t,attacker,rear,a)
     engine(t,defender,front,d)
-    place(cold,p.copy(attacker.group.position).addScalar(1.7),a?5.4:0)
+    // A cold rim from behind the battle cuts the hulls out of the cloud.
+    p.copy(attacker.group.position).lerp(defender.group.position,.5)
+    p.y+=9;p.z-=15
+    cold.distance=90
+    place(cold,p,a||d?92:0)
   },flash:({charge,muzzle:shot,hit,breach},from,point,to,active)=>{
     place(muzzle,p.copy(from).addScalar(.39),8*charge+27*shot)
     place(field,p.copy(point).addScalar(.62),active*(3.7+58*hit))
     place(hot,p.copy(to).addScalar(.36),54*breach)
+  },core:(at,power,size,color)=>{
+    // A dying reactor outshines every other lamp and reaches the neighbours.
+    if(power<=0){hot.distance=6;hot.color.set('#ff8732');return}
+    place(hot,at,power)
+    hot.distance=size
+    hot.color.copy(color)
   }}
 }
 
@@ -70,8 +81,33 @@ function vessel(group,plan,unit){
   return actor
 }
 
-function highlights(plan,packets,lighting,framing,post){
-  const {shots,strikes,config:c}=plan
+// The strongest dying core of this moment: its darkness, flash and fire.
+function reactors(plan,actors){
+  const dying=actors.filter(a=>a.unit.core<Infinity)
+  const state={dark:0,flash:0,at:new T.Vector3()},tint=new T.Color(),fire=new T.Color()
+  return (t,lighting)=>{
+    state.dark=state.flash=0
+    let best=0,lamp=0,reach=0
+    for(const {unit,flight} of dying){
+      const age=(t-unit.core)*plan.rate,big=isCapital(unit.key),weight=big?1:.22
+      if(t<unit.destroyed)continue
+      const manner=mannerOf(unit.key),flash=release(age)*weight
+      state.dark=Math.max(state.dark,big?hush(age):0)
+      state.flash=Math.max(state.flash,flash)
+      const blaze=age<0?(big?34+22*Math.sin(age*41)*Math.sin(age*17):16)*(1-hush(age)):46*Math.exp(-.7*age)*weight+1500*flash
+      if(blaze<=best)continue
+      best=lamp=blaze
+      reach=girth(unit.key)*(age<0?2.2:3+9*release(age*.4))
+      flight.at(t,state.at)
+      tint.set(manner.fire).lerp(fire.set(manner.core),Math.min(1,flash*1.6))
+    }
+    lighting.core(state.at,lamp,reach,tint)
+    return state
+  }
+}
+
+function highlights(plan,actors,packets,lighting,framing,post){
+  const {shots,strikes,config:c}=plan,reactor=reactors(plan,actors)
   return t=>{
     const force=impulse(plan,t)
     const impact=shots.findLast(shot=>t>=shot.contact)??shots[0]
@@ -91,8 +127,14 @@ function highlights(plan,packets,lighting,framing,post){
     post.whiteout=.071*shake
     post.rush=.46*shake
     post.blur=framing.mode==='cinema'?.29*shake:0
+    const heart=reactor(t,lighting)
+    post.exposureBoost=1-.62*heart.dark+.5*heart.flash
+    post.whiteout+=.42*heart.flash*heart.flash
+    post.bloomSpike+=.8*heart.flash-.2*heart.dark
+    post.rush+=.4*heart.flash
     const focus=breach>hit?plate:muzzle>hit?from:site
-    focus.toArray(post.contact)
+    if(heart.flash>.05)post.contact=heart.at.toArray()
+    else focus.toArray(post.contact)
   }
 }
 
@@ -118,7 +160,7 @@ export function createSpaceCombat(input){
   const fields=actors.map(actor=>shield(plan,actor,packets)).filter(Boolean)
   const framing={width:1,height:1,mode:c.camera}
   const post={contact:[0,0,0]},lighting=illumination(c)
-  const highlight=highlights(plan,packets,lighting,framing,post)
+  const highlight=highlights(plan,actors,packets,lighting,framing,post)
   function update(seconds){
     const t=Math.max(0,Math.min(seconds,duration))
     drift(t*plan.rate)
@@ -151,6 +193,6 @@ export function createSpaceCombat(input){
   const {attacker,defender,from,to,point,normal,radii,contacts}=packets[0]
   return {group,sky,plan,framing,duration,update,recolor,dispose,mistSupported:false,
     ships:{attacker,defender,from,to,point,normal,radii,contacts,actors,packets,secondary},getLights:()=>lighting.lights,
-    getCamera:orbitCamera(plan,framing,actors),getPostFx:()=>post,
+    getCamera:orbitCamera(plan,framing,actors,screen.pilots),getPostFx:()=>post,
     get previewKey(){return JSON.stringify({...key,colors:c.colors,camera:framing.mode})}}
 }

@@ -2,6 +2,8 @@ import {smooth} from '../math.js'
 import {fieldExtent,patternOf} from '../../packs/space/timing.js'
 import {breachDelay} from '../../packs/space/catalog.js'
 import {classes,lineup} from './classes.js'
+import {enduranceOf,focusOf,gunsOf,poseOf} from './stance.js'
+import {aftermath,collapse} from './finale.js'
 import {spaceConfig,spaceRange,weaponOf} from './command.js'
 export * from './command.js'
 
@@ -12,13 +14,13 @@ const share=(total,i,count)=>Math.floor(total*(i+1)/count)-Math.floor(total*i/co
 
 function ships(c){
   const attackers=lineup(c,true),defenders=lineup(c,false)
-  const broadside=c.tactic==='broadside'
+  const broadside=poseOf(c)==='broadside'
   const pitch=side=>Math.max(...side.map(k=>{
     const [x,,z]=classes[k].radii
     return broadside?Math.max(x,z):x
   }))
   // A line or evasive wing needs room to roll aside under incoming fire.
-  const clearance=c.tactic==='line'||c.tactic==='evasion'?3.36:2.03
+  const clearance=poseOf(c)==='line'||poseOf(c)==='evasion'?3.36:2.03
   const separation=Math.max(c.distance,pitch(attackers)+pitch(defenders)+4.8)
   const units=[]
   function add(line,left){
@@ -33,9 +35,9 @@ function ships(c){
       if(index===0||sign<0)negative=-lane+w
       const x=(left?-1:1)*(separation*.5+Math.min(3,index*.68))
       const home=[x,2-lane*.3,lane]
-      const capacity=Math.max(hullHP,Math.round(spec.mass*120))
+      const capacity=Math.max(hullHP,Math.round(spec.mass*120))*enduranceOf(c,left)
       const weaponId=index?(left?c.leftArms:c.rightArms)[index-1]:left?c.weaponId:c.counterWeaponId
-      const unit={id:units.length,i:units.length,left,index,key,home,defense:'ward',destroyed:Infinity,
+      const unit={id:units.length,i:units.length,left,index,key,home,defense:'ward',destroyed:Infinity,core:Infinity,
         capacity,weaponId,fieldId:left?c.counterFieldId:c.fieldId,incoming:[],outgoing:[],damage:[]}
       row.push(unit)
       units.push(unit)
@@ -54,19 +56,19 @@ const maneuver={
   eclipse:{period:3.24,minimum:11.87}
 }
 function exchanges(c,fleet,entry,rate){
-  const count=Math.max(c.attackers,c.defenders)
+  const count=Math.max(c.attackers,c.defenders)*gunsOf(c)
   const schedule=[]
-  const period=maneuver[c.tactic]?.period
-  const cadence=c.tactic==='eclipse'?.32:c.tactic==='broadside'?.19:c.tactic==='wing'?.157:.129
+  const period=maneuver[poseOf(c)]?.period
+  const cadence=poseOf(c)==='eclipse'?.32:poseOf(c)==='broadside'?.19:poseOf(c)==='wing'?.157:.129
   function side(round,senders,receivers){
     for(let i=0;i<count;i++){
       const origin=senders[i%senders.length]
       const weapon=weaponOf(origin.weaponId)
       const flight=weapon.flight*Math.sqrt(fleet.separation/spaceRange.default)/rate
       const order=i<senders.length?i:senders.length-1+(i-senders.length+1)*1.32
-      const reply=c.tactic==='eclipse'&&origin.left===Boolean(round%2)?.79:0
+      const reply=poseOf(c)==='eclipse'&&origin.left===Boolean(round%2)?.79:0
       const launch=entry+(1.16+reply+order*cadence+round*(period??1.46+cadence*(count-1)))/rate
-      schedule.push({origin,receivers,aim:(i+round)%receivers.length,round,gun:i,launch,weapon,flight})
+      schedule.push({origin,receivers,aim:(i+round)%focusOf(c,receivers.length),round,gun:i,launch,weapon,flight})
     }
   }
   for(let round=0;round<c.salvos;round++){
@@ -129,6 +131,8 @@ function resolveUnit(unit,entry,rate){
     if(hp>0)continue
     unit.lethal=strike
     unit.destroyed=Math.max(strike.contact,...unit.salvos.map(shot=>shot.launch))
+    // The hull burns from the wound to the stern before the reactor goes.
+    unit.core=unit.destroyed+collapse(unit.key)/rate
     break
   }
   let loss=0
@@ -171,8 +175,9 @@ export function spacePlan(input){
   for(const unit of fleet.units)resolveUnit(unit,entry,rate)
   const breach=c.response==='break'?Math.max(...enemies.map(u=>u.shots[0]?.contact??Infinity)):Infinity
   plan.groupWard={caster:0,start:0,breach,hp:enemies.reduce((sum,e)=>sum+e.capacity,0)}
-  const minimum=maneuver[c.tactic]?.minimum??0
-  plan.duration=Math.max(shots.at(-1).contact+2.35/rate,entry+minimum/rate)
+  const minimum=maneuver[poseOf(c)]?.minimum??0
+  const finales=fleet.units.filter(u=>u.core<Infinity).map(u=>u.core+aftermath(u.key)/rate)
+  plan.duration=Math.max(shots.at(-1).contact+2.35/rate,entry+minimum/rate,...finales)
   for(const salvo of plan.batteries){
     if(beats[salvo.round])continue
     beats.push({i:salvo.round,start:salvo.launch-1.16/rate,ready:salvo.launch-.74/rate,release:salvo.launch,

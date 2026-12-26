@@ -1,3 +1,4 @@
+import {poseOf} from './stance.js'
 import * as T from 'three'
 import {smooth,stream} from '../math.js'
 import {contactPoint} from './flight.js'
@@ -46,8 +47,8 @@ function rangeShot(plan,actors,actor,gun,target,launch,miss,random){
 
 export function supportingFire(plan,actors){
   const {config:c,rate}=plan,events=[]
-  if(!['line','broadside','orbit','eclipse','evasion'].includes(c.tactic))return events
-  const side=c.tactic==='broadside'
+  if(!['line','broadside','orbit','eclipse','evasion'].includes(poseOf(c)))return events
+  const side=poseOf(c)==='broadside'
   for(const actor of actors){
     const {guns,unit}=actor
     const mounts=guns.filter(g=>!g.cover&&!g.orders.length&&(!side||!g.battery||g.pivot.z>0))
@@ -55,7 +56,7 @@ export function supportingFire(plan,actors){
     for(const salvo of unit.outgoing){
       const random=stream(c.seed,17711+salvo.id)
       const target=actors[salvo.target]
-      const count=Math.min(side?5:c.tactic==='eclipse'?4:2,mounts.length)
+      const count=Math.min(side?5:poseOf(c)==='eclipse'?4:2,mounts.length)
       for(let i=0;i<count;i++){
         const gun=mounts[(i+2*salvo.round+salvo.gun)%mounts.length]
         const launch=salvo.launch+(-.46+.22*i+.15*random())/rate

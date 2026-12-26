@@ -3,6 +3,7 @@ import {smooth,sat} from '../math.js'
 import {classes} from './classes.js'
 import {flightAt} from './flight.js'
 import {cutPlan} from './cutPlan.js'
+import {chase,doom,shoulder} from './heroShots.js'
 
 const {sin,cos,max,min,abs,PI}=Math
 const mix=(from,to,u)=>from+(to-from)*u
@@ -134,8 +135,8 @@ function jumpEnvelope(plan,ship){
   return clearance
 }
 
-export function closeShots(plan,shots){
-  const cuts=cutPlan(plan,shots)
+export function closeShots(plan,shots,pilots){
+  const cuts=cutPlan(plan,shots,pilots)
   const jump=jumpEnvelope(plan,cuts.find(t=>t.type==='launch')?.ship)
   const here=new T.Vector3(),there=new T.Vector3(),axis=new T.Vector3()
   const rotation=new T.Quaternion()
@@ -150,10 +151,12 @@ export function closeShots(plan,shots){
     const u=.42*progress+.58*smooth(progress)
     const size=classes[ship.key].radii,other=classes[goal.key].radii
     const lag=take.type==='battery'?.045+.057*classes[ship.key].mass:.045
-    flightAt(plan,ship,max(ship.arrival,t-lag/plan.rate),here,rotation)
+    flightAt(plan,ship,max(ship.arrival,t-(take.type==='doom'?0:lag)/plan.rate),here,rotation)
     aim.copy(here)
     frame.width=width
     frame.height=height
+    if(take.type==='doom')return doom(take,sec,frame,here,aim)
+    if(take.type==='chase')return chase(take,progress,t,plan.rate,frame,aim)
     if(take.type==='crescent')return crescent(take,u,size,frame,axis,aim,rotation)
     if(take.type==='battery')return battery(take,u,size,frame,axis,aim,rotation)
     if(take.type==='launch'){
@@ -173,6 +176,7 @@ export function closeShots(plan,shots){
       return max((size[0]+1.73)/width,(size[1]+2.16)/height)*(1+.29*sin(PI*u))
     }
     flightAt(plan,goal,max(goal.arrival,t-.069/plan.rate),there)
+    if(take.type==='shoulder')return shoulder(take,u,frame,here,there,aim)
     const battle=take.type==='exchange'||take.type==='crane'||take.type==='reverse'
     const weight=battle?exchange(take,u,frame):
       take.type==='crossfire'?crossing(take,u,frame):escort(take,u,frame)

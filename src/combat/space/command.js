@@ -6,7 +6,7 @@ import {stream} from '../math.js'
 export {spaceFields,spaceWeapons}
 export const hasSalvo=weapon=>patternOf(weapon.variant)[0]>1
 export const spaceResponses=['absorb','impact','break','raise']
-export const tactics=['duel','intercept','wing','broadside','line','orbit','evasion','belt','raid','pincer','eclipse']
+export const tactics=['duel','intercept','wing','broadside','line','orbit','evasion','belt','raid','pincer','eclipse','titans','armada','laststand']
 export const entries=['warp','rift','pulse','none']
 export const spaceRange={min:12,max:100,default:16}
 export const limits={attackers:[1,6],defenders:[1,6],salvos:[1,4],tempo:[60,160],screen:[0,16],cameraRange:[65,150]}
@@ -82,7 +82,12 @@ export const deployments={
   pincer:{...order('pincer','rift',['shrike','manta','kestrel','shrike'],['meridian'],13,11,'break',36,2,[4,1]),
     leftArms:[spaceWeapons[7].id,spaceWeapons[1].id,spaceWeapons[5].id]},
   eclipse:{...order('eclipse','rift',['eclipse','arbalest'],['monolith','vesper'],3,2,'impact',43,3,[14,10]),
-    screen:6,leftArms:[spaceWeapons[8].id],rightArms:[spaceWeapons[15].id]}
+    screen:6,leftArms:[spaceWeapons[8].id],rightArms:[spaceWeapons[15].id]},
+  // Set pieces: two flagships at close range, whole fleets, one against five.
+  titans:{...order('titans','warp',['meridian'],['rampart'],15,4,'break',24,3,[4,7]),screen:10},
+  armada:{...order('armada','rift',['meridian','rampart','vesper','arbalest','shrike','kestrel'],
+    ['aerie','monolith','vesper','caldera','manta','shrike'],11,0,'break',46,3,[7,9]),screen:14},
+  laststand:{...order('laststand','pulse',['rampart'],['vesper','arbalest','caldera','manta','shrike'],3,8,'break',38,3,[13,4]),screen:9}
 }
 
 // One independent stream per shuffle. Refreshing a saved take resumes the

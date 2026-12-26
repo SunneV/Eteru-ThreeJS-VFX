@@ -133,7 +133,7 @@ export function screenFlights(plan,actors){
       const role=roles[(i+(left?0:3))%roles.length]
       const formation=formations[(raid?anchor.index:floor(i/4))%formations.length]
       const pilot={left,index:i,lane,lift,rank,role,formation,launch,carrier:anchor.id,
-        target:enemy.unit.id,scale:.63+.14*random(),roll:role==='thread'||role==='dive'&&i<6}
+        target:enemy.unit.id,end:plan.duration,scale:.63+.14*random(),roll:role==='thread'||role==='dive'&&i<6}
       bakeCourse(plan,pilot,volumes,flights,route(plan,actor,enemy,pilot,random))
       flights.push(pilot)
     }

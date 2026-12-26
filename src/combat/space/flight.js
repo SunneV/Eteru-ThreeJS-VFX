@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {smooth,stream} from '../math.js'
 import {classes} from './classes.js'
+import {poseOf} from './stance.js'
 import {approach} from './sortie.js'
 import {dodge} from './beltLane.js'
 
@@ -45,7 +46,7 @@ function buildPath(plan,unit){
   const force=c.force*.01/mass
   const pose=new T.Euler(0,0,0,'YXZ')
   const target=new T.Vector3(nose,0,0)
-  const banking=c.tactic==='broadside',run=c.tactic==='wing'&&unit.left
+  const banking=poseOf(c)==='broadside',run=poseOf(c)==='wing'&&unit.left
   const last=unit.outgoing.at(-1)?.shots.at(-1)?.contact??plan.shots.at(-1).contact
   const bank=unit.index%2?-1:1
   const fighter=mass<=1
@@ -70,8 +71,8 @@ function buildPath(plan,unit){
     q.premultiply(slew)
     return 1.-weight*.34*(1.-dot)
   }
-  const belt=c.tactic==='belt',crossfire=c.tactic==='eclipse'
-  const evade=c.tactic==='evasion'||unit.index>0&&fighter&&c.tactic==='line'
+  const belt=poseOf(c)==='belt',crossfire=poseOf(c)==='eclipse'
+  const evade=poseOf(c)==='evasion'||unit.index>0&&fighter&&poseOf(c)==='line'
   const enter=c.entry==='warp'?22:c.entry==='rift'?5.4:2.8
   const mobility=min(1.13,(.78/mass)**.76)
   const stop=plan.entry?ignitionDelay(mass):0
@@ -91,7 +92,7 @@ function buildPath(plan,unit){
     if(pass){
       surge=pass(progress,p,pose)
     }else{
-      const swing=c.tactic==='intercept'?sin(cycle-.62):0
+      const swing=poseOf(c)==='intercept'?sin(cycle-.62):0
       const flyby=run&&fighter?smooth(((t-last)*rate+.21)/1.67):0
       const arc=sin(flyby*PI*.85)
       const advance=mobility*(unit.left?.97:.66)*sin(cycle-.42)

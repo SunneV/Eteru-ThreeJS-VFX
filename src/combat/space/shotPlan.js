@@ -1,6 +1,7 @@
 import {sat,smooth,stream} from '../math.js'
 import {weaponProfile} from '../../packs/space/catalog.js'
 import {classes} from './classes.js'
+import {poseOf} from './stance.js'
 import {weaponOf} from './command.js'
 
 const {abs,max,min}=Math
@@ -29,7 +30,7 @@ function casualty({units,rate}){
     if(weight>score){score=weight;selected=unit}
   }
   if(!selected)return null
-  return {target:selected.id,time:selected.destroyed*rate,loss:true}
+  return {target:selected.id,time:selected.core*rate,burn:selected.destroyed*rate,loss:true}
 }
 
 function reply(plan,first){
@@ -61,7 +62,7 @@ function approach(tactic,key,u){
 
 function course(plan,first,random){
   const unit=plan.units[first.origin],hand=unit.left?1:-1
-  const style=approach(plan.config.tactic,unit.key,random())
+  const style=approach(poseOf(plan.config),unit.key,random())
   const high=style==='overhead'
   const angle=random()-.5,tilt=random()-.5
   const opening=.31*angle+(style==='battery'?.18:high?.12:-.13)
@@ -84,7 +85,7 @@ export function shotPlan(plan){
   const loss=casualty(plan)
   // A fast escort can destroy the target before the flagship's slower
   // missile arrives. In that case follow the volley that took it down.
-  if(loss&&loss.time<first.contact*rate+.26){
+  if(loss&&loss.burn<first.contact*rate+.26){
     const target=plan.units[loss.target]
     const strike=target.damage.findLast(event=>event.contact<=target.destroyed)
     if(strike)first=batteries[strike.battery]

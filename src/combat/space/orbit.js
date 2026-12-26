@@ -27,21 +27,31 @@ float stars(vec2 uv,float z){
 void main(){
   vec3 v=normalize(ray);
   vec2 q=vec2(atan(v.x,-v.z),asin(v.y));
-  // Coarse clouds steer the dust lane. Keep the centre of the frame
-  // dark enough for the fine contours of incoming fire to read.
-  vec2 p=q*vec2(3.55,5.3)+vec2(seed,time*.006);
-  float cloud=fbm(p+noise(p*1.83)*1.57);
-  float plume=.67*noise(3.2*p+cloud*2.1)+.33*noise(p*7.4-cloud*2.);
-  float offset=galactic.z*(q.y+galactic.y-galactic.x*q.x)+.89*(cloud-.5);
+  // Three depths: a glowing sheet, gas in front of it and dark dust in
+  // front of both. Each slides at its own rate when the camera travels.
+  vec2 slide=cameraPosition.xy*.0021;
+  vec2 p=q*vec2(1.75,2.5)+vec2(seed,time*.004);
+  float cloud=fbm(p*1.15+noise(p*.8)*1.9+slide);
+  float plume=fbm(p*2.7-cloud*2.2+slide*1.9+7.);
+  float dust=fbm(p*1.6+plume*1.3+slide*3.+31.);
+  float offset=galactic.z*.55*(q.y+galactic.y-galactic.x*q.x)+.8*(cloud-.5);
   float belt=exp(-offset*offset);
-  vec3 color=vec3(.00052,.0011,.0036)+vec3(.0006,.0023,.0051)*plume;
-  vec3 gas=mix(tintA,tintB,smoothstep(.19,.91,cloud));
-  float mist=max(0.,cloud+.47*plume-.38);
-  color+=mix(gas,vec3(.046,.068,.093),.48)*belt*mist*mist*.29;
-  color+=vec3(.016,.038,.071)*pow(plume,5.)*belt;
+  // The battle is seen against the brightest part of the cloud.
+  vec2 g=(q-galactic.xy*vec2(.3,-.35))*vec2(1.05,1.75);
+  float dawn=exp(-1.5*dot(g,g));
+  vec3 gas=mix(tintA,tintB,smoothstep(.3,.68,plume+.22*q.x));
+  vec3 pale=mix(gas,vec3(dot(gas,vec3(.5,.4,.3)))*vec3(1.05,.95,.9),.35);
+  float sheet=smoothstep(.22,.8,cloud)*(.18+.82*belt);
+  vec3 color=vec3(.0011,.0018,.0052);
+  float fine=noise(p*17.+plume*5.);
+  color+=gas*sheet*(.05+1.25*plume*plume*plume+.2*plume*fine);
+  color+=pale*dawn*(.1+1.75*cloud*plume*(.72+.5*fine));
+  float curtain=smoothstep(.43,.69,dust);
+  color*=1.-.86*curtain;
+  color+=pale*exp(-abs(dust-.45)*21.)*(.05+.42*dawn)*plume*(.6+.8*fine);
   float distant=stars(q*168.,78.);
   float near=stars(q*59.,470.);
-  color+=vec3(.23,.35,.55)*distant+vec3(1.,.89,.8)*near*1.67;
+  color+=(vec3(.23,.35,.55)*distant+vec3(1.,.89,.8)*near*1.67)*(1.-.75*curtain);
   vec3 globe=orbitLight(color,v);
   gl_FragColor=vec4(mix(globe,vec3(dot(globe,vec3(.24,.62,.14))),.13)*.75,1.);
 }`

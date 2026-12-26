@@ -21,12 +21,14 @@ export function impulse(plan,t){
   const hit=pulse(t,shots,'contact',9*rate)*factor
   const breach=pulse(t,strikes,'contact',7*rate)*factor
   const muzzle=pulse(t,shots,'launch',9*rate)*factor
+  // The reactor of a capital ship throws the lens harder than any shell.
+  const quake=pulse(t,plan.units,'core',3.1*rate)
   const active=plan.batteries.findLast(b=>t>=b.launch)??plan.batteries[0]
   const next=plan.batteries.find(b=>t<b.launch)
   const battery=next&&(next.launch-t)*rate<.41?next:active
   const dt=(t-battery.launch)*rate
   const charge=smooth((dt+.7)/.7)*(1-smooth(dt/.16))
-  return {hit,breach,charge,muzzle,battery:battery.id,shake:sat(hit*.71+breach*.95+muzzle*.3)}
+  return {hit,breach,charge,muzzle,battery:battery.id,shake:sat(hit*.71+breach*.95+muzzle*.3+quake*.9)}
 }
 
 const mix=(from,to,u)=>from+(to-from)*u
@@ -149,12 +151,12 @@ function targetTrack(plan,shots,actors){
     const chase=sin(PI*frame.travel)
     const braking=shots.span*frame.travel*frame.travel*(1-frame.passage)
     const path=near+(open-near)*fast*(chase*chase*(.26+.19*shots.span)+.26*braking)
-    return open*frame.wide*frame.entry+path*frame.primary*frame.dolly+end*frame.finish
+    return open*(actors.length>2?.8:1)*frame.wide*frame.entry+path*frame.primary*frame.dolly+end*frame.finish
   }
   return {aimAt,extent}
 }
 
-export function orbitCamera(plan,framing,actors){
+export function orbitCamera(plan,framing,actors,pilots=[]){
   const {duration,config,rate}=plan
   const shots=shotPlan(plan),move=lensMotion(plan,shots),track=targetTrack(plan,shots,actors)
   const tracked=sample(),nose=new T.Vector3()
@@ -162,7 +164,7 @@ export function orbitCamera(plan,framing,actors){
   const center=new T.Vector3(),aim=new T.Vector3(),axis=new T.Vector3(),frame={}
   const side=sideTripod(actors,duration,tracked,nose)
   const clearLens=lensClearance(actors,tracked,nose,rate)
-  const close=closeShots(plan,shots),before=new T.Vector3()
+  const close=closeShots(plan,shots,pilots),before=new T.Vector3()
   return (t,aspect=1.65)=>{
     const width=max(.225,framing.width*aspect),height=max(.24,framing.height)
     if(framing.mode!=='cinema')return side(width,height,config.cameraRange)

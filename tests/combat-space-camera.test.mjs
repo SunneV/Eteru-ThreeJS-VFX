@@ -154,7 +154,9 @@ test('the first flash cuts to a crossing, a real escort, and the final reply or 
       const mid=(shot.start+shot.end)/2/plan.rate
       const pose=get(mid)
       assert.equal(pose.take,shot.type)
-      assert.ok(mid<shot.ship.destroyed)
+      // Only the last take stays with a hull after its loss, through the core flash.
+      if(shot.type==='doom')assert.ok(shot.start<shot.ship.destroyed*plan.rate&&shot.core<shot.end)
+      else assert.ok(mid<shot.ship.destroyed)
       if(shot.type==='run'){
         assert.ok(shot.ship.index>0)
         assert.ok(classes[shot.ship.key].mass<1.3)

@@ -1,13 +1,16 @@
 import {classes} from './classes.js'
+import {poseOf} from './stance.js'
 import {stream} from '../math.js'
+import {isCapital} from './finale.js'
+import {choosePilot} from './heroShots.js'
 
 const {min,max}=Math
 
 // Cut once at the muzzle flash, then let an escort finish a continuous
 // crossing. Short duels retain their single continuous tracking shot.
-export function cutPlan(plan,shots){
+export function cutPlan(plan,shots,pilots=[]){
   const {config:c,units,left,right,rate}=plan
-  const {tactic}=c
+  const tactic=poseOf(c)
   const duration=plan.duration*rate
   const first=shots.first
   const origin=units[first.origin],target=units[first.target]
@@ -21,20 +24,31 @@ export function cutPlan(plan,shots){
   const rand=stream(c.seed,952)
   const hand=rand()>.5?1:-1
   const take=[]
-  const cut=(type,start,end,ship,goal,sign=hand)=>{
-    if(end-start<.95)return
-    take.push({type,start,end,ship,goal,sign,angle:rand()-.5})
+  const cut=(type,start,end,ship,goal,sign=hand,more)=>{
+    if(end-start<.95)return false
+    return take.push({type,start,end,ship,goal,sign,angle:rand()-.5,...more})
   }
   const fire=shots.launch+min(.19,first.flight*rate*.23)
   const finish=shots.finish
   const end=finish?.time??duration
-  const last=finish?.loss?end-1.42:min(duration-2.11,end-1.24)
+  const fallen=finish?.loss?units[finish.target]:null
+  const grave=fallen&&isCapital(fallen.key)?fallen.destroyed*rate-.42:0
+  const last=grave||(finish?.loss?finish.burn-1.42:min(duration-2.11,end-1.24))
   const safe=min(last,lead.destroyed*rate-.19,victim.destroyed*rate-.19)
-  if(safe<fire+1.25)return []
+  // The camera stays with a dying flagship until her sections have parted.
+  const bury=until=>grave&&cut('doom',max(grave,take.at(-1)?.end??0),until,fallen,fallen.left?victim:lead,hand,{core:fallen.core*rate})
+  if(safe<fire+1.25){
+    if(sortie||rocks)return []
+    bury(duration)
+    return take
+  }
   if(rocks){
     cut('launch',0,fire,lead,victim,1)
   }else if(capital){
-    const deck=plan.entry?.966:0
+    const line=regular&&!crescent&&!sortie
+    let deck=plan.entry?.966:0
+    if(line&&fire-deck>1.4)deck=max(1.2,fire-1.3)
+    if(line)cut('shoulder',0,deck,lead,victim)
     cut(crescent?'crescent':'battery',deck,fire,lead,victim,tactic==='broadside'?1:hand)
   }else{
     cut('launch',0,fire,lead,victim,hand)
@@ -50,16 +64,29 @@ export function cutPlan(plan,shots){
       cut('reverse',start,change,victim,lead,1)
     }
     cut('crane',change,safe,lead,victim,1)
+    bury(duration)
     return take
   }
   if(!(rocks||sortie)){
     // Stay with a real second salvo during long exchanges. An escort
     // crossing the centerline is a stronger cue than an empty wide shot.
-    const start=shots.hit+.88
-    if(safe-start>2.19){
+    let start=shots.hit+.88
+    // A fighter leads the eye through the crossfire before the next volley.
+    const dive=min(start+2.1,safe),pilot=dive-start>1.2&&choosePilot(plan,pilots,start,dive)
+    if(pilot){
+      cut('chase',start,dive,lead,victim,hand,{pilot})
+      start=dive
+    }
+    if(safe-start>(pilot?1.3:2.19)){
       const volley=plan.batteries.find(b=>b.round>0&&b.contact*rate>start+.43&&
         b.launch*rate<safe-.24&&units[b.origin].destroyed*rate>safe&&units[b.target].destroyed*rate>safe)
       if(volley)cut('exchange',start,safe,units[volley.origin],units[volley.target],hand)
+    }
+    if(grave)bury(duration)
+    else if(!finish?.loss&&(capital||units.length>2&&tactic!=='wing'&&tactic!=='intercept')){
+      // No ship was lost: finish behind the flagship that held the line.
+      const host=capital&&classes[victim.key].mass>1.3?victim:lead
+      cut('shoulder',max(safe,take.at(-1)?.end??0),duration,host,host===lead?victim:lead)
     }
     return take
   }
@@ -79,5 +106,6 @@ export function cutPlan(plan,shots){
     // the deck so a climbing wingman cannot sweep across the lens.
     cut('return',turn,safe,lead,victim,size<=1.3?-1:hand)
   }
+  if(grave&&fallen.core*rate+2.1<duration-.4)bury(fallen.core*rate+2.1)
   return take
 }

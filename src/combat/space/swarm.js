@@ -111,7 +111,7 @@ export function fighterScreen(group,plan,actors,secondary=[]){
   const cover=screenCover(plan,actors,pilots,events)
   const wake=screenTrails(wing,pilots,events,plan.config.compact,plan.rate)
   const first=Math.min(...pilots.map(p=>p.launch),...secondary.map(shot=>shot.launch))
-  return t=>{
+  return Object.assign(t=>{
     wing.visible=t>=first
     blue?.(t)
     red?.(t)
@@ -119,5 +119,5 @@ export function fighterScreen(group,plan,actors,secondary=[]){
       cover(t)
       wake(t)
     }
-  }
+  },{pilots})
 }

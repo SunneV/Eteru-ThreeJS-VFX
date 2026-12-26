@@ -144,8 +144,6 @@ export function transit(group,plan,unit,flight,ship,impact){
   const station={group:new T.Object3D()}
   flight(unit.arrival,station,new T.Vector3())
   const breakup=loss(group,plan,unit,flight,ship,impact)
-  const wreckRotation=breakup?new T.Object3D():null
-  if(wreckRotation)flight(unit.destroyed,{group:wreckRotation},new T.Vector3())
   const color=kind===1?'#8497df':kind===2?'#70c6cb':spec.paint
   return t=>{
     const death=(t-unit.destroyed)*rate
@@ -157,15 +155,13 @@ export function transit(group,plan,unit,flight,ship,impact){
     ship.group.visible=visible
     ship.group.scale.setScalar(Math.max(.001,scale))
     ship.thrust.mesh.visible=visible&&scale>.2
-    mesh.visible=down?death<1.53:!!plan.entry&&age>=-.44&&age<.54
+    mesh.visible=!down&&!!plan.entry&&age>=-.44&&age<.54
     if(!mesh.visible)return
-    const anchor=down?ship.group:station.group
-    mesh.position.copy(anchor.position)
-    mesh.quaternion.copy(down?wreckRotation.quaternion:anchor.quaternion)
-    tint.set(down?'#ff3e0c':color)
-    time.value=down?death:age
-    style.value=down?3:kind
-    gain.value=down?(1.62+1.14*smooth(death/.11))*(1-smooth((death-.07)/1.44)):
-      1.47*smooth((age+.44)/.21)*(1-smooth((age-.036)/.49))
+    mesh.position.copy(station.group.position)
+    mesh.quaternion.copy(station.group.quaternion)
+    tint.set(color)
+    time.value=age
+    style.value=kind
+    gain.value=1.47*smooth((age+.44)/.21)*(1-smooth((age-.036)/.49))
   }
 }
