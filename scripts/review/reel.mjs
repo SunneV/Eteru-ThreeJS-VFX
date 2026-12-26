@@ -37,7 +37,7 @@ async function exportMovie(){
   try{
     for(const cut of edit.cuts){
       const times=Array.from({length:cut.count},(_,i)=>cut.start+i/edit.fps)
-      await renderer.render({doc:{combat:cut.combat},settings,times,width:1920,height:1080,
+      await renderer.render({doc:{combat:cut.combat},settings,times,width:1920,height:1080,shutter:cut.shutter,
         transparent:false,writeJpeg:async bytes=>{
           if(!child.stdin.writable)throw Error(reason||'Encoder closed')
           if(!child.stdin.write(bytes))await once(child.stdin,'drain')

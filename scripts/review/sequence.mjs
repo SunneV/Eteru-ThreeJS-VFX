@@ -1,4 +1,6 @@
 import {planCombat,readCombat} from '../../src/api/index.js'
+import {cutPlan} from '../../src/combat/space/cutPlan.js'
+import {shotPlan} from '../../src/combat/space/shotPlan.js'
 import {sampleRate} from '../../src/combat/space/sound.js'
 import {stereo} from './sound.mjs'
 
@@ -20,7 +22,9 @@ export function sequence(rows,fps=60,edits=shots){
     const plan=planCombat(combat)
     const count=Math.round((end-start)*fps)
     if(!(start>=0&&count>0&&start+(count-1)/fps<=plan.duration))throw Error('Bad cut '+id)
-    const cut={id,combat,plan,start,at:frames/fps,count}
+    const boundaries=cutPlan(plan,shotPlan(plan)).flatMap(c=>[c.start/plan.rate,c.end/plan.rate])
+    const shutter={seconds:.4/fps,cuts:[0,...boundaries,plan.duration]}
+    const cut={id,combat,plan,start,at:frames/fps,count,shutter}
     frames+=count
     return cut
   })

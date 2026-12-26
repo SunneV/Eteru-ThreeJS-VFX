@@ -134,9 +134,10 @@ export function createRenderer({root,profiles,log=()=>{}}){
   }
   // request: {doc?, settings, times, width, height, transparent} -> RGBA frames.
   // matte and window serve the flipbooks of Roblox, whose frames know their view.
-  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,matte,window,writeJpeg}){
+  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,matte,window,shutter,writeJpeg}){
     try{
-      const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario,matte,window}]
+      if(shutter&&(transparent||matte||window||!writeJpeg))throw Error('Shutter requires full-frame opaque video')
+      const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario,matte,window,shutter}]
       await evaluate(s,'__vfx.begin(...'+JSON.stringify(args)+')')
       const frames=[]
       for(const t of times){

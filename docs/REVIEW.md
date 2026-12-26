@@ -28,7 +28,7 @@ Open [the dashboard](http://127.0.0.1:8732/), [a split shield](http://127.0.0.1:
 
 ## Show the fleet in full HD
 
-Run `npm run review:reel` to render the sequence in `scripts/review/sequence.mjs` at 1920 × 1080, 60 fps. It samples the editor at the listed shot times and uses the same local sound effects as the individual scenes. The dashboard adds **▶ Pokaz 1080p** above the space clips after the encoder has closed the complete [MP4](http://127.0.0.1:8732/media/90000-reel.mp4). Re-run this command after changing a featured scene. The compilation has no separate vote.
+Run `npm run review:reel` to render the sequence in `scripts/review/sequence.mjs` at 1920 × 1080, 60 fps. The offline renderer takes eight samples per frame through a 144° shutter. It offsets the lens by a fraction of a pixel per sample, averages in linear light and shortens the exposure at camera cuts. This leaves the interactive editor and regular MCP captures at their original cost. The mix uses the same local sound effects as the individual scenes. The dashboard adds **▶ Pokaz 1080p** above the space clips after the encoder has closed the complete [MP4](http://127.0.0.1:8732/media/90000-reel.mp4). Re-run this command after changing a featured scene. The compilation has no separate vote.
 
 ## Capture a revision
 

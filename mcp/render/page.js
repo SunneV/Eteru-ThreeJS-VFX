@@ -5,6 +5,7 @@ import {createStage} from '../../src/engine/scene.js'
 import {setupSceneProviders} from '../../src/sceneProviders.js'
 import {makePort} from '../../src/export/atlas.js'
 import {matte} from '../../src/export/ports/roblox/matte.js'
+import {filmShutter} from './shutter.js'
 import {createProfiler} from './perfStage.js'
 import {renderShader} from './shader.js'
 import {survey} from './look/survey.js'
@@ -13,7 +14,7 @@ import {combatSettings,createCombat} from '../../src/combat/runtime.js'
 setupSceneProviders()
 
 const canvas=document.querySelector('#view')
-let stage,batch,tile,ctx,size,profiler,matted
+let stage,batch,tile,ctx,size,profiler,matted,shutter
 function base64(bytes){
   if(bytes.toBase64)return bytes.toBase64()
   let out=''
@@ -40,6 +41,7 @@ window.__vfx={
     prepare(settings,doc,actor,options)
     matted=!!options.matte
     batch=stage.beginCapture(width,height,transparent,{window:options.window})
+    if(options.shutter)shutter=filmShutter(batch,stage.camera,width,height,options.shutter)
     tile=document.createElement('canvas')
     tile.width=width;tile.height=height;size=[width,height]
     ctx=tile.getContext('2d',{willReadFrequently:true})
@@ -51,7 +53,7 @@ window.__vfx={
       ctx.drawImage(image,0,0)
       return jpeg?null:ctx.getImageData(0,0,...size).data
     }
-    const data=read(batch.frame(t))
+    const data=read((shutter||batch).frame(t))
     if(jpeg)return tile.toDataURL('image/jpeg',.98).split(',')[1]
     if(matted)matte(data,read(batch.frame(t,{black:true})))
     return base64(new Uint8Array(data.buffer))
@@ -74,6 +76,7 @@ window.__vfx={
   profileFrame(t,mode){return profiler.frame(t,mode)},
   report(heatmap){return profiler.report(heatmap)},
   end(){
+    shutter?.dispose();shutter=null
     profiler?.dispose();profiler=null
     batch?.close();batch=null
     if(tile)tile.width=tile.height=1
