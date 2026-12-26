@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {combatConfig,combatLink,planCombat,readCombat} from '../src/api/index.js'
 import {classes} from '../src/combat/space/classes.js'
-import {spaceFields,spaceResponses,spaceWeapons} from '../src/combat/space/plan.js'
+import {spaceCharge,spaceConfig,spaceFields,spacePlan,spaceResponses,spaceWeapons} from '../src/combat/space/plan.js'
 import {attackDamage,calculateDamage,damageAt,initialHP} from '../src/combat/damage.js'
 import {combatSettings,createCombat} from '../src/combat/runtime.js'
 import {buildCombatTracks} from '../src/ui/combatTracks.js'
@@ -188,4 +188,18 @@ test('MCP preview and video expose the same fleet choices and reusable seeded li
   const result=await api.vfx_preview({combat:duel,size:96,frames:2})
   assert.deepEqual(read(result.data.previewUrl),combatConfig(duel))
   assert.match(result.text,/Space Combat · Kestrel Swarm \/ Viridian Bow · break/)
+})
+
+test('a hidden shield survives the first salvos, a shield in view breaks on the first',()=>{
+  const base={...duel,response:'break',salvos:4,attacker:'shrike',defender:'monolith'}
+  const hidden=spacePlan(base),open=spacePlan({...base,veil:0})
+  assert.equal(hidden.config.veil,100)
+  assert.equal(spaceConfig({...base,veil:340}).veil,100)
+  const [a,b]=[hidden,open].map(plan=>plan.units[0])
+  assert.ok(a.incoming.length>2&&a.fall>0&&b.fall===0)
+  const second=a.incoming[1].contact-.01
+  assert.equal(spaceCharge(open,second),0)
+  assert.ok(spaceCharge(hidden,second)>0)
+  assert.equal(spaceCharge(hidden,a.incoming[a.fall].contact+.8),0)
+  assert.deepEqual(hidden.strikes.map(x=>x.contact),open.strikes.map(x=>x.contact))
 })
