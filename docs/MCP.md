@@ -22,7 +22,7 @@ The optional `variant` belongs to the selected attack type. The [attack table](C
 
 ### Preview a fleet
 
-Use `vfx_search` with `{"scope":"fleets","query":"asteroid"}` to find the belt engagement. The fourteen [Space Combat plans](SPACE-COMBAT.md) cover eleven hull designs. Search by formation, class name, ship, weapon or effect ID. Each result includes a `previewUrl` and a `combat` object ready for `vfx_preview` or `vfx_video`.
+Use `vfx_search` with `{"scope":"fleets","query":"asteroid"}` to find the belt engagement. The 21 [Space Combat plans](SPACE-COMBAT.md) cover 23 hull designs of five yards. Search by formation, class name, ship, weapon or effect ID. Each result includes a `previewUrl` and a `combat` object ready for `vfx_preview` or `vfx_video`.
 
 A tactic without a roster loads its complete formation. This example sends four lead fighters and twelve escorts against the Monolith dreadnought. Use `"tactic":"pincer"` for the two-level pass behind a mothership, `"tactic":"belt"` for the asteroid field or `"tactic":"eclipse"` for the carrier duel.
 

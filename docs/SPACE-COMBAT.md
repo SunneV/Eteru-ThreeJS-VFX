@@ -1,27 +1,30 @@
 # Space Combat
 
-Open [Combat → Space Combat](http://127.0.0.1:8080/?combat=space) to stage two mixed fleets. **Fantasy Combat** returns to the [character arena](COMBAT.md). Switching arenas preserves both setups until you leave Combat Studio. Links with a tactic and no explicit roster load the matching formation. Existing links with a ship or weapon and no fleet controls still open a duel.
+Open [Combat → Space Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space) to stage two mixed fleets. **Fantasy Combat** returns to the [character arena](COMBAT.md). Switching arenas preserves both setups until you leave Combat Studio. Links with a tactic and no explicit roster load the matching formation. Existing links with a ship or weapon and no fleet controls still open a duel.
 
-Try the [carrier group](http://127.0.0.1:8080/?combat=space&tactic=orbit&entry=warp&attacker=aerie&leftWing=kestrel,kestrel,manta&defender=meridian&rightWing=caldera,shrike&response=impact&distance=39&salvos=2&weaponId=5041&fieldId=5021&returnFire=true&counterWeaponId=5043&counterFieldId=5019&screen=14&seed=391), a [six-missile attack on a bow shield](http://127.0.0.1:8080/?combat=space&weaponId=5039&fieldId=5018&response=absorb&attacker=arbalest&defender=manta&seed=731) or the [siege of a mothership](http://127.0.0.1:8080/?combat=space&weaponId=5042&fieldId=5028&response=break&attacker=arbalest&leftWing=caldera,manta,shrike&defender=meridian&tactic=wing&entry=pulse&salvos=4&screen=6&distance=23&camera=cinema&seed=143).
+Try the [carrier group](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=orbit&entry=warp&attacker=aerie&leftWing=kestrel,kestrel,manta&defender=meridian&rightWing=caldera,shrike&response=impact&distance=39&salvos=2&weaponId=5041&fieldId=5021&returnFire=true&counterWeaponId=5043&counterFieldId=5019&screen=14&seed=391), a [six-missile attack on a bow shield](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&weaponId=5039&fieldId=5018&response=absorb&attacker=arbalest&defender=manta&seed=731) or the [siege of a mothership](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&weaponId=5042&fieldId=5028&response=break&attacker=arbalest&leftWing=caldera,manta,shrike&defender=meridian&tactic=wing&entry=pulse&salvos=4&screen=6&distance=23&camera=cinema&seed=143).
 
 ## Stage a battle
 
-**Plans** offers fourteen starting formations. Try **Broadside** to fire side batteries, **Squadron attack** for a flyby, **Carrier wings** to launch fighters or **Line of battle** for a long-range exchange between a mothership and a carrier.
+**Plans** offers 21 starting formations. Start with **Clash of five fleets**, where every yard sends its ships, **Duel of titans** for two giants alone or **Last stand** for one flagship against a fleet. Try **Broadside** to fire side batteries, **Squadron attack** for a flyby, **Carrier wings** to launch fighters or **Line of battle** for a long-range exchange between a mothership and a carrier.
 
 | Flight plan | What to watch |
 | --- | --- |
-| [Asteroid belt](http://127.0.0.1:8080/?combat=space&tactic=belt&seed=105) | Opposing wings climb and dive around drifting boulders. The layout reserves space for the hulls and active firing lanes, including the lateral sweep of a missile volley. |
-| [Dreadnought raid](http://127.0.0.1:8080/?combat=space&tactic=raid&seed=269) | Four armed fighters lead twelve escorts against one vertical Monolith. They round its flanks and turn their nose guns toward the shield for each pass. |
-| [Vertical pincer](http://127.0.0.1:8080/?combat=space&tactic=pincer&seed=391) | One pair dives under a Meridian and a second pair climbs above it. Watch the second salvo strike from behind as the pairs bank for home. |
-| [Eclipse crossfire](http://127.0.0.1:8080/?combat=space&tactic=eclipse&seed=247) | A wide, crescent-shaped Eclipse banks under a vertical Monolith. The lead pair and their escorts trade volleys, taking turns to fire first. |
-| [Carrier wings](http://127.0.0.1:8080/?combat=space&tactic=orbit&seed=391) | The light wing circles the opposing formation in separate inclined orbits. Its carrier retains the slower cadence of a capital ship. |
+| [Clash of five fleets](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=armada&seed=12&camera=cinema) | Two walls of ships close in. Shields wake under the first volleys, fighters pass low over the hulls, and two capital ships break apart. |
+| [Duel of titans](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=titans&seed=731&camera=cinema) | A beam duel at close range. Watch the loser: hits walk along the hull, the windows fail, and the core goes last. |
+| [Last stand](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=laststand&seed=5&camera=cinema) | A flagship and what is left of its escort against a whole fleet. |
+| [Asteroid belt](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=belt&seed=105) | Opposing wings climb and dive around drifting boulders. The layout reserves space for the hulls and active firing lanes, including the lateral sweep of a missile volley. |
+| [Dreadnought raid](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=raid&seed=269) | Four armed fighters lead twelve escorts against one vertical Monolith. They round its flanks and turn their nose guns toward the shield for each pass. |
+| [Vertical pincer](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=pincer&seed=391) | One pair dives under a Meridian and a second pair climbs above it. Watch the second salvo strike from behind as the pairs bank for home. |
+| [Eclipse crossfire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=eclipse&seed=247) | A wide, crescent-shaped Eclipse banks under a vertical Monolith. The lead pair and their escorts trade volleys, taking turns to fire first. |
+| [Carrier wings](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=orbit&seed=391) | The light wing circles the opposing formation in separate inclined orbits. Its carrier retains the slower cadence of a capital ship. |
 
 After a jump the drive cuts out. Small craft restart first. A heavier hull coasts longer before the engines build thrust. Scrub across arrival to inspect the restart or select **Skip** to begin in formation.
 
 | Panel | Controls |
 | --- | --- |
 | Weapon | Pick the left flagship's weapon. With return fire enabled, the selector above the grid sets the right flagship's weapon. Spread separates a volley on the curved shield. Each ID link opens the individual effect. |
-| Shield | Select the right fleet's field and the contact response. With return fire, the upper selector assigns a field to the left fleet. |
+| Shield | **Shield invisible until hit** hides the fields at rest. At 100% a shield is a thin edge of light until a shot wakes it. Select the right fleet's field and the contact response. With return fire, the upper selector assigns a field to the left fleet. |
 | Fleet | Set tactics, arrival, return fire, the fighter screen, salvos, tempo, camera distance, formation distance and impact force. Select each flagship, then assign each wing slot a hull and a weapon. |
 | VFX | Adjust the left flagship's weapon palette. Reset restores the weapon colors. Compact reduces particles and geometry detail. |
 
@@ -44,6 +47,17 @@ When both fleets fire, the camera can follow a reply from the other side. The tw
 | Carrier | Eclipse | Twin crescent wings, eight gun mounts and two open launch lanes |
 | Mothership | Meridian | Ring drive and a long shield over the flight decks |
 | Dreadnought | Monolith | Vertical armored hull, twin towers and a tall shield |
+
+These eleven belong to the Vanguard: grey steel with blue livery and lit windows. Four more yards build ships of their own style, each with a small craft, a cruiser and a giant.
+
+| Yard | Style | Hulls |
+| --- | --- | --- |
+| Solari | White porcelain, gold ribs and sails that turn | Heron, Solstice, Aureole |
+| Ironclad | Riveted iron, cranes and an open furnace | Rivet, Anvil, Crucible |
+| Brood | Living ships with fins, ribs and glowing veins | Lamprey, Thresher, Leviathan |
+| Prism | Crystal from ice blue to rose | Splinter, Prisma, Cathedra |
+
+A capital ship does not vanish in one flash. Fires walk along the hull, the lights go out, the ship holds its breath, and the core blows with the hull as a silhouette in front of it. The ring of the blast throws fighters aside, and burning sections drift on.
 
 Each side has one to six individually armed ships. The fighter screen adds up to 16 small craft per side. In **Dreadnought raid** only the attacking side launches a screen. These fly cover and fire supporting tracers. Only the individually configured ships have health and damage events. Mass affects recoil and hull capacity. If the requested formation distance would place the shields too close, the director increases it to leave a safe gap.
 
@@ -114,7 +128,7 @@ Both `vfx_preview` and `vfx_video` accept a `combat` object. Use `vfx_capabiliti
 | `attackers`, `defenders` | 1–6 including the flagship. Omit to infer the size from the wing. |
 | `leftWing`, `rightWing` | Up to five escort hull names on each side |
 | `leftArms`, `rightArms` | Weapon IDs for the corresponding wing slots. An omitted slot uses the class default. |
-| `tactic` | `duel`, `intercept`, `wing`, `broadside`, `line`, `orbit`, `evasion`, `belt`, `raid`, `pincer`, `eclipse` |
+| `tactic` | `duel`, `intercept`, `wing`, `broadside`, `line`, `orbit`, `evasion`, `belt`, `raid`, `pincer`, `eclipse`, `titans`, `armada`, `laststand` |
 | `entry` | `warp`, `rift`, `pulse`, `none`. Use `none` to skip the 1.28 second opening at normal tempo. |
 | `response` | `absorb`, `impact`, `break`, `raise` |
 | `camera`, `cameraRange` | `side` or `cinema`, 65–150% viewing distance |

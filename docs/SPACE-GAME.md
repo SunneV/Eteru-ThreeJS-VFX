@@ -1,29 +1,33 @@
 # Space Game
 
-Open [Space Game](http://127.0.0.1:8080/?library=vfx&group=space) in the VFX library. The [force fields](http://127.0.0.1:8080/?library=vfx&group=space-fields) and [space weapons](http://127.0.0.1:8080/?library=vfx&group=space-weapons) each have their own searchable IDs. Links here assume the local viewer on port 8080. Replace the origin when running on another port.
+Open [Space Game](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=space) in the VFX library. The [force fields](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=space-fields) and [space weapons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&group=space-weapons) each have their own searchable IDs. The links open the public studio. A local editor takes the same addresses after its own origin.
 
 ## Compare shield responses
 
-Try the same field with [a charge drawn into the armour](http://127.0.0.1:8080/?fx=5017&mode=absorb&seed=731), [a shock that travels across the cells](http://127.0.0.1:8080/?fx=5017&mode=impact&seed=731) or [a laser passing through the shield](http://127.0.0.1:8080/?fx=5017&mode=break&seed=731). To pick the incoming weapon yourself, open [Space Combat](SPACE-COMBAT.md).
+Try the same field with [a charge drawn into the armour](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017&mode=absorb&seed=731), [a shock that travels across the cells](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017&mode=impact&seed=731) or [a laser passing through the shield](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017&mode=break&seed=731). To pick the incoming weapon yourself, open [Space Combat](SPACE-COMBAT.md).
 
 | ID and field | What to look for |
 | --- | --- |
-| [5017 Ion Honeycomb](http://127.0.0.1:8080/?fx=5017) | Blue cells lighting up across a sphere |
-| [5018 Viridian Bow](http://127.0.0.1:8080/?fx=5018) | Two green crescents covering the prow |
-| [5019 Quasar Lattice](http://127.0.0.1:8080/?fx=5019) | Violet light collecting at orbit crossings |
-| [5020 Solar Sail](http://127.0.0.1:8080/?fx=5020) | Amber ribs around a forward shield |
-| [5021 Redoubt Plates](http://127.0.0.1:8080/?fx=5021) | A missile exploding against crimson plates |
-| [5022 Polar Magnetosphere](http://127.0.0.1:8080/?fx=5022) | Charged filaments curving around the poles |
-| [5023 Constellation Net](http://127.0.0.1:8080/?fx=5023) | Gold strands joining bright stars |
-| [5024 Vesper Prism](http://127.0.0.1:8080/?fx=5024) | A pulse deflected by diamond facets |
-| [5025 Cryo Hull](http://127.0.0.1:8080/?fx=5025) | Light following branching fractures |
-| [5026 Event Horizon](http://127.0.0.1:8080/?fx=5026) | A dark core collapsing at the contact point |
-| [5027 Aurora Curtain](http://127.0.0.1:8080/?fx=5027) | Emerald ribbons climbing the flanks |
-| [5028 Heliocentric Crown](http://127.0.0.1:8080/?fx=5028) | Six golden arcs revolving over a second skin |
+| [5017 Ion Honeycomb](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5017) | Blue cells lighting up across a sphere |
+| [5018 Viridian Bow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5018) | Two green crescents covering the prow |
+| [5019 Quasar Lattice](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5019) | Violet light collecting at orbit crossings |
+| [5020 Solar Sail](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5020) | Amber ribs around a forward shield |
+| [5021 Redoubt Plates](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5021) | A missile exploding against crimson plates |
+| [5022 Polar Magnetosphere](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5022) | Charged filaments curving around the poles |
+| [5023 Constellation Net](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5023) | Gold strands joining bright stars |
+| [5024 Vesper Prism](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5024) | A pulse deflected by diamond facets |
+| [5025 Cryo Hull](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5025) | Light following branching fractures |
+| [5026 Event Horizon](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5026) | A dark core collapsing at the contact point |
+| [5027 Aurora Curtain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5027) | Emerald ribbons climbing the flanks |
+| [5028 Heliocentric Crown](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5028) | Six golden arcs revolving over a second skin |
 
 Each field defaults to `absorb`. Use `mode=powered` for uninterrupted motion, `impact` to recover after a hit, `break` for penetration, `raise` to build and dissolve the field or `still` to inspect its shape. Break and raise play once by default. In Space Combat, raise also holds the field for 0.76 seconds after the final hit.
 
 For a hit, move the contact with `impactX` and `impactY` in the inspector. Adjust `force` for impact strength, `shockRadius` for the reach of the wave and `spall` for the amount of debris. Zero force leaves the field undisturbed.
+
+### Shields that nobody sees
+
+A field at rest is almost invisible: a thin edge of light around the hull. A shot wakes it. The contact flares white, a front of energy runs around the ship, the whole pattern stands there after about a third of a second and then ebbs away from the far side. **Veil** sets how much of the field is hidden at rest, from 0 for a shield that always glows to 1 for one that only shows when it is hit. The library starts at 0.7.
 
 ## Follow the shot
 
@@ -31,24 +35,24 @@ The gallery gives each shot 0.6 seconds to charge. Set flight time between 0.16 
 
 | ID and weapon | Shape and motion | Default flight |
 | --- | --- | ---: |
-| [5029 Ruby Lance](http://127.0.0.1:8080/?fx=5029) | Red laser with a white filament | 0.18 s |
-| [5030 Binary Phasers](http://127.0.0.1:8080/?fx=5030) | Braided cyan beams | 0.28 s |
-| [5031 Arc Dynamo](http://127.0.0.1:8080/?fx=5031) | Forked discharges | 0.34 s |
-| [5032 Prism Array](http://127.0.0.1:8080/?fx=5032) | Five rays that converge at the target | 0.36 s |
-| [5033 Gravity Drill](http://127.0.0.1:8080/?fx=5033) | Rings travelling down a dark beam | 0.46 s |
-| [5034 Helix Cannon](http://127.0.0.1:8080/?fx=5034) | A trident whose twin coils spiral out at contact | 0.69 s |
-| [5035 Emerald Plasma](http://127.0.0.1:8080/?fx=5035) | Green plasma peeling off a sphere | 0.98 s |
-| [5036 Sunspot Torpedo](http://127.0.0.1:8080/?fx=5036) | Twin streams of solar plasma | 1.14 s |
-| [5037 Comet Battery](http://127.0.0.1:8080/?fx=5037) | Five comets arriving 70 ms apart | 1.24 s |
-| [5038 Pioneer Missile](http://127.0.0.1:8080/?fx=5038) | A heavy missile diving into the target | 1.46 s |
-| [5039 Kestrel Swarm](http://127.0.0.1:8080/?fx=5039) | Six small rockets detonating 95 ms apart | 1.60 s |
-| [5040 Null Star](http://127.0.0.1:8080/?fx=5040) | An implosion followed by two tilted waves | 1.30 s |
-| [5041 Rail Needle](http://127.0.0.1:8080/?fx=5041) | A dart tearing through accelerator rings | 0.32 s |
-| [5042 Crescent Cutter](http://127.0.0.1:8080/?fx=5042) | A pulsing crescent trailing light from each tip | 1.86 s |
-| [5043 Pulsar Charge](http://127.0.0.1:8080/?fx=5043) | A large star with a broad wake and a second blast | 1.34 s |
-| [5044 Photon Fusillade](http://127.0.0.1:8080/?fx=5044) | Five golden bolts arriving 110 ms apart | 0.63 s |
+| [5029 Ruby Lance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5029) | Red laser with a white filament | 0.18 s |
+| [5030 Binary Phasers](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5030) | Braided cyan beams | 0.28 s |
+| [5031 Arc Dynamo](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5031) | Forked discharges | 0.34 s |
+| [5032 Prism Array](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5032) | Five rays that converge at the target | 0.36 s |
+| [5033 Gravity Drill](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5033) | Rings travelling down a dark beam | 0.46 s |
+| [5034 Helix Cannon](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5034) | A trident whose twin coils spiral out at contact | 0.69 s |
+| [5035 Emerald Plasma](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5035) | Green plasma peeling off a sphere | 0.98 s |
+| [5036 Sunspot Torpedo](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5036) | Twin streams of solar plasma | 1.14 s |
+| [5037 Comet Battery](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5037) | Five comets arriving 70 ms apart | 1.24 s |
+| [5038 Pioneer Missile](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5038) | A heavy missile diving into the target | 1.46 s |
+| [5039 Kestrel Swarm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5039) | Six small rockets detonating 95 ms apart | 1.60 s |
+| [5040 Null Star](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5040) | An implosion followed by two tilted waves | 1.30 s |
+| [5041 Rail Needle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5041) | A dart tearing through accelerator rings | 0.32 s |
+| [5042 Crescent Cutter](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5042) | A pulsing crescent trailing light from each tip | 1.86 s |
+| [5043 Pulsar Charge](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5043) | A large star with a broad wake and a second blast | 1.34 s |
+| [5044 Photon Fusillade](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5044) | Five golden bolts arriving 110 ms apart | 0.63 s |
 
-Compare [focused rockets](http://127.0.0.1:8080/?fx=5039&seed=731&spread=0) with [a wide salvo](http://127.0.0.1:8080/?fx=5039&seed=731&spread=1). The first round keeps the selected point. Spread places the remaining contacts around it. The standalone slider uses 0–1 with a default of 0.82. [Space Combat](http://127.0.0.1:8080/?combat=space&weaponId=5039&fieldId=5018&response=absorb&spread=82&seed=731) uses percentages.
+Compare [focused rockets](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5039&seed=731&spread=0) with [a wide salvo](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5039&seed=731&spread=1). The first round keeps the selected point. Spread places the remaining contacts around it. The standalone slider uses 0–1 with a default of 0.82. [Space Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&weaponId=5039&fieldId=5018&response=absorb&spread=82&seed=731) uses percentages.
 
 ## Drive both effects from one clock
 
