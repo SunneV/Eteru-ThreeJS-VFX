@@ -24,6 +24,9 @@ float fuseAt(vec2 q,float t){
   float front1=d*1.25-(1.-far);
   return smoothstep(.70,.95,ridge)*smoothstep(0.,.07,front1)*(.45+1.8*exp(-max(0.,front1)*6.))*step(.001,d);
 }
+// A spark that drifts past the eye would be a blot of light over the picture: it
+// goes out on the last metres before it. x is its distance in metres.
+float passing(float x){return smoothstep(.8,5.,x);}
 // Where all ways begin in one point the sparks stay dim, or it burns to white.
 float apart(vec3 p){return smoothstep(.06,.52,length(p-heart)/cloth.y);}
 // Many sparks that fly close together add up to white. So each of them burns
@@ -97,7 +100,7 @@ void main(){
   }else{
     // It flares as it lets go, keeps its colour, crackles, and at last it is
     // an ember. What has landed glows on in the grass.
-    float pop=smoothstep(0.,.02,old-burn*(.42+.3*trait.y))*exp(-max(0.,old-burn*(.42+.3*trait.y))*16.)*step(.72,trait.x),lie=step(p.y,ways.z+.02)*step(0.,ways.z);
+    float pop=smoothstep(0.,.02,old-burn*(.42+.3*trait.y))*exp(-max(0.,old-burn*(.42+.3*trait.y))*16.)*step(.72,trait.x),lie=step(p.y,landAt()+.02)*step(0.,landAt());
     float blink=mix(1.,step(.36,fract(t*13.+id)),smoothstep(.45,.9,b)*(1.-lie));
     lum=(1.05-.25*exp(-9.*old))*(1.-mix(b*b*b,pow(b,9.),lie))*blink+2.0*pop+.5*exp(-14.*old);
     lum*=mix(1.,.95+.55*sin(t*(3.+4.*trait.y)+id),lie);
@@ -105,7 +108,7 @@ void main(){
     hot=min(1.,hot*mix(1.,.75,smoothstep(0.,.3,old))+pop);flare=pop*.8;
   }
   // Grass and stones must not hide what glows on the ground.
-  if(old>0.&&k<2.5)r*=1.+1.1*step(p.y,ways.z+.02);
+  if(old>0.&&k<2.5)r*=1.+1.1*step(p.y,landAt()+.02);
   // A dark spark smoulders. Patches of glow creep through the black.
   if(dye.w<0.){
     float coal=smoothstep(.66,.86,lattice(vec3(seat.xy*vec2(11.,8.),t*.9+pattern)))*(old<0.?still:.6);
@@ -121,6 +124,7 @@ void main(){
   float grown=1.+1.1*flare;r*=grown;long1/=grown;
   vFace=vec2(position.x,position.y>0.?1.:-max(1.,long1));
   mv.xy+=(vec2(axis.y,-axis.x)*vFace.x+axis*vFace.y)*r;
+  if(!isOrthographic)lum*=passing(depth);
   vLook=vec4(lum*min(1.25,force),hot,star*(1.-turned)*(1.-smoothstep(.0,.25,b)),id);
   vForm=vec4(long1,trait.w,flare,grown);vKind=k;
   gl_Position=projectionMatrix*mv;
@@ -207,7 +211,9 @@ void main(){
   else life1=mix(1.05*apart(p)*flying(t)*crowded(p,t)*(FORM>1.5?smoothstep(0.,.05*when.y,s-sewn().y):1.),.62*lit*litAt(seat.xy,t),still)*(1.-.6*dread(t))*(1.+1.2*pulseAt(seat.x,t));
   vPath=vec4(position.x*2.,v,k>5.5?t*.3-v*.10:t-v*.3,trait.y*60.);
   vLook=vec4(life1*min(1.25,force),abs(hot),0.,0.);vForm=vec4(0.);
-  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  if(!isOrthographic)vLook.x*=passing(-mv.z);
+  gl_Position=projectionMatrix*mv;
 }
 `
 export const trailPaint=gl`

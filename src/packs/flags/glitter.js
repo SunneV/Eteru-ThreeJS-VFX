@@ -11,8 +11,10 @@ import {LONG,MIDDLE,SHOW,STAFF,TALL} from './timing.js'
 const crumbs=gl`
 uniform float hang,size1;
 vec3 round1(float a,float h){return vec3(vec2(cos(a),sin(a))*sqrt(max(0.,1.-h*h)),h).xzy;}
-vec4 mote(float l){
+vec4 crumb(float l){
   float t=l*cycle,k=seat.w,s,b;vec4 none=vec4(0.);
+  // Nothing hops on the grass or smoulders in it under a flag that hangs in the air.
+  if(modelMatrix[3].y>1.&&(k<.5||(k>4.5&&k<5.5)||(k>5.5&&k<6.5&&trait.z>.72)))return none;
   if(k<.5){
     // seat: the foot, the moment. It comes in along the ground and rises there.
     float from=trait.x*.62,to=seat.z+.12*trait.y;s=(t-from)/max(.2,to-from);
@@ -82,6 +84,8 @@ vec4 mote(float l){
   p.y=late?.12+.9*seat.y*seat.y:max(.2,p.y);
   return vec4(p,(.05+.09*trait.y)*sin(3.14159*b)*(.5+.5*step(.5,fract(b*4.+trait.z))));
 }
+// What drifts past the eye goes out before it covers the picture.
+vec4 mote(float l){vec4 a=crumb(l);if(!isOrthographic&&a.w>0.)a.w*=smoothstep(.8,5.,-(modelViewMatrix*vec4(a.xyz,1.)).z);return a;}
 `
 const speck=lights3+gl`
 vec4 speck(vec2 f,float speed){

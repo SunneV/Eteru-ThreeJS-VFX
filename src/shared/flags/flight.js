@@ -88,6 +88,8 @@ const flightOf=([form,leave],lifted,early=gathering,late=forming)=>heads+gl`
 // prepares the ways of this flag only and not all of them.
 const float FORM=${form.toFixed(1)},LEAVE=${leave.toFixed(1)};
 uniform vec4 ways,staff;
+// The ground is where the effect stands. Under a flag that hangs in the air there is none.
+float landAt(){return modelMatrix[3].y>1.?-60.:ways.z;}
 uniform vec3 heart;
 // ways: how it forms, how it ends, the ground, seconds a spark burns at the
 // end. staff: its foot and its top over the middle of the flag, the room of
@@ -202,14 +204,14 @@ vec3 fallAt(float s,vec3 at){
   vec3 fall=right*wind.w*(.5+.6*any)-vec3(0.,weight,0.);
   // When it lands: a first guess as if the air had braked it at once, and three
   // steps to the true moment.
-  float held=(1.-exp(-drag*s))/drag,hit=max(0.,(at.y+(v.y+weight)/drag-ways.z)/weight);
-  for(int i=0;i<3;i++){float e=exp(-drag*hit);hit=max(0.,hit-(at.y-ways.z+(v.y+weight)*(1.-e)/drag-weight*hit)/min(-.2,(v.y+weight)*e-weight));}
+  float held=(1.-exp(-drag*s))/drag,hit=max(0.,(at.y+(v.y+weight)/drag-landAt())/weight);
+  for(int i=0;i<3;i++){float e=exp(-drag*hit);hit=max(0.,hit-(at.y-landAt()+(v.y+weight)*(1.-e)/drag-weight*hit)/min(-.2,(v.y+weight)*e-weight));}
   vec3 p=at+(v-fall)*held+fall*min(s,hit)+wander(min(s,hit)*.45*way+any,trait.y*50.)*.26*min(s,hit)*wild;
   if(s>hit){
     float q=s-hit,jump=weight*(.30+.26*any),hop=jump/4.9;
-    p.y=ways.z+max(0.,q<hop?jump*q-4.9*q*q:jump*.45*(q-hop)-4.9*(q-hop)*(q-hop));
+    p.y=landAt()+max(0.,q<hop?jump*q-4.9*q*q:jump*.45*(q-hop)-4.9*(q-hop)*(q-hop));
   }
-  p.y=max(p.y,ways.z);
+  p.y=max(p.y,landAt());
   return p;
 }
 // back: a part of its life earlier, for a tail that lies on the cloth.

@@ -89,8 +89,8 @@ vec4 paint(Hit h){
 }
 `
 export function scenery(w){
-  const {group,own,H,G,uniforms,detail,roll,heart}=w,base={uniforms:{...uniforms,size1:{value:own.size},core1:{value:new Vector3(...heart)}},detail},puffs=detail.pick(12,8,4),low=detail.pick(7,5,3),last=[1.05,1.35,1.15][own.ending]
-  mark(group,{name:'Lit ground',radius:10,...base,blending:AdditiveBlending,paint:G+field,order:1})
+  const {group,own,H,G,uniforms,detail,roll,heart,high}=w,base={uniforms:{...uniforms,size1:{value:own.size},core1:{value:new Vector3(...heart)}},detail},puffs=detail.pick(12,8,4),low=high?0:detail.pick(7,5,3),last=[1.05,1.35,1.15][own.ending]
+  if(!high)mark(group,{name:'Lit ground',radius:10,...base,blending:AdditiveBlending,paint:G+field,order:1})
   surface(group,{name:'Both blows',columns:1,rows:1,...base,transparent:true,blending:AdditiveBlending,order:4,shape:H+burst,paint:H+rays,
     copies:copiesOf(2,i=>[i?[0,MIDDLE,0,SHOW.rip]:[...heart,SHOW.blow],[i?last:own.forming>2?.62:.85,roll.next(),i,own.forming>2?1:0]])})
   surface(group,{name:'Smoke',columns:1,rows:1,...base,transparent:true,order:3,shape:H+puff,paint:H+lit,copies:copiesOf(puffs*2+low,i=>

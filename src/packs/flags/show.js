@@ -33,7 +33,9 @@ export function render(group,recipe){
   const country=Math.min(countries.length,Math.max(1,Math.round(recipe.country??1)))-1,own=ownOf(recipe),{forming,ending,size,direction}=own,quick=forming>2,spread=[.34,.24,.36][ending]
   group.scale.setScalar(recipe.spellReach??1)
   const tall=TALL*size,heart=[forming===1?-1.9:0,MIDDLE,.25],bar=recipe.beat??0,lights=lightsIn(recipe.colors,country)
-  const w=wonder(group,{...recipe,colors:lights},own,{spots:[heart],uniforms:{lights:{value:lights.map(c=>new Color(c))}}}),{detail,crowd}=w,all={...w,own,heart}
+  const w=wonder(group,{...recipe,colors:lights},own,{spots:[heart],uniforms:{lights:{value:lights.map(c=>new Color(c))}}}),{detail,crowd}=w
+  // With the large greeting it hangs high in the air: there is no ground to light.
+  const high=(recipe.greeting??0)>1,all={...w,own,heart,high}
   scenery(all)
   climbing(all)
   flagOfSparks(w,{code:countries[country],facing,many:detail.pick(2300,1200,countries[country]==='us'?900:600),trails:detail.pick(760,380,150),rows:detail.pick(10,7,4),steps:detail.pick(8,7,6),
