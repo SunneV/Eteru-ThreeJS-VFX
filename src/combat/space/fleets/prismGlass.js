@@ -7,26 +7,26 @@ import {windup} from './poise.js'
 // open and a spin. Depth comes from a second set of facets, looked up along
 // the bent view ray, so it slides under the surface when the ship turns.
 const pose=`
-  float part=motion.w;
-  float hover=sin(time*(.71+.23*fract(part*3.7))+part*6.2831853);
+  float serial=motion.w;
+  float hover=sin(time*(.71+.23*fract(serial*3.7))+serial*6.2831853);
   float swing=slack.w*(.5*hover+.9*open)+slack.z*time*.42;
-  vec3 axis=normalize(vec3(1.,.31*sin(part*11.),.31*cos(part*7.)));
-  vec3 arm=position-hub;
+  vec3 axis=normalize(vec3(1.,.31*sin(serial*11.),.31*cos(serial*7.)));
+  vec3 arm=position-seat;
   float c=cos(swing),s=sin(swing);
   arm=arm*c+cross(axis,arm)*s+axis*(dot(axis,arm)*(1.-c));
   // The small splinters also travel around the long axis of the ship.
-  vec3 mid=hub+motion.xyz*(open+.055*hover);
+  vec3 mid=seat+motion.xyz*(open+.055*hover);
   float turn=slack.z*time*.17,d=cos(turn),e=sin(turn);
   mid.yz=mat2(d,e,-e,d)*mid.yz;
   vec3 transformed=mid+arm;
   vec3 lookFrom=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
   facetPos=position;stone=vec4(arm,slack.y);
   facetNormal=normal*c+cross(axis,normal)*s+axis*(dot(axis,normal)*(1.-c));
-  sight=transformed-lookFrom;
-  glow=hub;
+  gaze=transformed-lookFrom;
+  glow=seat;
 `
-const attributes='attribute vec3 hub;\nattribute vec4 motion,slack;\nuniform float time,open;\n'
-const shared='varying vec3 facetPos,facetNormal,glow,sight;\nvarying vec4 stone;\n'
+const attributes='attribute vec3 seat;\nattribute vec4 motion,slack;\nuniform float time,open;\n'
+const shared='varying vec3 facetPos,facetNormal,glow,gaze;\nvarying vec4 stone;\n'
 const cut=`
   vec3 plane=abs(facetNormal);
   float level=1.,seam=0.,stamp=.5;
@@ -35,7 +35,7 @@ const depth=`
   vec3 eye=normalize(vViewPosition);
   float facing=clamp(dot(normal,eye),0.,1.),edge=1.-facing;
   // The bent ray in the frame of the hull, one step to the far side.
-  vec3 ray=refract(normalize(sight),normalize(facetNormal),.62);
+  vec3 ray=refract(normalize(gaze),normalize(facetNormal),.62);
   float wide=stone.w,cell=min(wide*1.5,.95);
   vec3 near1=inner((stone.xyz+ray*wide*.75)/cell);
   vec3 near2=inner((stone.xyz+ray*wide*1.9)/(cell*1.7)+3.7);
@@ -43,12 +43,17 @@ const depth=`
   float fine=1.-smoothstep(.2,.8,fwidth(stone.x+stone.y+stone.z)/cell);
   float crease=max(near1.y,.6*near2.y)*fine;
   // Cyan at the bow, pink at the stern. The stone itself stays dark.
-  float hue=smoothstep(-.7,1.,-facetPos.x/(heart*3.4)+.62*(near2.x-.5)+.18*sin(near1.z*2.+facetPos.y));
-  vec3 tintA=mix(vec3(.02,.5,1.),vec3(1.,.07,.5),hue);
-  vec3 deep=mix(vec3(.004,.014,.04),vec3(.02,.005,.032),hue);
+  float hue=1.-smoothstep(.9,5.3,(length(facetPos)+.38*facetPos.x)/heart+1.5*(near2.x-.5)+.8*(near1.x-.5));
+  // The way from ice to rose leads through violet, never through grey.
+  vec3 tintA=mix(vec3(.01,.56,1.),vec3(.26,.06,1.),smoothstep(0.,.52,hue));
+  tintA=mix(tintA,vec3(1.,.05,.42),smoothstep(.46,1.,hue));
+  vec3 deep=tintA*tintA*.016+vec3(.002,.004,.012);
+  // From afar a stone is its large facets: a few bright, most of them dark.
+  float face=fract(dot(floor(facetNormal*7.+.5),vec3(.37,.61,.83)));
+  face*=face*face;
   float spark=near1.x*near1.x;
   spark*=spark*near2.x;
-  vec3 inside=deep+tintA*(.035+1.1*spark*facing+.06*near2.x);
+  vec3 inside=deep+tintA*(.02+1.5*spark*facing+.05*near2.x+.34*face*(.4+.6*near2.x));
   inside+=tintA*crease*(.05+.34*near2.x*near2.x);
   // The core shines through every stone that hangs near it.
   vec3 way=-facetPos;
@@ -61,13 +66,13 @@ const depth=`
   float band=exp(-7.*(back.y-.4)*(back.y-.4));
   float schlick=.05+.95*edge*edge*edge*edge*edge;
   vec3 spectrum=.5+.5*cos(6.2831853*(vec3(0.,.33,.67)+1.7*edge+.4*tone));
-  outgoingLight=outgoingLight*.09+inside*(1.-.7*schlick);
+  outgoingLight=outgoingLight*.035+inside*(1.-.7*schlick);
   outgoingLight+=vec3(.1,.34,.6)*band*(.03+.8*schlick);
   outgoingLight+=vec3(1.)*(2.1*exp(160.*(glare-1.))+.1*exp(14.*(glare-1.)));
   outgoingLight+=mix(tintA,spectrum,.4)*edge*edge*edge*edge*edge*.9;
 `
 // Seven planes of the hidden facets. Uneven on purpose, close to unit size.
-const cuts=[[.93,.31,.2],[-.88,.37,-.3],[.24,-.91,.34],[-.21,.52,.83],[.36,.44,-.82],[-.47,-.58,.66],[.3,-.6,-.74]]
+const gems=[[.93,.31,.2],[-.88,.37,-.3],[.24,-.91,.34],[-.21,.52,.83],[.36,.44,-.82],[-.47,-.58,.66],[.3,-.6,-.74]]
 
 // tone, crease and layer of the hidden facet a bent ray ends on.
 const lookup=`
@@ -81,7 +86,7 @@ vec3 inner(vec3 q){
   q.xy+=.24*(salt-.5);
   float first=-9.,second=-9.,id=0.;
   for(int i=0;i<7;i++){
-    float k=dot(q,cuts[i]);
+    float k=dot(q,gems[i]);
     if(k>first){second=first;first=k;id=float(i);}
     else if(k>second)second=k;
   }
@@ -95,9 +100,9 @@ export function prismGlass(){
   const time={value:0},open={value:0},heart={value:1}
   const material=new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.16,metalness:.2,flatShading:true})
   material.onBeforeCompile=program=>{
-    Object.assign(program.uniforms,{time,open,heart,cuts:{value:cuts.map(v=>new T.Vector3(...v))}})
+    Object.assign(program.uniforms,{time,open,heart,gems:{value:gems.map(v=>new T.Vector3(...v))}})
     program.vertexShader=attributes+shared+program.vertexShader.replace('#include <begin_vertex>',pose)
-    program.fragmentShader='uniform float time,open,heart;\nuniform vec3 cuts[7];\n'+shared+lookup+
+    program.fragmentShader='uniform float time,open,heart;\nuniform vec3 gems[7];\n'+shared+lookup+
       program.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+cut)
         .replace('#include <opaque_fragment>',depth+'\n#include <opaque_fragment>')
     bind(program)
@@ -113,7 +118,7 @@ export function prismGlass(){
     }}
 }
 
-// hub: middle of the shard. motion: way it opens and its number. slack:
+// seat: middle of the shard. motion: way it opens and its number. slack:
 // size, half size, orbit and swing. Only the small splinters circle.
 function loosen(geometry,ends){
   const p=geometry.attributes.position,box=new T.Box3(),q=new T.Vector3(),mid=new T.Vector3(),out=new T.Vector3()
@@ -122,7 +127,8 @@ function loosen(geometry,ends){
     geometry.setAttribute(name,attr)
     return attr
   }
-  const hub=data('hub',3),motion=data('motion',4),slack=data('slack',4)
+  const ice=new T.Color(.05,.42,.62),violet=new T.Color(.24,.1,.7),rose=new T.Color(.68,.06,.34),dye=new T.Color()
+  const hub=data('seat',3),motion=data('motion',4),slack=data('slack',4)
   box.setFromBufferAttribute(p)
   const whole=box.getSize(q).length()
   let begin=0
@@ -135,7 +141,11 @@ function loosen(geometry,ends){
     const reach=Math.min(1,out.length()/(whole*.05))
     out.normalize().multiplyScalar(whole*(small?.034:.026)*reach)
     const part=(n*.6180339)%1,wide=girth(p,begin,end,size)
+    // The glass ignores this colour. The wreck wears it when a ship shatters.
+    const far=Math.min(1,mid.length()/(whole*.4))
+    dye.copy(far<.5?rose:ice).lerp(violet,1-Math.abs(2*far-1)).multiplyScalar(.5+part)
     for(let i=begin;i<end;i++){
+      geometry.attributes.color.setXYZ(i,dye.r,dye.g,dye.b)
       hub.setXYZ(i,mid.x,mid.y,mid.z)
       motion.setXYZW(i,out.x,out.y,out.z,part)
       slack.setXYZW(i,size,wide,small?1:0,small?.6:.045*reach)

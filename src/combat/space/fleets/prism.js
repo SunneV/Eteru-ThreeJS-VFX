@@ -115,14 +115,14 @@ function cathedra(d,small){
     stone(d,random,night,[-1.2,1.1*y,1.5*z],[-4.9,1.35*y,2.6*z],.42,{up:[0,y,z],flat:.5,belly:.35})
     d.vent(cyan,-4.4,1.32*y,2.44*z,.26)
   }
-  core(d,random,0,0,0,.95)
+  core(d,random,0,0,0,1.12)
   d.vent(fire,-1.6,0,0,.6)
-  const slabs=small?12:23,radius=4.6
+  const slabs=small?12:19,radius=4.75
   for(let i=0;i<slabs;i++){
     if(i%9===4||i%17===11)continue
     const at=(a,r,o=0)=>{const x=cos(a)*r,y=sin(a)*r;return [x*.8-.35-o*.6,y,x*.6+o*.8]}
     const a=2*PI*i/slabs,b=a+2*PI/slabs*.86,r=radius+.12*sin(i*2.7)
-    stone(d,random,[night,ice,night,wine][i%4],at(a,r),at(b,r),.24+.09*(i%5===0),{sides:4,up:[-.6,0,.8],belly:.2,neck:.8,slim:.92,flat:.42})
+    stone(d,random,[night,ice,night,wine][i%4],at(a,r),at(b,r),.34+.12*(i%5===0),{sides:4,up:[-.6,0,.8],belly:.2,neck:.8,slim:.92,flat:.36})
     if(small)continue
     stone(d,random,frost,at(a+.03,r+.46),at(a+.09,r+.5),.05,{sides:4})
     if(i%2)stone(d,random,frost,at(a,r-.5),at(a+.1,r-.46),.07,{sides:4})
