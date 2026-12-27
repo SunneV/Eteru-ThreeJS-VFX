@@ -21,6 +21,7 @@ export function rift(group,r,view=null){
     tilt:u(root.rotation.z),form:u(v),detail:u(b)}
   const {noise,random:rnd}=seededVolume(r.seed??r.id)
   m.atlas=u(noise)
+  if(!view)m.upright=u(new T.Matrix3())
   let palette=r.colors
   if(view){m.beyond=u(view.texture);m.pixels=u(view.pixels)}
   const shared=`
@@ -121,6 +122,10 @@ export function rift(group,r,view=null){
       m.burst.value=opening*(1-opening)*2.65
       // A doorway between physical rooms has a fixed plane of travel.
       root.rotation.y=0
-    }else root.rotation.y=.27*Math.sin(t*.66)+.07*wx
+    }else{
+      root.rotation.y=.27*Math.sin(t*.66)+.07*wx
+      root.updateMatrix()
+      m.upright.value.setFromMatrix4(root.matrix)
+    }
   }
 }
