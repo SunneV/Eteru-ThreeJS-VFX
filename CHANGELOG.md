@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.28] - 2026-12-27 · True to their matter
+
 - See what the wings are made of. [Midnight Plume](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103) is black like a raven, with a cold gloss that turns violet in the stroke. [Crystal Lullaby](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167) is cut glass, dark between bright facets. [Exiles' Tears](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136) is night rain, and the coal of [Ashen Stair](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127) stays black while the stroke fans its embers.
 - Watch cleaner strokes. The thin threads behind the eagle, the night sky and the wings of fire are gone, and the ground under [Crownward Flight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3180) and [Flight Against Time](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3108) shines in the colour of the wings.
 

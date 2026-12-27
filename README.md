@@ -56,6 +56,10 @@
 
 ## What's new
 
+**v2026.12.28 · True to their matter**
+
+Look closer at the new wings. The [raven](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103&view=cinema&repeat=1&src=github) is black with a cold gloss, the [crystal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167&view=cinema&repeat=1&src=github) is cut in facets, the [rain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136&view=cinema&repeat=1&src=github) is darker than its drops and the [coal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127&view=cinema&repeat=1&src=github) stays black while the stroke fans its embers.
+
 **v2026.12.27 · Sixteen pairs of wings**
 
 Sixteen wings of the library are drawn anew, feather by feather, and take the place of the old ones. Light gathers at the shoulders, the body moves first, and one great stroke beats sparks, stars, rain or whole pages out of the wings and rolls dust over the ground. Roll the **Seed** for one, two or three pairs and another flight.
