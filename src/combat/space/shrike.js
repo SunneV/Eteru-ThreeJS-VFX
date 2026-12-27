@@ -1,7 +1,8 @@
 import {curve,hoop,sweep,tube} from './fleets/forms.js'
+import {plating} from './plating.js'
 
-const alloy='#93928c',carbon='#111b24',steel='#415462',visor='#071623'
-const shell='#627482',ceramic='#8c4931',trim='#aa7447',running='#619aa9'
+const alloy='#7b858a',carbon='#111b24',steel='#415462',visor='#071623'
+const shell='#475a6a',ceramic='#8c4931',trim='#aa7447',running='#619aa9'
 
 // The long canopy has a deep shadow under the brow. Two hoops follow
 // actual sections of the glass, leaving the forward sight line clear.
@@ -9,7 +10,7 @@ function cockpit(d,small){
   const stations=curve([[-.59,.182,0,.074,.14],[-.17,.23,0,.191,.216],[.25,.214,0,.174,.196],
     [.699,.161,0,.097,.159],[1.11,.073,0,.032,.087]],small?5:12)
   tube(d,visor,{sides:small?6:10},...stations)
-  d.loft(steel,[-1.88,.183,0,.051,.098],[-.81,.264,0,.083,.194],[-.33,.293,0,.101,.173],[-.16,.279,0,.053,.138])
+  d.loft(steel,[-2.472,.167,0,.091,.149],[-.81,.264,0,.083,.194],[-.33,.293,0,.101,.173],[-.16,.279,0,.053,.138])
   if(small)return
   for(const i of [3,7]){
     const [x,y,,r,w]=stations[i]
@@ -20,28 +21,28 @@ function cockpit(d,small){
   d.plate('#294753',[0,.006,0],[.28,.383,-.041],[.28,.383,.041],[.625,.281,.026],[.625,.281,-.026])
 }
 
-// Two independently curved spars close on a sharp forward point. The
-// empty window in the upper wing exposes the lower claw when banking.
+// Two swept planes on each shoulder. The upper blade carries the
+// recognition strip, the shallow lower vane shields the outer inlet.
 function talons(d,small,s){
-  const side=rows=>rows.map(([x,y,z,h,w])=>[x,y,s*z,h,w])
-  const upper=side([[-.71,.045,.503,.133,.361],[-1.246,.143,1.08,.111,.319],
-    [-1.471,.407,1.525,.101,.243],[-1.104,.734,1.91,.083,.182],
-    [-.321,.846,2.127,.059,.175],[.524,.728,2.194,.036,.088],[1.366,.438,2.171,.005,.006]])
-  const lower=side([[-1.44,.023,.55,.09,.242],[-1.025,-.235,.969,.102,.315],
-    [-.508,-.548,1.352,.083,.225],[.067,-.742,1.551,.063,.149],
-    [.661,-.764,1.642,.037,.082],[1.148,-.621,1.635,.004,.006]])
-  sweep(d,shell,{steps:small?9:14,sides:small?6:8},...upper)
-  sweep(d,steel,{steps:small?6:10,sides:small?4:6},...lower)
-  sweep(d,carbon,{steps:small?5:8,sides:4},...side([[.105,.077,.464,.067,.196],[-.163,.188,1.136,.064,.125],
-    [-.483,.467,1.643,.05,.101],[-.587,.802,2.085,.024,.076]]))
+  const {skin,flank,deck,lit}=plating(d,s)
+  deck(steel,[.006,-.144],-.14,[-1.954,1.612],[-.991,.334],[.666,.283],[.19,1.074],[-1.765,2.127])
+  deck(shell,[.132,-.144],-.151,[-2.096,1.712],[-1.633,.931],[.197,.319],[-.142,.917],[-2.032,2.111])
+  deck(carbon,[.165,-.144],-.065,[-1.871,1.609],[-1.249,.979],[-.034,.453],[-.324,.806])
+  skin(shell,[-1.82,.38,1.564,.107,.166],[-1.407,.401,1.761,.088,.177],
+    [-.285,.349,1.646,.062,.141],[.947,.26,1.344,.026,.057])
+  skin(steel,[-1.696,.021,.653,.103,.147],[-1.107,-.187,1.072,.125,.301],
+    [.563,-.408,1.591,.071,.104],[1.373,-.388,1.597,.013,.023])
+  deck(steel,[-.162,-.153],-.071,[-.871,.419],[.311,.313],[.944,1.601],[-.131,1.303])
+  lit.flank(s>0?'#ab4224':running,[1.724,-.156],.025,[-1.363,.387],[-.203,.33],[-.521,.379],[-1.438,.433])
   if(small)return
-  // The crest rides the wing from the hinge over the knuckle.
-  sweep(d,carbon,{steps:10,sides:4},...upper.slice(0,6).map(([x,y,z,h,w])=>[x,y+h*.94,z,.014,w*.34]))
-  sweep(d,ceramic,{steps:6,sides:4},...lower.slice(2).map(([x,y,z,h,w])=>[x,y+h*.97,z,.014,w*.43]))
-  sweep(d,alloy,{steps:6,sides:4},...side([[-1.477,.368,1.459,.034,.077],[-1.377,.597,1.765,.057,.127],
-    [-.826,.774,2.013,.028,.074],[-.14,.821,2.16,.009,.017]]))
-  d.lights.plate(s>0?'#ab4224':running,[0,.037,0],[-.17,.868,s*2.111],[.087,.835,s*2.14],
-    [.087,.835,s*2.177],[-.17,.868,s*2.148])
+  deck(alloy,[.137,-.144],.034,[-1.978,1.976],[-.861,1.168],[-.662,1.129],[-1.489,1.81])
+  deck(ceramic,[.127,-.144],.035,[-1.766,.987],[-1.656,.932],[-1.059,1.362],[-1.198,1.429])
+  deck(carbon,[-.161,-.153],.078,[-.58,.686],[.041,.529],[.702,1.401],[.243,1.302])
+  flank(carbon,[1.94,.101],.032,[-2.029,.418],[-1.521,.343],[-1.784,.645],[-2.051,.706])
+  for(let i=0;i<5;i++){
+    const x=-1.173+i*.146,z=1.062-i*.067
+    deck(i===3?trim:shell,[.148,-.144],.064,[x,z],[x+.059,z-.051],[x+.251,z+.071],[x+.144,z+.147])
+  }
 }
 
 function struts(d,s,small){
@@ -65,17 +66,17 @@ function struts(d,s,small){
 
 export function interceptor(d,small){
   const bell=(x,y,z,r)=>tube(d,carbon,{sides:small?7:9},[x,y,z,r,r],[x+.12,y,z,r*1.16,r*1.16],[x+.3,y,z,r*1.07,r*1.07])
-  tube(d,carbon,{sides:small?7:10,steps:small?6:10},[-2.063,0,0,.186,.203],[-1.33,.007,0,.256,.374],
+  tube(d,carbon,{sides:small?7:10,steps:small?6:10},[-2.779,0,0,.218,.221],[-1.33,.007,0,.256,.374],
     [-.413,.011,0,.24,.392],[.63,-.007,0,.173,.266],[1.7,-.071,0,.077,.14],[2.448,-.084,0,.034,.047])
-  d.nozzle(-2.223,0,0,.196,bell)
+  d.nozzle(-2.961,0,0,.23,bell)
   cockpit(d,small)
   for(const s of [-1,1]){
     const rail=(color,...rows)=>d.loft(color,...rows.map(([x,y,z,h,w])=>[x,y,z*s,h,w]))
-    rail(steel,[-1.741,0,.582,.183,.182],[-1.132,.011,.527,.214,.251],[.047,.013,.411,.167,.217],[.733,.023,.434,.062,.054])
+    rail(steel,[-2.186,0,.582,.172,.177],[-1.132,.011,.527,.214,.251],[.047,.013,.411,.167,.217],[.733,.023,.434,.062,.054])
     rail(shell,[-1.738,.108,.45,.053,.101],[-1.046,.137,.343,.112,.206],[-.073,.155,.243,.101,.127],
       [.692,.093,.173,.058,.099],[2.39,-.07,.041,.025,.054])
     rail(carbon,[-.228,-.157,.388,.058,.123],[.775,-.113,.328,.072,.089],[1.866,-.131,.286,.043,.049])
-    d.nozzle(-1.899,0,s*.582,.157,bell)
+    d.nozzle(-2.329,0,s*.582,.152,bell)
     talons(d,small,s)
     struts(d,s,small)
     if(small)continue

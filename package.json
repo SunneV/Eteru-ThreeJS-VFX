@@ -28,6 +28,7 @@
     "measure":"node scripts/measure.mjs",
     "measure:survival":"node scripts/measure/survival.mjs",
     "measure:starfield":"node scripts/measure/starfield.mjs",
+    "measure:career":"node scripts/measure/starfield-career.mjs",
     "measure:scenes":"node scripts/measure/scenes.mjs",
     "release":"npm test && npm run build"
   },

@@ -44,7 +44,8 @@ test('browser: launch, scan, fight, buy, resume a save and switch back to the ga
     if(drag)await input('mouseMoved',dest,1)
     await input('mouseReleased',dest,0)
   }
-  const saved=()=>run('JSON.parse(localStorage.getItem('+JSON.stringify(storageKey)+'))')
+  const saved=()=>run(`import('/src/starfield/storageQueue.js').then(({serializeCareer})=>
+    serializeCareer(()=>JSON.parse(localStorage.getItem(${JSON.stringify(storageKey)}))))`)
   const go=()=>page.goto(server.origin+'/?starfield=1')
   const entry='[data-view=dock] .sf-berth'
   await page.call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,mobile:false,deviceScaleFactor:1})
@@ -87,6 +88,9 @@ test('browser: launch, scan, fight, buy, resume a save and switch back to the ga
   await press()
   await shown('.sf-combat[data-phase=jump]')
   await shown('.sf-combat[data-phase=approach]')
+  await shown('[data-popup=tutorial]')
+  await click('dismiss')
+  assert.equal((await saved()).briefed,true)
   assert.equal(await run('document.querySelectorAll(".sf-facing").length'),6)
   assert.ok(await run('document.querySelector("[data-sf=scan]").disabled'))
   assert.equal(await run('document.querySelectorAll(".sf-console > section").length'),3)
@@ -96,6 +100,14 @@ test('browser: launch, scan, fight, buy, resume a save and switch back to the ga
   await point('.sf-acquire',.5,.5)
   await shown('.sf-telemetry:not(.is-searching)')
   assert.equal(await run('document.querySelector(".sf-target strong").textContent'),'Rivet')
+  const scopes=()=>run(`[...document.querySelectorAll('.sf-profile canvas')].map(el=>{
+    const rect=el.getBoundingClientRect()
+    return [rect.width,rect.height]
+  })`)
+  const [enemyArea,ownArea]=await scopes()
+  assert.deepEqual(enemyArea,ownArea)
+  assert.ok(ownArea[0]>110)
+  assert.equal(await run('document.querySelectorAll(".sf-profile .sf-bar b").length'),4)
   await point('[data-space]',.846,.54)
   assert.ok(await run('!document.querySelector("[data-sf=reinforce]").disabled'))
   await point('[data-power]',.96,.97,true)
@@ -127,6 +139,7 @@ test('browser: launch, scan, fight, buy, resume a save and switch back to the ga
   await shown('[data-sf=scan]:enabled')
   await click('scan')
   await shown('.sf-telemetry[data-key=rivet]')
+  assert.deepEqual(await scopes(),[enemyArea,ownArea])
   assert.equal(await run('document.querySelectorAll(".sf-telemetry [data-sf=selectGun]").length'),1)
   assert.ok(await run('Number(document.querySelector(".sf-post[data-duty=gunnery] small").textContent)>0'))
   await click('selectGun',0)

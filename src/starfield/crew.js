@@ -3,7 +3,13 @@ import {mulberry32} from '../core/rng.js'
 // The crew stays with the commander. Only confirmed actions enter the
 // debrief, so previewing a ship or retreating cannot farm experience.
 export const stations=['helm','gunnery','shields','reactor','repair']
+// Preserve the eight original ranks and their exact bonuses on existing saves.
+// Veteran levels taper the stat gain rather than multiplying a maxed reactor.
 export const milestones=[0,32,78,139,220,324,452,606]
+while(milestones.length<100){
+  const step=milestones.length-8
+  milestones.push(milestones.at(-1)+158+Math.round(1.47*step))
+}
 const maximum=milestones.at(-1)
 
 export function roster(saved){
@@ -22,12 +28,15 @@ export function duty(crew,key,gain=0){
 }
 
 export function training(crew){
-  const ranks=key=>duty(crew,key).level-1
+  const ranks=key=>{
+    const rank=duty(crew,key).level-1
+    return rank<=7?rank:7+5.25*Math.log1p((rank-7)/40)/Math.log1p(92/40)
+  }
   const shield=ranks('shields')
   return {
     helm:1+.036*ranks('helm'),gunnery:1+.034*ranks('gunnery'),
     shields:1+.04*shield,reactor:1+.043*ranks('reactor'),repair:1+.091*ranks('repair'),
-    reflect:.024*shield,surge:.041*shield
+    reflect:.012*shield,surge:.0205*Math.min(shield,7)+.014*Math.max(0,shield-7)
   }
 }
 
@@ -37,7 +46,7 @@ export const standbyDraw=gun=>Math.round(gun.energy*.065*10)/10
 export function applyCrew(model,crew){
   const crewStats=training(crew)
   const gross=model.output*crewStats.reactor
-  const idle=model.loadout.reduce((load,gun)=>load+standbyDraw(gun),0)
+  const idle=model.loadout.reduce((load,gun)=>load+standbyDraw(gun),model.supportLoad??0)
   return {...model,training:crewStats,gross,idle,
     turn:model.turn*crewStats.helm,shield:Math.round(model.shield*crewStats.shields),
     cycle:model.cycle/crewStats.gunnery,output:Math.max(gross*.22,gross-idle)}
@@ -45,7 +54,8 @@ export function applyCrew(model,crew){
 
 // The watch previews activity separately from the contract award. Neither
 // is paid until settlement. Reuse its counters between bridge updates.
-export const contractXP=battle=>14+Math.min(battle.index,7)*2
+export const contractXP=battle=>14+Math.min(battle.index,7)*2+
+  (battle.tour?Math.min(12,4+Math.floor(battle.tour/4)):0)
 export function activityXP(battle,points={}){
   const {repair,faults,breaches}=battle.units[0]
   const activity=battle.practice??{}

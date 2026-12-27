@@ -36,8 +36,22 @@ function plan(units){
   return pairs
 }
 
-export function clearLanes(units,dt){
-  for(const u of units)u.lane=0
+// Plan a vertical fly-by in advance. Stay on the same side of each rock
+// for the entire crossing so the helmsman never chases its spinning rim.
+export function clearLanes(units,dt,rocks){
+  for(const u of units){
+    u.lane=0
+    if(!rocks||!u.hp)continue
+    for(const rock of rocks){
+      if(!rock.hp||Math.abs(rock.y)>rock.radius+u.rise+.8)continue
+      const required=rock.radius+u.rise+.85-Math.abs(rock.y)
+      const reach=rock.radius+extent(u,angleTo(u,rock))+.55
+      const lead=3+u.spec.speed*1.35+required*.92
+      const p=clamp(1+(reach-distance(u,rock))/lead,0,1)
+      const lift=required*p*p*(3-2*p)
+      if(lift>Math.abs(u.lane))u.lane=rock.y>0?-lift:lift
+    }
+  }
   const pairs=plan(units)
   // Revisit adjacent constraints after lifting another ship. Most frames
   // have no overlap. A lone pair is resolved in one pass.

@@ -7,7 +7,7 @@ const heading=a=>String((Math.round(a/degrees)%360+360)%360).padStart(3,'0')+'°
 // A course is an angle, not a homing point. Keep the animated pointer
 // parallel to the ordered track as the ship advances through the turn.
 export function createGuidance(ctx,lens){
-  const u={},v={},tip={}
+  const u={},v={},tip={},tag={}
   function at(ship,angle,radius,point){
     return lens.project(ship.x+cos(angle)*radius,planeLevel(ship),ship.z+sin(angle)*radius,point)
   }
@@ -108,8 +108,16 @@ export function createGuidance(ctx,lens){
         ctx.fill()
       }
       at(ship,ship.heading,radius*1.38,u)
-      const x=clamp(u.x,lens.safe.side+75,width-77)
-      const y=clamp(u.y-18,38,height-80)
+      let x=clamp(u.x,lens.safe.side+75,width-77)
+      let y=clamp(u.y-18,38,height-80)
+      if(lens.safe.layout){
+        // Keep the command card off the bridge and clear of the turn arc.
+        if(width-lens.safe.side>475)x+=delta<0?158:-158
+        else y-=94
+        if(lens.safe.layout.place(tag,x,y-4,68,14)){
+          x=tag.x;y=tag.y+4
+        }
+      }
       const total=abs(wrap(course-goal.start))
       const half=58*clamp(remains/Math.max(.001,total),0,1)
       ctx.shadowColor='#020712'

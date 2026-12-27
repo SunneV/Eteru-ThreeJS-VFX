@@ -3,11 +3,11 @@ import {beginApproach} from './approach.js'
 import {outfit,systems,yard} from './catalog.js'
 import {equip,install} from './campaign.js'
 import {jumpDuration} from './transit.js'
+import {available,currentTour,clearedIn} from './patrol.js'
 
 export const departureSeconds=4.8
 export const combatRate=.5
 const wrap=(index,n)=>(index+n)%n
-export const route=save=>Math.min(systems.length-1,save.cleared)
 
 // The departure and arrival clocks are wall seconds. Once the combatants
 // close to range the simulation eases into command time, including audio cues.
@@ -20,14 +20,17 @@ export function clockRate(state){
 }
 
 export function initial(save){
-  return {save,view:'dock',index:route(save),preview:save.ship,tab:'arm',rack:0,bank:'',dialog:'',
+  const tour=currentTour(save)
+  return {save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,tab:'arm',rack:0,bank:'',sample:0,dialog:'',
     slot:0,slow:false,bankSlot:0,battle:null,reward:0,intro:0,backTo:'',
     departure:0,queue:'',standby:null,systems:false,elapsed:0,cursor:null,waypoint:null}
 }
 
 export function prepareRoute(state){
-  if((state.battle&&!state.battle.done)||state.index>state.save.cleared)return null
-  if(state.standby?.index!==state.index)state.standby=beginApproach(battleFor(state.save,state.index))
+  if((state.battle&&!state.battle.done)||!available(state.save,state.index,state.tour))return null
+  if(state.standby?.index!==state.index||state.standby.tour!==state.tour){
+    state.standby=beginApproach(battleFor(state.save,state.index,state.tour))
+  }
   return state.standby
 }
 
@@ -44,7 +47,7 @@ export function voyage({state,audio,stage,draw,commit}){
   function port(view){
     const wasPlaying=!!state.battle||state.view==='departure'
     if(view!=='map'&&view!=='orbit')state.departure=0
-    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',queue:''})
+    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',sample:0,queue:''})
     if(wasPlaying)audio.play('engine',{power:0})
     if(stage?.lens.cinema)stage.lens.toggle()
     draw()
@@ -83,6 +86,13 @@ export function voyage({state,audio,stage,draw,commit}){
         if(value==='refit')state.tab='arm'
         return port(value)
       case 'system':state.index=Number(value);break
+      case 'tour':{
+        const tour=Number(value)
+        if(!Number.isSafeInteger(tour)||tour<0||tour>currentTour(save))return
+        state.tour=tour
+        state.index=Math.min(systems.length-1,clearedIn(save,tour))
+        break
+      }
       case 'preview':state.preview=value;state.rack=0;break
       case 'prev':case 'next':{
         const step=name==='next'?1:-1
@@ -96,33 +106,46 @@ export function voyage({state,audio,stage,draw,commit}){
       }
       case 'rack':
         if(state.view==='refit')state.tab='arm'
-        state.rack=Number(value);state.bank=''
+        state.rack=Number(value);state.bank='';state.sample=0
+        break
+      case 'editSupport':
+        if(value!==save.ship)return
+        state.view='refit';state.tab='support'
         break
       case 'edit':
         state.view='refit';state.preview=save.ship
         state.tab=Number(value)<0?'core':'arm'
-        state.rack=Math.max(0,Number(value));state.bank=''
+        state.rack=Math.max(0,Number(value));state.bank='';state.sample=0
         break
       case 'install':{
         const [type,rank]=value.split('/')
         if(!install(save,state.rack,type||null,Number(rank)))return
         state.bank=''
+        state.sample=Number(rank)
         state.standby=null
         audio.play('buy')
         commit()
         break
       }
-      case 'ship':case 'tech':case 'core':
+      case 'ship':case 'tech':case 'calibration':case 'core':case 'hangar':case 'flak':
+        if(name==='hangar'||name==='flak')value=Number(value)
         if(!equip(save,name,value))return
         state.standby=null
-        state.index=route(save)
         commit()
         audio.play('buy')
         break
       case 'tab':state.tab=value;break
-      case 'bank':state.bank=value;break
+      case 'bank':state.bank=value;state.sample=0;break
+      case 'assign':{
+        const [slot,weapon]=value.split('/')
+        if(!save.ship||!outfit(save).slots[Number(slot)])return
+        state.rack=Number(slot)
+        state.bank=weapon
+        break
+      }
+      case 'demo':state.sample=Number(value)===1?1:0;break
       case 'launch':
-        if(state.index>save.cleared)return
+        if(!available(save,state.index,state.tour))return
         if(state.departure<1)return depart('launch')
         return launch()
       default:return

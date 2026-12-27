@@ -1,5 +1,6 @@
 import {plating} from './plating.js'
 import {launchGuides} from './fittings.js'
+import {yard} from './swept.js'
 
 // The screen takes off through the two open doors in the aft crossmember.
 export const eclipseRail=[-1.85,0,1.2]
@@ -9,10 +10,12 @@ const copper='#624633',gold='#bd7635',ice='#5b91a3'
 const sides=[-1,1]
 
 function keel(d,small,guide){
-  const {loft,panel,nozzle,lights}=d
-  loft(graphite,[-4.07,0,0,.62,1.37],[-3.63,.02,0,1.07,2.38],[-2.25,0,0,.89,2.53],
+  const {loft,panel,lights}=d
+  const {jet}=yard(d,small)
+  loft(graphite,[-4.593,0,0,.71,1.271],[-3.63,.02,0,1.07,2.38],[-2.25,0,0,.89,2.53],
     [-1.88,-.08,0,.72,2.11])
-  loft(iron,[-3.69,.13,0,1.11,.8],[-1.95,.08,0,.97,.72],[-.65,.21,0,.39,.45],[.72,.04,0,.13,.16])
+  loft(iron,[-3.69,.13,0,1.11,.8],[-1.95,.08,0,.97,.72],[-.65,.21,0,.39,.55],[.35,.043,0,.226,.503],
+    [2.26,-.039,0,.263,.479],[4.764,-.108,0,.192,.33],[5.214,-.089,0,.113,.089])
   loft(slate,[-3.46,.92,0,.47,.74],[-2.54,1.22,0,.56,.58],[-1.04,.74,0,.13,.22])
   loft(graphite,[-3.17,1.5,0,.3,.76],[-2.42,1.69,0,.24,.71],[-1.77,1.28,0,.09,.43])
   loft(silver,[-3.22,1.69,0,.126,.82],[-2.37,1.84,0,.106,.76],[-1.66,1.32,0,.044,.48])
@@ -29,26 +32,26 @@ function keel(d,small,guide){
       lights.panel(gold,bay+.635,h,edge+k*.59,.043,.66,.056)
       guide(.53*s+.58)
     }
-    nozzle(-4.37,.09,s*.69,.42)
-    nozzle(-3.92,-.09,s*1.93,.32)
+    jet(-4.993,.09,s*.665,.467)
+    jet(-4.282,-.09,s*1.93,.321)
     if(small)continue
     for(let i=0;i<6;i++)lights.panel(ice,bay+.22,h-.417,edge+(i-2.5)*.167,.17,.028,.063)
   }
-  nozzle(-4.09,-.63,0,.29)
+  jet(-4.631,-.619,0,.281)
 }
 
 // Each rib joins the outside edge to the lip of the open launch corridor.
 // The last sections split into two separate horns with daylight between them.
 const sections=[
   [-3.67,1.88,-1.62,1.73],
-  [-3.63,4.27,-1.36,3.27],
-  [-2.21,6.62,-.073,4.16],
-  [-1.23,8.81,.557,5.01],
-  [.44,9.34,1.975,4.989],
-  [1.784,8.73,2.679,4.329],
-  [2.977,7.937,3.495,3.391],
-  [3.949,6.09,4.221,2.71],
-  [4.784,3.983,4.598,2.134]
+  [-3.63,4.27,-1.21,3.03],
+  [-2.628,6.513,.418,3.471],
+  [-1.657,8.015,1.663,3.71],
+  [.924,8.271,2.532,3.845],
+  [2.244,8.012,3.113,3.424],
+  [3.34,7.236,3.768,3.188],
+  [4.012,5.931,4.276,2.477],
+  [4.94,3.314,4.732,1.891]
 ]
 const mix=(a,b,t)=>a+(b-a)*t
 function outline(i){
@@ -64,7 +67,7 @@ function crescent(d,s,small,guide){
   const {deck,lit}=plating(d,s)
   for(let i=0;i<sections.length-1;i++){
     const strip=outline(i)
-    const split=i>=2
+    const split=i>=4
     const tip=i>5
     const scale=tip?.46:i>3?.72:1
     const h=(.38+.065*Math.sin(i*1.4))*scale
@@ -73,13 +76,15 @@ function crescent(d,s,small,guide){
     if(split)deck(iron,-.29*scale,.47*scale,...strip(0,1,.718,.916))
     deck(iron,-.17*scale,h+.17*scale,...strip(.017,.985,.025,slot-.038))
     deck(slate,h,.063*scale,...strip(.044,.956,.16,slot*.85))
-    deck(i%3===1?copper:graphite,h+.059*scale,.052*scale,...strip(.057,.92,.19,slot*.75))
-    deck(slate,-.338*scale,-.054*scale,...strip(.03,.91,.11,slot*.94))
+    if(!small)deck(i%3===1?copper:graphite,h+.059*scale,.052*scale,...strip(.057,.92,.19,slot*.75))
+    if(!small)deck(slate,-.338*scale,-.054*scale,...strip(.03,.91,.11,slot*.94))
     deck(silver,h-.095*scale,.16*scale,...strip(0,.965,.026,.097))
     lit.deck(ice,h+.013*scale,.046*scale,...strip(.045,.94,.107,.142))
     guide(.53*s+.72+i*.67)
-    lit.deck(ice,-.352*scale,-.037*scale,...strip(.024,.964,.041,.092))
-    guide(.53*s+.72+i*.67)
+    if(!small){
+      lit.deck(ice,-.352*scale,-.037*scale,...strip(.024,.964,.041,.092))
+      guide(.53*s+.72+i*.67)
+    }
     if(split){
       deck(slate,.165*scale,.102*scale,...strip(.022,.94,.741,.929))
       deck(graphite,.26*scale,.063*scale,...strip(.045,.9,.767,.903))
@@ -93,12 +98,12 @@ function crescent(d,s,small,guide){
       lit.deck(ice,.111,.024,...strip(.445,.474,.517,.681))
     }
     if(small)continue
-    for(let j=0;j<3;j++){
+    for(let j=0;j<2;j++){
       const u=.125+j*.19
       const inner=slot*(.34+.09*(j%2))
-      deck(j===3?slate:iron,h+.104*scale,.055*scale,...strip(u,u+.14,inner,slot*.725))
+      deck(j?slate:iron,h+.104*scale,.055*scale,...strip(u,u+.14,inner,slot*.725))
       deck(j%2?graphite:slate,-.396*scale,-.04*scale,...strip(u,u+.096,.247,slot*.82))
-      if(j!==1)lit.deck(j===2?gold:ice,h+.152*scale,.029*scale,...strip(u+.043,u+.093,inner+.013,inner+.066))
+      if(!j)lit.deck(i%3?ice:gold,h+.152*scale,.029*scale,...strip(u+.043,u+.093,inner+.013,inner+.066))
     }
     // Thin control vanes above and beneath the outer rail leave a shadow
     // line along its length, apart from the two docking joints.
@@ -116,8 +121,9 @@ function nacelles(d,s,small){
   skin(slate,[-3.24,.23,4.12,.28,.46],[-2.58,.4,4.32,.41,.69],[-1.06,.28,4.82,.18,.39])
   skin(graphite,[-2.14,-.02,6.19,.41,.49],[-1.44,.02,6.36,.61,.754],[.27,.23,7.52,.23,.47])
   skin(iron,[-2.17,.23,6.22,.19,.41],[-1.3,.51,6.51,.3,.43],[.06,.31,7.27,.17,.22])
-  d.nozzle(-3.52,-.02,s*4.06,.37)
-  d.nozzle(-2.39,-.07,s*6.19,.275)
+  const {jet}=yard(d,small)
+  jet(-3.921,-.02,s*4.06,.383)
+  jet(-2.811,-.07,s*6.19,.28)
   // Hardpoint pedestals meet the gun pivots on the top and the keel.
   for(const [x,y,z] of eclipseSeats){
     const k=Math.sign(y)
@@ -150,10 +156,42 @@ function nacelles(d,s,small){
   }
 }
 
+// The forward bays remain open through the full depth of both wings.
+// Armor wraps below the deck, leaving an uninterrupted catapult above it.
+function runway(d,s,small,guide){
+  const {skin,flank,deck,lit}=plating(d,s)
+  deck(iron,-.601,.216,[-1.992,.409],[4.864,.918],[4.756,1.647],[3.102,2.61],[-1.822,3.175])
+  deck(graphite,-.417,.075,[-1.687,.651],[4.744,.877],[4.606,1.674],[-1.768,1.879])
+  skin(slate,[-1.933,-.141,2.011,.388,.327],[.049,-.066,2.472,.421,.595],
+    [2.301,-.051,2.563,.487,.674],[4.412,-.138,2.247,.201,.397],[4.911,-.223,2.074,.108,.174])
+  skin(iron,[-.072,-.037,.421,.151,.208],[2.109,-.065,.522,.279,.24],[4.826,-.136,.439,.158,.121])
+  deck(silver,[.412,-.051],-.172,[-.117,2.164],[3.012,1.949],[4.806,2.051],[3.575,2.816],[.312,3.503])
+  for(const z of [.799,1.593]){
+    lit.deck(ice,-.349,.037,[-1.424,z],[4.341,z],[4.416,z+.063],[-1.519,z+.063])
+    guide(.28*s,.87)
+  }
+  deck(iron,[.677,.063],-.28,[-4.53,.145],[-3.527,.398],[-2.313,2.715],[-3.46,2.99],[-4.097,1.631])
+  if(small)return
+  for(let i=0;i<8;i++){
+    const x=-1.372+i*.725
+    deck(iron,-.359,.047,[x,.878],[x+.129,.924],[x+.211,1.484],[x+.089,1.512])
+    lit.deck(gold,-.323,.023,[x,1.073],[x+.293,1.211],[x+.093,1.385])
+    guide(.28*s,.87)
+  }
+  for(let i=0;i<5;i++){
+    const x=.491+.555*i
+    deck(i===3?copper:iron,[.436,-.051],.122,[x,2.172],[x+.162,2.107],[x+.592,2.839],[x+.226,2.977])
+    flank(iron,1.783,.192,[x,-.402],[x+.461,-.408],[x+.603,.153],[x+.266,.177])
+    lit.flank(ice,1.763,.032,[x+.252,-.213],[x+.362,-.219],[x+.449,.017],[x+.36,.073])
+    guide(.55*s,.69)
+  }
+}
+
 export function eclipse(d,small){
   const {guide,lamps}=launchGuides(d.lights)
   keel(d,small,guide)
   for(const side of sides){
+    runway(d,side,small,guide)
     crescent(d,side,small,guide)
     nacelles(d,side,small)
   }

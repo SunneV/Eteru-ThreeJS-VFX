@@ -1,0 +1,179 @@
+.sf-flight-tools{
+  position:absolute;right:max(1.45vw,12px);top:max(1.5vh,12px);display:flex;align-items:flex-end;
+  flex-direction:column;gap:.72em;pointer-events:none
+}
+.sf-flight-tools .sf-tool,.sf-hand>.sf-btn{
+  pointer-events:auto;border:var(--sf-line);border-radius:50%;background:#030e1dc2;color:#dbf3ff
+}
+.sf-airwing{display:grid;gap:.5em;pointer-events:auto;font-size:var(--hud)}
+.sf-airwing[hidden],.sf-combat:is(.in-transit,.in-cinema) :is(.sf-hand,.sf-flight-tools){display:none}
+.sf-airwing>div{
+  display:flex;align-items:center;justify-content:center;gap:.45em;padding:.5em .76em;position:relative;
+  border-radius:4px;background:#04101fbd;color:#94ddff
+}
+.sf-airwing>div:after{position:absolute;content:"";bottom:0;left:0;width:var(--ready,0);background:currentColor;height:2px}
+.sf-airwing>div:last-child:not(:has([data-wings])){color:#ffcb98}
+.sf-airwing small:empty{display:none}
+.sf-combat .sf-tools{gap:.15em}
+#starfieldStudio[data-view=battle] .sf-toast{
+  bottom:auto;top:3.8vh;left:calc(50% + 6vw);max-width:42%;font-size:.92em;white-space:normal;
+  background:linear-gradient(90deg,transparent,#030a13cf 12% 88%,transparent);border:none;z-index:4
+}
+.sf-hand{display:none}
+.sf-hand>.sf-touch-fire:disabled{opacity:.48;background:#061322b8;color:#adbfcb;border-color:#94afc45e}
+.sf-hand>.sf-touch-fire[aria-pressed=true]{color:#fff3bb;box-shadow:0 0 15px #e69b2954}
+@media(max-width:550px){
+  #starfieldStudio[data-view=battle] .sf-toast{font-size:11px;top:2.6vh;left:62%;max-width:41%}
+}
+@media(any-pointer:coarse){
+  #starfieldStudio .sf-mast{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
+  #starfieldStudio .sf-tool{min-height:39px;min-width:39px}
+  .sf-hand{
+    position:absolute;display:flex;flex-direction:column;align-items:flex-end;gap:14px;z-index:2;
+    bottom:max(20px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));pointer-events:none
+  }
+  .sf-hand .sf-touch-fire{color:#ffe0a6;border-color:#ffc97691;width:55px;height:55px;margin-right:2px;padding:0}
+  .sf-hand .sf-touch-fire svg{width:26px;height:26px}
+  .sf-stick{
+    --r:clamp(94px,13vmax,124px);position:relative;width:var(--r);aspect-ratio:1;pointer-events:auto;
+    touch-action:none;border-radius:50%;border:1px solid #8fc8e759;box-shadow:0 2px 14px #0003;
+    background:radial-gradient(circle,#021229a6 0%,#0719278f 63%,#8cdcff26 64% 65%,#20334f70 66%)
+  }
+  .sf-stick:before,.sf-stick:after{content:"";position:absolute;background:#abe8ff52}
+  .sf-stick:before{left:50%;width:1px;top:7%;bottom:7%}
+  .sf-stick:after{top:50%;height:1px;left:7%;right:7%}
+  .sf-stick b{
+    position:absolute;width:37%;aspect-ratio:1;left:31.5%;top:31.5%;z-index:1;border-radius:50%;
+    transform:translate(var(--x,0),var(--y,0));border:1px solid #b1ebffd6;
+    background:radial-gradient(circle at 43% 33%,#c3efffcd,#407a9ba8 59%,#093e5ac2)
+  }
+  .sf-stick:not(.is-held) b{transition:transform .14s ease-out}
+  .sf-stick.is-held{border-color:#95dafe;box-shadow:0 0 15px #60d9ff33}
+  .sf-flight-tools{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));gap:7px}
+  .sf-airwing{gap:4px}
+  .sf-airwing>div{padding:.44em .55em}
+  .sf-combat .sf-helm{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:53%;width:clamp(235px,38vw,365px)}
+  .sf-helm .sf-btn{width:40px;height:41px}
+  .sf-helm .sf-slider{min-width:66px}
+  .sf-helm .sf-intent{min-height:1em}
+  .sf-helm .sf-speed{font-size:12px}
+  .sf-console .sf-select,.sf-console .sf-auto,.sf-console .sf-weapon{min-height:32px}
+  #starfieldStudio .sf-console .sf-volley .sf-btn{min-height:28px}
+  #starfieldStudio .sf-console .sf-tool{min-width:28px;min-height:28px}
+  #starfieldStudio .sf-console .sf-tools .sf-btn{min-height:32px;min-width:36px}
+  .sf-engineering{z-index:4}
+  .sf-combat:has(.sf-engineering:not([hidden])) .sf-hand{visibility:hidden}
+  .sf-rig nav .sf-btn,.sf-compatible .sf-btn{min-height:32px}
+  .sf-shop .sf-banks .sf-btn{min-height:38px}
+  .sf-combat .sf-search kbd,.sf-dock-heading kbd,.sf-actions kbd{display:none}
+}
+@media(any-pointer:coarse) and (max-width:560px){
+  .sf-hand{right:max(10px,env(safe-area-inset-right));bottom:max(99px,env(safe-area-inset-bottom));gap:11px}
+  .sf-stick{--r:90px}
+  .sf-hand .sf-touch-fire{width:46px;height:46px}
+  #starfieldStudio .sf-combat .sf-helm{bottom:max(5px,env(safe-area-inset-bottom));left:auto;right:9px;translate:none;width:calc(100% - var(--rail) - 25px)}
+  .sf-combat .sf-helm .sf-thrust button{width:33px;height:40px}
+  .sf-combat .sf-speed{font-size:10px}
+  .sf-combat .sf-thrust{gap:0}
+  .sf-combat .sf-helm .sf-slider{min-width:42px}
+  .sf-combat .sf-helm .sf-slider>span{display:none}
+  #starfieldStudio .sf-mast .sf-tool{min-width:28px;min-height:35px}
+  #starfieldStudio .sf-mast>div:last-child{gap:0}
+  #starfieldStudio .sf-mast .sf-cost{margin-right:.45em}
+}
+@media(any-pointer:coarse) and (max-height:510px){
+  .sf-hand{bottom:max(12px,env(safe-area-inset-bottom));gap:9px}
+  .sf-stick{--r:88px}
+  .sf-hand .sf-touch-fire{width:44px;height:44px}
+  #starfieldStudio .sf-console .sf-volley .sf-btn{min-height:21px}
+  #starfieldStudio .sf-console .sf-tools .sf-btn{min-height:23px}
+  .sf-console .sf-select,.sf-console .sf-auto,.sf-console .sf-weapon{min-height:25px}
+  .sf-combat .sf-helm{max-width:300px;bottom:2px}
+  .sf-combat .sf-helm .sf-btn{width:36px;height:36px}
+  .sf-airwing{display:flex}
+}
+@media(any-pointer:coarse){
+  #starfieldStudio .sf-mast .sf-display{display:inline-flex}
+  .sf-tours .sf-btn{min-width:36px;min-height:36px}
+  .sf-yard .sf-shop .sf-btn[data-sf=demo]{min-height:32px}
+  .sf-hangar .sf-showcase>.sf-orbit span{display:none}
+  .sf-sensor [data-sf=scan]{min-height:33px;font-size:12px;padding:.2em .26em;border-color:#76c1e457}
+  .sf-socket.is-selected{grid-template-columns:32px minmax(0,1fr) 32px}
+  .sf-socket .sf-weapon{overflow-wrap:anywhere;line-height:1.08;padding-inline:0}
+  .sf-console .sf-socket .sf-btn{padding-inline:.11em}
+  .sf-console .sf-socket .sf-icon{width:1.45em;height:1.45em}
+  .sf-console .sf-volley .sf-btn{flex:1}
+  #starfieldStudio .sf-guide-content .sf-key-only{display:none}
+  #starfieldStudio .sf-guide-content .sf-guide-touch{display:block}
+}
+@media(any-pointer:coarse) and (max-width:455px){
+  #starfieldStudio .sf-identity>div{display:none}
+  .sf-mast>div:first-child{gap:.15em}
+  #starfieldStudio .sf-mast .sf-tool{min-width:32px;width:32px;height:36px}
+  #starfieldStudio .sf-mast .sf-cost{font-size:1em}
+  .sf-mast nav .sf-btn{min-height:34px}
+  .sf-combat .sf-socket.is-selected{grid-template-columns:26px minmax(0,1fr) 26px}
+  .sf-weapon strong{font-size:.87em}
+  .sf-mast .sf-cost .sf-icon{width:1.2em}
+  .sf-mast .sf-identity .sf-icon{width:1.8em;height:1.8em}
+}
+@media(any-pointer:coarse) and (max-width:360px){
+  #starfieldStudio .sf-mast .sf-tool{min-width:28px;width:28px}
+  #starfieldStudio .sf-mast .sf-identity{display:none}
+  .sf-combat .sf-helm .sf-thrust button{width:29px}
+  #starfieldStudio .sf-combat .sf-helm .sf-thrust .sf-slider{min-width:36px}
+  #starfieldStudio .sf-combat .sf-helm .sf-thrust output{display:none}
+}
+@media(max-height:520px) and (any-pointer:coarse){
+  .sf-sensor [data-sf=scan]{min-height:26px;font-size:11px}
+  #starfieldStudio .sf-console .sf-target .sf-tool{min-height:23px}
+  .sf-console .sf-search{font-size:.98em}
+  .sf-combat .sf-ship .sf-maintenance{max-height:25px}
+  .sf-combat .sf-socket .sf-select,.sf-combat .sf-socket .sf-auto,.sf-combat .sf-socket .sf-weapon{min-height:29px}
+  .sf-telemetry .sf-sensor,.sf-fire .sf-sensor{gap:.15em}
+}
+@media(max-height:585px),(max-width:690px){
+  .sf-map .sf-details>.sf-actions,.sf-hangar .sf-details>.sf-actions{
+    position:sticky;bottom:-10px;background:linear-gradient(180deg,#091625fa,#08121e);
+    z-index:1;box-shadow:0 -7px 12px #071422c4;padding:.28em 0;gap:.22em
+  }
+  .sf-map .sf-details{gap:.58em}
+  .sf-map .sf-details .sf-arsenal .sf-arm-list li{min-height:2em}
+  #starfieldStudio .sf-map .sf-details .sf-dossier h2{display:none}
+  .sf-map .sf-details .sf-dossier p{margin-top:.21em}
+  .sf-shop>nav .sf-btn{width:auto;white-space:normal;overflow-wrap:normal;hyphens:auto}
+}
+@media(max-height:500px){
+  .sf-map .sf-actions .sf-row{display:none}
+  .sf-map .sf-details .sf-dossier>small{font-size:.84em}
+  .sf-map .sf-details .sf-arm-list{margin-top:0}
+  .sf-map .sf-details .sf-arm-list li{font-size:.94em}
+  .sf-map .sf-details .sf-actions .sf-primary{min-height:2.7em}
+}
+
+@media(max-height:520px),(max-width:400px) and (max-height:730px){
+  .sf-map .sf-heading:has(.sf-tours){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 .45em}
+  .sf-map .sf-tours{grid-area:1 / 2 / span 2;width:auto;margin:0;gap:0}
+  .sf-map .sf-tours strong{white-space:normal;max-width:8em;text-align:center;line-height:1.15}
+  #starfieldStudio .sf-map .sf-heading:has(.sf-tours) h1{font-size:clamp(16px,3vw,26px);letter-spacing:.07em}
+  .sf-map .sf-heading:has(.sf-tours) small{letter-spacing:.07em;gap:.45em}
+  .sf-map .sf-heading:has(.sf-tours) i{width:12px}
+  .sf-map .sf-details .sf-id{width:1.8em}
+  .sf-map .sf-manifest li{padding:.02em 0}
+  .sf-map .sf-details{gap:.42em}
+  .sf-map .sf-dossier p{line-height:1.32}
+}
+@media(max-height:345px),(max-width:395px) and (max-height:635px){
+  .sf-map .sf-actions .sf-row,.sf-map .sf-arsenal>h2{display:none}
+  .sf-map .sf-details .sf-arsenal .sf-arm-list li{min-height:1.75em}
+  .sf-map .sf-details .sf-id{width:1.5em}
+  .sf-map .sf-details .sf-actions .sf-primary{min-height:2.9em}
+  #starfieldStudio .sf-map .sf-heading:has(.sf-tours) h1{font-size:16px}
+  .sf-map .sf-heading:has(.sf-tours){padding:0}
+  #starfieldStudio .sf-map .sf-heading:has(.sf-tours) small{display:none}
+  .sf-map .sf-atlas{margin:6px 0}
+  .sf-map .sf-orbit .sf-tool{width:32px;height:32px}
+}
+@media(max-width:375px) and (any-pointer:coarse){
+  #starfieldStudio .sf-mast nav .sf-btn{padding:.3em .16em;font-size:11px}
+}

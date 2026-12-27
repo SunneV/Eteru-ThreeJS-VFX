@@ -1,10 +1,11 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {machine} from './drydock.js'
+import {innerRace,outerRace,raceHeight,reactorX} from './dockingRing.js'
 import {sunDrive} from './fleets/sunDrive.js'
 
 // Shared perforated races. The dreadnought carries them on its sides,
-// the titan has a double-sided flywheel around its aft docking collar.
+// the titan inside matching wells on the upper and lower decks.
 function raceway(compact){
   const {plate,shape}=machine()
   const teeth=compact?16:32,step=2*Math.PI/teeth
@@ -59,12 +60,11 @@ varying vec3 radiance;
 void main(){gl_FragColor=vec4(radiance,1.);}`
 
 function dockWheel(frame,side,inner,phase){
-  const radius=inner?2.08:3.71
-  // Looking at opposite faces reverses the apparent spin of the same axle.
-  const roll=(inner?-.79:.34)*phase
-  frame.position.set(side>0?(inner?-1.573:-1.415):(inner?-3.357:-2.882),0,0)
-  frame.rotation.set(0,side*Math.PI*.5,side*roll,'YXZ')
-  frame.scale.set(radius,radius,inner?1.12:1.55)
+  const radius=inner?innerRace:outerRace
+  const roll=(inner?-1.12:.45)*phase
+  frame.position.set(reactorX,side*(raceHeight+(inner?.075:0)),0)
+  frame.rotation.set(-side*Math.PI*.5,0,side*roll,'XYZ')
+  frame.scale.set(radius,radius,inner?.64:.73)
 }
 
 function turbine(frame,side,inner,phase){

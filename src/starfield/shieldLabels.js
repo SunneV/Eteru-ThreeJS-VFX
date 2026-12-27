@@ -74,7 +74,7 @@ export function sectorLabels(ctx,lens,segments){
     const size=compact?12:clamp(Math.round(height/72),13,16)
     lens.project(ship.x,ship.y,ship.z,center)
     const diameter=Math.abs(segments[1][9].x-segments[5][9].x)
-    const close=!chart&&diameter>=150
+    const close=!chart&&diameter>=(lens.safe.layout?78:150)
     ctx.save()
     ctx.textAlign='center'
     ctx.textBaseline='middle'
@@ -85,7 +85,7 @@ export function sectorLabels(ctx,lens,segments){
       mark.w=0
       if(!anchor.visible||(!ship.shields&&!focus))continue
       const ratio=chargeOf(ship,i)
-      if(!close&&!focus&&!active&&(ratio===1||!chart||diameter<70))continue
+      if(!close&&!focus&&!active&&(ratio===1||!chart||diameter<70)&&!(lens.safe.layout&&ratio>1))continue
       const ready=focus&&canReinforce(ship,i)
       const text=percentOf(ratio)+'%'+(ready?'  + ϟ'+reinforceCost:'')
       const w=(compact?20:25)+(ready?25:0),h=compact?9:11
@@ -106,7 +106,13 @@ export function sectorLabels(ctx,lens,segments){
       }
       x=Math.round(clamp(x,lens.safe.side+w+5,width-w-5))
       y=Math.round(clamp(y,lens.safe.top+h+6,height-h-5))
-      mark.x=x;mark.y=y;mark.w=w
+      if(lens.safe.layout){
+        if(!lens.safe.layout.place(mark,x,y,w,h))continue
+        x=mark.x;y=mark.y
+      }else{
+        mark.x=x;mark.y=y
+      }
+      mark.w=w
       const light=active||focus||ship.flash[i]>.35
       ctx.fillStyle=focus?'#081828f5':light?'#030e1eea':'#030b16c7'
       ctx.beginPath()

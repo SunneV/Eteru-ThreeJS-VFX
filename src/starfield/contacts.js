@@ -17,23 +17,44 @@ function brackets(ctx,x,y,r,w){
   ctx.stroke()
 }
 
-function rangeTag(ctx,x,y,label,color){
+function rangeTag(ctx,x,y,label,color,layout,p){
   ctx.font='600 12px "Segoe UI",sans-serif'
   ctx.textAlign='center'
   ctx.fillStyle='rgba(2,10,19,.78)'
   const width=ctx.measureText(label).width+18
+  if(layout){
+    if(!layout.place(p.tag,x,y-4,width/2,11))return
+    p.tx=x=p.tag.x;p.ty=y=p.tag.y+4
+    p.half=width/2
+  }
   ctx.fillRect(x-width/2,y-14,width,21)
   ctx.fillStyle=color
   ctx.fillText(label,x,y)
 }
 
-function targetTag(ctx,mark,title,color,enemy,player){
+function targetTag(ctx,mark,title,color,enemy,player,layout,available){
   const level=chargeOf(enemy,facing(enemy,player))
   const {hue,pearl}=shieldColors(enemy)
-  const {tx:x,ty:y}=mark
   ctx.font='600 13px "Segoe UI",sans-serif'
-  const span=Math.ceil(ctx.measureText(title).width)+19
-  const w=span+58,left=Math.round(x-w/2)
+  let span=Math.min(Math.ceil(ctx.measureText(title).width)+19,available-58)
+  let w=span+58,inset=9
+  if(layout){
+    // On the smallest landscape screens, a fresh alert may leave only
+    // one corner clear. Keep the name and shield close to the brackets.
+    // The target panel still reports the distance and hull percentage.
+    const row=mark.ty-4
+    if(!layout.place(mark.tag,mark.tx,row,w/2,13,true,36)){
+      title=classes[enemy.key].name
+      ctx.font='600 12px "Segoe UI",sans-serif'
+      inset=5
+      span=Math.min(65,Math.ceil(ctx.measureText(title).width)+inset*2)
+      w=span+50
+      if(!layout.place(mark.tag,mark.tx,row,w/2,13,true))return
+    }
+    mark.tx=mark.tag.x;mark.ty=mark.tag.y+4
+  }
+  const {tx:x,ty:y}=mark
+  const left=Math.round(x-w/2)
   mark.half=w/2
   ctx.fillStyle='#030c18ed'
   ctx.beginPath()
@@ -41,7 +62,7 @@ function targetTag(ctx,mark,title,color,enemy,player){
   ctx.fill()
   ctx.textAlign='left'
   ctx.fillStyle=color
-  ctx.fillText(title,left+9,y)
+  ctx.fillText(title,left+inset,y,span-2*inset)
   shieldIcon(ctx,left+span+4,y-4,5.7,enemy.shields?hue:'#8596a7')
   ctx.fillStyle=level>0?pearl:'#acbbc9'
   ctx.fillText(percentOf(level)+'%',left+span+15,y)
@@ -52,7 +73,7 @@ function targetTag(ctx,mark,title,color,enemy,player){
 }
 
 export function contacts(ctx,lens){
-  const mid={},rim={},top={},bottom={},marks=[]
+  const mid={},rim={},top={},bottom={},marks=[],arrow={tag:{}}
   let count=0,width,current
   function mark(battle,enemy){
     const player=battle.units[0],primary=enemy===trackedContact(battle)
@@ -61,7 +82,8 @@ export function contacts(ctx,lens){
     const color=primary?'#ffd18e':'#ff967e'
     const range=distance(enemy,player)
     const title=classes[enemy.key].name+'   '+range.toFixed(1)+' km'
-    const min=Math.min(width*.39,lens.safe.side+16),max=width-24
+    const {layout,side}=lens.safe
+    const min=layout?side+14:Math.min(width*.39,side+16),max=width-24
     const ceiling=lens.safe.top+18,floor=lens.safe.bottom-23
     if(!mid.visible||mid.x<min||mid.x>max||mid.y<ceiling||mid.y>floor){
       if(!primary)return
@@ -76,7 +98,7 @@ export function contacts(ctx,lens){
       ctx.lineTo(u-10*direction,v-8)
       ctx.lineTo(u-10*direction,v+8)
       ctx.fill()
-      rangeTag(ctx,u-60*direction,v+4,Math.round(Math.abs(angle)/degrees)+'°  '+range.toFixed(1)+' km',color)
+      rangeTag(ctx,u-60*direction,v+4,Math.round(Math.abs(angle)/degrees)+'°  '+range.toFixed(1)+' km',color,layout,arrow)
       return
     }
     const selected=primary&&enemy.scanned>0
@@ -89,22 +111,22 @@ export function contacts(ctx,lens){
     lens.project(x,y-dy,z,bottom)
     const ext=Math.max(Math.abs(top.y-bottom.y)*.5,Math.abs(mid.x-rim.x))
     const r=clamp(ext*.97+5,16,(floor-ceiling)*.29)
-    const p=marks[count]??={}
+    const p=marks[count]??={tag:{}}
     p.x=mid.x;p.y=mid.y;p.radius=Math.max(26,r);p.id=enemy.id
     const gap=primary?100:75
-    p.half=gap
+    p.half=layout?0:gap
     const safe=Math.min(width*.57,lens.safe.side+gap)
     p.tx=clamp(mid.x,safe,width-gap)
     p.ty=clamp(mid.y-r-10,ceiling,floor)
-    for(let i=0;i<count;i++){
+    for(let i=0;!layout&&i<count;i++){
       const prior=marks[i]
       if(Math.abs(p.tx-prior.tx)<145&&Math.abs(p.ty-prior.ty)<26)p.ty=clamp(prior.ty+29,ceiling,floor)
     }
     count++
     if(primary)brackets(ctx,mid.x,mid.y,r,selected?'#72ffde':color)
     const vitality=Math.ceil(enemy.hp/enemy.spec.hp*100)
-    if(primary)targetTag(ctx,p,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color,enemy,player)
-    else rangeTag(ctx,p.tx,p.ty,title,color)
+    if(primary)targetTag(ctx,p,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color,enemy,player,layout,layout?width-side-10:Infinity)
+    else rangeTag(ctx,p.tx,p.ty,title,color,layout,p)
     const sweep=battle.sweep
     if(sweep?.id!==enemy.id||battle.time-sweep.time>1.3)return
     const t=(battle.time-sweep.time)/1.3
@@ -135,6 +157,7 @@ export function contacts(ctx,lens){
       if(!battle.units[m.id].hp)continue
       const gap=Math.hypot(x-m.x,y-m.y)
       const tag=Math.abs(x-m.tx)<m.half&&Math.abs(y-m.ty+4)<14
+      if(tag&&lens.safe.layout)return {action:'target',value:m.id}
       if((gap<m.radius||tag)&&gap<best){best=gap;hit={action:'target',value:m.id}}
     }
     return hit

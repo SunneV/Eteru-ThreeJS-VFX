@@ -5,7 +5,7 @@ import {languages} from '../src/i18n/languages.js'
 import {lang,setLanguage} from '../src/i18n/runtime.js'
 import {battleFor,command,tick} from '../src/starfield/battle.js'
 import {campaign,settle} from '../src/starfield/campaign.js'
-import {activityXP,contractXP,duty,experience,stations} from '../src/starfield/crew.js'
+import {activityXP,contractXP,duty,experience,milestones,stations} from '../src/starfield/crew.js'
 import {message} from '../src/starfield/instruments.js'
 import {watch,updateWatch} from '../src/starfield/watch.js'
 
@@ -62,7 +62,7 @@ test('flight and combat actions raise counters without awarding perks on retreat
 })
 
 test('forecast promotions saturate the rail and settle exactly once, including the final rank',()=>{
-  const {battle,save,refresh,post,gains}=fixture({helm:31,reactor:605,repair:606})
+  const {battle,save,refresh,post,gains}=fixture({helm:31,reactor:milestones.at(-1)-1,repair:milestones.at(-1)})
   Object.assign(battle.practice,{distance:300,hits:60,blocks:17,energy:2600,faults:9})
   refresh()
   assert.deepEqual(gains(),[26,26,26,1,0])
@@ -81,7 +81,7 @@ test('forecast promotions saturate the rail and settle exactly once, including t
   assert.equal(post('helm').dataset.pending,'false')
   assert.equal(post('helm').querySelector('b').textContent,'2')
   assert.deepEqual(gains(),[0,0,0,0,0])
-  assert.equal(duty(save.crew,'reactor').level,8)
+  assert.equal(duty(save.crew,'reactor').level,100)
   assert.equal(save.crew.helm,71)
   assert.equal(settle(save,battle),0)
   refresh()

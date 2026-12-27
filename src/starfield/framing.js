@@ -76,3 +76,42 @@ export function wreckShot(wreck,other,time,focus){
   const size=max(...classes[wreck.key].radii)
   return {yaw,tilt,range:max(10,size*3.94)*(1+.37*pull)}
 }
+
+// Refit the same subject pair after changing the elevation.
+export function actionRange(dx,dz,extent,yaw,tilt,across,vertical){
+  const side=Math.abs(dx*cos(yaw)-dz*sin(yaw))
+  const along=Math.abs(dx*sin(yaw)+dz*cos(yaw))
+  const wide=(side+extent*1.39+6)/across
+  const tall=(along*sin(tilt)+extent*1.48+4)/vertical
+  return max(wide,tall,15)*1.84+along*.42
+}
+
+// In an exterior shot the pilot and selected contact are equally important.
+// Intersect the horizontal camera ray with the rock first, then solve how
+// high the lens must travel for the sight line to clear that silhouette.
+export function craneAngle(battle,focus,yaw,tilt,range){
+  if(!battle.rocks?.length)return 0
+  const arm=range*cos(tilt)
+  const x=focus.x+arm*sin(yaw),z=focus.z+arm*cos(yaw),y=focus.y+range*sin(tilt)
+  let rise=0
+  for(let i=0;i<2;i++){
+    const ship=battle.units[i?battle.target:0]
+    const dx=x-ship.x,dz=z-ship.z
+    const length=max(1,dx*dx+dz*dz)
+    for(const rock of battle.rocks){
+      if(rock.hp<=0||rock.radius<.85)continue
+      const rx=rock.x-ship.x,rz=rock.z-ship.z
+      const d=(rx*dx+rz*dz)/length
+      if(d<.02||d>=1)continue
+      const r=rock.radius*1.12+min(1.5,ship.radius*.4)
+      const across=(rx-d*dx)**2+(rz-d*dz)**2
+      if(across>=r*r)continue
+      const height=ship.y+(y-ship.y)*d-rock.y
+      const padding=Math.sqrt(r*r-across)
+      const w=min(1,max(0,(height+padding+r*.5)/r))
+      const weight=min(1,padding/r*1.45)*w*w*(3-2*w)
+      rise=max(rise,weight*min(.24,(padding-height)/max(1,d*arm)))
+    }
+  }
+  return rise
+}

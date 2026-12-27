@@ -1,47 +1,35 @@
-// Each sector of the docking wheel is a closed prism. The rear rim
-// leaves an uninterrupted exhaust corridor for the two inboard engines.
-const voidSteel='#101923',silver='#697582',alloy='#364554',violet='#604478'
-const night='#202c39',orchid='#994dc1',ice='#4eaab9'
-const turn=Math.PI*2
+import {sweep} from './swept.js'
 
-function sector(batch,color,x,width,inner,outer,start,end){
-  const point=(r,a)=>[x,r*Math.cos(a),r*Math.sin(a)]
-  batch.plate(color,[width,0,0],point(inner,start),point(outer,start),point(outer,end),point(inner,end))
-}
+// The two counter-rotating flywheels sit in matching wells, directly
+// above and below the same core. Each fixed stator is part of the armor.
+export const reactorX=-2.1
+export const outerRace=1.38
+export const innerRace=.89
+export const raceHeight=1.18
+
+const shell='#1d2b37',titanium='#61717b',carbon='#0e1b25'
 
 export function dockingRing(d,small){
-  const count=small?24:32
-  const pitch=turn/count
-  for(let i=0;i<count;i++){
-    const a=i*pitch,b=(i+1)*pitch
-    const gate=i%(count/8)===0
-    const line=(batch,color,x,width,inner,outer,gap=0)=>
-      sector(batch,color,x,width,inner,outer,a+gap*pitch,b-gap*pitch)
-    line(d,voidSteel,-2.61,.94,2.638,3.376)
-    line(d,gate?night:alloy,-2.836,1.279,2.812,3.156,.027)
-    line(d,gate?violet:i%2?alloy:silver,-2.819,1.149,3.175,gate?3.673:3.491,.024)
-    line(d.lights,gate?ice:orchid,-1.676,.053,2.692,2.762,.019)
-    if(small)continue
-    line(d,gate?night:alloy,-2.438,.737,2.527,2.703,.035)
-    line(d,voidSteel,-1.589,.108,2.887,3.073,.089)
-    line(d.lights,gate?orchid:ice,-1.506,.04,2.948,2.995,.221)
-    line(d.lights,orchid,-2.857,.031,2.884,2.946,.069)
-    if(i%2===0)line(d,night,-2.519,.549,3.412,3.543,.096)
+  const n=small?12:24,step=2*Math.PI/n
+  function cylinder(batch,color,y,h,r,tip){
+    const row=(v,w)=>[reactorX,v,0,w,w]
+    sweep(batch,color,[row(y,r),row(y+h,tip)],{sides:n,up:[1,0,0]})
   }
-  for(let i=0;i<8;i++){
-    const a=(i+.5)*turn/8
-    const point=(r,w)=>[r*Math.cos(a)-w*Math.sin(a),r*Math.sin(a)+w*Math.cos(a)]
-    const strut=(c,x,width,root,tip)=>{
-      d.plate(c,[width,0,0],[x,...point(.74,-root)],[x+.82,...point(2.952,-tip)],
-        [x+.82,...point(2.952,tip)],[x,...point(.74,root)])
+  for(const s of [-1,1]){
+    cylinder(d,carbon,.71*s,.41*s,1.52,1.45)
+    cylinder(d,shell,1.07*s,.24*s,.55,.44)
+    cylinder(d.lights,'#48a2c6',1.22*s,.1*s,.481,.442)
+    cylinder(d,carbon,1.31*s,.075*s,.374,.284)
+    cylinder(d.lights,'#b4e8fb',1.36*s,.03*s,.224,.186)
+    for(let i=0;i<n;i++){
+      const anchor=i%(n/4)===0
+      const pt=(r,u,h)=>[reactorX+r*Math.cos((i+u)*step),s*h,r*Math.sin((i+u)*step)]
+      const lip=(batch,c,r,w,h,t,a,b)=>batch.plate(c,[0,s*t,0],pt(r,a,h),pt(r+w,a,h),pt(r+w,b,h),pt(r,b,h))
+      lip(d,anchor?titanium:shell,1.46,anchor?.27:.12,.86,anchor?.48:.35,.023,.977)
+      if(!small){
+        lip(d,'#40505f',1.472,.082,1.19,.06,.142,.91)
+        if(anchor)lip(d.lights,'#f1ae63',1.49,.137,1.33,.019,.34,.66)
+      }
     }
-    strut(voidSteel,-3.63,1.178,.381,.23)
-    strut(alloy,-3.657,1.264,.289,.144)
-    if(small)continue
-    sector(d,violet,-2.592,1.236,2.528,3.324,a-.086,a+.086)
-    sector(d,night,-1.588,.369,2.713,3.109,a-.055,a+.055)
-    sector(d.lights,ice,-1.231,.04,2.802,3.044,a-.011,a+.011)
-    sector(d,alloy,-2.881,.288,3.083,3.465,a-.073,a+.073)
-    sector(d.lights,orchid,-2.917,.067,3.234,3.311,a-.052,a+.052)
   }
 }

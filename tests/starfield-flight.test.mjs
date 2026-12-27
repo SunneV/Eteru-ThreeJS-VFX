@@ -7,9 +7,9 @@ import {distance,facing} from '../src/starfield/tactics.js'
 import {lockWeapon,release} from '../src/starfield/targeting.js'
 import {director} from '../src/starfield/camera.js'
 
-test('the eight contracts fund a frigate, carrier, titan, new cores and armor without replaying a mission',()=>{
+test('the opening tour funds a frigate, six fighters, a titan and point defense without replaying a mission',()=>{
   const journey=[[],[['ship','caldera']],[['core','capacitor']],[['tech','armor']],
-    [['core','flux']],[['ship','aerie']],[],[['ship','meridian']]]
+    [['core','flux']],[['ship','aerie'],['hangar',2]],[],[['ship','meridian'],['flak',1]]]
   const save=campaign()
   assert.equal(journey.length,systems.length)
   for(const [index,orders] of journey.entries()){

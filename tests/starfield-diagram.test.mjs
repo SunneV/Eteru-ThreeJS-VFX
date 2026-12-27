@@ -218,7 +218,10 @@ test('live deck anchors follow every equipped rack, with one recharge clock per 
       const pick=({x,y})=>ui.pick(ship,115+x,115+y)
       draw()
       const slots=loadout.flatMap(gun=>gun.mounts.map(()=>gun.slot))
-      const names=ui.texts.slice(slots.length)
+      const sectors=ui.texts.slice(0,6)
+      assert.ok(sectors.every(t=>t.label==='100%'))
+      const labels=ui.texts.slice(6)
+      const names=labels.slice(slots.length)
       assert.equal(names.length,slots.length,key)
       assert.equal(bars.length,2*slots.length)
       const lanes=[]
@@ -227,7 +230,7 @@ test('live deck anchors follow every equipped rack, with one recharge clock per 
         const marker={x:plate.x+plate.w*.5,y:plate.y+plate.h*.5}
         const bank=loadout.findIndex(g=>g.slot===slot)
         assert.equal(pick(names[i]),slot,key)
-        assert.equal(pick(ui.texts[i]),slot,key)
+        assert.equal(pick(labels[i]),slot,key)
         assert.equal(pick(marker),slot,key)
         near(fill.w/plate.w,1-bank/loadout.length)
         for(const other of lanes)assert.ok(Math.hypot(marker.x-other.x,marker.y-other.y)>25,key)
@@ -242,7 +245,37 @@ test('live deck anchors follow every equipped rack, with one recharge clock per 
   }
 })
 
-test('prior to a scan the perspective arrow follows the pilot without exposing hull health, equipment or numbers',t=>{
+test('contact and scanned plans preserve deck scale and six shield readings, only a scan exposes hardpoints',t=>{
+  const ship=player('meridian'),ui=canvas()
+  t.after(()=>disposeTree(ship.group))
+  const {unit}=ship
+  const gun=unit.spec.loadout[0]
+  unit.sectors=[1,.72,.54,0,1.5,.1].map(charge=>unit.spec.shield*charge)
+  const bars=[]
+  ui.ctx.fillRect=(...args)=>bars.push(args)
+  const draw=mode=>ui.draw(ui.ctx,ship,gun,-TAU/4,115,115,94,mode)
+  const readings=['100%','72%','54%','0%','150%','10%']
+  draw('contact')
+  const width=ui.ctx.projected.width
+  assert.deepEqual(ui.texts.map(t=>t.label),readings)
+  assert.equal(bars.length,0)
+  assert.equal(ui.fills.length,1)
+  for(const mode of ['scanned','deck']){
+    ui.texts.length=0
+    bars.length=0
+    draw(mode)
+    assert.equal(ui.ctx.projected.width,width)
+    assert.deepEqual(ui.texts.slice(0,6).map(t=>t.label),readings)
+    assert.ok(bars.length>0)
+    const {x,y}=ui.texts[6]
+    assert.equal(ui.pick(ship,115+x,115+y),gun.slot)
+    draw('contact')
+    assert.equal(ui.pick(ship,115+x,115+y),-1)
+  }
+  assert.equal(ui.sheets.length,1)
+})
+
+test('the galaxy thumbnail presents a heading without disclosing equipment or values',t=>{
   const ship=player('meridian')
   t.after(()=>disposeTree(ship.group))
   const ui=canvas()

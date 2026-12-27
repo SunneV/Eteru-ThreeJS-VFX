@@ -2,19 +2,29 @@ import {trackedContact} from './approach.js'
 import {command,tick} from './battle.js'
 import {ignitionLead} from './transit.js'
 import {scanBlocked} from './commands.js'
-import {persist,settle} from './campaign.js'
-import {route,voyage} from './voyage.js'
-import {message} from './instruments.js'
+import {isStale,persist,settle,resetCareer} from './campaign.js'
+import {initial,voyage} from './voyage.js'
+import {systems} from './catalog.js'
+import {currentTour} from './patrol.js'
+import {gunArc,gunRange,message} from './instruments.js'
 import {classes} from '../combat/space/classes.js'
 import {spatialCue} from './spatialAudio.js'
 
 export {initial} from './voyage.js'
 
-export function createMission({state,audio,stage,draw,modal,notify}){
+export function createMission({state,audio,stage,draw,modal,notify,serialize=change=>change()}){
   const save=state.save
   const drive={power:0,mass:1}
+  let resetRequest=null
+  function storageIssue(){
+    state.saveIssue=isStale(save)?'staleSave':'noSave'
+    if(!state.battle?.done||state.dialog==='result')notify(message(state.saveIssue),true)
+  }
   function commit(){
-    if(!persist(save))notify(message('noSave'))
+    return serialize(()=>{
+      if(persist(save))state.saveIssue=''
+      else storageIssue()
+    })
   }
   const travel=voyage({state,audio,stage,draw,commit})
   function flightAction(name,value){
@@ -27,9 +37,15 @@ export function createMission({state,audio,stage,draw,modal,notify}){
     }
     if(state.intro>0||battle.done)return
     if(name==='systems'){state.systems=!state.systems;return}
-    if(name==='selectGun'){
-      const foe=battle.units[battle.target]
-      if(foe.scanned>0&&foe.spec.loadout[Number(value)])state.bankSlot=Number(value)
+    if(name==='selectGun'||name==='cycleGun'){
+      const foe=trackedContact(battle)
+      if(!foe||foe.scanned<=0)return
+      const guns=foe.spec.loadout
+      const slot=name==='cycleGun'?(state.bankSlot+1)%guns.length:Number(value)
+      const gun=guns[slot]
+      if(!gun)return
+      state.bankSlot=slot
+      notify?.(message('guns.'+gun.key)+(gun.grade?' II':'')+' · '+gunArc(gun)+' · '+gunRange(gun)+' km')
       return
     }
     if(name==='quickRepair'){
@@ -73,17 +89,53 @@ export function createMission({state,audio,stage,draw,modal,notify}){
   function action(name,value){
     if(name==='dismiss'){
       if(state.dialog==='result')return travel.port('dock')
+      if(state.dialog==='tutorial'){
+        save.briefed=true
+        commit()
+        return modal('')
+      }
+      if(state.dialog==='resetCareer'){
+        resetRequest=null
+        return modal(state.resetBack)
+      }
       return modal(state.dialog==='manual'?state.backTo:'')
     }
     if(name==='manual'){
-      state.backTo=state.dialog
+      state.backTo=state.dialog==='tutorial'?'tutorial':state.dialog
+      state.guideTab=state.battle?'helm':'port'
       return modal('manual')
+    }
+    if(name==='guideTab'&&state.dialog==='manual'){
+      state.guideTab=value
+      return modal('manual')
+    }
+    if(name==='restart'&&!state.battle&&['dock','refit','hangar','map'].includes(state.view)){
+      state.resetBack=state.dialog
+      return modal('resetCareer')
+    }
+    if(name==='erase'&&state.dialog==='resetCareer'&&!state.battle){
+      if(resetRequest)return
+      const request=Symbol()
+      resetRequest=request
+      return serialize(()=>{
+        if(resetRequest!==request)return
+        resetRequest=null
+        if(state.dialog!=='resetCareer')return
+        if(!resetCareer(save))return storageIssue()
+        state.saveIssue=''
+        Object.assign(state,initial(save))
+        stage.lens.reset()
+        travel.port('dock')
+      })
     }
     if(name==='pause'&&state.battle&&!state.battle.done)return modal('pause')
     if(name==='retry'&&state.battle?.done)return travel.launch()
     if(name==='leave')return travel.port('dock')
     if(name==='continue'){
-      state.index=Math.min(route(save),state.index+1)
+      if(state.index===systems.length-1){
+        state.tour=Math.min(currentTour(save),state.tour+1)
+        state.index=0
+      }else state.index++
       return travel.port('map')
     }
     if(state.dialog)return
@@ -102,6 +154,8 @@ export function createMission({state,audio,stage,draw,modal,notify}){
         audio.play('launch',opts)
       }
       if(shot)audio.play('shot',opts)
+      if(entry.type==='rockHit'||entry.type==='debrisHit')audio.play(entry.broken?'debris':'hull',opts)
+      if(entry.type==='flak')audio.play(entry.kill?'burst':'shot',{...opts,power:opts.power*.26,weapon:'pulse'})
       if(entry.type==='reactor')audio.play(entry.capital?'explosion':'burst',opts)
       if(entry.type==='inhale'||entry.type==='debris')audio.play(entry.type,opts)
       if(entry.type==='hit'){

@@ -5,6 +5,7 @@ import {graphicsQuality} from './quality.js'
 import {shieldTint} from './shieldStyle.js'
 import {director} from './camera.js'
 import {formation} from './formation.js'
+import {firstDraw} from './firstDraw.js'
 import {pilot} from './flight.js'
 import {createOverlay} from './overlay.js'
 import {createSky} from './sky.js'
@@ -12,9 +13,12 @@ import {createDock} from './dock.js'
 import {createFlightDeck} from './flightDeck.js'
 import {jump} from './jump.js'
 import {drift} from './drift.js'
+import {rockField} from './rockField.js'
+import {firingRange} from './gunnery.js'
 import {createDiagram} from './diagram.js'
 import {bearing} from './tactics.js'
 import {jumpDuration} from './transit.js'
+import {touchFrame} from './touchFrame.js'
 
 function light(scene,color,power,x,y,z){
   const source=new T.DirectionalLight(color,power)
@@ -26,9 +30,10 @@ export function createStarfieldStage(root,settings={}){
   const quality=graphicsQuality(settings.quality)
   const canvas=root.querySelector('.sf-space'),hud=root.querySelector('.sf-range')
   const renderer=new T.WebGLRenderer({canvas,antialias:quality.antialias,powerPreference:'high-performance'})
+  const range=firingRange(renderer)
   const scene=new T.Scene(),sky=createSky(scene,quality),warp=jump(scene),dust=drift(scene,quality)
   const lens=director(),overlay=createOverlay(hud,lens),schematic=createDiagram()
-  const dock=createDock(scene),grid=createFlightDeck(scene)
+  const dock=createDock(scene),grid=createFlightDeck(scene),rocks=rockField(scene,quality)
   scene.add(new T.HemisphereLight('#e4efff','#787b9a',1.22))
   light(scene,'#ffe9c2',2.45,7,10,3)
   light(scene,'#68bdff',4.35,-4,4,-7)
@@ -36,8 +41,9 @@ export function createStarfieldStage(root,settings={}){
   const flash=new T.PointLight(0xff9a5c,0,33,1.42)
   scene.add(flash)
   let mode='dock',index=0,flight,battle,viewport,dirty=true,disposed=false,signature=''
-  let width=1,height=1,dpr=1,candidate=null,pending=0,waiting=null,prepared=null,charge=0
+  let width=1,height=1,dpr=1,candidate=null,pending=0,waiting=null,prepared=null,charge=0,warm
   const resize=new ResizeObserver(()=>{dirty=true})
+  const controls=[]
   resize.observe(root)
   function resolution(){
     const ratio=quality.ratio(width,height,window.devicePixelRatio)
@@ -54,14 +60,25 @@ export function createStarfieldStage(root,settings={}){
   }
   function frameOf(el){
     if(viewport)resize.unobserve(viewport)
+    for(const node of controls)resize.unobserve(node)
+    controls.length=0
+    range.select(root.querySelector('[data-range-sample]'))
     viewport=el
     if(el)resize.observe(el)
+    if(el?.hasAttribute('data-space')){
+      for(const name of ['.sf-helm','.sf-hand','.sf-flight-tools','.sf-toast']){
+        const node=root.querySelector(name)
+        controls.push(node)
+        resize.observe(node)
+      }
+    }
     dirty=true
   }
   function measure(){
     dirty=false
     const rect=root.getBoundingClientRect()
     const frame=viewport?.getBoundingClientRect()??rect
+    range.size(rect)
     width=Math.max(1,rect.width)
     height=Math.max(1,rect.height)
     dpr=Math.min(window.devicePixelRatio||1,1.65,Math.sqrt(2950000/(width*height)))
@@ -71,6 +88,11 @@ export function createStarfieldStage(root,settings={}){
       hud.height=Math.round(height*dpr)
     }
     const panel=root.querySelector('.sf-console')?.getBoundingClientRect()
+    if(panel&&controls.length&&window.matchMedia('(any-pointer:coarse)').matches){
+      const bounds=controls.map(node=>node.getBoundingClientRect())
+      lens.resize(width,height,touchFrame(rect,frame,panel,...bounds))
+      return
+    }
     const left=panel?panel.right-rect.left:0
     const offset=Math.min(width*.32,left*(width<680?.96:.63))
     const helm=panel&&height<585?Math.min(70,height*.185):0
@@ -84,14 +106,28 @@ export function createStarfieldStage(root,settings={}){
     const batch=formation(scene,plan.units,plan.index,plan,quality)
     batch.root.visible=false
     prepared=batch
+    drawBriefing()
     batch.prime()
     waiting=batch
     renderer.compileAsync(batch.root,lens.camera,scene).catch(error=>{
       if(!disposed&&waiting===batch)console.warn('Starfield shader preparation failed',error)
     }).finally(()=>{if(waiting===batch)waiting=null})
   }
+  // Reuse the preflight actors, including the actual hull skin. The same
+  // cached blueprint is used by the target panel after jumping.
+  function drawBriefing(){
+    if(!prepared||mode!=='map')return
+    for(const slot of root.querySelectorAll('[data-briefing]')){
+      const actor=prepared.actors[Number(slot.dataset.briefing)]
+      if(!actor)continue
+      const ctx=slot.getContext('2d')
+      ctx.clearRect(0,0,200,200)
+      schematic.draw(ctx,actor,null,null,100,100,94,'blind')
+      slot.classList.add('is-ready')
+    }
+  }
   function reserve(plan){
-    if(candidate===plan)return
+    if(candidate===plan)return drawBriefing()
     clearTimeout(pending)
     prepared?.dispose()
     prepared=null
@@ -116,6 +152,7 @@ export function createStarfieldStage(root,settings={}){
       return
     }
     if(battle)reserve(null)
+    warm=null
     battle=null
     const next=arg.key+'|'+arg.slots.map(g=>g.weapon).join('|')
     if(changed&&view!=='orbit'&&view!=='map')lens.reset()
@@ -132,6 +169,7 @@ export function createStarfieldStage(root,settings={}){
     flight?.dispose()
     flight=prepared
     flight.root.visible=true
+    warm=firstDraw(renderer,quality,scene,flight.root,battle.units)
     prepared=candidate=null
     signature=''
     lens.reset()
@@ -166,7 +204,6 @@ export function createStarfieldStage(root,settings={}){
     else lens.harbor(time,dt,actor,progress,mode==='dock')
     sky.update(time,width/height,mode==='dock'?0:index,ready?'battle':mode,.46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
     sky.rocks(ready?battle:null)
-    dust.update(ready&&intro<.34?battle.units[0]:null,battle?.time,canvas.width,canvas.height)
     if(battle&&prepared)charge+=dt
     warp.update(intro,ready?battle.units[0]:null,index,charge)
     grid(ready?battle:null,lens,intro,state,width,height,overlay.hover)
@@ -179,9 +216,19 @@ export function createStarfieldStage(root,settings={}){
       flash.intensity=9*(1-progress)
     }
     flight.update(ready?battle.time:time,dt,events,ready?intro:0)
+    dust.update(ready&&intro<.34?battle.units[0]:null,battle?.time,canvas.width,canvas.height,flight,lens.camera)
     if(!ready)dock.update(actor,time,progress)
+    rocks.draw(ready&&intro<.2?battle:null,events,lens.camera)
+    for(const event of events)if(event.type==='rockHit'||event.type==='debrisHit'){
+      flash.position.copy(event.point)
+      flash.color.set(event.weapon==='beam'?'#9ae7ff':'#ff9b40')
+      flash.intensity=event.broken?71:31
+      dust.pulse(flash.position,flash.color,event.time,event.broken?.68:.27)
+    }
     for(const event of events)if(event.type==='hit'||event.type==='reactor')hit(event)
+    if(warm&&(!ready||!warm(lens.camera,intro,battle)))warm=null
     renderer.render(scene,lens.camera)
+    range.render(dt,width,height)
     flash.intensity*=Math.exp(-dt*12.7)
     overlay.render(ready?battle:null,state.slot,width,height,dpr,intro>0,state,actor.armor)
   }
@@ -199,17 +246,20 @@ export function createStarfieldStage(root,settings={}){
     schematic.draw(ctx,actor,gun,relative,115,115,94,view,battle?.time)
     ctx.resetTransform()
   }
-  function mount(x,y){
-    return schematic.pick(flight.actors[0],x,y)
+  function mount(x,y,id=0){
+    return schematic.pick(flight.actors[id],x,y)
   }
   function dispose(){
     if(disposed)return
     disposed=true
+    warm=null
     clearTimeout(pending)
     resize.disconnect()
     flight?.dispose()
     prepared?.dispose()
     sky.dispose()
+    rocks.dispose()
+    range.dispose()
     warp.dispose()
     dock.dispose()
     disposeTree(scene)

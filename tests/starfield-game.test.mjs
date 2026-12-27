@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseHTML} from 'linkedom'
 import {SAVE_KEY} from '../src/survival/storage.js'
-import {campaign,equip,load,persist,quote,settle,storageKey} from '../src/starfield/campaign.js'
+import {campaign,equip,load,persist,quote,resetCareer,settle,storageKey} from '../src/starfield/campaign.js'
 import {configs,generators,levels,outfit,rewardFor,systems,weapons,yard} from '../src/starfield/catalog.js'
 import {battleFor,command,tick} from '../src/starfield/battle.js'
 import {navigate} from '../src/starfield/flight.js'
+import {refitCost,overhaul} from '../src/starfield/shipyard.js'
 import {bearing,cycle,degrees,facing,firingLine,impact,obstruction,powerTick,sectorAt} from '../src/starfield/tactics.js'
 import {createMission,initial} from '../src/starfield/mission.js'
 import {bridge,updateBridge} from '../src/starfield/bridge.js'
@@ -20,7 +21,9 @@ test('a damaged campaign grants only recognized ships, owned equipment and valid
   const base=campaign(),gun=Object.keys(weapons)[0],next=yard[1].key
   const save=campaign({ships:[base.ship,next,next,'ghost'],ship:'ghost',cores:['missing',base.core],
     credits:-1,wins:NaN,cleared:systems.length+1,core:'missing',fitted:{[gun]:1},tech:{drive:99,armor:-1,field:.25}})
-  assert.deepEqual(save,{...base,ships:[base.ship,next]})
+  assert.deepEqual(save,campaign({ships:[base.ship,next]}))
+  assert.equal(save.berths[next].core,'arc')
+  assert.deepEqual(save.berths[next].tech,base.tech)
   assert.deepEqual(campaign(null),base)
 })
 
@@ -34,8 +37,12 @@ test('storage round-trips the fleet independently of Survival and degrades safel
     else delete globalThis.localStorage
   })
   assert.notEqual(storageKey,SAVE_KEY)
-  assert.deepEqual(load(),campaign())
-  const save=cash()
+  const save=load()
+  assert.deepEqual(save,campaign())
+  assert.equal(persist(save),false)
+  assert.equal(rows.get(storageKey),'invalid JSON')
+  assert.ok(resetCareer(save))
+  save.credits=1e8
   for(const [category,key] of [['ship',yard.at(-1).key],['arm','beam'],['tech','field'],['core',Object.keys(generators).at(-1)]]){
     assert.ok(equip(save,category,key))
   }
@@ -79,12 +86,13 @@ test('purchase is atomic, a ship or generator costs once and heavy gun variants 
   }
 })
 
-test('fleet upgrades change all owned hulls and cannot be purchased past the last level',()=>{
+test('upgrades change only the active hull and a complete refit earns one yard credit',()=>{
   const save=cash()
   for(const ship of yard)equip(save,'ship',ship.key)
   for(const [key,prices] of Object.entries(levels)){
     const before=save.ships.map(ship=>outfit(save,ship))
-    for(const price of prices){
+    for(let i=0;i<prices.length;i++){
+      const price=refitCost(yard.at(-1),key,i)
       const balance=save.credits
       assert.equal(quote(save,'tech',key),price)
       assert.equal(equip(save,'tech',key),true)
@@ -96,10 +104,15 @@ test('fleet upgrades change all owned hulls and cannot be purchased past the las
     assert.deepEqual(save,last)
     for(const prior of before){
       const now=outfit(save,prior.key)
+      if(prior.key!==save.ship){
+        assert.deepEqual(now,prior)
+        continue
+      }
       const changes={drive:['speed','turn'],armor:['hp'],field:['shield']}
       for(const field of changes[key])assert.ok(now[field]>prior[field])
     }
   }
+  assert.equal(save.fund,overhaul(yard.at(-1),save).total)
 })
 
 test('only an available victory pays, once per battle, and replay leaves the next route unlocked',()=>{
@@ -125,7 +138,8 @@ test('only an available victory pays, once per battle, and replay leaves the nex
     assert.ok(repeat>0&&repeat<first)
     assert.equal(settle(save,{index:i,done:'won'}),repeat)
     assert.equal(save.cleared,i+1)
-    assert.equal(initial(save).index,Math.min(i+1,systems.length-1))
+    assert.equal(initial(save).index,(i+1)%systems.length)
+    assert.equal(initial(save).tour,i===systems.length-1?1:0)
   }
   assert.equal(save.wins,systems.length*2)
 })

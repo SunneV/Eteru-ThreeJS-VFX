@@ -18,6 +18,7 @@ import {penetrationDelay} from './impacts.js'
 import {createSparks} from './sparks.js'
 import {finishHull} from './armor.js'
 import {airGroup} from './sortie.js'
+import {flakBattery} from './flak.js'
 
 const origin=new T.Vector3(),aim=new T.Vector3()
 
@@ -36,6 +37,7 @@ function buildActor(root,unit,seed,world,compact){
   const wear=model.coat(world,plan,local,[{anchors:stations}])
   finishHull(model,unit)
   const guns=createBatteries(group,key,unit.spec.loadout)
+  const flak=flakBattery(group,unit.ports)
   const radii=new T.Vector3(...classes[key].radii)
   const pulses={}
   let latest=0
@@ -59,7 +61,7 @@ function buildActor(root,unit,seed,world,compact){
     }
     guns.update(aiming&&target?bearing(unit,unit.lock??target):.35*Math.sin(t*.64),pulses)
   }
-  return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,wear,plan,livePose,impact,impulse:motion.impulse}
+  return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,flak,wear,plan,livePose,impact,impulse:motion.impulse}
 }
 
 // Build the slabs in local space while the navigator studies the map.
@@ -86,7 +88,7 @@ function prepareWreck(parent,actor,cut=false){
 
 function launch(fx,actor,defender,entry){
   if(entry.wing){
-    const from=actor.wing?.muzzle(0,origin,true)
+    const from=actor.wing?.muzzle(entry.fighters?.[0]??0,origin,true)??(entry.origin&&origin.copy(entry.origin))
     if(from)fx.shot({...entry,from})
     return
   }
@@ -122,7 +124,7 @@ export function formation(scene,units,index,battle,quality){
   const rings=turbineRings(root,actors,actors[0].plan)
   const trails=[...actors]
   if(battle)for(const actor of actors)if(actor.unit.spec.wings){
-    actor.wing=airGroup(root,actor,world)
+    actor.wing=airGroup(root,actor,world,compact)
     trails.push(...actor.wing.fighters)
   }
   const plumes=fleetExhaust(root,trails,false,sternTorch)
@@ -143,6 +145,7 @@ export function formation(scene,units,index,battle,quality){
     for(const event of events){
       const source=actors[event.source],target=actors[event.target]
       if(event.type==='shot')launch(fx,source,target,event)
+      if(event.type==='flak')sparks.flak(source,event)
       if(event.type==='hit'){
         const sites=fx.hit(event),origin=event.origin??source.group.position
         const {group,impact}=target
@@ -188,5 +191,5 @@ export function formation(scene,units,index,battle,quality){
       if(actor.unit.id?playerLaser:hostileLaser)actor.bisect??=prepareWreck(root,actor,true)
     }
   }
-  return {actors,update,dispose,prime,root}
+  return {actors,update,dispose,prime,root,illuminate:fx?.illuminate}
 }

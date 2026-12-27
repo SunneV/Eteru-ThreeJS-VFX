@@ -98,14 +98,13 @@
   .sf-target{gap:.1em;flex-wrap:wrap}
   .sf-target span{gap:0;font-size:1em}
   .sf-socket .sf-weapon{display:flex;flex-direction:column;align-items:flex-start;gap:0}
-  .sf-track{grid-template-columns:55% 45%}
   .sf-telemetry .sf-log{flex-wrap:nowrap}
   .sf-log .sf-btn{gap:.23em;flex:1;padding:.12em;font-size:.81em}
   .sf-helm{width:53vw;max-width:240px;font-size:10px}
   .sf-helm .sf-thrust button{width:1.98em}
 }
 @media(max-height:585px){
-  .sf-console{gap:.4em;grid-template-rows:26fr 51fr 23fr}
+  .sf-console{gap:.4em}
   .sf-telemetry{gap:1px}
   .sf-sensor small,.sf-weapon strong,.sf-volley .sf-icon{display:none}
   .sf-volley .sf-btn,.sf-sensor .sf-btn{font-size:.84em;padding:.16em}
@@ -142,16 +141,12 @@
   .sf-console .sf-ship{gap:.15em}
   .sf-telemetry .sf-sensor{gap:.18em}
   .sf-telemetry .sf-target{padding-bottom:.04em}
-  .sf-sensor:has([data-hitpoints]:not([hidden])){display:grid;grid-template-columns:1fr 1fr}
-  .sf-sensor button{grid-column:1/-1}
-  .sf-sensor .sf-bar{flex-direction:column;gap:.12em}
-  .sf-sensor .sf-bar i{flex:none;width:100%;height:3px}
   .sf-ship .sf-quick{padding:.1em;gap:.12em}
   .sf-energy{grid-template-columns:1fr 2.45em;grid-template-rows:auto minmax(0,1fr)}
   .sf-energy .sf-tools{flex-direction:column;grid-area:1/2/3/3;gap:.06em}
   .sf-tools .sf-tool{height:1.75em}
   .sf-generator{justify-content:center}
-  .sf-console{grid-template-rows:24fr 53fr 23fr}
+  .sf-console .sf-energy{flex-basis:23%}
   .sf-generator b{margin-left:0}
   .sf-triad{width:min(90%,calc(120cqh - 2em))}
   .sf-ship .sf-maintenance{height:1.74em;padding:0}
@@ -163,11 +158,51 @@
   .sf-target b{font-size:.77em}
   .sf-ship span{font-size:.92em}
 }
-@media(max-width:690px) and (min-height:620px){
-  .sf-track{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:.22em;padding:0}
-  .sf-telemetry .sf-scheme{width:min(100%,calc(100cqh - 4.1em))}
-  .sf-telemetry .sf-sensor{display:grid;grid-template-columns:1fr 1fr;gap:.2em}
-  .sf-sensor button{grid-column:1/-1}
-  .sf-sensor small{display:none}
-  .sf-sensor:not(:has([data-hitpoints]:not([hidden]))) [data-face]{grid-column:1/-1}
+@media(max-width:690px){
+  .sf-sensor{gap:.35em}
+  .sf-sensor .sf-bar{gap:.14em;font-size:10px}
+  .sf-sensor .sf-bar .sf-icon{width:1.1em}
+  .sf-bar b{min-width:2.56em}
+  .sf-scan-command{gap:.24em}
+  .sf-scan-command>[data-sf=scan]{flex:1}
+  .sf-scan-command .sf-log .sf-btn{min-width:23px}
+  .sf-scan-command .sf-log span{display:none}
+}
+@media(max-width:690px) and (orientation:portrait){
+  .sf-combat{--rail:clamp(116px,32vw,155px)}
+  .sf-sensor{grid-template-columns:1fr}
+  .sf-sensor .sf-bar{gap:.4em}
+  .sf-sensor .sf-bar i{height:5px}
+  .sf-scan-command small{max-width:48%}
+  .sf-console .sf-energy{flex-basis:21%}
+}
+@media(max-width:690px) and (max-height:665px) and (orientation:portrait){
+  .sf-sensor{grid-template-columns:1fr 1fr;gap:.2em}
+  .sf-sensor .sf-bar{gap:.14em}
+  .sf-sensor .sf-bar i{height:4px}
+  .sf-console .sf-watch{display:none}
+  .sf-console .sf-energy{flex-basis:23%}
+}
+@media(max-height:585px) and (orientation:landscape){
+  .sf-profile{flex-direction:row;align-items:stretch;gap:.3em;flex-basis:0}
+  .sf-profile .sf-sensor{gap:.15em}
+  .sf-sensor{width:43%;grid-template-columns:1fr;align-content:center;gap:.24em}
+  .sf-sensor .sf-bar{gap:.18em;font-size:10px}
+  .sf-sensor .sf-bar i{height:4px}
+  .sf-sensor .sf-bar b{min-width:2.6em}
+  .sf-sensor .sf-bar .sf-icon{width:1em}
+  .sf-scan-command>[data-sf=scan]{width:100%;line-height:1.12}
+  .sf-scan-command .sf-log,.sf-scan-command:has(.sf-log:not(:empty))>[data-sf=scan]{display:none}
+  .sf-log:not(:empty)+.sf-cycle-gun{
+    display:flex;width:100%;padding:.18em 0;gap:.24em;min-height:28px;position:relative;
+    background:#102332c9;color:#ffdd96;border:var(--sf-line);font-size:10px
+  }
+  .sf-cycle-gun .sf-icon{width:1em}
+  .sf-cycle-gun:after{content:"";position:absolute;inset:auto auto 0 0;width:var(--remaining);height:2px;background:#8be4de}
+  .sf-console .sf-log .sf-btn{padding:.02em;min-height:19px}
+}
+@media(max-height:368px){
+  .sf-console .sf-watch{display:none}
+  .sf-sensor .sf-bar{font-size:9.5px}
+  .sf-console{gap:3px}
 }

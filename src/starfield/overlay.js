@@ -15,7 +15,7 @@ const font='600 12px "Segoe UI",sans-serif'
 // Picking uses the projected shield lines, never a fixed screen ring.
 export function createOverlay(canvas,lens){
   const ctx=canvas.getContext('2d')
-  const a={},b={},scope=createScope(),markers=contacts(ctx,lens)
+  const a={},b={},warning={},scope=createScope(),markers=contacts(ctx,lens)
   const guide=createGuidance(ctx,lens)
   const segments=Array.from({length:6},()=>Array.from({length:19},()=>({})))
   const labels=sectorLabels(ctx,lens,segments)
@@ -41,16 +41,23 @@ export function createOverlay(canvas,lens){
   }
   function readouts(battle,width,height,radius,state){
     const hero=battle.units[0]
+    const {layout,meters,side}=lens.safe
     lens.project(hero.x,hero.y,hero.z,a)
     at(hero,Math.PI*.5-lens.yaw,radius,b)
-    if(!helm?.isConnected){
+    if(!layout&&!helm?.isConnected){
       helm=canvas.parentElement.querySelector('.sf-helm')
       shipWidth=shipHeight=0
     }
     const compact=width<690||height<585
-    const x=Math.round(a.x)
-    const y=Math.round(clamp(Math.max(a.y+48,b.y+21),height*.66,height-(compact?81:87)))
-    if(helm){
+    const span=width-side
+    const limit=layout?Math.min(134,span*.5-55):134
+    const size=Math.round(Math.min(width*(compact?.13:.074),limit))
+    const pad=size+53
+    const x=Math.round(layout?clamp(a.x,side+pad,width-pad):a.x)
+    const minY=layout?Math.min(meters,lens.safe.bottom*.74):height*.66
+    const y=Math.round(clamp(Math.max(a.y+48,b.y+21),minY,meters??height-(compact?81:87)))
+    if(layout)layout.add(x,y,pad,9)
+    else if(helm){
       if(shipHeight!==y||shipWidth!==x){
         helm.style.setProperty('--ship-x',x+'px')
         helm.style.setProperty('--ship-y',y+15+'px')
@@ -58,9 +65,14 @@ export function createOverlay(canvas,lens){
       }
     }
     const hp=hero.hp/hero.spec.hp,energy=hero.energy/hero.spec.capacity
-    const size=Math.round(Math.min(width*(compact?.13:.074),134))
     const health=hp<.3?'#ff8b76':'#80eacb'
-    const run=Math.max(16,size-24)
+    const run=Math.max(layout?5:16,size-24)
+    if(layout&&b.y>y-13){
+      ctx.fillStyle='#061521ed'
+      ctx.beginPath()
+      ctx.roundRect(x-pad,y-9,pad*2,20,5)
+      ctx.fill()
+    }
     meter(x-run-31,y,run,hp,health)
     meter(x+31,y,run,energy,gold)
     ctx.font=font
@@ -77,7 +89,11 @@ export function createOverlay(canvas,lens){
     if(threat){
       ctx.textAlign='center'
       ctx.fillStyle='#ffae87'
-      ctx.fillText(message('guns.'+threat.lock.gun.key)+'   '+Math.max(.1,(threat.lock.at-battle.time)/state.rate).toFixed(1)+' s',x,y-62)
+      const text=message('guns.'+threat.lock.gun.key)+'   '+Math.max(.1,(threat.lock.at-battle.time)/state.rate).toFixed(1)+' s'
+      if(!layout)ctx.fillText(text,x,y-62)
+      else if(layout.place(warning,x,y-66,Math.min(span-12,ctx.measureText(text).width)*.5,9)){
+        ctx.fillText(text,warning.x,warning.y+4,span-12)
+      }
     }
     ctx.shadowBlur=0
   }
@@ -94,24 +110,26 @@ export function createOverlay(canvas,lens){
     ctx.rect(0,0,width,height)
     ctx.clip()
     const radius=shields(hero)
+    lens.safe.layout?.begin()
+    radar=lens.overview&&height>425&&width>720
+    const size=clamp(Math.min(height*.15,width*.09),58,115)
+    const rx=width-size-22,ry=(lens.safe.thumb??height)-size-22
+    if(radar)lens.safe.layout?.add(rx,ry,size,size)
     guide(battle,state,radius,width,height)
     for(const unit of battle.units)paintThreat(ctx,lens,unit,battle.time,a,b)
+    if(!lens.overview&&lens.safe.layout)readouts(battle,width,height,radius,state)
     labels.draw(battle,width,height,hover,armor)
     markers.draw(battle,width)
-    if(!lens.overview)readouts(battle,width,height,radius,state)
-    radar=lens.overview&&height>425&&width>720
-    if(radar){
-      const size=clamp(Math.min(height*.15,width*.09),58,115)
-      scope.draw(ctx,battle,slot,width-size-22,height-size-22,size)
-    }
+    if(!lens.overview&&!lens.safe.layout)readouts(battle,width,height,radius,state)
+    if(radar)scope.draw(ctx,battle,slot,rx,ry,size)
     ctx.restore()
   }
   function pick(battle,x,y,tolerance=7,armor){
     hover=-1
     if(owner!==battle||lens.cinema||battle.done)return null
-    const hit=(radar?scope.pick(battle,x,y):null)??markers.pick(battle,x,y)
-    if(hit)return hit
     const ship=battle.units[0],badge=labels.pick(x,y)
+    const hit=(radar?scope.pick(battle,x,y):null)??(badge<0||!lens.safe.layout?markers.pick(battle,x,y):null)
+    if(hit)return hit
     const sector=badge>=0?badge:pickSector(segments,x,y,tolerance)
     if(sector<0||badge<0&&armor&&lens.occluded(armor,x,y,planeLevel(ship)))return null
     hover=sector

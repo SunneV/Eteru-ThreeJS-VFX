@@ -4,9 +4,11 @@ import {diverter,displayPower} from './diverter.js'
 import {trackedContact} from './approach.js'
 import {bankStatus,repairTarget} from './batteryStatus.js'
 import {watch,updateWatch} from './watch.js'
-import {scopeCanvas,tacticalPanel,updatePanel} from './telemetry.js'
+import {shipScope,tacticalPanel,updatePanel} from './telemetry.js'
 import {clockRate} from './voyage.js'
 import {repairMeter} from './damage.js'
+import {getWingStatus} from './squadrons.js'
+import {touchControls} from './touchHelm.js'
 import {limits} from './power.js'
 import {canReinforce,obstruction} from './tactics.js'
 import {button,icon,tool,label,shipName,pressed,readout,gunName,gunArc,gunRange,message} from './instruments.js'
@@ -38,7 +40,7 @@ export function bridge(battle){
           ${button('quickRepair',icon('repair')+'<b></b>',{style:'sf-quick',hint:label('priority')})}
           ${button('systems',icon('refit')+'<kbd>E</kbd><b></b>',{style:'sf-maintenance sf-tool',hint:'E · '+label('stats')})}
         </div>
-        <div class="sf-deck" title="${label('selectGun')}">${scopeCanvas('deck')}</div>
+        ${shipScope(false)}
         <div class="sf-rack">${hero.spec.loadout.map(battery).join('')}</div>
         <div class="sf-volley">
           ${button('volley','<kbd>V</kbd> '+label('volley'))}
@@ -58,6 +60,14 @@ export function bridge(battle){
         </nav>
       </section>
     </aside>
+    <div class="sf-flight-tools">
+      ${button('manual',icon('help'),{style:'sf-tool',hint:'? · '+label('manual')})}
+      <div class="sf-airwing" ${hero.spec.wings||hero.spec.flak?'':'hidden'}>
+        ${hero.spec.wings?'<div title="'+label('wings')+'">'+icon('wing')+'<b data-wings></b><small></small></div>':''}
+        ${hero.spec.flak?'<div title="'+label('flak')+'">'+icon('flak')+'<b>Mk '+hero.spec.flak+'</b></div>':''}
+      </div>
+    </div>
+    ${touchControls()}
     ${helm(hero)}
     ${engineering(hero)}
     <div class="sf-transit"><small>${label('arrival')}</small><strong>${systems[battle.index].name}</strong></div>
@@ -99,11 +109,13 @@ function charge(root,state,hero,target,rate){
       wait>0?Math.max(.1,wait/rate).toFixed(1)+' s':message(issue||'ready')
     readout(el.querySelector('b'),action)
   })
-  const fire=root.querySelector('[data-sf=volley]')
-  fire.disabled=!lined&&!battle.volley
-  pressed(fire,battle.volley)
   const delay=battle.volley?Math.max(0,battle.volley.at-battle.time):0
-  readout(fire.querySelector('kbd'),delay>0?(delay/rate).toFixed(1)+' s':battle.volley?'×':'V')
+  for(const fire of root.querySelectorAll('[data-sf=volley]')){
+    fire.disabled=!lined&&!battle.volley
+    pressed(fire,battle.volley)
+    const hint=fire.querySelector('kbd')
+    if(hint)readout(hint,delay>0?(delay/rate).toFixed(1)+' s':battle.volley?'×':'V')
+  }
 }
 
 function generator(root,hero,rate){
@@ -131,6 +143,19 @@ function repairs(root,hero,slot,rate){
   readout(button.querySelector('b'),prefix+seconds+' s')
 }
 
+function updateWing(root,hero){
+  if(!hero.spec.wings&&!hero.spec.flak)return
+  const panel=root.querySelector('.sf-airwing')
+  const s=getWingStatus(hero)
+  if(s.capacity){
+    const row=panel.querySelector('[data-wings]')
+    readout(row,s.ready+s.airborne+' / '+s.capacity)
+    readout(panel.querySelector('small'),s.airborne?'↑ '+s.airborne:s.lost?'+'+Math.floor(s.rebuild*100)+'%':'')
+    row.parentElement.style.setProperty('--ready',(s.lost?s.rebuild:1)*100+'%')
+  }
+  if(s.flak)panel.lastElementChild.style.setProperty('--ready',s.reload*100+'%')
+}
+
 export function updateBridge(root,state,cinema,overview=false){
   const {battle,intro}=state
   const hero=battle.units[0],target=trackedContact(battle)
@@ -149,6 +174,7 @@ export function updateBridge(root,state,cinema,overview=false){
     root.querySelectorAll('[data-sf="'+key+'"]').forEach(el=>pressed(el,value))
   }
   if(intro>0||cinema||battle.done)return
+  updateWing(root,hero)
   defenses(root,hero)
   displayPower(root,hero)
   generator(root,hero,rate)

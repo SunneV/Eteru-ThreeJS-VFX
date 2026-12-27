@@ -3,6 +3,8 @@ import {initialPower,limits,repairState} from './power.js'
 import {clearLanes} from './avoidance.js'
 import {updateApproach} from './approach.js'
 import {enemyCourse} from './doctrine.js'
+import {flakPorts} from './pointDefense.js'
+import {flightDeck} from './squadrons.js'
 import {angleTo,bearing,clamp,degrees,distance,wrap} from './tactics.js'
 
 export const boundary=71
@@ -14,7 +16,7 @@ export function pilot(spec,id,count){
   return {id,spec,key:spec.key,radius,hp:spec.hp,energy:spec.capacity,
     sectors:Array(6).fill(spec.shield),cool:Array(6).fill(0),flash:Array(6).fill(0),
     wait:Object.fromEntries(spec.loadout.map((gun,i)=>[gun.id??gun.key,enemy?1.2+.67*id+i*.55:i*.29])),
-    faults:{},
+    faults:{},hangar:flightDeck(spec),ports:flakPorts(spec),flakWait:0,
     x:enemy?20+Math.abs(id-1)*5:-22,z:enemy?(id-(count+1)/2)*19:0,
     y:0,climb:0,lane:0,rise:radii[1],routing:initialPower(enemy?'red':'yellow'),reserve:0,
     repair:enemy?null:repairState({spec}),
@@ -121,6 +123,6 @@ function advance(battle,unit,target,dt){
 export function navigate(battle,dt){
   const list=battle.units
   for(const unit of list)if(unit.hp>0)advance(battle,unit,list[unit.id?0:battle.target],dt)
-  clearLanes(list,dt)
+  clearLanes(list,dt,battle.rocks)
   updateApproach(battle,dt)
 }

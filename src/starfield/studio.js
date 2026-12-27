@@ -1,6 +1,7 @@
 import {onLanguageChange} from '../i18n/runtime.js'
 import {graphicsMode} from './quality.js'
 import {load} from './campaign.js'
+import {serializeCareer} from './storageQueue.js'
 import {outfit} from './catalog.js'
 import {createAudio} from './audio.js'
 import {createStarfieldStage} from './stage.js'
@@ -12,6 +13,7 @@ import {trackedContact} from './approach.js'
 import {updateRange} from './telemetry.js'
 import {port} from './port.js'
 import {popup} from './orders.js'
+import {animateReport} from './debrief.js'
 import {icon} from './instruments.js'
 
 export function startStarfield({stageEl,onClose,fullscreen}){
@@ -26,7 +28,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   state.graphics=preset===null?state.save.graphics:graphicsMode(preset)
   const stage=createStarfieldStage(root,{quality:state.graphics}),audio=createAudio()
   const input=controls({root,state,stage,action,unlock:audio.unlock})
-  const mission=createMission({state,stage,audio,draw,modal,notify})
+  const mission=createMission({state,stage,audio,draw,modal,notify,serialize:serializeCareer})
   const unsubscribe=onLanguageChange(draw)
   let range
   let disposed=false,time=0,last=0,presented=0,readout=0,timer,suspended=false,blocked=false
@@ -36,19 +38,32 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   document.addEventListener('visibilitychange',visibility)
   visibility()
 
-  function notify(text){
+  function notify(text,storage=false){
+    if(disposed)return
+    const report=storage&&dialog.querySelector('[data-save-status]')
+    if(report){
+      report.hidden=false
+      report.textContent=text
+      return
+    }
     clearTimeout(timer)
+    notice.classList.toggle('sf-save-alert',storage)
     notice.textContent=text
     notice.hidden=false
-    timer=setTimeout(()=>{notice.hidden=true},2300)
+    timer=setTimeout(()=>{notice.hidden=true},storage?6500:2300)
   }
   function modal(key){
     input.reset()
     state.dialog=key
     dialog.innerHTML=popup(state)
     main.inert=!!key
-    if(key)dialog.querySelector('button')?.focus({preventScroll:true})
-    audio.pause(suspended||key==='pause'||key==='manual')
+    if(key){
+      const cover=dialog.querySelector('.sf-cover')
+      const selector=key==='tutorial'?'[data-sf=dismiss]':key==='manual'?'[aria-pressed=true]':'button'
+      cover.querySelector(selector)?.focus({preventScroll:true})
+      if(key==='result')animateReport(cover)
+    }
+    audio.pause(suspended||!!key&&key!=='result')
     last=0
   }
   function sync(){
@@ -56,7 +71,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     updateBridge(main,state,stage.lens.cinema,stage.lens.overview)
     if(!stage.lens.cinema&&!state.intro&&!state.battle.done){
       const foe=trackedContact(state.battle)
-      if(foe)stage.diagram(main.querySelector('.sf-telemetry .sf-scheme'),foe.id,state.bankSlot,foe.scanned>0?'battle':'blind')
+      if(foe)stage.diagram(main.querySelector('.sf-telemetry .sf-scheme'),foe.id,state.bankSlot,foe.scanned>0?'scanned':'contact')
       if(state.systems)stage.diagram(main.querySelector('.sf-engineering .sf-scheme'),0,state.slot)
       stage.diagram(main.querySelector('.sf-fire .sf-scheme'),0,state.slot,'deck')
     }
@@ -64,7 +79,10 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   function draw(){
     const {view,index,battle,save,preview}=state
     root.dataset.view=view
+    const offset=main.querySelector('.sf-shop')?.scrollTop
+    const oldTab=main.querySelector('[data-shop]')?.dataset.shop
     main.innerHTML=battle?bridge(battle):port(state)
+    if(view==='refit'&&oldTab===state.tab&&offset)main.querySelector('.sf-shop').scrollTop=offset
     range=main.querySelector('.sf-target b')
     stage.frameOf(main.querySelector('.sf-window'))
     const model=battle??outfit(save,preview)
@@ -113,7 +131,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     suspended=halt
     input.reset()
     last=0
-    audio.pause(halt||state.dialog==='pause'||state.dialog==='manual')
+    audio.pause(halt||!!state.dialog&&state.dialog!=='result')
   }
   function frame(ms,busy){
     if(disposed)return
@@ -144,11 +162,18 @@ export function startStarfield({stageEl,onClose,fullscreen}){
       if(meter)meter.style.setProperty('--released',state.departure*100+'%')
     }
     stage.render(time,dt,state)
-    if(state.battle)state.battle.events.length=0
+    if(state.battle){
+      state.battle.events.length=0
+      if(!state.save.briefed&&!state.battle.done&&!state.dialog&&state.battle.time>=.24){
+        sync()
+        modal('tutorial')
+      }
+    }
   }
   function dispose(){
     if(disposed)return
     disposed=true
+    state.dialog=''
     clearTimeout(timer)
     document.removeEventListener('visibilitychange',visibility)
     unsubscribe()

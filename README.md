@@ -37,7 +37,7 @@
 
 ## Eteru Game
 
-Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield Command](docs/STARFIELD.md). Command a fighter, scout eight systems and work up to a carrier or titan. Undock with Space and press it again to chart a jump. Fit independent batteries, manage six shield sectors, train your crew and direct repairs during battle. Open the effects from a battle directly in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) compares 23 hulls and captures feedback locally.
+Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield Command](docs/STARFIELD.md). Start in a fighter and commission a carrier or titan. Use the touch helm or press Space to undock and again to chart a jump. Customize each ship, launch fighters and manage six shield sectors. Train five crew specialties to level 100 across 512 contracts in eight systems and continue on free patrol. Open the effects from a battle directly in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) compares 23 hulls and captures feedback locally.
 
 ## Effect highlights
 

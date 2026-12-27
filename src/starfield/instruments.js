@@ -1,12 +1,17 @@
 import {translatedHtml} from '../ui/dom.js'
 import {t} from '../i18n/runtime.js'
 import {classes} from '../combat/space/classes.js'
+import {campaignTours} from './patrol.js'
 
 export const label=(key,args)=>translatedHtml('starfield.'+key,args)
 export const message=(key,args)=>t('starfield.'+key,args)
 export const code=i=>String(i+1).padStart(2,'0')
 export const number=value=>Number(value.toFixed(1))
 export const shipName=key=>classes[key].name
+export function tourName(tour=0,total=false){
+  if(tour>=campaignTours)return label('freePatrol')+' '+(tour-campaignTours+1)
+  return label('tour')+' '+(tour+1)+(total?' / '+campaignTours:'')
+}
 
 // Stable text nodes keep the bridge readable to assistive technology and
 // avoid invalidating the layout between two samples of the same instrument.
@@ -21,6 +26,11 @@ export function pressed(node,active){
 }
 
 const paths={
+  hull:'M12 2l8 13-3 6H7l-3-6zM12 2v14m-8-1 8 3 8-3',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.2 2.8c-1.1.5-1.2 1.4-1.2 2.2M12 17v.2',
+  flak:'M12 3v4m0 10v4M3 12h4m10 0h4M5 6l4 4m6-1 4-4M7 17l3-3m5 1 4 4M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  medal:'M6 3h12l-2 6-4 3-4-3zM12 12a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9M10 3l2 7 2-7',
+  powerGraph:'M3 21h18M5 18v-4h2v4M11 18v-9h2v9M17 18V4h2v14',
   repair:'M21 5a6 6 0 0 1-7.5 7.5l-8.3 8.3a2.1 2.1 0 1 1-3-3l8.3-8.3A6 6 0 0 1 18 2l-4 4 3 3z',
   display:'M3 4h18v13H3zM8 21h8m-4-4v4M7 13v-2m5 2V8m5 5V6',
   holdRange:'M7 5H3v14h4M17 5h4v14h-4M7 12h10M9 10l-2 2 2 2m6-4 2 2-2 2',

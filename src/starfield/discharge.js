@@ -40,45 +40,22 @@ export function gunOrigin(unit,gun,relative,tube,age=0){
     z:unit.z+s*x+c*z+reach*Math.sin(theta)}
 }
 
-export const sortieDuration=5.5
-export const fighterScale=.45
-export const launchDeck=radius=>radius*.37
+export const fighterScale=.32
 export function fighterClass(key){
   const style=classes[key].style
   return style==='solar'?'heron':style==='living'?'lamprey':'kestrel'
 }
 
-// The leading fighter carries the first round and fixes the tactical
-// strike direction. Each following tube is released separately in flight.
-export function sortieArc(out,i,age,start,end,offset){
-  const t=clamp(age/sortieDuration,0,1)*Math.PI
-  const k=Math.sin(t),a=.9*k*k,swing=Math.sin(2*t)
-  const lateral=(i%2?1:-1)*(.75+.11*i)*swing
-  out.x=start.x+(end.x-start.x)*a+offset.x*lateral
-  out.y=start.y+(end.y-start.y)*a+swing*(1.3+.32*i)+.35*i*k
-  out.z=start.z+(end.z-start.z)*a+offset.z*lateral
-}
-
-export function sortieOffset(start,end,out){
-  const dx=end.x-start.x,dz=end.z-start.z
-  const factor=5.3/(Math.hypot(dx,dz)||1)
-  out.x=-dz*factor;out.y=0;out.z=dx*factor
-}
-
-function wingOrigin(unit,target,age){
-  const deck=launchDeck(classes[unit.key].radii[0])
-  const start={x:unit.x+deck*Math.cos(unit.heading),y:(unit.y??0)+.39,z:unit.z+deck*Math.sin(unit.heading)}
-  const end={x:target.x,y:0,z:target.z},offset={},point={}
-  sortieOffset(start,end,offset)
-  sortieArc(point,0,age,start,end,offset)
+function wingOrigin(unit,target,slot){
+  const {point}=unit.hangar.planes[slot]
   const nose=classes[fighterClass(unit.key)].nose*fighterScale
-  const dx=end.x-point.x,dy=end.y-point.y,dz=end.z-point.z
+  const dx=target.x-point.x,dy=(target.y??0)-point.y,dz=target.z-point.z
   const scale=nose/(Math.hypot(dx,dy,dz)||1)
   return {x:point.x+dx*scale,y:point.y+dy*scale,z:point.z+dz*scale}
 }
 
 export function recordOrigin(event,gun,unit,target){
-  if(event.wing)event.origin=wingOrigin(unit,target,event.time-unit.wingTime)
+  if(event.wing)event.origin=wingOrigin(unit,target,event.fighters[0])
   else{
     const relative=bearing(unit,event.miss??target)
     event.tube=gun.mounts.indexOf(firingMount(gun,relative,true))

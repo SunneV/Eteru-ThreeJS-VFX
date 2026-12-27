@@ -1,8 +1,10 @@
 import * as T from 'three'
-import {bearing,clamp,wrap} from './tactics.js'
+import {clamp,wrap} from './tactics.js'
 import {classes} from '../combat/space/classes.js'
 import {jumpDuration} from './transit.js'
-import {actionShot,groupShot,needsInsert,sternSpine,wreckShot} from './framing.js'
+import {actionRange,actionShot,craneAngle,groupShot,needsInsert,sternSpine,wreckShot} from './framing.js'
+import {contactLead,coverAngle,pursuit} from './pursuit.js'
+import {planeLevel,ringRadius} from './sectorRings.js'
 
 const {sin,cos}=Math
 const easing=(s,dt)=>1-Math.exp(-s*dt)
@@ -11,25 +13,38 @@ const easing=(s,dt)=>1-Math.exp(-s*dt)
 // or a narrow monitor must not put a flagship behind the order panel.
 export function director(){
   const camera=new T.PerspectiveCamera(36,1,.08,1200)
+  const rig=pursuit()
   const focus=new T.Vector3(),desired=new T.Vector3(),ray=new T.Raycaster()
   const floor=new T.Plane(new T.Vector3(0,1,0),0),pick=new T.Vector3(),hits=[]
   const cursor=new T.Vector2(),point=new T.Vector3(),safe={top:0,bottom:0,side:0}
   let width=1,height=1,clearWidth=1,clearHeight=1
   let yaw=.56,pitch=.3,boom=20,shake=0,snap=true,zoom=1
   let spin=.52,elevation=.352,free=false,cinema=false,overview=false,take=-1
-  let wreck=null,insert=false
+  let wreck=null,insert=false,shoulderOffset=0
+
+  function setFov(fov){
+    if(Math.abs(camera.fov-fov)<.00001)return
+    camera.fov=fov
+    camera.updateProjectionMatrix()
+  }
 
   function resize(w,h,frame){
+    const changed=width!==w||height!==h||clearWidth!==frame.width||clearHeight!==frame.height||
+      safe.top!==frame.y||safe.side!==frame.side
     width=w;height=h
     safe.top=frame.y
     safe.bottom=frame.y+frame.height
-    safe.side=Math.min(w*.27,frame.side??0)
+    safe.layout=frame.layout
+    safe.meters=frame.meters
+    safe.thumb=frame.thumb
+    safe.side=frame.layout?frame.side:Math.min(w*.27,frame.side??0)
     clearWidth=Math.max(frame.width,150)
     clearHeight=Math.max(frame.height,145)
     camera.setViewOffset(w,h,w/2-frame.x-frame.width/2,h/2-frame.y-frame.height/2,w,h)
-    snap=true
+    if(!frame.layout||changed)snap=true
   }
   function position(time,dt,azimuth,tilt,range,response){
+    setFov(36)
     const t=snap?1:easing(response,dt)
     snap=false
     yaw+=wrap(azimuth-yaw)*t
@@ -67,8 +82,9 @@ export function director(){
   }
   // Positive X is the bow. Keep the ship on the lower third while
   // yaw crosses north or the captain cuts the throttle mid-turn.
-  function chase(ship,target,time,dt,intro){
-    const [length,rise,span]=classes[ship.key].radii
+  function chase(battle,ship,target,dt,intro){
+    const tracking=battle.acquired||battle.cruise||battle.standoff
+    const {mass,radii:[length,rise,span]}=classes[ship.key]
     const vertical=clearHeight/height
     const across=clearWidth/height
     const high=rise/length,spine=sternSpine(high)
@@ -77,22 +93,25 @@ export function director(){
     const power=clamp(ship.velocity/ship.spec.speed,0,1.3)
     const entry=clamp(intro/jumpDuration,0,1)
     const base=scale*Math.max(1,.65/vertical)*(1+.058*power+.33*entry)
-    const t=snap?1:easing(8.5,dt)
-    // On portrait screens keep a forward contact clear of the battery
-    // column. The camera stays in the stern cone and ignores aft contacts.
     const narrow=clamp((.9-across)*1.8,0,1)
-    const targetAngle=bearing(ship,target)
-    const forward=1-T.MathUtils.smoothstep(Math.abs(targetAngle),.38,.9)
     const shoulder=spine*(.234-.077*narrow)
-    const look=narrow*forward*clamp(targetAngle*.76,-.22,.22)*(1-entry)
-    yaw+=wrap(-Math.PI*.5-ship.heading-look+shoulder-yaw)*t
     const gap=Math.hypot(target.x-ship.x,target.z-ship.z)
+    const look=contactLead(ship,target,gap,narrow,tracking)*(1-entry)
+    const drift=rig.follow(ship,mass,power,entry,zoom,look,dt,snap)
+    setFov(drift.fov)
+    const swing=drift.bank*(.113+.059*power)*(1-.66*spine)
+    yaw=rig.heading(-Math.PI*.5-ship.heading+shoulder+swing-drift.lead,18-1.3*mass,dt,snap)
     const close=clamp(base/Math.max(1,gap)-.44,0,1.2)
     // Look down the spine of the titan so the docking rim does not
     // eclipse every forward battery in the stern view.
     const tower=ship.key==='meridian'
     const deck=tower?.156+.058*close:0
-    const beta=Math.atan(vertical*(tower?.104:.081))
+    const field=Math.tan(drift.fov*Math.PI/360)/Math.tan(Math.PI/10)
+    // At high magnification, long keels need more room aft. Raise the
+    // hull towards the optical centre as the camera travels in.
+    const keel=clamp((length/span-1)*1.6,0,1)
+    const trim=(.033+.025*keel+(tower?.012:0)+(safe.layout?.061:0))*drift.close
+    const beta=Math.atan(vertical*field*((tower?.104:.081)-trim)*(safe.layout?.78:1))
     const level=(.205+.08*Math.min(1.35,high)+close*.143+deck)*vertical+.049
     const cruise=level+spine*Math.max(0,.81-beta-level)
     const lead=-(target.x-ship.x)*sin(yaw)-(target.z-ship.z)*cos(yaw)
@@ -107,28 +126,53 @@ export function director(){
     // The top of a tall contact must clear the command bar even when
     // we bank under it. Ease the boom out before lowering the pitch.
     const tip=delta+target.rise
-    const margin=Math.atan(.258*vertical),low=slope-margin
+    const margin=Math.atan(.258*vertical*field),low=slope-margin
     const aperture=Math.sin(beta+margin)
     const fit=(tip*cos(low)+lead*sin(low)+target.radius*Math.abs(sin(low)))/aperture
     const extend=clamp(fit-base,0,base*.97)*weight
-    const distance=(base+extend*(tower?.94:.8))/clamp(zoom,.65,1.35)
-    boom+=(distance-boom)*(snap?1:easing(3.2,dt))
+    // Keep an oversized far contact from reducing the flagship to an
+    // escort. Spend more of the fit on pitch for the broad capital deck.
+    const pull=tower?.39:.8-.16*clamp(mass-2.55,0,1)*(1-spine)
+    let distance=(base+extend*pull)/zoom**(zoom>1?.56-.17*keel:.85)
+    if(safe.layout){
+      // Solve for the rear edge of the shield on the actual grid plane,
+      // including climbs over rocks and a deliberate pinch to zoom.
+      const m=(clearHeight-12+16*drift.close)/height*field*Math.tan(Math.PI/10)
+      const depth=ringRadius(ship),drop=ship.y-planeLevel(ship)
+      const fitRear=(depth*(sin(slope)+m*cos(slope))+drop*(cos(slope)-m*sin(slope)))/(m*cos(beta)-sin(beta))
+      distance=Math.max(distance,Math.min(base*1.6,fitRear))
+    }
+    boom=rig.arm(distance,8-.45*mass,dt,snap)
     // A tall bow can still cross the safe top edge at full extension.
     // Solve the tangent to the nearer or farther top corner in camera space.
     const z=Math.max(1,lead+(tip>boom*aperture?-1:1)*target.radius)
     const limit=margin+Math.asin(Math.min(1,boom*aperture/Math.hypot(z,tip)))-Math.atan2(tip,z)
     const adjust=clamp(slope-limit,0,Math.max(0,slope-.085))*weight
     const targetPitch=slope-.08*entry-Math.max(adjust,.081*extend/base)
-    pitch+=(targetPitch-pitch)*(snap?1:easing(4.5,dt))
+    pitch=rig.elevation(targetPitch,9-.5*mass,dt,snap)
+    const offset=coverAngle(ship,target,battle.rocks,yaw,boom*cos(pitch+beta),boom*sin(pitch+beta),across,snap?0:shoulderOffset)
+    shoulderOffset=snap?offset:shoulderOffset+clamp(offset-shoulderOffset,-dt*1.6,dt*1.6)
+    yaw+=rig.avoid(shoulderOffset*(1-entry)*(1-spine),5.75,dt,snap)
     snap=false
+    astern(ship,drift,field,beta,battle.time,dt)
+  }
+  function astern(ship,drift,field,beta,time,dt){
     const tilt=pitch+beta
     const heightAbove=boom*sin(tilt),behind=boom*cos(tilt)
-    const ahead=heightAbove/Math.tan(pitch)-behind
+    const aimDistance=heightAbove/Math.max(.05,sin(pitch))
+    const ahead=aimDistance*cos(pitch)-behind
     const rearX=sin(yaw),rearZ=cos(yaw)
     const kick=Math.min(boom*.025,shake*.32)
-    camera.position.set(ship.x+behind*rearX+kick*sin(time*67),
-      ship.y+heightAbove+kick*.68*sin(time*49),ship.z+behind*rearZ+kick*sin(time*61))
-    focus.set(ship.x-ahead*rearX,ship.y,ship.z-ahead*rearZ)
+    const sway=aimDistance*(drift.bank*.069+drift.lead*.19)*Math.min(1,clearWidth/height)*field
+    // Let the eye catch up sooner than the boom. A contact, lane
+    // change or brake can move the ship without jerking the horizon.
+    const lag=Math.min(1,boom*.095/Math.max(.01,Math.hypot(drift.x,drift.y,drift.z)))
+    const heave=boom*clearHeight/height*.039
+    camera.position.set(ship.x+drift.x*lag+behind*rearX+kick*sin(time*67),
+      ship.y+heave*Math.tanh(drift.y*lag/heave)+heightAbove+kick*.68*sin(time*49),
+      ship.z+drift.z*lag+behind*rearZ+kick*sin(time*61))
+    focus.set(ship.x+drift.x*lag*.46-ahead*rearX+sway*rearZ,ship.y,
+      ship.z+drift.z*lag*.46-ahead*rearZ-sway*rearX)
     camera.lookAt(focus)
     camera.updateMatrixWorld()
     shake*=Math.exp(-dt*8)
@@ -149,7 +193,7 @@ export function director(){
       position(time,dt,yaw,tilt,range*zoom*height/Math.min(clearHeight,clearWidth),8)
       return
     }
-    if(end||!cinema&&!overview)return chase(player,victim,time,dt,intro)
+    if(end||!cinema&&!overview)return chase(battle,player,victim,dt,intro)
     const dx=victim.x-player.x,dz=victim.z-player.z
     const extent=victim.radius+player.radius
     desired.set((victim.x+player.x)*.5,0,(victim.z+player.z)*.5)
@@ -157,12 +201,16 @@ export function director(){
     let azimuth=shot?.yaw??0
     let tilt=shot?.tilt??1.03
     if(shot&&take!==shot.take){snap=true;take=shot.take}
-    const side=dx*cos(azimuth)-dz*sin(azimuth)
-    const along=dx*sin(azimuth)+dz*cos(azimuth)
-    const wide=(Math.abs(side)+extent*1.39+6)*height/clearWidth
-    const tall=(Math.abs(along)*sin(tilt)+extent*1.48+4)*height/clearHeight
-    let range=Math.max(wide,tall,15)*1.84+Math.abs(along)*.42
-    if(!cinema)range=groupShot(units,desired,tilt,clearWidth-safe.side*2,clearHeight,height)
+    let range
+    if(shot){
+      const across=clearWidth/height,vertical=clearHeight/height
+      range=actionRange(dx,dz,extent,azimuth,tilt,across,vertical)
+      const lift=!intro&&craneAngle(battle,desired,azimuth,tilt,range/zoom)
+      if(lift){
+        tilt+=lift
+        range=actionRange(dx,dz,extent,azimuth,tilt,across,vertical)
+      }
+    }else range=groupShot(units,desired,tilt,safe.layout?clearWidth:clearWidth-safe.side*2,clearHeight,height)
     if(intro>0){
       const a=clamp(intro/jumpDuration,0,1),k=a*a*(3-2*a)
       desired.x+=(player.x-desired.x)*k
@@ -212,7 +260,10 @@ export function director(){
     get cinema(){return cinema},
     get overview(){return overview},
     get chasing(){return !cinema&&!overview},
-    get yaw(){return yaw},
+    get yaw(){
+      const m=camera.matrixWorld.elements
+      return Math.atan2(m[8],m[10])
+    },
     get zoom(){return zoom},
     toggle(){cinema=!cinema;zoom=1;take=-1;snap=true},
     chart(){overview=!overview;cinema=false;zoom=1;take=-1;snap=true},

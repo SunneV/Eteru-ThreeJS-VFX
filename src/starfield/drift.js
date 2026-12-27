@@ -1,90 +1,52 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {mulberry32} from '../core/rng.js'
+import {classes} from '../combat/space/classes.js'
+import {chargeOf,shieldColors} from './shieldStyle.js'
+import {vertex,fragment} from './dustShaders.js'
+import {dustTrails,lampCount} from './dustTrails.js'
 
-// The grains stay in world space while the camera turns. Fade each one
-// before wrapping its cell and bend its path around the moving bow.
-const vertex=`
-attribute vec4 grain;
-uniform vec3 velocity;
-uniform vec4 ship,origin;
-uniform vec3 flash;
-uniform float time,impulse;
-uniform vec2 pixels;
-varying vec4 light;
-varying vec3 axis;
-void main(){
-  vec3 flow=grain.xyz*.085;
-  vec3 local=mod(position-cameraPosition+flow*time+29.,58.)-29.;
-  float d=length(local);
-  float zone=smoothstep(1.05,4.,d)*(1.-smoothstep(19.,28.5,d));
-  vec3 at=cameraPosition+local;
-  vec3 radial=at-ship.xyz;
-  float hull=length(radial);
-  vec3 normal=radial/max(.01,hull);
-  float speed=length(velocity);
-  float head=dot(velocity,normal);
-  float clear=max(0.,ship.w*1.07-hull);
-  float wake=1.-smoothstep(ship.w,ship.w+3.4,hull);
-  local+=normal*(clear+wake*speed*.21);
-  vec3 drift=flow-velocity+normal*max(0.,head)*wake*.81;
-  // A shock carries nearby particles outward, strongest near its origin.
-  vec3 delta=at-origin.xyz;
-  float distanceToBlast=length(delta);
-  float age=time-origin.w;
-  float reached=age-distanceToBlast*.061;
-  float kick=max(0.,min(1.,reached*3.1))*impulse;
-  float fade=1.-smoothstep(6.,22.,distanceToBlast);
-  vec3 push=delta/max(.01,distanceToBlast)*fade;
-  local+=push*kick*(1.-smoothstep(.66,2.,reached));
-  float front=smoothstep(-.072,.048,reached)*(1.-smoothstep(.04,.48,reached))*impulse*fade;
-  drift+=push*front*5.7;
-  vec4 eye=vec4(mat3(viewMatrix)*local,1.);
-  vec4 pos=projectionMatrix*eye;
-  vec4 rate=projectionMatrix*vec4(mat3(viewMatrix)*drift,0.);
-  float z=max(.35,pos.w);
-  vec2 slope=(rate.xy-pos.xy*rate.w/z)/z*pixels*vec2(1.,-1.);
-  float lengthPx=length(slope)*.009;
-  float size=clamp((.015+.044*grain.w)*pixels.y/z,1.3,6.1);
-  float trail=clamp(lengthPx/size,0.,4.);
-  vec2 tangent=lengthPx>.001?normalize(slope):vec2(1.,0.);
-  axis=vec3(tangent,1.+trail);
-  gl_PointSize=size*axis.z;
-  gl_Position=pos;
-  float glint=max(0.,sin(time*(1.+grain.z)+grain.x*52.));
-  float shine=glint*glint*glint*glint;
-  vec3 tone=mix(vec3(.48,.69,.97),vec3(1.,.77,.5),smoothstep(.58,.93,grain.y));
-  light=vec4(mix(tone,flash,clamp(front,0.,1.)),zone*(.18+grain.w*.45+.22*shine+front*.62));
-}`
+const bands=8,count=4608,contacts=48,litGrains=80
+const reserve=contacts+litGrains*lampCount
+const cell=value=>({value})
 
-const fragment=`
-varying vec4 light;
-varying vec3 axis;
-void main(){
-  vec2 q=gl_PointCoord*2.-1.;
-  float y=dot(q,vec2(-axis.y,axis.x))*axis.z;
-  float x=dot(q,axis.xy);
-  float core=1.-smoothstep(.016,.68,x*x+y*y);
-  gl_FragColor=vec4(light.rgb,light.a*core*(.7+.3*x));
-}`
+// Interleave all scales so changing the draw range thins every shell,
+// leaving contacts and the closest weapon volumes intact on Eco.
+function clipmap(){
+  const next=mulberry32(4468),values=new Float32Array(count*8)
+  for(let i=0;i<count;i++){
+    const slot=i*8
+    for(let n=0;n<3;n++){
+      values[slot+n]=next()
+      values[slot+3+n]=next()*2-1
+    }
+    values[slot+6]=next()**3
+    if(i>=reserve)values[slot+7]=5.4*1.65**((i-reserve)%bands)
+    else if(i>=contacts){
+      // When one light fades, its neighbours move up a slot. Sample the
+      // same world positions in every slot so the remaining dust holds.
+      if(i>=contacts+litGrains)values.copyWithin(slot,slot-litGrains*8,slot-litGrains*8+7)
+      values[slot+7]=-1-Math.floor((i-contacts)/litGrains)
+    }
+  }
+  const geo=new T.BufferGeometry(),buffer=new T.InterleavedBuffer(values,8)
+  geo.setAttribute('position',new T.InterleavedBufferAttribute(buffer,3,0))
+  geo.setAttribute('grain',new T.InterleavedBufferAttribute(buffer,4,3))
+  geo.setAttribute('band',new T.InterleavedBufferAttribute(buffer,1,7))
+  return geo
+}
 
 export function drift(scene,quality){
-  const count=2480,next=mulberry32(4468)
-  const vertices=new Float32Array(count*3),grains=new Float32Array(count*4)
-  for(let i=0;i<count;i++){
-    for(let n=0;n<3;n++){
-      vertices[i*3+n]=next()*58
-      grains[i*4+n]=next()*2-1
-    }
-    grains[i*4+3]=next()**3
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.BufferAttribute(vertices,3))
-  geo.setAttribute('grain',new T.BufferAttribute(grains,4))
-  const velocity={value:new T.Vector3()},ship={value:new T.Vector4()},origin={value:new T.Vector4()}
-  const time={value:0},pixels={value:new T.Vector2()},impulse={value:0},flash={value:new T.Color()}
-  const uniforms={velocity,ship,origin,time,pixels,impulse,flash}
-  const material=fxMaterial({vertex,fragment,uniforms,depthWrite:false,colorspace:false,
+  const geo=clipmap(),trails=dustTrails()
+  const velocity=cell(new T.Vector3()),ship=cell(new T.Vector4()),origin=cell(new T.Vector4())
+  const time=cell(0),pixels=cell(new T.Vector2()),impulse=cell(0),flash=cell(new T.Color())
+  const hull=cell(new T.Matrix3()),radii=cell(new T.Vector3()),heading=cell(0)
+  const charge=cell(new Float32Array(6)),tint=cell(new T.Color())
+  const eyeVelocity=cell(new T.Vector3()),previous=new T.Vector3()
+  const uniforms={velocity,ship,origin,time,pixels,impulse,flash,hull,radii,heading,charge,tint,
+    eyeVelocity,...trails.uniforms}
+  const material=fxMaterial({vertex,fragment,uniforms,fragmentChunks:['hash21_a','n2'],
+    depthWrite:false,colorspace:false,
     transparent:true,blending:T.AdditiveBlending})
   const mesh=new T.Points(geo,material)
   mesh.frustumCulled=mesh.visible=false
@@ -96,18 +58,40 @@ export function drift(scene,quality){
     flash.value.copy(color).convertLinearToSRGB()
     impulse.value=power
   }
-  function update(pilot,clock,width,height){
+  function update(pilot,clock,width,height,flight,camera){
+    const dt=mesh.visible&&pilot?clock-time.value:-1
     mesh.visible=!!pilot
     if(!pilot){
       impulse.value=0
       return
     }
-    geo.setDrawRange(0,Math.round(count*(quality?.density??1)))
+    const density=quality?.density??1
+    geo.setDrawRange(0,Math.max(reserve,Math.round(count*density)))
     time.value=clock
     pixels.value.set(width,height)
-    const {x,y=0,z,heading,velocity:speed,climb=0,radius}=pilot
-    ship.value.set(x,y,z,radius)
-    velocity.value.set(speed*Math.cos(heading),climb,speed*Math.sin(heading))
+    const actor=flight?.actors?.[0]
+    const {x,y=0,z}=actor?.group.position??pilot
+    const {velocity:speed,climb=0}=pilot
+    heading.value=pilot.heading
+    if(actor)hull.value.setFromMatrix4(actor.group.matrixWorld)
+    else hull.value.identity()
+    if(actor?.radii)radii.value.copy(actor.radii)
+    else radii.value.fromArray(classes[pilot.key].radii)
+    const r=radii.value
+    ship.value.set(x,y,z,Math.max(r.x,r.y,r.z))
+    velocity.value.set(speed*Math.cos(pilot.heading),climb,speed*Math.sin(pilot.heading))
+    const {r:red,g,b}=shieldColors(pilot)
+    tint.value.setRGB(red,g,b)
+    for(let i=0;i<6;i++)charge.value[i]=pilot.hp>0?chargeOf(pilot,i):0
+    // Motion blur follows the actual eye, even during a sweeping turn.
+    // Suppress streaks on a cut and retain the same look on pause.
+    if(!camera||dt<0||dt>.3)eyeVelocity.value.copy(velocity.value)
+    else if(dt>0){
+      eyeVelocity.value.subVectors(camera.position,previous).divideScalar(dt)
+      if(eyeVelocity.value.lengthSq()>900)eyeVelocity.value.copy(velocity.value)
+    }
+    if(camera)previous.copy(camera.position)
+    trails.update(flight,density)
   }
   return {update,pulse}
 }

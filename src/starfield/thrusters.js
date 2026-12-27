@@ -18,8 +18,9 @@ const nozzle=`
     }else{
       float r=length(jet.xy);
       float a=atan(jet.x,jet.y+.00001);
+      float hub=step(abs(seat.z),hubSpan);
       float heavy=drive.y;
-      float blades=cos(a*drive.x+jet.z+shaft);
+      float blades=cos(a*(drive.x+4.*hub)+jet.z+shaft);
       float space=1.-smoothstep(.48,.91,blades);
       float ring=.585+.082*power+.025*turn;
       float ceramic=exp(-410.*(r-.766)*(r-.766));
@@ -34,6 +35,12 @@ const nozzle=`
       color+=tint*(1.65*heat+.28*iris)*start*pulse;
       color+=core*(.65*pin+.63*heat+heavy*.53*crown)*start*(.37+.82*power);
       color*=1.-heavy*.985*exp(-58.*r*r);
+      if(hub>.5){
+        float gap=1.-smoothstep(.06,.68,cos(6.*a-shaft*.37));
+        color*=.15+.85*step(.22,r);
+        color+=tint*gap*(.11+1.28*start)*exp(-185.*(r-.531)*(r-.531));
+        color+=core*(.14+start*.48)*exp(-406.*(r-.258)*(r-.258));
+      }
     }`
 
 // The setbacks follow the actual trailing edge of each hull. A light
@@ -88,7 +95,7 @@ function trim(key,hull,lights,guides){
         rail(-3.967,.22,1.856,.32,-.033,.059,.197)
         break
       case 'meridian':
-        rail(-5.706,.486,.417,.403,.024,.064,.209,'#a399ec')
+        rail(-6.908,.766,.884,.318,-.077,.065,.445,'#6dc2d9')
         break
       case 'monolith':
         // Paired heat exchangers sweep off the drive spines. Keep the
@@ -116,7 +123,8 @@ export function pilotRig(key){
   const shaft={value:0},rpm=9.4/Math.sqrt(heavy)
   const guides=[]
   const drive={
-    nozzle,declaration:'\nuniform vec4 drive;\nuniform float shaft;',uniforms:{drive:{value:driveState},shaft},
+    nozzle,declaration:'\nuniform vec4 drive;\nuniform float shaft,hubSpan;',
+    uniforms:{drive:{value:driveState},shaft,hubSpan:{value:key==='meridian'?1.67:-1}},
     mark(attribute){
       for(const [start,end] of guides)for(let i=start;i<end;i++)attribute.setW(i,2)
     }

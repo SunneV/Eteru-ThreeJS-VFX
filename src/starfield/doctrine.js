@@ -74,6 +74,21 @@ export function enemyCourse(unit,target,battle){
     unit.throttle=clamp(retreat+.064*gap,.28,1)
     return axis+state.hand*profile.aim*.48
   }
+  // Patrol escorts separate on the approach and turn back in to fire.
+  // Limit each break to one leg. A captain can turn into an escort or
+  // outrun the wing before it reaches the flank.
+  if(unit.spec.pincer&&!state.deployed&&range<41){
+    state.deployed=true
+    const facing=Math.cos(target.heading-axis)
+    if(facing<-.6&&range>21){
+      state.crossUntil=now+Math.min(9.2,17/unit.spec.speed)
+      state.hand=unit.spec.pincer
+    }
+  }
+  if(now<state.crossUntil&&range>19){
+    unit.throttle=.94
+    return axis+state.hand*1.14
+  }
   if(readyToBank(unit,battle,state,range)){
     state.hand=shieldSide(unit,state.end?-state.hand:state.hand)
     state.end=now+profile.bank*beat

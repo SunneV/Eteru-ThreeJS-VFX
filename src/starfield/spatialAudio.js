@@ -39,11 +39,11 @@ function panAt(lens,point,listener,cockpit){
 }
 
 export function spatialCue(lens,battle,event){
-  const firing=event.type==='shot'||event.type==='launch'
+  const firing=event.type==='shot'||event.type==='launch'||event.type==='flak'
   const id=firing?event.source:event.target
   const actor=battle.units[id],pilot=battle.units[0]
   const hit=event.type==='hit'
-  const point=hit?contact(actor,event):firing?event.origin??actor:actor
+  const point=hit?contact(actor,event):event.point??(firing?event.origin??actor:actor)
   const cockpit=lens?.chasing!==false&&(!battle.done||hit||firing)
   const listener=cockpit?pilot:lens?.camera?.position??pilot
   const distance=Math.hypot(point.x-listener.x,(point.y??0)-listener.y,point.z-listener.z)

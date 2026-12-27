@@ -4,6 +4,7 @@ import {mulberry32} from '../core/rng.js'
 import {shieldTint} from './shieldStyle.js'
 import {vents} from './vents.js'
 import {sparkStream} from './sparkStream.js'
+import {flakSpray} from './flak.js'
 
 const tau=Math.PI*2
 
@@ -99,5 +100,5 @@ export function createSparks(parent,seed,quality){
     leaks.update(time)
     pool.draw(time)
   }
-  return {field,metal,pierce,reactor,fault:leaks.open,draw}
+  return {field,metal,pierce,reactor,flak:flakSpray(pool,seed,quality),fault:leaks.open,draw}
 }

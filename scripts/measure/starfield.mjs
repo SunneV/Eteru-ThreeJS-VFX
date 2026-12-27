@@ -6,19 +6,24 @@ import {launch,serve} from '../cdp.mjs'
 
 const {values}=parseArgs({options:{
   frames:{type:'string',default:'540'},width:{type:'string',default:'1920'},height:{type:'string',default:'1080'},
-  'no-gpu':{type:'boolean'},ship:{type:'string',default:'meridian'},
+  'no-gpu':{type:'boolean'},squadrons:{type:'boolean'},ship:{type:'string',default:'meridian'},
   quality:{type:'string',default:'auto'},software:{type:'boolean'}
 }})
 const frames=Number(values.frames),width=Number(values.width),height=Number(values.height)
 if(![frames,width,height].every(n=>Number.isSafeInteger(n)&&n>=60&&n<=8192))throw Error('Use 60–8192 frames or pixels')
 
-async function measure(key,total,timers,graphics){
+async function measure(key,total,timers,graphics,squadrons){
   const {startStarfield}=await import('/src/starfield/studio.js')
-  const {campaign,persist}=await import('/src/starfield/campaign.js')
+  const {campaign,load,persist}=await import('/src/starfield/campaign.js')
   const {yard}=await import('/src/starfield/catalog.js')
   if(!yard.some(row=>row.key===key))throw Error('Unknown hull '+key)
-  const save=campaign({graphics,ship:key,ships:[key],cleared:7,core:'stellar',cores:['stellar'],
-    tech:{drive:3,field:3,armor:3}})
+  const save=Object.assign(load(),campaign({graphics,ship:key,ships:[key],cleared:7,core:'stellar',cores:['stellar'],
+    tech:{drive:3,field:3,armor:3}}))
+  if(squadrons){
+    const {bayLimit}=await import('/src/starfield/shipyard.js')
+    save.bays=save.hangar=bayLimit(yard.find(s=>s.key===key))
+    save.flak=save.defenses=3
+  }
   if(save.graphics!==graphics)throw Error('Unknown graphics mode '+graphics)
   if(!persist(save))throw Error('Private fixture storage unavailable')
   const stageEl=document.createElement('main')
@@ -126,10 +131,10 @@ try{
   await page.call('Emulation.setDeviceMetricsOverride',{width,height,mobile:false,deviceScaleFactor:1})
   await page.goto(server.origin+'/?games=1')
   await page.evaluate('document.title="Eteru Starfield Command · Helion performance"')
-  const args=JSON.stringify([values.ship,frames,!values['no-gpu'],values.quality])
+  const args=JSON.stringify([values.ship,frames,!values['no-gpu'],values.quality,values.squadrons])
   const result=await page.evaluate('('+measure.toString()+')(...'+args+')')
   if(page.errors.length)throw Error(page.errors.join('\n'))
-  console.log(JSON.stringify({browser:browser.version.product,...result},null,2))
+  console.log(JSON.stringify({browser:browser.version.product,squadrons:values.squadrons,...result},null,2))
 }finally{
   await browser?.close()
   server.close()

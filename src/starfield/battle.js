@@ -1,21 +1,24 @@
 import {collapse,isCapital} from '../combat/space/finale.js'
-import {outfit,systems,weapons} from './catalog.js'
+import {outfit,weapons} from './catalog.js'
+import {available,posting} from './patrol.js'
 import {pruneVolley,systemsOrder} from './commands.js'
 import {moduleHit} from './damage.js'
 import {incomingOrigin,recordOrigin,reflectionPoint} from './discharge.js'
 import {guard} from './crew.js'
 import {trackedContact} from './approach.js'
 import {navigate,pilot} from './flight.js'
+import {blockRound,moveRocks} from './obstacles.js'
+import {flySquadrons,releaseSection} from './squadrons.js'
 import {lockWeapon,release} from './targeting.js'
 import {bearing,clamp,cycle,distance,facing,firingMount,impact,obstruction,powerTick} from './tactics.js'
 
-export function battleFor(save,index){
-  if(!systems[index]||index>save.cleared)throw Error('Unavailable route')
-  const foes=systems[index].foes
+export function battleFor(save,index,tour=0){
+  if(!available(save,index,tour))throw Error('Unavailable route')
+  const foes=posting(index,tour).foes
   const units=[outfit(save),...foes].map((s,id)=>pilot(s,id,foes.length))
-  return {index,units,target:1,auto:save.auto,steer:0,course:0,broadside:false,cruise:false,standoff:null,
+  return {index,tour,units,target:1,auto:save.auto,steer:0,course:0,broadside:false,cruise:false,standoff:null,
     enabled:units[0].spec.loadout.map(()=>true),volley:null,sweep:null,
-    seed:1431+save.wins*127+index*17,practice:{energy:0,hits:0,turn:0,distance:0,blocks:0,faults:0},
+    seed:1431+save.wins*127+index*17+tour*9109,practice:{energy:0,hits:0,turn:0,distance:0,blocks:0,faults:0},
     pending:[],events:[],serial:0,time:0,done:null,finishAt:Infinity,paid:false}
 }
 
@@ -26,7 +29,8 @@ export function nextTarget(battle){
   }
 }
 
-function fire(battle,unit,target,gun,wing=false,solution=null){
+function fire(battle,unit,target,gun,section=null,solution=null){
+  const wing=!!section
   if(!wing&&!solution){
     if(unit.gate>battle.time||obstruction(unit,target,gun))return false
     if(lockWeapon(battle,unit,target,gun))return true
@@ -36,13 +40,15 @@ function fire(battle,unit,target,gun,wing=false,solution=null){
     unit.gate=battle.time+.31
   }
   const miss=solution?.endpoint
-  const flight=clamp(distance(unit,miss??target)/gun.speed,.13,2.4)
-  const power=wing?.5+unit.spec.wings*.15:unit.id?.77+.029*battle.index:1
+  const power=wing?section.power:unit.id?.77+.029*battle.index:1
   const event={type:'shot',source:unit.id,target:target.id,serial:++battle.serial,
-    id:gun.fx,weapon:gun.key,station:gun.id??gun.key,wing,flight,power,miss,time:battle.time}
+    id:gun.fx,weapon:gun.key,station:gun.id??gun.key,wing,power,miss,time:battle.time}
+  if(wing)event.fighters=section.fighters
   recordOrigin(event,gun,unit,target)
+  event.flight=clamp(distance(wing?event.origin:unit,miss??target)/gun.speed,.13,2.4)
+  blockRound(battle,event,target)
   battle.events.push(event)
-  if(!miss)battle.pending.push({at:battle.time+flight,event,gun})
+  if(!event.miss)battle.pending.push({at:battle.time+event.flight,event,gun})
   return true
 }
 
@@ -56,8 +62,9 @@ function intercept(battle,event,gun,defender,attacker){
     const deflection=reflectionPoint(defender,origin)
     const bounce={type:'shot',serial:++battle.serial,source:defender.id,target:attacker.id,origin:deflection,
       id:gun.fx,weapon:gun.key,ricochet:true,flight,power:event.power*.65,time:battle.time}
+    blockRound(battle,bounce,attacker)
     battle.events.push(bounce)
-    battle.pending.push({at:battle.time+flight,event:bounce,gun})
+    if(!bounce.miss)battle.pending.push({at:battle.time+bounce.flight,event:bounce,gun})
     defender.flash[side]=1
     return {shield:true,side,origin,deflection,absorbed:gun.shield*event.power,damage:0,ability}
   }
@@ -107,24 +114,17 @@ function resolveShots(battle){
 }
 
 function attack(battle,unit,target){
-  if(unit.sortie<=battle.time&&distance(unit,target)<55){
-    unit.sortie=battle.time+8
-    unit.wingTime=battle.time
-    unit.wingTarget=target.id
-    unit.released=false
-    battle.events.push({type:'launch',source:unit.id,target:target.id,time:battle.time})
-  }
   // A launched squadron keeps its original assignment even when the
   // captain selects another target for the ship's own batteries.
-  if(unit.wingTime>=0&&!unit.released&&battle.time-unit.wingTime>=1.8){
+  if(unit.hangar){
     const assigned=battle.units[unit.wingTarget]
-    if(assigned?.hp>0)fire(battle,unit,assigned,weapons.torpedo[1],true)
-    unit.released=true
+    const section=assigned?.hp>0&&releaseSection(unit,battle.time)
+    if(section)fire(battle,unit,assigned,weapons.torpedo[1],section)
   }
   if(unit.lock){
     if(battle.time<unit.lock.at)return
     const solution=release(unit,target,battle.time)
-    if(solution)fire(battle,unit,target,solution.gun,false,solution)
+    if(solution)fire(battle,unit,target,solution.gun,null,solution)
     return
   }
   if(unit.gate>battle.time)return
@@ -228,14 +228,16 @@ export function tick(battle,dt){
   for(const unit of battle.units)if(!unit.hp)breakup(battle,unit,previous)
   if(battle.done)return
   navigate(battle,dt)
+  moveRocks(battle,dt)
   const pilot=battle.units[0]
   battle.practice.distance+=pilot.velocity*dt
   battle.practice.turn+=Math.abs(pilot.turn)*dt
   resolveShots(battle)
   if(battle.done)return
+  for(const ship of battle.units)if(ship.hp>0)powerTick(ship,dt)
+  flySquadrons(battle,dt)
   for(const ship of battle.units){
     if(ship.hp<=0)continue
-    powerTick(ship,dt)
     attack(battle,ship,battle.units[ship.id?0:battle.target])
   }
 }

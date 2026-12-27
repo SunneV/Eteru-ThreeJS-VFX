@@ -112,6 +112,31 @@ function shields(ctx,Path,unit,r,blind){
   }
 }
 
+// Equal-scale bridge scopes. Keep the annulus inside the rack readouts.
+// Put percent labels in their own lanes, outside the battery leaders.
+function scopeField(ctx,Path,unit,r,relative){
+  const {hue,pearl}=shieldColors(unit)
+  const small=ctx.canvas?.clientWidth<146
+  const charge=r*.067,track=r*.926
+  const tint=unit.shields?hue:'#84919e'
+  ctx.font='600 '+r*(small?.178:.117)+'px "Segoe UI",sans-serif'
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  for(let i=0;i<6;i++){
+    const angle=bow+i*sectorAngle,start=angle-.467,span=.934
+    const ratio=chargeOf(unit,i)
+    arc(ctx,Path,track,start,start+span,tint+'48',charge)
+    if(ratio>0)arc(ctx,Path,track,start,start+span*Math.min(1,ratio),tint,charge)
+    if(ratio>1)arc(ctx,Path,track-charge*.8,start,start+span*Math.min(1,(ratio-1)*2),gold,charge*.33)
+    const flank=i%3!==0
+    const x=flank?Math.sign(cos(angle))*(small?.523:.58)*r:0
+    const y=Math.sign(sin(angle))*(flank?.96:1.101)*r
+    ctx.fillStyle=ratio>1?gold:ratio>0?pearl:'#ff927d'
+    ctx.fillText(percentOf(ratio)+'%',x,y,r*(small?.457:.36))
+  }
+  if(Number.isFinite(relative))heading(ctx,Path,relative,r*1.41,!!unit.id,false)
+}
+
 function aim(ctx,Path,gun,r){
   const reach=r*.611
   for(const mount of gun.mounts){
@@ -180,8 +205,10 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
       plan={canvas,scale,geometry:armor.geometry}
       cache.set(actor,plan)
     }
-    const deck=mode==='deck',yard=mode==='yard'||deck,blind=mode==='blind'
-    const half=radius*(deck?.815:yard?.756:blind?.678:.552)
+    const deck=mode==='deck'||mode==='scanned'
+    const scope=deck||mode==='contact'
+    const yard=mode==='yard'||deck,blind=mode==='blind'
+    const half=radius*(scope?.815:yard?.756:blind?.678:.552)
     const scale=half*plan.scale/center
     plan.mode=mode
     plan.x=x
@@ -200,11 +227,13 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
       ctx.letterSpacing='0px'
       ctx.imageSmoothingEnabled=true
       ctx.imageSmoothingQuality='high'
-      if(!yard){
+      if(scope)scopeField(ctx,Path,unit,radius,relative)
+      else if(!yard){
         shields(ctx,Path,unit,radius,blind)
         if(!blind&&gun)aim(ctx,Path,gun,radius)
       }
       ctx.drawImage(plan.canvas,-half,-half,2*half,2*half)
+      if(mode==='contact')return
       if(yard){
         if(plan.spec!==unit.spec||plan.layout.deck!==deck){
           plan.spec=unit.spec
@@ -225,7 +254,7 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
   }
   function pick(actor,x,y){
     const plan=cache.get(actor)
-    if(!plan?.layout||plan.mode!=='yard'&&plan.mode!=='deck')return -1
+    if(!plan?.layout||!['yard','deck','scanned'].includes(plan.mode))return -1
     return rackHit(plan.layout,(x-plan.x)/plan.radius,(y-plan.y)/plan.radius)
   }
   return {draw,pick}

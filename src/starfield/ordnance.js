@@ -59,10 +59,11 @@ function projectile(parent,id,seed){
   const {variant,linked}=ordnanceTypes.get(id),weight=weaponWeight(variant)
   const profile=weaponProfile(variant),guided=launchControl(group,profile)
   group.traverse(specializeRound)
+  const trace=group.getObjectByName('Muzzle and payload').material.uniforms
   const shock=group.getObjectByName('Contact star').material.uniforms.shockSize
   const radius=shock.value,blast=profile==='solar'?1.92:profile==='rail'?1.52:1.25
   const emitter=new T.Vector3(),release=new T.Vector3()
-  let actor,gun,wing,released,start,travel,landed,missing,freeze,previous,locked,miss
+  let actor,gun,wing,fighters,released,start,travel,landed,missing,freeze,previous,locked,miss
   let beam,station,tube,bounce,plateVersion
   // Project the launcher into ellipsoid space before introducing the
   // small fire-control offset. The gradient gives the physical normal.
@@ -98,7 +99,16 @@ function projectile(parent,id,seed){
       for(let i=released;i<sites.count;i++){
         const firing=elapsed>=i*sites.delay
         const point=path.releases[i]
-        if(wing.muzzle(i,point,firing))point.sub(group.position).divideScalar(group.scale.x)
+        const index=fighters?fighters[i%fighters.length]:i
+        if(wing.muzzle(index,point,firing))point.sub(group.position).divideScalar(group.scale.x)
+        else if(firing&&fighters){
+          // A lost pilot cannot light a rack. Finish an already committed
+          // salvo from a surviving rack, or its last sampled release point.
+          for(const slot of fighters)if(wing.muzzle(slot,point,true)){
+            point.sub(group.position).divideScalar(group.scale.x)
+            break
+          }
+        }
         if(firing)released=i+1
       }
       return
@@ -133,6 +143,7 @@ function projectile(parent,id,seed){
     gun=source
     miss=event.miss
     wing=event.wing?source.wing:null
+    fighters=event.fighters
     station=event.station??event.weapon
     tube=event.tube
     bounce=!!event.ricochet
@@ -205,7 +216,7 @@ function projectile(parent,id,seed){
     group.visible=fade.value>0
     return group.visible
   }
-  return {id,group,launch,strike,draw,get landed(){return Math.min(landed,missing)}}
+  return {id,group,trace,launch,strike,draw,get landed(){return Math.min(landed,missing)}}
 }
 
 export function createOrdnance(parent,actors,sparks){
@@ -255,6 +266,9 @@ export function createOrdnance(parent,actors,sparks){
       return round.strike(event,fields[event.target],spray)
     }
   }
+  function illuminate(light){
+    for(const round of live.values())light(round.trace,round.group)
+  }
   function update(time){
     if(disposed)return
     for(const [serial,round] of live)if(!round.draw(time)){
@@ -271,5 +285,5 @@ export function createOrdnance(parent,actors,sparks){
     pool.length=0
     disposeTree(root)
   }
-  return {prime,shot,hit,update,dispose}
+  return {prime,shot,hit,illuminate,update,dispose}
 }

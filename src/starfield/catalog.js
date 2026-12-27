@@ -1,6 +1,7 @@
 import {classes} from '../combat/space/classes.js'
 import {fireArcs,reactor,stations,traverse} from './sockets.js'
 import {applyCrew} from './crew.js'
+import {auxiliaries,equipment,factoryCore,stockTech,tunedHull,tunedOutput,upgrades} from './shipyard.js'
 
 function battery(key,fx,min,range,energy,delay,shield,hull,speed,price){
   const arc=fireArcs[key]
@@ -24,7 +25,7 @@ export const generators={
   flux:{capacity:112,output:22,cycle:.78,price:960},
   stellar:{capacity:192,output:28,cycle:.72,price:1850}
 }
-export const levels={drive:[180,420,820],armor:[220,460,860],field:[210,490,840]}
+export const levels=upgrades
 
 function design(key,price,hp,shield,speed,turn,arms,wings=0){
   const role=key==='meridian'?'titan':classes[key].role
@@ -41,9 +42,9 @@ export const yard=[
   design('vesper',1340,295,54,2.6,20,'beam ion broadside'),
   design('aerie',1730,325,57,2.2,16,'pulse torpedo',3),
   design('rampart',2260,440,64,2,15,'ion rail broadside torpedo'),
-  design('eclipse',2800,448,71,2.15,14,'beam ion torpedo',5),
+  design('eclipse',2800,448,71,2.15,14,'beam ion torpedo',6),
   design('monolith',3290,550,86,1.85,12,'beam rail broadside torpedo'),
-  design('meridian',4460,681,108,1.65,10,'beam rail broadside ion torpedo',4)
+  design('meridian',4460,681,108,1.65,10,'beam rail broadside ion torpedo',6)
 ]
 const roster=new Map(yard.map(row=>[row.key,row]))
 export const shipFor=key=>roster.get(key)??yard[0]
@@ -57,7 +58,7 @@ export function canMount(key,slot,weapon){
 
 // Physical rack numbers never move across empty spaces. Duplicate weapon
 // names get separate feed IDs; the first keeps the original replay ID.
-function fit(model,save){
+function fit(model,save,kit){
   const {key}=model
   const rack=save?.racks?.[key]
   const slots=model.slots.map(seat=>{
@@ -71,7 +72,7 @@ function fit(model,save){
     const n=count[weapon]??0
     count[weapon]=n+1
     const id=n?weapon+':'+n:weapon
-    const rank=save?.grades?.[key]?.[slot]??save?.fitted?.[weapon]??0
+    const rank=save?.grades?.[key]?.[slot]??kit?.fitted?.[weapon]??0
     const grade=rank===1?1:0
     const gun=weapons[weapon][grade]
     loadout.push({...gun,id,slot,grade,mounts,arc:mounts[0].arc})
@@ -80,19 +81,22 @@ function fit(model,save){
 }
 
 export function outfit(save,key=save.ship){
-  const base=shipFor(key),{drive,armor,field}=save.tech
-  const core=generators[save.core]
+  const base=shipFor(key),kit=equipment(save,key)
+  const {drive,armor,field}=kit?.tech??stockTech()
+  const coreKey=kit?.core??factoryCore(base),core=generators[coreKey]
+  const rank=kit?.calibration??0
   const factor=Math.sqrt(base.hp/110)
-  return applyCrew({...base,...fit(base,save),core:save.core,fieldId:[5017,5019,5024,5062][field],
-    hp:Math.round(base.hp*(1+.18*armor)),shield:Math.round(base.shield*(1+.24*field)),
+  return applyCrew({...base,...fit(base,save,kit),...auxiliaries(base,kit),core:coreKey,fieldId:[5017,5019,5024,5062][field],
+    hp:Math.round(base.hp*(1+.18*armor)*tunedHull(rank)),shield:Math.round(base.shield*(1+.24*field)),
     speed:base.speed*(1+.086*drive),turn:base.turn*(1+.08*drive),
-    capacity:Math.round(core.capacity*(.75+.25*factor)),output:core.output*(.81+.19*factor),
+    capacity:Math.round(core.capacity*(.75+.25*factor)),output:core.output*(.81+.19*factor)*tunedOutput(rank),
     cycle:core.cycle},save.crew)
 }
 
+const sentries={anvil:1,prisma:1,solstice:1,crucible:1,leviathan:1,cathedra:2,aureole:1}
 function enemy(key,hp,shield,speed,turn,arms,fieldId=5017,wings=0){
   const model=design(key,0,hp,shield,speed,turn,arms,wings)
-  return {...model,...fit(model),fieldId,cycle:1.17,capacity:104,output:13}
+  return {...model,...fit(model),flak:sentries[key]??0,fieldId,cycle:1.17,capacity:104,output:13}
 }
 
 // A first clear opens the next route. Earlier contracts stay available
