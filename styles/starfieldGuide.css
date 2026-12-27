@@ -11,6 +11,11 @@
 .sf-cover .sf-modal{min-height:0;overscroll-behavior:contain}
 .sf-modal>*{flex-shrink:0}
 .sf-modal .sf-primary kbd{font-family:inherit}
+.sf-modal .sf-music{flex:none;gap:.8em}
+.sf-music label{display:flex;align-items:center;gap:.45em;color:var(--sf-soft);font-size:.92em;cursor:pointer}
+.sf-music .sf-icon{color:var(--sf-cyan)}
+#starfieldStudio .sf-music input[type=range]{height:32px}
+.sf-music output{text-align:right}
 .sf-cover[data-popup=manual] .sf-modal{width:min(630px,100%);gap:1.2em}
 .sf-guide-tabs,.sf-modal footer,.sf-report-actions{display:flex;align-items:center;gap:.55em}
 .sf-guide-tabs .sf-btn{flex:1;padding:.7em .5em;background:#050e19a8;border:var(--sf-line)}
@@ -70,6 +75,7 @@
 .sf-report-actions .sf-btn:not(.sf-primary){border:var(--sf-line)}
 .sf-report-actions .sf-btn{min-height:3em}
 @media(pointer:coarse),(max-width:540px){
+  #starfieldStudio .sf-music input[type=range]{height:40px}
   .sf-guide-content .sf-key-hint,.sf-guide-content kbd,.sf-guide-content .sf-key-only{display:none}
   .sf-guide-touch,.sf-guide-content p.sf-guide-touch{display:block}
   #starfieldStudio .sf-modal .sf-primary kbd{display:none}

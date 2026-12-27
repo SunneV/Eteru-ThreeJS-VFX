@@ -49,6 +49,8 @@ Keep the manifest with the sound bank. No model is bundled.
 
 The project owner supplied “Windswept Dorian”, “Stormy Polonaise” and “Portal of Doom” as local
 MP3 tracks for the Survival title, Graveyard and Count encounter. See [the music credits](assets/audio/music/README.md).
+The project owner also supplied “Fleet March to the Frontier”, “Cosmic Armada”, “Armada Final”
+and “Galactic War Finale” for Starfield Command. See the [Starfield music credits](assets/audio/starfield/README.md).
 The software license does not grant separate rights to these recordings.
 
 ## What each export contains

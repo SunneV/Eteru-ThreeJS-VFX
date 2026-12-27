@@ -1,6 +1,7 @@
 import {clamp} from '../core/ballistics.js'
 import {takes} from '../combat/space/recordings.js'
 import {lcg} from '../core/rng.js'
+import {createScore} from './score.js'
 import {prepareLoop} from '../survival/audio/mixer.js'
 
 // Fifteen transient slots, plus one continuous turbine. Even a full
@@ -92,10 +93,11 @@ function browserContext(){
   if(Context)return new Context({latencyHint:'interactive'})
 }
 
-export function createAudio({createContext=browserContext,fetchAsset=globalThis.fetch}={}){
+export function createAudio({createContext=browserContext,fetchAsset=globalThis.fetch,music=.65,wins=0}={}){
   const controller=new AbortController(),{signal}=controller
   const volume=.685
   const bank=new Map(),turn=new Map(),pending=new Map(),voices=new Set(),deadline=new Map(),next=lcg(4181)
+  let score,flight
   let ctx,master,limiter,motor,enabled=true,paused=false,thrust=0,bearing=0,driveTone=1
 
   function release(voice){
@@ -184,6 +186,8 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
       return
     }
     if(!enabled||paused||!ctx||!power)return
+    if(type==='victory'||type==='defeat'||type==='jump'||type==='alert')score?.accent(true)
+    else if(type==='break'||type==='explosion')score?.accent(false)
     if(type==='shot')fire(Object.hasOwn(weapons,weapon)?weapons[weapon]:weapons.pulse,pan,power,enemy,tone)
     else if(Object.hasOwn(cues,type))fire(cues[type],pan,power,enemy,tone)
   }
@@ -200,6 +204,7 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     if(!master)return
     const t=ctx.currentTime,audible=enabled&&!paused
     master.gain.setTargetAtTime(audible?volume:0,t,.006)
+    score?.volume(music,!audible)
     if(audible)return engine()
     pending.clear()
     deadline.clear()
@@ -219,6 +224,14 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     update()
   }
 
+  function scene(battle){
+    flight=battle
+    score?.scene(battle)
+  }
+  function setMusic(value){
+    music=clamp(value,0,1)
+    score?.volume(music,!enabled||paused)
+  }
   function unlock(){
     if(!enabled||signal.aborted)return
     if(!ctx){
@@ -236,6 +249,8 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
         limiter.release.value=.19
         limiter.connect(master)
         controls(ctx,bank)
+        score=createScore(ctx,master,wins)
+        score?.scene(flight)
         load(ctx,fetchAsset,accept,signal)
       }catch(error){
         console.warn('Starfield audio unavailable',error)
@@ -245,10 +260,13 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     }
     // A mobile context can need another gesture after losing focus.
     if(ctx.state==='suspended'&&!ctx.startRendering)ctx.resume().catch(()=>{})
+    score?.volume(music,paused)
   }
   function dispose(){
     if(signal.aborted)return
     controller.abort()
+    score?.dispose()
+    score=flight=null
     for(const voice of voices){
       voice.source.stop()
       release(voice)
@@ -262,5 +280,5 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     ctx?.close?.().catch(()=>{})
     ctx=master=limiter=motor=null
   }
-  return {unlock,enable,pause,play,dispose}
+  return {unlock,enable,pause,play,scene,setMusic,dispose}
 }

@@ -10,6 +10,8 @@ The audio manifest identifies Stable Audio 3 Small SFX and Medium (Stability
 Community License) in the source layers. See source.json there for file provenance.
 The Survival music files were supplied by the project owner. See
 assets/audio/music/README.md for recording names and file digests.
+The project owner supplied the Starfield Command port and battle recordings.
+See assets/audio/starfield/README.md for their original names and file digests.
 
 The editor includes the following third-party components.
 

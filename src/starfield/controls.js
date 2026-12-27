@@ -144,9 +144,19 @@ export function controls({root,stage,state,action,unlock}){
   })
   listen(root,'input',event=>{
     const input=event.target
+    if(input.matches('[data-sf-music]')){
+      const value=input.value+'%'
+      input.style.setProperty('--level',value)
+      input.parentNode.querySelector('[data-sf-music-value]').value=value
+      action('music',input.valueAsNumber/100)
+      return
+    }
     if(input.matches('[data-speed]'))action('speed',input.valueAsNumber/100)
     if(input.matches('[data-bus]'))action('power',{index:Number(input.dataset.bus),amount:input.valueAsNumber})
     if(input.matches('[data-setting]'))action(input.dataset.setting,input.valueAsNumber)
+  })
+  listen(root,'change',event=>{
+    if(event.target.matches('[data-sf-music]'))action('saveMusic')
   })
   listen(root,'pointerdown',event=>{
     unlock()

@@ -26,7 +26,8 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   const state=initial(load())
   const preset=new URLSearchParams(location.search).get('graphics')
   state.graphics=preset===null?state.save.graphics:graphicsMode(preset)
-  const stage=createStarfieldStage(root,{quality:state.graphics}),audio=createAudio()
+  const stage=createStarfieldStage(root,{quality:state.graphics})
+  const audio=createAudio({music:state.save.music,wins:state.save.wins})
   const input=controls({root,state,stage,action,unlock:audio.unlock})
   const mission=createMission({state,stage,audio,draw,modal,notify,serialize:serializeCareer})
   const unsubscribe=onLanguageChange(draw)
@@ -52,6 +53,10 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     notice.hidden=false
     timer=setTimeout(()=>{notice.hidden=true},storage?6500:2300)
   }
+  function syncPause(){
+    const {battle,dialog}=state
+    audio.pause(suspended||!!(battle&&dialog&&dialog!=='result'))
+  }
   function modal(key){
     input.reset()
     state.dialog=key
@@ -63,7 +68,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
       cover.querySelector(selector)?.focus({preventScroll:true})
       if(key==='result')animateReport(cover)
     }
-    audio.pause(suspended||!!key&&key!=='result')
+    syncPause()
     last=0
   }
   function sync(){
@@ -79,6 +84,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   function draw(){
     const {view,index,battle,save,preview}=state
     root.dataset.view=view
+    audio.scene(battle)
     const offset=main.querySelector('.sf-shop')?.scrollTop
     const oldTab=main.querySelector('[data-shop]')?.dataset.shop
     main.innerHTML=battle?bridge(battle):port(state)
@@ -101,7 +107,16 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     if(disposed)return
     if(name==='back')return close('games')
     if(name==='full')return fullscreen?.()
-    if(name==='display')return modal('display')
+    if(name==='display'){
+      audio.unlock()
+      return modal('display')
+    }
+    if(name==='music'){
+      state.save.music=value
+      audio.setMusic(value)
+      return
+    }
+    if(name==='saveMusic')return mission.commit()
     if(name==='graphics'){
       state.save.graphics=state.graphics=graphicsMode(value)
       stage.selectQuality(state.graphics)
@@ -131,7 +146,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     suspended=halt
     input.reset()
     last=0
-    audio.pause(halt||!!state.dialog&&state.dialog!=='result')
+    syncPause()
   }
   function frame(ms,busy){
     if(disposed)return
@@ -188,6 +203,9 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     dispose()
     onClose(destination)
   }
-  try{draw()}catch(error){dispose();throw error}
+  try{
+    draw()
+    if(navigator.userActivation?.hasBeenActive)audio.unlock()
+  }catch(error){dispose();throw error}
   return {frame,key:input.key,close,dispose}
 }

@@ -5,6 +5,7 @@ import {bayLimit,calibrationSteps,factoryBay,factoryCore,overhaul,rebate,refitCo
 import {available,payout} from './patrol.js'
 
 export const storageKey='eteru.starfield.command.1'
+export const musicLevel=value=>Number.isFinite(value)?Math.min(1,Math.max(0,value)):.65
 const initial=yard[0].key
 const integer=(n,max,base=0)=>Number.isInteger(n)&&n>=0&&n<=max?n:base
 const valid=(list,allowed,starter)=>[...new Set([starter,...(Array.isArray(list)?list.filter(allowed):[])])]
@@ -48,7 +49,7 @@ export function campaign(data={}){
   return {racks,grades,berths,ship,ships,...active,cleared,patrol,
     graphics:graphicsMode(data?.graphics),crew:roster(data?.crew),briefed:data?.briefed===true||(data?.briefed===undefined&&cleared>0),
     credits:integer(data?.credits,1e9,160),fund:integer(data?.fund,1e6),
-    wins:integer(data?.wins,1e8),sound:data?.sound!==false,auto:data?.auto!==false}
+    wins:integer(data?.wins,1e8),sound:data?.sound!==false,music:musicLevel(data?.music),auto:data?.auto!==false}
 }
 
 // Each open career owns its last observed slot. Keep this out of simulation
@@ -99,7 +100,7 @@ export const persist=save=>write(save)
 // Replace only the Starfield career after a confirmed write. A failed
 // storage operation must leave both the old save and live session intact.
 export function resetCareer(save){
-  const fresh=campaign({graphics:save.graphics,sound:save.sound})
+  const fresh=campaign({graphics:save.graphics,sound:save.sound,music:save.music})
   if(!write(save,fresh))return false
   Object.assign(save,fresh)
   return true
