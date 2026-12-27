@@ -37,10 +37,11 @@ const petalPixel=partLook+`
     float rimLine=max(smoothstep(.74,1.,x),smoothstep(.9,1.,v));
     float vein=ridge(sheet.x,9.)+.5*pow(abs(cos(sheet.x*7.+v*2.)),14.)*v;
     float heart=exp(-7.*v);
-    vec3 color=mix(hue,pearl,sat(heart+.38*rimLine+.3*(1.-view)*sheet.z));
-    float f=.2+.2*(1.-view)+.44*rimLine+.13*vein+.6*heart+.1*sheet.w;
-    float flash=state.y*(.25+.6*rimLine+.8*heart);
-    color=mix(color,pearl,sat(flash));
+    vec3 color=mix(hue,pearl,sat(.55*heart+.38*rimLine+.3*(1.-view)*sheet.z));
+    // A dozen petals lie over each other at the heart, so each of them gives only a little light there.
+    float f=.15+.2*(1.-view)+.44*rimLine+.13*vein+.17*heart+.06*sheet.w;
+    float flash=state.y*(.07+.55*rimLine+.12*heart);
+    color=mix(color,pearl,sat(flash*.8));
     gl_FragColor=vec4(color,min(1.,f*state.x*.86+flash*state.x)*state.z*strength);
   }
 `
