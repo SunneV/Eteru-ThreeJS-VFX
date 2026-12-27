@@ -4,10 +4,12 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.27] - 2026-12-27 · Sixteen pairs of wings
+
 - Spread sixteen new pairs of wings. [Angelic Wings](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=710), [Wings of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=433), [Moon Moth](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2849), [Zenith Wings](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3101), [Storm Fan](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3102), [Midnight Plume](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103), [Searing Pinions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3107), [Flight Against Time](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3108), [Ashen Stair](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127), [Exiles' Tears](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136), [Letter to the Sky](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3162), [Crystal Lullaby](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167), [Crownward Flight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3180), [Night of Endless Flight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3193), [Star Burial](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3195) and [Foundry Phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3678) are drawn anew and take the place of the old ones. Every pair has a material and a flight of its own, and nothing else stands between the wings.
 - Feel the great stroke. Matter flies in and turns into feathers, light gathers at the shoulders, and the heaviest stroke beats sparks, stars, drops or pages out of the wings and rolls dust over the ground. At the end the feathers go from the tips inward.
 - Roll the seed for another pair: one, two or three wings on each side, the number of feathers, the outline, the rhythm of the strokes and the pattern change with it.
-- Walk around the wings. They have a camera of their own that meets them from close below, goes round and is driven back by the gust. The takes last about seven seconds.
+- Walk around the wings. They have a camera of their own that meets them from close below, goes round and is driven back by the gust. The takes last about seven seconds. On a phone held upright the lens is as wide as the pair, so the tips stay in the picture.
 
 ## [2026.12.26] - 2026-12-27 · Hear every fight
 
