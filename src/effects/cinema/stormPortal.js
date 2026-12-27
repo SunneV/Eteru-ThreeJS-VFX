@@ -3,6 +3,7 @@ import * as T from 'three'
 import {realmShader} from '../../shared/realm.js'
 
 const {sin,cos,min,PI}=Math
+const turned=new T.Matrix4()
 
 // Distinct near, middle and receding flow fields. The far side moves
 // with the view direction, so a change of camera reveals a deeper tunnel.
@@ -16,9 +17,14 @@ export function aperture(ctx){
   gate.position.y=horizontal?.09:2.28
   gate.rotation.x=horizontal?-PI*.5:-.04
   if(recipe.tiltedGate)gate.rotation.z=-.42
+  // The world behind stands upright and in metres, however the gate leans. Under
+  // a gate in the ground it lies below.
+  const upright=uniform(new T.Matrix3()),span=uniform(new T.Vector3(1,1,1))
   mesh(gate,new T.PlaneGeometry(3.52,3.52),`
+      varying vec3 wayOn;
       void main(){
         q=position.xy;
+        wayOn=position-(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
         mat3 m=mat3(modelViewMatrix);
         vec3 eye=normalize(-modelViewMatrix[3].xyz);
         dataS=vec3(dot(eye,normalize(m[0])),dot(eye,normalize(m[1])),dot(eye,normalize(m[2])));
@@ -69,26 +75,14 @@ export function aperture(ctx){
       `:''}
       vec3 vapor=(low*.63+tint*.47)*pow(sat(1.42*(s-.17)),2.)*ridge(ring,2.1);
       vec3 interior=low*.011;
-      if(ring<.09&&realmCode>.5){
-        vec2 view=dataS.xy/max(.33,abs(dataS.z));
-        vec2 uv=q*vec2(.89,1.12)+.018*(rag-.5);
-        interior=otherWorld(uv,view,t,low,tint,high);
-      }else if(ring<.09){
-        float dist=log(d+.065);
-        vec2 warp=turn(2.42*dist-.6*t+1.12*rag)*p/(.39+d*.73);
-        float fine=fb(warp*10.4+offset*.74+spall*.25);
-        float fold=fb(warp*5.7+fine*.91+turn(1.18*t)*vec2(.6,.0));
-        float ridges=pow(1.-abs(2.*fold-1.),8.);
-        float layer=pow(.5+.5*cos(dist*24.-t*3.+rag*10.+fine*7.),2.);
-        float flux=.08+.67*pow(fold,2.)+.21*layer+.16*ridges;
-        float mist=fb(warp*26.-t*.31);
-        float stars=smoothstep(.78,.97,sample2(warp*173.));
-        interior+=(low*.6+tint*.32)*flux*flux;
-        interior+=(tint*.34+high*.085)*flux*mist*layer*layer;
-        interior+=high*stars*pow(mist,4.);
-        interior*=smoothstep(.0,.56,d);
-        interior*=1.-voidGate*.92;
-        interior+=mirrorGate*mix(tint,high,fold)*(.13+.3*p.y+.4*flux);
+      if(ring<.09){
+        vec3 on=wayOn*span;
+        on.xy+=length(on)*.10*exp(-6.*(1.-d))*normalize(p+.001);
+        interior=otherWorld(upright*(vec3(q,0.)*span),upright*on,t,low,tint,high);
+        if(realmCode<.5){
+          interior*=1.-voidGate*.8;
+          interior+=mirrorGate*mix(tint,high,rag)*(.10+.24*p.y+.3*broad);
+        }
       }
       float thickness=sat((s-.33)*3.1+1.64*glow);
       float edgeFall=smoothstep(.12,.67,ring);
@@ -102,8 +96,8 @@ export function aperture(ctx){
         alpha=max(.71*alpha,1.-smoothstep(-.62,.54,ring-.21*mist));
       }
     `,{order:4,noisy:true,add:false,
-    params:{realmCode:uniform(recipe.realm??(hole?3:2)),realmDepth:uniform(recipe.depth??1),fracture:uniform(+slit),voidGate:uniform(+hole),mirrorGate:uniform(+!!recipe.mirrorGate)},
-    functions:'uniform float fracture,voidGate,mirrorGate;'+realmShader(lod)})
+    params:{upright,span,realmCode:uniform(recipe.realm??(hole?3:2)),realmDepth:uniform(recipe.depth??1),fracture:uniform(+slit),voidGate:uniform(+hole),mirrorGate:uniform(+!!recipe.mirrorGate)},
+    functions:'uniform float fracture,voidGate,mirrorGate;uniform mat3 upright;uniform vec3 span;varying vec3 wayOn;'+realmShader(lod)})
   if(!horizontal&&!natural&&!recipe.noRimGate)leaders(ctx,'rim',gate)
   motes(gate,'gate',slit?360:800,1)
   if(!horizontal){
@@ -117,6 +111,8 @@ export function aperture(ctx){
     gate.scale.set((recipe.aperture??1)*baseWidth*k,baseHeight*(slit?.49+.51*k:k),min(baseWidth,baseHeight))
     gate.rotation.y=horizontal?0:.095*sin(t*.71)
     gate.rotation.z=(recipe.tiltedGate?-.42:0)+wx*.006
+    span.value.copy(gate.scale)
+    if(!horizontal)upright.value.setFromMatrix4(turned.makeRotationFromEuler(gate.rotation))
     base.powerS.value=(recipe.flickerGate?.82+.29*sin(t*13.4):1.)*(.92+.104*sin(t*3.73))
   })
 }

@@ -3,14 +3,24 @@ import * as T from 'three'
 import {realmShader} from '../../shared/realm.js'
 import {sampleVolume} from './spatial.js'
 
-const realmView=`vec2 view=dir.xy/max(abs(dir.z),1.);
-        vec2 uv=vec2(x,p.y)*.48;
-        // The rim acts as a curved lens. Its two sides refract the view in
-        // opposite directions while stars retain depth farther inside.
+// The way of the eye goes on through the tear. First it may meet the torn edge,
+// which is as thick as a wall, then the world behind it. The world stands still
+// and upright while the tear leans and sways before it.
+const realmView=lod=>`vec3 way=-dir,side=vec3(0.);
+        // The rim is a lens: it bends the way outwards.
         float lens=exp(-abs(d)*8.);
-        uv.x+=.018*n+sign(x)*.056*lens;
-        uv.y+=.023*lens*sin(h*27.+t*2.3+seed);
-        iris=otherWorld(uv,view,t,base,accent,shine);`
+        way.x+=length(dir)*(.05*n*lens+sign(x)*.12*lens);
+        way.y+=length(dir)*.05*lens*sin(h*27.+t*2.3+seed);
+        float torn=-1.,pace=${[.07,.09,.13,.2][lod]}/max(.12*length(way),abs(way.z));
+        for(int i=1;i<=${[8,6,4,3][lod]};i++){
+          vec3 q=vec3(p,0.)+way*pace*float(i);
+          float k=q.y*.36,over=abs(q.x-axis(k))-border(k);
+          if(over>0.||abs(k)>1.){torn=float(i)*${[.125,.167,.25,.334][lod]};side=q;break;}
+        }
+        if(torn>0.){
+          float strata=field(vec2(side.y*5.+seed,torn*2.6-t*.22)),vein=exp(-26.*abs(strata-.47));
+          iris=mix(base*.10,accent*.62,strata*strata)*(1.15-.8*torn)+mix(accent,shine,.5)*vein*(1.3-torn)+shine*.35*exp(-9.*torn)*(.4+strata);
+        }else iris=otherWorld(upright*vec3(p,depthOf),upright*way,t,base,accent,shine);`
 
 const starField=(lod) => `vec2 st=vec2(x,p.y*.68)*.59;
         vec2 offset=dir.xy/(.1+abs(dir.z));
@@ -39,19 +49,19 @@ const starField=(lod) => `vec2 st=vec2(x,p.y*.68)*.59;
 
 export function aperture(mesh,r,lod,projected=false){
   mesh(new T.PlaneGeometry(7.7,6.34,[36,27,19,12][lod],[58,41,27,16][lod]),`
-    varying vec2 coord;varying vec3 dir;
+    varying vec2 coord;varying vec3 dir;varying float depthOf;
     void main(){
       vec3 p=position;
       float h=p.y*.36;
       float aperture=border(h);
       float voidDepth=smoothstep(.03,1.1,aperture-abs(p.x-axis(h)));
       ${projected?'p.z=0.;':'p.z=.31*sin(p.y*1.6+t*.36)*wake-.09*p.x*p.x-.68*voidDepth*wake;'}
-      coord=p.xy;
+      coord=p.xy;depthOf=p.z;
       dir=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-p;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,`
-    varying vec2 coord;varying vec3 dir;
-    ${projected?'uniform sampler2D beyond; uniform vec2 pixels; uniform float realmCode;':realmShader(r.lod)}
+    varying vec2 coord;varying vec3 dir;varying float depthOf;
+    ${projected?'uniform sampler2D beyond; uniform vec2 pixels; uniform float realmCode;':'uniform mat3 upright;'+realmShader(lod)}
     float field(vec2 p){
       float a=0.;float gain=.49;
       mat2 turn=rot(.68);
@@ -79,20 +89,16 @@ export function aperture(mesh,r,lod,projected=false){
       if(d>.88)discard;
       vec3 iris=vec3(0.);
       if(d<.05){
-        if(realmCode>.5){
-          ${projected?'iris=texture2D(beyond,gl_FragCoord.xy/pixels).rgb;':realmView}
-        }else{
-          ${starField(lod)}
-        }
+        ${projected?`if(realmCode>.5)iris=texture2D(beyond,gl_FragCoord.xy/pixels).rgb;else{${starField(lod)}}`:realmView(lod)}
       }
       float flare=exp(-abs(d)*22.)+.13*exp(-abs(d)*5.);
-      // A concave lip redirects oblique views toward the inner return.
+      ${projected?`// A concave lip redirects oblique views toward the inner return.
       vec2 parallax=clamp(dir.xy/max(.53,abs(dir.z)),vec2(-1.7),vec2(1.7));
       float sideDepth=smoothstep(.05,.81,abs(h))+abs(n)*.42;
       float lip=abs(x-.24*parallax.x)-edge*.87+.065*sideDepth;
-      float recess=smoothstep(-.19,.07,lip)*smoothstep(.0,.11,-d)${projected?'*smoothstep(-.18,0.,d)':''};
+      float recess=smoothstep(-.19,.07,lip)*smoothstep(.0,.11,-d)*smoothstep(-.18,0.,d);
       iris=mix(iris,base*.087+.51*accent*pow(.24+abs(n),2.),.81*recess);
-      iris+=shine*(.17+.77*abs(n))*exp(-abs(lip+.073)*57.)*recess;
+      iris+=shine*(.17+.77*abs(n))*exp(-abs(lip+.073)*57.)*recess;`:''}
       float intensity=clamp(.65+n*1.25,0.,1.4);
       float wires=smoothstep(.0,.65,abs(x))*exp(-abs(d-.085-.59*n)/(.009+aa))*(.012/(.012+aa));
       float edgeLight=exp(-abs(d)/(.0095+.74*aa))*(.018/(.018+aa));
