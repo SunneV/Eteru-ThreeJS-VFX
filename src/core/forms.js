@@ -48,7 +48,7 @@ export const forms={
   stormFan:winged([10,13]),
   crystalLullaby:winged([8,11]),
   midnightPlume:winged([11,15]),
-  moonMoth:winged([3,5]),
+  moonMoth:{...winged([3,5]),signs:[1,4],tails:true},
   foundryPhoenix:winged([8,11]),
   wingsOfFire:winged([10,14]),
   lightningStrike:gained([6,11],[260,420]),

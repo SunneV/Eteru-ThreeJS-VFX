@@ -27,9 +27,9 @@ export const plumageRows=[
   {from:.0,to:.95,long:.30,wide:.14,lift:.13,many:3,layer:4}
 ]
 // The resting arm as nine points with the lie of the feathers in w.
-function armOf({lift,spread=1,size=1},{rise=.26,bend=.9,sweep=.42,lay=[-1.72,-.1],follow=.3,ease=1,long=3.3},scale){
+function armOf({lift,spread=1,size=1,high=2.35},{rise=.26,bend=.9,sweep=.42,lay=[-1.72,-.1],follow=.3,ease=1,long=3.3},scale){
   const out=[],angle=s=>lift+rise*sin(PI*Math.min(1,s*1.8))-bend*eased(.32,1,s),fine=16
-  let x=.1,y=2.35
+  let x=.1,y=high
   for(let i=0;i<NODES;i++){
     const s=i/(NODES-1)
     out.push(new Vector4(x,y,-.12-sweep*s*s*spread,mix(lay[0],lay[1]+follow*lift,eased(0,1,s**ease))))
@@ -49,19 +49,9 @@ function stacked(flights){
   map.needsUpdate=true
   return {wingMap:{value:map},wingTake:flights[0].uniforms.wingTake}
 }
-const frame=(pairs,fine)=>{
-  const carry=wingCarry('wing',fine).replace(/,line\),0\.\)/g,`,(line+strip)/${pairs.length}.),0.)`)
-  return 'float strip=0.;\n'+carry+`
-uniform vec4 arm[${PAIRS*NODES}];
-uniform float lively,life,cycle,looped;
-${moments}vec4 armAt(float k,float s){
-  float x=clamp(s,0.,1.)*${NODES-1}.,i=min(${NODES-2}.,floor(x)),u=x-i;
-  int n=int(k+.5)*${NODES}+int(i);
-  vec4 b=arm[n],c=arm[n+1],a=i>.5?arm[n-1]:2.*b-c,d=i<${NODES-2.5}?arm[n+2]:2.*c-b;
-  return .5*(2.*b+(c-a)*u+(2.*a-5.*b+4.*c-d)*u*u+(3.*b-a-3.*c+d)*u*u*u);
-}
-// A point of the resting wing, x outward, at the second t. s: its place on the
-// arm, v: 0 at the quill, 1 at the tip of the longest feather.
+// How a point of the resting wing gets to where the wing is: every pair on a
+// flight of feathers. A form with wings of another kind gives its own three.
+const feathered=`
 vec3 borne(vec3 p,float k,float side,float s,float v,float t){
   vec3 own=pair[int(k+.5)];p.x*=side;strip=floor(k+.5);
   return wingCarry(p,vec3(.1*side,2.35,-.12),side,own.x,s,v,t-own.y);
@@ -71,7 +61,22 @@ vec3 torn(vec3 p,float k,float side,float s,float v,float t,float age){
   return wingShed(p,vec3(.1*side,2.35,-.12),side,own.x,s,v,t-own.y,age);
 }
 float airOn(float k,float side,float s,float t){strip=floor(k+.5);return wingLoad(side,s,t-pair[int(k+.5)].y);}
-`}
+`
+const frame=(flights,fine,hung=feathered)=>{
+  const carry=wingCarry('wing',fine).replace(/,line\),0\.\)/g,`,(line+strip)/${flights.length}.),0.)`)
+  return 'float strip=0.;\n'+carry+`
+uniform vec4 arm[${PAIRS*NODES}];
+uniform float lively,life,cycle,looped;
+${moments}vec4 armAt(float k,float s){
+  float x=clamp(s,0.,1.)*${NODES-1}.,i=min(${NODES-2}.,floor(x)),u=x-i;
+  int n=int(k+.5)*${NODES}+int(i);
+  vec4 b=arm[n],c=arm[n+1],a=i>.5?arm[n-1]:2.*b-c,d=i<${NODES-2.5}?arm[n+2]:2.*c-b;
+  return .5*(2.*b+(c-a)*u+(2.*a-5.*b+4.*c-d)*u*u+(3.*b-a-3.*c+d)*u*u*u);
+}
+// borne(p,k,side,s,v,t): a point of the resting wing, x outward, at the second
+// t. s: its place on the arm, v: 0 at the quill, 1 at the tip of the feather.
+// torn(...,t,age) has let go of it \`age\` seconds ago. airOn(k,side,s,t): load.
+`+hung}
 const times=`
 // A feather is drawn from the shoulder outward, and goes from the tip inward.
 float bornAt(float k,float s,float id){return opens<0.?1.:clamp((second-opens-pair[int(k+.5)].y-(.62*s+.16*id)*unfolds)/(.62*unfolds+.12),0.,1.);}
@@ -256,11 +261,12 @@ vec4 paint(Hit h){float x=1.-abs(h.uv.x*2.-1.),core=smoothstep(.62,.95,x);return
 export function pinions(group,recipe,form,kind){
   const {roll}=form,detail=detailOf(recipe),clock=clockOf(recipe),seconds=recipe.duration||5,loop=!!recipe.loop
   const [opens,hit,leaves]=kind.take??[.06,.5,.76],pairs=kind.pairs(form).slice(0,PAIRS),fine=detail.level<2
-  const flights=pairs.map(({lift,beat=1},k)=>wingFlight({name:'wing',seed:recipe.seed,seconds,loop,beats:[2,3,4][form.rhythm],opens:loop?0:opens*seconds,hits:[(loop?.5:hit)*seconds],
+  const flights=(kind.hang?pairs.slice(0,1):pairs).map(({lift,beat=1},k)=>wingFlight({name:'wing',seed:recipe.seed,seconds,loop,beats:[2,3,4][form.rhythm],opens:loop?0:opens*seconds,hits:[(loop?.5:hit)*seconds],
     leaves:loop?null:leaves*seconds,size:4.6*form.size,lead:lift,trail:-1.6,fold:-1.42,swing:(loop?.66:.52)*beat,loose:.4,high:k||lift<1?lift+.62:1.5,...(k>1?{low:-1}:{}),...kind.flight}))
-  const arms=pairs.map(p=>armOf(p,kind.limb??{},form.size)),{plan}=flights[0],list=v=>({value:v})
+  const arms=pairs.map(p=>armOf(p,kind.limb??{},form.size)),list=v=>({value:v})
+  const hung=kind.hang?.({seed:recipe.seed,seconds,loop,opens:loop?0:opens*seconds,hit:(loop?.5:hit)*seconds,leaves:loop?null:leaves*seconds}),plan={...flights[0].plan,...hung?.plan}
   const heavy=plan.strokes.reduce((a,b)=>b[2]>a[2]?b:a)[0]
-  const uniforms={...paletteOf(recipe),hit:list(heavy),...clock.uniforms,...stacked(flights),lively:list(form.path*(recipe.turbulence??1)),pattern:list(form.pattern),second:list(0),looped:list(loop?1:0),
+  const uniforms={...paletteOf(recipe),hit:list(heavy),...clock.uniforms,...stacked(flights),...hung?.uniforms,lively:list(form.path*(recipe.turbulence??1)),pattern:list(form.pattern),second:list(0),looped:list(loop?1:0),
     opens:list(loop?-1:opens*seconds),unfolds:list(plan.unfolds),leaves:list(loop?-1:leaves*seconds),fades:list((1-leaves)*seconds),
     arm:list(Array.from({length:PAIRS*NODES},(_,i)=>arms[Math.floor(i/NODES)]?.[i%NODES]??new Vector4())),
     pair:list(Array.from({length:PAIRS},(_,k)=>pairs[k]?new Vector3((kind.limb?.long??3.3)*(pairs[k].spread??1)*(pairs[k].size??1)*form.size,pairs[k].late??.05*k,0):new Vector3())),
@@ -276,8 +282,8 @@ export function pinions(group,recipe,form,kind){
       }
     }
   })
-  const base=frame(pairs,fine),cycle=seconds,soft=kind.glass?{transparent:true,...(kind.glass==='light'?{}:{blending:kind.glass}),order:3}:{}
-  surface(group,{name:'Feathers',columns:detail.pick(6,4,2),rows:detail.pick(14,9,5),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:base+feather(vane),paint:vanes(kind.skin,look),...soft})
+  const base=frame(flights,fine,hung?.code),cycle=seconds,soft=kind.glass?{transparent:true,...(kind.glass==='light'?{}:{blending:kind.glass}),order:3}:{}
+  if(quills.length)surface(group,{name:'Feathers',columns:detail.pick(6,4,2),rows:detail.pick(14,9,5),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:base+feather(vane),paint:vanes(kind.skin,look),...soft})
   const flown=(i,n)=>loop?cycle*(i+roll.next()*.8)/n:mix(opens+.12,leaves+.05,(i+roll.next())/n)*seconds
   if(kind.shed){
     const {count=9,long=.42,wide=.13,air=2.4,...way}=kind.shed,n=detail.pick(count,Math.ceil(count*.7),Math.ceil(count*.4))

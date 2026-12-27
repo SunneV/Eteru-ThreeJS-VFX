@@ -1,73 +1,85 @@
-import {pinionPlan,pinions,shine} from '../../core/formKit/index.js'
-import {surface} from '../../core/formKit/parts.js'
+import {flaps,flutters,mothBuild,mothOutline,mothPaint,mothUniforms,pinionPlan,pinions,shine} from '../../core/formKit/index.js'
+import {copiesOf,surface} from '../../core/formKit/parts.js'
 
-// A moth as wide as a house. Its wings are one sheet each, velvet with veins and
-// a moon on every one of them; long tails swing behind the lower pair, and
-// silver scales come off with every stroke.
-export const plan=seed=>pinionPlan(seed,{count:[3,5]})
-const skin=`
-vec4 skin(Hit h,Vane f){return vec4(mix(deep*.6+vec3(.05,.05,.09),mix(body,glow,.5)*.7,(.2+.8*f.lit)*f.shade)*(.7+.3*f.barb),1.);}
-`
-// A sheet in polar form: seat (side, 0 upper 1 lower), u.x round the shoulder,
-// u.y outward. The rim is a curve of its own for each of the two.
-const sheet=`
-uniform float tails,scallops;
-float rimAt(float w,float a){
-  float up=3.5*pow(max(0.,sin(3.1416*pow(a*.90+.09,.62))),.42)*(1.-.30*smoothstep(.30,1.,a)),low=1.72*pow(max(0.,sin(3.1416*(a*.86+.10))),.38)+tails*exp(-pow((a-.66)*8.5,2.));
-  return mix(up,low,w)+.05*sin(a*6.2832*scallops)*smoothstep(.1,.3,a)*smoothstep(1.,.8,a);
+// A moth as wide as a house, with three pairs of wings. It moves them as moths
+// do: they unfold, shiver, clap over the back and glide. Every wing swings on its
+// own hinge, the front pair first. Each is one velvet sheet, and the seed draws
+// its rim, tails, veins and what is painted on it. Silver scales come off with
+// every flap, the hardest one throws off small moths, and at the end the whole
+// moth falls apart into them.
+export const plan=seed=>{
+  const {layout,motif,tails,...build}=mothBuild(seed)
+  return {...pinionPlan(seed,{count:[3,5]}),layout,signs:motif+1,tails,build:{layout,motif,...build},cut:build.wings.map(w=>[...w.cut,...w.rim])}
 }
+const place='vec3(hinge[int(seat.y+.5)].xy+mothPlace(int(seat.y+.5),seat.z,seat.w*.92),0.)'
+// A sheet: seat (side, 0 front 1 middle 2 back).
+const sheet=mothOutline+`
 vec3 surface(vec2 u){
-  float side=seat.x,w=seat.y,a=u.x,v=u.y,g=bornAt(0.,.5*v,.3),r=v*rimAt(w,a)*seat.z*(.25+.75*g);
-  float from=mix(1.16,.02,w),to=mix(-.14,-1.62,w),b=mix(from,to,a)-(1.-g)*(.7-.6*w);
-  float t=second-.06*v-.05*w,air=airOn(0.,side,.25+.7*v,t);
-  vec3 p=vec3(.1+cos(b)*r,2.72+.10*w+sin(b)*r,-.10-.14*w+.10*sin(a*9.)*v*v+(.10+.34*max(0.,air))*v*v*(1.+w)-.22*(1.-g)*v);
-  p.x+=w*.25*tails*smoothstep(.75,1.,v)*exp(-pow((a-.66)*8.5,2.))*sin(6.2832*life*3.+v*2.);
-  return borne(p,0.,side,v,w*.75+.2*a,t);
+  float side=seat.x,k=seat.y,a=across1(u.x),v=u.y;
+  int i=int(k+.5);
+  vec4 c=cut[i],h=hinge[i],free=wingFree(k,side,second-.06*v);
+  float open=free.z,tail=c.w*tailOf(i,a)*smoothstep(.45,1.,v),b=mix(c.x,c.y,a)+tail*free.y*.55,r=v*rimAt(i,a,v)*seat.z*(.30+.70*open);
+  // A wing just unfolded is creased along its veins, then it lies in a shallow bowl.
+  float crease=(.022+.16*(1.-open))*sin(a*37.7)*v*smoothstep(1.,.7,v),bowl=-.10*sin(3.1416*a)*v*(1.-v)*4.*.5;
+  vec3 p=vec3(h.x+cos(b)*r,h.y+sin(b)*r,-.045*k+crease+bowl+tail*free.x*.9+.018*v*v*sin(6.2832*(life*floor(cycle*2.6+.5)+a*1.5)+k*2.+side));
+  return borne(p,k,side,v,v,second);
 }
 `
-const velvet=`
-uniform vec3 deep,body,glow;
-uniform float second,leaves,fades,opens,unfolds,life,scallops,pattern,moons;
+const velvet=mothPaint+`
+uniform float second,leaves,fades,opens,unfolds;
 uniform vec4 strokes[5];
 vec4 paint(Hit h){
-  float a=h.uv.x,v=h.uv.y,w=h.seat.y,flush=0.;
-  for(int i=0;i<5;i++){float u=(second-strokes[i].x)/max(.1,strokes[i].y)+.22-.6*v;flush+=strokes[i].z*smoothstep(-.1,.02,u)*exp(-3.4*max(0.,u));}
-  float n=strata(vec3(a*5.,v*4.,w*9.+pattern)),nap=lattice(vec3(a*90.,v*60.,w*3.)),lit=keyed(h.normal)*.8+.2;
-  float gone=clamp((second-leaves)/fades,0.,1.),left=1.1-1.5*gone-.35*v+.8*(n-.5),born=clamp((second-opens)/(1.2*unfolds),0.,1.)*1.7-v*1.1+.5*(n-.5);
+  float a=across1(h.uv.x),v=h.uv.y,w=h.seat.y*.5,flush=0.;
+  int i=int(h.seat.y+.5);
+  for(int j=0;j<5;j++){float u=(second-strokes[j].x)/max(.1,strokes[j].y)+.22-.6*v;flush+=strokes[j].z*smoothstep(-.1,.02,u)*exp(-3.4*max(0.,u));}
+  float n=strata(vec3(a*5.,v*4.,w*9.+pattern)),gone=clamp((second-leaves)/fades,0.,1.),left=1.1-1.5*gone-.35*v+.8*(n-.5),born=clamp((second-opens-.4*w*unfolds)/unfolds,0.,1.)*1.7-v*1.1+.5*(n-.5);
+  if(opens<0.)born=1.;
+  if(leaves<0.)left=1.;
   if(min(left,born)<=0.)discard;
-  // Night blue at the root, violet in the field, a pale border in waves.
-  float wave=v+.035*sin(a*6.2832*scallops)+.05*(n-.5);
-  vec3 col=mix(vec3(.02,.03,.09),mix(deep*2.,body*.42,.7),smoothstep(.05,.75,wave));
-  col=mix(col,mix(body,vec3(.35,.22,.75),.4)*.62,smoothstep(.10,.0,abs(wave-.62))*.8);
-  col=mix(col,vec3(.03,.03,.10),smoothstep(.05,.0,abs(wave-.76))*.85);
-  col=mix(col,mix(glow,vec3(.75,.80,1.),.5)*.55,smoothstep(.86,.95,wave));
-  col*=(.55+.75*lit)*(.72+.5*nap);
-  // Veins fan out from the shoulder and part once.
-  float lane=a*mix(9.,7.,w),fork=lane+.42*smoothstep(.45,.8,v)*(step(.5,fract(lane))*2.-1.)*.5,vein=smoothstep(.055/max(.25,v),.0,abs(fract(fork)-.5)*1.);
-  col+=mix(body,glow,.55)*vein*(.10+.9*flush)*(1.-.5*v);
-  // The moon: a crescent in a dark round, with a halo of rings.
-  vec2 at=vec2((a-mix(.50,.44,w))*mix(3.1,2.9,w),(v-mix(.58,.52,w))*mix(3.,2.1,w))*mix(1.,1.15,w)/moons;
-  float r=length(at),disc=smoothstep(.36,.33,r),shadow=smoothstep(.30,.27,length(at-vec2(.10,.06))),ring=smoothstep(.035,.0,abs(r-.40))+.55*smoothstep(.03,.0,abs(r-.49));
-  col=mix(col,vec3(.010,.012,.04),smoothstep(.40,.36,r));
-  col+=mix(glow,vec3(.95,.97,1.),.6)*(disc*(1.-shadow)*(1.25+1.3*flush)*(.75+.4*n)+ring*(.35+.8*flush));
-  float rim=smoothstep(.93,1.,v);
-  col+=mix(body,glow,.7)*(.35*rim+.5*fresnel(h.normal,h.view,3.)*.5)+glow*1.6*(exp(-22.*max(0.,left))*step(.001,gone)+exp(-22.*max(0.,born))*step(second,opens+1.4*unfolds));
+  vec3 col=mothPaint(i,a,v,h.normal,flush);
+  col+=mix(body,glow,.7)*(.35*smoothstep(.93,1.,v)+.25*fresnel(h.normal,h.view,3.))+glow*1.6*(exp(-22.*max(0.,left))*step(.001,gone)+exp(-22.*max(0.,born))*step(second,opens+1.9*unfolds));
   return vec4(col,1.);
+}
+`
+// Down at the roots of the wings. seat: side, wing, across it, how far out.
+// trait: dice, length, width, dice.
+const fur=mothOutline+`
+vec3 surface(vec2 u){
+  float side=seat.x,k=seat.y,id=trait.x*31.,v=u.y,open=wingFree(k,side,second).z;
+  int i=int(k+.5);
+  float b=mix(cut[i].x,cut[i].y,seat.z),turn=b+(trait.w-.5)*.9+.5*v*(trait.x-.5)+.06*sin(6.2832*life*floor(cycle*1.7+.5)+id)*v;
+  float grown=(1.-goneAt(k,.0,trait.x))*smoothstep(.1,.6,open),len=trait.y*grown;
+  vec2 root=hinge[i].xy+vec2(cos(b),sin(b))*seat.w,go=vec2(cos(turn),sin(turn));
+  vec3 p=vec3(root+go*len*v+vec2(-go.y,go.x)*(u.x-.5)*trait.z*grown*(1.-.85*v*v),-.045*k+.03+len*(.62*v-.42*v*v)*(.6+.9*trait.w));
+  return borne(p,k,side,.1,.1,second-.10*v);
+}
+`
+const down=`
+uniform vec3 deep,body,glow;
+vec4 paint(Hit h){
+  float v=h.uv.y,lit=keyed(h.normal)*.55+.45;
+  vec3 col=mix(mix(deep*.7+vec3(.012,.012,.03),body*.38,smoothstep(.1,.6,v)),mix(glow,vec3(.78,.76,1.),.6)*.62,smoothstep(.55,1.,v)*(.35+.65*h.trait.w));
+  return vec4(col*lit*(.7+.6*h.trait.x),1.);
 }
 `
 const scale=`
 uniform vec3 deep,body,glow;
 vec4 speck(vec2 f,float speed){float c=smoothstep(1.,.3,length(f*vec2(1.5,1.)));return vec4(mix(body,mix(glow,vec3(.9,.95,1.),.6),.5+.5*f.y)*1.5,c);}
 `
-const kind=({shape})=>({skin,take:[.06,.52,.78],limb:{bend:.4,rise:.1,sweep:.1,lay:[-1.4,-.6]},pairs:()=>[{lift:.62+.15*shape,size:1.06}],
-  rows:[{from:.0,to:.11,long:.40,wide:.055,lift:.12,many:9},{from:.0,to:.08,long:.26,wide:.05,lift:.17,many:9}],
-  dust:{count:620,size:[.010,.028],rise:-.35,air:2.3,spread:.9,stretch:.6,speck:scale}})
+const kind=({build:{wings}},size)=>{
+  const high=[2.80,2.66,2.50]
+  return {take:[.06,.52,.80],limb:{bend:.4,rise:.1,sweep:.1,lay:[-1.2,-.5]},rows:[],
+    pairs:()=>wings.map(({cut},k)=>({lift:(cut.x+cut.y)*.5,spread:cut.z/3.6,high:high[k]})),
+    hang:flaps(wings.map(({cut},k)=>[.09,high[k],[.24,0,-.30][k],cut.z*size])),
+    dust:{count:760,size:[.010,.028],rise:-.35,air:2.3,spread:.9,stretch:.6,speck:scale},events:{many:[240,620,300],force:.8,fall:1.5}}
+}
 
 export default function moonMoth(group,recipe){
-  const form=plan(recipe.seed),w=pinions(group,recipe,form,kind(form)),{detail}=w,size=form.size*(.84+.08*form.shape)
-  const uniforms={...w.uniforms,tails:{value:[.75,1.05,.30][form.layout]},scallops:{value:form.count*2+1},moons:{value:[1,.82,1.22][form.layout]}}
-  surface(group,{name:'Wings',columns:detail.pick(56,34,18),rows:detail.pick(26,16,9),uniforms,detail,shape:w.sheets+sheet,paint:velvet,
-    copies:{count:4,seat:[new Float32Array([-1,1,size,0,1,1,size,0,-1,0,size,0,1,0,size,0]),4],trait:[new Float32Array(16),4]}})
+  const form=plan(recipe.seed),size=form.size*(.84+.08*form.shape),w=pinions(group,recipe,form,kind(form,size)),{detail}=w,wings=[2,1,0].flatMap(k=>[-1,1].map(side=>[side,k,size,0])),{roll}=form
+  const uniforms={...w.uniforms,...mothUniforms(form.build)}
+  surface(group,{name:'Wings',columns:detail.pick(64,36,18),rows:detail.pick(26,16,9),uniforms,detail,shape:w.sheets+sheet,paint:velvet,copies:copiesOf(wings.length,i=>[wings[i],[0,0,0,0]])})
+  surface(group,{name:'Down',columns:1,rows:detail.pick(4,3,2),uniforms,detail,shape:w.sheets+fur,paint:down,copies:copiesOf(detail.copies(780,120),i=>[[i%2?1:-1,(i>>1)%3,roll.next(),.34*roll.next()**1.4*size],[roll.next(),roll.range(.20,.46)*size,roll.range(.016,.034)*[1,1.3,1.8][detail.level],roll.next()]])})
+  flutters(group,w,{place,uniforms,code:mothOutline})
   shine(group,w,{light:.6})
   return w.tick
 }

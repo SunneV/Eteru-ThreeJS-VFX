@@ -28,7 +28,7 @@ vec4 paint(Hit h){float x=1.-abs(h.uv.x*2.-1.),v=h.uv.y,n=streamed(vec3(h.uv.x*2
 const kind=({layout,shape})=>({skin,glass:'light',vane:{full:.58,notch:.3,bow:.42,flutter:2},look:{parts:0,ragged:0},limb:{bend:.98,rise:.36,lay:[-1.75,-.02]},
   pairs:()=>[[{lift:.62+.3*shape,size:1.16}],[{lift:.98+.2*shape,size:1.12},{lift:.04,size:.84}],[{lift:1.14+.15*shape,size:1.04,spread:.92},{lift:.46,size:1.02},{lift:-.30,size:.78,spread:.86}]][layout],
   shed:{count:10,long:.6,wide:.2,air:1.6,fall:-.5,drift:1.6},dust:{count:520,size:[.012,.038],air:1.5,rise:1.35,spread:1.3,stretch:2},
-  strands:[{count:130,from:.03,long:[.1,1.6],wide:[.16,.40],lasts:[.22,.48],drift:'vec3(.45*sin(id+life*12.5664),2.3,-.15)',paint:trail}]})
+  strands:[{count:130,from:.03,long:[.1,1.05],wide:[.16,.40],lasts:[.12,.26],drift:'vec3(.45*sin(id+life*12.5664),2.3,-.15)',paint:trail}]})
 export default function wingsOfFire(group,recipe){
   const form=plan(recipe.seed),w=pinions(group,recipe,form,kind(form))
   shine(group,w,{light:1.3,air:1.2})

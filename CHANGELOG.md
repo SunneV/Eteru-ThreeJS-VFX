@@ -4,6 +4,10 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Watch a moth fly like a moth. [Moon Moth](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2849) has three pairs of wings now, and each wing swings on its own hinge with its own weight. They unfold, shiver to warm up, clap over the back and glide, the front pair always a moment ahead of the others. The hardest flap throws off small moths, and at the end the big one falls apart into them.
+- Roll the seed for another moth. The rim of every wing, the tails, the scallops, the veins and the bands are drawn anew, with moon phases, eyes, a chain of moons or clear windows painted on them.
+- See the flames of [Wings of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=433) stay short. They no longer curl into thin loops when the wings turn round.
+
 ## [2026.12.28] - 2026-12-27 · True to their matter
 
 - See what the wings are made of. [Midnight Plume](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103) is black like a raven, with a cold gloss that turns violet in the stroke. [Crystal Lullaby](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167) is cut glass, dark between bright facets. [Exiles' Tears](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136) is night rain, and the coal of [Ashen Stair](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127) stays black while the stroke fans its embers.
