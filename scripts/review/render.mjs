@@ -6,6 +6,8 @@ import {parseArgs} from 'node:util'
 import {createRenderer} from '../../mcp/render/browser.mjs'
 import {diagnostic} from '../../mcp/diagnostics.mjs'
 import {planCombat,readCombat} from '../../src/api/index.js'
+import {applyBarriers} from '../../src/combat/defenses.js'
+import {applyGroupWard} from '../../src/combat/groupWard.js'
 import {defaultState} from '../../src/api/state.js'
 import {initialState} from '../../src/ui/editorSettings.js'
 import {previewLink,variants} from './model.js'
@@ -70,7 +72,9 @@ async function capture(renderer,source,file,poster){
   const data=Buffer.concat(bytes),temp=file+'.'+process.pid+'.tmp.'
   const track=temp+'pcm'
   try{
-    const audio=fleet?printMix(plan,track):[]
+    // A barrier that cracks or breaks has to be heard as well as seen.
+    const heard=plan&&(fleet?plan:applyBarriers(applyGroupWard(plan)))
+    const audio=plan?printMix(heard,track,doc.combat.skin):[]
     const loop=still?['-vf','loop=loop='+count+':size=1:start=0','-frames:v',String(count)]:[]
     encode(temp+'mp4',data,[...audio,...loop,'-pix_fmt','yuv420p','-preset','veryfast','-crf','15',
       '-c:v','libx264','-threads','4','-movflags','+faststart'],fps)

@@ -107,7 +107,6 @@ export function mountCombatView(){
       if(tool)tool.hidden=space
     }
     const speaker=$('[data-battle=sfx]')
-    speaker.hidden=!space
     speaker.setAttribute('aria-pressed',String(!!audio))
     speaker.title=t(audio?'controls.mutePreview':'controls.enableImpactSounds')+' (M)'
     speaker.setAttribute('aria-label',speaker.title)

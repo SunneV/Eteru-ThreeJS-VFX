@@ -1,0 +1,656 @@
+{
+  "origin": "Generated for Eteru VFX with ElevenLabs Sound Effects",
+  "engine": "eleven_text_to_sound_v3",
+  "license": "ElevenLabs customer output under the project account terms. No provider credentials are included.",
+  "url": "https://elevenlabs.io/docs/overview/capabilities/sound-effects",
+  "mastering": "Each file is trimmed to its attack, levelled by ear-weighted loudness and faded out. Risers are turned round where the source decayed, so they end at their loudest point.",
+  "effects": [
+    {
+      "id": "angel_dive",
+      "takes": 1,
+      "duration": 2.2,
+      "seconds": [
+        1.437
+      ],
+      "prompt": "An angel dives from the sky with a lance of light: quickly growing rush of air and radiant hum, ends abruptly at its loudest point. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "angel_hit",
+      "takes": 1,
+      "duration": 4,
+      "seconds": [
+        2.969
+      ],
+      "prompt": "Epic magic explosion: instant bright loud blast with glass shatter at the very start, deep boom and sparkling debris falling. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "angel_wings",
+      "takes": 1,
+      "duration": 1.8,
+      "seconds": [
+        1.203
+      ],
+      "prompt": "Two huge feathered wings open powerfully: one strong deep whoosh with many large feathers rustling. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "arrow_hit",
+      "takes": 3,
+      "duration": 0.8,
+      "seconds": [
+        0.5,
+        0.48,
+        0.5
+      ],
+      "prompt": "A magic arrow punches into armor: hard thud, wood shaft vibrating and a small burst of sparks. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "beam",
+      "takes": 2,
+      "duration": 2.4,
+      "seconds": [
+        2.206,
+        2.236
+      ],
+      "prompt": "A continuous magical beam of pure energy: hard burst at the start, then a dense roaring sustained ray with electric grit, steady until the end. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "blast",
+      "takes": 2,
+      "duration": 2.6,
+      "seconds": [
+        1.926,
+        1.837
+      ],
+      "prompt": "Tight powerful grenade like explosion, instant loud crack at the very start, punchy bass, dirt and debris falling. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "blink",
+      "takes": 2,
+      "duration": 0.7,
+      "seconds": [
+        0.335,
+        0.335
+      ],
+      "prompt": "A short magical blink: quick inverted air pop and a tiny electric shimmer. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "bolt",
+      "takes": 4,
+      "duration": 1.6,
+      "seconds": [
+        1.393,
+        1.253,
+        1.193,
+        1.383
+      ],
+      "prompt": "A magical lightning bolt strikes at close range: deafening dry electric crack, then violent sizzling discharge. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "bow",
+      "takes": 3,
+      "duration": 0.8,
+      "seconds": [
+        0.305,
+        0.325,
+        0.34
+      ],
+      "prompt": "A powerful longbow is released: deep string snap and a fast arrow whistle away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "bow_draw",
+      "takes": 1,
+      "duration": 1,
+      "seconds": [
+        0.409
+      ],
+      "prompt": "A strong wooden longbow is drawn: creaking wood and tightening string, tension rising, ends at the tightest point. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "chain",
+      "takes": 3,
+      "duration": 0.9,
+      "seconds": [
+        0.245,
+        0.405,
+        0.51
+      ],
+      "prompt": "Electricity jumps from one target to the next: quick sharp arc snap with bright buzzing crackle. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "charge_eclipse",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.706
+      ],
+      "prompt": "Cinematic dark energy riser: distorted growling electricity swells from silence to maximum intensity, then stops. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "charge_fire",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.472
+      ],
+      "prompt": "Cinematic fire riser: roaring flames swell from silence to maximum intensity, crackling, then stop. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "charge_ice",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.616
+      ],
+      "prompt": "Cinematic ice riser: freezing crystals crackle and shimmer from silence to maximum intensity, then stop. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "charge_light",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.397
+      ],
+      "prompt": "Cinematic holy magic riser: glowing choir like shimmer without voices, bright energy swells from silence to maximum, then stops. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "charge_lunar",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.487
+      ],
+      "prompt": "Cinematic electric crystal riser: humming plasma energy swells from silence to maximum intensity, then stops. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "charge_wind",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.736
+      ],
+      "prompt": "Cinematic wind riser: whirling gust swells from silence to a howling maximum, then stops. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "clash",
+      "takes": 3,
+      "duration": 1.4,
+      "seconds": [
+        0.625,
+        0.809,
+        0.713
+      ],
+      "prompt": "Two heavy swords clash hard: loud steel impact, bright sparks and a long natural ringing blade. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "crater",
+      "takes": 2,
+      "duration": 2.2,
+      "seconds": [
+        1.872,
+        1.872
+      ],
+      "prompt": "The stone ground breaks open under a mighty blow: deep crack, slabs lifting and crumbling rubble. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "crossbow",
+      "takes": 3,
+      "duration": 0.9,
+      "seconds": [
+        0.62,
+        0.585,
+        0.57
+      ],
+      "prompt": "A heavy crossbow fires: hard mechanical click, thick string slam and a bolt hissing away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "cut",
+      "takes": 3,
+      "duration": 1,
+      "seconds": [
+        0.38,
+        0.44,
+        0.365
+      ],
+      "prompt": "A heavy sword cuts through leather and armor: hard steel impact, a thick body thud and ringing blade. No blood sounds. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "dash",
+      "takes": 3,
+      "duration": 0.8,
+      "seconds": [
+        0.6,
+        0.56,
+        0.575
+      ],
+      "prompt": "A fighter dashes forward at superhuman speed: tight explosive air burst and rushing cloth. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "dodge",
+      "takes": 2,
+      "duration": 1.6,
+      "seconds": [
+        1.183,
+        0.869
+      ],
+      "prompt": "Slow motion whoosh passing very close, bullet time effect, deep and airy. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "field",
+      "takes": 1,
+      "duration": 8,
+      "seconds": [
+        8.0
+      ],
+      "prompt": "A quiet open meadow at night: soft cool wind over grass and stones, very distant low rumble. Even and calm without any events, no insects, no birds. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "furrow",
+      "takes": 2,
+      "duration": 2,
+      "seconds": [
+        1.358,
+        1.523
+      ],
+      "prompt": "A magical blade wave plows through the ground: stone splits open, earth and gravel rip upward in a fast rolling line. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "gather",
+      "takes": 1,
+      "duration": 2,
+      "seconds": [
+        1.362
+      ],
+      "prompt": "All air and light are sucked into a tiny star: fast reverse whoosh with rising whine and deep pressure, ends abruptly at its loudest point. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "guard",
+      "takes": 3,
+      "duration": 1,
+      "seconds": [
+        0.63,
+        0.645,
+        0.739
+      ],
+      "prompt": "A warrior blocks a magical blow with raised arms: hard heavy thud with a short spark burst and boots sliding on gravel. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "hit_eclipse",
+      "takes": 2,
+      "duration": 1.9,
+      "seconds": [
+        1.677,
+        1.722
+      ],
+      "prompt": "A dark energy explosion on impact: savage low distorted boom, tearing electricity, shadow matter ripping apart. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "hit_fire",
+      "takes": 3,
+      "duration": 2,
+      "seconds": [
+        1.617,
+        1.712,
+        1.687
+      ],
+      "prompt": "A fireball strikes a body and explodes: heavy punchy blast, bursting flames and flying embers. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "hit_ice",
+      "takes": 3,
+      "duration": 1.9,
+      "seconds": [
+        1.307,
+        1.503,
+        1.278
+      ],
+      "prompt": "An ice spell strikes and bursts: heavy frozen impact, thick ice shatters into many shards that scatter over stone. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "hit_light",
+      "takes": 2,
+      "duration": 1.8,
+      "seconds": [
+        1.606,
+        1.522
+      ],
+      "prompt": "Bright magic explosion: instant loud blast with sparkling glass shards and deep bass. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "hit_lunar",
+      "takes": 2,
+      "duration": 1.8,
+      "seconds": [
+        1.541,
+        1.592
+      ],
+      "prompt": "Electric crystal explosion: instant loud blast with crackling electricity and shattering glass. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "hit_wind",
+      "takes": 2,
+      "duration": 1.7,
+      "seconds": [
+        0.824,
+        1.243
+      ],
+      "prompt": "A wind blast strikes: massive air slam, cloth ripping, dust and small stones thrown away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "kiln",
+      "takes": 1,
+      "duration": 3,
+      "seconds": [
+        2.77
+      ],
+      "prompt": "A furnace of lightning and fire: roaring heat builds with hammering electric strikes and bursts open in a violent blast. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "knock",
+      "takes": 2,
+      "duration": 1,
+      "seconds": [
+        0.585,
+        0.635
+      ],
+      "prompt": "Heavy body hit and thrown: deep punch impact at the very start with fast cloth whoosh. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "land",
+      "takes": 2,
+      "duration": 1,
+      "seconds": [
+        0.844,
+        0.764
+      ],
+      "prompt": "A body in armor crashes onto stony ground and slides: heavy thud, gravel and cloth. No voice. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "meteor_fall",
+      "takes": 2,
+      "duration": 3.2,
+      "seconds": [
+        2.499,
+        1.886
+      ],
+      "prompt": "A burning meteor falls from the sky straight at the listener: distant roar grows quickly into a screaming, thundering rush of fire, ends abruptly at its loudest point. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "meteor_hit",
+      "takes": 2,
+      "duration": 4.5,
+      "seconds": [
+        3.462,
+        3.668
+      ],
+      "prompt": "Massive meteor impact explosion: instant loud crack and boom at the very start, rocks shattering and falling debris. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "nova",
+      "takes": 1,
+      "duration": 4.5,
+      "seconds": [
+        3.388
+      ],
+      "prompt": "Huge cinematic explosion with a sharp loud crack at the very start, then deep boom, roaring fire and long rumbling debris tail. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "orchard",
+      "takes": 1,
+      "duration": 2.8,
+      "seconds": [
+        2.116
+      ],
+      "prompt": "A grove of glass trees grows out of the ground at great speed with ringing crystal branches, then shatters into countless pieces. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "phoenix_birth",
+      "takes": 1,
+      "duration": 3.2,
+      "seconds": [
+        2.859
+      ],
+      "prompt": "A phoenix is born from embers: small crackles grow into spiraling flames, then a huge burst of fire as giant burning wings open. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "phoenix_cry",
+      "takes": 2,
+      "duration": 2,
+      "seconds": [
+        1.577,
+        1.612
+      ],
+      "prompt": "The cry of a giant phoenix: a majestic piercing eagle scream, deep and layered with roaring fire, echoing over mountains. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "phoenix_dive",
+      "takes": 1,
+      "duration": 2.6,
+      "seconds": [
+        1.676
+      ],
+      "prompt": "Fast fiery whoosh diving from the sky getting louder and louder, roaring flames and screaming air. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "phoenix_hit",
+      "takes": 1,
+      "duration": 4.5,
+      "seconds": [
+        3.852
+      ],
+      "prompt": "Enormous fireball explosion: instant loud blast at the very start, roaring wall of flames, crackling burning embers. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "pillar",
+      "takes": 1,
+      "duration": 2.8,
+      "seconds": [
+        2.315
+      ],
+      "prompt": "Giant laser beam slams down from the sky: instant heavy impact at the very start, then dense roaring energy hum fading out. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "shard",
+      "takes": 4,
+      "duration": 0.7,
+      "seconds": [
+        0.42,
+        0.36,
+        0.385,
+        0.415
+      ],
+      "prompt": "One small magical crystal arrow falls and bursts on stone: sharp tick, small bright shatter. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "shot_eclipse",
+      "takes": 2,
+      "duration": 1.3,
+      "seconds": [
+        1.193,
+        1.029
+      ],
+      "prompt": "A dark energy blast is fired: brutal low distorted punch, crackling red lightning and a ghostly tearing trail. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "shot_fire",
+      "takes": 2,
+      "duration": 1.3,
+      "seconds": [
+        1.029,
+        1.034
+      ],
+      "prompt": "A fireball is hurled: sharp ignition punch, then a thick roaring flame rushes away through the air. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "shot_ice",
+      "takes": 2,
+      "duration": 1.2,
+      "seconds": [
+        0.949,
+        1.099
+      ],
+      "prompt": "An ice spell is hurled: hard crystalline crack, then a freezing whistling rush of frost flying away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "shot_light",
+      "takes": 2,
+      "duration": 1.2,
+      "seconds": [
+        0.894,
+        0.819
+      ],
+      "prompt": "A bolt of holy light is fired: bright powerful burst with deep pulse, a shimmering ray races away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "shot_lunar",
+      "takes": 2,
+      "duration": 1.1,
+      "seconds": [
+        0.903,
+        0.803
+      ],
+      "prompt": "Magic energy projectile cast: instant electric zap with deep bass pulse, flying away. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "shot_wind",
+      "takes": 2,
+      "duration": 1.2,
+      "seconds": [
+        0.834,
+        0.914
+      ],
+      "prompt": "A blade of wind is released: hard air snap, then a fast slicing gust tears away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "storm",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        1.766
+      ],
+      "prompt": "A small black thunder cloud gathers overhead: low growling rumble, wind and electric crackles growing stronger. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "swing",
+      "takes": 4,
+      "duration": 0.7,
+      "seconds": [
+        0.33,
+        0.335,
+        0.26,
+        0.181
+      ],
+      "prompt": "One very fast powerful sword swing, sharp steel cutting air with a tight whoosh. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "teleport",
+      "takes": 2,
+      "duration": 1.2,
+      "seconds": [
+        1.024,
+        0.934
+      ],
+      "prompt": "A magical teleport: air collapses with a deep soft thump, sparkling particles rush away and snap back into place. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "thunder",
+      "takes": 2,
+      "duration": 3.8,
+      "seconds": [
+        3.228,
+        3.438
+      ],
+      "prompt": "A gigantic lightning strike hits the ground right here: ripping sky crack, massive ground shaking boom and rolling thunder. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "urchin",
+      "takes": 1,
+      "duration": 1.8,
+      "seconds": [
+        1.387
+      ],
+      "prompt": "A ball of electric spikes snaps open: many needles of lightning shoot out in all directions with rapid crackling bursts. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "volley",
+      "takes": 1,
+      "duration": 1.8,
+      "seconds": [
+        0.793
+      ],
+      "prompt": "Rapid series of ten magic swords launching one after another, each a sharp whoosh. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "vortex",
+      "takes": 1,
+      "duration": 2.4,
+      "seconds": [
+        2.076
+      ],
+      "prompt": "A spinning vortex beam: hard burst at the start, then a roaring drilling whirl of energy, rotating quickly, steady until the end. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "ward_break",
+      "takes": 2,
+      "duration": 2.8,
+      "seconds": [
+        2.146,
+        2.256
+      ],
+      "prompt": "A huge magical glass dome shatters: massive impact, thousands of thick shards burst outward and rain down, energy dies away. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "ward_crack",
+      "takes": 2,
+      "duration": 1.6,
+      "seconds": [
+        1.138,
+        1.069
+      ],
+      "prompt": "A thick magical glass barrier cracks under pressure: heavy impact and long branching ice like cracks spreading. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "ward_hit",
+      "takes": 4,
+      "duration": 1.5,
+      "seconds": [
+        1.118,
+        1.094,
+        0.989,
+        1.198
+      ],
+      "prompt": "A spell strikes a magical barrier: deep muffled boom and a thick glass dome rings and hums, ripples fading. Starts immediately. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "ward_up",
+      "takes": 2,
+      "duration": 1.1,
+      "seconds": [
+        0.994,
+        0.979
+      ],
+      "prompt": "A magical barrier unfolds: quick rising glassy hum that locks into place with a soft deep pulse. Isolated, high fidelity cinematic fantasy game sound design. No music, no voices."
+    },
+    {
+      "id": "wave",
+      "takes": 3,
+      "duration": 1.1,
+      "seconds": [
+        0.844,
+        0.754,
+        0.769
+      ],
+      "prompt": "Energy sword slash projectile: instant sharp whoosh with electric hum flying away. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "wingbeat",
+      "takes": 3,
+      "duration": 1.1,
+      "seconds": [
+        0.704,
+        0.829,
+        0.739
+      ],
+      "prompt": "One powerful wing flap of a huge dragon, deep heavy whoosh of air. Starts immediately. Professional sound design library quality, close, clean, no music, no voices."
+    }
+  ]
+}

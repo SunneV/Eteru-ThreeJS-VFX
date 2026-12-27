@@ -33,11 +33,12 @@ The WebP data in `src/ui/impactFrames.js`, `src/ui/frames.js`, `src/ui/featured.
 `src/engine/flat/plates.js` was rendered from the procedural
 effects, terrain and portal shaders in the project.
 
-The VFX and Fantasy Combat workspaces synthesize impact and flight noises from filtered noise.
+The VFX workspace synthesizes impact and flight noises from filtered noise.
 
-Space Combat plays 16 local sound effects generated for Eteru VFX with ElevenLabs Sound Effects.
-The [sound manifest](assets/audio/space/source.json) lists the model, prompts and durations.
-Keep the manifest with the bank. Use of these outputs is subject to the project account terms.
+Combat plays local sound effects generated for Eteru VFX with ElevenLabs Sound Effects: 58 files for
+Space and 127 for Fantasy. The [Space manifest](assets/audio/space/source.json) and the
+[Fantasy manifest](assets/audio/combat/source.json) list the model, prompts and durations.
+Keep each manifest with its bank. Use of these outputs is subject to the project account terms.
 The editor operates offline after the assets have loaded.
 
 Survival also uses 47 Ogg Vorbis effects from Atelier Eteru. Its

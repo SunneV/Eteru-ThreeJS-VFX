@@ -4,6 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Hear every fight in Combat. Press **M** in [Space](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space) or in Fantasy, which was silent until now. 185 new recordings give each weapon, element, shield and explosion a voice of its own, most of them in several takes. Before a reactor blows or a phoenix lands, everything else goes quiet for a moment, and stacked explosions keep their punch.
 - Fly around the world on New Year's Eve. The scene [New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year) is one calm flight in a circle now, 67 seconds with music. Rockets burst one after another, their sparks settle into a flag, and each flag says Happy New Year in the language of its country. At the end all eighteen flags stand together, and the new year catches fire.
 - Lead the look of a camera along a path. A shot of a scene takes `aimPath` beside `path`, each with up to 64 places, so one long flight needs one shot. With `viewWidth` a phone held upright gets a wider lens, and the flags stay whole.
 - Read glowing letters without a double. The light that runs out to both sides of a bright shape is soft now. Before, it drew the shape again beside itself, which showed most next to words of fire on a dark sky.

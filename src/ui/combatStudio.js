@@ -10,7 +10,7 @@ import {attacks,combatConfig} from '../combat/plan.js'
 import {combatLink} from '../combat/links.js'
 import {combatSettings,createCombat} from '../combat/runtime.js'
 import {mountCombatView} from './combatView.js'
-import {fleetMixer} from './fleetSound.js'
+import {combatMixer} from './combatSound.js'
 export {combatPage} from './combatPanel.js'
 
 export function startCombat({stage,base,initial,onClose,toast,timeline,fullscreen,linkedTheme,sound}){
@@ -21,7 +21,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     look:base,repeat:true,shuffle:initial?.shuffle??fresh,
     page:0,arenas:{},undo:[],redo:[],mistOpen:false,take:null,player:null
   }
-  const mix=fleetMixer()
+  const mix=combatMixer()
   let playing=true,speed=1,time=0,now=0,settings,track
   const attackURL=()=>location.pathname+combatLink(session.config)+'&style='+session.look.style
   const syncURL=()=>history.replaceState(null,'',attackURL()+(session.shuffle?'&shuffle=1':''))
@@ -64,7 +64,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
     session.take=(!session.player&&stage.takeCombat?.(JSON.stringify(config)))||createCombat(config,session.player)
     settings={...combatSettings(config,session.look),duration:session.take.duration,repeat:session.repeat}
     sound?.stop()
-    track=config.type==='space'?mix(session.take.plan):null
+    track=session.player?null:mix(session.take.plan,config.skin)
     stage.configureCombat(session.take,settings,!!session.player)
     timeline.setCombat(session.take.plan,config)
     viewport.layout()
@@ -96,6 +96,7 @@ export function startCombat({stage,base,initial,onClose,toast,timeline,fullscree
       session.player.cancel();session.player.active=session.player.review=true;session.player.sustain=0
       session.player=null
       session.config={...session.config,power:session.take.plan.config.power}
+      track=mix(session.take.plan,session.config.skin)
       syncURL()
       show();stage.reset()
     }

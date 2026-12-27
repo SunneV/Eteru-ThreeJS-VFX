@@ -10,7 +10,7 @@ import {prepare,readStatus} from '../scripts/review/prepare.mjs'
 import {jobs,revised} from '../scripts/review/render.mjs'
 import {filterRows,nextReview,previewLink,reviews} from '../scripts/review/model.js'
 import {sequence,soundtrack} from '../scripts/review/sequence.mjs'
-import {sampleRate} from '../src/combat/space/sound.js'
+import {sampleRate} from '../src/combat/mixer.js'
 import {reviewServer} from '../scripts/review/server.mjs'
 import {initialState} from '../src/ui/editorSettings.js'
 

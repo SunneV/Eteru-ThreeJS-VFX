@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {createRenderer} from '../../mcp/render/browser.mjs'
 import {diagnostic} from '../../mcp/diagnostics.mjs'
 import {defaultState} from '../../src/api/state.js'
-import {sampleRate} from '../../src/combat/space/sound.js'
+import {sampleRate} from '../../src/combat/mixer.js'
 import {prepare,reviewDir} from './prepare.mjs'
 import {sequence,soundtrack} from './sequence.mjs'
 

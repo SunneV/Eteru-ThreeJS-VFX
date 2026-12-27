@@ -59,7 +59,7 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
     if(!action)return
     const [key,value]=action.split(':')
     const space=session.config.type==='space'
-    if(key==='sfx'){if(space)toggleSound();return}
+    if(key==='sfx'){toggleSound();return}
     if(key==='arena'){
       if(space===(value==='space'))return
       if(session.undo.length>=50)session.undo.shift()
@@ -185,7 +185,7 @@ export function bindCombatControls(session,{view,stage,viewport,toast,fullscreen
     const cmd={Space:'toggle',KeyR:'restart',Comma:'frameBack',Period:'frameNext',KeyT:'foldTime',KeyI:'markIn',KeyO:'markOut',KeyP:'rangeLoop'}[e.code]
     if(cmd){e.preventDefault();action(cmd);return}
     const key=(e.ctrlKey||e.metaKey)?({KeyZ:e.shiftKey?'redo':'undo',KeyY:'redo'})[e.code]:
-      ({KeyL:'roll',KeyM:session.config.type==='space'?'sfx':null,KeyK:'catalog',KeyC:'view',KeyG:manualControlEnabled?'manual':null,KeyF:'full',Digit0:'camera',Minus:'out',Equal:'in'})[e.code]
+      ({KeyL:'roll',KeyM:'sfx',KeyK:'catalog',KeyC:'view',KeyG:manualControlEnabled?'manual':null,KeyF:'full',Digit0:'camera',Minus:'out',Equal:'in'})[e.code]
     if(key&&!e.repeat){e.preventDefault();$('[data-battle='+key+']')?.click()}
   }
   return {

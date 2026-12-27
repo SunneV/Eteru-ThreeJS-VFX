@@ -79,6 +79,7 @@ The GPU simulation follows the ground-flow approach in Atelier Eteru. Combat use
 
 - Scrub in seconds or select a clip. Motion, charge, flight or strike and impact share the scene timeline. **Sequencer** adds an individual track per NPC. The marker tooltip gives the precise time for each projectile.
 - **Space** toggles playback. **R** restarts. Comma and period step by 1/60 s. **I**, **O** and **P** select and loop a range. **T** folds the tracks. **C** toggles the side and cinematic cameras. **0** resets the camera.
+- **M** or the speaker turns on the sound. It follows the playhead, the speed and the pause, and a recorded clip keeps it. Every element has its own voice when it gathers, leaves the hand and lands. A guard rings, a barrier cracks before it breaks, and heavy blows are followed by the ground. The recordings come from [the local bank](../assets/audio/combat/source.json).
 - The preview plays the configured sequence automatically. Manual WASD control is disabled. A shared link includes the combat recipe and look.
 
 ## Implementation and extension

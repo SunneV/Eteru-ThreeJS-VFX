@@ -3,86 +3,252 @@
   "engine": "eleven_text_to_sound_v3",
   "license": "ElevenLabs customer output under the project account terms. No provider credentials are included.",
   "url": "https://elevenlabs.io/docs/overview/capabilities/sound-effects",
+  "mastering": "Each file is trimmed to its attack, levelled by ear-weighted loudness and faded out. Risers are turned round where the source decayed, so they end at their loudest point.",
   "effects": [
     {
-      "id": "jump",
-      "duration": 2.45,
-      "prompt": "Sudden displaced air and a deep subsonic thwump at the very beginning as a huge interstellar battleship drops into normal space. Fine electric tearing snaps back into a narrowing pressure wave tail. Dramatic dry sci-fi sound effect. No music or voices."
-    },
-    {
-      "id": "ignition",
-      "duration": 2.35,
-      "prompt": "Reactor igniting on a massive ship: two mechanical clutches engage, then a huge thruster roars up, smooth bass swell with high plasma fizz that trails away. A single isolated cinematic spacecraft engine startup sound. No music or voices."
+      "id": "arc",
+      "takes": 3,
+      "duration": 1.3,
+      "seconds": [
+        1.099,
+        1.223,
+        1.137
+      ],
+      "prompt": "Heavy laser beam cannon: instant loud electric zap with dense buzzing beam, stops sharply. Professional sound design library quality, close, clean, no music, no voices.",
+      "alternate": "A heavy energy lance fires: violent high voltage snap, then a dense buzzing beam burning through the air with a low growl, cut off sharply. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     },
     {
       "id": "battery",
-      "duration": 1.72,
-      "prompt": "One enormous electromagnetic naval cannon shot. Immediate hard steel kick, sharp capacitor crack, two heavy recoil piston impacts, low resonating industrial tail. A punchy film sound effect. No music or voices."
+      "takes": 3,
+      "duration": 2.2,
+      "seconds": [
+        1.851,
+        1.447,
+        1.258
+      ],
+      "prompt": "One shot of an enormous battleship turret: brutal low cannon punch, steel recoil slamming back, sharp electric crack on top, deep echo rolling away inside a metal hull. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     },
     {
       "id": "bolt",
-      "duration": 0.83,
-      "prompt": "A single nimble fighter weapon blast. Instant crisp electric snap into a focused descending laser bolt whip with a very short low mechanical tail. Close dry sci-fi effect. No music or voices."
-    },
-    {
-      "id": "field",
-      "duration": 1.62,
-      "prompt": "A single powerful hit on an energy shield. Immediate glassy knock and a wide heavy downward warping electric membrane resonance, resolving to soft fizz, clean sci-fi impact. No music or voices."
-    },
-    {
-      "id": "fracture",
-      "duration": 2.15,
-      "prompt": "One thick force field collapsing, huge immediate impact followed by sharp crystalline shearing in a cascade, tumbling rattling shards and a sudden implosion of air. Dry cinematic game effect. No music or voices."
+      "takes": 4,
+      "duration": 0.9,
+      "seconds": [
+        0.784,
+        0.769,
+        0.724,
+        0.709
+      ],
+      "prompt": "One fast starfighter laser cannon shot: hard snappy attack, bright tearing zap that falls quickly in pitch, small punchy low end, very short tail. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     },
     {
       "id": "breach",
-      "duration": 1.35,
-      "prompt": "A hypervelocity projectile punching through thick metal armor: instant punchy metal slam followed by gritty short tearing metal shards, bass ringing through the hull. Close, aggressive, isolated. No music or voices."
+      "takes": 4,
+      "duration": 1.7,
+      "seconds": [
+        1.438,
+        1.483,
+        1.323,
+        1.443
+      ],
+      "prompt": "A projectile smashes through a battleship hull: savage metal slam, armor plates tearing open, a burst of fire and small metal fragments scattering. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "burst",
+      "takes": 3,
+      "duration": 2.2,
+      "seconds": [
+        1.877,
+        1.842,
+        1.952
+      ],
+      "prompt": "Small spaceship explosion: instant loud crack at the very start, punchy boom, metal shrapnel flying. Professional sound design library quality, close, clean, no music, no voices."
     },
     {
       "id": "core",
-      "duration": 3.65,
-      "prompt": "Capital ship reactor detonation. Immediate thunderous low blast, two staggered smaller bursting tanks and shredded metal, roiling thunder tail slowly diminishing. A powerful cinematic explosion with detailed transients. No music or voices."
+      "takes": 2,
+      "duration": 5.5,
+      "seconds": [
+        4.276,
+        4.521
+      ],
+      "prompt": "The reactor of a kilometer long battleship explodes: an apocalyptic sharp first blast, then an even deeper second blast wave, collapsing steel, roaring fire and a very long thunderous sub bass tail. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     },
     {
-      "id": "flyby",
-      "duration": 1.5,
-      "prompt": "One small interceptor passes the listener at great speed, engine swells from far away to a razor sharp doppler whoosh then drops rapidly in pitch as it recedes. Isolated stereo flyby. No music or voices."
-    },
-    {
-      "id": "missile",
-      "duration": 1.27,
-      "prompt": "Single rocket launching from a mechanical rail, a quick hard pneumatic kick followed by a streak of rushing hot exhaust fading into the distance. Dry sci-fi missile effect. No music or voices."
-    },
-    {
-      "id": "arc",
-      "duration": 1.08,
-      "prompt": "Single fast energy beam. Abrupt high voltage snap with sizzly buzzing on the way out and a falling short electric chirp. Isolated hard science-fiction weapon effect, no gunshot. No music or voices."
-    },
-    {
-      "id": "rail",
-      "duration": 1.37,
-      "prompt": "A single extreme velocity rail cannon discharge: a needle crack, a sharp fast electric whip past the listener, then a short low piston kick with a metallic clank. No music or voices."
-    },
-    {
-      "id": "plasma",
-      "duration": 1.32,
-      "prompt": "One plasma emitter releases a heavy ball of energy, low electrical pulse and liquid searing rush of expanding gas. A big rounded sci-fi thud, immediate attack, fast fade. No music or voices."
-    },
-    {
-      "id": "shear",
-      "duration": 2.52,
-      "prompt": "Huge steel ship hull buckling and twisting in half, tearing struts cascade down the deck, grinding stressed metal moan and fragments rattling away. Isolated dramatic industrial sound design. No music or voices."
+      "id": "debris",
+      "takes": 2,
+      "duration": 3,
+      "seconds": [
+        2.605,
+        2.44
+      ],
+      "prompt": "Wreckage after an explosion in space: heavy metal chunks tumble and clang softly, sparks crackle, small fragments rain against a hull and drift away. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     },
     {
       "id": "drive",
-      "duration": 5.81,
-      "prompt": "Steady low rolling turbine rumble from inside a very large moving spaceship, slow evolving deep airy thrust with fine engine grit and a very distant turbine whistle. A constant neutral mechanical ambience with no beats, no dramatic hit. No music or voices."
+      "takes": 1,
+      "duration": 8,
+      "seconds": [
+        8.0
+      ],
+      "prompt": "Inside space beside a gigantic cruiser: steady deep engine drone, slow heavy sub bass pulsation, soft plasma hiss, faint metallic hull resonance. Even and calm without any events. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "field",
+      "takes": 4,
+      "duration": 1.8,
+      "seconds": [
+        1.513,
+        1.523,
+        1.428,
+        1.433
+      ],
+      "prompt": "A cannon shell strikes a spaceship energy shield: hard muffled boom, the force field rings like thick electric glass, waves of energy ripple outward and fizz out. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "flyby",
+      "takes": 3,
+      "duration": 1.8,
+      "seconds": [
+        1.557,
+        1.473,
+        1.453
+      ],
+      "prompt": "Fast jet fighter spaceship flyby, aggressive roaring whoosh passing very close with strong doppler. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "fracture",
+      "takes": 2,
+      "duration": 2.8,
+      "seconds": [
+        2.306,
+        2.186
+      ],
+      "prompt": "A starship energy shield collapses: huge impact, a giant sheet of electric glass shatters into thousands of pieces, a power down groan and sparks fading. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "ignition",
+      "takes": 2,
+      "duration": 3,
+      "seconds": [
+        2.83,
+        2.665
+      ],
+      "prompt": "Huge rocket engine ignition: instant metallic clunk, then a powerful roaring thrust swell. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "inhale",
+      "takes": 1,
+      "duration": 1.3,
+      "seconds": [
+        0.873
+      ],
+      "prompt": "A reactor implodes before exploding: energy, air and metal are sucked inward with a fast rising whine and rumble that ends abruptly at its loudest point. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "jump",
+      "takes": 2,
+      "duration": 3,
+      "seconds": [
+        0.804,
+        0.774
+      ],
+      "prompt": "A colossal warship drops out of hyperspace: a tight electric rip, then one gigantic sub bass boom that shakes the room, air rushing back and a long dark rumbling tail. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "missile",
+      "takes": 3,
+      "duration": 1.8,
+      "seconds": [
+        1.428,
+        1.458,
+        1.403
+      ],
+      "prompt": "One heavy missile leaves its launch tube: pneumatic thump, ignition burst, then a fierce crackling rocket rushing away into the distance. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     },
     {
       "id": "pass",
-      "duration": 0.76,
-      "prompt": "An isolated laser round narrowly whips past, extremely fast pitch drop followed by a sharp compressed air snap. A short futuristic flyby with a hard Doppler transient. No music or voices."
+      "takes": 3,
+      "duration": 0.9,
+      "seconds": [
+        0.754,
+        0.674,
+        0.714
+      ],
+      "prompt": "A laser bolt misses by a hand width: extremely fast doppler zip with a crackling electric tail, sharp and dry. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "plasma",
+      "takes": 3,
+      "duration": 1.6,
+      "seconds": [
+        1.183,
+        1.103,
+        1.193
+      ],
+      "prompt": "A plasma mortar fires: thick wet electric thump, a heavy glob of superheated gas roars out, bubbling and searing as it flies away. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices.",
+      "alternate": "Plasma cannon shot: instant loud electric blast with heavy bass and sizzling energy flying away. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "prism",
+      "takes": 2,
+      "duration": 1.6,
+      "seconds": [
+        1.268,
+        1.288
+      ],
+      "prompt": "A crystalline prism laser fires: bright glassy ping splitting into a shimmering razor thin beam, with a clean deep pulse underneath. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "rail",
+      "takes": 3,
+      "duration": 1.6,
+      "seconds": [
+        1.457,
+        1.467,
+        1.332
+      ],
+      "prompt": "Railgun shot: instant ear splitting supersonic crack at the very start, deep punch and metallic ringing tail. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "shear",
+      "takes": 2,
+      "duration": 3.2,
+      "seconds": [
+        2.72,
+        2.929
+      ],
+      "prompt": "Ship hull breaking apart: loud metal tearing, steel beams snapping, heavy groaning. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "solar",
+      "takes": 2,
+      "duration": 2,
+      "seconds": [
+        1.757,
+        1.522
+      ],
+      "prompt": "A solar flare weapon fires: a sudden blast of furnace fire with roaring white hot flame, crackling embers and a deep explosive kick at the start. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices.",
+      "alternate": "Flamethrower burst cannon: instant loud fiery blast at the very start, roaring flame flying away. Professional sound design library quality, close, clean, no music, no voices."
+    },
+    {
+      "id": "swarm",
+      "takes": 2,
+      "duration": 2.2,
+      "seconds": [
+        1.528,
+        1.667
+      ],
+      "prompt": "A salvo of eight small guided rockets launching in very quick succession, each with a crisp ignition pop and a hissing trail, fanning out left and right. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
+    },
+    {
+      "id": "void",
+      "takes": 2,
+      "duration": 2.2,
+      "seconds": [
+        1.518,
+        1.348
+      ],
+      "prompt": "A gravity cannon fires: all sound is sucked inward for an instant, then a monstrous warped sub bass pulse bends down in pitch and wobbles away. Isolated, high fidelity cinematic sound design, starts immediately. No music, no voices."
     }
   ]
 }

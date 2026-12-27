@@ -1,7 +1,7 @@
 import {planCombat,readCombat} from '../../src/api/index.js'
 import {cutPlan} from '../../src/combat/space/cutPlan.js'
 import {shotPlan} from '../../src/combat/space/shotPlan.js'
-import {sampleRate} from '../../src/combat/space/sound.js'
+import {sampleRate} from '../../src/combat/mixer.js'
 import {stereo} from './sound.mjs'
 
 // Cut on movement and keep the roles on screen across a return volley.

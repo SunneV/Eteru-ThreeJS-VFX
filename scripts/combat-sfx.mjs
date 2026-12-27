@@ -3,9 +3,10 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {parseEnv} from 'node:util'
 import {join} from 'node:path'
 
-const {engine,effects}=JSON.parse(await readFile(new URL('../assets/audio/space/source.json',import.meta.url)))
-const [secretPath,out,...ids]=process.argv.slice(2)
-if(!ids.length||ids.some(id=>!effects.some(row=>row.id===id)))throw Error('Use <private .env path> <output folder> <effect ids...>')
+const [secretPath,arena,out,...ids]=process.argv.slice(2)
+if(arena!=='space'&&arena!=='combat')throw Error('Use <private .env path> <space|combat> <output folder> <effect ids...>')
+const {engine,effects}=JSON.parse(await readFile(new URL('../assets/audio/'+arena+'/source.json',import.meta.url)))
+if(!ids.length||ids.some(id=>!effects.some(row=>row.id===id)))throw Error('Use effect ids of the '+arena+' manifest')
 const key=parseEnv(await readFile(secretPath,'utf8')).ELEVENLABS_API_KEY
 if(!key)throw Error('Missing ElevenLabs credential')
 await mkdir(out,{recursive:true})
