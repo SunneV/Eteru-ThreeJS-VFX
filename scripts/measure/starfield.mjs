@@ -57,20 +57,24 @@ async function measure(key,total,timers){
   }
   try{
     const start=performance.now()
-    act('view','map');act('launch')
-    while(stageEl.querySelector('.is-preparing')){
+    act('proceed')
+    // Undock, travel through the jump and approach to firing range.
+    // Avoid measuring the port or a fast machine's longer setup margin.
+    let ms=100
+    while(!stageEl.querySelector('.sf-combat[data-phase=combat]')){
+      if(performance.now()-start>60000)throw Error('Did not reach combat')
       await frame()
-      if(performance.now()-start>60000)throw Error('Preparation did not finish')
-      game.frame(1,false)
+      if(stageEl.querySelector('[data-view=orbit]'))act('proceed')
+      if(stageEl.querySelector('[data-view=map]'))act('launch')
+      game.frame(ms+=1000/12,false)
     }
     const setupMs=Math.round(performance.now()-start)
+    act('track');act('systems');act('alert','red');act('systems')
     // Fixed simulation steps put different machines in the same engagement.
-    let ms=100
-    for(let i=0;i<165;i++){
+    for(let i=0;i<60;i++){
       await frame()
       game.frame(ms+=1000/60,false)
     }
-    act('track');act('alert','red')
     let previous=await frame()
     for(let i=0;i<total;i++){
       flush()

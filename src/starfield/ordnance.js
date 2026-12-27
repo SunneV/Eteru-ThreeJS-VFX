@@ -2,16 +2,38 @@ import * as T from 'three'
 import {disposeTree} from '../core/dispose.js'
 import {applyPlayEnvelope} from '../core/material.js'
 import {createSpaceTargets,createSpaceWeapon} from '../packs/space/fleet.js'
-import {spaceWeapons,weaponWeight,weaponType,weaponProfile} from '../packs/space/catalog.js'
-import {facing} from './tactics.js'
+import {weaponWeight,weaponProfile} from '../packs/space/catalog.js'
+import {ordnanceTypes} from './discharge.js'
+import {bearing,facing,sectorAngle,wrap} from './tactics.js'
 import {armorSpray,fieldResponse} from './impacts.js'
 import {launchControl} from './launch.js'
 import {weapons as loadouts} from './catalog.js'
 
 const origin=new T.Vector3()
-const weapons=new Map(spaceWeapons.map(weapon=>[weapon.id,weapon]))
 const capacity=16
 const {smoothstep}=T.MathUtils
+
+// The shield display is horizontal, but the ship can roll and pitch.
+// Keep a salvo's scatter inside the damaged sector in world space, then
+// project clipped contacts back onto the ship's actual ellipsoid.
+function fitSector(actor,sites,side,axis,inv){
+  if(!Number.isInteger(side)||!Number.isFinite(actor.unit.heading))return
+  const center=actor.unit.heading+side*sectorAngle
+  const limit=sectorAngle*.498
+  for(let i=0;i<sites.count;i++){
+    const p=sites.points[i]
+    axis.copy(p).applyQuaternion(actor.group.quaternion)
+    const delta=wrap(Math.atan2(axis.z,axis.x)-center)
+    if(Math.abs(delta)<=limit)continue
+    const angle=center+Math.sign(delta)*limit
+    const d=Math.hypot(axis.x,axis.z)
+    axis.x=d*Math.cos(angle)
+    axis.z=d*Math.sin(angle)
+    p.copy(axis).applyQuaternion(inv).divide(actor.radii).normalize()
+    sites.normals[i].copy(p).divide(actor.radii).normalize()
+    p.multiply(actor.radii)
+  }
+}
 
 // Resolve a solid plate once when a sector is exposed. The intersection
 // uses a local proxy so it does not depend on a renderer having run first.
@@ -21,6 +43,9 @@ function plate(actor,sites){
     const p=sites.points[i],n=sites.normals[i]
     ray.ray.origin.copy(p)
     ray.ray.direction.copy(p).normalize().negate()
+    // Through a gap in a wing or a crystal frame the next triangle can
+    // belong to the opposite flank. Never carry the strike past center.
+    ray.far=Math.max(0,p.length()-1e-6)
     const hit=ray.intersectObject(proxy,false)[0]
     if(hit){
       p.copy(hit.point)
@@ -49,35 +74,39 @@ function projectile(parent,id,seed){
   })
   const inv=new T.Quaternion(),offset=new T.Vector3(),axis=new T.Vector3()
   const span=sites.delay*(sites.count-1)
-  const {variant}=weapons.get(id),weight=weaponWeight(variant)
-  const beam=['beam','lightning'].includes(weaponType(variant))
+  const {variant,linked}=ordnanceTypes.get(id),weight=weaponWeight(variant)
   const profile=weaponProfile(variant),guided=launchControl(group,profile)
   const shock=group.getObjectByName('Contact star').material.uniforms.shockSize
   const radius=shock.value,blast=profile==='solar'?1.92:profile==='rail'?1.52:1.25
+  const emitter=new T.Vector3(),release=new T.Vector3()
   let actor,gun,wing,released,start,travel,landed,missing,freeze,previous,locked,miss
-  function exposed(){
-    const unit=actor.unit
-    return unit.sectors&&(!unit.shields||unit.sectors[facing(unit,gun.unit)]<=0)
-  }
+  let beam,station,tube,bounce
   // Project the launcher into ellipsoid space before introducing the
   // small fire-control offset. The gradient gives the physical normal.
-  function aim(hull){
-    if(miss||locked&&hull)return
+  function aim(hit){
+    if(miss)return
+    const unit=actor.unit
+    const side=hit?.side??facing(unit,emitter)
+    const hull=hit?!hit.shield&&!hit.broken:unit.sectors&&(!unit.shields||unit.sectors[side]<=0)
+    if(!hit&&hull&&locked===side)return
     const body=actor.group
-    point.copy(muzzle).multiplyScalar(group.scale.x).add(group.position).sub(body.position)
+    point.copy(hit?.deflection??emitter).sub(body.position)
       .applyQuaternion(inv.copy(body.quaternion).invert())
     point.divide(radii).normalize()
     if(point.lengthSq()<.5)point.set(1,0,0)
-    axis.copy(offset).addScaledVector(point,-offset.dot(point))
-    point.add(axis).normalize()
+    if(!hit?.deflection){
+      axis.copy(offset).addScaledVector(point,-offset.dot(point))
+      point.add(axis).normalize()
+    }
     normal.copy(point).divide(radii).normalize()
     point.multiply(radii)
     sites.update()
-    locked=hull
+    fitSector(actor,sites,side,axis,inv)
+    locked=hull?side:null
     if(hull)plate(actor,sites)
   }
   function followGun(elapsed){
-    if(!gun.group.visible||(!beam&&elapsed>span+.24))return
+    if(bounce||!gun.group.visible||!beam&&released===sites.count)return
     if(wing){
       // Each strike craft owns its release point. After release the
       // missile is independent of the pilot and of the carrier's roll.
@@ -89,12 +118,18 @@ function projectile(parent,id,seed){
       }
       return
     }
-    const body=gun.group
-    muzzle.copy(socket).applyQuaternion(body.quaternion).add(body.position)
-      .sub(group.position).divideScalar(group.scale.x)
-    // Each missile leaves from its own gun pose. Lasers remain attached.
-    for(let i=0;i<sites.count;i++){
-      if(beam||previous+travel<i*sites.delay)path.releases[i].copy(muzzle)
+    const body=gun.group,angle=bearing(gun.unit,actor.unit)
+    if(!gun.guns?.muzzle(station,angle,release,tube)){
+      release.copy(socket).applyQuaternion(body.quaternion).add(body.position)
+    }
+    if(beam)emitter.copy(release)
+    release.sub(group.position).divideScalar(group.scale.x)
+    if(beam)muzzle.copy(release)
+    // Sample later launches from the live rack without dragging the first
+    // missile or its intended contact along with the turning ship.
+    for(let i=beam?0:released;i<sites.count;i++){
+      path.releases[i].copy(release)
+      if(!beam&&elapsed>=i*sites.delay)released=i+1
     }
   }
   function track(age){
@@ -113,12 +148,17 @@ function projectile(parent,id,seed){
     gun=source
     miss=event.miss
     wing=event.wing?source.wing:null
+    station=event.station??event.weapon
+    tube=event.tube
+    bounce=!!event.ricochet
+    beam=linked&&!bounce&&!event.wing
     released=1
     muzzle.setScalar(0)
+    emitter.copy(event.from)
     socket.subVectors(event.from,gun.group.position).applyQuaternion(inv.copy(gun.group.quaternion).invert())
     for(const release of path.releases)release.setScalar(0)
     previous=-Infinity
-    locked=false
+    locked=null
     radii.copy(actor.radii)
     start=event.time
     travel=Math.max(.001,event.flight)
@@ -129,7 +169,7 @@ function projectile(parent,id,seed){
     group.visible=true
     offset.set(Math.sin(event.serial*1.78),Math.cos(event.serial*4.11),Math.sin(event.serial*3.47)).multiplyScalar(.185)
     fade.value=1
-    aim(exposed())
+    aim()
     track(-travel)
   }
   function strike(event,field,spray){
@@ -137,7 +177,7 @@ function projectile(parent,id,seed){
     landed=event.time
     missing=Infinity
     followGun(landed-start)
-    aim(!event.shield&&!event.broken)
+    aim(event)
     const protectedHit=event.shield||event.broken
     shock.value=radius*(protectedHit?.79:blast)
     if(protectedHit)field.strike(event,sites,weight,!!guided)
@@ -152,7 +192,7 @@ function projectile(parent,id,seed){
         // No simulation confirmation means no flash or phantom shield.
         missing=Math.min(time,start+travel)
         freeze=Math.min(-.001,elapsed-travel)
-      }else aim(exposed())
+      }else aim()
     }
     const age=landed<Infinity?time-landed:Math.min(-.001,elapsed-travel)
     if(missing<Infinity){
@@ -160,7 +200,8 @@ function projectile(parent,id,seed){
       fx.update(elapsed,freeze,travel)
       for(const mesh of solids)mesh.visible=false
     }else{
-      fade.value=1-smoothstep(age-span,.74,1.18)
+      const cut=beam&&actor.unit.hp<=0
+      fade.value=cut?1-smoothstep(age,.14,.38):1-smoothstep(age-span,.74,1.18)
       if(actor.group.visible)track(age)
       fx.update(elapsed,age,travel)
     }

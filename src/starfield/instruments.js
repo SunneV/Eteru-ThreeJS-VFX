@@ -9,6 +9,7 @@ export const number=value=>Number(value.toFixed(1))
 export const shipName=key=>classes[key].name
 
 const paths={
+  holdRange:'M7 5H3v14h4M17 5h4v14h-4M7 12h10M9 10l-2 2 2 2m6-4 2 2-2 2',
   stop:'M5 5h14v14H5Z',loop:'M3 11V8a3 3 0 0 1 3-3h14m-4-3 4 3-4 3M21 13v3a3 3 0 0 1-3 3H4m4-3-4 3 4 3',
   logo:'M2 19 12 2l10 17-10-6-10 6Zm5 2 5-3 5 3',
   hangar:'M3 19V9l9-5 9 5v10M7 19v-7h10v7M4 19h16',
@@ -44,6 +45,11 @@ export const tool=(name,action=name,title=name)=>button(action,icon(name),{hint:
 export const cost=n=>`<span class="sf-cost">${icon('credits')} ${n}</span>`
 export const gunName=gun=>label('guns.'+gun.key)
 export const role=value=>label('roles.'+value)
-export const gunArc=gun=>(gun.key==='broadside'?'2 × ':'')+gun.arc+'°'
+export function gunArc(gun){
+  if(!gun.mounts?.length)return (gun.key==='broadside'?'2 × ':'')+gun.arc+'°'
+  const openings=gun.mounts.map(m=>m.arc+'°')
+  if(openings.length===1)return openings[0]
+  return openings.every(a=>a===openings[0])?openings.length+' × '+openings[0]:openings.join(' / ')
+}
 export const gunRange=gun=>gun.min+'–'+gun.range
 export const effectLink=id=>`<a class="sf-effect" href="?fx=${id}" target="_blank" rel="noopener">Eteru VFX ↗</a>`

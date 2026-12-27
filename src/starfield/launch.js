@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {pathCode,wakeVertex} from '../packs/space/trajectory.js'
+import {laserOptics} from './laserOptics.js'
 import {headVertex} from '../packs/space/payload.js'
 
 // The hull, both nozzles, delayed wake samples and smoke must all bend
@@ -85,6 +86,7 @@ export function launchControl(group,profile){
   const u=head.uniforms
   const impulse={pulse:1.21,comet:1.17,rail:1.68,laser:1.31,twin:1.14,arc:1.32}
   u.weight.value*=impulse[profile]??1
+  if(profile==='twin'||profile==='laser')laserOptics(group,profile==='twin')
   if(profile==='pulse'||profile==='comet'){
     head.vertexShader=head.vertexShader.replace(headVertex,pathCode+ignition)
     u.spread.value*=profile==='pulse'?1.42:1.16

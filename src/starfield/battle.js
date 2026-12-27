@@ -1,16 +1,20 @@
 import {collapse,isCapital} from '../combat/space/finale.js'
 import {outfit,systems,weapons} from './catalog.js'
-import {systemsOrder} from './commands.js'
+import {pruneVolley,systemsOrder} from './commands.js'
+import {moduleHit} from './damage.js'
+import {incomingOrigin,recordOrigin,reflectionPoint} from './discharge.js'
+import {guard} from './crew.js'
 import {navigate,pilot} from './flight.js'
 import {lockWeapon,release} from './targeting.js'
-import {clamp,cycle,distance,impact,obstruction,powerTick} from './tactics.js'
+import {bearing,clamp,cycle,distance,facing,firingMount,impact,obstruction,powerTick} from './tactics.js'
 
 export function battleFor(save,index){
   if(!systems[index]||index>save.cleared)throw Error('Unavailable route')
   const foes=systems[index].foes
   const units=[outfit(save),...foes].map((s,id)=>pilot(s,id,foes.length))
-  return {index,units,target:1,auto:save.auto,steer:0,course:0,broadside:false,cruise:false,
+  return {index,units,target:1,auto:save.auto,steer:0,course:0,broadside:false,cruise:false,standoff:null,
     enabled:units[0].spec.loadout.map(()=>true),volley:null,sweep:null,
+    seed:1431+save.wins*127+index*17,practice:{energy:0,hits:0,turn:0,distance:0,blocks:0,faults:0},
     pending:[],events:[],serial:0,time:0,done:null,finishAt:Infinity,paid:false}
 }
 
@@ -26,17 +30,45 @@ function fire(battle,unit,target,gun,wing=false,solution=null){
     if(unit.gate>battle.time||obstruction(unit,target,gun))return false
     if(lockWeapon(battle,unit,target,gun))return true
     unit.energy-=gun.energy
-    unit.wait[gun.key]=cycle(unit,gun)
+    unit.wait[gun.id??gun.key]=cycle(unit,gun)
+    if(!unit.id)battle.practice.energy+=gun.energy
     unit.gate=battle.time+.31
   }
   const miss=solution?.endpoint
   const flight=clamp(distance(unit,miss??target)/gun.speed,.13,2.4)
   const power=wing?.5+unit.spec.wings*.15:unit.id?.77+.029*battle.index:1
   const event={type:'shot',source:unit.id,target:target.id,serial:++battle.serial,
-    id:gun.fx,weapon:gun.key,wing,flight,power,miss,time:battle.time}
+    id:gun.fx,weapon:gun.key,station:gun.id??gun.key,wing,flight,power,miss,time:battle.time}
+  recordOrigin(event,gun,unit,target)
   battle.events.push(event)
   if(!miss)battle.pending.push({at:battle.time+flight,event,gun})
   return true
+}
+
+function intercept(battle,event,gun,defender,attacker){
+  const aim=attacker.lock??battle.units[attacker.id?0:battle.target]
+  const origin=incomingOrigin(event,gun,attacker,aim,battle.time)
+  const side=facing(defender,origin)
+  const ability=defender.sectors[side]>0?guard(defender,event,battle.seed):''
+  if(ability==='reflect'&&attacker.hp>0){
+    const flight=clamp(distance(defender,attacker)/gun.speed,.25,2.4)
+    const deflection=reflectionPoint(defender,origin)
+    const bounce={type:'shot',serial:++battle.serial,source:defender.id,target:attacker.id,origin:deflection,
+      id:gun.fx,weapon:gun.key,ricochet:true,flight,power:event.power*.65,time:battle.time}
+    battle.events.push(bounce)
+    battle.pending.push({at:battle.time+flight,event:bounce,gun})
+    defender.flash[side]=1
+    return {shield:true,side,origin,deflection,absorbed:gun.shield*event.power,damage:0,ability}
+  }
+  const hit=impact(defender,origin,gun,event.power)
+  hit.origin=origin
+  if(ability==='surge'&&hit.shield){
+    defender.cool[hit.side]=0
+    defender.sectors[hit.side]+=Math.max(0,defender.spec.shield-defender.sectors[hit.side])*.36
+    hit.ability=ability
+  }
+  hit.fault=moduleHit(defender,hit,event.serial)
+  return hit
 }
 
 function resolveShots(battle){
@@ -48,14 +80,21 @@ function resolveShots(battle){
     const {serial,source,target,power}=event
     const defender=units[target]
     if(defender.hp<=0)continue
-    const damage=impact(defender,units[source],gun,power)
+    const damage=intercept(battle,event,gun,defender,units[source])
+    if(!source)battle.practice.hits++
+    if(!target&&damage.shield)battle.practice.blocks++
+    if(!target&&damage.fault){
+      battle.practice.faults++
+      pruneVolley(battle,defender)
+    }
     events.push({type:'hit',serial,source,target,power,time,...damage})
     if(defender.hp<=0){
       defender.deadAt=time
       defender.flashAt=time+collapse(defender.key)
-      events.push({type:'destroy',target,time})
+      events.push({type:'destroy',target,time,source,weapon:gun.key,serial})
       if(!target||!units.some(u=>u.id&&u.hp>0)){
         battle.done=target?'won':'lost'
+        battle.finisher={source,target,gun}
         battle.finishAt=Math.max(time+2.55,defender.flashAt+1.63)
         pending.length=0
         return
@@ -90,14 +129,18 @@ function attack(battle,unit,target){
   if(unit.gate>battle.time)return
   const guns=unit.spec.loadout
   if(!unit.id){
-    const volley=battle.volley
-    if(volley?.slots.length){
+    if(battle.volley){
+      pruneVolley(battle,unit)
+      const volley=battle.volley
+      if(!volley||battle.time<volley.at)return
       const defender=battle.units[volley.target]
-      if(!defender.hp){battle.volley=null;return}
-      if(battle.time<volley.at)return
-      const slot=volley.slots.shift()
-      fire(battle,unit,defender,guns[slot])
-      if(!volley.slots.length)battle.volley=null
+      for(let i=0;i<volley.slots.length;i++){
+        if(!fire(battle,unit,defender,guns[volley.slots[i]]))continue
+        volley.slots.splice(i,1)
+        volley.sync=false
+        pruneVolley(battle,unit)
+        break
+      }
       return
     }
     if(!battle.auto)return
@@ -124,8 +167,17 @@ export function command(battle,action,value){
       if(!Number.isFinite(value))return false
       battle.course=value;battle.broadside=false;battle.cruise=false
       break
+    case 'holdRange':{
+      const gun=ship.spec.loadout[value]
+      if(!gun)return false
+      const mount=firingMount(gun,bearing(ship,target),true)
+      const reach=Math.max(gun.min+3,gun.range*.8)
+      battle.standoff={slot:value,reach,center:mount?.center??0}
+      battle.course=null;battle.broadside=false;battle.cruise=true
+      break
+    }
     case 'track':case 'flank':
-      if(action==='flank'&&!ship.spec.arms.includes('broadside'))return false
+      if(action==='flank'&&!ship.spec.slots.some(s=>s.broadside&&s.weapon))return false
       battle.course=null;battle.broadside=action==='flank';battle.cruise=true
       break
     case 'speed':
@@ -146,6 +198,7 @@ export function command(battle,action,value){
     }
     default:return systemsOrder(battle,ship,target,action,value)
   }
+  if(['track','flank','speed','hold','stop','course'].includes(action))battle.standoff=null
   return true
 }
 
@@ -170,6 +223,9 @@ export function tick(battle,dt){
   for(const unit of battle.units)if(!unit.hp)breakup(battle,unit,previous)
   if(battle.done)return
   navigate(battle,dt)
+  const pilot=battle.units[0]
+  battle.practice.distance+=pilot.velocity*dt
+  battle.practice.turn+=Math.abs(pilot.turn)*dt
   resolveShots(battle)
   if(battle.done)return
   for(const ship of battle.units){

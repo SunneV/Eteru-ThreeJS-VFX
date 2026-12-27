@@ -1,4 +1,5 @@
-import {canRepair,distribution,selectMode} from './power.js'
+import {focusRepair,moduleTime} from './damage.js'
+import {canRepair,distribution,limits,selectMode,routePower} from './power.js'
 import {bearing,distance,facing,firingLine,reinforce} from './tactics.js'
 
 export const scanBlocked=(ship,target)=>target.shields&&target.sectors[facing(target,ship)]>0
@@ -13,29 +14,52 @@ export function scanIssue(ship,target){
 export const canScan=(ship,target)=>!scanIssue(ship,target)
 const percent=n=>Number.isInteger(n)&&n>=0&&n<=100
 
-// Hold automatic fire just long enough for an ordered ripple. Actual
-// range, bearing and available charge are checked again at each muzzle.
+// A volley owns each selected feed once. A second order cancels it,
+// including any rounds still waiting for the generator.
 function salvo(battle,ship,target){
   if(battle.volley){battle.volley=null;return true}
-  const slots=[],angle=bearing(ship,target),d=distance(ship,target)
-  let delay=0,energy=0
-  for(const [index,gun] of ship.spec.loadout.entries()){
+  battle.volley={target:target.id,at:battle.time,slots:ship.spec.loadout.map((_,i)=>i),sync:true}
+  pruneVolley(battle,ship)
+  return !!battle.volley
+}
+
+export function pruneVolley(battle,ship){
+  const volley=battle.volley
+  if(!volley||ship.id)return
+  const target=battle.units[volley.target]
+  if(!target?.hp){battle.volley=null;return}
+  const {slots}=volley,angle=bearing(ship,target),d=distance(ship,target)
+  const output=ship.spec.output*limits(ship).output
+  let count=0,first=Infinity,last=0
+  for(const index of slots){
+    const gun=ship.spec.loadout[index],id=gun.id??gun.key
+    if(moduleTime(ship,id)>0||gun.energy>ship.spec.capacity)continue
     if(!firingLine(gun,angle)||d<gun.min||d>gun.range)continue
-    if(energy+gun.energy>ship.spec.capacity)continue
-    slots.push(index)
-    delay=Math.max(delay,ship.wait[gun.key])
-    energy+=gun.energy
+    slots[count++]=index
+    const wait=ship.wait[id]
+    const charge=Math.max(0,gun.energy-ship.energy)/output
+    first=Math.min(first,Math.max(wait,charge))
+    last=Math.max(last,wait)
   }
-  if(!slots.length)return false
-  const charge=Math.max(delay,(energy-ship.energy)/ship.spec.output,battle.time<ship.gate?ship.gate-battle.time:0)
-  battle.volley={target:target.id,at:battle.time+Math.min(5,charge),slots}
-  return true
+  slots.length=count
+  if(!count){battle.volley=null;return}
+  // Coordinate short reloads only. Long reloads and a small capacitor
+  // should let the next affordable gun fire, not discard the order.
+  if(last>5)volley.sync=false
+  volley.at=Math.max(ship.gate,battle.time+Math.max(first,volley.sync?last:0))
+}
+
+function reroute(battle,ship,accepted){
+  if(accepted)pruneVolley(battle,ship)
+  return accepted
 }
 
 export function systemsOrder(battle,ship,target,action,value){
   switch(action){
-    case 'alert':return selectMode(ship,value)
-    case 'power':return distribution(ship,value?.index,value?.amount)
+    case 'alert':return reroute(battle,ship,selectMode(ship,value))
+    case 'focusRepair':return focusRepair(ship,value)
+    case 'route':return reroute(battle,ship,routePower(ship,value))
+    case 'power':return reroute(battle,ship,distribution(ship,value?.index,value?.amount))
     case 'threshold':
       if(!percent(value))return false
       ship.repair.threshold=value

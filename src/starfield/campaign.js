@@ -1,4 +1,5 @@
-import {generators,levels,shipFor,systems,weapons,yard,rewardFor} from './catalog.js'
+import {commend,roster} from './crew.js'
+import {canMount,generators,levels,shipFor,slotsFor,systems,weapons,yard,rewardFor} from './catalog.js'
 
 export const storageKey='eteru.starfield.command.1'
 const initial=yard[0].key
@@ -13,7 +14,17 @@ export function campaign(data={}){
     unlocked[key]=data?.unlocked?.[key]===1?1:0
     fitted[key]=integer(data?.fitted?.[key],unlocked[key])
   }
-  return {ship:ships.includes(data?.ship)?data.ship:initial,ships,cores,
+  const racks={},grades={}
+  for(const key of ships){
+    const row=data?.racks?.[key]
+    if(!Array.isArray(row))continue
+    racks[key]=slotsFor(key).map(({slot,weapon})=>{
+      const pick=row[slot]
+      return (pick===null||typeof pick==='string')&&canMount(key,slot,pick)?pick:weapon
+    })
+    grades[key]=racks[key].map((gun,i)=>gun?integer(data?.grades?.[key]?.[i],unlocked[gun],fitted[gun]):0)
+  }
+  return {racks,grades,crew:roster(data?.crew),ship:ships.includes(data?.ship)?data.ship:initial,ships,cores,
     core:cores.includes(data?.core)?data.core:'arc',tech,unlocked,fitted,
     credits:integer(data?.credits,1e9,160),cleared:integer(data?.cleared,systems.length),
     wins:integer(data?.wins,1e8),sound:data?.sound!==false,auto:data?.auto!==false}
@@ -62,10 +73,32 @@ export function equip(save,category,key){
   return true
 }
 
+// A heavy blueprint is purchased once. The actual mounting and grade
+// belong to this particular position on this hull, including empty bays.
+export function install(save,slot,weapon,grade=0){
+  const key=save.ship,layout=slotsFor(key)
+  if(!Number.isInteger(slot)||!layout[slot]||!canMount(key,slot,weapon))return false
+  if(grade!==0&&grade!==1||weapon===null&&grade)return false
+  if(weapon!==null&&(typeof weapon!=='string'||!Object.hasOwn(weapons,weapon)))return false
+  const cost=grade?quote(save,'arm',weapon):0
+  if(cost===null||cost>save.credits)return false
+  const row=save.racks[key]??layout.map(item=>item.weapon)
+  const grades=save.grades[key]??row.map(gun=>save.fitted[gun]??0)
+  if(row[slot]===weapon&&grades[slot]===grade)return false
+  save.credits-=cost
+  if(grade)save.unlocked[weapon]=1
+  row[slot]=weapon
+  grades[slot]=grade
+  save.racks[key]=row
+  save.grades[key]=grades
+  return true
+}
+
 export function settle(save,battle){
   const index=battle.index
   if(!battle.done||battle.paid||battle.done!=='won'||!systems[index]||index>save.cleared)return 0
   battle.paid=true
+  commend(save.crew,battle)
   const reward=rewardFor(save,index)
   save.credits+=reward
   save.wins++

@@ -134,12 +134,14 @@ test('port controls follow affordability and route locks, and neither arrival no
   const save=campaign({credits:0}),state=initial(save)
   const {action,advance}=createMission({state,draw(){},notify(){},modal:key=>{state.dialog=key},
     stage:{lens:{cinema:false}},audio:{pause(){},play(){}}})
+  action('view','hangar')
   action('preview',yard.find(s=>s.price>0).key)
   assert.ok(dom(port(state)).querySelector('[data-sf=ship]').disabled)
   action('view','refit')
   for(const tab of ['arm','core','tech']){
     action('tab',tab)
-    const offers=dom(port(state)).querySelectorAll('[data-sf='+tab+']')
+    const query=tab==='arm'?'[data-sf=install][data-value$="/1"]':'[data-sf='+tab+']'
+    const offers=dom(port(state)).querySelectorAll(query)
     assert.ok(offers.length&&offers.every(el=>el.disabled))
   }
   action('view','map')
@@ -150,6 +152,8 @@ test('port controls follow affordability and route locks, and neither arrival no
   action('system','0')
   assert.equal(dom(port(state)).querySelector('[data-sf=launch]').disabled,false)
   action('launch')
+  assert.equal(state.view,'departure')
+  advance(4.81)
   const {battle}=state
   const untouched=structuredClone(battle)
   action('scan')

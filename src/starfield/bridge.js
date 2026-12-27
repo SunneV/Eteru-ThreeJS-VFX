@@ -1,61 +1,48 @@
 import {systems} from './catalog.js'
-import {condition,circuits,helm,updateSystems} from './engineering.js'
-import {contact,tacticalPanel,updatePanel} from './telemetry.js'
-import {cycle,clamp,facing,obstruction} from './tactics.js'
-import {button,icon,tool,label,code,gunName,gunArc,gunRange,message,shipName} from './instruments.js'
+import {engineering,helm,updateSystems} from './engineering.js'
+import {diverter,displayPower} from './diverter.js'
+import {tacticalPanel,updatePanel} from './telemetry.js'
+import {clockRate} from './voyage.js'
+import {moduleTime,repairMeter} from './damage.js'
+import {canReinforce,cycle,clamp,obstruction} from './tactics.js'
+import {button,icon,tool,label,gunName,gunArc,gunRange,message} from './instruments.js'
 
-function shieldGrid(){
-  const nodes=Array.from({length:6},(_,n)=>{
-    const angle=n*Math.PI/3
-    const style=`left:${50+34*Math.sin(angle)}%;top:${50-34*Math.cos(angle)}%;--angle:${60*n}deg`
-    const hint=label('reinforce',{n:n+1})
-    return `<button type="button" class="sf-facing" title="${hint}" aria-label="${hint}" style="${style}"
-      data-sf="reinforce" data-value="${n}"><span></span></button>`
-  }).join('')
-  return `<div class="sf-shields">${nodes}${button('shields',icon('logo'),{hint:label('shield'),pressed:true})}</div>`
-}
-
-function meter(key){
-  return `<div class="sf-meter" data-read="${key}"><span>${label(key)}</span><b></b><i></i></div>`
-}
-
-function gunRack(spec){
-  return spec.loadout.map((gun,i)=>{
-    const stats=gunRange(gun)+' km · '+gunArc(gun)
-    const hint=`${label('fire')} · ${gunName(gun)} · ${label('energy')} ${gun.energy} · ${stats}`
-    const text=`<kbd>${i+1}</kbd><span>${icon(gun.key)}<em>ϟ ${gun.energy}</em></span><strong>${gunName(gun)}</strong><small>${stats}</small><b></b>`
-    const auto=button('bankAuto',icon('loop'),{value:i,style:'sf-auto',hint:label('useAuto')+' · '+gunName(gun),pressed:true})
-    return '<div class="sf-socket">'+button('fire',text,{value:i,style:'sf-weapon',hint,pressed:i===0})+auto+'</div>'
-  }).join('')
+function battery(gun,i){
+  const n=gun.slot+1,name=gunName(gun)+(gun.price?' II':'')
+  const stats=gunRange(gun)+' km · '+gunArc(gun),energy=label('energy')+' '+gun.energy
+  const hint=label('fire')+' · '+name+' · '+energy+' · '+stats
+  const select=button('selectOwn','<kbd>'+n+'</kbd>'+icon(gun.key),{value:i,style:'sf-select',hint:label('selectGun')+' · '+hint})
+  const text='<strong>'+name+'</strong><b></b><small>'+stats+'</small><i></i>'
+  const main=button('fire',text,{value:i,style:'sf-weapon',hint,pressed:i===0})
+  const auto=button('bankAuto',icon('loop'),{value:i,style:'sf-auto',hint:label('useAuto')+' · '+name,pressed:true})
+  return '<div class="sf-socket">'+select+main+auto+'</div>'
 }
 
 export function bridge(battle){
-  const hero=battle.units[0],spec=hero.spec
+  const hero=battle.units[0]
   return `<div class="sf-combat">
-    <div class="sf-window" data-space>${helm(hero)}${tacticalPanel(hero)}</div>
-    <div class="sf-orders">
-      <div class="sf-location"><small>${label('mission')} ${code(battle.index)}</small>
-        <strong>${systems[battle.index].name}</strong><time></time></div>
-      <section class="sf-target">
-        <div><small>${label('target')}</small><strong></strong><span></span></div>
-        ${tool('next','nextTarget','nextTarget')}
-        <div class="sf-intel"><b></b><small></small></div>
-        ${button('scan',icon('scan')+'<span>'+label('scan')+'</span>',{hint:label('scanHint')})}
-      </section>
-      <div class="sf-camera">${button('slow','1×',{style:'sf-pace',hint:'Z · '+label('tactical')+' · ½×'})}${tool('manual')}${tool('map','chart','tactical')}${tool('camera')}${tool('sound')}${tool('pause')}</div>
-    </div>
-    <div class="sf-dash">
-      <section class="sf-status">${shieldGrid()}<div>
-        <div class="sf-row"><strong>${shipName(hero.key)}</strong>${button('shields',icon('shield')+'<span></span>',{hint:label('shield')})}</div>${meter('hull')}${meter('energy')}
-        <span class="sf-shield-state"></span>${condition()}</div></section>
+    <div class="sf-window" data-space></div>
+    <aside class="sf-console">
+      ${tacticalPanel()}
       <section class="sf-fire">
-        <div class="sf-row"><h2>${label('weapons')}</h2><nav>
+        <div class="sf-rack">${hero.spec.loadout.map(battery).join('')}</div>
+        <div class="sf-volley">
           ${button('volley','<kbd>V</kbd> '+label('volley'))}
-          ${button('auto',icon('loop')+label('auto'),{pressed:battle.auto})}</nav></div>
-        <div class="sf-rack">${gunRack(spec)}</div></section>
-      ${circuits(hero)}
-    </div>
+          ${button('auto',icon('loop')+label('auto'),{pressed:battle.auto})}
+        </div>
+      </section>
+      <div class="sf-energy">${diverter()}
+        <nav class="sf-tools">
+          ${button('systems',icon('refit')+'<b></b>',{style:'sf-maintenance sf-tool',hint:'E · '+label('stats')})}
+          ${button('slow','½×',{style:'sf-pace sf-tool',hint:'Z · '+label('tacticalTime')})}
+          ${tool('map','chart','tactical')}${tool('pause')}
+        </nav>
+      </div>
+    </aside>
+    ${helm(hero)}
+    ${engineering(hero)}
     <div class="sf-transit"><small>${label('arrival')}</small><strong>${systems[battle.index].name}</strong></div>
+    ${button('camera',icon('camera')+' C',{hint:label('aft'),style:'sf-exit-cinema'})}
   </div>`
 }
 
@@ -63,83 +50,68 @@ function text(el,value){
   if(el.textContent!==String(value))el.textContent=value
 }
 
-function updateMeter(el,value,max){
-  text(el.querySelector('b'),Math.ceil(value)+' / '+max)
-  el.style.setProperty('--level',clamp(value/max,0,1)*100+'%')
-}
-
-function defenses(root,hero,battle){
-  let incoming=null
-  for(const enemy of battle.units)if(enemy.hp&&enemy.lock&&(!incoming||enemy.lock.at<incoming.lock.at))incoming=enemy
-  const side=incoming?facing(hero,incoming):-1
-  updateMeter(root.querySelector('[data-read=hull]'),hero.hp,hero.spec.hp)
-  updateMeter(root.querySelector('[data-read=energy]'),hero.energy,hero.spec.capacity)
+function defenses(root,hero){
   root.querySelectorAll('.sf-facing').forEach((el,i)=>{
     const n=hero.shields?Math.ceil(hero.sectors[i]):0
     text(el.querySelector('span'),n)
-    el.style.setProperty('--charge',clamp(n/hero.spec.shield,0,1))
-    el.classList.toggle('sf-threat',i===side)
     el.classList.toggle('sf-down',!n)
-    el.classList.toggle('sf-boosted',n>hero.spec.shield)
-    el.classList.toggle('sf-hit',hero.flash[i]>.4)
-    el.disabled=!hero.shields||hero.energy<18||hero.boost>0||hero.sectors[i]>=hero.spec.shield*1.5
+    el.disabled=!canReinforce(hero,i)
   })
-  const info=hero.boost>0?message('shield')+' · '+hero.boost.toFixed(1)+' s':message('shieldHint')
-  const hint=root.querySelector('.sf-shield-state')
-  hint.classList.toggle('sf-warning',!!incoming)
-  if(incoming){
-    const threat=message('guns.'+incoming.lock.gun.key)+' · '+(incoming.lock.at-battle.time).toFixed(1)+' s'
-    text(hint,threat)
-  }else text(hint,hero.shields?info:message('shield')+' · '+message('off'))
 }
 
-export function updateBridge(root,state,cinema,overview=false){
-  const {battle,slot,intro}=state
-  const hero=battle.units[0],target=battle.units[battle.target]
-  const combat=root.querySelector('.sf-combat')
-  combat.classList.toggle('in-transit',intro>0)
-  combat.classList.toggle('in-cinema',cinema||!!battle.done)
-  const pace=root.querySelector('.sf-pace')
-  text(pace,state.slow?'½×':'1×')
-  pace.setAttribute('aria-pressed',String(!!state.slow))
-  const camera=root.querySelector('[data-sf=camera]')
-  camera.title=message(cinema?(overview?'tactical':'aft'):'camera')
-  const chart=root.querySelector('[data-sf=chart]')
-  chart.title=message(overview?'aft':'tactical')+' · M'
-  chart.setAttribute('aria-pressed',String(overview&&!cinema))
-  camera.setAttribute('aria-label',camera.title)
-  if(intro>0||cinema||battle.done)return
-  const time=Math.floor(battle.time)
-  text(root.querySelector('time'),Math.floor(time/60)+':'+String(time%60).padStart(2,'0'))
-  contact(root,target,hero)
-  defenses(root,hero,battle)
-  updateSystems(root,battle)
-  updatePanel(root,state)
-  const states={auto:battle.auto,shields:hero.shields,track:battle.cruise&&!battle.broadside,flank:battle.broadside}
-  for(const [key,value] of Object.entries(states)){
-    root.querySelectorAll('[data-sf="'+key+'"]').forEach(el=>el.setAttribute('aria-pressed',String(value)))
-  }
-  text(root.querySelector('.sf-status [data-sf=shields] span'),message(hero.shields?'on':'off'))
+function charge(root,state,hero,target,rate){
+  const {battle,slot}=state
   let lined=false
-  root.querySelectorAll('.sf-auto').forEach((el,i)=>{
-    el.setAttribute('aria-pressed',String(battle.enabled[i]))
-    el.classList.toggle('is-held',!battle.auto)
-  })
-  root.querySelectorAll('.sf-weapon').forEach((el,i)=>{
-    const gun=hero.spec.loadout[i],wait=Math.max(hero.wait[gun.key],hero.gate-battle.time)
-    let issue=obstruction(hero,target,gun)||(wait>0?'reload':'')
+  root.querySelectorAll('.sf-socket').forEach((socket,i)=>{
+    const gun=hero.spec.loadout[i],id=gun.id
+    const el=socket.querySelector('.sf-weapon'),auto=socket.querySelector('.sf-auto')
+    const wait=Math.max(hero.wait[id],hero.gate-battle.time)
+    const fault=moduleTime(hero,id)
+    let issue=fault?'fault':obstruction(hero,target,gun)||(wait>0?'reload':'')
     const reserved=battle.auto&&battle.enabled[i]&&hero.energy-gun.energy<hero.spec.capacity*hero.reserve/100
-    if(!['near','turn','far','noTarget'].includes(issue))lined=true
+    if(!['near','turn','far','noTarget','fault'].includes(issue))lined=true
     if(!issue&&reserved)issue='reserve'
+    auto.setAttribute('aria-pressed',String(battle.enabled[i]))
+    auto.classList.toggle('is-held',!battle.auto)
+    socket.classList.toggle('is-selected',slot===i)
+    socket.classList.toggle('sf-ready',!issue)
+    socket.classList.toggle('sf-fault',!!fault)
     el.setAttribute('aria-pressed',String(slot===i))
-    el.classList.toggle('sf-ready',!issue)
-    const loaded=clamp(1-wait/cycle(hero,gun),0,1)
+    const repair=fault?repairMeter(hero,id,rate):null
+    const loaded=repair?.fraction??clamp(1-wait/cycle(hero,gun),0,1)
     el.style.setProperty('--loaded',loaded*100+'%')
-    text(el.querySelector('b'),issue==='reload'?Math.max(.1,wait).toFixed(1)+' s':message(issue||'ready'))
+    const action=repair?message('fault')+' · '+Math.ceil(repair.seconds)+' s':
+      wait>0?Math.max(.1,wait/rate).toFixed(1)+' s':message(issue||'ready')
+    text(el.querySelector('b'),action)
   })
   const fire=root.querySelector('[data-sf=volley]')
   fire.disabled=!lined&&!battle.volley
   fire.setAttribute('aria-pressed',String(!!battle.volley))
   const delay=battle.volley?Math.max(0,battle.volley.at-battle.time):0
-  text(fire.querySelector('kbd'),delay>0?delay.toFixed(1)+' s':battle.volley?'×':'V')
+  text(fire.querySelector('kbd'),delay>0?(delay/rate).toFixed(1)+' s':battle.volley?'×':'V')
+}
+
+export function updateBridge(root,state,cinema,overview=false){
+  const {battle,intro}=state
+  const hero=battle.units[0],target=battle.units[battle.target]
+  const combat=root.querySelector('.sf-combat')
+  const phase=intro>0?'jump':battle.done?'wreck':battle.approach>0?'approach':'combat'
+  if(combat.dataset.phase!==phase)combat.dataset.phase=phase
+  combat.classList.toggle('in-transit',intro>0)
+  combat.classList.toggle('in-cinema',cinema||!!battle.done)
+  combat.classList.toggle('in-chart',overview&&!cinema)
+  const pace=root.querySelector('.sf-pace')
+  const rate=clockRate(state)
+  text(pace,rate>.51?'1×':state.slow?'¼×':'½×')
+  const states={auto:battle.auto,shields:hero.shields,track:battle.cruise&&!battle.broadside&&!battle.standoff,
+    flank:battle.broadside,chart:overview&&!cinema,holdRange:battle.standoff,slow:state.slow,systems:state.systems}
+  for(const [key,value] of Object.entries(states)){
+    root.querySelectorAll('[data-sf="'+key+'"]').forEach(el=>el.setAttribute('aria-pressed',String(!!value)))
+  }
+  if(intro>0||cinema||battle.done)return
+  defenses(root,hero)
+  displayPower(root,hero)
+  updateSystems(root,state)
+  updatePanel(root,state)
+  charge(root,state,hero,target,rate)
 }

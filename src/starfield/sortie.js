@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {buildShip} from '../combat/space/ships.js'
-import {classes} from '../combat/space/classes.js'
+import {fighterClass,fighterScale,launchDeck,sortieArc,sortieDuration,sortieOffset} from './discharge.js'
 import {clamp} from './tactics.js'
 import {createBatteries} from './batteries.js'
 
@@ -8,13 +8,12 @@ import {createBatteries} from './batteries.js'
 // circle back under the flight deck. All coordinates follow the carrier.
 export function airGroup(parent,carrier,world){
   const {unit,group,radii}=carrier
-  const style=classes[unit.key].style
-  const key=style==='solar'?'heron':style==='living'?'lamprey':'kestrel'
+  const key=fighterClass(unit.key)
   const start=new T.Vector3(),end=new T.Vector3(),offset=new T.Vector3()
-  const duration=5.5
+  const duration=sortieDuration
   function plane(i){
     const fighter=buildShip(parent,key,true)
-    const factor=.45
+    const factor=fighterScale
     fighter.group.scale.setScalar(factor)
     for(const jet of fighter.jets)for(let k=0;k<4;k++)jet[k]*=factor
     const livePose={at:sample,release:-Infinity}
@@ -28,12 +27,7 @@ export function airGroup(parent,carrier,world){
     const slope=new T.Quaternion(),bank=new T.Quaternion()
     const center=new T.Vector3(),tip=new T.Vector3()
     function arc(time,out){
-      const u=clamp((time-departure)/duration,0,1),t=u*Math.PI
-      const k=Math.sin(t)
-      out.lerpVectors(start,end,.9*k*k)
-      const reach=(.75+.11*i)*Math.sin(2*t)
-      out.addScaledVector(offset,side*reach)
-      out.y+=Math.sin(t*2)*(1.3+.32*i)+.35*i*k
+      sortieArc(out,i,time-departure,start,end,offset)
       if(time<=recall)return
       // Peel off on the original heading, banking outward before the
       // shortened return. Both ends of the blend have zero slope.
@@ -86,10 +80,9 @@ export function airGroup(parent,carrier,world){
   }
   const fighters=Array.from({length:unit.spec.wings},(_,i)=>plane(i))
   function update(t,target){
-    start.set(radii.x*.37,.39,0).applyQuaternion(group.quaternion).add(group.position)
+    start.set(launchDeck(radii.x),.39,0).applyQuaternion(group.quaternion).add(group.position)
     end.set(target.x,0,target.z)
-    offset.subVectors(end,start)
-    offset.set(-offset.z,0,offset.x).normalize().multiplyScalar(5.3)
+    sortieOffset(start,end,offset)
     for(const fighter of fighters)fighter.update(t,target.deadAt??Infinity)
   }
   function hide(){

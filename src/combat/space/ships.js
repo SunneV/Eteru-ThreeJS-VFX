@@ -17,12 +17,12 @@ import {interceptor} from './shrike.js'
 
 const builders={shrike:interceptor,caldera:frigate,arbalest,manta,...capital,...carrier,eclipse,...solar,...forge,...living,...prism}
 
-export function buildShip(parent,key,compact){
+export function buildShip(parent,key,compact,rig){
   const group=new T.Group()
   group.name=classes[key].name
   parent.add(group)
   const {scale,style,mass,radii}=classes[key],{jet,flame}=styles[style]
-  const dock=drydock(group,group.name,jet,scale,style)
+  const dock=drydock(group,group.name,jet,scale,style,rig)
   const {hearths=[],decks=99,...body}=builders[key](dock,compact)
   if(body.trim){
     const {hullSize,decks:reach,cabin,hearths:fires}=body.trim
@@ -31,5 +31,6 @@ export function buildShip(parent,key,compact){
     if(mass<1.3)cabin.value.w=0
     hearths.forEach((row,i)=>fires.value[i].fromArray(row).multiplyScalar(scale))
   }
+  if(rig)body.rig=rig
   return {...body,group,thrust:exhaust(jet,flame)}
 }

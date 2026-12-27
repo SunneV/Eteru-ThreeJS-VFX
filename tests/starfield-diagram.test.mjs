@@ -10,7 +10,7 @@ import {campaign} from '../src/starfield/campaign.js'
 import {systems,yard} from '../src/starfield/catalog.js'
 import {createDiagram} from '../src/starfield/diagram.js'
 import {sockets} from '../src/starfield/sockets.js'
-import {sectorAt,TAU} from '../src/starfield/tactics.js'
+import {sectorAt,TAU,wrap} from '../src/starfield/tactics.js'
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 
@@ -37,7 +37,7 @@ function canvas(){
     return sheet
   }
   const ctx={
-    save(){},restore(){},translate(){},setLineDash(){},
+    save(){},restore(){},translate(){},scale(){},setLineDash(){},
     stroke(path){strokes.push({path,color:this.strokeStyle,width:this.lineWidth})},
     fill(path){fills.push({path,color:this.fillStyle})},
     fillText(label,x,y,w){texts.push({label,x,y,w})},
@@ -129,15 +129,16 @@ test('six clockwise meters track even empty and reinforced sectors, including a 
   for(const [index,item] of arcs.entries()){
     const a=item.path.arcs[0]
     near(a.end-a.start,gun.arc*TAU/360)
-    near((a.start+a.end)/2,index*Math.PI)
+    near(wrap((a.start+a.end)/2-index*Math.PI),0)
   }
   const needle=ui.fills.find(item=>item.path.points.length===3)
   near(needle.path.points[0].y,0)
   assert.ok(needle.path.points[0].x>0)
   const dots=ui.fills.filter(item=>!item.path.points.length)
   assert.equal(dots.length,ship.unit.spec.arms.length+1)
-  assert.equal(dots.at(-1).color,dots.at(-2).color)
-  assert.notEqual(dots[0].color,dots.at(-1).color)
+  assert.ok(dots.at(-2).path.arcs[0].x>0)
+  assert.ok(dots.at(-2).path.arcs[0].r>dots.at(-1).path.arcs[0].r)
+  assert.equal(new Set([dots.at(-1).color,dots.at(-2).color,dots[0].color]).size,3)
 })
 
 test('CSS size controls the phone captions without shrinking the hull or replacing the cached image',t=>{
@@ -166,6 +167,58 @@ test('CSS size controls the phone captions without shrinking the hull or replaci
   assert.deepEqual(texts.slice(12),texts.slice(0,6))
 })
 
+test('all physical numbers and their degree labels select a slot, including spares, twins and the generator',()=>{
+  for(const {key} of yard){
+    const ship=player(key)
+    try{
+      const ui=canvas()
+      const {slots,generator}=ship.unit.spec
+      assert.equal(ui.pick(ship,115,115),-1)
+      ui.draw(ui.ctx,ship,slots[0],null,115,115,94,'yard')
+      const seats=slots.flatMap(s=>s.mounts)
+      const point=({x,y,label})=>({x:x/94,y:y/94,label})
+      const labels=ui.texts.slice(0,seats.length).map(point),numbers=ui.texts.slice(seats.length).map(point)
+      assert.equal(numbers.length,seats.length)
+      const hit=({x,y})=>ui.pick(ship,115+x*94,115+y*94)
+      const p=ship.armor.geometry.attributes.position
+      let longest=0
+      for(let i=0;i<p.count;i++)longest=Math.max(longest,Math.hypot(p.getX(i),p.getZ(i)))
+      const {sheet,width}=ui.ctx.projected
+      const scale=width*(.5-4/sheet.width)/(94*longest)
+      assert.equal(hit({x:generator.z*scale,y:-generator.x*scale}),-2)
+      assert.equal(ui.pick(ship,0,0),-1)
+      for(const [index,m] of seats.entries()){
+        const badge=numbers[index],angle=labels[index]
+        assert.equal(angle.label,m.arc+'°')
+        assert.equal(badge.label,String(m.slot+1))
+        assert.equal(hit(badge),m.slot,key)
+        assert.equal(hit(angle),m.slot,key)
+        assert.equal(hit({x:Math.sign(angle.x)*.825,y:angle.y}),m.slot,key)
+        near(badge.x,m.pivot.z*scale)
+        near(badge.y,-m.pivot.x*scale)
+      }
+      ui.draw(ui.ctx,ship,slots[0],null,115,115,94,'battle')
+      assert.equal(hit(numbers[0]),-1)
+    }finally{disposeTree(ship.group)}
+  }
+})
+
+test('prior to a scan the perspective arrow follows the pilot without exposing hull health, equipment or numbers',t=>{
+  const ship=player('meridian')
+  t.after(()=>disposeTree(ship.group))
+  const ui=canvas()
+  const gun=ship.unit.spec.loadout[0]
+  ui.draw(ui.ctx,ship,gun,-TAU/4,115,115,94,'blind')
+  assert.equal(ui.texts.length,0)
+  assert.equal(ui.fills.length,1)
+  const tip=ui.fills[0].path.points[0]
+  assert.ok(tip.x< -94)
+  near(tip.y,0)
+  assert.equal(ui.strokes.filter(s=>s.path.arcs.length).length,12)
+  assert.ok(ui.ctx.projected.sheet.image.some(n=>n>0))
+  assert.equal(ui.pick(ship,115,115),-1)
+})
+
 test('browser: scaled drawing preserves stroke state, transformation, current path and actor geometry',{
   skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:60000
 },async t=>{
@@ -188,17 +241,31 @@ test('browser: scaled drawing preserves stroke state, transformation, current pa
     el.width=el.height=480
     ctx.scale(2,2);ctx.globalAlpha=.49;ctx.fillStyle='red';ctx.lineWidth=7
     ctx.font='18px serif';ctx.setLineDash([3,5]);ctx.beginPath();ctx.rect(2,2,5,5)
-    const state=()=>[ctx.globalAlpha,ctx.fillStyle,ctx.font,ctx.lineWidth,ctx.getLineDash(),ctx.getTransform().toString()]
+    ctx.letterSpacing='1.5px'
+    const state=()=>[ctx.globalAlpha,ctx.fillStyle,ctx.font,ctx.lineWidth,ctx.getLineDash(),ctx.getTransform().toString(),ctx.letterSpacing]
     const before=state()
     chart.draw(ctx,actor,actor.unit.spec.loadout[0],-.45,120,120,110)
+    const labels=[],paint=ctx.fillText
+    ctx.fillText=function(text,x,y,w){
+      labels.push([this.measureText(text).width,w,this.letterSpacing])
+      paint.call(this,text,x,y,w)
+    }
+    chart.draw(ctx,actor,actor.unit.spec.slots[0],null,120,120,94,'yard')
+    ctx.fillText=paint
+    chart.draw(ctx,actor,null,1.3,120,120,94,'blind')
     const after=state(),path=ctx.isPointInPath(10,10)
     const center=ctx.getImageData(240,240,1,1).data[3]
     const unchanged=positions.every((p,i)=>p===copy[i])
     fleet.dispose()
-    return {path,before,after,center,unchanged}
+    return {path,before,after,center,unchanged,labels}
   })()`)
   assert.deepEqual(result.after,result.before)
   assert.equal(result.path,true)
+  assert.ok(result.labels.length>0)
+  for(const [width,limit,tracking] of result.labels){
+    assert.ok(width>4&&width<=limit)
+    assert.equal(tracking,'0px')
+  }
   assert.equal(result.unchanged,true)
   assert.ok(result.center>220)
 })

@@ -4,9 +4,10 @@ import {outfit} from './catalog.js'
 import {createAudio} from './audio.js'
 import {createStarfieldStage} from './stage.js'
 import {controls} from './controls.js'
-import {battleFor} from './battle.js'
+import {clockRate,prepareRoute} from './voyage.js'
 import {createMission,initial} from './mission.js'
 import {bridge,updateBridge} from './bridge.js'
+import {updateRange} from './telemetry.js'
 import {port} from './port.js'
 import {popup} from './orders.js'
 import {icon} from './instruments.js'
@@ -23,6 +24,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   const input=controls({root,state,stage,action,unlock:audio.unlock})
   const mission=createMission({state,stage,audio,draw,modal,notify})
   const unsubscribe=onLanguageChange(draw)
+  let range
   let disposed=false,time=0,last=0,readout=0,timer,suspended=false,blocked=false
   audio.enable(state.save.sound)
   document.body.classList.add('starfieldActive')
@@ -49,21 +51,22 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     if(!state.battle)return
     updateBridge(main,state,stage.lens.cinema,stage.lens.overview)
     if(!stage.lens.cinema&&!state.intro&&!state.battle.done){
-      stage.diagram(main.querySelector('.sf-scheme'),state.inspect,state.inspect?state.bankSlot:state.slot)
+      const foe=state.battle.units[state.battle.target]
+      stage.diagram(main.querySelector('.sf-telemetry .sf-scheme'),foe.id,state.bankSlot,foe.scanned>0?'battle':'blind')
+      if(state.systems)stage.diagram(main.querySelector('.sf-engineering .sf-scheme'),0,state.slot)
     }
   }
   function draw(){
     const {view,index,battle,save,preview}=state
     root.dataset.view=view
     main.innerHTML=battle?bridge(battle):port(state)
+    range=main.querySelector('.sf-target b')
     stage.frameOf(main.querySelector('.sf-window'))
-    if(view==='map'&&index<=save.cleared){
-      if(state.standby?.index!==index)state.standby=battleFor(save,index)
-    }else state.standby=null
-    const model=battle??(view==='map'?state.standby:outfit(save,preview))
-    stage.configure(battle?'battle':view==='map'?'map':'hangar',index,model)
-    root.classList.toggle('is-preparing',!!battle&&stage.preparing)
-    if(view==='hangar')stage.diagram(main.querySelector('.sf-scheme'),0,0)
+    const model=battle??outfit(save,preview)
+    stage.configure(view,index,model)
+    if(!battle)stage.reserve(['hangar','refit'].includes(view)?null:prepareRoute(state))
+    if(view==='hangar'||view==='refit')stage.diagram(main.querySelector('.sf-scheme'),0,
+      view==='refit'&&state.tab==='core'?-2:state.rack,'yard')
     const selection=main.querySelector('.sf-ribbon [aria-pressed=true]')
     selection?.scrollIntoView({block:'nearest',inline:'nearest'})
     const sound=main.querySelector('[data-sf=sound]')
@@ -74,11 +77,6 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   function action(name,value){
     if(disposed)return
     if(name==='back')return close('games')
-    if(name==='showArc'){
-      main.querySelectorAll('[data-sf=showArc]').forEach(el=>el.setAttribute('aria-pressed',String(value===el.dataset.value)))
-      stage.diagram(main.querySelector('.sf-scheme'),0,Number(value))
-      return
-    }
     if(name==='full')return fullscreen?.()
     if(name==='sound'){
       state.save.sound=!state.save.sound
@@ -104,18 +102,25 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     blocked=!!busy
     visibility()
     if(suspended||state.dialog)return
-    if(state.battle&&stage.preparing){last=0;return}
-    root.classList.remove('is-preparing')
     const elapsed=last?Math.max(0,Math.min(.1,(ms-last)/1000)):0
-    const dt=state.slow&&state.battle&&!state.intro&&!state.battle.done?elapsed*.5:elapsed
+    state.rate=clockRate(state)
+    const dt=state.rate*elapsed
     last=ms
     time+=dt
     if(state.battle){
-      input.step(elapsed)
-      mission.advance(dt)
+      if(!stage.preparing){
+        input.step(elapsed)
+        if(!state.intro)state.elapsed+=elapsed
+        mission.advance(dt)
+      }
       if(ms-readout>=75){readout=ms;sync()}
+      else if(range&&!stage.lens.cinema&&!state.intro&&!state.battle.done)updateRange(range,state.battle)
+    }else if(state.view==='departure'){
+      mission.advance(elapsed)
+      const meter=main.querySelector('.sf-castoff')
+      if(meter)meter.style.setProperty('--released',state.departure*100+'%')
     }
-    stage.render(time,dt,state.slot,state.intro)
+    stage.render(time,dt,state)
     if(state.battle)state.battle.events.length=0
   }
   function dispose(){

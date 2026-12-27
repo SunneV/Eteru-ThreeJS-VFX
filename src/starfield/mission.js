@@ -1,61 +1,18 @@
-import {battleFor,command,tick} from './battle.js'
-import {jumpDuration,ignitionLead} from './transit.js'
+import {command,tick} from './battle.js'
+import {ignitionLead} from './transit.js'
 import {scanBlocked} from './commands.js'
-import {equip,persist,settle} from './campaign.js'
-import {systems,yard} from './catalog.js'
+import {persist,settle} from './campaign.js'
+import {route,voyage} from './voyage.js'
 import {message} from './instruments.js'
 
-const wrap=(index,n)=>(index+n)%n
-const route=save=>Math.min(systems.length-1,save.cleared)
-export function initial(save){
-  return {save,view:'hangar',index:route(save),preview:save.ship,tab:'arm',bank:'',dialog:'',
-    slot:0,slow:false,inspect:0,bankSlot:0,battle:null,reward:0,intro:0,backTo:''}
-}
+export {initial} from './voyage.js'
 
 export function createMission({state,audio,stage,draw,modal,notify}){
   const save=state.save
   function commit(){
     if(!persist(save))notify(message('noSave'))
   }
-  function launch(){
-    const battle=state.standby?.index===state.index?state.standby:battleFor(save,state.index)
-    Object.assign(state,{battle,slot:0,inspect:0,bankSlot:0,dialog:'',view:'battle',intro:jumpDuration,reward:0})
-    audio.pause(false)
-    state.departing=true
-    draw()
-  }
-  function port(view){
-    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship})
-    audio.play('engine',{power:0})
-    if(stage.lens.cinema)stage.lens.toggle()
-    draw()
-  }
-  function yardAction(name,value){
-    switch(name){
-      case 'view':return port(value)
-      case 'system':state.index=Number(value);break
-      case 'preview':state.preview=value;break
-      case 'prev':case 'next':{
-        const step=name==='next'?1:-1
-        if(state.view==='map')state.index=wrap(state.index+step,systems.length)
-        else{
-          const index=yard.findIndex(ship=>ship.key===state.preview)
-          state.preview=yard[wrap(index+step,yard.length)].key
-        }
-        break
-      }
-      case 'ship':case 'arm':case 'tech':case 'core':
-        if(!equip(save,name,value))return
-        commit()
-        audio.play('buy')
-        break
-      case 'tab':state.tab=value;break
-      case 'bank':state.bank=value;break
-      case 'launch':if(state.index<=save.cleared)launch();return
-      default:return
-    }
-    draw()
-  }
+  const travel=voyage({state,audio,stage,draw,commit})
   function flightAction(name,value){
     const battle=state.battle
     if(name==='slow'){state.slow=!state.slow;return}
@@ -65,26 +22,33 @@ export function createMission({state,audio,stage,draw,modal,notify}){
       return
     }
     if(state.intro>0||battle.done)return
-    if(name==='inspect'){
-      state.inspect=Number(value)===1&&battle.units[battle.target].scanned>0?battle.target:0
-      state.bankSlot=0
+    if(name==='systems'){state.systems=!state.systems;return}
+    if(name==='selectGun'){
+      const foe=battle.units[battle.target]
+      if(foe.scanned>0&&foe.spec.loadout[Number(value)])state.bankSlot=Number(value)
       return
     }
-    if(name==='selectGun'){
-      if(state.inspect)state.bankSlot=Number(value)
-      else state.slot=Number(value)
-      return
+    if(name==='focusRepair')state.systems=true
+    if(name==='selectOwn'||name==='fire'){
+      const slot=Number(value)
+      if(!battle.units[0].spec.loadout[slot])return
+      if(battle.standoff&&state.slot!==slot)command(battle,'holdRange',slot)
+      state.slot=slot
+      if(name==='selectOwn')return
     }
     if(['reinforce','fire','bankAuto'].includes(name))value=Number(value)
-    if(name==='track'&&battle.cruise&&!battle.broadside)name='hold'
+    if(name==='holdRange'){
+      if(battle.standoff?.slot===state.slot)name='hold'
+      else value=state.slot
+    }
+    if(name==='track'&&battle.cruise&&!battle.broadside&&!battle.standoff)name='hold'
+    if(['track','holdRange','flank','hold','stop'].includes(name))state.waypoint=null
     if(name==='flank'&&battle.broadside)name='hold'
-    if(name==='fire'&&battle.units[0].spec.loadout[value]){state.slot=value;state.inspect=0}
     if(!command(battle,name==='nextTarget'?'next':name,value)){
       if(name==='scan'&&scanBlocked(battle.units[0],battle.units[battle.target]))notify(message('scanLost'))
       return
     }
-    if(name==='scan'){state.inspect=battle.target;state.bankSlot=0}
-    if(name==='target'||name==='nextTarget')state.inspect=0
+    if(name==='scan'||name==='target'||name==='nextTarget')state.bankSlot=0
     if(name==='auto'){
       save.auto=battle.auto
       commit()
@@ -96,7 +60,7 @@ export function createMission({state,audio,stage,draw,modal,notify}){
   }
   function action(name,value){
     if(name==='dismiss'){
-      if(state.dialog==='result')return port('hangar')
+      if(state.dialog==='result')return travel.port('dock')
       return modal(state.dialog==='manual'?state.backTo:'')
     }
     if(name==='manual'){
@@ -104,16 +68,16 @@ export function createMission({state,audio,stage,draw,modal,notify}){
       return modal('manual')
     }
     if(name==='pause'&&state.battle&&!state.battle.done)return modal('pause')
-    if(name==='retry')return launch()
-    if(name==='leave')return port('hangar')
+    if(name==='retry'&&state.battle?.done)return travel.launch()
+    if(name==='leave')return travel.port('dock')
     if(name==='continue'){
       state.index=Math.min(route(save),state.index+1)
-      return port('map')
+      return travel.port('map')
     }
     if(state.dialog)return
     if(name==='reset')return stage.lens.reset()
     if(state.battle)flightAction(name,value)
-    else yardAction(name,value)
+    else travel.action(name,value)
   }
 
   function sounds(battle){
@@ -132,14 +96,16 @@ export function createMission({state,audio,stage,draw,modal,notify}){
       if(entry.type==='inhale'||entry.type==='debris')audio.play(entry.type,opts)
       if(entry.type==='hit'){
         audio.play(entry.broken?'break':entry.shield?'shield':'hull',opts)
-        if(!id&&entry.broken)notify(message('sectorHit',{n:entry.side+1}))
+        if(entry.ability)notify(message(entry.ability))
+        else if(!id&&entry.broken)notify(message('sectorHit',{n:entry.side+1}))
       }
     }
   }
 
   function advance(dt){
     const battle=state.battle
-    if(state.departing){state.departing=false;audio.play('jump')}
+    if(!battle)return travel.advance(dt)
+    if(state.departing){state.departing=false;audio.play('engine',{power:0});audio.play('jump')}
     if(state.intro>0){
       const left=Math.max(0,state.intro-dt)
       if(state.intro>ignitionLead&&left<=ignitionLead)audio.play('ignition')
@@ -148,7 +114,7 @@ export function createMission({state,audio,stage,draw,modal,notify}){
     }
     const steps=Math.ceil(dt*60)
     for(let i=0;i<steps;i++)tick(battle,dt/steps)
-    if(state.inspect&&(state.inspect!==battle.target||!battle.units[state.inspect].scanned))state.inspect=0
+    if(!battle.units[battle.target].scanned)state.bankSlot=0
     sounds(battle)
     const hero=battle.units[0]
     audio.play('engine',{power:battle.done?0:hero.velocity/hero.spec.speed})

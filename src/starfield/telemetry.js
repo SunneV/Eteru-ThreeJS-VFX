@@ -1,57 +1,65 @@
-import {button,gunArc,gunName,gunRange,icon,label,message,role,shipName} from './instruments.js'
+import {button,gunArc,gunName,gunRange,icon,label,message,shipName,tool} from './instruments.js'
 import {scanIssue} from './commands.js'
 import {distance,facing} from './tactics.js'
+import {clockRate,combatRate} from './voyage.js'
 
-export const scopeCanvas=()=>`<canvas class="sf-scheme" width="460" height="460" aria-label="${label('weapons')}"></canvas>`
-export function tacticalPanel(hero){
-  return `<aside class="sf-telemetry sf-glass">
-    <div class="sf-row">
-      ${button('inspect',shipName(hero.key),{value:0,pressed:true})}
-      ${button('inspect',icon('scan')+label('target'),{value:1,pressed:false,hint:label('enemySystems')})}
+export const scopeCanvas=(plan='battle')=>`<canvas class="sf-scheme" data-plan="${plan}" width="460" height="460" aria-label="${label('firePlan')}"></canvas>`
+
+export function tacticalPanel(){
+  return `<section class="sf-telemetry">
+    <div class="sf-row sf-target"><span>${icon('scan')}<strong></strong></span>
+      <b></b>${tool('next','nextTarget','nextTarget')}</div>
+    <div class="sf-track">
+      ${scopeCanvas()}
+      <div class="sf-sensor">
+        <small></small>
+        <div class="sf-bar" data-face><b></b><i></i></div>
+        <div class="sf-bar" data-hitpoints><b></b><i></i></div>
+        ${button('scan','<kbd>R</kbd><span>'+label('scan')+'</span>',{hint:label('scanHint',{time:11/combatRate})})}
+      </div>
     </div>
-    <div class="sf-read"><strong></strong><small></small></div>
-    ${scopeCanvas()}
-    <div class="sf-log"></div></aside>`
+    <div class="sf-log"></div></section>`
+}
+
+export function updateRange(el,battle){
+  const range=distance(battle.units[0],battle.units[battle.target]).toFixed(1)+' km'
+  if(el.textContent!==range)el.textContent=range
 }
 
 export function updatePanel(root,state){
-  const {battle,inspect,slot,bankSlot}=state
+  const {battle,bankSlot}=state
   const panel=root.querySelector('.sf-telemetry')
-  const foe=battle.units[battle.target],intel=foe.scanned>0
-  const unit=battle.units[intel&&inspect===foe.id?inspect:0]
-  const selected=unit.id?bankSlot:slot
-  const tabs=panel.querySelectorAll('button[data-sf=inspect]')
-  tabs[1].disabled=!intel
-  tabs[1].title=message(intel?'enemySystems':'signals')
-  tabs[0].setAttribute('aria-pressed',String(!unit.id))
-  tabs[1].setAttribute('aria-pressed',String(!!unit.id))
-  if(panel.dataset.key!==unit.key){
-    panel.dataset.key=unit.key
-    panel.querySelector('.sf-read strong').textContent=shipName(unit.key)
-    panel.querySelector('.sf-read small').textContent=role(unit.spec.role)
-    panel.querySelector('.sf-log').innerHTML=unit.spec.loadout.map((gun,i)=>{
-      const name=gunName(gun)+(gun.price?' II':'')
-      const row=icon(gun.key)+'<span>'+name+'</span><b>'+gunArc(gun)+'</b><small>'+gunRange(gun)+' km</small>'
-      return button('selectGun',row,{value:i,pressed:i===selected,hint:name+' · '+gunArc(gun)+' · '+gunRange(gun)+' km'})
-    }).join('')
+  const hero=battle.units[0],foe=battle.units[battle.target]
+  const intel=foe.scanned>0,rate=clockRate(state)
+  const issue=scanIssue(hero,foe),side=facing(foe,hero)
+  const points=foe.shields?foe.sectors[side]:0
+  const name=shipName(foe.key)
+  panel.querySelector('.sf-target strong').textContent=name
+  updateRange(panel.querySelector('.sf-target b'),battle)
+  panel.querySelector('.sf-sensor small').textContent=message('sector',{n:side+1})
+  const bar=(query,key,value)=>{
+    const meter=panel.querySelector(query)
+    meter.hidden=value===null
+    if(meter.hidden)return
+    const percent=Math.ceil(value*100)
+    meter.title=message(key)+' · '+percent+'%'
+    meter.querySelector('b').textContent=percent+'%'
+    meter.style.setProperty('--level',Math.min(100,percent)+'%')
   }
-  panel.querySelectorAll('[data-sf=selectGun]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)))
-}
-
-export function contact(root,enemy,hero){
-  const {scanned,spec}=enemy,lock=scanned>0
-  const issue=scanIssue(hero,enemy)
-  const write=(query,value)=>{root.querySelector(query).textContent=value}
-  write('.sf-target strong',shipName(enemy.key)+' · '+distance(hero,enemy).toFixed(1)+' km')
-  write('.sf-target span',role(spec.role))
-  const side=facing(enemy,hero),points=enemy.shields?enemy.sectors[side]:0
-  const sector=message('sector',{n:side+1})+' · '+Math.ceil(points)+' / '+spec.shield
-  const info=message('hull')+' '+Math.ceil(enemy.hp)+' · '+sector
-  write('.sf-intel b',lock?info:message(issue||'scanOpen'))
-  write('.sf-intel small',lock?message('scanned')+' '+Math.ceil(scanned)+' s':message('scanHint'))
-  const scan=root.querySelector('[data-sf=scan]')
+  bar('[data-face]','shield',points/foe.spec.shield)
+  bar('[data-hitpoints]','hull',intel?foe.hp/foe.spec.hp:null)
+  const scan=panel.querySelector('[data-sf=scan]')
   scan.disabled=!!issue
-  scan.classList.toggle('can-scan',!scan.disabled)
-  scan.title=message(issue==='scanBlocked'?'scanLost':issue||'scanHint')
-  write('[data-sf=scan] span',hero.scan>0?hero.scan.toFixed(1)+' s':message('scan'))
+  scan.classList.toggle('can-scan',!issue)
+  scan.title=message(issue==='scanBlocked'?'scanLost':issue||'scanHint',{time:Math.ceil(11/rate)})
+  scan.setAttribute('aria-label',scan.title)
+  scan.querySelector('span').textContent=intel?Math.ceil(foe.scanned/rate)+' s':message('scan')
+  const readout=intel?foe.key:''
+  if(panel.dataset.key!==readout){
+    panel.dataset.key=readout
+    panel.querySelector('.sf-log').innerHTML=intel?foe.spec.loadout.map((gun,i)=>
+      button('selectGun',icon(gun.key)+gunArc(gun),{value:i,pressed:i===bankSlot,
+        hint:gunName(gun)+' · '+gunRange(gun)+' km'})).join(''):''
+  }
+  panel.querySelectorAll('[data-sf=selectGun]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===bankSlot)))
 }

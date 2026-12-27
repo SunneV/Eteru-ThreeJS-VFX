@@ -1,4 +1,4 @@
-import {bearing,clamp,degrees,distance,TAU,wrap} from './tactics.js'
+import {bearing,clamp,distance,TAU,wrap} from './tactics.js'
 
 const {sin,cos,hypot}=Math
 const bow=-TAU/4
@@ -16,11 +16,8 @@ function wedge(path,angle,half,near,far){
 function firingArc(Path,gun,scale){
   const path=new Path()
   if(!gun)return path
-  const half=.5*gun.arc*degrees,near=scale*gun.min,far=scale*gun.range
-  if(gun.key==='broadside'){
-    wedge(path,0,half,near,far)
-    wedge(path,Math.PI,half,near,far)
-  }else wedge(path,bow,half,near,far)
+  const near=scale*gun.min,far=scale*gun.range
+  for(const m of gun.mounts)wedge(path,bow+m.center,m.half,near,far)
   return path
 }
 

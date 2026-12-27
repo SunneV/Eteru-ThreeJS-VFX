@@ -110,10 +110,13 @@ export function shipMotion(model,unit){
     // Light the turbine first. Exhaust grows out of the lit nozzle
     // after the crossing wave, then settles to the commanded speed.
     const surge=smooth(-.66,-.32,t)*(1-smooth(-.31,0,t))
+    const ramp=target?1:smooth(0,.35,speed)
     const torch=pressure+.19*surge
-    const plume=(pressure*1.12+.475*surge)*smooth(-plumeLead,-.32,t)
+    const plume=(pressure*1.12+.475*surge)*smooth(-plumeLead,-.32,t)*ramp
     const glow=target&&!unit.id?min(.244,.39*torch):torch
-    model.power(t,glow*smooth(-ignitionLead,-.43,t))
+    const ignition=smooth(-ignitionLead,-.43,t)
+    model.rig?.steer(turn*ramp,torch*ignition)
+    model.power(t,glow*ignition)
     model.thrust.mesh.visible=plume>0
     model.thrust(t,sample,plume)
   }
@@ -131,16 +134,17 @@ void main(){
   float pressure=clamp(motor.w,0.,1.4);
   float wave=sin(21.*u-12.*time)+.35*cos(41.*u-18.*time);
   float slip=.034*u*wave;
-  float r=abs(trail.y+slip)/max(.4,1.-.56*u);
-  float collar=smoothstep(.004,.164,u);
+  float focus=cos((u-.24)*23.-pressure*1.6-.13*wave);
+  float r=abs(trail.y+slip)/max(.37,1.-.52*u-.1*focus);
+  float collar=smoothstep(.022,.18,u);
   float end=1.-smoothstep(.41,1.,u);
-  float shock=.5+.5*cos(u*(24.-4.*pressure)-2.4*time+.21*wave);
-  float jet=exp(-19.*r*r-2.8*u);
+  float shock=pow(.5+.5*focus,3.);
+  float jet=exp(-17.*r*r-2.15*u);
   float stream=exp(-5.3*r*r-1.6*u);
   float core=exp(-62.*r*r-4.9*u);
   float aura=exp(-2.87*r*r-1.57*u)*(1.-smoothstep(.46,.93,r));
-  vec3 color=motor.rgb*(.089*aura+.25*stream+jet*(.51+.38*shock));
-  color+=vec3(.62,.85,1.)*core*.36;
+  vec3 color=motor.rgb*(.078*aura+.2*stream+jet*(.42+1.09*shock));
+  color+=vec3(.62,.85,1.)*core*(.2+.49*shock);
   color*=pressure*min(1.,pressure*3.)*collar*end*(.97+.052*wave);
   gl_FragColor=vec4(color,1.);
 }`}

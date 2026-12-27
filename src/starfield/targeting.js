@@ -1,3 +1,4 @@
+import {moduleTime} from './damage.js'
 import {angleTo,bearing,firingLine,distance,cycle,clamp} from './tactics.js'
 
 const spool={rail:2.55,torpedo:2.05}
@@ -19,8 +20,8 @@ export function release(ship,target,time){
   ship.lock=null
   const distanceTo=distance(ship,target)
   const aligned=firingLine(gun,bearing(ship,{x,z}))
-  if(!aligned||distanceTo<gun.min||distanceTo>gun.range||ship.energy<gun.energy){
-    ship.wait[gun.key]=cycle(ship,gun)*.38
+  if(moduleTime(ship,gun.id??gun.key)>0||!aligned||distanceTo<gun.min||distanceTo>gun.range||ship.energy<gun.energy){
+    ship.wait[gun.id??gun.key]=cycle(ship,gun)*.38
     return null
   }
   const direction=angleTo(ship,{x,z})
@@ -30,7 +31,7 @@ export function release(ship,target,time){
   const miss=forward<=0||cross>target.radius*.86||Math.abs(target.y-y)>target.rise
   const endpoint=miss?{x:ship.x+dx*(distanceTo+14),y,z:ship.z+dz*(distanceTo+14)}:null
   ship.energy-=gun.energy
-  ship.wait[gun.key]=cycle(ship,gun)
+  ship.wait[gun.id??gun.key]=cycle(ship,gun)
   ship.gate=time+.19
   return {gun,endpoint}
 }

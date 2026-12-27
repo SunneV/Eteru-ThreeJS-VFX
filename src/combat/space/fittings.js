@@ -74,13 +74,21 @@ void main(){
   vec4 p=modelViewMatrix*vec4(position,1.);
   gl_Position=projectionMatrix*p;
 }`
-const fragment=`
+const engine=`    float r=length(jet.xy);
+    float start=smoothstep(.0,.28,gain);
+    float swirl=.78+.22*cos(atan(jet.x,jet.y+.00001)*8.+time*9.+jet.z);
+    float hot=exp(-4.78*r*r);
+    float band=exp(-86.*(r-.68)*(r-.68))*swirl;
+    color=vec3(.003,.007,.012);
+    color+=tint*(.08+4.*band+hot*4.4)*start;
+    color+=core*hot*2.27*gain;`
+const fragment=drive=>`
 varying vec3 tint;
 varying vec4 jet;
 varying float marker;
 varying vec3 seat;
 uniform float time,gain,glow;
-uniform vec3 core;
+uniform vec3 core;${drive?.declaration??''}
 void main(){
   vec3 color=tint*marker*glow;
 #if UNREST==1
@@ -94,14 +102,7 @@ void main(){
     float lead=max(0.,cos(jet.z-time*3.92));
     color=tint*glow*(.36+3.1*lead*lead*lead*lead);
   }else if(jet.w>.5){
-    float r=length(jet.xy);
-    float start=smoothstep(.0,.28,gain);
-    float swirl=.78+.22*cos(atan(jet.x,jet.y+.00001)*8.+time*9.+jet.z);
-    float hot=exp(-4.78*r*r);
-    float band=exp(-86.*(r-.68)*(r-.68))*swirl;
-    color=vec3(.003,.007,.012);
-    color+=tint*(.08+4.*band+hot*4.4)*start;
-    color+=core*hot*2.27*gain;
+${drive?.nozzle??engine}
   }
   gl_FragColor=vec4(color,1.);
 }`
@@ -117,11 +118,11 @@ export function launchGuides(lights){
 }
 
 export function indicators(lights,ranges,group,name,style,lanes=[]){
-  const lamp=styles[style].glow
+  const lamp=styles[style].glow,drive=lights.drive
   const time={value:0},gain={value:0}
   const glow={value:lamp.gain},core={value:new T.Vector3(...lamp.core)}
-  const mesh=lights.mount(group,name+' · running lights',fxMaterial({vertex,fragment,
-    defines:{UNREST:lamp.unrest},uniforms:{time,gain,glow,core},fragmentChunks:lamp.unrest===1?['hash21_a','n2']:[]}))
+  const mesh=lights.mount(group,name+' · running lights',fxMaterial({vertex,fragment:fragment(drive),
+    defines:{UNREST:lamp.unrest},uniforms:{time,gain,glow,core,...drive?.uniforms},fragmentChunks:lamp.unrest===1?['hash21_a','n2']:[]}))
   const {position:p}=mesh.geometry.attributes
   const jet=new T.BufferAttribute(new Float32Array(p.count*4),4)
   for(const [start,end,y,z,r] of ranges){
@@ -130,6 +131,7 @@ export function indicators(lights,ranges,group,name,style,lanes=[]){
   for(const [start,end,phase,slope] of lanes){
     for(let i=start;i<end;i++)jet.setXYZW(i,0,0,phase+p.getX(i)*slope,-1)
   }
+  drive?.mark(jet)
   mesh.geometry.setAttribute('nozzle',jet)
   return (t,power)=>{
     time.value=t

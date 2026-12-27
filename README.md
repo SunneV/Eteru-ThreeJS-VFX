@@ -35,7 +35,7 @@
 
 ## Eteru Game
 
-Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield Command](docs/STARFIELD.md). Command a fighter, scout eight systems and work up to a carrier or titan. The radar and the six shield sectors follow your heading. Inspect the firing angles in the shipyard and open the effects from a battle directly in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) compares 23 hulls and captures feedback locally.
+Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield Command](docs/STARFIELD.md). Command a fighter, scout eight systems and work up to a carrier or titan. Undock with Space and press it again to chart a jump. Fit independent batteries, manage six shield sectors, train your crew and direct repairs during battle. Open the effects from a battle directly in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) compares 23 hulls and captures feedback locally.
 
 ## Effect highlights
 

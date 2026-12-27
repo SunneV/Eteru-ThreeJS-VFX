@@ -40,3 +40,31 @@ export function actionShot(time){
   if(phase<16)return {yaw:.93-.073*(phase-8),tilt:.085+.15*sin((phase-8)*.41),take:1}
   return {yaw:-.84+.112*(phase-16),tilt:.27+.31*sin((phase-16)*.36),take:2}
 }
+
+// Keep a well framed pursuit. Cut on the hit if a stern gun, a wing
+// or a long-range weapon finished the fight away from the pilot's view.
+export function needsInsert(wreck,position,screen,width,height){
+  if(!screen.visible||screen.x<.18*width||screen.x>.82*width||
+    screen.y<.14*height||screen.y>.61*height)return true
+  const distance=hypot(position.x-wreck.x,position.y-wreck.y,position.z-wreck.z)
+  const size=max(...classes[wreck.key].radii)*height/min(width,height)
+  return distance>size*10.4||distance<size*2.9
+}
+
+// Look past the breaking hull towards the firing ship. Hold one side
+// of the line of fire and let the reactor pulse motivate the pullback.
+export function wreckShot(wreck,other,time,focus){
+  const age=max(0,time-wreck.deadAt)
+  const flare=time-(wreck.flashAt??wreck.deadAt+.92)
+  const out=min(1,max(0,(flare+.31)/1.49))
+  const pull=out*out*(3-2*out)
+  const drift=age*.35
+  focus.set(wreck.x+cos(wreck.heading)*wreck.velocity*drift,
+    wreck.y+(wreck.climb??0)*drift,wreck.z+sin(wreck.heading)*wreck.velocity*drift)
+  const axis=Math.atan2(wreck.x-other.x,wreck.z-other.z)
+  const hand=sin(axis+other.heading+Math.PI*.5)<0?-1:1
+  const yaw=axis+hand*(.44+.23*(1-Math.exp(-age*.91))+.09*pull)
+  const tilt=.17+.048*age+.07*pull
+  const size=max(...classes[wreck.key].radii)
+  return {yaw,tilt,range:max(10,size*3.94)*(1+.37*pull)}
+}

@@ -8,6 +8,8 @@ import {fleetExhaust} from '../combat/space/engines.js'
 import {loss} from '../combat/space/loss.js'
 import {disposeTree} from '../core/dispose.js'
 import {bearing} from './tactics.js'
+import {laserCut} from './laserCut.js'
+import {pilotRig} from './thrusters.js'
 import {shipMotion,sternTorch} from './shipMotion.js'
 import {createBatteries} from './batteries.js'
 import {createOrdnance} from './ordnance.js'
@@ -19,7 +21,7 @@ const origin=new T.Vector3(),aim=new T.Vector3()
 // marks, while feeding them live helm orders instead of a scripted duel.
 function buildActor(root,unit,seed,world){
   const key=unit.key
-  const model=buildShip(root,key,false)
+  const model=buildShip(root,key,false,unit.id?null:pilotRig(key))
   const {group}=model
   const plan=spacePlan({entry:'none',tactic:'duel',attacker:key,defender:'caldera',seed,returnFire:false})
   const stations=Array.from({length:6},()=>new T.Vector3())
@@ -28,7 +30,7 @@ function buildActor(root,unit,seed,world){
   const livePose={at:motion.at,release:-Infinity}
   const local={...plan.left[0],outgoing:[],damage,destroyed:Infinity,livePose}
   const wear=model.coat(world,plan,local,[{anchors:stations}])
-  const guns=createBatteries(group,key,unit.spec.arms)
+  const guns=createBatteries(group,key,unit.spec.loadout)
   const radii=new T.Vector3(...classes[key].radii)
   const pulses={}
   let latest=0
@@ -42,7 +44,10 @@ function buildActor(root,unit,seed,world){
   }
   function pose(t,target,dt){
     motion.pose(t,target,dt)
-    for(const k of unit.spec.arms)pulses[k]=Math.max(0,(pulses[k]??0)-dt*4.8)
+    for(const gun of unit.spec.loadout){
+      const id=gun.id??gun.key
+      pulses[id]=Math.max(0,(pulses[id]??0)-dt*4.8)
+    }
     guns.update(target?bearing(unit,unit.lock??target):.35*Math.sin(t*.64),pulses)
   }
   return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,wear,plan,livePose}
@@ -50,14 +55,14 @@ function buildActor(root,unit,seed,world){
 
 // Build the slabs in local space while the navigator studies the map.
 // Capture the actual final pose and drift only on a confirmed kill.
-function prepareWreck(parent,actor){
+function prepareWreck(parent,actor,cut=false){
   const {unit,group}=actor
   const holder=new T.Group()
   holder.visible=false
   parent.add(holder)
   const capture=()=>{}
   capture.drift=new T.Vector3()
-  const wreck=loss(holder,actor.plan,{...unit,destroyed:0},capture,actor,null)
+  const wreck=cut?laserCut(holder,actor,capture.drift):loss(holder,actor.plan,{...unit,destroyed:0},capture,actor,null)
   return ()=>{
     holder.position.copy(group.position)
     holder.quaternion.copy(group.quaternion)
@@ -76,16 +81,26 @@ function launch(fx,actor,defender,entry){
     if(from)fx.shot({...entry,from})
     return
   }
+  if(entry.ricochet){
+    if(entry.origin)origin.copy(entry.origin)
+    else{
+      aim.copy(defender.group.position).sub(actor.group.position).normalize()
+      origin.copy(actor.group.position).addScaledVector(aim,actor.unit.radius*1.14)
+    }
+    fx.shot({...entry,from:origin})
+    return
+  }
+  const station=entry.station??entry.weapon
   const relative=bearing(actor.unit,entry.miss??defender.unit)
-  actor.pulses[entry.weapon]=1
+  actor.pulses[station]=1
   actor.livePose.release=entry.time
   actor.guns.update(relative,actor.pulses)
-  const from=actor.guns.muzzle(entry.weapon,relative,origin)
+  const from=actor.guns.muzzle(station,relative,origin,entry.tube)
   if(from)fx.shot({...entry,from})
 }
 
 export function formation(scene,units,index,battle){
-  const root=new T.Group(),seed=529+index*61
+  const root=new T.Group(),seed=battle?.seed??529+index*61
   scene.add(root)
   const world=panorama(seed)
   const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world))
@@ -95,7 +110,7 @@ export function formation(scene,units,index,battle){
     actor.wing=airGroup(root,actor,world)
     trails.push(...actor.wing.fighters)
   }
-  const plumes=fleetExhaust(root,trails,false,battle?sternTorch:undefined)
+  const plumes=fleetExhaust(root,trails,false,sternTorch)
   const fx=battle?createOrdnance(root,actors):null
   let disposed=false
   function update(time,dt,events,intro=0){
@@ -114,10 +129,11 @@ export function formation(scene,units,index,battle){
       if(event.type==='shot')launch(fx,source,target,event)
       if(event.type==='hit'){
         fx.hit(event)
-        if(event.damage>0)target.stain(time,source.group.position)
+        if(event.damage>0)target.stain(time,event.origin??source.group.position)
       }
       if(event.type==='destroy'){
-        const detach=target.detach??prepareWreck(root,target)
+        const cut=event.weapon==='beam'
+        const detach=(cut?target.bisect:target.detach)??prepareWreck(root,target,cut)
         detach()
         target.wing?.hide()
       }
@@ -139,7 +155,12 @@ export function formation(scene,units,index,battle){
   function prime(){
     if(disposed||!fx)return
     fx.prime()
-    for(const actor of actors)actor.detach??=prepareWreck(root,actor)
+    const hostileLaser=units.some(u=>u.id&&u.spec.arms.includes('beam'))
+    const playerLaser=units[0].spec.arms.includes('beam')||(hostileLaser&&units[0].spec.training?.reflect>0)
+    for(const actor of actors){
+      actor.detach??=prepareWreck(root,actor)
+      if(actor.unit.id?playerLaser:hostileLaser)actor.bisect??=prepareWreck(root,actor,true)
+    }
   }
   return {actors,update,dispose,prime,root}
 }

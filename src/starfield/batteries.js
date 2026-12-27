@@ -2,18 +2,12 @@ import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {machine} from '../combat/space/drydock.js'
 import {fireArcs,sockets} from './sockets.js'
+import {clamp,firingMount} from './tactics.js'
+import {barrelProfile as profile,recoilShare,turretAngle} from './discharge.js'
 
 export {fireArcs}
 
 const dark='#121b24',iron='#394655',steel='#849198',brass='#a17545'
-const profile={
-  beam:{length:1,kick:.035,bore:.057,tint:'#63dafa'},
-  rail:{length:1.08,kick:.167,bore:.042,tint:'#fac17d'},
-  pulse:{length:.79,kick:.105,bore:.067,tint:'#ffc588'},
-  ion:{length:.9,kick:.063,bore:.064,tint:'#88abea'},
-  torpedo:{length:.74,kick:.086,bore:.114,tint:'#e6783e'},
-  broadside:{length:.83,kick:.137,bore:.087,tint:'#ffa652'}
-}
 const ends=d=>d.ends.at(-1)??0
 const both=[1,-1]
 
@@ -81,9 +75,9 @@ function barrel(d,gun){
 function assemble(guns){
   const d=machine()
   for(const gun of guns){
-    const {length,kick,bore,tint}=profile[gun.weapon]
+    const {length,bore,tint}=profile[gun.weapon]
     gun.reach=gun.size*length
-    gun.kick=gun.reach*(gun.emitter?.031:kick)
+    gun.kick=gun.reach*recoilShare(gun,gun.weapon)
     saddle(d,gun)
     gun.fixed=ends(d)
     hood(d,gun)
@@ -160,37 +154,41 @@ const fragment=`
 
 // One draw per ship. Index zero is the fixed footing. Other indices are
 // independent travel limits, including two opposite arcs for a broadside.
-export function createBatteries(group,key,weapons){
-  const guns=sockets(key,weapons)
+export function createBatteries(group,key,loadout){
+  const guns=sockets(key,loadout)
+  if(!guns.length)return {update(){},muzzle(){return null}}
   const bearings=Array.from({length:8},()=>new T.Vector4(1,0,0,0))
   const material=fxMaterial({vertex,fragment,uniforms:{bearings:{value:bearings}}})
   const mesh=new T.Mesh(assemble(guns),material)
   mesh.name='Starfield batteries'
   group.add(mesh)
+  const banks=new Map()
   for(const [i,gun] of guns.entries()){
     gun.aim=bearings[i+1]
-    gun.limit=fireArcs[gun.weapon]*Math.PI/360
+    if(!banks.has(gun.id))banks.set(gun.id,{mounts:[],active:null})
+    banks.get(gun.id).mounts.push(gun)
   }
   function update(bearing,pulses){
-    for(const gun of guns){
-      const center=gun.side*Math.PI*.5
-      const diff=bearing-center
-      const delta=Math.atan2(Math.sin(diff),Math.cos(diff))
-      const yaw=center+T.MathUtils.clamp(delta,-gun.limit,gun.limit)
-      const active=!gun.side||gun.side===(bearing<0?-1:1)
-      const recoil=active?T.MathUtils.clamp(pulses?.[gun.weapon]??0,0,1):0
-      gun.aim.set(Math.cos(yaw),Math.sin(yaw),recoil,0)
+    for(const [id,bank] of banks){
+      const pulse=clamp(pulses?.[id]??0,0,1)
+      // A hard turn must not transfer a spent barrel's recoil to its twin.
+      if(!pulse)bank.active=null
+      else if(!bank.active||pulse===1)bank.active=firingMount(bank,bearing,true)
+      for(const gun of bank.mounts){
+        const yaw=turretAngle(gun,bearing)
+        gun.aim.set(Math.cos(yaw),Math.sin(yaw),bank.active===gun?pulse:0,0)
+      }
     }
   }
-  function muzzle(weapon,bearing,out){
-    const side=weapon==='broadside'?(bearing<0?-1:1):0
-    for(const gun of guns){
-      if(gun.weapon!==weapon||gun.side!==side)continue
-      const aim=gun.aim,distance=gun.reach-aim.z*gun.kick
-      out.set(aim.x*distance,0,aim.y*distance).add(gun.pivot)
-      return group.localToWorld(out)
-    }
-    return null
+  function muzzle(id,bearing,out,tube){
+    const bank=banks.get(id)
+    if(!bank)return null
+    // A queued launch can be rendered one tick past the mechanical stop.
+    // The trigger has already been checked in simulation space.
+    const gun=bank.mounts[tube]??bank.active??firingMount(bank,bearing,true)
+    const aim=gun.aim,distance=gun.reach-aim.z*gun.kick
+    out.set(aim.x*distance,0,aim.y*distance).add(gun.pivot)
+    return group.localToWorld(out)
   }
   update(0)
   return {update,muzzle}

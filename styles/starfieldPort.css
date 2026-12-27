@@ -88,3 +88,108 @@
 .sf-comparison>div{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
 .sf-effect{text-decoration:none;padding:0}
 .sf-effect:hover{color:white;text-decoration:underline}
+
+/* The first view is the berth itself. Commands occupy the shaded edge,
+   leaving the carriage and the movement of the launch cradle visible. */
+#starfieldStudio[data-view=dock] .sf-mast{
+  position:absolute;z-index:2;inset:0 0 auto;background:linear-gradient(#030914d4,#03091400);border-bottom:0
+}
+#starfieldStudio[data-view=dock] .sf-mast nav .sf-btn{
+  border-color:#a6d9fc45;background:#08162196;backdrop-filter:blur(8px)
+}
+#starfieldStudio[data-view=dock] .sf-mast nav .sf-btn:hover{color:#f9ddad;background:#1f3443}
+.sf-berth{position:absolute;inset:0;isolation:isolate}
+.sf-berth [data-orbit]{position:absolute;inset:0}
+.sf-berth:before{
+  position:absolute;content:"";inset:0;pointer-events:none;
+  background:linear-gradient(28deg,#030711f4 1%,#0307148c 19%,transparent 42%),linear-gradient(180deg,#0612229e,transparent 23%)
+}
+.sf-dock-heading{
+  position:absolute;bottom:7.3vh;left:4.6vw;pointer-events:none;color:#f5fbff;text-shadow:0 2px 18px #020b12;
+  max-width:90vw;animation:sf-deploy .72s both
+}
+#starfieldStudio .sf-dock-heading small{display:flex;align-items:center;gap:.78em;color:var(--sf-amber);letter-spacing:.19em;text-transform:uppercase;font-weight:600}
+.sf-dock-heading small .sf-icon{height:1.55em;width:1.55em}
+.sf-dock-heading small i{display:block;width:2.65em;height:1px;background:currentColor;opacity:.5}
+#starfieldStudio .sf-dock-heading h1{
+  font-size:clamp(38px,5.75vw,124px);font-weight:300;letter-spacing:.125em;line-height:1.2;text-transform:uppercase
+}
+.sf-dock-heading>div{display:flex;align-items:center;gap:12px;margin-top:1.55em;pointer-events:auto}
+.sf-dock-heading .sf-primary{width:auto;padding-inline:1.35em;min-height:3.3em;gap:.85em}
+#starfieldStudio .sf-primary kbd{font:600 .79em/1.1 "Segoe UI",sans-serif;border:1px solid #7055306b;border-radius:4px;padding:.18em .53em;color:#645033}
+.sf-dock-heading .sf-btn:not(.sf-primary){background:#071526a8;border:var(--sf-line);min-height:3.3em}
+.sf-dock-heading .sf-btn:not(.sf-primary):hover{background:#183048}
+.sf-map{background:linear-gradient(90deg,#020b19e8,#081c2be8),linear-gradient(0deg,#030712,transparent);animation:sf-deploy .35s ease-out}
+.sf-hangar{grid-template-columns:1fr clamp(342px,27vw,535px);gap:clamp(10px,1.3vw,26px);padding-top:1.6vh}
+.sf-hangar .sf-details{gap:clamp(4px,.58vh,9px);font-size:clamp(12px,.76vw,15px);padding:clamp(12px,1.24vw,22px)}
+.sf-hangar .sf-dossier p{font-size:.87em;margin-top:.38em}
+.sf-hangar-schematic{width:min(100%,32vh);align-self:center}
+/* Absorb extra rows of localized copy above the weapon list while
+   preserving a square, directly selectable projection at every size. */
+@media(min-width:691px) and (min-height:640px){
+  #starfieldStudio .sf-hangar-schematic{
+    flex:0 1 auto;min-height:clamp(205px,25vh,270px);aspect-ratio:1;display:flex;justify-content:center
+  }
+  .sf-hangar-schematic>.sf-scheme{height:100%;width:auto}
+}
+.sf-hangar .sf-ribbon .sf-btn{padding:.86em 1.04em;gap:.32em}
+.sf-hangar .sf-arm-list li>.sf-btn{padding-block:.23em}
+.sf-hangar .sf-actions .sf-btn{min-height:2.9em;padding-block:.48em}
+.sf-hangar .sf-specs{padding:.55em 0;gap:.37em .6em}
+.sf-hangar .sf-specs b{font-size:1.08em}
+.sf-hangar .sf-core{padding:.25em .6em;color:var(--sf-cyan);align-self:center}
+.sf-hangar .sf-core:disabled{opacity:.94}
+.sf-hangar .sf-arm-list{margin-top:.1em}
+.sf-hangar .sf-arm-list li{min-height:0}
+.sf-arm-list li>.sf-btn{width:100%;padding:.28em .4em;text-align:left;gap:.48em}
+.sf-arm-list li kbd{font:600 .83em/1.1 "Segoe UI",sans-serif;color:var(--sf-soft)}
+.sf-arm-list .sf-btn[aria-pressed=true]{color:var(--sf-amber);background:#d6a25f17;border-color:#ffc68554}
+.sf-arm-list .sf-btn[aria-pressed=true] .sf-icon{color:inherit}
+.sf-scheme[data-plan=yard]{cursor:pointer}
+.sf-rig{
+  container:rig / inline-size;position:absolute;right:1%;bottom:10%;width:min(37%,42vh);display:grid;justify-items:center;
+  padding:.55em;background:radial-gradient(ellipse,#041321e6 50%,#030b17a1 70%,transparent);
+  text-shadow:0 1px 5px #010613
+}
+.sf-rig nav{display:flex;max-width:100%;gap:.22em;padding:.35em;background:#071321dc;border:var(--sf-line);border-radius:5px}
+.sf-rig nav .sf-btn{flex:1 1 auto;padding:.42em .48em;gap:.32em;min-height:2em}
+.sf-rig nav kbd{font:600 .92em "Segoe UI",sans-serif}
+@container rig (max-width:244px){
+  .sf-rig nav{width:100%;gap:1px;padding:.18em}
+  .sf-rig nav .sf-btn[data-sf]{padding:.32em .1em;flex:1}
+  .sf-rig nav [data-sf=rack] :is(.sf-icon,span){display:none}
+}
+.sf-rig nav .sf-icon{color:var(--sf-cyan)}
+.sf-refit .sf-window{margin-right:32%}
+.sf-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.sf-pair .sf-comparison{grid-template-columns:repeat(2,1fr);margin:0}
+.sf-comparison .sf-buy{grid-column:span 2}
+.sf-outlay{display:flex;justify-content:space-between;gap:.5em;padding-top:.83em;border-top:var(--sf-line)}
+.sf-outlay span{font-size:.88em;color:var(--sf-soft)}
+.sf-outlay b{display:block;color:var(--sf-ink);font-size:1.25em}
+.sf-shop>nav .sf-btn{padding-inline:.34em}
+.sf-duty{display:grid;gap:.34em;padding:.56em .24em}
+.sf-duty b{color:var(--sf-cyan);font-size:.88em}
+.sf-training{height:3px;background:#addef323}
+.sf-training i{background:#85dbf9;display:block;height:100%}
+@media(min-width:691px) and (max-width:980px){
+  .sf-mast .sf-identity>div,.sf-mast nav .sf-btn .sf-icon{display:none}
+}
+@media(max-width:360px){
+  .sf-mast .sf-identity>div{display:none}
+}
+@media(max-width:690px){
+  #starfieldStudio .sf-yard.sf-refit{grid-template-rows:max(min(52vw,28vh) + 68px,36%) minmax(0,1fr)}
+  #starfieldStudio .sf-yard.sf-refit .sf-shop{max-height:100%}
+}
+@media(min-width:540px) and (max-height:585px){
+  #starfieldStudio .sf-yard:is(.sf-refit,.sf-hangar,.sf-map){
+    gap:10px;padding:10px;grid-template-columns:1fr clamp(290px,44%,414px);grid-template-rows:minmax(0,1fr)
+  }
+  #starfieldStudio .sf-yard:is(.sf-refit,.sf-hangar,.sf-map) .sf-panel{max-height:100%;padding:10px}
+  #starfieldStudio .sf-showcase .sf-heading h1{font-size:clamp(21px,3.8vw,40px)}
+  .sf-hangar .sf-hangar-schematic{width:min(100%,max(175px,35vh))}
+  .sf-refit .sf-rig{right:0;bottom:0;padding:0;width:min(max(154px,52%),47vh)}
+  .sf-yard.sf-refit .sf-showcase>.sf-window{margin:0 44% 0 0}
+  .sf-yard.sf-refit .sf-orbit span{display:none}
+}

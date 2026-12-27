@@ -120,7 +120,7 @@ function weave(geometry,grown){
 
 export const machine=()=>batch(1)
 
-export function drydock(group,name,tint,scale=1,style='steel'){
+export function drydock(group,name,tint,scale=1,style='steel',rig){
   const hull=batch(scale),lights=batch(scale),jets=[],ranges=[]
   function housing(x,y,z,r){
     hull.loft('#192437',[x,y,z,r,r],[x+r*.5,y,z,r*1.14,r*1.14],[x+r*2,y,z,r*1.2,r*1.2])
@@ -145,6 +145,10 @@ export function drydock(group,name,tint,scale=1,style='steel'){
   // attributes and tick with the drive. The lamps stay a second draw.
   function finish({skin=laminate,lamps=indicators}={}){
     const main=jets.length>0
+    if(rig){
+      rig.finish(hull,lights)
+      lights.drive=rig.drive
+    }
     const coat=main?skin(style):null
     const armor=hull.mount(group,name+' · armor',coat?.material??new T.MeshStandardMaterial({
       vertexColors:true,fog:false,roughness:.43,metalness:.28,flatShading:true}))

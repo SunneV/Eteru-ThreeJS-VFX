@@ -1,5 +1,5 @@
 import {classes} from '../combat/space/classes.js'
-import {bearing,clamp,degrees,distance} from './tactics.js'
+import {bearing,clamp,degrees,distance,facing} from './tactics.js'
 import {scanBlocked} from './commands.js'
 
 function brackets(ctx,x,y,r,w){
@@ -35,8 +35,7 @@ export function contacts(ctx,lens){
     const color=primary?'#ffd18e':'#ff967e'
     const range=distance(enemy,player)
     const title=classes[enemy.key].name+'   '+range.toFixed(1)+' km'
-    const margin=Math.min(width*.27,lens.safe.side+38)
-    const min=margin,max=width-margin
+    const min=Math.min(width*.39,lens.safe.side+16),max=width-24
     const ceiling=lens.safe.top+18,floor=lens.safe.bottom-23
     if(!mid.visible||mid.x<min||mid.x>max||mid.y<ceiling||mid.y>floor){
       if(!primary)return
@@ -66,8 +65,8 @@ export function contacts(ctx,lens){
     const r=clamp(ext*.97+5,16,(floor-ceiling)*.29)
     const p=marks[count]??={}
     p.x=mid.x;p.y=mid.y;p.radius=Math.max(26,r);p.id=enemy.id
-    const safe=Math.min(width*.3,lens.safe.side+82)
-    p.tx=clamp(mid.x,safe,width-safe)
+    const safe=Math.min(width*.52,lens.safe.side+66)
+    p.tx=clamp(mid.x,safe,width-75)
     p.ty=clamp(mid.y-r-10,ceiling,floor)
     for(let i=0;i<count;i++){
       const prior=marks[i]
@@ -77,9 +76,13 @@ export function contacts(ctx,lens){
     if(primary)brackets(ctx,mid.x,mid.y,r,selected?'#72ffde':color)
     const vitality=Math.ceil(enemy.hp/enemy.spec.hp*100)
     rangeTag(ctx,p.tx,p.ty,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color)
-    if(primary&&!selected&&!scanBlocked(player,enemy)){
-      ctx.fillStyle='#78f1da'
-      ctx.fillRect(p.tx-36,p.ty+6,72,2)
+    if(primary){
+      const side=facing(enemy,player)
+      const portion=enemy.shields?clamp(enemy.sectors[side]/enemy.spec.shield,0,1):0
+      ctx.fillStyle='#102331'
+      ctx.fillRect(p.tx-36,p.ty+6,72,3)
+      ctx.fillStyle=!selected&&scanBlocked(player,enemy)?'#f2b183':'#78f1da'
+      ctx.fillRect(p.tx-36,p.ty+6,72*(selected?enemy.hp/enemy.spec.hp:portion),2)
     }
     const sweep=battle.sweep
     if(sweep?.id!==enemy.id||battle.time-sweep.time>1.3)return

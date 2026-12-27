@@ -5,10 +5,13 @@ import {formation} from './formation.js'
 import {pilot} from './flight.js'
 import {createOverlay} from './overlay.js'
 import {createSky} from './sky.js'
+import {createDock} from './dock.js'
+import {createFlightDeck} from './flightDeck.js'
 import {jump} from './jump.js'
 import {drift} from './drift.js'
 import {createDiagram} from './diagram.js'
 import {bearing} from './tactics.js'
+import {jumpDuration} from './transit.js'
 
 function light(scene,color,power,x,y,z){
   const source=new T.DirectionalLight(color,power)
@@ -21,14 +24,15 @@ export function createStarfieldStage(root){
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
   const scene=new T.Scene(),sky=createSky(scene),warp=jump(scene),dust=drift(scene)
   const lens=director(),overlay=createOverlay(hud,lens),schematic=createDiagram()
+  const dock=createDock(scene),grid=createFlightDeck(scene)
   scene.add(new T.HemisphereLight('#e4efff','#787b9a',1.22))
   light(scene,'#ffe9c2',2.45,7,10,3)
   light(scene,'#68bdff',4.35,-4,4,-7)
   light(scene,'#b7d0f0',1.2,-4,-1,5)
   const flash=new T.PointLight(0xff9a5c,0,33,1.42)
   scene.add(flash)
-  let mode='hangar',index=0,flight,battle,viewport,dirty=true,disposed=false
-  let width=1,height=1,dpr=1,standby=null,preparing=false
+  let mode='dock',index=0,flight,battle,viewport,dirty=true,disposed=false,signature=''
+  let width=1,height=1,dpr=1,candidate=null,pending=0,waiting=null,prepared=null,charge=0
   const resize=new ResizeObserver(()=>{dirty=true})
   resize.observe(root)
   function frameOf(el){
@@ -44,42 +48,77 @@ export function createStarfieldStage(root){
     width=Math.max(1,rect.width)
     height=Math.max(1,rect.height)
     dpr=Math.min(window.devicePixelRatio||1,1.65,Math.sqrt(2950000/(width*height)))
-    renderer.setPixelRatio(dpr)
-    renderer.setSize(width,height,false)
-    hud.width=Math.round(width*dpr)
-    hud.height=Math.round(height*dpr)
-    const panel=viewport?.querySelector('.sf-telemetry')?.getBoundingClientRect()
-    const side=panel?frame.right-panel.left:0
-    lens.resize(width,height,{x:frame.left-rect.left,y:frame.top-rect.top,width:frame.width,height:frame.height,side})
+    if(hud.width!==Math.round(width*dpr)||hud.height!==Math.round(height*dpr)){
+      renderer.setPixelRatio(dpr)
+      renderer.setSize(width,height,false)
+      hud.width=Math.round(width*dpr)
+      hud.height=Math.round(height*dpr)
+    }
+    const panel=root.querySelector('.sf-console')?.getBoundingClientRect()
+    const left=panel?panel.right-rect.left:0
+    const offset=Math.min(width*.32,left*(width<680?.96:.63))
+    const helm=panel&&height<585?Math.min(70,height*.185):0
+    lens.resize(width,height,{x:frame.left-rect.left+offset,y:frame.top-rect.top,
+      width:frame.width-offset,height:frame.height-helm,side:left})
   }
-  function compile(candidate){
-    candidate.prime()
-    preparing=true
+  // Prepare one actual destination while the captain is still in port.
+  // Never draw the spare formation or transfer it across a refit.
+  function compile(plan){
+    if(disposed||plan!==candidate)return
+    const batch=formation(scene,plan.units,plan.index,plan)
+    batch.root.visible=false
+    prepared=batch
+    batch.prime()
+    waiting=batch
     renderer.compileAsync(scene,lens.camera).catch(error=>{
-      if(!disposed&&flight===candidate)console.warn('Starfield shader preparation failed',error)
-    }).finally(()=>{if(flight===candidate)preparing=false})
+      if(!disposed&&waiting===batch)console.warn('Starfield shader preparation failed',error)
+    }).finally(()=>{if(waiting===batch)waiting=null})
+  }
+  function reserve(plan){
+    if(candidate===plan)return
+    clearTimeout(pending)
+    prepared?.dispose()
+    prepared=null
+    candidate=plan
+    waiting=null
+    if(plan)pending=setTimeout(()=>compile(plan),mode==='map'?65:330)
   }
   function configure(view,system,arg){
-    if(view===mode&&index===system){
-      if(view==='battle'&&battle===arg||view==='map'&&standby===arg)return
-      if(view==='hangar'&&flight?.actors[0].unit.key===arg.key)return
+    index=system
+    const changed=mode!==view
+    mode=view
+    if(view==='battle'){
+      if(battle===arg)return
+      battle=arg
+      reserve(battle)
+      clearTimeout(pending)
+      if(!prepared)compile(battle)
+      flash.intensity=0
+      charge=0
+      dock.hide()
+      if(!waiting)takeOff()
+      return
     }
-    const reuse=!!flight&&view==='battle'&&standby===arg
-    mode=view;index=system
-    battle=view==='battle'?arg:null
-    standby=view==='map'?arg:null
-    lens.reset()
-    flash.intensity=0
-    if(reuse){flight.root.visible=true;return}
+    if(battle)reserve(null)
+    battle=null
+    const next=arg.key+'|'+arg.slots.map(g=>g.weapon).join('|')
+    if(changed&&view!=='orbit'&&view!=='map')lens.reset()
+    if(flight&&signature===next){
+      flight.actors[0].unit.spec=arg
+      return
+    }
     flight?.dispose()
-    flight=null
-    preparing=false
-    if(!arg)return
-    const skirmish=battle??standby
-    const units=skirmish?.units??[pilot(arg,0,0)]
-    flight=formation(scene,units,index,skirmish)
-    flight.root.visible=!standby
-    if(skirmish)compile(flight)
+    signature=next
+    flight=formation(scene,[pilot(arg,0,0)],index)
+    lens.reset()
+  }
+  function takeOff(){
+    flight?.dispose()
+    flight=prepared
+    flight.root.visible=true
+    prepared=candidate=null
+    signature=''
+    lens.reset()
   }
   function hit(event){
     const actor=flight.actors[event.target]
@@ -91,42 +130,67 @@ export function createStarfieldStage(root){
     lens.shake(power)
   }
   const empty=[]
-  function render(time,dt,slot=0,intro=0){
+  function render(time,dt,state){
     if(disposed)return
     if(dirty)measure()
-    const events=battle?.events??empty
-    if(battle)lens.tactical(battle,dt,intro)
-    else if(flight&&!standby)lens.harbor(time,dt,flight.actors[0])
-    sky.update(time,width/height,index,mode,.46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
-    dust(intro>.34?null:battle?.units[0])
-    warp.update(intro,battle?.units[0],index)
-    if(!standby)flight?.update(battle?battle.time:time,dt,events,intro)
+    if(battle&&prepared&&!waiting)takeOff()
+    const ready=battle&&!prepared
+    const events=ready?battle.events:empty
+    const intro=state.intro
+    const actor=flight.actors[0]
+    const progress=battle?1:state.departure
+    if(ready)lens.tactical(battle,dt,intro)
+    else lens.harbor(time,dt,actor,progress,mode==='dock')
+    sky.update(time,width/height,mode==='dock'?0:index,ready?'battle':mode,.46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
+    dust(ready&&intro<.34?battle.units[0]:null)
+    if(battle&&prepared)charge+=dt
+    warp.update(intro,ready?battle.units[0]:null,index,charge)
+    grid(ready?battle:null,lens,intro,state,width,height,overlay.hover)
+    if(!ready){
+      const thrust=T.MathUtils.smoothstep(progress,.14,.62)
+      actor.unit.throttle=thrust*.8
+      actor.unit.velocity=thrust*actor.unit.spec.speed
+      flash.position.set(-1,4,-5)
+      flash.color.set('#60a6da')
+      flash.intensity=9*(1-progress)
+    }
+    flight.update(ready?battle.time:time,dt,events,ready?intro:0)
+    if(!ready)dock.update(actor,time,progress)
     for(const event of events)if(event.type==='hit'||event.type==='reactor')hit(event)
     renderer.render(scene,lens.camera)
     flash.intensity*=Math.exp(-dt*12.7)
-    overlay.render(battle,slot,width,height,dpr,intro>0)
+    overlay.render(ready?battle:null,state.slot,width,height,dpr,intro>0,state)
   }
-  function diagram(canvas,inspect,slot){
+  function diagram(canvas,inspect,slot,view='battle'){
     if(!canvas||!flight)return
     const actor=flight.actors[inspect]
+    if(!actor)return
     const ctx=canvas.getContext('2d')
-    const unit=actor.unit,gun=unit.spec.loadout[slot]
+    const unit=actor.unit
+    const gun=view==='yard'?(slot===-2?-2:unit.spec.slots[slot]):unit.spec.loadout[slot]
     const relative=battle?bearing(unit,battle.units[inspect?0:battle.target]):null
     ctx.clearRect(0,0,canvas.width,canvas.height)
     ctx.setTransform(2,0,0,2,0,0)
-    schematic.draw(ctx,actor,gun,relative,115,115,94)
+    schematic.draw(ctx,actor,gun,relative,115,115,94,view)
     ctx.resetTransform()
+  }
+  function mount(x,y){
+    return schematic.pick(flight.actors[0],x,y)
   }
   function dispose(){
     if(disposed)return
     disposed=true
+    clearTimeout(pending)
     resize.disconnect()
     flight?.dispose()
+    prepared?.dispose()
     sky.dispose()
     warp.dispose()
+    dock.dispose()
     disposeTree(scene)
     renderer.dispose()
   }
-  return {configure,frameOf,diagram,render,dispose,lens,pick:overlay.pick,canvas,
-    get preparing(){return preparing}}
+  return {configure,reserve,frameOf,diagram,render,dispose,lens,unhover:overlay.unhover,canvas,mount,
+    pick(owner,x,y,tolerance){return overlay.pick(owner,x,y,tolerance,flight.actors[0].armor)},
+    get preparing(){return !!waiting}}
 }

@@ -14,7 +14,7 @@ const colors=[
 const vertex=`
 attribute vec4 lane;
 uniform vec3 bow,origin;
-uniform float time,clearance;
+uniform float time,clearance,stream;
 varying vec2 point,trail;
 varying vec2 light;
 void main(){
@@ -28,7 +28,7 @@ void main(){
   trail=vec2(0.);
   if(lane.y>0.){
     float braking=smoothstep(.48,.82,time);
-    float elapsed=time-.45*max(0.,time-.48)*braking;
+    float elapsed=stream-.45*max(0.,time-.48)*braking;
     float age=fract(lane.x+elapsed*lane.y);
     float radius=.17/(1.045-age);
     float extent=(.46+.33*lane.z)*(1.-.88*braking);
@@ -54,14 +54,14 @@ void main(){
 // past the stern while the drive starts, without a white frame.
 const fragment=`
 uniform vec3 gas,edge;
-uniform float time;
+uniform float time,stream;
 varying vec2 point,trail,light;
 void main(){
   float opening=smoothstep(.43,.75,time);
   float veil=1.-smoothstep(.5,.775,time);
   float r=length(point);
   float a=atan(point.y,point.x+.00001);
-  float angle=a*5.-.63*time;
+  float angle=a*5.-.63*stream;
   float wave=.044*sin(angle)+.022*cos(a*9.+.8*time)+.012*sin(a*22.-time*1.1);
   float rim=.08+.123*smoothstep(.03,.46,time)+2.28*opening*opening;
   float delta=r*(1.+wave)-rim;
@@ -78,7 +78,7 @@ void main(){
     gl_FragColor=vec4(col*power*(.16+.84*wall)*(1.-smoothstep(.58,.88,time)),0.);
     return;
   }
-  float speed=4.2*time;
+  float speed=7.6*stream;
   float depth=1./(.31+r);
   float ridges=sin(depth*4.8+speed+2.*wave);
   float streaming=sin(angle+depth*.62)+.62*cos(a*11.+speed*.23+depth);
@@ -96,7 +96,8 @@ void main(){
   glow+=(vec3(.009,.014,.033)+.044*edge*haze)*smoothstep(.0,.11,r);
   glow+=wall*dye*(.11*crests+.054*fibers*folds);
   float opaque=mix(.995,.91*wall+.07,smoothstep(.43,.57,time))*veil;
-  gl_FragColor=vec4(glow*veil,opaque);
+  float entry=smoothstep(.0,.11,stream);
+  gl_FragColor=entry*vec4(glow*veil,opaque);
 }`
 
 // The leading quad and all perspective ribbons share a single draw.
@@ -122,8 +123,8 @@ function corridor(){
 export function jump(scene){
   const time={value:0},origin={value:new T.Vector3()},bow={value:new T.Vector3()}
   const gas={value:new T.Color()},edge={value:new T.Color()}
-  const clearance={value:0}
-  const material=fxMaterial({vertex,fragment,uniforms:{time,origin,bow,gas,edge,clearance},
+  const clearance={value:0},stream={value:0}
+  const material=fxMaterial({vertex,fragment,uniforms:{time,origin,bow,gas,edge,clearance,stream},
     colorspace:false,transparent:true,premultipliedAlpha:true,depthWrite:false})
   const front=new T.Mesh(corridor(),material)
   front.name='Slipstream'
@@ -132,9 +133,10 @@ export function jump(scene){
   front.visible=false
   scene.add(front)
   let system=-1,disposed=false
-  function update(left,player,index=0){
+  function update(left,player,index=0,charge=0){
     if(disposed)return
     time.value=T.MathUtils.clamp(1-left/jumpDuration,0,1)
+    stream.value=time.value+charge/jumpDuration
     front.visible=left>0&&time.value<.88
     if(!front.visible)return
     const heading=player?.heading??0

@@ -1,5 +1,5 @@
-import {sockets} from './sockets.js'
-import {clamp,degrees,sectorAngle,TAU} from './tactics.js'
+import {drawRacks,rackHit,rackLayout} from './rackPlan.js'
+import {clamp,firingMount,sectorAngle,TAU} from './tactics.js'
 
 const {cos,sin}=Math
 const bow=-TAU/4
@@ -81,8 +81,8 @@ function arc(ctx,Path,r,start,end,tint,width){
   ctx.stroke(path)
 }
 
-function shields(ctx,Path,unit,r){
-  const width=r*.065,track=r*.741
+function shields(ctx,Path,unit,r,blind){
+  const width=r*(blind?.085:.065),track=r*(blind?.837:.741)
   ctx.textAlign='center'
   ctx.textBaseline='middle'
   // The cockpit fits the same backing store into both a HUD and a phone.
@@ -101,6 +101,7 @@ function shields(ctx,Path,unit,r){
     arc(ctx,Path,track,start,start+span,active?'#1c4152':unit.shields?'#73372e':'#223143',width)
     if(active)arc(ctx,Path,track,start,start+span*Math.min(1,fraction),tint,width)
     if(active&&fraction>1)arc(ctx,Path,track-width*.83,start,start+span*Math.min(1,(fraction-1)*2),gold,1.8)
+    if(blind)continue
     ctx.fillStyle=active&&fraction>1?gold:tint
     const flank=i%3!==0
     const x=cos(angle)*r*(compact?1.06:.97)
@@ -109,45 +110,51 @@ function shields(ctx,Path,unit,r){
   }
 }
 
-function aim(ctx,Path,gun,relative,r){
+function aim(ctx,Path,gun,r){
   const reach=r*.611
-  if(gun){
-    const half=gun.arc*degrees*.5
-    for(const mid of gun.key==='broadside'?[0,Math.PI]:[bow]){
-      const sector=new Path()
-      sector.moveTo(0,0)
-      sector.arc(0,0,reach,mid-half,mid+half)
-      sector.closePath()
-      ctx.fillStyle='rgba(242,176,77,.105)'
-      ctx.fill(sector)
-      ctx.strokeStyle='#e3b5648c'
-      ctx.lineWidth=1
-      ctx.stroke(sector)
-      arc(ctx,Path,reach,mid-half,mid+half,gold,2)
-    }
+  for(const mount of gun.mounts){
+    const mid=bow+mount.center,half=mount.half
+    const sector=new Path()
+    sector.moveTo(0,0)
+    sector.arc(0,0,reach,mid-half,mid+half)
+    sector.closePath()
+    ctx.fillStyle='rgba(242,176,77,.105)'
+    ctx.fill(sector)
+    ctx.strokeStyle='#e3b5648c'
+    ctx.lineWidth=1
+    ctx.stroke(sector)
+    arc(ctx,Path,reach,mid-half,mid+half,gold,2)
   }
-  if(!Number.isFinite(relative))return
+}
+
+function heading(ctx,Path,relative,r,enemy,blind){
   const direction=relative+bow,x=cos(direction),y=sin(direction)
-  const arrow=new Path(),tip=r*.704,tail=r*.56,w=r*.056
+  const arrow=new Path(),tip=r*(blind?1.184:.709),tail=r*(blind?.937:.509)
+  const w=r*(blind?.109:.089)
   arrow.moveTo(x*tip,y*tip)
   arrow.lineTo(x*tail-y*w,y*tail+x*w)
   arrow.lineTo(x*tail+y*w,y*tail-x*w)
   arrow.closePath()
   ctx.strokeStyle=graphite
-  ctx.lineWidth=2.8
+  ctx.lineWidth=blind?4:3.1
   ctx.stroke(arrow)
-  ctx.fillStyle='#ffde9e'
+  ctx.fillStyle=enemy?'#78edff':'#ffde9e'
   ctx.fill(arrow)
+  if(blind){
+    ctx.strokeStyle='#e3fdff'
+    ctx.lineWidth=1.5
+    ctx.stroke(arrow)
+  }
 }
 
-function port(ctx,Path,mount,scale,r,selected){
+function port(ctx,Path,mount,scale,r,selected,active){
   const {x,z}=mount.pivot
   const dot=new Path()
-  dot.arc(z*scale,-x*scale,r*(selected?.034:.024),0,TAU)
+  dot.arc(z*scale,-x*scale,r*(active?.044:selected?.034:.024),0,TAU)
   ctx.lineWidth=selected?2.2:1.75
   ctx.strokeStyle=graphite
   ctx.stroke(dot)
-  ctx.fillStyle=selected?gold:'#c6ecff'
+  ctx.fillStyle=active?'#fff5cd':selected?gold:'#c6ecff'
   ctx.fill(dot)
 }
 
@@ -158,20 +165,26 @@ function surface(){
   return canvas
 }
 
-// Only the six meters, selected battery and relative aim change per frame.
-// A released actor takes its CPU thumbnail and mount list with it.
+// One projection per actor. Replacing equipment updates the diagram
+// without rerasterizing the hull or retaining a second scene.
 export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
   const cache=new WeakMap()
-  function draw(ctx,actor,gun,relative,x,y,radius){
+  function draw(ctx,actor,gun,relative,x,y,radius,mode='battle'){
     const {unit,armor}=actor
     let plan=cache.get(actor)
     if(!plan||plan.geometry!==armor.geometry){
       const canvas=makeSurface(dim)
       const scale=capture(armor.geometry,canvas)
-      plan={canvas,scale,geometry:armor.geometry,mounts:sockets(unit.key,unit.spec.arms)}
+      plan={canvas,scale,geometry:armor.geometry}
       cache.set(actor,plan)
     }
-    const half=.552*radius,scale=half*plan.scale/center
+    const yard=mode==='yard',blind=mode==='blind'
+    const half=radius*(yard?.756:blind?.678:.552)
+    const scale=half*plan.scale/center
+    plan.mode=mode
+    plan.x=x
+    plan.y=y
+    plan.radius=radius
     ctx.save()
     try{
       ctx.translate(x,y)
@@ -182,14 +195,36 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
       ctx.filter='none'
       ctx.lineJoin='round'
       ctx.lineCap='butt'
+      ctx.letterSpacing='0px'
       ctx.imageSmoothingEnabled=true
       ctx.imageSmoothingQuality='high'
-      shields(ctx,Path,unit,radius)
-      aim(ctx,Path,gun,relative,radius)
+      if(!yard){
+        shields(ctx,Path,unit,radius,blind)
+        if(!blind&&gun)aim(ctx,Path,gun,radius)
+      }
       ctx.drawImage(plan.canvas,-half,-half,2*half,2*half)
-      for(const m of plan.mounts)if(m.weapon!==gun?.key)port(ctx,Path,m,scale,radius,false)
-      for(const m of plan.mounts)if(m.weapon===gun?.key)port(ctx,Path,m,scale,radius,true)
+      if(yard){
+        if(plan.spec!==unit.spec){
+          plan.spec=unit.spec
+          plan.layout=rackLayout(unit.spec,scale/radius)
+        }
+        drawRacks(ctx,Path,plan.layout,gun?.slot??gun,radius)
+        return
+      }
+      if(!blind){
+        const selected=gun&&Number.isFinite(relative)?firingMount(gun,relative):null
+        for(const entry of unit.spec.loadout)if(entry.slot!==gun?.slot){
+          for(const m of entry.mounts)port(ctx,Path,m,scale,radius,false,false)
+        }
+        if(gun)for(const m of gun.mounts)port(ctx,Path,m,scale,radius,true,m===selected)
+      }
+      if(Number.isFinite(relative))heading(ctx,Path,relative,radius,blind||!!unit.id,blind)
     }finally{ctx.restore()}
   }
-  return {draw}
+  function pick(actor,x,y){
+    const plan=cache.get(actor)
+    if(plan?.mode!=='yard'||!plan.layout)return -1
+    return rackHit(plan.layout,(x-plan.x)/plan.radius,(y-plan.y)/plan.radius)
+  }
+  return {draw,pick}
 }

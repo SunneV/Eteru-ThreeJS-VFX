@@ -1,104 +1,129 @@
 import {contacts} from './contacts.js'
 import {createScope} from './scope.js'
 import {paintThreat} from './targeting.js'
-import {sectorAngle,TAU,degrees,clamp} from './tactics.js'
+import {sectorAngle,clamp,canReinforce,reinforceCost} from './tactics.js'
+import {pickSector,planeLevel,ringRadius,sectorSpan} from './sectorRings.js'
+import {createGuidance} from './guidance.js'
+import {message} from './instruments.js'
 
 const {sin,cos}=Math
-const aligned=(ctx,x,y)=>ctx.lineTo(x,y)
+const cyan='#7de4ff',gold='#ffd78c'
+const font='600 12px "Segoe UI",sans-serif'
 
-// The tactical readout is projected onto the plane of motion. A click
-// goes through the inverse projection, including in the low camera view.
+// The grid and all course marks share a single horizontal reference.
+// Picking uses the projected shield lines, never a fixed screen ring.
 export function createOverlay(canvas,lens){
   const ctx=canvas.getContext('2d')
   const a={},b={},point={},scope=createScope(),markers=contacts(ctx,lens)
-  let radar=false
-  function at(unit,angle,distance){
-    return lens.project(unit.x+cos(angle)*distance,unit.y,unit.z+sin(angle)*distance,point)
+  const guide=createGuidance(ctx,lens)
+  const segments=Array.from({length:6},()=>Array.from({length:19},()=>({})))
+  let radar=false,owner=null,hover=-1,helm,shipHeight=0,shipWidth=0
+  function at(unit,angle,distance,out){
+    return lens.project(unit.x+cos(angle)*distance,planeLevel(unit),unit.z+sin(angle)*distance,out)
   }
-  function arc(unit,angle,radius,half,reverse=false){
-    for(let i=0;i<=30;i++){
-      const p=at(unit,angle+(reverse?-1:1)*half*(i/15-1),radius)
-      if(!p.visible)continue
-      aligned(ctx,p.x,p.y)
-    }
-  }
-  function sector(ship,gun){
-    const half=gun.arc*degrees*.5
-    const twin=gun.key==='broadside'
-    for(let i=0;i<(twin?2:1);i++){
-      const mid=ship.heading+(twin?(i?1:-1)*Math.PI*.5:0)
-      ctx.beginPath()
-      arc(ship,mid,gun.range,half)
-      arc(ship,mid,Math.max(ship.radius,gun.min),half,true)
-      ctx.closePath()
-      ctx.fillStyle='rgba(87,197,245,.055)'
-      ctx.fill()
-      ctx.setLineDash([6,7])
-      ctx.strokeStyle='rgba(113,200,246,.41)'
-      ctx.lineWidth=1
-      ctx.stroke()
-      ctx.setLineDash([])
-    }
-  }
-  function shields(unit,selected){
-    const radius=unit.radius+1.12
-    ctx.lineCap='round'
+  function shields(ship,height){
+    const radius=ringRadius(ship)
     for(let i=0;i<6;i++){
-      const angle=unit.heading+i*sectorAngle
-      const ratio=unit.sectors[i]/unit.spec.shield
-      const flash=unit.flash[i]
-      ctx.beginPath()
-      arc(unit,angle,radius,.459)
-      ctx.lineWidth=selected?2.45:1.75
-      ctx.strokeStyle=unit.id?'#ff8a75':'#7ddcff'
-      if(!unit.shields||!ratio)ctx.strokeStyle='#ff493f'
-      if(ratio>1.01)ctx.strokeStyle='#fff0a1'
-      ctx.globalAlpha=unit.shields?.18+clamp(ratio,0,1)*.52:.12
-      ctx.stroke()
-      if(flash>0){
-        ctx.globalAlpha=flash
-        ctx.strokeStyle=ratio>0?'#fffade':'#ff6238'
-        ctx.lineWidth=2+flash*3
-        ctx.stroke()
+      const segment=segments[i],angle=ship.heading+i*sectorAngle
+      for(let j=0;j<segment.length;j++){
+        at(ship,angle+sectorSpan*(j/(segment.length-1)-.5),radius,segment[j])
+      }
+      const ratio=ship.shields?ship.sectors[i]/ship.spec.shield:0
+      const focused=i===hover,flash=ship.flash[i]
+      if(!focused&&(!ship.shields||flash<=.05&&ratio>=.96&&ratio<=1.01))continue
+      const p=at(ship,angle,radius*1.07,point)
+      if(!p.visible)continue
+      ctx.fillStyle=flash>.5?'#ffede8':!ratio?'#ff785f':ratio>1.01?gold:cyan
+      ctx.font=font
+      ctx.textAlign='center'
+      const ready=focused&&canReinforce(ship,i)
+      const text=Math.round(ratio*100)+'%'+(ready?'  + ϟ'+reinforceCost:'')
+      ctx.shadowBlur=5
+      ctx.shadowColor='#010712'
+      ctx.fillText(text,p.x,Math.min(p.y-4,height-10))
+      ctx.shadowBlur=0
+    }
+    return radius
+  }
+  function meter(x,y,w,value,tint){
+    ctx.fillStyle='#061521d9'
+    ctx.fillRect(x-1,y-1,w+2,5)
+    ctx.fillStyle=tint
+    ctx.fillRect(x,y,w*clamp(value,0,1),3)
+  }
+  function readouts(battle,width,height,radius,state){
+    const hero=battle.units[0]
+    lens.project(hero.x,hero.y,hero.z,a)
+    at(hero,Math.PI*.5-lens.yaw,radius,b)
+    if(!helm?.isConnected){
+      helm=canvas.parentElement.querySelector('.sf-helm')
+      shipWidth=shipHeight=0
+    }
+    const compact=width<690||height<585
+    const x=Math.round(a.x)
+    const y=Math.round(clamp(Math.max(a.y+48,b.y+14),height*.66,height-(compact?85:106)))
+    if(helm){
+      if(shipHeight!==y||shipWidth!==x){
+        helm.style.setProperty('--ship-x',x+'px')
+        helm.style.setProperty('--ship-y',y+15+'px')
+        shipHeight=y;shipWidth=x
       }
     }
-    ctx.lineCap='butt'
-    ctx.globalAlpha=1
+    const hp=hero.hp/hero.spec.hp,energy=hero.energy/hero.spec.capacity
+    const size=Math.round(Math.min(width*(compact?.13:.074),134))
+    const health=hp<.3?'#ff8b76':'#80eacb'
+    meter(x-size-7,y,size,hp,health)
+    meter(x+7,y,size,energy,gold)
+    ctx.font=font
+    ctx.textAlign='right'
+    ctx.fillStyle=health
+    ctx.shadowColor='#020815'
+    ctx.shadowBlur=6
+    ctx.fillText(Math.ceil(hp*100)+'%',x-size-13,y+5)
+    ctx.fillStyle=gold
+    ctx.textAlign='left'
+    ctx.fillText('ϟ '+Math.floor(hero.energy),x+size+13,y+5)
+    const threat=battle.units.find(unit=>unit.hp&&unit.lock)
+    if(threat){
+      ctx.textAlign='center'
+      ctx.fillStyle='#ffae87'
+      ctx.fillText(message('guns.'+threat.lock.gun.key)+'   '+Math.max(.1,(threat.lock.at-battle.time)/state.rate).toFixed(1)+' s',x,y-13)
+    }
+    ctx.shadowBlur=0
   }
-  function guidance(unit){
-    const start=at(unit,unit.heading,unit.radius+1.33),x=start.x,y=start.y
-    const tip=at(unit,unit.heading,unit.radius+2.86)
-    ctx.beginPath()
-    ctx.moveTo(x,y)
-    ctx.lineTo(tip.x,tip.y)
-    ctx.lineWidth=2.5
-    ctx.strokeStyle='#fff3ce'
-    ctx.stroke()
-  }
-  function render(battle,slot,width,height,scale,hidden){
+  function render(battle,slot,width,height,scale,hidden,state){
     ctx.setTransform(scale,0,0,scale,0,0)
     ctx.clearRect(0,0,width,height)
     radar=false
-    if(!battle||hidden||battle.done)return
+    owner=null
+    if(!battle||hidden||battle.done||lens.cinema)return
+    owner=battle
     const hero=battle.units[0]
-    const gun=hero.spec.loadout[slot]
-    if(lens.cinema)return
-    if(lens.overview){
-      if(gun)sector(hero,gun)
-      for(const unit of battle.units)if(unit.hp)shields(unit,unit.id===battle.target)
-      guidance(hero)
-    }
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0,0,width,height)
+    ctx.clip()
+    const radius=shields(hero,height)
+    guide(battle,state,radius,width,height)
     for(const unit of battle.units)paintThreat(ctx,lens,unit,battle.time,a,b)
     markers.draw(battle,width)
-    const h=lens.safe.bottom-lens.safe.top
-    const margin=width<750?10:width<1250?18:32
-    const radius=clamp(Math.min(h*.195,width*.076),48,112)
-    radar=h>205
-    if(radar)scope.draw(ctx,battle,slot,margin+radius,lens.safe.bottom-radius-16,radius)
+    if(!lens.overview)readouts(battle,width,height,radius,state)
+    radar=lens.overview&&height>425&&width>720
+    if(radar){
+      const size=clamp(Math.min(height*.15,width*.09),58,115)
+      scope.draw(ctx,battle,slot,width-size-22,height-size-22,size)
+    }
+    ctx.restore()
   }
-  function pick(battle,x,y){
-    if(lens.cinema||battle.done)return null
-    return (radar?scope.pick(battle,x,y):null)??markers.pick(battle,x,y)
+  function pick(battle,x,y,tolerance=7,armor){
+    hover=-1
+    if(owner!==battle||lens.cinema||battle.done)return null
+    const hit=(radar?scope.pick(battle,x,y):null)??markers.pick(battle,x,y)
+    if(hit)return hit
+    const ship=battle.units[0],sector=pickSector(segments,x,y,tolerance)
+    if(sector<0||armor&&lens.occluded(armor,x,y,planeLevel(ship)))return null
+    hover=sector
+    return canReinforce(ship,sector)?{action:'reinforce',value:sector}:null
   }
-  return {render,pick}
+  return {render,pick,get hover(){return hover},unhover(){hover=-1}}
 }

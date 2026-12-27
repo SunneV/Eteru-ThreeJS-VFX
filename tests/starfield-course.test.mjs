@@ -1,12 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {BoxGeometry,Mesh,MeshBasicMaterial} from 'three'
 import {classes} from '../src/combat/space/classes.js'
 import {clearLanes} from '../src/starfield/avoidance.js'
 import {battleFor,command,tick} from '../src/starfield/battle.js'
 import {director} from '../src/starfield/camera.js'
+import {pilot} from '../src/starfield/flight.js'
 import {campaign} from '../src/starfield/campaign.js'
-import {systems,yard} from '../src/starfield/catalog.js'
-import {angleTo,distance,wrap} from '../src/starfield/tactics.js'
+import {outfit,systems,yard} from '../src/starfield/catalog.js'
+import {angleTo,canReinforce,distance,reinforce,reinforceCost,wrap} from '../src/starfield/tactics.js'
+import {pickSector} from '../src/starfield/sectorRings.js'
 
 const fixture=(key,index=7)=>battleFor(campaign({ship:key,ships:[key],cleared:index}),index)
 const breadth=(ship,angle)=>{
@@ -103,4 +106,93 @@ test('a captain controls throttle independently of pursuit and can stop or turn 
   for(let n=0;n<240;n++)tick(battle,1/60)
   assert.ok(ship.velocity<.02)
   assert.ok(!battle.cruise&&ship.throttle===0)
+})
+
+test('a shifted bridge aims continuously through the horizon and respects hull occlusion',()=>{
+  const lens=director(),pos={}
+  lens.resize(1920,1080,{x:330,y:0,width:1590,height:1080,side:330})
+  const ship={x:0,y:0,z:0}
+  lens.camera.position.set(-20,5,0)
+  lens.camera.lookAt(0,3,0)
+  lens.camera.updateMatrixWorld()
+  for(const z of [-8,0,9]){
+    lens.project(12,5.1,z,pos)
+    const sky=lens.courseAt(ship,pos.x,pos.y,-1)
+    assert.equal(sky.range,96)
+    assert.ok(Math.abs(sky.heading-Math.atan2(z,32))<1e-8)
+    lens.project(12,-1,z,pos)
+    const grid=lens.courseAt(ship,pos.x,pos.y,-1)
+    assert.ok(Math.abs(grid.heading-Math.atan2(z,12))<1e-8)
+    assert.ok(Math.abs(grid.range-Math.hypot(z,12))<1e-8)
+  }
+  const armor=new Mesh(new BoxGeometry(2,5,2),new MeshBasicMaterial())
+  for(const x of [4,-4,4]){
+    lens.project(x,-1,0,pos)
+    assert.equal(lens.occluded(armor,pos.x,pos.y,-1),x>0)
+  }
+  armor.material.dispose()
+  armor.geometry.dispose()
+})
+
+test('only visible shield lines and affordable actions can take precedence over a course',()=>{
+  const segments=[10,55,67].map((y,i)=>[0,90].map(x=>({x,y,visible:i!==2})))
+  assert.equal(pickSector(segments,45,16,7),0)
+  assert.equal(pickSector(segments,45,20,7),-1)
+  assert.equal(pickSector(segments,45,20,14),0)
+  assert.equal(pickSector(segments,15,67,7),-1)
+  assert.equal(pickSector(segments,102,55,7),-1)
+  assert.equal(pickSector(segments,90,55,7),1)
+  const ship=fixture('shrike',0).units[0]
+  ship.energy=reinforceCost-1
+  assert.equal(canReinforce(ship,2),false)
+  ship.energy=2*reinforceCost
+  assert.ok(reinforce(ship,2))
+  assert.equal(canReinforce(ship,4),false)
+  ship.boost=0
+  assert.equal(canReinforce(ship,2),false)
+  assert.equal(canReinforce(ship,4),true)
+  ship.shields=false
+  assert.equal(canReinforce(ship,4),false)
+})
+
+test('a final aft hit keeps the wreck visible through the reactor pulse on every hull',()=>{
+  const players=yard.map(s=>outfit(campaign(),s.key))
+  const keys=new Map([...players,...systems.flatMap(s=>s.foes)].map(s=>[s.key,s]))
+  assert.equal(keys.size,23)
+  for(const [w,h] of [[1920,1080],[390,844]]){
+    for(const spec of keys.values()){
+      const lens=director(),pos={}
+      lens.resize(w,h,{x:0,y:0,width:w,height:h})
+      const b=fixture('manta',0),hero=b.units[0],victim=pilot(spec,1,1)
+      b.units[1]=victim
+      hero.x=0;victim.x=-40;victim.heading=0
+      lens.tactical(b,1/60,0)
+      lens.project(victim.x,0,0,pos)
+      assert.ok(!pos.visible||pos.y>h,spec.key+' · '+pos.y)
+      b.done='won';victim.hp=0;victim.deadAt=0;victim.flashAt=1.2
+      for(let n=0;n<165;n++){
+        b.time=n/60
+        lens.tactical(b,1/60,0)
+        const x=victim.x+victim.velocity*b.time*.35
+        lens.project(x,0,0,pos)
+        assert.ok(pos.visible&&Math.abs(pos.x/w-.5)<.055&&Math.abs(pos.y/h-.5)<.055,spec.key)
+        for(const y of [victim.rise,-victim.rise]){
+          lens.project(x,y,0,pos)
+          assert.ok(pos.visible&&pos.y>0&&pos.y<h,spec.key)
+        }
+      }
+    }
+  }
+})
+
+test('a clear, close forward kill stays with the captain',()=>{
+  const b=fixture('caldera',2),[hero,victim]=b.units
+  const lens=director()
+  lens.resize(1920,1080,{x:0,y:0,width:1920,height:1080})
+  victim.x=hero.x+21
+  lens.tactical(b,1/60,0)
+  const before=lens.camera.position.clone()
+  b.done='won';victim.hp=0;victim.deadAt=0;victim.flashAt=1.5
+  lens.tactical(b,1/60,0)
+  assert.ok(lens.camera.position.distanceTo(before)<.01)
 })

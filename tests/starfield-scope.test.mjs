@@ -63,16 +63,16 @@ test('the bow stays up under arbitrary helm angles and a click orders an absolut
   }
 })
 
-test('all forward and broadside sectors follow the gun limits, including the minimum range hole',()=>{
-  for(const name of ['meridian','caldera']){
+test('all forward, wing, aft and broadside sectors follow the gun limits, including the minimum range hole',()=>{
+  for(const name of ['meridian','caldera','eclipse','aerie','manta']){
     const b=battle(name),scope=createScope(Path),guns=b.units[0].spec.loadout
-    const radius=100,scale=86.6/(name==='meridian'?60:40)
+    const radius=100,scale=86.6/(name==='caldera'?40:60)
     for(const [i,gun] of guns.entries()){
       const {ctx,fills}=canvas()
       scope.draw(ctx,b,i,0,0,radius)
       const arcs=fills[1].path.arcs
       const outer=arcs.filter(a=>!a.reverse),inner=arcs.filter(a=>a.reverse)
-      assert.equal(outer.length,gun.key==='broadside'?2:1)
+      assert.equal(outer.length,gun.mounts.length)
       assert.equal(inner.length,gun.min?outer.length:0)
       for(const arc of outer)near(arc.r,gun.range*scale)
       for(const arc of inner)near(arc.r,gun.min*scale)

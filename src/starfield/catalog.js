@@ -1,8 +1,11 @@
 import {classes} from '../combat/space/classes.js'
-import {fireArcs} from './sockets.js'
+import {fireArcs,reactor,stations,traverse} from './sockets.js'
+import {applyCrew} from './crew.js'
 
 function battery(key,fx,min,range,energy,delay,shield,hull,speed,price){
-  return {key,fx,min,range,energy,delay,shield,hull,speed,price,arc:fireArcs[key]}
+  const arc=fireArcs[key]
+  const mounts=(key==='broadside'?[90,-90]:[0]).map(angle=>traverse(angle,arc))
+  return {key,fx,min,range,energy,delay,shield,hull,speed,price,arc,mounts}
 }
 
 // Each improved battery concentrates fire in a single, more expensive
@@ -25,7 +28,9 @@ export const levels={drive:[180,420,820],armor:[220,460,860],field:[210,490,840]
 
 function design(key,price,hp,shield,speed,turn,arms,wings=0){
   const role=key==='meridian'?'titan':classes[key].role
-  return {key,role,price,hp,shield,speed,turn,arms:arms.split(' '),wings}
+  const names=arms.split(' ')
+  const slots=stations(key).map(seat=>({...seat,weapon:names[seat.slot]??null}))
+  return {key,role,price,hp,shield,speed,turn,arms:names,slots,generator:reactor(key),wings}
 }
 export const yard=[
   design('shrike',0,110,24,3.8,36,'pulse beam'),
@@ -44,20 +49,50 @@ const roster=new Map(yard.map(row=>[row.key,row]))
 export const shipFor=key=>roster.get(key)??yard[0]
 export {presets as configs} from './power.js'
 
+export const slotsFor=key=>roster.get(key)?.slots??[]
+export function canMount(key,slot,weapon){
+  const seat=Number.isInteger(slot)&&slotsFor(key)[slot]
+  return !!seat&&(weapon===null||typeof weapon==='string'&&Object.hasOwn(weapons,weapon)&&(weapon!=='broadside'||seat.broadside))
+}
+
+// Physical rack numbers never move across empty spaces. Duplicate weapon
+// names get separate feed IDs; the first keeps the original replay ID.
+function fit(model,save){
+  const {key}=model
+  const rack=save?.racks?.[key]
+  const slots=model.slots.map(seat=>{
+    const value=rack?.[seat.slot]
+    return {...seat,weapon:canMount(key,seat.slot,value)?value:seat.weapon}
+  })
+  const loadout=[],count={}
+  for(const seat of slots){
+    const {weapon,slot,mounts}=seat
+    if(!weapon)continue
+    const n=count[weapon]??0
+    count[weapon]=n+1
+    const id=n?weapon+':'+n:weapon
+    const rank=save?.grades?.[key]?.[slot]??save?.fitted?.[weapon]??0
+    const grade=rank===1?1:0
+    const gun=weapons[weapon][grade]
+    loadout.push({...gun,id,slot,grade,mounts,arc:mounts[0].arc})
+  }
+  return {slots,loadout,arms:loadout.map(gun=>gun.key)}
+}
+
 export function outfit(save,key=save.ship){
   const base=shipFor(key),{drive,armor,field}=save.tech
   const core=generators[save.core]
   const factor=Math.sqrt(base.hp/110)
-  return {...base,fieldId:[5017,5019,5024,5062][field],
+  return applyCrew({...base,...fit(base,save),core:save.core,fieldId:[5017,5019,5024,5062][field],
     hp:Math.round(base.hp*(1+.18*armor)),shield:Math.round(base.shield*(1+.24*field)),
     speed:base.speed*(1+.086*drive),turn:base.turn*(1+.08*drive),
     capacity:Math.round(core.capacity*(.75+.25*factor)),output:core.output*(.81+.19*factor),
-    cycle:core.cycle,loadout:base.arms.map(k=>weapons[k][save.fitted[k]??0])}
+    cycle:core.cycle},save.crew)
 }
 
 function enemy(key,hp,shield,speed,turn,arms,fieldId=5017,wings=0){
   const model=design(key,0,hp,shield,speed,turn,arms,wings)
-  return {...model,fieldId,loadout:model.arms.map(k=>weapons[k][0]),cycle:1.17,capacity:104,output:13}
+  return {...model,...fit(model),fieldId,cycle:1.17,capacity:104,output:13}
 }
 
 // A first clear opens the next route. Earlier contracts stay available

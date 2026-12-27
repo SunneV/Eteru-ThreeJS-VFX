@@ -5,11 +5,14 @@ import {classes} from '../src/combat/space/classes.js'
 import {buildShip} from '../src/combat/space/ships.js'
 import {disposeTree} from '../src/core/dispose.js'
 import {createBatteries,fireArcs} from '../src/starfield/batteries.js'
-import {sockets} from '../src/starfield/sockets.js'
+import {sockets,stations} from '../src/starfield/sockets.js'
+import {firingMount,wrap} from '../src/starfield/tactics.js'
 
-const front=['beam','rail','pulse','ion','torpedo']
-const side=['vesper','rampart','meridian','monolith']
-const loadout=key=>side.includes(key)?['beam','rail','pulse','ion','broadside']:front
+const weapons=['beam','rail','ion','torpedo','pulse']
+const loadout=(key,repeat=false)=>stations(key).map((row,i)=>{
+  const type=repeat?'pulse':row.broadside?'broadside':weapons[i]
+  return {...row,key:type,id:repeat&&i?'pulse:'+i:type}
+})
 
 function clearance(position,point){
   const tri=new T.Triangle(),near=new T.Vector3()
@@ -24,17 +27,18 @@ function clearance(position,point){
   return d
 }
 
-test('all hulls support five distinct weapons with mounts touching actual armor or sockets at both detail levels',()=>{
+test('every hardpoint, including empty and paired slots, touches its real hull at both detail levels',()=>{
   assert.equal(Object.keys(classes).length,23)
   for(const key of Object.keys(classes))for(const compact of [false,true]){
     const {group}=buildShip(new T.Group(),key,compact)
     try{
       const positions=group.children.filter(o=>o.isMesh).map(o=>o.geometry.attributes.position)
       const weapons=loadout(key),mounts=sockets(key,weapons)
-      assert.deepEqual(mounts,sockets(key,weapons.toReversed()))
+      assert.deepEqual(mounts,sockets(key,weapons.toReversed()).sort((a,b)=>a.slot-b.slot))
       assert.equal(new Set(mounts.map(m=>m.pivot.toArray().join())).size,mounts.length)
-      assert.deepEqual(new Set(mounts.map(m=>m.weapon)),new Set(weapons))
-      assert.equal(mounts.filter(m=>m.side).length,side.includes(key)?2:0)
+      assert.deepEqual(new Set(mounts.map(m=>m.id)),new Set(weapons.map(w=>w.id)))
+      assert.equal(mounts.filter(m=>m.side).length,weapons.some(w=>w.broadside)?2:0)
+      assert.ok(mounts.length<=7)
       for(const {pivot,size,emitter} of mounts){
         const distance=Math.min(...positions.map(p=>clearance(p,pivot)))
         assert.ok(distance<size*(emitter?.43:.27),key+' '+distance+' at '+pivot.toArray())
@@ -45,8 +49,8 @@ test('all hulls support five distinct weapons with mounts touching actual armor 
 })
 
 test('the battery has a single disposable draw and a separate recoil channel for each gun',()=>{
-  for(const key of Object.keys(classes)){
-    const group=new T.Group(),weapons=loadout(key)
+  for(const key of Object.keys(classes))for(const repeat of [true,false]){
+    const group=new T.Group(),weapons=loadout(key,repeat)
     const {update,muzzle}=createBatteries(group,key,weapons)
     assert.equal(group.children.length,1)
     const {geometry,material}=group.children[0]
@@ -60,7 +64,7 @@ test('the battery has a single disposable draw and a separate recoil channel for
     const base=position.array.slice()
     const out=new T.Vector3(),full=new T.Vector3()
     update(0,{})
-    for(const type of weapons){
+    for(const {id:type} of weapons){
       update(0,{})
       assert.equal(muzzle(type,0,full),full)
       update(0,{[type]:1})
@@ -107,22 +111,41 @@ test('aim stays within independent arcs and the visible tip matches transformed 
     group.position.set(6,2,-3)
     const {update,muzzle}=createBatteries(group,key,weapons)
     const stations=sockets(key,weapons).map((g,i)=>({...g,...barrelTip(group.children[0],i+1)}))
-    for(const bearing of [-3,-1.7,-.31,0,.4,1.8,3,-1.7]){
+    for(const bearing of [-Math.PI,-3,-1.7,-.31,0,.4,1.8,3,Math.PI,-1.7]){
       group.rotation.y+=.14
-      update(bearing,{pulse:.3,ion:.7,beam:.6,rail:1,torpedo:.5,broadside:.95})
-      for(const {weapon,side,pivot,aim,tip,kick} of stations){
-        if(side&&side!==(bearing<0?-1:1)){
-          assert.equal(aim.z,0)
-          continue
-        }
-        const mid=side*Math.PI/2,half=fireArcs[weapon]*Math.PI/360
-        const yaw=T.MathUtils.clamp(bearing,mid-half,mid+half)
-        assert.ok(Math.abs(aim.x-Math.cos(yaw))<1e-6)
-        assert.ok(Math.abs(aim.y-Math.sin(yaw))<1e-6)
-        muzzle(weapon,bearing,world)
+      update(bearing,Object.fromEntries(weapons.map(g=>[g.id,1])))
+      for(const {id,slot,pivot,aim,tip,kick,center,half} of stations){
+        const yaw=Math.atan2(aim.y,aim.x)
+        assert.ok(Math.abs(wrap(yaw-center))<=half+1e-7)
+        if(Math.abs(wrap(bearing-center))<=half)assert.ok(Math.abs(wrap(yaw-bearing))<1e-7)
+        const firing=firingMount(weapons[slot],bearing,true)
+        if(firing.center!==center){assert.equal(aim.z,0);continue}
+        assert.equal(aim.z,1)
+        muzzle(id,bearing,world)
         fromMesh.set(aim.x,0,aim.y).multiplyScalar(tip-kick*aim.z).add(pivot)
         group.localToWorld(fromMesh)
-        assert.ok(world.distanceTo(fromMesh)<2e-6,key+' '+weapon)
+        assert.ok(world.distanceTo(fromMesh)<2e-6,key+' '+id)
+      }
+    }
+    disposeTree(group)
+  }
+})
+
+test('passing a gun from behind never snaps its carriage between opposite hard stops',()=>{
+  for(const key of Object.keys(classes)){
+    const group=new T.Group(),weapons=loadout(key)
+    const rack=createBatteries(group,key,weapons)
+    const guns=sockets(key,weapons)
+    const aims=group.children[0].material.uniforms.bearings.value
+    const previous=[]
+    for(let i=-180;i<=180;i++){
+      const bearing=i*Math.PI/180
+      rack.update(bearing)
+      for(const [index,gun] of guns.entries()){
+        const {x,y}=aims[index+1],angle=Math.atan2(y,x)
+        if(i>-180)assert.ok(Math.abs(wrap(angle-previous[index]))<.04,key+' '+gun.id)
+        assert.ok(Math.abs(wrap(angle-gun.center))<=gun.half+1e-8)
+        previous[index]=angle
       }
     }
     disposeTree(group)
