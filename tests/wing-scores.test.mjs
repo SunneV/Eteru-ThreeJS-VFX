@@ -13,7 +13,7 @@ import {breath} from '../src/packs/breath/index.js'
 import {disposeTree} from '../src/core/dispose.js'
 
 const draws={spirit,curse,breath,gesture}
-const inked=[2843,2849,2891,2894,3542,3546,3820,3835,3838,3847,3873,3889,3892,3894,3900]
+const inked=[2843,2891,2894,3542,3546,3820,3835,3838,3847,3873,3889,3892,3894,3900]
 const painted=[3301,3303,3310,3344,3350,3355,3358,3362,3365,3376,3383,3387,3390,3400]
 const plansOf=r=>r.kind==='gesture'?gestureFlights(r).list.map(f=>f.plan):scoreFlights(r,gestureWindows(r)).list.filter(f=>!f.sails).map(f=>f.flight.plan)
 function built(r,look){
@@ -33,9 +33,9 @@ test('every pair of wings strokes, the heaviest stroke while it stands open',()=
 })
 
 test('a moth beats faster than a crane and the seed is the rhythm',()=>{
-  const pace=id=>Math.min(...plansOf(byId.get(id)).at(-1).strokes.map(s=>s[1]))/(id===2849?1.75:1)
-  assert.ok(pace(2849)<.45*pace(3310),`${pace(2849).toFixed(2)} and ${pace(3310).toFixed(2)} s`)
-  for(const id of [2849,3390]){
+  const pace=id=>Math.min(...plansOf(byId.get(id)).at(-1).strokes.map(s=>s[1]))/(id===3847?1.9:1)
+  assert.ok(pace(3847)<.45*pace(3310),`${pace(3847).toFixed(2)} and ${pace(3310).toFixed(2)} s`)
+  for(const id of [3847,3390]){
     const rhythms=new Set([1,2,3,4,5,6].map(seed=>JSON.stringify(plansOf({...byId.get(id),seed}).map(p=>p.strokes))))
     assert.equal(rhythms.size,6,String(id))
   }

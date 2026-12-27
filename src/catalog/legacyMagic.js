@@ -59,7 +59,7 @@ runes gold 73 motes 1 Light 5 Consecrated Ground|Golden tiles shine through a ha
 burst white 79 stars 0 Light 2.86 Blinding Flash|A star of white light flares suddenly.
 flame light 66 - 1 Light 5 Sacred Fire|Gold and white flames burn without dark smoke.
 aura gold 32 - 1 Light 5 Paladin’s Halo|A luminous halo floats overhead.
-aura light 76 leaves,stars 1 Light 5 Angelic Wings|Wings of pure light shed glowing feathers.
+aura light 76 leaves,stars 1 Light 5 Angelic Wings|White feathered wings beat heavily while sunlight glows through the down.
 beam light 99 motes,ripple,runes 0 Light 2.026833970057931 Resurrection Pillar|Souls and rings rise through a towering shaft of light.
 wave white 87 smoke 0 Light 3.6110260386089577 Exorcism|A white wave burns away black smoke.
 vortex gold 55 smoke 0 Light 3.6 Curse Cleansing|A golden vortex sweeps away violet vapors.

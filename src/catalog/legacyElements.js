@@ -32,7 +32,7 @@ aura red 53 smoke 1 Fire 5 Red-Hot Armor|Metal armor heats to a deep red glow.
 splash lava 66 shards,sparks 0 Fire 1.4084507042253522 Lava Bubbles|Bursting bubbles scatter molten rock.
 fountain lava 87 sparks,smoke 1 Fire 5 Magma Geyser|A jet of magma shoots into the air.
 trail fire 67 flame 1 Fire 4 Blazing Trail|The running caster leaves fire behind.
-aura amber 76 flame,sparks 1 Fire 5 Wings of Fire|Flaming wings unfold from the caster’s back.
+aura amber 76 flame,sparks 1 Fire 5 Wings of Fire|Broad wings of living fire beat slowly and scatter sparks.
 aura fire 44 flame 1 Fire 5 Flame Crown|A crown of fire hovers above the head.
 flame red 35 - 1 Fire 5 Flame Gauntlets|Fire wraps around the caster’s hands.
 stars fire 56 flame 0 Fire 0.92 Orbiting Fire Star|A burning star circles the character.
