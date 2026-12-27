@@ -11,6 +11,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Keep the stars of a small flag apart. In the distance the fifty stars of the [United States](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4967) stay fine points on blue. The rings among the fireworks of [Year of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4965) always open towards you.
 - Choose when a flag breaks. Every flag has **Lets go after** now, in seconds, as [Words of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5058) has it. The flag waves at its own pace until then, however short its moment is.
 - Watch [Year of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4965) burn out cleanly. After the last blow the figures came back whole for an instant before only their golden wire stayed. In a scene with many lights the six that light the ground most are drawn, not the first six.
+- See whole mountains from the air. The ridges around the highland clearing had only the side that the valley sees, so a camera that flew over them found cut-off walls. They have a far side with gullies now, and the view from the clearing is the same.
 
 ## [2026.12.25] - 2026-12-26 · Fleets at war
 

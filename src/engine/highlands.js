@@ -170,8 +170,8 @@ export function makeHighlands(scene) {
 function makeRidges(addMesh,materials,n,fb){
   // Broken ridgelines with long erosional gullies, each silhouette sampled
   // independently. The procedural rock grain stays locked to world space.
-  const W=832,H=15
-  const massifs=new HighlandBatch(addMesh,3*W*(H+1))
+  const W=832,H=15,BACK=9
+  const massifs=new HighlandBatch(addMesh,3*W*(H+BACK+2))
   function ridge(a,t,j,x,z){
     const off=12.4*j+53
     const A=fb(x*3.1+off,z*3.1-9.2*j)
@@ -197,6 +197,21 @@ function makeRidges(addMesh,materials,n,fb){
         const y=-2.2+(top*rise+2.7)*slope+(.57*fb(x*20+off+t*3,z*20-2*t)-.24)
         const radius=base+3.1*n(7*x+off,7*z)+5.4*(rise-.57)+.27*n(x*93,z*93)
         massifs.vertex(radius*x,y,radius*z,j,t)
+        if(r!==0){let k=(i+1)%W;massifs.quad(prev+i,prev+k,start+k,start+i)}
+      }
+      prev=start
+    }
+    // The far side falls away behind the crest. Nobody in the valley sees it,
+    // but a camera that flies over the ridge finds a whole mountain. The crest
+    // has vertices of its own here, so its look from the valley stays.
+    const crest=prev,deep=[8,10,11][j]
+    for(let r=0;r<=BACK;r++){
+      const q=r/BACK,start=massifs.count
+      for(let i=0;i<W;i++){
+        const p=(crest+i)*3,x0=massifs.positions[p],y0=massifs.positions[p+1],z0=massifs.positions[p+2],far=hypot(x0,z0),x=x0/far,z=z0/far
+        const spur=abs(n(x*17+off+q*2,z*17-q)-.5),rough=ease(0.,.3,q)*ease(1.,.7,q)*(4.6*spur+1.5*n(x*61+off+q*5,z*61+q*4)+.7*n(x*140+off+q*9,z*140)-2.2)
+        const radius=far+deep*q+1.1*rough
+        massifs.vertex(radius*x,-5+(y0+5)*pow(1-q,1.3)+rough,radius*z,j,1)
         if(r!==0){let k=(i+1)%W;massifs.quad(prev+i,prev+k,start+k,start+i)}
       }
       prev=start

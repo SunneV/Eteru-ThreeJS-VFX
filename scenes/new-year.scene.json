@@ -104,7 +104,7 @@
     {"as":"flag_wall_17","use":"fx:4974","with":{"seed":7213,"entrance":5,"free":6.2,"hitPower":0.4},"at":[0.721726,0.871857],"retime":[[0,1.05],[0.02974,1.35],[0.10903,2.5],[0.76211,6.2],[1,8.75]],"position":[8.588,9.1006,-23],"rotation":[0,0,0],"scale":0.76},
     {"as":"flag_wall_18","use":"fx:4982","with":{"seed":7221,"entrance":5,"free":6.2,"hitPower":0.4},"at":[0.721726,0.873512],"retime":[[0,1.05],[0.02941,1.35],[0.10784,2.5],[0.76471,6.2],[1,8.75]],"position":[17.176,9.1006,-23],"rotation":[0,0,0],"scale":0.76},
     {"as":"words_of_fire_2","use":"fx:5058","with":{"seed":8329,"text":"Did you find yours?","line":3,"lit":1.2,"free":4.25,"beat":1.6,"duration":6.45},"at":[0.770833,0.866815],"position":[0,31.6632,-22.6],"rotation":[0,0,0],"scale":1},
-    {"as":"year_of_fire","use":"fx:4965","with":{"wishes":0},"at":[0.848214,1],"retime":[[0,0],[0.05882,0.6],[0.68627,7],[0.80392,8.2],[1,9.5]],"position":[0,0,-2],"scale":1.12},
+    {"as":"year_of_fire","use":"fx:4965","with":{"wishes":0},"at":[0.837798,1],"retime":[[0,0],[0.11927,0.6],[0.70642,7],[0.81651,8.2],[1,9.5]],"position":[0,0,-2],"scale":1.12},
     {"as":"words_of_fire_3","use":"fx:5058","with":{"seed":8343,"text":"Happy\nNew Year","line":1.9,"lit":1.2,"free":13,"beat":1.6,"duration":8},"at":[0.880952,1],"position":[0,9.6,-3],"rotation":[0,0,0],"scale":1},
     {"as":"flag_firework_1","use":"fx:4966","with":{"seed":9261},"at":[0.868601,0.901786],"retime":[[0,6.18],[1,8.5884]],"position":[-1.4,12.84,-24],"scale":0.8},
     {"as":"flag_firework_2","use":"fx:4970","with":{"seed":9290},"at":[0.874554,0.907738],"retime":[[0,6.18],[1,8.5884]],"position":[4.3,18.14,-28.1],"scale":0.8},

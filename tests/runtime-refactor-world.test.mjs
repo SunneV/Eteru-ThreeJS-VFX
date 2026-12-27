@@ -4,6 +4,7 @@ import * as T from 'three'
 import {worldBatches} from '../src/engine/worldBatches.js'
 import {HighlandBatch} from '../src/engine/highlandBatch.js'
 import {createBackdrop} from '../src/engine/backdrop.js'
+import {makeHighlands} from '../src/engine/highlands.js'
 import {disposeTree} from '../src/core/dispose.js'
 
 test('growing the land batch preserves UV projection, colours and normals across chunk boundaries',()=>{
@@ -63,4 +64,17 @@ test('the backdrop owns every highland material, the three shared maps and the d
   backdrop.dispose()
   for(const count of counts.values())assert.equal(count,1)
   assert.equal(scene.children.length,0)
+})
+
+test('every ridge of the highlands has a far side, so a flight over it finds whole mountains',()=>{
+  const {group}=makeHighlands(new T.Scene()),{position,uv}=group.children.find(m=>m.name==='Ridge').geometry.attributes,W=832
+  for(const ring of [0,1,2]){
+    const own=[];for(let i=0;i<position.count;i++)if(uv.getX(i)===ring)own.push(i)
+    const row=k=>own.slice(k*W,(k+1)*W),mean=(ids,f)=>ids.reduce((a,i)=>a+f(i),0)/ids.length,high=i=>position.getY(i),far=i=>Math.hypot(position.getX(i),position.getZ(i))
+    const rows=own.length/W,crest=row(15),again=row(16),foot=row(rows-1)
+    // The valley sees the crest as before: the far side starts on vertices of its own at the same places.
+    for(let i=0;i<W;i+=97)assert.ok(Math.abs(high(crest[i])-high(again[i]))<1e-5&&Math.abs(far(crest[i])-far(again[i]))<1e-4)
+    assert.ok(foot.every(i=>high(i)<-4.9),'it reaches down below the valley')
+    assert.ok(mean(foot,far)>mean(crest,far)+6,'and lies outside')
+  }
 })
