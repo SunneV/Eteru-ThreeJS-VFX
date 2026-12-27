@@ -3,7 +3,7 @@ import {repairMeter} from './damage.js'
 import {scopeCanvas} from './telemetry.js'
 import {clockRate} from './voyage.js'
 import {degrees} from './tactics.js'
-import {button,gunName,icon,label,message,number,shipName,tool} from './instruments.js'
+import {button,gunName,icon,label,message,number,pressed,readout,shipName,tool} from './instruments.js'
 
 const slider=(key,min,max,step,value,attr)=>`<label class="sf-slider"><span>${label(key)}</span>
   <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" ${attr}><output></output></label>`
@@ -57,8 +57,8 @@ export function helm(hero){
 
 function slide(root,key,value,suffix=''){
   const el=root.querySelector('['+key+']')
-  if(!el.matches(':active'))el.value=value
-  el.parentNode.querySelector('output').textContent=value+suffix
+  if(!el.matches(':active')&&Number(el.value)!==value)el.value=value
+  readout(el.parentNode.querySelector('output'),value+suffix)
   el.style.setProperty('--level',100*(value-el.min)/(el.max-el.min)+'%')
 }
 
@@ -67,42 +67,42 @@ export function updateSystems(root,state){
   const hero=battle.units[0],{speed,turn}=limits(hero),rate=clockRate(state)
   const angle=(Math.round(hero.heading/degrees)+360)%360
   const helms=root.querySelector('.sf-helm')
-  helms.querySelector('.sf-bearing').textContent=String(angle).padStart(3,'0')+'°'
+  readout(helms.querySelector('.sf-bearing'),String(angle).padStart(3,'0')+'°')
   const move=helms.querySelector('.sf-speed span')
-  move.textContent=(hero.velocity*rate).toFixed(1)+' km/s'
+  readout(move,(hero.velocity*rate).toFixed(1)+' km/s')
   move.title=message('speed')+' · '+number(speed*rate)+' km/s'
   const pivot=helms.querySelector('.sf-speed span:last-child')
-  pivot.textContent=(hero.turn<0?'↶ ':'↷ ')+number(turn*rate)+'°/s'
+  readout(pivot,(hero.turn<0?'↶ ':'↷ ')+number(turn*rate)+'°/s')
   pivot.title=message('turnRate')+' · '+number(Math.abs(hero.turn/degrees)*rate)+'°/s'
   const gap=battle.standoff
   const order=gap?message('holdRange')+' · '+number(gap.reach)+' km':battle.broadside?message('flank'):
     battle.cruise?message('track'):battle.approach>0?message('approach'):''
-  helms.querySelector('.sf-intent').textContent=order
+  readout(helms.querySelector('.sf-intent'),order)
   slide(root,'data-speed',Math.round(hero.throttle*100),'%')
-  root.querySelector('[data-sf=stop]').setAttribute('aria-pressed',String(hero.throttle===0&&!battle.cruise))
+  pressed(root.querySelector('[data-sf=stop]'),hero.throttle===0&&!battle.cruise)
   const panel=root.querySelector('.sf-engineering')
   panel.hidden=!state.systems
   const team=hero.repair,repair=panel.querySelector('[data-sf=repair]')
   repair.disabled=!canRepair(hero)
-  repair.setAttribute('aria-pressed',String(team.manual))
+  pressed(repair,team.manual)
   repair.classList.toggle('is-working',team.live)
   const count=Object.keys(hero.faults??{}).length
   const quick=root.querySelector('.sf-maintenance')
   quick.classList.toggle('sf-fault',!!count)
-  quick.querySelector('b').textContent=count||''
+  readout(quick.querySelector('b'),count||'')
   if(!state.systems)return
-  panel.querySelector('.sf-health').textContent=message(count?'focusHint':'operational')
-  panel.querySelector('.sf-stock').textContent=Math.ceil(team.stock)+' / '+team.capacity
-  panel.querySelector('[data-sf=shields] span').textContent=message('shield')+' · '+message(hero.shields?'on':'off')
+  readout(panel.querySelector('.sf-health'),message(count?'focusHint':'operational'))
+  readout(panel.querySelector('.sf-stock'),Math.ceil(team.stock)+' / '+team.capacity)
+  readout(panel.querySelector('[data-sf=shields] span'),message('shield')+' · '+message(hero.shields?'on':'off'))
   slide(panel,'data-setting=threshold',team.threshold,'%')
   slide(panel,'data-setting=reserve',hero.reserve,'%')
-  panel.querySelectorAll('[data-sf=alert]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.value===hero.alert)))
+  panel.querySelectorAll('[data-sf=alert]').forEach(el=>pressed(el,el.dataset.value===hero.alert))
   for(const entry of panel.querySelectorAll('[data-sf=focusRepair]')){
     const id=entry.dataset.value
     const {seconds,fraction}=repairMeter(hero,id,rate)
     entry.disabled=!seconds
-    entry.querySelector('b').textContent=seconds?Math.max(.1,seconds).toFixed(1)+' s':'✓'
+    readout(entry.querySelector('b'),seconds?Math.max(.1,seconds).toFixed(1)+' s':'✓')
     entry.style.setProperty('--repaired',fraction*100+'%')
-    entry.setAttribute('aria-pressed',String(team.focus===id))
+    pressed(entry,team.focus===id)
   }
 }

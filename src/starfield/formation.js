@@ -1,3 +1,4 @@
+import {trackedContact} from './approach.js'
 import * as T from 'three'
 import {classes} from '../combat/space/classes.js'
 import {buildShip} from '../combat/space/ships.js'
@@ -13,15 +14,18 @@ import {pilotRig} from './thrusters.js'
 import {shipMotion,sternTorch} from './shipMotion.js'
 import {createBatteries} from './batteries.js'
 import {createOrdnance} from './ordnance.js'
+import {penetrationDelay} from './impacts.js'
+import {createSparks} from './sparks.js'
+import {finishHull} from './armor.js'
 import {airGroup} from './sortie.js'
 
 const origin=new T.Vector3(),aim=new T.Vector3()
 
 // Keep the combat materials, including their six recent local scorch
 // marks, while feeding them live helm orders instead of a scripted duel.
-function buildActor(root,unit,seed,world){
+function buildActor(root,unit,seed,world,compact){
   const key=unit.key
-  const model=buildShip(root,key,false,unit.id?null:pilotRig(key))
+  const model=buildShip(root,key,compact,unit.id?null:pilotRig(key))
   const {group}=model
   const plan=spacePlan({entry:'none',tactic:'duel',attacker:key,defender:'caldera',seed,returnFire:false})
   const stations=Array.from({length:6},()=>new T.Vector3())
@@ -30,27 +34,32 @@ function buildActor(root,unit,seed,world){
   const livePose={at:motion.at,release:-Infinity}
   const local={...plan.left[0],outgoing:[],damage,destroyed:Infinity,livePose}
   const wear=model.coat(world,plan,local,[{anchors:stations}])
+  finishHull(model,unit)
   const guns=createBatteries(group,key,unit.spec.loadout)
   const radii=new T.Vector3(...classes[key].radii)
   const pulses={}
   let latest=0
-  function stain(time,source){
+  const impact={point:new T.Vector3(),normal:new T.Vector3()}
+  function stain(time,source,plate){
     const point=stations[latest]
-    aim.copy(source).sub(group.position).normalize()
-    point.copy(group.position).addScaledVector(aim,radii.x*.56)
-    group.worldToLocal(point)
+    if(plate)point.copy(plate)
+    else{
+      aim.copy(source).sub(group.position).normalize()
+      point.copy(group.position).addScaledVector(aim,radii.x*.56)
+      group.worldToLocal(point)
+    }
     damage[latest].contact=time
     latest=(latest+1)%stations.length
   }
-  function pose(t,target,dt){
+  function pose(t,target,dt,aiming=true){
     motion.pose(t,target,dt)
     for(const gun of unit.spec.loadout){
       const id=gun.id??gun.key
       pulses[id]=Math.max(0,(pulses[id]??0)-dt*4.8)
     }
-    guns.update(target?bearing(unit,unit.lock??target):.35*Math.sin(t*.64),pulses)
+    guns.update(aiming&&target?bearing(unit,unit.lock??target):.35*Math.sin(t*.64),pulses)
   }
-  return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,wear,plan,livePose}
+  return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,wear,plan,livePose,impact,impulse:motion.impulse}
 }
 
 // Build the slabs in local space while the navigator studies the map.
@@ -96,14 +105,20 @@ function launch(fx,actor,defender,entry){
   actor.livePose.release=entry.time
   actor.guns.update(relative,actor.pulses)
   const from=actor.guns.muzzle(station,relative,origin,entry.tube)
-  if(from)fx.shot({...entry,from})
+  if(from){
+    actor.impulse?.(entry,entry.miss??defender.unit,from)
+    fx.shot({...entry,from})
+  }
 }
 
-export function formation(scene,units,index,battle){
+export function formation(scene,units,index,battle,quality){
   const root=new T.Group(),seed=battle?.seed??529+index*61
   scene.add(root)
   const world=panorama(seed)
-  const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world))
+  // Keep the pilot and port ships fully detailed. Decide the distant
+  // silhouette once, before launch, without swapping a damaged hull.
+  const compact=quality?.level==='low'
+  const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world,compact&&unit.id!==0))
   const rings=turbineRings(root,actors,actors[0].plan)
   const trails=[...actors]
   if(battle)for(const actor of actors)if(actor.unit.spec.wings){
@@ -111,7 +126,8 @@ export function formation(scene,units,index,battle){
     trails.push(...actor.wing.fighters)
   }
   const plumes=fleetExhaust(root,trails,false,sternTorch)
-  const fx=battle?createOrdnance(root,actors):null
+  const sparks=battle?createSparks(root,seed,quality):null
+  const fx=battle?createOrdnance(root,actors,sparks):null
   let disposed=false
   function update(time,dt,events,intro=0){
     if(disposed)return
@@ -120,7 +136,7 @@ export function formation(scene,units,index,battle){
       const unit=actor.unit
       if(!actor.wreck){
         const target=battle?units[unit.id?0:battle.target]:null
-        actor.pose(clock,target,dt)
+        actor.pose(clock,target,dt,unit.id!==0||!!battle&&!!trackedContact(battle))
         actor.wing?.update(clock,units[unit.wingTarget]??target)
       }
     }
@@ -128,9 +144,18 @@ export function formation(scene,units,index,battle){
       const source=actors[event.source],target=actors[event.target]
       if(event.type==='shot')launch(fx,source,target,event)
       if(event.type==='hit'){
-        fx.hit(event)
-        if(event.damage>0)target.stain(time,event.origin??source.group.position)
+        const sites=fx.hit(event),origin=event.origin??source.group.position
+        const {group,impact}=target
+        if(sites){
+          impact.serial=event.serial
+          impact.point.copy(sites.points[0]).applyQuaternion(group.quaternion).add(group.position)
+          impact.normal.copy(sites.normals[0]).applyQuaternion(group.quaternion)
+        }
+        target.impulse(event,origin,sites?impact.point:null)
+        if(event.fault)sparks.fault(target,event,sites)
+        if(event.damage>0)target.stain(event.time+(event.broken?penetrationDelay:0),origin,sites?.points[0])
       }
+      if(event.type==='reactor')sparks.reactor(target,event)
       if(event.type==='destroy'){
         const cut=event.weapon==='beam'
         const detach=(cut?target.bisect:target.detach)??prepareWreck(root,target,cut)
@@ -145,6 +170,7 @@ export function formation(scene,units,index,battle){
     plumes(clock,1)
     rings?.(clock)
     fx?.update(time)
+    sparks?.draw(time)
   }
   function dispose(){
     if(disposed)return

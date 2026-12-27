@@ -186,6 +186,30 @@ test('a long salvo alternates all four field recordings before repeating',async(
   audio.dispose()
 })
 
+test('a lone surviving fracture take alternates pitch and a heavy hull pitches the same engine down',async t=>{
+  t.mock.method(console,'warn',()=>{})
+  const {audio,ctx,playing}=graph({broken:'fracture-1'})
+  audio.unlock()
+  await setImmediate()
+  audio.play('engine',{power:.7,mass:.78})
+  const motor=playing[0],light=motor.playbackRate.value
+  audio.play('engine',{power:.7,mass:4.2})
+  assert.ok(motor.playbackRate.value<light*.92)
+  const rates=[]
+  for(let i=0;i<5;i++){
+    ctx.currentTime=i*.25
+    audio.play('break',{mass:i===4?4.2:.78})
+    const source=playing.at(-1)
+    assert.equal(source.buffer.take,'fracture-2')
+    rates.push(source.playbackRate.value)
+    source.onended()
+  }
+  assert.ok(rates[0]>rates[1]&&rates[1]<rates[2]&&rates[2]>rates[3])
+  assert.ok(rates[4]<Math.min(...rates.slice(0,4)))
+  assert.equal(playing.length,6)
+  audio.dispose()
+})
+
 test('a late decode cannot restart cancelled voices and disposal aborts all remaining work',async()=>{
   const {promise,resolve}=Promise.withResolvers()
   const {audio,ctx,requests,playing,created}=graph({gate:promise})

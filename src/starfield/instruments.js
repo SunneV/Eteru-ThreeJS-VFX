@@ -8,7 +8,21 @@ export const code=i=>String(i+1).padStart(2,'0')
 export const number=value=>Number(value.toFixed(1))
 export const shipName=key=>classes[key].name
 
+// Stable text nodes keep the bridge readable to assistive technology and
+// avoid invalidating the layout between two samples of the same instrument.
+export function readout(node,value){
+  const next=String(value)
+  if(node.textContent!==next)node.textContent=next
+}
+
+export function pressed(node,active){
+  const value=String(!!active)
+  if(node.getAttribute('aria-pressed')!==value)node.setAttribute('aria-pressed',value)
+}
+
 const paths={
+  repair:'M21 5a6 6 0 0 1-7.5 7.5l-8.3 8.3a2.1 2.1 0 1 1-3-3l8.3-8.3A6 6 0 0 1 18 2l-4 4 3 3z',
+  display:'M3 4h18v13H3zM8 21h8m-4-4v4M7 13v-2m5 2V8m5 5V6',
   holdRange:'M7 5H3v14h4M17 5h4v14h-4M7 12h10M9 10l-2 2 2 2m6-4 2 2-2 2',
   stop:'M5 5h14v14H5Z',loop:'M3 11V8a3 3 0 0 1 3-3h14m-4-3 4 3-4 3M21 13v3a3 3 0 0 1-3 3H4m4-3-4 3 4 3',
   logo:'M2 19 12 2l10 17-10-6-10 6Zm5 2 5-3 5 3',

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {classes} from '../combat/space/classes.js'
 import {jumpDuration,ignitionLead,plumeLead} from './transit.js'
 import {clamp,degrees} from './tactics.js'
+import {hullResponse} from './hullResponse.js'
 
 const {sin,cos,exp,min,max,sqrt}=Math
 const smooth=(a,b,t)=>T.MathUtils.smoothstep(t,a,b)
@@ -11,13 +12,15 @@ const spin=new T.Euler(0,0,0,'YXZ')
 // Keep the real positions of the nozzles through banking, collisions
 // and recoil. The longest plume asks for three quarters of a second.
 // Space the samples at high refresh rates, keeping the latest pose exact.
-function wake(group){
-  const frames=Array.from({length:96},()=>({p:new T.Vector3(),q:new T.Quaternion(),t:-Infinity}))
-  let last=0,count=0
+export function wake(group,capacity=96){
+  const frames=Array.from({length:capacity},()=>({p:new T.Vector3(),q:new T.Quaternion(),t:-Infinity}))
+  let last=0,count=0,cursor=0
+  function clear(){count=cursor=0}
   function save(t){
-    if(t<frames[last].t)count=0
+    if(t<frames[last].t)clear()
+    cursor=0
     const prev=frames[(last+frames.length-1)%frames.length]
-    if(count<2||t-prev.t>=1/60){
+    if(!count||(t>frames[last].t&&(count<2||t-prev.t>=1/60))){
       last=(last+1)%frames.length
       count=min(count+1,frames.length)
     }
@@ -27,21 +30,24 @@ function wake(group){
     frame.t=t
   }
   function at(t,p,q){
-    let high=frames[last]
-    for(let i=1;i<count&&t<high.t;i++){
-      const low=frames[(last+frames.length-i)%frames.length]
+    // Exhaust walks backward from the nozzle. Reuse its last interval.
+    let high=frames[(last+capacity-cursor)%capacity]
+    if(t>high.t){cursor=0;high=frames[last]}
+    while(cursor+1<count&&t<high.t){
+      const low=frames[(last+capacity-cursor-1)%capacity]
       if(t>=low.t){
         const u=(t-low.t)/(high.t-low.t)
         p.lerpVectors(low.p,high.p,u)
         q.slerpQuaternions(low.q,high.q,u)
         return
       }
+      cursor++
       high=low
     }
     p.copy(high.p)
     q.copy(high.q)
   }
-  return {save,at}
+  return {save,at,clear}
 }
 
 // Negative times belong to arrival only. The last derivative of the
@@ -72,23 +78,27 @@ function approach(unit,weight){
 export function shipMotion(model,unit){
   const {group}=model
   const weight=sqrt(classes[unit.key].mass)
+  // Dense nozzle banks overlap in the stern view. Keep their combined
+  // additive core from obscuring the independently lit turbine rims.
+  const plumeScale=1.12/sqrt(max(1,(model.jets?.length??1)/7))
   const trail=wake(group),arrive=approach(unit,weight)
-  let bank=0,kick=0,pressure=0,incline=0,clock=-Infinity,entering=false
+  const hull=hullResponse(group,unit,weight)
+  let pressure=0,previousSpeed=0,clock=-Infinity,entering=false
   function sample(t,p,q){
     if(entering&&t<0)arrive(t,p,q)
     else trail.at(t,p,q)
   }
   function pose(t,target,dt){
     const speed=clamp(unit.velocity/unit.spec.speed,0,1.42)
-    const command=clamp(unit.throttle-speed,0,1)
+    const command=clamp(unit.throttle-speed,-1,1)
     const turn=clamp(unit.turn/(unit.spec.turn*degrees),-1,1)
     const cruise=.047+.842*speed+.105*unit.throttle+.17*command+.071*Math.abs(turn)
     const step=t>clock?min(dt,t-clock):0
     if(t<0||!Number.isFinite(clock)||t<clock){
       entering=t<0
       pressure=cruise
-      incline=ascent(unit)
-      bank=kick=0
+      previousSpeed=speed
+      hull.reset(ascent(unit))
     }
     clock=t
     if(t<0)arrive(t,group.position,group.quaternion)
@@ -96,14 +106,16 @@ export function shipMotion(model,unit){
       // +X is the nose. A positive turn lowers the starboard (+Z)
       // wing. The same helm order banks a fighter faster and farther.
       const lean=turn*clamp(.65/weight,.22,.71)*(.87+.13*min(speed,1))
-      bank=damp(bank,lean,step*9.3/weight)
-      kick=damp(kick,unit.recoil,step*(unit.recoil>kick?27:9)/weight)
-      pressure=damp(pressure,cruise,step*8.6/weight)
-      incline=damp(incline,ascent(unit),step*8/weight)
-      const pitch=incline+.023*sin(t*.84)-.104*kick/weight+.043*bank*bank
+      // Velocity reports routing, damage and braking. A damaged drive
+      // at a steady speed must not hold the nose up at full throttle.
+      const acceleration=step>0?clamp((speed-previousSpeed)*.75/step,-1,1):0
+      previousSpeed=speed
+      const angle=hull.step(min(t,step),lean,ascent(unit)+.087*acceleration/weight)
+      pressure=damp(pressure,cruise,step*(cruise>pressure?10.3:6.4)/weight)
+      const pitch=angle.z+.023*sin(t*.84)+.043*angle.x*angle.x
       const lift=target?(unit.y??0):0
       group.position.set(target?unit.x:0,lift+.22*sin(t*.92+unit.id*3.1),target?unit.z:0)
-      group.quaternion.setFromEuler(spin.set(bank,-unit.heading,pitch))
+      group.quaternion.setFromEuler(spin.set(angle.x,angle.y-unit.heading,pitch))
     }
     group.updateMatrixWorld()
     trail.save(t)
@@ -112,15 +124,15 @@ export function shipMotion(model,unit){
     const surge=smooth(-.66,-.32,t)*(1-smooth(-.31,0,t))
     const ramp=target?1:smooth(0,.35,speed)
     const torch=pressure+.19*surge
-    const plume=(pressure*1.12+.475*surge)*smooth(-plumeLead,-.32,t)*ramp
+    const plume=(pressure*plumeScale+.475*surge)*smooth(-plumeLead,-.32,t)*ramp
     const glow=target&&!unit.id?min(.244,.39*torch):torch
     const ignition=smooth(-ignitionLead,-.43,t)
-    model.rig?.steer(turn*ramp,torch*ignition)
+    model.rig?.steer(turn*ramp,torch*ignition,step)
     model.power(t,glow*ignition)
     model.thrust.mesh.visible=plume>0
     model.thrust(t,sample,plume)
   }
-  return {pose,at:sample}
+  return {pose,at:sample,impulse:hull.impulse}
 }
 
 // Seen end-on, the first row of a plume can cover the entire nozzle.
@@ -133,18 +145,19 @@ void main(){
   float u=trail.x;
   float pressure=clamp(motor.w,0.,1.4);
   float wave=sin(21.*u-12.*time)+.35*cos(41.*u-18.*time);
-  float slip=.034*u*wave;
-  float focus=cos((u-.24)*23.-pressure*1.6-.13*wave);
-  float r=abs(trail.y+slip)/max(.37,1.-.52*u-.1*focus);
+  float slip=.038*u*wave;
+  float focus=cos((u-.24)*24.-pressure*1.6-.13*wave);
+  float r=abs(trail.y+slip)/max(.37,1.-.52*u-.16*focus);
   float collar=smoothstep(.022,.18,u);
   float end=1.-smoothstep(.41,1.,u);
-  float shock=pow(.5+.5*focus,3.);
-  float jet=exp(-17.*r*r-2.15*u);
-  float stream=exp(-5.3*r*r-1.6*u);
-  float core=exp(-62.*r*r-4.9*u);
-  float aura=exp(-2.87*r*r-1.57*u)*(1.-smoothstep(.46,.93,r));
-  vec3 color=motor.rgb*(.078*aura+.2*stream+jet*(.42+1.09*shock));
-  color+=vec3(.62,.85,1.)*core*(.2+.49*shock);
+  float shock=smoothstep(.33,1.,focus);
+  float jet=exp(-21.*r*r-2.15*u);
+  float wall=r-.28;
+  float lip=exp(-570.*wall*wall-4.3*u);
+  float core=exp(-90.*r*r-4.9*u);
+  float aura=exp(-4.75*r*r-1.6*u)*(1.-smoothstep(.46,.93,r));
+  vec3 color=motor.rgb*(.21*aura+.36*lip+jet*(.51+1.15*shock));
+  color+=vec3(.62,.85,1.)*core*(.4+.68*shock);
   color*=pressure*min(1.,pressure*3.)*collar*end*(.97+.052*wave);
   gl_FragColor=vec4(color,1.);
 }`}

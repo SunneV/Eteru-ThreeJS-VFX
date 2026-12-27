@@ -96,7 +96,7 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
   const controller=new AbortController(),{signal}=controller
   const volume=.685
   const bank=new Map(),turn=new Map(),pending=new Map(),voices=new Set(),deadline=new Map(),next=lcg(4181)
-  let ctx,master,limiter,motor,enabled=true,paused=false,thrust=0,bearing=0
+  let ctx,master,limiter,motor,enabled=true,paused=false,thrust=0,bearing=0,driveTone=1
 
   function release(voice){
     if(!voices.delete(voice))return
@@ -131,15 +131,15 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     }
     const t=ctx.currentTime
     motor.level.gain.setTargetAtTime(.37*Math.sqrt(thrust),t,.08)
-    motor.source.playbackRate.setTargetAtTime(.71+.48*thrust,t,.16)
+    motor.source.playbackRate.setTargetAtTime((.71+.48*thrust)*driveTone,t,.16)
     motor.panner.pan.setTargetAtTime(.57*bearing,t,.1)
   }
-  function fire(cue,pan,power,enemy){
+  function fire(cue,pan,power,enemy,tone){
     const {name,group,gap,gain,rate}=cue,t=ctx.currentTime
     if((deadline.get(cue)||0)>t)return
     const row=bank.get(name)
     if(!row){
-      pending.set(name,{cue,pan,power,enemy,until:t+(group===heavy?.32:.13)})
+      pending.set(name,{cue,pan,power,enemy,tone,until:t+(group===heavy?.32:.13)})
       return
     }
     let count=0
@@ -147,32 +147,45 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     if(count>=group.limit)return
     deadline.set(cue,t+gap)
     // Walk the available takes in file order, even after an individual download fails.
-    let index=(turn.get(name)??0)%row.length
+    let take=turn.get(name)
+    if(!take){
+      take={index:0,sign:-1}
+      turn.set(name,take)
+    }
+    let index=take.index%row.length
     while(!row[index])index=(index+1)%row.length
-    turn.set(name,index+1)
+    take.index=index+1
     const {source,panner,level}=connect(row[index],group)
-    const variation=group===guns||group===hits?.97+.06*next():1
-    source.playbackRate.value=rate*variation*(enemy&&cue!==cues.inhale?.87:1)
+    // Alternate above and below the nominal pitch, including when a
+    // single take is available. Keep timed pre-flashes synchronized.
+    const combat=group===guns||group===hits||cue===cues.break||cue===cues.burst||cue===cues.explosion
+    if(combat&&cue!==cues.inhale){
+      take.sign*=-1
+      const variation=1+take.sign*(.012+.021*next())
+      source.playbackRate.value=rate*variation*tone*(enemy?.87:1)
+    }else source.playbackRate.value=rate
     panner.pan.value=pan
     const amplitude=gain*Math.sqrt(power/(1+.43*count))*(enemy?.74:1)
     level.gain.setValueAtTime(0,t)
     level.gain.linearRampToValueAtTime(amplitude,t+.002)
     source.start(t)
   }
-  function play(type,{pan=0,power=1,weapon,enemy=false}={}){
+  function play(type,{pan=0,power=1,weapon,enemy=false,mass=1}={}){
     if(signal.aborted)return
     pan=Number.isFinite(pan)?clamp(pan,-.88,.88):0
     power=Number.isFinite(power)?clamp(power,0,1):0
+    const tone=Number.isFinite(mass)?1-.11*(Math.sqrt(clamp(mass,.5,4.5))-1):1
     if(type==='engine'){
-      if(power===thrust&&pan===bearing)return
+      if(power===thrust&&pan===bearing&&tone===driveTone)return
       thrust=power
       bearing=pan
+      driveTone=tone
       engine()
       return
     }
     if(!enabled||paused||!ctx||!power)return
-    if(type==='shot')fire(Object.hasOwn(weapons,weapon)?weapons[weapon]:weapons.pulse,pan,power,enemy)
-    else if(Object.hasOwn(cues,type))fire(cues[type],pan,power,enemy)
+    if(type==='shot')fire(Object.hasOwn(weapons,weapon)?weapons[weapon]:weapons.pulse,pan,power,enemy,tone)
+    else if(Object.hasOwn(cues,type))fire(cues[type],pan,power,enemy,tone)
   }
   function accept(name,index,buffer){
     const row=bank.get(name)??[]
@@ -181,7 +194,7 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     if(name==='drive')return engine()
     const p=pending.get(name)
     pending.delete(name)
-    if(p&&ctx.currentTime<=p.until)fire(p.cue,p.pan,p.power,p.enemy)
+    if(p&&ctx.currentTime<=p.until)fire(p.cue,p.pan,p.power,p.enemy,p.tone)
   }
   function update(){
     if(!master)return

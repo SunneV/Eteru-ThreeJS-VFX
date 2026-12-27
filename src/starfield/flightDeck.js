@@ -1,3 +1,4 @@
+import {trackedContact} from './approach.js'
 import * as T from 'three'
 import {planeLevel,ringRadius,sectorRings} from './sectorRings.js'
 import {fxMaterial} from '../core/material.js'
@@ -73,9 +74,9 @@ export function createFlightDeck(scene){
     const gun=ship.spec.loadout[state.slot]
     posts.value=gun?.mounts.length??0
     if(gun){
-      const target=battle.units[battle.target]
-      const angle=Math.atan2(target.z-ship.z,target.x-ship.x)
-      const gap=Math.hypot(target.x-ship.x,target.z-ship.z)
+      const target=trackedContact(battle)
+      const angle=target?Math.atan2(target.z-ship.z,target.x-ship.x):0
+      const gap=target?Math.hypot(target.x-ship.x,target.z-ship.z):Infinity
       let lined=false
       for(const [i,mount] of gun.mounts.entries()){
         const a=ship.heading+mount.center

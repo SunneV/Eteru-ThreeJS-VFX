@@ -2,6 +2,14 @@ import {classes} from '../combat/space/classes.js'
 
 const {sin,cos,hypot,max,min}=Math
 
+// A vertical spine hides the main battery from directly astern.
+// Determine the correction from the silhouette, never a weapon switch
+// or a target crossing the centerline.
+export function sternSpine(heightToLength){
+  const u=min(1,max(0,(heightToLength-1)*2))
+  return u*u*(3-2*u)
+}
+
 // Fit all live hulls inside the playable rectangle at the tactical pitch.
 // Near-side ships need a longer boom than a flat overhead fit suggests.
 export function groupShot(units,focus,tilt,width,height,screenHeight){

@@ -1,5 +1,8 @@
 import * as T from 'three'
+import {trackedContact} from './approach.js'
 import {disposeTree} from '../core/dispose.js'
+import {graphicsQuality} from './quality.js'
+import {shieldTint} from './shieldStyle.js'
 import {director} from './camera.js'
 import {formation} from './formation.js'
 import {pilot} from './flight.js'
@@ -19,10 +22,11 @@ function light(scene,color,power,x,y,z){
   scene.add(source)
 }
 
-export function createStarfieldStage(root){
+export function createStarfieldStage(root,settings={}){
+  const quality=graphicsQuality(settings.quality)
   const canvas=root.querySelector('.sf-space'),hud=root.querySelector('.sf-range')
-  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
-  const scene=new T.Scene(),sky=createSky(scene),warp=jump(scene),dust=drift(scene)
+  const renderer=new T.WebGLRenderer({canvas,antialias:quality.antialias,powerPreference:'high-performance'})
+  const scene=new T.Scene(),sky=createSky(scene,quality),warp=jump(scene),dust=drift(scene,quality)
   const lens=director(),overlay=createOverlay(hud,lens),schematic=createDiagram()
   const dock=createDock(scene),grid=createFlightDeck(scene)
   scene.add(new T.HemisphereLight('#e4efff','#787b9a',1.22))
@@ -35,6 +39,19 @@ export function createStarfieldStage(root){
   let width=1,height=1,dpr=1,candidate=null,pending=0,waiting=null,prepared=null,charge=0
   const resize=new ResizeObserver(()=>{dirty=true})
   resize.observe(root)
+  function resolution(){
+    const ratio=quality.ratio(width,height,window.devicePixelRatio)
+    if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio)){
+      renderer.setDrawingBufferSize(width,height,ratio)
+    }
+    root.dataset.detail=quality.level
+  }
+  function sample(ms){
+    quality.sample(ms)
+  }
+  function selectQuality(mode){
+    quality.select(mode)
+  }
   function frameOf(el){
     if(viewport)resize.unobserve(viewport)
     viewport=el
@@ -48,9 +65,8 @@ export function createStarfieldStage(root){
     width=Math.max(1,rect.width)
     height=Math.max(1,rect.height)
     dpr=Math.min(window.devicePixelRatio||1,1.65,Math.sqrt(2950000/(width*height)))
+    resolution()
     if(hud.width!==Math.round(width*dpr)||hud.height!==Math.round(height*dpr)){
-      renderer.setPixelRatio(dpr)
-      renderer.setSize(width,height,false)
       hud.width=Math.round(width*dpr)
       hud.height=Math.round(height*dpr)
     }
@@ -65,12 +81,12 @@ export function createStarfieldStage(root){
   // Never draw the spare formation or transfer it across a refit.
   function compile(plan){
     if(disposed||plan!==candidate)return
-    const batch=formation(scene,plan.units,plan.index,plan)
+    const batch=formation(scene,plan.units,plan.index,plan,quality)
     batch.root.visible=false
     prepared=batch
     batch.prime()
     waiting=batch
-    renderer.compileAsync(scene,lens.camera).catch(error=>{
+    renderer.compileAsync(batch.root,lens.camera,scene).catch(error=>{
       if(!disposed&&waiting===batch)console.warn('Starfield shader preparation failed',error)
     }).finally(()=>{if(waiting===batch)waiting=null})
   }
@@ -123,16 +139,23 @@ export function createStarfieldStage(root){
   function hit(event){
     const actor=flight.actors[event.target]
     const power=event.type==='reactor'?(event.capital?1.32:.92):event.broken?.72:event.shield?.16:.38
-    flash.position.copy(actor.group.position)
-    flash.position.y+=actor.radii.y
-    flash.color.set(event.shield&&!event.broken?'#75cdff':'#ffb357')
-    flash.intensity=power*127
+    const site=actor.impact
+    if(event.type==='hit'&&event.serial===site.serial){
+      flash.position.copy(site.point).addScaledVector(site.normal,.58)
+    }else{
+      flash.position.copy(actor.group.position)
+      flash.position.y+=actor.radii.y
+    }
+    flash.color.set(event.shield&&!event.broken?shieldTint(actor):'#ffb357')
+    flash.intensity=power*(event.type==='reactor'?127:84)
+    dust.pulse(flash.position,flash.color,event.time,power*1.6)
     lens.shake(power)
   }
   const empty=[]
   function render(time,dt,state){
     if(disposed)return
     if(dirty)measure()
+    else if(root.dataset.detail!==quality.level)resolution()
     if(battle&&prepared&&!waiting)takeOff()
     const ready=battle&&!prepared
     const events=ready?battle.events:empty
@@ -142,7 +165,8 @@ export function createStarfieldStage(root){
     if(ready)lens.tactical(battle,dt,intro)
     else lens.harbor(time,dt,actor,progress,mode==='dock')
     sky.update(time,width/height,mode==='dock'?0:index,ready?'battle':mode,.46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
-    dust(ready&&intro<.34?battle.units[0]:null)
+    sky.rocks(ready?battle:null)
+    dust.update(ready&&intro<.34?battle.units[0]:null,battle?.time,canvas.width,canvas.height)
     if(battle&&prepared)charge+=dt
     warp.update(intro,ready?battle.units[0]:null,index,charge)
     grid(ready?battle:null,lens,intro,state,width,height,overlay.hover)
@@ -159,7 +183,7 @@ export function createStarfieldStage(root){
     for(const event of events)if(event.type==='hit'||event.type==='reactor')hit(event)
     renderer.render(scene,lens.camera)
     flash.intensity*=Math.exp(-dt*12.7)
-    overlay.render(ready?battle:null,state.slot,width,height,dpr,intro>0,state)
+    overlay.render(ready?battle:null,state.slot,width,height,dpr,intro>0,state,actor.armor)
   }
   function diagram(canvas,inspect,slot,view='battle'){
     if(!canvas||!flight)return
@@ -168,10 +192,11 @@ export function createStarfieldStage(root){
     const ctx=canvas.getContext('2d')
     const unit=actor.unit
     const gun=view==='yard'?(slot===-2?-2:unit.spec.slots[slot]):unit.spec.loadout[slot]
-    const relative=battle?bearing(unit,battle.units[inspect?0:battle.target]):null
+    const target=battle&&(inspect?battle.units[0]:trackedContact(battle))
+    const relative=target?bearing(unit,target):null
     ctx.clearRect(0,0,canvas.width,canvas.height)
     ctx.setTransform(2,0,0,2,0,0)
-    schematic.draw(ctx,actor,gun,relative,115,115,94,view)
+    schematic.draw(ctx,actor,gun,relative,115,115,94,view,battle?.time)
     ctx.resetTransform()
   }
   function mount(x,y){
@@ -190,7 +215,7 @@ export function createStarfieldStage(root){
     disposeTree(scene)
     renderer.dispose()
   }
-  return {configure,reserve,frameOf,diagram,render,dispose,lens,unhover:overlay.unhover,canvas,mount,
+  return {configure,reserve,frameOf,diagram,render,sample,selectQuality,quality,dispose,lens,unhover:overlay.unhover,canvas,mount,
     pick(owner,x,y,tolerance){return overlay.pick(owner,x,y,tolerance,flight.actors[0].armor)},
     get preparing(){return !!waiting}}
 }

@@ -1,4 +1,5 @@
 import {onLanguageChange} from '../i18n/runtime.js'
+import {graphicsMode} from './quality.js'
 import {load} from './campaign.js'
 import {outfit} from './catalog.js'
 import {createAudio} from './audio.js'
@@ -7,6 +8,7 @@ import {controls} from './controls.js'
 import {clockRate,prepareRoute} from './voyage.js'
 import {createMission,initial} from './mission.js'
 import {bridge,updateBridge} from './bridge.js'
+import {trackedContact} from './approach.js'
 import {updateRange} from './telemetry.js'
 import {port} from './port.js'
 import {popup} from './orders.js'
@@ -20,12 +22,14 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     '<div class="sf-interface"></div><div class="sf-dialog"></div><output class="sf-toast" hidden></output>'
   const main=root.querySelector('.sf-interface'),dialog=root.querySelector('.sf-dialog'),notice=root.querySelector('.sf-toast')
   const state=initial(load())
-  const stage=createStarfieldStage(root),audio=createAudio()
+  const preset=new URLSearchParams(location.search).get('graphics')
+  state.graphics=preset===null?state.save.graphics:graphicsMode(preset)
+  const stage=createStarfieldStage(root,{quality:state.graphics}),audio=createAudio()
   const input=controls({root,state,stage,action,unlock:audio.unlock})
   const mission=createMission({state,stage,audio,draw,modal,notify})
   const unsubscribe=onLanguageChange(draw)
   let range
-  let disposed=false,time=0,last=0,readout=0,timer,suspended=false,blocked=false
+  let disposed=false,time=0,last=0,presented=0,readout=0,timer,suspended=false,blocked=false
   audio.enable(state.save.sound)
   document.body.classList.add('starfieldActive')
   stageEl.append(root)
@@ -51,9 +55,10 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     if(!state.battle)return
     updateBridge(main,state,stage.lens.cinema,stage.lens.overview)
     if(!stage.lens.cinema&&!state.intro&&!state.battle.done){
-      const foe=state.battle.units[state.battle.target]
-      stage.diagram(main.querySelector('.sf-telemetry .sf-scheme'),foe.id,state.bankSlot,foe.scanned>0?'battle':'blind')
+      const foe=trackedContact(state.battle)
+      if(foe)stage.diagram(main.querySelector('.sf-telemetry .sf-scheme'),foe.id,state.bankSlot,foe.scanned>0?'battle':'blind')
       if(state.systems)stage.diagram(main.querySelector('.sf-engineering .sf-scheme'),0,state.slot)
+      stage.diagram(main.querySelector('.sf-fire .sf-scheme'),0,state.slot,'deck')
     }
   }
   function draw(){
@@ -78,6 +83,19 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     if(disposed)return
     if(name==='back')return close('games')
     if(name==='full')return fullscreen?.()
+    if(name==='display')return modal('display')
+    if(name==='graphics'){
+      state.save.graphics=state.graphics=graphicsMode(value)
+      stage.selectQuality(state.graphics)
+      state.graphicsPending=stage.quality.pending
+      const hint=dialog.querySelector('[data-profile-hint]')
+      if(hint)hint.hidden=!state.graphicsPending
+      mission.commit()
+      for(const choice of dialog.querySelectorAll('[data-sf=graphics]')){
+        choice.setAttribute('aria-pressed',String(choice.dataset.value===state.graphics))
+      }
+      return
+    }
     if(name==='sound'){
       state.save.sound=!state.save.sound
       audio.enable(state.save.sound)
@@ -102,6 +120,11 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     blocked=!!busy
     visibility()
     if(suspended||state.dialog)return
+    // A replay, benchmark or tactical slowdown can run on a synthetic
+    // timeline. Only real display intervals can indicate GPU pressure.
+    const now=performance.now()
+    if(last&&presented&&!stage.preparing&&!state.intro&&state.view!=='departure')stage.sample(now-presented)
+    presented=now
     const elapsed=last?Math.max(0,Math.min(.1,(ms-last)/1000)):0
     state.rate=clockRate(state)
     const dt=state.rate*elapsed

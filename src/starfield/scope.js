@@ -1,3 +1,4 @@
+import {trackedContact} from './approach.js'
 import {bearing,clamp,distance,TAU,wrap} from './tactics.js'
 
 const {sin,cos,hypot}=Math
@@ -177,6 +178,7 @@ export function createScope(Path=globalThis.Path2D){
     }
     cx=x;cy=y
     project(battle)
+    const target=trackedContact(battle)
     let selected
     ctx.save()
     try{
@@ -192,7 +194,7 @@ export function createScope(Path=globalThis.Path2D){
       scaleText(ctx,d,marks,count)
       for(let i=0;i<count;i++){
         const mark=marks[i]
-        if(mark.id===battle.target)selected=mark
+        if(mark.id===target?.id)selected=mark
         else plot(ctx,d,mark,false)
       }
       if(selected)plot(ctx,d,selected,true)

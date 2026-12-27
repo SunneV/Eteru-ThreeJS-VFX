@@ -13,8 +13,8 @@ export function roster(saved){
   }))
 }
 
-export function duty(crew,key){
-  const xp=crew?.[key]??0
+export function duty(crew,key,gain=0){
+  const xp=Math.min(maximum,(crew?.[key]??0)+gain)
   let level=1
   while(level<milestones.length&&xp>=milestones[level])level++
   const from=milestones[level-1],next=milestones[level]
@@ -43,26 +43,41 @@ export function applyCrew(model,crew){
     cycle:model.cycle/crewStats.gunnery,output:Math.max(gross*.22,gross-idle)}
 }
 
-export function experience(battle){
-  const pilot=battle.units[0]
+// The watch previews activity separately from the contract award. Neither
+// is paid until settlement. Reuse its counters between bridge updates.
+export const contractXP=battle=>14+Math.min(battle.index,7)*2
+export function activityXP(battle,points={}){
+  const {repair,faults,breaches}=battle.units[0]
   const activity=battle.practice??{}
-  const dutyPay=14+Math.min(battle.index,7)*2
-  const bonus={
-    helm:Math.floor((activity.distance??0)/3+(activity.turn??0)*4),
-    gunnery:activity.hits??0,shields:(activity.blocks??0)*3,
-    reactor:Math.floor((activity.energy??0)/13),
-    repair:Math.ceil((pilot.repair?.capacity-pilot.repair?.stock||0)*.85)+(activity.faults??0)*6
+  points.helm=Math.floor((activity.distance??0)/3+(activity.turn??0)*4)
+  points.gunnery=activity.hits??0
+  points.shields=(activity.blocks??0)*3
+  points.reactor=Math.floor((activity.energy??0)/13)
+  // Credit work performed, never the incoming hit. Each new job adds a
+  // fault to the log and one unworked unit here until repairs have begun.
+  let completed=activity.faults??0
+  for(const id in faults){
+    const duration=breaches?.duration[id]
+    if(duration)completed-=faults[id]/duration
   }
-  return Object.fromEntries(stations.map(key=>[key,dutyPay+Math.min(26,bonus[key])]))
+  const restored=repair?repair.capacity-repair.stock:0
+  points.repair=Math.ceil(restored*.85)+Math.floor(Math.max(0,completed)*6+1e-8)
+  for(const key of stations)points[key]=Math.min(26,points[key])
+  return points
+}
+
+export function experience(battle){
+  const earned=activityXP(battle),pay=contractXP(battle)
+  for(const key of stations)earned[key]+=pay
+  return earned
 }
 
 export function commend(crew,battle){
   if(!battle.units||!crew)return
   const earned=experience(battle)
   battle.promotions=stations.map(key=>{
-    const before=duty(crew,key)
-    crew[key]=Math.min(maximum,before.xp+earned[key])
-    const after=duty(crew,key)
+    const before=duty(crew,key),after=duty(crew,key,earned[key])
+    crew[key]=after.xp
     return {key,...after,earned:after.xp-before.xp,advanced:after.level>before.level}
   })
 }

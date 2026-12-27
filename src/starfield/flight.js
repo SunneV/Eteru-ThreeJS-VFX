@@ -1,7 +1,8 @@
 import {classes} from '../combat/space/classes.js'
 import {initialPower,limits,repairState} from './power.js'
 import {clearLanes} from './avoidance.js'
-import {approachThrottle,updateApproach} from './approach.js'
+import {updateApproach} from './approach.js'
+import {enemyCourse} from './doctrine.js'
 import {angleTo,bearing,clamp,degrees,distance,wrap} from './tactics.js'
 
 export const boundary=71
@@ -20,27 +21,6 @@ export function pilot(spec,id,count){
     heading:enemy?Math.PI:0,turn:0,throttle:enemy?.59:.54,velocity:spec.speed*.26,
     alert:enemy?'red':'yellow',shields:true,warm:0,scan:0,scanned:0,boost:0,
     recoil:0,gate:0,sortie:spec.wings?3.1+id:Infinity,wingTime:-100,deadAt:Infinity}
-}
-
-function enemyCourse(unit,target,battle){
-  const d=distance(unit,target),hand=unit.id%2===1?1:-1
-  if(unit.lock){
-    unit.throttle=.17
-    return angleTo(unit,unit.lock)
-  }
-  const line=angleTo(unit,target)
-  const reach=unit.spec.arms.includes('rail')?33:unit.spec.wings?28:21
-  const opening=(battle.time+unit.id*2.7)%16
-  // Schedule a straight firing run before shearing away. A rail ship
-  // loses its target completely if it keeps circling during the volley.
-  const lining=opening<8.8||unit.spec.arms.includes('rail')&&unit.wait.rail<1.6
-  const orbit=hand*clamp((reach+9-d)*.064,0,1.16)*(lining?.055:1)
-  const offset=Math.sin(battle.time*.32+unit.id*2.7)*.20
-  const close=unit.radius+target.radius+4
-  const disengage=d<close&&Math.abs(bearing(unit,target))>1.17
-  unit.throttle=disengage?.93:d>reach?approachThrottle:lining?.07:.58
-  if(disengage)return line+hand*1.98
-  return line+orbit+offset
 }
 
 function autoCourse(battle,unit,target){
@@ -79,8 +59,11 @@ function autoCourse(battle,unit,target){
   }
   if(battle.cruise){
     const gap=distance(unit,target)
-    const stop=Math.max(unit.radius+target.radius+6,unit.spec.wings?26:21)
-    unit.throttle=clamp((gap-stop)*.087,broadside?.59:0,.81)
+    const cruiseRange=Math.max(unit.radius+target.radius+6,unit.spec.wings?26:21)
+    // Keep moving through the firing run, bleeding off the last bit
+    // of thrust only as the two hulls enter the clearance corridor.
+    const coast=clamp((gap-unit.radius-target.radius-5)*.032,0,.15)
+    unit.throttle=clamp((gap-cruiseRange)*.087,broadside?.59:coast,.81)
   }
   return desired
 }

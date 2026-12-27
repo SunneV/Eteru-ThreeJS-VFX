@@ -168,6 +168,13 @@ test('port controls follow affordability and route locks, and neither arrival no
   assert.equal(battle.units[0].scan,0)
   battle.units[1].shields=false
   action('scan')
+  assert.equal(battle.units[0].scan,0,'an unshielded contact still needs to be selected')
+  action('nextTarget')
+  battle.units[1].shields=true
+  action('scan')
+  assert.equal(battle.units[0].scan,0,'selection cannot bypass a shield')
+  battle.units[1].shields=false
+  action('scan')
   assert.ok(battle.units[0].scan>0)
 })
 

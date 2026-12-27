@@ -5,6 +5,14 @@ const seconds=8
 export const approachThrottle=.67
 export const approaching=battle=>battle?.approach>0
 
+// The navigation computer keeps a provisional course towards the formation.
+// The captain can lock a contact on approach, otherwise sensors do it at range.
+export function trackedContact(battle){
+  if(approaching(battle)&&!battle.acquired)return null
+  const unit=battle.units[battle.target]
+  return unit?.id&&unit.hp>0?unit:null
+}
+
 // Account for the longest battery on either side, including carrier sorties.
 function reach(unit){
   let range=unit.spec.wings?55:0

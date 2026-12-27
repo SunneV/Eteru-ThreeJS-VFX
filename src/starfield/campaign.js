@@ -1,3 +1,4 @@
+import {graphicsMode} from './quality.js'
 import {commend,roster} from './crew.js'
 import {canMount,generators,levels,shipFor,slotsFor,systems,weapons,yard,rewardFor} from './catalog.js'
 
@@ -24,7 +25,7 @@ export function campaign(data={}){
     })
     grades[key]=racks[key].map((gun,i)=>gun?integer(data?.grades?.[key]?.[i],unlocked[gun],fitted[gun]):0)
   }
-  return {racks,grades,crew:roster(data?.crew),ship:ships.includes(data?.ship)?data.ship:initial,ships,cores,
+  return {racks,grades,graphics:graphicsMode(data?.graphics),crew:roster(data?.crew),ship:ships.includes(data?.ship)?data.ship:initial,ships,cores,
     core:cores.includes(data?.core)?data.core:'arc',tech,unlocked,fitted,
     credits:integer(data?.credits,1e9,160),cleared:integer(data?.cleared,systems.length),
     wins:integer(data?.wins,1e8),sound:data?.sound!==false,auto:data?.auto!==false}

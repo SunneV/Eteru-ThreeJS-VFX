@@ -4,6 +4,8 @@ import {maxWakes} from '../packs/space/wake.js'
 import {fleetDebris} from '../combat/space/debris.js'
 import {mulberry32} from '../core/rng.js'
 
+export const penetrationDelay=.063
+
 function carry(unit,out){
   const {velocity=0,heading=0,climb=0}=unit
   return out.set(velocity*Math.cos(heading),climb,velocity*Math.sin(heading))
@@ -42,12 +44,12 @@ export function fieldResponse(parent,actor){
     root.visible=true
     start=time
     detached=false
-    gain=(broken?.82:.69)*Math.sqrt(power)
+    gain=(broken?.67:.61)*Math.sqrt(power)
     const {u}=current
     u.fieldShots.value=sites.count
     u.fieldDelay.value=sites.delay
     u.explosive.value=explosive?1:0
-    u.amplitude.value=(broken?1.54:1.06)*Math.sqrt(power*weight)
+    u.amplitude.value=(broken?1.18:.93)*Math.sqrt(power*weight)
     u.reach.value=(broken?1.08:.62)*(explosive?1.22:1)
     point.copy(sites.points[0])
     normal.copy(sites.normals[0])
@@ -97,7 +99,7 @@ export function fieldResponse(parent,actor){
 
 // Queue the local plate of each delayed sub-shot. It detaches from the
 // moving hull at its own contact time, then coasts independently in space.
-export function armorSpray(parent){
+export function armorSpray(parent,sparks){
   const chips=Array.from({length:96},()=>({point:new T.Vector3(),motion:new T.Vector3(),
     velocity:new T.Vector3(),contact:Infinity,life:1,heat:0,size:0,spin:0}))
   const pending=Array.from({length:4*maxWakes},()=>({point:new T.Vector3(),normal:new T.Vector3(),
@@ -111,18 +113,29 @@ export function armorSpray(parent){
     const {actor,contact,source,point,normal,size,count,seed}=shot
     const next=mulberry32(seed)
     carry(actor.unit,drift)
-    if(actor.livePose){
+    if(actor.livePose&&!shot.protectedHit){
       // A plate on a banking wing also inherits the wingtip velocity.
       actor.livePose.at(contact-1/30,p,q)
       x.copy(point).applyQuaternion(q)
       actor.livePose.at(contact,p,q)
       x.sub(y.copy(point).applyQuaternion(q))
       drift.addScaledVector(x,-30)
-    }else{
+    }else if(actor.livePose)actor.livePose.at(contact,p,q)
+    else{
       p.copy(actor.group.position)
       q.copy(actor.group.quaternion)
     }
+    if(shot.protectedHit){
+      sparks.field(shot,p,q,drift)
+      shot.contact=Infinity
+      return
+    }
     spot.copy(point).applyQuaternion(q).add(p)
+    if(shot.opening){
+      sparks?.pierce(shot,p,q,drift,penetrationDelay)
+      spot.addScaledVector(drift,penetrationDelay)
+      shot.contact+=penetrationDelay
+    }
     n.copy(normal).applyQuaternion(q).normalize()
     reflection.subVectors(spot,source).normalize()
     if(reflection.dot(n)>0)n.negate()
@@ -131,10 +144,11 @@ export function armorSpray(parent){
     if(Math.abs(n.y)>.94)x.set(1,0,0)
     x.cross(n).normalize()
     y.crossVectors(n,x)
+    sparks?.metal(shot,spot,drift,n,reflection,x,y)
     for(let i=0;i<count;i++){
       const chip=chips[cursor++%chips.length]
       const angle=next()*Math.PI*2,spread=.94+next()*4.1
-      chip.contact=contact
+      chip.contact=shot.contact
       chip.life=.51+.67*next()
       chip.heat=.82+.18*next()
       chip.spin=17*next()-8
@@ -147,10 +161,20 @@ export function armorSpray(parent){
     }
     shot.contact=Infinity
   }
-  function burst(event,actor,sites,group,releases,weight){
+  function burst(event,actor,sites,group,releases,weight,breach){
+    const protectedHit=!breach&&(event.shield||event.broken)
+    if(protectedHit&&!sparks)return
     for(let slot=0;slot<sites.count;slot++){
       const shot=pending[nextShot++%pending.length]
       shot.actor=actor
+      shot.split=sites.count
+      shot.protectedHit=protectedHit
+      shot.broken=event.broken
+      shot.opening=!!breach
+      if(breach){
+        shot.entry??=new T.Vector3()
+        shot.entry.copy(breach.points[slot])
+      }
       shot.contact=event.time+slot*sites.delay
       shot.point.copy(sites.points[slot])
       shot.normal.copy(sites.normals[slot])

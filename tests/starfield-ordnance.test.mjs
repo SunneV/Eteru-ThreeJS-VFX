@@ -182,7 +182,11 @@ test('the rack, shell, wake and exhaust share a single clearance arc that stays 
       const mesh=get(name)
       if(!mesh)continue
       assert.equal(mesh.material.uniforms.departure.value,head.departure.value)
-      assert.match(mesh.material.vertexShader,/uniform vec4 departure/)
+      const {vertexShader,fragmentShader}=mesh.material
+      assert.match(vertexShader,/uniform vec4 departure/)
+      assert.ok(vertexShader.includes('const int shape='+head.shape.value+';'))
+      assert.doesNotMatch(vertexShader+fragmentShader,/uniform int shape;/)
+      assert.equal(vertexShader.match(/catalogSpine\(/g).length,3)
     }
     source.rotation.set(.46,1.3,-.13)
     fx.update(.32)

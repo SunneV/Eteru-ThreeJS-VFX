@@ -1,3 +1,4 @@
+import {translatedHtml} from '../ui/dom.js'
 import {languageSlot} from '../ui/languageMenu.js'
 import {yard,outfit,systems,rewardFor} from './catalog.js'
 import {helmRate} from './power.js'
@@ -8,11 +9,12 @@ import {starChart} from './waypoints.js'
 import {button,icon,tool,cost,label,shipName,code,gunArc,gunName,gunRange,number,role} from './instruments.js'
 
 function mast({view,save}){
+  const graphics=view==='dock'?button('display',icon('display'),{hint:translatedHtml('common.quality'),style:'sf-tool sf-display'}):''
   const nav=(view==='dock'?['hangar','refit']:['dock','hangar','refit','map']).map(key=>button('view',icon(key==='dock'?'logo':key)+label(key==='dock'?'port':key),{value:key,pressed:key===view})).join('')
   return `<header class="sf-mast">
     <div>${tool('back')}<div class="sf-identity">${icon('logo')}<div><small>ETERU</small>Starfield Command</div></div></div>
     <nav>${nav}</nav>
-    <div><span title="${label('credits')}">${cost(save.credits)}</span>${tool('manual')}
+    <div><span title="${label('credits')}">${cost(save.credits)}</span>${graphics}${tool('manual')}
       ${tool(save.sound?'sound':'muted','sound','sound')}${tool('full')}${languageSlot}</div></header>`
 }
 

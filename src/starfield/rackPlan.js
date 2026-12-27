@@ -1,3 +1,5 @@
+import {bankStatus} from './batteryStatus.js'
+
 // Yard coordinates are normalized to the radius handed to the schematic.
 // A leader labels each bearing without moving the actual mounting point.
 const {sin,cos,abs,min}=Math
@@ -12,14 +14,15 @@ function crosses(m,line,other){
   return abs(m.y+u*(line-m.y)-other.y)<.127
 }
 
-export function rackLayout(spec,scale){
-  const marks=[]
+export function rackLayout(spec,scale,deck=false){
+  const marks=[],limit=deck?3:5,spacing=deck?.326:.18
   const row=[[],[]]
   const generator={x:spec.generator.z*scale,y:-spec.generator.x*scale}
   for(const seat of spec.slots)for(const m of seat.mounts){
     const x=m.pivot.z*scale,y=-m.pivot.x*scale
     const a=bow+m.center,elbow=min(.736,abs(x)+.11)
-    marks.push({x,y,a,elbow,arc:m.arc,half:m.half,slot:seat.slot,empty:!seat.weapon})
+    const gun=deck?spec.loadout.find(g=>g.slot===seat.slot):null
+    if(!deck||gun)marks.push({x,y,a,elbow,arc:m.arc,half:m.half,slot:seat.slot,empty:!seat.weapon,gun})
   }
   for(const m of marks){
     const right=abs(m.x)>.01?m.x>0:row[1].length<=row[0].length
@@ -27,18 +30,18 @@ export function rackLayout(spec,scale){
     const occupied=row[+right]
     const destination=m.y+.17*sin(m.a)
     let best=Infinity
-    for(let i=-5;i<=5;i++){
+    for(let i=-limit;i<=limit;i++){
       if(occupied.includes(i))continue
-      const lane=i*.18
+      const lane=i*spacing
       const blocked=marks.some(other=>crosses(m,lane,other))||crosses(m,lane,generator)
       const score=abs(lane-destination)+(blocked?2:0)
       if(score>=best)continue
       best=score
       m.line=lane
     }
-    occupied.push(Math.round(m.line/.18))
+    occupied.push(Math.round(m.line/spacing))
   }
-  return {marks,generator}
+  return {marks,generator,deck}
 }
 
 export function rackHit(layout,x,y){
@@ -49,7 +52,7 @@ export function rackHit(layout,x,y){
   }
   visit(layout.generator,-2)
   for(const mark of layout.marks){
-    if(abs(x-mark.side*.99)<.23&&abs(y-mark.line)<.088)return mark.slot
+    if(abs(x-mark.side*.99)<.23&&abs(y-mark.line)<(layout.deck?.16:.088))return mark.slot
     visit(mark,mark.slot)
   }
   return found
@@ -108,9 +111,9 @@ function label(ctx,Path,m,chosen){
   bearingArrow(ctx,Path,side*.825,line,m.a,color)
 }
 
-function socket(ctx,Path,m,chosen){
+function socket(ctx,Path,m,chosen,deck){
   const tag=new Path()
-  tag.arc(m.x,m.y,.066,0,turn)
+  tag.arc(m.x,m.y,deck?.083:.066,0,turn)
   const tint=ink(m,chosen)
   stroke(ctx,tag,'#040c16',.04)
   fill(ctx,tag,chosen?tint:deep)
@@ -119,7 +122,7 @@ function socket(ctx,Path,m,chosen){
   ctx.setLineDash([])
 }
 
-function reactor(ctx,Path,{x,y},chosen){
+function reactor(ctx,Path,{x,y},chosen,fault){
   const casing=new Path()
   for(let i=0;i<6;i++){
     const a=bow+i*turn/6
@@ -128,7 +131,7 @@ function reactor(ctx,Path,{x,y},chosen){
     else casing.lineTo(px,py)
   }
   casing.closePath()
-  const tint=chosen?gold:'#77e9c7'
+  const tint=fault?'#ff8b6a':chosen?gold:'#77e9c7'
   stroke(ctx,casing,deep,.04)
   fill(ctx,casing,chosen?tint:'#072025')
   stroke(ctx,casing,tint,.013)
@@ -143,7 +146,16 @@ function reactor(ctx,Path,{x,y},chosen){
   fill(ctx,bolt,chosen?deep:tint)
 }
 
-export function drawRacks(ctx,Path,layout,selected,radius){
+function capacitor(ctx,m,chosen,unit,time,radius){
+  const {loaded,repair}=bankStatus(unit,m.gun,time)
+  const width=radius*.371,x=m.side*.994*radius-width*.5,y=(m.line+.068)*radius
+  ctx.fillStyle='#284158'
+  ctx.fillRect(x,y,width,.038*radius)
+  ctx.fillStyle=repair?'#ff906e':chosen?gold:loaded>=1?'#7ce5cf':ice
+  ctx.fillRect(x,y,width*loaded,.038*radius)
+}
+
+export function drawRacks(ctx,Path,layout,selected,radius,unit=null,time=0){
   ctx.scale(radius,radius)
   ctx.textAlign='center'
   ctx.textBaseline='middle'
@@ -152,17 +164,18 @@ export function drawRacks(ctx,Path,layout,selected,radius){
     if((m.slot===selected)===active)sweep(ctx,Path,m,active)
   }
   for(const m of marks)label(ctx,Path,m,m.slot===selected)
-  for(const m of marks)socket(ctx,Path,m,m.slot===selected)
-  reactor(ctx,Path,generator,selected===-2)
+  for(const m of marks)socket(ctx,Path,m,m.slot===selected,unit)
+  reactor(ctx,Path,generator,selected===-2,unit?.faults.reactor)
   // Paint type in logical pixels. Subpixel font sizes would amplify
   // inherited tracking by the entire radius of the schematic.
   ctx.scale(1/radius,1/radius)
-  ctx.font='600 '+radius*.129+'px "Segoe UI",sans-serif'
+  ctx.font='600 '+radius*(unit?.148:.129)+'px "Segoe UI",sans-serif'
   for(const m of marks){
-    ctx.fillStyle=ink(m,m.slot===selected)
-    ctx.fillText(m.arc+'°',m.side*1.047*radius,m.line*radius,.292*radius)
+    ctx.fillStyle=unit?.faults[m.gun?.id]?'#ff9975':ink(m,m.slot===selected)
+    ctx.fillText(m.arc+'°',m.side*1.047*radius,(m.line-(unit?.035:0))*radius,.306*radius)
+    if(unit)capacitor(ctx,m,m.slot===selected,unit,time,radius)
   }
-  ctx.font='bold '+radius*.106+'px "Segoe UI",sans-serif'
+  ctx.font='bold '+radius*(unit?.121:.106)+'px "Segoe UI",sans-serif'
   for(const m of marks){
     ctx.fillStyle=m.slot===selected?deep:ink(m,false)
     ctx.fillText(String(m.slot+1),m.x*radius,m.y*radius,.1*radius)

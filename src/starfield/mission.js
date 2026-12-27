@@ -1,14 +1,18 @@
+import {trackedContact} from './approach.js'
 import {command,tick} from './battle.js'
 import {ignitionLead} from './transit.js'
 import {scanBlocked} from './commands.js'
 import {persist,settle} from './campaign.js'
 import {route,voyage} from './voyage.js'
 import {message} from './instruments.js'
+import {classes} from '../combat/space/classes.js'
+import {spatialCue} from './spatialAudio.js'
 
 export {initial} from './voyage.js'
 
 export function createMission({state,audio,stage,draw,modal,notify}){
   const save=state.save
+  const drive={power:0,mass:1}
   function commit(){
     if(!persist(save))notify(message('noSave'))
   }
@@ -28,6 +32,10 @@ export function createMission({state,audio,stage,draw,modal,notify}){
       if(foe.scanned>0&&foe.spec.loadout[Number(value)])state.bankSlot=Number(value)
       return
     }
+    if(name==='quickRepair'){
+      if(command(battle,'focusRepair',value))audio.play('click')
+      return
+    }
     if(name==='focusRepair')state.systems=true
     if(name==='selectOwn'||name==='fire'){
       const slot=Number(value)
@@ -45,7 +53,11 @@ export function createMission({state,audio,stage,draw,modal,notify}){
     if(['track','holdRange','flank','hold','stop'].includes(name))state.waypoint=null
     if(name==='flank'&&battle.broadside)name='hold'
     if(!command(battle,name==='nextTarget'?'next':name,value)){
-      if(name==='scan'&&scanBlocked(battle.units[0],battle.units[battle.target]))notify(message('scanLost'))
+      if(name==='scan'){
+        const target=trackedContact(battle)
+        if(!target)notify(message('selectTarget'))
+        else if(scanBlocked(battle.units[0],target))notify(message('scanLost'))
+      }
       return
     }
     if(name==='scan'||name==='target'||name==='nextTarget')state.bankSlot=0
@@ -82,13 +94,11 @@ export function createMission({state,audio,stage,draw,modal,notify}){
 
   function sounds(battle){
     for(const entry of battle.events){
+      if(entry.type==='destroy')continue
       const shot=entry.type==='shot',launch=entry.type==='launch'
-      const id=shot||launch?entry.source:entry.target
-      const source=battle.units[id],hero=battle.units[0]
-      const pan=((source.x-hero.x)*Math.cos(stage.lens.yaw)-(source.z-hero.z)*Math.sin(stage.lens.yaw))*.03
-      const opts={pan,enemy:!!id,weapon:entry.weapon,power:entry.power}
+      const opts=spatialCue(stage?.lens,battle,entry)
       if(launch){
-        if(!id)notify(message('salvo'))
+        if(!opts.enemy)notify(message('salvo'))
         audio.play('launch',opts)
       }
       if(shot)audio.play('shot',opts)
@@ -97,7 +107,7 @@ export function createMission({state,audio,stage,draw,modal,notify}){
       if(entry.type==='hit'){
         audio.play(entry.broken?'break':entry.shield?'shield':'hull',opts)
         if(entry.ability)notify(message(entry.ability))
-        else if(!id&&entry.broken)notify(message('sectorHit',{n:entry.side+1}))
+        else if(!opts.enemy&&entry.broken)notify(message('sectorHit',{n:entry.side+1}))
       }
     }
   }
@@ -117,7 +127,9 @@ export function createMission({state,audio,stage,draw,modal,notify}){
     if(!battle.units[battle.target].scanned)state.bankSlot=0
     sounds(battle)
     const hero=battle.units[0]
-    audio.play('engine',{power:battle.done?0:hero.velocity/hero.spec.speed})
+    drive.power=battle.done?0:hero.velocity/hero.spec.speed
+    drive.mass=classes[hero.key].mass
+    audio.play('engine',drive)
     if(!battle.done||battle.time<battle.finishAt)return
     state.reward=settle(save,battle)
     if(state.reward)commit()

@@ -42,6 +42,12 @@ export function controls({root,stage,state,action,unlock}){
       pressed.add(code)
       return
     }
+    if(['ArrowLeft','ArrowRight'].includes(code)&&!event.target?.matches?.('input')){
+      const count=state.battle.units[0].spec.loadout.length
+      event.preventDefault()
+      if(count)action('selectOwn',(state.slot+(code==='ArrowRight'?1:-1)+count)%count)
+      return
+    }
     if(!shortcuts[code]&&!/^Digit[1-5]$/.test(code))return
     event.preventDefault()
     if(shortcuts[code])return action(shortcuts[code])
@@ -76,7 +82,7 @@ export function controls({root,stage,state,action,unlock}){
     const ship=battle.units[0],hit=stage.pick(battle,x,y,event.pointerType==='touch'?14:7)
     state.cursor=null
     if(hit){
-      if(commit)action(hit.action,hit.value)
+      if(commit&&hit.action)action(hit.action,hit.value)
       return
     }
     const course=stage.lens.courseAt(ship,x,y,planeLevel(ship))
@@ -97,10 +103,16 @@ export function controls({root,stage,state,action,unlock}){
   listen(root,'click',event=>{
     const target=event.target
     if(target.closest('[data-power]')&&event.detail===0)return action('route',[4,4,4])
-    if(target.matches('canvas[data-plan=yard]')){
+    if(target.matches('canvas[data-plan=yard],canvas[data-plan=deck]')){
       const box=target.getBoundingClientRect()
       const i=stage.mount((event.clientX-box.left)*230/box.width,(event.clientY-box.top)*230/box.height)
       if(i===-1)return
+      if(target.dataset.plan==='deck'){
+        if(i===-2)return action('systems')
+        const slot=state.battle.units[0].spec.loadout.findIndex(g=>g.slot===i)
+        if(slot>=0)action('selectOwn',slot)
+        return
+      }
       if(state.view==='refit'||state.preview===state.save.ship)return action('edit',i)
       if(i>=0)action('rack',i)
       return

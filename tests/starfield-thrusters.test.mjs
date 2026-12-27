@@ -90,3 +90,19 @@ test('helm signs follow the bank, while idle berths and dark jump approaches lea
     }finally{disposeTree(model.group)}
   }
 })
+
+test('drive vanes spool at the commanded power and hold their phase on a paused frame',()=>{
+  const fighter=pilotRig('shrike'),heavy=pilotRig('monolith')
+  const shaft=rig=>rig.drive.uniforms.shaft.value
+  for(const rig of [fighter,heavy]){
+    rig.steer(0,0,.03)
+    assert.equal(shaft(rig),0)
+    rig.steer(0,.5,.04)
+    const first=shaft(rig)
+    rig.steer(1,1,0)
+    assert.equal(shaft(rig),first)
+    rig.steer(1,1,.04)
+    assert.ok(first>0&&Math.abs(shaft(rig)-first*3)<1e-8)
+  }
+  assert.ok(shaft(fighter)>shaft(heavy))
+})

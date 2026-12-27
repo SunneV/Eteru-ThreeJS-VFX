@@ -1,3 +1,4 @@
+import {chargeOf,percentOf,shieldColors} from './shieldStyle.js'
 import {drawRacks,rackHit,rackLayout} from './rackPlan.js'
 import {clamp,firingMount,sectorAngle,TAU} from './tactics.js'
 
@@ -82,7 +83,8 @@ function arc(ctx,Path,r,start,end,tint,width){
 }
 
 function shields(ctx,Path,unit,r,blind){
-  const width=r*(blind?.085:.065),track=r*(blind?.837:.741)
+  const width=r*(blind?.126:.088),track=r*(blind?.837:.741)
+  const {hue,pearl}=shieldColors(unit)
   ctx.textAlign='center'
   ctx.textBaseline='middle'
   // The cockpit fits the same backing store into both a HUD and a phone.
@@ -95,18 +97,18 @@ function shields(ctx,Path,unit,r,blind){
   for(let i=0;i<6;i++){
     const angle=bow+i*sectorAngle
     const start=angle-.467,span=.934
-    const fraction=unit.sectors[i]/unit.spec.shield
+    const fraction=chargeOf(unit,i)
     const active=unit.shields&&fraction>0
-    const tint=!unit.shields?'#74818e':fraction<.25?'#ff957c':fraction<.5?'#ffcb83':cyan
-    arc(ctx,Path,track,start,start+span,active?'#1c4152':unit.shields?'#73372e':'#223143',width)
+    const tint=unit.shields?hue:'#74818e'
+    arc(ctx,Path,track,start,start+span,unit.shields?hue+'48':'#223143',width)
     if(active)arc(ctx,Path,track,start,start+span*Math.min(1,fraction),tint,width)
     if(active&&fraction>1)arc(ctx,Path,track-width*.83,start,start+span*Math.min(1,(fraction-1)*2),gold,1.8)
     if(blind)continue
-    ctx.fillStyle=active&&fraction>1?gold:tint
+    ctx.fillStyle=active?(fraction>1?gold:pearl):'#a6b0bd'
     const flank=i%3!==0
     const x=cos(angle)*r*(compact?1.06:.97)
     const y=sin(angle)*r*(compact?(flank?1.17:.975):(flank?.952:.905))
-    ctx.fillText(Math.round(100*fraction)+'%',x,y,labelWidth)
+    ctx.fillText(percentOf(fraction)+'%',x,y,labelWidth)
   }
 }
 
@@ -169,7 +171,7 @@ function surface(){
 // without rerasterizing the hull or retaining a second scene.
 export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
   const cache=new WeakMap()
-  function draw(ctx,actor,gun,relative,x,y,radius,mode='battle'){
+  function draw(ctx,actor,gun,relative,x,y,radius,mode='battle',time=0){
     const {unit,armor}=actor
     let plan=cache.get(actor)
     if(!plan||plan.geometry!==armor.geometry){
@@ -178,8 +180,8 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
       plan={canvas,scale,geometry:armor.geometry}
       cache.set(actor,plan)
     }
-    const yard=mode==='yard',blind=mode==='blind'
-    const half=radius*(yard?.756:blind?.678:.552)
+    const deck=mode==='deck',yard=mode==='yard'||deck,blind=mode==='blind'
+    const half=radius*(deck?.815:yard?.756:blind?.678:.552)
     const scale=half*plan.scale/center
     plan.mode=mode
     plan.x=x
@@ -204,11 +206,11 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
       }
       ctx.drawImage(plan.canvas,-half,-half,2*half,2*half)
       if(yard){
-        if(plan.spec!==unit.spec){
+        if(plan.spec!==unit.spec||plan.layout.deck!==deck){
           plan.spec=unit.spec
-          plan.layout=rackLayout(unit.spec,scale/radius)
+          plan.layout=rackLayout(unit.spec,scale/radius,deck)
         }
-        drawRacks(ctx,Path,plan.layout,gun?.slot??gun,radius)
+        drawRacks(ctx,Path,plan.layout,gun?.slot??gun,radius,deck?unit:null,time)
         return
       }
       if(!blind){
@@ -223,7 +225,7 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
   }
   function pick(actor,x,y){
     const plan=cache.get(actor)
-    if(plan?.mode!=='yard'||!plan.layout)return -1
+    if(!plan?.layout||plan.mode!=='yard'&&plan.mode!=='deck')return -1
     return rackHit(plan.layout,(x-plan.x)/plan.radius,(y-plan.y)/plan.radius)
   }
   return {draw,pick}

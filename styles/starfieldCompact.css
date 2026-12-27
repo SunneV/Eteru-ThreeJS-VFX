@@ -28,7 +28,7 @@
   .sf-rig{right:0;width:min(62%,33vh)}
   .sf-rig nav .sf-btn{padding:.36em}
   .sf-combat{--rail:184px;--edge:10px}
-  .sf-rack{gap:2px}
+  .sf-generator small{display:none}
   .sf-socket{grid-template-columns:2em 1fr 1.8em}
   .sf-socket .sf-weapon{font-size:.94em}
 }
@@ -44,8 +44,7 @@
 @media(max-height:775px){
   .sf-combat{--edge:10px;--hud:12px}
   .sf-console{gap:.68em}
-  .sf-rack{gap:3px}
-  .sf-triad{width:min(76%,20vh)}
+  .sf-console .sf-post{font-size:.83em}
   .sf-target{padding-bottom:.12em}
   .sf-socket .sf-weapon{padding:.32em 0 .58em}
   .sf-hangar .sf-dossier p{display:none}
@@ -88,33 +87,87 @@
   .sf-target span{font-size:1em;gap:.12em}
   .sf-target b,.sf-speed{font-size:.81em}
   .sf-sensor{font-size:.91em}
-  .sf-triad{width:128px}
   .sf-tip.sf-btn{font-size:.86em}
   .sf-volley .sf-icon{display:none}
   .sf-volley .sf-btn{font-size:.84em;padding:.18em}
 }
 @media(max-width:490px),(max-height:585px){
-  .sf-combat{--rail:118px;--edge:6px;--hud:11px}
-  .sf-target .sf-icon,.sf-sensor button kbd,.sf-telemetry .sf-log,.sf-socket .sf-weapon small,.sf-select kbd,.sf-volley kbd{display:none}
+  .sf-combat{--rail:clamp(118px,18vw,170px);--edge:6px;--hud:11px}
+  .sf-target .sf-icon,.sf-sensor button kbd,.sf-socket .sf-weapon small,.sf-select kbd,.sf-volley kbd{display:none}
   .sf-target .sf-btn .sf-icon{display:block}
   .sf-target{gap:.1em;flex-wrap:wrap}
   .sf-target span{gap:0;font-size:1em}
   .sf-socket .sf-weapon{display:flex;flex-direction:column;align-items:flex-start;gap:0}
   .sf-track{grid-template-columns:55% 45%}
+  .sf-telemetry .sf-log{flex-wrap:nowrap}
+  .sf-log .sf-btn{gap:.23em;flex:1;padding:.12em;font-size:.81em}
   .sf-helm{width:53vw;max-width:240px;font-size:10px}
   .sf-helm .sf-thrust button{width:1.98em}
-  .sf-triad{width:116px}
 }
 @media(max-height:585px){
-  .sf-console{gap:.4em}
+  .sf-console{gap:.4em;grid-template-rows:26fr 51fr 23fr}
   .sf-telemetry{gap:1px}
-  .sf-sensor small,.sf-weapon strong,.sf-auto,.sf-volley .sf-icon{display:none}
+  .sf-sensor small,.sf-weapon strong,.sf-volley .sf-icon{display:none}
   .sf-volley .sf-btn,.sf-sensor .sf-btn{font-size:.84em;padding:.16em}
-  .sf-socket{grid-template-columns:2.25em 1fr}
+  .sf-socket{grid-template-columns:2.1em 1fr 2.1em}
+  .sf-socket .sf-auto{padding:.1em}
   .sf-socket .sf-select,.sf-socket .sf-weapon{padding-block:.16em .44em}
   .sf-volley{margin-top:2px}
   .sf-tools{margin:2px 0}
   .sf-tools .sf-tool{height:1.75em}
-  .sf-triad{width:min(100px,24vh)}
   .sf-tip.sf-btn{font-size:9px}
+}
+@media(max-width:1050px),(max-height:690px){
+  .sf-generator small{display:none}
+  #starfieldStudio .sf-post small{flex:0 0 100%;text-align:center;line-height:1.04;font-size:.98em}
+  .sf-post{gap:.1em;align-content:space-between}
+  .sf-post .sf-icon{width:1em;height:1em}
+  .sf-ship span{font-size:1em;gap:.32em}
+  .sf-ship .sf-maintenance kbd{display:none}
+  .sf-watch{gap:.22em}
+}
+@media(max-height:665px){
+  .sf-console .sf-watch-title{display:none}
+  .sf-generator strong{font-size:.91em}
+  .sf-fire{gap:.19em}
+  .sf-console .sf-search .sf-acquire{gap:.18em}
+}
+@media(max-width:690px){
+  .sf-console .sf-ship{gap:.08em}
+  .sf-ship span .sf-icon,.sf-maintenance b,.sf-generator small{display:none}
+  .sf-ship .sf-quick{padding:.1em;gap:.06em}
+}
+@media(max-height:460px){
+  .sf-console .sf-station,.sf-search kbd,.sf-ship span .sf-icon,.sf-maintenance b,.sf-generator strong{display:none}
+  .sf-console .sf-ship{gap:.15em}
+  .sf-telemetry .sf-sensor{gap:.18em}
+  .sf-telemetry .sf-target{padding-bottom:.04em}
+  .sf-sensor:has([data-hitpoints]:not([hidden])){display:grid;grid-template-columns:1fr 1fr}
+  .sf-sensor button{grid-column:1/-1}
+  .sf-sensor .sf-bar{flex-direction:column;gap:.12em}
+  .sf-sensor .sf-bar i{flex:none;width:100%;height:3px}
+  .sf-ship .sf-quick{padding:.1em;gap:.12em}
+  .sf-energy{grid-template-columns:1fr 2.45em;grid-template-rows:auto minmax(0,1fr)}
+  .sf-energy .sf-tools{flex-direction:column;grid-area:1/2/3/3;gap:.06em}
+  .sf-tools .sf-tool{height:1.75em}
+  .sf-generator{justify-content:center}
+  .sf-console{grid-template-rows:24fr 53fr 23fr}
+  .sf-generator b{margin-left:0}
+  .sf-triad{width:min(90%,calc(120cqh - 2em))}
+  .sf-ship .sf-maintenance{height:1.74em;padding:0}
+  .sf-post{font-size:.77em}
+}
+@media(max-width:490px){
+  .sf-generator strong{display:none}
+  .sf-console .sf-search .sf-acquire{overflow-wrap:anywhere}
+  .sf-target b{font-size:.77em}
+  .sf-ship span{font-size:.92em}
+}
+@media(max-width:690px) and (min-height:620px){
+  .sf-track{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:.22em;padding:0}
+  .sf-telemetry .sf-scheme{width:min(100%,calc(100cqh - 4.1em))}
+  .sf-telemetry .sf-sensor{display:grid;grid-template-columns:1fr 1fr;gap:.2em}
+  .sf-sensor button{grid-column:1/-1}
+  .sf-sensor small{display:none}
+  .sf-sensor:not(:has([data-hitpoints]:not([hidden]))) [data-face]{grid-column:1/-1}
 }

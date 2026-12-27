@@ -4,6 +4,7 @@ import {pruneVolley,systemsOrder} from './commands.js'
 import {moduleHit} from './damage.js'
 import {incomingOrigin,recordOrigin,reflectionPoint} from './discharge.js'
 import {guard} from './crew.js'
+import {trackedContact} from './approach.js'
 import {navigate,pilot} from './flight.js'
 import {lockWeapon,release} from './targeting.js'
 import {bearing,clamp,cycle,distance,facing,firingMount,impact,obstruction,powerTick} from './tactics.js'
@@ -157,12 +158,15 @@ function attack(battle,unit,target){
 export function command(battle,action,value){
   if(!battle||battle.done)return false
   const ship=battle.units[0],target=battle.units[battle.target]
+  if((action==='scan'||action==='fire'||action==='volley')&&!trackedContact(battle))return false
   switch(action){
     case 'target':
       if(!Number.isInteger(value)||!value||!battle.units[value]?.hp)return false
       battle.target=value
       break
-    case 'next':nextTarget(battle);break
+    case 'next':
+      if(trackedContact(battle)||!target?.hp)nextTarget(battle)
+      break
     case 'course':
       if(!Number.isFinite(value))return false
       battle.course=value;battle.broadside=false;battle.cruise=false
@@ -198,6 +202,7 @@ export function command(battle,action,value){
     }
     default:return systemsOrder(battle,ship,target,action,value)
   }
+  if(['target','next','holdRange','track','flank'].includes(action))battle.acquired=true
   if(['track','flank','speed','hold','stop','course'].includes(action))battle.standoff=null
   return true
 }

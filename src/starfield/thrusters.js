@@ -19,16 +19,16 @@ const nozzle=`
       float r=length(jet.xy);
       float a=atan(jet.x,jet.y+.00001);
       float heavy=drive.y;
-      float blades=cos(a*drive.x+jet.z+.12*sin(2.2*time+jet.z));
+      float blades=cos(a*drive.x+jet.z+shaft);
       float space=1.-smoothstep(.48,.91,blades);
-      float ring=.617+.055*power;
+      float ring=.585+.082*power+.025*turn;
       float ceramic=exp(-410.*(r-.766)*(r-.766));
       float iris=exp(-196.*(r-ring)*(r-ring))*space;
       float band=exp(-270.*(r-.395)*(r-.395))*(1.-.6*space);
       float heat=exp(-(13.7-3.5*power)*r*r);
       float pin=exp(-70.*r*r);
       float crown=exp(-119.*(r-.24)*(r-.24));
-      float pulse=.95+.05*cos(6.7*time+jet.z+a*2.);
+      float pulse=.95+.05*cos(shaft+jet.z+a*2.);
       color=vec3(.008,.015,.025)+vec3(.084,.102,.136)*ceramic*(.33+.67*space);
       color+=tint*(.064+.86*iris+.34*band*heavy)*(.1+start*.9);
       color+=tint*(1.65*heat+.28*iris)*start*pulse;
@@ -113,9 +113,10 @@ export function pilotRig(key){
   if(!Number.isFinite(n))return null
   const heavy=classes[key].mass
   const driveState=new Vector4(n,heavy<1?0:heavy<2.5?.47:1,0,0)
+  const shaft={value:0},rpm=9.4/Math.sqrt(heavy)
   const guides=[]
   const drive={
-    nozzle,declaration:'\nuniform vec4 drive;',uniforms:{drive:{value:driveState}},
+    nozzle,declaration:'\nuniform vec4 drive;\nuniform float shaft;',uniforms:{drive:{value:driveState},shaft},
     mark(attribute){
       for(const [start,end] of guides)for(let i=start;i<end;i++)attribute.setW(i,2)
     }
@@ -123,9 +124,12 @@ export function pilotRig(key){
   return {
     drive,
     finish(hull,lights){trim(key,hull,lights,guides)},
-    steer(turn,power){
+    steer(turn,power,dt=0){
       driveState.z=turn
       driveState.w=power
+      // Integrate shaft travel so a change in engine load never jumps
+      // the vanes to a different phase. A dark turbine parks at zero.
+      shaft.value=power>0?(shaft.value+rpm*power*dt)%(2*Math.PI):0
     }
   }
 }

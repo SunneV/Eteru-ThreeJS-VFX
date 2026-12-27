@@ -6,14 +6,22 @@ Open **Eteru Game** in Eteru VFX and choose **Eteru Starfield Command**. Direct 
 
 1. Inspect Shrike in the port. Drag to orbit and use the wheel to zoom. **Space** releases the clamps. Press **Space** again to open the route map. Choose **Ilyra** and press **Space** to jump. You can queue the map during departure.
 2. Take control as the drive lights at the tunnel exit. The approach gives you about eight seconds to maneuver before the first weapons come into range. Combat eases down to half speed. The ship holds course until you give an order. Click open space to change heading. The amber bar closes as the turn finishes.
-3. Press **T** to pursue Rivet or **G** to hold a useful distance for the selected battery. Zoom out or press **M** if you lose sight of the target. An arrow on the upper left diagram shows your bearing relative to its hull. The sector and bar beside it show the shield you are facing.
-4. Shift power toward the guns with the lower left triangle. Watch the charge bars under the target. When the facing shield drops, press **R**. A scan costs 12 energy and reveals remaining armor and enemy weapon arcs for 22 seconds at normal combat speed. Hits on that contact do 26% more damage while the scan lasts. A different shield can block a fresh scan when the enemy turns.
-5. Click a visible shield arc on the flight plane or a sector in the **E** panel to reinforce it. Spending 18 energy can raise its strength to 150%. The cooldown is nine seconds at normal combat speed. Unavailable or hidden arcs leave the click free for navigation. A rail or torpedo warning marks the predicted attack line. Change course early to evade it.
+3. Click **Select target**, press **Tab** or click a contact to acquire it during approach. Sensors acquire the initial contact automatically at engagement range. Press **T** to pursue Rivet or **G** to hold a useful distance for the selected battery. Zoom out or press **M** if you lose sight of the target. An arrow on the upper left diagram shows your bearing relative to its hull. The sector and bar beside it show the shield you are facing.
+4. Shift power toward the guns with the lower left triangle. Watch the charge bars on your ship plan. When the facing shield drops, press **R**. A scan costs 12 energy and reveals remaining armor and enemy weapon arcs for 22 seconds at normal combat speed. Hits on that contact do 26% more damage while the scan lasts. A different shield can block a fresh scan when the enemy turns.
+5. Click a visible shield arc, its percentage or a sector in the **E** panel to reinforce it. Spending 18 energy can raise its strength to 150%. The cooldown is nine seconds at normal combat speed. Hover over a sector to see the reinforcement cost when available. A click on a cooling sector keeps the current course. A rail or torpedo warning marks the predicted attack line. Change course early to evade it.
 6. The first victory pays 440 credits. With the 160 starting credits, you can commission Caldera for 520 or invest in the fighter. Repeated victories pay 60%. Defeat costs no credits.
 
 The camera follows the stern throughout manual flight. If the last hit lands outside the view or too far away, the game cuts to the wreck and pulls back as the reactor ignites. The results link opens a staged Space Combat duel with the final opponent, finishing weapon and encounter seed. Each distinct battery effect has one direct editor link.
 
 ## The command deck
+
+The left column has three stations.
+
+- **Target.** Follow the arrow to identify your bearing on the enemy hull. Shield power is shown for the sector facing you. A scan reveals the other percentages, armor and individual enemy batteries. Choose a scanned weapon to see where it can fire.
+- **Your ship.** Numbered circles use the actual turret pivots. A leader connects each mount to its firing angle and charge strip. Click a number, angle or strip to inspect its battery. Paired guns can cover different bearings on the same charging circuit. Click the green reactor to open engineering. During a failure the wrench assigns priority to the selected faulty gun or the current damaged system. Click it again to release priority.
+- **Generator.** The bar shows stored energy. The rate is available generator output per second at the current simulation speed. Drag the triangle to redirect power.
+
+The five icons under the firing controls track the helm, gunners, shield operators, reactor engineers and mechanics. Hold the pointer over a station or tap it to see its current perk and progress. Flight time spent moving or turning, confirmed hits, blocked shots, powered discharges and completed repairs count toward the matching specialty. The green gain shows provisional activity points. Win the contract to bank them together with the mission award. A gold level marks a possible promotion. Bonuses apply to the next sortie on any hull.
 
 | Input | Order |
 | --- | --- |
@@ -23,7 +31,8 @@ The camera follows the stern throughout manual flight. If the last hit lands out
 | Click a contact or press Tab | Select a target. Double-click to pursue it. |
 | T / G / B | Pursue, hold range for the selected battery or line up broadside mounts. Repeating the order holds your heading. |
 | R / Q | Scan through the facing gap or switch all shields on and off. |
-| Battery icon | Inspect the battery's arc and range on the grid. A range order follows the new selection. |
+| Mount number, angle or charge strip | Inspect the battery's arc and range on the grid. A range order follows the new selection. |
+| Left / Right arrow or selected weapon icon | Cycle through installed batteries. |
 | 1–5 or battery name | Select and fire that physical slot. A shot needs a firing solution, charge and a functional mount. Empty slots keep their numbers. |
 | Space in flight | Toggle automatic fire. Each battery also has an individual switch. |
 | V | Coordinate a salvo. Press again to cancel. A gun that loses its arc or range holds its shot. |
@@ -32,7 +41,7 @@ The camera follows the stern throughout manual flight. If the last hit lands out
 | Wheel / M / C | Zoom, toggle the tactical chart or preview the cinematic camera. The default camera follows the stern. |
 | F | Toggle full screen. |
 
-The helm below your ship shows hull, stored energy, actual speed, heading, available turn rate and throttle. All six shield sectors rotate with the hull. The chart radar points along the bow. The tactical grid shows ranges in the flight plane even when ships rise to avoid a collision.
+The helm below your ship shows hull, average shield charge, stored energy, actual speed, heading, available turn rate and throttle. All six shield sectors rotate with the hull. Their color matches the installed field. A fading segment marks lost charge and a gold edge shows energy above 100%. The chart radar points along the bow. The tactical grid shows ranges in the flight plane even when ships rise to avoid a collision.
 
 Drag the point inside the triangle to divide twelve feeds between drive, shields and weapons. Each corner keeps two feeds on each other circuit. Drive power increases speed and turn rate. Shield power improves sector regeneration and module recovery. Weapon power speeds up the battery cycle, including rounds already charging. Use the three alert presets in engineering for quick changes.
 
@@ -48,6 +57,10 @@ Heavy blueprints are bought once. The heavy version hits harder, draws more ener
 
 Eight contracts run from Ilyra to Helion. Victory opens the next route and awards experience to the helmsman, gunnery crew, shield operators, reactor engineers and repair team. Each station can reach level eight. Experience carries over to every ship. Experienced shield teams can deflect a shot back toward its attacker or recover energy in a struck sector. A reflected shot cannot bounce again. The results link back to catalog effects and a [Space Combat](SPACE-COMBAT.md) setup using the flagship and the first opponent.
 
+## Display and performance
+
+Use the monitor icon at the dock or the quality controls in the pause menu and flight manual. **Auto** lowers 3D resolution and particle density during sustained frame pressure. **Eco**, **Medium** and **High** hold a chosen budget. The instrument layer keeps its own resolution. The browser chooses multisampling and bakes the sky when the game starts. For a full change to those resources, select the profile, return to the chooser and reopen the game. A direct link such as `?starfield=1&graphics=eco` applies a profile before the first frame.
+
 ## Developer checks
 
 Use Node 22 or newer and `npm ci`. Start the local studio with `npm run dev`. Keep private test profiles and review history outside the distributed site.
@@ -57,13 +70,14 @@ $env:VFX_BROWSER_TESTS='1'
 node --test tests/starfield-*.test.mjs tests/game-chooser.test.mjs tests/workspace-nav.test.mjs
 npm run i18n:check
 npm run ratchet
-npm run measure:starfield -- --frames 540
+npm run measure:starfield -- --frames 540 --quality high
+npm run measure:starfield -- --width 960 --height 540 --frames 360 --quality eco --software --no-gpu
 ```
 
-The benchmark uses a private Edge or Chrome profile and a fully fitted Meridian at Helion. It records preparation separately, advances through the departure, jump and approach, then measures combat at fixed input intervals. The report includes wall, CPU and GPU timings, draw calls and triangles. GPU timing requires WebGL timer query support. Change the resolution with `--width` and `--height` or specify a different hull using `--ship`.
+The benchmark uses a private Edge or Chrome profile and a fully fitted Meridian at Helion. It records preparation separately, advances through the departure, jump and approach, then measures combat at fixed input intervals. The report includes wall, CPU and GPU timings, draw calls, triangles, resolution changes and stalls of 100 ms or more. The software option requests SwiftShader for a CPU-only stress test. Check the renderer field before comparing runs. GPU timing requires WebGL timer query support. Change the resolution with `--width` and `--height` or specify a different hull using `--ship`.
 
 The campaign stays at `eteru.starfield.command.1` on the current origin. A different hostname or port has its own save. Older saves inherit the stock slots and previously fitted grades. The loader validates hulls, generators, weapons, licenses and crew experience. A blocked storage API leaves the current session playable.
 
-Starfield and Space Combat use the same numbered recordings in `assets/audio/space`. The real-time mixer first requests one take per instrument, then alternates available takes. Separate channels carry warnings and shield failure. The fatal hit detaches the hull. Lances cut the actual geometry and vent hot gas along the seam. The reactor flash, camera kick and blast wait for the hull-specific collapse time, followed by the debris. Keep `src/combat/space/recordings.js` in sync with the audio bank.
+Starfield and Space Combat use the same numbered recordings in `assets/audio/space`. The real-time mixer first requests one take per instrument, then alternates available takes. The stereo field follows the lens and the gun or impact position. Separate channels carry warnings and shield failure. The fatal hit detaches the hull. Lances cut the actual geometry and vent hot gas along the seam. The reactor flash, camera kick and blast wait for the hull-specific collapse time, followed by the debris. Keep `src/combat/space/recordings.js` in sync with the audio bank.
 
-Keep balance and catalog references in `src/starfield/catalog.js` and authored mount geometry in `sockets.js`. The renderer and simulation use the same firing points in `discharge.js`. Free shots keep their launch origins. Sustained beams follow moving barrels. The stage prepares the selected destination while the captain is in port. The game uses the same base models as the [fleet reviewer](REVIEW.md) and the [Space Game effects](SPACE-GAME.md). Add translated keys to every `src/i18n/*/starfield.js`.
+Keep balance and catalog references in `src/starfield/catalog.js` and authored mount geometry in `sockets.js`. The renderer and simulation use the same firing points in `discharge.js`. Free shots keep their launch origins. Sustained beams follow moving barrels. The pooled projectile keeps a fixed recipe, so its program can discard other trajectory branches. The shield uses sector contacts and the exposed hull uses the nearest plate. Short-lived fragments share a bounded stream and inherit the struck hull's motion. The stage prepares the selected destination while the captain is in port. The game uses the same base models as the [fleet reviewer](REVIEW.md) and the [Space Game effects](SPACE-GAME.md). Add translated keys to every `src/i18n/*/starfield.js`.

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {bearing,clamp,wrap} from './tactics.js'
 import {classes} from '../combat/space/classes.js'
 import {jumpDuration} from './transit.js'
-import {actionShot,groupShot,needsInsert,wreckShot} from './framing.js'
+import {actionShot,groupShot,needsInsert,sternSpine,wreckShot} from './framing.js'
 
 const {sin,cos}=Math
 const easing=(s,dt)=>1-Math.exp(-s*dt)
@@ -71,7 +71,9 @@ export function director(){
     const [length,rise,span]=classes[ship.key].radii
     const vertical=clearHeight/height
     const across=clearWidth/height
-    const scale=Math.max(length*3.98,span*7.7/Math.min(1.62,across),rise*7.8)
+    const high=rise/length,spine=sternSpine(high)
+    // At a steeper pitch a vertical hull occupies less screen height.
+    const scale=Math.max(length*3.98,span*7.7/Math.min(1.62,across),rise*(7.8-1.4*spine))
     const power=clamp(ship.velocity/ship.spec.speed,0,1.3)
     const entry=clamp(intro/jumpDuration,0,1)
     const base=scale*Math.max(1,.65/vertical)*(1+.058*power+.33*entry)
@@ -81,23 +83,24 @@ export function director(){
     const narrow=clamp((.9-across)*1.8,0,1)
     const targetAngle=bearing(ship,target)
     const forward=1-T.MathUtils.smoothstep(Math.abs(targetAngle),.38,.9)
+    const shoulder=spine*(.234-.077*narrow)
     const look=narrow*forward*clamp(targetAngle*.76,-.22,.22)*(1-entry)
-    yaw+=wrap(-Math.PI*.5-ship.heading-look-yaw)*t
-    const high=rise/length
+    yaw+=wrap(-Math.PI*.5-ship.heading-look+shoulder-yaw)*t
     const gap=Math.hypot(target.x-ship.x,target.z-ship.z)
     const close=clamp(base/Math.max(1,gap)-.44,0,1.2)
     // Look down the spine of the titan so the docking rim does not
     // eclipse every forward battery in the stern view.
     const tower=ship.key==='meridian'
     const deck=tower?.156+.058*close:0
-    const cruise=(.205+.08*Math.min(1.35,high)+close*.143+deck)*vertical+.049
+    const beta=Math.atan(vertical*(tower?.104:.081))
+    const level=(.205+.08*Math.min(1.35,high)+close*.143+deck)*vertical+.049
+    const cruise=level+spine*Math.max(0,.81-beta-level)
     const lead=-(target.x-ship.x)*sin(yaw)-(target.z-ship.z)*cos(yaw)
     const weight=clamp(3*(lead/Math.max(1,gap)-.62),0,1)*(1-entry)
     // When traffic passes below our bow, lift the lens just enough to
     // keep the contact above the hull. The arm always remains astern.
     const delta=target.y-ship.y
     const radius=Math.max(1,Math.hypot(lead,delta))
-    const beta=Math.atan(vertical*(tower?.104:.081))
     const clearance=Math.atan(Math.min(.208,(rise+.43*target.rise)/base))
     const lift=Math.asin(Math.min(1,base*sin(clearance)/radius))+clearance-beta-Math.atan2(delta,Math.max(1,lead))
     const slope=cruise+weight*clamp(lift-cruise,0,.857-cruise)

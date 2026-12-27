@@ -114,7 +114,8 @@ float density(float r){
     mass*=.08+.79*exp(-abs(r-1.73)*17.);
     mass+=.26*exp(-abs(r-2.17)*138.);
   }
-  return mass*gap*streak*split;
+  float belt=seed==3.||seed==6.?.16:seed==1.? .57:1.;
+  return mass*gap*streak*split*belt;
 }
 
 vec3 storm(vec3 n,float latitude,vec2 start){
@@ -189,13 +190,13 @@ vec3 continent(vec3 n,float latitude,float direct,vec2 start){
 }
 
 void main(){
-  vec2 p=(vUv-.5)*vec2(4.6,2.2);
+  vec2 p=(vUv-.5)*vec2(4.65,2.65);
   float radial=length(p),edge=radial-1.;
   float cosine=sqrt(1.-opening*opening);
   vec3 pole=vec3(0.,cosine,opening);
   vec3 ray=vec3(p.x,p.y,-p.y*cosine/opening);
   float r=length(ray);
-  if(edge>.093&&r>2.19){gl_FragColor=vec4(0.);return;}
+  if(edge>.39&&r>2.19){gl_FragColor=vec4(0.);return;}
   vec3 color=vec3(0.);
   float coverage=0.,surface=-100.;
   float horizon=max(0.,dot(normalize(p+.00001),sun.xy));
@@ -215,8 +216,11 @@ void main(){
     coverage=1.-smoothstep(-.002,.002,edge);
     color=(color+vec3(.0011,.0019,.0038))*coverage;
   }
-  float glow=exp(-abs(edge)*189.)+.15*exp(-abs(edge)*51.);
-  color+=mix(air,vec3(.87,.94,1.),.24)*(.025+.94*horizon)*glow;
+  // Thin hot edge over a much deeper, cooler scattering layer.
+  float glow=exp(-abs(edge)*187.)+.23*exp(-abs(edge)*49.);
+  vec3 rim=mix(air,vec3(.87,.94,1.),.38);
+  color+=rim*(.065+1.23*horizon)*glow;
+  color+=air*(.004+.063*horizon)*exp(-abs(edge)*34.);
   // Trace the foreground ring plane separately from the surface. The
   // planet eclipses its back arc and blocks sunlight on the opposite rim.
   if(r>1.15&&r<2.2&&ray.z>surface){
@@ -236,6 +240,18 @@ void main(){
     color=mix(color,dust*(.012+.52*shadow*ice),mass);
     coverage+=mass*(1.-coverage);
   }
+  vec2 light=normalize(sun.xy);
+  vec2 flare=p-light*1.012;
+  float sunDist=length(flare);
+  float limit=(1.-smoothstep(1.13,1.31,abs(p.y)))*(1.-smoothstep(.24,.388,edge));
+  float scatter=exp(-abs(edge)*8.);
+  float intensity=.22+.78*max(0.,dot(p,light));
+  vec3 halo=mix(air,vec3(.54,.72,1.),.16);
+  color+=halo*scatter*.096*intensity*limit;
+  float flick=exp(-sunDist*7.);
+  float rayBloom=exp(-abs(flare.y)*228.-abs(flare.x)*3.6);
+  color+=mix(halo,vec3(.95,.88,.79),.35)*(.61*flick+.18*rayBloom)*limit;
+  color+=vec3(1.,.94,.83)*(.95*exp(-sunDist*43.)+1.9*exp(-sunDist*167.));
   gl_FragColor=vec4(sqrt(max(color,vec3(0.))),coverage);
 }`
 
@@ -246,6 +262,7 @@ uniform vec2 roll,offset;
 uniform float aspect,clock;
 uniform int mode;
 uniform mat4 horizon;
+uniform vec4 orbit;
 
 // Crossfade a short overlap at each meridian of the baked panorama.
 // Whole turns line up exactly, even when the camera rolls past north.
@@ -287,14 +304,14 @@ void main(){
     float radius=battle?.203*clamp(aspect*.72,.52,1.05):min(.241,.187*aspect);
     vec2 p=((vUv-center)*scale+motion*.041)/radius;
     if(battle){
-      vec3 along=normalize(vec3(.91,.018,.42));
+      vec3 along=normalize(orbit.xyz);
       vec3 east=normalize(vec3(-along.z,0.,along.x));
       vec3 north=cross(east,along);
       float facing=dot(ray,along);
-      p=facing>.67?vec2(-dot(ray,east),dot(ray,north))/(.127*facing):vec2(4.);
+      p=facing>.67?vec2(-dot(ray,east),dot(ray,north))/(orbit.w*facing):vec2(4.);
     }
     vec2 local=mat2(roll.x,-roll.y,roll.y,roll.x)*p;
-    vec2 worldUV=local/vec2(4.6,2.2)+.5;
+    vec2 worldUV=local/vec2(4.65,2.65)+.5;
     if(all(lessThan(abs(worldUV-.5),vec2(.5)))){
       vec4 world=texture2D(worldMap,worldUV);
       // A foreground dust lane catches the ring as it passes behind
@@ -302,7 +319,7 @@ void main(){
       float belt=smoothstep(.993,1.078,length(local));
       float shade=mix(.78,.16+.52*clear,belt);
       float transmission=battle?1.:mix(1.,.65+.35*clear,belt);
-      sky=sky*(1.-world.a*transmission)+world.rgb*world.rgb*(battle?.52:shade)*transmission;
+      sky=sky*(1.-world.a*transmission)+world.rgb*world.rgb*(battle?.69:shade)*transmission;
     }
   }
   gl_FragColor=vec4(sky*vignette,1.);

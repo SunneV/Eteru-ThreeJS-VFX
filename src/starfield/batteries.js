@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {fxMaterial} from '../core/material.js'
+import {batteryArmor} from './armorBatteries.js'
+import {bakeArmor} from './armorBake.js'
 import {machine} from '../combat/space/drydock.js'
 import {fireArcs,sockets} from './sockets.js'
 import {clamp,firingMount} from './tactics.js'
@@ -7,7 +8,7 @@ import {barrelProfile as profile,recoilShare,turretAngle} from './discharge.js'
 
 export {fireArcs}
 
-const dark='#121b24',iron='#394655',steel='#849198',brass='#a17545'
+const dark='#121b24',iron='#394655',steel='#627687',brass='#916a42'
 const ends=d=>d.ends.at(-1)??0
 const both=[1,-1]
 
@@ -33,10 +34,14 @@ function hood(d,gun){
     return
   }
   const rack=gun.weapon==='torpedo',width=rack?.32:.242
-  d.loft(dark,[-.32,0,0,.107,.166],[-.176,.059,0,.194,width],[.17,.064,0,.172,width],[.34,0,0,.114,.166])
-  d.loft(iron,[-.24,.137,0,.065,.187],[-.07,.2,0,.093,width],[.224,.156,0,.068,.169])
-  block(d,steel,-.128,.278,0,.149,.063,.17)
-  for(const s of both)block(d,s<0?iron:steel,.017,.041,s*width,.27,.15,.043)
+  d.loft(dark,[-.32,-.02,0,.099,.156],[-.195,.021,0,.161,width-.024],
+    [.156,.027,0,.154,width-.03],[.34,-.03,0,.098,.142])
+  d.loft(iron,[-.24,.128,0,.071,width-.048],[-.082,.175,0,.108,width+.009],[.241,.143,0,.051,.157])
+  d.plate(steel,[0,0,.154],[-.203,.239,-.077],[-.01,.239,-.077],[-.068,.3,-.077],[-.174,.3,-.077])
+  for(const s of both){
+    const z=s*(width-.047)
+    d.plate(s<0?iron:steel,[0,0,s*.043],[-.145,-.038,z],[.18,-.038,z],[.131,.105,z],[-.09,.129,z])
+  }
 }
 
 function barrel(d,gun){
@@ -46,8 +51,8 @@ function barrel(d,gun){
     // A lens grown into living tissue or a recess in the glass. There is
     // no exposed carriage, rail or magazine on the large organic fins.
     const organic=gun.style==='living'
-    const lip=.056+bore
-    d.loft(organic?'#8f6641':brass,[.22,0,0,.298,.314],[.61,0,0,lip+.071,lip+.084],[.93,0,0,lip,lip])
+    const lip=.057+bore
+    d.loft(organic?'#8f6641':iron,[.22,0,0,.26,.273],[.62,0,0,lip+.048,lip+.069],[.956,0,0,lip,lip])
     return
   }
   d.loft(iron,[.113,0,0,.131,.118],[.436,0,0,bore+.046,bore+.046],[.965,0,0,bore+.017,bore+.018])
@@ -62,10 +67,13 @@ function barrel(d,gun){
     for(const s of both)d.loft(steel,[.155,.017,.154*s,.078,.073],[.59,.008,.147*s,.059,.054],[.837,0,.14*s,.039,.045])
     block(d,dark,.73,0,0,.095,.207,.395)
   }else if(weapon==='ion'){
-    for(let i=0;i<4;i++)block(d,i%2?brass:steel,.405+i*.141,0,0,.071,.32-.022*i,.282-.012*i)
+    for(let i=0;i<4;i++){
+      const x=.398+i*.147,h=.154-i*.01,w=.131-i*.008
+      d.plate(i%2?brass:steel,[.065,0,0],[x,-h,-w],[x,-h,w],[x,h,w*.66],[x,h,-w*.66])
+    }
   }else if(weapon==='torpedo'){
     d.loft(steel,[.12,.025,0,.191,.308],[.39,.025,0,.205,.302],[.862,0,0,.148,.257])
-    block(d,dark,.877,0,0,.091,.286,.479)
+    d.plate(dark,[.091,0,0],[.831,-.143,-.247],[.831,-.143,.247],[.831,.143,.172],[.831,.143,-.172])
   }else{
     for(const s of both)block(d,iron,.531,0,s*.175,.62,.22,.11)
     block(d,brass,.853,0,0,.098,.287,.289)
@@ -85,13 +93,14 @@ function assemble(guns){
     barrel(d,gun)
     gun.barrel=ends(d)
     const radius=gun.emitter?bore+.05:bore
+    gun.bore=radius
     d.loft(tint,[.917,0,0,radius,radius],[1,0,0,radius*.92,radius*.92])
     gun.end=ends(d)
   }
   const geometry=d.shape()
   const {position,normal}=geometry.attributes
   const mounts=new T.BufferAttribute(new Float32Array(position.count*4),4)
-  const travel=new T.BufferAttribute(new Float32Array(position.count*2),2)
+  const travel=new T.BufferAttribute(new Float32Array(position.count*4),4)
   const v=new T.Vector3()
   let start=0
   for(const [slot,gun] of guns.entries()){
@@ -105,6 +114,7 @@ function assemble(guns){
     for(let i=start;i<gun.end;i++){
       const fixed=i<gun.fixed
       v.fromBufferAttribute(position,i)
+      travel.setXYZW(i,i<gun.head?0:gun.kick,+(i>=gun.barrel),v.x,1/size)
       v.x*=fixed?size:reach
       v.y*=size;v.z*=size
       align(fixed).add(pivot)
@@ -114,10 +124,10 @@ function assemble(guns){
       align(fixed).normalize()
       normal.setXYZ(i,v.x,v.y,v.z)
       mounts.setXYZW(i,pivot.x,pivot.y,pivot.z,fixed?0:slot+1)
-      travel.setXY(i,i<gun.head?0:gun.kick,+(i>=gun.barrel))
     }
     start=gun.end
   }
+  geometry.setAttribute('armor',new T.BufferAttribute(bakeArmor({geometry,ends:d.ends}),4,true))
   geometry.setAttribute('socket',mounts)
   geometry.setAttribute('travel',travel)
   geometry.computeBoundingSphere()
@@ -125,40 +135,13 @@ function assemble(guns){
   return geometry
 }
 
-const vertex=`
-  attribute vec3 color;
-  attribute vec4 socket;
-  attribute vec2 travel;
-  uniform vec4 bearings[8];
-  varying vec3 metal;
-  void main(){
-    vec4 aim=bearings[int(socket.w)];
-    mat2 yaw=mat2(aim.x,aim.y,-aim.y,aim.x);
-    vec3 arm=position-socket.xyz;
-    arm.x-=travel.x*aim.z;
-    arm.xz=yaw*arm.xz;
-    vec4 eye=modelViewMatrix*vec4(socket.xyz+arm,1.);
-    vec3 n=normal;
-    n.xz=yaw*n.xz;
-    n=normalize(normalMatrix*n);
-    float edge=1.-abs(dot(n,normalize(-eye.xyz)));
-    float sun=max(0.,dot(n,normalize(vec3(.64,.74,.28))));
-    metal=color*(.47+1.32*sun)+vec3(.058,.093,.13)*edge*edge;
-    metal+=color*travel.y*(.72+4.8*aim.z);
-    metal+=vec3(.71,.24,.086)*aim.z*step(.0001,travel.x)*.6;
-    gl_Position=projectionMatrix*eye;
-  }`
-const fragment=`
-  varying vec3 metal;
-  void main(){gl_FragColor=vec4(metal,1.);}`
-
 // One draw per ship. Index zero is the fixed footing. Other indices are
 // independent travel limits, including two opposite arcs for a broadside.
 export function createBatteries(group,key,loadout){
   const guns=sockets(key,loadout)
   if(!guns.length)return {update(){},muzzle(){return null}}
   const bearings=Array.from({length:8},()=>new T.Vector4(1,0,0,0))
-  const material=fxMaterial({vertex,fragment,uniforms:{bearings:{value:bearings}}})
+  const material=batteryArmor(bearings)
   const mesh=new T.Mesh(assemble(guns),material)
   mesh.name='Starfield batteries'
   group.add(mesh)
@@ -176,7 +159,7 @@ export function createBatteries(group,key,loadout){
       else if(!bank.active||pulse===1)bank.active=firingMount(bank,bearing,true)
       for(const gun of bank.mounts){
         const yaw=turretAngle(gun,bearing)
-        gun.aim.set(Math.cos(yaw),Math.sin(yaw),bank.active===gun?pulse:0,0)
+        gun.aim.set(Math.cos(yaw),Math.sin(yaw),bank.active===gun?pulse:0,gun.bore)
       }
     }
   }

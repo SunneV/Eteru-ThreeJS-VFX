@@ -1,6 +1,8 @@
+import {trackedContact} from './approach.js'
 import {classes} from '../combat/space/classes.js'
 import {bearing,clamp,degrees,distance,facing} from './tactics.js'
-import {scanBlocked} from './commands.js'
+import {chargeOf,percentOf,shieldColors} from './shieldStyle.js'
+import {shieldIcon} from './shieldLabels.js'
 
 function brackets(ctx,x,y,r,w){
   const edge=Math.min(17,r*.51)
@@ -25,11 +27,35 @@ function rangeTag(ctx,x,y,label,color){
   ctx.fillText(label,x,y)
 }
 
+function targetTag(ctx,mark,title,color,enemy,player){
+  const level=chargeOf(enemy,facing(enemy,player))
+  const {hue,pearl}=shieldColors(enemy)
+  const {tx:x,ty:y}=mark
+  ctx.font='600 13px "Segoe UI",sans-serif'
+  const span=Math.ceil(ctx.measureText(title).width)+19
+  const w=span+58,left=Math.round(x-w/2)
+  mark.half=w/2
+  ctx.fillStyle='#030c18ed'
+  ctx.beginPath()
+  ctx.roundRect(left,y-17,w,25,4)
+  ctx.fill()
+  ctx.textAlign='left'
+  ctx.fillStyle=color
+  ctx.fillText(title,left+9,y)
+  shieldIcon(ctx,left+span+4,y-4,5.7,enemy.shields?hue:'#8596a7')
+  ctx.fillStyle=level>0?pearl:'#acbbc9'
+  ctx.fillText(percentOf(level)+'%',left+span+15,y)
+  ctx.fillStyle=enemy.shields?hue+'4f':'#384757'
+  ctx.fillRect(left,y+5,w,4)
+  ctx.fillStyle=hue
+  ctx.fillRect(left,y+5,w*Math.min(1,level),4)
+}
+
 export function contacts(ctx,lens){
   const mid={},rim={},top={},bottom={},marks=[]
   let count=0,width,current
   function mark(battle,enemy){
-    const player=battle.units[0],primary=enemy.id===battle.target
+    const player=battle.units[0],primary=enemy===trackedContact(battle)
     const {x,y,z}=enemy,dy=enemy.rise
     lens.project(x,y,z,mid)
     const color=primary?'#ffd18e':'#ff967e'
@@ -65,8 +91,10 @@ export function contacts(ctx,lens){
     const r=clamp(ext*.97+5,16,(floor-ceiling)*.29)
     const p=marks[count]??={}
     p.x=mid.x;p.y=mid.y;p.radius=Math.max(26,r);p.id=enemy.id
-    const safe=Math.min(width*.52,lens.safe.side+66)
-    p.tx=clamp(mid.x,safe,width-75)
+    const gap=primary?100:75
+    p.half=gap
+    const safe=Math.min(width*.57,lens.safe.side+gap)
+    p.tx=clamp(mid.x,safe,width-gap)
     p.ty=clamp(mid.y-r-10,ceiling,floor)
     for(let i=0;i<count;i++){
       const prior=marks[i]
@@ -75,15 +103,8 @@ export function contacts(ctx,lens){
     count++
     if(primary)brackets(ctx,mid.x,mid.y,r,selected?'#72ffde':color)
     const vitality=Math.ceil(enemy.hp/enemy.spec.hp*100)
-    rangeTag(ctx,p.tx,p.ty,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color)
-    if(primary){
-      const side=facing(enemy,player)
-      const portion=enemy.shields?clamp(enemy.sectors[side]/enemy.spec.shield,0,1):0
-      ctx.fillStyle='#102331'
-      ctx.fillRect(p.tx-36,p.ty+6,72,3)
-      ctx.fillStyle=!selected&&scanBlocked(player,enemy)?'#f2b183':'#78f1da'
-      ctx.fillRect(p.tx-36,p.ty+6,72*(selected?enemy.hp/enemy.spec.hp:portion),2)
-    }
+    if(primary)targetTag(ctx,p,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color,enemy,player)
+    else rangeTag(ctx,p.tx,p.ty,title,color)
     const sweep=battle.sweep
     if(sweep?.id!==enemy.id||battle.time-sweep.time>1.3)return
     const t=(battle.time-sweep.time)/1.3
@@ -113,7 +134,7 @@ export function contacts(ctx,lens){
       const m=marks[i]
       if(!battle.units[m.id].hp)continue
       const gap=Math.hypot(x-m.x,y-m.y)
-      const tag=Math.abs(x-m.tx)<64&&Math.abs(y-m.ty+4)<11
+      const tag=Math.abs(x-m.tx)<m.half&&Math.abs(y-m.ty+4)<14
       if((gap<m.radius||tag)&&gap<best){best=gap;hit={action:'target',value:m.id}}
     }
     return hit

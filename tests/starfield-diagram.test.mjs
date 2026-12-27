@@ -10,7 +10,7 @@ import {campaign} from '../src/starfield/campaign.js'
 import {systems,yard} from '../src/starfield/catalog.js'
 import {createDiagram} from '../src/starfield/diagram.js'
 import {sockets} from '../src/starfield/sockets.js'
-import {sectorAt,TAU,wrap} from '../src/starfield/tactics.js'
+import {cycle,sectorAt,TAU,wrap} from '../src/starfield/tactics.js'
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 
@@ -199,6 +199,45 @@ test('all physical numbers and their degree labels select a slot, including spar
       }
       ui.draw(ui.ctx,ship,slots[0],null,115,115,94,'battle')
       assert.equal(hit(numbers[0]),-1)
+    }finally{disposeTree(ship.group)}
+  }
+})
+
+test('live deck anchors follow every equipped rack, with one recharge clock per weapon and no empty seats',()=>{
+  for(const {key} of yard){
+    const ship=player(key)
+    try{
+      const ui=canvas(),bars=[]
+      ui.ctx.fillRect=(x,y,w,h)=>bars.push({x,y,w,h})
+      const {unit}=ship,{loadout}=unit.spec
+      assert.ok(loadout.length)
+      for(const [index,gun] of loadout.entries()){
+        unit.wait[gun.id]=cycle(unit,gun)*index/loadout.length
+      }
+      const draw=()=>ui.draw(ui.ctx,ship,loadout[0],null,115,115,94,'deck',2)
+      const pick=({x,y})=>ui.pick(ship,115+x,115+y)
+      draw()
+      const slots=loadout.flatMap(gun=>gun.mounts.map(()=>gun.slot))
+      const names=ui.texts.slice(slots.length)
+      assert.equal(names.length,slots.length,key)
+      assert.equal(bars.length,2*slots.length)
+      const lanes=[]
+      for(const [i,slot] of slots.entries()){
+        const [plate,fill]=bars.slice(i*2,i*2+2)
+        const marker={x:plate.x+plate.w*.5,y:plate.y+plate.h*.5}
+        const bank=loadout.findIndex(g=>g.slot===slot)
+        assert.equal(pick(names[i]),slot,key)
+        assert.equal(pick(ui.texts[i]),slot,key)
+        assert.equal(pick(marker),slot,key)
+        near(fill.w/plate.w,1-bank/loadout.length)
+        for(const other of lanes)assert.ok(Math.hypot(marker.x-other.x,marker.y-other.y)>25,key)
+        lanes.push(marker)
+      }
+      ui.draw(ui.ctx,ship,loadout[0],0,115,115,94,'battle')
+      assert.equal(pick(names[0]),-1)
+      draw()
+      assert.equal(pick(names[0]),slots[0])
+      assert.equal(ui.sheets.length,1)
     }finally{disposeTree(ship.group)}
   }
 })

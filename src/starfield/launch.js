@@ -10,11 +10,12 @@ const guided=pathCode.replace(/\bvec3\s+spine\s*\(/,`
   uniform vec4 departure;
   vec3 catalogSpine(float t,float slot,float branch);
   vec3 spine(float t,float slot,float branch){
-    if(t>=0.)return catalogSpine(t,slot,branch);
     float q=sat(1.+t/travel);
     float coast=missile()?.22:.54;
     float u=q*(1.-coast*(1.-q));
-    vec3 p=catalogSpine((u-1.)*travel,slot,branch);
+    float clock=t>=0.?t:(u-1.)*travel;
+    vec3 p=catalogSpine(clock,slot,branch);
+    if(t>=0.)return p;
     float arch=q*(1.-q);
     float bend=arch*(1.17+4.91*(1.-q));
     float rack=smoothstep(3.35,5.25,length(departure.xyz));
@@ -78,6 +79,18 @@ const ignition=`
     data=vec3(light,muzzle,lane.y);
   }
 `
+
+// Each pool entry has one immutable recipe. A compile-time profile lets
+// the driver discard unrelated branches of the shared trajectory shader.
+// Apply after the launch and optics overrides, leaving studio materials live.
+export function specializeRound(mesh){
+  const material=mesh.material
+  const shape=material?.uniforms?.shape?.value
+  if(!Number.isInteger(shape))return
+  const uniform='uniform int shape;',constant='const int shape='+shape+';'
+  material.vertexShader=material.vertexShader.replace(uniform,constant)
+  material.fragmentShader=material.fragmentShader.replace(uniform,constant)
+}
 
 // Change only the firing material of this live battery. All contact
 // shaders, meshes, clocks and palettes come from the studio recipe.

@@ -6,7 +6,8 @@ import {weaponWeight,weaponProfile} from '../packs/space/catalog.js'
 import {ordnanceTypes} from './discharge.js'
 import {bearing,facing,sectorAngle,wrap} from './tactics.js'
 import {armorSpray,fieldResponse} from './impacts.js'
-import {launchControl} from './launch.js'
+import {fitsOpening,plate,preparePlates} from './plate.js'
+import {launchControl,specializeRound} from './launch.js'
 import {weapons as loadouts} from './catalog.js'
 
 const origin=new T.Vector3()
@@ -35,26 +36,6 @@ function fitSector(actor,sites,side,axis,inv){
   }
 }
 
-// Resolve a solid plate once when a sector is exposed. The intersection
-// uses a local proxy so it does not depend on a renderer having run first.
-function plate(actor,sites){
-  const proxy=new T.Mesh(actor.armor.geometry,actor.armor.material),ray=new T.Raycaster()
-  for(let i=0;i<sites.count;i++){
-    const p=sites.points[i],n=sites.normals[i]
-    ray.ray.origin.copy(p)
-    ray.ray.direction.copy(p).normalize().negate()
-    // Through a gap in a wing or a crystal frame the next triangle can
-    // belong to the opposite flank. Never carry the strike past center.
-    ray.far=Math.max(0,p.length()-1e-6)
-    const hit=ray.intersectObject(proxy,false)[0]
-    if(hit){
-      p.copy(hit.point)
-      n.copy(hit.face.normal)
-      if(n.dot(ray.ray.direction)>0)n.negate()
-    }else p.multiplyScalar(.31)
-  }
-}
-
 function projectile(parent,id,seed){
   const group=new T.Group(),fade={value:1},solids=[]
   group.name='Battery discharge'
@@ -64,6 +45,7 @@ function projectile(parent,id,seed){
   const vectors=()=>sites.points.map(()=>new T.Vector3())
   const points=vectors(),normals=vectors(),intercepts=vectors()
   const targets={points,normals,destinations:points,count:sites.count,delay:sites.delay}
+  let exposed
   const path={releases:vectors(),intercepts},muzzle=new T.Vector3(),socket=new T.Vector3()
   const fx=createSpaceWeapon(group,{id,seed,from:muzzle,point:points[0],normal:normals[0],targets,path,
     mode:'impact',quality:'eco',lod:2,combat:true})
@@ -76,11 +58,12 @@ function projectile(parent,id,seed){
   const span=sites.delay*(sites.count-1)
   const {variant,linked}=ordnanceTypes.get(id),weight=weaponWeight(variant)
   const profile=weaponProfile(variant),guided=launchControl(group,profile)
+  group.traverse(specializeRound)
   const shock=group.getObjectByName('Contact star').material.uniforms.shockSize
   const radius=shock.value,blast=profile==='solar'?1.92:profile==='rail'?1.52:1.25
   const emitter=new T.Vector3(),release=new T.Vector3()
   let actor,gun,wing,released,start,travel,landed,missing,freeze,previous,locked,miss
-  let beam,station,tube,bounce
+  let beam,station,tube,bounce,plateVersion
   // Project the launcher into ellipsoid space before introducing the
   // small fire-control offset. The gradient gives the physical normal.
   function aim(hit){
@@ -88,7 +71,9 @@ function projectile(parent,id,seed){
     const unit=actor.unit
     const side=hit?.side??facing(unit,emitter)
     const hull=hit?!hit.shield&&!hit.broken:unit.sectors&&(!unit.shields||unit.sectors[side]<=0)
-    if(!hit&&hull&&locked===side)return
+    if(hull&&locked===side&&!hit?.deflection&&preparePlates(actor.armor.geometry)===plateVersion){
+      if(!hit||fitsOpening(actor,sites,side))return
+    }
     const body=actor.group
     point.copy(hit?.deflection??emitter).sub(body.position)
       .applyQuaternion(inv.copy(body.quaternion).invert())
@@ -103,7 +88,7 @@ function projectile(parent,id,seed){
     sites.update()
     fitSector(actor,sites,side,axis,inv)
     locked=hull?side:null
-    if(hull)plate(actor,sites)
+    if(hull)plateVersion=plate(actor,sites,side)
   }
   function followGun(elapsed){
     if(bounce||!gun.group.visible||!beam&&released===sites.count)return
@@ -179,10 +164,22 @@ function projectile(parent,id,seed){
     followGun(landed-start)
     aim(event)
     const protectedHit=event.shield||event.broken
-    shock.value=radius*(protectedHit?.79:blast)
+    shock.value=radius*(protectedHit?.6:blast)
     if(protectedHit)field.strike(event,sites,weight,!!guided)
-    else spray.burst(event,actor,sites,group,path.releases,weight)
+    spray.burst(event,actor,sites,group,path.releases,weight)
     track(0)
+    if(!event.broken||!(event.damage>0))return sites
+    // Overflow hits the plate underneath. Leave the field anchors intact
+    // so the fading breach cannot collapse onto the hull as it turns.
+    exposed??={points:vectors(),normals:vectors(),count:sites.count,delay:sites.delay}
+    for(let i=0;i<sites.count;i++){
+      exposed.points[i].copy(sites.points[i])
+      exposed.normals[i].copy(sites.normals[i])
+    }
+    plate(actor,exposed,event.side)
+    const transfer=event.damage/(event.damage+(event.absorbed??0))
+    spray.burst(event,actor,exposed,group,path.releases,weight*(.4+.6*transfer),sites)
+    return exposed
   }
   function draw(time){
     const elapsed=time-start
@@ -211,17 +208,18 @@ function projectile(parent,id,seed){
   return {id,group,launch,strike,draw,get landed(){return Math.min(landed,missing)}}
 }
 
-export function createOrdnance(parent,actors){
+export function createOrdnance(parent,actors,sparks){
   const root=new T.Group()
   root.name='Starfield ordnance'
   parent.add(root)
-  const fields=actors.map(actor=>fieldResponse(root,actor)),spray=armorSpray(root)
+  const fields=actors.map(actor=>fieldResponse(root,actor)),spray=armorSpray(root,sparks)
   const live=new Map(),pool=[]
   let disposed=false
   function prime(){
     if(disposed||pool.length)return
     const mounted=new Set()
-    for(const {unit} of actors){
+    for(const {unit,armor} of actors){
+      preparePlates(armor.geometry)
       for(const gun of unit.spec.loadout)mounted.add(gun.fx)
       if(unit.spec.wings)mounted.add(loadouts.torpedo[1].fx)
     }
@@ -254,7 +252,7 @@ export function createOrdnance(parent,actors){
   function hit(event){
     const round=live.get(event.serial)
     if(round&&round.target===event.target&&round.source===event.source){
-      round.strike(event,fields[event.target],spray)
+      return round.strike(event,fields[event.target],spray)
     }
   }
   function update(time){
