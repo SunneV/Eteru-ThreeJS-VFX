@@ -91,13 +91,15 @@ vec4 paint(Hit h){
 }
 `
 // crowded: the wishes stand in the sky, and the shells keep behind them.
+// A ring that leans too little is seen from its edge, as a bar.
+const leaning=v=>Math.sign(v)*(.55+.45*Math.abs(v)/.9)
 export function shellsOf(own,crowded){
   const {roll,direction}=own,from=roll.int(0,3),land=roll.int(0,COUNTRIES-1)
   let n=0
   return beats.map((beat,i)=>{
     const big=great.includes(beat),side=(i%2?-1:1)*direction,kind=big?[0,2][(from+n++)%2]:(from+i)%4,size=big?roll.range(2.1,2.45):roll.range(1.20,1.50)
     const place=big?seen(side*roll.range(.3,2.2),roll.range(3.0,4.0),roll.range(16.5,18)):seen(side*roll.range(2.9,4.1),roll.range(2.7,4.1),roll.range(14.5,17))
-    return {place,at:LIGHT+BEAT*beat,big,kind,size,country:(land+i*7)%COUNTRIES,lean:roll.range(-.9,.9),light:crowded?.55:1.2}
+    return {place,at:LIGHT+BEAT*beat,big,kind,size,country:(land+i*7)%COUNTRIES,lean:leaning(roll.range(-.9,.9)),light:crowded?.55:1.2}
   })
 }
 export function smallShells(w,shells){

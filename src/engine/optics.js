@@ -66,11 +66,12 @@ export const optics=/* glsl */`
   vec3 scatter(vec2 uv,vec3 bright){
     if(air<.001||economy>.5||mode>1.5)return vec3(0.);
     // The blurred light pyramid is a low-resolution integral of sources.
-    // Two shifted baselines catch fine streaks as well as broad veils.
+    // Its coarsest level is as soft as the steps are wide, so that the light
+    // runs out to both sides and never stands there as a second picture.
     vec2 dir=vec2(1.,.017)*inv*(1./inv.y);
-    vec3 sum=(texture2D(m2,uv+dir*.028).rgb+texture2D(m2,uv-dir*.028).rgb)*.096;
-    sum+=(texture2D(m3,uv+dir*.088).rgb+texture2D(m3,uv-dir*.088).rgb)*.051;
-    sum+=(texture2D(m3,uv+dir*.14).rgb+texture2D(m3,uv-dir*.14).rgb)*.02;
+    vec3 sum=(texture2D(m4,uv+dir*.030).rgb+texture2D(m4,uv-dir*.030).rgb)*.084;
+    sum+=(texture2D(m4,uv+dir*.072).rgb+texture2D(m4,uv-dir*.072).rgb)*.052;
+    sum+=(texture2D(m4,uv+dir*.118).rgb+texture2D(m4,uv-dir*.118).rgb)*.031;
     return air*(min(sum,vec3(.68))*.31+bright*.073);
   }
 `
