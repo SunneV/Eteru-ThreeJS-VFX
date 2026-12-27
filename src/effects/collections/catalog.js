@@ -169,22 +169,23 @@ export function riftCatalog(){
     ["Shadow Seam","A chain of tiny discharges crosses a narrow vertical fissure.",3.7],
     ["Celestial Abyss","A vast chasm lifts fragments as though gravity had reversed.",6.8]
   ]
+  // The last number: what lies behind it (shared/realm.js). 0 storm, 1 planet, 2 city, 3 black hole.
   const worlds=[
-    ["Andromeda","Cosmos","18083b 7855fc 72f9ff"],
-    ["Eclipse","Shadow","110622 b51047 ffc695"],
-    ["Orion Cloud","Cosmos","151443 297cfa ff9d76"],
-    ["Solar Core","Fire","420615 f34e13 ffe5a9"],
-    ["Frozen Tide","Ice","0c1950 14b2cf b5fff4"],
-    ["Illusion","Arcane","291450 ed609f fff5a9"],
-    ["Emerald Twilight","Nature","012932 12c584 e0ff9a"],
-    ["Golden Hour","Light","43193e ffa23e fffff1"],
-    ["Anomaly","Lightning","171044 647df4 f8dafa"],
-    ["Rust","Blood","280817 c92627 ffd6be"]
+    ["Andromeda","Cosmos","18083b 7855fc 72f9ff",1],
+    ["Eclipse","Shadow","110622 b51047 ffc695",3],
+    ["Orion Cloud","Cosmos","151443 297cfa ff9d76",0],
+    ["Solar Core","Fire","420615 f34e13 ffe5a9",2],
+    ["Frozen Tide","Ice","0c1950 14b2cf b5fff4",1],
+    ["Illusion","Arcane","291450 ed609f fff5a9",3],
+    ["Emerald Twilight","Nature","012932 12c584 e0ff9a",1],
+    ["Golden Hour","Light","43193e ffa23e fffff1",2],
+    ["Anomaly","Lightning","171044 647df4 f8dafa",3],
+    ["Rust","Blood","280817 c92627 ffd6be",0]
   ]
-  return forms.flatMap(([label,desc,length],a)=>worlds.map(([tag,element,pal],b)=>({
+  return forms.flatMap(([label,desc,length],a)=>worlds.map(([tag,element,pal,realm],b)=>({
     id:2501+a*10+b,cat:'spatial-rifts',kind:'rift',name:desc+' '+tag+' · '+element.toLowerCase()+'.',short:label+' · '+tag,
     colors:pal.split(' ').map(h=>'#'+h),mods:[],size:1,energy:1,duration:+(length+.12*b).toFixed(2),loop:a===4||a===6,
-    variant:10*a+b,element,scaleTag:a===6?'medium':'epic',inspiration:'Original'
+    variant:10*a+b,realm,element,scaleTag:a===6?'medium':'epic',inspiration:'Original'
   })))
 }
 
