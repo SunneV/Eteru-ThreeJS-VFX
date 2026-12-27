@@ -136,5 +136,5 @@ test('README reads the same counter as Home and never hits the tracking endpoint
   assert.equal(document.querySelector('table'),null)
   const links=[...document.querySelectorAll('p[align="center"]')].at(-1)
   assert.deepEqual([...links.querySelectorAll('a')].map(a=>a.getAttribute('href')),
-    ['https://www.youtube.com/@SunneV','https://x.com/_SunneV_'])
+    ['https://www.youtube.com/@SunneV','https://x.com/_SunneV_','https://www.tiktok.com/@sunnev5'])
 })
