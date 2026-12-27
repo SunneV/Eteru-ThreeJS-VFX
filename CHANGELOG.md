@@ -6,7 +6,9 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 - Watch a moth fly like a moth. [Moon Moth](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2849) has three pairs of wings now, and each wing swings on its own hinge with its own weight. They unfold, shiver to warm up, clap over the back and glide, the front pair always a moment ahead of the others. The hardest flap throws off small moths, and at the end the big one falls apart into them.
 - Roll the seed for another moth. The rim of every wing, the tails, the scallops, the veins and the bands are drawn anew, with moon phases, eyes, a chain of moons or clear windows painted on them.
-- Stand an effect over still water. A scene with `"stage": {"preset": "still-water"}` floods the clearing, and the water shows what stands over it: wings, sparks, sky and ridges. Every blow on the ground sends a ring out that breaks the picture.
+- Stand an effect over still water. A scene with `"stage": {"preset": "still-water"}` floods the clearing, and the water shows what stands over it: wings, sparks, sky and ridges. Every blow on the ground sends a ring out that breaks the picture. `depth` lets the lake rise over the rocks, and `petals` fall like leaves, lie down on the water and drift.
+- Look into a hole that is really black. Mist and light behind [Devoured Star](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951) no longer shine through its shadow.
+- See the drawing of [Moon Medusa](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955) through her great beat. The light runs along her canals and moons now instead of filling the bell with white.
 - See the flames of [Wings of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=433) stay short. They no longer curl into thin loops when the wings turn round.
 
 ## [2026.12.28] - 2026-12-27 · True to their matter

@@ -1,12 +1,14 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {noise3} from '../core/formKit/glsl.js'
+import {createPetals} from './petals.js'
 
 // Shallow water over the clearing. It shows a real picture of what stands over
 // it: the sky, the ridges and every effect, drawn once more from below. A blow
 // sends rings over it, and the picture breaks where they pass.
-// params: rings [[x, z, seconds, power], …], calm (1 a mirror, 0 a breeze),
-// share (size of the mirrored picture), tint.
+// params: depth (metres of water over the clearing), rings [[x, z, seconds, power], …], calm (1 a mirror, 0 a breeze),
+// share (size of the mirrored picture), tint, petals [[x, z, second it lands,
+// size], …] with petalColours [foot, middle, edge].
 const RINGS=8
 const shape=`
 varying vec3 at;
@@ -61,7 +63,9 @@ void main(){
   mirrored/=all;
   float glance=1.-clamp(dot(view,up),0.,1.),sheen=.34+.62*pow(glance,2.2);
   vec3 deep=tint*(.35+.45*lattice(vec3(at.xz*.4,second*.05)));
-  vec3 col=mix(deep,mirrored*vec3(.90,.96,1.),sheen*ready)+crest*(mirrored*1.1+haze*.5);
+  // The moon stands to the left: slopes that lean to it catch its light.
+  float glint=max(0.,dot(n,normalize(vec2(.55,-.35))))*smoothstep(30.,4.,far);
+  vec3 col=mix(deep,mirrored*vec3(.90,.96,1.),sheen*ready)+crest*(mirrored*1.1+haze*.5)+haze*glint*3.2;
   col=mix(col,haze,smoothstep(26.,64.,far)*.55);
   gl_FragColor=vec4(col,1.);
 }
@@ -69,11 +73,13 @@ void main(){
 
 export function createStillWater(params={}){
   const group=new T.Group();group.name='stage_still_water'
-  const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64}=params
+  const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,petals=[],petalColours}=params
   const uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
   const water=new T.Mesh(new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape,fragment:paint,uniforms,defines:{OCTAVES:3}}))
   water.name='Water';water.position.y=.004;water.frustumCulled=false
   group.add(water)
+  const fallen=petals.length?createPetals(petals.slice(0,128),petalColours):null
+  if(fallen)group.add(fallen.mesh)
   const eye=new T.PerspectiveCamera(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4(),aim=new T.Vector3(),from=new T.Vector3(),to=new T.Vector3(),up=new T.Vector3(0,1,0),turn=new T.Matrix4(),dims=new T.Vector2()
   let target=null,busy=false
   // The eye goes under the water by as much as it stands over it.
@@ -97,26 +103,34 @@ export function createStillWater(params={}){
     const p=eye.projectionMatrix,m=p.elements
     q.set((Math.sign(clip.x)+m[8])/m[0],(Math.sign(clip.y)+m[9])/m[5],-1,(1+m[10])/m[14])
     clip.multiplyScalar(2/clip.dot(q));m[2]=clip.x;m[6]=clip.y;m[10]=clip.z+1-.003;m[14]=clip.w
-    busy=true;group.visible=false
+    busy=true;water.visible=false
     const clear=renderer.autoClear,shadows=renderer.shadowMap.autoUpdate
     try{
       renderer.autoClear=true;renderer.shadowMap.autoUpdate=false
       renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,eye)
     }finally{
       renderer.autoClear=clear;renderer.shadowMap.autoUpdate=shadows
-      renderer.setRenderTarget(before);group.visible=true;busy=false
+      renderer.setRenderTarget(before);water.visible=true;busy=false
     }
     uniforms.picture.value=target.texture;uniforms.ready.value=1
     // The camera of this frame goes on where it was.
     const view=camera.viewport;if(view)renderer.state.viewport(view)
   }
-  const blows=rings.map(([x,z,t,power=1])=>[x,z,t,power]).sort((a,b)=>a[2]-b[2])
+  const blows=[...rings.map(([x,z,t,power=1])=>[x,z,t,power]),...petals.map(([x,z,t,scale=.34])=>[x,z,t,scale*2])].sort((a,b)=>a[2]-b[2])
+  // The same rings as in the shader, as a height.
+  const lift=(x,z,t)=>blows.reduce((sum,[bx,bz,at,power])=>{
+    const age=t-at
+    if(age<=0||age>5)return sum
+    const r=Math.hypot(x-bx,z-bz),d=r-2.5*age-.25,wide=.42+.30*age
+    return sum+power*.05*Math.exp(-d*d/(wide*wide)-.85*age)/(1+.1*r)*Math.sin(d*7.5)
+  },0)
   return {group,preset:'still-water',
     setHits(hits){for(const h of hits)if(!h.at||h.at[1]>3)continue;else blows.push([h.at[0],h.at[2],h.t,Math.min(1.6,h.power??1)]);blows.sort((a,b)=>a[2]-b[2])},
     update(t){
       uniforms.second.value=t
       const live=blows.filter(b=>b[2]<=t&&t-b[2]<5).slice(-RINGS)
       uniforms.rings.value.forEach((v,i)=>live[i]?v.set(...live[i]):v.set(0,0,0,0))
+      fallen?.update(t,lift)
     },
-    dispose(){water.geometry.dispose();water.material.dispose();target?.dispose();target=null;group.removeFromParent()}}
+    dispose(){fallen?.dispose();water.geometry.dispose();water.material.dispose();target?.dispose();target=null;group.removeFromParent()}}
 }
