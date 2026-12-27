@@ -5,7 +5,8 @@ import {battleFor} from '../src/starfield/battle.js'
 import {campaign} from '../src/starfield/campaign.js'
 import {formation} from '../src/starfield/formation.js'
 import {initial,createMission} from '../src/starfield/mission.js'
-import {ignitionLead,jumpDuration} from '../src/starfield/transit.js'
+import {jumpLens} from '../src/starfield/jumpLens.js'
+import {arrivalOpacity,ignitionLead,jumpBeat,jumpDuration,jumpCue} from '../src/starfield/transit.js'
 import {jump} from '../src/starfield/jump.js'
 
 test('jump and engine sounds fire once, on opposite sides of the dark approach',()=>{
@@ -18,12 +19,17 @@ test('jump and engine sounds fire once, on opposite sides of the dark approach',
   assert.equal(state.view,'map')
   mission.action('launch')
   assert.equal(state.intro,jumpDuration)
+  assert.ok(state.battle.rocks.length>0&&state.battle.time===0)
   mission.advance(0)
-  mission.advance(jumpDuration-ignitionLead-.001)
-  assert.deepEqual(events.filter(x=>x!=='engine'),['ignition','jump'])
+  mission.advance(jumpDuration-jumpCue-.04)
+  assert.deepEqual(events.filter(x=>x!=='engine'),['ignition','spool'])
+  mission.advance(.041)
+  assert.deepEqual(events.filter(x=>x!=='engine'),['ignition','spool','jump'])
+  mission.advance(jumpCue-ignitionLead-.002)
+  assert.deepEqual(events.filter(x=>x!=='engine'),['ignition','spool','jump'])
   mission.advance(.012)
   mission.advance(.016)
-  assert.deepEqual(events.filter(x=>x!=='engine'),['ignition','jump','ignition'])
+  assert.deepEqual(events.filter(x=>x!=='engine'),['ignition','spool','jump','ignition'])
   assert.equal(state.battle.time,0)
 })
 
@@ -129,6 +135,51 @@ test('a climbing turn leaves its true nozzle history behind, including on a fast
   assert.equal(scene.getObjectsByProperty('name','Ion exhaust').length,1)
 })
 
+test('the jump keeps every hull vertex fixed across the orbital and battle coordinate frames',()=>{
+  const actor=(x,y,z,angle)=>{
+    const group=new T.Group()
+    group.position.set(x,y,z)
+    group.rotation.set(angle*.1,angle,.047)
+    return {group,radii:new T.Vector3(4,1.2,2),unit:{radius:4,heading:-angle}}
+  }
+  const port=actor(16,3,7,-.85),pilot=actor(-52,-1,-11,1.04)
+  for(const ratio of [16/9,9/19,1]){
+    const camera=new T.PerspectiveCamera(42,ratio,.05,480)
+    camera.position.set(-7,8,2)
+    camera.lookAt(port.group.position)
+    camera.projectionMatrix.elements[8]=.13
+    camera.projectionMatrix.elements[9]=-.07
+    camera.updateMatrixWorld()
+    const original=camera.clone(),lens=jumpLens(camera)
+    const hull=[new T.Vector3(4,0,0),new T.Vector3(-3,1,1.7),new T.Vector3(-4,0,-1.7)]
+    const capture=actor=>hull.map(p=>p.clone().applyQuaternion(actor.group.quaternion)
+      .add(actor.group.position).project(camera))
+    const same=(a,b)=>a.forEach((p,i)=>assert.ok(p.distanceTo(b[i])<1e-6))
+    const before=capture(port)
+    lens.begin(port)
+    lens.apply(port,jumpDuration)
+    same(before,capture(port))
+    const crossing=(1-jumpBeat.crossing)*jumpDuration
+    lens.apply(port,crossing)
+    const source=capture(port)
+    camera.copy(original)
+    lens.apply(pilot,crossing)
+    same(source,capture(pilot))
+    camera.copy(original)
+    const after=capture(pilot)
+    lens.apply(pilot,0)
+    same(after,capture(pilot))
+  }
+})
+
+test('the title waits for the destination and clears before manual control',()=>{
+  const samples=Array.from({length:121},(_,i)=>arrivalOpacity(jumpDuration*(1-i/120)))
+  assert.ok(samples.every(p=>p>=0&&p<=1))
+  assert.ok(samples.slice(0,Math.floor(jumpBeat.open*120)).every(p=>!p))
+  assert.equal(samples[80],1)
+  assert.equal(samples.at(-1),0)
+})
+
 test('the corridor follows the bow, varies by system, reuses one draw and leaves no overlay',()=>{
   const scene=new T.Scene(),front=jump(scene)
   const mesh=scene.getObjectByName('Slipstream')
@@ -142,11 +193,16 @@ test('the corridor follows the bow, varies by system, reuses one draw and leaves
   assert.ok(mesh.visible&&bow.value.distanceTo(new T.Vector3(0,0,1))<1e-6)
   assert.deepEqual(origin.value.toArray(),[unit.x,unit.y,unit.z])
   const tone=gas.value.clone()
+  const camera=new T.PerspectiveCamera()
+  camera.position.set(-12,10,5)
+  front.update(jumpDuration*(1-jumpBeat.crossing),unit,0)
+  assert.ok(front.backdrop(camera)>camera.position.distanceTo(origin.value)+unit.radius*1.65)
   front.update(1.2,unit,1)
   assert.ok(!tone.equals(gas.value))
   front.update(1.2,unit,0)
   assert.ok(tone.equals(gas.value))
   front.update(.01,unit,0)
+  assert.equal(front.backdrop(camera),0)
   assert.equal(mesh.visible,false)
   front.update(0)
   assert.equal(mesh.visible,false)

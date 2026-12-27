@@ -1,8 +1,7 @@
 import {trackedContact} from './approach.js'
 import {classes} from '../combat/space/classes.js'
 import {bearing,clamp,degrees,distance,facing} from './tactics.js'
-import {chargeOf,percentOf,shieldColors} from './shieldStyle.js'
-import {shieldIcon} from './shieldLabels.js'
+import {chargeOf,shieldColors} from './shieldStyle.js'
 
 function brackets(ctx,x,y,r,w){
   const edge=Math.min(17,r*.51)
@@ -28,16 +27,32 @@ function scanSweep(ctx,x,y,r,t){
   ctx.restore()
 }
 
+function leader(ctx,mark,color){
+  if(!mark.guide)return
+  const dx=clamp(mark.x,mark.tx-mark.half+6,mark.tx+mark.half-6)-mark.x
+  const dy=mark.ty-4-mark.y
+  const dist=Math.hypot(dx,dy)
+  if(dist<mark.guide+21)return
+  const t=mark.guide/dist
+  ctx.strokeStyle=color+'a0'
+  ctx.lineWidth=1
+  ctx.beginPath()
+  ctx.moveTo(mark.x+dx*t,mark.y+dy*t)
+  ctx.lineTo(mark.x+dx,mark.y+dy)
+  ctx.stroke()
+}
+
 function rangeTag(ctx,x,y,label,color,layout,p){
   ctx.font='600 12px "Segoe UI",sans-serif'
   ctx.textAlign='center'
   ctx.fillStyle='rgba(2,10,19,.78)'
   const width=ctx.measureText(label).width+18
   if(layout){
-    if(!layout.place(p.tag,x,y-4,width/2,11))return
+    if(!layout.place(p.tag,x,y-4,width/2,11,!!p.guide))return
     p.tx=x=p.tag.x;p.ty=y=p.tag.y+4
-    p.half=width/2
   }
+  p.half=width/2
+  leader(ctx,p,color)
   ctx.fillRect(x-width/2,y-14,width,21)
   ctx.fillStyle=color
   ctx.fillText(label,x,y)
@@ -45,10 +60,9 @@ function rangeTag(ctx,x,y,label,color,layout,p){
 
 function targetTag(ctx,mark,title,color,enemy,player,layout,available){
   const level=chargeOf(enemy,facing(enemy,player))
-  const {hue,pearl}=shieldColors(enemy)
+  const {hue}=shieldColors(enemy)
   ctx.font='600 13px "Segoe UI",sans-serif'
-  let span=Math.min(Math.ceil(ctx.measureText(title).width)+19,available-58)
-  let w=span+58,inset=9
+  let w=Math.min(Math.ceil(ctx.measureText(title).width)+19,available),inset=9
   if(layout){
     // On the smallest landscape screens, a fresh alert may leave only
     // one corner clear. Keep the name and shield close to the brackets.
@@ -58,8 +72,7 @@ function targetTag(ctx,mark,title,color,enemy,player,layout,available){
       title=classes[enemy.key].name
       ctx.font='600 12px "Segoe UI",sans-serif'
       inset=5
-      span=Math.min(65,Math.ceil(ctx.measureText(title).width)+inset*2)
-      w=span+50
+      w=Math.min(92,Math.ceil(ctx.measureText(title).width)+inset*2)
       if(!layout.place(mark.tag,mark.tx,row,w/2,13,true))return
     }
     mark.tx=mark.tag.x;mark.ty=mark.tag.y+4
@@ -67,16 +80,14 @@ function targetTag(ctx,mark,title,color,enemy,player,layout,available){
   const {tx:x,ty:y}=mark
   const left=Math.round(x-w/2)
   mark.half=w/2
+  leader(ctx,mark,color)
   ctx.fillStyle='#030c18ed'
   ctx.beginPath()
   ctx.roundRect(left,y-17,w,25,4)
   ctx.fill()
   ctx.textAlign='left'
   ctx.fillStyle=color
-  ctx.fillText(title,left+inset,y,span-2*inset)
-  shieldIcon(ctx,left+span+4,y-4,5.7,enemy.shields?hue:'#8596a7')
-  ctx.fillStyle=level>0?pearl:'#acbbc9'
-  ctx.fillText(percentOf(level)+'%',left+span+15,y)
+  ctx.fillText(title,left+inset,y,w-2*inset)
   ctx.fillStyle=enemy.shields?hue+'4f':'#384757'
   ctx.fillRect(left,y+5,w,4)
   ctx.fillStyle=hue
@@ -86,14 +97,14 @@ function targetTag(ctx,mark,title,color,enemy,player,layout,available){
 export function contacts(ctx,lens){
   const mid={},rim={},top={},bottom={},marks=[],arrow={tag:{}}
   let count=0,width,current
-  function mark(battle,enemy){
+  function mark(battle,enemy,layout){
     const player=battle.units[0],primary=enemy===trackedContact(battle)
     const {x,y,z}=enemy,dy=enemy.rise
     lens.project(x,y,z,mid)
     const color=primary?'#ffd18e':'#ff967e'
     const range=distance(enemy,player)
     const title=classes[enemy.key].name+'   '+range.toFixed(1)+' km'
-    const {layout,side}=lens.safe
+    const {side}=lens.safe
     const min=layout?side+14:Math.min(width*.39,side+16),max=width-24
     const ceiling=lens.safe.top+18,floor=lens.safe.bottom-23
     if(!mid.visible||mid.x<min||mid.x>max||mid.y<ceiling||mid.y>floor){
@@ -125,7 +136,8 @@ export function contacts(ctx,lens){
     const p=marks[count]??={tag:{}}
     p.x=mid.x;p.y=mid.y;p.radius=Math.max(26,r);p.id=enemy.id
     const gap=primary?100:75
-    p.half=layout?0:gap
+    p.half=0
+    p.guide=lens.overview?Math.max(7,r*.65):0
     const safe=Math.min(width*.57,lens.safe.side+gap)
     p.tx=clamp(mid.x,safe,width-gap)
     p.ty=clamp(mid.y-r-10,ceiling,floor)
@@ -138,18 +150,17 @@ export function contacts(ctx,lens){
     const sweep=battle.sweep
     if(sweep?.id===enemy.id&&battle.time-sweep.time<=1.3)scanSweep(ctx,mid.x,mid.y,r,(battle.time-sweep.time)/1.3)
     if(primary)brackets(ctx,mid.x,mid.y,r,selected?'#72ffde':color)
-    const vitality=Math.ceil(enemy.hp/enemy.spec.hp*100)
-    if(primary)targetTag(ctx,p,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color,enemy,player,layout,layout?width-side-10:Infinity)
+    if(primary)targetTag(ctx,p,title,selected?'#94ffdc':color,enemy,player,layout,layout?width-side-10:Infinity)
     else rangeTag(ctx,p.tx,p.ty,title,color,layout,p)
   }
-  function draw(battle,w){
+  function draw(battle,w,layout=lens.safe.layout){
     width=w;count=0;current=battle
     ctx.save()
     ctx.beginPath()
     ctx.rect(0,lens.safe.top,width,lens.safe.bottom-lens.safe.top)
     ctx.clip()
-    mark(battle,battle.units[battle.target])
-    for(const enemy of battle.units)if(enemy.id&&enemy.hp&&enemy.id!==battle.target)mark(battle,enemy)
+    mark(battle,battle.units[battle.target],layout)
+    for(const enemy of battle.units)if(enemy.id&&enemy.hp&&enemy.id!==battle.target)mark(battle,enemy,layout)
     ctx.restore()
   }
   function pick(battle,x,y){
@@ -160,8 +171,8 @@ export function contacts(ctx,lens){
       if(!battle.units[m.id].hp)continue
       const gap=Math.hypot(x-m.x,y-m.y)
       const tag=Math.abs(x-m.tx)<m.half&&Math.abs(y-m.ty+4)<14
-      if(tag&&lens.safe.layout)return {action:'target',value:m.id}
-      if((gap<m.radius||tag)&&gap<best){best=gap;hit={action:'target',value:m.id}}
+      if(tag)return {action:'target',value:m.id,label:true}
+      if(gap<m.radius&&gap<best){best=gap;hit={action:'target',value:m.id}}
     }
     return hit
   }

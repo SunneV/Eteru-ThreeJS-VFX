@@ -1,14 +1,9 @@
 import * as T from 'three'
-import {hullHP} from './plan.js'
+import {breachSites} from './breachSites.js'
+import {breachEye,breachInputs,breachShading,localEye} from './breachSurface.js'
 
-// Six recent, distinct wounds cover a complete rocket salvo. Keep the
-// coordinates in hull space, including when a ship turns after a hit.
-const limit=6
 const uniforms=`
 uniform vec3 sunVector,planetVector,planetTint;
-uniform vec4 breaches[${limit}];
-uniform int woundCount;
-uniform float scorchSize;
 uniform vec3 hullSize;
 uniform vec4 cabin,hearths[3];
 uniform float decks;
@@ -67,50 +62,14 @@ const finish=`
   outgoingLight+=glint*(.065*key*rim+.075*sheen+.27*sheen*sheen*sheen)*(1.-.86*level*seam);
 
   /*gloss*/
-  // Cool a hot annulus into exposed metal surrounded by soot. Sample
-  // only the nearest wound so repeated hits cannot overlap to white.
-  vec3 offset=vec3(0.);
-  float radius2=2.56;
-  float age=0.;
-  for(int i=0;i<${limit};i++){
-    if(i>=woundCount)break;
-    vec3 delta=(facetPos-breaches[i].xyz)/scorchSize;
-    float d2=dot(delta,delta);
-    if(d2<radius2){
-      age=breaches[i].w;
-      radius2=d2;
-      offset=delta;
-    }
-  }
-  if(radius2<2.56){
-    float size=.36+.64*smoothstep(0.,.093,age);
-    float radius=sqrt(radius2)/size;
-    vec2 uv=plane.x>max(plane.y,plane.z)?offset.zy:plane.z>plane.y?offset.xy:offset.xz;
-    float grain=patina(uv*5.+facetPos.xz);
-    float pitting=patina(uv*18.+.86*grain);
-    float bite=.46*(grain-.5)+.2*(pitting-.5);
-    float radial=radius+mix(.34,1.,level)*bite+.1*level*(stamp-.5);
-    float smoke=1.-smoothstep(.54,1.4,radial);
-    float pit=1.-smoothstep(.16,.42,radial);
-    float ring=1.-smoothstep(.024,.158,abs(radial-.48));
-    float spoke=patina(11.*uv/(length(uv)+.032)+.93*grain);
-    float tear=smoothstep(.72,.86,spoke)*smoothstep(.31,.59,radial);
-    float glow=exp(-age*1.12);
-    float fracture=smoke*(.68*seam*level+1.94*tear);
-    outgoingLight*=1.-.92*smoke;
-    outgoingLight+=vec3(.056,.05,.043)*ring*(1.-glow)*pitting;
-    outgoingLight+=vec3(1.64,.124,.012)*glow*(.096*smoke+ring*(.28+1.15*pitting)+.84*fracture);
-    outgoingLight+=vec3(4.,1.41,.2)*glow*glow*(exp(-3.3*age)*pit+1.17*ring*smoothstep(.48,.92,grain+pitting*.29));
-  }
 `
 
 export function temper(){
-  const wounds=Array.from({length:limit},()=>new T.Vector4())
-  const count={value:0}
+  const sites=breachSites()
   const parameters={
     sunVector:{value:new T.Vector3(0,1,0)},planetVector:{value:new T.Vector3(0,0,-1)},
     planetTint:{value:new T.Vector3(.6,.7,.9)},
-    breaches:{value:wounds},woundCount:count,scorchSize:{value:1}
+    ...sites.parameters
   }
   // A finish has a gloss and says in `lodging` which parts may have windows.
   // Set once by the shipyard: extent, window light, how far from the keel
@@ -119,31 +78,17 @@ export function temper(){
     hearths:{value:Array.from({length:3},()=>new T.Vector4())}}
   function bind(program,gloss=''){
     Object.assign(program.uniforms,parameters,trim)
-    program.fragmentShader=uniforms+program.fragmentShader.replace('#include <opaque_fragment>',finish.replace('/*gloss*/',gloss&&gloss+cabins)+'\n#include <opaque_fragment>')
+    const limit=sites.limit()
+    program.vertexShader=breachEye+program.vertexShader.replace('#include <project_vertex>','$&\n'+localEye)
+    const coat=finish.replace('/*gloss*/',gloss&&gloss+cabins)
+    program.fragmentShader=uniforms+breachInputs(limit)+program.fragmentShader
+      .replace('#include <opaque_fragment>',coat+breachShading(limit)+'\n#include <opaque_fragment>')
   }
   function prepare(world,plan,unit,packets){
     parameters.sunVector.value.copy(world.sun)
     parameters.planetVector.value.copy(world.direction)
     parameters.planetTint.value.copy(world.uniforms.air.value).normalize()
-    parameters.scorchSize.value=(.29+.17*Math.sqrt(unit.capacity/hullHP))*Math.sqrt(plan.config.force/100)
-    // A live formation reuses these slots. Both the wound position and
-    // its contact time may change after the material is prepared.
-    const sites=unit.damage.map(hit=>({hit,point:packets[hit.battery].anchors[hit.index]}))
-    const gap=parameters.scorchSize.value**2*.09
-    const temp=new T.Vector3()
-    return t=>{
-      count.value=0
-      if(t>=unit.destroyed)return
-      for(let i=sites.length-1;i>=0&&count.value<limit;i--){
-        const {hit:{contact},point}=sites[i]
-        if(contact>t)continue
-        let overlap=false
-        for(let j=0;j<count.value;j++){
-          if(temp.copy(wounds[j]).distanceToSquared(point)<gap){overlap=true;break}
-        }
-        if(!overlap)wounds[count.value++].set(point.x,point.y,point.z,(t-contact)*plan.rate)
-      }
-    }
+    return sites.prepare(plan,unit,packets,trim.hullSize.value)
   }
   return {bind,prepare,trim}
 }

@@ -68,6 +68,9 @@ test('a heavy battery commits to its predicted path, charges energy on release a
 
 test('a fast lateral turn lets a fighter clear the telegraphed rail shot without receiving a hit',()=>{
   const battle=battleFor(campaign({cleared:2,auto:false}),2),[hero,foe]=battle.units
+  // The target dodges a locked shot in open space. A blocked firing run
+  // would turn the gunner away before the lock can even start.
+  battle.rocks=[]
   let miss,foundHit=false
   for(let n=0;n<360;n++){
     if(foe.lock&&!miss){command(battle,'course',Math.PI/2);command(battle,'speed',1)}

@@ -1,3 +1,4 @@
+import {carrierSystems} from './carrierSystems.js'
 import {kestrel} from './kestrel.js'
 import {launchGuides} from './fittings.js'
 import {monolith} from './monolith.js'
@@ -155,6 +156,7 @@ export function aerie(d,small){
   body(ochre,[[-5.431,-.228,0,.103,.327],[-4.321,-.619,0,.158,.498],
     [-2.734,-.771,0,.144,.358],[-1.478,-.529,0,.193,.374],[3.711,-.11,0,.047,.146]],8,2,.69)
   island(d,small,dock)
+  carrierSystems(d,small,guide)
   for(const s of pair){
     drives(d,small,dock,s)
     hangar(d,small,dock,s,guide)

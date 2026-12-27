@@ -2,13 +2,14 @@ import * as T from 'three'
 import {trackedContact} from './approach.js'
 import {disposeTree} from '../core/dispose.js'
 import {graphicsQuality} from './quality.js'
-import {shieldTint} from './shieldStyle.js'
+import {combatImpulse} from './combatImpulse.js'
 import {director} from './camera.js'
 import {formation,portModelKey} from './formation.js'
 import {firstDraw} from './firstDraw.js'
 import {pilot} from './flight.js'
 import {createOverlay} from './overlay.js'
 import {createSky} from './sky.js'
+import {navigationChart} from './navigationChart.js'
 import {createDock} from './dock.js'
 import {createFlightDeck} from './flightDeck.js'
 import {jump} from './jump.js'
@@ -17,7 +18,8 @@ import {rockField} from './rockField.js'
 import {firingRange} from './gunnery.js'
 import {createDiagram} from './diagram.js'
 import {bearing} from './tactics.js'
-import {jumpDuration} from './transit.js'
+import {jumpBeat,jumpDuration} from './transit.js'
+import {departureGain,jumpLens} from './jumpLens.js'
 import {touchFrame} from './touchFrame.js'
 
 function light(scene,color,power,x,y,z){
@@ -31,15 +33,19 @@ export function createStarfieldStage(root,settings={}){
   const canvas=root.querySelector('.sf-space'),hud=root.querySelector('.sf-range')
   const renderer=new T.WebGLRenderer({canvas,antialias:quality.antialias,powerPreference:'high-performance'})
   const range=firingRange(renderer)
-  const scene=new T.Scene(),sky=createSky(scene,quality),warp=jump(scene),dust=drift(scene,quality)
+  const scene=new T.Scene(),sky=createSky(scene,quality),warp=jump(scene,quality),dust=drift(scene,quality)
+  const chart=navigationChart(scene,quality)
   const lens=director(),overlay=createOverlay(hud,lens),schematic=createDiagram()
+  const transit=jumpLens(lens.camera)
   const dock=createDock(scene),grid=createFlightDeck(scene),rocks=rockField(scene,quality)
   scene.add(new T.HemisphereLight('#e4efff','#787b9a',1.22))
   light(scene,'#ffe9c2',2.45,7,10,3)
   light(scene,'#68bdff',4.35,-4,4,-7)
   light(scene,'#b7d0f0',1.2,-4,-1,5)
   const flash=new T.PointLight(0xff9a5c,0,33,1.42)
+  const response=combatImpulse(lens,flash,dust)
   scene.add(flash)
+  let launchView=null
   let mode='dock',index=0,flight,battle,viewport,dirty=true,disposed=false,signature=''
   let width=1,height=1,dpr=1,candidate=null,pending=0,waiting=null,prepared=null,charge=0,warm
   const resize=new ResizeObserver(()=>{dirty=true})
@@ -78,6 +84,7 @@ export function createStarfieldStage(root,settings={}){
     dirty=false
     const rect=root.getBoundingClientRect()
     const frame=viewport?.getBoundingClientRect()??rect
+    chart.measure(viewport,rect,frame)
     range.size(rect)
     width=Math.max(1,rect.width)
     height=Math.max(1,rect.height)
@@ -103,7 +110,7 @@ export function createStarfieldStage(root,settings={}){
   // Never draw the spare formation or transfer it across a refit.
   function compile(plan){
     if(disposed||plan!==candidate)return
-    const batch=formation(scene,plan.units,plan.index,plan,quality)
+    const batch=formation(scene,plan.units,plan.index,plan,quality,response)
     batch.root.visible=false
     prepared=batch
     drawBriefing()
@@ -136,6 +143,10 @@ export function createStarfieldStage(root,settings={}){
     if(plan)pending=setTimeout(()=>compile(plan),mode==='map'?65:330)
   }
   function configure(view,system,arg){
+    if(view==='battle'&&battle!==arg){
+      launchView=!battle&&flight?{index,mode}:null
+      transit.begin(launchView?flight.actors[0]:null)
+    }
     index=system
     const changed=mode!==view
     mode=view
@@ -148,9 +159,10 @@ export function createStarfieldStage(root,settings={}){
       flash.intensity=0
       charge=0
       dock.hide()
-      if(!waiting)takeOff()
+      if(!launchView&&!waiting)takeOff()
       return
     }
+    launchView=null
     if(battle)reserve(null)
     warm=null
     battle=null
@@ -166,6 +178,7 @@ export function createStarfieldStage(root,settings={}){
     lens.reset()
   }
   function takeOff(){
+    launchView=null
     flight?.dispose()
     flight=prepared
     flight.root.visible=true
@@ -174,58 +187,52 @@ export function createStarfieldStage(root,settings={}){
     signature=''
     lens.reset()
   }
-  function hit(event){
-    const actor=flight.actors[event.target]
-    const power=event.type==='reactor'?(event.capital?1.32:.92):event.broken?.72:event.shield?.16:.38
-    const site=actor.impact
-    if(event.type==='hit'&&event.serial===site.serial){
-      flash.position.copy(site.point).addScaledVector(site.normal,.58)
-    }else{
-      flash.position.copy(actor.group.position)
-      flash.position.y+=actor.radii.y
-    }
-    flash.color.set(event.shield&&!event.broken?shieldTint(actor):'#ffb357')
-    flash.intensity=power*(event.type==='reactor'?127:84)
-    dust.pulse(flash.position,flash.color,event.time,power*1.6)
-    lens.shake(power)
-  }
   const empty=[]
-  function render(time,dt,state){
+  function render(time,dt,state,elapsed=dt/(state.rate||1)){
     if(disposed)return
     if(dirty)measure()
     else if(root.dataset.detail!==quality.level)resolution()
-    if(battle&&prepared&&!waiting)takeOff()
+    const phase=1-state.intro/jumpDuration
+    if(battle&&prepared&&!waiting&&(!launchView||phase>=jumpBeat.crossing))takeOff()
     const ready=battle&&!prepared
     const events=ready?battle.events:empty
     const intro=state.intro
     const actor=flight.actors[0]
     const progress=battle?1:state.departure
-    if(ready)lens.tactical(battle,dt,intro)
+    // Manual camera input stays at real speed in both tactical time modes.
+    if(ready)lens.tactical(battle,battle.plan?elapsed:dt,intro,elapsed)
     else lens.harbor(time,dt,actor,progress,mode==='dock',mode==='hangar'||mode==='refit')
-    sky.update(time,width/height,mode==='dock'?0:index,ready?'battle':mode,.46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
-    sky.rocks(ready?battle:null)
-    if(battle&&prepared)charge+=dt
-    warp.update(intro,ready?battle.units[0]:null,index,charge)
-    grid(ready?battle:null,lens,intro,state,width,height,overlay.hover)
     if(!ready){
       const thrust=T.MathUtils.smoothstep(progress,.14,.62)
+      actor.unit.departureGain=launchView?departureGain(phase):1
       actor.unit.throttle=thrust*.8
       actor.unit.velocity=thrust*actor.unit.spec.speed
       flash.position.set(-1,4,-5)
       flash.color.set('#60a6da')
       flash.intensity=9*(1-progress)
     }
-    flight.update(ready?battle.time:time,dt,events,ready?intro:0)
-    dust.update(ready&&intro<.34?battle.units[0]:null,battle?.time,canvas.width,canvas.height,flight,lens.camera)
-    if(!ready)dock.update(actor,time,progress)
-    rocks.draw(ready&&intro<.2?battle:null,events,lens.camera)
-    for(const event of events)if(event.type==='rockHit'||event.type==='debrisHit'){
-      flash.position.copy(event.point)
-      flash.color.set(event.weapon==='beam'?'#9ae7ff':'#ff9b40')
-      flash.intensity=event.broken?71:31
-      dust.pulse(flash.position,flash.color,event.time,event.broken?.68:.27)
+    const showingMap=mode==='map'
+    flight.root.visible=!showingMap
+    if(showingMap)chart.draw(index,width,height,dt*(state.orbitRate??1),state.freezeOrbits)
+    else flight.update(ready?battle.time:time,dt,events,ready?intro:0)
+    const drive=battle&&intro>0?transit.apply(actor,intro):null
+    const view=launchView?.mode??mode
+    sky.update(time,width/height,showingMap||view==='dock'?0:launchView?.index??index,view,
+      .46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
+    sky.rocks(ready?battle:null)
+    if(battle&&waiting)charge+=dt
+    warp.update(intro,drive,index,charge)
+    grid(ready?battle:null,lens,intro,state,width,height,overlay.hover)
+    if(drive&&phase<.38){
+      const kick=Math.exp(-((phase-jumpBeat.impact)**2)/.0019)
+      flash.position.copy(drive).addScaledVector(drive.axis,-drive.radius*1.16)
+      flash.color.set('#8dddff')
+      flash.intensity=drive.radius**1.25*(8*phase*(1-T.MathUtils.smoothstep(phase,.21,.38))+65*kick)
     }
-    for(const event of events)if(event.type==='hit'||event.type==='reactor')hit(event)
+    dust.update(ready&&intro<.34?battle.units[0]:null,battle?.time,canvas.width,canvas.height,flight,lens.camera)
+    if(showingMap)dock.hide()
+    else if(!ready)dock.update(actor,time,progress)
+    rocks.draw(ready?battle:null,events,lens.camera,warp.backdrop(lens.camera))
     if(warm&&(!ready||!warm(lens.camera,intro,battle)))warm=null
     renderer.render(scene,lens.camera)
     range.render(dt,width,height)
@@ -257,6 +264,7 @@ export function createStarfieldStage(root,settings={}){
     resize.disconnect()
     flight?.dispose()
     prepared?.dispose()
+    chart.dispose()
     sky.dispose()
     rocks.dispose()
     range.dispose()

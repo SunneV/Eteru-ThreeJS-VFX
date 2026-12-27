@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {pathCode,wakeVertex} from '../packs/space/trajectory.js'
 import {laserOptics} from './laserOptics.js'
+import {fitMuzzle,massGauge} from './fireOptics.js'
+import {railOptics} from './railOptics.js'
 import {headVertex} from '../packs/space/payload.js'
 
 // The hull, both nozzles, delayed wake samples and smoke must all bend
@@ -13,9 +15,13 @@ const guided=pathCode.replace(/\bvec3\s+spine\s*\(/,`
     float q=sat(1.+t/travel);
     float coast=missile()?.22:.54;
     float u=q*(1.-coast*(1.-q));
-    float clock=t>=0.?t:(u-1.)*travel;
+    bool fixedTrack=t>=0.;
+    #ifdef ROCK_PATH
+      fixedTrack=fixedTrack||routed;
+    #endif
+    float clock=fixedTrack?t:(u-1.)*travel;
     vec3 p=catalogSpine(clock,slot,branch);
-    if(t>=0.)return p;
+    if(fixedTrack)return p;
     float arch=q*(1.-q);
     float bend=arch*(1.17+4.91*(1.-q));
     float rack=smoothstep(3.35,5.25,length(departure.xyz));
@@ -39,7 +45,10 @@ const trail=`
   void main(){
     catalogWake();
     float fired=age-mod(lane.x,count)*delay+travel;
-    beam.z*=.13+.87*smoothstep(.03,.14,fired);
+    float ignition=smoothstep(.03,.14,fired);
+    float motor=missile()?smoothstep(.76,1.,beam.x):0.;
+    float thrust=motor*(.81+.34*sin(78.*beam.x-seconds*17.));
+    beam.z*=.09+(.91+thrust)*ignition;
   }
 `
 
@@ -49,34 +58,25 @@ const ignition=`
   varying vec2 uv0;
   varying vec3 data;
   void main(){
-    float slot=mod(lane.x,count), muzzle=step(count,lane.x);
+    float slot=lane.x;
     float t=age-slot*delay;
     float elapsed=t+travel;
     float q=elapsed/min(.24,travel*.32);
     float start=smoothstep(.22,.71,q);
     float spark=exp(-19.*sq(q-.77));
-    float flare=step(0.,q)*(1.-smoothstep(.0,.57,q));
-    float size,light;
-    vec3 p;
-    if(muzzle>.5){
-      p=releases[int(slot)];
-      size=(shape==SOLAR?.98:.73)*(.57+.43*flare);
-      light=flare*.76;
-    }else{
-      p=spine(t,slot,0.);
-      if(missile())p=motor(p,t,slot);
-      size=(missile()?calibre*1.04:1.04)*(.54+.46*start+.31*spark);
-      light=step(0.,q)*residual(t)*(.26+.79*start+.56*spark);
-      if(shape==PULSE||shape==COMET){
-        size=shape==PULSE?.62:.72;
-        light=step(0.,q)*residual(t);
-      }
+    vec3 p=spine(t,slot,0.);
+    if(missile())p=motor(p,t,slot);
+    float size=(missile()?calibre*1.04:1.04)*(.54+.46*start+.31*spark);
+    float light=step(0.,q)*residual(t)*(.26+.79*start+.56*spark);
+    if(shape==PULSE||shape==COMET){
+      size=shape==PULSE?.62:.72;
+      light=step(0.,q)*residual(t);
     }
     uv0=vec2(2.*position.x-1.,position.y);
     vec4 eye=modelViewMatrix*vec4(p,1.);
     eye.xy+=uv0*size*pixelScale();
     gl_Position=projectionMatrix*eye;
-    data=vec3(light,muzzle,lane.y);
+    data=vec3(light,0.,start);
   }
 `
 
@@ -88,23 +88,42 @@ export function specializeRound(mesh){
   const shape=material?.uniforms?.shape?.value
   if(!Number.isInteger(shape))return
   const uniform='uniform int shape;',constant='const int shape='+shape+';'
-  material.vertexShader=material.vertexShader.replace(uniform,constant)
+  // A single round never indexes another shot. Constant offsets avoid
+  // indexing six moving targets for every tangent sample on software GPUs.
+  let vertex=material.vertexShader
+  if(material.uniforms.count?.value===1&&vertex.includes('delay,count,pierce')){
+    vertex=vertex.replaceAll('[int(slot)]','[0]').replace('delay,count,pierce','delay,pierce')
+      .replace(uniform,'const float count=1.;\n'+uniform)
+  }
+  material.vertexShader=vertex.replace(uniform,constant)
   material.fragmentShader=material.fragmentShader.replace(uniform,constant)
 }
 
 // Change only the firing material of this live battery. All contact
 // shaders, meshes, clocks and palettes come from the studio recipe.
 export function launchControl(group,profile){
-  const head=group.getObjectByName('Muzzle and payload').material
-  const u=head.uniforms
-  const impulse={pulse:1.21,comet:1.17,rail:1.68,laser:1.31,twin:1.14,arc:1.32}
+  const head=group.getObjectByName('Muzzle and payload')
+  const u=head.material.uniforms
+  const impulse={pulse:1.21,comet:1.17,rail:2.06,laser:1.31,twin:1.14,arc:1.32}
   u.weight.value*=impulse[profile]??1
+  const guidedRound=['solar','swarm','rocket'].includes(profile)
+  const volley=profile==='pulse'||profile==='comet'
   if(profile==='twin'||profile==='laser')laserOptics(group,profile==='twin')
-  if(profile==='pulse'||profile==='comet'){
-    head.vertexShader=head.vertexShader.replace(headVertex,pathCode+ignition)
-    u.spread.value*=profile==='pulse'?1.42:1.16
+  else{
+    fitMuzzle(head,guidedRound||volley?pathCode+ignition:headVertex)
+    u.bore.value=massGauge(group.scale.x)
+    if(profile==='rail')railOptics(group,u.bore)
+    if(volley)u.spread.value*=profile==='pulse'?1.42:1.16
+    if(profile==='crescent'){
+      // Open the arc while keeping the twist close to the firing line.
+      u.unitSize.value*=1.43
+      u.spread.value*=.81
+      const tips=group.getObjectByName('Wingtip filaments').material
+      tips.vertexShader=tips.vertexShader.replace('(.015+.043*lane.z)','(.051+.076*lane.z)')
+      tips.fragmentShader=tips.fragmentShader.replace('ridge(wake.y,4.)','1.65*ridge(wake.y,2.52)')
+    }
   }
-  if(!['solar','swarm','rocket'].includes(profile))return null
+  if(!guidedRound)return null
   const departure=new T.Vector4(),direction=new T.Vector3(),flank=new T.Vector3()
   const envelope=new T.Frustum()
   let padding=0
@@ -112,8 +131,7 @@ export function launchControl(group,profile){
     const shader=mesh.material
     if(!shader?.vertexShader?.includes(pathCode))return
     const vertex=shader.vertexShader
-    if(vertex.includes(headVertex))shader.vertexShader=vertex.replace(headVertex,guided+ignition)
-    else if(vertex.includes(wakeVertex))shader.vertexShader=vertex.replace(wakeVertex,trail)
+    if(vertex.includes(wakeVertex))shader.vertexShader=vertex.replace(wakeVertex,trail)
     else shader.vertexShader=vertex.replace(pathCode,guided)
     shader.uniforms.departure={value:departure}
     // The catalog culls against a straight chord. Expand its six planes

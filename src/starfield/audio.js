@@ -23,7 +23,8 @@ const cues={
   alert:clip(alarm,'alert',.31,.45),
   shieldUp:clip(panel,'shieldUp',.3,.16),
   shieldDown:clip(panel,'shieldDown',.3,.16),
-  jump:clip(heavy,'jump',.63,.19),
+  spool:clip(hits,'inhale',.46,.21,1.17),
+  jump:clip(heavy,'jump',.78,.19),
   ignition:clip(heavy,'ignition',.54,.5),
   launch:clip(guns,'flyby',.45,.65),
   shield:clip(hits,'field',.54,.085),
@@ -33,6 +34,7 @@ const cues={
   explosion:clip(heavy,'core',.83,.21,.97),
   burst:clip(heavy,'burst',.82,.16,1.06),
   debris:clip(hits,'debris',.44,.28),
+  shear:clip(hits,'shear',.36,.18,1.31),
   victory:clip(result,'victory',.31,.7),
   defeat:clip(result,'shear',.49,.7,.85)
 }
@@ -64,7 +66,7 @@ function controls(ctx,bank){
 
 const names=['drive',...Object.values(cues).map(c=>c.name),...Object.values(weapons).map(c=>c.name)]
 // Load the first take of each instrument before filling in its variations.
-const recordings=names.flatMap(name=>Array.from({length:takes[name]||0},(_,index)=>({name,index})))
+const recordings=[...new Set(names)].flatMap(name=>Array.from({length:takes[name]||0},(_,index)=>({name,index})))
   .sort((a,b)=>a.index-b.index)
 export const recordingCount=recordings.length
 
@@ -161,7 +163,7 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     // Alternate above and below the nominal pitch, including when a
     // single take is available. Keep timed pre-flashes synchronized.
     const combat=group===guns||group===hits||cue===cues.break||cue===cues.burst||cue===cues.explosion
-    if(combat&&cue!==cues.inhale){
+    if(combat&&cue!==cues.inhale&&cue!==cues.spool){
       take.sign*=-1
       const variation=1+take.sign*(.012+.021*next())
       source.playbackRate.value=rate*variation*tone*(enemy?.87:1)

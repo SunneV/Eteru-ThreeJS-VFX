@@ -51,20 +51,29 @@ void main(){
 // Two opposing rangefinder discs inside the hollow spire.
 function sextant(add,t,n){
   const [x,y,r]=scanner,step=Math.PI*2/n,len=2*r*Math.tan(.5*step)
+  const yaw=.392*t,ca=Math.cos(yaw),sa=Math.sin(yaw)
   for(const s of pair)for(let i=0;i<n;i++){
-    const a=step*i+s*t*(s>0?.861:.549)
-    add(x+r*Math.cos(a),y+r*Math.sin(a),s*.089,len,i%3?.064:.093,.122,a-Math.PI/2)
+    const a=step*i+s*t*(s>0?.861:.549),lateral=r*Math.cos(a),z=s*.089
+    add(x+lateral*ca+z*sa,y+r*Math.sin(a),z*ca-lateral*sa,len,i%3?.064:.093,.122,a-Math.PI/2,yaw)
   }
 }
 
-// The split accelerator cycles its induction shoes along the outside
-// edges. No part crosses the emitter or sweeps through a turret.
+// The return stroke travels from the axial rails to the four aft
+// dampers. One bank includes a forward pair and its two return shoes.
 function inductor(add,t,n){
-  for(const s of pair)for(let i=0;i<n;i++){
-    const u=.5+.5*Math.sin(t*1.74-i*.64)
-    const x=1.579+i*.416+.631*u
-    const z=.544-.104*(x-1.436)
-    add(x,.042,s*z,.364,.13,.142,1.161,s*Math.PI/2)
+  for(const s of pair){
+    const count=2*n-2
+    for(let i=0;i<count;i++){
+      const blend=i/(count-1),u=.5+.5*Math.sin(t*1.74-blend*1.92)
+      const x=1.579+blend*1.248+.631*u
+      const z=.544-.104*(x-1.436)+.128*Math.max(0,x-2.56)
+      add(x,.042,s*z,.364,.13,.142,1.161,s*Math.PI/2)
+    }
+    const compression=.5-.5*Math.sin(t*1.74-2.06)
+    const z=.441+.336*compression
+    for(const side of pair){
+      add(-2.951-.523*(z-.79),side*(.099+.59*z),s*z,.369,.086,.165,0,0,-.523*s*side)
+    }
   }
 }
 
@@ -72,29 +81,38 @@ function inductor(add,t,n){
 // remain below the broadside fire line, even at full extension.
 function shutters(add,t,n){
   for(const s of pair)for(let i=0;i<n;i++){
-    const u=i/(n-1),a=.532+.421*Math.sin(1.364*t-i*.65)
+    const u=i/(n-1),a=.57+.48*Math.sin(1.219*t-u*3.48+s*.416)
     const x=-.895+1.031*u,z=2.631-.357*u
     const rise=.208*Math.sin(a),span=.208*Math.cos(a)
-    add(x+.417*span,-.12+.104*x+rise,s*(z+.909*span),.416,.052,.154,a,-s*1.141)
+    add(x+.417*span,-.12+.104*x+rise,s*(z+.909*span),.416,.067,.176,a,-s*1.141)
   }
 }
 
-// Recovery cranes unfold below the roof of the side galleries. The two
-// launch catapults at |z| = 1.66 remain clear through the entire cycle.
+// Two launch cradles make staggered strokes along the axial rails. Their
+// folding clamps never reach the live sortie exit (x = 3.78). In the side
+// gallery the remaining three pieces form the folding recovery crane.
 function gantry(add,t,n){
-  for(const s of pair)for(let i=0;i<n;i++){
-    const x=-.411+i*1.16,z=4.279-i*.201,y=.583-i*.077
-    const a=-.901+.537*Math.sin(.851*t-.739*i)
-    const arm=.553-.083*i,forearm=.391-.052*i
-    const dx=Math.cos(a),dy=Math.sin(a)
-    add(x+.5*arm*dx,y+.5*arm*dy,s*z,arm+.053,.157,.259,a)
-    add(x+(arm-.5*forearm)*dx,y+(arm+.5*forearm)*dy,s*z,forearm+.049,.108,.187,-Math.PI-a)
-    add(x+(arm-forearm)*dx,y+(arm+forearm)*dy,s*z,.332,.122,.251,.047)
+  for(const s of pair){
+    const cycle=t*.824+s*.841
+    const a=-.901+.537*Math.sin(cycle),dx=Math.cos(a),dy=Math.sin(a)
+    const z=4.279*s
+    add(-.411+.276*dx,.583+.276*dy,z,.606,.157,.259,a)
+    add(-.411+.358*dx,.583+.358*dy,z,.44,.108,.187,-Math.PI-a)
+    add(-.411+.162*dx,.583+.162*dy,z,.332,.122,.251,.047)
+    for(let i=0;i<n-1;i++){
+      const load=.5-.5*Math.cos(cycle*1.52-.93*i)
+      const x=-1.636+1.91*i+1.487*load
+      add(x,.553,1.66*s,.792,.19,.207,.013)
+      for(const wing of pair){
+        const lift=.118+.157*load
+        add(x-.171,.555+lift*.295,1.66*s+.167*wing,.453,.093,.132,lift,.514*wing)
+      }
+    }
   }
 }
 
 const rigs={
-  caldera:[sextant,10,8,2],arbalest:[inductor,4,3,2],
+  caldera:[sextant,10,8,2],arbalest:[inductor,3,2,4],
   vesper:[shutters,6,4,2],aerie:[gantry,3,2,6]
 }
 

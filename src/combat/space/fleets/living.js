@@ -1,5 +1,6 @@
 import {scute} from '../forms.js'
 import {livingSkin} from './livingSkin.js'
+import {baleen,reservoir,sickles} from './livingAnatomy.js'
 
 // Brood. Nothing here is built: a spine grows, shells overlap on its back,
 // ribs hang below it. Coordinates are [x,y,z,half-height,half-width] along
@@ -37,7 +38,7 @@ function carapace(d,at,{from,to,count,reach=1.75,wall=.1,flare=.2,sides=8,spike=
 
 // A fleshy funnel around a drive. The light sits inside its rim.
 function siphon(d,x,y,z,r,color=flesh){
-  d.tube(color,{sides:10,steps:3,seed:x},[x+r*4.2,y*.86,z*.7,r*.4,r*.35],[x+r*2,y*.97,z*.95,r*1.22,r*1.1],
+  d.tube(color,{sides:8,steps:2,seed:x},[x+r*4.2,y*.86,z*.7,r*.4,r*.35],[x+r*2,y*.97,z*.95,r*1.22,r*1.1],
     [x+r*.6,y,z,r*1.02,r*.98],[x,y,z,r*1.3,r*1.26])
   d.vent(rose,x-.012,y,z,r*.66)
 }
@@ -47,11 +48,11 @@ const bulb=(d,color,x,y,z,r,options)=>d.tube(color,{sides:6,steps:2,light:1,...o
 
 // Lamprey. A hooked mouth on a bent spine, two sickles swept forward.
 function lamprey(d,small){
-  const steps=small?2:3,sides=small?7:11
+  const steps=small?2:3,sides=small?6:9
   const body=[[-1.7,.02,0,.13,.12],[-.95,.05,0,.3,.29],[0,.16,0,.46,.42],[.8,.2,0,.43,.42],[1.5,.08,0,.3,.33],[2.02,0,0,.25,.28]]
   const at=outline(body)
   d.tube(hide,{sides,steps},...body)
-  carapace(d,at,{from:1.72,to:-1.35,count:small?4:6,sides:small?5:7,spike:small?0:.25,reach:1.731,flare:.33})
+  carapace(d,at,{from:1.72,to:-1.35,count:small?4:6,sides:small?4:6,spike:small?0:.25,reach:1.731,flare:.33})
   d.tube(plum,{sides:small?6:8,steps,sway:.5,seed:2},[-1.5,.03,0,.17,.14],[-2.3,.16,0,.11,.08],[-3,.52,0,.12,.035],[-3.5,1.02,0,.07,.015],[-3.6,1.32,0,0,0])
   // The mouth: a hot throat behind four hooks that spread before a bite.
   d.tube(ink,{sides:10,steps:1},[1.95,0,0,.3,.32],[2.13,0,0,.33,.35])
@@ -102,7 +103,7 @@ function lamprey(d,small){
       d.tube(horn,{sides:4,steps:1,light:-1,sway:.08,seed:s},[1.16+1.52*a,.386-.455*a,z*s,.079,.049],
         [1.32+1.52*a,.221-.49*a,(z-.37+.19*a)*s,0,0])
     }
-    bulb(d,mint,1.1,.26,.36*s,.045)
+    bulb(d,mint,1.1,.26,.36*s,.045,{sides:5,steps:1})
     // Paired gills flush in sequence along the back of each sickle.
     for(let i=0;i<3;i++){
       const x=-.268+.251*i,z=2.105+.212*i
@@ -114,7 +115,8 @@ function lamprey(d,small){
       [-2.05,-.42-.12*i,(.3+.25*i)*s,.032,.032],[-3.2,-.35-.3*i,(.38+.4*i)*s,0,0])
     for(let i=0;i<3;i++)bulb(d,rose,.75-.5*i,-.06-.02*i,(.381-.011*i)*s,.063)
   }
-  return d.finish({skin:livingSkin})
+  sickles(d,small)
+  return d.finish({skin:()=>livingSkin(3.21,.82,3.07/(small?4:6)*.8,'#6aecde')})
 }
 
 // Thresher. A flat armoured head with pincers, an open cage of ribs around
@@ -124,7 +126,7 @@ function thresher(d,small){
   const body=[[-3.7,.28,0,.24,.2],[-2.7,.3,0,.5,.55],[-1.2,.5,0,.55,.8],[.4,.6,0,.56,.88],[1.7,.42,0,.52,.95],[2.8,.12,0,.42,.92],[3.5,0,0,.26,.62]]
   const at=outline(body)
   d.tube(hide,{sides,steps},...body)
-  carapace(d,at,{from:3.3,to:-3.1,count:small?6:9,sides:small?7:10,spike:small?0:.4,reach:1.5,flare:.17})
+  carapace(d,at,{from:3.3,to:-3.1,count:small?6:9,sides:small?6:9,spike:small?0:.4,reach:1.5,flare:.17})
   // A forked, armoured tail curls over the spine. The tall outer blade
   // is a single cutting edge. A hanging barbed stinger fills the gap.
   d.tube(plum,{sides:small?8:10,steps,sway:.32,stiff:2.4},[-3.4,.3,0,.3,.2],[-4.4,.62,0,.46,.13],[-5.15,1.55,0,.5,.08],
@@ -167,7 +169,7 @@ function thresher(d,small){
     d.tube(plum,{sides:small?8:12,steps:steps+1,sway:.42,stiff:2,seed:1+s},[.82,.5,.6*s,.21,.97],[.35,.74,1.79*s,.19,.81],[-.25,.84,2.61*s,.14,.57],[-1.61,1.15,3.57*s,.1,.37],[-3.61,1.81,3.73*s,0,0])
     d.tube(shell,{sides:6,steps,light:-1,sway:.3,stiff:2,seed:1+s},[1.45,.55,.7*s,.17,.2],[1.12,.76,1.7*s,.12,.13],[.3,.76,2.7*s,.08,.09],[-.8,.5,3.55*s,0,0])
     d.tube(flesh,{sides:8,steps,sway:.3,seed:3+s},[-1.7,.3,.5*s,.11,.46],[-2.2,.18,1.3*s,.07,.36],[-3,-.18,2*s,.035,.16],[-3.75,-.55,2.3*s,0,0])
-    for(let i=0;i<3;i++)bulb(d,mint,2.95-.24*i,.24+.06*i,(.68+.05*i)*s,.075-.012*i)
+    for(let i=0;i<3;i++)bulb(d,mint,2.95-.24*i,.24+.06*i,(.68+.05*i)*s,.075-.012*i,{steps:1})
     if(small)continue
     for(let i=0;i<6;i++){
       const x=2.37-i*.73,w=at(x)[2]
@@ -189,7 +191,8 @@ function thresher(d,small){
     // Ridges between the fingers of the great ray.
     for(let i=0;i<3;i++)d.tube(teal,{sides:4,steps:2,light:-1,sway:.2+.05*i,stiff:2,seed:1+s},[.25-.3*i,.62,.8*s,.09,.05],[-.05-.45*i,.8,(1.6+.2*i)*s,.05,.04],[-.75-.6*i,.7,(2.5+.35*i)*s,0,0])
   }
-  return d.finish({skin:livingSkin})
+  reservoir(d,small)
+  return d.finish({skin:()=>livingSkin(2.42,.51,6.4/(small?6:9),'#d0ec8b')})
 }
 
 // Leviathan. A calm, enormous back. Everything small hangs from it: a cage
@@ -199,7 +202,7 @@ function leviathan(d,small){
   const body=[[-6.9,.75,0,.3,.28],[-5.4,.62,0,.72,.7],[-3.4,.95,0,1.25,1.35],[-.8,1.3,0,1.72,2.05],[1.8,1.12,0,1.66,2.1],[3.9,.5,0,1.2,1.65],[5.3,.08,0,.74,1.05]]
   const at=outline(body)
   d.tube(hide,{sides,steps:steps+1},...body)
-  carapace(d,at,{from:5,to:-5.6,count:small?7:10,sides:small?8:16,reach:1.42,flare:.13,wall:.06,colors:[shell,plum,shell,teal]})
+  carapace(d,at,{from:5,to:-5.6,count:small?7:10,sides:small?7:14,reach:1.42,flare:.13,wall:.06,colors:[shell,plum,shell,teal]})
   // Upper beak, a split lower jaw and four tusks around the throat.
   d.tube(shell,{sides:small?8:12,steps,light:-1},[4.3,.6,0,.62,1.05],[5.6,.45,0,.46,.86],[6.9,.22,0,.27,.5],[7.9,-.12,0,.12,.2],[9.55,-.56,0,0,0])
   d.tube(ink,{sides:12,steps:2},[5,-.12,0,.55,.86],[5.8,-.2,0,.42,.7],[6.15,-.22,0,.3,.5])
@@ -256,7 +259,7 @@ function leviathan(d,small){
   const sails=small?5:8
   for(let i=0;i<sails;i++){
     const u=i/(sails-1),x=3.3-7*u,tall=.75+2.35*sin(PI*(.16+.8*u))**1.4,[y,h]=at(x),top=y+h*1.02
-    d.tube(i%2?plum:flesh,{sides:small?8:10,steps,sway:.16*tall,stiff:2.2,seed:1},[x,top-.25,0,.72,.09],[x-.38,top+tall*.4,0,.55,.055],[x-1,top+tall*.8,0,.26,.03],[x-1.55,top+tall,0,0,0])
+    d.tube(i%2?plum:flesh,{sides:small?8:10,steps,sway:.16*tall,stiff:2.2,seed:1,light:-1.25},[x,top-.25,0,.72,.09],[x-.38,top+tall*.4,0,.55,.055],[x-1,top+tall*.8,0,.26,.03],[x-1.55,top+tall,0,0,0])
     d.tube(horn,{sides:5,steps,light:-1,sway:.16*tall,stiff:2.2,seed:1},[x+.62,top-.2,0,.15,.12],[x+.13,top+tall*.42,0,.09,.075],[x-.7,top+tall*.86,0,.05,.045],[x-1.5,top+tall*1.1,0,0,0])
   }
   // Splayed secondary crown with a deliberate cavity above the spine.
@@ -267,7 +270,7 @@ function leviathan(d,small){
       const height=2.58+.52*sin(PI*u)-1.12*u,spread=2.32-.76*u
       const stem=[x,top,w*.68*s,.33,.41],a=[x-.35,top+.84,(w+.53)*s,.26,.38]
       const b=[x-1.32,top+height*.86,(w+spread)*s,.19,.22],tip=[x-2.31,top+height,(w+spread+.5)*s,0,0]
-      d.tube(i%2?shell:teal,{sides:small?5:7,steps:small?2:3,sway:.48,seed:s+u,light:-1},stem,a,b,tip)
+      d.tube(i%2?shell:teal,{sides:small?5:7,steps:small?2:3,sway:.48,seed:s+u,light:-1.25},stem,a,b,tip)
       if(!small){
         d.tube(horn,{sides:5,steps:2,sway:.48,seed:s+u,light:-1},
           [x+.42,top,w*.67*s,.14,.17],[x+.07,top+1.37,(w+.43)*s,.09,.11],
@@ -287,7 +290,8 @@ function leviathan(d,small){
     const [tx,ty,tz]=path[3]
     bulb(d,i%3?mint:rose,tx,ty,tz,.075,{...options,base:1,steps:1})
   }
-  return d.finish({skin:livingSkin})
+  baleen(d,small)
+  return d.finish({skin:()=>livingSkin(1.74,.35,10.6/(small?7:10),'#72bdff')})
 }
 
 export const living={lamprey,thresher,leviathan}

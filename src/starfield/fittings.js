@@ -1,5 +1,6 @@
 import {shipFor} from './catalog.js'
-import {quote} from './campaign.js'
+import {gridNeed} from './hardpointShop.js'
+import {powerCheck,quote} from './campaign.js'
 import {bayLimit,overhaul} from './shipyard.js'
 import {flakLevels,rebuildSeconds} from './squadrons.js'
 import {combatRate} from './voyage.js'
@@ -7,9 +8,11 @@ import {icon,button,label,number,cost} from './instruments.js'
 
 function install(save,name,level,title){
   const active=save[name]===level,price=quote(save,name,level)
-  const disabled=active||price===null||price>save.credits
-  const verb=active?icon('check'):price===null?icon('lock'):price?cost(price):label('fit')
-  const hint=price>save.credits?label('missing',{n:price-save.credits}):title
+  const grid=price!==null&&!active?powerCheck(save,name,level):null
+  const blocked=grid&&!grid.ok
+  const disabled=!!blocked||active||price===null||price>save.credits
+  const verb=blocked?icon('energy')+'−'+number(Math.ceil(grid.shortage*combatRate*10)/10)+'/s':active?icon('check'):price===null?icon('lock'):price?cost(price):label('fit')
+  const hint=blocked?gridNeed(grid):price>save.credits?label('missing',{n:price-save.credits}):title
   return button(name,'<b>'+title+'</b><small>'+verb+'</small>',{value:level,off:disabled,pressed:active,hint:active?title+' · '+label('installed'):hint})
 }
 

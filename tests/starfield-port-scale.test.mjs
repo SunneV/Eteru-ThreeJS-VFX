@@ -60,6 +60,15 @@ async function measure(locale){
       const at=button.getBoundingClientRect()
       if(!button.contains(document.elementFromPoint(at.x+at.width/2,at.y+at.height/2)))issues.add('hidden orbit control')
     }
+    // Cover both locked and available routes. The two-line destination
+    // must keep its hit area when the next briefing has three hostiles.
+    for(const index of [0,1,6,7]){
+      draw({view:'map',index})
+      check('.sf-details,.sf-actions,[data-sf=launch]')
+      const jump=q('[data-sf=launch]')
+      if(jump.scrollHeight>jump.clientHeight+1||jump.scrollWidth>jump.clientWidth+1)issues.add('clipped jump label')
+    }
+    fixed.clear()
     draw({view:'hangar'})
     for(const preview of values('preview')){
       draw({preview})
@@ -98,6 +107,21 @@ async function measure(locale){
     const slots=q('.sf-banks').getBoundingClientRect()
     const active=q('.sf-banks [aria-pressed=true]').getBoundingClientRect()
     if(active.top<slots.top-1||active.bottom>slots.bottom+1)issues.add('new selection outside catalog')
+    // Even the largest retrofit must expose every station, including the
+    // selected one after changing tabs or buying the last mount.
+    for(const sockets of [1,5,7]){
+      fixed.clear()
+      state.save=campaign({ship:'meridian',ships:['meridian'],sockets,credits:1500000})
+      draw({tab:'arm',bank:'',rack:4+sockets})
+      check(refit)
+      if(values('rack').length!==sockets+5)issues.add('missing purchased socket')
+      for(const tab of ['core','support','arm']){
+        draw({tab})
+        check(refit)
+      }
+      const selected=q('.sf-rig [aria-pressed=true]')
+      if(selected?.dataset.value!==String(sockets+4))issues.add('lost selected socket')
+    }
     return [...issues]
   }finally{root.remove()}
 }
@@ -113,7 +137,7 @@ test('browser: changing hulls, prices, refit tabs and weapons keeps the port con
   await page.goto(server.origin+'/?games=1')
   await page.evaluate('document.title='+JSON.stringify(process.env.ETERU_TEST_TITLE??'Starfield • Port layout stability'))
   for(const [width,height,mobile] of [[1920,1080,false],[1366,768,false],[900,680,false],
-    [390,844,true],[320,568,true],[844,390,true],[568,320,true],[540,320,true]]){
+    [390,844,true],[320,568,true],[844,390,true],[568,320,true],[540,320,true],[480,300,true]]){
     await page.call('Emulation.setTouchEmulationEnabled',mobile?{enabled:true,maxTouchPoints:5}:{enabled:false})
     await page.call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1})
     for(const locale of ['pl','en','de','ja']){

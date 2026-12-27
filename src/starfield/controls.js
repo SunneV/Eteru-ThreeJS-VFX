@@ -4,8 +4,9 @@ import {touchHelm} from './touchHelm.js'
 import {planeLevel} from './sectorRings.js'
 import {clamp} from './tactics.js'
 
-const shortcuts={Space:'auto',Tab:'nextTarget',KeyC:'camera',KeyR:'scan',KeyP:'pause',KeyT:'track',KeyQ:'shields',
+const shortcuts={Space:'planning',KeyU:'auto',Tab:'nextTarget',KeyC:'camera',KeyR:'scan',KeyP:'pause',KeyT:'track',KeyQ:'shields',
   KeyM:'chart',KeyX:'stop',KeyV:'volley',KeyZ:'slow',KeyH:'repair',KeyB:'flank',KeyE:'systems',KeyG:'holdRange'}
+export const bankKeys=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal']
 const movement=['KeyA','KeyD','KeyW','KeyS']
 
 export function controls({root,stage,state,action,unlock}){
@@ -62,10 +63,12 @@ export function controls({root,stage,state,action,unlock}){
       if(count)action('selectOwn',(state.slot+(code==='ArrowRight'?1:-1)+count)%count)
       return
     }
-    if(!shortcuts[code]&&!/^Digit[1-5]$/.test(code))return
+    const slot=bankKeys.indexOf(code)
+    if(!shortcuts[code]&&slot<0)return
     event.preventDefault()
+    if(code==='KeyC'||code==='KeyM')endDrag()
     if(shortcuts[code])return action(shortcuts[code])
-    const k=state.battle.units[0].spec.loadout.findIndex(g=>g.slot===Number(code.at(-1))-1)
+    const k=state.battle.units[0].spec.loadout.findIndex(g=>g.slot===slot)
     if(k>=0)action('fire',k)
   }
 
@@ -73,15 +76,19 @@ export function controls({root,stage,state,action,unlock}){
     const battle=state.battle
     if(!battle||battle.done||state.intro>0)return
     const pilot=battle.units[0]
-    const turn=hand.turn||Number(pressed.has('KeyD'))-Number(pressed.has('KeyA'))
+    const turn=battle.plan?0:hand.turn||Number(pressed.has('KeyD'))-Number(pressed.has('KeyA'))
     const gas=Number(pressed.has('KeyW'))-Number(pressed.has('KeyS'))
     if(turn||gas)state.showPursuit=false
-    if(turn||battle.steer){
-      battle.course=pilot.heading
+    if(turn){
+      battle.course=null
       battle.cruise=battle.broadside=false
       battle.standoff=null
-      battle.steer=turn
+      state.waypoint=null
+    }else if(battle.steer&&!battle.cruise&&battle.course===null){
+      // Capture the release heading only when a new order hasn't taken over.
+      battle.course=pilot.heading
     }
+    battle.steer=turn
     if(gas){
       pilot.throttle=clamp(pilot.throttle+dt*gas*.54,0,1)
       if(battle.cruise)battle.course=pilot.heading
@@ -161,8 +168,17 @@ export function controls({root,stage,state,action,unlock}){
   })
   listen(root,'pointerdown',event=>{
     unlock()
-    if(event.button||state.dialog||hand.down(event))return
     const target=event.target
+    if(event.button===1&&target.matches('[data-space]')){
+      event.preventDefault()
+      if(drag||state.dialog||state.intro||!state.battle||state.battle.done||!stage.lens.chasing)return
+      clearCursor()
+      target.setPointerCapture(event.pointerId)
+      target.dataset.looking=''
+      drag={view:target,x:event.clientX,y:event.clientY,id:event.pointerId}
+      return stage.lens.orbit.hold(state.battle.units[0])
+    }
+    if(event.button||state.dialog||drag?.view||hand.down(event))return
     const power=target.closest('[data-power]')
     if(power){
       event.preventDefault()
@@ -176,9 +192,21 @@ export function controls({root,stage,state,action,unlock}){
     }
     if(target.matches('[data-space]'))steer(event,true)
   })
+  // Prevent native middle-click autoscroll, including on Windows.
+  listen(root,'mousedown',event=>{
+    if(event.button===1&&event.target.matches('[data-space]'))event.preventDefault()
+  })
+  function endDrag(){
+    const current=drag
+    drag=null
+    if(!current?.view)return
+    stage.lens.orbit.release()
+    delete current.view.dataset.looking
+    if(current.view.hasPointerCapture?.(current.id))current.view.releasePointerCapture(current.id)
+  }
   function reset(){
     pressed.clear()
-    drag=null
+    endDrag()
     hand.reset()
     clearCursor()
   }
@@ -195,12 +223,14 @@ export function controls({root,stage,state,action,unlock}){
       return
     }
     if(drag.power)return distribute(drag.power,event)
-    stage.lens.drag(event.clientX-drag.x,event.clientY-drag.y)
+    if(drag.view&&((event.buttons&4)===0||!stage.lens.orbit.held))return endDrag()
+    const rig=drag.view?stage.lens.orbit:stage.lens
+    rig.drag(event.clientX-drag.x,event.clientY-drag.y)
     drag.x=event.clientX
     drag.y=event.clientY
   })
   for(const name of ['pointerup','pointercancel','lostpointercapture'])listen(root,name,event=>{
-    if(event.pointerId===drag?.id)drag=null
+    if(event.pointerId===drag?.id)endDrag()
     hand.up(event)
   })
   listen(root,'dblclick',event=>{
@@ -217,11 +247,7 @@ export function controls({root,stage,state,action,unlock}){
     const delta=clamp((event.deltaY||(event.shiftKey?event.deltaX:0))*factor,-150,150)
     if(!delta)return
     event.preventDefault()
-    if(event.shiftKey||!state.battle)return stage.lens.scale(Math.exp(-delta*.0015))
-    if(!state.intro&&!state.battle.done){
-      const ship=state.battle.units[0]
-      action('speed',clamp(ship.throttle-delta*.001,0,1))
-    }
+    stage.lens.scale(Math.exp(-delta*.0015))
   },{passive:false})
-  return {key,step,reset,dispose:()=>events.abort()}
+  return {key,step,reset,dispose(){endDrag();events.abort()}}
 }

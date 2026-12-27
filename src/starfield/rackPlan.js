@@ -14,34 +14,68 @@ function crosses(m,line,other){
   return abs(m.y+u*(line-m.y)-other.y)<.127
 }
 
+// A ventral rack may project directly under a dorsal rack. Move the
+// number and leader only, keeping the real pivot for the firing arc.
+// Resolve once per loadout. The reactor remains a fixed reference.
+function separateBadges(marks,generator,deck){
+  const gap=deck?.183:.153,core=deck?.193:.177
+  for(let pass=0;pass<32;pass++){
+    let moved=false
+    for(const [i,a] of marks.entries())for(let j=i+1;j<=marks.length;j++){
+      const b=marks[j]??generator
+      const x=a.x-b.x,y=a.y-b.y,d=Math.hypot(x,y)
+      const spacing=b===generator?core:gap
+      if(d>=spacing-.00001)continue
+      const shift=(spacing-d)*(b===generator?1:.5)
+      const dx=d<.02?-shift:x/d*shift,dy=d<.02?0:y/d*shift
+      a.x+=dx
+      a.y+=dy
+      if(b!==generator){b.x-=dx;b.y-=dy}
+      moved=true
+    }
+    if(!moved)break
+  }
+  for(const m of marks)m.elbow=min(.736,abs(m.x)+.11)
+}
+
 export function rackLayout(spec,scale,deck=false){
-  const marks=[],limit=deck?3:5,spacing=deck?.326:.18
-  const row=[[],[]]
+  const marks=[],sides=[[],[]]
   const generator={x:spec.generator.z*scale,y:-spec.generator.x*scale}
   for(const seat of spec.slots)for(const m of seat.mounts){
     const x=m.pivot.z*scale,y=-m.pivot.x*scale
     const a=bow+m.center,elbow=min(.736,abs(x)+.11)
     const gun=deck?spec.loadout.find(g=>g.slot===seat.slot):null
-    if(!deck||gun)marks.push({x,y,a,elbow,arc:m.arc,half:m.half,slot:seat.slot,empty:!seat.weapon,gun})
+    if(!deck||gun)marks.push({x,y,pivot:{x,y},a,elbow,arc:m.arc,half:m.half,slot:seat.slot,empty:!seat.weapon,gun})
   }
+  if(spec.slots.some(seat=>seat.expansion))separateBadges(marks,generator,deck)
   for(const m of marks){
-    const right=abs(m.x)>.01?m.x>0:row[1].length<=row[0].length
-    m.side=right?1:-1
-    const occupied=row[+right]
-    const destination=m.y+.17*sin(m.a)
-    let best=Infinity
-    for(let i=-limit;i<=limit;i++){
-      if(occupied.includes(i))continue
-      const lane=i*spacing
-      const blocked=marks.some(other=>crosses(m,lane,other))||crosses(m,lane,generator)
-      const score=abs(lane-destination)+(blocked?2:0)
-      if(score>=best)continue
-      best=score
-      m.line=lane
-    }
-    occupied.push(Math.round(m.line/spacing))
+    if(abs(m.x)>.01)sides[Number(m.x>0)].push(m)
   }
-  return {marks,generator,deck}
+  // Fill the shorter side with centreline mounts. A twin feed can put
+  // sixteen bearings on a twelve-slot titan, each with a separate leader.
+  for(const m of marks)if(abs(m.x)<=.01)sides[Number(sides[1].length<=sides[0].length)].push(m)
+  const count=Math.max(sides[0].length,sides[1].length)
+  const limit=Math.max(deck?3:5,Math.floor(count*.5))
+  const spacing=min(deck?.326:.18,.978/limit)
+  for(const [side,list] of sides.entries()){
+    const occupied=new Set()
+    for(const m of list){
+      m.side=side?1:-1
+      const destination=m.y+.17*sin(m.a)
+      let best=Infinity
+      for(let i=-limit;i<=limit;i++){
+        if(occupied.has(i))continue
+        const lane=i*spacing
+        const blocked=marks.some(other=>crosses(m,lane,other))||crosses(m,lane,generator)
+        const score=abs(lane-destination)+(blocked?2:0)
+        if(score>=best)continue
+        best=score
+        m.line=lane
+      }
+      occupied.add(Math.round(m.line/spacing))
+    }
+  }
+  return {marks,generator,deck,spacing}
 }
 
 export function rackHit(layout,x,y){
@@ -52,7 +86,7 @@ export function rackHit(layout,x,y){
   }
   visit(layout.generator,-2)
   for(const mark of layout.marks){
-    if(abs(x-mark.side*.99)<.23&&abs(y-mark.line)<(layout.deck?.16:.088))return mark.slot
+    if(abs(x-mark.side*.99)<.23&&abs(y-mark.line)<layout.spacing*.5)return mark.slot
     visit(mark,mark.slot)
   }
   return found
@@ -69,7 +103,7 @@ function fill(ctx,path,color){
 }
 
 function sweep(ctx,Path,m,chosen){
-  const {x,y,a,half,empty}=m
+  const {a,half,empty,pivot:{x,y}}=m
   // Restrict the arc length to the available space. Neither its opening
   // nor its origin changes when the gun is close to the nose or stern.
   const length=min(chosen?.48:.35,1.05-Math.hypot(x,y))
@@ -103,7 +137,8 @@ function label(ctx,Path,m,chosen){
   const {x,y,line,side,empty}=m
   const color=ink(m,chosen)
   const path=new Path()
-  path.moveTo(x,y)
+  path.moveTo(m.pivot.x,m.pivot.y)
+  path.lineTo(x,y)
   path.lineTo(side*m.elbow,y)
   path.lineTo(side*.774,line)
   stroke(ctx,path,'#00101acc',.025)
@@ -178,6 +213,6 @@ export function drawRacks(ctx,Path,layout,selected,radius,unit=null,time=0){
   ctx.font='bold '+radius*(unit?.121:.106)+'px "Segoe UI",sans-serif'
   for(const m of marks){
     ctx.fillStyle=m.slot===selected?deep:ink(m,false)
-    ctx.fillText(String(m.slot+1),m.x*radius,m.y*radius,.1*radius)
+    ctx.fillText(String(m.slot+1),m.x*radius,m.y*radius,(m.slot>=9?.127:.1)*radius)
   }
 }

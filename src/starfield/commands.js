@@ -1,6 +1,7 @@
 import {focusRepair,moduleTime} from './damage.js'
 import {canRepair,distribution,limits,selectMode,routePower} from './power.js'
-import {bearing,distance,facing,firingLine,reinforce} from './tactics.js'
+import {facing,reinforce} from './tactics.js'
+import {bearingTarget} from './fireControl.js'
 
 export const scanBlocked=(ship,target)=>target.shields&&target.sectors[facing(target,ship)]>0
 export const scanEnergy=12
@@ -26,15 +27,18 @@ function salvo(battle,ship,target){
 export function pruneVolley(battle,ship){
   const volley=battle.volley
   if(!volley||ship.id)return
+  // Finishing the lead contact should not strand a ready broadside.
+  // Only a coordinated volley can hand over, never a direct fire order.
+  if(!battle.units[volley.target]?.hp)volley.target=battle.target
   const target=battle.units[volley.target]
   if(!target?.hp){battle.volley=null;return}
-  const {slots}=volley,angle=bearing(ship,target),d=distance(ship,target)
+  const {slots}=volley
   const output=ship.spec.output*limits(ship).output
   let count=0,first=Infinity,last=0
   for(const index of slots){
     const gun=ship.spec.loadout[index],id=gun.id??gun.key
     if(moduleTime(ship,id)>0||gun.energy>ship.spec.capacity)continue
-    if(!firingLine(gun,angle)||d<gun.min||d>gun.range)continue
+    if(!bearingTarget(battle,ship,gun,target))continue
     slots[count++]=index
     const wait=ship.wait[id]
     const charge=Math.max(0,gun.energy-ship.energy)/output

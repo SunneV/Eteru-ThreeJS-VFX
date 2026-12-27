@@ -1,7 +1,9 @@
 import {graphicsMode} from './quality.js'
 import {commend,roster} from './crew.js'
-import {generators,levels,shipFor,systems,weapons,yard} from './catalog.js'
+import {extensionLimit,generators,levels,shipFor,socketStatus,systems,weapons,yard} from './catalog.js'
 import {cargo,clearedContracts,fieldQuote,restoreMounts} from './locker.js'
+import {powerCheck} from './grid.js'
+export {powerCheck}
 export {install,armQuote} from './locker.js'
 import {bayLimit,calibrationSteps,factoryBay,factoryCore,overhaul,rebate,refitCost,supportPrices} from './shipyard.js'
 import {available,payout} from './patrol.js'
@@ -25,11 +27,12 @@ function kit(data,key,cleared=0){
   const bays=Math.max(stock,integer(data?.bays,bayLimit(ship),stock))
   const defenses=integer(data?.defenses,supportPrices.flak.length)
   const calibration=overhaul(ship,{tech}).complete?integer(data?.calibration,calibrationSteps.length):0
-  const inventory=cargo(data,ship,cleared)
+  const sockets=integer(data?.sockets,extensionLimit(key))
+  const inventory=cargo(data,ship,cleared,sockets)
   for(const name of Object.keys(weapons)){
     if(!inventory.stock[name]?.[1])unlocked[name]=fitted[name]=0
   }
-  return {...inventory,calibration,cores,core:cores.includes(data?.core)?data.core:standard,tech,unlocked,fitted,bays,defenses,
+  return {...inventory,sockets,calibration,cores,core:cores.includes(data?.core)?data.core:standard,tech,unlocked,fitted,bays,defenses,
     hangar:integer(data?.hangar,bays,bays),flak:integer(data?.flak,defenses,defenses)}
 }
 
@@ -129,6 +132,10 @@ export function quote(save,category,key){
       if(!Object.hasOwn(levels,key))return null
       return refitCost(shipFor(save.ship),key,save.tech[key])
     case 'hangar':case 'flak':return quoteSupport(save,category,key)
+    case 'socket':{
+      const {next,price}=socketStatus(save)
+      return next===key?price:null
+    }
     case 'field':return fieldQuote(save,key)
     case 'arm':{
       if(!Object.hasOwn(weapons,key))return null
@@ -155,6 +162,7 @@ function board(save,key){
 export function equip(save,category,key){
   const price=quote(save,category,key)
   if(price===null||price>save.credits)return false
+  if(['core','arm','hangar','flak'].includes(category)&&!powerCheck(save,category,key).ok)return false
   save.credits-=price
   if(category==='ship')board(save,key)
   else if(category==='calibration')save.calibration++
@@ -162,6 +170,10 @@ export function equip(save,category,key){
     save.tech[key]++
     const status=overhaul(shipFor(save.ship),save)
     if(status.complete)save.fund+=status.total
+  }else if(category==='socket'){
+    save.sockets++
+    save.racks[save.ship]?.push(null)
+    save.grades[save.ship]?.push(0)
   }else if(category==='field'){
     if(price)save.fields.push(key)
     save.fieldType=key

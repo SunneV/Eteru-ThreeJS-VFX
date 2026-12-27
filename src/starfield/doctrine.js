@@ -19,8 +19,10 @@ function deploy(unit,battle){
   const random=mulberry32(battle.seed+id*563)
   const hand=-Math.sign(unit.z)||(random()<.5?1:-1)
   const reach=Math.max(...spec.loadout.map(gun=>gun.range))
+  const shortest=Math.min(...spec.loadout.map(gun=>gun.range))
+  const stand=Math.min(profile.stand*1.5,shortest*.84)
   const beat=.93+.14*random()
-  return {profile,hand,reach,beat,next:null,end:0,reload:unit.wait.rail,peel:false}
+  return {profile,hand,reach,stand,beat,next:null,end:0,reload:unit.wait.rail,peel:false}
 }
 
 // Heading increases from +X towards +Z. Turning to starboard presents
@@ -43,7 +45,7 @@ function readyToBank(unit,battle,state,range){
     if(range>state.reach)return false
     state.next=battle.time+beat*(profile.run-(unit.id-1)*1.6)
   }
-  if(battle.time<state.next||range>profile.stand+5)return false
+  if(battle.time<state.next||range>state.stand+5)return false
   if(unit.id===1)return true
   const lead=battle.units[unit.id-1]
   return !lead.hp||lead.doctrine.end<=battle.time
@@ -69,7 +71,7 @@ export function enemyCourse(unit,target,battle){
   // Match a fleeing target's radial speed before asking for another
   // attack run. Faster captains can still outrun a heavy hull.
   const retreat=target.velocity*Math.cos(axis-target.heading)/unit.spec.speed
-  const gap=range-profile.stand
+  const gap=range-state.stand
   if(retreat>.42){
     unit.throttle=clamp(retreat+.064*gap,.28,1)
     return axis+state.hand*profile.aim*.48

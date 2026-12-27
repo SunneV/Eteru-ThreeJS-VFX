@@ -35,6 +35,7 @@ export function training(crew){
   const shield=ranks('shields')
   return {
     helm:1+.036*ranks('helm'),gunnery:1+.034*ranks('gunnery'),
+    accuracy:Math.round(.82*ranks('gunnery')),
     shields:1+.04*shield,reactor:1+.043*ranks('reactor'),repair:1+.091*ranks('repair'),
     reflect:.012*shield,surge:.0205*Math.min(shield,7)+.014*Math.max(0,shield-7)
   }
@@ -42,11 +43,13 @@ export function training(crew){
 
 // Installed hardware consumes idle power even when auto fire is off.
 // Leaving a hardpoint empty can therefore sustain a heavy battery.
+export const reserveFraction=.22
+export const extensionDraw=2.4
 export function standbyDraw(gun){
   // Heavy weapons share a coolant loop. Their extra energy is mostly
   // drawn on discharge, so fitting two does not starve the whole deck.
   const base=gun.size==='L'||gun.size==='XL'?Math.min(gun.energy,24):gun.energy
-  const standby=base*.065+(gun.energy-base)*.022
+  const standby=base*.065+(gun.energy-base)*.022+(gun.expansion?extensionDraw:0)
   return Math.round(standby*10)/10
 }
 export function applyCrew(model,crew){
@@ -55,7 +58,7 @@ export function applyCrew(model,crew){
   const idle=model.loadout.reduce((load,gun)=>load+standbyDraw(gun),model.supportLoad??0)
   return {...model,training:crewStats,gross,idle,
     turn:model.turn*crewStats.helm,shield:Math.round(model.shield*crewStats.shields),
-    cycle:model.cycle/crewStats.gunnery,output:Math.max(gross*.22,gross-idle)}
+    cycle:model.cycle/crewStats.gunnery,output:Math.max(gross*reserveFraction,gross-idle)}
 }
 
 // The watch previews activity separately from the contract award. Neither

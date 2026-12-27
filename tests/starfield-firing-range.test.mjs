@@ -124,5 +124,5 @@ test('browser: every catalog battery fires in the scissored yard viewport and re
   await page.evaluate('document.title='+JSON.stringify(process.env.ETERU_TEST_TITLE??'Starfield • All firing previews'))
   const proof=await page.evaluate('('+inspectRange.toString()+')()')
   assert.deepEqual(page.errors,[])
-  assert.deepEqual(proof,{checked:120,bad:[],geometries:0})
+  assert.deepEqual(proof,{checked:Object.values(arsenal).flat().length,bad:[],geometries:0})
 })

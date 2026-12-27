@@ -80,7 +80,10 @@ test('the first battle view is astern and can follow a continuous turn through t
     lens.tactical(scene,1/60,0)
     const cam=lens.camera.position
     const rear=angleTo(ship,cam)
-    assert.ok(Math.abs(wrap(rear-ship.heading-Math.PI))<.08)
+    // The pursuit boom trails the hull through a committed turn.
+    const lag=wrap(ship.heading+Math.PI-rear)
+    assert.ok(lag>=-1e-6&&lag<.125,'heading lag '+lag)
+    if(frame>80)assert.ok(lag>.085,'camera did not trail the helm')
     if(last!=null)assert.ok(Math.abs(wrap(rear-last))<.02)
     assert.ok(cam.y>ship.y)
     last=rear

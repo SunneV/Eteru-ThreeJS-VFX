@@ -49,6 +49,8 @@ test('the opening attack leaves a reaction window, banks away and returns to fir
 
 test('Talos wings cover one another from opposite flanks during the first pass',()=>{
   const battle=encounter(1),[ship,lead,escort]=battle.units
+  // Measure their scheduled crossfire without a detour delaying one wing.
+  battle.rocks=[]
   const cover=new Set()
   for(let n=0;n<60*27;n++){
     tick(battle,1/60)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {controls} from '../src/starfield/controls.js'
-import {battleFor} from '../src/starfield/battle.js'
+import {battleFor,command} from '../src/starfield/battle.js'
 import {campaign} from '../src/starfield/campaign.js'
 
 // Use the actual input listeners, pointer router and steering step. Only
@@ -173,6 +173,67 @@ test('steering and aiming work independently, with a dead zone and bounded throt
   assert.ok(!stick.classes.has('is-held'))
 })
 
+test('a new order between steering release and the next frame survives on keys and touch',t=>{
+  const {input,battle,ship,stick,touch}=cockpit(t)
+  for(const hand of [false,true])for(const order of ['track','holdRange','course',null]){
+    if(hand)touch('pointerdown',3,193,150,stick)
+    else input.key({code:'KeyD',preventDefault(){}})
+    input.step(.05)
+    assert.ok(battle.steer>0)
+    ship.heading+=.04
+    if(hand)touch('pointerup',3,193,150,stick)
+    else window.dispatchEvent(Object.assign(new Event('keyup'),{code:'KeyD'}))
+    if(order)assert.ok(command(battle,order,order==='course'?1.2:0))
+    input.step(.05)
+    const cruise=order==='track'||order==='holdRange'
+    assert.equal(battle.steer,0)
+    assert.equal(battle.cruise,cruise)
+    assert.equal(!!battle.standoff,order==='holdRange')
+    assert.equal(battle.course,cruise?null:order?1.2:ship.heading)
+  }
+})
+
+test('middle drag surveys the hull without steering and releases on interruption',t=>{
+  const {input,stage,space,send,actions,picks,ship,blur,state}=cockpit(t)
+  const deltas=[]
+  const orbit=stage.lens.orbit={
+    held:false,
+    hold(subject){this.held=true;assert.equal(subject,ship)},
+    drag(x,y){deltas.push([x,y])},
+    release(){this.held=false}
+  }
+  stage.lens.chasing=true
+  const down=()=>send('pointerdown',space,{button:1,buttons:4})
+  for(const ending of ['pointerup','pointercancel','lostpointercapture','blur','pause','buttons']){
+    assert.ok(down())
+    assert.ok(send('mousedown',space,{button:1,buttons:4}))
+    assert.equal(space.dataset.looking,'')
+    assert.ok(orbit.held)
+    send('pointermove',space,{clientX:261,clientY:106,buttons:4})
+    assert.deepEqual(deltas.pop(),[111,-44])
+    assert.equal(state.cursor,null)
+    if(ending==='blur')blur()
+    else if(ending==='pause')input.reset()
+    else if(ending==='buttons')send('pointermove',space,{buttons:0})
+    else send(ending,space,{button:1,buttons:0})
+    assert.equal(orbit.held,false)
+    assert.equal(space.dataset.looking,undefined)
+    assert.equal(deltas.length,0)
+  }
+  assert.equal(space.captured.length,6)
+  stage.lens.chasing=false
+  down()
+  stage.lens.chasing=true
+  state.intro=1
+  down()
+  state.intro=0
+  state.dialog='pause'
+  down()
+  assert.equal(space.captured.length,6)
+  assert.deepEqual(actions,[])
+  assert.deepEqual(picks,[])
+})
+
 test('pause and blur release active helm, keyboard, power drags, hover and pending taps',t=>{
   const {input,blur,send,touch,stick,state,battle,actions,stage}=cockpit(t)
   const power=surface('[data-power]')
@@ -206,26 +267,38 @@ test('pause and blur release active helm, keyboard, power drags, hover and pendi
   }
 })
 
-test('wheel trims speed while Shift and the hangar use zoom with line, page and horizontal deltas',t=>{
-  const {send,space,orbit,ship,state,actions,zooms}=cockpit(t)
+test('wheel zooms in flight and in port, W and S control the throttle independently',t=>{
+  const {input,send,space,orbit,ship,state,actions,zooms}=cockpit(t)
   const wheel=init=>send('wheel',space,init)
   assert.ok(wheel({deltaY:100}))
-  assert.equal(ship.throttle,.4)
-  wheel({deltaY:-1,deltaMode:1})
-  assert.equal(ship.throttle,.4+.032)
-  wheel({deltaY:1,deltaMode:2})
-  assert.equal(ship.throttle,.4+.032-.12)
-  wheel({deltaY:-900})
-  assert.equal(ship.throttle,.4+.032-.12+.15)
-  ship.throttle=.04
-  wheel({deltaY:100})
-  assert.equal(ship.throttle,0)
+  assert.ok(wheel({deltaY:-1,deltaMode:1}))
+  assert.ok(wheel({deltaY:1,deltaMode:2}))
+  assert.ok(wheel({deltaY:-900}))
   assert.ok(wheel({shiftKey:true,deltaY:-70}))
   assert.ok(wheel({shiftKey:true,deltaX:2,deltaMode:1}))
+  assert.equal(ship.throttle,.5)
+  input.key({code:'KeyW',preventDefault(){}})
+  input.step(.5)
+  assert.equal(ship.throttle,.77)
+  input.reset()
+  input.key({code:'KeyS',preventDefault(){}})
+  input.step(.5)
+  assert.equal(ship.throttle,.5)
   state.battle=null
   assert.ok(send('wheel',orbit,{deltaY:-1,deltaMode:2}))
-  assert.deepEqual(zooms,[70,-64,120].map(n=>Math.exp(n*.0015)))
-  assert.equal(actions.length,5)
+  assert.deepEqual(zooms,[-100,32,-120,150,70,-64,120].map(n=>Math.exp(n*.0015)))
+  assert.deepEqual(actions,[])
+})
+
+test('space plans in flight, starts the tutorial, and still undocks in port',t=>{
+  const {input,state,actions}=cockpit(t)
+  const tap=(code='Space',repeat=false)=>input.key({code,repeat,preventDefault(){}})
+  tap();tap('Space',true);tap('KeyU')
+  state.dialog='tutorial'
+  tap()
+  state.dialog='';state.battle=null
+  tap()
+  assert.deepEqual(actions.map(a=>a[0]),['planning','auto','engage','proceed'])
 })
 
 test('browser shortcuts, controls and horizontal scrolling do not consume throttle or zoom',t=>{

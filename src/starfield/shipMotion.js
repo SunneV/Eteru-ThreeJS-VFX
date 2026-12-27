@@ -122,13 +122,14 @@ export function shipMotion(model,unit){
     // Light the turbine first. Exhaust grows out of the lit nozzle
     // after the crossing wave, then settles to the commanded speed.
     const surge=smooth(-.66,-.32,t)*(1-smooth(-.31,0,t))
-    const ramp=target?1:smooth(0,.35,speed)
+    const boost=target?1:unit.departureGain??1
+    const ramp=target?1:smooth(0,.35,speed)*boost
     const torch=pressure+.19*surge
     const plume=(pressure*plumeScale+.475*surge)*smooth(-plumeLead,-.32,t)*ramp
     const glow=target&&!unit.id?min(.244,.39*torch):torch
     const ignition=smooth(-ignitionLead,-.43,t)
     model.rig?.steer(turn*ramp,torch*ignition,step)
-    model.power(t,glow*ignition)
+    model.power(t,glow*ignition*boost)
     model.thrust.mesh.visible=plume>0
     model.thrust(t,sample,plume)
   }

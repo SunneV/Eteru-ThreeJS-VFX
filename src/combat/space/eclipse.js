@@ -1,3 +1,4 @@
+import {deckLamp,lights as lampsAt,strip} from './signalGlass.js'
 import {plating} from './plating.js'
 import {launchGuides} from './fittings.js'
 import {sweep,yard} from './swept.js'
@@ -27,18 +28,18 @@ function keel(d,small,guide){
     for(const k of sides){
       panel(iron,bay+.09,h+k*.55,edge,.83,.21,1.48)
       panel(slate,bay+.23,h,edge+k*.64,.77,1.15,.16)
-      lights.panel(ice,bay+.34,h+k*.38,edge,.07,.041,1.03)
+      strip(d,ice,[bay+.376,h+k*.38,edge-.51],[bay+.376,h+k*.38,edge+.51],[0,.041,0])
       guide(.53*s)
-      lights.panel(gold,bay+.635,h,edge+k*.59,.043,.66,.056)
+      strip(d,gold,[bay+.659,h-.33,edge+k*.59],[bay+.659,h+.33,edge+k*.59],[0,0,-.055*k])
       guide(.53*s+.58)
     }
     jet(-5.112,.042,s*.582,.394)
     jet(-4.282,-.09,s*1.93,.321)
     if(small)continue
-    const {deck,lit}=plating(d,s)
+    const {deck}=plating(d,s)
     for(let i=0;i<6;i++){
       const lateral=z+(i-2.5)*.167
-      lit.deck(ice,h-.43,.03,[bay+.121,lateral],[bay+.269,lateral],[bay+.314,lateral+.044],[bay+.173,lateral+.059])
+      deckLamp(d,s,ice,h-.4,[bay+.121,lateral],[bay+.269,lateral],[bay+.314,lateral+.044],[bay+.173,lateral+.059])
     }
     deck(silver,.66,.056,[-3.933,.382],[-3.11,.672],[-2.694,1.606],[-3.374,1.865],[-3.744,1.472])
     for(let i=0;i<5;i++){
@@ -55,7 +56,7 @@ function keel(d,small,guide){
 const sections=[
   [-3.642,1.921,-1.912,1.792],
   [-3.671,4.311,-1.94,3.271],
-  [-2.641,6.817,-.482,5.183],
+  [-2.023,6.817,-.482,5.183],
   [-1.411,8.981,.523,5.871],
   [.44,9.413,1.708,5.428],
   [1.874,8.823,2.294,5.106],
@@ -75,7 +76,7 @@ function outline(i){
 }
 
 function crescent(d,s,small,guide){
-  const {deck,lit}=plating(d,s)
+  const {deck}=plating(d,s)
   // A continuous rolled chine softens the transition between the individual
   // armor panels. Its section contracts to a fine edge at the wing tips.
   const rail=sections.map(([x,z],i)=>{
@@ -92,27 +93,27 @@ function crescent(d,s,small,guide){
     deck(graphite,-.226*scale,.383*scale,...strip(0,1,0,slot))
     deck(iron,-.098*scale,h+.098*scale,...strip(.017,.985,.025,slot-.02))
     deck(silver,h,.052*scale,...strip(.034,.931,.066,.132))
-    lit.deck(ice,h+.013*scale,.032*scale,...strip(.045,.94,.037,.054))
+    deckLamp(d,s,ice,h+.045*scale,...strip(.045,.94,.037,.054))
     guide(.53*s+.72+i*.67)
     if(split){
       deck(iron,-.206*scale,.368*scale,...strip(0,1,.783,1))
       deck(slate,.158*scale,.077*scale,...strip(.022,.94,.81,.974))
-      lit.deck(i<4?ice:gold,.229*scale,.014*scale,...strip(.119,.81,.874,.898))
+      deckLamp(d,s,i<4?ice:gold,.243*scale,...strip(.119,.81,.874,.898))
     }
     if(i===2||i===4||i===6||i===8){
       deck(iron,-.108,.182,...strip(.313,.468,.206,.948))
-      lit.deck(ice,.066,.021,...strip(.387,.422,.393,.691))
+      deckLamp(d,s,ice,.087,...strip(.387,.422,.393,.691))
     }
     if(small)continue
     deck(slate,h,.063*scale,...strip(.054,.99,.148,slot*.962))
     deck(i%3===1?copper:graphite,h+.059*scale,.038*scale,...strip(.076,.976,.167,slot*.839))
     deck(slate,-.22*scale,-.054*scale,...strip(.03,.91,.11,slot*.94))
-    lit.deck(ice,-.228*scale,-.044*scale,...strip(.024,.964,.041,.092))
+    deckLamp(d,s,ice,-.272*scale,...strip(.024,.964,.041,.092))
     guide(.53*s+.72+i*.67)
     for(let j=0;j<2;j++){
       const u=.125+j*.17
       deck(j?slate:iron,h+.093*scale,.057*scale,...strip(u,u+.082,.177,slot*.965))
-      if(!j)lit.deck(i%3?ice:gold,h+.146*scale,.017*scale,...strip(u+.043,u+.067,.189,.246))
+      if(!j)deckLamp(d,s,i%3?ice:gold,h+.163*scale,...strip(u+.043,u+.067,.189,.246))
     }
     if(split){
       deck(silver,.221*scale,.067*scale,...strip(.107,.817,.923,.947))
@@ -163,14 +164,14 @@ function nacelles(d,s,small){
   for(let i=0;i<7;i++){
     const x=-3.127+.181*i,z=4.217+.066*i
     deck(i%2?slate:iron,.391,.172,[x,z-.242],[x+.102,z-.227],[x+.136,z+.132],[x+.03,z+.148])
-    lit.deck(i%2?gold:ice,.554,.018,[x+.02,z-.122],[x+.069,z-.115],[x+.124,z+.027],[x+.051,z+.028])
+    deckLamp(d,s,i%2?gold:ice,.572,[x+.02,z-.122],[x+.069,z-.115],[x+.124,z+.027],[x+.051,z+.028])
   }
 }
 
 // The launch rails peel away from the keel in a shallow V. A pair of
 // narrow trench lights is animated along the full length of each deck.
 function runway(d,s,small,guide){
-  const {skin,deck,lit}=plating(d,s)
+  const {skin,deck}=plating(d,s)
   deck(iron,-.487,.132,[-1.991,.49],[3.58,.854],[4.219,1.267],[2.653,1.839],[-1.712,2.107])
   deck(graphite,-.374,.064,[-1.679,.69],[3.856,1.001],[3.731,1.47],[-1.751,1.766])
   skin(slate,[-1.933,-.124,2.011,.347,.317],[-.212,-.111,2.235,.285,.293],
@@ -178,7 +179,7 @@ function runway(d,s,small,guide){
   skin(iron,[-.471,-.052,.417,.153,.151],[1.773,-.063,.522,.163,.15],[4.041,-.133,.419,.038,.057])
   deck(silver,[.239,-.067],-.108,[-.526,2.011],[3.863,1.774],[3.168,2.016],[-.316,2.472])
   for(const z of [.799,1.593]){
-    lit.deck(ice,-.313,.022,[-1.424,z],[3.204,z*.712+.315],[3.327,z*.712+.348],[-1.519,z+.057])
+    deckLamp(d,s,ice,-.291,[-1.424,z],[3.204,z*.712+.315],[3.327,z*.712+.348],[-1.519,z+.057])
     guide(.28*s,.87)
   }
   deck(iron,[.677,.063],-.28,[-4.53,.145],[-3.527,.398],[-2.313,2.715],[-3.46,2.99],[-4.097,1.631])
@@ -186,16 +187,56 @@ function runway(d,s,small,guide){
   for(let i=0;i<8;i++){
     const x=-1.372+i*.564
     deck(iron,-.329,.039,[x,.899],[x+.129,.924],[x+.211,1.432],[x+.089,1.447])
-    lit.deck(gold,-.295,.017,[x,1.083],[x+.207,1.211],[x+.093,1.314])
+    deckLamp(d,s,gold,-.278,[x,1.083],[x+.207,1.211],[x+.093,1.314])
     guide(.28*s,.87)
   }
   for(let i=0;i<5;i++){
     const x=-.096+.423*i,z=2.074-.033*i
     deck(i===3?copper:iron,[.216,-.067],.079,[x,z],[x+.127,z-.041],[x+.296,z+.253],[x+.086,z+.292])
-    lit.deck(ice,[.293,-.067],.014,[x+.01,z+.049],[x+.094,z+.053],[x+.192,z+.233],[x+.064,z+.227])
+    deckLamp(d,s,ice,[.307,-.067],[x+.01,z+.049],[x+.094,z+.053],[x+.192,z+.233],[x+.064,z+.227])
     guide(.55*s,.69)
   }
 }
+// The rear wing is a suspension arch. Outboard signal blades sweep
+// upward past the recovery jets while leaving the crescent hollow.
+function suspension(d,small,s,guide){
+  const {skin,flank,deck}=plating(d,s)
+  const span=[[-3.61,.474,.418,.168,.201],[-3.856,.994,.917,.108,.147],
+    [-3.724,1.235,1.581,.119,.122],[-3.586,.933,2.218,.084,.144],[-3.212,.209,2.896,.185,.18]]
+  const arch=span.map(([x,y,z,h,w])=>[x,y,z*s,h,w])
+  sweep(d,iron,arch,{sides:small?5:7,steps:2,roundness:.67})
+  sweep(d,slate,arch.map(([x,y,z,h,w])=>[x+.172,y+.101,z,h*.46,w*.69]),{sides:5})
+  strip(d,'#80cbd3',[-4.016,1.015,.918*s],[-3.895,1.261,1.573*s],[0,.044,0])
+  strip(d,'#80cbd3',[-3.895,1.261,1.573*s],[-3.743,.973,2.182*s],[0,.041,0])
+  lampsAt(d,'#ffc177',[-3.682,.836,.709*s],[-3.617,.825,2.136*s],[0,.038,0],small?5:12,guide,s)
+  deck(iron,.497,.151,[-4.162,.289],[-3.664,.347],[-3.329,2.276],[-3.874,1.769])
+  flank(iron,6.182,.174,[-2.626,.155],[-1.533,.242],[-1.619,.501],[-2.978,1.391],[-2.796,.598])
+  flank(silver,6.348,.104,[-2.419,.242],[-1.861,.328],[-2.412,.752],[-2.884,1.242])
+  strip(d,ice,[-2.818,.608,6.173*s],[-2.989,1.394,6.173*s],[0,0,.101*s])
+  guide(.37*s)
+  skin(graphite,[-3.477,.229,3.911,.146,.36],[-3.135,.24,4.282,.246,.316],
+    [-2.792,.357,5.9,.068,.084])
+  strip(d,'#92613b',[-3.482,.366,4.212*s],[-2.798,.446,5.844*s],[0,.037,.014*s])
+  if(small)return
+  for(let i=0;i<4;i++){
+    const z=2.089+.374*i
+    deck(i===1?copper:slate,.287,.097,[-3.667,z],[-3.391,z-.163],[-2.817,z+.086],[-3.327,z+.284])
+    lampsAt(d,'#7ed6dd',[-3.66,.362,z*s],[-3.391,.362,(z-.142)*s],[0,.038,0],3,guide,.38*i)
+  }
+  for(let i=0;i<3;i++){
+    const z=1.008+.298*i
+    skin(silver,[-3.8,.698,z,.112,.08],[-3.617,1.211-.087*i,z,.056,.104])
+  }
+  strip(d,gold,[-2.841,1.139,6.462*s],[-1.939,.394,6.462*s],[.064,.021,0])
+  skin(iron,[-4.041,.146,2.331,.119,.242],[-3.811,.152,3.374,.086,.173],
+    [-3.491,.155,3.827,.064,.108])
+  lampsAt(d,'#ffc177',[-4.068,.171,2.16*s],[-3.885,.188,3.383*s],[0,.047,0],7)
+  const roof=[2.618,.343]
+  deck(iron,roof,-.11,[-4.067,.096],[-3.223,.048],[-2.806,.331],[-2.993,.573],[-3.623,.389])
+  deck(silver,roof,.041,[-3.882,.131],[-3.364,.16],[-3.181,.327],[-3.574,.31])
+  strip(d,ice,[-3.951,1.269,.081*s],[-3.262,1.505,.417*s],[0,.024,.048*s])
+}
+
 export function eclipse(d,small){
   const {guide,lamps}=launchGuides(d.lights)
   keel(d,small,guide)
@@ -203,6 +244,7 @@ export function eclipse(d,small){
     runway(d,side,small,guide)
     crescent(d,side,small,guide)
     nacelles(d,side,small)
+    suspension(d,small,side,guide)
   }
   return d.finish({lamps})
 }

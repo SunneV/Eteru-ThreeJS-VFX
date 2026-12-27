@@ -88,7 +88,11 @@ test('every campaign arrival closes a real gap before combat without a position 
       for(const [id,unit] of battle.units.entries()){
         assert.ok(distance(before[id],unit)<=before[id].speed*dt+1e-8)
       }
-      if(approaching(battle))assert.equal(battle.serial,0)
+      if(approaching(battle)){
+        // A manual course can clip a drifting stone before weapons go live.
+        assert.ok(battle.events.every(event=>event.type==='collision'))
+        assert.equal(battle.serial,battle.events.length)
+      }
       const next=clockRate(state)
       assert.ok(next<=rate&&next>=combatRate&&next>=rate-.04)
       rate=next

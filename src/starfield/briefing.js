@@ -1,6 +1,6 @@
 import {systems} from './catalog.js'
 import {campaignTours,currentTour,clearedIn,payout,posting} from './patrol.js'
-import {starChart} from './waypoints.js'
+import {mapClock,starChart} from './waypoints.js'
 import {button,icon,tool,cost,label,shipName,code,gunName,role,tourName} from './instruments.js'
 
 const tactics=['field','armor','wings','maneuver','flak']
@@ -42,15 +42,15 @@ export function map(state){
   const status=locked?label('locked',{name:systems[index-1].name}):index<cleared?label('cleared'):label('available')
   return `<div class="sf-yard sf-map">
     <section class="sf-showcase"><div class="sf-heading"><small>${label('map')} <i></i> ${cleared} / ${systems.length}</small>
-      <h1>${sys.name}</h1>${pages}</div>${starChart(index,cleared)}
-      <div class="sf-orbit">${tool('prev')}${tool('next')}<span>${status}</span></div>
+      <h1>${sys.name}</h1>${pages}<span class="sf-globe" aria-hidden="true"><i></i><b>${code(index)}</b></span></div>${starChart(index,cleared)}
+      <div class="sf-orbit">${tool('prev')}${tool('next')}<span>${status}</span>${mapClock(state.freezeOrbits)}</div>
     </section>
     <aside class="sf-panel sf-details">
-      <div class="sf-dossier"><small>${label('mission')} ${code(index)} · ${label('threat')} ${sys.threat}</small>
+      <div class="sf-briefing"><div class="sf-dossier"><small>${label('mission')} ${code(index)} · ${label('threat')} ${sys.threat}</small>
         <h2>${sys.name}</h2><p>${objective}</p></div>
       <div class="sf-row"><h2>${label('reward')}</h2>${cost(payout(save,index,tour))}</div>
       <div class="sf-arsenal"><h2>${label('foe')}</h2><ul class="sf-arm-list sf-manifest">${foes}</ul></div>
-      ${ledger(save)}
+      ${ledger(save)}</div>
       <div class="sf-actions"><div class="sf-row">${button('view',icon('hangar')+shipName(save.ship),{value:'hangar',style:'sf-link'})}
         ${button('view',icon('refit')+label('refit'),{value:'refit',style:'sf-link'})}</div>
         ${button('launch',locked?icon('lock')+status:'<kbd>'+label('spaceKey')+'</kbd>'+label('jump',{name:sys.name})+icon('jump'),{off:locked,style:'sf-primary'})}

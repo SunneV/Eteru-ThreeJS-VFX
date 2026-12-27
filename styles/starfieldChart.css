@@ -1,81 +1,105 @@
-.sf-atlas{
-  position:relative;container:star-route / size;
-  background:radial-gradient(ellipse at 50% 48%,#59baff0d,transparent 71%);
+.sf-map .sf-heading{position:relative}
+/* Keep the jump command visible when a three-ship briefing wraps. */
+.sf-map .sf-details{min-height:0;overflow:hidden}
+.sf-map .sf-details>.sf-briefing{
+  display:flex;flex-direction:column;flex:1 1 auto;gap:inherit;min-height:0;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
 }
-.sf-atlas::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-radial-gradient(circle at 49% 48%,transparent 0 64px,#8bd9ff16 65px,transparent 66px 83px);
-  mask-image:radial-gradient(ellipse 66% 70%,black 26%,transparent 98%)
+.sf-map .sf-briefing>*{flex-shrink:0}
+#starfieldStudio .sf-map .sf-details>.sf-actions{position:static;box-shadow:none;background:none}
+@media(min-height:586px) and (min-width:691px){
+  .sf-yard.sf-map .sf-details{gap:clamp(10px,1.56vh,25px)}
+  .sf-map .sf-manifest li{padding-block:clamp(4px,.9vh,13px)}
+  .sf-map .sf-dossier p{margin-top:.7em}
 }
-.sf-atlas>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}
-.sf-atlas>svg path{
-  stroke:#9bc6dfa0;stroke-width:1.55;vector-effect:non-scaling-stroke;
-  stroke-linecap:round;stroke-dasharray:3 7
+@media(min-height:586px) and (max-height:760px) and (min-width:691px){
+  .sf-map .sf-manifest li{padding-block:.23em}
+  .sf-map .sf-manifest .sf-id{width:3.3em}
+  .sf-map .sf-dossier p{line-height:1.35}
 }
-.sf-atlas>svg .sf-flown{stroke:#6de7d3b5;stroke-dasharray:none;stroke-width:1.8}
-.sf-atlas>svg .sf-next-hop{stroke:#ffcf80;stroke-width:2;stroke-dasharray:7 6;animation:sf-transit 3.2s linear infinite}
-@keyframes sf-transit{to{stroke-dashoffset:-26}}
-.sf-waypoint{
-  position:absolute;left:var(--sf-x);top:var(--sf-y);transform:translate(-50%,-50%);display:grid;place-items:center;
-  --sf-disc:clamp(38px,calc(min(10.3cqw,16cqh)*var(--sf-size)),123px)
+.sf-globe{
+  position:absolute;height:106%;width:32%;right:0;top:1%;pointer-events:none;
+  background:radial-gradient(ellipse at center,#5594c119,transparent 71%)
 }
-.sf-waypoint .sf-world,.sf-waypoint .sf-world:is([aria-pressed],:hover:not(:disabled)){
-  position:relative;padding:0;overflow:visible;width:max(44px,var(--sf-disc));height:max(44px,var(--sf-disc));
-  color:#e7f2ff;background:none;box-shadow:none;border:0;border-radius:50%
+.sf-globe::before{
+  content:"";position:absolute;inset:0;border:1px solid #8ccce1a8;border-radius:4px;
+  mask:linear-gradient(to right,#000 13px,transparent 13px calc(100% - 13px),#000 calc(100% - 13px))
+    top / 100% 13px no-repeat,linear-gradient(to right,#000 13px,transparent 13px calc(100% - 13px),
+    #000 calc(100% - 13px)) bottom / 100% 13px no-repeat
 }
-.sf-waypoint .sf-world::before,.sf-waypoint .sf-world::after{
-  content:"";position:absolute;inset:calc(50% - .5*var(--sf-disc));border-radius:50%;pointer-events:none
+.sf-map .sf-globe :is(i,b){
+  position:absolute;display:block;width:auto;height:auto;background:none;
+  color:#9cc8dc;font:600 clamp(10px,.72vw,14px)/1.1 Consolas,monospace;letter-spacing:.03em
 }
-.sf-world::before{
-  background:#06112a;
-  box-shadow:0 0 calc(.38*var(--sf-disc)) color-mix(in srgb,var(--sf-rim) 28%,transparent),
-    0 0 calc(.84*var(--sf-disc)) color-mix(in srgb,var(--sf-rim) 18%,transparent)
+.sf-map .sf-globe i{top:8%;left:5%}
+.sf-map .sf-globe b{bottom:8%;right:5%;color:#ffe0a6}
+.sf-map .sf-globe b::before{content:"";display:inline-block;width:.43em;height:.43em;transform:rotate(45deg);background:currentColor;margin-right:.47em;vertical-align:.14em}
+.sf-atlas{position:relative;min-width:0;min-height:0;isolation:isolate}
+.sf-waypoint{position:absolute;left:0;top:0;width:0;height:0}
+.sf-waypoint>.sf-world,.sf-waypoint>.sf-world:is([aria-pressed],:hover:not(:disabled)){
+  position:absolute;display:block;left:0;top:0;padding:0;overflow:visible;
+  transform:translate(-50%,-50%);width:var(--hit);height:var(--hit);min-height:0;min-width:0;
+  color:#e7f2ff;background:none;box-shadow:none;border:0;border-radius:50%;touch-action:manipulation
 }
-.sf-sphere{position:absolute;display:block;width:calc(1.96*var(--sf-disc));height:calc(1.96*var(--sf-disc));pointer-events:none}
-.sf-world::after{transition:box-shadow .25s,border-color .25s;border:1px solid transparent}
-.sf-waypoint .sf-world:is(:hover,[aria-pressed=true])::after{
-  inset:calc(50% - .62*var(--sf-disc));border-color:#ffda8b;
-  box-shadow:0 0 0 3px #ffd07125,inset 0 0 8px #ffc6643d,0 0 32px #ffc45461
+.sf-world::before,.sf-world::after{
+  content:"";position:absolute;inset:calc(50% - .59*var(--diameter));border:1px solid transparent;
+  border-radius:50%;opacity:0;pointer-events:none;transition:opacity .2s ease-out
 }
-.sf-world[aria-pressed=true]::after{animation:sf-selection 4.7s ease-in-out infinite}
-@keyframes sf-selection{50%{transform:scale(1.055);border-color:#fff1b1}}
+.sf-world:is(:hover,:focus-visible,[aria-pressed=true])::after{
+  opacity:1;border-color:#ffe2a8;box-shadow:0 0 0 3px #ffd07125,inset 0 0 11px #ffc66455,0 0 32px #ffc45461
+}
+.sf-world[aria-pressed=true]::before{
+  opacity:.88;inset:calc(50% - .67*var(--diameter));border:2px solid #ffe6b1;
+  mask-image:conic-gradient(from 28deg,#000 0 29deg,transparent 29deg 90deg,#000 90deg 119deg,
+    transparent 119deg 180deg,#000 180deg 209deg,transparent 209deg 270deg,#000 270deg 299deg,transparent 299deg)
+}
 .sf-world .sf-place{
-  display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;
-  white-space:nowrap;top:calc(50% + .64*var(--sf-disc) + 6px);font-size:clamp(12px,1.46cqw,18px);
-  color:#e1effc;text-shadow:0 1px 5px #010817,0 0 9px #010817;
-  padding:.12em .25em;line-height:1.27
+  display:flex;align-items:center;justify-content:center;gap:.38em;position:absolute;
+  white-space:nowrap;top:calc(50% + var(--caption-y));left:calc(50% + var(--caption-x));
+  transform:translate(-50%,-50%);font:600 var(--caption)/1.22 "Segoe UI",sans-serif;
+  letter-spacing:0;text-transform:none;color:#edf6ff;text-shadow:0 1px 5px #010817,0 0 9px #010817;
+  background:#030b18bd;border-radius:4px
 }
-.sf-north .sf-place{top:auto;bottom:calc(50% + .64*var(--sf-disc) + 6px)}
-.sf-place .sf-icon{color:#93acbf;width:1em;height:1em;stroke-width:1.85}
+.sf-place .sf-icon{color:#a7bac8;width:1em;height:1em;stroke-width:1.9}
 .cleared .sf-place .sf-icon{color:#62efd0;stroke-width:2.6}
-.available .sf-place .sf-icon{color:var(--sf-amber);width:1.19em;height:1.19em}
-.sf-world:is([aria-pressed=true],:hover) .sf-place,.sf-world:is([aria-pressed=true],:hover) .sf-icon{color:var(--sf-amber)}
-@container star-route (max-width:530px) or (max-height:300px){
-  .sf-world .sf-place{gap:3px;font-size:clamp(10.5px,3cqw,12px);padding:0}
-  .sf-world:not(.sf-north) .sf-place{top:calc(50% + .60*var(--sf-disc) + 4px)}
-  .sf-north .sf-place{bottom:calc(50% + .60*var(--sf-disc) + 4px)}
-  .sf-waypoint{--sf-disc:clamp(33px,calc(min(12cqw,16cqh)*var(--sf-size)),56px)}
+.available .sf-place .sf-icon{color:var(--sf-amber)}
+.sf-world:is([aria-pressed=true],:hover,:focus-visible) .sf-place,
+.sf-world:is([aria-pressed=true],:hover,:focus-visible) .sf-icon{color:#ffdc95}
+.sf-atlas:not(.sf-mini) .sf-place b,.sf-mini .sf-place span{display:none}
+.sf-mini .sf-place{gap:2px}
+.sf-map .sf-clock{margin-left:auto;flex-shrink:0}
+.sf-map .sf-orbit span{min-width:0;line-height:1.18}
+.sf-map .sf-orbit button{flex-shrink:0}
+@media(max-width:930px),(max-height:650px){
+  .sf-map .sf-globe{display:none}
 }
-@container star-route (max-height:215px){
-  .sf-waypoint{--sf-disc:clamp(23px,16cqh,32px)}
-  .sf-world:not(.sf-north) .sf-place{top:calc(50% + .60*var(--sf-disc) + 3px)}
-  .sf-north .sf-place{bottom:calc(50% + .60*var(--sf-disc) + 3px)}
-  .sf-world .sf-place{font-size:10px}
+@media(max-width:539px) and (max-height:420px) and (orientation:landscape){
+  #starfieldStudio[data-view=map]{--sf-header:44px}
+  #starfieldStudio[data-view=map] .sf-mast{height:44px;display:flex;gap:4px}
+  #starfieldStudio[data-view=map] .sf-mast nav{flex:1}
+  #starfieldStudio[data-view=map] .sf-mast nav .sf-btn{padding:5px;font-size:.81em}
+  #starfieldStudio[data-view=map] .sf-mast .sf-identity>div,
+  #starfieldStudio[data-view=map] .sf-mast .sf-cost,
+  #starfieldStudio[data-view=map] .sf-mast .sf-tool:not([data-sf=back]){display:none}
+  #starfieldStudio .sf-yard.sf-map{
+    grid-template-columns:minmax(232px,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+    gap:6px;padding:6px;min-height:0
+  }
+  #starfieldStudio .sf-map .sf-heading h1{font-size:16px;letter-spacing:.04em}
+  #starfieldStudio .sf-map .sf-heading small,.sf-map .sf-orbit span{display:none}
+  #starfieldStudio .sf-map .sf-panel{padding:7px;max-height:100%}
+  #starfieldStudio .sf-map .sf-atlas{margin:0}
 }
-@container star-route (max-height:150px){
-  .sf-north .sf-place{bottom:calc(50% + .6*var(--sf-disc) + 1px)}
-  .sf-world .sf-place{font-size:9.5px}
+/* Reserve two lines for localized destinations without shifting the jump command. */
+#starfieldStudio .sf-map .sf-details [data-sf=launch]{
+  min-height:3.35em;line-height:1.16;padding:.32em .6em;gap:.45em;
+  white-space:normal;flex-wrap:nowrap
 }
-@container star-route (max-width:290px) and (max-height:319px){
-  .sf-world .sf-place{gap:2px;font-size:9px}
+@media(max-height:585px),(max-width:690px){
+  #starfieldStudio .sf-map .sf-details [data-sf=launch]{min-height:3em;padding:.2em .36em}
 }
-@container star-route (max-aspect-ratio:4/5) and (min-width:291px){
-  .sf-waypoint{--sf-disc:clamp(35px,calc(14cqw*var(--sf-size)),88px)}
-  .sf-world .sf-place{font-size:clamp(11px,3cqw,14px)}
-}
-/* Transpose the plotted route and the hit targets as one on a tall strip. */
-@container star-route (max-width:290px) and (min-height:320px){
-  .sf-atlas>svg>g{transform:matrix(0,1,1,0,0,0);transform-origin:0 0}
-  .sf-waypoint{left:var(--sf-y);top:var(--sf-x);--sf-disc:clamp(23px,min(20cqw,9cqh),39px)}
-  .sf-world .sf-place{font-size:clamp(9px,5.7cqw,11px);background:#040c1bba}
+/* Mission length must not resize the touch surface beneath the planets. */
+@media(max-width:690px) and (min-height:586px),(max-width:479px) and (min-height:421px){
+  #starfieldStudio .sf-yard.sf-map{grid-template-rows:minmax(0,1fr) min(43svh,340px)}
+  #starfieldStudio .sf-map .sf-details{max-height:100%}
 }

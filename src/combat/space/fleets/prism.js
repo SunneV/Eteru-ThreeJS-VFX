@@ -1,25 +1,35 @@
 import {stream} from '../../math.js'
-import {burningCore,prismGlass} from './prismGlass.js'
+import {prismGlass} from './prismGlass.js'
+import {prismReactor} from './prismReactor.js'
 
 // Prism. Loose cut stones hold their places around a burning core. Nothing
 // touches: the gaps carry the outline as much as the stones do.
 const night='#152434',ice='#294352',wine='#705433',frost='#748891'
-const fire='#ee9543',gold='#f4d293',cyan='#9dede7'
+const fire='#ee9543',cyan='#9dede7'
 const {PI,sin,cos}=Math
 const both=[-1,1]
 const shaft=[1,0,0]
 
 // All members on one axle turn as a unit without adding another draw.
-function machine(d){
+function machine(d,key,small){
+  const {lamps,open,lumen}=prismReactor(key,d.lights,small)
   const joints=[]
-  function turn(axis,speed,stop,build){
+  function turn(axis,speed,stop,build,lit=false){
     const first=d.ends.length
     build()
-    const joint={axis,speed,stop}
+    const joint={axis,speed,stop,lit}
     for(let i=first;i<d.ends.length;i++)joints[i]=joint
   }
-  const finish=fixed=>d.finish({skin:()=>prismGlass(fixed,joints),lamps:burningCore})
-  return {turn,finish}
+  const finish=fixed=>d.finish({skin:()=>prismGlass(fixed,joints,open,lumen),lamps})
+  function guide(axis,speed,stop,a,b,r){
+    turn(axis,speed,stop,()=>spar(d,ice,a,b,r),true)
+  }
+  // A gun seat or nozzle support stays on the hull while the crystals
+  // on either side peel away. It has neither a stroke nor an axle.
+  function brace(build,...args){
+    turn([0,0,0],0,0,()=>build(d,...args))
+  }
+  return {turn,guide,brace,finish}
 }
 
 const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u)
@@ -72,18 +82,6 @@ function stone(d,random,color,from,to,r,{sides=6,flat=1,up=[0,1,0],belly=.34,nec
   d.shard(color,...points)
 }
 
-// A long fusion spindle cut through by three shorter facets. The planes
-// revolve together, catching fire at different places along the shaft.
-function core(d,x,r){
-  const point=(u,a,w)=>[x+r*u,r*w*cos(a),r*w*sin(a)]
-  for(let i=0;i<4;i++){
-    const a=PI*2*i/3,t=i===3,w=t?.47:.82
-    const l=t?2.45:1.28
-    d.lights.shard(t?cyan:i?gold:fire,point(-l,a,0),point(l,a,0),
-      point(0,a,w),point(-.22,a+.92,w*.73),point(.22,a-.92,w*.73),point(0,a+PI,w*.42))
-  }
-}
-
 // Loose splinters in a shell between two radii around one point.
 function dust(d,random,count,[x,y,z],inner,outer,size,flat=1){
   for(let i=0;i<count;i++){
@@ -95,7 +93,7 @@ function dust(d,random,count,[x,y,z],inner,outer,size,flat=1){
 
 // Splinter. One long lance above two blades that converge on its point.
 function splinter(d,small){
-  const random=stream(41,5),{finish,turn}=machine(d)
+  const random=stream(41,5),{finish,turn,guide,brace}=machine(d,'splinter',small)
   stone(d,random,night,[-2.216,.561,0],[3.287,.048,0],.389,{belly:.21,flat:.711,neck:.637})
   // The collimator spins around the fixed axial port. Keep a substantial
   // socket under the emitter while the rest of the crystals open to fire.
@@ -109,8 +107,12 @@ function splinter(d,small){
     }
   })
   for(const s of both){
-    stone(d,random,ice,[-2.862,-.342,1.982*s],[2.68,-.08,.54*s],.572,{flat:.39,up:[.2,0,1],belly:.264,neck:.619,slim:.696})
-    stone(d,random,wine,[-2.041,.937,2.608*s],[.82,-.06,1.32*s],.285,{sides:small?4:6,flat:.31,up:[.3,.1,1],belly:.27})
+    brace(stone,random,ice,[-2.862,-.342,1.982*s],[2.68,-.08,.54*s],.572,{flat:.39,up:[.2,0,1],belly:.264,neck:.619,slim:.696})
+    turn(shaft,s*.93,.072,()=>{
+      stone(d,random,wine,[-2.041,.937,2.608*s],[.82,-.06,1.32*s],.285,{sides:small?4:6,flat:.31,up:[.3,.1,1],belly:.27})
+    })
+    guide(shaft,s*.93,.072,[-1.85,.733,2.62*s],[.27,-.015,1.59*s],.076)
+    guide(shaft,-s*.75,.049,[-2.21,-.37,2.07*s],[1.84,-.16,.923*s],.068)
     stone(d,random,night,[-2.673,.375,.748*s],[-.349,.221,.295*s],.207,{sides:small?4:5})
     rail(d,night,[-1.861,.852,2.462*s],[-.961,-.337,1.496*s],[.44,0,0],[0,.09,-.09*s])
     rail(d,ice,[-1.861,.438,.116*s],[-.64,-.18,1.46*s],[.32,0,0],[0,.13,0])
@@ -123,7 +125,6 @@ function splinter(d,small){
     d.vent(cyan,-2.35,-.2,1.72*s,.11)
   }
   stone(d,random,wine,[-2.04,-1.29,0],[1.47,-.34,0],.35,{flat:.4,belly:.21})
-  core(d,-.593,.351)
   d.vent(fire,-1.05,-.08,0,.2)
   const fixed=d.ends.length
   if(!small)dust(d,random,5,[-.8,-.05,0],.45,1.05,.11)
@@ -133,9 +134,9 @@ function splinter(d,small){
 // Prisma. A three-pointed star that closes into a spear: long stones aft,
 // a waist of light, short stones that hold the point.
 function prisma(d,small){
-  const random=stream(77,5),{turn,finish}=machine(d)
+  const random=stream(77,5),{turn,finish,guide,brace}=machine(d,'prisma',small)
   const spoke=(a,x,r)=>[x,cos(a)*r,sin(a)*r]
-  stone(d,random,night,[.75,0,0],[5.35,0,0],.46,{belly:.24,neck:.7,slim:.5})
+  brace(stone,random,night,[.75,0,0],[5.35,0,0],.46,{belly:.24,neck:.7,slim:.5})
   for(let i=0;i<6;i++){
     const a=PI*i/3,long=i%2===0,up=[0,cos(a),sin(a)]
     if(long){
@@ -144,25 +145,27 @@ function prisma(d,small){
       // Their springers and alternating diagonals leave the core visible.
       const tail=spoke(a,-4.3,3.05),elbow=spoke(a,-1.14,3.85),heel=spoke(a,.35,.88)
       const foot=spoke(a,3.61,.39),ridge=spoke(a,.96,2.18)
-      stone(d,random,ice,tail,heel,.5,{up,flat:.54,belly:.19,neck:.55,slim:.64})
-      rail(d,night,tail,ridge,up.map(v=>.23*v),cross)
-      rail(d,wine,spoke(a,-1.03,2.64),foot,up.map(v=>.124*v),cross)
-      rail(d,ice,tail,elbow,up.map(v=>.133*v),cross)
-      rail(d,frost,elbow,ridge,up.map(v=>.112*v),cross)
-      truss(d,mix(tail,elbow,.2),elbow,mix(tail,ridge,.16),mix(tail,ridge,.54),small?2:8,.058)
-      truss(d,elbow,mix(elbow,ridge,.86),mix(tail,ridge,.53),ridge,small?2:6,.052)
+      brace(stone,random,ice,tail,heel,.5,{up,flat:.54,belly:.19,neck:.55,slim:.64})
+      brace(rail,night,tail,ridge,up.map(v=>.23*v),cross)
+      brace(rail,wine,spoke(a,-1.03,2.64),foot,up.map(v=>.124*v),cross)
+      brace(rail,ice,tail,elbow,up.map(v=>.133*v),cross)
+      guide(shaft,.42,.048,spoke(a+.04,-3.85,3.16),spoke(a+.04,-1.23,3.95),.088)
+      brace(rail,frost,elbow,ridge,up.map(v=>.112*v),cross)
+      brace(truss,mix(tail,elbow,.2),elbow,mix(tail,ridge,.16),mix(tail,ridge,.54),small?2:8,.058)
+      brace(truss,elbow,mix(elbow,ridge,.86),mix(tail,ridge,.53),ridge,small?2:6,.052)
       if(!small){
-        truss(d,spoke(a,-1.02,2.64),foot,spoke(a,-1.02,1.53),spoke(a,3.2,.3),9,.051)
-        spar(d,wine,spoke(a+.04,-3.85,3.21),spoke(a+.04,-1.14,3.96),.053)
+        brace(truss,spoke(a,-1.02,2.64),foot,spoke(a,-1.02,1.53),spoke(a,3.2,.3),9,.051)
+        brace(spar,wine,spoke(a+.04,-3.85,3.21),spoke(a+.04,-1.14,3.96),.053)
         stone(d,random,wine,spoke(a,-2.2,2.85),spoke(a,-.2,1.62),.2,{up,flat:.37})
       }
       if(!small)stone(d,random,night,spoke(a,-2.7,1.3),spoke(a,.15,.62),.25,{up,flat:.51})
       d.vent(cyan,-3.7,cos(a)*2.55,sin(a)*2.55,.17)
     }else stone(d,random,wine,spoke(a,-2.7,1.75),spoke(a,.45,.82),.42,{up,flat:.55})
-    stone(d,random,i%2?ice:night,spoke(a+.5,.55,1.05),spoke(a+.5,3.3,.42),.32,{up,flat:.5,belly:.3})
+    turn(shaft,long?.64:-.76,.084,()=>{
+      stone(d,random,i%2?ice:night,spoke(a+.5,.55,1.05),spoke(a+.5,3.3,.42),.32,{up,flat:.5,belly:.3})
+    })
     if(!small&&long)stone(d,random,frost,spoke(a+.5,1.7,1.02),spoke(a+.5,2.7,.78),.1,{sides:4})
   }
-  core(d,-.35,.78)
   d.vent(fire,-1.05,0,0,.34)
   // Dials in the waist counter-rotate. On the outside three rows of
   // polished marks expose the movement even when seen from the bow.
@@ -182,14 +185,17 @@ function prisma(d,small){
 // Cathedra. Two spires, one risen and one hanging, with the fire in the gap
 // between them. Pipes step down on every side, a broken ring leans across.
 function cathedra(d,small){
-  const random=stream(131,5),{turn,finish}=machine(d)
+  const random=stream(131,5),{turn,finish,guide,brace}=machine(d,'cathedra',small)
   for(const [s,h] of [[1,9.08],[-1,7.77]]){
-    stone(d,random,night,[.05,1.15*s,0],[-.55,h*s,0],.84,{up:[1,0,0],belly:.24,neck:.66,slim:.41,flat:.79})
+    brace(stone,random,night,[.05,1.15*s,0],[-.55,h*s,0],.84,{up:[1,0,0],belly:.24,neck:.66,slim:.41,flat:.79})
+    guide([0,1,0],s*.71,.33,[.81,1.55*s,.12],[-.37,(h-.44)*s,.16],.14)
     const rows=small?2:3
     for(let i=1;i<=rows;i++)for(const [n,[dx,dz]] of [[1,.16],[-1,.1],[.12,1],[-.2,-1]].entries()){
       const r=1.5+.6*(i-1)*(n<2?1.05:.68),x=dx*r,z=dz*r,tall=(h-1.6)*(.84-.168*i)*(n===1?.9:1)
       const y=1.05+.16*i
-      stone(d,random,[ice,night,wine][(i+n)%3],[x*.93,y*s,z*.93],[x*1.12-.2,(y+tall)*s,z*1.08],.34-.045*i,{up:[1,0,0],belly:.22,neck:.72,flat:.62})
+      turn([0,1,0],s*(i%2?.46:-.53),.09,()=>{
+        stone(d,random,[ice,night,wine][(i+n)%3],[x*.93,y*s,z*.93],[x*1.12-.2,(y+tall)*s,z*1.08],.34-.045*i,{up:[1,0,0],belly:.22,neck:.72,flat:.62})
+      })
     }
     for(const q of both){
       const a=[.11,1.6*s,1.87*q],b=[-.64,(h-.8)*s,.91*q]
@@ -197,10 +203,17 @@ function cathedra(d,small){
       rail(d,ice,a,b,[0,0,.26*q],[.24,0,0])
       rail(d,wine,c,e,[0,0,.15*q],[.156,0,0])
       truss(d,a,b,c,e,small?5:13,.092)
-      spar(d,wine,e,[-.47,(h-.27)*s,.12*q],.093)
+      brace(spar,wine,e,[-.47,(h-.27)*s,.12*q],.093)
       if(!small){
         truss(d,a,b,[-.1,2.4*s,.43*q],[-.53,(h-.32)*s,.13*q],12,.059)
         spar(d,frost,[-.2,1.4*s,3.82*q],[-.7,(h-1.8)*s,1.93*q],.112)
+        // A pipe organ along each buttress. Neighboring blades counter-swing.
+        for(let j=0;j<7;j++){
+          const r=1.27+.32*j,top=h-.85-j*.66
+          const base=[.28,1.4*s,r*q],tip=[-.35,top*s,(r-.31)*q]
+          if(j%2===0)guide([0,1,0],q*s*.52,.082,base,tip,.091)
+          else spar(d,night,base,tip,.172)
+        }
       }
       if(!small)for(let j=0;j<4;j++){
         const k=1.32+.37*j
@@ -212,14 +225,13 @@ function cathedra(d,small){
     stone(d,random,ice,[-1.9,1.35*s,0],[-4.9,4.1*s,0],.52,{up:[1,0,0],flat:.4,belly:.4})
   }
   // The prow: one great stone between four guards.
-  stone(d,random,night,[1.35,0,0],[6.75,0,0],.72,{belly:.26,neck:.68,slim:.55})
+  brace(stone,random,night,[1.35,0,0],[6.75,0,0],.72,{belly:.26,neck:.68,slim:.55})
   for(let i=0;i<4;i++){
     const a=PI*(.25+.5*i),y=cos(a),z=sin(a)
-    stone(d,random,i%2?ice:wine,[1.5,1.05*y,1.05*z],[5,.55*y,.55*z],.32,{up:[0,y,z],flat:.5})
-    stone(d,random,night,[-1.2,1.1*y,1.5*z],[-4.9,1.35*y,2.6*z],.42,{up:[0,y,z],flat:.5,belly:.35})
+    brace(stone,random,i%2?ice:wine,[1.5,1.05*y,1.05*z],[5,.55*y,.55*z],.32,{up:[0,y,z],flat:.5})
+    brace(stone,random,night,[-1.2,1.1*y,1.5*z],[-4.9,1.35*y,2.6*z],.42,{up:[0,y,z],flat:.5,belly:.35})
     d.vent(cyan,-4.4,1.32*y,2.44*z,.26)
   }
-  core(d,0,1.26)
   d.vent(fire,-1.6,0,0,.6)
   // A tilted astronomical dial encloses the hollow between the spires.
   // Three scales mounted to a common spindle keep different time.

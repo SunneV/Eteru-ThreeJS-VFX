@@ -18,8 +18,37 @@ function corridor(a,b){
   return f*f*(3-2*f)*height
 }
 
-function plan(units){
+// A close pass may move another vessel out of the way, but it must not
+// give the pilot a route above the belt. Ease back to the navigation plane
+// before reaching the rock, leaving the physical contact to the SDF.
+function keepPlane(unit,rocks){
+  if(!rocks?.length)return 0
+  const [a,b,c]=classes[unit.key].radii
+  const vx=unit.velocity*Math.cos(unit.heading)+(unit.slideX??0)
+  const vz=unit.velocity*Math.sin(unit.heading)+(unit.slideZ??0)
+  const reach=Math.max(a,c)+.65
+  const ease=1.5+Math.hypot(vx,vz)*.8
+  let weight=0
+  for(const rock of rocks){
+    if(!rock.hp||Math.abs(rock.y??0)>=b+rock.radius)continue
+    const x=rock.x-unit.x,z=rock.z-unit.z
+    const dx=vx-(rock.vx??0),dz=vz-(rock.vz??0)
+    const edge=reach+rock.radius
+    // Test the swept course, not an expanding disk around the pilot.
+    // Stones already astern should release the vertical lane promptly.
+    const lead=clamp((x*dx+z*dz)/Math.max(.001,dx*dx+dz*dz),0,1.4)
+    const gap2=(x-lead*dx)**2+(z-lead*dz)**2
+    if(gap2<=edge*edge)return 1
+    if(gap2>(edge+ease)**2)continue
+    const t=1-(Math.sqrt(gap2)-edge)/ease
+    weight=Math.max(weight,t*t*(3-2*t))
+  }
+  return weight
+}
+
+function plan(units,rocks){
   const pairs=[]
+  let pins
   for(let i=0;i<units.length;i++){
     const a=units[i]
     if(!a.hp)continue
@@ -29,30 +58,24 @@ function plan(units){
       const gap=corridor(a,b)
       if(!gap)continue
       const side=priority(a.id)>priority(b.id)?1:-1
-      const share=b.spec.hp/(a.spec.hp+b.spec.hp)
+      const base=b.spec.hp/(a.spec.hp+b.spec.hp)
+      pins??=[]
+      const left=pins[i]??=keepPlane(a,rocks)
+      const right=pins[j]??=keepPlane(b,rocks)
+      // Move the unencumbered ship instead. In a shared bottleneck the
+      // captain has priority and the escort can still steer around cover.
+      const share=base*(1-left)*(1-right)+(a.id<b.id?right*(1-left):right)
       pairs.push({a,b,gap,side,share})
     }
   }
   return pairs
 }
 
-// Plan a vertical fly-by in advance. Stay on the same side of each rock
-// for the entire crossing so the helmsman never chases its spinning rim.
+// Only ships negotiate vertical clearance. Asteroids occupy their actual
+// volume, even while a ship is climbing over another vessel.
 export function clearLanes(units,dt,rocks){
-  for(const u of units){
-    u.lane=0
-    if(!rocks||!u.hp)continue
-    for(const rock of rocks){
-      if(!rock.hp||Math.abs(rock.y)>rock.radius+u.rise+.8)continue
-      const required=rock.radius+u.rise+.85-Math.abs(rock.y)
-      const reach=rock.radius+extent(u,angleTo(u,rock))+.55
-      const lead=3+u.spec.speed*1.35+required*.92
-      const p=clamp(1+(reach-distance(u,rock))/lead,0,1)
-      const lift=required*p*p*(3-2*p)
-      if(lift>Math.abs(u.lane))u.lane=rock.y>0?-lift:lift
-    }
-  }
-  const pairs=plan(units)
+  for(const u of units)u.lane=0
+  const pairs=plan(units,rocks)
   // Revisit adjacent constraints after lifting another ship. Most frames
   // have no overlap. A lone pair is resolved in one pass.
   for(let n=0;n<12&&pairs.length;n++){

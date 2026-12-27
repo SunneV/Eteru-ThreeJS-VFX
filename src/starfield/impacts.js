@@ -167,6 +167,7 @@ export function armorSpray(parent,sparks){
     for(let slot=0;slot<sites.count;slot++){
       const shot=pending[nextShot++%pending.length]
       shot.actor=actor
+      shot.weapon=event.weapon
       shot.split=sites.count
       shot.protectedHit=protectedHit
       shot.broken=event.broken

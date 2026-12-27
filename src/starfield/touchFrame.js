@@ -30,7 +30,7 @@ export function touchFrame(root,view,panel,helm,hand,tools,toast){
   return {x,y,width:clearRight-x,height:Math.max(145,bottom-y),side:x,layout,meters,thumb}
 }
 
-// The six shield badges get first choice of space. Subsequent contacts
+// Reserve the six shield touch points first. Subsequent contacts
 // use the nearest open line. Reuse the same rectangles until resize.
 export function labelLayout(left,top,right,bottom){
   const items=[]

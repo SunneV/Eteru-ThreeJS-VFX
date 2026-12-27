@@ -3,11 +3,14 @@ import {disposeTree} from '../core/dispose.js'
 import {applyPlayEnvelope} from '../core/material.js'
 import {createSpaceTargets,createSpaceWeapon} from '../packs/space/fleet.js'
 import {weaponWeight,weaponProfile} from '../packs/space/catalog.js'
-import {ordnanceTypes} from './discharge.js'
+import {ordnanceTypes,shotAim} from './discharge.js'
 import {bearing,facing,sectorAngle,wrap} from './tactics.js'
 import {armorSpray,fieldResponse} from './impacts.js'
 import {fitsOpening,plate,preparePlates} from './plate.js'
 import {launchControl,specializeRound} from './launch.js'
+import {throughRock,transmitted} from './rockPath.js'
+import {massGauge} from './fireOptics.js'
+import {batteryOptics} from './batteryOptics.js'
 import {weapons as loadouts} from './catalog.js'
 
 const origin=new T.Vector3()
@@ -58,29 +61,31 @@ function projectile(parent,id,seed){
   const span=sites.delay*(sites.count-1)
   const {variant,linked}=ordnanceTypes.get(id),weight=weaponWeight(variant)
   const profile=weaponProfile(variant),guided=launchControl(group,profile)
+  const finish=batteryOptics(group,profile)
+  const route=throughRock(group,linked)
   group.traverse(specializeRound)
   const trace=group.getObjectByName('Muzzle and payload').material.uniforms
   const shock=group.getObjectByName('Contact star').material.uniforms.shockSize
   const radius=shock.value,blast=profile==='solar'?1.92:profile==='rail'?1.52:1.25
   const emitter=new T.Vector3(),release=new T.Vector3()
   let actor,gun,wing,fighters,released,start,travel,landed,missing,freeze,previous,locked,miss
-  let beam,station,tube,bounce,plateVersion,magnitude
+  let beam,station,tube,bounce,plateVersion,magnitude,rock,retained,aimPoint,anchor
   // Project the launcher into ellipsoid space before introducing the
   // small fire-control offset. The gradient gives the physical normal.
   function aim(hit){
     if(miss)return
-    const unit=actor.unit
-    const side=hit?.side??facing(unit,emitter)
+    const unit=actor.unit,body=actor.group
+    const mark=anchor?axis.copy(anchor).applyQuaternion(body.quaternion).add(body.position):emitter
+    const side=hit?.side??facing(unit,mark)
     const hull=hit?!hit.shield&&!hit.broken:unit.sectors&&(!unit.shields||unit.sectors[side]<=0)
     if(hull&&locked===side&&!hit?.deflection&&preparePlates(actor.armor.geometry)===plateVersion){
       if(!hit||fitsOpening(actor,sites,side))return
     }
-    const body=actor.group
-    point.copy(hit?.deflection??emitter).sub(body.position)
+    point.copy(hit?.deflection??mark).sub(body.position)
       .applyQuaternion(inv.copy(body.quaternion).invert())
     point.divide(radii).normalize()
     if(point.lengthSq()<.5)point.set(1,0,0)
-    if(!hit?.deflection){
+    if(!hit?.deflection&&!anchor){
       axis.copy(offset).addScaledVector(point,-offset.dot(point))
       point.add(axis).normalize()
     }
@@ -92,7 +97,7 @@ function projectile(parent,id,seed){
     if(hull)plateVersion=plate(actor,sites,side)
   }
   function followGun(elapsed){
-    if(bounce||!gun.group.visible||!beam&&released===sites.count)return
+    if(bounce||!gun.group.visible||!beam&&released===sites.count&&(elapsed>.165||wing))return
     if(wing){
       // Each strike craft owns its release point. After release the
       // missile is independent of the pilot and of the carrier's roll.
@@ -113,13 +118,14 @@ function projectile(parent,id,seed){
       }
       return
     }
-    const body=gun.group,angle=bearing(gun.unit,actor.unit)
+    const body=gun.group,angle=bearing(gun.unit,aimPoint)
     if(!gun.guns?.muzzle(station,angle,release,tube)){
       release.copy(socket).applyQuaternion(body.quaternion).add(body.position)
     }
     if(beam)emitter.copy(release)
     release.sub(group.position).divideScalar(group.scale.x)
     if(beam)muzzle.copy(release)
+    trace.mouth?.value.copy(release)
     // Sample later launches from the live rack without dragging the first
     // missile or its intended contact along with the turning ship.
     for(let i=beam?0:released;i<sites.count;i++){
@@ -130,18 +136,24 @@ function projectile(parent,id,seed){
   function track(age){
     const body=actor.group
     for(let i=0;i<sites.count;i++){
-      points[i].copy(sites.points[i]).applyQuaternion(body.quaternion).add(body.position)
-        .sub(group.position).divideScalar(group.scale.x)
-      normals[i].copy(sites.normals[i]).applyQuaternion(body.quaternion)
-      if(miss)points[i].set(miss.x,(miss.y??0)+i*.12,miss.z).sub(group.position).divideScalar(group.scale.x)
+      if(miss){
+        points[i].set(miss.x,(miss.y??0)+(rock?0:i*.12),miss.z).sub(group.position).divideScalar(group.scale.x)
+        normals[i].subVectors(path.releases[i],points[i]).normalize()
+      }else{
+        points[i].copy(sites.points[i]).applyQuaternion(body.quaternion).add(body.position)
+          .sub(group.position).divideScalar(group.scale.x)
+        normals[i].copy(sites.normals[i]).applyQuaternion(body.quaternion)
+      }
       if(previous<i*sites.delay)intercepts[i].copy(points[i])
     }
     previous=age
   }
   function launch(event,target,source){
-    actor=target
+    actor=target??source
     gun=source
     miss=event.miss
+    aimPoint=shotAim(event,actor.unit)
+    rock=!!miss&&event.rock!=null
     wing=event.wing?source.wing:null
     fighters=event.fighters
     station=event.station??event.weapon
@@ -156,13 +168,21 @@ function projectile(parent,id,seed){
     previous=-Infinity
     locked=null
     radii.copy(actor.radii)
+    // The simulation owns the contact in ship space. Keep that site as
+    // the hull rolls instead of introducing a second fire-control offset.
+    anchor=event.directContact
     start=event.time
     travel=Math.max(.001,event.flight)
     landed=missing=Infinity
     group.position.copy(event.from)
     magnitude=event.magnitude??1
     group.scale.setScalar(.91*magnitude*Math.sqrt(event.power))
+    retained=route(event)
+    trace.strength.value=1
+    trace.mouth?.value.setScalar(0)
+    if(trace.bore)trace.bore.value=massGauge(magnitude)
     guided?.(event,gun,socket,actor)
+    finish(event)
     group.visible=true
     offset.set(Math.sin(event.serial*1.78),Math.cos(event.serial*4.11),Math.sin(event.serial*3.47)).multiplyScalar(.185)
     fade.value=1
@@ -176,8 +196,8 @@ function projectile(parent,id,seed){
     followGun(landed-start)
     aim(event)
     const protectedHit=event.shield||event.broken
-    const impulse=weight*magnitude
-    shock.value=radius*(protectedHit?.6:blast)*Math.sqrt(magnitude)
+    const impulse=weight*magnitude*retained
+    shock.value=radius*(protectedHit?.6:blast)*Math.sqrt(magnitude)*retained
     if(protectedHit)field.strike(event,sites,impulse,!!guided)
     spray.burst(event,actor,sites,group,path.releases,impulse)
     track(0)
@@ -198,21 +218,26 @@ function projectile(parent,id,seed){
     const elapsed=time-start
     if(missing===Infinity)followGun(elapsed)
     if(landed===Infinity&&missing===Infinity){
-      if(!miss&&(!actor.group.visible||actor.unit.hp<=0)||elapsed>=travel){
+      if(rock&&time>=start+travel){
+        // A scheduled rock contact owns its own detonation, never a shield.
+        landed=start+travel
+        shock.value=radius*Math.sqrt(magnitude)*retained
+      }else if(!miss&&(!actor.group.visible||actor.unit.hp<=0)||elapsed>=travel){
         // No simulation confirmation means no flash or phantom shield.
         missing=Math.min(time,start+travel)
         freeze=Math.min(-.001,elapsed-travel)
       }else aim()
     }
     const age=landed<Infinity?time-landed:Math.min(-.001,elapsed-travel)
+    if(trace.passages.value)trace.strength.value=transmitted(trace,age)
     if(missing<Infinity){
       fade.value=1-smoothstep(time-missing,0,.2)
       fx.update(elapsed,freeze,travel)
       for(const mesh of solids)mesh.visible=false
     }else{
-      const cut=beam&&actor.unit.hp<=0
+      const cut=beam&&!miss&&actor.unit.hp<=0
       fade.value=cut?1-smoothstep(age,.14,.38):1-smoothstep(age-span,.74,1.18)
-      if(actor.group.visible)track(age)
+      if(miss||actor.group.visible)track(age)
       fx.update(elapsed,age,travel)
     }
     group.visible=fade.value>0
@@ -271,6 +296,9 @@ export function createOrdnance(parent,actors,sparks){
       return round.strike(event,fields[event.target],spray)
     }
   }
+  function collision(event,sites){
+    if(!disposed&&event.shield)fields[event.target].strike(event,sites,event.magnitude,false)
+  }
   function illuminate(light){
     for(const round of live.values())light(round.trace,round.group)
   }
@@ -290,5 +318,5 @@ export function createOrdnance(parent,actors,sparks){
     pool.length=0
     disposeTree(root)
   }
-  return {prime,shot,hit,illuminate,update,dispose}
+  return {prime,shot,hit,collision,illuminate,update,dispose}
 }

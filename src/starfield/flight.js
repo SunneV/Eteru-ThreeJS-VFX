@@ -1,27 +1,45 @@
 import {classes} from '../combat/space/classes.js'
 import {initialPower,limits,repairState} from './power.js'
 import {clearLanes} from './avoidance.js'
-import {updateApproach} from './approach.js'
+import {maneuver,turnGain} from './maneuver.js'
+import {skirtRocks} from './rockPilot.js'
+import {boundary,updateApproach} from './approach.js'
 import {enemyCourse} from './doctrine.js'
 import {flakPorts} from './pointDefense.js'
 import {flightDeck} from './squadrons.js'
 import {angleTo,bearing,clamp,degrees,distance,wrap} from './tactics.js'
 
-export const boundary=71
+export {boundary}
+
+// Keep ordinary pursuit inside the overlapping firing bands. A captain
+// wanting to favor one battery can still order a precise stand-off.
+function pursuitRange(spec){
+  if(!spec.loadout.length)return 32
+  let near=0,far=Infinity
+  for(const gun of spec.loadout){
+    near=Math.max(near,gun.min)
+    far=Math.min(far,gun.range)
+  }
+  // Allow for small radial errors in an orbit. When the overlap itself
+  // is narrower than four kilometres, steer for the middle of the band.
+  const middle=(near+far)*.5
+  return Math.max(middle,Math.min(far-2,spec.wings?38:29))
+}
 
 export function pilot(spec,id,count){
   const enemy=id!==0
   const {radii}=classes[spec.key]
   const radius=Math.max(radii[0],radii[2])*.81
-  return {id,spec,key:spec.key,radius,hp:spec.hp,energy:spec.capacity,
+  return {id,spec,key:spec.key,radius,hp:spec.hp,energy:spec.capacity,pursuitRange:pursuitRange(spec),
     sectors:Array(6).fill(spec.shield),cool:Array(6).fill(0),flash:Array(6).fill(0),
     wait:Object.fromEntries(spec.loadout.map((gun,i)=>[gun.id??gun.key,enemy?1.2+.67*id+i*.55:i*.29])),
     faults:{},hangar:flightDeck(spec),ports:flakPorts(spec),flakWait:0,
     x:enemy?20+Math.abs(id-1)*5:-22,z:enemy?(id-(count+1)/2)*19:0,
-    y:0,climb:0,lane:0,rise:radii[1],routing:initialPower(enemy?'red':'yellow'),reserve:0,
+    y:0,climb:0,lane:0,rise:radii[1],slideX:0,slideZ:0,routing:initialPower(enemy?'red':'yellow'),reserve:0,
     repair:enemy?null:repairState({spec}),
     heading:enemy?Math.PI:0,turn:0,throttle:enemy?.59:.54,velocity:spec.speed*.26,
     alert:enemy?'red':'yellow',shields:true,warm:0,scan:0,scanned:0,boost:0,
+    jetTurn:0,jetWait:0,jetHeld:0,jetSide:0,jetArmed:true,jetBurn:0,
     recoil:0,gate:0,sortie:spec.wings?3.1+id:Infinity,wingTime:-100,deadAt:Infinity}
 }
 
@@ -55,13 +73,13 @@ function autoCourse(battle,unit,target){
     unit.throttle=clamp(gap*.115+flank*.35,forward?0:.32,.8)
     return desired-center*turnIn
   }
+  const cruiseRange=Math.max(unit.radius+target.radius+6,unit.pursuitRange)
   if(broadside){
-    const offset=clamp(.5+(21-distance(unit,target))*.013,.31,.66)
+    const offset=clamp(.5+(cruiseRange-distance(unit,target))*.013,.31,.66)
     desired-=Math.sign(bearing(unit,target)||1)*Math.PI*offset
   }
   if(battle.cruise){
     const gap=distance(unit,target)
-    const cruiseRange=Math.max(unit.radius+target.radius+6,unit.spec.wings?26:21)
     // Keep moving through the firing run, bleeding off the last bit
     // of thrust only as the two hulls enter the clearance corridor.
     const coast=clamp((gap-unit.radius-target.radius-5)*.032,0,.15)
@@ -79,8 +97,9 @@ function helm(unit,desired,dt){
   const inertia=(braking?.39:.43)+mass*.16+coast*coast*.28
   unit.velocity+=(unit.throttle*speed-initial)*-Math.expm1(-dt/inertia)
 
-  const maximum=degrees*limits(unit).turn
-  const ramp=.17+.088*mass+.23*coast*coast
+  const assist=Math.abs(unit.jetTurn)
+  const maximum=degrees*limits(unit).turn*(1+turnGain*assist)
+  const ramp=(.17+.088*mass+.23*coast*coast)*(1-.32*assist)
   const acceleration=maximum/ramp
   const step=acceleration*dt
   const error=wrap(desired-unit.heading)
@@ -101,6 +120,14 @@ function helm(unit,desired,dt){
   const path=(initial+unit.velocity)*dt*.5
   unit.x+=Math.cos(mid)*path
   unit.z+=Math.sin(mid)*path
+  if(unit.slideX||unit.slideZ){
+    const decay=Math.exp(-dt*2.5)
+    unit.x+=unit.slideX*(1-decay)/2.5
+    unit.z+=unit.slideZ*(1-decay)/2.5
+    unit.slideX*=decay
+    unit.slideZ*=decay
+    if(Math.abs(unit.slideX)+Math.abs(unit.slideZ)<.001)unit.slideX=unit.slideZ=0
+  }
   unit.heading=wrap(unit.heading+delta)
 }
 
@@ -109,20 +136,33 @@ function advance(battle,unit,target,dt){
   const enemy=unit.id!==0
   const edge=Math.hypot(unit.x,unit.z)
   let desired=enemy?enemyCourse(unit,target,battle):autoCourse(battle,unit,target)
-  if(edge>boundary-3)unit.inbound=true
+  const limit=battle.boundary??boundary
+  if(edge>limit-3)unit.inbound=true
   if(unit.inbound){
     desired=Math.atan2(-unit.z,-unit.x)
-    if(edge<boundary-15){
+    if(edge<limit-15){
       unit.inbound=false
       if(!enemy&&battle.course!==null)battle.course=unit.heading
     }
   }
+  // A pursuit order tracks a ship. Only an opposing pilot can choose a
+  // detour on its own. The captain must turn or open a way through a rock.
+  if(enemy&&battle.rocks?.length){
+    desired=skirtRocks(unit,desired,battle.rocks)
+  }else unit.detour=null
+  if(!enemy)maneuver(unit,battle.steer,dt)
   helm(unit,desired,dt)
 }
 
 export function navigate(battle,dt){
   const list=battle.units
-  for(const unit of list)if(unit.hp>0)advance(battle,unit,list[unit.id?0:battle.target],dt)
+  for(const unit of list)if(unit.hp>0){
+    unit.fromX=unit.x
+    unit.fromY=unit.y
+    unit.fromZ=unit.z
+    unit.fromHeading=unit.heading
+    advance(battle,unit,list[unit.id?0:battle.target],dt)
+  }
   clearLanes(list,dt,battle.rocks)
   updateApproach(battle,dt)
 }

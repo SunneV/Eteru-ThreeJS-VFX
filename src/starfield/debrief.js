@@ -6,8 +6,8 @@ import {duty,milestones} from './crew.js'
 function showcase(battle){
   const {finisher,units}=battle
   const hero=units[0],foe=units[finisher?.target||finisher?.source||battle.target]
-  const strike=finisher?.target?finisher.gun:hero.spec.loadout[0]
-  const reply=finisher?.source?finisher.gun:foe.spec.loadout[0]
+  const strike=finisher?.target&&finisher.gun||hero.spec.loadout[0]
+  const reply=finisher?.source&&finisher.gun||foe.spec.loadout[0]
   // The decisive round may have come from a fighter or a deflection.
   const list=[finisher?.gun??strike,...hero.spec.loadout]
   const guns=[...new Map(list.map(g=>[g.fx,g])).values()]

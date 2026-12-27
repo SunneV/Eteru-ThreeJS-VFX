@@ -88,9 +88,9 @@ export function createFlightDeck(scene){
       clock.value=battle.time
       reach.value.set(Math.max(gun.min,ringRadius(ship)*1.13),gun.range)
     }
-    grid.position.y=planeLevel(ship)
+    grid.position.set(ship.x,planeLevel(ship),ship.z)
     center.value.set(ship.x,ship.z)
     strength.value=(lens.overview?1.16:.91)*Math.max(0,1-intro*2)
-    extent.value=lens.overview?170:Math.max(62,ship.radius*18)
+    extent.value=lens.overview?200:Math.min(200,Math.max(84,ship.radius*19,110/Math.sqrt(lens.zoom)))
   }
 }

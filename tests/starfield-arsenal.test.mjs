@@ -25,9 +25,9 @@ test('a new Shrike carries one bow railgun and a matching empty wing slot',()=>{
 })
 
 test('the armory contains unique, attainable projects with size-limited mounts',()=>{
-  assert.equal(armKeys.length,60)
+  assert.equal(armKeys.length,80)
   assert.deepEqual(new Set(families.flatMap(k=>familyGuns[k])),new Set(armKeys))
-  assert.equal(new Set(Object.values(arsenal).flat().map(projectId)).size,120)
+  assert.equal(new Set(Object.values(arsenal).flat().map(projectId)).size,160)
   assert.equal(fieldTypes.length,15)
   assert.ok(sizes.every((s,i)=>!i||massFactor(s)>massFactor(sizes[i-1])))
   for(const ship of yard){
@@ -67,7 +67,7 @@ test('there is no free duplicate when a gun is mounted or when a requested upgra
   assert.deepEqual(restore(save),save)
 })
 
-test('all 120 marks use their actual quote, keep the same aperture and survive reboarding',()=>{
+test('all weapon marks use their actual quote, keep the same aperture and survive reboarding',()=>{
   for(const gun of Object.values(arsenal).flat()){
     const slot=gun.family==='broadside'?2:0
     const save=career(gun.at)

@@ -1,8 +1,10 @@
 import {systems} from './catalog.js'
 import {engineering,helm,updateSystems} from './engineering.js'
+import {bankReadout} from './bridgeRecords.js'
 import {diverter,displayPower} from './diverter.js'
 import {trackedContact} from './approach.js'
 import {bankStatus,repairTarget} from './batteryStatus.js'
+import {assignedTarget,bearingTarget} from './fireControl.js'
 import {watch,updateWatch} from './watch.js'
 import {shipScope,tacticalPanel,updatePanel} from './telemetry.js'
 import {clockRate} from './voyage.js'
@@ -11,7 +13,7 @@ import {getWingStatus} from './squadrons.js'
 import {touchControls} from './touchHelm.js'
 import {limits} from './power.js'
 import {canReinforce,obstruction} from './tactics.js'
-import {button,icon,tool,label,shipName,pressed,readout,gunName,gunArc,gunRange,message} from './instruments.js'
+import {button,icon,tool,label,role,shipName,pressed,readout,gunName,gunArc,gunRange,message} from './instruments.js'
 
 function battery(gun,i,banks){
   const n=gun.slot+1,name=gunName(gun)+(gun.grade?' II':'')
@@ -21,7 +23,7 @@ function battery(gun,i,banks){
   const select=button('selectOwn','<kbd>'+n+'</kbd>'+icon(gun.key),{
     value:next,off:banks.length===1,style:'sf-select',
     hint:label('selectGun')+' · '+(other.slot+1)+' · '+gunName(other)})
-  const text='<strong>'+name+'</strong><b></b><small>'+range+'<span>'+arc+'</span></small><i></i>'
+  const text='<strong>'+name+'</strong><em class="sf-dps"></em><b></b><small>'+range+'<span>'+arc+'</span></small><i></i>'
   const main=button('fire',text,{value:i,style:'sf-weapon',hint,pressed:i===0})
   const auto=button('bankAuto',icon('loop'),{value:i,style:'sf-auto',hint:label('useAuto')+' · '+name,pressed:true})
   return '<div class="sf-socket">'+select+main+auto+'</div>'
@@ -34,7 +36,7 @@ export function bridge(battle){
     <aside class="sf-console">
       ${tacticalPanel()}
       <section class="sf-fire">
-        <small class="sf-station">${label('equipped')}</small>
+        <small class="sf-station">${label('equipped')}<span>${role(hero.spec.role)}</span></small>
         <div class="sf-row sf-ship">
           <span>${icon('logo')}<strong>${shipName(hero.key)}</strong></span>
           ${button('quickRepair',icon('repair')+'<b></b>',{style:'sf-quick',hint:label('priority')})}
@@ -44,7 +46,7 @@ export function bridge(battle){
         <div class="sf-rack">${hero.spec.loadout.map(battery).join('')}</div>
         <div class="sf-volley">
           ${button('volley','<kbd>V</kbd><span>'+label('volley')+'</span>',{hint:label('volley')})}
-          ${button('auto',icon('loop')+'<span>'+label('auto')+'</span>',{hint:label('auto'),pressed:battle.auto})}
+          ${button('auto',icon('loop')+'<span>'+label('auto')+'</span>',{hint:'U · '+label('auto'),pressed:battle.auto})}
         </div>
         <div class="sf-watch-title"><small class="sf-station">${label('crew')}</small><small>+${label('xp')}</small></div>
         ${watch()}
@@ -60,8 +62,15 @@ export function bridge(battle){
         </nav>
       </section>
     </aside>
+    <div class="sf-plan" hidden>
+      ${button('planning',icon('play')+'<span>'+label('planning')+'</span><kbd>'+label('spaceKey')+'</kbd>',{hint:label('resume')})}
+      ${button('clearOrders','<b></b>'+icon('dismiss'),{hint:label('clearOrders')})}
+    </div>
     <div class="sf-flight-tools">
-      ${button('manual',icon('help'),{style:'sf-tool',hint:'? · '+label('manual')})}
+      <div class="sf-command-tools">
+        ${button('planning',icon('pause'),{style:'sf-tool',hint:label('spaceKey')+' · '+label('planning'),pressed:false})}
+        ${button('manual',icon('help'),{style:'sf-tool',hint:'? · '+label('manual')})}
+      </div>
       <div class="sf-airwing" ${hero.spec.wings||hero.spec.flak?'':'hidden'}>
         ${hero.spec.wings?'<div title="'+label('wings')+'">'+icon('wing')+'<b data-wings></b><small></small></div>':''}
         ${hero.spec.flak?'<div title="'+label('flak')+'">'+icon('flak')+'<b>Mk '+hero.spec.flak+'</b></div>':''}
@@ -90,11 +99,12 @@ function charge(root,state,hero,target,rate){
   root.querySelectorAll('.sf-socket').forEach((socket,i)=>{
     const gun=hero.spec.loadout[i]
     let issue=hero.faults[gun.id]?'fault':obstruction(hero,target,gun)
-    if(!['near','turn','far','noTarget','fault'].includes(issue))lined=true
+    if(!lined&&issue!=='fault'&&bearingTarget(battle,hero,gun,target))lined=true
     const el=socket.querySelector('.sf-weapon')
     socket.classList.toggle('is-selected',slot===i)
     pressed(el,slot===i)
     if(slot!==i)return
+    bankReadout(el.querySelector('.sf-dps'),hero,gun,rate)
     const auto=socket.querySelector('.sf-auto')
     const {wait,loaded,repair}=bankStatus(hero,gun,battle.time,rate)
     const reserved=battle.auto&&battle.enabled[i]&&hero.energy-gun.energy<hero.spec.capacity*hero.reserve/100
@@ -105,8 +115,12 @@ function charge(root,state,hero,target,rate){
     socket.classList.toggle('sf-ready',!issue)
     socket.classList.toggle('sf-fault',!!repair)
     el.style.setProperty('--loaded',loaded*100+'%')
-    const action=repair?message('fault')+' · '+Math.ceil(repair.seconds)+' s':
-      wait>0?Math.max(.1,wait/rate).toFixed(1)+' s':message(issue||'ready')
+    const planned=battle.orders?.some(order=>order.key==='bank'+i)
+    const mark=assignedTarget(battle,i,target)
+    const alternate=mark?.key&&mark!==target
+    const action=planned?message('orders'):repair?message('fault')+' · '+Math.ceil(repair.seconds)+' s':
+      wait>0?Math.max(.1,wait/rate).toFixed(1)+' s':alternate&&!reserved&&hero.energy>=gun.energy?
+        '↗ '+shipName(mark.key):message(issue||'ready')
     readout(el.querySelector('b'),action)
   })
   const delay=battle.volley?Math.max(0,battle.volley.at-battle.time):0
@@ -165,6 +179,21 @@ export function updateBridge(root,state,cinema,overview=false){
   combat.classList.toggle('in-transit',intro>0)
   combat.classList.toggle('in-cinema',cinema||!!battle.done)
   combat.classList.toggle('in-chart',overview&&!cinema)
+  const plan=combat.querySelector('.sf-plan')
+  plan.hidden=!battle.plan
+  const pause=combat.querySelector('.sf-command-tools [data-sf=planning]')
+  if(pause.getAttribute('aria-pressed')!==String(battle.plan)){
+    pressed(pause,battle.plan)
+    pause.title=message('spaceKey')+' · '+message(battle.plan?'resume':'planning')
+    pause.setAttribute('aria-label',pause.title)
+    pause.innerHTML=icon(battle.plan?'play':'pause')
+  }
+  if(battle.plan){
+    const count=battle.orders.length+Number(!!battle.volley)
+    const clear=plan.querySelector('[data-sf=clearOrders]')
+    clear.hidden=!count
+    readout(clear.querySelector('b'),String(count))
+  }
   const pace=root.querySelector('.sf-pace')
   const rate=clockRate(state)
   readout(pace,rate>.51?'1×':state.slow?'¼×':'½×')

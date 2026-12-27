@@ -10,6 +10,7 @@ function vane(compact){
   const slab=(color,height,depth,...points)=>d.plate(color,[0,depth,0],...points.map(([x,z])=>[x,height,z]))
   slab('#415565',-.036,.072,[-.052,-.066],[.26,-.161],[1,0],[.26,.161],[-.052,.066])
   if(!compact){
+    slab('#1b2b34',-.063,.038,[.002,-.033],[.279,-.094],[.661,0],[.231,.082])
     slab('#8396a1',.032,.023,[.028,-.057],[.261,-.124],[.857,-.014])
     slab('#df8048',.035,.016,[.21,.081],[.515,.037],[.316,.133])
   }
@@ -74,8 +75,8 @@ export function lightMechanisms(parent,actors,plan){
       }else if(key==='kestrel'){
         // Six variable-pitch turbine petals. Their roots are embedded
         // in the engine sleeve and never reach into the jet throat.
-        const pitch=.194+.052*Math.sin(phase*1.61)
-        frame.scale.set(.45,.515,.506)
+        const pitch=.254+.08*Math.sin(phase*1.61)
+        frame.scale.set(.536,.541,.515)
         for(let i=0;i<count.kestrel;i++){
           const a=phase*1.83+i*Math.PI/3
           hinge(-2.558,.16*Math.cos(a)-.033,.16*Math.sin(a),a,.187,pitch)

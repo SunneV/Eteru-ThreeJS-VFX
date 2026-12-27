@@ -1,5 +1,7 @@
 import {hoop,sweep,tube} from './fleets/forms.js'
 import {pair} from './swept.js'
+import {launchGuides} from './fittings.js'
+import {lights,strip} from './signalGlass.js'
 import {plating} from './plating.js'
 
 const obsidian='#101820',steel='#3a4b59',slate='#53616b',glass='#081927'
@@ -35,11 +37,51 @@ function wing(d,s,small){
   d.plate(gold,[0,.015,0],[-.43,.018,s*.773],[-.622,-.02,s*.962],[-1.324,-.159,s*1.169])
 }
 
+// The central turbine is exposed behind a split dorsal airbox. A narrow
+// gold lip marks each inlet, clear of the six variable-pitch petals.
+function airbox(d,s,small,guide){
+  const {flank,deck}=plating(d,s)
+  deck(obsidian,[.289,.024],-.203,[-2.441,.012],[-1.222,.086],[-.583,.188],[-2.371,.265])
+  deck(slate,[.298,.024],-.128,[-2.394,.053],[-.832,.139],[-1.436,.184],[-2.334,.209])
+  deck(steel,[.297,.016],-.122,[-2.391,.211],[-.731,.182],[-1.838,.304],[-2.352,.282])
+  lights(d,lamp,[-2.441,.143,.056*s],[-2.402,.155,.191*s],[.004,.034,0],4)
+  flank(gold,.024,.044,[-2.387,.248],[-1.282,.211],[-1.36,.295],[-2.253,.281])
+  // A low V across the service gap carries the outboard boost controller.
+  deck(slate,[.087,.077],-.121,[-2.153,.117],[-1.817,.203],[-1.32,.594],[-1.775,.633])
+  deck(gold,[.097,.077],-.051,[-2.083,.177],[-2.013,.185],[-1.627,.539],[-1.736,.552])
+  if(small)return
+  flank(steel,[.281,.009],.031,[-2.292,.063],[-1.436,.106],[-.92,.221],[-1.678,.197])
+  flank(obsidian,[.308,.009],.019,[-2.146,.092],[-1.468,.134],[-1.025,.215],[-1.673,.168])
+  lights(d,lamp,[-2.274,.267,.234*s],[-1.483,.28,.211*s],[.004,.003,.035*s],6,guide,.71)
+}
+
+function knife(d,s,small,guide){
+  const {deck,flank}=plating(d,s)
+  const blade=(color,offset,width,...points)=>d.plate(color,[0,0,s*width],
+    ...points.map(([x,y])=>[x,y,s*(offset+.432*y)]))
+  // Rearward crescent keels sweep up from the two narrow engine booms.
+  blade(steel,.621,.062,[-2.084,-.014],[-2.339,.424],[-2.146,.357],[-1.379,.019])
+  blade(obsidian,.679,.035,[-1.986,.024],[-2.231,.352],[-1.786,.153],[-1.543,.048])
+  strip(d,lamp,[-2.129,.052,.654*s],[-2.313,.359,.789*s],[0,0,.048*s])
+  deck(steel,[.185,.047],-.118,[-2.079,.544],[-1.651,.324],[-1.059,.519],[-1.749,.638])
+  deck(obsidian,[.195,.047],-.048,[-1.992,.521],[-1.667,.378],[-1.241,.504],[-1.738,.553])
+  lights(d,'#d39051',[-1.927,.109,s*.501],[-1.687,.12,s*.391],[.141,.007,s*.061],4)
+  if(small)return
+  blade(gold,.603,.122,[-2.306,.369],[-2.354,.452],[-2.126,.367],[-2.019,.299])
+  flank(slate,[.766,.019],.067,[-2.07,-.113],[-1.847,-.186],[-1.278,-.023],[-1.697,.036])
+  flank(gold,[.835,.019],-.014,[-1.969,-.113],[-1.84,-.145],[-1.38,-.022],[-1.488,-.043])
+  // The aft tips carry starboard and port recognition lights.
+  blade(slate,1.14,.091,[-2.284,.536],[-1.651,.506],[-1.246,.561],[-1.529,.654])
+  strip(d,s>0?'#ab4b30':lamp,[-2.121,.548,1.477*s],[-1.61,.584,1.488*s],[0,.032,.014*s])
+  guide(.438+s*.86)
+}
+
 // The twin booms taper both ways. A short inboard strake couples each
 // engine to the spine, enclosing a small slot behind the main foil.
 export function kestrel(d,small){
   const bell=(x,y,z,r)=>tube(d,obsidian,{sides:small?5:8},[x,y,z,r,r],
     [x+.066,y,z,r*1.16,r*1.16],[x+.267,y,z,r,r])
+  const {guide,lamps}=launchGuides(d.lights)
   dart(d,small)
   d.nozzle(-3.013,-.033,0,.176,bell)
   for(const s of pair){
@@ -49,6 +91,8 @@ export function kestrel(d,small){
     deck(steel,[.053,.072],-.075,[-2.033,.135],[-1.768,.105],[-.783,.636],[-1.382,.704])
     d.nozzle(-2.223,-.083,.618*s,.123,bell)
     wing(d,s,small)
+    airbox(d,s,small,guide)
+    knife(d,s,small,guide)
     if(small)continue
     skin(slate,[-1.974,.012,.619,.034,.052],[-.677,.063,.668,.067,.112],[.438,.134,.805,.025,.073])
     lit.skin(lamp,[-1.848,.044,.612,.009,.017],[-.836,.131,.663,.014,.026],[-.179,.143,.737,.006,.014])
@@ -57,5 +101,5 @@ export function kestrel(d,small){
       deck(i===3?gold:steel,[.195,.078],.017,[x,.528],[x+.069,.534],[x+.137,.702],[x+.073,.697])
     }
   }
-  return d.finish()
+  return d.finish({lamps})
 }

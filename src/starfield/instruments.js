@@ -48,6 +48,7 @@ const paths={
   full:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',manual:'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15',
   dismiss:'M5 5l14 14m0-14L5 19',reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',
   check:'m4 12 5 5L20 6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  plus:'M4 12h16M12 4v16',copy:'M5 5h10v3M5 5v10h3M9 9h11v11H9z',
   play:'M7 4v16l13-8z',pause:'M7 5v14m10-14v14',camera:'M3 7h12v10H3zM15 10l6-3v10l-6-3',
   shield:'m12 2 8 4v5q0 6-8 11-8-5-8-11V6Z',energy:'m14 2-10 12h7l-1 8 10-13h-7z',
   scan:'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16Zm0 8 6-6',
@@ -79,4 +80,17 @@ export function gunArc(gun){
   return openings.every(a=>a===openings[0])?openings.length+' × '+openings[0]:openings.join(' / ')
 }
 export const gunRange=gun=>gun.min+'–'+gun.range
+
+// Give the same correction before a click and after a rejected tap.
+export function rockOrder(info,rate=1){
+  const {issue,retained,turn,wait,minimum,maximum,energy}=info
+  switch(issue){
+    case 'turn':return message(issue)+' '+(turn>0?'↷':'↶')+' '+Math.abs(turn)+'°'
+    case 'reload':return message(issue)+' '+Math.max(.1,wait/Math.max(.15,rate)).toFixed(1)+' s'
+    case 'near':case 'far':return message(issue)+' · '+minimum+'–'+maximum+' km'
+    case 'power':return message(issue)+' · −'+energy+' ⚡'
+    case '':return retained?message('rockPierce',{n:Math.round(100*retained)}):message('rockStop')
+    default:return message(issue)
+  }
+}
 export const effectLink=id=>`<a class="sf-effect" href="?fx=${id}" target="_blank" rel="noopener">Eteru VFX ↗</a>`

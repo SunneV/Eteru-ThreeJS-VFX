@@ -48,6 +48,7 @@ export function selectMode(unit,alert){
 // Low-speed maneuvering jets bring heavy ships around in a playable
 // time. Their benefit tapers off on already agile interceptors.
 export const helmRate=spec=>2.7*spec.turn/(1+spec.turn/48)
+export const weaponCycle=weapons=>1.28-.064*weapons
 
 export function limits(unit){
   const [drive,shield,weapons]=unit.routing
@@ -60,7 +61,7 @@ export function limits(unit){
   const turn=helmRate(unit.spec)*(1+driveRatio*.78)*thrust/(1+.69*pace*pace)
   const output=(.92+.027*weapons)*(moduleTime(unit,'reactor')?.66:1)
   const field=fieldFor(unit.spec.fieldType)
-  return {speed,turn,restore:(.12+.251*shield)*field.restore,fieldCost:.5*field.cost,cycle:1.28-.064*weapons,output}
+  return {speed,turn,restore:(.12+.251*shield)*field.restore,fieldCost:.5*field.cost,cycle:weaponCycle(weapons),output}
 }
 
 export function repairState(unit){
@@ -71,6 +72,8 @@ export function repairState(unit){
 export function canRepair(unit){
   return !!unit.repair&&unit.hp>0&&(unit.hp<unit.spec.hp&&unit.repair.stock>0||hasFaults(unit))
 }
+
+export const hullRepairRate=spec=>spec.hp*.021*(spec.training?.repair??1)
 
 export function repairHull(unit,dt){
   const team=unit.repair
@@ -83,7 +86,7 @@ export function repairHull(unit,dt){
   if(team.delay>0||unit.hp>=ceiling||team.stock<=0)return
   const watts=team.manual?unit.energy:unit.energy-unit.reserve*unit.spec.capacity/100
   if(watts<=0)return
-  const rate=unit.spec.hp*.021*(unit.spec.training?.repair??1)
+  const rate=hullRepairRate(unit.spec)
   const hp=Math.min(ceiling-unit.hp,rate*dt,team.stock,watts*rate/6)
   team.live=hp>0
   unit.energy=Math.max(0,unit.energy-hp*6/rate)

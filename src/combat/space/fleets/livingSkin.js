@@ -8,13 +8,19 @@ import {trailing,windup} from './poise.js'
 const pose=`
   // Every limb beats with its place on the body, more towards the tip, and
   // stays behind when the ship turns. Jaws travel away from the long axis.
-  float beat=time*1.36+position.x*.83+limb.z;
+  float beat=time*metabolism.x*.7+position.x*metabolism.y*1.84+limb.z;
+  float wavePhase=time*metabolism.x+position.x*metabolism.y*1.65;
+  float swell=.5+.5*cos(wavePhase-.74*length(position.yz)*metabolism.y);
+  float discharge=max(0.,bite);
+  pulse=vec3(swell*swell,discharge,clamp(limb.x/metabolism.z,0.,1.));
   vec2 lash=vec2(sin(beat)+.31*sin(beat*2.3+limb.z),.74*cos(beat*.87+1.1)+.27*sin(beat*1.9));
-  vec3 transformed=position+normal*.011*sin(time*1.7-position.x*.6)*max(0.,1.+limb.y);
+  vec3 transformed=position+normal*.011*sin(wavePhase)*clamp(1.+limb.y,0.,1.);
+  // Keep the filament attached as larger reservoirs expand after a shot.
+  if(limb.y>0.&&limb.y<2.)transformed+=normal*(.013*swell+.032*discharge)/metabolism.y;
   if(limb.y< -1.5){
     // Breathing travels from the throat down the rib cage. The free ends
     // of the dorsal plates open a moment later, exposing the hot seam.
-    float wave=sin(time*2.07-position.x*.97+limb.z*.17);
+    float wave=sin(wavePhase+limb.z*.17);
     float side=clamp(position.z*3.,-1.,1.);
     if(limb.y< -2.5){
       transformed.z+=side*limb.x*(.72*wave+.66*bite);
@@ -34,8 +40,8 @@ const pose=`
   transformed.yz+=jaw*bite*position.yz/(length(position.yz)+.08);
   facetPos=position;facetNormal=normal;tissue=vec4(limb.y,limb.z,grain);
 `
-const fields='attribute vec4 limb;\nattribute vec2 grain;\nuniform float time,bite;\nuniform vec2 lag;\n'
-const shared='varying vec3 facetPos,facetNormal;\nvarying vec4 tissue;\n'
+const fields='attribute vec4 limb;\nattribute vec2 grain;\nuniform float time,bite;\nuniform vec2 lag;\nuniform vec3 metabolism;\n'
+const shared='varying vec3 facetPos,facetNormal,pulse;\nvarying vec4 tissue;\n'
 const hide=`
   vec3 plane=abs(facetNormal);
   float shell=clamp(-tissue.x,0.,1.),organ=max(0.,tissue.x);
@@ -82,9 +88,7 @@ const wet=`
   outgoingLight+=vec3(.31,.22,.115)*ivory*growth*resin*lit;
   float turning=clamp(length(fwidth(normal))*8.,0.,1.);
   outgoingLight+=mix(vec3(.22,.094,.035),vec3(.13,.21,.26),clamp(.54+.83*normal.y,0.,1.))*fresnel*(.14+.7*turning);
-  float heart=.5+.5*sin(time*1.79-abs(facetPos.x)*.83+tissue.y*.19);
-  heart*=heart;
-  heart*=heart;
+  float heart=pulse.x*pulse.x+.62*pulse.y;
   outgoingLight+=mix(vec3(.114,.032,.011),vec3(.88,.31,.06),heart)*vein*(.39+.65*heart)*(.54+.46*facing);
   // A beating embryo inside a dull, translucent sac.
   float sac=clamp((1.-organ)*3.,0.,1.)*step(.01,organ);
@@ -104,16 +108,63 @@ const wet=`
   float seamHeat=step(tissue.x,-1.5)*(1.-step(tissue.x,-2.5));
   outgoingLight+=vec3(.57,.16,.03)*seamHeat*growth*(.08+.32*heart)*abs(facetNormal.x);
   outgoingLight+=vColor.rgb*(1.-shell)*.13*max(0.,.39-dot(normal,star));
+  // Mineralised seams step across the dorsal shields. Bright cells sit in
+  // dark recesses below a knife edge, following each plate as it breathes.
+  float channel=abs(pulse.z-.784);
+  float socket=1.-smoothstep(.082,.154+blur*.15,channel);
+  float enamel=1.-smoothstep(.012,.062+blur*.13,abs(pulse.z-.954));
+  float notch=abs(fract(tissue.z*2.7+.05*bend)-.5);
+  float valves=smoothstep(.047,.14+blur*.85,notch);
+  float lamp=(1.-smoothstep(.007,.049,channel))*(.12+.88*valves);
+  outgoingLight*=1.-.72*seamHeat*socket;
+  outgoingLight+=seamHeat*vec3(.31,.43,.48)*enamel*(.39+lit);
+  outgoingLight+=seamHeat*lumen*lamp*(.29+1.37*heart+.75*pulse.y);
+  float tooth=abs(fract(tissue.z*6.+tissue.w*.8)-.5);
+  float pin=abs(pulse.z-.55);
+  float dots=(1.-smoothstep(.054,.14+blur,tooth))*(1.-smoothstep(.011,.058,pin));
+  outgoingLight+=seamHeat*vec3(1.,.51,.162)*dots*(.47+heart)*level;
+  // Laminate the leading tips. Sparse amber pits mark the dry enamel
+  // and a continuous reflected line marks its more polished edges.
+  float strake=abs(fract(tissue.z+.24*bend+.14*tissue.w)-.5);
+  float vane=1.-smoothstep(.018,.046+blur*.45,strake);
+  float band=abs(fract(tissue.w*5.5+.24*tissue.z+tissue.y)-.5);
+  float pinLight=1.-smoothstep(.02,.18+blur,band);
+  float horn=shell*(1.-seamHeat)*level;
+  outgoingLight+=vec3(.367,.222,.103)*horn*vane*(.22+pinLight*(.72+heart));
+  outgoingLight+=lumen*(horn*growth*(.19+.45*lit)+vein*.27);
+  float sail=1.-smoothstep(.01,.08,abs(tissue.x+1.25));
+  outgoingLight+=sail*vec3(1.,.234,.043)*(.019+vane*(.37+.7*heart)+growth*.27);
+  // Exposed nerves retain a dark sheath between contracting chambers.
+  // Broad cool highlights separate enamel and horn at distant scales.
+  float wire=step(2.,organ);
+  float relay=fract(tissue.w*3.17+.12*tissue.y);
+  float node=smoothstep(.015,.083,relay)*(1.-smoothstep(.24,.34,relay));
+  vec3 signal=mix(vec3(1.,.315,.062),lumen,step(vColor.r,vColor.b));
+  vec3 charge=signal*(.13+.48*node+.29*facing*facing)*(.68+1.26*heart+1.7*pulse.y);
+  outgoingLight=mix(outgoingLight,charge+signal*fresnel*.47,wire);
+  outgoingLight+=shell*vec3(.095,.154,.191)*(.13+.84*lit)*(.28+.62*edge);
+  outgoingLight+=vec3(.042,.118,.123)*shell*fresnel*(.66+1.32*heart);
+  outgoingLight+=vec3(.59,.349,.144)*ivory*(.062+.15*lit+.25*fresnel);
+  outgoingLight+=vec3(.87,.244,.056)*sac*(.17+.54*heart+.43*pulse.y);
+  float throat=step(1.7,organ)*(1.-wire);
+  float socketFacing=clamp(abs(facetNormal.x),0.,1.);
+  float aperture=1.-smoothstep(.71+.2*pulse.y,.86+.13*pulse.y,socketFacing);
+  float hotLid=1.-smoothstep(.035,.118,abs(socketFacing-.68-.17*pulse.y));
+  outgoingLight*=1.-throat*(1.-aperture)*.95;
+  outgoingLight+=throat*(vec3(1.,.88,.47)*hotLid*(.41+.66*heart)+lumen*pulse.y);
+  outgoingLight+=vec3(.14,.08,.019)*sac*pinLight*level;
 `
 
-export function livingSkin(){
+export function livingSkin(tempo,frequency,pitch,tint){
+  const lumen={value:new T.Color(tint)}
+  const metabolism={value:new T.Vector3(tempo,frequency,pitch*.32)}
   const {bind,prepare:wounds}=temper()
   const time={value:0},bite={value:0},lag={value:new T.Vector2()}
   const material=new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.74,metalness:0})
   material.onBeforeCompile=program=>{
-    Object.assign(program.uniforms,{time,bite,lag})
+    Object.assign(program.uniforms,{time,bite,lag,metabolism,lumen})
     program.vertexShader=fields+shared+program.vertexShader.replace('#include <begin_vertex>',pose)
-    program.fragmentShader='uniform float time;\n'+shared+program.fragmentShader
+    program.fragmentShader='uniform float time;\nuniform vec3 lumen;\n'+shared+program.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+hide)
       .replace('#include <opaque_fragment>',wet+'\n#include <opaque_fragment>')
     bind(program)

@@ -7,6 +7,7 @@ import {createAudio} from './audio.js'
 import {createStarfieldStage} from './stage.js'
 import {controls} from './controls.js'
 import {clockRate,prepareRoute} from './voyage.js'
+import {arrivalOpacity} from './transit.js'
 import {createMission,initial} from './mission.js'
 import {bridge,updateBridge} from './bridge.js'
 import {trackedContact} from './approach.js'
@@ -15,7 +16,7 @@ import {port} from './port.js'
 import {retainPanels} from './panelState.js'
 import {popup} from './orders.js'
 import {animateReport} from './debrief.js'
-import {icon} from './instruments.js'
+import {icon,label} from './instruments.js'
 
 export function startStarfield({stageEl,onClose,fullscreen}){
   const root=document.createElement('section')
@@ -25,6 +26,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     '<div class="sf-interface"></div><div class="sf-dialog"></div><output class="sf-toast" hidden></output>'
   const main=root.querySelector('.sf-interface'),dialog=root.querySelector('.sf-dialog'),notice=root.querySelector('.sf-toast')
   const state=initial(load())
+  state.orbitRate=window.matchMedia('(prefers-reduced-motion: reduce)').matches?.38:1
   const preset=new URLSearchParams(location.search).get('graphics')
   state.graphics=preset===null?state.save.graphics:graphicsMode(preset)
   const stage=createStarfieldStage(root,{quality:state.graphics})
@@ -32,7 +34,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   const input=controls({root,state,stage,action,unlock:audio.unlock})
   const mission=createMission({state,stage,audio,draw,modal,notify,serialize:serializeCareer})
   const unsubscribe=onLanguageChange(draw)
-  let range
+  let range,arrival
   let disposed=false,time=0,last=0,presented=0,readout=0,timer,suspended=false,blocked=false
   audio.enable(state.save.sound)
   document.body.classList.add('starfieldActive')
@@ -56,7 +58,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   }
   function syncPause(){
     const {battle,dialog}=state
-    audio.pause(suspended||!!(battle&&dialog&&dialog!=='result'))
+    audio.pause(suspended||!!(battle&&(battle.plan||dialog&&dialog!=='result')))
   }
   function modal(key){
     input.reset()
@@ -92,6 +94,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     main.innerHTML=battle?bridge(battle):port(state)
     restore?.()
     range=main.querySelector('.sf-target b')
+    arrival=main.querySelector('.sf-transit')
     stage.frameOf(main.querySelector('.sf-window'))
     const model=battle??outfit(save,preview)
     stage.configure(view,index,model)
@@ -108,11 +111,29 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   }
   function action(name,value){
     if(disposed)return
+    if(name==='compareGun'){
+      const body=main.querySelector('.sf-shop-body')
+      const head=body?.querySelector('.sf-weapon-head')
+      if(head){
+        const distance=head.getBoundingClientRect().top-body.getBoundingClientRect().top
+        body.scrollTop=value==='back'?0:body.scrollTop+distance
+      }
+      return
+    }
     if(name==='back')return close('games')
     if(name==='full')return fullscreen?.()
     if(name==='display'){
       audio.unlock()
       return modal('display')
+    }
+    if(name==='orbits'&&state.view==='map'){
+      const freeze=state.freezeOrbits=!state.freezeOrbits
+      const key=main.querySelector('[data-sf=orbits]')
+      key.innerHTML=icon(freeze?'play':'pause')
+      key.title=label(freeze?'resume':'pause')+' · '+label('map')
+      key.setAttribute('aria-label',key.title)
+      key.setAttribute('aria-pressed',String(freeze))
+      return
     }
     if(name==='music'){
       state.save.music=value
@@ -141,6 +162,11 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     audio.unlock()
     if(!state.battle||name==='auto')audio.play('click')
     mission.action(name,value)
+    if(name==='planning'){
+      input.reset()
+      syncPause()
+      last=0
+    }
     sync()
   }
   function visibility(){
@@ -163,14 +189,20 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     presented=now
     const elapsed=last?Math.max(0,Math.min(.1,(ms-last)/1000)):0
     state.rate=clockRate(state)
-    const dt=state.rate*elapsed
+    const dt=state.battle?.plan?0:state.rate*elapsed
     last=ms
     time+=dt
     if(state.battle){
       if(!stage.preparing){
         input.step(elapsed)
-        if(!state.intro)state.elapsed+=elapsed
-        mission.advance(dt)
+        if(!state.battle.plan){
+          if(!state.intro)state.elapsed+=elapsed
+          mission.advance(dt)
+        }
+      }
+      if(arrival){
+        arrival.style.opacity=arrivalOpacity(state.intro)
+        if(!state.intro)arrival=null
       }
       if(ms-readout>=75){readout=ms;sync()}
       else if(range&&!stage.lens.cinema&&!state.intro&&!state.battle.done)updateRange(range,state.battle)
@@ -179,7 +211,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
       const meter=main.querySelector('.sf-castoff')
       if(meter)meter.style.setProperty('--released',state.departure*100+'%')
     }
-    stage.render(time,dt,state)
+    stage.render(time,dt,state,elapsed)
     if(state.battle){
       state.battle.events.length=0
       if(!state.save.briefed&&!state.battle.done&&!state.dialog&&state.battle.time>=.24){

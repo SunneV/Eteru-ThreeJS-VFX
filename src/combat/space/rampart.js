@@ -1,3 +1,5 @@
+import {launchGuides} from './fittings.js'
+import {lights,strip} from './signalGlass.js'
 import {pair,yard} from './swept.js'
 import {plating} from './plating.js'
 
@@ -112,7 +114,77 @@ function citadel(d,small,s,jet){
   }
 }
 
+// The pulse-forming network sits between the two engines. Both banks
+// feed the axial accelerator, with a second cooling line above each magazine.
+function feed(d,small,s,guide){
+  const {skin,flank,deck}=plating(d,s)
+  skin(lead,[-5.964,.318,.138,.152,.093],[-5.298,.497,.176,.108,.103],
+    [-4.367,.878,.211,.126,.172],[-3.717,1.263,.204,.137,.143])
+  deck(ash,[2.477,.338],-.111,[-5.915,.011],[-4.292,.011],[-3.996,.17],[-5.821,.149])
+  strip(d,'#ae5124',[-5.828,.52,.034*s],[-4.214,1.064,.034*s],[0,.012,.026*s])
+  lights(d,'#db873f',[-5.854,.517,.088*s],[-4.193,1.081,.088*s],[0,.024,.044*s],small?6:14,guide,s*.44)
+  deck(lead,[2.537,.337],-.187,[-5.951,.177],[-4.426,.154],[-3.995,.384],[-5.636,.353])
+  skin(ash,[-5.37,.685,.055,.054,.041],[-4.871,.906,.079,.065,.061],[-4.472,1.029,.064,.037,.039])
+  strip(d,'#ffc672',[-5.316,.758,.051*s],[-4.867,.963,.081*s],[0,.017,.027*s])
+  // A pair of forked dorsal struts holds the fire-control station above the
+  // open charge trench. The center is clear for the factory stern weapon.
+  skin(armor,[-5.324,.586,.738,.084,.162],[-4.524,1.041,.88,.116,.153],
+    [-3.677,1.463,.672,.171,.179],[-2.625,1.598,.462,.153,.293])
+  skin(ash,[-4.732,.704,1.655,.076,.174],[-4.329,.976,1.319,.093,.162],
+    [-3.413,1.184,.748,.193,.318],[-2.698,1.151,.66,.099,.176])
+  strip(d,'#8bcfdf',[-5.206,.766,.772*s],[-4.476,1.154,.871*s],[0,.027,.039*s])
+  strip(d,'#73bcce',[-4.743,.76,1.694*s],[-4.336,1.061,1.343*s],[.024,.018,.052*s])
+  flank(lead,1.727,.067,[-4.787,.701],[-4.337,.739],[-4.533,.91],[-4.84,1.042])
+  strip(d,amber,[-4.831,1.036,1.732*s],[-4.521,.91,1.732*s],[.016,.031,0])
+  if(small)return
+  for(let i=0;i<6;i++){
+    const x=-5.679+.226*i
+    deck(i===1?brass:armor,[2.529,.337],.081,[x,.157],[x+.106,.16],[x+.231,.343],[x+.065,.324])
+  }
+  for(let i=0;i<5;i++){
+    const x=-4.224+.265*i,y=1.061+i*.073
+    flank(i===3?tungsten:ash,[1.147,.064],.103,[x,y],[x+.144,y-.037],
+      [x+.214,y+.304],[x+.092,y+.286])
+  }
+  lights(d,lamp,[-4.493,1.113,.972*s],[-3.628,1.541,.787*s],[0,.038,0],7)
+  // Recessed cells echo the timing of the large magnetic collars.
+  for(let i=0;i<8;i++){
+    const x=3.317+i*.172
+    deck(i%3?lead:armor,[1.16,-.163],-.139,[x,.884],[x+.111,.824],[x+.116,1.087],[x+.023,1.13])
+    strip(d,amber,[x,1.167-.163*x,.893*s],[x+.077,1.154-.163*x,.863*s],[0,.003,.121*s])
+    guide(i*.756)
+  }
+}
+
+function fireControl(d,small,guide){
+  d.loft(ash,[-3.997,1.475,0,.113,.357],[-3.576,1.543,0,.219,.497],
+    [-2.919,1.779,0,.127,.53],[-1.872,1.311,0,.077,.344])
+  d.loft(lead,[-3.983,1.615,0,.061,.423],[-3.569,1.723,0,.11,.467],
+    [-2.853,1.851,0,.121,.391],[-1.694,1.271,0,.071,.282])
+  lights(d,'#d89452',[-4.001,1.461,-.337],[-4.001,1.461,.364],[0,.044,0],small?6:14)
+  strip(d,lamp,[-4.002,1.393,-.228],[-4.002,1.393,.228],[0,.022,0])
+  for(const s of pair){
+    const {flank,deck}=plating(d,s)
+    flank(lead,.379,.113,[-2.936,1.726],[-2.162,1.546],[-2.461,1.998],[-2.88,2.426])
+    flank(opal,.474,.043,[-2.937,1.853],[-2.773,1.922],[-2.857,2.331],[-2.937,2.472])
+    strip(d,amber,[-2.944,1.976,.447*s],[-2.944,2.353,.447*s],[0,.009,.05*s])
+    guide(s*1.6)
+    if(small)continue
+    for(let i=0;i<6;i++){
+      const x=-3.846+i*.133
+      deck(i===1?tungsten:armor,[2.547,.215],.078,[x,.077],[x+.087,.059],[x+.27,.35],[x+.075,.373])
+    }
+    for(let i=0;i<4;i++){
+      const x=-4.957+i*.273
+      deck(i===3?opal:lead,[3.584,.511],.053,[x,.701],[x+.094,.691],[x+.176,.964],[x+.061,.952])
+    }
+    lights(d,'#d7c6a4',[-4.598,1.938,.589*s],[-3.981,1.606,.589*s],[0,.046,0],6)
+    lights(d,lamp,[-4.792,.834,1.732*s],[-4.701,.846,1.781*s],[0,.028,0],2,guide)
+  }
+}
+
 export function rampart(d,small){
+  const {guide,lamps}=launchGuides(d.lights)
   const {jet,seat,body}=yard(d,small)
   d.loft(navy,[-5.363,0,0,.316,.667],[-3.314,.068,0,.832,.934],
     [-1.613,.083,0,.854,.738],[-.18,.076,0,.819,.617],[2.113,.092,0,.681,.474],
@@ -125,14 +197,16 @@ export function rampart(d,small){
   d.loft(armor,[-4.908,-.542,0,.179,.374],[-3.113,-.873,0,.251,.591],
     [-1.453,-.815,0,.264,.51],[.764,-.638,0,.176,.389],[2.89,-.254,0,.16,.29])
   accelerator(d,small,body)
+  fireControl(d,small,guide)
   for(const s of pair){
     prow(d,small,s)
     magazine(d,small,s,seat)
     citadel(d,small,s,jet)
+    feed(d,small,s,guide)
   }
   for(const x of [-.3,.99,2.29]){
     seat(x,1.09-.063*x,0,.401)
     seat(x,-.92+.063*x,0,.361,-1)
   }
-  return {...d.finish(),decks:2.26,hearths:[[4.691,.015,0,.467],[-2.69,1.366,.53,.648],[-2.69,1.366,-.53,.648]]}
+  return {...d.finish({lamps}),decks:2.26,hearths:[[4.691,.015,0,.467],[-2.69,1.366,.53,.648],[-2.69,1.366,-.53,.648]]}
 }

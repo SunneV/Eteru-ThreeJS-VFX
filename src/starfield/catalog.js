@@ -1,9 +1,10 @@
 import {classes} from '../combat/space/classes.js'
+import {expansionMounts} from './expansionMounts.js'
 import {reactor,stations} from './sockets.js'
 import {accepts,arsenal,fitMounts,gauge} from './arsenal.js'
 import {applyField} from './fieldTypes.js'
 import {applyCrew} from './crew.js'
-import {auxiliaries,equipment,factoryCore,stockTech,tunedHull,tunedOutput,upgrades} from './shipyard.js'
+import {auxiliaries,equipment,factoryCore,socketPrice,stockTech,tunedHull,tunedOutput,upgrades} from './shipyard.js'
 
 export {weapons} from './arsenal.js'
 export const generators={
@@ -37,21 +38,39 @@ const roster=new Map(yard.map(row=>[row.key,row]))
 export const shipFor=key=>roster.get(key)??yard[0]
 export {presets as configs} from './power.js'
 
-export const slotsFor=key=>roster.get(key)?.slots??[]
+// Factory apertures keep their replay IDs. A purchased extension appends
+// one empty rack, without changing the model in the catalogue.
+const plans=new Map(yard.map(ship=>[ship.key,ship.slots.concat(
+  expansionMounts(ship.key).map(seat=>({...seat,weapon:null}))
+)]))
+export const extensionLimit=key=>(plans.get(key)?.length??0)-(roster.get(key)?.slots.length??0)
+export function slotsFor(key,bought=0){
+  const base=roster.get(key)?.slots??[]
+  if(!Number.isInteger(bought)||bought<=0||!base.length)return base
+  return plans.get(key).slice(0,base.length+bought)
+}
+export function socketStatus(save,key=save.ship){
+  const plan=plans.get(key),base=slotsFor(key).length
+  const bought=equipment(save,key)?.sockets??0
+  const total=base+bought,max=plan?.length??0
+  const seat=plan?.[total]??null
+  const price=seat?socketPrice(shipFor(key),seat,bought):null
+  return {base,bought,total,max,next:seat?.slot??null,seat,price}
+}
 export function launchIssue(model){
   if(!model.loadout.length)return 'needGun'
   return model.loadout.some(gun=>gun.energy<=model.capacity)?'':'weakCore'
 }
 export function canMount(key,slot,weapon){
-  const seat=Number.isInteger(slot)&&slotsFor(key)[slot]
+  const seat=Number.isInteger(slot)&&plans.get(key)?.[slot]
   return !!seat&&(weapon===null||typeof weapon==='string'&&Object.hasOwn(arsenal,weapon)&&accepts(seat,arsenal[weapon][0]))
 }
 
 // Test the selected aperture on the existing drawing. Do not mount a
 // phantom weapon on the 3D ship or write through to the active campaign.
 export function previewMount(model,slot,key){
-  if(!key||!canMount(model.key,slot,key)||model.slots[slot].weapon===key)return model
-  const seat=slotsFor(model.key)[slot]
+  if(!key||!model.slots[slot]||!canMount(model.key,slot,key)||model.slots[slot].weapon===key)return model
+  const seat=plans.get(model.key)[slot]
   const slots=[...model.slots]
   slots[slot]={...seat,weapon:key,mounts:fitMounts(seat,arsenal[key][0])}
   return {...model,slots}
@@ -62,7 +81,8 @@ export function previewMount(model,slot,key){
 function fit(model,save,kit){
   const {key}=model
   const rack=save?.racks?.[key]
-  const slots=model.slots.map(seat=>{
+  const seats=kit?.sockets?slotsFor(key,kit.sockets):model.slots
+  const slots=seats.map(seat=>{
     const value=rack?.[seat.slot]
     return {...seat,weapon:canMount(key,seat.slot,value)?value:seat.weapon}
   })
@@ -78,7 +98,9 @@ function fit(model,save,kit){
     const grade=rank===1?1:0
     const gun=arsenal[weapon][grade],mounts=fitMounts(seat,gun)
     seat.mounts=mounts
-    loadout.push({...gun,id,slot,grade,mounts,arc:mounts[0].arc})
+    const bank={...gun,id,slot,grade,mounts,arc:mounts[0].arc}
+    if(seat.expansion)bank.expansion=true
+    loadout.push(bank)
   }
   return {slots,loadout,arms:loadout.map(gun=>gun.key)}
 }
@@ -106,7 +128,7 @@ function enemy(key,hp,shield,speed,turn,arms,fieldId=5017,wings=0){
 // A first clear opens the next route. Earlier contracts stay available
 // for testing a different build without losing the flagship.
 export const systems=[
-  {name:'Ilyra',at:[11,63],reward:440,threat:1,foes:[enemy('rivet',194,28,2.55,25,'pulse',5021)]},
+  {name:'Ilyra',at:[11,63],reward:440,threat:1,foes:[{...enemy('rivet',168,28,2.55,25,'pulse',5021),patrolHp:194}]},
   {name:'Talos',at:[14,21],reward:565,threat:2,foes:[enemy('heron',145,23,3,22,'beam',5019),enemy('lamprey',94,18,2.6,28,'pulse',5062)]},
   {name:'Aster Vale',at:[35,31],reward:740,threat:3,foes:[enemy('anvil',278,41,1.85,15,'rail pulse',5021)]},
   {name:'Nacre',at:[38,73],reward:1080,threat:4,foes:[enemy('prisma',250,40,1.95,17,'ion beam',5024),enemy('splinter',143,24,3.35,27,'pulse',5024)]},

@@ -8,14 +8,17 @@ import {turbineRings} from '../combat/space/rotors.js'
 import {fleetExhaust} from '../combat/space/engines.js'
 import {loss} from '../combat/space/loss.js'
 import {disposeTree} from '../core/dispose.js'
-import {bearing} from './tactics.js'
+import {shotAim} from './discharge.js'
+import {turretTracking} from './turretTracking.js'
 import {laserCut} from './laserCut.js'
 import {pilotRig} from './thrusters.js'
+import {maneuverJets} from './maneuverJets.js'
 import {shipMotion,sternTorch} from './shipMotion.js'
 import {createBatteries} from './batteries.js'
 import {createOrdnance} from './ordnance.js'
-import {penetrationDelay} from './impacts.js'
+import {hullWounds} from './hullWounds.js'
 import {createSparks} from './sparks.js'
+import {ramContact} from './rockImpactFX.js'
 import {finishHull} from './armor.js'
 import {airGroup} from './sortie.js'
 import {flakBattery} from './flak.js'
@@ -28,46 +31,33 @@ export function portModelKey(spec){
   return [spec.key,Number(!!spec.flak),...mounts].join('|')
 }
 
-// Keep the combat materials, including their six recent local scorch
-// marks, while feeding them live helm orders instead of a scripted duel.
-function buildActor(root,unit,seed,world,compact){
+// Combine the shared combat materials with live steering and hull damage.
+function buildActor(root,unit,seed,world,compact,battle){
   const key=unit.key
   const model=buildShip(root,key,compact,unit.id?null:pilotRig(key))
   const {group}=model
   const plan=spacePlan({entry:'none',tactic:'duel',attacker:key,defender:'caldera',seed,returnFire:false})
-  const stations=Array.from({length:6},()=>new T.Vector3())
-  const damage=stations.map((_,index)=>({contact:Infinity,battery:0,index}))
+  const wounds=hullWounds(unit,seed)
   const motion=shipMotion(model,unit)
   const livePose={at:motion.at,release:-Infinity}
-  const local={...plan.left[0],outgoing:[],damage,destroyed:Infinity,livePose}
-  const wear=model.coat(world,plan,local,[{anchors:stations}])
+  const local={...plan.left[0],outgoing:[],damage:wounds.damage,hullRatio:1,destroyed:Infinity,livePose}
+  const coat=model.coat(world,plan,local,[{anchors:wounds.anchors}])
+  function wear(clock){
+    local.hullRatio=wounds.update()
+    coat(clock)
+  }
   finishHull(model,unit)
   const guns=createBatteries(group,key,unit.spec.loadout)
   const flak=flakBattery(group,unit.ports)
   const radii=new T.Vector3(...classes[key].radii)
-  const pulses={}
-  let latest=0
+  const tracking=turretTracking(unit,guns,battle)
+  const {pulses,fire}=tracking
   const impact={point:new T.Vector3(),normal:new T.Vector3()}
-  function stain(time,source,plate){
-    const point=stations[latest]
-    if(plate)point.copy(plate)
-    else{
-      aim.copy(source).sub(group.position).normalize()
-      point.copy(group.position).addScaledVector(aim,radii.x*.56)
-      group.worldToLocal(point)
-    }
-    damage[latest].contact=time
-    latest=(latest+1)%stations.length
-  }
   function pose(t,target,dt,aiming=true){
     motion.pose(t,target,dt)
-    for(const gun of unit.spec.loadout){
-      const id=gun.id??gun.key
-      pulses[id]=Math.max(0,(pulses[id]??0)-dt*4.8)
-    }
-    guns.update(aiming&&target?bearing(unit,unit.lock??target):.35*Math.sin(t*.64),pulses)
+    tracking.update(t,dt,aiming?target:null)
   }
-  return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,flak,wear,plan,livePose,impact,impulse:motion.impulse}
+  return {...model,unit,radii,pulses,fire,fieldId:unit.spec.fieldId,pose,wounds,guns,flak,wear,plan,livePose,impact,impulse:motion.impulse}
 }
 
 // Build the slabs in local space while the navigator studies the map.
@@ -92,7 +82,7 @@ function prepareWreck(parent,actor,cut=false){
   }
 }
 
-function launch(fx,actor,defender,entry){
+function launch(fx,actor,defender,entry,response){
   if(entry.wing){
     const from=actor.wing?.muzzle(entry.fighters?.[0]??0,origin,true)??(entry.origin&&origin.copy(entry.origin))
     if(from)fx.shot({...entry,from})
@@ -107,30 +97,29 @@ function launch(fx,actor,defender,entry){
     fx.shot({...entry,from:origin})
     return
   }
-  const station=entry.station??entry.weapon
-  const relative=bearing(actor.unit,entry.miss??defender.unit)
-  actor.pulses[station]=1
+  const mark=shotAim(entry,defender.unit)
   actor.livePose.release=entry.time
-  actor.guns.update(relative,actor.pulses)
-  const from=actor.guns.muzzle(station,relative,origin,entry.tube)
+  const from=actor.fire(entry,mark,origin)
   if(from){
-    actor.impulse?.(entry,entry.miss??defender.unit,from)
+    actor.impulse?.(entry,mark,from)
+    response?.shot(entry,actor,from,mark)
     fx.shot({...entry,from})
   }
 }
 
-export function formation(scene,units,index,battle,quality){
+export function formation(scene,units,index,battle,quality,response){
   const root=new T.Group(),seed=battle?.seed??529+index*61
   scene.add(root)
   const world=panorama(seed)
   // Keep the pilot and port ships fully detailed. Decide the distant
   // silhouette once, before launch, without swapping a damaged hull.
   const compact=quality?.level==='low'
-  const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world,compact&&unit.id!==0))
+  const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world,compact&&unit.id!==0,battle))
   const plan=actors[0].plan
   const lean=!!battle&&(compact||quality?.level==='eco')
   const rings=turbineRings(root,actors,lean?{...plan,config:{...plan.config,compact:true}}:plan)
   const trails=[...actors]
+  const steering=battle?maneuverJets(actors[0],trails):null
   if(battle)for(const actor of actors)if(actor.unit.spec.wings){
     actor.wing=airGroup(root,actor,world,compact)
     trails.push(...actor.wing.fighters)
@@ -152,8 +141,14 @@ export function formation(scene,units,index,battle,quality){
     }
     for(const event of events){
       const source=actors[event.source],target=actors[event.target]
-      if(event.type==='shot')launch(fx,source,target,event)
+      if(event.type==='shot')launch(fx,source,target,event,response)
       if(event.type==='flak')sparks.flak(source,event)
+      if(event.type==='collision'){
+        ramContact(target,event,fx,sparks)
+        target.wounds.strike(target,event,event.point,null,sparks)
+      }
+      if(event.type==='rockHit'||event.type==='collision')sparks.rock(event)
+      if(event.type==='rockHit'||event.type==='collision'||event.type==='debrisHit')response?.rock(event,target)
       if(event.type==='hit'){
         const sites=fx.hit(event),origin=event.origin??source.group.position
         const {group,impact}=target
@@ -163,10 +158,15 @@ export function formation(scene,units,index,battle,quality){
           impact.normal.copy(sites.normals[0]).applyQuaternion(group.quaternion)
         }
         target.impulse(event,origin,sites?impact.point:null)
+        // The next contact may immediately reuse this actor's impact vectors.
+        response?.hit(event,target,origin,sites?impact:null)
         if(event.fault)sparks.fault(target,event,sites)
-        if(event.damage>0)target.stain(event.time+(event.broken?penetrationDelay:0),origin,sites?.points[0])
+        target.wounds.strike(target,event,origin,sites,sparks)
       }
-      if(event.type==='reactor')sparks.reactor(target,event)
+      if(event.type==='reactor'){
+        sparks.reactor(target,event)
+        response?.reactor(event,target)
+      }
       if(event.type==='destroy'){
         const cut=event.weapon==='beam'
         const detach=(cut?target.bisect:target.detach)??prepareWreck(root,target,cut)
@@ -178,6 +178,7 @@ export function formation(scene,units,index,battle,quality){
       if(actor.wreck)actor.wreck(time-actor.unit.deadAt)
       else actor.wear(clock)
     }
+    steering?.(clock)
     plumes(clock,1)
     rings?.(clock)
     fx?.update(time)
@@ -192,6 +193,7 @@ export function formation(scene,units,index,battle,quality){
   function prime(){
     if(disposed||!fx)return
     fx.prime()
+    sparks.prime()
     const hostileLaser=units.some(u=>u.id&&u.spec.arms.includes('beam'))
     const playerLaser=units[0].spec.arms.includes('beam')||(hostileLaser&&units[0].spec.training?.reflect>0)
     for(const actor of actors){

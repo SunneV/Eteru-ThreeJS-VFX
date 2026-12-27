@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {samplePassage,transmitted} from './rockPath.js'
 import {weaponProfile,weaponType} from '../packs/space/catalog.js'
 
 const {sin,cos,min,max}=Math
@@ -9,6 +10,9 @@ export const lampCount=4
 // intercept uniforms. Match the cold ejection and motor curve in launch.js.
 // Braided laser filaments share one broad light along their common axis.
 export function sampleTrail(out,group,u,profile,slot,time){
+  if(time<0&&u.routed?.value){
+    return samplePassage(out,u,slot,time).multiplyScalar(group.scale.x).add(group.position)
+  }
   const q=clamp(1+time/u.travel.value,0,1)
   const missile=profile==='rocket'||profile==='swarm'
   const arc=u.departure?.value
@@ -19,7 +23,31 @@ export function sampleTrail(out,group,u,profile,slot,time){
   const phase=u.phaseShift.value+slot*2*Math.PI/u.count.value
   const amplitude=u.spread.value*u.unitSize.value*sin(t*Math.PI)
   let x=0,y=0
-  if(profile==='rocket'){
+  const cartridge=u.cartridge?.value
+  if(cartridge?.x&&profile==='pulse'){
+    const a=slot*2.4+u.phaseShift.value
+    const width=(.32+.39*max(0,-cartridge.z))*(1-.52*t)
+    x=cos(a)*width
+    y=sin(a)*width
+  }else if(cartridge?.x&&profile==='comet'){
+    if(cartridge.x<1.5){
+      const fan=slot-2
+      x=.47*fan*cos(u.phaseShift.value)
+      y=.81*fan
+    }else{
+      const width=.91+.25*sin(2*phase)
+      x=cos(phase+t*5.2)*width
+      y=sin(phase+t*5.2)*width
+    }
+  }else if(cartridge?.x&&profile==='swarm'){
+    const a=phase+t*3.7+.51*cos(phase+5*t)
+    const width=1.12+.27*sin(phase)
+    x=cos(a)*width
+    y=sin(a)*width+.34*(1-t)
+  }else if(cartridge?.x&&profile==='rocket'){
+    x=.38*sin(phase+t*5.6)
+    y=.82-.36*t
+  }else if(profile==='rocket'){
     x=.84*sin(phase*.84+t*2.4)
     y=1.85-.34*t
   }else if(profile==='comet'||profile==='swarm'){
@@ -63,7 +91,7 @@ export function dustTrails(){
     const duration=beam?.72:.26
     if(slot>=u.count.value||time+travel<0||time>=duration)return
     const fade=u.uPlayEnvelope?.value??1
-    const gain=fade*(1-smoothstep(time,duration*.37,duration))
+    const gain=fade*(1-smoothstep(time,duration*.37,duration))*transmitted(u,time)
     if(gain<=.001)return
     const offset=lamps.value++*4
     const radius=beam?2.84:u.departure?3.47:2.05

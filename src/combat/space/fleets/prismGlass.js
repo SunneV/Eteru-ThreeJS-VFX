@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {fxMaterial} from '../../../core/material.js'
 import {temper} from '../temper.js'
 import {windup} from './poise.js'
 
@@ -7,7 +6,7 @@ import {windup} from './poise.js'
 // open and a spin. Depth comes from a second set of facets, looked up along
 // the bent view ray, so it slides under the surface when the ship turns.
 const pose=`
-  float serial=motion.w;
+  float serial=fract(motion.w);
   float hover=sin(time*(.71+.23*fract(serial*3.7))+serial*6.2831853);
   float swing=slack.w*(.29*hover+.73*open)+slack.z*time*.23;
   vec3 axis=normalize(vec3(1.,.31*sin(serial*11.),.31*cos(serial*7.)));
@@ -32,10 +31,10 @@ const pose=`
   facetPos=position;stone=vec4(linked?position-seat:arm,slack.y);
   facetNormal=normal*c+cross(axis,normal)*s+axis*(dot(axis,normal)*(1.-c));
   gaze=transformed-lookFrom;
-  glow=seat;
+  glow=vec4(engraving,slack.x,motion.w);
 `
-const attributes='attribute vec3 seat;\nattribute vec4 motion,slack;\nuniform float time,open;\n'
-const shared='varying vec3 facetPos,facetNormal,glow,gaze;\nvarying vec4 stone;\n'
+const attributes='attribute vec2 engraving;\nattribute vec3 seat;\nattribute vec4 motion,slack;\nuniform float time,open;\n'
+const shared='varying vec3 facetPos,facetNormal,gaze;\nvarying vec4 stone,glow;\n'
 const cut=`
   vec3 plane=abs(facetNormal);
   float level=1.,seam=0.,stamp=.5;
@@ -56,7 +55,7 @@ const depth=`
   vec3 nebula=mix(vec3(.005,.017,.041),vec3(.042,.25,.27),cloud*cloud);
   nebula=mix(nebula,vec3(.22,.094,.019),oxide);
   float rayLight=near1.x*near1.x*near2.x;
-  vec3 body=nebula*(.13+.83*rayLight+.52*crease+.18*cloud);
+  vec3 body=nebula*(.19+1.05*rayLight+.52*crease+.26*cloud);
   // Fine crystal inclusions drift behind the fixed surface etching.
   float cloudRim=exp(-19.*abs(cloud-.68));
   body+=vec3(.019,.12,.136)*cloudRim*(.15+.73*near2.x)*(1.-oxide)*fine;
@@ -72,7 +71,7 @@ const depth=`
   vec2 line=abs(fract(coords+.5)-.5),grad=max(fwidth(coords),vec2(.0001));
   vec2 groove=(1.-smoothstep(vec2(.005),vec2(.022)+grad*.74,line))*.06/(.06+grad);
   float joint=max(groove.x,groove.y);
-  float glyph=step(.51,chipGrain(floor(coords*vec2(11.,1.)+.5)+floor(glow.xy*5.)));
+  float glyph=step(.51,chipGrain(floor(coords*vec2(11.,1.)+.5)+floor(glow.ww*17.)));
   float inlay=groove.y*(.17+.76*glyph)+groove.x*(.12+.25*step(.33,line.y));
   float pulse=.5+.5*cos(time*1.74-length(facetPos)*3.1/heart);
   float light=dot(normal,mat3(viewMatrix)*sunVector);
@@ -80,11 +79,30 @@ const depth=`
   float glare=max(0.,dot(back,star));
   float band=exp(-6.*(back.y-.4)*(back.y-.4));
   float schlick=.04+.96*edge*edge*edge*edge*edge;
-  outgoingLight=(outgoingLight*.49+body*(.87-.46*schlick))*(1.-joint*.78);
+  outgoingLight=(outgoingLight*.64+body*(.87-.46*schlick))*(1.-joint*.78);
   outgoingLight+=vec3(.91,.462,.137)*inlay*(.31+.52*max(light,0.)+.25*pulse);
   float seal=exp(-65.*abs(line.x-.07)-16.*abs(line.y-.12));
   seal+=exp(-36.*abs(line.x-.32)-28.*abs(line.y-.073))*glyph;
-  outgoingLight+=vec3(.19,.71,.76)*seal*(.59+.69*pulse)*fine;
+  // Along the long chord of each real stone, two cuts hold a lamp and
+  // a broken row of graduations. Only the powered axles remain lit end to end.
+  float across=abs(glow.y-.5)*2.;
+  float panelWidth=max(.001,fwidth(glow.y)*2.);
+  float cadence=mix(7.,23.,smoothstep(.085,.42,wide/heart));
+  float scale=glow.x*cadence;
+  float tally=1.-smoothstep(.12,.22+fwidth(scale),abs(fract(scale)-.5));
+  float axle=step(.02,abs(glow.z));
+  float arc=sin(time*2.9-glow.x*8.6+glow.w*13.);
+  float track=1.-smoothstep(.037,.053+panelWidth*.55,across);
+  float rule=1.-smoothstep(.012,.036+panelWidth*.45,abs(across-.28));
+  float tips=smoothstep(.03,.24,min(glow.x,1.-glow.x));
+  float phosphor=(.52+.39*axle+.36*arc+max(0.,open)*1.17);
+  float shine=(track*phosphor+rule*tally*.91)*tips*(.15/(.15+panelWidth));
+  vec3 enamel=mix(lumen,vec3(1.,.51,.118),oxide);
+  outgoingLight+=enamel*(shine+.079*axle*(.54+.46*arc)+.032*crease);
+  float lamp=step(1.,glow.w);
+  float charge=.5+.5*cos(time*3.1-9.*glow.x+6.283*glow.w);
+  outgoingLight+=lumen*lamp*(.23+.82*tally+1.5*charge*charge+2.3*max(0.,open));
+  outgoingLight+=vec3(.39,.73,.75)*seal*(.61+.82*pulse)*fine;
   outgoingLight+=vec3(.12,.21,.25)*band*(.038+.91*schlick);
   outgoingLight+=vec3(.96,.85,.67)*(.94*exp(154.*(glare-1.))+.096*exp(12.*(glare-1.)));
   outgoingLight+=mix(vec3(.21,.41,.42),vec3(.43,.29,.12),oxide)*schlick*.65;
@@ -113,14 +131,14 @@ vec3 inner(vec3 q){
 }
 `
 
-export function prismGlass(fixed=Infinity,joints=[]){
+export function prismGlass(fixed,joints,open,lumen){
   const {bind,prepare:wounds}=temper()
-  const time={value:0},open={value:0},heart={value:1}
+  const time={value:0},heart={value:1}
   const material=new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.16,metalness:.2,flatShading:true})
   material.onBeforeCompile=program=>{
-    Object.assign(program.uniforms,{time,open,heart,gems:{value:gems.map(v=>new T.Vector3(...v))}})
+    Object.assign(program.uniforms,{time,open,heart,lumen,gems:{value:gems.map(v=>new T.Vector3(...v))}})
     program.vertexShader=attributes+shared+program.vertexShader.replace('#include <begin_vertex>',pose)
-    program.fragmentShader='uniform float time,open,heart;\nuniform vec3 gems[7];\n'+shared+lookup+
+    program.fragmentShader='uniform float time,open,heart;\nuniform vec3 gems[7],lumen;\n'+shared+lookup+
       program.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+cut)
         .replace('#include <opaque_fragment>',depth+'\n#include <opaque_fragment>')
     bind(program)
@@ -146,6 +164,8 @@ function loosen(geometry,ends,fixed,joints){
     return attr
   }
   const dye=new T.Color()
+  const engraving=new T.BufferAttribute(new Uint8Array(p.count*2),2,true)
+  geometry.setAttribute('engraving',engraving)
   const hub=data('seat',3),motion=data('motion',4),slack=data('slack',4)
   box.setFromBufferAttribute(p)
   const whole=box.getSize(q).length()
@@ -154,23 +174,54 @@ function loosen(geometry,ends,fixed,joints){
     box.makeEmpty()
     for(let i=begin;i<end;i++)box.expandByPoint(q.fromBufferAttribute(p,i))
     box.getCenter(mid)
+    engrave(p,begin,end,mid,engraving)
     const size=box.getSize(q).length(),small=n>=fixed,joint=joints[n]
     out.set(mid.x*.3,mid.y,mid.z)
     const reach=Math.min(1,out.length()/(whole*.05))
     out.normalize().multiplyScalar(whole*(small?.034:.026)*reach)
     if(joint)out.fromArray(joint.axis).normalize()
     const part=(n*.6180339)%1,wide=girth(p,begin,end,size)
+    const phase=part+(joint?.lit?1:0)
     // The wreck retains each blade's original mineral tint.
     dye.fromBufferAttribute(geometry.attributes.color,begin).multiplyScalar(.55+part*.73)
     for(let i=begin;i<end;i++){
       geometry.attributes.color.setXYZ(i,dye.r,dye.g,dye.b)
       hub.setXYZ(i,mid.x,mid.y,mid.z)
-      motion.setXYZW(i,out.x,out.y,out.z,part)
+      motion.setXYZW(i,out.x,out.y,out.z,phase)
       slack.setXYZW(i,joint?.speed??0,wide,small?1:0,joint?.stop??(small?.6:.045*reach))
     }
     begin=end
   })
   return whole*.085
+}
+
+// Find the long chord and its broad side once, while loading the shard.
+// Two normalized bytes per corner keep the etching on a turning blade.
+const axis=new T.Vector3(),side=new T.Vector3(),origin=new T.Vector3()
+function engrave(p,begin,end,mid,uv){
+  function farthest(from,out){
+    let best=-1
+    for(let i=begin;i<end;i++){
+      const d=a.fromBufferAttribute(p,i).distanceToSquared(from)
+      if(d>best){best=d;out.copy(a)}
+    }
+  }
+  farthest(mid,origin)
+  farthest(origin,axis)
+  axis.sub(origin)
+  const invLength=1/axis.lengthSq()
+  let span=0
+  for(let i=begin;i<end;i++){
+    a.fromBufferAttribute(p,i).sub(origin)
+    a.addScaledVector(axis,-a.dot(axis)*invLength)
+    if(a.lengthSq()>span){span=a.lengthSq();side.copy(a)}
+  }
+  side.multiplyScalar(.5/span)
+  axis.multiplyScalar(invLength)
+  for(let i=begin;i<end;i++){
+    a.fromBufferAttribute(p,i).sub(origin)
+    uv.setXY(i,a.dot(axis),.5+a.dot(side))
+  }
 }
 
 // Half the thickness of a stone, from its volume and its length.
@@ -179,48 +230,4 @@ function girth(p,begin,end,size){
   let volume=0
   for(let i=begin;i<end;i+=3)volume+=a.fromBufferAttribute(p,i).dot(b.fromBufferAttribute(p,i+1).cross(c.fromBufferAttribute(p,i+2)))/6
   return Math.max(.01,Math.sqrt(Math.abs(volume)/size*.62))
-}
-
-const vertex=`
-attribute vec3 color;
-attribute vec4 nozzle;
-varying vec3 tint,face,spot;
-uniform float time,gain;
-void main(){
-  tint=color;
-  spot=position;
-  float jet=nozzle.w;
-  // A ribbon starts from nothing: its socket folds into the core.
-  float angle=time*.62;
-  mat2 rotor=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
-  vec3 n=normal;
-  n.yz=rotor*n.yz;
-  spot.yz=rotor*spot.yz;
-  vec4 view=modelViewMatrix*vec4(spot*(1.-jet)*(1.+.035*sin(time*2.7+spot.x*4.)),1.);
-  face=normalize(normalMatrix*n)*sign(-view.z);
-  gl_Position=projectionMatrix*view;
-}`
-// The core burns white in its middle and saturated on its edges. It never
-// turns into a round blob, because the facets of the fire stay visible.
-const fragment=`
-varying vec3 tint,face,spot;
-uniform float time,gain;
-void main(){
-  float front=abs(normalize(face).z);
-  float lick=.5+.5*sin(spot.x*9.+spot.y*13.-time*2.7)*sin(spot.z*11.-spot.x*4.+time*3.);
-  float hot=front*front*front*(.4+.7*lick);
-  float stream=.5+.5*cos(time*3.6-spot.x*7.+spot.z*5.);
-  vec3 color=tint*(.68+1.64*hot+.46*stream)+vec3(1.,.83,.5)*hot*hot*(1.55+.79*gain);
-  gl_FragColor=vec4(color,1.);
-}`
-export function burningCore(lights,ranges,group,name){
-  const time={value:0},gain={value:0}
-  const mesh=lights.mount(group,name+' · running lights',fxMaterial({vertex,fragment,uniforms:{time,gain}}))
-  const jet=new T.BufferAttribute(new Float32Array(mesh.geometry.attributes.position.count*4),4)
-  for(const [start,end] of ranges)for(let i=start;i<end;i++)jet.setW(i,1)
-  mesh.geometry.setAttribute('nozzle',jet)
-  return (t,power)=>{
-    time.value=t
-    gain.value=power
-  }
 }

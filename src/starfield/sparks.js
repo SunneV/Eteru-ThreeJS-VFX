@@ -4,15 +4,19 @@ import {mulberry32} from '../core/rng.js'
 import {shieldTint} from './shieldStyle.js'
 import {vents} from './vents.js'
 import {sparkStream} from './sparkStream.js'
+import {mineralSpray} from './rockImpactFX.js'
 import {flakSpray} from './flak.js'
+import {hullBreaches,ruptureFor} from './hullBreaches.js'
 
 const tau=Math.PI*2
 
 // The same impact anchor drives the field, plate chips and light. The
-// three paths have different momentum and share one transparent draw.
+// free fragments share one transparent draw. A second draw is only needed
+// while a damaged ship is venting from one or more open ruptures.
 export function createSparks(parent,seed,quality){
   const pool=sparkStream(parent)
   const leaks=vents(pool,seed,quality)
+  const wounds=hullBreaches(parent,pool,seed,quality)
   const a=new Vector3(),b=new Vector3(),axis=new Vector3()
   const e=new Vector3(),f=new Vector3(),center=new Vector3(),drift=new Vector3()
   const tint=new Color(),hot=new Color(),color=new Color()
@@ -56,16 +60,18 @@ export function createSparks(parent,seed,quality){
   function metal(shot,spot,carry,normal,reflection,x,y){
     const {contact,seed:serial,size,split}=shot
     const next=mulberry32(seed^serial)
-    const n=count(101*size/split)
-    tint.setRGB(1,.26,.034)
+    const profile=ruptureFor(shot.weapon)
+    const n=count(92*size/split)
+    tint.copy(profile.tint)
     hot.setRGB(1,.91,.56)
     center.copy(spot).addScaledVector(normal,.025)
     for(let i=0;i<n;i++){
       const angle=tau*next(),scatter=next(),energy=.36+next()**2*.96
-      const speed=(2+next()*7)*size*energy
+      const speed=(2+next()*7)*size*energy*profile.speed
       a.copy(reflection).multiplyScalar(.36+.58*(1-scatter))
         .addScaledVector(normal,.12+next()*.28)
-        .addScaledVector(x,Math.cos(angle)*scatter).addScaledVector(y,Math.sin(angle)*scatter)
+        .addScaledVector(x,Math.cos(angle)*scatter*profile.spread)
+        .addScaledVector(y,Math.sin(angle)*scatter*profile.spread)
         .normalize().multiplyScalar(speed)
       b.copy(a).multiplyScalar(.48+next()*2.2)
       const life=.29+next()**1.5*1.12
@@ -98,7 +104,9 @@ export function createSparks(parent,seed,quality){
   }
   function draw(time){
     leaks.update(time)
+    wounds.update(time)
     pool.draw(time)
   }
-  return {field,metal,pierce,reactor,flak:flakSpray(pool,seed,quality),fault:leaks.open,draw}
+  return {field,metal,pierce,reactor,rock:mineralSpray(pool,seed,quality),flak:flakSpray(pool,seed,quality),
+    fault:leaks.open,breach:wounds.breach,prime:wounds.prime,draw}
 }

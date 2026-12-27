@@ -1,6 +1,8 @@
 import {battleFor} from './battle.js'
+import {arsenal} from './arsenal.js'
 import {beginApproach} from './approach.js'
 import {launchIssue,outfit,systems,yard} from './catalog.js'
+import {fitCopy} from './gunCopy.js'
 import {equip,install} from './campaign.js'
 import {jumpDuration} from './transit.js'
 import {inspectProject} from './research.js'
@@ -22,8 +24,8 @@ export function clockRate(state){
 
 export function initial(save){
   const tour=currentTour(save)
-  return {save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,fieldPreview:'',tab:'arm',rack:0,bank:'',sample:null,dialog:'',
-    slot:0,slow:false,bankSlot:0,battle:null,reward:0,intro:0,backTo:'',
+  return {save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,fieldPreview:'',tab:'arm',rack:0,bank:'',sample:null,caliber:'',dialog:'',
+    slot:0,slow:false,bankSlot:0,battle:null,reward:0,intro:0,backTo:'',showStat:'',
     departure:0,queue:'',standby:null,systems:false,elapsed:0,cursor:null,waypoint:null}
 }
 
@@ -54,7 +56,7 @@ export function voyage({state,audio,stage,draw,commit}){
   function port(view,project){
     const wasPlaying=!!state.battle||state.view==='departure'
     if(view!=='map'&&view!=='orbit')state.departure=0
-    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',sample:null,fieldPreview:'',queue:''})
+    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',sample:null,caliber:'',fieldPreview:'',queue:''})
     if(project)inspectProject(state,project)
     if(wasPlaying)audio.play('engine',{power:0})
     if(stage?.lens.cinema)stage.lens.toggle()
@@ -112,7 +114,7 @@ export function voyage({state,audio,stage,draw,commit}){
       }
       case 'rack':
         if(state.view==='refit')state.tab='arm'
-        state.rack=Number(value);state.bank='';state.sample=null
+        state.rack=Number(value);state.bank='';state.sample=null;state.caliber=''
         break
       case 'editSupport':
         if(value!==save.ship)return
@@ -121,28 +123,51 @@ export function voyage({state,audio,stage,draw,commit}){
       case 'edit':
         state.view='refit';state.preview=save.ship
         state.tab=Number(value)<0?'core':'arm'
-        state.rack=Math.max(0,Number(value));state.bank='';state.sample=null
+        state.rack=Math.max(0,Number(value));state.bank='';state.sample=null;state.caliber=''
         break
+      case 'duplicate':{
+        const slot=fitCopy(save,state.rack,value)
+        if(slot===null)return
+        Object.assign(state,{rack:slot,bank:'',sample:null,caliber:'',standby:null})
+        commit()
+        audio.play('buy')
+        break
+      }
       case 'install':{
         const [type,rank]=value.split('/')
         if(!install(save,state.rack,type||null,Number(rank)))return
         state.bank=''
+        if(!type)state.caliber=''
         state.sample=Number(rank)
         state.standby=null
         audio.play('buy')
         commit()
         break
       }
-      case 'ship':case 'tech':case 'calibration':case 'core':case 'field':case 'hangar':case 'flak':
-        if(name==='hangar'||name==='flak')value=Number(value)
+      case 'ship':case 'tech':case 'calibration':case 'core':case 'field':case 'hangar':case 'flak':case 'socket':
+        if(name==='hangar'||name==='flak'||name==='socket')value=Number(value)
         if(!equip(save,name,value))return
+        if(name==='socket')Object.assign(state,{view:'refit',preview:save.ship,tab:'arm',rack:value,bank:'',sample:null,caliber:''})
         state.standby=null
         commit()
         audio.play('buy')
         break
       case 'previewField':state.fieldPreview=value;break
+      case 'showStat':state.showStat=state.showStat===value?'':value;break
       case 'tab':state.tab=value;break
-      case 'family':case 'bank':state.bank=value;state.sample=null;break
+      case 'caliber':{
+        const [size,model]=value.split('/')
+        if(!Object.hasOwn(arsenal,model)||size&&arsenal[model][0].size!==size)return
+        if(state.bank!==model)state.sample=null
+        state.caliber=size
+        state.bank=model
+        break
+      }
+      case 'family':case 'bank':
+        if(!Object.hasOwn(arsenal,value))return
+        if(arsenal[value][0].size!==state.caliber)state.caliber=''
+        state.bank=value;state.sample=null
+        break
       case 'assign':{
         const [slot,weapon]=value.split('/')
         if(!save.ship||!outfit(save).slots[Number(slot)])return

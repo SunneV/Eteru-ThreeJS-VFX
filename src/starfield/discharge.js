@@ -63,9 +63,13 @@ export function recordOrigin(event,gun,unit,target){
   }
 }
 
+// Simulation, recoil and the beam renderer must all trace the first leg.
+// A tunnel entry or a manual aim point stays fixed when a contact moves.
+export const shotAim=(event,target)=>event.pierces?.[0]?.entry??event.miss??event.directEnd??target
+
 export function incomingOrigin(event,gun,unit,target,time){
   if(event.ricochet||event.wing||!ordnanceTypes.get(event.id)?.linked)return event.origin??unit
-  return gunOrigin(unit,gun,bearing(unit,target),event.tube,time-event.time)
+  return gunOrigin(unit,gun,bearing(unit,shotAim(event,target)),event.tube,time-event.time)
 }
 
 export function reflectionPoint(unit,from){

@@ -1,6 +1,6 @@
 import {translatedHtml} from '../ui/dom.js'
 import {languageSlot} from '../ui/languageMenu.js'
-import {launchIssue,yard,outfit} from './catalog.js'
+import {launchIssue,yard,outfit,socketStatus} from './catalog.js'
 import {quote} from './campaign.js'
 import {overhaul,rebate} from './shipyard.js'
 import {strengths,readiness,supportSlots} from './readiness.js'
@@ -12,7 +12,12 @@ import {button,icon,tool,cost,label,shipName,code,gunArc,gunName,gunRange,role} 
 
 function mast({view,save}){
   const graphics=view==='dock'?button('display',icon('display'),{hint:translatedHtml('common.quality'),style:'sf-tool sf-display'}):''
-  const nav=(view==='dock'?['hangar','refit']:['dock','hangar','refit','map']).map(key=>button('view',icon(key==='dock'?'logo':key)+label(key==='dock'?'port':key),{value:key,pressed:key===view})).join('')
+  const compact={dock:'navPort',hangar:'navYard',refit:'navGear',map:'navMap'}
+  const nav=(view==='dock'?['hangar','refit']:['dock','hangar','refit','map']).map(key=>{
+    const hint=label(key==='dock'?'port':key)
+    const name='<span data-compact="'+label(compact[key])+'"><span>'+hint+'</span></span>'
+    return button('view',icon(key==='dock'?'logo':key)+name,{value:key,hint,pressed:key===view})
+  }).join('')
   return `<header class="sf-mast">
     <div>${tool('back')}<div class="sf-identity">${icon('logo')}<div><small>ETERU</small>Starfield Command</div></div></div>
     <nav>${nav}</nav>
@@ -51,8 +56,8 @@ function purchase(model,save){
 function ribbon({save,preview}){
   return yard.map(({key},index)=>{
     const price=quote(save,'ship',key),model=outfit(save,key)
-    const text=`<small>${code(index)}${save.ship===key?icon('check'):''}</small>${shipName(key)}<span>${icon('powerGraph')}${readiness(model)}</span>`
-    const hint=shipName(key)+(save.ships.includes(key)?'':' · '+price)
+    const text=`<small><em>${role(model.role)}</em>${save.ship===key?icon('check'):code(index)}</small>${shipName(key)}<span>${icon('powerGraph')}${readiness(model)}</span>`
+    const hint=shipName(key)+' · '+role(model.role)+(save.ships.includes(key)?'':' · '+price)
     return button('preview',text,{value:key,hint,pressed:key===preview})
   }).join('')
 }
@@ -78,7 +83,7 @@ function hangar(state){
         <div class="sf-hangar-schematic">${scopeCanvas('yard')}</div>
         ${strengths(model,outfit(save))}
         ${button('edit',icon('core')+label('cores.'+model.core),{value:-2,style:'sf-core',off:preview!==save.ship})}
-        <div class="sf-arsenal"><div class="sf-row"><h2>${label('weapons')}</h2>
+        <div class="sf-arsenal"><div class="sf-row"><h2>${label('weapons')} · ${model.slots.length} / ${socketStatus(save,preview).max}</h2>
           ${button('edit',icon('refit')+label('refit'),{value:state.rack,style:'sf-link',off:preview!==save.ship})}</div>
           ${armament(model,state.rack,preview===save.ship)}</div>
       </div>

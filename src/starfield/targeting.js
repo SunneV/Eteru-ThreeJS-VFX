@@ -2,12 +2,13 @@ import {moduleTime} from './damage.js'
 import {angleTo,bearing,firingLine,distance,cycle,clamp} from './tactics.js'
 
 const spool={rail:2.55,torpedo:2.05}
+export const lockSeconds=(unit,gun)=>unit?.id?(spool[gun.key]??0):0
 
 // Heavy enemy batteries commit to one firing solution. They can lead a
 // steady course, but cannot follow a sudden lateral turn during charge.
 export function lockWeapon(battle,ship,target,gun){
-  const seconds=spool[gun.key]
-  if(!ship.id||!seconds)return false
+  const seconds=lockSeconds(ship,gun)
+  if(!seconds)return false
   const lead=Math.min(seconds*.61+distance(ship,target)/gun.speed,1.35)
   const x=target.x+Math.cos(target.heading)*lead*target.velocity
   const z=target.z+Math.sin(target.heading)*lead*target.velocity

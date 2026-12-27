@@ -42,6 +42,7 @@ function carriage(small){
 
 const vertex=`
 attribute vec3 color;
+attribute vec2 channel;
 varying vec3 light;
 void main(){
   vec4 eye=modelViewMatrix*instanceMatrix*vec4(position,1.);
@@ -52,7 +53,10 @@ void main(){
   float edge=1.-abs(dot(v,n));
   float spec=pow(max(0.,dot(n,normalize(v+l))),32.);
   float lamp=step(.79,max(color.r,color.b));
-  light=color*(.23+1.04*key+2.64*lamp)+vec3(.39,.34,.26)*spec;
+  float port=step(.72,color.b);
+  vec3 rail=mix(vec3(1.,.51,.166),vec3(.31,.79,1.),port);
+  light=color*(.17+.91*key)+vec3(.39,.34,.26)*spec;
+  light+=rail*lamp*(.81+1.64*channel.x+channel.y*.5);
   light+=vec3(.08,.14,.21)*edge*edge;
   gl_Position=projectionMatrix*eye;
 }`
@@ -64,7 +68,9 @@ void main(){gl_FragColor=vec4(light,1.);}
 export function sunDrive(parent,actors,plan){
   const ships=actors.filter(actor=>actor.unit.key==='aureole')
   if(!ships.length)return null
-  const mesh=new T.InstancedMesh(carriage(plan.config.compact),fxMaterial({vertex,fragment}),ships.length*8)
+  const channel=new T.InstancedBufferAttribute(new Float32Array(ships.length*16),2).setUsage(T.DynamicDrawUsage)
+  const geometry=carriage(plan.config.compact).setAttribute('channel',channel)
+  const mesh=new T.InstancedMesh(geometry,fxMaterial({vertex,fragment}),ships.length*8)
   mesh.name='Aureole counter-rotating crowns'
   mesh.frustumCulled=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -77,18 +83,22 @@ export function sunDrive(parent,actors,plan){
       const phase=t*plan.rate+.49*unit.id+plan.config.seed*.009
       world.compose(group.position,group.quaternion,group.scale)
       for(let lane=0;lane<2;lane++){
-        const angle=lane?-.156*phase:.101*phase
+        // The small race has fewer teeth, so its highlights travel
+        // farther than the outer crown during the same power stroke.
+        const angle=lane?-.192*phase:.126*phase
+        const pulse=phase*(lane?-1.713:1.248)
         frame.position.set(lane?-.42:-1.71,.1,0)
         frame.scale.setScalar(lane?.686:1)
         for(let i=0;i<4;i++){
           frame.rotation.x=angle+i*Math.PI*.5
           frame.updateMatrix()
+          channel.setXY(count,.5+.5*Math.cos(pulse+i*Math.PI*.5),lane)
           mesh.setMatrixAt(count++,local.multiplyMatrices(world,frame.matrix))
         }
       }
     }
     mesh.count=count
     mesh.visible=count>0
-    if(count)mesh.instanceMatrix.needsUpdate=true
+    if(count)mesh.instanceMatrix.needsUpdate=channel.needsUpdate=true
   }
 }

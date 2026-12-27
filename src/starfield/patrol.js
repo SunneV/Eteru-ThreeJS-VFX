@@ -46,7 +46,9 @@ export function posting(index,tour=0){
   const foes=group.map((foe,i)=>{
     const armor=scale*(i?.84+next()*.33:.95+next()*.15)
     const loadout=foe.loadout.map(gun=>battery(gun,Number(roll()<.18+.8*firepower),firepower))
-    return {...foe,loadout,hp:Math.round(foe.hp*armor*(variant===1?1.18:1)),
+    // The training target at Ilyra carries lighter armor than a patrol escort.
+    const hull=foe.patrolHp??foe.hp
+    return {...foe,loadout,hp:Math.round(hull*armor*(variant===1?1.18:1)),
       shield:Math.round(foe.shield*Math.sqrt(scale)*(variant===0?1.22:1)),
       speed:foe.speed*(variant===3?1.16:1),turn:foe.turn*(variant===3?1.14:1),
       wings:variant===2&&!i?Math.max(6,foe.wings):foe.wings,

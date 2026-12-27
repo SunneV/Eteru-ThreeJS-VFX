@@ -1,8 +1,10 @@
 import {canRepair,limits} from './power.js'
 import {repairMeter} from './damage.js'
 import {scopeCanvas} from './telemetry.js'
+import {records,updateRecords} from './bridgeRecords.js'
 import {clockRate} from './voyage.js'
 import {degrees} from './tactics.js'
+import {jetDuration,jetRecovery,turnGain} from './maneuver.js'
 import {button,gunName,icon,label,message,number,pressed,readout,shipName,tool} from './instruments.js'
 
 const slider=(key,min,max,step,value,attr)=>`<label class="sf-slider"><span>${label(key)}</span>
@@ -27,6 +29,7 @@ export function engineering(hero){
     {value:id,pressed:false,hint:label('priority')+' · '+name}))
   return `<aside class="sf-panel sf-engineering" hidden>
     <div class="sf-row"><h2>${shipName(hero.key)}</h2>${tool('dismiss','systems')}</div>
+    ${records()}
     <div class="sf-repair-view">${shieldGrid()}
     <div class="sf-modules">${modules.join('')}</div></div>
     <small class="sf-health"></small>
@@ -52,6 +55,7 @@ export function helm(hero){
       ${button('track',icon('track'),{hint:'T · '+label('track')})}
       ${button('holdRange',icon('holdRange'),{hint:'G · '+label('holdRange')})}
       ${flank}</div>
+    <i class="sf-jets" role="meter" aria-label="${label('jets')}" aria-valuemin="0" aria-valuemax="100"></i>
     <small class="sf-intent"></small>
   </div>`
 }
@@ -73,7 +77,15 @@ export function updateSystems(root,state){
   readout(move,(hero.velocity*rate).toFixed(1)+' km/s')
   move.title=message('speed')+' · '+number(speed*rate)+' km/s'
   const pivot=helms.querySelector('.sf-speed span:last-child')
-  readout(pivot,(hero.turn<0?'↶ ':'↷ ')+number(turn*rate)+'°/s')
+  const gauge=helms.querySelector('.sf-jets')
+  const active=Math.abs(hero.jetTurn)
+  const fraction=active?Math.max(0,hero.jetWait-jetRecovery)/jetDuration:1-Math.min(1,hero.jetWait/jetRecovery)
+  const remaining=Math.round(fraction*100)
+  gauge.style.setProperty('--ready',remaining+'%')
+  gauge.setAttribute('aria-valuenow',remaining)
+  gauge.classList.toggle('is-burning',!!active)
+  gauge.title=message('jets')+' · '+(hero.jetWait?number(hero.jetWait/rate)+' s':message('ready'))
+  readout(pivot,(hero.turn<0?'↶ ':'↷ ')+number(turn*rate*(1+turnGain*active))+'°/s')
   pivot.title=message('turnRate')+' · '+number(Math.abs(hero.turn/degrees)*rate)+'°/s'
   const gap=battle.standoff
   const order=gap?message('holdRange')+' · '+number(gap.reach)+' km':battle.broadside?message('flank'):
@@ -92,6 +104,7 @@ export function updateSystems(root,state){
   quick.classList.toggle('sf-fault',!!count)
   readout(quick.querySelector('b'),count||'')
   if(!state.systems)return
+  updateRecords(panel,state,rate)
   readout(panel.querySelector('.sf-health'),message(count?'focusHint':'operational'))
   readout(panel.querySelector('.sf-stock'),Math.ceil(team.stock)+' / '+team.capacity)
   readout(panel.querySelector('[data-sf=shields] span'),message('shield')+' · '+message(hero.shields?'on':'off'))

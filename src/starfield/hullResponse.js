@@ -11,20 +11,16 @@ function strength(event){
   return 1.6+Math.min(2.4,(event.absorbed??0)*.06)
 }
 
-// Angular motion is visual only. Keep the collision center, course and gun
-// solution in tactical space. +X is the bow, +Y up, +Z starboard.
-export function hullResponse(group,unit,weight){
+// Exact damped spring for a held goal. The same coefficients serve all
+// three axes without small timesteps or dependence on display frequency.
+export function angularSpring(decay,frequency){
   const angle=new Vector3(),rate=new Vector3()
-  const decay=10.4/weight,frequency=8.2/weight
   const stiffness=decay*decay+frequency*frequency
-  const limit=5.6/weight
-  function reset(pitch){
+  function reset(pitch=0){
     angle.set(0,0,pitch)
     rate.set(0,0,0)
   }
-  // Exact damped spring for a held helm order, with one set of
-  // coefficients for all three axes. No substeps on a slow frame.
-  function step(dt,bank,pitch){
+  function step(dt,bank=0,pitch=0){
     if(dt<=0)return angle
     const e=Math.exp(-decay*dt)
     const c=e*Math.cos(frequency*dt),s=e*Math.sin(frequency*dt)/frequency
@@ -33,6 +29,32 @@ export function hullResponse(group,unit,weight){
     angle.set(bank+a*x+s*rate.x,a*y+s*rate.y,pitch+a*z+s*rate.z)
     rate.set(b*rate.x-k*x,b*rate.y-k*y,b*rate.z-k*z)
     return angle
+  }
+  return {rate,reset,step}
+}
+
+// Hull vibration can reverse briefly after a heavy hit without changing
+// the captain's bank or displacing the tactical center of the ship.
+export function hullResponse(group,unit,weight){
+  const helm=angularSpring(10.4/weight,8.2/weight)
+  const recoil=angularSpring(8.1/weight,13.4/weight)
+  const result=new Vector3(),{rate}=recoil
+  const limit=5.6/weight
+  let left=0
+  function reset(pitch){
+    helm.reset(pitch)
+    recoil.reset()
+    left=0
+  }
+  function step(dt,bank,pitch){
+    const attitude=helm.step(dt,bank,pitch)
+    if(!left)return attitude
+    left=Math.max(0,left-dt)
+    if(!left){
+      recoil.reset()
+      return attitude
+    }
+    return result.copy(attitude).add(recoil.step(dt))
   }
   // Torque = lever cross impulse. Fire pushes back through the active
   // socket. An incoming round above the keel rolls the struck side up.
@@ -47,8 +69,12 @@ export function hullResponse(group,unit,weight){
     const fx=(c*dx+s*dz)/distance,fy=dy/distance,fz=(c*dz-s*dx)/distance
     const x=(from.x-center.x)/unit.radius,z=(from.z-center.z)/unit.radius
     const rx=c*x+s*z,rz=c*z-s*x
-    const ry=point ? .1+(from.y-center.y)/unit.radius : .3
+    // The thrust line is below the deck. A blow to the belt couples
+    // less strongly through a charged field than through bare plating.
+    const keel=shot?.19:event.damage>0?.23:.12
+    const ry=point?keel+(from.y-center.y)/unit.radius:.3
     const scale=strength(event)/(weight*weight)
+    left=1.38*weight
     rate.x=clamp(rate.x+scale*(ry*fz-rz*fy),-limit,limit)
     rate.y=clamp(rate.y+scale*.52*(rz*fx-rx*fz),-limit*.5,limit*.5)
     rate.z=clamp(rate.z+scale*(rx*fy-ry*fx),-limit,limit)

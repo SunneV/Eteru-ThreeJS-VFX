@@ -1,12 +1,13 @@
 import {trackedContact} from './approach.js'
+import {stoneReadout} from './rockAim.js'
 import {command,tick} from './battle.js'
-import {ignitionLead} from './transit.js'
+import {ignitionLead,jumpCue} from './transit.js'
 import {scanBlocked} from './commands.js'
 import {isStale,persist,settle,resetCareer} from './campaign.js'
 import {initial,voyage} from './voyage.js'
 import {systems} from './catalog.js'
 import {currentTour} from './patrol.js'
-import {gunArc,gunRange,message} from './instruments.js'
+import {gunArc,gunRange,message,rockOrder} from './instruments.js'
 import {classes} from '../combat/space/classes.js'
 import {spatialCue} from './spatialAudio.js'
 
@@ -46,6 +47,13 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
       if(!gun)return
       state.bankSlot=slot
       notify?.(message('guns.'+gun.key)+(gun.grade?' II':'')+' · '+gunArc(gun)+' · '+gunRange(gun)+' km')
+      return
+    }
+    if(name==='excavate'){
+      const info=stoneReadout(battle,state.slot,value)
+      if(!info)return
+      if(info.issue)notify(rockOrder(info,state.rate))
+      else command(battle,name,{...value,slot:state.slot})
       return
     }
     if(name==='quickRepair'){
@@ -167,7 +175,14 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
         audio.play('launch',opts)
       }
       if(shot)audio.play('shot',opts)
-      if(entry.type==='rockHit'||entry.type==='debrisHit')audio.play(entry.broken?'debris':'hull',opts)
+      if(entry.type==='rockHit'||entry.type==='debrisHit'){
+        audio.play(entry.through?'shear':entry.broken?'debris':'hull',opts)
+      }
+      if(entry.type==='collision'){
+        audio.play(entry.breach?'break':entry.shield?'shield':'hull',opts)
+        if(entry.broken)audio.play('debris',opts)
+        if(!entry.target&&entry.speed>.48)notify(message('rockCollision'))
+      }
       if(entry.type==='flak')audio.play(entry.kill?'burst':'shot',{...opts,power:opts.power*.26,weapon:'pulse'})
       if(entry.type==='reactor')audio.play(entry.capital?'explosion':'burst',opts)
       if(entry.type==='inhale'||entry.type==='debris')audio.play(entry.type,opts)
@@ -182,9 +197,14 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
   function advance(dt){
     const battle=state.battle
     if(!battle)return travel.advance(dt)
-    if(state.departing){state.departing=false;audio.play('engine',{power:0});audio.play('jump')}
+    if(battle.plan)return
+    if(state.departing){state.departing=false;audio.play('spool')}
     if(state.intro>0){
       const left=Math.max(0,state.intro-dt)
+      if(state.intro>jumpCue&&left<=jumpCue){
+        audio.play('engine',{power:0})
+        audio.play('jump')
+      }
       if(state.intro>ignitionLead&&left<=ignitionLead)audio.play('ignition')
       state.intro=left
       return

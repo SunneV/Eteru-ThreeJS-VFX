@@ -123,7 +123,7 @@ export function sockets(key,loadout){
     const weapon=entry.key??entry
     const id=entry.id??weapon,gauge=entry.size,grade=entry.grade
     const bank=entry.mounts?entry:plan[index]
-    for(const gun of bank.mounts)mounted.push({...gun,weapon,id,gauge,grade,pivot:new Vector3().copy(gun.pivot)})
+    for(const gun of bank.mounts)mounted.push({...gun,weapon,id,gauge,grade,model:entry.model,pivot:new Vector3().copy(gun.pivot)})
   }
   return mounted
 }

@@ -14,7 +14,7 @@ const vertex=fields+`
   #include <lights_pars_begin>
   attribute vec3 color;
   attribute vec4 armor,socket,travel;
-  uniform vec4 bearings[8];
+  uniform vec4 bearings[BEARING_COUNT];
 
   vec3 polish(vec3 n,vec3 bounce,vec3 axis,vec3 flux){
     float facing=max(0.,dot(n,axis));
@@ -101,10 +101,15 @@ const fragment=fields+`
     float glow=.012+1.01*ring+.096*core;
     vec3 bore=vHeat*(glow+recoil*(2.3+2.7*core))+.025*metal;
     bore+=vec3(.023,.042,.062)*smoothstep(.84,.96,radius);
-    gl_FragColor=vec4(mix(metal,bore,vBore.z),1.);
+    // Negative feed coordinates identify the coloured conduits running
+    // under the moving fins. They heat up on their own recoil channel.
+    vec3 feed=vHeat*(.25+.46*detail+recoil*(.72+1.6*slots))+.27*metal;
+    vec3 shell=mix(metal,feed,step(.5,-vBore.z));
+    gl_FragColor=vec4(mix(shell,bore,step(.5,vBore.z)),1.);
   }`
 
 export function batteryArmor(bearings){
   const lights=UniformsUtils.clone(UniformsLib.lights)
-  return fxMaterial({vertex,fragment,lights:true,uniforms:{...lights,bearings:{value:bearings}}})
+  return fxMaterial({vertex,fragment,lights:true,defines:{BEARING_COUNT:bearings.length},
+    uniforms:{...lights,bearings:{value:bearings}}})
 }

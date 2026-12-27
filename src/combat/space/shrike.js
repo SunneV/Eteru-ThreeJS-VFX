@@ -1,4 +1,6 @@
 import {curve,hoop,sweep,tube} from './fleets/forms.js'
+import {launchGuides} from './fittings.js'
+import {lights,strip} from './signalGlass.js'
 import {plating} from './plating.js'
 
 const alloy='#798990',carbon='#101b23',steel='#3e5363',visor='#071523'
@@ -62,12 +64,62 @@ function talon(d,s,small){
   skin(ceramic,[-1.77,.452,1.522,.023,.052],[-1.593,.52,1.589,.012,.09],[-1.242,.496,1.629,.017,.041])
 }
 
+// The root casing sits behind the pilot. Segmented ablator tiles and
+// their thermal probes leave the entire circular jet throat clear.
+function collar(d,small,guide){
+  const n=small?6:9,step=2*Math.PI/n
+  const p=(a,r,x)=>[x,r*Math.sin(a),r*Math.cos(a)]
+  for(let i=0;i<n;i++){
+    const a=step*(i+.034),b=step*(i+.957)
+    d.plate(i%3===1?steel:shell,[.134,0,0],p(a,.206,-2.945),p(b,.206,-2.945),
+      p(b,.248,-2.945),p(a,.248,-2.945))
+    const start=p(a+.113,.219,-2.947),end=p(b-.117,.219,-2.947)
+    const mid=(a+b)*.5
+    strip(d,i%3===1?copper:running,start,end,[0,.014*Math.sin(mid),.014*Math.cos(mid)])
+    guide(i*.77)
+  }
+}
+
+function fairing(d,s,small){
+  const {deck,flank}=plating(d,s)
+  deck(steel,[.354,.049],-.127,[-2.755,.019],[-1.222,.041],[-1.73,.205],[-2.54,.168])
+  deck(carbon,[.36,.049],-.094,[-2.641,.044],[-1.474,.062],[-1.801,.163],[-2.497,.146])
+  deck(shell,[.383,.059],-.133,[-2.707,.173],[-1.661,.179],[-1.426,.292],[-1.97,.309])
+  strip(d,running,[-2.574,.235,.164*s],[-1.725,.285,.188*s],[0,0,.019*s])
+  // A stiff, dark lamination along each canted rudder.
+  const panel=(color,z,w,...points)=>d.plate(color,[0,0,s*w],
+    ...points.map(([x,y])=>[x,y,s*(z+.61*y)]))
+  panel(shell,.399,.069,[-2.405,.469],[-2.296,.518],[-1.306,.137],[-1.763,.137])
+  panel(carbon,.389,.081,[-2.346,.466],[-2.267,.484],[-1.534,.173],[-1.802,.174])
+  if(small)return
+  // Canted herringbone vanes bracket the dorsal intercooler.
+  for(let i=0;i<6;i++){
+    const x=-2.544+.139*i
+    deck(i===1?ceramic:shell,[.383,.049],-.041,[x,.04],[x+.073,.049],[x+.156,.158],[x+.087,.154])
+  }
+  flank(steel,.061,.042,[-1.633,.239],[-1.321,.217],[-.61,.274],[-.94,.326])
+  deck(carbon,.169,-.087,[-2.212,.347],[-1.533,.332],[-1.659,.609],[-2.166,.578])
+  for(let i=0;i<4;i++){
+    const z=.367+i*.053
+    deck(steel,[.345,.077],-.039,[-2.124,z],[-1.656,z+.012],[-1.664,z+.039],[-2.098,z+.036])
+  }
+  strip(d,copper,[-2.218,.111,.392*s],[-2.218,.111,.531*s],[0,.028,0])
+  flank(alloy,[.652,.18],.036,[-2.594,.137],[-2.093,.138],[-1.954,.247],[-2.313,.215])
+  flank(carbon,[.686,.18],.017,[-2.474,.154],[-2.173,.154],[-2.059,.224],[-2.323,.201])
+  flank(ceramic,[.691,.18],.014,[-2.451,.159],[-2.413,.155],[-2.275,.206],[-2.322,.207])
+  deck(shell,[.497,.157],-.084,[-1.736,.65],[-1.287,.747],[-1.516,1.123],[-1.697,.986])
+  deck(carbon,[.506,.157],-.042,[-1.681,.697],[-1.367,.757],[-1.523,1.052],[-1.654,.952])
+  lights(d,running,[-1.673,.251,.741*s],[-1.62,.259,.97*s],[.141,.022,0],4)
+}
+
 export function interceptor(d,small){
   const bell=(x,y,z,r)=>tube(d,carbon,{sides:small?6:9},[x,y,z,r,r],[x+.084,y,z,r*1.14,r*1.14],[x+.278,y,z,r,r])
   tube(d,carbon,{sides:small?6:10,steps:small?5:9},[-2.779,0,0,.184,.194],[-1.33,.007,0,.204,.299],
     [-.413,.011,0,.184,.331],[.434,-.007,0,.145,.242],[1.151,-.068,0,.086,.129])
   d.nozzle(-2.961,0,0,.192,bell)
+  const {guide,lamps}=launchGuides(d.lights)
   cockpit(d,small)
+  collar(d,small,guide)
   for(const s of [-1,1]){
     const {skin,deck,lit}=plating(d,s)
     skin(steel,[-2.186,0,.464,.147,.152],[-1.132,.011,.429,.169,.207],
@@ -77,6 +129,7 @@ export function interceptor(d,small){
     d.nozzle(-2.329,0,s*.464,.124,bell)
     accelerator(d,s,small)
     talon(d,s,small)
+    fairing(d,s,small)
     if(small)continue
     for(let i=0;i<5;i++){
       const x=-1.515+i*.118
@@ -84,5 +137,5 @@ export function interceptor(d,small){
     }
     lit.skin(running,[-.244,.211,.167,.011,.019],[.24,.185,.176,.012,.016],[.781,.073,.113,.009,.017])
   }
-  return d.finish()
+  return d.finish({lamps})
 }

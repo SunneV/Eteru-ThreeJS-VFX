@@ -2,8 +2,8 @@ import {button,icon,label,tool} from './instruments.js'
 
 const pages={
   port:[['port','dockHelp','Space'],['core','generatorInfo'],['tech','techInfo'],['support','supportInfo'],['crew','crewInfo']],
-  helm:[['nav','helmHelp'],['maneuver','speedHelp','W S · A D · X'],['camera','wheelHelp','Shift'],['track','pursuitHelp','T'],['radar','flightHelp','G M'],['tactical','helpObstacles']],
-  arm:[['weapons','gunHelp','1–5 · V'],['shield','powerHelp','Q'],['scan','scanHelp','R C P'],['allocation','routeHint'],['repair','repairHint','E H']]
+  helm:[['nav','helmHelp'],['maneuver','speedHelp','W S · A D · X'],['camera','wheelHelp'],['track','pursuitHelp','T'],['radar','flightHelp','G M'],['tactical','helpObstacles']],
+  arm:[['weapons','gunHelp','1–9 0 − = · V'],['shield','powerHelp','Q'],['scan','scanHelp','R C P'],['allocation','routeHint'],['repair','repairHint','E H']]
 }
 
 function line(title,body,keys){
@@ -29,7 +29,7 @@ export function guide(state){
 }
 
 export function tutorial(){
-  const hints=[['scan','target','helpTarget','Tab · R'],['weapons','equipped','helpShip','1–5 · V · E'],
+  const hints=[['scan','target','helpTarget','Tab · R'],['weapons','equipped','helpShip','1–9 0 − = · V · E'],
     ['energy','allocation','helpEnergy','Q · H']]
   const notes=hints.map(([mark,title,body,shortcut])=>
     '<div class="sf-callout">'+icon(mark==='weapons'?'pulse':mark)+line(title,body,shortcut)+'</div>').join('')

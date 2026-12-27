@@ -87,8 +87,7 @@ export function reinforce(unit,sector){
   return true
 }
 
-export function impact(unit,from,gun,power){
-  const side=facing(unit,from)
+export function impact(unit,from,gun,power,side=facing(unit,from)){
   const shield=unit.shields&&unit.sectors[side]>0
   const multiplier=power*(unit.scanned>0?1.26:1)
   const field=fieldFor(unit.spec.fieldType)
@@ -96,7 +95,9 @@ export function impact(unit,from,gun,power){
   const delay=4.7*field.delay
   const absorbed=shield?absorbField(unit,side,gun,field,strength,delay):0
   const broken=shield&&unit.sectors[side]===0
-  unit.cool[side]=broken?7.2*field.delay:delay
+  // A subsequent light hit must not clear an existing recharge lock.
+  const lock=shield&&gun.payload==='quench'?2.5:0
+  unit.cool[side]=Math.max(unit.cool[side],(broken?7.2*field.delay:delay)+lock)
   unit.flash[side]=1
   const damage=gun.hull*multiplier*(strength>0?1-absorbed/strength:1)
   unit.hp=Math.max(0,unit.hp-damage)

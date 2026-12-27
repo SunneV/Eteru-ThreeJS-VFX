@@ -3,6 +3,7 @@ import {disposeTree} from '../../core/dispose.js'
 import {classes} from './classes.js'
 import {girth,hush,isCapital,mannerOf,release} from './finale.js'
 import {hardpoints} from './hardpoints.js'
+import {fleetImpacts} from './impactStrips.js'
 import {melee} from './melee.js'
 import {hulks} from './hulks.js'
 import {supportingFire} from './support.js'
@@ -162,6 +163,8 @@ export function createSpaceCombat(input){
   const crossfire=melee(group,plan,actors,screen.pilots)
   const fragments=fleetDebris(group,chips,plan.rate)
   const fields=actors.map(actor=>shield(plan,actor,packets)).filter(Boolean)
+  // Keep the lightest duels on their native strips without a staging buffer.
+  const impacts=packets.length>=4?fleetImpacts(group,actors):null
   const framing={width:1,height:1,mode:c.camera}
   const post={contact:[0,0,0]},lighting=illumination(c)
   const highlight=highlights(plan,actors,packets,lighting,framing,post)
@@ -179,6 +182,7 @@ export function createSpaceCombat(input){
     crossfire?.(t)
     graves?.(t)
     for(const field of fields)field.update(t)
+    impacts?.()
     highlight(t)
   }
   function recolor(next){

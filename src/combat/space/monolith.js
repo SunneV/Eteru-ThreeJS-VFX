@@ -1,3 +1,5 @@
+import {launchGuides} from './fittings.js'
+import {lights,strip} from './signalGlass.js'
 import {pair,sweep,yard} from './swept.js'
 import {plating} from './plating.js'
 
@@ -97,13 +99,52 @@ function flywheel(d,small,s){
   cap(d,carbon,1.869,1.99,.282,.129)
 }
 
+// A pair of vertical siphons carry spent plasma out of the side turbines.
+// They taper with the aft keel, so both blue sight lines and the glowing
+// throat are visible to a chase camera even when the wheels are edge-on.
+function siphon(d,small,guide,v){
+  const k=v===1?1:-.88
+  const p=(u,z,depth=0)=>[-3.728+.192*u-depth,k*u,z]
+  const wall=(color,h,...rim)=>d.plate(color,[h,0,0],...rim.map(([y,z,r])=>p(y,z,r)))
+  wall(carbon,.29,[1.298,-.254],[1.298,.254],[2.974,.481],[4.613,.122],[4.613,-.122],[2.974,-.481])
+  for(const s of pair){
+    const at=(u,z,r)=>p(u,s*z,r)
+    d.plate(slate,[.339,0,0],at(1.284,.253,.251),at(1.693,.086,.251),
+      at(3.017,.257,.251),at(3.042,.541,.251))
+    d.plate(iron,[.321,0,0],at(3.017,.257,.251),at(4.431,.079,.251),at(3.042,.541,.251))
+    strip(d,'#58bdcc',at(1.604,.003,.021),at(4.24,.047,.021),[0,0,.051*s])
+    lights(d,'#66c5d6',at(1.759,.074,.036),at(3.704,.113,.036),[0,0,.089*s],small?4:8,guide,s+.37*v)
+    if(small)continue
+    for(let i=0;i<5;i++){
+      const y=1.745+.309*i,z=.101+i*.033
+      d.plate(i===3?brass:iron,[.19,0,0],at(y,z,.348),at(y+.207,z+.02,.348),
+        at(y+.278,z+.279,.348),at(y+.145,z+.301,.348))
+    }
+    for(let i=0;i<4;i++){
+      const y=1.779+i*.479
+      d.plate(i===1?copper:slate,[.135,0,0],at(y,.173,.446),at(y+.143,.214,.446),
+        at(y+.395,.026,.446),at(y+.311,.011,.446))
+    }
+    strip(d,'#7db5d0',at(3.117,.43,.251),at(4.219,.133,.251),[-.038,.017,0])
+    // High altitude markings continue the signal up to the split tips.
+    strip(d,ice,[-2.253,5.668*k,.198*s],[-1.458,7.093*k,.248*s],[0,.068,.071*s])
+    lights(d,ember,[-2.039,6.105*k,.151*s],[-.823,7.889*k,.101*s],[0,.069,.061*s],7,guide)
+    strip(d,ember,[-4.852,1.08*v,.671*s],[-4.084,1.371*v,.548*s],[0,.036,.03*s])
+    strip(d,'#7bc1db',[-4.134,k*3.856,s*.86],[-3.129,k*4.452,s*.98],[0,.096*k,.046*s])
+    d.plate(carbon,[.331,0,0],[-4.131,k*3.824,s*.613],[-4.279,k*3.713,s*.62],
+      [-4.127,k*3.92,s*1.027],[-3.979,k*4.031,s*1.023])
+  }
+}
+
 export function monolith(d,small){
+  const {guide,lamps}=launchGuides(d.lights)
   const {jet}=yard(d,small)
   d.loft(iron,[-5.229,0,0,.574,.561],[-3.716,0,0,.769,1.159],
     [-.334,0,0,.511,.917],[2.645,0,0,.524,.614],[4.542,0,0,.326,.385],[5.694,0,0,.029,.035])
   jet(-5.468,0,0,.462)
   for(const v of pair){
     spar(d,small,jet,v)
+    siphon(d,small,guide,v)
     d.loft(slate,[.681,.224*v,0,.255,.631],[2.494,.506*v,0,.32,.61],
       [4.162,.387*v,0,.167,.479],[5.36,.137*v,0,.036,.116])
     d.loft(slate,[-5.041,.691*v,0,.339,.739],[-3.993,.731*v,0,.683,.992],
@@ -134,5 +175,5 @@ export function monolith(d,small){
       lit.flank(ember,[1.488,.098],.043,[-4.494,.625*v],[-2.781,.412*v],[-2.713,.477*v],[-4.399,.711*v])
     }
   }
-  return {...d.finish(),decks:3.71,hearths:[[-.291,0,1.519,1.703],[-.291,0,-1.519,1.703],[3.063,.31,.033,.591]]}
+  return {...d.finish({lamps}),decks:3.71,hearths:[[-.291,0,1.519,1.703],[-.291,0,-1.519,1.703],[3.063,.31,.033,.591]]}
 }

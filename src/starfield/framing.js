@@ -10,9 +10,9 @@ export function sternSpine(heightToLength){
   return u*u*(3-2*u)
 }
 
-// Fit all live hulls inside the playable rectangle at the tactical pitch.
+// Fit the live formation and the entire solid asteroid field in the chart.
 // Near-side ships need a longer boom than a flat overhead fit suggests.
-export function groupShot(units,focus,tilt,width,height,screenHeight){
+export function groupShot(units,focus,tilt,width,height,screenHeight,rocks){
   let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
   for(const ship of units){
     if(!ship.hp)continue
@@ -21,6 +21,13 @@ export function groupShot(units,focus,tilt,width,height,screenHeight){
     x1=max(x1,ship.x+radius)
     z0=min(z0,ship.z-radius)
     z1=max(z1,ship.z+radius)
+  }
+  if(rocks)for(const r of rocks){
+    if(!r.hp)continue
+    x0=min(x0,r.x-r.radius)
+    x1=max(x1,r.x+r.radius)
+    z0=min(z0,r.z-r.radius)
+    z1=max(z1,r.z+r.radius)
   }
   focus.set((x0+x1)/2,0,(z0+z1)/2)
   const scale=screenHeight/Math.tan(Math.PI/10)
@@ -36,6 +43,13 @@ export function groupShot(units,focus,tilt,width,height,screenHeight){
     const extent=max(radius*s,hypot(radius*.87*s,tall*c))
     const vertical=(Math.abs(depth*s-unit.y*c)+extent)*spanY
     range=max(range,max(vertical,side)+depth*c+unit.y*s+radius*.53)
+  }
+  if(rocks)for(const r of rocks){
+    if(!r.hp)continue
+    const depth=r.z-focus.z
+    const side=(Math.abs(r.x-focus.x)+r.radius)*spanX
+    const vertical=(Math.abs(depth*s-r.y*c)+r.radius)*spanY
+    range=max(range,max(vertical,side)+depth*c+r.y*s+r.radius)
   }
   return range
 }
@@ -56,7 +70,9 @@ export function needsInsert(wreck,position,screen,width,height){
     screen.y<.14*height||screen.y>.61*height)return true
   const distance=hypot(position.x-wreck.x,position.y-wreck.y,position.z-wreck.z)
   const size=max(...classes[wreck.key].radii)*height/min(width,height)
-  return distance>size*10.4||distance<size*2.9
+  // At a 36 degree field of view, 17.5 radii fill 18% of the short edge.
+  // Preserve continuity when a close kill still reads in the wider view.
+  return distance>size*17.5||distance<size*2.9
 }
 
 // Fire control may immediately switch targets. Keep the current insert

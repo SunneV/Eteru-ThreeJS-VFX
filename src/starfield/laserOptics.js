@@ -1,5 +1,4 @@
-import {compileShaderPair} from '../core/material.js'
-import {common} from '../packs/space/light.js'
+import {skin} from './fireOptics.js'
 import {pathCode,wakeVertex} from '../packs/space/trajectory.js'
 
 // Keep the catalog trajectory, moving emitters and exact contact times.
@@ -13,14 +12,14 @@ const optics=pathCode+`
     vec3 p=base>.5?releases[0]:spine(age,0.,0.);
     float ageAt=age+travel;
     float on=step(.0,ageAt)*(1.-smoothstep(.19,.62,age));
-    float onset=exp(-15.*max(0.,ageAt));
+    float onset=exp(-20.*max(0.,ageAt));
     float hit=step(0.,age)*exp(-10.*max(0.,age));
     float kick=mix(hit,onset,base);
     float size=mix(.81,1.08,base)*(.84+.9*kick);
     vec4 eye=modelViewMatrix*vec4(p,1.);
     uv0=vec2(2.*position.x-1.,position.y);
     eye.xy+=uv0*vec2(2.28,1.)*size*pixelScale();
-    data=vec2((.45+1.6*kick)*on,base);
+    data=vec2((.5+2.3*kick)*on,base);
     gl_Position=projectionMatrix*eye;
   }`
 const flare=`
@@ -43,24 +42,16 @@ const filament=`
   uniform float travel;
   void main(){
     float u=beam.x,r=abs(beam.y);
-    float filament=exp(-r*r*132.);
-    float glow=exp(-5.4*r);
+    float aa=min(.18,.42*fwidth(beam.y));
+    float filament=1.-smoothstep(.047,.132+aa,r);
+    float glow=exp(-6.1*r);
     float pulse=fract(.11+u*.88-(age+travel)*2.32);
     float charge=exp(-57.*sq(pulse-.42));
     float wave=.7+.21*data.x+.33*charge;
-    vec3 color=pearl*filament*1.55+hue*(1.09*glow+.17*exp(-2.6*r));
+    vec3 color=pearl*filament*(1.55+.87*charge)+hue*(1.21*glow+.14*exp(-2.6*r));
     if(data.z>.5)color=(hue+pearl*.23)*exp(-r*r*6.7)*.8;
     gl_FragColor=vec4(color,beam.z*wave*strength*(1.-smoothstep(.68,1.,r)));
   }`
-
-function skin(mesh,vertex,fragment){
-  const material=mesh.material
-  const shader=compileShaderPair({vertex:common+vertex,fragment:common+fragment,
-    chunks:['sat','ridge','sq','tau','polar','rot','hash21_a','n2'],envelope:true})
-  material.vertexShader=shader.vertexShader
-  material.fragmentShader=shader.fragmentShader
-  material.userData.fxShaderKey=shader.key
-}
 
 export function laserOptics(group,twin){
   const tip=group.getObjectByName('Muzzle and payload')

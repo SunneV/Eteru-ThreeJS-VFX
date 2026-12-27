@@ -78,7 +78,7 @@ export function createGuidance(ctx,lens){
     ctx.lineWidth=1.85
     chevron(ship,ship.heading,radius*1.15,.22*radius,'#ebfaff')
     if(cursor&&time-cursor.at<1.6&&!lens.cinema){
-      const reach=clamp(cursor.range,radius*1.24,62)
+      const reach=Math.max(cursor.range,radius*1.24)
       direction(ship,cursor.heading,radius,reach,'#b3e4fbb0',0,false)
       at(ship,cursor.heading,reach,u)
       if(u.visible&&u.y<height-32){
@@ -94,7 +94,7 @@ export function createGuidance(ctx,lens){
     }
     if(moving){
       const gap=Math.hypot(goal.x-ship.x,goal.z-ship.z)
-      const reach=clamp(gap,radius*1.87,69)
+      const reach=Math.max(gap,radius*1.87)
       const tint='#ffcf79'
       direction(ship,course,radius,reach,tint,time,true)
       ctx.strokeStyle=tint

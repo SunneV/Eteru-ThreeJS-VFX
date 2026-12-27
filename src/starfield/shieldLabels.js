@@ -1,33 +1,6 @@
 import {Vector3} from 'three'
-import {trackedContact} from './approach.js'
-import {canReinforce,clamp,facing,reinforceCost} from './tactics.js'
-import {chargeOf,percentOf,shieldColors} from './shieldStyle.js'
-
-const {cos,sin,abs}=Math
-
-export function shieldIcon(ctx,x,y,r,tint){
-  ctx.beginPath()
-  ctx.moveTo(x,y-r)
-  ctx.lineTo(x+r*.86,y-r*.62)
-  ctx.lineTo(x+r*.72,y+r*.37)
-  ctx.lineTo(x,y+r)
-  ctx.lineTo(x-r*.72,y+r*.37)
-  ctx.lineTo(x-r*.86,y-r*.62)
-  ctx.closePath()
-  ctx.strokeStyle=tint
-  ctx.lineWidth=1.6
-  ctx.stroke()
-}
-
-export function totalShield(ctx,unit,x,y){
-  let sum=0
-  for(let i=0;i<6;i++)sum+=chargeOf(unit,i)
-  const {hue,pearl}=shieldColors(unit)
-  shieldIcon(ctx,x-18,y,5.6,unit.shields?hue:'#8596a7')
-  ctx.fillStyle=unit.shields?pearl:'#acbbc9'
-  ctx.textAlign='center'
-  ctx.fillText(percentOf(sum/6)+'%',x+7,y+4)
-}
+import {canReinforce,clamp,reinforceCost} from './tactics.js'
+import {shieldColors} from './shieldStyle.js'
 
 // Only a handful of points can form the top silhouette in the stern cone.
 // Cache them per geometry so the bow readout follows bank and pitch without
@@ -46,10 +19,11 @@ export function crest(geometry){
   return Array.from(indices,i=>new Vector3().fromArray(vertices,i))
 }
 
-// Use the actual projected arcs for aiming. Labels live just beyond
-// their edges, with an inset at the stern to clear the throttle.
+// Keep the sectors clickable. Only the current reinforcement cost
+// appears at the cursor. Exact health belongs on the left console.
 export function sectorLabels(ctx,lens,segments){
-  const marks=segments.map(()=>({x:0,y:0,w:0})),center={},top={}
+  const center={},top={},mark={}
+  let shown=-1
   const point=new Vector3()
   let shape,rim
   function bowHeight(armor){
@@ -66,80 +40,53 @@ export function sectorLabels(ctx,lens,segments){
     return y
   }
   function draw(battle,width,height,hover,armor){
-    const ship=battle.units[0],{hue,pearl}=shieldColors(ship)
-    const target=trackedContact(battle)
-    const threat=target?facing(ship,target):-1
-    const chart=lens.overview
-    const compact=width<1150||height<680||chart
-    const size=compact?12:clamp(Math.round(height/72),13,16)
+    shown=-1
+    const ship=battle.units[0],layout=lens.safe.layout
     lens.project(ship.x,ship.y,ship.z,center)
-    const diameter=Math.abs(segments[1][9].x-segments[5][9].x)
-    // At default zoom a titan projects to 56–76 px on compact phones.
-    // The touch layout can spread the badges into free rows around it.
-    const close=!chart&&diameter>=(lens.safe.layout?52:150)
+    if(layout&&!lens.overview){
+      // Keep projected contacts from stealing a finger tap on the
+      // rear arc, even when the hull is taller than its ring.
+      layout.add(center.x,center.y,22,12)
+      for(const arc of segments){
+        const p=arc[(arc.length-1)/2]
+        if(p.visible)layout.add(p.x,p.y,9,7)
+      }
+    }
+    if(hover<0||!canReinforce(ship,hover))return
+    const arc=segments[hover],anchor=arc[(arc.length-1)/2]
+    if(!anchor.visible)return
+    const w=29,h=11
+    const dx=anchor.x-center.x,dy=anchor.y-center.y
+    const away=Math.abs(dx)>Math.abs(dy)*.95
+    const above=!away&&dy<0&&!lens.overview&&armor
+    const tip=above?Math.min(anchor.y-6,bowHeight(armor)):anchor.y
+    const x=clamp(anchor.x+(away?Math.sign(dx)*(w+8):0),lens.safe.side+w+5,width-w-5)
+    const y=clamp(tip+(away?0:Math.sign(dy)*(h+8)),lens.safe.top+h+6,height-h-5)
+    if(layout){
+      if(!layout.place(mark,x,y,w,h,true))return
+    }else{
+      mark.x=Math.round(x)
+      mark.y=Math.round(y)
+    }
+    shown=hover
+    const {hue,pearl}=shieldColors(ship)
     ctx.save()
     ctx.textAlign='center'
     ctx.textBaseline='middle'
-    ctx.font='600 '+size+'px "Segoe UI",sans-serif'
-    for(let i=0;i<6;i++){
-      const segment=segments[i],anchor=segment[(segment.length-1)/2]
-      const mark=marks[i],focus=hover===i,active=threat===i
-      mark.w=0
-      if(!anchor.visible||(!ship.shields&&!focus))continue
-      const ratio=chargeOf(ship,i)
-      if(!close&&!focus&&!active&&(ratio===1||!chart||diameter<70)&&!(lens.safe.layout&&ratio>1))continue
-      const ready=focus&&canReinforce(ship,i)
-      const text=percentOf(ratio)+'%'+(ready?'  + ϟ'+reinforceCost:'')
-      const w=(compact?20:25)+(ready?25:0),h=compact?9:11
-      const offset=anchor.x-center.x
-      let x=anchor.x,y=anchor.y
-      if(chart||!close){
-        const q=Math.atan2(y-center.y,offset)
-        x+=cos(q)*(w+11)
-        y+=sin(q)*(h+12)
-      }else if(i===0){
-        x=center.x
-        y=Math.min(y-10,bowHeight(armor))-h-9
-      }else if(i===3){
-        y-=h+11
-      }else{
-        x+=Math.sign(offset)*(w+11)
-        y+=(i===1||i===5?-1:1)*h*.77
-      }
-      x=Math.round(clamp(x,lens.safe.side+w+5,width-w-5))
-      y=Math.round(clamp(y,lens.safe.top+h+6,height-h-5))
-      if(lens.safe.layout){
-        if(!lens.safe.layout.place(mark,x,y,w,h))continue
-        x=mark.x;y=mark.y
-      }else{
-        mark.x=x;mark.y=y
-      }
-      mark.w=w
-      const light=active||focus||ship.flash[i]>.35
-      ctx.fillStyle=focus?'#081828f5':light?'#030e1eea':'#030b16c7'
-      ctx.beginPath()
-      ctx.roundRect(x-w,y-h,w*2,h*2,4)
-      ctx.fill()
-      if(light){
-        ctx.lineWidth=focus?1.5:1
-        ctx.strokeStyle=focus?hue:hue+'a6'
-        ctx.stroke()
-      }
-      if(i===0&&close){
-        ctx.fillStyle=hue
-        ctx.beginPath()
-        ctx.moveTo(x-4,y+h+2)
-        ctx.lineTo(x+4,y+h+2)
-        ctx.lineTo(x,y+h+6)
-        ctx.fill()
-      }
-      ctx.fillStyle=ratio>0?pearl:'#b5c3d1'
-      ctx.fillText(text,x,y+.5)
-    }
+    ctx.font='600 13px "Segoe UI",sans-serif'
+    ctx.fillStyle='#081828f5'
+    ctx.strokeStyle=hue
+    ctx.lineWidth=1.5
+    ctx.beginPath()
+    ctx.roundRect(mark.x-w,mark.y-h,w*2,h*2,4)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle=pearl
+    ctx.fillText('+ ϟ'+reinforceCost,mark.x,mark.y+.5)
     ctx.restore()
   }
   function pick(x,y){
-    return marks.findIndex(mark=>mark.w&&abs(mark.x-x)<mark.w+2&&abs(mark.y-y)<=12)
+    return shown>=0&&Math.abs(mark.x-x)<31&&Math.abs(mark.y-y)<=12?shown:-1
   }
   return {draw,pick}
 }

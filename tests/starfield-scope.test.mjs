@@ -66,7 +66,8 @@ test('the bow stays up under arbitrary helm angles and a click orders an absolut
 test('all forward, wing, aft and broadside sectors follow the gun limits, including the minimum range hole',()=>{
   for(const name of ['meridian','caldera','eclipse','aerie','manta']){
     const b=battle(name),scope=createScope(Path),guns=b.units[0].spec.loadout
-    const radius=100,scale=86.6/(name==='caldera'?40:60)
+    const outerRing={meridian:100,caldera:60,eclipse:80,aerie:80,manta:80}
+    const radius=100,scale=86.6/outerRing[name]
     for(const [i,gun] of guns.entries()){
       const {ctx,fills}=canvas()
       scope.draw(ctx,b,i,0,0,radius)
@@ -95,11 +96,11 @@ test('each projected contact selects its unit after turning, rescaling, and stac
     scope.draw(ctx,b,0,160,119,radius)
     const contact=fills.slice(2,-1)
     assert.equal(contact.length,3)
-    assert.equal(labels[0],'40 km')
+    assert.equal(labels[0],'80 km')
     const hit=contact.map(({x,y})=>scope.pick(b,x,y).value)
     assert.deepEqual(hit,[2,3,1])
     near(Math.atan2(contact[0].x-160,119-contact[0].y),.75)
-    for(const id of [1,2,3])isolate(b,id,-.6,50+id*10)
+    for(const id of [1,2,3])isolate(b,id,-.6,90+id*10)
     fills.length=0
     scope.draw(ctx,b,1,160,119,radius)
     const arrows=fills.slice(2,-1)
@@ -162,6 +163,8 @@ test('browser: a scaled Canvas keeps the active path, brush, clipping and transf
     const {battleFor}=await import('/src/starfield/battle.js')
     const {campaign}=await import('/src/starfield/campaign.js')
     const scope=createScope(),b=battleFor(campaign(),0)
+    // Keep the contact beyond the outer ring to exercise its edge arrow.
+    b.units[1].x=b.units[0].x+100
     const el=document.createElement('canvas'),ctx=el.getContext('2d')
     el.width=el.height=480
     ctx.scale(2,2);ctx.globalAlpha=.47;ctx.fillStyle='#ff3311';ctx.lineWidth=7

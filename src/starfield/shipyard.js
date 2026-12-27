@@ -1,7 +1,11 @@
 // The active kit stays at the top level so loading a pre-yard career can
 // preserve the commander, crew, credits and every previously owned hull.
 export const upgrades={drive:[45,85,155],armor:[50,100,175],field:[55,105,185]}
-export const supportPrices={hangar:[270,520,810,1190,1550],flak:[190,440,790]}
+export const supportPrices={hangar:[270,520,810,1190,1550,2340,3640,5580],flak:[190,440,790]}
+const basePrices={S:320,M:830,L:1910,XL:4260}
+export function socketPrice(ship,seat,bought){
+  return Math.round((basePrices[seat.size]+.08*ship.price)*(1+.46*bought)/10)*10
+}
 // After the first circuit a completed hull can be tuned ten more times.
 // Each rank is paid for once, independently on every vessel.
 export const calibrationSteps=Array.from({length:10},(_,i)=>2500+1450*i)
@@ -10,9 +14,10 @@ export const tunedOutput=rank=>1+.015*rank
 export const stockTech=()=>({drive:0,armor:0,field:0})
 export const factoryBay=ship=>Math.ceil(ship.wings/3)
 export const factoryCore=ship=>ship.hp>=500?'flux':ship.hp>=295?'capacitor':'arc'
+const baysByRole={bomber:2,frigate:2,destroyer:2,cruiser:3,battleship:5,dreadnought:6}
 export function bayLimit(ship){
-  if(ship.role==='titan'||ship.wings)return 5
-  return ship.hp>=400?4:ship.hp>=225?3:ship.hp>=150?2:1
+  if(ship.role==='titan'||ship.role==='carrier')return supportPrices.hangar.length
+  return baysByRole[ship.role]??1
 }
 export function equipment(save,key){
   if(key===save.ship)return save

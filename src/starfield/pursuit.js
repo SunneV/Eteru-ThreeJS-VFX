@@ -1,17 +1,19 @@
 import {MathUtils} from 'three'
-import {bearing,clamp,degrees,wrap} from './tactics.js'
+import {angleTo,bearing,clamp,degrees,wrap} from './tactics.js'
 
-// Keep a crossing contact clear of the battery column on small screens.
-// Only an explicit lock may bias the lens towards a predicted intercept.
-export function contactLead(ship,target,gap,narrow,tracking){
-  const angle=bearing(ship,target)
-  const forward=1-MathUtils.smoothstep(Math.abs(angle),.38,.9)
-  let look=angle*narrow*.76
-  if(tracking){
-    const cross=target.velocity*Math.sin(target.heading-ship.heading-angle)+ship.velocity*Math.sin(angle)
-    look+=.21*(angle+clamp(.53*cross/Math.max(1,gap),-.11,.11))
-  }
-  return forward*clamp(look,-.22,.22)
+// Bias the view into the target's path. Ease off at the stern so a
+// contact crossing directly behind never flips the camera across the bow.
+export function contactLead(ship,target,gap,narrow,tracking,slim=0,course=ship.heading){
+  const angle=wrap(angleTo(ship,target)-course)
+  const side=Math.abs(angle)
+  const forward=1-MathUtils.smoothstep(side,1.56,2.38)
+  const bearingRate=(target.velocity*Math.sin(target.heading-course-angle)+
+    ship.velocity*Math.sin(angle))/Math.max(1,gap)
+  const prediction=tracking?clamp(.65*bearingRate,-.16,.16):0
+  const bias=tracking?.49+.27*narrow:.79*narrow
+  const limit=tracking?.73+(.38+.08*slim)*narrow:.55*narrow
+  const look=(angle+prediction)*bias
+  return forward*clamp(look,-limit,limit)
 }
 
 function clearance(x,y,z,target,rock){
@@ -99,24 +101,41 @@ function spring(angular=false){
 // The boom trails the centre of mass. Steering moves the hull across
 // the frame a little earlier than the arm can swing around behind it.
 export function pursuit(){
-  const x=spring(),y=spring(),z=spring(),heading=spring(true)
+  const x=spring(),y=spring(),z=spring(),azimuth=spring(true)
   const bearing=spring(),steering=spring(),lens=spring(),centre=spring()
   const arm=spring(),elevation=spring(),avoid=spring()
   const offset={x:0,y:0,z:0,lead:0,bank:0,fov:36,close:0}
+  // A small correction moves the bow inside a fixed view. Once the
+  // captain commits, follow continuously until the boom catches up.
+  // Keep the lock in world space so repeated taps can add up to a turn.
+  let course=0,turning=false
+  function stern(ship,mass,dt,cut){
+    if(cut){
+      course=ship.heading
+      turning=false
+    }else if(dt>0){
+      if(Math.abs(wrap(ship.heading-course))>4*degrees)turning=true
+      if(turning)course=ship.heading
+    }
+    const rear=azimuth(course,11.8-.8*mass,dt,cut)
+    if(turning&&Math.abs(wrap(course-rear))<.7*degrees&&Math.abs(ship.turn)<2*degrees)turning=false
+    return rear
+  }
   function follow(ship,mass,power,entry,zoom,look,dt,cut){
     const heavy=clamp((mass-.78)/3.42,0,1)
-    const turn=clamp(ship.turn/(ship.spec.turn*degrees),-1,1)
+    const turn=turning?clamp(ship.turn/(ship.spec.turn*degrees),-1,1):0
     const bank=steering(turn*(1-entry),7.8-heavy*2.7,dt,cut)
     const rate=9.6-heavy*3.1
     offset.x=x(ship.x,rate,dt,cut)-ship.x
     offset.z=z(ship.z,rate,dt,cut)-ship.z
     offset.y=y(ship.y,rate+3,dt,cut)-ship.y
     offset.bank=bank
-    offset.lead=bearing(look,6.6-heavy,dt,cut)
+    const switching=MathUtils.smoothstep(Math.abs(look-offset.lead),.19,.97)
+    offset.lead=bearing(look,6.6-heavy-switching*1.35,dt,cut)
     offset.close=centre(clamp((zoom-1)/1.25,0,1),8-heavy,dt,cut)
-    const wide=35.1+3.4*power+.94*Math.abs(bank)-heavy+3.1*entry
+    const wide=36.55+3.35*power+.82*Math.abs(bank)-heavy+2.5*entry
     offset.fov=lens(clamp(wide/zoom**.18,30,43),5.6,dt,cut)
     return offset
   }
-  return {follow,heading,arm,elevation,avoid}
+  return {follow,stern,arm,elevation,avoid,get course(){return course}}
 }

@@ -98,7 +98,7 @@ test('each ship can buy its supported bay and defense ranks one at a time, disab
     assert.equal(ship.flak,3)
     assert.ok(ship.idle>0&&ship.gross>ship.output)
   }
-  assert.equal(outfit(save).wings,15)
+  assert.equal(outfit(save).wings,24)
 })
 
 test('an unaffordable refit is atomic, inventory is per ship and slots keep independent grades',()=>{

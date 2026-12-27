@@ -51,7 +51,7 @@ function vitals(panel,unit,side){
 
 export function tacticalPanel(){
   return `<section class="sf-telemetry">
-    <small class="sf-station">${label('target')}</small>
+    <small class="sf-station">${label('target')}<span></span></small>
     <div class="sf-row sf-target"><span>${icon('scan')}<strong></strong></span>
       <b></b>${tool('next','nextTarget','nextTarget')}</div>
     <div class="sf-search">
@@ -77,6 +77,7 @@ export function updatePanel(root,state){
     panel.querySelector('[data-sf=scan]').disabled=true
     readout(panel.querySelector('.sf-target strong'),'')
     readout(panel.querySelector('.sf-target b'),'')
+    readout(panel.querySelector('.sf-station span'),'')
     if(panel.dataset.key){
       panel.dataset.key=''
       delete panel.dataset.contact
@@ -90,7 +91,9 @@ export function updatePanel(root,state){
   const name=shipName(foe.key)
   const title=panel.querySelector('.sf-target strong')
   if(title.textContent!==name){
-    title.title=name
+    const role=message('roles.'+foe.spec.role)
+    title.title=name+' · '+role
+    readout(panel.querySelector('.sf-station span'),role)
     readout(title,name)
   }
   updateRange(panel.querySelector('.sf-target b'),battle)

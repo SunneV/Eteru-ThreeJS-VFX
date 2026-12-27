@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {barrel,hood,saddle,section} from './batteryParts.js'
+import {armature,mantle} from './batteryFrames.js'
+import {fireStyle} from './fireStyles.js'
 import {batteryArmor} from './armorBatteries.js'
 import {bakeArmor} from './armorBake.js'
 import {machine} from '../combat/space/drydock.js'
@@ -19,13 +21,16 @@ function assemble(guns){
     gun.kick=gun.reach*recoilShare(gun,gun.weapon)
     saddle(d,gun)
     gun.fixed=ends(d)
-    hood(d,gun)
+    const style=!gun.emitter&&fireStyle(gun.model)
+    if(style)mantle(d,gun)
+    else hood(d,gun)
     gun.head=ends(d)
-    barrel(d,gun)
+    if(style)armature(d,gun,style,bore)
+    else barrel(d,gun)
     gun.barrel=ends(d)
     const radius=gun.emitter?bore+.05:bore
     gun.bore=radius
-    d.loft(tint,[.917,0,0,radius,radius],[1,0,0,radius*.92,radius*.92])
+    d.loft(style?.hue??tint,[.917,0,0,radius,radius],[1,0,0,radius*.92,radius*.92])
     gun.end=ends(d)
   }
   const geometry=d.shape()
@@ -35,7 +40,7 @@ function assemble(guns){
   const v=new T.Vector3()
   let start=0
   for(const [slot,gun] of guns.entries()){
-    const {pivot,size,reach}=gun,cross=size*section(gun)
+    const {pivot,size,reach,feed=gun.barrel}=gun,cross=size*section(gun)
     const sign=Math.sign(gun.flank?pivot.z:pivot.y)||1
     function align(fixed){
       if(fixed&&gun.flank)return v.set(v.x,-sign*v.z,sign*v.y)
@@ -46,7 +51,8 @@ function assemble(guns){
       const fixed=i<gun.fixed
       const width=fixed?size:cross
       v.fromBufferAttribute(position,i)
-      travel.setXYZW(i,i<gun.head?0:gun.kick,+(i>=gun.barrel),v.x,1/width)
+      const face=i>=gun.barrel?1:i>=feed?-1:0
+      travel.setXYZW(i,i<gun.head?0:gun.kick,face,v.x,1/width)
       v.x*=fixed?size:reach
       v.y*=width;v.z*=width
       align(fixed).add(pivot)
@@ -71,8 +77,10 @@ function assemble(guns){
 // independent travel limits, including two opposite arcs for a broadside.
 export function createBatteries(group,key,loadout){
   const guns=sockets(key,loadout)
-  if(!guns.length)return {update(){},muzzle(){return null}}
-  const bearings=Array.from({length:8},()=>new T.Vector4(1,0,0,0))
+  if(!guns.length)return {update(){},train(){},muzzle(){return null}}
+  // The full Meridian carries 16 independently aimed tubes. Use the same
+  // shader for smaller ships and reserve index zero for the fixed saddles.
+  const bearings=Array.from({length:1+Math.max(16,guns.length)},()=>new T.Vector4(1,0,0,0))
   const material=batteryArmor(bearings)
   const mesh=new T.Mesh(assemble(guns),material)
   mesh.name='Starfield batteries'
@@ -83,17 +91,20 @@ export function createBatteries(group,key,loadout){
     if(!banks.has(gun.id))banks.set(gun.id,{mounts:[],active:null})
     banks.get(gun.id).mounts.push(gun)
   }
-  function update(bearing,pulses){
-    for(const [id,bank] of banks){
-      const pulse=clamp(pulses?.[id]??0,0,1)
-      // A hard turn must not transfer a spent barrel's recoil to its twin.
-      if(!pulse)bank.active=null
-      else if(!bank.active||pulse===1)bank.active=firingMount(bank,bearing,true)
-      for(const gun of bank.mounts){
-        const yaw=turretAngle(gun,bearing)
-        gun.aim.set(Math.cos(yaw),Math.sin(yaw),bank.active===gun?pulse:0,gun.bore)
-      }
+  function train(id,bearing,kick,tube){
+    const bank=banks.get(id)
+    if(!bank)return
+    const pulse=clamp(kick??0,0,1)
+    // A hard turn must not transfer a spent barrel's recoil to its twin.
+    if(!pulse)bank.active=null
+    else if(!bank.active||pulse===1)bank.active=bank.mounts[tube]??firingMount(bank,bearing,true)
+    for(const gun of bank.mounts){
+      const yaw=turretAngle(gun,bearing)
+      gun.aim.set(Math.cos(yaw),Math.sin(yaw),bank.active===gun?pulse:0,gun.bore)
     }
+  }
+  function update(bearing,pulses){
+    for(const id of banks.keys())train(id,bearing,pulses?.[id])
   }
   function muzzle(id,bearing,out,tube){
     const bank=banks.get(id)
@@ -106,5 +117,5 @@ export function createBatteries(group,key,loadout){
     return group.localToWorld(out)
   }
   update(0)
-  return {update,muzzle}
+  return {update,train,muzzle}
 }

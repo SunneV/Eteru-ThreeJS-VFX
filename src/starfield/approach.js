@@ -1,7 +1,9 @@
 import {limits} from './power.js'
 import {distance} from './tactics.js'
+import {debrisField} from './obstacles.js'
 
 const seconds=8
+export const boundary=71
 export const approachThrottle=.67
 export const approaching=battle=>battle?.approach>0
 
@@ -38,6 +40,14 @@ export function beginApproach(battle){
   }
   pilot.x-=shift*.5
   for(const foe of foes)foe.x+=shift*.5
+  // Keep the entire arrival inside the turning perimeter. Compact duels
+  // retain a small arena rather than inheriting the reach of XL artillery.
+  let envelope=0
+  for(const ship of battle.units)envelope=Math.max(envelope,Math.hypot(ship.x,ship.z)+ship.radius)
+  battle.boundary=Math.max(boundary,5*Math.ceil((envelope+28)/5))
+  // Lay out the destination behind the closed tunnel. The first active
+  // simulation step must never add a whole belt to a visible scene.
+  battle.rocks??=debrisField(battle.seed,battle.index,battle.units)
   battle.approach=seconds
   return battle
 }

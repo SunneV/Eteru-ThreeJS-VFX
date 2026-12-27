@@ -69,7 +69,7 @@ async function measure(language){
     battle.cruise=true
     sample('scan')
     const select=hit(visible('[data-sf=cycleGun]')?'[data-sf=cycleGun]':'[data-sf=selectGun]')
-    battle.volley={at:battle.time+4}
+    battle.volley={at:battle.time+4,target:foe.id,slots:pilot.spec.loadout.map((_,i)=>i)}
     for(const [i,gun] of pilot.spec.loadout.entries()){
       state.slot=i
       pilot.wait[gun.id]=5.6
@@ -95,7 +95,21 @@ async function measure(language){
       const bottom=row.getBoundingClientRect().bottom
       return [...row.children].every(item=>item.getBoundingClientRect().bottom<=bottom+1.5)
     })
-    return {rows,acquire,scan,select,clear,steer,readable,menu,tips,touch:matchMedia('(any-pointer:coarse)').matches}
+    // A hit must only move the fill, even at zero. Resizing the gradient
+    // caused a long raster stall on the first shield break.
+    const meters=['[data-face]','[data-hitpoints]'].map(selector=>{
+      const track=find('.sf-fire .sf-bar'+selector+' i')
+      const width=track.getBoundingClientRect().width
+      return [100,37,0].every(percent=>{
+        track.parentElement.style.setProperty('--level',percent+'%')
+        for(const animation of track.getAnimations({subtree:true}))animation.finish()
+        const fill=getComputedStyle(track,'::before')
+        const offset=new DOMMatrixReadOnly(fill.transform).m41
+        const end=parseFloat(fill.width)+offset
+        return width>0&&fill.transitionProperty==='transform'&&Math.abs(end-width*percent/100)<.5
+      })
+    })
+    return {rows,meters,acquire,scan,select,clear,steer,readable,menu,tips,touch:matchMedia('(any-pointer:coarse)').matches}
   }finally{root.remove()}
 }
 
@@ -117,6 +131,7 @@ test('browser: target, scanning and reloads keep both scopes and flight controls
       const data=await page.evaluate('('+measure.toString()+')('+JSON.stringify(locale)+')')
       const at=width+'×'+height+' '+locale
       assert.equal(data.touch,mobile,at)
+      assert.deepEqual(data.meters,[true,true],at+' incorrect shield or hull fill')
       assert.ok(data.acquire&&data.scan&&data.select,at+' obscured target action')
       assert.ok(data.clear,at+' notice over wing status')
       assert.ok(data.menu&&data.tips,at+' clipped or overlapping first-flight instructions')

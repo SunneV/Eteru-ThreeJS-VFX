@@ -7,6 +7,7 @@ import {campaign} from '../src/starfield/campaign.js'
 import {director} from '../src/starfield/camera.js'
 import {createOverlay} from '../src/starfield/overlay.js'
 import {contacts} from '../src/starfield/contacts.js'
+import {navigate} from '../src/starfield/flight.js'
 import {ringRadius,planeLevel} from '../src/starfield/sectorRings.js'
 import {touchFrame} from '../src/starfield/touchFrame.js'
 
@@ -50,9 +51,8 @@ test('a flight alert clears the target label without shifting the camera frame',
   assert.ok(!intersects(title,toast)&&!intersects(title,tools))
 })
 
-test('the stern stays clear of the mobile throttle even while pinching over an asteroid',()=>{
-  const battle=approach(),hero=battle.units[0]
-  assert.ok(hero.y>2)
+function assertSternClear(battle){
+  const hero=battle.units[0]
   for(const zoom of [1,1.3,1.7,2.25]){
     const {lens,frame}=setup(false)
     lens.scale(zoom)
@@ -61,6 +61,20 @@ test('the stern stays clear of the mobile throttle even while pinching over an a
     const rim=lens.project(hero.x+Math.sin(lens.yaw)*radius,planeLevel(hero),hero.z+Math.cos(lens.yaw)*radius,{})
     assert.ok(rim.visible&&rim.y<frame.meters-10,'rear arc at '+rim.y+' for '+zoom)
   }
+}
+
+test('the stern clears the mobile throttle while pinching in a belt and when crossing another ship',()=>{
+  const battle=approach(),[hero,,wing]=battle.units
+  assert.equal(hero.y,0)
+  assertSternClear(battle)
+  battle.rocks=[]
+  wing.x=hero.x+hero.radius+wing.radius+4
+  wing.z=hero.z
+  wing.heading=Math.PI
+  for(let i=0;i<120;i++)navigate(battle,1/60)
+  assert.ok(hero.y>2&&wing.y<0)
+  assert.ok(hero.y-wing.y>hero.rise+wing.rise)
+  assertSternClear(battle)
 })
 
 const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
@@ -85,23 +99,29 @@ function render(t,battle,phone,zoom=1){
   return {bars,badges,text,overlay}
 }
 
-test('all six badges and energy readouts avoid the rail, fixed helm, wing panel and virtual stick',t=>{
+function inspectRings(battle,lens,overlay){
+  const hero=battle.units[0],r=ringRadius(hero)
+  for(let i=0;i<6;i++){
+    const angle=hero.heading+i*Math.PI/3
+    const p=lens.project(hero.x+Math.cos(angle)*r,planeLevel(hero),hero.z+Math.sin(angle)*r,{})
+    assert.ok(p.visible)
+    overlay.pick(battle,p.x,p.y,14)
+    assert.equal(overlay.hover,i,'arc '+i+' at '+p.x+', '+p.y)
+  }
+}
+
+test('the six arcs stay interactive without repeating console health or energy on the hull',t=>{
   const battle=approach()
   for(const portrait of [false,true])for(const zoom of [1,1.75]){
     const phone=setup(portrait)
     const {bars,badges,text,overlay}=render(t,battle,phone,zoom)
-    const shields=badges.filter(area=>area.height===18)
-    assert.equal(shields.length,6)
+    assert.ok(!text.some(t=>t.label.includes('%')||t.label.includes('ϟ')))
     for(const area of [...badges,...bars]){
       for(const control of [phone.panel,phone.hand,phone.helm,phone.tools]){
         assert.ok(!intersects(area,control),JSON.stringify({area,control}))
       }
     }
-    const energy=text.find(t=>t.label.startsWith('ϟ'))
-    assert.ok(energy.y<(portrait?phone.hand:phone.helm).top)
-    const aft=shields[3]
-    overlay.pick(battle,aft.left+20,aft.top+9)
-    assert.equal(overlay.hover,3)
+    inspectRings(battle,phone.lens,overlay)
   }
 })
 
@@ -117,29 +137,19 @@ test('a charging railgun and six sector hit areas fit beside a small landscape s
   lens.resize(view.width,view.height,frame)
   const {badges,overlay,text}=render(t,battle,{lens,view})
   const labels=badges.filter(area=>area.height===18)
-  assert.equal(labels.length,7)
-  const [warning,...sectors]=labels
+  assert.equal(labels.length,1)
+  const [warning]=labels
   assert.ok(text.some(t=>t.label.endsWith('4.0 s')&&t.x>warning.left&&t.x<warning.right))
-  for(const [i,area] of sectors.entries()){
-    for(const obstacle of [panel,helm,hand,tools,toast,warning,...sectors.slice(0,i)]){
-      assert.ok(!intersects(area,obstacle),JSON.stringify({area,obstacle}))
-    }
-    overlay.pick(battle,area.left+area.width*.5,area.top+area.height*.5)
-    assert.equal(overlay.hover,i)
-  }
+  for(const obstacle of [panel,helm,hand,tools,toast])assert.ok(!intersects(warning,obstacle))
+  inspectRings(battle,lens,overlay)
 })
 
-test('portrait chart tags avoid the overcharged sector and move their tap targets with their labels',t=>{
+test('portrait chart tags stay selectable without an extra overcharge label',t=>{
   const battle=approach()
   const {badges,bars,overlay,text}=render(t,battle,setup(true,true))
-  const sector=badges.find(b=>b.height===18)
-  assert.ok(sector)
   const names=[...bars.filter(b=>b.height===21),...badges.filter(b=>b.height===25)]
   assert.equal(names.length,3)
-  assert.ok(names.every(area=>!intersects(area,sector)))
-  const badge=text.find(t=>t.label==='150%')
-  overlay.pick(battle,badge.x,badge.y)
-  assert.equal(overlay.hover,0)
+  assert.ok(!text.some(t=>t.label.includes('%')))
   for(const area of names){
     const hit=overlay.pick(battle,area.left+area.width/2,area.top+area.height/2)
     assert.equal(hit?.action,'target')
@@ -179,7 +189,8 @@ test('a 568px landscape bridge keeps the scanned target beside the alert and abo
   const [title]=badges
   assert.ok(title.top<45)
   assert.match(labels[0],/Cathedra/)
-  assert.ok(labels[1].endsWith('%'))
+  assert.equal(labels.length,1)
+  assert.ok(!labels[0].includes('%'))
   for(const other of [panel,tools,toast,hand,...sectors])assert.ok(!intersects(title,other))
   assert.equal(tag.pick(battle,title.left+title.width/2,title.top+12)?.value,target.id)
 })
