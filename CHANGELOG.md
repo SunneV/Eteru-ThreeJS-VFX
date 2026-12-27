@@ -4,6 +4,11 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.28] - 2026-12-27 · True to their matter
+
+- See what the wings are made of. [Midnight Plume](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103) is black like a raven, with a cold gloss that turns violet in the stroke. [Crystal Lullaby](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167) is cut glass, dark between bright facets. [Exiles' Tears](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136) is night rain, and the coal of [Ashen Stair](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127) stays black while the stroke fans its embers.
+- Watch cleaner strokes. The thin threads behind the eagle, the night sky and the wings of fire are gone, and the ground under [Crownward Flight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3180) and [Flight Against Time](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3108) shines in the colour of the wings.
+
 ## [2026.12.27] - 2026-12-27 · Sixteen pairs of wings
 
 - Spread sixteen new pairs of wings. [Angelic Wings](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=710), [Wings of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=433), [Moon Moth](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2849), [Zenith Wings](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3101), [Storm Fan](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3102), [Midnight Plume](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103), [Searing Pinions](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3107), [Flight Against Time](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3108), [Ashen Stair](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127), [Exiles' Tears](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136), [Letter to the Sky](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3162), [Crystal Lullaby](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167), [Crownward Flight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3180), [Night of Endless Flight](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3193), [Star Burial](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3195) and [Foundry Phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3678) are drawn anew and take the place of the old ones. Every pair has a material and a flight of its own, and nothing else stands between the wings.

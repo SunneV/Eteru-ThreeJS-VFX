@@ -316,9 +316,10 @@ export function pinions(group,recipe,form,kind){
 }
 
 // What the pair throws on the ground: its own light, stronger with every stroke,
-// and the air it beats down, which runs out over the grass as thin dust.
+// and the air it beats down, which runs out over the grass as thin dust. `tint`
+// leads both from the body colour to the glow, for wings that shine in it.
 const ground=`
-uniform float second,cycle,looped,opens,unfolds,leaves,fades,light,air,pattern;
+uniform float second,cycle,looped,opens,unfolds,leaves,fades,light,air,tint,pattern;
 uniform vec3 deep,body,glow;
 uniform vec4 strokes[5];
 vec4 mark(vec2 p,float r,float a){
@@ -332,7 +333,7 @@ vec4 mark(vec2 p,float r,float a){
   }
   float soft=pow(smoothstep(4.4,.0,r),2.);
   float power=light*soft*(.30+.55*beat)*(.55+.75*n)*there+air*.34*gust*smoothstep(4.8,3.2,r);
-  return vec4(mix(deep,body,.35+.3*beat)*power,min(1.,power));
+  return vec4(mix(mix(deep,body,.35+.3*beat),glow*.6,tint)*power,min(1.,power));
 }
 `
 // Every stroke rolls dust out over the ground. seat: angle, reach, height.
@@ -347,17 +348,17 @@ vec4 mote(float t){
 }
 `)
 const puff=`
-uniform float second,cycle,looped,air;uniform vec4 strokes[5];uniform vec3 deep,body;
+uniform float second,cycle,looped,air,tint;uniform vec4 strokes[5];uniform vec3 deep,body,glow;
 vec4 speck(vec2 f,float speed){
   vec4 b=strokes[int(vTrait.y+.5)];float age=second-b.x-.05;if(looped>.5)age=mod(age,cycle);
   float q=clamp(age/(1.2+1.1*vTrait.w),0.,1.),n=strata(vec3(f*1.15+vTrait.x*40.,vTrait.w*9.+.5*q)),fine=lattice(vec3(f*4.+n*2.,vTrait.x*20.));
   float a=smoothstep(1.,.15,length(f)+.75*(n-.5)+.25*(fine-.5))*pow(1.-q,1.5)*smoothstep(0.,.08,q)*min(1.,b.z);
-  return vec4(mix(vec3(.050,.046,.044),mix(deep,body,.35)*.42,.35+.4*exp(-2.*age))*(.55+.8*n),a*.42*air);
+  return vec4(mix(vec3(.050,.046,.044),mix(mix(deep,body,.35),glow*.5,tint)*.42,.35+.4*exp(-2.*age))*(.55+.8*n),a*.42*air);
 }
 `
-export function shine(group,w,{light=.5,air=1}={}){
+export function shine(group,w,{light=.5,air=1,tint=0}={}){
   const {roll}=w.form,strokes=w.plan.strokes.slice(0,5),each=w.detail.pick(26,16,8)
-  motes(group,{name:'Dust on the ground',detail:w.detail,uniforms:{...w.uniforms,air:{value:air}},mote:puffs,speck:puff,blending:NormalBlending,stretch:0,order:3,
+  motes(group,{name:'Dust on the ground',detail:w.detail,uniforms:{...w.uniforms,air:{value:air},tint:{value:tint}},mote:puffs,speck:puff,blending:NormalBlending,stretch:0,order:3,
     copies:copiesOf(strokes.length*each,i=>[[roll.range(0,2*PI),roll.range(2.2,5.4),roll.range(.2,.9),0],[roll.next(),i%strokes.length,roll.range(.45,.95),roll.next()]])})
-  return mark(group,{name:'Light on the ground',radius:4.8,uniforms:{...w.uniforms,light:{value:light},air:{value:air}},detail:w.detail,paint:ground,blending:AdditiveBlending})
+  return mark(group,{name:'Light on the ground',radius:4.8,uniforms:{...w.uniforms,light:{value:light},air:{value:air},tint:{value:tint}},detail:w.detail,paint:ground,blending:AdditiveBlending})
 }

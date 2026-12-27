@@ -11,11 +11,13 @@ vec4 skin(Hit h,Vane f){
   float lit=keyed(n),rim=fresnel(n,h.view,2.),spark=gloss(n,h.view,34.),sky=.5+.5*reflect(-h.view,n).y;
   float seam=smoothstep(.05,0.,f.ax)+smoothstep(.06,.0,abs(fract(f.v*(3.+2.*fract(f.id))-f.ax*.9)-.02))*.8;
   float inner=strata(h.pos*2.4+n*.8+f.id*.1);
-  vec3 col=mix(deep*.22,mix(deep,body,.6)*.75,.55*lit+.35*sky)*mix(.45,1.,f.shade)+mix(body,glow,.4)*(.50*rim+.22*smoothstep(.55,.8,inner));
+  float facet=smoothstep(.30,.95,.55*lit+.30*sky+.55*(tilt-.35));
+  vec3 col=mix(deep*.07,mix(deep,body,.55)*.85,facet)*mix(.35,1.,f.shade)+mix(body,glow,.4)*(.34*rim*(.4+facet)+.16*smoothstep(.60,.85,inner));
+  col+=mix(glow,vec3(1.),.6)*.85*smoothstep(.80,.97,facet)*step(.62,tilt);
   // A breath of colour where the light breaks.
   col+=(.5+.5*cos(6.2832*(vec3(0.,.33,.67)+tilt+.6*rim)))*.16*rim*f.shade;
-  col+=vec3(.92,1.,1.)*(1.7*spark+.22*seam)+mix(body,glow,.6)*(f.flush*(.25+.9*seam+.5*f.v));
-  col+=glow*.7*pow(1.-f.edge,5.);
+  col+=vec3(.92,1.,1.)*(1.9*spark+.30*seam)+mix(body,glow,.6)*(f.flush*(.06+.9*seam+.30*facet));
+  col+=mix(glow,vec3(1.),.4)*.75*pow(1.-f.edge,8.);
   return vec4(col,1.);
 }
 `

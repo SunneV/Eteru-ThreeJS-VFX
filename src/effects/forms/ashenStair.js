@@ -10,9 +10,9 @@ vec4 skin(Hit h,Vane f){
   float bite=f.edge+.75*(1.-f.v)+1.1*(n-.5)+.35*(fine-.5)-.30;
   if(bite<0.)discard;
   float glowing=smoothstep(.03,.17,bite)*smoothstep(.50,.17,bite),vein=smoothstep(.035,0.,abs(n-.5+.12*(fine-.5)))*smoothstep(.1,.5,f.v),pulse=.5+.5*sin(6.2832*(life*3.+f.id*.21)+n*9.);
-  float heat=glowing*(.62+.35*pulse+1.1*f.flush)+vein*(.22+.30*pulse+1.2*f.flush)+smoothstep(.08*(1.-f.v)+.01,0.,f.ax)*(.12+.8*f.flush);
+  float heat=glowing*(.58+.35*pulse+.42*f.flush)+vein*(.20+.30*pulse+.55*f.flush)+smoothstep(.08*(1.-f.v)+.01,0.,f.ax)*(.10+.42*f.flush);
   vec3 coal=mix(vec3(.004,.0035,.004),vec3(.050,.040,.036),f.lit*f.lit*(.4+.8*fine))*f.shade*(.75+.25*f.barb);
-  vec3 ember=mix(deep*1.2,mix(body*1.3,glow*1.5,smoothstep(.55,1.2,heat)),smoothstep(.12,.7,heat));
+  vec3 ember=mix(deep*1.2,mix(body*1.3,glow*1.4,smoothstep(.80,1.5,heat)),smoothstep(.12,.7,heat));
   return vec4(coal+ember*min(1.3,heat)+vec3(.07,.06,.06)*pow(max(0.,1.-f.edge),5.)*(1.-glowing)*f.lit,1.);
 }
 `

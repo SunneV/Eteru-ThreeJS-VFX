@@ -5,7 +5,7 @@ import {idOfKey} from './collection.js'
 // that normally live under a cluster card.
 const restoredKeys=[
   'classic:demon-stride','classic:arrow-in-flight','classic:great-waterfall','classic:muddy-footsteps',
-  'classic:divine-hammer','classic:wings-of-fire','classic:arcane-mandalas','classic:party-dome',
+  'classic:divine-hammer','classic:arcane-mandalas','classic:party-dome',
   'elemental:moonlit-pool-source','blade:rock-splitter-iron','rift:spatial-rift-andromeda','classic:campfire',
   'classic:sword-slash','classic:deep-snow','classic:snow-tracks','classic:flaming-hoofprints',
   'classic:wind-ribbons','classic:maelstrom','classic:crystal-bloom','classic:paladins-halo',
@@ -15,7 +15,7 @@ const restoredKeys=[
   'classic:ward-renewal','classic:petal-shield','classic:dome-of-silence','classic:camp-ward',
   'classic:dusty-footsteps','classic:diving-splash','plumes:foundry-stack-thin-wisp','plumes:volcano-thin-wisp',
   'cataclysm:collision-of-ashes','tracks:hiking-boots-embers','tracks:horse-hooves-embers','tracks:demon-hooves-embers',
-  'classic:phoenix-summoning','classic:electric-wings','classic:angelic-wings','classic:winged-boots'
+  'classic:phoenix-summoning','classic:electric-wings','classic:winged-boots'
 ]
 const studyKeys=['current:heart-of-the-tide','aureole:golden-firmament','kiln:cinder-sphere','kiln:windblown-flame']
 export const restoredIds=restoredKeys.map(idOfKey)
