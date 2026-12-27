@@ -2,7 +2,7 @@ import {onLanguageChange} from '../i18n/runtime.js'
 import {graphicsMode} from './quality.js'
 import {load} from './campaign.js'
 import {serializeCareer} from './storageQueue.js'
-import {outfit} from './catalog.js'
+import {outfit,previewMount} from './catalog.js'
 import {createAudio} from './audio.js'
 import {createStarfieldStage} from './stage.js'
 import {controls} from './controls.js'
@@ -12,6 +12,7 @@ import {bridge,updateBridge} from './bridge.js'
 import {trackedContact} from './approach.js'
 import {updateRange} from './telemetry.js'
 import {port} from './port.js'
+import {retainPanels} from './panelState.js'
 import {popup} from './orders.js'
 import {animateReport} from './debrief.js'
 import {icon} from './instruments.js'
@@ -64,7 +65,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     main.inert=!!key
     if(key){
       const cover=dialog.querySelector('.sf-cover')
-      const selector=key==='tutorial'?'[data-sf=dismiss]':key==='manual'?'[aria-pressed=true]':'button'
+      const selector=key==='tutorial'?'[data-sf=engage]':key==='manual'?'[aria-pressed=true]':'button'
       cover.querySelector(selector)?.focus({preventScroll:true})
       if(key==='result')animateReport(cover)
     }
@@ -73,6 +74,8 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   }
   function sync(){
     if(!state.battle)return
+    const hint=state.showPursuit&&!state.intro&&!state.dialog&&state.battle.time<14&&!state.battle.done
+    main.classList.toggle('sf-guide-flight',!!hint)
     updateBridge(main,state,stage.lens.cinema,stage.lens.overview)
     if(!stage.lens.cinema&&!state.intro&&!state.battle.done){
       const foe=trackedContact(state.battle)
@@ -85,19 +88,19 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     const {view,index,battle,save,preview}=state
     root.dataset.view=view
     audio.scene(battle)
-    const offset=main.querySelector('.sf-shop')?.scrollTop
-    const oldTab=main.querySelector('[data-shop]')?.dataset.shop
+    const restore=battle?null:retainPanels(main)
     main.innerHTML=battle?bridge(battle):port(state)
-    if(view==='refit'&&oldTab===state.tab&&offset)main.querySelector('.sf-shop').scrollTop=offset
+    restore?.()
     range=main.querySelector('.sf-target b')
     stage.frameOf(main.querySelector('.sf-window'))
     const model=battle??outfit(save,preview)
     stage.configure(view,index,model)
     if(!battle)stage.reserve(['hangar','refit'].includes(view)?null:prepareRoute(state))
-    if(view==='hangar'||view==='refit')stage.diagram(main.querySelector('.sf-scheme'),0,
-      view==='refit'&&state.tab==='core'?-2:state.rack,'yard')
-    const selection=main.querySelector('.sf-ribbon [aria-pressed=true]')
-    selection?.scrollIntoView({block:'nearest',inline:'nearest'})
+    if(view==='hangar'||view==='refit'){
+      const slot=view==='refit'&&state.tab==='core'?-2:state.rack
+      const plan=view==='refit'&&state.tab==='arm'?previewMount(model,slot,state.bank):model
+      stage.diagram(main.querySelector('.sf-scheme'),0,slot,'yard',plan)
+    }
     const sound=main.querySelector('[data-sf=sound]')
     if(sound)sound.innerHTML=icon(save.sound?'sound':'muted')
     modal(state.dialog)

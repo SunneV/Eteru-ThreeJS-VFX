@@ -6,14 +6,16 @@ import {viewer} from './viewer.js'
 function tile(row,image){
   const button=document.createElement('button'),thumb=new Image()
   const check=document.createElement('i'),comment=document.createElement('b')
+  const seen=document.createElement('small')
+  seen.setAttribute('aria-hidden','true')
   button.type='button'
   button.dataset.ship=row.key
   thumb.src=image
   thumb.alt=''
   check.setAttribute('aria-hidden','true')
   comment.setAttribute('aria-hidden','true')
-  button.append(thumb,row.name,check,comment)
-  return {button,check,comment}
+  button.append(thumb,row.name,check,comment,seen)
+  return {button,check,comment,seen}
 }
 
 export function dashboard(host){
@@ -34,12 +36,15 @@ export function dashboard(host){
     ui.hangar.insertBefore(entry.button,ui.report)
   }
   function mark({key,name,role}){
-    const {button,check,comment}=tiles.get(key)
+    const {button,check,comment,seen}=tiles.get(key)
     const vote=state.reviews[key]?.vote,visits=state.visits[key]??0
     const hasNote=!!(state.drafts[key]??state.reviews[key]?.note)?.trim()
     const label=[name,role,verdicts[vote]??'Do oceny','Odwiedziny '+visits]
     if(hasNote)label.push('Uwagi')
-    check.dataset.mark=vote||(visits?'seen':'')
+    seen.hidden=!visits
+    seen.textContent=visits>999?'999+':String(visits)
+    check.dataset.mark=vote??''
+    check.hidden=!vote
     check.textContent=vote==='ok'?'✓':vote?'×':''
     comment.hidden=!hasNote
     button.setAttribute('aria-label',label.join(', '))

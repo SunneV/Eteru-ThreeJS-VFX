@@ -15,7 +15,7 @@ function complete(save){
 }
 
 test('migrate a shared kit to existing hulls once and never transfer purchases to the next hull',()=>{
-  const save=campaign({ship:'caldera',ships:['caldera'],credits:1e6,tech:{field:2},crew:{helm:324},
+  const save=campaign({ship:'caldera',ships:['caldera'],credits:1e6,cleared:6,tech:{field:2},crew:{helm:324},
     unlocked:{beam:1},fitted:{beam:1},cores:['stellar'],core:'stellar'})
   assert.equal(save.berths.shrike.tech.field,2)
   assert.ok(equip(save,'tech','field'))
@@ -101,8 +101,8 @@ test('each ship can buy its supported bay and defense ranks one at a time, disab
   assert.equal(outfit(save).wings,15)
 })
 
-test('an unaffordable refit is atomic, heavy licenses are per ship and slots keep independent grades',()=>{
-  const save=campaign({credits:weapons.beam[1].price-1})
+test('an unaffordable refit is atomic, inventory is per ship and slots keep independent grades',()=>{
+  const save=campaign({cleared:4,credits:weapons.beam[1].price-1})
   const before=structuredClone(save)
   assert.equal(install(save,0,'beam',1),false)
   assert.equal(install(save,1,'broadside',1),false)
@@ -110,7 +110,9 @@ test('an unaffordable refit is atomic, heavy licenses are per ship and slots kee
   save.credits++
   assert.ok(install(save,0,'beam',1))
   assert.equal(save.credits,0)
-  assert.deepEqual(outfit(save).loadout.map(g=>g.grade),[1,0])
+  assert.deepEqual(outfit(save).loadout.map(g=>g.grade),[1])
+  assert.equal(install(save,1,'beam',1),false)
+  save.credits=weapons.beam[1].price
   assert.ok(install(save,1,'beam',1))
   assert.equal(save.credits,0)
   assert.deepEqual(outfit(reload(save)).loadout.map(g=>g.grade),[1,1])

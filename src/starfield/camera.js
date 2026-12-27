@@ -2,7 +2,7 @@ import * as T from 'three'
 import {clamp,wrap} from './tactics.js'
 import {classes} from '../combat/space/classes.js'
 import {jumpDuration} from './transit.js'
-import {actionRange,actionShot,craneAngle,groupShot,needsInsert,sternSpine,wreckShot} from './framing.js'
+import {actionRange,actionShot,breakingHull,craneAngle,groupShot,needsInsert,sternSpine,wreckShot,wreckView} from './framing.js'
 import {contactLead,coverAngle,pursuit} from './pursuit.js'
 import {planeLevel,ringRadius} from './sectorRings.js'
 
@@ -20,7 +20,7 @@ export function director(){
   let width=1,height=1,clearWidth=1,clearHeight=1
   let yaw=.56,pitch=.3,boom=20,shake=0,snap=true,zoom=1
   let spin=.52,elevation=.352,free=false,cinema=false,overview=false,take=-1
-  let wreck=null,insert=false,shoulderOffset=0
+  let wreck=null,insert=null,shoulderOffset=0
 
   function setFov(fov){
     if(Math.abs(camera.fov-fov)<.00001)return
@@ -59,7 +59,7 @@ export function director(){
     camera.updateMatrixWorld()
     shake*=Math.exp(-dt*7)
   }
-  function harbor(time,dt,actor,departure=0,close=false){
+  function harbor(time,dt,actor,departure=0,close=false,showcase=false){
     if(!free)spin=.55+.15*sin(time*.23)
     const blend=T.MathUtils.smoothstep(departure,.08,.72)
     const run=T.MathUtils.smoothstep(departure,.48,.97)
@@ -70,11 +70,25 @@ export function director(){
     if(!shape.boundingBox)shape.computeBoundingBox()
     shape.boundingBox.getCenter(desired)
     const size=shape.boundingBox.getSize(point)
-    const depth=cos(spin)*size.z+sin(spin)*size.x
+    const depth=Math.abs(cos(spin))*size.z+Math.abs(sin(spin))*size.x
     const vertical=size.y*Math.abs(cos(elevation))+Math.abs(depth*sin(elevation))
     const across=size.x*Math.abs(cos(spin))+size.z*Math.abs(sin(spin))
     const span=Math.max(across*height/clearWidth,vertical*height/clearHeight)
-    const range=Math.max((close?6.85:7.8)+span*1.32,span*2.08,size.length()*1.12)
+    let range=Math.max((close?6.85:7.8)+span*1.32,span*2.08,size.length()*1.12)
+    if(showcase){
+      // A closer berth shot, bounded by the nearest corners of the hull.
+      // Vertical command ships need their full headroom when turned.
+      const fit=height/(Math.tan(Math.PI/10)*.94)
+      range*=.846
+      for(let i=0;i<8;i++){
+        const x=size.x*(i&1?.5:-.5),y=size.y*(i&2?.5:-.5),z=size.z*(i&4?.5:-.5)
+        const along=x*sin(spin)+z*cos(spin)
+        const toward=along*cos(lift)+y*sin(lift)
+        const h=Math.abs(x*cos(spin)-z*sin(spin))/clearWidth
+        const v=Math.abs(y*cos(lift)-along*sin(lift))/clearHeight
+        range=Math.max(range,toward+fit*Math.max(h,v))
+      }
+    }
     const rear=Math.max(actor.radii.x*4.4,actor.radii.z*5.45,actor.radii.y*6.7)
     desired.y-=Math.min(.25,actor.unit.rise*.17)
     desired.x+=rear*.19*run
@@ -112,7 +126,10 @@ export function director(){
     const keel=clamp((length/span-1)*1.6,0,1)
     const trim=(.033+.025*keel+(tower?.012:0)+(safe.layout?.061:0))*drift.close
     const beta=Math.atan(vertical*field*((tower?.104:.081)-trim)*(safe.layout?.78:1))
-    const level=(.205+.08*Math.min(1.35,high)+close*.143+deck)*vertical+.049
+    // At cruising distance frame the lanes beside the ship as well as
+    // the bow. Ease back to the tight optical view on a deliberate zoom.
+    const tactical=(1-drift.close)*(1-.24*entry)
+    const level=(.205+.08*Math.min(1.35,high)+close*.143+deck+.063*tactical)*vertical+.049
     const cruise=level+spine*Math.max(0,.81-beta-level)
     const lead=-(target.x-ship.x)*sin(yaw)-(target.z-ship.z)*cos(yaw)
     const weight=clamp(3*(lead/Math.max(1,gap)-.62),0,1)*(1-entry)
@@ -129,11 +146,13 @@ export function director(){
     const margin=Math.atan(.258*vertical*field),low=slope-margin
     const aperture=Math.sin(beta+margin)
     const fit=(tip*cos(low)+lead*sin(low)+target.radius*Math.abs(sin(low)))/aperture
-    const extend=clamp(fit-base,0,base*.97)*weight
+    const setback=1+(.325-.082*narrow+.038*power)*tactical
+    const retreat=base*setback
+    const extend=clamp(fit-retreat,0,base*.97)*weight
     // Keep an oversized far contact from reducing the flagship to an
     // escort. Spend more of the fit on pitch for the broad capital deck.
     const pull=tower?.39:.8-.16*clamp(mass-2.55,0,1)*(1-spine)
-    let distance=(base+extend*pull)/zoom**(zoom>1?.56-.17*keel:.85)
+    let distance=(retreat+extend*pull)/zoom**(zoom>1?.56-.17*keel:.85)
     if(safe.layout){
       // Solve for the rear edge of the shield on the actual grid plane,
       // including climbs over rocks and a deliberate pinch to zoom.
@@ -181,15 +200,20 @@ export function director(){
     const {units,target,time}=battle
     const player=units[0],victim=units[target]
     const end=battle.done?(battle.done==='lost'?player:victim):null
-    if(wreck!==end){
-      wreck=end
-      insert=!!end&&(cinema||overview||end===player||
-        needsInsert(end,camera.position,project(end.x,end.y,end.z,{}),width,height))
+    const subject=end??(cinema&&!intro?breakingHull(battle,wreck):null)
+    if(wreck!==subject){
       if(insert)snap=true
+      wreck=subject
+      insert=null
+      if(wreck&&(cinema||overview||wreck===player||
+        needsInsert(wreck,camera.position,project(wreck.x,wreck.y,wreck.z,{}),width,height))){
+        const other=wreck===player?units[battle.finisher?.source]??victim:player
+        insert=wreckView(wreck,other,battle,height/Math.min(clearHeight,clearWidth))
+        snap=true
+      }
     }
     if(insert){
-      const other=end===player?units[battle.finisher?.source]??victim:player
-      const {yaw,tilt,range}=wreckShot(end,other,time,desired)
+      const {yaw,tilt,range}=wreckShot(wreck,insert,time,desired)
       position(time,dt,yaw,tilt,range*zoom*height/Math.min(clearHeight,clearWidth),8)
       return
     }
@@ -270,6 +294,6 @@ export function director(){
     shake(power){shake=Math.max(shake,Math.min(1.35,power))},
     drag(dx,dy){free=true;spin-=dx*.009;elevation=clamp(elevation+dy*.009,-1.47,1.47)},
     scale(factor){zoom=clamp(zoom*factor,.65,2.25)},
-    reset(){zoom=1;free=false;shake=0;elevation=.352;spin=.52;snap=true;take=-1;overview=cinema=insert=false;wreck=null}
+    reset(){zoom=1;free=false;shake=0;elevation=.352;spin=.52;snap=true;take=-1;overview=cinema=false;insert=wreck=null}
   }
 }

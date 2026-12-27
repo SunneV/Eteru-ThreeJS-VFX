@@ -1,5 +1,6 @@
 import {limits,repairHull} from './power.js'
 import {moduleTime} from './damage.js'
+import {absorbField,fieldFor,fieldPressure,regrow} from './fieldTypes.js'
 
 export const TAU=Math.PI*2
 export const sectorAngle=TAU/6
@@ -61,10 +62,10 @@ export function powerTick(unit,dt){
     unit.cool[i]=Math.max(0,unit.cool[i]-dt)
     unit.flash[i]=Math.max(0,unit.flash[i]-dt*1.95)
     if(!unit.shields||unit.cool[i]>0)continue
-    const points=Math.min(spec.shield-unit.sectors[i],dt*spec.shield*.067*mode.restore,available*2)
+    const points=Math.min(spec.shield-unit.sectors[i],dt*spec.shield*.067*mode.restore,available/mode.fieldCost)
     if(points<=0)continue
     unit.sectors[i]+=points
-    available-=points*.5
+    available=Math.max(0,available-points*mode.fieldCost)
   }
   unit.energy=Math.min(spec.capacity,available)
   repairHull(unit,dt)
@@ -90,15 +91,18 @@ export function impact(unit,from,gun,power){
   const side=facing(unit,from)
   const shield=unit.shields&&unit.sectors[side]>0
   const multiplier=power*(unit.scanned>0?1.26:1)
-  const strength=multiplier*gun.shield
-  const absorbed=shield?Math.min(strength,unit.sectors[side]):0
-  if(shield)unit.sectors[side]-=absorbed
+  const field=fieldFor(unit.spec.fieldType)
+  const strength=multiplier*gun.shield*(shield?fieldPressure(field,gun,side,unit):1)
+  const delay=4.7*field.delay
+  const absorbed=shield?absorbField(unit,side,gun,field,strength,delay):0
   const broken=shield&&unit.sectors[side]===0
-  unit.cool[side]=broken?7.2:4.7
+  unit.cool[side]=broken?7.2*field.delay:delay
   unit.flash[side]=1
-  const damage=gun.hull*multiplier*(1-absorbed/strength)
+  const damage=gun.hull*multiplier*(strength>0?1-absorbed/strength:1)
   unit.hp=Math.max(0,unit.hp-damage)
   if(unit.repair&&damage>0)unit.repair.delay=.85
   unit.recoil=clamp(.19+damage*.021+(broken?.38:0),0,1.3)
-  return {shield,broken,side,absorbed,damage}
+  const result={shield,broken,side,absorbed,damage}
+  if(broken&&regrow(unit,side,field))result.ability='surge'
+  return result
 }

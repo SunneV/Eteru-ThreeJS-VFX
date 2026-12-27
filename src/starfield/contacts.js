@@ -17,6 +17,17 @@ function brackets(ctx,x,y,r,w){
   ctx.stroke()
 }
 
+function scanSweep(ctx,x,y,r,t){
+  ctx.save()
+  ctx.globalAlpha=Math.sin(t*Math.PI)*.82
+  ctx.strokeStyle='#7dffdf'
+  ctx.lineWidth=1.4
+  ctx.beginPath()
+  for(let n=0;n<3;n++)ctx.rect(x-r,y-r+2*r*t-n*4,r*2,1)
+  ctx.stroke()
+  ctx.restore()
+}
+
 function rangeTag(ctx,x,y,label,color,layout,p){
   ctx.font='600 12px "Segoe UI",sans-serif'
   ctx.textAlign='center'
@@ -123,21 +134,13 @@ export function contacts(ctx,lens){
       if(Math.abs(p.tx-prior.tx)<145&&Math.abs(p.ty-prior.ty)<26)p.ty=clamp(prior.ty+29,ceiling,floor)
     }
     count++
+    // The target label can move inside the brackets on short screens.
+    const sweep=battle.sweep
+    if(sweep?.id===enemy.id&&battle.time-sweep.time<=1.3)scanSweep(ctx,mid.x,mid.y,r,(battle.time-sweep.time)/1.3)
     if(primary)brackets(ctx,mid.x,mid.y,r,selected?'#72ffde':color)
     const vitality=Math.ceil(enemy.hp/enemy.spec.hp*100)
     if(primary)targetTag(ctx,p,selected?title+'   '+vitality+'%':title,selected?'#94ffdc':color,enemy,player,layout,layout?width-side-10:Infinity)
     else rangeTag(ctx,p.tx,p.ty,title,color,layout,p)
-    const sweep=battle.sweep
-    if(sweep?.id!==enemy.id||battle.time-sweep.time>1.3)return
-    const t=(battle.time-sweep.time)/1.3
-    ctx.save()
-    ctx.globalAlpha=Math.sin(t*Math.PI)*.82
-    ctx.strokeStyle='#7dffdf'
-    ctx.lineWidth=1.4
-    ctx.beginPath()
-    for(let n=0;n<3;n++)ctx.rect(mid.x-r,mid.y-r+2*r*t-n*4,r*2,1)
-    ctx.stroke()
-    ctx.restore()
   }
   function draw(battle,w){
     width=w;count=0;current=battle

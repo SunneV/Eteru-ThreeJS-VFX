@@ -50,11 +50,12 @@ export function spatialCue(lens,battle,event){
   const range=Math.max(0,distance-(cockpit?pilot.radius:12))
   const pan=panAt(lens,point,pilot,cockpit&&!id&&!event.wing)
   const key=event.wing?fighterClass(actor.key):actor.key
-  let power=event.power??1
+  const size=event.magnitude??1
+  let power=(event.power??1)*Math.sqrt(size)
   if(hit){
     const energy=(event.damage??0)+.72*(event.absorbed??0)
     power*=.66+.34*clamp(energy/22,0,1)
   }
   power/=1+(range/54)**2
-  return {pan,enemy:!!id,weapon:event.weapon,power,mass:classes[key].mass}
+  return {pan,enemy:!!id,weapon:event.weapon,power,mass:classes[key].mass*size}
 }

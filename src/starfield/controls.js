@@ -37,9 +37,9 @@ export function controls({root,stage,state,action,unlock}){
     }
     if(state.dialog){
       if(code==='KeyP'&&state.dialog==='pause'&&!event.repeat)action('dismiss')
-      if(state.dialog==='tutorial'&&code==='Space'){
+      if(state.dialog==='tutorial'&&(code==='Space'||code==='KeyT')){
         event.preventDefault()
-        if(!event.repeat)action('dismiss')
+        if(!event.repeat)action('engage')
       }
       return
     }
@@ -75,6 +75,7 @@ export function controls({root,stage,state,action,unlock}){
     const pilot=battle.units[0]
     const turn=hand.turn||Number(pressed.has('KeyD'))-Number(pressed.has('KeyA'))
     const gas=Number(pressed.has('KeyW'))-Number(pressed.has('KeyS'))
+    if(turn||gas)state.showPursuit=false
     if(turn||battle.steer){
       battle.course=pilot.heading
       battle.cruise=battle.broadside=false

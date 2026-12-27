@@ -21,9 +21,10 @@ function shieldGrid(){
 
 export function engineering(hero){
   const alert=['green','yellow','red'].map(level=>button('alert',label(level),{value:level,pressed:hero.alert===level})).join('')
-  const components=[['drive',icon('logo')+label('drive')],['reactor',icon('core')+label('core')],
-    ...hero.spec.loadout.map(g=>[g.id,icon(g.key)+(g.slot+1)+' · '+gunName(g)])]
-  const modules=components.map(([id,text])=>button('focusRepair',text+'<b></b>',{value:id,pressed:false,hint:label('priority')}))
+  const components=[['drive','logo',label('drive')],['reactor','core',label('core')],
+    ...hero.spec.loadout.map(g=>[g.id,g.key,(g.slot+1)+' · '+gunName(g)])]
+  const modules=components.map(([id,symbol,name])=>button('focusRepair',icon(symbol)+'<span>'+name+'</span><b></b>',
+    {value:id,pressed:false,hint:label('priority')+' · '+name}))
   return `<aside class="sf-panel sf-engineering" hidden>
     <div class="sf-row"><h2>${shipName(hero.key)}</h2>${tool('dismiss','systems')}</div>
     <div class="sf-repair-view">${shieldGrid()}
@@ -48,7 +49,7 @@ export function helm(hero){
     <div class="sf-thrust">
       ${button('stop',icon('stop'),{hint:'X · '+label('throttle')+' 0%'})}
       ${slider('throttle',0,100,1,Math.round(hero.throttle*100),'data-speed')}
-      ${button('track',icon('scan'),{hint:'T · '+label('track')})}
+      ${button('track',icon('track'),{hint:'T · '+label('track')})}
       ${button('holdRange',icon('holdRange'),{hint:'G · '+label('holdRange')})}
       ${flank}</div>
     <small class="sf-intent"></small>

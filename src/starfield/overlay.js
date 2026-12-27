@@ -5,6 +5,7 @@ import {sectorAngle,clamp,canReinforce} from './tactics.js'
 import {sectorLabels,totalShield} from './shieldLabels.js'
 import {pickSector,planeLevel,ringRadius,sectorSpan} from './sectorRings.js'
 import {createGuidance} from './guidance.js'
+import {meterHalfWidth} from './touchFrame.js'
 import {message} from './instruments.js'
 
 const {sin,cos}=Math
@@ -50,9 +51,8 @@ export function createOverlay(canvas,lens){
     }
     const compact=width<690||height<585
     const span=width-side
-    const limit=layout?Math.min(134,span*.5-55):134
-    const size=Math.round(Math.min(width*(compact?.13:.074),limit))
-    const pad=size+53
+    const pad=meterHalfWidth(width,height,layout?span:Infinity)
+    const size=pad-53
     const x=Math.round(layout?clamp(a.x,side+pad,width-pad):a.x)
     const minY=layout?Math.min(meters,lens.safe.bottom*.74):height*.66
     const y=Math.round(clamp(Math.max(a.y+48,b.y+21),minY,meters??height-(compact?81:87)))
@@ -85,17 +85,22 @@ export function createOverlay(canvas,lens){
     ctx.textAlign='left'
     ctx.fillText('ϟ '+Math.floor(hero.energy),x+size+13,y+5)
     totalShield(ctx,hero,x,y+1)
+    ctx.shadowBlur=0
     const threat=battle.units.find(unit=>unit.hp&&unit.lock)
     if(threat){
       ctx.textAlign='center'
-      ctx.fillStyle='#ffae87'
       const text=message('guns.'+threat.lock.gun.key)+'   '+Math.max(.1,(threat.lock.at-battle.time)/state.rate).toFixed(1)+' s'
-      if(!layout)ctx.fillText(text,x,y-62)
-      else if(layout.place(warning,x,y-66,Math.min(span-12,ctx.measureText(text).width)*.5,9)){
-        ctx.fillText(text,warning.x,warning.y+4,span-12)
+      const w=Math.min(span-24,Math.ceil(ctx.measureText(text).width)),half=w*.5+6
+      if(!layout||layout.place(warning,x,y-66,half,9)){
+        const cx=layout?warning.x:x,cy=layout?warning.y:y-66
+        ctx.fillStyle='#07111fe8'
+        ctx.beginPath()
+        ctx.roundRect(cx-half,cy-9,half*2,18,4)
+        ctx.fill()
+        ctx.fillStyle='#ffb888'
+        ctx.fillText(text,cx,cy+4,w)
       }
     }
-    ctx.shadowBlur=0
   }
   function render(battle,slot,width,height,scale,hidden,state,armor){
     ctx.setTransform(scale,0,0,scale,0,0)

@@ -2,6 +2,7 @@ import {translatedHtml} from '../ui/dom.js'
 import {t} from '../i18n/runtime.js'
 import {classes} from '../combat/space/classes.js'
 import {campaignTours} from './patrol.js'
+import {arsenal} from './arsenal.js'
 
 export const label=(key,args)=>translatedHtml('starfield.'+key,args)
 export const message=(key,args)=>t('starfield.'+key,args)
@@ -33,6 +34,7 @@ const paths={
   powerGraph:'M3 21h18M5 18v-4h2v4M11 18v-9h2v9M17 18V4h2v14',
   repair:'M21 5a6 6 0 0 1-7.5 7.5l-8.3 8.3a2.1 2.1 0 1 1-3-3l8.3-8.3A6 6 0 0 1 18 2l-4 4 3 3z',
   display:'M3 4h18v13H3zM8 21h8m-4-4v4M7 13v-2m5 2V8m5 5V6',
+  track:'M4 10l8-7 8 7M4 20l8-7 8 7-8-3z',
   holdRange:'M7 5H3v14h4M17 5h4v14h-4M7 12h10M9 10l-2 2 2 2m6-4 2 2-2 2',
   stop:'M5 5h14v14H5Z',loop:'M3 11V8a3 3 0 0 1 3-3h14m-4-3 4 3-4 3M21 13v3a3 3 0 0 1-3 3H4m4-3-4 3 4 3',
   logo:'M2 19 12 2l10 17-10-6-10 6Zm5 2 5-3 5 3',
@@ -57,6 +59,7 @@ const paths={
   jump:'m4 6 6 6-6 6m7-12 6 6-6 6m6-12 6 6-6 6'
 }
 export function icon(name){
+  if(Object.hasOwn(arsenal,name))name=arsenal[name][0].family
   return `<svg aria-hidden="true" viewBox="0 0 24 24" class="sf-icon"><path d="${paths[name]}"/></svg>`
 }
 
@@ -67,7 +70,7 @@ export function button(action,text,{value='',style='',hint='',off=false,pressed}
 }
 export const tool=(name,action=name,title=name)=>button(action,icon(name),{hint:label(title),style:'sf-tool'})
 export const cost=n=>`<span class="sf-cost">${icon('credits')} ${n}</span>`
-export const gunName=gun=>label('guns.'+gun.key)
+export const gunName=gun=>gun.name??label('guns.'+gun.key)
 export const role=value=>label('roles.'+value)
 export function gunArc(gun){
   if(!gun.mounts?.length)return (gun.key==='broadside'?'2 × ':'')+gun.arc+'°'

@@ -105,6 +105,30 @@ test('all six badges and energy readouts avoid the rail, fixed helm, wing panel 
   }
 })
 
+test('a charging railgun and six sector hit areas fit beside a small landscape stick',t=>{
+  const battle=approach(),[pilot,foe]=battle.units
+  for(const ship of battle.units)ship.lock=null
+  foe.lock={gun:{key:'rail'},at:battle.time+2,seconds:2.55,x:pilot.x,y:pilot.y,z:pilot.z}
+  const view=box(0,0,480,300),panel=box(0,0,130,300),helm=box(134,229,240,66)
+  const hand=box(382,147,88,141),tools=box(308,8,162,72),toast=box(228,8,139,31)
+  const frame=touchFrame(view,view,panel,helm,hand,tools,toast)
+  assert.ok(frame.meters>hand.top&&frame.meters<helm.top-10)
+  const lens=director()
+  lens.resize(view.width,view.height,frame)
+  const {badges,overlay,text}=render(t,battle,{lens,view})
+  const labels=badges.filter(area=>area.height===18)
+  assert.equal(labels.length,7)
+  const [warning,...sectors]=labels
+  assert.ok(text.some(t=>t.label.endsWith('4.0 s')&&t.x>warning.left&&t.x<warning.right))
+  for(const [i,area] of sectors.entries()){
+    for(const obstacle of [panel,helm,hand,tools,toast,warning,...sectors.slice(0,i)]){
+      assert.ok(!intersects(area,obstacle),JSON.stringify({area,obstacle}))
+    }
+    overlay.pick(battle,area.left+area.width*.5,area.top+area.height*.5)
+    assert.equal(overlay.hover,i)
+  }
+})
+
 test('portrait chart tags avoid the overcharged sector and move their tap targets with their labels',t=>{
   const battle=approach()
   const {badges,bars,overlay,text}=render(t,battle,setup(true,true))

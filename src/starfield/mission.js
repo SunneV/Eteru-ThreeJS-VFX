@@ -76,6 +76,7 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
       }
       return
     }
+    if(['track','holdRange','flank','hold','stop','course','speed'].includes(name))state.showPursuit=false
     if(name==='scan'||name==='target'||name==='nextTarget')state.bankSlot=0
     if(name==='auto'){
       save.auto=battle.auto
@@ -87,13 +88,24 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
     if(name==='volley'||name==='repair'||name==='bankAuto'||name==='track'||name==='flank')audio.play('click')
   }
   function action(name,value){
+    if(state.dialog==='tutorial'&&(name==='engage'||name==='dismiss')){
+      if(name==='engage'){
+        const {battle}=state
+        // Explicitly start pursuit. Unlike the toggle, this cannot cancel an
+        // order given in the brief instant between arrival and the briefing.
+        if(!battle||!command(battle,'track'))return
+        if(!battle.auto)command(battle,'auto')
+        save.auto=battle.auto
+        state.showPursuit=false
+        state.waypoint=null
+        audio.play('click')
+      }
+      save.briefed=true
+      commit()
+      return modal('')
+    }
     if(name==='dismiss'){
       if(state.dialog==='result')return travel.port('dock')
-      if(state.dialog==='tutorial'){
-        save.briefed=true
-        commit()
-        return modal('')
-      }
       if(state.dialog==='resetCareer'){
         resetRequest=null
         return modal(state.resetBack)
@@ -131,6 +143,7 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
     if(name==='pause'&&state.battle&&!state.battle.done)return modal('pause')
     if(name==='retry'&&state.battle?.done)return travel.launch()
     if(name==='leave')return travel.port('dock')
+    if(name==='project'&&(!state.battle||state.dialog==='result'))return travel.port('refit',value)
     if(name==='continue'){
       if(state.index===systems.length-1){
         state.tour=Math.min(currentTour(save),state.tour+1)
@@ -176,9 +189,10 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
       state.intro=left
       return
     }
+    const previous=battle.target
     const steps=Math.ceil(dt*60)
     for(let i=0;i<steps;i++)tick(battle,dt/steps)
-    if(!battle.units[battle.target].scanned)state.bankSlot=0
+    if(previous!==battle.target||!battle.units[battle.target].scanned)state.bankSlot=0
     sounds(battle)
     const hero=battle.units[0]
     drive.power=battle.done?0:hero.velocity/hero.spec.speed

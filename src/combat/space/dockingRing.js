@@ -17,10 +17,8 @@ export function dockingRing(d,small){
   }
   for(const s of [-1,1]){
     cylinder(d,carbon,.71*s,.41*s,1.52,1.45)
-    cylinder(d,shell,1.07*s,.24*s,.55,.44)
-    cylinder(d.lights,'#48a2c6',1.22*s,.1*s,.481,.442)
-    cylinder(d,carbon,1.31*s,.075*s,.374,.284)
-    cylinder(d.lights,'#b4e8fb',1.36*s,.03*s,.224,.186)
+    cylinder(d,shell,1.07*s,.165*s,.736,.631)
+    cylinder(d,carbon,1.23*s,.074*s,.579,.501)
     for(let i=0;i<n;i++){
       const anchor=i%(n/4)===0
       const pt=(r,u,h)=>[reactorX+r*Math.cos((i+u)*step),s*h,r*Math.sin((i+u)*step)]
@@ -32,4 +30,30 @@ export function dockingRing(d,small){
       }
     }
   }
+}
+
+
+// A raised hemisphere casts the horizon in front of its accretion disk
+// even when the observer looks along the deck. Both ride the inner race.
+export function singularity(batch,compact){
+  const n=compact?14:24,step=2*Math.PI/n
+  const p=(i,r,z)=>[r*Math.cos(i*step),r*Math.sin(i*step),z]
+  const disk=[],shell=[]
+  for(let i=0;i<n;i++){
+    disk.push(p(i,0,.098),p(i,.738,.098),p(i+1,.738,.098))
+    let a=p(i,.426,.094),b=p(i+1,.426,.094)
+    const cuts=compact?2:4
+    for(let j=1;j<=cuts;j++){
+      const angle=Math.PI*.5*j/cuts
+      const r=.426*Math.cos(angle),z=.094+.59*Math.sin(angle)
+      const c=p(i,r,z),d=p(i+1,r,z)
+      shell.push(a,b,c)
+      if(j<cuts)shell.push(b,d,c)
+      a=c
+      b=d
+    }
+  }
+  batch.facets('#000000',disk)
+  batch.facets('#000000',shell)
+  return [disk.length,shell.length]
 }

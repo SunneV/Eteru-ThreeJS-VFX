@@ -169,6 +169,25 @@ test('bounded reuse handles rapid salvos and releases private GPU resources exac
   assert.equal(root.children.length,2)
 })
 
+test('an overflow salvo relaunches the matching oldest emitter and drops its previous hit',t=>{
+  const {fx,event,ord,get}=battle(t)
+  const shot={...event,id:5034}
+  for(let serial=1;serial<=16;serial++)fx.shot({...shot,serial})
+  const slots=()=>ord.children.filter(g=>g.name==='Battery discharge')
+  const before=slots()
+  assert.equal(before.length,16)
+  const resource=get('Muzzle and payload').geometry
+  let disposed=0
+  resource.addEventListener('dispose',()=>disposed++)
+  fx.shot({...shot,serial:17,time:.1})
+  assert.equal(disposed,0)
+  assert.ok(slots().every((slot,i)=>slot===before[i]))
+  assert.equal(fx.hit({...shot,time:1,shield:true}),undefined)
+  assert.ok(fx.hit({...shot,serial:17,time:1.1,shield:true}))
+  fx.dispose()
+  assert.equal(disposed,1)
+})
+
 test('the rack, shell, wake and exhaust share a single clearance arc that stays fixed after launch',t=>{
   for(const id of weapons.torpedo.map(row=>row.fx)){
     const {fx,event,get,actors}=battle(t)

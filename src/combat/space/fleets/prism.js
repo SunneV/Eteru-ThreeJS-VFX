@@ -95,15 +95,27 @@ function dust(d,random,count,[x,y,z],inner,outer,size,flat=1){
 
 // Splinter. One long lance above two blades that converge on its point.
 function splinter(d,small){
-  const random=stream(41,5),{finish}=machine(d)
-  stone(d,random,night,[-1.97,.47,0],[3.82,.03,0],.37,{belly:.19,flat:.65,neck:.57})
+  const random=stream(41,5),{finish,turn}=machine(d)
+  stone(d,random,night,[-2.216,.561,0],[3.287,.048,0],.389,{belly:.21,flat:.711,neck:.637})
+  // The collimator spins around the fixed axial port. Keep a substantial
+  // socket under the emitter while the rest of the crystals open to fire.
+  turn(shaft,.876,0,()=>{
+    stone(d,random,ice,[1.926,0,0],[3.918,0,0],.151,
+      {sides:6,belly:.581,neck:.935,slim:.591})
+    for(const s of both){
+      spar(d,frost,[1.431,s*.366,.056*s],[3.574,s*.071,0],.116)
+      spar(d,wine,[1.823,s*.056,.319*s],[3.32,0,s*.081],.072)
+      spar(d,night,[1.532,s*.381,.047*s],[1.823,s*.056,.319*s],.066)
+    }
+  })
   for(const s of both){
-    stone(d,random,ice,[-2.75,-.17,1.95*s],[2.68,-.08,.54*s],.51,{flat:.41,up:[.2,0,1],belly:.22,neck:.51,slim:.89})
-    stone(d,random,wine,[-2.24,.63,2.68*s],[.82,-.06,1.32*s],.24,{sides:small?4:6,flat:.31,up:[.3,.1,1],belly:.27})
-    stone(d,random,night,[-2.35,.2,.55*s],[-.55,.3,.32*s],.17)
-    rail(d,night,[-1.92,.54,2.5*s],[-.99,-.11,1.04*s],[.44,0,0],[0,.09,-.09*s])
-    rail(d,ice,[-1.72,.23,.14*s],[-.56,-.11,1.45*s],[.32,0,0],[0,.13,0])
+    stone(d,random,ice,[-2.862,-.342,1.982*s],[2.68,-.08,.54*s],.572,{flat:.39,up:[.2,0,1],belly:.264,neck:.619,slim:.696})
+    stone(d,random,wine,[-2.041,.937,2.608*s],[.82,-.06,1.32*s],.285,{sides:small?4:6,flat:.31,up:[.3,.1,1],belly:.27})
+    stone(d,random,night,[-2.673,.375,.748*s],[-.349,.221,.295*s],.207,{sides:small?4:5})
+    rail(d,night,[-1.861,.852,2.462*s],[-.961,-.337,1.496*s],[.44,0,0],[0,.09,-.09*s])
+    rail(d,ice,[-1.861,.438,.116*s],[-.64,-.18,1.46*s],[.32,0,0],[0,.13,0])
     if(!small){
+      truss(d,[-1.854,.756,2.35*s],[.372,.015,1.492*s],[-2.186,-.246,1.956*s],[.524,-.197,1.112*s],4,.067)
       rail(d,ice,[.95,.28,.07*s],[1.84,-.04,.81*s],[.44,0,0],[0,.05,.058*s])
       rail(d,wine,[-1.64,.06,1.77*s],[2.07,.04,.68*s],[0,0,.074*s],[0,.08,0])
       rail(d,frost,[-1.1,-.38,1.02*s],[1.77,-.21,.32*s],[0,0,.105*s],[0,.056,0])
@@ -111,14 +123,10 @@ function splinter(d,small){
     d.vent(cyan,-2.35,-.2,1.72*s,.11)
   }
   stone(d,random,wine,[-2.04,-1.29,0],[1.47,-.34,0],.35,{flat:.4,belly:.21})
-  const colors=[gold,fire,gold,fire,cyan]
-  for(let i=0;i<5;i++){
-    const a=random()*PI*2,b=(i-2)*.52,v=[sin(b),cos(b)*cos(a),cos(b)*sin(a)].map(q=>q*.3*(1.35-.12*i))
-    stone(d.lights,random,colors[i],[-.62-v[0],-.08-v[1],-v[2]],[-.62+v[0],-.08+v[1],v[2]],.156,{sides:5,belly:.4,neck:.6,slim:.94,up:[v[1],v[2],v[0]+.01]})
-  }
+  core(d,-.593,.351)
   d.vent(fire,-1.05,-.08,0,.2)
   const fixed=d.ends.length
-  if(!small)dust(d,random,6,[-.8,-.05,0],.45,1.05,.11)
+  if(!small)dust(d,random,5,[-.8,-.05,0],.45,1.05,.11)
   return finish(fixed)
 }
 

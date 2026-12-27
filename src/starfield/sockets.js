@@ -50,7 +50,7 @@ function mount(key,gun,side=0){
 const wings=(first,angle,arc)=>[[first,angle,arc],[first+1,-angle,arc]]
 const broadside=Symbol('flanks')
 const plans={
-  shrike:[wings(3,24,94),[0,0,74]],
+  shrike:[[0,0,74],wings(3,24,94)],
   kestrel:[[0,0,64],[3,21,110],[4,-21,110]],
   manta:[wings(3,34,112),[0,0,136],[5,180,98]],
   caldera:[[4,0,84],[1,-19,76],[0,21,112]],
@@ -121,9 +121,9 @@ export function sockets(key,loadout){
   for(const [index,entry] of loadout.entries()){
     if(entry==null)continue
     const weapon=entry.key??entry
-    const id=entry.id??weapon
+    const id=entry.id??weapon,gauge=entry.size,grade=entry.grade
     const bank=entry.mounts?entry:plan[index]
-    for(const gun of bank.mounts)mounted.push({...gun,weapon,id,pivot:new Vector3().copy(gun.pivot)})
+    for(const gun of bank.mounts)mounted.push({...gun,weapon,id,gauge,grade,pivot:new Vector3().copy(gun.pivot)})
   }
   return mounted
 }

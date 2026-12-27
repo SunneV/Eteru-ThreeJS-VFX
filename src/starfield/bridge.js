@@ -14,14 +14,14 @@ import {canReinforce,obstruction} from './tactics.js'
 import {button,icon,tool,label,shipName,pressed,readout,gunName,gunArc,gunRange,message} from './instruments.js'
 
 function battery(gun,i,banks){
-  const n=gun.slot+1,name=gunName(gun)+(gun.price?' II':'')
-  const stats=gunRange(gun)+' km · '+gunArc(gun),energy=label('energy')+' '+gun.energy
-  const hint=label('fire')+' · '+name+' · '+energy+' · '+stats
+  const n=gun.slot+1,name=gunName(gun)+(gun.grade?' II':'')
+  const range=gunRange(gun)+' km',arc=' · '+gunArc(gun),energy=label('energy')+' '+gun.energy
+  const hint=label('fire')+' · '+name+' · '+energy+' · '+range+arc
   const next=(i+1)%banks.length,other=banks[next]
   const select=button('selectOwn','<kbd>'+n+'</kbd>'+icon(gun.key),{
     value:next,off:banks.length===1,style:'sf-select',
     hint:label('selectGun')+' · '+(other.slot+1)+' · '+gunName(other)})
-  const text='<strong>'+name+'</strong><b></b><small>'+stats+'</small><i></i>'
+  const text='<strong>'+name+'</strong><b></b><small>'+range+'<span>'+arc+'</span></small><i></i>'
   const main=button('fire',text,{value:i,style:'sf-weapon',hint,pressed:i===0})
   const auto=button('bankAuto',icon('loop'),{value:i,style:'sf-auto',hint:label('useAuto')+' · '+name,pressed:true})
   return '<div class="sf-socket">'+select+main+auto+'</div>'
@@ -43,8 +43,8 @@ export function bridge(battle){
         ${shipScope(false)}
         <div class="sf-rack">${hero.spec.loadout.map(battery).join('')}</div>
         <div class="sf-volley">
-          ${button('volley','<kbd>V</kbd> '+label('volley'))}
-          ${button('auto',icon('loop')+label('auto'),{pressed:battle.auto})}
+          ${button('volley','<kbd>V</kbd><span>'+label('volley')+'</span>',{hint:label('volley')})}
+          ${button('auto',icon('loop')+'<span>'+label('auto')+'</span>',{hint:label('auto'),pressed:battle.auto})}
         </div>
         <div class="sf-watch-title"><small class="sf-station">${label('crew')}</small><small>+${label('xp')}</small></div>
         ${watch()}

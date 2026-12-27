@@ -79,6 +79,7 @@ export function updatePanel(root,state){
     readout(panel.querySelector('.sf-target b'),'')
     if(panel.dataset.key){
       panel.dataset.key=''
+      delete panel.dataset.contact
       panel.querySelector('.sf-log').replaceChildren()
     }
     return
@@ -87,7 +88,11 @@ export function updatePanel(root,state){
   const issue=scanIssue(hero,foe),side=facing(foe,hero)
   vitals(panel,foe,side)
   const name=shipName(foe.key)
-  readout(panel.querySelector('.sf-target strong'),name)
+  const title=panel.querySelector('.sf-target strong')
+  if(title.textContent!==name){
+    title.title=name
+    readout(title,name)
+  }
   updateRange(panel.querySelector('.sf-target b'),battle)
   readout(panel.querySelector('.sf-sensor small'),message('sector',{n:side+1}))
   const scan=panel.querySelector('[data-sf=scan]')
@@ -97,17 +102,19 @@ export function updatePanel(root,state){
   scan.setAttribute('aria-label',scan.title)
   readout(scan.querySelector('span'),intel?Math.ceil(foe.scanned/rate)+' s':message('scan'))
   const contactKey=intel?foe.key:''
-  if(panel.dataset.key!==contactKey){
+  const id=intel?String(foe.id):''
+  if(panel.dataset.key!==contactKey||panel.dataset.contact!==id){
+    panel.dataset.contact=id
     panel.dataset.key=contactKey
     panel.querySelector('.sf-log').innerHTML=intel?foe.spec.loadout.map((gun,i)=>
-      button('selectGun',icon(gun.key)+'<span>'+gunArc(gun)+'</span>',{value:i,pressed:i===bankSlot,
+      button('selectGun',icon(gun.key)+'<span>'+gunArc(gun).replaceAll(' ','')+'</span>',{value:i,pressed:i===bankSlot,
         hint:gunName(gun)+' · '+gunArc(gun)+' · '+gunRange(gun)+' km'})).join(''):''
   }
   panel.querySelectorAll('[data-sf=selectGun]').forEach((el,i)=>pressed(el,i===bankSlot))
   if(intel){
     const cycle=panel.querySelector('[data-sf=cycleGun]')
     const gun=foe.spec.loadout[bankSlot]??foe.spec.loadout[0]
-    const key=foe.key+'/'+gun.id
+    const key=id+'/'+foe.key+'/'+gun.id
     if(cycle.dataset.value!==key){
       cycle.dataset.value=key
       cycle.innerHTML=icon(gun.key)+'<b>'+gun.arc+'°</b>'+icon('next')

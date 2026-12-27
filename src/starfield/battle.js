@@ -2,9 +2,11 @@ import {collapse,isCapital} from '../combat/space/finale.js'
 import {outfit,weapons} from './catalog.js'
 import {available,posting} from './patrol.js'
 import {pruneVolley,systemsOrder} from './commands.js'
-import {moduleHit} from './damage.js'
+import {moduleHit,moduleTime} from './damage.js'
+import {massFactor} from './arsenal.js'
 import {incomingOrigin,recordOrigin,reflectionPoint} from './discharge.js'
 import {guard} from './crew.js'
+import {deflects} from './fieldTypes.js'
 import {trackedContact} from './approach.js'
 import {navigate,pilot} from './flight.js'
 import {blockRound,moveRocks} from './obstacles.js'
@@ -19,7 +21,7 @@ export function battleFor(save,index,tour=0){
   return {index,tour,units,target:1,auto:save.auto,steer:0,course:0,broadside:false,cruise:false,standoff:null,
     enabled:units[0].spec.loadout.map(()=>true),volley:null,sweep:null,
     seed:1431+save.wins*127+index*17+tour*9109,practice:{energy:0,hits:0,turn:0,distance:0,blocks:0,faults:0},
-    pending:[],events:[],serial:0,time:0,done:null,finishAt:Infinity,paid:false}
+    bursts:[],pending:[],events:[],serial:0,time:0,done:null,finishAt:Infinity,paid:false}
 }
 
 export function nextTarget(battle){
@@ -39,29 +41,62 @@ function fire(battle,unit,target,gun,section=null,solution=null){
     if(!unit.id)battle.practice.energy+=gun.energy
     unit.gate=battle.time+.31
   }
-  const miss=solution?.endpoint
+  const count=wing?1:gun.burst??1
+  const ammo=count>1?{...gun,shield:gun.shield/count,hull:gun.hull/count}:gun
+  if(count>1){
+    const first=battle.time
+    battle.bursts.push({first,source:unit.id,target:target.id,gun:ammo,index:1})
+  }
+  emit(battle,unit,target,ammo,section,solution?.endpoint)
+  return true
+}
+
+// Later shots in a burst leave the real barrel, not a world-space copy of
+// the first muzzle position. A disabled mount or an evasive turn can break
+// the burst. The capacitor has already been spent for the whole trigger.
+function continueBursts(battle){
+  let keep=0
+  for(const entry of battle.bursts){
+    const {gun,source,target,first}=entry
+    const unit=battle.units[source],foe=battle.units[target]
+    if(!unit.hp||!foe.hp||moduleTime(unit,gun.id)>0)continue
+    if(battle.time+1e-8>=first+entry.index*gun.gap){
+      const gap=distance(unit,foe)
+      if(!firingMount(gun,bearing(unit,foe))||gap>gun.range||gap<gun.min)continue
+      emit(battle,unit,foe,gun)
+      entry.index++
+    }
+    if(entry.index<gun.burst)battle.bursts[keep++]=entry
+  }
+  battle.bursts.length=keep
+}
+
+function emit(battle,unit,target,gun,section,miss){
+  const wing=!!section
+  const magnitude=wing?1:massFactor(gun.size)*(gun.grade?1.08:1)
   const power=wing?section.power:unit.id?.77+.029*battle.index:1
   const event={type:'shot',source:unit.id,target:target.id,serial:++battle.serial,
-    id:gun.fx,weapon:gun.key,station:gun.id??gun.key,wing,power,miss,time:battle.time}
+    id:gun.fx,weapon:gun.key,magnitude,station:gun.id??gun.key,wing,power,miss,time:battle.time}
   if(wing)event.fighters=section.fighters
   recordOrigin(event,gun,unit,target)
   event.flight=clamp(distance(wing?event.origin:unit,miss??target)/gun.speed,.13,2.4)
   blockRound(battle,event,target)
   battle.events.push(event)
   if(!event.miss)battle.pending.push({at:battle.time+event.flight,event,gun})
-  return true
 }
 
 function intercept(battle,event,gun,defender,attacker){
   const aim=attacker.lock??battle.units[attacker.id?0:battle.target]
   const origin=incomingOrigin(event,gun,attacker,aim,battle.time)
   const side=facing(defender,origin)
-  const ability=defender.sectors[side]>0?guard(defender,event,battle.seed):''
+  const protectedSide=defender.sectors[side]>0
+  const crown=protectedSide&&attacker.hp>0&&deflects(defender,event)
+  const ability=crown?'reflect':protectedSide?guard(defender,event,battle.seed):''
   if(ability==='reflect'&&attacker.hp>0){
     const flight=clamp(distance(defender,attacker)/gun.speed,.25,2.4)
     const deflection=reflectionPoint(defender,origin)
     const bounce={type:'shot',serial:++battle.serial,source:defender.id,target:attacker.id,origin:deflection,
-      id:gun.fx,weapon:gun.key,ricochet:true,flight,power:event.power*.65,time:battle.time}
+      id:gun.fx,weapon:gun.key,ricochet:true,flight,magnitude:event.magnitude,power:event.power*.65,time:battle.time}
     blockRound(battle,bounce,attacker)
     battle.events.push(bounce)
     if(!bounce.miss)battle.pending.push({at:battle.time+bounce.flight,event:bounce,gun})
@@ -70,7 +105,7 @@ function intercept(battle,event,gun,defender,attacker){
   }
   const hit=impact(defender,origin,gun,event.power)
   hit.origin=origin
-  if(ability==='surge'&&hit.shield){
+  if(ability==='surge'&&hit.shield&&!hit.ability){
     defender.cool[hit.side]=0
     defender.sectors[hit.side]+=Math.max(0,defender.spec.shield-defender.sectors[hit.side])*.36
     hit.ability=ability
@@ -95,7 +130,7 @@ function resolveShots(battle){
       battle.practice.faults++
       pruneVolley(battle,defender)
     }
-    events.push({type:'hit',serial,source,target,power,time,...damage})
+    events.push({type:'hit',serial,source,target,power,time,magnitude:event.magnitude,...damage})
     if(defender.hp<=0){
       defender.deadAt=time
       defender.flashAt=time+collapse(defender.key)
@@ -104,6 +139,7 @@ function resolveShots(battle){
         battle.done=target?'won':'lost'
         battle.finisher={source,target,gun}
         battle.finishAt=Math.max(time+2.55,defender.flashAt+1.63)
+        battle.bursts.length=0
         pending.length=0
         return
       }
@@ -111,6 +147,14 @@ function resolveShots(battle){
     }
   }
   pending.length=keep
+}
+
+// Save for a heavy discharge only while it can bear on the target.
+// Manual fire, disabled slots and impossible reserve settings bypass it.
+function awaitingCharge(unit,target,gun){
+  if(gun.size!=='L'&&gun.size!=='XL')return false
+  const issue=obstruction(unit,target,gun)
+  return !issue||issue==='power'
 }
 
 function attack(battle,unit,target){
@@ -146,10 +190,18 @@ function attack(battle,unit,target){
     }
     if(!battle.auto)return
   }
+  const reserve=unit.spec.capacity*unit.reserve/100
   for(let i=0;i<guns.length;i++){
     const slot=(i+(unit.nextGun||0))%guns.length
-    if(!unit.id&&(!battle.enabled[slot]||unit.energy-guns[slot].energy<unit.spec.capacity*unit.reserve/100))continue
-    if(fire(battle,unit,target,guns[slot])){unit.nextGun=(slot+1)%guns.length;break}
+    const gun=guns[slot]
+    if(!unit.id){
+      if(!battle.enabled[slot]||gun.energy>unit.spec.capacity-reserve)continue
+      if(unit.energy-gun.energy<reserve){
+        if(awaitingCharge(unit,target,gun)){unit.nextGun=slot;return}
+        continue
+      }
+    }
+    if(fire(battle,unit,target,gun)){unit.nextGun=(slot+1)%guns.length;break}
   }
 }
 
@@ -235,6 +287,7 @@ export function tick(battle,dt){
   resolveShots(battle)
   if(battle.done)return
   for(const ship of battle.units)if(ship.hp>0)powerTick(ship,dt)
+  if(battle.bursts.length)continueBursts(battle)
   flySquadrons(battle,dt)
   for(const ship of battle.units){
     if(ship.hp<=0)continue

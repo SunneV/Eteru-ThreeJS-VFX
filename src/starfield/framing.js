@@ -59,9 +59,61 @@ export function needsInsert(wreck,position,screen,width,height){
   return distance>size*10.4||distance<size*2.9
 }
 
-// Look past the breaking hull towards the firing ship. Hold one side
-// of the line of fire and let the reactor pulse motivate the pullback.
-export function wreckShot(wreck,other,time,focus){
+// Fire control may immediately switch targets. Keep the current insert
+// until its flash and first debris have cleared, even on a double kill.
+export function breakingHull(battle,active){
+  const {time,units}=battle
+  if(active&&units[active.id]===active&&!active.hp&&time<active.flashAt+.86)return active
+  let next=null
+  for(const ship of units){
+    if(ship.hp||ship.deadAt>time||time-ship.deadAt>.18||!Number.isFinite(ship.flashAt))continue
+    if(!next||ship.radius>next.radius)next=ship
+  }
+  return next
+}
+
+// Choose the side once on a cut. The firing ship may still turn while
+// the camera follows the wreck through the blast. Test both ends of the
+// dolly for foreground rocks and the surviving hulls before committing.
+export function wreckView(wreck,other,battle,scale){
+  const axis=Math.atan2(wreck.x-other.x,wreck.z-other.z)
+  const hand=sin(axis+other.heading+Math.PI*.5)<0?-1:1
+  const size=max(...classes[wreck.key].radii)
+  const range=max(10,size*3.94)
+  const flare=(wreck.flashAt??wreck.deadAt+.92)-wreck.deadAt
+  function mask(body,age,yaw,tilt,span){
+    if(body.hp<=0||body===wreck)return 0
+    const dt=age-(battle.time-wreck.deadAt)
+    const x=body.x+(body.vx??0)*dt-wreck.x-cos(wreck.heading)*wreck.velocity*age*.35
+    const y=body.y-wreck.y-(wreck.climb??0)*age*.35
+    const z=body.z+(body.vz??0)*dt-wreck.z-sin(wreck.heading)*wreck.velocity*age*.35
+    const depth=(x*sin(yaw)+z*cos(yaw))*cos(tilt)+y*sin(tilt)
+    if(depth<=0||depth>span+body.radius)return 0
+    const pad=body.radius*1.12+size*.42*max(0,1-depth/span)
+    return max(0,1-(x*x+y*y+z*z-depth*depth)/(pad*pad))
+  }
+  let best,score=Infinity
+  for(const lift of [0,.38,.72])for(const side of [hand,-hand]){
+    let blocked=0
+    for(const age of [0,flare,flare+.86]){
+      const yaw=axis+side*(age===0?.44:.68),tilt=.17+.048*age+lift
+      const span=range*scale*(age>flare?1.37:1)
+      for(const field of [battle.rocks??[],battle.units]){
+        for(const body of field)blocked+=mask(body,age,yaw,tilt,span)
+      }
+    }
+    if(blocked<score){
+      best={axis,side,lift,range}
+      if(!blocked)return best
+      score=blocked
+    }
+  }
+  return best
+}
+
+// Look past the breaking hull towards the firing ship. Let the reactor
+// pulse motivate the pullback.
+export function wreckShot(wreck,view,time,focus){
   const age=max(0,time-wreck.deadAt)
   const flare=time-(wreck.flashAt??wreck.deadAt+.92)
   const out=min(1,max(0,(flare+.31)/1.49))
@@ -69,12 +121,9 @@ export function wreckShot(wreck,other,time,focus){
   const drift=age*.35
   focus.set(wreck.x+cos(wreck.heading)*wreck.velocity*drift,
     wreck.y+(wreck.climb??0)*drift,wreck.z+sin(wreck.heading)*wreck.velocity*drift)
-  const axis=Math.atan2(wreck.x-other.x,wreck.z-other.z)
-  const hand=sin(axis+other.heading+Math.PI*.5)<0?-1:1
-  const yaw=axis+hand*(.44+.23*(1-Math.exp(-age*.91))+.09*pull)
-  const tilt=.17+.048*age+.07*pull
-  const size=max(...classes[wreck.key].radii)
-  return {yaw,tilt,range:max(10,size*3.94)*(1+.37*pull)}
+  const yaw=view.axis+view.side*(.44+.23*(1-Math.exp(-age*.91))+.09*pull)
+  const tilt=.17+.048*age+.07*pull+view.lift
+  return {yaw,tilt,range:view.range*(1+.37*pull)}
 }
 
 // Refit the same subject pair after changing the elevation.

@@ -1,5 +1,6 @@
 import {button,icon,label,gunName,cost,shipName,tourName} from './instruments.js'
 import {systems} from './catalog.js'
+import {awards} from './careerBar.js'
 import {duty,milestones} from './crew.js'
 
 function showcase(battle){
@@ -17,7 +18,7 @@ function showcase(battle){
   return `<div class="sf-recap">
     <a class="sf-feature" href="?${scene.toString().replaceAll('&','&amp;')}" target="_blank" rel="noopener">
       ${icon('camera')} Eteru VFX · Space Combat ↗</a>
-    <div>${guns.map(gun=>link(gun.fx,gunName(gun)+(gun.price?' II':''))).join('')}${link(hero.spec.fieldId,label('shield'))}</div>
+    <div>${guns.map(gun=>link(gun.fx,gunName(gun)+(gun.grade?' II':''))).join('')}${link(hero.spec.fieldId,label('shield'))}</div>
   </div>`
 }
 
@@ -37,7 +38,7 @@ function line(row,i){
     <small>${next?xp+' / '+next:label('max')}</small></div></div>`
 }
 
-export function result({battle,reward,saveIssue}){
+export function result({battle,reward,saveIssue,save}){
   const victory=battle.done==='won',finished=battle.index===systems.length-1
   const info=victory?'+'+cost(reward):label('lossInfo')
   const go=victory?'continue':'retry'
@@ -49,6 +50,7 @@ export function result({battle,reward,saveIssue}){
     <p data-save-status role="alert" class="sf-save-alert" ${saveIssue?'':'hidden'}>${saveIssue?label(saveIssue):''}</p>
     ${victory?'<div class="sf-earned">'+(battle.promotions??[]).map(line).join('')+'</div>':''}
     ${victory&&finished?'<p>'+label('final')+' · '+tourName((battle.tour??0)+1)+'</p>':''}
+    ${victory&&battle.firstClear?awards(save):''}
     ${showcase(battle)}
     <div class="sf-report-actions">
       ${button('leave',icon('hangar')+label('leave'))}

@@ -1,11 +1,12 @@
 import {translatedHtml} from '../ui/dom.js'
 import {languageSlot} from '../ui/languageMenu.js'
-import {yard,outfit} from './catalog.js'
+import {launchIssue,yard,outfit} from './catalog.js'
 import {quote} from './campaign.js'
 import {overhaul,rebate} from './shipyard.js'
 import {strengths,readiness,supportSlots} from './readiness.js'
 import {map} from './briefing.js'
 import {armory} from './refit.js'
+import {careerBar} from './careerBar.js'
 import {scopeCanvas} from './telemetry.js'
 import {button,icon,tool,cost,label,shipName,code,gunArc,gunName,gunRange,role} from './instruments.js'
 
@@ -20,11 +21,11 @@ function mast({view,save}){
 }
 
 function armament(model,current,active){
-  const guns=model.slots.map(({slot,weapon,mounts})=>{
+  const guns=model.slots.map(({slot,weapon,mounts,size})=>{
     const gun=model.loadout.find(g=>g.slot===slot)
-    const name=gun?gunName(gun)+(gun.price?' II':''):label('empty')
+    const name=gun?gunName(gun)+(gun.grade?' II':''):label('empty')
     const stats=gun?gunRange(gun)+' km':'—'
-    return '<li>'+button('rack','<kbd>'+(slot+1)+'</kbd>'+icon(weapon||'next')+'<b>'+name+
+    return '<li>'+button('rack','<kbd>'+(slot+1)+' · '+(size??'S')+'</kbd>'+icon(weapon||'next')+'<b>'+name+
       '</b><span>'+stats+'</span><span>'+gunArc({mounts})+'</span>',{value:slot,pressed:slot===current})+'</li>'
   })
   const aux=supportSlots(model,active)
@@ -35,9 +36,10 @@ function armament(model,current,active){
 const keyCap=()=>'<kbd>'+label('spaceKey')+'</kbd>'
 function purchase(model,save){
   const key=model.key
-  if(save.ship===key)return model.loadout.length
-    ?button('proceed',keyCap()+label('undock')+icon('next'),{style:'sf-primary'})
-    :button('view',label('needGun'),{value:'refit',style:'sf-primary'})
+  if(save.ship===key){
+    const reason=launchIssue(model)
+    return button('proceed',keyCap()+label(reason||'undock')+icon('next'),{style:'sf-primary'})
+  }
   const own=save.ships.includes(key),price=quote(save,'ship',key),off=save.credits<price
   const text=own?label('equip'):label('buy')+cost(price)
   const warning=off?' <small>'+label('missing',{n:price-save.credits})+'</small>':''
@@ -68,16 +70,18 @@ function hangar(state){
       <div class="sf-orbit">${tool('prev')}${tool('next')}<span>${label('rotate')}</span>${tool('reset')}</div>
     </section>
     <aside class="sf-panel sf-details">
-      <div class="sf-dossier"><div class="sf-row"><h2>${label('stats')}</h2>
-        ${save.ship===preview?'<span class="sf-badge">'+icon('check')+label('equipped')+'</span>':''}</div>
-        <p>${label('ships.'+preview)}</p>
+      <div class="sf-hangar-body">
+        <div class="sf-dossier"><div class="sf-row"><h2>${label('stats')}</h2>
+          ${save.ship===preview?'<span class="sf-badge" title="'+label('equipped')+'">'+icon('check')+'<span>'+label('equipped')+'</span></span>':''}</div>
+          <p>${label('ships.'+preview)}</p>
+        </div>
+        <div class="sf-hangar-schematic">${scopeCanvas('yard')}</div>
+        ${strengths(model,outfit(save))}
+        ${button('edit',icon('core')+label('cores.'+model.core),{value:-2,style:'sf-core',off:preview!==save.ship})}
+        <div class="sf-arsenal"><div class="sf-row"><h2>${label('weapons')}</h2>
+          ${button('edit',icon('refit')+label('refit'),{value:state.rack,style:'sf-link',off:preview!==save.ship})}</div>
+          ${armament(model,state.rack,preview===save.ship)}</div>
       </div>
-      <div class="sf-hangar-schematic">${scopeCanvas('yard')}</div>
-      ${strengths(model,outfit(save))}
-      ${button('edit',icon('core')+label('cores.'+model.core),{value:-2,style:'sf-core',off:preview!==save.ship})}
-      <div class="sf-arsenal"><div class="sf-row"><h2>${label('weapons')}</h2>
-        ${button('edit',icon('refit')+label('refit'),{value:state.rack,style:'sf-link',off:preview!==save.ship})}</div>
-        ${armament(model,state.rack,preview===save.ship)}</div>
       <div class="sf-actions">${purchase(model,save)}</div>
     </aside>
     <nav aria-label="${label('choose')}" class="sf-ribbon">${ribbon(state)}</nav>
@@ -88,10 +92,10 @@ function dock(state){
   const {save,view}=state,ship=outfit(save)
   const flight=view==='orbit'
   const heading=flight?'orbit':'port'
-  const ready=!!ship.loadout.length
-  const prompt=label(ready?(flight?'pickRoute':'undock'):'needGun')
+  const prompt=label(launchIssue(ship)||(flight?'pickRoute':'undock'))
   return `<div class="sf-berth">
     <div class="sf-window" data-orbit></div>
+    ${flight?'':careerBar(save)}
     <div class="sf-dock-heading">
       <small>${icon('logo')}${label(heading)} <i></i> ${role(ship.role)}</small>
       <h1>${shipName(ship.key)}</h1>

@@ -47,38 +47,47 @@ const bulb=(d,color,x,y,z,r,options)=>d.tube(color,{sides:6,steps:2,light:1,...o
 
 // Lamprey. A hooked mouth on a bent spine, two sickles swept forward.
 function lamprey(d,small){
-  const steps=small?2:3,sides=small?8:12
+  const steps=small?2:3,sides=small?7:11
   const body=[[-1.7,.02,0,.13,.12],[-.95,.05,0,.3,.29],[0,.16,0,.46,.42],[.8,.2,0,.43,.42],[1.5,.08,0,.3,.33],[2.02,0,0,.25,.28]]
   const at=outline(body)
   d.tube(hide,{sides,steps},...body)
-  carapace(d,at,{from:1.72,to:-1.35,count:small?4:6,sides:small?6:8,spike:small?0:.26,reach:1.62})
+  carapace(d,at,{from:1.72,to:-1.35,count:small?4:6,sides:small?5:7,spike:small?0:.25,reach:1.731,flare:.33})
   d.tube(plum,{sides:small?6:8,steps,sway:.5,seed:2},[-1.5,.03,0,.17,.14],[-2.3,.16,0,.11,.08],[-3,.52,0,.12,.035],[-3.5,1.02,0,.07,.015],[-3.6,1.32,0,0,0])
   // The mouth: a hot throat behind four hooks that spread before a bite.
   d.tube(ink,{sides:10,steps:1},[1.95,0,0,.3,.32],[2.13,0,0,.33,.35])
   bulb(d,rose,2.13,0,0,.26,{sides:8,light:1.74})
   for(let i=0;i<4;i++){
     const a=PI*(.25+.5*i),y=cos(a),z=sin(a)
-    d.tube(i%2?horn:tusk,{sides:6,steps,gape:.34,light:-1,up:[0,y,z],seed:i},[1.67,.24*y,.26*z,.14,.16],
-      [2.28,.51*y,.57*z,.15,.13],[2.79,.65*y,.57*z,.12,.065],[3.91,.16*y,.14*z,0,0])
+    d.tube(i%2?teal:horn,{sides:6,steps,gape:.34,light:-1,up:[0,y,z],seed:i},
+      [1.67,.24*y,.26*z,.154,.172],[2.251,.655*y,.621*z,.142,.137],
+      [2.827,.816*y,.749*z,.087,.119],[3.321,.633*y,.644*z,.046,.054],[3.891,.139*y,.091*z,0,0])
+    // Hooks follow the gape at the attachment point, even when the
+    // mouth snaps shut. The lumen remains clear for the pulse emitter.
+    for(let j=0;j<(small?1:3);j++){
+      const u=j*.178
+      d.tube(tusk,{sides:4,steps:1,light:-4,seed:.155+.026*j,up:[1,0,0]},
+        [2.538+u,(.724+.013*j)*y,(.691+.009*j)*z,.068,.054],
+        [2.46+u,(.397+.061*j)*y,(.371+.044*j)*z,0,0])
+    }
   }
-  d.tube(teal,{sides:small?6:8,steps,sway:.13,light:-1},[.64,.52,0,.31,.11],[-.21,.85,0,.14,.064],[-1.26,.98,0,.11,.029],[-2.65,.81,0,0,0])
+  d.tube(teal,{sides:small?6:8,steps,sway:.13,light:-1},[.64,.52,0,.31,.11],[-.21,.85,0,.14,.064],[-1.26,.98,0,.11,.029],[-2.363,1.008,0,0,0])
   for(const s of both){
     siphon(d,-1.12,.02,.5*s,.21)
     // Thin along the flow, broad across it: a sickle, not a wing.
-    d.tube(plum,{sides:small?8:10,steps:steps+1,sway:.2,stiff:2.2,seed:s},[.1,.2,.25*s,.18,.44],[-.58,.22,1.28*s,.12,.33],
-      [-.23,.54,2.21*s,.073,.41],[.98,.37,2.98*s,.046,.2],[3.48,-.31,2.29*s,0,0])
-    d.tube(shell,{sides:6,steps,light:-1,sway:.13,stiff:2.2,seed:s},[1.21,.22,.33*s,.13,.18],[.46,.06,1.13*s,.1,.12],[.08,.41,1.99*s,.14,.095],[.53,.47,2.71*s,.042,.041])
+    d.tube(plum,{sides:small?8:10,steps:steps+1,sway:.2,stiff:2.2,seed:s},[.1,.2,.25*s,.193,.37],[-.719,.136,1.266*s,.091,.307],
+      [-.23,.54,2.21*s,.066,.379],[.98,.37,2.98*s,.046,.2],[3.33,-.461,2.123*s,0,0])
+    d.tube(shell,{sides:6,steps,light:-1,sway:.13,stiff:2.2,seed:s},[1.21,.22,.33*s,.143,.151],[.534,.141,1.13*s,.074,.1],[.028,.462,1.99*s,.143,.069],[.53,.47,2.71*s,.042,.041])
     d.tube(flesh,{sides:6,steps,sway:.18,seed:4},[-.5,-.16,.25*s,.07,.2],[-1,-.5,.7*s,.045,.17],[-1.75,-.74,1.12*s,0,0])
     // Barbed vanes bridge the two long bones at the outer elbow.
     d.tube(horn,{sides:5,steps:2,light:-1,sway:.11,seed:s},[-.23,.49,2.13*s,.066,.16],
-      [.86,.43,2.82*s,.09,.11],[2.36,.19,2.49*s,.056,.073],[3.48,-.31,2.29*s,0,0])
+      [.86,.43,2.82*s,.071,.104],[2.276,.091,2.496*s,.05,.058],[3.33,-.461,2.123*s,0,0])
     // The aft filaments split around the tail. Fine bones over the
     // elbow fan apart, leaving a hollow between the two forearms.
-    d.tube(teal,{sides:5,steps:2,light:-1,sway:.4,seed:s},[-1.28,.17,.1*s,.071,.1],
-      [-2.32,.19,.53*s,.054,.072],[-3.29,.34,.81*s,.028,.04],[-4.22,.62,.75*s,0,0])
+    d.tube(teal,{sides:5,steps:2,light:-1,sway:.32,seed:s},[-1.28,.17,.1*s,.071,.1],
+      [-2.32,.19,.53*s,.054,.072],[-3.29,.34,.81*s,.028,.04],[-3.924,.624,1.027*s,0,0])
     for(let i=0;i<(small?3:6);i++){
       const u=i/(small?2:5),z=.81+1.24*u
-      d.tube(i%2?horn:tusk,{sides:4,steps:1,light:-3,sway:.078,seed:i},[-.48+.18*u,.26+.22*u,z*s,.041,.054],
+      d.tube(i%2?horn:tusk,{sides:4,steps:1,light:-3,sway:.078,seed:i},[-.559+.216*u,.199+.263*u,z*s,.041,.054],
         [.07-.26*u,.02+.3*u,(z-.23)*s,.032,.042],[1.08-.94*u,.15+.17*u,(z-.34)*s,.021,.027])
     }
     bulb(d,mint,1.36,.24,.27*s,.091)
@@ -89,14 +98,21 @@ function lamprey(d,small){
         [x-.29,.38-.05*i,(z+.34)*s,.065,.05],[x-.59,.33-.082*i,(z+.53)*s,0,0])
     }
     for(let i=0;i<5;i++){
-      const a=i/4,z=2.79-.38*a
-      d.tube(horn,{sides:4,steps:1,light:-1,sway:.08,seed:s},[1.16+1.52*a,.34-.36*a,z*s,.079,.049],
-        [1.32+1.52*a,.23-.36*a,(z-.37+.23*a)*s,0,0])
+      const a=i/4,z=2.782-.421*a
+      d.tube(horn,{sides:4,steps:1,light:-1,sway:.08,seed:s},[1.16+1.52*a,.386-.455*a,z*s,.079,.049],
+        [1.32+1.52*a,.221-.49*a,(z-.37+.19*a)*s,0,0])
     }
     bulb(d,mint,1.1,.26,.36*s,.045)
+    // Paired gills flush in sequence along the back of each sickle.
+    for(let i=0;i<3;i++){
+      const x=-.268+.251*i,z=2.105+.212*i
+      d.tube(mint,{sides:4,steps:1,light:1.021,seed:i*.61,up:[0,0,1]},
+        [x,.488,z*s,.013,.024],[x+.072,.591,(z+.142)*s,.041,.046],
+        [x+.106,.565,(z+.179)*s,.008,.013])
+    }
     for(let i=0;i<2;i++)d.tube(flesh,{sides:5,steps,sway:.62,seed:i*2+s},[-1.1,-.2,(.12+.2*i)*s,.05,.05],
       [-2.05,-.42-.12*i,(.3+.25*i)*s,.032,.032],[-3.2,-.35-.3*i,(.38+.4*i)*s,0,0])
-    for(let i=0;i<3;i++)bulb(d,rose,.75-.5*i,-.06-.02*i,(.43-.02*i)*s,.05)
+    for(let i=0;i<3;i++)bulb(d,rose,.75-.5*i,-.06-.02*i,(.381-.011*i)*s,.063)
   }
   return d.finish({skin:livingSkin})
 }

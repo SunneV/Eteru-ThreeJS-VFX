@@ -1,5 +1,11 @@
 import {clamp} from './tactics.js'
 
+// Each side has a bar and a fixed allowance for the numeric readout.
+export function meterHalfWidth(width,height,span=Infinity){
+  const scale=(width<690||height<585)?.13:.074
+  return Math.round(Math.min(width*scale,134,span*.5-55))+53
+}
+
 // Keep the full combat view on a desktop. On a touch device, the helm
 // is fixed to the viewport and cannot move with the projected stern.
 export function touchFrame(root,view,panel,helm,hand,tools,toast){
@@ -7,9 +13,9 @@ export function touchFrame(root,view,panel,helm,hand,tools,toast){
   const right=view.right-root.left
   const top=helm.height?helm.top-root.top:view.bottom-root.top
   const thumb=hand.width?hand.top-root.top:top
-  // A 568px landscape screen still has room for the bars to the left
-  // of the stick. Count that space, not the fraction taken by the stick.
-  const narrow=hand.width&&hand.left-panel.right<270
+  // The bars shrink with the viewport. Fit them beside the stick when
+  // possible so the top half of a short phone still fits the target.
+  const narrow=hand.width&&hand.left-panel.right<Math.min(270,meterHalfWidth(view.width,view.height)*2+6)
   const meters=Math.min(top,narrow?thumb:Infinity)-16
   // The thumb rests below the ship in portrait. Leave the low, empty
   // centre of the viewport for the grid, but stop the bars above fire.

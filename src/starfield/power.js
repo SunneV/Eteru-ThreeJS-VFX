@@ -1,4 +1,5 @@
 import {hasFaults,moduleTime,repairModules} from './damage.js'
+import {fieldFor} from './fieldTypes.js'
 
 // Twelve reactor feeds. A detent moved to one bus always comes from
 // another one. Reserve applies only to automatic weapons and repairs.
@@ -58,7 +59,8 @@ export function limits(unit){
   const pace=Math.min(1,unit.velocity/speed)
   const turn=helmRate(unit.spec)*(1+driveRatio*.78)*thrust/(1+.69*pace*pace)
   const output=(.92+.027*weapons)*(moduleTime(unit,'reactor')?.66:1)
-  return {speed,turn,restore:.12+.251*shield,cycle:1.28-.064*weapons,output}
+  const field=fieldFor(unit.spec.fieldType)
+  return {speed,turn,restore:(.12+.251*shield)*field.restore,fieldCost:.5*field.cost,cycle:1.28-.064*weapons,output}
 }
 
 export function repairState(unit){

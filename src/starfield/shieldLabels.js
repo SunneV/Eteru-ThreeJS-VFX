@@ -74,7 +74,9 @@ export function sectorLabels(ctx,lens,segments){
     const size=compact?12:clamp(Math.round(height/72),13,16)
     lens.project(ship.x,ship.y,ship.z,center)
     const diameter=Math.abs(segments[1][9].x-segments[5][9].x)
-    const close=!chart&&diameter>=(lens.safe.layout?78:150)
+    // At default zoom a titan projects to 56–76 px on compact phones.
+    // The touch layout can spread the badges into free rows around it.
+    const close=!chart&&diameter>=(lens.safe.layout?52:150)
     ctx.save()
     ctx.textAlign='center'
     ctx.textBaseline='middle'

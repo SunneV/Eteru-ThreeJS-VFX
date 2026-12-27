@@ -43,8 +43,26 @@
 #starfieldStudio .sf-modal header small{color:var(--sf-cyan);font-size:.8em}
 .sf-callout{grid-template-columns:2.2em 1fr;gap:.7em}
 .sf-callout>.sf-icon{color:#89d4fb;width:1.78em;height:1.78em}
-.sf-callout:nth-child(2)>.sf-icon{color:#ffcc87}
-.sf-callout:nth-child(3)>.sf-icon{color:#74ebc7}
+.sf-callout.sf-pursuit>.sf-icon,.sf-callout:nth-child(3)>.sf-icon{color:#ffcc87}
+.sf-callout:nth-child(4)>.sf-icon{color:#74ebc7}
+.sf-cover[data-popup=tutorial] .sf-modal{overflow:hidden}
+.sf-cover[data-popup=tutorial] .sf-guide-content{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  grid-auto-rows:max-content;align-content:start;
+  scrollbar-color:#81afc8 transparent;scrollbar-width:thin;padding-right:.3em
+}
+.sf-cover[data-popup=tutorial] :is(.sf-callout,.sf-guide-row){align-content:start}
+.sf-cover[data-popup=tutorial] footer .sf-btn{min-width:0;min-height:42px;padding:.7em .82em;white-space:normal;line-height:1.28}
+.sf-cover[data-popup=tutorial] footer [data-sf=dismiss]{border:var(--sf-line)}
+.sf-cover[data-popup=tutorial] footer .sf-primary{flex:1}
+.sf-guide-flight .sf-helm [data-sf=track][aria-pressed=false],
+.sf-guide-flight .sf-volley [data-sf=auto][aria-pressed=false]{
+  outline:1px solid #ffc981;outline-offset:1px;color:#ffda94
+}
+@media(prefers-reduced-motion:no-preference){
+  .sf-guide-flight .sf-helm [data-sf=track][aria-pressed=false]{animation:sf-orders 1.6s ease-out 3}
+}
+@keyframes sf-orders{from{box-shadow:0 0 0 1px #ffcd7c88}to{box-shadow:0 0 0 7px #ffcd7c00}}
 .sf-callout p{margin-top:.3em}
 .sf-cover[data-popup=result]{background:linear-gradient(90deg,#03091240,#020711bd);backdrop-filter:blur(2px)}
 .sf-cover[data-popup=result] .sf-modal{width:min(540px,100%);padding:clamp(15px,2.1vw,32px);animation:sf-deploy .45s ease-out both;gap:1.25em}
@@ -88,16 +106,23 @@
 }
 @media(max-width:680px){
   .sf-cover[data-popup=tutorial] .sf-modal{width:100%}
+  .sf-cover[data-popup=tutorial] footer .sf-btn{padding:.68em .53em;overflow-wrap:anywhere}
+  .sf-cover[data-popup=tutorial] footer [data-sf=dismiss]{max-width:37%}
   .sf-cover{padding:10px}
   .sf-modal{padding:1.2em}
   .sf-modal .sf-report-actions{display:grid;grid-template-columns:auto auto 1fr}
   .sf-report-actions .sf-btn{padding:.75em .65em}
   .sf-merit{gap:.4em;grid-template-columns:1.7em 1fr 5.2em}
 }
-@media(max-height:535px) and (min-width:600px){
+@media(max-height:535px) and (min-width:530px){
   .sf-cover{padding:8px}
-  .sf-cover[data-popup=tutorial] .sf-modal{width:min(96%,720px)}
+  .sf-cover[data-popup=tutorial]{padding-inline:10px;justify-items:center}
+  .sf-cover[data-popup=tutorial] .sf-modal{width:min(100%,760px)}
   .sf-cover[data-popup=tutorial] .sf-guide-content{grid-template-columns:1fr 1fr}
+  .sf-cover[data-popup=tutorial] .sf-pursuit{grid-column:1/-1}
+  .sf-cover[data-popup=tutorial] header small{display:none}
+  #starfieldStudio .sf-cover[data-popup=tutorial] h2{font-size:1.35em}
+  .sf-cover[data-popup=tutorial] .sf-modal{gap:.52em;padding:.75em 1em}
   .sf-callout{grid-template-columns:1.54em 1fr;gap:.5em}
   .sf-callout>.sf-icon{width:1.35em;height:1.35em}
   .sf-modal footer{padding-top:.55em}

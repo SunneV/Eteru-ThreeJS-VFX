@@ -1,6 +1,8 @@
 import {graphicsMode} from './quality.js'
 import {commend,roster} from './crew.js'
-import {canMount,generators,levels,shipFor,slotsFor,systems,weapons,yard} from './catalog.js'
+import {generators,levels,shipFor,systems,weapons,yard} from './catalog.js'
+import {cargo,clearedContracts,fieldQuote,restoreMounts} from './locker.js'
+export {install,armQuote} from './locker.js'
 import {bayLimit,calibrationSteps,factoryBay,factoryCore,overhaul,rebate,refitCost,supportPrices} from './shipyard.js'
 import {available,payout} from './patrol.js'
 
@@ -9,7 +11,7 @@ export const musicLevel=value=>Number.isFinite(value)?Math.min(1,Math.max(0,valu
 const initial=yard[0].key
 const integer=(n,max,base=0)=>Number.isInteger(n)&&n>=0&&n<=max?n:base
 const valid=(list,allowed,starter)=>[...new Set([starter,...(Array.isArray(list)?list.filter(allowed):[])])]
-function kit(data,key){
+function kit(data,key,cleared=0){
   const standard=factoryCore(shipFor(key))
   const cores=valid(data?.cores,id=>typeof id==='string'&&Object.hasOwn(generators,id),'arc')
   if(!cores.includes(standard))cores.push(standard)
@@ -23,29 +25,27 @@ function kit(data,key){
   const bays=Math.max(stock,integer(data?.bays,bayLimit(ship),stock))
   const defenses=integer(data?.defenses,supportPrices.flak.length)
   const calibration=overhaul(ship,{tech}).complete?integer(data?.calibration,calibrationSteps.length):0
-  return {calibration,cores,core:cores.includes(data?.core)?data.core:standard,tech,unlocked,fitted,bays,defenses,
+  const inventory=cargo(data,ship,cleared)
+  for(const name of Object.keys(weapons)){
+    if(!inventory.stock[name]?.[1])unlocked[name]=fitted[name]=0
+  }
+  return {...inventory,calibration,cores,core:cores.includes(data?.core)?data.core:standard,tech,unlocked,fitted,bays,defenses,
     hangar:integer(data?.hangar,bays,bays),flak:integer(data?.flak,defenses,defenses)}
 }
 
 export function campaign(data={}){
   const ships=valid(data?.ships,key=>yard.some(s=>s.key===key),initial)
   const ship=ships.includes(data?.ship)?data.ship:initial
-  const racks={},grades={},berths={},active=kit(data,ship)
+  const cleared=integer(data?.cleared,systems.length)
+  const patrol=cleared===systems.length?integer(data?.patrol,1e8):0
+  const racks={},grades={},berths={},active=kit(data,ship,cleared+patrol)
   for(const key of ships){
     // A legacy career shared its upgrades across all ships it already owned.
     // Copy those purchases once, never grant them to a future acquisition.
-    const build=key===ship?active:kit(data?.berths?data.berths[key]:data,key)
+    const build=key===ship?active:kit(data?.berths||data?.stock?data.berths?.[key]:data,key,cleared+patrol)
     if(key!==ship)berths[key]=build
-    const row=data?.racks?.[key]
-    if(!Array.isArray(row))continue
-    racks[key]=slotsFor(key).map(({slot,weapon})=>{
-      const pick=row[slot]
-      return (pick===null||typeof pick==='string')&&canMount(key,slot,pick)?pick:weapon
-    })
-    grades[key]=racks[key].map((gun,i)=>gun?integer(data?.grades?.[key]?.[i],build.unlocked[gun],build.fitted[gun]):0)
+    restoreMounts({racks,grades,ship},data,shipFor(key),build)
   }
-  const cleared=integer(data?.cleared,systems.length)
-  const patrol=cleared===systems.length?integer(data?.patrol,1e8):0
   return {racks,grades,berths,ship,ships,...active,cleared,patrol,
     graphics:graphicsMode(data?.graphics),crew:roster(data?.crew),briefed:data?.briefed===true||(data?.briefed===undefined&&cleared>0),
     credits:integer(data?.credits,1e9,160),fund:integer(data?.fund,1e6),
@@ -129,9 +129,12 @@ export function quote(save,category,key){
       if(!Object.hasOwn(levels,key))return null
       return refitCost(shipFor(save.ship),key,save.tech[key])
     case 'hangar':case 'flak':return quoteSupport(save,category,key)
-    case 'arm':
+    case 'field':return fieldQuote(save,key)
+    case 'arm':{
       if(!Object.hasOwn(weapons,key))return null
-      return save.unlocked[key]?0:weapons[key][1].price
+      const part=weapons[key][1]
+      return save.stock[key]?.[1]?0:clearedContracts(save)>=part.at?part.price:null
+    }
     default:return null
   }
 }
@@ -143,7 +146,7 @@ function board(save,key){
     save.fund-=rebate(save,shipFor(key))
     save.ships.push(key)
   }
-  save.berths[save.ship]=kit(save,save.ship)
+  save.berths[save.ship]=kit(save,save.ship,clearedContracts(save))
   Object.assign(save,save.berths[key]??kit(null,key))
   delete save.berths[key]
   save.ship=key
@@ -159,7 +162,12 @@ export function equip(save,category,key){
     save.tech[key]++
     const status=overhaul(shipFor(save.ship),save)
     if(status.complete)save.fund+=status.total
+  }else if(category==='field'){
+    if(price)save.fields.push(key)
+    save.fieldType=key
   }else if(category==='arm'){
+    const pair=save.stock[key]??=[0,0]
+    if(price)pair[1]++
     save.unlocked[key]=1
     save.fitted[key]=1-save.fitted[key]
   }else if(category==='hangar'||category==='flak'){
@@ -173,27 +181,6 @@ export function equip(save,category,key){
   return true
 }
 
-// A heavy blueprint is purchased once per ship. The actual mounting and grade
-// belong to this particular position on this hull, including empty bays.
-export function install(save,slot,weapon,grade=0){
-  const key=save.ship,layout=slotsFor(key)
-  if(!Number.isInteger(slot)||!layout[slot]||!canMount(key,slot,weapon))return false
-  if(grade!==0&&grade!==1||weapon===null&&grade)return false
-  if(weapon!==null&&(typeof weapon!=='string'||!Object.hasOwn(weapons,weapon)))return false
-  const cost=grade?quote(save,'arm',weapon):0
-  if(cost===null||cost>save.credits)return false
-  const row=save.racks[key]??layout.map(item=>item.weapon)
-  const grades=save.grades[key]??row.map(gun=>save.fitted[gun]??0)
-  if(row[slot]===weapon&&grades[slot]===grade)return false
-  save.credits-=cost
-  if(grade)save.unlocked[weapon]=1
-  row[slot]=weapon
-  grades[slot]=grade
-  save.racks[key]=row
-  save.grades[key]=grades
-  return true
-}
-
 export function settle(save,battle){
   const {index,tour=0}=battle
   if(battle.paid||battle.done!=='won'||!available(save,index,tour))return 0
@@ -202,6 +189,7 @@ export function settle(save,battle){
   const reward=payout(save,index,tour)
   save.credits+=reward
   save.wins++
+  battle.firstClear=tour?(tour-1)*systems.length+index===save.patrol:index===save.cleared
   if(tour)save.patrol=Math.max(save.patrol,(tour-1)*systems.length+index+1)
   else save.cleared=Math.max(save.cleared,index+1)
   return reward

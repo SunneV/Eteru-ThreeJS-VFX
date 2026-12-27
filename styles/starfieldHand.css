@@ -13,7 +13,8 @@
 }
 .sf-airwing>div:after{position:absolute;content:"";bottom:0;left:0;width:var(--ready,0);background:currentColor;height:2px}
 .sf-airwing>div:last-child:not(:has([data-wings])){color:#ffcb98}
-.sf-airwing small:empty{display:none}
+.sf-airwing [data-wings]{min-width:3.3em;text-align:right}
+.sf-airwing small{min-width:3em;text-align:right}
 .sf-combat .sf-tools{gap:.15em}
 #starfieldStudio[data-view=battle] .sf-toast{
   bottom:auto;top:3.8vh;left:calc(50% + 6vw);max-width:42%;font-size:.92em;white-space:normal;
@@ -24,6 +25,19 @@
 .sf-hand>.sf-touch-fire[aria-pressed=true]{color:#fff3bb;box-shadow:0 0 15px #e69b2954}
 @media(max-width:550px){
   #starfieldStudio[data-view=battle] .sf-toast{font-size:11px;top:2.6vh;left:62%;max-width:41%}
+}
+@media(max-width:550px) and (any-pointer:coarse) and (orientation:landscape){
+  #starfieldStudio[data-view=battle] .sf-toast:not(.sf-save-alert){
+    top:8px;max-width:52%;padding:.2em .35em;line-height:1.2
+  }
+}
+@media(max-width:550px) and (any-pointer:coarse) and (orientation:portrait){
+  /* The first three lines fit between the target, help and wing controls. */
+  #starfieldStudio[data-view=battle] .sf-toast:not([hidden],.sf-save-alert){
+    top:max(8px,env(safe-area-inset-top));left:max(132px,38%);right:max(55px,calc(env(safe-area-inset-right) + 45px));
+    max-width:none;transform:none;padding:.2em .35em;line-height:1.2;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden
+  }
 }
 @media(any-pointer:coarse){
   #starfieldStudio .sf-mast{padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
@@ -82,7 +96,7 @@
   #starfieldStudio .sf-mast .sf-cost{margin-right:.45em}
 }
 @media(any-pointer:coarse) and (max-height:510px){
-  .sf-hand{bottom:max(12px,env(safe-area-inset-bottom));gap:9px}
+  .sf-hand{gap:9px}
   .sf-stick{--r:88px}
   .sf-hand .sf-touch-fire{width:44px;height:44px}
   #starfieldStudio .sf-console .sf-volley .sf-btn{min-height:21px}
@@ -92,12 +106,23 @@
   .sf-combat .sf-helm .sf-btn{width:36px;height:36px}
   .sf-airwing{display:flex}
 }
+@media(any-pointer:coarse) and (max-height:510px) and (min-width:460px){
+  .sf-hand{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(any-pointer:coarse) and (max-height:510px) and (min-width:460px) and (max-width:560px){
+  /* The 88px stick and the throttle share the bottom of short screens. */
+  #starfieldStudio .sf-combat .sf-helm{
+    --stick-edge:calc(96px + max(10px,env(safe-area-inset-right)));
+    right:var(--stick-edge);width:calc(100% - var(--rail) - 16px - var(--stick-edge))
+  }
+}
 @media(any-pointer:coarse){
   #starfieldStudio .sf-mast .sf-display{display:inline-flex}
   .sf-tours .sf-btn{min-width:36px;min-height:36px}
   .sf-yard .sf-shop .sf-btn[data-sf=demo]{min-height:32px}
   .sf-hangar .sf-showcase>.sf-orbit span{display:none}
   .sf-sensor [data-sf=scan]{min-height:33px;font-size:12px;padding:.2em .26em;border-color:#76c1e457}
+  .sf-scan-command{height:33px}
   .sf-socket.is-selected{grid-template-columns:32px minmax(0,1fr) 32px}
   .sf-socket .sf-weapon{overflow-wrap:anywhere;line-height:1.08;padding-inline:0}
   .sf-console .sf-socket .sf-btn{padding-inline:.11em}
@@ -126,11 +151,16 @@
 }
 @media(max-height:520px) and (any-pointer:coarse){
   .sf-sensor [data-sf=scan]{min-height:26px;font-size:11px}
+  .sf-scan-command{height:28px}
   #starfieldStudio .sf-console .sf-target .sf-tool{min-height:23px}
   .sf-console .sf-search{font-size:.98em}
   .sf-combat .sf-ship .sf-maintenance{max-height:25px}
   .sf-combat .sf-socket .sf-select,.sf-combat .sf-socket .sf-auto,.sf-combat .sf-socket .sf-weapon{min-height:29px}
   .sf-telemetry .sf-sensor,.sf-fire .sf-sensor{gap:.15em}
+}
+@media(max-height:460px) and (any-pointer:coarse){
+  .sf-combat .sf-energy{grid-template-columns:minmax(0,1fr) 36px}
+  .sf-combat .sf-energy .sf-tools{margin:0}
 }
 @media(max-height:585px),(max-width:690px){
   .sf-map .sf-details>.sf-actions,.sf-hangar .sf-details>.sf-actions{

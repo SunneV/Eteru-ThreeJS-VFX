@@ -42,7 +42,13 @@ export function training(crew){
 
 // Installed hardware consumes idle power even when auto fire is off.
 // Leaving a hardpoint empty can therefore sustain a heavy battery.
-export const standbyDraw=gun=>Math.round(gun.energy*.065*10)/10
+export function standbyDraw(gun){
+  // Heavy weapons share a coolant loop. Their extra energy is mostly
+  // drawn on discharge, so fitting two does not starve the whole deck.
+  const base=gun.size==='L'||gun.size==='XL'?Math.min(gun.energy,24):gun.energy
+  const standby=base*.065+(gun.energy-base)*.022
+  return Math.round(standby*10)/10
+}
 export function applyCrew(model,crew){
   const crewStats=training(crew)
   const gross=model.output*crewStats.reactor

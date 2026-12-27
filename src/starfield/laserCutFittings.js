@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {turbineRings} from '../combat/space/rotors.js'
+import {stoppedRings} from '../combat/space/rotors.js'
 import {disposeTree} from '../core/dispose.js'
 
 // Lights have no surface shading. Preserve nozzle coordinates in the same
@@ -21,7 +21,7 @@ export function dyingLights(actor){
 export function frozenRings(actor){
   if(!actor.unit)return
   const root=new T.Group(),frame={group:new T.Group(),unit:actor.unit}
-  const tick=turbineRings(root,[frame],{rate:1,config:{compact:true,seed:actor.plan.config.seed}})
+  const tick=stoppedRings(root,frame,{rate:1,config:{compact:true,seed:actor.plan.config.seed}})
   if(!tick)return
   tick(0)
   const [mesh]=root.children
@@ -36,8 +36,9 @@ export function frozenRings(actor){
     for(let j=0;j<length;j++){
       const index=i*length+j
       v.fromBufferAttribute(position,j)
-      if(wheel>0){
-        const scale=.53+.47/Math.hypot(v.x,v.y)
+      if(wheel){
+        const r=Math.hypot(v.x,v.y)
+        const scale=wheel>0?.53+.47/r:r<.6?.69/r:1
         v.x*=scale;v.y*=scale
       }
       v.applyMatrix4(matrix)

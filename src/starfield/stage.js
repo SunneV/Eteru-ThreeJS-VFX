@@ -4,7 +4,7 @@ import {disposeTree} from '../core/dispose.js'
 import {graphicsQuality} from './quality.js'
 import {shieldTint} from './shieldStyle.js'
 import {director} from './camera.js'
-import {formation} from './formation.js'
+import {formation,portModelKey} from './formation.js'
 import {firstDraw} from './firstDraw.js'
 import {pilot} from './flight.js'
 import {createOverlay} from './overlay.js'
@@ -154,7 +154,7 @@ export function createStarfieldStage(root,settings={}){
     if(battle)reserve(null)
     warm=null
     battle=null
-    const next=arg.key+'|'+arg.slots.map(g=>g.weapon).join('|')
+    const next=portModelKey(arg)
     if(changed&&view!=='orbit'&&view!=='map')lens.reset()
     if(flight&&signature===next){
       flight.actors[0].unit.spec=arg
@@ -201,7 +201,7 @@ export function createStarfieldStage(root,settings={}){
     const actor=flight.actors[0]
     const progress=battle?1:state.departure
     if(ready)lens.tactical(battle,dt,intro)
-    else lens.harbor(time,dt,actor,progress,mode==='dock')
+    else lens.harbor(time,dt,actor,progress,mode==='dock',mode==='hangar'||mode==='refit')
     sky.update(time,width/height,mode==='dock'?0:index,ready?'battle':mode,.46*Math.sin(lens.yaw),.15*Math.sin(.056*time),lens.camera)
     sky.rocks(ready?battle:null)
     if(battle&&prepared)charge+=dt
@@ -232,7 +232,7 @@ export function createStarfieldStage(root,settings={}){
     flash.intensity*=Math.exp(-dt*12.7)
     overlay.render(ready?battle:null,state.slot,width,height,dpr,intro>0,state,actor.armor)
   }
-  function diagram(canvas,inspect,slot,view='battle'){
+  function diagram(canvas,inspect,slot,view='battle',plan){
     if(!canvas||!flight)return
     const actor=flight.actors[inspect]
     if(!actor)return
@@ -243,7 +243,7 @@ export function createStarfieldStage(root,settings={}){
     const relative=target?bearing(unit,target):null
     ctx.clearRect(0,0,canvas.width,canvas.height)
     ctx.setTransform(2,0,0,2,0,0)
-    schematic.draw(ctx,actor,gun,relative,115,115,94,view,battle?.time)
+    schematic.draw(ctx,actor,gun,relative,115,115,94,view,battle?.time,plan)
     ctx.resetTransform()
   }
   function mount(x,y,id=0){

@@ -8,11 +8,11 @@ varying vec3 world,paint;
 vec3 circuit(vec3 p){
   if(panel.w<.5)return panel.rgb;
   float release=smoothstep(.04,.22,departure);
-  if(panel.w<1.5)return panel.rgb*1.25;
-  if(panel.w<2.5)return mix(panel.rgb,vec3(.11,1.,.72),release)*2.1;
+  if(panel.w<1.5)return panel.rgb*.86;
+  if(panel.w<2.5)return mix(panel.rgb*1.47,vec3(.11,1.,.72)*2.1,release);
   if(panel.w<3.5){
     float lead=fract(.098*p.x-time*(.46+.47*release));
-    return panel.rgb*(.18+2.7*exp(-7.3*lead));
+    return panel.rgb*(.13+1.93*exp(-7.3*lead));
   }
   float blink=cos(time*4.3+p.x*.18);
   return panel.rgb*(.16+4.*smoothstep(.85,1.,blink));
@@ -74,8 +74,8 @@ void main(){
   float finish=1.+(.2*tile-.1-.23*seam-.071*grid*step(.45,tile))*detail;
   vec3 sky=vec3(.087,.154,.244)+vec3(.29,.42,.55)*diffuse;
   float warm=max(0.,dot(n,normalize(vec3(-.72,.27,.36))));
-  vec3 c=paint*(sky+vec3(.47,.26,.12)*warm)*finish;
-  c+=vec3(.47,.71,1.)*(.105*sheen+.11*rim*rim*rim);
+  vec3 c=paint*(sky+vec3(.32,.18,.084)*warm)*finish;
+  c+=vec3(.47,.71,1.)*(.078*sheen+.084*rim*rim*rim);
   vec2 uv=world.xz/footprint.xz;
   float shadow=exp(-1.75*dot(uv,uv))*smoothstep(-.1,.45,-world.y);
   float z=abs(bay.z);
@@ -91,7 +91,7 @@ void main(){
   c+=cool*.12*exp(-dot(shaft,shaft));
   c*=1.-.86*shadow;
   c*=1.-.68*exp(-2.26*abs(z-10.74)-.42*abs(bay.y));
-  c*=.93-.54*smoothstep(14.,55.,distance(cameraPosition,world));
+  c*=.79-.46*smoothstep(14.,55.,distance(cameraPosition,world));
   gl_FragColor=vec4(c,1.);
 }`
 

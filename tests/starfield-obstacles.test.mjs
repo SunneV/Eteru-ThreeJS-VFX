@@ -158,7 +158,7 @@ test('a rock entering the return path absorbs the ricochet without hurting the s
 
 test('the first battery breaks cover and the second can fire through the future breach',()=>{
   for(const dt of steps){
-    const battle=battleFor(campaign({auto:false}),0)
+    const battle=battleFor(campaign({auto:false,racks:{shrike:['pulse','beam']}}),0)
     const [ship,enemy]=battle.units,shields=enemy.sectors.slice()
     enemy.x=ship.x+24
     enemy.gate=Infinity

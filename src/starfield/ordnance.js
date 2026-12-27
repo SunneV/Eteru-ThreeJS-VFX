@@ -64,7 +64,7 @@ function projectile(parent,id,seed){
   const radius=shock.value,blast=profile==='solar'?1.92:profile==='rail'?1.52:1.25
   const emitter=new T.Vector3(),release=new T.Vector3()
   let actor,gun,wing,fighters,released,start,travel,landed,missing,freeze,previous,locked,miss
-  let beam,station,tube,bounce,plateVersion
+  let beam,station,tube,bounce,plateVersion,magnitude
   // Project the launcher into ellipsoid space before introducing the
   // small fire-control offset. The gradient gives the physical normal.
   function aim(hit){
@@ -160,7 +160,8 @@ function projectile(parent,id,seed){
     travel=Math.max(.001,event.flight)
     landed=missing=Infinity
     group.position.copy(event.from)
-    group.scale.setScalar(.91*Math.sqrt(event.power))
+    magnitude=event.magnitude??1
+    group.scale.setScalar(.91*magnitude*Math.sqrt(event.power))
     guided?.(event,gun,socket,actor)
     group.visible=true
     offset.set(Math.sin(event.serial*1.78),Math.cos(event.serial*4.11),Math.sin(event.serial*3.47)).multiplyScalar(.185)
@@ -175,9 +176,10 @@ function projectile(parent,id,seed){
     followGun(landed-start)
     aim(event)
     const protectedHit=event.shield||event.broken
-    shock.value=radius*(protectedHit?.6:blast)
-    if(protectedHit)field.strike(event,sites,weight,!!guided)
-    spray.burst(event,actor,sites,group,path.releases,weight)
+    const impulse=weight*magnitude
+    shock.value=radius*(protectedHit?.6:blast)*Math.sqrt(magnitude)
+    if(protectedHit)field.strike(event,sites,impulse,!!guided)
+    spray.burst(event,actor,sites,group,path.releases,impulse)
     track(0)
     if(!event.broken||!(event.damage>0))return sites
     // Overflow hits the plate underneath. Leave the field anchors intact
@@ -189,7 +191,7 @@ function projectile(parent,id,seed){
     }
     plate(actor,exposed,event.side)
     const transfer=event.damage/(event.damage+(event.absorbed??0))
-    spray.burst(event,actor,exposed,group,path.releases,weight*(.4+.6*transfer),sites)
+    spray.burst(event,actor,exposed,group,path.releases,impulse*(.4+.6*transfer),sites)
     return exposed
   }
   function draw(time){
@@ -245,14 +247,17 @@ export function createOrdnance(parent,actors,sparks){
     if(disposed||live.has(event.serial))return
     const {id,serial,source,target}=event
     let round=pool.find(r=>!r.active&&r.id===id)
-    if(!round){
-      if(pool.length>=capacity){
-        // Recycle a cold weapon or the oldest cooling afterglow, in that order.
-        const old=pool.find(r=>!r.active)??pool.reduce((a,b)=>a.landed<=b.landed?a:b)
-        live.delete(old.serial)
+    if(!round&&pool.length>=capacity){
+      // A saturated salvo can restart a matching afterglow in place.
+      const old=pool.find(r=>!r.active)??pool.reduce((a,b)=>a.landed<=b.landed?a:b)
+      live.delete(old.serial)
+      if(old.id===id)round=old
+      else{
         pool.splice(pool.indexOf(old),1)
         disposeTree(old.group)
       }
+    }
+    if(!round){
       round=projectile(root,id,serial*107+id)
       pool.push(round)
     }

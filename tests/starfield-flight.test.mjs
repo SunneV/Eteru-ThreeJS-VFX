@@ -1,19 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {battleFor,command,tick} from '../src/starfield/battle.js'
-import {campaign,equip,settle} from '../src/starfield/campaign.js'
+import {campaign,equip,install,quote,settle} from '../src/starfield/campaign.js'
 import {systems,weapons} from '../src/starfield/catalog.js'
 import {distance,facing} from '../src/starfield/tactics.js'
 import {lockWeapon,release} from '../src/starfield/targeting.js'
 import {director} from '../src/starfield/camera.js'
 
-test('the opening tour funds a frigate, six fighters, a titan and point defense without replaying a mission',()=>{
-  const journey=[[],[['ship','caldera']],[['core','capacitor']],[['tech','armor']],
-    [['core','flux']],[['ship','aerie'],['hangar',2]],[],[['ship','meridian'],['flak',1]]]
+test('a frigate refit funds a carrier with nine fighters and point defense before Helion without replays',()=>{
+  const upgrades=[['tech','armor'],['tech','field'],['tech','drive']]
+  const journey=[[],[['ship','caldera']],[['core','capacitor']],upgrades,
+    [['core','flux'],...upgrades],upgrades,[['ship','aerie'],['hangar',2],['flak',1]],
+    [['core','flux'],['hangar',3],...upgrades,...upgrades]]
   const save=campaign()
   assert.equal(journey.length,systems.length)
   for(const [index,orders] of journey.entries()){
     for(const [category,key] of orders)assert.ok(equip(save,category,key),key)
+    if(index===6)assert.ok(install(save,0,'sirocco'))
+    assert.ok(quote(save,'ship','meridian')>save.credits)
     const battle=battleFor(save,index),hero=battle.units[0]
     command(battle,'alert','red')
     assert.ok(command(battle,'track'))
@@ -32,6 +36,8 @@ test('the opening tour funds a frigate, six fighters, a titan and point defense 
   }
   assert.equal(save.wins,systems.length)
   assert.equal(save.cleared,systems.length)
+  assert.equal(save.ship,'aerie')
+  assert.equal(save.hangar,3)
 })
 
 test('a heavy battery commits to its predicted path, charges energy on release and respects its firing cone',()=>{

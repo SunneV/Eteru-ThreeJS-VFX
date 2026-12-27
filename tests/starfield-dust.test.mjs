@@ -9,7 +9,7 @@ import {formation} from '../src/starfield/formation.js'
 
 function setup(t,key='shrike'){
   const scene=new T.Scene(),quality={density:1}
-  const battle=battleFor(campaign({ship:key,ships:[key]}),0)
+  const battle=battleFor(campaign({ship:key,ships:[key],racks:{shrike:['pulse','beam']}}),0)
   const pilot=battle.units[0],dust=drift(scene,quality)
   const mesh=scene.getObjectByName('Local interstellar dust')
   t.after(()=>disposeTree(scene))

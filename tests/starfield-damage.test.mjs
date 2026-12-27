@@ -27,11 +27,11 @@ test('live pulses combine only through a breached sector, never through an intac
     assert.equal(hasFaults(ship),breach)
     assert.equal(battle.practice.faults,Number(breach))
     if(!breach)continue
-    const [main,bow]=ship.spec.loadout
+    const [bow,main]=ship.spec.loadout
     assert.equal(hit.fault,bow.id)
     assert.equal(obstruction(ship,foe,bow),'fault')
-    assert.ok(!command(battle,'fire',1))
-    assert.ok(command(battle,'fire',0))
+    assert.ok(!command(battle,'fire',0))
+    assert.ok(command(battle,'fire',1))
     assert.equal(battle.events.at(-1).station,main.id)
     assert.equal(ship.wait[bow.id],0)
     assert.ok(ship.wait[main.id]>0)
@@ -123,7 +123,7 @@ test('only recent hull damage in the same sector counts and freshly repaired mod
   assert.equal(hit(0,.02),null)
   advance(2.1)
   assert.equal(hit(0,.08),null)
-  assert.equal(hit(0,.02),'beam:1')
+  assert.equal(hit(0,.02),'beam')
   assert.equal(hit(3,.05),null)
   advance(5)
   assert.ok(!hasFaults(ship))
@@ -131,7 +131,7 @@ test('only recent hull damage in the same sector counts and freshly repaired mod
   assert.equal(hit(3,.12),'drive')
   advance(2.1)
   assert.equal(hit(0,.11),null)
-  assert.equal(hit(0,.01),'beam:1')
+  assert.equal(hit(0,.01),'beam')
 })
 
 test('a concentrated burst needs three penetrations for the lower nine percent threshold',()=>{
@@ -143,7 +143,7 @@ test('a concentrated burst needs three penetrations for the lower nine percent t
   repairHull(ship,1.8)
   assert.equal(hit(0,.03),null)
   repairHull(ship,1.8)
-  assert.equal(hit(0,.03),'beam:1')
+  assert.equal(hit(0,.03),'beam')
   assert.equal(moduleTime(ship,'drive'),0)
   assert.equal(hit(3,.01),'drive')
 })

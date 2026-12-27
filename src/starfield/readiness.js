@@ -7,6 +7,7 @@ import {combatRate} from './voyage.js'
 export function readiness(ship){
   let cost=0,damage=0
   for(const gun of ship.loadout){
+    if(gun.energy>ship.capacity)continue
     const cycle=gun.delay*ship.cycle
     cost+=gun.energy/cycle
     damage+=(gun.shield*.47+gun.hull*.53)/cycle

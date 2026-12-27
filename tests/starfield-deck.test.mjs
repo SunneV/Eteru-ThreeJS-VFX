@@ -13,7 +13,7 @@ import {message} from '../src/starfield/instruments.js'
 import {cycle} from '../src/starfield/tactics.js'
 
 function flight(){
-  const save=campaign({cleared:7}),state=initial(save)
+  const save=campaign({cleared:7,racks:{shrike:['beam','pulse']}}),state=initial(save)
   const battle=battleFor(save,1)
   Object.assign(state,{view:'battle',battle})
   const {document}=parseHTML('<main>'+bridge(battle)+'</main>')
@@ -65,7 +65,7 @@ test('timer, selected mount and emergency button follow the faulty circuit throu
   assert.equal(first.repair,null)
   hero.gate=battle.time+cycle(hero,a)*.5
   assert.equal(bankStatus(hero,a,battle.time).loaded,.5)
-  assert.equal(moduleHit(hero,{side:0,damage:hero.spec.hp*.12}),b.id)
+  assert.equal(moduleHit(hero,{side:1,damage:hero.spec.hp*.12}),b.id)
   battle.practice.faults++
   assert.equal(activityXP(battle).repair,0)
   const before=bankStatus(hero,b,battle.time)

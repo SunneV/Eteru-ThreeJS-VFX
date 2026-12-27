@@ -196,7 +196,7 @@ function surface(){
 // without rerasterizing the hull or retaining a second scene.
 export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
   const cache=new WeakMap()
-  function draw(ctx,actor,gun,relative,x,y,radius,mode='battle',time=0){
+  function draw(ctx,actor,gun,relative,x,y,radius,mode='battle',time=0,spec=actor.unit.spec){
     const {unit,armor}=actor
     let plan=cache.get(actor)
     if(!plan||plan.geometry!==armor.geometry){
@@ -235,9 +235,9 @@ export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
       ctx.drawImage(plan.canvas,-half,-half,2*half,2*half)
       if(mode==='contact')return
       if(yard){
-        if(plan.spec!==unit.spec||plan.layout.deck!==deck){
-          plan.spec=unit.spec
-          plan.layout=rackLayout(unit.spec,scale/radius,deck)
+        if(plan.spec!==spec||plan.layout.deck!==deck){
+          plan.spec=spec
+          plan.layout=rackLayout(spec,scale/radius,deck)
         }
         drawRacks(ctx,Path,plan.layout,gun?.slot??gun,radius,deck?unit:null,time)
         return

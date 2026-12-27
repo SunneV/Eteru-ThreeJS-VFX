@@ -43,6 +43,7 @@ test('storage round-trips the fleet independently of Survival and degrades safel
   assert.equal(rows.get(storageKey),'invalid JSON')
   assert.ok(resetCareer(save))
   save.credits=1e8
+  save.cleared=4
   for(const [category,key] of [['ship',yard.at(-1).key],['arm','beam'],['tech','field'],['core',Object.keys(generators).at(-1)]]){
     assert.ok(equip(save,category,key))
   }
@@ -58,6 +59,8 @@ test('storage round-trips the fleet independently of Survival and degrades safel
 
 test('purchase is atomic, a ship or generator costs once and heavy gun variants can be switched back freely',()=>{
   const save=cash()
+  save.cleared=systems.length
+  save.patrol=8
   for(const [category,keys] of [['ship',yard.map(s=>s.key)],['core',Object.keys(generators)],['arm',Object.keys(weapons)]]){
     const before=structuredClone(save)
     assert.equal(equip(save,category,'unknown'),false)

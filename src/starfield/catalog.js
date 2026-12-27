@@ -1,24 +1,11 @@
 import {classes} from '../combat/space/classes.js'
-import {fireArcs,reactor,stations,traverse} from './sockets.js'
+import {reactor,stations} from './sockets.js'
+import {accepts,arsenal,fitMounts,gauge} from './arsenal.js'
+import {applyField} from './fieldTypes.js'
 import {applyCrew} from './crew.js'
 import {auxiliaries,equipment,factoryCore,stockTech,tunedHull,tunedOutput,upgrades} from './shipyard.js'
 
-function battery(key,fx,min,range,energy,delay,shield,hull,speed,price){
-  const arc=fireArcs[key]
-  const mounts=(key==='broadside'?[90,-90]:[0]).map(angle=>traverse(angle,arc))
-  return {key,fx,min,range,energy,delay,shield,hull,speed,price,arc,mounts}
-}
-
-// Each improved battery concentrates fire in a single, more expensive
-// discharge. The generator and the target's facing both matter.
-export const weapons={
-  pulse:[battery('pulse',5044,0,29,8,2.1,10,10,28,0),battery('pulse',5035,0,33,16,3.05,21,18,22,270)],
-  beam:[battery('beam',5030,0,36,13,3.45,19,12,100,0),battery('beam',5029,0,42,24,4.9,38,21,108,480)],
-  ion:[battery('ion',5031,0,31,16,4.05,35,6,58,0),battery('ion',5043,0,36,31,6.1,71,12,35,630)],
-  torpedo:[battery('torpedo',5036,7,48,21,6.85,15,37,17,0),battery('torpedo',5039,9,55,34,8.85,28,64,15,830)],
-  rail:[battery('rail',5041,5,55,24,5.9,13,46,73,0),battery('rail',5033,5,60,37,7.65,27,79,92,920)],
-  broadside:[battery('broadside',5037,0,32,17,3.9,22,25,32,0),battery('broadside',5040,0,39,32,6.15,45,47,25,850)]
-}
+export {weapons} from './arsenal.js'
 export const generators={
   arc:{capacity:88,output:11,cycle:1,price:0},
   capacitor:{capacity:154,output:14,cycle:.95,price:390},
@@ -30,30 +17,44 @@ export const levels=upgrades
 function design(key,price,hp,shield,speed,turn,arms,wings=0){
   const role=key==='meridian'?'titan':classes[key].role
   const names=arms.split(' ')
-  const slots=stations(key).map(seat=>({...seat,weapon:names[seat.slot]??null}))
-  return {key,role,price,hp,shield,speed,turn,arms:names,slots,generator:reactor(key),wings}
+  const slots=stations(key).map(seat=>({...seat,size:gauge(key,seat.slot),weapon:names[seat.slot]??null}))
+  return {key,role,price,hp,shield,speed,turn,arms:names.map(name=>arsenal[name][0].family),slots,generator:reactor(key),wings}
 }
 export const yard=[
-  design('shrike',0,110,24,3.8,36,'pulse beam'),
+  design('shrike',0,110,24,3.8,36,'rook'),
   design('kestrel',190,99,22,5.05,46,'ion pulse'),
   design('manta',320,158,28,3.45,31,'pulse torpedo'),
   design('caldera',520,212,39,3.15,27,'beam ion pulse'),
-  design('arbalest',850,222,41,2.9,22,'rail ion torpedo'),
-  design('vesper',1340,295,54,2.6,20,'beam ion broadside'),
-  design('aerie',1730,325,57,2.2,16,'pulse torpedo',3),
-  design('rampart',2260,440,64,2,15,'ion rail broadside torpedo'),
-  design('eclipse',2800,448,71,2.15,14,'beam ion torpedo',6),
-  design('monolith',3290,550,86,1.85,12,'beam rail broadside torpedo'),
-  design('meridian',4460,681,108,1.65,10,'beam rail broadside ion torpedo',6)
+  design('arbalest',1000,222,41,2.9,22,'rail ion torpedo'),
+  design('vesper',1750,295,54,2.6,20,'beam ion broadside'),
+  design('aerie',2950,325,57,2.2,16,'pulse torpedo',3),
+  design('rampart',5100,440,64,2,15,'ion rail broadside torpedo'),
+  design('eclipse',8400,448,71,2.15,14,'beam ion torpedo',6),
+  design('monolith',14300,550,86,1.85,12,'beam rail broadside torpedo'),
+  design('meridian',26300,681,108,1.65,10,'beam rail broadside ion torpedo',6)
 ]
 const roster=new Map(yard.map(row=>[row.key,row]))
 export const shipFor=key=>roster.get(key)??yard[0]
 export {presets as configs} from './power.js'
 
 export const slotsFor=key=>roster.get(key)?.slots??[]
+export function launchIssue(model){
+  if(!model.loadout.length)return 'needGun'
+  return model.loadout.some(gun=>gun.energy<=model.capacity)?'':'weakCore'
+}
 export function canMount(key,slot,weapon){
   const seat=Number.isInteger(slot)&&slotsFor(key)[slot]
-  return !!seat&&(weapon===null||typeof weapon==='string'&&Object.hasOwn(weapons,weapon)&&(weapon!=='broadside'||seat.broadside))
+  return !!seat&&(weapon===null||typeof weapon==='string'&&Object.hasOwn(arsenal,weapon)&&accepts(seat,arsenal[weapon][0]))
+}
+
+// Test the selected aperture on the existing drawing. Do not mount a
+// phantom weapon on the 3D ship or write through to the active campaign.
+export function previewMount(model,slot,key){
+  if(!key||!canMount(model.key,slot,key)||model.slots[slot].weapon===key)return model
+  const seat=slotsFor(model.key)[slot]
+  const slots=[...model.slots]
+  slots[slot]={...seat,weapon:key,mounts:fitMounts(seat,arsenal[key][0])}
+  return {...model,slots}
 }
 
 // Physical rack numbers never move across empty spaces. Duplicate weapon
@@ -67,14 +68,16 @@ function fit(model,save,kit){
   })
   const loadout=[],count={}
   for(const seat of slots){
-    const {weapon,slot,mounts}=seat
+    const {weapon,slot}=seat
     if(!weapon)continue
-    const n=count[weapon]??0
-    count[weapon]=n+1
-    const id=n?weapon+':'+n:weapon
+    const family=arsenal[weapon][0].family
+    const n=count[family]??0
+    count[family]=n+1
+    const id=n?family+':'+n:family
     const rank=save?.grades?.[key]?.[slot]??kit?.fitted?.[weapon]??0
     const grade=rank===1?1:0
-    const gun=weapons[weapon][grade]
+    const gun=arsenal[weapon][grade],mounts=fitMounts(seat,gun)
+    seat.mounts=mounts
     loadout.push({...gun,id,slot,grade,mounts,arc:mounts[0].arc})
   }
   return {slots,loadout,arms:loadout.map(gun=>gun.key)}
@@ -86,11 +89,12 @@ export function outfit(save,key=save.ship){
   const coreKey=kit?.core??factoryCore(base),core=generators[coreKey]
   const rank=kit?.calibration??0
   const factor=Math.sqrt(base.hp/110)
-  return applyCrew({...base,...fit(base,save,kit),...auxiliaries(base,kit),core:coreKey,fieldId:[5017,5019,5024,5062][field],
+  const standardFieldId=[5017,5019,5024,5062][field]
+  return applyField(applyCrew({...base,...fit(base,save,kit),...auxiliaries(base,kit),core:coreKey,standardFieldId,fieldId:standardFieldId,
     hp:Math.round(base.hp*(1+.18*armor)*tunedHull(rank)),shield:Math.round(base.shield*(1+.24*field)),
     speed:base.speed*(1+.086*drive),turn:base.turn*(1+.08*drive),
     capacity:Math.round(core.capacity*(.75+.25*factor)),output:core.output*(.81+.19*factor)*tunedOutput(rank),
-    cycle:core.cycle},save.crew)
+    cycle:core.cycle},save.crew),kit?.fieldType)
 }
 
 const sentries={anvil:1,prisma:1,solstice:1,crucible:1,leviathan:1,cathedra:2,aureole:1}

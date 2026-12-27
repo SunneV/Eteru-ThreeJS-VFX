@@ -3,7 +3,10 @@ import {barrelProfile} from './discharge.js'
 import {clamp} from './tactics.js'
 
 function strength(event){
-  if(event.type==='shot')return 38*(barrelProfile[event.weapon]?.kick??.06)*(event.power??1)
+  if(event.type==='shot'){
+    const recoil=barrelProfile[event.weapon]?.kick??.06
+    return 38*recoil*(event.power??1)*Math.sqrt(event.magnitude??1)
+  }
   if(event.damage>0)return 5+Math.min(8,event.damage*.24)
   return 1.6+Math.min(2.4,(event.absorbed??0)*.06)
 }

@@ -1,8 +1,9 @@
 import {battleFor} from './battle.js'
 import {beginApproach} from './approach.js'
-import {outfit,systems,yard} from './catalog.js'
+import {launchIssue,outfit,systems,yard} from './catalog.js'
 import {equip,install} from './campaign.js'
 import {jumpDuration} from './transit.js'
+import {inspectProject} from './research.js'
 import {available,currentTour,clearedIn} from './patrol.js'
 
 export const departureSeconds=4.8
@@ -21,7 +22,7 @@ export function clockRate(state){
 
 export function initial(save){
   const tour=currentTour(save)
-  return {save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,tab:'arm',rack:0,bank:'',sample:0,dialog:'',
+  return {save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,fieldPreview:'',tab:'arm',rack:0,bank:'',sample:null,dialog:'',
     slot:0,slow:false,bankSlot:0,battle:null,reward:0,intro:0,backTo:'',
     departure:0,queue:'',standby:null,systems:false,elapsed:0,cursor:null,waypoint:null}
 }
@@ -36,27 +37,32 @@ export function prepareRoute(state){
 
 export function voyage({state,audio,stage,draw,commit}){
   const {save}=state
+  function resolveIssue(issue){
+    state.tab=issue==='weakCore'?'core':'arm'
+    return port('refit')
+  }
   function launch(){
     const battle=prepareRoute(state)
-    if(!battle||!battle.units[0].spec.loadout.length)return
-    Object.assign(state,{battle,slot:0,bankSlot:0,dialog:'',view:'battle',
+    if(!battle)return
+    const issue=launchIssue(battle.units[0].spec)
+    if(issue)return resolveIssue(issue)
+    Object.assign(state,{battle,slot:0,bankSlot:0,dialog:'',view:'battle',showPursuit:!save.cleared,
       intro:jumpDuration,reward:0,systems:false,elapsed:0,waypoint:null,cursor:null,standby:null,departing:true,queue:'',slow:false})
     audio.pause(false)
     draw()
   }
-  function port(view){
+  function port(view,project){
     const wasPlaying=!!state.battle||state.view==='departure'
     if(view!=='map'&&view!=='orbit')state.departure=0
-    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',sample:0,queue:''})
+    Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',sample:null,fieldPreview:'',queue:''})
+    if(project)inspectProject(state,project)
     if(wasPlaying)audio.play('engine',{power:0})
     if(stage?.lens.cinema)stage.lens.toggle()
     draw()
   }
   function depart(queued=''){
-    if(!outfit(save).loadout.length){
-      state.tab='arm'
-      return port('refit')
-    }
+    const issue=launchIssue(outfit(save))
+    if(issue)return resolveIssue(issue)
     Object.assign(state,{view:'departure',preview:save.ship,departure:0,queue:queued,dialog:''})
     audio.play('ignition')
     draw()
@@ -106,7 +112,7 @@ export function voyage({state,audio,stage,draw,commit}){
       }
       case 'rack':
         if(state.view==='refit')state.tab='arm'
-        state.rack=Number(value);state.bank='';state.sample=0
+        state.rack=Number(value);state.bank='';state.sample=null
         break
       case 'editSupport':
         if(value!==save.ship)return
@@ -115,7 +121,7 @@ export function voyage({state,audio,stage,draw,commit}){
       case 'edit':
         state.view='refit';state.preview=save.ship
         state.tab=Number(value)<0?'core':'arm'
-        state.rack=Math.max(0,Number(value));state.bank='';state.sample=0
+        state.rack=Math.max(0,Number(value));state.bank='';state.sample=null
         break
       case 'install':{
         const [type,rank]=value.split('/')
@@ -127,15 +133,16 @@ export function voyage({state,audio,stage,draw,commit}){
         commit()
         break
       }
-      case 'ship':case 'tech':case 'calibration':case 'core':case 'hangar':case 'flak':
+      case 'ship':case 'tech':case 'calibration':case 'core':case 'field':case 'hangar':case 'flak':
         if(name==='hangar'||name==='flak')value=Number(value)
         if(!equip(save,name,value))return
         state.standby=null
         commit()
         audio.play('buy')
         break
+      case 'previewField':state.fieldPreview=value;break
       case 'tab':state.tab=value;break
-      case 'bank':state.bank=value;state.sample=0;break
+      case 'family':case 'bank':state.bank=value;state.sample=null;break
       case 'assign':{
         const [slot,weapon]=value.split('/')
         if(!save.ship||!outfit(save).slots[Number(slot)])return

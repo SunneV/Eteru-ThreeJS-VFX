@@ -22,6 +22,12 @@ import {flakBattery} from './flak.js'
 
 const origin=new T.Vector3(),aim=new T.Vector3()
 
+// The stationary model owns the main turrets and the auxiliary mounts.
+export function portModelKey(spec){
+  const mounts=spec.loadout.map(({slot,model,grade})=>slot+'/'+model+'/'+grade)
+  return [spec.key,Number(!!spec.flak),...mounts].join('|')
+}
+
 // Keep the combat materials, including their six recent local scorch
 // marks, while feeding them live helm orders instead of a scripted duel.
 function buildActor(root,unit,seed,world,compact){
@@ -121,7 +127,9 @@ export function formation(scene,units,index,battle,quality){
   // silhouette once, before launch, without swapping a damaged hull.
   const compact=quality?.level==='low'
   const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world,compact&&unit.id!==0))
-  const rings=turbineRings(root,actors,actors[0].plan)
+  const plan=actors[0].plan
+  const lean=!!battle&&(compact||quality?.level==='eco')
+  const rings=turbineRings(root,actors,lean?{...plan,config:{...plan.config,compact:true}}:plan)
   const trails=[...actors]
   if(battle)for(const actor of actors)if(actor.unit.spec.wings){
     actor.wing=airGroup(root,actor,world,compact)

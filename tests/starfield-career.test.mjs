@@ -35,14 +35,15 @@ test('the debrief links the actual finishing weapon and foe, listing repeated ef
   assert.ok(render().includes('counterWeaponId='+weapons.ion[1].fx))
 })
 
-test('a license is bought once and duplicate emitters retain separate grades, arcs and reloads',()=>{
-  const save=campaign({credits:1800,auto:false})
+test('each duplicate emitter is bought separately and retains its own grade, arc and reload',()=>{
+  const save=campaign({credits:1800,cleared:4,auto:false})
   const cost=weapons.beam[1].price
   assert.ok(install(save,0,'beam',1))
   assert.equal(save.credits,1800-cost)
   assert.ok(install(save,1,'beam',1))
+  assert.equal(save.credits,1800-2*cost)
   assert.ok(install(save,1,'beam',0))
-  assert.equal(save.credits,1800-cost)
+  assert.equal(save.credits,1800-2*cost-weapons.beam[0].price)
   const next=roundtrip(save)
   const {loadout:guns}=outfit(next)
   assert.deepEqual(guns.map(g=>g.grade),[1,0])
@@ -60,7 +61,7 @@ test('a license is bought once and duplicate emitters retain separate grades, ar
 })
 
 test('lighter outfits save power, retain physical slot numbers and are per hull',()=>{
-  const save=campaign({credits:9000})
+  const save=campaign({credits:9000,cleared:4,racks:{shrike:['pulse','beam']}})
   const stock=outfit(save)
   assert.ok(install(save,0,null))
   const light=outfit(save)
@@ -84,7 +85,7 @@ test('lighter outfits save power, retain physical slot numbers and are per hull'
 test('a malformed save cannot invent a hull, heavy license, weapon or crew rank',()=>{
   const save=campaign({ship:'unknown',credits:0,crew:{helm:-4,shields:'655',reactor:Infinity,repair:1e6},
     racks:{shrike:['misspelled','beam','pulse']},grades:{shrike:[1,1]},unlocked:{beam:-1}})
-  assert.deepEqual(outfit(save).loadout.map(g=>[g.key,g.grade]),[['pulse',0],['beam',0]])
+  assert.deepEqual(outfit(save).loadout.map(g=>[g.key,g.grade]),[['rail',0],['beam',0]])
   assert.deepEqual(save.crew,{helm:0,gunnery:0,shields:0,reactor:0,repair:milestones.at(-1)})
   const before=structuredClone(save)
   for(const args of [[0,'beam',1],[0,'beam',2],[0,null,1],[9,'pulse'],[0,'__proto__'],[0,'broadside']]){
@@ -92,7 +93,7 @@ test('a malformed save cannot invent a hull, heavy license, weapon or crew rank'
   }
   assert.deepEqual(save,before)
   const old=campaign({unlocked:{pulse:1},fitted:{pulse:1}})
-  assert.equal(outfit(old).loadout[0].grade,1)
+  assert.equal(outfit(old).loadout.find(g=>g.key==='pulse').grade,1)
 })
 
 test('only a victory grants experience, once, and the same crew boards the new flagship',()=>{
@@ -186,7 +187,7 @@ test('displayed module repair time responds to power, priority and the wall cloc
 })
 
 test('a new battery changes a range order and a manual course cancels it',()=>{
-  const state=initial(campaign())
+  const state=initial(campaign({racks:{shrike:['pulse','beam']}}))
   const battle=prepareRoute(state)
   Object.assign(state,{battle,view:'battle'})
   const {action}=createMission({state,audio:{play(){}},draw(){}})

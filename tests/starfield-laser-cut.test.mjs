@@ -116,7 +116,7 @@ test('laser cut stays deterministic in the captured local frame and follows late
 
 test('only a confirmed beam kill selects the prebuilt bisection and detaches the live hull',t=>{
   for(const weapon of ['beam','pulse']){
-    const scene=new T.Scene(),battle=battleFor(campaign(),0)
+    const scene=new T.Scene(),battle=battleFor(campaign({racks:{shrike:['beam',null]}}),0)
     const flight=formation(scene,battle.units,0,battle)
     t.after(flight.dispose)
     flight.prime()

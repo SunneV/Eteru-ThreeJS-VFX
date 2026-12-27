@@ -6,7 +6,7 @@ Try the [carrier group](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space
 
 ## Fleet and flight deck
 
-All 23 hulls use the same local forward axis and model keys across Combat, the [fleet reviewer](REVIEW.md#fleet-review) and [Starfield Command](STARFIELD.md). Caldera has two ridged spars and open space between its drives. Arbalest frames the split rail barrel with a tall propulsion arch. The broad Eclipse and vertical Monolith give the camera different profiles at long range. The two Aureole rings rotate in opposite directions and keep moving under a stationary camera.
+All 23 hulls use the same local forward axis and model keys across Combat, the [fleet reviewer](REVIEW.md#fleet-review) and [Starfield Command](STARFIELD.md). Caldera carries a counter-rotating rangefinder. Arbalest moves twin coils along its exposed rails. Vesper vents heat along the flanks, Aerie lifts aircraft to its twin launch paths, and Rampart carries a rotating induction drive. The Meridian titan has two independently turning races around an accretion disk on each face. These parts share instanced meshes across the fleet. Compact rendering reduces the detail of the moving parts. The broad Eclipse and vertical Monolith give the camera different profiles at long range. The two Aureole rings rotate in opposite directions and keep moving under a stationary camera.
 
 Keep new turret pivots, muzzle lengths and recoil limits aligned with the plated surface. The fleet batches rotating batteries and engine exhaust. Starfield Command uses its own per-weapon limits and a stern-facing plume while preserving the fleet viewer's default exhaust.
 

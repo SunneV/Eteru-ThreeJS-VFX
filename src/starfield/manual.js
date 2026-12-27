@@ -2,7 +2,7 @@ import {button,icon,label,tool} from './instruments.js'
 
 const pages={
   port:[['port','dockHelp','Space'],['core','generatorInfo'],['tech','techInfo'],['support','supportInfo'],['crew','crewInfo']],
-  helm:[['nav','helmHelp'],['maneuver','speedHelp','W S · A D · X'],['camera','wheelHelp','Shift'],['radar','flightHelp','T G M'],['tactical','helpObstacles']],
+  helm:[['nav','helmHelp'],['maneuver','speedHelp','W S · A D · X'],['camera','wheelHelp','Shift'],['track','pursuitHelp','T'],['radar','flightHelp','G M'],['tactical','helpObstacles']],
   arm:[['weapons','gunHelp','1–5 · V'],['shield','powerHelp','Q'],['scan','scanHelp','R C P'],['allocation','routeHint'],['repair','repairHint','E H']]
 }
 
@@ -33,14 +33,16 @@ export function tutorial(){
     ['energy','allocation','helpEnergy','Q · H']]
   const notes=hints.map(([mark,title,body,shortcut])=>
     '<div class="sf-callout">'+icon(mark==='weapons'?'pulse':mark)+line(title,body,shortcut)+'</div>').join('')
-  return `<header><small>ETERU · ${label('helpKeys')}</small><h2>${label('opening')}</h2></header>
-    <div class="sf-guide-content">${notes}
+  return `<header class="sf-row"><div><small>ETERU · ${label('helpKeys')}</small><h2>${label('opening')}</h2></div>${tool('manual')}</header>
+    <div class="sf-guide-content">
+      <div class="sf-callout sf-pursuit">${icon('track')}${line('track','pursuitHelp','T')}</div>
+      ${notes}
       <div class="sf-callout">${icon('logo')}<div><h3>${label('nav')}<kbd>W S · A D</kbd></h3>
         <p class="sf-key-hint">${label('helmHelp')} ${label('wheelHelp')}</p><p class="sf-guide-touch">${label('touchHelp')}</p></div>
       </div>
     </div>
-    <footer>${button('manual',icon('help')+label('manual'))}
-      ${button('dismiss','<kbd>'+label('spaceKey')+'</kbd>'+label('go')+icon('next'),{style:'sf-primary'})}</footer>`
+    <footer>${button('dismiss',label('takeHelm'))}
+      ${button('engage','<kbd>'+label('spaceKey')+'</kbd>'+icon('track')+'<span>'+label('track')+' + '+label('auto')+'</span>',{style:'sf-primary'})}</footer>`
 }
 
 export function resetCareerDialog(){

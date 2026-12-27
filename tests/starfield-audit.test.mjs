@@ -41,7 +41,7 @@ test('retry after a loss or final victory creates a fresh arrival without a seco
 })
 
 function pair(x=20){
-  const battle=battleFor(campaign({auto:false,racks:{shrike:['rail','beam']}}),0)
+  const battle=battleFor(campaign({auto:false,racks:{shrike:['beam','rail']}}),0)
   const [pilot,foe]=battle.units
   Object.assign(pilot,{x:0,velocity:0,throttle:0})
   foe.x=x
@@ -104,14 +104,14 @@ test('a late rail reload survives the five-second coordination window and remain
     const {battle,pilot}=pair()
     battle.units[1].wait.pulse=100
     assert.ok(command(battle,'alert','green'))
-    const [rail]=pilot.spec.loadout
+    const [,rail]=pilot.spec.loadout
     pilot.wait.rail=cycle(pilot,rail)
     pilot.wait.beam=0
     assert.ok(pilot.wait.rail>5)
     assert.ok(command(battle,'volley'))
     for(let i=0;i<310;i++)tick(battle,1/60)
     assert.deepEqual(playerShots(battle).map(s=>s.station),['beam'])
-    assert.deepEqual(battle.volley.slots,[0])
+    assert.deepEqual(battle.volley.slots,[1])
     if(cancel)assert.ok(command(battle,'volley'))
     for(let i=0;i<170;i++)tick(battle,1/60)
     assert.deepEqual(playerShots(battle).map(s=>s.station),cancel?['beam']:['beam','rail'])
@@ -122,15 +122,15 @@ test('a late rail reload survives the five-second coordination window and remain
 test('a damaged generator can feed a volley larger than its capacitor one ready gun at a time',()=>{
   const {battle,pilot}=pair()
   battle.units[1].wait.pulse=100
-  const [rail,beam]=pilot.spec.loadout
+  const [beam,rail]=pilot.spec.loadout
   pilot.spec.capacity=rail.energy
   pilot.energy=beam.energy
-  pilot.wait.beam=0
+  pilot.wait.beam=pilot.wait.rail=0
   assert.equal(moduleHit(pilot,{side:2,damage:pilot.spec.hp*.12}),'reactor')
   assert.ok(command(battle,'volley'))
   tick(battle,1/60)
   assert.deepEqual(playerShots(battle).map(s=>s.station),['beam'])
-  assert.deepEqual(battle.volley.slots,[0])
+  assert.deepEqual(battle.volley.slots,[1])
   for(let i=0;i<360;i++){
     tick(battle,1/60)
     assert.ok(pilot.energy>=0&&pilot.energy<=pilot.spec.capacity)
@@ -140,7 +140,7 @@ test('a damaged generator can feed a volley larger than its capacitor one ready 
 })
 
 test('holding range returns each bow or side battery to a firing solution after the first pass',()=>{
-  for(const [ship,slot] of [['shrike',1],['manta',1],['kestrel',0],['vesper',2]]){
+  for(const [ship,slot] of [['shrike',0],['manta',1],['kestrel',0],['vesper',2]]){
     const battle=beginApproach(battleFor(campaign({ship,ships:[ship]}),0))
     const [pilot,foe]=battle.units,gun=pilot.spec.loadout[slot]
     for(let i=0;i<battle.enabled.length;i++)if(i!==slot)command(battle,'bankAuto',i)

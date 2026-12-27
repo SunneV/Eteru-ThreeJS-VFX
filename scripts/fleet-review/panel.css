@@ -70,7 +70,18 @@
 }
 #eteru-fleet-review i[data-mark=ok]{background:#08784b}
 #eteru-fleet-review i[data-mark=revise]{background:#c23343}
-#eteru-fleet-review .hangar i[data-mark=seen]{background:#a2becf;width:5px;height:5px;top:6px;right:6px}
+#eteru-fleet-review .hangar small{
+  position:absolute;display:flex;gap:3px;align-items:center;bottom:2.22em;left:4px;
+  padding:1px 5px;border-radius:6px;font:650 10px/1.35 "Segoe UI",sans-serif;
+  background:#061422cf;color:#bbd7e8;font-variant-numeric:tabular-nums;pointer-events:none
+}
+#eteru-fleet-review .hangar small:before{
+  content:"";width:11px;height:7px;border-radius:100%;border:1px solid currentColor;
+  background:radial-gradient(circle,currentColor 1.65px,transparent 1.85px)
+}
+@container fleet (max-width:530px){
+  #eteru-fleet-review .hangar small{left:1px;bottom:16px;gap:2px;font-size:9px;padding:0 3px}
+}
 #eteru-fleet-review .hangar b{position:absolute;left:5px;top:5px;background:#ffd078;width:10px;height:8px;border-radius:3px;box-shadow:0 1px 5px #0c192a}
 #eteru-fleet-review .hangar b:before{content:"";position:absolute;left:2px;bottom:-3px;border-top:4px solid #ffd078;border-right:4px solid transparent}
 #eteru-fleet-review .ident{justify-content:space-between;gap:9px;padding:12px 0}
