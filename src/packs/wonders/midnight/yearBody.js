@@ -57,7 +57,7 @@ vec4 paint(Hit h){
     bool old=t<${GONE}&&isFresh(p.x);
     float torn=1.3*(lattice(vec3(p.xy*2.3,pattern))-.5),since=old?t-${LIGHT}-.045*abs(p.x+torn):litFor(p.x,t)+.06*torn,on=smoothstep(0.,.10,since)*(old?smoothstep(${GONE},${GONE-.16},t)*smoothstep(room.y,room.y+.35,p.y):1.);
     // What is left of the body when it is eaten away, or blown to pieces.
-    float spent=old?smoothstep(${LIGHT+.16},${GONE-.03},t):smoothstep(.02,.42,after),hold=1.;
+    float spent=old?smoothstep(${LIGHT+.16},${GONE-.03},t):smoothstep(.02,.42,after),hold=spent<1.?1.:0.;
     float tube=tubeAt(f,p.z)-swell,ds=clamp(tube*.8,.045,.30);
     if(on>.01&&spent<1.&&tube<.14){
       tube+=.05*(lattice(p*vec3(7.,5.,7.)-vec3(0.,t*2.2,0.))-.62);

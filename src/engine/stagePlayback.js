@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {lookOf} from '../core/registry.js'
+import {onGround} from '../core/lamps.js'
 import {cameraPose} from '../core/cameraKeys.js'
 import {sourceSeconds} from './retime.js'
 import {windAt} from './engine.js'
@@ -9,9 +10,6 @@ import {visibleMaterials,warmScene} from './sceneWarmup.js'
 import {hitSurface} from './picking.js'
 
 // Live playback, capture and shader warm-up must all advance the same clock.
-// How much of a lamp reaches the ground under it.
-export const onGround=l=>l?l.intensity/Math.max(1,l.position[1]**2):0
-
 function updateStage(state,{backdrop,renderer,controls},t){
   const {studio,glow}=backdrop
   const clock=Math.max(1e-5,(state.settings.energy??1)*(state.settings.rate??1))

@@ -9,7 +9,7 @@ import {LONG,MIDDLE,SHOW,STAFF,TALL} from './timing.js'
 //   3 thrown by a blow  4 drifts by while the flag waves  5 hops where the rain lands  6 crackles in the air
 //   7 is drawn into the flag before it breaks
 const crumbs=gl`
-uniform float hang,size1;
+uniform float hang,size1,gone;
 vec3 round1(float a,float h){return vec3(vec2(cos(a),sin(a))*sqrt(max(0.,1.-h*h)),h).xzy;}
 vec4 crumb(float l){
   float t=l*cycle,k=seat.w,s,b;vec4 none=vec4(0.);
@@ -35,7 +35,7 @@ vec4 crumb(float l){
   if(k<2.5){
     float turn1=(t-${SHOW.blow-.25})/1.15+seat.z,n=floor(turn1);s=fract(turn1)*1.15;
     float at=${SHOW.blow-.25}+(n-seat.z)*1.15;
-    if(at<${SHOW.blow-.25}||at>${SHOW.rip+.25})return none;
+    if(at<${SHOW.blow-.25}||at>gone+.25)return none;
     vec3 own=cellular3(vec3(trait.x*90.,trait.y*70.,n));
     // It breathes with the gusts and dies down when the flag has broken.
     float power=(3.4+2.3*own.x)*(.85+.15*sin(at*2.3+pattern)),a=own.y*6.2832,up1=power*s-4.1*s*s;b=s/(.55+.60*own.z);
@@ -45,14 +45,14 @@ vec4 crumb(float l){
     return vec4(p,(.012+.026*own.x*own.x)*(1.-b*b));
   }
   if(k<3.5){
-    bool second=seat.z>.5;s=t-(second?${SHOW.rip}:${SHOW.blow});b=s/(.30+.75*trait.x);
+    bool second=seat.z>.5;s=t-(second?gone:${SHOW.blow});b=s/(.30+.75*trait.x);
     if(b<0.||b>1.)return none;
     vec3 d=round1(seat.x*6.2832,seat.y*2.-1.),p=(second?vec3(0.,${MIDDLE},0.):CORE)+d*(7.+24.*trait.y*trait.y)*(1.-exp(-4.6*s))/4.6*force+wander(s,trait.z*30.)*.4*s*wild;
     p.y=max(.03,p.y-1.6*s*s);
     return vec4(p,(.020+.036*trait.z*trait.z)*(1.-b*b));
   }
   if(k<4.5){
-    float from=mix(${SHOW.stands-.6},${SHOW.rip-.8},trait.x);s=t-from;b=s/(1.3+1.4*trait.y);
+    float from=mix(${SHOW.stands-.6},gone-.8,trait.x);s=t-from;b=s/(1.3+1.4*trait.y);
     if(b<0.||b>1.)return none;
     // A wreath around the flag, a stream behind it, or a veil under it.
     float a=seat.x*6.2832,u=seat.y;
@@ -62,7 +62,7 @@ vec4 crumb(float l){
     return vec4(p,(.012+.024*trait.z*trait.z)*sin(3.14159*b));
   }
   if(k<5.5){
-    float at=${SHOW.rip+.75}+1.35*seat.z;s=t-at;b=s/(.35+.45*trait.x);
+    float at=gone+.75+1.35*seat.z;s=t-at;b=s/(.35+.45*trait.x);
     if(b<0.||b>1.)return none;
     vec3 d=round1(trait.y*6.2832,.55);float up1=1.3+2.2*trait.z*trait.z;
     vec3 p=vec3((seat.x-.42)*${LONG*1.35},.03,(seat.y-.5)*6.)+vec3(d.x,0.,d.z)*1.2*s;p.y+=max(0.,up1*s-4.6*s*s);
@@ -70,7 +70,7 @@ vec4 crumb(float l){
   }
   if(k>6.5){
     // From the grass and out of the dark, faster and faster, into the heart.
-    float from=${SHOW.rip-.95}+.45*trait.x;s=(t-from)/(${SHOW.rip-.04}-from);
+    float from=gone-.95+.45*trait.x;s=(t-from)/(gone-.04-from);
     if(s<0.||s>1.)return none;
     float left=1.-pow(s,2.4),a=seat.x*6.2832+turn*1.5*(1.-left);
     vec3 p=vec3(0.,${MIDDLE},.4)+vec3(cos(a)*(4.8+1.8*seat.y),max(sin(a)*(4.2+1.4*seat.y),${.1-MIDDLE}),(seat.z-.5)*4.)*left;
@@ -78,7 +78,7 @@ vec4 crumb(float l){
   }
   // The last of them crackle low in the grass when everything else is dark.
   bool late=trait.z>.72;
-  float at=late?${SHOW.last-.75}+.45*seat.z:${SHOW.rip+.35}+1.25*seat.z;s=t-at;b=s/.22;
+  float at=late?gone+${(SHOW.last-SHOW.rip-.75).toFixed(2)}+.45*seat.z:gone+.35+1.25*seat.z;s=t-at;b=s/.22;
   if(b<0.||b>1.)return none;
   vec3 p=vec3((seat.x-.45)*${LONG*1.25}*(1.+.2*seat.z),${MIDDLE}+(seat.y-.5)*${TALL*1.3}-2.3*seat.z*seat.z,(trait.x-.5)*4.);
   p.y=late?.12+.9*seat.y*seat.y:max(.2,p.y);

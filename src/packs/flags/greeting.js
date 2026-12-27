@@ -67,8 +67,8 @@ export function placed(mode,size,text,name){
 export function greeting(w,mode,country,facing,seed,bar){
   if(!mode)return
   const code=countries[country],text=greetingOf(code),name=mode>1?setText(nameOf(code),{space:.12}):null
-  const {line,y,under,below}=placed(mode,w.own.size,text,name),{colors,layout}=coloursOf(code,text.lines.length),roll=dice(seed,64)
+  const {line,y,under,below}=placed(mode,w.own.size,text,name),{colors,layout}=coloursOf(code,text.lines.length),roll=dice(seed,64),free=INK.free-SHOW.rip+w.show.rip
   const all={facing,roll,bar:barOf(bar||BAR),blast:{place:[0,MIDDLE,0],power:mode>1?9:7},low:mode>1?-60:.03}
-  writing(w,text,{...all,middle:[0,y,.40],line,colors,layout,when:{start:INK.pen,written:INK.whole,flash:INK.flash,free:INK.free},from:SHOW.blow})
-  if(name)writing(w,name,{...all,middle:[0,below,.40],line:under,colors:[GOLD],when:{start:INK.pen,written:INK.named,flash:INK.flash,free:INK.free+.08},share:.4,bold:1.12})
+  writing(w,text,{...all,middle:[0,y,.40],line,colors,layout,when:{start:INK.pen,written:INK.whole,flash:INK.flash,free},from:SHOW.blow})
+  if(name)writing(w,name,{...all,middle:[0,below,.40],line:under,colors:[GOLD],when:{start:INK.pen,written:INK.named,flash:INK.flash,free:free+.08},share:.4,bold:1.12})
 }

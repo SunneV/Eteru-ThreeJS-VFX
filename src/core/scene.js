@@ -8,6 +8,7 @@ import {blockOf} from './blocks.js'
 import {disposeTree} from './dispose.js'
 import {attachActors} from './sceneActors.js'
 import {sceneCamera} from './sceneCamera.js'
+import {LAMPS,mostLight} from './lamps.js'
 import {scenePlayer} from './scenePlayer.js'
 
 export {compileScene} from './sceneSchedule.js'
@@ -97,6 +98,7 @@ export function instantiateScene(schedule,opts={}){
   }
   update(0)
 
+  const ownLamps=()=>actorInsts.some(({comp})=>comp.lit)
   return {
     group:root,
     schedule,
@@ -112,11 +114,11 @@ export function instantiateScene(schedule,opts={}){
     update,
     getCamera,isolate,
     // True when effects in here bring a lamp of their own.
-    get lit(){return actorInsts.some(({comp})=>comp.lit)},
+    get lit(){return ownLamps()},
     getLights({live=false}={}){
       // Only the renderer may borrow this frame's stage lights.
-      if(live&&dynamicLights.length<=6)return dynamicLights
-      const lights=dynamicLights.slice(0,6)
+      if(live&&dynamicLights.length<=LAMPS)return dynamicLights
+      const lights=ownLamps()?mostLight(dynamicLights):dynamicLights.slice(0,LAMPS)
       return live?lights:lights.map(l=>({...l,...(Array.isArray(l.position)?{position:l.position.slice()}:{})}))
     },
     getPostFx:()=>({...postState}),

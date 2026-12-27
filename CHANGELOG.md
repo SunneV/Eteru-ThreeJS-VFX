@@ -9,6 +9,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Read glowing letters without a double. The light that runs out to both sides of a bright shape is soft now. Before, it drew the shape again beside itself, which showed most next to words of fire on a dark sky.
 - Let the ground glow evenly under a fire while fireworks burst above it. In a scene without a stage the lamp of the ground stays with the fire that is near, and brighter shells high in the sky no longer take it away.
 - Keep the stars of a small flag apart. In the distance the fifty stars of the [United States](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4967) stay fine points on blue. The rings among the fireworks of [Year of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4965) always open towards you.
+- Choose when a flag breaks. Every flag has **Lets go after** now, in seconds, as [Words of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5058) has it. The flag waves at its own pace until then, however short its moment is.
+- Watch [Year of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4965) burn out cleanly. After the last blow the figures came back whole for an instant before only their golden wire stayed. In a scene with many lights the six that light the ground most are drawn, not the first six.
 
 ## [2026.12.25] - 2026-12-26 · Fleets at war
 

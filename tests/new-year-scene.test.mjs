@@ -8,7 +8,7 @@ import {SCENE_BY_ID} from '../src/catalog/scenes.js'
 import {compileScene,instantiateScene} from '../src/core/scene.js'
 import {sceneCamera} from '../src/core/sceneCamera.js'
 import {motionRails} from '../src/core/rails.js'
-import {onGround} from '../src/engine/stagePlayback.js'
+import {mostLight,onGround} from '../src/core/lamps.js'
 
 const entry=SCENE_BY_ID['new-year'],root=new URL('../',import.meta.url)
 const read=async()=>JSON.parse(await readFile(new URL(entry.file,root),'utf8'))
@@ -26,7 +26,9 @@ test('the New Year show flies past eighteen flags, each with its own place and i
   assert.equal(new Set([...flags,...wall].map(a=>a.position.join())).size,36)
   // One flag opens while the next one breaks: the two pairs of the ramp around both blows say when.
   const moment=(a,second)=>{const pair=a.retime.find(p=>p[1]===second);return (a.at[0]+(a.at[1]-a.at[0])*pair[0])*doc.duration}
-  for(let i=1;i<flags.length;i++)near(moment(flags[i-1],6.2),moment(flags[i],1.35),.02)
+  // Between the moment it stands and the moment it breaks a flag waves at its own pace.
+  for(const f of flags){const pace=(f.with.free-2.5)/(moment(f,f.with.free)-moment(f,2.5));assert.ok(pace>.8&&pace<1.25,f.as+' '+pace.toFixed(2))}
+  for(let i=1;i<flags.length;i++)near(moment(flags[i-1],flags[i-1].with.free),moment(flags[i],1.35),.02)
 })
 
 test('every flag stands whole while its greeting is read, on a wide screen and on a phone held upright',async t=>{
@@ -34,7 +36,7 @@ test('every flag stands whole while its greeting is read, on a wide screen and o
   t.after(()=>scene.dispose())
   for(const a of doc.actors.filter(a=>a.as.endsWith('_greeting'))){
     const at=u=>(a.at[0]+(a.at[1]-a.at[0])*a.retime.find(p=>p[1]===u)[0])*doc.duration,turn=a.rotation[1]
-    for(const time of [at(2.5),(at(2.5)+at(6.2))/2,at(6.2)-.1])for(const aspect of [16/9,9/19.5]){
+    for(const time of [at(2.5),(at(2.5)+at(a.with.free))/2,at(a.with.free)-.1])for(const aspect of [16/9,9/19.5]){
       const {eye,aim,fov}=scene.getCamera(time,aspect),front=unit(sub(aim,eye)),right=unit([-front[2],0,front[0]]),up=[right[1]*front[2]-right[2]*front[1],right[2]*front[0]-right[0]*front[2],right[0]*front[1]-right[1]*front[0]],reach=Math.tan(fov*Math.PI/360)
       for(const x of [-4.7,4.7])for(const y of [2.4,8]){
         const v=sub([a.position[0]+Math.cos(turn)*x,a.position[1]+y,a.position[2]-Math.sin(turn)*x],eye),deep=dot(v,front)
@@ -73,6 +75,10 @@ test('the fire near the ground lights it, not the brighter shell in the sky',()=
   assert.ok(onGround(fire)>onGround(shell))
   assert.equal(onGround(null),0)
   assert.ok(onGround({position:[0,.1,0],intensity:4})<=4,'a lamp on the ground is not endless')
+  // The renderer has six lamps. The fire is among them, wherever it stands in the scene.
+  const wall=Array.from({length:18},()=>shell),kept=mostLight([...wall,fire])
+  assert.equal(kept.length,6)
+  assert.equal(kept[0],fire)
 })
 
 test('clock, greetings and year follow each other without a gap',async t=>{

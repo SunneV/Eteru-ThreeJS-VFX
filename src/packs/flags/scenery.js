@@ -13,7 +13,7 @@ vec4 faint(vec3 c){float a=sqrt(clamp(max(c.r,max(c.g,c.b)),1e-8,1.));return vec
 const field=thin+gl`
 uniform float size1;
 vec4 mark(vec2 p,float r,float a){
-  float t=now(),s=t-${SHOW.blow},s2=t-${SHOW.rip},n=strata(vec3(p*.9,pattern)),fine=lattice(vec3(p*8.,2.));
+  float t=now(),s=t-${SHOW.blow},s2=t-gone,n=strata(vec3(p*.9,pattern)),fine=lattice(vec3(p*8.,2.));
   float stand=smoothstep(.5,1.4,s)*(1.-smoothstep(0.,.3,s2));
   float shine=(s>0.?1.2*exp(-3.1*s)*(1.-exp(-40.*s)):.22*smoothstep(.2,1.2,t))+.40*stand*(.92+.08*sin(t*5.))+(s2>0.?1.5*exp(-2.3*s2)*(1.-exp(-40.*s2))+.42*smoothstep(.3,1.,s2)*(1.-smoothstep(1.5,2.58,s2)):0.);
   // The light of a waving flag is not still: broad bands of it run downwind.
@@ -61,7 +61,8 @@ vec4 paint(Hit h){
 // the two blows, 2 for what creeps over the ground when the rain is down.
 const puff=gl`
 uniform vec3 core1;
-float sinceBlow(float which){return now()-(which<.5?${SHOW.blow+.03}:which<1.5?${SHOW.rip+.03}:${SHOW.rip+.65});}
+uniform float gone;
+float sinceBlow(float which){return now()-(which<.5?${SHOW.blow+.03}:which<1.5?gone+.03:gone+.65);}
 vec3 surface(vec2 u){
   float s=sinceBlow(trait.w),b=s/seat.w;
   if(b<0.||b>1.)return vec3(0.,-9.,0.);
@@ -75,7 +76,7 @@ vec3 surface(vec2 u){
 `
 const lit=thin+gl`
 vec4 paint(Hit h){
-  float s=now()-(h.trait.w<.5?${SHOW.blow+.03}:h.trait.w<1.5?${SHOW.rip+.03}:${SHOW.rip+.65}),b=s/h.seat.w;vec2 p=h.uv*2.-1.;float r=length(p);
+  float s=now()-(h.trait.w<.5?${SHOW.blow+.03}:h.trait.w<1.5?gone+.03:gone+.65),b=s/h.seat.w;vec2 p=h.uv*2.-1.;float r=length(p);
   if(r>1.||b<0.||b>1.)discard;
   mat2 spin=spun(h.trait.x*6.+.4*s*turn);vec2 q=p*spin,way1=normalize(vec2(-h.pos.x,${MIDDLE}-h.pos.y)+1e-4)*spin;
   float id=h.trait.y*30.,n=strata(vec3(q*1.7,id+s*.4)),near=strata(vec3((q+way1*.22)*1.7,id+s*.4));
@@ -89,10 +90,10 @@ vec4 paint(Hit h){
 }
 `
 export function scenery(w){
-  const {group,own,H,G,uniforms,detail,roll,heart,high}=w,base={uniforms:{...uniforms,size1:{value:own.size},core1:{value:new Vector3(...heart)}},detail},puffs=detail.pick(12,8,4),low=high?0:detail.pick(7,5,3),last=[1.05,1.35,1.15][own.ending]
+  const {group,own,H,G,uniforms,detail,roll,heart,high,show}=w,base={uniforms:{...uniforms,size1:{value:own.size},core1:{value:new Vector3(...heart)}},detail},puffs=detail.pick(12,8,4),low=high?0:detail.pick(7,5,3),last=[1.05,1.35,1.15][own.ending]
   if(!high)mark(group,{name:'Lit ground',radius:10,...base,blending:AdditiveBlending,paint:G+field,order:1})
   surface(group,{name:'Both blows',columns:1,rows:1,...base,transparent:true,blending:AdditiveBlending,order:4,shape:H+burst,paint:H+rays,
-    copies:copiesOf(2,i=>[i?[0,MIDDLE,0,SHOW.rip]:[...heart,SHOW.blow],[i?last:own.forming>2?.62:.85,roll.next(),i,own.forming>2?1:0]])})
+    copies:copiesOf(2,i=>[i?[0,MIDDLE,0,show.rip]:[...heart,SHOW.blow],[i?last:own.forming>2?.62:.85,roll.next(),i,own.forming>2?1:0]])})
   surface(group,{name:'Smoke',columns:1,rows:1,...base,transparent:true,order:3,shape:H+puff,paint:H+lit,copies:copiesOf(puffs*2+low,i=>
     [[(i%puffs+roll.range(.1,.9))/puffs*6.283,roll.range(.6,2.6),roll.range(1.1,1.9),i<puffs?roll.range(.9,1.5):i<puffs*2?roll.range(1.4,2.2):roll.range(1.5,1.95)],[roll.next(),roll.next(),roll.next(),i<puffs?0:i<puffs*2?1:2]])})
 }

@@ -9,7 +9,7 @@ import {cameraOf,controlsOf,runtimeOf} from '../src/core/registry.js'
 import {catalogTerms,common,editorTerms} from '../src/i18n/en/index.js'
 import {catalog,names} from '../src/packs/flags/list.js'
 import {lightsIn,plan} from '../src/packs/flags/show.js'
-import {SHOW} from '../src/packs/flags/timing.js'
+import {SHOW,showOf} from '../src/packs/flags/timing.js'
 import {burning,countries,isBlack,lightsOf,mapOf,starsOf} from '../src/shared/flags/countries.js'
 import {formationOf} from '../src/shared/flags/formation.js'
 import {CELLS} from '../src/shared/flags/maps.data.js'
@@ -275,4 +275,13 @@ test('the camera begins near the sparks, draws back, and stays above the ground'
   assert.ok(far(0)<far(SHOW.stands)*.5&&far(SHOW.rip+1)>=far(SHOW.stands)*.95)
   const calm=cameraOf(s).overview({...s,viewMode:'normal'})
   assert.ok(calm.eye[2]>12)
+})
+
+test('a flag breaks when it is told, and all that follows moves with it',()=>{
+  assert.equal(showOf({}),SHOW)
+  assert.deepEqual([showOf({free:3.4}).rip,showOf({free:3.4}).last],[3.4,6])
+  assert.ok(showOf({free:.5}).rip>=SHOW.stands+.5,'it stands before it breaks')
+  const early=built(stateOf(4966,{free:3.4,lod:2})),usual=built(stateOf(4966,{lod:2})),light=(take,t)=>{take.tick(t,0,0);return take.root.userData.light?.intensity??0}
+  assert.ok(light(early,3.46)>40&&light(usual,3.46)<20,'the second blow lights the place')
+  assert.ok(light(usual,SHOW.rip+.06)>40)
 })

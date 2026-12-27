@@ -8,6 +8,8 @@ import {SHOW} from './timing.js'
 // foot: place on the ground, the moment it leaves, how wide it winds.
 export const lights3=gl`
 uniform vec3 lights[3];
+// The moment of the second blow.
+uniform float gone;
 vec3 lightOf(float h){return h<.3333?lights[0]:h<.6667?lights[1]:lights[2];}
 vec3 softLight(float h){return mix(mix(lights[0],lights[1],smoothstep(.15,.5,h)),lights[2],smoothstep(.5,.85,h));}
 `
