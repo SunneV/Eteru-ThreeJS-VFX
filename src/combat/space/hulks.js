@@ -39,7 +39,7 @@ export function hulks(parent,plan,actors){
     matrices[0].makeRotationFromEuler(new T.Euler(.1,.12,.16)).setPosition(-a*gap,-b*gap,-d*gap)
     matrices[1].makeRotationFromEuler(new T.Euler(-.16,.05,-.1)).setPosition(a*gap,b*gap+.3,d*gap)
     const uniforms={parts:{value:matrices},spine:{value:new T.Vector3(a,b,d)},cuts:{value:new T.Vector2(at,1e4)},
-      core:{value:4},chain:{value:1},clock:{value:0},ragged:{value:.08*size},reach:{value:size},sootiness:{value:1.1},
+      ruinTime:{value:4},chain:{value:1},clock:{value:0},ragged:{value:.08*size},reach:{value:size},sootiness:{value:1.1},
       molten:{value:new T.Color(manner.fire).multiplyScalar(1.7)},ember:{value:new T.Color(manner.hot).multiplyScalar(2.4)},
       wound:{value:new T.Vector3(a*at,b*at,d*at)}}
     const body=new T.Mesh(slabGeometry(actor.armor.geometry,2),ruinMaterial(actor.armor.material,uniforms))
@@ -69,7 +69,7 @@ export function hulks(parent,plan,actors){
     time.value=t*rate
     for(const {body,turn,spin,uniforms} of bodies){
       body.rotation.x=turn+spin*t*rate
-      uniforms.core.value=2.6+.12*t*rate
+      uniforms.ruinTime.value=2.6+.12*t*rate
     }
   }
 }

@@ -10,14 +10,14 @@ attribute float part;
 uniform mat4 parts[3];
 uniform vec3 spine;
 uniform vec2 cuts;
-uniform float core,ragged;
+uniform float ruinTime,ragged;
 varying vec4 ruin;
 varying float slab;
 vec3 ruinTurn(vec3 v,vec3 axis,float a){
   return v*cos(a)+cross(axis,v)*sin(a)+axis*(dot(axis,v)*(1.-cos(a)));
 }
 float ruinLoose(){return step(.0001,dot(burst.xyz,burst.xyz));}
-float ruinAge(){return max(0.,core-burst.w)*ruinLoose();}
+float ruinAge(){return max(0.,ruinTime-burst.w)*ruinLoose();}
 vec3 ruinPlace(vec3 p){
   float loose=ruinLoose(),t=ruinAge();
   float at=dot(spine,hub.xyz);
@@ -39,7 +39,7 @@ vec3 ruinFace(vec3 n){
 const slabs=`
 uniform vec3 spine,molten,ember,wound;
 uniform vec2 cuts;
-uniform float core,ragged,chain,sootiness;
+uniform float ruinTime,ragged,chain,sootiness;
 varying vec4 ruin;
 varying float slab;
 float ruinCell(vec2 p){vec3 q=fract(p.xyx*vec3(.1137,.0971,.1213));q+=dot(q,q.yzx+19.19);return fract((q.x+q.y)*q.z);}
@@ -66,14 +66,14 @@ const cut=`
 `
 const burn=`
   {
-    float open=max(0.,core);
+    float open=max(0.,ruinTime);
     vec2 q=ruin.xy*1.7+ruin.z*vec2(1.13,-.87);
     float grain=ruinNoise(q*2.1+ruinNoise(q)*1.4),fine=ruinNoise(q*7.3);
     float veins=1.-smoothstep(0.,.022+.02*chain,abs(grain-.5+.2*(fine-.5)));
     veins*=smoothstep(.42,.7,ruinNoise(q*.8+9.));
     float near=exp(-dot(ruin.xyz-wound,ruin.xyz-wound)/(ragged*ragged*(9.+90.*chain)+.05));
     float spread=clamp(near*1.6*chain+.55*chain*chain,0.,1.);
-    float broke=step(.0001,core);
+    float broke=step(.0001,ruinTime);
     float cooling=exp(-.3*open),quick=exp(-2.6*open);
     // Soot first, then everything that glows on top of it.
     outgoingLight*=1.-min(.8,sootiness*(.5*spread*grain+broke*(.2+.5*grain)*(1.-quick)));
@@ -135,7 +135,7 @@ void main(){
   float out1=smoothstep(-.02,.05,chain*1.35-away-.22*cell);
   float flick=step(.55,fract(sin(floor(clock*23.)+cell*91.)*43.7));
   float dying=smoothstep(-.2,.02,chain*1.35-away-.22*cell)*(1.-out1);
-  float on=(1.-out1)*(1.-.8*dying*flick)*(1.-step(.0001,core));
+  float on=(1.-out1)*(1.-.8*dying*flick)*(1.-step(.0001,ruinTime));
   gl_FragColor=vec4(tint*on*2.2+vec3(.004,.006,.009),1.);
 }`
 export const lampMaterial=uniforms=>fxMaterial({vertex:lampVertex,fragment:lampFragment,uniforms,side:T.DoubleSide})

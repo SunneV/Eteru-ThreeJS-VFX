@@ -97,7 +97,7 @@ export function loss(parent,plan,unit,flight,ship,impact){
   const molten=colour(manner.fire).multiplyScalar(1.55),ember=colour(manner.hot).multiplyScalar(2.6)
   const uniforms={
     parts:level(parts.matrices),spine:level(new T.Vector3(...spine)),cuts:level(new T.Vector2(...cuts)),
-    core:level(-1),chain:level(0),clock:level(0),ragged:level((big?.075:.13)*size),reach:level(1.5*size),
+    ruinTime:level(-1),chain:level(0),clock:level(0),ragged:level((big?.075:.13)*size),reach:level(1.5*size),
     molten:level(molten),ember:level(ember),wound:level(impact?.clone()??new T.Vector3()),sootiness:level(manner.soot)
   }
   const geometry=fragments(ship,spec,random,impact,big)
@@ -121,7 +121,7 @@ export function loss(parent,plan,unit,flight,ship,impact){
     copy.name=lamps?'Failing windows':mesh.name+' · wreck'
     group.add(copy)
   }
-  const time={value:0},shared={time,parts:uniforms.parts,core:uniforms.core,quiet:level(1)}
+  const time={value:0},shared={time,parts:uniforms.parts,core:uniforms.ruinTime,quiet:level(1)}
   const context={spec,manner,random,compact:config.compact,impact,big,length,size,spine,cuts,pieces}
   const fire=reactorFire(group,shared,ship.jets,geometry,context)
   const spray=spall(group,shared,geometry,context)
@@ -134,7 +134,7 @@ export function loss(parent,plan,unit,flight,ship,impact){
     if(!group.visible)return
     const core=age-length
     time.value=uniforms.clock.value=age
-    uniforms.core.value=core
+    uniforms.ruinTime.value=core
     uniforms.chain.value=min(1,age/max(.01,length-breath*.6))
     shared.quiet.value=1-.94*hush(core)
     parts.update(age,core,uniforms.chain.value,length)
