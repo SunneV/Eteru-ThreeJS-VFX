@@ -56,6 +56,14 @@
 
 ## What's new
 
+**v2026.12.29 · Through the door**
+
+There is a real place behind every portal now. Walk around [one of them](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2501&view=cinema&repeat=1&src=github) and the ringed planet slides past its stones, look into [a city in the water](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2544&view=cinema&repeat=1&src=github) or [a black hole that bends the light](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2576&view=cinema&repeat=1&src=github), and choose another world in **Tune**. The [Moon Moth](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2849&view=cinema&repeat=1&src=github) flies like a moth, with six wings of their own weight, and scenes can stand over a still lake that mirrors them.
+
+| Through three doors | Sixteen pairs over a lake |
+| :---: | :---: |
+| ![A flight into a ringed planet, a city in the water and a black hole](docs/media/portal-worlds.gif) | ![Moon Moth, wings of glass and all sixteen pairs beating together over a lake](docs/media/wings-over-the-lake.gif) |
+
 **v2026.12.28 · True to their matter**
 
 Look closer at the new wings. The [raven](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3103&view=cinema&repeat=1&src=github) is black with a cold gloss, the [crystal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3167&view=cinema&repeat=1&src=github) is cut in facets, the [rain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3136&view=cinema&repeat=1&src=github) is darker than its drops and the [coal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=3127&view=cinema&repeat=1&src=github) stays black while the stroke fans its embers.
