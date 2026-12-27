@@ -29,6 +29,16 @@ vec3 surface(vec2 u){
   return c+right*f.x+up*f.y;
 }
 `
+// The shadow itself is solid and stands behind the card, further than the card
+// softens at a contact (particleDepth.js). Mist and light that lie behind the
+// hole are drawn after it and would otherwise shine through.
+const shadow=`uniform vec4 hole;
+vec3 surface(vec2 u){
+  vec3 c=vec3(0.,${HIGH},0.),way=eyePoint()-c,toEye=normalize(way),right=normalize(cross(vec3(0.,1.,0.),toEye)+1e-5),up=cross(toEye,right);
+  float a=u.x*6.2831853;
+  return c-toEye*.2+(right*cos(a)+up*sin(a))*u.y*hole.x*2.56*(1.+.2/length(way));
+}
+`
 const paint=(steps,stride)=>`
 uniform vec3 deep,body,glow;
 uniform mat3 stand;
@@ -154,6 +164,7 @@ export default (group,recipe)=>{
   const place=t=>{const s=starOf(own,t);return new Vector3(s.x,0,s.z).applyMatrix3(stand).multiplyScalar(scale).add(new Vector3(0,HIGH,0)).toArray()}
   const w=wonder(group,recipe,own,{spots:[[0,HIGH,0],[0,.04,0],place(TEAR)],axis:y.toArray(),uniforms:{hole,star,state,pull,stand:{value:stand},knots:{value:own.count}}})
   const {H,s,detail}=w
+  surface(group,{name:'Shadow of the hole',columns:detail.pick(72,48,32),rows:1,uniforms:w.uniforms,detail,closed:true,flat:true,shape:H+shadow,paint:H+'vec4 paint(Hit h){return vec4(0.,0.,0.,1.);}'})
   surface(group,{name:'Black hole',columns:1,rows:1,uniforms:w.uniforms,detail,order:5,transparent:true,shape:H+card,paint:H+paint(detail.pick(96,64,40),detail.pick('.082','.12','.19'))})
   // Dust of the ground and stray light are drawn in, first a little, then hard.
   w.sparks([{mode:'gather',spot:0,at:[s(1.4),s(4.6)],count:220,span:1.5},{mode:'gather',spot:0,at:[s(6),s(8.8)],count:260,span:1.1}],

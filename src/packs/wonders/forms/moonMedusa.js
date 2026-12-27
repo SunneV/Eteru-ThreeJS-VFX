@@ -66,11 +66,13 @@ vec4 paint(Hit h){
   float hit=wave(t,v*1.5);
   vec3 col=mix(deep*.30,mix(deep,body,.7)*.40,.45*skin+.45*v)+mix(deep,body,.25+.6*v)*.62*rim;
   col+=mix(deep,glow,.72)*(moon*(.62+1.3*charge)+.22*halo1)+mix(body,glow,.25)*canal*(.16+.85*charge+.75*sq);
-  col+=mix(deep,glow,.62)*frilled*(.26+.26*sin(a*frill)+.8*sq)+glow*hit*1.7;
+  col+=mix(deep,glow,.62)*frilled*(.26+.26*sin(a*frill)+.8*sq);
+  // The blow runs through what the bell is made of, so its drawing stays seen.
+  col+=glow*hit*(.22+.75*canal+1.15*moon+.45*rim+.35*frilled);
   // Beads of light round the rim run after each other.
   float bead=pow(.5+.5*cos(a*frill),18.)*smoothstep(.70,.76,v)*smoothstep(.84,.78,v);
   col+=glow*bead*(.8+1.5*sin(a*3.-t*4.)*step(0.,sin(a*3.-t*4.)));
-  float alpha=.12+.20*skin*(1.-inner)+.58*rim+.70*moon+.20*halo1+.30*canal+.34*frilled+bead+hit*.6;
+  float alpha=.12+.20*skin*(1.-inner)+.58*rim+.70*moon+.20*halo1+.30*canal+.34*frilled+bead+hit*(.16+.3*canal);
   float left=smoothstep(0.,.35,1.05-gone(t)*1.35+.35*(skin-.5)-.2*v)*smoothstep(0.,.6,shown(t)*1.6-v*.6);
   alpha*=left*(1.-.45*inner);
   if(alpha<.01)discard;

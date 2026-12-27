@@ -45,7 +45,7 @@ export function stageDocuments(state,context,{environment,ensureFilm,setQuality,
     const stageFog=doc.stage?.preset==='meadow-aqueduct'?2.4:(hallScale>1.2?Math.min(2.6,hallScale):1)
     const fogScale=Math.max(1,(take?.plan?.config?.distance??0)/12,Number(doc.stage?.params?.fogScale??stageFog))
     const backdropPreset=take?.sky?'space':doc.stage?.preset
-    applyBackdrop(state.settings.mood||'night',state.settings.platform,fogScale,backdropPreset,!!take&&!take.sky)
+    applyBackdrop(state.settings.mood||'night',state.settings.platform,fogScale,backdropPreset,!!take&&!take.sky,doc.stage?.params?.depth)
     if(state.settings.quality!==state.quality)setQuality(state.settings.quality||'auto')
     backdrop.setDocument(true)
     if(state.fx?.group)state.fx.group.visible=false
