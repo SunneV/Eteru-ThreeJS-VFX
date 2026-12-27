@@ -51,19 +51,20 @@ const octaves=detail=>({OCTAVES:detail.pick(4,3,1)})
 const alone=()=>copiesOf(1,()=>[[0,0,0,0],[.5,.5,.5,.5]])
 
 // A bent sheet, tube or shell: `vec3 surface(vec2 uv)` in object space.
-// Normals follow from the surface itself.
+// Normals follow from the surface itself. `flat` for light without a surface:
+// it saves the two neighbours that a normal costs.
 export function surface(group,{name,columns,rows,copies=alone(),uniforms,detail,shape,paint,
-  transparent=false,blending,order,side=T.DoubleSide,closed=false}){
+  transparent=false,blending,order,side=T.DoubleSide,closed=false,flat=false}){
   const grid=new T.PlaneGeometry(1,1,columns,rows)
   grid.deleteAttribute('normal')
   const geometry=instancedFromOwned(grid,copies.count,{seat:copies.seat,trait:copies.trait})
   const vertex=varyings+seated+eyePoint+noise3+wander+shape+`
 void main(){
-  vec2 e=vec2(.012,.012);
-  vec2 s=vec2(${closed?'1.':'uv.x>.98?-1.:1.'},uv.y>.98?-1.:1.);
   vec3 p=surface(uv);
+  ${flat?'vNormal=vec3(0.,0.,1.);':`vec2 e=vec2(.012,.012);
+  vec2 s=vec2(${closed?'1.':'uv.x>.98?-1.:1.'},uv.y>.98?-1.:1.);
   vec3 dx=(surface(uv+vec2(e.x*s.x,0.))-p)*s.x,dy=(surface(uv+vec2(0.,e.y*s.y))-p)*s.y;
-  vNormal=normalize(cross(dx,dy)+vec3(0.,1e-7,0.));
+  vNormal=normalize(cross(dx,dy)+vec3(0.,1e-7,0.));`}
   vPos=vRest=p;vUv=uv;vSeat=seat;vTrait=trait;vPart=0.;vRim=vec3(1.);vEye=eyePoint();
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`
