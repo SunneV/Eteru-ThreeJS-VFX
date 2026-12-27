@@ -4,14 +4,16 @@
 // in degrees, 37 unless a key says more.
 // Keys in seconds of a take, with a way that never stops at one of them.
 const seconds=(take,keys)=>Object.assign(keys.map(([t,...k])=>[t/take,...k]),{flows:true})
+// A picture this wide, as a share of its height, stays whole on a narrow screen.
+const wide=(keys,fit=1.2)=>Object.assign(keys,{fit})
 // Wings are met from close below while they open, walked round, and seen from
 // the front when the heaviest stroke lands; the gust drives the eye back.
-const wings=(high=0,far=1)=>seconds(1,[[0,[0,2.3,8.6],[0,2.2,0]],[.14,[-1.8,2.2,9.2],[0,2.4,0]],[.3,[-4.6,2.5,10.4],[0,2.7,0]],[.43,[-1.7,2.1,11.2],[0,2.9,0]],[.51,[.2,2,10.9],[0,2.9,0]],[.6,[1.7,2.1,12.2],[0,2.8,0]],[.78,[4.5,2.6,10.8],[0,2.7,0]],[1,[2.4,2.4,10.2],[0,2.5,0]]]
-  .map(([t,[x,y,z],[ax,ay,az]])=>[t,[x*far,y+high*.5*t,z*far],[ax,ay+high*Math.min(1,t*3),az]]))
-const round=seconds(1,[[0,[-3.6,2.4,10.8],[0,2.7,0]],[.25,[-1.8,2.1,11.2],[0,2.8,0]],[.5,[2.2,2.1,11.4],[0,2.8,0]],[.75,[3.6,2.5,10.8],[0,2.7,0]],[1,[-3.6,2.4,10.8],[0,2.7,0]]])
+const wings=(high=0,far=1,fit=1.2)=>wide(seconds(1,[[0,[0,2.3,8.6],[0,2.2,0]],[.14,[-1.8,2.2,9.2],[0,2.4,0]],[.3,[-4.6,2.5,10.4],[0,2.7,0]],[.43,[-1.7,2.1,11.2],[0,2.9,0]],[.51,[.2,2,10.9],[0,2.9,0]],[.6,[1.7,2.1,12.2],[0,2.8,0]],[.78,[4.5,2.6,10.8],[0,2.7,0]],[1,[2.4,2.4,10.2],[0,2.5,0]]]
+  .map(([t,[x,y,z],[ax,ay,az]])=>[t,[x*far,y+high*.5*t,z*far],[ax,ay+high*Math.min(1,t*3),az]])),fit)
+const round=wide(seconds(1,[[0,[-3.6,2.4,10.8],[0,2.7,0]],[.25,[-1.8,2.1,11.2],[0,2.8,0]],[.5,[2.2,2.1,11.4],[0,2.8,0]],[.75,[3.6,2.5,10.8],[0,2.7,0]],[1,[-3.6,2.4,10.8],[0,2.7,0]]]),1.4)
 const views={
-  searingPinions:wings(),crownwardFlight:wings(.9,1.12),starBurial:wings(0,1.1),zenithWings:wings(.2),letterToTheSky:wings(),ashenStair:wings(0,1.12),flightAgainstTime:wings(0,1.06),
-  endlessFlight:wings(0,1.08),stormFan:wings(),midnightPlume:wings(),moonMoth:wings(0,.94),foundryPhoenix:wings(0,1.05),
+  searingPinions:wings(),crownwardFlight:wings(.9,1.12,.86),starBurial:wings(0,1.1,1.36),zenithWings:wings(.2),letterToTheSky:wings(0,1,.96),ashenStair:wings(0,1.12),flightAgainstTime:wings(0,1.06),
+  endlessFlight:wings(0,1.08,1.36),stormFan:wings(),midnightPlume:wings(),moonMoth:wings(0,.94,.82),foundryPhoenix:wings(0,1.05),
   angelicWings:round,exilesTears:round,crystalLullaby:round,wingsOfFire:round,
   // It falls as a feather, rises, flies up into the sky and shows itself there,
   // then the camera falls with it.
@@ -32,5 +34,5 @@ export function viewAt(s,phase){
   const flow=(k,j,v,to)=>{const h=b[0]-a[0],m=slope(o,a,b,k,j)*h,n=slope(a,b,c,k,j)*h;return v+w*(m+w*(3*(to-v)-2*m-n+w*(m+n-2*(to-v))))}
   const mix=k=>a[k].map((v,j)=>keys.flows?flow(k,j,v,b[k][j]):v+(b[k][j]-v)*u)
   const eye=mix(1),aim=mix(2),angle=k=>k[3]??37,lens=angle(a)+(angle(b)-angle(a))*u
-  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((v,j)=>v-aim[j]))*(lens===37?.334:Math.tan(lens*Math.PI/360)),fitLens:.6}
+  return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((v,j)=>v-aim[j]))*(lens===37?.334:Math.tan(lens*Math.PI/360)),fitLens:keys.fit??.6}
 }
