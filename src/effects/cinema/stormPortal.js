@@ -80,7 +80,7 @@ export function aperture(ctx){
         on.xy+=length(on)*.10*exp(-6.*(1.-d))*normalize(p+.001);
         interior=otherWorld(upright*(vec3(q,0.)*span),upright*on,t,low,tint,high);
         if(realmCode<.5){
-          interior*=1.-voidGate*.8;
+          interior*=1.-voidGate*.5;
           interior+=mirrorGate*mix(tint,high,rag)*(.10+.24*p.y+.3*broad);
         }
       }
