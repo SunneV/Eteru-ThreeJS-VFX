@@ -3,10 +3,15 @@ import {floorGrain} from '../core/glsl/noise.js'
 
 export const STUDIO_FLOOR_Y=-.018
 
+// Water lies in the open landscape: the ground sinks under it, the rest stays.
+export const WATER_DEPTH=.62
+export const flooded=preset=>preset==='still-water'
+
 // The look controls shading. The selected background owns visibility, except
 // when an authored stage or the combat arena supplies its own ground.
 export function backdropFor(mood,platform,stagePreset,combat=false){
   if(combat)return {landscape:false,floor:true,dais:false}
+  if(flooded(stagePreset))return {landscape:mood!=='none',floor:false,dais:false}
   if((stagePreset&&stagePreset!=='none')||mood==='none')return {landscape:false,floor:false,dais:false}
   const floor=mood==='studio'||mood==='slate'
   return {landscape:!floor,floor,dais:Boolean(platform)}

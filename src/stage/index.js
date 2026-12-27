@@ -3,14 +3,16 @@ import {createDungeonHall} from './dungeonHall.js'
 import {createCathedral} from './cathedral/index.js'
 import {createTrainingArena} from './trainingArena.js'
 import {createMeadowAqueduct} from './meadow/index.js'
+import {createStillWater} from './stillWater.js'
 
-export const STAGE_PRESETS=Object.freeze(['dungeon-hall','cathedral','training-arena','meadow-aqueduct','none'])
+export const STAGE_PRESETS=Object.freeze(['dungeon-hall','cathedral','training-arena','meadow-aqueduct','still-water','none'])
 
 const BUILDERS={
   'dungeon-hall':createDungeonHall,
   cathedral:createCathedral,
   'training-arena':createTrainingArena,
   'meadow-aqueduct':createMeadowAqueduct,
+  'still-water':createStillWater,
   none:()=>{
     const group=new T.Group()
     group.name='stage_none'

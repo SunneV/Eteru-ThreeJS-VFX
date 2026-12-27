@@ -14,6 +14,11 @@ test('Studio and basalt exclude the landscape for presets and live documents',()
   }
 })
 
+test('Still water lies in the open landscape, and only there',()=>{
+  for(const mood of ['day','night','dusk'])assert.deepEqual(backdropFor(mood,true,'still-water'),{landscape:true,floor:false,dais:false})
+  assert.deepEqual(backdropFor('none',true,'still-water'),{landscape:false,floor:false,dais:false})
+})
+
 test('Authored stages and alpha hide the preview ground, combat keeps its arena',()=>{
   const hidden={landscape:false,floor:false,dais:false}
   assert.deepEqual(backdropFor('none',true),hidden)
