@@ -1,0 +1,125 @@
+<style>
+/* fleet-theme */
+</style>
+<section id="eteru-fleet-review" lang="pl" aria-label="Ocena statków Eteru VFX">
+  <div class="fleet">
+    <header class="mast">
+      <svg class="flag" viewBox="0 0 42 38" aria-hidden="true">
+        <path d="M1 4 18 12 21 1 24 12 41 4 31 16 24 18 21 35 18 18 11 16Z" fill="currentColor"/>
+        <path d="M2 14 15 21 17 29ZM40 14 27 21 25 29Z" fill="currentColor" opacity=".72"/>
+      </svg>
+      <div class="brand"><span>Eteru VFX</span><h2>Przegląd floty</h2></div>
+      <nav class="tabs" aria-label="Przegląd pracy" data-ui="tabs">
+        <button type="button" aria-pressed="true" data-page="ships">Statki do oceny</button>
+        <button type="button" aria-pressed="false" data-page="progress">Postęp</button>
+        <button type="button" aria-pressed="false" data-page="agents">Agenci</button>
+      </nav>
+      <div class="score">
+        <div aria-live="polite" data-ui="count"></div>
+        <div class="meter"><div data-ui="bar"></div></div>
+      </div>
+    </header>
+    <section class="work" data-ui="work" hidden>
+      <div class="report-head"><h3 data-ui="heading"></h3><span data-ui="updated"></span></div>
+      <div data-ui="entries"></div>
+    </section>
+    <div data-ui="deck">
+    <nav class="hangar" aria-label="Wybór statku" data-ui="hangar">
+      <button type="button" class="report-button" data-ui="report" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 2 2 4-5M12 7h9M3 16l2 2 4-5M12 16h9"/></svg>Oceny
+      </button>
+    </nav>
+    <div class="ident" data-ui="ident">
+      <div class="name" aria-live="polite">
+        <span class="number" data-ui="number"></span>
+        <h3 data-ui="name"></h3>
+        <button type="button" data-ui="copy" aria-label="Kopiuj numer i nazwę" data-tooltip="Kopiuj numer i nazwę"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v12h1"/></svg></button>
+        <span class="type" data-ui="type"></span>
+      </div>
+      <div class="navigation">
+        <span data-ui="status" class="verdict"></span>
+        <button type="button" data-ui="previous" aria-label="Poprzedni statek" data-tooltip="Poprzedni statek (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" data-ui="next" aria-label="Następny statek" data-tooltip="Następny statek (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <section class="summary" data-ui="summary" hidden aria-label="Zestawienie ocen">
+      <div class="report-head">
+        <h3>Twoje oceny</h3>
+        <button type="button" data-ui="close">Wróć do modelu</button>
+      </div>
+      <div data-ui="results"></div>
+      <div class="report-actions"><button type="button" data-ui="export">Kopiuj oceny</button></div>
+    </section>
+    <div data-ui="review">
+      <div class="stage" data-ui="stage">
+        <figure class="blueprint">
+          <div class="caption">
+            <span data-ui="alt-view"></span>
+            <button type="button" data-ui="before" aria-pressed="true" hidden>Przed</button>
+            <button type="button" data-ui="pin" aria-pressed="false" aria-label="Przypnij rzut do porównania" data-tooltip="Przypnij rzut do porównania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-4 1-4 4v5l-9-9h5l4-4zM9 15l-6 6"/></svg></button>
+          </div>
+          <div class="still">
+            <img data-ui="plan-image" alt="">
+            <canvas data-ui="plan" hidden></canvas>
+          </div>
+          <figcaption data-ui="plan-name"></figcaption>
+        </figure>
+        <figure class="model">
+          <div class="caption">
+            <span data-ui="display">Model w grze</span>
+            <button type="button" data-ui="expand" aria-label="Duży podgląd" aria-pressed="false" data-tooltip="Duży podgląd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+          </div>
+          <div class="live" data-ui="viewport">
+            <img data-ui="model-image" alt="">
+            <canvas data-ui="model" hidden></canvas>
+          </div>
+          <figcaption class="magnify">
+            <button type="button" data-ui="minus" aria-label="Oddal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button type="button" data-ui="zoom" aria-label="Przywróć powiększenie" data-tooltip="Przywróć powiększenie">100%</button>
+            <button type="button" data-ui="plus" aria-label="Przybliż"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="views" data-ui="views" role="group" aria-label="Ruch i kierunek widoku">
+        <button type="button" data-view="model">Model</button>
+        <button type="button" data-view="orbit">Obrót</button>
+        <button type="button" data-view="front">Dziób</button>
+        <button type="button" data-view="side">Burta</button>
+        <button type="button" data-view="back">Rufa</button>
+        <button type="button" data-view="top">Góra</button>
+        <button type="button" data-view="bottom">Spód</button>
+        <button type="button" data-view="flight">Lot</button>
+        <div class="motion">
+          <button type="button" data-ui="slow" aria-pressed="false" aria-label="Zwolnij do połowy prędkości">½×</button>
+          <button type="button" data-ui="play" aria-label="Pauza">
+            <svg data-ui="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14m10-14v14" stroke-width="4"/></svg>
+            <svg data-ui="play-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m6 4 13 8-13 8Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="feedback">
+        <div class="brief">
+          <h3>Na co zwrócić uwagę</h3>
+          <p data-ui="focus"></p>
+          <button type="button" data-ui="undo" hidden>Cofnij ocenę</button>
+        </div>
+        <div class="decision">
+          <label for="eteru-fleet-comment">Co poprawić w tym modelu?</label>
+          <textarea id="eteru-fleet-comment" data-ui="note" rows="2" placeholder="Uwagi do statku (opcjonalnie)"></textarea>
+          <div class="votes">
+            <button type="button" data-vote="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Okej</button>
+            <button type="button" data-vote="revise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>Nie okej</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer><span role="status" data-ui="message"></span><button type="button" data-ui="share" disabled>Przekaż oceny do czatu</button></footer>
+    <textarea data-ui="plain" rows="3" readonly aria-label="Tekst do skopiowania" hidden></textarea>
+    </div>
+  </div>
+  <script type="application/json" data-images>{}</script>
+  <script type="application/json" data-progress>{}</script>
+</section>
+<script>
+/* fleet-client */
+</script>

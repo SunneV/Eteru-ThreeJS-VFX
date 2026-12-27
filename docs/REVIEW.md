@@ -2,6 +2,25 @@
 
 The Polish dashboard pairs the original and revised recordings, accepts a vote or comment and shows progress from local workers. New Space Game effects and Combat scenes have one player. The player uses MP4 for seeking and sound. Each recording also has a GIF link.
 
+## Fleet review
+
+Run the Polish ship reviewer separately from the VFX recording dashboard. It renders all 23 ship models with the same mesh builders, materials, animated drives and rings as the game. A pinned top view stays in place while you change the ship on the right. Switch to a fixed bow, stern or side view to inspect moving parts under a stationary camera.
+
+```powershell
+$env:VFX_FLEET_REVIEW = Join-Path $HOME 'eteru-fleet-review'
+$env:PORT = '8733'
+npm run review:ships:photos
+npm run review:ships
+```
+
+Open [the fleet](http://127.0.0.1:8733/#caldera), [Aureole](http://127.0.0.1:8733/#aureole), [progress](http://127.0.0.1:8733/#progress) or [team status](http://127.0.0.1:8733/#agents). The server binds to loopback. Keep the directory outside the web root and source control.
+
+* The first run captures two WebP views for each model in `ships.json`. To retain a before view, copy that file to `before.json` before rebuilding the models. The first image of each matching key supplies the reference.
+* Rerun the photo command and restart the server after changing geometry or a finish. Only reviews for changed image pairs expire. An old open page asks to reload and keeps its draft. The local server rejects votes for a stale revision.
+* The two verdict buttons store an optional comment of up to 180 characters and select the next undecided hull. A visit alone leaves the ship unrated. Drafts, the current view and visit counts belong to the browser. Confirmed local votes append to `notes.jsonl`. A reset appends a new event and preserves history.
+* The local progress panel reads `progress.json` while open. Supply `at` as a Unix timestamp in milliseconds and `progress` and `agents` as lists of four-element arrays containing a title, status, short activity and detail. The available statuses are `next`, `active`, `verify` and `done`.
+* `npm run review:ships:panel` builds an offline HTML fragment in the review directory. It embeds the pictures, runtime and a snapshot of progress. The embedded panel has its own host state. Use its explicit share or copy action to transfer decisions to a conversation. It never writes to the local vote log.
+
 ## Start
 
 Use Node 22 or newer, `npm ci`, Edge or Chrome with WebGL 2 and FFmpeg with libx264 and AAC on PATH. The editor and review server bind to loopback. Keep the review directory outside the web root and version control, especially when it contains private feedback.
