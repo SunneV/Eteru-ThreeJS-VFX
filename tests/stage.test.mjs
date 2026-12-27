@@ -9,7 +9,7 @@ import {STAGE_PRESETS,createStage} from '../src/stage/index.js'
 const root=fileURLToPath(new URL('../',import.meta.url))
 
 test('stage exports all presets and creates valid Three.js hierarchies without ShaderMaterial',()=>{
-  assert.deepEqual([...STAGE_PRESETS],['dungeon-hall','cathedral','training-arena','meadow-aqueduct','none'])
+  assert.deepEqual([...STAGE_PRESETS],['dungeon-hall','cathedral','training-arena','meadow-aqueduct','still-water','none'])
   for(const preset of STAGE_PRESETS){
     const stage=createStage({preset})
     assert.equal(stage.preset,preset)
@@ -19,7 +19,8 @@ test('stage exports all presets and creates valid Three.js hierarchies without S
     stage.group.traverse(obj=>{
       if(obj.isMesh){
         for(const m of [].concat(obj.material)){
-          assert.equal(Boolean(m.isShaderMaterial),false,preset+' must not use ShaderMaterial')
+          // Water mirrors the scene, which no standard material can do.
+          if(preset!=='still-water')assert.equal(Boolean(m.isShaderMaterial),false,preset+' must not use ShaderMaterial')
         }
       }
       assert.ok(obj.matrixWorld.elements.every(Number.isFinite),preset+' finite matrixWorld')
@@ -116,4 +117,17 @@ test('training-arena updates deterministically and both showcase scene stages in
     stage.update(doc.duration*0.85,doc.outcome??null,[])
     stage.dispose()
   }
+})
+
+test('still water keeps the rings of the last blows and forgets old ones',()=>{
+  const water=createStage({preset:'still-water',params:{rings:[[1,2,3,1]]}})
+  const mesh=water.group.getObjectByName('Water'),live=()=>mesh.material.uniforms.rings.value.filter(v=>v.w>0)
+  water.setHits([{t:4,at:[-2,.2,5],power:4},{t:4.2,at:[0,9,0],power:1}])
+  water.update(2.9);assert.equal(live().length,0)
+  water.update(4.1)
+  assert.deepEqual(live().map(v=>v.toArray()),[[1,2,3,1],[-2,5,4,1.6]],'a blow high in the air leaves no ring')
+  water.update(3.5);assert.equal(live().length,1,'going back in time takes the later ring away')
+  water.update(9.5);assert.equal(live().length,0)
+  water.dispose()
+  assert.equal(water.group.parent,null)
 })

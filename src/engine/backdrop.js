@@ -2,7 +2,7 @@ import * as T from 'three'
 import {cameraOf,lookOf} from '../core/registry.js'
 import {lightAt} from './storyboard.js'
 import {disposeTree} from '../core/dispose.js'
-import {backdropFor,makeFloor} from './soundstage.js'
+import {backdropFor,flooded,makeFloor,WATER_DEPTH} from './soundstage.js'
 import {makeHighlands} from './highlands.js'
 import {makeWorld} from './world.js'
 import {makeDais} from './dais.js'
@@ -72,6 +72,7 @@ export function createBackdrop(scene,renderer){
     if(changedLight||world.group.visible!==visible.landscape||dais.visible!==visible.dais)
       renderer.shadowMap.needsUpdate=true
     world.group.visible=visible.landscape
+    world.group.position.y=flooded(stagePreset)?-WATER_DEPTH:0
     studio.visible=visible.floor
     studio.material.uniforms.arena.value=combat?farScale*6:0
     world.setPlatform(visible.dais)
