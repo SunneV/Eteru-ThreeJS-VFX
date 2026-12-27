@@ -63,7 +63,7 @@ Ash Rose|A flame fades to reveal a delicate flower carried off on a gust.|fire 3
 Luminous Spores|A cloud bursts inside a dome and its spores form constellations.|venom 4.64 L 00dome 19mist 38swarm 58sky
 Needle Garden|Cracks sprout spines that fire outward in opposing directions.|thorn 3.05 L 00quake 19thorn 34spires 53fork 66needles
 Falling Crown|A crown tilts under tumbling petals and breaks against the ground.|rose 3.83 M 00crown-19 17swarm 35press 55shards 67floor
-Moon Moth|Paired wings vanish into an eclipse and return as powder.|dusk 4.32 L 00wings 21halo 33hole 57swarm 68mist
+Moon Moth|A giant moth opens velvet wings marked with moons and sheds silver dust.|dusk 4.32 L 00wings 21halo 33hole 57swarm 68mist
 Glass Orchid|An ice flower grows from crystals and casts luminous splinters sideways.|ice 3.55 L 00spires 16flake 36lotus 56shards 67wave
 Dawn Step|A dash leaves a sharp trace with a sunburst at its tip.|white 1.7 S 00line 14zig 38sun 55gust
 Reverse Wake|The afterimage arrives first and its twin catches up at a mirror.|iris 2.45 M 00dart 18mirror 36zig 53invert

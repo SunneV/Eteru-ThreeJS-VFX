@@ -104,8 +104,10 @@ Infinite Heat Threshold|icefire|6.9|gate+clock void+jet helix+inferno detonate+w
 Star's Last Flame|tinder|6.8|sun+arms void+rupture coil+blast bird+pyre
 The Great Ignition|sunfire|7.2|seal+gear pump+vortex jet+inferno detonate+burst`.trim().split('\n')
   const quietVariants=new Set([34,35,40,41,42,43,44,45,46,47,48,49,52,63])
+  // A form that took the place of its score is told in a sentence of its own.
+  const told={77:'Wings fresh from the furnace cool from white heat to blue steel and throw sparks.'}
   return spellbook(scorebook).map((effect,i)=>({
-    ...effect,id:3601+i,kind:'pyre',cat:'pyrokinesis',inspiration:'Pyrokinesis',
+    ...effect,...(told[i]?{name:told[i]}:{}),id:3601+i,kind:'pyre',cat:'pyrokinesis',inspiration:'Pyrokinesis',
     ...(quietVariants.has(i)?{quietContacts:true}:{})
   }))
 }

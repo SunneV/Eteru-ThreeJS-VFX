@@ -1,5 +1,7 @@
 // What the seed decides in every accent (accentPlan in formKit/recipe.js).
 const gained=(count,debris)=>({layout:3,count,debris,direction:true,pattern:true,path:true,size:true})
+// What the seed decides in every pair of wings (pinionPlan in formKit/pinions.js).
+const winged=count=>({count,layout:3,rhythm:3,shape:true,size:true,path:true,pattern:true,direction:true})
 // Authored forms: one module per name in src/effects/forms/. A preset selects
 // its form with `form`, which replaces the shared renderer of its kind.
 // The value tells what the seed decides: a range of counts, the number of
@@ -33,7 +35,22 @@ export const forms={
   tidalWave:gained([5,8],[620,860]),
   entanglingVines:{count:[6,10],layout:3,direction:true,order:true,size:true,debris:[60,110]},
   tinyBlackHole:gained([2,4],[460,640]),
-  angelicWings:{count:[8,12],layout:3,size:true,shape:true,rhythm:true,path:true},
+  angelicWings:winged([10,13]),
+  searingPinions:winged([10,14]),
+  crownwardFlight:winged([11,15]),
+  starBurial:winged([9,13]),
+  zenithWings:winged([9,12]),
+  exilesTears:winged([9,12]),
+  letterToTheSky:winged([8,11]),
+  ashenStair:winged([10,14]),
+  flightAgainstTime:winged([9,12]),
+  endlessFlight:winged([11,15]),
+  stormFan:winged([10,13]),
+  crystalLullaby:winged([8,11]),
+  midnightPlume:winged([11,15]),
+  moonMoth:winged([3,5]),
+  foundryPhoenix:winged([8,11]),
+  wingsOfFire:winged([10,14]),
   lightningStrike:gained([6,11],[260,420]),
   rockSpikes:gained([4,7],[460,640]),
   divineHammer:{count:[9,16],layout:3,pattern:[6,11],direction:true,size:true,order:true},
@@ -66,6 +83,9 @@ export const takes={
   giantMeteor:{lead:.45,tail:.7},
   iceMeteor:{lead:.45,tail:.7},
   phoenix:{lead:5,tail:16.525},
+  searingPinions:{tail:3.8},crownwardFlight:{tail:3.4},starBurial:{tail:1.6},zenithWings:{tail:2.4},letterToTheSky:{tail:2.6},ashenStair:{tail:2},
+  flightAgainstTime:{tail:1},endlessFlight:{tail:1.2},stormFan:{tail:3.6},midnightPlume:{tail:2.9},moonMoth:{tail:2.9},foundryPhoenix:{tail:.8},
+  angelicWings:{round:2},exilesTears:{round:1},crystalLullaby:{round:1.4},wingsOfFire:{round:2},
   fireSwords:{lead:.6,tail:.8},
   firebolt:{lead:.5,tail:.5,reach:1.63},
   fireball:{lead:.65,tail:.9,reach:1.63},
@@ -74,6 +94,15 @@ export const takes={
   lightningBlast:{lead:.6,tail:.3}
 }
 const plain=Object.freeze({lead:0,tail:0,reach:1})
+// Where a form that replaced its original reaches the ground: share of the
+// take and power. Without an entry the contacts of the kind hold.
+const wingbeat=[.5,.42]
+export const landings={
+  angelicWings:wingbeat,searingPinions:wingbeat,crownwardFlight:[.56,.42],starBurial:wingbeat,zenithWings:[.52,.42],
+  exilesTears:wingbeat,letterToTheSky:wingbeat,ashenStair:wingbeat,flightAgainstTime:wingbeat,endlessFlight:wingbeat,
+  stormFan:[.58,.5],crystalLullaby:wingbeat,midnightPlume:wingbeat,moonMoth:[.52,.3],foundryPhoenix:wingbeat,
+  wingsOfFire:wingbeat
+}
 export function takeOf(s){
   const own=s.form&&takes[s.form]
   if(!own)return plain

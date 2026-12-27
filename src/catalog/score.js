@@ -3,6 +3,7 @@
 import {onRoll} from '../engine/retime.js'
 import {timeMarks} from './collection.js'
 import {contacts,eventLabel} from '../engine/events/index.js'
+import {landings} from '../core/forms.js'
 import {scoreOf} from '../core/registry.js'
 import {shared,readings,directed,accents} from './scoreCaptions.js'
 
@@ -96,6 +97,8 @@ export function phaseScore(s,lang='en'){
 export function authoredScore(s,lang='en'){
   const l=text=>en(lang,text)
   if(s.main===false)return fit([[0,l('Layers'),l('Only the enabled secondary layers are visible.')]])
+  // A form that took the place of its original no longer plays the cues of the kind.
+  if(s.form&&landings[s.form])s={...s,kind:'aura'}
   // A kind may author its own phases (score.author) or read as a barrier.
   const own=scoreOf(s)
   if(own.author)return fit(own.author(s,l))

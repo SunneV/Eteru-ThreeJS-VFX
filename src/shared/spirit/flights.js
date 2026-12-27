@@ -25,7 +25,6 @@ const give={bend:.6,close:.2,part:.35},edge=.92
 const up={fold:1.4,high:1.22,low:-.5,swing:.76,loose:.6,size:3.4},hung={...up,fold:-.62,high:1.12,low:-.36}
 const creatures={
   2843:{...up,swing:.8},                                        // Wings After Rain
-  2849:{...up,size:1.5,tempo:1.75,beats:4,swing:.72,loose:.9},  // Moon Moth
   2891:{...hung,size:6,beats:2,swing:.64,loose:.45},            // Feather Sanctuary
   2894:{...hung,size:5.6,beats:2,swing:.7,loose:.5},            // Abyss Awakening
   3542:{...up,size:2.4,tempo:1.25,swing:.68,low:-.1,blow:.37},  // Raven Rib, before the spiral

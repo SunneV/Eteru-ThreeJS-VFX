@@ -4,6 +4,7 @@ import {eventMarks} from './timing.js'
 import {customEffects} from './custom.js'
 import {effects as original,categories as names} from './legacy.js'
 import {takeOf} from '../core/forms.js'
+import {successors} from './authored.js'
 import {slug} from '../core/slug.js'
 import {reactions} from '../core/reactionSettings.js'
 
@@ -55,6 +56,16 @@ for(const [reaction,{key,kind,defaults}] of Object.entries(reactions)){
   const record=byId.get(idOfKey(key))
   if(record?.kind!==kind)throw Error('Missing reaction source '+key)
   Object.assign(record,{surfaceResponse:reaction,mods:[]},defaults)
+}
+
+// A form that took the place of a preset brings its own layers and its own
+// moments, the cues of the original no longer play.
+for(const [form,id] of Object.entries(successors)){
+  const record=byId.get(id)
+  Object.assign(record,{form,mods:[]})
+  for(const key of ['score','spiritScore','motif','wingStyle'])delete record[key]
+  const {lead,tail}=takeOf(record)
+  record.duration+=lead+tail
 }
 
 // Launch formations of the kind that declares them (volley).
