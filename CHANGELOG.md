@@ -4,10 +4,11 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
-- Read the damage of a ship in whole points. The panel in Space Combat showed long fractions such as 146.72000000000003.
-- Make a flag smaller and it keeps its colours. Its sparks shrink with it now and stay apart, so the stars of the United States stand on blue even on a small flag. Before, they kept their size and ran together to white.
-- Hear every fight in Combat. Press **M** in [Space](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space) or in Fantasy, which was silent until now. 185 new recordings give each weapon, element, shield and explosion a voice of its own, most of them in several takes. Before a reactor blows or a phoenix lands, everything else goes quiet for a moment, and stacked explosions keep their punch.
+## [2026.12.26] - 2026-12-27 · Hear every fight
+
+- Hear every fight in Combat. Press **M** in [Space](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space) or in Fantasy, which was silent until now. 185 new sounds give each weapon, element, shield and explosion a voice of its own, most of them in several takes. Before a reactor blows or a phoenix lands, everything else goes quiet for a moment, and stacked explosions keep their punch.
 - Fly around the world on New Year's Eve. The scene [New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year) is one calm flight in a circle now, 67 seconds with music. Rockets burst one after another, their sparks settle into a flag, and each flag says Happy New Year in the language of its country. At the end all eighteen flags stand together, and the new year catches fire.
+- Make a flag smaller and it keeps its colours. Its sparks shrink with it now and stay apart, so the stars of the United States stand on blue even on a small flag. Before, they kept their size and ran together to white.
 - Lead the look of a camera along a path. A shot of a scene takes `aimPath` beside `path`, each with up to 64 places, so one long flight needs one shot. With `viewWidth` a phone held upright gets a wider lens, and the flags stay whole.
 - Read glowing letters without a double. The light that runs out to both sides of a bright shape is soft now. Before, it drew the shape again beside itself, which showed most next to words of fire on a dark sky.
 - Let the ground glow evenly under a fire while fireworks burst above it. In a scene without a stage the lamp of the ground stays with the fire that is near, and brighter shells high in the sky no longer take it away.
@@ -15,6 +16,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Choose when a flag breaks. Every flag has **Lets go after** now, in seconds, as [Words of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5058) has it. The flag waves at its own pace until then, however short its moment is.
 - Watch [Year of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4965) burn out cleanly. After the last blow the figures came back whole for an instant before only their golden wire stayed. In a scene with many lights the six that light the ground most are drawn, not the first six.
 - See whole mountains from the air. The ridges around the highland clearing had only the side that the valley sees, so a camera that flew over them found cut-off walls. They have a far side with gullies now, and the view from the clearing is the same.
+- Read the damage of a ship in whole points. The panel in Space Combat showed long fractions such as 146.72000000000003.
 
 ## [2026.12.25] - 2026-12-26 · Fleets at war
 
