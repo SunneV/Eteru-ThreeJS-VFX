@@ -107,8 +107,9 @@ void main(){
 
 // Small loose matter: `vec4 mote(float t)` returns the place and the size at
 // a moment of `life` (size 0 hides it). Fast motes stretch along their way.
-// `vec4 speck(vec2 face,float speed)` paints one, face runs from -1 to 1.
-export function motes(group,{name,copies,uniforms,detail,mote,speck,stretch=1.6,blending=T.AdditiveBlending,order=6}){
+// `vec4 speck(vec2 face,float speed)` paints one, face runs from -1 to 1. With
+// `fit` they grow and shrink with the actor. Without it they keep their size.
+export function motes(group,{name,copies,uniforms,detail,mote,speck,fit=false,stretch=1.6,blending=T.AdditiveBlending,order=6}){
   const quad=new T.PlaneGeometry(2,2)
   quad.deleteAttribute('normal')
   const geometry=instancedFromOwned(quad,copies.count,{seat:copies.seat,trait:copies.trait})
@@ -119,7 +120,7 @@ void main(){
   vec2 go=(modelViewMatrix*vec4(b.xyz-a.xyz,0.)).xy;
   float speed=length(go);
   vec2 up=speed>1e-5?go/speed:vec2(0.,1.);
-  mv.xy+=(vec2(up.y,-up.x)*position.x+up*position.y*(1.+min(${stretch.toFixed(2)},speed*24.)))*a.w;
+  mv.xy+=(vec2(up.y,-up.x)*position.x+up*position.y*(1.+min(${stretch.toFixed(2)},speed*24.)))*a.w${fit?'*length(modelViewMatrix[0].xyz)':''};
   face=position.xy;vSeat=seat;vTrait=trait;vSpeed=speed;
   gl_Position=a.w>0.?projectionMatrix*mv:vec4(2.,2.,2.,1.);
 }`

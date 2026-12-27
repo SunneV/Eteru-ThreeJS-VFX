@@ -85,7 +85,7 @@ vec4 crumb(float l){
   return vec4(p,(.05+.09*trait.y)*sin(3.14159*b)*(.5+.5*step(.5,fract(b*4.+trait.z))));
 }
 // What drifts past the eye goes out before it covers the picture.
-vec4 mote(float l){vec4 a=crumb(l);if(!isOrthographic&&a.w>0.)a.w*=smoothstep(.8,5.,-(modelViewMatrix*vec4(a.xyz,1.)).z);return a;}
+vec4 mote(float l){vec4 a=crumb(l);if(!isOrthographic&&a.w>0.)a.w*=smoothstep(.8,5.,-(modelViewMatrix*vec4(a.xyz,1.)).z/length(modelViewMatrix[0].xyz));return a;}
 `
 const speck=lights3+gl`
 vec4 speck(vec2 f,float speed){
@@ -102,5 +102,5 @@ export function glitter(w){
     const foot=feet[i%feet.length],free=[roll.next(),roll.next(),roll.next(),roll.next()]
     rows.push([k<2?[foot[0],foot[1],foot[2],k]:[roll.next(),roll.next(),k===3?i%5<3?1:0:roll.next(),k],free])
   }})
-  motes(group,{name:'Glitter',uniforms:{...uniforms,hang:{value:own.layout},size1:{value:own.size}},detail,mote:M+rising(heart)+crumbs,speck,stretch:3,order:9,copies:copiesOf(rows.length,i=>rows[i])})
+  motes(group,{name:'Glitter',fit:true,uniforms:{...uniforms,hang:{value:own.layout},size1:{value:own.size}},detail,mote:M+rising(heart)+crumbs,speck,stretch:3,order:9,copies:copiesOf(rows.length,i=>rows[i])})
 }

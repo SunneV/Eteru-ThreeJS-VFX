@@ -25,8 +25,10 @@ float fuseAt(vec2 q,float t){
   return smoothstep(.70,.95,ridge)*smoothstep(0.,.07,front1)*(.45+1.8*exp(-max(0.,front1)*6.))*step(.001,d);
 }
 // A spark that drifts past the eye would be a blot of light over the picture: it
-// goes out on the last metres before it. x is its distance in metres.
-float passing(float x){return smoothstep(.8,5.,x);}
+// goes out on the last metres before it. x is its distance in metres. A flag
+// that is made smaller has smaller sparks, and they may come nearer.
+float grown1(){return length(modelViewMatrix[0].xyz);}
+float passing(float x){return smoothstep(.8,5.,x/grown1());}
 // Where all ways begin in one point the sparks stay dim, or it burns to white.
 float apart(vec3 p){return smoothstep(.06,.52,length(p-heart)/cloth.y);}
 // Many sparks that fly close together add up to white. So each of them burns
@@ -52,7 +54,7 @@ void main(){
     else{p1=shedAt(s,life1);lum1=1.25*(1.-life1.x*life1.x)*mix(1.,step(.35,fract(t*15.+id)),step(.55,life1.x));life1.y=.055;from1=shedAt(s,life1);r1=staff.z*(.34+.5*trait.y*trait.y);}
     if(lum1<.01)return;
     vec4 mv1=modelViewMatrix*vec4(p1,1.);vec2 w1=mv1.xy-(modelViewMatrix*vec4(from1,1.)).xy;depth1=isOrthographic?1.:-mv1.z;
-    r1=max(r1,1.35*pixel*depth1);
+    r1=max(r1*grown1(),1.35*pixel*depth1);
     float far1=length(w1),l1=min(head1?5.:11.,far1/r1),wide1=1.+1.1*flare1;vec2 a1=far1>1e-4?w1/far1:vec2(0.,1.);
     vDye=dyes[dyeOf()].rgb;vHeart=head1?vec3(1.,.93,.78):hearts[dyeOf()];r1*=wide1;l1/=wide1;
     vFace=vec2(position.x,position.y>0.?1.:-max(1.,l1));mv1.xy+=(vec2(a1.y,-a1.x)*vFace.x+a1*vFace.y)*r1;
@@ -67,10 +69,10 @@ void main(){
   vec2 stand=normalize((mat3(modelViewMatrix)*up).xy+vec2(0.,1e-4)),way1=mv.xy-(modelViewMatrix*vec4(from,1.)).xy;
   float depth=isOrthographic?1.:-mv.z,len=length(way1),size1=mix(.65+.6*trait.y,own.w,max(still,jet));
   // No two sparks are alike: many are fine and a few are large.
-  float r=seat.w*cloth.y*(star>.5?mix(1.,1.8,still):soot>.5?own.w:.74*size1);
+  float r=seat.w*cloth.y*(star>.5?mix(1.,1.8,still):soot>.5?own.w:.74*size1)*grown1();
   // Far away the stars would run into each other. There they are finer than drawn.
   float afar=star*still*(1.-smoothstep(5.,20.,r/(pixel*depth)));r*=1.-.66*afar;
-  if(old>0.)r=mix(r,.70*staff.z,star*.75)*mix(1.+.25*smoothstep(0.,.2,old),.60,b);
+  if(old>0.)r=mix(r,.70*staff.z*grown1(),star*.75)*mix(1.+.25*smoothstep(0.,.2,old),.60,b);
   vec4 dye=dyes[dyeOf()];float hot=abs(dye.w),lum,flare=0.;
   vDye=dye.rgb;vHeart=hearts[dyeOf()];
   if(soot>.5){
