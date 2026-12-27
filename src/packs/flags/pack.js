@@ -29,5 +29,6 @@ export default definePack({key:'flags',label:'Flags',search:{fresh:true},catalog
         select('greeting','Greeting',{0:'None',1:'Under the flag',2:'Large, with the country'},s=>s.greeting??0),...keys.map(range)]},
     search:{families:['spells','elements'],tags:'country flag sparks fireworks celebration sport national day',classify:()=>({type:'explosion',role:'ambient'})},
     interface:{inputs:{country:{type:'integer',min:1,max:names.length,default:1,bind:['render.params.country']},entrance:{type:'integer',min:0,max:7,default:0,bind:['render.params.entrance']},
+      hitPower:{type:'number',min:.4,max:1.6,default:1,bind:['render.params.hitPower']},
       beat:{type:'number',min:0,max:4,default:0,bind:['render.params.beat']},greeting:{type:'integer',min:0,max:2,default:0,bind:['render.params.greeting']}},anchors:{origin:[0,0,0]},events:['impact','wave'],actions:['start','stop','fade']}
   })]})

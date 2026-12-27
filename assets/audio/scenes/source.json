@@ -24,8 +24,8 @@
     {
       "file": "new-year.mp3",
       "scene": "scenes/new-year.scene.json",
-      "sha256": "3889509b5afed60f6eb97ab2f0e3fc87bd54e18d3e3e3270855a235eba554fe1",
-      "description": "Twelve ticks of a great clock, glass, eighteen rockets and a burning year. Song: Thunderous Unison from 1:50 and its last chorus."
+      "sha256": "1c9046e7501ce450a92925b096b29316d0ad5aad42e92b05f62ea644fa07f2ab",
+      "description": "Twelve ticks of a great clock, glass, eighteen rockets and a burning year. Song: Thunderous Unison from 1:50, its great drop on midnight and once more when the wall of flags bursts."
     }
   ],
   "music": "Supplied by the project owner, see assets/audio/music/README.md. No separate licence to redistribute the songs is asserted."

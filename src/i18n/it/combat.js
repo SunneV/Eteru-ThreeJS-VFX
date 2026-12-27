@@ -882,6 +882,9 @@ export const scenesComponents={
   italianGreeting:"Auguri: italiano",
   czechGreeting:"Auguri: ceco",
   hungarianGreeting:"Auguri: ungherese",
-  russianGreeting:"Auguri: russo",
+  indianGreeting:"Auguri: hindi",
+  flagWall:"Muro di bandiere",
+  flagFirework:"Fuoco d’artificio bandiera",
+  wordsOfFire:"Parole di fuoco",
   yearOfFire:"Anno in fiamme"
 }

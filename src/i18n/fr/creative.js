@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"Ancrage de la position finale",
   eyeSpace:"Espace caméra",
   aimTo:"Cible finale",
+  aimPath:"Trajectoire de la cible",
   aimOffset:"Décalage de la cible",
   aimSmooth:"Lissage de la cible",
   fovTo:"Champ de vision final",
+  viewWidth:"Largeur de la vue",
   rollTo:"Roulis final",
   dolly:"Mouvement de travelling",
   drift:"Dérive",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"La rosace se brise",
   columnsDown:"Les colonnes tombent",
   quietMoon:"Lune silencieuse",
-  clockBreaks:"L’horloge se brise",
-  nextGreeting:"Vœux suivants",
-  toTheYear:"Vers la nouvelle année"
+  twelveTicks:"Douze secondes",
+  roundTheWorld:"Autour du monde"
 }

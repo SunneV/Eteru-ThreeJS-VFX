@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"结束位置锚点",
   eyeSpace:"相机空间",
   aimTo:"结束目标",
+  aimPath:"目标路径",
   aimOffset:"目标偏移",
   aimSmooth:"目标平滑",
   fovTo:"最终视野",
+  viewWidth:"视野宽度",
   rollTo:"最终滚转角",
   dolly:"推拉移动",
   drift:"漂移",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"玫瑰窗破碎",
   columnsDown:"立柱倒塌",
   quietMoon:"寂静月光",
-  clockBreaks:"时钟碎裂",
-  nextGreeting:"下一句祝福",
-  toTheYear:"飞向新年"
+  twelveTicks:"十二次滴答",
+  roundTheWorld:"环游世界"
 }

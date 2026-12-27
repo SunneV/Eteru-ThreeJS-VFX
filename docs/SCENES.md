@@ -53,6 +53,12 @@ Set `rampSeconds` on a `timeWarp` window to ease the change in playback rate on 
 
 A shot with `eyeAnchor` defaults to an actor-local offset. Set `eyeSpace` to `world` to track the socket while keeping the camera offset independent of the character's rotation. A gap in the shot list keeps the preceding shot active.
 
+For a long flight in one shot, give the eye a `path` and the look an `aimPath`, each with up to 64 places at even steps of the shot. They take the place of `eye` and `aim`. `viewWidth` lists how many degrees across have to stay in the picture. A narrow screen then gets a wider lens, and a wide one keeps `fov`:
+
+```json
+{"at": [0.2, 0.8], "ease": "linear", "path": [[0, 5, 14], [-6, 9, 2], [0, 12, -10]], "aimPath": [[0, 5, -9], [-14, 9, -12], [0, 12, -34]], "fov": 50, "viewWidth": [30, 44]}
+```
+
 Give an effect a speed ramp with `retime`, a list of pairs `[part of its window, second of the effect]`. The speed changes smoothly between the pairs. Two pairs at one part cut to another second, and a pair that repeats a second holds it. Wind, lamps and flakes of an effect that knows `beyond` go on while its story waits. `retime` takes the place of `speed`.
 
 Write `"camera": "<actor>"` in a shot to let an effect film itself. The shot then follows the camera that the effect has on its own, with its answers to the hits and its wider lens on a narrow screen. Such a shot needs no `eye` and `aim`. Effects with a camera path of their own can do this, for example Living Wonders, Archmage Duel and the volleys. In front of any other effect the camera stands still. `christmas-eve` uses both.
@@ -70,7 +76,7 @@ Set `sound.src` in a scene to a mix as long as the scene, for example `"sound": 
 | `archmage-gothic-duel` | 52 s | 38 | 14 | 2 | 51 |
 | `meadow-aqueduct-duel` | 62.4 s | 34 | 12 | 2 | 35 |
 | `christmas-eve` | 49 s | 12 | 5 | 0 | 15 |
-| `new-year` | 38.4 s | 21 | 4 | 0 | 20 |
+| `new-year` | 67.2 s | 3 | 4 | 0 | 64 |
 
 Use **Side view** or `?scene=meadow-aqueduct-duel&view=side&t=24` to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
 

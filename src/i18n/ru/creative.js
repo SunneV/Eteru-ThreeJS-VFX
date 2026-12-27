@@ -1471,9 +1471,11 @@ export const liveFields={
   eyeToAnchor:"Якорь конечной позиции",
   eyeSpace:"Пространство камеры",
   aimTo:"Конечная цель",
+  aimPath:"Путь цели",
   aimOffset:"Смещение цели",
   aimSmooth:"Сглаживание цели",
   fovTo:"Конечный угол обзора",
+  viewWidth:"Ширина обзора",
   rollTo:"Конечный крен",
   dolly:"Наезд камеры",
   drift:"Дрейф",
@@ -1849,7 +1851,6 @@ export const nodesShots={
   roseBreaks:"Разбивается окно-роза",
   columnsDown:"Падают колонны",
   quietMoon:"Тихая луна",
-  clockBreaks:"Часы разбиваются",
-  nextGreeting:"Следующее поздравление",
-  toTheYear:"К новому году"
+  twelveTicks:"Двенадцать ударов",
+  roundTheWorld:"Вокруг света"
 }

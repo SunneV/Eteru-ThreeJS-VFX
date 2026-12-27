@@ -71,7 +71,6 @@ export default {
   "roseBreaks": "The rose window breaks",
   "columnsDown": "The columns fall",
   "quietMoon": "Quiet moonlight",
-  "clockBreaks": "Clock breaks",
-  "nextGreeting": "Next greeting",
-  "toTheYear": "To the year"
+  "twelveTicks": "Twelve ticks",
+  "roundTheWorld": "Round the world"
 }

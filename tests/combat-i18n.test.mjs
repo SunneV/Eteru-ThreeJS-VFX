@@ -57,7 +57,7 @@ test('published scenes, actors, chapters and solo components have display labels
     }
     const source=JSON.parse(await readFile(new URL('../'+scene.file,import.meta.url)))
     const items=sceneEffects(scene,source)
-    for(const {name} of items)part(name)
+    for(const {name} of items)part(name.replace(/ \d+$/,''))
     const onlyFirst=entry=>entry===items[0]?'魔法の雨':''
     assert.deepEqual(findSceneEffects(items,'魔法',{},onlyFirst),[items[0]])
   }

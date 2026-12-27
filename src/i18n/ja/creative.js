@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"終了位置アンカー",
   eyeSpace:"カメラ空間",
   aimTo:"終了注視点",
+  aimPath:"注視点のパス",
   aimOffset:"注視点オフセット",
   aimSmooth:"注視点スムージング",
   fovTo:"最終視野角",
+  viewWidth:"画面の横幅",
   rollTo:"最終ロール角",
   dolly:"ドリー移動",
   drift:"ドリフト",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"薔薇窓が砕ける",
   columnsDown:"柱が崩れる",
   quietMoon:"静かな月",
-  clockBreaks:"時計が砕ける",
-  nextGreeting:"次の挨拶",
-  toTheYear:"新しい年へ"
+  twelveTicks:"十二の刻",
+  roundTheWorld:"世界をめぐる"
 }

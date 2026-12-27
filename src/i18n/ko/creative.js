@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"최종 위치 기준점",
   eyeSpace:"카메라 공간",
   aimTo:"최종 목표점",
+  aimPath:"목표점 경로",
   aimOffset:"목표점 오프셋",
   aimSmooth:"목표점 보간",
   fovTo:"최종 시야각",
+  viewWidth:"화면 너비",
   rollTo:"최종 롤 각도",
   dolly:"달리 이동",
   drift:"드리프트",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"장미창이 깨지다",
   columnsDown:"기둥이 무너지다",
   quietMoon:"고요한 달빛",
-  clockBreaks:"시계가 부서지다",
-  nextGreeting:"다음 인사",
-  toTheYear:"새해로"
+  twelveTicks:"열두 번의 초침",
+  roundTheWorld:"세계 일주"
 }

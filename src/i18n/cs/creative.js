@@ -1467,9 +1467,11 @@ export const liveFields={
   eyeToAnchor:"Kotva koncové pozice",
   eyeSpace:"Prostor kamery",
   aimTo:"Koncový cíl",
+  aimPath:"Dráha cíle",
   aimOffset:"Posun cíle",
   aimSmooth:"Vyhlazení cíle",
   fovTo:"Koncové zorné pole",
+  viewWidth:"Šířka záběru",
   rollTo:"Koncový náklon",
   dolly:"Nájezd kamery",
   drift:"Unášení",
@@ -1841,7 +1843,6 @@ export const nodesShots={
   roseBreaks:"Rozeta se tříští",
   columnsDown:"Sloupy padají",
   quietMoon:"Tichý měsíc",
-  clockBreaks:"Hodiny praskají",
-  nextGreeting:"Další přání",
-  toTheYear:"K novému roku"
+  twelveTicks:"Dvanáct tiknutí",
+  roundTheWorld:"Kolem světa"
 }

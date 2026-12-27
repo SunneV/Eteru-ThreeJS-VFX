@@ -132,6 +132,9 @@ export default {
   italianGreeting:'Italian Greeting',
   czechGreeting:'Czech Greeting',
   hungarianGreeting:'Hungarian Greeting',
-  russianGreeting:'Russian Greeting',
+  indianGreeting:'Indian Greeting',
+  flagWall:'Flag Wall',
+  flagFirework:'Flag Firework',
+  wordsOfFire:'Words Of Fire',
   yearOfFire:'Year Of Fire'
 }

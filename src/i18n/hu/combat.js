@@ -882,6 +882,9 @@ export const scenesComponents={
   italianGreeting:"Jókívánság: olasz",
   czechGreeting:"Jókívánság: cseh",
   hungarianGreeting:"Jókívánság: magyar",
-  russianGreeting:"Jókívánság: orosz",
+  indianGreeting:"Jókívánság: hindi",
+  flagWall:"Zászlófal",
+  flagFirework:"Zászlós tűzijáték",
+  wordsOfFire:"Tűzszavak",
   yearOfFire:"Lángoló év"
 }

@@ -221,13 +221,13 @@ export const NEW_YEAR_CHAPTERS=Object.freeze([
   }),
   Object.freeze({
     id:'ny-act-3',act:'Act III',title:'Greetings to the world',
-    timeRange:[12.8,28.8],
+    timeRange:[12.8,56],
     summary:'The clock breaks. Fireworks write Happy New Year in sixteen languages, and thousands of sparks form a waving flag above every greeting.',
     blocks:[]
   }),
   Object.freeze({
     id:'ny-act-4',act:'Act IV',title:'The new year',
-    timeRange:[28.8,38.4],
+    timeRange:[56,67.2],
     summary:'The year catches fire over the clearing, pours sparks and opens once more.',
     blocks:[]
   })
@@ -320,14 +320,14 @@ export const SCENES=Object.freeze([
     categoryKey:'spell-showcases',
     scale:'epic',
     stage:'Highlands at Midnight',
-    duration:38.4,
-    shotCount:21,
-    actorCount:20,
+    duration:67.2,
+    shotCount:3,
+    actorCount:64,
     addedAt:'2026-12-31',
     palette:['#7a1fd0','#ffb03e','#fff2cf'],
     actors:Object.freeze([]),
     flagshipPacks:Object.freeze(['wonders']),
-    tags:Object.freeze(['38s','new-year','clock','midnight','fireworks','flags','languages','music']),
+    tags:Object.freeze(['67s','new-year','clock','midnight','fireworks','flags','languages','music']),
     chapters:NEW_YEAR_CHAPTERS
   })
 ])

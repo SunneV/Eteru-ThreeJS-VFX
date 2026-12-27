@@ -75,10 +75,12 @@ export function sceneMap(model,selected,duration,shot){
     if(!overlaps(n,shot)||(shot&&n.role==='outcome'))continue
     if(n.role==='camera'&&shot){
       // A shot taken by an effect has no eye and aim of its own.
-      const eye=[point(model,shot.camera??shot.eyeAnchor??shot.eye,th('nodes.eye'))]
-      const aim=shot.camera?[]:[point(model,shot.aim,th('nodes.aim'))]
+      const eye=[point(model,shot.camera??shot.eyeAnchor??shot.path?.[0]??shot.eye,th('nodes.eye'))]
+      const aim=shot.camera?[]:[point(model,shot.aimPath?.[0]??shot.aim,th('nodes.aim'))]
       if(shot.eyeToAnchor&&shot.eyeToAnchor!==shot.eyeAnchor)eye.push(point(model,shot.eyeToAnchor,th('nodes.endPoint')))
-      if(typeof shot.aimTo==='string'&&shot.aimTo!==shot.aim)aim.push(point(model,shot.aimTo,th('nodes.endPoint')))
+      if(shot.path)eye.push(point(model,shot.path.at(-1),th('nodes.endPoint')))
+      if(shot.aimPath)aim.push(point(model,shot.aimPath.at(-1),th('nodes.endPoint')))
+      else if(typeof shot.aimTo==='string'&&shot.aimTo!==shot.aim)aim.push(point(model,shot.aimTo,th('nodes.endPoint')))
       const lens=shot.fov?formatNumber(shot.fov)+'°'+(shot.fovTo?' → '+formatNumber(shot.fovTo)+'°':''):t('nodes.camera')
       camera=lane(n,eye,aim,esc(lens)+' · '+pretty(shot.ease?label('creativeMotion',motionText(shot.ease)):t('nodes.shot')),'ngLens')
       continue

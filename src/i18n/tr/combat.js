@@ -882,6 +882,9 @@ export const scenesComponents={
   italianGreeting:"Dilek: İtalyanca",
   czechGreeting:"Dilek: Çekçe",
   hungarianGreeting:"Dilek: Macarca",
-  russianGreeting:"Dilek: Rusça",
+  indianGreeting:"Dilek: Hintçe",
+  flagWall:"Bayrak duvarı",
+  flagFirework:"Bayrak havai fişeği",
+  wordsOfFire:"Ateşten sözler",
   yearOfFire:"Yanan Yıl"
 }

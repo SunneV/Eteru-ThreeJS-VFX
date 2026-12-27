@@ -1471,9 +1471,11 @@ export const liveFields={
   eyeToAnchor:"Якір кінцевої позиції",
   eyeSpace:"Простір камери",
   aimTo:"Кінцева ціль",
+  aimPath:"Шлях цілі",
   aimOffset:"Зсув цілі",
   aimSmooth:"Згладжування цілі",
   fovTo:"Кінкове поле зору",
+  viewWidth:"Ширина огляду",
   rollTo:"Кінцевий крен",
   dolly:"Рух камери вздовж осі",
   drift:"Знесення",
@@ -1849,7 +1851,6 @@ export const nodesShots={
   roseBreaks:"Розбивається вікно-троянда",
   columnsDown:"Падають колони",
   quietMoon:"Тихий місяць",
-  clockBreaks:"Годинник розбивається",
-  nextGreeting:"Наступне вітання",
-  toTheYear:"До нового року"
+  twelveTicks:"Дванадцять ударів",
+  roundTheWorld:"Навколо світу"
 }

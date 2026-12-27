@@ -882,6 +882,9 @@ export const scenesComponents={
   italianGreeting:"คำอวยพร: อิตาลี",
   czechGreeting:"คำอวยพร: เช็ก",
   hungarianGreeting:"คำอวยพร: ฮังการี",
-  russianGreeting:"คำอวยพร: รัสเซีย",
+  indianGreeting:"คำอวยพร: ฮินดี",
+  flagWall:"กำแพงธง",
+  flagFirework:"พลุสีธง",
+  wordsOfFire:"ถ้อยคำแห่งไฟ",
   yearOfFire:"ปีที่ลุกโชน"
 }

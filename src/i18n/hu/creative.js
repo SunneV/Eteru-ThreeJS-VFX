@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"Végpozíció-horgony",
   eyeSpace:"Kameratér",
   aimTo:"Végcél",
+  aimPath:"Célpont útvonala",
   aimOffset:"Céleltolás",
   aimSmooth:"Célsimítás",
   fovTo:"Végső látómező",
+  viewWidth:"Látószélesség",
   rollTo:"Végső bedőlés",
   dolly:"Kamerakocsi-mozgás",
   drift:"Elsodródás",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"Betörik a rózsaablak",
   columnsDown:"Ledőlnek az oszlopok",
   quietMoon:"Csendes holdfény",
-  clockBreaks:"Az óra széttörik",
-  nextGreeting:"Következő jókívánság",
-  toTheYear:"Az új év felé"
+  twelveTicks:"Tizenkét kattanás",
+  roundTheWorld:"A világ körül"
 }

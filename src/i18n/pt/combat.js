@@ -882,6 +882,9 @@ export const scenesComponents={
   italianGreeting:"Votos: italiano",
   czechGreeting:"Votos: tcheco",
   hungarianGreeting:"Votos: húngaro",
-  russianGreeting:"Votos: russo",
+  indianGreeting:"Votos: híndi",
+  flagWall:"Parede de bandeiras",
+  flagFirework:"Fogo de artifício da bandeira",
+  wordsOfFire:"Palavras de fogo",
   yearOfFire:"Ano em chamas"
 }

@@ -17,6 +17,12 @@ function easeOf(name,u){
   return x*x*x*(x*(x*6-15)+10)
 }
 
+// The lens that shows this many degrees across on a screen of this shape.
+function lensAcross(widths,u,aspect){
+  const x=u*(widths.length-1),i=Math.min(Math.floor(x),Math.max(widths.length-2,0)),a=widths[i],b=widths[i+1]??a
+  return Math.atan(Math.tan((a+(b-a)*(x-i))*Math.PI/360)/aspect)*360/Math.PI
+}
+
 export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
   const {impacts=[]}=schedule,placeOf=hitPlace(schedule,resolveAnchorPoint)
   function resolveShotAim(targetSpec,tQ,smoothWindow,aimOffset){
@@ -61,8 +67,8 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
     const own=shot.camera&&viewOf?.(shot.camera,tSample,aspect)
     if(own)return {...own,u,e}
     const smoothWin=shot.aimSmooth??0
-    const aimA=resolveShotAim(shot.aim??[0,1.4,0],tSample,smoothWin,shot.aimOffset)
-    const aim=shot.aimTo?vecLerp(aimA,resolveShotAim(shot.aimTo,tSample,smoothWin,shot.aimOffset),e):aimA
+    const aimA=shot.aimPath?.length>=2?catmullRom3(shot.aimPath,e):resolveShotAim(shot.aim??[0,1.4,0],tSample,smoothWin,shot.aimOffset)
+    const aim=shot.aimTo&&!shot.aimPath?vecLerp(aimA,resolveShotAim(shot.aimTo,tSample,smoothWin,shot.aimOffset),e):aimA
     let eye
     if(shot.path?.length>=2){
       eye=catmullRom3(shot.path,e)
@@ -88,7 +94,8 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
       eye=(shot.eye??[0,2,9]).slice()
     }
     const baseFov=shot.fov??38
-    const fov=shot.fovTo!=null?baseFov+(shot.fovTo-baseFov)*e:baseFov
+    const lens=shot.fovTo!=null?baseFov+(shot.fovTo-baseFov)*e:baseFov
+    const fov=shot.viewWidth&&aspect>0?Math.max(lens,lensAcross(shot.viewWidth,e,aspect)):lens
     const baseRoll=shot.roll??0
     const roll=shot.rollTo!=null?baseRoll+(shot.rollTo-baseRoll)*e:baseRoll
     return {eye,aim,fov,roll,u,e}

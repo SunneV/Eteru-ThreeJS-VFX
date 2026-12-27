@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"Endpositionsanker",
   eyeSpace:"Kameraraum",
   aimTo:"Endziel",
+  aimPath:"Zielpfad",
   aimOffset:"Zielversatz",
   aimSmooth:"Zielglättung",
   fovTo:"End-Sichtfeld",
+  viewWidth:"Sichtbreite",
   rollTo:"End-Rollwinkel",
   dolly:"Kamerafahrt",
   drift:"Drift",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"Das Rosettenfenster bricht",
   columnsDown:"Die Säulen fallen",
   quietMoon:"Stilles Mondlicht",
-  clockBreaks:"Die Uhr zerbricht",
-  nextGreeting:"Nächster Gruß",
-  toTheYear:"Zum neuen Jahr"
+  twelveTicks:"Zwölf Schläge",
+  roundTheWorld:"Um die Welt"
 }

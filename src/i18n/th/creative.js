@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"จุดยึดตำแหน่งปลายทาง",
   eyeSpace:"พิกัดอ้างอิงของกล้อง",
   aimTo:"เป้าหมายปลายทาง",
+  aimPath:"เส้นทางของเป้าหมาย",
   aimOffset:"ระยะเยื้องเป้าหมาย",
   aimSmooth:"ความนุ่มนวลในการติดตามเป้าหมาย",
   fovTo:"มุมมองภาพสุดท้าย",
+  viewWidth:"ความกว้างของมุมมอง",
   rollTo:"การหมุนเอียงสุดท้าย",
   dolly:"การเคลื่อนกล้องเข้าออก",
   drift:"การไหลเบี่ยง",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"หน้าต่างกุหลาบแตก",
   columnsDown:"เสาพังทลาย",
   quietMoon:"แสงจันทร์อันเงียบงัน",
-  clockBreaks:"นาฬิกาแตก",
-  nextGreeting:"คำอวยพรถัดไป",
-  toTheYear:"สู่ปีใหม่"
+  twelveTicks:"สิบสองจังหวะ",
+  roundTheWorld:"รอบโลก"
 }

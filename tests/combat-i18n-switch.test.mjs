@@ -18,7 +18,7 @@ import {variantName} from '../src/ui/combatText.js'
 import {createSceneCatalog} from '../src/ui/sceneCatalog.js'
 import {createSceneEffects} from '../src/ui/sceneEffects.js'
 import {withSceneLoader} from '../src/ui/sceneLoading.js'
-import {sceneLabel} from '../src/ui/sceneText.js'
+import {sceneLabel,scenePartName} from '../src/ui/sceneText.js'
 import {escapeHtml} from '../src/ui/dom.js'
 
 beforeEach(()=>setLanguage('en'))
@@ -26,6 +26,16 @@ after(async()=>{
   await setLanguage('en')
   delete globalThis.document
   delete globalThis.window
+})
+
+test('one of several parts keeps its number in every language',async()=>{
+  for(const {code} of languages){
+    await setLanguage(code)
+    const one=scenePartName('Golden Willow')
+    assert.equal(scenePartName('Golden Willow 3'),one+' 3',code)
+    assert.equal(scenePartName('golden willow 3').toLowerCase(),(one+' 3').toLowerCase(),code)
+    assert.equal(scenePartName('My layer 3'),'My layer 3',code)
+  }
 })
 
 test('every translated combat pack distinguishes chained slashes and chain lightning',async()=>{

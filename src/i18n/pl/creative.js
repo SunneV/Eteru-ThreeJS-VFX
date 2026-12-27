@@ -1471,9 +1471,11 @@ export const liveFields={
   eyeToAnchor:"Kotwica pozycji końcowej",
   eyeSpace:"Przestrzeń kamery",
   aimTo:"Cel końcowy",
+  aimPath:"Ścieżka celu",
   aimOffset:"Przesunięcie celu",
   aimSmooth:"Wygładzanie celu",
   fovTo:"Końcowe pole widzenia",
+  viewWidth:"Szerokość widoku",
   rollTo:"Końcowy przechył",
   dolly:"Jazda kamery",
   drift:"Dryf",
@@ -1849,7 +1851,6 @@ export const nodesShots={
   roseBreaks:"Pęka rozeta",
   columnsDown:"Padają kolumny",
   quietMoon:"Cisza w świetle księżyca",
-  clockBreaks:"Zegar pęka",
-  nextGreeting:"Następne życzenia",
-  toTheYear:"Do nowego roku"
+  twelveTicks:"Dwanaście tyknięć",
+  roundTheWorld:"Dookoła świata"
 }

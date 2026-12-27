@@ -22,6 +22,7 @@ export function motionRails(doc){
       const motions=resample?a.rig.motions.map(m=>travel.has(m.clip)&&m.path?.length>2?{...m,path:evenPath(m.path,16)}:m):a.rig.motions
       return {...a,rig:{...a.rig,motions,motionSeconds:a.rig.motionSeconds??doc.duration}}
     }),
-    shots:resample?shots.map(s=>s.path?.length>3?{...s,path:evenPath(s.path,16)}:s):shots
+    // Eye and look of a shot with an aimPath keep the same steps.
+    shots:resample?shots.map(s=>s.path?.length>3&&!s.aimPath&&!s.viewWidth?{...s,path:evenPath(s.path,16)}:s):shots
   }
 }

@@ -14,9 +14,10 @@ export function actLabel(scene,act){
 export function scenePartName(text){
   const name=label('scenesComponents',text)
   if(name!==text||!text)return name
-  const title=text.replace(/\b[a-z]/g,c=>c.toUpperCase())
+  // The third willow is called like every willow, with its number behind.
+  const base=text.replace(/ \d+$/,''),title=base.replace(/\b[a-z]/g,c=>c.toUpperCase())
   const translated=label('scenesComponents',title)
-  return translated===title?text:translated
+  return translated===title?text:translated+text.slice(base.length)
 }
 
 export function sceneAliases(scene){

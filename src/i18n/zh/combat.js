@@ -882,6 +882,9 @@ export const scenesComponents={
   italianGreeting:"祝福：意大利语",
   czechGreeting:"祝福：捷克语",
   hungarianGreeting:"祝福：匈牙利语",
-  russianGreeting:"祝福：俄语",
+  indianGreeting:"祝福：印地语",
+  flagWall:"旗帜之墙",
+  flagFirework:"国旗烟花",
+  wordsOfFire:"火焰之字",
   yearOfFire:"燃烧的年份"
 }

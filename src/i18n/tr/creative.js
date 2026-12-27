@@ -1463,9 +1463,11 @@ export const liveFields={
   eyeToAnchor:"Bitiş konumu çapası",
   eyeSpace:"Kamera uzayı",
   aimTo:"Bitiş hedefi",
+  aimPath:"Hedef yolu",
   aimOffset:"Hedef kayması",
   aimSmooth:"Hedef yumuşatma",
   fovTo:"Son görüş açısı",
+  viewWidth:"Görüş genişliği",
   rollTo:"Son yalpa",
   dolly:"Dolly hareketi",
   drift:"Kayma",
@@ -1833,7 +1835,6 @@ export const nodesShots={
   roseBreaks:"Gül pencere kırılıyor",
   columnsDown:"Sütunlar yıkılıyor",
   quietMoon:"Sessiz ay ışığı",
-  clockBreaks:"Saat kırılır",
-  nextGreeting:"Sonraki dilek",
-  toTheYear:"Yeni yıla doğru"
+  twelveTicks:"On iki tik",
+  roundTheWorld:"Dünyanın çevresinde"
 }

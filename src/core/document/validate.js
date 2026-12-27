@@ -126,7 +126,7 @@ function semantics(doc,path,context,top=false){
     const effects=new Set(doc.actors.filter(a=>!a.rig).map(a=>a.as))
     for(const [i,s] of (doc.shots??[]).entries()){
       if(s.camera===undefined){
-        for(const key of ['eye','aim'])if(!s[key])errors.push({path:path+'/shots/'+i+'/'+key,message:'is required without "camera"'})
+        for(const [key,way] of [['eye','path'],['aim','aimPath']])if(!s[key]&&!s[way])errors.push({path:path+'/shots/'+i+'/'+key,message:'is required without "camera"'})
       }else if(!effects.has(s.camera))errors.push({path:path+'/shots/'+i+'/camera',message:'expected the name of an effect of this scene'})
     }
     doc.actors.forEach((a,i)=>a.retime?.forEach((pair,k,all)=>{
