@@ -22,6 +22,6 @@ const kind=({layout,shape})=>({skin,echoSkin,echo:[{late:.17,power:.75},{late:.3
   dust:{count:300,size:[.010,.030],rise:.35,air:2.2}})
 export default function flightAgainstTime(group,recipe){
   const form=plan(recipe.seed),w=pinions(group,recipe,form,kind(form))
-  shine(group,w,{light:.7})
+  shine(group,w,{light:.6,tint:.5})
   return w.tick
 }

@@ -27,7 +27,7 @@ vec4 speck(vec2 f,float speed){float r=length(f*vec2(1.,.8)),c=pow(max(0.,1.-r),
 `
 const kind=({layout,shape})=>({skin,vane:{full:.5,notch:.2,bow:.45},look:{barbs:18,parts:.10,ragged:.03},limb:{bend:.95,rise:.38,sweep:.6,lay:[-1.8,-.2]},
   pairs:()=>[[{lift:.72+.3*shape,size:1.14}],[{lift:.98+.2*shape,size:1.06},{lift:.02,size:.8,spread:.9}],[{lift:.5,size:1.2,slim:1.1}]][layout],
-  dust:{count:210,size:[.022,.075],rise:-1.15,air:2.2,spread:.6,stretch:2.8,speck:star},strands:[{count:16,from:0.4,long:[1.3,1.95],wide:[.06,.12],lasts:[.24,.46],off:.2,drift:'vec3(.3*side,-.4,-.3)'}],shed:{count:6,long:.55}})
+  dust:{count:210,size:[.022,.075],rise:-1.15,air:2.2,spread:.6,stretch:2.8,speck:star},shed:{count:6,long:.55}})
 export default function starBurial(group,recipe){
   const form=plan(recipe.seed),w=pinions(group,recipe,form,kind(form))
   shine(group,w,{light:.6,air:.8})

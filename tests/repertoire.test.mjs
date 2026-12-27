@@ -119,10 +119,10 @@ test('gallery references pair the same preset and timestamp; all study frames an
   const {featured}=await import('../src/ui/featured.js')
   const {previews}=await import('../src/ui/previews.js')
   const {plates}=await import('../src/engine/flat/plates.js')
-  assert.equal(Object.keys(previous).length,61)
-  assert.equal(Object.keys(stills).length,536)
+  assert.equal(Object.keys(previous).length,58)
+  assert.equal(Object.keys(stills).length,533)
   assert.equal(Object.keys(featured).length,24)
-  assert.equal(Object.keys(previews).length,41)
+  assert.equal(Object.keys(previews).length,40)
   assert.equal(Object.keys(plates).length,19)
   for(const entry of effects.filter(e=>e.kind==='breaker')){
     const [moment,url]=stills[entry.id]

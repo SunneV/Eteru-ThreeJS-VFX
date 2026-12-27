@@ -27,7 +27,7 @@ vec4 paint(Hit h){float x=1.-abs(h.uv.x*2.-1.),v=h.uv.y,n=strata(vec3(h.uv.x*2.,
 const kind=({layout,shape})=>({skin,glass:'light',vane:{full:.6,notch:.4,bow:.5,flutter:2.4},look:{parts:0,ragged:0},limb:{bend:1.05,rise:.34,lay:[-1.75,.0]},
   pairs:()=>[[{lift:.55+.3*shape,size:1.06}],[{lift:.86+.2*shape,size:1.04},{lift:-.05,size:.74,spread:.86}],[{lift:1.08+.2*shape,size:1.08,spread:.92}]][layout],
   shed:{count:18,long:.75,wide:.2,air:1.5,fall:1.4,drift:2.4,sway:.4},dust:{count:420,size:[.012,.036],air:1.3,rise:1.1,spread:1.2,stretch:2.4},
-  strands:[{count:14,from:0.5,long:[1.3,1.95],wide:[.06,.12],lasts:[.24,.46],off:.2,drift:'vec3(.5*side,.5,-.3)'},{count:90,from:.05,long:[.3,1.5],wide:[.14,.34],lasts:[.16,.34],drift:'vec3(.5*sin(id),2.4,-.2)',paint:trail}]})
+  strands:[{count:90,from:.05,long:[.3,1.5],wide:[.14,.34],lasts:[.16,.34],drift:'vec3(.5*sin(id),2.4,-.2)',paint:trail}]})
 export default function searingPinions(group,recipe){
   const form=plan(recipe.seed),w=pinions(group,recipe,form,kind(form))
   shine(group,w,{light:1,air:1.2})

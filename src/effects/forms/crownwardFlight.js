@@ -16,9 +16,9 @@ vec4 skin(Hit h,Vane f){
 `
 const kind=({layout,shape})=>({skin,take:[.06,.56,.82],vane:{point:.85,full:.62,notch:.35,bow:-.12,curl:.05},look:{barbs:22,parts:.12,ragged:.02},limb:{bend:.35,rise:.1,sweep:.25,lay:[-1.2,.55],follow:.42},
   flight:{high:1.5},pairs:()=>[[{lift:1.02+.14*shape,size:1.0,slim:1.1}],[{lift:1.1+.12*shape,size:.98},{lift:.48,size:.8}],[{lift:1.14+.1*shape,size:.98},{lift:.66,size:.9},{lift:.1,size:.66}]][layout],
-  strands:[{count:9,from:0.45,long:[1.3,1.95],wide:[.06,.12],lasts:[.24,.46],off:.2,drift:'vec3(.3*side,-.5,-.3)'}],shed:{count:8,long:.5},dust:{count:300,size:[.010,.030],rise:.7,air:1.8}})
+  shed:{count:8,long:.5},dust:{count:300,size:[.010,.030],rise:.7,air:1.8}})
 export default function crownwardFlight(group,recipe){
   const form=plan(recipe.seed),w=pinions(group,recipe,form,kind(form))
-  shine(group,w,{light:1})
+  shine(group,w,{light:.8,tint:.55})
   return w.tick
 }
