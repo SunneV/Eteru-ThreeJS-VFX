@@ -7,6 +7,7 @@ import {applyGroupWard} from '../src/combat/groupWard.js'
 
 const resolve=config=>calculateDamage(applyBarriers(applyGroupWard(planCombat(config))))
 const amount=(type,variant,power='normal',event={})=>attackDamage({type,variant,power},event)
+import {points} from '../src/ui/combatMeters.js'
 
 test('Combat damage distinguishes every attack variant and each power tier',()=>{
   for(const [type,options] of Object.entries(variants)){
@@ -84,4 +85,8 @@ test('An HP dome counts a shared meteor once and reports the scheduled breach',(
   assert.equal(damageAt(plan,breach-.001).ward.broken,false)
   assert.deepEqual(damageAt(plan,breach).ward,{...first.ward,remaining:0,broken:true})
   assert.deepEqual(damageAt(plan,plan.events[0].contact),first)
+})
+
+test('The meters show whole points, and a ship that lives never reads zero',()=>{
+  assert.deepEqual([146.72000000000003,2665.4,910.5999999999999,.2,0].map(points),[147,2665,911,1,0])
 })

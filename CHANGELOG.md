@@ -4,6 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Read the damage of a ship in whole points. The panel in Space Combat showed long fractions such as 146.72000000000003.
 - Make a flag smaller and it keeps its colours. Its sparks shrink with it now and stay apart, so the stars of the United States stand on blue even on a small flag. Before, they kept their size and ran together to white.
 - Hear every fight in Combat. Press **M** in [Space](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space) or in Fantasy, which was silent until now. 185 new recordings give each weapon, element, shield and explosion a voice of its own, most of them in several takes. Before a reactor blows or a phoenix lands, everything else goes quiet for a moment, and stacked explosions keep their punch.
 - Fly around the world on New Year's Eve. The scene [New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year) is one calm flight in a circle now, 67 seconds with music. Rockets burst one after another, their sparks settle into a flag, and each flag says Happy New Year in the language of its country. At the end all eighteen flags stand together, and the new year catches fire.

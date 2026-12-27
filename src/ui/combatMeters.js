@@ -8,6 +8,8 @@ import {equipmentIcon} from './equipment.js'
 function bar(label,totals=''){
   return '<div class="cbHealth"><div><b>'+esc(label)+'</b><strong></strong>'+totals+'</div><progress></progress></div>'
 }
+// Damage is a share of a hull. People read whole points, and one that lives has at least one.
+export const points=x=>x>0?Math.max(1,Math.round(x)):0
 export function combatMeters(root){
   const host=document.createElement('div')
   host.className='cbMeters paper'
@@ -41,7 +43,7 @@ export function combatMeters(root){
     row.current=current;row.max=max
     row.value.max=max
     row.value.value=current
-    const ratio=current+' / '+max
+    const ratio=points(current)+' / '+points(max)
     row.amount.textContent=unit==='hits'?t('combatTimeline.hits',{count:ratio},max):ratio+' '+term(unit)
   }
   return (plan,time)=>{
@@ -61,8 +63,9 @@ export function combatMeters(root){
       const block=a.blocked&&a.flash>0
       if(row.total===a.total&&row.hit===a.lastHit&&row.block===block)continue
       row.total=a.total;row.hit=a.lastHit;row.block=block
-      row.last.textContent=block?t('combatTerms.reactionGuard'):a.total?'−'+a.total:''
-      row.el.title=plan.config.type==='space'?t('combat.hull')+' · '+t('combat.damage')+' '+a.total:t('combat.totals',{index:i+1,last:a.lastHit,total:a.total})
+      const total=points(a.total)
+      row.last.textContent=block?t('combatTerms.reactionGuard'):total?'−'+total:''
+      row.el.title=plan.config.type==='space'?t('combat.hull')+' · '+t('combat.damage')+' '+total:t('combat.totals',{index:i+1,last:points(a.lastHit),total})
     }
   }
 }
