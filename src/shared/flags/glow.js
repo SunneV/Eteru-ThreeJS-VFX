@@ -69,13 +69,13 @@ void main(){
   // No two sparks are alike: many are fine and a few are large.
   float r=seat.w*cloth.y*(star>.5?mix(1.,1.8,still):soot>.5?own.w:.74*size1);
   // Far away the stars would run into each other. There they are finer than drawn.
-  float afar=star*still*(1.-smoothstep(3.,15.,r/(pixel*depth)));r*=1.-.60*afar;
+  float afar=star*still*(1.-smoothstep(5.,20.,r/(pixel*depth)));r*=1.-.66*afar;
   if(old>0.)r=mix(r,.70*staff.z,star*.75)*mix(1.+.25*smoothstep(0.,.2,old),.60,b);
   vec4 dye=dyes[dyeOf()];float hot=abs(dye.w),lum,flare=0.;
   vDye=dye.rgb;vHeart=hearts[dyeOf()];
   if(soot>.5){
-    // Smoke that covers the sky, so that black stays black.
-    lum=smoothstep(.55,1.1,s/when.y)*(old<0.?.45+.55*min(1.,lit):1.-b);r*=1.+.8*b;
+    // Smoke that covers the sky, so that black stays black. It waits until they are apart, or it is a dark ball.
+    lum=smoothstep(.55,1.1,s/when.y)*(old<0.?(.45+.55*min(1.,lit))*mix(apart(p),1.,still):1.-b);r*=1.+.8*b;
     mv.xy+=position.xy*r;vFace=position.xy;vLook=vec4(lum,0.,0.,0.);vForm=vec4(id,t,0.,1.);vKind=k;gl_Position=projectionMatrix*mv;return;
   }
   // Behind each other in the air white sparks would add up to a blank disc.
@@ -117,7 +117,7 @@ void main(){
     vDye=mix(dye.rgb,vec3(.95,.20,.03),coal*.8);hot=.75*coal;flare=0.;lum*=.8+.6*coal;
     if(trait.y>.985){vDye=vec3(1.,.45,.08);hot=.6;}
   }
-  lum*=1.-.78*afar;
+  lum*=1.-.88*afar;
   // Never finer than a pixel and a bit: it would flicker. It is dimmer instead.
   float least=1.35*pixel*depth;
   lum*=min(1.,max(.25,r*r/(least*least)));r=max(r,least);
