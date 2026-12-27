@@ -9,18 +9,27 @@ import {windup} from './poise.js'
 const pose=`
   float serial=motion.w;
   float hover=sin(time*(.71+.23*fract(serial*3.7))+serial*6.2831853);
-  float swing=slack.w*(.5*hover+.9*open)+slack.z*time*.42;
+  float swing=slack.w*(.29*hover+.73*open)+slack.z*time*.23;
   vec3 axis=normalize(vec3(1.,.31*sin(serial*11.),.31*cos(serial*7.)));
   vec3 arm=position-seat;
+  vec3 mid=seat+motion.xyz*(open+.055*hover);
+  float turn=slack.z*time*.097,d=cos(turn),e=sin(turn);
+  mid.yz=mat2(d,e,-e,d)*mid.yz;
+  // A connected lattice or scale turns rigidly around a common axis.
+  // Axles with a stop fold only part way. Free dials sweep a full circle.
+  bool linked=abs(slack.x)>.001;
+  if(linked){
+    axis=motion.xyz;
+    swing=slack.x*time;
+    if(slack.w>0.)swing=slack.w*(sin(swing)+.68*sign(slack.x)*open);
+    mid=vec3(0.);
+    arm=position;
+  }
   float c=cos(swing),s=sin(swing);
   arm=arm*c+cross(axis,arm)*s+axis*(dot(axis,arm)*(1.-c));
-  // The small splinters also travel around the long axis of the ship.
-  vec3 mid=seat+motion.xyz*(open+.055*hover);
-  float turn=slack.z*time*.17,d=cos(turn),e=sin(turn);
-  mid.yz=mat2(d,e,-e,d)*mid.yz;
   vec3 transformed=mid+arm;
   vec3 lookFrom=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
-  facetPos=position;stone=vec4(arm,slack.y);
+  facetPos=position;stone=vec4(linked?position-seat:arm,slack.y);
   facetNormal=normal*c+cross(axis,normal)*s+axis*(dot(axis,normal)*(1.-c));
   gaze=transformed-lookFrom;
   glow=seat;
@@ -34,42 +43,51 @@ const cut=`
 const depth=`
   vec3 eye=normalize(vViewPosition);
   float facing=clamp(dot(normal,eye),0.,1.),edge=1.-facing;
-  // The bent ray in the frame of the hull, one step to the far side.
-  vec3 ray=refract(normalize(gaze),normalize(facetNormal),.62);
   float wide=stone.w,cell=min(wide*1.5,.95);
+  vec3 ray=refract(normalize(gaze),normalize(facetNormal),.62);
   vec3 near1=inner((stone.xyz+ray*wide*.75)/cell);
   vec3 near2=inner((stone.xyz+ray*wide*1.9)/(cell*1.7)+3.7);
-  float tone=near1.x*.62+near2.x*.38;
   float fine=1.-smoothstep(.2,.8,fwidth(stone.x+stone.y+stone.z)/cell);
   float crease=max(near1.y,.6*near2.y)*fine;
-  // Cyan at the bow, pink at the stern. The stone itself stays dark.
-  float hue=1.-smoothstep(.9,5.3,(length(facetPos)+.38*facetPos.x)/heart+1.5*(near2.x-.5)+.8*(near1.x-.5));
-  // The way from ice to rose leads through violet, never through grey.
-  vec3 tintA=mix(vec3(.01,.56,1.),vec3(.26,.06,1.),smoothstep(0.,.52,hue));
-  tintA=mix(tintA,vec3(1.,.05,.42),smoothstep(.46,1.,hue));
-  vec3 deep=tintA*tintA*.016+vec3(.002,.004,.012);
-  // From afar a stone is its large facets: a few bright, most of them dark.
-  float face=fract(dot(floor(facetNormal*7.+.5),vec3(.37,.61,.83)));
-  face*=face*face;
-  float spark=near1.x*near1.x;
-  spark*=spark*near2.x;
-  vec3 inside=deep+tintA*(.02+1.5*spark*facing+.05*near2.x+.34*face*(.4+.6*near2.x));
-  inside+=tintA*crease*(.05+.34*near2.x*near2.x);
-  // The core shines through every stone that hangs near it.
-  vec3 way=-facetPos;
-  float near=1./(1.+dot(way,way)/(heart*heart));
-  near*=near;
-  float through=max(0.,dot(ray,normalize(way)));
-  inside+=mix(vec3(1.,.1,.42),vec3(1.,.42,.12),through)*near*(.25+5.*through*through*through)*(.5+near1.x)*(.75+.9*max(0.,open));
+  // A sealed nebula under black glass. Refraction moves its dust lanes
+  // independently of the precise markings cut into the polished face.
+  float cloud=patina((stone.xy+stone.z*vec2(.31,.63)+ray.xy*wide)*2.3/heart);
+  float oxide=smoothstep(.016,.09,vColor.r-vColor.b);
+  vec3 nebula=mix(vec3(.005,.017,.041),vec3(.042,.25,.27),cloud*cloud);
+  nebula=mix(nebula,vec3(.22,.094,.019),oxide);
+  float rayLight=near1.x*near1.x*near2.x;
+  vec3 body=nebula*(.13+.83*rayLight+.52*crease+.18*cloud);
+  // Fine crystal inclusions drift behind the fixed surface etching.
+  float cloudRim=exp(-19.*abs(cloud-.68));
+  body+=vec3(.019,.12,.136)*cloudRim*(.15+.73*near2.x)*(1.-oxide)*fine;
+  float proximity=1./(1.+dot(facetPos,facetPos)/(heart*heart));
+  float through=max(0.,dot(ray,normalize(-facetPos)));
+  vec3 core=vec3(.87,.435,.123)*proximity*proximity;
+  body+=core*(.14+2.6*through*through*through)*(.43+near1.x)*(.75+.89*open);
+  // Recessed gold fillets, interrupted at the engraved joints. The
+  // longitudinal and cross cuts have separate anti-aliasing footprints.
+  vec2 panel=plane.x>max(plane.y,plane.z)?stone.zy:plane.z>plane.y?stone.xy:stone.xz;
+  vec2 coords=panel/heart*vec2(1.43,2.1);
+  coords.x+=.38*coords.y;
+  vec2 line=abs(fract(coords+.5)-.5),grad=max(fwidth(coords),vec2(.0001));
+  vec2 groove=(1.-smoothstep(vec2(.005),vec2(.022)+grad*.74,line))*.06/(.06+grad);
+  float joint=max(groove.x,groove.y);
+  float glyph=step(.51,chipGrain(floor(coords*vec2(11.,1.)+.5)+floor(glow.xy*5.)));
+  float inlay=groove.y*(.17+.76*glyph)+groove.x*(.12+.25*step(.33,line.y));
+  float pulse=.5+.5*cos(time*1.74-length(facetPos)*3.1/heart);
+  float light=dot(normal,mat3(viewMatrix)*sunVector);
   vec3 back=reflect(-eye,normal),star=mat3(viewMatrix)*sunVector;
   float glare=max(0.,dot(back,star));
-  float band=exp(-7.*(back.y-.4)*(back.y-.4));
-  float schlick=.05+.95*edge*edge*edge*edge*edge;
-  vec3 spectrum=.5+.5*cos(6.2831853*(vec3(0.,.33,.67)+1.7*edge+.4*tone));
-  outgoingLight=outgoingLight*.035+inside*(1.-.7*schlick);
-  outgoingLight+=vec3(.1,.34,.6)*band*(.03+.8*schlick);
-  outgoingLight+=vec3(1.)*(2.1*exp(160.*(glare-1.))+.1*exp(14.*(glare-1.)));
-  outgoingLight+=mix(tintA,spectrum,.4)*edge*edge*edge*edge*edge*.9;
+  float band=exp(-6.*(back.y-.4)*(back.y-.4));
+  float schlick=.04+.96*edge*edge*edge*edge*edge;
+  outgoingLight=(outgoingLight*.49+body*(.87-.46*schlick))*(1.-joint*.78);
+  outgoingLight+=vec3(.91,.462,.137)*inlay*(.31+.52*max(light,0.)+.25*pulse);
+  float seal=exp(-65.*abs(line.x-.07)-16.*abs(line.y-.12));
+  seal+=exp(-36.*abs(line.x-.32)-28.*abs(line.y-.073))*glyph;
+  outgoingLight+=vec3(.19,.71,.76)*seal*(.59+.69*pulse)*fine;
+  outgoingLight+=vec3(.12,.21,.25)*band*(.038+.91*schlick);
+  outgoingLight+=vec3(.96,.85,.67)*(.94*exp(154.*(glare-1.))+.096*exp(12.*(glare-1.)));
+  outgoingLight+=mix(vec3(.21,.41,.42),vec3(.43,.29,.12),oxide)*schlick*.65;
 `
 // Seven planes of the hidden facets. Uneven on purpose, close to unit size.
 const gems=[[.93,.31,.2],[-.88,.37,-.3],[.24,-.91,.34],[-.21,.52,.83],[.36,.44,-.82],[-.47,-.58,.66],[.3,-.6,-.74]]
@@ -95,7 +113,7 @@ vec3 inner(vec3 q){
 }
 `
 
-export function prismGlass(){
+export function prismGlass(fixed=Infinity,joints=[]){
   const {bind,prepare:wounds}=temper()
   const time={value:0},open={value:0},heart={value:1}
   const material=new T.MeshStandardMaterial({vertexColors:true,fog:false,roughness:.16,metalness:.2,flatShading:true})
@@ -108,7 +126,7 @@ export function prismGlass(){
     bind(program)
   }
   material.customProgramCacheKey=()=>'fleet-prism'
-  return {material,dress:(mesh,ends)=>{heart.value=loosen(mesh.geometry,ends)},tick:t=>{time.value=t},
+  return {material,dress:(mesh,ends)=>{heart.value=loosen(mesh.geometry,ends,fixed,joints)},tick:t=>{time.value=t},
     prepare(world,plan,unit,packets){
       const wear=wounds(world,plan,unit,packets),charge=windup(plan,unit)
       return t=>{
@@ -118,16 +136,16 @@ export function prismGlass(){
     }}
 }
 
-// seat: middle of the shard. motion: way it opens and its number. slack:
-// size, half size, orbit and swing. Only the small splinters circle.
-function loosen(geometry,ends){
+// Seat is the middle of a shard. Motion holds its opening vector or a
+// shared axle. Slack packs the axle speed, girth, orbit flag and travel.
+function loosen(geometry,ends,fixed,joints){
   const p=geometry.attributes.position,box=new T.Box3(),q=new T.Vector3(),mid=new T.Vector3(),out=new T.Vector3()
   const data=(name,size)=>{
     const attr=new T.BufferAttribute(new Float32Array(size*p.count),size)
     geometry.setAttribute(name,attr)
     return attr
   }
-  const ice=new T.Color(.05,.42,.62),violet=new T.Color(.24,.1,.7),rose=new T.Color(.68,.06,.34),dye=new T.Color()
+  const dye=new T.Color()
   const hub=data('seat',3),motion=data('motion',4),slack=data('slack',4)
   box.setFromBufferAttribute(p)
   const whole=box.getSize(q).length()
@@ -136,19 +154,19 @@ function loosen(geometry,ends){
     box.makeEmpty()
     for(let i=begin;i<end;i++)box.expandByPoint(q.fromBufferAttribute(p,i))
     box.getCenter(mid)
-    const size=box.getSize(q).length(),small=size<.062*whole
+    const size=box.getSize(q).length(),small=n>=fixed,joint=joints[n]
     out.set(mid.x*.3,mid.y,mid.z)
     const reach=Math.min(1,out.length()/(whole*.05))
     out.normalize().multiplyScalar(whole*(small?.034:.026)*reach)
+    if(joint)out.fromArray(joint.axis).normalize()
     const part=(n*.6180339)%1,wide=girth(p,begin,end,size)
-    // The glass ignores this colour. The wreck wears it when a ship shatters.
-    const far=Math.min(1,mid.length()/(whole*.4))
-    dye.copy(far<.5?rose:ice).lerp(violet,1-Math.abs(2*far-1)).multiplyScalar(.5+part)
+    // The wreck retains each blade's original mineral tint.
+    dye.fromBufferAttribute(geometry.attributes.color,begin).multiplyScalar(.55+part*.73)
     for(let i=begin;i<end;i++){
       geometry.attributes.color.setXYZ(i,dye.r,dye.g,dye.b)
       hub.setXYZ(i,mid.x,mid.y,mid.z)
       motion.setXYZW(i,out.x,out.y,out.z,part)
-      slack.setXYZW(i,size,wide,small?1:0,small?.6:.045*reach)
+      slack.setXYZW(i,joint?.speed??0,wide,small?1:0,joint?.stop??(small?.6:.045*reach))
     }
     begin=end
   })
@@ -173,8 +191,13 @@ void main(){
   spot=position;
   float jet=nozzle.w;
   // A ribbon starts from nothing: its socket folds into the core.
-  vec4 view=modelViewMatrix*vec4(position*(1.-jet)*(1.+.05*sin(time*9.+position.x*4.)),1.);
-  face=normalize(normalMatrix*normal)*sign(-view.z);
+  float angle=time*.62;
+  mat2 rotor=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
+  vec3 n=normal;
+  n.yz=rotor*n.yz;
+  spot.yz=rotor*spot.yz;
+  vec4 view=modelViewMatrix*vec4(spot*(1.-jet)*(1.+.035*sin(time*2.7+spot.x*4.)),1.);
+  face=normalize(normalMatrix*n)*sign(-view.z);
   gl_Position=projectionMatrix*view;
 }`
 // The core burns white in its middle and saturated on its edges. It never
@@ -184,9 +207,10 @@ varying vec3 tint,face,spot;
 uniform float time,gain;
 void main(){
   float front=abs(normalize(face).z);
-  float lick=.5+.5*sin(spot.x*9.+spot.y*13.-time*7.)*sin(spot.z*11.-spot.x*4.+time*5.);
+  float lick=.5+.5*sin(spot.x*9.+spot.y*13.-time*2.7)*sin(spot.z*11.-spot.x*4.+time*3.);
   float hot=front*front*front*(.4+.7*lick);
-  vec3 color=tint*tint*(.55+1.9*hot)+vec3(1.,.8,.62)*hot*hot*(2.+.8*gain);
+  float stream=.5+.5*cos(time*3.6-spot.x*7.+spot.z*5.);
+  vec3 color=tint*(.68+1.64*hot+.46*stream)+vec3(1.,.83,.5)*hot*hot*(1.55+.79*gain);
   gl_FragColor=vec4(color,1.);
 }`
 export function burningCore(lights,ranges,group,name){

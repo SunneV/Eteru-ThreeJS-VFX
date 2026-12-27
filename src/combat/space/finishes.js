@@ -30,23 +30,36 @@ const mirror=`
   float grazing=rim*rim*rim;
   grazing*=rim*rim;
 `
-const lacquer={
-  material:{roughness:.42,metalness:.12},
-  pattern:plates(2.77,5.1,.39,.016)+`
-  float lodging=1.;
-  float edge=smoothstep(.018,.029,dist.y)*(1.-smoothstep(.032,.034+width.y,dist.y));
-  // A chevron over the pale plates and a pin stripe behind it.
-  float pale=smoothstep(.28,.5,low);
-  float keel=facetPos.x/hullSize.x+.21*abs(facetPos.z)/hullSize.z;
-  float soft=fwidth(keel)+.0005;
-  float band=smoothstep(.2-soft,.2+soft,keel)*(1.-smoothstep(.36-soft,.36+soft,keel));
-  band+=smoothstep(.4-soft,.4+soft,keel)*(1.-smoothstep(.425-soft,.425+soft,keel));
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.012,.02),pale*band);
-  diffuseColor.rgb*=mix(.9,.96+.16*(stamp-.5)-.42*seam,level);
-  diffuseColor.rgb+=vec3(.039,.052,.065)*edge*level;`,
-  rough:'.13*(stamp-.5)+.22*seam',
+// Vanguard cladding has broad overlapping plates, recessed service bays
+// and brushed wear along the flight axis. Small marks disappear before
+// they reach subpixel size, including on distant escorts in a formation.
+const titanium={
+  material:{roughness:.5,metalness:.34},
+  pattern:plates(1.43,4.6,.367,.009)+`
+  vec2 texel=vec2(.007)+width;
+  float split=step(.51,stamp)*abs(local.x-.27-.3*step(.81,stamp));
+  float joint=step(.51,stamp)*(1.-smoothstep(.0,texel.x,split));
+  float rebate=step(.69,stamp)*smoothstep(.032,.068,dist.y)*(1.-smoothstep(.145,.185,dist.y));
+  rebate*=smoothstep(.038,.061,dist.x)*(1.-step(.58,rich));
+  float slot=step(.76,stamp)*step(.5,local.y);
+  float bay=slot*smoothstep(.04,.087,dist.y)*smoothstep(.075,.105,dist.x);
+  float louver=smoothstep(.24,.34,abs(fract(local.x*13.)-.5));
+  float flange=1.-smoothstep(.003,.01+width.y,abs(dist.y-.035));
+  flange*=smoothstep(.02,.07,dist.x);
+  seam=max(seam,joint*.68);
+  float grain=patina(panelUV*vec2(2.3,4.5));
+  float face=.89+.22*stamp+.15*(grain-.5);
+  float lip=(1.-seam)*flange;
+  float lodged=bay*(1.-smoothstep(.018,.085,width.x));
+  float lodging=(1.-smoothstep(.9,1.,rich))*(1.-.6*bay*level);
+  diffuseColor.rgb*=mix(.96,face*(1.-.17*rebate-.5*seam-.44*lodged),level);
+  diffuseColor.rgb+=vec3(.039,.042,.044)*level*(.65*lip+.72*louver*lodged);
+  diffuseColor.rgb*=.79+.21*smoothstep(-.7,.2,facetNormal.y);`,
+  rough:'.095*(stamp-.5)+.28*seam-.14*lip+.09*bay',
   gloss:mirror+`
-  outgoingLight+=sphere*(.05+.62*grazing)*(1.-.8*level*seam);`
+  vec3 horizon=mix(planetTint,vec3(.92,.9,.82),.43);
+  outgoingLight+=sphere*(.025+.29*grazing)*(1.-.92*level*seam);
+  outgoingLight+=horizon*(.024*lip+.017*lodged*louver)*level*(.24+.76*key);`
 }
 const porcelain={
   material:{roughness:.34,metalness:0},
@@ -105,5 +118,5 @@ const iron={
   outgoingLight+=vec3(.36,.31,.28)*rim*rim*(.2+.8*key)*(.4+.6*flake);
   outgoingLight+=planetTint*(.05+.16*rim)*rim*(.35+.65*fill);`
 }
-export const finishes={lacquer,porcelain,iron}
-export const finishOf=key=>finishes[key]??lacquer
+export const finishes={titanium,porcelain,iron}
+export const finishOf=key=>finishes[key]??titanium

@@ -10,7 +10,7 @@ void main(){
   float power=clamp(motor.w,0.,1.61);
   float end=1.-smoothstep(.55,1.,u);
 `
-// Two strands, magenta and green, wound around each other with beads of
+// Two strands, molten copper and sea green, wound around each other with beads of
 // light swimming down both. The space between them stays dark.
 const spore=head+`
   float open=.09+.34*u+.05*sin(u*19.-time*6.1);
@@ -22,11 +22,11 @@ const spore=head+`
   float s2=exp(-thin*b*b)*(1.-.65*near)*(.42+1.6*bead2*bead2*bead2);
   float veil=exp(-7.*v*v-3.4*u)*(.75+.25*sin(u*40.-time*19.));
   float seed=exp(-46.*v*v-22.*u);
-  vec3 color=motor.rgb*motor.rgb*(s1*3.1+veil*.6)+vec3(.05,1.,.45)*s2*1.7+vec3(1.,.72,.92)*seed*1.3;
+  vec3 color=motor.rgb*(s1*1.08+veil*.34)+vec3(.063,.39,.33)*s2+vec3(1.,.7,.32)*seed;
   gl_FragColor=vec4(color*end*power*.82,1.);
 }`
 // A band of light that turns over as it falls behind: bright on both edges,
-// a thin sheet between them, cyan near the core and pink at the end.
+// a thin sheet between them, gold at the core fading to verdigris.
 const ribbon=head+`
   float middle=.33*u*sin(u*7.3-time*2.9)+.09*u*sin(u*17.-time*5.);
   float fold=u*9.-time*2.3,broad=(.1+.3*abs(cos(fold)))*(.45+.8*u)*(1.-.4*u);
@@ -34,9 +34,9 @@ const ribbon=head+`
   float inside=1.-smoothstep(1.-width,1.,abs(x));
   float rim=exp(-abs(abs(x)-.9)*11.)*step(abs(x),1.4);
   float lines=.6+.4*sin(x*9.+u*5.);
-  vec3 dye=mix(vec3(.2,.82,1.),vec3(1.,.27,.78),clamp(u*1.25+.24*x*sign(cos(fold)),0.,1.));
+  vec3 dye=mix(vec3(.87,.49,.16),vec3(.065,.34,.29),smoothstep(.08,.72,u+.18*x*sign(cos(fold))));
   float seed=exp(-60.*v*v-24.*u);
-  vec3 color=dye*(inside*.4*lines+rim*1.15)+vec3(1.,.92,.96)*(seed*1.6+rim*.34*(1.-u));
+  vec3 color=dye*(inside*.28*lines+rim*.97)+vec3(1.,.78,.44)*(seed*1.32+rim*.14*(1.-u));
   gl_FragColor=vec4(color*end*power*smoothstep(0.,.03,u),1.);
 }`
 

@@ -56,13 +56,22 @@ export function exhaust(color,flame='ion'){
   return drive
 }
 
+// Transparent hull reviews and captures composite in premultiplied RGBA.
+// Keep the original additive RGB while leaving the empty corners clear.
+const lightOutput=source=>`
+${source.slice(0,source.lastIndexOf('}'))}
+  #include <colorspace_fragment>
+  vec3 c=gl_FragColor.rgb;
+  gl_FragColor.a=clamp(max(c.r,max(c.g,c.b)),0.,1.);
+}`
+
 const plumes={...torches,...flames}
 const torch={name:'Ion exhaust',fragment,reach:8.4,history:.21,spread:2.08}
 
 // One draw for every kind of drive in the fleet.
-export function fleetExhaust(parent,actors,compact){
+export function fleetExhaust(parent,actors,compact,ion=torch){
   const kinds=Map.groupBy(actors,actor=>actor.thrust.flame)
-  const streams=[...kinds].map(([kind,ships])=>stream(parent,ships,compact,plumes[kind]??torch))
+  const streams=[...kinds].map(([kind,ships])=>stream(parent,ships,compact,plumes[kind]??ion))
   return (t,rate)=>{for(const update of streams)update(t,rate)}
 }
 
@@ -87,9 +96,9 @@ function stream(parent,actors,compact,{name,fragment,reach,history,spread,soot})
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)).setAttribute('radius',new T.Float32BufferAttribute(width,1))
   geo.setAttribute('slot',new T.Float32BufferAttribute(slot,1))
   const time={value:0},motors={value:actors.map(actor=>actor.thrust.motor)}
-  const mat=fxMaterial({vertex,fragment,defines:{HULLS:actors.length,SPREAD:spread.toFixed(2)},uniforms:{motors,time},
+  const mat=fxMaterial({vertex,fragment:soot?fragment:lightOutput(fragment),defines:{HULLS:actors.length,SPREAD:spread.toFixed(2)},uniforms:{motors,time},
     // Soot covers the sky behind it, every other plume only adds light.
-    ...(soot?{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}:{blending:T.AdditiveBlending}),
+    ...(soot?{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor}:{blending:T.AdditiveBlending,premultipliedAlpha:true}),
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
   const mesh=new T.Mesh(geo,mat)
   mesh.name=name

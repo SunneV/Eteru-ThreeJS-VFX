@@ -90,7 +90,10 @@ void main(){
   float crack=1.-smoothstep(.0,.16,abs(slag-.5));
   color=color*(.2+.75*smoothstep(.3,.75,slag))+vec3(1.,.62,.2)*glow*.62*crack;
 #endif
-  if(jet.w>.5){
+  if(jet.w<-.5){
+    float lead=max(0.,cos(jet.z-time*3.92));
+    color=tint*glow*(.36+3.1*lead*lead*lead*lead);
+  }else if(jet.w>.5){
     float r=length(jet.xy);
     float start=smoothstep(.0,.28,gain);
     float swirl=.78+.22*cos(atan(jet.x,jet.y+.00001)*8.+time*9.+jet.z);
@@ -103,7 +106,17 @@ void main(){
   gl_FragColor=vec4(color,1.);
 }`
 
-export function indicators(lights,ranges,group,name,style){
+// Tag a complete lit panel at build time. Negative nozzle flags carry a
+// launch sequence instead of an exhaust profile, sharing the lamp draw.
+export function launchGuides(lights){
+  const lanes=[]
+  function guide(phase=0,slope=0){
+    lanes.push([lights.ends.at(-2)??0,lights.ends.at(-1),phase,slope])
+  }
+  return {guide,lamps:(...args)=>indicators(...args,lanes)}
+}
+
+export function indicators(lights,ranges,group,name,style,lanes=[]){
   const lamp=styles[style].glow
   const time={value:0},gain={value:0}
   const glow={value:lamp.gain},core={value:new T.Vector3(...lamp.core)}
@@ -113,6 +126,9 @@ export function indicators(lights,ranges,group,name,style){
   const jet=new T.BufferAttribute(new Float32Array(p.count*4),4)
   for(const [start,end,y,z,r] of ranges){
     for(let i=start;i<end;i++)jet.setXYZW(i,(p.getY(i)-y)/r,(p.getZ(i)-z)/r,y*7+z*13,1)
+  }
+  for(const [start,end,phase,slope] of lanes){
+    for(let i=start;i<end;i++)jet.setXYZW(i,0,0,phase+p.getX(i)*slope,-1)
   }
   mesh.geometry.setAttribute('nozzle',jet)
   return (t,power)=>{

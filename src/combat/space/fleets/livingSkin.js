@@ -8,12 +8,30 @@ import {trailing,windup} from './poise.js'
 const pose=`
   // Every limb beats with its place on the body, more towards the tip, and
   // stays behind when the ship turns. Jaws travel away from the long axis.
-  float beat=time*1.86+position.x*.83+limb.z;
+  float beat=time*1.36+position.x*.83+limb.z;
   vec2 lash=vec2(sin(beat)+.31*sin(beat*2.3+limb.z),.74*cos(beat*.87+1.1)+.27*sin(beat*1.9));
   vec3 transformed=position+normal*.011*sin(time*1.7-position.x*.6)*max(0.,1.+limb.y);
-  transformed.yz+=limb.x*(lash*.34+lag*1.25);
-  transformed.x-=limb.x*.16*dot(lash,lash);
-  transformed.yz+=limb.w*bite*position.yz/(length(position.yz)+.08);
+  if(limb.y< -1.5){
+    // Breathing travels from the throat down the rib cage. The free ends
+    // of the dorsal plates open a moment later, exposing the hot seam.
+    float wave=sin(time*2.07-position.x*.97+limb.z*.17);
+    float side=clamp(position.z*3.,-1.,1.);
+    if(limb.y< -2.5){
+      transformed.z+=side*limb.x*(.72*wave+.66*bite);
+      transformed.y+=limb.x*(.42+.47*wave);
+      transformed.x+=limb.x*.23*wave;
+    }else{
+      transformed.y+=limb.x*(.53+.46*wave+.42*bite);
+      transformed.x-=limb.x*(.29+.48*wave);
+      transformed.z+=side*limb.x*(.21+.31*wave);
+    }
+  }else{
+    transformed.yz+=limb.x*(lash*.34+lag*1.25);
+    transformed.x-=limb.x*.16*dot(lash,lash);
+  }
+  // A tooth rides the jaw at its attachment, along its entire length.
+  float jaw=limb.y< -3.5?limb.z:limb.w;
+  transformed.yz+=jaw*bite*position.yz/(length(position.yz)+.08);
   facetPos=position;facetNormal=normal;tissue=vec4(limb.y,limb.z,grain);
 `
 const fields='attribute vec4 limb;\nattribute vec2 grain;\nuniform float time,bite;\nuniform vec2 lag;\n'
@@ -35,51 +53,57 @@ const hide=`
   // Growth rings on the shell, a mottled hide elsewhere.
   float ring=.5+.5*sin(tissue.w*23.+3.*bend);
   diffuseColor.rgb*=1.-.24*level*shell*ring*ring;
-  // Violet where the shell faces up the course, teal where it turns away.
+  // Cooler oxide on the exterior, warm marrow in the recesses.
   float turn=clamp(.5+.5*facetNormal.x-.3*facetNormal.y,0.,1.);
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(1.35,.66,1.5),vec3(.5,1.3,1.25),turn),.7*shell);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(vec3(1.14,.91,.73),vec3(.62,.95,1.08),turn),.7*shell);
   diffuseColor.rgb*=1.-(1.-shell)*.34*(.5+.5*sin(tissue.w*5.3+2.*bend))*level;
 `
 const wet=`
-  // The body stays close to black. Its colour comes from film and gloss.
-  // Fins are skin and swallow the sun, only the shell throws it back.
-  outgoingLight*=mix(.09,.42,shell);
-  outgoingLight+=vColor.rgb*vec3(1.1,.5,1.5)*(1.-shell)*.16;
-  vec3 eye=normalize(vViewPosition);
-  float facing=clamp(dot(normal,eye),0.,1.),edge=min(.9,1.-facing);
-  vec3 back=reflect(-eye,normal),star=mat3(viewMatrix)*sunVector;
-  // A sky in the reflection: one cold band, a violet floor and the star.
-  float band=exp(-9.*(back.y-.36)*(back.y-.36));
-  vec3 sky=vec3(.0,.095,.14)*band+vec3(.13,.015,.2)*smoothstep(.3,-.7,back.y);
+  // Horn is mineralised from the tip back. Fins pass amber light only
+  // through the thin tissue between veins. Large scutes interrupt it.
+  vec3 eye=normalize(vViewPosition),star=mat3(viewMatrix)*sunVector;
+  float facing=clamp(dot(normal,eye),0.,1.),edge=1.-facing;
+  float lit=clamp(dot(star,normal)*.74+.28,0.,1.);
+  float ivory=smoothstep(.12,.29,vColor.r)*shell;
+  float worn=patina(vec2(tissue.z*2.7+tissue.y,tissue.w*7.+bend));
+  float pits=patina(facetPos.xy*13.+facetPos.z*vec2(4.,8.)+worn*2.);
+  float scaleLine=abs(fract(tissue.w*4.4+.12*sin(tissue.z*9.)+.36*worn)-.5);
+  float growth=(1.-smoothstep(.014,.093+blur,scaleLine))*.096/(.096+blur);
+  float resin=.29+.35*worn+.24*pits+.12*ring;
+  outgoingLight*=mix(.48,.84,shell)*resin*(1.-growth*.53);
+  outgoingLight+=mix(vec3(.021,.014,.017),vec3(.034,.053,.058),shell)*(.4+.56*lit)*resin;
+  vec3 back=reflect(-eye,normal);
   float glare=max(0.,dot(back,star));
-  float gloss=mix(.24,1.,shell)*(1.-.8*min(1.,organ));
-  float schlick=.09+(.3+.61*shell)*edge*edge*edge*edge;
-  outgoingLight+=sky*gloss*(.2+2.1*schlick);
-  // A film on the shell: violet when it faces the eye, teal on the turn.
-  float slide=smoothstep(.3,.86,edge+.16*sin(facetPos.x*1.3+tissue.y)-.1*normal.y);
-  vec3 film=mix(vec3(.1,.006,.21),vec3(.0,.105,.115),slide);
-  float lit=.25+.75*max(0.,dot(normal,star)*.6+.4);
-  outgoingLight+=film*lit*lit*shell*(.72+.2*ring*level);
-  outgoingLight+=(vec3(1.,.9,1.)*1.2*exp(120.*(glare-1.))+film*7.*shell*exp(15.*(glare-1.)))*gloss*(.3+.7*shell);
-  // A fin seen along its plane would be one pale sheet, so the rim follows
-  // how fast the surface turns away and not the angle alone.
-  float turning=clamp(length(fwidth(normal))*9.,0.,1.);
-  outgoingLight+=mix(vec3(.27,.05,.42),vec3(.03,.38,.41),clamp(.5+.8*normal.y,0.,1.))*edge*edge*edge*edge*(.16+.74*turning);
-  // The pulse runs from the heart to both ends.
-  float heart=.5+.5*sin(time*2.3-abs(facetPos.x)*.74+tissue.y*.2);
+  float gloss=(.36+.55*shell)*(1.-.86*min(1.,organ))*(.21+.79*pits);
+  float fresnel=edge*edge*edge*edge;
+  vec3 shellSheen=mix(vec3(.054,.078,.091),vec3(.18,.21,.23),lit);
+  outgoingLight+=shellSheen*(.13+.87*fresnel)*gloss;
+  outgoingLight+=vec3(.82,.76,.61)*gloss*(.53*exp(88.*(glare-1.))+.11*exp(17.*(glare-1.)));
+  outgoingLight+=vec3(.31,.22,.115)*ivory*growth*resin*lit;
+  float turning=clamp(length(fwidth(normal))*8.,0.,1.);
+  outgoingLight+=mix(vec3(.22,.094,.035),vec3(.13,.21,.26),clamp(.54+.83*normal.y,0.,1.))*fresnel*(.14+.7*turning);
+  float heart=.5+.5*sin(time*1.79-abs(facetPos.x)*.83+tissue.y*.19);
   heart*=heart;
   heart*=heart;
-  outgoingLight+=mix(vec3(.01,.3,.2),vec3(.16,2.3,1.15),heart)*vein*(.5+1.5*heart)*(.62+.38*facing);
-  // A sac is a dark bag of light with something curled up in it. A lamp,
-  // with more light than one, burns through.
+  outgoingLight+=mix(vec3(.114,.032,.011),vec3(.88,.31,.06),heart)*vein*(.39+.65*heart)*(.54+.46*facing);
+  // A beating embryo inside a dull, translucent sac.
   float sac=clamp((1.-organ)*3.,0.,1.)*step(.01,organ);
-  vec3 curl=facetPos*2.6+normal*.5;
+  vec3 curl=facetPos*3.1+normal*.57;
   float grown=.5+.5*sin(curl.x+2.1*sin(curl.y*1.3+tissue.y)+1.4*sin(curl.z*1.7-time*.31));
-  float glowing=mix(.26+1.6*facing*facing,.05+facing*facing*(.1+1.15*grown*grown*grown),sac);
-  glowing*=1.-.55*sac*(1.-smoothstep(.02,.12,abs(off)))*level;
-  outgoingLight+=vColor.rgb*organ*glowing*(.68+.75*heart);
-  outgoingLight+=vec3(1.,.5,.35)*sac*grown*grown*grown*facing*facing*facing*heart*.5;
-  outgoingLight+=vColor.rgb*(1.-shell)*.12*max(0.,.35-dot(normal,star));
+  float glowing=mix(.19+1.23*facing*facing,.034+facing*facing*(.06+.83*grown*grown*grown),sac);
+  glowing*=1.-.65*sac*(1.-smoothstep(.02,.12,abs(off)))*level;
+  outgoingLight+=vColor.rgb*organ*glowing*(.54+.81*heart);
+  outgoingLight+=vec3(1.,.28,.054)*sac*grown*grown*grown*facing*facing*facing*heart*.38;
+  // A hot iris deep in the throat, a pulse through the gill slits and
+  // a narrow amber line where the dry scales part from the living skin.
+  float iris=step(1.5,organ)*pow(facing,2.);
+  float slit=exp(-19.*abs(abs(facetNormal.x)-.72));
+  outgoingLight+=vec3(1.,.55,.14)*iris*(.29+.73*heart+slit);
+  float tissueLight=step(.02,organ)*(1.-shell);
+  outgoingLight+=vec3(.69,.17,.03)*tissueLight*sac*(.17+.24*heart)*(.4+.56*grown);
+  float seamHeat=step(tissue.x,-1.5)*(1.-step(tissue.x,-2.5));
+  outgoingLight+=vec3(.57,.16,.03)*seamHeat*growth*(.08+.32*heart)*abs(facetNormal.x);
+  outgoingLight+=vColor.rgb*(1.-shell)*.13*max(0.,.39-dot(normal,star));
 `
 
 export function livingSkin(){

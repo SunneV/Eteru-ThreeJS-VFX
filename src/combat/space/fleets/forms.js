@@ -113,7 +113,7 @@ export function hoop(d,color,{x,y=0,z=0,r,long,deep,from=0,to=2,steps=48,sides=8
   const rows=[],centres=[]
   for(let i=0;i<n;i++){
     const a=(from+(to-from)*i/steps)*PI,c=cos(a),s=sin(a)*flat
-    const end=whole?1:Math.min(1,.12+1.6*Math.sin(PI*i/steps)**.6)
+    const end=whole?1:Math.min(1,.12+1.6*Math.max(0,Math.sin(PI*i/steps))**.6)
     const point=q=>[x-lean*q*c,y+q*c,z+q*s]
     rows.push(Array.from({length:sides},(_,j)=>{
       const b=(j+.5)/sides*2*PI,p=point(r+deep*end*cos(b))

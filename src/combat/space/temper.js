@@ -30,16 +30,16 @@ float patina(vec2 p){
 // between; below a pixel the rows fade to their average light.
 const cabins=`
   if(cabin.w>0.){
-    vec2 deck=vec2(facetPos.x*15.,facetPos.y*8.6);
+    vec2 deck=vec2(facetPos.x*20.,facetPos.y*10.4);
     vec2 thin=fwidth(deck);
     vec2 berth=floor(deck),pane=abs(fract(deck)-.5);
     float run=step(1.-cabin.w*.62,chipGrain(vec2(berth.y*3.1,floor(berth.x/23.)+berth.y)));
     run*=smoothstep(.5,.7,abs(facetNormal.z))*step(length(facetPos.yz),decks)*lodging;
     float lit=step(.3,chipGrain(berth+vec2(3.7,9.1)));
-    vec2 glass=1.-smoothstep(vec2(.27,.13),vec2(.27,.13)+max(thin,vec2(.02)),pane);
+    vec2 glass=1.-smoothstep(vec2(.198,.088),vec2(.198,.088)+max(thin,vec2(.02)),pane);
     float close=1.-smoothstep(.4,1.3,max(thin.x,thin.y));
     outgoingLight*=1.-.5*run*close*(1.-smoothstep(.24,.3,pane.y));
-    outgoingLight+=cabin.rgb*run*mix(.075,lit*glass.x*glass.y*(1.3+1.4*chipGrain(berth)),close);
+    outgoingLight+=cabin.rgb*run*mix(.025,lit*glass.x*glass.y*(.61+1.46*chipGrain(berth)),close);
   }
   for(int i=0;i<3;i++){
     vec3 ray=hearths[i].xyz-facetPos;
@@ -126,14 +126,16 @@ export function temper(){
     parameters.planetVector.value.copy(world.direction)
     parameters.planetTint.value.copy(world.uniforms.air.value).normalize()
     parameters.scorchSize.value=(.29+.17*Math.sqrt(unit.capacity/hullHP))*Math.sqrt(plan.config.force/100)
-    const sites=unit.damage.map(({contact,battery,index})=>({contact,point:packets[battery].anchors[index]}))
+    // A live formation reuses these slots. Both the wound position and
+    // its contact time may change after the material is prepared.
+    const sites=unit.damage.map(hit=>({hit,point:packets[hit.battery].anchors[hit.index]}))
     const gap=parameters.scorchSize.value**2*.09
     const temp=new T.Vector3()
     return t=>{
       count.value=0
       if(t>=unit.destroyed)return
       for(let i=sites.length-1;i>=0&&count.value<limit;i--){
-        const {contact,point}=sites[i]
+        const {hit:{contact},point}=sites[i]
         if(contact>t)continue
         let overlap=false
         for(let j=0;j<count.value;j++){
