@@ -1,0 +1,49 @@
+import {translatedHtml} from '../ui/dom.js'
+import {t} from '../i18n/runtime.js'
+import {classes} from '../combat/space/classes.js'
+
+export const label=(key,args)=>translatedHtml('starfield.'+key,args)
+export const message=(key,args)=>t('starfield.'+key,args)
+export const code=i=>String(i+1).padStart(2,'0')
+export const number=value=>Number(value.toFixed(1))
+export const shipName=key=>classes[key].name
+
+const paths={
+  stop:'M5 5h14v14H5Z',loop:'M3 11V8a3 3 0 0 1 3-3h14m-4-3 4 3-4 3M21 13v3a3 3 0 0 1-3 3H4m4-3-4 3 4 3',
+  logo:'M2 19 12 2l10 17-10-6-10 6Zm5 2 5-3 5 3',
+  hangar:'M3 19V9l9-5 9 5v10M7 19v-7h10v7M4 19h16',
+  map:'M5 5h4v4H5zM15 16h4v4h-4zM17 3v7m-3-3.5h6M9 8l7 8M3 16l2 2-2 2-2-2z',
+  refit:'M4 6h7m5 0h4M4 12h3m5 0h8M4 18h10m5 0h1M11 4h4v4h-4zM7 10h4v4H7zM14 16h4v4h-4z',
+  prev:'m14.5 5-7 7 7 7',next:'m9 5 7 7-7 7',back:'M21 12H3m8-8-8 8 8 8',
+  credits:'m12 2 9 5v10l-9 5-9-5V7zM16 9l-4-2-4 2v6l4 2 4-2',
+  sound:'M3 9h4l5-4v14l-5-4H3zM15 9q3 3 0 6m3-9q6 6 0 12',
+  muted:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+  full:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',manual:'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15',
+  dismiss:'M5 5l14 14m0-14L5 19',reset:'M4 5v6h6M4 11a8 8 0 1 1 2 7',
+  check:'m4 12 5 5L20 6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+  play:'M7 4v16l13-8z',pause:'M7 5v14m10-14v14',camera:'M3 7h12v10H3zM15 10l6-3v10l-6-3',
+  shield:'m12 2 8 4v5q0 6-8 11-8-5-8-11V6Z',energy:'m14 2-10 12h7l-1 8 10-13h-7z',
+  scan:'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16Zm0 8 6-6',
+  pulse:'M2 12h5l3-9 4 18 3-9h5',beam:'m3 20 9-12 4 4zM15 3l6 6m-2-7 3 3',
+  ion:'m6 4-3 8 3 8M18 4l3 8-3 8M8 12l4-6 4 6-4 6z',
+  torpedo:'m6 14 9-10 6-1-1 6-10 9zm-2 3L1 20m6 0-2 2',
+  rail:'m6 20 14-14M3 16 16 3M5 12v7h7',broadside:'M4 9h16v6H4zM6 3v3m6-3v3m6-3v3M6 18v3m6-3v3m6-3v3',
+  wing:'m2 5 5 10 5 4 5-4 5-10-10 7z',core:'m12 3 8 9-8 9-8-9zM3 4v16m18-16v16',
+  jump:'m4 6 6 6-6 6m7-12 6 6-6 6m6-12 6 6-6 6'
+}
+export function icon(name){
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" class="sf-icon"><path d="${paths[name]}"/></svg>`
+}
+
+export function button(action,text,{value='',style='',hint='',off=false,pressed}={}){
+  return `<button type="button" class="sf-btn ${style}" data-sf="${action}" data-value="${value}"
+    ${hint?'title="'+hint+'" aria-label="'+hint+'"':''} ${off?'disabled':''}
+    ${pressed===undefined?'':'aria-pressed="'+pressed+'"'}>${text}</button>`
+}
+export const tool=(name,action=name,title=name)=>button(action,icon(name),{hint:label(title),style:'sf-tool'})
+export const cost=n=>`<span class="sf-cost">${icon('credits')} ${n}</span>`
+export const gunName=gun=>label('guns.'+gun.key)
+export const role=value=>label('roles.'+value)
+export const gunArc=gun=>(gun.key==='broadside'?'2 × ':'')+gun.arc+'°'
+export const gunRange=gun=>gun.min+'–'+gun.range
+export const effectLink=id=>`<a class="sf-effect" href="?fx=${id}" target="_blank" rel="noopener">Eteru VFX ↗</a>`

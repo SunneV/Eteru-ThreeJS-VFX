@@ -1,12 +1,13 @@
 import {t} from '../i18n/runtime.js'
 import {listeners} from '../engine/listeners.js'
 
-const commands=new Set(['switch:survival','workspace:survival','survival'])
+import {activeGame,games} from './games.js'
+
 const modifiers=new Set(['Shift','Control','Alt','AltGraph','Meta'])
 
-function showProgress(toast){
-  const loading=t('navigation.loadingEteruSurvival')
-  const hint=document.querySelector('[data-act="workspace:survival"] small')
+function showProgress(toast,game){
+  const loading=t('workspace.gameLoading',{game:game.title})
+  const hint=document.querySelector('[data-act="workspace:'+game.key+'"] small')
   if(hint){
     const text=hint.textContent
     hint.setAttribute('role','status')
@@ -20,16 +21,17 @@ function showProgress(toast){
   }
 }
 
-// Keep the Survival game engine out of the editor's initial bundle graph.
-// Hovering or focusing the workspace card warms the chunk ahead of click.
-export function createSurvivalEntry({session,selection,toast,load=()=>import('../survival/studio.js')}){
+// Warm only the hovered game. The collection tile never imports a game.
+export function createGameEntry(game,{session,selection,toast,load=game.load}){
+  const commands=new Set(['switch:'+game.key,'workspace:'+game.key,game.key])
   const intent=listeners(),waiting=listeners()
-  let startSurvival,request,pending,timer,clearProgress
+  let startGame,request,pending,timer,clearProgress
   function fetchModule(){
     return request??=load().then(module=>{
-      startSurvival=module.startSurvival
+      if(typeof module[game.start]!=='function')throw Error('Missing game entry '+game.start)
+      startGame=module[game.start]
       intent.dispose()
-    },error=>{
+    }).catch(error=>{
       request=null
       throw error
     })
@@ -38,7 +40,7 @@ export function createSurvivalEntry({session,selection,toast,load=()=>import('..
     return fetchModule().catch(()=>{ /* The explicit click retries and reports the error. */ })
   }
   function watch(){
-    if(startSurvival)return
+    if(startGame||globalThis.navigator?.connection?.saveData)return
     function anticipate(event){
       if(request)return
       const action=event.target.closest?.('[data-act]')?.dataset.act
@@ -58,29 +60,32 @@ export function createSurvivalEntry({session,selection,toast,load=()=>import('..
   async function openWhenReady(open){
     const current=selection.begin(cancel)
     pending=current
-    const active=()=>pending===current&&current()&&!session.disposed&&!session.working&&!session.warming&&!session.survival
+    const active=()=>pending===current&&current()&&!session.disposed&&!session.working&&!session.warming&&!activeGame(session)&&!session.combat
     for(const type of ['pointerdown','click','input'])waiting.on(document,type,cancel,true)
     waiting.on(document,'keydown',event=>{if(!modifiers.has(event.key))cancel()},true)
-    timer=setTimeout(()=>{if(active())clearProgress=showProgress(toast)},180)
+    timer=setTimeout(()=>{if(active())clearProgress=showProgress(toast,game)},180)
     try{
       await fetchModule()
       if(!active())return
     }catch{
-      if(active())toast(t('navigation.couldNotLoadEteruSurvivalTryAgain'))
+      if(active())toast(t('workspace.gameUnavailable',{game:game.title}))
       return
     }finally{
       if(pending===current)cancel()
     }
-    open(startSurvival)
+    open(startGame)
   }
   function enter(open){
     cancel()
-    if(startSurvival)open(startSurvival)
+    if(startGame)open(startGame)
     else return openWhenReady(open)
   }
   function dispose(){
     intent.dispose()
     cancel()
   }
-  return {warm,watch,enter,dispose,get ready(){return !!startSurvival}}
+  return {warm,watch,enter,dispose,get ready(){return !!startGame}}
 }
+
+// Keep the existing programmatic entry for direct Survival integrations.
+export const createSurvivalEntry=options=>createGameEntry(games.find(game=>game.key==='survival'),options)

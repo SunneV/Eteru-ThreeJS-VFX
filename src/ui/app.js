@@ -49,6 +49,7 @@ import {createEditorTracks} from './editorTracks.js'
 import {createCreativeSession} from './creativeSession.js'
 import {createViewGuide} from './viewGuide.js'
 import {currentView} from './guideViews.js'
+import {activeGame,gameRoute} from './games.js'
 
 setupSceneProviders()
 const languageReady=restoreLanguage()
@@ -63,7 +64,7 @@ const keepPopover=new Set(['speed','quality','phases','frameBack','frameNext','d
 const query=new URLSearchParams(typeof location==='undefined'?'':location.search)
 query.delete('src')
 query.delete('utm_source')
-const directSurvival=query.has('survival')&&!globalThis.location?.hash
+const directGame=!globalThis.location?.hash&&gameRoute(query)
 const reviewing=query.get('review')==='legends'
 const requestedId=Number(query.get('fx'))||(reviewing?firstStudyId:0)
 const session=createEditorSession(query,requestedId,reviewing)
@@ -78,7 +79,7 @@ const {toast}=status
 const dialogs=createEditorDialogs({
   curtain,dialog,menu,sound,pic,toast,release:type=>{
     catalog.closeDialog(type)
-    if(type==='workspaces')view.localize()
+    if(type==='workspaces'||type==='games')view.localize()
   },
   read:()=>({
     state:session.state,working:session.working,speed:session.combat?.speed??clock.speed,
@@ -207,7 +208,8 @@ const creativeSession=createCreativeSession({
 const navigation=createWorkspaceNavigation({
   session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast
 })
-const {switchWorkspace,launchCombat,launchSurvival,combatEntry,survivalEntry}=navigation
+const {switchWorkspace,launchCombat,launchGame,combatEntry,gameEntries}=navigation
+const openingGame=gameEntries.get(directGame)
 const applySelected=createPresetActivator({
   session,clock,timeline,preview:actorPreview,actors,navigation,view,review,dialogs,changes
 })
@@ -238,11 +240,12 @@ function handle(action){
   const {name,key,value}=command
   if(name==='guide'){
     closePop()
-    if(!guide.open()&&!session.survival)panels.actions.help()
+    if(!guide.open()&&!activeGame(session))panels.actions.help()
     return
   }
-  if(session.survival&&!dialogs.modal){
-    if(name==='home'){session.survival.close(null);return}
+  const game=activeGame(session)
+  if(game&&!dialogs.modal){
+    if(name==='home'){game.close(null);return}
     return
   }
   if(session.combat&&!dialogs.modal&&name!=='export'){
@@ -279,7 +282,8 @@ function openStartupRoute(){
   const route=startupRoute(query,{hashDoc:transfers.loadHash(hash),reviewing,home:typeof location!=='undefined'&&!hash})
   switch(route.type){
     case 'home':openWorkspaces();break
-    case 'survival':launchSurvival();break
+    case 'games':dialogs.openGames();break
+    case 'survival':case 'starfield':launchGame(route.type);break
     case 'project':transfers.loadProject(projects,route.id,openWorkspaces);break
     case 'combat':launchCombat(route.config,route);break
     case 'scene':playCatalogScene(route.id,route.at,null,route.solo);break
@@ -312,10 +316,10 @@ function startApp(){
   try{
     ;({canvas,stage:session.stage}=createPreview(canvas,session.state))
     combatEntry.watch()
-    survivalEntry.watch()
+    for(const entry of gameEntries.values())entry.watch()
     actorPreview.initialize(session.stage,session.state)
     if(manualControlEnabled)unbindPractice=bindPractice(canvas,()=>session.combat?.player??session.practice)
-    const gameStart=directSurvival&&survivalEntry.ready
+    const gameStart=openingGame?.ready
     if(gameStart)rail.suspend(true)
     renderHud();renderPanel()
     if(cookingVfx)session.stage.setCookingOverlay?.(cookingVfx)
@@ -349,7 +353,7 @@ function disposeApp(event){
   documents.cancelEdits()
   selection.dispose()
   combatEntry.dispose()
-  survivalEntry.dispose()
+  for(const entry of gameEntries.values())entry.dispose()
   animation.dispose()
   cancelPrefetch?.()
   status.dispose()
@@ -367,7 +371,7 @@ function disposeApp(event){
   media.dispose()
   catalog.dispose()
   session.combat?.dispose()
-  session.survival?.dispose()
+  activeGame(session)?.dispose()
   liveBridge.dispose()
   sequencer.dispose()
   studioWorkspace.dispose()
@@ -379,7 +383,7 @@ appEvents.on(window,'pagehide',disposeApp)
 const initial=prepareEditor(query,startupKinds(session.state),combatEntry.warm)
 const removeLanguageListener=onLanguageChange(()=>{
   if(session.disposed||!session.stage)return
-  if(session.survival)return
+  if(activeGame(session))return
   if(session.combat){
     queueMicrotask(()=>{if(!session.disposed)timeline.localizeCombat()})
     if(dialogs.modal==='help')panels.actions.help()
@@ -387,6 +391,7 @@ const removeLanguageListener=onLanguageChange(()=>{
     return
   }
   if(dialogs.modal==='workspaces')return dialogs.localizeHome()
+  if(dialogs.modal==='games')return dialogs.localizeGames()
   const top=dialog.scrollTop
   view.localize()
   if(dialogs.modal==='help')panels.actions.help()
@@ -400,6 +405,6 @@ const removeLanguageListener=onLanguageChange(()=>{
     else openPop(name)
   }
 })
-const boot=directSurvival||languageReady?Promise.all([initial,languageReady,directSurvival&&survivalEntry.warm()]):initial
+const boot=openingGame||languageReady?Promise.all([initial,languageReady,openingGame?.warm()]):initial
 if(boot)boot.then(startApp,fail)
 else startApp()

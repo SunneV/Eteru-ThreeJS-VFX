@@ -1,0 +1,140 @@
+import {onLanguageChange} from '../i18n/runtime.js'
+import {load} from './campaign.js'
+import {outfit} from './catalog.js'
+import {createAudio} from './audio.js'
+import {createStarfieldStage} from './stage.js'
+import {controls} from './controls.js'
+import {battleFor} from './battle.js'
+import {createMission,initial} from './mission.js'
+import {bridge,updateBridge} from './bridge.js'
+import {port} from './port.js'
+import {popup} from './orders.js'
+import {icon} from './instruments.js'
+
+export function startStarfield({stageEl,onClose,fullscreen}){
+  const root=document.createElement('section')
+  root.id='starfieldStudio'
+  root.setAttribute('aria-label','Eteru Starfield Command')
+  root.innerHTML='<canvas class="sf-space"></canvas><canvas class="sf-range"></canvas>'+
+    '<div class="sf-interface"></div><div class="sf-dialog"></div><output class="sf-toast" hidden></output>'
+  const main=root.querySelector('.sf-interface'),dialog=root.querySelector('.sf-dialog'),notice=root.querySelector('.sf-toast')
+  const state=initial(load())
+  const stage=createStarfieldStage(root),audio=createAudio()
+  const input=controls({root,state,stage,action,unlock:audio.unlock})
+  const mission=createMission({state,stage,audio,draw,modal,notify})
+  const unsubscribe=onLanguageChange(draw)
+  let disposed=false,time=0,last=0,readout=0,timer,suspended=false,blocked=false
+  audio.enable(state.save.sound)
+  document.body.classList.add('starfieldActive')
+  stageEl.append(root)
+  document.addEventListener('visibilitychange',visibility)
+  visibility()
+
+  function notify(text){
+    clearTimeout(timer)
+    notice.textContent=text
+    notice.hidden=false
+    timer=setTimeout(()=>{notice.hidden=true},2300)
+  }
+  function modal(key){
+    input.reset()
+    state.dialog=key
+    dialog.innerHTML=popup(state)
+    main.inert=!!key
+    if(key)dialog.querySelector('button')?.focus({preventScroll:true})
+    audio.pause(suspended||key==='pause'||key==='manual')
+    last=0
+  }
+  function sync(){
+    if(!state.battle)return
+    updateBridge(main,state,stage.lens.cinema,stage.lens.overview)
+    if(!stage.lens.cinema&&!state.intro&&!state.battle.done){
+      stage.diagram(main.querySelector('.sf-scheme'),state.inspect,state.inspect?state.bankSlot:state.slot)
+    }
+  }
+  function draw(){
+    const {view,index,battle,save,preview}=state
+    root.dataset.view=view
+    main.innerHTML=battle?bridge(battle):port(state)
+    stage.frameOf(main.querySelector('.sf-window'))
+    if(view==='map'&&index<=save.cleared){
+      if(state.standby?.index!==index)state.standby=battleFor(save,index)
+    }else state.standby=null
+    const model=battle??(view==='map'?state.standby:outfit(save,preview))
+    stage.configure(battle?'battle':view==='map'?'map':'hangar',index,model)
+    root.classList.toggle('is-preparing',!!battle&&stage.preparing)
+    if(view==='hangar')stage.diagram(main.querySelector('.sf-scheme'),0,0)
+    const selection=main.querySelector('.sf-ribbon [aria-pressed=true]')
+    selection?.scrollIntoView({block:'nearest',inline:'nearest'})
+    const sound=main.querySelector('[data-sf=sound]')
+    if(sound)sound.innerHTML=icon(save.sound?'sound':'muted')
+    modal(state.dialog)
+    sync()
+  }
+  function action(name,value){
+    if(disposed)return
+    if(name==='back')return close('games')
+    if(name==='showArc'){
+      main.querySelectorAll('[data-sf=showArc]').forEach(el=>el.setAttribute('aria-pressed',String(value===el.dataset.value)))
+      stage.diagram(main.querySelector('.sf-scheme'),0,Number(value))
+      return
+    }
+    if(name==='full')return fullscreen?.()
+    if(name==='sound'){
+      state.save.sound=!state.save.sound
+      audio.enable(state.save.sound)
+      mission.commit()
+      main.querySelector('[data-sf=sound]').innerHTML=icon(state.save.sound?'sound':'muted')
+    }
+    audio.unlock()
+    if(!state.battle||name==='auto')audio.play('click')
+    mission.action(name,value)
+    sync()
+  }
+  function visibility(){
+    const halt=blocked||document.hidden
+    if(halt===suspended)return
+    suspended=halt
+    input.reset()
+    last=0
+    audio.pause(halt||state.dialog==='pause'||state.dialog==='manual')
+  }
+  function frame(ms,busy){
+    if(disposed)return
+    blocked=!!busy
+    visibility()
+    if(suspended||state.dialog)return
+    if(state.battle&&stage.preparing){last=0;return}
+    root.classList.remove('is-preparing')
+    const elapsed=last?Math.max(0,Math.min(.1,(ms-last)/1000)):0
+    const dt=state.slow&&state.battle&&!state.intro&&!state.battle.done?elapsed*.5:elapsed
+    last=ms
+    time+=dt
+    if(state.battle){
+      input.step(elapsed)
+      mission.advance(dt)
+      if(ms-readout>=75){readout=ms;sync()}
+    }
+    stage.render(time,dt,state.slot,state.intro)
+    if(state.battle)state.battle.events.length=0
+  }
+  function dispose(){
+    if(disposed)return
+    disposed=true
+    clearTimeout(timer)
+    document.removeEventListener('visibilitychange',visibility)
+    unsubscribe()
+    input.dispose()
+    audio.dispose()
+    stage.dispose()
+    document.body.classList.remove('starfieldActive')
+    root.remove()
+  }
+  function close(destination){
+    if(disposed)return
+    dispose()
+    onClose(destination)
+  }
+  try{draw()}catch(error){dispose();throw error}
+  return {frame,key:input.key,close,dispose}
+}

@@ -3,7 +3,8 @@ import {byId} from '../catalog/collection.js'
 import {combatToCreativeDoc} from '../catalog/creativeConvert.js'
 import {createCombatEntry} from './combatEntry.js'
 import {homePanel} from './editorSession.js'
-import {createSurvivalEntry} from './survivalEntry.js'
+import {createGameEntry} from './survivalEntry.js'
+import {activeGame,games} from './games.js'
 
 // Scenes and effects retain their own selection, timeline, panel and undo
 // history. A new FX selected from a scene only needs the FX settings back.
@@ -67,26 +68,32 @@ export function createSceneSessions({session,clock,timeline,rail,actors,view}){
   }
 }
 
-export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,creative,sound,toast,loadCombat,loadSurvival}){
+export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,
+  creative,sound,toast,loadCombat,loadSurvival,loadStarfield}){
   const {rail}=catalog
   const sessions=createSceneSessions({session,clock,timeline,rail,actors,view})
   const combatEntry=createCombatEntry({session,selection,toast,load:loadCombat})
-  const survivalEntry=createSurvivalEntry({session,selection,toast,load:loadSurvival})
+  const loaders={survival:loadSurvival,starfield:loadStarfield}
+  const gameEntries=new Map(games.map(game=>[game.key,createGameEntry(game,{
+    session,selection,toast,load:loaders[game.key]
+  })]))
   let lastCombat=null,combatLook=null
 
   function switchWorkspace(key,home=false){
     if(session.warming||session.disposed)return
     selection.cancel()
     document.querySelector('#notice').hidden=true
-    if(session.survival){
-      if(key!=='survival')session.survival.close(key)
+    const current=activeGame(session)
+    if(current){
+      if(session[key]!==current)current.close(key)
       return
     }
     if(session.combat){
       if(key!=='context')session.combat.close(key)
       return
     }
-    if(key==='survival')return launchSurvival({workspace:true})
+    if(key==='games')return dialogs.openGames()
+    if(gameEntries.has(key))return launchGame(key,{workspace:true})
     if(key==='context')return launchCombat(lastCombat,{workspace:true})
     dialogs.closeModal()
     dialogs.closePop()
@@ -150,7 +157,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
   }
 
   function launchCombat(initial=lastCombat,{workspace,browse}={}){
-    if(session.disposed||session.working||session.warming||session.combat)return
+    if(session.disposed||session.working||session.warming||session.combat||activeGame(session))return
     function leaveWorkspace(){
       dialogs.closeModal()
       dialogs.closePop()
@@ -174,10 +181,10 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       if(browse)session.combat.browse()
     })
   }
-  function returnFromSurvival(destination){
-    if(session.disposed)return
+  function returnFromGame(key,instance,destination){
+    if(session.disposed||session[key]!==instance)return
     dialogs.closePop()
-    session.survival=null
+    session[key]=null
     view.localize?.()
     rail.suspend(false)
     clock.now=0
@@ -187,10 +194,10 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     else dialogs.openWorkspaces()
   }
 
-  function launchSurvival({workspace}={}){
-    if(session.disposed||session.working||session.warming||session.survival)return
-    if(session.combat){session.combat.close('survival');return}
-    return survivalEntry.enter(startSurvival=>{
+  function launchGame(key,{workspace}={}){
+    if(session.disposed||session.working||session.warming||activeGame(session)||!gameEntries.has(key))return
+    if(session.combat){session.combat.close(key);return}
+    return gameEntries.get(key).enter(startGame=>{
       selection.cancel()
       dialogs.closeModal()
       dialogs.closePop()
@@ -198,11 +205,14 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
       actors.endPractice()
       view.closeDrawers()
       sound.stop()
-      session.survival=startSurvival({
-        stageEl:document.getElementById('stage'),fullscreen:dialogs.fullscreen,onClose:returnFromSurvival
+      const instance=startGame({
+        stageEl:document.getElementById('stage'),fullscreen:dialogs.fullscreen,
+        onClose:destination=>returnFromGame(key,instance,destination)
       })
+      session[key]=instance
       rail.suspend(true)
     })
   }
-  return {switchWorkspace,launchCombat,launchSurvival,sessions,combatEntry,survivalEntry}
+  return {switchWorkspace,launchCombat,launchGame,sessions,combatEntry,gameEntries,
+    launchSurvival:options=>launchGame('survival',options),survivalEntry:gameEntries.get('survival')}
 }

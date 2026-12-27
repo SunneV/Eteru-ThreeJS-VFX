@@ -1,0 +1,83 @@
+import {limits,repairHull} from './power.js'
+
+export const TAU=Math.PI*2
+export const sectorAngle=TAU/6
+export const degrees=Math.PI/180
+export const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
+export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
+export const angleTo=(from,to)=>Math.atan2(to.z-from.z,to.x-from.x)
+export const distance=(from,to)=>Math.hypot(to.z-from.z,to.x-from.x)
+export const bearing=(from,to)=>wrap(angleTo(from,to)-from.heading)
+export const sectorAt=relative=>(Math.floor(wrap(relative)/sectorAngle+.5)+6)%6
+export const facing=(from,to)=>sectorAt(bearing(from,to))
+export const cycle=(unit,gun)=>gun.delay*unit.spec.cycle*limits(unit).cycle
+
+// The broadside has two independent firing arcs. Measuring from the
+// centreline here keeps the HUD, trigger and turret limits in agreement.
+export function firingLine(gun,relative){
+  const deviation=gun.key==='broadside'?Math.abs(Math.abs(relative)-Math.PI/2):Math.abs(relative)
+  return deviation<=.5*gun.arc*degrees+1e-8
+}
+
+export function obstruction(unit,target,gun){
+  if(!target||target.hp<=0)return 'noTarget'
+  const d=distance(unit,target)
+  if(d<gun.min)return 'near'
+  if(d>gun.range)return 'far'
+  if(!firingLine(gun,bearing(unit,target)))return 'turn'
+  if(unit.wait[gun.key]>0)return 'reload'
+  if(unit.energy<gun.energy)return 'power'
+  return ''
+}
+
+export function powerTick(unit,dt){
+  const {spec}=unit
+  const mode=limits(unit)
+  const budget=spec.output*mode.output
+  let available=unit.energy+dt*budget
+  unit.boost=Math.max(0,unit.boost-dt)
+  unit.scan=Math.max(0,unit.scan-dt)
+  unit.scanned=Math.max(0,unit.scanned-dt)
+  unit.warm=Math.max(0,unit.warm-dt)
+  unit.recoil=Math.max(0,unit.recoil-dt*3)
+  for(const key of spec.arms)unit.wait[key]=Math.max(0,unit.wait[key]-dt)
+  for(let i=0;i<6;i++){
+    unit.cool[i]=Math.max(0,unit.cool[i]-dt)
+    unit.flash[i]=Math.max(0,unit.flash[i]-dt*1.95)
+    if(!unit.shields||unit.cool[i]>0)continue
+    const points=Math.min(spec.shield-unit.sectors[i],dt*spec.shield*.067*mode.restore,available*2)
+    if(points<=0)continue
+    unit.sectors[i]+=points
+    available-=points*.5
+  }
+  unit.energy=Math.min(spec.capacity,available)
+  repairHull(unit,dt)
+}
+
+export function reinforce(unit,sector){
+  if(!Number.isInteger(sector)||sector<0||sector>5||!unit.shields||unit.boost>0||unit.energy<18)return false
+  if(unit.sectors[sector]>=unit.spec.shield*1.5)return false
+  unit.sectors[sector]=Math.min(unit.spec.shield*1.5,unit.sectors[sector]+unit.spec.shield*.65)
+  unit.energy-=18
+  unit.cool[sector]=0
+  unit.flash[sector]=1
+  unit.boost=4.5
+  return true
+}
+
+export function impact(unit,from,gun,power){
+  const side=facing(unit,from)
+  const shield=unit.shields&&unit.sectors[side]>0
+  const multiplier=power*(unit.scanned>0?1.26:1)
+  const strength=multiplier*gun.shield
+  const absorbed=shield?Math.min(strength,unit.sectors[side]):0
+  if(shield)unit.sectors[side]-=absorbed
+  const broken=shield&&unit.sectors[side]===0
+  unit.cool[side]=broken?7.2:4.7
+  unit.flash[side]=1
+  const damage=gun.hull*multiplier*(1-absorbed/strength)
+  unit.hp=Math.max(0,unit.hp-damage)
+  if(unit.repair&&damage>0)unit.repair.delay=.85
+  unit.recoil=clamp(.19+damage*.021+(broken?.38:0),0,1.3)
+  return {shield,broken,side,absorbed,damage}
+}

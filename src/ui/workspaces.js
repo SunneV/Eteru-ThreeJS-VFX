@@ -10,11 +10,12 @@ import {escapeHtml as esc} from './dom.js'
 import {compatibleModes,scenariosFor,SCENARIOS,isBlast} from '../api/actions.js'
 
 import {workspaces} from './workspaceNav.js'
+import {gamesCover} from './gameChooser.js'
 
 export function workspaceHome(){
   return '<div class="workspaceCards">'+workspaces().map(([key,title,desc,image])=>
     '<button type="button" class="workspaceCard" data-act="workspace:'+key+'">'+
-      '<img src="./assets/stills/studio/'+image+'.png" alt="">'+
+      (key==='games'?gamesCover():'<img src="./assets/stills/studio/'+image+'.png" alt="">')+
       '<span><strong>'+esc(title)+'</strong>'+icon('right')+'</span><small>'+esc(desc)+'</small></button>'
   ).join('')+'</div>'
 }

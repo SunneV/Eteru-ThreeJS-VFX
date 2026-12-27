@@ -1,0 +1,139 @@
+/* A single illustrated leaf for each game. The two covers also share the
+   space of the old game thumbnail on the workspace landing page. */
+.workspaceCard>.gameCover,.gamePoster,.gameOrbit{
+  position:relative;display:block;isolation:isolate;overflow:hidden;padding:0;
+  width:100%;aspect-ratio:1.415;background:#08172a
+}
+.gameOrbit{
+  background:radial-gradient(ellipse at 70% 22%,#bb735477,#723e5019 40%,transparent 65%),
+    radial-gradient(ellipse at 25% 80%,#206481,#112b49 52%,#09122b 86%)
+}
+.gameSky,.gamePoster .gameArena,.gamePoster .gameOrbit,.workspaceCard .gameCover :is(.gameArena,.gameOrbit){
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0
+}
+.gameOrbit .gameFrigate,.workspaceCard .gameOrbit .gameFrigate{
+  position:absolute;display:block;left:8%;top:20%;width:81%;height:auto;aspect-ratio:auto;
+  transform:rotate(-5deg);filter:drop-shadow(3px 9px 10px #020a1991)
+}
+.gamePoster .gameJets{
+  position:absolute;left:-4%;top:46%;width:36%;height:13%;transform:rotate(15deg);
+  background:radial-gradient(ellipse at 82% 50%,#85eeffbd,transparent 71%)
+}
+.gamePoster .gameJets::before,.gamePoster .gameJets::after{
+  content:'';position:absolute;inset:23% 0 auto 0;height:7%;
+  background:linear-gradient(to right,#b5e7ff00,#8fddff 40%,#dcfaff);
+  box-shadow:0 0 8px #2daaff
+}
+.gamePoster .gameJets::after{top:67%;right:21%}
+.workspaceCard .gameCover .gameOrbit{clip-path:polygon(55% 0,100% 0,100% 100%,37% 100%)}
+.workspaceCard .gameCover .gameArena{width:63%;object-position:44% 55%}
+.workspaceCard .gameCover .gameSky{left:10%;width:104%}
+.workspaceCard .gameCover .gameFrigate{top:26%;left:44%;width:60%;transform:rotate(-17deg)}
+.workspaceCard .gameCover::after{
+  content:'';position:absolute;left:46%;top:-10%;width:1px;height:120%;background:#c9e7ff85;transform:rotate(14deg)
+}
+#curtain:has(.games){
+  background:radial-gradient(ellipse at 50% 12%,#243849eb 0,#09121bfa 82%);
+  backdrop-filter:blur(16px);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
+}
+#dialog.games{
+  --gamePale:#f8efdc;--gameLine:#9db6c348;
+  width:min(1024px,100%);max-height:100%;padding:clamp(14px,2.4vw,27px);
+  color:var(--gamePale);background:linear-gradient(130deg,#28333d,#18202a 70%);
+  border:1px solid var(--gameLine);box-shadow:0 20px 60px #01081177;
+  scrollbar-color:#678294 transparent;scrollbar-width:thin
+}
+#dialog.games>header{gap:10px;margin-bottom:clamp(16px,2.4vw,27px);min-height:38px}
+#dialog.games>header h2{flex:1;margin:0;font:700 clamp(25px,3vw,40px)/1.08 Georgia,serif;color:var(--gamePale);letter-spacing:-.03em}
+#dialog.games>header .flat{
+  flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;
+  padding:0;border:1px solid var(--gameLine);color:var(--gamePale);background:#ffffff08;border-radius:10px
+}
+#dialog.games>header .flat .ico{width:19px;height:19px}
+#dialog.games>header .flat:hover{background:#ffffff1a}
+.gameTiles{display:grid;gap:clamp(12px,1.8vw,22px);grid-template-columns:repeat(2,minmax(0,1fr))}
+#dialog.games .gameTile{
+  --gameGlow:#ffcb83;cursor:pointer;position:relative;isolation:isolate;display:flex;
+  flex-direction:column;justify-content:flex-start;align-items:stretch;white-space:normal;
+  overflow:hidden;text-align:start;padding:0;gap:0;min-width:0;height:auto;border-radius:15px;
+  color:var(--gamePale);background:#0d1823;border:1px solid var(--gameLine);
+  transition:transform .23s ease,border-color .2s ease,box-shadow .24s ease
+}
+#dialog.games .gameTile[data-act="workspace:starfield"]{--gameGlow:#9bdaff;background:#0b1626}
+#dialog.games .gameTile:is(:hover,:focus-visible){
+  transform:translateY(-3px);border-color:var(--gameGlow);box-shadow:0 11px 24px #02081166
+}
+#dialog.games .gameTile:focus-visible,#dialog.games>header .flat:focus-visible{outline:2px solid #fff4d7;outline-offset:3px}
+.gamePoster{flex:none;transition:transform .48s ease;transform-origin:50% 55%}
+.gamePoster::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 58%,#0d18232e 71%,#0d1823)
+}
+.gameTile[data-act="workspace:starfield"] .gamePoster::after{background:linear-gradient(to bottom,transparent 59%,#0b162639 73%,#0b1626)}
+.gameTile:is(:hover,:focus-visible) .gamePoster{transform:scale(1.035)}
+.gameCopy{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;
+  flex:auto;gap:12px;padding:0 clamp(16px,2.35vw,30px) clamp(18px,2.25vw,28px);margin-top:-17px
+}
+.gameCopy strong{
+  color:var(--gamePale);font:700 clamp(22px,2.69vw,31px)/1.12 Georgia,serif;
+  letter-spacing:-.025em;text-shadow:0 1px 5px #02091688;text-wrap:balance
+}
+.gameCopy small{color:#c3d2dc;font:500 clamp(14px,1.33vw,16px)/1.5 Nunito,system-ui,sans-serif;text-wrap:pretty;margin-bottom:9px}
+.gameCopy .gamePlay{
+  margin-top:auto;display:inline-flex;align-items:center;gap:8px;
+  border-radius:8px;min-height:40px;padding:8px 18px;font:900 15px/1.26 Nunito,system-ui,sans-serif;
+  color:#112032;background:var(--gameGlow)
+}
+.gameCopy .gamePlay .ico{width:16px;height:16px}
+#dialog.games .gameTile:active{transform:translateY(0)}
+@media(max-height:700px) and (min-width:681px){
+  #dialog.games{width:min(920px,100%);padding:16px}
+  #dialog.games>header{margin-bottom:14px}
+  .gamePoster{aspect-ratio:1.91}
+  .gamePoster .gameFrigate{width:69%;left:11%;top:12%}
+  .gameCopy{margin-top:-7px;gap:8px;padding:0 16px 15px}
+  .gameCopy small{font-size:14px}
+}
+@media(max-width:680px){
+  #dialog.games{width:min(480px,100%);padding:14px}
+  #dialog.games>header{gap:9px;margin-bottom:12px}
+  #dialog.games>header h2{padding-left:3px}
+  .gameTiles{grid-template-columns:minmax(0,1fr);gap:13px}
+  #dialog.games .gameTile{border-radius:11px}
+  .gamePoster{aspect-ratio:2.1}
+  .gamePoster .gameOrbit .gameFrigate{width:67%;left:12%;top:9%}
+  .gameCopy{margin-top:-7px;gap:7px;padding:0 14px 14px}
+  .gameCopy small{font-size:14px;line-height:1.38;margin-bottom:3px}
+  .gameCopy .gamePlay{min-height:36px;font-size:14px;padding:7px 15px}
+}
+@media(max-width:580px){
+  .workspaceCard>.gameCover{grid-row:span 2;align-self:stretch;aspect-ratio:auto;padding:0}
+  .workspaceCard .gameCover :is(.gameArena,.gameOrbit){padding:0}
+}
+@media(max-width:380px){
+  #dialog.games{padding:10px}
+  #dialog.games>header h2{font-size:18px}
+  #dialog.games>header eteru-language{min-width:50px;width:50px;flex-basis:50px}
+  #dialog.games>header eteru-language b{display:none}
+  .gamePoster{aspect-ratio:2.33}
+  #dialog.games>header .flat{width:33px;height:34px;flex-basis:33px}
+  .gameCopy strong{font-size:21px}
+}
+@media(max-height:490px) and (min-width:600px){
+  #dialog.games{padding:10px;width:min(860px,100%)}
+  #dialog.games>header{min-height:34px;margin-bottom:8px}
+  #dialog.games>header h2{font-size:24px}
+  #dialog.games>header .flat{width:34px;height:34px;flex-basis:34px}
+  .gameTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gamePoster{height:clamp(72px,calc(100dvh - 262px),204px);aspect-ratio:auto}
+  .gamePoster .gameOrbit .gameFrigate{top:-3%;width:auto;height:109%;left:18%}
+  .gameCopy{margin-top:-3px;gap:5px;padding:0 13px 10px}
+  .gameCopy strong{font-size:20px}
+  .gameCopy small{margin-bottom:3px;font-size:13px;line-height:1.28}
+  .gameCopy .gamePlay{min-height:30px;font-size:14px;padding:6px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #dialog.games .gameTile,.gamePoster{transition:none}
+  #dialog.games .gameTile:is(:hover,:focus-visible),.gameTile:is(:hover,:focus-visible) .gamePoster{transform:none}
+}

@@ -7,8 +7,10 @@ import {weaponOf} from './command.js'
 import {weaponProfile} from '../../packs/space/catalog.js'
 import {castTakes,clear,nearest,thin} from '../mixer.js'
 
-// How many recordings each voice has, and how close two of them may follow.
-export const takes={arc:3,battery:3,bolt:4,breach:4,burst:3,core:2,debris:2,drive:1,field:4,flyby:3,fracture:2,ignition:2,inhale:1,jump:2,missile:3,pass:3,plasma:3,prism:2,rail:3,shear:2,solar:2,swarm:2,void:2}
+import {takes} from './recordings.js'
+export {takes}
+
+// Minimum interval between two recordings of one voice.
 const gap={arc:.2,prism:.2,rail:.105,plasma:.14,void:.3,solar:.16,swarm:.4,pass:.22,shear:.45,drive:3.85,jump:.17,ignition:.3,battery:.093,bolt:.064,missile:.102,field:.09,breach:.086,core:.25,burst:.12,debris:.8,inhale:.6,fracture:.21,flyby:.69}
 
 // Resolve a reproducible cue sheet against the same events as the image.

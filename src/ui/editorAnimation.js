@@ -1,4 +1,5 @@
 import {loopedPosition} from './timeline.js'
+import {activeGame} from './games.js'
 
 // The editor owns a single animation request, including in Combat. Suspending
 // the tab resets the elapsed-time estimate without changing the playhead.
@@ -39,8 +40,9 @@ export function createEditorAnimation({session,clock,timeline,dialogs,view,sound
   function animate(ms){
     if(!running||session.disposed)return
     request=requestAnimationFrame(animate)
-    const {combat,survival,working,warming,practice,state,stage}=session
-    if(survival){survival.frame(ms,!!dialogs.modal||working);return}
+    const {combat,working,warming,practice,state,stage}=session
+    const game=activeGame(session)
+    if(game){game.frame(ms,!!dialogs.modal||working);return}
     if(combat){combat.frame(ms,!!dialogs.modal||working);return}
     if(warming||dialogs.modal&&(!working||dialogs.modal==='progressOut')){clock.now=0;return}
     const tick=state.hz&&!working?1000/state.hz:0

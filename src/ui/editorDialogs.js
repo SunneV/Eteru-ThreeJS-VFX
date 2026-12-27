@@ -8,6 +8,7 @@ import {phaseMenu,settingMenu} from './playbackMenu.js'
 import {studioVisits} from './visits.js'
 import {guideButton,studioLogo,workspaces} from './workspaceNav.js'
 import {workspaceHome} from './workspaces.js'
+import {gameChooser,localizeGames} from './gameChooser.js'
 import {qualities as qualityLabels} from '../api/state.js'
 
 function homeFooter(){
@@ -46,7 +47,8 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     modal=type
     curtain.hidden=false
     dialog.className='paper '+type
-    const badge=type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
+    const badge=type==='games'?ib('home','left',t('common.home')):
+      type==='workspaces'?'':type==='exports'||type==='delivery'?icon(image):pic(image)
     const heading=type==='workspaces'?studioLogo():esc(title)+
       (versionText==null?'':' <small class="version">'+esc(versionText)+'</small>')
     const content='<header>'+badge+'<h2 id="modalName">'+heading+'</h2>'+(type==='catalog'?'<span class="count"></span>':'')+(explained.has(type)?guideButton():'')+(type==='workspaces'?'':languageSlot)+ib('close','close',t('common.close'))+'</header>'+html
@@ -72,6 +74,9 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
   }
 
   const visits=studioVisits()
+  function openGames(){
+    showModal('games','Eteru Game','',gameChooser())
+  }
   function openWorkspaces(){
     showModal('workspaces','Eteru VFX','layers',workspaceHome(),homeFooter())
     visits.display(dialog.querySelector('.studioVisits'))
@@ -112,6 +117,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
 
   return {
     showModal,closeModal,showPhases,openPop,closePop,modalKey,fullscreen,openWorkspaces,localizeHome,visits,
+    openGames,localizeGames:()=>localizeGames(dialog),
     get modal(){return modal},
     get pop(){return pop}
   }

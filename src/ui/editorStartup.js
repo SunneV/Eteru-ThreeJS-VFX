@@ -8,6 +8,7 @@ import {areKindsLoaded,ensureKinds,kindsOf} from '../core/registry.js'
 import {createFlatStage} from '../engine/flat/stage.js'
 import {createPreviewStage} from './previewRenderer.js'
 import {decodeDocHash} from './liveProtocol.js'
+import {gameRoute} from './games.js'
 
 export function createPreview(canvas,state,createStage){
   try{
@@ -54,7 +55,7 @@ export const startupKinds=state=>[...kindsOf(state),'classic']
 // stays visible until both are ready. Shared documents have priority.
 export function prepareEditor(query,kinds,warmCombat,hash=globalThis.location?.hash){
   const effects=areKindsLoaded(kinds)?undefined:ensureKinds(kinds)
-  if(!wantsCombat(query)||query.get('project')||decodeDocHash(hash))return effects
+  if(!wantsCombat(query)||query.get('project')||gameRoute(query)||decodeDocHash(hash))return effects
   const combat=warmCombat()
   return effects?Promise.all([effects,combat]):combat
 }
@@ -69,7 +70,8 @@ export function startsInScene(query){
 export function startupRoute(query,{hashDoc,reviewing,home}){
   const library=query.get('library')
   if(!hashDoc&&!query.size&&home)return {type:'home'}
-  if(!hashDoc&&query.has('survival'))return {type:'survival'}
+  const game=!hashDoc&&gameRoute(query)
+  if(game)return {type:game}
   if(!hashDoc&&query.get('project'))return {type:'project',id:query.get('project')}
   if(!hashDoc&&wantsCombat(query)){
     const config=query.has('combat')?{...readCombat(query),shuffle:query.get('shuffle')==='1'}:undefined

@@ -4,6 +4,12 @@ Open [Combat → Space Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?comba
 
 Try the [carrier group](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&tactic=orbit&entry=warp&attacker=aerie&leftWing=kestrel,kestrel,manta&defender=meridian&rightWing=caldera,shrike&response=impact&distance=39&salvos=2&weaponId=5041&fieldId=5021&returnFire=true&counterWeaponId=5043&counterFieldId=5019&screen=14&seed=391), a [six-missile attack on a bow shield](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&weaponId=5039&fieldId=5018&response=absorb&attacker=arbalest&defender=manta&seed=731) or the [siege of a mothership](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=space&weaponId=5042&fieldId=5028&response=break&attacker=arbalest&leftWing=caldera,manta,shrike&defender=meridian&tactic=wing&entry=pulse&salvos=4&screen=6&distance=23&camera=cinema&seed=143).
 
+## Fleet and flight deck
+
+All 23 hulls use the same local forward axis and model keys across Combat, the [fleet reviewer](REVIEW.md#fleet-review) and [Starfield Command](STARFIELD.md). Caldera has two ridged spars and open space between its drives. Arbalest frames the split rail barrel with a tall propulsion arch. The broad Eclipse and vertical Monolith give the camera different profiles at long range. The two Aureole rings rotate in opposite directions and keep moving under a stationary camera.
+
+Keep new turret pivots, muzzle lengths and recoil limits aligned with the plated surface. The fleet batches rotating batteries and engine exhaust. Starfield Command uses its own per-weapon limits and a stern-facing plume while preserving the fleet viewer's default exhaust.
+
 ## Stage a battle
 
 **Plans** offers 21 starting formations. Start with **Clash of five fleets**, where every yard sends its ships, **Duel of titans** for two giants alone or **Last stand** for one flagship against a fleet. Try **Broadside** to fire side batteries, **Squadron attack** for a flyby, **Carrier wings** to launch fighters or **Line of battle** for a long-range exchange between a mothership and a carrier.

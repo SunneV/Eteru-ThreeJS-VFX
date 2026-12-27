@@ -1,0 +1,180 @@
+import {collapse,isCapital} from '../combat/space/finale.js'
+import {outfit,systems,weapons} from './catalog.js'
+import {systemsOrder} from './commands.js'
+import {navigate,pilot} from './flight.js'
+import {lockWeapon,release} from './targeting.js'
+import {clamp,cycle,distance,impact,obstruction,powerTick} from './tactics.js'
+
+export function battleFor(save,index){
+  if(!systems[index]||index>save.cleared)throw Error('Unavailable route')
+  const foes=systems[index].foes
+  const units=[outfit(save),...foes].map((s,id)=>pilot(s,id,foes.length))
+  return {index,units,target:1,auto:save.auto,steer:0,course:0,broadside:false,cruise:false,
+    enabled:units[0].spec.loadout.map(()=>true),volley:null,sweep:null,
+    pending:[],events:[],serial:0,time:0,done:null,finishAt:Infinity,paid:false}
+}
+
+export function nextTarget(battle){
+  for(let i=1;i<battle.units.length;i++){
+    const id=1+(battle.target-1+i)%(battle.units.length-1)
+    if(battle.units[id].hp>0){battle.target=id;return}
+  }
+}
+
+function fire(battle,unit,target,gun,wing=false,solution=null){
+  if(!wing&&!solution){
+    if(unit.gate>battle.time||obstruction(unit,target,gun))return false
+    if(lockWeapon(battle,unit,target,gun))return true
+    unit.energy-=gun.energy
+    unit.wait[gun.key]=cycle(unit,gun)
+    unit.gate=battle.time+.31
+  }
+  const miss=solution?.endpoint
+  const flight=clamp(distance(unit,miss??target)/gun.speed,.13,2.4)
+  const power=wing?.5+unit.spec.wings*.15:unit.id?.77+.029*battle.index:1
+  const event={type:'shot',source:unit.id,target:target.id,serial:++battle.serial,
+    id:gun.fx,weapon:gun.key,wing,flight,power,miss,time:battle.time}
+  battle.events.push(event)
+  if(!miss)battle.pending.push({at:battle.time+flight,event,gun})
+  return true
+}
+
+function resolveShots(battle){
+  const {pending,units,time,events}=battle
+  let keep=0
+  for(const shot of pending){
+    const {at,event,gun}=shot
+    if(time<at){pending[keep++]=shot;continue}
+    const {serial,source,target,power}=event
+    const defender=units[target]
+    if(defender.hp<=0)continue
+    const damage=impact(defender,units[source],gun,power)
+    events.push({type:'hit',serial,source,target,power,time,...damage})
+    if(defender.hp<=0){
+      defender.deadAt=time
+      defender.flashAt=time+collapse(defender.key)
+      events.push({type:'destroy',target,time})
+      if(!target||!units.some(u=>u.id&&u.hp>0)){
+        battle.done=target?'won':'lost'
+        battle.finishAt=Math.max(time+2.55,defender.flashAt+1.63)
+        pending.length=0
+        return
+      }
+      if(battle.target===target)nextTarget(battle)
+    }
+  }
+  pending.length=keep
+}
+
+function attack(battle,unit,target){
+  if(unit.sortie<=battle.time&&distance(unit,target)<55){
+    unit.sortie=battle.time+8
+    unit.wingTime=battle.time
+    unit.wingTarget=target.id
+    unit.released=false
+    battle.events.push({type:'launch',source:unit.id,target:target.id,time:battle.time})
+  }
+  // A launched squadron keeps its original assignment even when the
+  // captain selects another target for the ship's own batteries.
+  if(unit.wingTime>=0&&!unit.released&&battle.time-unit.wingTime>=1.8){
+    const assigned=battle.units[unit.wingTarget]
+    if(assigned?.hp>0)fire(battle,unit,assigned,weapons.torpedo[1],true)
+    unit.released=true
+  }
+  if(unit.lock){
+    if(battle.time<unit.lock.at)return
+    const solution=release(unit,target,battle.time)
+    if(solution)fire(battle,unit,target,solution.gun,false,solution)
+    return
+  }
+  if(unit.gate>battle.time)return
+  const guns=unit.spec.loadout
+  if(!unit.id){
+    const volley=battle.volley
+    if(volley?.slots.length){
+      const defender=battle.units[volley.target]
+      if(!defender.hp){battle.volley=null;return}
+      if(battle.time<volley.at)return
+      const slot=volley.slots.shift()
+      fire(battle,unit,defender,guns[slot])
+      if(!volley.slots.length)battle.volley=null
+      return
+    }
+    if(!battle.auto)return
+  }
+  for(let i=0;i<guns.length;i++){
+    const slot=(i+(unit.nextGun||0))%guns.length
+    if(!unit.id&&(!battle.enabled[slot]||unit.energy-guns[slot].energy<unit.spec.capacity*unit.reserve/100))continue
+    if(fire(battle,unit,target,guns[slot])){unit.nextGun=(slot+1)%guns.length;break}
+  }
+}
+
+// All commands operate on the same state as the range overlay. No clock,
+// renderer, audio or DOM dependency is required to replay a battle.
+export function command(battle,action,value){
+  if(!battle||battle.done)return false
+  const ship=battle.units[0],target=battle.units[battle.target]
+  switch(action){
+    case 'target':
+      if(!Number.isInteger(value)||!value||!battle.units[value]?.hp)return false
+      battle.target=value
+      break
+    case 'next':nextTarget(battle);break
+    case 'course':
+      if(!Number.isFinite(value))return false
+      battle.course=value;battle.broadside=false;battle.cruise=false
+      break
+    case 'track':case 'flank':
+      if(action==='flank'&&!ship.spec.arms.includes('broadside'))return false
+      battle.course=null;battle.broadside=action==='flank';battle.cruise=true
+      break
+    case 'speed':
+      if(!Number.isFinite(value))return false
+      ship.throttle=clamp(value,0,1);battle.cruise=false
+      if(battle.course===null&&!battle.broadside)battle.course=ship.heading
+      break
+    case 'hold':
+      battle.course=ship.heading;battle.cruise=battle.broadside=false
+      break
+    case 'stop':
+      battle.cruise=battle.broadside=false;battle.course=ship.heading
+      ship.throttle=0
+      break
+    case 'fire':{
+      const gun=ship.spec.loadout[value]
+      return !!gun&&fire(battle,ship,target,gun)
+    }
+    default:return systemsOrder(battle,ship,target,action,value)
+  }
+  return true
+}
+
+// Drive the reactor and debris from the same clock as the fractured hull.
+// A pause or half-speed maneuver must not advance a wall-clock timer.
+function breakup(battle,unit,previous){
+  const {flashAt,id:target}=unit,time=battle.time
+  if(!flashAt||previous>flashAt+.48)return
+  const capital=isCapital(unit.key)
+  const emit=(type,at)=>{
+    if(previous<at&&time>=at)battle.events.push({type,time:at,target,capital})
+  }
+  if(capital)emit('inhale',flashAt-.84)
+  emit('reactor',flashAt)
+  emit('debris',flashAt+.48)
+}
+
+export function tick(battle,dt){
+  if(!Number.isFinite(dt)||dt<=0||dt>.1)throw RangeError('Use a bounded simulation step')
+  const previous=battle.time
+  battle.time+=dt
+  for(const unit of battle.units)if(!unit.hp)breakup(battle,unit,previous)
+  if(battle.done)return
+  navigate(battle,dt)
+  resolveShots(battle)
+  if(battle.done)return
+  for(const ship of battle.units){
+    if(ship.hp<=0)continue
+    powerTick(ship,dt)
+    attack(battle,ship,battle.units[ship.id?0:battle.target])
+  }
+}

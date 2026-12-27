@@ -6,13 +6,13 @@ import {equipmentIcon} from './equipment.js'
 import {escapeHtml as esc,updateMarkup,translatedHtml as th} from './dom.js'
 import {engraving,icon} from './icons.js'
 
-const marks={creative:'wand',effects:'spark',context:'sword',scenes:'film',survival:'shield'}
+const marks={creative:'wand',effects:'spark',context:'sword',scenes:'film',games:'shield'}
 export const workspaces=()=>[
   ['creative',t('workspace.creativeTitle'),t('workspace.creativeSummary'),'context',t('common.creative')],
   ['effects',t('workspace.effectsTitle'),t('workspace.effectsSummary'),'effects','VFX'],
   ['context',t('workspace.combatTitle'),t('workspace.combatSummary'),'combat',t('common.combat')],
   ['scenes',t('common.scenes'),t('workspace.scenesSummary'),'meadow-aqueduct-duel',t('common.scenes')],
-  ['survival','Eteru Survival',t('workspace.survivalSummary'),'survival',t('common.survival')]
+  ['games','Eteru Game',t('workspace.gamesSummary'),'survival','Eteru Game']
 ]
 export const styleLabels={cinematic:'Cinema',natural:'Natural',stylized:'Stylized',ink:'Ink',cartoon:'Cartoon',toon:'Stepped'}
 
@@ -46,6 +46,7 @@ function aboutButton(){
 
 export function workspaceNav(mode){
   const combat=mode==='context',scene=mode==='scenes',creative=mode==='creative',survival=mode==='survival'
+  const current=survival||mode==='starfield'?'games':mode
   const attr=combat?'data-battle':'data-act'
   const command=(key,ico,name,tip)=>{
     const title=th('workspace.'+tip)
@@ -61,7 +62,7 @@ export function workspaceNav(mode){
   return '<div class="paper wsDock" data-mode="'+mode+'">'+
     '<div class="wsTabs" role="navigation" aria-label="'+th('common.workspaces')+'">'+
     '<button type="button" class="wsHome" '+attr+'="'+(combat?'exit':'home')+'" title="Eteru VFX · '+th('common.home')+'">'+studioLogo()+'</button>'+
-    workspaces().map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"'+(key===mode?' aria-current="page"':'')+'>'+engraving(marks[key])+'<span>'+esc(short)+'</span></button>').join('')+
+    workspaces().map(([key,title,,,short])=>'<button type="button" data-act="switch:'+key+'" title="'+esc(title)+'" aria-label="'+esc(title)+'"'+(key===current?' aria-current="page"':'')+'>'+engraving(marks[key])+'<span>'+esc(short)+'</span></button>').join('')+
     '</div><div class="wsLibrary">'+lower+'</div></div>'
 }
 

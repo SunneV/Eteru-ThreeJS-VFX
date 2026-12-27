@@ -1,0 +1,145 @@
+import * as T from 'three'
+import {classes} from '../combat/space/classes.js'
+import {buildShip} from '../combat/space/ships.js'
+import {spacePlan} from '../combat/space/plan.js'
+import {panorama} from '../combat/space/panorama.js'
+import {turbineRings} from '../combat/space/rotors.js'
+import {fleetExhaust} from '../combat/space/engines.js'
+import {loss} from '../combat/space/loss.js'
+import {disposeTree} from '../core/dispose.js'
+import {bearing} from './tactics.js'
+import {shipMotion,sternTorch} from './shipMotion.js'
+import {createBatteries} from './batteries.js'
+import {createOrdnance} from './ordnance.js'
+import {airGroup} from './sortie.js'
+
+const origin=new T.Vector3(),aim=new T.Vector3()
+
+// Keep the combat materials, including their six recent local scorch
+// marks, while feeding them live helm orders instead of a scripted duel.
+function buildActor(root,unit,seed,world){
+  const key=unit.key
+  const model=buildShip(root,key,false)
+  const {group}=model
+  const plan=spacePlan({entry:'none',tactic:'duel',attacker:key,defender:'caldera',seed,returnFire:false})
+  const stations=Array.from({length:6},()=>new T.Vector3())
+  const damage=stations.map((_,index)=>({contact:Infinity,battery:0,index}))
+  const motion=shipMotion(model,unit)
+  const livePose={at:motion.at,release:-Infinity}
+  const local={...plan.left[0],outgoing:[],damage,destroyed:Infinity,livePose}
+  const wear=model.coat(world,plan,local,[{anchors:stations}])
+  const guns=createBatteries(group,key,unit.spec.arms)
+  const radii=new T.Vector3(...classes[key].radii)
+  const pulses={}
+  let latest=0
+  function stain(time,source){
+    const point=stations[latest]
+    aim.copy(source).sub(group.position).normalize()
+    point.copy(group.position).addScaledVector(aim,radii.x*.56)
+    group.worldToLocal(point)
+    damage[latest].contact=time
+    latest=(latest+1)%stations.length
+  }
+  function pose(t,target,dt){
+    motion.pose(t,target,dt)
+    for(const k of unit.spec.arms)pulses[k]=Math.max(0,(pulses[k]??0)-dt*4.8)
+    guns.update(target?bearing(unit,unit.lock??target):.35*Math.sin(t*.64),pulses)
+  }
+  return {...model,unit,radii,pulses,fieldId:unit.spec.fieldId,pose,stain,guns,wear,plan,livePose}
+}
+
+// Build the slabs in local space while the navigator studies the map.
+// Capture the actual final pose and drift only on a confirmed kill.
+function prepareWreck(parent,actor){
+  const {unit,group}=actor
+  const holder=new T.Group()
+  holder.visible=false
+  parent.add(holder)
+  const capture=()=>{}
+  capture.drift=new T.Vector3()
+  const wreck=loss(holder,actor.plan,{...unit,destroyed:0},capture,actor,null)
+  return ()=>{
+    holder.position.copy(group.position)
+    holder.quaternion.copy(group.quaternion)
+    holder.visible=true
+    capture.drift.set(Math.cos(unit.heading)*unit.velocity,unit.climb??0,Math.sin(unit.heading)*unit.velocity)
+      .multiplyScalar(.35).applyQuaternion(group.quaternion.clone().invert())
+    actor.wreck=wreck
+    group.visible=false
+    actor.thrust.mesh.visible=false
+  }
+}
+
+function launch(fx,actor,defender,entry){
+  if(entry.wing){
+    const from=actor.wing?.muzzle(0,origin,true)
+    if(from)fx.shot({...entry,from})
+    return
+  }
+  const relative=bearing(actor.unit,entry.miss??defender.unit)
+  actor.pulses[entry.weapon]=1
+  actor.livePose.release=entry.time
+  actor.guns.update(relative,actor.pulses)
+  const from=actor.guns.muzzle(entry.weapon,relative,origin)
+  if(from)fx.shot({...entry,from})
+}
+
+export function formation(scene,units,index,battle){
+  const root=new T.Group(),seed=529+index*61
+  scene.add(root)
+  const world=panorama(seed)
+  const actors=units.map(unit=>buildActor(root,unit,seed+unit.id,world))
+  const rings=turbineRings(root,actors,actors[0].plan)
+  const trails=[...actors]
+  if(battle)for(const actor of actors)if(actor.unit.spec.wings){
+    actor.wing=airGroup(root,actor,world)
+    trails.push(...actor.wing.fighters)
+  }
+  const plumes=fleetExhaust(root,trails,false,battle?sternTorch:undefined)
+  const fx=battle?createOrdnance(root,actors):null
+  let disposed=false
+  function update(time,dt,events,intro=0){
+    if(disposed)return
+    const clock=battle&&intro>0?-intro:time
+    for(const actor of actors){
+      const unit=actor.unit
+      if(!actor.wreck){
+        const target=battle?units[unit.id?0:battle.target]:null
+        actor.pose(clock,target,dt)
+        actor.wing?.update(clock,units[unit.wingTarget]??target)
+      }
+    }
+    for(const event of events){
+      const source=actors[event.source],target=actors[event.target]
+      if(event.type==='shot')launch(fx,source,target,event)
+      if(event.type==='hit'){
+        fx.hit(event)
+        if(event.damage>0)target.stain(time,source.group.position)
+      }
+      if(event.type==='destroy'){
+        const detach=target.detach??prepareWreck(root,target)
+        detach()
+        target.wing?.hide()
+      }
+    }
+    for(const actor of actors){
+      if(actor.wreck)actor.wreck(time-actor.unit.deadAt)
+      else actor.wear(clock)
+    }
+    plumes(clock,1)
+    rings?.(clock)
+    fx?.update(time)
+  }
+  function dispose(){
+    if(disposed)return
+    disposed=true
+    fx?.dispose()
+    disposeTree(root)
+  }
+  function prime(){
+    if(disposed||!fx)return
+    fx.prime()
+    for(const actor of actors)actor.detach??=prepareWreck(root,actor)
+  }
+  return {actors,update,dispose,prime,root}
+}

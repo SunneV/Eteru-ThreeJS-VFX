@@ -1,0 +1,81 @@
+.sf-atlas{
+  position:relative;container:star-route / size;
+  background:radial-gradient(ellipse at 50% 48%,#59baff0d,transparent 71%);
+}
+.sf-atlas::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(circle at 49% 48%,transparent 0 64px,#8bd9ff16 65px,transparent 66px 83px);
+  mask-image:radial-gradient(ellipse 66% 70%,black 26%,transparent 98%)
+}
+.sf-atlas>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}
+.sf-atlas>svg path{
+  stroke:#9bc6dfa0;stroke-width:1.55;vector-effect:non-scaling-stroke;
+  stroke-linecap:round;stroke-dasharray:3 7
+}
+.sf-atlas>svg .sf-flown{stroke:#6de7d3b5;stroke-dasharray:none;stroke-width:1.8}
+.sf-atlas>svg .sf-next-hop{stroke:#ffcf80;stroke-width:2;stroke-dasharray:7 6;animation:sf-transit 3.2s linear infinite}
+@keyframes sf-transit{to{stroke-dashoffset:-26}}
+.sf-waypoint{
+  position:absolute;left:var(--sf-x);top:var(--sf-y);transform:translate(-50%,-50%);display:grid;place-items:center;
+  --sf-disc:clamp(38px,calc(min(10.3cqw,16cqh)*var(--sf-size)),123px)
+}
+.sf-waypoint .sf-world,.sf-waypoint .sf-world:is([aria-pressed],:hover:not(:disabled)){
+  position:relative;padding:0;overflow:visible;width:max(44px,var(--sf-disc));height:max(44px,var(--sf-disc));
+  color:#e7f2ff;background:none;box-shadow:none;border:0;border-radius:50%
+}
+.sf-waypoint .sf-world::before,.sf-waypoint .sf-world::after{
+  content:"";position:absolute;inset:calc(50% - .5*var(--sf-disc));border-radius:50%;pointer-events:none
+}
+.sf-world::before{
+  background:#06112a;
+  box-shadow:0 0 calc(.38*var(--sf-disc)) color-mix(in srgb,var(--sf-rim) 28%,transparent),
+    0 0 calc(.84*var(--sf-disc)) color-mix(in srgb,var(--sf-rim) 18%,transparent)
+}
+.sf-sphere{position:absolute;display:block;width:calc(1.96*var(--sf-disc));height:calc(1.96*var(--sf-disc));pointer-events:none}
+.sf-world::after{transition:box-shadow .25s,border-color .25s;border:1px solid transparent}
+.sf-waypoint .sf-world:is(:hover,[aria-pressed=true])::after{
+  inset:calc(50% - .62*var(--sf-disc));border-color:#ffda8b;
+  box-shadow:0 0 0 3px #ffd07125,inset 0 0 8px #ffc6643d,0 0 32px #ffc45461
+}
+.sf-world[aria-pressed=true]::after{animation:sf-selection 4.7s ease-in-out infinite}
+@keyframes sf-selection{50%{transform:scale(1.055);border-color:#fff1b1}}
+.sf-world .sf-place{
+  display:flex;align-items:center;justify-content:center;gap:.45em;position:absolute;
+  white-space:nowrap;top:calc(50% + .64*var(--sf-disc) + 6px);font-size:clamp(12px,1.46cqw,18px);
+  color:#e1effc;text-shadow:0 1px 5px #010817,0 0 9px #010817;
+  padding:.12em .25em;line-height:1.27
+}
+.sf-north .sf-place{top:auto;bottom:calc(50% + .64*var(--sf-disc) + 6px)}
+.sf-place .sf-icon{color:#93acbf;width:1em;height:1em;stroke-width:1.85}
+.cleared .sf-place .sf-icon{color:#62efd0;stroke-width:2.6}
+.available .sf-place .sf-icon{color:var(--sf-amber);width:1.19em;height:1.19em}
+.sf-world:is([aria-pressed=true],:hover) .sf-place,.sf-world:is([aria-pressed=true],:hover) .sf-icon{color:var(--sf-amber)}
+@container star-route (max-width:530px) or (max-height:300px){
+  .sf-world .sf-place{gap:3px;font-size:clamp(10.5px,3cqw,12px);padding:0}
+  .sf-world:not(.sf-north) .sf-place{top:calc(50% + .60*var(--sf-disc) + 4px)}
+  .sf-north .sf-place{bottom:calc(50% + .60*var(--sf-disc) + 4px)}
+  .sf-waypoint{--sf-disc:clamp(33px,calc(min(12cqw,16cqh)*var(--sf-size)),56px)}
+}
+@container star-route (max-height:215px){
+  .sf-waypoint{--sf-disc:clamp(23px,16cqh,32px)}
+  .sf-world:not(.sf-north) .sf-place{top:calc(50% + .60*var(--sf-disc) + 3px)}
+  .sf-north .sf-place{bottom:calc(50% + .60*var(--sf-disc) + 3px)}
+  .sf-world .sf-place{font-size:10px}
+}
+@container star-route (max-height:150px){
+  .sf-north .sf-place{bottom:calc(50% + .6*var(--sf-disc) + 1px)}
+  .sf-world .sf-place{font-size:9.5px}
+}
+@container star-route (max-width:290px) and (max-height:319px){
+  .sf-world .sf-place{gap:2px;font-size:9px}
+}
+@container star-route (max-aspect-ratio:4/5) and (min-width:291px){
+  .sf-waypoint{--sf-disc:clamp(35px,calc(14cqw*var(--sf-size)),88px)}
+  .sf-world .sf-place{font-size:clamp(11px,3cqw,14px)}
+}
+/* Transpose the plotted route and the hit targets as one on a tall strip. */
+@container star-route (max-width:290px) and (min-height:320px){
+  .sf-atlas>svg>g{transform:matrix(0,1,1,0,0,0);transform-origin:0 0}
+  .sf-waypoint{left:var(--sf-y);top:var(--sf-x);--sf-disc:clamp(23px,min(20cqw,9cqh),39px)}
+  .sf-world .sf-place{font-size:clamp(9px,5.7cqw,11px);background:#040c1bba}
+}

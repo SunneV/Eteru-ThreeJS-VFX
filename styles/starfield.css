@@ -1,0 +1,65 @@
+body.starfieldActive #stage > :is(#hud,#panels,#creatorMark,#recover){display:none!important}
+#starfieldStudio{
+  --sf-ink:#f0f7ff;--sf-soft:#afc5d6;--sf-cyan:#85e0fd;--sf-amber:#ffd48d;--sf-deep:#050c17;
+  --sf-line:1px solid #90c6eb35;--sf-margin:clamp(16px,2.4vw,48px);--sf-header:clamp(65px,8.5vh,80px);
+  --sf-inset:clamp(18px,2vw,38px);
+  position:absolute;inset:0;z-index:40;isolation:isolate;overflow:hidden;color-scheme:dark;
+  color:var(--sf-ink);background:#030912;font:500 clamp(13px,.87vw,16px)/1.44 "Segoe UI",sans-serif;
+  letter-spacing:.012em;font-variant-numeric:tabular-nums;touch-action:manipulation
+}
+#starfieldStudio :is(h1,h2,h3){font-family:inherit;color:inherit;line-height:1.13}
+#starfieldStudio h2{font-size:1.14em;font-weight:600;letter-spacing:.015em}
+#starfieldStudio h3{display:flex;align-items:center;gap:8px;font-size:1.06em;font-weight:600;letter-spacing:.01em}
+#starfieldStudio b,#starfieldStudio strong{font-weight:600}
+#starfieldStudio p{color:var(--sf-soft);line-height:1.5}
+#starfieldStudio small{font-size:.87em;color:var(--sf-soft)}
+#starfieldStudio :is(button,input,a):focus-visible{outline:2px solid var(--sf-amber);outline-offset:3px}
+#starfieldStudio :is(button,input){font-family:inherit;letter-spacing:inherit}
+#starfieldStudio :is(nav,section,div){min-width:0;min-height:0}
+.sf-space,.sf-range,.sf-interface{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sf-space,.sf-range{pointer-events:none}
+.sf-interface{display:flex;flex-direction:column}
+.sf-icon{width:1.27em;height:1.27em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sf-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:.75em 1em;
+  color:#bed1de;border:1px solid transparent;border-radius:5px;font-weight:600;
+  transition:color .15s,background .15s,border-color .15s
+}
+.sf-btn:hover:not(:disabled){color:white;background:#7ac6e91c;border-color:#76c1e457}
+.sf-btn[aria-pressed=true]{color:var(--sf-cyan);background:#5dbceb1c;border-color:#6ecffa61}
+.sf-btn:disabled{opacity:.59}
+.sf-tool{height:2.7em;width:2.7em;padding:0}
+.sf-tool .sf-icon{width:1.38em;height:1.38em}
+.sf-cost,.sf-badge,.sf-row{display:flex;align-items:center;gap:.45em}
+.sf-cost{color:var(--sf-amber);font-size:1.08em;font-weight:600}
+.sf-row{justify-content:space-between}
+.sf-badge{color:#7eead0;font-size:.92em}
+.sf-btn.sf-link,.sf-effect{color:var(--sf-cyan);padding:.5em 0;white-space:nowrap;font-size:.92em}
+.sf-btn.sf-link:hover:not(:disabled){background:none;border-color:transparent}
+.sf-panel{
+  position:relative;border:var(--sf-line);border-radius:8px;
+  background:linear-gradient(125deg,#0e2133eb 0%,#091727ef 42%,#07111ef7);
+  box-shadow:0 12px 50px #01081759,inset 0 1px #e2f5ff12;scrollbar-color:#6b9db859 transparent;scrollbar-width:thin
+}
+.sf-primary{
+  color:#171915;background:linear-gradient(100deg,#ffdb9c,#f4c078);
+  min-height:3.35em;width:100%;border-radius:5px;font-weight:700;font-size:1.06em
+}
+.sf-primary .sf-icon{width:1.45em;height:1.45em}
+.sf-primary.sf-btn:hover:not(:disabled){color:#241b0e;background:#ffe4b2}
+.sf-primary .sf-cost{color:inherit}
+.sf-primary:disabled{background:#1b3449;color:#f4dfbb;border-color:#d6c6a363;opacity:1;flex-wrap:wrap}
+.sf-cover{position:absolute;inset:0;display:grid;place-items:center;background:#030911a6;backdrop-filter:blur(8px);padding:16px}
+.sf-modal{display:flex;flex-direction:column;gap:1em;padding:2em;width:min(460px,100%);max-height:100%;overflow:auto}
+#starfieldStudio .sf-modal h2{font-size:1.8em;letter-spacing:-.02em}
+.sf-modal p{display:flex;align-items:center;gap:.6em}
+.sf-modal>button:not(.sf-primary){border:var(--sf-line)}
+.sf-recap{display:grid;gap:.85em;border-block:var(--sf-line);padding:1em 0;flex-shrink:0}
+.sf-recap>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em 1.12em}
+.sf-recap a{display:flex;align-items:center;gap:.42em;color:var(--sf-cyan);text-decoration:none}
+.sf-recap a:hover{text-decoration:underline;color:white}
+.sf-recap>div a{justify-content:space-between;font-size:.92em;color:var(--sf-soft)}
+.sf-recap span{font-size:.9em;color:var(--sf-cyan)}
+.sf-toast{position:absolute;left:50%;bottom:27%;transform:translateX(-50%);border:var(--sf-line);border-radius:5px;
+  background:#06121eed;color:var(--sf-amber);padding:.7em 1.4em;pointer-events:none;text-align:center;max-width:95%}
+@media (prefers-reduced-motion:reduce){#starfieldStudio *{animation:none!important;transition:none!important}}

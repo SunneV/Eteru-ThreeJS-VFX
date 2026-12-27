@@ -23,6 +23,7 @@
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
   <a href="#whats-new">What’s new</a> ·
   <a href="docs/STUDIO.md">Guide</a> ·
+  <a href="docs/STARFIELD.md">Starfield Command</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -31,6 +32,10 @@
   &nbsp; · &nbsp;
   <a href="https://x.com/_SunneV_"><img src="docs/media/x.svg" width="26" height="26" align="absmiddle" alt="X"> <strong>@_SunneV_</strong></a>
 </p>
+
+## Eteru Game
+
+Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield Command](docs/STARFIELD.md). Command a fighter, scout eight systems and work up to a carrier or titan. The radar and the six shield sectors follow your heading. Inspect the firing angles in the shipyard and open the effects from a battle directly in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) compares 23 hulls and captures feedback locally.
 
 ## Effect highlights
 

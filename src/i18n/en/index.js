@@ -1,3 +1,4 @@
+export {starfield} from './starfield.js'
 export {default as about} from './about.js'
 export {default as catalogTerms} from './catalogTerms.js'
 export {default as combat} from './combat.js'
