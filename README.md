@@ -31,6 +31,8 @@
   <a href="https://www.youtube.com/@SunneV"><img src="docs/media/youtube.svg" width="26" height="26" align="absmiddle" alt="YouTube"> <strong>@SunneV</strong></a>
   &nbsp; · &nbsp;
   <a href="https://x.com/_SunneV_"><img src="docs/media/x.svg" width="26" height="26" align="absmiddle" alt="X"> <strong>@_SunneV_</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://www.tiktok.com/@sunnev5"><img src="docs/media/tiktok.svg" width="26" height="26" align="absmiddle" alt="TikTok"> <strong>@sunnev5</strong></a>
 </p>
 
 ## Eteru Game
