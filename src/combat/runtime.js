@@ -11,12 +11,13 @@ import {arenaCamera} from './direction.js'
 import {actorAt,createCast} from './cast.js'
 import {byBeat} from './events.js'
 import {createCraters} from './crater.js'
-import {bladeWake} from './flight.js'
 import {createAttacks} from './attacks.js'
 import {volume} from './volume.js'
 import {createAccents} from './accents.js'
 import {createStrikes} from './strike/index.js'
 import {seal,sparks} from './surfaces.js'
+import {createSpell} from './spell/index.js'
+import {createPassage} from './spell/passage.js'
 import {createSpaceCombat} from './space/runtime.js'
 import {combatMist} from './mist.js'
 
@@ -88,15 +89,10 @@ export function createCombat(input,player=null){
   const flavor=Object.keys(elements).indexOf(c.skin)
   const updateCraters=createCraters(group,plan,colors)
   const dust=sparks(group,c.compact?1050:2600),emit=dust.emit
-  const charge=seal(group,colors)
-  const seedCloud=volume(group,colors,flavor,c.compact)
-  const ground=seal(group,colors,1)
   const {glow,bladeLine,staff}=equipWeapons(group,cast,colors,{blade,ranged,special})
-  const slash=blade?bladeWake(group,colors,flavor,emit,c.compact):null
-
-  const portals=[seal(group,colors),seal(group,colors)]
+  const spell=createSpell({group,c,plan,cast,eventsByBeat,colors,light,emit,player})
   const {angel,responses,attack,dispose:disposeAttacks}=createAttacks({
-    group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,equipment:[staff,bladeLine].filter(Boolean)
+    group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,spell,equipment:[staff,bladeLine].filter(Boolean)
   })
   const strikes=createStrikes(group,c,plan,colors)
   const lights=[]
@@ -105,8 +101,10 @@ export function createCombat(input,player=null){
   function light(position,energy,color,radius=4){
     if(energy>.01&&lights.length<6)lights.push({position:position.toArray(),color,intensity:energy,distance:radius})
   }
+  // The two specials keep the summoning they were made with.
   const {motion,gather}=createAccents({
-    c,player,colors,eventsByBeat,portals,seedCloud,charge,ground,emit,light
+    c,player,colors,eventsByBeat,emit,light,portals:spell?[0,1].map(i=>createPassage(group,spell.tones,c.skin,c.seed+i)):[seal(group,colors),seal(group,colors)],
+    ...(special||c.type==='special'?{charge:seal(group,colors),seedCloud:volume(group,colors,flavor,c.compact),ground:seal(group,colors,1)}:{})
   })
   let head=0
   function update(seconds){
@@ -133,7 +131,8 @@ export function createCombat(input,player=null){
     if(angel)angel.update(t,b,eventsByBeat[b.i][0],!player||player.active)
     else{
       motion(b,pose,t)
-      gather(t,b,pose,muzzle,anchor)
+      if(spell)spell.charge(t,b,pose,muzzle,anchor)
+      else gather(t,b,pose,muzzle,anchor)
     }
     if(staff){
       const hand=anchor
@@ -154,7 +153,7 @@ export function createCombat(input,player=null){
       bladeLine.material.opacity=.44+.5*pose.wind*(1-pose.finish)
       if(glow)glow.emissiveIntensity=.9+2.6*pose.wind*(1-pose.finish)
     }
-    slash?.(t,b,cast.hero)
+    spell?.swing?.(t,b,muzzle,light,anchor)
     attack(t,b,muzzle,anchor)
     personal.update(t)
     strikes.update(t,light)
@@ -166,6 +165,7 @@ export function createCombat(input,player=null){
     c.colors=next.slice()
     colorsOf(next).forEach((value,i)=>colors[i].copy(value))
     strikes.recolor()
+    spell?.recolor()
     if(glow){glow.color.copy(colors[2]);glow.emissive.copy(colors[1])}
     bladeLine?.material.color.copy(colors[2])
     staff?.material.emissive.copy(colors[2])

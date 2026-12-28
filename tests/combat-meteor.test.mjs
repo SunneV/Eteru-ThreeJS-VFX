@@ -21,7 +21,10 @@ for(const variant of ['fall','comet','cataclysm']){
     assert.ok(point(e.launch+dt*.5).y>(e.origin.y+e.landing.y)*.5)
     assert.equal(body.geometry.instanceCount,variant==='cataclysm'?7:1)
     take.update((beat.ready+beat.release)/2)
-    assert.ok(root.children.some(m=>m.name==='Meteor inscription'&&m.visible))
+    // The caster is at work, then the sky opens before anything comes out of it.
+    assert.ok(take.group.getObjectByName('Spell charge').visible)
+    take.update(e.launch-.1)
+    assert.ok(root.getObjectByName('Gate in the sky').visible)
     const sample=time=>{
       take.update(time)
       const u=body.material.uniforms

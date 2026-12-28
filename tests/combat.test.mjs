@@ -176,15 +176,21 @@ test('the rendered blade trail follows the tip through the cut and a beam spans 
     const [e]=take.plan.events
     for(const delta of type==='slash'?[-.04,0,.06]:[0,.13]){
       take.update(e.contact+delta)
-      const strips=take.group.children.filter(m=>m.visible&&m.geometry?.attributes.position.usage===T.DynamicDrawUsage&&m.geometry.attributes.uv)
-      const pairs=strips.map(m=>{
-        const attr=m.geometry.attributes.position
-        const point=i=>new T.Vector3().fromBufferAttribute(attr,i)
-        const center=i=>point(i).lerp(point(i+1),.5)
-        return {start:center(0),end:center(attr.count-2),tip:point(attr.count-1)}
-      })
-      if(type==='slash')assert.ok(pairs.some(pair=>pair.tip.distanceTo(hero.point('weapon_tip'))<1e-5))
-      else assert.ok(pairs.some(pair=>pair.start.distanceTo(hero.point('staff_orb'))<1e-5&&pair.end.distanceTo(e.end)<1e-5))
+      // Both are bent into place by a shader, so the test reads what it is given.
+      const at=v=>new T.Vector3(v.x,v.y,v.z)
+      if(type==='beam'){
+        const {uFrom,uTo}=take.group.getObjectByName('Beam shaft').material.uniforms
+        assert.ok(uFrom.value.some((from,i)=>from.w>0&&at(from).distanceTo(hero.point('staff_orb'))<1e-5&&at(uTo.value[i]).distanceTo(e.end)<1e-5))
+        continue
+      }
+      const {uTipNow,uSwing,uPath}=take.group.getObjectByName('Swing face').material.uniforms
+      const tip=hero.point('weapon_tip')
+      assert.ok(at(uTipNow.value).distanceTo(tip)<1e-5)
+      // The recorded way passes through the blade at the same moment.
+      const {data,width}=uPath.value.image,steps=width/2
+      const x=(e.contact+delta-uSwing.value.y)/uSwing.value.z*(steps-1),i=Math.min(Math.floor(x),steps-2)
+      const note=k=>new T.Vector3().fromArray(data,(uSwing.value.x*steps+k)*8+4)
+      assert.ok(note(i).lerp(note(i+1),x-i).distanceTo(tip)<.08)
     }
   }
 })

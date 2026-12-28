@@ -40,11 +40,13 @@ test('all attack variants remain seekable and use live palette changes without r
           take.group.traverseVisible(obj=>assert.ok(Number.isFinite(obj.position.length()+obj.scale.length()),type+' '+variant+' '+obj.name))
         }
       }
-      const cloud=take.group.getObjectByName('Energy volume')
-      const previous=cloud.material.uniforms.body.value.getHexString()
+      // The specials keep the old cloud, every other cast is made of spell layers.
+      const cloud=take.group.getObjectByName('Spell gather')??take.group.getObjectByName('Energy volume')
+      const {uBody:paint=cloud.material.uniforms.body}=cloud.material.uniforms
+      const previous=paint.value.getHexString()
       const before=events.map(e=>[...e.end.toArray(),e.contact])
       take.recolor(expandPalette(palettes[1],6))
-      assert.notEqual(cloud.material.uniforms.body.value.getHexString(),previous)
+      assert.notEqual(paint.value.getHexString(),previous)
       take.update(0)
       assert.deepEqual(events.map(e=>[...e.end.toArray(),e.contact]),before)
     }finally{take.dispose()}

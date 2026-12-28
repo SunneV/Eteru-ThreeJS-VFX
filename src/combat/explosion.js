@@ -107,12 +107,25 @@ function wave(root,shared,corona){
         float f=fbm(plane*7.-dir*age*6.+seed);
         float rush=fbm(dir*22.+r*5.+age);
         float torn=pow(fbm(dir*19.+seed)*1.35,3.);
-        float wave=exp(-abs(r-.94-.07*f)*44.)*torn;
-        float inner=exp(-abs(r-.8-.13*f)*52.)*torn;
+        // The front runs out in lobes, so it is never a circle.
+        float lobe=.42*(.62-fbm(dir*2.3+seed*1.7))*smoothstep(.05,.4,age);
+        float wave=exp(-abs(r-.94-.07*f+lobe)*44.)*torn;
+        float inner=exp(-abs(r-.8-.13*f+lobe*.7)*52.)*torn;
         float flame=exp(-abs(r-.71-.29*f)*12.)*rush;
-        float spokes=pow(rush,4.)*smoothstep(.31,.77,r)*(1.-smoothstep(.83,1.12,r));
+        float spokes=pow(rush,4.)*smoothstep(.31,.77,r)*(1.-smoothstep(.83,1.12,r+lobe));
         float power=wave*(.75+f)+inner*.43+flame*.87+spokes*(1.+nova*1.56);
         vec3 col=mix(body,edge,clamp(f+.47*tilted,0.,1.))+core*(wave+inner*.69+spokes*2.);
+        if(tilted>.5){
+          // The star does not end in a hoop: its crown is made of tongues, every
+          // one as long as it likes, with gaps where nothing left it.
+          float swirl=atan(dir.y,dir.x)+.5*log(.1+r)-age*.7;
+          vec2 turned=vec2(cos(swirl),sin(swirl));
+          float mane=fbm(turned*3.1+seed),hair=noise(turned*17.+vec2(seed,-r*2.5+age*5.));
+          float reach=.35+1.05*smoothstep(.3,.72,mane),tongue=1.-smoothstep(reach*.25,reach*.92,r);
+          float d=tongue*(.45+.8*hair)-.34-.5*(1.-mane);
+          power=smoothstep(0.,.35,d)*smoothstep(.16,.4,r);
+          col=mix(body,edge,smoothstep(.05,.5,d))+core*smoothstep(.4,.8,d)*.8;
+        }
         gl_FragColor=vec4(col,rapid*min(1.,power));
       }`
   })

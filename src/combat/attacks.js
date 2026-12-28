@@ -8,20 +8,23 @@ import {createExplosion} from './explosion.js'
 import {createLightning} from './lightning.js'
 import {createResponses} from './responses.js'
 import {bindAngelStrike} from './angelStrike.js'
+import {createBlast} from './spell/blast.js'
 
 // Construct in draw order. Even attacks with no projectile mesh can have
 // surface reactions, and beam sweeps still report separate victim events.
 export function createAttacks(context){
-  const {group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,equipment}=context
+  const {group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,equipment,spell}=context
   const special=c.type==='special',melee=c.type==='slash',volley=c.type==='volley'
-  const sky=['cloud','pillar'].includes(c.variant)?createSky(group,c,colors,emit):null
-  const meteor=c.type==='meteor'?createMeteor(group,plan,cast,colors,emit):null
-  const lightning=c.type==='lightning'?createLightning(group,colors,emit,c.compact):null
+  const sky=!spell?.flight&&['cloud','pillar'].includes(c.variant)?createSky(group,c,colors,emit):null
+  const meteor=c.type==='meteor'&&!spell?.flight?createMeteor(group,plan,cast,colors,emit):null
+  const lightning=c.type==='lightning'&&!spell?.flight?createLightning(group,colors,emit,c.compact):null
   const phoenix=isPhoenix(c)?createPhoenix(group,c,light,eventsByBeat):null
   const responses=createResponses(group,c,plan,cast,colors,equipment)
   const sweep=c.variant==='sweep'
   const explosion=explosive(c.variant)?createExplosion(group,colors,emit):null
-  const flights=Array.from({length:melee||meteor||lightning||special?0:sweep||explosion?1:plan.events.length/c.count},()=>flightRenderer(group,c,colors,flavor,emit))
+  const blast=explosion&&spell?createBlast(group,plan.events.filter(e=>!e.secondary&&e.blastRadius>0&&e.defense!=='evade'&&!e.groupWard)
+    .map(e=>({e,at:e.contact,point:e.end,limit:e.blastRadius,jets:e.variant==='supernova'})),spell.tones,c.skin,c):null
+  const flights=Array.from({length:spell?.flight||melee||meteor||lightning||special?0:sweep||explosion?1:plan.events.length/c.count},()=>flightRenderer(group,c,colors,flavor,emit))
   const angel=isAngelic(c)?bindAngelStrike(context):null
   const source=new T.Vector3()
   const sweeps=sweep?eventsByBeat.map(shots=>{
@@ -33,9 +36,11 @@ export function createAttacks(context){
     const shots=eventsByBeat[b.i]
     sky?.(t,b,shots)
     lightning?.(t,b,muzzle,shots)
+    spell?.flight?.(t,b,muzzle,light,anchor)
     phoenix?.update(t,b)
     if(explosion){
       explosion(t,b,shots)
+      blast?.(t)
       const main=shots[0],age=t-main.contact
       if(!main.groupWard&&main.defense!=='evade'&&age>=0&&age<.56){
         light(main.end,16*(1-smooth(age/.56)),c.colors[1],9)

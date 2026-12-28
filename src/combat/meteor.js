@@ -25,7 +25,7 @@ export function meteorPoint(e,t,out){
 
 // Keep the existing bolide crust and plasma shaders, with the combat
 // trajectory driving their world-space body slots instead of preset paths.
-function mantle(root,colors,count,compact){
+export function mantle(root,colors,count,compact){
   const vectors=()=>U(Array.from({length:9},()=>new T.Vector4()))
   const uniforms={heads:vectors(),roots:vectors(),tails:vectors(),clock:U(0),seed:U(0),heat:U(0),
     ink:U(colors[1]),gold:U(colors[2]),white:U(colors[3]),wind:U(new T.Vector2())}
@@ -62,7 +62,7 @@ function mantle(root,colors,count,compact){
 
 // A bounded ray march in wake space. Z points back along the flight path.
 // Rendering the exit hull keeps the plume visible inside a tracking shot.
-function wake(root,colors){
+export function wake(root,colors){
   const uniforms={body:U(colors[1]),edge:U(colors[2]),core:U(colors[3]),stamp:U(0),strength:U(0)}
   const mat=fxMaterial({
     uniforms,transparent:true,side:T.BackSide,depthWrite:false,
