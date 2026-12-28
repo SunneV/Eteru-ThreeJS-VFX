@@ -4,7 +4,8 @@ import {instanced,slotChunk} from './slots.js'
 
 // The air and the dust that a strike throws aside: feathers with torn tips
 // that race over the ground, slow down and thin out from the root.
-export function createCrown(group,slots,colors,compact){
+export function createCrown(group,slots,colors,compact,nature){
+  const n=nature.crown,f=x=>Number(x).toFixed(3)
   const feather=new T.PlaneGeometry(2,1,2,6).translate(0,.5,0)
   const material=fxMaterial({
     uniforms:{...slots.uniforms,uShade:{value:colors.shade},uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core}},
@@ -19,7 +20,7 @@ export function createCrown(group,slots,colors,compact){
         int k=int(aSlot);
         vec4 r=dice(aSeed,uCast[k].y+3.7);
         share=uShare[k];
-        float kind=uCast[k].x,wait=.012+.05*r.w+uCast[k].w*r.z*.6;
+        float kind=uCast[k].x,wait=${f((nature.delay??0)+.012)}+.05*r.w+uCast[k].w*r.z*.6;
         age=uPoint[k].w-wait;
         float span=.75+.75*r.y;
         life=age/span;
@@ -28,13 +29,15 @@ export function createCrown(group,slots,colors,compact){
         vec3 s=vec3(-f.z,0.,f.x);
         // One half of the feathers runs along the ground, the other stands up.
         float a=6.2832*(r.x+.13*r.w),stand=step(.52,r.z);
-        lift=mix(.03+.14*r.y,.5+.75*r.y,stand);
+        // A whirl turns each feather and bends it along its way.
+        a+=${f(n.swirl??0)}*(burst(age,3.4)+.55*position.y);
+        lift=mix(.03+.14*r.y,.5+.75*r.y,stand)*${f(n.rise)};
         vec3 flat3=f*cos(a)+s*sin(a);
         float ahead=dot(flat3,f)*(kind>.5&&kind<1.5?-.34:.3);
         vec3 dir=normalize(flat3+vec3(0.,lift,0.));
         float reach=uAxis[k].w*(.72+.5*r.y+ahead)*mix(1.,.62,stand);
-        float r1=reach*(.76*burst(age,17.)+.24*burst(age,2.2));
-        float r0=reach*(.08+.62*pow(clamp(life,0.,1.),1.4));
+        float r1=reach*(.76*burst(age,17.)+.24*burst(age,2.2))*(1.-${f(n.tide?.62:0)}*smoothstep(.28,1.1,age));
+        float r0=reach*(${f(n.hollow??.08)}+${f(n.tide?.12:.62)}*pow(clamp(life,0.,1.),1.4));
         vec3 base=uPoint[k].xyz;
         base.y=mix(.05,base.y*.55,stand);
         base+=uSweep[k]*(r.w*2.-1.);
@@ -68,15 +71,16 @@ export function createCrown(group,slots,colors,compact){
         if(mass<.008)discard;
         float hot=exp(-age*8.5);
         float edge=smoothstep(.35,.95,p.y)*smoothstep(.42,.75,body);
-        vec3 dust=mix(uShade*.35,mix(uBody,vec3(dot(uEdge,vec3(.33))),.55),.2+.75*edge);
+        vec3 dust=${n.dust??'mix(uShade*.35,mix(uBody,vec3(dot(uEdge,vec3(.33))),.55),.2+.75*edge)'};
         vec3 light=dust*(.42+.9*edge)*(1.-.45*life);
         light+=(uEdge*.8+uCore*.5*edge)*hot*share*(1.-.4*p.y);
         light+=uBody*exp(-age*3.4)*(1.-p.y)*.8;
-        float alpha=mass*(.34+.4*(1.-life))*(1.+.3*hot);
+        light+=mix(uBody,uEdge,edge)*edge*edge*${f(n.rim??0)}*exp(-age*2.);
+        float alpha=min(1.,mass*(.34+.4*(1.-life))*(1.+.3*hot)*${f(n.cover??1)});
         gl_FragColor=vec4(light*mass*(.55+.45*(1.-life)),alpha);
       }`
   })
-  const mesh=new T.Mesh(instanced(feather,compact?16:40,undefined,2),material)
+  const mesh=new T.Mesh(instanced(feather,Math.round((n.count??40)*(compact?.4:1)),undefined,2),material)
   mesh.name='Torn crown'
   mesh.frustumCulled=false
   mesh.renderOrder=6

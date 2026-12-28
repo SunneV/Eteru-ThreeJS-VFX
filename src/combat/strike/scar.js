@@ -4,10 +4,18 @@ import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 import {sat} from '../plan.js'
 import {scarLife,scars} from './slots.js'
 
-// What a strike leaves in the ground: soot far beyond the light, a net of
-// cracks that glows white, then in its own colour, then goes dark, and for the
-// first moment a ring of dust streaks that runs over the floor.
-export function createScars(group,slots,colors,c){
+// The ring of dust streaks that runs over the floor in the first moment.
+const burstRing=`
+      float burstRing(float r,float torn,float t){
+        float at=1.-exp(-t*9.),front=at*(.62+.36*torn);
+        float tail=smoothstep(front-.34*at,front,r)*(1.-smoothstep(front,front+.035,r));
+        return tail*pow(torn,2.6)*2.6*exp(-t*8.);
+      }`
+
+// What a strike leaves in the ground. The element draws the mark; its place,
+// its length along the blow and its age are shared.
+export function createScars(group,slots,colors,c,nature){
+  const n=nature.scar,ring=n.ring??.35
   const place={value:Array.from({length:scars},()=>new T.Vector4(0,0,0,-1))}
   const shape={value:Array.from({length:scars},()=>new T.Vector4(1,0,1,1))}
   const trait={value:Array.from({length:scars},()=>new T.Vector4())}
@@ -45,26 +53,13 @@ export function createScars(group,slots,colors,c){
       varying vec2 p;
       varying vec4 trait;
       varying float age,reach;
-      // Distance to the nearest border between two cells: the net of cracks.
-      vec3 net(vec2 x){
-        vec2 n=floor(x),f=fract(x),mg=vec2(0.),mr=vec2(0.);
-        float best=8.;
-        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-          vec2 g=vec2(float(i),float(j)),o=vec2(hash(n+g),hash(n+g+31.7));
-          vec2 r=g+o-f;
-          float d=dot(r,r);
-          if(d<best){best=d;mr=r;mg=g;}
-        }
-        float edge=8.;
-        for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){
-          vec2 g=mg+vec2(float(i),float(j)),o=vec2(hash(n+g),hash(n+g+31.7));
-          vec2 r=g+o-f,d=r-mr;
-          if(dot(d,d)>.0001)edge=min(edge,dot(.5*(mr+r),normalize(d)));
-        }
-        return vec3(edge,hash(n+mg),best);
-      }
+      float seedOf;
+      float n1(vec2 x){return noise(x);}
+      ${n.mark}
+      ${burstRing}
       void main(){
         float span=trait.z,seed=trait.x,kind=trait.y;
+        seedOf=seed;
         // A cut or a beam leaves a trench, a blow a round mark.
         vec2 q=vec2(sign(p.x)*max(0.,abs(p.x)-(max(1.,span)-1.)),p.y);
         float r=length(q);
@@ -76,37 +71,16 @@ export function createScars(group,slots,colors,c){
         float open=1.-exp(-age*30.);
         float limit=(.4+.42*torn)*open;
         float grain=fbm(p*reach*1.7+seed);
-        float inside=1.-smoothstep(limit*.7,limit,r+.09*(grain-.5));
-        float soot=(1.-smoothstep(limit*.55,limit*1.18,r+.16*(grain-.5)));
         float fade=1.-smoothstep(${(scarLife*.62).toFixed(2)},${scarLife.toFixed(2)},age+grain*.9);
-        // Broad cracks first, a finer net between them.
-        vec2 warp=p*reach+.35*vec2(grain,thin)-.2;
-        vec3 broad=net(warp*.82+seed),fine=net(warp*2.3+seed*3.1);
-        float radial=pow(abs(sin(a*(4.+floor(seed*.05))+3.*(ray-.5)+seed)),18.)*smoothstep(1.,.1,r/max(.05,limit));
-        float crack=exp(-broad.x*26.)*.95+exp(-fine.x*34.)*.5*step(.28,fine.y)+radial*.4;
-        // The rim keeps its heat longest, single plates go out one by one.
-        float cool=age*(.75+.75*broad.y)+.55*(1.-smoothstep(limit*.3,limit,r));
-        float heat=exp(-max(0.,cool-.12)*1.35);
-        float flick=.82+.18*sin(age*17.+broad.y*40.);
-        vec3 tone=mix(uTip*.35,uBody,smoothstep(.02,.3,heat));
-        tone=mix(tone,uEdge,smoothstep(.3,.75,heat));
-        tone=mix(tone,uCore,smoothstep(.78,1.,heat));
-        vec3 light=tone*crack*inside*(.12+3.1*heat*heat+.8*heat)*flick;
+        vec4 left=mark(q,p*reach,r,a,limit,grain,torn);
+        vec3 light=left.rgb;
         // Light that lies on the floor around the hit for a moment.
         light+=(uBody*.9+uEdge*.45)*exp(-r*3.6)*exp(-age*6.5)*.75*trait.w;
-        float ring=burstRing(r,.35*torn+.65*noise(polar*(26.+r*9.)+seed*2.3),age);
+        float ring=${ring.toFixed(2)}*burstRing(r,.35*torn+.65*noise(polar*(26.+r*9.)+seed*2.3),age);
         light+=(uEdge*.8+uCore*.35)*ring*trait.w;
-        float rim=exp(-abs(r-limit*.93)*19.)*exp(-age*2.1)*smoothstep(.38,.7,thin+.2*grain);
-        light+=mix(uBody,uEdge,heat)*rim*1.7;
-        float dark=soot*(.86-.2*grain)*open;
-        gl_FragColor=vec4(light*fade,(dark*fade*(1.-kind*.35))*(1.-.75*ring));
+        gl_FragColor=vec4(light*fade,left.a*open*fade*(1.-kind*.35)*(1.-.75*min(1.,ring)));
         if(gl_FragColor.a<.004&&max(light.r,max(light.g,light.b))<.004)discard;
-      }`.replace('void main(){',`float burstRing(float r,float torn,float t){
-        float at=1.-exp(-t*9.),front=at*(.62+.36*torn);
-        float tail=smoothstep(front-.34*at,front,r)*(1.-smoothstep(front,front+.035,r));
-        return tail*pow(torn,2.6)*2.6*exp(-t*8.);
-      }
-      void main(){`)
+      }`
   })
   const mesh=new T.Mesh(plane,material)
   mesh.name='Scars in the ground'

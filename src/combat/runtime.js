@@ -209,7 +209,8 @@ export function createCombat(input,player=null){
       return {eye:[x-dist*dx,2.1+dist*.29,z-dist*dz],aim:[x+3.4*dx,volley?2.16:1.17,z+3.4*dz],fov:51,roll:0}
     }
     const b=actorAt(plan,t)
-    return arenaCamera(t,b,eventsByBeat[b.i],plan,cast,framing,aspect,angel)
+    const shot=arenaCamera(t,b,eventsByBeat[b.i],plan,cast,framing,aspect,angel)
+    return angel?shot:strikes.kick(shot,t)
   }
   let disposed=false
   function dispose(){

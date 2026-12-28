@@ -4,7 +4,8 @@ import {instanced,slotChunk} from './slots.js'
 
 // Sparks are lines while they are fast and points when they are slow. White
 // at first, then the colour of the element, then the colour of its tips.
-export function createEmbers(group,slots,colors,compact){
+export function createEmbers(group,slots,colors,compact,nature){
+  const n=nature.embers,delay=(nature.delay??0).toFixed(3)
   const streak=new T.PlaneGeometry(2,1).translate(0,-.5,0)
   const material=fxMaterial({
     uniforms:{...slots.uniforms,uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core},uTip:{value:colors.accent}},
@@ -13,15 +14,11 @@ export function createEmbers(group,slots,colors,compact){
       varying vec2 p;
       varying vec3 tone;
       uniform vec3 uBody,uEdge,uCore,uTip;
-      vec3 path(vec3 from,vec3 v,float t,float drag){
-        vec3 at=from+v*(1.-exp(-drag*t))/drag;
-        at.y-=(2.2+drag*.35)*t*t;
-        return at;
-      }
+      ${n.path}
       void main(){
         int k=int(aSlot);
         vec4 r=dice(aSeed,uCast[k].y+13.1),q=dice(aSeed.wzyx,uCast[k].y+29.3);
-        float kind=uCast[k].x,age=uPoint[k].w-.02*q.x-uCast[k].w*q.y*.85;
+        float kind=uCast[k].x,age=uPoint[k].w-${delay}-.02*q.x-uCast[k].w*q.y*.85;
         float span=.22+1.15*pow(r.w,2.4);
         float life=age/span;
         if(age<0.||life>1.){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -33,7 +30,7 @@ export function createEmbers(group,slots,colors,compact){
         float drag=3.+5.*q.w;
         vec3 v=dir*reach*(1.6+5.2*r.z*r.z)*(.6+.12*drag);
         vec3 from=uPoint[k].xyz+uSweep[k]*(q.z*2.-1.);
-        vec3 head=path(from,v,age,drag),tail=path(from,v,max(0.,age-.028),drag);
+        vec3 head=path(from,v,age,drag,q),tail=path(from,v,max(0.,age-.028),drag,q);
         if(head.y<.02){float bounce=.02-head.y;head.y=.02+bounce*.12;tail.y=max(.02,tail.y);}
         vec3 way=head-tail;
         float run=max(length(way),.012*reach*.3);
@@ -56,7 +53,7 @@ export function createEmbers(group,slots,colors,compact){
         gl_FragColor=vec4(tone*body,body);
       }`
   })
-  const mesh=new T.Mesh(instanced(streak,compact?54:210,undefined,4),material)
+  const mesh=new T.Mesh(instanced(streak,Math.round((n.count??210)*(compact?.27:1)),undefined,4),material)
   mesh.name='Embers'
   mesh.frustumCulled=false
   mesh.renderOrder=8

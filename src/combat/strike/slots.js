@@ -21,6 +21,17 @@ export function accentOf(colors,skin,out=new T.Color()){
   return out.setHSL((hsl.h+(turns[skin]??.16)+1)%1,Math.max(.72,hsl.s),Math.min(.62,Math.max(.5,hsl.l)))
 }
 
+// How the weapon opens the hit. A cut is a slit and sprays in its own plane,
+// an arrow goes through and sprays behind, a storm or a rock from above throws
+// everything up and aside. `line` is the axis the hit is stretched along.
+const forms={
+  slash:{line:'cut',stretch:2.3,flat:.72,cone:.8},wave:{line:'cut',stretch:1.45,flat:.4,cone:1.15},
+  bow:{line:'heading',stretch:1.75,flat:0,cone:2.1},crossbow:{line:'heading',stretch:1.9,flat:0,cone:2.6},
+  volley:{line:'heading',stretch:1.35,flat:0,cone:1.5},beam:{stretch:1,flat:0,cone:.35},
+  meteor:{stretch:1,flat:0,cone:.25},lightning:{stretch:1,flat:0,cone:.3},orb:{stretch:1,flat:0,cone:1}
+}
+export const formOf=c=>forms[c.type]??forms.orb
+
 const guards=e=>e.defense==='guard'||e.defense==='ward'
 export function strikeOf(e,c){
   const guarded=guards(e),breaks=!!e.barrier?.breaks||!!e.groupWard?.breaks
@@ -46,6 +57,7 @@ export function createSlots(c,plan){
     uAxis:{value:Array.from({length:live},()=>new T.Vector4(0,0,1,1))},
     uCast:{value:Array.from({length:live},()=>new T.Vector4())},
     uSweep:{value:Array.from({length:live},()=>new T.Vector3())},
+    uLine:{value:Array.from({length:live},()=>new T.Vector4(1,0,0,1))},
     uShare:{value:new Float32Array(live).fill(1)}
   }
   // Several strikes at once share their light: three storms side by side must
@@ -84,6 +96,7 @@ export const slotChunk=/* glsl */`
   uniform vec4 uPoint[${live}],uAxis[${live}],uCast[${live}];
   uniform vec3 uSweep[${live}];
   uniform float uShare[${live}];
+  uniform vec4 uLine[${live}];
   vec4 dice(vec4 s,float seed){return fract(s*vec4(1.,1.7,2.3,3.1)+seed*vec4(.7548,.5698,.3819,.2360)+s.wxyz*.61);}
   // Fast out of the hit, then held back by the air.
   float burst(float t,float k){return 1.-exp(-t*k);}

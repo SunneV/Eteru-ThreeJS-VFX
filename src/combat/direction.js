@@ -3,6 +3,7 @@ import {meteorPoint,meteorRadius} from './meteor.js'
 import {missilePoint} from './flight.js'
 import {BIRD} from '../core/formKit/birdPath.js'
 import {birdPoint,birdSeconds} from './phoenix.js'
+import {strikeOf} from './strike/slots.js'
 import {sat,smooth,mix} from './plan.js'
 
 // Synchronous projections consume the coordinates before returning a fresh
@@ -72,7 +73,7 @@ function framingPlanes(framing,aspect,yaw,pitch,fov){
 
 function overview(t,b,shots,plan,cast,framing,aspect){
   const e=shots[0],crowd=plan.enemies.length>3
-  const pitch=e.landing?.17:crowd?.43:.26
+  const pitch=e.landing?.17:crowd?.43:.33
   const {include,finish}=framingPlanes(framing,aspect,crowd?.64:.32,pitch,aspect<.85?57:38)
   const [x,,z]=plan.start
   include(x,1.35,z,2.1)
@@ -137,9 +138,10 @@ function follow(t,e,config,framing,aspect){
 function touchdown(t,b,shots,plan,cast,framing,aspect){
   const e=shots[0],age=t-e.contact
   const rise=smooth((age+.05)/.93)
-  const {include,finish}=framingPlanes(framing,aspect,.61-.23*rise,.18+.21*rise,44)
+  const {include,finish}=framingPlanes(framing,aspect,.61-.23*rise,.25+.2*rise,44)
   const end=e.end
-  include(end.x,end.y,end.z,2.55+rise*.78)
+  // Room for the whole strike, not only for the person it hits.
+  include(end.x,end.y,end.z,Math.max(2.55+rise*.78,strikeOf(e,plan.config).reach*(.72+.1*rise)))
   if(e.blastRadius)include(end.x,end.y,end.z,e.blastRadius)
   if(plan.config.type==='slash')include(b.stance[0],1.12,b.stance[2],1.77)
   for(const shot of shots){
