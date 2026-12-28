@@ -1,6 +1,6 @@
 # Local VFX review
 
-The Polish dashboard pairs the original and revised recordings, accepts a vote or comment and shows progress from local workers. New Space Game effects and Combat scenes have one player. The player uses MP4 for seeking and sound. Each recording also has a GIF link.
+The Polish dashboard pairs the original and revised recordings, accepts a vote or comment and shows progress from local workers. New Space Game effects and Combat scenes open in a single player. After the first changed Space Combat recording, **Porównaj** adds the original take alongside it at the same point in playback. Both views follow the same seek and speed controls. The original holds its final frame if the updated destruction sequence is longer. Only the current take plays sound. Each recording has its own GIF link.
 
 ## Fleet review
 
@@ -43,11 +43,13 @@ npm run review:render -- --ids 199,833 --modes default,before,cleave
 npm run review:render -- --ids 90012,90014,90016
 ```
 
-Open [the dashboard](http://127.0.0.1:8732/), [a split shield](http://127.0.0.1:8732/#199-cleave), [the battles](http://127.0.0.1:8732/#bitwy) or [the workers](http://127.0.0.1:8732/#agenci). For alternate ports use `PORT` in each terminal and set `VFX_EDITOR_PORT` on the review server to the editor port. Without `VFX_REVIEW` the tools share the disposable default `build/review`.
+Open [the dashboard](http://127.0.0.1:8732/), [a split shield](http://127.0.0.1:8732/#199-cleave), [the battles](http://127.0.0.1:8732/#bitwy) or [the workers](http://127.0.0.1:8732/#agenci). Battle links 90017 through 90023 feature [heavy artillery](http://127.0.0.1:8732/#90017), [Aureole and Crucible](http://127.0.0.1:8732/#90020) and [all five shipyards](http://127.0.0.1:8732/#90023). The studio stages these formations. Starfield Command keeps one playable ship. For alternate ports use `PORT` in each terminal and set `VFX_EDITOR_PORT` on the review server to the editor port. Without `VFX_REVIEW` the tools share the disposable default `build/review`.
 
 ## Show the fleet in full HD
 
-Run `npm run review:reel` to render the sequence in `scripts/review/sequence.mjs` at 1920 × 1080, 60 fps. The offline renderer takes eight samples per frame through a 144° shutter. It offsets the lens by a fraction of a pixel per sample, averages in linear light and shortens the exposure at camera cuts. This leaves the interactive editor and regular MCP captures at their original cost. The mix uses the same local sound effects as the individual scenes. The dashboard adds **▶ Pokaz 1080p** above the space clips after the encoder has closed the complete [MP4](http://127.0.0.1:8732/media/90000-reel.mp4). Re-run this command after changing a featured scene. The compilation has no separate vote.
+Run `npm run review:reel` to render the sequence in `scripts/review/sequence.mjs` at 1920 × 1080, 60 fps. For a new take of the same battle, use `npm run review:render -- --ids 90012 --modes default --refresh`. This preserves the first complete recording in the three `90012-before` files and reopens the vote only if the MP4 changed. Keep the scene settings and seed the same when comparing model changes.
+
+The offline renderer takes eight samples per frame through a 144° shutter. It offsets the lens by a fraction of a pixel per sample, averages in linear light and shortens the exposure at camera cuts. This leaves the interactive editor and regular MCP captures at their original cost. The mix uses the same local sound effects as the individual scenes. The dashboard adds **▶ Pokaz 1080p** above the space clips after the encoder has closed the complete [MP4](http://127.0.0.1:8732/media/90000-reel.mp4). Re-run this command after changing a featured scene. The compilation has no separate vote.
 
 ## Capture a revision
 

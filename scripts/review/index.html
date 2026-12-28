@@ -28,12 +28,12 @@
 <button id="prev" title="Poprzedni efekt (←)" aria-label="Poprzedni efekt">‹</button><button id="next" title="Następny efekt (→)" aria-label="Następny efekt">›</button>
 <h1 id="name"></h1><button id="copy" aria-label="Kopiuj nazwę i numer" title="Kopiuj nazwę i numer"></button>
 <a id="shuffle" target="_blank" rel="noopener" title="Otwórz w Eteru VFX z nowym ziarnem" aria-label="Wylosuj nowe ziarno"></a>
-<a id="open" target="_blank" rel="noopener">Otwórz efekt ↗</a></div>
+<a id="open" target="_blank" rel="noopener" title="Otwórz w Eteru VFX">Otwórz efekt ↗</a></div>
 <div id="tabs"></div><div id="pair"></div>
-<div class="row controls"><button id="pause">Pauza</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Przewiń obie wersje"><output id="time"></output><button id="slow">1×</button><button id="speaker" hidden aria-pressed="false"></button><button id="expand" title="Pełny ekran" aria-label="Pełny ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button></div>
+<div class="row controls"><button id="pause">Pauza</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Przewiń obie wersje"><output id="time"></output><button id="slow">1×</button><button id="compare" type="button" hidden aria-pressed="false" aria-label="Porównaj z poprzednią bitwą" title="Porównaj oba nagrania"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20"/></svg><span>Porównaj</span></button><button id="speaker" hidden aria-pressed="false"></button><button id="expand" title="Pełny ekran" aria-label="Pełny ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button></div>
 <div id="summary"><b id="changeTitle">W trakcie</b><span id="detail"></span></div>
 <section id="feedback">
-<form><b id="review">Uwagi</b><div id="vote"><button type="button" aria-label="OK" title="OK i dalej (↑)" data-vote="👍"></button><button type="button" aria-label="Nie OK" title="Nie OK i dalej (↓)" data-vote="👎"></button></div><textarea rows="1" aria-label="Komentarz" placeholder="Komentarz · ✓ lub × zapisuje i przechodzi dalej" maxlength="1150"></textarea></form>
+<form><b id="review">Uwagi</b><div id="vote"><button type="button" aria-label="OK" title="OK i dalej (↑)" data-vote="👍"></button><button type="button" aria-label="Nie OK" title="Nie OK i dalej (↓)" data-vote="👎"></button></div><textarea rows="1" aria-label="Komentarz" placeholder="Komentarz do oceny" title="✓ lub × zapisuje komentarz i przechodzi dalej" maxlength="1150"></textarea></form>
 <div class="row"><div id="notes"></div><span id="saved" role="status"></span></div>
 <dialog><form method="dialog" id="history"><b>Opinie</b><button>Zamknij</button></form><div id="message"></div><div class="row"><button id="older">‹</button><span id="number"></span><button id="newer">›</button></div></dialog>
 </section>

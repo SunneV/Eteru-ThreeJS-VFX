@@ -5,6 +5,12 @@ export const variants={
   implode:'Implozja',cleave:'Rozcięcie',raise:'Rozproszenie',focus:'W punkt',spread:'Rozrzut',peony:'Piwonia'
 }
 
+// Revised battles can run longer after the last volley. Keep their clocks
+// aligned through impact. Shield variants instead share a normalized phase.
+export function referenceTime(seconds,duration,referenceDuration,battle){
+  return battle?Math.min(seconds,referenceDuration):seconds/duration*referenceDuration
+}
+
 export function previewLink(row,mode){
   if(row.query)return row.query
   const opt={default:'',implode:'&mode=break&wardBreak=implode',cleave:'&mode=break&wardBreak=cleave',

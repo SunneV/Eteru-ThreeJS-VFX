@@ -75,8 +75,11 @@ function paint(scroll){
   const unrated=state.list.filter(x=>!review.rating(x.id)).length
   put('#task',state.title)
   put('#recheckTab','Po poprawkach · '+state.list.filter(review.recheck).length)
-  const gifs=state.list.reduce((sum,row)=>sum+(row.modes||Object.keys(variants).concat('before'))
-    .filter(m=>m!==row.defaultMode&&state.media[row.id+'-'+m]).length,0)
+  const gifs=state.list.reduce((sum,row)=>{
+    const modes=row.modes||Object.keys(variants).concat('before')
+    const reference=!!state.media[row.id+'-before']&&!modes.includes('before')
+    return sum+Number(reference)+modes.filter(m=>m!==row.defaultMode&&state.media[row.id+'-'+m]).length
+  },0)
   put('#counts',count+' / '+state.list.length+' gotowych · '+unrated+' do oceny · '+gifs+' GIF')
   $('#bar').max=state.list.length
   $('#bar').value=count

@@ -110,5 +110,54 @@
     "element": "Space Combat",
     "query": "?combat=space&tactic=eclipse&seed=247",
     "poster": 2.48
+  },
+  {
+    "id": 90017,
+    "name": "Meridian i Rampart • pojedynek artylerii",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=titans&fieldId=5061&counterFieldId=5059&seed=219",
+    "poster": 8.93
+  },
+  {
+    "id": 90018,
+    "name": "Przełamanie linii • 40 jednostek",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=armada&fieldId=5060&counterFieldId=5059&seed=1627",
+    "poster": 6.21
+  },
+  {
+    "id": 90019,
+    "name": "Rampart przeciw pięciu",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=laststand&fieldId=5064&counterFieldId=5060&seed=1431",
+    "poster": 6.39
+  },
+  {
+    "id": 90020,
+    "name": "Aureole nad kuźnią",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=line&entry=rift&attacker=aureole&leftWing=solstice,heron,heron&defender=crucible&rightWing=anvil,rivet,rivet&response=break&distance=44&salvos=3&weaponId=5044&fieldId=5060&returnFire=true&counterWeaponId=5036&counterFieldId=5062&screen=10&seed=791",
+    "poster": 2.52
+  },
+  {
+    "id": 90021,
+    "name": "W paszczy Leviathana",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=orbit&entry=warp&attacker=rampart&leftWing=vesper,shrike,kestrel&defender=leviathan&rightWing=thresher,lamprey,lamprey&response=break&distance=40&salvos=3&weaponId=5030&fieldId=5063&returnFire=true&counterWeaponId=5040&counterFieldId=5061&screen=10&seed=314",
+    "poster": 10.43
+  },
+  {
+    "id": 90022,
+    "name": "Kryształowa burta Cathedry",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=broadside&entry=pulse&attacker=cathedra&leftWing=prisma,splinter,splinter&defender=crucible&rightWing=anvil,rivet&response=break&distance=44&salvos=3&weaponId=5032&fieldId=5060&returnFire=true&counterWeaponId=5038&counterFieldId=5064&screen=8&seed=178",
+    "poster": 4.52
+  },
+  {
+    "id": 90023,
+    "name": "Pięć stoczni • 44 jednostki",
+    "element": "Space Combat",
+    "query": "?combat=space&tactic=line&entry=warp&attacker=aureole&leftWing=cathedra,rampart,solstice,heron,splinter&defender=leviathan&rightWing=crucible,thresher,anvil,lamprey,rivet&response=break&distance=52&salvos=2&weaponId=5043&fieldId=5063&returnFire=true&counterWeaponId=5040&counterFieldId=5062&screen=16&seed=1337",
+    "poster": 6.04
   }
 ]

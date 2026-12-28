@@ -54,12 +54,30 @@ h1{font-size:clamp(17px,1.8vw,26px);margin:0 4px;letter-spacing:-.5px;overflow:h
 #pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:0;gap:10px}
 figure{background:#070b12;margin:0;min-width:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
 figcaption{padding:7px 12px;font-weight:600;background:var(--box);line-height:24px;color:#b1c2d7}figure:last-child figcaption{color:var(--aqua)}
+figure[data-held]{position:relative}
+figure[data-held]::after{content:"Koniec poprzedniego ujęcia";position:absolute;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:#070b12e0;padding:4px 9px;border-radius:4px;font-size:12px}
 figcaption a{margin-left:5px;float:right;font-size:12px;line-height:20px;padding:1px 9px}
 .reel{border-color:#408981;color:var(--aqua);background:#102e33}
 @media(max-width:500px){figcaption{font-size:11px;padding:4px}figcaption a{padding:1px 5px}}
 video,.pending{width:100%;height:100%;min-height:0;display:grid;place-items:center;object-fit:contain;color:#73859e}
 .controls input{accent-color:var(--aqua);flex:1;padding:0}
 .controls button{width:76px}#speaker,#expand{width:34px;padding:6px;flex-shrink:0}#speaker[hidden]{display:none}#speaker[aria-pressed=true]{color:var(--aqua);border-color:#3a7768}video:fullscreen{background:#000}output{min-width:48px;font-variant-numeric:tabular-nums}
+#compare{width:auto;flex-shrink:0}
+#compare[aria-pressed=true]{color:var(--aqua);background:#193a40;border-color:#528d8f}
+@media(max-width:980px){#compare{width:34px;padding:6px}#compare span{display:none}}
+@media(max-width:500px){
+  .controls{gap:4px}.controls button{width:44px;padding-inline:4px}#pause{width:64px}
+  #shuffle,#open{flex-shrink:0}
+  .heading #open{font-size:0;width:32px;height:30px;gap:0;padding:0}
+  #open::after{content:"↗";font:700 19px/1 "Segoe UI",sans-serif}
+  .controls{flex-wrap:wrap;justify-content:space-between}
+  .controls input{flex:0 0 100%;height:18px;order:-1;margin:0}
+}
+@media(min-width:911px) and (max-width:1180px),(max-width:500px){
+  #pair:not(.single) figcaption{font-size:11px;padding-inline:5px}
+  #pair:not(.single) figcaption a{margin-left:3px;padding-inline:5px}
+  .reel span{display:none}
+}
 #summary,section{background:var(--box);border:1px solid var(--line);border-radius:9px;padding:10px 13px}
 #summary{gap:14px;font-size:13px}
 #summary b{color:var(--aqua);flex-shrink:0}

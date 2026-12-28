@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process'
-import {existsSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
+import {copyFileSync,existsSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
@@ -57,7 +57,18 @@ function encode(output,data,args,fps){
     {windowsHide:true,input:data,maxBuffer:160000000})
   if(p.error||p.status)throw p.error||Error(p.stderr.toString())
 }
-async function capture(renderer,source,file,poster){
+// Keep the first published take so a revised fleet can be compared at the
+// same seed. The GIF is the last file and marks a complete recording.
+export function publishRecording(file,temp,before){
+  const changed=existsSync(file+'.mp4')&&!readFileSync(file+'.mp4').equals(readFileSync(temp+'mp4'))
+  if(changed&&before&&!existsSync(before+'.gif')&&extensions.every(ext=>existsSync(file+'.'+ext))){
+    for(const ext of extensions)copyFileSync(file+'.'+ext,before+'.'+ext)
+  }
+  for(const ext of extensions)renameSync(temp+ext,file+'.'+ext)
+  return changed
+}
+
+async function capture(renderer,source,file,poster,before){
   const {settings:s,doc}=source
   const plan=doc&&planCombat(doc.combat)
   const fleet=doc?.combat?.type==='space'
@@ -83,8 +94,7 @@ async function capture(renderer,source,file,poster){
   encode(temp+'gif',data,['-filter_complex',palette,'-loop','0'],fps)
   const index=poster===undefined?Math.floor(times.length*.425):Math.round(poster*count/seconds)
   writeFileSync(temp+'jpg',bytes[Math.min(bytes.length-1,index)])
-  // Publish the GIF last. Its presence is the server’s readiness marker.
-  for(const ext of extensions)renameSync(temp+ext,file+'.'+ext)
+  return publishRecording(file,temp,fleet?before:null)
 }
 
 export function revised(dir,id,description,at=Date.now()){
@@ -111,9 +121,9 @@ async function run(){
       const origin=reference?before:root
       if(!renderers.has(origin))renderers.set(origin,createRenderer({root:origin,profiles:join(dir,'profiles'),log}))
       const source=await scene(row,mode,before)
-      const previous=exists?readFileSync(file+'.mp4'):null
-      await capture(renderers.get(origin),source,file,row.id===4412&&!reference?row.seconds*.73:row.poster)
-      const changed=previous&&!previous.equals(readFileSync(file+'.mp4'))
+      const poster=row.id===4412&&!reference?row.seconds*.73:row.poster
+      const original=mode==='default'?join(dir,'media',row.id+'-before'):null
+      const changed=await capture(renderers.get(origin),source,file,poster,original)
       if(changed)revised(dir,row.id,values.description)
       else if(!reference&&values.description){
         const status=readStatus(dir)

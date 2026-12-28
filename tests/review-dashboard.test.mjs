@@ -1,18 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
 import {launch} from '../scripts/cdp.mjs'
 import {prepare,readStatus} from '../scripts/review/prepare.mjs'
-import {jobs,revised} from '../scripts/review/render.mjs'
-import {filterRows,nextReview,previewLink,reviews} from '../scripts/review/model.js'
+import {jobs,publishRecording,revised} from '../scripts/review/render.mjs'
+import {filterRows,nextReview,previewLink,referenceTime,reviews} from '../scripts/review/model.js'
 import {sequence,soundtrack} from '../scripts/review/sequence.mjs'
 import {sampleRate} from '../src/combat/mixer.js'
 import {reviewServer} from '../scripts/review/server.mjs'
 import {initialState} from '../src/ui/editorSettings.js'
+import {planCombat,readCombat} from '../src/api/index.js'
+import {classes} from '../src/combat/space/classes.js'
 
 function workspace(t){
   const dir=mkdtempSync(join(tmpdir(),'eteru-review-test-'))
@@ -69,6 +71,47 @@ test('the recorder, editor links, captions and selectable modes share a catalog'
   assert.throws(()=>jobs(list,{ids:'999999'}),/Unknown preview/)
   assert.throws(()=>jobs(list,{ids:'199',modes:'invalid'}),/Unknown mode/)
   assert.throws(()=>jobs(list,{ids:'199,833',description:'one'}),/one ID/)
+})
+
+test('the battle gallery covers every hull and the six new field designs at a valid poster time',t=>{
+  const {list}=workspace(t),hulls=new Set(),fields=new Set()
+  for(const row of list.filter(r=>r.element==='Space Combat')){
+    const plan=planCombat(readCombat(new URLSearchParams(row.query)))
+    assert.ok(row.poster>=0&&row.poster<plan.duration,String(row.id))
+    for(const unit of plan.units){
+      hulls.add(unit.key)
+      fields.add(unit.fieldId)
+    }
+  }
+  assert.deepEqual([...hulls].sort(),Object.keys(classes).sort())
+  for(const id of [5059,5060,5061,5062,5063,5064])assert.ok(fields.has(id),'field '+id)
+})
+
+test('battle references keep impact times and hold at the end while shield variants follow their phase',()=>{
+  assert.equal(referenceTime(5.2,12.58,9.28,true),5.2)
+  assert.equal(referenceTime(11,12.58,9.28,true),9.28)
+  assert.equal(referenceTime(0,12.58,9.28,true),0)
+  assert.equal(referenceTime(2,8,4,false),1)
+})
+
+test('the first complete battle stays available across identical and changed takes',t=>{
+  const {dir}=workspace(t)
+  const file=join(dir,'media','90012-default'),before=join(dir,'media','90012-before')
+  const temp=file+'.incoming.'
+  const extensions=['jpg','mp4','gif']
+  function take(name){
+    for(const ext of extensions)writeFileSync(temp+ext,name+'-'+ext)
+    return publishRecording(file,temp,before)
+  }
+  assert.equal(take('initial'),false)
+  assert.equal(take('initial'),false)
+  assert.ok(!existsSync(before+'.gif'))
+  assert.ok(take('revised'))
+  assert.ok(take('final'))
+  for(const ext of extensions){
+    assert.equal(readFileSync(before+'.'+ext,'utf8'),'initial-'+ext)
+    assert.equal(readFileSync(file+'.'+ext,'utf8'),'final-'+ext)
+  }
 })
 
 test('the 1080p reel uses valid scene times and seamless sample-accurate sound cuts',t=>{
@@ -186,7 +229,20 @@ test('browser: neutral review, vote with comment, advance, edit, previous feedba
   await p.evaluate("document.querySelector('dialog').close();document.querySelector('#battleTab').click()")
   await until("document.querySelector('#open').href.includes('combat=space')")
   assert.match(await p.evaluate("document.querySelector('h1').innerText"),/90012/)
-  assert.ok(await p.evaluate("!document.querySelector('#speaker').hidden"))
+  assert.ok(await p.evaluate("!document.querySelector('#speaker').hidden&&document.querySelector('#compare').hidden"))
+  // Exercise the UI contract without depending on a local MP4 encoder.
+  for(const mode of ['before','default'])writeFileSync(join(dir,'media','90012-'+mode+'.gif'),'ready')
+  await until("!document.querySelector('#compare').hidden")
+  await p.evaluate(`window.mainShot=document.querySelector('#pair video')
+    document.querySelector('#pause').click()
+    document.querySelector('#compare').click()
+    document.querySelector('#speaker').click()`)
+  assert.ok(await p.evaluate(`document.querySelectorAll('#pair video').length===2&&
+    document.querySelector('#pair video').muted&&!mainShot.muted&&
+    mainShot===document.querySelector('#pair figure:last-child video')&&
+    document.querySelector('#pair a').href.endsWith('90012-before.gif')`))
+  await p.evaluate("document.querySelector('#compare').click()")
+  assert.ok(await p.evaluate("document.querySelectorAll('#pair video').length===1&&document.querySelector('#pair video')===mainShot"))
   await p.evaluate("document.querySelector('#teamTab').click()")
   await until("!document.querySelector('#agents').hidden&&document.querySelector('main').hidden")
   assert.equal(readFileSync(join(dir,'notes.jsonl'),'utf8').trim().split('\n').length,2)
