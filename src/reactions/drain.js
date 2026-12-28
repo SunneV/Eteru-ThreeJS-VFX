@@ -176,7 +176,7 @@ export function drainCombat(group,plan,cast,colors){
     const holder=new T.Group()
     holder.name=window.blocked?'Ward absorption':'Mana return'
     group.add(holder)
-    const color=new T.Color().copy(cast.opponents[e.target].torso.material.color)
+    const color=new T.Color().copy(colors[1])
     const update=window.blocked?null:conduit(holder,color,compact,false)
     const flare=pulse(holder,color,compact)
     return [t=>{
@@ -189,7 +189,8 @@ export function drainCombat(group,plan,cast,colors){
         return
       }
       const hand=cast.hero.point('hand_R',socket)
-      color.copy(cast.opponents[e.target].torso.material.color).lerp(colors[2],.24).multiplyScalar(1.65)
+      // What comes back is the matter of the spell, not a white thread.
+      color.copy(colors[1]).lerp(colors[2],.22).multiplyScalar(.95)
       update(t,e.end,hand,p,fade(p,0,.065)*(1-fade(p,.96,1.14)),.88)
       flare(hand,.78,1.75*fade(p,.96,1)*(1-fade(t-window.arrival,0,.17)),p)
     }]

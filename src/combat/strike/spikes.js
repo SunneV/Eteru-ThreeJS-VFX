@@ -37,10 +37,10 @@ export function createSpikes(group,slots,colors,compact,nature,form){
     vertex:slotChunk+`
       varying vec2 p;
       varying vec4 roll;
-      varying float life,near,early;
+      varying float life,near,early,share;
       vec3 g_point,g_dir,g_front,g_side,g_up;
       vec4 g_dice;
-      float g_size,g_t,g_life,g_reach,g_seed,g_kind;
+      float g_size,g_t,g_life,g_reach,g_seed,g_kind,g_share;
       ${n.aim??'void aim(inout vec3 dir,inout float size,inout vec3 from){}'}
       ${n.place}
       void main(){
@@ -48,7 +48,7 @@ export function createSpikes(group,slots,colors,compact,nature,form){
         float age=uPoint[k].w;
         vec4 r=dice(aSeed,uCast[k].y);
         float kind=uCast[k].x;
-        g_kind=kind;g_dice=r;g_seed=uCast[k].y;g_reach=uAxis[k].w;
+        g_kind=kind;g_share=uShare[k];g_dice=r;g_seed=uCast[k].y;g_reach=uAxis[k].w;
         g_t=age-r.w*.05*(1.+kind)-uCast[k].w*r.y*.75-${delay};
         float span=${n.last??'(.34+.62*r.z)'};
         if(age<0.||g_t<-${delay}||g_t>span){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -82,13 +82,14 @@ ${form.flat?`        {vec3 off=cross(uLine[k].xyz,f);dir=normalize(dir-off*dot(d
         p=vec2(position.x,position.y);
         roll=r;
         near=1.-.7*life;
+        share=uShare[k];
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
       }`,
     fragment:`
       uniform vec3 uBody,uEdge,uCore,uTip;
       varying vec2 p;
       varying vec4 roll;
-      varying float life,near,early;
+      varying float life,near,early,share;
       ${n.fragment??splinter}
       void main(){
         // The three colours part at the edge, as through a cut of glass.
@@ -97,6 +98,7 @@ ${form.flat?`        {vec3 off=cross(uLine[k].xyz,f);dir=normalize(dir-off*dot(d
         if(max(mask.r,max(mask.g,mask.b))<.01)discard;
         float eaten=noise(vec2(p.x*2.6+roll.w*11.,p.y*9.+roll.x*23.))*.72+.28*noise(vec2(p.x*7.+roll.x*19.,p.y*2.3+roll.y*13.));
         gl_FragColor=paint(mask,inside.g,eaten,exp(-life*4.2));
+        gl_FragColor.rgb*=.25+.75*share;
         if(gl_FragColor.a<.004)discard;
       }`
   })

@@ -25,6 +25,8 @@ export function createBolts({group,c,plan,colors,tones}){
       // When the channel is filled again, and how strongly.
       again:Array.from({length:3},(_,i)=>[e.contact+(e.hold??.23)*(.22+.26*i+.12*returns()),.45+.5*returns()])}
   })
+  // Three channels side by side stay three channels, not one white wall.
+  for(const row of rows)row.share=rows.filter(o=>Math.abs(o.contact-row.contact)<.12).length**-.27
   const table=flightTable(rows),slots=table.slots
   const strokes=beamLanes(slots),lanes={...beamLanes(slots),uStart:{value:Array.from({length:slots},()=>new T.Vector4())}}
   if(!sky)createBeamFloor(root,lanes,tones,skin,slots)
@@ -72,7 +74,7 @@ export function createBolts({group,c,plan,colors,tones}){
       const start=e.index===0&&!sky&&row.b===b?muzzle:e.origin
       let power=since<0?.3+.2*u:.62+1.25*Math.exp(-since*15)
       for(const [at,gain] of row.again)if(t>at)power+=gain*Math.exp(-(t-at)*19)
-      power*=.86+.14*Math.sin(t*131+e.seed)
+      power*=(.86+.14*Math.sin(t*131+e.seed))*row.share
       const gone=sat(over/after1[skin])
       strokes.uFrom.value[slot].set(start.x,start.y,start.z,e.radius**.6*(sky?1.45:1))
       strokes.uTo.value[slot].set(e.end.x,e.end.y,e.end.z,e.seed%97*.137)
