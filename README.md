@@ -19,11 +19,12 @@
 
 <p align="center">
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?src=github"><strong>Open studio</strong></a> ·
+  <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1"><strong>Play Starfield Command</strong></a> ·
   <a href="https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1"><strong>Play Survival</strong></a> ·
   <a href="https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/latest">Download</a> ·
   <a href="#whats-new">What’s new</a> ·
   <a href="docs/STUDIO.md">Guide</a> ·
-  <a href="docs/STARFIELD.md">Starfield Command</a> ·
+  <a href="docs/STARFIELD.md">Flight manual</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -37,7 +38,11 @@
 
 ## Eteru Game
 
-Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield Command](docs/STARFIELD.md). Start in a fighter and commission a carrier or titan. Use the touch helm or press Space to undock and again to chart a jump. Customize each ship, launch fighters and manage six shield sectors. Train five crew specialties to level 100 across 512 contracts in eight systems and continue on free patrol. Open the effects from a battle directly in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) compares 23 hulls and captures feedback locally.
+[Eteru Game](https://sunnev.github.io/Eteru-ThreeJS-VFX/?games=1) opens two games built with the studio's effects. [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1) and [Eteru Starfield Command](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) each keep their own save in your browser.
+
+[![Meridian launches a salvo in Helion and a ringed ship breaks apart under the last beam.](docs/media/starfield-command.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1)
+
+On your [first flight](docs/STARFIELD.md#fly-the-first-contract), use the touch controls or press **Space** to undock. Press it again to chart a jump to **Ilyra**. Your fighter starts with a single railgun on the bow. Keep the target in its firing arc for all three shots, then turn a fresh shield sector toward the return fire.
 
 ## Effect highlights
 
@@ -62,6 +67,10 @@ Choose **Eteru Game** in the studio to play Eteru Survival or [Eteru Starfield C
 [More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
 
 ## What's new
+
+**v2026.12.30 · Eteru Starfield Command**
+
+[Take command of Shrike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) and work your way up to a carrier or a titan. Your crew comes with you. In battle, pause to plot a turn, shift power and line up a broadside. Afterward, open the effects you saw in Eteru VFX or use [fleet review](docs/REVIEW.md#fleet-review) to inspect all 23 ship designs.
 
 **v2026.12.29 · Through the door**
 

@@ -4,6 +4,13 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.30] - 2026-12-28 · Eteru Starfield Command
+
+- [Eteru Game](https://sunnev.github.io/Eteru-ThreeJS-VFX/?games=1) now offers two games with separate saves. Launch [Eteru Starfield Command](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) in your browser and fly the [first contract](docs/STARFIELD.md#fly-the-first-contract) with a mouse, keyboard or touch controls.
+- Command one ship at a time across 512 contracts, then continue on free patrol. Refit each hull in port, bring your crew to the next ship and launch fighter squadrons from equipped bays.
+- Manage six shield sectors, aim each battery within its own arc and use asteroids for cover. Pause combat to queue orders. A hit can disable a gun or breach the hull. Repair crews restore damaged systems and seal the leaks.
+- Inspect each weapon's damage per second against shields and hull, compare crew bonuses and open battle effects in Eteru VFX. The [fleet review](docs/REVIEW.md#fleet-review) lets you compare 23 ship designs and record feedback locally.
+
 ## [2026.12.29] - 2026-12-28 · Through the door
 
 - Watch a moth fly like a moth. [Moon Moth](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=2849) has three pairs of wings now, and each wing swings on its own hinge with its own weight. They unfold, shiver to warm up, clap over the back and glide, the front pair always a moment ahead of the others. The hardest flap throws off small moths, and at the end the big one falls apart into them.
