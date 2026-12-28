@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {softDepth} from '../blend.js'
+import {grit,gritTile} from '../spell/grit.js'
 import {instanced,live,slotChunk} from './slots.js'
 
 // The mass of a strike: one cloud that rolls out of the hit, over the ground
@@ -8,10 +9,11 @@ import {instanced,live,slotChunk} from './slots.js'
 // above them, the blow lights it from inside and the sky from outside, and it
 // tears into rags instead of fading. One march per strike, only in its box.
 const f=x=>Number(x).toFixed(3)
-const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:10.5,cool:2.7,sink:0,cover:1.35,late:.56,body:.1,
-  dark:'vec3(.012,.0105,.0115)',pale:'vec3(.05,.045,.045)',glow:'mix(uBody*.8,mix(uEdge,uCore*1.3,smoothstep(.55,1.,h)),smoothstep(.1,.65,h))',power:2.6,lamp:5,seam:1}
+const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,cover:1.35,late:.56,body:.1,
+  dark:'vec3(.012,.0105,.0115)',pale:'vec3(.05,.045,.045)',power:2.6,lamp:5}
 
-export function createPlume(group,slots,colors,compact,nature){
+// `wait` is how long a ball of power still holds it in, with zero for no ball.
+export function createPlume(group,slots,colors,compact,nature,wait=0){
   const n={...plain,...nature.plume}
   const vertex=slotChunk+`
     varying vec3 eye,exitPoint,middle,half1;
@@ -19,7 +21,8 @@ export function createPlume(group,slots,colors,compact,nature){
     varying vec2 lean;
     void main(){
       int k=int(aSlot);
-      float t=uPoint[k].w-${f(nature.delay??0)},hold=uCast[k].w;
+      float t=uPoint[k].w-${f((nature.delay??0)+wait)},hold=uCast[k].w;
+      ${wait?'// What a beam feeds goes off when the beam ends.\n      if(hold>.2){t-=hold;hold=0.;}':''}
       if(t<=0.||t>=1.66+hold){gl_Position=vec4(2.,2.,2.,1.);return;}
       // As long as a beam feeds it the cloud stays open.
       age=min(t,.42)+.3*clamp(t-.42,0.,hold)+max(0.,t-.42-hold)*(1.24-.3*min(hold,1.24))/1.24;
@@ -28,8 +31,10 @@ export function createPlume(group,slots,colors,compact,nature){
       half1=vec3(size,size*${f(n.tall)},size);
       vec3 base=uPoint[k].xyz;
       base.y=mix(base.y-half1.y*.45,0.,lowOf(base.y));
-      middle=base+vec3(0.,half1.y,0.);
       lean=uAxis[k].xz;
+      // It still has the way of what brought it, so it opens behind the body.
+      base.xz+=lean*size*.34*(1.-exp(-t*4.5))*step(uCast[k].x,.5);
+      middle=base+vec3(0.,half1.y,0.);
       exitPoint=position;eye=(cameraPosition-middle)/half1;
       gl_Position=projectionMatrix*viewMatrix*vec4(middle+position*half1,1.);
     }`
@@ -39,8 +44,7 @@ export function createPlume(group,slots,colors,compact,nature){
       varying vec3 eye,exitPoint,middle,half1;
       varying float age,seed,share;
       varying vec2 lean;
-      float open,late,big,pit;
-      float gyre(vec3 q){return dot(sin(q),cos(q.zxy));}
+      float open,late,big,pit,tiny;${grit}
       float join(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
       mat2 spin(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
       // Below zero inside the cloud. q is in radii of the box, up from the floor.
@@ -77,13 +81,18 @@ export function createPlume(group,slots,colors,compact,nature){
         // Far from the folds there is nothing to work out.
         if(d>.26)return (d-.18)*.83;
         vec3 s=vec3(q.xz/max(r,.02)*(ring.x+v.x),ring.y+v.y).xzy*${f(n.freq)}*min(1.,.55+half1.x*.06)+vec3(seed,seed*.37,-seed*.61);
-        s+=.7*sin(s.yzx*.83+age*1.7);
-        big=abs(gyre(s));
-        pit=abs(gyre(s*2.17+3.1));
-        d-=.1*(big-.6)+.052*(pit-.55);
-        if(fine>.5)d-=.026*(abs(gyre(s*4.3+age))-.5);
+        // Round billows with sharp folds between them, smaller ones on their
+        // backs and crumbs on those: what an explosion is built of.
+        vec4 a1=grit(s+vec3(0.,-age*.7,0.));
+        vec3 s2=s*2.2+(a1.yzw-.5)*1.3+vec3(0.,-age*1.2,0.);
+        vec4 a2=grit(s2);
+        big=min(1.,abs(2.*a1.x-1.)*1.7);
+        pit=min(1.,abs(2.*a2.x-1.)*1.7);
+        d-=.15*(big-.4)+.075*(pit-.4);
+        tiny=.4;
+        if(fine>.5){tiny=min(1.,abs(2.*grit(s2*2.4+(a2.yzw-.5)*1.4).x-1.)*1.7);d-=.036*(tiny-.4);}
         // It is eaten from its thin places inwards.
-        return (d+late*(.17+.13*gyre(s*.61+7.)+.09*gyre(s*1.57-age*2.)))*.83;
+        return (d+late*(.2+.75*(a1.z-.5)+.45*(a2.y-.5)))*.72;
       }`
   const enter=from=>`
         vec3 ray=normalize(exitPoint-eye);
@@ -94,7 +103,7 @@ export function createPlume(group,slots,colors,compact,nature){
         const float tall=${f(n.tall)};
         vec3 p=exitPoint-ray*(span-.03*${from});`
   const material=fxMaterial({
-    uniforms:{...slots.uniforms,uShade:{value:colors.shade},uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core},uTip:{value:colors.accent}},
+    uniforms:{...slots.uniforms,uGrit:{value:gritTile()},uShade:{value:colors.shade},uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core},uTip:{value:colors.accent}},
     transparent:true,depthWrite:false,side:T.BackSide,
     blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
     defines:{STEPS:compact?18:34},fragmentChunks:['hash21_a'],
@@ -102,33 +111,38 @@ export function createPlume(group,slots,colors,compact,nature){
     fragment:`${field}
       void main(){
 ${enter('hash(gl_FragCoord.xy)')}
-        // Smoke comes out dark and catches the fire a moment later. In the first
-        // frames the flash is the only white thing, and close blows share it.
-        float heat=exp(-age*${f(n.cool)})*mix(.22,1.,smoothstep(.03,.24,age))*mix(.45,1.,share),alpha=0.,unit=length(ray*vec3(1.,tall,1.));
+        // It is all fire at first. Then soot closes over it, from the backs of the
+        // billows down into the folds, and in there it goes on burning.
+        float heat=exp(-age*${f(n.cool*.62)})*mix(.5,1.,smoothstep(.02,.15,age))*mix(.5,1.,share),alpha=0.,unit=length(ray*vec3(1.,tall,1.));
+        float shut=mix(1.25,.06,1.-exp(-max(0.,age-.05)*${f(n.char)}*1.9));
         // A small puff is thinner than a big cloud, not a small copy of it.
         float thin=clamp(6.2/half1.x,1.,2.4);
         vec3 color=vec3(0.),first=p;
         const vec3 key=normalize(vec3(-.38,.84,.39));
         for(int i=0;i<STEPS;i++){
           vec3 q=vec3(p.x,(p.y+1.)*tall,p.z);
-          float d=dot(p.xz,p.xz)<1.?cloud(q,1.):.05,fold=big,small=pit;
+          float d=dot(p.xz,p.xz)<1.?cloud(q,1.):.05,fold=big,small=pit,crumb=tiny;
           float mass=1.-smoothstep(-(.034+.12*late)*thin,(.016+.05*late)*thin,d),pace=max(.026,d>0.?d*.72:-d*.35);
           if(mass>.004){
             vec3 inward=vec3(lean.x*.08,.1,lean.y*.08)-q;
             float far=length(inward);
             // The slope of each billow towards the sky, and what stands above it.
             float slope=clamp((cloud(q+key*.022,1.)-d)/.022,-1.,1.),above=max(0.,-cloud(q+key*.11,0.));
-            float sun=max(0.,.25+.75*slope)*exp(-above*16.),crease=smoothstep(.02,.5,fold)*(.35+.65*smoothstep(0.,.42,small));
-            float h=clamp(heat*(1.3-1.75*far)+heat*.42*exp(-fold*4.5),0.,1.);
+            float sun=max(0.,.25+.75*slope)*exp(-above*16.),height1=fold*.55+small*.3+crumb*.15,crease=smoothstep(.02,.5,fold)*(.35+.65*smoothstep(0.,.42,small));
+            float soot=smoothstep(shut-.16,shut+.14,height1);
+            float h=heat*(1.55-1.1*far)*(1.-.5*height1)+.22*heat*(1.-soot);
             // Black where the light does not reach, and the folds keep it out.
-            vec3 smoke=mix(${n.dark},${n.pale},crease*(.35+.65*sun));
-            vec3 lit=smoke*(vec3(.66,.74,.85)*(.16+2.1*sun)+vec3(.1,.13,.18)*(.2+.8*min(1.,q.y*1.8)))*mix(.2,1.15,crease);
-            lit+=(smoke+.005)*mix(uShade*.6+uBody*.5,uEdge,exp(-far*4.5))*((1.-.7*sun)*heat*${f(n.lamp)}/(.07+4.4*far*far));
-            // The seams between the folds look into the fire.
-            lit+=(${n.glow})*h*h*(${f(n.body)}+.9*exp(-far*far*22.)+exp(-fold*6.5)*2.2*${f(n.seam)})*${f(n.power)}*(1.-.6*sun);
+            vec3 smoke=mix(${n.dark},${n.pale},crease*(.35+.65*sun)*(.7+.6*crumb));
+            vec3 lit=smoke*(vec3(.66,.74,.85)*(.12+2.3*sun)+vec3(.1,.13,.18)*(.2+.8*min(1.,q.y*1.8)))*mix(.16,1.15,crease);
+            lit+=(smoke+.004)*mix(uShade*.6+uBody*.5,uEdge,exp(-far*4.5))*((1.-.7*sun)*heat*${f(n.lamp)}/(.07+4.4*far*far));
+            // What burns has the colour of its heat: white, its own, dark red.
+            vec3 fire1=mix(uShade*.35,uBody,smoothstep(.04,.34,h));
+            fire1=mix(fire1,uEdge*1.25,smoothstep(.34,.72,h));
+            fire1=mix(fire1,uCore*1.7,smoothstep(.78,1.25,h));
+            lit=mix(fire1*h*${f(n.power)}*(.55+.75*(1.-crumb)),lit,soot);
             ${n.extra??''}
             // It never gets as bright as the blow itself.
-            lit*=1.9/(1.9+max(lit.r,max(lit.g,lit.b)));
+            lit*=2.6/(2.6+max(lit.r,max(lit.g,lit.b)));
             float a=1.-exp(-mass*pace*${f(24*n.cover)}/(thin*thin));
             if(alpha<.06)first=p;
             color+=(1.-alpha)*a*lit;
@@ -148,7 +162,7 @@ ${enter('hash(gl_FragCoord.xy)')}
   // Mist and light have to know that a body stands here. It is told to them
   // last, when everything that flies through the cloud has been drawn.
   const solid=fxMaterial({
-    uniforms:slots.uniforms,side:T.BackSide,colorWrite:false,transparent:true,
+    uniforms:{...slots.uniforms,uGrit:{value:gritTile()}},side:T.BackSide,colorWrite:false,transparent:true,
     defines:{STEPS:compact?10:18},fragmentChunks:['hash21_a'],vertex,
     fragment:`${field}${softDepth}
       void main(){

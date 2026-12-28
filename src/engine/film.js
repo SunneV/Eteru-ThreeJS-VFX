@@ -160,8 +160,10 @@ export function createFilm(renderer){
     a.shaft.value=black?0:post.shaft??0
     a.rush.value=rush
     a.impactRay.value.set(.5,.5,0)
-    if(post.blur>.001&&post.contact&&projectContact(s,camera,post.contact))
-      a.impactRay.value.set(.5+point.x*.5,.5+point.y*.5,post.blur)
+    // The rays need to know where the light stands also when nothing smears.
+    const smear=Math.max(post.blur??0,(post.shaft??0)>.001?.002:0)
+    if(smear>.001&&post.contact&&projectContact(s,camera,post.contact))
+      a.impactRay.value.set(.5+point.x*.5,.5+point.y*.5,smear)
     a.fringe.value=(s.fringe??0)+.33*impact
     a.softness.value=s.softness??0
     a.facets.value=s.facets??0

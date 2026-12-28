@@ -60,8 +60,8 @@ export function createCrown(group,slots,colors,compact,nature){
       void main(){
         vec2 q=vec2(p.x*2.1+roll.x*37.,p.y*1.15-age*1.1+roll.y*19.);
         float bend=fbm(q*1.3);
-        float streak=fbm(vec2(p.x*7.5+bend*2.4+roll.z*29.,p.y*1.7-age*1.6));
-        float fine=noise(vec2(p.x*23.+bend*3.,p.y*4.5+roll.w*17.));
+        float streak=fbm(vec2(p.x*3.4+bend*3.2+roll.z*29.,p.y*2.6-age*1.6));
+        float fine=noise(vec2(p.x*9.+bend*5.,p.y*7.+roll.w*17.));
         float body=streak*.72+fine*.28;
         float side=1.-smoothstep(.25,1.,abs(p.x)+.35*(bend-.5));
         float tip=1.-smoothstep(.55+.35*body,.72+.35*body,p.y);

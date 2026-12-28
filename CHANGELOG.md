@@ -11,6 +11,10 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Stand in front of black smoke. Every blast rolls out in dark billows with their own shadows, and the fire looks through the seams between them: soot for fire, a night storm for the moon, steel for ice.
 - See the weight. Fire gathers speed, ice is thrown hard and coasts, the moon hangs and falls. A spell stretches in flight and is pressed flat against what it hits. The caster winds up, goes with the throw and is kicked back, and whoever is hit is held for three frames before the body goes.
 - Look closer. Outlines are smooth, mist runs softly into every body, sparks are round and thin out. A meteor of fire melts the ground and leaves it to cool, one of ice throws up water that the ground drinks.
+- Get hit like in the big anime fights. A strong spell stands as a ball around its target for a few frames: a piece of the sun, a cracking moon, a crystal, a black hole. Then it bursts, burns and closes itself in black smoke. A beam feeds that ball until it goes off.
+- See power go on. Fire, frost and moonlight part around the body, close behind it and run on as a streak, and the one who was hit is carried along.
+- Call a [Sky Pillar](docs/COMBAT.md#implementation-and-extension) down properly. Stones float, energy climbs around the caster into the sky, the clouds turn and an eye opens over the target before the pillar falls.
+- Look at real matter. Fireballs are flames, meteors are broken rock with fire in the cracks, ice is a cluster of clear needles, the moon has craters. Arrows cut the air and leave their wake standing in it: two woven bands for the moon, a sheet of ice that cracks and drops, a black thread that winds itself up.
 - Hold your breath for the big ones. A beam finds its target as a thin needle, then breaks loose at full width. The world goes dark around a spell in flight, the blow lights it up again, a rolling cloud with real shadows rises, and the ground shakes.
 
 ## [2026.12.30] - 2026-12-28 · Eteru Starfield Command

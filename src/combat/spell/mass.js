@@ -2,8 +2,8 @@ import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {softDepth} from '../blend.js'
 import {createHeart} from './body.js'
-import {createCrystals} from './crystals.js'
-import {masses,rock} from './masses.js'
+import {grit,gritTile,crater} from './grit.js'
+import {bodies,fallen} from './masses.js'
 import {dealt,layer,tableChunk} from './table.js'
 
 // The body of a projectile and everything it drags behind it are one mass. The
@@ -15,9 +15,8 @@ import {dealt,layer,tableChunk} from './table.js'
 // blade/masses.js.
 const f3=x=>Number(x).toFixed(3)
 
-export function createMass(group,table,tones,skin,{compact=false,far=1,stone=false,slim=1,blade=null,order=3}={}){
-  // A slim one is drawn out to a point: the same matter, shot from a bow.
-  const m=blade?blade.masses[skin]:stone?rock:masses[skin],wide=f3(m.wide/slim),nose=f3(m.nose*slim),steps=compact?(m.hollow||m.vapour?18:24):(m.hollow||m.vapour?42:m.steps??46)
+export function createMass(group,table,tones,skin,{compact=false,far=1,matter,blade=null,order=3}={}){
+  const m=blade?blade.masses[skin]:matter,wide=f3(m.wide),nose=f3(m.nose),steps=compact?(m.hollow||m.vapour?18:24):(m.hollow||m.vapour?42:m.steps??46)
   const field=`
       uniform mat4 projectionMatrix;
       uniform vec3 uShade,uBody,uEdge,uCore,uTip;
@@ -25,38 +24,34 @@ export function createMass(group,table,tones,skin,{compact=false,far=1,stone=fal
       varying vec3 exitPoint,eye,fore,aside;
       varying vec4 state,mood,sag;
       // The pull is zero on the staff and one in full flight.
+      varying vec2 rise;
       float share,grain,len,pull,seed,x,f,s;
 ${softDepth}
       float gyre(vec3 q){return dot(sin(q),cos(q.zxy));}
       float fold(vec3 q){return gyre(q)+.5*gyre(q*2.1+1.7);}
       float join(float a,float b,float k){float h=max(0.,k-abs(a-b))/k;return min(a,b)-h*h*k*.25;}
       // A shallow bowl with a bright lip.
-      float crater(vec3 g){
-        vec3 i=floor(g);
-        vec2 r=vec2(hash(i.xy+i.z*7.3),hash(i.yz+i.x*3.9));
-        float l=length(g-i-.5-.3*vec3(r-.5,r.x*r.y-.25)),wide=.12+.24*r.y;
-        return .22*exp(-pow((l-wide)*17.,2.))-.24*(1.-smoothstep(wide*.55,wide,l));
-      }
-      // A rope of the radius R that begins in the head and ends with the tail.
+${crater}      // A rope of the radius R that begins in the head and ends with the tail.
       float trail(float x,float l,float R){
         float over=max(max(0.,-x),x-len);
         return over>0.?length(vec2(max(0.,l-R),over)):l-R;
       }
+${m.own?grit+'\n      '+m.own:''}
       float shape(vec3 q){
-        x=q.x${slim>1?`<0.?q.x*${f3(1/slim)}:q.x`:''};f=clamp(x/len,0.,1.);s=state.z-x;
-        vec2 c=(q.yz-sag.xy*4.*f*(1.-f))${slim>1?`*${f3(slim)}*(1.+.7*max(0.,-x))`:''};
+        x=q.x;f=clamp(x/len,0.,1.);s=state.z-x;
+        vec2 c=(q.yz-sag.xy*4.*f*(1.-f)-rise*f*f);
         share=smoothstep(-.1,1.1,x);
         ${m.shape}
       }
       // Hit things are eaten from their thin places.
-      float skin(vec3 q){return (shape(q)+sag.w*(.55+.25*grain))${slim>1?'*'+f3(1/slim):''};}`
+      float skin(vec3 q){return shape(q)+sag.w*(.55+.25*grain);}`
   // How much it gives. Stone and ice do not, a blade keeps its edge.
-  const give=blade||slim>1?0:m.give??1
+  const give=blade?0:m.give??1
   // The box in body sizes: behind the nose, and as wide as the bend of the way.
   const box=blade?`vec3 low=vec3(-.14,-1.14,-${wide}),high=vec3(state.x+${f3(blade.bend)}+.1,1.14,${wide});`:
-    `vec3 low=vec3(-${nose},-vec2(${wide})+min(vec2(0.),sag.xy)),high=vec3(state.x+.35,vec2(${wide})+max(vec2(0.),sag.xy));`
+    `vec3 low=vec3(-${nose},-vec2(${wide})+min(min(vec2(0.),sag.xy),rise)),high=vec3(state.x+.35,vec2(${wide})+max(max(vec2(0.),sag.xy),rise));`
   const start=`
-        len=state.x;pull=smoothstep(1.2,2.8,len);seed=state.w;
+        len=state.x;pull=smoothstep(1.2,2.8,len);seed=state.w;${m.begin??''}
         vec3 ray=normalize(exitPoint-eye),inv1=1./(ray+vec3(.000001)*(1.-abs(sign(ray))));
         ${box}
         vec3 a0=(low-eye)*inv1,a1=(high-eye)*inv1,near3=min(a0,a1),far3=max(a0,a1);
@@ -85,7 +80,7 @@ ${softDepth}
         if(hit)for(int i=0;i<2;i++)bestAt+=skin(eye+ray*bestAt);
         if(cover<.02)discard;
         vec3 q=eye+ray*bestAt;
-        const vec2 e=vec2(1.,-1.)*.012;
+        const vec2 e=vec2(1.,-1.)*${f3(m.eps??.012)};
         vec4 near4=vec4(skin(q+e.xyy),skin(q+e.yyx),skin(q+e.yxy),skin(q+e.xxx));
         vec3 n=normalize(e.xyy*near4.x+e.yyx*near4.y+e.yxy*near4.z+e.xxx*near4.w+vec3(.000001));
         // How much of it lies behind this spot: thick is hot and thin is cool.
@@ -105,14 +100,16 @@ ${softDepth}
   const vapour=`
       void main(){${start}
         // Thick flame: the eye goes in until enough of it stands in the way.
-        const float pace=${blade?'1.3':'2.6'}/float(STEPS);
+        // Every pixel takes steps of its own length, or the steps show as rings.
+        float own2=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),own1=.82+.36*own2,pace=${blade?'1.3':'2.6'}/float(STEPS)*own1;
         float cover=0.,heat=mood.y,body=-1.;
         vec3 sum=vec3(0.);
-        at+=hash(gl_FragCoord.xy)*pace;
+        at+=own2*pace;
         for(int i=0;i<STEPS;i++){
           vec3 q=eye+ray*at;
+          ${m.wall?`if(${m.wall}){cover+=.0001;break;}`:''}
           float d=skin(q);
-          if(d>.05){at+=max(d*.62,.03);if(at>end)break;continue;}
+          if(d>.05){at+=max(d*.62,.03)*own1;if(at>end)break;continue;}
           float thick=smoothstep(.05,-.08,d)*${blade?'42.':'19.'};
           vec3 light=vec3(0.);
           ${m.paint}
@@ -154,20 +151,24 @@ ${softDepth}
         gl_FragColor=vec4(sum,cover);
       }`
   const material=fxMaterial({
-    uniforms:{...table.uniforms,...tones,...(blade&&{uTilt:blade.tilt})},side:T.BackSide,transparent:true,depthWrite:!m.hollow,
+    uniforms:{...table.uniforms,...tones,...(m.own&&{uGrit:{value:gritTile()}}),...(blade&&{uTilt:blade.tilt})},side:T.BackSide,transparent:true,depthWrite:!m.hollow,
     blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-    defines:{STEPS:steps,SLIM:slim>1?1:0,FINE:blade?'15.':'8.5'},fragmentChunks:['hash21_a'],
+    defines:{STEPS:steps,FINE:blade?'15.':'8.5'},fragmentChunks:['hash21_a'],
     vertex:tableChunk(table.slots)+`
       ${blade?`uniform vec4 uTilt[${table.slots}];`:''}
       varying vec3 exitPoint,eye,fore,aside;
       varying vec4 state,mood,sag;
+      varying vec2 rise;
       void main(){
         int k=int(aSlot);
         float row=uRow[k];
         if(row<0.||uMood[k].x<=0.){nowhere();return;}
         const float span=${f3(m.span*far)};
         vec4 when=cell(row,0.);
-        float size=cell(row,1.).x*uMood[k].x,now=min(uTime,when.z),from=max(when.x,min(uTime-span,when.z)),gone=clamp((uTime-when.z)/span,0.,1.);
+        // What meets a shield is stopped and spreads on it. What meets a body goes on
+        // around it, so its tail runs into the hit and nothing is left in front.
+        float through=step(1.5,cell(row,2.).w),late1=max(0.,uTime-when.z),ends=span*mix(1.,.5,through);
+        float size=cell(row,1.).x*uMood[k].x,now=min(uTime,when.z),from=max(when.x,min(uTime-span+late1*through,when.z)),gone=clamp(late1/ends,0.,1.);
         if(gone>=1.){nowhere();return;}
         vec3 head=uTime<when.z?uHead[k].xyz:flown(row,when,when.z).xyz,tail=head,half1=head;
         float run=0.,pull1=1.;
@@ -176,7 +177,7 @@ ${softDepth}
           run=flown(row,when,now).w/size;
           ${give?`// It is drawn long by its own speed, swings after the hand lets go and
           // is pressed flat against what it hits.
-          float fast=(run-flown(row,when,max(when.x,now-.03)).w/size)/.03,free=uTime-when.x,hit=smoothstep(0.,.3,gone);
+          float fast=(run-flown(row,when,max(when.x,now-.03)).w/size)/.03,free=uTime-when.x,hit=smoothstep(0.,.3,gone)*(1.-.8*through);
           pull1=1.+${f3(give)}*(.36*smoothstep(8.,55.,fast)+.3*exp(-free*8.)*sin(free*30.));
           pull1=mix(pull1,${f3(1-.6*give)},hit);size*=1.+${f3(.42*give)}*hit;run=flown(row,when,now).w/size;`:''}
         }
@@ -191,9 +192,12 @@ ${softDepth}
         aside=normalize(aside-fore*dot(aside,fore));up2=cross(aside,fore);
         size*=lean.w;`:''}
         vec3 bend=(half1-.5*(head+tail))/size;
-        sag=vec4(${blade?'vec2(0.)':'clamp(vec2(dot(bend,aside),dot(bend,up2)),-3.,3.)'},pull1,gone*gone${blade?'*.5':''});
+        sag=vec4(${blade?'vec2(0.)':'clamp(vec2(dot(bend,aside),dot(bend,up2)),-3.,3.)'},pull1,gone*gone*(1.-.6*through)${blade?'*.5':''});
+        // Heat rises, cold and heavy vapour sinks, and the end has done so longest.
+        float aired=clamp(uTime-when.x,0.,span);
+        rise=vec2(aside.y,up2.y)*${f3((m.lift??0)*.5)}*aired*aired/size;
         // What hits is pressed flat and wide before it is gone.
-        size*=1.+.35*gone;
+        size*=1.+.35*gone*(1.-through);
         mood=uMood[k];
         // The folds are left in the air, and the air holds most of them back.
         // At rest it is a drop as long as it is wide.
@@ -210,9 +214,9 @@ ${softDepth}
 }
 
 // The whole body of a spell: the mass and what is set into its head.
-export function createBody(group,table,tones,skin,{compact=false,small=false,crystals=30,order=3,...rest}={}){
-  createMass(group,table,tones,skin,{compact:compact||small,order,...rest})
-  if(skin==='ice')createCrystals(group,table,tones,{count:Math.round(crystals*(compact?.47:1))})
+export function createBody(group,table,tones,skin,{compact=false,small=false,order=3,sky=false,layers=(sky?fallen[skin]:null)??bodies[skin],...rest}={}){
+  // What is solid is drawn first. What pours off it ends where it begins.
+  layers.forEach((matter,i)=>createMass(group,table,tones,skin,{compact:compact||small,matter,order:order-layers.length+1+i,...rest}))
   // A star burns through the gold, the light of a hole stands behind the tar.
   if(skin==='light')createHeart(group,table,tones,skin)
   if(skin==='eclipse')createHeart(group,table,tones,skin,{order:order-1})

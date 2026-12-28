@@ -48,7 +48,7 @@ export function createVolleys({group,c,plan,cast,eventsByBeat,colors,tones}){
   const table=flightTable(rows),few={compact,share:.42}
   const leaves=flightTable(plan.events.filter(e=>!e.secondary).map(e=>({e,launch:e.launch,contact:e.launch+.05,finish:e.launch+.05,from:e.launch,to:e.launch+.6,
     size:.2*e.radius,weight:e.radius,at:(t,out)=>out.copy(e.origin)})))
-  createBody(root,table,tones,skin,{compact,small:true,crystals:14,far:variant==='rain'?1.1:.72})
+  createBody(root,table,tones,skin,{compact,small:true,far:variant==='rain'?1.1:.72})
   // The floor answers only to what flies along it, not to what hangs above.
   const along=variant==='rain'?null:flightTable(rows.map(row=>({...row,launch:row.e.launch,from:row.e.launch})))
   if(along)createTrace(root,along,tones,skin,{compact:true,wide:1.3,low:.6,pool:.45})

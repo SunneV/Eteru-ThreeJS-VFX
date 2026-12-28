@@ -3,6 +3,16 @@
 export const ice={
   // The picture goes cold and still. Nothing is smeared.
   picture:{dip:.24,flash:.1,bloom:.22,blur:.35,impact:.5},
+  // A crystal that stood up in an instant. It breaks along its own faces.
+  dome:{grain:2.,tear:1.12,detail:2,wobble:0,shell:true,look:`
+        vec3 flat1=normalize(cross(dFdx(place1),dFdy(place1)));
+        flat1*=sign(dot(flat1,ray));
+        vec2 chip=broken(n*4.3+seed*1.7);
+        float slant=1.-abs(dot(flat1,ray)),frost=smoothstep(.35,.8,a2.x*.6+a3.x*.4),seam=exp(-chip.x*34.)*.7;
+        float shine=pow(max(0.,dot(flat1,normalize(ray+vec3(-.4,.8,.3)))),40.);
+        light=mix(uShade,uBody,.3+.5*a1.x)*(.2+.5*power)+uEdge*(slant*slant*1.2+seam+frost*.35)*power+uCore*(shine*(.4+1.2*frost)+back*pow(face,3.)*1.3*power);
+        alpha=min(1.,mix(.1+.75*slant*slant+.5*seam+.4*frost+shine*.5,.6,back));light*=mix(alpha,1.,back);
+        eaten=.2+.8*chip.y;`},
   spikes:{count:72,last:'(1.02+.5*r.y)',segments:6,
     aim:`
       void aim(inout vec3 dir,inout float size,inout vec3 from){
@@ -50,8 +60,7 @@ export const ice={
         return vec4(col*body,body*(.6+.3*rim));
       }`},
   // Cold air is heavy: it pours outwards and stays on the ground.
-  plume:{tall:.55,rise:.3,spread:1.16,roll:1.7,cool:3.2,dark:'vec3(.012,.026,.045)',pale:'mix(vec3(.15,.225,.3),uEdge,.08)',power:.9,lamp:1.1,seam:.5,cover:1.1,puffs:9,cap:.25,
-    glow:'mix(uBody,uCore,h)'},
+  plume:{tall:.55,rise:.3,spread:1.16,roll:1.7,cool:3.2,dark:'vec3(.012,.026,.045)',pale:'mix(vec3(.15,.225,.3),uEdge,.08)',power:.9,lamp:1.1,cover:1.1,puffs:9,cap:.25},
   crown:{shift:5.31,rise:.32,stop:2.4,dust:'mix(uBody*.5+uEdge*.25,uCore,.3+.5*edge)',cover:.46},
   rubble:{count:64,glass:1},
   embers:{count:170,path:`

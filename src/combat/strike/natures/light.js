@@ -2,6 +2,12 @@
 // draw a rosette of gold on the floor that comes apart into motes that rise.
 export const light={
   picture:{dip:.4,flash:.2,bloom:.5,blur:.6,impact:.4,veil:.2},
+  // Nothing but light: round, even, with rays standing in it.
+  dome:{grain:1.5,look:`
+        vec4 ray1=grit(vec3(atan(n.z,n.x)*5.1,n.y*1.3,seed));
+        light=mix(uEdge*.9,uCore*1.9,smoothstep(.15,.95,face+.35*(ray1.x-.5)))*deep*(.35+.9*power);
+        alpha=deep;
+        eaten=eaten*.7+.3*face;`},
   spikes:{count:60,last:'(.42+.5*r.z)',
     aim:`
       void aim(inout vec3 dir,inout float size,inout vec3 from){
@@ -36,7 +42,7 @@ export const light={
         return vec4(col*mask.g*fade,mask.g*fade*.55);
       }`},
   // A bright cloud, gilded from within.
-  plume:{rise:1.35,spread:.9,roll:2.4,cool:2.4,dark:'vec3(.03,.018,.009)',pale:'mix(vec3(.05,.037,.024),uEdge*.4,.07)',power:2.6,lamp:1.8,seam:1.3,cover:1.,puffs:7,cap:.9},
+  plume:{rise:1.35,spread:.9,roll:2.4,cool:2.4,dark:'vec3(.03,.018,.009)',pale:'mix(vec3(.05,.037,.024),uEdge*.4,.07)',power:1.5,lamp:1.8,cover:1.,puffs:7,cap:.9},
   crown:{shift:17.9,rise:2.1,count:26,dust:'mix(uBody*.5,uEdge,.35+.5*edge)',cover:.42},
   rubble:{count:44},
   embers:{count:190,path:`

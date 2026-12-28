@@ -1,23 +1,18 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
+import {stoneGeometry,stoneSurface,stoneTones} from '../stone.js'
 import {instanced,slotChunk} from './slots.js'
 
 // Dark pieces in front of the light give a strike its scale. They fly on one
 // ballistic path each, so a scrubbed timeline finds them where they belong.
-export function createRubble(group,slots,colors,compact,nature){
+export function createRubble(group,slots,colors,compact,nature,skin){
   const n=nature.rubble??{},f=x=>Number(x).toFixed(3)
-  const stone=new T.IcosahedronGeometry(1,0),at=stone.attributes.position
-  for(let i=0;i<at.count;i++){
-    const x=at.getX(i),y=at.getY(i),z=at.getZ(i),k=.8+.3*Math.sin(x*7.1+y*4.3-z*5.9)
-    at.setXYZ(i,x*k*1.25,y*k*.72,z*k)
-  }
-  stone.deleteAttribute('uv')
-  stone.computeVertexNormals()
+  const stone=stoneGeometry(compact?1:3,23)
   const material=fxMaterial({
-    uniforms:{...slots.uniforms,uBody:{value:colors.body},uEdge:{value:colors.edge}},
+    uniforms:{...slots.uniforms,...stoneTones(skin),uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core}},
     vertex:slotChunk+`
-      varying vec3 face,toward,seen;
-      varying float heat;
+      varying vec3 face,toward,spot,at;
+      varying float heat,seed,big;
       mat3 turn(vec3 n,float a){
         float c=cos(a),s=sin(a);
         vec3 q=n*(1.-c);
@@ -43,26 +38,21 @@ export function createRubble(group,slots,colors,compact,nature){
         float size=reach*(.006+.026*pow(r.w,3.))*(1.-gone);
         center.y=max(size*.5,y0+rise*air-.5*g*air*air+hop);
         mat3 spin=turn(normalize(r.xyz-.5),(air+.3*slide)*(4.+13.*r.x)+r.y*6.);
-        vec3 world=center+spin*(position*size);
-        face=normalize(spin*normal);
+        // No two are alike: long ones, flat ones and lumps.
+        vec3 cut=vec3(.75+.6*r.x,.7+.5*r.w,.7+.6*r.z);
+        vec3 world=center+spin*(position*cut*size);
+        face=normalize(spin*(normal/cut));at=position*cut;seed=fract(r.x*7.+r.y);big=size;
         toward=uPoint[k].xyz-center;
-        seen=cameraPosition-world;
+        spot=world;
         heat=exp(-age*2.6);
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
       }`,
-    fragment:`
-      uniform vec3 uBody,uEdge;
-      varying vec3 face,toward,seen;
-      varying float heat;
+    fragment:stoneSurface+`
+      uniform vec3 uBody,uEdge,uCore;
+      varying vec3 face,toward,spot,at;
+      varying float heat,seed,big;
       void main(){
-        float d=length(toward);
-        float lit=max(0.,dot(face,toward/max(.01,d)))/(1.+.16*d*d);
-        float sky=.5+.5*face.y;
-        vec3 col=vec3(.011,.013,.018)+vec3(.018,.024,.034)*sky;
-        col+=mix(uBody,uEdge,heat)*lit*heat*3.4;
-        ${n.glass?`float bevel=1.-abs(dot(face,normalize(seen)));
-        col=mix(uBody*.3,uEdge*.75,sky)*(.3+.5*bevel)+uEdge*pow(bevel,3.)*.9+uEdge*lit*heat*1.6;`:''}
-        gl_FragColor=vec4(col,1.);
+        gl_FragColor=vec4(stoneLight(at,seed,spot,normalize(face),big,heat,toward,heat,uBody,uEdge,uCore),1.);
       }`
   })
   const mesh=new T.Mesh(instanced(stone,Math.round((n.count??90)*(compact?.3:1)),undefined,3),material)

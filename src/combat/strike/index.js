@@ -4,6 +4,8 @@ import {createSpikes} from './spikes.js'
 import {createCrown} from './crown.js'
 import {createPlume} from './plume.js'
 import {createRubble} from './rubble.js'
+import {createWrap,wraps} from './wrap.js'
+import {createDome,domes} from './dome.js'
 import {createEmbers} from './embers.js'
 import {createScars} from './scar.js'
 import {createFlash} from './flash.js'
@@ -20,13 +22,22 @@ export function createStrikes(group,c,plan,colors){
   group.add(root)
   const tones={shade:colors[0],body:colors[1],edge:colors[2],core:colors[3],accent:accentOf(colors,c.skin)}
   const slots=createSlots(c,plan),nature=natureOf(c.skin),form=formOf(c)
-  const scars=createScars(root,slots,tones,c,nature)
-  const layers=[createRubble(root,slots,tones,c.compact,nature),createPlume(root,slots,tones,c.compact,nature),createCrown(root,slots,tones,c.compact,nature),
-    createSpikes(root,slots,tones,c.compact,nature,form),createEmbers(root,slots,tones,c.compact,nature),createFlash(root,slots,tones,nature)]
-  const sweep=new T.Vector3(),special=c.type==='special'
+  const special=c.type==='special'
+  const scars=special?null:createScars(root,slots,tones,c,nature),ball=!special&&domes(c,nature)
+  const layers=[]
+  // The bird brings its own fire. What it lacks is the soot that rolls out of
+  // it and the stones that fly in front of the light.
+  if(!special||slots.strikes.length)layers.push(createRubble(root,slots,tones,c.compact,nature,c.skin),createPlume(root,slots,tones,c.compact,nature,ball?.09:0))
+  if(!special)layers.push(createCrown(root,slots,tones,c.compact,nature),createSpikes(root,slots,tones,c.compact,nature,form),createEmbers(root,slots,tones,c.compact,nature),createFlash(root,slots,tones,nature))
+  if(ball)layers.push(createDome(root,slots,tones,c.compact,nature,c))
+  // Only what flies along the ground goes around a body. What falls on it from
+  // the sky meets the floor.
+  const wrap=!special&&wraps(c)?createWrap(root,slots,tones,c.compact,c):null
+  if(wrap)layers.push(wrap)
+  const sweep=new T.Vector3()
   // The two specials have their own blow. They only share the darkness before
   // it and the light that stands in the dust after it.
-  const marks=strikeMarks(c,special?plan.events.filter(e=>e.end&&!e.index&&e.defense!=='evade').map(e=>({e,mode:0})):slots.strikes,nature)
+  const marks=strikeMarks(c,special?plan.events.filter(e=>e.end&&!e.index&&e.defense!=='evade').map(e=>({e,mode:0})):slots.strikes,nature,ball)
   const post=strikePost(marks,nature),still=camera=>camera
   const air=t=>{
     const {hush=0,shaft=0,contact}=post(t)??{}
@@ -43,10 +54,11 @@ export function createStrikes(group,c,plan,colors){
       const axis=form.line==='cut'?sweep.normalize():s.e.heading
       slots.uniforms.uLine.value[k].set(axis.x,axis.y,axis.z,form.stretch)
       const age=t-s.e.contact,glow=Math.exp(-Math.max(0,age-s.e.hold)*7.5)
-      light?.(s.e.end,s.reach*1.9*glow*s.share,c.colors[1],4+s.reach*2.4)
+      if(!special)light?.(s.e.end,s.reach*(ball?3.4:1.9)*glow*s.share,c.colors[1],4+s.reach*2.4)
     }
     for(const mesh of layers)mesh.visible=active.length>0
-    scars.update(t)
+    if(wrap)wrap.userData.clock.value=t
+    scars?.update(t)
   }
   return {update,strikes:slots.strikes,post:special?air:post,kick:special?still:strikeKick(marks,nature.delay),recolor(){accentOf(colors,c.skin,tones.accent)}}
 }

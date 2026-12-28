@@ -12,7 +12,8 @@ export const calm=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.m
 export const inkLength=.066
 
 // The blows that the picture and the camera answer to.
-export function strikeMarks(c,strikes,nature){
+// A ball that a beam feeds goes off when the beam ends. That is a second blow.
+export function strikeMarks(c,strikes,nature,ball=false){
   const weight=weights[c.power],marks=[],delay=nature.delay??0
   let last=-9,inked=-9
   for(const s of strikes){
@@ -27,7 +28,8 @@ export function strikeMarks(c,strikes,nature){
     marks.push({crowd:1,at:s.e.contact+delay,point:s.e.end,heading:s.e.heading,drawn,launch:(s.e.launch??s.e.contact)+delay,hold:s.e.hold??0,power:c.power,
       force:weight*(s.mode===1?.6:1)*(c.type==='volley'?.4:1),shake:shakes[c.power]*(s.mode===1?.6:1)*(c.type==='volley'?.45:1)})
   }
-  return marks
+  if(ball)for(const m of marks.filter(m=>m.hold>.2))marks.push({...m,at:m.at+m.hold,launch:m.at+m.hold-.3,hold:0,drawn:false})
+  return marks.sort((a,b)=>a.at-b.at)
 }
 
 // The blow that leads at `t`: one that has just landed keeps the picture for a
@@ -41,13 +43,27 @@ export function leading(marks,t,lead,last=.7){
   return landed&&(t-landed.at<.3||!next)?landed:next
 }
 
+// The light of a blow belongs to that blow. It must not go out because the next
+// one draws its breath, or because the picture has calmed down already.
+function standing(marks,t){
+  let best=null,most=0
+  for(const m of marks){
+    const age=t-m.at
+    if(age<0||age>m.hold+1.2)continue
+    const now=m.force*smooth(age/.04)*Math.exp(-Math.max(0,age-m.hold)*4.6)*(1-smooth((age-m.hold-.8)/.4))
+    if(now>most){most=now;best=m}
+  }
+  return best&&{light:most,point:best.point}
+}
+
 export function strikePost(marks,nature){
   const look={dip:.3,early:.2,flash:0,bloom:.3,blur:1,impact:1,rush:0,veil:0,hush:1,shaft:1,...nature.picture}
   const out={},delay=nature.delay??0,hush=strikeHush(marks,marks[0]?.power??'normal',look.hush)
   return t=>{
     const mark=leading(marks,t,look.early+delay)
     out.hush=hush(t)
-    if(!mark)return out.hush>.001?{hush:out.hush}:null
+    const lamp=standing(marks,t)
+    if(!mark)return lamp||out.hush>.001?{hush:out.hush,...lamp&&{shaft:look.shaft*lamp.light,contact:lamp.point.toArray()}}:null
     const age=t-mark.at,{force}=mark,fall=k=>age<0?0:force*Math.exp(-age*k)
     // The light sinks before a blow, so that the blow is the brightest thing.
     const dip=Math.min(.62,.6*look.dip*force)*(age<0?smooth((age+look.early+delay)/(look.early+delay)):Math.exp(-age*16))
@@ -65,8 +81,8 @@ export function strikePost(marks,nature){
     out.blur=Math.min(1.6,look.blur*fall(8.5))
     // Light stands in the dust of the blow, and what flies in front of it
     // cuts its shadow out of the rays.
-    out.shaft=look.shaft*force*(age<0?0:smooth(age/.04)*Math.exp(-Math.max(0,age-mark.hold)*4.6))
-    out.contact=mark.point.toArray()
+    out.shaft=look.shaft*(lamp?.light??0)
+    out.contact=(lamp?.point??mark.point).toArray()
     return out
   }
 }

@@ -50,7 +50,8 @@ function waveProfile(size,energy,bias,turn,seed){
 
 // Compile the per-event pressure profiles and the active time windows once per cast.
 function pressureSchedule(plan,{radius,blast,width,spin,force,vertical,ray,meteor}){
-  const c=plan.config
+  // Who calls a pillar lifts nothing but their staff: the blow comes from above.
+  const c=plan.config,calling=c.variant==='pillar'
   const strength=plan.beats.map(beat=>beat.power*force)
   const lift=plan.beats.map(beat=>beat.angel?
     waveProfile(3.8*Math.sqrt(beat.power),strength[beat.i]*.65,.22,-spin*beat.lane,beat.i+1.8):null)
@@ -67,7 +68,7 @@ function pressureSchedule(plan,{radius,blast,width,spin,force,vertical,ray,meteo
     return {
       event:e,beat,power,defended,response,
       release:e.secondary||isAngelic(c)||c.variant==='furrows'&&e.index?null:
-        waveProfile(releaseSize,power*.61*spread,.8,-spin*beat.lane,e.id+2.34),
+        waveProfile(releaseSize*(calling?.7:1),power*.61*spread*(calling?.16:1),.8,-spin*beat.lane,e.id+2.34),
       impact:waveProfile(size,energy,bias,spin*beat.lane,e.id),
       echo:ray&&e.hold>.24?waveProfile(size*.81,energy*.57,bias,-spin,e.id+4):null
     }

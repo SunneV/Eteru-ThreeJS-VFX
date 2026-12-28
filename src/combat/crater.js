@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {uploadPrefix} from './uploads.js'
+import {stoneGeometry,stoneSurface,stoneTones} from './stone.js'
 import {crater} from './craterSurface.js'
 import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'
@@ -26,39 +27,33 @@ function chips(event,count){
   })
 }
 
-function stoneBatch(group,capacity,colors){
-  const rock=new T.DodecahedronGeometry(1,0)
-  const vertices=rock.attributes.position
-  for(let i=0;i<vertices.count;i++){
-    const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
-    const k=.88+.16*Math.sin(x*5.7+y*13.4-z*3.7)
-    vertices.setXYZ(i,k*(x+y*.22),k*y*.73,k*z*.77)
-  }
-  rock.computeVertexNormals()
+function stoneBatch(group,capacity,colors,skin,compact){
+  const rock=stoneGeometry(compact?1:3,53)
   const heat=new T.InstancedBufferAttribute(new Float32Array(capacity),1)
   heat.setUsage(T.DynamicDrawUsage)
   rock.setAttribute('aHeat',heat)
   const material=fxMaterial({
-    uniforms:{debris:{value:colors[4]??colors[2]},impact:{value:colors[5]??colors[1]}},
+    uniforms:{...stoneTones(skin),uBody:{value:colors[1]},uEdge:{value:colors[4]??colors[2]},uCore:{value:colors[3]}},
     vertex:`
       attribute float aHeat;
-      varying float flash;
-      varying vec3 face;
+      varying float flash,seed,size;
+      varying vec3 face,at,spot;
       void main(){
-        flash=aHeat;
-        face=normalize(mat3(instanceMatrix)*normal);
-        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+        flash=aHeat;at=position;seed=fract(float(gl_InstanceID)*.61803);
+        mat3 turn=mat3(instanceMatrix);
+        size=length(turn[1]);
+        face=turn*(normal/vec3(dot(turn[0],turn[0]),dot(turn[1],turn[1]),dot(turn[2],turn[2])));
+        vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
+        spot=world.xyz;
+        gl_Position=projectionMatrix*viewMatrix*world;
       }`,
-    fragment:`
-      uniform vec3 debris,impact;
-      varying float flash;
-      varying vec3 face;
+    fragment:stoneSurface+`
+      uniform vec3 uBody,uEdge,uCore;
+      varying float flash,seed,size;
+      varying vec3 face,at,spot;
       void main(){
-        float key=max(0.,dot(face,normalize(vec3(-.46,.86,.17))));
-        float rim=max(0.,dot(face,normalize(vec3(.43,.11,-.81))));
-        vec3 col=vec3(.15,.16,.17)*(.092+.77*key+.12*rim);
-        col+=debris*flash*(.42+.47*key)+impact*pow(rim,4.)*flash*1.48;
-        gl_FragColor=vec4(col,1.);
+        // Lit from below by what still burns in the hole.
+        gl_FragColor=vec4(stoneLight(at,seed,spot,normalize(face),size,flash,vec3(0.,-.6,0.),flash*.5,uBody,uEdge,uCore),1.);
       }`
   })
   const mesh=new T.InstancedMesh(rock,material,capacity)
@@ -111,7 +106,7 @@ function stoneBatch(group,capacity,colors){
 
 // One terrain opening per opponent. Repeated salvos deepen the old basin
 // rather than stacking coplanar disks. All animation uses absolute seconds.
-export function createCraters(group,plan,colors){
+export function createCraters(group,plan,colors,skin='fire'){
   const meteor=fromSky(plan.config)
   const {shore,compact}=plan.config
   const coast=meteor&&plan.config.variant==='comet'&&Number.isFinite(shore)
@@ -128,7 +123,7 @@ export function createCraters(group,plan,colors){
   for(const event of events){
     let target=sites.get(event.target)
     if(!target){
-      target=crater(root,{id:event.target,x:event.end.x,z:event.end.z,seed:event.seed,hits:[],shore:coast?shore:undefined},colors,true)
+      target=crater(root,{id:event.target,x:event.end.x,z:event.end.z,seed:event.seed,hits:[],shore:coast?shore:undefined},colors,true,skin)
       sites.set(event.target,target)
     }
     const stones=chips(event,chipsPerHit)
@@ -154,7 +149,7 @@ export function createCraters(group,plan,colors){
     while(events[i].contact-events[start].contact>chipLife)start++
     peak=Math.max(peak,i-start+1)
   }
-  const batch=stoneBatch(root,pits.reduce((n,p)=>n+p.lip.length,0)+peak*chipsPerHit,colors)
+  const batch=stoneBatch(root,pits.reduce((n,p)=>n+p.lip.length,0)+peak*chipsPerHit,colors,skin,compact)
   const position=new T.Vector3()
   function update(t){
     root.visible=t>=events[0].contact

@@ -38,7 +38,7 @@ export function flightTable(rows){
     const random=stream(row.e.seed,row.key??811)
     data.set([row.launch,row.contact,row.finish,random()*89],o)
     data.set([row.size,row.weight??1,random(),length/Math.max(.001,span)],o+4)
-    data.set([row.e.heading.x,row.e.heading.y,row.e.heading.z,row.e.defense==='evade'?1:0],o+8)
+    data.set([row.e.heading.x,row.e.heading.y,row.e.heading.z,row.e.defense==='evade'?1:row.e.defense==='hit'?2:0],o+8)
     data.set([row.e.side.x,row.e.side.y,row.e.side.z,row.e.roll??0],o+12)
   })
   const map=new T.DataTexture(data,columns,Math.max(1,rows.length),T.RGBAFormat,T.FloatType)

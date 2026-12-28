@@ -153,3 +153,61 @@ test('a beam is a needle first, and its whole width arrives with the blow',()=>{
   assert.ok(blow.girth>late.girth*1.2,'and it swells when it hits')
   take.dispose()
 })
+
+test('a blow goes around a body and on behind it, and stops at a shield',()=>{
+  const names=config=>{
+    const take=createCombat({type:'orb',variant:'direct',skin:'fire',power:'ultimate',enemies:1,defenses:['hit'],count:1,...config})
+    const found=layers(take.group).map(m=>m.name)
+    take.dispose()
+    return found
+  }
+  assert.ok(names({}).includes('Stream around the body'))
+  for(const config of [{type:'beam',variant:'pillar'},{type:'meteor',variant:'fall'},{type:'lightning',variant:'thunder'}])
+    assert.ok(!names(config).includes('Stream around the body'),config.type+' comes from above')
+  assert.ok(names({}).includes('Ball of power'))
+  assert.ok(!names({power:'quick'}).includes('Ball of power'),'a quick hit has no power to spare')
+})
+
+test('what a beam feeds goes off when the beam ends, and its light never blinks in between',()=>{
+  const point=new T.Vector3(),strikes=[{mode:0,e:{launch:1.6,contact:2,hold:1.2,end:point,heading:point}}]
+  const marks=strikeMarks({type:'beam',power:'ultimate'},strikes,natures.fire,true)
+  assert.deepEqual(marks.map(m=>+m.at.toFixed(3)),[2,3.2])
+  assert.equal(strikeMarks({type:'beam',power:'ultimate'},strikes,natures.fire).length,1)
+  const post=strikePost(marks,natures.fire),at=t=>post(t)?.shaft??0
+  assert.ok(at(3)>1,'the light stands as long as the beam')
+  for(let t=2.1;t<4.8;t+=1/60)if(Math.abs(t-3.2)>.06){
+    const step=Math.abs(at(t+1/60)-at(t))
+    assert.ok(step<.13,`it jumps by ${step.toFixed(3)} at ${t.toFixed(2)}`)
+  }
+})
+
+test('a strong spell carries its victim further, and they are back for the next blow',()=>{
+  const far=(power,count)=>{
+    const take=createCombat({type:'orb',variant:'direct',skin:'fire',power,impact:'push',enemies:1,defenses:['hit'],count,motion:'stand'})
+    const [first,next]=take.plan.events,who=take.cast.opponents[0].rig.group.position,home=take.plan.enemies[0].home
+    let most=0
+    for(let t=first.contact;t<first.contact+1.6;t+=1/30){take.update(t);most=Math.max(most,Math.hypot(who.x-home[0],who.z-home[2]))}
+    let at=0
+    if(next){take.update(next.contact-.02);at=Math.hypot(who.x-home[0],who.z-home[2])}
+    take.dispose()
+    return {most,at}
+  }
+  assert.ok(far('ultimate',1).most>far('normal',1).most*1.5)
+  assert.ok(far('ultimate',2).at<.5)
+})
+
+test('a pillar is called: the sky turns before it opens, and closes after the light is gone',()=>{
+  const take=createCombat({type:'beam',variant:'pillar',skin:'lunar',power:'ultimate',enemies:1,defenses:['hit'],count:1})
+  const [e]=take.plan.events,[b]=take.plan.beats,find=name=>take.group.getObjectByName(name)
+  const clouds=find('Clouds that turn'),call=find('Call to the sky'),stones=find('Stones that lose their weight'),span=e.launch-b.ready
+  assert.ok(span>2.4,'there is time to see it')
+  const open=u=>{take.update(b.ready+span*u);return clouds.visible?clouds.material.uniforms.uOpen.value.x:0}
+  const steps=[.1,.3,.5,.7,.9].map(open)
+  for(let i=1;i<steps.length;i++)assert.ok(steps[i]>steps[i-1],'the eye only opens')
+  assert.ok(call.material.uniforms.uCharge.value.x>.9&&stones.visible)
+  const seen=steps[2]
+  take.update(take.plan.duration);take.update(0);assert.equal(clouds.visible,false)
+  assert.equal(open(.5),seen,'the same when it is sought again')
+  take.update(e.contact+e.hold+1);assert.equal(clouds.visible,false)
+  take.dispose()
+})

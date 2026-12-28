@@ -22,6 +22,7 @@ function missileAt(e,type,t,out,u){
   out.lerpVectors(e.origin,e.end,u)
   out.y+=k*bend*(.47+e.curve)
   out.addScaledVector(e.side,bend*e.curve*Math.sin(Math.PI*2*u))
+  if(e.drop)out.y+=e.drop*4*u*(1-u)
   if(e.variant==='furrows')out.addScaledVector(e.side,e.fan*1.35*k)
   if(e.variant==='lob')out.y+=3.07*4*u*(1-u)
   if(e.variant==='spiral'){

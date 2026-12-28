@@ -42,6 +42,17 @@ const calls={
     return at;`}
 }
 
+// What is sent up to open the sky: it climbs round the caster in three arms,
+// goes over their head and bends into the eye above the target.
+const ascent={count:30,tail:.27,width:[.06,.11],code:`
+    float arm=floor(r.x*3.)*2.0944+.7*(r.y-.5),a=arm+10.5*v+uCharge.w,climb=pow(v,1.9);
+    float far=(.8+1.15*pow(1.-v,2.2))*(.82+.36*r.z)*(1.-.35*smoothstep(.4,.8,v));
+    vec3 at=uFeet+vec3(cos(a)*far,.05+5.6*climb,sin(a)*far);
+    float over=smoothstep(.5,1.,v);
+    at=mix(at,uSky,over*over);
+    at.y+=2.1*over*(1.-over);
+    return at;`}
+
 export function gatherUniforms(){
   return {uMuzzle:{value:new T.Vector3()},uHilt:{value:new T.Vector3()},uAim:{value:new T.Vector3(0,0,1)},
     uFeet:{value:new T.Vector3()},uCharge:{value:new T.Vector4(0,-1,1,0)},uSize:{value:1}}
@@ -49,13 +60,13 @@ export function gatherUniforms(){
 
 // uCharge: how much has flowed in, seconds since the release, the number of
 // waves in all, and the seed of this cast.
-export function createGather(group,uniforms,tones,skin,{compact=false,blade=false,share=1,order=5}={}){
-  const g=calls[skin],count=Math.max(6,Math.round(g.count*share*(compact?.45:1)))
+export function createGather(group,uniforms,tones,skin,{compact=false,blade=false,rise=false,share=1,order=5}={}){
+  const g=rise?{...ascent,as:calls[skin].as}:calls[skin],count=Math.max(6,Math.round(g.count*share*(compact?.45:1)))
   const material=fxMaterial({...premultiplied,uniforms:{...uniforms,...tones},fragmentChunks:painterChunks,
     vertex:`
       attribute vec4 aSeed;
       attribute float aSlot,aOrder;
-      uniform vec3 uMuzzle,uHilt,uAim,uFeet;
+      uniform vec3 uMuzzle,uHilt,uAim,uFeet${rise?',uSky':''};
       uniform vec4 uCharge;
       uniform float uSize;
       varying vec2 p;
@@ -86,7 +97,7 @@ export function createGather(group,uniforms,tones,skin,{compact=false,blade=fals
         vec3 world=come(at0),way=normalize(come(a1)-come(a0)+vec3(0.,.00002,0.));
         vec3 face=normalize(cross(way,normalize(cameraPosition-world))+vec3(0.,.00001,0.));
         float wide=(${g.width[0].toFixed(4)}+${g.width[1].toFixed(4)}*q.y)*uSize*smoothstep(0.,.12,v)*(1.-.55*v*v)*${blade?'.75':'1.'};
-        ${skin==='lunar'?'wide*=pow(max(0.,sin(3.1416*min(1.,f*.98+.01))),.7);':''}
+        ${skin==='lunar'&&!rise?'wide*=pow(max(0.,sin(3.1416*min(1.,f*.98+.01))),.7);':''}
         world+=face*position.x*max(wide,.0013*distance(cameraPosition,world)*step(.001,wide));
         world.y=max(uFeet.y+.02,world.y);
         girth=max(.0005,wide);
@@ -105,5 +116,5 @@ export function createGather(group,uniforms,tones,skin,{compact=false,blade=fals
         if(c.a<.004)discard;
         gl_FragColor=c;
       }`})
-  return layer(group,'Spell gather',dealt(new T.PlaneGeometry(2,1,1,compact?7:12).translate(0,.5,0),count,1,21),material,order)
+  return layer(group,rise?'Call to the sky':'Spell gather',dealt(new T.PlaneGeometry(2,1,1,compact?7:12).translate(0,.5,0),count,1,21),material,order)
 }

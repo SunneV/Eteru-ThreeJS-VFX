@@ -4,6 +4,12 @@ export const eclipse={
   delay:.11,
   // Only an eclipse turns the picture inside out for two frames.
   picture:{dip:.6,early:.3,flash:.1,bloom:.3,blur:1.7,impact:1.,ink:1},
+  // What a black beam feeds is a hole that grows. Its hits have a black sun
+  // of their own.
+  dome:{only:['beam'],black:true,grain:2.2,shell:true,look:`
+        float thread=pow(1.-min(1.,abs(2.*a2.x-1.)*1.9),5.)*smoothstep(.45,.75,a1.y);
+        light=uEdge*thread*1.1*power+(uEdge*1.6+uCore)*pow(1.-face,5.)*(.6+1.6*a2.y)*power+uBody*rim*.5*power;
+        alpha=1.;`},
   spikes:{count:72,
     place:`
       vec3 place(float y){
@@ -33,9 +39,9 @@ export const eclipse={
         return vec4(col*mask*keep,body*.94);
       }`},
   // Soot that eats the light. Only its seams still burn, and it falls back in.
-  plume:{rise:.8,sink:.75,roll:4.2,cool:1.1,dark:'vec3(.004,.002,.004)',pale:'vec3(.026,.014,.023)',cap:.8,power:3.6,lamp:5,seam:1.7,
+  plume:{rise:.8,sink:.75,roll:4.2,cool:1.1,dark:'vec3(.004,.002,.004)',pale:'vec3(.026,.014,.023)',cap:.8,power:3.6,lamp:5,
     // The last light creeps along its skin.
-    extra:'lit+=mix(uBody,uEdge,heat)*exp(-abs(d+.012)*90.)*heat*heat*(.05+1.5*(1.-crease));',cover:1.25,glow:'mix(uBody*1.2,uEdge,h*h)'},
+    extra:'lit+=mix(uBody,uEdge,heat)*exp(-abs(d+.012)*90.)*heat*heat*(.05+1.5*(1.-crease));',cover:1.25},
   crown:{shift:31.1,rise:1.1,dust:'mix(vec3(.004,.002,.007),uBody*.5,.08+.4*edge)',cover:1.25,rim:1.5},
   rubble:{count:90,pull:1},
   embers:{path:`

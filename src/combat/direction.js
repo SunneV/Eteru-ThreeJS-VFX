@@ -141,7 +141,9 @@ function touchdown(t,b,shots,plan,cast,framing,aspect){
   const {include,finish}=framingPlanes(framing,aspect,.61-.23*rise,.25+.2*rise,44)
   const end=e.end
   // Room for the whole strike, not only for the person it hits.
-  include(end.x,end.y,end.z,Math.max(2.55+rise*.78,strikeOf(e,plan.config).reach*(.72+.1*rise)))
+  // A cut is watched from near. Its blow is what throws the camera back.
+  const near=plan.config.type==='slash'?.42+.58*smooth((age-.01)/.2):1
+  include(end.x,end.y,end.z,Math.max(2.55*Math.max(near,.8)+rise*.78,strikeOf(e,plan.config).reach*(.72+.1*rise)*near))
   if(e.blastRadius)include(end.x,end.y,end.z,e.blastRadius)
   if(plan.config.type==='slash')include(b.stance[0],1.12,b.stance[2],1.77)
   for(const shot of shots){
@@ -201,6 +203,19 @@ function birdWatch(t,b,e,cast,framing,aspect){
   return camera
 }
 
+// A pillar is one shot: the caster close, then back and up along what they send
+// into the sky, until the caster, the eye and the one below it are in one frame.
+function pillarWatch(t,b,e,cast,framing,aspect){
+  const home=cast.hero.rig.group.position,wind=sat((t-b.start)/(e.launch-b.start)),back=smooth((wind-.2)/.5),{x,y,z}=e.origin
+  const {include,finish}=framingPlanes(framing,aspect,.92-.34*smooth(wind),.05-.17*back,44)
+  include(home.x,home.y+1.45-.2*back,home.z,1.75+.2*back)
+  include(home.x+(x-home.x)*back,home.y+1.6+(y+.4-home.y-1.6)*back,home.z+(z-home.z)*back,1.6+2.5*back)
+  include(home.x+(x-home.x)*back,1.2,home.z+(z-home.z)*back,1.5)
+  const camera=finish()
+  camera.eye[1]=Math.max(.5,camera.eye[1])
+  return camera
+}
+
 export function arenaCamera(t,b,shots,plan,cast,framing,aspect,angel){
   if(framing.mode!=='cinema')return overview(t,b,shots,plan,cast,framing,aspect)
   const e=shots[0]
@@ -221,6 +236,7 @@ export function arenaCamera(t,b,shots,plan,cast,framing,aspect,angel){
   }
   if(e.pace)return birdWatch(t,b,e,cast,framing,aspect)
   const cuts=combatCameraCuts(b,e)
+  if(plan.config.variant==='pillar'&&t<cuts.landing)return pillarWatch(t,b,e,cast,framing,aspect)
   if(e.landing&&t>=cuts.landing)return meteorLanding(t,e,framing,aspect)
   if(e.landing||t<cuts.follow)return directCombat(t,b,e,cast,framing,aspect)
   if(t<cuts.landing&&plan.config.type!=='slash')return follow(t,e,plan.config,framing,aspect)

@@ -144,7 +144,9 @@ async function sampleFlow(){
   }))
   // Isolate the shaft from the release gust. At 4 m both occupy the midpoint.
   const flight=[100,40].map(mistHeight=>run({type:'crossbow',variant:'direct',distance:24,mistHeight},(fx,e)=>{
+    // The layers are read at fixed heights, so these two fly level.
     e.origin.y=e.end.y=1.665
+    e.drop=0
     const time=Math.floor(30*(e.launch+e.contact)*.5)/30
     const p=missilePoint(e,'crossbow',time-.01,new T.Vector3())
     const heat=()=>Array.from({length:8},(_,i)=>sample(p.x,p.z,i)[3])
@@ -154,6 +156,7 @@ async function sampleFlow(){
     return {at,after:heat()}
   }))
   const [wake,still]=[100,0].map(mistGust=>run({type:'bow',variant:'direct',distance:24,mistGlow:0,mistGust},(fx,e)=>{
+    e.drop=0
     const time=Math.floor(60*(e.launch+e.contact)*.5)/60
     const p=missilePoint(e,'bow',time-1/120,new T.Vector3())
     const side=e.side.clone().setY(0).normalize()

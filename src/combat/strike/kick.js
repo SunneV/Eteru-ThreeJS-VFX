@@ -20,9 +20,10 @@ export function tremor(age,hold){
 export function strikeKick(marks,delay=0){
   return (camera,t)=>{
     if(calm)return camera
-    const mark=leading(marks,t,delay+early,.95)
+    const mark=leading(marks,t,delay+early,.95)??marks.find(m=>t>=m.at&&t<m.at+m.hold+.35)
     if(!mark)return camera
-    const age=t-mark.at,{shake,heading,hold}=mark,power=tremor(age,hold)*shake
+    // A beam that still pushes keeps the ground trembling under the next blow.
+    const age=t-mark.at,{shake,heading}=mark,power=Math.max(...marks.map(m=>t-m.at<-early||t-m.at>m.hold+.95?0:tremor(t-m.at,m.hold)*m.shake))
     const [ex,ey,ez]=camera.eye,[ax,ay,az]=camera.aim
     const span=Math.hypot(ex-ax,ey-ay,ez-az),reach=span*.0125*shake,sway=span*.0105*power
     // Thrown along the blow once, then only the ground is left to shake it.

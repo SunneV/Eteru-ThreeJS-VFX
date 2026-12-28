@@ -3,9 +3,10 @@ import {projectileMesh} from '../archery.js'
 import {missilePoint,missedTail} from '../flight.js'
 import {flightPhase,sat,smooth} from '../plan.js'
 import {createArcs} from './arcs.js'
+import {arrows,twist} from './arrows.js'
 import {beamLanes} from './beam/lanes.js'
 import {createShaft} from './beam/shaft.js'
-import {createMass} from './mass.js'
+import {createBody} from './mass.js'
 import {createPoint} from './point.js'
 import {createRags} from './rags.js'
 import {createSparks} from './sparks.js'
@@ -28,6 +29,15 @@ const shots={
   'crossbow pierce':{size:.29,far:1.6,strands:.6,arcs:0,rags:.5,rail:true},
   'crossbow burst':{size:.23,far:.9,strands:.55,arcs:.35,rags:.35}
 }
+// The string bends the shaft before it lets it go. The arrow comes off it like a
+// fish, and its feathers calm it down. Both what is seen of it and what it
+// leaves in the air follow this.
+const bends=(e,t)=>{
+  const age=t-e.launch
+  return age<=0||t>=e.contact?0:Math.exp(-age*6.5)*Math.sin(age*46)*sat((e.contact-t)/.05)
+}
+const flexed=(e,type,t,out)=>out.addScaledVector(e.side,bends(e,t)*(type==='bow'?.075:.03))
+
 export function createDarts({group,c,plan,eventsByBeat,colors,tones}){
   const {skin,compact,type,variant}=c,g=shots[type+' '+variant]??shots[type+' direct'],root=new T.Group()
   root.name='Spell darts'
@@ -40,17 +50,19 @@ export function createDarts({group,c,plan,eventsByBeat,colors,tones}){
   })
   const rows=plan.events.filter(e=>!e.secondary).map(e=>{
     const finish=e.contact+(e.defense==='evade'?missedTail:0)
-    return {e,b:plan.beats[e.beat],launch:e.launch,contact:e.contact,finish,from:e.launch,to:finish+linger,size:g.size*e.radius,at:(t,out)=>missilePoint(e,type,t,out)}
+    return {e,b:plan.beats[e.beat],launch:e.launch,contact:e.contact,finish,from:e.launch,to:finish+linger,size:g.size*e.radius,at:(t,out)=>flexed(e,type,t,missilePoint(e,type,t,out))}
   })
   const table=flightTable(rows),lanes=g.rail?beamLanes(table.slots):null
   createTrace(root,table,tones,skin,{compact:true,wide:1.5,low:.6,pool:.4})
-  createMass(root,table,tones,skin,{compact,far:g.far*.8,slim:2.1})
-  createRags(root,table,tones,skin,{compact,share:g.rags})
+  createBody(root,table,tones,skin,{compact,far:g.far,layers:arrows[skin]})
+  // Only ice splinters and only a hole tears at what it passes. The rest wears
+  // away inside its own wake.
+  if(skin==='ice'||skin==='eclipse')createRags(root,table,tones,skin,{compact,share:g.rags})
   if(g.arcs)createArcs(root,table,tones,skin,{compact,share:g.arcs})
   createSparks(root,table,tones,skin,{compact,share:.6})
-  // The bars of the light and the bows of air stand around the tip. The other
-  // elements are pointed themselves.
-  if(skin==='light'||skin==='wind')createPoint(root,table,tones,skin)
+  // The bows of air stand around the tip. The other elements are pointed
+  // themselves.
+  if(skin==='wind')createPoint(root,table,tones,skin)
   if(lanes)createShaft(root,lanes,tones,skin,table.slots)
   const p=new T.Vector3(),q=new T.Vector3(),dir=new T.Vector3()
   function update(t,b,muzzle,light){
@@ -69,7 +81,10 @@ export function createDarts({group,c,plan,eventsByBeat,colors,tones}){
         dart.visible=true
         dart.position.copy(p)
         dart.quaternion.setFromUnitVectors(front,dir)
-        dart.rotateZ(type==='bow'?age*17:age*31)
+        // The nock swings out while the point keeps its way, and the shaft turns
+        // with the band it lays down.
+        dart.rotateY(bends(e,t+.034)*(type==='bow'?.2:.09))
+        dart.rotateZ(twist*e.origin.distanceTo(p)/(g.size*e.radius))
         dart.scale.set(k,k,1)
       }
       const [size,heat]=g.wakes?[.75+.6*smooth((u-.5)/.25),.45+.85*smooth((u-.5)/.2)]:[1,1.05]

@@ -47,7 +47,7 @@ export function createMeteors({group,c,plan,colors,tones}){
   }
   const table=flightTable(rows)
   const plume=wake(root,colors)
-  createBody(root,table,tones,skin,{compact,crystals:38,far:comet?1.5:1.15,stone:skin==='fire',order:4})
+  createBody(root,table,tones,skin,{compact,far:comet?1.5:1.15,sky:true,order:4})
   if(skin==='eclipse')createArcs(root,table,tones,skin,{compact,share:.8})
   if(skin==='ice'||skin==='eclipse')createRags(root,table,tones,skin,{compact,share:skin==='eclipse'?.4:.5,big:skin==='eclipse'?.6:1.15})
   createSparks(root,table,tones,skin,{compact,share:skin==='eclipse'?.45:1.4})

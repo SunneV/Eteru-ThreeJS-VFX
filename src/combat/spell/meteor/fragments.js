@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {fxMaterial} from '../../../core/material.js'
+import {stoneGeometry,stoneSurface,stoneTones} from '../../stone.js'
 import {smooth,stream} from '../../plan.js'
 import {uploadPrefix} from '../../uploads.js'
 import {waterWeight} from '../../../reactions/shoreMask.js'
@@ -6,9 +8,31 @@ import {waterWeight} from '../../../reactions/shoreMask.js'
 // Stones: some fly with the body, the others are the floor it broke. The
 // water of a coast gives no stones.
 export function createFragments(group,colors,skin,compact){
-  const look={ice:['#7fb4d6',.35,.2],light:['#7d6335',.5,.5],lunar:['#6f7295',.8,.1]}[skin]??['#42343b',1,0]
-  const mesh=new T.InstancedMesh(new T.DodecahedronGeometry(1),new T.MeshStandardMaterial({
-    color:look[0],roughness:look[1],metalness:look[2],emissive:colors[1],emissiveIntensity:.075,flatShading:true
+  const lamp={value:new T.Vector4()},heat={value:1}
+  const mesh=new T.InstancedMesh(stoneGeometry(compact?2:4,37),fxMaterial({
+    uniforms:{...stoneTones(skin),uLamp:lamp,uHeat:heat,uBody:{value:colors[1]},uEdge:{value:colors[2]},uCore:{value:colors[3]}},
+    vertex:`
+      varying vec3 at,spot,face;
+      varying float seed,size;
+      void main(){
+        at=position;
+        seed=fract(float(gl_InstanceID)*.61803);
+        mat3 turn=mat3(instanceMatrix);
+        size=length(turn[1]);
+        vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
+        spot=world.xyz;
+        face=turn*(normal/vec3(dot(turn[0],turn[0]),dot(turn[1],turn[1]),dot(turn[2],turn[2])));
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }`,
+    fragment:stoneSurface+`
+      uniform vec4 uLamp;
+      uniform vec3 uBody,uEdge,uCore;
+      uniform float uHeat;
+      varying vec3 at,spot,face;
+      varying float seed,size;
+      void main(){
+        gl_FragColor=vec4(stoneLight(at,seed,spot,normalize(face),size,uHeat*(.4+.6*fract(seed*7.3)),uLamp.xyz-spot,uLamp.w,uBody,uEdge,uCore),1.);
+      }`
   }),compact?32:96)
   mesh.name='Meteor fragments'
   mesh.frustumCulled=false
@@ -20,6 +44,10 @@ export function createFragments(group,colors,skin,compact){
     side.set(axis.y,-axis.x,0).normalize()
     cross.crossVectors(axis,side)
     mesh.count=0
+    // The body lights what flies beside it, the hole lights what it threw out.
+    if(age<0)lamp.value.set(position.x,position.y,position.z,grow)
+    else lamp.value.set(e.landing.x,e.landing.y+.4,e.landing.z,1.5*Math.exp(-age*2.6))
+    heat.value=age<0?.85:Math.exp(-age*1.5)
     for(let i=0;i<mesh.instanceMatrix.count;i++){
       const x=random(),a=i*2.39996+phase,speed=.62+random()*.92,size=radius*(.046+x*x*.15)
       if(age<0){

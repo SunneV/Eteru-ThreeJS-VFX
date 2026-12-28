@@ -15,7 +15,7 @@ for(const [type,variant] of flying)test(`${type} ${variant}: head and tail are o
     // A tail of its own is what used to look glued on.
     assert.equal(all(take.group,'Spell strands').length+all(take.group,'Blade comb').length,0,skin)
     // The star burns through the gold and the hole has a burning rim. Nothing else sits in front of the mass.
-    assert.equal(all(take.group,'Spell heart').length>0,!['bow','crossbow','wave'].includes(type)&&['light','eclipse'].includes(skin),skin)
+    assert.equal(all(take.group,'Spell heart').length>0,type!=='wave'&&['light','eclipse'].includes(skin),skin)
     for(const mass of all(take.group,'Spell mass')){
       assert.equal(mass.geometry.instanceCount,mass.material.uniforms.uRow.value.length,skin)
       assert.match(mass.material.fragmentShader,/join\(/)

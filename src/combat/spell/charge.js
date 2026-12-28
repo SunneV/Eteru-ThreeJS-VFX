@@ -5,6 +5,7 @@ import {createArcs} from './arcs.js'
 import {createGather,gatherUniforms} from './gather.js'
 import {createGround} from './ground.js'
 import {createLaunch} from './launch.js'
+import {createLevity} from './levity.js'
 import {createBody} from './mass.js'
 import {createPoint} from './point.js'
 import {flightTable} from './table.js'
@@ -27,6 +28,8 @@ export function createCharge({group,c,plan,eventsByBeat,colors,tones,light,playe
   const uniforms=gatherUniforms()
   createGather(root,uniforms,tones,skin,{compact,blade,share:ranged?.6:1})
   const ground=ranged?null:createGround(root,uniforms,tones,skin,{span:type==='meteor'?.9:.5})
+  // Only the strongest spells pull at the ground.
+  const stones=c.power==='ultimate'&&!ranged&&!blade?createLevity(root,tones,skin,{compact}):null
   const own=type==='orb',heartless=own||blade||ranged
   // The launches: every beat of a staff or a blade wave, every arrow.
   const starts=melee?[]:plan.beats.flatMap(b=>(ranged?eventsByBeat[b.i]:eventsByBeat[b.i].slice(0,1)).map(e=>({e,b})))
@@ -42,11 +45,12 @@ export function createCharge({group,c,plan,eventsByBeat,colors,tones,light,playe
   })
   const table=rows.length?flightTable(rows):null
   if(table){
-    createLaunch(root,table,tones,skin,{compact,reach:ranged?.45:blade?.8:1,share:ranged?.6:1})
+    // The moon leaves a string without a sound: its band begins there.
+    if(!ranged||skin!=='lunar')createLaunch(root,table,tones,skin,{compact,reach:ranged?.45:blade?.8:1,share:ranged?.6:1})
     // An arrow is already burning while it lies on the string.
     if(ranged)createPoint(root,table,tones,skin)
     if(!heartless){
-      createBody(root,table,tones,skin,{compact,crystals:24})
+      createBody(root,table,tones,skin,{compact})
       if(skin==='eclipse')createArcs(root,table,tones,skin,{compact})
     }
   }
@@ -66,8 +70,9 @@ export function createCharge({group,c,plan,eventsByBeat,colors,tones,light,playe
     const waves=Math.max(1,Math.round(span/(blade||ranged?.34:.42)))
     uSize.value=(blade?.52:ranged?.4:.86)*b.power**.8
     uCharge.value.set(flow,after,waves,seeds[b.i])
-    root.visible=active||after<1
+    root.visible=active||after<1.1
     ground?.update(anim,active&&!melee?flow*(blade?.8:1):0,after,(blade?1.35:1.9)*b.power**.7,seeds[b.i])
+    stones?.update(anim,uFeet.value,muzzle,active?wind:0,after,1.75*b.power**.5,seeds[b.i]*97)
     if(table)for(const row of table.update(t)){
       const {uHead,uWay,uMood}=table.uniforms,k=row.slot,age=t-row.launch
       const now=row.b===b

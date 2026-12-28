@@ -3,11 +3,14 @@ import {missedTail} from '../../flight.js'
 import {flightPhase,sat,smooth} from '../../plan.js'
 import {createCollars} from './collars.js'
 import {createArcs} from '../arcs.js'
+import {gatherUniforms,createGather} from '../gather.js'
 import {createGround} from '../ground.js'
+import {createLevity} from '../levity.js'
 import {createBody} from '../mass.js'
 import {assign,flightTable} from '../table.js'
 import {createFan} from './fan.js'
 import {createBeamFloor} from './floor.js'
+import {createHeaven,heavenHeight} from './heaven.js'
 import {beamLanes} from './lanes.js'
 import {createRod,createShaft} from './shaft.js'
 import {createStreams} from './streams.js'
@@ -47,16 +50,33 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
       parts.push({e,launch:at,contact:at+e.flight,finish:at+e.flight,from:at,to:at+e.flight+.02,size:.5*e.radius,key:811+i,
         at:(t,out)=>out.lerpVectors(e.origin,e.end,sat((t-at)/e.flight))})
     loads=flightTable(parts)
-    createBody(root,loads,tones,skin,{compact,small:true,crystals:18,far:.7})
+    createBody(root,loads,tones,skin,{compact,small:true,far:.7})
     createArcs(root,loads,tones,skin,{compact})
     uniforms.uPulse.value.set(gap,casts[0]?.flight||.12,6,0)
   }
-  // A pillar needs a hole in the sky to come through and a mark to strike.
-  const gates=pillar?rows.map(()=>[true,false].map(sky=>{
-    const own={uFeet:{value:new T.Vector3()}}
-    return {own,...createGround(root,own,tones,skin,{sky,span:.5})}
-  })).slice(0,count):null
+  // A pillar has to be called. What the caster sends up winds the clouds, the
+  // eye opens over the target, its light finds them and the ground lets go.
+  const calls=pillar?rows.slice(0,count).map(()=>{
+    const own={uFeet:{value:new T.Vector3()}},rise={...gatherUniforms(),uSky:{value:new T.Vector3()}}
+    createGather(root,rise,tones,skin,{compact,rise:true,order:6})
+    return {own,rise,heaven:createHeaven(root,tones,skin,{compact}),stones:createLevity(root,tones,skin,{compact,count:30}),mark:createGround(root,own,tones,skin,{span:.5})}
+  }):null
   const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3()
+  function summon({own,rise,heaven,stones,mark},t,row){
+    const {e,b}=row,wind=t<b.ready?0:sat((t-b.ready)/(e.launch-b.ready)),out=t-row.end,after=t-e.contact
+    own.uFeet.value.set(e.end.x,0,e.end.z)
+    p.copy(e.origin).setY(e.origin.y+heavenHeight)
+    // All of it holds its breath before the light comes down.
+    const held=1-.55*smooth((wind-.86)/.1)*(1-smooth((t-e.launch)/.12))
+    const lit=t<e.launch?(.12+.9*wind**2.4)*held:after<0?1.1:1.35+1.1*Math.exp(-after*5)+.12*Math.sin(t*47)
+    heaven.update(t,p,smooth(wind/.92),lit,sat(out/.95),e.seed)
+    const {uFeet,uSky,uCharge}=rise
+    uFeet.value.fromArray(b.stance)
+    uSky.value.copy(p).setY(p.y-.8)
+    uCharge.value.set(sat((wind-.06)/.86),t-e.launch,5,e.seed%89*.071)
+    stones.update(t,own.uFeet.value,p,.9*smooth((wind-.35)/.6),after,1.5*e.radius**.6,e.seed+7)
+    mark.update(-t,wind**2.2,out,1.9*e.radius**.7,e.seed+3)
+  }
   function update(t,b,muzzle,light,anchor){
     const {uTime,uFrom,uTo,uBeam,uStart,uWide}=uniforms
     uTime.value=t
@@ -64,13 +84,7 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
     let burning=null
     for(const row of rows){
       const {e,slot}=row,own=row.b===b
-      if(gates&&own){
-        const wind=sat((t-b.ready)/(e.launch-b.ready)),[gate,mark]=gates[slot],out=t-row.end
-        gate.own.uFeet.value.copy(e.origin)
-        mark.own.uFeet.value.set(e.end.x,0,e.end.z)
-        gate.update(t,t<b.ready?0:wind**.7,out,3.1*e.radius**.7,e.seed)
-        mark.update(-t,t<b.ready?0:wind**2.2,out,1.9*e.radius**.7,e.seed+3)
-      }
+      if(calls&&(own||t<row.to&&t>=e.launch))summon(calls[slot],t,row)
       if(t<row.from||t>=row.to)continue
       const age=t-e.launch,after=t-e.contact,over=t-row.end,gone=sat(over/cut),u=flightPhase(e,t)
       if(pillar)start.copy(e.origin)

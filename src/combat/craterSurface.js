@@ -2,6 +2,7 @@ import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'
 import {waterWeight} from '../reactions/shoreMask.js'
+import {stoneSurface,stoneTones} from './stone.js'
 import {stream} from './math.js'
 
 const tau=2*Math.PI
@@ -17,7 +18,7 @@ function surface(group,name,geometry,material){
 
 // A triangulated basin with a continuous raised sill crossing the circular
 // cut in the stage. Its outer course sinks back below the intact ground.
-function basin(group,uniforms,rng,shore){
+function basin(group,uniforms,rng,shore,rock,place){
   const indices=[],phase=rng()*tau
   const radii=[0,.21,.43,.61,.754,.97,1.09,1.29]
   // Geometry is uploaded as floats. Crack paths and stone transforms
@@ -49,7 +50,34 @@ function basin(group,uniforms,rng,shore){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
   geo.setIndex(indices)
-  surface(group,'Fractured basin',geo,fxMaterial({
+  // The same rock as the stones that were broken out of it.
+  if(rock)surface(group,'Fractured basin',geo,fxMaterial({
+    uniforms:{...uniforms,...rock,uPlace:{value:place}},
+    vertex:`
+      varying vec3 local,spot;
+      void main(){
+        local=position;
+        vec4 world=modelMatrix*vec4(position,1.);
+        spot=world.xyz;
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }`,
+    fragment:stoneSurface+`
+      varying vec3 local,spot;
+      uniform float heat;
+      uniform vec3 tint,edge,hot;
+      uniform float uPlace;
+      void main(){
+        vec3 n=normalize(cross(dFdx(spot),dFdy(spot)));
+        n*=sign(n.y+.0001);
+        float r=length(local.xz),pit=1.-smoothstep(0.,.95,r),deep=smoothstep(-.02,-.36,local.y);
+        vec3 col=stoneLight(local*vec3(2.1,2.6,2.1)+uPlace,fract(uPlace),spot,n,.34,heat*(.25+1.1*pit),vec3(-local.x,.75-local.y,-local.z)*1.6,heat*1.4,tint,edge,hot);
+        // The bottom lies in its own shadow, unless it still glows.
+        col*=mix(1.,.34,deep)*(.72+.28*smoothstep(1.3,.9,r));
+        col+=hot*heat*heat*.12*pit;
+        gl_FragColor=vec4(col,1.);
+      }`
+  }))
+  else surface(group,'Fractured basin',geo,fxMaterial({
     uniforms,fragmentChunks:['hash21_a','noise2d'],
     vertex:`
       varying vec3 local;
@@ -158,7 +186,8 @@ function faults(group,uniforms,points,rng,marked){
 
 // `marked`: a strike leaves its own mark on the ground around this crater, so
 // the faults glow inside the sill only.
-export function crater(group,site,colors,marked=false){
+// `skin`: the element whose rock it is cut into.
+export function crater(group,site,colors,marked=false,skin=null){
   const root=new T.Group()
   root.name='Crater '+site.id
   root.position.set(site.x,floorY,site.z)
@@ -168,7 +197,7 @@ export function crater(group,site,colors,marked=false){
     heat:{value:0},reach:{value:0},wave:{value:0}
   }
   const rng=stream(site.seed,38)
-  const points=basin(root,uniforms,rng,site.shore)
+  const points=basin(root,uniforms,rng,site.shore,skin&&stoneTones(skin),site.seed%97*.137)
   faults(root,uniforms,points,rng,marked)
   const lip=[]
   for(let i=0;i<sections;i++){

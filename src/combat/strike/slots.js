@@ -49,9 +49,9 @@ export function strikeOf(e,c){
 
 export function createSlots(c,plan){
   // A body from the sky comes down once, however many people stand below it.
-  const falls=c.type==='meteor'
-  const strikes=(c.type==='special'?[]:plan.events).filter(e=>e.end&&(falls?!e.index:e.defense!=='evade')&&e.groupWard?.primary!==false)
-    .map(e=>falls&&!e.groupWard?{...e,end:e.landing,defense:'hit'}:e)
+  const bird=c.type==='special'&&c.variant==='phoenix',falls=c.type==='meteor'||bird
+  const strikes=(c.type==='special'&&!bird?[]:plan.events).filter(e=>e.end&&(falls?!e.index:e.defense!=='evade')&&e.groupWard?.primary!==false)
+    .map(e=>falls&&!e.groupWard?{...e,end:e.landing,defense:'hit',...bird&&{contact:e.strike+.06}}:e)
     .sort((a,b)=>a.contact-b.contact||a.id-b.id).map((e,index)=>({e,index,...strikeOf(e,c)}))
   const uniforms={
     uPoint:{value:Array.from({length:live},()=>new T.Vector4(0,0,0,-1))},

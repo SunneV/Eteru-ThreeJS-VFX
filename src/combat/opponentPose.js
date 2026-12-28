@@ -9,6 +9,9 @@ import {fromSky,isAngelic,offset,sat,smooth,yawTo} from './plan.js'
 export function opponentPoses(plan,opponents,sky){
   const c=plan.config,melee=c.type==='slash',special=isAngelic(c),meteor=fromSky(c)
   const impactDistance={recoil:.19,push:1.04,launch:.63}[c.impact]
+  // A strong spell carries its victim along. They need longer to come back,
+  // and only go as far as there is time before the next blow.
+  const carried={quick:1,normal:1.2,heavy:1.7,ultimate:2.4}[c.power]
   const actions=opponents.map(o=>byBeat(plan,o.events))
   const pivot=new T.Vector3(),prior=new T.Vector3()
   const localPose={deferWorld:true}
@@ -40,6 +43,9 @@ export function opponentPoses(plan,opponents,sky){
       if(event.contact+event.hold<=t){after=event;break}
     }
     const age=after?t-after.contact-after.hold:-1
+    const next=after?events.find(e=>e.contact>after.contact+after.hold+1e-6):null
+    const stay=after?Math.min(1.5,Math.max(.83,(next?next.contact-.64:1e9)-after.contact-after.hold)):.83
+    const thrown=1+(carried-1)*(stay-.83)/.67
     const impact=after?plan.beats[after.beat]:b
     const drift=1-smooth((time+.56)/.44)*(1-smooth((since-.18)/.56))
     let pos=offset(enemy.home,yaw,.24*Math.sin(t*2.35+enemy.phase)*drift,.32*Math.sin(t*1.7+enemy.phase)*drift)
@@ -81,17 +87,17 @@ export function opponentPoses(plan,opponents,sky){
       pos[1]=(1.03+lift*force*.53)*4*q*(1-q)+.24*4*bounce*(1-bounce)
       tumble=(enemy.i%2?1:-1)*Math.PI*2*smooth(q)
       clip='stagger_knockback';u=sat(age/(flight+.42))
-    }else if(!after?.groupWard&&age>=0&&age<.83&&after.defense!=='evade'){
+    }else if(!after?.groupWard&&age>=0&&age<stay&&after.defense!=='evade'){
       const hit=after.defense==='hit',response=hit?c.force/100*impact.power:.095
       const final=timeline[after.beat].at(-1).contact<=after.contact
       const strength=final?response:response*.16
       // The blow is held for three frames, then the body goes at once.
-      const recovery=(1-smooth((age-.36)/.47))*(1-Math.exp(-Math.max(0,age-.045)*15))
+      const recovery=(1-smooth((age-stay*.43)/(stay*.56)))*(1-Math.exp(-Math.max(0,age-.045)*15))
       const dir=meteor||after.secondary?yawTo(after.center,enemy.home):melee?impact.yaw:yawTo(impact.stance,enemy.home)
-      pos=offset(pos,dir,strength*recovery*impactDistance)
+      pos=offset(pos,dir,strength*recovery*impactDistance*(hit?thrown:1))
       if(c.impact==='launch'&&hit)pos[1]+=strength*1.24*4*sat(age/.68)*(1-sat(age/.68))
       if(hit){
-        clip='stagger_knockback';u=sat(age/.8)
+        clip='stagger_knockback';u=sat(age/(stay*.96))
         // Bent back over the blow, and once past the middle on the way up.
         bent=-Math.min(.62,.5*strength)*Math.exp(-Math.max(0,age-.045)*4.2)*(1-Math.exp(-age*22))*Math.cos(age*7.5)
       }

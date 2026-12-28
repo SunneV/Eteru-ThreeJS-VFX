@@ -1,8 +1,25 @@
+import {crater} from '../../spell/grit.js'
+import {moonGround} from '../../spell/moonlit.js'
+
 // The moon pulls. Everything it hits loses its weight: stones hang in the air,
 // crescents open like phases, the wave of dust runs out and comes back.
 export const lunar={
   // The light goes out slowly before the hit, as clouds cover the moon.
   picture:{dip:.5,early:.5,bloom:.3,blur:.45,impact:.3},
+  // For a moment the moon itself lies there. Then it breaks from inside.
+  dome:{grain:1.7,shell:true,tear:1.1,own:crater+moonGround,look:`
+        vec2 plate=broken(n*1.9+(a2.xyz-.5)*.55+(a3.xyz-.5)*.22+seed);
+        vec3 e1=vec3(.03,0.,0.),g=n*1.15;
+        float h=ground(g);
+        vec3 slope=vec3(ground(g+e1.xyy)-h,ground(g+e1.yxy)-h,ground(g+e1.yyx)-h)/.03*.34;
+        vec3 rough=normalize(n-(slope-n*dot(slope,n)));
+        float lit=max(0.,dot(rough,normalize(vec3(-.55,.7,.35)-way*.4))),seas=smoothstep(.42,.6,grit(g*1.1+seed).x*.7+grit(g*2.6).y*.3);
+        vec3 stone1=mix(vec3(.2,.21,.25),vec3(.92,.93,.97),seas)*(.65+.5*fine)*mix(uEdge,uCore,.7);
+        float crack=exp(-plate.x*mix(70.,16.,tear))*smoothstep(.06,.16,t)*(.3+a1.w);
+        light=stone1*(lit*1.15+.05)+uBody*rim*.35+mix(uEdge,uCore,.6)*crack*1.9*power;
+        light+=uCore*exp(-t*16.)*.8+uEdge*state2*.12;
+        alpha=smoothstep(0.,.16,face);light*=alpha;
+        eaten=.15+.85*plate.y;`},
   spikes:{count:34,segments:16,last:'(.75+.6*r.z)',
     place:`
       vec3 place(float y){
@@ -28,7 +45,7 @@ export const lunar={
         return vec4(col*body,body*(.55+.35*lit));
       }`},
   // Spray that the moon lifts, holds and takes back.
-  plume:{tall:.7,rise:.65,sink:.55,roll:2.1,cool:2.6,dark:'vec3(.007,.011,.034)',pale:'mix(vec3(.034,.05,.115),uCore,.03)',power:1.5,lamp:1.3,seam:.9,cover:1.15,puffs:6,cap:.5,glow:'mix(uBody,uCore,h)'},
+  plume:{tall:.7,rise:.65,sink:.55,roll:2.1,cool:2.6,dark:'vec3(.007,.011,.034)',pale:'mix(vec3(.034,.05,.115),uCore,.03)',power:1.5,lamp:1.3,cover:1.15,puffs:6,cap:.5},
   crown:{shift:23.3,rise:.5,tide:1,dust:'mix(uShade*.35+uBody*.2,mix(uEdge,uCore,.35),.15+.75*edge)',cover:.72},
   rubble:{count:80,gravity:2.1},
   embers:{count:190,path:`

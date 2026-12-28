@@ -2,6 +2,14 @@
 // thin crescents that race around an empty middle and dust drawn into a coil.
 export const wind={
   picture:{dip:.1,bloom:.12,blur:2.1,impact:.5,rush:.85},
+  // Air pressed until it can be seen: a clear ball, combed around its axis.
+  dome:{grain:1.6,look:`
+        vec3 side=normalize(cross(way,vec3(0.,1.,0.))+.0001),up=cross(side,way);
+        float turn=atan(dot(n,up),dot(n,side)),along=dot(n,way);
+        vec4 comb=grit(vec3(along*7.+(a1.x-.5)*2.5,sin(turn+along*2.2-t*9.)*1.6,cos(turn+along*2.2-t*9.)*1.6)+seed);
+        float line1=pow(comb.x,3.)*2.2+pow(comb.y,5.)*2.2;
+        light=(uBody*(.25+.5*line1)+uEdge*line1*.8+uCore*(line1*line1*.2+pow(face,3.)*.6))*power*deep*.8;
+        alpha=min(1.,.24+.5*line1)*deep;`},
   spikes:{count:54,segments:14,last:'(.3+.5*r.z)',
     place:`
       vec3 place(float y){
@@ -33,7 +41,7 @@ export const wind={
         return vec4(col*body,body*(.1+.4*edge+.25*hair));
       }`},
   // Dust that the whirl has picked up, wound round an empty middle.
-  plume:{rise:1.1,twist:4.2,roll:1.4,cool:3.6,dark:'vec3(.012,.022,.019)',pale:'mix(vec3(.05,.058,.053),uEdge*.25,.2)',power:.8,lamp:1.3,seam:.5,cover:.95,puffs:6,cap:0},
+  plume:{rise:1.1,twist:4.2,roll:1.4,cool:3.6,dark:'vec3(.012,.022,.019)',pale:'mix(vec3(.05,.058,.053),uEdge*.25,.2)',power:.8,lamp:1.3,cover:.95,puffs:6,cap:0},
   crown:{shift:11.7,rise:1.05,swirl:2.3,hollow:.34,dust:'mix(uShade*.4+uBody*.12,vec3(dot(uEdge,vec3(.33))),.3+.45*edge)',cover:.8},
   rubble:{count:70,orbit:1},
   embers:{path:`

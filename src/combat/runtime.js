@@ -87,7 +87,7 @@ export function createCombat(input,player=null){
   const updateGroup=createDome(group,plan,cast)
   const updateShadows=contactShadows(group,cast,player)
   const flavor=Object.keys(elements).indexOf(c.skin)
-  const updateCraters=createCraters(group,plan,colors)
+  const updateCraters=createCraters(group,plan,colors,c.skin)
   const dust=sparks(group,c.compact?1050:2600),emit=dust.emit
   const {glow,bladeLine,staff}=equipWeapons(group,cast,colors,{blade,ranged,special})
   const spell=createSpell({group,c,plan,cast,eventsByBeat,colors,light,emit,player})

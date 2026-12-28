@@ -213,7 +213,7 @@ export function planCombat(input={},player=null){
     const stance=melee?offset(center,yaw,-(1.48+(chooseDefense(victim,i)==='ward'?.83:chooseDefense(victim,i)==='guard'?.61:0))):center
     const run=Math.hypot(stance[0]-from[0],stance[2]-from[2])
     const travel=(fast?.76:1)*({step:.23+run*.083,dash:.14+run*.033,blink:.215,teleport:.43}[c.motion])
-    const charge=bird?BIRD.leaves/pace:(c.variant==='cloud'?.69:c.variant==='pillar'?.56:0)+(fast?.62:ultimate?1.38:1)*(meteor?(heavy?2.05:1.68):(heavy?.82:.4)+(blade?0:.18)+rand()*.082+
+    const charge=bird?BIRD.leaves/pace:(c.variant==='cloud'?.69:c.variant==='pillar'?(ultimate?1.5:heavy?1.05:.56):0)+(fast?.62:ultimate?1.38:1)*(meteor?(heavy?2.05:1.68):(heavy?.82:.4)+(blade?0:.18)+rand()*.082+
       ({plunge:.41,drive:-.1,rise:.07,vortex:.22,lob:.14,pierce:.24,pulse:-.09}[c.variant]??0))
     const ready=time+travel,release=ready+charge
     const clip=skyCast?'water_serpent_summon':meteor?'ultimate_sun_charge':c.type==='lightning'?(c.variant==='thunder'?'water_serpent_summon':'staff_cast_beam'):isRanged(c.type)?'bow_draw_release':
@@ -291,6 +291,8 @@ export const gaits={
   wind:s=>s+.045*Math.sin(4*Math.PI*s),
   light:s=>s*(.4+.6*s*s),
   lunar:s=>s+.075*Math.sin(2*Math.PI*s),
+  // An arrow is fastest on the string. From there the air has it.
+  arrow:s=>s*(1.22-.22*s),
   eclipse:s=>s*(.32+.68*s*s*s)
 }
 
@@ -299,6 +301,12 @@ export const gaits={
 export function pacePlan(plan,skin){
   const {type,variant}=plan.config,heavy=type==='orb'||type==='volley'||type==='wave'
   if(heavy&&variant!=='furrows'&&variant!=='lob')for(const e of plan.events)e.gait=skin
+  // It leaves the bow a little upwards and comes down on its target: the drop of
+  // a real body in the time of its flight.
+  if(isRanged(type))for(const e of plan.events)if(e.flight){
+    e.gait='arrow'
+    if(variant!=='lob')e.drop=9.81*e.flight**2/8
+  }
   return plan
 }
 
