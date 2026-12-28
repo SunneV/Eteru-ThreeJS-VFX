@@ -12,7 +12,7 @@ for(const variant of ['fall','comet','cataclysm']){
     const [e]=take.plan.events
     const [beat]=take.plan.beats
     const root=take.group.getObjectByName('Meteor invocation')
-    const body=root.getObjectByName('Meteor mantle')
+    const body=root.getObjectByName('Spell mass')
     const debris=root.getObjectByName('Meteor fragments')
     const point=time=>meteorPoint(e,time,new T.Vector3())
     const dt=e.strike-e.launch
@@ -28,11 +28,11 @@ for(const variant of ['fall','comet','cataclysm']){
     const sample=time=>{
       take.update(time)
       const u=body.material.uniforms
-      const center=new T.Vector3().copy(u.heads.value[0])
+      const center=new T.Vector3().copy(u.uHead.value[0])
       assert.ok(center.distanceTo(point(time))<1e-6)
       assert.ok(root.getObjectByName('Meteor wake').visible)
       assert.ok(debris.count>0)
-      return [u.heads.value.map(v=>v.toArray()),debris.instanceMatrix.array.slice(0,debris.count*16)]
+      return [u.uHead.value.map(v=>v.toArray()),debris.instanceMatrix.array.slice(0,debris.count*16)]
     }
     const before=sample(e.launch+dt*.7)
     take.update(e.strike+.22)
@@ -53,6 +53,6 @@ test('the meteor stops above an intact dome and never descends toward the defend
   assert.ok(center.y-e.landing.y>=meteorRadius(e))
   assert.ok(center.distanceTo(meteorPoint(e,e.strike+.5,new T.Vector3()))<1e-6)
   take.update(e.strike)
-  const head=take.group.getObjectByName('Meteor mantle').material.uniforms.heads.value[0]
+  const head=take.group.getObjectByName('Spell mass').material.uniforms.uHead.value[0]
   assert.ok(new T.Vector3().copy(head).distanceTo(center)<1e-6)
 })

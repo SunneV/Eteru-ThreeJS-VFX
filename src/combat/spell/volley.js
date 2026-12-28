@@ -2,12 +2,10 @@ import * as T from 'three'
 import {missilePoint,missedTail} from '../flight.js'
 import {flightPhase,sat,smooth} from '../plan.js'
 import {createArcs} from './arcs.js'
-import {createHeart} from './body.js'
-import {createCrystals} from './crystals.js'
 import {createLaunch} from './launch.js'
+import {createBody} from './mass.js'
 import {createRags} from './rags.js'
 import {createSparks} from './sparks.js'
-import {createStrands} from './strands.js'
 import {flightTable} from './table.js'
 import {createTrace} from './trace.js'
 
@@ -51,14 +49,12 @@ export function createVolleys({group,c,plan,cast,eventsByBeat,colors,tones}){
   const table=flightTable(rows),few={compact,share:.42}
   const leaves=flightTable(plan.events.filter(e=>!e.secondary).map(e=>({e,launch:e.launch,contact:e.launch+.05,finish:e.launch+.05,from:e.launch,to:e.launch+.6,
     size:.2*e.radius,weight:e.radius,at:(t,out)=>out.copy(e.origin)})))
-  if(skin==='ice')createCrystals(root,table,tones,{count:compact?7:13})
-  else createHeart(root,table,tones,skin,{compact:true})
+  createBody(root,table,tones,skin,{compact,small:true,crystals:14,far:variant==='rain'?1.1:.72})
   // The floor answers only to what flies along it, not to what hangs above.
   const along=variant==='rain'?null:flightTable(rows.map(row=>({...row,launch:row.e.launch,from:row.e.launch})))
   if(along)createTrace(root,along,tones,skin,{compact:true,wide:1.3,low:.6,pool:.45})
-  createStrands(root,table,tones,skin,{...few,far:variant==='rain'?1.7:1.15,fat:1.05})
   createRags(root,table,tones,skin,{...few,share:.3})
-  createArcs(root,table,tones,skin,{...few,share:skin==='wind'?.8:.34})
+  if(skin!=='lunar')createArcs(root,table,tones,skin,{...few,share:skin==='wind'?.8:.34})
   createSparks(root,table,tones,skin,{...few,share:.35})
   createLaunch(root,leaves,tones,skin,{compact,reach:.3,share:.36})
   function update(t,b,muzzle,light){

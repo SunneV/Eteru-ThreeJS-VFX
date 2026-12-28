@@ -1,15 +1,13 @@
 import * as T from 'three'
-import {mantle,meteorPoint,meteorRadius,wake} from '../../meteor.js'
+import {meteorPoint,meteorRadius,wake} from '../../meteor.js'
 import {sat,smooth,stream} from '../../plan.js'
 import {createArcs} from '../arcs.js'
 import {createAureole} from '../aureole.js'
 import {createBlast} from '../blast.js'
-import {createHeart} from '../body.js'
-import {createCrystals} from '../crystals.js'
 import {createGround} from '../ground.js'
+import {createBody} from '../mass.js'
 import {createRags} from '../rags.js'
 import {createSparks} from '../sparks.js'
-import {createStrands} from '../strands.js'
 import {flightTable} from '../table.js'
 import {createFragments} from './fragments.js'
 
@@ -48,16 +46,11 @@ export function createMeteors({group,c,plan,colors,tones}){
         }})
     }
   }
-  const table=flightTable(rows),options={compact}
-  // The rock keeps its crust and its plasma, only fire has them.
-  const rocks=swarm?(compact?4:7):1,stone=skin==='fire'?mantle(root,colors,rocks,compact):null
-  const crust=stone?root.children.slice(-2):[]
+  const table=flightTable(rows)
   const plume=wake(root,colors)
-  if(skin==='ice')createCrystals(root,table,tones,{count:compact?18:38})
-  else if(skin!=='fire')createHeart(root,table,tones,skin,options)
-  if(skin==='light')createAureole(root,table,tones,options)
-  createArcs(root,table,tones,skin,{compact,share:skin==='wind'?1.6:1})
-  createStrands(root,table,tones,skin,{compact,far:comet?3.4:2.3,share:1.3})
+  createBody(root,table,tones,skin,{compact,crystals:38,far:comet?1.5:1.15,stone:skin==='fire',order:4})
+  if(skin==='light')createAureole(root,table,tones,{compact})
+  if(skin!=='lunar')createArcs(root,table,tones,skin,{compact,share:skin==='wind'?1.6:1})
   createRags(root,table,tones,skin,{compact,share:skin==='eclipse'?.5:1.2,big:skin==='eclipse'?.6:1.15})
   createSparks(root,table,tones,skin,{compact,share:skin==='eclipse'?.45:1.4})
   const fragments=createFragments(root,colors,skin,compact)
@@ -78,22 +71,8 @@ export function createMeteors({group,c,plan,colors,tones}){
     low.uFeet.value.copy(e.landing)
     mark.update(-t*.8,e.groupWard?0:smooth((elapsed+.3)/1.2)*(.35+.65*fall*fall),age+.05,2.9*radius,e.seed+9)
     const fade=1-smooth(age/(e.groupWard?.29:.12))
-    for(const part of crust)part.visible=elapsed>-.16
-    if(stone){
-      stone.seed.value=e.seed%811*.037
-      stone.clock.value=t
-      stone.heat.value=.23+.77*heat
-      let i=0
-      for(const r of rows)if(r.e===e){
-        const own=1-smooth((t-r.contact)/.12)
-        r.at(t,q)
-        stone.heads.value[i].set(q.x,q.y,q.z,own)
-        stone.roots.value[i].set(0,0,t-r.contact,(r.small?1.1*r.size*smooth((t-r.launch)/.3):radius*grow)*(r.small?own:fade))
-        stone.tails.value[i++].set(-axis.x,-axis.y,-axis.z,1)
-      }
-    }
     // A thin smoke holds the wake together; the strands are drawn over it.
-    plume(p,axis,radius*(skin==='fire'?1:.8),radius*(2+heat*(comet?13:9)),t,grow*(.2+.8*heat)*(skin==='fire'?.8:.34)*(1-smooth(age/.4)))
+    plume(p,axis,radius*(skin==='fire'?1:.8),radius*(2+heat*(comet?13:9)),t,grow*(.2+.8*heat)*(skin==='fire'?.6:.26)*(1-smooth(age/.4)))
     fragments(t,e,p,axis,radius,grow*fade,comet&&!e.groupWard&&Number.isFinite(shore)?shore:undefined)
     for(const row of table.update(t)){
       const {uHead,uWay,uMood}=table.uniforms,k=row.slot,own=t-row.launch

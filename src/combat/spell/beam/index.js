@@ -1,11 +1,10 @@
 import * as T from 'three'
 import {missedTail} from '../../flight.js'
 import {flightPhase,sat,smooth} from '../../plan.js'
-import {createHeart} from '../body.js'
 import {createCollars} from './collars.js'
-import {createCrystals} from '../crystals.js'
 import {createArcs} from '../arcs.js'
 import {createGround} from '../ground.js'
+import {createBody} from '../mass.js'
 import {assign,flightTable} from '../table.js'
 import {createFan} from './fan.js'
 import {createBeamFloor} from './floor.js'
@@ -48,8 +47,7 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
       parts.push({e,launch:at,contact:at+e.flight,finish:at+e.flight,from:at,to:at+e.flight+.02,size:.5*e.radius,key:811+i,
         at:(t,out)=>out.lerpVectors(e.origin,e.end,sat((t-at)/e.flight))})
     loads=flightTable(parts)
-    if(skin==='ice')createCrystals(root,loads,tones,{count:compact?10:18})
-    else createHeart(root,loads,tones,skin,{compact})
+    createBody(root,loads,tones,skin,{compact,small:true,crystals:18,far:.7})
     createArcs(root,loads,tones,skin,{compact})
     uniforms.uPulse.value.set(gap,casts[0]?.flight||.12,6,0)
   }

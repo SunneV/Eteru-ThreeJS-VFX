@@ -5,10 +5,10 @@ import {flightPhase,sat,smooth} from '../plan.js'
 import {createArcs} from './arcs.js'
 import {beamLanes} from './beam/lanes.js'
 import {createShaft} from './beam/shaft.js'
+import {createMass} from './mass.js'
 import {createPoint} from './point.js'
 import {createRags} from './rags.js'
 import {createSparks} from './sparks.js'
-import {createStrands} from './strands.js'
 import {flightTable} from './table.js'
 import {createTrace} from './trace.js'
 
@@ -44,11 +44,13 @@ export function createDarts({group,c,plan,eventsByBeat,colors,tones}){
   })
   const table=flightTable(rows),lanes=g.rail?beamLanes(table.slots):null
   createTrace(root,table,tones,skin,{compact:true,wide:1.5,low:.6,pool:.4})
-  createStrands(root,table,tones,skin,{compact,share:g.strands,far:g.far,fat:.95})
+  createMass(root,table,tones,skin,{compact,far:g.far*.8,slim:2.1})
   createRags(root,table,tones,skin,{compact,share:g.rags})
   if(g.arcs)createArcs(root,table,tones,skin,{compact,share:g.arcs})
   createSparks(root,table,tones,skin,{compact,share:.6})
-  createPoint(root,table,tones,skin)
+  // The bars of the light and the bows of air stand around the tip. The other
+  // elements are pointed themselves.
+  if(skin==='light'||skin==='wind')createPoint(root,table,tones,skin)
   if(lanes)createShaft(root,lanes,tones,skin,table.slots)
   const p=new T.Vector3(),q=new T.Vector3(),dir=new T.Vector3()
   function update(t,b,muzzle,light){

@@ -3,11 +3,13 @@ import {missilePoint,missedTail} from '../../flight.js'
 import {furrowPoint} from '../../furrows.js'
 import {flightPhase,sat,smooth} from '../../plan.js'
 import {createCrystals} from '../crystals.js'
+import {createMass} from '../mass.js'
 import {createRags} from '../rags.js'
 import {createSparks} from '../sparks.js'
 import {flightTable} from '../table.js'
 import {createTrace} from '../trace.js'
-import {createComb,createCrescents} from './crescent.js'
+import {createCrescents} from './crescent.js'
+import {createBlades} from './masses.js'
 
 const linger=1.7
 
@@ -31,9 +33,10 @@ export function createWaves({group,c,plan,colors,tones}){
   const table=flightTable(rows),tilt={value:Array.from({length:table.slots},()=>new T.Vector4())}
   const turning=variant==='spiral',swaying=variant==='sway',options={compact}
   createTrace(root,table,tones,skin,{compact,wide:rift?.62:1.05,low:rift?1.5:1})
-  createComb(root,table,tilt,tones,skin,{compact,share:shape==='cross'?.55:furrows?.6:1})
-  createCrescents(root,table,tilt,tones,skin,{compact,ghosts:turning?6:swaying?5:1,every:turning?.13:swaying?.16:.2,last:turning||swaying?.5:.26})
-  createRags(root,table,tones,skin,{compact,share:.8,big:rift?.7:.9})
+  createMass(root,table,tones,skin,{compact,blade:createBlades(tilt)})
+  // A blade that turns over leaves its face standing where it has been.
+  if(turning||swaying)createCrescents(root,table,tilt,tones,skin,{compact,ghosts:turning?6:5,every:turning?.13:.16,last:.5})
+  if(skin==='ice'||skin==='eclipse')createRags(root,table,tones,skin,{compact,share:.35,big:rift?.7:.9})
   createSparks(root,table,tones,skin,{compact,share:rift?1.5:1})
   // Where a standing cut goes through the floor, the floor answers.
   if(rift){

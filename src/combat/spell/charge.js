@@ -3,11 +3,10 @@ import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 import {isBlade,isRanged,sat,smooth,stream} from '../plan.js'
 import {createArcs} from './arcs.js'
 import {createAureole} from './aureole.js'
-import {createHeart} from './body.js'
-import {createCrystals} from './crystals.js'
 import {createGather,gatherUniforms} from './gather.js'
 import {createGround} from './ground.js'
 import {createLaunch} from './launch.js'
+import {createBody} from './mass.js'
 import {createPoint} from './point.js'
 import {flightTable} from './table.js'
 
@@ -48,8 +47,7 @@ export function createCharge({group,c,plan,eventsByBeat,colors,tones,light,playe
     // An arrow is already burning while it lies on the string.
     if(ranged)createPoint(root,table,tones,skin)
     if(!heartless){
-      if(skin==='ice')createCrystals(root,table,tones,{count:compact?12:24})
-      else createHeart(root,table,tones,skin,{compact})
+      createBody(root,table,tones,skin,{compact,crystals:24})
       if(skin==='light')createAureole(root,table,tones,{compact})
       createArcs(root,table,tones,skin,{compact})
     }

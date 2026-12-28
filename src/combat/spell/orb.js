@@ -3,11 +3,10 @@ import {missilePoint,missedTail} from '../flight.js'
 import {flightPhase,sat,smooth} from '../plan.js'
 import {createArcs} from './arcs.js'
 import {createAureole} from './aureole.js'
-import {createHeart} from './body.js'
 import {createCrystals} from './crystals.js'
+import {createBody} from './mass.js'
 import {createRags} from './rags.js'
 import {createSparks} from './sparks.js'
-import {createStrands} from './strands.js'
 import {flightTable} from './table.js'
 import {createTrace} from './trace.js'
 
@@ -59,14 +58,12 @@ export function createOrbs({group,c,plan,colors,tones}){
     if(variant==='spiral')rows.push({...row,twin:true,key:457,from:e.launch,size:row.size*.66,at:(t,out)=>mirrored(e,t,out)})
   }
   const table=flightTable(rows),hungry=variant==='supernova'
-  if(skin==='ice')createCrystals(root,table,tones,{count:compact?14:30})
-  else createHeart(root,table,tones,skin,{compact})
-  const options={compact}
+  createBody(root,table,tones,skin,{compact,far:hungry?.8:1})
   createTrace(root,table,tones,skin,{compact,wide:1.15})
-  if(skin!=='wind')createRags(root,table,tones,skin,options)
-  createStrands(root,table,tones,skin,{compact,far:hungry?.7:1})
-  if(skin==='light')createAureole(root,table,tones,options)
-  createArcs(root,table,tones,skin,options)
+  if(skin!=='wind')createRags(root,table,tones,skin,{compact,share:skin==='fire'||skin==='lunar'?.3:.6})
+  if(skin==='light')createAureole(root,table,tones,{compact})
+  // The silk is what turns around the moon, rings beside it would be loose.
+  if(skin!=='lunar')createArcs(root,table,tones,skin,{compact,share:skin==='wind'?.55:.7})
   createSparks(root,table,tones,skin,{compact,share:variant==='detonate'?1.5:1})
   if(hungry&&skin!=='eclipse')createRags(root,table,tones,skin,{compact,as:'eclipse',big:1.1,name:'Infall'})
   if(variant==='orchard')createCrystals(root,table,tones,{stand:'orchard',beds:7,count:compact?35:63})

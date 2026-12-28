@@ -25,7 +25,7 @@ export function meteorPoint(e,t,out){
 
 // Keep the existing bolide crust and plasma shaders, with the combat
 // trajectory driving their world-space body slots instead of preset paths.
-export function mantle(root,colors,count,compact){
+function mantle(root,colors,count,compact){
   const vectors=()=>U(Array.from({length:9},()=>new T.Vector4()))
   const uniforms={heads:vectors(),roots:vectors(),tails:vectors(),clock:U(0),seed:U(0),heat:U(0),
     ink:U(colors[1]),gold:U(colors[2]),white:U(colors[3]),wind:U(new T.Vector2())}
