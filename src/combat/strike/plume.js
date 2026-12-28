@@ -47,6 +47,13 @@ export function createPlume(group,slots,colors,compact,nature,wait=0){
       float open,late,big,pit,tiny;${grit}
       float join(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
       mat2 spin(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+      // One billow thrown out of the ring: which one, how far it is turned from here.
+      float billow(float k,float side,float r,float y){
+        float own=floor(mod(k+${f(n.puffs*2+.5)},${f(n.puffs)})),r1=hash(vec2(own,seed)),r2=hash(vec2(own+9.7,seed*1.7));
+        float go=(1.-exp(-age*(3.2+4.*r2)))*${f(n.throw)}*(1.-${f(n.sink)}*late);
+        vec3 puff=vec3(r*cos(side),r*sin(side),y)-vec3((.16+(.34+.22*r1)*go)*${f(n.spread)},0.,.06+(.12+.42*r2*r2)*go*${f(n.rise)}*1.15);
+        return length(puff)-(.05+(.1+.09*r1)*go)*(1.-.35*late);
+      }
       // Below zero inside the cloud. q is in radii of the box, up from the floor.
       float cloud(vec3 q,float fine){
         // It is drawn smaller than its box, so no billow is cut by a wall.
@@ -68,11 +75,9 @@ export function createPlume(group,slots,colors,compact,nature,wait=0){
         d=join(d,length(vec2(r,max(0.,q.y-.3*open)))-(.1+.12*open)*(1.-.6*late),.16);
         d=join(d,length(vec2(r-out1*1.5,(q.y-.03)*1.7))-tube*.5,.13);
         // Single billows are thrown out of the ring, each as far as it likes.
-        float part=6.2832/${f(n.puffs)},turn=atan(q0.z,q0.x)+seed,k=floor(turn/part+.5),own=mod(k+${f(n.puffs*2)},${f(n.puffs)});
-        float r1=hash(vec2(own,seed)),r2=hash(vec2(own+9.7,seed*1.7)),side=turn-k*part;
-        float go=(1.-exp(-age*(3.2+4.*r2)))*${f(n.throw)}*(1.-${f(n.sink)}*late);
-        vec3 puff=vec3(length(q0.xz)*vec2(cos(side),sin(side)),q0.y)-vec3((.16+(.34+.22*r1)*go)*${f(n.spread)},0.,.06+(.12+.42*r2*r2)*go*${f(n.rise)}*1.15);
-        d=join(d,length(puff)-(.05+(.1+.09*r1)*go)*(1.-.35*late),.1);
+        // The nearest one and its neighbour, or a straight cut would run between them.
+        float part=6.2832/${f(n.puffs)},turn=atan(q0.z,q0.x)+seed,k=floor(turn/part+.5),side=turn-k*part,to=side<0.?-1.:1.;
+        d=join(d,min(billow(k,side,length(q0.xz),q0.y),billow(k+to,side-to*part,length(q0.xz),q0.y)),.1);
         // The cloud ends before its box does, and it ends in folds.
         float shut=smoothstep(.66,1.,wall);
         d+=.95*shut*shut;
