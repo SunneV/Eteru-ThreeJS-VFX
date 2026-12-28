@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../../core/material.js'
-import {stoneGeometry,stoneSurface,stoneTones} from '../../stone.js'
+import {stoneGeometry,stoneSurface,stoneTones} from '../../../core/matter/stone.js'
 import {smooth,stream} from '../../plan.js'
 import {uploadPrefix} from '../../uploads.js'
 import {waterWeight} from '../../../reactions/shoreMask.js'

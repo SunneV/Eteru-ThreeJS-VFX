@@ -1,4 +1,4 @@
-import {airs,flow,torn} from '../grit.js'
+import {airs,flow,torn} from '../../../core/matter/grit.js'
 import {fire} from '../burning.js'
 import {berg} from '../frozen.js'
 import {ink,moondust} from '../moonlit.js'

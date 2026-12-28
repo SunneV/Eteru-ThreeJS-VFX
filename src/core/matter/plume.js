@@ -1,8 +1,8 @@
 import * as T from 'three'
-import {fxMaterial} from '../../core/material.js'
-import {softDepth} from '../blend.js'
-import {grit,gritTile} from '../spell/grit.js'
-import {instanced,live,slotChunk} from './slots.js'
+import {fxMaterial} from '../material.js'
+import {softDepth} from './blend.js'
+import {grit,gritTile} from './grit.js'
+import {instanced,live,slotChunk} from './hits.js'
 
 // The mass of a strike: one cloud that rolls out of the hit, over the ground
 // and up. It is a body, not a glow. Its folds lie in the shadow of the folds
@@ -192,7 +192,7 @@ ${enter('.5')}
         gl_FragColor=vec4(0.);
       }`
   })
-  const box=instanced(new T.BoxGeometry(2,2,2),1,live,19),mesh=new T.Mesh(box,material),shape=new T.Mesh(box,solid)
+  const box=instanced(new T.BoxGeometry(2,2,2),1,slots.count??live,19),mesh=new T.Mesh(box,material),shape=new T.Mesh(box,solid)
   mesh.name='Rolling cloud'
   mesh.frustumCulled=false
   mesh.renderOrder=5

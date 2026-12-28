@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {streak} from '../blend.js'
+import {streak} from '../../core/matter/blend.js'
 import {instanced,slotChunk} from './slots.js'
 
 // Sparks are lines while they are fast and points when they are slow. White

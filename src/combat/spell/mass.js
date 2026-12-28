@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {softDepth} from '../blend.js'
+import {softDepth} from '../../core/matter/blend.js'
 import {createHeart} from './body.js'
-import {grit,gritTile,crater} from './grit.js'
+import {grit,gritTile,crater} from '../../core/matter/grit.js'
 import {bodies,fallen} from './masses.js'
 import {dealt,layer,tableChunk} from './table.js'
 

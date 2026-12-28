@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {uploadPrefix} from './uploads.js'
-import {stoneGeometry,stoneSurface,stoneTones} from './stone.js'
+import {stoneGeometry,stoneSurface,stoneTones} from '../core/matter/stone.js'
 import {crater} from './craterSurface.js'
 import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'

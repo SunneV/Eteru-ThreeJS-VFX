@@ -1,14 +1,10 @@
+import {soot,sunBall} from '../../../core/matter/fire.js'
+
 // Fire tears loose and climbs: rags of flame bend upwards while they burn out,
 // the ground splits into a net of embers, sparks are carried up by the heat.
 export const fire={
   picture:{dip:.34,flash:.16,bloom:.3,blur:1.7,impact:1.1},
-  // A piece of the sun: cells that boil, dark where they sink.
-  dome:{grain:2.6,shell:true,look:`
-        float cell=fold*.5+small*.32+fine*.18,hot=(1.5-1.25*cell)*power*(.62+.75*deep);
-        light=mix(uShade*.5,uBody,smoothstep(.1,.4,hot));
-        light=mix(light,uEdge*1.5,smoothstep(.35,.75,hot));
-        light=mix(light,uCore*2.2,smoothstep(.8,1.35,hot));
-        alpha=mix(.86,1.,back)*smoothstep(0.,.3,face);light*=alpha;`},
+  dome:sunBall,
   // Few and quick: the fire itself carries the blow, these only show how fast it is.
   spikes:{count:34,last:'(.16+.3*r.z)',place:`
     vec3 place(float y){
@@ -20,8 +16,7 @@ export const fire={
       at+=g_side*g_size*.05*sin(y*7.+g_t*13.+g_dice.x*40.)*y*burst(g_t,6.);
       return at;
     }`},
-  // Black smoke with the fire still inside it.
-  plume:{rise:1.25,dark:'vec3(.008,.007,.0085)',pale:'vec3(.036,.031,.032)',cap:1,power:4.1,char:2.9,lamp:5,cool:1.7,cover:1.6,puffs:8,throw:1.12},
+  plume:soot,
   crown:{rise:.42,count:26,dust:'mix(vec3(.012,.01,.0095),vec3(.17,.135,.11),.15+.8*edge)',cover:.85},
   embers:{path:`
     vec3 path(vec3 from,vec3 v,float t,float drag,vec4 r){

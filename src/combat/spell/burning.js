@@ -1,6 +1,6 @@
 // What burns: the ball of fire, the rock of a meteor and the fire around it.
 // The recipes are read by mass.js, see masses.js for what they are given.
-import {airs,flow,torn} from './grit.js'
+import {airs,flow,torn} from '../../core/matter/grit.js'
 
 const burn=`
     // Hot where there is much of it, and where it has just left the head. The

@@ -1,4 +1,4 @@
-import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'
+import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 
 // What keeps a spell from looking pasted on the picture.
 

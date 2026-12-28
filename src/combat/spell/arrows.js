@@ -6,7 +6,7 @@
 // there (f) opens it, wears it and lets it rise or fall. Nothing is towed.
 import {fire} from './burning.js'
 import {berg} from './frozen.js'
-import {airs,flow,torn} from './grit.js'
+import {airs,flow,torn} from '../../core/matter/grit.js'
 import {gale} from './masses.js'
 import {ink} from './moonlit.js'
 

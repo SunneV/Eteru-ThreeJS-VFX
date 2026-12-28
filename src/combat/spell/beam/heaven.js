@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../../core/material.js'
-import {grit,gritTile} from '../grit.js'
+import {grit,gritTile} from '../../../core/matter/grit.js'
 import {layer,premultiplied} from '../table.js'
 
 // The sky answers. Clouds are drawn together over the target and begin to turn,

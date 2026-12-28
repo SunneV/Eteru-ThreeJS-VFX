@@ -1,9 +1,10 @@
 import * as T from 'three'
 import {sat,stream} from '../plan.js'
+import {hitUniforms,instanced,live,slotChunk} from '../../core/matter/hits.js'
 
 // Every contact is one strike. The layers of a strike are drawn in single
 // batches, so the number of draws does not grow with the number of hits.
-export const live=6
+export {instanced,live,slotChunk}
 export const scars=12
 export const scarLife=4.6
 const fastLife=1.7
@@ -53,14 +54,7 @@ export function createSlots(c,plan){
   const strikes=(c.type==='special'&&!bird?[]:plan.events).filter(e=>e.end&&(falls?!e.index:e.defense!=='evade')&&e.groupWard?.primary!==false)
     .map(e=>falls&&!e.groupWard?{...e,end:e.landing,defense:'hit',...bird&&{contact:e.strike+.06}}:e)
     .sort((a,b)=>a.contact-b.contact||a.id-b.id).map((e,index)=>({e,index,...strikeOf(e,c)}))
-  const uniforms={
-    uPoint:{value:Array.from({length:live},()=>new T.Vector4(0,0,0,-1))},
-    uAxis:{value:Array.from({length:live},()=>new T.Vector4(0,0,1,1))},
-    uCast:{value:Array.from({length:live},()=>new T.Vector4())},
-    uSweep:{value:Array.from({length:live},()=>new T.Vector3())},
-    uLine:{value:Array.from({length:live},()=>new T.Vector4(1,0,0,1))},
-    uShare:{value:new Float32Array(live).fill(1)}
-  }
+  const uniforms=hitUniforms()
   // Several strikes at once share their light: three storms side by side must
   // stay three storms, not one white wall.
   for(const s of strikes){
@@ -93,36 +87,4 @@ export function createSlots(c,plan){
     return active
   }
   return {strikes,uniforms,update,active}
-}
-
-// Shared by every layer: which strike an instance belongs to and four stable
-// random numbers of it. A strike that is not there folds its instances away.
-export const slotChunk=/* glsl */`
-  attribute vec4 aSeed;
-  attribute float aSlot;
-  uniform vec4 uPoint[${live}],uAxis[${live}],uCast[${live}];
-  uniform vec3 uSweep[${live}];
-  uniform float uShare[${live}];
-  uniform vec4 uLine[${live}];
-  vec4 dice(vec4 s,float seed){return fract(s*vec4(1.,1.7,2.3,3.1)+seed*vec4(.7548,.5698,.3819,.2360)+s.wxyz*.61);}
-  // A hit high on a dome never reaches the floor under it.
-  float lowOf(float y){return 1.-smoothstep(1.9,3.,y);}
-  // Fast out of the hit, then held back by the air.
-  float burst(float t,float k){return 1.-exp(-t*k);}
-`
-
-export function instanced(source,perSlot,slots=live,seed=1){
-  const geometry=new T.InstancedBufferGeometry()
-  geometry.index=source.index
-  for(const [key,value] of Object.entries(source.attributes))geometry.setAttribute(key,value)
-  const random=stream(seed,907),count=perSlot*slots
-  const dice=new Float32Array(count*4),slot=new Float32Array(count)
-  for(let i=0;i<count;i++){
-    slot[i]=i%slots
-    for(let k=0;k<4;k++)dice[i*4+k]=random()
-  }
-  geometry.setAttribute('aSeed',new T.InstancedBufferAttribute(dice,4))
-  geometry.setAttribute('aSlot',new T.InstancedBufferAttribute(slot,1))
-  geometry.instanceCount=count
-  return geometry
 }

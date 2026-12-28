@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {fxMaterial} from '../../core/material.js'
-import {stoneGeometry,stoneSurface,stoneTones} from '../stone.js'
-import {instanced,slotChunk} from './slots.js'
+import {fxMaterial} from '../material.js'
+import {stoneGeometry,stoneSurface,stoneTones} from './stone.js'
+import {instanced,slotChunk} from './hits.js'
 
 // Dark pieces in front of the light give a strike its scale. They fly on one
 // ballistic path each, so a scrubbed timeline finds them where they belong.
@@ -55,7 +55,7 @@ export function createRubble(group,slots,colors,compact,nature,skin){
         gl_FragColor=vec4(stoneLight(at,seed,spot,normalize(face),big,heat,toward,heat,uBody,uEdge,uCore),1.);
       }`
   })
-  const mesh=new T.Mesh(instanced(stone,Math.round((n.count??90)*(compact?.3:1)),undefined,3),material)
+  const mesh=new T.Mesh(instanced(stone,Math.round((n.count??90)*(compact?.3:1)),slots.count,3),material)
   mesh.name='Flying rubble'
   mesh.frustumCulled=false
   group.add(mesh)

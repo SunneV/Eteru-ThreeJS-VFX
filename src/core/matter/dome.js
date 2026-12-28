@@ -1,7 +1,7 @@
 import * as T from 'three'
-import {fxMaterial} from '../../core/material.js'
-import {grit,gritTile} from '../spell/grit.js'
-import {instanced,live,slotChunk} from './slots.js'
+import {fxMaterial} from '../material.js'
+import {grit,gritTile} from './grit.js'
+import {instanced,live,slotChunk} from './hits.js'
 
 // The power that a strong spell carried does not know where to go. For a moment
 // it stands as one ball around the body it hit, and the body is a dark figure in
@@ -79,13 +79,13 @@ export function createDome(group,slots,colors,compact,nature,c){
         gl_FragColor=vec4(max(light,vec3(0.))*keep,alpha);
       }`
   })
-  const mesh=new T.Mesh(instanced(new T.IcosahedronGeometry(1,compact?Math.min(6,n.detail):n.detail),1,live,43),material)
+  const mesh=new T.Mesh(instanced(new T.IcosahedronGeometry(1,compact?Math.min(6,n.detail):n.detail),1,slots.count??live,43),material)
   mesh.name='Ball of power'
   mesh.frustumCulled=false
   mesh.renderOrder=6.5
   // What it lights is the ground it stands on, in rays that its own thin places
   // let through. Without it the ball would hang in front of a picture.
-  const pool=new T.Mesh(instanced(new T.PlaneGeometry(2,2),1,live,47),fxMaterial({
+  const pool=new T.Mesh(instanced(new T.PlaneGeometry(2,2),1,slots.count??live,47),fxMaterial({
     uniforms:material.uniforms,transparent:true,depthWrite:false,
     blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
     vertex:slotChunk+`

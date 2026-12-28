@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {softDepth} from '../blend.js'
-import {airs,grit,gritTile,torn} from '../spell/grit.js'
+import {softDepth} from '../../core/matter/blend.js'
+import {airs,grit,gritTile,torn} from '../../core/matter/grit.js'
 import {bodies} from '../spell/masses.js'
 import {instanced,live,slotChunk} from './slots.js'
 

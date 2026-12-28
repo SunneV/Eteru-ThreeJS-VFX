@@ -54,3 +54,11 @@ export function mulberry32(seed){
     return ((t^t>>>14)>>>0)/4294967296
   }
 }
+
+// Independent channels keep incidental draws from changing later poses.
+export function stream(seed,id){
+  let x=(seed^Math.imul(id+1,0x9e3779b1))>>>0
+  x=Math.imul(x^(x>>>16),0x7feb352d)
+  x=Math.imul(x^(x>>>15),0x846ca68b)
+  return lcg((x^(x>>>16))>>>0)
+}

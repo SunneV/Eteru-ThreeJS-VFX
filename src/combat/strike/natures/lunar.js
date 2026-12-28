@@ -1,4 +1,4 @@
-import {crater} from '../../spell/grit.js'
+import {crater} from '../../../core/matter/grit.js'
 import {moonGround} from '../../spell/moonlit.js'
 
 // The moon pulls. Everything it hits loses its weight: stones hang in the air,

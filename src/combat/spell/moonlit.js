@@ -1,5 +1,5 @@
 // What belongs to the night: the moon with its dust, and the hole in the sun.
-import {airs,flow,torn} from './grit.js'
+import {airs,flow,torn} from '../../core/matter/grit.js'
 
 // It wants grit, crater and a seed.
 export const moonGround=`

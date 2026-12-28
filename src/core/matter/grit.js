@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {stream} from '../plan.js'
+import {stream} from '../rng.js'
 
 // Noise for matter that has to look real. Sums of sines are smooth everywhere,
 // they make wax and plastic. This one is rolled on a lattice, so it has corners,

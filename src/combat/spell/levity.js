@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 import {fxMaterial} from '../../core/material.js'
-import {stoneGeometry,stoneSurface,stoneTones} from '../stone.js'
+import {stoneGeometry,stoneSurface,stoneTones} from '../../core/matter/stone.js'
 import {dealt,layer} from './table.js'
 
 // Power that has not been let go yet already pulls at the ground. Loose stones

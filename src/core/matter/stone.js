@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {stream} from './plan.js'
-import {grit,gritTile} from './spell/grit.js'
+import {stream} from '../rng.js'
+import {grit,gritTile} from './grit.js'
 
 // Every loose piece of rock: what flies beside a meteor, what a blow breaks out
 // of the floor and what lies on the rim of a crater. One shape and one surface,

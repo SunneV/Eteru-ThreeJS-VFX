@@ -1,6 +1,6 @@
 // Light as matter. Nothing in it flutters: the star breathes, and its tail is a
 // sheaf of straight threads, each of its own length.
-import {airs,flow,torn} from './grit.js'
+import {airs,flow,torn} from '../../core/matter/grit.js'
 
 export const star={span:.42,wide:1.5,nose:1.3,vapour:true,lift:0,own:airs,shape:`
     float l=length(c);${flow}

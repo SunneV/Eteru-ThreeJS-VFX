@@ -1,5 +1,5 @@
 // What is cold: a block of ice and the frost that pours off it.
-import {airs,flow,torn} from './grit.js'
+import {airs,flow,torn} from '../../core/matter/grit.js'
 
 // Grown, not broken: six-sided needles out of one root, the tall one in the
 // middle. `slender` makes the point of an arrow out of the same crystal.

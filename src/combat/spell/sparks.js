@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
-import {streak} from '../blend.js'
+import {streak} from '../../core/matter/blend.js'
 import {dealt,layer,premultiplied,tableChunk} from './table.js'
 
 // The small matter. A grain is a line while it is fast and a point when it is

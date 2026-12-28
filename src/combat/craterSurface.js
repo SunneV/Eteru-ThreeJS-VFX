@@ -2,7 +2,7 @@ import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../engine/soundstage.js'
 import {waterWeight} from '../reactions/shoreMask.js'
-import {stoneSurface,stoneTones} from './stone.js'
+import {stoneSurface,stoneTones} from '../core/matter/stone.js'
 import {stream} from './math.js'
 
 const tau=2*Math.PI
