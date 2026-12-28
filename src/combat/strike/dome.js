@@ -11,10 +11,12 @@ export const domes=(c,nature)=>!!nature.dome&&(nature.dome.only?.includes(c.type
 const f=x=>Number(x).toFixed(3)
 
 export function createDome(group,slots,colors,compact,nature,c){
-  const n={detail:14,wobble:1,tear:1,...nature.dome}
+  // Mist that the blow lights up would lie on a big ball like milk, and on a
+  // hole like a grey spot. Both hand it a depth that lies in front.
+  const n={detail:14,wobble:1,tear:1,...nature.dome},front=!!n.black||c.type==='meteor'
   const material=fxMaterial({
     uniforms:{...slots.uniforms,uGrit:{value:gritTile()},uShade:{value:colors.shade},uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core},uTip:{value:colors.accent}},
-    transparent:true,depthWrite:!!n.black,side:n.shell?T.DoubleSide:T.FrontSide,forceSinglePass:false,
+    transparent:true,depthWrite:front,side:n.shell?T.DoubleSide:T.FrontSide,forceSinglePass:false,
     blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,fragmentChunks:['hash21_a'],
     vertex:slotChunk+`
       varying vec3 at,place1,way;
@@ -38,8 +40,7 @@ export function createDome(group,slots,colors,compact,nature,c){
         state2=fed;
         vec4 view=viewMatrix*vec4(world,1.);
         gl_Position=projectionMatrix*view;
-        ${n.black?`// Mist laid over a hole would be a grey spot, so its depth lies in front.
-        view.z=min(view.z*.35,view.z+uAxis[k].w*1.4);
+        ${front?`view.z=min(view.z*.35,view.z+uAxis[k].w*1.4);
         vec4 front=projectionMatrix*view;
         gl_Position.z=front.z/front.w*gl_Position.w;`:''}
       }`,
