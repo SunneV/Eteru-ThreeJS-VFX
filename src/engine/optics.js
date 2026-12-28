@@ -17,6 +17,35 @@ export const contactStreak=/* glsl */`
   }
 `
 
+// The surroundings of a spell go dark, the spell itself does not. What shines
+// is told from what is lit by how bright it is before the exposure.
+export const surroundings=/* glsl */`
+  uniform float hush;
+  vec3 hushed(vec3 c){
+    float y=max(c.r,max(c.g,c.b));
+    return c*mix(1.,mix(.13,1.,smoothstep(.2,1.05,y)),hush);
+  }
+`
+
+// Light that stands in the dust around a blow. Every pixel looks towards the
+// contact: a stone on the way takes its share of the light, so it throws a
+// shadow through the air.
+export const shafts=/* glsl */`
+  uniform float shaft;
+  vec3 lightShafts(vec2 uv){
+    if(shaft<.002||impactRay.z<.001||alphaMode>.5||economy>.5)return vec3(0.);
+    vec2 ray=impactRay.xy-uv;
+    float r=length(ray*vec2(inv.y/inv.x,1.)),shift=hash21(gl_FragCoord.xy+floor(phase*60.)*5.);
+    vec3 sum=vec3(0.);
+    float w=1.;
+    for(int i=0;i<14;i++){
+      sum+=min(texture2D(m1,uv+ray*((float(i)+shift)*.0714*.94)).rgb,vec3(3.))*w;
+      w*=.95;
+    }
+    return sum*(.071*shaft/(1.+5.5*r*r));
+  }
+`
+
 // Reconstruct distance from the opaque pass. Transparent emission remains on
 // the focus plane using the luminance guard. Pure-alpha captures have no sky.
 export const optics=/* glsl */`

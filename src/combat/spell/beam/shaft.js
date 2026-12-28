@@ -2,7 +2,7 @@ import * as T from 'three'
 import {fxMaterial} from '../../../core/material.js'
 import {painterChunks} from '../matter.js'
 import {dealt,layer,premultiplied} from '../table.js'
-import {laneChunk,speeds} from './lanes.js'
+import {laneChunk,speeds,thread} from './lanes.js'
 
 // The body of a beam is painted on one card along its axis, but every pixel
 // asks where it would hit a round body, so what is wound round it really goes
@@ -128,14 +128,14 @@ const shafts={
 export function createShaft(group,uniforms,tones,skin,count,{braid=0,pulse=false,order=6}={}){
   const material=fxMaterial({...premultiplied,uniforms:{...uniforms,...tones},fragmentChunks:painterChunks,
     vertex:laneChunk(count)+`
-      varying float X,s,far,rad0,sd,lift,age,gone,heat,held;
+      varying float X,s,far,rad0,sd,lift,age,gone,heat,held,front;
       void main(){
         int k=int(aSlot);
         vec4 a=uFrom[k],b=uTo[k],m=uBeam[k];
         if(m.x<0.||m.y>=1.||a.w<=.001){nowhere();return;}
         vec3 axis=b.xyz-a.xyz;
         far=length(axis);axis/=max(.001,far);
-        rad0=a.w;sd=b.w;age=m.x;gone=m.y;heat=m.z;held=m.w;
+        rad0=a.w;sd=b.w;age=m.x;gone=m.y;heat=m.z;held=m.w;front=uWide[k].x;
         s=mix(-.35*rad0,far+.45*rad0,position.y);
         vec3 at=a.xyz+axis*s,side=normalize(cross(axis,cameraPosition-at)+vec3(0.,.00001,0.));
         lift=side.y;
@@ -146,13 +146,21 @@ export function createShaft(group,uniforms,tones,skin,count,{braid=0,pulse=false
       uniform vec3 uShade,uBody,uEdge,uCore,uTip;
       uniform float uTime;
       uniform vec4 uPulse;
-      varying float X,s,far,rad0,sd,lift,age,gone,heat,held;
+      varying float X,s,far,rad0,sd,lift,age,gone,heat,held,front;
       vec4 shaft(float X,float s,float z,float sd){${shafts[skin]}}
       void main(){
         float z=s-uTime*${speeds[skin].toFixed(1)};
         // Narrow in the hand, a point in front while it still travels.
-        float r=mix(.5,1.,smoothstep(-.2,1.1,s/rad0/1.6))*mix(1.,smoothstep(0.,1.,(far+.4*rad0-s)/(2.6*rad0)),step(held,0.));
+        float r=mix(.5,1.,smoothstep(-.2,1.1,s/rad0/1.6));
         r*=.9+.2*noise(vec2(z*.33,sd*5.));
+        // The wide part has a head like a wave, and swallows run down behind it.
+        float lag=(front-s)/rad0,broad=smoothstep(-.35,1.25,lag);
+        r*=(1.+.34*exp(-(lag-1.7)*(lag-1.7)*.55)*step(held,.02))*(1.+.09*sin(s*1.15-uTime*27.+sd));
+        // The blow comes back up the beam once.
+        float echo=(far-46.*max(0.,held)-s)/(1.5*rad0);
+        r*=1.+.42*exp(-echo*echo)*step(0.,held)*exp(-held*4.);
+        // Before it there is only the needle.
+        r=mix(min(r,${thread}/rad0*(1.4+.8*noise(vec2(z*1.7,sd)))),r,broad);
         ${pulse?`
         // The load travels through it like a gulp through a throat.
         float load=0.;
@@ -183,7 +191,7 @@ export function createShaft(group,uniforms,tones,skin,count,{braid=0,pulse=false
         float ends=smoothstep(-.35*rad0,.1*rad0,s)*(1.-smoothstep(tail-.35*rad0,tail,s));
         ${skin==='ice'?'worn=1.;':''}
         c*=worn*ends*(1.-smoothstep(2.3,2.7,abs(X)));
-        c.rgb*=heat;
+        c.rgb*=heat*mix(1.7,1.,broad)*(1.+.8*exp(-(lag-.7)*(lag-.7)*1.3)*step(held,.02));
         if(c.a<.003&&max(c.r,max(c.g,c.b))<.003)discard;
         gl_FragColor=c;
       }`})
@@ -200,7 +208,7 @@ export function createRod(group,uniforms,tones,count){
         if(m.x<0.||a.w<=.02||m.y>.4){nowhere();return;}
         vec3 axis=b.xyz-a.xyz,s,u;
         float far=length(axis);axis/=max(.001,far);across(axis,s,u);
-        float r=a.w*.5*smoothstep(0.,.1,position.y)*smoothstep(1.,.93,position.y);
+        float s1=far*position.y,r=max(${thread}*.6,a.w*.5*smoothstep(-.3,1.2,(uWide[k].x-s1)/a.w))*smoothstep(0.,.1,position.y)*smoothstep(1.,.93,position.y);
         gl_Position=projectionMatrix*viewMatrix*vec4(a.xyz+axis*far*position.y+(s*position.x+u*position.z)*r,1.);
       }`,
     fragment:'void main(){gl_FragColor=vec4(0.,0.,0.,1.);}'})

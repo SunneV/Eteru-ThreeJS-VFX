@@ -56,7 +56,7 @@ export function createFilm(renderer){
     planes:u(new T.Vector3()),resolve:u(1),air:u(0),lensBlur:u(0),
     m1:u(levels[0].texture),m2:u(levels[1].texture),m3:u(levels[2].texture),m4:u(levels[3].texture),
     inv:u(new T.Vector2()),exposure:u(1),glare:u(.75),hot:u(0),phase:u(0),alphaMode:u(0),mode:u(0),
-    impact:u(0),rush:u(0),fringe:u(0),softness:u(0),facets:u(0),sat:u(1),grade:u(1),vignette:u(1),
+    impact:u(0),rush:u(0),hush:u(0),shaft:u(0),fringe:u(0),softness:u(0),facets:u(0),sat:u(1),grade:u(1),vignette:u(1),
     outline:u(0),bands:u(5),economy:u(0),whiteout:u(0),bloomSpike:u(0),exposureBoost:u(1),
     impactInk:u(0),inkFlip:u(0),fadeBlack:u(0)
   })
@@ -143,6 +143,8 @@ export function createFilm(renderer){
     if(passes)reduce(prev,illustrated?inkReduce:down,passes,flat,ink)
     for(let i=0;i<4;i++)a['m'+(i+1)].value=passes?levels[Math.min(i,passes-1)].texture:null
     a.impact.value=impact
+    a.hush.value=alpha||black?0:post.hush??0
+    a.shaft.value=black?0:post.shaft??0
     a.rush.value=rush
     a.impactRay.value.set(.5,.5,0)
     if(post.blur>.001&&post.contact&&projectContact(s,camera,post.contact))

@@ -32,6 +32,10 @@ export const eclipse={
         float body=max(mask.r,max(mask.g,mask.b))*keep;
         return vec4(col*mask*keep,body*.94);
       }`},
+  // Soot that eats the light. Only its seams still burn, and it falls back in.
+  plume:{rise:.8,sink:.75,roll:4.2,cool:1.1,albedo:'vec3(.026,.016,.026)',power:3.6,lamp:5,seam:1.7,
+    // The last light creeps along its skin.
+    extra:'lit+=mix(uBody,uEdge,heat)*exp(-abs(d+.012)*90.)*heat*heat*(.05+1.5*(1.-crease));',cover:1.25,glow:'mix(uBody*1.2,uEdge,h*h)'},
   crown:{shift:31.1,rise:1.1,dust:'mix(vec3(.004,.002,.007),uBody*.5,.08+.4*edge)',cover:1.25,rim:1.5},
   rubble:{count:90,pull:1},
   embers:{path:`

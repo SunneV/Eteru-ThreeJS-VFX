@@ -90,9 +90,11 @@ Every contact is a strike with its own size. A quick hit reaches 2.5 m, an ultim
 | Moon | Stones hang in the air, crescents open like phases | Silver craters, the light drains inward |
 | Eclipse | Pulls everything in for 0.11 s around a black sun, then lets go | A hole with streaks running into it |
 
-The weapon shapes it as well. A cut opens a slit and sprays in its own plane, an arrow goes through, an orb bursts. The light sinks just before a blow, and the camera leans in, is thrown along it and swings back. A heavy eclipse turns the picture inside out for two drawn frames, at most once in 1.1 s. With `prefers-reduced-motion` the camera stays still and the drawn frames are left out.
+The weapon shapes it as well. A cut opens a slit and sprays in its own plane, an arrow goes through, an orb bursts. The place goes dark while a spell is on its way, the more so the stronger it is, and only what shines itself stays bright. The blow lights everything up, a cloud with its own shadows rolls out of it and light stands in the dust. The camera leans in, is thrown along the blow, shakes and swings back. It trembles as long as a beam pushes.
 
-`src/combat/strike/` holds the layers: flash, splinters, crown, rubble, embers and scar. All live strikes share one table of uniforms and one draw per layer. An element in `strike/natures/` supplies short GLSL parts for the paths, outlines, materials and the mark. Everything is a function of the time since the contact, so a strike looks the same after a seek.
+A beam starts as a needle that finds its target. Then its whole width breaks loose behind it, tears rings out of the air and swells when it hits. A heavy eclipse turns the picture inside out for two drawn frames, at most once in 1.1 s. With `prefers-reduced-motion` the camera stays still and the drawn frames are left out.
+
+`src/combat/strike/` holds the layers: flash, splinters, crown, plume, rubble, embers and scar. `plume.js` marches through the cloud of a strike in 28 steps, 13 on low quality, and `hush.js` says how dark the place is. All live strikes share one table of uniforms and one draw per layer. An element in `strike/natures/` supplies short GLSL parts for the paths, outlines, materials and the mark. Everything is a function of the time since the contact, so a strike looks the same after a seek.
 
 ## Ground mist
 

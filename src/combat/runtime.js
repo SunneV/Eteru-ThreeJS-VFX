@@ -200,7 +200,7 @@ export function createCombat(input,player=null){
     disposeTree(group)
   }
   update(0)
-  return {group,plan,cast,angel,framing,recolor,update,getLights:()=>lights,getCamera,getPostFx:()=>angel?angel.post():strikes.post(head),duration:plan.duration,
+  return {group,plan,cast,angel,framing,recolor,update,getLights:()=>lights,getCamera,getPostFx:()=>angel?{...strikes.post(head),...angel.post()}:strikes.post(head),duration:plan.duration,
     // Reads live edits (palette, mist and camera) when leaving an attack.
     get previewKey(){return player?null:JSON.stringify({...c,camera:framing.mode})},
     attachRenderer,releaseMist,setMist,get mistSupported(){return mist.supported},get atmosphere(){return mist.volume},

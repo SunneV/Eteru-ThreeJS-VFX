@@ -65,14 +65,15 @@ export function createStreams(group,uniforms,tones,skin,count,{compact=false,sha
         float kind=aOrder,own=fract(aSeed.x*7.31+aSeed.y*3.7),clock=uTime/period-own,turn0=floor(clock);
         vec4 r=dice(aSeed,b.w+turn0*2.3),q=dice(aSeed.wzyx,b.w+31.+turn0*1.7);
         float v=fract(clock),age=v*period,f=1.-position.y;
-        // Born before the beam was there, or after it was cut: not at all.
-        if(m.x<age){nowhere();return;}
+        // Born before the wide beam was there, or after it was cut: not at all.
+        float front=uWide[k].x-R;
+        if(m.x<age||front<=0.){nowhere();return;}
         float g0=6.2832*r.x,tall,wide=R*(${g.width[0].toFixed(3)}+${g.width[1].toFixed(3)}*q.y);
         vec3 o=s*cos(g0)+u*sin(g0),at=a.xyz,lie=axis;
         hot=.75;life=v;
         if(kind<${g.split[0].toFixed(2)}){
           float speed=${(speeds[skin]*.8).toFixed(1)},s0=far*(r.w*1.15-.15),len=(1.2+2.4*q.x)*${skin==='lunar'?'1.':'.9'};
-          float s1=clamp(s0+speed*age-f*len*min(1.,v*4.),0.,far),ring,turn;
+          float s1=clamp(s0+speed*age-f*len*min(1.,v*4.),0.,min(far,front)),ring,turn;
           ${g.ride}
           // Everything enters by the mouth and closes on the target.
           ring*=min(1.,.35+s1/(R*3.))*min(1.,.25+(far-s1)/(R*2.));
@@ -81,6 +82,7 @@ export function createStreams(group,uniforms,tones,skin,count,{compact=false,sha
           lie=normalize(axis*.05+(s*(cos(t2)-cos(turn))+u*(sin(t2)-sin(turn)))*ring*R);
           tall=0.;life=.55*max(0.,v*1.6-.6);hot=.95;
         }else if(kind<${g.split[1].toFixed(2)}){
+          if(far*(.04+.94*r.w)>front){nowhere();return;}
           at+=axis*far*(.04+.94*r.w)+o*R*.35;
           ${g.peel}
           hot=.8*(1.-v);life=v;

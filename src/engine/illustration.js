@@ -1,4 +1,4 @@
-import {contactStreak} from './optics.js'
+import {contactStreak,surroundings} from './optics.js'
 
 // Artwork is resolved in one pass. Each bilinear quarter-resolution tap
 // covers four source pixels, creating a 4 × 4 low-pass for both cartoons.
@@ -144,6 +144,7 @@ export const illustration=ink=>/* glsl */`
   }
   float peak(vec3 c){return max(c.r,max(c.g,c.b));}
   ${contactStreak}
+  ${surroundings}
   ${ink?glints:''}
   void main(){
     vec2 uv=screenUV;
@@ -163,7 +164,7 @@ ${resolveContours}
     vec3 halo=.42*broad;
     ${ink?contactHalos:''}
     halo*=glare*(1.+.62*impact);
-    light=impactLens(uv,light);
+    light=hushed(impactLens(uv,light));
     float alpha=1.;
     if(alphaMode>.5){
       alpha=clamp(max(front.a,max(1.-exp(-peak(halo)*1.46),peak(light)*.4)),0.,1.);

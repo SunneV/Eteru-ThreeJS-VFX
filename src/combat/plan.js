@@ -233,12 +233,12 @@ export function planCombat(input={},player=null){
       const path=Math.hypot(enemy.home[0]-stance[0],enemy.home[2]-stance[2])
       const travelScale=melee||c.variant==='rain'||chain&&j?1:
         1+Math.max(0,path-10)*(isRanged(c.type)?.042:c.type==='beam'||c.type==='lightning'?.014:.052)
-      const flight=bird?(BIRD.hits-BIRD.leaves)/pace:c.variant==='pillar'?.34:c.variant==='cloud'?.245:meteor?2.45:c.variant==='thunder'?.21:sweep?.12:({lightning:.155,slash:0,beam:.12,wave:.54,orb:.76,volley:.67,bow:.46,crossbow:.33}[c.type])*
+      const flight=bird?(BIRD.hits-BIRD.leaves)/pace:c.variant==='pillar'?.52:c.variant==='cloud'?.245:meteor?2.45:c.variant==='thunder'?.21:sweep?.12:({lightning:.155,slash:0,beam:c.variant==='pulse'?.15:c.variant==='vortex'?.42:.36,wave:.54,orb:.76,volley:.67,bow:.46,crossbow:.33}[c.type])*
         travelScale*(.92+rand()*.16)*(fast?.74:ultimate?1.13:1)*({lob:1.75,spiral:1.36,rain:1.22,pierce:.6,furrows:1.65}[c.variant]??1)
       const slow=bird?0:meteor?(enemies.length===1&&dodge?.49:0):dodge?(melee?.23:.49):0
       const contact=launch+flight+slow
       const event={variant:c.variant,id:events.length,beat:i,index:j,target,launch,contact,slow,flight,
-        hold:c.variant==='pillar'?1.09:c.variant==='cloud'?.48:chain?.215:c.type==='lightning'?.23:sweep?.32:c.type==='beam'?(c.variant==='pulse'?.94:c.variant==='vortex'?1.1:heavy?.72:.42):0,defense,
+        hold:c.variant==='pillar'?(ultimate?1.35:1.09):c.variant==='cloud'?.48:chain?.215:c.type==='lightning'?.23:sweep?.32:c.type==='beam'?(c.variant==='pulse'?.94:c.variant==='vortex'?(ultimate?1.4:1.1):ultimate?1.25:heavy?.86:.5):0,defense,
         radius:beat.power*(.91+rand()*.16),curve:(rand()-.5)*1.2,
         roll:(rand()-.5)*.55,seed:Math.floor(rand()*0x7fffffff)}
       if(furrows){

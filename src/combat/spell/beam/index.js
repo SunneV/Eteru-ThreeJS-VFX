@@ -2,6 +2,7 @@ import * as T from 'three'
 import {missedTail} from '../../flight.js'
 import {flightPhase,sat,smooth} from '../../plan.js'
 import {createHeart} from '../body.js'
+import {createCollars} from './collars.js'
 import {createCrystals} from '../crystals.js'
 import {createArcs} from '../arcs.js'
 import {createGround} from '../ground.js'
@@ -12,7 +13,12 @@ import {beamLanes} from './lanes.js'
 import {createRod,createShaft} from './shaft.js'
 import {createStreams} from './streams.js'
 
-const cut=.17,linger=1.3
+const cut=.24,linger=1.3
+// A spell with power is not only longer, it is thicker than the one who casts it.
+const girths={quick:.95,normal:1.15,heavy:1.6,ultimate:2.05}
+const shapes={pillar:1.75,pulse:.95,vortex:1.05,sweep:.9}
+// The needle is there after this share of the flight. Then the power follows.
+const needle=.44
 
 // A sweep hits several, but it is one beam that never goes out in between.
 function merged(shots){
@@ -33,6 +39,7 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
   if(skin==='eclipse')createRod(root,uniforms,tones,count)
   createShaft(root,uniforms,tones,skin,count,{pulse,braid:variant==='vortex'?(compact?2:3):0})
   createStreams(root,uniforms,tones,skin,count,{compact,share:pillar?1.35:1})
+  createCollars(root,uniforms,tones,count,{compact})
   // What a pulse sends down the beam are whole bodies, one after another.
   let loads=null
   if(pulse){
@@ -53,7 +60,7 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
   })).slice(0,count):null
   const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3()
   function update(t,b,muzzle,light,anchor){
-    const {uTime,uFrom,uTo,uBeam,uStart}=uniforms
+    const {uTime,uFrom,uTo,uBeam,uStart,uWide}=uniforms
     uTime.value=t
     for(const v of uBeam.value)v.x=-1
     let burning=null
@@ -77,19 +84,24 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
       }else end.copy(e.end)
       uStart.value[slot].set(start.x,start.y,start.z,Math.max(0,over))
       if(e.defense==='evade'&&after>0)end.addScaledVector(e.heading,9*smooth(after/.2))
-      // A needle finds the way, then the power follows it all at once.
-      const reach=1-(1-u)**2
-      p.lerpVectors(start,end,reach)
-      const swell=after<0?.17+.08*u:1+.6*Math.exp(-after*9)*Math.cos(after*19)-.75*Math.exp(-after*38)
-      const girth=.35*e.radius*(pillar?2.5:pulse?1.15:variant==='vortex'?1.3:1)*swell*(1-gone)**1.4*(1+.04*Math.sin(t*37))
+      // A needle finds the way. Then the power runs down it, faster and faster,
+      // and the moment it arrives is the blow.
+      p.lerpVectors(start,end,1-(1-Math.min(1,u/needle))**2)
+      const far=start.distanceTo(p),run=sat((u-needle)/(1-needle)),front=after<0?far*run**1.8:far+60*after
+      // It overshoots, settles, and gathers once more before it lets go.
+      const last1=after<0?0:smooth(1+(after-(row.end-e.contact))/.2)
+      const swell=after<0?1:1+.55*Math.exp(-after*6)*Math.sin(Math.min(Math.PI,after*13))+.2*last1
+      const girth=.35*e.radius*girths[c.power]*(shapes[variant]??1)*swell*(1-gone)**1.4*(1+.03*Math.sin(t*37))
       // Cut off at the hand, its tail still runs into the target.
       if(skin!=='ice')start.lerp(p,smooth(gone))
       uFrom.value[slot].set(start.x,start.y,start.z,gone<1?Math.max(.02,girth):0)
       uTo.value[slot].set(p.x,p.y,p.z,e.seed%89*.113)
+      const way=(e.contact-e.launch)*(1-needle)
+      uWide.value[slot].set(front,.35*e.radius*girths[c.power]*(shapes[variant]??1),way,t-(e.contact-way))
       uBeam.value[slot].set(age,gone,1+.6*Math.exp(-Math.max(0,after)*12)*(after>=0),after)
       if(gone<1){
         burning=row
-        const power=e.radius*(1-gone)*(after<0?.4:1)
+        const power=e.radius*(1-gone)*(after<0?.3+.5*run:1.25)
         light(end.copy(p).lerp(start,.12),9*power*(pillar?1.6:1),colors[1],8)
         light(p.lerp(start,.55),5*power,colors[1],7)
       }

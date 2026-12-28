@@ -32,6 +32,8 @@ export const wind={
         float body=mask.g*keep;
         return vec4(col*body,body*(.1+.4*edge+.25*hair));
       }`},
+  // Dust that the whirl has picked up, wound round an empty middle.
+  plume:{rise:1.1,twist:4.2,roll:1.4,cool:3.6,albedo:'mix(vec3(.4,.37,.31),uEdge*.8,.3)',power:.5,lamp:3.,seam:.2,cover:.5},
   crown:{shift:11.7,rise:1.05,swirl:2.3,hollow:.34,dust:'mix(uShade*.4+uBody*.12,vec3(dot(uEdge,vec3(.33))),.3+.45*edge)',cover:.8},
   rubble:{count:70,orbit:1},
   embers:{path:`

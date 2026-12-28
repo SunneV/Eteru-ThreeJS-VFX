@@ -12,6 +12,8 @@ export const fire={
       at+=g_side*g_size*.05*sin(y*7.+g_t*13.+g_dice.x*40.)*y*burst(g_t,6.);
       return at;
     }`},
+  // Black smoke with the fire still inside it.
+  plume:{rise:1.25,albedo:'mix(vec3(.045,.04,.043),vec3(.12,.1,.092),sun)',power:5.4,lamp:24,cool:1.8,seam:1.5},
   crown:{rise:1.5},
   embers:{path:`
     vec3 path(vec3 from,vec3 v,float t,float drag,vec4 r){

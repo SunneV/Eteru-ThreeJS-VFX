@@ -2,6 +2,7 @@ import * as T from 'three'
 import {accentOf,createSlots,formOf} from './slots.js'
 import {createSpikes} from './spikes.js'
 import {createCrown} from './crown.js'
+import {createPlume} from './plume.js'
 import {createRubble} from './rubble.js'
 import {createEmbers} from './embers.js'
 import {createScars} from './scar.js'
@@ -20,9 +21,17 @@ export function createStrikes(group,c,plan,colors){
   const tones={shade:colors[0],body:colors[1],edge:colors[2],core:colors[3],accent:accentOf(colors,c.skin)}
   const slots=createSlots(c,plan),nature=natureOf(c.skin),form=formOf(c)
   const scars=createScars(root,slots,tones,c,nature)
-  const layers=[createRubble(root,slots,tones,c.compact,nature),createCrown(root,slots,tones,c.compact,nature),
+  const layers=[createRubble(root,slots,tones,c.compact,nature),createPlume(root,slots,tones,c.compact,nature),createCrown(root,slots,tones,c.compact,nature),
     createSpikes(root,slots,tones,c.compact,nature,form),createEmbers(root,slots,tones,c.compact,nature),createFlash(root,slots,tones,nature)]
-  const sweep=new T.Vector3(),marks=strikeMarks(c,slots.strikes,nature)
+  const sweep=new T.Vector3(),special=c.type==='special'
+  // The two specials have their own blow. They only share the darkness before
+  // it and the light that stands in the dust after it.
+  const marks=strikeMarks(c,special?plan.events.filter(e=>e.end&&!e.index&&e.defense!=='evade').map(e=>({e,mode:0})):slots.strikes,nature)
+  const post=strikePost(marks,nature),still=camera=>camera
+  const air=t=>{
+    const {hush=0,shaft=0,contact}=post(t)??{}
+    return {hush,shaft,blur:shaft*.4,...contact&&{contact}}
+  }
   function update(t,light){
     const active=slots.update(t)
     for(const s of active){
@@ -39,5 +48,5 @@ export function createStrikes(group,c,plan,colors){
     for(const mesh of layers)mesh.visible=active.length>0
     scars.update(t)
   }
-  return {update,strikes:slots.strikes,post:strikePost(marks,nature),kick:strikeKick(marks,nature.delay),recolor(){accentOf(colors,c.skin,tones.accent)}}
+  return {update,strikes:slots.strikes,post:special?air:post,kick:special?still:strikeKick(marks,nature.delay),recolor(){accentOf(colors,c.skin,tones.accent)}}
 }

@@ -7,6 +7,7 @@ import {createCombat} from '../src/combat/runtime.js'
 import {createSlots,live,strikeOf} from '../src/combat/strike/slots.js'
 import {natures} from '../src/combat/strike/natures/index.js'
 import {strikeMarks,strikePost} from '../src/combat/strike/post.js'
+import {tremor} from '../src/combat/strike/kick.js'
 
 const layers=group=>{
   const found=[]
@@ -33,7 +34,7 @@ test('all hits of an attack share one batch per layer, on every element and qual
     for(const compact of [false,true]){
       const take=createCombat({type:'lightning',variant:'thunder',skin,compact,defenses:['hit','ward','hit'],enemies:3})
       const meshes=layers(take.group)
-      assert.ok(meshes.length<=7,`${skin} draws ${meshes.length} layers`)
+      assert.ok(meshes.length<=9,`${skin} draws ${meshes.length} layers`)
       count[compact]=meshes.reduce((n,m)=>n+(m.geometry.instanceCount??1)*(m.geometry.index?.count??m.geometry.attributes.position.count),0)
       take.dispose()
     }
@@ -79,7 +80,7 @@ test('the light sinks before a blow and comes back after it',()=>{
   for(const nature of Object.values(natures)){
     const post=strikePost(strikeMarks({type:'orb',power:'heavy'},strikes,nature),nature)
     assert.equal(post(1),null)
-    assert.ok(post(1.99+(nature.delay??0)).exposureBoost<.93)
+    assert.ok(post(1.99+(nature.delay??0)).exposureBoost<.97)
     assert.ok(post(2.6+(nature.delay??0)).exposureBoost>.99)
     assert.equal(post(4),null)
   }
@@ -115,4 +116,40 @@ test('a dash draws its element behind the runner, a teleport or standing still d
   }
   assert.deepEqual(trail({motion:'dash'}),[true,false])
   assert.deepEqual(trail({motion:'teleport'}),[false,false])
+})
+
+test('the place goes dark for a spell without a flicker, deeper for a stronger one',()=>{
+  const point=new T.Vector3(),strikes=[{mode:0,e:{launch:1.6,contact:2,hold:.8,end:point,heading:point}}]
+  let before=0
+  for(const power of ['quick','normal','heavy','ultimate']){
+    const post=strikePost(strikeMarks({type:'beam',power},strikes,natures.fire),natures.fire),at=t=>post(t)?.hush??0
+    assert.equal(at(1),0)
+    assert.ok(at(1.99)>before+.1,power+' is darker than the one below it')
+    before=at(1.99)
+    assert.ok(at(2.07)<at(1.99)*.62,'the blow lights the place up')
+    assert.ok(at(2.7)>at(2.07),'and the beam takes the light again')
+    assert.equal(at(4.2),0)
+    for(let t=1;t<4.3;t+=1/60){
+      const step=Math.abs(at(t+1/60)-at(t))
+      assert.ok(step<(t>1.97&&t<2.05?.4:.075),`${power} jumps by ${step.toFixed(3)} at ${t.toFixed(2)}`)
+    }
+  }
+})
+
+test('the ground trembles as long as a beam pushes, and then it stops',()=>{
+  assert.ok(tremor(0,1)>.9)
+  assert.ok(tremor(.8,1)>.3&&tremor(.8,0)<.05)
+  assert.ok(tremor(1.4,1)<.02)
+})
+
+test('a beam is a needle first, and its whole width arrives with the blow',()=>{
+  const take=createCombat({type:'beam',variant:'channel',skin:'fire',power:'ultimate',enemies:1,defenses:['hit'],count:1})
+  const [e]=take.plan.events,shaft=take.group.getObjectByName('Beam shaft').material.uniforms
+  const at=t=>{take.update(t);return {front:shaft.uWide.value[0].x,girth:shaft.uFrom.value[0].w,far:shaft.uFrom.value[0]&&Math.hypot(...['x','y','z'].map(k=>shaft.uTo.value[0][k]-shaft.uFrom.value[0][k]))}}
+  const flight=e.contact-e.launch,thin=at(e.launch+flight*.43),late=at(e.contact-.004),blow=at(e.contact+.1)
+  assert.ok(thin.front<.05,'nothing but the needle is out')
+  assert.ok(Math.abs(late.front-late.far)<late.far*.06,'the wide front is there')
+  assert.ok(late.girth>1,'thicker than the one who casts it')
+  assert.ok(blow.girth>late.girth*1.2,'and it swells when it hits')
+  take.dispose()
 })

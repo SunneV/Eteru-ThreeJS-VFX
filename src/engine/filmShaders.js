@@ -1,4 +1,4 @@
-import {optics,contactStreak} from './optics.js'
+import {optics,contactStreak,shafts,surroundings} from './optics.js'
 
 // The camera remains in linear light until the final tone mapping pass.
 export const reduceLight=`
@@ -38,6 +38,8 @@ const sampling=`
     }
     ${optics}
     ${contactStreak}
+    ${surroundings}
+    ${shafts}
     vec3 film(vec3 c){
       c=max(vec3(0.),c*exposure);
       // A soft shoulder preserves the chroma of the hottest portions.
@@ -94,7 +96,8 @@ const bloomAndMotion=`
         light=mix(light,streaks,smoothstep(.04,.31,dot(d,d))*.61*speed);
         halo+=streaks*.046*speed;
       }
-      light=impactLens(uv,light);`
+      light=hushed(impactLens(uv,light));
+      halo+=lightShafts(uv);`
 
 const toneAndAlpha=`
       float alpha=1.;

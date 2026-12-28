@@ -98,7 +98,7 @@ ${form.flat?`        {vec3 off=cross(uLine[k].xyz,f);dir=normalize(dir-off*dot(d
         if(max(mask.r,max(mask.g,mask.b))<.01)discard;
         float eaten=noise(vec2(p.x*2.6+roll.w*11.,p.y*9.+roll.x*23.))*.72+.28*noise(vec2(p.x*7.+roll.x*19.,p.y*2.3+roll.y*13.));
         gl_FragColor=paint(mask,inside.g,eaten,exp(-life*4.2));
-        gl_FragColor.rgb*=.25+.75*share;
+        gl_FragColor.rgb*=.06+.94*share;
         if(gl_FragColor.a<.004)discard;
       }`
   })
