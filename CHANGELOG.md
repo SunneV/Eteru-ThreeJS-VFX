@@ -7,7 +7,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Feel every hit in [Combat](docs/COMBAT.md#strikes). Fire tears and climbs, ice grows out of the floor and breaks, wind cuts around an empty middle, light draws a golden rosette, the moon takes the weight off the stones, and an eclipse pulls everything into a black sun before it lets go. A cut opens a slit, an arrow goes through. The ground keeps the mark for seconds, and the camera is thrown along the blow.
 - Cast matter, not glow. A fireball licks and sheds burning rags, ice flies as a cut crystal, the moon fills its phase on the way and the eclipse drags black cloth. Beams, blades, storms, meteors, volleys and arrows follow their element too, and so does the trail of a dash.
 - Raise a shield worth hitting in [Combat](docs/COMBAT.md#shields). All 213 barriers are rebuilt from what they are: petals fold over the wound, ribs clench, letters are knocked out of orbit, fire is cut open by a blade, eyes wake up and look at the blow. Walls and domes break along their own cracks and the pieces fly, land and slide.
-- Watch fights in the dark. The mist is darker and thinner, so the spells light it.
+- Watch fights in the dark. The mist takes the light of every spell and no longer washes it out.
 
 ## [2026.12.30] - 2026-12-28 · Eteru Starfield Command
 

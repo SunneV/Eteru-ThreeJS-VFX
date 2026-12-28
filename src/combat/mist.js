@@ -124,8 +124,8 @@ export function createMist(renderer,quality){
   const input=sources(u)
   const draw={span:u.span,width:u.width,cells:u.cells,layers:u.layers,vertical:uniform(new T.Vector4(spacing,stretch,mistHeight(2),mistHeight(layers-1))),
     older:uniform(null),newer:uniform(null),phase:uniform(0),clock:uniform(0),mistLook:uniform(new T.Vector3(1,1,1)),
-    // A dark mist: the spells light it, it never outshines them.
-    mistLow:uniform(new T.Vector3(.02,.034,.05)),mistHigh:uniform(new T.Vector3(.12,.17,.22))}
+    // Thick rather than bright: a wall of mist beside a blast stays grey.
+    mistLow:uniform(new T.Vector3(.06,.105,.137)),mistHigh:uniform(new T.Vector3(.23,.325,.385))}
   const glow=new T.Color()
   let densityRevision=0
   const volume=mistVolume(renderer,quality,triangle,draw,glow,{fragment:shader.shade,revision:()=>densityRevision})
@@ -161,7 +161,7 @@ export function createMist(renderer,quality){
     input.bind(plan,cast)
   }
   function configure(settings){
-    draw.mistLook.value.set(settings.mistDensity/140,settings.mistHeight/100,settings.mistGlow/100)
+    draw.mistLook.value.set(settings.mistDensity/70,settings.mistHeight/100,settings.mistGlow/100)
     const strength=settings.mistGust/100,height=settings.mistHeight/100
     for(let i=0;i<layers;i++)heights[i]=mistHeight(i)*height
     if(strength===u.strength.value&&height===u.heightScale.value)return
@@ -205,7 +205,8 @@ export function createMist(renderer,quality){
   }
   const background=new T.Color()
   function update(time){
-    glow.copy(palette[1]).multiplyScalar(.2)
+    // The mist takes the light of a spell and never outshines it.
+    glow.copy(palette[2]).multiplyScalar(.4)
     const frame=time*hz,end=Math.max(1,Math.ceil(frame))
     // Sub-tick interpolation and clock-driven wisps both affect density.
     // Seeking to the same time after a rebind still needs fresh GPU data.
