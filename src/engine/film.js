@@ -58,7 +58,7 @@ export function createFilm(renderer){
     inv:u(new T.Vector2()),exposure:u(1),glare:u(.75),hot:u(0),phase:u(0),alphaMode:u(0),mode:u(0),
     impact:u(0),rush:u(0),fringe:u(0),softness:u(0),facets:u(0),sat:u(1),grade:u(1),vignette:u(1),
     outline:u(0),bands:u(5),economy:u(0),whiteout:u(0),bloomSpike:u(0),exposureBoost:u(1),
-    impactInk:u(0),fadeBlack:u(0)
+    impactInk:u(0),inkFlip:u(0),fadeBlack:u(0)
   })
   const pen=()=>({...grade(),anchor:u(new T.Vector2(.5,.5)),accent:u(new T.Color())})
   const final=pass(grade(),finalGrade)
@@ -129,6 +129,7 @@ export function createFilm(renderer){
     a.bloomSpike.value=post.bloomSpike??0
     a.exposureBoost.value=post.exposureBoost??1
     a.impactInk.value=black?0:post.impactInk??0
+    a.inkFlip.value=post.inkFlip??0
     a.fadeBlack.value=black?0:post.fadeBlack??0
     a.economy.value=+eco
     a.planes.value.set(camera.near,camera.far,Math.max(3,Math.hypot(camera.position.x,camera.position.y-2.25,camera.position.z)))

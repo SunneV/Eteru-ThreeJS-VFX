@@ -20,7 +20,7 @@ export const reduceLight=`
 const sampling=`
     uniform sampler2D image,m1,m2,m3,m4;
     uniform vec2 inv;
-    uniform float exposure,glare,hot,phase,alphaMode,mode,impact,rush,fringe,softness,facets,sat,grade,vignette,outline,bands,economy,whiteout,bloomSpike,exposureBoost,impactInk,fadeBlack;
+    uniform float exposure,glare,hot,phase,alphaMode,mode,impact,rush,fringe,softness,facets,sat,grade,vignette,outline,bands,economy,whiteout,bloomSpike,exposureBoost,impactInk,inkFlip,fadeBlack;
     float hash21(vec2 p){
       vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
       p3+=dot(p3,p3.yzx+33.33);
@@ -135,7 +135,19 @@ const displayGrade=`
         float ang=atan(uv.y-.5,uv.x-.5);
         float streaks=noise(vec2(ang*26.,length(uv-.5)*4.-phase*18.));
         float luma=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
+        // A hit in the picture pulls the ink out of its own point.
+        if(impactRay.z>.001){
+          vec2 ray=uv-impactRay.xy,way=normalize(ray+.00001);
+          streaks=.6*noise(way*23.+phase*31.)+.4*noise(way*61.-phase*17.);
+          luma=0.;
+          for(int i=0;i<8;i++){
+            vec3 c=texture2D(image,uv-ray*(float(i)/7.)*(.08+.3*streaks)).rgb;
+            float y=max(c.r,max(c.g,c.b));
+            luma+=.125*y/(.62+y);
+          }
+        }
         float bw=smoothstep(.34,.46,luma+streaks*.35);
+        bw=mix(bw,1.-bw,inkFlip);
         gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(bw),clamp(impactInk,0.,1.))*alpha;
       }
       if(fadeBlack>.001)gl_FragColor.rgb*=(1.-clamp(fadeBlack,0.,1.));`

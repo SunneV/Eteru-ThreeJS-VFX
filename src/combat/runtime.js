@@ -14,6 +14,7 @@ import {bladeWake} from './flight.js'
 import {createAttacks} from './attacks.js'
 import {volume} from './volume.js'
 import {createAccents} from './accents.js'
+import {createStrikes} from './strike/index.js'
 import {seal,sparks} from './surfaces.js'
 import {createSpaceCombat} from './space/runtime.js'
 import {combatMist} from './mist.js'
@@ -93,26 +94,27 @@ export function createCombat(input,player=null){
   const dust=sparks(group,c.compact?1050:2600),emit=dust.emit
   const charge=seal(group,colors)
   const seedCloud=volume(group,colors,flavor,c.compact)
-  const blooms=cast.opponents.map(o=>o.enemy.defense==='ward'?volume(group,wardColor,2,c.compact):volume(group,colors,flavor,c.compact))
   const ground=seal(group,colors,1)
   const {glow,bladeLine,staff}=equipWeapons(group,cast,colors,{blade,ranged,special})
   const slash=blade?bladeWake(group,colors,flavor,emit,c.compact):null
-  const flashes=cast.opponents.map(()=>[seal(group,colors,1),seal(group,wardColor,2),seal(group,clockColor),seal(group,colors,1)])
+  const guards=cast.opponents.map(()=>[seal(group,wardColor,2),seal(group,clockColor)])
   const portals=[seal(group,colors),seal(group,colors)]
   const {angel,responses,attack,dispose:disposeAttacks}=createAttacks({
     group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,equipment:[staff,bladeLine].filter(Boolean)
   })
+  const strikes=createStrikes(group,c,plan,colors)
   const lights=[]
   const muzzlePoint=new T.Vector3(),anchorPoint=new T.Vector3()
   const p=new T.Vector3(),v=new T.Vector3(),d=new T.Vector3()
   function light(position,energy,color,radius=4){
     if(energy>.01&&lights.length<6)lights.push({position:position.toArray(),color,intensity:energy,distance:radius})
   }
-  const {motion,gather,contact}=createAccents({
-    c,player,colors,wardColor,eventsByBeat,portals,seedCloud,charge,ground,emit,light
+  const {motion,gather}=createAccents({
+    c,player,colors,eventsByBeat,portals,seedCloud,charge,ground,emit,light
   })
+  let head=0
   function update(seconds){
-    const t=Math.max(0,Math.min(seconds,plan.duration))
+    const t=head=Math.max(0,Math.min(seconds,plan.duration))
     // Sampling the air may visit other poses. Finish at the exact playhead.
     mist.update(t)
     const pose=cast.update(t),b=pose.b
@@ -159,25 +161,17 @@ export function createCombat(input,player=null){
     slash?.(t,b,cast.hero)
     attack(t,b,muzzle,anchor)
     updateOpponents(t)
+    strikes.update(t,light)
     responses.update(t,player&&!player.active?null:pose)
     dust.flush()
   }
   function updateOpponents(t){
     for(let i=0;i<cast.opponents.length;i++){
       const o=cast.opponents[i]
-      const [hit,ward,clock,shock]=flashes[i]
+      const [ward,clock]=guards[i]
       const last=lastContact(o.events,t)
       const latest=o.events[last]
-      const cloud=blooms[i]
       const age=latest?t-latest.contact:-1
-      if(!special&&latest&&latest.groupWard?.primary!==false&&latest.defense!=='evade'&&age>=0&&age<.67+latest.hold){
-        const blocked=latest.defense!=='hit',f=sat(Math.max(0,age-latest.hold)/.67)
-        const r=(.25+1.33*(1-(1-sat(age/.43))**3))*latest.radius*(blocked?.73:(.67+.33*c.force/100))*(volley?.64:1)
-        p.copy(latest.end)
-        if(!blocked)p.y+=f*(c.impact==='launch'?1.32:.51)
-        cloud(p,latest.heading,r,r,r*(blocked?.28:c.impact==='push'?1.18:.82),t,
-          (1-smooth((f-.07)/.91))*(blocked?.6:.92),3,f,latest.seed)
-      }else cloud()
       const strength=latest?1-smooth((t-latest.contact)/.21):0
       if(personal[i]){
         wardContact.point=latest?.defense==='ward'&&!latest.groupWard&&age<.8?latest.end:null
@@ -195,18 +189,13 @@ export function createCombat(input,player=null){
           emit(v,up,.016,j%6?.09:.27,clockColor[2],o.guardWeight*1.4)
         }
       }
-      hit(null,null,0,0,t);shock(null,null,0,0,t)
-      if(special)continue
-      for(let j=0;j<=last;j++){
-        const e=o.events[j]
-        if(e.groupWard?.primary!==false&&t<=e.contact+e.hold+.69)contact(t,e,e===latest?hit:null,shock)
-      }
     }
   }
   // Update shared color uniforms in place, keeping the pose, camera and timeline.
   function recolor(next){
     c.colors=next.slice()
     colorsOf(next).forEach((value,i)=>colors[i].copy(value))
+    strikes.recolor()
     if(glow){glow.color.copy(colors[2]);glow.emissive.copy(colors[1])}
     bladeLine?.material.color.copy(colors[2])
     staff?.material.emissive.copy(colors[2])
@@ -237,7 +226,7 @@ export function createCombat(input,player=null){
     disposeTree(group)
   }
   update(0)
-  return {group,plan,cast,angel,framing,recolor,update,getLights:()=>lights,getCamera,getPostFx:angel?.post,duration:plan.duration,
+  return {group,plan,cast,angel,framing,recolor,update,getLights:()=>lights,getCamera,getPostFx:()=>angel?angel.post():strikes.post(head),duration:plan.duration,
     // Reads live edits (palette, mist and camera) when leaving an attack.
     get previewKey(){return player?null:JSON.stringify({...c,camera:framing.mode})},
     attachRenderer,releaseMist,setMist,get mistSupported(){return mist.supported},get atmosphere(){return mist.volume},

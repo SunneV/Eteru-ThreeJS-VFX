@@ -3,8 +3,6 @@ import {dashProgress,isAngelic,isBlade,isRanged,sat,smooth,stream} from './plan.
 import {eddy,chargeEnergy} from './volume.js'
 
 const up=new T.Vector3(0,1,0),tau=2*Math.PI
-const radial=Array.from({length:44},(_,i)=>[Math.cos(i*2.39996)*.9,Math.sin(i*2.39996)*.83])
-const rays=Array.from({length:9},(_,i)=>new T.Vector3(Math.sin(i*2.4),Math.cos(i*2.4),.35*Math.cos(i*4.6)))
 
 // Steps and dashes draw from the same deterministic stream, with one extra
 // sample per dash particle. Only the time-varying interpolation runs per frame.
@@ -17,7 +15,7 @@ function trailSeeds(c,i){
   })
 }
 
-export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,seedCloud,charge,ground,emit,light}){
+export function createAccents({c,player,colors,eventsByBeat,portals,seedCloud,charge,ground,emit,light}){
   const blade=isBlade(c.type),ranged=isRanged(c.type),melee=c.type==='slash'
   const warp=c.motion==='teleport',skip=c.motion==='blink',dash=c.motion==='dash'
   const trails=warp||skip||isAngelic(c)?null:eventsByBeat.map((_,i)=>trailSeeds(c,i))
@@ -94,40 +92,5 @@ export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,se
     }
     light(center,gain*2.35,c.colors[1])
   }
-  function contact(t,e,ring,shock){
-    const age=t-e.contact
-    if(e.defense==='evade'||age<0||age>e.hold+.69)return
-    const guard=e.defense==='guard'||e.defense==='ward'
-    const cut=guard&&melee
-    const n=cut?0:c.compact?(guard?9:15):guard?26:44
-    const rng=stream(e.seed,23),u=sat(age/.62)
-    const energy=e.radius*(guard?.68:c.force/100)
-    const power=(1-smooth(Math.max(0,age-e.hold)/.52))
-    const palette=e.defense==='ward'?wardColor:colors
-    const radius=energy*(.22+1.09*(1-(1-u)**3))
-    if(ring){
-      ring(e.end,e.heading,radius,power*.85,t)
-      center.copy(e.end);center.y=.027
-      shock(center,up,radius*(c.impact==='push'?1.65:1),guard?0:power*.49,t)
-    }
-    for(let i=0;i<n;i++){
-      const seed=rng(),speed=1.5+3.1*seed
-      const q=age-rng()*.042
-      const depth=rng()
-      if(q<0||q>.26+.38*seed)continue
-      d.copy(e.heading).multiplyScalar((guard?-1:1)*(.18+depth*.63))
-      d.addScaledVector(e.side,radial[i][0])
-      d.y+=radial[i][1]+(c.impact==='launch'&&!guard?.98:.31)
-      p.copy(e.end).addScaledVector(d,energy*speed*q*(1-.64*q))
-      p.y=Math.max(.035,p.y-4.9*q*q)
-      eddy(p,t,e.seed,.13*sat(q*5))
-      d.y-=q*1.7
-      emit(p,d,(.011+seed*.016)*energy,(.043+seed*.15)*(1-u)*energy,palette[i%3===0?4:3],2*power)
-    }
-    const needles=cut?(c.compact?0:3):c.compact?4:9
-    const flash=4*(1-smooth(age/.19))
-    for(let i=0;i<needles;i++)emit(e.end,rays[i],.028*energy,.74*energy,palette[5],flash)
-    light(e.end,2.95*power*energy,c.colors[5]??c.colors[1],5)
-  }
-  return {motion,gather,contact}
+  return {motion,gather}
 }

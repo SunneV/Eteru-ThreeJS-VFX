@@ -106,8 +106,9 @@ function wave(root,shared,corona){
         vec2 dir=plane/max(.001,r);
         float f=fbm(plane*7.-dir*age*6.+seed);
         float rush=fbm(dir*22.+r*5.+age);
-        float wave=exp(-abs(r-1.)*83.);
-        float inner=exp(-abs(r-.82-.076*f)*112.);
+        float torn=pow(fbm(dir*19.+seed)*1.35,3.);
+        float wave=exp(-abs(r-.94-.07*f)*44.)*torn;
+        float inner=exp(-abs(r-.8-.13*f)*52.)*torn;
         float flame=exp(-abs(r-.71-.29*f)*12.)*rush;
         float spokes=pow(rush,4.)*smoothstep(.31,.77,r)*(1.-smoothstep(.83,1.12,r));
         float power=wave*(.75+f)+inner*.43+flame*.87+spokes*(1.+nova*1.56);
