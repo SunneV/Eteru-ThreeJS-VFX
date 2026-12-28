@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {createRenderer} from '../mcp/render/browser.mjs'
-import {exposure} from '../mcp/render/shutter.js'
+import {exposure,shutterSpan} from '../mcp/render/shutter.js'
 import {catalog} from '../scripts/review/prepare.mjs'
 import {sequence} from '../scripts/review/sequence.mjs'
 import {defaultState} from '../src/api/state.js'
@@ -75,4 +75,13 @@ test('browser: shutter runs on the capture GPU and leaves the normal renderer un
   assert.ok(exposed.equals(rewind))
   assert.ok(base.equals((await record())[0]))
   await assert.rejects(record({shutter,transparent:true}),/opaque video/)
+})
+
+test('a shutter with an angle follows the pace of the film',()=>{
+  const camera={seconds:.02,angle:180,cuts:[]}
+  assert.equal(shutterSpan({seconds:.02,cuts:[]},1,.9),.02)
+  assert.ok(Math.abs(shutterSpan(camera,1,1-1/60)-1/120)<1e-9)
+  assert.ok(Math.abs(shutterSpan(camera,1,1-.3/60)-.3/120)<1e-9,'slow motion is sharp')
+  assert.equal(shutterSpan(camera,1,.5),.02)
+  assert.equal(shutterSpan(camera,1),.01)
 })
