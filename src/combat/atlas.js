@@ -1,9 +1,7 @@
 import * as T from 'three'
-import {atlas} from '../packs/atlas/pack.js'
 import {brush} from '../packs/atlas/brush.js'
 import {painters as air} from '../packs/atlas/air.js'
 import {ground} from '../packs/atlas/impactsGround.js'
-import {vault,mantle,plates,rampart,buckler} from '../packs/atlas/fieldsIce.js'
 
 // Only the contact response is shared. Combat owns travel, interception,
 // damage and the resolved world point. The whole response fits in the tail.
@@ -33,41 +31,5 @@ export function atlasImpact(group,plan,colors){
     f.begin(u,0,0)
     effect.draw(f,u,effect.study)
     f.end()
-  }
-}
-
-// Local +Z points toward the incoming attack. Keep the held phase,
-// with off-centre illumination driven by the real contact, even on a seek.
-const wards={
-  vault:[vault,.93,1.67,1.87],
-  mantle:[mantle,1.64,1.62,1.62],
-  rampart:[rampart,1.54,0,1.63],
-  parry:[(f,t)=>plates(f,t,.65,0,true),1.54,0,1.05],
-  buckler:[buckler,1.51,0,1.52]
-}
-
-export function atlasWard(root,recipe){
-  const [draw,y,z,span]=wards[atlas[recipe.variant].paint]
-  const f=brush(root,recipe)
-  const contact={value:new T.Vector3()},age={value:-1}
-  const medium=root.getObjectByName('Medium')
-  Object.assign(medium.material.uniforms,{contact,age})
-  return {
-    anchor:new T.Vector3(0,y,z),span,
-    tick(t,point,elapsed,gain){
-      contact.value.copy(point)
-      age.value=elapsed
-      const u=.49+.11*Math.sin(3*t)
-      f.begin(u,0,0,gain)
-      draw(f,u)
-      f.fog(0,y,z,span,span,.24,1,.15)
-      if(age.value>=0){
-        const {x,y,z}=contact.value
-        const power=Math.exp(-6*elapsed)
-        f.fog(x,y,z,.61,.61,.52,2,1.6*power)
-        f.ring(x,y,z,.11+elapsed*2.7,.032,2,power,Math.PI*.5)
-      }
-      f.end()
-    }
   }
 }

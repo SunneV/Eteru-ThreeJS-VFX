@@ -1,14 +1,15 @@
 import * as T from 'three'
 import {disposeTree} from '../engine/engine.js'
-import {combatConfig,elements,isAngelic,isBlade,isRanged,breaksOnHit,planCombat,sat,smooth} from './plan.js'
+import {combatConfig,elements,isAngelic,isBlade,isRanged,planCombat} from './plan.js'
 import {applyBarriers,createBarriers} from './defenses.js'
-import {createGroupWard,applyGroupWard} from './groupWard.js'
+import {applyGroupWard} from './groupWard.js'
 import {barrierOf} from './barrierCatalog.js'
-import {bindBarrierOverlay} from './barrierOverlay.js'
+import {createDome} from './wards/dome.js'
+import {createPersonalWards} from './wards/personal.js'
 import {calculateDamage} from './damage.js'
 import {arenaCamera} from './direction.js'
 import {actorAt,createCast} from './cast.js'
-import {byBeat,lastContact} from './events.js'
+import {byBeat} from './events.js'
 import {createCraters} from './crater.js'
 import {bladeWake} from './flight.js'
 import {createAttacks} from './attacks.js'
@@ -20,10 +21,7 @@ import {createSpaceCombat} from './space/runtime.js'
 import {combatMist} from './mist.js'
 
 const up=new T.Vector3(0,1,0)
-const tau=2*Math.PI
 const colorsOf=palette=>Array.from({length:6},(_,i)=>new T.Color(palette[i]??palette[i===4?2:1]))
-const wardColor=colorsOf(['#0b245c','#155aac','#4edafa','#d8ffff'])
-const clockColor=colorsOf(['#311365','#7434de','#b686ff','#fff3ff'])
 
 export function combatSettings(input,base){
   const c=combatConfig(input)
@@ -83,11 +81,9 @@ export function createCombat(input,player=null){
   const cast=createCast(plan,group,colors,eventsByBeat)
   const mist=combatMist(c,plan,cast,colors)
   const {setMist,attachRenderer,releaseMist}=mist
-  const personal=cast.opponents.map(o=>shield&&!breaksOnHit(o.enemy.defense)&&o.events.some(e=>e.defense==='ward'&&!e.groupWard)?
-    bindBarrierOverlay(group,shield.id):null)
-  const wardContact=shield?{point:null,age:-1,gain:1}:null
+  const personal=createPersonalWards(group,plan,cast,shield)
   const updateBarriers=createBarriers(group,plan,cast)
-  const updateGroup=createGroupWard(group,plan,cast)
+  const updateGroup=createDome(group,plan,cast)
   const updateShadows=contactShadows(group,cast,player)
   const flavor=Object.keys(elements).indexOf(c.skin)
   const updateCraters=createCraters(group,plan,colors)
@@ -97,7 +93,7 @@ export function createCombat(input,player=null){
   const ground=seal(group,colors,1)
   const {glow,bladeLine,staff}=equipWeapons(group,cast,colors,{blade,ranged,special})
   const slash=blade?bladeWake(group,colors,flavor,emit,c.compact):null
-  const guards=cast.opponents.map(()=>[seal(group,wardColor,2),seal(group,clockColor)])
+
   const portals=[seal(group,colors),seal(group,colors)]
   const {angel,responses,attack,dispose:disposeAttacks}=createAttacks({
     group,c,cast,plan,eventsByBeat,colors,flavor,emit,light,equipment:[staff,bladeLine].filter(Boolean)
@@ -105,7 +101,7 @@ export function createCombat(input,player=null){
   const strikes=createStrikes(group,c,plan,colors)
   const lights=[]
   const muzzlePoint=new T.Vector3(),anchorPoint=new T.Vector3()
-  const p=new T.Vector3(),v=new T.Vector3(),d=new T.Vector3()
+  const d=new T.Vector3()
   function light(position,energy,color,radius=4){
     if(energy>.01&&lights.length<6)lights.push({position:position.toArray(),color,intensity:energy,distance:radius})
   }
@@ -160,36 +156,10 @@ export function createCombat(input,player=null){
     }
     slash?.(t,b,cast.hero)
     attack(t,b,muzzle,anchor)
-    updateOpponents(t)
+    personal.update(t)
     strikes.update(t,light)
     responses.update(t,player&&!player.active?null:pose)
     dust.flush()
-  }
-  function updateOpponents(t){
-    for(let i=0;i<cast.opponents.length;i++){
-      const o=cast.opponents[i]
-      const [ward,clock]=guards[i]
-      const last=lastContact(o.events,t)
-      const latest=o.events[last]
-      const age=latest?t-latest.contact:-1
-      const strength=latest?1-smooth((t-latest.contact)/.21):0
-      if(personal[i]){
-        wardContact.point=latest?.defense==='ward'&&!latest.groupWard&&age<.8?latest.end:null
-        wardContact.age=age
-        wardContact.gain=o.defending?o.guardWeight:0
-        personal[i].update(t,o.ward,o.front,1.21,wardContact)
-      }else if(!breaksOnHit(o.enemy.defense))ward(o.ward,o.front,1.2+.22*strength,o.defending?o.guardWeight*(.75+.25*strength):0,t)
-      p.fromArray(o.enemy.home);p.y=.036
-      clock(p,up,1.43,o.evading?o.guardWeight:0,-t*.47)
-      if(o.evading){
-        for(let j=0;j<24;j++){
-          const a=j*tau/24+t*.4
-          d.set(Math.cos(a),0,Math.sin(a))
-          v.copy(p).addScaledVector(d,1.28)
-          emit(v,up,.016,j%6?.09:.27,clockColor[2],o.guardWeight*1.4)
-        }
-      }
-    }
   }
   // Update shared color uniforms in place, keeping the pose, camera and timeline.
   function recolor(next){
@@ -220,7 +190,7 @@ export function createCombat(input,player=null){
     disposeAttacks()
     mist.dispose()
     responses.dispose()
-    for(const layer of personal)layer?.dispose()
+    personal.dispose()
     updateGroup.dispose()
     updateBarriers.dispose()
     cast.dispose()

@@ -51,11 +51,31 @@ The bow releases a fletched arrow from a deforming string. The crossbow has a se
 
 Set opponents individually in **Custom**. **Random** uses a separate opponent seed and **Every loop** changes their behavior for each take. Select a protector to place a dome around the formation. The dome can absorb 1–40 contacts or 50–1500 HP. A normal Crown projectile costs 8 HP and a heavy Cataclysm costs 150 HP. The shield meter and timeline use the chosen unit. One meteor spends the shield budget once even when several NPCs are under it.
 
-The **Barriers** library offers 213 choices. Personal shields can use 56 original surfaces. The remaining 157 supply a palette and a compatible profile. Group domes use Hex, Glass, Prism or Tide with the selected palette. Adjust the fracture duration from 0.35 to 3 seconds. Try [a volley against a shared dome](http://127.0.0.1:8080/?combat=volley&variant=fan&shots=20&enemies=4&protector=2&durability=hp&wardHp=100&shell=glass&fractureMs=2500&seed=702).
+The **Barriers** library offers 213 choices. Each one is made of something and answers a blow in its own way: see [Shields](#shields). Group domes use Hex, Glass, Prism or Tide with the selected palette. Adjust the fracture duration from 0.35 to 3 seconds. Try [a volley against a shared dome](http://127.0.0.1:8080/?combat=volley&variant=fan&shots=20&enemies=4&protector=2&durability=hp&wardHp=100&shell=glass&fractureMs=2500&seed=702).
 
 **VFX** shares the library’s color wheel, five harmony choices and six palette presets. The wheel sets the full ramp. Edit a channel separately using its swatch. Recoloring updates the existing material uniforms while preserving playback position.
 
 The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Export → Copy attack link** to share the recipe and style. **PNG still** captures the current frame at 1920 × 1080. **Animated GIF** captures the entire take or the A–B selection. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
+
+## Shields
+
+A shield is almost invisible until it is hit. The blow switches it on from the contact outward, most of the way within three frames, and how it was hit decides how it gives way: a cut opens a slit, an arrow a point, an orb leans on it with its whole front.
+
+| Shield | What it is | What a blow does |
+| --- | --- | --- |
+| Block | Iron filings on a ringing plate | They jump into three figures, one for each note, and fall |
+| Barrier | Letters on orbits around a drawn star | They light up one after another, are knocked out of orbit and find their way back |
+| Time dodge | A dial on the ground with standing numerals | The hands slow to a stop while the attack passes, then catch up and the numerals fall like dominoes |
+| Crack | A thick crystal pane | Cracks run from the contact and stay. The last blow breaks it exactly along them |
+| Break | Bronze scales that slam shut over the contact | The first blow tears some out, the second blows the rest away |
+| Hex dome | Deep cells that never repeat | Struck cells are driven in, their neighbors come out like pistons, burnt ones stay missing |
+| Glass dome | One thin blown wall | It rings, collects cracks, and falls as panes that are dust at the wound and large far from it |
+| Prism dome | Cut facets with raised points | Each facet turns once and throws its own color |
+| Tide dome | Running water | A crater, a crown of drops and rings of waves. It bursts as a hole that runs open |
+
+The barriers of the library combine 23 sheets (fire, water, wind, sand, storm, web, stained glass, script, eyes, a black hole) with bodies such as stones, scales, ribs, petals, feathers, pages, mirrors and seals. Petals fold over the wound, ribs clench, mirrors turn to it, pages crowd in front of it, ice grows thicker where it was hurt. The seed changes the counts, the layout and the order.
+
+The code lives in `src/combat/wards/`. A pane is one geometry of solid pieces, so what cracks is what flies later. `styles/table.js` names the sheet and the body of every barrier. Everything is a function of time, contact and seed.
 
 ## Strikes
 
@@ -105,7 +125,7 @@ The cast records each outgoing guard once, including the torso, head, hands and 
 
 The action planner in `src/combat/plan.js` produces beats, targets and a stream of events in seconds. Keep release order for emitters and sort events by arrival for reactions. In `cast.js`, sample the actual actor pose at release and impact. Aim at the torso, shield or barrier. The slash is solved at 85% of the blade and its wake follows the segment between base and tip. A dodge leaves a path through the vacated position.
 
-`runtime.js` combines the existing actor rig with new combat-specific geometry and materials. The fracture and break options reuse the existing hex barrier block and add damage stages and debris. The renderer reads the same plan as the UI and MCP. The bounded volume shader in `volume.js` integrates density along the view ray, blends signed distance fields and tests depth against the first dense sample. The timeline and shader clocks can be sampled out of order. `crater.js` shares a cutout with the stage mesh and pools stones across repeated hits on a target. Terrain damage lasts for that take.
+`runtime.js` combines the existing actor rig with new combat-specific geometry and materials. Shields come from `wards/`: `personal.js` places the ones that defenders hold, `dome.js` the one over a formation and `defenses.js` the walls that break. The renderer reads the same plan as the UI and MCP. The bounded volume shader in `volume.js` integrates density along the view ray, blends signed distance fields and tests depth against the first dense sample. The timeline and shader clocks can be sampled out of order. `crater.js` shares a cutout with the stage mesh and pools stones across repeated hits on a target. Terrain damage lasts for that take.
 
 The Three.js dependency is pinned in the lockfile. Regenerate the browser copies with `node scripts/three-vendor.mjs` after installing the pinned version. Three.js r187 normalizes the terminal lathe normal. The reviewed normal-only changes affect preset IDs 2711, 2732, 2761, 2778 and 4325.
 

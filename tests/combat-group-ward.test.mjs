@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
 import {planCombat,variants} from '../src/combat/plan.js'
 import {applyBarriers,createBarriers} from '../src/combat/defenses.js'
-import {applyGroupWard,createGroupWard,intercept} from '../src/combat/groupWard.js'
+import {applyGroupWard,intercept} from '../src/combat/groupWard.js'
+import {createDome} from '../src/combat/wards/dome.js'
 import {createCast} from '../src/combat/cast.js'
 
 const resolve=input=>applyBarriers(applyGroupWard(planCombat(input)))
@@ -87,8 +88,8 @@ test('all supported attack variants meet the dome after the actor poses are solv
 test('the owner feeds the dome from a moving hand and the break is seekable and disposable',()=>{
   const plan=resolve({type:'beam',count:4,enemies:2,protector:2,fortitude:2,defenses:['shatter','fracture']})
   const group=new Group(),cast=createCast(plan,group)
-  const update=createGroupWard(group,plan,cast),personal=createBarriers(group,plan,cast)
-  const root=group.getObjectByName('Formation ward'),glass=root.getObjectByName('Ward fractures')
+  const update=createDome(group,plan,cast),personal=createBarriers(group,plan,cast)
+  const root=group.getObjectByName('Formation ward'),glass=root.getObjectByName('Ward hex')
   const owner=cast.opponents[1],u=glass.material.uniforms
   const disposed=[],resources=[]
   root.traverse(obj=>{

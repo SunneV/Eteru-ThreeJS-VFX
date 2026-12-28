@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
 import {planCombat} from '../src/combat/plan.js'
-import {applyGroupWard,createGroupWard,intercept} from '../src/combat/groupWard.js'
+import {applyGroupWard,intercept} from '../src/combat/groupWard.js'
+import {createDome} from '../src/combat/wards/dome.js'
 import {attackDamage} from '../src/combat/damage.js'
 import {createCast} from '../src/combat/cast.js'
 
@@ -26,7 +27,7 @@ test('the surface changes geometry while the owner, contact plane and configured
     const plan=applyGroupWard(planCombat({type:'orb',enemies:3,count:4,protector:1,fortitude:3,shell,fractureMs}))
     const group=new Group(),cast=createCast(plan,group)
     plan.wardPalette=['#080808','#ff0055','#ffefdb']
-    const draw=createGroupWard(group,plan,cast)
+    const draw=createDome(group,plan,cast)
     try{
       const {breach,radius}=plan.groupWard
       const surface=group.getObjectByName('Ward '+shell)

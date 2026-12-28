@@ -83,12 +83,12 @@ export function followSurface(receiver,hit,t,mesh){
 // thirteen-panel wall. The dome uses the sphere itself as the receiving plane.
 export function surfaceMesh(group,receiver,name,uniforms,fragment,compact){
   const {wall,field,radius,plate,solo}=receiver
-  const cells=wall?.panel.geometry.attributes
+  const cells=wall?.panel.geometry.attributes.aCentre?wall.panel.geometry.attributes:null
   const segments=field?(compact?7:16):1
   const geometry=cells?instancedPlane({count:cells.aCentre.count,attributes:{
     aCentre:cells.aCentre,aContact:cells.aContact
   }}):new T.PlaneGeometry(2,2,segments,segments)
-  const span=wall?wall.panel.material.uniforms.uCell.value:radius
+  const span=cells?wall.panel.material.uniforms.uCell.value:radius
   const material=fxMaterial({
     uniforms:{...uniforms,span:{value:span},sphere:{value:field?.radius??0}},
     side:T.DoubleSide,transparent:true,forceSinglePass:true,depthWrite:false,

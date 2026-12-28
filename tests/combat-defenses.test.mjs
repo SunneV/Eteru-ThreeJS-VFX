@@ -50,34 +50,40 @@ test('one light strike chips a wall and leaves it standing, untouched opponents 
     const e=f.plan.events[0]
     assert.deepEqual(e.barrier,{mode:'shatter',damage:.5,breaks:false})
     assert.equal(f.group.getObjectByName('Barrier fracture 2'),undefined)
-    assert.equal(f.group.getObjectByName('hex-breach-shards'),undefined)
-    const cracks=f.group.getObjectByName('Barrier fissures')
+    const root=f.group.getObjectByName('Barrier shatter 1'),panel=root.getObjectByName('Barrier pane')
+    const {crack,damage}=panel.material.uniforms
     f.update(e.contact-.02)
-    assert.equal(cracks.visible,false)
-    f.update(e.contact+.065)
-    const initial=cracks.geometry.drawRange.count
-    assert.ok(initial>0)
+    assert.equal(crack.value,0)
+    f.update(e.contact+.02)
+    const initial=damage.value
+    assert.ok(initial>0&&crack.value>0)
     f.update(f.plan.duration)
-    assert.ok(cracks.geometry.drawRange.count>initial)
-    assert.equal(f.group.getObjectByName('Barrier shatter 1').visible,true)
+    assert.ok(damage.value>initial)
+    assert.ok(Math.abs(damage.value-.5)<.01)
+    assert.equal(panel.visible,true)
+    assert.equal(root.getObjectByName('Barrier shards').visible,false)
+    assert.equal(root.visible,true)
   }finally{f.dispose()}
 })
 
 test('beam holds its barrier until the end of the channel and fragments stay on the original plane after replay',()=>{
   const f=fixture({type:'beam',variant:'vortex',count:3,enemies:1,defenses:['fracture']})
   const root=f.group.getObjectByName('Barrier fracture 1')
-  const panel=root.getObjectByName('hex-barrier'),shards=root.getObjectByName('hex-breach-shards')
+  const panel=root.getObjectByName('Barrier pane'),shards=root.getObjectByName('Barrier shards')
+  // The splinters are the pieces of the pane, not a second set of shapes.
+  assert.equal(panel.geometry,shards.geometry)
   const disposed=[]
-  root.traverse(obj=>{
-    if(obj.isMesh)for(const res of [obj.geometry,obj.material])res.addEventListener('dispose',()=>disposed.push(res))
-  })
+  const owned=new Set()
+  root.traverse(obj=>{if(obj.isMesh)owned.add(obj.geometry).add(obj.material)})
+  for(const res of owned)res.addEventListener('dispose',()=>disposed.push(res))
+  const u=panel.material.uniforms
   try{
     const [one,two,last]=f.plan.events
     const breach=last.contact+last.hold
     const frame=t=>{
       f.update(t)
       return [root.visible,root.position.toArray(),root.quaternion.toArray(),panel.visible,shards.visible,
-        panel.material.uniforms.uPhase.value,[...panel.geometry.attributes.aContact.array]]
+        u.damage.value,u.after.value,u.strain.value,u.strikes.value.map(p=>p.toArray())]
     }
     const a=frame(one.contact+.8)
     assert.ok(frame(two.contact+.8)[5]>a[5])
@@ -92,7 +98,7 @@ test('beam holds its barrier until the end of the channel and fragments stay on 
     assert.deepEqual(frame(one.contact+.8),a)
   }finally{f.dispose();f.dispose()}
   assert.equal(root.parent,null)
-  assert.equal(disposed.length,6)
+  assert.equal(disposed.length,owned.size)
 })
 
 test('the breaking strike meets the ward and subsequent payloads reach the actual torso',()=>{
@@ -107,7 +113,7 @@ test('the breaking strike meets the ward and subsequent payloads reach the actua
       const normal=new Vector3(0,0,1).applyQuaternion(root.quaternion)
       assert.ok(normal.dot(opponent.front)>.99999,type+' orientation')
       f.update(hit.contact)
-      assert.equal(root.getObjectByName('hex-barrier').visible,false,type+' no residual plate')
+      assert.equal(root.getObjectByName('Barrier pane').visible,false,type+' no residual plate')
       const torso=opponent.torso.localToWorld(new Vector3(0,.63,0))
       assert.ok(hit.end.distanceTo(torso)<1e-6,type+' follow-up')
     }finally{f.dispose()}

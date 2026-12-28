@@ -32,9 +32,8 @@ test('cuts follow the swept blade in receiver space and converge at the surface 
 test('shatter keeps two distinct scars on the original moving panel through a seek',()=>{
   const take=createCombat(combo)
   try{
-    const panel=take.group.getObjectByName('hex-barrier')
+    const panel=take.group.getObjectByName('Barrier pane')
     const guard=take.group.getObjectByName('Etched guard')
-    assert.equal(guard.geometry.attributes.aContact,panel.geometry.attributes.aContact)
     const [first,second,third]=take.plan.events
     const u=guard.material.uniforms
     take.update(first.contact+.12)

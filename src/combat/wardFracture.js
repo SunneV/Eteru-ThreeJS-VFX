@@ -261,3 +261,6 @@ export function spiderweb(ctx,tracker,uniforms,hits,field){
   })
   tracker.mesh('Glass chips',debris,splinters,8)
 }
+
+// The walk of the cracks alone, for a barrier that draws them in its own way.
+export {crackPaths}
