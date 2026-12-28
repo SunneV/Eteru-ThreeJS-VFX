@@ -54,7 +54,7 @@ const alone=()=>copiesOf(1,()=>[[0,0,0,0],[.5,.5,.5,.5]])
 // Normals follow from the surface itself. `flat` for light without a surface:
 // it saves the two neighbours that a normal costs.
 export function surface(group,{name,columns,rows,copies=alone(),uniforms,detail,shape,paint,
-  transparent=false,blending,order,side=T.DoubleSide,closed=false,flat=false}){
+  transparent=false,premultiplied=false,blending,order,side=T.DoubleSide,closed=false,flat=false}){
   const grid=new T.PlaneGeometry(1,1,columns,rows)
   grid.deleteAttribute('normal')
   const geometry=instancedFromOwned(grid,copies.count,{seat:copies.seat,trait:copies.trait})
@@ -69,7 +69,7 @@ void main(){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`
   const material=fxMaterial({vertex,fragment:varyings+hit+noise3+wander+lighting+paint+paintMain,uniforms,side,
-    transparent,depthWrite:!transparent,defines:octaves(detail),...(blending?{blending}:{})})
+    transparent,depthWrite:!transparent,defines:octaves(detail),...(blending?{blending}:{}),...(premultiplied?{premultipliedAlpha:true}:{})})
   return place(group,name,geometry,material,order??(transparent?3:0))
 }
 

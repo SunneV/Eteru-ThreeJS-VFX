@@ -104,12 +104,15 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
       for(let i=0;i<J*6;i+=3)world(wing,i,want,i)
       if(!free){x.set(want);was.set(want);continue}
       for(let i=0;i<J*2;i++){
-        const n=i*3,s=(i%J)/(J-1),ends=i>=J,w=(mix(root,tip,Math.sqrt(s))*(ends?.72:1))*(1-.06*wing.k),damp=2*(ends?.34:.5)*w
+        const n=i*3,s=(i%J)/(J-1),ends=i>=J,w=(mix(root,tip,Math.sqrt(s))*(ends?.72:1))*(1-.06*wing.k)*(1+.035*wing.side),damp=2*(ends?.34:.5)*w
         if(!i){x.set(want.subarray(0,3));continue}
         let a=(x[n]-was[n])/dt,b=(x[n+1]-was[n+1])/dt,c=(x[n+2]-was[n+2])/dt
         const share=struck?0:1
+        // No two wings meet the same air: each is a little late or early, and a
+        // gust lifts it for a moment.
+        const lively=(1-struck)*s*(1.9*Math.sin(T*2.3+wing.side*1.4+wing.k)+1.3*Math.sin(T*5.1-wing.side*2.2+i*.35))
         a+=dt*(w*w*(want[n]-x[n])+damp*((want[n]-wanted[n])/dt*share-a))
-        b+=dt*(w*w*(want[n+1]-x[n+1])+damp*((want[n+1]-wanted[n+1])/dt*share-b)-9.8)
+        b+=dt*(w*w*(want[n+1]-x[n+1])+damp*((want[n+1]-wanted[n+1])/dt*share-b)-9.8+lively)
         c+=dt*(w*w*(want[n+2]-x[n+2])+damp*((want[n+2]-wanted[n+2])/dt*share-c))
         const drag=1/(1+(ends?1.7:1)*air*long(a,b,c)*dt)
         was[n]=x[n];was[n+1]=x[n+1];was[n+2]=x[n+2]

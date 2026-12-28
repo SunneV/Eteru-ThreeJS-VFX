@@ -72,6 +72,13 @@ function updateStage(state,{backdrop,renderer,controls},t){
   if(state.world.group.visible)state.world.update(t,...w)
 }
 
+// An effect may ask the picture to answer it: `userData.picture` of its group
+// holds what a film pass can do, such as `hush`, `shaft` and `contact`.
+function pictured({settings,fx},motion){
+  const own=settings.viewMode==='normal'||settings.main===false?null:fx.group.getObjectByName(settings.kind)?.userData.picture
+  return own?{...motion,...own}:motion
+}
+
 export function stagePlayback(state,context,{releaseOutgoing,render}){
   const {scene,renderer,camera,controls,view,direct,cache,providers,captureSession,backdrop}=context
   const {glow}=backdrop
@@ -142,7 +149,7 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
       const power=glow.intensity
       glow.intensity*=1+motion.hit*.88
       try{
-        render(t,alpha,motion,motion.hit,motion.rush)
+        render(t,alpha,pictured(state,motion),motion.hit,motion.rush)
       }finally{glow.intensity=power}
     },state.subject)
   }

@@ -44,6 +44,15 @@ The published preset stays version 1 and is what opens by default. A redraw is v
 
 `tests/forms.test.mjs` checks every form: the seed description must be true over 400 seeds, level of detail 2 keeps less than 40 % of the vertices, at most seven draws, and equal seeds give equal takes. Read contact times through `contacts(recipe)` so sound and camera stay in step.
 
+### Let the scene answer
+
+A form can tell the stage what it does to the place around it. Set both on its group in every update, from the time of the take alone, so a seek gives the same picture:
+
+- `group.userData.light = {position, intensity, distance}` moves the lamp of the scene. With a long `distance` it also reaches the trees and the peaks, like the light of a sun.
+- `group.userData.picture = {hush, shaft, contact, blur}` changes the film pass: `hush` darkens the place and leaves what shines, `shaft` lets light stand in the dust, `contact` shakes the lens. The normal view ignores it.
+
+[birdPicture.js](../src/core/formKit/birdPicture.js) does both. For a blow with a ball of fire, black smoke, flying rock and a crater use `groundBlow` from the form kit, for flames that tear off and end as soot `tornFire` from the form kit.
+
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/fireweed/index.js`. It exports:

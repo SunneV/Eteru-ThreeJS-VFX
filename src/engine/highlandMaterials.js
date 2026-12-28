@@ -31,6 +31,8 @@ const common=`
       float r=length(pointPos-p);
       return pointFlux * sq(sat(1.-sq(sq(r/pointSize)))) / (.25+pow(r,1.56));
     }
+    // A light as strong as a sun reaches the peaks. The others end long before.
+    vec3 farLight(vec3 p,vec3 n){return localLight(p)*(.18+.82*sat(dot(n,normalize(pointPos-p))));}
   `
 // Sink only the nearby landscape that could occlude the emitter on a
 // low and distant orbit. Distant crests and forests remain untouched.
@@ -179,6 +181,7 @@ export function highlandMaterials(scene,mineral){
       vec3 key=normalize(vec3(-.84,.5,-.33));
       float light=sat(dot(N,key))*(.35+.95*shadowCloud(pos))*(.23+1.04*grit.g);
       vec3 col=albedo*(sunlight*light+skylight*(.18+.19*pitch));
+      col+=albedo*farLight(pos,N);
       col*=.33+1.07*micro.a;
       col=aerial(col,pos,d);
       gl_FragColor=vec4(col,1.);END
@@ -275,6 +278,7 @@ export function highlandMaterials(scene,mineral){
       float light=.49+.51*data.y;
       vec3 albedo=vec3(.021,.036,.029)*light*(.74+.61*a);
       vec3 col=albedo*(sunlight*.24+skylight*.64);
+      col+=albedo*localLight(pos)*.6;
       float d=distance(pos,cameraPosition);
       gl_FragColor=vec4(aerial(col,pos,d),1.);END
     }

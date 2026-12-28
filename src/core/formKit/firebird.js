@@ -1,3 +1,5 @@
+import {heat} from '../matter/fire.js'
+import {grit} from '../matter/grit.js'
 import {streamed} from './glsl.js'
 
 // Rows from the back to the front: share of the arm, length, width, lift.
@@ -52,12 +54,14 @@ vec3 plume(vec2 u){
   return p;
 }
 `
-// `vec4 richly(Hit h,float burnt,float born)`: a feather with flesh on it, dark
-// and full between a hot quill and a bright rim. `born` runs from 0 to 1 while
-// a front of golden lace draws it from the quill to the tip, `burnt` eats it.
-export const richFire=(code,beats=4)=>streamed+code+`
+// `vec4 richly(Hit h,float burnt,float born)`: a feather that burns. A white
+// quill feeds it, the flesh beside it is dark red, soot closes over the flesh
+// and tears open again, and its edge is eaten: a line of embers with a black
+// border behind it. What another feather lies on is black. `born` runs from 0
+// to 1 while a front of golden lace draws it from the quill to the tip, `burnt`
+// eats it. Needs the uniform `uGrit`.
+export const richFire=(code,beats=4)=>streamed+grit+heat+code+`
 uniform float life,torn,pattern,pace;
-uniform vec3 deep,body,glow;
 uniform vec3 strokes[${beats}];
 // Heat that a stroke drives from the shoulder out to the tips.
 float flushAt(float s,float t){
@@ -66,27 +70,36 @@ float flushAt(float s,float t){
   return sum;
 }
 vec4 richly(Hit h,float burnt,float born){
-  float v=h.uv.y,x=h.uv.x*2.-.88,ax=abs(x),id=h.trait.x*47.,s=h.seat.y,tall=h.trait.y;
+  float v=h.uv.y,x=h.uv.x*2.-.88,ax=abs(x),id=h.trait.x*47.,s=h.seat.y,tall=h.trait.y,small=smoothstep(.02,.1,h.seat.w);
   float n=streamed(vec3(x*1.1+id,v*2.1*tall,id*.3+pattern),vec3(0.,2.6,0.),life*7.*pace+h.trait.x);
-  float fine=lattice(vec3(x*5.+n*3.,v*7.*tall+n*2.,id+pattern));
-  float flush=min(1.4,flushAt(s*.8+.35*v,life-lagOf(h.seat.z)));
-  // Barbs of fire run obliquely off the quill.
-  float barb=.5+.5*sin((v*tall*8.-ax*2.4+n*2.2+.5*fine)*6.2832),edge=1.-abs(h.uv.x*2.-1.);
-  float left=1.1*edge+1.15*(1.-v)+torn*(1.35*(n-.5)+.5*(fine-.5))-.40-.2*v+.25*flush-burnt;
+  // Barbs run obliquely off the quill, and the fire runs along them.
+  vec3 q=vec3((v*tall-ax*.34)*3.1,ax*1.3+x*.2,id+pattern);
+  q.x-=life*8.*pace;
+  vec4 a=grit(q),b=grit(q*vec3(3.4,1.5,1.)+a.xyz*vec3(1.2,.8,.8)),c=grit(vec3(q.x*7.5,q.y*2.6,q.z+4.)+b.yzw*.9);
+  float flush=min(1.4,flushAt(s*.8+.35*v,life-lagOf(h.seat.z))),edge=1.-abs(h.uv.x*2.-1.);
+  // Barbs stand apart towards the tip and burn away one by one.
+  float barb=1.-abs(2.*c.x-1.),fray=torn*(1.35*(n-.5)+.8*(b.x-.5)+.16*(c.y-.5)*(.4+v));
+  float left=1.1*edge+1.15*(1.-v)+fray-.40-.2*v+.25*flush-burnt;
   // The lace that draws it.
-  float front=born*1.75-v*1.2-.12*ax+.62*(n-.5)+.26*(fine-.5)-.10;
+  float front=born*1.75-v*1.2-.12*ax+.62*(n-.5)+.10*(b.y-.5)-.10;
   if(min(left,front)<=0.)discard;
   float lace=1.-smoothstep(0.,.17,front),fresh=exp(-2.2*front);
-  float quill=smoothstep(.11*(1.-v)+.02,0.,ax)*(1.-.7*v),rim=smoothstep(.40,.10,left)*smoothstep(.0,.2,v+.1);
-  float heat=.24+.16*(1.-v)+.42*quill+.20*(barb-.5)*(1.-.5*v)+.95*(n-.5)+.34*rim+.28*flush*(1.-.3*v)+.6*min(1.,burnt)*smoothstep(.5,0.,left)+.35*fresh*step(born,.999);
-  // Every feather is round and lies in the shadow of the one above it.
-  float round1=1.-.55*ax*ax,shade=mix(.13,1.,smoothstep(.02,.42,v+.2*h.trait.w))*mix(.42,1.,smoothstep(0.,.3,edge))*round1;
-  heat=clamp(heat,0.,1.1);
-  vec3 col=mix(deep*.16,deep*.92,smoothstep(.06,.36,heat));
-  col=mix(col,body,smoothstep(.36,.68,heat));
-  col=mix(col,glow*1.25,smoothstep(.68,1.05,heat));
-  col*=max(shade,.75*rim)*(1.+.3*flush);
-  col+=mix(body,glow,.5)*(.32*gloss(h.normal,h.view,14.)*(1.-.6*v)+.30*rim);
-  return vec4(mix(col,glow*2.1,lace),max(lace,smoothstep(0.,.2,left)*(1.-.28*v*v)));
+  float quill=smoothstep(.085*(1.-v)+.016,0.,ax),line=smoothstep(.17,.05,left)*smoothstep(.02,.2,v+.12)*min(1.,.05/max(.02,fwidth(left))),border=smoothstep(.08,.2,left)*smoothstep(.62,.26,left);
+  // Soot closes over the fire and is torn open by it.
+  float soot=smoothstep(.40,.62,.62*a.y+.38*b.z+.10*small-.22*quill-.12*flush);
+  // The arm is burnt black, the heat stands where the long feathers leave it
+  // and is used up on the way to their ends.
+  float fed=mix(.62*smoothstep(.10,.30,v)*smoothstep(1.02,.30,v),.10*(1.-v),small);
+  float heat=.26+fed+.44*quill*(1.-.55*v)+.30*(barb-.5)+.62*(n-.5)+.20*flush*(1.-.3*v)+.5*min(1.,burnt)*smoothstep(.5,0.,left)+.35*fresh*step(born,.999)-.06*small;
+  heat-=.36*soot+.20*border*(1.-quill);
+  // It lies under the row above it and under the feather beside it.
+  float under=smoothstep(.03,.40+.1*small,v+.25*h.trait.w*(1.-v)),beside=1.-.62*smoothstep(-.05,.85,x)*(1.-.5*v),round1=1.-.35*ax*ax;
+  float shade=mix(.03,1.,under)*beside*round1;
+  heat=mix(heat*.45,heat,.25+.75*under)+.62*line;
+  vec3 col=heated(heat)*max(mix(.10,1.,shade),line);
+  // A dull shine on what is burnt black, or it would be a hole.
+  col+=mix(deep,body,.4)*(.16*gloss(h.normal,h.view,9.)*soot*shade+.10*fresnel(h.normal,h.view,2.5)*shade);
+  col*=1.+.22*flush;
+  return vec4(mix(col,glow*2.1,lace),max(lace,smoothstep(0.,.10,left)*(1.-.22*v*v*(1.-soot))));
 }
 `

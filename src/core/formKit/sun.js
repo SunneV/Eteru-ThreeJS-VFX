@@ -114,7 +114,7 @@ const star=`
 vec4 starAt(vec2 p,float r,vec4 s,vec4 m){
   float far=r*s.x/max(.01,flareOf(s,m)),a=atan(p.y,p.x);
   vec3 d=vec3(cos(a),sin(a),0.);
-  float rays=pow(lattice(d*5.2+vec3(0.,0.,pattern)),2.6)*1.5+.8*pow(lattice(d*17.+vec3(3.,1.,pattern)),4.),to=.22+.95*rays;
+  float rays=.55*pow(lattice(d*7.+vec3(0.,0.,pattern)),3.2)+1.3*pow(lattice(d*23.+vec3(3.,1.,pattern)),5.),to=.20+.95*rays;
   float light=smoothstep(to,to*.12,far)*(.25+rays)+.9*exp(-far*7.);
   return vec4(mix(mix(deep,body,.55),mix(body,glow,.75)*1.2,smoothstep(.10,.80,light))+.55*light*light,min(1.,light*1.5*m.y)*smoothstep(1.,.75,far));
 }
