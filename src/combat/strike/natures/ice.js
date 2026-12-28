@@ -50,7 +50,7 @@ export const ice={
         return vec4(col*body,body*(.6+.3*rim));
       }`},
   // Cold air is heavy: it pours outwards and stays on the ground.
-  plume:{tall:.55,rise:.3,spread:1.16,roll:1.7,cool:3.2,albedo:'mix(vec3(.62,.76,.86),uEdge,.25)',power:.5,lamp:2.4,seam:.25,cover:.7,
+  plume:{tall:.55,rise:.3,spread:1.16,roll:1.7,cool:3.2,dark:'vec3(.012,.026,.045)',pale:'mix(vec3(.15,.225,.3),uEdge,.08)',power:.9,lamp:1.1,seam:.5,cover:1.1,puffs:9,cap:.25,
     glow:'mix(uBody,uCore,h)'},
   crown:{shift:5.31,rise:.32,stop:2.4,dust:'mix(uBody*.5+uEdge*.25,uCore,.3+.5*edge)',cover:.46},
   rubble:{count:64,glass:1},

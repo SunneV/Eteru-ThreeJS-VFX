@@ -109,7 +109,9 @@ export function createRags(group,table,tones,skin,{compact=false,share=1,big=1,o
       varying vec4 roll;
       varying float run,gone,heat;
       void main(){
-        vec4 c=matter(vec2(p.x/girth,p.y),run,roll,gone,heat);
+        // A splinter has two points.
+        float y=${skin==='ice'&&as===skin?'p.y<.3?1.-p.y/.3:(p.y-.3)/.7':'p.y'};
+        vec4 c=matter(vec2(p.x/girth,y),run,roll,gone,heat);
         if(c.a<.004)discard;
         gl_FragColor=c;
       }`})

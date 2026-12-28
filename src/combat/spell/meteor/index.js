@@ -2,7 +2,6 @@ import * as T from 'three'
 import {meteorPoint,meteorRadius,wake} from '../../meteor.js'
 import {sat,smooth,stream} from '../../plan.js'
 import {createArcs} from '../arcs.js'
-import {createAureole} from '../aureole.js'
 import {createBlast} from '../blast.js'
 import {createGround} from '../ground.js'
 import {createBody} from '../mass.js'
@@ -49,9 +48,8 @@ export function createMeteors({group,c,plan,colors,tones}){
   const table=flightTable(rows)
   const plume=wake(root,colors)
   createBody(root,table,tones,skin,{compact,crystals:38,far:comet?1.5:1.15,stone:skin==='fire',order:4})
-  if(skin==='light')createAureole(root,table,tones,{compact})
-  if(skin!=='lunar')createArcs(root,table,tones,skin,{compact,share:skin==='wind'?1.6:1})
-  createRags(root,table,tones,skin,{compact,share:skin==='eclipse'?.5:1.2,big:skin==='eclipse'?.6:1.15})
+  if(skin==='eclipse')createArcs(root,table,tones,skin,{compact,share:.8})
+  if(skin==='ice'||skin==='eclipse')createRags(root,table,tones,skin,{compact,share:skin==='eclipse'?.4:.5,big:skin==='eclipse'?.6:1.15})
   createSparks(root,table,tones,skin,{compact,share:skin==='eclipse'?.45:1.4})
   const fragments=createFragments(root,colors,skin,compact)
   const high={uFeet:{value:new T.Vector3()}},low={uFeet:{value:new T.Vector3()}}

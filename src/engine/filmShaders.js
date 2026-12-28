@@ -17,6 +17,31 @@ export const reduceLight=`
       gl_FragColor=vec4(min(c,vec3(16.)),1.);
     }`
 
+// Marched bodies and thin rags have no samples of their own along an outline.
+// Two short averages along the edge, kept only where they stay in range. Light
+// is weighed by its tone, or one spark would eat the pixels beside it.
+export const smoothEdges=`
+    uniform sampler2D image;
+    uniform vec2 inv;
+    // The hottest spot of a blow can be more than a half float holds.
+    vec4 seen(vec2 d){return min(max(texture2D(image,screenUV+d),0.),vec4(6000.));}
+    float tone(vec3 c){float y=dot(c,vec3(.3,.59,.11));return sqrt(y/(1.+y));}
+    vec4 near(vec2 d){vec4 c=seen(d);return vec4(c.rgb/(1.+max(c.r,max(c.g,c.b))),c.a);}
+    void main(){
+      vec4 m=seen(vec2(0.));
+      float a=tone(seen(inv*vec2(-1.,1.)).rgb),b=tone(seen(inv).rgb);
+      float c=tone(seen(-inv).rgb),d=tone(seen(inv*vec2(1.,-1.)).rgb),y=tone(m.rgb);
+      float low=min(y,min(min(a,b),min(c,d))),high=max(y,max(max(a,b),max(c,d)));
+      gl_FragColor=m;
+      if(high-low<max(.025,high*.1))return;
+      vec2 way=vec2((c+d)-(a+b),(a+c)-(b+d));
+      way=clamp(way/(min(abs(way.x),abs(way.y))+max((a+b+c+d)*.03,.008)),-8.,8.)*inv;
+      vec4 one=.5*(near(way*-.1667)+near(way*.1667)),two=.5*one+.25*(near(way*-.5)+near(way*.5));
+      one.rgb/=max(.002,1.-max(one.r,max(one.g,one.b)));two.rgb/=max(.002,1.-max(two.r,max(two.g,two.b)));
+      float t=tone(two.rgb);
+      gl_FragColor=t<low||t>high?one:two;
+    }`
+
 const sampling=`
     uniform sampler2D image,m1,m2,m3,m4;
     uniform vec2 inv;

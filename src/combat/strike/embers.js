@@ -1,18 +1,20 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
+import {streak} from '../blend.js'
 import {instanced,slotChunk} from './slots.js'
 
 // Sparks are lines while they are fast and points when they are slow. White
 // at first, then the colour of the element, then the colour of its tips.
 export function createEmbers(group,slots,colors,compact,nature){
   const n=nature.embers,delay=(nature.delay??0).toFixed(3)
-  const streak=new T.PlaneGeometry(2,1).translate(0,-.5,0)
+  const line=new T.PlaneGeometry(2,1).translate(0,-.5,0)
   const material=fxMaterial({
     uniforms:{...slots.uniforms,uBody:{value:colors.body},uEdge:{value:colors.edge},uCore:{value:colors.core},uTip:{value:colors.accent}},
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending,
     vertex:slotChunk+`
       varying vec2 p;
       varying vec3 tone;
+      varying float cap;
       uniform vec3 uBody,uEdge,uCore,uTip;
       ${n.path}
       void main(){
@@ -36,24 +38,26 @@ export function createEmbers(group,slots,colors,compact,nature){
         float run=max(length(way),.012*reach*.3);
         way=run>.0001?normalize(way+vec3(0.,.00001,0.)):vec3(0.,1.,0.);
         vec3 across=normalize(cross(way,normalize(cameraPosition-head)));
-        float size=reach*(.0024+.0042*q.x)*(1.-.55*life);
-        vec3 world=head+way*(position.y*run*1.35+size)+across*position.x*size;
+        float size=max(reach*(.0036+.0105*q.x*q.x*q.x)*(1.-.55*life),.002*distance(cameraPosition,head));
+        cap=clamp(size*2./(run*1.35+size*2.),.05,.5);
+        vec3 world=head+way*(position.y*(run*1.35+size*2.)+size)+across*position.x*size;
         p=vec2(position.x,position.y);
         float cool=smoothstep(0.,.75,life);
         tone=mix(uCore*3.4,uEdge*2.7,smoothstep(0.,.25,cool));
-        tone=mix(tone,mix(uBody,uTip,step(.6,q.w))*2.1,smoothstep(.25,1.,cool));
+        tone=mix(tone,mix(uBody*2.1,uTip*1.5,step(.6,q.w)),smoothstep(.25,1.,cool));
         tone*=(1.-smoothstep(.7,1.,life))*(.72+.28*sin(age*60.*(1.+q.y)+q.x*30.));
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
       }`,
     fragment:`
       varying vec2 p;
       varying vec3 tone;
+      varying float cap;${streak}
       void main(){
-        float body=(1.-p.x*p.x)*smoothstep(-1.,-.1,p.y);
-        gl_FragColor=vec4(tone*body,body);
+        vec2 body=streak(p,cap);
+        gl_FragColor=vec4(tone*(body.x*1.2+body.y),1.);
       }`
   })
-  const mesh=new T.Mesh(instanced(streak,Math.round((n.count??210)*(compact?.27:1)),undefined,4),material)
+  const mesh=new T.Mesh(instanced(line,Math.round((n.count??210)*(compact?.27:1)),undefined,4),material)
   mesh.name='Embers'
   mesh.frustumCulled=false
   mesh.renderOrder=8

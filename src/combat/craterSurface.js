@@ -146,7 +146,7 @@ function faults(group,uniforms,points,rng,marked){
         float alpha=(1.-smoothstep(.68,1.,x))*(1.-smoothstep(reach-.2,reach,r));
         if(alpha<.012)discard;
         float beam=exp(-abs(wave-r)*4.1);
-        float strength=${marked?'(.05+heat*.91+.4*beam)*(1.-smoothstep(1.02,1.75,r))':'(.147+heat*.91+.56*beam)*(1.-smoothstep(1.13,2.59,r))'};
+        float strength=${marked?'(.05+heat*.91+.4*beam)*(1.-smoothstep(.5,.92,r))':'(.147+heat*.91+.56*beam)*(1.-smoothstep(1.13,2.59,r))'};
         float seam=1.-smoothstep(.08,.38+min(.51,fwidth(coord.x)),x);
         vec3 col=vec3(.001,.002,.003)+strength*(tint*.31+edge*seam+hot*exp(-x*5.)*heat*${marked?'heat*1.7':'1.85'});
         gl_FragColor=vec4(col,alpha);

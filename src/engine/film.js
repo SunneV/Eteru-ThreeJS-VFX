@@ -2,7 +2,7 @@ import {lookOf} from '../core/registry.js'
 import {inkDown,illustration} from './illustration.js'
 import {sampleTime} from './clock.js'
 import {contacts} from './events/index.js'
-import {reduceLight,finalGrade} from './filmShaders.js'
+import {reduceLight,smoothEdges,finalGrade} from './filmShaders.js'
 import {overwrite} from './overwrite.js'
 import {particlePass} from './particleDepth.js'
 import * as T from 'three'
@@ -47,6 +47,8 @@ export function createFilm(renderer){
   const reduction=()=>({image:u(null),inv:u(new T.Vector2()),threshold:u(.62)})
   const down=pass(reduction(),reduceLight)
   const inkReduce=pass(reduction(),inkDown)
+  const edges=pass({image:u(null),inv:u(new T.Vector2())},smoothEdges)
+  let clean
   const quad=new T.Mesh(geo,down)
   quad.frustumCulled=false
   // Each compiled pass owns its mutable parameters. Only render target
@@ -108,6 +110,16 @@ export function createFilm(renderer){
       }
     }finally{renderer.autoClear=clear}
   }
+  function smooth(prev){
+    clean??=target()
+    clean.setSize(prev.width,prev.height)
+    edges.uniforms.image.value=prev.texture
+    edges.uniforms.inv.value.set(1/prev.width,1/prev.height)
+    quad.material=edges
+    renderer.setRenderTarget(clean)
+    renderer.render(quad,cam)
+    return clean
+  }
   // alpha: true for a picture with alpha, 'black' for the same effect over
   // black, without what a camera adds to the whole picture.
   function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={},atmosphere){
@@ -118,7 +130,8 @@ export function createFilm(renderer){
     frame.setSize(w,h)
     renderer.setRenderTarget(frame)
     particles.render(scene,camera,s.soft)
-    const prev=atmosphere?.apply(frame,camera)??frame
+    let prev=atmosphere?.apply(frame,camera)??frame
+    if(post.smooth&&!alpha&&s.quality!=='eco')prev=smooth(prev)
     const flat=s.style==='cartoon'||s.style==='toon',ink=s.style==='ink'
     const illustrated=flat||ink,eco=s.quality==='eco'
     const output=flat?cartoon:ink?inkPass:final
@@ -173,7 +186,8 @@ export function createFilm(renderer){
   }
   function dispose(){
     particles.dispose()
-    for(const obj of [geo,frame,...levels,down,inkReduce,final,cartoon,inkPass])obj.dispose()
+    clean?.dispose()
+    for(const obj of [geo,frame,...levels,edges,down,inkReduce,final,cartoon,inkPass])obj.dispose()
   }
   function prepare(group,camera,scene,sample){
     const previous=renderer.getRenderTarget()

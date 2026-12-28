@@ -282,11 +282,31 @@ export function planCombat(input={},player=null){
 
 // An evasion stretches the middle of flight while the defender runs at
 // wall-clock speed. The final segment travels through the vacated position.
+// No heavy thing flies at an even pace. Fire gathers speed, ice is thrown hard
+// and coasts, wind comes in two gusts, a ray hesitates and is there, the moon
+// hangs at the top and falls, and the eclipse creeps until it is pulled in.
+export const gaits={
+  fire:s=>s*(.45+.55*s),
+  ice:s=>s*(1.3-.3*s),
+  wind:s=>s+.045*Math.sin(4*Math.PI*s),
+  light:s=>s*(.4+.6*s*s),
+  lunar:s=>s+.075*Math.sin(2*Math.PI*s),
+  eclipse:s=>s*(.32+.68*s*s*s)
+}
+
+// The plan of a fight is the same in every element. How its bodies get to their
+// contact is a part of the look, so it is set when the scene is built.
+export function pacePlan(plan,skin){
+  const {type,variant}=plan.config,heavy=type==='orb'||type==='volley'||type==='wave'
+  if(heavy&&variant!=='furrows'&&variant!=='lob')for(const e of plan.events)e.gait=skin
+  return plan
+}
+
 export function flightPhase(e,t){
   if(t>=e.contact)return 1
   const dt=t-e.launch
   if(!e.flight)return dt>=e.slow?1:0
-  if(!e.slow)return sat(dt/e.flight)
+  if(!e.slow)return e.gait?gaits[e.gait](sat(dt/e.flight)):sat(dt/e.flight)
   const a=e.flight*.48,b=e.flight*.62+e.slow
   if(dt<a)return sat(dt/e.flight)
   if(dt<b)return .48+.14*(dt-a)/(b-a)

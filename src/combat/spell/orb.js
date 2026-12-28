@@ -1,8 +1,6 @@
 import * as T from 'three'
 import {missilePoint,missedTail} from '../flight.js'
 import {flightPhase,sat,smooth} from '../plan.js'
-import {createArcs} from './arcs.js'
-import {createAureole} from './aureole.js'
 import {createCrystals} from './crystals.js'
 import {createBody} from './mass.js'
 import {createRags} from './rags.js'
@@ -60,10 +58,9 @@ export function createOrbs({group,c,plan,colors,tones}){
   const table=flightTable(rows),hungry=variant==='supernova'
   createBody(root,table,tones,skin,{compact,far:hungry?.8:1})
   createTrace(root,table,tones,skin,{compact,wide:1.15})
-  if(skin!=='wind')createRags(root,table,tones,skin,{compact,share:skin==='fire'||skin==='lunar'?.3:.6})
-  if(skin==='light')createAureole(root,table,tones,{compact})
-  // The silk is what turns around the moon, rings beside it would be loose.
-  if(skin!=='lunar')createArcs(root,table,tones,skin,{compact,share:skin==='wind'?.55:.7})
+  // Only what really breaks off is a piece of its own. The rest tears in the mass.
+  if(skin==='ice'||skin==='eclipse')createRags(root,table,tones,skin,{compact,share:.3})
+  // Only a hole has a disc around it. Rings beside the others would be loose.
   createSparks(root,table,tones,skin,{compact,share:variant==='detonate'?1.5:1})
   if(hungry&&skin!=='eclipse')createRags(root,table,tones,skin,{compact,as:'eclipse',big:1.1,name:'Infall'})
   if(variant==='orchard')createCrystals(root,table,tones,{stand:'orchard',beds:7,count:compact?35:63})

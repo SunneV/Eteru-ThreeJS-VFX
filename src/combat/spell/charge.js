@@ -2,7 +2,6 @@ import * as T from 'three'
 import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 import {isBlade,isRanged,sat,smooth,stream} from '../plan.js'
 import {createArcs} from './arcs.js'
-import {createAureole} from './aureole.js'
 import {createGather,gatherUniforms} from './gather.js'
 import {createGround} from './ground.js'
 import {createLaunch} from './launch.js'
@@ -48,8 +47,7 @@ export function createCharge({group,c,plan,eventsByBeat,colors,tones,light,playe
     if(ranged)createPoint(root,table,tones,skin)
     if(!heartless){
       createBody(root,table,tones,skin,{compact,crystals:24})
-      if(skin==='light')createAureole(root,table,tones,{compact})
-      createArcs(root,table,tones,skin,{compact})
+      if(skin==='eclipse')createArcs(root,table,tones,skin,{compact})
     }
   }
   const feet=new T.Vector3(),p=new T.Vector3()

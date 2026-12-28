@@ -13,7 +13,7 @@ export const fire={
       return at;
     }`},
   // Black smoke with the fire still inside it.
-  plume:{rise:1.25,albedo:'mix(vec3(.045,.04,.043),vec3(.12,.1,.092),sun)',power:5.4,lamp:24,cool:1.8,seam:1.5},
+  plume:{rise:1.25,dark:'vec3(.008,.007,.0085)',pale:'vec3(.036,.031,.032)',cap:1,power:6.2,lamp:5,cool:1.7,seam:1.7,cover:1.6,puffs:8,throw:1.12},
   crown:{rise:1.5},
   embers:{path:`
     vec3 path(vec3 from,vec3 v,float t,float drag,vec4 r){

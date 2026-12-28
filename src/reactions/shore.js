@@ -16,7 +16,19 @@ const bank=`
   float wet(vec2 p){return smoothstep(-.09,.09,waterDepth(p));}
 `
 
+// A pool under a meteor of fire is molten, not blue: dark where water would be
+// deep, hot only where it would foam. Water has no dye at all.
+const dye=`
+  uniform vec3 deepTone,paleTone;
+  vec3 dye(vec3 c){
+    float y=dot(c,vec3(.25,.45,.3)),k=y/(y+.6);
+    vec3 warm=mix(deepTone*1.1,paleTone*1.8,smoothstep(.36,.74,k));
+    return mix(deepTone*.05,warm,smoothstep(.05,.5,k))*(.4+k);
+  }
+`
+
 function draw(root,label,geometry,{uniforms,vertex,fragment},order){
+  fragment=uniforms.deepTone?dye+fragment:fragment.replace(/\bdye\((\w+)\)/g,'$1')
   const material=fxMaterial({
     uniforms,chunks:['hash21_a','noise2d','tau'],
     vertex:bank+vertex,fragment:bank+fragment,side:T.DoubleSide,
@@ -32,7 +44,8 @@ function draw(root,label,geometry,{uniforms,vertex,fragment},order){
 
 // A wet band on the ground, with a luminous pressure front, a dark cooling
 // seam and concentric backwash. All coordinates are local to the impact site.
-function ground(root,uniforms){
+function ground(root,uniforms,torn){
+  const molten=!!uniforms.deepTone
   return draw(root,'Tidal boundary',new T.PlaneGeometry(4.6,4.6),{uniforms,vertex:`
     varying vec2 ground;
     void main(){
@@ -42,7 +55,7 @@ function ground(root,uniforms){
     varying vec2 ground;
     void main(){
       float r=length(ground),d=waterDepth(ground);
-      if(r>2.3||d<-.21)discard;
+      if(r>2.3||d<${torn?'-.75':'-.21'})discard;
       float time=max(age,0.);
       float rings=r*23.-time*19.;
       float grain=noise(ground*vec2(12.,37.)+vec2(age*.19,age*1.22));
@@ -62,15 +75,31 @@ function ground(root,uniforms){
       float scorch=exp(-8.*abs(depth+.042))*step(0.,age)*exp(-time*1.23);
       float front=smoothstep(-.088,.036,depth);
       vec3 rock=vec3(.01,.014,.021)+hot*(.26+grain)*scorch;
-      vec3 col=mix(rock,water,front);
-      float alpha=max(.98*front,smoothstep(-.21,-.055,d)*power);
+      vec3 col=mix(rock,dye(water),front);
+      float alpha=max(.98*front,smoothstep(-.21,-.055,d)*power);${molten?`
+      // Melt has no waterline. It thins out, a black skin grows over it from
+      // the rim, and light is left in the seams until they close as well.
+      float skin1=noise(ground*5.+3.7),skin2=noise(ground*13.+skin1*2.);
+      float seam=abs(skin1-.5+.35*(skin2-.5)),cold=clamp(time*.5+.5*r-.35,0.,1.);
+      float open1=1.-smoothstep(.0,mix(.3,.012,cold),seam);
+      col=mix(vec3(.012,.009,.011)*(.6+skin2),dye(water)*(1.2-.5*cold),open1);
+      float body1=smoothstep(-.6,.35,d+1.1*(skin1-.5)+.4*(skin2-.5))*(1.-smoothstep(1.15,2.05,r+.9*(skin2-.5)));
+      alpha=.96*body1*smoothstep(0.,.05,age)*(1.-smoothstep(1.5,3.4,time+1.2*skin1));`:torn?`
+      // Water thrown on dry ground has no drawn border. It runs out in tongues,
+      // shines where it is thin, and the ground drinks it.
+      float skin1=noise(ground*3.4+5.1),skin2=noise(ground*11.+skin1*2.);
+      float body1=d+1.25*(skin1-.5)+.35*(skin2-.5)-.32*max(0.,time-.35);
+      float rim1=1.3*(skin1-.5)+.5*(skin2-.5)+.34*max(0.,time-.35);
+      float held=smoothstep(-.12,.2,body1)*(1.-smoothstep(1.5,2.05,r+rim1));
+      col=water*(.35+.65*held)+ice*.22*held*(1.-held)*4.*(.4+foam)*exp(-time*.8);
+      alpha=.94*held*smoothstep(0.,.05,age);`:''}
       gl_FragColor=vec4(col,alpha*fade*(1.-smoothstep(1.77,2.29,r)));
     }`},6)
 }
 
 // All angular flutes use the same analytic reach. The crest rises vertically
 // before bending downrange; the dry side never emits a curtain.
-function curtain(root,uniforms,sectors,compact){
+function curtain(root,uniforms,sectors,compact,torn){
   const data=sectors.flatMap(s=>[s.angle,s.wet])
   const base=instancedPlane({count:sectors.length,segX:compact?13:14,segY:compact?6:14,attributes:{sector:[data,2]}})
   return draw(root,'Shore crown',base,{uniforms,vertex:`
@@ -111,7 +140,10 @@ function curtain(root,uniforms,sectors,compact){
       float f=noise(p*84.+v*12.+.73*n);
       float lace=n*.68+.41*f;
       float open=smoothstep(.17,.48,lace+.49-v*v*.66);
-      float froth=smoothstep(.62,1.05,.44*lace+.74*v);
+      float froth=smoothstep(.62,1.05,.44*lace+.74*v);${torn?`
+      // A sheet of water this thin is torn into strings before it falls.
+      float strings=noise(vec2(u*9.+n,v*2.4-age*5.));
+      open*=smoothstep(-.16,.12,.62*strings+.38*lace-1.25*age*(.35+v)+.1);`:''}
       float rim=exp(-26.*abs(v-.92+.11*n));
       vec3 normal=normalize(cross(dFdx(viewPoint),dFdy(viewPoint)));
       float edge=pow(1.-clamp(abs(dot(normal,normalize(-viewPoint))),0.,1.),2.);
@@ -120,7 +152,7 @@ function curtain(root,uniforms,sectors,compact){
       vec3 col=mix(vec3(.005,.042,.109),vec3(.036,.4,.52),.61*edge+.47*n);
       col+=hot*(.035+.15*glint)*exp(-1.85*age);
       col+=vec3(.52,1.02,1.16)*(froth*.69+glint*.42+rim*.98+bubbles*.32);
-      gl_FragColor=vec4(col,clamp(energy*open*(.6+.39*froth+.31*edge+.18*lace),0.,1.));
+      gl_FragColor=vec4(dye(col),clamp(energy*open*(.6+.39*froth+.31*edge+.18*lace),0.,1.));
     }`},7)
 }
 
@@ -168,20 +200,21 @@ function spray(root,uniforms,seed){
         alpha=1.-smoothstep(.12,1.,d+.66*(.52-cloud));
         col=mix(vec3(.08,.14,.21),vec3(.83,.94,1.),cloud)+hot*(.54*exp(-age*2.7));
       }
-      gl_FragColor=vec4(col,alpha*value.x*fade);
+      gl_FragColor=vec4(dye(col),alpha*value.x*fade);
     }`},8)
 }
 
-function site(group,{shore,compact,seed,origin,axis,radius,hot}){
+function site(group,{shore,compact,seed,origin,axis,radius,hot,dyes,torn}){
   const root=new T.Group()
   root.name='Shoreline impact'
   root.position.set(origin.x,.094,origin.z)
   root.scale.setScalar(radius)
   group.add(root)
   const sectors=shoreSectors(shore,compact)
-  const uniforms={age:U(0),offset:U(shoreOffset(shore)),fade:U(1),hot:U(hot),momentum:U(axis.normalize()),span:U(2*Math.PI/sectors.length)}
-  ground(root,uniforms)
-  const sheet=curtain(root,uniforms,sectors,compact)
+  const uniforms={age:U(0),offset:U(shoreOffset(shore)),fade:U(1),hot:U(hot),momentum:U(axis.normalize()),span:U(2*Math.PI/sectors.length),
+    ...(dyes&&{deepTone:U(dyes[0]),paleTone:U(dyes[1])})}
+  ground(root,uniforms,torn)
+  const sheet=curtain(root,uniforms,sectors,compact,torn)
   const mist=compact?null:spray(root,uniforms,seed)
   return (age,opacity)=>{
     root.visible=opacity>.001
@@ -207,7 +240,10 @@ export function shoreSolo(group,r){
   }
 }
 
-export function shoreCombat(group,plan,cast,colors){
+// Only what burns or drips melts the ground. The others land in real water.
+const melts=['fire','light','eclipse']
+
+export function shoreCombat(group,plan,cast,colors,skin){
   const {compact,shore=0}=plan.config
   if(shore<=-1)return ()=>{}
   const events=plan.events.filter(e=>!e.index&&!e.groupWard)
@@ -217,7 +253,8 @@ export function shoreCombat(group,plan,cast,colors){
   const e=events[0]
   const axis=new T.Vector2(e.landing.x-e.origin.x,e.landing.z-e.origin.z)
   const tick=site(group,{
-    shore,compact,seed:e.seed,origin:e.landing,axis,radius:2.44*(.81+.19*plan.config.force/100),hot:colors[1]
+    shore,compact,seed:e.seed,origin:e.landing,axis,radius:2.44*(.81+.19*plan.config.force/100),hot:colors[1],
+    dyes:melts.includes(skin)?[colors[1],colors[2]]:null,torn:true
   })
   return t=>{
     let i=events.length-1

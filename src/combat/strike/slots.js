@@ -13,7 +13,8 @@ const fastLife=1.7
 const powers={quick:2.5,normal:3.3,heavy:4.7,ultimate:6.6}
 const shares={slash:.92,wave:1,beam:.9,lightning:.92,orb:1,volley:.52,bow:.62,crossbow:.66,meteor:1.5,special:1.45}
 // What the light turns to at its tips, as a turn of the hue of the body.
-const turns={fire:-.085,wind:.17,light:-.12,ice:.15,eclipse:-.17,lunar:.19}
+// Far enough to be a second colour, near enough to belong to the same light.
+const turns={fire:-.018,wind:.085,light:-.075,ice:.085,eclipse:-.14,lunar:.07}
 
 export function accentOf(colors,skin,out=new T.Color()){
   const hsl={}

@@ -8,6 +8,9 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Cast matter, not glow. Every spell in flight is one body now, and its tail is drawn out of its head like lava. Fire boils and tears, ice grows as a single crystal, gold runs back in threads that meet again, the moon melts into silk and an eclipse drips black tar. Orbs, volleys, arrows, meteors and flying blades are all made this way. Beams and storms follow their element too, and so does the trail of a dash.
 - Raise a shield worth hitting in [Combat](docs/COMBAT.md#shields). All 213 barriers are rebuilt from what they are: petals fold over the wound, ribs clench, letters are knocked out of orbit, fire is cut open by a blade, eyes wake up and look at the blow. Walls and domes break along their own cracks and the pieces fly, land and slide.
 - Watch fights in the dark. The mist takes the light of every spell and no longer washes it out.
+- Stand in front of black smoke. Every blast rolls out in dark billows with their own shadows, and the fire looks through the seams between them: soot for fire, a night storm for the moon, steel for ice.
+- See the weight. Fire gathers speed, ice is thrown hard and coasts, the moon hangs and falls. A spell stretches in flight and is pressed flat against what it hits. The caster winds up, goes with the throw and is kicked back, and whoever is hit is held for three frames before the body goes.
+- Look closer. Outlines are smooth, mist runs softly into every body, sparks are round and thin out. A meteor of fire melts the ground and leaves it to cool, one of ice throws up water that the ground drinks.
 - Hold your breath for the big ones. A beam finds its target as a thin needle, then breaks loose at full width. The world goes dark around a spell in flight, the blow lights it up again, a rolling cloud with real shadows rises, and the ground shakes.
 
 ## [2026.12.30] - 2026-12-28 · Eteru Starfield Command

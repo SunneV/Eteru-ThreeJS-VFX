@@ -44,7 +44,7 @@ export function opponentPoses(plan,opponents,sky){
     const drift=1-smooth((time+.56)/.44)*(1-smooth((since-.18)/.56))
     let pos=offset(enemy.home,yaw,.24*Math.sin(t*2.35+enemy.phase)*drift,.32*Math.sin(t*1.7+enemy.phase)*drift)
     moveEnemy(o,t,b,pos,drift,yaw)
-    let tumble=0
+    let tumble=0,bent=0
     let clip='idle_ready',u=(t*.51+enemy.phase)%1
     const bracing=!covered&&!o.screen&&first&&time>-.62&&since<.58
     o.defending=bracing&&o.defense==='ward'
@@ -85,14 +85,20 @@ export function opponentPoses(plan,opponents,sky){
       const hit=after.defense==='hit',response=hit?c.force/100*impact.power:.095
       const final=timeline[after.beat].at(-1).contact<=after.contact
       const strength=final?response:response*.16
-      const recovery=(1-smooth((age-.33)/.5))*smooth(age/.19)
+      // The blow is held for three frames, then the body goes at once.
+      const recovery=(1-smooth((age-.36)/.47))*(1-Math.exp(-Math.max(0,age-.045)*15))
       const dir=meteor||after.secondary?yawTo(after.center,enemy.home):melee?impact.yaw:yawTo(impact.stance,enemy.home)
       pos=offset(pos,dir,strength*recovery*impactDistance)
       if(c.impact==='launch'&&hit)pos[1]+=strength*1.24*4*sat(age/.68)*(1-sat(age/.68))
-      if(hit){clip='stagger_knockback';u=sat(age/.8)}
+      if(hit){
+        clip='stagger_knockback';u=sat(age/.8)
+        // Bent back over the blow, and once past the middle on the way up.
+        bent=-Math.min(.62,.5*strength)*Math.exp(-Math.max(0,age-.045)*4.2)*(1-Math.exp(-age*22))*Math.cos(age*7.5)
+      }
     }
     o.pose(clip,u,pos,yaw,localPose)
     o.rig.group.position.fromArray(pos)
+    if(bent)o.rig.group.rotateX(bent)
     if(tumble){
       pivot.set(0,1.08,0)
       prior.copy(pivot).applyQuaternion(o.rig.group.quaternion)

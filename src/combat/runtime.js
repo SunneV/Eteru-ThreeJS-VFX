@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {disposeTree} from '../engine/engine.js'
-import {combatConfig,elements,isAngelic,isBlade,isRanged,planCombat} from './plan.js'
+import {combatConfig,elements,isAngelic,isBlade,isRanged,pacePlan,planCombat} from './plan.js'
 import {applyBarriers,createBarriers} from './defenses.js'
 import {applyGroupWard} from './groupWard.js'
 import {barrierOf} from './barrierCatalog.js'
@@ -71,7 +71,7 @@ function equipWeapons(group,cast,colors,{blade,ranged,special}){
 
 export function createCombat(input,player=null){
   if(input?.type==='space')return createSpaceCombat(input)
-  const c=combatConfig(input),plan=calculateDamage(applyBarriers(applyGroupWard(planCombat(c,player?.position))))
+  const c=combatConfig(input),plan=pacePlan(calculateDamage(applyBarriers(applyGroupWard(planCombat(c,player?.position)))),c.skin)
   const special=isAngelic(c),blade=isBlade(c.type),ranged=isRanged(c.type),volley=c.type==='volley'
   const group=new T.Group()
   group.name='Combat'

@@ -108,10 +108,19 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
       p[1]-=.22*crouch
       p[0]-=crouch*(c.variant==='drive'?.92:.27)*Math.sin(heading)
     }
+    // Wound up like a spring, thrown after the spell and kicked back by it.
+    const since=t-strike,coil=smooth(wind/.75)*(1-smooth((wind-.86)/.14)),thrown=smooth((wind-.86)/.14)*Math.exp(-Math.max(0,since)*9)
+    const kick=since>0?smooth(since/.06)*Math.exp(-since*5.5)*b.power*(blade?.5:c.type==='beam'?.22:ranged?.3:1):0
+    const lean=melee?0:-.15*coil+.2*thrown-.17*kick
+    if(!melee){
+      const back=.17*coil+.3*kick
+      p[0]-=back*Math.sin(heading);p[2]-=back*Math.cos(heading);p[1]-=.07*coil
+    }
     if(c.motion==='dash')p[1]-=.13*Math.sin(u*Math.PI)
     if(!blade)p[2]+=.08*prep*b.lane
     if(sweep)sweepAim.fromArray(aim)
     hero.pose(b.clip,phase,p,heading,{aim:!blade?aim:undefined,reverse:b.reverse,deferWorld:true})
+    if(lean)hero.rig.group.rotateX(lean)
     if(ranged)aimWeapon(t,b,aim,wind,finish)
     else if(!blade){
       // Align the physical crystal center, including its lateral mount offset.

@@ -26,7 +26,14 @@ function solid(parent,slots,size){
         vec3 shape=along*uLine[k].w+(position-along)*pow(uLine[k].w,-1.5);
         // A cut is a slit with two points, not an egg.
         if(uLine[k].w>1.01)shape-=(position-along)*pow(uLine[k].w,-1.5)*dot(along,along);
-        gl_Position=size>.001?projectionMatrix*viewMatrix*vec4(uPoint[k].xyz+shape*size*uAxis[k].w*1.22,1.):vec4(2.,2.,2.,1.);
+        if(size<=.001){gl_Position=vec4(2.,2.,2.,1.);return;}
+        vec4 view=viewMatrix*vec4(uPoint[k].xyz+shape*size*uAxis[k].w*1.22,1.);
+        gl_Position=projectionMatrix*view;
+        // It stands in front of its own cloud, and so does its depth. Mist laid
+        // over it from there would be grey spots on a hole.
+        view.z=min(view.z*.35,view.z+uAxis[k].w*1.4);
+        vec4 front=projectionMatrix*view;
+        gl_Position.z=front.z/front.w*gl_Position.w;
       }`,
     fragment:'void main(){gl_FragColor=vec4(0.,0.,0.,1.);}'
   }))
@@ -71,9 +78,13 @@ export function createFlash(group,slots,colors,nature){
       void main(){
         float r=length(p);
         if(r>1.)discard;
-        float a=atan(p.y,p.x);
+        // The very middle has no direction.
+        float a=atan(p.y,p.x+(r<.0005?.001:0.));
         float star=noise(vec2(cos(a),sin(a))*7.+seed),fine=noise(vec2(cos(a),sin(a))*21.+seed*2.);
         vec3 light=look(p,r,a,star,fine)*(1.-r*r)*(1.-r*r)*share;
+        // Where flashes lie on top of each other only their hearts stay white.
+        float crowd=1.-share,bright=max(light.x,max(light.y,light.z));
+        light*=(1.-.45*crowd)/(1.+crowd*bright*1.6);
         gl_FragColor=vec4(light,black);
       }`
   })

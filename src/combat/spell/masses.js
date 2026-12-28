@@ -10,7 +10,7 @@
 
 export const masses={
   // Boiling fire. Lumps roll back over the ball, stretch and pinch off.
-  fire:{span:.34,wide:1.35,nose:1.2,vapour:true,shape:`
+  fire:{span:.4,wide:1.35,nose:1.2,vapour:true,shape:`
     float l=length(c);
     vec3 w=vec3(state.z*.95-x*mix(2.5,.95,pull),c*mix(2.7,2.3,pull))+seed;
     w+=.8*sin(w.yzx*1.15+s*.45);
@@ -36,7 +36,7 @@ export const masses={
     light=col*(.5+.55*heat);
     thick*=(1.-.72*f)*(1.-.75*f*smoothstep(.2,-.9,thin));`},
   // Frozen together: slabs with straight faces that have grown into one root.
-  ice:{span:.24,wide:1.15,nose:1.1,shape:`
+  ice:{give:0,span:.27,wide:1.15,nose:1.1,shape:`
     float a=atan(c.y,c.x),R=.56*pow(1.-f,.8),l=length(c);
     vec3 w=vec3(s*.8,c*1.6)+seed;
     // The faces are cut by planes. Which plane is near changes in steps.
@@ -49,7 +49,7 @@ export const masses={
     // Splinters stand off to the back. They come out of the same block.
     float n5=6.,b=a+.6*floor(s*.9),q5=(fract(b*n5/6.2832+.5)-.5)*6.2832/n5,row=fract(s*.9)-.5;
     vec3 t=vec3(row/.9,l-R*.9,l*sin(q5));
-    float lean=t.x-t.y*1.5,thick=.15*smoothstep(1.,.86,f)*(1.-smoothstep(0.,.62*(1.-.7*f),t.y));
+    float lean=t.x-t.y*1.5,thick=.15*(1.-f)*smoothstep(1.,.7,f)*(1.-smoothstep(0.,.62*(1.-f),t.y));
     d=join(d,max(max(abs(lean)*.75,abs(t.z))-thick,-t.y-.3),.09);
     grain=turn;
     return d*.55;`,paint:`
@@ -61,7 +61,7 @@ export const masses={
     light=glass*(.45+.5*max(0.,face.y))+mix(uEdge,uCore,.65)*rim*rim*1.1+uCore*(glint*2.2+.5*(1.-share)*deep);
     light*=(.62+.5*heat)*(1.-.45*f);`},
   // Air that is wrung like a cloth. Three strands run out of one nose.
-  wind:{span:.33,wide:1.35,nose:1.25,hollow:true,shape:`
+  wind:{span:.38,wide:1.35,nose:1.25,hollow:true,shape:`
     float ring=(.16+.78*smoothstep(-1.05,.9,x))*(1.-.35*f)*smoothstep(-1.1,-.4,x),turn=s*1.55+uTime*9.;
     vec2 r=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*c;
     float a=atan(r.y,r.x),third=2.0944;
@@ -80,7 +80,7 @@ export const masses={
     light*=(.5+.6*heat)*(1.-.5*f);`},
   // Liquid gold. Five threads are drawn out of the drop, bow out evenly and
   // meet again in one point.
-  light:{span:.3,wide:1.1,nose:1.05,shape:`
+  light:{give:.8,span:.37,wide:1.85,nose:1.25,shape:`
     float bow=sin(3.1416*pow(f,.72)),ring=.62*bow,turn=uTime*.9+seed;
     vec2 r=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*c;
     float a=atan(r.y,r.x),part=1.5708,b=a-part*floor(a/part+.5),l=length(r);
@@ -90,6 +90,11 @@ export const masses={
     float d=trail(x,length(at),R);
     d=join(d,trail(x,l,(.3*(1.-f)+.05)*(1.-.55*bow)),.3);
     d=join(d,length(vec3(x*(x<0.?.82:.62),c))-.44,.46);
+    // The rays of the crown stand at fixed angles and breathe one after another.
+    float spoke=6.2832/11.,e=atan(c.y,c.x)-uTime*.35,k=floor(e/spoke+.5),g=e-spoke*k,l2=length(c);
+    float even=mod(k+22.,2.),tall=mix(1.5,.95,even)*(1.+.14*sin(uTime*9.+k*2.4))*mix(.55,1.,pull);
+    float tilt=x-.16*(l2-.4),up1=clamp((l2-.3)/max(.1,tall-.3),0.,1.);
+    d=join(d,max(length(vec2(tilt,l2*sin(g)))-.1*(1.-up1)-.014,l2-tall),.13);
     grain=bead;
     return d*.8;`,paint:`
     // Molten metal: a hard line between the dark and the bright, and white
@@ -99,12 +104,12 @@ export const masses={
     light=mix(gold,uCore*1.7,clamp(.9*deep*(1.-1.7*f)+.4*grain*(1.-f)+.6*smoothstep(.75,.95,sky),0.,1.));
     light+=uEdge*rim*rim*.7;light*=.55+.6*heat;`},
   // The moon melts. What runs off it is the same silver, lit by the same sun.
-  lunar:{span:.42,wide:1.35,nose:1.05,shape:`
+  lunar:{give:.18,span:.52,wide:1.35,nose:1.05,shape:`
     float slow=s*.6,l=length(c),a=atan(c.y,c.x)+slow*1.1+.5*sin(slow*1.3+seed);
     // Seen from behind the silk is a wheel of three folds that curl.
     a+=l*(1.5+.9*sin(slow*.9+seed));
     float third=2.0944,k=floor(a/third+.5),b=a-third*k;
-    float W=mix(.2,1.,pull)*(.4+.62*smoothstep(0.,.4,f))*pow(1.-f,.5)*(1.+.22*sin(slow*2.3+k*2.1+seed)),thick=.05+.13*(1.-f)*(1.-.6*l/max(.2,W));
+    float W=mix(.2,1.,pull)*(.4+.62*smoothstep(0.,.4,f))*pow(1.-f,.72)*(1.+.22*sin(slow*2.3+k*2.1+seed)),thick=.05+.13*(1.-f)*(1.-.6*l/max(.2,W));
     float silk=length(vec2(l*sin(b*.92),max(0.,l-W)))-thick;
     silk=join(silk,l-.26*pow(1.-f,.7),.2);
     float over=max(max(0.,.25-x),x-len);
@@ -132,14 +137,14 @@ export const masses={
     light+=mix(uEdge,uCore,.6)*shine*share*(1.-.6*f)+(uEdge*.7+uCore*.35)*pow(rim,2.6)*(.35+.7*day);
     light*=.5+.5*heat;`},
   // Tar out of a hole. It is black all through, only its skin burns.
-  eclipse:{span:.34,wide:1.4,nose:1.1,shape:`
+  eclipse:{span:.47,wide:1.4,nose:1.1,shape:`
     float l=length(c);
     vec3 w=vec3(state.z*.8-x*mix(2.4,.8,pull),c*2.4)+seed;
     w+=.85*sin(w.zxy*1.1+s*.5);
     grain=gyre(w);
     float fine=gyre(w*vec3(1.7,2.7,2.7)-grain),tongue=gyre(vec3(c/max(.05,l)*2.1,s*.36)+seed*3.);
     // Torn into rags from behind, and every rag is still part of it.
-    float R=.68*pow(1.-f,.45)*(1.+1.05*min(1.,f*1.7)*tongue)-.34*smoothstep(.6,1.,f);
+    float R=.68*pow(1.-f,.5)*(1.+mix(.15,1.05,pull)*min(1.,f*1.7)*tongue)-.34*smoothstep(.6,1.,f);
     float d=join(length(vec3(x,c))-.63,trail(x-.1,l,R),.45);
     float torn=min(1.,f*1.5);
     d-=(.08+.12*pull)*torn*grain+(.01+.12*torn*pull)*fine;
@@ -152,7 +157,7 @@ export const masses={
 
 // The rock of a meteor: a crust that has cracked, and the same crust turned to
 // slag and flame where the air tears it off.
-export const rock={...masses.fire,vapour:false,span:.3,wide:1.45,shape:`
+export const rock={...masses.fire,vapour:false,give:0,span:.3,wide:1.45,shape:`
     float l=length(c);
     vec3 w=vec3(s*.8,c*2.)+seed,g=q*2.1+seed;
     w+=.7*sin(w.yzx*1.2+s*.35);

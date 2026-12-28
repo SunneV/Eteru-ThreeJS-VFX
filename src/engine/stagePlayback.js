@@ -118,6 +118,7 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
         post.blur=motion.blur
         post.contact=controls.target.toArray()
       }
+      post.smooth=state.docMode==='combat'
       try{
         render(t,alpha,post,post.impact??0,post.rush??0,state.sceneDoc.atmosphere)
       }finally{

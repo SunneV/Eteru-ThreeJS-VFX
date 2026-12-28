@@ -20,7 +20,7 @@ export function createResponses(group,c,plan,cast,colors,equipment){
     beam:c.variant==='channel'&&drainCombat,
     volley:c.variant==='rain'&&bloomCombat
   }[c.type]
-  const hit=impact?impact(group,plan,cast,colors):atlasImpact(group,plan,colors)
+  const hit=impact?impact(group,plan,cast,colors,c.skin):atlasImpact(group,plan,colors)
   return {
     update(t,pose){hit?.(t);movement?.(t,pose)},
     dispose(){hit?.dispose?.();movement?.dispose?.()}

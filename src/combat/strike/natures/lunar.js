@@ -28,7 +28,7 @@ export const lunar={
         return vec4(col*body,body*(.55+.35*lit));
       }`},
   // Spray that the moon lifts, holds and takes back.
-  plume:{tall:.7,rise:.65,sink:.55,roll:2.1,cool:2.6,albedo:'mix(vec3(.36,.43,.6),uCore,.22)',power:.8,lamp:3.4,seam:.4,cover:.72,glow:'mix(uBody,uCore,h)'},
+  plume:{tall:.7,rise:.65,sink:.55,roll:2.1,cool:2.6,dark:'vec3(.007,.011,.034)',pale:'mix(vec3(.034,.05,.115),uCore,.03)',power:1.5,lamp:1.3,seam:.9,cover:1.15,puffs:6,cap:.5,glow:'mix(uBody,uCore,h)'},
   crown:{shift:23.3,rise:.5,tide:1,dust:'mix(uShade*.35+uBody*.2,mix(uEdge,uCore,.35),.15+.75*edge)',cover:.72},
   rubble:{count:80,gravity:2.1},
   embers:{count:190,path:`

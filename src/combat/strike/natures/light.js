@@ -36,7 +36,7 @@ export const light={
         return vec4(col*mask.g*fade,mask.g*fade*.55);
       }`},
   // A bright cloud, gilded from within.
-  plume:{rise:1.35,spread:.9,roll:2.4,cool:2.4,albedo:'mix(vec3(.55,.5,.44),uEdge,.35)',power:1.3,lamp:4.,seam:.8,cover:.55},
+  plume:{rise:1.35,spread:.9,roll:2.4,cool:2.4,dark:'vec3(.03,.018,.009)',pale:'mix(vec3(.05,.037,.024),uEdge*.4,.07)',power:2.6,lamp:1.8,seam:1.3,cover:1.,puffs:7,cap:.9},
   crown:{shift:17.9,rise:2.1,count:26,dust:'mix(uBody*.5,uEdge,.35+.5*edge)',cover:.42},
   rubble:{count:44},
   embers:{count:190,path:`

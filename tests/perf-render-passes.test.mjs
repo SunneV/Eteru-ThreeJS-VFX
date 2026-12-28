@@ -74,6 +74,13 @@ test('light reduction retains every consumer and resumes after seeks, edits and 
     check(4,{bloom:.8,heat:.5},true,post)
   }
   check(4,{bloom:.5},false,{whiteout:.999,fadeBlack:.999})
+  // A fight asks for clean outlines: one more pass, and all later ones read it.
+  for(const [edits,alpha,passes] of [[{},false,3],[{quality:'eco'},false,2],[{},true,2]]){
+    renderer.calls.length=0
+    film.draw(scene,camera,1,{...settings,...edits},alpha,.17,.22,{smooth:true})
+    assert.equal(renderer.calls.length,passes)
+    assert.equal(renderer.calls.at(-1).source,renderer.calls.at(-2).target.texture)
+  }
 })
 
 test('intermediate passes restore autoClear on error and respect a manually cleared destination',t=>{

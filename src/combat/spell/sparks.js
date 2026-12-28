@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
+import {streak} from '../blend.js'
 import {dealt,layer,premultiplied,tableChunk} from './table.js'
 
 // The small matter. A grain is a line while it is fast and a point when it is
@@ -28,7 +29,7 @@ const grains={
     vec3 at=mix(round1,mix(low,round1,g),step(.35,q.w));
     at.y=max(.03,at.y);
     return at;`,
-  tone:`mix(vec3(.05,.043,.034),uEdge*.9,step(.72,q.y))*(1.-life)`,cover:'.85*(1.-step(.72,q.y))'},
+  tone:`mix(vec3(.05,.043,.034),uEdge*.9,step(.72,q.y))*(1.-life)`,cover:'.42*(1.-step(.72,q.y))'},
   light:{count:46,period:.7,size:[.012,.016],trail:.05,code:`
     float spoke=6.2832*floor(r.x*12.)/12.;
     vec3 o=s*cos(spoke)+u*sin(spoke);
@@ -42,14 +43,14 @@ const grains={
     return at;`,
   tone:`mix(uEdge,uCore,.6*q.y)*(1.7+.9*sin(age*5.+q.x*6.))*smoothstep(0.,.12,life)*(1.-life)`,cover:'.1'},
   // Drawn in from all around, faster and faster.
-  eclipse:{count:100,period:.6,size:[.011,.017],trail:.04,code:`
+  eclipse:{count:110,period:.6,size:[.009,.014],trail:.021,code:`
     float in1=a/span;in1=clamp(in1*in1*in1,0.,1.);
-    vec3 far=born+out3*size*(2.2+4.2*q.x)+way*speed*.35*q.y;
+    vec3 far=born+out3*size*(1.7+2.6*q.x*q.x)+way*speed*.35*q.y;
     far.y=mix(.05,far.y,step(.45,q.w));
-    float spin=(1.-in1)*2.2;
-    vec3 swirl=(s*cos(spin+a0)+u*sin(spin+a0))*size*.9*in1*(1.-in1)*4.;
+    float spin=(1.-in1)*3.1;
+    vec3 swirl=(s*cos(spin+a0)+u*sin(spin+a0))*size*1.25*in1*(1.-in1)*4.;
     return mix(far,heart,in1)+swirl;`,
-  tone:`mix(uBody*1.1,uEdge*2.4+uCore*.7,life*life)*smoothstep(0.,.2,life)`,cover:'0.'}
+  tone:`mix(uBody*.7,uEdge*2.4+uCore*.7,life*life)*smoothstep(0.,.3,life)*(.25+.75*life)`,cover:'0.'}
 }
 
 export function createSparks(group,table,tones,skin,{compact=false,share=1,order=8}={}){
@@ -61,6 +62,7 @@ export function createSparks(group,table,tones,skin,{compact=false,share=1,order
       uniform vec3 uBody,uEdge,uCore,uTip;
       varying vec2 p;
       varying vec4 tone;
+      varying float cap;
       float age0,span,size,speed,a0;
       vec4 r,q;
       vec3 born,way,out3,s,u,heart;
@@ -92,8 +94,10 @@ export function createSparks(group,table,tones,skin,{compact=false,share=1,order
         float run=length(line);
         line=run>.0005?line/run:vec3(0.,1.,0.);
         vec3 face=normalize(cross(line,normalize(cameraPosition-head))+vec3(0.,0.,.00001));
-        float fat=(${g.size[0].toFixed(4)}+${g.size[1].toFixed(4)}*q.x*q.x)*(.6+.5*size)*(1.-.5*life);
-        fat=max(fat,.0012*distance(cameraPosition,head)*step(.0005,fat));
+        float fat=(${g.size[0].toFixed(4)}+${g.size[1].toFixed(4)}*q.x*q.x*q.x*q.x)*(.6+.5*size)*(1.-.5*life)*1.35;
+        // Never a hair, and never a stick across the lens.
+        fat=clamp(fat,.0015*distance(cameraPosition,head)*step(.0005,fat),.0052*distance(cameraPosition,head));
+        cap=clamp(fat*2./(run*1.4+fat*2.),.06,.5);
         vec3 world=head+line*(position.y*(run*1.4+fat*2.)+fat)+face*position.x*fat;
         p=vec2(position.x,position.y);
         tone=vec4(${g.tone},${g.cover});
@@ -102,9 +106,10 @@ export function createSparks(group,table,tones,skin,{compact=false,share=1,order
     fragment:`
       varying vec2 p;
       varying vec4 tone;
+      varying float cap;${streak}
       void main(){
-        float body=(1.-p.x*p.x)*smoothstep(-1.,-.15,p.y);
-        gl_FragColor=vec4(tone.rgb*body,body*tone.a);
+        vec2 body=streak(p,cap);
+        gl_FragColor=vec4(tone.rgb*(body.x*1.25+body.y),min(1.,body.x+body.y)*tone.a);
       }`})
   return layer(group,'Spell sparks',dealt(line,count,table.slots,7),material,order)
 }
