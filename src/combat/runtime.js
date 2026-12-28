@@ -103,7 +103,7 @@ export function createCombat(input,player=null){
   }
   // The two specials keep the summoning they were made with.
   const {motion,gather}=createAccents({
-    c,player,colors,eventsByBeat,emit,light,portals:spell?[0,1].map(i=>createPassage(group,spell.tones,c.skin,c.seed+i)):[seal(group,colors),seal(group,colors)],
+    c,player,colors,eventsByBeat,emit,light,streaks:!spell,portals:spell?[0,1].map(i=>createPassage(group,spell.tones,c.skin,c.seed+i)):[seal(group,colors),seal(group,colors)],
     ...(special||c.type==='special'?{charge:seal(group,colors),seedCloud:volume(group,colors,flavor,c.compact),ground:seal(group,colors,1)}:{})
   })
   let head=0
@@ -131,7 +131,10 @@ export function createCombat(input,player=null){
     if(angel)angel.update(t,b,eventsByBeat[b.i][0],!player||player.active)
     else{
       motion(b,pose,t)
-      if(spell)spell.charge(t,b,pose,muzzle,anchor)
+      if(spell){
+        spell.charge(t,b,pose,muzzle,anchor)
+        if(!player||player.active)spell.stride?.(t,light)
+      }
       else gather(t,b,pose,muzzle,anchor)
     }
     if(staff){

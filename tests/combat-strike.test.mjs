@@ -101,3 +101,18 @@ test('a strike on a shield opens in front of it and leaves the light to it',()=>
     assert.ok(guarded.share<body.share)
   }
 })
+
+test('a dash draws its element behind the runner, a teleport or standing still does not',()=>{
+  const trail=config=>{
+    const take=createCombat({type:'slash',variant:'chain',skin:'fire',enemies:1,defenses:['hit'],...config})
+    const root=take.group.getObjectByName('Spell stride'),beat=take.plan.beats[0]
+    take.update((beat.start+beat.ready)/2)
+    const seen=!!root?.visible
+    take.update(take.plan.duration)
+    const after=!!root?.visible
+    take.dispose()
+    return [seen,after]
+  }
+  assert.deepEqual(trail({motion:'dash'}),[true,false])
+  assert.deepEqual(trail({motion:'teleport'}),[false,false])
+})

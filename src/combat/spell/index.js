@@ -8,6 +8,7 @@ import {createBeams} from './beam/index.js'
 import {createDarts} from './dart.js'
 import {createMeteors} from './meteor/index.js'
 import {createOrbs} from './orb.js'
+import {createStride} from './stride.js'
 import {createVolleys} from './volley.js'
 
 // The spells themselves, from the staff to the contact. Every layer reads the
@@ -25,5 +26,5 @@ export function createSpell(context){
   if(c.type==='special')return null
   const {tones,recolor}=tonesOf(colors,c.skin),own={...context,tones}
   const flight=families[c.type]?.(own)??null,swing=isBlade(c.type)?createSlash(own):null
-  return {tones,charge:createCharge(own),flight:flight?.update,swing:swing?.update,recolor}
+  return {tones,charge:createCharge(own),flight:flight?.update,swing:swing?.update,stride:createStride(own)?.update,recolor}
 }

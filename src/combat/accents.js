@@ -17,10 +17,10 @@ function trailSeeds(c,i){
   })
 }
 
-export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,seedCloud,charge,ground,emit,light}){
+export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,seedCloud,charge,ground,emit,light,streaks=true}){
   const blade=isBlade(c.type),ranged=isRanged(c.type),melee=c.type==='slash'
   const warp=c.motion==='teleport',skip=c.motion==='blink',dash=c.motion==='dash'
-  const trails=warp||skip||isAngelic(c)?null:eventsByBeat.map((_,i)=>trailSeeds(c,i))
+  const trails=!streaks||warp||skip||isAngelic(c)?null:eventsByBeat.map((_,i)=>trailSeeds(c,i))
   const chargeSeeds=ranged||isAngelic(c)?null:eventsByBeat.map((_,i)=>
     Float64Array.from({length:c.compact?24:68},stream(c.seed,i+722)))
   const p=new T.Vector3(),v=new T.Vector3(),d=new T.Vector3(),center=new T.Vector3(),normal=new T.Vector3()
@@ -33,7 +33,7 @@ export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,se
       p.y=1
       ring(p,normal,1.34*energy,warp?energy:0,t*(i?3:-3),.65)
     }
-    if(u>=1||warp||skip)return
+    if(u>=1||warp||skip||!streaks)return
     d.fromArray(b.stance).sub(v.fromArray(b.from))
     v.fromArray(b.stance)
     for(const {x,delay,offset} of trails[b.i]){
