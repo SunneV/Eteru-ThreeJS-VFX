@@ -33,7 +33,7 @@ export function createRubble(group,slots,colors,compact,nature){
         vec3 f=normalize(vec3(uAxis[k].x,0.,uAxis[k].z)+vec3(.0001,0.,0.));
         vec3 dir=vec3(cos(a),0.,sin(a))+f*(kind>.5&&kind<1.5?-.45:.5);
         float speed=reach*(.35+1.3*r.y),rise=(2.2+reach*(.35+1.05*r.z*r.z))*${f(Math.sqrt((n.gravity??9.81)/9.81)*(n.gravity?1.25:1))};
-        float y0=.08,g=${f(n.gravity??9.81)},land=(rise+sqrt(rise*rise+2.*g*y0))/g;
+        float y0=mix(uPoint[k].y,.08,lowOf(uPoint[k].y)),g=${f(n.gravity??9.81)},land=(rise+sqrt(rise*rise+2.*g*y0))/g;
         float air=min(age,land),slide=max(0.,age-land);
         // Drag slows a piece on its way out, never on its way down.
         float far=speed*(1.-exp(-1.7*air))/1.7+speed*.12*(1.-exp(-6.*slide));

@@ -93,7 +93,7 @@ export function createScars(group,slots,colors,c,nature){
     let used=0
     for(let i=slots.strikes.length-1;i>=0&&used<scars;i--){
       const s=slots.strikes[i],{e}=s,age=t-e.contact
-      if(age<0||age>scarLife)continue
+      if(age<0||age>scarLife||e.end.y>2.6)continue
       const k=s.index%scars
       if(place.value[k].w>=0)continue
       used++

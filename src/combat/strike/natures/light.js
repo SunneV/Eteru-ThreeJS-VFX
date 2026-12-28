@@ -11,7 +11,7 @@ export const light={
           dir=normalize(vec3((g_dice.xy-.5)*.1,1.).xzy);
           size=g_reach*(1.1+.8*g_dice.z);
           from.xz+=(g_dice.zx-.5)*.34*g_reach;
-          from.y=.05;
+          from.y=mix(from.y,.05,lowOf(from.y));
         }else{
           vec3 ray=g_side*cos(a)+g_up*sin(a);
           dir=normalize(ray+g_front*(g_dice.y-.5)*.34);

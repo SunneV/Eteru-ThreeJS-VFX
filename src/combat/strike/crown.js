@@ -39,7 +39,7 @@ export function createCrown(group,slots,colors,compact,nature){
         float r1=reach*(.76*burst(age,17.)+.24*burst(age,2.2))*(1.-${f(n.tide?.62:0)}*smoothstep(.28,1.1,age));
         float r0=reach*(${f(n.hollow??.08)}+${f(n.tide?.12:.62)}*pow(clamp(life,0.,1.),1.4));
         vec3 base=uPoint[k].xyz;
-        base.y=mix(.05,base.y*.55,stand);
+        base.y=mix(base.y,mix(.05,base.y*.55,stand),lowOf(base.y));
         base+=uSweep[k]*(r.w*2.-1.);
         vec3 world=base+dir*mix(r0,max(r1,r0+.05),position.y);
         // Tips curl up and over instead of ending in a straight line.

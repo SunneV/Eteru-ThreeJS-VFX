@@ -98,6 +98,8 @@ export const slotChunk=/* glsl */`
   uniform float uShare[${live}];
   uniform vec4 uLine[${live}];
   vec4 dice(vec4 s,float seed){return fract(s*vec4(1.,1.7,2.3,3.1)+seed*vec4(.7548,.5698,.3819,.2360)+s.wxyz*.61);}
+  // A hit high on a dome never reaches the floor under it.
+  float lowOf(float y){return 1.-smoothstep(1.9,3.,y);}
   // Fast out of the hit, then held back by the air.
   float burst(float t,float k){return 1.-exp(-t*k);}
 `

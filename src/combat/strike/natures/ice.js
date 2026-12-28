@@ -10,7 +10,7 @@ export const ice={
         if(g_dice.w>.3){
           float ring=pow(g_dice.z,.7)*.5*g_reach;
           vec3 out3=normalize(vec3(dir.x,0.,dir.z)+g_front*.35+vec3(.0001,0.,0.));
-          from=vec3(g_point.x,0.,g_point.z)+out3*ring;
+          from=vec3(g_point.x,g_point.y*(1.-lowOf(g_point.y)),g_point.z)+out3*ring;
           dir=normalize(out3*(.25+.75*g_dice.z)+vec3(0.,.55+.7*g_dice.x,0.));
           // Tall in the middle, a hem of small ones around it.
           size=g_reach*(.1+.5*pow(1.-g_dice.z,1.6)*(.45+.55*g_dice.y));
