@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
 import {launch} from '../scripts/cdp.mjs'
-import {panel} from '../scripts/fleet-review/build.mjs'
+import {imageVersions,panel} from '../scripts/fleet-review/build.mjs'
 import {fleetServer} from '../scripts/fleet-review/server.mjs'
 import {ships} from '../scripts/fleet-review/roster.js'
 import {limit,nextOpen,report,restore,snapshot} from '../scripts/fleet-review/state.js'
@@ -68,6 +68,20 @@ test('new ships have no vote, drafts remain private and the queue wraps over rev
   assert.equal(nextOpen(first.key,state.reviews),null)
   assert.equal(saved.modelContent.shipReviews[second.key].vote,'revise')
   assert.equal(restore({privateContent:{key:'missing',pin:'missing'}}).pin,null)
+})
+
+test('only the two current views identify a model, even when the panel uses smaller stills',async t=>{
+  const {state}=await host(t)
+  const {versions}=await state()
+  const key=first.key,pair=fixture[key]
+  const before={...fixture,[key]:[...pair,image('old')]}
+  assert.deepEqual(imageVersions(before),versions)
+  for(const changed of [[image('new'),pair[1]],[pair[0],image('new')]]){
+    assert.notEqual(imageVersions({[key]:changed})[key],versions[key])
+  }
+  const compact={...fixture,[key]:[image('small'),image('plan')]}
+  const html=await panel(compact,'conversation',{},versions)
+  assert.deepEqual(JSON.parse(html.match(/data-versions>([^<]+)/)[1]),versions)
 })
 
 test('the local host rejects foreign origins, stale images and malformed votes before logging',async t=>{
@@ -213,11 +227,31 @@ test('browser: the inline panel saves confirmed votes apart from private edits',
   await ready()
   await run("note('Wersja robocza')")
   await until(`window.saved?.privateContent.drafts.${first.key}==='Wersja robocza'`)
+  assert.ok(await run('Object.values(saved.privateContent).every(field=>field!==undefined)'))
   assert.deepEqual(await run('saved.modelContent.shipReviews'),{})
   await run("vote('ok')")
   await until(`saved.modelContent.shipReviews.${first.key}?.vote==='ok'`)
   assert.equal(await run(`saved.modelContent.shipReviews.${first.key}.note`),'Wersja robocza')
   assert.deepEqual(await run('saved.privateContent.drafts'),{})
+  await run(`window.refresh=state=>window.dispatchEvent(new CustomEvent('openai:set_globals',
+    {detail:{globals:{widgetState:state,theme:'dark'}}}))
+    refresh(structuredClone(saved))
+    note('Druga uwaga')
+    vote('revise')`)
+  await until(`saved.modelContent.shipReviews.${second.key}?.vote==='revise'`)
+  await run(`ship('${first.key}');note('Nowy szkic');refresh(structuredClone(saved));refresh(structuredClone(saved))`)
+  assert.equal(await run('ui.name.textContent'),first.name)
+  assert.equal(await run('ui.note.value'),'Nowy szkic')
+  assert.match(await run('ui.count.textContent'),/^2 z /)
+  await run(`const next=structuredClone(saved)
+    next.privateContent.versions.${first.key}='previous'
+    refresh(next)`)
+  assert.match(await run('ui.count.textContent'),/^1 z /)
+  assert.equal(await run('ui.note.value'),'')
+  assert.equal(await run('ui.status.textContent'),'Do oceny')
+  await run(`ship('${second.key}')`)
+  assert.equal(await run('ui.note.value'),'Druga uwaga')
+  assert.equal(await run('ui.status.textContent'),'Nie okej')
   assert.deepEqual(page.errors,[])
 })
 

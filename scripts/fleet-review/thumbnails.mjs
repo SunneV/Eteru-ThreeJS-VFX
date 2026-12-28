@@ -23,7 +23,7 @@ export async function thumbnails(dir,images,budget){
     const page=await browser.page()
     await page.goto('about:blank')
     await page.evaluate('window.resizeStill=('+resize.toString()+');true')
-    for(const scale of [1,.92,.82,.72,.6]){
+    for(const scale of [1,.92,.82,.72,.6,.52,.45,.38,.32]){
       const output={}
       for(const [key,pictures] of Object.entries(images)){
         output[key]=await page.evaluate('Promise.all('+JSON.stringify(pictures)+

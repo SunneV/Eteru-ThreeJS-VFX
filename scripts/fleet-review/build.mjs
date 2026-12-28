@@ -1,4 +1,5 @@
 import {build,transform} from 'esbuild'
+import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {join} from 'node:path'
@@ -29,7 +30,16 @@ export function withOriginals(dir,images){
   }))
 }
 
-export async function panel(images,mode='conversation',progress={}){
+// Compare the two current views at full resolution, independent of the
+// optional reference image and the size of the conversation thumbnails.
+export function imageVersions(images){
+  return Object.fromEntries(ships.filter(({key})=>images[key]).map(({key})=>{
+    const stamp=createHash('sha256').update(images[key].slice(0,2).join('|')).digest('hex').slice(0,20)
+    return [key,stamp]
+  }))
+}
+
+export async function panel(images,mode='conversation',progress={},versions=imageVersions(images)){
   const inline=mode==='conversation'
   const {outputFiles}=await build({
     entryPoints:[file(inline?'conversation.js':'local.js')],charset:'utf8',
@@ -42,6 +52,7 @@ export async function panel(images,mode='conversation',progress={}){
   const content=read('panel.html')
     .replace('/* fleet-theme */',()=>code)
     .replace('data-images>{}',()=> 'data-images>'+JSON.stringify(images).replaceAll('<','\\u003c'))
+    .replace('data-versions>{}',()=> 'data-versions>'+JSON.stringify(versions))
     .replace('data-progress>{}',()=> 'data-progress>'+JSON.stringify(progress).replaceAll('<','\\u003c'))
     .replace('/* fleet-client */',()=>notice+'\n'+client)
   if(!inline)return read('page.html').replace('<!-- fleet-panel -->',()=>content)
@@ -56,9 +67,10 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const path=join(dir,'progress.json')
   const progress=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):{}
   const images=withOriginals(dir,await library(dir))
-  const bytes=Buffer.byteLength(await panel({},'conversation',progress))
+  const versions=imageVersions(images)
+  const bytes=Buffer.byteLength(await panel({},'conversation',progress,versions))
   const stills=await thumbnails(dir,images,995000-bytes)
-  const content=await panel(stills,'conversation',progress)
+  const content=await panel(stills,'conversation',progress,versions)
   writeFileSync(target,content)
   console.log(target,Buffer.byteLength(content),'bytes')
 }

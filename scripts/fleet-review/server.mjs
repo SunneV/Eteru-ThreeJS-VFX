@@ -1,21 +1,17 @@
 import {createServer} from 'node:http'
-import {createHash} from 'node:crypto'
 import {appendFileSync,existsSync,mkdirSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {library,panel,withOriginals} from './build.mjs'
+import {imageVersions,library,panel,withOriginals} from './build.mjs'
 import {reviewPath} from './photos.mjs'
-import {ships,shipByKey} from './roster.js'
+import {shipByKey} from './roster.js'
 import {limit,isVote} from './state.js'
 
 const host='127.0.0.1'
 
 function ballots(dir,images){
   const filename=join(dir,'notes.jsonl')
-  const versions=Object.fromEntries(ships.map(({key})=>{
-    const stamp=createHash('sha256').update(images[key].join('|')).digest('hex').slice(0,20)
-    return [key,stamp]
-  }))
+  const versions=imageVersions(images)
   const shipReviews={}
   let separator=''
   function valid({key,vote,note}){
@@ -78,8 +74,7 @@ export async function fleetServer(dir,images){
   const book=ballots(dir,images)
   // Pin ballots to the models embedded in this page, even if the server
   // publishes a newer revision between the page and its /state request.
-  const html=(await panel(withOriginals(dir,images),'local'))
-    .replace('data-versions>{}',()=> 'data-versions>'+JSON.stringify(book.state.versions))
+  const html=await panel(withOriginals(dir,images),'local',{},book.state.versions)
   const server=createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
