@@ -84,3 +84,20 @@ test('the light sinks before a blow and comes back after it',()=>{
     assert.equal(post(4),null)
   }
 })
+
+test('a strike on a shield opens in front of it and leaves the light to it',()=>{
+  const heading=new T.Vector3(1,0,0),front=new T.Vector3(-1,0,0),end=new T.Vector3(0,1,0)
+  const c=combatConfig({type:'orb'}),base={id:0,seed:3,contact:1,hold:0,heading,end}
+  const at=event=>{
+    const slots=createSlots(c,{events:[{...base,...event}]})
+    slots.update(1.1)
+    return {x:slots.uniforms.uPoint.value[0].x,way:slots.uniforms.uAxis.value[0].x,share:slots.uniforms.uShare.value[0]}
+  }
+  const body=at({defense:'hit'}),holds=at({defense:'ward'}),breaks=at({defense:'shatter',barrier:{breaks:true,normal:front}})
+  assert.equal(body.x,0)
+  for(const guarded of [holds,breaks]){
+    assert.ok(guarded.x<-.2,'on the side of whoever struck')
+    assert.equal(guarded.way,1)
+    assert.ok(guarded.share<body.share)
+  }
+})

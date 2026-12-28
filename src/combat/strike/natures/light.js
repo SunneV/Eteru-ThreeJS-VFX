@@ -7,9 +7,10 @@ export const light={
       void aim(inout vec3 dir,inout float size,inout vec3 from){
         float fold=5.+floor(fract(g_seed*.317)*5.),k=floor(g_dice.x*fold*2.);
         float a=3.14159*k/fold+g_seed,odd=mod(k,2.);
-        if(g_dice.w<.16){
+        // A broken shield has its own light: only a few needles stand up.
+        if(g_dice.w<(g_kind<.5?.16:.06)){
           dir=normalize(vec3((g_dice.xy-.5)*.1,1.).xzy);
-          size=g_reach*(1.1+.8*g_dice.z);
+          size=g_reach*(1.1+.8*g_dice.z)*(g_kind<.5?1.:.72);
           from.xz+=(g_dice.zx-.5)*.34*g_reach;
           from.y=mix(from.y,.05,lowOf(from.y));
         }else{

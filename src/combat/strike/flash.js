@@ -57,7 +57,7 @@ export function createFlash(group,slots,colors,nature){
         p=vec2(q.x/pull,q.y*pow(pull,1.5));
         lens=step(1.01,pull);
         vec4 view=viewMatrix*vec4(uPoint[k].xyz,1.);
-        view.xy+=(axis*q.x+vec2(-axis.y,axis.x)*q.y)*uAxis[k].w*1.25;
+        view.xy+=(axis*q.x+vec2(-axis.y,axis.x)*q.y)*uAxis[k].w*(kind<.5?1.25:kind<1.5?.78:.95);
         // In front of the body that was hit, or it would hide its own hit.
         view.z+=min(.9,-view.z*.2);
         gl_Position=projectionMatrix*view;

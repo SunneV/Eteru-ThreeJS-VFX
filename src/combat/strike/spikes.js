@@ -40,7 +40,7 @@ export function createSpikes(group,slots,colors,compact,nature,form){
       varying float life,near,early;
       vec3 g_point,g_dir,g_front,g_side,g_up;
       vec4 g_dice;
-      float g_size,g_t,g_life,g_reach,g_seed;
+      float g_size,g_t,g_life,g_reach,g_seed,g_kind;
       ${n.aim??'void aim(inout vec3 dir,inout float size,inout vec3 from){}'}
       ${n.place}
       void main(){
@@ -48,7 +48,7 @@ export function createSpikes(group,slots,colors,compact,nature,form){
         float age=uPoint[k].w;
         vec4 r=dice(aSeed,uCast[k].y);
         float kind=uCast[k].x;
-        g_dice=r;g_seed=uCast[k].y;g_reach=uAxis[k].w;
+        g_kind=kind;g_dice=r;g_seed=uCast[k].y;g_reach=uAxis[k].w;
         g_t=age-r.w*.05*(1.+kind)-uCast[k].w*r.y*.75-${delay};
         float span=${n.last??'(.34+.62*r.z)'};
         if(age<0.||g_t<-${delay}||g_t>span){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -64,6 +64,12 @@ ${form.flat?`        {vec3 off=cross(uLine[k].xyz,f);dir=normalize(dir-off*dot(d
         vec3 from=uPoint[k].xyz+uSweep[k]*tilt;
         g_point=from;
         aim(dir,size,from);
+        // Whatever the element aims at, nothing flies through a shield.
+        if(kind>.5&&kind<1.5){
+          float into=dot(dir,f);
+          dir=normalize(dir-f*(into+.22+.6*abs(into)));
+          size*=.62;
+        }
         if(g_t<-${delay}){gl_Position=vec4(2.,2.,2.,1.);return;}
         g_point=from;g_dir=dir;g_size=size;
         early=step(g_t,0.);

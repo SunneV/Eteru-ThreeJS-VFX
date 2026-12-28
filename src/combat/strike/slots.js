@@ -65,8 +65,12 @@ export function createSlots(c,plan){
   for(const s of strikes){
     const near=strikes.filter(o=>Math.abs(o.e.contact-s.e.contact)<.12&&o.e.end.distanceTo(s.e.end)<s.reach*2).length
     s.share=near**-.62
+    // A shield is the hero of its hit: the strike opens in front of it, on the
+    // side of whoever struck, and leaves the light to it.
+    s.ahead=s.mode?.38:0
+    if(s.mode)s.share*=s.mode>1?.62:.5
   }
-  const active=[]
+  const active=[],inward=new T.Vector3()
   function update(t){
     active.length=0
     for(const point of uniforms.uPoint.value)point.w=-1
@@ -75,8 +79,10 @@ export function createSlots(c,plan){
       if(age<0||age>fastLife+s.e.hold)continue
       const k=s.index%live
       if(uniforms.uPoint.value[k].w>=0)continue
-      const {x,y,z}=s.e.end,d=s.e.barrier?.normal??s.e.heading
-      uniforms.uPoint.value[k].set(x,y,z,age)
+      const {x,y,z}=s.e.end,face=s.e.barrier?.normal
+      // A shield faces whoever strikes it, the blow goes the other way.
+      const d=face?inward.copy(face).multiplyScalar(face.dot(s.e.heading)<0?-1:1):s.e.heading
+      uniforms.uPoint.value[k].set(x-d.x*s.ahead,y-d.y*s.ahead,z-d.z*s.ahead,age)
       uniforms.uAxis.value[k].set(d.x,d.y,d.z,s.reach)
       // The longer a beam or a storm holds, the longer its strike keeps going.
       uniforms.uCast.value[k].set(s.mode,s.seed,sat(1-Math.max(0,age-s.e.hold)/fastLife),s.e.hold)
