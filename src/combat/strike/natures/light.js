@@ -6,6 +6,10 @@ export const light={
   dome:{grain:1.5,look:`
         vec4 ray1=grit(vec3(atan(n.z,n.x)*5.1,n.y*1.3,seed));
         light=mix(uEdge*.9,uCore*1.9,smoothstep(.15,.95,face+.35*(ray1.x-.5)))*deep*(.35+.9*power);
+        // As long as a beam feeds it, it is spun gold around a small white heart.
+        // All of it burns white only when it goes off.
+        float held=state2*step(after,0.),spun=smoothstep(.28,.72,ray1.x*.75+.25*a2.x);
+        light=mix(light,(mix(uBody*.8,uEdge*1.05,spun)+uCore*1.1*smoothstep(.86,1.04,face+.22*(ray1.x-.5)))*deep,held);
         alpha=deep;
         eaten=eaten*.7+.3*face;`},
   spikes:{count:60,last:'(.42+.5*r.z)',
