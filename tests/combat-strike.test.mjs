@@ -1,0 +1,86 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import {combatConfig,planCombat} from '../src/combat/plan.js'
+import {combatCatalog} from '../src/combat/catalog.js'
+import {createCombat} from '../src/combat/runtime.js'
+import {createSlots,live,strikeOf} from '../src/combat/strike/slots.js'
+import {natures} from '../src/combat/strike/natures/index.js'
+import {strikeMarks,strikePost} from '../src/combat/strike/post.js'
+
+const layers=group=>{
+  const found=[]
+  group.getObjectByName('Strikes').traverse(o=>{if(o.isMesh)found.push(o)})
+  return found
+}
+
+test('every element owns its paths, its mark and its flash, and no two share them',()=>{
+  const seen=new Map()
+  for(const [name,n] of Object.entries(natures)){
+    assert.ok(n.picture,name+' answers in the picture')
+    for(const [part,code] of [['spikes',n.spikes.place],['embers',n.embers.path],['scar',n.scar.mark]]){
+      assert.ok(code?.includes('{'),`${name} has ${part}`)
+      assert.ok(!seen.has(part+code),`${name} and ${seen.get(part+code)} share ${part}`)
+      seen.set(part+code,name)
+    }
+  }
+  assert.deepEqual(Object.keys(natures).sort(),['eclipse','fire','ice','light','lunar','wind'])
+})
+
+test('all hits of an attack share one batch per layer, on every element and quality',()=>{
+  for(const skin of Object.keys(natures)){
+    const count={}
+    for(const compact of [false,true]){
+      const take=createCombat({type:'lightning',variant:'thunder',skin,compact,defenses:['hit','ward','hit'],enemies:3})
+      const meshes=layers(take.group)
+      assert.ok(meshes.length<=7,`${skin} draws ${meshes.length} layers`)
+      count[compact]=meshes.reduce((n,m)=>n+(m.geometry.instanceCount??1)*(m.geometry.index?.count??m.geometry.attributes.position.count),0)
+      take.dispose()
+    }
+    assert.ok(count.true<count.false*.62,`${skin}: the light variant keeps ${(count.true/count.false).toFixed(2)}`)
+  }
+})
+
+test('a strike is a function of time: seeking back gives the same slots',()=>{
+  const c=combatConfig(combatCatalog.find(e=>e.id==='volley-rain').config),plan=planCombat(c)
+  for(const e of plan.events)e.end??=new T.Vector3(e.id,1,2),e.heading??=new T.Vector3(1,0,0)
+  const slots=createSlots(c,plan),read=()=>JSON.stringify(slots.uniforms.uPoint.value.map((p,k)=>p.w<0?null:[p,slots.uniforms.uCast.value[k]]))
+  const middle=plan.events[3].contact+.2
+  slots.update(middle)
+  const first=read()
+  assert.ok(slots.active.length>0&&slots.active.length<=live)
+  slots.update(plan.duration);slots.update(0);slots.update(middle)
+  assert.equal(read(),first)
+})
+
+test('power and seed change the reach, and even a quick hit is larger than the person',()=>{
+  const event={seed:5,defense:'hit'},reach=power=>strikeOf(event,combatConfig({type:'orb',power})).reach
+  const steps=['quick','normal','heavy','ultimate'].map(reach)
+  for(let i=1;i<steps.length;i++)assert.ok(steps[i]>steps[i-1])
+  assert.ok(steps[0]>2)
+  const c=combatConfig({type:'orb'}),sizes=new Set([1,2,3,4,5].map(seed=>strikeOf({...event,seed},c).reach.toFixed(3)))
+  assert.ok(sizes.size>3)
+})
+
+test('drawn frames belong to a heavy eclipse, at most one pair in a second',()=>{
+  const point=new T.Vector3(),strikes=[1,1.3,1.6,2.3].map(contact=>({mode:0,e:{contact,end:point,heading:point}}))
+  for(const [skin,nature] of Object.entries(natures))for(const power of ['quick','normal','heavy','ultimate']){
+    const marks=strikeMarks({type:'orb',power},strikes,nature),drawn=marks.filter(m=>m.drawn)
+    if(skin!=='eclipse'||power==='quick'||power==='normal'){assert.equal(drawn.length,0);continue}
+    assert.deepEqual(drawn.map(m=>+(m.at-nature.delay).toFixed(3)),[1,2.3])
+    const post=strikePost(marks,nature)
+    assert.equal(post(1+nature.delay+.02).impactInk,1)
+    assert.equal(post(1+nature.delay+.1).impactInk,0)
+  }
+})
+
+test('the light sinks before a blow and comes back after it',()=>{
+  const point=new T.Vector3(),strikes=[{mode:0,e:{contact:2,end:point,heading:point}}]
+  for(const nature of Object.values(natures)){
+    const post=strikePost(strikeMarks({type:'orb',power:'heavy'},strikes,nature),nature)
+    assert.equal(post(1),null)
+    assert.ok(post(1.99+(nature.delay??0)).exposureBoost<.93)
+    assert.ok(post(2.6+(nature.delay??0)).exposureBoost>.99)
+    assert.equal(post(4),null)
+  }
+})

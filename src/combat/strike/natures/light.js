@@ -34,7 +34,7 @@ export const light={
         vec3 col=mix(uEdge*1.15,uCore*1.5,core*core)*(.6+1.3*bead+hot);
         return vec4(col*mask.g*fade,mask.g*fade*.55);
       }`},
-  crown:{rise:2.1,count:26,dust:'mix(uBody*.5,uEdge,.35+.5*edge)',cover:.42},
+  crown:{shift:17.9,rise:2.1,count:26,dust:'mix(uBody*.5,uEdge,.35+.5*edge)',cover:.42},
   rubble:{count:44},
   embers:{count:190,path:`
     vec3 path(vec3 from,vec3 v,float t,float drag,vec4 r){

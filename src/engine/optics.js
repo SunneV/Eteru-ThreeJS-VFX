@@ -6,11 +6,14 @@ export const contactStreak=/* glsl */`
     if(impactRay.z<.001||alphaMode>.5)return light;
     vec2 ray=uv-impactRay.xy;
     float r=length(ray*vec2(inv.y/inv.x,1.));
-    float k=impactRay.z*smoothstep(.07,.53,r);
-    vec2 v=ray*(.058*k);
-    vec3 streak=texture2D(image,uv-v*.25).rgb+texture2D(image,uv-v*.50).rgb
-               +texture2D(image,uv-v*.75).rgb+texture2D(image,uv-v).rgb;
-    return mix(light,streak*.25,.74*k);
+    // Strongest around the hit. Far things keep their shape: a person at the
+    // other end of the arena must not turn into a row of copies.
+    float k=min(1.,impactRay.z*smoothstep(.05,.34,r)*(1.-.72*smoothstep(.42,1.05,r)));
+    vec2 v=ray*(.085*k);
+    float shift=hash21(gl_FragCoord.xy+floor(phase*60.)*7.)*.125;
+    vec3 streak=vec3(0.);
+    for(int i=0;i<8;i++)streak+=texture2D(image,uv-v*(float(i)*.125+shift)).rgb;
+    return mix(light,streak*.125,.8*k);
   }
 `
 

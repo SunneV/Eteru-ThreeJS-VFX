@@ -4,6 +4,9 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Feel every hit in [Combat](docs/COMBAT.md#strikes). Fire tears and climbs, ice grows out of the floor and breaks, wind cuts around an empty middle, light draws a golden rosette, the moon takes the weight off the stones, and an eclipse pulls everything into a black sun before it lets go. A cut opens a slit, an arrow goes through. The ground keeps the mark for seconds, and the camera is thrown along the blow.
+- Watch fights in the dark. The mist is darker and thinner, so the spells light it.
+
 ## [2026.12.30] - 2026-12-28 · Eteru Starfield Command
 
 - [Eteru Game](https://sunnev.github.io/Eteru-ThreeJS-VFX/?games=1) now offers two games with separate saves. Launch [Eteru Starfield Command](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) in your browser and fly the [first contract](docs/STARFIELD.md#fly-the-first-contract) with a mouse, keyboard or touch controls.

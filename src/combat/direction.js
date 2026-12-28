@@ -96,7 +96,7 @@ function overview(t,b,shots,plan,cast,framing,aspect){
   }
   for(const shot of shots){
     const {origin,end}=shot
-    include(end.x,end.y,end.z,shot.blastRadius??1.6)
+    include(end.x,end.y,end.z,Math.max(shot.blastRadius??1.6,strikeOf(shot,plan.config).reach*.7))
     if(!shot.landing){
       include(origin.x,origin.y,origin.z,1.55)
       if(shot.variant==='lob')include((origin.x+end.x)/2,5,(origin.z+end.z)/2,1.5)

@@ -81,7 +81,7 @@ function basin(group,uniforms,rng,shore){
 
 // Trace the actual fracture edges inside the depression. Outer cracks split
 // into narrow branching faults drawn just above the surrounding floor.
-function faults(group,uniforms,points,rng){
+function faults(group,uniforms,points,rng,marked){
   const pos=[],uv=[],indices=[]
   function trace(path,thickness){
     for(let i=0;i<path.length;i++){
@@ -146,10 +146,9 @@ function faults(group,uniforms,points,rng){
         float alpha=(1.-smoothstep(.68,1.,x))*(1.-smoothstep(reach-.2,reach,r));
         if(alpha<.012)discard;
         float beam=exp(-abs(wave-r)*4.1);
-        // Beyond the sill the mark of the element takes over.
-        float strength=(.05+heat*.91+.4*beam)*(1.-smoothstep(1.02,1.75,r));
+        float strength=${marked?'(.05+heat*.91+.4*beam)*(1.-smoothstep(1.02,1.75,r))':'(.147+heat*.91+.56*beam)*(1.-smoothstep(1.13,2.59,r))'};
         float seam=1.-smoothstep(.08,.38+min(.51,fwidth(coord.x)),x);
-        vec3 col=vec3(.001,.002,.003)+strength*(tint*.31+edge*seam+hot*exp(-x*5.)*heat*heat*1.7);
+        vec3 col=vec3(.001,.002,.003)+strength*(tint*.31+edge*seam+hot*exp(-x*5.)*heat*${marked?'heat*1.7':'1.85'});
         gl_FragColor=vec4(col,alpha);
       }
     `
@@ -157,7 +156,9 @@ function faults(group,uniforms,points,rng){
   mesh.renderOrder=2
 }
 
-export function crater(group,site,colors){
+// `marked`: a strike leaves its own mark on the ground around this crater, so
+// the faults glow inside the sill only.
+export function crater(group,site,colors,marked=false){
   const root=new T.Group()
   root.name='Crater '+site.id
   root.position.set(site.x,floorY,site.z)
@@ -168,7 +169,7 @@ export function crater(group,site,colors){
   }
   const rng=stream(site.seed,38)
   const points=basin(root,uniforms,rng,site.shore)
-  faults(root,uniforms,points,rng)
+  faults(root,uniforms,points,rng,marked)
   const lip=[]
   for(let i=0;i<sections;i++){
     const k=3*(5*sections+i),x=points[k],y=points[k+1],z=points[k+2]

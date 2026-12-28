@@ -18,7 +18,7 @@ export const wind={
     girth:'g_size*(.016+.045*g_dice.y*g_dice.y)',
     fragment:`
       float outline(float x){
-        float sickle=pow(max(0.,sin(3.1416*pow(p.y,1.35))),.7);
+        float sickle=pow(max(0.,sin(3.1416*pow(max(0.,p.y),1.35))),.7);
         return sickle*(.86+.14*noise(vec2(p.y*21.,roll.x*37.)))-abs(x);
       }
       vec4 paint(vec3 mask,float inside,float eaten,float hot){
@@ -32,7 +32,7 @@ export const wind={
         float body=mask.g*keep;
         return vec4(col*body,body*(.1+.4*edge+.25*hair));
       }`},
-  crown:{rise:1.05,swirl:2.3,hollow:.34,dust:'mix(uShade*.4+uBody*.12,vec3(dot(uEdge,vec3(.33))),.3+.45*edge)',cover:.8},
+  crown:{shift:11.7,rise:1.05,swirl:2.3,hollow:.34,dust:'mix(uShade*.4+uBody*.12,vec3(dot(uEdge,vec3(.33))),.3+.45*edge)',cover:.8},
   rubble:{count:70,orbit:1},
   embers:{path:`
     vec3 path(vec3 from,vec3 v,float t,float drag,vec4 r){

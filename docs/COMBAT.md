@@ -57,6 +57,23 @@ The **Barriers** library offers 213 choices. Personal shields can use 56 origina
 
 The same seed reproduces the same take for a given recipe. Changing the element or palette preserves the choreography. Use **Export → Copy attack link** to share the recipe and style. **PNG still** captures the current frame at 1920 × 1080. **Animated GIF** captures the entire take or the A–B selection. The viewer can orbit and zoom. To move the inspector, drag its header. Double-click the header to dock it. The panel button hides it.
 
+## Strikes
+
+Every contact is a strike with its own size. A quick hit reaches 2.5 m, an ultimate one 6.6 m, and the seed varies both. The element decides how it lands:
+
+| Element | The hit | What stays on the ground |
+| --- | --- | --- |
+| Fire | Tears loose and climbs, sparks rise with the heat | A net of embers that cools plate by plate |
+| Ice | Crystals shoot up, stand and break into slabs | Frost that creeps outward |
+| Wind | Crescents race around an empty middle and carry dust | Swept grooves |
+| Light | Even rays and a tall column | A rosette drawn from the middle |
+| Moon | Stones hang in the air, crescents open like phases | Silver craters, the light drains inward |
+| Eclipse | Pulls everything in for 0.11 s around a black sun, then lets go | A hole with streaks running into it |
+
+The weapon shapes it as well. A cut opens a slit and sprays in its own plane, an arrow goes through, an orb bursts. The light sinks just before a blow, and the camera leans in, is thrown along it and swings back. A heavy eclipse turns the picture inside out for two drawn frames, at most once in 1.1 s. With `prefers-reduced-motion` the camera stays still and the drawn frames are left out.
+
+`src/combat/strike/` holds the layers: flash, splinters, crown, rubble, embers and scar. All live strikes share one table of uniforms and one draw per layer. An element in `strike/natures/` supplies short GLSL parts for the paths, outlines, materials and the mark. Everything is a function of the time since the contact, so a strike looks the same after a seek.
+
 ## Ground mist
 
 Use **Mist ON / OFF** in the top toolbar. It starts on when WebGL 2 supports renderable floating-point textures. A disabled button indicates missing GPU support. Toggling keeps the attack, camera, A–B selection and playhead. The link stores the setting, including `mist=false`. The current mist appears in PNG and GIF captures.

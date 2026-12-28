@@ -1,14 +1,13 @@
 import {smooth} from '../plan.js'
+import {calm,leading} from './post.js'
 
 // The camera is a body too. It leans in while a blow comes, is thrown along it
 // and swings back. Its reach follows the distance, so a wide shot is not still.
-const calm=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false
 
 export function strikeKick(marks,delay=0){
   return (camera,t)=>{
     if(calm)return camera
-    let mark=null
-    for(const m of marks)if(t>=m.at-delay-.32&&t<m.at+.75)mark=m
+    const mark=leading(marks,t,delay+.32,.75)
     if(!mark)return camera
     const age=t-mark.at,{force,heading}=mark
     if(age<0){

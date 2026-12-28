@@ -73,7 +73,7 @@ export function createFlash(group,slots,colors,nature){
         if(r>1.)discard;
         float a=atan(p.y,p.x);
         float star=noise(vec2(cos(a),sin(a))*7.+seed),fine=noise(vec2(cos(a),sin(a))*21.+seed*2.);
-        vec3 light=look(p,r,a,star,fine)*(1.-smoothstep(.55,1.,r))*share;
+        vec3 light=look(p,r,a,star,fine)*(1.-r*r)*(1.-r*r)*share;
         gl_FragColor=vec4(light,black);
       }`
   })

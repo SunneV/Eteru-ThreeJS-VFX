@@ -128,7 +128,7 @@ export function createCraters(group,plan,colors){
   for(const event of events){
     let target=sites.get(event.target)
     if(!target){
-      target=crater(root,{id:event.target,x:event.end.x,z:event.end.z,seed:event.seed,hits:[],shore:coast?shore:undefined},colors)
+      target=crater(root,{id:event.target,x:event.end.x,z:event.end.z,seed:event.seed,hits:[],shore:coast?shore:undefined},colors,true)
       sites.set(event.target,target)
     }
     const stones=chips(event,chipsPerHit)

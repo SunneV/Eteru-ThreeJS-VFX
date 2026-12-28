@@ -18,7 +18,7 @@ export function createCrown(group,slots,colors,compact,nature){
       varying float life,age,lift,share;
       void main(){
         int k=int(aSlot);
-        vec4 r=dice(aSeed,uCast[k].y+3.7);
+        vec4 r=dice(aSeed,uCast[k].y+${f(3.7+(n.shift??0))});
         share=uShare[k];
         float kind=uCast[k].x,wait=${f((nature.delay??0)+.012)}+.05*r.w+uCast[k].w*r.z*.6;
         age=uPoint[k].w-wait;

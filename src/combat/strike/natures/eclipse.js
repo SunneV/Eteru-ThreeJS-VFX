@@ -32,7 +32,7 @@ export const eclipse={
         float body=max(mask.r,max(mask.g,mask.b))*keep;
         return vec4(col*mask*keep,body*.94);
       }`},
-  crown:{rise:1.1,dust:'mix(vec3(.004,.002,.007),uBody*.5,.08+.4*edge)',cover:1.25,rim:1.5},
+  crown:{shift:31.1,rise:1.1,dust:'mix(vec3(.004,.002,.007),uBody*.5,.08+.4*edge)',cover:1.25,rim:1.5},
   rubble:{count:90,pull:1},
   embers:{path:`
     vec3 path(vec3 from,vec3 v,float t,float drag,vec4 r){

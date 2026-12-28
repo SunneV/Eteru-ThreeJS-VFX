@@ -6,6 +6,7 @@ import {smooth} from '../plan.js'
 // heavy blow and never twice in a second.
 const weights={quick:.45,normal:.7,heavy:1,ultimate:1.25}
 const rest=1.1
+export const calm=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false
 export const inkLength=.066
 
 // The blows that the picture and the camera answer to.
@@ -22,17 +23,27 @@ export function strikeMarks(c,strikes,nature){
   return marks
 }
 
+// The blow that leads at `t`: one that has just landed keeps the picture for a
+// moment, only then the next one may draw its breath.
+export function leading(marks,t,lead,last=.7){
+  let landed=null,next=null
+  for(const m of marks){
+    if(t>=m.at&&t<m.at+last)landed=m
+    else if(!next&&t<m.at&&t>=m.at-lead)next=m
+  }
+  return landed&&(t-landed.at<.3||!next)?landed:next
+}
+
 export function strikePost(marks,nature){
   const look={dip:.3,early:.2,flash:0,bloom:.3,blur:1,impact:1,rush:0,veil:0,...nature.picture}
   const out={},delay=nature.delay??0
   return t=>{
-    let mark=null
-    for(const m of marks)if(t>=m.at-look.early-delay&&t<m.at+.7)mark=m
+    const mark=leading(marks,t,look.early+delay)
     if(!mark)return null
     const age=t-mark.at,{force}=mark,fall=k=>age<0?0:force*Math.exp(-age*k)
     // The light sinks before a blow, so that the blow is the brightest thing.
     const dip=Math.min(.62,look.dip*force)*(age<0?smooth((age+look.early+delay)/(look.early+delay)):Math.exp(-age*16))
-    const ink=mark.drawn&&age>=0&&age<inkLength
+    const ink=mark.drawn&&!calm&&age>=0&&age<inkLength
     out.exposureBoost=1-dip+(ink?0:look.flash*fall(13))
     out.bloomSpike=look.bloom*fall(8)
     out.impactInk=ink?1:0
