@@ -21,7 +21,7 @@ export function hideTile(){
     for(let r=Math.floor(u)-2;r<=Math.floor(u)+2;r++)for(let c=Math.floor(v)-2;c<=Math.floor(v)+2;c++){
       const row=(r+ROW)%ROW,o=own[row*COL+(c+COL)%COL],a=u-r-.5-.44*(o[0]-.5),b=v-c-.5-(row%2?.25:-.25)-.34*(o[1]-.5)
       // Longer than wide and drawn to a point behind.
-      const l=Math.hypot(a*.86,b*(1+.42*Math.max(-.6,Math.min(1,a))))-.16*(o[2]-.5)
+      const p=a*.86,q=b*(1+.42*Math.max(-.6,Math.min(1,a))),l=Math.sqrt(p*p+q*q)-.16*(o[2]-.5)
       if(l<one){two=one;one=l;a0=a;b0=b;seed=o}else if(l<two)two=l
     }
     const seam=two-one,plate=soft(0,.15,seam),dome=soft(.0,.62,seam)

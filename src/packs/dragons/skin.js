@@ -46,21 +46,39 @@ export function wingSkin({count,hz,joints,rest}){
   const curve=(k,v,o)=>{const a=J[6+o],b=J[(3+k)*3+o],c=J[(7+k)*3+o],m=b*2-.5*(a+c);return mix(mix(a,m,v),mix(m,c,v),v)}
   const arm=(v,o)=>{const a=J[6+o],b=J[3+o],c=J[o],m=b*2-.5*(a+c),soft=mix(mix(a,m,v),mix(m,c,v),v);return mix(v<.5?mix(a,b,v*2):mix(b,c,v*2-1),soft,.35)}
   const flank=(v,o)=>v<.3?mix(J[o],J[33+o],v/.3):mix(J[33+o],J[36+o],(v-.3)/.7)
+  const place=(k,i,j)=>{
+    const x=i/GRID,v=j/GRID,belly=4*x*(1-x)
+    if(k<3){const w=v*(1-BOW*belly**.75);return mix(curve(k,w,0),curve(k+1,w,0),x)}
+    const w=v*(1-1.35*BOW*belly**.8),low=mix(curve(3,1,0),flank(1,0),x)
+    return mix(arm(x,0),low,w)+mix(curve(3,w,0),flank(w,0),x)-mix(mix(J[6],J[0],x),low,w)
+  }
+  // Every place of the board is a sum of a few joints. How much of which one
+  // never changes, so it is asked once and not in every frame.
+  const shares=Array.from({length:SAILS},(_,k)=>{
+    const from=[0],joint=[],much=[],all=new Float64Array(N*N*13)
+    for(let c=0;c<13;c++){J.fill(0);J[c*3]=1;for(let j=0;j<N;j++)for(let i=0;i<N;i++)all[(j*N+i)*13+c]=place(k,i,j)}
+    for(let q=0;q<N*N;q++){for(let c=0;c<13;c++)if(Math.abs(all[q*13+c])>1e-12){joint.push(c*3);much.push(all[q*13+c])}from.push(joint.length)}
+    return {from:Int32Array.from(from),joint:Int32Array.from(joint),much:Float64Array.from(much)}
+  })
   const board=(k,into)=>{
-    for(let j=0;j<N;j++)for(let i=0;i<N;i++)for(let o=0;o<3;o++){
-      const x=i/GRID,v=j/GRID,belly=4*x*(1-x),at=(j*N+i)*3+o
-      if(k<3){const w=v*(1-BOW*belly**.75);into[at]=mix(curve(k,w,o),curve(k+1,w,o),x);continue}
-      const w=v*(1-1.35*BOW*belly**.8),low=mix(curve(3,1,o),flank(1,o),x)
-      into[at]=mix(arm(x,o),low,w)+mix(curve(3,w,o),flank(w,o),x)-mix(mix(J[6+o],J[o],x),low,w)
+    const {from,joint,much}=shares[k]
+    for(let q=0,at=0;q<N*N;q++,at+=3){
+      let x=0,y=0,z=0
+      for(let e=from[q],end=from[q+1];e<end;e++){const c=joint[e],m=much[e];x+=m*J[c];y+=m*J[c+1];z+=m*J[c+2]}
+      into[at]=x;into[at+1]=y;into[at+2]=z
     }
   }
-  const across=(p,j)=>{const a=j*N*3,b=a+GRID*3;return Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2])}
+  const long3=(x,y,z)=>Math.sqrt(x*x+y*y+z*z)
+  const across=(p,j)=>{const a=j*N*3,b=a+GRID*3;return long3(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2])}
   for(let w=0;w<2;w++)for(let k=0;k<SAILS;k++){
     const s=w*2-1,wide=new Float64Array(N)
     let P=new Float64Array(N*N*3),Q=new Float64Array(N*N*3)
     J.set(rest(w));board(k,P)
     for(let j=0;j<N;j++)wide[j]=Math.max(.05,across(P,j)*LOOSE)
     const h=new Float64Array(N*N),speed=new Float64Array(N*N),lift=new Float64Array(N*N),V=new Float64Array(N*N*3),push=new Float64Array(N*N),normal=new Float64Array(N*N*3),flow=new Float64Array(N*N*3),pull=new Float64Array(N),most=new Float64Array(N)
+    // Two waves of gusts run over the sail, each place in its own beat.
+    const swing=new Float64Array(N*N*4),quick=19+3*k
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*1.1-i*.7+w*2,b=-j*1.7+i*.9+k,c=(j*N+i)*4;swing[c]=Math.cos(a);swing[c+1]=Math.sin(a);swing[c+2]=Math.cos(b);swing[c+3]=Math.sin(b)}
     joints(0,w,J);board(k,P)
     for(let f=0;f<count;f++){
       if(f+1<count){joints(f+1,w,J);board(k,Q)}
@@ -68,7 +86,7 @@ export function wingSkin({count,hz,joints,rest}){
         const c=j*N+i,o=c*3,l=o-3,r=o+3,u=o-N*3,d=j<GRID?o+N*3:o
         const ax=P[r]-P[l],ay=P[r+1]-P[l+1],az=P[r+2]-P[l+2],bx=P[d]-P[u],by=P[d+1]-P[u+1],bz=P[d+2]-P[u+2]
         let nx=(by*az-bz*ay)*s,ny=(bz*ax-bx*az)*s,nz=(bx*ay-by*ax)*s
-        const n=Math.hypot(nx,ny,nz)||1;nx/=n;ny/=n;nz/=n
+        const n=long3(nx,ny,nz)||1;nx/=n;ny/=n;nz/=n
         const vx=(Q[o]-P[o])*hz,vy=(Q[o+1]-P[o+1])*hz,vz=(Q[o+2]-P[o+2])*hz
         // Left behind when its bones are thrown, and its own weight.
         lift[c]=f?-((vx-V[o])*nx+(vy-V[o+1])*ny+(vz-V[o+2])*nz)*hz-9.8*ny*.6:0
@@ -76,24 +94,24 @@ export function wingSkin({count,hz,joints,rest}){
         // The air it is drawn through, across it and along it.
         push[c]=-(vx*nx+vy*ny+vz*nz)
         const la=ax*ax+ay*ay+az*az+1e-3,lb=bx*bx+by*by+bz*bz+1e-3,down=j<GRID?2:1
-        flow[o]=-(vx*ax+vy*ay+vz*az)/la;flow[o+1]=-(vx*bx+vy*by+vz*bz)/lb*down/2;flow[o+2]=Math.hypot(vx,vy,vz)
+        flow[o]=-(vx*ax+vy*ay+vz*az)/la;flow[o+1]=-(vx*bx+vy*by+vz*bz)/lb*down/2;flow[o+2]=long3(vx,vy,vz)
         normal[o]=la;normal[o+1]=lb*4/(down*down)/4
       }
       for(let q=0;q<SUB;q++){
-        const t=(f+q/SUB)/hz
+        const t=(f+q/SUB)/hz,s1=Math.sin(t*quick),c1=Math.cos(t*quick),s2=Math.sin(t*31),c2=Math.cos(t*31)
         for(let j=1;j<N;j++){
           let sum=0
-          for(let i=1;i<GRID;i++)sum+=h[j*N+i]**2
-          const d=across(P,j),high=Math.sqrt(2*sum/GRID),long=Math.sqrt(d*d+(high/.425)**2),tight=(long-wide[j])/wide[j]
+          for(let i=1;i<GRID;i++){const a=h[j*N+i];sum+=a*a}
+          const d=across(P,j),high=Math.sqrt(2*sum/GRID),rise=high/.425,long=Math.sqrt(d*d+rise*rise),tight=(long-wide[j])/wide[j]
           pull[j]=5+24000*Math.max(0,tight)
-          most[j]=Math.min(.17*wide[j],.425*Math.sqrt(Math.max(0,wide[j]**2-d*d))+.035*wide[j])
+          most[j]=Math.min(.17*wide[j],.425*Math.sqrt(Math.max(0,wide[j]*wide[j]-d*d))+.035*wide[j])
           if(high>most[j]){const cut=1-.35*(1-most[j]/high);for(let i=1;i<GRID;i++){h[j*N+i]*=cut;speed[j*N+i]*=.97}}
         }
         for(let j=1;j<N;j++)for(let i=1;i<GRID;i++){
           const c=j*N+i,o=c*3,a=h[c-1],b=h[c+1],up=h[c-N],low=j<GRID?h[c+N]:h[c]+.5*(h[c]-up)
           // How much of its pull a small cell can take in one step.
           const kx=Math.min(.24/(dt*dt),pull[j]*4/normal[o]),kv=Math.min(.12/(dt*dt),pull[j]*.35/normal[o+1])
-          const gust=flow[o+2]*.05*(Math.sin(t*(19+3*k)+j*1.1-i*.7+w*2)+Math.sin(t*31-j*1.7+i*.9+k))
+          const e=c*4,gust=flow[o+2]*.05*(s1*swing[e]+c1*swing[e+1]+s2*swing[e+2]+c2*swing[e+3])
           // The slope of the skin in the stream feeds its flutter.
           const air=Math.max(-GALE,Math.min(GALE,push[c]+gust-speed[c]+(b-a)*flow[o]*-1+(h[c]-up)*2*flow[o+1]*-1))
           const force=(a+b-2*h[c])*kx+(up+low-2*h[c])*kv+lift[c]+.40*air*Math.abs(air)

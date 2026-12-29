@@ -1,6 +1,7 @@
 import {Group,Quaternion,Vector3} from 'three'
 import {birdFigure,birdFigureOf,birdPathOf,quillsOf,wingsOf} from '../../../core/formKit/index.js'
 import {strokeSum} from '../../../core/formKit/birdWings.js'
+import {shelf} from '../../../core/shelf.js'
 import {gritTile} from '../../../core/matter/grit.js'
 import {dragonBody} from '../body.js'
 import {HZ} from '../flight.js'
@@ -15,6 +16,9 @@ import {DUEL,eased,struck} from './score.js'
 // their own summonings, with the flights and the acting of the duel. Each lives
 // three times with maps of its own, all lives share the same programs.
 const {bird,dragon,cries,sweeps,swept,flames,breaks,storms,duels,gathers2,widens,bursts,reborn,drinks,again,last,crash}=DUEL
+// Three flights take a second or two to work out. The dragon's are always the
+// same, those of the bird change with its wings, none with the level of detail.
+const birds=shelf(3,lives=>{for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}),wyrms=shelf(1,lives=>{for(const l of lives){l.map.dispose();l.skin.dispose()}})
 const turned=new Quaternion(),never=900,SIZE=1.2,BEATS=6,CLOCK=90
 // Her first life begins on second twenty of her own clock, where she tears
 // herself out of the fire and grows her feathers.
@@ -23,7 +27,7 @@ const acts={looks:'float looksAt(float T){return bodyAt(T,3).w;}',strain:'unifor
 const figure=birdFigureOf(marks,{way:birdPathOf(marks,{from:'mapFrom',hz:BIRD_HZ,columns:BIRD_COLUMNS},true),beats:BEATS,acts})
 export function duelBird(group,{plan,uniforms,detail}){
   const {roll}=plan,form={roll,count:3,layout:plan.seed%3,shape:roll.int(0,2),tails:roll.int(6,9),size:1},wings=wingsOf(form),{vane,slims,pairs,reach}=wings
-  const lives=BIRD_LIVES.map(l=>bakeBird(l,{pairs,reach,size:SIZE})),root=new Group()
+  const key=JSON.stringify([pairs,reach]),lives=birds.borrow(key,()=>BIRD_LIVES.map(l=>bakeBird(l,{pairs,reach,size:SIZE}))),root=new Group()
   root.name='Phoenix of the duel';group.add(root)
   const own={...uniforms,life:{value:0},mapFrom:{value:20},uStrain:{value:0},uSun:{value:0},uCry:{value:0},uGrit:{value:gritTile()},lively:{value:.6},pace:{value:4},slender:{value:slims[0]},second:{value:CLOCK},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:1},prey:{value:new Vector3()},tall:{value:SIZE},grow:{value:0},
     strokes:{value:Array.from({length:BEATS},()=>new Vector3(-9,-8,0))},bodyMap:{value:lives[0].bodyMap},wingMap:{value:lives[0].wingMap}}
@@ -46,7 +50,7 @@ export function duelBird(group,{plan,uniforms,detail}){
       out.set(x*1.75,(y-2.3)*1.75-.05,z*1.75).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[i].turn(T,turned))
       return out.add(birdAt(T,q))
     },
-    dispose(){for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}}
+    dispose(){birds.giveBack(key)}}
 }
 // Vapour wherever it is fast: the faster, the more is torn off.
 const chest=boneOf.chest*2+1
@@ -54,7 +58,7 @@ const story={shade:.55,born:[.1,.2],stops:never,flung:'0.',
   gives:`float f1=max(4.,min(t,uT)*${HZ.toFixed(1)});vec3 w1=(then(${chest},f1)-then(${chest},f1-4.)).xyz*${(HZ/4).toFixed(1)};float race=smoothstep(22.,66.,length(w1));
   return seat.x<1.5?.13+.42*race:.10+.80*race;`}
 export function duelDragon(group,{plan,uniforms,detail}){
-  const lives=DRAGON_LIVES.map(bakeDragon),root=new Group(),{roll}=plan,p=new Vector3()
+  const lives=wyrms.borrow('all',()=>DRAGON_LIVES.map(bakeDragon)),root=new Group(),{roll}=plan,p=new Vector3()
   root.name='Dragon of the duel';group.add(root)
   const own={...uniforms,...lightUniforms(),uPose:{value:lives[0].map},uSkin:{value:lives[0].skin},uFrame:{value:0},uSpark:{value:0}},HEAD=new Vector3(),mouth=new Vector3(0,-.14,4.72)
   dragonBody(root,{uniforms:own,detail})
@@ -82,5 +86,5 @@ export function duelDragon(group,{plan,uniforms,detail}){
       own.uSpark.value=Math.min(1,.18+beat*.8+flash.w*.03+.6*struck(dragon,.6,T)+.8*fires+.6*storm+.9*hit)
       this.head(T,HEAD);HEAD.sub(root.position).divideScalar(s);own.uLamp.value.splice(0,4,HEAD.x,HEAD.y,HEAD.z,own.uBurn.value*own.uCharge.value*(1.2+3*Math.min(1,fires)))
     },
-    dispose(){for(const l of lives){l.map.dispose();l.skin.dispose()}}}
+    dispose(){wyrms.giveBack('all')}}
 }

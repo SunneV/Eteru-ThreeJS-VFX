@@ -68,15 +68,16 @@ export function glyphAtlas(roll,detail){
   signs.forEach((lines,s)=>{
     const x0=s%COLUMNS*cell,y0=Math.floor(s/COLUMNS)*cell
     const parts=lines.flatMap(l=>l.slice(1).map((b,i)=>{const [ax,ay]=l[i],dx=b[0]-ax,dy=b[1]-ay;return [ax,ay,dx,dy,1/(dx*dx+dy*dy||1e-9)]}))
-    for(let j=0;j<cell;j++)for(let i=0;i<cell;i++){
-      const x=((i+.5)/cell*2-1)*1.16,y=((j+.5)/cell*2-1)*1.16
-      let near=9
-      for(const [ax,ay,dx,dy,l] of parts){
-        const u=Math.min(1,Math.max(0,((x-ax)*dx+(y-ay)*dy)*l)),p=x-ax-dx*u,q=y-ay-dy*u,d=p*p+q*q
-        if(d<near)near=d
+    const near=new Float64Array(cell*cell).fill(9),first=x=>Math.max(0,Math.floor((x/1.16+1)/2*cell-.5)),last=x=>Math.min(cell-1,Math.ceil((x/1.16+1)/2*cell-.5))
+    // A stroke of the pen reaches half a unit far and no further.
+    for(const [ax,ay,dx,dy,l] of parts){
+      const i0=first(Math.min(ax,ax+dx)-.5),i1=last(Math.max(ax,ax+dx)+.5),j0=first(Math.min(ay,ay+dy)-.5),j1=last(Math.max(ay,ay+dy)+.5)
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+        const x=((i+.5)/cell*2-1)*1.16-ax,y=((j+.5)/cell*2-1)*1.16-ay,u=Math.min(1,Math.max(0,(x*dx+y*dy)*l)),p=x-dx*u,q=y-dy*u,d=p*p+q*q
+        if(d<near[j*cell+i])near[j*cell+i]=d
       }
-      data[(y0+j)*W+x0+i]=Math.max(0,1-Math.sqrt(near)/.5)*255
     }
+    for(let j=0;j<cell;j++)for(let i=0;i<cell;i++)data[(y0+j)*W+x0+i]=Math.max(0,1-Math.sqrt(near[j*cell+i])/.5)*255
   })
   const map=new DataTexture(data,W,H,RedFormat)
   map.wrapS=map.wrapT=ClampToEdgeWrapping

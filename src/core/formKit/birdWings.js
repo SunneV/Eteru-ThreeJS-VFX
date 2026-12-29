@@ -9,10 +9,20 @@ const J=6,long=(a,b,c)=>Math.sqrt(a*a+b*b+c*c)
 const held=x=>Math.min(1,Math.max(0,x)),eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u
 // A stroke: the shoulder lifts the arm, holds it for a blink and drives it
 // down. Height of the arm, hand folded in, load of the air under the wing.
+// In a long fight there are a hundred: only those of this moment are asked.
+const spans=new WeakMap()
+function spanOf(strokes){
+  let one=spans.get(strokes)
+  if(!one)spans.set(strokes,one={ordered:strokes.every(([start],i)=>!i||start>=strokes[i-1][0]),most:1.9*strokes.reduce((n,[,long])=>Math.max(n,long),0)})
+  return one
+}
 export function strokeSum(strokes,T){
-  let x=0,y=0,z=0
-  for(const [start,long,power] of strokes){
-    const u=(T-start)/long
+  const {ordered,most}=spanOf(strokes)
+  let x=0,y=0,z=0,i=0
+  if(ordered)for(let end=strokes.length;i<end;){const m=(i+end)>>1;if(strokes[m][0]<T-most)i=m+1;else end=m}
+  for(;i<strokes.length;i++){
+    const [start,long,power]=strokes[i],u=(T-start)/long
+    if(ordered&&u<=0)break
     if(u<=0||u>=1.9)continue
     const d=held((u-.45)/.31),down=d*d*d*(d*(d*6-15)+10)
     x+=power*(eased(0,.42,u)-2.15*down+1.15*eased(.8,1.9,u))
