@@ -146,13 +146,14 @@ const f=x=>x.toFixed(3)
 // begin, how many a second, how many. One that is `acted` brings two more rows
 // of its map: how much it flies, strains, draws breath and cries, and how far
 // its wings are closed, how burnt it is, how big and where it looks.
-export const birdPathOf=({opens,climbs,stops,leaves},{from,hz,columns},acted)=>`
-uniform float heading,tall,grow;
+// Its columns may also begin at a uniform: then one program flies several maps.
+export const birdPathOf=({opens,climbs,stops,leaves},{from,hz,columns},acted)=>{const start=typeof from==='string'?from:f(from);return `
+uniform float heading,tall,grow${typeof from==='string'?','+from:''};
 uniform vec3 prey;
 uniform sampler2D bodyMap,wingMap;
 float held(float x){return clamp(x,0.,1.);}
 vec4 bodyAt(float T,int row){
-  float x=clamp((T-${f(from)})*${f(hz)},0.,${f(columns-1.001)}),i=floor(x);
+  float x=clamp((T-${start})*${f(hz)},0.,${f(columns-1.001)}),i=floor(x);
   return mix(texelFetch(bodyMap,ivec2(int(i),row),0),texelFetch(bodyMap,ivec2(int(i)+1,row),0),x-i);
 }
 // Metres of the world in one of the bird.
@@ -162,7 +163,7 @@ vec3 turnBy(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec3 birdTurned(float T,vec3 v){return turnBy(normalize(bodyAt(T,1)),v);}
 // How much it is on its way: 1 in the climb and in the dive.
 ${acted?'float flies(float T){return bodyAt(T,2).x;}':`float flies(float T){return smoothstep(${f(climbs+.02)},${f(climbs+.4)},T)*(1.-smoothstep(${f(stops-.04)},${f(stops+.30)},T))+smoothstep(${f(leaves-.1)},${f(leaves+.5)},T);}`}
-vec4 nodeAt(float row,float T){return textureLod(wingMap,vec2(((T-${f(from)})*${f(hz)}+.5)/${f(columns)},(row+.5)/float(textureSize(wingMap,0).y)),0.);}
+vec4 nodeAt(float row,float T){return textureLod(wingMap,vec2(((T-${start})*${f(hz)}+.5)/${f(columns)},(row+.5)/float(textureSize(wingMap,0).y)),0.);}
 // A place on the arm (kind 0) or on the line of the feather tips (kind 1).
 // w: the scale of the pair, or how hard the air presses under the wing.
 vec4 wingAt(float kind,float k,float side,float s,float T){
@@ -170,5 +171,5 @@ vec4 wingAt(float kind,float k,float side,float s,float T){
   vec4 b=nodeAt(base+i,T),c=nodeAt(base+i+1.,T),a=i>.5?nodeAt(base+i-1.,T):2.*b-c,d=i<3.5?nodeAt(base+i+2.,T):2.*c-b;
   return .5*(2.*b+(c-a)*u+(2.*a-5.*b+4.*c-d)*u*u+(3.*b-a-3.*c+d)*u*u*u);
 }
-`
+`}
 export const birdPath=birdPathOf(BIRD,{from,hz,columns})

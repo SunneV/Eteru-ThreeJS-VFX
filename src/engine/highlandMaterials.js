@@ -12,13 +12,13 @@ const common=`
     uniform sampler2D mineral;
     uniform vec3 haze,zenith,sunTint,cloudTint,sunRay,skylight,sunlight,pointPos,pointFlux;
     uniform float clock,pointSize;
-    uniform vec2 gust;
+    uniform vec2 gust,wide;
     varying vec3 pos,nrm;
     varying vec2 data;
     float sq(float a){return a*a;}
     vec3 aerial(vec3 col,vec3 p,float d){
       float layer=texture2D(mineral,p.xz*.011+vec2(-.0014*clock,.024)).r;
-      float air=max(0.,d-14.);
+      float air=max(0.,d-14.)/mix(1.,wide.x,.75);
       float fog=1.-exp(-air*(.007+(.015+.034*layer)*exp(-max(.0,p.y-.5)*.24)));
       vec3 src=haze*(.66+.44*layer+.18*max(.0,-p.x/55.));
       return mix(col,src,fog);
@@ -40,7 +40,7 @@ const unmask=`
     float cR=length(cameraPosition.xz);
     float ahead=dot(cameraPosition.xz,pos.xz)/max(.01,cR);
     float facing=ahead/max(.1,length(pos.xz));
-    float lower=smoothstep(.72,.93,facing)*smoothstep(5.,11.,ahead);
+    float lower=smoothstep(.72,.93,facing)*smoothstep(5.,11.,ahead)*(wide.x>1.?step(length(pos.xz),cR):1.);
     lower*=1.-smoothstep(5.,15.,cameraPosition.y);
     float limit=max(.09,(cameraPosition.y-.18)*ahead/max(cR,1.)-.63);
     pos.y-=lower*.986*max(0.,pos.y-limit);
@@ -80,7 +80,7 @@ const wet=`
 export function highlandMaterials(scene,mineral){
   const params={
     mineral:{value:mineral},
-    clock:{value:0},gust:{value:new T.Vector2()},haze:{value:new T.Color()},
+    clock:{value:0},gust:{value:new T.Vector2()},wide:{value:new T.Vector2(1,1)},haze:{value:new T.Color()},
     zenith:{value:new T.Color()},sunTint:{value:new T.Color()},cloudTint:{value:new T.Color()},
     sunRay:{value:new T.Vector3(-5,10,5).normalize()},
     skylight:{value:new T.Color()},sunlight:{value:new T.Color()},
@@ -174,8 +174,8 @@ export function highlandMaterials(scene,mineral){
       vec4 ice=texture2D(mineral,(uv+vec2(pos.y*.2,-pos.x*.09))*vec2(.165,.042)+strata.a*.02);
       N=normalize(N+.59*(grit.agr-.5)+.31*(micro.rgb-.5));
       float pitch=N.y+.52*(strata.g-.5)+.37*(grit.a-.5)+.45*(ice.r-.5);
-      float snow=smoothstep(4.5,9.3,pos.y+strata.r*2.2)*smoothstep(.65,.94,pitch);
-      snow=max(snow,smoothstep(8.,11.,pos.y)*smoothstep(.31,.53,pitch)*micro.r*.63);
+      float snow=smoothstep(4.5,9.3,pos.y/wide.y+strata.r*2.2)*smoothstep(.65,.94,pitch);
+      snow=max(snow,smoothstep(8.,11.,pos.y/wide.y)*smoothstep(.31,.53,pitch)*micro.r*.63);
       vec3 rock=mix(vec3(.026,.034,.039),vec3(.16,.15,.13),strata.r*grit.b*1.65);
       vec3 albedo=mix(rock,vec3(.54,.61,.66),snow);
       vec3 key=normalize(vec3(-.84,.5,-.33));
@@ -185,7 +185,7 @@ export function highlandMaterials(scene,mineral){
       col*=.33+1.07*micro.a;
       col=aerial(col,pos,d);
       gl_FragColor=vec4(col,1.);END
-    }`,unmask)
+    }`,'pos*=wide.xyx;nrm/=wide.xyx;'+unmask)
 
   function soil(ao){
     const soilMat=material(wet+`
@@ -323,5 +323,5 @@ export function highlandMaterials(scene,mineral){
       }
     `,'pos.y+=3.1;',{depthWrite:false,transparent:true,side:T.BackSide})
 
-  return {setMood,setPlatform,update,sky,ridge,soil,scree,meadow,pines,mist}
+  return {wide:params.wide.value,setMood,setPlatform,update,sky,ridge,soil,scree,meadow,pines,mist}
 }

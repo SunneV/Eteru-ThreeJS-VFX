@@ -3,7 +3,7 @@ import {compositionShot} from './impactMotion.js'
 import {loadStageDocument} from './stageDocument.js'
 
 export function stageDocuments(state,context,{environment,ensureFilm,setQuality,reset}){
-  const {scene,renderer,providers,backdrop,combatPreviews}=context
+  const {scene,camera,renderer,providers,backdrop,combatPreviews}=context
   const {glow,applyBackdrop}=backdrop
 
   // Three releases a shader program with its last material. Keep the
@@ -45,7 +45,8 @@ export function stageDocuments(state,context,{environment,ensureFilm,setQuality,
     const stageFog=doc.stage?.preset==='meadow-aqueduct'?2.4:(hallScale>1.2?Math.min(2.6,hallScale):1)
     const fogScale=Math.max(1,(take?.plan?.config?.distance??0)/12,Number(doc.stage?.params?.fogScale??stageFog))
     const backdropPreset=take?.sky?'space':doc.stage?.preset
-    applyBackdrop(state.settings.mood||'night',state.settings.platform,fogScale,backdropPreset,!!take&&!take.sky,doc.stage?.params?.depth)
+    applyBackdrop(state.settings.mood||'night',state.settings.platform,fogScale,backdropPreset,!!take&&!take.sky,doc.stage?.params)
+    camera.far=(doc.stage?.params?.wide??1)>1?900:260
     if(state.settings.quality!==state.quality)setQuality(state.settings.quality||'auto')
     backdrop.setDocument(true)
     if(state.fx?.group)state.fx.group.visible=false

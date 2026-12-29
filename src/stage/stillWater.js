@@ -7,7 +7,7 @@ import {createPetals} from './petals.js'
 // it: the sky, the ridges and every effect, drawn once more from below. A blow
 // sends rings over it, and the picture breaks where they pass.
 // params: depth (metres of water over the clearing), rings [[x, z, seconds, power], …], calm (1 a mirror, 0 a breeze),
-// share (size of the mirrored picture), tint, petals [[x, z, second it lands,
+// size (metres from the middle to the shore), share (size of the mirrored picture), tint, petals [[x, z, second it lands,
 // size], …] with petalColours [foot, middle, edge].
 const RINGS=8
 const shape=`
@@ -25,7 +25,7 @@ varying vec3 at;
 varying vec4 seen;
 uniform sampler2D picture;
 uniform vec4 rings[${RINGS}];
-uniform float second,calm,ready;
+uniform float second,calm,ready,spread;
 uniform vec3 tint,haze;
 ${noise3}
 // Slope of the water: a slow swell, fine ripples, and the rings of the blows.
@@ -66,7 +66,7 @@ void main(){
   // The moon stands to the left: slopes that lean to it catch its light.
   float glint=max(0.,dot(n,normalize(vec2(.55,-.35))))*smoothstep(30.,4.,far);
   vec3 col=mix(deep,mirrored*vec3(.90,.96,1.),sheen*ready)+crest*(mirrored*1.1+haze*.5)+haze*glint*3.2;
-  col=mix(col,haze,smoothstep(26.,64.,far)*.55);
+  col=mix(col,haze,smoothstep(26.,64.,far/spread)*.55);
   gl_FragColor=vec4(col,1.);
 }
 `
@@ -74,7 +74,7 @@ void main(){
 export function createStillWater(params={}){
   const group=new T.Group();group.name='stage_still_water'
   const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,petals=[],petalColours}=params
-  const uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
+  const uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
   const water=new T.Mesh(new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape,fragment:paint,uniforms,defines:{OCTAVES:3}}))
   water.name='Water';water.position.y=.004;water.frustumCulled=false
   group.add(water)

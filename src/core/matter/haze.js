@@ -7,7 +7,8 @@ import {depthSource,sampleParticleDepth} from '../../engine/particleDepth.js'
 // and makes everything the paler the further away it is: that is what tells the
 // eye how big something is. How much of it lies between the lens and a place is
 // worked out at once, only its wisps are looked up in three places on the way.
-// `uniforms` holds uFlash, the strongest light (place, power), uT and glow.
+// `uniforms` holds uFlash, the strongest light (place, power), uT and glow. With
+// `two` in its look a second one shines in it as well: uOther and uOtherTint.
 const HALF=130,HIGH=30
 const plain={tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.74,.86,1.)',near:'vec3(.040,.050,.060)',away:'vec3(.104,.130,.146)',dense:.021,shine:.066}
 const vertex=`
@@ -26,7 +27,7 @@ void main(){
 const paint=n=>depthSource+grit+`
 varying vec3 vAt,vEye;
 varying float vDeep;
-uniform vec4 uFlash;
+uniform vec4 uFlash;${n.two?'uniform vec4 uOther;uniform vec3 uOtherTint;':''}
 uniform float uT;
 uniform vec3 body,glow;
 const vec3 LOW=vec3(${(-HALF).toFixed(1)},-2.,${(-HALF).toFixed(1)}),TOP=vec3(${HALF.toFixed(1)},${HIGH.toFixed(1)},${HALF.toFixed(1)});
@@ -47,7 +48,8 @@ void main(){
     vec4 g=grit(p*vec3(.021,.060,.021)+vec3(uT*.021,0.,uT*.009)),h=grit(p*vec3(.066,.15,.066)+(g.yzw-.5)*.9+vec3(uT*.05,0.,0.));
     wisps+=smoothstep(.22,.78,.62*g.x+.38*h.x)/3.;
     float near=uFlash.w/(1.+dot(to1,to1)/700.);
-    light+=tone*${n.shine.toFixed(4)}*near/(1.+.10*near)/3.;
+    light+=tone*${n.shine.toFixed(4)}*near/(1.+.10*near)/3.;${n.two?`
+    vec3 to2=uOther.xyz-p;float also=uOther.w/(1.+dot(to2,to2)/700.);light+=uOtherTint*${n.shine.toFixed(4)}*also/(1.+.10*also)/3.;`:''}
   }
   float cover=.90*(1.-exp(-deep1*(.30+1.55*wisps)));
   if(cover<.004)discard;

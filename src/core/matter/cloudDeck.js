@@ -5,7 +5,8 @@ import {grit,gritTile} from './grit.js'
 
 // One deck of cloud above a valley that is marched through, so that something
 // big can fly in it and what shines lights it from the inside. What flies before
-// a flash is seen as a black shape. `uniforms` holds uFlash, the strongest light
+// a flash is seen as a black shape. `tops`: metres its upper side goes up and
+// down, for a take that also looks at it from above. `uniforms` holds uFlash, the strongest light
 // (place, power), uT in seconds and the colours of the effect.
 const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170}
 const vertex=`
@@ -22,7 +23,7 @@ void main(){
   #endif
 }`
 const vec=a=>`vec3(${a.map(v=>v.toFixed(1)).join()})`
-const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far})=>depthSource+grit+`
+const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops})=>depthSource+grit+`
 varying vec3 vAt,vEye;
 varying float vDeep;
 uniform vec4 uFlash,uHole;
@@ -49,7 +50,12 @@ float cloud(vec3 p,bool fine){
   d=max(d,(.75*a.x+.25*b.x-.50)*2.3*smoothstep(LOW.y,LOW.y+9.,p.y)*smoothstep(FLOOR+8.,FLOOR-2.,p.y));
   if(d<=0.)return 0.;
   if(fine){vec4 c=grit(q*6.1+(b.yzw-.5)*1.5+vec3(0.,-uT*.03,0.));d-=.70*(1.-abs(2.*c.x-1.))*(1.-.35*min(1.,d));if(d>0.&&d<.9)d-=.34*grit(q*14.+c.yzw).x;}
-  // The edges of the deck thin out into the sky of the place.
+${tops?`  // Its top is a sea of towers and valleys.
+  vec4 t1=grit(vec3(p.xz*.0085,uT*.002)),t2=grit(vec3(p.xz*.027+t1.yz*.5,uT*.005));
+  float top1=HIGH.y-5.-${tops.toFixed(1)}*smoothstep(.56,.26,.68*t1.x+.32*t2.x);
+  d*=1.-smoothstep(top1-7.,top1,p.y);
+  if(d<=0.)return 0.;
+`:''}  // The edges of the deck thin out into the sky of the place.
   vec3 e=smoothstep(vec3(0.),vec3(34.,3.,30.),p-LOW)*smoothstep(vec3(0.),vec3(34.,12.,26.),HIGH-p);
   // It piles up around the hole.
   return max(0.,d)*e.x*e.y*e.z*(open>0.?smoothstep(open*.55,open,hole)*(1.+.9*exp(-pow((hole/open-1.05)/.2,2.))):1.);
@@ -75,7 +81,9 @@ void main(){
     float l2=dot(way,way),high=smoothstep(FLOOR,HIGH.y,p.y);
     // The moon over it, the dark valley under it.
     vec3 col=mix(${dark},${pale},high*(.35+.65*smoothstep(.1,.9,1.-rho)))*(1.25-.85*min(1.,rho));
-    if(uFlash.w>.003){
+${tops?`    // From above its towers stand in the light of the moon.
+    if(vEye.y>FLOOR+6.){const vec3 MOON=vec3(0.,.36,-.933);float shade=exp(-1.5*cloud(p+MOON*5.,false)-1.1*cloud(p+MOON*13.,false));col=mix(vec3(.010,.014,.024),vec3(.215,.262,.350),shade*high)*(1.15-.35*min(1.,rho));}
+`:''}    if(uFlash.w>.003){
       float near=1.5*uFlash.w/(1.+l2/${far.toFixed(1)});near=near*7./(7.+near);
       // Folds that look away from the flash stay dark.
       float shade=exp(-3.4*cloud(p+way*(6.5/(sqrt(l2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1));

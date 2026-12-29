@@ -164,7 +164,14 @@ export function makeHighlands(scene) {
     const mist=addMesh('Valley Mist',new T.CylinderGeometry(11+j*7.8,11+j*7.8,16,96,1,true),materials.mist())
     mist.renderOrder=-2-j
   }
-  return {group,update,setMood,setPlatform}
+  // A valley for great creatures: the ridges move away and grow, and what
+  // covers the small clearing stays behind.
+  const near=group.children.filter(o=>o!==sky&&o.name!=='Ridge')
+  function setWide(across=1,high=across){
+    materials.wide.set(across,high)
+    for(const o of near)o.visible=across<=1
+  }
+  return {group,update,setMood,setPlatform,setWide}
 }
 
 function makeRidges(addMesh,materials,n,fb){
