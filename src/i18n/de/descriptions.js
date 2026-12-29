@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Ein schwarzer Drache wird in einer Gewitterwolke geboren und zieht sie mit sich.",
   fx5065Part2:"Er stürzt, dreht sich einmal um sich selbst und reißt über dem Tal die Flügel auf.",
   fx5065Part3:"Sein Atem beginnt als Lichtfaden und zerreißt dann den Boden.",
-  fx5065Part4:"Er landet im Krater und brüllt, und der Sturm antwortet."
+  fx5065Part4:"Er landet im Krater und brüllt, und der Sturm antwortet.",
+  fx5066:"Zwei Flammengeister brennen Zeichen in einen nächtlichen See.",
+  fx5066Part2:"Die Zeichen fügen sich zu großen Ringen, die einander antreiben wie eine einzige Maschine.",
+  fx5066Part3:"Ein Phönix und ein Sturmdrache werden geboren, jagen, packen und verbrennen einander.",
+  fx5066Part4:"Ein letzter Schlag lässt ein einziges Licht über dem Wasser zurück."
 }

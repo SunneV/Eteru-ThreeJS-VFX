@@ -1,5 +1,5 @@
 {
-  "origin": "Atelier Eteru, original sound design of the scenes. In the two duels every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass, over a song of Eteru Survival. The Christmas scene has effects made for it with ElevenLabs over a song of the project owner. The New Year scene uses the same takes, a clock and glass computed for it, and another song of the project owner.",
+  "origin": "Atelier Eteru, original sound design of the scenes. In the two duels every spell has its own layers, made from local AI takes, the game effects of Eteru Survival and synthesised bass, over a song of Eteru Survival. The Christmas scene has effects made for it with ElevenLabs over a song of the project owner. The duel of the summons has effects made for it the same way, over a third song. The New Year scene uses the same takes, a clock and glass computed for it, and another song of the project owner.",
   "license": "Atelier Eteru game audio. Source layers: Stable Audio 3 Small SFX and Stable Audio 3 Medium (Stability Community License), ElevenLabs Sound Effects",
   "format": "MP3, 48 kHz stereo, as long as the scene",
   "files": [
@@ -26,6 +26,12 @@
       "scene": "scenes/new-year.scene.json",
       "sha256": "1c9046e7501ce450a92925b096b29316d0ad5aad42e92b05f62ea644fa07f2ab",
       "description": "Twelve ticks of a great clock, glass, eighteen rockets and a burning year. Song: Thunderous Unison from 1:50, its great drop on midnight and once more when the wall of flags bursts."
+    },
+    {
+      "file": "duel-of-the-summons.mp3",
+      "scene": "scenes/duel-of-the-summons.scene.json",
+      "sha256": "7bd217d94f5e1872a95ae0330ad9e386157d7d176883abaa81ec6893f6eaf808",
+      "description": "Signs, locks and great wheels, a bird, a dragon, two rivers of light and two blows that end everything. Song: Thunderous Unison Vaco in seven pieces, quiet before each great blow."
     }
   ],
   "music": "Supplied by the project owner, see assets/audio/music/README.md. No separate licence to redistribute the songs is asserted."

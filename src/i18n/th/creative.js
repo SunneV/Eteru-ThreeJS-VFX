@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"เสาพังทลาย",
   quietMoon:"แสงจันทร์อันเงียบงัน",
   twelveTicks:"สิบสองจังหวะ",
-  roundTheWorld:"รอบโลก"
+  roundTheWorld:"รอบโลก",
+  theDuel:"การดวล"
 }

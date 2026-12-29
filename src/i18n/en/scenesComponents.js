@@ -136,5 +136,6 @@ export default {
   flagWall:'Flag Wall',
   flagFirework:'Flag Firework',
   wordsOfFire:'Words Of Fire',
-  yearOfFire:'Year Of Fire'
+  yearOfFire:'Year Of Fire',
+  summonsDuel:'Summons Duel'
 }

@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Kara bir ejderha fırtına bulutunda doğar ve onu peşinden sürükler.",
   fx5065Part2:"Düşer, kendi çevresinde bir kez döner ve vadinin üzerinde kanatlarını açar.",
   fx5065Part3:"Nefesi bir ışık ipliği olarak başlar, sonra toprağı parçalar.",
-  fx5065Part4:"Kraterin içine iner ve kükrer, fırtına da ona karşılık verir."
+  fx5065Part4:"Kraterin içine iner ve kükrer, fırtına da ona karşılık verir.",
+  fx5066:"İki alev ruhu gece gölüne yanan işaretler yazar.",
+  fx5066Part2:"İşaretler, birbirini tek bir makine gibi döndüren büyük halkalara kenetlenir.",
+  fx5066Part3:"Bir anka ile bir fırtına ejderhası doğar, kovalaşır, pençeleşir ve birbirini yakar.",
+  fx5066Part4:"Son darbe suyun üzerinde tek bir ışık bırakır."
 }

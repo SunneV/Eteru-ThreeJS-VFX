@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"기둥이 무너지다",
   quietMoon:"고요한 달빛",
   twelveTicks:"열두 번의 초침",
-  roundTheWorld:"세계 일주"
+  roundTheWorld:"세계 일주",
+  theDuel:"결투"
 }

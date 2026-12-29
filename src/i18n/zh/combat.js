@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"写给世界的祝福",
   newYearSummary3:"时钟碎裂。烟花用十六种语言写出新年祝福，每句祝福上方，数千点火花组成一面飘扬的旗帜。",
   newYearAct4:"新的一年",
-  newYearSummary4:"空地上方，年份燃起火焰，洒下火花，再一次绽放。"
+  newYearSummary4:"空地上方，年份燃起火焰，洒下火花，再一次绽放。",
+  summonsName:"召唤兽对决",
+  summonsStage:"夜晚的静湖",
+  summonsSubtitle:"凤凰对阵风暴之龙",
+  summonsDescription:"两个火焰之灵在夜晚的湖面写下燃烧的符文。符文嵌合成巨大的圆环，像同一台机器般彼此带动。凤凰与风暴之龙诞生，它们追逐、利爪相交、互相灼烧。最后一击之后，水面上只剩一点光。",
+  themeNightLake:"夜湖",
+  summonsAct1:"咒文",
+  summonsSummary1:"每一拍都在湖面烙下一枚符文。符文升起，嵌合成环。",
+  summonsAct2:"机器",
+  summonsSummary2:"三个更大的圆环依次成形。最大的两个相触，彼此带动。",
+  summonsAct3:"火与风暴",
+  summonsSummary3:"凤凰冲出火之轮，巨龙冲出风暴之轮。",
+  summonsAct4:"利爪相交",
+  summonsSummary4:"它们贴着水面交错而过，利爪相扣，一同坠落。",
+  summonsAct5:"洪流对洪流",
+  summonsSummary5:"两道细光相遇，展开成洪流。中间的光球爆炸。",
+  summonsAct6:"一点光",
+  summonsSummary6:"双方从云端撞向彼此。一根羽毛与一点火花化为同一道光。"
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"旗帜之墙",
   flagFirework:"国旗烟花",
   wordsOfFire:"火焰之字",
-  yearOfFire:"燃烧的年份"
+  yearOfFire:"燃烧的年份",
+  summonsDuel:"召唤兽对决"
 }

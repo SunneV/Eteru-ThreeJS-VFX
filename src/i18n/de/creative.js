@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"Die Säulen fallen",
   quietMoon:"Stilles Mondlicht",
   twelveTicks:"Zwölf Schläge",
-  roundTheWorld:"Um die Welt"
+  roundTheWorld:"Um die Welt",
+  theDuel:"Das Duell"
 }

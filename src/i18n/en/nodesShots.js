@@ -72,5 +72,6 @@ export default {
   "columnsDown": "The columns fall",
   "quietMoon": "Quiet moonlight",
   "twelveTicks": "Twelve ticks",
-  "roundTheWorld": "Round the world"
+  "roundTheWorld": "Round the world",
+  "theDuel": "The duel"
 }

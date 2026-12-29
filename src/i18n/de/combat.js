@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Grüße an die Welt",
   newYearSummary3:"Die Uhr zerbricht. Feuerwerke schreiben den Neujahrsgruß in sechzehn Sprachen, und über jedem bilden Tausende Funken eine wehende Flagge.",
   newYearAct4:"Das neue Jahr",
-  newYearSummary4:"Über der Lichtung fängt das Jahr Feuer, sprüht Funken und öffnet sich noch einmal."
+  newYearSummary4:"Über der Lichtung fängt das Jahr Feuer, sprüht Funken und öffnet sich noch einmal.",
+  summonsName:"Duell der Beschworenen",
+  summonsStage:"Stiller See bei Nacht",
+  summonsSubtitle:"Ein Phönix gegen einen Sturmdrachen",
+  summonsDescription:"Zwei Flammengeister brennen Zeichen in einen nächtlichen See. Die Zeichen fügen sich zu großen Ringen, die einander antreiben wie eine einzige Maschine. Ein Phönix und ein Sturmdrache werden geboren, jagen, packen und verbrennen einander. Ein letzter Schlag lässt ein einziges Licht über dem Wasser zurück.",
+  themeNightLake:"Nächtlicher See",
+  summonsAct1:"Die Beschwörung",
+  summonsSummary1:"Jeder Takt brennt ein Zeichen in den See. Die Zeichen steigen auf und schließen sich zum Ring.",
+  summonsAct2:"Die Maschine",
+  summonsSummary2:"Drei größere Ringe entstehen. Die beiden größten berühren sich und treiben einander an.",
+  summonsAct3:"Feuer und Sturm",
+  summonsSummary3:"Ein Phönix bricht aus dem Rad des Feuers, ein Drache aus dem Rad des Sturms.",
+  summonsAct4:"Klaue in Klaue",
+  summonsSummary4:"Sie rasen über dem Wasser aneinander vorbei, verkrallen sich und stürzen.",
+  summonsAct5:"Strom gegen Strom",
+  summonsSummary5:"Zwei dünne Strahlen treffen sich und werden zu Strömen. Die Kugel zwischen ihnen explodiert.",
+  summonsAct6:"Ein Licht",
+  summonsSummary6:"Beide stürzen aus den Wolken ineinander. Feder und Funke werden ein Licht."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Flaggenwand",
   flagFirework:"Flaggenfeuerwerk",
   wordsOfFire:"Feuerworte",
-  yearOfFire:"Brennendes Jahr"
+  yearOfFire:"Brennendes Jahr",
+  summonsDuel:"Duell der Beschworenen"
 }

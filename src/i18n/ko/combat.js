@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"세계에 보내는 인사",
   newYearSummary3:"시계가 부서집니다. 불꽃이 열여섯 언어로 새해 인사를 쓰고, 그 위에서 수천 개의 불똥이 펄럭이는 깃발을 이룹니다.",
   newYearAct4:"새해",
-  newYearSummary4:"공터 위에서 새해 숫자가 불타오르고, 불똥을 쏟아 내며 다시 한번 터집니다."
+  newYearSummary4:"공터 위에서 새해 숫자가 불타오르고, 불똥을 쏟아 내며 다시 한번 터집니다.",
+  summonsName:"소환수의 결투",
+  summonsStage:"밤의 고요한 호수",
+  summonsSubtitle:"불사조 대 폭풍의 용",
+  summonsDescription:"두 불꽃의 정령이 밤의 호수에 타오르는 문양을 새깁니다. 문양은 거대한 고리로 맞물려 하나의 기계처럼 서로를 돌립니다. 불사조와 폭풍의 용이 태어나 쫓고, 발톱을 맞대고, 서로를 불태웁니다. 마지막 일격 뒤 물 위에는 빛 하나만 남습니다.",
+  themeNightLake:"밤의 호수",
+  summonsAct1:"주문",
+  summonsSummary1:"박자마다 호수에 문양이 새겨집니다. 문양이 떠올라 고리로 맞물립니다.",
+  summonsAct2:"기계",
+  summonsSummary2:"더 큰 고리 셋이 세워집니다. 가장 큰 둘이 맞닿아 서로를 돌립니다.",
+  summonsAct3:"불과 폭풍",
+  summonsSummary3:"불의 바퀴에서 불사조가, 폭풍의 바퀴에서 용이 튀어나옵니다.",
+  summonsAct4:"발톱과 발톱",
+  summonsSummary4:"물 위에서 서로를 스쳐 지나고 발톱을 맞물린 채 떨어집니다.",
+  summonsAct5:"격류 대 격류",
+  summonsSummary5:"가는 빛줄기 둘이 만나 격류로 벌어집니다. 그 사이의 구체가 폭발합니다.",
+  summonsAct6:"하나의 빛",
+  summonsSummary6:"둘은 구름에서 서로를 향해 떨어집니다. 깃털과 불꽃이 하나의 빛이 됩니다."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"깃발의 벽",
   flagFirework:"깃발 불꽃",
   wordsOfFire:"불의 글자",
-  yearOfFire:"불타는 해"
+  yearOfFire:"불타는 해",
+  summonsDuel:"소환수의 결투"
 }

@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Auguri al mondo",
   newYearSummary3:"L’orologio si rompe. I fuochi d’artificio scrivono gli auguri in sedici lingue, e sopra ognuno migliaia di scintille formano una bandiera che sventola.",
   newYearAct4:"Il nuovo anno",
-  newYearSummary4:"L’anno prende fuoco sopra la radura, versa scintille e si apre ancora una volta."
+  newYearSummary4:"L’anno prende fuoco sopra la radura, versa scintille e si apre ancora una volta.",
+  summonsName:"Duello degli evocati",
+  summonsStage:"Lago calmo di notte",
+  summonsSubtitle:"Una fenice contro un drago della tempesta",
+  summonsDescription:"Due spiriti di fiamma incidono segni ardenti in un lago notturno. I segni si uniscono in grandi anelli che si muovono a vicenda come una sola macchina. Nascono una fenice e un drago della tempesta, si inseguono, si artigliano e si bruciano. Un ultimo colpo lascia una sola luce sull’acqua.",
+  themeNightLake:"Lago notturno",
+  summonsAct1:"L’incantesimo",
+  summonsSummary1:"Ogni battito incide un segno nel lago. I segni si alzano e formano un anello.",
+  summonsAct2:"La macchina",
+  summonsSummary2:"Si costruiscono tre anelli più grandi. I due maggiori si toccano e si muovono a vicenda.",
+  summonsAct3:"Fuoco e tempesta",
+  summonsSummary3:"Una fenice esce dalla ruota di fuoco, un drago dalla ruota della tempesta.",
+  summonsAct4:"Artiglio contro artiglio",
+  summonsSummary4:"Si sfiorano sull’acqua, si afferrano con gli artigli e cadono.",
+  summonsAct5:"Fiume contro fiume",
+  summonsSummary5:"Due raggi sottili si incontrano e si aprono in fiumi. La sfera tra loro esplode.",
+  summonsAct6:"Una luce",
+  summonsSummary6:"Entrambi cadono dalle nuvole l’uno contro l’altra. Una piuma e una scintilla diventano una luce."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Muro di bandiere",
   flagFirework:"Fuoco d’artificio bandiera",
   wordsOfFire:"Parole di fuoco",
-  yearOfFire:"Anno in fiamme"
+  yearOfFire:"Anno in fiamme",
+  summonsDuel:"Duello degli evocati"
 }

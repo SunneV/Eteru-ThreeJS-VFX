@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Fekete sárkány születik egy viharfelhőben, és magával vonszolja.",
   fx5065Part2:"Zuhan, egyszer megfordul maga körül, és kitárja szárnyait a völgy fölött.",
   fx5065Part3:"Lehelete fényszálként kezdődik, aztán feltépi a földet.",
-  fx5065Part4:"A kráterben ér földet és felüvölt, a vihar pedig válaszol."
+  fx5065Part4:"A kráterben ér földet és felüvölt, a vihar pedig válaszol.",
+  fx5066:"Két lángszellem égő jeleket ír egy éjszakai tóba.",
+  fx5066Part2:"A jelek nagy gyűrűkké állnak össze, amelyek egyetlen gépként hajtják egymást.",
+  fx5066Part3:"Főnix és viharsárkány születik, üldözik, karmolják és égetik egymást.",
+  fx5066Part4:"Az utolsó csapás után egyetlen fény marad a víz fölött."
 }

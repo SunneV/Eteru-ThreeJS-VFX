@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Czarny smok rodzi się w burzowej chmurze i ciągnie ją za sobą.",
   fx5065Part2:"Spada, obraca się raz wokół siebie i rozkłada skrzydła nad doliną.",
   fx5065Part3:"Jego oddech zaczyna się jako nitka światła, a potem rozrywa ziemię.",
-  fx5065Part4:"Smok ląduje w kraterze i ryczy, a burza mu odpowiada."
+  fx5065Part4:"Smok ląduje w kraterze i ryczy, a burza mu odpowiada.",
+  fx5066:"Dwa duchy płomienia wypalają znaki na nocnym jeziorze.",
+  fx5066Part2:"Znaki łączą się w wielkie pierścienie, które napędzają się nawzajem jak jedna maszyna.",
+  fx5066Part3:"Rodzą się feniks i smok burzy, ścigają się, ścierają szponami i palą nawzajem.",
+  fx5066Part4:"Po ostatnim ciosie zostaje nad wodą jedno światło."
 }

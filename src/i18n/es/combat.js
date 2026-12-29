@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Felicitaciones al mundo",
   newYearSummary3:"El reloj se rompe. Los fuegos artificiales escriben la felicitación en dieciséis idiomas, y sobre cada una miles de chispas forman una bandera que ondea.",
   newYearAct4:"El año nuevo",
-  newYearSummary4:"El año prende sobre el claro, derrama chispas y se abre una vez más."
+  newYearSummary4:"El año prende sobre el claro, derrama chispas y se abre una vez más.",
+  summonsName:"Duelo de los invocados",
+  summonsStage:"Lago en calma de noche",
+  summonsSubtitle:"Un fénix contra un dragón de tormenta",
+  summonsDescription:"Dos espíritus de llama graban signos ardientes en un lago nocturno. Los signos se unen en grandes anillos que se mueven entre sí como una sola máquina. Nacen un fénix y un dragón de tormenta que se persiguen, se arañan y se queman. Un último golpe deja una sola luz sobre el agua.",
+  themeNightLake:"Lago nocturno",
+  summonsAct1:"La invocación",
+  summonsSummary1:"Cada compás graba un signo en el lago. Los signos se alzan y forman un anillo.",
+  summonsAct2:"La máquina",
+  summonsSummary2:"Se construyen tres anillos mayores. Los dos más grandes se tocan y se mueven entre sí.",
+  summonsAct3:"Fuego y tormenta",
+  summonsSummary3:"Un fénix sale de la rueda de fuego y un dragón de la rueda de tormenta.",
+  summonsAct4:"Garra contra garra",
+  summonsSummary4:"Se cruzan sobre el agua, se agarran con las garras y caen.",
+  summonsAct5:"Río contra río",
+  summonsSummary5:"Dos rayos finos se encuentran y se abren en ríos. La esfera entre ellos estalla.",
+  summonsAct6:"Una luz",
+  summonsSummary6:"Ambos caen desde las nubes uno contra otro. Una pluma y una chispa se vuelven una luz."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Muro de banderas",
   flagFirework:"Fuego artificial de bandera",
   wordsOfFire:"Palabras de fuego",
-  yearOfFire:"Año en llamas"
+  yearOfFire:"Año en llamas",
+  summonsDuel:"Duelo de los invocados"
 }

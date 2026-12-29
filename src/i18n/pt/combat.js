@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Votos para o mundo",
   newYearSummary3:"O relógio parte-se. Fogos de artifício escrevem os votos em dezasseis idiomas, e milhares de faíscas formam uma bandeira tremulante acima de cada um.",
   newYearAct4:"O ano novo",
-  newYearSummary4:"O ano pega fogo sobre a clareira, derrama faíscas e abre-se mais uma vez."
+  newYearSummary4:"O ano pega fogo sobre a clareira, derrama faíscas e abre-se mais uma vez.",
+  summonsName:"Duelo dos invocados",
+  summonsStage:"Lago calmo à noite",
+  summonsSubtitle:"Uma fénix contra um dragão da tempestade",
+  summonsDescription:"Dois espíritos de chama gravam sinais ardentes num lago noturno. Os sinais unem-se em grandes anéis que se movem entre si como uma só máquina. Nascem uma fénix e um dragão da tempestade, perseguem-se, agarram-se e queimam-se. Um último golpe deixa uma única luz sobre a água.",
+  themeNightLake:"Lago noturno",
+  summonsAct1:"A invocação",
+  summonsSummary1:"Cada batida grava um sinal no lago. Os sinais erguem-se e formam um anel.",
+  summonsAct2:"A máquina",
+  summonsSummary2:"Constroem-se três anéis maiores. Os dois maiores tocam-se e movem-se entre si.",
+  summonsAct3:"Fogo e tempestade",
+  summonsSummary3:"Uma fénix rompe da roda de fogo, um dragão da roda da tempestade.",
+  summonsAct4:"Garra contra garra",
+  summonsSummary4:"Cruzam-se sobre a água, prendem as garras e caem.",
+  summonsAct5:"Rio contra rio",
+  summonsSummary5:"Dois raios finos encontram-se e abrem-se em rios. A esfera entre eles explode.",
+  summonsAct6:"Uma luz",
+  summonsSummary6:"Ambos caem das nuvens um contra o outro. Uma pena e uma faísca tornam-se uma luz."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Parede de bandeiras",
   flagFirework:"Fogo de artifício da bandeira",
   wordsOfFire:"Palavras de fogo",
-  yearOfFire:"Ano em chamas"
+  yearOfFire:"Ano em chamas",
+  summonsDuel:"Duelo dos invocados"
 }

@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Černý drak se rodí v bouřkovém mraku a táhne ho za sebou.",
   fx5065Part2:"Padá, jednou se otočí kolem sebe a rozevře křídla nad údolím.",
   fx5065Part3:"Jeho dech začíná jako nitka světla a pak roztrhá zem.",
-  fx5065Part4:"Přistane v kráteru a zařve a bouře mu odpoví."
+  fx5065Part4:"Přistane v kráteru a zařve a bouře mu odpoví.",
+  fx5066:"Dva plamenní duchové vypalují znamení do nočního jezera.",
+  fx5066Part2:"Znamení se spojí ve velké prstence, které se navzájem pohánějí jako jeden stroj.",
+  fx5066Part3:"Zrodí se fénix a bouřkový drak, honí se, rvou se drápy a pálí jeden druhého.",
+  fx5066Part4:"Po posledním úderu zůstane nad vodou jediné světlo."
 }

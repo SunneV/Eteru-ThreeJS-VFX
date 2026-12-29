@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Vœux au monde entier",
   newYearSummary3:"L’horloge se brise. Des feux d’artifice écrivent les vœux en seize langues, et des milliers d’étincelles forment un drapeau flottant au-dessus de chacun.",
   newYearAct4:"La nouvelle année",
-  newYearSummary4:"L’année prend feu au-dessus de la clairière, verse des étincelles et s’ouvre encore une fois."
+  newYearSummary4:"L’année prend feu au-dessus de la clairière, verse des étincelles et s’ouvre encore une fois.",
+  summonsName:"Duel des invoqués",
+  summonsStage:"Lac calme la nuit",
+  summonsSubtitle:"Un phénix contre un dragon d’orage",
+  summonsDescription:"Deux esprits de flamme gravent des signes ardents dans un lac nocturne. Les signes s’assemblent en grands anneaux qui s’entraînent comme une seule machine. Un phénix et un dragon d’orage naissent, se poursuivent, s’agrippent et se brûlent. Un dernier coup ne laisse qu’une lumière au-dessus de l’eau.",
+  themeNightLake:"Lac nocturne",
+  summonsAct1:"L’incantation",
+  summonsSummary1:"Chaque temps grave un signe dans le lac. Les signes s’élèvent et forment un anneau.",
+  summonsAct2:"La machine",
+  summonsSummary2:"Trois anneaux plus grands se construisent. Les deux plus grands se touchent et s’entraînent.",
+  summonsAct3:"Feu et orage",
+  summonsSummary3:"Un phénix jaillit de la roue de feu, un dragon de la roue d’orage.",
+  summonsAct4:"Griffe contre griffe",
+  summonsSummary4:"Ils se croisent au ras de l’eau, s’agrippent et tombent.",
+  summonsAct5:"Fleuve contre fleuve",
+  summonsSummary5:"Deux rayons fins se rencontrent et deviennent des fleuves. La sphère entre eux explose.",
+  summonsAct6:"Une lumière",
+  summonsSummary6:"Tous deux tombent des nuages l’un sur l’autre. Une plume et une étincelle deviennent une lumière."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Mur de drapeaux",
   flagFirework:"Feu d’artifice drapeau",
   wordsOfFire:"Mots de feu",
-  yearOfFire:"Année en feu"
+  yearOfFire:"Année en feu",
+  summonsDuel:"Duel des invoqués"
 }

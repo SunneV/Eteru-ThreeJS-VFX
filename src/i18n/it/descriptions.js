@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Un drago nero nasce in una nube temporalesca e la trascina con sé.",
   fx5065Part2:"Cade, gira una volta su sé stesso e spalanca le ali sopra la valle.",
   fx5065Part3:"Il suo soffio comincia come un filo di luce, poi squarcia la terra.",
-  fx5065Part4:"Atterra nel cratere e ruggisce, e la tempesta risponde."
+  fx5065Part4:"Atterra nel cratere e ruggisce, e la tempesta risponde.",
+  fx5066:"Due spiriti di fiamma incidono segni ardenti in un lago notturno.",
+  fx5066Part2:"I segni si uniscono in grandi anelli che si muovono a vicenda come una sola macchina.",
+  fx5066Part3:"Nascono una fenice e un drago della tempesta, si inseguono, si artigliano e si bruciano.",
+  fx5066Part4:"Un ultimo colpo lascia una sola luce sull’acqua."
 }

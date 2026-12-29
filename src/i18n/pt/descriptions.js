@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Um dragão negro nasce numa nuvem de tempestade e arrasta-a consigo.",
   fx5065Part2:"Cai, dá uma volta sobre si mesmo e abre as asas sobre o vale.",
   fx5065Part3:"O seu sopro começa como um fio de luz e depois rasga o chão.",
-  fx5065Part4:"Pousa na cratera e ruge, e a tempestade responde."
+  fx5065Part4:"Pousa na cratera e ruge, e a tempestade responde.",
+  fx5066:"Dois espíritos de chama gravam sinais ardentes num lago noturno.",
+  fx5066Part2:"Os sinais unem-se em grandes anéis que se movem entre si como uma só máquina.",
+  fx5066Part3:"Nascem uma fénix e um dragão da tempestade, perseguem-se, agarram-se e queimam-se.",
+  fx5066Part4:"Um último golpe deixa uma única luz sobre a água."
 }

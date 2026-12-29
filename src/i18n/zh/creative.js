@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"立柱倒塌",
   quietMoon:"寂静月光",
   twelveTicks:"十二次滴答",
-  roundTheWorld:"环游世界"
+  roundTheWorld:"环游世界",
+  theDuel:"对决"
 }

@@ -749,7 +749,24 @@ export const scenesCatalog={
   newYearAct3:"Přání celému světu",
   newYearSummary3:"Hodiny se rozpadnou. Ohňostroje píší přání v šestnácti jazycích a nad každým tisíce jisker vytvoří vlající vlajku.",
   newYearAct4:"Rok je tady",
-  newYearSummary4:"Nad mýtinou vzplane rok, sype jiskry a otevře se ještě jednou."
+  newYearSummary4:"Nad mýtinou vzplane rok, sype jiskry a otevře se ještě jednou.",
+  summonsName:"Souboj přivolaných",
+  summonsStage:"Klidné jezero v noci",
+  summonsSubtitle:"Fénix proti bouřkovému drakovi",
+  summonsDescription:"Dva plamenní duchové vypalují znamení do nočního jezera. Znamení se spojí ve velké prstence, které se navzájem pohánějí jako jeden stroj. Zrodí se fénix a bouřkový drak, honí se, rvou se drápy a pálí jeden druhého. Po posledním úderu zůstane nad vodou jediné světlo.",
+  themeNightLake:"Noční jezero",
+  summonsAct1:"Zaříkání",
+  summonsSummary1:"Každá doba vypálí do jezera znamení. Znamení se zvednou a spojí v prstenec.",
+  summonsAct2:"Stroj",
+  summonsSummary2:"Vzniknou tři větší prstence. Dva největší se dotknou a pohánějí se navzájem.",
+  summonsAct3:"Oheň a bouře",
+  summonsSummary3:"Fénix se vyrve z kola ohně, drak z kola bouře.",
+  summonsAct4:"Dráp proti drápu",
+  summonsSummary4:"Minou se nad vodou, zaklesnou se drápy a padají.",
+  summonsAct5:"Řeka proti řece",
+  summonsSummary5:"Dva tenké paprsky se setkají a změní se v řeky. Koule mezi nimi vybuchne.",
+  summonsAct6:"Jedno světlo",
+  summonsSummary6:"Oba se z mraků vrhnou proti sobě. Pero a jiskra se stanou jedním světlem."
 }
 
 export const scenesComponents={
@@ -890,5 +907,6 @@ export const scenesComponents={
   flagWall:"Stěna vlajek",
   flagFirework:"Vlajkový ohňostroj",
   wordsOfFire:"Ohnivá slova",
-  yearOfFire:"Hořící rok"
+  yearOfFire:"Hořící rok",
+  summonsDuel:"Souboj přivolaných"
 }

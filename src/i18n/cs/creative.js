@@ -1844,5 +1844,6 @@ export const nodesShots={
   columnsDown:"Sloupy padají",
   quietMoon:"Tichý měsíc",
   twelveTicks:"Dvanáct tiknutí",
-  roundTheWorld:"Kolem světa"
+  roundTheWorld:"Kolem světa",
+  theDuel:"Souboj"
 }

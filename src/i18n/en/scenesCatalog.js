@@ -105,5 +105,22 @@ export default {
   newYearAct3:'Greetings to the world',
   newYearSummary3:'The clock breaks. Fireworks write Happy New Year in sixteen languages, and thousands of sparks form a waving flag above every greeting.',
   newYearAct4:'The new year',
-  newYearSummary4:'The year catches fire over the clearing, pours sparks and opens once more.'
+  newYearSummary4:'The year catches fire over the clearing, pours sparks and opens once more.',
+  summonsName:'Duel of the Summons',
+  summonsStage:'Still Lake at Night',
+  summonsSubtitle:'A phoenix against a storm dragon',
+  summonsDescription:'Two spirits of flame write burning signs into a night lake. The signs lock into great rings that drive each other like one machine. A phoenix and a storm dragon are born, race, claw and burn at each other. One last blow leaves a single light over the water.',
+  themeNightLake:'Night lake',
+  summonsAct1:'The incantation',
+  summonsSummary1:'Every beat burns a sign into the lake. The signs rise and lock into a ring.',
+  summonsAct2:'The machine',
+  summonsSummary2:'Three greater rings are built. The greatest two touch and drive each other.',
+  summonsAct3:'Fire and storm',
+  summonsSummary3:'A phoenix tears out of the wheel of fire, a dragon out of the wheel of storm.',
+  summonsAct4:'Claw in claw',
+  summonsSummary4:'They race past each other over the water, lock their claws and fall.',
+  summonsAct5:'River against river',
+  summonsSummary5:'Two thin rays meet and open into rivers. The ball between them goes off.',
+  summonsAct6:'One light',
+  summonsSummary6:'Both fall into each other out of the clouds. A feather and a spark become one light.'
 }

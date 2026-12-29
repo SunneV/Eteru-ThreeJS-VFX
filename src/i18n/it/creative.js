@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"Crollano le colonne",
   quietMoon:"Luna silenziosa",
   twelveTicks:"Dodici rintocchi",
-  roundTheWorld:"Intorno al mondo"
+  roundTheWorld:"Intorno al mondo",
+  theDuel:"Il duello"
 }

@@ -757,7 +757,24 @@ export const scenesCatalog={
   newYearAct3:"Życzenia dla świata",
   newYearSummary3:"Zegar się rozpada. Fajerwerki wypisują życzenia w szesnastu językach, a nad każdymi tysiące iskier układają powiewającą flagę.",
   newYearAct4:"Nowy rok",
-  newYearSummary4:"Nad polaną zapala się rok, sypie iskrami i wybucha jeszcze raz."
+  newYearSummary4:"Nad polaną zapala się rok, sypie iskrami i wybucha jeszcze raz.",
+  summonsName:"Pojedynek przywołanych",
+  summonsStage:"Spokojne jezioro nocą",
+  summonsSubtitle:"Feniks przeciw smokowi burzy",
+  summonsDescription:"Dwa duchy płomienia wypalają znaki na nocnym jeziorze. Znaki łączą się w wielkie pierścienie, które napędzają się nawzajem jak jedna maszyna. Rodzą się feniks i smok burzy, ścigają się, ścierają szponami i palą nawzajem. Po ostatnim ciosie zostaje nad wodą jedno światło.",
+  themeNightLake:"Nocne jezioro",
+  summonsAct1:"Inkantacja",
+  summonsSummary1:"Każde uderzenie muzyki wypala znak na jeziorze. Znaki unoszą się i łączą w pierścień.",
+  summonsAct2:"Maszyna",
+  summonsSummary2:"Powstają trzy większe pierścienie. Dwa największe stykają się i napędzają nawzajem.",
+  summonsAct3:"Ogień i burza",
+  summonsSummary3:"Feniks wyrywa się z koła ognia, smok z koła burzy.",
+  summonsAct4:"Szpon w szpon",
+  summonsSummary4:"Mijają się tuż nad wodą, sczepiają szponami i spadają.",
+  summonsAct5:"Rzeka przeciw rzece",
+  summonsSummary5:"Dwa cienkie promienie spotykają się i zmieniają w rzeki. Kula między nimi wybucha.",
+  summonsAct6:"Jedno światło",
+  summonsSummary6:"Oba wpadają na siebie z chmur. Pióro i iskra stają się jednym światłem."
 }
 
 export const scenesComponents={
@@ -898,5 +915,6 @@ export const scenesComponents={
   flagWall:"Ściana flag",
   flagFirework:"Fajerwerk w barwach flagi",
   wordsOfFire:"Ogniste słowa",
-  yearOfFire:"Płonący rok"
+  yearOfFire:"Płonący rok",
+  summonsDuel:"Pojedynek przywołanych"
 }

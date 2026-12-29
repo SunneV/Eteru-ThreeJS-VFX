@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Jókívánság a világnak",
   newYearSummary3:"Az óra széttörik. A tűzijáték tizenhat nyelven írja ki a jókívánságot, és mindegyik fölött szikrák ezrei formálnak lobogó zászlót.",
   newYearAct4:"Az új év",
-  newYearSummary4:"A tisztás fölött lángra kap az év, szikrákat ont, és még egyszer kinyílik."
+  newYearSummary4:"A tisztás fölött lángra kap az év, szikrákat ont, és még egyszer kinyílik.",
+  summonsName:"A megidézettek párbaja",
+  summonsStage:"Csendes tó éjjel",
+  summonsSubtitle:"Főnix a viharsárkány ellen",
+  summonsDescription:"Két lángszellem égő jeleket ír egy éjszakai tóba. A jelek nagy gyűrűkké állnak össze, amelyek egyetlen gépként hajtják egymást. Főnix és viharsárkány születik, üldözik, karmolják és égetik egymást. Az utolsó csapás után egyetlen fény marad a víz fölött.",
+  themeNightLake:"Éjszakai tó",
+  summonsAct1:"Az idézés",
+  summonsSummary1:"Minden ütem jelet éget a tóba. A jelek felemelkednek és gyűrűvé záródnak.",
+  summonsAct2:"A gép",
+  summonsSummary2:"Három nagyobb gyűrű épül. A két legnagyobb összeér és hajtja egymást.",
+  summonsAct3:"Tűz és vihar",
+  summonsSummary3:"Főnix tör ki a tűz kerekéből, sárkány a vihar kerekéből.",
+  summonsAct4:"Karom a karomban",
+  summonsSummary4:"Elszáguldanak egymás mellett a víz fölött, összeakasztják karmaikat és zuhannak.",
+  summonsAct5:"Folyó a folyó ellen",
+  summonsSummary5:"Két vékony sugár találkozik és folyóvá tágul. A köztük lévő gömb felrobban.",
+  summonsAct6:"Egyetlen fény",
+  summonsSummary6:"Mindketten a felhőkből zuhannak egymásra. Egy toll és egy szikra egyetlen fénnyé válik."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Zászlófal",
   flagFirework:"Zászlós tűzijáték",
   wordsOfFire:"Tűzszavak",
-  yearOfFire:"Lángoló év"
+  yearOfFire:"Lángoló év",
+  summonsDuel:"A megidézettek párbaja"
 }

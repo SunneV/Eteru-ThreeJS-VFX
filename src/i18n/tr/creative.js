@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"Sütunlar yıkılıyor",
   quietMoon:"Sessiz ay ışığı",
   twelveTicks:"On iki tik",
-  roundTheWorld:"Dünyanın çevresinde"
+  roundTheWorld:"Dünyanın çevresinde",
+  theDuel:"Düello"
 }

@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"Ledőlnek az oszlopok",
   quietMoon:"Csendes holdfény",
   twelveTicks:"Tizenkét kattanás",
-  roundTheWorld:"A világ körül"
+  roundTheWorld:"A világ körül",
+  theDuel:"A párbaj"
 }

@@ -1852,5 +1852,6 @@ export const nodesShots={
   columnsDown:"Падают колонны",
   quietMoon:"Тихая луна",
   twelveTicks:"Двенадцать ударов",
-  roundTheWorld:"Вокруг света"
+  roundTheWorld:"Вокруг света",
+  theDuel:"Дуэль"
 }

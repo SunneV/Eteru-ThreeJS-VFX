@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"世界への挨拶",
   newYearSummary3:"時計が砕けます。花火が十六の言語で新年の挨拶を書き、その上で何千もの火花がはためく旗を形づくります。",
   newYearAct4:"新しい年",
-  newYearSummary4:"空き地の上で年の数字が燃え上がり、火花を降らせ、もう一度開きます。"
+  newYearSummary4:"空き地の上で年の数字が燃え上がり、火花を降らせ、もう一度開きます。",
+  summonsName:"召喚獣の決闘",
+  summonsStage:"夜の静かな湖",
+  summonsSubtitle:"不死鳥対嵐の竜",
+  summonsDescription:"炎の精霊ふたりが、夜の湖に燃える印を刻む。印は巨大な環となって噛み合い、ひとつの機械のように互いを回す。不死鳥と嵐の竜が生まれ、追い、爪を交え、焼き合う。最後の一撃のあと、水の上に光がひとつ残る。",
+  themeNightLake:"夜の湖",
+  summonsAct1:"詠唱",
+  summonsSummary1:"一拍ごとに湖へ印が焼きつく。印は浮かび上がり、環に組み上がる。",
+  summonsAct2:"機械",
+  summonsSummary2:"さらに大きな環が三つ組まれる。最大の二つが触れ合い、互いを回す。",
+  summonsAct3:"炎と嵐",
+  summonsSummary3:"炎の輪から不死鳥が、嵐の輪から竜が飛び出す。",
+  summonsAct4:"爪と爪",
+  summonsSummary4:"水面すれすれですれ違い、爪を組んで落ちていく。",
+  summonsAct5:"奔流対奔流",
+  summonsSummary5:"細い光が二つぶつかり、奔流へと広がる。間の球が爆発する。",
+  summonsAct6:"ひとつの光",
+  summonsSummary6:"両者は雲の上から激突する。羽根と火花がひとつの光になる。"
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"旗の壁",
   flagFirework:"旗の花火",
   wordsOfFire:"炎の言葉",
-  yearOfFire:"燃える年"
+  yearOfFire:"燃える年",
+  summonsDuel:"召喚獣の決闘"
 }

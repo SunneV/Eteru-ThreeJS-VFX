@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Un dragón negro nace en una nube de tormenta y la arrastra consigo.",
   fx5065Part2:"Cae, gira una vez sobre sí mismo y abre las alas sobre el valle.",
   fx5065Part3:"Su aliento empieza como un hilo de luz y luego desgarra la tierra.",
-  fx5065Part4:"Aterriza en el cráter y ruge, y la tormenta responde."
+  fx5065Part4:"Aterriza en el cráter y ruge, y la tormenta responde.",
+  fx5066:"Dos espíritus de llama graban signos ardientes en un lago nocturno.",
+  fx5066Part2:"Los signos se unen en grandes anillos que se mueven entre sí como una sola máquina.",
+  fx5066Part3:"Nacen un fénix y un dragón de tormenta que se persiguen, se arañan y se queman.",
+  fx5066Part4:"Un último golpe deja una sola luz sobre el agua."
 }

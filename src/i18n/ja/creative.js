@@ -1836,5 +1836,6 @@ export const nodesShots={
   columnsDown:"柱が崩れる",
   quietMoon:"静かな月",
   twelveTicks:"十二の刻",
-  roundTheWorld:"世界をめぐる"
+  roundTheWorld:"世界をめぐる",
+  theDuel:"決闘"
 }

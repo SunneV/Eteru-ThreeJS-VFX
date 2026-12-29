@@ -745,7 +745,24 @@ export const scenesCatalog={
   newYearAct3:"Dünyaya dilekler",
   newYearSummary3:"Saat kırılır. Havai fişekler yeni yıl dileğini on altı dilde yazar ve her dileğin üstünde binlerce kıvılcım dalgalanan bir bayrak oluşturur.",
   newYearAct4:"Yeni yıl geldi",
-  newYearSummary4:"Açıklığın üstünde yıl alev alır, kıvılcımlar döker ve bir kez daha açılır."
+  newYearSummary4:"Açıklığın üstünde yıl alev alır, kıvılcımlar döker ve bir kez daha açılır.",
+  summonsName:"Çağrılanların Düellosu",
+  summonsStage:"Gece Durgun Göl",
+  summonsSubtitle:"Anka fırtına ejderhasına karşı",
+  summonsDescription:"İki alev ruhu gece gölüne yanan işaretler yazar. İşaretler, birbirini tek bir makine gibi döndüren büyük halkalara kenetlenir. Bir anka ile bir fırtına ejderhası doğar, kovalaşır, pençeleşir ve birbirini yakar. Son darbe suyun üzerinde tek bir ışık bırakır.",
+  themeNightLake:"Gece gölü",
+  summonsAct1:"Büyü",
+  summonsSummary1:"Her vuruş göle bir işaret yakar. İşaretler yükselir ve bir halkaya kenetlenir.",
+  summonsAct2:"Makine",
+  summonsSummary2:"Üç büyük halka kurulur. En büyük ikisi birbirine değer ve birbirini döndürür.",
+  summonsAct3:"Ateş ve fırtına",
+  summonsSummary3:"Ateş çarkından bir anka, fırtına çarkından bir ejderha fırlar.",
+  summonsAct4:"Pençe pençeye",
+  summonsSummary4:"Suyun üzerinde birbirlerinin yanından geçer, pençelerini kenetler ve düşerler.",
+  summonsAct5:"Nehre karşı nehir",
+  summonsSummary5:"İki ince ışın buluşur ve nehirlere dönüşür. Aralarındaki küre patlar.",
+  summonsAct6:"Tek ışık",
+  summonsSummary6:"İkisi bulutlardan birbirinin üzerine düşer. Bir tüy ile bir kıvılcım tek ışık olur."
 }
 
 export const scenesComponents={
@@ -886,5 +903,6 @@ export const scenesComponents={
   flagWall:"Bayrak duvarı",
   flagFirework:"Bayrak havai fişeği",
   wordsOfFire:"Ateşten sözler",
-  yearOfFire:"Yanan Yıl"
+  yearOfFire:"Yanan Yıl",
+  summonsDuel:"Çağrılanların Düellosu"
 }

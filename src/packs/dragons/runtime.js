@@ -18,6 +18,7 @@ import {STORM,TARGET,eased,held,strokes} from './timing.js'
 import {strokeSum} from '../../core/formKit/birdWings.js'
 import {dragonTrail} from './trail.js'
 import {dragonWings} from './wings.js'
+import {frameDuel,renderDuel} from './duel/duel.js'
 
 const {take,forms,leaves,opens,brakes,lands,slams,charges,roars,spits,widens,spent,quiet,leaps,gone}=STORM
 const HIPS=new Vector3(0,0,-1.3),THROAT=new Vector3(0,-.15,4.6)
@@ -29,7 +30,7 @@ function pictureOf(T,contact){
   const slam=T<slams?0:Math.exp(-(T-slams)*3.2),breath=breathOf(T),burst=Math.max(T<widens?0:Math.exp(-(T-widens)*2.6),T<spent?0:Math.exp(-(T-spent)*2.8)),lull=(from,to,much)=>much*eased(from,to,T)*(1-eased(to,to+.07,T))
   // Every flash blinds for a moment, then the eye has closed and opens slowly.
   const blind=(from,much)=>{const b=T-from;return b<0?1:1+much*(.8*Math.exp(-((b/.045)**2))-.36*eased(.05,.2,b)*(1-eased(.3,1.1,b)))}
-  return {exposureBoost:blind(widens,.7)*blind(spent,1)*blind(slams,.8),bloomSpike:.45*Math.exp(-(((T-spent)/.08)**2))+.3*Math.exp(-(((T-slams)/.07)**2)),hush:Math.max(lull(opens-.55,opens+.1,.42),lull(lands-.6,slams-.08,.5),lull(charges+.6,spits,.45),lull(spits+.04,widens-.02,.78),lull(roars-.8,roars-.08,.55)),shaft:.30*slam+.34*burst+.10*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)+(T<widens?0:.45*Math.exp(-(T-widens)*5.6))+(T<spent?0:.5*Math.exp(-(T-spent)*5))}
+  return {exposureBoost:blind(spits+.06,.6)*blind(widens,.7)*blind(spent,1)*blind(slams,.8),bloomSpike:.34*Math.exp(-(((T-spits-.08)/.07)**2))+.45*Math.exp(-(((T-spent)/.08)**2))+.3*Math.exp(-(((T-slams)/.07)**2)),hush:Math.max(lull(opens-.55,opens+.1,.42),lull(lands-.6,slams-.08,.5),lull(charges+.6,spits,.45),lull(spits+.16,widens-.02,.62),lull(roars-.8,roars-.08,.55)),shaft:.30*slam+.34*burst+.10*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)+(T<widens?0:.45*Math.exp(-(T-widens)*5.6))+(T<spent?0:.5*Math.exp(-(T-spent)*5))}
 }
 const sizeOf=s=>SCALE*(s.spellReach??1)*(s.girth??1)
 
@@ -93,4 +94,5 @@ function frame(s,p){
   return {eye:eye.map(v=>v*size),aim:aim.map(v=>v*size),lens,fitLens:1.05,bank,rush:0,half:Math.hypot(...far)*size*Math.tan(lens*Math.PI/360)}
 }
 const camera={story:true,rail:true,frame,overview:s=>frame({...s,viewMode:'normal'},.68),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]}
-export default definePackRuntime({key:'dragons',kinds:[defineRuntime({kind:'dragon',render,camera,look:{glow:2,light:6},loopRestart:true})]})
+export default definePackRuntime({key:'dragons',kinds:[defineRuntime({kind:'dragon',render,camera,look:{glow:2,light:6},loopRestart:true}),
+  defineRuntime({kind:'summons',render:renderDuel,camera:{story:true,rail:true,frame:frameDuel,overview:s=>frameDuel(s,.5),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]},look:{glow:2,light:6},loopRestart:true})]})

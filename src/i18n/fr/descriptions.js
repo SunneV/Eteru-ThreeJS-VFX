@@ -3256,5 +3256,9 @@ export const prose={
   fx5065:"Un dragon noir naît dans un nuage d’orage et l’entraîne avec lui.",
   fx5065Part2:"Il tombe, tourne une fois sur lui-même et ouvre ses ailes au-dessus de la vallée.",
   fx5065Part3:"Son souffle commence comme un fil de lumière, puis déchire le sol.",
-  fx5065Part4:"Il se pose dans le cratère et rugit, et l’orage répond."
+  fx5065Part4:"Il se pose dans le cratère et rugit, et l’orage répond.",
+  fx5066:"Deux esprits de flamme gravent des signes ardents dans un lac nocturne.",
+  fx5066Part2:"Les signes s’assemblent en grands anneaux qui s’entraînent comme une seule machine.",
+  fx5066Part3:"Un phénix et un dragon d’orage naissent, se poursuivent, s’agrippent et se brûlent.",
+  fx5066Part4:"Un dernier coup ne laisse qu’une lumière au-dessus de l’eau."
 }
