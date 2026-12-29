@@ -5,7 +5,7 @@ import {BEAT,DUEL,PITCH,RINGS,eased,struck} from './score.js'
 // What opens inside the great wheels: two throats that go deep behind them. In
 // the left one a fire turns, in the right one the cloud of the storm that is
 // sucked in from the sky. Out of them come the two that are called.
-const {meets,hushes,bird,dragon,stops,charges,take}=DUEL
+const {meets,hushes,bird,dragon,rushes}=DUEL
 const WIDE=RINGS[3].radius-RINGS[3].wide*.42,DEEP=19,f=x=>x.toFixed(3)
 // How far a throat is open. It first draws all light in and closes, then it is
 // torn open in one blow.
@@ -13,7 +13,7 @@ export const openOf=(storm,T)=>{
   const at=storm?dragon:bird,u=T-(storm?bird+.12:bird-.02),draws=.34*eased(meets+BEAT,hushes-.2,T)*(1-eased(hushes-.1,hushes+.22,T))
   // The cloud is seen turning for a bar before the dragon breaks through it.
   const grown=u<=0?0:storm?.72*(1-Math.exp(-u*2.6))+.30*(T>at?1-Math.exp(-(T-at)*9)*Math.cos((T-at)*16):0):1-Math.exp(-u*6.5)*Math.cos(u*11)
-  return Math.max(draws,grown*(1-eased(charges-.9,charges+.7,T)))
+  return Math.max(draws,grown*(1-eased(rushes-1.6,rushes+.6,T)))
 }
 const throat=grit+`
 uniform float uT;
@@ -77,6 +77,14 @@ vec4 paint(Hit h){
   // At its mouth it frays into rags instead of ending in a circle.
   float edge=h.uv.y*9.+1.1*(b.x-.5)+.9*(c.x-.5);
   cover=smoothstep(.05,.75,edge)*smoothstep(0.,.10,vHere);
+  // Seen from behind it is no funnel of cloth: smoke covers its back, and it is
+  // torn away long before its end. Seen from the front it stays whole.
+  float back=smoothstep(-.05,.30,dot(normalize(vec3(normalize(h.pos.xy-uGate[int(h.seat.x)].xy),-.45)),normalize(cameraPosition-h.pos)));
+  float far1=d+.62*(a.x-.5)+.42*(b.x-.5)+.22*(c.x-.5);
+  col=mix(col,(storm?vec3(.020,.026,.038):vec3(.020,.015,.013))*(.6+1.2*fold)+col*.55*smoothstep(.50,.34,fold),back*.82);
+  vec3 stands=normalize(cameraPosition-uGate[int(h.seat.x)].xyz);
+  float aside=max(back,1.-smoothstep(.45,.80,stands.z));
+  cover*=1.-smoothstep(mix(.90,.14,aside),mix(1.02,.42,aside),far1)*mix(step(.8,d),1.,aside);
   return vec4(col,cover);
 }
 `
@@ -111,4 +119,3 @@ export function castGates(group,{roll,uniforms,detail,sides=[0,1]}){
     own.uHeat.value[0]=.35+1.4*struck(bird,.55,T);own.uHeat.value[1]=.30+1.6*struck(dragon,.5,T)+.5*struck(bird+.12,.5,T)
   }
 }
-export {stops,take}

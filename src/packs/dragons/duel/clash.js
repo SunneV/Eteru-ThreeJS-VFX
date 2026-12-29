@@ -1,171 +1,77 @@
-import {AdditiveBlending,Vector3,Vector4} from 'three'
-import {copiesOf,motes,surface} from '../../../core/formKit/index.js'
+import {Vector3} from 'three'
 import {createDetonation} from '../../../core/matter/detonation.js'
 import {createPressure} from '../../../core/matter/pressure.js'
-import {grit,gritTile} from '../../../core/matter/grit.js'
-import {heat} from '../../../core/matter/fire.js'
-import {beamTarget,birdAt,clashAt,dragonAt} from './flights.js'
-import {DUEL,clears,eased,held,struck} from './score.js'
+import {beams} from './beams.js'
+import {bursts} from './burst.js'
+import {columns} from './columns.js'
+import {cometList,featherList,missiles} from './feathers.js'
+import {maelstrom} from './maelstrom.js'
+import {sparks} from './sparks.js'
+import {streaks} from './streaks.js'
+import {BOLTS_AT,wards} from './wards.js'
+import {waterList} from './water.js'
+import {BIRD_LIVES,DRAGON_LIVES,HITS,SHOTS,birdAt,clashAt,dragonAt,lifeAt,middle,pastAt,sweptAt} from './flights.js'
+import {DUEL,PITCH,clears,eased,held,struck} from './score.js'
 
-// Where both powers meet: a needle from each, then in one blow the whole width
-// of two rivers, the ball between them that goes to and fro, half fire and half
-// storm, and what is left of all that holds it when it goes off.
-const {take,bird,dragon,stops,passes,misses,above,parts,spits,widens,cracks,bursts,hits}=DUEL
-const f=x=>x.toFixed(3)
-export const both=heat.replace('uniform vec3 deep,body,glow;','uniform vec3 deep,body,glow,deep2,body2,glow2;')
-const beam=grit+`
-uniform float uT;
-// Place and how wide open, target and how much of it is there. 0 fire, 1 storm.
-uniform vec4 uFrom[2],uTo[2];
-varying float vFar,vOpen,vLeft,vPower;
-vec3 surface(vec2 u){
-  int s=int(seat.x);
-  vec3 at=uFrom[s].xyz,to=uTo[s].xyz,z=to-at;
-  vOpen=uFrom[s].w;vPower=uTo[s].w;
-  if(vPower<=.01)return vec3(0.,-99.,0.);
-  float whole=length(z),d=u.y*whole,a=u.x*6.2832,k=u.y,l=seat.y;z/=whole;
-  vec3 x=normalize(cross(z,vec3(.13,1.,.2))),y=cross(x,z);
-  vFar=d;vLeft=whole-d;
-  float lump=grit(vec3(d*.13-uT*6.5,l*3.+float(s)*7.,1.)).x,rough=grit(vec3(cos(a)*.8,sin(a)*.8+l*3.,d*.18-uT*7.6)).x-.5,age=max(0.,uT-${f(widens)});
-  float full=mix(.34,1.75,smoothstep(0.,.32,k))*(1.+.12*k)*(.80+.42*lump)*(1.+.65*exp(-age*7.)+.05*sin(uT*47.));
-  float wide=mix(.050+.02*k,full,vOpen)*mix(1.,mix(1.5,2.2,step(1.5,l))+1.3*rough,step(.5,l));
-  // Against the other one it is dammed up and runs apart.
-  wide*=1.+(l<.5?.9:.5)*vOpen*smoothstep(whole*.24,0.,vLeft);
-  vec3 off=(grit(vec3(d*.07-uT*3.2,4.+float(s),2.)).xyz-.5)*sin(3.1416*k)*1.2*vOpen;
-  return at+z*d+off+(x*cos(a)+y*sin(a))*wide;
+// Everything both strike each other with: every blow with its burst, its sparks
+// and the air it presses out, feathers, needles, the flame, beam after beam and
+// the two rivers that wind themselves into a whirl. What hits the lake throws
+// it up.
+const {bird,dragon,meetsA,sweeps,swept,flames,breaks,crash,widens,gears,bursts:goesOff,reborn,last}=DUEL,NEEDLES=widens-1.6
+const X=new Vector3(1,0,0)
+// The blows in their order, as the bursts, the sparks and the shells need them.
+const blowList=()=>{
+  const list=HITS.map(([t,k])=>{
+    const at=middle(t,new Vector3()),way=birdAt(t-.01,new Vector3()).sub(birdAt(t-.06,new Vector3()))
+    if(way.length()<.4)way.copy(dragonAt(t,new Vector3())).sub(at)
+    return {t,k,at,way:way.normalize(),size:9.5*k,lasts:1.5*k,spray:9.5*k,power:1}
+  })
+  list.push({t:meetsA,k:.8,at:new Vector3(0,2.7,1.2),way:X.clone(),size:5.2,lasts:1.3,spray:6,power:.8},{t:goesOff,k:4,at:clashAt(goesOff,new Vector3()),way:new Vector3(.94,.10,-.32).normalize(),size:30,lasts:1.25,spray:17,power:1.5})
+  Object.assign(list.find(b=>b.t===last),{size:24,lasts:1.1,spray:16,power:1.5})
+  Object.assign(list.find(b=>b.t===crash),{size:0,spray:15})
+  return list.sort((a,b)=>a.t-b.t)
 }
-`
-const beamPaint=grit+both+`
-uniform float uT;
-varying float vFar,vOpen,vLeft,vPower;
-vec4 paint(Hit h){
-  bool storm=h.seat.x>.5;
-  float nv=abs(dot(h.normal,h.view)),a=h.uv.x*6.2832,twist=a+vFar*.34*(storm?1.:-.6)-uT*9.,l=h.seat.y;
-  vec4 n=grit(vec3(cos(twist)*1.1,sin(twist)*1.1,vFar*.16-uT*8.5)),m=grit(vec3(cos(twist)*2.7+n.x,sin(twist)*2.7,vFar*.48-uT*15.)),e=grit(vec3(cos(twist)*6.+m.x,sin(twist)*6.,vFar*1.1-uT*24.));
-  float seen=smoothstep(1.5,6.,distance(cameraPosition,h.pos)),p;
-  vec3 col;
-  if(l<.5){
-    float hot=smoothstep(.22,1.02,nv+.60*(m.x-.5)-.40*smoothstep(.48,.80,n.y)+.25*(e.x-.5));
-    p=smoothstep(0.,.45,nv);
-    // The needle is white all through.
-    hot=mix(1.,hot,vOpen);
-    if(storm)col=mix(mix(deep2,body2,.75)*1.25,vec3(.62,.90,1.30)*1.55,hot*hot);
-    // A river of fire has red banks and dark folds in it.
-    else{col=heated(.36+1.02*hot*hot);p*=mix(1.,.62+.38*smoothstep(.15,.6,hot),vOpen);}
-  }else{
-    float outer=step(1.5,l);
-    if(storm){
-      float thread=smoothstep(.15,.02,abs(n.x-.5))*.9+smoothstep(.11,.0,abs(m.y-.5))*.6;
-      p=pow(nv,1.3)*(thread*2.4*smoothstep(.3,.55,m.z)*mix(1.,.55,outer)+mix(.20,.05,outer))*vOpen;
-      col=mix(deep2*1.6+body2*.6,vec3(.55,.88,1.35),thread*.6);
-    }else{
-      // Rags of flame that are torn off along it.
-      float rag=smoothstep(.40,.72,.6*n.x+.3*m.x+.2*e.x);
-      p=pow(nv,1.2)*rag*mix(1.3,.75,outer)*vOpen;
-      col=heated(.22+.75*rag*(.5+.6*m.y)*mix(1.,.8,outer));
-    }
-    p*=smoothstep(.2,3.5,vLeft);
-  }
-  p*=vPower*seen;
-  return vec4(col*p,min(1.,p));
-}
-`
-// The ball. seat.x 0 the heart, 1 the shell that is torn off it.
-const ball=grit+`
-uniform float uT;
-uniform vec4 uBall;
-varying vec3 vWay;
-varying float vHigh;
-vec3 surface(vec2 u){
-  if(uBall.w<.02)return vec3(0.,-99.,0.);
-  float a=u.x*6.2832,b=(u.y-.5)*3.1416;
-  vec3 n=vec3(sin(b),cos(b)*cos(a),cos(b)*sin(a));
-  vWay=n;
-  vec4 g=grit(n*1.7+vec3(uT*2.1,0.,seat.x*4.)),h=grit(n*4.4+(g.yzw-.5)*1.4-vec3(0.,uT*3.3,0.)),e=grit(n*10.+(h.yzw-.5)*1.2+uT*2.);
-  vHigh=.55*g.x+.30*h.x+.15*e.x;
-  // Both press it flat between them, it breaks out to the sides.
-  vec3 shape1=vec3(.80,1.12,1.12)+(seat.x>.5?.30:0.);
-  return uBall.xyz+n*shape1*uBall.w*(.62+.85*vHigh+(seat.x>.5?.55*max(0.,h.y-.5):0.));
-}
-`
-const ballPaint=grit+both+`
-uniform float uT;
-uniform vec4 uBall;
-varying vec3 vWay;
-varying float vHigh;
-vec4 paint(Hit h){
-  float nv=abs(dot(h.normal,h.view));
-  vec4 g=grit(vWay*2.3+vec3(0.,-uT*1.9,uT)),m=grit(vWay*6.1+(g.yzw-.5)*1.6+vec3(uT*3.,0.,0.));
-  // The border between them is a storm of its own.
-  float side=vWay.x+.75*(g.x-.5)+.45*(m.x-.5),storm=smoothstep(-.05,.05,side),seam=exp(-abs(side)*9.),fold=smoothstep(.62,.38,.6*vHigh+.4*m.y);
-  float hot=.35+.95*fold+.4*(m.z-.5)+1.0*seam;
-  vec3 fire=heated(hot*1.05),volt=mix(deep2*.8,body2,smoothstep(.25,.75,hot));
-  volt=mix(volt,vec3(.62,.90,1.30)*1.8,smoothstep(.75,1.35,hot+.5*smoothstep(.07,.0,abs(m.w-.5))));
-  vec3 col=mix(fire,volt,storm)+vec3(1.5,1.4,1.45)*seam*seam*.8;
-  if(h.seat.x>.5){float rag=smoothstep(.50,.72,.55*vHigh+.45*m.x)*pow(nv,.7);return vec4(col*rag,rag*.75);}
-  return vec4(col*(.75+.5*nv),smoothstep(0.,.25,nv));
-}
-`
-// Sparks that the ball throws off, each of the side it comes from.
-const spray=`
-uniform float uT;
-uniform vec4 uBall;
-varying float vLit;
-vec4 mote(float x){
-  float t=uT+(x-life)*${f(take)}-seat.w;
-  vLit=0.;
-  if(t<0.||t>1.1||uBall.w<.02)return vec4(0.);
-  vec3 way=normalize(seat.xyz);
-  vec3 p=uBall.xyz+way*(uBall.w*.8+(9.+16.*trait.x)*(1.-exp(-2.6*t))/2.6)-vec3(0.,4.9*t*t,0.);
-  vLit=(1.-t/1.1)*(1.-t/1.1)*(.6+.8*trait.y);
-  return vec4(p,.035+.05*trait.z*trait.z);
-}
-`
-const speck=`
-uniform vec3 body,glow,body2,glow2;
-varying float vLit;
-vec4 speck(vec2 q,float speed){
-  float r=length(q);
-  if(r>1.)discard;
-  vec3 a=vSeat.x>0.?mix(body2,glow2,.6):mix(body,glow,.6);
-  float core=smoothstep(.55,0.,r),halo=pow(1.-r,2.);
-  return vec4((a*halo+mix(a,vec3(1.),.5)*core*2.)*vLit,min(1.,(core+halo)*vLit));
-}
-`
-const beaks=[new Vector3(),new Vector3()]
-export function castClash(group,{roll,uniforms,detail,phoenix,wyrm}){
-  const from={value:[new Vector4(),new Vector4()]},to={value:[new Vector4(),new Vector4()]},core={value:new Vector4()},own={...uniforms,uGrit:{value:gritTile()},uFrom:from,uTo:to,uBall:core}
-  surface(group,{name:'Rivers of power',columns:detail.pick(24,16,9),rows:detail.pick(72,46,26),closed:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:own,shape:beam,paint:beamPaint,copies:copiesOf(6,i=>[[i%2,Math.floor(i/2),0,0],[0,0,0,0]])})
-  surface(group,{name:'The ball between them',columns:detail.pick(56,36,20),rows:detail.pick(40,26,14),closed:true,transparent:true,premultiplied:true,order:6.2,detail,uniforms:own,shape:ball,paint:ballPaint,copies:copiesOf(2,i=>[[i,0,0,0],[0,0,0,0]])})
-  motes(group,{name:'Sparks of the ball',uniforms:own,detail,mote:spray,speck,stretch:9,order:6.5,copies:copiesOf(detail.copies(420,60),()=>{
-    const b=roll.range(-1,1),a=roll.range(0,6.2832),r=Math.sqrt(1-b*b)
-    return [[b*.55,r*Math.cos(a),r*Math.sin(a),spits+.4+roll.next()**.8*(bursts-spits-.4)],[roll.next(),roll.next(),roll.next(),0]]
-  })})
-  // One blow as two halves: what is right of its middle burns blue.
-  const blow=createDetonation(group,{uniforms,detail,seed:roll.int(1,16),look:{low:11,high:8,lasts:3.4,cool:.72,char:1.15,dark:'vec3(.0050,.0044,.0060)',pale:'vec3(.036,.032,.038)',extra:'float half1=smoothstep(-.10,.10,q.x+.16*(top-.5));lit=mix(lit,lit.bgr*vec3(1.2,1.25,1.1),half1);'}})
-  const air={pale:'vec3(.20,.19,.21)',tone:'mix(vec3(.55,.66,.85),vec3(1.,.94,.88),.5)',shine:1}
-  const shells=[
-    createPressure(group,{uniforms,detail,look:air,waves:[{at:bird,size:24,power:.9,lasts:.9},{at:stops-.02,size:25,power:1.2,lasts:1},{at:passes,size:30,power:1.1,lasts:.8},{at:parts-.02,size:20,power:1,lasts:.8},{at:bursts,size:44,power:1.3,lasts:1.1},{at:hits,size:46,power:1.3,lasts:1.1}]}),
-    createPressure(group,{uniforms,detail,look:air,waves:[{at:dragon,size:24,power:.9,lasts:.9},{at:stops+.04,size:25,power:1.2,lasts:1},{at:above+.05,size:20,power:1,lasts:.8},{at:widens,size:26,power:1,lasts:.8}]})]
-  const at=[(i,p)=>[()=>p.set(-14.5,5,-5),()=>birdAt(stops,p),()=>p.set(0,4.8,0),()=>p.set(0,4.4,-1),()=>clashAt(bursts,p),()=>p.set(0,17,0)][i](),(i,p)=>[()=>p.set(14.5,5,-5),()=>dragonAt(stops,p),()=>birdAt(above,p),()=>clashAt(widens,p)][i]()]
-  const place=new Vector3(),goal=new Vector3()
-  return {ball:core.value,
+export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,struckBy=[]}){
+  const blows=blowList(),feathers=[...cometList(roll),...featherList(roll,detail.copies(120,28))],throwIt=[missiles(group,{uniforms,detail,list:feathers.filter(m=>m.big>1.5),round:true}),missiles(group,{uniforms,detail,list:feathers.filter(m=>m.big<=1.5)})]
+  const strikes=feathers.filter(m=>m.to.y<.3).map(m=>({t:m.t+m.long,x:m.to.x,z:m.to.z}))
+  const goOff=bursts(group,{uniforms,detail,hits:blows.filter(b=>b.size)}),fly=sparks(group,{roll,uniforms,detail,hits:blows.map(b=>({...b,size:b.spray}))}),line=streaks(group,{uniforms,detail}),shield=wards(group,{uniforms,detail})
+  const lake=columns(group,{roll,uniforms,detail,list:waterList(roll,{strikes,bolts:struckBy})}),shoot=beams(group,{uniforms,detail}),whirl=maelstrom(group,{uniforms,detail})
+  // Both fall into the lake: one blow as two halves, what is right of its middle burns blue.
+  const blow=createDetonation(group,{uniforms,detail,seed:roll.int(1,16),look:{low:11,high:8,lasts:3.4,cool:.52,char:.92,dark:'vec3(.0050,.0044,.0060)',pale:'vec3(.021,.021,.029)',extra:'float half1=smoothstep(-.10,.10,q.x+.16*(top-.5));lit=mix(lit,lit.bgr*vec3(1.2,1.25,1.1),half1);'}})
+  const look={pale:'vec3(.20,.19,.21)',tone:'mix(vec3(.55,.66,.85),vec3(1.,.94,.88),.5)',shine:1}
+  const pressed=[...blows.map(b=>({t:b.t,at:b.at,size:b.t===goesOff?92:b.t===last?74:b.t===crash?58:24*b.k,power:Math.min(1.3,.75+.25*b.k)})),{t:bird,at:new Vector3(-PITCH,5,-5),size:24,power:.9},{t:dragon,at:new Vector3(PITCH,5,-5),size:24,power:.9},{t:widens,at:clashAt(widens,new Vector3()),size:40,power:1.1},{t:gears,at:clashAt(gears,new Vector3()),size:56,power:1.2},{t:reborn+.05,at:birdAt(reborn+.12,new Vector3()),size:48,power:1.1}].sort((a,b)=>a.t-b.t)
+  const shells=[0,1].map(k=>{const mine=pressed.filter((_,i)=>i%2===k),play=createPressure(group,{uniforms,detail,look,waves:mine.map(w=>({at:w.t,size:w.size,power:w.power,lasts:w.size>50?1.2:.75}))});return T=>play(T,(i,p)=>p.copy(mine[i].at))})
+  const beak=new Vector3(),jaws=new Vector3(),goal=new Vector3(),place=new Vector3(),hand=new Vector3(),root=birdAt(reborn,new Vector3()).setY(-.5),sky=root.clone().setY(80)
+  // Where a great blow stands: on the lake, on the lake, on the sea of clouds.
+  const stands=[[crash,middle(crash,new Vector3()).setY(.05),27],[goesOff,new Vector3(clashAt(goesOff,place).x,.05,place.z),48],[last,new Vector3(0,88,-60),42]]
+  const lives=(all,T)=>{const l=all[lifeAt(all,T)];return T>l.from&&T<l.to?1:0}
+  // A needle first, then in one blow its whole width, gone at `to`.
+  const bolt=(T,from,to,opens)=>({open:eased(opens-.015,opens+.05,T),power:eased(from-.01,from+.03,T)*(1-eased(to-.10,to,T)),age:Math.max(0,T-opens)})
+  return {blows,
     tick(T,force){
-      const needle=eased(spits-.02,spits+.04,T)*(1-eased(bursts-.02,bursts+.06,T)),open=eased(widens-.02,widens+.05,T),missed=eased(misses-.02,misses+.03,T)*(1-eased(above-.10,above-.02,T))
-      phoenix.beak(T,beaks[0]);wyrm.head(T,beaks[1]);clashAt(T,place)
-      // The needles need a moment to find each other.
-      const grown=held((T-spits)/.16)
-      for(const s of [0,1]){
-        const m=beaks[s],on=s?Math.max(needle,missed):needle
-        goal.copy(place)
-        if(s&&T<parts)goal.fromArray(beamTarget(T))
-        goal.lerp(m,T<parts?1-held((T-misses)/.10):1-grown)
-        from.value[s].set(m.x,m.y,m.z,T<parts?0:open);to.value[s].set(goal.x,goal.y,goal.z,on*(.9+.1*Math.sin(T*61+s))*force)
-      }
-      const size=T<spits+.14?0:(.55+.25*Math.sin(T*23))*(1-open)+open*(2.5+1.5*eased(widens,cracks,T)+1.1*eased(cracks,bursts-.25,T)+1.5*struck(widens,.16,T)-3.9*eased(bursts-.16,bursts-.01,T))
-      core.value.set(place.x,place.y,place.z,T>bursts?0:Math.max(0,size))
-      const last=T>=hits?hits:bursts
-      blow(clears(T-last),goal.set(0,.05,last===hits?-1:1),{reach:last===hits?25:22})
-      shells.forEach((s,i)=>s(T,at[i]))
-    }}
+      phoenix.beak(T,beak);wyrm.head(T,jaws)
+      const list=[],shot=(s,from,to,b,wide)=>{if(b.power>.01)list.push({s,from:from.clone(),to:to.clone(),...b,power:b.power*(.92+.08*Math.sin(T*61+s))*force,wide})}
+      const reached=(from,to,u)=>goal.copy(from).lerp(to,held(u))
+      // The mages, hand against hand over the lake.
+      if(T>meetsA-.8&&T<meetsA+.05)for(const s of [0,1]){hand.set((s?1:-1)*(PITCH-1.2),2.6,1);shot(s,hand,reached(hand,place.set(0,2.7,1.2),(T-meetsA+.8)/.12),bolt(T,meetsA-.8,meetsA+.04,meetsA-.4),.30)}
+      // The needle that runs over the water, thin first and then as thick as a tree.
+      BOLTS_AT.forEach(t=>{if(T>t-.05&&T<t+.22){hand.set(PITCH-1.2,2.5,.9);shot(1,hand,reached(hand,place.set(-PITCH+2.4,2.2+.6*Math.sin(t*9),.8*Math.cos(t*7)),(T-t+.05)/.05),bolt(T,t-.05,t+.22,t+.02),.12)}})
+      if(T>sweeps&&T<swept)shot(1,jaws,reached(jaws,sweptAt(T,place),(T-sweeps)/.10),bolt(T,sweeps,swept,sweeps+1.6),.85)
+      for(const {s,from,to} of SHOTS)if(T>from-.02&&T<to)shot(s,s?jaws:beak,reached(s?jaws:beak,pastAt(s,T,place),(T-from)/.07),bolt(T,from,to,from+.13),1.15)
+      // Two needles feel for each other before the rivers open.
+      clashAt(T,place)
+      if(T>NEEDLES&&T<widens+.05)for(const s of [0,1])shot(s,s?jaws:beak,reached(s?jaws:beak,place,(T-NEEDLES)/.16),bolt(T,NEEDLES,widens+.05,widens),2)
+      shoot(list)
+      const wide=eased(widens-.01,widens+.04,T)*(1-eased(goesOff-.02,goesOff+.02,T)),flame=eased(flames+.25,flames+.45,T)*(1-eased(breaks-.42,breaks-.15,T))
+      const size=T<NEEDLES+.16||T>goesOff?0:T<widens?1.6+.3*Math.sin(T*23):8+7*eased(widens,gears,T)+7*eased(gears,gears+.7,T)+3*eased(gears+.7,goesOff-.4,T)+5*struck(widens,.14,T)+4*struck(gears,.2,T)-24*eased(goesOff-.20,goesOff-.02,T)
+      // Her flame opens like a fan and hunts after it.
+      const pillar=eased(reborn-.62,reborn-.5,T)*(1-eased(reborn+1.2,reborn+2.1,T))
+      if(pillar>.01)whirl({t:T,at:sky,size:0,cone:.18,a:{mouth:root,width:.35+5*eased(reborn-.03,reborn+.05,T)*(1-.5*eased(reborn+.6,reborn+2,T))+3*struck(reborn,.15,T)*(T>reborn?1:0),power:pillar,end:sky}})
+      else if(flame>.01)whirl({t:T,at:dragonAt(T-.10,place).sub(beak).multiplyScalar(1.45).add(beak),size:0,cone:1.8,a:{mouth:beak,width:1.35*flame,power:flame,end:place}})
+      else whirl({t:T,at:place,size:Math.max(0,size),flash:T>widens?struck(widens,.12,T)+struck(gears,.12,T)*(T>gears?1:0):0,a:{mouth:beak,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide},b:{mouth:jaws,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide}})
+      goOff(T);fly(T);shield(T);lake(T);for(const m of throwIt)m.tick(T)
+      line(T,(s,t)=>lives(s?DRAGON_LIVES:BIRD_LIVES,T)*(t>(s?dragon:bird)+.1?1:0))
+      const [when,ground,reach]=stands.findLast(s=>T>=s[0])??stands[0];blow(clears(T-when),ground,{reach})
+      for(const s of shells)s(T)
+    },dispose(){for(const m of throwIt)m.dispose()}}
 }

@@ -1,13 +1,13 @@
 import {AdditiveBlending} from 'three'
 import {copiesOf,motes,surface} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
-import {both} from './clash.js'
+import {both} from '../marched.js'
 import {DUEL} from './score.js'
 
 // What is left of both when all is over: a feather that still burns and a spark
 // that still jumps. They sink, circle each other closer and closer, and become
 // one light a hand above the water.
-const {take,fades,ends}=DUEL,f=x=>x.toFixed(3),ONE=ends-.8
+const {fades,one:ONE,ends}=DUEL,f=x=>x.toFixed(3)
 const way=grit+`
 uniform float uT;
 const float ONE=${f(ONE)};
@@ -50,7 +50,7 @@ vec4 paint(Hit h){
 const mote=way+`
 varying vec2 vLit;
 vec4 mote(float x){
-  float T=uT+(x-life)*${f(take)};
+  float T=uT+(x-life)*5.;
   vLit=vec2(0.,seat.x);
   if(seat.x==0.){
     float one=together(T),jump=.75+.25*sin(T*43.+seat.y*5.);

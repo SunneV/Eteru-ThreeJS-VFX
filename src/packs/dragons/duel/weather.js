@@ -1,90 +1,127 @@
-import {Vector3} from 'three'
+import {Color,Vector3,Vector4} from 'three'
 import {cloudDeck} from '../../../core/matter/cloudDeck.js'
 import {dustWave} from '../../../core/matter/dustWave.js'
 import {valleyHaze} from '../../../core/matter/haze.js'
-import {BOLTS,stormBolts} from '../storm.js'
-import {birdAt,clashAt,dragonAt,DRAGON_FROM} from './flights.js'
+import {stormBolts} from '../storm.js'
+import {PILLAR} from './course.js'
+import {HITS,SHOTS,birdAt,clashAt,dragonAt,middle,sweptAt} from './flights.js'
 import {lastPower} from './ember.js'
-import {BEAT,DUEL,PITCH,RINGS,SIGNS,clears,dark,eased,held,signAt,struck} from './score.js'
+import {BAR,BEAT,DUEL,PITCH,RINGS,SIGNS,clears,dark,eased,held,signAt,struck} from './score.js'
+import {moon} from './moon.js'
+import {tornado} from './tornado.js'
+import {COMETS} from './feathers.js'
+import {BOLTS_AT} from './wards.js'
+import {LINES} from './water.js'
 
-// The place the duel stands in: a deck of cloud that both light from below and
-// tear open, wet air over the lake, the wall of spray that every great blow
-// drives over it, and all the lightning. One light speaks at a time: the
-// strongest blow. `flash` holds its place and its power.
-const {take,builds,meets,hushes,bird,dragon,stops,cries,passes,misses,above,falls,locks,parts,draws,spits,widens,bursts,climbs,folds,blacks,hits,fades}=DUEL
-const deck={low:[-112,25,-122],high:[112,68,28],floor:36,tone:'mix(vec3(1.,.72,.50),vec3(.56,.76,1.),smoothstep(-9.,9.,uFlash.x))',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.046,.054,.080)',far:150}
-const haze={tone:'mix(vec3(1.,.70,.46),vec3(.56,.74,1.),smoothstep(-9.,9.,uFlash.x))',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0085,shine:.0105}
-const spray={tone:'mix(vec3(1.,.74,.52),vec3(.60,.80,1.),smoothstep(-9.,9.,uFlash.x))',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
+// The place the duel stands in: a deck of cloud high over the valley that both
+// tear open and fly above, wet air over the lake, the spray every great blow
+// drives over it, the tornado that comes down and turns with both powers, and
+// all the lightning. One light speaks at a time: the strongest blow. `flash`
+// holds its place and its power, `uTint` its colour.
+const {take,meetsA,builds,meets,hushes,bird,dragon,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
+const DECK=72,deck={low:[-240,58,-270],high:[240,110,150],floor:DECK,tops:17,tone:'mix(glow,vec3(.86,.90,1.),.42)',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.066,.078,.112)',far:300}
+const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true}
+const spray={tone:'glow',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
 const lasts=(age,quick=7,slow=2.1)=>age<0?0:held(age/.03)*(.72*Math.exp(-age*quick)+.28*Math.exp(-age*slow))
+const WARM=new Color(1,.70,.46),COLD=new Color(.56,.76,1),MANY=14
 export function weather(group,{roll,uniforms,detail,wyrm}){
-  valleyHaze(group,{uniforms,look:haze})
-  const {hole,seen}=cloudDeck(group,{uniforms,detail,look:deck}),wave=dustWave(group,{roll,uniforms,detail,take,blows:[[meets,.35,9],[bird,.8,15],[dragon,.7,14],[passes,.55,17],[parts,.8,15],[bursts,1.15,24],[hits,1.3,25]],look:spray})
-  const ends=stormBolts(group,{roll,uniforms:{...uniforms,deep:uniforms.deep2,body:uniforms.body2,glow:uniforms.glow2},detail}),list=[]
+  const lit={...uniforms,glow:uniforms.uTint,body:uniforms.uTint}
+  // In the air a light shows its place: what burns and what strikes stay two.
+  const burns=new Vector4(0,6,0,0),strikes=new Vector4(0,60,0,0),burning=new Color(1,1,1),striking=new Color(1,1,1)
+  // The clouds are lit by one of the two. The other takes over in the dark between them.
+  const above1=new Vector4(0,6,0,0),tone1=new Color(1,1,1),lamp=new Color(1,1,1),HOT=new Color(0xffa45c),ICE=new Color(0x9dc4ff)
+  valleyHaze(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:burning},body:{value:burning},uOther:{value:strikes},uOtherTint:{value:striking}},look:haze})
+  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:above1},glow:{value:tone1},body:{value:tone1}},detail,look:deck}),wave=dustWave(group,{roll,uniforms:lit,detail,take,blows:[[meetsA,.3,8],[meets,.35,9],[bird,.8,15],[dragon,.7,14],[crash,1.35,26],[bursts,1.1,28]],look:spray}),twister=tornado(group,{uniforms,detail})
+  const ends=stormBolts(group,{roll,uniforms:{...uniforms,deep:uniforms.deep2,body:uniforms.body2,glow:uniforms.glow2},detail,many:MANY,girth:1.7}),list=[],struckAt=[]
   // An end that hangs on nothing is chosen once: a bolt flickers, it does not wander.
   const fixed=f=>{if(f.length)return f;const p=f();return ()=>p}
   const add=(t,at,power,bolts=[],warm=0)=>list.push({t,at,power,warm,bolts:bolts.map(([a,b])=>({a:fixed(a),b:fixed(b),id:roll.range(0,90)}))})
-  const right=PITCH,up=(x,z)=>new Vector3(x,48,z),spot=(w,far)=>{const a=roll.range(0,6.2832);return new Vector3(right*w+Math.cos(a)*far,.05,Math.sin(a)*far)}
-  const tip=(w,j)=>T=>wyrm.flight.joint(w,j,T-DRAGON_FROM,new Vector3())
+  const right=PITCH,up=(x,z)=>new Vector3(x,DECK+4,z),spot=(x,z,far)=>{const a=roll.range(0,6.2832);return new Vector3(x+Math.cos(a)*far,.05,z+Math.sin(a)*far)}
+  const tip=(w,j)=>T=>wyrm.joint(w,j,T,new Vector3()),at=(f,t,dx=0,dy=0,dz=0)=>f(t,new Vector3()).add(new Vector3(dx,dy,dz))
+  // Far away it glimmers in the deck all the time.
+  for(let t=0;t<take;t+=roll.range(.9,1.9))add(t,new Vector3(roll.range(-150,150),roll.range(74,88),-roll.range(60,200)),roll.range(1.6,3))
+  // The mages: strikes out of the sky and out of the claw on the ward, comets, lines.
+  for(const t of BOLTS_AT)add(t,new Vector3(-right+3,3,0),2.6,[[()=>up(-right+roll.range(-4,10),-roll.range(10,24)),()=>new Vector3(-right+2.4,roll.range(1.8,3.8),roll.range(-1,1))],[()=>new Vector3(-right+2.6,roll.range(1.8,3.8),roll.range(-1,1)),()=>spot(-right+4,0,roll.range(1,3))]])
+  for(const t of COMETS)add(t,new Vector3(right-3,3,0),3,[],1)
+  for(const t of LINES){add(t+.35,new Vector3(4,3,1),1.9,[],0);add(t+.8,new Vector3(0,3.4,1.2),3.4,[],.5)}
+  add(meetsA,new Vector3(0,3.4,1.2),6,Array.from({length:4},()=>[()=>new Vector3(0,2.7,1.2),()=>spot(3,1,roll.range(3,7))]),.5)
   // Every sign of the storm is written by a strike of its own.
   const place=uniforms.spiral??0
-  for(let i=0;i<SIGNS;i++){const a=i*2.39996+place,far=2.55+.5*i,p=new Vector3(right+Math.cos(a)*far,.1,Math.sin(a)*far),{lit,locks:l}=signAt(i,1);add(lit,p.clone().setY(2.5),2.1,[[()=>up(p.x+roll.range(-2,2),p.z-14),()=>p]]);add(l,new Vector3(right,3,-1),.8,[],0)}
-  for(let i=0;i<SIGNS;i++){const {lit,locks:l}=signAt(i,0);add(lit,new Vector3(-right,2,0),.7,[],1);add(l,new Vector3(-right,3,-1),.8,[],1)}
+  for(let i=0;i<SIGNS;i++){const a=i*2.39996+place,far=2.55+.5*i,p=new Vector3(right+Math.cos(a)*far,.1,Math.sin(a)*far),{lit:on,locks:l}=signAt(i,1);add(on,p.clone().setY(2.5),2.1,[[()=>up(p.x+roll.range(-3,3),p.z-18),()=>p]]);add(l,new Vector3(right,3,-1),.8)}
+  for(let i=0;i<SIGNS;i++){const {lit:on,locks:l}=signAt(i,0);add(on,new Vector3(-right,2,0),.7,[],1);add(l,new Vector3(-right,3,-1),.8,[],1)}
   // Each great ring stands: a strike runs into it.
-  for(let k=1;k<4;k++){const t=builds+BEAT*2*(k-1)+1.35,r=RINGS[k].radius;add(t,new Vector3(right,r+1,-4),2.4,[[()=>up(right+roll.range(-8,8),-30),()=>new Vector3(right,r+1,k===3?-4.2:0)]]);add(t-.4,new Vector3(-right,r*.6,2),1.3+.4*k,[],1)}
+  for(let k=1;k<4;k++){const t=builds+BEAT*2*(k-1)+1.35,r=RINGS[k].radius;add(t,new Vector3(right,r+1,-4),2.4,[[()=>up(right+roll.range(-8,8),-34),()=>new Vector3(right,r+1,k===3?-4.2:0)]]);add(t-.4,new Vector3(-right,r*.6,2),1.3+.4*k,[],1)}
   // Where the wheels touch they strike sparks at each other, on every half beat.
   for(let t=meets;t<hushes-.05;t+=BEAT/2)add(t,new Vector3(0,1.6,-3),1.2+1.6*eased(meets,hushes,t),[[()=>new Vector3(roll.range(1,5),roll.range(3,9),-4),()=>new Vector3(0,.8,-4.2)]],.5)
   add(bird-.01,new Vector3(-right,5,-1),6,[],1)
-  for(let i=0;i<4;i++)add(bird+.15+i*BEAT,new Vector3(right,6,-10),2,[[()=>up(right+roll.range(-14,14),-26),()=>new Vector3(right+roll.range(-9,9),roll.range(8,13),-4.4)]])
+  for(let i=0;i<4;i++)add(bird+4.4+i*BEAT,new Vector3(right,6,-10),2.4,[[()=>up(right+roll.range(-16,16),-30),()=>new Vector3(right+roll.range(-9,9),roll.range(8,13),-4.4)]])
   add(dragon-.01,new Vector3(right,6,-2),6.5,[0,1].flatMap(w=>[7,9].map(j=>[tip(w,j),()=>new Vector3(right+(w?1:-1)*roll.range(6,12),roll.range(1,12),-4.4)])))
-  add(stops,new Vector3(0,20,2),5,[0,1].map(w=>[tip(w,7),()=>spot(1,roll.range(4,10))]),.5)
-  for(let i=0;i<4;i++){const w=i%2;add(cries+.05+i*.24,new Vector3(right+4,30,-10),3-.2*i,[[()=>up(right+(w?1:-1)*roll.range(4,16),-16),tip(w,7+i%2)],[tip(w,8),()=>spot(1,roll.range(6,14))]])}
-  add(cries,new Vector3(-right,24,4),2.6,[],1)
-  add(passes,new Vector3(0,5,0),7,[0,1].flatMap(w=>[7,8].map(j=>[tip(w,j),()=>new Vector3(roll.range(-9,9),.05,roll.range(-4,9))])),.5)
-  for(const t of [misses,misses+.35])add(t,new Vector3(24,28,-44),2.6)
-  add(above,new Vector3(0,37,-5),3.2,[],1);add(locks,new Vector3(0,20,-3),4.2,[0,1].map(w=>[tip(w,9),()=>new Vector3(roll.range(-8,8),40,-14)]),.5)
-  add(parts,new Vector3(0,5,0),4.6,[0,1].map(w=>[tip(w,7),()=>new Vector3(roll.range(-6,12),.05,roll.range(-6,8))]),.5)
-  for(let i=0;i<4;i++){const w=i%2;add(draws+.15+i*BEAT,new Vector3(right+3,32,-10),2.2+.3*i,[[()=>up(right+(w?1:-1)*roll.range(4,14),-18),tip(w,7+i%3)]])}
-  add(widens,new Vector3(0,16,3),9,[],.5)
-  for(let t=widens+BEAT;t<bursts-.1;t+=BEAT)add(t,new Vector3(0,16,3),1.6,[[()=>clashAt(t,new Vector3()).add(new Vector3(1.5,-1,0)),()=>new Vector3(roll.range(1,13),.05,roll.range(-7,9))]],.5)
-  add(bursts,new Vector3(0,12,3),12,[],.5)
-  for(let t=climbs;t<folds;t+=BEAT){const w=Math.round(t*5)%2;add(t,dragonAt(t+.1,new Vector3()).setZ(-16),2.4,[[tip(w,7),()=>dragonAt(t,new Vector3()).add(new Vector3(roll.range(-8,8),-roll.range(8,14),-6))]])}
-  add(hits,new Vector3(0,16,3),14,[],.5)
+  add(cries,at(birdAt,cries,0,4,6),2.8,[],1)
+  for(let i=0;i<6;i++){const w=i%2,t=cries+BAR+i*.2,p=at(dragonAt,t);add(t,p.clone().setY(56),3.4-.2*i,[[()=>up(p.x+(w?1:-1)*roll.range(4,18),p.z-16),tip(w,7+i%2)],[tip(w,8),()=>spot(p.x,p.z,roll.range(8,18))]])}
+  // Every blow: what its wings hold jumps out of them.
+  for(const [t,k] of HITS)add(t,middle(t,new Vector3()),6.4*k,k<.7?[]:[0,1].map(w=>[tip(w,7+w),()=>middle(t,new Vector3()).add(new Vector3(roll.range(-16,16),-roll.range(6,20),roll.range(-12,12)))]),.5)
+  for(let t=sweeps+.2;t<swept;t+=.5)add(t,at(sweptAt,t,0,3),2.6)
+  for(let t=flames+.4;t<breaks-.3;t+=.35)add(t,at(birdAt,t,0,2,0).lerp(at(dragonAt,t),.4),3.2,[],1)
+  // The storm comes down out of the clouds after her: a volley on every half beat.
+  for(let t=storms-.35,i=0;t<five-.25;t+=BEAT/2,i++){
+    const p=at(birdAt,t+.02),near=i%4===3?0:roll.range(4,9),a=roll.range(0,6.2832),x=p.x+Math.cos(a)*near,z=p.z+Math.sin(a)*near,down=new Vector3(x+roll.range(-3,3),.05,z+roll.range(-3,3)),q=spot(p.x*.5,p.z,roll.range(14,46)),through=new Vector3(x,p.y+(near?0:1),z)
+    add(t,p.clone().add(new Vector3(0,9,-6)),i%4===3?6.5:4.2,[[()=>up(x+roll.range(-9,9),z-roll.range(4,16)),()=>through],[()=>through,()=>down],[()=>up(q.x+roll.range(-9,9),q.z-9),()=>q]])
+    struckAt.push({t,x:down.x,z:down.z},{t:t+.03,x:q.x,z:q.z})
+  }
+  for(const {s,from} of SHOTS)add(from+.13,at(s?dragonAt:birdAt,from+.13),4.6,[],s?0:1)
+  add(widens,at(clashAt,widens),10,[],.5);add(gears,at(clashAt,gears),12,[],.5)
+  for(let t=widens+BEAT;t<bursts-.1;t+=t<gears?BEAT*2:BEAT){const p=at(clashAt,t),q=spot(p.x,p.z,roll.range(6,30));add(t,p,2.2,[[()=>p,()=>q],[()=>up(p.x+roll.range(-26,26),p.z-roll.range(5,30)),()=>p.clone().add(new Vector3(roll.range(-6,6),7,0))]],.5);if(t>gears)struckAt.push({t,x:q.x,z:q.z})}
+  add(bursts,at(clashAt,bursts),18,Array.from({length:6},(_,i)=>[()=>at(clashAt,bursts),()=>spot(0,-12,18+i*7)]),.5)
+  add(reborn-.08,at(birdAt,reborn+.1),9,[],1);add(reborn+1.2,at(birdAt,reborn+1.2,0,6,-6),4,[],1)
+  // It drinks the storm: strike after strike goes into its wings.
+  for(let t=drinks-.2,i=0;t<again-.5;t+=BEAT/2,i++){const p=at(dragonAt,t),w=i%2;add(t,p.clone().add(new Vector3(0,10,-10)),3.6+.12*i,[[()=>up(p.x+(w?1:-1)*roll.range(3,20),p.z-roll.range(2,18)),tip(w,7+i%3)],...(i%2?[[()=>up(p.x+roll.range(-14,14),p.z-12),tip(1-w,8)]]:[])])}
+  // Inside the pillar.
+  for(let t=winds+.8;t<above;t+=BAR/2)add(t,new Vector3(PILLAR[0],28+40*(t-winds)/(above-winds),PILLAR[1]),3.4,[[()=>new Vector3(PILLAR[0]+roll.range(-9,9),66,PILLAR[1]+8),()=>new Vector3(PILLAR[0]+roll.range(-9,9),roll.range(10,40),PILLAR[1]+10)]],roll.next())
+  for(let t=above+.4;t<last-.2;t+=roll.range(.28,.6))add(t,new Vector3(roll.range(-90,90),84,-50+roll.range(-50,50)),roll.range(2.4,4.4),[],roll.next()<.4?1:0)
   list.sort((a,b)=>a.t-b.t)
-  // They fall towards each other in the light of the storm.
-  for(const t of [falls+.04,falls+.40])add(t,new Vector3(3,26,9),3.6,[0,1].map(w=>[()=>up(right*(w?.9:-.2)+roll.range(-4,4),-18),tip(w,7+w)]),.3)
-  const flash=uniforms.uFlash.value,b=new Vector3(),d=new Vector3()
-  return T=>{
-    // What burns all the time: the bird, the ball, the mouths.
-    let x=0,y=6,z=0,power=.0001
-    const lay=(p,w)=>{if(w<=0)return;x=(x*power+p.x*w)/(power+w);y=(y*power+p.y*w)/(power+w);z=(z*power+p.z*w)/(power+w);power=Math.max(power,w)}
-    const alive=eased(bird,bird+.2,T)*(1-eased(blacks-.1,blacks+.1,T)*(T<hits?.85:1))
-    if(T<hits)lay(birdAt(T,b),alive*1.5)
-    if(T>spits&&T<bursts)lay(clashAt(T,d),1+5*eased(widens-.02,widens+.05,T)+1.2*Math.sin(T*51)*eased(widens,widens+.1,T))
-    if(T>=bursts)lay(d.set(0,10,2),7*struck(bursts,.5,T));if(T>=hits){lay(d.set(0,10,2),9*struck(hits,.6,T));lay(d.set(0,2.6,2.6),.15*lastPower(T))}
-    const live=[]
-    let best=null,most=0
-    const out=dark(T)
+  const shine=moon(group,{uniforms}),flash=uniforms.uFlash.value,tint=uniforms.uTint.value,b=new Vector3(),d=new Vector3(),stay=[]
+  return {struckAt,tick(T){
+    // What burns all the time: the bird, the whirl, the mouths.
+    let x=0,y=6,z=0,power=.0001,warm=.5
+    const lay=(p,w,hue)=>{if(w<=0)return;const n=power+w;x=(x*power+p.x*w)/n;y=(y*power+p.y*w)/n;z=(z*power+p.z*w)/n;warm=(warm*power+hue*w)/n;power=Math.max(power,w)}
+    const alive=eased(bird,bird+.2,T)*(1-eased(crash,crash+.1,T)*(1-eased(crash+.4,crash+1.2,T)))*(1-eased(bursts+.4,bursts+1.2,T)*(1-eased(reborn-.2,reborn,T)))
+    if(T<last)lay(birdAt(T,b),alive*1.6,1)
+    if(T>widens-1.5&&T<bursts)lay(clashAt(T,d),1+5*eased(widens-.02,widens+.05,T)+2*eased(gears,gears+.1,T)+1.2*Math.sin(T*51)*eased(widens,widens+.1,T),.5)
+    if(T>=bursts)lay(clashAt(bursts,d),9*struck(bursts,.6,T),.5);if(T>=last)lay(middle(last,d),10*struck(last,.6,T),.5)
+    if(T>=crash)lay(d.set(0,8,0),8*struck(crash,.5,T),.5);if(T>fades-.7)lay(d.set(0,2.6,2.6),.15*lastPower(T),.7)
+    stay.length=0
+    const out=dark(T),steady=power
+    burns.set(x,y,z,power);burning.copy(COLD).lerp(WARM,warm);strikes.w=0
     for(const e of list){
       const age=T-e.t
-      if(age<-.001||age>1.2)continue
+      if(age<-.001)break
+      if(age>1.2)continue
       const p=e.power*lasts(age)*(1-.97*out)
-      if(p>most){most=p;best=e}
-      if(age<.45&&out<.5)e.bolts.forEach(q=>live.push([age,q]))
+      // Each bolt leans the light its way and lets go of it: never a jump.
+      if(p>strikes.w){strikes.set(e.at.x,e.at.y,e.at.z,p);striking.copy(COLD).lerp(WARM,e.warm)}
+      if(p>.02)lay(e.at,p*eased(.15,.9,p/steady),e.warm)
+      if(age<.45&&out<.5)for(const q of e.bolts)stay.push([age,q])
     }
-    if(best&&most>power*.6)lay(best.at,most)
-    flash.set(x,y,z,power)
-    live.sort((p,q)=>p[0]-q[0])
-    for(let i=0;i<BOLTS;i++){
-      const from=ends.uFrom.value[i],to=ends.uTo.value[i],q=live[i]
+    flash.set(x,y,z,power);tint.copy(COLD).lerp(WARM,warm)
+    const over=strikes.w/steady,bolt=over>1
+    above1.copy(bolt?strikes:burns);above1.w*=bolt?eased(1,1.7,over):1-eased(.35,1,over);tone1.copy(bolt?striking:burning);lamp.copy(ICE).lerp(HOT,held((tone1.r-COLD.r)/(WARM.r-COLD.r)))
+    stay.sort((p,q)=>p[0]-q[0])
+    for(let i=0;i<MANY;i++){
+      const from=ends.uFrom.value[i],to=ends.uTo.value[i],q=stay[i]
       if(!q){from.set(0,0,0,-1);to.set(0,0,0,0);continue}
       const p=q[1].a(T),r=q[1].b(T)
       from.set(p.x,p.y,p.z,q[0]);to.set(r.x,r.y,r.z,q[1].id)
     }
-    // Both shoot through the deck when they climb and leave a hole in it.
-    const high=T-climbs-.7,torn=high>0?26*(1-Math.exp(-high*2))*(1-.4*eased(fades,take,T)):0,shock=T>bursts?16*(1-Math.exp(-(T-bursts)*2.4))*(T<climbs+.7?1:0):0
-    hole.splice(0,4,0,44,-4,Math.max(torn,shock))
-    seen.splice(0,4,(birdAt(T,b).x+dragonAt(T,d).x)/2,(b.y+d.y)/2,(b.z+d.z)/2,T>bird&&T<hits?.8:0)
-    wave(T>hits?hits+clears(T-hits):T>bursts?Math.min(hits-.01,bursts+clears(T-bursts)):T)
-    return flash
-  }
+    // What goes off under the deck tears it open, and both fly through it.
+    const opens=(t,far,quick)=>far*(1-Math.exp(-Math.max(0,T-t)*quick))
+    if(T>=last)hole.splice(0,4,0,92,-60,opens(last,92,1.7));else if(T>=above-.2)hole.splice(0,4,0,84,-38,opens(above-.2,34,3)*(1-.6*eased(above+2,last-1,T)))
+    else hole.splice(0,4,0,78,-14,T<bursts?0:opens(bursts+.1,58,1.6)*(1-eased(winds-4,winds,T)))
+    seen.splice(0,4,(birdAt(T,b).x+dragonAt(T,d).x)/2,(b.y+d.y)/2,(b.z+d.z)/2,T>bird&&T<last?.8:0)
+    shine(T>above-.3,T>last+1)
+    const second=T>bursts+2.4
+    twister(T,{at:[PILLAR[0],-.5,PILLAR[1]],high:112,down:second?eased(winds-3.2,winds-.4,T):eased(storms-.6,storms+2.4,T),burns:.55+.25*eased(five,widens,T)+.2*eased(widens,gears,T),torn:second?eased(above+.8,above+1.8,T):eased(bursts+.05,bursts+1.5,T),lamp:flash})
+    wave(T>bursts?bursts+clears(T-bursts):T>crash?Math.min(bursts-.01,crash+clears(T-crash)):T)
+    return {flash,warm,one:above1,hue:lamp}
+  }}
 }
+

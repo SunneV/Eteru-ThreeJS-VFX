@@ -1,29 +1,41 @@
 import {dice} from '../../../core/formKit/index.js'
 
 // The score of the duel of the summons at 150 beats a minute: a beat is .4 s, a
-// bar 1.6 s. Every blow falls on a beat and nothing lasts longer than two bars.
-// All moments are seconds of the story; the take opens with a piece of its own
-// middle, see `storyAt`.
+// bar 1.6 s. Every blow falls on a beat of the song it is told to, and nothing
+// stands still between two of them. All moments are seconds of the story; the
+// take opens with two pieces of its own middle, see `storyAt`.
 export const BEAT=.4,BAR=1.6
-export const DUEL={take:44.8,
-  // The two mages write: a sign on every beat, the storm half a beat later.
-  writes:1.6,
-  // The signs tear themselves out of the lake and lock into a ring.
-  tears:6.4,
-  // Three greater rings are built, each 1.618 times as wide as the last.
-  builds:9.6,
-  // The greatest two touch and drive each other. All light runs in, dark.
-  meets:12.8,hushes:15.5,
-  // Out of the wheels: the bird, a bar later the dragon.
-  bird:16,dragon:17.6,stops:19.2,cries:19.8,
-  // At each other, past each other, the needle that misses, the claws.
-  charges:22.4,passes:23.2,misses:25.6,above:26.4,falls:27.2,locks:27.9,parts:28.8,
-  // The needles meet, open to rivers, the ball goes to and fro and goes off.
-  draws:29.2,spits:30.8,widens:32,cracks:34.4,bursts:36,
-  // Both climb, fold their wings and fall into each other.
-  climbs:37.6,folds:39.2,blacks:40,hits:40.8,fades:42,ends:44.8,
-  hook:32.3}
-export const storyAt=T=>T<BAR?DUEL.hook+T:T
+export const DUEL={take:163.2,
+  // The two mages fight alone: bolts on a ward, comets on a ward, a line of fire
+  // against a line of lightning over the water, both spells meet.
+  bolts:3.2,comets:6.4,lines:8,meetsA:12.8,
+  // They write: a sign on every beat, the storm half a beat later. The signs tear
+  // themselves out of the lake, three greater rings are built, the greatest two
+  // touch and drive each other. All light runs in, dark.
+  writes:12.8,tears:17.6,builds:20,meets:23.2,hushes:25.5,
+  // Out of the wheels: the bird, two bars and a round over the valley later the dragon.
+  bird:26,dragon:32.4,
+  // Face to face, a hundred metres apart.
+  faces:38.8,cries:39.4,rushes:44.4,
+  // Three blows at full speed.
+  hitA:45.2,hitB:48.4,hitC:51.6,
+  // Burning feathers, through them, the needle after the bird, her flame, the storm out of the clouds.
+  rains:52.4,pierces:58,sweeps:59.6,swept:63.6,flames:64.4,breaks:67.6,storms:68,
+  // Five blows in a bar and a half, claw in claw, into the lake.
+  five:71.2,locks:74.4,crash:80.8,
+  // Beam after beam, then as far apart as the valley allows.
+  duels:87.2,gathers2:93.6,
+  // Both rivers open and wind themselves into a whirl, the second gear, all of it goes off. Silence.
+  widens:100,gears:112.8,bursts:119.2,
+  // Both come back greater.
+  reborn:122.4,drinks:125.6,again:128.8,winds:135.2,
+  // Through the clouds, apart, and the last rush.
+  above:148,rushes2:154.4,last:157.6,
+  // One light.
+  fades:159,one:160.8,ends:163.2}
+// The take opens with a piece of the five blows and one of the whirl.
+const HOOK=[[0,72.4],[1.6,112.8],[3.2,3.2]]
+export const storyAt=T=>{const [from,at]=HOOK.findLast(h=>T>=h[0])??HOOK[0];return T-from+at}
 // Pitch radius of the greatest rings: the mages stand this far from the middle,
 // so the teeth of both rings meet in it. The others follow by the golden ratio.
 export const GOLD=1.618034,PITCH=14.56,SIGNS=12

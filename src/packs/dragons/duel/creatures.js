@@ -1,75 +1,86 @@
 import {Group,Quaternion,Vector3} from 'three'
 import {birdFigure,birdFigureOf,birdPathOf,quillsOf,wingsOf} from '../../../core/formKit/index.js'
+import {strokeSum} from '../../../core/formKit/birdWings.js'
 import {gritTile} from '../../../core/matter/grit.js'
 import {dragonBody} from '../body.js'
 import {HZ} from '../flight.js'
 import {lightUniforms} from '../light.js'
+import {boneOf} from '../rig.js'
 import {dragonTrail} from '../trail.js'
 import {dragonWings} from '../wings.js'
-import {strokeSum} from '../../../core/formKit/birdWings.js'
-import {BIRD_MAPS,DRAGON_FROM,bakeBird,bakeDragon,birdAt,birdFaces,birdStrokes,dragonStrokes,poised} from './flights.js'
+import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAt,birdDoes,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on} from './flights.js'
 import {DUEL,eased,struck} from './score.js'
 
 // The two that are called: the phoenix and the storm dragon as they are in
-// their own summonings, with the flights and the acting of the duel.
-const {bird,dragon,stops,cries,charges,passes,misses,above,falls,locks,parts,draws,spits,widens,bursts,climbs,folds,blacks,hits,take}=DUEL
-const turned=new Quaternion()
-const f=x=>x.toFixed(2),never=900,SIZE=1.2
-// Moments the figure of the bird asks for. It grows its feathers while it tears
-// itself out of the fire.
-const marks={take,lands:.01,rises:15.55,opens:15.7,soars:never,stops:never,bursts:widens,shows:never,cries,leaves:blacks-.4,hits,reborn:never}
-// The light behind it while it burns with all it has, and how it strains.
-const lit=`smoothstep(${f(draws)},${f(spits)},T)*(1.-smoothstep(${f(bursts)},${f(bursts+.4)},T))`
-const acts={looks:'float looksAt(float T){return bodyAt(T,3).w;}',
-  strain:`float diveAt(float T){return max(smoothstep(${f(falls)},${f(falls+.3)},T)*(1.-smoothstep(${f(locks)},${f(locks+.3)},T)),max(.8*smoothstep(${f(spits)},${f(spits+.2)},T)*(1.-smoothstep(${f(bursts)},${f(bursts+.3)},T)),smoothstep(${f(blacks)},${f(blacks+.3)},T)));}`,
-  sunlit:`float sunlit(float T){return .8*${lit};}`}
-const figure=birdFigureOf(marks,{way:birdPathOf(marks,BIRD_MAPS,true),beats:birdStrokes.length,acts})
+// their own summonings, with the flights and the acting of the duel. Each lives
+// three times with maps of its own, all lives share the same programs.
+const {bird,dragon,cries,sweeps,swept,flames,breaks,storms,duels,gathers2,widens,bursts,reborn,drinks,again,last,crash}=DUEL
+const turned=new Quaternion(),never=900,SIZE=1.2,BEATS=6,CLOCK=90
+// Her first life begins on second twenty of her own clock, where she tears
+// herself out of the fire and grows her feathers.
+const marks={take:CLOCK,lands:.01,rises:20.1,opens:20.28,soars:never,stops:never,bursts:never,shows:never,cries:never,leaves:never,hits:CLOCK-.5,reborn:never}
+const acts={looks:'float looksAt(float T){return bodyAt(T,3).w;}',strain:'uniform float uStrain;\nfloat diveAt(float T){return uStrain;}',sunlit:'uniform float uSun;\nfloat sunlit(float T){return uSun;}',cryOf:'uniform float uCry;\nfloat cryOf(float T){return uCry;}'}
+const figure=birdFigureOf(marks,{way:birdPathOf(marks,{from:'mapFrom',hz:BIRD_HZ,columns:BIRD_COLUMNS},true),beats:BEATS,acts})
 export function duelBird(group,{plan,uniforms,detail}){
   const {roll}=plan,form={roll,count:3,layout:plan.seed%3,shape:roll.int(0,2),tails:roll.int(6,9),size:1},wings=wingsOf(form),{vane,slims,pairs,reach}=wings
-  const flight=bakeBird({pairs,reach,size:SIZE}),at=s=>s/take,root=new Group()
+  const lives=BIRD_LIVES.map(l=>bakeBird(l,{pairs,reach,size:SIZE})),root=new Group()
   root.name='Phoenix of the duel';group.add(root)
-  const own={...uniforms,uGrit:{value:gritTile()},lively:{value:.6},pace:{value:4},slender:{value:slims[0]},second:{value:take},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:1},prey:{value:new Vector3()},tall:{value:SIZE},grow:{value:0},
-    strokes:{value:birdStrokes.map(([a,b,c])=>new Vector3(at(a),at(b),c))},bodyMap:{value:flight.bodyMap},wingMap:{value:flight.wingMap}}
+  const own={...uniforms,life:{value:0},mapFrom:{value:20},uStrain:{value:0},uSun:{value:0},uCry:{value:0},uGrit:{value:gritTile()},lively:{value:.6},pace:{value:4},slender:{value:slims[0]},second:{value:CLOCK},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:1},prey:{value:new Vector3()},tall:{value:SIZE},grow:{value:0},
+    strokes:{value:Array.from({length:BEATS},()=>new Vector3(-9,-8,0))},bodyMap:{value:lives[0].bodyMap},wingMap:{value:lives[0].wingMap}}
   birdFigure(root,{figure,roll,uniforms:own,detail,quills:quillsOf(form,wings,detail.level).filter(([seat])=>seat[2]<7.5),tails:form.tails})
   const q=new Vector3()
   return {group:root,
-    tick(T){root.visible=T>bird-.3&&T<hits+.3},
+    tick(T){
+      const i=lifeAt(BIRD_LIVES,T),{from,to,at}=BIRD_LIVES[i],t=T-from+at
+      root.visible=T>bird-.35&&T<to-.04&&!(T>bursts+1.4&&T<reborn-.75)
+      if(!root.visible)return
+      own.life.value=t/CLOCK;own.mapFrom.value=at;own.bodyMap.value=lives[i].bodyMap;own.wingMap.value=lives[i].wingMap
+      const does=birdDoes(T);own.uStrain.value=does.strain;own.uSun.value=does.sun;own.uCry.value=does.cries
+      // Only the strokes of this moment.
+      const last1=birdStrokes.findLastIndex(b=>b[0]<=T)
+      own.strokes.value.forEach((v,k)=>{const b=birdStrokes[last1-k+1];if(b)v.set((b[0]-from+at)/CLOCK,(b[0]+b[1]-from+at)/CLOCK,b[2]);else v.set(-9,-8,0)})
+    },
     // Where its beak is: the flame comes out of it.
     beak(T,out){
-      const a=looks(T),x=-.10+.46*Math.cos(a),y=3.37+.18,z=.12+.46*Math.sin(a)
-      out.set(x*1.75,(y-2.3)*1.75-.05,z*1.75).multiplyScalar(SIZE).applyQuaternion(flight.turn(T,turned))
+      const a=looks(T),x=-.10+.46*Math.cos(a),y=3.37+.18,z=.12+.46*Math.sin(a),i=lifeAt(BIRD_LIVES,T)
+      out.set(x*1.75,(y-2.3)*1.75-.05,z*1.75).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[i].turn(T,turned))
       return out.add(birdAt(T,q))
     },
-    dispose(){flight.bodyMap.dispose();flight.wingMap.dispose()}}
+    dispose(){for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}}
 }
-// It keeps its head on the other one, however its body stands.
-export const looks=T=>poised(T)*birdFaces(T)
+// Vapour wherever it is fast: the faster, the more is torn off.
+const chest=boneOf.chest*2+1
+const story={shade:.55,born:[.1,.2],stops:never,flung:'0.',
+  gives:`float f1=max(4.,min(t,uT)*${HZ.toFixed(1)});vec3 w1=(then(${chest},f1)-then(${chest},f1-4.)).xyz*${(HZ/4).toFixed(1)};float race=smoothstep(22.,66.,length(w1));
+  return seat.x<1.5?.13+.42*race:.10+.80*race;`}
 export function duelDragon(group,{plan,uniforms,detail}){
-  const flight=bakeDragon(),root=new Group(),{roll}=plan,at=t=>f(t-DRAGON_FROM)
+  const lives=DRAGON_LIVES.map(bakeDragon),root=new Group(),{roll}=plan,p=new Vector3()
   root.name='Dragon of the duel';group.add(root)
-  const own={...uniforms,...lightUniforms(),uPose:{value:flight.map},uSkin:{value:flight.skin},uFrame:{value:0},uSpark:{value:0}},HEAD=new Vector3(),mouth=new Vector3(0,-.14,4.72)
+  const own={...uniforms,...lightUniforms(),uPose:{value:lives[0].map},uSkin:{value:lives[0].skin},uFrame:{value:0},uSpark:{value:0}},HEAD=new Vector3(),mouth=new Vector3(0,-.14,4.72)
   dragonBody(root,{uniforms:own,detail})
   dragonWings(root,{roll,uniforms:own,detail})
-  // It drags the cloud of its gate along, flings it on when it stops, and tears
-  // vapour out of the air wherever it is fast.
-  dragonTrail(root,{roll,uniforms:own,detail,story:{shade:.5,born:[.1,.2],stops:stops-DRAGON_FROM,
-    flung:`smoothstep(${at(stops-1.1)},${at(stops-.3)},t)*(1.-smoothstep(${at(stops-.10)},${at(stops+.06)},t))*.45*exp(-max(0.,${at(stops)}-t)*2.6)`,
-    gives:`float out1=smoothstep(${at(dragon-.1)},${at(dragon+.1)},t)*(1.-smoothstep(${at(stops-.75)},${at(stops-.2)},t)),race=smoothstep(${at(charges)},${at(charges+.3)},t)*(1.-smoothstep(${at(misses-.5)},${at(misses)},t)),spin=smoothstep(${at(locks)},${at(locks+.3)},t)*(1.-smoothstep(${at(parts)},${at(parts+.5)},t)),up=smoothstep(${at(climbs-.4)},${at(climbs)},t)*(1.-smoothstep(${at(folds)},${at(folds+.4)},t));
-  return seat.x<1.5?.20*out1+.26*race+.22*spin+.26*up:.40*out1+.36*race+.25*spin+.60*up;`}})
-  const burnt=t=>eased(draws+.1,spits-.1,t)
-  return {group:root,flight,uniforms:own,
-    head(T,out){return flight.point('head',mouth,T-DRAGON_FROM,out)},
+  dragonTrail(root,{roll,uniforms:own,detail,story})
+  // It grows round its own breast.
+  const grown=(T,v)=>{const s=dragonGrown(T);return s>1?v.sub(dragonAt(T,p)).multiplyScalar(s).add(p):v}
+  const life=T=>lifeAt(DRAGON_LIVES,T),joint=(w,j,T,out)=>{const i=life(T);return grown(T,lives[i].joint(w,j,T-DRAGON_LIVES[i].from,out))}
+  const shoots=[[sweeps-.05,swept,.5,.2],[widens-.1,bursts,3.5,.25,1.3],...[0,2,4,6].map(k=>[duels+.8*k,duels+.8*k+.5,.35,.15])]
+  return {group:root,uniforms:own,joint,
+    head(T,out){const i=life(T);return grown(T,lives[i].point('head',mouth,T-DRAGON_LIVES[i].from,out))},
     tick(T,flash){
-      const t=T-DRAGON_FROM
-      root.visible=t>.25&&T<hits+.12
+      const i=life(T),{from,to}=DRAGON_LIVES[i],t=T-from,s=dragonGrown(T),flight=lives[i]
+      root.visible=t>.2&&T<to-.05&&!(T>bursts+1.6&&T<reborn+.35)
+      if(!root.visible)return
+      dragonAt(T,p);root.scale.setScalar(s);root.position.copy(p).multiplyScalar(1-s)
+      own.uPose.value=flight.map;own.uSkin.value=flight.skin
       own.uT.value=t;own.uFrame.value=Math.min(flight.count-1.001,Math.max(0,t)*HZ)
-      own.uFlash.value.splice(0,4,flash.x,flash.y,flash.z,flash.w)
+      own.uFlash.value.splice(0,4,(flash.x-root.position.x)/s,(flash.y-root.position.y)/s,(flash.z-root.position.z)/s,flash.w/(s*s))
       // Its seams fill with light from the tail to the head before it breathes.
-      own.uCharge.value=T<draws?1:burnt(T)
-      own.uBurn.value=Math.max(.34*eased(dragon,stops,T)*(1-eased(charges,charges+.4,T)),.75*eased(cries-.4,cries,T)*(1-eased(cries+.9,cries+1.4,T)),.9*eased(misses-.4,misses,T)*(1-eased(above-.1,above+.4,T)),(.3+.9*burnt(T)+.5*eased(widens-.05,widens+.1,T))*eased(draws,draws+.3,T)*(1-eased(bursts,bursts+.7,T)),.7*eased(climbs,climbs+.6,T))
+      const fires=on(shoots,T),storm=on([[drinks,last,.6,.1]],T),hit=HITS.reduce((n,[h,k])=>Math.max(n,k*struck(h,.35,T)),0)
+      own.uCharge.value=fires>0?Math.min(1,fires+.0):1
+      own.uBurn.value=Math.max(.34*on([[dragon,dragon+2,.1,1.2]],T),.75*on([[cries+1.4,cries+2.7,.4,.5]],T),(.35+.9*fires)*Math.min(1,fires*4),.6*hit,.75*storm)
       const beat=t>0?Math.max(0,strokeSum(dragonStrokes,T)[2]):0
-      own.uSpark.value=Math.min(1,.18+beat*.8+flash.w*.03+.6*struck(dragon,.6,T)+.8*burnt(T)*(T<bursts?1:0)*(T>draws?1:0)+.7*struck(cries,.6,T)+.9*struck(passes,.3,T))
-      this.head(T,HEAD);own.uLamp.value.splice(0,4,HEAD.x,HEAD.y,HEAD.z,own.uBurn.value*own.uCharge.value*(1.2+3*eased(spits-.02,spits+.05,T)*(T<bursts?1:0)))
+      own.uSpark.value=Math.min(1,.18+beat*.8+flash.w*.03+.6*struck(dragon,.6,T)+.8*fires+.6*storm+.9*hit)
+      this.head(T,HEAD);HEAD.sub(root.position).divideScalar(s);own.uLamp.value.splice(0,4,HEAD.x,HEAD.y,HEAD.z,own.uBurn.value*own.uCharge.value*(1.2+3*Math.min(1,fires)))
     },
-    dispose(){flight.map.dispose();flight.skin.dispose()}}
+    dispose(){for(const l of lives){l.map.dispose();l.skin.dispose()}}}
 }
