@@ -63,7 +63,7 @@ test('the body is one mass on every level of detail and is laid out once',()=>{
 
 test('few draws, real levels of detail, a seed that decides',()=>{
   const near=built(stateOf({lod:0})),far=built(stateOf({lod:2}))
-  assert.ok(near.draws<=26,near.draws+' draws: '+near.names.join(', '))
+  assert.ok(near.draws<=27,near.draws+' draws: '+near.names.join(', '))
   assert.ok(near.vertices<310000,near.vertices+' vertices')
   assert.ok(far.vertices<near.vertices*.3,far.vertices+' of '+near.vertices)
   assert.equal(built(stateOf({lod:0})).print,near.print,'the same seed builds the same take')

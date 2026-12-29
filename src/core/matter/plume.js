@@ -9,9 +9,11 @@ import {instanced,live,slotChunk} from './hits.js'
 // above them, the blow lights it from inside and the sky from outside, and it
 // tears into rags instead of fading. One march per strike, only in its box.
 const f=x=>Number(x).toFixed(3)
-const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,cover:1.35,late:.56,body:.1,most:9.8,
+const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,rolled:true,cover:1.35,late:.56,body:.1,most:9.8,
   dark:'vec3(.012,.0105,.0115)',pale:'vec3(.05,.045,.045)',power:2.6,lamp:5}
 
+// `rolled:false` keeps the folds from turning with the ring: a cloud as big as a
+// house shows where they all meet in its middle.
 // `wait` is how long a ball of power still holds it in, with zero for no ball.
 export function createPlume(group,slots,colors,compact,nature,wait=0){
   const n={...plain,...nature.plume}
@@ -85,7 +87,7 @@ export function createPlume(group,slots,colors,compact,nature,wait=0){
         d+=.13*exp(-q0.y*13.)*smoothstep(.16,.5,length(q0.xz));
         // Far from the folds there is nothing to work out.
         if(d>.26)return (d-.18)*.83;
-        vec3 s=vec3(q.xz/max(r,.02)*(ring.x+v.x),ring.y+v.y).xzy*${f(n.freq)}*min(1.,.55+half1.x*.06)+vec3(seed,seed*.37,-seed*.61);
+        vec3 s=${n.rolled?'vec3(q.xz/max(r,.02)*(ring.x+v.x),ring.y+v.y).xzy':'vec3(q.x,q.y-.30*age,q.z)'}*${f(n.freq)}*min(1.,.55+half1.x*.06)+vec3(seed,seed*.37,-seed*.61);
         // Round billows with sharp folds between them, smaller ones on their
         // backs and crumbs on those: what an explosion is built of.
         vec4 a1=grit(s+vec3(0.,-age*.7,0.));

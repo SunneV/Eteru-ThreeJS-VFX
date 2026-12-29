@@ -246,12 +246,16 @@ export function highlandMaterials(scene,mineral){
       vec4 slate=texture2D(mineral,pos.yz*.7)*w.x+texture2D(mineral,pos.xz*.7)*w.y+texture2D(mineral,pos.xy*.7)*w.z;
       vec4 moss=texture2D(mineral,vec2(pos.x+pos.z,pos.y*2.66+pos.x*.4)*.26);
       vec4 fleck=texture2D(mineral,pos.yz*2.8)*w.x+texture2D(mineral,pos.xz*2.8)*w.y+texture2D(mineral,pos.xy*2.8)*w.z;
-      N=normalize(N+.84*(slate.gba-.5)+.34*(fleck.bga-.5));
+      // Faults split the block, and what stands beside them is worn pale.
+      vec4 fault=texture2D(mineral,pos.yz*.23+.31)*w.x+texture2D(mineral,pos.xz*.23+.31)*w.y+texture2D(mineral,pos.xy*.23+.31)*w.z;
+      float split=smoothstep(.40,.20,fault.a),worn=smoothstep(.50,.74,fault.a)*fleck.a;
+      N=normalize(N+.84*(slate.gba-.5)+.34*(fleck.bga-.5)+.95*(fault.gba-.5));
       float lichen=smoothstep(.44,.8,moss.r+.15*slate.g)*sat(N.y);
       vec3 stone=mix(vec3(.037,.045,.056),vec3(.12,.12,.11),data.x*slate.r*1.68);
       stone=mix(stone,vec3(.086,.098,.054),lichen)*(.21+fleck.g*.81+slate.a*.78)*smoothstep(.15,.55,slate.a);
+      stone*=(1.-.82*split)*(.72+1.25*worn);
       float layer=smoothstep(.13,.74,data.y);
-      vec3 col=surface(stone,N,normalize(v),.32+.19*slate.r,.12);
+      vec3 col=surface(stone,N,normalize(v),.40+.30*slate.r*(1.-split),.12+.16*worn);
       col*=.21+.79*layer;
       gl_FragColor=vec4(aerial(col,pos,length(v)),1.);END
     }`,unmask)

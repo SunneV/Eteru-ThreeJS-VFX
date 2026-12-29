@@ -63,7 +63,7 @@ void main(){
     vec3 way=uFlash.xyz-p;
     float l2=dot(way,way),high=smoothstep(FLOOR,HIGH.y,p.y);
     // The moon over it, the dark valley under it.
-    vec3 col=mix(vec3(.0105,.0170,.0320),vec3(.105,.148,.235),high*(.35+.65*smoothstep(.1,.9,1.-rho)))*(1.25-.85*min(1.,rho));
+    vec3 col=mix(vec3(.0115,.0170,.0280),vec3(.150,.202,.290),high*(.35+.65*smoothstep(.1,.9,1.-rho)))*(1.25-.85*min(1.,rho));
     if(uFlash.w>.003){
       float near=1.5*uFlash.w/(1.+l2/170.);near=near*7./(7.+near);
       // Folds that look away from the flash stay dark.
@@ -146,7 +146,7 @@ export function stormBolts(group,{roll,uniforms,detail}){
 // bolts it throws: pairs of ends, each a point or a joint of a wing.
 // It strikes once and glows out with a second, weaker pulse: a hard flicker
 // over the whole picture would hurt the eyes.
-const flicker=age=>age<0?0:held(age/.03)*(Math.exp(-age*6.5)+.32*Math.exp(-(((age-.17)/.06)**2)))
+const flicker=age=>age<0?0:held(age/.03)*(.72*Math.exp(-age*7)+.28*Math.exp(-age*2.1)+.30*Math.exp(-(((age-.17)/.06)**2)))
 export function flashes({roll,side,flight}){
   const {seen,leaves,opens,brakes,charges,spent,lands,slams,roars,crouches,leaps,gone}=STORM,list=[],v=new Vector3()
   const tip=(w,j)=>t=>flight.joint(w,j,t,new Vector3()),ground=(x,z)=>()=>new Vector3(x,.05,z),near=(t,dx,dy,dz)=>flight.place(t,v).clone().add(new Vector3(dx,dy,dz))

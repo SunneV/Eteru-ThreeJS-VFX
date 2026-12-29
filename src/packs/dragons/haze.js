@@ -1,0 +1,61 @@
+import {BackSide,BoxGeometry,Mesh,Vector4} from 'three'
+import {fxMaterial} from '../../core/material.js'
+import {grit,gritTile} from '../../core/matter/grit.js'
+import {depthSource,sampleParticleDepth} from '../../engine/particleDepth.js'
+
+// The wet air of the valley. It lies on the ground, thins out with the height
+// and makes everything the paler the further away it is: that is what tells the
+// eye how big the dragon is. How much of it lies between the lens and a place is
+// worked out at once, only its wisps are looked up in three places on the way.
+const HALF=130,HIGH=30
+const vertex=`
+varying vec3 vAt,vEye;
+varying float vDeep;
+void main(){
+  vAt=position;vDeep=-(modelViewMatrix*vec4(position,1.)).z;vEye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+}`
+const paint=depthSource+grit+`
+varying vec3 vAt,vEye;
+varying float vDeep;
+uniform vec4 uFlash;
+uniform float uT;
+uniform vec3 glow;
+const vec3 LOW=vec3(${(-HALF).toFixed(1)},-2.,${(-HALF).toFixed(1)}),TOP=vec3(${HALF.toFixed(1)},${HIGH.toFixed(1)},${HALF.toFixed(1)});
+const float THIN=.17;
+void main(){
+  vec3 ray=vAt-vEye;float far=length(ray);vec3 d=ray/far;
+  vec3 a=(LOW-vEye)/d,b=(TOP-vEye)/d,lo=min(a,b),hi=max(a,b);
+  float from=max(max(lo.x,max(lo.y,lo.z)),9.),to=min(hi.x,min(hi.y,hi.z));
+  if(uSoftDistance>0.)to=min(to,particleDistance(texelFetch(uParticleDepth,ivec2(gl_FragCoord.xy),0).r)*far/vDeep);
+  if(to<=from)discard;
+  float y0=max(0.,vEye.y+d.y*from),y1=max(0.,vEye.y+d.y*to),up=(y1-y0)*THIN,way=to-from;
+  float deep1=.021*way*(abs(up)<.02?exp(-y0*THIN):(exp(-y0*THIN)-exp(-y1*THIN))/up);
+  vec3 tone=mix(vec3(.62,.74,1.),glow,.3),light=vec3(0.);
+  float wisps=0.;
+  for(int i=0;i<3;i++){
+    float u=(float(i)+.5)/3.;
+    vec3 p=vEye+d*(from+way*u*u),to1=uFlash.xyz-p;
+    vec4 g=grit(p*vec3(.021,.060,.021)+vec3(uT*.021,0.,uT*.009)),h=grit(p*vec3(.066,.15,.066)+(g.yzw-.5)*.9+vec3(uT*.05,0.,0.));
+    wisps+=smoothstep(.22,.78,.62*g.x+.38*h.x)/3.;
+    float near=uFlash.w/(1.+dot(to1,to1)/700.);
+    light+=tone*vec3(.62,.80,1.)*.060*near/(1.+.10*near)/3.;
+  }
+  float cover=.86*(1.-exp(-deep1*(.25+1.6*wisps)));
+  if(cover<.004)discard;
+  // It holds the grey of the moon, not the blue of the lightning.
+  vec3 col=vec3(.036,.048,.066)*(.55+.9*wisps)+light;
+  gl_FragColor=vec4(col,cover);
+}`
+export function valleyHaze(group,{uniforms}){
+  const depth={value:null},projection={value:new Vector4()},soft={value:0}
+  const material=fxMaterial({vertex,fragment:paint,side:BackSide,transparent:true,depthWrite:false,
+    uniforms:{...uniforms,uGrit:{value:gritTile()},uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft}})
+  const mesh=new Mesh(new BoxGeometry(HALF*2,HIGH+2,HALF*2).translate(0,HIGH/2-1,0),material)
+  material.onBeforeRender=(renderer,scene,camera)=>{
+    soft.value=sampleParticleDepth(renderer,camera,depth,projection)?1:0
+    material.depthTest=!soft.value
+  }
+  mesh.name='Wet air of the valley';mesh.frustumCulled=false;mesh.renderOrder=1.5
+  group.add(mesh)
+}

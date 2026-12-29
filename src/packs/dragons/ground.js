@@ -125,7 +125,7 @@ export function dragonGround(group,{roll,uniforms,detail,recipe}){
   mark(group,{name:'Shadow of the dragon',radius:24,uniforms:own,detail,paint:shadow,order:1,y:.03})
   mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:widens+.03,hold:spent-widens,ends:take-1,smoke:roars-.4,reach:15,wall:false,pace:.80,skin:'storm',
-    matter:{dome:stormBall,wait:-.12,plume:{rise:1.25,spread:1.12,cap:1,tall:.84,puffs:10,power:4.4,lamp:5,cool:1.5,char:2.6,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.004,.006,.011)',pale:'vec3(.026,.034,.050)'},rubble:{count:120}}})
+    matter:{dome:stormBall,wait:-.12,plume:{rolled:false,freq:5.6,rise:.86,spread:1.06,cap:1.7,tall:.84,puffs:10,power:6.4,lamp:1.1,cool:1.0,char:1.7,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.005,.006,.009)',pale:'vec3(.040,.050,.067)'},rubble:{count:120}}})
   const wave=dragonWave(group,{roll,uniforms:own,detail,take})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,

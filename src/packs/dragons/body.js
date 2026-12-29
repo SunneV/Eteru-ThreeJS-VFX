@@ -99,13 +99,16 @@ void main(){
   // Seen from afar the lines run together into an even glow.
   open=mix(open,.12*where,smoothstep(.05,.22,grain));
   // Flesh around a crack takes some of its light.
-  float inner=power*(open*(.65+1.9*run)+.16*where*smoothstep(.45,.05,net)+throat*.10*(.4+.6*run)*uCharge*step(.45,uBurn));
+  float inner=power*(open*(.65+1.9*run)+.16*where*smoothstep(.45,.05,net)+throat*(1.-head)*smoothstep(.75,.15,high)*.09*(.4+.6*run)*uCharge*step(.45,uBurn));
   // Inside of the mouth: wet dark flesh with ribs, and the light in its throat.
   float mouth=head*smoothstep(.016,.002,hollow(vRest));
   if(mouth>.01){
     float ribs=.5+.5*sin(vRest.z*95.),gum=smoothstep(.0,.6,fine.x);
     vec3 meat=lit(mix(vec3(.020,.007,.010),vec3(.060,.020,.026),ribs*.6+.4*gum),normalize(turned(q,normalize(flat1+vec3(0.,0.,.35*cos(vRest.z*95.))))),v,vPos,.85,.55)*vec3(.7,.75,1.);
-    col=mix(col,meat+mix(deep,body,.75)*power*(.10+.35*ribs)+mix(body,glow,.55)*power*(2.2*smoothstep(4.75,4.05,vRest.z)*smoothstep(4.9,4.2,vRest.z))*(.5+.5*ribs),mouth);
+    // What it holds burns in the throat and shines through the wet flesh.
+    float holds=uBurn*(.30+.70*smoothstep(.15,.85,uCharge)),back1=smoothstep(4.95,4.10,vRest.z);
+    vec3 fire=mix(mix(deep,body,.8),glow,back1*back1*.9);
+    col=mix(col,meat*(1.-.6*min(1.,holds))+fire*holds*(.16+.22*ribs+2.6*back1*back1*(.55+.45*ribs)),mouth);
   }
   col+=mix(body,glow,clamp(inner*.62,0.,1.))*inner*1.75+mix(deep,body,.5)*power*.02;
   gl_FragColor=vec4(col,1.);
@@ -147,7 +150,9 @@ void main(){
     col+=(mix(body,glow,.35+.65*vein*thin)*(1.1*vein*vein+.35)+glow*.55*pow(thin,3.))*power*(vRest.z<${(TIP+.6).toFixed(2)}?.35:1.5)*mix(.05,1.,full);
   }
   if(kind==0)col+=body*power*.10*(1.-abs(dot(n,v)));
-  if(kind==2)col+=mix(body,glow,.5)*uBurn*smoothstep(.85,1.,uCharge)*.35;
+  float holds=uBurn*(.30+.70*smoothstep(.15,.85,uCharge));
+  if(kind==2)col+=mix(body,glow,.5)*holds*.42*(.35+.65*smoothstep(4.95,4.3,vRest.z));
+  if(kind==5)col=col*(1.-.5*min(1.,holds))+mix(body,glow,.35)*holds*(.22+1.2*smoothstep(4.9,4.2,vRest.z));
   if(kind==4){
     // The eye: a slit in a burning iris with a dark rim, wet over it.
     vec3 e=(vRest-vec3(sign(vRest.x)*${EYE_AT[0]},${EYE_AT[1]},${EYE_AT[2]}))/${EYE.r.toFixed(4)},way=normalize(vec3(sign(vRest.x)*.80,.02,.60));

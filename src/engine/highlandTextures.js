@@ -10,7 +10,7 @@ const tex=(pixels,w,h=w)=>{
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.generateMipmaps=true
   map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
-  map.anisotropy=4;map.needsUpdate=true
+  map.anisotropy=8;map.needsUpdate=true
   return map
 }
 

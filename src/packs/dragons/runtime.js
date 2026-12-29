@@ -11,6 +11,7 @@ import {lightUniforms} from './light.js'
 import {SCALE,plan} from './plan.js'
 import {stormRain} from './rain.js'
 import {flashes,stormBolts,stormClouds} from './storm.js'
+import {valleyHaze} from './haze.js'
 import {STORM,TARGET,eased,held,strokes} from './timing.js'
 import {strokeSum} from '../../core/formKit/birdWings.js'
 import {dragonTrail} from './trail.js'
@@ -39,6 +40,7 @@ function render(root,recipe){
   const ground=dragonGround(group,{roll,uniforms,detail,recipe})
   dragonBreath(group,{roll,uniforms,detail,flight})
   stormRain(group,{roll,uniforms,detail,flight,vector:()=>new Vector3()})
+  valleyHaze(group,{uniforms})
   const {hole,seen}=stormClouds(group,{uniforms,detail}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
   const p=new Vector3(),head=new Vector3(),left=new Vector3(),right=new Vector3(),out=flight.place(leaves+.2,new Vector3()),back=flight.place(gone,new Vector3()),pace=take/(recipe.duration||take),force=recipe.hitPower??1
   const tick=(t,...wind)=>{
