@@ -51,7 +51,7 @@ export function techniqueKeys(e){
 }
 const refs=new Map(references.map(([k,...tags])=>[k,tags.join(' ')]))
 const leadFeaturedKeys=[
-  'atelier:golden-loom','atelier:chronoshatter-astrolabe','atelier:mycelial-nocturne-bloom','atelier:ferrofluid-crucible',
+  'atelier:golden-loom','dragons:storm-dragon','classic:phoenix-summoning','atelier:chronoshatter-astrolabe','atelier:mycelial-nocturne-bloom','atelier:ferrofluid-crucible',
   'electric:summit-thunderstorm','electric:vertical-lightning','combinations:falcon-downpour','siege:pike-wall','electric:conductor-chain'
 ]
 const tailFeaturedKeys=[

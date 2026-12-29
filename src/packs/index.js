@@ -40,9 +40,10 @@ import archmage from './archmage/pack.js'
 import wonders from './wonders/pack.js'
 import space from './space/pack.js'
 import flags from './flags/pack.js'
+import dragons from './dragons/pack.js'
 
 export const packs=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,combinations,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,
-  electric,breaker,atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space
+  electric,breaker,atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space,dragons
 ]

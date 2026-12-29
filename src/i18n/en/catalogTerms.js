@@ -289,5 +289,6 @@ export default {
   fx5061Title:"Tempest Meridian",
   fx5062Title:"Nacre Tide",
   fx5063Title:"Night Garden",
-  fx5064Title:"Silent Script"
+  fx5064Title:"Silent Script",
+  dragons:"Dragons"
 }

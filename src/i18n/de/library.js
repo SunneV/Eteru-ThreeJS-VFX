@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Sturmmeridian",
   fx5062Title:"Perlmuttflut",
   fx5063Title:"Nachtgarten",
-  fx5064Title:"Stumme Schrift"
+  fx5064Title:"Stumme Schrift",
+  dragons:"Drachen"
 }
 
 export const filters={

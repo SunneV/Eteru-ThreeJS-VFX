@@ -3252,5 +3252,7 @@ export const prose={
   fx5057:"Yeşil, beyaz ve yeşil kıvılcımlar parlak bir nehir boyundaki tarlalar gibi yan yana durup Nijerya bayrağını oluşturur.",
   fx5057Part2:"Rüzgarda dans eder, yeşil ve beyaz bir yağmur gibi iner.",
   fx5058:"Kıvılcımlardan bir kalem kendi sözlerini altın ateşle yazar.",
-  fx5058Part2:"Son çizgide parlar, müziğin ritmiyle yanar ve simler gibi dağılırlar."
+  fx5058Part2:"Son çizgide parlar, müziğin ritmiyle yanar ve simler gibi dağılırlar.",
+  fx5065:"Şimşek, bulutların içindeki kara ejderhayı gösterir.",
+  fx5065Part2:"Vadiye dalar, dev bir kanadın üzerinde döner, bütün ağırlığıyla iner ve ışık sırtından yukarı tırmanır; sonunda kükrer ve fırtına ona karşılık verir."
 }

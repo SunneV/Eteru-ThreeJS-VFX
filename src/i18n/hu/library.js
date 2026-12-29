@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Viharmeridián",
   fx5062Title:"Gyöngyházár",
   fx5063Title:"Éjszakai kert",
-  fx5064Title:"Néma írás"
+  fx5064Title:"Néma írás",
+  dragons:"Sárkányok"
 }
 
 export const filters={

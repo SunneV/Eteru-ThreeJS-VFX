@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"เส้นเมริเดียนพายุ",
   fx5062Title:"คลื่นมุก",
   fx5063Title:"สวนราตรี",
-  fx5064Title:"อักษรเงียบ"
+  fx5064Title:"อักษรเงียบ",
+  dragons:"มังกร"
 }
 
 export const filters={

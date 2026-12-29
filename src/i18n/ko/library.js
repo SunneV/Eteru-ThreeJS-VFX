@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"폭풍의 자오선",
   fx5062Title:"자개빛 물결",
   fx5063Title:"밤의 정원",
-  fx5064Title:"침묵의 문자"
+  fx5064Title:"침묵의 문자",
+  dragons:"드래곤"
 }
 
 export const filters={

@@ -3252,5 +3252,7 @@ export const prose={
   fx5057:"Grüne, weiße und grüne Funken stehen Seite an Seite wie Felder an einem hellen Fluss und bilden die Flagge Nigerias.",
   fx5057Part2:"Sie tanzt im Wind und fällt als grüner und weißer Regen.",
   fx5058:"Eine Feder aus Funken schreibt eigene Worte in goldenem Feuer.",
-  fx5058Part2:"Nach dem letzten Strich flammen sie auf, brennen im Takt der Musik und fliegen als Glitzer auseinander."
+  fx5058Part2:"Nach dem letzten Strich flammen sie auf, brennen im Takt der Musik und fliegen als Glitzer auseinander.",
+  fx5065:"Ein Blitz zeigt einen schwarzen Drachen in den Wolken.",
+  fx5065Part2:"Er stürzt ins Tal, dreht auf einem riesigen Flügel, landet mit seinem ganzen Gewicht, und Licht klettert seinen Rücken hinauf, bis er brüllt und der Sturm antwortet."
 }

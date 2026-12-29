@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Грозовий меридіан",
   fx5062Title:"Перламутровий приплив",
   fx5063Title:"Нічний сад",
-  fx5064Title:"Німі письмена"
+  fx5064Title:"Німі письмена",
+  dragons:"Дракони"
 }
 
 export const filters={

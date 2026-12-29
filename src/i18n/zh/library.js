@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"风暴子午线",
   fx5062Title:"珠母潮",
   fx5063Title:"夜之花园",
-  fx5064Title:"无声铭文"
+  fx5064Title:"无声铭文",
+  dragons:"巨龙"
 }
 
 export const filters={

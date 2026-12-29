@@ -74,7 +74,7 @@ const packRuntimeImports={
   archmage:"./src/packs/archmage/runtime.js",
   wonder:"./src/packs/wonders/runtime.js",gift:"./src/packs/wonders/runtime.js",midnight:"./src/packs/wonders/runtime.js",
   wish:"./src/packs/wonders/runtime.js",yearfire:"./src/packs/wonders/runtime.js",firewords:"./src/packs/wonders/runtime.js",
-  countryflag:"./src/packs/flags/runtime.js",
+  countryflag:"./src/packs/flags/runtime.js",dragon:"./src/packs/dragons/runtime.js",
   spacefield:"./src/packs/space/runtime.js",spaceweapon:"./src/packs/space/runtime.js"
 }
 const collectionRuntimeSpecs={

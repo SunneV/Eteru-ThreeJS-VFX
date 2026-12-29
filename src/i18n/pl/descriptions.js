@@ -3252,5 +3252,7 @@ export const prose={
   fx5057:"Zielone, białe i zielone iskry stoją obok siebie jak pola wzdłuż jasnej rzeki i tworzą flagę Nigerii.",
   fx5057Part2:"Tańczy na wietrze i opada zielonym i białym deszczem.",
   fx5058:"Pióro z iskier pisze twoje własne słowa złotym ogniem.",
-  fx5058Part2:"Rozbłyskują przy ostatniej kresce, płoną w rytm muzyki i rozlatują się jak brokat."
+  fx5058Part2:"Rozbłyskują przy ostatniej kresce, płoną w rytm muzyki i rozlatują się jak brokat.",
+  fx5065:"Błyskawica odsłania w chmurach czarnego smoka.",
+  fx5065Part2:"Spada w dolinę, skręca na jednym ogromnym skrzydle, ląduje całym ciężarem, a światło wspina mu się po grzbiecie, aż smok ryczy i odpowiada mu burza."
 }

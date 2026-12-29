@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Bouřkový poledník",
   fx5062Title:"Perleťový příliv",
   fx5063Title:"Noční zahrada",
-  fx5064Title:"Němé písmo"
+  fx5064Title:"Němé písmo",
+  dragons:"Draci"
 }
 
 export const filters={

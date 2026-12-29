@@ -3252,5 +3252,7 @@ export const prose={
   fx5057:"Scintille verdi, bianche e verdi stanno fianco a fianco come campi lungo un fiume luminoso e formano la bandiera della Nigeria.",
   fx5057Part2:"Danza nel vento e cade come pioggia verde e bianca.",
   fx5058:"Una penna di scintille scrive le tue parole con fuoco dorato.",
-  fx5058Part2:"Divampano all’ultimo tratto, bruciano a tempo di musica e volano via come polvere scintillante."
+  fx5058Part2:"Divampano all’ultimo tratto, bruciano a tempo di musica e volano via come polvere scintillante.",
+  fx5065:"Un lampo rivela un drago nero tra le nuvole.",
+  fx5065Part2:"Piomba nella valle, vira su un’ala immensa, atterra con tutto il suo peso e la luce gli sale lungo la schiena finché ruggisce e la tempesta risponde."
 }

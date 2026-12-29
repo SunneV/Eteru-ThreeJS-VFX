@@ -3252,5 +3252,7 @@ export const prose={
   fx5057:"Des étincelles vertes, blanches et vertes se dressent côte à côte comme des champs le long d’une rivière claire et forment le drapeau du Nigeria.",
   fx5057Part2:"Il danse dans le vent et retombe en pluie verte et blanche.",
   fx5058:"Une plume d’étincelles écrit vos propres mots en feu doré.",
-  fx5058Part2:"Ils s’embrasent au dernier trait, brûlent au rythme de la musique et s’envolent en paillettes."
+  fx5058Part2:"Ils s’embrasent au dernier trait, brûlent au rythme de la musique et s’envolent en paillettes.",
+  fx5065:"Un éclair révèle un dragon noir dans les nuages.",
+  fx5065Part2:"Il plonge dans la vallée, vire sur une aile immense, se pose de tout son poids, et la lumière grimpe le long de son dos jusqu’à ce qu’il rugisse et que l’orage réponde."
 }

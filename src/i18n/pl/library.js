@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Burzowy południk",
   fx5062Title:"Perłowy przypływ",
   fx5063Title:"Nocny ogród",
-  fx5064Title:"Milczące pismo"
+  fx5064Title:"Milczące pismo",
+  dragons:"Smoki"
 }
 
 export const filters={

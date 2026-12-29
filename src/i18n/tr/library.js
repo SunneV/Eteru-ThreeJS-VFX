@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Fırtına meridyeni",
   fx5062Title:"Sedef gelgiti",
   fx5063Title:"Gece bahçesi",
-  fx5064Title:"Sessiz yazı"
+  fx5064Title:"Sessiz yazı",
+  dragons:"Ejderhalar"
 }
 
 export const filters={

@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Meridiano de tormenta",
   fx5062Title:"Marea de nácar",
   fx5063Title:"Jardín nocturno",
-  fx5064Title:"Escritura silenciosa"
+  fx5064Title:"Escritura silenciosa",
+  dragons:"Dragones"
 }
 
 export const filters={

@@ -289,7 +289,8 @@ export const catalogTerms={
   fx5061Title:"Méridien de tempête",
   fx5062Title:"Marée de nacre",
   fx5063Title:"Jardin de nuit",
-  fx5064Title:"Écriture muette"
+  fx5064Title:"Écriture muette",
+  dragons:"Dragons"
 }
 
 export const filters={

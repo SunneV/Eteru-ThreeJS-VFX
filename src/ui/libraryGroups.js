@@ -43,7 +43,7 @@ const sections=[
 
 // Narrow only the summon branch. A grimoire used as a shield stays in Defense.
 const summonBranches={
-  ritual:'rituals',curse:'curses',grimoire:'books',celestia:'wings',umbra:'shadows',mythos:'myths'
+  ritual:'rituals',curse:'curses',grimoire:'books',celestia:'wings',umbra:'shadows',mythos:'myths',dragon:'myths'
 }
 function branchOf(e){
   const category=categoryKeyOf(e)
