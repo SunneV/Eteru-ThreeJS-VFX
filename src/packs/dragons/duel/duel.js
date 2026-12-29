@@ -52,8 +52,10 @@ export function renderDuel(root,recipe){
     mages.tick(T);gates(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp));clash.tick(T,force)
     // One lamp of the stage stands where the strongest light is.
     root.userData.light={position:[one.x,one.y,one.z],intensity:(6-5*Math.max(dark(T),eased(last+1,fades+.3,T))+one.w*34)*force,distance:260,color:hue.getHex()}
-    const shock=shocks.findLast(s=>T>s[0]&&T<s[0]+.9)
-    root.userData.picture={...pictureOf(T),ripple:shock&&{at:shock[1].toArray(),radius:shock[2]*(1-Math.exp(-(T-shock[0])*3.2)),power:1.1*(1-(T-shock[0])/.9)}}
+    // Each blow bends the picture a little, and only once its ring stands clear
+    // of those who strike: a narrow or a strong one would be a ball of glass.
+    const shock=shocks.findLast(s=>T>s[0]&&T<s[0]+.9),age=shock?T-shock[0]:0,ring=shock?shock[2]*(1-Math.exp(-age*3.2)):0
+    root.userData.picture={...pictureOf(T),ripple:shock&&{at:shock[1].toArray(),radius:ring,power:.060*held((ring-4)/9)*(1-age/.9)**1.6}}
   }
   tick.dispose=()=>{a.tick.dispose();for(const part of [rings,phoenix,wyrm,clash])part.dispose()}
   return tick
