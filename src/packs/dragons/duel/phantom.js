@@ -21,8 +21,8 @@ void main(){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`
 const figure=`
-uniform float uT,uPower,uLean,uStream,uKind,uGrip,uFire;
-uniform vec3 uHand[2],uWind;
+uniform float uT,uPower,uLean,uSway,uStream,uKind,uGrip[2],uGlow[2],uFire;
+uniform vec3 uHand[2],uElbow[2],uPalm[2],uCuff[2],uWind;
 uniform vec2 uHead;
 const float HOOD=1.46;
 float cone(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(ra,rb,h);}
@@ -30,6 +30,10 @@ float egg(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/m
 float into(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float outOf(float a,float b,float k){return -into(-a,b,k);}
 // Leaning is a shear above the waist, the air bends all that hangs.
+// Its weight goes from one side to the other above the belt.
+vec3 swayed(vec3 p){p.x-=uSway*max(0.,p.y-1.2);return p;}
+// Where the arms hang: they go with the shoulders and are not sheared.
+vec3 armed(vec3 p){return p-vec3(uSway*1.13,0.,uLean*.8);}
 vec3 bent(vec3 p){
   p.z-=uLean*max(0.,p.y-1.5);
   float k=clamp((1.95-p.y)/1.95,0.,1.2);
@@ -54,6 +58,8 @@ float whole(float y,float n){return smoothstep(-.12,.30,y-1.60+.85*(n-.5));}
 float part[7];
 float map(vec3 q){
   for(int i=0;i<7;i++)part[i]=9.;
+  vec3 l=armed(q);
+  q=swayed(q);
   vec3 p=bent(q),h=headed(vec3(q.x,q.y,q.z-uLean*max(0.,q.y-1.5)));
   float a=atan(p.x,p.z),k=clamp((1.90-p.y)/1.90,0.,1.15),rad=length(p.xz*vec2(1.,1.15));
   // The coat ends below the waist, there the flame takes over.
@@ -83,20 +89,21 @@ float map(vec3 q){
   // Sleeves that hang from the wrists.
   for(int i=0;i<2;i++){
     float e=i==0?-1.:1.;
-    vec3 S=vec3(e*.34,2.33,0.),H=uHand[i],E=(S+H)*.5+vec3(e*.13,-.17,-.10),F=normalize(H-E),W=H-F*.10;
-    vec3 l=q;l.z-=uLean*.8;
-    float up=into(cone(l,S,E,.135,.110),cone(l,E,W,.110,.150),.07),hang=cone(l,W-F*.06,W+vec3(e*.03,-.62,-.10)+uWind*vec3(.35,0.,.35),.125,.020);
+    vec3 S=vec3(e*.34,2.33,0.),H=uHand[i],E=uElbow[i],F=normalize(H-E),W=H-F*.10;
+    float up=into(cone(l,S,E,.135,.110),cone(l,E,W,.110,.150),.07),hang=cone(l,W-F*.06,uCuff[i],.125,.020);
+    F=uPalm[i];
     up=into(up,hang,.12);
     up=outOf(up,length(l-H-F*.02)-.135,.03);
     part[3]=min(part[3],up);
     // Claws, only looked at from near by.
     float near=length(l-H);
     if(near<.58){
-      vec3 R=normalize(cross(F,vec3(0.,1.,.01))),U=cross(R,F);
+      float grip=uGrip[i];
+      vec3 R=normalize(cross(F,vec3(0.,1.,.01)-.6*F.y*vec3(0.,0.,1.))),U=cross(R,F);
       float claw=egg(vec3(dot(l-H,R),dot(l-H,U),dot(l-H,F)),vec3(.074,.036,.088));
       for(int j=0;j<5;j++){
-        float t=float(j)-1.5,thumb=j==4?1.:0.;
-        vec3 A=H+R*(thumb>.5?-e*.058:t*.041)+F*(thumb>.5?-.01:.055),B=A+F*.125+R*(thumb>.5?-e*.105:t*.046*uGrip)+U*.036,C=B+F*(.175-.022*abs(t))*(.50+.50*uGrip)+R*t*.022*uGrip-U*(.115-.070*uGrip);
+        float t=float(j)-1.5,thumb=j==4?1.:0.,g=clamp(grip+.13*sin(uT*2.3+float(j)*1.1+e),.12,1.12);
+        vec3 A=H+R*(thumb>.5?-e*.058:t*.041)+F*(thumb>.5?-.01:.055),B=A+F*.125+R*(thumb>.5?-e*.105:t*.046*g)+U*.036,C=B+F*(.175-.022*abs(t))*(.50+.50*g)+R*t*.022*g-U*(.115-.070*g);
         claw=into(claw,min(cone(l,A,B,.0185,.0140),cone(l,B,C,.0150,.0018)),.024);
       }
       part[4]=min(part[4],claw);
@@ -119,7 +126,7 @@ float map(vec3 q){
 // The flame he is from the chest down: wide where the coat would be, then
 // drawn out into tongues of their own length.
 float tailAt(vec3 q){
-  vec3 p=bent(q);
+  vec3 p=bent(swayed(q));
   float a=atan(p.x,p.z),k=clamp((1.90-p.y)/1.90,0.,1.4),run=uT*3.1,lobe=.55*sin(a*3.+uKind*2.+.8*sin(run*.31))+.45*sin(a*5.-run*.4+k*3.);
   float end=-.12+.42*lobe,r=mix(.17,.70,pow(min(k*1.35,1.),1.15))*(1.+.30*k*lobe+.10*k*sin(a*9.+p.y*7.+run*2.))*sqrt(smoothstep(end-.12,end+1.05,p.y));
   return max((length(p.xz*vec2(1.,1.10))-r)*.62,p.y-2.02);
@@ -144,7 +151,12 @@ vec3 burns(float h){
 }
 vec4 flameAt(vec3 p,float d,float tail,float ds){
   float low=smoothstep(2.05,1.25,p.y),wide=mix(.050,.24,low)*(.75+.5*uFire);
-  float far=min(d,tail);
+  // What it gathers in its hands is of the same fire.
+  float hold=9.;
+  for(int i=0;i<2;i++)if(uGlow[i]>.02){vec3 g=armed(p)-uHand[i]-uPalm[i]*.16;hold=min(hold,length(g*vec3(1.,.80,1.))-uGlow[i]);}
+  float held1=smoothstep(.16,-.02,hold);
+  low=max(low,held1);wide=mix(wide,.15,held1);
+  float far=min(min(d,tail),hold);
   if(far>wide*1.25)return vec4(0.);
   // It streams down and a little away; its tongues are long along that way.
   const vec3 F=vec3(0.,-.94,-.34),G=vec3(0.,.34,-.94);
@@ -155,7 +167,7 @@ vec4 flameAt(vec3 p,float d,float tail,float ds){
   if(left<=0.)return vec4(0.);
   // Black tongues run between the bright ones.
   float ink=smoothstep(.44,.55,.62*b.y+.38*c.y+(uKind>.5?.035:.0)),vein=1.-abs(2.*c.z-1.);
-  float h=(.20+1.20*left+.62*(vein-.5))*(1.-.94*ink)*(.50+.62*uFire);
+  float h=(.20+1.20*left+.62*(vein-.5))*(1.-.94*ink*(1.-.6*held1))*(.50+.62*uFire)+.75*held1*smoothstep(.02,-.10,hold);
   float rho=smoothstep(0.,.16,left)*mix(4.2,13.,ink)*mix(.55,1.,low),cut=1.-exp(-rho*ds);
   return vec4(burns(h)*cut*mix(1.,.6,ink),cut*mix(.62,1.,ink));
 }
@@ -166,6 +178,8 @@ vec4 clothAt(vec3 p,vec3 v,float px){
   vec2 e=vec2(1.,-1.)*max(.0016,px*.8);
   vec3 n=normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));
   float facing=dot(n,v);n*=facing<0.?-1.:1.;
+  vec3 arm=armed(p);
+  p=swayed(p);
   // Cloth that hangs: long folds from the shoulders and round the arms.
   vec4 a=grit(p*vec3(5.,2.2,5.)),b=grit(p*vec3(13.,6.,13.)+a.yzw),c=grit(p*46.);
   float fine=smoothstep(.030,.004,px);
@@ -210,7 +224,7 @@ vec4 clothAt(vec3 p,vec3 v,float px){
     float edge=.40+.36*s-abs(p.x);
     lit=.8*smoothstep(.010+px,.003,abs(edge-.03))*smoothstep(1.5,.6,s);
   }else if(id==3){
-    float under=min(length(p-uHand[0]),length(p-uHand[1]));
+    float under=min(length(arm-uHand[0]),length(arm-uHand[1]));
     burn=smoothstep(-.02,.30,.52-under+.60*(n1-.5)+.6*step(max(uHand[0].y,uHand[1].y)-.0,p.y));
     burn=max(burn,smoothstep(.55,.75,under));
     solid=mix(.35,1.,burn);
@@ -265,7 +279,9 @@ void main(){
   for(int i=0;i<STEPS;i++){
     if(t>to||veil<.02)break;
     vec3 p=vEye+d*t;
-    float m=map(p),tail=tailAt(p),px=t*uPixel,ds=clamp(min(m,max(tail,.09))*.90,.010+px*.5,.34);
+    float m=map(p),tail=tailAt(p),px=t*uPixel;
+    for(int j=0;j<2;j++)if(uGlow[j]>.02)tail=min(tail,length(armed(p)-uHand[j]-uPalm[j]*.16)-uGlow[j]-.05);
+    float ds=clamp(min(m,max(tail,.09))*.90,.010+px*.5,.34);
     if(m<.0025+px*.6){
       vec4 c=clothAt(p,-d,px);
       light+=veil*c.a*c.rgb;veil*=1.-c.a;
@@ -283,7 +299,7 @@ void main(){
     float e=i==0?-1.:1.,ca=cos(uHead.x),sa=sin(uHead.x),cb=cos(uHead.y),sb=sin(uHead.y);
     vec3 o=vec3(e*.078,.212,.232)*HOOD;
     o.yz=vec2(cb*o.y+sb*o.z,-sb*o.y+cb*o.z);o.xz=vec2(ca*o.x-sa*o.z,sa*o.x+ca*o.z);
-    o+=vec3(0.,2.56,0.);o.z+=uLean*(o.y-1.5);
+    o+=vec3(0.,2.56,0.);o.x+=uSway*(o.y-1.2);o.z+=uLean*(o.y-1.5);
     vec3 r=o-vEye;float l=dot(r,d);
     if(l<0.||l>to+.2)continue;
     vec3 x=normalize(cross(vec3(0.,1.,0.),d)),u=cross(d,x),g=vEye+d*l-o;
@@ -300,7 +316,7 @@ void main(){
 }`
 export function phantom(group,{kind,uniforms,detail,signs,size=1.1}){
   const depth={value:null},projection={value:new Vector4()},soft={value:0}
-  const own={uPower:{value:0},uFire:{value:1},uLean:{value:0},uStream:{value:.5},uKind:{value:kind},uGrip:{value:1},uHand:{value:[new Vector3(),new Vector3()]},uWind:{value:new Vector3()},uHead:{value:new Vector2()},uPlace:{value:new Vector4()},uPixel:{value:.001}}
+  const own={uPower:{value:0},uFire:{value:1},uLean:{value:0},uSway:{value:0},uStream:{value:.5},uKind:{value:kind},uGrip:{value:[1,1]},uGlow:{value:[0,0]},...Object.fromEntries(['uHand','uElbow','uPalm','uCuff'].map(k=>[k,{value:[new Vector3(),new Vector3()]}])),uWind:{value:new Vector3()},uHead:{value:new Vector2()},uPlace:{value:new Vector4()},uPixel:{value:.001}}
   const material=fxMaterial({vertex,fragment:paint,side:BackSide,transparent:true,depthWrite:false,premultipliedAlpha:true,defines:{STEPS:detail.pick(72,46,28)},
     uniforms:{...uniforms,...own,uSigns:{value:signs},uGrit:{value:gritTile()},uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft}})
   const mesh=new Mesh(new BoxGeometry(...HIGH.map((v,i)=>v-LOW[i])).translate(...HIGH.map((v,i)=>(v+LOW[i])/2)),material)
@@ -312,11 +328,11 @@ export function phantom(group,{kind,uniforms,detail,signs,size=1.1}){
   mesh.name=kind?'Mage of black and violet flame':'Mage of black and white flame';mesh.frustumCulled=false;mesh.renderOrder=2.6
   mesh.scale.setScalar(size)
   group.add(mesh)
-  // pose: {at:[x,y,z],yaw,lean,stream,wind:[x,0,z],hands:[[x,y,z],[x,y,z]],grip,head:[yaw,pitch],power,fire}
+  // pose: what gesture.js gives, {at:[x,y,z],yaw,stream,power,fire,glow:[right,left]}
   return pose=>{
-    const {at,yaw,lean,stream,wind,hands,grip,head,power,fire}=pose
+    const {at,yaw,lean,sway,stream,wind,hands,elbows,palms,cuffs,grip,head,power,fire,glow}=pose
     mesh.position.fromArray(at);mesh.rotation.y=yaw
-    own.uPlace.value.set(at[0],size,at[2],yaw);own.uLean.value=lean;own.uStream.value=stream;own.uGrip.value=grip;own.uPower.value=power;own.uFire.value=fire
-    own.uWind.value.fromArray(wind);own.uHead.value.fromArray(head);hands.forEach((h,i)=>own.uHand.value[i].fromArray(h))
+    own.uPlace.value.set(at[0],size,at[2],yaw);own.uLean.value=lean;own.uStream.value=stream;own.uSway.value=sway;own.uGrip.value=grip;own.uGlow.value=glow;own.uPower.value=power;own.uFire.value=fire
+    own.uWind.value.fromArray(wind);own.uHead.value.fromArray(head);for(const [name,list] of [['uHand',hands],['uElbow',elbows],['uPalm',palms],['uCuff',cuffs]])list.forEach((h,i)=>own[name].value[i].fromArray(h))
   }
 }

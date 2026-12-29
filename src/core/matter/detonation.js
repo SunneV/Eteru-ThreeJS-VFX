@@ -12,7 +12,7 @@ import {grit,gritTile} from './grit.js'
 // rises on a column of its own. It is marched through in the space of the place
 // it struck, where a length of 1 is its `reach`.
 const f=x=>Number(x).toFixed(3)
-const plain={low:9,high:6,rise:.62,lift:.75,cool:1.15,char:1.9,lasts:3.6,cover:15,power:1,keeps:.62,dark:'vec3(.0065,.0055,.0065)',pale:'vec3(.050,.043,.044)',sky:'vec3(.62,.74,1.)'}
+const plain={low:9,high:6,rise:.62,lift:.75,cool:1.15,char:1.9,lasts:3.6,cover:15,power:1,keeps:.62,quiet:0,dark:'vec3(.0065,.0055,.0065)',pale:'vec3(.050,.043,.044)',sky:'vec3(.62,.74,1.)'}
 const WIDE=1.62,TALL=1.86
 const vertex=`
 varying vec3 vAt,vEye;
@@ -112,7 +112,9 @@ void main(){
       float sun=max(0.,.22+.78*slope)*exp(-above*15.);
       vec3 lit=smoke*sky*(.10+1.55*sun+.30*smoothstep(0.,1.2,q.y));
       // The fire in the middle falls on every billow that can see it.
-      lit+=(smoke+.006)*mix(body,glow,exp(-l*3.2))*(open*hot*5.2/(.10+3.6*l*l));
+      // What is lit only a little stays black and does not turn brown.
+      float lamp1=open*hot*5.2/(.10+3.6*l*l);
+      lit+=(smoke+.006)*mix(body,glow,exp(-l*3.2))*lamp1${n.quiet?`*lamp1/(lamp1+${f(n.quiet)})`:''};
       // Coals in the deepest folds stay red for a long time.
       lit+=mix(deep,body,.45)*(1.-smoothstep(.0,.20,top))*exp(-t*.72)*(.30+.9*exp(-l*2.))*.85*(1.-late);
       vec3 fire=heated(h*1.12)*(.70+.75*(1.-crumb)*(1.-small));

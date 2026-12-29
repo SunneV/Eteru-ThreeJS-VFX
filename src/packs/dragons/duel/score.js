@@ -35,7 +35,24 @@ export const DUEL={take:163.2,
   fades:159,one:160.8,ends:163.2}
 // The take opens with a piece of the five blows and one of the whirl.
 const HOOK=[[0,72.4],[1.6,112.8],[3.2,3.2]]
-export const storyAt=T=>{const [from,at]=HOOK.findLast(h=>T>=h[0])??HOOK[0];return T-from+at}
+export const plainAt=t=>{const [from,at]=HOOK.findLast(h=>t>=h[0])??HOOK[0];return t-from+at}
+// Every blow has a wind-up: half a second before it time drags, then it is
+// quicker than the clock, on the blow itself all but stands for a blink, and
+// then it catches up. On the beat it is always on the beat. [second, how much].
+const {bird:B0,dragon:D0,meetsA:M0,hitA:A1,hitB:A2,hitC:A3,pierces:A4,breaks:A5,five:F0,locks:L0,crash:C0,widens:W0,gears:G0,bursts:U0,reborn:R0,again:N0,winds:I0,last:Z0}=DUEL
+const SNAPS=[[M0,.8],[B0,.6],[D0,.6],[A1,1],[A2,1],[A3,1],[A4,1],[A5,.9],...[0,.6,1.2,1.8,2.4].map(x=>[F0+x,.62]),[L0,.8],[C0,1],[W0,.8],[G0,.8],[U0,1],[R0,.8],...[0,1.6,3.2,4.8].map(x=>[N0+x,1]),[I0,.8],[Z0,1]],BEFORE=.5,AFTER=.44
+export function snapped(T){
+  let late=0
+  for(const [at,k] of SNAPS){
+    const x=T-at
+    if(x<=-BEFORE||x>=AFTER)continue
+    if(x<0){const u=1+x/BEFORE;late+=k*.052*6.75*u*u*(1-u)}else{const v=x/AFTER;late+=k*.88*x*(1-v)*(1-v)*(1+2*v)}
+  }
+  return T-late
+}
+export const storyAt=t=>snapped(plainAt(t))
+// The second of the take at which the story, past its opening, has come to T.
+export function takeAt(T){let a=T-.05,b=T+.3;for(let i=0;i<30;i++){const m=(a+b)/2;if(snapped(m)<T)a=m;else b=m}return (a+b)/2}
 // Pitch radius of the greatest rings: the mages stand this far from the middle,
 // so the teeth of both rings meet in it. The others follow by the golden ratio.
 export const GOLD=1.618034,PITCH=14.56,SIGNS=12

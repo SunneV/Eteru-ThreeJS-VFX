@@ -1,7 +1,7 @@
 import {Vector3} from 'three'
 import {FIVES,LATERS,birdAt,birdFaces,clashAt,dragonAt,dragonFaces,middle,sweptAt} from './flights.js'
 import {PILLAR} from './course.js'
-import {BAR,DUEL,PITCH,eased,held,mix,storyAt} from './score.js'
+import {BAR,DUEL,PITCH,eased,held,mix,plainAt,storyAt} from './score.js'
 
 // The cut of the duel, more than eighty shots, none longer than two bars. The
 // lens stands low on the water, flies with one of the two, or keeps both in the
@@ -22,6 +22,18 @@ const beside=(at,off,off2,over,lens,late=.10,bank=0)=>(u,T)=>{
 const chase=(at,to,back,side,up,lens,bank=0,back2=back)=>(u,T)=>{
   soft(at,T,A,.16);to(T,B);C.copy(B).sub(A).normalize();const d=mix(back,back2,u),x=C.z,z=-C.x
   return {eye:[A.x-C.x*d+x*side,Math.max(1.3,A.y-C.y*d*.6+up),A.z-C.z*d+z*side],aim:[mix(A.x,B.x,.42),mix(A.y,B.y,.42),mix(A.z,B.z,.42)],lens,bank:bank*(1-2*u)}
+}
+// Flies ahead of one and looks back into its face: `far` metres before it, a
+// little to its side and `up` metres over its own back, wherever that turns in a
+// bend: so both wings lie open before the lens and are no two ropes.
+const U=new Vector3(),side1=new Vector3()
+const before=(at,far,far2,side,side2,up,lens,bank=0)=>(u,T)=>{
+  soft(at,T,A,.02);A.lerp(at(T,B),.5);C.set(0,0,0);U.set(0,1,0)
+  for(const d of [.12,.22,.32]){at(T+d,D);at(T-d,B);C.add(D).sub(B);U.add(side1.copy(D).add(B).addScaledVector(at(T,D),-2).multiplyScalar(.024/(d*d)))}
+  C.normalize();U.addScaledVector(C,-U.dot(C)).normalize();side1.crossVectors(U,C)
+  const d=mix(far,far2,u),s=mix(side,side2,u),e=[0,1,2].map(i=>A.getComponent(i)+C.getComponent(i)*d+side1.getComponent(i)*s+U.getComponent(i)*up)
+  e[1]=Math.max(1.3,e[1])
+  return {eye:e,aim:[A.x+C.x*1.2,A.y+C.y*1.2,A.z+C.z*1.2],lens,bank:bank*(1-2*u)}
 }
 // In front of one that hangs in the air.
 const facing=(at,yaw,far,far2,side,up,over,lens)=>(u,T)=>{
@@ -60,12 +72,12 @@ const cut=[
   [meets+1.6,glide([2.6,1.2,7.4],[.5,2.0,2.4],[-.6,2.4,-4.2],[-.1,1.5,-4.2],48,44,.05)],
   // The bird is born and flies a round over the whole valley.
   [bird-.02,u=>{const T=bird+u*1.6;birdAt(T-.08,A);const w=eased(.04,.34,u);return {eye:[-7.6+1.2*u,2.2,17.4],aim:[mix(-R+.6,A.x,w),mix(6,A.y,w),mix(-4,A.z,w)],lens:62,bank:-.06*w}}],
-  [bird+1.6,beside(birdAt,[6,3.5,17],[-8,1.0,17],[0,.5,0],58,.12,.14)],
+  [bird+1.6,before(birdAt,15,12,7,-4,11,60,.14)],
   [bird+3.2,still([-34,7,24],[-37,10,19],birdAt,50)],
   [bird+4.8,beside(birdAt,[-13,3,10],[-15,-2.5,12],[1,0,0],56,.10,-.10)],
   // The dragon.
   [dragon-.02,u=>{const T=dragon+u*1.6;dragonAt(T-.08,A);const w=eased(.10,.36,u);return {eye:[7.0-1.4*u,2.0,17.6],aim:[mix(R-.8,A.x,w),mix(7,A.y,w),mix(-4,A.z,w)],lens:62,bank:.06*w}}],
-  [dragon+1.6,beside(dragonAt,[-9,-3,17],[7,-4.5,18],[0,.8,0],58,.12,-.14)],
+  [dragon+1.6,before(dragonAt,16,12,-7,4,11,60,-.14)],
   [dragon+3.2,still([26,8,14],[30,11,10],dragonAt,56)],
   [dragon+4.8,chase(dragonAt,birdAt,21,-7,4,56,.08,17)],
   // Face to face, each cry, and off.
@@ -74,7 +86,7 @@ const cut=[
   [cries+2*BAR,chase(birdAt,dragonAt,23,10,-5,48,-.06,18)],
   [rushes,chase(birdAt,dragonAt,17,4,3.4,60,.10,12)],
   [rushes+.4,two({yaw:.08,yaw2:0,up:-.05,room:13,lens:60,least:27})],
-  [hitA+.5,beside(birdAt,[13,-5,17],[16,-2,14],[3,1,0],60,.14,-.14)],
+  [hitA+.5,before(birdAt,14,12,-6,4,10,62,-.14)],
   [hitB-1.2,beside(birdAt,[-15,3,9],[-9,1.5,14],[4,0,0],60,.16,-.18)],
   [hitB-.4,(u,T)=>{middle(hitB,A);return {eye:[mix(-5,2,u),1.4,A.z-23],aim:[0,mix(6,7.5,u),A.z],lens:64,bank:.10*(1-2*u)}}],
   [hitB+.6,beside(dragonAt,[-15,-3,11],[-10,-6,15],[2,1,0],60,.14,.18)],
@@ -86,7 +98,7 @@ const cut=[
   [rains+3.2,beside(dragonAt,[13,-2,13],[-13,-3.5,14],[0,1.5,0],62,.14,.20)],
   [rains+4.4,still([-6,1.5,14],[-2,1.4,8],dragonAt,60,[0,3,0])],
   [pierces-.6,two({yaw:-.6,yaw2:-.3,up:-.32,room:11,lens:62,least:26})],
-  [pierces+.6,beside(birdAt,[9,6,15],[5,3,17],[-3,-2,0],58,.16,.20)],
+  [pierces+.6,before(birdAt,14,11,6,-3,10,62,.20)],
   // The needle that hunts her over the water.
   [sweeps-.3,facing(dragonAt,dragonFaces,17,14,.55,-4,[0,0,0],56)],
   [sweeps+.8,(u,T)=>{birdAt(T+.35,A);sweptAt(T,B);C.copy(A).sub(B).setY(0).normalize();return {eye:[A.x+C.x*14+C.z*6,2.2+1.4*u,A.z+C.z*14-C.x*6],aim:[mix(A.x,B.x,.35),4.5,mix(A.z,B.z,.35)],lens:64,bank:.08*Math.sin(u*6)}}],
@@ -155,16 +167,17 @@ const cut=[
   [again+5.2,two({yaw:-.2,yaw2:.1,up:-.16,room:14,lens:60})],
   // Up round the pillar.
   [winds-.4,(u,T)=>({eye:[10-6*u,6+6*u,-4-6*u],aim:[0,mix(28,38,u),PILLAR[1]],lens:68,bank:.06})],
-  [winds+2.4,beside(birdAt,[-7,-6,19],[8,-7,18],[0,2,0],62,.12,.16)],
+  [winds+2.4,before(birdAt,15,12,-7,-3,12,62,.16)],
   [winds+4,(u,T)=>{middle(T,A);const a=.5-.9*u;return {eye:[PILLAR[0]+Math.sin(a)*58,A.y-14,PILLAR[1]+Math.cos(a)*58],aim:[PILLAR[0],A.y+3,PILLAR[1]],lens:64,bank:.12*(1-2*u)}}],
-  [winds+6.4,beside(dragonAt,[9,-7,20],[-7,-8,20],[0,2,0],62,.12,-.16)],
+  [winds+6.4,before(dragonAt,16,13,7,3,-11,62,-.16)],
   [winds+8,(u,T)=>{middle(T,A);const a=-.6+.8*u;return {eye:[PILLAR[0]+Math.sin(a)*52,A.y+13,PILLAR[1]+Math.cos(a)*52],aim:[PILLAR[0],A.y-4,PILLAR[1]],lens:64,bank:-.10*(1-2*u)}}],
   [winds+10.4,(u,T)=>{middle(T,A);return {eye:[PILLAR[0]+4,A.y-26,PILLAR[1]+44],aim:[PILLAR[0],A.y+5,PILLAR[1]],lens:66,bank:.10}}],
   // Over the clouds, and the last rush.
   [above-.2,(u,T)=>{middle(T,A);return {eye:[3,mix(100,122,u),-2+8*u],aim:[A.x,A.y,A.z],lens:64,bank:0}}],
   [above+1.4,two({yaw:.2,yaw2:-.05,up:.05,room:18,lens:60})],
-  [above+3.4,facing(birdAt,birdFaces,18,13,-.5,-2,[1,.8,0],54)],
-  [above+4.8,facing(dragonAt,dragonFaces,18,13,.5,-2,[-1,1.2,0],54)],
+  [above+3.4,before(birdAt,16,12,-6,-3,10,56)],
+  [above+4,facing(birdAt,birdFaces,16,12.5,-.55,1.5,[1,.8,0],54)],
+  [above+5.2,facing(dragonAt,dragonFaces,17,14,.42,.5,[-1,1.2,0],54)],
   [above+6,chase(dragonAt,birdAt,22,-7,4.5,50,.06,17)],
   [last-1.3,chase(birdAt,dragonAt,17,5,3.4,60,.10,13)],
   [last-.8,two({yaw:-.05,yaw2:0,up:-.04,room:13,lens:60,least:38})],
@@ -178,13 +191,14 @@ export const cuts=[...starts.slice(1),ends]
 const blows=[[meetsA,.5,.5],[bird,.55,.5],[dragon,.7,.5],[cries,.3,.9],[cries+BAR,.45,.9],[hitA,1.1,.55],[hitB,1,.55],[hitC,1,.55],[pierces,.9,.5],[sweeps+1.6,.4,1.4],[flames+.3,.4,1.6],[breaks,.9,.5],...FIVES.map(t=>[t,.8,.4]),[locks,.9,.5],[crash,2.0,1.1],...Array.from({length:8},(_,k)=>[duels+.8*k+.13,.5,.35]),[widens,1.1,1.6],[gears,1.4,1.8],[bursts,2.0,1.2],[reborn,1.1,.9],...LATERS.map(t=>[t,1.1,.55]),[winds,.9,.5],[last,2.1,1.2]]
 const jolt=(T,s)=>{let sum=0;for(const [at,power,lasts] of blows){const t=T-at;if(t>=0&&t<lasts*3)sum+=power*Math.exp(-t/lasts*2.2)*Math.sin(t*(47+s*9)+s*2.1+Math.sin(t*(29-s*3)))}return sum}
 export function shotAt(t,{viewMode}={}){
-  const T=storyAt(t)
+  // A blow goes on shaking the lens while the picture all but stands.
+  const T=storyAt(t),J=plainAt(t)
   if(viewMode==='normal'){const v=two({yaw:.1,up:0,room:15,lens:58,least:34})(0,Math.max(T,bird+1));return T<bird+1?{eye:[0,5.8,31],aim:[0,8.2,0],lens:60,fitLens:1.05,bank:0,rush:0,half:18}:{...v,fitLens:1.05,rush:0,half:26}}
   const i=Math.max(0,starts.findLastIndex(s=>s<=T)),v=cut[i][1](held((T-starts[i])/((starts[i+1]??ends)-starts[i])),T)
   // The hand that holds it, and every blow that goes through it.
   const far=Math.hypot(...v.eye.map((x,j)=>x-v.aim[j])),k=far*.0042,hand=s=>Math.sin(T*2.3+s*2)*.55+Math.sin(T*3.9+s*4.4)*.3
-  const eye=v.eye.map((x,j)=>x+(hand(j)*.05+jolt(T,j)*.11)*Math.min(2.5,1+far*.012)),aim=v.aim.map((x,j)=>x+k*(hand(j+3)+jolt(T,j+3)*2.2))
+  const eye=v.eye.map((x,j)=>x+(hand(j)*.05+jolt(J,j)*.16)*Math.min(2.5,1+far*.012)),aim=v.aim.map((x,j)=>x+k*(hand(j+3)+jolt(J,j+3)*2.9))
   eye[1]=Math.max(.75,eye[1])
-  return {eye,aim,lens:v.lens,fitLens:1.05,bank:v.bank+.004*hand(7)+.012*jolt(T,7),rush:0,half:far*Math.tan(v.lens*Math.PI/360)}
+  return {eye,aim,lens:v.lens,fitLens:1.05,bank:v.bank+.004*hand(7)+.018*jolt(J,7),rush:0,half:far*Math.tan(v.lens*Math.PI/360)}
 }
 

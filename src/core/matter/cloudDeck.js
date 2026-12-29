@@ -9,8 +9,10 @@ import {grit,gritTile} from './grit.js'
 // down, for a take that also looks at it from above. `uniforms` holds uFlash, the strongest light
 // (place, power), uT in seconds and the colours of the effect. `second`: a light
 // beside it, uOther with its colour uOtherTint, so two never take turns. `full`:
-// the less, the more of the sky is covered.
-const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170,full:.40}
+// the less, the more of the sky is covered. `grain`: how fine its heaps are, by
+// the metre. `quiet`: how much a weak light is kept from colouring it: a grey that
+// is a little orange is brown.
+const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170,full:.40,grain:.036,quiet:0}
 const vertex=`
 varying vec3 vAt,vEye;
 varying float vDeep;
@@ -25,7 +27,7 @@ void main(){
   #endif
 }`
 const vec=a=>`vec3(${a.map(v=>v.toFixed(1)).join()})`
-const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops,full,second})=>depthSource+grit+`
+const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops,full,second,grain,quiet})=>depthSource+grit+`
 varying vec3 vAt,vEye;
 varying float vDeep;
 uniform vec4 uFlash,uHole;
@@ -42,7 +44,7 @@ float cloud(vec3 p,bool fine){
     // Where something burst through, the cloud is pushed aside.
     p-=aside/hole*open*.62*exp(-hole/open);
   }
-  vec3 q=p*vec3(.036,.052,.036)+vec3(uT*.013,0.,uT*.006);
+  vec3 q=p*vec3(${grain.toFixed(4)},${(grain*1.44).toFixed(4)},${grain.toFixed(4)})+vec3(uT*.013,0.,uT*.006);
   vec4 a=grit(q),b=grit(q*2.3+(a.yzw-.5)*1.1+4.);
   // Round heaps with creases between them, not a marble of thin veins.
   float n=.56*a.x+.44*min(1.,abs(2.*b.x-1.)*1.7);
@@ -89,7 +91,7 @@ void main(){
 ${tops?`    // From above its towers stand in the light of the moon.
     if(vEye.y>FLOOR+6.){const vec3 MOON=vec3(0.,.36,-.933);float shade=exp(-1.5*cloud(p+MOON*5.,false)-1.1*cloud(p+MOON*13.,false));col=mix(vec3(.010,.014,.024),vec3(.215,.262,.350),shade*high)*(1.15-.35*min(1.,rho));}
 `:''}    if(uFlash.w>.003){
-      float near=1.5*uFlash.w/(1.+l2/${far.toFixed(1)});near=near*7./(7.+near);
+      float near=1.5*uFlash.w/(1.+l2/${far.toFixed(1)});near=near*7./(7.+near)${quiet?`*near/(near+${quiet.toFixed(2)})`:''};
       // Folds that look away from the flash stay dark.
       float shade=exp(-3.4*cloud(p+way*(6.5/(sqrt(l2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1));
       col+=(tone*(.02+.98*shade)*.56+body*.03)*near;

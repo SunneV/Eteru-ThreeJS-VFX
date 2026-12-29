@@ -63,15 +63,15 @@ const birdVoice=voice([[cries,1.1],[flames+.25,breaks-flames-.5],...SHOTS.filter
 
 // Wing beats: slow ones on the spot, quick ones on the way, one with all it has
 // into every rush and one out of every blow. [start, seconds, strength].
-function rhythm({from,to,waits,dashes,quick,slow}){
+function rhythm({from,to,waits,dashes,quick,slow,rush=.70}){
   const list=[]
   let T=from
   while(T<to){
     const next=dashes.find(([a,b])=>b>T)
     if(next&&T>next[0]-.95){
-      if(T<next[0]-.35)list.push([Math.max(T,next[0]-.72),.70,1.45])
+      if(T<next[0]-.35)list.push([Math.max(T,next[0]-rush-.02),rush,1.45])
       T=next[1]+.05
-      if(T<to){list.push([T,.86,1.5]);T+=.84}
+      if(T<to){list.push([T,rush+.16,1.5]);T+=rush+.14}
       continue
     }
     const w=waits(T+.3),long=mix(quick,slow,w)
@@ -81,7 +81,7 @@ function rhythm({from,to,waits,dashes,quick,slow}){
 }
 const plain=list=>list.map(([a,b])=>[a,b]),hold=[locks-.6,crash+.25],chain=[five-.42,five+2.5]
 export const birdStrokes=rhythm({from:bird+.1,to:last-1.3,waits:poised,quick:.90,slow:1.14,dashes:[[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC],[pierces-.3,pierces+.7],[breaks-.2,breaks+.2],chain,hold,[bursts-.1,reborn+.6],[again-.45,again],[above-.3,above+.4]]})
-export const dragonStrokes=rhythm({from:dragon+.1,to:last-1.3,waits:holds,quick:1.02,slow:1.26,dashes:[[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC+.45],[pierces-.6,pierces+.2],[breaks-.5,breaks+.2],chain,hold,[bursts-.1,bursts+.8],[again-.45,again],[above-.3,above+.4]]})
+export const dragonStrokes=rhythm({from:dragon+.1,to:last-1.3,waits:holds,quick:1.26,slow:1.52,rush:.86,dashes:[[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC+.45],[pierces-.6,pierces+.2],[breaks-.5,breaks+.2],chain,hold,[bursts-.1,bursts+.8],[again-.45,again],[above-.3,above+.4]]})
 
 const Y=new Vector3(0,1,0),X=new Vector3(1,0,0),RATE=120
 // How the bird lies in the air: head first along its way, its back where the air

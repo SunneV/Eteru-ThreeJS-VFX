@@ -20,7 +20,7 @@ const braid=(places,times,s,wide)=>places.flatMap(([x,y,z],i)=>{
 // Claw in claw: thrown up once more, then down, faster and faster.
 export const spinAt=T=>{const t=held((T-locks)/(crash-locks))*(crash-locks);return .35+.8*t+.36*t*t}
 const dropAt=T=>{const t=T-locks;return 52+13*t-3.24*t*t}
-const claws=s=>T=>{const a=spinAt(T),r=3.0+.5*held((T-locks)/2);return [s*r*Math.cos(a),dropAt(T),-6+3*held((T-locks)/6.4)-s*r*Math.sin(a)]}
+const claws=s=>T=>{const a=spinAt(T),r=4.3+.7*held((T-locks)/2)+.5*Math.sin(T*5.1);return [s*r*Math.cos(a),dropAt(T),-6+3*held((T-locks)/6.4)-s*r*Math.sin(a)]}
 // Round each other while they shoot: past each beam with a roll.
 const roundAt=T=>-.12+.028*(T-widens)+6.0832*(eased(duels-1.2,gathers2+1.6,T)-1)
 // Whoever strains or waits treads the air: a slow wheel, never a stop.

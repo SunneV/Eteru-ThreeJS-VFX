@@ -17,15 +17,16 @@ vec3 wayAt(vec3 a,vec3 b,vec3 c,float u){float w=1.-u;return a*w*w+b*2.*w*u+c*u*
 vec3 surface(vec2 q){
   int k=int(seat.x);
   vec4 a=texelFetch(uWays,ivec2(k,0),0),b=texelFetch(uWays,ivec2(k,1),0),c=texelFetch(uWays,ivec2(k,2),0);
-  float t=uT-a.w,u=t/b.w,big=c.w;
+  // It is a spark in the hand that throws it and grows on its way.
+  float t=uT-a.w,u=t/b.w,big=c.w*(c.w>1.5?mix(.12,1.,smoothstep(0.,.42,u)):1.);
   if(u<=0.||u>1.02||big<=0.)return vec3(0.,-99.,0.);
   // It gets faster on its way; its flame hangs behind it.
   float l=seat.y,back=l<.5?.035:l<1.5?.30:.62,v=q.y,s=max(0.,t-back*v)/b.w,z1=min(1.,s*s*.55+s*.45),z2=min(1.,z1+.02);
   vec3 p=wayAt(a.xyz,b.xyz,c.xyz,z1),z=normalize(wayAt(a.xyz,b.xyz,c.xyz,z2+.001)-p+vec3(0.,1e-4,0.));
-  vV=v;vLeft=1.-smoothstep(.97,1.02,u);vKind=l;vBig=big;
+  vV=v;vLeft=1.-smoothstep(.97,1.02,u);vKind=l;vBig=c.w;
   vec3 x=normalize(cross(z,vec3(.13,1.,.2))),y=cross(x,z);
   float an=q.x*6.2832,turn=uT*13.+seat.x;
-  if(l<.5&&big>1.5){
+  if(l<.5&&c.w>1.5){
     // A ball of fire that is torn open on its way.
     float b=(v-.5)*3.1416;vec3 n=vec3(cos(b)*cos(an),cos(b)*sin(an),-sin(b));
     vV=.6*grit(n*1.1+vec3(seat.x,0.,uT*1.6)).x+.4*grit(n*3.1-vec3(0.,uT*2.6,seat.x)).x;
@@ -34,7 +35,7 @@ vec3 surface(vec2 q){
   if(l<.5){
     // The feather itself: a flat blade that turns round its quill.
     float w=.62*pow(sin(3.1416*pow(clamp(v,0.,1.),.7)),.8);
-    return p-z*(v-.35)*3.7*big+(x*cos(turn)+y*sin(turn))*cos(an)*w*big+(y*cos(turn)-x*sin(turn))*sin(an)*(big>1.5?w*big:.05);
+    return p-z*(v-.35)*3.7*big+(x*cos(turn)+y*sin(turn))*cos(an)*w*big+(y*cos(turn)-x*sin(turn))*sin(an)*.05;
   }
   float n=grit(vec3(cos(an),sin(an)+seat.x,v*2.-uT*7.)).x;
   float w=(l<1.5?.42:.17)*sqrt(min(1.,v*9.))*pow(1.-v,.75)*(.5+n)*big*clamp((t-back*v)*9.,0.,1.);

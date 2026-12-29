@@ -19,7 +19,7 @@ import {LINES} from './water.js'
 // all the lightning. One light speaks at a time: the strongest blow. `flash`
 // holds its place and its power, `uTint` its colour.
 const {take,meetsA,builds,meets,hushes,bird,dragon,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
-const DECK=72,deck={low:[-240,58,-270],high:[240,110,150],floor:DECK,tops:17,second:true,full:.37,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.066,.078,.112)',far:300}
+const DECK=72,deck={low:[-240,58,-270],high:[240,110,150],floor:DECK,tops:17,second:true,full:.30,grain:.021,quiet:1.6,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.066,.078,.112)',far:300}
 const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true}
 const spray={tone:'glow',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
 const lasts=(age,quick=7,slow=2.1)=>age<0?0:held(age/.03)*(.72*Math.exp(-age*quick)+.28*Math.exp(-age*slow))

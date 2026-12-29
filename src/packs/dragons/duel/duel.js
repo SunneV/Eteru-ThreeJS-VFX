@@ -38,7 +38,7 @@ export function renderDuel(root,recipe){
   const uniforms={...a.uniforms,life,deep2,body2,glow2,uT:{value:0},uMouth:{value:mouths},uFlash:{value:flash},uTint:{value:new Color(1,1,1)}}
   const cold={...uniforms,deep:deep2,body:body2,glow:glow2}
   const rings=castRings(group,{roll,plan,uniforms,detail}),mages=duelists(group,{uniforms,detail,signs:rings.signs}),gates=castGates(group,{roll,uniforms,detail})
-  const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm}),clash=castClash(group,{roll,uniforms,detail,phoenix,wyrm,struckBy:air.struckAt})
+  const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm}),clash=castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckBy:air.struckAt})
   lastLight(group,{roll,uniforms,detail})
   const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(-9,8,-14),34]].sort((p,q)=>p[0]-q[0])
   const tick=(t,...wind)=>{
@@ -58,7 +58,7 @@ export function renderDuel(root,recipe){
     const shock=shocks.findLast(s=>T>s[0]&&T<s[0]+.9),age=shock?T-shock[0]:0,ring=shock?shock[2]*(1-Math.exp(-age*3.2)):0
     root.userData.picture={...pictureOf(T),ripple:shock&&{at:shock[1].toArray(),radius:ring,power:.060*held((ring-4)/9)*(1-age/.9)**1.6}}
   }
-  tick.dispose=()=>{a.tick.dispose();for(const part of [rings,phoenix,wyrm,clash])part.dispose()}
+  tick.dispose=()=>{a.tick.dispose();for(const part of [rings,mages,phoenix,wyrm,clash])part.dispose()}
   return tick
 }
 export function frameDuel(s,p){return shotAt(p*take,s)}

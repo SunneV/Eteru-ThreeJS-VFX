@@ -32,6 +32,8 @@ vec3 surface(vec2 u){
   vPower=lost*(.7+.9*beat)*(seat.y<.5?1.:.6*(1.-u.y))*(age<.05?1.7:1.)*1.15;
   vec3 p=at(v,k),q=at(min(1.,v+.012),k),o=at(max(0.,v-.012),k),side=normalize(cross(q-o,eyePoint()-p)+1e-5);
   float wide=(seat.y<.5?1.25:.62*(1.-.6*u.y))*(.7+.3*distance(uFrom[k].xyz,uTo[k].xyz)/20.)${girth===1?'':'*'+girth.toFixed(2)};
+  // One that comes down on the lens would be a white wall.
+  vPower*=smoothstep(6.,15.,distance(eyePoint(),p));
   return p+side*(u.x-.5)*wide;
 }
 `

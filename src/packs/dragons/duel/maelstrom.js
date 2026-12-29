@@ -24,6 +24,8 @@ vec3 river(vec3 p,vec4 from,vec4 to,float turn){
   float round1=atan(dot(q,y),dot(q,x)),u=h/whole;
   // Thin at the mouth, then the whole width. Strands wind round it.
   float girth=from.w*(mix(.30,1.,smoothstep(0.,.22,u))+uRun.z*u*(1.2+4.6*u))*(1.+.15*sin(2.*round1+turn*(h*.42-uRun.x*8.5))+.07*sin(3.*round1-turn*(h*.9-uRun.x*13.)));
+  // A breath runs out into tongues and has no round end.
+  girth*=mix(1.,.06+.94*pow(max(0.,1.-pow(u,3.)),.7),min(1.,uRun.z));
   return vec3(length(q)-girth*to.w,free1,round1);
 }
 // The noise of the whirl turns with it, faster towards its middle. Two takes of
@@ -81,7 +83,7 @@ float field(vec3 p,float fine){
   }
   big=g.x;pit=h.x;tiny=e.x;
   side+=1.15*(g.y-.5)+.65*(h.z-.5);
-  return (d-swell*(mix(.34,.32,near1)*(big-.56+.10*(1.-near1))+mix(.17,.19,near1)*(pit-.46)+(fine>.5?(.06+.05*min(1.,uRun.z)+.05*near1)*(tiny-.4):0.))+min(1.,uRun.z*3.)*swell*3.1*smoothstep(.22,.95,gone)*max(0.,.6*g.z+.4*h.y-.36))*.72;
+  return (d-swell*(mix(.34,.32,near1)*(big-.56+.10*(1.-near1))+mix(.17,.19,near1)*(pit-.46)+(fine>.5?(.06+.05*min(1.,uRun.z)+.05*near1)*(tiny-.4):0.))+min(1.,uRun.z*3.)*swell*3.9*smoothstep(.22,.95,gone)*max(0.,.6*g.z+.4*h.y-.36))*.72;
 }
 void main(){
   vec3 d;vec2 way=through1(d);float to=way.y;
