@@ -4,9 +4,10 @@ import {stoneGeometry,stoneSurface,stoneTones} from '../../core/matter/stone.js'
 import {grit,gritTile} from '../../core/matter/grit.js'
 import {light} from './light.js'
 import {STORM} from './timing.js'
+import {dragonWave} from './wave.js'
 
 // What the dragon does to the ground: its shadow, the blow of its landing with
-// a wall of dust and rock, the web that lightning burns into the earth, and the
+// a cloud and flying rock, the web that lightning burns into the earth, and the
 // dust its wings and its roar drive away.
 const {take,slams,roars,leaps}=STORM
 const shadow=`
@@ -103,10 +104,11 @@ export function dragonGround(group,{roll,uniforms,detail,recipe}){
   mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:slams,ends:take-1,smoke:slams+2.9,reach:13,wall:false,pace:.95,cloud:[0,0,-8.5],skin:'storm',
     matter:{dome:false,plume:{rise:.52,spread:1.7,cap:0,tall:.6,puffs:11,power:1.5,lamp:3,cool:5,char:13,throw:1.3,cover:.9,dark:'vec3(.003,.007,.016)',pale:'vec3(.018,.034,.066)'},rubble:{count:150}}})
+  const wave=dragonWave(group,{roll,uniforms:own,detail,take})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,
     copies:copiesOf(slabs,i=>[[i/slabs*6.2832+roll.range(-.16,.16),i%3?roll.range(5.6,8.4):roll.range(3.6,5.2),i%3?roll.range(.7,1.6):roll.range(.35,.75),i+roll.next()],[roll.next(),roll.next(),roll.next(),roll.next()]])})
   const waves=[[slams,1,26],[roars+.05,.8,18],[roars+.9,.6,10],[leaps+.15,1,20]],rows=waves.flatMap(([t,wide,n])=>Array.from({length:detail.copies(Math.round(n*detail.pick(1,.6,.3)),4)},(_,i)=>[[i/n*6.2832+roll.range(-.2,.2)+wide,roll.range(1.5,4.5)*wide,t+roll.range(0,.14),roll.range(0,9)],[roll.next(),roll.next(),roll.next(),0]]))
   motes(group,{name:'Driven dust',uniforms:own,detail,mote:dust,speck,stretch:.5,blending:1,order:4,copies:copiesOf(rows.length,i=>rows[i])})
-  return {under:own.uUnder.value,span:own.uSpan.value,blow}
+  return {under:own.uUnder.value,span:own.uSpan.value,blow:(T,force)=>{blow(T);wave(T,force)}}
 }

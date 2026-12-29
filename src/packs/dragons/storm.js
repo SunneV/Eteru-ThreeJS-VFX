@@ -67,8 +67,8 @@ void main(){
     if(uFlash.w>.003){
       float near=1.5*uFlash.w/(1.+l2/170.);near=near*7./(7.+near);
       // Folds that look away from the flash stay dark.
-      float shade=exp(-1.5*cloud(p+way*(4.5/(sqrt(l2)+1.)),false));
-      col+=(tone*vec3(.62,.80,1.)*(.05+.95*shade*shade)*.62+body*.07)*near;
+      float shade=exp(-3.4*cloud(p+way*(6.5/(sqrt(l2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1));
+      col+=(tone*vec3(.56,.78,1.)*(.03+.97*shade)*.66+body*.05)*near;
     }
     light+=veil*cut*col;veil*=1.-cut;
     if(veil<.02)break;
@@ -162,7 +162,7 @@ export function flashes({roll,side,flight}){
   // A strong stroke throws off what the wings have gathered.
   for(const t of [5.12,6.82,7.48])add(t,near(t,0,2,0),1.1,[0,1].flatMap(w=>[7,9].map(j=>{const end=tip(w,j)(t+.1).add(new Vector3(roll.range(-3,3),-roll.range(5,10),roll.range(-4,4)));return [tip(w,j),()=>end]})))
   const spot=(a,r)=>ground(Math.sin(a)*r,Math.cos(a)*r)
-  add(slams+.02,new Vector3(0,15,-3),2.2,[0,1].flatMap(w=>[7,8,9].map(j=>[tip(w,j),spot((w?1:-1)*roll.range(.5,2.3),roll.range(9,16))])))
+  add(slams-.02,new Vector3(0,13,-5),3.4,[0,1].flatMap(w=>[7,8,9].map(j=>[tip(w,j),spot((w?1:-1)*roll.range(.5,2.3),roll.range(9,16))])))
   for(const [t,x] of [[10.75,-1],[11.9,1],[12.6,-1]])add(t,new Vector3(x*side*roll.range(18,34),46,-roll.range(50,70)),2.4,[[()=>new Vector3(x*side*26,40,-58),ground(x*side*roll.range(20,32),-52)]])
   // It roars and the storm answers: the wings draw the lightning down.
   for(let i=0;i<6;i++){

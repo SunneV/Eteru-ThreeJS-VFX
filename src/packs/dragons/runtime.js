@@ -23,7 +23,7 @@ const flightOf=({side,wide})=>{const key=side*wide;return flights.get(key)??flig
 // The place holds its breath before the blow and before the breath.
 function pictureOf(T,contact){
   const slam=T<slams?0:Math.exp(-(T-slams)*3.2),breath=breathOf(T)
-  return {hush:Math.max(.55*eased(9.1,slams-.1,T)*(1-eased(slams,slams+.05,T)),.62*eased(charges+.3,roars-.1,T)*(1-eased(roars,roars+.08,T)),.7*eased(14.1,spits,T)*(1-eased(spits+.2,spits+.34,T))),shaft:.30*slam+.26*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)}
+  return {hush:Math.max(.55*eased(9.1,slams-.1,T)*(1-eased(slams,slams+.05,T)),.62*eased(charges+.3,roars-.1,T)*(1-eased(roars,roars+.08,T)),.7*eased(14.1,spits,T)*(1-eased(spits+.2,spits+.34,T))),shaft:.30*slam+.05*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)}
 }
 const sizeOf=s=>SCALE*(s.spellReach??1)*(s.girth??1)
 
@@ -62,7 +62,7 @@ function render(root,recipe){
     const [x,y,z,w]=uniforms.uFlash.value,size=group.scale.x
     const inner=uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T))
     root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*46,distance:280}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26}:null
-    ground.blow(T)
+    ground.blow(T,force)
     root.userData.picture=pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size))
     seen.splice(0,3,...flight.place(T,p).toArray())
     // Its shadow lies along the body and is as wide as the wings are open.
