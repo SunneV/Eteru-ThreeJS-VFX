@@ -35,7 +35,8 @@ vec3 board(int k,float x,float v,float bow){
 }
 `
 export const FLANK=[['chest',[.36,.14,-.35]],['hips',[.30,.12,-1.95]]]
-const BOW=.22
+// Air faster than this tears at the skin no harder: it would run away.
+const BOW=.22,GALE=560
 const mix=(a,b,u)=>a+(b-a)*u
 
 // joints(i,w,out): the eleven joints of wing w at frame i, then the two places
@@ -94,7 +95,7 @@ export function wingSkin({count,hz,joints,rest}){
           const kx=Math.min(.24/(dt*dt),pull[j]*4/normal[o]),kv=Math.min(.12/(dt*dt),pull[j]*.35/normal[o+1])
           const gust=flow[o+2]*.05*(Math.sin(t*(19+3*k)+j*1.1-i*.7+w*2)+Math.sin(t*31-j*1.7+i*.9+k))
           // The slope of the skin in the stream feeds its flutter.
-          const air=push[c]+gust-speed[c]+(b-a)*flow[o]*-1+(h[c]-up)*2*flow[o+1]*-1
+          const air=Math.max(-GALE,Math.min(GALE,push[c]+gust-speed[c]+(b-a)*flow[o]*-1+(h[c]-up)*2*flow[o+1]*-1))
           const force=(a+b-2*h[c])*kx+(up+low-2*h[c])*kv+lift[c]+.40*air*Math.abs(air)
           speed[c]=(speed[c]+dt*force)/(1+dt*(3+.5*Math.abs(air)))
         }

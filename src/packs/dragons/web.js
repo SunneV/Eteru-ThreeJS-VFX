@@ -16,7 +16,7 @@ const FINE=1024,falls=Float32Array.from({length:FINE+1},(_,i)=>(1-Math.sqrt(i/FI
 export function stormWeb(roll,detail){
   const small=detail.pick(1,2,2),W=WIDE/small,H=HIGH/small,own=W/4,data=new Uint8Array(W*H*4),random=()=>roll.next()
   for(let w=0;w<2;w++)for(let k=0;k<4;k++){
-    const long=k<3?(FINGERS[k]+FINGERS[k+1])/2:7,left=k*own
+    const long=k<3?(FINGERS[k]+FINGERS[k+1])/2:7.9,left=k*own
     // A straight piece from a to b in metres: x across from the middle, y out.
     const draw=(ax,ay,bx,by,width,way)=>{
       const halo=HALO*(.45+.55*width),y0=Math.max(0,Math.floor((Math.min(ay,by)-halo)/long*H)),y1=Math.min(H-1,Math.ceil((Math.max(ay,by)+halo)/long*H)),dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1e-9,most=halo*halo,to=FINE/most,loud=(.35+.65*Math.min(1,width))*255,far=Math.round(Math.min(1,way)*255)

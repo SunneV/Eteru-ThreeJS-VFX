@@ -17,7 +17,9 @@ const LEGS={
   fore:[['upper',[.40,-.10,.72]],['lower',[.54,-1.02,.40]],['paw',[.56,-1.86,.72]],['toes',[.56,-1.99,1.06]]],
   hind:[['thigh',[.36,-.04,-1.22]],['shin',[.60,-.92,-.74]],['foot',[.58,-1.50,-1.46]],['paw',[.58,-2.00,-1.16]],['toes',[.58,-2.08,-.84]]]
 }
-const WING=[['upper',[.52,.40,.55]],['lower',[2.80,.40,-.02]],['wrist',[5.60,.40,.78]]]
+// The wings rule. Arm, forearm and hand are as 1 : 1.618 : 2.618 to the next, and
+// from tip to tip they are 2.618 times as wide as the whole dragon is long.
+const WING=[['upper',[.52,.40,.55]],['lower',[2.80,.40,-.02]],['wrist',[6.48,.40,1.03]]]
 for(const [name,s] of [['L',-1],['R',1]]){
   for(const [part,list] of Object.entries(LEGS))list.slice(0,-1).forEach(([bone,[x,y,z0]])=>joints.push([part+bone+name,[x*s,y,z0]]))
   WING.slice(0,2).forEach(([bone,[x,y,z0]])=>joints.push(['wing'+bone+name,[x*s,y,z0]]))
@@ -79,7 +81,7 @@ const skins=[],horns=[]
 export const SEAM=CUT
 export function skinOf(level){
   if(skins[level])return skins[level]
-  const k=[1,1.7,2.9][level],list=cones(),wide=6.5
+  const k=[1,1.7,2.9][level],list=cones(),wide=wing[2][0]+.9
   return skins[level]=[flesh(list,{size:.052*k,box:[[-wide,-2.35,TIP-.2],[wide,.85,CUT+.06]]}),flesh(list,{size:.0165*k,box:[[-.42,-.92,CUT],[.42,.46,5.25]]})]
 }
 

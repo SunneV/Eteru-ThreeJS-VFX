@@ -1,6 +1,6 @@
 import {AdditiveBlending,Vector3,Vector4} from 'three'
 import {copiesOf,kinks,surface} from '../../core/formKit/index.js'
-import {STORM,held} from './timing.js'
+import {STORM,TARGET,held} from './timing.js'
 
 // Lightning: up to so many bolts at once, each with its forks. The script puts
 // their ends and their age into the slots.
@@ -58,7 +58,7 @@ export function stormBolts(group,{roll,uniforms,detail}){
 // over the whole picture would hurt the eyes.
 const flicker=age=>age<0?0:held(age/.03)*(.72*Math.exp(-age*7)+.28*Math.exp(-age*2.1)+.30*Math.exp(-(((age-.17)/.06)**2)))
 export function flashes({roll,side,flight}){
-  const {seen,leaves,opens,brakes,charges,spent,lands,slams,roars,crouches,leaps,gone}=STORM,list=[],v=new Vector3()
+  const {seen,leaves,opens,brakes,charges,spits,spent,lands,slams,roars,crouches,leaps,gone}=STORM,list=[],v=new Vector3()
   const tip=(w,j)=>t=>flight.joint(w,j,t,new Vector3()),ground=(x,z)=>()=>new Vector3(x,.05,z),near=(t,dx,dy,dz)=>flight.place(t,v).clone().add(new Vector3(dx,dy,dz))
   const add=(t,at,power,bolts=[],hold=1)=>list.push({t,at:at.toArray(),power,bolts:bolts.map(([a,b])=>({a,b,id:roll.range(0,90)})),hold})
   // The deck is never quite dark: far away it glimmers all the time.
@@ -77,6 +77,8 @@ export function flashes({roll,side,flight}){
   add(slams-.02,new Vector3(0,13,-5),3.4,[0,1].flatMap(w=>[7,8,9].map(j=>[tip(w,j),spot((w?1:-1)*roll.range(.5,2.3),roll.range(9,16))])))
   // While it charges the storm feeds it: strikes go into its wings.
   for(const [i,t] of [charges+.35,charges+.85,charges+1.25,charges+1.6].entries()){const w=i%2,up=new Vector3((w?1:-1)*roll.range(6,16),46,-roll.range(20,34));add(t,up.clone().setY(36),2.3+.35*i,[[()=>up.clone(),tip(w,7+roll.int(0,2))],...(i>1?[[()=>up.clone(),tip(1-w,8)]]:[])])}
+  // The needle strikes: all that stands round it is hit too.
+  add(spits+.06,new Vector3(TARGET[0],2.4,TARGET[2]),4.6,Array.from({length:4},(_,i)=>[()=>new Vector3(TARGET[0],.3,TARGET[2]),spot(i*1.5708+roll.range(-.5,.5),roll.range(6,12))]))
   for(const [t,x] of [[spent+.5,-1],[17.35,1]])add(t,new Vector3(x*side*roll.range(18,34),46,-roll.range(50,70)),2.4,[[()=>new Vector3(x*side*26,40,-58),ground(x*side*roll.range(20,32),-52)]])
   // It roars and the storm answers: the wings draw the lightning down.
   for(let i=0;i<6;i++){

@@ -92,7 +92,8 @@ vec3 surface(vec2 u){
   float full=mix(.34,1.60,smoothstep(0.,.30,k))*(1.+.12*k)*(.80+.42*lump)*(1.+.55*exp(-age*7.)+.05*sin(uT*47.));
   float wide=mix(.040+.02*k,full,vOpen)*mix(1.,mix(1.5,2.1,step(1.5,seat.x))+1.2*rough,step(.5,seat.x))*(1.-.5*vLost);
   // Where it strikes it runs apart.
-  wide*=1.+(seat.x<.5?1.:.25)*vOpen*smoothstep(whole-2.4,whole,d);
+  float splash=smoothstep(whole-2.2,whole,d);
+  wide*=1.+(seat.x<.5?.75:.25)*vOpen*splash*splash*(1.+1.3*rough);
   vec3 off=(grit(vec3(d*.07-uT*3.2,4.,2.)).xyz-.5)*sin(3.1416*k)*.9*vOpen;
   return at+z*d+off+(x*cos(a)+y*sin(a))*wide;
 }
@@ -110,6 +111,8 @@ vec4 paint(Hit h){
     // A white heart, hot blue around it, dark threads that are torn along it.
     hot=smoothstep(.28,1.02,nv+.55*(m.x-.5)-.34*smoothstep(.50,.80,n.y));
     p=smoothstep(0.,.45,nv);
+    // It is torn to pieces where it meets the rock and has no rim there.
+    p*=mix(1.,smoothstep(.0,1.,vLeft/2.6+.9*(m.z-.55)+.5*(n.z-.5)),vOpen);
     col=mix(mix(deep,body,.75)*1.25,vec3(.62,.90,1.30)*1.55,hot*hot);
   }else{
     float thread=smoothstep(.15,.02,abs(n.x-.5))*.9+smoothstep(.11,.0,abs(m.y-.5))*.6,outer=step(1.5,h.seat.x);

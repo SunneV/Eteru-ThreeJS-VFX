@@ -16,7 +16,7 @@ const LOW=.05
 export const HZ=60,ROWS=bones.length*2
 // Joints of a wing: shoulder, elbow, wrist, four middles and four tips.
 export const JOINTS=11
-export const FINGERS=[8.9,8.8,7.8,6.6]
+export const FINGERS=[10,9.9,8.8,7.4]
 const STEPS=4,DT=1/(HZ*STEPS)
 const B=Object.fromEntries(bones.map((name,i)=>[name,i])),V=(...a)=>new Vector3(...a)
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),R=rest.map(p=>V(...p)),CHEST=V(0,.05,.45)
@@ -90,6 +90,8 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     // The hind part follows a little later, so the back bends in a turn.
     const late=1-land*.75
     k.copy(old(.12));const loin=new Quaternion().slerpQuaternions(q,k,.95*late),hips=new Quaternion().slerpQuaternions(q,old(.26),.9*late)
+    // Its spine is no rope: however fast it turns, the hind part stays with it.
+    for(const [bone,most] of [[loin,.24],[hips,.44]]){const off=q.angleTo(bone);if(off>most*.5)bone.slerpQuaternions(q,bone.clone(),rests(off,most*.5,most)/off)}
     // It stands on its hind legs lower than on its arms and sinks when it cowers.
     // In the air it hangs from its wings, its hind part lowest.
     const sit=land*(.12*eased(slams+.2,slams+.8,t)+.10*eased(looks+.5,roars-.3,t)-.16*eased(roars-.1,roars+.15,t)-.10*eased(crouches,crouches+.5,t))-hangs*.34
@@ -251,7 +253,9 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
   const planted=[],yaw=stand.yaw(roars-1)*side
   const heading=new Quaternion().setFromAxisAngle(Y,yaw)
   for(const s of [-1,1])for(const kind of ['fore','hind'])planted.push({s,kind,name:kind+(s<0?'L':'R'),at:kind==='fore'?V(.74*s,.21,1.12+.10*s*side):V(.84*s,.145,-1.18-.16*s*side)})
-  for(const f of planted){f.at.applyQuaternion(heading);f.x=V();f.q=new Quaternion()}
+  // In the air a leg is a mass on a muscle: `off` is how far it swings from where
+// it is held, in the space of the body.
+  for(const f of planted){f.at.applyQuaternion(heading);f.off=V();f.go=V();f.hip=null;f.was=V()}
   const down={fore:track([[slams-.10,0],[slams,1],[leaps-.14,1],[leaps+.16,0]]),hind:track([[lands-.12,0],[lands,1],[leaps+.16,1],[leaps+.42,0]])}
   const thrown=track([[opens,0],[brakes,.62],[spent+.3,.55],[lands-.75,.1],[lands-.3,1],[leaps,1],[leaps+.1,.6],[leaps+.8,0]])
   const paws={fore:{tuck:V(.40,-.62,.62),out:V(.60,-1.42,1.62)},hind:{tuck:V(.40,-.36,-3.05),out:V(.62,-1.72,-.55)}}
@@ -260,14 +264,33 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     hang(id,make(from,to,normal,new Quaternion()).multiply(make(r0,r1,rn,new Quaternion()).invert()),r0,from)
   }
   function stepsOn(t){
-    for(const {s,kind,name,at} of planted){
+    const beat=strokeSum(strokes,t),behind=strokeSum(strokes,t-.10),SUB=1/HZ
+    for(const f of planted){
+      const {s,kind,name,at,off,go}=f
       const fore=kind==='fore',on=B[fore?'chest':'hips'],R0=legs[kind].map(([x,y,z])=>V(x*s,y,z)),hold=down[kind](t),out=thrown(t),names=fore?['upper','lower','paw']:['thigh','shin','foot','paw']
       const own=pose[on].q,hip=carry(on,R0[0],V())
-      const tuck=paws[kind].tuck.clone().lerp(paws[kind].out,out);tuck.x*=s;carry(on,tuck,tuck)
+      const tuck=paws[kind].tuck.clone().lerp(paws[kind].out,out),phase=s*.8+(fore?0:2.1)
+      // It swims through the air with them: the hind legs kick with the stroke
+      // and are drawn up while the wings rise, the claws in front reach and grip.
+      const free=1-hold,kick=behind[2],drawn1=behind[1]
+      if(fore)tuck.add(a.set(.05*Math.sin(t*2.1+phase),.10*Math.sin(t*2.7+phase)-.12*kick,.16*Math.sin(t*1.9+phase*2)-.26*kick+.22*drawn1))
+      else tuck.add(a.set(.06*Math.sin(t*1.7+phase),.17*Math.sin(t*2.3+phase*2)-.34*kick+.14*drawn1,.26+.20*Math.sin(t*1.8+phase*2+1)-.24*kick+.42*drawn1))
+      // What throws the body leaves the leg behind.
+      const turnBack=own.clone().invert()
+      if(f.hip){
+        a.copy(hip).sub(f.hip).multiplyScalar(HZ);b.copy(a).sub(f.was).multiplyScalar(HZ);f.was.copy(a)
+        if(b.length()>90)b.setLength(90)
+        b.applyQuaternion(turnBack).multiplyScalar(fore?-.30:-.42)
+        const w=fore?9.5:7.4
+        for(let n=0;n<2;n++){go.addScaledVector(off,-w*w*SUB/2).addScaledVector(go,-2*.34*w*SUB/2).addScaledVector(b,SUB/2);off.addScaledVector(go,SUB/2)}
+        const far=off.length(),most=fore?.42:.62;if(far>most*.5)off.multiplyScalar(rests(far,most*.5,most)/far)
+      }
+      f.hip=(f.hip??V()).copy(hip)
+      tuck.addScaledVector(off,free);tuck.x*=s;tuck.x+=off.x*free*(1-s);carry(on,tuck,tuck)
       // While it leaps the leg stretches as far as it can reach.
       const foot=tuck.clone().lerp(at,hold)
       const flat=new Quaternion().copy(heading),bentBack=new Quaternion().copy(own)
-      turn(bentBack,X,fore?mix(1.25,-.45,out):mix(1.35,-.5,out))
+      turn(bentBack,X,(fore?mix(1.25,-.45,out):mix(1.35,-.5,out))+free*((fore?.55:.70)*(kick-.6*drawn1)+.20*Math.sin(t*2.9+phase*2)-(fore?.5:.7)*go.y*.12))
       const qp=bentBack.slerp(flat,hold)
       let end=foot
       const l1=R0[0].distanceTo(R0[1]),l2=R0[1].distanceTo(R0[2])

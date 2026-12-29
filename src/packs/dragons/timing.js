@@ -4,7 +4,7 @@
 // open against the fall, hangs over the valley, fills with light from its tail
 // to its head and burns the ground: first a needle, then the whole width. It
 // drops into the crater with its whole weight, roars, leaps and is gone.
-export const STORM={take:23.6,seen:[.7,1.4,2.05],forms:.5,leaves:2.62,rolls:4.0,tops:6.7,falls:7.1,opens:8.8,brakes:9.9,hovers:10.2,charges:10.5,spits:12.6,widens:12.82,spent:14.5,lands:16.2,slams:16.34,looks:17.0,roars:18.2,quiet:19.75,crouches:20.35,leaps:21.0,gone:22.8}
+export const STORM={take:23.6,seen:[.7,1.4,2.05],forms:.5,leaves:2.62,rolls:4.0,tops:6.7,falls:7.1,opens:8.8,brakes:9.9,hovers:10.2,charges:10.5,spits:12.6,widens:13.0,spent:14.5,lands:16.2,slams:16.34,looks:17.0,roars:18.2,quiet:19.75,crouches:20.35,leaps:21.0,gone:22.8}
 // The turn round itself in the fall: from, to.
 export const SPIN=[7.2,8.72]
 // Where its breath meets the ground, in metres of the dragon.

@@ -4,34 +4,14 @@ import {stoneGeometry,stoneSurface,stoneTones} from '../../core/matter/stone.js'
 import {grit,gritTile} from '../../core/matter/grit.js'
 import {light} from './light.js'
 import {STORM,TARGET} from './timing.js'
+import {createDetonation} from '../../core/matter/detonation.js'
 import {dustWave} from '../../core/matter/dustWave.js'
 
 // What the dragon does to the ground: its shadow, the ball of light that its
 // breath feeds until it goes off with black smoke and flying rock, the bowl and
 // the web that lightning burns into the earth, the broken rock that stands
 // around it when it lands there, and the dust it drives away.
-const {take,opens,brakes,widens,spent,slams,roars,leaps,lands}=STORM
-// A ball of the storm: its middle is white, black clouds boil over it, and
-// lightning crawls over its dark rim. It is dense: nothing is seen through it.
-const stormBall={grain:2.3,black:true,look:`
-        vec3 q=s*1.5+(a2.yzw-.5)*1.6;
-        vec4 b1=grit(q),b2=grit(q*2.3+(b1.yzw-.5)*1.4+t*1.3),b3=grit(q*5.1+(b2.yzw-.5)*1.5);
-        float c1=broken(q*.62+(b2.xyz-.5)*.55+b3.yzw*.16).x,c2=broken(q*1.7+(b3.xyz-.5)*.5+4.).x,l1=.020/(.020+c1),l2=.020/(.020+c2);
-        float web=l1*l1*smoothstep(.22,.55,b1.w)*1.15+.55*l2*l2*smoothstep(.38,.65,b2.w),off=smoothstep(.0,.03,after)*exp(-after*13.);
-        // Where the clouds are thin the middle burns through them.
-        float cell=(1.-fold)*.46+(1.-small)*.32+(1.-fine)*.14+(b3.x-.5)*.22,hot=smoothstep(-.02,.86,face*1.16-1.12*cell+.10*sin(t*43.)*b2.z+.30*off);
-        light=mix(uShade*.10,uBody*.42,smoothstep(.62,.18,cell));
-        light=mix(light,uBody*.6+uEdge*.55,smoothstep(.05,.42,hot));
-        light=mix(light,uEdge*.8+uCore*1.1,smoothstep(.36,.80,hot));
-        light+=uCore*1.1*smoothstep(.72,1.,hot)+uEdge*rim*(.22+.5*b2.x);
-        light+=(uEdge*.95+uCore*.75*web)*web*(.50+.40*power+.8*off)*(1.-.75*smoothstep(.3,.7,hot));
-        alpha=smoothstep(0.,.20,face);light*=alpha;`}
-// Under the roof of a cloud this big the sky hardly reaches, so its folds are
-// what lights it: they go on burning deep inside, lowest down the longest.
-const underRoof=`
-            lit+=smoke*vec3(.62,.76,1.)*.95*crease*(.3+.7*crumb)*(1.-.8*sun);
-            float ember=1.-min(1.,fold*2.1);
-            lit+=mix(uBody,uEdge*1.2,ember*ember*.8)*heat*2.3*ember*ember*(.25+.75*(1.-small))*smoothstep(1.05,.2,q.y)*smoothstep(.0,.25,age);`
+const {take,opens,brakes,spits,widens,spent,slams,roars,leaps,lands}=STORM
 // The blow of the storm as one body: black cloud that is torn open from the
 // inside, and lightning that crawls through its folds.
 const stormMass={reach:13.5,low:9,high:7,lasts:3.5,rise:.66,lift:.95,cool:1.5,char:3.4,keeps:.22,power:.80,cover:16,dark:'vec3(.0042,.0052,.0078)',pale:'vec3(.026,.034,.048)',sky:'vec3(.62,.78,1.)',extra:`
@@ -132,17 +112,21 @@ vec4 speck(vec2 f,float speed){
   return vec4(col,cover);
 }
 `
+// The needle needs this long to the ground.
+const STRUCK=.062
 export function dragonGround(group,{roll,uniforms,detail,recipe}){
   const own={...uniforms,uGrit:{value:gritTile()},uUnder:{value:[0,0,0,0]},uSpan:{value:[0,1,1,0]}},prey={value:new Vector3(TARGET[0],.05,TARGET[2])}
   mark(group,{name:'Shadow of the dragon',radius:24,uniforms:own,detail,paint:shadow,order:1,y:.03})
   mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:widens+.03,hold:spent-widens,ends:take-1,smoke:roars-.4,reach:15,wall:false,pace:.80,skin:'storm',
-    mass:stormMass,swept:lands-.3,thrown:22,matter:{dome:stormBall,wait:-.12,plume:{rolled:false,full:.50,extra:underRoof,freq:5.6,rise:.86,spread:1.06,cap:1.7,tall:.84,puffs:10,power:3.4,lamp:1.1,cool:.85,char:2.5,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.005,.006,.009)',pale:'vec3(.018,.025,.038)'},rubble:{count:120}}})
-  const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.15,30],[leaps+.12,.62,20]],look:{fine:1.7,dense:1.5,tall:.66}})
+    mass:stormMass,swept:lands-.3,thrown:22})
+  // Where the needle enters, the rock goes off before the river comes.
+  const prick=createDetonation(group,{uniforms,detail,seed:roll.int(1,16),look:{...stormMass,low:13,high:11,lasts:1.5,cool:3.6,char:8.5,power:.62,rise:.50,lift:2.2}}),struck=new Vector3(TARGET[0],.05,TARGET[2])
+  const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[spits+.08,.62,22],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.15,30],[leaps+.12,.62,20]],look:{fine:1.7,dense:1.5,tall:.66}})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,
     copies:copiesOf(slabs,i=>[[i/slabs*6.2832+roll.range(-.16,.16),i%3?roll.range(5.6,8.4):roll.range(3.6,5.2),i%3?roll.range(.7,1.6):roll.range(.35,.75),i+roll.next()],[roll.next(),roll.next(),roll.next(),roll.next()]])})
-  const waves=[[brakes-.5,1.6,22,-17],[brakes+.5,1.4,14,-16],[widens+.1,1.4,30,1],[spent+.1,1.6,24,1],[slams,1,26,0],[roars+.05,.8,18,0],[roars+.9,.6,10,0],[leaps+.15,1,20,0]],rows=waves.flatMap(([t,wide,n,z])=>Array.from({length:detail.copies(Math.round(n*detail.pick(1,.6,.3)),4)},(_,i)=>[[i/n*6.2832+roll.range(-.2,.2)+wide,roll.range(1.5,4.5)*wide,t+roll.range(0,.14),roll.range(0,9)],[roll.next(),roll.next(),roll.next(),z]]))
+  const waves=[[brakes-.5,1.6,22,-17],[brakes+.5,1.4,14,-16],[spits+.08,1.2,26,1],[widens+.1,1.4,30,1],[spent+.1,1.6,24,1],[slams,1,26,0],[roars+.05,.8,18,0],[roars+.9,.6,10,0],[leaps+.15,1,20,0]],rows=waves.flatMap(([t,wide,n,z])=>Array.from({length:detail.copies(Math.round(n*detail.pick(1,.6,.3)),4)},(_,i)=>[[i/n*6.2832+roll.range(-.2,.2)+wide,roll.range(1.5,4.5)*wide,t+roll.range(0,.14),roll.range(0,9)],[roll.next(),roll.next(),roll.next(),z]]))
   motes(group,{name:'Driven dust',uniforms:own,detail,mote:dust,speck,stretch:.5,blending:1,order:4,copies:copiesOf(rows.length,i=>rows[i])})
-  return {under:own.uUnder.value,span:own.uSpan.value,blow:(T,force)=>{blow(T);wave(T,force)}}
+  return {under:own.uUnder.value,span:own.uSpan.value,blow:(T,force)=>{blow(T);wave(T,force);prick(T-spits-STRUCK,struck,{reach:5.2*Math.min(1.1,force),fed:.25,flash:.45*Math.exp(-Math.max(0,T-spits-STRUCK)*26)})}}
 }
