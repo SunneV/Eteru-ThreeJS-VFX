@@ -25,7 +25,7 @@ vec4 paint(Hit h){
   vec4 a=grit(p),b=grit(p*vec3(2.1,1.7,1.)+(a.yzw-.5)*1.5+7.),c=grit(p*vec3(5.2,3.4,1.)+(b.yzw-.5)*1.7+13.);
   // The air bends the whole tongue first, further out more, then frays it.
   float lean=x+(a.x-.5)*tearLook.z*(.35+1.5*v),torn=1.05*(b.x-.5)+.6*(c.x-.5)+.6*(a.y-.5);
-  float left=(1.-abs(lean))*(1.15-.35*v)-.16+torn*tearLook.z*(.75+.85*v)-1.0*pow(v,1.35)-.75*(1.-there)-.8*smoothstep(.16,0.,v+.25*(b.z-.5));
+  float left=(1.-abs(lean))*(1.15-.35*v)-.16+torn*tearLook.z*(.75+.85*v)-1.0*pow(v,1.35)-.75*(1.-there)-.8*smoothstep(.16,0.,v+.25*(b.z-.5))-1.1*max(smoothstep(.7,1.,abs(x)),smoothstep(.8,1.,v));
   if(left<=0.)discard;
   float vein=1.-abs(2.*b.y-1.),fold=smoothstep(.36,.62,.6*a.z+.4*b.z+.22*v);
   float h1=.17+.66*left+.30*(1.-v)*(1.-v)+.62*(vein-.5)+.34*(c.y-.5)-.52*fold*tearLook.w-.24*v+warm;
