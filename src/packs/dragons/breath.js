@@ -36,7 +36,7 @@ varying float vLit;
 vec4 speck(vec2 f,float speed){
   float r=length(f);
   if(r>1.)discard;
-  float core=smoothstep(.5,.0,r),halo=pow(1.-r,2.);
+  float core=smoothstep(.5,.0,r),halo=pow(max(0.,1.-r),2.);
   return vec4((mix(body,glow,.8)*core*2.4+body*halo*.8)*vLit,min(1.,(core+halo)*vLit));
 }
 `
@@ -64,7 +64,7 @@ varying float vAge,vNear;
 vec4 paint(Hit h){
   float a=h.uv.x*6.2832,v=h.uv.y;
   vec4 n=grit(vec3(cos(a)*3.5,sin(a)*3.5,h.trait.w*3.+vAge*2.)),m=grit(vec3(cos(a)*13.,sin(a)*13.,v*3.+h.trait.w));
-  float front=smoothstep(1.,.74,v)*smoothstep(0.,.75,v),fade=exp(-vAge*3.6)*smoothstep(.02,.16,vAge)*1.4;
+  float front=smoothstep(1.,.74,v)*smoothstep(0.,.75,v),fade=exp(-vAge*3.2)*smoothstep(.02,.12,vAge)*1.0;
   float p=fade*front*vNear*(.02+2.2*smoothstep(.38,.8,n.x)*n.x*m.x);
   return vec4(mix(body,glow,.4)*p*1.1,min(1.,p));
 }
@@ -77,25 +77,33 @@ const beam=mouth+grit+`
 varying float vFar,vOpen,vLost,vLeft;
 vec3 surface(vec2 u){
   float t=uT-${spits.toFixed(2)};
-  // The river that follows it is a body of its own, see onslaught.js.
-  vLost=smoothstep(${(widens+.01).toFixed(2)},${(widens+.09).toFixed(2)},uT);
+  // The river that follows it is a body of its own, see onslaught.js: this is
+  // the hard white heart in it, and the current that is torn off its sides.
+  vLost=smoothstep(${(spent-.02).toFixed(2)},${(spent+.13).toFixed(2)},uT);
+  float settled=smoothstep(${(widens+.05).toFixed(2)},${(widens+.20).toFixed(2)},uT);
   if(t<0.||vLost>=1.)return vec3(0.,-99.,0.);
-  vec3 at=mouthAt(),to=vec3(${TARGET[0].toFixed(2)},-.15,${TARGET[2].toFixed(2)});
+  // It is born deep in the throat, and teeth and jaws stand dark before it.
+  vec3 at=mouthAt()-mouthWay()*.95,to=vec3(${TARGET[0].toFixed(2)},-.15,${TARGET[2].toFixed(2)});
   // The needle writes on the ground before it stands still.
   vOpen=smoothstep(${(widens-.02).toFixed(2)},${(widens+.05).toFixed(2)},uT);
-  to.xz+=vec2(sin(t*31.),cos(t*23.))*1.1*(1.-smoothstep(0.,.20,t));
+  to.xz+=vec2(sin(t*31.),cos(t*23.))*.45*(1.-smoothstep(0.,.20,t));
   vec3 z=to-at;float whole=length(z);z/=whole;
   vec3 x=normalize(cross(z,vec3(.13,.2,1.))),y=cross(x,z);
-  float d=mix(vLost*whole,whole,u.y)*smoothstep(0.,.07,t),a=u.x*6.2832,k=d/whole;
+  float d=mix(vLost*whole,whole,u.y)*pow(min(1.,t/.064),1.7),a=u.x*6.2832,k=d/whole;
   vFar=d;vLeft=whole-d;
   // Lumps of power run down it, and it breathes.
   float lump=grit(vec3(d*.13-uT*6.5,seat.x*3.,1.)).x,rough=grit(vec3(cos(a)*.8,sin(a)*.8+seat.x*3.,d*.18-uT*7.6)).x-.5,age=max(0.,uT-${widens.toFixed(2)});
-  float full=mix(.34,1.60,smoothstep(0.,.30,k))*(1.+.12*k)*(.80+.42*lump)*(1.+.55*exp(-age*7.)+.05*sin(uT*47.));
-  float wide=mix(.040+.02*k,full,vOpen)*mix(1.,mix(1.5,2.1,step(1.5,seat.x))+1.2*rough,step(.5,seat.x))*(1.-.5*vLost);
+  float full=mix(.15,1.60,smoothstep(.02,.32,k))*(1.+.12*k)*(.80+.42*lump)*(1.+.55*exp(-age*7.)+.05*sin(uT*47.));
+  // The rags of the needle are its own: grown with the river they would stand round the head as a ball.
+  float rag=step(.5,seat.x),outer=step(1.5,seat.x),needle=(.040+.02*k)*mix(1.,(mix(1.5,2.1,outer)+1.2*rough)*(3.4+3.*rough+2.*outer),rag);
+  float wide=mix(needle,full*mix(mix(1.,.36+.10*rough,settled),(mix(1.12,1.42,outer)+.8*rough)*mix(1.,.80,settled),rag),vOpen)*(1.-.5*vLost);
   // Where it strikes it runs apart.
   float splash=smoothstep(whole-2.2,whole,d);
   wide*=1.+(seat.x<.5?.75:.25)*vOpen*splash*splash*(1.+1.3*rough);
   vec3 off=(grit(vec3(d*.07-uT*3.2,4.,2.)).xyz-.5)*sin(3.1416*k)*.9*vOpen;
+  // The needle is a bolt that is held: it jumps, and current winds round it.
+  float thin=1.-vOpen,jump1=floor(uT*24.)*.37;
+  off+=((grit(vec3(d*.085,jump1,6.)).xyz-.5)*1.1+(grit(vec3(d*.33,jump1+3.,2.)).xyz-.5)*.55)*thin*min(1.,min(d,vLeft)*.22);
   return at+z*d+off+(x*cos(a)+y*sin(a))*wide;
 }
 `
@@ -117,7 +125,7 @@ vec4 paint(Hit h){
     col=mix(mix(deep,body,.75)*1.25,vec3(.62,.90,1.30)*1.55,hot*hot);
   }else{
     float thread=smoothstep(.15,.02,abs(n.x-.5))*.9+smoothstep(.11,.0,abs(m.y-.5))*.6,outer=step(1.5,h.seat.x);
-    p=pow(nv,1.3)*(thread*2.4*smoothstep(.3,.55,m.z)*mix(1.,.55,outer)+mix(.20,.05,outer))*vOpen;
+    p=pow(nv,1.3)*(thread*2.4*smoothstep(.3,.55,m.z)*mix(1.,.55,outer)+mix(.16,.04,outer))*mix(1.2,.50,vOpen);
     col=mix(deep*1.6+body*.6,vec3(.55,.88,1.35),thread*.6);
     // Its rags end before the ground: there the ball takes them in.
     p*=smoothstep(.5,4.5,vLeft);

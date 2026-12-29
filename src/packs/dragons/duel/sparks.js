@@ -48,13 +48,13 @@ vec4 speck(vec2 q,float speed){
     // Long rays along the disc, short ones across, and a round heart.
     vec2 p=vec2(dot(q,vec2(-vLies.y,vLies.x)),dot(q,vLies));float r=length(q);
     if(r>1.)discard;
-    float ray=exp(-abs(p.y)*(vLit.y>2.5?5.:46.))*pow(max(0.,1.-abs(p.x)),2.)+.55*exp(-abs(p.x)*60.)*pow(max(0.,1.-abs(p.y)*1.5),2.)+(vLit.y>2.5?.9:.18)*pow(1.-r,3.);
+    float ray=exp(-abs(p.y)*(vLit.y>2.5?5.:46.))*pow(max(0.,1.-abs(p.x)),2.)+.55*exp(-abs(p.x)*60.)*pow(max(0.,1.-abs(p.y)*1.5),2.)+(vLit.y>2.5?.9:.18)*pow(max(0.,1.-r),3.);
     vec3 c=mix(mix(body,glow,.7),mix(body2,glow2,.7),smoothstep(-.35,.35,dot(q,-vLies)));
     return vec4(mix(c,vec3(1.),.55)*ray*vLit.x*1.7,min(1.,ray*vLit.x));
   }
   float r=length(q);if(r>1.)discard;
   vec3 a=vLit.z>0.?mix(body2,glow2,.6):mix(body,glow,.6);
-  float core=smoothstep(.55,0.,r),halo=pow(1.-r,2.);
+  float core=smoothstep(.55,0.,r),halo=pow(max(0.,1.-r),2.);
   return vec4((a*halo+mix(a,vec3(1.),.5)*core*2.)*vLit.x,min(1.,(core+halo)*vLit.x));
 }
 `

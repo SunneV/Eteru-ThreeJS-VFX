@@ -157,7 +157,7 @@ const arcPaint=`
 varying float vPower;
 uniform vec3 deep,body,glow;
 vec4 paint(Hit h){
-  float x=abs(h.uv.x*2.-1.),core=smoothstep(.16,.03,x),sheath=pow(1.-x,3.2),halo=pow(1.-x,1.5);
+  float x=abs(h.uv.x*2.-1.),core=smoothstep(.16,.03,x),sheath=pow(max(0.,1.-x),3.2),halo=pow(max(0.,1.-x),1.5);
   float p=vPower*smoothstep(1.,.86,h.uv.y)*smoothstep(0.,.03,h.uv.y);
   vec3 col=mix(body,glow,.8)*core*1.9+body*sheath*.75+deep*halo*.3;
   return vec4(col*p,min(1.,(core+sheath+halo*.3)*p));

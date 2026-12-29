@@ -39,7 +39,8 @@ vec3 placeAt(float t,float old){
   else{int b=seat.y<.5?${boneOf.chest}:${boneOf.hips};p=turned(normalize(then(b*2,f)),far)+then(b*2+1,f).xyz;}
   // Before it is born the cloud winds itself around it and goes into it.
   float born=1.-smoothstep(${n(born[0])},${n(born[1])},uT),turn=seat.w*2.4+old*2.3+uT*1.1;
-  p+=born*vec3(cos(turn)*(.8+2.6*old),.9*sin(seat.w*5.)+(old-.6)*1.4*sin(seat.w*3.),sin(turn)*(.8+2.6*old)*1.4);
+  // It goes round behind it: before its chest it would only make it look like glass.
+  p+=born*vec3(cos(turn)*(2.1+2.6*old),.9*sin(seat.w*5.)+(old-.6)*1.4*sin(seat.w*3.),(sin(turn)*(1.2+2.6*old)-2.1)*1.4);
   // What it dragged down has its speed. It stops, the cloud does not: it shoots
   // past, is pressed flat by the wings and splashes out on all sides.
   float after=uT-${n(stops-.05)},fell=flung(t);
@@ -64,7 +65,7 @@ vec3 sideAt(vec3 p,vec3 a,vec3 b){
 vec3 surface(vec2 u){
   float lasts=seat.z,old=u.y*lasts,t=uT-old,e=.02*lasts,born=1.-smoothstep(${n(born[0]+.2)},${n(born[1]+.1)},uT);
   vThen=t;
-  vPower=max(t<.05?0.:gives(t),seat.x>1.5?.55*born:0.)*trait.w*mix(smoothstep(.02,seat.x<1.5?.10:.34,u.y),smoothstep(0.,.05,u.y),born)*pow(1.-u.y,.8);
+  vPower=max(t<.05?0.:gives(t),seat.x>1.5?.42*born:0.)*trait.w*mix(smoothstep(.02,seat.x<1.5?.10:.34,u.y),smoothstep(.10,.38,u.y),born)*pow(1.-u.y,.8);
   float after=uT-${n(stops-.05)},spread=after>0.?flung(t)*smoothstep(0.,.16,after):0.;
   vPower*=1.-.5*spread;
   vec3 p=placeAt(t,old),a=placeAt(t-e,old+e),b=placeAt(t+e,max(0.,old-e)),side=sideAt(p,a,b);
@@ -73,7 +74,10 @@ vec3 surface(vec2 u){
   // In a tight bend it is no wider than the bend, or it would fold over itself.
   float bend=length(sideAt(b,p,placeAt(t+2.*e,max(0.,old-2.*e)))-sideAt(a,placeAt(t-2.*e,old+2.*e),p))/max(.02,length(b-a));
   float room=min(1.,.8/max(.01,bend)/wide);
-  wide*=room;vPower*=smoothstep(.4,1.,room);
+  wide*=room;
+  // Unborn it lies in the great cloud, and a thin one before it would only
+  // make the body look like glass.
+  vPower*=smoothstep(.4,1.,room)*(1.-.92*born);
   return p+side*(u.x-.5)*2.*wide;
 }
 `

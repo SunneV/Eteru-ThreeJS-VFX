@@ -12,7 +12,7 @@ import {grit,gritTile} from './grit.js'
 // rises on a column of its own. It is marched through in the space of the place
 // it struck, where a length of 1 is its `reach`.
 const f=x=>Number(x).toFixed(3)
-const plain={low:9,high:6,rise:.62,lift:.75,cool:1.15,char:1.9,lasts:3.6,cover:15,power:1,keeps:.62,quiet:0,dark:'vec3(.0065,.0055,.0065)',pale:'vec3(.050,.043,.044)',sky:'vec3(.62,.74,1.)'}
+const plain={low:9,high:6,rise:.62,lift:.75,cool:1.15,char:1.9,lasts:3.6,cover:15,power:1,keeps:.62,quiet:0,dark:'vec3(.0065,.0055,.0065)',pale:'vec3(.050,.043,.044)',sky:'vec3(.62,.74,1.)',form:'vec3(1.)'}
 const WIDE=1.62,TALL=1.86
 const vertex=`
 varying vec3 vAt,vEye;
@@ -28,9 +28,10 @@ varying float vDeep;
 uniform vec4 uBlow;
 // Seconds for which it has boiled, how white it flashes.
 uniform vec2 uBoil;
+${n.head??''}
 const vec3 LOW=vec3(${f(-WIDE)},0.,${f(-WIDE)}),TOP=vec3(${f(WIDE)},${f(TALL)},${f(WIDE)});
 float big,pit,tiny,wide1,high1,late;
-vec3 core1;
+vec3 core1,form1;
 float hashed(vec2 p){p=fract(p*vec2(.1031,.1130)+uBlow.z*.0173);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.31);}
 float join(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 // One arm: thrown out of the core, slower and slower, and pulled down again.
@@ -51,11 +52,11 @@ float ring(vec3 q,float many,float steep,float far){
 // Below zero inside. fine: 0 the great billows, 1 all of them.
 float blow(vec3 q,float fine){
   float r=length(q.xz),t=uBlow.x,t1=uBoil.x;
-  float d=length((q-core1)*vec3(1.,1.10,1.))-(.10+.29*wide1+.05*high1);
+  float d=length((q-core1)*vec3(1.,1.10,1.))-(.10+.29*wide1+.05*high1)*form1.x;
   // The column under it, and what rolls out over the ground.
-  d=join(d,length(vec2(r,max(0.,q.y-core1.y)))-(.10+.10*wide1)*(1.-.25*late),.14);
-  float roll1=.20+.62*wide1+.10*min(2.,t),flat1=(q.y-.055)*1.25;
-  d=join(d,length(vec2(r-roll1,flat1))-(.05+.055*wide1)*(1.-.5*late),.13);
+  d=join(d,length(vec2(r,max(0.,q.y-core1.y)))-(.10+.10*wide1)*form1.y*(1.-.25*late),.14);
+  float roll1=(.20+.62*wide1+.10*min(2.,t))*mix(1.,form1.z,.25),flat1=(q.y-.055)*1.25;
+  d=join(d,length(vec2(r-roll1,flat1))-(.05+.055*wide1)*form1.z*(1.-.5*late),.13);
   d=join(d,ring(q,${f(n.low)},0.,.98),.085);
   d=join(d,ring(q,${f(n.high)},1.,1.10),.085);
   // It ends before its box does.
@@ -86,7 +87,7 @@ void main(){
   if(uSoftDistance>0.)to=min(to,particleDistance(texelFetch(uParticleDepth,ivec2(gl_FragCoord.xy),0).r)*far/vDeep);
   if(to<=from)discard;
   float t=uBlow.x,grain=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
-  wide1=1.-exp(-t*5.4);high1=1.-exp(-t*${f(n.lift)});late=smoothstep(${f(n.lasts*.42)},${f(n.lasts)},t);
+  form1=${n.form};wide1=1.-exp(-t*5.4);high1=1.-exp(-t*${f(n.lift)});late=smoothstep(${f(n.lasts*.42)},${f(n.lasts)},t);
   core1=vec3(.03*sin(uBlow.z*3.)*high1,.13+${f(n.rise)}*high1,.03*cos(uBlow.z*5.)*high1);
   // How hot it is, and how far the soot has closed. A beam keeps it open.
   // A second blow lights it up again and tears the soot open.
@@ -128,8 +129,11 @@ void main(){
     x+=pace;
     if(x>to)break;
   }
+  // What is all but closed is closed: a moon would shine through it as a pale disc.
+  if(veil<.035)veil=0.;
   float cover=(1.-veil)*uBlow.w;
-  if(cover<.004)discard;
+  if(!(cover>=.004))discard;
+  if(!(dot(light,vec3(1.))<4e3))light=vec3(0.);
   gl_FragColor=vec4(light*uBlow.w,cover);
 }`
 // `uniforms` holds deep, body and glow. Returns what one frame needs:

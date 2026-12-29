@@ -1,7 +1,7 @@
 import {Vector3} from 'three'
 import {BOLTS_AT} from './wards.js'
 import {COMETS} from './feathers.js'
-import {WAVES,ageOf,lastsOf} from '../../../core/matter/swell.js'
+import {WAVES,ageOf,lastsOf,swellHeight} from '../../../core/matter/swell.js'
 import {HITS,SHOTS,birdAt,clashAt,dragonAt,middle,pastAt,sweptAt} from './flights.js'
 import {PILLAR} from './course.js'
 import {BAR,DUEL,PITCH,eased,mix} from './score.js'
@@ -9,7 +9,7 @@ import {BAR,DUEL,PITCH,eased,mix} from './score.js'
 // Everything that throws up the lake, as one list of columns: the lines both
 // mages send over it, what falls into it, the wake of every beam, and the crowns
 // of the great blows. kind 0 burns, 1 is lit by the storm, 2 is water.
-const {lines,meetsA,sweeps,swept,crash,widens,gears,bursts,reborn,bird,dragon,five,storms,winds,above,last}=DUEL
+const {lines,meetsA,sweeps,swept,crash,widens,gears,bursts,reborn,bird,dragon,five,storms,winds,above,last,one}=DUEL
 // A shot is at its goal after so many seconds: on that very picture the lake answers.
 export const FLIES=.07
 export const LINES=[0,1,2].map(k=>lines+BAR*k)
@@ -40,7 +40,7 @@ export function waterList(roll,{strikes=[],bolts=[]}){
   for(let t=widens+.4;t<bursts-.6;t+=.4){const a=t*2.1,r=roll.range(4,15);add(t,Math.cos(a)*r,-12+Math.sin(a)*r,roll.range(5,10)*(t>gears?1.7:1),roll.range(1.3,2.1),Math.round(t*2.5)%2,1)}
   crown(bursts+.16,0,-12,12,22,26,3.8,halves,2);crown(bursts+.42,0,-12,14,42,15,3,2,1.8)
   // She comes back out of the lake.
-  birdAt(reborn,q);add(reborn-.10,q.x,q.z,58,7,0,2.6);crown(reborn-.04,q.x,q.z,9,8,20,3,0,1.8);crown(reborn+.2,q.x,q.z,10,18,9,2,2,1.4)
+  birdAt(reborn,q);add(reborn-.10,q.x,q.z,58,7,0,2.6);crown(reborn-.04,q.x,q.z,9,8,20,3,0,1.5);crown(reborn+.2,q.x,q.z,10,18,7,2,0,1.1)
   return list.filter(c=>Number.isFinite(c.x)).sort((a,b)=>a.t-b.t)
 }
 
@@ -58,9 +58,19 @@ function strokesOf(strikes,bolts){
   for(let t=widens+.6;t<bursts-.4;t+=.8)add(t,p.set(Math.cos(t*2.1)*9,0,-12+Math.sin(t*2.1)*9),3.4,.9)
   add(bursts+.03,clashAt(bursts,p),18,7)
   // She lifts the lake before she breaks through it.
-  add(reborn-.35,birdAt(reborn,p),7.5,-3.6)
+  add(reborn-.35,birdAt(reborn,p),5.6,-2.3)
   for(let t=bird+1;t<last;t+=.42)for(const at of [birdAt,dragonAt]){at(t,p);if(p.y<11&&(at===birdAt||t>dragon+1))add(t,p,3.1,.85*(1-p.y/11))}
+  // The last light touches the lake with one ring.
+  add(one,p.set(0,0,2),2.6,.62)
   return list.sort((a,b)=>a[0]-b[0])
+}
+// How high the lake lifts what floats at a place: the great blows alone, their
+// ring runs out to the shore and passes under both mages.
+let great
+export function rideAt(T,x,z){
+  const p=new Vector3();great??=[[meetsA,0,1.2,3,1.2],[crash,middle(crash,p).x,p.z,12,6],[bursts+.03,clashAt(bursts,p).x,p.z,18,7],[reborn-.35,birdAt(reborn,p).x,p.z,5.6,-2.3]]
+  const high=swellHeight(great.filter(([t,,,wide])=>T>t&&T-t<lastsOf(wide)).map(([t,wx,wz,wide,deep])=>[wx,wz,T-t,wide,deep]),x,z)
+  return 2.4*Math.tanh(high/2.4)
 }
 // (T, places where something strikes it right now) => {waves, dents} for the
 // stage, see stillWater.js: the strongest that are still felt.

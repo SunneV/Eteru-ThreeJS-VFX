@@ -9,7 +9,7 @@ import {whirled} from './whirled.js'
 // along the ways the air itself takes, see vortex.js, faster the nearer they are
 // to the core, inside of a torn veil, round a hollow that burns. At its foot
 // boils a wreath of spray, above it the clouds are drawn down to it.
-const TOP=84,REACH=66
+const TOP=84,REACH=84
 const paint=vortexCode+`
 uniform vec4 uFlash;
 uniform vec3 uTint;
@@ -41,7 +41,7 @@ Air airOf(vec3 p,float fine){
   g*=.16+.84*sqrt(there);
   float u=r/g;air.u=u;
   // Above: the wall of cloud, below: the spray.
-  float wallR=17.+27.*smoothstep(48.,70.,y),near2=step(44.,y),skirt=26.*smoothstep(.40,.95,uStorm.x)*step(y,30.);
+  float wallR=56.,near2=step(44.,y),skirt=15.*smoothstep(.40,.95,uStorm.x)*step(y,30.);
   bool deck=y>34.&&r<wallR+22.,wet=skirt>1.&&y<skirt*1.25&&r<44.;
   if(u>2.6&&!deck&&!wet)return air;
   vec4 A=strands(a,u,y,1.,1.25,.030,.95,0.),B=strands(a+.5*(A.z-.5),u,y,1.25,3.1,.075,2.35,3.+.5*A.y),C=vec4(.5);
@@ -63,8 +63,10 @@ Air airOf(vec3 p,float fine){
     float spin=a+uT*.9+1.9*log(r*.12+.4),k=r/9.;
     vec3 roll1=vec3(cos(spin)*r,sin(spin)*r,0.)*.085+vec3(0.,0.,y*.115-uT*1.45+r*.05)*1.25;
     vec4 s=grit(roll1),t=grit(roll1*2.4+(s.yzw-.5)*1.2-vec3(0.,0.,uT*.9)),e=fine>.5?grit(roll1*6.1+(t.yzw-.5)*1.5-vec3(0.,0.,uT*2.)):vec4(.5);
-    float gust=.40*heap(s.x)+.34*heap(t.x)+.26*heap(e.x),high=skirt*(.08+.92/(1.+pow(max(0.,k-.75),2.)*1.35))*(.25+1.75*s.y*s.y+.5*t.y),ring=smoothstep(.30,.95,k)*smoothstep(4.7,1.6,k);
-    float w=smoothstep(high,high*.25,y+high*.55*(.5-gust))*ring*smoothstep(.34,.58,gust+.20*smoothstep(high,0.,y))*1.7;
+    // Near the funnel it is drawn up in streaks, only outside it rolls.
+    float run=smoothstep(3.0,.9,k)*smoothstep(.5,6.,y);vec4 pulled=grit(vec3(vec2(cos(spin+y*.05),sin(spin+y*.05))*r*.46,y*.040-uT*2.4)),wisp=fine>.5?grit(vec3(vec2(cos(spin+y*.06),sin(spin+y*.06))*r*1.25,y*.085-uT*4.1)+pulled.yzw*.3):vec4(.5);
+    float gust=mix(.40*heap(s.x)+.34*heap(t.x)+.26*heap(e.x),.12+.55*smoothstep(.34,.70,pulled.x)+.42*smoothstep(.40,.72,wisp.x)-.10,run),high=skirt*(.08+.92/(1.+pow(max(0.,k-.75),2.)*1.35))*(.25+1.75*s.y*s.y+.5*t.y),ring=smoothstep(.30,.95,k)*smoothstep(3.4,1.3,k);
+    float w=smoothstep(high,high*.25,y+high*.55*(.5-gust))*ring*smoothstep(.36,.66,gust+.18*smoothstep(high,0.,y))*mix(1.5,.85,run);
     if(w>air.rho*.6){air.kind=w/(w+air.rho);air.threads=mix(air.threads,gust,air.kind);}
     air.rho=max(air.rho,w)+.35*min(air.rho,w);
   }
@@ -73,7 +75,7 @@ Air airOf(vec3 p,float fine){
     float spin=a+uT*.22+26./(r+9.);
     vec3 q=vec3(cos(spin)*r,y*1.25,sin(spin)*r)*.042+vec3(0.,uT*.02,0.);
     vec4 s=grit(q),t=grit(q*2.3+(s.yzw-.5)*1.1),e=fine>.5?mix(grit(q*5.6+(t.yzw-.5)*1.3),grit(q*13.+(t.wzy-.5)*1.7),.38):vec4(.5);
-    float lump=.40*s.x+.36*heap(t.x)+.24*heap(e.x),bottom=63.-23.*exp(-r*r/620.)-12.*s.z*s.z,w=smoothstep(.40,.49,lump+.16*smoothstep(bottom,bottom+14.,y))*smoothstep(bottom-2.5,bottom+5.,y)*smoothstep(wallR+20.,wallR*.55,r+16.*(s.w-.5));
+    float lump=.40*s.x+.36*heap(t.x)+.24*heap(e.x),bottom=66.+.10*r-26.*exp(-r/17.)-11.*s.z*s.z,w=smoothstep(.40,.49,lump+.16*smoothstep(bottom,bottom+14.,y))*smoothstep(bottom-2.5,bottom+5.,y)*smoothstep(wallR+18.,wallR*.4,r+26.*(s.w-.5))*smoothstep(80.,62.,r);
     w*=2.2*smoothstep(.02,.35,uStorm.x)*(1.-uStorm.z);
     if(w>air.rho*.6){air.kind=mix(air.kind,2.,w/(w+air.rho));air.threads=mix(air.threads,lump,w/(w+air.rho));}
     air.rho=max(air.rho,w);
@@ -88,7 +90,7 @@ float clear1(vec3 p){
   float r=length(p.xz-uFoot-rope(p.y)),y=p.y,most=girth(y)*(1.+.9*uStorm.z)*2.6;
   if(y<34.)most=max(most,44.);
   float up=max(0.,34.-y),over=max(0.,r-most);
-  return y>=34.?max(0.,r-62.):min(over,up+.6);
+  return y>=34.?max(0.,r-78.):min(over,up+.6);
 }
 void main(){
   vec3 d;vec2 way=through1(d);
@@ -117,11 +119,12 @@ void main(){
       vapour=mix(vapour,mix(vec3(.030,.037,.050),vec3(.300,.350,.420),lit*(.10+1.05*top)*(.35+.65*smoothstep(-2.,14.,y))),spray);
       // A heap of cloud is bright where the moon reaches it, its creases and its
       // belly are nearly black.
-      vapour=mix(vapour,mix(vec3(.0050,.0062,.0100),vec3(.235,.275,.355),exp(-1.5*there)*smoothstep(.26,.74,top)*(.30+.70*smoothstep(38.,74.,y))),cloudy);
+      vapour=mix(vapour,mix(vec3(.0050,.0062,.0100),vec3(.112,.132,.180),exp(-1.5*there)*smoothstep(.26,.74,top)*(.30+.70*smoothstep(38.,74.,y))),cloudy);
       // Fire climbs in it from below, the storm hangs down into it from above:
       // threads of both, 1 to 1.618, the rest is vapour.
       float heat1=smoothstep(.50,.36,air.own+.0026*y-.10*(1.-smoothstep(0.,18.,y)))*(1.-cloudy),cold1=smoothstep(.50,.63,air.own+.0022*(y-20.))*(1.-spray*.6);
-      float hot=(.18+1.35*top*top+.35*air.deep)*heat1*(1.-.55*spray)*uStorm.y;
+      // The spray is water: it only holds the light of what burns above it.
+      float hot=(.18+1.35*top*top+.35*air.deep)*heat1*(1.-.93*spray)*uStorm.y;
       vec3 flame=heated(.10+1.05*hot)*smoothstep(.10,.45,hot)*1.35;
       // Current runs along the filaments; in the clouds only its light is seen.
       float beat=floor(uT*15.),jump=air.u<2.6?strands(atan(c.y,c.x),air.u,y,1.35,2.3,.085,0.,beat*.37).x:.0,where=grit(q*.040+beat*.19).y,thread=smoothstep(.022,.0,abs(jump-.5))*smoothstep(.46,.66,where)*(1.-cloudy);
@@ -130,7 +133,7 @@ void main(){
       // What burns in the hollow lights it from the inside, and the spray at its foot.
       float in3=exp(-1.6*air.u*air.u)*(1.-cloudy);
       col+=(fire*smoothstep(58.,6.,y)*1.25+volt*smoothstep(14.,60.,y)*.75)*in3*uStorm.y*(.4+top);
-      col+=vapour*(fire*3.4*smoothstep(40.,0.,y)+volt*2.0*smoothstep(26.,64.,y))*uStorm.y/(1.+pow(r/(size*1.25),2.));
+      col+=vapour*(fire*3.4*(1.-.62*spray)*smoothstep(40.,0.,y)+volt*2.0*smoothstep(26.,64.,y))*uStorm.y/(1.+pow(r/(size*1.25),2.));
       vec3 l=uFlash.xyz-q;float l2=dot(l,l),shine=min(5.,9.*uFlash.w/(40.+l2));
       col+=vapour*uTint*shine*(.35+1.5*slope);
       float cut=1.-exp(-air.rho*pace*mix(3.4/size,.17,max(spray,cloudy)));

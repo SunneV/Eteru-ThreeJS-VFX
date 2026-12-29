@@ -3,6 +3,7 @@ import {bodies,copiesOf,groundBlow,mark,motes} from '../../core/formKit/index.js
 import {stoneGeometry,stoneSurface,stoneTones} from '../../core/matter/stone.js'
 import {grit,gritTile} from '../../core/matter/grit.js'
 import {light} from './light.js'
+import {marched} from './marched.js'
 import {STORM,TARGET} from './timing.js'
 import {dustWave} from '../../core/matter/dustWave.js'
 
@@ -23,9 +24,7 @@ vec4 mark(vec2 p,float r,float a){
 }
 `
 // Lightning that runs through the earth leaves a tree of glass.
-const scar=grit+`
-uniform float uT;
-uniform vec3 deep,body,glow;
+const scar=`
 vec4 mark(vec2 p,float r,float a){
   float t=uT-${(widens+.06).toFixed(2)},t2=uT-${slams.toFixed(2)};
   if(t<0.)discard;
@@ -36,16 +35,32 @@ vec4 mark(vec2 p,float r,float a){
   float vein=abs(2.*b1.x-1.),fine=abs(2.*b2.x-1.),grown=14.*(1.-exp(-t*9.))*(.6+.6*w.y),fork=a;
   // A crack: a thread of light deep in it, its glow on both walls, a burnt lip.
   float there=smoothstep(grown,grown-3.,r)*smoothstep(.8,2.4,r),near1=min(vein,mix(1.,fine*1.15+.012,smoothstep(.5,.1,vein)))*clamp(r/(2.9+.18*r),1.,4.);  // as thin far out as near the middle
-  float line=(smoothstep(.030,.004,near1)+.42*exp(-near1*30.))*there,lip=smoothstep(.13,.05,near1)*there;
+  // Seen flat along the ground a thread is thinner than a pixel: it grows weak
+  // there, it does not break into dashes.
+  float flat1=fwidth(near1),edge=smoothstep(10.8,7.6,r+1.6*(w.y-.5));
+  float line=(smoothstep(.030+flat1,.004,near1)*.03/(.03+flat1)+.42*exp(-near1*30.))*there*edge*smoothstep(.30,.06,flat1),lip=smoothstep(.13,.05,near1)*there*edge;
   float roar=smoothstep(${roars.toFixed(2)},${(roars+.2).toFixed(2)},uT)*(1.-smoothstep(${(roars+2).toFixed(2)},${(roars+3).toFixed(2)},uT));
   float run=grit(vec3(r*.8-uT*4.,fork,2.)).x,fed=1.-smoothstep(${(spent-.05).toFixed(2)},${(spent+.9).toFixed(2)},uT),hot=fed*(.5+1.5*run)+step(0.,t2)*1.3*exp(-t2*1.8)+.16*exp(-t*.14)+roar*(.12+1.0*run*run);
-  hot*=line*(1.-.75*smoothstep(8.,13.,r))*(1.-smoothstep(${(leaps+.6).toFixed(2)},${(leaps+2.4).toFixed(2)},uT));
+  // Its light has died before it lands: the ground answers its weight, not the sky.
+  hot*=1.-.94*smoothstep(${(lands-.8).toFixed(2)},${(lands-.3).toFixed(2)},uT)*(1.-step(0.,t2));
+  hot*=line*(1.-smoothstep(${(leaps+.6).toFixed(2)},${(leaps+2.4).toFixed(2)},uT));
   // Burnt earth around it.
   // The bowl that the breath has cut: its near wall lies in the dark, its far
   // rim catches the moon.
   float away1=1.-smoothstep(${(take-1.5).toFixed(2)},${take.toFixed(2)},uT),deepAt=smoothstep(8.6+1.6*(w.z-.5),4.2,r)*smoothstep(0.,.5,t),burnt=max(.34*smoothstep(12.,1.,r)*smoothstep(0.,.1,t)*(.5+.5*w2.y),max(.80*deepAt,.72*lip))*away1;
   vec3 col=mix(mix(deep,body,.6),glow,clamp(hot*.8-.1,0.,1.))*hot*1.7;
-  return vec4(col/max(.02,max(burnt,min(1.,hot))),max(burnt,min(1.,hot)));
+  return vec4(col,max(burnt,min(1.,hot)));
+}
+// It lies on what is there, over every stone and down every slope, not on a
+// sheet that hangs over the earth.
+void main(){
+  vec3 d;float at=through1(d).y;
+  if(uSoftDistance<=0.)at=d.y<0.?(.035-vEye.y)/d.y:1e6;
+  vec3 p=vEye+d*at,mid=(uLow+uHigh)*.5;
+  if(any(greaterThan(abs(p-mid),(uHigh-uLow)*.5-.012)))discard;
+  float r=length(p.xz);
+  gl_FragColor=mark(p.xz,r,r>1e-4?atan(p.z,p.x):0.)*smoothstep(1.15,.35,p.y);
+  if(gl_FragColor.a<.004)discard;
 }
 `
 // Slabs that the landing breaks out of the ground and tips outwards. seat:
@@ -63,7 +78,7 @@ void pose(inout vec3 p,inout vec3 n){
   p*=cut;n/=cut;
   mat2 lean=spun(-(.35+.75*trait.w)*up),face=spun(trait.x*6.3),round1=spun(seat.x);
   p.xz=face*p.xz;n.xz=face*n.xz;p.yz=lean*p.yz;n.yz=lean*n.yz;
-  p*=seat.z;p.z+=seat.y;p.y+=seat.z*(mix(-1.1,.12+.18*trait.y,up)-1.3*sinks);
+  p*=seat.z;p.z+=seat.y;p.y+=seat.z*(mix(-1.1,-.16+.18*trait.y,up)-1.3*sinks)-.10*max(0.,seat.y-3.8);
   // What it lands on is thrown up first and falls back to where it stays.
   if(mod(floor(seat.w),3.)>1.5&&t>0.){float fall=max(0.,t*(5.2+3.*trait.y)-9.8*t*t);p.y+=fall;p.z+=min(1.,t*2.)*.9;}
   p.xz=round1*p.xz;n.xz=round1*n.xz;n=normalize(n);
@@ -112,14 +127,15 @@ vec4 speck(vec2 f,float speed){
 export function dragonGround(group,{roll,uniforms,detail,recipe}){
   const own={...uniforms,uGrit:{value:gritTile()},uUnder:{value:[0,0,0,0]},uSpan:{value:[0,1,1,0]}},prey={value:new Vector3(TARGET[0],.05,TARGET[2])}
   mark(group,{name:'Shadow of the dragon',radius:24,uniforms:own,detail,paint:shadow,order:1,y:.03})
-  mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
+  const burnt=marched(group,{name:'Burnt by lightning',order:1,steps:1,uniforms:own,paint:scar})
+  burnt.span(new Vector3(-15,-3.4,-15),new Vector3(15,1.2,15));burnt.fit(-3.4)
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:widens+.03,hold:spent-widens,ends:take-1,smoke:roars-.4,reach:15,wall:false,pace:.80,skin:'storm',
-    mass:true,swept:lands-.3,thrown:22})
-  const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[spits+.08,.62,22],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.7,36],[leaps+.12,.62,20]],look:{fine:1.7,dense:1.5,tall:.66}})
+    mass:true,swept:lands-.3})
+  const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[spits+.08,.62,22],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.9,17],[leaps+.12,.75,16]],look:{fine:1.7,dense:1.7,tall:.80,shine:.050,near:6.4}})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,
-    copies:copiesOf(slabs,i=>[[i/slabs*6.2832+roll.range(-.16,.16),i%3?roll.range(5.6,8.4):roll.range(3.6,5.2),i%3?roll.range(.7,1.6):roll.range(.35,.75),i+roll.next()],[roll.next(),roll.next(),roll.next(),roll.next()]])})
+    copies:copiesOf(slabs,i=>[[i/slabs*6.2832+roll.range(-.16,.16),i%3?roll.range(4.4,6.2):roll.range(3.4,4.8),i%3?roll.range(.7,1.6):roll.range(.35,.75),i+roll.next()],[roll.next(),roll.next(),roll.next(),roll.next()]])})
   const waves=[[brakes-.5,1.6,22,-17],[brakes+.5,1.4,14,-16],[spits+.08,1.2,26,1],[widens+.1,1.4,30,1],[spent+.1,1.6,24,1],[slams,1,26,0],[roars+.05,.8,18,0],[roars+.9,.6,10,0],[leaps+.15,1,20,0]],rows=waves.flatMap(([t,wide,n,z])=>Array.from({length:detail.copies(Math.round(n*detail.pick(1,.6,.3)),4)},(_,i)=>[[i/n*6.2832+roll.range(-.2,.2)+wide,roll.range(1.5,4.5)*wide,t+roll.range(0,.14),roll.range(0,9)],[roll.next(),roll.next(),roll.next(),z]]))
   motes(group,{name:'Driven dust',uniforms:own,detail,mote:dust,speck,stretch:.5,blending:1,order:4,copies:copiesOf(rows.length,i=>rows[i])})
-  return {under:own.uUnder.value,span:own.uSpan.value,blow:(T,force)=>{blow(T);wave(T,force)}}
+  return {under:own.uUnder.value,span:own.uSpan.value,blow:(T,force)=>{burnt.mesh.visible=T>widens+.06;blow(T);wave(T,force)}}
 }

@@ -33,14 +33,15 @@ export const DUEL={take:163.2,
   above:148,rushes2:154.4,last:157.6,
   // One light.
   fades:159,one:160.8,ends:163.2}
-// The take opens with a piece of the five blows and one of the whirl.
-const HOOK=[[0,72.4],[1.6,112.8],[3.2,3.2]]
+// The take opens with both of them breast to breast, two of the five blows and a piece of the whirl:
+// who is here has to be seen before anything flashes. [second of the take, second of the story]
+export const HOOK=[[0,76.02],[.6,72.82],[1.6,112.8],[3.2,3.2]]
 export const plainAt=t=>{const [from,at]=HOOK.findLast(h=>t>=h[0])??HOOK[0];return t-from+at}
 // Every blow has a wind-up: half a second before it time drags, then it is
 // quicker than the clock, on the blow itself all but stands for a blink, and
 // then it catches up. On the beat it is always on the beat. [second, how much].
 const {bird:B0,dragon:D0,meetsA:M0,hitA:A1,hitB:A2,hitC:A3,pierces:A4,breaks:A5,five:F0,locks:L0,crash:C0,widens:W0,gears:G0,bursts:U0,reborn:R0,again:N0,winds:I0,last:Z0}=DUEL
-const SNAPS=[[M0,.8],[B0,.6],[D0,.6],[A1,1],[A2,1],[A3,1],[A4,1],[A5,.9],...[0,.6,1.2,1.8,2.4].map(x=>[F0+x,.62]),[L0,.8],[C0,1],[W0,.8],[G0,.8],[U0,1],[R0,.8],...[0,1.6,3.2,4.8].map(x=>[N0+x,1]),[I0,.8],[Z0,1]],BEFORE=.5,AFTER=.44
+const SNAPS=[[M0,.8],[B0,.6],[D0,.6],[A1,1],[A2,1],[A3,1],[A4,1],[A5,.9],...[0,.6,1.2,1.8,2.4].map(x=>[F0+x,.62]),[L0,.8],[C0,1],[W0,.8],[G0,.8],[U0,1],[R0,.8],...[0,1.6,3.2,4.8].map((x,i)=>[N0+x,i%2?1:.55]),[I0,.8],[Z0,1]],BEFORE=.5,AFTER=.44
 export function snapped(T){
   let late=0
   for(const [at,k] of SNAPS){
@@ -63,6 +64,8 @@ export const RINGS=[
   // Its teeth reach .45 past the pitch circle.
   {radius:PITCH-1.30,wide:1.70,thick:.92,sectors:32,teeth:.9}
 ]
+// The way from the middle of the ward of side `s` to the place its blow number `i` meets.
+export const metAt=(s,i,out)=>out.set(s?-.8:.8,.55*Math.sin(i*2.4+1),.55*Math.cos(i*2.4+1)).normalize()
 export const held=x=>Math.min(1,Math.max(0,x))
 export const eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)}
 export const mix=(a,b,u)=>a+(b-a)*u

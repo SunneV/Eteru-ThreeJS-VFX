@@ -54,7 +54,7 @@ const alone=()=>copiesOf(1,()=>[[0,0,0,0],[.5,.5,.5,.5]])
 // Normals follow from the surface itself. `flat` for light without a surface:
 // it saves the two neighbours that a normal costs.
 export function surface(group,{name,columns,rows,copies=alone(),uniforms,detail,shape,paint,
-  transparent=false,premultiplied=false,blending,order,side=T.DoubleSide,closed=false,flat=false}){
+  transparent=false,premultiplied=false,blending,order,side=T.DoubleSide,closed=false,flat=false,hides=false}){
   const grid=new T.PlaneGeometry(1,1,columns,rows)
   grid.deleteAttribute('normal')
   const geometry=instancedFromOwned(grid,copies.count,{seat:copies.seat,trait:copies.trait})
@@ -70,7 +70,11 @@ void main(){
 }`
   const material=fxMaterial({vertex,fragment:varyings+hit+noise3+wander+lighting+paint+paintMain,uniforms,side,
     transparent,depthWrite:!transparent,defines:octaves(detail),...(blending?{blending}:{}),...(premultiplied?{premultipliedAlpha:true}:{})})
-  return place(group,name,geometry,material,order??(transparent?3:0))
+  const at=order??(transparent?3:0),mesh=place(group,name,geometry,material,at)
+  // `hides`: soft at its edges and still in the way of what is drawn after it
+  // and stands behind it: once it is drawn its firm part goes into the depth.
+  if(hides)place(group,name+', depth',geometry,fxMaterial({vertex,fragment:varyings+hit+noise3+wander+lighting+paint+paintMain.replace('a<.004','a<.5'),uniforms,side,transparent:true,depthWrite:true,colorWrite:false,defines:octaves(detail)}),at+.01)
+  return mesh
 }
 
 // Rigid copies of one closed body. `void pose(inout vec3 p,inout vec3 n)`

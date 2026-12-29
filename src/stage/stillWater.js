@@ -12,7 +12,9 @@ import {createPetals} from './petals.js'
 // size], …] with petalColours [foot, middle, edge].
 // A lake (size over 100) is not a picture of water but bends: an effect says
 // what strikes it with `userData.water` = {waves: [[x, z, seconds since, width,
-// depth], …], dents: [[x, z, width, depth], …], lamp: [x, y, z, power, r, g, b]},
+// depth], …], dents: [[x, z, width, depth], …], lamp: [x, y, z, power, r, g, b],
+// below: what burns under it, [x, z, width, power, r, g, b], under: how far
+// clouds hide it, 0 to 1},
 // all in metres, see swell.js. A dent is what is pressed in for as long as it is told.
 const RINGS=8
 const DENTS=4
@@ -49,7 +51,7 @@ uniform vec4 rings[${RINGS}];
 uniform float second,calm,ready,spread;
 uniform vec3 tint,haze;
 ${noise3}
-${lake?bent+'uniform vec4 lamp;\nuniform vec3 lampTint;':''}
+${lake?bent+'uniform vec4 lamp,below;\nuniform vec3 lampTint,belowTint;\nuniform float under;':''}
 // Slope of the water: a slow swell, fine ripples, and the rings of the blows.
 vec2 slope(vec2 p,out float crest){
   vec2 e=vec2(.05,0.),q=p*.55+vec2(.07,.05)*second,f=p*2.3+vec2(-.16,.11)*second;
@@ -100,11 +102,22 @@ ${lake?`  {
     vec3 sea=mix(vec3(.010,.028,.040),vec3(.045,.110,.135),smoothstep(0.,3.5,rise+.6*steep));
     col=mix(col,col*.55+sea*(.8+lampTint*near*2.2*lit),flank*.6);
     col+=lampTint*near*(.35*pow(max(0.,dot(reflect(-view,up),l)),38.)*3.+.10*rise*smoothstep(.1,.7,steep)*max(0.,dot(-view,l)*.5+.5));
-    vec3 g1=vec3(at.xz*.55,second*.35);float bubbles=.52*lattice(g1)+.31*lattice(g1*2.7+3.)+.17*lattice(g1*7.1),lace=smoothstep(.80-.50*churned,.98-.42*churned,bubbles+.25*smoothstep(.25,.9,steep)*step(.001,abs(wave.x)));
+    vec3 g1=vec3(at.xz*.55,second*.35);float bubbles=.42*lattice(g1)+.27*lattice(g1*2.7+3.)+.18*lattice(g1*7.1)+.13*lattice(g1*17.),lace=smoothstep(.80-.50*churned,.98-.42*churned,bubbles+.25*smoothstep(.25,.9,steep)*step(.001,abs(wave.x)));
     col=mix(col,(vec3(.150,.180,.215)+lampTint*near*(.25+.75*lit)*.42)*(.45+.75*bubbles),lace*min(1.,churned*1.5+smoothstep(.30,.95,steep)));
   }
 `:''}  col=mix(col,haze,smoothstep(26.,64.,far/spread)*.55);
-  gl_FragColor=vec4(col,1.);
+${lake?`  if(below.w>.001){
+    // Something that burns comes up from the bottom: the water over it glows from
+    // within, in the nets that waves throw, most where one looks straight into it.
+    vec2 q=at.xz-below.xy;float r=length(q)/below.z,dome=max(0.,bend(at.xz).x),net=0.;
+    for(int i=0;i<3;i++){float k=1.+1.9*float(i);vec3 g=vec3(q*.21*k+vec2(second*.35,-second*.22)*k,second*(.8+.5*float(i)));net+=pow(1.-abs(2.*lattice(g+lattice(g*1.7)*1.3)-1.),4.)/k;}
+    float heat1=below.w*exp(-r*r*1.2)*(.30+1.15*net)*(.7+.5*min(1.,dome)),edge=below.w*exp(-r*r*.35)*.16;
+    col=mix(col,vec3(0.),min(.6,heat1*.5))+belowTint*(heat1*1.1+heat1*heat1*1.8+edge)+mix(belowTint,vec3(1.,.93,.80),.6)*pow(heat1,4.)*.9;
+  }
+  col=mix(col,vec3(.008,.011,.018),under);
+  // From high up one sees where the lake ends: there it goes over into the night.
+  col=mix(col,haze*1.81,smoothstep(.45,.97,length(at.xz)/(64.*spread))*smoothstep(20.,42.,cameraPosition.y));
+`:''}  gl_FragColor=vec4(col,1.);
 }
 `
 
@@ -119,14 +132,16 @@ function wideDisc(size,sectors=208,rows=118){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setIndex(index);return g
 }
 // What the effects of the scene do to the lake.
-function strike(scene,{uWave,uHigh,uDent,lamp,lampTint}){
+function strike(scene,{uWave,uHigh,uDent,lamp,lampTint,below,belowTint,under}){
   let n=0,m=0
-  lamp.value.set(0,0,0,0)
+  lamp.value.set(0,0,0,0);below.value.set(0,0,1,0);under.value=0
   scene.traverseVisible(o=>{
     const own=o.userData.water
     if(!own)return
     for(const [x,z,age,wide,deep] of own.waves??[])if(n<WAVES){uWave.value[n].set(x,z,ageOf(age,wide),wide);uHigh.value[n++]=deep}
     for(const [x,z,wide,deep] of own.dents??[])if(m<DENTS)uDent.value[m++].set(x,z,wide,deep)
+    under.value=Math.max(under.value,own.under??0)
+    if(own.below){below.value.fromArray(own.below);belowTint.value.fromArray(own.below,4)}
     if(own.lamp){lamp.value.fromArray(own.lamp);lampTint.value.fromArray(own.lamp,4)}
   })
   uHigh.value.fill(0,n);for(;m<DENTS;m++)uDent.value[m].set(0,0,1,0)
@@ -136,7 +151,7 @@ export function createStillWater(params={}){
   const group=new T.Group();group.name='stage_still_water'
   const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,petals=[],petalColours}=params
   const lake=size>100,uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
-  if(lake)Object.assign(uniforms,{uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)}})
+  if(lake)Object.assign(uniforms,{uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},below:{value:new T.Vector4(0,0,1,0)},belowTint:{value:new T.Vector3()},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)},under:{value:0}})
   const water=new T.Mesh(lake?wideDisc(size):new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape(lake),fragment:paint(lake),uniforms,defines:{OCTAVES:3}}))
   water.name='Water';water.position.y=.004;water.frustumCulled=false
   group.add(water)
@@ -153,7 +168,9 @@ export function createStillWater(params={}){
     if(from.y<=water.position.y)return
     const level=water.position.y,before=renderer.getRenderTarget()
     if(before)dims.set(before.width,before.height);else renderer.getDrawingBufferSize(dims)
-    target??=new T.WebGLRenderTarget(1,1,{type:renderer.extensions?.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,samples:0})
+    target??=new T.WebGLRenderTarget(1,1,{type:renderer.extensions?.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,samples:0,
+      // A wave may look past the edge of the picture: there it goes on mirrored, or its last row would be drawn out to stripes.
+      wrapS:T.MirroredRepeatWrapping,wrapT:T.MirroredRepeatWrapping})
     target.setSize(Math.max(1,Math.round(dims.x*share)),Math.max(1,Math.round(dims.y*share)))
     turn.extractRotation(camera.matrixWorld)
     aim.set(0,0,-1).applyMatrix4(turn).add(from);aim.y=2*level-aim.y

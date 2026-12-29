@@ -54,7 +54,7 @@ const lampLight=/* glsl */`
   #ifdef LAMPS
   uniform vec4 lamps[LAMPS];
   uniform vec3 lampColors[LAMPS];
-  uniform int lampCount;
+  uniform int lampCount,airCount;
   uniform float airlight;
   vec3 lampsAt(vec3 p){
     vec3 sum=vec3(0.);
@@ -69,7 +69,7 @@ const lampLight=/* glsl */`
   vec3 lampsAlong(vec3 eye,vec3 ray,float range){
     vec3 sum=vec3(0.);
     for(int i=0;i<LAMPS;i++){
-      if(i>=lampCount)break;
+      if(i>=airCount)break;
       vec3 d=lamps[i].xyz-eye;
       float along=dot(d,ray),h=sqrt(max(.16,dot(d,d)-along*along)),reach=lamps[i].w;
       if(h>reach)continue;

@@ -6,12 +6,12 @@
 // drops into the crater with its whole weight, roars, leaps and is gone.
 export const STORM={take:23.6,seen:[.7,1.4,2.05],forms:.5,leaves:2.62,rolls:4.0,tops:6.7,falls:7.1,opens:8.8,brakes:9.9,hovers:10.2,charges:10.5,spits:12.6,widens:13.0,spent:14.5,lands:16.2,slams:16.34,looks:17.0,roars:18.2,quiet:19.75,crouches:20.35,leaps:21.0,gone:22.8}
 // The turn round itself in the fall: from, to.
-export const SPIN=[7.2,8.72]
+export const SPIN=[7.06,8.42]
 // Where its breath meets the ground, in metres of the dragon.
 export const TARGET=[0,0,1.5]
 // Strokes of the wings (start, seconds, strength). A stroke is slow up and
 // hard down: there is a lot of wing to move.
-export const strokes=[[1.90,1.35,1.35],[3.05,1.10,.75],[4.72,1.20,1.25],[9.12,1.35,1.2],[10.52,1.30,.95],[11.62,1.2,.62],[14.32,1.15,1.15],[20.52,1.10,1.5],[21.58,1.02,1.3],[22.55,1.05,1.15]]
+export const strokes=[[1.90,1.35,1.35],[3.05,1.10,.75],[4.72,1.20,1.25],[9.74,1.12,1.05],[10.62,1.22,.95],[11.62,1.2,.62],[14.32,1.15,1.15],[20.52,1.10,1.5],[21.58,1.02,1.3],[22.55,1.05,1.15]]
 export const held=x=>Math.min(1,Math.max(0,x))
 export const eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)}
 export const mix=(a,b,u)=>a+(b-a)*u

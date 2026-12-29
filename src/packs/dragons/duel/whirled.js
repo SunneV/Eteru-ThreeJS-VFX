@@ -13,6 +13,7 @@ const placed=`uniform float uT;
 `+vortexCode+`
 uniform vec4 uStorm;
 uniform vec2 uFoot;
+uniform vec4 uGuest[2];
 // Only what the whirl can hold: it reaches up as far as the funnel has come down.
 float heldAt(float y){float tip=72.*(1.-uStorm.x*1.45),rise=34.*smoothstep(.36,.80,uStorm.x);return max(smoothstep(tip-6.,tip+16.,y),smoothstep(rise,rise*.3,y)*step(.5,rise))*(1.-uStorm.z);}
 vec3 along(float row,float u,float turned){vec3 p=carried(row,u,turned);p.xz+=uFoot;return p;}
@@ -90,6 +91,8 @@ void pose(inout vec3 p,inout vec3 n){
   float row=seat.x,lasts=wayAt(row,0.).w,turns=uT/lasts+trait.y,u=fract(turns),id=floor(turns),turned=6.2832*(trait.z+id*.618);
   vec3 at=along(row,u,turned);
   float size=(.35+1.15*trait.w*trait.w)*smoothstep(0.,.03,u)*step(.02,heldAt(min(at.y,30.)))*(1.-uStorm.z)*smoothstep(12.,24.,distance(eyePoint(),at));
+  // None flies before the face of those that pass.
+  for(int i=0;i<2;i++)if(uGuest[i].w>.1)size*=smoothstep(6.,15.,distance(uGuest[i].xyz,at));
   // It keeps on tumbling round an axis of its own.
   vec3 k=normalize(cellular3(vec3(trait.x*9.,id,2.))-.5);float a=u*lasts*(2.5+4.*trait.x),c=cos(a),s=sin(a);
   p*=vec3(1.,.72+.4*trait.x,.86);

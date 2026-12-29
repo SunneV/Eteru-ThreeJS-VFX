@@ -180,7 +180,9 @@ vec3 hood(vec2 u,float T){
   vec3 side=normalize(vec3(cos(a),-n.yz*sin(a)));
   vec3 lick=wander(life*38.-v*.7+id*3.,id*31.)*v*v*tall;
   vec3 p=c+n*(off-1.1*x*x/max(.05,trait.z))+side*(x+.06*lick.x)+vec3(0.,.05*lick.y,0.);
-  return inWorld(headed(b,p,smoothstep(.52,.80,s+v*tall*.30)),T-(.02+.05*plume1+.03*flies(T))*v);
+  float on=smoothstep(.52,.80,s+v*tall*.30);
+  vec3 q=headed(b,p,on);
+  return laid(q,headed(b,p+n*.05,on)-q,T,(.02+.05*plume1+.03*flies(T))*v);
 }
 `
 export const headPaint=({sunlit,cryOf,trunk,take,rises,leaves,hits})=>grit+heat+`

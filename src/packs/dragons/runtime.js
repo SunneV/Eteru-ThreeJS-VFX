@@ -48,11 +48,11 @@ function render(root,recipe){
   dragonTrail(group,{roll:dice(own.seed*5+11),uniforms,detail})
   const ground=dragonGround(group,{roll,uniforms,detail,recipe})
   dragonBreath(group,{roll,uniforms,detail,flight})
-  const mouth=new Vector3(0,-.14,4.72),blow=onslaught(group,{uniforms,detail,mouth:(T,out)=>flight.point('head',mouth,T,out)})
+  const mouth=new Vector3(0,-.20,3.95),blow=onslaught(group,{uniforms,detail,mouth:(T,out)=>flight.point('head',mouth,T,out)})
   stormRain(group,{roll,uniforms,detail,flight,vector:()=>new Vector3()})
   valleyHaze(group,{uniforms})
   const shock=stormShock(group,{uniforms,detail,flight})
-  const {hole,seen}=cloudDeck(group,{uniforms,detail}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
+  const {hole,seen}=cloudDeck(group,{uniforms,detail,look:{crisp:17}}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
   const p=new Vector3(),head=new Vector3(),left=new Vector3(),right=new Vector3(),out=flight.place(leaves+.2,new Vector3()),back=flight.place(gone,new Vector3()),pace=take/(recipe.duration||take),force=recipe.hitPower??1
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
@@ -61,8 +61,8 @@ function render(root,recipe){
     strike(T,uniforms.uFlash.value,ends)
     uniforms.uFlash.value[3]*=4.2*force
     // Where its breath burns the ground stands the strongest light of all.
-    const breath=(breathOf(T)*(.86+.14*Math.sin(T*61)*Math.sin(T*23))+(T<spent+.03?0:2.3*Math.exp(-(T-spent-.03)*2.1)))*force
-    if(breath*8.5>uniforms.uFlash.value[3])uniforms.uFlash.value.splice(0,4,TARGET[0],5,TARGET[2],breath*8.5)
+    const breath=(breathOf(T)*eased(spits+.058,spits+.072,T)*(.86+.14*Math.sin(T*61)*Math.sin(T*23))+(T<spent+.03?0:2.3*Math.exp(-(T-spent-.03)*2.1)))*force
+    if(breath*8.5>uniforms.uFlash.value[3])uniforms.uFlash.value.splice(0,4,TARGET[0],5+34*eased(spent,spent+.12,T),TARGET[2],breath*8.5)
     // Its seams glow in flight. They go out, it fills from the tail, burns while
     // it breathes and roars and dims slowly.
     const on=(from,to)=>eased(from,to,T)
@@ -71,17 +71,21 @@ function render(root,recipe){
     uniforms.uBurn.value=Math.max(.34*on(forms,2.2)*(1-on(brakes-.2,charges-.05)),(.25+.75*on(charges,charges+.4))*on(charges-.1,charges+.2)*(1-.78*on(spent-.1,spent+1))*(1+.7*on(spits-.05,widens)*(1-on(spent-.2,spent))),1.25*on(roars-.8,roars+.05)*(1-.8*on(quiet-.2,quiet+1.1)),.26*on(quiet+.5,leaps))
     uniforms.uSpark.value=Math.min(1,.14+beat*.8+uniforms.uFlash.value[3]*.07+.8*on(charges+.5,spits)*(1-on(spent,spent+.6))+.85*on(roars-.5,roars)*(1-on(quiet-.2,quiet+.5))+.9*Math.exp(-(((T-slams-.05)/.22)**2)))
     pulse(beats,T,uniforms)
-    uniforms.uBare.value=1-.94*on(spent+.30,spent+.75)*(1-on(slams-.05,slams+.03))
+    // The roll is quicker than the arcs can follow: they tear off.
+    uniforms.uBare.value=(1-.94*on(spent+.30,spent+.75)*(1-on(slams-.05,slams+.03)))*(1-.8*on(4.12,4.28)*(1-on(4.52,4.68)))
     const open=T-leaves,shut=T-gone
     hole.splice(0,4,...(shut>-.4?back:out).toArray(),shut>-.4?11*eased(-.2,.5,shut):open>0?12*(1-Math.exp(-open*2.2))*(1-eased(3,7,open)):0)
     const [x,y,z,w]=uniforms.uFlash.value,size=group.scale.x
-    const inner=uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T))
-    root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*30,distance:280,color:0x9dbbe0}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26,color:0x4fa4ff}:null
+    // One lamp for both: its own light stays so low that nobody sees who has it.
+    const inner=Math.min(18,uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T)))
+    // A flash takes over from its own light without a step, or one picture turns blue.
+    const over=held((w*46/Math.max(.2,inner)-1)/1.4)
+    root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*30*(inner>.2?over*over*(3-2*over):1),distance:280,color:0x9dbbe0,air:false}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26,color:0x4fa4ff}:null
     ground.blow(T,force);blow(T,force)
     const bend=shock(T)
     root.userData.picture={...pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size)),ripple:bend&&{at:bend.at.map(v=>v*size),radius:bend.radius*size,power:bend.power}}
     // Unborn it is a shadow in the cloud that slowly becomes a dragon.
-    seen.splice(0,4,...flight.place(T,p).toArray(),.45+.55*on(.7,2.4))
+    seen.splice(0,4,...flight.place(T,p).toArray(),.55+.45*on(.5,1.6))
     // Its shadow lies along the body and is as wide as the wings are open.
     flight.place(T,p);flight.point('hips',HIPS,T,head);flight.joint(0,7,T,left);flight.joint(1,7,T,right)
     const long=Math.hypot(p.x-head.x,p.z-head.z)||1

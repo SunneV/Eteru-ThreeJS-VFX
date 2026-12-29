@@ -10,7 +10,7 @@ import {depthSource,sampleParticleDepth} from '../../engine/particleDepth.js'
 // a flash lights it from the inside. `blows` in seconds of the take: when one
 // starts, how strong it is, how far it runs.
 const HALF=34,HIGH=8,LASTS=2.7
-const plain={tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.66,.80,1.)',dark:'vec3(.0150,.0185,.0230)',pale:'vec3(.082,.098,.116)',shine:.095,ends:'vec3(.92,1.,1.08)',burn:1.5,wet:true,fine:1,dense:1.9,tall:1}
+const plain={tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.66,.80,1.)',dark:'vec3(.0150,.0185,.0230)',pale:'vec3(.082,.098,.116)',shine:.095,ends:'vec3(.92,1.,1.08)',burn:1.5,wet:true,fine:1,dense:1.9,tall:1,near:3}
 const vertex=`
 varying vec3 vAt,vEye;
 varying float vDeep;
@@ -69,7 +69,7 @@ void main(){
   vec3 light=vec3(0.),tone=${n.tone};
   for(int i=0;i<STEPS;i++){
     vec3 p=vEye+d*(from+ds*(float(i)+grain));
-    float rho=dust(p,true)*lives*smoothstep(3.,13.,distance(p,vEye));
+    float rho=dust(p,true)*lives*smoothstep(${n.near.toFixed(1)},${(n.near*4+1).toFixed(1)},distance(p,vEye));
     if(rho<=.004)continue;
     float cut=1.-exp(-rho*ds*${n.dense.toFixed(2)});
     vec3 to1=uFlash.xyz-p;

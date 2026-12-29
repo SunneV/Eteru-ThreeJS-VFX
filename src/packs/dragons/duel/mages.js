@@ -6,7 +6,7 @@ import {CHANNELS,gesture} from './gesture.js'
 import {phantom} from './phantom.js'
 import {BEAT,DUEL,PITCH,SIGNS,eased,held,signAt,struck} from './score.js'
 import {BOLTS_AT} from './wards.js'
-import {LINES} from './water.js'
+import {LINES,rideAt} from './water.js'
 
 // How the two who call act, and gesture.js gives it weight. Everything they do drives what happens: they fight
 // each other first, then a claw writes each sign, both arms lift the stones,
@@ -94,7 +94,7 @@ export function duelists(group,{uniforms,detail,signs},sides=[0,1]){
     const stood=(T,m)=>{
       const pushed=.75*eased(widens,widens+.4,T)*(1-eased(bursts+2,reborn+1.6,T))+1.6*shoved(bursts+.02,.6,T)+1.3*shoved(crash+.02,.55,T)+.5*shoved(meetsA,.3,T)
       const up=.10*Math.sin(T*1.55+storm*1.7)+.05*Math.sin(T*2.7)+.30*eased(tears+.2,tears+1.0,T)*(1-eased(fades,one,T))+.25*eased(born,born+.3,T)*(1-eased(rushes,rushes+1,T))
-      at[0]=s*(PITCH+.9*held(pushed)-.85*m.lunge);at[1]=.62+up;at[2]=.34*Math.sin(T*.71+storm*2.6)+.4*m.lunge
+      at[0]=s*(PITCH+.9*held(pushed)-.85*m.lunge);at[1]=.62+up+rideAt(T,s*PITCH,0);at[2]=.34*Math.sin(T*.71+storm*2.6)+.4*m.lunge
       return YAW+m.turn
     }
     return {

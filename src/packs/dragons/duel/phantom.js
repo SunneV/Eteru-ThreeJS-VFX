@@ -185,7 +185,7 @@ vec4 clothAt(vec3 p,vec3 v,float px){
   float fine=smoothstep(.030,.004,px);
   vec4 w=grit(vec3(atan(p.x,p.z)*4.6,p.y*1.15,length(p.xz)*2.)+vec3(0.,0.,uKind*3.));
   n=normalize(n+((w.yzw-.5)*.75+(a.yzw-.5)*.34+(b.yzw-.5)*.28+(c.yzw-.5)*.20*fine)*(id==5||id==6?.08:id==4?.35:1.));
-  float nv=clamp(dot(n,v),0.,1.),rim=pow(1.-nv,2.6),y=p.y,s=2.42-p.y,k=clamp((1.90-y)/1.90,0.,1.);
+  float nv=clamp(dot(n,v),0.,1.),rim=pow(max(0.,1.-nv),2.6),y=p.y,s=2.42-p.y,k=clamp((1.90-y)/1.90,0.,1.);
   // White wool, black wool; each has the other's colour as a lining.
   bool violet=uKind>.5;
   vec3 tone=violet?vec3(.017,.010,.030):vec3(.235,.240,.265),line=violet?vec3(.70,.22,1.75):vec3(1.35,1.36,1.42);

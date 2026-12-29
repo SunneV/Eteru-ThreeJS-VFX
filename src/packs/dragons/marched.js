@@ -34,7 +34,7 @@ vec2 through1(out vec3 d){
 }
 // It moves on with every picture, so the eye never finds a pattern in it.
 uniform float uT;
-float dither(){return fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))+uT*37.7);}
+float dither(){return fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))+uT*1777.08);}
 `
 // Returns {mesh, reset(), reach(place, metres), span(low, high), fit()}: grow a
 // box round what is there, then lay the mesh on it.
@@ -50,5 +50,5 @@ export function marched(group,{name,order,steps,uniforms,own={},paint,floor=.02}
     reset(){low.setScalar(1e4);high.setScalar(-1e4)},
     reach(at,far){low.min(p.copy(at).addScalar(-far));high.max(p.copy(at).addScalar(far))},
     span(a,b){low.min(a);high.max(b)},
-    fit(){low.y=Math.max(low.y,floor);mesh.position.copy(low).add(high).multiplyScalar(.5);mesh.scale.copy(high).sub(low)}}
+    fit(ground=floor){low.y=Math.max(low.y,ground);mesh.position.copy(low).add(high).multiplyScalar(.5);mesh.scale.copy(high).sub(low)}}
 }

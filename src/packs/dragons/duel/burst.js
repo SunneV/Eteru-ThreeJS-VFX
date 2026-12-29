@@ -11,7 +11,9 @@ uniform vec4 uHeart,uWay,uAge;
 float big,pit,tiny,side;
 float field(vec3 p,float fine){
   vec3 q=(p-uHeart.xyz)/uHeart.w;
-  float z=dot(q,uWay.xyz),old=uWay.w,r=length(q-uWay.xyz*z),l=length(q)+1e-3,a=uAge.y;
+  // Both halves are dragged on along their way: it ends as two torn manes, never as a ball.
+  float old=uWay.w,z=dot(q,uWay.xyz);q-=uWay.xyz*z*(1.-1./(1.+2.1*old));z/=1.+2.1*old;
+  float r=length(q-uWay.xyz*z),l=length(q)+1e-3,a=uAge.y;
   // Every number has rays of its own.
   vec3 way=q/l;
   vec4 ray=grit(way*1.25+a*3.1),ray2=grit(way*2.9+a*1.7);
@@ -19,7 +21,7 @@ float field(vec3 p,float fine){
   // The disc is thrown out in tongues that bend to both sides: seen from its
   // edge it is a fan, not a bar.
   float bent=z+1.5*(ray.w-.5)*r+.7*(ray2.w-.5)*r*r;
-  float disc=length(vec2(max(0.,r-.50-.62*spike),bent*(3.6-1.9*old)))-.070*smoothstep(1.3,.3,r)-.05*spike-.10*old+.46*smoothstep(.12,.58,old),cone=r-.20*max(0.,1.25-abs(z))-.05*spike+.30*smoothstep(.35,.85,old),ball=l-(.27+.30*old+.20*spike);
+  float disc=length(vec2(max(0.,r-.50-.62*spike),bent*(3.6-1.9*old)))-.070*smoothstep(1.3,.3,r)-.05*spike-.10*old+.46*smoothstep(.12,.58,old),cone=r-(.05+.20*ray2.z)*max(0.,1.25-abs(z))-.07*spike+.34*smoothstep(.08,.62,old),ball=l-(.20+.26*spike)*(1.-smoothstep(.02,.20,old))+.40*smoothstep(.08,.26,old);
   float d=join(join(ball,disc,.22),max(cone,abs(z)-1.15),.20);
   side=z;big=pit=tiny=.45;
   if(d>.34)return d*.62*uHeart.w;
@@ -28,13 +30,13 @@ float field(vec3 p,float fine){
   if(fine>.5){e=grit(s*12.4+(h.yzw-.5)*.6);e=mix(e,grit(s*27.+(e.yzw-.5)*.6),.38);}
   big=min(1.,abs(2.*g.x-1.)*1.75);pit=min(1.,abs(2.*h.x-1.)*1.75);tiny=min(1.,abs(2.*e.x-1.)*1.75);
   // Its rays are of fire or of storm, never something between.
-  side+=.95*(g.y-.5)+.45*(h.z-.5)+1.1*(ray.y-.5)*smoothstep(.25,.7,r);
-  return (d-(.22+.06*old)*(big-.44)-.135*(pit-.42)-(fine>.5?.07*(tiny-.4):0.)+old*(.06+.95*max(0.,g.z*.55+h.y*.45-.40)))*.62*uHeart.w;
+  side+=.95*(g.y-.5)+.45*(h.z-.5)+1.7*(ray.y-.5)*smoothstep(.04,.45,r);
+  return (d-(.22+.06*old)*(big-.44)-.17*(pit-.42)-(fine>.5?.10*(tiny-.4):0.)+old*(.05+1.9*max(0.,g.z*.55+h.y*.45-.36))+1.15*old*old*max(0.,.42+e.y-.6*g.w))*.55*uHeart.w;
 }
 void main(){
   vec3 d;vec2 way=through1(d);
   if(way.y<=way.x)discard;
-  float R=uHeart.w,unit=R*.055,veil=1.,x=way.x+unit*dither(),old=uWay.w,young=exp(-old*17.);
+  float R=uHeart.w,unit=R*.055,veil=1.,x=way.x+unit*dither(),old=uWay.w,young=exp(-old*11.);
   vec3 light=vec3(0.);
   for(int i=0;i<STEPS;i++){
     vec3 q=vEye+d*x;
@@ -43,7 +45,7 @@ void main(){
       vec3 in1=uHeart.xyz-q;float l=length(in1)/R;
       float slope=clamp((field(q+KEY*unit*.9,0.)-D)/(unit*.56),-1.,1.),shade=exp(-max(0.,-field(q+KEY*unit*2.6,0.))/unit*.9);
       float top=fold*.50+small*.31+crumb*.19,storm=smoothstep(-.045,.045,which),seam=exp(-abs(which)*13.)*(1.-old),deepIn=smoothstep(0.,-1.8*unit,D);
-      float hot=1.24-1.10*top-1.15*old+.60*young+.35*exp(-l*2.6)+.20*deepIn;
+      float hot=1.30-1.42*top-1.05*old+.60*young+.35*exp(-l*2.6)+.20*deepIn;
       float soot=smoothstep(.18,.56,top+.95*old-.40-.25*deepIn-.6*young),crease=smoothstep(.05,.6,fold)*(.35+.65*small)*(.6+.4*crumb);
       vec3 smoke=mix(vec3(.006,.0055,.007),vec3(.052,.046,.050),crease*(.3+.7*max(0.,slope)))*(.25+1.6*shade*max(0.,.3+.7*slope));
       vec3 flame=mix(heated(hot)*(.62+.6*(1.-crumb)),smoke+mix(body,glow,.25)*exp(-l*2.4)*(1.-old)*.8*(1.-.6*fold),soot);
@@ -58,7 +60,7 @@ void main(){
     x+=pace;
     if(x>way.y)break;
   }
-  float cover=(1.-veil)*smoothstep(1.,.72,old);
+  float cover=(1.-veil)*smoothstep(1.,.48,old);
   if(cover<.004)discard;
   gl_FragColor=vec4(light*cover/max(1e-4,1.-veil),cover);
 }`
@@ -71,9 +73,9 @@ export function bursts(group,{uniforms,detail,hits}){
       const h=mine.findLast(h=>T>=h.t),age=h?(T-h.t)/h.lasts:1
       body.mesh.visible=age<1
       if(age>=1)return
-      const R=h.size*(.34+.66*(1-Math.exp(-age*h.lasts*7.5)))*(1+.22*age)
+      const R=h.size*(.34+.66*(1-Math.exp(-age*h.lasts*7.5)))*(1+.55*age)
       own.uHeart.value.set(h.at.x,h.at.y+1.6*age*age*h.size*.12,h.at.z,R);own.uWay.value.set(h.way.x,h.way.y,h.way.z,age);own.uAge.value.set(T,h.t*1.7%9,0,0)
-      body.reset();body.reach(h.at,R*1.75);body.fit()
+      body.reset();body.reach(h.at,R*(1.75+1.5*age));body.fit()
     }
   })
   return T=>{for(const p of pool)p(T)}

@@ -28,19 +28,14 @@ vec3 river(vec3 p,vec4 from,vec4 to,float turn){
   girth*=mix(1.,.06+.94*pow(max(0.,1.-pow(u,3.)),.7),min(1.,uRun.z));
   return vec3(length(q)-girth*to.w,free1,round1);
 }
-// The noise of the whirl turns with it, faster towards its middle. Two takes of
-// it follow each other, so it never winds up into stripes.
 float ridge(float x){return min(1.,abs(2.*x-1.)*1.75);}
-vec4 spun(vec3 s,float r,float size,vec3 off){
-  vec4 sum=vec4(0.);
-  float quick=3.4/(r+.28);
-  for(int k=0;k<2;k++){
-    float ph=fract(uRun.x*.72+.5*float(k)),a=quick*(ph-.5)*1.39,c=cos(a),n=sin(a);
-    // Its fold is taken from each of the two, a mean of both would have none.
-    vec4 g=grit(vec3(c*s.x+n*s.y,c*s.y-n*s.x,s.z*1.3)*size+off+float(k)*vec3(5.3,2.1,7.7));
-    sum+=(1.-abs(2.*ph-1.))*vec4(ridge(g.x),g.yzw);
-  }
-  return sum;
+// What flows in it: threads that lie along its arms and are drawn into its
+// middle. coil: the way round it, unwound.
+float coil;
+vec4 drawn(vec3 s,float r,float fine1,vec3 warp,float off){
+  vec3 q=vec3(cos(coil),sin(coil),0.)*fine1*(1.+.7*s.z)*(.55+.45*r);
+  q.z=s.z*fine1*.6+r*fine1*.26+uRun.x*(.75+.16*fine1);
+  return grit(q+warp+off);
 }
 float field(vec3 p,float fine){
   vec3 q=p-uWhirl.xyz;
@@ -49,7 +44,7 @@ float field(vec3 p,float fine){
   if(R>.2){
     s=vec3(dot(q,uRight),dot(q,uUp),dot(q,uAxis))/R;r=length(s.xy);
     float left=max(0.,1.-r),wind=4.6*pow(left,1.2),psi=atan(s.y,s.x)-wind,steep=r*5.5*pow(left+.02,.2);
-    c=cos(psi);
+    c=cos(psi);coil=psi;
     float across=r*abs(sin(psi))/sqrt(1.+steep*steep);
     float arm=length(vec2(across*1.12,s.z*.92))-mix(.150,.105,smoothstep(.15,1.,r))+max(0.,r-1.02)*.9;
     v=join(arm,length(s*vec3(1.,1.,1.12))-.235,.17);
@@ -77,13 +72,13 @@ float field(vec3 p,float fine){
   vec3 along=vec3(cos(ang)*lobes,sin(ang)*lobes,run+turn*3.);
   if(share<.99){g=grit(along);h=grit(along*vec3(2.2,2.2,2.6)+(g.yzw-.5)*mix(.9,1.9,smoothstep(3.4,5.6,size)));if(fine>.5)e=grit(along*vec3(5.,5.,6.4)+(h.yzw-.5)*1.1);g.x=ridge(g.x);h.x=ridge(h.x);e.x=ridge(e.x);}
   if(share>.01){
-    vec4 g2=spun(s,r,1.35,vec3(0.)),h2=spun(s+(g2.yzw-.5)*.26,r,3.1,vec3(3.));
+    vec4 g2=drawn(s,r,1.5,vec3(0.),0.),h2=drawn(s,r,4.1,(g2.yzw-.5)*.7,3.);g2.x=ridge(g2.x);h2.x=ridge(h2.x);
     g=share<.99?mix(g,g2,share):g2;h=share<.99?mix(h,h2,share):h2;
-    if(fine>.5){vec4 e2=spun(s+(h2.yzw-.5)*.13,r,7.1,vec3(7.));e2=mix(e2,spun(s+(e2.yzw-.5)*.06,r,16.,vec3(1.)),.40);e=share<.99?mix(e,e2,share):e2;}
+    if(fine>.5){vec4 e2=drawn(s,r,10.,(h2.yzw-.5)*.8,7.),e3=drawn(s,r,23.,(e2.yzw-.5)*.7,1.);e2.x=mix(ridge(e2.x),ridge(e3.x),.42);e=share<.99?mix(e,e2,share):e2;}
   }
   big=g.x;pit=h.x;tiny=e.x;
   side+=1.15*(g.y-.5)+.65*(h.z-.5);
-  return (d-swell*(mix(.34,.32,near1)*(big-.56+.10*(1.-near1))+mix(.17,.19,near1)*(pit-.46)+(fine>.5?(.06+.05*min(1.,uRun.z)+.05*near1)*(tiny-.4):0.))+min(1.,uRun.z*3.)*swell*3.9*smoothstep(.22,.95,gone)*max(0.,.6*g.z+.4*h.y-.36))*.72;
+  return (d-swell*(mix(.34,.17,near1)*(big-.56+.10*(1.-near1))+mix(.17,.135,near1)*(pit-.46)+(fine>.5?(.06+.05*min(1.,uRun.z)+.045*near1)*(tiny-.4):0.))+min(1.,uRun.z*3.)*swell*3.9*smoothstep(.22,.95,gone)*max(0.,.6*g.z+.4*h.y-.36))*.72;
 }
 void main(){
   vec3 d;vec2 way=through1(d);float to=way.y;
@@ -100,7 +95,7 @@ void main(){
       vec3 in1=uWhirl.xyz-q;float l=length(in1)/max(1.,R);
       float slope=clamp((field(q+KEY*unit*.8,0.)-D)/(unit*.58),-1.,1.),shade=exp(-max(0.,-field(q+KEY*unit*2.4,0.))/unit*1.1);
       float open=R>.2?exp(-max(0.,-field(q+in1*.30,0.))/unit*.8):0.;
-      float top=fold*.52+small*.30+crumb*.18,crease=smoothstep(.05,.6,fold)*(.35+.65*small)*(.6+.4*crumb),storm=smoothstep(-.16,.16,which),seam=exp(-abs(which)*(6.+3.*l))*mix(.12,1.,share);
+      float top=mix(fold*.52+small*.30+crumb*.18,fold*.26+small*.36+crumb*.38,share),crease=smoothstep(.05,.6,fold)*(.35+.65*small)*(.6+.4*crumb),storm=smoothstep(-.16,.16,which),seam=exp(-abs(which)*(6.+3.*l))*mix(.12,1.,share);
       float hot=1.12-.27*min(1.,uRun.z*4.)-(.90+.12*share)*top+.55*exp(-l*2.6)*share+uRun.y*(.6-.36*share)+(1.-share)*.16-.30*old,deepIn=smoothstep(0.,-1.6*unit,D);
       // Fire: white in its folds, black soot on the backs that turn to the eye.
       float soot=smoothstep(.52,.76,top+(.46*l-.26)*share+.20*old-.26*deepIn-(.4-.3*share)*uRun.y);
@@ -109,9 +104,9 @@ void main(){
       // Storm: a dark cloud that burns blue from the inside, with threads of
       // current that jump in its folds.
       float beat=floor(uRun.x*17.);vec3 jump=vec3(0.);jump.xz=beat*vec2(.37,.11);float j=mix(grit(q*(.256/thin)+jump).x,grit(q*(.256/coarse)+jump).x,share),thread=smoothstep(.055,.0,abs(j-.5))*smoothstep(.75,.25,fold);
-      vec3 cloud=mix(vec3(.007,.010,.018),vec3(.075,.098,.150),crease*(.35+.65*max(0.,slope)))*(.35+1.6*shade*max(0.,.3+.7*slope));
+      vec3 cloud=mix(vec3(.007,.010,.018),mix(vec3(.075,.098,.150),vec3(.034,.050,.092),share),crease*(.35+.65*max(0.,slope)))*(.35+1.6*shade*max(0.,.3+.7*slope));
       float core1=smoothstep(.62,1.35,hot+.25*deepIn);
-      vec3 volt=cloud+mix(deep2,body2,.6)*(mix(.18,.05,share)+.9*core1)*(1.-.75*fold)+vec3(.62,.90,1.30)*(1.1*core1*core1*core1+1.5*thread)+mix(body2,glow2,.4)*open*.45*exp(-l*1.4);
+      vec3 volt=cloud+mix(deep2,body2,.6)*(mix(.18,.24,share)+.9*core1)*(1.-.75*fold)+vec3(.62,.90,1.30)*(1.1*core1*core1*core1+1.5*thread)+mix(body2,glow2,.4)*open*.45*exp(-l*1.4);
       vec3 lit=mix(flame,volt,storm)+vec3(1.45,1.30,1.50)*seam*(.10+1.1*exp(-l*3.2))*(1.-.6*top);
       lit+=mix(vec3(1.,.95,.9),mix(glow,glow2,storm),.35)*(1.9*exp(-l*l*15.)*share*(1.2-.8*top)+uRun.y*1.6*exp(-l*1.7));
       float cut=1.-exp(-mass*pace/unit*1.55);

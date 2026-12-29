@@ -133,7 +133,7 @@ vec4 paint(Hit h){
   // It came out of the lake: wet, darker below.
   float wet=(k==0?1.:.75)*exp(-max(0.,uT-h.trait.y)*.55),shine=(storm?.40:.14)+.45*wet;
   tone*=1.-.45*wet;
-  float nv=clamp(dot(n,v),0.,1.),edge1=pow(1.-nv,4.),pw=mix(12.,130.,shine*shine);
+  float nv=clamp(dot(n,v),0.,1.),edge1=pow(max(0.,1.-nv),4.),pw=mix(12.,130.,shine*shine);
   vec3 col=tone*(vec3(.74,.84,1.)*2.3*max(0.,dot(n,MOON))+mix(vec3(.05,.055,.065),vec3(.26,.32,.42),.5+.5*n.y)*1.4);
   col+=vec3(.6,.72,1.)*pow(max(0.,dot(n,normalize(MOON+v))),pw)*(pw+8.)*.016*(.05+.35*shine);
   col+=vec3(.30,.40,.55)*(.02+edge1)*(.15+.5*shine)*smoothstep(-.4,.6,reflect(-v,n).y);
@@ -201,7 +201,7 @@ export const wheelTurn=T=>{const x=held(T/take)*(turned.length-2),i=Math.floor(x
 const X=new Vector3(1,0,0),Y=new Vector3(0,1,0),Z=new Vector3(0,0,1)
 // How bright the grooves are. Before the birth all light is drawn out of them.
 export const powerOf=T=>(.42+.30*eased(builds,meets,T)+.45*eased(meets,hushes,T))*(1-.97*eased(hushes,hushes+.12,T)*(1-eased(bird-.02,bird+.04,T)))
-  +.9*struck(bird,.5,T)+.8*struck(DUEL.dragon,.5,T)+.55*eased(five-.05,five+.2,T)-.35*eased(cries,rushes,T)*(1-eased(five-.05,five+.2,T))
+  +.9*struck(bird,.5,T)+.8*struck(DUEL.dragon,.5,T)+.12*eased(five-.05,five+.2,T)-.35*eased(cries,rushes,T)*(1-eased(five-.05,five+.2,T))
 // Where a ring is, how it lies and turns: k 0 to 3 from the smallest, 4 the
 // stone under the mage. storm: 0 or 1.
 export function ringPose(plan){

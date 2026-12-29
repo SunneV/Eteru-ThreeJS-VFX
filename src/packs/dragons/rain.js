@@ -56,7 +56,7 @@ varying float vLit;
 vec4 speck(vec2 f,float speed){
   float r=length(f);
   if(r>1.)discard;
-  float p=pow(1.-r,1.4)*vLit*1.6;
+  float p=pow(max(0.,1.-r),1.4)*vLit*1.6;
   return vec4(mix(vec3(.62,.78,1.),glow,.5)*p,min(1.,p));
 }
 `

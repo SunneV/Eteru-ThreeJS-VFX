@@ -2,7 +2,7 @@ import {AdditiveBlending} from 'three'
 import {copiesOf,motes,surface} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
 import {both} from '../marched.js'
-import {DUEL} from './score.js'
+import {DUEL,eased} from './score.js'
 
 // What is left of both when all is over: a feather that still burns and a spark
 // that still jumps. They sink, circle each other closer and closer, and become
@@ -13,10 +13,10 @@ uniform float uT;
 const float ONE=${f(ONE)};
 // s -1 the feather, 1 the spark.
 vec3 sinks(float s,float T){
-  float u=clamp((T-${f(fades-.9)})/(ONE-${f(fades-.9)}),0.,1.),a=1.2+u*u*13.+(s>0.?3.1416:0.),far=3.4*pow(1.-u,.8);
-  return vec3(cos(a)*far,2.25+9.5*pow(1.-u,1.7)+.35*sin(T*2.7+s)*(1.-u),2.+sin(a)*far*.8);
+  float u=clamp((T-${f(fades-.9)})/(ONE-${f(fades-.9)}),0.,1.),a=1.2+u*u*13.+(s>0.?3.1416:0.),far=3.4*pow(max(0.,1.-u),.8);
+  return vec3(cos(a)*far,1.15+10.6*pow(max(0.,1.-u),1.7)+.35*sin(T*2.7+s)*(1.-u),2.+sin(a)*far*.8);
 }
-float together(float T){return smoothstep(ONE-.06,ONE+.05,T);}
+float together(float T){return smoothstep(ONE-.10,ONE+.26,T);}
 float fading(float T){return smoothstep(${f(fades-.6)},${f(fades)},T)*(1.-smoothstep(${f(ends-.34)},${f(ends-.04)},T));}
 `
 const feather=way+`
@@ -53,16 +53,16 @@ vec4 mote(float x){
   float T=uT+(x-life)*5.;
   vLit=vec2(0.,seat.x);
   if(seat.x==0.){
-    float one=together(T),jump=.75+.25*sin(T*43.+seat.y*5.);
-    vec3 at=mix(sinks(1.,T),vec3(0.,2.25,2.),one);
-    float beat=1.+2.6*exp(-max(0.,T-ONE)*3.2)*one;
-    vLit=vec2(fading(T)*jump*beat*(seat.y<.5?1.:.22),mix(1.,0.,one));
-    return vec4(at,(seat.y<.5?.17:.95)*(1.+.9*(beat-1.)*.4));
+    float one=together(T),jump=mix(.75+.25*sin(T*43.+seat.y*5.),.95+.05*sin(T*4.4),one);
+    vec3 at=mix(sinks(1.,T),vec3(0.,1.15,2.),one);
+    float beat=1.+1.9*smoothstep(ONE-.04,ONE+.36,T)*exp(-max(0.,T-ONE-.36)*1.3);
+    vLit=vec2(fading(T)*jump*beat*(seat.y<.5?1.3:.34),mix(1.,-.42,one));
+    return vec4(at,(seat.y<.5?.26:2.1)*(1.+.9*(beat-1.)*.4));
   }
   float born=${f(fades-.6)}+seat.y*${f(ends-fades-.1)},t=T-born;
   if(t<0.||t>1.)return vec4(0.);
   vec3 dir=normalize(cellular3(vec3(seat.w,trait.x*9.,1.))-.5);
-  vec3 p=mix(sinks(seat.x,born),vec3(0.,2.25,2.),together(born))+dir*(seat.x>0.?2.6:.9)*(1.-exp(-2.8*t))*(.4+trait.y)-vec3(0.,(seat.x>0.?1.5:-.35)*t*t,0.);
+  vec3 p=mix(sinks(seat.x,born),vec3(0.,1.15,2.),together(born))+dir*(seat.x>0.?2.6:.9)*(1.-exp(-2.8*t))*(.4+trait.y)-vec3(0.,(seat.x>0.?1.5:-.35)*t*t,0.);
   vLit.x=(1.-t)*(1.-t)*fading(T)*(.5+.9*trait.z);
   return vec4(p,.014+.020*trait.w);
 }
@@ -74,7 +74,7 @@ vec4 speck(vec2 q,float speed){
   float r=length(q);
   if(r>1.)discard;
   vec3 a=mix(mix(body,glow,.65),mix(body2,glow2,.6),smoothstep(-.6,.6,vLit.y));
-  float core=smoothstep(.45,0.,r),halo=pow(1.-r,2.6);
+  float core=smoothstep(.45,0.,r),halo=pow(max(0.,1.-r),2.6);
   return vec4((a*halo*.9+mix(a,vec3(1.),.6)*core*2.2)*vLit.x,min(1.,(core+halo)*vLit.x));
 }
 `
@@ -84,4 +84,4 @@ export function lastLight(group,{roll,uniforms,detail}){
   motes(group,{name:'The last light',uniforms:own,detail,mote,speck,stretch:3,order:6.6,blending:AdditiveBlending,copies:copiesOf(detail.copies(170,40),i=>i<2?[[0,i,0,0],[0,0,0,0]]:[[i%2?1:-1,roll.next(),0,roll.range(0,40)],[roll.next(),roll.next(),roll.next(),roll.next()]])})
 }
 // How strong it lights the lake, and where it is.
-export const lastPower=T=>T<fades-.6?0:Math.min(1,(T-fades+.6)/.6)*(T<ONE?.8:.8+2.6*Math.exp(-(T-ONE)*3))*Math.max(0,Math.min(1,(ends-.04-T)/.3))
+export const lastPower=T=>T<fades-.6?0:Math.min(1,(T-fades+.6)/.6)*(.8+.9*eased(ONE-.04,ONE+.36,T)*Math.exp(-Math.max(0,T-ONE-.36)*1.3))*Math.max(0,Math.min(1,(ends-.04-T)/.3))

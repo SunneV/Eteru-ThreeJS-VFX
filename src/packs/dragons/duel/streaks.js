@@ -38,12 +38,15 @@ vec3 surface(vec2 u){
     wide=(.09+.62*exp(-t*2.1))*smoothstep(0.,.07,t)*(.55+.9*grit(vec3(t*3.1-uT*.7,float(s)*3.,.4)).x)*big1;
     p.xyz+=(grit(vec3(p.xyz*.09+uT*.05)).xyz-.5)*2.6*smoothstep(.2,1.7,t);
     // Behind the dragon the air stays charged: its line is a bolt that jumps.
-    if(s==1){float beat=floor(uT*24.)*.37;p.xyz+=((grit(vec3(t*9.,beat,.2)).yzw-.5)*3.2+(grit(vec3(t*27.,beat,.7)).yzw-.5)*1.5)*smoothstep(.0,.16,t)*big1;wide*=.62;}
+    if(s==1){float beat=floor(uT*24.)*.37;p.xyz+=((grit(vec3(t*3.4,beat,.2)).yzw-.5)*3.4+(grit(vec3(t*9.5,beat,.7)).yzw-.5)*1.1)*smoothstep(.0,.22,t)*big1;wide=max(wide*.20,.0022*distance(eyePoint(),p.xyz));}
+    // Whoever looks after her sees no pole that comes out of the lens.
+    float near1=distance(eyePoint(),p.xyz);wide=min(wide,.03*near1);
   }else{
     float nose=sqrt(clamp(u.y*(l<1.5?4.2:3.),0.,1.)),tail=pow(1.-u.y,l<1.5?.8:1.3);
     wide=(l<1.5?2.5:3.3)*nose*mix(.16,1.,tail)*(1.+n1*mix(.35,1.5,u.y))*big1*p.w;
     p.xyz-=z*(l<1.5?3.4:5.2)*(1.-u.y)*(1.-u.y)*big1*p.w;
   }
+  vPower*=smoothstep(6.,20.,distance(eyePoint(),p.xyz));
   return p.xyz+(x*cos(a)+y*sin(a))*wide;
 }
 `
@@ -55,19 +58,19 @@ vec4 paint(Hit h){
   float l=h.seat.y,nv=abs(dot(h.normal,h.view)),a=h.uv.x*6.2832,p;
   vec3 col;
   if(l<.5){
-    float left=pow(1.-vOld,1.6)*smoothstep(.03,.4,vPower);
+    float left=pow(max(0.,1.-vOld),1.6)*smoothstep(.03,.4,vPower);
     // Not a tube but a bundle of threads: they part from each other as they
     // cool, and only the hot one in the middle holds together.
     float swing=a+vLong*.035;
     vec4 n=grit(vec3(cos(swing)*1.1,sin(swing)*1.1,vLong*.045-uT*1.2)),k=grit(vec3(cos(swing)*2.7+n.y,sin(swing)*2.7,vLong*.15-uT*2.6));
     float torn=smoothstep(mix(.34,.54,vOld),mix(.60,.78,vOld),.5*n.x+.5*k.x);
     p=left*(torn*pow(nv,1.5)*1.15+(storm?.95:.42)*left*pow(nv,6.)*smoothstep(.22,.55,k.z));
-    col=storm?mix(body2,glow2,.35+.65*left)*(1.1+1.6*left*left)*(.7+.6*step(.5,fract(uT*19.+vOld*7.))):heated(.30+.95*left);
+    col=storm?mix(body2,glow2,.35+.65*left)*(1.1+1.6*left*left)*(.7+.6*step(.5,fract(uT*19.+vOld*7.))):heated(min(.30+.95*left,.50+.75*p));
     return vec4(col*p,min(1.,p)*.6);
   }
   float twist=a+vLong*.05*(storm?1.:-1.);
   vec4 n=grit(vec3(cos(twist)*1.2,sin(twist)*1.2+l*2.,vLong*.10-uT*4.5)),m=grit(vec3(cos(twist)*3.1+n.x,sin(twist)*3.1,vLong*.27-uT*8.));
-  float tear=smoothstep(.43,.70,.5*n.x+.5*m.x+.13-.34*h.uv.y),rim=pow(1.-nv,l<1.5?1.2:2.2);
+  float tear=smoothstep(.43,.70,.5*n.x+.5*m.x+.13-.34*h.uv.y),rim=pow(max(0.,1.-nv),l<1.5?1.2:2.2);
   // It dies away towards its own outline, or it would be a tube of glass.
   float edge=smoothstep(.04,.55,nv);
   if(l<1.5)p=tear*edge*smoothstep(.03,.26,h.uv.y)*(1.-h.uv.y);
@@ -75,7 +78,7 @@ vec4 paint(Hit h){
   p*=vPower;
   float hot=(1.-h.uv.y)*.95+.45*(m.y-.5)+.35*rim;
   if(storm){float thread=smoothstep(.10,.0,abs(m.z-.5));col=mix(mix(deep2*1.3,body2,smoothstep(.1,.6,hot)),vec3(.62,.90,1.30)*1.7,max(smoothstep(.55,1.15,hot),thread*.8));}
-  else col=heated(.24+.95*hot);
+  else col=heated(min(.24+.95*hot,.46+.80*p)); // thin fire is red: thin yellow before a blue sky looks like olive glass
   return vec4(col*p,min(1.,p)*.7);
 }
 `

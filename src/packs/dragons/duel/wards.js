@@ -3,7 +3,7 @@ import {copiesOf,surface} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
 import {both} from '../marched.js'
 import {COMETS} from './feathers.js'
-import {DUEL,eased} from './score.js'
+import {DUEL,eased,metAt} from './score.js'
 
 // The ward each mage holds up. It is not seen until something strikes it: then
 // its plates give way round that place, a wave runs out over them, cracks stay
@@ -65,7 +65,7 @@ float cracksAt(vec2 p){
 vec4 paint(Hit h){
   int s=int(h.seat.x);bool storm=s==1;
   vec3 way=normalize(vWay),n0=h.normal;
-  float nv=abs(dot(n0,h.view)),rim=pow(1.-nv,2.4),up=min(1.,uWard[s].w);
+  float nv=abs(dot(n0,h.view)),rim=pow(max(0.,1.-nv),2.4),up=min(1.,uWard[s].w);
   vec3 b3=blowsAt(s,way);
   float a=atan(way.y,way.z),b=acos(clamp(abs(way.x),0.,1.));
   vec2 flat1=vec2(sin(a),cos(a))*b*5.2,see=vec2(h.view.z,h.view.y)*.42*(1.-h.seat.y);
@@ -135,7 +135,7 @@ export function wards(group,{roll,uniforms,detail,mages}){
       held.value[s].set(p.x-x*.35,1.9+p.y-.62,p.z,now?eased(now.from,now.from+.35,T)*(1-eased(now.breaks??now.to-.4,now.breaks?now.breaks+.03:now.to,T)):0)
       if(!now)continue
       const struck=now.hits.filter(t=>t<=T),big=now.hits.length<3
-      for(let k=0;k<HITS;k++){const i=struck.length-1-k,v=hit.value[s*HITS+k];if(i<0)v.w=-99;else if(big)v.set(-x,.16+.3*i,-.10+.4*i,struck[i]);else v.set(-x*.8,.55*Math.sin(i*2.4+1),.55*Math.cos(i*2.4+1),struck[i])}
+      for(let k=0;k<HITS;k++){const i=struck.length-1-k,v=hit.value[s*HITS+k];if(i<0)v.w=-99;else if(big)v.set(-x,.16+.3*i,-.10+.4*i,struck[i]);else{metAt(s,i,v);v.w=struck[i]}}
       crack.value[s]=Math.min(1,struck.reduce((n,t)=>n+(big?.42:.2)*eased(t,t+.06,T),0))
     }
   }

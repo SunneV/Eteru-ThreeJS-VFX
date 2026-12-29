@@ -31,7 +31,7 @@ float reaches(vec4 lamp,vec3 pos,float far){vec3 d=lamp.xyz-pos;return lamp.w/(1
 vec3 lit(vec3 tone,vec3 n,vec3 v,vec3 pos,float shine,float hid){
   // Black, but not a hole in the picture: the sky lies on all of it.
   tone*=1.6;
-  float nv=clamp(dot(n,v),0.,1.),power=mix(9.,120.,shine*shine),fine1=1.-smoothstep(.10,.42,fwidth(nv)),edge=pow(1.-nv,4.)*fine1;
+  float nv=clamp(dot(n,v),0.,1.),power=mix(9.,120.,shine*shine),fine1=1.-smoothstep(.10,.42,fwidth(nv)),edge=pow(max(0.,1.-nv),4.)*fine1;
   vec3 col=tone*(MOONLIGHT*3.3*max(0.,dot(n,MOON))*hid+mix(vec3(.105,.100,.100),vec3(.33,.38,.46),.5+.5*n.y)*hid*2.1);
   float s=pow(max(0.,dot(n,normalize(MOON+v))),power)*(power+8.)*.018;
   col+=MOONLIGHT*s*(.02+.08*shine+.4*edge)*hid;
@@ -39,7 +39,7 @@ vec3 lit(vec3 tone,vec3 n,vec3 v,vec3 pos,float shine,float hid){
   vec3 r=reflect(-v,n);
   col+=vec3(.30,.40,.55)*(.025+1.3*edge)*smoothstep(-.5,.7,r.y)*(.25+.75*shine)*hid;
   // The bright edge of the clouds behind it: it draws the whole of its outline.
-  col+=vec3(.36,.45,.58)*pow(1.-nv,2.3)*mix(.35,1.,fine1)*(.22+.40*smoothstep(-.5,.6,n.y))*(.45+.55*hid);
+  col+=vec3(.36,.45,.58)*pow(max(0.,1.-nv),2.3)*mix(.35,1.,fine1)*(.22+.40*smoothstep(-.5,.6,n.y))*(.45+.55*hid);
   vec3 f=normalize(uFlash.xyz-pos);
   float a=reaches(uFlash,pos,26.);
   a/=1.+.24*a;

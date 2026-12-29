@@ -11,17 +11,19 @@ import {DUEL,PITCH,dark,eased,held,planOf,storyAt,struck} from './score.js'
 import {shotAt} from './shots.js'
 import {weather} from './weather.js'
 
-const {take,meetsA,bird,dragon,cries,sweeps,flames,five,crash,widens,gears,bursts,reborn,last,fades,one}=DUEL
+const {take,meetsA,bird,dragon,cries,sweeps,flames,five,crash,widens,gears,bursts,reborn,above,last,fades,one}=DUEL
 // The storm has colours of its own beside those of the fire.
 const STORM=['#0a3a9c','#2f9dff','#dcf4ff'],place=new Vector3()
 const GREAT=[[crash,1.1],[bursts,1.2],[last,1.3]],blows=[...HITS.filter(([t])=>!GREAT.some(g=>g[0]===t)).map(([t,k])=>[t,.42*k]),[meetsA,.35],[bird,.5],[dragon,.5],[widens,.7],[gears,.7],[reborn,.6],...GREAT]
+// The heavy ones of the last exchange draw the light in before they land.
+const HEAVY=HITS.filter(([t,k])=>t>reborn&&t<last&&k>1.4).map(h=>h[0])
 // What the picture does: it holds its breath before a blow and is blinded by it.
 function pictureOf(T){
   const lull=(from,to,much)=>much*eased(from,to,T)*(1-eased(to,to+.06,T)),blind=(from,much)=>{const b=T-from;return b<0||b>1.4?1:1+much*(.8*Math.exp(-((b/.045)**2))-.34*eased(.05,.2,b)*(1-eased(.3,1.1,b)))}
   const now=blows.filter(([t])=>T>=t&&T<t+1.4),boom=now.reduce((n,[t,k])=>Math.max(n,Math.min(1,k*1.4)*struck(t,.24,T)),0)
   return {exposureBoost:now.reduce((n,[t,k])=>n*blind(t,k),1),bloomSpike:now.reduce((n,[t,k])=>n+.34*k*Math.exp(-(((T-t-.02)/.09)**2)),0),
     // The light goes out of the picture while a great blow is drawn in.
-    hush:Math.max(.88*dark(T),lull(sweeps-.7,sweeps-.02,.45),lull(flames-.5,flames+.3,.4),lull(five-.7,five-.1,.4),lull(crash-.9,crash-.06,.55),lull(widens-1.5,widens-.03,.62),lull(gears-.5,gears-.03,.45),lull(bursts-.5,bursts-.02,.72),.80*eased(bursts+1.6,bursts+2.6,T)*(1-eased(reborn-.12,reborn,T)),lull(last-1.2,last-.02,.60),.55*eased(last+.5,one,T)),
+    hush:Math.max(.88*dark(T),lull(sweeps-.7,sweeps-.02,.45),lull(flames-.5,flames+.3,.4),lull(five-.7,five-.1,.4),lull(crash-.9,crash-.06,.55),lull(widens-1.5,widens-.03,.62),lull(gears-.5,gears-.03,.45),lull(bursts-.5,bursts-.02,.72),.80*eased(bursts+1.6,bursts+2.6,T)*(1-eased(reborn-.12,reborn,T)),lull(last-1.2,last-.02,.60),...HEAVY.map(t=>lull(t-.42,t-.03,.42)),.55*eased(last+.5,one,T)),
     blur:.9*boom,contact:middle(T,place).toArray()}
 }
 // It is black: where no blow lights it, the sky behind it does, as an edge.
@@ -50,9 +52,9 @@ export function renderDuel(root,recipe){
     const {flash:lamp,one,hue}=air.tick(T)
     if(T<crash+4)rings.tick(T,rings.pose)
     mages.tick(T);gates(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
-    root.userData.water={...clash.tick(T,force),lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
+    root.userData.water={...clash.tick(T,force),under:eased(above-.3,above+.5,T)*(1-eased(last+1,last+1.3,T)),below:[-9,-14,8,1.7*eased(reborn-1.7,reborn-.1,T)**1.5*(1-eased(reborn+.25,reborn+1.5,T)),1,.30,.045],lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
     // One lamp of the stage stands where the strongest light is.
-    root.userData.light={position:[one.x,one.y,one.z],intensity:(6-5*Math.max(dark(T),eased(last+1,fades+.3,T))+one.w*34)*force,distance:260,color:hue.getHex()}
+    root.userData.light={position:[one.x,one.y,one.z],intensity:(6-5*Math.max(dark(T),eased(last+1,fades+.3,T))+one.w*34)*force,distance:260,color:hue.getHex(),air:false}
     // Each blow bends the picture a little, and only once its ring stands clear
     // of those who strike: a narrow or a strong one would be a ball of glass.
     const shock=shocks.findLast(s=>T>s[0]&&T<s[0]+.9),age=shock?T-shock[0]:0,ring=shock?shock[2]*(1-Math.exp(-age*3.2)):0

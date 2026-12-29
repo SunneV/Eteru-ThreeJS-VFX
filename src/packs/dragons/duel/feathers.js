@@ -3,7 +3,7 @@ import {copiesOf,surface} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
 import {both} from '../marched.js'
 import {birdAt,dragonAt} from './flights.js'
-import {DUEL,PITCH} from './score.js'
+import {DUEL,PITCH,metAt} from './score.js'
 
 // All that is thrown and burns: the comets of the mage and later the feathers of
 // the bird. Each swings out to its side and then bends after its goal like
@@ -24,6 +24,9 @@ vec3 surface(vec2 q){
   float l=seat.y,back=l<.5?.035:l<1.5?.30:.62,v=q.y,s=max(0.,t-back*v)/b.w,z1=min(1.,s*s*.55+s*.45),z2=min(1.,z1+.02);
   vec3 p=wayAt(a.xyz,b.xyz,c.xyz,z1),z=normalize(wayAt(a.xyz,b.xyz,c.xyz,z2+.001)-p+vec3(0.,1e-4,0.));
   vV=v;vLeft=1.-smoothstep(.97,1.02,u);vKind=l;vBig=c.w;
+  // None passes right before the lens: there it would be a sheet over the picture.
+  big*=smoothstep(3.5,11.,length((modelViewMatrix*vec4(p,1.)).xyz));
+  if(big<=.001)return vec3(0.,-99.,0.);
   vec3 x=normalize(cross(z,vec3(.13,1.,.2))),y=cross(x,z);
   float an=q.x*6.2832,turn=uT*13.+seat.x;
   if(l<.5&&c.w>1.5){
@@ -38,7 +41,7 @@ vec3 surface(vec2 q){
     return p-z*(v-.35)*3.7*big+(x*cos(turn)+y*sin(turn))*cos(an)*w*big+(y*cos(turn)-x*sin(turn))*sin(an)*.05;
   }
   float n=grit(vec3(cos(an),sin(an)+seat.x,v*2.-uT*7.)).x;
-  float w=(l<1.5?.42:.17)*sqrt(min(1.,v*9.))*pow(1.-v,.75)*(.5+n)*big*clamp((t-back*v)*9.,0.,1.);
+  float w=(l<1.5?.42:.17)*sqrt(min(1.,v*9.))*pow(max(0.,1.-v),.75)*(.5+n)*big*clamp((t-back*v)*9.,0.,1.);
   p+=(grit(vec3(p*.20-vec3(0.,uT*.5,0.))).xyz-.5)*v*(l<1.5?.7:1.5);
   return p+(x*cos(an)+y*sin(an))*w;
 }
@@ -59,7 +62,7 @@ vec4 paint(Hit h){
     float hot=.16+.85*exp(-left*6.)+.75*smoothstep(.16,.03,c)+.42*barb*m;
     return vec4(heated(hot*1.15)*1.5*vLeft,vLeft);
   }
-  float p=pow(1.-vV,1.3)*smoothstep(.0,.5,nv)*(.45+.9*n)*vLeft*(vKind<1.5?.9:.6);
+  float p=pow(max(0.,1.-vV),1.3)*smoothstep(.0,.5,nv)*(.45+.9*n)*vLeft*(vKind<1.5?.9:.6);
   return vec4(heated(.98-.95*vV+.45*(n-.5))*p,p*.5);
 }
 `
@@ -74,7 +77,7 @@ export function missiles(group,{uniforms,detail,list,round=false}){
 }
 // Seven comets on the ward of the other mage, one on every beat.
 export const COMETS=Array.from({length:6},(_,k)=>comets+.1+.4*k)
-export const cometList=roll=>COMETS.map((t,k)=>({t:t-.62,long:.62,big:2.6,from:new Vector3(-PITCH+1,3.1,.9),over:new Vector3(roll.range(-6,4),roll.range(8,15),(k%2?1:-1)*roll.range(4,9)),to:new Vector3(PITCH-2.5,roll.range(1.6,3.4),roll.range(-1.1,1.1))}))
+export const cometList=roll=>COMETS.map((t,k)=>({t:t-.62,long:.62,big:2.6,from:new Vector3(-PITCH+1,3.1,.9),over:new Vector3(roll.range(-6,4),roll.range(8,15),(k%2?1:-1)*roll.range(4,9)),to:metAt(1,k,new Vector3()).multiplyScalar(2.62).add(new Vector3(PITCH-.35,1.9+roll.range(-.12,.12),roll.range(-.12,.12)))}))
 // The rain of feathers: a few graze the dragon, most go down in the lake behind it.
 export function featherList(roll,many){
   const list=[],c=new Vector3(),d=new Vector3(),side=new Vector3()

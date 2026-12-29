@@ -11,8 +11,9 @@ import {pulse,pulsesOf} from '../pulse.js'
 import {boneOf} from '../rig.js'
 import {dragonTrail} from '../trail.js'
 import {dragonWings} from '../wings.js'
-import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAt,birdDoes,birdFlies,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on} from './flights.js'
+import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAims,birdAt,birdDoes,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on} from './flights.js'
 import {DUEL,eased,struck} from './score.js'
+import {eyeAt} from './shots.js'
 
 // The two that are called: the phoenix and the storm dragon as they are in
 // their own summonings, with the flights and the acting of the duel. Each lives
@@ -29,11 +30,11 @@ const acts={looks:'float looksAt(float T){return bodyAt(T,3).w;}',strain:'unifor
 const figure=birdFigureOf(marks,{way:birdPathOf(marks,{from:'mapFrom',hz:BIRD_HZ,columns:BIRD_COLUMNS},true),beats:BEATS,acts})
 export function duelBird(group,{plan,uniforms,detail}){
   const {roll}=plan,form={roll,count:3,layout:plan.seed%3,shape:roll.int(0,2),tails:roll.int(6,9),size:1},wings=wingsOf(form),{vane,slims,pairs,reach}=wings
-  const key=JSON.stringify([pairs,reach]),lives=birds.borrow(key,()=>BIRD_LIVES.map(l=>bakeBird(l,{pairs,reach,size:SIZE}))),root=new Group()
+  const key=JSON.stringify([pairs,reach]),lives=birds.borrow(key,()=>BIRD_LIVES.map(l=>bakeBird(l,{pairs,reach,size:SIZE,eyeAt}))),root=new Group()
   root.name='Phoenix of the duel';group.add(root)
   const own={...uniforms,life:{value:0},mapFrom:{value:20},uStrain:{value:0},uSun:{value:0},uCry:{value:0},uGrit:{value:gritTile()},lively:{value:.6},pace:{value:4},slender:{value:slims[0]},second:{value:CLOCK},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:1},prey:{value:new Vector3()},tall:{value:SIZE},grow:{value:0},
     strokes:{value:Array.from({length:BEATS},()=>new Vector3(-9,-8,0))},bodyMap:{value:lives[0].bodyMap},wingMap:{value:lives[0].wingMap}}
-  birdFigure(root,{figure,roll,uniforms:own,detail,quills:quillsOf(form,wings,detail.level).filter(([seat])=>seat[2]<7.5),tails:form.tails})
+  birdFigure(root,{figure,roll,uniforms:own,detail,quills:quillsOf(form,wings,detail.level).filter(([seat])=>seat[2]<7.5),tails:form.tails,hides:true})
   const q=new Vector3()
   return {group:root,
     tick(T){
@@ -48,7 +49,7 @@ export function duelBird(group,{plan,uniforms,detail}){
     },
     // Its mouth: the flame comes out of it.
     beak(T,out){
-      return mouthOf({aim:birdFlies(T),...birdDoes(T),looks:looks(T)},out).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[lifeAt(BIRD_LIVES,T)].turn(T,turned)).add(birdAt(T,q))
+      return mouthOf({aim:birdAims(T),...birdDoes(T),looks:looks(T)},out).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[lifeAt(BIRD_LIVES,T)].turn(T,turned)).add(birdAt(T,q))
     },
     dispose(){birds.giveBack(key)}}
 }

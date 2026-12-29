@@ -82,9 +82,12 @@ vec4 plumed(Hit h){
 // `vec3 mantle(vec2 u)`: such a feather, in the space of the bird. It points to
 // the tail and stands off a little, in the cry the neck bristles.
 const mantleShape=birdSpine+`
+// The way out of the skin where the feather grows.
+vec3 outside;
 vec3 mantle(vec2 u,float T){
   float v=u.y,s=seat.y,id=trait.x,tall=trait.y*stoutAt(T);
   vec3 n,go,root=skinAt(s,seat.x,T,n,go);
+  outside=n;
   // Towards the tail along the skin itself, also where the body gets wider.
   vec3 x0=normalize(cross(go,vec3(0.,0.,1.))),z0=cross(x0,go);
   vec2 wider=(bodyGirth(max(0.,s-.03))-bodyGirth(s))*stoutAt(T);

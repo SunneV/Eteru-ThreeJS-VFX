@@ -32,10 +32,14 @@ vec3 surface(vec2 u){
   vPower=lost*(.7+.9*beat)*(seat.y<.5?1.:.6*(1.-u.y))*(age<.05?1.7:1.)*1.15;
   vec3 p=at(v,k),q=at(min(1.,v+.012),k),o=at(max(0.,v-.012),k),side=normalize(cross(q-o,eyePoint()-p)+1e-5);
   float wide=(seat.y<.5?1.25:.62*(1.-.6*u.y))*(.7+.3*distance(uFrom[k].xyz,uTo[k].xyz)/20.)${girth===1?'':'*'+girth.toFixed(2)};
+  // Its ends are points, and what glows out gets thin: a pale broad one is a bar.
+  // Never thinner than the picture can show: it would fall apart into dots.
+  float thin=(.38+.62*exp(-age*8.))*(seat.y<.5?smoothstep(-.02,.05,u.y)*(1.-.70*smoothstep(.80,1.,u.y)):1.),least=min(1.,.0135*distance(eyePoint(),p)/wide);
+  vPower*=min(1.,.35+.65*thin/max(thin,least));wide*=max(thin,least);
   // One that comes down on the lens would be a white wall: it fades as a whole,
   // or a piece of it would hang in the air.
   vec3 eye=eyePoint(),whole=uTo[k].xyz-uFrom[k].xyz;
-  vPower*=smoothstep(8.,19.,distance(eye,uFrom[k].xyz+whole*clamp(dot(eye-uFrom[k].xyz,whole)/max(.01,dot(whole,whole)),0.,1.)))*smoothstep(4.,9.,distance(eye,p));
+  vPower*=smoothstep(${girth===1?'8.,19.':'14.,25.'},distance(eye,uFrom[k].xyz+whole*clamp(dot(eye-uFrom[k].xyz,whole)/max(.01,dot(whole,whole)),0.,1.)))*smoothstep(${girth===1?'4.,9.':'9.,16.'},distance(eye,p));
   return p+side*(u.x-.5)*wide;
 }
 `
@@ -44,7 +48,7 @@ varying float vPower;
 uniform vec3 deep,body,glow;
 vec4 paint(Hit h){
   if(vPower<=.004)discard;
-  float x=abs(h.uv.x*2.-1.),core=smoothstep(.11,.03,x),sheath=pow(1.-x,3.4),halo=pow(1.-x,1.6);
+  float x=abs(h.uv.x*2.-1.),core=smoothstep(.11,.03,x),sheath=pow(max(0.,1.-x),3.4),halo=pow(max(0.,1.-x),1.6);
   vec3 col=mix(body,glow,.85)*core*2.6+body*sheath*.85+deep*halo*.32;
   return vec4(col*vPower,min(1.,(core+sheath+halo*.3)*vPower));
 }
@@ -88,7 +92,7 @@ export function flashes({roll,side,flight}){
   // While it charges the storm feeds it: strikes go into its wings.
   for(const [i,t] of [charges+.35,charges+.85,charges+1.25,charges+1.6].entries()){const w=i%2,up=new Vector3((w?1:-1)*roll.range(6,16),46,-roll.range(20,34));add(t,up.clone().setY(36),2.3+.35*i,[[()=>up.clone(),tip(w,7+roll.int(0,2))],...(i>1?[[()=>up.clone(),tip(1-w,8)]]:[])])}
   // The needle strikes: all that stands round it is hit too.
-  add(spits+.06,new Vector3(TARGET[0],2.4,TARGET[2]),4.6,Array.from({length:4},(_,i)=>[()=>new Vector3(TARGET[0],.3,TARGET[2]),spot(i*1.5708+roll.range(-.5,.5),roll.range(6,12))]))
+  add(spits+.066,new Vector3(TARGET[0],2.4,TARGET[2]),4.6,Array.from({length:4},(_,i)=>[()=>new Vector3(TARGET[0],.3,TARGET[2]),spot(i*1.5708+roll.range(-.5,.5),roll.range(6,12))]))
   // While it breathes the sky strikes all round the valley.
   for(let t=spits+.22,i=0;t<spent;t+=.23,i++){const x=(i%2?1:-1)*roll.range(16,46),z=-roll.range(14,60);add(t,new Vector3(x,30,z),roll.range(1.4,2.2),[[above(x+roll.range(-10,10),z-6),ground(x,z)]])}
   // The ball that goes off is full of it: it climbs out of the cloud, over it and

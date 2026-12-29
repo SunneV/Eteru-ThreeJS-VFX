@@ -134,7 +134,7 @@ function mistGrid(quality,fields,outdoor){
     paths:vectors(capacity),shapes:vectors(capacity),activeWakes:uniform(0),
     shields:vectors(maxShields),normals:vectors(maxShields),shieldCount:uniform(0),
     blasts:vectors(maxBlasts),blastShapes:vectors(maxBlasts),blastCount:uniform(0),
-    lamps:vectors(maxLamps),lampColors:uniform(Array.from({length:maxLamps},()=>new T.Vector3())),lampCount:uniform(0),
+    lamps:vectors(maxLamps),lampColors:uniform(Array.from({length:maxLamps},()=>new T.Vector3())),lampCount:uniform(0),airCount:uniform(0),
     // How much light the air of the place throws back, in front of and above the bank.
     airlight:uniform(outdoor?.006:.011),
     panelMask:uniform(new Int32Array(capacity))
@@ -276,10 +276,13 @@ export function sceneMist(renderer,quality,schedule){
     grid.vertical.value.w=top
   }
   const tint=new T.Color()
+  // A light with `air:false` brings its own air: the clear air of the place
+  // does not glow round it. Those stand last.
   function light(list){
-    let n=0
-    for(const l of list){
+    let n=0,airy=0
+    for(const last of [false,true])for(const l of list){
       if(n>=maxLamps)break
+      if((l.air===false)!==last)continue
       const power=l.intensity??4
       if(!(power>.02)||!l.position)continue
       tint.set(l.color??0xffaa44)
@@ -287,8 +290,9 @@ export function sceneMist(renderer,quality,schedule){
       grid.lamps.value[n].set(p[0],p[1],p[2],far)
       grid.lampColors.value[n].set(tint.r,tint.g,tint.b).multiplyScalar(Math.min(26,power))
       n++
+      if(!last)airy=n
     }
-    grid.lampCount.value=n
+    grid.lampCount.value=n;grid.airCount.value=airy
   }
   function update(display,actors,spawns,anchors,answer){
     if(!volume)return

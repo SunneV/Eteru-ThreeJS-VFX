@@ -132,7 +132,7 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
       const w=quick[i]*(1+.6*roar)
       speed[i]+=DT*(w*w*(goal[i]-aim[i])-2*.52*w*speed[i]);aim[i]+=DT*speed[i]
     }
-    const shiver=roar*(.0050*Math.sin(t*37)+.0035*Math.sin(t*23+1)),breath=.02*Math.sin(t*2.3)*land
+    const shiver=roar*(.0125*Math.sin(t*37)+.0085*Math.sin(t*23+1)),breath=.02*Math.sin(t*2.3)*land
     // A throw of the head runs up the neck: each bone is a little later than
     // the one below it.
     past.push(aim.slice())
@@ -146,6 +146,8 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
       const [tx,ty,tz]=target(t);e.set(tx-c.x,ty-c.y,tz-c.z).normalize();a.copy(Y).addScaledVector(e,-e.y).normalize()
       basis(qf,b.crossVectors(a,e),a,e,m)
       // It looks no further round than its neck reaches, and needs time for it.
+      // What it spits out runs between its jaws: so its brow is held over the target.
+      turn(qf,X,-.40*Math.min(1,neck.jaw(t)));
       const off=q.angleTo(qf);if(off>1.7)qf.slerpQuaternions(q,qf.clone(),1.7/off)
       if(free)sees.slerp(qf,1-Math.exp(-DT*18));else sees.copy(qf)
     }

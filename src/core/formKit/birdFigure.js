@@ -43,6 +43,12 @@ const flight=way+`
 const float HIT=${n2(HITS)};
 // The bird itself is built around its shoulders.
 vec3 inWorld(vec3 p,float T){return birdAt(T)+birdTurned(T,(p-vec3(0.,2.35,0.))*tallAt(T));}
+// The end of a feather comes later than its root. But the skin it lies on, with
+// the way out1 out of it, does not let it in: it slides along it.
+vec3 laid(vec3 p,vec3 out1,float T,float late){
+  vec3 now=inWorld(p,T),was=inWorld(p,T-late),n=normalize(birdTurned(T,out1));
+  return was-n*min(0.,dot(was-now,n));
+}
 // A pair swings open past its end and settles.
 float openAt(float k,float T){float u=(T-${n2(OPENS)}-.13*k)/.85;return u<=0.?0.:1.-exp(-3.1*u)*cos(3.3*u);}
 // The body strains towards the ground.
@@ -129,7 +135,10 @@ vec3 surface(vec2 u){
 const mantle='uniform float life,lively;\n'+flight+mantleShape+hoodShape+`
 vec3 surface(vec2 u){
   float T=life*${S};
-  return T<${n2(OPENS-.4)}||T>HIT?vec3(0.,-9.,0.):seat.z>6.5?hood(u,T):inWorld(mantle(u,T),T-(trait.y>1.?.10+.14*flies(T):.05*flies(T))*u.y);
+  if(T<${n2(OPENS-.4)}||T>HIT)return vec3(0.,-9.,0.);
+  if(seat.z>6.5)return hood(u,T);
+  vec3 p=mantle(u,T);
+  return laid(p,outside,T,(trait.y>1.?.10+.14*flies(T):.05*flies(T))*u.y);
 }
 `
 const sunlit=acts?.sunlit??`float sunlit(float T){return smoothstep(${n2(SHOWS)},${n2(SHOWS+.6)},T)*(1.-smoothstep(${n2(LEAVES+.2)},${n2(LEAVES+.9)},T));}`
@@ -208,11 +217,12 @@ return {flight,quillEnd,birdFlame,birdPower,sunlit,feather,mantle,flame,head:hea
 export const phoenixFigure=birdFigureOf(BIRD)
 
 // Puts a figure into a group. tails: how many plumes hang from it.
-export function birdFigure(group,{figure=phoenixFigure,roll,uniforms,detail,quills,tails}){
+// hides: whether what flies behind its feathers is covered by them.
+export function birdFigure(group,{figure=phoenixFigure,roll,uniforms,detail,quills,tails,hides=false}){
   bodies(group,{name:'Body and head',side:DoubleSide,geometry:birdSkull(detail.level).clone(),uniforms,detail,pose:figure.head,paint:figure.headPaint})
   const skin=[...birdMantle(roll,detail.level),...birdHood(roll,detail.level)]
   surface(group,{name:'Mantle',columns:detail.pick(4,3,2),rows:detail.pick(8,5,3),copies:copiesOf(skin.length,i=>skin[i]),uniforms,detail,shape:figure.mantle,paint:figure.flame})
-  surface(group,{name:'Feathers of fire',columns:detail.pick(4,3,2),rows:detail.pick(12,7,4),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:figure.feather,paint:figure.flame,transparent:true})
+  surface(group,{name:'Feathers of fire',columns:detail.pick(4,3,2),rows:detail.pick(12,7,4),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:figure.feather,paint:figure.flame,transparent:true,hides})
   const wraps=detail.pick(6,5,3),crests=detail.pick(6,4,3),n=tails+crests+wraps,each=detail.pick(6,4,2)
   tornFire(group,{name:'Flames of the bird',uniforms,detail,way:figure.birdFlame,power:figure.birdPower,long:2.6,run:44,soot:.28,order:4,steps:[30,18,10],
     rows:[...Array.from({length:4*each},(_,i)=>[[3,i%2*2-1,.3+.7*((i>>1)+roll.range(.2,.8))/(2*each),i+31],[roll.next(),roll.next(),roll.next(),roll.next()]]),...Array.from({length:n},(_,i)=>{const kind=i<tails?0:i<tails+crests?1:2,k=kind===0?2*i/(tails-1)-1:kind===1?2*(i-tails)/(crests-1)-1:2*(i-tails-crests)/wraps
