@@ -26,6 +26,12 @@ const stormBall={grain:2.3,black:true,look:`
         light+=uCore*1.1*smoothstep(.72,1.,hot)+uEdge*rim*(.22+.5*b2.x);
         light+=(uEdge*.95+uCore*.75*web)*web*(.50+.40*power+.8*off)*(1.-.75*smoothstep(.3,.7,hot));
         alpha=smoothstep(0.,.20,face);light*=alpha;`}
+// Under the roof of a cloud this big the sky hardly reaches, so its folds are
+// what lights it: they go on burning deep inside, lowest down the longest.
+const underRoof=`
+            lit+=smoke*vec3(.62,.76,1.)*.95*crease*(.3+.7*crumb)*(1.-.8*sun);
+            float ember=1.-min(1.,fold*2.1);
+            lit+=mix(uBody,uEdge*1.2,ember*ember*.8)*heat*2.3*ember*ember*(.25+.75*(1.-small))*smoothstep(1.05,.2,q.y)*smoothstep(.0,.25,age);`
 const shadow=`
 uniform vec4 uUnder,uSpan;
 uniform float uT;
@@ -90,7 +96,7 @@ vec4 paint(Hit h){
   vec3 col=.45*stoneLight(at,fract(h.seat.w*.37),h.pos,h.normal,h.seat.z,exp(-vHot*2.2),vec3(0.,2.,0.)-h.pos,2.4*exp(-vHot*2.6),deep,body,glow);
   vec3 f=normalize(uFlash.xyz-h.pos),g=normalize(uLamp.xyz-h.pos);
   col+=vec3(.014,.019,.028)*(.4+.9*grit(at*3.).x)*(vec3(.6,.75,1.)*reaches(uFlash,h.pos,26.)*1.3*max(0.,dot(h.normal,f))+mix(body,glow,.4)*reaches(uLamp,h.pos,5.)*2.*max(0.,dot(h.normal,g)));
-  return vec4(col*vec3(.62,.82,1.15),1.);
+  return vec4(col*vec3(.74,.80,.88)*(.55+.9*grit(at*2.1+3.).y),1.);
 }
 `
 // Dust that is driven out along the ground. seat: angle, distance, start,
@@ -125,7 +131,7 @@ export function dragonGround(group,{roll,uniforms,detail,recipe}){
   mark(group,{name:'Shadow of the dragon',radius:24,uniforms:own,detail,paint:shadow,order:1,y:.03})
   mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:widens+.03,hold:spent-widens,ends:take-1,smoke:roars-.4,reach:15,wall:false,pace:.80,skin:'storm',
-    matter:{dome:stormBall,wait:-.12,plume:{rolled:false,freq:5.6,rise:.86,spread:1.06,cap:1.7,tall:.84,puffs:10,power:6.4,lamp:1.1,cool:1.0,char:1.7,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.005,.006,.009)',pale:'vec3(.040,.050,.067)'},rubble:{count:120}}})
+    matter:{dome:stormBall,wait:-.12,plume:{rolled:false,full:.50,extra:underRoof,freq:5.6,rise:.86,spread:1.06,cap:1.7,tall:.84,puffs:10,power:3.4,lamp:1.1,cool:.85,char:2.5,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.005,.006,.009)',pale:'vec3(.031,.038,.050)'},rubble:{count:120}}})
   const wave=dragonWave(group,{roll,uniforms:own,detail,take})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,

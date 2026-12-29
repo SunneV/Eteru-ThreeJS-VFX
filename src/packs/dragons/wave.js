@@ -43,15 +43,17 @@ float dust(vec3 p,bool fine){
   float spin=(1.6+uWave.x*3.4)*exp(-core*core*1.1),c=cos(spin),s=sin(spin);
   vec2 k=mat2(c,-s,s,c)*vec2(q.x,q.y-.42);
   vec3 at=vec3(way*1.7+way*k.x*.26,k.y*.42+pattern);
-  vec4 a=grit(at),b=grit(at*vec3(2.3,2.3,2.6)+(a.yzw-.5)*.7);
-  float d=.98-core+2.3*(a.x-.5)+1.5*(.5-abs(2.*b.x-1.));
+  // Billows of its own height break the wall that a ring alone would be.
+  vec4 e=grit(vec3(p.x,p.y*1.25-uWave.x*1.6,p.z)*.115+pattern);
+  vec4 a=grit(at+(e.xyz-.5)*.45),b=grit(at*vec3(2.3,2.3,2.6)+(a.yzw-.5)*.9);
+  float d=.92-core+1.7*(a.x-.5)+2.6*(e.y-.5)+1.4*(.5-abs(2.*b.x-1.));
   if(fine&&d>-.1){
     // Torn into clods and threads on its way.
     vec4 c1=grit(at*vec3(5.6,5.6,4.6)+(b.yzw-.5)*1.3);
     d-=.80*(1.-abs(2.*c1.x-1.))-.16;
     if(d>0.&&d<1.)d-=.46*grit(at*13.+c1.yzw*1.2).x;
   }
-  return max(0.,d)*smoothstep(0.,.35,p.y+.12);
+  return max(0.,d)*smoothstep(0.,.35,p.y+.12)*smoothstep(${HIGH.toFixed(1)},${(HIGH*.55).toFixed(1)},p.y+2.*(e.z-.5));
 }
 void main(){
   vec3 ray=vAt-vEye;float far=length(ray);vec3 d=ray/far;
@@ -73,9 +75,9 @@ void main(){
     float cut=1.-exp(-rho*ds*1.9);
     vec3 to1=uFlash.xyz-p;
     float l2=dot(to1,to1),shade=exp(-2.1*dust(p+to1*(.9/(sqrt(l2)+.1)),false)),top=exp(-1.9*dust(p+vec3(-.35,.75,.3),false));
-    vec3 col=mix(vec3(.0030,.0062,.0150),vec3(.022,.052,.128),top*(.35+.65*clamp(p.y/4.5,0.,1.)));
+    vec3 col=mix(vec3(.0042,.0052,.0072),vec3(.050,.060,.076),top*(.35+.65*clamp(p.y/4.5,0.,1.)));
     float near=uFlash.w/(1.+l2/420.);
-    col+=tone*vec3(.40,.66,1.)*(.01+.99*shade*shade)*.095*near/(1.+.22*near);
+    col+=tone*vec3(.66,.80,1.)*(.01+.99*shade*shade)*.095*near/(1.+.22*near);
     // The first moment the ground itself shines through it.
     col+=mix(body,glow,.35)*burns*1.5*exp(-p.y*.9)*(.3+.7*top);
     light+=veil*cut*col;veil*=1.-cut;
@@ -83,7 +85,7 @@ void main(){
   }
   float cover=1.-veil;
   if(cover<.004)discard;
-  gl_FragColor=vec4(light/cover*vec3(.80,1.,1.14),cover);
+  gl_FragColor=vec4(light/cover*vec3(.92,1.,1.08),cover);
 }`
 // Rain water and earth that leap up where it struck. seat: angle, speed out,
 // speed up, start; trait x size, y pace, z distance of its start.

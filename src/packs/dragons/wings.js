@@ -70,10 +70,10 @@ vec4 paint(Hit h){
   vec3 n=leant(h.normal,h.pos,tile,(skin.xy-.5)*1.35+(close.xy-.5)*1.15);
   float deepIn=mix(.62,smoothstep(.20,.75,skin.z*.6+close.z*.4),.62);
   vec3 tone=mix(vec3(.0075,.0062,.0062),vec3(.043,.035,.034),deepIn*(.40+.75*b.x))*(.70+.5*fold)*(.70+.6*a.y);
-  vec3 col=lit(tone,n,h.view,h.pos,.22+.34*deepIn*c.y,.40+.60*deepIn)*vec3(.82,.82,.88);
+  vec3 col=lit(tone,n,h.view,h.pos,.22+.34*deepIn*c.y,.40+.60*deepIn)*vec3(.66,.60,.60);
   // Thin skin: what shines behind it comes through, dark where vessels run.
   float thin=(.22+.78*smoothstep(.10,.75,rim))*(1.-.80*web)*(.35+.9*deepIn)*(.6+.6*b.y);
-  vec3 through=vec3(.060,.062,.080)+mix(deep,body,.4)*.10;
+  vec3 through=vec3(.026,.021,.022)+mix(deep,body,.4)*.045;
   vec3 f=normalize(uFlash.xyz-h.pos),m=normalize(uLamp.xyz-h.pos);
   col+=through*thin*(reaches(uFlash,h.pos,30.)*1.0*smoothstep(-.1,.9,-dot(n,f))+reaches(uLamp,h.pos,6.)*.9*smoothstep(-.1,.9,-dot(n,m))+.05*smoothstep(0.,1.,-dot(n,MOON))+.10*smoothstep(-.2,.8,-h.view.y));
   // Lightning lives in it: it grows out of the wrist, forks on its way to the

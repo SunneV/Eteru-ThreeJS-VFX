@@ -16,17 +16,17 @@ export function hideTile(){
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const x=i/n*64,y=j/n*64
     // The cracks do not run straight.
-    const u=(i+.5)/n*ROW+.34*(noise(x*.5,y*.5)-.5),v=(j+.5)/n*COL+.34*(noise(x*.5+31,y*.5+17)-.5)
+    const u=(i+.5)/n*ROW+.22*(noise(x*.5,y*.5)-.5),v=(j+.5)/n*COL+.22*(noise(x*.5+31,y*.5+17)-.5)
     let one=9,two=9,a0=0,b0=0,seed=own[0]
     for(let r=Math.floor(u)-2;r<=Math.floor(u)+2;r++)for(let c=Math.floor(v)-2;c<=Math.floor(v)+2;c++){
-      const row=(r+ROW)%ROW,o=own[row*COL+(c+COL)%COL],a=u-r-.5-.62*(o[0]-.5),b=v-c-.5-(row%2?.25:-.25)-.52*(o[1]-.5)
+      const row=(r+ROW)%ROW,o=own[row*COL+(c+COL)%COL],a=u-r-.5-.44*(o[0]-.5),b=v-c-.5-(row%2?.25:-.25)-.34*(o[1]-.5)
       // Longer than wide and drawn to a point behind.
       const l=Math.hypot(a*.86,b*(1+.42*Math.max(-.6,Math.min(1,a))))-.16*(o[2]-.5)
       if(l<one){two=one;one=l;a0=a;b0=b;seed=o}else if(l<two)two=l
     }
     const seam=two-one,plate=soft(0,.15,seam),dome=soft(.0,.62,seam)
     const fine=noise(x*2,y*2),scar=1-Math.abs(2*noise(x*.5+7,y*2+3)-1)
-    height[j*n+i]=plate*(.26+.16*dome+.20*(a0+.5)+.12*seed[2]+.12*soft(.17,.0,Math.abs(b0+.03))*soft(-.5,.2,a0)+.07*fine-.10*soft(.90,1,scar))+.05*fine
+    height[j*n+i]=plate*(.26+.16*dome+.20*(a0+.5)+.12*seed[2]+.12*soft(.17,.0,Math.abs(b0+.03))*soft(-.5,.2,a0)+.045*fine-.06*soft(.90,1,scar))+.03*fine
     id[j*n+i]=seed[3]
   }
   const at=(i,j)=>height[((j+n)%n)*n+(i+n)%n],data=new Uint8Array(n*n*4),byte=x=>Math.round(Math.min(1,Math.max(0,x))*255)

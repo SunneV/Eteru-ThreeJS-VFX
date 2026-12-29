@@ -63,7 +63,7 @@ function render(root,recipe){
     hole.splice(0,4,...(shut>-.4?back:out).toArray(),shut>-.4?11*eased(-.2,.5,shut):open>0?12*(1-Math.exp(-open*2.2))*(1-eased(3,7,open)):0)
     const [x,y,z,w]=uniforms.uFlash.value,size=group.scale.x
     const inner=uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T))
-    root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*46,distance:280}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26}:null
+    root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*30,distance:280,color:0x9dbbe0}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26,color:0x4fa4ff}:null
     ground.blow(T,force)
     root.userData.picture=pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size))
     // Unborn it is a shadow in the cloud that slowly becomes a dragon.

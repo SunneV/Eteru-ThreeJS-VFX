@@ -63,16 +63,18 @@ export function headCones(put,gape){
 }
 
 // Horn that grew a ring every year: each ends in a rim over the next.
-const ringed=(thick,rings,much=.24)=>v=>{const u=v*rings%1;return (thick*(1-v)**.86+.004)*(1+much*(u**2.2-.35)*(1-.6*v))}
+const ringed=(thick,rings,much=.40)=>v=>{const u=v*rings%1;return (thick*(1-v)**.86+.004)*(1+much*(u**2.2-.35)*(1-.6*v))}
+const real=g=>{g.computeVertexNormals();return g}
 // add(bone,kind,geometry), kinds as in rig.js.
 export function headHorn(add,{gape,roll,pick}){
   const low=onJaw(gape),path=(points,of,s)=>points.map(([x,y,z])=>of([x*s,y,z])),fine=pick(12,7,4)
-  const horn=(bone,points,s,thick,rings,rows)=>add(bone,0,limb(path(points,bone==='jaw'?low:onHead,s),{sides:fine,rows:pick(rows,Math.ceil(rows/2.6),Math.ceil(rows/7)),radius:pick(1,0,0)?ringed(thick,rings):v=>thick*(1-v)**.86+.004}))
+  // Its rims have to catch the light, so its normals follow the real surface.
+  const horn=(bone,points,s,thick,rings,rows)=>add(bone,0,real(limb(path(points,bone==='jaw'?low:onHead,s),{sides:fine,rows:pick(rows,Math.ceil(rows/2.6),Math.ceil(rows/7)),radius:pick(1,0,0)?ringed(thick,rings):v=>thick*(1-v)**.86+.004})))
   const thorn=(bone,points,s,thick)=>add(bone,0,limb(path(points,bone==='jaw'?low:onHead,s),{sides:pick(7,5,4),rows:pick(7,4,2),radius:v=>thick*(1-v)**.8+.002}))
   for(const s of [-1,1]){
     // Two great horns, back and then up. Under them a fan along the cheek.
-    horn('head',[[.120,.12,.20],[.190,.245,-.04],[.285,.315,-.36],[.350,.350,-.70],[.360,.450,-1.02],[.320,.630,-1.26]],s,.104,17,90)
-    horn('head',[[.180,.07,.14],[.300,.110,-.10],[.390,.110,-.38],[.430,.165,-.64]],s,.060,11,48)
+    horn('head',[[.120,.12,.20],[.190,.245,-.04],[.285,.315,-.36],[.350,.350,-.70],[.360,.450,-1.02],[.320,.630,-1.26]],s,.108,19,130)
+    horn('head',[[.180,.07,.14],[.300,.110,-.10],[.390,.110,-.38],[.430,.165,-.64]],s,.062,12,72)
     horn('head',[[.205,-.01,.12],[.335,.000,-.08],[.415,-.010,-.32]],s,.046,8,32)
     horn('head',[[.205,-.08,.14],[.315,-.105,-.02],[.372,-.135,-.20]],s,.038,6,26)
     horn('jaw',[[.170,-.12,-.04],[.250,-.175,-.15],[.288,-.225,-.31]],s,.034,6,24)

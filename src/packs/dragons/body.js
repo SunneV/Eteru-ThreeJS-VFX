@@ -63,28 +63,28 @@ void main(){
   vec4 q=normalize(vTurn);
   float id,id2,head=smoothstep(3.5,3.9,vRest.z);
   // What is finer than a pixel is left out, or it would glitter.
-  float grain=length(fwidth(vRest)),near=smoothstep(.09,.012,grain),size=mix(.58,1.02,head);
+  float grain=length(fwidth(vRest)),near=smoothstep(.09,.012,grain),size=mix(.58,1.55,head);
   // The scales stand up from their seams: from the side one looks past them.
   vec3 at=vRest,see=turned(vec4(-q.xyz,q.w),v),side=see-flat1*dot(see,flat1);
-  float far=.034*mix(1.,.42,head)*near/max(.40,dot(see,flat1));
+  float far=.034*mix(1.,.30,head)*near/max(.40,dot(see,flat1));
   if(far>.0005)for(int i=0;i<2;i++)at=vRest-side*far*(.80-hide(at,flat1,size,id).w);
   // Small scales on the face, plates on the back, both in one hide.
-  vec4 a=hide(at,flat1,size,id),b=hide(at*1.03+.37,flat1,mix(1.9,3.1,head),id2);
+  vec4 a=hide(at,flat1,size,id),b=hide(at*1.03+.37,flat1,mix(1.9,4.2,head),id2);
   vec4 stain=grit(vRest*1.7),fine=grit(vRest*9.);
   // Under its throat and belly lie broad plates, one behind the other.
   float under=smoothstep(-.35,-.8,flat1.y)*smoothstep(.36,.16,abs(vRest.x))*step(-1.9,vRest.z)*(1.-head);
   float row=fract(vRest.z*4.6),step1=.42+.58*smoothstep(0.,.16,row)*(1.-.25*row);
-  vec3 lean=mix((a.xyz*mix(.95,.62,head)+b.xyz*mix(.40,.26,head))*(.25+.75*near),vec3(0.,0.,(row<.16?-.34:.10)),under);
+  vec3 lean=mix((a.xyz*mix(.90,.60,head)+b.xyz*mix(.30,.13,head))*(.25+.75*near),vec3(0.,0.,(row<.16?-.34:.10)),under);
   float high=mix(a.w*.80+b.w*.20,step1,under);
   vec3 n0=normalize(flat1+lean+(fine.xyz-.5)*.12*near),n=normalize(turned(q,n0));
   // Each scale throws a shadow over the next one.
   vec3 moon=turned(vec4(-q.xyz,q.w),MOON);moon-=flat1*dot(moon,flat1);
   float dark1=near>.05?1.-.75*near*smoothstep(.02,.30,hide(at+moon*.030/size,flat1,size,id2).w-a.w):1.;
   float seam=smoothstep(.34,.08,high),hid=mix(1.,.16,seam)*mix(1.,dark1,1.-under);
-  vec3 tone=mix(vec3(.0080,.0084,.0100),vec3(.038,.040,.046),.60*id+.40*stain.x);
+  vec3 tone=mix(vec3(.0070,.0072,.0082),vec3(.032,.033,.037),.60*id+.40*stain.x);
   tone=mix(tone,vec3(.058,.060,.068),under*(.5+.5*stain.y));
   // Scars and dust on the edges of the plates.
-  tone+=vec3(.060,.062,.067)*smoothstep(.52,.86,high)*(.15+.85*stain.z)*(.4+.6*fine.w);
+  tone+=vec3(.044,.045,.047)*smoothstep(.52,.86,high)*(.15+.85*stain.z)*(.4+.6*fine.w);
   // Blue lies on the black like on the wing of a beetle.
   tone=mix(tone,tone*.5+body*.05,.35*pow(1.-abs(dot(n,v)),2.)*(.4+.6*id));
   vec3 col=lit(tone,n,v,vPos,mix(.58,.42,under)*(.45+.55*fine.y)*(1.-.5*seam)*(.55+.45*near),hid)*NIGHT;
@@ -106,7 +106,7 @@ void main(){
     float ribs=.5+.5*sin(vRest.z*95.),gum=smoothstep(.0,.6,fine.x);
     vec3 meat=lit(mix(vec3(.020,.007,.010),vec3(.060,.020,.026),ribs*.6+.4*gum),normalize(turned(q,normalize(flat1+vec3(0.,0.,.35*cos(vRest.z*95.))))),v,vPos,.85,.55)*vec3(.7,.75,1.);
     // What it holds burns in the throat and shines through the wet flesh.
-    float holds=uBurn*(.30+.70*smoothstep(.15,.85,uCharge)),back1=smoothstep(4.95,4.10,vRest.z);
+    float holds=uBurn*(.30+.70*smoothstep(.15,.85,uCharge))+.34*smoothstep(1.,2.4,uT),back1=smoothstep(4.95,4.10,vRest.z);
     vec3 fire=mix(mix(deep,body,.8),glow,back1*back1*.9);
     col=mix(col,meat*(1.-.6*min(1.,holds))+fire*holds*(.16+.22*ribs+2.6*back1*back1*(.55+.45*ribs)),mouth);
   }
@@ -150,7 +150,7 @@ void main(){
     col+=(mix(body,glow,.35+.65*vein*thin)*(1.1*vein*vein+.35)+glow*.55*pow(thin,3.))*power*(vRest.z<${(TIP+.6).toFixed(2)}?.35:1.5)*mix(.05,1.,full);
   }
   if(kind==0)col+=body*power*.10*(1.-abs(dot(n,v)));
-  float holds=uBurn*(.30+.70*smoothstep(.15,.85,uCharge));
+  float holds=uBurn*(.30+.70*smoothstep(.15,.85,uCharge))+.34*smoothstep(1.,2.4,uT);
   if(kind==2)col+=mix(body,glow,.5)*holds*.42*(.35+.65*smoothstep(4.95,4.3,vRest.z));
   if(kind==5)col=col*(1.-.5*min(1.,holds))+mix(body,glow,.35)*holds*(.22+1.2*smoothstep(4.9,4.2,vRest.z));
   if(kind==4){

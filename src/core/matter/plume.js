@@ -9,7 +9,7 @@ import {instanced,live,slotChunk} from './hits.js'
 // above them, the blow lights it from inside and the sky from outside, and it
 // tears into rags instead of fading. One march per strike, only in its box.
 const f=x=>Number(x).toFixed(3)
-const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,rolled:true,cover:1.35,late:.56,body:.1,most:9.8,
+const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,rolled:true,full:0,cover:1.35,late:.56,body:.1,most:9.8,
   dark:'vec3(.012,.0105,.0115)',pale:'vec3(.05,.045,.045)',power:2.6,lamp:5}
 
 // `rolled:false` keeps the folds from turning with the ring: a cloud as big as a
@@ -76,7 +76,9 @@ export function createPlume(group,slots,colors,compact,nature,wait=0){
         d=join(d,length(vec2(r,(q.y-.1-${f(n.rise)}*(.16*open+${f(n.cap)}*(.17*open+.16*age)))*.92))-(.12+(.24+${f(n.cap*.07)})*open)*(1.-.5*late),.2);
         d=join(d,length(vec2(r,max(0.,q.y-.3*open)))-(.1+.12*open)*(1.-.6*late),.16);
         d=join(d,length(vec2(r-out1*1.5,(q.y-.03)*1.7))-tube*.5,.13);
-        // Single billows are thrown out of the ring, each as far as it likes.
+${n.full?`        // Nothing is empty under its roof.
+        d=join(d,length(vec2(r,q.y*1.15))-${f(n.full)}*open*(1.-.3*late),.12);
+`:''}        // Single billows are thrown out of the ring, each as far as it likes.
         // The nearest one and its neighbour, or a straight cut would run between them.
         float part=6.2832/${f(n.puffs)},turn=atan(q0.z,q0.x)+seed,k=floor(turn/part+.5),side=turn-k*part,to=side<0.?-1.:1.;
         d=join(d,min(billow(k,side,length(q0.xz),q0.y),billow(k+to,side-to*part,length(q0.xz),q0.y)),.1);

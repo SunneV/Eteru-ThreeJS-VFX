@@ -26,7 +26,7 @@ vec3 lit(vec3 tone,vec3 n,vec3 v,vec3 pos,float shine,float hid){
   float nv=clamp(dot(n,v),0.,1.),power=mix(9.,120.,shine*shine),edge=pow(1.-nv,4.);
   vec3 col=tone*(MOONLIGHT*2.5*max(0.,dot(n,MOON))*hid+mix(vec3(.05,.055,.065),vec3(.26,.32,.42),.5+.5*n.y)*hid*1.6);
   float s=pow(max(0.,dot(n,normalize(MOON+v))),power)*(power+8.)*.018;
-  col+=MOONLIGHT*s*(.02+.10*shine+.4*edge)*hid;
+  col+=MOONLIGHT*s*(.02+.08*shine+.4*edge)*hid;
   // The sky behind it runs along its outline.
   vec3 r=reflect(-v,n);
   col+=vec3(.30,.40,.55)*(.025+1.3*edge)*smoothstep(-.5,.7,r.y)*(.25+.75*shine)*hid;
@@ -34,7 +34,7 @@ vec3 lit(vec3 tone,vec3 n,vec3 v,vec3 pos,float shine,float hid){
   float a=reaches(uFlash,pos,26.);
   a/=1.+.24*a;
   float fs=pow(max(0.,dot(n,normalize(f+v))),power*.7)*(power+8.)*.02;
-  col+=flashTone()*a*(tone*2.0*max(0.,dot(n,f))+fs*(.02+.09*shine)+.30*edge*edge*smoothstep(-.4,.7,dot(-v,f)));
+  col+=flashTone()*a*(tone*2.0*max(0.,dot(n,f))+fs*(.015+.060*shine)+.30*edge*edge*smoothstep(-.4,.7,dot(-v,f)));
   vec3 g=normalize(uLamp.xyz-pos);
   float b=reaches(uLamp,pos,5.)*smoothstep(1.1,2.8,distance(uLamp.xyz,pos)),gs=pow(max(0.,dot(n,normalize(g+v))),power*.5)*(power+8.)*.02;
   col+=mix(body,glow,.22)*b*(tone*3.4*max(0.,dot(n,g))+gs*(.05+.14*shine));

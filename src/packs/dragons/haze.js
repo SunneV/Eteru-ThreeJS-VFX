@@ -39,12 +39,12 @@ void main(){
     vec4 g=grit(p*vec3(.021,.060,.021)+vec3(uT*.021,0.,uT*.009)),h=grit(p*vec3(.066,.15,.066)+(g.yzw-.5)*.9+vec3(uT*.05,0.,0.));
     wisps+=smoothstep(.22,.78,.62*g.x+.38*h.x)/3.;
     float near=uFlash.w/(1.+dot(to1,to1)/700.);
-    light+=tone*vec3(.62,.80,1.)*.060*near/(1.+.10*near)/3.;
+    light+=tone*vec3(.74,.86,1.)*.066*near/(1.+.10*near)/3.;
   }
   float cover=.86*(1.-exp(-deep1*(.25+1.6*wisps)));
   if(cover<.004)discard;
   // It holds the grey of the moon, not the blue of the lightning.
-  vec3 col=vec3(.036,.048,.066)*(.55+.9*wisps)+light;
+  vec3 col=vec3(.040,.050,.062)*(.55+.9*wisps)+light;
   gl_FragColor=vec4(col,cover);
 }`
 export function valleyHaze(group,{uniforms}){
