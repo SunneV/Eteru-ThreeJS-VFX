@@ -46,7 +46,7 @@ export function flutterPlan({seed,seconds,loop=false,opens=0,hit,leaves=null}){
 // lines of numbers a wing: fold, bend, turn, twist and tail, sway, opened. The
 // last line is the body: up, aside, lean, tilt.
 export function flapFlight({seconds,loop=false,opens=0,rows,plan}){
-  const {roll,keys,shiver,unfolds}=plan,wings=rows*2,frames=ceil(seconds*RATE/EVERY)+(loop?0:1),lines=wings*LINES+1,track=new Float32Array(frames*lines*4)
+  const {roll,keys,shiver,unfolds,response=1}=plan,wings=rows*2,frames=ceil(seconds*RATE/EVERY)+(loop?0:1),lines=wings*LINES+1,track=new Float32Array(frames*lines*4)
   const whole=perSecond=>loop?max(1,round(perSecond*seconds))/seconds:perSecond,first=keys[0][0]
   const goalAt=t=>{
     if(loop)t=first+(((t-first)%seconds)+seconds)%seconds
@@ -76,7 +76,7 @@ export function flapFlight({seconds,loop=false,opens=0,rows,plan}){
       const calm=.045*sin(2*PI*w.idle[0]*t+w.phase[0])+.03*sin(2*PI*w.idle[1]*t+w.phase[1])
       const goal=(1-open)*CLOSED+open*(GLIDE+(goalAt(t-w.late)-GLIDE)*w.strong+w.rest+calm+.085*warm*sin(2*PI*fast*t+w.shake))
       // New wings are soft, they unfold slowly.
-      const spring=w.spring*(.35+.65*open),pull=spring*spring*(goal-w.flap)-2*w.loose*spring*w.speed-.10*abs(w.speed)*w.speed
+      const spring=w.spring*response*(.35+.65*open),pull=spring*spring*(goal-w.flap)-2*w.loose*spring*w.speed-.10*abs(w.speed)*w.speed
       w.speed+=pull*dt;w.flap+=w.speed*dt
       // Over the back it meets the wing of the other side.
       if(w.flap>1.49){w.flap=1.49;w.speed*=-.25}
@@ -145,7 +145,7 @@ vec3 torn(vec3 p,float k,float side,float s,float v,float t,float age){
 float airOn(float k,float side,float s,float t){return flapAt(wingOf(k,side)*2,t).w*2.8*(.3+.7*s);}
 `
 // `hinges`: one [x, y, angle it reaches out at, length] for each row of wings.
-export const flaps=hinges=>({seed,seconds,loop,opens,hit,leaves})=>{
-  const plan=flutterPlan({seed,seconds,loop,opens,hit,leaves}),{unfolds,strokes}=plan,flight=flapFlight({seconds,loop,opens,rows:hinges.length,plan})
+export const flaps=hinges=>({seed,seconds,loop,opens,hit,leaves,plan=flutterPlan({seed,seconds,loop,opens,hit,leaves})})=>{
+  const {unfolds,strokes}=plan,flight=flapFlight({seconds,loop,opens,rows:hinges.length,plan})
   return {plan:{unfolds,strokes},code:code(hinges.length,flight.frames,flight.lines),uniforms:{flapMap:{value:texture(flight,loop)},flapTake:{value:[seconds,loop?1:0]},hinge:{value:hinges.map(h=>new Vector4(...h))}}}
 }

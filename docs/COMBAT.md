@@ -51,7 +51,7 @@ The bow releases a fletched arrow from a deforming string. The crossbow has a se
 
 Set opponents individually in **Custom**. **Random** uses a separate opponent seed and **Every loop** changes their behavior for each take. Select a protector to place a dome around the formation. The dome can absorb 1–40 contacts or 50–1500 HP. A normal Crown projectile costs 8 HP and a heavy Cataclysm costs 150 HP. The shield meter and timeline use the chosen unit. One meteor spends the shield budget once even when several NPCs are under it.
 
-The **Barriers** library offers 213 choices. Each one is made of something and answers a blow in its own way: see [Shields](#shields). Group domes use Hex, Glass, Prism or Tide with the selected palette. Adjust the fracture duration from 0.35 to 3 seconds. Try [a volley against a shared dome](http://127.0.0.1:8080/?combat=volley&variant=fan&shots=20&enemies=4&protector=2&durability=hp&wardHp=100&shell=glass&fractureMs=2500&seed=702).
+The **Barriers** library includes [Storm Kite](REFRACTION.md) and the other catalogue shields. See [Shields](#shields) for how each material reacts to a hit. Group domes use Hex, Glass, Prism or Tide with the selected palette. Adjust the fracture duration from 0.35 to 3 seconds. Try [a volley against a shared dome](http://127.0.0.1:8080/?combat=volley&variant=fan&shots=20&enemies=4&protector=2&durability=hp&wardHp=100&shell=glass&fractureMs=2500&seed=702).
 
 **VFX** shares the library’s color wheel, five harmony choices and six palette presets. The wheel sets the full ramp. Edit a channel separately using its swatch. Recoloring updates the existing material uniforms while preserving playback position.
 
@@ -134,6 +134,24 @@ Weight lives in the motion. `gaits` in `src/combat/plan.js` give each element it
 A Sky Pillar is called in one shot. Stones around the caster lose their [weight](../src/combat/spell/levity.js), three arms of matter climb around them and bend into the sky, clouds wind up over the target and [an eye opens in them](../src/combat/spell/beam/heaven.js). Its light finds the one below, everything holds its breath, and the pillar comes down. Stones also rise around every ultimate spell of a staff.
 
 The action planner in `src/combat/plan.js` produces beats, targets and a stream of events in seconds. Keep release order for emitters and sort events by arrival for reactions. In `cast.js`, sample the actual actor pose at release and impact. Aim at the torso, shield or barrier. The slash is solved at 85% of the blade and its wake follows the segment between base and tip. A dodge leaves a path through the vacated position.
+
+### Sword timing
+
+Choose **Sword** and compare Chain, Rising, Dive and Thrust. A rising cut stays
+upward on either shoulder and a plunge finishes downward. The pawn shifts
+its weight before the wrist accelerates. A clean strike pauses briefly,
+a firm guard checks the blade, and an evasion lets the swing travel farther.
+When a group shield breaks, the protector holds through contact and releases
+the pose over 0.35 s. The covered allies recover personal guard and movement
+over the same interval.
+
+[Stroke profiles](../src/combat/swordMotion.js) solve the wrist, blade and
+weight shift in the attacker's local frame. Both hands and the weapon use
+the same [rig sockets](../src/actors/grip.js). [Defence windows](../src/combat/swordDefense.js)
+divide the interval between consecutive arrivals. This keeps the pawn in
+the same pose when seeking through a fast combination in either direction.
+The regression cases in [combat-motion.test.mjs](../tests/combat-motion.test.mjs)
+cover 60 and 120 Hz, mirrored contacts, retiming, group protection and framing.
 
 `runtime.js` combines the existing actor rig with new combat-specific geometry and materials. Shields come from `wards/`: `personal.js` places the ones that defenders hold, `dome.js` the one over a formation and `defenses.js` the walls that break. The renderer reads the same plan as the UI and MCP. The bounded volume shader in `volume.js`, used by blasts and the two specials, integrates density along the view ray, blends signed distance fields and tests depth against the first dense sample. The timeline and shader clocks can be sampled out of order. `crater.js` shares a cutout with the stage mesh and pools stones across repeated hits on a target. Terrain damage lasts for that take.
 

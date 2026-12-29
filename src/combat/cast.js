@@ -4,6 +4,7 @@ import {byBeat,byTarget} from './events.js'
 import {angular} from './math.js'
 import {intercept} from './groupWard.js'
 import {createWeapon} from './archery.js'
+import {cutSteps,edgeFraction,swordplay} from './swordMotion.js'
 import {createAngelMotion} from './angelMotion.js'
 import {createActor} from '../actors/index.js'
 import {clipPeak} from '../actors/clips.js'
@@ -33,7 +34,7 @@ function makeUnit(parent,name,style,weapon){
     motion.yaw=yaw
     motion.aimAt=options.aim
     motion.reverse=options.reverse
-    rig.update(sat(u),1)
+    rig.update(sat(u),1,undefined,options.adjust)
     rig.group.visible=true
     if(!options.deferWorld)rig.group.updateMatrixWorld(true)
   }
@@ -59,6 +60,7 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
   })
   const previous=new T.Vector3(),sweepAim=new T.Vector3(),handPosition=new T.Vector3()
   const poseEnemy=opponentPoses(plan,opponents,sky)
+  const swingSword=melee?swordplay(plan,moves):null
   function destination(o){
     if(o.screen){
       const b=plan.beats[o.screen.beat]
@@ -74,6 +76,7 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
   function strikeTime(b){return melee||special?moves[b.i][0].contact:b.release}
   function poseHero(t,b){
     if(angel)return angel(b,t)
+    if(swingSword)return swingSword(hero,b,t,approach(b,t,c.motion))
     const strike=strikeTime(b),peak=clipPeak(b.clip)
     const {p,u,visibility}=approach(b,t,c.motion)
     const prior=b.i?plan.beats[b.i-1].yaw:b.yaw
@@ -97,25 +100,12 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
     const prep=Math.sin(wind*Math.PI)
     p[0]+=(Math.sin(heading)*(-.22*prep+(u<1?0:.14*Math.sin(Math.PI*finish))))*b.power
     p[1]+=.04*Math.sin(7*t)+.06*prep
-    if(c.variant==='plunge'){
-      const jump=Math.sin(Math.PI*wind**1.53)
-      p[1]+=jump*1.94*b.power
-      p[0]-=jump*.83*Math.sin(heading)
-      p[2]-=jump*.83*Math.cos(heading)
-    }
-    if(c.variant==='drive'||c.variant==='rise'){
-      const crouch=Math.sin(Math.PI*wind)
-      p[1]-=.22*crouch
-      p[0]-=crouch*(c.variant==='drive'?.92:.27)*Math.sin(heading)
-    }
     // Wound up like a spring, thrown after the spell and kicked back by it.
     const since=t-strike,coil=smooth(wind/.75)*(1-smooth((wind-.86)/.14)),thrown=smooth((wind-.86)/.14)*Math.exp(-Math.max(0,since)*9)
     const kick=since>0?smooth(since/.06)*Math.exp(-since*5.5)*b.power*(blade?.5:c.type==='beam'?.22:ranged?.3:1):0
-    const lean=melee?0:-.15*coil+.2*thrown-.17*kick
-    if(!melee){
-      const back=.17*coil+.3*kick
-      p[0]-=back*Math.sin(heading);p[2]-=back*Math.cos(heading);p[1]-=.07*coil
-    }
+    const lean=-.15*coil+.2*thrown-.17*kick
+    const back=.17*coil+.3*kick
+    p[0]-=back*Math.sin(heading);p[2]-=back*Math.cos(heading);p[1]-=.07*coil
     if(c.motion==='dash')p[1]-=.13*Math.sin(u*Math.PI)
     if(!blade)p[2]+=.08*prep*b.lane
     if(sweep)sweepAim.fromArray(aim)
@@ -170,7 +160,7 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
     if(melee||special){
       if(special)b.angel.impactY=0
       poseHero(strikeTime(b),b)
-      const contact=hero.point('weapon_base').lerp(hero.point('weapon_tip'),.85)
+      const contact=hero.point('weapon_base').lerp(hero.point('weapon_tip'),edgeFraction)
       previous.fromArray(b.target).sub(contact)
       b.stance=b.stance.map((x,k)=>x+previous.getComponent(k))
       if(special){
@@ -237,10 +227,16 @@ export function createCast(plan,group,colors,moves=byBeat(plan)){
   }
   if(blade)for(const b of plan.beats){
     const at=strikeTime(b),wind=at-b.ready
-    b.cutStart=at-wind*.31
-    b.cutEnd=at+.115
-    b.path=Array.from({length:37},(_,j)=>capture(b,b.cutStart+(b.cutEnd-b.cutStart)*j/36))
-    const a=b.path[14].tip,delta=b.path[20].tip.clone().sub(a)
+    if(!melee){
+      b.cutStart=at-wind*.31
+      b.cutEnd=at+.115
+    }
+    const n=melee?cutSteps:36
+    b.path=Array.from({length:n+1},(_,j)=>capture(b,b.cutStart+(b.cutEnd-b.cutStart)*j/n))
+    const edge=({base,tip})=>base.clone().lerp(tip,edgeFraction)
+    const k=b.stroke?.index
+    const delta=melee?edge(b.path[k]).sub(edge(b.path[k-1])):b.path[20].tip.clone().sub(b.path[14].tip)
+    if(melee)b.stroke.direction=delta.normalize()
     const heading=moves[b.i][0].side
     b.tilt=Math.atan2(delta.y,delta.dot(heading))
   }

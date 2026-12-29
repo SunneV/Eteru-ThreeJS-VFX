@@ -5,6 +5,7 @@ import {filters as noFilters,queryCards,variations} from '../catalog/groups.js'
 import {ARCHETYPES,ROLES,TYPES,taxonomyOf} from '../catalog/taxonomy.js'
 import {toDoc} from '../core/document/adapter.js'
 import {forms} from '../core/forms.js'
+import {controlsOf} from '../core/registry.js'
 import {formOfVersion,versionsOf} from '../catalog/versions.js'
 import {contextTags,fitsContext,CONTEXT_FILTERS} from '../catalog/contextFilters.js'
 
@@ -29,6 +30,7 @@ export const publishedDoc=e=>{
 
 export function entryOf(e){
   const t=taxonomyOf(e)
+  const seedDecides=forms[e.form]??controlsOf(e).seedPlan?.(e)
   return {
     ref:'fx:'+e.id,id:e.id,key:keyOf(e.id),level:t.level,
     name:e.short,description:e.name,summary:t.summary,action:contextTags(e).action,context:contextTags(e),
@@ -37,8 +39,13 @@ export function entryOf(e){
     scale:t.scale,playback:t.playback,collection:t.collection,
     family:t.family,tags:t.tags,palette:e.colors,
     seconds:+(e.duration/e.energy).toFixed(3),variants:variations(e).length,
-    ...(versionsOf(e.id).length>1?{versions:versionsOf(e.id).slice(1).map(v=>({version:v,form:formOfVersion(e.id,v),seedDecides:forms[formOfVersion(e.id,v)]}))}:{}),
-    ...(e.form?{form:e.form,seedDecides:forms[e.form]}:{})
+    ...(versionsOf(e.id).length>1?{versions:versionsOf(e.id).slice(1).map(version=>{
+      const form=formOfVersion(e.id,version)
+      return {version,form,seedDecides:structuredClone(forms[form])}
+    })}:{}),
+    ...(e.form?{form:e.form}:{}),
+    // Public search results must never expose the generator's mutable ranges.
+    ...(seedDecides?{seedDecides:structuredClone(seedDecides)}:{})
   }
 }
 

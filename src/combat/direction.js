@@ -71,6 +71,16 @@ function framingPlanes(framing,aspect,yaw,pitch,fov){
   return {include,finish}
 }
 
+// Reserve the whole upper arc around the fighter. Following the tip
+// itself would yank the camera down during the fastest part of a cleave.
+function overhead(include,t,b,cast){
+  if(!b.stroke||b.clip!=='sword_overhead_cleave')return
+  const lift=smooth((t-b.ready)/(b.cutStart-b.ready))*(1-smooth((t-b.cutStart)/(b.cutEnd-b.cutStart)))
+  if(lift<=0)return
+  const p=cast.hero.rig.group.position
+  include(p.x,p.y+1.05+.89*lift,p.z,1.38)
+}
+
 function overview(t,b,shots,plan,cast,framing,aspect){
   const e=shots[0],crowd=plan.enemies.length>3
   const pitch=e.landing?.17:crowd?.43:.33
@@ -81,6 +91,7 @@ function overview(t,b,shots,plan,cast,framing,aspect){
   // Falling, dodging and knockback can carry a fighter beyond the formation.
   const hero=cast.hero.rig.group.position
   include(hero.x,hero.y+1.05,hero.z,1.38)
+  if(plan.config.variant==='plunge')overhead(include,t,b,cast)
   for(const unit of cast.opponents){
     const p=unit.rig.group.position
     include(p.x,p.y+1.05,p.z,1.38)
@@ -146,6 +157,7 @@ function touchdown(t,b,shots,plan,cast,framing,aspect){
   include(end.x,end.y,end.z,Math.max(2.55*Math.max(near,.8)+rise*.78,strikeOf(e,plan.config).reach*(.72+.1*rise)*near))
   if(e.blastRadius)include(end.x,end.y,end.z,e.blastRadius)
   if(plan.config.type==='slash')include(b.stance[0],1.12,b.stance[2],1.77)
+  overhead(include,t,b,cast)
   for(const shot of shots){
     const p=cast.opponents[shot.target].rig.group.position
     if(!shot.groupWard)include(p.x,p.y+1,p.z,1.65)

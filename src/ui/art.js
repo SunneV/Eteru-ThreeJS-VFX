@@ -140,6 +140,15 @@ Object.assign(icons,{
     paint('M31 12C26 22 15 29 15 39Q19 27 39 29Z','#8ce4ef')+
     shape('M18 37Q18 32 27 25Q24 31 23 37Q20 42 18 37Z',white,'none')+
     dot(21,44,2.6)+line('M36 55Q44 54 48 46','#a5eeff',2.6)+glint(47,17,.75,'#eefaff'),
+  wing:
+    [0,1].map(side=>group(side?'translate(64 0) scale(-1 1)':'translate(0 0)',
+      shape('M32 36C25 22 17 10 6 9Q1 28 16 35Q6 42 13 53C19 59 28 50 32 36Z','#372654',ink,2.7)+
+      paint('M28 34Q14 32 10 15C20 18 24 24 28 34Z','#56dada')+
+      paint('M24 33C16 33 9 28 8 22Q15 31 24 33Z','#98fbeb')+
+      paint('M28 37Q14 36 14 46Q21 55 28 37Z','#ba93fc')+
+      dot(19,43,3,'#554381')+dot(19,43,1.67,glow)+dot(8,13,1.56,white)+
+      line('M32 29Q30 19 25 15',ink,2.3)+dot(25,15,2.1,honey))).join('')+
+    oval(32,37,2.64,10,gold,{width:2.4})+dot(32,29,3.8,ink)+dot(31.3,28.5,1.5,glow),
   leaf:
     shape('M13 49Q0 24 29 17Q44 14 54 5Q64 37 43 50Q26 61 13 49Z','#548736',ink,3.05)+
     paint('M13 46Q4 27 28 19Q46 15 53 8Q46 31 13 46Z','#a0cf4e')+

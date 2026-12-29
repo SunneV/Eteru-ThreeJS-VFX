@@ -46,15 +46,11 @@ const sampling=`
     uniform sampler2D image,m1,m2,m3,m4;
     uniform vec2 inv;
     uniform float exposure,glare,hot,phase,alphaMode,mode,impact,rush,fringe,softness,facets,sat,grade,vignette,outline,bands,economy,whiteout,bloomSpike,exposureBoost,impactInk,inkFlip,fadeBlack;
-    float hash21(vec2 p){
-      vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
-      p3+=dot(p3,p3.yzx+33.33);
-      return fract((p3.x+p3.y)*p3.z);
-    }
+    ${contactStreak}
     float noise(vec2 p){
       vec2 f=fract(p),i=floor(p);
       f=f*f*(3.-2.*f);
-      return mix(mix(hash21(i),hash21(i+vec2(1.,0.)),f.x),mix(hash21(i+vec2(0.,1.)),hash21(i+1.),f.x),f.y);
+      return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+1.),f.x),f.y);
     }
     vec3 wide(sampler2D tex,vec2 uv,float radius){
       vec2 r=inv*radius;
@@ -63,7 +59,6 @@ const sampling=`
     }
     ${optics}
     ${pressedAir}
-    ${contactStreak}
     ${surroundings}
     ${shafts}
     vec3 film(vec3 c){
@@ -135,7 +130,7 @@ const toneAndAlpha=`
       }else{
         float falloff=smoothstep(.17,.79,length(uv-.5));
         light=film((light+halo)*(1.-.23*vignette*falloff*falloff));
-        light+=.0023*(hash21(gl_FragCoord.xy)-.5);
+        light+=.0023*(hsh(gl_FragCoord.xy)-.5);
       }
       gl_FragColor=vec4(max(light,vec3(0.)),alpha);
       #include <colorspace_fragment>`

@@ -22,12 +22,15 @@ export function createStrikes(group,c,plan,colors){
   group.add(root)
   const tones={shade:colors[0],body:colors[1],edge:colors[2],core:colors[3],accent:accentOf(colors,c.skin)}
   const slots=createSlots(c,plan),nature=natureOf(c.skin),form=formOf(c)
-  const special=c.type==='special'
+  const special=c.type==='special',melee=c.type==='slash'
+  // Blades scatter hot dust at ankle height. Keep the struck silhouette
+  // readable through the next backswing, even with repeated fire hits.
+  const trail=melee?{...nature,plume:{...nature.plume,rise:.36,cap:.22,tall:.65,cover:.77,cool:4.7}}:nature
   const scars=special?null:createScars(root,slots,tones,c,nature),ball=!special&&domes(c,nature)
   const layers=[]
   // The bird brings its own fire. What it lacks is the soot that rolls out of
   // it and the stones that fly in front of the light.
-  if(!special||slots.strikes.length)layers.push(createRubble(root,slots,tones,c.compact,nature,c.skin),createPlume(root,slots,tones,c.compact,nature,ball?.09:0))
+  if(!special||slots.strikes.length)layers.push(createRubble(root,slots,tones,c.compact,nature,c.skin),createPlume(root,slots,tones,c.compact,trail,ball?.09:0))
   if(!special)layers.push(createCrown(root,slots,tones,c.compact,nature),createSpikes(root,slots,tones,c.compact,nature,form),createEmbers(root,slots,tones,c.compact,nature),createFlash(root,slots,tones,nature))
   if(ball)layers.push(createDome(root,slots,tones,c.compact,nature,c))
   // Only what flies along the ground goes around a body. What falls on it from
@@ -38,6 +41,10 @@ export function createStrikes(group,c,plan,colors){
   // The two specials have their own blow. They only share the darkness before
   // it and the light that stands in the dust after it.
   const marks=strikeMarks(c,special?plan.events.filter(e=>e.end&&!e.index&&e.defense!=='evade').map(e=>({e,mode:0})):slots.strikes,nature,ball)
+  if(melee)for(const m of marks){
+    m.force*=.42
+    m.shake*=.23
+  }
   const post=strikePost(marks,nature),still=camera=>camera
   const air=t=>{
     const {hush=0,shaft=0,contact}=post(t)??{}
@@ -47,9 +54,11 @@ export function createStrikes(group,c,plan,colors){
     const active=slots.update(t)
     for(const s of active){
       // A cut opens along its blade, a wave along its crest.
-      const wide=c.type==='slash'?.34:c.type==='wave'?.2:0,k=s.index%slots.uniforms.uSweep.value.length
+      const wide=melee?.21:c.type==='wave'?.2:0,k=s.index%slots.uniforms.uSweep.value.length
       sweep.set(0,0,0)
-      if(wide)sweep.copy(s.e.side).multiplyScalar(s.reach*wide).setY(s.reach*wide*.45*Math.sin(s.turn))
+      const cut=plan.beats[s.e.beat]?.stroke?.direction
+      if(cut)sweep.copy(cut).multiplyScalar(s.reach*wide)
+      else if(wide)sweep.copy(s.e.side).multiplyScalar(s.reach*wide).setY(s.reach*wide*.45*Math.sin(s.turn))
       slots.uniforms.uSweep.value[k].copy(sweep)
       const axis=form.line==='cut'?sweep.normalize():s.e.heading
       slots.uniforms.uLine.value[k].set(axis.x,axis.y,axis.z,form.stretch)

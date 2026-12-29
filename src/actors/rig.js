@@ -91,7 +91,7 @@ function poseFor(cfg,tNorm){
 function applyFrame(skel,cfg,pose,tSec,duration){
   const dt=.033
   const prevNorm=Math.min(1,Math.max(0,tSec-dt)/duration)
-  const useVelocity=cfg.motionSeconds===duration
+  const useVelocity=cfg.motionSeconds===duration||pose.stroke
   const previous=useVelocity?null:tSec>1e-4?
     sampleRootPosition(cfg.motions,prevNorm,cfg.rootPos,cfg.rootRot,cfg.motionSeconds):pose.rootPosition
   skel.frame.apply(skel,pose,previous,dt,tSec,cfg.seedHash)
@@ -186,10 +186,11 @@ export function createActor(spec,opts={}){
     frameDuration=dur
   }
 
-  function update(tSec=0,duration=defaultDuration,windMag=0.45){
+  function update(tSec=0,duration=defaultDuration,windMag=0.45,adjust){
     curT=Math.max(0,tSec)
     curDuration=Math.max(1e-5,duration||defaultDuration)
     const pose=stand(Math.min(1,curT/curDuration))
+    adjust?.(pose)
     applyPose(visual,pose)
     direct?.(visual,curT)
     prepare?.(curT)

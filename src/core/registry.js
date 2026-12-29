@@ -118,7 +118,9 @@ export function registerLoader(key,kindList,load){
 }
 const isPackRuntime=v=>v&&typeof v==='object'&&typeof v.key==='string'&&Array.isArray(v.kinds)
 function collectRuntimes(mod){
-  if(!mod)return []
+  // Only containers can hold runtimes. Enumerating a shader string yields
+  // one-character strings, each of which would enumerate itself forever.
+  if(!mod||typeof mod!=='object')return []
   if(isPackRuntime(mod))return [mod]
   if(Array.isArray(mod))return mod.filter(isPackRuntime)
   const out=[]

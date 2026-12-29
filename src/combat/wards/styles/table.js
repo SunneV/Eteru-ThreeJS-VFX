@@ -116,6 +116,8 @@ const table={
   'prism:tidal-wall':both('water',{set:'mirrors',seats:'comb',skin:'aqua',size:1},'wave'),'psyche:wrist-barrier':both('hush','coins','eye'),'psyche:protection-sphere':both('bubble','spores','disc'),
   'pyre:gale-wall':of('fire','wave',{grain:2.5}),'pyre:cooling-dome':both('cloud','iris','disc'),'pyre:reactor-shield':both('magnet','cells','disc'),
   'ritual:frozen-bastion':both('cloud','crystals','disc'),'ritual:spiny-bastion':solid('thorns'),'ritual:shield-of-seven-vows':both('script',{set:'shields',seats:'crown',size:.62},'heater',{letters:1}),'ritual:the-last-wall':both('fire','plates','wall'),
+  // Refraction
+  'refraction:storm-kite':both('storm',{set:'plates',seats:'bloom',size:.82},'diamond'),
   // Siege, space
   'siege:aegis-reversal':both('force','mail','disc'),'siege:battery-splitter':both('storm',{set:'mirrors',seats:'crown',size:.7},'disc'),'siege:double-guard':both('blood',{set:'shields',seats:'helix',size:1.9},'heater'),
   'siege:broken-bulwark':both('fire',{set:'bricks',move:'scatter',skin:'crust'},'wall'),'siege:ice-fan':solid({set:'crystals',seats:'fan',size:.85}),'siege:pike-wall':solid('pikes'),

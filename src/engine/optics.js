@@ -1,6 +1,9 @@
+import {classicHash21} from '../core/glsl/hash.js'
+
 // Only the affected frames sample along the ray to a world-space contact.
 // The inner disk remains in focus on both landscape and portrait screens.
 export const contactStreak=/* glsl */`
+  ${classicHash21}
   uniform vec3 impactRay;
   vec3 impactLens(vec2 uv,vec3 light){
     if(impactRay.z<.001||alphaMode>.5)return light;
@@ -10,7 +13,7 @@ export const contactStreak=/* glsl */`
     // other end of the arena must not turn into a row of copies.
     float k=min(1.,impactRay.z*smoothstep(.05,.34,r)*(1.-.72*smoothstep(.42,1.05,r)));
     vec2 v=ray*(.085*k);
-    float shift=hash21(gl_FragCoord.xy+floor(phase*60.)*7.)*.125;
+    float shift=hsh(gl_FragCoord.xy+floor(phase*60.)*7.)*.125;
     vec3 streak=vec3(0.);
     for(int i=0;i<8;i++)streak+=texture2D(image,uv-v*(float(i)*.125+shift)).rgb;
     return mix(light,streak*.125,.8*k);
@@ -52,7 +55,7 @@ export const shafts=/* glsl */`
   vec3 lightShafts(vec2 uv){
     if(shaft<.002||impactRay.z<.001||alphaMode>.5||economy>.5)return vec3(0.);
     vec2 ray=impactRay.xy-uv;
-    float r=length(ray*vec2(inv.y/inv.x,1.)),shift=hash21(gl_FragCoord.xy+floor(phase*60.)*5.);
+    float r=length(ray*vec2(inv.y/inv.x,1.)),shift=hsh(gl_FragCoord.xy+floor(phase*60.)*5.);
     vec3 sum=vec3(0.);
     float w=1.;
     for(int i=0;i<14;i++){

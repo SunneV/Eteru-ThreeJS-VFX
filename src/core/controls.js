@@ -24,7 +24,7 @@ export function studyClip(start,pool){
 
 // The world beyond a portal or rift.
 export const portalRows=[select('realm','Beyond the portal',['Void','Ringed planet','Sunken city','Event horizon']),
-  ...when(s=>s.realm,range('depth')),range('aperture')]
+  ...when(s=>s.realm!=null,range('depth')),range('aperture')]
 
 // Measurement labels of the shared size and motion ranges by material
 // (controls.measure). The stored fields keep one schema for every kind.

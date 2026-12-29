@@ -78,6 +78,14 @@ export function createActionGrip(){
     skel.hilt.quaternion.slerp(identity,1-brace)
   }
   function cut(skel,pose){
+    if(pose.stroke){
+      const {palm,free}=pose.stroke
+      place(skel.sockets.hand_R,pose,palm.x,palm.y,palm.z)
+      place(skel.sockets.hand_L,pose,free.x,free.y,free.z)
+      axis.copy(pose.stroke.axis)
+      orient(skel.hilt)
+      return
+    }
     const u=pose.clipPhase,peak=clipPeak(pose.clip),sign=pose.reverse?-1:1
     const strike=smooth(peak-.14,peak+.14,u)
     const wind=smooth(0,peak-.15,u),recover=smooth(peak+.16,1,u)

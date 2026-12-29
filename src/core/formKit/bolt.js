@@ -33,7 +33,9 @@ uniform vec3 deep,body,glow;
 vec4 paint(Hit h){
   float p=powerOf(h.seat,h.trait,h.uv.y);
   if(p<=.004)discard;
-  float x=abs(h.uv.x*2.-1.),beads=.55+.9*lattice(vec3(h.uv.y*46.,h.trait.x*31.,p*3.));
+  // At a thin triangle edge interpolation can overshoot by a few ulps.
+  // Keep the bases of both fractional powers nonnegative before bloom.
+  float x=min(1.,abs(h.uv.x*2.-1.)),beads=.55+.9*lattice(vec3(h.uv.y*46.,h.trait.x*31.,p*3.));
   float core=smoothstep(.13,.02,x)*beads,sheath=pow(1.-x,3.4)*(.45+.55*beads),halo=pow(1.-x,1.6);
   vec3 col=mix(body,glow,.75)*core*1.5+body*sheath*.62+deep*halo*.24;
   return vec4(col*p,min(1.,(core+sheath+halo*.3)*p));

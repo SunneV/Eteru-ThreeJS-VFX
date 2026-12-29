@@ -12,7 +12,7 @@ const fastLife=1.7
 // Reach of a strike in metres. A person is two metres tall, and a blow that
 // barely covers the person it hits reads as a spark.
 const powers={quick:2.5,normal:3.3,heavy:4.7,ultimate:6.6}
-const shares={slash:.92,wave:1,beam:.9,lightning:.92,orb:1,volley:.52,bow:.62,crossbow:.66,meteor:1.5,special:1.45}
+const shares={slash:.49,wave:1,beam:.9,lightning:.92,orb:1,volley:.52,bow:.62,crossbow:.66,meteor:1.5,special:1.45}
 // What the light turns to at its tips, as a turn of the hue of the body.
 // Far enough to be a second colour, near enough to belong to the same light.
 const turns={fire:-.018,wind:.085,light:-.075,ice:.085,eclipse:-.14,lunar:.07}
@@ -59,7 +59,8 @@ export function createSlots(c,plan){
   // stay three storms, not one white wall.
   for(const s of strikes){
     const near=strikes.filter(o=>Math.abs(o.e.contact-s.e.contact)<.12&&o.e.end.distanceTo(s.e.end)<s.reach*2).length
-    s.share=near**-.62
+    // A close cut must leave room for the shoulders to recoil in the same frame.
+    s.share=near**-.62*(c.type==='slash'?.59:1)
     // A shield is the hero of its hit: the strike opens in front of it, on the
     // side of whoever struck, and leaves the light to it.
     s.ahead=s.mode?.38:0
@@ -81,7 +82,8 @@ export function createSlots(c,plan){
       uniforms.uAxis.value[k].set(d.x,d.y,d.z,s.reach)
       // The longer a beam or a storm holds, the longer its strike keeps going.
       uniforms.uCast.value[k].set(s.mode,s.seed,sat(1-Math.max(0,age-s.e.hold)/fastLife),s.e.hold)
-      uniforms.uShare.value[k]=s.share
+      const flare=c.type==='slash'?.43+.57*Math.exp(-Math.max(0,age-.025)*26):1
+      uniforms.uShare.value[k]=s.share*flare
       active.push(s)
     }
     return active

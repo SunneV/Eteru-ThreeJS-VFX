@@ -11,6 +11,9 @@ const hairs={fire:{count:30,width:[.07,.1],drift:.5},ice:{count:16,width:[.03,.0
 // The way of the blade was taken down when the fight was made. uSwing: which
 // beat, when the cut starts, how long it takes, the power of the blow.
 export function createSwing(group,plan,tones,skin,{compact=false}={}){
+  // A thrust leaves a short spear of light. A broad sheet behind the
+  // wrist would obscure the head on the return side of a combo.
+  const thrust=plan.config.variant==='drive'
   const steps=plan.beats[0].path.length,data=new Float32Array(steps*2*plan.beats.length*4)
   const p=new T.Vector3()
   plan.beats.forEach((b,i)=>{
@@ -55,12 +58,12 @@ export function createSwing(group,plan,tones,skin,{compact=false}={}){
         if(uSwing.x<0.){nowhere();return;}
         // The first copy is the cut, the second a thin shell further out.
         float n=floor(aOrder*2.),end=uSwing.y+uSwing.z,now=min(uTime-.012*n,end),f=1.-position.y;
-        float span=(${skin==='lunar'?'.26':'.2'}+.06*n)*(.7+.3*uSwing.w),when=max(uSwing.y,now-f*span),age=now-when;
+        float span=(${thrust?'.046':skin==='lunar'?'.26':'.2'}+${thrust?'.012':'.06'}*n)*(.7+.3*uSwing.w),when=max(uSwing.y,now-f*span),age=now-when;
         gone=clamp((uTime-end)/(${last[skin].toFixed(2)}*uSwing.w),0.,1.);
         if(uTime<=uSwing.y||gone>=1.){nowhere();return;}
         vec3 base;vec4 tip;bladeAt(when,base,tip);truly(now,age,base,tip);
         down=f*min(1.,(now-uSwing.y)/span);
-        float inner=mix(.12,.97,pow(max(0.,down),.75)),v=mix(1.,inner,position.x);
+        float inner=mix(${thrust?'.46':'.12'},.97,pow(max(0.,down),.75)),v=mix(1.,inner,position.x);
         vec3 out1=tip.xyz-base;
         float open=n*.1*(1.+2.*down)+(1.-exp(-(uTime-when)*9.))*.2;
         vec3 at=base+out1*(mix(v,1.-.16*position.x,n)+open);
@@ -89,7 +92,7 @@ export function createSwing(group,plan,tones,skin,{compact=false}={}){
         if(uSwing.x<0.){nowhere();return;}
         vec4 r=fract(aSeed*vec4(1.,1.7,2.3,3.1)+uSwing.x*.37+aSeed.wxyz*.6);
         float end=uSwing.y+uSwing.z,now=min(uTime-.02*r.y*r.y,end),f=1.-position.y,lane=${skin==='light'?'mix(.4,1.06,aOrder)':'1.09-.75*r.x*r.x'};
-        float span=(.07+.17*r.z)*(.35+.65*lane)*(.75+.25*uSwing.w),when=max(uSwing.y,now-f*span),age=uTime-when;
+        float span=(${thrust?'.027+.036':'.07+.17'}*r.z)*(.35+.65*lane)*(.75+.25*uSwing.w),when=max(uSwing.y,now-f*span),age=uTime-when;
         life=clamp((uTime-end)/(${last[skin].toFixed(2)}*uSwing.w*(.5+.5*r.w)),0.,1.);
         if(now<=uSwing.y+.004||life>=1.){nowhere();return;}
         vec3 base,b2;vec4 tip,t2;bladeAt(when,base,tip);truly(now,now-when,base,tip);

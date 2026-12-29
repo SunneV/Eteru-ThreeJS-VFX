@@ -70,11 +70,10 @@ export function chooseDefense(enemy,beat){
 // Mix slow weight shifts with one short feint during the attacker's wind-up.
 // Both the beat envelope and the contact envelope reach zero at their seams.
 // Movement is bounded per lane and is sampled directly, never integrated.
-export function moveEnemy(o,t,b,pos,drift,yaw){
+export function moveEnemy(o,t,b,pos,drift,yaw,release=o.covered?0:1){
   const {home,brain}=o.enemy
   if(!brain||drift<=0)return pos
-  const guard=brain.protector||o.covered
-  const mobility=guard?(brain.protector?.08:.36):1
+  const mobility=brain.protector?.08:.36+.64*release
   const phase=t*brain.tempo+brain.phase
   const u=sat((t-b.start)/Math.max(.001,b.release-b.start))
   const peak=brain.feintAt

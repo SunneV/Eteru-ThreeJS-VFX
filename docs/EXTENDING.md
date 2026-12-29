@@ -1,6 +1,6 @@
 # Extending Eteru VFX
 
-**Eteru VFX** is structured so custom presets and standalone effect packs can be added without modifying built-in effect IDs (`1..5058`), existing project files or central code (engine, camera, catalog, editor).
+**Eteru VFX** keeps published effect IDs in [ids.lock.json](../ids.lock.json). Append new presets and packs so existing IDs and saved projects remain stable.
 
 ## Document Model (`eteru-vfx/1`)
 
@@ -58,7 +58,7 @@ A creature is one mass. [flesh.js](../src/core/geometry/flesh.js) melts capsules
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/fireweed/index.js`. It exports:
-   - `fireweedCatalog()` — the preset records, IDs from the next free ID (`5059` after the built-in release), `cat` set to the category key (see below), and only parameters declared in `params`.
+   - `fireweedCatalog()` — the preset records, starting at the first free ID after the last entry in `ids.lock.json`, with `cat` set to the category key (see below) and only parameters declared in `params`.
    - `fireweed(group, recipe)` — fills the Three.js `group` and returns a pure deterministic update `(time, windX, windZ) => void` reading `recipe.<param>` instead of `recipe.id`.
 2. Write the **light** descriptor `src/packs/fireweed/pack.js`:
    ```js
@@ -82,8 +82,9 @@ A creature is one mass. [flesh.js](../src/core/geometry/flesh.js) melts capsules
      kinds:[defineRuntime({kind:'fireweed',render:fireweed,camera:{rig:'particles'},look:{glow:2}})]})
    ```
 4. Append the pack to `src/packs/index.js` (`import fireweed from './fireweed/pack.js'` and the list entry) **and** its runtime to `src/packs/runtime.js` (`import fireweed from './fireweed/runtime.js'` and the list entry). Append only: the order in `src/packs/index.js` fixes the legacy category numbers of saved projects.
-5. Lock the new IDs: `node scripts/ids.mjs --append` adds them to `ids.lock.json` with the key `<pack>:<slug>`.
-6. Run the gates below (`recordKeys` must stay `0`, `validate(toDoc(record))` must pass).
+5. Register the lazy loader in [src/loaders.js](../src/loaders.js) and its browser bundle in [scripts/assets.mjs](../scripts/assets.mjs). Use [Refraction](REFRACTION.md) or [Butterflies](BUTTERFLIES.md) to trace a seeded form from its catalogue entry to the runtime.
+6. Lock the new IDs. `node scripts/ids.mjs --append` adds them to `ids.lock.json` with the key `<pack>:<slug>`.
+7. Run the gates below (`recordKeys` must stay `0`, `validate(toDoc(record))` must pass).
 
 ### Categories
 

@@ -6,6 +6,12 @@ import {ensureKinds,isKindLoaded} from '../src/loaders.js'
 import {allKinds,kindsOf,packKeyForKind,runtimeOf} from '../src/core/registry.js'
 import {effects} from '../src/catalog/collection.js'
 
+test('shader strings exported alongside a runtime stay opaque to the lazy loader',async()=>{
+  await ensureKinds(['butterflies'])
+  assert.equal(isKindLoaded('butterflies'),true)
+  assert.equal(typeof runtimeOf('butterflies').render,'function')
+})
+
 test('the studio can load the code of every effect in the library',async()=>{
   const used=[...new Set(effects.flatMap(kindsOf))],missing=[]
   for(const kind of used){
