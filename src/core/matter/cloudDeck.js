@@ -7,8 +7,10 @@ import {grit,gritTile} from './grit.js'
 // big can fly in it and what shines lights it from the inside. What flies before
 // a flash is seen as a black shape. `tops`: metres its upper side goes up and
 // down, for a take that also looks at it from above. `uniforms` holds uFlash, the strongest light
-// (place, power), uT in seconds and the colours of the effect.
-const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170}
+// (place, power), uT in seconds and the colours of the effect. `second`: a light
+// beside it, uOther with its colour uOtherTint, so two never take turns. `full`:
+// the less, the more of the sky is covered.
+const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170,full:.40}
 const vertex=`
 varying vec3 vAt,vEye;
 varying float vDeep;
@@ -23,15 +25,15 @@ void main(){
   #endif
 }`
 const vec=a=>`vec3(${a.map(v=>v.toFixed(1)).join()})`
-const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops})=>depthSource+grit+`
+const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops,full,second})=>depthSource+grit+`
 varying vec3 vAt,vEye;
 varying float vDeep;
 uniform vec4 uFlash,uHole;
 uniform vec4 uWindow;
 uniform float uT;
 uniform vec3 deep,body,glow;
-const vec3 LOW=${vec(LOW)},HIGH=${vec(HIGH)};
-const float FLOOR=${FLOOR.toFixed(1)};
+${second?'uniform vec4 uOther;\nuniform vec3 uOtherTint;\n':''}const vec3 LOW=${vec(LOW)},HIGH=${vec(HIGH)};
+const float FLOOR=${FLOOR.toFixed(1)},FULL=${full.toFixed(3)};
 float cloud(vec3 p,bool fine){
   vec3 aside=(p-uHole.xyz)*vec3(1.,.7,1.);
   float hole=length(aside)+1e-3,open=uHole.w;
@@ -42,14 +44,15 @@ float cloud(vec3 p,bool fine){
   }
   vec3 q=p*vec3(.036,.052,.036)+vec3(uT*.013,0.,uT*.006);
   vec4 a=grit(q),b=grit(q*2.3+(a.yzw-.5)*1.1+4.);
-  float n=.56*a.x+.44*(1.-abs(2.*b.x-1.));
+  // Round heaps with creases between them, not a marble of thin veins.
+  float n=.56*a.x+.44*min(1.,abs(2.*b.x-1.)*1.7);
   // Its floor hangs down in heavy bags.
-  float floor1=FLOOR+3.+13.*a.z*a.z,d=(n-.44)*4.4+smoothstep(0.,16.,p.y-floor1)*.55;
+  float floor1=FLOOR+3.+13.*a.z*a.z,d=(n-FULL)*3.6+smoothstep(0.,16.,p.y-floor1)*.55;
   d*=smoothstep(-1.,5.,p.y-floor1);
   // Rags hang under it, torn off by the wind.
-  d=max(d,(.75*a.x+.25*b.x-.50)*2.3*smoothstep(LOW.y,LOW.y+9.,p.y)*smoothstep(FLOOR+8.,FLOOR-2.,p.y));
+  d=max(d,(.45*a.x+.55*min(1.,abs(2.*b.x-1.)*1.7)-.52)*1.5*smoothstep(LOW.y,LOW.y+9.,p.y)*smoothstep(FLOOR+8.,FLOOR-2.,p.y));
   if(d<=0.)return 0.;
-  if(fine){vec4 c=grit(q*6.1+(b.yzw-.5)*1.5+vec3(0.,-uT*.03,0.));d-=.70*(1.-abs(2.*c.x-1.))*(1.-.35*min(1.,d));if(d>0.&&d<.9)d-=.34*grit(q*14.+c.yzw).x;}
+  if(fine){vec4 c=grit(q*6.1+(b.yzw-.5)*1.5+vec3(0.,-uT*.03,0.));d-=.62*(1.-min(1.,abs(2.*c.x-1.)*1.7))*(1.-.35*min(1.,d));if(d>0.&&d<.9)d-=.34*grit(q*14.+c.yzw).x;}
 ${tops?`  // Its top is a sea of towers and valleys.
   vec4 t1=grit(vec3(p.xz*.0085,uT*.002)),t2=grit(vec3(p.xz*.027+t1.yz*.5,uT*.005));
   float top1=HIGH.y-5.-${tops.toFixed(1)}*smoothstep(.56,.26,.68*t1.x+.32*t2.x);
@@ -80,7 +83,9 @@ void main(){
     vec3 way=uFlash.xyz-p;
     float l2=dot(way,way),high=smoothstep(FLOOR,HIGH.y,p.y);
     // The moon over it, the dark valley under it.
-    vec3 col=mix(${dark},${pale},high*(.35+.65*smoothstep(.1,.9,1.-rho)))*(1.25-.85*min(1.,rho));
+    // What lies above it takes the moon away: bright rims, black bellies.
+    float over1=exp(-2.1*cloud(p+vec3(-1.9,5.4,-2.6),false));
+    vec3 col=mix(${dark},${pale}*1.75,over1*(.30+.70*high)*(.35+.65*smoothstep(.1,.9,1.-rho)))*(1.25-.85*min(1.,rho));
 ${tops?`    // From above its towers stand in the light of the moon.
     if(vEye.y>FLOOR+6.){const vec3 MOON=vec3(0.,.36,-.933);float shade=exp(-1.5*cloud(p+MOON*5.,false)-1.1*cloud(p+MOON*13.,false));col=mix(vec3(.010,.014,.024),vec3(.215,.262,.350),shade*high)*(1.15-.35*min(1.,rho));}
 `:''}    if(uFlash.w>.003){
@@ -89,7 +94,12 @@ ${tops?`    // From above its towers stand in the light of the moon.
       float shade=exp(-3.4*cloud(p+way*(6.5/(sqrt(l2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1));
       col+=(tone*(.02+.98*shade)*.56+body*.03)*near;
     }
-    light+=veil*cut*col;veil*=1.-cut;
+${second?`    // A second light with a place of its own: each comes and goes by itself.
+    if(uOther.w>.003){
+      vec3 way2=uOther.xyz-p;float m2=dot(way2,way2),near2=1.5*uOther.w/(1.+m2/${far.toFixed(1)});near2=near2*7./(7.+near2);
+      col+=uOtherTint*(.02+.98*exp(-3.4*cloud(p+way2*(6.5/(sqrt(m2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1)))*.56*near2;
+    }
+`:''}    light+=veil*cut*col;veil*=1.-cut;
     if(veil<.02)break;
   }
   float cover=1.-veil;

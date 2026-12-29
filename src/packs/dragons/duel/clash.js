@@ -9,7 +9,7 @@ import {maelstrom} from './maelstrom.js'
 import {sparks} from './sparks.js'
 import {streaks} from './streaks.js'
 import {BOLTS_AT,wards} from './wards.js'
-import {waterList} from './water.js'
+import {FLIES,lakeOf,waterList} from './water.js'
 import {BIRD_LIVES,DRAGON_LIVES,HITS,SHOTS,birdAt,clashAt,dragonAt,lifeAt,middle,pastAt,sweptAt} from './flights.js'
 import {DUEL,PITCH,clears,eased,held,struck} from './score.js'
 
@@ -35,7 +35,7 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,struckBy=[]})
   const blows=blowList(),feathers=[...cometList(roll),...featherList(roll,detail.copies(120,28))],throwIt=[missiles(group,{uniforms,detail,list:feathers.filter(m=>m.big>1.5),round:true}),missiles(group,{uniforms,detail,list:feathers.filter(m=>m.big<=1.5)})]
   const strikes=feathers.filter(m=>m.to.y<.3).map(m=>({t:m.t+m.long,x:m.to.x,z:m.to.z}))
   const goOff=bursts(group,{uniforms,detail,hits:blows.filter(b=>b.size)}),fly=sparks(group,{roll,uniforms,detail,hits:blows.map(b=>({...b,size:b.spray}))}),line=streaks(group,{uniforms,detail}),shield=wards(group,{uniforms,detail})
-  const lake=columns(group,{roll,uniforms,detail,list:waterList(roll,{strikes,bolts:struckBy})}),shoot=beams(group,{uniforms,detail}),whirl=maelstrom(group,{uniforms,detail})
+  const lake=columns(group,{roll,uniforms,detail,list:waterList(roll,{strikes,bolts:struckBy})}),bends=lakeOf({strikes,bolts:struckBy}),shoot=beams(group,{uniforms,detail}),whirl=maelstrom(group,{uniforms,detail})
   // Both fall into the lake: one blow as two halves, what is right of its middle burns blue.
   const blow=createDetonation(group,{uniforms,detail,seed:roll.int(1,16),look:{low:11,high:8,lasts:3.4,cool:.52,char:.92,dark:'vec3(.0050,.0044,.0060)',pale:'vec3(.021,.021,.029)',extra:'float half1=smoothstep(-.10,.10,q.x+.16*(top-.5));lit=mix(lit,lit.bgr*vec3(1.2,1.25,1.1),half1);'}})
   const look={pale:'vec3(.20,.19,.21)',tone:'mix(vec3(.55,.66,.85),vec3(1.,.94,.88),.5)',shine:1}
@@ -50,14 +50,17 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,struckBy=[]})
   return {blows,
     tick(T,force){
       phoenix.beak(T,beak);wyrm.head(T,jaws)
-      const list=[],shot=(s,from,to,b,wide)=>{if(b.power>.01)list.push({s,from:from.clone(),to:to.clone(),...b,power:b.power*(.92+.08*Math.sin(T*61+s))*force,wide})}
+      const list=[],touches=[],shot=(s,from,to,b,wide)=>{if(b.power>.01)list.push({s,from:from.clone(),to:to.clone(),...b,power:b.power*(.92+.08*Math.sin(T*61+s))*force,wide})}
       const reached=(from,to,u)=>goal.copy(from).lerp(to,held(u))
+      // Where a shot stands in the lake, from the picture on which it gets there.
+      const touch=(at,since,to,s,wide)=>{if(at.y<.6&&T>=since&&T<to)touches.push({x:at.x,z:at.z,high:4.6*wide,wide:1.5*wide,kind:s,since})}
       // The mages, hand against hand over the lake.
       if(T>meetsA-.8&&T<meetsA+.05)for(const s of [0,1]){hand.set((s?1:-1)*(PITCH-1.2),2.6,1);shot(s,hand,reached(hand,place.set(0,2.7,1.2),(T-meetsA+.8)/.12),bolt(T,meetsA-.8,meetsA+.04,meetsA-.4),.30)}
       // The needle that runs over the water, thin first and then as thick as a tree.
       BOLTS_AT.forEach(t=>{if(T>t-.05&&T<t+.22){hand.set(PITCH-1.2,2.5,.9);shot(1,hand,reached(hand,place.set(-PITCH+2.4,2.2+.6*Math.sin(t*9),.8*Math.cos(t*7)),(T-t+.05)/.05),bolt(T,t-.05,t+.22,t+.02),.12)}})
       if(T>sweeps&&T<swept)shot(1,jaws,reached(jaws,sweptAt(T,place),(T-sweeps)/.10),bolt(T,sweeps,swept,sweeps+1.6),.85)
-      for(const {s,from,to} of SHOTS)if(T>from-.02&&T<to)shot(s,s?jaws:beak,reached(s?jaws:beak,pastAt(s,T,place),(T-from)/.07),bolt(T,from,to,from+.13),1.15)
+      if(T>sweeps&&T<swept)touch(sweptAt(T,place),sweeps+.1,swept,1,1+.8*eased(sweeps+1.6,sweeps+1.7,T))
+      for(const {s,from,to} of SHOTS)if(T>from-.02&&T<to){shot(s,s?jaws:beak,reached(s?jaws:beak,pastAt(s,T,place),(T-from)/FLIES),bolt(T,from,to,from+.13),1.15);touch(place,from+FLIES,to,s,1.9)}
       // Two needles feel for each other before the rivers open.
       clashAt(T,place)
       if(T>NEEDLES&&T<widens+.05)for(const s of [0,1])shot(s,s?jaws:beak,reached(s?jaws:beak,place,(T-NEEDLES)/.16),bolt(T,NEEDLES,widens+.05,widens),2)
@@ -69,9 +72,10 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,struckBy=[]})
       if(pillar>.01)whirl({t:T,at:sky,size:0,cone:.18,a:{mouth:root,width:.35+5*eased(reborn-.03,reborn+.05,T)*(1-.5*eased(reborn+.6,reborn+2,T))+3*struck(reborn,.15,T)*(T>reborn?1:0),power:pillar,end:sky}})
       else if(flame>.01)whirl({t:T,at:dragonAt(T-.10,place).sub(beak).multiplyScalar(1.45).add(beak),size:0,cone:1.8,a:{mouth:beak,width:1.35*flame,power:flame,end:place}})
       else whirl({t:T,at:place,size:Math.max(0,size),flash:T>widens?struck(widens,.12,T)+struck(gears,.12,T)*(T>gears?1:0):0,a:{mouth:beak,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide},b:{mouth:jaws,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide}})
-      goOff(T);fly(T);shield(T);lake(T);for(const m of throwIt)m.tick(T)
+      goOff(T);fly(T);shield(T);lake(T,touches);for(const m of throwIt)m.tick(T)
       line(T,(s,t)=>lives(s?DRAGON_LIVES:BIRD_LIVES,T)*(t>(s?dragon:bird)+.1?1:0))
       const [when,ground,reach]=stands.findLast(s=>T>=s[0])??stands[0];blow(clears(T-when),ground,{reach})
       for(const s of shells)s(T)
+      return bends(T,touches)
     },dispose(){for(const m of throwIt)m.dispose()}}
 }

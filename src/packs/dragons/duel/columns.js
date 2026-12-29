@@ -7,8 +7,9 @@ import {both} from '../marched.js'
 // water, opens into a torn crown and falls back as spray. Where fire strikes it
 // burns, where the storm strikes it is lit from inside. A whole row of them,
 // one after the other, is the line a needle has drawn. kind: 0 fire, 1 storm, 2
-// plain water.
-const SLOTS=34
+// plain water. The last two slots stand where something strikes the water right
+// now and go along with it.
+const LISTED=34,SLOTS=36
 const common=grit+`
 uniform float uT;
 // Place and second, height, width, kind and how long it lasts.
@@ -21,7 +22,7 @@ varying float vAge,vKind,vRough;
 vec3 surface(vec2 u){
   int k=int(seat.x);
   vec4 at=uAt[k],how=uHow[k];
-  float x=(uT-at.w)/max(.01,how.w),l=seat.y,a=u.x*6.2832,v=u.y;
+  float x=how.w<0.?-how.w:(uT-at.w)/how.w,l=seat.y,a=u.x*6.2832,v=u.y;
   if(x<=0.||x>=1.||how.x<=0.)return vec3(0.,-99.,0.);
   vAge=x;vKind=how.z;
   vec4 g=grit(vec3(cos(a)*.9+at.x,sin(a)*.9+at.z,v*1.6-x*2.6+l*3.)),h=grit(vec3(cos(a)*2.6,sin(a)*2.6+at.x,v*3.8-x*5.+l));
@@ -66,7 +67,9 @@ varying float vKind;
 vec4 mote(float x){
   int k=int(seat.x);
   vec4 at=uAt[k],how=uHow[k];
-  float t=uT+(x-life)*5.-at.w-.05*seat.z,lasts=how.w*1.25;
+  float t=uT+(x-life)*5.-at.w-.05*seat.z,lasts=abs(how.w)*1.25;
+  // Where it goes on striking the spray never ends.
+  if(how.w<0.){lasts=.9;t=t<0.?t:mod(t+seat.z*.9,.9);}
   vLit=vec2(0.);vKind=how.z;
   if(t<0.||t>lasts||how.x<=0.)return vec4(0.);
   float a=trait.x*6.2832,up=sqrt(how.x)*(2.2+3.1*trait.y),out1=how.y*(.5+2.2*trait.z*trait.z);
@@ -94,12 +97,14 @@ export function columns(group,{roll,uniforms,detail,list}){
   motes(group,{name:'Spray of the columns',uniforms:own,detail,mote:drop,speck:dropPaint,stretch:4,order:6.3,copies:copiesOf(SLOTS*detail.copies(26,6),i=>[[i%SLOTS,0,roll.next(),0],[roll.next(),roll.next(),roll.next(),roll.next()]])})
   const long=Math.max(...list.map(c=>c.lasts*1.3))
   let first=0
-  return T=>{
+  // now: [{x, z, high, wide, kind, since}], at most two.
+  return (T,now=[])=>{
     if(first&&list[first-1].t>T-long)first=0
     while(first<list.length&&list[first].t<T-long)first++
     // Each keeps its place for as long as it lasts: number for number.
     for(const v of how.value)v.set(0,0,0,0)
     for(const v of at.value)v.set(0,0,0,0)
-    for(let i=first;i<list.length&&list[i].t<=T;i++){const c=list[i],k=i%SLOTS;at.value[k].set(c.x,0,c.z,c.t);how.value[k].set(c.high,c.wide,c.kind,c.lasts)}
+    for(let i=first;i<list.length&&list[i].t<=T;i++){const c=list[i],k=i%LISTED;at.value[k].set(c.x,0,c.z,c.t);how.value[k].set(c.high,c.wide,c.kind,c.lasts)}
+    now.slice(0,2).forEach((c,i)=>{at.value[LISTED+i].set(c.x,0,c.z,c.since);how.value[LISTED+i].set(c.high,c.wide,c.kind,-.15-.04*Math.sin(T*37))})
   }
 }

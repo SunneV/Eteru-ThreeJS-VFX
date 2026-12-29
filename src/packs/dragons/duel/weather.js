@@ -19,19 +19,19 @@ import {LINES} from './water.js'
 // all the lightning. One light speaks at a time: the strongest blow. `flash`
 // holds its place and its power, `uTint` its colour.
 const {take,meetsA,builds,meets,hushes,bird,dragon,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
-const DECK=72,deck={low:[-240,58,-270],high:[240,110,150],floor:DECK,tops:17,tone:'mix(glow,vec3(.86,.90,1.),.42)',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.066,.078,.112)',far:300}
+const DECK=72,deck={low:[-240,58,-270],high:[240,110,150],floor:DECK,tops:17,second:true,full:.37,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.066,.078,.112)',far:300}
 const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true}
 const spray={tone:'glow',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
 const lasts=(age,quick=7,slow=2.1)=>age<0?0:held(age/.03)*(.72*Math.exp(-age*quick)+.28*Math.exp(-age*slow))
-const WARM=new Color(1,.70,.46),COLD=new Color(.56,.76,1),MANY=14
+const WARM=new Color(1,.70,.46),EMBER=new Color(1,.44,.15),COLD=new Color(.56,.76,1),MANY=14
 export function weather(group,{roll,uniforms,detail,wyrm}){
   const lit={...uniforms,glow:uniforms.uTint,body:uniforms.uTint}
   // In the air a light shows its place: what burns and what strikes stay two.
   const burns=new Vector4(0,6,0,0),strikes=new Vector4(0,60,0,0),burning=new Color(1,1,1),striking=new Color(1,1,1)
-  // The clouds are lit by one of the two. The other takes over in the dark between them.
-  const above1=new Vector4(0,6,0,0),tone1=new Color(1,1,1),lamp=new Color(1,1,1),HOT=new Color(0xffa45c),ICE=new Color(0x9dc4ff)
+  // Fire on a cloud is a deep orange: what is pale turns brown when it is dim.
+  const tone1=new Color(1,1,1),tone2=new Color(1,1,1),lamp=new Color(1,1,1),HOT=new Color(0xffa45c),ICE=new Color(0x9dc4ff)
   valleyHaze(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:burning},body:{value:burning},uOther:{value:strikes},uOtherTint:{value:striking}},look:haze})
-  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:above1},glow:{value:tone1},body:{value:tone1}},detail,look:deck}),wave=dustWave(group,{roll,uniforms:lit,detail,take,blows:[[meetsA,.3,8],[meets,.35,9],[bird,.8,15],[dragon,.7,14],[crash,1.35,26],[bursts,1.1,28]],look:spray}),twister=tornado(group,{uniforms,detail})
+  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:tone1},body:{value:tone1},uOther:{value:strikes},uOtherTint:{value:tone2}},detail,look:deck}),wave=dustWave(group,{roll,uniforms:lit,detail,take,blows:[[meetsA,.3,8],[meets,.35,9],[bird,.8,15],[dragon,.7,14],[crash,1.35,26],[bursts,1.1,28]],look:spray}),twister=tornado(group,{roll,uniforms,detail,at:PILLAR}),flyers=[new Vector4(),new Vector4()]
   const ends=stormBolts(group,{roll,uniforms:{...uniforms,deep:uniforms.deep2,body:uniforms.body2,glow:uniforms.glow2},detail,many:MANY,girth:1.7}),list=[],struckAt=[]
   // An end that hangs on nothing is chosen once: a bolt flickers, it does not wander.
   const fixed=f=>{if(f.length)return f;const p=f();return ()=>p}
@@ -91,20 +91,21 @@ export function weather(group,{roll,uniforms,detail,wyrm}){
     if(T>=crash)lay(d.set(0,8,0),8*struck(crash,.5,T),.5);if(T>fades-.7)lay(d.set(0,2.6,2.6),.15*lastPower(T),.7)
     stay.length=0
     const out=dark(T),steady=power
-    burns.set(x,y,z,power);burning.copy(COLD).lerp(WARM,warm);strikes.w=0
+    burns.set(x,y,z,power);burning.copy(COLD).lerp(WARM,warm);tone1.copy(COLD).lerp(EMBER,warm)
+    // All that strikes at once is one light: it slides from one to the next.
+    let sum=0,most=0,hue1=0;strikes.set(0,0,0,0)
     for(const e of list){
       const age=T-e.t
       if(age<-.001)break
       if(age>1.2)continue
       const p=e.power*lasts(age)*(1-.97*out)
-      // Each bolt leans the light its way and lets go of it: never a jump.
-      if(p>strikes.w){strikes.set(e.at.x,e.at.y,e.at.z,p);striking.copy(COLD).lerp(WARM,e.warm)}
+      const w=p*p;sum+=w;most=Math.max(most,p);hue1+=w*e.warm;strikes.x+=w*e.at.x;strikes.y+=w*e.at.y;strikes.z+=w*e.at.z
       if(p>.02)lay(e.at,p*eased(.15,.9,p/steady),e.warm)
       if(age<.45&&out<.5)for(const q of e.bolts)stay.push([age,q])
     }
     flash.set(x,y,z,power);tint.copy(COLD).lerp(WARM,warm)
-    const over=strikes.w/steady,bolt=over>1
-    above1.copy(bolt?strikes:burns);above1.w*=bolt?eased(1,1.7,over):1-eased(.35,1,over);tone1.copy(bolt?striking:burning);lamp.copy(ICE).lerp(HOT,held((tone1.r-COLD.r)/(WARM.r-COLD.r)))
+    if(sum>0){strikes.multiplyScalar(1/sum);striking.copy(COLD).lerp(WARM,hue1/sum);tone2.copy(COLD).lerp(EMBER,hue1/sum)}
+    strikes.w=most;lamp.copy(ICE).lerp(HOT,warm)
     stay.sort((p,q)=>p[0]-q[0])
     for(let i=0;i<MANY;i++){
       const from=ends.uFrom.value[i],to=ends.uTo.value[i],q=stay[i]
@@ -119,9 +120,10 @@ export function weather(group,{roll,uniforms,detail,wyrm}){
     seen.splice(0,4,(birdAt(T,b).x+dragonAt(T,d).x)/2,(b.y+d.y)/2,(b.z+d.z)/2,T>bird&&T<last?.8:0)
     shine(T>above-.3,T>last+1)
     const second=T>bursts+2.4
-    twister(T,{at:[PILLAR[0],-.5,PILLAR[1]],high:112,down:second?eased(winds-3.2,winds-.4,T):eased(storms-.6,storms+2.4,T),burns:.55+.25*eased(five,widens,T)+.2*eased(widens,gears,T),torn:second?eased(above+.8,above+1.8,T):eased(bursts+.05,bursts+1.5,T),lamp:flash})
+    flyers[0].set(b.x,b.y,b.z,T>bird&&T<last?11:0);flyers[1].set(d.x,d.y,d.z,T>dragon&&T<last?11:0)
+    twister({down:second?eased(winds-3.2,winds-.4,T):eased(storms-.6,storms+2.4,T),burns:.8+.2*eased(widens,gears,T),torn:second?eased(above+.8,above+1.8,T):eased(bursts+.05,bursts+1.5,T),near:flyers})
     wave(T>bursts?bursts+clears(T-bursts):T>crash?Math.min(bursts-.01,crash+clears(T-crash)):T)
-    return {flash,warm,one:above1,hue:lamp}
+    return {flash,warm,one:flash,hue:lamp}
   }}
 }
 

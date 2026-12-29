@@ -49,7 +49,8 @@ export function renderDuel(root,recipe){
     mouths[0].w=(power*.8+4.5*openOf(0,T)*(T<cries?1:.6))*force;mouths[1].w=(power*.8+2.8*openOf(1,T)*(1+struck(dragon,.4,T)))*force
     const {flash:lamp,one,hue}=air.tick(T)
     if(T<crash+4)rings.tick(T,rings.pose)
-    mages.tick(T);gates(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp));clash.tick(T,force)
+    mages.tick(T);gates(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
+    root.userData.water={...clash.tick(T,force),lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
     // One lamp of the stage stands where the strongest light is.
     root.userData.light={position:[one.x,one.y,one.z],intensity:(6-5*Math.max(dark(T),eased(last+1,fades+.3,T))+one.w*34)*force,distance:260,color:hue.getHex()}
     // Each blow bends the picture a little, and only once its ring stands clear

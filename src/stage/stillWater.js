@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {noise3} from '../core/formKit/glsl.js'
+import {WAVES,ageOf,swellCode,swellTable} from '../core/matter/swell.js'
 import {createPetals} from './petals.js'
 
 // Shallow water over the clearing. It shows a real picture of what stands over
@@ -9,18 +10,38 @@ import {createPetals} from './petals.js'
 // params: depth (metres of water over the clearing), rings [[x, z, seconds, power], …], calm (1 a mirror, 0 a breeze),
 // size (metres from the middle to the shore), share (size of the mirrored picture), tint, petals [[x, z, second it lands,
 // size], …] with petalColours [foot, middle, edge].
+// A lake (size over 100) is not a picture of water but bends: an effect says
+// what strikes it with `userData.water` = {waves: [[x, z, seconds since, width,
+// depth], …], dents: [[x, z, width, depth], …], lamp: [x, y, z, power, r, g, b]},
+// all in metres, see swell.js. A dent is what is pressed in for as long as it is told.
 const RINGS=8
-const shape=`
+const DENTS=4
+const bent=swellCode+`
+uniform vec4 uDent[${DENTS}];
+vec3 bend(vec2 p){
+  vec3 s=swell(p);
+  for(int i=0;i<${DENTS};i++){
+    vec4 q=uDent[i];if(q.w==0.)continue;
+    // A bowl with a wall round it.
+    vec2 d=(p-q.xy)/q.z;float r2=dot(d,d);if(r2>16.)continue;
+    float e=exp(-r2);s+=vec3(-q.w*(1.-1.35*r2)*e,q.w*2.*d/q.z*(2.35-1.35*r2)*e);
+    foamed+=min(1.,q.w)*exp(-r2*.55);
+  }
+  return s;
+}
+`
+const shape=lake=>(lake?bent:'')+`
 varying vec3 at;
 varying vec4 seen;
 uniform mat4 mirror;
 void main(){
   vec4 p=modelMatrix*vec4(position,1.);
+  ${lake?'p.y+=bend(p.xz).x*smoothstep(150.,90.,length(p.xz));':''}
   at=p.xyz;seen=mirror*p;
   gl_Position=projectionMatrix*viewMatrix*p;
 }
 `
-const paint=`
+const paint=lake=>`
 varying vec3 at;
 varying vec4 seen;
 uniform sampler2D picture;
@@ -28,6 +49,7 @@ uniform vec4 rings[${RINGS}];
 uniform float second,calm,ready,spread;
 uniform vec3 tint,haze;
 ${noise3}
+${lake?bent+'uniform vec4 lamp;\nuniform vec3 lampTint;':''}
 // Slope of the water: a slow swell, fine ripples, and the rings of the blows.
 vec2 slope(vec2 p,out float crest){
   vec2 e=vec2(.05,0.),q=p*.55+vec2(.07,.05)*second,f=p*2.3+vec2(-.16,.11)*second;
@@ -49,10 +71,14 @@ vec2 slope(vec2 p,out float crest){
 void main(){
   float crest,far=length(cameraPosition-at);
   vec2 n=slope(at.xz,crest)*mix(1.,.35,smoothstep(8.,40.,far));
+${lake?`  vec3 wave=bend(at.xz);
+  // The breath of the lake dies where the blows rule it, its skin is torn there.
+  float churned=min(1.,foamed);
+  n=n*(1.+2.6*churned)+clamp(wave.yz,-1.4,1.4)+churned*.5*(vec2(lattice(vec3(at.xz*.9,second*1.3)),lattice(vec3(at.zx*.9+7.,second*1.3)))-.5);`:''}
   vec3 view=normalize(cameraPosition-at),up=normalize(vec3(-n.x,1.,-n.y));
   // Slopes shift the picture, along the way to the eye most. The further a thing
   // stands over the water, the longer the small ripples draw it out.
-  vec2 uv=seen.xy/seen.w,shift=vec2(n.x*.55,n.y)*.30;
+  vec2 uv=seen.xy/seen.w,shift=vec2(n.x*.55,n.y)*.30${lake?'/(1.+.9*length(n))':''};
   float reach=(.0022+.030*length(n))*mix(1.8,1.,calm),grain=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   vec3 mirrored=vec3(0.);
   float all=0.;
@@ -66,16 +92,52 @@ void main(){
   // The moon stands to the left: slopes that lean to it catch its light.
   float glint=max(0.,dot(n,normalize(vec2(.55,-.35))))*smoothstep(30.,4.,far);
   vec3 col=mix(deep,mirrored*vec3(.90,.96,1.),sheen*ready)+crest*(mirrored*1.1+haze*.5)+haze*glint*3.2;
-  col=mix(col,haze,smoothstep(26.,64.,far/spread)*.55);
+${lake?`  {
+    // Whatever shines lights the flanks of the waves, goes through their crests
+    // and glances off them. Where air was beaten in it is white.
+    vec3 l=lamp.xyz-at;float d2=dot(l,l),near=min(3.,9.*lamp.w/(60.+d2)),steep=length(wave.yz);l/=sqrt(d2)+1e-3;
+    float rise=max(0.,wave.x),lit=max(0.,dot(up,l)),flank=smoothstep(.04,.5,steep);
+    vec3 sea=mix(vec3(.010,.028,.040),vec3(.045,.110,.135),smoothstep(0.,3.5,rise+.6*steep));
+    col=mix(col,col*.55+sea*(.8+lampTint*near*2.2*lit),flank*.6);
+    col+=lampTint*near*(.35*pow(max(0.,dot(reflect(-view,up),l)),38.)*3.+.10*rise*smoothstep(.1,.7,steep)*max(0.,dot(-view,l)*.5+.5));
+    vec3 g1=vec3(at.xz*.55,second*.35);float bubbles=.52*lattice(g1)+.31*lattice(g1*2.7+3.)+.17*lattice(g1*7.1),lace=smoothstep(.80-.50*churned,.98-.42*churned,bubbles+.25*smoothstep(.25,.9,steep)*step(.001,abs(wave.x)));
+    col=mix(col,(vec3(.150,.180,.215)+lampTint*near*(.25+.75*lit)*.42)*(.45+.75*bubbles),lace*min(1.,churned*1.5+smoothstep(.30,.95,steep)));
+  }
+`:''}  col=mix(col,haze,smoothstep(26.,64.,far/spread)*.55);
   gl_FragColor=vec4(col,1.);
 }
 `
 
+// Fine where something may strike it, coarse towards the shore.
+function wideDisc(size,sectors=208,rows=118){
+  const at=i=>i<100?i*.95:95+(size-95)*((i-100)/(rows-101))**1.6,position=new Float32Array(rows*sectors*3),index=[]
+  for(let i=0;i<rows;i++)for(let k=0;k<sectors;k++){
+    const a=(k+(i%2)*.5)/sectors*Math.PI*2,o=(i*sectors+k)*3
+    position[o]=Math.cos(a)*at(i);position[o+2]=Math.sin(a)*at(i)
+    if(i<rows-1){const p=i*sectors+k,q=i*sectors+(k+1)%sectors,r=p+sectors,s=q+sectors;if(i%2)index.push(p,q,s,p,s,r);else index.push(p,q,r,q,s,r)}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setIndex(index);return g
+}
+// What the effects of the scene do to the lake.
+function strike(scene,{uWave,uHigh,uDent,lamp,lampTint}){
+  let n=0,m=0
+  lamp.value.set(0,0,0,0)
+  scene.traverseVisible(o=>{
+    const own=o.userData.water
+    if(!own)return
+    for(const [x,z,age,wide,deep] of own.waves??[])if(n<WAVES){uWave.value[n].set(x,z,ageOf(age,wide),wide);uHigh.value[n++]=deep}
+    for(const [x,z,wide,deep] of own.dents??[])if(m<DENTS)uDent.value[m++].set(x,z,wide,deep)
+    if(own.lamp){lamp.value.fromArray(own.lamp);lampTint.value.fromArray(own.lamp,4)}
+  })
+  uHigh.value.fill(0,n);for(;m<DENTS;m++)uDent.value[m].set(0,0,1,0)
+}
+
 export function createStillWater(params={}){
   const group=new T.Group();group.name='stage_still_water'
   const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,petals=[],petalColours}=params
-  const uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
-  const water=new T.Mesh(new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape,fragment:paint,uniforms,defines:{OCTAVES:3}}))
+  const lake=size>100,uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
+  if(lake)Object.assign(uniforms,{uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)}})
+  const water=new T.Mesh(lake?wideDisc(size):new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape(lake),fragment:paint(lake),uniforms,defines:{OCTAVES:3}}))
   water.name='Water';water.position.y=.004;water.frustumCulled=false
   group.add(water)
   const fallen=petals.length?createPetals(petals.slice(0,128),petalColours):null
@@ -84,7 +146,9 @@ export function createStillWater(params={}){
   let target=null,busy=false
   // The eye goes under the water by as much as it stands over it.
   water.onBeforeRender=(renderer,scene,camera)=>{
-    if(busy||!camera.isPerspectiveCamera)return
+    if(busy)return
+    if(lake)strike(scene,uniforms)
+    if(!camera.isPerspectiveCamera)return
     from.setFromMatrixPosition(camera.matrixWorld)
     if(from.y<=water.position.y)return
     const level=water.position.y,before=renderer.getRenderTarget()

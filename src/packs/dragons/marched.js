@@ -36,8 +36,8 @@ vec2 through1(out vec3 d){
 uniform float uT;
 float dither(){return fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))+uT*37.7);}
 `
-// Returns {mesh, reset(), reach(place, metres), fit()}: grow a box round what is
-// there, then lay the mesh on it.
+// Returns {mesh, reset(), reach(place, metres), span(low, high), fit()}: grow a
+// box round what is there, then lay the mesh on it.
 export function marched(group,{name,order,steps,uniforms,own={},paint,floor=.02}){
   const depth={value:null},projection={value:new Vector4()},soft={value:0},low=new Vector3(),high=new Vector3(),p=new Vector3()
   const material=fxMaterial({vertex,fragment:head+paint,side:BackSide,transparent:true,depthWrite:false,premultipliedAlpha:true,defines:{STEPS:steps},
@@ -49,5 +49,6 @@ export function marched(group,{name,order,steps,uniforms,own={},paint,floor=.02}
   return {mesh,
     reset(){low.setScalar(1e4);high.setScalar(-1e4)},
     reach(at,far){low.min(p.copy(at).addScalar(-far));high.max(p.copy(at).addScalar(far))},
+    span(a,b){low.min(a);high.max(b)},
     fit(){low.y=Math.max(low.y,floor);mesh.position.copy(low).add(high).multiplyScalar(.5);mesh.scale.copy(high).sub(low)}}
 }
