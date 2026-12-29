@@ -8,15 +8,18 @@ import {BIRD} from './birdPath.js'
 // like tiles, so it is made of the same fire as the wings. All moments are
 // seconds of the take, `v` runs from the root of the tail (0) to the tip of the
 // beak (1).
-const {take:TAKE,rises:RISES,opens:OPENS,cries:CRIES,leaves:LEAVES,hits:HITS}=BIRD
-const f=x=>x.toFixed(2),S=TAKE.toFixed(1)
-export const birdSpine=`
+const BEAK=.885
+const f=x=>x.toFixed(2)
+// `acts` replaces the turns of the head and the moments of a cry, see birdPath.js.
+export function birdBodyOf({take:TAKE,rises:RISES,opens:OPENS,cries:CRIES,leaves:LEAVES,hits:HITS},acts){
+const S=TAKE.toFixed(1)
+const birdSpine=`
 // It grows into its size when the wings open: such wings need a body.
 float stoutAt(float T){return mix(1.,1.75,smoothstep(${f(OPENS)},${f(OPENS+.7)},T));}
 // It looks round before it leaves the ground: turns of the head, in radians.
-float looksAt(float T){
+${acts?.looks??`float looksAt(float T){
   return 1.15*smoothstep(4.72,4.98,T)*(1.-smoothstep(5.45,5.68,T))+.75*smoothstep(10.95,11.15,T)*(1.-smoothstep(${f(CRIES-.6)},${f(CRIES-.3)},T));
-}
+}`}
 vec3 spineAt(float v,float T){
   float aim=flies(T),bow=1.-smoothstep(${f(OPENS)},${f(OPENS+.45)},T),h=heading;
   vec3 P[7];
@@ -61,8 +64,7 @@ vec3 skinAt(float v,float a,float T,out vec3 n,out vec3 go){
   return c+(x*cos(a)*g.x+z*sin(a)*g.y)*heave*stoutAt(T);
 }
 `
-const BEAK=.885
-export const birdBody=birdSpine+`
+const birdBody=birdSpine+`
 vec3 surface(vec2 u){
   float T=life*${S},v=u.y,a=u.x*6.2832;
   if(T<${f(RISES)}||T>${f(HITS)})return vec3(0.,-9.,0.);
@@ -79,10 +81,10 @@ vec3 surface(vec2 u){
   return inWorld(c+(x*(cos(a)*g.x+sign(cos(a))*gape)+z*sin(a)*g.y+hook*.13*q*q*q*(1.-low))*stoutAt(T),T);
 }
 `
-export const birdBodyPaint=sunlit=>grit+heat+`
+const birdBodyPaint=sunlit=>grit+heat+`
 uniform float life,pattern,heading;
 ${sunlit}
-float cryOf(float T){return smoothstep(${f(CRIES-.1)},${f(CRIES+.05)},T)*(1.-smoothstep(${f(CRIES+.7)},${f(CRIES+1.1)},T));}
+${acts?.cryOf??`float cryOf(float T){return smoothstep(${f(CRIES-.1)},${f(CRIES+.05)},T)*(1.-smoothstep(${f(CRIES+.7)},${f(CRIES+1.1)},T));}`}
 vec4 paint(Hit h){
   float T=life*${S},v=h.uv.y,turned=h.uv.x*6.2832,cry=cryOf(T),lit=sunlit(T);
   vec4 a=grit(vec3(cos(turned)*2.3,sin(turned)*2.3,v*13.-T*1.1)+pattern),b=grit(vec3(cos(turned)*5.6,sin(turned)*5.6,v*31.-T*1.9)+a.xyz*1.4);
@@ -120,29 +122,9 @@ vec4 paint(Hit h){
   return vec4(mix(col*(1.+.9*smoothstep(${f(LEAVES+.6)},${f(HITS-.35)},T)),glow*2.1,1.-smoothstep(0.,.10,front)),1.);
 }
 `
-// Contour feathers. seat: angle round the body, place along it, 6, lift for
-// the paint; trait: dice, length, width, how far it stands off. The last ones
-// form the crest at the nape.
-const rows=[[24,1],[15,.72],[9,.5]]
-export function birdMantle(roll,level){
-  const [many,share]=rows[level],out=[]
-  for(let i=many-1;i>=0;i--){
-    const v=.05+.755*(i+.5)/many,breast=Math.exp(-(((v-.335)/.16)**2)),neck=Math.exp(-(((v-.62)/.12)**2)),head=Math.max(0,(v-.74)/.11)
-    const n=Math.max(4,Math.round((7+8*breast+2*neck)*share)),long=(.34+.18*breast+.14*neck)*(1-.62*Math.min(1,head))+.22*Math.max(0,1-v/.14)
-    for(let k=0;k<n;k++)out.push([[(k+(i%2)*.5+roll.range(-.12,.12))/n*6.2832,v+roll.range(-.006,.006),6,.05+.05*roll.next()],
-      [roll.next(),long*roll.range(.86,1.16),(.20+.10*breast)*(1-.5*Math.min(1,head))/share**.5*roll.range(.9,1.12),.16+.12*roll.next()]])
-  }
-  // The long feathers of the tail, a flat fan.
-  const fan=level?5:9
-  for(let i=0;i<fan;i++){
-    const k=2*i/(fan-1)-1
-    out.push([[k>=0?.35*(1-k):Math.PI-.35*(1+k),.035,6,.06],[roll.next(),(1.75-.45*Math.abs(k))*roll.range(.92,1.08),.42*roll.range(.9,1.1),.10+.42*Math.abs(k)]])
-  }
-  return out
-}
 // `vec3 mantle(vec2 u)`: such a feather, in the space of the bird. It points to
 // the tail and stands off a little, in the cry the neck bristles.
-export const mantleShape=birdSpine+`
+const mantleShape=birdSpine+`
 vec3 mantle(vec2 u,float T){
   float v=u.y,s=seat.y,id=trait.x,tall=trait.y*stoutAt(T);
   vec3 n,go,root=skinAt(s,seat.x,T,n,go);
@@ -163,3 +145,26 @@ vec3 mantle(vec2 u,float T){
   return root+n*.012+way*v*tall+across*(x+.08*lick.x)-up*(1.6*x*x/max(.05,trait.z)+.05*lick.z);
 }
 `
+return {birdSpine,birdBody,birdBodyPaint,mantleShape}
+}
+export const {birdSpine,birdBody,birdBodyPaint,mantleShape}=birdBodyOf(BIRD)
+// Contour feathers. seat: angle round the body, place along it, 6, lift for
+// the paint; trait: dice, length, width, how far it stands off. The last ones
+// form the crest at the nape.
+const rows=[[24,1],[15,.72],[9,.5]]
+export function birdMantle(roll,level){
+  const [many,share]=rows[level],out=[]
+  for(let i=many-1;i>=0;i--){
+    const v=.05+.755*(i+.5)/many,breast=Math.exp(-(((v-.335)/.16)**2)),neck=Math.exp(-(((v-.62)/.12)**2)),head=Math.max(0,(v-.74)/.11)
+    const n=Math.max(4,Math.round((7+8*breast+2*neck)*share)),long=(.34+.18*breast+.14*neck)*(1-.62*Math.min(1,head))+.22*Math.max(0,1-v/.14)
+    for(let k=0;k<n;k++)out.push([[(k+(i%2)*.5+roll.range(-.12,.12))/n*6.2832,v+roll.range(-.006,.006),6,.05+.05*roll.next()],
+      [roll.next(),long*roll.range(.86,1.16),(.20+.10*breast)*(1-.5*Math.min(1,head))/share**.5*roll.range(.9,1.12),.16+.12*roll.next()]])
+  }
+  // The long feathers of the tail, a flat fan.
+  const fan=level?5:9
+  for(let i=0;i<fan;i++){
+    const k=2*i/(fan-1)-1
+    out.push([[k>=0?.35*(1-k):Math.PI-.35*(1+k),.035,6,.06],[roll.next(),(1.75-.45*Math.abs(k))*roll.range(.92,1.08),.42*roll.range(.9,1.1),.10+.42*Math.abs(k)]])
+  }
+  return out
+}

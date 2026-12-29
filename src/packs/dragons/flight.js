@@ -1,9 +1,9 @@
 import {DataTexture,FloatType,Matrix4,NearestFilter,Quaternion,RGBAFormat,Vector3} from 'three'
 import {strokeSum} from '../../core/formKit/birdWings.js'
-import {acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings} from './acting.js'
+import * as solo from './acting.js'
 import {GAPE,bones,legs,lengths,rest,tailLengths,wing as wingRest} from './rig.js'
 import {FLANK,placeOf,wingSkin} from './skin.js'
-import {STORM,TARGET,eased,held,mix,strokes,track} from './timing.js'
+import {STORM,TARGET,eased,held,mix,strokes as beats,track} from './timing.js'
 
 // The dragon in motion, worked out once: a path, and what its weight makes of
 // it. The body banks because the air has to push it into the turn, the head
@@ -17,14 +17,18 @@ export const HZ=60,ROWS=bones.length*2
 // Joints of a wing: shoulder, elbow, wrist, four middles and four tips.
 export const JOINTS=11
 export const FINGERS=[8.9,8.8,7.8,6.6]
-const {take,falls,opens,brakes,lands,slams,leaps,looks,roars,quiet,crouches}=STORM,STEPS=4,DT=1/(HZ*STEPS)
+const STEPS=4,DT=1/(HZ*STEPS)
 const B=Object.fromEntries(bones.map((name,i)=>[name,i])),V=(...a)=>new Vector3(...a)
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),R=rest.map(p=>V(...p)),CHEST=V(0,.05,.45)
 // An angle that comes softly to rest at `most`: free up to `from`.
 const rests=(x,from,most)=>x<=from?x:from+(most-from)*(1-Math.exp((from-x)/(most-from)))
 const basis=(q,x,y,z,m)=>q.setFromRotationMatrix(m.makeBasis(x,y,z))
 
-export function fly({side=1,wide=1,scale=1}={}){
+// Its own story, told in acting.js. Another one brings the same: `marks` like
+// STORM, those it does not know lie behind its end, `target(t)`: where it burns.
+const story={...solo,marks:STORM,strokes:beats,target:()=>TARGET}
+export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings}=story){
+  const {take,falls,opens,brakes,lands,slams,leaps,looks,roars,quiet,crouches,widens,spent}=when
   const count=Math.ceil(take*HZ)+1,rows=ROWS+JOINTS*2,data=new Float32Array(count*rows*4),G=9.8/scale
   const m=new Matrix4(),a=V(),b=V(),c=V(),d=V(),e=V(),f=V(),up=V(0,1,0),p=V(),v=V(),lift=V(),q=new Quaternion(),qf=new Quaternion(),qg=new Quaternion(),k=new Quaternion()
   const ordered=(t,out)=>t<lands?comes(t,out,side*wide):t<leaps?out.set(0,stand.y(t),stand.z(t)):goes(t,out,side*wide),part=V()
@@ -97,7 +101,7 @@ export function fly({side=1,wide=1,scale=1}={}){
     const air=1-poses,ahead=Math.min(1,v.length()/6)*air*air,seen=Math.atan2(b.x,Math.max(.15,b.z))
     a.copy(Y).applyQuaternion(k.copy(q).invert());bank=Math.atan2(-a.x,Math.max(.25,a.y))*Math.min(1,Math.hypot(a.x,a.y)*1.4)
     const goal=[neck.lift(t),neck.curl(t),neck.yaw(t)*side*poses+ahead*Math.max(-1,Math.min(1,seen*1.5)),ahead*Math.max(-.5,Math.min(.6,Math.asin(b.y)*1.2)),Math.max(-.8,Math.min(.8,bank))*air*.8]
-    const quick=[15,15,11,11,9],roar=Math.max(eased(roars-.05,roars+.15,t)*(1-eased(quiet-.2,quiet+.3,t)),.8*eased(STORM.widens-.05,STORM.widens+.1,t)*(1-eased(STORM.spent-.2,STORM.spent+.2,t)))
+    const quick=[15,15,11,11,9],roar=Math.max(eased(roars-.05,roars+.15,t)*(1-eased(quiet-.2,quiet+.3,t)),.8*eased(widens-.05,widens+.1,t)*(1-eased(spent-.2,spent+.2,t)))
     for(let i=0;i<5;i++){
       if(!free){aim[i]=goal[i];continue}
       const w=quick[i]*(1+.6*roar)
@@ -110,7 +114,7 @@ export function fly({side=1,wide=1,scale=1}={}){
     // Held on its target the neck bends towards it bone by bone.
     if(held1>0){
       carry(B.chest,R[B.head],c);c.lerp(p,.25)
-      e.set(TARGET[0]-c.x,TARGET[1]-c.y,TARGET[2]-c.z).normalize();a.copy(Y).addScaledVector(e,-e.y).normalize()
+      const [tx,ty,tz]=target(t);e.set(tx-c.x,ty-c.y,tz-c.z).normalize();a.copy(Y).addScaledVector(e,-e.y).normalize()
       basis(qf,b.crossVectors(a,e),a,e,m)
     }
     ;['neck0','neck1','neck2','neck3','neck4','head'].forEach((name,i)=>{
@@ -249,7 +253,7 @@ export function fly({side=1,wide=1,scale=1}={}){
   for(const s of [-1,1])for(const kind of ['fore','hind'])planted.push({s,kind,name:kind+(s<0?'L':'R'),at:kind==='fore'?V(.74*s,.21,1.12+.10*s*side):V(.84*s,.145,-1.18-.16*s*side)})
   for(const f of planted){f.at.applyQuaternion(heading);f.x=V();f.q=new Quaternion()}
   const down={fore:track([[slams-.10,0],[slams,1],[leaps-.14,1],[leaps+.16,0]]),hind:track([[lands-.12,0],[lands,1],[leaps+.16,1],[leaps+.42,0]])}
-  const thrown=track([[opens,0],[brakes,.62],[STORM.spent+.3,.55],[lands-.75,.1],[lands-.3,1],[leaps,1],[leaps+.1,.6],[leaps+.8,0]])
+  const thrown=track([[opens,0],[brakes,.62],[spent+.3,.55],[lands-.75,.1],[lands-.3,1],[leaps,1],[leaps+.1,.6],[leaps+.8,0]])
   const paws={fore:{tuck:V(.40,-.62,.62),out:V(.60,-1.42,1.62)},hind:{tuck:V(.40,-.36,-3.05),out:V(.62,-1.72,-.55)}}
   const bend=(id,from,to,normal,r0,r1,rn)=>{
     const make=(p1,p2,n,out)=>{const x=V().copy(p2).sub(p1).normalize(),y=n.clone().addScaledVector(x,-n.dot(x)).normalize();return out.setFromRotationMatrix(m.makeBasis(x,y,V().crossVectors(x,y)))}

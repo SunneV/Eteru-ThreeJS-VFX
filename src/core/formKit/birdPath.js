@@ -105,19 +105,30 @@ export function birdTurn(T,bird,prey,out){
 // The maps: one column is a moment, 60 a second.
 export const FLOWN={from:2.4,hz:60}
 const {from,hz}=FLOWN,until=hits+.36,columns=Math.ceil((until-from)*hz)+1
+const mapOf=(data,columns,h,type,filter)=>{
+  const texture=new DataTexture(data,columns,h,RGBAFormat,type)
+  texture.minFilter=texture.magFilter=filter
+  texture.needsUpdate=true
+  return texture
+}
+// A flight that is written elsewhere: maps {from,hz,columns}, place(T,out) and
+// turn(T,out), size(T): metres of the world in one of the bird, both rows of
+// what it does `acting(T)` (see birdPathOf), its strokes and its wings `acts`.
+export function bakeFlight({maps:{from,hz,columns},place,turn,size,acting,strokes,acts,pairs,reach}){
+  const way=new Float32Array(columns*4*4),rows=pairs.length*24
+  const wings=heaves({from,hz,columns,rows,pairs,reach,tall:size,strokes,acts,place,turn,write:(i,p,q)=>{
+    const [a,b]=acting(from+i/hz)
+    way.set([p.x,p.y,p.z,0],i*4);way.set([q.x,q.y,q.z,q.w],(columns+i)*4);way.set(a,(columns*2+i)*4);way.set(b,(columns*3+i)*4)
+  }})
+  return {bodyMap:mapOf(way,columns,4,FloatType,NearestFilter),wingMap:mapOf(wings,columns,rows,HalfFloatType,LinearFilter)}
+}
 function bake({prey,pairs,reach,tall,grow=0,...bird}){
   const place=new Float32Array(columns*2*4),rows=pairs.length*24
   const wings=heaves({from,hz,columns,rows,pairs,reach,tall:T=>tall*grownBy(T,grow),strokes,BIRD,place:(T,out)=>birdPlace(T,bird,prey,out),turn:(T,out)=>birdTurn(T,bird,prey,out),write:(i,p,q)=>{
     place.set([p.x,p.y,p.z,0],i*4)
     place.set([q.x,q.y,q.z,q.w],(columns+i)*4)
   }})
-  const map=(data,h,type,filter)=>{
-    const texture=new DataTexture(data,columns,h,RGBAFormat,type)
-    texture.minFilter=texture.magFilter=filter
-    texture.needsUpdate=true
-    return texture
-  }
-  return {bodyMap:map(place,2,FloatType,NearestFilter),wingMap:map(wings,rows,HalfFloatType,LinearFilter),summit:birdPlace(leaves-1,bird,prey,new Vector3())}
+  return {bodyMap:mapOf(place,columns,2,FloatType,NearestFilter),wingMap:mapOf(wings,columns,rows,HalfFloatType,LinearFilter),summit:birdPlace(leaves-1,bird,prey,new Vector3())}
 }
 // The flights of one bird, one for each place it strikes. A combat names its
 // places when it is built, so none is worked out in the middle of a fight.
@@ -131,7 +142,11 @@ export function birdFlights(bird,places){
   return {to,dispose(){for(const {bodyMap,wingMap} of flights.values()){bodyMap.dispose();wingMap.dispose()}}}
 }
 const f=x=>x.toFixed(3)
-export const birdPath=`
+// GLSL of a flight. Marks are the moments of the take, maps: where its columns
+// begin, how many a second, how many. One that is `acted` brings two more rows
+// of its map: how much it flies, strains, draws breath and cries, and how far
+// its wings are closed, how burnt it is, how big and where it looks.
+export const birdPathOf=({opens,climbs,stops,leaves},{from,hz,columns},acted)=>`
 uniform float heading,tall,grow;
 uniform vec3 prey;
 uniform sampler2D bodyMap,wingMap;
@@ -141,12 +156,12 @@ vec4 bodyAt(float T,int row){
   return mix(texelFetch(bodyMap,ivec2(int(i),row),0),texelFetch(bodyMap,ivec2(int(i)+1,row),0),x-i);
 }
 // Metres of the world in one of the bird.
-float tallAt(float T){return tall*(1.+grow*smoothstep(${f(opens)},${f(climbs)},T));}
+${acted?'float tallAt(float T){return tall*bodyAt(T,3).z;}':`float tallAt(float T){return tall*(1.+grow*smoothstep(${f(opens)},${f(climbs)},T));}`}
 vec3 birdAt(float T){return bodyAt(T,0).xyz;}
 vec3 turnBy(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec3 birdTurned(float T,vec3 v){return turnBy(normalize(bodyAt(T,1)),v);}
 // How much it is on its way: 1 in the climb and in the dive.
-float flies(float T){return smoothstep(${f(climbs+.02)},${f(climbs+.4)},T)*(1.-smoothstep(${f(stops-.04)},${f(stops+.30)},T))+smoothstep(${f(leaves-.1)},${f(leaves+.5)},T);}
+${acted?'float flies(float T){return bodyAt(T,2).x;}':`float flies(float T){return smoothstep(${f(climbs+.02)},${f(climbs+.4)},T)*(1.-smoothstep(${f(stops-.04)},${f(stops+.30)},T))+smoothstep(${f(leaves-.1)},${f(leaves+.5)},T);}`}
 vec4 nodeAt(float row,float T){return textureLod(wingMap,vec2(((T-${f(from)})*${f(hz)}+.5)/${f(columns)},(row+.5)/float(textureSize(wingMap,0).y)),0.);}
 // A place on the arm (kind 0) or on the line of the feather tips (kind 1).
 // w: the scale of the pair, or how hard the air presses under the wing.
@@ -156,3 +171,4 @@ vec4 wingAt(float kind,float k,float side,float s,float T){
   return .5*(2.*b+(c-a)*u+(2.*a-5.*b+4.*c-d)*u*u+(3.*b-a-3.*c+d)*u*u*u);
 }
 `
+export const birdPath=birdPathOf(BIRD,{from,hz,columns})

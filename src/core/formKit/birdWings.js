@@ -57,20 +57,31 @@ function wish(k,T,[lift,spread,scale,beat],{opens,climbs,soars,stops,shows,cries
   return pose
 }
 
-export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place,turn,write}){
-  const data=new Uint16Array(columns*rows*4),steps=2,dt=1/(hz*steps),{opens,soars,stops,leaves,hits}=BIRD
+// What the phoenix does with its wings in its summoning. Another score brings its
+// own: wish(k, T, pair), level(T): how much they beat before and behind it, not
+// beside it, limp and soar: how little and how high up the muscles pull, brace:
+// how hard they hold against the air, free: from when on they swing, near: when
+// the ground may be under them, struck: when they burn away.
+const actsOf=BIRD=>{
+  const {opens,soars,stops,leaves,hits}=BIRD
+  return {wish:(k,T,pair)=>wish(k,T,pair,BIRD),level:T=>levels(T,BIRD),
+    limp:T=>eased(leaves-.15,leaves+.12,T)*(1-.55*eased(leaves+.7,hits-.2,T)),soar:T=>eased(soars,soars+.3,T)*(1-eased(stops-.08,stops,T)),
+    brace:T=>Math.exp(-(((T-stops-.12)/.2)**2)),free:opens-.1,near:T=>T>hits-.3,struck:hits}
+}
+export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=actsOf(BIRD),place,turn,write}){
+  const data=new Uint16Array(columns*rows*4),steps=2,dt=1/(hz*steps)
   const p=new Vector3(),q=new Quaternion(),v=new Vector3(),inverse=new Quaternion()
   const goal=pairs.map(()=>new Float64Array(J*2*3)),load=pairs.map(()=>new Float64Array(J)),size=pairs.map(()=>1)
   // Two wings a pair, two rows of masses a wing: now, before, and where the
   // muscles want them.
   const wings=pairs.flatMap((_,k)=>[-1,1].map(side=>({k,side,x:new Float64Array(J*6),was:new Float64Array(J*6),want:new Float64Array(J*6),wanted:new Float64Array(J*6)})))
-  const beatAt=beatTable(strokes,hits+1),w=new Float64Array(12)
+  const beatAt=beatTable(strokes,acts.struck+1),w=new Float64Array(12)
   const near=w.subarray(0,3),far=w.subarray(3,6),now=w.subarray(6,9),there=w.subarray(9,12)
   function poses(T){
-    const level=levels(T,BIRD),flat=Math.cos(level*Math.PI/2),deep=Math.sin(level*Math.PI/2)
+    const level=acts.level(T),flat=Math.cos(level*Math.PI/2),deep=Math.sin(level*Math.PI/2)
     pairs.forEach((pair,k)=>{
       if(!pair[2])return
-      const late=.13*k,t=T-late,[lift,spread,scale,beat,fold,way]=wish(k,T,pair,BIRD),g=goal[k],wide=spread*scale
+      const late=.13*k,t=T-late,[lift,spread,scale,beat,fold,way]=acts.wish(k,T,pair),g=goal[k],wide=spread*scale
       beatAt(t,w,0);beatAt(t-.13,w,3)
       const hand=1-.09*near[1]*beat
       const bend=s=>{
@@ -102,8 +113,8 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
   }
   function step(T,free){
     // Strength of the muscles at the shoulder and at the tip, and the air.
-    const limp=eased(leaves-.15,leaves+.12,T)*(1-.55*eased(leaves+.7,hits-.2,T)),struck=T>hits?1:0
-    const soar=eased(soars,soars+.3,T)*(1-eased(stops-.08,stops,T)),brace=Math.exp(-(((T-stops-.12)/.2)**2)),root=(mix(mix(20,13,soar),9,limp)+16*brace)*(1-.9*struck),tip=(mix(mix(9.5,5,soar),2.7,limp)+4*brace)*(1-.9*struck),air=mix(.035,.075,Math.max(limp,soar))
+    const limp=acts.limp(T),struck=T>acts.struck?1:0,low=acts.near(T)
+    const soar=acts.soar(T),brace=acts.brace(T),root=(mix(mix(20,13,soar),9,limp)+16*brace)*(1-.9*struck),tip=(mix(mix(9.5,5,soar),2.7,limp)+4*brace)*(1-.9*struck),air=mix(.035,.075,Math.max(limp,soar))
     for(const wing of wings){
       if(!pairs[wing.k][2])continue
       const {x,was,want,wanted}=wing
@@ -127,16 +138,16 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
       }
       for(let j=1;j<J;j++)hang(x,j*3,(j-1)*3,want)
       for(let j=0;j<J;j++)hang(x,(J+j)*3,j*3,want)
-      for(let n=1;n<J*6;n+=3)if(T>hits-.3)x[n]=Math.max(.08,x[n])
+      for(let n=1;n<J*6;n+=3)if(low)x[n]=Math.max(.08,x[n])
     }
   }
   for(let i=0;i<columns;i++){
     const T=from+i/hz
     // Until it opens the muscles hold it: nothing to work out in between.
-    for(let k=i&&T>opens-.2?steps-1:0;k>=0;k--){
+    for(let k=i&&T>acts.free-.1?steps-1:0;k>=0;k--){
       const t=T-k*dt
       size1=tall(t);place(t,p);turn(t,q);poses(t)
-      step(t,t>opens-.1)
+      step(t,t>acts.free)
     }
     write(i,p,q)
     inverse.copy(q).conjugate()
