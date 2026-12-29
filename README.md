@@ -72,6 +72,10 @@ On your [first flight](docs/STARFIELD.md#fly-the-first-contract), use the touch 
 
 ## What's new
 
+**v2027.01.1 · Storm Dragon**
+
+[A dragon made of a thunderstorm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&src=github) falls out of the clouds. Its wings are simulated skin, lightning runs over them in waves, and its breath starts as a needle of light and ends as a crater. The [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419&view=cinema&repeat=1&src=github) is drawn anew: feathers black at the root and white where they tear. In [Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&src=github) every spell is one body now, all 213 shields break along their own cracks, and beams start thin before they break loose. New in the library: 25 [Refraction](docs/REFRACTION.md) effects and 16 [Butterflies](docs/BUTTERFLIES.md).
+
 **v2026.12.30 · Eteru Starfield Command**
 
 [Take command of Shrike](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) and work your way up to a carrier or a titan. Your crew comes with you. In battle, pause to plot a turn, shift power and line up a broadside. Afterward, open the effects you saw in Eteru VFX or use [fleet review](docs/REVIEW.md#fleet-review) to inspect all 23 ship designs.
