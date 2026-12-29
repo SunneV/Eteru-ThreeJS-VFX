@@ -14,6 +14,12 @@ varying float vDeep;
 void main(){
   vAt=position;vDeep=-(modelViewMatrix*vec4(position,1.)).z;vEye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  // Its corners reach further than the camera sees and must not be cut off.
+  #ifdef USE_REVERSED_DEPTH_BUFFER
+    gl_Position.z=max(gl_Position.z,0.);
+  #else
+    gl_Position.z=min(gl_Position.z,gl_Position.w*.99999);
+  #endif
 }`
 const paint=depthSource+grit+`
 varying vec3 vAt,vEye;
@@ -22,7 +28,7 @@ uniform vec4 uFlash;
 uniform float uT;
 uniform vec3 glow;
 const vec3 LOW=vec3(${(-HALF).toFixed(1)},-2.,${(-HALF).toFixed(1)}),TOP=vec3(${HALF.toFixed(1)},${HIGH.toFixed(1)},${HALF.toFixed(1)});
-const float THIN=.17;
+const float THIN=.13;
 void main(){
   vec3 ray=vAt-vEye;float far=length(ray);vec3 d=ray/far;
   vec3 a=(LOW-vEye)/d,b=(TOP-vEye)/d,lo=min(a,b),hi=max(a,b);
@@ -41,10 +47,13 @@ void main(){
     float near=uFlash.w/(1.+dot(to1,to1)/700.);
     light+=tone*vec3(.74,.86,1.)*.066*near/(1.+.10*near)/3.;
   }
-  float cover=.86*(1.-exp(-deep1*(.25+1.6*wisps)));
+  float cover=.90*(1.-exp(-deep1*(.30+1.55*wisps)));
   if(cover<.004)discard;
   // It holds the grey of the moon, not the blue of the lightning.
-  vec3 col=vec3(.040,.050,.062)*(.55+.9*wisps)+light;
+  // Under the deck of cloud a strip of pale sky is left, and the far air is
+  // full of its light: black things stand before it as black shapes.
+  float away1=smoothstep(14.,75.,to),strip=exp(-pow((d.y-.05)/.20,2.));
+  vec3 col=mix(vec3(.040,.050,.060),vec3(.104,.130,.146),away1*(.35+.65*strip))*(.62+.76*wisps)+light;
   gl_FragColor=vec4(col,cover);
 }`
 export function valleyHaze(group,{uniforms}){

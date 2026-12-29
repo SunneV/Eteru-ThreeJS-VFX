@@ -75,7 +75,7 @@ void main(){
     float cut=1.-exp(-rho*ds*1.9);
     vec3 to1=uFlash.xyz-p;
     float l2=dot(to1,to1),shade=exp(-2.1*dust(p+to1*(.9/(sqrt(l2)+.1)),false)),top=exp(-1.9*dust(p+vec3(-.35,.75,.3),false));
-    vec3 col=mix(vec3(.0042,.0052,.0072),vec3(.050,.060,.076),top*(.35+.65*clamp(p.y/4.5,0.,1.)));
+    vec3 col=mix(vec3(.0150,.0185,.0230),vec3(.082,.098,.116),top*(.35+.65*clamp(p.y/4.5,0.,1.)));
     float near=uFlash.w/(1.+l2/420.);
     col+=tone*vec3(.66,.80,1.)*(.01+.99*shade*shade)*.095*near/(1.+.22*near);
     // The first moment the ground itself shines through it.
