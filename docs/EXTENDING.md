@@ -53,6 +53,8 @@ A form can tell the stage what it does to the place around it. Set both on its g
 
 [birdPicture.js](../src/core/formKit/birdPicture.js) does both. For a blow with a ball of fire, black smoke, flying rock and a crater use `groundBlow` from the form kit, for flames that tear off and end as soot `tornFire` from the form kit.
 
+A creature is one mass. [flesh.js](../src/core/geometry/flesh.js) melts capsules, balls and blades into one closed skin and gives every point its bones, and [hide.js](../src/core/matter/hide.js) paints scales, pores and wet light on it. The [storm dragon](../src/packs/dragons/runtime.js) is built this way: `acting.js` holds what it does, `flight.js` turns that into bones once and bakes them into a texture.
+
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
 1. Copy [examples/pack.js](../examples/pack.js) into `src/packs/fireweed/index.js`. It exports:

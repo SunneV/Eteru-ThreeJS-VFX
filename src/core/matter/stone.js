@@ -33,6 +33,7 @@ const rocks={
   wind:{dark:'#2e2b26',pale:'#8d8371',shine:.2,glow:0},
   light:{dark:'#3b342a',pale:'#b9a988',shine:.8,glow:.75},
   lunar:{dark:'#30323c',pale:'#a4a8b6',shine:.3,glow:.1},
+  storm:{dark:'#0f1319',pale:'#4c5765',shine:.45,glow:.35},
   eclipse:{dark:'#0a0910',pale:'#2b2834',shine:1.7,glow:.9}
 }
 export function stoneTones(skin){

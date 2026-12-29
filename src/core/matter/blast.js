@@ -11,13 +11,15 @@ import {createRubble} from './rubble.js'
 // in front of the light. What is big moves slowly: it breaks out at once, then
 // its time runs at `pace`. `tones`: {shade,body,edge,core,accent}, colours that may change later.
 const nature={dome:{...slagBall,black:true},plume:{...soot,puffs:9,late:.72,char:4.4,cool:2},rubble:{count:120}},wait=.13,life=1.7
-export function createBlast(group,{tones,compact=false,reach=7,pace=.6,seed=1}){
+// `matter` changes the parts, `dome:false` leaves out the ball.
+export function createBlast(group,{tones,compact=false,reach=7,pace=.6,seed=1,matter={},skin='fire'}){
+  const n={dome:matter.dome??nature.dome,plume:{...nature.plume,...matter.plume},rubble:{...nature.rubble,...matter.rubble}},before=n.dome?wait:0
   const root=new T.Group(),place=new T.Vector3(),uniforms=hitUniforms(),slots={uniforms,count:1}
   root.name='Blast'
   group.add(root)
-  createRubble(root,slots,tones,compact,nature,'fire')
-  createPlume(root,slots,tones,compact,nature,wait)
-  createDome(root,slots,tones,compact,nature,{type:'orb',power:'ultimate'})
+  createRubble(root,slots,tones,compact,n,skin)
+  createPlume(root,slots,tones,compact,n,before)
+  if(n.dome)createDome(root,slots,tones,compact,n,{type:'orb',power:'ultimate'})
   // `age` in seconds since the blow, `at` its place in the space of the group.
   return (age,at)=>{
     const t=age*pace+(1-pace)*.32*(1-Math.exp(-age/.32))

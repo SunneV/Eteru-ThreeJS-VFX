@@ -2,7 +2,7 @@
 // place, speed and acceleration run on from mark to mark. A mark is
 // [seconds, degrees round the stage, distance, height of the eye, height of
 // the aim, lens, and how far it looks aside].
-function spline(times,values){
+export function spline(times,values){
   const n=times.length,bend=Array(n).fill(0),c=Array(n).fill(0)
   for(let i=1;i<n-1;i++){
     const a=times[i]-times[i-1],b=times[i+1]-times[i],p=2*(a+b)-a*c[i-1]

@@ -1,4 +1,4 @@
-import {Group,Vector2} from 'three'
+import {Group,Vector2,Vector3} from 'three'
 import {createBlast} from '../matter/blast.js'
 import {heat} from '../matter/fire.js'
 import {gritTile} from '../matter/grit.js'
@@ -10,8 +10,11 @@ import {tornFire} from './tornFire.js'
 // thrown up around the place and glows on the inside, and black smoke that
 // keeps rising out of the hole. `uniforms` has deep, body, glow, pattern and
 // `life`, the part of the take; `prey` is the place, a vector that may move.
-// hits, ends: seconds of the take, take: its length, reach: metres of the
-// blast, wide: how much bigger the crater is than one of 5 m.
+// hits, ends: seconds of the take, take: its length, smoke: when the crater
+// stops smoking. reach: metres of the blast, wide: how much bigger the crater
+// is than one of 5 m, wall: whether rock is broken out in a ring. cloud: where
+// the cloud stands, seen from the place, pace: how fast it lives, matter: what
+// is different in the blow, see blast.js.
 const n2=x=>x.toFixed(2)
 // Leans with the air. seat: angle, distance, when it starts, number.
 const stem=take=>`uniform float life;
@@ -64,19 +67,19 @@ vec4 paint(Hit h){
   return vec4(col,1.);
 }
 `
-export function groundBlow(group,{roll,uniforms,detail,take,hits,ends=take,reach=7.4,wide=1,skin='fire'}){
+export function groundBlow(group,{roll,uniforms,detail,take,hits,ends=take,reach=7.4,wide=1,skin='fire',matter,smoke=ends,pace,cloud=[0,0,0],wall:walled=true}){
   const root=new Group(),own={...uniforms,uGrit:{value:gritTile()},wide:{value:wide}},{deep,body,glow,pattern,prey}=uniforms
   // One thing of its own inside a form, like an explosion of the library.
   root.name='Layer'
   group.add(root)
   const tones={shade:deep.value.clone().multiplyScalar(.16),body:deep.value,edge:body.value,core:glow.value,accent:body.value}
-  const blast=createBlast(root,{tones,compact:detail.level>1,reach,seed:pattern.value})
-  tornFire(root,{name:'Smoke of the crater',uniforms:own,detail,way:stem(take),power:stemPower(take,ends),long:3.6,run:26,torn:1.5,soot:1,order:6,columns:[6,4,2],steps:[26,16,9],
+  const blast=createBlast(root,{tones,compact:detail.level>1,reach,seed:pattern.value,matter,skin,...(pace?{pace}:{})}),middle=new Vector3()
+  tornFire(root,{name:'Smoke of the crater',uniforms:own,detail,way:stem(take),power:stemPower(take,smoke),long:3.6,run:26,torn:1.5,soot:1,order:6,columns:[6,4,2],steps:[26,16,9],
     rows:Array.from({length:detail.pick(9,6,3)},(_,i)=>[[i*2.4,roll.range(.1,1.7),hits+roll.range(.9,1.6),i+1],[roll.next(),roll.next(),roll.next(),0]])})
-  surface(root,{name:'Broken rock',columns:detail.pick(120,72,36),rows:detail.pick(12,9,6),closed:true,uniforms:{...own,...stoneTones(skin),uNature:{value:new Vector2(.08,1)}},detail,shape:wall(take,hits,ends),paint:wallPaint(take,hits)})
+  if(walled)surface(root,{name:'Broken rock',columns:detail.pick(120,72,36),rows:detail.pick(12,9,6),closed:true,uniforms:{...own,...stoneTones(skin),uNature:{value:new Vector2(.08,1)}},detail,shape:wall(take,hits,ends),paint:wallPaint(take,hits)})
   // T: second of the take.
   return T=>{
     root.visible=T>=hits
-    if(root.visible)blast(T-hits,prey.value)
+    if(root.visible)blast(T-hits,middle.set(...cloud).add(prey.value))
   }
 }
