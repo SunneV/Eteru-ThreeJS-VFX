@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Dança ao vento e cai como chuva verde e branca.",
   fx5058:"Uma pena de faíscas escreve as suas próprias palavras em fogo dourado.",
   fx5058Part2:"Inflamam-se no último traço, ardem ao ritmo da música e dispersam-se em brilhos.",
-  fx5065:"Um relâmpago revela um dragão negro nas nuvens.",
-  fx5065Part2:"Mergulha no vale, vira sobre uma asa enorme, pousa com todo o seu peso, e a luz sobe-lhe pela espinha até ele rugir e a tempestade responder."
+  fx5065:"Um dragão negro nasce numa nuvem de tempestade e arrasta-a consigo.",
+  fx5065Part2:"Cai, dá uma volta sobre si mesmo e abre as asas sobre o vale.",
+  fx5065Part3:"O seu sopro começa como um fio de luz e depois rasga o chão.",
+  fx5065Part4:"Pousa na cratera e ruge, e a tempestade responde."
 }

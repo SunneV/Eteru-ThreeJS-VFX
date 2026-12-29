@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Sie tanzt im Wind und fällt als grüner und weißer Regen.",
   fx5058:"Eine Feder aus Funken schreibt eigene Worte in goldenem Feuer.",
   fx5058Part2:"Nach dem letzten Strich flammen sie auf, brennen im Takt der Musik und fliegen als Glitzer auseinander.",
-  fx5065:"Ein Blitz zeigt einen schwarzen Drachen in den Wolken.",
-  fx5065Part2:"Er stürzt ins Tal, dreht auf einem riesigen Flügel, landet mit seinem ganzen Gewicht, und Licht klettert seinen Rücken hinauf, bis er brüllt und der Sturm antwortet."
+  fx5065:"Ein schwarzer Drache wird in einer Gewitterwolke geboren und zieht sie mit sich.",
+  fx5065Part2:"Er stürzt, dreht sich einmal um sich selbst und reißt über dem Tal die Flügel auf.",
+  fx5065Part3:"Sein Atem beginnt als Lichtfaden und zerreißt dann den Boden.",
+  fx5065Part4:"Er landet im Krater und brüllt, und der Sturm antwortet."
 }

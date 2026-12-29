@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Baila en el viento y cae como lluvia verde y blanca.",
   fx5058:"Una pluma de chispas escribe tus propias palabras con fuego dorado.",
   fx5058Part2:"Se avivan con el último trazo, arden al compás de la música y se dispersan en destellos.",
-  fx5065:"Un relámpago muestra un dragón negro entre las nubes.",
-  fx5065Part2:"Cae hacia el valle, gira sobre un ala enorme, aterriza con todo su peso y la luz le sube por el lomo hasta que ruge y la tormenta responde."
+  fx5065:"Un dragón negro nace en una nube de tormenta y la arrastra consigo.",
+  fx5065Part2:"Cae, gira una vez sobre sí mismo y abre las alas sobre el valle.",
+  fx5065Part3:"Su aliento empieza como un hilo de luz y luego desgarra la tierra.",
+  fx5065Part4:"Aterriza en el cráter y ruge, y la tormenta responde."
 }

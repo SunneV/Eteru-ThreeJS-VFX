@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Il danse dans le vent et retombe en pluie verte et blanche.",
   fx5058:"Une plume d’étincelles écrit vos propres mots en feu doré.",
   fx5058Part2:"Ils s’embrasent au dernier trait, brûlent au rythme de la musique et s’envolent en paillettes.",
-  fx5065:"Un éclair révèle un dragon noir dans les nuages.",
-  fx5065Part2:"Il plonge dans la vallée, vire sur une aile immense, se pose de tout son poids, et la lumière grimpe le long de son dos jusqu’à ce qu’il rugisse et que l’orage réponde."
+  fx5065:"Un dragon noir naît dans un nuage d’orage et l’entraîne avec lui.",
+  fx5065Part2:"Il tombe, tourne une fois sur lui-même et ouvre ses ailes au-dessus de la vallée.",
+  fx5065Part3:"Son souffle commence comme un fil de lumière, puis déchire le sol.",
+  fx5065Part4:"Il se pose dans le cratère et rugit, et l’orage répond."
 }

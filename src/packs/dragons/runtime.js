@@ -5,25 +5,26 @@ import {travelGain} from '../../engine/impactMotion.js'
 import {dragonBody} from './body.js'
 import {frameOf} from './camera.js'
 import {HZ,fly} from './flight.js'
-import {breathEnd,breathOf,dragonBreath,roarOf} from './breath.js'
+import {breathOf,dragonBreath,roarOf} from './breath.js'
 import {dragonGround} from './ground.js'
 import {lightUniforms} from './light.js'
 import {SCALE,plan} from './plan.js'
 import {stormRain} from './rain.js'
 import {flashes,stormBolts,stormClouds} from './storm.js'
-import {STORM,eased,held,strokes} from './timing.js'
+import {STORM,TARGET,eased,held,strokes} from './timing.js'
 import {strokeSum} from '../../core/formKit/birdWings.js'
+import {dragonTrail} from './trail.js'
 import {dragonWings} from './wings.js'
 
-const {take,leaves,slams,charges,roars,spits,spent,quiet,leaps,gone}=STORM
+const {take,forms,leaves,brakes,lands,slams,charges,roars,spits,widens,spent,quiet,leaps,gone}=STORM
 const HIPS=new Vector3(0,0,-1.3),THROAT=new Vector3(0,-.15,4.6)
 // A flight is worked out once and shared by the picture and the camera.
 const flights=new Map()
 const flightOf=({side,wide})=>{const key=side*wide;return flights.get(key)??flights.set(key,fly({side,wide,scale:SCALE})).get(key)}
 // The place holds its breath before the blow and before the breath.
 function pictureOf(T,contact){
-  const slam=T<slams?0:Math.exp(-(T-slams)*3.2),breath=breathOf(T)
-  return {hush:Math.max(.55*eased(9.1,slams-.1,T)*(1-eased(slams,slams+.05,T)),.62*eased(charges+.3,roars-.1,T)*(1-eased(roars,roars+.08,T)),.7*eased(14.1,spits,T)*(1-eased(spits+.2,spits+.34,T))),shaft:.30*slam+.05*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)}
+  const slam=T<slams?0:Math.exp(-(T-slams)*3.2),breath=breathOf(T),burst=Math.max(T<widens?0:Math.exp(-(T-widens)*2.6),T<spent?0:Math.exp(-(T-spent)*2.8)),lull=(from,to,much)=>much*eased(from,to,T)*(1-eased(to,to+.07,T))
+  return {hush:Math.max(lull(lands-.6,slams-.08,.5),lull(charges+.6,spits,.45),lull(spits+.04,widens-.02,.78),lull(roars-.8,roars-.08,.55)),shaft:.30*slam+.34*burst+.10*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)+(T<widens?0:.45*Math.exp(-(T-widens)*5.6))+(T<spent?0:.5*Math.exp(-(T-spent)*5))}
 }
 const sizeOf=s=>SCALE*(s.spellReach??1)*(s.girth??1)
 
@@ -31,40 +32,40 @@ function render(root,recipe){
   const own=plan(recipe.seed??recipe.id),flight=flightOf(own),a=accentOf(root,recipe,own,{spots:[[0,0,0]]}),group=new Group(),{detail}=a
   group.name='Storm dragon';group.scale.setScalar(sizeOf(recipe))
   root.add(group)
-  const uniforms={...a.uniforms,...lightUniforms(),uPose:{value:flight.map},uFrame:{value:0},uSpark:{value:0}},roll=dice(own.seed*7+3)
+  const uniforms={...a.uniforms,...lightUniforms(),uPose:{value:flight.map},uSkin:{value:flight.skin},uFrame:{value:0},uSpark:{value:0}},roll=dice(own.seed*7+3)
   dragonBody(group,{uniforms,detail})
   dragonWings(group,{roll,uniforms,detail})
+  dragonTrail(group,{roll:dice(own.seed*5+11),uniforms,detail})
   const ground=dragonGround(group,{roll,uniforms,detail,recipe})
   dragonBreath(group,{roll,uniforms,detail,flight})
   stormRain(group,{roll,uniforms,detail,flight,vector:()=>new Vector3()})
   const {hole,seen}=stormClouds(group,{uniforms,detail}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
-  const p=new Vector3(),hit=breathEnd(flight,spent-.4,new Vector3(),44),head=new Vector3(),left=new Vector3(),right=new Vector3(),out=flight.place(leaves+.2,new Vector3()),back=flight.place(gone,new Vector3()),pace=take/(recipe.duration||take),force=recipe.hitPower??1
+  const p=new Vector3(),head=new Vector3(),left=new Vector3(),right=new Vector3(),out=flight.place(leaves+.2,new Vector3()),back=flight.place(gone,new Vector3()),pace=take/(recipe.duration||take),force=recipe.hitPower??1
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
     const T=held(t*pace/take)*take
     uniforms.uT.value=T;uniforms.uFrame.value=Math.min(flight.count-1.001,T*HZ)
     strike(T,uniforms.uFlash.value,ends)
     uniforms.uFlash.value[3]*=4.2*force
-    // Where its breath goes into the clouds they burn from the inside.
-    const breath=breathOf(T)*force*(.86+.14*Math.sin(T*61)*Math.sin(T*23))
-    if(breath*11>uniforms.uFlash.value[3])uniforms.uFlash.value.splice(0,4,...breathEnd(flight,T,p).toArray(),breath*11)
-    // It fills from the tail, burns while it roars and dims slowly.
-    uniforms.uCharge.value=eased(charges,roars-.25,T)
-    const beat=Math.max(0,strokeSum(strokes,T)[2])*(T>4&&T<9?1:T>16?.8:.25)
-    uniforms.uBurn.value=Math.max(.30*(1-eased(9.9,10.8,T))+.22*eased(quiet+.5,leaps,T),(.25+.75*eased(charges,charges+.4,T))*eased(charges-.1,charges+.2,T)*(1-.86*eased(quiet-.3,quiet+1.3,T))*(1+.7*eased(roars-.05,roars+.08,T)*(1-eased(quiet-.6,quiet,T))))
-    // In flight its seams and the edges of its wings glow all the time.
-    if(T<10.8||T>quiet+.5)uniforms.uCharge.value=Math.max(uniforms.uCharge.value,1)
-    uniforms.uSpark.value=Math.min(1,.16+beat*.8+uniforms.uFlash.value[3]*.07+.85*eased(12.1,roars,T)*(1-eased(quiet-.2,quiet+.5,T))+.9*Math.exp(-(((T-slams-.05)/.22)**2)))
+    // Where its breath burns the ground stands the strongest light of all.
+    const breath=(breathOf(T)*(.86+.14*Math.sin(T*61)*Math.sin(T*23))+(T<spent+.03?0:2.3*Math.exp(-(T-spent-.03)*2.1)))*force
+    if(breath*8.5>uniforms.uFlash.value[3])uniforms.uFlash.value.splice(0,4,TARGET[0],5,TARGET[2],breath*8.5)
+    // Its seams glow in flight. They go out, it fills from the tail, burns while
+    // it breathes and roars and dims slowly.
+    const on=(from,to)=>eased(from,to,T)
+    uniforms.uCharge.value=T<charges-.02?1:on(charges,spits-.15)
+    const beat=Math.max(0,strokeSum(strokes,T)[2])*(T>4?1:.6)
+    uniforms.uBurn.value=Math.max(.34*on(forms,2.2)*(1-on(brakes-.2,charges-.05)),(.25+.75*on(charges,charges+.4))*on(charges-.1,charges+.2)*(1-.78*on(spent-.1,spent+1))*(1+.7*on(spits-.05,widens)*(1-on(spent-.2,spent))),1.25*on(roars-.8,roars+.05)*(1-.8*on(quiet-.2,quiet+1.1)),.26*on(quiet+.5,leaps))
+    uniforms.uSpark.value=Math.min(1,.14+beat*.8+uniforms.uFlash.value[3]*.07+.8*on(charges+.5,spits)*(1-on(spent,spent+.6))+.85*on(roars-.5,roars)*(1-on(quiet-.2,quiet+.5))+.9*Math.exp(-(((T-slams-.05)/.22)**2)))
     const open=T-leaves,shut=T-gone
-    const torn=T-spits-.2
-    if(torn>0&&T<spent)breathEnd(flight,T,hit,44)
-    hole.splice(0,4,...(shut>-.4?back:torn>0?hit:out).toArray(),shut>-.4?11*eased(-.2,.5,shut):torn>0?15*(1-Math.exp(-torn*1.5))*(1-eased(leaps,gone-.5,T)):open>0?12*(1-Math.exp(-open*2.2))*(1-eased(3,7,open)):0)
+    hole.splice(0,4,...(shut>-.4?back:out).toArray(),shut>-.4?11*eased(-.2,.5,shut):open>0?12*(1-Math.exp(-open*2.2))*(1-eased(3,7,open)):0)
     const [x,y,z,w]=uniforms.uFlash.value,size=group.scale.x
     const inner=uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T))
     root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*46,distance:280}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26}:null
     ground.blow(T,force)
     root.userData.picture=pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size))
-    seen.splice(0,3,...flight.place(T,p).toArray())
+    // Unborn it is a shadow in the cloud that slowly becomes a dragon.
+    seen.splice(0,4,...flight.place(T,p).toArray(),.45+.55*on(.7,2.4))
     // Its shadow lies along the body and is as wide as the wings are open.
     flight.place(T,p);flight.point('hips',HIPS,T,head);flight.joint(0,7,T,left);flight.joint(1,7,T,right)
     const long=Math.hypot(p.x-head.x,p.z-head.z)||1

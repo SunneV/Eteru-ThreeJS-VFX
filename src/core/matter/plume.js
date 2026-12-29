@@ -9,7 +9,7 @@ import {instanced,live,slotChunk} from './hits.js'
 // above them, the blow lights it from inside and the sky from outside, and it
 // tears into rags instead of fading. One march per strike, only in its box.
 const f=x=>Number(x).toFixed(3)
-const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,cover:1.35,late:.56,body:.1,
+const plain={span:1.36,tall:.84,rise:1,spread:1,puffs:7,throw:1,cap:.7,roll:3.2,twist:0,freq:4.4,cool:2.7,char:2.4,sink:0,cover:1.35,late:.56,body:.1,most:9.8,
   dark:'vec3(.012,.0105,.0115)',pale:'vec3(.05,.045,.045)',power:2.6,lamp:5}
 
 // `wait` is how long a ball of power still holds it in, with zero for no ball.
@@ -21,13 +21,13 @@ export function createPlume(group,slots,colors,compact,nature,wait=0){
     varying vec2 lean;
     void main(){
       int k=int(aSlot);
-      float t=uPoint[k].w-${f((nature.delay??0)+wait)},hold=uCast[k].w;
+      float t=uPoint[k].w-(${f((nature.delay??0)+wait)}),hold=uCast[k].w;
       ${wait?'// What a beam feeds goes off when the beam ends.\n      if(hold>.2){t-=hold;hold=0.;}':''}
       if(t<=0.||t>=1.66+hold){gl_Position=vec4(2.,2.,2.,1.);return;}
       // As long as a beam feeds it the cloud stays open.
       age=min(t,.42)+.3*clamp(t-.42,0.,hold)+max(0.,t-.42-hold)*(1.24-.3*min(hold,1.24))/1.24;
       seed=uCast[k].y;share=uShare[k];
-      float size=min(9.8,uAxis[k].w*${f(n.span)})*(uCast[k].x>.5&&uCast[k].x<1.5?.66:1.);
+      float size=min(${f(n.most)},uAxis[k].w*${f(n.span)})*(uCast[k].x>.5&&uCast[k].x<1.5?.66:1.);
       half1=vec3(size,size*${f(n.tall)},size);
       vec3 base=uPoint[k].xyz;
       base.y=mix(base.y-half1.y*.45,0.,lowOf(base.y));

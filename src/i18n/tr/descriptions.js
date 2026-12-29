@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Rüzgarda dans eder, yeşil ve beyaz bir yağmur gibi iner.",
   fx5058:"Kıvılcımlardan bir kalem kendi sözlerini altın ateşle yazar.",
   fx5058Part2:"Son çizgide parlar, müziğin ritmiyle yanar ve simler gibi dağılırlar.",
-  fx5065:"Şimşek, bulutların içindeki kara ejderhayı gösterir.",
-  fx5065Part2:"Vadiye dalar, dev bir kanadın üzerinde döner, bütün ağırlığıyla iner ve ışık sırtından yukarı tırmanır; sonunda kükrer ve fırtına ona karşılık verir."
+  fx5065:"Kara bir ejderha fırtına bulutunda doğar ve onu peşinden sürükler.",
+  fx5065Part2:"Düşer, kendi çevresinde bir kez döner ve vadinin üzerinde kanatlarını açar.",
+  fx5065Part3:"Nefesi bir ışık ipliği olarak başlar, sonra toprağı parçalar.",
+  fx5065Part4:"Kraterin içine iner ve kükrer, fırtına da ona karşılık verir."
 }

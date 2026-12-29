@@ -6,25 +6,29 @@ import {buildGeometry} from './index.js'
 // that field is laid out once as a mesh, every corner knows the three bones
 // that carry it, and the card only bends it.
 // cones: {a,b,ra,rb,bone,blend,wide}: ends, radii, bone, how softly it runs
-// into the rest in metres, how much wider than high it is.
+// into the rest in metres, how much wider than high it is, `flat` how much
+// higher than wide. A cone with `cut` is taken out of the others.
 // size: length of a mesh cell, box: [low,high] of what is wanted of the body.
 const J=8
 export function flesh(cones,{size,box,soft=.12}){
-  const n=cones.length,prim=cones.map(c=>{
+  const prim=[...cones.filter(c=>!c.cut),...cones.filter(c=>c.cut)].map(c=>{
     const d=c.b.map((v,k)=>v-c.a[k])
-    const wide=c.wide??1,across=d[0]/wide
-    return {...c,d,l:across*across+d[1]*d[1]+d[2]*d[2]||1e-9,wide,blend:c.blend??soft}
+    const wide=c.wide??1,flat=c.flat??1,across=d[0]/wide,up=d[1]/flat
+    return {...c,d,l:across*across+up*up+d[2]*d[2]||1e-9,wide,flat,near:Math.max(wide,flat,1/wide,1/flat),blend:c.blend??soft}
   })
   // Distance to one cone. `wide` stretches it across in x.
   const one=(c,x,y,z)=>{
-    const px=(x-c.a[0])/c.wide,py=y-c.a[1],pz=z-c.a[2],dx=c.d[0]/c.wide,u=(px*dx+py*c.d[1]+pz*c.d[2])/c.l,h=u<0?0:u>1?1:u
-    const ax=px-dx*h,ay=py-c.d[1]*h,az=pz-c.d[2]*h
+    const px=(x-c.a[0])/c.wide,py=(y-c.a[1])/c.flat,pz=z-c.a[2],dx=c.d[0]/c.wide,dy=c.d[1]/c.flat,u=(px*dx+py*dy+pz*c.d[2])/c.l,h=u<0?0:u>1?1:u
+    const ax=px-dx*h,ay=py-dy*h,az=pz-c.d[2]*h
     return Math.sqrt(ax*ax+ay*ay+az*az)-(c.ra+(c.rb-c.ra)*h)
   }
   const field=(list,x,y,z)=>{
     let m=1e3
     for(let i=0;i<list.length;i++){
-      const c=list[i],d=one(c,x,y,z),k=c.blend,near=m-d
+      const c=list[i],k=c.blend
+      let d=one(c,x,y,z)
+      if(c.cut){d=-d;const over=d-m;if(over>=k)m=d;else if(over>-k){const h=(k-Math.abs(over))/k;m=Math.max(m,d)+h*h*k*.25}continue}
+      const near=m-d
       if(near>=k)m=d
       else if(near>-k){const h=(k-Math.abs(near))/k;m=(near<0?m:d)-h*h*k*.25}
     }
@@ -37,7 +41,7 @@ export function flesh(cones,{size,box,soft=.12}){
   // cones that are near.
   for(let k=0;k<nz;k+=J)for(let j=0;j<ny;j+=J)for(let i=0;i<nx;i+=J){
     const c=[low[0]+(i+J/2)*size,low[1]+(j+J/2)*size,low[2]+(k+J/2)*size]
-    const near=prim.filter(p=>one(p,c[0],c[1],c[2])<reach*p.wide+p.blend*1.5)
+    const near=prim.filter(p=>one(p,c[0],c[1],c[2])<reach*p.near+p.blend*1.5)
     if(!near.length||Math.abs(field(near,c[0],c[1],c[2]))>reach*1.35)continue
     live.push([i,j,k,near])
     for(let z=k;z<=k+J;z++)for(let y=j;y<=j+J;y++)for(let x=i;x<=i+J;x++){const o=at(x,y,z);if(Number.isNaN(values[o]))values[o]=field(near,low[0]+x*size,low[1]+y*size,low[2]+z*size)}
@@ -53,7 +57,7 @@ export function flesh(cones,{size,box,soft=.12}){
       if(turn<2)p=p.map((x,k)=>x-g[k]/l*Math.max(-size,Math.min(size,v)))
     }
     const l=Math.hypot(...g)||1,pull=new Map()
-    for(const c of near){const w=Math.exp(-Math.max(0,one(c,...p)+.02)/(.16*Math.max(c.ra,c.rb)+.025));pull.set(c.bone,Math.max(pull.get(c.bone)??0,w))}
+    for(const c of near)if(!c.cut){const w=Math.exp(-Math.max(0,one(c,...p)+.02)/(.16*Math.max(c.ra,c.rb)+.025));pull.set(c.bone,Math.max(pull.get(c.bone)??0,w))}
     const best=[...pull].sort((a,b)=>b[1]-a[1]).slice(0,3)
     while(best.length<3)best.push([best[0][0],0])
     const sum=best.reduce((s,b)=>s+b[1],0)||1

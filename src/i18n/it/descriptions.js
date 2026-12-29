@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Danza nel vento e cade come pioggia verde e bianca.",
   fx5058:"Una penna di scintille scrive le tue parole con fuoco dorato.",
   fx5058Part2:"Divampano all’ultimo tratto, bruciano a tempo di musica e volano via come polvere scintillante.",
-  fx5065:"Un lampo rivela un drago nero tra le nuvole.",
-  fx5065Part2:"Piomba nella valle, vira su un’ala immensa, atterra con tutto il suo peso e la luce gli sale lungo la schiena finché ruggisce e la tempesta risponde."
+  fx5065:"Un drago nero nasce in una nube temporalesca e la trascina con sé.",
+  fx5065Part2:"Cade, gira una volta su sé stesso e spalanca le ali sopra la valle.",
+  fx5065Part3:"Il suo soffio comincia come un filo di luce, poi squarcia la terra.",
+  fx5065Part4:"Atterra nel cratere e ruggisce, e la tempesta risponde."
 }

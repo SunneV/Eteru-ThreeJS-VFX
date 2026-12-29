@@ -1,12 +1,17 @@
-// The storm dragon, in seconds of its take. Lightning shows it in the clouds,
-// it falls out of them with its wings laid back, throws them open, turns on
-// one wing through the valley, rolls, climbs with two strokes and tips over.
-// It lands with its whole weight, looks round, its spine fills with light from
-// the tail to the head, it roars, breathes lightning into the clouds, crouches,
-// leaps and is gone in the storm.
-export const STORM={take:20,seen:[.55,1.35,2.0],leaves:2.5,opens:4.05,rolls:5.7,tops:7.75,falls:8.0,flares:9.0,lands:9.66,slams:9.80,looks:10.6,charges:11.4,roars:13.2,spits:14.45,spent:15.65,quiet:15.75,crouches:16.3,leaps:16.95,gone:19}
-// Strokes of the wings (start, seconds, strength).
-export const strokes=[[.3,1.5,.6],[1.6,1.2,.55],[4.75,1.0,.55],[6.36,.86,1.15],[7.04,.82,1.1],[9.02,.8,.75],[16.62,.76,1.45],[17.3,.72,1.25],[17.95,.74,1.15],[18.6,.8,1.1]]
+// The storm dragon, in seconds of its take. A cloud turns round a spark, draws
+// together and is a dragon. It tears itself out and drags the cloud along,
+// turns and rolls, climbs until it stands still and falls. It throws its wings
+// open against the fall, hangs over the valley, fills with light from its tail
+// to its head and burns the ground: first a needle, then the whole width. It
+// drops into the crater with its whole weight, roars, leaps and is gone.
+export const STORM={take:23.6,seen:[.7,1.4,2.05],forms:.5,leaves:2.62,rolls:4.0,tops:6.7,falls:7.1,opens:8.8,brakes:9.9,hovers:10.2,charges:10.5,spits:12.6,widens:12.82,spent:14.5,lands:16.2,slams:16.34,looks:17.0,roars:18.2,quiet:19.75,crouches:20.35,leaps:21.0,gone:22.8}
+// The turn round itself in the fall: from, to.
+export const SPIN=[7.2,8.72]
+// Where its breath meets the ground, in metres of the dragon.
+export const TARGET=[0,0,1.5]
+// Strokes of the wings (start, seconds, strength). A stroke is slow up and
+// hard down: there is a lot of wing to move.
+export const strokes=[[1.90,1.35,1.35],[3.05,1.10,.75],[4.72,1.20,1.25],[9.12,1.35,1.2],[10.52,1.30,.95],[11.62,1.2,.62],[14.32,1.15,1.15],[20.52,1.10,1.5],[21.58,1.02,1.3],[22.55,1.05,1.15]]
 export const held=x=>Math.min(1,Math.max(0,x))
 export const eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)}
 export const mix=(a,b,u)=>a+(b-a)*u

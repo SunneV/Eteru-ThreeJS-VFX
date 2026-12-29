@@ -2,7 +2,7 @@ import {defineKind,definePack} from '../../core/registry.js'
 import {hint,range} from '../../core/controls.js'
 import {STORM} from './timing.js'
 
-const title='Dragons',ID=5065,{take,leaves,slams,charges,roars,leaps,gone}=STORM
+const title='Dragons',ID=5065,{take,leaves,opens,charges,widens,spent,slams,roars,leaps}=STORM
 const slider=(label,minimum,maximum,description)=>({type:'number',minimum,maximum,default:1,'x-label':label,'x-range':'editor',description})
 const params={
   spellReach:slider('Size',.5,1.6,'Size of the dragon together with its way through the air.'),
@@ -11,11 +11,11 @@ const params={
 const keys=Object.keys(params),at=t=>+(t/take).toFixed(4)
 const catalog=()=>[{
   id:ID,cat:'dragons',kind:'dragon',short:'Storm Dragon',inspiration:title,element:'Lightning',scaleTag:'epic',
-  name:'Lightning shows a black dragon in the clouds. It falls into the valley, turns on one huge wing, lands with its whole weight, and light climbs up its spine until it roars and the storm answers.',
-  keywords:'dragon storm lightning thunder wyrm wings roar boss creature flight landing black blue clouds charge epic beast',
-  colors:['#0d2f9e','#3f8bff','#e2f4ff'],size:1,energy:1,mods:[],loop:false,duration:take,
-  contacts:[[slams,1.5],[roars,1.2],[leaps+.2,.6]].map(([t,power])=>({at:at(t),type:'impact',power,span:.2,x:0,y:1,point:[0,1,0]})),
-  phases:[[0,'Gather'],[at(leaves),'Release'],[at(slams),'Impact'],[at(charges),'Charge'],[at(roars),'Burst'],[at(gone),'Dissolve']]
+  name:'A black dragon is born in a thundercloud and drags it along. It falls, turns once around itself and throws open its wings above a valley. Its breath starts as a thread of light and tears up the ground. It lands in the crater and roars, and the storm answers.',
+  keywords:'dragon storm lightning thunder wyrm wings roar beam breath dive boss creature flight landing black blue clouds charge epic beast',
+  colors:['#0a3a9c','#2f9dff','#dcf4ff'],size:1,energy:1,mods:[],loop:false,duration:take,
+  contacts:[[opens+.1,.35],[widens,1.5],[spent+.04,1.6],[slams,1.4],[roars,1.1],[leaps+.2,.6]].map(([t,power])=>({at:at(t),type:'impact',power,span:.2,x:0,y:1,point:[0,1,0]})),
+  phases:[[0,'Gather'],[at(leaves),'Release'],[at(charges),'Charge'],[at(widens),'Burst'],[at(slams),'Impact'],[at(leaps),'Dissolve']]
 }]
 export default definePack({key:'dragons',label:title,search:{fresh:true},catalog,
   kinds:[defineKind({kind:'dragon',defaults:Object.fromEntries(keys.map(k=>[k,1])),

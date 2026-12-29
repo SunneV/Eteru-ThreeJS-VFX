@@ -6,11 +6,13 @@ import {defaultState} from '../src/api/state.js'
 import {flesh} from '../src/core/geometry/flesh.js'
 import {cameraOf,runtimeOf} from '../src/core/registry.js'
 import {HZ,FINGERS,fly} from '../src/packs/dragons/flight.js'
-import {plan} from '../src/packs/dragons/plan.js'
+import {SCALE,plan} from '../src/packs/dragons/plan.js'
+import {acted,roll,wings} from '../src/packs/dragons/acting.js'
+import {breathOf} from '../src/packs/dragons/breath.js'
 import {SEAM,bones,hornOf,lengths,rest,skinOf} from '../src/packs/dragons/rig.js'
-import {STORM} from '../src/packs/dragons/timing.js'
+import {SPIN,STORM} from '../src/packs/dragons/timing.js'
 
-const ID=5065,{render}=runtimeOf('dragon'),{take,slams,leaves,roars,leaps}=STORM
+const ID=5065,{render}=runtimeOf('dragon'),{take,slams,leaves,opens,spits,widens,spent,lands,roars,leaps}=STORM
 const stateOf=patch=>({...defaultState(ID),...patch}),v=()=>new Vector3()
 const seeds=Array.from({length:40},(_,i)=>i*7919+3)
 function built(state){
@@ -56,13 +58,13 @@ test('the body is one mass on every level of detail and is laid out once',()=>{
     parts.forEach(g=>open(g).loose.forEach(({z})=>assert.ok(Math.abs(z-SEAM)<.45,`level ${level}: a hole at ${z.toFixed(2)}`)))
     return parts.reduce((n,g)=>n+g.attributes.position.count,0)+hornOf(level).attributes.position.count
   })
-  assert.ok(size[0]<70000&&size[1]<size[0]*.55&&size[2]<size[1]*.5,size.join())
+  assert.ok(size[0]<78000&&size[1]<size[0]*.55&&size[2]<size[1]*.5,size.join())
 })
 
 test('few draws, real levels of detail, a seed that decides',()=>{
   const near=built(stateOf({lod:0})),far=built(stateOf({lod:2}))
   assert.ok(near.draws<=26,near.draws+' draws: '+near.names.join(', '))
-  assert.ok(near.vertices<330000,near.vertices+' vertices')
+  assert.ok(near.vertices<310000,near.vertices+' vertices')
   assert.ok(far.vertices<near.vertices*.3,far.vertices+' of '+near.vertices)
   assert.equal(built(stateOf({lod:0})).print,near.print,'the same seed builds the same take')
   assert.equal(new Set(seeds.slice(0,6).map(seed=>built(stateOf({lod:2,seed})).print)).size,6)
@@ -88,6 +90,27 @@ test('it flies with weight: bones keep their length, nothing jumps',()=>{
   }
 })
 
+test('it falls, turns once around itself without a jerk and only then opens its wings',()=>{
+  const [from,to]=SPIN,step=1/60,whole=roll(to)-roll(from)
+  assert.ok(Math.abs(whole-2*Math.PI)<.01,'one whole turn')
+  let last=0,most=0
+  for(let t=from;t<to;t+=step){
+    const speed=(roll(t+step)-roll(t))/step
+    assert.ok(speed>-.01,'it never turns back')
+    most=Math.max(most,Math.abs(speed-last)/step);last=speed
+  }
+  assert.ok(most<20,'the turn speeds up by '+most.toFixed(1))
+  for(let t=from+.1;t<to;t+=.05)assert.ok(wings.fold(t)>.9,'folded at '+t.toFixed(2))
+  assert.ok(opens>=to&&wings.fold(opens+.2)<.1)
+  assert.ok(acted(from)===0&&acted(lands)===1)
+})
+
+test('the breath is a needle first and then a river',()=>{
+  assert.equal(breathOf(spits-.01),0)
+  assert.ok(breathOf(widens-.04)<.35&&breathOf(widens+.08)>1.4&&breathOf(spent-.1)>1)
+  assert.equal(breathOf(spent+.3),0)
+})
+
 test('it stands on the ground and never sinks into it',()=>{
   const f=fly({}),p=v()
   for(let t=slams+.3;t<leaps-.1;t+=.1)for(const paw of ['forepawL','forepawR','hindpawL','hindpawR']){
@@ -100,9 +123,9 @@ test('it stands on the ground and never sinks into it',()=>{
 test('the camera stays over the ground and keeps the dragon in the picture',()=>{
   const {frame}=cameraOf({kind:'dragon'})
   for(const seed of seeds.slice(0,8)){
-    const s=stateOf({seed,viewMode:'cinema'}),{side,wide}=plan(seed),f=fly({side,wide})
+    const s=stateOf({seed,viewMode:'cinema'}),{side,wide}=plan(seed),f=fly({side,wide,scale:SCALE})
     for(let i=0;i<=100;i++){
-      const t=i/100*take,{eye,aim,lens}=frame(s,i/100),to=v().set(...aim).sub(v().set(...eye)),body=f.point('chest',v().set(...rest[bones.indexOf('chest')]),t,v()).sub(v().set(...eye))
+      const t=i/100*take,{eye,aim,lens}=frame(s,i/100),to=v().set(...aim).sub(v().set(...eye)),body=f.point('chest',v().set(...rest[bones.indexOf('chest')]),t,v()).multiplyScalar(SCALE).sub(v().set(...eye))
       assert.ok(eye[1]>1.5,'eye at '+t.toFixed(1)+': '+eye[1])
       assert.ok(to.angleTo(body)<lens*Math.PI/360*1.05,`seed ${seed} at ${t.toFixed(1)}: ${(to.angleTo(body)*57.3).toFixed(0)}° off`)
     }
@@ -113,7 +136,8 @@ test('the place answers the blow and the breath',()=>{
   const root=new Group(),s=stateOf({lod:2}),tick=render(root,s),at=t=>{tick(t/take*s.duration,0,0);return {...root.userData.picture,light:root.userData.light?.intensity??0}}
   assert.ok(at(slams-.12).hush>.4&&at(slams+.1).hush<.1)
   assert.ok(at(slams+.03).shaft>.2)
-  assert.ok(at(STORM.spits+.6).light>300&&at(STORM.spits).hush>.5)
-  assert.ok(leaves<slams&&slams<roars&&roars<STORM.spits&&STORM.spits<STORM.spent&&STORM.spent<leaps)
+  assert.ok(at(widens+.4).light>250&&at(widens-.06).hush>.5&&at(widens+.2).hush<.1)
+  assert.ok(at(spent+.05).shaft>.2,'the ball goes off')
+  assert.ok(leaves<opens&&opens<spits&&spits<spent&&spent<slams&&slams<roars&&roars<leaps)
   tick.dispose()
 })

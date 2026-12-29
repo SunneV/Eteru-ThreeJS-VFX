@@ -9,9 +9,9 @@ import {STORM} from './timing.js'
 // that runs away from the place on all sides, turns over itself, passes the
 // lens and thins out. It is marched through, so the dragon stands in it, and
 // a flash lights it from the inside.
-const {slams,leaps}=STORM,HALF=34,HIGH=8,LASTS=2.7
+const {widens,spent,slams,leaps}=STORM,HALF=34,HIGH=8,LASTS=2.7
 // When it starts, how strong it is, how far it runs.
-const blows=[[slams-.01,1,30],[leaps+.12,.62,20]]
+const blows=[[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,.85,30],[leaps+.12,.62,20]]
 const vertex=`
 varying vec3 vAt,vEye;
 varying float vDeep;
@@ -27,7 +27,7 @@ uniform vec3 deep,body,glow;
 uniform float pattern;
 const vec3 LOW=vec3(${(-HALF).toFixed(1)},0.,${(-HALF).toFixed(1)}),TOP=vec3(${HALF.toFixed(1)},${HIGH.toFixed(1)},${HALF.toFixed(1)});
 // Where the front is and how thick the roll has become.
-float front(){return 2.4+uWave.z*(1.-exp(-uWave.x*1.45));}
+float front(){return 4.6+uWave.z*(1.-exp(-uWave.x*1.45));}
 float thick(){return 1.1+2.9*(1.-exp(-uWave.x*3.4));}
 float dust(vec3 p,bool fine){
   float r=length(p.xz)+1e-3,w=thick();
@@ -68,14 +68,14 @@ void main(){
   vec3 light=vec3(0.),tone=mix(vec3(.62,.74,1.),glow,.3);
   for(int i=0;i<STEPS;i++){
     vec3 p=vEye+d*(from+ds*(float(i)+grain));
-    float rho=dust(p,true)*lives*smoothstep(.8,5.,distance(p,vEye));
+    float rho=dust(p,true)*lives*smoothstep(3.,13.,distance(p,vEye));
     if(rho<=.004)continue;
     float cut=1.-exp(-rho*ds*1.9);
     vec3 to1=uFlash.xyz-p;
     float l2=dot(to1,to1),shade=exp(-2.1*dust(p+to1*(.9/(sqrt(l2)+.1)),false)),top=exp(-1.9*dust(p+vec3(-.35,.75,.3),false));
     vec3 col=mix(vec3(.0030,.0062,.0150),vec3(.022,.052,.128),top*(.35+.65*clamp(p.y/4.5,0.,1.)));
     float near=uFlash.w/(1.+l2/420.);
-    col+=tone*vec3(.27,.56,1.)*(.03+.97*shade)*.115*near/(1.+.12*near);
+    col+=tone*vec3(.40,.66,1.)*(.01+.99*shade*shade)*.095*near/(1.+.22*near);
     // The first moment the ground itself shines through it.
     col+=mix(body,glow,.35)*burns*1.5*exp(-p.y*.9)*(.3+.7*top);
     light+=veil*cut*col;veil*=1.-cut;
@@ -119,12 +119,13 @@ export function dragonWave(group,{roll,uniforms,detail,take}){
   group.add(mesh)
   const count=detail.copies(190,40)
   const drops=motes(group,{name:'Water thrown up',uniforms,detail,mote:drop(take),speck:shine,stretch:5,order:6,
-    copies:copiesOf(count,i=>{const [at,power]=blows[i%3?0:1];return [[roll.range(0,6.2832),roll.range(5,19)*power,roll.range(4,15)*power,at+roll.range(0,.09)],[roll.next(),roll.next(),roll.next(),0]]})})
+    copies:copiesOf(count,i=>{const [at,power]=blows[[0,1,2,2,3][i%5]];return [[roll.range(0,6.2832),roll.range(5,19)*power,roll.range(4,15)*power,at+roll.range(0,.09)],[roll.next(),roll.next(),roll.next(),0]]})})
   // T: second of the take, strength: how hard this recipe hits.
   return (T,strength=1)=>{
-    const now=blows.find(([at])=>T>=at&&T<at+LASTS)
-    mesh.visible=!!now
+    // The next one takes over from the last.
+    const i=blows.findLastIndex(([at])=>T>=at),now=i>=0&&T<blows[i][0]+LASTS?blows[i]:null,next=blows[i+1]?.[0]??99
+    mesh.visible=!!now;wave.fill(0)
     if(drops)drops.visible=blows.some(([at])=>T>=at&&T<at+1.6)
-    if(now)wave.splice(0,3,T-now[0],now[1]*Math.min(1.4,strength),now[2])
+    if(now)wave.splice(0,3,T-now[0],now[1]*Math.min(1.4,strength)*Math.min(1,Math.max(0,(next-T)/.35)),now[2])
   }
 }

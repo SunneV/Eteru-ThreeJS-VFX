@@ -3253,6 +3253,8 @@ export const prose={
   fx5057Part2:"Tańczy na wietrze i opada zielonym i białym deszczem.",
   fx5058:"Pióro z iskier pisze twoje własne słowa złotym ogniem.",
   fx5058Part2:"Rozbłyskują przy ostatniej kresce, płoną w rytm muzyki i rozlatują się jak brokat.",
-  fx5065:"Błyskawica odsłania w chmurach czarnego smoka.",
-  fx5065Part2:"Spada w dolinę, skręca na jednym ogromnym skrzydle, ląduje całym ciężarem, a światło wspina mu się po grzbiecie, aż smok ryczy i odpowiada mu burza."
+  fx5065:"Czarny smok rodzi się w burzowej chmurze i ciągnie ją za sobą.",
+  fx5065Part2:"Spada, obraca się raz wokół siebie i rozkłada skrzydła nad doliną.",
+  fx5065Part3:"Jego oddech zaczyna się jako nitka światła, a potem rozrywa ziemię.",
+  fx5065Part4:"Smok ląduje w kraterze i ryczy, a burza mu odpowiada."
 }

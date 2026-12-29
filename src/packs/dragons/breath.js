@@ -3,11 +3,12 @@ import {copiesOf,motes,surface} from '../../core/formKit/index.js'
 import {grit,gritTile} from '../../core/matter/grit.js'
 import {rigged} from './body.js'
 import {boneOf} from './rig.js'
-import {STORM,eased} from './timing.js'
+import {STORM,TARGET,eased} from './timing.js'
 
 // What goes in and out of its mouth: sparks that the charge draws out of the
-// ground, the rings of the roar, and the lightning it breathes into the storm.
-const {charges,roars,spits,spent}=STORM,HEAD=boneOf.head
+// air and the ground, the lightning it breathes into the valley, and the rings
+// of its roar.
+const {charges,roars,spits,widens,spent,quiet}=STORM,HEAD=boneOf.head
 const mouth=rigged+`
 uniform float uT;
 vec3 mouthAt(){return turned(normalize(poseAt(${HEAD*2})),vec3(0.,-.14,4.72))+poseAt(${HEAD*2+1}).xyz;}
@@ -68,54 +69,65 @@ vec4 paint(Hit h){
   return vec4(mix(body,glow,.4)*p*1.1,min(1.,p));
 }
 `
-// The breath: first a thin needle that finds its way into the clouds, then the
-// whole width. seat.x: 0 the core, 1 the torn sheath around it.
-export const REACH=70
+// The breath: first a thin needle that finds the place, then in one blow the
+// whole width of a river. It stands on the ground until it is spent; then its
+// end leaves the mouth and follows. seat.x: 0 the core, 1 the torn sheath, 2 a
+// wider and thinner one that is flung off.
 const beam=mouth+grit+`
-varying float vFar,vOpen,vLost;
+varying float vFar,vOpen,vLost,vLeft;
 vec3 surface(vec2 u){
   float t=uT-${spits.toFixed(2)};
-  vLost=smoothstep(${(spent-.32).toFixed(2)},${spent.toFixed(2)},uT);
+  vLost=smoothstep(${(spent-.02).toFixed(2)},${(spent+.20).toFixed(2)},uT);
   if(t<0.||vLost>=1.)return vec3(0.,-99.,0.);
-  vec3 at=mouthAt(),z=normalize(mouthWay()),x=normalize(cross(z,vec3(.13,.2,1.))),y=cross(x,z);
-  float d=pow(u.y,1.8)*${REACH.toFixed(1)}*smoothstep(0.,.13,t),a=u.x*6.2832;
-  vOpen=smoothstep(.20,.34,t);vFar=d;
-  // Lumps run along it, and it is thrown about a little further out.
-  float lump=grit(vec3(d*.10-uT*3.3,seat.x*3.,1.)).x,rough=grit(vec3(cos(a)*.7,sin(a)*.7+seat.x*3.,d*.16-uT*4.6)).x-.5;
-  float wide=mix(.035+.0022*d,(.30+.020*d)*(.62+.85*lump)*(1.+.30*exp(-max(0.,t-.34)*5.)),vOpen);
-  wide*=mix(1.,2.5+1.9*rough,seat.x)*(1.-vLost*vLost)*mix(.35,1.,smoothstep(0.,1.1,d));
-  vec3 off=(grit(vec3(d*.05-uT*2.2,4.,2.)).xyz-.5)*smoothstep(2.,26.,d)*1.3*vOpen;
+  vec3 at=mouthAt(),to=vec3(${TARGET[0].toFixed(2)},-.15,${TARGET[2].toFixed(2)});
+  // The needle writes on the ground before it stands still.
+  vOpen=smoothstep(${(widens-.02).toFixed(2)},${(widens+.05).toFixed(2)},uT);
+  to.xz+=vec2(sin(t*31.),cos(t*23.))*1.1*(1.-smoothstep(0.,.20,t));
+  vec3 z=to-at;float whole=length(z);z/=whole;
+  vec3 x=normalize(cross(z,vec3(.13,.2,1.))),y=cross(x,z);
+  float d=mix(vLost*whole,whole,u.y)*smoothstep(0.,.07,t),a=u.x*6.2832,k=d/whole;
+  vFar=d;vLeft=whole-d;
+  // Lumps of power run down it, and it breathes.
+  float lump=grit(vec3(d*.13-uT*6.5,seat.x*3.,1.)).x,rough=grit(vec3(cos(a)*.8,sin(a)*.8+seat.x*3.,d*.18-uT*7.6)).x-.5,age=max(0.,uT-${widens.toFixed(2)});
+  float full=mix(.34,1.60,smoothstep(0.,.30,k))*(1.+.12*k)*(.80+.42*lump)*(1.+.55*exp(-age*7.)+.05*sin(uT*47.));
+  float wide=mix(.040+.02*k,full,vOpen)*mix(1.,mix(1.5,2.1,step(1.5,seat.x))+1.2*rough,step(.5,seat.x))*(1.-.5*vLost);
+  // Where it strikes it runs apart.
+  wide*=1.+(seat.x<.5?1.:.25)*vOpen*smoothstep(whole-2.4,whole,d);
+  vec3 off=(grit(vec3(d*.07-uT*3.2,4.,2.)).xyz-.5)*sin(3.1416*k)*.9*vOpen;
   return at+z*d+off+(x*cos(a)+y*sin(a))*wide;
 }
 `
 const beamPaint=grit+`
 uniform float uT;
 uniform vec3 deep,body,glow;
-varying float vFar,vOpen,vLost;
+varying float vFar,vOpen,vLost,vLeft;
 vec4 paint(Hit h){
-  float nv=abs(dot(h.normal,h.view)),a=h.uv.x*6.2832,twist=a+vFar*.22-uT*5.;
-  vec4 n=grit(vec3(cos(twist)*1.1,sin(twist)*1.1,vFar*.11-uT*4.4)),m=grit(vec3(cos(twist)*2.7+n.x,sin(twist)*2.7,vFar*.35-uT*8.));
-  // It goes under in the deck of clouds.
-  float inside=smoothstep(47.,35.,h.pos.y)*(1.-vLost),hot,p;
+  float nv=abs(dot(h.normal,h.view)),a=h.uv.x*6.2832,twist=a+vFar*.34-uT*9.;
+  vec4 n=grit(vec3(cos(twist)*1.1,sin(twist)*1.1,vFar*.16-uT*8.5)),m=grit(vec3(cos(twist)*2.7+n.x,sin(twist)*2.7,vFar*.48-uT*15.));
+  float hot,p,seen=smoothstep(1.5,6.,distance(cameraPosition,h.pos));
   vec3 col;
   if(h.seat.x<.5){
-    hot=smoothstep(.12,.85,nv+.35*(m.x-.5));
-    p=smoothstep(0.,.5,nv);
-    col=mix(mix(deep,body,.7)*1.7,vec3(.62,.90,1.35)*2.0,hot*hot);
+    // A white heart, hot blue around it, dark threads that are torn along it.
+    hot=smoothstep(.28,1.02,nv+.55*(m.x-.5)-.34*smoothstep(.50,.80,n.y));
+    p=smoothstep(0.,.45,nv);
+    col=mix(mix(deep,body,.75)*1.25,vec3(.62,.90,1.30)*1.55,hot*hot);
   }else{
-    float thread=smoothstep(.16,.02,abs(n.x-.5))*.8+smoothstep(.12,.0,abs(m.y-.5))*.5;
-    p=pow(nv,1.2)*(thread*2.4*smoothstep(.3,.55,m.z)+.16)*vOpen;
-    col=mix(deep*1.5+body*.6,vec3(.55,.85,1.3),thread*.6)*1.4;
+    float thread=smoothstep(.15,.02,abs(n.x-.5))*.9+smoothstep(.11,.0,abs(m.y-.5))*.6,outer=step(1.5,h.seat.x);
+    p=pow(nv,1.3)*(thread*2.4*smoothstep(.3,.55,m.z)*mix(1.,.55,outer)+mix(.20,.05,outer))*vOpen;
+    col=mix(deep*1.6+body*.6,vec3(.55,.88,1.35),thread*.6);
+    // Its rags end before the ground: there the ball takes them in.
+    p*=smoothstep(.5,4.5,vLeft);
   }
-  p*=inside;
+  p*=(1.-vLost)*seen;
   return vec4(col*p,min(1.,p));
 }
 `
 export function dragonBreath(group,{roll,uniforms,detail,flight}){
   const own={...uniforms,uGrit:{value:gritTile()}},n=detail.pick(13,9,5),at=new Vector3(),to=new Vector3()
   motes(group,{name:'Sparks it breathes in',uniforms:own,detail,mote:drawn,speck:spark,stretch:8,order:7,copies:copiesOf(detail.copies(460,40),()=>{
-    const a=roll.range(-1.9,1.9),r=roll.range(4,10),low=roll.next()
-    return [[Math.sin(a)*r,low<.6?.1:roll.range(.5,7),Math.cos(a)*r+1,roll.range(charges+.7,roars-.02)],[roll.next(),roll.next(),roll.next(),roll.next()]]
+    // Most of them for the breath, up in the air, a few for the roar.
+    const a=roll.range(-3.1,3.1),r=roll.range(4,12),low=roll.next(),roar=roll.next()<.22
+    return [roar?[Math.sin(a)*r,low<.6?.1:roll.range(.5,7),Math.cos(a)*r+1,roll.range(roars-.7,roars-.02)]:[Math.sin(a)*r,15+roll.range(-9,7),-14+Math.cos(a)*r,roll.range(charges+.6,spits-.02)],[roll.next(),roll.next(),roll.next(),roll.next()]]
   })})
   surface(group,{name:'Rings of the roar',columns:detail.pick(72,44,24),rows:5,closed:true,flat:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:own,shape:ring,paint:ringPaint,
     copies:copiesOf(n,i=>{
@@ -123,13 +135,8 @@ export function dragonBreath(group,{roll,uniforms,detail,flight}){
       flight.point('head',at.set(0,-.12,4.75),t,at);flight.point('head',to.set(0,-.30,6.2),t,to);to.sub(at)
       return [[...at.toArray(),t],[...to.toArray(),i+roll.next()]]
     })})
-  surface(group,{name:'Breath of the storm',columns:detail.pick(20,14,8),rows:detail.pick(90,54,28),closed:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:own,shape:beam,paint:beamPaint,copies:copiesOf(2,i=>[[i,0,0,0],[0,0,0,0]])})
+  surface(group,{name:'Breath of the storm',columns:detail.pick(24,16,9),rows:detail.pick(80,50,28),closed:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:own,shape:beam,paint:beamPaint,copies:copiesOf(3,i=>[[i,0,0,0],[0,0,0,0]])})
 }
-export const roarOf=T=>eased(roars-.02,roars+.12,T)*(1-eased(spent-.1,spent+.5,T))
-// How strong the breath is, 0 to 1.6, and where it meets the clouds.
-export const breathOf=T=>T<spits||T>spent?0:(.35*eased(spits,spits+.08,T)+.65*eased(spits+.2,spits+.34,T)+.6*Math.exp(-(((T-spits-.36)/.09)**2)))*(1-eased(spent-.3,spent,T))
-const from=new Vector3(),way=new Vector3()
-export function breathEnd(flight,T,out,high=37){
-  flight.point('head',from.set(0,-.14,4.72),T,from);flight.point('head',way.set(0,-.19,5.72),T,way);way.sub(from).normalize()
-  return out.copy(from).addScaledVector(way,Math.min(REACH,(high-from.y)/Math.max(.15,way.y)))
-}
+export const roarOf=T=>eased(roars-.02,roars+.12,T)*(1-eased(quiet-.25,quiet+.3,T))
+// How strong the breath is, 0 to 1.9.
+export const breathOf=T=>T<spits||T>spent+.2?0:(.22*eased(spits,spits+.05,T)+.98*eased(widens-.02,widens+.05,T)+.7*Math.exp(-(((T-widens-.10)/.10)**2)))*(1-eased(spent,spent+.2,T))

@@ -13,9 +13,10 @@ uniform vec4 uFlash,uLamp;
 uniform float uT,uCharge,uBurn;
 uniform vec3 deep,body,glow;
 const vec3 MOON=vec3(-.459,.788,.410);
-const vec3 MOONLIGHT=vec3(.62,.78,1.05);
-// Black hide under a blue storm: what it gives back is blue as well.
-const vec3 NIGHT=vec3(.36,.54,.94);
+const vec3 MOONLIGHT=vec3(.74,.84,1.0);
+// Black hide under a cold sky: what it gives back is steel, not blue. The blue
+// belongs to the lightning alone.
+const vec3 NIGHT=vec3(.66,.76,.94);
 vec3 flashTone(){return mix(vec3(.55,.70,1.),glow,.35);}
 // Strength of a lamp at a place, soft near by.
 float reaches(vec4 lamp,vec3 pos,float far){vec3 d=lamp.xyz-pos;return lamp.w/(1.+dot(d,d)/(far*far));}
@@ -23,19 +24,19 @@ float reaches(vec4 lamp,vec3 pos,float far){vec3 d=lamp.xyz-pos;return lamp.w/(1
 // the sky a fold keeps out.
 vec3 lit(vec3 tone,vec3 n,vec3 v,vec3 pos,float shine,float hid){
   float nv=clamp(dot(n,v),0.,1.),power=mix(9.,120.,shine*shine),edge=pow(1.-nv,4.);
-  vec3 col=tone*(MOONLIGHT*1.15*max(0.,dot(n,MOON))*hid+mix(vec3(.030,.034,.045),vec3(.11,.16,.27),.5+.5*n.y)*hid*1.6);
+  vec3 col=tone*(MOONLIGHT*2.5*max(0.,dot(n,MOON))*hid+mix(vec3(.05,.055,.065),vec3(.26,.32,.42),.5+.5*n.y)*hid*1.6);
   float s=pow(max(0.,dot(n,normalize(MOON+v))),power)*(power+8.)*.018;
   col+=MOONLIGHT*s*(.02+.10*shine+.4*edge)*hid;
   // The sky behind it runs along its outline.
   vec3 r=reflect(-v,n);
-  col+=vec3(.16,.29,.56)*(.02+1.1*edge)*smoothstep(-.5,.7,r.y)*(.25+.75*shine)*hid;
+  col+=vec3(.30,.40,.55)*(.025+1.3*edge)*smoothstep(-.5,.7,r.y)*(.25+.75*shine)*hid;
   vec3 f=normalize(uFlash.xyz-pos);
   float a=reaches(uFlash,pos,26.);
-  a/=1.+.10*a;
+  a/=1.+.24*a;
   float fs=pow(max(0.,dot(n,normalize(f+v))),power*.7)*(power+8.)*.02;
-  col+=flashTone()*a*(tone*2.6*max(0.,dot(n,f))+fs*(.02+.09*shine)+.30*edge*edge*smoothstep(-.4,.7,dot(-v,f)));
+  col+=flashTone()*a*(tone*2.0*max(0.,dot(n,f))+fs*(.02+.09*shine)+.30*edge*edge*smoothstep(-.4,.7,dot(-v,f)));
   vec3 g=normalize(uLamp.xyz-pos);
-  float b=reaches(uLamp,pos,5.),gs=pow(max(0.,dot(n,normalize(g+v))),power*.5)*(power+8.)*.02;
+  float b=reaches(uLamp,pos,5.)*smoothstep(1.1,2.8,distance(uLamp.xyz,pos)),gs=pow(max(0.,dot(n,normalize(g+v))),power*.5)*(power+8.)*.02;
   col+=mix(body,glow,.22)*b*(tone*3.4*max(0.,dot(n,g))+gs*(.05+.14*shine));
   return col;
 }

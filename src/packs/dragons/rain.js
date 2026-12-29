@@ -3,7 +3,7 @@ import {STORM,strokes} from './timing.js'
 
 // Water: the rain that falls out of the storm, and what the wings throw off
 // when they beat. Both are seen only in the light that stands behind them.
-const {take,slams,roars}=STORM
+const {take,opens,slams,roars}=STORM
 const drop=`
 uniform vec4 uFlash,uLamp;
 uniform float uT;
@@ -46,7 +46,7 @@ vec4 mote(float x){
   if(p.y<.04)return vec4(0.);
   vec3 e=eye();
   float far=distance(p,e),size=max((.012+.020*fract(trait.w*7.3))*(1.-.4*t),far*.0013);
-  vLit=lit(p,e)*2.4*smoothstep(1.5,.7,t)*min(1.,.02/size);
+  vLit=lit(p,e)*2.4*smoothstep(2.,6.,far)*smoothstep(1.5,.7,t)*min(1.,.02/size);
   return vec4(p,size);
 }
 `
@@ -63,7 +63,7 @@ vec4 speck(vec2 f,float speed){
 export function stormRain(group,{roll,uniforms,detail,flight,vector}){
   motes(group,{name:'Rain',uniforms,detail,mote:rain,speck:line,stretch:70,order:8,copies:copiesOf(detail.copies(3600,420),()=>[[roll.next(),roll.next(),roll.next(),0],[roll.next(),roll.next(),0,0]])})
   // Strokes, the blow of the landing and the wings that are thrown open.
-  const beats=[...strokes.map(([t,long,power])=>[t+long*.30,long*.42,power]),[slams,.12,1.3],[roars+.02,.2,1]],rows=[],now=vector(),then=vector()
+  const beats=[...strokes.map(([t,long,power])=>[t+long*.30,long*.42,power]),[opens,.35,1.6],[slams,.12,1.3],[roars+.02,.2,1]],rows=[],now=vector(),then=vector()
   for(const [t,long,power] of beats)for(let i=0,n=detail.copies(Math.round(58*power),8);i<n;i++){
     const w=i%2,at=t+roll.range(0,long),a=roll.int(2,9),b=a===2?6:a<6?a+4:a-4,u=roll.next(),joint=(time,out)=>{flight.joint(w,a,time,out);return out.lerp(flight.joint(w,b,time,vector()),u)}
     joint(at,now);joint(Math.min(take,at+.03),then).sub(now).divideScalar(.03)

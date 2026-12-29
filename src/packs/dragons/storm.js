@@ -63,12 +63,12 @@ void main(){
     vec3 way=uFlash.xyz-p;
     float l2=dot(way,way),high=smoothstep(FLOOR,HIGH.y,p.y);
     // The moon over it, the dark valley under it.
-    vec3 col=mix(vec3(.0105,.0175,.0340),vec3(.060,.094,.175),high)*(1.2-.75*min(1.,rho));
+    vec3 col=mix(vec3(.0105,.0170,.0320),vec3(.105,.148,.235),high*(.35+.65*smoothstep(.1,.9,1.-rho)))*(1.25-.85*min(1.,rho));
     if(uFlash.w>.003){
       float near=1.5*uFlash.w/(1.+l2/170.);near=near*7./(7.+near);
       // Folds that look away from the flash stay dark.
       float shade=exp(-3.4*cloud(p+way*(6.5/(sqrt(l2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1));
-      col+=(tone*vec3(.56,.78,1.)*(.03+.97*shade)*.66+body*.05)*near;
+      col+=(tone*vec3(.56,.78,1.)*(.02+.98*shade)*.56+body*.03)*near;
     }
     light+=veil*cut*col;veil*=1.-cut;
     if(veil<.02)break;
@@ -148,7 +148,7 @@ export function stormBolts(group,{roll,uniforms,detail}){
 // over the whole picture would hurt the eyes.
 const flicker=age=>age<0?0:held(age/.03)*(Math.exp(-age*6.5)+.32*Math.exp(-(((age-.17)/.06)**2)))
 export function flashes({roll,side,flight}){
-  const {seen,leaves,slams,roars,spits,crouches,leaps,gone}=STORM,list=[],v=new Vector3()
+  const {seen,leaves,opens,brakes,charges,spent,lands,slams,roars,crouches,leaps,gone}=STORM,list=[],v=new Vector3()
   const tip=(w,j)=>t=>flight.joint(w,j,t,new Vector3()),ground=(x,z)=>()=>new Vector3(x,.05,z),near=(t,dx,dy,dz)=>flight.place(t,v).clone().add(new Vector3(dx,dy,dz))
   const add=(t,at,power,bolts=[],hold=1)=>list.push({t,at:at.toArray(),power,bolts:bolts.map(([a,b])=>({a,b,id:roll.range(0,90)})),hold})
   // The deck is never quite dark: far away it glimmers all the time.
@@ -158,15 +158,19 @@ export function flashes({roll,side,flight}){
   add(leaves+.18,near(leaves+.18,0,7,-12),3.2)
   // Every great pose stands before a light: the wings torn open, the roll, the
   // moment it hangs over the valley, the brake before the ground.
-  for(const [t,dx,dy,dz,power] of [[3.05,4,8,-20,2.2],[3.62,8,12,-20,1.7],[4.16,2,7,-18,2.3],[4.6,6,14,-26,1.6],[5.95,-3,6,-18,2.3],[6.42,-8,9,-20,1.5],[7.82,1,5,-19,3.2],[8.75,3,10,-24,1.5],[9.2,-2,17,-28,3.1]])add(t,near(t,dx*side,dy,dz),power)
+  for(const [t,dx,dy,dz,power] of [[3.05,4,8,-20,2.2],[3.62,8,12,-20,1.7],[4.16,2,7,-18,2.3],[4.7,6,14,-26,1.6],[5.95,-3,6,-18,2.3],[6.6,-8,9,-20,1.9],[7.75,1,14,-16,2.8],[8.35,-5,16,-20,1.7],[opens+.16,2,15,-22,3.4],[brakes-.35,-2,12,-26,2.4]])add(t,near(t,dx*side,dy,dz),power)
   // A strong stroke throws off what the wings have gathered.
-  for(const t of [5.12,6.82,7.48])add(t,near(t,0,2,0),1.1,[0,1].flatMap(w=>[7,9].map(j=>{const end=tip(w,j)(t+.1).add(new Vector3(roll.range(-3,3),-roll.range(5,10),roll.range(-4,4)));return [tip(w,j),()=>end]})))
+  for(const t of [5.0,opens+.55])add(t,near(t,0,2,0),1.1,[0,1].flatMap(w=>[7,9].map(j=>{const end=tip(w,j)(t+.1).add(new Vector3(roll.range(-3,3),-roll.range(5,10),roll.range(-4,4)));return [tip(w,j),()=>end]})))
   const spot=(a,r)=>ground(Math.sin(a)*r,Math.cos(a)*r)
+  // It breaks through the smoke of its own fire.
+  add(lands-.32,new Vector3(3*side,13,-24),3.0)
   add(slams-.02,new Vector3(0,13,-5),3.4,[0,1].flatMap(w=>[7,8,9].map(j=>[tip(w,j),spot((w?1:-1)*roll.range(.5,2.3),roll.range(9,16))])))
-  for(const [t,x] of [[10.75,-1],[11.9,1],[12.6,-1]])add(t,new Vector3(x*side*roll.range(18,34),46,-roll.range(50,70)),2.4,[[()=>new Vector3(x*side*26,40,-58),ground(x*side*roll.range(20,32),-52)]])
+  // While it charges the storm feeds it: strikes go into its wings.
+  for(const [i,t] of [charges+.35,charges+.85,charges+1.25,charges+1.6].entries()){const w=i%2,up=new Vector3((w?1:-1)*roll.range(6,16),46,-roll.range(20,34));add(t,up.clone().setY(36),2.3+.35*i,[[()=>up.clone(),tip(w,7+roll.int(0,2))],...(i>1?[[()=>up.clone(),tip(1-w,8)]]:[])])}
+  for(const [t,x] of [[spent+.5,-1],[17.35,1]])add(t,new Vector3(x*side*roll.range(18,34),46,-roll.range(50,70)),2.4,[[()=>new Vector3(x*side*26,40,-58),ground(x*side*roll.range(20,32),-52)]])
   // It roars and the storm answers: the wings draw the lightning down.
   for(let i=0;i<6;i++){
-    const t=roars+.06+(i<3?i*.40:spits-roars+.30+(i-3)*.34)+roll.range(-.05,.05),w=i%2,j=7+roll.int(0,2),up=new Vector3((w?1:-1)*roll.range(8,20),44,-roll.range(6,22))
+    const t=roars+.06+i*.24+roll.range(-.04,.04),w=i%2,j=7+roll.int(0,2),up=new Vector3((w?1:-1)*roll.range(8,20),44,-roll.range(6,22))
     add(t,up.clone().setY(38),3.1-.2*i,[[()=>up.clone(),tip(w,j)],[tip(w,j),spot((w?1:-1)*roll.range(.4,2.4),roll.range(11,19))],[tip(1-w,8),spot((w?-1:1)*roll.range(.4,2.4),roll.range(10,17))]])
   }
   // It gathers itself before a last light.
@@ -188,7 +192,7 @@ export function flashes({roll,side,flight}){
     live.sort((a,b)=>a[0]-b[0])
     for(let i=0;i<BOLTS;i++){
       const from=ends.uFrom.value[i],to=ends.uTo.value[i],b=live[i]
-      if(!b){from.w=-1;continue}
+      if(!b){from.set(0,0,0,-1);to.set(0,0,0,0);continue}
       const a=b[1].a(T),c=b[1].b(T)
       from.set(a.x,a.y,a.z,b[0]);to.set(c.x,c.y,c.z,b[1].id)
     }
