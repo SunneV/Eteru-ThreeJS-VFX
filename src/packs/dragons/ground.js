@@ -34,14 +34,16 @@ vec4 mark(vec2 p,float r,float a){
   vec2 way=vec2(cos(a),sin(a));
   vec4 b1=grit(vec3(way*(2.6+.16*r)+(w.xy-.5)*.9,r*.16)),b2=grit(vec3(way*(6.5+.5*r)+(w2.xy-.5)*1.1,r*.34+5.));
   float vein=abs(2.*b1.x-1.),fine=abs(2.*b2.x-1.),grown=14.*(1.-exp(-t*9.))*(.6+.6*w.y),fork=a;
-  float line=max(smoothstep(.055,.0,vein),smoothstep(.06,.0,fine)*smoothstep(.5,.1,vein)*.7)*smoothstep(grown,grown-3.,r)*smoothstep(.8,2.4,r);
+  // A crack: a thread of light deep in it, its glow on both walls, a burnt lip.
+  float there=smoothstep(grown,grown-3.,r)*smoothstep(.8,2.4,r),near1=min(vein,mix(1.,fine*1.15+.012,smoothstep(.5,.1,vein)));
+  float line=(smoothstep(.030,.004,near1)+.42*exp(-near1*30.))*there,lip=smoothstep(.13,.05,near1)*there;
   float roar=smoothstep(${roars.toFixed(2)},${(roars+.2).toFixed(2)},uT)*(1.-smoothstep(${(roars+2).toFixed(2)},${(roars+3).toFixed(2)},uT));
   float run=grit(vec3(r*.8-uT*4.,fork,2.)).x,fed=1.-smoothstep(${(spent-.05).toFixed(2)},${(spent+.9).toFixed(2)},uT),hot=fed*(.5+1.5*run)+step(0.,t2)*1.3*exp(-t2*1.8)+.16*exp(-t*.14)+roar*(.12+1.0*run*run);
   hot*=line*(1.-smoothstep(${(leaps+.6).toFixed(2)},${(leaps+2.4).toFixed(2)},uT));
   // Burnt earth around it.
   // The bowl that the breath has cut: its near wall lies in the dark, its far
   // rim catches the moon.
-  float away1=1.-smoothstep(${(take-1.5).toFixed(2)},${take.toFixed(2)},uT),deepAt=smoothstep(8.6+1.6*(w.z-.5),4.2,r)*smoothstep(0.,.5,t),burnt=max(.34*smoothstep(12.,1.,r)*smoothstep(0.,.1,t)*(.5+.5*w2.y),.80*deepAt)*away1;
+  float away1=1.-smoothstep(${(take-1.5).toFixed(2)},${take.toFixed(2)},uT),deepAt=smoothstep(8.6+1.6*(w.z-.5),4.2,r)*smoothstep(0.,.5,t),burnt=max(.34*smoothstep(12.,1.,r)*smoothstep(0.,.1,t)*(.5+.5*w2.y),max(.80*deepAt,.72*lip))*away1;
   vec3 col=mix(mix(deep,body,.6),glow,clamp(hot*.8-.1,0.,1.))*hot*1.7;
   return vec4(col/max(.02,max(burnt,min(1.,hot))),max(burnt,min(1.,hot)));
 }
@@ -62,6 +64,8 @@ void pose(inout vec3 p,inout vec3 n){
   mat2 lean=spun(-(.35+.75*trait.w)*up),face=spun(trait.x*6.3),round1=spun(seat.x);
   p.xz=face*p.xz;n.xz=face*n.xz;p.yz=lean*p.yz;n.yz=lean*n.yz;
   p*=seat.z;p.z+=seat.y;p.y+=seat.z*(mix(-1.1,.12+.18*trait.y,up)-1.3*sinks);
+  // What it lands on is thrown up first and falls back to where it stays.
+  if(mod(floor(seat.w),3.)>1.5&&t>0.){float fall=max(0.,t*(5.2+3.*trait.y)-9.8*t*t);p.y+=fall;p.z+=min(1.,t*2.)*.9;}
   p.xz=round1*p.xz;n.xz=round1*n.xz;n=normalize(n);
   // Everything jumps once more under its weight.
   float again=uT-${slams.toFixed(2)};
@@ -111,7 +115,7 @@ export function dragonGround(group,{roll,uniforms,detail,recipe}){
   mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:widens+.03,hold:spent-widens,ends:take-1,smoke:roars-.4,reach:15,wall:false,pace:.80,skin:'storm',
     mass:true,swept:lands-.3,thrown:22})
-  const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[spits+.08,.62,22],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.15,30],[leaps+.12,.62,20]],look:{fine:1.7,dense:1.5,tall:.66}})
+  const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[spits+.08,.62,22],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.7,36],[leaps+.12,.62,20]],look:{fine:1.7,dense:1.5,tall:.66}})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,
     copies:copiesOf(slabs,i=>[[i/slabs*6.2832+roll.range(-.16,.16),i%3?roll.range(5.6,8.4):roll.range(3.6,5.2),i%3?roll.range(.7,1.6):roll.range(.35,.75),i+roll.next()],[roll.next(),roll.next(),roll.next(),roll.next()]])})

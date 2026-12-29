@@ -13,7 +13,7 @@ const ROUND=[['tail0','chest',1.25],['chest','neck2',.80],['tail4','hips',.95],[
 // From a joint of a wing (4 the middle of a finger, 6 the wrist, 7 to 10 the tips) into a bone.
 const OVER=[[6,'tail3'],[9,'tail6'],[7,'neck3'],[4,'hips'],[10,'tail1'],[8,'chest']]
 const shape=kinks+winged+`
-uniform float uSpark,uT;
+uniform float uSpark,uT,uBare;
 varying float vPower;
 vec3 place1(float v,float beat){
   float id=beat*1.7+trait.x*31.,bow=sin(3.1416*v);
@@ -31,7 +31,7 @@ vec3 surface(vec2 u){
   // Every arc has a rhythm of its own: it leaps, stands for two or three
   // pictures, leaps on, and rests.
   float rate=9.+7.*trait.z,beat=floor(uT*rate+trait.x*9.),old=fract(uT*rate+trait.x*9.),on=cellular(vec3(floor((uT*rate+trait.x*9.)/3.),trait.x*37.,seat.x));
-  vPower=step(1.-min(.86,(seat.w<.5?.26:.04)+uSpark*(seat.w<.5?.56:.50)),on)*(.55+.45*cellular(vec3(beat,5.,trait.x*11.)))*(1.-.45*old)*(.55+.75*uSpark);
+  vPower=step(1.-min(.86,(seat.w<.5?.26:.04)+uSpark*(seat.w<.5?.56:.50)),on)*(.55+.45*cellular(vec3(beat,5.,trait.x*11.)))*(1.-.45*old)*(.55+.75*uSpark)*uBare;
   if(vPower<=.01)return vec3(0.,-99.,0.);
   vec3 p=place1(u.y,beat),q=place1(min(1.,u.y+.02),beat),o=place1(max(0.,u.y-.02),beat),eye=eyePoint(),side=normalize(cross(q-o,eye-p)+1e-5);
   // A thread in a wide soft light, thick where it springs from and thin where it ends.

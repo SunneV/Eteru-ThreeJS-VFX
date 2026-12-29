@@ -105,14 +105,14 @@ void main(){
       float slope=clamp((field(q+KEY*unit*.8,0.)-D)/(unit*.55),-1.,1.),sees=field(q+L*unit*1.5,0.),face1=clamp((sees-D)/(unit*1.0),-1.,1.),shade=exp(-max(0.,-sees)/unit*1.15);
       float top=fold*.50+small*.31+crumb*.19,crease=smoothstep(.05,.62,fold)*(.35+.65*small)*(.55+.45*crumb),deepIn=smoothstep(0.,-1.5*unit,D);
       // Cooling: white in the middle, blue in its folds, black on its backs and far out.
-      float hot=mix(uHeat.x*(1.52*exp(-l1*.82)+.16)-(1.02+.55*max(0.,uHeat.x-1.))*top+.30*deepIn*uHeat.x,1.24-1.26*top+.50*deepIn+.34*smoothstep(.75,.15,near1/max(.2,uMouth.w)),beam);
+      float hot=mix(uHeat.x*(1.52*exp(-l1*.82)+.16)-(1.02+.55*max(0.,uHeat.x-1.))*top+.30*deepIn*uHeat.x,1.50-1.16*top+.66*deepIn+.56*smoothstep(.80,.12,near1/max(.2,uMouth.w)),beam);
       vec3 cloud=mix(vec3(.0036,.0048,.0082),vec3(.036,.049,.076),crease*(.34+.66*max(0.,slope)))*(.40+1.5*max(0.,.3+.7*slope));
       vec3 lit=cloud+(cloud*3.2+vec3(.010,.015,.024))*mix(body,glow,.55)*(byRiver+byBall)*(.30+2.3*max(0.,.25+.75*face1))*shade*(1.-.55*top);
       // Current that jumps in the folds of the black cloud.
       vec3 jump=vec3(beat*.37,0.,beat*.11);
       // Looked up on the skin, not where the walk happens to stand, or it breaks into stripes.
       vec3 skin=q+d*clamp(D*1.35,-unit*2.,0.);
-      vec4 j1=grit(skin*(.55/S)+jump),j2=grit(skin*(1.6/S)+(j1.yzw-.5)*.8-jump);float j=abs(.74*j1.x+.26*j2.x-.5),thread=(smoothstep(.013,.002,j)+.12*smoothstep(.060,.0,j))*smoothstep(.85,.30,fold)*smoothstep(.50,.62,grit(skin*(.16/S)-jump.zyx).y)*(1.-.8*deepIn)*smoothstep(3.,13.,x);
+      vec4 j1=grit(skin*(.40/S)+jump),j2=grit(skin*(1.6/S)+(j1.yzw-.5)*.8-jump);float j=abs(.74*j1.x+.26*j2.x-.5),thread=(smoothstep(.013,.002,j)+.12*smoothstep(.060,.0,j))*smoothstep(.85,.30,fold)*smoothstep(.54,.66,grit(skin*(.42/S)-jump.zyx).y)*(1.-.8*min(1.,uHeat.z*4.+uHeat.y))*(1.-.8*deepIn)*smoothstep(3.,13.,x);
       lit+=mix(body,vec3(.70,.90,1.25),.55)*thread*(2.6+2.6*uHeat.x)*pow(max(0.,1.-uHeat.z),1.6)*(1.-smoothstep(.5,6.,uHeat.w)); // rags of smoke carry no current: it would hang in the air by itself
       float burns=smoothstep(.06,.40,hot);
       lit=mix(lit,plasma(hot)*(.80+.45*(1.-crumb)),burns);
@@ -143,7 +143,7 @@ export function onslaught(group,{uniforms,detail,mouth}){
     mouth(T,from)
     const ball=1.25*grown(n,9)+1.9*grown(a,3)+5.6*grown(e,5.2)+.62*Math.max(0,e),high=.35+.9*grown(a,1.5)+5.4*grown(e,.95)
     const ring=.5+2.1*grown(n,4.6)+5.4*grown(a,1.6)+9.*grown(e,2.7)+.8*Math.max(0,e),tube=.36*grown(n,7)+1.15*grown(a,1.8)+1.35*grown(e,1.7),far=3.4*grown(n,5)+2.3*grown(a,2.3)+10.5*grown(e,2.4),thick=.5*grown(n,5)+1.55*grown(a,1.9)+1.7*grown(e,2)
-    const heat=T<widens?.34+1.15*Math.exp(-Math.max(0,n)*6.5):T<spent?.34+.86*grown(a,16)+.55*Math.exp(-a*5):1.32*Math.exp(-e*1.3)+1.05*Math.exp(-e*6)
+    const heat=T<widens?.34+1.15*Math.exp(-Math.max(0,n)*6.5):T<spent?.34+.86*grown(a,16)+.55*Math.exp(-a*5):2.0*Math.exp(-e*1.15)+2.1*Math.exp(-e*6.5)
     own.uMouth.value.set(from.x,from.y,from.z,lost<.999?wide*1.42:0)
     own.uCore.value.set(hit.x+.4*Math.sin(T*1.3)*grown(e,1),hit.y+high,hit.z+.4*Math.cos(T*1.1)*grown(e,1),ball*force)
     own.uForm.value.set(ring,tube,.35+.75*grown(a,2)+1.3*grown(e,3),.50+.50*grown(n,6)+.85*grown(a,2.4)+1.0*grown(e,2.4))

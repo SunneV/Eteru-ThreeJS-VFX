@@ -71,7 +71,7 @@ void main(){
   float from=max(max(lo.x,max(lo.y,lo.z)),0.),to=min(hi.x,min(hi.y,hi.z));
   if(uSoftDistance>0.)to=min(to,particleDistance(texelFetch(uParticleDepth,ivec2(gl_FragCoord.xy),0).r)*far/vDeep);
   if(to<=from)discard;
-  float grain=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))),span=min(to-from,105.),veil=1.;
+  float grain=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))+uT*37.7),span=min(to-from,105.),veil=1.;
   // Between the lens and the dragon the cloud thins out: it has to be seen.
   vec3 seen=uWindow.xyz-vEye;float there=length(seen),beside=smoothstep(.86,.97,dot(d,seen/there))*uWindow.w;
   vec3 light=vec3(0.),tone=${tone};
@@ -112,7 +112,7 @@ export function cloudDeck(group,{uniforms,detail,look={}}){
   const n={...plain,...look},{low:LOW,high:HIGH}=n
   const depth={value:null},projection={value:new Vector4()},soft={value:0}
   const box=new BoxGeometry(...HIGH.map((v,i)=>v-LOW[i])).translate(...HIGH.map((v,i)=>(v+LOW[i])/2))
-  const material=fxMaterial({vertex,fragment:paint(n),side:BackSide,transparent:true,depthWrite:false,defines:{STEPS:detail.pick(44,26,13)},
+  const material=fxMaterial({vertex,fragment:paint(n),side:BackSide,transparent:true,depthWrite:false,defines:{STEPS:detail.pick(54,28,13)},
     uniforms:{...uniforms,uGrit:{value:gritTile()},uHole:{value:[0,0,0,0]},uWindow:{value:[0,50,-50,1]},uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft}})
   const mesh=new Mesh(box,material)
   material.onBeforeRender=(renderer,scene,camera)=>{

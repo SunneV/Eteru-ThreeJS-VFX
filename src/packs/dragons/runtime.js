@@ -71,6 +71,7 @@ function render(root,recipe){
     uniforms.uBurn.value=Math.max(.34*on(forms,2.2)*(1-on(brakes-.2,charges-.05)),(.25+.75*on(charges,charges+.4))*on(charges-.1,charges+.2)*(1-.78*on(spent-.1,spent+1))*(1+.7*on(spits-.05,widens)*(1-on(spent-.2,spent))),1.25*on(roars-.8,roars+.05)*(1-.8*on(quiet-.2,quiet+1.1)),.26*on(quiet+.5,leaps))
     uniforms.uSpark.value=Math.min(1,.14+beat*.8+uniforms.uFlash.value[3]*.07+.8*on(charges+.5,spits)*(1-on(spent,spent+.6))+.85*on(roars-.5,roars)*(1-on(quiet-.2,quiet+.5))+.9*Math.exp(-(((T-slams-.05)/.22)**2)))
     pulse(beats,T,uniforms)
+    uniforms.uBare.value=1-.94*on(spent+.30,spent+.75)*(1-on(slams-.05,slams+.03))
     const open=T-leaves,shut=T-gone
     hole.splice(0,4,...(shut>-.4?back:out).toArray(),shut>-.4?11*eased(-.2,.5,shut):open>0?12*(1-Math.exp(-open*2.2))*(1-eased(3,7,open)):0)
     const [x,y,z,w]=uniforms.uFlash.value,size=group.scale.x

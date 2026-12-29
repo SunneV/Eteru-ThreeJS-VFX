@@ -130,7 +130,7 @@ vec4 paint(Hit h){
 // Lightning on the wing: it runs from the wrist to the tips, jumps from bone
 // to bone and is there only while a wing beats or the dragon burns.
 const arcShape=kinks+winged+`
-uniform float uSpark,uT;
+uniform float uSpark,uT,uBare;
 uniform vec3 uFront,uFrontPower;
 varying float vPower;
 vec3 way1(float v){
@@ -145,7 +145,7 @@ vec3 surface(vec2 u){
   vec3 p=way1(u.y)+kinked(u.y,beat*1.7+trait.x*31.,jag),q=way1(min(1.,u.y+.02))+kinked(min(1.,u.y+.02),beat*1.7+trait.x*31.,jag),o=way1(max(0.,u.y-.02))+kinked(max(0.,u.y-.02),beat*1.7+trait.x*31.,jag);
   // A front of light carries them along with it.
   vec3 past=uFront-.30-.70*u.y;float front=dot(uFrontPower,exp(-past*past*26.));
-  vPower=(uSpark*step(1.-min(.92,uSpark*.75),on)+1.15*front*step(.35,on))*(.5+.5*cellular(vec3(beat,3.,trait.x*11.)));
+  vPower=(uSpark*step(1.-min(.92,uSpark*.75),on)+1.15*front*step(.35,on))*(.5+.5*cellular(vec3(beat,3.,trait.x*11.)))*uBare;
   if(vPower<=.01)return vec3(0.,-99.,0.);
   // It leaps over the bone it runs along, never through it.
   vec3 eye=eyePoint(),side=normalize(cross(q-o,eye-p)+1e-5);

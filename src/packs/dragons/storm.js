@@ -89,6 +89,12 @@ export function flashes({roll,side,flight}){
   add(spits+.06,new Vector3(TARGET[0],2.4,TARGET[2]),4.6,Array.from({length:4},(_,i)=>[()=>new Vector3(TARGET[0],.3,TARGET[2]),spot(i*1.5708+roll.range(-.5,.5),roll.range(6,12))]))
   // While it breathes the sky strikes all round the valley.
   for(let t=spits+.22,i=0;t<spent;t+=.23,i++){const x=(i%2?1:-1)*roll.range(16,46),z=-roll.range(14,60);add(t,new Vector3(x,30,z),roll.range(1.4,2.2),[[above(x+roll.range(-10,10),z-6),ground(x,z)]])}
+  // The ball that goes off is full of it: it climbs out of the cloud, over it and
+  // down to the ground, and up into the sky.
+  for(let k=0,t=spent+.03;t<spent+1.9;t+=.07+.045*k/6,k++){
+    const a=roll.range(0,6.2832),e=t-spent,r=2.6+4.6*(1-Math.exp(-e*2.2)),h=2+6*(1-Math.exp(-e*1.4)),from=new Vector3(TARGET[0]+Math.cos(a)*r*.8,h+roll.range(-1,2.5),TARGET[2]+Math.sin(a)*r*.8),b=a+roll.range(.5,1.5)*(roll.next()<.5?-1:1),down=ground(TARGET[0]+Math.cos(b)*r*roll.range(1.2,2.1),TARGET[2]+Math.sin(b)*r*roll.range(1.2,2.1))
+    add(t,from.clone(),2.6*Math.exp(-e*1.1),[[()=>from,k%4===3?()=>new Vector3(from.x*2.2,40,from.z*2-14):down]])
+  }
   for(const [t,x] of [[spent+.5,-1],[17.35,1]])add(t,new Vector3(x*side*roll.range(18,34),46,-roll.range(50,70)),2.4,[[()=>new Vector3(x*side*26,40,-58),ground(x*side*roll.range(20,32),-52)]])
   // It roars and the storm answers: the wings draw the lightning down.
   for(let i=0;i<6;i++){

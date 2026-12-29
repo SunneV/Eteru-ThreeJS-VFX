@@ -8,7 +8,8 @@ export const lightUniforms=()=>({
   // head (0 to 1), how bright it burns.
   uT:{value:0},uCharge:{value:0},uBurn:{value:0},
   // Fronts of light that run out over the wings, see pulse.js.
-  uFront:{value:[0,0,0]},uFrontPower:{value:[0,0,0]}
+  // `uBare`: how much of it stands free: arcs do not shine through smoke.
+  uBare:{value:1},uFront:{value:[0,0,0]},uFrontPower:{value:[0,0,0]}
 })
 export const light=`
 uniform vec4 uFlash,uLamp;

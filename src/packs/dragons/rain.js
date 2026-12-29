@@ -14,7 +14,7 @@ vec3 eye(){return (inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;}
 float lit(vec3 p,vec3 e){
   vec3 f=uFlash.xyz-p,v=normalize(p-e);
   float l=length(f),through=.35+1.6*pow(max(0.,dot(v,f/l)),3.);
-  return .055+through*uFlash.w/(1.+l*l/700.)*.075+uLamp.w/(1.+dot(uLamp.xyz-p,uLamp.xyz-p)/30.)*.35;
+  return .115+through*uFlash.w/(1.+l*l/700.)*.075+uLamp.w/(1.+dot(uLamp.xyz-p,uLamp.xyz-p)/30.)*.35;
 }
 `
 const RAIN=[30,22,30],rain=drop+`
