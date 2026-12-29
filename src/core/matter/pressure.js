@@ -11,21 +11,24 @@ const place=grit+`
 varying vec3 vAt,vEye,vTurn;
 uniform vec4 uFront;
 void main(){
-  vec4 g=grit(position*1.3+uFront.y);
-  vAt=position*(1.+(.34*(g.x-.5)+.12*(g.y-.5))*(.45+uFront.x));vTurn=normalize(position+(g.yzw-.5)*.52);
+  // It does not run as fast on every side: lobes, and folds between them.
+  vec4 g=grit(position*.85+uFront.y),h=grit(position*2.9-uFront.y);
+  vAt=position*(1.+((uFront.w>.5?.45:.95)*(g.x-.5)+.26*(h.x-.5))*(.35+1.1*uFront.x));vTurn=normalize(position+(g.yzw-.5)*.9+(h.yzw-.5)*.75);
   vEye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(vAt,1.);
 }`
 const shell=n=>grit+`
 varying vec3 vAt,vEye,vTurn;
-// How much of its life is over, its number, how strong it is.
+// How much of its life is over, its number, how strong it is, if it runs over
+// the ground.
 uniform vec4 uFront;
 uniform vec3 body,glow;
 void main(){
   vec3 n=normalize(vTurn);
-  float face=abs(dot(n,normalize(vEye-vAt))),age=uFront.x,torn=grit(n*1.5+uFront.y).x*.60+grit(n*5.+uFront.y).y*.25+grit(n*vec3(17.)+uFront.y).z*.15;
+  float face=abs(dot(n,normalize(vEye-vAt))),age=uFront.x,torn=grit(n*1.2+uFront.y).x*.55+grit(n*4.3+uFront.y+age*.6).y*.30+grit(n*vec3(15.)+uFront.y).z*.15;
   // The path of a ray through a thin skin: long at the rim, nothing in the middle.
-  float path=pow(1.-face,mix(5.,11.,torn))*smoothstep(0.,.14,face)*2.2,cover=path*smoothstep(.46,.64,torn+.06*(1.-age))*(1.-age)*(1.-age)*uFront.z*smoothstep(0.,.05,age);
+  // It is a mist that hangs together for a moment and tears into rags.
+  float path=pow(1.-face,mix(2.6,5.5,torn))*smoothstep(0.,.42,face)*1.5,rags=smoothstep(.50+.10*age,.72,torn),cover=path*rags*(1.-age)*(1.-age)*uFront.z*smoothstep(0.,.05,age);
   if(cover<.004)discard;
   vec3 col=mix(${n.pale},${n.tone}*2.,exp(-age*4.))*cover;
   gl_FragColor=vec4(col*${n.shine.toFixed(2)},cover*.12);
@@ -41,11 +44,11 @@ export function createPressure(group,{uniforms,detail,waves,look={}}){
   group.add(air)
   return (T,where)=>{
     const i=waves.findLastIndex(w=>T>w.at),wave=waves[i],age=wave?(T-wave.at)/(wave.lasts??.9):1
-    air.visible=age<1
+    air.visible=age<1&&wave.power!==0
     if(!air.visible)return
     where(i,air.position)
     // Air runs out at once and grows tired.
     air.scale.setScalar(wave.size*(1-Math.exp(-age*3.4)))
-    front.value.set(age,i*3.7+1,wave.power??1,0)
+    front.value.set(age,i*3.7+1,wave.power??1,air.position.y<4?1:0)
   }
 }

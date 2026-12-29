@@ -10,7 +10,7 @@ import {dustWave} from '../../core/matter/dustWave.js'
 // breath feeds until it goes off with black smoke and flying rock, the bowl and
 // the web that lightning burns into the earth, the broken rock that stands
 // around it when it lands there, and the dust it drives away.
-const {take,opens,brakes,widens,spent,slams,roars,leaps}=STORM
+const {take,opens,brakes,widens,spent,slams,roars,leaps,lands}=STORM
 // A ball of the storm: its middle is white, black clouds boil over it, and
 // lightning crawls over its dark rim. It is dense: nothing is seen through it.
 const stormBall={grain:2.3,black:true,look:`
@@ -137,7 +137,7 @@ export function dragonGround(group,{roll,uniforms,detail,recipe}){
   mark(group,{name:'Shadow of the dragon',radius:24,uniforms:own,detail,paint:shadow,order:1,y:.03})
   mark(group,{name:'Burnt by lightning',radius:15,uniforms:own,detail,paint:scar,order:1,y:.035})
   const blow=groundBlow(group,{roll,uniforms:{...uniforms,prey},detail,take,hits:widens+.03,hold:spent-widens,ends:take-1,smoke:roars-.4,reach:15,wall:false,pace:.80,skin:'storm',
-    mass:stormMass,swept:slams,thrown:22,matter:{dome:stormBall,wait:-.12,plume:{rolled:false,full:.50,extra:underRoof,freq:5.6,rise:.86,spread:1.06,cap:1.7,tall:.84,puffs:10,power:3.4,lamp:1.1,cool:.85,char:2.5,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.005,.006,.009)',pale:'vec3(.018,.025,.038)'},rubble:{count:120}}})
+    mass:stormMass,swept:lands-.3,thrown:22,matter:{dome:stormBall,wait:-.12,plume:{rolled:false,full:.50,extra:underRoof,freq:5.6,rise:.86,spread:1.06,cap:1.7,tall:.84,puffs:10,power:3.4,lamp:1.1,cool:.85,char:2.5,throw:1.08,cover:1.45,late:.66,most:15,dark:'vec3(.005,.006,.009)',pale:'vec3(.018,.025,.038)'},rubble:{count:120}}})
   const wave=dustWave(group,{roll,uniforms:own,detail,take,blows:[[opens+.22,.55,17],[widens+.06,.85,30],[spent+.03,1.1,34],[slams-.01,1.15,30],[leaps+.12,.62,20]],look:{fine:1.7,dense:1.5,tall:.66}})
   const slabs=detail.copies(30,9)
   bodies(group,{name:'Broken slabs',geometry:stoneGeometry(detail.pick(3,2,1),31),uniforms:{...own,...stoneTones('storm')},detail,pose:slab,paint:slabPaint,

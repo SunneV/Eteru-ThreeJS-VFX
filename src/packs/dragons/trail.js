@@ -4,6 +4,7 @@ import {rigged} from './body.js'
 import {HZ,JOINTS,ROWS} from './flight.js'
 import {light} from './light.js'
 import {boneOf} from './rig.js'
+import {STOPS} from './shock.js'
 import {STORM} from './timing.js'
 
 // What it drags through the air: the cloud it was born in and does not get rid
@@ -20,6 +21,8 @@ uniform float uT;
 varying float vPower,vThen;
 varying vec3 vSide,vUp;
 vec4 then(int row,float f){int i=int(f);return mix(texelFetch(uPose,ivec2(i,row),0),texelFetch(uPose,ivec2(i+1,row),0),f-float(i));}
+// How much of what was torn off at a moment flies on past the dragon.
+float flung(float t){return smoothstep(${n(falls+.5)},${n(opens-.25)},t)*(1.-smoothstep(${n(opens+.12)},${n(opens+.34)},t))*exp(-max(0.,${n(opens+.1)}-t)*3.2);}
 vec3 placeAt(float t,float old){
   float f=clamp(t,0.,uT)*${HZ.toFixed(1)};
   vec3 p,far=vec3(cos(trait.x),sin(trait.x),0.)*trait.y;
@@ -28,6 +31,15 @@ vec3 placeAt(float t,float old){
   // Before it is born the cloud winds itself around it and goes into it.
   float born=1.-smoothstep(1.5,2.6,uT),turn=seat.w*2.4+old*2.3+uT*1.1;
   p+=born*vec3(cos(turn)*(.8+2.6*old),.9*sin(seat.w*5.)+(old-.6)*1.4*sin(seat.w*3.),sin(turn)*(.8+2.6*old)*1.4);
+  // What it dragged down has its speed. It stops, the cloud does not: it shoots
+  // past, is pressed flat by the wings and splashes out on all sides.
+  float after=uT-${n(STOPS-.05)},fell=flung(t);
+  if(after>0.&&fell>0.){
+    int row=seat.x<1.5?${ROWS}+int(seat.x)*${JOINTS}+int(seat.y):(seat.y<.5?${boneOf.chest}:${boneOf.hips})*2+1;
+    float a=seat.w*2.399;
+    vec3 way=(then(row,f)-then(row,max(0.,f-3.))).xyz*${(HZ/3).toFixed(1)},wide1=vec3(cos(a),.22*sin(seat.w*5.),sin(a));
+    p+=fell*(way*.95*(1.-exp(-after*6.))/6.+wide1*(9.+15.*fract(seat.w*3.7))*(1.-exp(-after*6.5)));
+  }
   // The air it was torn from turns over on its own.
   vec3 w=grit(p*.11+vec3(seat.w*.7,uT*.10,0.)).xyz-.5;
   return p+w*(1.1+2.6*old)*min(1.,old*2.2)+vec3(.5,-.25,.2)*old;
@@ -46,9 +58,11 @@ vec3 surface(vec2 u){
   float lasts=seat.z,old=u.y*lasts,t=uT-old,e=.02*lasts,born=1.-smoothstep(1.7,2.7,uT);
   vThen=t;
   vPower=max(t<.05?0.:gives(t),seat.x>1.5?.55*born:0.)*trait.w*smoothstep(0.,.05,u.y)*pow(1.-u.y,.8);
+  float after=uT-${n(STOPS-.05)},spread=after>0.?flung(t)*smoothstep(0.,.16,after):0.;
+  vPower*=1.-.5*spread;
   vec3 p=placeAt(t,old),a=placeAt(t-e,old+e),b=placeAt(t+e,max(0.,old-e)),side=sideAt(p,a,b);
   vSide=side;vUp=normalize(eyePoint()-p);
-  float wide=trait.z*(seat.x<1.5?.45+1.7*sqrt(old):.9+2.5*sqrt(old));
+  float wide=trait.z*(seat.x<1.5?.45+1.7*sqrt(old):.9+2.5*sqrt(old))*(1.+.7*spread);
   // In a tight bend it is no wider than the bend, or it would fold over itself.
   float bend=length(sideAt(b,p,placeAt(t+2.*e,max(0.,old-2.*e)))-sideAt(a,placeAt(t-2.*e,old+2.*e),p))/max(.02,length(b-a));
   float room=min(1.,.8/max(.01,bend)/wide);

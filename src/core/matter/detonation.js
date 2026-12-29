@@ -106,6 +106,7 @@ void main(){
       float top=fold*.52+small*.31+crumb*.17,crease=smoothstep(.04,.55,fold)*(.30+.70*smoothstep(0.,.45,small))*(.55+.45*crumb);
       // What was thrown far is the first to turn black.
       float soot=smoothstep(shut-.20,shut+.12,top+.34*(l-.35)*(1.-flash)-.18*smoothstep(.0,.05,-D-.03));
+      soot=mix(soot,1.,late);
       float h=hot*(1.36-.80*l)*(1.12-.78*top)+.20*hot*(1.-soot)+.34*(.5-crumb)*hot;
       vec3 sky=${n.sky},smoke=mix(${n.dark},${n.pale},crease*(.35+.65*max(0.,slope)));
       float sun=max(0.,.22+.78*slope)*exp(-above*15.);

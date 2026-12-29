@@ -9,7 +9,7 @@ import {STORM,held} from './timing.js'
 const {opens,widens,spent,slams,roars,leaps}=STORM
 export const STOPS=opens+.16
 // [second, metres of the shell, its power, seconds, metres a second of the bend, how strong it is, height]
-const waves=[[STOPS,21,1.15,.95,34,.046],[widens+.02,20,.8,.6,38,.030,1],[spent+.03,31,1,.85,46,.050,2],[slams,24,.5,.6,36,.040,.8],[roars+.06,24,.55,.9,30,.026],[leaps+.16,13,.6,.6,22,.018,1]]
+const waves=[[STOPS,24,.3,.7,40,.056],[widens+.02,20,.8,.6,38,.030,1],[spent+.03,31,1,.85,46,.050,2],[slams,24,0,.6,36,.046,.8],[roars+.06,24,.55,.9,30,.026],[leaps+.16,13,.6,.6,22,.018,1]]
 export function stormShock(group,{uniforms,detail,flight}){
   const at=waves.map(([t,,,,,,y])=>y===undefined?flight.place(t,new Vector3()):new Vector3(0,y,t===slams?.4:1.5))
   // Out of its throat, not out of its belly.
