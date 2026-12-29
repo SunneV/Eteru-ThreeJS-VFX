@@ -223,7 +223,9 @@ export function highlandMaterials(scene,mineral){
       vec3 reflDir=normalize(pointPos-pos);
       vec2 caustics=ref.xz-reflDir.xz;
       float streak=exp(-6.*abs(caustics.y)-9.*abs(caustics.x));
-      col+=localLight(pos)*streak*(.03+.19*puddle+.21*wetness)*(.32+grit.b);
+      // A puddle mirrors a strong light in its colour and never burns out to white.
+      vec3 mirror=localLight(pos)*streak*(.03+.19*puddle+.21*wetness)*(.32+grit.b);
+      col+=mirror*min(1.,.9/max(.0001,max(mirror.r,max(mirror.g,mirror.b))));
       col*=contact;
       gl_FragColor=vec4(aerial(col,pos,length(pos-cameraPosition)),1.);END
     }`)
