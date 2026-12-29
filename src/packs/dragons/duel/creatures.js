@@ -3,9 +3,11 @@ import {birdFigure,birdFigureOf,birdPathOf,mouthOf,quillsOf,wingsOf} from '../..
 import {strokeSum} from '../../../core/formKit/birdWings.js'
 import {shelf} from '../../../core/shelf.js'
 import {gritTile} from '../../../core/matter/grit.js'
+import {dragonAura} from '../aura.js'
 import {dragonBody} from '../body.js'
 import {HZ} from '../flight.js'
 import {lightUniforms} from '../light.js'
+import {pulse,pulsesOf} from '../pulse.js'
 import {boneOf} from '../rig.js'
 import {dragonTrail} from '../trail.js'
 import {dragonWings} from '../wings.js'
@@ -54,14 +56,16 @@ export function duelBird(group,{plan,uniforms,detail}){
 const chest=boneOf.chest*2+1
 const story={shade:.55,born:[.1,.2],stops:never,flung:'0.',
   gives:`float f1=max(4.,min(t,uT)*${HZ.toFixed(1)});vec3 w1=(then(${chest},f1)-then(${chest},f1-4.)).xyz*${(HZ/4).toFixed(1)};float race=smoothstep(22.,66.,length(w1));
-  return seat.x<1.5?.13+.42*race:.10+.80*race;`}
+  return seat.x<1.5?.08+.26*race:.05+.38*race;`}
 export function duelDragon(group,{plan,uniforms,detail}){
   const lives=wyrms.borrow('all',()=>DRAGON_LIVES.map(bakeDragon)),root=new Group(),{roll}=plan,p=new Vector3()
   root.name='Dragon of the duel';group.add(root)
   const own={...uniforms,...lightUniforms(),uPose:{value:lives[0].map},uSkin:{value:lives[0].skin},uFrame:{value:0},uSpark:{value:0}},HEAD=new Vector3(),mouth=new Vector3(0,-.14,4.72)
   dragonBody(root,{uniforms:own,detail})
   dragonWings(root,{roll,uniforms:own,detail})
+  dragonAura(root,{roll,uniforms:own,detail})
   dragonTrail(root,{roll,uniforms:own,detail,story})
+  const beats=pulsesOf(dragonStrokes,dragon+.4,last+2)
   // It grows round its own breast.
   const grown=(T,v)=>{const s=dragonGrown(T);return s>1?v.sub(dragonAt(T,p)).multiplyScalar(s).add(p):v}
   const life=T=>lifeAt(DRAGON_LIVES,T),joint=(w,j,T,out)=>{const i=life(T);return grown(T,lives[i].joint(w,j,T-DRAGON_LIVES[i].from,out))}
@@ -80,6 +84,7 @@ export function duelDragon(group,{plan,uniforms,detail}){
       const fires=on(shoots,T),storm=on([[drinks,last,.6,.1]],T),hit=HITS.reduce((n,[h,k])=>Math.max(n,k*struck(h,.35,T)),0)
       own.uCharge.value=fires>0?Math.min(1,fires+.0):1
       own.uBurn.value=Math.max(.34*on([[dragon,dragon+2,.1,1.2]],T),.75*on([[cries+1.4,cries+2.7,.4,.5]],T),(.35+.9*fires)*Math.min(1,fires*4),.6*hit,.75*storm)
+      pulse(beats,T,own)
       const beat=t>0?Math.max(0,strokeSum(dragonStrokes,T)[2]):0
       own.uSpark.value=Math.min(1,.18+beat*.8+flash.w*.03+.6*struck(dragon,.6,T)+.8*fires+.6*storm+.9*hit)
       this.head(T,HEAD);HEAD.sub(root.position).divideScalar(s);own.uLamp.value.splice(0,4,HEAD.x,HEAD.y,HEAD.z,own.uBurn.value*own.uCharge.value*(1.2+3*Math.min(1,fires)))

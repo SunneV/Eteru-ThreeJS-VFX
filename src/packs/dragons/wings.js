@@ -85,6 +85,10 @@ vec4 paint(Hit h){
     float alive=(.30+1.25*uBurn*uCharge+1.0*uSpark)*(.35+1.3*run*run)*out1+.55*power*run*(1.-.6*v);
     // A white thread, its sheath and the light it lays on the skin around it.
     float core=smoothstep(.62,.86,w.x),sheath=smoothstep(.28,.85,w.x),haze=w.x*w.x;
+    // A front runs out over it: every thread, every vessel and the thin skin
+    // between them lights up as it passes.
+    float front=waveAt(k<3?.30+.70*v:.16+.34*v+.18*(1.-x))*(.72+.56*a.x);
+    col+=(mix(body,glow,.80)*core*5.2+body*(sheath*2.3+skin.w*1.5+haze*.9)+mix(deep,body,.62)*(.20+.55*deepIn)*(.45+.8*b.x))*front;
     col+=(mix(body,glow,.72)*core*2.6+body*sheath*1.15+mix(deep,body,.5)*haze*(.35+.9*deepIn))*alive;
     // Finer vessels, dark until it is charged.
     col+=body*skin.w*(.012+.55*power*run)*mix(1.,.3,v)*.5;
@@ -119,6 +123,7 @@ vec4 paint(Hit h){
   // Near the wrist the lightning shines through the horn.
   float run=grit(vec3(h.uv.y*9.-uT*5.,h.seat.y,h.seat.x)).x;
   col+=body*(uBurn*uCharge*.8+uSpark*.5)*exp(-h.uv.y*9.)*(.05+.35*run*run);
+  col+=mix(body,glow,.62)*waveAt(.30+.70*h.uv.y)*(.35+1.5*b.x*b.x+.8*pow(1.-abs(dot(n,h.view)),2.));
   return vec4(col,1.);
 }
 `
@@ -126,6 +131,7 @@ vec4 paint(Hit h){
 // to bone and is there only while a wing beats or the dragon burns.
 const arcShape=kinks+winged+`
 uniform float uSpark,uT;
+uniform vec3 uFront,uFrontPower;
 varying float vPower;
 vec3 way1(float v){
   int k=int(seat.y);
@@ -137,10 +143,13 @@ vec3 surface(vec2 u){
   float beat=floor(uT*17.+trait.x*9.),on=cellular(vec3(beat,trait.x*37.,seat.y));
   float jag=.30+.30*trait.y;
   vec3 p=way1(u.y)+kinked(u.y,beat*1.7+trait.x*31.,jag),q=way1(min(1.,u.y+.02))+kinked(min(1.,u.y+.02),beat*1.7+trait.x*31.,jag),o=way1(max(0.,u.y-.02))+kinked(max(0.,u.y-.02),beat*1.7+trait.x*31.,jag);
-  vPower=uSpark*step(1.-min(.92,uSpark*.75),on)*(.5+.5*cellular(vec3(beat,3.,trait.x*11.)));
+  // A front of light carries them along with it.
+  vec3 past=uFront-.30-.70*u.y;float front=dot(uFrontPower,exp(-past*past*26.));
+  vPower=(uSpark*step(1.-min(.92,uSpark*.75),on)+1.15*front*step(.35,on))*(.5+.5*cellular(vec3(beat,3.,trait.x*11.)));
   if(vPower<=.01)return vec3(0.,-99.,0.);
-  vec3 side=normalize(cross(q-o,eyePoint()-p)+1e-5);
-  return p+side*(u.x-.5)*mix(.46,.14,u.y)*(.6+.7*trait.w);
+  // It leaps over the bone it runs along, never through it.
+  vec3 eye=eyePoint(),side=normalize(cross(q-o,eye-p)+1e-5);
+  return p+normalize(eye-p)*.20+side*(u.x-.5)*max(mix(.46,.14,u.y)*(.6+.7*trait.w),.009*distance(eye,p));
 }
 `
 const arcPaint=`
@@ -157,7 +166,7 @@ export function dragonWings(group,{roll,uniforms,detail}){
   const own={...uniforms,uGrit:{value:gritTile()},uLeather:{value:leatherTile()},uWeb:{value:stormWeb(roll,detail)}},two=(n,fill)=>copiesOf(n*2,i=>fill(i%2,Math.floor(i/2)))
   surface(group,{name:'Skin of the wings',columns:detail.pick(22,12,6),rows:detail.pick(28,16,9),uniforms:own,detail,shape:skinShape,paint:skinPaint,copies:two(5,(side,k)=>[[side,k,0,0],[roll.next(),roll.next(),roll.next(),0]])})
   surface(group,{name:'Fingers',columns:detail.pick(9,6,4),rows:detail.pick(34,20,10),closed:true,uniforms:own,detail,shape:boneShape,paint:bonePaint,copies:two(4,(side,k)=>[[side,k,0,0],[0,0,0,0]])})
-  const n=detail.pick(8,6,4)
+  const n=detail.pick(10,6,4)
   surface(group,{name:'Lightning on the wings',columns:2,rows:detail.pick(44,28,16),transparent:true,blending:AdditiveBlending,order:7,flat:true,uniforms:own,detail,shape:arcShape,paint:arcPaint,
     copies:two(n,(side,i)=>[[side,i%5,i,roll.range(.6,1)],[roll.next(),roll.next(),i%5===4?0:roll.next()*(i>4?1:.3),roll.next()]])})
 }

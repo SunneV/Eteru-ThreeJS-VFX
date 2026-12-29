@@ -24,7 +24,7 @@ const tears={born:[1.5,2.6],stops:STOPS,
   flung:`smoothstep(${n(falls+.5)},${n(opens-.25)},t)*(1.-smoothstep(${n(opens+.12)},${n(opens+.34)},t))*exp(-max(0.,${n(opens+.1)}-t)*3.2)`,
   gives:`float out1=smoothstep(${n(leaves-.5)},${n(leaves+.05)},t)*(1.-smoothstep(${n(leaves+1.1)},${n(leaves+2.6)},t)),fall=smoothstep(${n(falls+.1)},${n(falls+.8)},t)*(1.-smoothstep(${n(brakes-.5)},${n(brakes+.2)},t));
   float open=smoothstep(${n(opens-.05)},${n(opens+.12)},t)*(1.-smoothstep(${n(opens+.5)},${n(brakes)},t)),dive=smoothstep(${n(spent+.6)},${n(spent+1.0)},t)*(1.-smoothstep(${n(lands-.15)},${n(lands)},t)),away=smoothstep(${n(leaps+.3)},${n(leaps+.9)},t);
-  return seat.x<1.5?.20*out1+.26*fall+.10*away:1.25*out1+1.15*fall+.22*dive+.45*away;`}
+  return seat.x<1.5?.16*out1+.20*fall+.08*away:.62*out1+.50*fall+.16*dive+.30*away;`}
 const shapeOf=({born,stops,flung,gives})=>rigged+`
 uniform float uT;
 varying float vPower,vThen;
@@ -64,7 +64,7 @@ vec3 sideAt(vec3 p,vec3 a,vec3 b){
 vec3 surface(vec2 u){
   float lasts=seat.z,old=u.y*lasts,t=uT-old,e=.02*lasts,born=1.-smoothstep(${n(born[0]+.2)},${n(born[1]+.1)},uT);
   vThen=t;
-  vPower=max(t<.05?0.:gives(t),seat.x>1.5?.55*born:0.)*trait.w*smoothstep(0.,.05,u.y)*pow(1.-u.y,.8);
+  vPower=max(t<.05?0.:gives(t),seat.x>1.5?.55*born:0.)*trait.w*mix(smoothstep(.02,seat.x<1.5?.10:.34,u.y),smoothstep(0.,.05,u.y),born)*pow(1.-u.y,.8);
   float after=uT-${n(stops-.05)},spread=after>0.?flung(t)*smoothstep(0.,.16,after):0.;
   vPower*=1.-.5*spread;
   vec3 p=placeAt(t,old),a=placeAt(t-e,old+e),b=placeAt(t+e,max(0.,old-e)),side=sideAt(p,a,b);

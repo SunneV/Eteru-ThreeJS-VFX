@@ -118,6 +118,9 @@ void main(){
     vec3 fire=mix(mix(deep,body,.9),glow,back1*back1*.30);
     col=mix(col,meat*(1.-.6*min(1.,holds))+fire*holds*(.30+.40*ribs+2.0*back1*back1*(.55+.45*ribs)),mouth);
   }
+  // Where the wings take it from, its chest and its back light up first.
+  float beat1=waveAt(-.06-.34*smoothstep(.0,3.2,abs(vRest.z-.5)))*(1.-head);
+  col+=mix(body,glow,.35)*beat1*(open*2.6+.30*where*smoothstep(.45,.05,net)+.5*seam*near*smoothstep(2.6,.4,abs(vRest.z-.5)));
   col+=mix(body,glow,clamp(inner*.62,0.,1.))*inner*1.75+mix(deep,body,.5)*power*.02;
   gl_FragColor=vec4(col,1.);
 }`

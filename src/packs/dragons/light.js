@@ -6,12 +6,17 @@ export const lightUniforms=()=>({
   uFlash:{value:[0,0,0,0]},uLamp:{value:[0,1,0,0]},
   // Seconds of the take, how far the charge has climbed from the tail to the
   // head (0 to 1), how bright it burns.
-  uT:{value:0},uCharge:{value:0},uBurn:{value:0}
+  uT:{value:0},uCharge:{value:0},uBurn:{value:0},
+  // Fronts of light that run out over the wings, see pulse.js.
+  uFront:{value:[0,0,0]},uFrontPower:{value:[0,0,0]}
 })
 export const light=`
 uniform vec4 uFlash,uLamp;
 uniform float uT,uCharge,uBurn;
-uniform vec3 deep,body,glow;
+uniform vec3 deep,body,glow,uFront,uFrontPower;
+// How bright a front is at a place, 0 the shoulder and 1 the tips: a hard edge
+// ahead, a long glow behind it.
+float waveAt(float d){vec3 x=uFront-d;return dot(uFrontPower,exp(-x*x*170.)+.30*exp(-max(x,0.)*4.6)*step(0.,x));}
 const vec3 MOON=vec3(-.459,.788,.410);
 const vec3 MOONLIGHT=vec3(.74,.84,1.0);
 // Black hide under a cold sky: what it gives back is steel, not blue. The blue
@@ -23,13 +28,17 @@ float reaches(vec4 lamp,vec3 pos,float far){vec3 d=lamp.xyz-pos;return lamp.w/(1
 // tone: colour of the matter, shine: 0 leather, 1 wet stone, hid: how much of
 // the sky a fold keeps out.
 vec3 lit(vec3 tone,vec3 n,vec3 v,vec3 pos,float shine,float hid){
-  float nv=clamp(dot(n,v),0.,1.),power=mix(9.,120.,shine*shine),edge=pow(1.-nv,4.);
-  vec3 col=tone*(MOONLIGHT*2.5*max(0.,dot(n,MOON))*hid+mix(vec3(.05,.055,.065),vec3(.26,.32,.42),.5+.5*n.y)*hid*1.6);
+  // Black, but not a hole in the picture: the sky lies on all of it.
+  tone*=1.6;
+  float nv=clamp(dot(n,v),0.,1.),power=mix(9.,120.,shine*shine),fine1=1.-smoothstep(.10,.42,fwidth(nv)),edge=pow(1.-nv,4.)*fine1;
+  vec3 col=tone*(MOONLIGHT*3.3*max(0.,dot(n,MOON))*hid+mix(vec3(.105,.100,.100),vec3(.33,.38,.46),.5+.5*n.y)*hid*2.1);
   float s=pow(max(0.,dot(n,normalize(MOON+v))),power)*(power+8.)*.018;
   col+=MOONLIGHT*s*(.02+.08*shine+.4*edge)*hid;
   // The sky behind it runs along its outline.
   vec3 r=reflect(-v,n);
   col+=vec3(.30,.40,.55)*(.025+1.3*edge)*smoothstep(-.5,.7,r.y)*(.25+.75*shine)*hid;
+  // The bright edge of the clouds behind it: it draws the whole of its outline.
+  col+=vec3(.36,.45,.58)*pow(1.-nv,2.3)*mix(.35,1.,fine1)*(.22+.40*smoothstep(-.5,.6,n.y))*(.45+.55*hid);
   vec3 f=normalize(uFlash.xyz-pos);
   float a=reaches(uFlash,pos,26.);
   a/=1.+.24*a;
