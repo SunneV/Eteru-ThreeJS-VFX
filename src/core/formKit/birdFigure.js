@@ -14,10 +14,10 @@ import {tornFire} from './tornFire.js'
 const stands=[[1.18,.22,-.42],[.98,.1,-.5],[1.08,.02,-.6]]
 export const TALL=1.1
 // The wings of one bird. The great pair rules in width and in length, the
-// others are its echo. slims: how long the feathers of each pair are.
+// others are its echo: each is as wide as the one before it over 1.618. slims: how long the feathers of each pair are.
 export function wingsOf({count,layout,shape,size}){
-  const lifts=stands[layout],scales=[2.25,count>2?1.3:1.4,.92]
-  return {vane:vanes[shape],slims:[count>2?1.5:1.62,1.1,.95],reach:size*1.24,
+  const lifts=stands[layout],scales=[2.36,1.46,.90]
+  return {vane:vanes[shape],slims:[1.62,1.1,.9],reach:size*1.24,
     pairs:Array.from({length:3},(_,i)=>i<count?[count<3&&i?lifts[1]-.2:lifts[i],[1,.96,.94][i],scales[i],[1,.8,.68][i]]:[0,0,0,0])}
 }
 // Every feather: the first one, those that the opening wings shake off, and

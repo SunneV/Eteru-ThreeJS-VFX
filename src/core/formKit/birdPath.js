@@ -95,7 +95,7 @@ export function birdTurn(T,bird,prey,out){
     if(over>1e-6){x1=(c.x*a+c.z*d)/over;z1=(c.z*a-c.x*d)/over}
     tip+=Math.atan2(over,b)*eased(leaves-.25,leaves+.62,t)-.16*Math.sin(Math.PI*held((t-leaves+.75)/.6))
   }
-  const spin=heading*(2.7*(1-eased(rises,opens,t))+2*Math.PI*eased(soars-.45,stops,t)+.36*Math.sin(Math.PI*held((t-leaves)/1.3))+(dive===1?7.6:1.2)*held((t-leaves-.5)/(hits-leaves-.5))**(dive===1?1.5:2))
+  const spin=heading*(2.7*(1-eased(rises,opens,t))+2*Math.PI*eased(soars-.02,stops+.02,t)+.36*Math.sin(Math.PI*held((t-leaves)/1.3))+(dive===1?7.6:1.2)*held((t-leaves-.5)/(hits-leaves-.5))**(dive===1?1.5:2))
   // First the spin round its own height, then the tip over the level axis.
   const sy=Math.sin(spin/2),cy=Math.cos(spin/2),s=Math.sin(tip/2),k=Math.cos(tip/2),x=z1*s,z=-x1*s
   if(t>climbs&&t<stops)return out.copy(round.turn(t,own)).multiply(own.set(0,sy,0,cy))

@@ -6,13 +6,15 @@ import {spline} from '../../shared/showFlight.js'
 // where it stops dead. Where it is comes from a course, how it lies in the air
 // from its weight: the air under its wings has to carry it and to push it round
 // the turn, so it leans as far as its speed asks for.
-// Marks of a course: metres aside, height over the start and metres ahead. The
-// versions take it round the far side of the valley and close past the lens,
-// the other way round, or in an eight through the middle.
+// Marks of a course: metres aside, height over the start and metres ahead. Where
+// it leans into a turn its lower wing hangs far below it, so it turns high above
+// the rock, falls out of the turn towards the middle with its wings level, skims
+// the valley and pulls up from there. The versions go round the far side, the
+// other way round, or in an eight.
 const courses=[
-  [[0,0,0],[-1.6,1.6,-2.6],[-6.4,5.4,-9.5],[-6.6,8.6,-21],[4.6,7.2,-28],[17.6,5.0,-20],[21,3.9,-5],[14.4,3.5,8.4],[3.2,3.6,13.4],[-5.2,5.2,8.6],[-4.6,9.4,2.2],[-1.6,14.6,-.2]],
-  [[0,0,0],[1.7,1.4,2.2],[8.6,3.6,7.8],[18.4,4.4,1.6],[19.4,5.6,-12],[9.6,8.2,-24.6],[-5.6,7.6,-25],[-16.4,5.2,-12.4],[-14.6,3.9,1.8],[-6.6,4.4,8.0],[-.6,8.8,5.0],[.6,14.6,1.0]],
-  [[0,0,0],[-2.2,1.5,-1.7],[-9.8,4.8,-6.8],[-19.2,5.8,-15.6],[-15.4,5.2,-25],[-3.6,4.6,-19.6],[4.4,4.0,-7],[10.6,3.7,3.6],[6.2,3.7,11.6],[-3.4,5.2,9.6],[-4.6,9.6,2.8],[-1.6,14.6,.2]]
+  [[0,0,0],[-1.2,4,0.2],[-5.6,12.6,-2.4],[-12.8,19.4,-9.6],[-14,20.6,-20.5],[-6,20.6,-29.4],[5,20.2,-31],[12.6,19.2,-25.4],[9.9,13.8,-17.4],[5.4,10,-9.4],[1.7,10.6,-3]],
+  [[0,0,0],[1.2,4,0.4],[5.8,12.8,3],[14,20.2,1.2],[18.4,21,-8],[13.6,21,-18.8],[2.6,20.8,-25.4],[-9.4,19.8,-23.6],[-9.4,14,-16],[-5.2,10.6,-8.8],[-1.7,11.4,-2.9]],
+  [[0,0,0],[-1.6,4,-0.6],[-7.6,12.6,-4.4],[-15.4,20.4,-12],[-12.4,21,-22],[-2.4,20.6,-22.6],[5.4,18.8,-14.6],[13.6,20,-7.4],[19,20.2,1.6],[15.4,18.4,9.4],[8.8,11,6.6],[2.6,10.6,2.2]]
 ]
 export const RATE=120
 const ease=x=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
@@ -22,7 +24,7 @@ const Y=new Vector3(0,1,0),basis=new Matrix4(),a1=new Vector3(),b1=new Vector3()
 // there is room for. Gives {place(T,out), turn(T,out), fast(T)}, place
 // without the heave of its strokes.
 export function birdRound({heading,climb=0,wide=1},{from,to,low,top}){
-  const rest=top-low,marks=[...courses[climb].map(([x,y,z])=>[x*heading*wide,y*(.5+.5*wide),z*wide]),[0,rest*.90,0],[0,rest,0]]
+  const rest=top-low,marks=[...courses[climb].map(([x,y,z])=>[x*heading*wide,y,z*wide]),[0,rest*.90,0],[0,rest,0]]
   const long=[0];marks.forEach((m,i)=>{if(i)long.push(long[i-1]+Math.hypot(...m.map((v,k)=>v-marks[i-1][k])))})
   const ways=[0,1,2].map(k=>spline(long,marks.map(m=>m[k]))),all=long.at(-1),span=to-from,n=Math.ceil(span*RATE)+1,place=[],turn=[],speed=[]
   const at=(s,out)=>{let i=0;while(i<long.length-2&&long[i+1]<s)i++;return out.set(ways[0](i,s),low+ways[1](i,s),ways[2](i,s))}
