@@ -32,8 +32,10 @@ vec3 surface(vec2 u){
   vPower=lost*(.7+.9*beat)*(seat.y<.5?1.:.6*(1.-u.y))*(age<.05?1.7:1.)*1.15;
   vec3 p=at(v,k),q=at(min(1.,v+.012),k),o=at(max(0.,v-.012),k),side=normalize(cross(q-o,eyePoint()-p)+1e-5);
   float wide=(seat.y<.5?1.25:.62*(1.-.6*u.y))*(.7+.3*distance(uFrom[k].xyz,uTo[k].xyz)/20.)${girth===1?'':'*'+girth.toFixed(2)};
-  // One that comes down on the lens would be a white wall.
-  vPower*=smoothstep(6.,15.,distance(eyePoint(),p));
+  // One that comes down on the lens would be a white wall: it fades as a whole,
+  // or a piece of it would hang in the air.
+  vec3 eye=eyePoint(),whole=uTo[k].xyz-uFrom[k].xyz;
+  vPower*=smoothstep(8.,19.,distance(eye,uFrom[k].xyz+whole*clamp(dot(eye-uFrom[k].xyz,whole)/max(.01,dot(whole,whole)),0.,1.)))*smoothstep(4.,9.,distance(eye,p));
   return p+side*(u.x-.5)*wide;
 }
 `
@@ -91,7 +93,7 @@ export function flashes({roll,side,flight}){
   for(let t=spits+.22,i=0;t<spent;t+=.23,i++){const x=(i%2?1:-1)*roll.range(16,46),z=-roll.range(14,60);add(t,new Vector3(x,30,z),roll.range(1.4,2.2),[[above(x+roll.range(-10,10),z-6),ground(x,z)]])}
   // The ball that goes off is full of it: it climbs out of the cloud, over it and
   // down to the ground, and up into the sky.
-  for(let k=0,t=spent+.03;t<spent+1.9;t+=.07+.045*k/6,k++){
+  for(let k=0,t=spent+.03;t<Math.min(spent+1.9,lands-.55);t+=.07+.045*k/6,k++){
     const a=roll.range(0,6.2832),e=t-spent,r=2.6+4.6*(1-Math.exp(-e*2.2)),h=2+6*(1-Math.exp(-e*1.4)),from=new Vector3(TARGET[0]+Math.cos(a)*r*.8,h+roll.range(-1,2.5),TARGET[2]+Math.sin(a)*r*.8),b=a+roll.range(.5,1.5)*(roll.next()<.5?-1:1),down=ground(TARGET[0]+Math.cos(b)*r*roll.range(1.2,2.1),TARGET[2]+Math.sin(b)*r*roll.range(1.2,2.1))
     add(t,from.clone(),2.6*Math.exp(-e*1.1),[[()=>from,k%4===3?()=>new Vector3(from.x*2.2,40,from.z*2-14):down]])
   }

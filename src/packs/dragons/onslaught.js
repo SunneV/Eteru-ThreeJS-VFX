@@ -35,7 +35,7 @@ float field(vec3 p,float fine){
   toRiver=-q/max(.01,r1);far1=r1;along1=h;
   // The ball, its stem, the ring on the ground and the sheet between them.
   vec3 c=p-uCore.xyz,g=p-uHit;
-  float r=length(g.xz),a=atan(g.z,g.x),S=uForm.w;
+  float r=length(g.xz),a=r>1e-4?atan(g.z,g.x):0.,S=uForm.w;
   vec4 lobe=grit(vec3(cos(a)*.85,sin(a)*.85,uT*.05));
   float ringAt=uForm.x*(.80+.44*lobe.x),tube=uForm.y*(.62+.80*lobe.y);
   float d=length(c*vec3(1.,1.14,1.))-uCore.w;
@@ -56,7 +56,9 @@ float field(vec3 p,float fine){
   // stands and never winds up.
   vec3 out1=normalize(c+vec3(0.,uCore.w*.4,0.)+.001)*uFlow;out1.y+=uFlow*.22;
   vec4 n1=vec4(0.),n2=vec4(0.),n3=vec4(0.);
-  float spin=atan(dot(q,normalize(cross(way,vec3(.11,1.,.07)))),dot(q,normalize(cross(way,vec3(1.,.13,.2)))))+h*.13-uT*5.5;
+  vec2 round1=vec2(dot(q,normalize(cross(way,vec3(1.,.13,.2)))),dot(q,normalize(cross(way,vec3(.11,1.,.07)))));
+  // On its very axis there is no angle.
+  float spin=(dot(round1,round1)>1e-8?atan(round1.y,round1.x):0.)+h*.13-uT*5.5;
   for(int i=0;i<2;i++){
     float ph=fract(uT*1.55+.5*float(i)),w=1.-abs(2.*ph-1.);
     vec3 s=(p-out1*(ph-.5)/1.55)*(.92/S)+float(i)*vec3(5.3,2.1,7.7);

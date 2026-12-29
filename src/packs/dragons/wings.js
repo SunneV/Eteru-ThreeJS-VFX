@@ -149,6 +149,7 @@ vec3 surface(vec2 u){
   if(vPower<=.01)return vec3(0.,-99.,0.);
   // It leaps over the bone it runs along, never through it.
   vec3 eye=eyePoint(),side=normalize(cross(q-o,eye-p)+1e-5);
+  vPower*=smoothstep(130.,50.,distance(eye,p));
   return p+normalize(eye-p)*.20+side*(u.x-.5)*max(mix(.46,.14,u.y)*(.6+.7*trait.w),.009*distance(eye,p));
 }
 `

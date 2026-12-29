@@ -56,7 +56,7 @@ const cut=[
   [comets-.4,glide([-R-3.8,2.2,4.4],[-R-3.0,3.4,3.4],[-R+6,5.0,-1],[R-8,6.0,0],56,50)],
   [comets+.8,glide([R+2.2,1.0,6.4],[R+4.4,1.8,5.6],[R-2.6,3.0,0],[R-3.4,2.8,0],54,50,-.05)],
   [lines,glide([-1.5,1.1,13.5],[1.2,1.5,10.6],[0,2.6,0],[0,3.2,0],66,60)],
-  [lines+BAR,glide([-R+1,6.4,12],[-R+7,3.2,14.6],[-4,1.2,0],[1,2.2,0],58,54,.08)],
+  [lines+BAR-.35,glide([-R+1,6.4,12],[-R+7,3.2,14.6],[-4,1.2,0],[1,2.2,0],58,54,.08)],
   [lines+2*BAR-.02,glide([R-2,1.1,8.6],[4.6,1.6,10.6],[4,2.2,0],[0,3.0,0],60,56,-.06)],
   [meetsA-.8,glide([5.5,1.5,11.4],[1.6,1.9,8.6],[0,2.7,0],[0,2.9,0],62,56)],
   // They write.
@@ -73,12 +73,12 @@ const cut=[
   // The bird is born and flies a round over the whole valley.
   [bird-.02,u=>{const T=bird+u*1.6;birdAt(T-.08,A);const w=eased(.04,.34,u);return {eye:[-7.6+1.2*u,2.2,17.4],aim:[mix(-R+.6,A.x,w),mix(6,A.y,w),mix(-4,A.z,w)],lens:62,bank:-.06*w}}],
   [bird+1.6,before(birdAt,15,12,7,-4,11,60,.14)],
-  [bird+3.2,still([-34,7,24],[-37,10,19],birdAt,50)],
+  [bird+3.2,still([-34,7,24],[-37,10,19],birdAt,31)],
   [bird+4.8,beside(birdAt,[-13,3,10],[-15,-2.5,12],[1,0,0],56,.10,-.10)],
   // The dragon.
   [dragon-.02,u=>{const T=dragon+u*1.6;dragonAt(T-.08,A);const w=eased(.10,.36,u);return {eye:[7.0-1.4*u,2.0,17.6],aim:[mix(R-.8,A.x,w),mix(7,A.y,w),mix(-4,A.z,w)],lens:62,bank:.06*w}}],
   [dragon+1.6,before(dragonAt,16,12,-7,4,11,60,-.14)],
-  [dragon+3.2,still([26,8,14],[30,11,10],dragonAt,56)],
+  [dragon+3.2,still([26,8,14],[30,11,10],dragonAt,34)],
   [dragon+4.8,chase(dragonAt,birdAt,21,-7,4,56,.08,17)],
   // Face to face, each cry, and off.
   [cries-.02,facing(birdAt,birdFaces,13,9.6,-.50,-2.4,[1.2,1.4,0],52)],
@@ -125,7 +125,7 @@ const cut=[
   [locks+3.2,(u,T)=>{middle(T,A);return {eye:[A.x+3,A.y+17-3*u,A.z+13],aim:[A.x,A.y-5,A.z],lens:62,bank:-.28+.5*u}}],
   [locks+4.8,still([4,1.5,30],[1,1.7,25],middle,64,[0,1,0])],
   [crash-.06,glide([1,3.4,33],[-1,5.4,42],[0,8,-3],[0,17,-3],62,64)],
-  [crash+1.6,two({yaw:.3,yaw2:0,up:.05,room:14,lens:60})],
+  [crash+1.6,two({yaw:1.15,yaw2:.85,up:.03,room:11,lens:60})],
   // Beam after beam.
   [crash+3.4,chase(birdAt,dragonAt,20,7,5,58)],
   [duels-.3,two({yaw:.35,yaw2:.15,up:.02,room:13,lens:60})],
@@ -135,11 +135,11 @@ const cut=[
   [duels+4,two({yaw:-.7,yaw2:-.35,up:.16,room:13,lens:60})],
   [duels+4.8,chase(dragonAt,birdAt,14,-6,-2,62,.12)],
   [duels+5.6,beside(birdAt,[-6,7,23],[-9,5,20],[5,-2,0],60,.12,-.12)],
-  [gathers2,two({yaw:-.2,yaw2:.05,up:.05,room:16,lens:60})],
+  [gathers2,two({yaw:-1.12,yaw2:-.85,up:.03,room:11,lens:60})],
   [gathers2+2.4,facing(birdAt,birdFaces,16,11,-.55,-2,[1,1,0],52)],
   [gathers2+3.6,facing(dragonAt,dragonFaces,17,12,.55,-2,[-1,1.4,0],52)],
   // Two needles, two rivers, the whirl.
-  [widens-1.62,two({yaw:.05,yaw2:0,up:-.14,room:12,lens:58})],
+  [widens-1.62,two({yaw:.95,yaw2:.80,up:-.05,room:10,lens:58})],
   [widens-.02,(u,T)=>{clashAt(T,A);return {eye:[A.x*.7+4-8*u,A.y-9,A.z+44-7*u],aim:[A.x*.8,A.y,A.z],lens:60,bank:.05*(1-2*u)}}],
   [widens+2.4,chase(birdAt,clashAt,15,5,4,58,.04,12)],
   [widens+4,glide([-R-6.4,1.5,5.4],[-R-5.2,1.2,4.4],[-4,13,-6],[-3,15,-7],62)],
@@ -156,7 +156,7 @@ const cut=[
   // Silence, and out of it both come back greater.
   [bursts+1.8,glide([-9,1.3,16],[-9,1.3,11],[-9,1.8,-14],[-9,2.4,-14],56,50)],
   [reborn-.04,glide([-9,2.0,21],[-8,5.0,27],[-9,11,-14],[-7,36,-13],66,66)],
-  [reborn+1.4,facing(birdAt,birdFaces,17,20,-.4,-5,[0,1,0],58)],
+  [reborn+2.05,facing(birdAt,birdFaces,20,17,-.4,-3,[0,1,0],58)],
   [drinks-.2,beside(dragonAt,[-9,-7,20],[-4,-8,22],[0,2,0],62)],
   [drinks+1.4,facing(dragonAt,dragonFaces,17,12,.45,-3,[-1,1.4,0],56)],
   [again-.7,two({yaw:.1,yaw2:-.05,up:-.2,room:15,lens:62,least:36})],
@@ -168,13 +168,13 @@ const cut=[
   // Up round the pillar.
   [winds-.4,(u,T)=>({eye:[10-6*u,6+6*u,-4-6*u],aim:[0,mix(28,38,u),PILLAR[1]],lens:68,bank:.06})],
   [winds+2.4,before(birdAt,15,12,-7,-3,12,62,.16)],
-  [winds+4,(u,T)=>{middle(T,A);const a=.5-.9*u;return {eye:[PILLAR[0]+Math.sin(a)*58,A.y-14,PILLAR[1]+Math.cos(a)*58],aim:[PILLAR[0],A.y+3,PILLAR[1]],lens:64,bank:.12*(1-2*u)}}],
+  [winds+4,(u,T)=>{middle(T,A);const a=.5-.9*u;return {eye:[PILLAR[0]+Math.sin(a)*47,A.y-12,PILLAR[1]+Math.cos(a)*47],aim:[PILLAR[0],A.y+3,PILLAR[1]],lens:64,bank:.12*(1-2*u)}}],
   [winds+6.4,before(dragonAt,16,13,7,3,-11,62,-.16)],
-  [winds+8,(u,T)=>{middle(T,A);const a=-.6+.8*u;return {eye:[PILLAR[0]+Math.sin(a)*52,A.y+13,PILLAR[1]+Math.cos(a)*52],aim:[PILLAR[0],A.y-4,PILLAR[1]],lens:64,bank:-.10*(1-2*u)}}],
+  [winds+8,(u,T)=>{middle(T,A);const a=-.6+.8*u;return {eye:[PILLAR[0]+Math.sin(a)*44,A.y+11,PILLAR[1]+Math.cos(a)*44],aim:[PILLAR[0],A.y-4,PILLAR[1]],lens:64,bank:-.10*(1-2*u)}}],
   [winds+10.4,(u,T)=>{middle(T,A);return {eye:[PILLAR[0]+4,A.y-26,PILLAR[1]+44],aim:[PILLAR[0],A.y+5,PILLAR[1]],lens:66,bank:.10}}],
   // Over the clouds, and the last rush.
   [above-.2,(u,T)=>{middle(T,A);return {eye:[3,mix(100,122,u),-2+8*u],aim:[A.x,A.y,A.z],lens:64,bank:0}}],
-  [above+1.4,two({yaw:.2,yaw2:-.05,up:.05,room:18,lens:60})],
+  [above+1.4,two({yaw:1.0,yaw2:.65,up:.04,room:12,lens:60})],
   [above+3.4,before(birdAt,16,12,-6,-3,10,56)],
   [above+4,facing(birdAt,birdFaces,16,12.5,-.55,1.5,[1,.8,0],54)],
   [above+5.2,facing(dragonAt,dragonFaces,17,14,.42,.5,[-1,1.2,0],54)],
@@ -182,7 +182,7 @@ const cut=[
   [last-1.3,chase(birdAt,dragonAt,17,5,3.4,60,.10,13)],
   [last-.8,two({yaw:-.05,yaw2:0,up:-.04,room:13,lens:60,least:38})],
   // What is left: two who still stand, and one light.
-  [last+1.3,glide([-2.2,1.5,21.5],[0,1.35,15.2],[0,8.4,1],[0,4.2,1.6],64,62)],[fades+1,glide([0,1.35,15.2],[0,1.3,12.4],[0,4.2,1.6],[0,2.9,1.8],62,58)]]
+  [last+1.3,glide([-2.2,1.5,24],[0,1.35,20.6],[0,8.4,1],[0,4.6,1.6],64,60)],[fades+1,glide([0,1.35,20.6],[0,1.3,19.4],[0,4.6,1.6],[0,3.7,1.8],60,58)]]
 const starts=cut.map(c=>c[0])
 starts.forEach((t,i)=>{if(i&&t<=starts[i-1])throw Error(`shots of the duel out of order at ${t}`)})
 // Seconds of the take at which the picture changes.

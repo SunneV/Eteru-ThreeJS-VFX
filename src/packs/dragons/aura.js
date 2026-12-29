@@ -35,6 +35,8 @@ vec3 surface(vec2 u){
   if(vPower<=.01)return vec3(0.,-99.,0.);
   vec3 p=place1(u.y,beat),q=place1(min(1.,u.y+.02),beat),o=place1(max(0.,u.y-.02),beat),eye=eyePoint(),side=normalize(cross(q-o,eye-p)+1e-5);
   // A thread in a wide soft light, thick where it springs from and thin where it ends.
+  // From far away they would only be a white scribble over it.
+  vPower*=smoothstep(105.,42.,distance(eye,p));
   float wide=max((seat.w<.5?.44:.62)*(.5+.8*trait.w)*mix(1.,.42,u.y),.011*distance(eye,p));
   return p+normalize(eye-p)*.16+side*(u.x-.5)*wide;
 }

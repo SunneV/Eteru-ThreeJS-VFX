@@ -47,9 +47,13 @@ const swing=T=>({x:14*Math.sin((T-widens)*.98)*eased(widens,widens+2,T)*(1-eased
 export const clashAt=(T,out)=>{middle(T,out);const {x,y}=swing(T);out.x+=x;out.y+=y+1.5;out.z+=1.5*Math.sin(T*1.3);return out}
 export const sweptAt=(T,out)=>{birdAt(T-.42-.18*Math.sin(T*3.1),out);out.x+=2.2*Math.sin(T*4.3);out.z+=1.6*Math.cos(T*3.7);out.y=.05;return out}
 const c1=new Vector3(),d1=new Vector3()
-// Past the other one, as far as the water or the mountains.
+// Past the other one, as far as the water or the mountains: a hand's breadth for
+// creatures of this size, but never through a wing.
+const MISS=8.4,e1=new Vector3(),f1=new Vector3()
 export function pastAt(s,T,out){
-  const from=(s?dragonAt:birdAt)(T,c1);(s?birdAt:dragonAt)(T-.20,d1).sub(from)
+  const from=(s?dragonAt:birdAt)(T,c1);(s?birdAt:dragonAt)(T-.20,d1).sub(from);(s?birdAt:dragonAt)(T,e1).sub(from)
+  const by=f1.copy(d1).multiplyScalar(e1.dot(d1)/d1.lengthSq()).sub(e1),near=by.length()
+  if(near<MISS)d1.addScaledVector(by,(MISS-near)/Math.max(.3,near))
   const far=d1.length();d1.divideScalar(far);const long=d1.y<-.02?Math.min(far*1.9,(from.y-.1)/-d1.y):far*1.9
   return out.copy(from).addScaledVector(d1,long)
 }

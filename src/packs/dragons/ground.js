@@ -35,11 +35,11 @@ vec4 mark(vec2 p,float r,float a){
   vec4 b1=grit(vec3(way*(2.6+.16*r)+(w.xy-.5)*.9,r*.16)),b2=grit(vec3(way*(6.5+.5*r)+(w2.xy-.5)*1.1,r*.34+5.));
   float vein=abs(2.*b1.x-1.),fine=abs(2.*b2.x-1.),grown=14.*(1.-exp(-t*9.))*(.6+.6*w.y),fork=a;
   // A crack: a thread of light deep in it, its glow on both walls, a burnt lip.
-  float there=smoothstep(grown,grown-3.,r)*smoothstep(.8,2.4,r),near1=min(vein,mix(1.,fine*1.15+.012,smoothstep(.5,.1,vein)));
+  float there=smoothstep(grown,grown-3.,r)*smoothstep(.8,2.4,r),near1=min(vein,mix(1.,fine*1.15+.012,smoothstep(.5,.1,vein)))*clamp(r/(2.9+.18*r),1.,4.);  // as thin far out as near the middle
   float line=(smoothstep(.030,.004,near1)+.42*exp(-near1*30.))*there,lip=smoothstep(.13,.05,near1)*there;
   float roar=smoothstep(${roars.toFixed(2)},${(roars+.2).toFixed(2)},uT)*(1.-smoothstep(${(roars+2).toFixed(2)},${(roars+3).toFixed(2)},uT));
   float run=grit(vec3(r*.8-uT*4.,fork,2.)).x,fed=1.-smoothstep(${(spent-.05).toFixed(2)},${(spent+.9).toFixed(2)},uT),hot=fed*(.5+1.5*run)+step(0.,t2)*1.3*exp(-t2*1.8)+.16*exp(-t*.14)+roar*(.12+1.0*run*run);
-  hot*=line*(1.-smoothstep(${(leaps+.6).toFixed(2)},${(leaps+2.4).toFixed(2)},uT));
+  hot*=line*(1.-.75*smoothstep(8.,13.,r))*(1.-smoothstep(${(leaps+.6).toFixed(2)},${(leaps+2.4).toFixed(2)},uT));
   // Burnt earth around it.
   // The bowl that the breath has cut: its near wall lies in the dark, its far
   // rim catches the moon.

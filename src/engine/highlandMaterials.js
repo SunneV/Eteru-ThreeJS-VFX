@@ -168,9 +168,12 @@ export function highlandMaterials(scene,mineral){
       N=normalize(mix(N,face,.18));
       float d=distance(pos,cameraPosition);
       vec2 uv=vec2(atan(pos.x,-pos.z)*5.5*(2.5+data.x),pos.y*.64+pos.z*.072);
-      vec4 strata=texture2D(mineral,uv*.08+vec2(.11,.6));
-      vec4 grit=texture2D(mineral,uv*.29+strata.r*.048);
-      vec4 micro=texture2D(mineral,uv*.95+grit.rg*.064);
+      // What lies flat is seen from above: wound round the middle it would only be streaks.
+      float lies=smoothstep(.22,.60,max(normalize(nrm).y,.94*abs(face.y)));
+      vec2 above=mat2(.83,-.55,.55,.83)*pos.xz*.42;
+      vec4 strata=mix(texture2D(mineral,uv*.08+vec2(.11,.6)),texture2D(mineral,above*.11+vec2(.37,.2)),lies);
+      vec4 grit=mix(texture2D(mineral,uv*.29+strata.r*.048),texture2D(mineral,above*.41+strata.r*.048),lies);
+      vec4 micro=mix(texture2D(mineral,uv*.95+grit.rg*.064),texture2D(mineral,above*1.7+grit.rg*.064),lies);
       vec4 ice=texture2D(mineral,(uv+vec2(pos.y*.2,-pos.x*.09))*vec2(.165,.042)+strata.a*.02);
       N=normalize(N+.59*(grit.agr-.5)+.31*(micro.rgb-.5));
       float pitch=N.y+.52*(strata.g-.5)+.37*(grit.a-.5)+.45*(ice.r-.5);
@@ -183,6 +186,9 @@ export function highlandMaterials(scene,mineral){
       vec3 col=albedo*(sunlight*light+skylight*(.18+.19*pitch));
       col+=albedo*farLight(pos,N);
       col*=.33+1.07*micro.a;
+      // Stones and wet earth right before the lens.
+      float close=lies*smoothstep(26.,5.,d);
+      if(close>.01){vec4 sand=texture2D(mineral,pos.xz*1.9+micro.rg*.03),slab=texture2D(mineral,above*.62+.4);col*=mix(1.,(.30+1.1*sand.a)*(.25+1.25*smoothstep(.28,.66,slab.a))*(.62+.5*grit.a),close);}
       col=aerial(col,pos,d);
       gl_FragColor=vec4(col,1.);END
     }`,'pos*=wide.xyx;nrm/=wide.xyx;'+unmask)
