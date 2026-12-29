@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"Fleuve contre fleuve",
   summonsSummary5:"Deux rayons fins se rencontrent et deviennent des fleuves. La sphère entre eux explose.",
   summonsAct6:"Une lumière",
-  summonsSummary6:"Tous deux tombent des nuages l’un sur l’autre. Une plume et une étincelle deviennent une lumière."
+  summonsSummary6:"Tous deux tombent des nuages l’un sur l’autre. Une plume et une étincelle deviennent une lumière.",
+  summonsAct7:"Mage contre mage",
+  summonsSummary7:"Les deux mages se battent au-dessus du lac : éclairs et comètes sur leurs boucliers, feu contre foudre.",
+  summonsAct8:"À pleine puissance",
+  summonsSummary8:"À cent mètres l'un de l'autre, ils deviennent deux projectiles et se percutent à pleine vitesse.",
+  summonsAct9:"Plumes et flamme",
+  summonsSummary9:"Des plumes ardentes pleuvent, un rayon fin traque le phénix et sa flamme répond.",
+  summonsAct10:"Rayon après rayon",
+  summonsSummary10:"Huit rayons traversent la vallée, et chaque fois l'un des deux échappe à la lumière.",
+  summonsAct11:"Renaissance",
+  summonsSummary11:"Le phénix revient dans une colonne de feu. Le dragon boit la tempête.",
+  summonsAct12:"Autour de la tornade",
+  summonsSummary12:"Coup après coup, ils montent autour de la tempête et percent les nuages."
 }
 
 export const scenesComponents={

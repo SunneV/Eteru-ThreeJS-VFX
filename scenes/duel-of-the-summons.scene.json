@@ -12,19 +12,24 @@
     "tags": ["duel", "summon", "phoenix", "dragon", "incantation", "rings", "lightning", "fire", "lake", "night"]
   },
   "palette": ["#ee3412", "#ff9317", "#fff6a1"],
-  "duration": 44.8,
+  "duration": 163.2,
   "sound": { "src": "assets/audio/scenes/duel-of-the-summons.mp3" },
   "seed": 1,
   "phases": [
-    [0, "The clash"],
-    [0.035714, "Signs"],
-    [0.214286, "Rings"],
-    [0.357143, "Birth"],
-    [0.5, "The chase"],
-    [0.651786, "The rivers"],
-    [0.839286, "The last blow"]
+    [0, "Hand against hand"],
+    [0.078431, "The incantation"],
+    [0.122549, "The machine"],
+    [0.159314, "Fire and storm"],
+    [0.241422, "Full force"],
+    [0.321078, "Feathers and flame"],
+    [0.416667, "Claw in claw"],
+    [0.495098, "Beam after beam"],
+    [0.612745, "River against river"],
+    [0.75, "Reborn"],
+    [0.828431, "Round the tornado"],
+    [0.906863, "One light"]
   ],
-  "stage": {"preset": "still-water", "params": {"mood": "night", "depth": 1.6, "calm": 0.75}},
+  "stage": {"preset": "still-water", "params": {"mood": "night", "depth": 1.6, "calm": 0.75, "size": 330, "wide": 8, "tall": 4.4, "fogScale": 5}},
   "actors": [
     {"as": "summons_duel", "use": "fx:5066", "at": [0, 1]}
   ],

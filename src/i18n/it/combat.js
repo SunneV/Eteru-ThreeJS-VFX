@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"Fiume contro fiume",
   summonsSummary5:"Due raggi sottili si incontrano e si aprono in fiumi. La sfera tra loro esplode.",
   summonsAct6:"Una luce",
-  summonsSummary6:"Entrambi cadono dalle nuvole l’uno contro l’altra. Una piuma e una scintilla diventano una luce."
+  summonsSummary6:"Entrambi cadono dalle nuvole l’uno contro l’altra. Una piuma e una scintilla diventano una luce.",
+  summonsAct7:"Mago contro mago",
+  summonsSummary7:"I due maghi combattono sul lago: fulmini e comete sugli scudi, fuoco contro lampo.",
+  summonsAct8:"A tutta forza",
+  summonsSummary8:"A cento metri di distanza diventano due proiettili e si scontrano a tutta velocità.",
+  summonsAct9:"Piume e fiamma",
+  summonsSummary9:"Piovono piume ardenti, un raggio sottile insegue la fenice e la sua fiamma risponde.",
+  summonsAct10:"Raggio dopo raggio",
+  summonsSummary10:"Otto raggi attraversano la valle, e ogni volta uno dei due sfugge alla luce.",
+  summonsAct11:"Rinascita",
+  summonsSummary11:"La fenice torna in una colonna di fuoco. Il drago beve la tempesta.",
+  summonsAct12:"Intorno al tornado",
+  summonsSummary12:"Colpo dopo colpo salgono intorno alla tempesta e bucano le nuvole."
 }
 
 export const scenesComponents={

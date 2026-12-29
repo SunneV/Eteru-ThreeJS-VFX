@@ -774,7 +774,19 @@ export const scenesCatalog={
   summonsAct5:"Rzeka przeciw rzece",
   summonsSummary5:"Dwa cienkie promienie spotykają się i zmieniają w rzeki. Kula między nimi wybucha.",
   summonsAct6:"Jedno światło",
-  summonsSummary6:"Oba wpadają na siebie z chmur. Pióro i iskra stają się jednym światłem."
+  summonsSummary6:"Oba wpadają na siebie z chmur. Pióro i iskra stają się jednym światłem.",
+  summonsAct7:"Mag przeciw magowi",
+  summonsSummary7:"Obaj magowie walczą nad jeziorem: pioruny i komety na tarczach, ogień przeciw błyskawicy.",
+  summonsAct8:"Z pełną siłą",
+  summonsSummary8:"Sto metrów od siebie zmieniają się w dwa pociski i zderzają z pełną prędkością.",
+  summonsAct9:"Pióra i płomień",
+  summonsSummary9:"Spada deszcz płonących piór, cienki promień ściga feniksa, a on odpowiada płomieniem.",
+  summonsAct10:"Promień za promieniem",
+  summonsSummary10:"Osiem promieni przecina dolinę i za każdym razem ktoś wymyka się światłu.",
+  summonsAct11:"Odrodzenie",
+  summonsSummary11:"Feniks wraca w słupie ognia. Smok wypija burzę.",
+  summonsAct12:"Wokół tornada",
+  summonsSummary12:"Cios za ciosem wspinają się wokół burzy i przebijają chmury."
 }
 
 export const scenesComponents={

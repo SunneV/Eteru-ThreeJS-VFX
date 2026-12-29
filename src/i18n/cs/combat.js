@@ -766,7 +766,19 @@ export const scenesCatalog={
   summonsAct5:"Řeka proti řece",
   summonsSummary5:"Dva tenké paprsky se setkají a změní se v řeky. Koule mezi nimi vybuchne.",
   summonsAct6:"Jedno světlo",
-  summonsSummary6:"Oba se z mraků vrhnou proti sobě. Pero a jiskra se stanou jedním světlem."
+  summonsSummary6:"Oba se z mraků vrhnou proti sobě. Pero a jiskra se stanou jedním světlem.",
+  summonsAct7:"Mág proti mágovi",
+  summonsSummary7:"Oba mágové bojují nad jezerem: blesky a komety na štítech, oheň proti blesku.",
+  summonsAct8:"Plnou silou",
+  summonsSummary8:"Sto metrů od sebe se promění ve dvě střely a narazí do sebe plnou rychlostí.",
+  summonsAct9:"Pera a plamen",
+  summonsSummary9:"Prší hořící pera, tenký paprsek loví fénixe a ten odpoví plamenem.",
+  summonsAct10:"Paprsek za paprskem",
+  summonsSummary10:"Osm paprsků protne údolí a pokaždé jeden z nich světlu unikne.",
+  summonsAct11:"Znovuzrození",
+  summonsSummary11:"Fénix se vrací ve sloupu ohně. Drak vypije bouři.",
+  summonsAct12:"Kolem tornáda",
+  summonsSummary12:"Úder za úderem stoupají kolem bouře a prorazí mraky."
 }
 
 export const scenesComponents={

@@ -122,5 +122,17 @@ export default {
   summonsAct5:'River against river',
   summonsSummary5:'Two thin rays meet and open into rivers. The ball between them goes off.',
   summonsAct6:'One light',
-  summonsSummary6:'Both fall into each other out of the clouds. A feather and a spark become one light.'
+  summonsSummary6:'Both fall into each other out of the clouds. A feather and a spark become one light.',
+  summonsAct7:'Hand against hand',
+  summonsSummary7:'Both mages fight over the lake: bolts and comets on their wards, fire against lightning.',
+  summonsAct8:'Full force',
+  summonsSummary8:'A hundred metres apart they turn into two shots and strike each other at full speed.',
+  summonsAct9:'Feathers and flame',
+  summonsSummary9:'Burning feathers rain down, a thin ray hunts the phoenix, and her flame answers.',
+  summonsAct10:'Beam after beam',
+  summonsSummary10:'Eight beams cross the valley, and each time one of them slips past the light.',
+  summonsAct11:'Reborn',
+  summonsSummary11:'She comes back in a pillar of fire. The dragon drinks the storm.',
+  summonsAct12:'Round the tornado',
+  summonsSummary12:'Blow after blow they climb round the storm and break through the clouds.'
 }

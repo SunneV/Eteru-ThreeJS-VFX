@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"Rio contra rio",
   summonsSummary5:"Dois raios finos encontram-se e abrem-se em rios. A esfera entre eles explode.",
   summonsAct6:"Uma luz",
-  summonsSummary6:"Ambos caem das nuvens um contra o outro. Uma pena e uma faísca tornam-se uma luz."
+  summonsSummary6:"Ambos caem das nuvens um contra o outro. Uma pena e uma faísca tornam-se uma luz.",
+  summonsAct7:"Mago contra mago",
+  summonsSummary7:"Os dois magos lutam sobre o lago: raios e cometas nos escudos, fogo contra relâmpago.",
+  summonsAct8:"Com toda a força",
+  summonsSummary8:"A cem metros um do outro, viram dois projéteis e colidem a toda a velocidade.",
+  summonsAct9:"Penas e chama",
+  summonsSummary9:"Chovem penas em chamas, um raio fino persegue a fênix e sua chama responde.",
+  summonsAct10:"Raio após raio",
+  summonsSummary10:"Oito raios cruzam o vale, e a cada vez um deles escapa da luz.",
+  summonsAct11:"Renascimento",
+  summonsSummary11:"A fênix volta em uma coluna de fogo. O dragão bebe a tempestade.",
+  summonsAct12:"Em volta do tornado",
+  summonsSummary12:"Golpe após golpe, sobem em volta da tempestade e atravessam as nuvens."
 }
 
 export const scenesComponents={

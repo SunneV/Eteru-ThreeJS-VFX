@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"洪流对洪流",
   summonsSummary5:"两道细光相遇，展开成洪流。中间的光球爆炸。",
   summonsAct6:"一点光",
-  summonsSummary6:"双方从云端撞向彼此。一根羽毛与一点火花化为同一道光。"
+  summonsSummary6:"双方从云端撞向彼此。一根羽毛与一点火花化为同一道光。",
+  summonsAct7:"法师对法师",
+  summonsSummary7:"两位法师在湖面上交战：雷电与彗星击中护盾，火焰对抗闪电。",
+  summonsAct8:"全力一击",
+  summonsSummary8:"相距百米，它们化作两枚飞弹，以全速相撞。",
+  summonsAct9:"羽毛与烈焰",
+  summonsSummary9:"燃烧的羽毛如雨落下，细细的光束追猎凤凰，它以烈焰回应。",
+  summonsAct10:"光束接光束",
+  summonsSummary10:"八道光束划过山谷，每一次都有一方躲开光芒。",
+  summonsAct11:"重生",
+  summonsSummary11:"凤凰在火柱中归来。巨龙饮下风暴。",
+  summonsAct12:"环绕龙卷",
+  summonsSummary12:"它们一击接一击，绕着风暴攀升，冲破云层。"
 }
 
 export const scenesComponents={

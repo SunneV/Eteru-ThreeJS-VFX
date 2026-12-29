@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"奔流対奔流",
   summonsSummary5:"細い光が二つぶつかり、奔流へと広がる。間の球が爆発する。",
   summonsAct6:"ひとつの光",
-  summonsSummary6:"両者は雲の上から激突する。羽根と火花がひとつの光になる。"
+  summonsSummary6:"両者は雲の上から激突する。羽根と火花がひとつの光になる。",
+  summonsAct7:"魔術師対魔術師",
+  summonsSummary7:"二人の魔術師が湖の上で戦う。盾に落ちる雷と彗星、炎対稲妻。",
+  summonsAct8:"全力の激突",
+  summonsSummary8:"百メートル離れた二体が二つの弾丸となり、全速力でぶつかり合う。",
+  summonsAct9:"羽根と炎",
+  summonsSummary9:"燃える羽根が降り注ぎ、細い光線が不死鳥を追い、炎がそれに応える。",
+  summonsAct10:"光線また光線",
+  summonsSummary10:"八本の光線が谷を貫き、そのたびにどちらかが光をかわす。",
+  summonsAct11:"再誕",
+  summonsSummary11:"不死鳥は火柱の中で蘇る。竜は嵐を飲み干す。",
+  summonsAct12:"竜巻をめぐって",
+  summonsSummary12:"一撃ごとに嵐の周りを昇り、雲を突き破る。"
 }
 
 export const scenesComponents={

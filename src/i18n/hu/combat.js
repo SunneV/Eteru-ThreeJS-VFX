@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"Folyó a folyó ellen",
   summonsSummary5:"Két vékony sugár találkozik és folyóvá tágul. A köztük lévő gömb felrobban.",
   summonsAct6:"Egyetlen fény",
-  summonsSummary6:"Mindketten a felhőkből zuhannak egymásra. Egy toll és egy szikra egyetlen fénnyé válik."
+  summonsSummary6:"Mindketten a felhőkből zuhannak egymásra. Egy toll és egy szikra egyetlen fénnyé válik.",
+  summonsAct7:"Mágus mágus ellen",
+  summonsSummary7:"A két mágus a tó fölött harcol: villámok és üstökösök a pajzsokon, tűz a villám ellen.",
+  summonsAct8:"Teljes erővel",
+  summonsSummary8:"Száz méterre egymástól két lövedékké válnak, és teljes sebességgel összecsapnak.",
+  summonsAct9:"Tollak és láng",
+  summonsSummary9:"Égő tollak záporoznak, vékony sugár üldözi a főnixet, és lángja válaszol.",
+  summonsAct10:"Sugár sugár után",
+  summonsSummary10:"Nyolc sugár szeli át a völgyet, és valamelyikük mindig kitér a fény elől.",
+  summonsAct11:"Újjászületés",
+  summonsSummary11:"A főnix tűzoszlopban tér vissza. A sárkány kiissza a vihart.",
+  summonsAct12:"A tornádó körül",
+  summonsSummary12:"Csapásról csapásra emelkednek a vihar körül, és áttörik a felhőket."
 }
 
 export const scenesComponents={

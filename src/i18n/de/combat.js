@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"Strom gegen Strom",
   summonsSummary5:"Zwei dünne Strahlen treffen sich und werden zu Strömen. Die Kugel zwischen ihnen explodiert.",
   summonsAct6:"Ein Licht",
-  summonsSummary6:"Beide stürzen aus den Wolken ineinander. Feder und Funke werden ein Licht."
+  summonsSummary6:"Beide stürzen aus den Wolken ineinander. Feder und Funke werden ein Licht.",
+  summonsAct7:"Magier gegen Magier",
+  summonsSummary7:"Beide Magier kämpfen über dem See: Blitze und Kometen auf ihren Schilden, Feuer gegen Blitz.",
+  summonsAct8:"Mit voller Wucht",
+  summonsSummary8:"Hundert Meter voneinander entfernt werden sie zu zwei Geschossen und prallen mit voller Geschwindigkeit aufeinander.",
+  summonsAct9:"Federn und Flamme",
+  summonsSummary9:"Brennende Federn regnen herab, ein dünner Strahl jagt den Phönix, und seine Flamme antwortet.",
+  summonsAct10:"Strahl um Strahl",
+  summonsSummary10:"Acht Strahlen kreuzen das Tal, und jedes Mal entkommt einer von beiden dem Licht.",
+  summonsAct11:"Wiedergeburt",
+  summonsSummary11:"Der Phönix kehrt in einer Feuersäule zurück. Der Drache trinkt den Sturm.",
+  summonsAct12:"Um den Tornado",
+  summonsSummary12:"Schlag um Schlag steigen sie um den Sturm und brechen durch die Wolken."
 }
 
 export const scenesComponents={

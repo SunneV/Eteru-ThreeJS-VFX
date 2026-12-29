@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"격류 대 격류",
   summonsSummary5:"가는 빛줄기 둘이 만나 격류로 벌어집니다. 그 사이의 구체가 폭발합니다.",
   summonsAct6:"하나의 빛",
-  summonsSummary6:"둘은 구름에서 서로를 향해 떨어집니다. 깃털과 불꽃이 하나의 빛이 됩니다."
+  summonsSummary6:"둘은 구름에서 서로를 향해 떨어집니다. 깃털과 불꽃이 하나의 빛이 됩니다.",
+  summonsAct7:"마법사 대 마법사",
+  summonsSummary7:"두 마법사가 호수 위에서 싸운다. 방패에 떨어지는 번개와 혜성, 불 대 번개.",
+  summonsAct8:"온 힘을 다해",
+  summonsSummary8:"백 미터 떨어진 둘이 두 개의 탄환이 되어 전속력으로 충돌한다.",
+  summonsAct9:"깃털과 불길",
+  summonsSummary9:"불타는 깃털이 쏟아지고, 가는 광선이 불사조를 쫓고, 불길이 응답한다.",
+  summonsAct10:"광선 또 광선",
+  summonsSummary10:"여덟 줄기 광선이 계곡을 가르고, 그때마다 하나가 빛을 피한다.",
+  summonsAct11:"부활",
+  summonsSummary11:"불사조가 불기둥 속에서 돌아온다. 용은 폭풍을 들이마신다.",
+  summonsAct12:"토네이도를 돌며",
+  summonsSummary12:"한 방 한 방 주고받으며 폭풍을 돌아 올라 구름을 뚫는다."
 }
 
 export const scenesComponents={

@@ -762,7 +762,19 @@ export const scenesCatalog={
   summonsAct5:"Nehre karşı nehir",
   summonsSummary5:"İki ince ışın buluşur ve nehirlere dönüşür. Aralarındaki küre patlar.",
   summonsAct6:"Tek ışık",
-  summonsSummary6:"İkisi bulutlardan birbirinin üzerine düşer. Bir tüy ile bir kıvılcım tek ışık olur."
+  summonsSummary6:"İkisi bulutlardan birbirinin üzerine düşer. Bir tüy ile bir kıvılcım tek ışık olur.",
+  summonsAct7:"Büyücü büyücüye karşı",
+  summonsSummary7:"İki büyücü gölün üzerinde savaşır: kalkanlarda yıldırımlar ve kuyruklu yıldızlar, ateşe karşı şimşek.",
+  summonsAct8:"Tüm güçle",
+  summonsSummary8:"Yüz metre arayla iki mermiye dönüşür ve tam hızla çarpışırlar.",
+  summonsAct9:"Tüyler ve alev",
+  summonsSummary9:"Yanan tüyler yağar, ince bir ışın ankayı kovalar ve alevi karşılık verir.",
+  summonsAct10:"Işın üstüne ışın",
+  summonsSummary10:"Sekiz ışın vadiyi keser ve her seferinde biri ışıktan sıyrılır.",
+  summonsAct11:"Yeniden doğuş",
+  summonsSummary11:"Anka bir ateş sütununda geri döner. Ejderha fırtınayı içer.",
+  summonsAct12:"Kasırganın çevresinde",
+  summonsSummary12:"Darbe üstüne darbe fırtınanın çevresinde yükselir ve bulutları delerler."
 }
 
 export const scenesComponents={

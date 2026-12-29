@@ -235,38 +235,74 @@ export const NEW_YEAR_CHAPTERS=Object.freeze([
 
 export const SUMMONS_DUEL_CHAPTERS=Object.freeze([
   Object.freeze({
-    id:'sd-act-1',act:'Act I',title:'The incantation',
-    timeRange:[0,9.6],
+    id:'sd-act-1',act:'Act I',title:'Hand against hand',
+    timeRange:[0,12.8],
+    summary:'Both mages fight over the lake: bolts and comets on their wards, fire against lightning.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'sd-act-2',act:'Act II',title:'The incantation',
+    timeRange:[12.8,20],
     summary:'Every beat burns a sign into the lake. The signs rise and lock into a ring.',
     blocks:[]
   }),
   Object.freeze({
-    id:'sd-act-2',act:'Act II',title:'The machine',
-    timeRange:[9.6,16],
+    id:'sd-act-3',act:'Act III',title:'The machine',
+    timeRange:[20,26],
     summary:'Three greater rings are built. The greatest two touch and drive each other.',
     blocks:[]
   }),
   Object.freeze({
-    id:'sd-act-3',act:'Act III',title:'Fire and storm',
-    timeRange:[16,22.4],
+    id:'sd-act-4',act:'Act IV',title:'Fire and storm',
+    timeRange:[26,39.4],
     summary:'A phoenix tears out of the wheel of fire, a dragon out of the wheel of storm.',
     blocks:[]
   }),
   Object.freeze({
-    id:'sd-act-4',act:'Act IV',title:'Claw in claw',
-    timeRange:[22.4,30.8],
+    id:'sd-act-5',act:'Act V',title:'Full force',
+    timeRange:[39.4,52.4],
+    summary:'A hundred metres apart they turn into two shots and strike each other at full speed.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'sd-act-6',act:'Act VI',title:'Feathers and flame',
+    timeRange:[52.4,68],
+    summary:'Burning feathers rain down, a thin ray hunts the phoenix, and her flame answers.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'sd-act-7',act:'Act VII',title:'Claw in claw',
+    timeRange:[68,80.8],
     summary:'They race past each other over the water, lock their claws and fall.',
     blocks:[]
   }),
   Object.freeze({
-    id:'sd-act-5',act:'Act V',title:'River against river',
-    timeRange:[30.8,37.6],
+    id:'sd-act-8',act:'Act VIII',title:'Beam after beam',
+    timeRange:[80.8,100],
+    summary:'Eight beams cross the valley, and each time one of them slips past the light.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'sd-act-9',act:'Act IX',title:'River against river',
+    timeRange:[100,122.4],
     summary:'Two thin rays meet and open into rivers. The ball between them goes off.',
     blocks:[]
   }),
   Object.freeze({
-    id:'sd-act-6',act:'Act VI',title:'One light',
-    timeRange:[37.6,44.8],
+    id:'sd-act-10',act:'Act X',title:'Reborn',
+    timeRange:[122.4,135.2],
+    summary:'She comes back in a pillar of fire. The dragon drinks the storm.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'sd-act-11',act:'Act XI',title:'Round the tornado',
+    timeRange:[135.2,148],
+    summary:'Blow after blow they climb round the storm and break through the clouds.',
+    blocks:[]
+  }),
+  Object.freeze({
+    id:'sd-act-12',act:'Act XII',title:'One light',
+    timeRange:[148,163.2],
     summary:'Both fall into each other out of the clouds. A feather and a spark become one light.',
     blocks:[]
   })
@@ -381,14 +417,14 @@ export const SCENES=Object.freeze([
     categoryKey:'boss-encounters',
     scale:'epic',
     stage:'Still Lake at Night',
-    duration:44.8,
+    duration:163.2,
     shotCount:1,
     actorCount:1,
     addedAt:'2026-12-29',
     palette:['#ee3412','#ff9317','#2f9dff'],
     actors:Object.freeze([]),
     flagshipPacks:Object.freeze(['dragons']),
-    tags:Object.freeze(['45s','duel','summon','phoenix','dragon','incantation','rings','lake','flagship']),
+    tags:Object.freeze(['163s','duel','summon','phoenix','dragon','incantation','rings','lake','flagship']),
     chapters:SUMMONS_DUEL_CHAPTERS
   })
 ])
