@@ -404,28 +404,6 @@ export const SCENES=Object.freeze([
     flagshipPacks:Object.freeze(['wonders']),
     tags:Object.freeze(['67s','new-year','clock','midnight','fireworks','flags','languages','music']),
     chapters:NEW_YEAR_CHAPTERS
-  }),
-  Object.freeze({
-    id:'duel-of-the-summons',
-    ref:'scene:duel-of-the-summons',
-    file:'scenes/duel-of-the-summons.scene.json',
-    name:'Duel of the Summons',
-    subtitle:'A phoenix against a storm dragon',
-    themes:Object.freeze(['Spell duels','Night lake','Beam clash']),
-    description:'Two spirits of flame write burning signs into a night lake. The signs lock into great rings that drive each other like one machine. A phoenix and a storm dragon are born, race, claw and burn at each other. One last blow leaves a single light over the water.',
-    category:'Boss Encounters',
-    categoryKey:'boss-encounters',
-    scale:'epic',
-    stage:'Still Lake at Night',
-    duration:163.2,
-    shotCount:1,
-    actorCount:1,
-    addedAt:'2026-12-29',
-    palette:['#ee3412','#ff9317','#2f9dff'],
-    actors:Object.freeze([]),
-    flagshipPacks:Object.freeze(['dragons']),
-    tags:Object.freeze(['163s','duel','summon','phoenix','dragon','incantation','rings','lake','flagship']),
-    chapters:SUMMONS_DUEL_CHAPTERS
   })
 ])
 
