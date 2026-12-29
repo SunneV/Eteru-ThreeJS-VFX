@@ -5,8 +5,8 @@ import {STORM,TARGET,held} from './timing.js'
 // Lightning: up to so many bolts at once, each with its forks. The script puts
 // their ends and their age into the slots.
 export const BOLTS=9
-const FORKS=4,shape=kinks+`
-uniform vec4 uFrom[${BOLTS}],uTo[${BOLTS}];
+const FORKS=4,shape=(many,girth)=>kinks+`
+uniform vec4 uFrom[${many}],uTo[${many}];
 varying float vPower;
 vec3 trunk(float v,int k){
   float span=distance(uFrom[k].xyz,uTo[k].xyz);
@@ -31,7 +31,7 @@ vec3 surface(vec2 u){
   float v=u.y*shown;
   vPower=lost*(.7+.9*beat)*(seat.y<.5?1.:.6*(1.-u.y))*(age<.05?1.7:1.)*1.15;
   vec3 p=at(v,k),q=at(min(1.,v+.012),k),o=at(max(0.,v-.012),k),side=normalize(cross(q-o,eyePoint()-p)+1e-5);
-  float wide=(seat.y<.5?1.25:.62*(1.-.6*u.y))*(.7+.3*distance(uFrom[k].xyz,uTo[k].xyz)/20.);
+  float wide=(seat.y<.5?1.25:.62*(1.-.6*u.y))*(.7+.3*distance(uFrom[k].xyz,uTo[k].xyz)/20.)${girth===1?'':'*'+girth.toFixed(2)};
   return p+side*(u.x-.5)*wide;
 }
 `
@@ -45,10 +45,10 @@ vec4 paint(Hit h){
   return vec4(col*vPower,min(1.,(core+sheath+halo*.3)*vPower));
 }
 `
-export function stormBolts(group,{roll,uniforms,detail}){
-  const ends={uFrom:{value:Array.from({length:BOLTS},()=>new Vector4(0,0,0,-1))},uTo:{value:Array.from({length:BOLTS},()=>new Vector4())}}
-  surface(group,{name:'Lightning',columns:2,rows:detail.pick(70,44,26),flat:true,transparent:true,blending:AdditiveBlending,order:7,uniforms:{...uniforms,...ends},detail,shape,paint,
-    copies:copiesOf(BOLTS*FORKS,i=>[[i%BOLTS,Math.floor(i/BOLTS),0,0],[roll.next(),roll.next(),roll.next(),0]])})
+export function stormBolts(group,{roll,uniforms,detail,many=BOLTS,girth=1}){
+  const ends={uFrom:{value:Array.from({length:many},()=>new Vector4(0,0,0,-1))},uTo:{value:Array.from({length:many},()=>new Vector4())}}
+  surface(group,{name:'Lightning',columns:2,rows:detail.pick(70,44,26),flat:true,transparent:true,blending:AdditiveBlending,order:7,uniforms:{...uniforms,...ends},detail,shape:shape(many,girth),paint,
+    copies:copiesOf(many*FORKS,i=>[[i%many,Math.floor(i/many),0,0],[roll.next(),roll.next(),roll.next(),0]])})
   return ends
 }
 

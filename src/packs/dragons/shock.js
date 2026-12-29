@@ -21,6 +21,9 @@ export function stormShock(group,{uniforms,detail,flight}){
     const i=waves.findLastIndex(w=>w[4]&&T>=w[0])
     if(i<0)return null
     const [from,,,,fast,power]=waves[i],age=T-from
-    return {at:at[i].toArray(),radius:1.2+fast*(1-Math.exp(-age*1.5))/1.5,power:power*held(age/.03)*Math.exp(-age*3.4)}
+    // A ring as narrow as the dragon would wrap it into a ball of glass: it bends
+    // the picture only once it stands clear of the body.
+    const radius=1.2+fast*(1-Math.exp(-age*1.5))/1.5
+    return {at:at[i].toArray(),radius,power:1.35*power*held((radius-3.2)/6)*Math.exp(-age*3.4)}
   }
 }

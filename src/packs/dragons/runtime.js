@@ -9,6 +9,7 @@ import {HZ,fly} from './flight.js'
 import {breathOf,dragonBreath,roarOf} from './breath.js'
 import {dragonGround} from './ground.js'
 import {lightUniforms} from './light.js'
+import {onslaught} from './onslaught.js'
 import {SCALE,plan} from './plan.js'
 import {stormRain} from './rain.js'
 import {flashes,stormBolts} from './storm.js'
@@ -44,6 +45,7 @@ function render(root,recipe){
   dragonTrail(group,{roll:dice(own.seed*5+11),uniforms,detail})
   const ground=dragonGround(group,{roll,uniforms,detail,recipe})
   dragonBreath(group,{roll,uniforms,detail,flight})
+  const mouth=new Vector3(0,-.14,4.72),blow=onslaught(group,{uniforms,detail,mouth:(T,out)=>flight.point('head',mouth,T,out)})
   stormRain(group,{roll,uniforms,detail,flight,vector:()=>new Vector3()})
   valleyHaze(group,{uniforms})
   const shock=stormShock(group,{uniforms,detail,flight})
@@ -70,7 +72,7 @@ function render(root,recipe){
     const [x,y,z,w]=uniforms.uFlash.value,size=group.scale.x
     const inner=uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T))
     root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*30,distance:280,color:0x9dbbe0}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26,color:0x4fa4ff}:null
-    ground.blow(T,force)
+    ground.blow(T,force);blow(T,force)
     const bend=shock(T)
     root.userData.picture={...pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size)),ripple:bend&&{at:bend.at.map(v=>v*size),radius:bend.radius*size,power:bend.power}}
     // Unborn it is a shadow in the cloud that slowly becomes a dragon.

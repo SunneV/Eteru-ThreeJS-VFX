@@ -26,19 +26,19 @@ export const aims=t=>eased(10.1,11.1,t)*(1-eased(spent+.25,spent+.75,t))
 
 // Height and lean of the chest in the acted parts.
 export const stand={
-  y:track([[lands,2.35],[slams,1.32],[slams+.13,1.02],[slams+.5,1.42],[slams+.8,2.0],[looks+.35,2.10],[roars-.42,1.82],[roars-.12,2.34],[roars+.22,1.94],[18.9,2.08],[quiet,2.0],[crouches,1.42],[crouches+.42,1.12],[leaps,1.75],[leaps+.17,2.9]]),
-  z:track([[lands,0],[slams+.1,.40],[slams+.7,.05],[roars-.42,-.25],[roars-.1,-.42],[roars+.14,.40],[19,.2],[quiet,.05],[crouches+.3,-.24],[leaps,.15],[leaps+.17,.7]]),
-  pitch:track([[8.8,.35],[9.2,1.22],[9.7,1.36],[10.3,.95],[10.9,.72],[11.9,.80],[spits-.15,.92],[widens+.1,.66],[widens+.5,.80],[spent,.76],[14.85,.95],[15.12,.45],[15.5,-.72],[15.76,-.62],[16.0,.40],[lands,.52],[slams,.02],[slams+.16,-.17],[slams+.7,.20],[looks+.5,.18],[roars-.42,.02],[roars-.12,.46],[roars+.12,.10],[18.8,.30],[quiet,.18],[crouches+.1,-.04],[crouches+.45,.1],[leaps,.62],[leaps+.35,1.12]]),
+  y:track([[lands,2.35],[slams,1.32],[slams+.13,1.02],[slams+.5,1.42],[slams+.8,2.0],[looks+.35,2.10],[roars-.52,1.66],[roars-.14,2.26],[roars+.16,1.86],[roars+.7,2.10],[quiet,2.0],[crouches,1.42],[crouches+.42,1.12],[leaps,1.75],[leaps+.17,2.9]]),
+  z:track([[lands,0],[slams+.1,.40],[slams+.7,.05],[roars-.52,-.30],[roars-.12,-.52],[roars+.15,.52],[roars+.8,.24],[quiet,.05],[crouches+.3,-.24],[leaps,.15],[leaps+.17,.7]]),
+  pitch:track([[8.8,.35],[9.2,1.22],[9.7,1.36],[10.3,.95],[10.9,.72],[11.9,.80],[spits-.15,.92],[widens+.1,.66],[widens+.5,.80],[spent,.76],[14.85,.95],[15.12,.45],[15.5,-.72],[15.76,-.62],[16.0,.40],[lands,.52],[slams,.02],[slams+.16,-.17],[slams+.7,.20],[looks+.5,.18],[roars-.52,-.03],[roars-.13,.50],[roars+.15,.04],[roars+.75,.30],[quiet,.18],[crouches+.1,-.04],[crouches+.45,.1],[leaps,.62],[leaps+.35,1.12]]),
   yaw:track([[9,0],[10,.06],[11.2,-.08],[spits,.0],[15,0],[lands,-.18],[looks+.4,-.24],[roars-.36,-.30],[roars,.06],[19.2,.14],[quiet,.02],[leaps,-.1]]),
   roll:track([[9.8,0],[10.6,.05],[11.6,-.05],[spits,0],[13.8,.03],[lands,.10],[slams+.12,-.08],[slams+.7,.03],[roars-.42,.03],[roars,-.02],[quiet,.02]])
 }
 // The neck: how high it is carried, how far its upper half bends down again,
 // where it looks, and the mouth.
 export const neck={
-  lift:track([[0,-.5],[1.6,-.55],[2.5,.35],[3.0,.05],[6.2,.10],[7.0,.0],[8.0,.02],[8.95,.5],[9.8,.62],[11,.75],[12.2,1.02],[spits-.1,1.10],[spits+.06,.36],[widens+.08,.22],[widens+.5,.42],[spent,.46],[14.9,.7],[15.4,.1],[lands,.56],[slams+.13,.38],[slams+.8,.86],[looks+.5,.95],[roars-.42,.40],[roars-.12,1.38],[roars+.16,.44],[18.6,.66],[19.2,.78],[quiet,.70],[crouches+.3,.2],[leaps,.35],[leaps+.45,.1]]),
-  curl:track([[0,1.5],[1.6,1.6],[2.5,.4],[3.0,0],[8.0,0],[8.95,.4],[9.9,.5],[11,.6],[12.2,1.1],[spits-.1,1.2],[spits+.06,.2],[widens+.1,.05],[widens+.5,.3],[14.9,.5],[15.4,0],[lands,.8],[slams+.13,.25],[slams+.8,.95],[looks+.5,1.05],[roars-.42,.72],[roars-.12,1.7],[roars+.14,.50],[18.8,.72],[quiet,.75],[crouches+.3,.2],[leaps+.5,0]]),
-  yaw:track([[lands,0],[slams+.6,.1],[looks+.25,.55],[looks+.45,.48],[roars-.42,-.04],[roars-.1,.10],[roars+.25,-.34],[18.8,.30],[19.4,-.1],[quiet+.2,0]]),
-  jaw:track([[0,.0],[1.9,.05],[2.5,.75],[3.1,.12],[6.6,.05],[8.0,.12],[9.1,.55],[9.8,.2],[10.5,.12],[11.4,.42],[12.2,.60],[spits-.06,.22],[spits+.05,.8],[widens+.06,1.15],[spent-.1,1.1],[spent+.2,.5],[14.9,.3],[lands-.1,.6],[slams,.42],[slams+.4,.72],[looks,.14],[looks+.45,.06],[roars-.36,.2],[roars-.12,.10],[roars+.1,1.1],[quiet-.15,1.0],[quiet+.25,.22],[crouches+.3,.1],[leaps,.45],[leaps+.7,.1]])
+  lift:track([[0,-.5],[1.6,-.55],[2.5,.35],[3.0,.05],[6.2,.10],[7.0,.0],[8.0,.02],[8.95,.5],[9.8,.62],[11,.75],[12.2,1.02],[spits-.1,1.10],[spits+.06,.36],[widens+.08,.22],[widens+.5,.42],[spent,.46],[14.9,.7],[15.4,.1],[lands,.56],[slams+.13,.38],[slams+.8,.86],[looks+.45,.92],[roars-.58,.66],[roars-.13,1.50],[roars+.13,.34],[roars+.42,.46],[roars+1.0,.76],[quiet,.70],[crouches+.3,.2],[leaps,.35],[leaps+.45,.1]]),
+  curl:track([[0,1.5],[1.6,1.6],[2.5,.4],[3.0,0],[8.0,0],[8.95,.4],[9.9,.5],[11,.6],[12.2,1.1],[spits-.1,1.2],[spits+.06,.2],[widens+.1,.05],[widens+.5,.3],[14.9,.5],[15.4,0],[lands,.8],[slams+.13,.25],[slams+.8,.95],[looks+.45,1.02],[roars-.58,.84],[roars-.12,1.86],[roars+.14,.34],[roars+.5,.56],[roars+1.0,.74],[quiet,.75],[crouches+.3,.2],[leaps+.5,0]]),
+  yaw:track([[lands,0],[slams+.6,.1],[looks+.25,.55],[looks+.45,.48],[roars-.5,.06],[roars-.1,-.12],[roars+.14,-.24],[roars+1.0,.36],[quiet,.14],[quiet+.4,0]]),
+  jaw:track([[0,.0],[1.9,.05],[2.5,.75],[3.1,.12],[6.6,.05],[8.0,.12],[9.1,.55],[9.8,.2],[10.5,.12],[11.4,.42],[12.2,.60],[spits-.06,.22],[spits+.05,.8],[widens+.06,1.15],[spent-.1,1.1],[spent+.2,.5],[14.9,.3],[lands-.1,.6],[slams,.42],[slams+.4,.72],[looks,.14],[looks+.45,.06],[roars-.40,.14],[roars-.10,.05],[roars+.13,1.18],[roars+.45,1.0],[roars+.8,1.12],[quiet-.25,.86],[quiet+.2,.16],[crouches+.3,.1],[leaps,.45],[leaps+.7,.1]])
 }
 // The wings: how far they are laid back, height of the arm, how much lower
 // the hand hangs, how far forward the arm reaches.

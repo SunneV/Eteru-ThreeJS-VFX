@@ -18,6 +18,8 @@ export const HZ=60,ROWS=bones.length*2
 export const JOINTS=11
 export const FINGERS=[10,9.9,8.8,7.4]
 const STEPS=4,DT=1/(HZ*STEPS)
+// Radians a second: so fast turns a body of this size round itself, no faster.
+const TURNS=9
 const B=Object.fromEntries(bones.map((name,i)=>[name,i])),V=(...a)=>new Vector3(...a)
 const X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),R=rest.map(p=>V(...p)),CHEST=V(0,.05,.45)
 // An angle that comes softly to rest at `most`: free up to `from`.
@@ -49,19 +51,22 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     vx+=DT*(air*(22*drive-9*shut)-6.5*x-2.6*vx);x+=DT*vx;heave[i]=x*air
   }
   const lifted=t=>{const x=Math.min(heave.length-2,Math.max(0,t/DT)),i=Math.floor(x);return heave[i]+(heave[i+1]-heave[i])*(x-i)}
-  const roots=[],turn=(q,axis,angle)=>q.multiply(k.setFromAxisAngle(axis,angle))
+  const turn=(q,axis,angle)=>q.multiply(k.setFromAxisAngle(axis,angle))
   const local=(q,[pitch,yaw,bank])=>{turn(q,Y,yaw);turn(q,X,-pitch);return turn(q,Z,bank)}
 
   // Head and neck run after their orders like something on a spring.
-  const aim=new Float64Array(5),speed=new Float64Array(5)
-  const tail=Array.from({length:tailLengths.length+1},()=>({x:V(),was:V(),want:V()}))
+  const aim=new Float64Array(5),speed=new Float64Array(5),past=[],sees=new Quaternion()
+  const tail=Array.from({length:tailLengths.length+1},()=>({x:V(),was:V(),want:V(),way:V(0,0,-1),spin:V()})),RIGHT=V(),OVER=V()
   const arms=[-1,1].map(s=>({s,mass:Array.from({length:JOINTS-1},()=>({x:V(),was:V(),want:V(),wanted:V()})),shoulder:V(),load:1}))
   const pose=bones.map(()=>({q:new Quaternion(),p:V()})),carry=(bone,point,out)=>out.copy(point).applyQuaternion(pose[bone].q).add(pose[bone].p)
   // A bone turned to `q` whose resting point `from` lies at `at`.
   const hang=(bone,turned,from,at)=>{const o=pose[bone];o.q.copy(turned);o.p.copy(from).applyQuaternion(turned).negate().add(at)}
 
+  // How the body lies in the air: first as its way and its orders want it, then
+  // smoothed forwards and backwards, so that it comes neither late nor in a
+  // jerk. Where it would whip round it gets the time that much weight needs.
   let load=1,bank=0
-  function body(t,free){
+  function lies(t,free){
     place(t,p);place(t-.03,a);place(t+.03,b)
     v.copy(b).sub(a).divideScalar(.06)
     lift.copy(a).add(b).addScaledVector(p,-2).divideScalar(.0009)
@@ -83,13 +88,31 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     qg.identity();local(qg,[stand.pitch(t),stand.yaw(t)*side,stand.roll(t)*side])
     turn(qg,X,hangs*(-.13*drive[2]+.10*drive[1]))
     q.slerpQuaternions(qf,qg,poses)
+  }
+  const laid=[],pulls=new Float32Array(count)
+  for(let i=0;i<count;i++){for(let j=i?STEPS-1:0;j>=0;j--)lies(i/HZ-j*DT,i>0);laid.push(q.clone());pulls[i]=load}
+  for(let pass=0;pass<160;pass++){
+    let busy=false
+    for(let i=1,before=k.copy(laid[0]).clone();i<count-1;i++){
+      const now=laid[i],fast=Math.max(now.angleTo(before),now.angleTo(laid[i+1]))*HZ,soft=pass<3?.5:.5*eased(TURNS,TURNS*1.5,fast)
+      if(soft>0){busy=busy||pass>2;qf.copy(before).slerp(laid[i+1],.5);before.copy(now);now.slerp(qf,soft)}else before.copy(now)
+    }
+    if(!busy&&pass>2)break
+  }
+  const laidAt=(t,out)=>{const x=Math.min(count-1.001,Math.max(0,t*HZ)),i=Math.floor(x);load=pulls[i]+(pulls[i+1]-pulls[i])*(x-i);return out.copy(laid[i]).slerp(laid[i+1],x-i)}
+
+  function body(t,free){
+    place(t,p);place(t-.03,a);place(t+.03,b)
+    v.copy(b).sub(a).divideScalar(.06)
+    const land=grounded(t),poses=acted(t),hangs=poses*(1-eased(lands-.6,lands-.2,t))
     p.y+=lifted(t)
-    roots.push(q.clone())
-    const old=back=>roots[Math.max(0,roots.length-1-Math.round(back/DT))]
+    const old=back=>laidAt(t-back,qg).clone()
+    const loinWants=old(.12),hipsWant=old(.26)
+    laidAt(t,q)
     hang(B.chest,q,CHEST,p)
     // The hind part follows a little later, so the back bends in a turn.
     const late=1-land*.75
-    k.copy(old(.12));const loin=new Quaternion().slerpQuaternions(q,k,.95*late),hips=new Quaternion().slerpQuaternions(q,old(.26),.9*late)
+    const loin=new Quaternion().slerpQuaternions(q,loinWants,.95*late),hips=new Quaternion().slerpQuaternions(q,hipsWant,.9*late)
     // Its spine is no rope: however fast it turns, the hind part stays with it.
     for(const [bone,most] of [[loin,.24],[hips,.44]]){const off=q.angleTo(bone);if(off>most*.5)bone.slerpQuaternions(q,bone.clone(),rests(off,most*.5,most)/off)}
     // It stands on its hind legs lower than on its arms and sinks when it cowers.
@@ -109,58 +132,69 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
       const w=quick[i]*(1+.6*roar)
       speed[i]+=DT*(w*w*(goal[i]-aim[i])-2*.52*w*speed[i]);aim[i]+=DT*speed[i]
     }
-    const shiver=roar*.018*Math.sin(t*61)+roar*.013*Math.sin(t*97),breath=.02*Math.sin(t*2.3)*land
-    const [high,curl,yaw,rise,tilt]=aim,parts=[[.46,.04],[.40,-.02],[.14,-.16],[0,-.30],[0,-.32],[0,-.24]]
+    const shiver=roar*(.0050*Math.sin(t*37)+.0035*Math.sin(t*23+1)),breath=.02*Math.sin(t*2.3)*land
+    // A throw of the head runs up the neck: each bone is a little later than
+    // the one below it.
+    past.push(aim.slice())
+    const parts=[[.46,.04],[.40,-.02],[.14,-.16],[0,-.30],[0,-.32],[0,-.24]]
     const turned=q.clone(),held1=aims(t)
+    if(held1<=0)sees.copy(q)
     let from=B.chest
     // Held on its target the neck bends towards it bone by bone.
     if(held1>0){
       carry(B.chest,R[B.head],c);c.lerp(p,.25)
       const [tx,ty,tz]=target(t);e.set(tx-c.x,ty-c.y,tz-c.z).normalize();a.copy(Y).addScaledVector(e,-e.y).normalize()
       basis(qf,b.crossVectors(a,e),a,e,m)
+      // It looks no further round than its neck reaches, and needs time for it.
+      const off=q.angleTo(qf);if(off>1.7)qf.slerpQuaternions(q,qf.clone(),1.7/off)
+      if(free)sees.slerp(qf,1-Math.exp(-DT*18));else sees.copy(qf)
     }
     ;['neck0','neck1','neck2','neck3','neck4','head'].forEach((name,i)=>{
       carry(from,R[B[name]],a)
+      const [high,curl,yaw,rise,tilt]=past[Math.max(0,past.length-1-Math.round(i*.016/DT))]
       local(turned,[parts[i][0]*high+parts[i][1]*curl+rise/6+breath*(i<3?1:-1)+shiver,yaw/6*(i<2?.8:1.1),tilt/6])
-      if(held1>0)hang(B[name],new Quaternion().slerpQuaternions(turned,qf,held1*[.06,.16,.34,.58,.82,1][i]),R[B[name]],a)
+      if(held1>0)hang(B[name],new Quaternion().slerpQuaternions(turned,sees,held1*[.06,.16,.34,.58,.82,1][i]),R[B[name]],a)
       else hang(B[name],turned,R[B[name]],a)
       from=B[name]
     })
     carry(B.head,R[B.jaw],a);turned.copy(pose[B.head].q)
-    turn(turned,X,neck.jaw(t)*(GAPE+.24)-GAPE+shiver*1.5)
+    turn(turned,X,neck.jaw(t)*(GAPE+.24)-GAPE+shiver*5)
     hang(B.jaw,turned,R[B.jaw],a)
   }
 
+  // The tail: every piece has a direction of its own and turns after the piece
+  // before it, a little later and a little further, like a rope with muscles.
+  // The air lays it along the way it flies, a wave runs down it with each
+  // stroke, and nothing in it turns faster than its weight allows.
   function rope(t,free){
     const base=carry(B.hips,R[B.tail0],d),land=grounded(t),sway=wag(t)*side
-    tail[0].x.copy(base);tail[0].was.copy(base)
+    tail[0].was.copy(free?tail[0].x:base);tail[0].x.copy(base)
     e.set(0,0,-1).applyQuaternion(pose[B.hips].q)
-    const right=X.clone().applyQuaternion(pose[B.hips].q),dir=e.clone(),floor=t>lands-.5&&t<leaps+.5
+    const right=RIGHT.copy(X).applyQuaternion(pose[B.hips].q),over=OVER.copy(Y).applyQuaternion(pose[B.hips].q),floor=t>lands-.5&&t<leaps+.5
     for(let i=1;i<tail.length;i++){
-      const n=tail[i],most=.44+.03*i,long=tailLengths[i-1],u=i/(tail.length-1),before=tail[i-1]
-      // Each piece wants to go on where the last one points, the root holds on
-      // to the hips. A slow wave runs down from there.
-      if(i>1)dir.copy(before.x).sub(tail[i-2].x).normalize()
-      dir.lerp(e,.42*(1-u))
-      if(land>0){
-        // It sinks to the ground behind the hips and rises again at its end.
-        const down=land*(-.34*Math.exp(-(((i-1.5)/1.6)**2))+.16*Math.exp(-(((i-6)/1.6)**2)))
-        dir.y+=down
+      const n=tail[i],most=.30+.028*i,long=tailLengths[i-1],u=i/(tail.length-1),before=i>1?tail[i-1].way:e,want=n.want.copy(before).lerp(e,.40*(1-u))
+      const wind=a.copy(tail[i-1].x).sub(tail[i-1].was).divideScalar(DT),fast=wind.length(),flow=1-Math.exp(-((fast/13)**2))
+      if(free&&fast>.5)want.lerp(wind.divideScalar(-fast),flow*(.10+.16*u))
+      // It sinks to the ground behind the hips and rises again at its end.
+      if(land>0)want.y+=land*(-.34*Math.exp(-(((i-1.5)/1.6)**2))+.16*Math.exp(-(((i-6)/1.6)**2)))
+      want.y-=.07*(1-land)*(1-.7*flow)
+      const beat=strokeSum(strokes,t-.06-.055*i)
+      want.addScaledVector(right,sway*.19*Math.sin(t*(2.1+1.1*land)-i*.62)*(.3+u))
+      want.addScaledVector(over,(1-land)*(.075*sway*Math.sin(t*1.7-i*.7+1)+.15*beat[2]-.10*beat[1])*(.35+.65*u)).normalize()
+      if(!free){n.way.copy(want);n.spin.set(0,0,0)}
+      else{
+        const w=mix(15,8,u),turn1=b.crossVectors(n.way,want),size=turn1.length(),angle=Math.atan2(size,n.way.dot(want)),lead=i>1?tail[i-1].spin:c.set(0,0,0)
+        if(size>1e-6)n.spin.addScaledVector(turn1,angle/size*w*w*DT)
+        n.spin.addScaledVector(c.copy(n.spin).addScaledVector(lead,-.55),-2*.74*w*DT)
+        const quick=n.spin.length(),top=8+6*u;if(quick>top*.6)n.spin.multiplyScalar(rests(quick,top*.6,top)/quick)
+        n.way.addScaledVector(c.crossVectors(n.spin,n.way),DT).normalize()
+        // No joint of a tail bends further than its bones allow.
+        const bent=Math.acos(Math.max(-1,Math.min(1,before.dot(n.way))))
+        if(bent>most*.5){const k1=rests(bent,most*.5,most);n.way.addScaledVector(before,-before.dot(n.way)).normalize().multiplyScalar(Math.sin(k1)).addScaledVector(before,Math.cos(k1))}
       }
-      dir.addScaledVector(right,sway*.17*Math.sin(t*(2.1+1.3*land)-i*.62)*(.3+u)).normalize()
-      n.want.copy(before.x).addScaledVector(dir,long)
-      if(!free){n.x.copy(n.want);n.was.copy(n.want);continue}
-      const w=mix(21,6,Math.sqrt(u)),vx=a.copy(n.x).sub(n.was).divideScalar(DT),pulled=b.copy(before.x).sub(before.was).divideScalar(DT)
-      vx.addScaledVector(c.copy(n.want).sub(n.x),w*w*DT).addScaledVector(pulled.sub(vx),2*.38*w*DT)
-      vx.y-=G*DT*mix(.35,.75,land)
-      vx.multiplyScalar(1/(1+.012*vx.length()*DT*(1+3*u)))
-      n.was.copy(n.x);n.x.addScaledVector(vx,DT)
-      if(floor)n.x.y=Math.max(.40*(1-u)+.09,n.x.y)
-      // No joint of a tail bends further than its bones allow.
-      c.copy(n.x).sub(before.x).normalize();if(i>1)a.copy(before.x).sub(tail[i-2].x).normalize();else a.copy(e)
-      const turned=Math.acos(Math.max(-1,Math.min(1,a.dot(c))))
-      if(turned>most*.4){const k=rests(turned,most*.4,most);c.addScaledVector(a,-a.dot(c)).normalize().multiplyScalar(Math.sin(k)).addScaledVector(a,Math.cos(k))}
-      n.x.copy(before.x).addScaledVector(c,long)
+      n.was.copy(free?n.x:c.copy(tail[i-1].x).addScaledVector(n.way,long));n.x.copy(tail[i-1].x).addScaledVector(n.way,long)
+      const bed=.40*(1-u)+.09
+      if(floor&&n.x.y<bed){n.x.y=bed;n.way.copy(n.x).sub(tail[i-1].x).normalize();n.x.copy(tail[i-1].x).addScaledVector(n.way,long)}
     }
   }
   function tailBones(){

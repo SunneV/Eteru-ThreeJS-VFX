@@ -16,7 +16,7 @@ import {tornFire} from './tornFire.js'
 // is than one of 5 m, wall: whether rock is broken out in a ring. cloud: where
 // the cloud stands, seen from the place, pace: how fast it lives, matter: what
 // is different in the blow, hold: how long a beam feeds it, see blast.js. mass: the look of the blow as one
-// body of fire and smoke, see detonation.js, swept: when a gust clears it away. thrown:
+// body of fire and smoke, see detonation.js, true: the effect draws that body itself, swept: when a gust clears it away. thrown:
 // how many burning rocks fly out of it.
 const n2=x=>x.toFixed(2)
 // Leans with the air. seat: angle, distance, when it starts, number.
@@ -95,7 +95,7 @@ export function groundBlow(group,{roll,uniforms,detail,take,hits,ends=take,reach
   group.add(root)
   const tones={shade:deep.value.clone().multiplyScalar(.16),body:deep.value,edge:body.value,core:glow.value,accent:body.value}
   const blast=createBlast(root,{tones,compact:detail.level>1,reach,seed:pattern.value,matter:mass?{...matter,dome:false,plume:false}:matter,skin,hold,...(pace?{pace}:{})}),middle=new Vector3()
-  const body1=mass&&createDetonation(root,{uniforms:own,detail,seed:pattern.value,look:mass})
+  const body1=mass&&mass!==true?createDetonation(root,{uniforms:own,detail,seed:pattern.value,look:mass}):null
   tornFire(root,{name:'Smoke of the crater',uniforms:own,detail,way:stem(take),power:stemPower(take,smoke),long:3.6,run:26,torn:1.5,soot:1,order:6,columns:[6,4,2],steps:[26,16,9],
     rows:Array.from({length:detail.pick(9,6,3)},(_,i)=>[[i*2.4,roll.range(.1,1.7),hits+hold+roll.range(.9,1.6),i+1],[roll.next(),roll.next(),roll.next(),0]])})
   if(thrown)tornFire(root,{name:'Burning rock',uniforms:own,detail,way:arc(take,hits+hold),power:arcPower(take,hits+hold),long:5.5,run:24,torn:1.2,soot:1,order:5.2,steps:[34,20,11],

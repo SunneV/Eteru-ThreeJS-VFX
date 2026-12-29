@@ -77,7 +77,8 @@ const beam=mouth+grit+`
 varying float vFar,vOpen,vLost,vLeft;
 vec3 surface(vec2 u){
   float t=uT-${spits.toFixed(2)};
-  vLost=smoothstep(${(spent-.02).toFixed(2)},${(spent+.20).toFixed(2)},uT);
+  // The river that follows it is a body of its own, see onslaught.js.
+  vLost=smoothstep(${(widens+.01).toFixed(2)},${(widens+.09).toFixed(2)},uT);
   if(t<0.||vLost>=1.)return vec3(0.,-99.,0.);
   vec3 at=mouthAt(),to=vec3(${TARGET[0].toFixed(2)},-.15,${TARGET[2].toFixed(2)});
   // The needle writes on the ground before it stands still.
