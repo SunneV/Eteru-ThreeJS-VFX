@@ -23,7 +23,7 @@ export function contacts(s){
 // The contacts of the kind, moved by the time a version adds before and after.
 function ownContacts(s){
   const landing=s.form&&landings[s.form]
-  if(landing)return s.loop?quiet:[{at:landing[0],type:'blast',power:landing[1],span:.3,y:-1}]
+  if(landing)return s.loop?quiet:(landing[0].length?landing:[landing]).map(([at,power])=>({at,type:'blast',power,span:landing[0].length?.9:.3,y:-1}))
   const {lead,tail}=takeOf(s),of=kindOf(s.kind).contacts??(s.shieldMode?wardContact:null)
   if(!lead&&!tail)return of?.(s)||quiet
   const first=s.duration-lead-tail

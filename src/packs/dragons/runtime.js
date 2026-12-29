@@ -4,20 +4,22 @@ import {accentOf,dice} from '../../core/formKit/index.js'
 import {travelGain} from '../../engine/impactMotion.js'
 import {dragonBody} from './body.js'
 import {frameOf} from './camera.js'
+import {stormShock} from './shock.js'
 import {HZ,fly} from './flight.js'
 import {breathOf,dragonBreath,roarOf} from './breath.js'
 import {dragonGround} from './ground.js'
 import {lightUniforms} from './light.js'
 import {SCALE,plan} from './plan.js'
 import {stormRain} from './rain.js'
-import {flashes,stormBolts,stormClouds} from './storm.js'
-import {valleyHaze} from './haze.js'
+import {flashes,stormBolts} from './storm.js'
+import {cloudDeck} from '../../core/matter/cloudDeck.js'
+import {valleyHaze} from '../../core/matter/haze.js'
 import {STORM,TARGET,eased,held,strokes} from './timing.js'
 import {strokeSum} from '../../core/formKit/birdWings.js'
 import {dragonTrail} from './trail.js'
 import {dragonWings} from './wings.js'
 
-const {take,forms,leaves,brakes,lands,slams,charges,roars,spits,widens,spent,quiet,leaps,gone}=STORM
+const {take,forms,leaves,opens,brakes,lands,slams,charges,roars,spits,widens,spent,quiet,leaps,gone}=STORM
 const HIPS=new Vector3(0,0,-1.3),THROAT=new Vector3(0,-.15,4.6)
 // A flight is worked out once and shared by the picture and the camera.
 const flights=new Map()
@@ -25,7 +27,9 @@ const flightOf=({side,wide})=>{const key=side*wide;return flights.get(key)??flig
 // The place holds its breath before the blow and before the breath.
 function pictureOf(T,contact){
   const slam=T<slams?0:Math.exp(-(T-slams)*3.2),breath=breathOf(T),burst=Math.max(T<widens?0:Math.exp(-(T-widens)*2.6),T<spent?0:Math.exp(-(T-spent)*2.8)),lull=(from,to,much)=>much*eased(from,to,T)*(1-eased(to,to+.07,T))
-  return {hush:Math.max(lull(lands-.6,slams-.08,.5),lull(charges+.6,spits,.45),lull(spits+.04,widens-.02,.78),lull(roars-.8,roars-.08,.55)),shaft:.30*slam+.34*burst+.10*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)+(T<widens?0:.45*Math.exp(-(T-widens)*5.6))+(T<spent?0:.5*Math.exp(-(T-spent)*5))}
+  // Every flash blinds for a moment, then the eye has closed and opens slowly.
+  const blind=(from,much)=>{const b=T-from;return b<0?1:1+much*(.8*Math.exp(-((b/.045)**2))-.36*eased(.05,.2,b)*(1-eased(.3,1.1,b)))}
+  return {exposureBoost:blind(widens,.7)*blind(spent,1)*blind(slams,.8),bloomSpike:.45*Math.exp(-(((T-spent)/.08)**2))+.3*Math.exp(-(((T-slams)/.07)**2)),hush:Math.max(lull(opens-.55,opens+.1,.42),lull(lands-.6,slams-.08,.5),lull(charges+.6,spits,.45),lull(spits+.04,widens-.02,.78),lull(roars-.8,roars-.08,.55)),shaft:.30*slam+.34*burst+.10*breath,contact,blur:.4*slam*Math.exp(-(T-slams)*4)+(T<widens?0:.45*Math.exp(-(T-widens)*5.6))+(T<spent?0:.5*Math.exp(-(T-spent)*5))}
 }
 const sizeOf=s=>SCALE*(s.spellReach??1)*(s.girth??1)
 
@@ -41,7 +45,8 @@ function render(root,recipe){
   dragonBreath(group,{roll,uniforms,detail,flight})
   stormRain(group,{roll,uniforms,detail,flight,vector:()=>new Vector3()})
   valleyHaze(group,{uniforms})
-  const {hole,seen}=stormClouds(group,{uniforms,detail}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
+  const shock=stormShock(group,{uniforms,detail,flight})
+  const {hole,seen}=cloudDeck(group,{uniforms,detail}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
   const p=new Vector3(),head=new Vector3(),left=new Vector3(),right=new Vector3(),out=flight.place(leaves+.2,new Vector3()),back=flight.place(gone,new Vector3()),pace=take/(recipe.duration||take),force=recipe.hitPower??1
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
@@ -65,7 +70,8 @@ function render(root,recipe){
     const inner=uniforms.uBurn.value*uniforms.uCharge.value*(16+50*roarOf(T))
     root.userData.light=w*46>inner?{position:[x,y,z].map(v=>v*size),intensity:w*30,distance:280,color:0x9dbbe0}:inner>.2?{position:uniforms.uLamp.value.slice(0,3).map(v=>v*size),intensity:inner,distance:26,color:0x4fa4ff}:null
     ground.blow(T,force)
-    root.userData.picture=pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size))
+    const bend=shock(T)
+    root.userData.picture={...pictureOf(T,uniforms.uFlash.value.slice(0,3).map(v=>v*size)),ripple:bend&&{at:bend.at.map(v=>v*size),radius:bend.radius*size,power:bend.power}}
     // Unborn it is a shadow in the cloud that slowly becomes a dragon.
     seen.splice(0,4,...flight.place(T,p).toArray(),.45+.55*on(.7,2.4))
     // Its shadow lies along the body and is as wide as the wings are open.

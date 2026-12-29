@@ -54,7 +54,7 @@ export function createFilm(renderer){
   // Each compiled pass owns its mutable parameters. Only render target
   // textures are shared, so tuning one look cannot affect a different one.
   const grade=()=>({
-    image:u(frame.texture),zScene:u(frame.depthTexture),impactRay:u(new T.Vector3()),
+    image:u(frame.texture),zScene:u(frame.depthTexture),impactRay:u(new T.Vector3()),ripple:u(new T.Vector4()),
     planes:u(new T.Vector3()),resolve:u(1),air:u(0),lensBlur:u(0),
     m1:u(levels[0].texture),m2:u(levels[1].texture),m3:u(levels[2].texture),m4:u(levels[3].texture),
     inv:u(new T.Vector2()),exposure:u(1),glare:u(.75),hot:u(0),phase:u(0),alphaMode:u(0),mode:u(0),
@@ -66,7 +66,7 @@ export function createFilm(renderer){
   const final=pass(grade(),finalGrade)
   const inkPass=pass(pen(),illustration(true))
   const cartoon=pass(pen(),illustration(false))
-  const point=new T.Vector3()
+  const point=new T.Vector3(),center=new T.Vector3()
   function projectContact(s,camera,strike){
     point.fromArray(strike).multiplyScalar((s.scale??1)*(s.size??1))
     point.x*=s.girth??1
@@ -164,6 +164,12 @@ export function createFilm(renderer){
     const smear=Math.max(post.blur??0,(post.shaft??0)>.001?.002:0)
     if(smear>.001&&post.contact&&projectContact(s,camera,post.contact))
       a.impactRay.value.set(.5+point.x*.5,.5+point.y*.5,smear)
+    a.ripple.value.set(.5,.5,0,0)
+    if(post.ripple?.power>.0004&&!alpha&&!black&&projectContact(s,camera,post.ripple.at)){
+      // Metres of the front turn into heights of the picture at that distance.
+      const far=camera.position.distanceTo(center.fromArray(post.ripple.at).multiplyScalar((s.scale??1)*(s.size??1)))
+      a.ripple.value.set(.5+point.x*.5,.5+point.y*.5,post.ripple.radius*(s.scale??1)*(s.size??1)*camera.projectionMatrix.elements[5]/(2*Math.max(1,far)),post.ripple.power)
+    }
     a.fringe.value=(s.fringe??0)+.33*impact
     a.softness.value=s.softness??0
     a.facets.value=s.facets??0

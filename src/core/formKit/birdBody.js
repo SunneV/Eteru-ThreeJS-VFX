@@ -15,7 +15,7 @@ export const birdSpine=`
 float stoutAt(float T){return mix(1.,1.75,smoothstep(${f(OPENS)},${f(OPENS+.7)},T));}
 // It looks round before it leaves the ground: turns of the head, in radians.
 float looksAt(float T){
-  return 1.15*smoothstep(5.05,5.32,T)*(1.-smoothstep(5.95,6.2,T))+.75*smoothstep(10.35,10.6,T)*(1.-smoothstep(${f(CRIES-.6)},${f(CRIES-.3)},T));
+  return 1.15*smoothstep(4.72,4.98,T)*(1.-smoothstep(5.45,5.68,T))+.75*smoothstep(10.95,11.15,T)*(1.-smoothstep(${f(CRIES-.6)},${f(CRIES-.3)},T));
 }
 vec3 spineAt(float v,float T){
   float aim=flies(T),bow=1.-smoothstep(${f(OPENS)},${f(OPENS+.45)},T),h=heading;

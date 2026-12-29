@@ -32,17 +32,22 @@ function beatTable(strokes,until){
 }
 const swung=(T,from,long=.85)=>{const u=(T-from)/long;return u<=0?0:1-Math.exp(-3.1*u)*Math.cos(3.3*u)}
 
+// How much its wings beat between its back and its breast, like those of a bird
+// on its way, and not beside its body, like those of one that stands in the air.
+const levels=(T,{climbs,soars})=>eased(climbs-.10,climbs+.26,T)*(1-eased(soars-.02,soars+.3,T))
 // What the muscles want of a pair: lift, spread, scale, strength of the beat,
 // how far its feathers are laid together and the way they then share.
-function wish(k,T,[lift,spread,scale,beat],{opens,soars,shows,cries,leaves,hits}){
+function wish(k,T,[lift,spread,scale,beat],{opens,climbs,soars,stops,shows,cries,leaves,hits}){
   const o=swung(T,opens+.13*k),shut=1-Math.min(1,o)
   const pose=[mix(.84-.24*k,lift,o),mix(.86,spread,o),mix(1.46,scale,Math.min(1.1,o)),beat,shut,-1.5]
   const to=(goal,u)=>{if(u>0)for(let i=0;i<6;i++)pose[i]=mix(pose[i],goal[i],u)}
-  // Laid back for the way up, torn open in front of the sun.
-  to([-.62-.14*k,.9,scale*.94,0,.35,-1.6],eased(soars-.05,soars+.45,T)*(1-eased(shows+.09*k,shows+.66+.09*k,T)))
+  // Level and as wide as it can on its way round.
+  to([.20-.10*k,spread*1.12,scale*1.04,beat*.92,0,-1.6],levels(T,{climbs,soars}))
+  // Laid back for the way up, thrown open to stop.
+  to([-.62-.14*k,.9,scale*.94,0,.45,-1.6],eased(soars-.05,soars+.34,T)*(1-eased(stops-.07+.03*k,stops+.13+.03*k,T)))
   // How high it carries each pair there is its own.
   const own=.5*(lift-[1.08,.12,-.5][k])
-  to([.80-.42*k+own,spread*1.06,scale*1.08,beat*.8,0,-1.6],eased(shows,shows+.58,T))
+  to([.80-.42*k+own,spread*1.06,scale*1.08,beat*.8,0,-1.6],eased(stops-.07+.03*k,stops+.16+.03*k,T))
   // They go wide for the breath before its cry, the stroke throws them down.
   to([1.02-.42*k+own,spread*1.12,scale*1.12,beat*1.05,0,-1.6],eased(cries-.6,cries-.05,T)*(1-eased(cries+.7,cries+1.1,T)))
   // It reaches up once more before it lets itself fall.
@@ -53,7 +58,7 @@ function wish(k,T,[lift,spread,scale,beat],{opens,soars,shows,cries,leaves,hits}
 }
 
 export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place,turn,write}){
-  const data=new Uint16Array(columns*rows*4),steps=2,dt=1/(hz*steps),{opens,soars,shows,leaves,hits}=BIRD
+  const data=new Uint16Array(columns*rows*4),steps=2,dt=1/(hz*steps),{opens,soars,stops,leaves,hits}=BIRD
   const p=new Vector3(),q=new Quaternion(),v=new Vector3(),inverse=new Quaternion()
   const goal=pairs.map(()=>new Float64Array(J*2*3)),load=pairs.map(()=>new Float64Array(J)),size=pairs.map(()=>1)
   // Two wings a pair, two rows of masses a wing: now, before, and where the
@@ -62,6 +67,7 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
   const beatAt=beatTable(strokes,hits+1),w=new Float64Array(12)
   const near=w.subarray(0,3),far=w.subarray(3,6),now=w.subarray(6,9),there=w.subarray(9,12)
   function poses(T){
+    const level=levels(T,BIRD),flat=Math.cos(level*Math.PI/2),deep=Math.sin(level*Math.PI/2)
     pairs.forEach((pair,k)=>{
       if(!pair[2])return
       const late=.13*k,t=T-late,[lift,spread,scale,beat,fold,way]=wish(k,T,pair,BIRD),g=goal[k],wide=spread*scale
@@ -80,14 +86,15 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
         beatAt(t-.13*s,w,9)
         if(j)for(const m of [.75,.25]){const e=bend(s-m/(J-1));a+=.5/(J-1)*Math.cos(e);b+=.5/(J-1)*Math.sin(e)}
         const l=3.3*wide*reach*mix(1,hand,s)
-        g[j*3]=.13+a*l;g[j*3+1]=2.35-.16*near[0]*beat+b*l;g[j*3+2]=-.12-.42*s*s*wide-s*wide*(.42*near[0]-.34*far[2])*beat
-        const fan=mix(-1.74,tip+.1,eased(0,1,s))+(.3*there[2]-.26*there[1])*beat*(.3+.7*s),lay=mix(fan,way,fold),e=(J+j)*3
-        g[e]=g[j*3]+Math.cos(lay)*1.3*scale;g[e+1]=g[j*3+1]+Math.sin(lay)*1.3*scale;g[e+2]=g[j*3+2]+.12*scale
+        g[j*3]=.13+a*l;g[j*3+1]=2.35-.16*near[0]*beat*flat+b*l*flat+level*l*(.20*Math.sin(Math.PI*s)-.16*s*s);g[j*3+2]=-.12-.42*s*s*wide*flat-s*wide*(.42*near[0]-.34*far[2])*beat*flat-b*l*deep
+        const fan=mix(-1.74,tip+.1,eased(0,1,s))+(.3*there[2]-.26*there[1])*beat*(.3+.7*s),lay=mix(mix(fan,way,fold),mix(-1.64,-.74,eased(.3,1,s)),level),e=(J+j)*3
+        g[e]=g[j*3]+Math.cos(lay)*1.3*scale;g[e+1]=g[j*3+1]+Math.sin(lay)*1.3*scale;g[e+2]=g[j*3+2]+.12*scale*flat+.30*(there[2]-there[1])*scale*s*beat*deep
         load[k][j]=there[2]*beat
       }
     })
   }
-  const world=(wing,i,out,o)=>{const g=goal[wing.k];v.set(g[i]*wing.side,g[i+1]-2.35,g[i+2]).multiplyScalar(tall).applyQuaternion(q).add(p);out[o]=v.x;out[o+1]=v.y;out[o+2]=v.z}
+  let size1=1
+  const world=(wing,i,out,o)=>{const g=goal[wing.k];v.set(g[i]*wing.side,g[i+1]-2.35,g[i+2]).multiplyScalar(size1).applyQuaternion(q).add(p);out[o]=v.x;out[o+1]=v.y;out[o+2]=v.z}
   // Keeps a mass at its distance from the one that carries it.
   function hang(x,i,on,want){
     const a=x[i]-x[on],b=x[i+1]-x[on+1],c=x[i+2]-x[on+2],l=long(want[i]-want[on],want[i+1]-want[on+1],want[i+2]-want[on+2])/(long(a,b,c)||1)
@@ -96,7 +103,7 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
   function step(T,free){
     // Strength of the muscles at the shoulder and at the tip, and the air.
     const limp=eased(leaves-.15,leaves+.12,T)*(1-.55*eased(leaves+.7,hits-.2,T)),struck=T>hits?1:0
-    const soar=eased(soars,soars+.3,T)*(1-eased(shows-.1,shows+.1,T)),root=mix(mix(20,13,soar),9,limp)*(1-.9*struck),tip=mix(mix(9.5,5,soar),2.7,limp)*(1-.9*struck),air=mix(.035,.075,Math.max(limp,soar))
+    const soar=eased(soars,soars+.3,T)*(1-eased(stops-.08,stops,T)),brace=Math.exp(-(((T-stops-.12)/.2)**2)),root=(mix(mix(20,13,soar),9,limp)+16*brace)*(1-.9*struck),tip=(mix(mix(9.5,5,soar),2.7,limp)+4*brace)*(1-.9*struck),air=mix(.035,.075,Math.max(limp,soar))
     for(const wing of wings){
       if(!pairs[wing.k][2])continue
       const {x,was,want,wanted}=wing
@@ -128,7 +135,7 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
     // Until it opens the muscles hold it: nothing to work out in between.
     for(let k=i&&T>opens-.2?steps-1:0;k>=0;k--){
       const t=T-k*dt
-      place(t,p);turn(t,q);poses(t)
+      size1=tall(t);place(t,p);turn(t,q);poses(t)
       step(t,t>opens-.1)
     }
     write(i,p,q)
@@ -136,7 +143,7 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,place
     for(const [w,{k,side,x}] of wings.entries()){
       if(!pairs[k][2])continue
       for(let j=0;j<J*2;j++){
-        v.set(x[j*3],x[j*3+1],x[j*3+2]).sub(p).applyQuaternion(inverse).divideScalar(tall)
+        v.set(x[j*3],x[j*3+1],x[j*3+2]).sub(p).applyQuaternion(inverse).divideScalar(size1)
         const o=((w*J*2+j)*columns+i)*4
         data[o]=DataUtils.toHalfFloat(v.x*side);data[o+1]=DataUtils.toHalfFloat(v.y+2.35);data[o+2]=DataUtils.toHalfFloat(v.z);data[o+3]=DataUtils.toHalfFloat(j<J?size[k]:load[k][j-J])
       }

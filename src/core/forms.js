@@ -82,7 +82,7 @@ export const takes={
   iceLance:{lead:.6,tail:1.1,reach:1.63},
   giantMeteor:{lead:.45,tail:.7},
   iceMeteor:{lead:.45,tail:.7},
-  phoenix:{lead:5,tail:16.525},
+  phoenix:{lead:5,tail:18.175},
   searingPinions:{tail:3.8},crownwardFlight:{tail:3.4},starBurial:{tail:1.6},zenithWings:{tail:2.4},letterToTheSky:{tail:2.6},ashenStair:{tail:2},
   flightAgainstTime:{tail:1},endlessFlight:{tail:1.2},stormFan:{tail:3.6},midnightPlume:{tail:2.9},moonMoth:{tail:2.9},foundryPhoenix:{tail:.8},
   angelicWings:{round:2},exilesTears:{round:1},crystalLullaby:{round:1.4},wingsOfFire:{round:2},
@@ -95,13 +95,15 @@ export const takes={
 }
 const plain=Object.freeze({lead:0,tail:0,reach:1})
 // Where a form that replaced its original reaches the ground: share of the
-// take and power. Without an entry the contacts of the kind hold.
+// take and power, or a list of them. Without an entry the contacts of the kind hold.
 const wingbeat=[.5,.42]
 export const landings={
   angelicWings:wingbeat,searingPinions:wingbeat,crownwardFlight:[.56,.42],starBurial:wingbeat,zenithWings:[.52,.42],
   exilesTears:wingbeat,letterToTheSky:wingbeat,ashenStair:wingbeat,flightAgainstTime:wingbeat,endlessFlight:wingbeat,
   stormFan:[.58,.5],crystalLullaby:wingbeat,midnightPlume:wingbeat,moonMoth:[.52,.3],foundryPhoenix:wingbeat,
-  wingsOfFire:wingbeat
+  wingsOfFire:wingbeat,
+  // The stroke that throws it off, where it stops dead, the blow.
+  phoenix:[[6.1/18.6,.34],[10.3/18.6,.72],[14.4/18.6,.81]]
 }
 export function takeOf(s){
   const own=s.form&&takes[s.form]

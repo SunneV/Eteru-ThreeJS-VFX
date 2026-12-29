@@ -14,7 +14,7 @@ const catalog=()=>[{
   name:'A black dragon is born in a thundercloud and drags it along. It falls, turns once around itself and throws open its wings above a valley. Its breath starts as a thread of light and tears up the ground. It lands in the crater and roars, and the storm answers.',
   keywords:'dragon storm lightning thunder wyrm wings roar beam breath dive boss creature flight landing black blue clouds charge epic beast',
   colors:['#0a3a9c','#2f9dff','#dcf4ff'],size:1,energy:1,mods:[],loop:false,duration:take,
-  contacts:[[opens+.1,.35],[widens,1.5],[spent+.04,1.6],[slams,1.4],[roars,1.1],[leaps+.2,.6]].map(([t,power])=>({at:at(t),type:'impact',power,span:.2,x:0,y:1,point:[0,1,0]})),
+  contacts:[[opens+.16,1.25],[widens,1.5],[spent+.04,1.6],[slams,1.4],[roars,1.1],[leaps+.2,.6]].map(([t,power])=>({at:at(t),type:'impact',power,span:.2,x:0,y:1,point:[0,1,0]})),
   phases:[[0,'Gather'],[at(leaves),'Release'],[at(charges),'Charge'],[at(widens),'Burst'],[at(slams),'Impact'],[at(leaps),'Dissolve']]
 }]
 export default definePack({key:'dragons',label:title,search:{fresh:true},catalog,

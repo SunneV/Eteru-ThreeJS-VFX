@@ -32,6 +32,9 @@ test('the bird rises out of the circle and its way ends in the middle of the for
     assert.ok(at(BIRD.opens,turn,prey).y>5)
     assert.ok(at(BIRD.shows,turn,prey).y>20,'it shows itself high in the sky')
     assert.ok(at(BIRD.hits,turn,prey).distanceTo(prey)<.5)
+    // It tears round the valley, has the last metres to stop in and hangs there.
+    const fast=s=>at(s,turn,prey).distanceTo(at(s+1/60,turn,prey))*60
+    assert.ok(fast((BIRD.climbs+BIRD.stops)/2)>22&&fast(BIRD.stops-.25)>30&&fast(BIRD.stops+.1)<7,'it does not stop dead')
     for(let s=BIRD.rises;s<BIRD.hits;s+=1/60)assert.ok(at(s,turn,prey).distanceTo(at(s+1/60,turn,prey))<1.1,'jumps at '+s)
   }
   const fight=createCombat(summon),[e]=fight.plan.events
@@ -48,13 +51,15 @@ test('the wings have weight: they trail in the dive and never jump',()=>{
   const node=(seconds,j)=>{const i=((j*width)+Math.round((seconds-2.4)*60))*4;return new T.Vector3(...[0,1,2].map(k=>T.DataUtils.fromHalfFloat(data[i+k])))}
   assert.ok(node(BIRD.shows+1.2,5).x>4,'wide open in front of the sun')
   assert.ok(node(BIRD.hits-.3,5).y<node(BIRD.hits-.3,0).y-3,'the tips trail behind the falling body')
-  for(let s=BIRD.opens+.2;s<BIRD.hits-.1;s+=1/60)assert.ok(node(s,5).distanceTo(node(s+1/60,5))<.9,'a wing jumps at '+s)
+  // On its way round and where it stops dead they are thrown harder.
+  const most=s=>s>BIRD.climbs&&s<BIRD.stops+.2?1.9:1.4
+  for(let s=BIRD.opens+.2;s<BIRD.hits-.1;s+=1/60)assert.ok(node(s,5).distanceTo(node(s+1/60,5))<most(s),'a wing jumps at '+s)
   assert.ok(bodyMap.image.data.every(Number.isFinite))
   // Whatever way it takes up and down, nothing tears a wing off.
   for(const climb of [0,1,2])for(const dive of [0,1,2]){
     const other=birdFlights({heading:-1,climb,dive,pairs:[[1.18,1,2.25,1],[.22,.96,1.4,.8],[0,0,0,0]],reach:1.24,tall:1.1},[here]),{image}=other.to(here).wingMap
     const tip=seconds=>{const i=(5*image.width+Math.round((seconds-2.4)*60))*4;return new T.Vector3(...[0,1,2].map(k=>T.DataUtils.fromHalfFloat(image.data[i+k])))}
-    for(let s=BIRD.opens+.2;s<BIRD.hits-.1;s+=1/60)assert.ok(tip(s).distanceTo(tip(s+1/60))<1,`way ${climb}, dive ${dive}: a wing jumps at ${s}`)
+    for(let s=BIRD.opens+.2;s<BIRD.hits-.1;s+=1/60)assert.ok(tip(s).distanceTo(tip(s+1/60))<most(s),`way ${climb}, dive ${dive}: a wing jumps at ${s}`)
     other.dispose()
   }
   let gone=0

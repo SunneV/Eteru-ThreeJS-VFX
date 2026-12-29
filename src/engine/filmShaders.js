@@ -1,4 +1,4 @@
-import {optics,contactStreak,shafts,surroundings} from './optics.js'
+import {optics,contactStreak,pressedAir,shafts,surroundings} from './optics.js'
 
 // The camera remains in linear light until the final tone mapping pass.
 export const reduceLight=`
@@ -62,6 +62,7 @@ const sampling=`
                    texture2D(tex,uv+vec2(-r.x,r.y)).rgb+texture2D(tex,uv+vec2(r.x,-r.y)).rgb);
     }
     ${optics}
+    ${pressedAir}
     ${contactStreak}
     ${surroundings}
     ${shafts}
@@ -74,7 +75,7 @@ const sampling=`
     }`
 
 const lens=`
-      vec2 uv=screenUV;
+      vec2 uv=rippled(screenUV);
       if(impact>.001){
         vec2 d=uv-.5;
         float r=length(d);
@@ -121,7 +122,7 @@ const bloomAndMotion=`
         light=mix(light,streaks,smoothstep(.04,.31,dot(d,d))*.61*speed);
         halo+=streaks*.046*speed;
       }
-      light=hushed(impactLens(uv,light));
+      light=hushed(impactLens(uv,light))*(1.+.55*crest);
       halo+=lightShafts(uv);`
 
 const toneAndAlpha=`

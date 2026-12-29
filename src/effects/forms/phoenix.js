@@ -1,19 +1,20 @@
 import {DataUtils,Vector2,Vector3} from 'three'
 import {gritTile} from '../../core/matter/grit.js'
-import {BIRD,FLOWN,birdBody,birdBodyPaint,birdFlights,birdMantle,birdPath,birdPlace,birdSpine,clockOf,copiesOf,detailOf,dice,gainOf,groundBlow,mantleShape,mark,paletteOf,phoenixLight,phoenixPicture,richFire,richPlumage,richPlume,sealInk,strikes,strokes,sun,surface,tornFire,vanes,FIRE} from '../../core/formKit/index.js'
+import {BIRD,FLOWN,birdAir,birdBody,birdBodyPaint,birdFlights,birdMantle,birdPath,birdPlace,birdSpine,clockOf,copiesOf,detailOf,dice,gainOf,groundBlow,mantleShape,mark,paletteOf,phoenixLight,phoenixPicture,richFire,richPlumage,richPlume,sealInk,strikes,strokes,sun,surface,tornFire,vanes,FIRE} from '../../core/formKit/index.js'
 
 // The summoning, told in shots: a burning feather falls out of the sky and
 // sets a circle alight. Out of the circle a bud of wings grows, feather by
-// feather, each drawn by a front of golden lace, and tears open. Three heavy
-// strokes throw the bird up into the night, where the fire it drags along runs into one
-// point, falls in and bursts to a sun. In front of it it shows itself whole:
+// feather, each drawn by a front of golden lace, and tears open. One stroke
+// throws the bird off the spot. It tears round the valley with a wing at the
+// ground, shoots up with its wings laid back and stops dead: the air it brought
+// along goes on as a ring, and out of the blow a sun bursts. In front of it it shows itself whole:
 // the light of the sun goes over into its wings, and it cries. Then it tips over
 // and falls into the circle, or into the `prey` that a combat gives it: the
 // body first, the wings after it, and the sun is drawn down with them. What is
 // left is ash, and out of the ash one burning feather rises to where the first
 // one came from.
 // All moments below are seconds of that take.
-const {take:TAKE,lands:LANDS,rises:RISES,opens:OPENS,climbs:CLIMBS,soars:SOARS,bursts:BURSTS,shows:SHOWS,cries:CRIES,leaves:LEAVES,hits:HITS,reborn:REBORN}=BIRD
+const {take:TAKE,lands:LANDS,rises:RISES,opens:OPENS,climbs:CLIMBS,soars:SOARS,stops:STOPS,bursts:BURSTS,shows:SHOWS,cries:CRIES,leaves:LEAVES,hits:HITS,reborn:REBORN}=BIRD
 const at=seconds=>seconds/TAKE,S=TAKE.toFixed(1),n2=x=>x.toFixed(2)
 export function plan(seed){
   const roll=dice(seed)
@@ -44,9 +45,8 @@ export function quillsOf({roll,size,count},{vane,slims},level){
 // How it holds itself on its way.
 const flight=birdPath+`
 const float HIT=${n2(HITS)};
-uniform float tall;
 // The bird itself is built around its shoulders.
-vec3 inWorld(vec3 p,float T){return birdAt(T)+birdTurned(T,(p-vec3(0.,2.35,0.))*tall);}
+vec3 inWorld(vec3 p,float T){return birdAt(T)+birdTurned(T,(p-vec3(0.,2.35,0.))*tallAt(T));}
 // A pair swings open past its end and settles.
 float openAt(float k,float T){float u=(T-${n2(OPENS)}-.13*k)/.85;return u<=0.?0.:1.-exp(-3.1*u)*cos(3.3*u);}
 // The body strains towards the ground.
@@ -59,7 +59,7 @@ vec2 cryAt(float T){
 // Closed wings go round the body like a cloak and meet in front of it.
 vec3 cloaked(vec3 p,float k,float T){
   // It closes them once more while it shoots up.
-  float shut=max(1.-min(1.,openAt(k,T)),.62*smoothstep(${n2(SOARS)},${n2(SOARS+.6)},T)*(1.-smoothstep(${n2(SHOWS-.02)},${n2(SHOWS+.55)},T-.07*k))),c=.98*shut;
+  float shut=max(1.-min(1.,openAt(k,T)),.62*smoothstep(${n2(SOARS)},${n2(SOARS+.42)},T)*(1.-smoothstep(${n2(STOPS-.07)},${n2(STOPS+.10)},T-.03*k))),c=.98*shut;
   if(c<.01)return p;
   float narrow=mix(1.,(.18+.95*pow(smoothstep(-1.6,2.1,p.y),.8))*(1.-.72*smoothstep(2.4,4.7,p.y)),shut);
   return vec3(sin(p.x*c)/c*narrow,p.y+shut*(.2-.55*k),(p.z+(1.-cos(p.x*c))/c-.9*shut)*narrow+(p.x>0.?.05:0.)*shut);
@@ -198,29 +198,24 @@ float powerOf(vec4 seat,vec4 trait,float v){
   float T=life*${S};
   if(seat.x>2.5){
     warm=-.3+.12*v;
-    return smoothstep(0.,.45,v)*.85*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*smoothstep(${n2(LEAVES+.7)},${n2(HITS-.4)},T))*(1.-.6*smoothstep(${n2(CLIMBS+.5)},${n2(SOARS-.2)},T)*(1.-smoothstep(${n2(SHOWS)},${n2(SHOWS+.6)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
+    return smoothstep(0.,.45,v)*.85*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*smoothstep(${n2(LEAVES+.7)},${n2(HITS-.4)},T))*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
   }
   if(T<2.6||T>${HITS.toFixed(2)})return 0.;
   if(seat.x<1.5){warm=.12*smoothstep(${n2(LEAVES+.6)},${n2(HITS-.35)},T);return smoothstep(3.2,4.1,T);}
   warm=-.1+.32*(1.-v);
-  return smoothstep(${n2(LEAVES+.75)},${n2(HITS-.3)},T)*(.80-.34*v)*smoothstep(0.,.06,v);
+  return max(smoothstep(${n2(LEAVES+.75)},${n2(HITS-.3)},T),.8*smoothstep(${n2(SOARS+.12)},${n2(SOARS+.4)},T)*(1.-smoothstep(${n2(STOPS-.05)},${n2(STOPS+.04)},T)))*(.80-.34*v)*smoothstep(0.,.06,v);
 }
 `
 // Flames on the ground. seat: angle, radius, moment it catches, number.
 // trait.w 1: what burns on in the crater, 2: the wave that runs out when the
-// wings open and again when the bird strikes, 3: what the blow throws up.
+// wings open and again when the bird strikes.
 const circleFlame=`uniform float life,heading;
 uniform vec3 prey;
 vec3 wayOf(float v){
   float T=life*${S};
-  if(trait.w>2.5){
-    // Out of the blow and over, each on a throw of its own.
-    float s=max(0.,T-${n2(HITS)}-.05*trait.y),u=max(0.,s-(.10+.12*trait.x)*v),far1=(4.+11.*seat.y)*(1.-exp(-4.5*u)),up=(8.+9.*trait.y)*(1.-.5*seat.y);
-    return prey+vec3(cos(seat.x)*far1,.5+up*(1.-exp(-5.5*u))-4.*u*u,sin(seat.x)*far1)+wander(u*3.+trait.x*9.,seat.w*5.)*.5*u;
-  }
   if(trait.w>1.5){
-    bool last=T>13.;
-    float s=max(0.,T-(last?${(HITS+.06).toFixed(2)}:T>7.?${n2(CLIMBS+.12)}:${(OPENS+.14).toFixed(2)})),far1=(last?14.:10.)*(1.-exp(-2.*s))*(.92+.16*trait.x)+2.4,a=seat.x+heading*v*.12;
+    bool last=T>${n2(HITS)};
+    float s=max(0.,T-(last?${(HITS+.06).toFixed(2)}:T>${n2(CLIMBS)}?${n2(CLIMBS+.12)}:${(OPENS+.14).toFixed(2)})),far1=(last?14.:10.)*(1.-exp(-2.*s))*(.92+.16*trait.x)+2.4,a=seat.x+heading*v*.12;
     return (last?prey*vec3(1.,0.,1.):vec3(0.))+vec3(cos(a)*(far1-1.2*v),.02+(last?3.:2.2)*(.6+.8*trait.y)*v*exp(-.7*s),sin(a)*(far1-1.2*v))+wander(life*20.-v+trait.y*9.,seat.w*5.)*.35*v;
   }
   // Before the bird comes the fire is drawn in and up, under the dive it reaches for it.
@@ -229,14 +224,13 @@ vec3 wayOf(float v){
   float r=seat.y+push*v*1.8-(1.9*pull+1.1*meet)*v*(.5+.5*v),h=(trait.w>.5?1.7:1.25)*(.6+.8*trait.x)*(1.-.45*push+1.9*pull+1.3*meet);
   return (trait.w>.5?prey:vec3(0.))+vec3(cos(a)*r,.02+h*v,sin(a)*r)+wander(life*18.-v*.8+trait.y*9.,seat.w*5.)*.2*v;
 }
-float girthOf(float v){float T=life*${S};return (trait.w>2.5?1.0*smoothstep(-.15,.25,v)*(1.-.5*v):trait.w>1.5?.95:trait.w>.5?.6:.36-.1*smoothstep(2.1,3.2,T)*(1.-smoothstep(3.9,4.2,T))*v)*(.7+.6*trait.z);}
+float girthOf(float v){float T=life*${S};return (trait.w>1.5?.95:trait.w>.5?.6:.36-.1*smoothstep(2.1,3.2,T)*(1.-smoothstep(3.9,4.2,T))*v)*(.7+.6*trait.z);}
 `
 const circlePower=`uniform float life,pattern;
 uniform vec3 prey;
 float powerOf(vec4 seat,vec4 trait,float v){
   float T=life*${S},on=smoothstep(seat.z,seat.z+.25,T);
-  if(trait.w>2.5){float s=T-${n2(HITS)}-.05*trait.y;warm=.12-.5*s;return s<=0.||s>.95||prey.y>.5?0.:smoothstep(0.,.05,s)*smoothstep(.95,.35,s+.25*v)*(dot(prey,prey)>.01?.5:1.);}
-  if(trait.w>1.5){float s=T>13.?(T-${(HITS+.06).toFixed(2)})/1.25:T>7.?(T-${n2(CLIMBS+.12)})/1.05:(T-${(OPENS+.14).toFixed(2)})/1.05;return s<=0.||s>=1.?0.:smoothstep(0.,.08,s)*smoothstep(1.,.35,s+.2*v)*(T>13.&&dot(prey,prey)>.01?.5:1.);}
+  if(trait.w>1.5){float s=T>${n2(HITS)}?(T-${(HITS+.06).toFixed(2)})/1.25:T>${n2(CLIMBS)}?(T-${n2(CLIMBS+.12)})/1.05:(T-${(OPENS+.14).toFixed(2)})/1.05;return s<=0.||s>=1.?0.:smoothstep(0.,.08,s)*smoothstep(1.,.35,s+.2*v)*(T>${n2(HITS)}?dot(prey,prey)>.01?.5:0.:1.);}
   // On top of a barrier nothing is left to burn.
   if(trait.w>.5)return prey.y>.5?0.:on*(1.-smoothstep(${n2(HITS+1.5)}+.8*trait.y,${n2(HITS+2.5)}+.7*trait.y,T));
   // Drawn together it glows through instead of closing to a wall.
@@ -289,7 +283,7 @@ vec4 mark(vec2 p,float r,float a){
 // fire that the bird drags up runs into a white spark there, the spark falls in
 // and bursts. Its light goes over into the open wings, its corona flares under
 // the cry and everything it has left is given to the dive.
-const SUN=13.5,KINDLED=BURSTS-1.15
+const SUN=13.5,KINDLED=BURSTS-.66
 const sky=`
 uniform vec3 summit;
 vec3 sunAt(vec3 eye){vec2 d=normalize(summit.xz-eye.xz+vec2(1e-4));return vec3(summit.x+d.x*27.,summit.y+4.4,summit.z+d.y*27.);}
@@ -321,8 +315,8 @@ vec3 spot(float k,float t){
 `
 export default function phoenix(group,recipe){
   const form=plan(recipe.seed),{roll,tails,signs,star,direction,path,debris,climb,dive}=form,detail=detailOf(recipe),clock=clockOf(recipe),prey=recipe.prey??new Vector3(),wings=wingsOf(form),{vane,slims,pairs,reach}=wings
-  const tall=TALL,flights=birdFlights({heading:direction,climb,dive,pairs,reach,tall},recipe.places??[prey]),first=flights.to(recipe.places?.[0]??prey)
-  const own={lively:{value:path*(recipe.turbulence??1)*.6},pace:{value:4},slender:{value:slims[0]},second:{value:TAKE},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:direction},prey:{value:prey},tall:{value:tall},
+  const tall=TALL,air=recipe.prey?{wide:.45,grow:0}:{wide:1,grow:.36},flights=birdFlights({heading:direction,climb,dive,...air,pairs,reach,tall},recipe.places??[prey]),first=flights.to(recipe.places?.[0]??prey)
+  const own={lively:{value:path*(recipe.turbulence??1)*.6},pace:{value:4},slender:{value:slims[0]},second:{value:TAKE},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:direction},prey:{value:prey},tall:{value:tall},grow:{value:air.grow},
     strokes:{value:strokes.map(([a,b,c])=>new Vector3(at(a),at(b),c))},bodyMap:{value:first.bodyMap},wingMap:{value:first.wingMap},summit:{value:first.summit}}
   const uniforms={...paletteOf(recipe),...clock.uniforms,pattern:{value:form.pattern},uGrit:{value:gritTile()},...own}
   const quills=quillsOf(form,wings,detail.level)
@@ -335,15 +329,14 @@ export default function phoenix(group,recipe){
   tornFire(group,{name:'Flames of the bird',uniforms,detail,way:birdFlame,power:birdPower,long:2.6,run:44,soot:.6,order:4,steps:[30,18,10],
     rows:[...Array.from({length:4*each},(_,i)=>[[3,i%2*2-1,.3+.7*((i>>1)+roll.range(.2,.8))/(2*each),i+31],[roll.next(),roll.next(),roll.next(),roll.next()]]),...Array.from({length:n},(_,i)=>{const kind=i<tails?0:i<tails+crests?1:2,k=kind===0?2*i/(tails-1)-1:kind===1?2*(i-tails)/(crests-1)-1:2*(i-tails-crests)/wraps
       return [[kind,k,0,i+1],[roll.next(),roll.next(),roll.next(),roll.next()]]})]})
-  const ring=detail.pick(30,22,12),left=detail.pick(12,8,5),wave=detail.pick(40,28,16),jets=detail.pick(26,16,8)
-  tornFire(group,{name:'Flames of the circle',uniforms,detail,way:circleFlame,power:circlePower,long:1.7,run:46,torn:1.1,soot:.6,steps:[20,14,8],rows:Array.from({length:ring+left+wave+jets},(_,i)=>{
-    if(i>=ring+left+wave)return [[i*2.4+roll.range(-.5,.5),roll.next(),0,i+1],[roll.next(),roll.next(),roll.next(),3]]
+  const ring=detail.pick(30,22,12),left=detail.pick(12,8,5),wave=detail.pick(40,28,16)
+  tornFire(group,{name:'Flames of the circle',uniforms,detail,way:circleFlame,power:circlePower,long:1.7,run:46,torn:1.1,soot:.6,steps:[20,14,8],rows:Array.from({length:ring+left+wave},(_,i)=>{
     if(i>=ring+left)return [[(i-ring-left+roll.range(-.4,.4))/wave*6.2832,0,0,i+1],[roll.next(),roll.next(),roll.next(),2]]
     if(i>=ring)return [[roll.range(0,6.283),roll.range(.3,3.4),HITS+roll.range(.1,.5),i+1],[roll.next(),roll.next(),roll.next(),1]]
     const a=(i+roll.range(-.3,.3))/ring*6.2832,near=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))/Math.PI
     return [[a,3.35*roll.range(.96,1.05),LANDS+.35+.45*near,i+1],[roll.next(),roll.next(),roll.next(),0]]
   })})
-  const a=gainOf(group,recipe,form,{spots:places,style:FIRE,colors:own}),beat=strokes.slice(0,3).map(([from,long])=>from+.6*long)
+  const a=gainOf(group,recipe,form,{spots:places,style:FIRE,colors:own}),beat=strokes.slice(0,2).map(([from,long])=>from+.6*long)
   // The mist of an arena catches this light and brightens it.
   const force=recipe.prey?.3:1
   strikes(a,[{at:at(HITS),radius:13,power:.85*force},{at:at(HITS+.16),radius:16,power:.9*force}],{gather:0,bells:null,span:1,extra:[
@@ -364,7 +357,7 @@ vec3 wayOf(float v){
     if(out1>.5){
       // Down a drain: wide where they leave the bird, in one point at the end.
       float a=trait.x*6.2832+heading*(5.5+trait.w)*q*q,wide=4.6*(1.-q)*smoothstep(.1,.55,q)*(.6+.8*trait.y);
-      return mix(quillAt(0.,.9+.1*trait.z,trait.x<.5?-1.:1.,min(T,${n2(SOARS+.1)})-.2*v,1.),sunAt(eyePoint()),q*q*(3.-2.*q))+vec3(cos(a),sin(a),0.)*wide+wander(q*.6+trait.x*9.,seat.w*7.)*.4*(1.-q)*q;
+      return mix(quillAt(0.,.9+.1*trait.z,trait.x<.5?-1.:1.,min(T,${n2(STOPS-.1)})-.2*v,1.),sunAt(eyePoint()),q*q*(3.-2.*q))+vec3(cos(a),sin(a),0.)*wide+wander(q*.6+trait.x*9.,seat.w*7.)*.4*(1.-q)*q;
     }
     // All of it turns the same way round while it is drawn in, like water in a drain.
     float a=trait.x*6.2832+heading*(1.5+trait.w)*q*q;
@@ -391,7 +384,7 @@ float powerOf(vec4 seat,vec4 trait,float v){
   if(seat.x>2.5)warm=-.26;
   if(seat.x>2.5)return u<0.||u>1.?0.:smoothstep(0.,.12,u)*smoothstep(1.,.75,u)*(1.-.5*v);
   // While it turns with closed wings nothing may lie across the bird.
-  float calm=smoothstep(${n2(CLIMBS+.6)},${n2(SOARS)},T)*(1.-smoothstep(${n2(SHOWS+.45)},${n2(SHOWS+1)},T));
+  float calm=smoothstep(${n2(SOARS-.1)},${n2(SOARS+.2)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.7)},T));
   if(seat.x>1.5)return .85*(1.-.92*calm)*smoothstep(0.,.4,T-${(OPENS+1).toFixed(2)}-.54*trait.x)*(1.-smoothstep(${(HITS-.1).toFixed(2)},${(HITS+.2).toFixed(2)},T))*(1.-v);
   if(seat.x<.5)return u<0.||u>1.?0.:smoothstep(0.,.15,u)*smoothstep(1.,.6,u);
   return smoothstep(${n2(CLIMBS)},${n2(CLIMBS+.5)},T)*(1.-.75*calm)*(1.-.8*smoothstep(${n2(SHOWS)},${n2(SHOWS+.8)},T)+.8*smoothstep(${n2(LEAVES+.2)},${n2(LEAVES+.8)},T))*(1.-smoothstep(${(HITS-.05).toFixed(2)},${(HITS+.4).toFixed(2)},T))*(1.-.6*v);
@@ -400,9 +393,25 @@ float powerOf(vec4 seat,vec4 trait,float v){
     const {roll}=a,j=i>>1,free=[roll.next(),roll.next(),roll.next(),roll.next()]
     // The third number also sets the width: those of the sun are twice as
     // broad and stand all round its edge.
-    if(i%2)return [j%3===2?[4,KINDLED-.5+roll.range(0,.6),1.02,i+1]:[3,LEAVES+.1+roll.range(0,.85),roll.range(.8,1.05),i+1],[(j*.618+.12*free[0])%1,free[1],.6+2*free[2],free[3]]]
+    if(i%2)return [j%3===2?[4,KINDLED-.25+roll.range(0,.3),.62,i+1]:[3,LEAVES+.1+roll.range(0,.85),roll.range(.8,1.05),i+1],[(j*.618+.12*free[0])%1,free[1],.6+2*free[2],free[3]]]
     return [j%5>2?[2,0,j%2*2-1,i+1]:[j%5%2,2.25+roll.range(0,1.2),roll.range(.8,1.1),i+1],free]
   })})
+  // What burned along behind it does not stop with it: the fire flies on, past
+  // the wings, up and to all sides, and goes out on its way.
+  tornFire(group,{name:'Fire that flies on',uniforms,detail,long:5,run:30,torn:1.25,soot:.75,steps:[30,18,10],way:'uniform float life;\n'+places+`
+vec3 wayOf(float v){
+  float t=max(0.,life*${S}-${n2(STOPS-.03)}-.17*v),a=trait.x*6.2832,far=(1.-exp(-3.4*t))/3.4*(30.+34.*trait.z);
+  vec3 out1=normalize(vec3(cos(a)*(.7+.6*trait.y),.42+.75*trait.w,sin(a)*.8+.30));
+  return quillAt(0.,.12+.8*trait.y,seat.x,${n2(STOPS+.03)},.7)+out1*far+wander(t*1.4+trait.x*9.,seat.w*7.)*(.5+1.8*t)*t-vec3(0.,2.6*t*t,0.);
+}
+float girthOf(float v){return (.42+.75*trait.w)*smoothstep(-.1,.25,v)*(1.-.55*v);}
+`,power:`uniform float life,pattern;
+float powerOf(vec4 seat,vec4 trait,float v){
+  float u=(life*${S}-${n2(STOPS-.03)})/(.75+.5*trait.z);
+  warm=.10-.55*u;
+  return u<0.||u>1.?0.:smoothstep(0.,.07,u)*(1.-u)*(1.-.45*v)*1.15;
+}
+`,rows:Array.from({length:detail.pick(38,24,12)},(_,i)=>[[i%2*2-1,0,0,i+1],[(i*.618+.2*roll.next())%1,roll.next(),roll.next(),roll.next()]])})
   // Dust under the first stroke of the climb.
   a.puffs({spot:1,at:[CLIMBS+.1].map(at),span:2.1,count:20,push:[9.5,1.4,2.4],dark:true,dense:.5})
   a.sparks([{mode:'shed',spot:2,at:[0,at(LANDS)],count:debris*.13,span:1.3},{mode:'burst',spot:1,at:at(LANDS),count:debris*.07,span:1},{mode:'rise',spot:1,at:at(1.9),count:debris*.12,span:2},
@@ -410,14 +419,15 @@ float powerOf(vec4 seat,vec4 trait,float v){
     {mode:'burst',spot:1,at:at(HITS),count:debris*.42,span:2.3},{mode:'rise',spot:1,at:at(HITS+.05),count:debris*.12,span:2.2}],
   {throwOf:[16,.85,8,.25],shedOf:[1.1,.12,1.4,.4],airOf:[3.6,4.4,1,.8],stretch:8,grain:[.014,.046]})
   // In a combat the hit belongs to the combat: its smoke, its crater.
-  const blow=recipe.prey?null:groundBlow(group,{roll,uniforms,detail,take:TAKE,hits:HITS})
-  const bird=new Vector3(),flown={heading:direction,climb,dive}
+  const blow=recipe.prey?null:groundBlow(group,{roll,uniforms,detail,take:TAKE,hits:HITS,reach:13,thrown:26,mass:{reach:15.5,low:10,high:7,lasts:3.1,dark:'vec3(.0050,.0040,.0045)',pale:'vec3(.034,.028,.028)',sky:'vec3(.80,.78,.90)',cool:.62,char:1.05}}),air1=recipe.prey?null:birdAir(group,{roll,uniforms,detail,summit:own.summit.value,prey})
+  const bird=new Vector3(),flown={heading:direction,climb,dive,...air}
   const tick=a.with(t=>{
     clock.tick(t)
     const T=clock.uniforms.life.value*TAKE
     blow?.(T)
     if(!recipe.prey){
       birdPlace(Math.max(FLOWN.from,Math.min(T,HITS)),flown,prey,bird)
+      air1(T,bird)
       group.userData.light=phoenixLight(T,bird,own.summit.value,prey)
       group.userData.picture=phoenixPicture(T,own.summit.value,prey)
     }
@@ -432,7 +442,7 @@ float powerOf(vec4 seat,vec4 trait,float v){
 // What one bird is, as plain numbers: its flight, its feathers and all that the
 // seed decides. An exporter draws it in another engine from this.
 phoenix.record=({seed,colors})=>{
-  const form=plan(seed),wings=wingsOf(form),flights=birdFlights({heading:form.direction,climb:form.climb,dive:form.dive,pairs:wings.pairs,reach:wings.reach,tall:TALL},[]),prey=new Vector3(),{bodyMap,wingMap,summit}=flights.to(prey)
+  const form=plan(seed),wings=wingsOf(form),flights=birdFlights({heading:form.direction,climb:form.climb,dive:form.dive,wide:1,pairs:wings.pairs,reach:wings.reach,tall:TALL},[]),prey=new Vector3(),{bodyMap,wingMap,summit}=flights.to(prey)
   const {data,width}=bodyMap.image,nodes=wingMap.image.data,four=(from,i)=>[...from.subarray(i*4,i*4+4)]
   flights.dispose()
   return {seed,colors,moments:{...BIRD},strokes,heading:form.direction,pairs:form.count,tails:form.tails,signs:form.signs,star:[form.star,form.star>6?3:2],storm:storms[form.sun],slender:wings.slims[0],tall:TALL,summit:summit.toArray(),

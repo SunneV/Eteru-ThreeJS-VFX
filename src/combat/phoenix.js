@@ -11,7 +11,7 @@ export function layCircle(e,seed,stance,yaw){
   e.circle=new T.Vector3(stance[0]+Math.sin(yaw)*5.2,0,stance[2]+Math.cos(yaw)*5.2)
   e.prey=e.landing.clone().sub(e.circle)
   const {direction,climb,dive}=birdOf(seed)
-  e.bird={heading:direction,climb,dive}
+  e.bird={heading:direction,climb,dive,wide:.45}
   return e.origin.copy(e.circle).setY(5.9)
 }
 export const birdPoint=(e,t,out)=>birdPlace(birdSeconds(e,t),e.bird,e.prey,out).add(e.circle)

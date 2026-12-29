@@ -17,6 +17,23 @@ export const contactStreak=/* glsl */`
   }
 `
 
+// Pressed air bends what lies behind it. ripple: where it started, how far its
+// front has run in heights of the picture, how strong it is.
+export const pressedAir=/* glsl */`
+  uniform vec4 ripple;
+  float crest;
+  vec2 rippled(vec2 uv){
+    crest=0.;
+    if(ripple.w<.0004||alphaMode>.5)return uv;
+    vec2 shape=vec2(inv.y/inv.x,1.),d=(uv-ripple.xy)*shape;
+    float r=length(d)+1e-4,x=(r-ripple.z)/(.022+.085*ripple.z);
+    // Steep in front, a long soft back, and a second weaker one that follows.
+    float front=x>0.?exp(-x*x*3.4):exp(-x*x*.55),y=x+3.1,after=exp(-y*y*.9)*.35;
+    crest=front*smoothstep(.004,.03,ripple.w);
+    return uv-d/r/shape*ripple.w*(front-after)*smoothstep(0.,.05,r);
+  }
+`
+
 // The surroundings of a spell go dark, the spell itself does not. What shines
 // is told from what is lit by how bright it is before the exposure.
 export const surroundings=/* glsl */`

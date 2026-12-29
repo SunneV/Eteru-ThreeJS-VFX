@@ -33,12 +33,12 @@ test('a narrow screen widens the lens and leaves the camera in front of the moun
     const camera=new PerspectiveCamera(37,aspect,.1,200),target=new Vector3(0,1.5,0)
     camera.position.set(0,3.34,13.16);camera.lookAt(target)
     let shot
-    createDirector(camera)({form,duration:17.4,viewMode:'cinema',shot:'auto',style:'film'},seconds,target,()=>{
+    createDirector(camera)({form,duration:18.6,viewMode:'cinema',shot:'auto',style:'film'},seconds,target,()=>{
       shot={place:camera.position.clone(),width:Math.tan(camera.fov*Math.PI/360)*aspect}
     })
     return shot
   }
-  for(const form of viewedForms)for(const seconds of [5.4,8.8,9.9,13.4]){
+  for(const form of viewedForms)for(const seconds of [5.4,8.8,10.6,14.2]){
     const wide=seen(form,16/9,seconds),square=seen(form,.6,seconds)
     for(const aspect of [9/16,9/19.5]){
       const tall=seen(form,aspect,seconds)

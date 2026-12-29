@@ -20,7 +20,7 @@ export function createBlast(group,{tones,compact=false,reach=7,pace=.6,seed=1,ma
   root.name='Blast'
   group.add(root)
   createRubble(root,slots,tones,compact,n,skin)
-  createPlume(root,slots,tones,compact,n,before)
+  if(matter.plume!==false)createPlume(root,slots,tones,compact,n,before)
   if(n.dome)createDome(root,slots,tones,compact,n,{type:'orb',power:'ultimate'})
   const clock=age=>age*pace+(1-pace)*.32*(1-Math.exp(-age/.32)),fed=hold?clock(hold):0
   // `age` in seconds since the blow, `at` its place in the space of the group.

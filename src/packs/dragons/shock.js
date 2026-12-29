@@ -1,0 +1,26 @@
+import {Vector3} from 'three'
+import {createPressure} from '../../core/matter/pressure.js'
+import {STORM,held} from './timing.js'
+
+// The air that the dragon presses: a wave runs out where it throws its wings
+// open against its own fall, where its breath tears the ground open, where the
+// ball goes off, where it lands and where it roars. A thin shell of it shines,
+// and the picture behind it bends, see `ripple` of the film.
+const {opens,widens,spent,slams,roars,leaps}=STORM
+export const STOPS=opens+.16
+// [second, metres of the shell, its power, seconds, metres a second of the bend, how strong it is, height]
+const waves=[[STOPS,21,1.15,.95,34,.046],[widens+.02,20,.8,.6,38,.030,1],[spent+.03,31,1,.85,46,.050,2],[slams,24,.5,.6,36,.040,.8],[roars+.06,24,.55,.9,30,.026],[leaps+.16,13,.6,.6,22,.018,1]]
+export function stormShock(group,{uniforms,detail,flight}){
+  const at=waves.map(([t,,,,,,y])=>y===undefined?flight.place(t,new Vector3()):new Vector3(0,y,t===slams?.4:1.5))
+  // Out of its throat, not out of its belly.
+  at[4].set(0,4.6,3.2)
+  const press=createPressure(group,{uniforms,detail,waves:waves.map(([t,size,power,lasts])=>({at:t,size,power,lasts})),look:{pale:'vec3(.13,.17,.21)',tone:'mix(body,vec3(.86,.95,1.),.6)',shine:.85}})
+  // What the film has to bend now, in metres of the dragon.
+  return T=>{
+    press(T,(i,place)=>place.copy(at[i]))
+    const i=waves.findLastIndex(w=>w[4]&&T>=w[0])
+    if(i<0)return null
+    const [from,,,,fast,power]=waves[i],age=T-from
+    return {at:at[i].toArray(),radius:1.2+fast*(1-Math.exp(-age*1.5))/1.5,power:power*held(age/.03)*Math.exp(-age*3.4)}
+  }
+}
