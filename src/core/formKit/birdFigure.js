@@ -1,8 +1,10 @@
+import {DoubleSide} from 'three'
 import {heat} from '../matter/fire.js'
 import {BIRD,birdPath,strokes} from './birdPath.js'
 import {birdBodyOf,birdMantle} from './birdBody.js'
+import {birdHood,birdSkull,headPaint,headPose,hoodShape} from './birdHead.js'
 import {richFire,richPlumage,richPlume} from './firebird.js'
-import {copiesOf,surface} from './parts.js'
+import {bodies,copiesOf,surface} from './parts.js'
 import {vanes} from './flameWings.js'
 import {tornFire} from './tornFire.js'
 
@@ -33,7 +35,9 @@ export function quillsOf({roll,size,count},{vane,slims},level){
 // light of a sun behind it (sunlit).
 export function birdFigureOf(marks,{way=birdPath,beats=strokes.length,acts}={}){
 const {take:TAKE,lands:LANDS,rises:RISES,opens:OPENS,soars:SOARS,stops:STOPS,bursts:BURSTS,shows:SHOWS,cries:CRIES,leaves:LEAVES,hits:HITS,reborn:REBORN}=marks
-const S=TAKE.toFixed(1),n2=x=>x.toFixed(2),{birdSpine,birdBody,birdBodyPaint,mantleShape}=birdBodyOf(marks,acts)
+// From second a to second b of the take. A moment that never comes gives no
+// light: `smoothstep` turned round would give all of it, always.
+const S=TAKE.toFixed(1),n2=x=>x.toFixed(2),from=(a,b)=>b>a?`smoothstep(${n2(a)},${n2(b)},T)`:'0.',{birdSpine,birdBodyPaint,mantleShape,cryOf}=birdBodyOf(marks,acts)
 // How it holds itself on its way.
 const flight=way+`
 const float HIT=${n2(HITS)};
@@ -122,10 +126,10 @@ vec3 surface(vec2 u){
 }
 `
 // What lies on the body, see birdBody.js.
-const mantle='uniform float life,lively;\n'+flight+mantleShape+`
+const mantle='uniform float life,lively;\n'+flight+mantleShape+hoodShape+`
 vec3 surface(vec2 u){
   float T=life*${S};
-  return T<${n2(OPENS-.4)}||T>HIT?vec3(0.,-9.,0.):inWorld(mantle(u,T),T-(trait.y>1.?.10+.14*flies(T):.05*flies(T))*u.y);
+  return T<${n2(OPENS-.4)}||T>HIT?vec3(0.,-9.,0.):seat.z>6.5?hood(u,T):inWorld(mantle(u,T),T-(trait.y>1.?.10+.14*flies(T):.05*flies(T))*u.y);
 }
 `
 const sunlit=acts?.sunlit??`float sunlit(float T){return smoothstep(${n2(SHOWS)},${n2(SHOWS+.6)},T)*(1.-smoothstep(${n2(LEAVES+.2)},${n2(LEAVES+.9)},T));}`
@@ -190,26 +194,27 @@ float powerOf(vec4 seat,vec4 trait,float v){
   float T=life*${S};
   if(seat.x>2.5){
     warm=-.3+.12*v;
-    return smoothstep(0.,.45,v)*.85*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*smoothstep(${n2(LEAVES+.7)},${n2(HITS-.4)},T))*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
+    return smoothstep(0.,.45,v)*.62*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*${from(LEAVES+.7,HITS-.4)})*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
   }
   if(T<2.6||T>${HITS.toFixed(2)})return 0.;
-  if(seat.x<1.5){warm=.12*smoothstep(${n2(LEAVES+.6)},${n2(HITS-.35)},T);return smoothstep(3.2,4.1,T);}
+  // The crest leaves the skull before it burns, so it never lies over the face.
+  if(seat.x<1.5){warm=.12*${from(LEAVES+.6,HITS-.35)};return smoothstep(3.2,4.1,T)*(seat.x<.5?1.:.62*smoothstep(.12,.42,v));}
   warm=-.1+.32*(1.-v);
-  return max(smoothstep(${n2(LEAVES+.75)},${n2(HITS-.3)},T),.8*smoothstep(${n2(SOARS+.12)},${n2(SOARS+.4)},T)*(1.-smoothstep(${n2(STOPS-.05)},${n2(STOPS+.04)},T)))*(.80-.34*v)*smoothstep(0.,.06,v);
+  return max(${from(LEAVES+.75,HITS-.3)},.8*smoothstep(${n2(SOARS+.12)},${n2(SOARS+.4)},T)*(1.-smoothstep(${n2(STOPS-.05)},${n2(STOPS+.04)},T)))*(.56-.30*v)*smoothstep(0.,.06,v);
 }
 `
-return {flight,quillEnd,birdFlame,birdPower,sunlit,feather,mantle,flame,body:'uniform float life;\n'+flight+birdBody,bodyPaint:birdBodyPaint(sunlit)}
+return {flight,quillEnd,birdFlame,birdPower,sunlit,feather,mantle,flame,head:headPose(flight+birdSpine,marks),headPaint:headPaint({...marks,sunlit,cryOf,trunk:birdBodyPaint})}
 }
 export const phoenixFigure=birdFigureOf(BIRD)
 
 // Puts a figure into a group. tails: how many plumes hang from it.
 export function birdFigure(group,{figure=phoenixFigure,roll,uniforms,detail,quills,tails}){
-  surface(group,{name:'Body',columns:detail.pick(28,18,10),rows:detail.pick(88,54,28),closed:true,uniforms,detail,shape:figure.body,paint:figure.bodyPaint})
-  const skin=birdMantle(roll,detail.level)
+  bodies(group,{name:'Body and head',side:DoubleSide,geometry:birdSkull(detail.level).clone(),uniforms,detail,pose:figure.head,paint:figure.headPaint})
+  const skin=[...birdMantle(roll,detail.level),...birdHood(roll,detail.level)]
   surface(group,{name:'Mantle',columns:detail.pick(4,3,2),rows:detail.pick(8,5,3),copies:copiesOf(skin.length,i=>skin[i]),uniforms,detail,shape:figure.mantle,paint:figure.flame})
   surface(group,{name:'Feathers of fire',columns:detail.pick(4,3,2),rows:detail.pick(12,7,4),copies:copiesOf(quills.length,i=>quills[i]),uniforms,detail,shape:figure.feather,paint:figure.flame,transparent:true})
-  const wraps=detail.pick(9,7,4),crests=detail.pick(7,5,3),n=tails+crests+wraps,each=detail.pick(9,6,3)
-  tornFire(group,{name:'Flames of the bird',uniforms,detail,way:figure.birdFlame,power:figure.birdPower,long:2.6,run:44,soot:.6,order:4,steps:[30,18,10],
+  const wraps=detail.pick(6,5,3),crests=detail.pick(6,4,3),n=tails+crests+wraps,each=detail.pick(6,4,2)
+  tornFire(group,{name:'Flames of the bird',uniforms,detail,way:figure.birdFlame,power:figure.birdPower,long:2.6,run:44,soot:.28,order:4,steps:[30,18,10],
     rows:[...Array.from({length:4*each},(_,i)=>[[3,i%2*2-1,.3+.7*((i>>1)+roll.range(.2,.8))/(2*each),i+31],[roll.next(),roll.next(),roll.next(),roll.next()]]),...Array.from({length:n},(_,i)=>{const kind=i<tails?0:i<tails+crests?1:2,k=kind===0?2*i/(tails-1)-1:kind===1?2*(i-tails)/(crests-1)-1:2*(i-tails-crests)/wraps
       return [[kind,k,0,i+1],[roll.next(),roll.next(),roll.next(),roll.next()]]})]})
 }

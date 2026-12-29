@@ -46,7 +46,7 @@ vec3 plume(vec2 u){
   way.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*way.xy;
   vec3 across=normalize(cross(vec3(0.,0.,1.),way)+vec3(0.,1e-3,0.)),up=cross(way,across);
   float vane=pow(max(0.,sin(3.1416*pow(v*.95+.03,point))),.52);
-  float x=(u.x-.5)*trait.z*root.w*(.3+.7*g)*(.1+.9*vane)*(u.x<.5?.8:1.2);
+  float x=(u.x-.5)*trait.z*root.w*(.3+.7*g)*(.1+.9*vane)*mix(.22,1.,sqrt(min(1.,v*6.5)))*(u.x<.5?.8:1.2);
   vec3 lick=wander(life*3.*pace-v*.7+id*3.,id*31.)*lively*v*v*tall;
   vec3 p=root.xyz+way*v*tall+across*(x+.08*tall*v*v+.10*lick.x)+up*((seat.w+.02*id)*root.w+(.08+.25*press+.55*(1.-g))*v*v*tall+.1*lick.z-.75*x*x/max(.05,trait.z*root.w)+seat.z*.3);
   p.y+=.05*lick.y;
@@ -91,14 +91,19 @@ vec4 richly(Hit h,float burnt,float born){
   // and is used up on the way to their ends.
   float fed=mix(.62*smoothstep(.10,.30,v)*smoothstep(1.02,.30,v),.10*(1.-v),small);
   float heat=.26+fed+.44*quill*(1.-.55*v)+.30*(barb-.5)+.62*(n-.5)+.20*flush*(1.-.3*v)+.5*min(1.,burnt)*smoothstep(.5,0.,left)+.35*fresh*step(born,.999)-.06*small;
-  heat-=.36*soot+.20*border*(1.-quill);
+  // Single barbs, seen from near by.
+  float comb=.5+.5*sin((v*tall-ax*.36+.02*b.y)*150.),near=smoothstep(.022,.006,fwidth(v*tall-ax*.36));
+  comb=mix(.5,comb,smoothstep(.30,.75,.6*a.z+.4*b.w));
+  heat+=.12*(comb-.5)*near*(1.-quill);
+  heat-=.21*soot+.16*border*(1.-quill);
   // It lies under the row above it and under the feather beside it.
-  float under=smoothstep(.03,.40+.1*small,v+.25*h.trait.w*(1.-v)),beside=1.-.62*smoothstep(-.05,.85,x)*(1.-.5*v),round1=1.-.35*ax*ax;
-  float shade=mix(.03,1.,under)*beside*round1;
-  heat=mix(heat*.45,heat,.25+.75*under)+.62*line;
-  vec3 col=heated(heat)*max(mix(.10,1.,shade),line);
+  float under=smoothstep(.03,.40+.1*small,v+.25*h.trait.w*(1.-v)),beside=1.-.45*smoothstep(-.05,.85,x)*(1.-.5*v),round1=1.-.35*ax*ax;
+  float shade=mix(.16,1.,under)*beside*round1;
+  heat=mix(heat*.72,heat,.25+.75*under)+.62*line;
+  vec3 col=heated(heat)*max(mix(.20,1.,shade),line);
   // A dull shine on what is burnt black, or it would be a hole.
-  col+=mix(deep,body,.4)*(.16*gloss(h.normal,h.view,9.)*soot*shade+.10*fresnel(h.normal,h.view,2.5)*shade);
+  // and the light of the fire behind it that comes through.
+  col+=mix(deep,body,.4)*(.16*gloss(h.normal,h.view,9.)*soot*shade+.10*fresnel(h.normal,h.view,2.5)*shade)+mix(deep,body,.55)*(.10+.12*comb*near)*(.35+.65*under)*(1.-.5*soot);
   col*=1.+.22*flush;
   return vec4(mix(col,glow*2.1,lace),max(lace,smoothstep(0.,.10,left)*(1.-.22*v*v*(1.-soot))));
 }

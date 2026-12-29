@@ -1,5 +1,5 @@
 import {Group,Quaternion,Vector3} from 'three'
-import {birdFigure,birdFigureOf,birdPathOf,quillsOf,wingsOf} from '../../../core/formKit/index.js'
+import {birdFigure,birdFigureOf,birdPathOf,mouthOf,quillsOf,wingsOf} from '../../../core/formKit/index.js'
 import {strokeSum} from '../../../core/formKit/birdWings.js'
 import {shelf} from '../../../core/shelf.js'
 import {gritTile} from '../../../core/matter/grit.js'
@@ -9,7 +9,7 @@ import {lightUniforms} from '../light.js'
 import {boneOf} from '../rig.js'
 import {dragonTrail} from '../trail.js'
 import {dragonWings} from '../wings.js'
-import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAt,birdDoes,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on} from './flights.js'
+import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAt,birdDoes,birdFlies,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on} from './flights.js'
 import {DUEL,eased,struck} from './score.js'
 
 // The two that are called: the phoenix and the storm dragon as they are in
@@ -44,11 +44,9 @@ export function duelBird(group,{plan,uniforms,detail}){
       const last1=birdStrokes.findLastIndex(b=>b[0]<=T)
       own.strokes.value.forEach((v,k)=>{const b=birdStrokes[last1-k+1];if(b)v.set((b[0]-from+at)/CLOCK,(b[0]+b[1]-from+at)/CLOCK,b[2]);else v.set(-9,-8,0)})
     },
-    // Where its beak is: the flame comes out of it.
+    // Its mouth: the flame comes out of it.
     beak(T,out){
-      const a=looks(T),x=-.10+.46*Math.cos(a),y=3.37+.18,z=.12+.46*Math.sin(a),i=lifeAt(BIRD_LIVES,T)
-      out.set(x*1.75,(y-2.3)*1.75-.05,z*1.75).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[i].turn(T,turned))
-      return out.add(birdAt(T,q))
+      return mouthOf({aim:birdFlies(T),...birdDoes(T),looks:looks(T)},out).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[lifeAt(BIRD_LIVES,T)].turn(T,turned)).add(birdAt(T,q))
     },
     dispose(){birds.giveBack(key)}}
 }

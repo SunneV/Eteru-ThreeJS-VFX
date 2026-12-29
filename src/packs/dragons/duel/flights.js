@@ -119,7 +119,7 @@ export const lifeAt=(lives,T)=>{const i=lives.findLastIndex((l,k)=>k===0||T>=(k=
 // How big: after her second birth she is greater.
 export const birdGrown=T=>1+.34*eased(reborn,reborn+1.4,T),dragonGrown=T=>1+.30*eased(drinks,again-.4,T)
 export const BIRD_HZ=60,BIRD_COLUMNS=Math.ceil(Math.max(...BIRD_LIVES.map(l=>l.to-l.from))*BIRD_HZ)+2
-const birdFlies=T=>(1-poised(T))*eased(bird-.2,bird+.1,T)
+export const birdFlies=T=>(1-poised(T))*eased(bird-.2,bird+.1,T)
 // What her fire does: how it strains, the light of a sun behind her, her cry.
 export const birdDoes=T=>{const [draws,sings]=birdVoice(T);return {draws,cries:sings,strain:Math.max(birdDash(T)*.8,.8*on([[widens,bursts,.1,.2]],T)),sun:Math.max(.8*on([[widens,bursts,3,.3]],T),.55*eased(reborn,reborn+.5,T))}}
 export function bakeBird({from,to,at},{pairs,reach,size}){
