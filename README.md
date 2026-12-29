@@ -46,6 +46,10 @@ On your [first flight](docs/STARFIELD.md#fly-the-first-contract), use the touch 
 
 ## Effect highlights
 
+**[Storm Dragon · #5065](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&src=github)** · It falls out of a thundercloud, throws its wings open and breathes the storm into the valley. The seed changes its side, its turn and the lightning.
+
+[![A black dragon opens wings full of lightning and tears up a valley with a beam](docs/media/storm-dragon.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&src=github)
+
 **Carmine Florist** · Open a bloom to replay its seed. Mix petals, leaves and flame in **Colors**.
 
 | [Carmine · Seed 15](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=15&theme=carmine&view=cinema&repeat=1&src=github) | [Ice · Seed 4868](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=4868&theme=ice&view=cinema&repeat=1&src=github) | [Amber · Seed 2025](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&seed=2025&theme=amber&view=cinema&repeat=1&src=github) |
