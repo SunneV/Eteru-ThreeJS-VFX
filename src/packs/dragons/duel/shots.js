@@ -147,7 +147,7 @@ const cut=[
   [duels-.98,two({yaw:.35,yaw2:.15,up:.02,room:13,lens:60})],
   [duels+.8,chase(dragonAt,birdAt,18,6,8.5,62,.12)],
   [duels+1.6,before(birdAt,-17,-14,5,-4,13,62,-.08)],
-  [duels+2.4,still([-9,1.6,34],[-4,1.6,32],middle,68,[0,-9,0])],
+  [duels+2.4,still([12,1.6,36],[15,1.6,33],middle,68,[0,-9,0])],
   [duels+4,two({yaw:-.7,yaw2:-.35,up:.16,room:13,lens:60})],
   [duels+4.8,facing(dragonAt,dragonFaces,17,13,-.55,-3,[-1,1.2,0],60)],
   [duels+5.6,facing(birdAt,birdFaces,17,14,-.7,-8,[1,.5,0],58)],
