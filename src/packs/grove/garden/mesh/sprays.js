@@ -98,7 +98,7 @@ export function sprayGeometry(plant,lod,density){
     const hanging=s.form==='trail'||s.form==='vine'||s.style==='weepingLarch'
     const make=s.raceme?raceme:s.blade?leafyStems:s.botany?branchSpray:
       hanging?pendant:s.form==='fan'?fan:s.form==='blade'||s.form==='strap'?blade:paired
-    make({out,s,rgb:ink(s.color),random:stream(plant.streams.shape,i),lod,density,share,fullness:fullness*capacity,refined:plant.refined})
+    make({out,s,rgb:ink(s.color),random:stream(plant.streams.shape,i),lod,density,share,fullness:fullness*capacity})
   }
   return out.build()
 }

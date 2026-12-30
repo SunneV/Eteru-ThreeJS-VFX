@@ -39,7 +39,7 @@ export function cliffGeometry(plant,lod){
       const tint=shade+Math.sin(k*346+i*68)*.072
       face(hub,right[5],left[5],tint)
       face(base,left[0],right[0],tint-.09)
-      if(plant.refined&&lod<2){
+      if(lod<2){
         const a=cleave(left,hub,base,k),b=cleave(right,hub,base,k)
         for(let j=0;j<a.length-1;j++){
           const colour=tint+(j===3?-.166:j===4?-.07:j===5?.06:0)

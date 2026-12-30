@@ -128,10 +128,10 @@ function plantain({out,rgb,random,lod,s}){
   }
 }
 
-export function blade({out,rgb,random,lod,s,fullness,refined}){
+export function blade({out,rgb,random,lod,s,fullness}){
   if(s.musa)return plantain({out,rgb,random,lod,s})
   if(s.pinnae)return pinnae({out,rgb,random,lod,s,fullness})
-  ribbon({out,rgb,random,lod,s,refined})
+  ribbon({out,rgb,random,lod,s})
   if(!s.twin)return
   // Two ranks of swords share a rosette and a joint. Shorter inner leaves
   // open at a steeper angle in the gaps left by the older outer rank.
@@ -142,10 +142,10 @@ export function blade({out,rgb,random,lod,s,fullness,refined}){
     return d.multiplyScalar(.81).add(base).toArray()
   })
   const side=vec(s.side).applyAxisAngle(up,s.twin).toArray()
-  ribbon({out,rgb,random,lod,refined,s:{...s,path,side,width:s.width*.91,shade:s.shade+.04}})
+  ribbon({out,rgb,random,lod,s:{...s,path,side,width:s.width*.91,shade:s.shade+.04}})
 }
 
-function ribbon({out,rgb,random,lod,s,refined}){
+function ribbon({out,rgb,random,lod,s}){
   const {form,path,side,width,shade=0,flex=.86}=s
   const large=form==='blade',n=large?[36,26,11,7][lod]:s.sword?[14,9,5,3][lod]:[9,7,4,3][lod]
   const guide=samplePath(path,n,side)
@@ -156,7 +156,7 @@ function ribbon({out,rgb,random,lod,s,refined}){
     const norm=face.clone().multiplyScalar(sign)
     const broad=large?Math.sin(Math.PI*(.04+t*.96))**.45:(.59+.47*Math.sin(t*4.4))*(1-t**4)
     // The two edges meet at the blade tip and share the same bend there.
-    const give=refined?flex*(1-t**12):flex
+    const give=flex*(1-t**12)
     const profile=s.sword?(.79+.38*Math.sin(t*3.54))*(1-t**2.5):broad
     for(let i=0;i<count;i++){
       const d=i/(count-1)*2-1,edge=Math.abs(d)

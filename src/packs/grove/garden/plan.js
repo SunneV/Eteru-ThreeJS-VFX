@@ -16,7 +16,7 @@ const growers={conifers:northern,sculpted:northern,broadleaf:temperate,orchard:t
 
 // Separate streams for architecture and surface detail: a cheaper mesh must
 // have the exact same branch forks, flowers, buds and distribution of fruit.
-function nursery(spec,seed,stage,refined){
+function nursery(spec,seed,stage){
   const stream=specimenSeed(spec.id,seed)
   const random=mulberry32(stream)
   const scale=[.63,1,1.26][stage]
@@ -29,7 +29,7 @@ function nursery(spec,seed,stage,refined){
         hub:point(hub),base:point(base),shade,facets:facets.map(edge=>edge.map(point))
       }))}
     },
-    key:spec.key,seed,stage,refined,random,sap:spec.sap,
+    key:spec.key,seed,stage,random,sap:spec.sap,
     between:(lo,hi)=>lo+(hi-lo)*random(),spread:amp=>amp*(2*random()-1),
     count:(lo,hi)=>lo+Math.floor(random()*(hi-lo+1)),pick:a=>a[Math.floor(random()*a.length)],
     branch:(path,base,tip,o={})=>{
@@ -76,19 +76,19 @@ function bounds({branches,sprays,clouds,accents,mount}){
 }
 
 const cache=new Map()
-export function layout(variant,seed,stage=1,refined=false){
+export function layout(variant,seed,stage=1){
   const spec=entries[variant-species.length]
   if(!spec)throw Error('Unknown garden plant '+variant)
   seed=(seed??spec.id)>>>0
   stage=Math.max(0,Math.min(2,Math.round(stage)))
-  const key=variant+'/'+seed+'/'+stage+'/'+Number(refined)
+  const key=variant+'/'+seed+'/'+stage
   if(cache.has(key))return cache.get(key)
-  const parts=nursery(spec,seed,stage,refined),box=bounds(parts)
-  parts.twigs=twigs(parts,box.height,link(parts,box.height),refined)
+  const parts=nursery(spec,seed,stage),box=bounds(parts)
+  parts.twigs=twigs(parts,box.height,link(parts,box.height))
   const template=species[spec.group==='shrubs'||spec.group==='flowers'?2:0]
   const {motion}=template,wind=spec.wind
   const plant={garden:spec,key:spec.key,seed,stage,colors:spec.colors,wood:parts.branches.length>0,
-    ...parts,...box,...(refined&&{refined:true}),light:template.light,
+    ...parts,...box,light:template.light,
     motion:{...motion,lag:.16+.12*wind,crown:1+.16*wind}}
   if(cache.size>=12)cache.delete(cache.keys().next().value)
   cache.set(key,plant)

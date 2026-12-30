@@ -19,20 +19,21 @@ export function study(canvas,orbit=canvas){
   controls.rotateSpeed=.64
   controls.autoRotateSpeed=.78
   const mouse=new Vector2()
-  let fit,target,homePitch,group,plant,peer,tick,distance=1,dirty=true,windStrength=2.4
+  let winter,cover=0
+  let fit,target,homePitch,group,plant,tick,distance=1,dirty=true,windStrength=2.4
   function aim(e){
     if(!group)return
-    if(!e||!e.shiftKey||e.buttons||e.pointerType==='touch'){group.userData.aimRay(camera,null);return}
-    const rect=canvas.getBoundingClientRect()
+    if(!e||!e.shiftKey||e.buttons||e.pointerType==='touch'||(e.target!==canvas&&e.target!==winter?.canvas)){group.userData.aimRay(camera,null);return}
+    const rect=e.target.getBoundingClientRect()
     mouse.set((e.clientX-rect.x)/rect.width*2-1,1-(e.clientY-rect.y)/rect.height*2)
     group.userData.aimRay(camera,mouse)
   }
   const release=()=>aim(null)
   const lift=e=>{if(e.key==='Shift')release()}
   window.addEventListener('keyup',lift)
-  canvas.addEventListener('pointermove',aim)
-  canvas.addEventListener('pointerleave',release)
-  canvas.addEventListener('pointerdown',release)
+  orbit.addEventListener('pointermove',aim)
+  orbit.addEventListener('pointerleave',release)
+  orbit.addEventListener('pointerdown',release)
   controls.addEventListener('change',()=>{dirty=true})
   function frame(home){
     if(!plant)return
@@ -47,21 +48,31 @@ export function study(canvas,orbit=canvas){
     controls.update()
     dirty=true
   }
-  function resize(w,h,dpr=1){
+  function resize(w,h,dpr=1,comparison=null){
     if(w<=0||h<=0)return
     renderer.setPixelRatio(dpr)
     renderer.setSize(w,h,false)
+    if(winter&&winter.canvas!==comparison){
+      winter.canvas.width=winter.canvas.height=0
+      winter=null
+      group?.userData.snowCover?.(cover)
+    }
+    if(comparison){
+      comparison.width=canvas.width
+      comparison.height=canvas.height
+      winter=comparison.getContext('2d')
+      winter.globalCompositeOperation='copy'
+    }
     camera.aspect=w/h
     camera.updateProjectionMatrix()
     frame(false)
   }
-  function open({variant,seed,stage=1,lod=0,snow=0,natural=0,ribbons=.65,detail=0,refined=true,compare=false},home=true){
-    const next=new Group(),value=plantFor(variant,seed,stage,refined)
-    peer=compare?plantFor(variant,seed,stage,!refined):null
+  function open({variant,seed,stage=1,lod=0,snow=0,natural=0,ribbons=.65,detail=0},home=true){
+    const next=new Group(),value=plantFor(variant,seed,stage)
     const update=growPlant(next,value,{seed,colors:value.colors,density:1,lod,naturalLight:natural,
       snowLoad:snow,windRibbons:ribbons,paperGrain:.9,touchResponse:.6})
     if(group)disposeTree(group)
-    group=next;plant=value;tick=update
+    group=next;plant=value;tick=update;cover=snow
     scene.add(group)
     // Keep snow and depth visibility intact while exposing the woody skeleton.
     for(const mesh of group.children){
@@ -72,7 +83,7 @@ export function study(canvas,orbit=canvas){
   }
   function focus(detail,home=true){
     camera.layers.set(detail===4&&plant.garden?1:0)
-    const frameArea=studyArea(plant,detail,peer)
+    const frameArea=studyArea(plant,detail)
     homePitch=frameArea.pitch
     fit=frameArea.fit
     target=frameArea.target
@@ -92,12 +103,24 @@ export function study(canvas,orbit=canvas){
     }
     if(!group||(!force&&!dirty))return false
     tick(time,wind,0)
+    // The pair is one specimen. Take the snowy view first, then render
+    // the same pose without load. At zero snow both panes share one frame.
+    if(winter&&cover)group.userData.snowCover(cover)
     renderer.render(scene,camera)
+    if(winter){
+      winter.drawImage(canvas,0,0)
+      if(cover){
+        group.userData.snowCover(0)
+        renderer.render(scene,camera)
+      }
+    }
     dirty=false
     return true
   }
-  function pose(){
-    return [controls.getAzimuthalAngle(),Math.PI*.5-controls.getPolarAngle(),camera.position.distanceTo(controls.target)/distance]
+  function snow(value){
+    cover=value
+    group.userData.snowCover?.(value)
+    dirty=true
   }
   function turn(yaw,pitch=.136,zoom=1){
     distance=fit(yaw,Math.PI*.5-pitch,camera,windStrength)
@@ -111,12 +134,12 @@ export function study(canvas,orbit=canvas){
   function dispose(){
     if(group)disposeTree(group)
     window.removeEventListener('keyup',lift)
-    canvas.removeEventListener('pointermove',aim)
-    canvas.removeEventListener('pointerleave',release)
-    canvas.removeEventListener('pointerdown',release)
+    orbit.removeEventListener('pointermove',aim)
+    orbit.removeEventListener('pointerleave',release)
+    orbit.removeEventListener('pointerdown',release)
     controls.dispose()
     renderer.dispose()
   }
-  return {open,resize,draw,turn,pose,focus,snow:value=>{group.userData.snowCover?.(value);dirty=true},reset:()=>frame(true),controls,dispose,
+  return {open,resize,draw,turn,focus,snow,reset:()=>frame(true),controls,dispose,
     get info(){return renderer.info},get model(){return group}}
 }

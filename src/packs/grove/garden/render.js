@@ -70,7 +70,7 @@ export function drawGarden(group,plant,r){
   }
   function layer(name,geometry,tag){
     if(!geometry)return
-    const defines={[tag]:1,...(plant.refined&&{LAYERED:1}),...(scene.sap&&(tag==='BARK'||tag==='ACCENT')&&{SAP:1}),...(bush&&tag==='CANOPY'&&{SHRUB:1}),...((r.touchResponse??1)>0&&{TOUCH:1})}
+    const defines={[tag]:1,...(scene.sap&&(tag==='BARK'||tag==='ACCENT')&&{SAP:1}),...(bush&&tag==='CANOPY'&&{SHRUB:1}),...((r.touchResponse??1)>0&&{TOUCH:1})}
     const options={vertex,fragment,fragmentChunks:['hash21_a','noise2d'],side:DoubleSide,uniforms:scene,defines}
     // Depth first only wins on dense crowns with a light wood pass. Keep
     // the same positions, alpha threshold and reveal in both passes.
@@ -80,7 +80,7 @@ export function drawGarden(group,plant,r){
     return add(name,geometry,fxMaterial(options))
   }
   if(plant.mount){
-    const material=fxMaterial({vertex:stoneVertex,fragment:stoneFragment,defines:plant.refined?{LAYERED:1}:{},
+    const material=fxMaterial({vertex:stoneVertex,fragment:stoneFragment,
       fragmentChunks:['hash21_a','noise2d'],side:DoubleSide,uniforms:{...scene}})
     add('Cliff',cliffGeometry(plant,lod),material)
   }
@@ -89,7 +89,7 @@ export function drawGarden(group,plant,r){
   // Allocate the remaining vertices to paint. Leave 2k for ground, eddies
   // and drift, and reserve every cap before the first change in snowfall.
   const room=vertexBudget-vertices-sizeOf(sprays)-sizeOf(accents)-2048
-  const allowance=plant.refined?room-snowAllowance(plant,lod):Infinity
+  const allowance=room-snowAllowance(plant,lod)
   const leaves=layer('Foliage',canopyGeometry(plant,lod,density,allowance),'CANOPY')
   layer('Sprays',sprays,'BLADE')
   layer('Flowers and fruit',accents,'ACCENT')

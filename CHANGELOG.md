@@ -4,7 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
-- Switch to V2 in [Watercolor Grove](docs/WATERCOLOR_GROVE.md) to see seven revised trees. Follow new branch forks on two conifers, bright hanging larch shoots, magnolia petals and folded palm leaves. The local review compares both versions with the same seed, wind and camera.
+- [Watercolor Grove](docs/WATERCOLOR_GROVE.md) now opens each of the 80 plants with its finished crown and a richer wash of colour. Existing seeds work in the single edition. The local review matches the camera and wind when comparing bare and snow-covered branches.
 
 - Explore 80 new [Watercolor Grove plants](docs/WATERCOLOR_GROVE.md). Change their seed, compare three growth stages and watch exposed branches shed snow as a gust passes. Eight ancient oaks and eight trees rooted in cliffs join the conifers, weeping trees, palms, garden trees and shrubs.
 

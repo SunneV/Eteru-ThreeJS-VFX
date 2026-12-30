@@ -21,7 +21,7 @@
       <div class="left">
         <div id="landscape">
           <div id="orbit">
-            <div class="view"><canvas id="tree" aria-label="Model rośliny w ruchu"></canvas><span class="caption" id="labelA">Bez śniegu</span></div>
+            <div class="view"><canvas id="tree" aria-label="Model rośliny w ruchu"></canvas><span class="caption">Bez śniegu</span></div>
             <div class="view" id="pair" hidden><canvas id="winter" aria-label="Ten sam model pod śniegiem"></canvas><span class="caption" id="labelB"></span></div>
           </div>
           <span id="status">Przygotowuję podgląd…</span>
@@ -54,9 +54,6 @@
         <div class="line"><small id="group"></small><div class="arrows"><button id="prev" aria-label="Poprzednia roślina">←</button><button id="next" aria-label="Następna roślina">→</button></div></div>
         <h2 id="name"></h2>
         <p id="description"></p>
-        <div class="mode" id="editions" role="group" aria-label="Wersja modelu" hidden>
-          <button data-version="1">Przed</button><button data-version="2">Po korekcie</button><button data-version="3">Obok siebie</button>
-        </div>
         <div class="mode" id="ages" aria-label="Etap wzrostu"><button data-age="0">Młoda</button><button data-age="1">Dorosła</button><button data-age="2">Dojrzała</button></div>
         <label for="wind">Wiatr <output id="force"></output></label>
         <input id="wind" type="range" min="0" max="4.8" step=".1" value="2.4">

@@ -1,15 +1,16 @@
 import {definePackRuntime,defineRuntime} from '../../core/registry.js'
 import {travelGain} from '../../engine/impactMotion.js'
 import {railFit} from './garden/framing.js'
+import {species} from './species.js'
 import {growPlant} from './plant.js'
 import {plantFor} from './variants.js'
 
-const plantOf=r=>plantFor(r.variant,r.seed,r.growthStage,r.form==='layeredCrown')
+const plantOf=r=>plantFor(r.variant,r.seed,r.growthStage)
 
 // The studio adds its own directional gusts to the scripted movement.
 // Wrap both velocity and heading, including when a take changes speed.
 function windClock(s,t){
-  if(!s.loop||s.form!=='layeredCrown')return t
+  if(!s.loop||s.variant<species.length)return t
   const u=t*(s.energy??1)*(s.rate??1)/s.duration
   const phase=(u-Math.floor(u))*2*Math.PI
   return 1.53*Math.sin(phase)+.215*Math.sin(phase*2)

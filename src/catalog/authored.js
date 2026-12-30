@@ -2,7 +2,6 @@
 // original stays version 1 and is what a preset opens with. A correction
 // replaces the form of version 2.
 const second={
-  layeredCrown:Array.from({length:80},(_,i)=>5109+i),
   snowVeil:[472],
   frozenWave:[476],
   flamingHoofprints:[445],

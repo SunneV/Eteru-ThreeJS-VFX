@@ -38,6 +38,8 @@ function catalog(){
   }))
   return [...original,...garden].map(({id,variant,short,name,scale,keywords,colors})=>({
     id,cat:'watercolor-grove',kind:'grove',variant,short,name,inspiration:title,element:'Nature',scaleTag:scale,keywords,
+    // Keep the form key used by saved gardens. It now opens directly.
+    ...(variant>=species.length&&{form:'layeredCrown'}),
     colors:[...colors],size:1,energy:1,mods:[],loop:true,duration:CYCLE,
     phases:[[0,'Calm'],[.14,'Gust'],[.41,'Release'],[.51,'Rebound'],[.85,'Settle']]
   }))

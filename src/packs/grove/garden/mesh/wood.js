@@ -51,7 +51,7 @@ function close(out,b,node,role,rgb,first,sides){
   for(let j=0;j<sides;j++)out.triangle(k,first+j,first+j+1)
 }
 
-function build(out,b,idx,height,lod,fine,strips,refined){
+function build(out,b,idx,height,lod,fine,strips){
   const {path,base,bark,rings=0}=b
   const role=Math.max(0,species.indexOf(bark)),root=bark==='root',low=lod>1
   const main=!fine&&(idx===0||base>height*.031),bough=!fine&&base>height*.008
@@ -69,11 +69,11 @@ function build(out,b,idx,height,lod,fine,strips,refined){
   const crease=idx*7.42+path.at(-1)[0]*.91
   const shift=Math.abs(crease*.217%1)
   const depth=(main||b.sculpt)&&!low?drift*(aged?.225:.118):0
-  const knot=refined&&(main||b.sculpt)&&drift===1&&bark!=='green'
+  const knot=(main||b.sculpt)&&drift===1&&bark!=='green'
     ?burl(crease,b.ancient,aged,root):null
   const planted=b.ancient&&!root&&path[0][1]<height*.014
   const offset=b.sculpt?Math.abs(crease*.18%1):0
-  const heel=refined&&main&&!b.socket&&!root&&path[0][1]<=base*.11?[]:null
+  const heel=main&&!b.socket&&!root&&path[0][1]<=base*.11?[]:null
   let head
   for(const node of guide){
     const {at,t,cross,face,axis}=node,{r,foot}=gauge(b,t,main)
@@ -120,9 +120,9 @@ function build(out,b,idx,height,lod,fine,strips,refined){
   if(depth)strips.push([head,sides,n])
 }
 
-export function barkGeometry({branches,height,twigs,refined},lod){
+export function barkGeometry({branches,height,twigs},lod){
   const out=surface(),strips=[]
-  for(const [i,b] of branches.entries())build(out,b,i,height,lod,false,strips,refined)
+  for(const [i,b] of branches.entries())build(out,b,i,height,lod,false,strips)
   if(lod<2){
     for(const [i,b] of twigs.entries()){
       if(!lod||i%2===0)build(out,b,i,height,lod,true)

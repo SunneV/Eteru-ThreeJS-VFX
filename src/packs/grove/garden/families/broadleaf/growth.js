@@ -73,7 +73,7 @@ export function spray(g,start,a,reach,rise,width,{form='leaf',count=6,flex=.88,s
   const knee=at(start,a,reach*.56,rise*.46+length*.15,g.spread(.08*length))
   const tip=at(start,a,reach,rise,g.spread(.12*length))
   const options={form,side:tangent(a),count,flex,shade}
-  if(g.refined&&botany)options.botany=botany
+  if(botany)options.botany=botany
   if(color)options.color=color
   g.spray([start,knee,tip],width,options)
   return tip

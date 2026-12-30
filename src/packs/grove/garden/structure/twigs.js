@@ -17,7 +17,7 @@ function bough(parent,tip,radius,random,order){
 
 // A few orders of finer wood inside the broad washes are visible from below.
 // Grow towards different points of the ellipsoid, never through its surface.
-export function twigs({clouds,streams},height,support,refined=false){
+export function twigs({clouds,streams},height,support){
   const random=mulberry32(streams.path)
   const result=[]
   for(const cloud of clouds){
@@ -32,7 +32,7 @@ export function twigs({clouds,streams},height,support,refined=false){
     if(joint!==parent){
       const bridge=bough(joint,cloud.at,radius*1.12,random,parent.order)
       // A connector ends at a shared socket. Only free twigs gain flexibility.
-      if(refined)bridge.weights.fill(parent.weight)
+      bridge.weights.fill(parent.weight)
       result.push(bridge)
     }
     const {turn=0,tilt=0,at}=cloud

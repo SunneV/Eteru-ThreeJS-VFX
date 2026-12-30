@@ -1,4 +1,5 @@
-import {ledge,hold,verge} from './ledge.js'
+import {anchors} from './anchors.js'
+import {ledge,verge} from './ledge.js'
 import {cascadeJuniper,ledgePine,mountainCedar,seaCypress} from './needles.js'
 import {cragOak,ledgeCherry,precipiceMaple,riftBirch} from './broadleaf.js'
 
@@ -13,6 +14,6 @@ export function grow(g){
   const [grower,h,r]=forms[g.key]
   const cliff=ledge(g,h)
   const anchor=grower(g,cliff.at)
-  hold(g,cliff,anchor,r)
+  anchors(g,cliff.top,anchor,r)
   verge(g,cliff)
 }

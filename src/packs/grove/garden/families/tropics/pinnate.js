@@ -2,7 +2,7 @@ import {along,direction,GOLDEN,heading,out,roots,side,TAU,up} from './growth.js'
 import {feather,heels,panicle,spear} from './fronds.js'
 
 function coconuts(g,seat,a){
-  const wrist=out(seat,a,.38,.07),bunch=out(seat,a,g.refined?.63:.55,g.refined?-.34:-.24)
+  const wrist=out(seat,a,.38,.07),bunch=out(seat,a,.63,-.34)
   g.branch([seat,wrist,bunch],.065,.033,{bark:'green',flex:.4})
   const n=g.count(4,5),husk=g.pick(['#bec63b','#d8a43a','#9faf26'])
   for(let i=0;i<n;i++){
@@ -10,16 +10,13 @@ function coconuts(g,seat,a){
     const end=out(bunch,angle,i===0?.025:.23,i===0?-.3:g.spread(.11))
     g.branch([bunch,end],.033,.017,{bark:'green',flex:.47})
     const size=g.between(.124,.163)
-    const color=i===0?'#ab752d':g.refined&&i===2?'#b9983d':husk
+    const color=i===0?'#ab752d':i===2?'#b9983d':husk
     g.accent(end,size,{
-      form:'fruit',color,aspect:g.refined?1.18+.13*(i%3):1.26,axis:direction(angle,-1.04),flex:.47
+      form:'fruit',color,aspect:1.18+.13*(i%3),axis:direction(angle,-1.04),flex:.47
     })
-    if(g.refined){
-      const cap=out(end,angle,-size*.47,size*.89)
-      g.accent(cap,size*.49,{form:'bud',axis:direction(angle,1.1),color:'#6b682a',flex:.47})
-    }
+    const cap=out(end,angle,-size*.47,size*.89)
+    g.accent(cap,size*.49,{form:'bud',axis:direction(angle,1.1),color:'#6b682a',flex:.47})
   }
-  if(!g.refined)return
   const sheath=out(wrist,a,.38,.16),end=out(sheath,a,.31,-.051)
   g.spray([seat,wrist,sheath,end],.145,{form:'strap',color:'#b28845',count:8,side:side(a),flex:.54})
   for(const sign of [-1,1]){
@@ -39,29 +36,27 @@ export function coconut(g){
     out(foot,a,.72*bend+bow*.4,h*.42,crook*.93),out(foot,a,bend+bow*.67,h*.7,crook*1.16),seat],
     r,.133,{bark:'palm',rings:Math.round(h*g.between(4,6)),flex:.39,flare:.65})
   g.branch([seat,heart],.168,.189,{bark:'green',flex:.38})
-  roots(g,foot,g.refined?r*.68:r,6+stage)
+  roots(g,foot,r*.68,6+stage)
   heels(g,seat,heart,.164,7)
   const start=g.random()*TAU,n=g.count(12,15)+stage*4,reach=g.between(3.14,3.8)
   for(let i=0;i<n;i++){
     const t=i/(n-1),angle=start+i*GOLDEN+g.spread(.12)
-    const spread=g.refined?(stage?1.08:.992)+.08*Math.cos(angle-a):1
+    const spread=(stage?1.08:.992)+.08*Math.cos(angle-a)
     const length=reach*(1-.28*t**3)*g.between(.86,1.08)*spread
-    const tilt=.33+t*1.18+g.spread(.09)+(g.refined&&!stage?.075*(1-t):0)
+    const tilt=.33+t*1.18+g.spread(.09)+(stage?0:.075*(1-t))
     const sag=1.84-.68*t+g.spread(.18)
-    const curl=g.refined?.17*Math.sin(angle-a)-.15*t:0
+    const curl=.17*Math.sin(angle-a)-.15*t
     feather(g,along(seat,heart,t),angle,length,tilt,sag+curl,length*g.between(.24,.32),
-      {count:g.count(23,31),shade:g.refined?.34*t-.111:t*.35-.18,flex:g.between(.82,1)})
+      {count:g.count(23,31),shade:.34*t-.111,flex:g.between(.82,1)})
   }
   spear(g,heart,start,1.78,.17)
-  if(g.refined){
-    for(let i=0;i<3;i++){
-      const a=start+i*GOLDEN
-      feather(g,heart,a,reach*(.54+.062*i),1.24+.12*i,.68-.15*i,.47,
-        {count:18,shade:.08+.035*i,flex:.87})
-    }
+  for(let i=0;i<3;i++){
+    const a=start+i*GOLDEN
+    feather(g,heart,a,reach*(.54+.062*i),1.24+.12*i,.68-.15*i,.47,
+      {count:18,shade:.08+.035*i,flex:.87})
   }
   if(stage){
-    const groups=g.refined?3:g.count(2,3)
+    const groups=3
     for(let i=0;i<groups;i++)coconuts(g,seat,Math.PI*.5+i*TAU/groups+g.spread(.42))
   }
 }
@@ -93,16 +88,16 @@ export function date(g){
   g.branch([[0,-.1,0],foot,out(foot,a,lean*.41,h*.32,-.095),collar,seat],r,r*.87,
     {bark:'palm',flex:.2,flare:.39,rings:Math.round(h*6)})
   g.branch([seat,heart],r*.93,r*.61,{bark:'bark',flex:.27})
-  roots(g,foot,g.refined?r*.61:r,8)
+  roots(g,foot,r*.61,8)
   heels(g,collar,seat,r*.92,g.count(15,19)+stage*5)
   heels(g,seat,heart,r*.93,13)
   const turn=g.random()*TAU,n=g.count(23,28)+stage*8,span=g.between(2.58,3.14)
   for(let i=0;i<n;i++){
     const t=i/(n-1),angle=turn+i*GOLDEN+g.spread(.085)
     const length=span*(.88+.15*Math.sin(t*Math.PI))*g.between(.91,1.07)
-    const fountain=g.refined?.14*Math.sin(Math.PI*t)+.06*Math.sin(angle-a)+(stage?0:.19*(1-t)**3):0
+    const fountain=.14*Math.sin(Math.PI*t)+.06*Math.sin(angle-a)+(stage?0:.19*(1-t)**3)
     feather(g,along(seat,heart,t),angle,length,t*1.47+g.spread(.088)+fountain,.96-.51*t+g.spread(.14),
-      length*g.between(.23,.275),{shade:g.refined?.19*t-.136+.047*Math.cos(angle):.36*t-.19,
+      length*g.between(.23,.275),{shade:.19*t-.136+.047*Math.cos(angle),
         flex:.66,count:g.count(21,27),bark:'pale'})
   }
   for(let i=0;i<3;i++)spear(g,heart,turn+i*GOLDEN,g.between(1.63,2.33),.16)
@@ -111,7 +106,7 @@ export function date(g){
     for(let i=0;i<n;i++)dates(g,seat,turn+i*TAU/n+g.spread(.13))
   }
   // Old diamond-shaped petiole bases persist below the living crown.
-  if(g.refined)heels(g,along(foot,collar,.48),collar,r*.95,14+stage*5)
+  heels(g,along(foot,collar,.48),collar,r*.95,14+stage*5)
 }
 
 // Leaf scars mark successive growth intervals. Closer knots at the base
@@ -175,29 +170,20 @@ export function bottle(g){
   const base=[0,-.085,0]
   const neck=out([0,h,0],a,lean)
   const seat=out(neck,a,.074,.72),heart=up(seat,.28)
-  if(g.refined){
-    const foot=swollenStem(g,base,neck,a,lean,h,r)
-    g.branch([neck,seat,heart],.155,.118,{bark:'green',profile:[.155,.141,.15,.167,.191,.18,.17,.142,.118],flex:.22})
-    roots(g,foot,r*.49,5+stage)
-  }else{
-    const waist=out([0,h*.32,0],a,lean*.41,.046)
-    g.branch([base,waist,out([0,h*.68,0],a,lean*.84,.068),neck],r,.19,
-      {bark:'palm',rings:g.count(9,12)+stage*2,bulge:[.68,.89,1.02][stage],flex:.085})
-    g.branch([neck,seat,heart],.194,.152,{bark:'green',bulge:.19,flex:.22})
-    roots(g,along(base,waist,.29),r*.64,5+stage)
-  }
+  const foot=swollenStem(g,base,neck,a,lean,h,r)
+  g.branch([neck,seat,heart],.155,.118,{bark:'green',profile:[.155,.141,.15,.167,.191,.18,.17,.142,.118],flex:.22})
+  roots(g,foot,r*.49,5+stage)
   const turn=g.random()*TAU,n=g.count(8,10)+stage,span=g.between(2.48,2.9)
   for(let i=0;i<n;i++){
-    const t=i/(n-1),angle=turn+i*GOLDEN+g.spread(g.refined?.07:.12)
-    const length=span*g.between(.88,1.05)*(g.refined?1.13-.19*t:1)
-    const pitch=g.refined?.54+.93*t+.07*Math.sin(angle-a)+(stage?0:.12*(1-t)**2):.61+.83*t
-    feather(g,along(seat,heart,t),angle,length,pitch,1.96-.88*t+g.spread(.18),length*(g.refined?.296:.33),
-      {shade:g.refined?.31*t-.165:.39*t-.16,count:24,flex:g.between(.72,.93),bark:'green'})
+    const t=i/(n-1),angle=turn+i*GOLDEN+g.spread(.07)
+    const length=span*g.between(.88,1.05)*(1.13-.19*t)
+    const pitch=.54+.93*t+.07*Math.sin(angle-a)+(stage?0:.12*(1-t)**2)
+    feather(g,along(seat,heart,t),angle,length,pitch,1.96-.88*t+g.spread(.18),length*.296,
+      {shade:.31*t-.165,count:24,flex:g.between(.72,.93)})
   }
-  if(g.refined)bottleHeart(g,seat,heart,turn+n*GOLDEN,span)
-  else spear(g,heart,turn+.48,1.6,.15)
+  bottleHeart(g,seat,heart,turn+n*GOLDEN,span)
   if(stage)panicle(g,neck,Math.PI*.5+g.spread(1),.68,.64,g.pick(['#b3b243','#5f3c45']))
-  if(g.refined)sheaths(g,neck,seat,turn)
+  sheaths(g,neck,seat,turn)
 }
 
 function arecaCane(g,base,angle,height,reach,thickness){
@@ -206,19 +192,18 @@ function arecaCane(g,base,angle,height,reach,thickness){
   const seat=out(foot,angle,reach,height-.12)
   const heart=out(seat,angle,.058,.24)
   const wrist=out(foot,angle,reach*.45,height*.36)
-  const path=g.refined?[base,foot,wrist,out(foot,angle,reach*.81,height*.59,.06),shoulder,seat]:
-    [base,foot,wrist,shoulder,seat]
+  const path=[base,foot,wrist,out(foot,angle,reach*.81,height*.59,.06),shoulder,seat]
   g.branch(path,thickness,thickness*.76,
     {bark:'bamboo',rings:Math.round(height*3.6),flex:.52,flare:.33})
   g.branch([seat,heart],thickness*.94,thickness*.76,{bark:'green',flex:.57})
   const n=g.count(6,9),turn=g.random()*TAU,span=.85+height*.19
   for(let i=0;i<n;i++){
     const t=i/(n-1),a=turn+i*GOLDEN+g.spread(.14)
-    const length=span*(1+.14*Math.cos(a-angle))*g.between(.91,1.12)*(g.refined?1.16-.07*t:1)
-    const lift=!g.stage?.085*(1-t):0
-    const pitch=g.refined?.4+.95*t+.15*Math.cos(a-angle)+lift:.38+1.08*t
-    feather(g,along(seat,heart,t),a,length,pitch,1.52-t*.73+g.spread(.16),length*(g.refined?.246:.29),
-      {count:g.count(14,19),shade:g.spread(.12)+t*.13-(g.refined?.175:.09),flex:g.between(.83,1),bark:'green'})
+    const length=span*(1+.14*Math.cos(a-angle))*g.between(.91,1.12)*(1.16-.07*t)
+    const lift=g.stage?0:.085*(1-t)
+    const pitch=.4+.95*t+.15*Math.cos(a-angle)+lift
+    feather(g,along(seat,heart,t),a,length,pitch,1.52-t*.73+g.spread(.16),length*.246,
+      {count:g.count(14,19),shade:g.spread(.12)+t*.13-.175,flex:g.between(.83,1)})
   }
   spear(g,heart,angle+.31,span*.71,.074)
   if(g.stage&&height>2.8&&g.random()<.54)panicle(g,shoulder,angle,.39,.45,'#ebaa35')
@@ -226,7 +211,7 @@ function arecaCane(g,base,angle,height,reach,thickness){
 
 export function areca(g){
   const {stage}=g,n=g.count(3,4)+stage*2,turn=g.random()*TAU
-  const young=g.refined&&!stage
+  const young=!stage
   const height=(g.between(2.95,3.68)+stage*.31)*(young?.83:1)
   const spread=g.between(.62,1.06)*(young?.92:1)
   arecaCane(g,[0,-.1,0],turn,height,g.between(.09,.34),.074+stage*.009)
@@ -235,7 +220,6 @@ export function areca(g){
     const base=out([0,-.1,0],a,g.between(.18,.37))
     arecaCane(g,base,a,height*(.35+.64*age),spread*g.between(.67,1.18),.05+.037*age)
   }
-  if(!g.refined)return
   for(let i=0;i<=Math.max(1,stage);i++){
     const a=turn+i*GOLDEN+1.18,base=out([0,-.074,0],a,.28+.094*i)
     const top=out(base,a,.23,young&&i===1?g.between(.86,1.16):g.between(.49,1.03))

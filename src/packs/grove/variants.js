@@ -198,8 +198,8 @@ function shrub(plant,d){
 }
 
 const kept=new Map()
-export function plantFor(variant,seed,stage=1,refined=false){
-  if(variant>=species.length&&Number.isInteger(variant))return layout(variant,seed,stage,refined)
+export function plantFor(variant,seed,stage=1){
+  if(variant>=species.length&&Number.isInteger(variant))return layout(variant,seed,stage)
   const plant=species[variant]??species[0]
   if(seed==null||seed===plant.seed)return plant
   const key=plant.key+seed

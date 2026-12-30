@@ -1,5 +1,3 @@
-import {anchors} from './anchors.js'
-
 // A broken lip in front of a stack of vertical joints. Roots and the rock
 // mesh follow the very same edges. The seed can move the faces independently
 // without pulling the tree off them. The +X side overlooks the drop.
@@ -44,66 +42,27 @@ export function ledge(g,h){
     rocks.push(column(g,x,z,g.between(.32,.68),g.between(.33,.63),h-g.between(.63,1.78),
       g.between(.08,.47),6,.64*i))
   }
-  if(g.refined){
-    // A fallen flake and two lower steps break the cliff face. Index zero
-    // stays the load-bearing block for both the roots and the camera.
-    const facing=g.spread(.22)
-    for(const sign of [-1,1]){
-      const shelf=column(g,-.91+sign*.16,sign*1.28,.82,.71,
-        h*(.61+sign*facing),g.between(.03,.216),8,sign*.77)
-      rocks.push(shelf)
-    }
-    const ledge=rocks[9].facets[2][4]
-    rocks.push(column(g,ledge[0]-.21,ledge[2],.63,.69,ledge[1]-.08,.09,7,.55))
+  // A fallen flake and two lower steps break the cliff face. Index zero
+  // stays the load-bearing block for both the roots and the camera.
+  const facing=g.spread(.22)
+  for(const sign of [-1,1]){
+    const shelf=column(g,-.91+sign*.16,sign*1.28,.82,.71,
+      h*(.61+sign*facing),g.between(.03,.216),8,sign*.77)
+    rocks.push(shelf)
   }
+  const flake=rocks[9].facets[2][4]
+  rocks.push(column(g,flake[0]-.21,flake[2],.63,.69,flake[1]-.08,.09,7,.55))
   const at=[-.49,h,.0]
   g.mount({rocks,at})
   return {at,top,rocks}
 }
 
 const mix=(p,q,t)=>p.map((x,i)=>x+t*(q[i]-x))
-export function hold(g,{at,top},base,r){
-  if(g.refined)return anchors(g,top,base,r)
-  const {facets}=top
-  for(let i=0;i<12;i++){
-    const side=(i*2+12)%15
-    const arc=facets[side],next=facets[(side+1)%15]
-    const path=[base]
-    const reach=2+i%3
-    const between=g.between(.04,.43)
-    const width=r*g.between(.32,.68)
-    const edge=mix(arc[5],next[5],between)
-    const p=mix(at,edge,.54)
-    p[1]+=.14
-    path.push(p)
-    for(let j=5;j>=5-reach;j--){
-      const v=mix(arc[j],next[j],between+g.spread(.10))
-      const inner=j===5-reach
-      const lift=inner?-.19:-.005
-      v[1]+=j===5?.06:0
-      v[0]+=(v[0]+1.16)*lift
-      v[2]+=v[2]*lift
-      if(j<5){
-        const prev=path.at(-1),q=mix(prev,v,.49)
-        q[2]+=g.spread(.078)
-        q[0]+=g.spread(.059)
-        path.push(q)
-      }
-      path.push(v)
-    }
-    const from=path[4],tip=mix(next[3],next[2],.57)
-    const fork=mix(from,next[3],.51)
-    fork[1]-=.098
-    g.branch(path,width,.016,{bark:'root',flex:0})
-    g.branch([from,fork,tip],width*.47,.009,{bark:'root',flex:0})
-  }
-}
-
 export function verge(g,{rocks}){
   for(const [i,rock] of rocks.entries()){
-    if(i===0||i>11&&(!g.refined||i<17))continue
+    if(i===0||i>11&&i<17)continue
     const p=rock.facets[1][5],size=g.between(.16,.33)
-    if(g.refined&&i%2===0){
+    if(i%2===0){
       const lip=rock.facets[2][5],fall=rock.facets[2][4]
       const anchor=mix(p,lip,.55)
       const side=mix(fall,rock.facets[2][3],.48)

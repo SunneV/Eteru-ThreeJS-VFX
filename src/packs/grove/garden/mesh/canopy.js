@@ -45,7 +45,7 @@ export function canopyGeometry(plant,lod,density,allowance=Infinity){
   })
   // Flower heads share much of their interior. Retain the same painted
   // area with wider marks there, leaving headroom for the depth pass.
-  const dense=plant.refined&&['shrubs','flowers'].includes(plant.garden.group)
+  const dense=['shrubs','flowers'].includes(plant.garden.group)
   const limit=dense?7480:9050
   const total=strokes.reduce((a,b)=>a+b,0)
   const budget=Math.min(1,limit/Math.max(1,total))
@@ -92,7 +92,7 @@ export function canopyGeometry(plant,lod,density,allowance=Infinity){
       const v=axis(peak).multiplyScalar(r*(.84+.24*rand())*(needle?.73:lance?.84:1))
       const b=axis(facing).multiplyScalar(r*.94)
       const tone=tint+rand()*.09-(inner?.26:.047)
-      const catchment=plant.refined&&flower?.74:1
+      const catchment=flower?.74:1
       const load=clamp(.24+n.y*.49+.28*y+.18*rand())*catchment
       const elastic=c.weight+flex*(inner?.06:.17)
       const phase=rand()

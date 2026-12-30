@@ -1,8 +1,8 @@
 import {along,GOLDEN,out,side,TAU} from './growth.js'
 
 // March by arc length. Older pinnae wrap down past the widest part of the crown.
-export function feather(g,base,angle,length,launch,bend,width,{flex=.88,count=23,shade=0,bark='green'}={}){
-  const step=length/7,curve=g.spread(g.refined ? .255 : .18),turn=g.spread(.48)
+export function feather(g,base,angle,length,launch,bend,width,{flex,count,shade,bark='green'}){
+  const step=length/7,curve=g.spread(.255),turn=g.spread(.48)
   const path=[base]
   for(let i=0;i<7;i++){
     const t=(i+.5)/7,pitch=launch-bend*t**1.18
@@ -10,16 +10,16 @@ export function feather(g,base,angle,length,launch,bend,width,{flex=.88,count=23
   }
   g.branch(path.slice(0,2),length*.022,length*.011,{bark,flex:flex*.45,rings:0})
   g.spray(path.slice(1),width,{
-    ...(g.refined?{form:'blade',pinnae:g.key}:{form:'feather'}),
+    form:'blade',pinnae:g.key,
     side:side(angle+curve*.55,launch-bend*.5,turn),count,flex,shade
   })
 }
 
 export function fan(g,base,angle,stalk,blade,pitch,width,{
-  drape=.17,unfold=0,count=19,flex=.8,shade=0,bark='green',aperture,color
-}={}){
-  const lift=pitch+g.between(.08,.26),roll=g.spread(aperture ? .52 : .79)
-  const arch=aperture?stalk*.083:0
+  drape,unfold,count,flex=.8,shade,bark='green',aperture,color
+}){
+  const lift=pitch+g.between(.08,.26),roll=g.spread(.52)
+  const arch=stalk*.083
   const elbow=out(base,angle,stalk*.5*Math.cos(lift),stalk*.5*Math.sin(lift)+arch,arch*roll)
   const hinge=out(elbow,angle,stalk*.5*Math.cos(pitch),stalk*.5*Math.sin(pitch))
   // The blade can stand well above the angle of its supporting petiole.
@@ -29,7 +29,7 @@ export function fan(g,base,angle,stalk,blade,pitch,width,{
   g.branch([base,elbow,hinge],blade*.057,blade*.022,{bark,flex:flex*.53,rings:0})
   g.spray([hinge,middle,tip],width,{
     form:'fan',side:side(angle,tilt-.1,roll),drape,count,flex,shade,
-    ...(aperture?{aperture,palm:g.key,color}:null)
+    aperture,palm:g.key,color
   })
 }
 

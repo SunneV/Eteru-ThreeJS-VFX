@@ -1,5 +1,3 @@
-export {firstReviews} from './firstReviews.js'
-
 // [visual score out of ten, strongest feature, next art direction note]
 export const reviews={
   scotsPine:[

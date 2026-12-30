@@ -9,7 +9,7 @@ function tassel(g,node,a,drop,shade){
   const turn=a+g.spread(.65)
   g.spray([hang,at(hang,turn,.09,-drop*.32),tail],g.between(.13,.185),{
     form:'trail',flex:g.between(.86,1),count:g.count(6,10),side:tangent(turn),shade:shade-.04,
-    ...(g.refined&&{botany:'birch'})
+    botany:'birch'
   })
   if(drop>1.27){
     g.cloud(hang,[.17,.38,.16],{form:'lance',turn:a,tilt:-.14,shade:shade-.07,flex:.86,density:.72})
@@ -23,14 +23,14 @@ function birchFan(g,start,a,reach,rise,base,shade){
   const crest=at(start,a,reach*.73,rise+up,side)
   const end=at(start,a,reach,rise,side*.62)
   g.branch([start,fork,crest,end],base,.012,{bark:'pale',flex:.66})
-  const width=g.refined?g.between(.46,.69):g.between(.52,.79)
+  const width=g.between(.46,.69)
   g.cloud(crest,[width*1.34,width*.81,width],{form:'round',turn:a,shade,tilt:.13,density:.86,flex:.79})
   if(reach>1.17){
     const [high,low]=forked(g,fork,a+.84,.71,.61,.031,1,{bark:'dark',flex:.7})
     g.cloud(high,[.66,.52,.62],{form:'round',turn:a,shade:shade+.05,tilt:.29,density:.85,flex:.7})
     g.cloud(low,[.41,.63,.39],{form:'round',turn:a+1.23,shade:shade-.09,tilt:.43,density:.8,flex:.78})
   }
-  const drop=g.between(.87,1.63)*(.85+.12*g.stage)*(g.refined?1.11:1)
+  const drop=g.between(.87,1.63)*(.85+.12*g.stage)*1.11
   tassel(g,end,a,drop,shade-.03)
   for(const sign of [-1,1]){
     const facing=a+g.between(.77,1.2)*sign
@@ -42,7 +42,7 @@ function birchFan(g,start,a,reach,rise,base,shade){
   if(g.stage&&g.random()<.66){
     const stalkEnd=stalk(g,end,a,.19)
     g.accent(stalkEnd,.032,{form:'bud',axis:[0,-1,0],aspect:3.3,color:'#c8943a',flex:.91})
-    if(g.refined&&g.detail()<.48){
+    if(g.detail()<.48){
       const second=stalk(g,end,a,.27,.078)
       g.accent(second,.027,{form:'bud',axis:at([0,-1,0],a,0,0,.17),aspect:3.7,color:'#b47537',flex:.91})
     }
@@ -57,7 +57,7 @@ export function birch(g){
     const t=i/(n-1),a=turn+spiral*i+g.spread(.31)
     const start=stem[Math.floor(t*4.77)]
     const reach=(1.87-.72*t)*g.between(.8,1.19)*(.84+.13*g.stage)
-    const sweep=g.refined?.81*((t*4.77)%1-.5):0
+    const sweep=.81*((t*4.77)%1-.5)
     birchFan(g,start,a,reach,g.between(.86,1.42)+sweep,r*(.46-.23*t),t*.24-.11)
   }
   if(g.stage||g.random()<.49){
@@ -77,24 +77,22 @@ export function birch(g){
     tassel(g,tip,a,g.between(.62,1.04),.13)
   }
   // Short, shaded shoots hang between the two pale leaders.
-  const count=g.refined?7:4
+  const count=7
   for(let i=0;i<count;i++){
     const a=turn+spiral*i+.83,shade=i*.2/count-.12
-    const riseBy=g.refined?1.02+.71*g.detail():1.16
-    const reach=g.refined?.76+.68*g.detail():.89
+    const riseBy=1.02+.71*g.detail()
+    const reach=.76+.68*g.detail()
     const [rise,fall]=forked(g,stem[1+Math.floor(i*3/count)],a,reach,riseBy,r*.25,-1,{bark:'dark',flex:.66})
-    g.cloud(rise,[.72,g.refined?1.07:.87,.61],{form:'round',turn:a,tilt:-.45,shade,flex:.74})
+    g.cloud(rise,[.72,1.07,.61],{form:'round',turn:a,tilt:-.45,shade,flex:.74})
     g.cloud(fall,[.52,.68,.43],{form:'round',turn:a-1,tilt:.29,shade:shade-.09,flex:.78})
     tassel(g,fall,a-.94,g.between(.85,1.27),shade)
   }
-  if(g.refined){
-    for(let i=0;i<2;i++){
-      const angle=turn+.73+spiral*i
-      const [tip,side]=forked(g,stem[2+i],angle,.79,1.39-.37*i,.039,1,{bark:'dark',flex:.7})
-      g.cloud(tip,[.69,.84,.64],{turn:angle,tilt:-.43,shade:.03,flex:.76})
-      g.cloud(side,[.59,.48,.41],{turn:angle+.91,tilt:.16,shade:-.06,flex:.83})
-      tassel(g,tip,angle,.97,.07)
-    }
+  for(let i=0;i<2;i++){
+    const angle=turn+.73+spiral*i
+    const [tip,side]=forked(g,stem[2+i],angle,.79,1.39-.37*i,.039,1,{bark:'dark',flex:.7})
+    g.cloud(tip,[.69,.84,.64],{turn:angle,tilt:-.43,shade:.03,flex:.76})
+    g.cloud(side,[.59,.48,.41],{turn:angle+.91,tilt:.16,shade:-.06,flex:.83})
+    tassel(g,tip,angle,.97,.07)
   }
 }
 
@@ -107,9 +105,9 @@ export function poplar(g){
   for(let i=0;i<n;i++){
     const t=i/(n-1),a=turn+spiral*i+g.spread(.22)
     const node=stem[Math.floor(t*4.95)]
-    const profile=.89+.24*Math.sin(t*Math.PI)-.29*t**3+(g.refined?.092*Math.sin(a*2)-.075*t**4:0)
+    const profile=.89+.24*Math.sin(t*Math.PI)-.29*t**3+(.092*Math.sin(a*2)-.075*t**4)
     const reach=profile*g.between(.62,.95)*(.78+.18*g.stage)
-    const rise=g.between(1.93,2.83)*(1-.18*t)+(g.refined?.57*((t*4.95)%1-.5):0)
+    const rise=g.between(1.93,2.83)*(1-.18*t)+.57*((t*4.95)%1-.5)
     const drift=g.spread(.2),base=r*(.37-.15*t)
     const bend=at(node,a,reach*.6,rise*.26,drift*.49)
     const joint=at(node,a,reach*.93,rise*.64,drift)
@@ -118,8 +116,8 @@ export function poplar(g){
     const width=profile*g.between(.34,.51)
     // Young outer shoots show their pale undersides along the column.
     // A short band crosses the lower branches above the exposed trunk.
-    const face=g.refined?.5+.5*Math.cos(a*3+1.86*t):0
-    const lift=g.refined?(.033+.149*face)*(1-.67*t):0
+    const face=.5+.5*Math.cos(a*3+1.86*t)
+    const lift=(.033+.149*face)*(1-.67*t)
     g.cloud(joint,[width,.49*rise,width*1.23],{
       form:'round',turn:a,tilt:-g.between(.05,.24),shade:t*.23-.13+lift,flex:.74
     })
@@ -133,20 +131,18 @@ export function poplar(g){
       ...(face>.33?{color:'#92bb6d',shade:.045}:{})})
     spray(g,end,a,.14,g.between(.39,.72),width*.46,{count:7,flex:.96,shade:.14,botany:'poplar'})
   }
-  g.cloud(stem[5],g.refined?[.36,.71,.32]:[.47,.94,.46],{form:'round',shade:.17,flex:.86})
+  g.cloud(stem[5],[.36,.71,.32],{form:'round',shade:.17,flex:.86})
   for(let i=0;i<5;i++){
     const a=turn+spiral*i
     const tip=twig(g,stem[4],a,g.between(.31,.52),h-stem[4][1]-.39+g.spread(.39),.037,{bend:0,flex:.73})
-    g.cloud(tip,g.refined?[.24,.64,.27]:[.29,.83,.31],{form:'round',turn:a,tilt:.16,shade:.08,flex:.81})
+    g.cloud(tip,[.24,.64,.27],{form:'round',turn:a,tilt:.16,shade:.08,flex:.81})
     spray(g,tip,a,.09,g.between(.61,.97),.17,{flex:.97,count:9,shade:.11,botany:'poplar'})
   }
-  if(g.refined){
-    for(let i=0;i<4;i++){
-      const a=turn+spiral*i+.58
-      const tip=twig(g,stem[5],a,.22+.18*g.detail(),.22+.16*i,.013,{bend:-.09,flex:.82})
-      spray(g,tip,a,.14,.28+.16*g.detail(),.16,{botany:'poplar',shade:.17,flex:.98})
-      const rise=twig(g,stem[i],a,.87+g.detail()*.31,1.43+.58*g.detail(),.021,{bend:-.14,flex:.69})
-      spray(g,rise,a,.31,.89,.23,{botany:'poplar',shade:.04,flex:.93})
-    }
+  for(let i=0;i<4;i++){
+    const a=turn+spiral*i+.58
+    const tip=twig(g,stem[5],a,.22+.18*g.detail(),.22+.16*i,.013,{bend:-.09,flex:.82})
+    spray(g,tip,a,.14,.28+.16*g.detail(),.16,{botany:'poplar',shade:.17,flex:.98})
+    const rise=twig(g,stem[i],a,.87+g.detail()*.31,1.43+.58*g.detail(),.021,{bend:-.14,flex:.69})
+    spray(g,rise,a,.31,.89,.23,{botany:'poplar',shade:.04,flex:.93})
   }
 }

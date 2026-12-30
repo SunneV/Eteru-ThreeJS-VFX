@@ -8,14 +8,11 @@ export function stem(g,at,line,base,options={}){
   const tilt=g.spread(.16),depth=g.spread(.25)
   const path=line.map(([x,y,z],i)=>{
     const u=i/(line.length-1)
-    if(g.refined){
-      const bow=Math.sin(Math.PI*u)
-      const curve=g.key==='cascadeJuniper'?.57:.28
-      const taper=g.key==='seaCypress'?.09:.18
-      return [at[0]+x*reach+g.spread(.14)*u,at[1]+y+tilt*u+taper*bow*Math.sin(u*11.83),
-        at[2]+z+depth*u+curve*bow*Math.sin(u*6.71+at[0])]
-    }
-    return [at[0]+x*reach+g.spread(.11)*u,at[1]+y+tilt*u,at[2]+z+depth*u]
+    const bow=Math.sin(Math.PI*u)
+    const curve=g.key==='cascadeJuniper'?.57:.28
+    const taper=g.key==='seaCypress'?.09:.18
+    return [at[0]+x*reach+g.spread(.14)*u,at[1]+y+tilt*u+taper*bow*Math.sin(u*11.83),
+      at[2]+z+depth*u+curve*bow*Math.sin(u*6.71+at[0])]
   })
   const r=base*(.74+.26*g.stage)
   const profile=path.map((_,i)=>r*(1.17-.98*(i/(path.length-1))**1.28))
@@ -34,42 +31,32 @@ function needle(g,p,a,r,shade,form){
 }
 
 function drape(g,p,a,size,tint){
-  const length=size*(g.refined?g.between(.73,1.64):g.between(.65,1.36))
+  const length=size*g.between(.73,1.64)
   const q=move(p,a,size*.23,-.33*length)
   const tip=move(p,a,size*.27,-length,-size*.16)
   g.spray([p,q,tip],size*.29,{form:'trail',flex:.84,count:10,color:tint})
 }
 
 function blossom(g,p,a,r){
-  if(g.refined){
-    // Short, forked pedicels keep the corollas at the rim of their pad.
-    const tip=move(p,a,.56*r,-.12*r)
-    const spur=move(tip,a+.82,.18*r,-.14*r)
-    const lip=move(tip,a-1.10,.14*r,-.095*r)
-    g.branch([p,move(p,a+.41,.29*r,.079*r),tip,spur],.025,.008,{flex:.61})
-    g.branch([tip,lip],.012,.006,{flex:.67})
-    for(const [j,point] of [tip,spur,lip].entries()){
-      const b=a+j*turn
-      g.accent(point,r*(j===0?.077:.056),{form:'flower',color:g.pick(['#ffabc1','#ffbcc7','#f7a8b5']),
-        axis:[Math.cos(b),g.between(-.51,.64),Math.sin(b)]})
-    }
-    return
-  }
-  const twig=move(p,a,r*.71,.17*r)
-  const end=move(twig,a,.38*r,-.35*r)
-  g.branch([p,twig,end],.022,.006,{flex:.61})
-  for(const start of [twig,end]){
-    const color=g.pick(['#ffcfdd','#f895af','#feecdb'])
-    g.accent(start,r*(g.refined?.112:.075),{form:'flower',color,axis:[g.spread(.46),g.between(-.5,1),.7]})
+  // Short, forked pedicels keep the corollas at the rim of their pad.
+  const tip=move(p,a,.56*r,-.12*r)
+  const spur=move(tip,a+.82,.18*r,-.14*r)
+  const lip=move(tip,a-1.10,.14*r,-.095*r)
+  g.branch([p,move(p,a+.41,.29*r,.079*r),tip,spur],.025,.008,{flex:.61})
+  g.branch([tip,lip],.012,.006,{flex:.67})
+  for(const [j,point] of [tip,spur,lip].entries()){
+    const b=a+j*turn
+    g.accent(point,r*(j===0?.077:.056),{form:'flower',color:g.pick(['#ffabc1','#ffbcc7','#f7a8b5']),
+      axis:[Math.cos(b),g.between(-.51,.64),Math.sin(b)]})
   }
 }
 
 function pad(g,p,a,r,s,shade){
-  const b=g.spread(g.refined?.213:.11)+s.tilt
-  const form=s.needle?'needle':g.refined&&s.blossom?'bloom':'round'
-  const option=g.refined&&{openCore:true,color:colour(g,a,shade)}
+  const b=g.spread(.213)+s.tilt
+  const form=s.needle?'needle':s.blossom?'bloom':'round'
+  const option={openCore:true,color:colour(g,a,shade)}
   g.cloud(p,[r*s.width,r*s.deep,r*.84],{...option,form,turn:-a,tilt:b,shade,flex:.54})
-  if(g.refined&&s.bark==='pale'){
+  if(s.bark==='pale'){
     const spur=move(p,a+1.42,.84*r,-.59*r,.19*r)
     const crook=move(p,a+.98,.46*r,-.22*r)
     g.branch([p,crook,spur],r*.039,r*.012,{bark:'pale',flex:.71})
@@ -78,14 +65,14 @@ function pad(g,p,a,r,s,shade){
     drape(g,spur,a+1.38,.67*r,null)
   }
   for(const sign of [-1,1]){
-    const angle=a+sign*(g.refined?g.between(.63,1.56):g.between(.71,1.36))
+    const angle=a+sign*g.between(.63,1.56)
     const q=move(p,angle,r*.46,g.between(.06,.17)*r,sign*.15)
     const end=move(p,angle,r*g.between(.68,.95),s.drop*r+g.spread(.21)*r,-sign*.06)
     g.branch([p,q,end],r*.066,r*.019,{flex:.57,bark:s.bark})
-    const tip=g.refined?g.between(.74,1.09):1
+    const tip=g.between(.74,1.09)
     g.cloud(end,[r*s.width*.63*tip,r*s.deep*.72,r*.71*tip],{
       ...option,form,turn:-angle,tilt:b*.77,shade:shade+g.spread(.14),flex:.76})
-    if(g.refined&&sign===1&&!s.needle&&!s.drape){
+    if(sign===1&&!s.needle&&!s.drape){
       const fork=move(q,angle+1.12,r*.49,r*.27)
       g.branch([q,move(q,angle+.89,r*.27,r*.12),fork],r*.037,r*.011,{flex:.61})
       g.cloud(fork,[r*.42,r*.315,r*.36],{form,turn:-angle-1.1,tilt:b*.5,shade:shade+.06,flex:.74,
@@ -100,7 +87,7 @@ function pad(g,p,a,r,s,shade){
 export function limbs(g,path,s,rows){
   const expansion=[.87,1,1.12][g.stage]
   for(const [i,row] of rows.entries()){
-    const [at,a,w,rise,size]=g.refined?leeward(g,i,row):row
+    const [at,a,w,rise,size]=leeward(g,i,row)
     const origin=path.at(at),angle=a+g.spread(.21)
     const target=move(origin,angle,w*expansion,rise+g.spread(.12))
     const elbow=move(lerp(origin,target,.41),angle,-.11,rise<0?.06:.28,g.spread(.23))

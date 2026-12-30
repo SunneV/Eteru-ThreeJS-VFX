@@ -1,6 +1,6 @@
 import {circle,offsetStock,spiral,sprig,step,stock,tangent,twig} from './habit.js'
 
-const petals=g=>({form:'bloom',...(g.refined&&{raceme:g.key})})
+const petals=g=>({form:'bloom',raceme:g.key})
 const bells=['#f39117','#ffb50d','#ffcb20','#ffe34f']
 
 function flowerCane(g,points,a,drop){
@@ -55,16 +55,16 @@ export function forsythia(g){
     const ankle=step(foot,a-bend,r*.121,h*.14,spread(.068))
     const heel=step(ankle,a+bend,r*.079,h*.167,spread(.064))
     const elbow=step(heel,a+bend,r*.181,h*.269)
-    const bow=g.refined?.71*Math.sin(2.84*i+.33):0
+    const bow=.71*Math.sin(2.84*i+.33)
     const back=step(elbow,a+bend+bow,r*.211,h*.233)
     const crest=step(back,a-bend+bow*.73,r*.192,h*.183)
     const wrist=step(crest,a-bend,r*.163,h*(.146-.314*t))
-    const tip=step(wrist,a-bow,r*.112,h*(.128-.442*t)+(g.refined?.07*Math.sin(a*4):0))
-    const drop=g.refined&&tip[1]<wrist[1]-.119
+    const tip=step(wrist,a-bow,r*.112,h*(.128-.442*t)+.07*Math.sin(a*4))
+    const drop=tip[1]<wrist[1]-.119
       ?step(wrist,a-bow,r*.079,.46*(tip[1]-wrist[1]),.033):null
     const path=[foot,ankle,heel,elbow,back,crest,wrist]
     if(drop)path.push(drop)
-    g.branch([...path,tip],girth,g.refined?.0059:.0031,{flex:between(.492,.596)})
+    g.branch([...path,tip],girth,.0059,{flex:between(.492,.596)})
     const branch=a+between(.911,1.719)
     const knee=step(ankle,branch,.201,h*.281)
     const upper=step(knee,branch,.264,h*.217)
@@ -85,17 +85,15 @@ export function forsythia(g){
 const roseInks=['#fff0e4','#ffc6cc','#ffabc5','#ea7593']
 
 function roseSpur(g,node,a,reach,rise,petal){
-  if(g.refined){
-    reach+=.068
-    rise+=rise<.16?.046:.022
-  }
+  reach+=.068
+  rise+=rise<.16?.046:.022
   const elbow=step(node,a,reach*.59,rise*.57,g.spread(.069))
   const tip=step(node,a,reach,rise)
   g.branch([node,elbow,tip],.0138,.0051,{bark:'green',flex:.636})
   for(const s of [-1,1])sprig(g,elbow,a+s*1.196,.177,g.between(.029,.133),.137,
     {form:'vine',count:4,shade:g.between(.073,.21)})
-  const h=g.refined?g.between(.13,.73):g.between(.197,.883),axis=step([0,0,0],a,Math.sqrt(1-h*h),h)
-  const size=g.refined?g.between(.091,.142):g.between(.071,.109)
+  const h=g.between(.13,.73),axis=step([0,0,0],a,Math.sqrt(1-h*h),h)
+  const size=g.between(.091,.142)
   g.accent(tip,size,{form:'flower',axis,color:g.pick([petal,petal,roseInks[0]]),flex:.791})
   if(g.random()<.524){
     const bud=twig(g,elbow,a+1.228,.097,g.between(.081,.138),.0042,.728,'green')
@@ -121,7 +119,7 @@ export function wildRose(g){
     const tip=step(wrist,a-hook,r*.211,-between(.119,.322))
     const cane=[heel,elbow,back,crest,wrist,tip]
     g.branch([foot,...cane],girth,.0042,{flex:between(.413,.586)})
-    g.spray(cane,g.refined?.184:.224,{form:'vine',side:tangent(a),count:19,shade:-.082,flex:.651})
+    g.spray(cane,.184,{form:'vine',side:tangent(a),count:19,shade:-.082,flex:.651})
     g.cloud(heel,[.329,.219,.306],{form:'leaf',shade:-.147,flex:.437,turn:-a,tilt:.453})
     for(const [j,node] of cane.entries()){
       const b=a+(j%2?1:-1)*between(.621,1.477)
@@ -158,13 +156,11 @@ function wreath(g,cane,a){
     const flex=.653+.047*j
     g.branch([node,elbow,tip],.0114,.0036,{flex})
     g.spray([node,elbow,tip],.153,{form:'leaf',count:7,side:tangent(b),shade:.064,flex})
-    const r=g.refined?g.between(.071,.109):g.between(.085,.124)
+    const r=g.between(.071,.109)
     const head=step(elbow,b,.033,r*.664)
-    if(g.refined){
-      const chain=step(node,b,reach*.21,rise*.23+.042)
-      g.cloud(chain,[r*.78,r*.53,r*.721],{form:'bloom',turn:-b,tilt:.41-.22*j,
-        shade:-.123,color:ivory[3],flex,openCore:true})
-    }
+    const chain=step(node,b,reach*.21,rise*.23+.042)
+    g.cloud(chain,[r*.78,r*.53,r*.721],{form:'bloom',turn:-b,tilt:.41-.22*j,
+      shade:-.123,color:ivory[3],flex,openCore:true})
     g.branch([elbow,head],.004,.002,{bark:'green',flex})
     g.cloud(head,[r*1.165,r*.724,r],{form:'bloom',turn:-b,tilt:.444-.173*j,color:g.pick(ivory),flex})
     g.accent(tip,r*.364,{form:'flower',color:g.pick(ivory),axis:step([0,0,0],b,.8,.6),flex})
@@ -183,7 +179,7 @@ export function spirea(g){
   for(let i=0;i<n;i++){
     const a=phase+i*spiral+spread(.204),t=(i+.4)/n
     const h=high*(1.101-.371*t+spread(.061)),r=width*(.433+.637*t)*between(.869,1.12)
-    const girth=between(.015,.023)+stage*(g.refined?.002:.004)
+    const girth=between(.015,.023)+stage*.002
     const foot=i<3?base:offsetStock(g,base,a,between(.069,.184),girth)
     const knee=step(foot,a,r*.147,h*.306,spread(.116))
     const elbow=step(knee,a,r*.22,h*.406,spread(.119))

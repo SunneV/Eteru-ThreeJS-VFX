@@ -9,11 +9,9 @@ export const displacement=breeze+`
   uniform float gust,snow,spring,lag;
   float detachment(vec3 p){
     float onset=2.24+.52*sin(dot(p.xz,vec2(4.,2.))/height)+.51*p.y/height+elastic.w*.42;
-    #ifdef LAYERED
-      // Sheltered stiff limbs shed later than exposed, yielding ones.
-      float exposed=clamp(length(p.xz)/max(reach,.01),0.,1.);
-      onset+=.57*(1.-spring)+.32*(.61-exposed)+1.58*elastic.y;
-    #endif
+    // Sheltered stiff limbs shed later than exposed, yielding ones.
+    float exposed=clamp(length(p.xz)/max(reach,.01),0.,1.);
+    onset+=.57*(1.-spring)+.32*(.61-exposed)+1.58*elastic.y;
     return onset;
   }
   float releaseForce(){
@@ -40,15 +38,13 @@ export const displacement=breeze+`
     vec3 r=p/height;
     float ice=bank(p);
     float delay=lag*(.52+.58*ice)*elastic.w+.22*ice*root;
-    #ifdef LAYERED
-      // Rigid crowns transfer less motion through the trunk. A gust still
-      // crosses the exposed tips in sequence, with phase fixed to the wood.
-      float stiff=clamp(2.*(1.02-spring),0.,1.);
-      float fetch=dot(p.xz,heading)/max(reach,.01);
-      float tipPhase=fetch*4.12+y*6.37+3.06*elastic.w;
-      float shelter=.5-.5*cos(tipPhase);
-      delay+=.17*stiff*root*shelter;
-    #endif
+    // Rigid crowns transfer less motion through the trunk. A gust still
+    // crosses the exposed tips in sequence, with phase fixed to the wood.
+    float stiff=clamp(2.*(1.02-spring),0.,1.);
+    float fetch=dot(p.xz,heading)/max(reach,.01);
+    float tipPhase=fetch*4.12+y*6.37+3.06*elastic.w;
+    float shelter=.5-.5*cos(tipPhase);
+    delay+=.17*stiff*root*shelter;
     float t=mod(time-delay+10.,10.);
     float wave=t*BEAT;
     float phase=dot(r,vec3(6.,-3.1,6.8));
@@ -61,34 +57,30 @@ export const displacement=breeze+`
     float lean=(.032*y*y+.009*span*root)*flow;
     float flick=freeEnd*(.014*swing+.0033*flutter*twitch+.006*sin(wave*3.+phase));
     float twist=roll*(.004*y+.007*freeEnd*flutter)+.002*freeEnd*twitch;
-    #ifdef LAYERED
-      // The soft end follows the gust after the parent has turned. A heavy
-      // tip stores more of this displacement and returns it more slowly.
-      float compliance=clamp(.65*elastic.w+.32*freeEnd,0.,1.);
-      float trail=phase*.64+wave*2.-compliance*(.72+.83*ice);
-      float loadDamping=1.-.69*ice;
-      float sweep=sin(trail)*(.32+.68*swing);
-      float inertia=freeEnd*loadDamping;
-      carry/=1.+.21*max(0.,wind-1.10);
-      flick+=inertia*(.0068*sweep-.00165*flutter*twitch);
-      twist+=.0089*inertia*(.74*cos(trail)+.26*sweep);
-      float outside=clamp(.65*span+.61*y,0.,1.);
-      float yielding=stiff*outside*flex*root*loadDamping;
-      float eddy=sin(tipPhase-3.*wave)*(.23+.77*swing);
-      flick+=yielding*(.022*eddy+.011*sweep);
-      twist+=yielding*(.017*sweep-.007*eddy);
-      twitch*=.68-.28*ice;
-    #endif
+    // The soft end follows the gust after the parent has turned. A heavy
+    // tip stores more of this displacement and returns it more slowly.
+    float compliance=clamp(.65*elastic.w+.32*freeEnd,0.,1.);
+    float trail=phase*.64+wave*2.-compliance*(.72+.83*ice);
+    float loadDamping=1.-.69*ice;
+    float sweep=sin(trail)*(.32+.68*swing);
+    float inertia=freeEnd*loadDamping;
+    carry/=1.+.21*max(0.,wind-1.10);
+    flick+=inertia*(.0068*sweep-.00165*flutter*twitch);
+    twist+=.0089*inertia*(.74*cos(trail)+.26*sweep);
+    float outside=clamp(.65*span+.61*y,0.,1.);
+    float yielding=stiff*outside*flex*root*loadDamping;
+    float eddy=sin(tipPhase-3.*wave)*(.23+.77*swing);
+    flick+=yielding*(.022*eddy+.011*sweep);
+    twist+=yielding*(.017*sweep-.007*eddy);
+    twitch*=.68-.28*ice;
     vec3 q=p;
     float thrust=elastic.z*(swing+.16*sin(wave*2.+phase));
     q.xz+=height*carry*downwind(lean+flick+thrust,twist);
     float drag=span*root*dot(p.xz/height,heading);
     q.y+=height*carry*(freeEnd*.0048*flutter*twitch-.026*flow*drag-.16*thrust);
-    #ifdef LAYERED
-      // Leeward tips descend when pushed and roll back up on recovery.
-      q.y+=height*carry*(inertia*(.0036*sweep-.0049*swing*abs(roll))
-        +yielding*(.012*eddy-.009*sweep));
-    #endif
+    // Leeward tips descend when pushed and roll back up on recovery.
+    q.y+=height*carry*(inertia*(.0036*sweep-.0049*swing*abs(roll))
+      +yielding*(.012*eddy-.009*sweep));
     // A downward stroke has stored elastic energy. Only unloading can
     // release that small return stroke, so there is no bounce in still air.
     float age=max(0.,time-detachment(p)-.16);
@@ -104,11 +96,9 @@ export const displacement=breeze+`
       float a=length(p-socket)/height;
       q=mix(p,q,smoothstep(.058,.37,a));
     }
-    #ifdef LAYERED
-      // All shoots, including aerial roots, share the movement of the
-      // socket. Fade at the ground only, where the lower end takes hold.
-      q=mix(p,q,smoothstep(.002,.047,y));
-    #endif
+    // All shoots, including aerial roots, share the movement of the
+    // socket. Fade at the ground only, where the lower end takes hold.
+    q=mix(p,q,smoothstep(.002,.047,y));
     return q;
   }
 `

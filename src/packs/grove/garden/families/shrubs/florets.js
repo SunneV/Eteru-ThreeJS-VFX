@@ -11,7 +11,7 @@ const profiles={
 }
 const pollen=[1,.72,.16],ochre=[.85,.37,.036],gold=[1,.87,.41],sepal=[.25,.44,.17]
 const lime=[.81,.87,.38]
-export const hasCorolla=(a,p)=>a.form==='flower'&&p.refined&&Object.hasOwn(profiles,p.key)
+export const hasCorolla=(a,p)=>a.form==='flower'&&Object.hasOwn(profiles,p.key)
 
 function throat(out,center,axis,cross,a,key,lod,stamens,tube){
   const {radius:r,weight:w,rig}=a

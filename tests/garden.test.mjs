@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 import {Group,Vector3,Vector4} from 'three'
 import {disposeTree} from '../src/core/dispose.js'
-import {versionsOf,withVersion} from '../src/catalog/versions.js'
 import {defaultState} from '../src/api/state.js'
 import {growPlant} from '../src/packs/grove/plant.js'
 import {plantFor} from '../src/packs/grove/variants.js'
@@ -327,12 +326,8 @@ test('WebGL: garden motion replays after both a seek and a seed change', {
   const root=fileURLToPath(new URL('../',import.meta.url))
   const renderer=createRenderer({root,profiles:'build/garden/browser'})
   t.after(()=>renderer.close())
-  const cases=entries.flatMap(({id,key},i)=>{
-    const versions=versionsOf(id)
-    const sample=i%8===0?versions:[versions.at(-1)]
-    return sample.map(version=>({id,key:key+' V'+version,state:withVersion(defaultState(id),version)}))
-  })
-  for(const {id,key,state} of cases){
+  for(const {id,key} of entries){
+    const state=defaultState(id)
     const shot=(seed,times)=>renderer.render({
       settings:{...state,seed,lod:0,growthStage:2,naturalLight:.45,snowLoad:1},
       width:256,height:256,times,transparent:true

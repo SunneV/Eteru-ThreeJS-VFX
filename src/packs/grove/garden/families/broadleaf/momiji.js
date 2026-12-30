@@ -4,23 +4,15 @@ import {at,forked,roots,spiral,spray,twig} from './growth.js'
 function mapleLeaf(g,base,a,size){
   const node=twig(g,base,a,size*.86,-.14,.014,{bark:'dark',flex:.77})
   const width=g.between(.04,.053),shade=g.spread(.095)
-  if(g.refined){
-    for(const dir of [-1,1]){
-      const length=g.between(.19,.31)
-      spray(g,node,a+dir*.82,length,-length*.36,width,{botany:'japaneseMaple',shade,flex:.98})
-    }
-    return
-  }
-  for(let i=-2;i<=2;i++){
-    const length=g.between(.16,.24)*(1-.14*Math.abs(i))
-    spray(g,node,a+i*.49,length,-length*.49,width,{form:'strap',count:4,shade,flex:.98})
+  for(const dir of [-1,1]){
+    const length=g.between(.19,.31)
+    spray(g,node,a+dir*.82,length,-length*.36,width,{botany:'japaneseMaple',shade,flex:.98})
   }
 }
 
 function pad(g,from,a,size,shade){
   const tilt=g.between(-.24,.13)
-  const low=g.refined&&from[1]<2.13
-  const depth=low?.77:1
+  const depth=from[1]<2.13 ? .77 : 1
   g.cloud(from,[size*1.08,size*g.between(.36,.51)*depth,size*.89*depth],{
     form:'lance',turn:a,shade,tilt,flex:.76,density:1.13
   })
@@ -48,16 +40,16 @@ export function japaneseMaple(g){
   for(let i=0;i<n;i++){
     const t=i/(n-1),a=angle+Math.PI+i*spiral+g.spread(.31)
     const start=[split,elbow,crook,high][Math.floor(t*3.84)]
-    const spread=g.refined?1+.098*Math.cos(2*(angle-a))+.05*(1-t):1
+    const spread=1+.098*Math.cos(2*(angle-a))+.05*(1-t)
     const reach=(2.01-1.11*t)*g.between(.88,1.14)*(.82+.19*g.stage)*spread
-    const rise=g.between(.36,.67)+t*.15+(g.refined?.19*Math.sin(2*a):0)
+    const rise=g.between(.36,.67)+t*.15+.19*Math.sin(2*a)
     const side=g.pick([-1,1])*g.between(.2,.35)
     const knee=at(start,a,reach*.27,rise*.89,side*.71)
     const fork=at(start,a,reach*.58,rise*.84,side)
     const joint=at(start,a,reach*.82,rise*1.1,side*.46)
     const end=at(start,a,reach,rise,side*.37)
     const r=base*(.54-.25*t),shade=t*.19-.1
-    g.branch([start,knee,fork,joint,end],r,.012,{bark:g.refined&&t<.39?'bark':'dark',flex:.45})
+    g.branch([start,knee,fork,joint,end],r,.012,{bark:t<.39?'bark':'dark',flex:.45})
     const size=g.between(.58,.8)*(1-.19*t)
     pad(g,end,a,size,shade)
     const b=a-Math.sign(side)*1.12
@@ -66,7 +58,7 @@ export function japaneseMaple(g){
     const c=a+Math.sign(side)*1.31
     const [upper,inner]=forked(g,fork,c,size*1.12,g.between(.34,.61),r*.55,Math.sign(side),{bark:'dark'})
     pad(g,upper,c,size*.89,shade+.12)
-    if(!g.refined||t>.26)g.cloud(inner,[size*.76,.23,size*.71],{form:'lance',turn:c+Math.sign(side),tilt:.16,shade:shade-.06})
+    if(t>.26)g.cloud(inner,[size*.76,.23,size*.71],{form:'lance',turn:c+Math.sign(side),tilt:.16,shade:shade-.06})
   }
   pad(g,top,angle,.86,.12)
   for(let i=0;i<3;i++){

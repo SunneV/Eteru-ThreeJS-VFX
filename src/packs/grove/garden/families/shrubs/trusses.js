@@ -17,24 +17,16 @@ function mophead(g,tip,a,size,inks,young){
     const ink=young?'#d2e89b':g.pick(inks.slice(1))
     g.branch([tip,p],.004,.002,{bark:'green',flex})
     g.cloud(p,[r*.551,r*.533,r*.653],{form:'bloom',turn:-b,tilt:.264,color:ink,flex,density:1.258})
-    if(g.refined){
-      // A branching cyme lifts the four-sepalled flowers above the
-      // smaller central florets. Green trusses are still half closed.
-      for(let j=0;j<4;j++){
-        const az=b+(j-1.5)*.81+g.spread(.23)
-        const up=j===0?.97:g.between(.11,.80)
-        const radial=Math.sqrt(1-up*up)
-        const foot=step(p,az,r*.50*radial,r*.431*up)
-        g.branch([p,foot],.0024,.0011,{bark:'green',flex})
-        const pale=j===2?color:ink
-        g.accent(foot,r*g.between(.201,.289),{form:'flower',axis:step([0,0,0],az,radial,up),color:pale,flex})
-      }
-      continue
-    }
-    for(const s of [-1,1]){
-      const az=b+s*.805,up=g.between(.23,.897),radial=Math.sqrt(1-up*up)
-      const petal=step(p,az,r*.298*radial,r*.284*up)
-      g.accent(petal,r*g.between(.137,.196),{form:'flower',axis:step([0,0,0],az,radial,up),color:ink,flex})
+    // A branching cyme lifts the four-sepalled flowers above the
+    // smaller central florets. Green trusses are still half closed.
+    for(let j=0;j<4;j++){
+      const az=b+(j-1.5)*.81+g.spread(.23)
+      const up=j===0?.97:g.between(.11,.80)
+      const radial=Math.sqrt(1-up*up)
+      const foot=step(p,az,r*.50*radial,r*.431*up)
+      g.branch([p,foot],.0024,.0011,{bark:'green',flex})
+      const pale=j===2?color:ink
+      g.accent(foot,r*g.between(.201,.289),{form:'flower',axis:step([0,0,0],az,radial,up),color:pale,flex})
     }
   }
 }
@@ -86,9 +78,9 @@ function azaleaTruss(g,node,a,palette){
     {form:'bloom',color:g.pick(palette.slice(0,2)),turn:-a,tilt:.28,flex:.705,density:1.221})
   for(let i=0;i<3;i++){
     const b=a+i*spiral,h=g.between(.29,.83),radial=Math.sqrt(1-h*h)
-    const p=i===0?pos:step(pos,b,r*(g.refined?.751:.502)*radial,r*(g.refined?.63:.449)*h)
+    const p=i===0?pos:step(pos,b,r*.751*radial,r*.63*h)
     if(i>0)g.branch([pos,p],.0035,.0017,{bark:'green',flex:.671})
-    g.accent(p,r*(g.refined?g.between(.38,.57):g.between(.26,.371)),{form:'flower',axis:step([0,0,0],b,radial,h),
+    g.accent(p,r*g.between(.38,.57),{form:'flower',axis:step([0,0,0],b,radial,h),
       aspect:1.174,color:g.pick(palette.slice(1)),flex:.709})
   }
 }
@@ -110,7 +102,7 @@ export function azalea(g){
     g.cloud(wrist,[.326,.181,.268],{form:'round',shade:spread(.089),turn:-a,tilt:.461,flex:.543})
     const side=twig(g,elbow,a-1.218,.348,.169,.012,.483)
     g.cloud(side,[.286,.161,.204],{form:'round',turn:-a+1.182,tilt:.339,shade:.011,flex:.552})
-    if(g.refined&&outer&&i%2===0){
+    if(outer&&i%2===0){
       const lip=twig(g,heel,a-.46,.425,.081,.013,.59)
       const low=twig(g,lip,a+.16,.192,-.05,.006,.68,'green')
       g.cloud(lip,[.231,.123,.193],{form:'round',turn:-a,tilt:-.14,shade:-.083,openCore:true})
@@ -145,22 +137,20 @@ function panicle(g,node,a,rise,palette){
   const upper=step(node,a,reach*.687,rise*.729,g.spread(.027))
   const tip=step(node,a,reach,rise,g.spread(.032))
   const tilt=-Math.atan2(reach,rise)
-  g.spray([node,base,mid,upper,tip],r*(g.refined?1.38:1.711),{form:'bloom',color:palette[1],side:tangent(a),count:17,flex})
+  g.spray([node,base,mid,upper,tip],r*1.38,{form:'bloom',color:palette[1],side:tangent(a),count:17,flex})
   g.cloud(base,[r,r*.964,r*.918],{form:'bloom',turn:-a,tilt,color:palette[0],flex})
   g.cloud(mid,[r*.826,r*1.103,r*.818],{form:'bloom',turn:-a,tilt,color:palette[1],flex})
   g.cloud(upper,[r*.519,r*.908,r*.526],{form:'bloom',turn:-a,tilt,color:palette[2],flex})
-  if(g.refined){
-    // Separate the four-lobed flowers at the ends of the panicle.
-    for(let i=0;i<8;i++){
-      const b=a+i*spiral
-      const root=i<3?mid:i<6?upper:tip
-      const span=i<3?.68:i<6?.46:.105
-      const p=step(root,b,r*span,r*g.between(-.064,.23))
-      g.branch([root,p],.0038,.0019,{bark:'green',flex})
-      g.accent(p,r*g.between(.207,.304),{form:'flower',
-        axis:step([0,0,0],b,.85,.53),color:palette[i<2?0:i<5?1:2],flex})
-    }
-  }else g.accent(upper,r*.146,{form:'flower',axis:step([0,0,0],a,.6,.8),color:palette[2],flex})
+  // Separate the four-lobed flowers at the ends of the panicle.
+  for(let i=0;i<8;i++){
+    const b=a+i*spiral
+    const root=i<3?mid:i<6?upper:tip
+    const span=i<3?.68:i<6?.46:.105
+    const p=step(root,b,r*span,r*g.between(-.064,.23))
+    g.branch([root,p],.0038,.0019,{bark:'green',flex})
+    g.accent(p,r*g.between(.207,.304),{form:'flower',
+      axis:step([0,0,0],b,.85,.53),color:palette[i<2?0:i<5?1:2],flex})
+  }
 }
 
 function lilacFork(g,node,a,reach,rise,radius,inks,heads){
