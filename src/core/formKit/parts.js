@@ -60,10 +60,11 @@ export function surface(group,{name,columns,rows,copies=alone(),uniforms,detail,
   const geometry=instancedFromOwned(grid,copies.count,{seat:copies.seat,trait:copies.trait})
   const vertex=varyings+seated+eyePoint+noise3+wander+shape+`
 void main(){
-  vec3 p=surface(uv);
-  ${flat?'vNormal=vec3(0.,0.,1.);':`vec2 e=vec2(.012,.012);
-  vec2 s=vec2(${closed?'1.':'uv.x>.98?-1.:1.'},uv.y>.98?-1.:1.);
-  vec3 dx=(surface(uv+vec2(e.x*s.x,0.))-p)*s.x,dy=(surface(uv+vec2(0.,e.y*s.y))-p)*s.y;
+  ${flat?'vec3 p=surface(uv);vNormal=vec3(0.,0.,1.);':`// A loop no compiler can unroll holds the shape once, not three times: an
+  // effect opens sooner. The place first, then its neighbour along x and y.
+  vec2 e=vec2(.012,.012),s=vec2(${closed?'1.':'uv.x>.98?-1.:1.'},uv.y>.98?-1.:1.);
+  vec3 p,dx,dy;
+  for(int i=min(0,gl_InstanceID);i<3;i++){vec3 q=surface(uv+vec2(i==1?e.x*s.x:0.,i==2?e.y*s.y:0.));if(i==0)p=q;else if(i==1)dx=(q-p)*s.x;else dy=(q-p)*s.y;}
   vNormal=normalize(cross(dx,dy)+vec3(0.,1e-7,0.));`}
   vPos=vRest=p;vUv=uv;vSeat=seat;vTrait=trait;vPart=0.;vRim=vec3(1.);vEye=eyePoint();
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);

@@ -151,10 +151,13 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
     step(at)
     // At time zero an emitter can still hide its entire first pose. Queue
     // visible programs together, before the first draw waits on any of them.
-    if(state.prepareSelection&&!state.sceneDoc&&at>0){
-      state.prepareSelection=false
+    if(state.prepareSelection&&!state.sceneDoc&&(at>0||!state.drawn)){
+      // The very first picture may be of second zero: link what it shows, and
+      // the rest with the frame after it.
+      if(at>0)state.prepareSelection=false
       if(!state.previewActor)state.film?.prepare?.(visibleMaterials(state.fx.group),camera,scene)
     }
+    state.drawn=true
     drawScene(at,transparent)
   }
 

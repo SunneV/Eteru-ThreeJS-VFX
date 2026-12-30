@@ -4,6 +4,10 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2026.12.31] - 2026-12-31 · Links open sooner
+
+- See the effect sooner when you open a link. All its shaders are prepared at once now, on phones too, and effects built from living surfaces, wings, petals and flames among them, compile in a fraction of the time. They look the same.
+
 ## [2026.12.30] - 2026-12-28 · Eteru Starfield Command
 
 - [Eteru Game](https://sunnev.github.io/Eteru-ThreeJS-VFX/?games=1) now offers two games with separate saves. Launch [Eteru Starfield Command](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) in your browser and fly the [first contract](docs/STARFIELD.md#fly-the-first-contract) with a mouse, keyboard or touch controls.
