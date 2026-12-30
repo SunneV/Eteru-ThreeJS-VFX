@@ -1,3 +1,4 @@
+import {drawGarden} from './garden/render.js'
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 import {airGeometry} from './air.js'
@@ -48,6 +49,7 @@ function trunkAt(plant,height){
 }
 
 export function growPlant(group,plant,r){
+  if(plant.garden)return drawGarden(group,plant,r)
   const lod=Math.max(r.quality==='eco'?2:0,Math.min(3,r.lod|0))
   const {leaf:sheet,brush}=sheetsOf(plant.sheet)
   const dense=Math.max(.05,Math.min(2,r.density))

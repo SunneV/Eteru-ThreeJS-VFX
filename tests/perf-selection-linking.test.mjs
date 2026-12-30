@@ -41,6 +41,24 @@ function preview(t,{modest=false,parallel=true,film=true}={}){
   return {state,links,calls,configure,preparePreview,renderFrame}
 }
 
+test('an oversized oak fits the preview clearing without rescaling its source or the next effect',t=>{
+  const {state,configure,preparePreview}=preview(t)
+  const oak={...defaultState(5172),scale:1.6}
+  preparePreview(oak)
+  configure(oak)
+  assert.equal(oak.scale,1.6)
+  assert.equal(state.settings.scale,.2)
+  const cached=state.fx
+  configure({...oak,scale:.8})
+  assert.equal(state.fx,cached)
+  assert.equal(state.settings.scale,.1)
+  assert.equal(state.fx.group.children[0].scale.x,.1)
+  const pine=defaultState(5188)
+  configure(pine)
+  assert.equal(state.settings.scale,pine.scale)
+  assert.equal(state.fx.group.children[0].scale.x,pine.scale*pine.size)
+})
+
 test('link only the visible pose once, after update and before the first positive-time draw',t=>{
   const {configure,state,links,calls,renderFrame}=preview(t)
   configure(defaultState(4767))

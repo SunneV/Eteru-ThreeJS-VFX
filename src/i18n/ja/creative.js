@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"点 Z",
   physicsHint:"重力が正の値のときは下向きに引き、点の力が負の値のときは引き寄せ、正の値のときは反発します。X、Y、Z で点を動かしてください。",
   paramUltimateLevel:"奥義レベル",
+  paramGrowthStage:"生育段階",
+  paramSnowLoad:"積雪量",
   paramLeafGlow:"葉の輝き",
   paramPaperGrain:"紙の質感",
   paramWindRibbons:"風のリボン",

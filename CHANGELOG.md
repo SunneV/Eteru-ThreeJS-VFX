@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Explore 80 new [Watercolor Grove plants](docs/WATERCOLOR_GROVE.md). Change their seed, compare three growth stages and watch exposed branches shed snow as a gust passes. Eight ancient oaks and eight trees rooted in cliffs join the conifers, weeping trees, palms, garden trees and shrubs.
+
 - Try [Refraction](docs/REFRACTION.md), 25 new effects inspired by GameDev-AI. A dragon rises out of a cyclone of leaves, a steel shield catches a lance and a falling star unfolds into a swallowtail. Change the seed to vary each effect's shape and motion. Search for `gamedev-ai` to find the whole set.
 - Explore 16 [Butterflies](docs/BUTTERFLIES.md). Each flight has its own wing shape, stroke timing and landing. Search for `lepidoptera` to see the full collection.
 - Let [Butterfly Storm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108) loose. Up to 980 butterflies of sixteen species sleep around a light, burst apart, whirl over a lake and gather into one giant that beats its wings. In the end one stays with you. Change the seed for another storm, another giant and another last butterfly.

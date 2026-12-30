@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"Nokta Z",
   physicsHint:"Pozitif yer çekimi aşağı çeker. Negatif kuvvet çeker, pozitif kuvvet iter. Noktayı X, Y ve Z değerleriyle hareket ettirin.",
   paramUltimateLevel:"Nihai seviye",
+  paramGrowthStage:"Gelişim evresi",
+  paramSnowLoad:"Kar örtüsü",
   paramLeafGlow:"Yaprak parıltısı",
   paramPaperGrain:"Kâğıt dokusu",
   paramWindRibbons:"Rüzgâr şeritleri",

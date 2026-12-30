@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"Punto Z",
   physicsHint:"La gravedad positiva tira hacia abajo. La fuerza negativa atrae y la positiva repele. Mueve el punto con X, Y y Z.",
   paramUltimateLevel:"Nivel de definitiva",
+  paramGrowthStage:"Fase de crecimiento",
+  paramSnowLoad:"Capa de nieve",
   paramLeafGlow:"Brillo de las hojas",
   paramPaperGrain:"Grano del papel",
   paramWindRibbons:"Cintas de viento",

@@ -18,7 +18,7 @@ const pigment=`${inked}
     float cover=(inked(vec3(mix(paper,ink,a))).x-inked(vec3(paper)).x)/(inked(vec3(ink)).x-inked(vec3(paper)).x);
     return vec4(inked(c),clamp(cover,0.,1.));
   }`
-const breeze=`
+export const breeze=`
   #define TOUCHES ${TOUCHES}
   uniform float time,wind,stem,crown,droop,flutter,height,reach,gate,stump;
   uniform vec3 seen;
@@ -494,7 +494,7 @@ export const airVertex=`
     gl_Position=projectionMatrix*viewMatrix*at;
   }`
 
-export const airFragment=`
+export const paintAir=(occlusion,transmission)=>`
   uniform sampler2D brush;
   uniform float time,gust,shine,ribbons,gate;
   uniform vec4 gain,swirl;
@@ -505,7 +505,7 @@ export const airFragment=`
   #ifdef NATURAL
   uniform vec3 sun;
   uniform float natural;
-  ${canopy}
+  ${occlusion}
   #endif
   ${pigment}
   void main(){
@@ -527,7 +527,7 @@ export const airFragment=`
       c=glow;
       #ifdef NATURAL
       // Shafts stay where the sun really passes between the lobes.
-      a*=mix(1.,2.6*exp(-leavesAlong(rest,sun)*1.6),natural);
+      a*=mix(1.,2.6*${transmission},natural);
       c=mix(c,vec3(1.,.95,.78),natural*.6);
       #endif
     }else{
@@ -540,6 +540,8 @@ export const airFragment=`
     if(a<.004)discard;
     gl_FragColor=wash(c,a);
   }`
+
+export const airFragment=paintAir(canopy,'exp(-leavesAlong(rest,sun)*1.6)')
 
 // Shadow of the crown and the trunk on the ground, under natural light only.
 export const shadeVertex=`

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a1c">
+  <title>Drzewa · Akwarelowy zagajnik · Eteru VFX</title>
+  <link rel="stylesheet" href="grove/review.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="stan.html"><svg viewBox="0 0 42 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 1 40 12v21L21 45 2 33V12Z M21 1v44M2 12l19 11 19-11M2 33l19-10 19 10"/><path d="m21 10 8 13-8 13-8-13Z" fill="currentColor"/></g></svg>ETERU <span>VFX</span></a>
+    <nav><a href="#katalog" aria-current="page">Drzewa</a><a data-atelier href="efekty.html">41 efektów</a><a data-atelier href="work.html">Postęp i uwagi</a></nav>
+  </header>
+  <main>
+    <div class="title">
+      <div><small>Biblioteka natury · Three.js</small><h1>Akwarelowy zagajnik</h1></div>
+      <a class="jump" href="#katalog">Katalog <strong id="size"></strong> <span>↓</span></a>
+    </div>
+    <section id="viewer" aria-label="Animacja 3D">
+      <div class="left">
+        <div id="landscape">
+          <div id="orbit">
+            <div class="view"><canvas id="tree" aria-label="Model rośliny w ruchu"></canvas><span class="caption">Bez śniegu</span></div>
+            <div class="view" id="pair" hidden><canvas id="winter" aria-label="Ten sam model pod śniegiem"></canvas><span class="caption" id="labelB"></span></div>
+          </div>
+          <span id="status">Przygotowuję podgląd…</span>
+          <div id="camera" aria-label="Ujęcia"><button data-shot="front">Przód</button><button data-shot="side">Bok</button><button data-shot="top">Góra</button><button data-shot="under">Spód</button><button id="rotate" aria-pressed="false">Obrót 360°</button></div>
+          <div id="tools">
+            <button id="paper" title="Zmień tło" aria-label="Zmień tło">◐</button>
+            <button id="full" title="Powiększ widok" aria-label="Powiększ widok">⛶</button>
+          </div>
+          <div id="details">
+            <select id="focus" aria-label="Zbliżenie">
+              <option value="0">Całość</option><option value="1">Nasada</option>
+              <option value="2">Pień</option><option value="3">Korona</option>
+            </select>
+            <select id="sun" aria-label="Światło">
+              <option value="0">Akwarela</option><option value="45" selected>Poranek</option><option value="100">Słońce</option>
+            </select>
+          </div>
+          <span id="motion"></span>
+          <span class="tip">Przeciągnij, by obrócić · Shift + ruch myszy porusza liście</span>
+        </div>
+        <div class="transport">
+          <button id="play" aria-label="Pauza">Ⅱ</button>
+          <time id="clock">0,0 s</time>
+          <input id="time" type="range" min="0" max="10" value="0" step="0.01" aria-label="Czas w cyklu">
+          <select id="speed" aria-label="Tempo animacji"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1,5×</option></select>
+        </div>
+      </div>
+      <aside>
+        <div class="line"><small id="group"></small><div class="arrows"><button id="prev" aria-label="Poprzednia roślina">←</button><button id="next" aria-label="Następna roślina">→</button></div></div>
+        <h2 id="name"></h2>
+        <p id="description"></p>
+        <div class="mode" id="ages" aria-label="Etap wzrostu"><button data-age="0">Młoda</button><button data-age="1">Dorosła</button><button data-age="2">Dojrzała</button></div>
+        <label for="wind">Wiatr <output id="force"></output></label>
+        <input id="wind" type="range" min="0" max="4.8" step=".1" value="2.4">
+        <div id="weather">
+          <label for="snow">Pokrywa śnieżna <output id="cover"></output></label>
+          <input id="snow" type="range" min="0" max="100" step="1" value="0">
+          <button id="compare" aria-pressed="false">Porównaj ruch bez śniegu i pod śniegiem</button>
+        </div>
+        <div id="seedRow">
+          <label for="seed">Seed</label><input id="seed" inputmode="numeric" autocomplete="off" type="number" step="1" min="0" max="4294967295">
+          <button id="shuffle">Losuj</button><button id="restore" title="Przywróć wzorzec" aria-label="Przywróć wzorzec">↺</button>
+        </div>
+      </aside>
+    </section>
+    <section id="critique" aria-live="polite">
+      <div><small>Samoocena</small><div id="rating"></div></div>
+      <div><strong id="goodHead">Co działa</strong><p id="good"></p></div>
+      <div><strong id="badHead">Co dopracować</strong><p id="bad"></p></div>
+    </section>
+    <section id="katalog">
+      <div class="catalogHead"><h2>Drzewa i krzewy <span id="count"></span></h2>
+        <div class="catalogActions">
+          <div class="mode" id="layout" aria-label="Widok katalogu">
+            <button id="pictures" aria-pressed="true">Miniatury</button>
+            <button id="marks" aria-pressed="false">Oceny</button>
+          </div>
+          <input id="search" type="search" placeholder="Szukaj nazwy lub numeru" aria-label="Szukaj w katalogu">
+        </div>
+      </div>
+      <div id="filters" aria-label="Grupy roślin"></div>
+      <div id="cards"></div>
+      <table id="oceny" aria-label="Samoocena roślin" hidden>
+        <thead><tr>
+          <th scope="col">Roślina</th>
+          <th scope="col" aria-sort="none"><button id="sort" aria-label="Sortuj według samooceny">Ocena ↕</button></th>
+          <th scope="col">Co działa</th><th scope="col">Co dopracować</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" hidden>Brak roślin dla tego wyszukiwania. <button id="clear">Pokaż wszystkie</button></p>
+    </section>
+    <footer>Eteru VFX · Watercolor Grove <a href="#viewer">Wróć do podglądu ↑</a></footer>
+  </main>
+  <script src="grove/review.js"></script>
+</body>
+</html>

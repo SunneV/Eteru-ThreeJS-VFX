@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"จุด Z",
   physicsHint:"แรงโน้มถ่วงค่าบวกจะดึงลงด้านล่าง แรงค่าลบจะดูดเข้าหา และแรงค่าบวกจะผลักออก เลื่อนตำแหน่งจุดด้วยค่า X, Y และ Z",
   paramUltimateLevel:"ระดับท่าไม้ตาย",
+  paramGrowthStage:"ระยะการเติบโต",
+  paramSnowLoad:"ปริมาณหิมะสะสม",
   paramLeafGlow:"ประกายใบไม้",
   paramPaperGrain:"เนื้อกระดาษ",
   paramWindRibbons:"ริ้วลม",

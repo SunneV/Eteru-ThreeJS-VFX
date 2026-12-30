@@ -740,6 +740,8 @@ export const creativeParams={
   paramPointZ:"Точка Z",
   physicsHint:"Положительная гравитация тянет вниз. Отрицательная сила притягивает, а положительная отталкивает. Перемещайте точку по осям X, Y и Z.",
   paramUltimateLevel:"Уровень ультимейта",
+  paramGrowthStage:"Стадия роста",
+  paramSnowLoad:"Снежный покров",
   paramLeafGlow:"Сияние листьев",
   paramPaperGrain:"Зерно бумаги",
   paramWindRibbons:"Ленты ветра",

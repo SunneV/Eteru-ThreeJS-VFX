@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {lookOf} from '../core/registry.js'
+import {cameraOf,lookOf} from '../core/registry.js'
 import {createVFX,lodForDistance} from './engine.js'
 import {hasView} from './formViews.js'
 import {isFilm} from './look.js'
@@ -33,7 +33,11 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     if(state.disposed)throw Error('Stage has closed')
     source=input
     const selfContained=source.surfaceResponse==='dissolve'&&source.subject==='actor'
-    const s=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
+    const view=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
+    // Frame oversized subjects in the fixed clearing. Keep the editor's
+    // controls, authored scenes and actor bindings in their own units.
+    const unit=previewActorMode==='off'?(cameraOf(view).previewScale?.(view)??1):1
+    const s=unit===1?view:{...view,scale:(view.scale??1)*unit}
     if(state.docMode)clearDoc()
     const {mood:m,platform,quality:q,lod,height,scale,girth,stretch,rate}=s
     const needsClose=!!lookOf(s).close&&!hasView(s)

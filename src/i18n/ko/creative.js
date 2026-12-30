@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"점 Z",
   physicsHint:"양의 중력은 아래로 당깁니다. 음의 힘은 끌어당기고 양의 힘은 밀어냅니다. X, Y, Z 값으로 점을 옮기세요.",
   paramUltimateLevel:"궁극기 레벨",
+  paramGrowthStage:"생장 단계",
+  paramSnowLoad:"적설량",
   paramLeafGlow:"잎의 빛",
   paramPaperGrain:"종이 질감",
   paramWindRibbons:"바람 리본",

@@ -251,6 +251,8 @@ export default {
   "paramPointZ": "Point Z",
   "physicsHint": "Positive gravity pulls down. Negative force attracts and positive force repels. Move the point with X, Y and Z.",
   "paramUltimateLevel": "Ultimate level",
+  "paramGrowthStage": "Growth stage",
+  "paramSnowLoad": "Snow cover",
   "paramLeafGlow": "Leaf glow",
   "paramPaperGrain": "Paper grain",
   "paramWindRibbons": "Wind ribbons",

@@ -740,6 +740,8 @@ export const creativeParams={
   paramPointZ:"Punkt Z",
   physicsHint:"Dodatnia grawitacja działa w dół. Ujemna siła przyciąga, a dodatnia odpycha. Przesuń punkt wzdłuż osi X, Y i Z.",
   paramUltimateLevel:"Poziom superzdolności",
+  paramGrowthStage:"Etap wzrostu",
+  paramSnowLoad:"Pokrywa śnieżna",
   paramLeafGlow:"Blask liści",
   paramPaperGrain:"Ziarno papieru",
   paramWindRibbons:"Smugi wiatru",

@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"Ponto Z",
   physicsHint:"A gravidade positiva puxa para baixo. Uma força negativa atrai e uma força positiva repele. Ajuste X, Y e Z para deslocar o ponto.",
   paramUltimateLevel:"Nível da habilidade suprema",
+  paramGrowthStage:"Fase de crescimento",
+  paramSnowLoad:"Camada de neve",
   paramLeafGlow:"Brilho das folhas",
   paramPaperGrain:"Grão do papel",
   paramWindRibbons:"Fitas de vento",

@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"点 Z",
   physicsHint:"正重力向下拉。负力为吸引，正力为排斥。使用 X、Y、Z 移动该点。",
   paramUltimateLevel:"终极等级",
+  paramGrowthStage:"生长阶段",
+  paramSnowLoad:"积雪量",
   paramLeafGlow:"叶片光泽",
   paramPaperGrain:"纸张颗粒",
   paramWindRibbons:"风带",

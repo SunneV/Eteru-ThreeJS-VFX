@@ -736,6 +736,8 @@ export const creativeParams={
   paramPointZ:"Punkt Z",
   physicsHint:"Positive Schwerkraft zieht nach unten. Negative Kraft zieht an, positive Kraft stößt ab. Verschiebe den Punkt mit X, Y und Z.",
   paramUltimateLevel:"Ultimate-Stufe",
+  paramGrowthStage:"Wachstumsphase",
+  paramSnowLoad:"Schneedecke",
   paramLeafGlow:"Blattleuchten",
   paramPaperGrain:"Papierkorn",
   paramWindRibbons:"Windbänder",

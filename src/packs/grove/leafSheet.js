@@ -252,7 +252,11 @@ function sharedTexture(texture){
 }
 function leafTexture(spec){
   const data=new Uint8Array(SHEET[0]*SHEET[1]*4)
-  place(data,cluster(spec),cell.cluster)
+  if(spec.paintSprays){
+    const p=plate(512,512)
+    spec.paintSprays(p,{stamp})
+    place(data,p,cell.cluster)
+  }else place(data,cluster(spec),cell.cluster)
   place(data,singleLeaf(),cell.leaf)
   place(data,leafBud(),cell.bud)
   place(data,pigmentWisp(spec.wisp),cell.wisp)

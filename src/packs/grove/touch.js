@@ -1,3 +1,4 @@
+import {createHover} from './hover.js'
 import {Matrix4,Raycaster,Vector2,Vector3,Vector4} from 'three'
 import {TOUCHES} from './shaders.js'
 
@@ -12,10 +13,13 @@ const total=response.reduce((sum,w)=>sum+Math.max(0,w),0)
 const WEIGHTS=response.map(w=>w/total)
 const KEEP=1.4,LIMIT=256
 
-export function createTouch(group,{lobes},strength){
+export function createTouch(group,plant,strength){
+  const {lobes}=plant
   const touch=Array.from({length:TOUCHES},()=>new Vector4()),shove=Array.from({length:TOUCHES},()=>new Vector4())
   const inverse=new Matrix4(),ray=new Raycaster(),ndc=new Vector2(),a=new Vector3(),b=new Vector3()
+  const hover=createHover(plant,strength,touch[0],shove[0])
   const samples=[]
+  let pointing=false
   let held=null,time=0
   const width=lobes.reduce((most,l)=>Math.max(most,l[3]),0)
 
@@ -31,16 +35,22 @@ export function createTouch(group,{lobes},strength){
     return near<Infinity?origin.clone().addScaledVector(direction,near):null
   }
   group.userData.aimRay=(camera,at)=>{
+    if(!pointing){
+      samples.length=0
+      for(const row of [...touch,...shove])row.set(0,0,0,0)
+      pointing=true
+    }
     held=null
     if(!at)return
     group.updateWorldMatrix(true,false)
     ray.setFromCamera(ndc.copy(at),camera)
     ray.ray.applyMatrix4(inverse.copy(group.matrixWorld).invert())
     const point=hit(ray.ray)
-    if(point)held={point,way:ray.ray.direction.clone(),radius:width*.92}
+    if(point)held={point,way:ray.ray.direction.clone()}
   }
   // A body at [x, y, z] with a radius, given in the space of the plant.
   group.userData.pressAt=body=>{
+    if(pointing){pointing=false;hover.reset()}
     held=body?{point:new Vector3(...body.at),way:new Vector3(...(body.way??[0,0,0])),radius:body.radius??width*.8}:null
   }
   function past(at){
@@ -48,6 +58,7 @@ export function createTouch(group,{lobes},strength){
     return null
   }
   function sample(seconds){
+    if(pointing)return hover.follow(seconds,held)
     if(seconds<time)samples.length=0
     time=seconds
     if(samples.length&&time-samples[samples.length-1].time<.004)samples.pop()
