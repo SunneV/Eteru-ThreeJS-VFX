@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Monarch der Asche",
   fx5105Title:"Ritterfalter im Gewitter",
   fx5106Title:"Mosaik des Abendrots",
-  fx5107Title:"Vogelfalter der Finsternis"
+  fx5107Title:"Vogelfalter der Finsternis",
+  fx5108Title:"Schmetterlingssturm"
 }
 
 export const filters={

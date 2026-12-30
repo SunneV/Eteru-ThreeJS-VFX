@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"Licht fällt durch ein Mosaik aus schwebenden Glasscherben.",
   fx5106Part2:"Ein Regenbogenfalter trägt die Farben davon und bringt sie zu den zerbrochenen Scheiben zurück.",
   fx5107:"Ein schwarzer Mond verdeckt die goldene Sonne, und ein riesiger Vogelfalter löst sich aus der Korona.",
-  fx5107Part2:"Seine grünen Schuppen zeigen am Sonnenrand, wo das Tageslicht zurückkehrt."
+  fx5107Part2:"Seine grünen Schuppen zeigen am Sonnenrand, wo das Tageslicht zurückkehrt.",
+  fx5108:"Hunderte Schmetterlinge aus sechzehn Arten schlafen um ein Licht, Flügel an Flügel.",
+  fx5108Part2:"Sie erwachen, stieben auseinander und wirbeln wie ein einziger Sturm.",
+  fx5108Part3:"Dann formen sie einen Riesen, der mit den Flügeln schlägt, und am Ende bleibt einer von ihnen bei dir."
 }

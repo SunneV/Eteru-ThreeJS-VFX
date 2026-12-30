@@ -333,5 +333,6 @@ export default {
   fx5104Title:"Monarch of Ash",
   fx5105Title:"Storm Jay",
   fx5106Title:"Sunset Mosaic",
-  fx5107Title:"Birdwing of the Eclipse"
+  fx5107Title:"Birdwing of the Eclipse",
+  fx5108Title:"Butterfly Storm"
 }

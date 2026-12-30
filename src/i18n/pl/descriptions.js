@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"Światło przenika przez mozaikę zawieszonych w powietrzu szkieł.",
   fx5106Part2:"Ćma unosi na skrzydłach barwy zachodu, a potem oddaje je odłamkom witrażu.",
   fx5107:"Czarny księżyc zasłania złote słońce, a z jego korony wyrywa się olbrzymia ornitoptera.",
-  fx5107Part2:"Tam, gdzie jej zielone łuski dotykają krawędzi tarczy, wraca światło dnia."
+  fx5107Part2:"Tam, gdzie jej zielone łuski dotykają krawędzi tarczy, wraca światło dnia.",
+  fx5108:"Setki motyli szesnastu gatunków śpią wokół światła, skrzydło przy skrzydle.",
+  fx5108Part2:"Budzą się, rozpryskują i wirują jak jedna burza.",
+  fx5108Part3:"Potem układają się w jednego olbrzyma, który uderza skrzydłami, a na końcu jeden z nich zostaje z Tobą."
 }

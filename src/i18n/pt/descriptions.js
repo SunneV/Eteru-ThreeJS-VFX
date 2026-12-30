@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"A luz atravessa um mosaico de fragmentos de vidro suspensos no ar.",
   fx5106Part2:"Uma borboleta do crepúsculo leva consigo as cores e devolve-as aos vidros partidos.",
   fx5107:"Uma lua negra encobre um sol dourado e uma ornitóptera gigante solta-se da coroa solar.",
-  fx5107Part2:"As escamas verdes anunciam o regresso da luz do dia ao longo do rebordo do sol."
+  fx5107Part2:"As escamas verdes anunciam o regresso da luz do dia ao longo do rebordo do sol.",
+  fx5108:"Centenas de borboletas de dezasseis espécies dormem à volta de uma luz, asa com asa.",
+  fx5108Part2:"Acordam, irrompem em todas as direções e rodopiam como uma só tempestade.",
+  fx5108Part3:"Depois juntam-se numa única borboleta gigante que bate as asas e, no fim, uma delas fica contigo."
 }

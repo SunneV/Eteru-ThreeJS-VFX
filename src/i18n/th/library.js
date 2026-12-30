@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"จักรพรรดิแห่งเถ้าถ่าน",
   fx5105Title:"ปีกลายจุดแห่งพายุ",
   fx5106Title:"โมเสกยามอาทิตย์อัสดง",
-  fx5107Title:"ปีกนกแห่งสุริยุปราคา"
+  fx5107Title:"ปีกนกแห่งสุริยุปราคา",
+  fx5108Title:"พายุผีเสื้อ"
 }
 
 export const filters={

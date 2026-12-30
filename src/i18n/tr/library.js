@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Küllerin kral kelebeği",
   fx5105Title:"Fırtınanın benekli kelebeği",
   fx5106Title:"Gün batımı mozaiği",
-  fx5107Title:"Tutulmanın dev kelebeği"
+  fx5107Title:"Tutulmanın dev kelebeği",
+  fx5108Title:"Kelebek Fırtınası"
 }
 
 export const filters={

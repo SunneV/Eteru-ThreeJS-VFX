@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Monarcha popiołu",
   fx5105Title:"Paź burzy",
   fx5106Title:"Mozaika zachodu",
-  fx5107Title:"Ornitoptera zaćmienia"
+  fx5107Title:"Ornitoptera zaćmienia",
+  fx5108Title:"Burza motyli"
 }
 
 export const filters={

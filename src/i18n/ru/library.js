@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Монарх пепла",
   fx5105Title:"Грозовой парусник",
   fx5106Title:"Мозаика заката",
-  fx5107Title:"Птицекрыл затмения"
+  fx5107Title:"Птицекрыл затмения",
+  fx5108Title:"Буря бабочек"
 }
 
 export const filters={

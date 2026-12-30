@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"Işık havada asılı cam parçalarından oluşan bir mozaikten geçer.",
   fx5106Part2:"Bir gün batımı güvesi renkleri alıp götürür ve kırık camlara geri getirir.",
   fx5107:"Kara bir ay altın renkli güneşi örter ve kuş kanatlı dev bir kelebek güneş tacından sıyrılır.",
-  fx5107Part2:"Yeşil pulları güneşin çevresinde gün ışığının geri dönüşünü müjdeler."
+  fx5107Part2:"Yeşil pulları güneşin çevresinde gün ışığının geri dönüşünü müjdeler.",
+  fx5108:"On altı türden yüzlerce kelebek, bir ışığın çevresinde kanat kanada uyur.",
+  fx5108Part2:"Uyanır, dört bir yana saçılır ve tek bir fırtına gibi dönerler.",
+  fx5108Part3:"Sonra kanat çırpan tek bir dev olurlar ve en sonunda içlerinden biri seninle kalır."
 }

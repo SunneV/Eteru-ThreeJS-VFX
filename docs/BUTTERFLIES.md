@@ -6,6 +6,8 @@ turn, wing margin, flight path, pattern and number of receiving stones.
 The collection extends the idea of [Starfall Swallowtail](REFRACTION.md).
 Each species has its own outline, markings, gesture and environment.
 
+All sixteen meet in [Butterfly Storm](#butterfly-storm), `?fx=5108`.
+
 ## Scene map
 
 | ID | Species and scene source | Habitat | From emergence to landing |
@@ -27,6 +29,37 @@ Each species has its own outline, markings, gesture and environment.
 | 5106 | [Sunset Mosaic](../src/packs/butterflies/sky/sunset.js) | sky | Suspended glass focuses coloured light. The downstroke pushes the panes outwards before the colour returns. |
 | 5107 | [Birdwing of the Eclipse](../src/packs/butterflies/sky/birdwing.js) | sky | Two spheres align and open from the centre, framing the folded wings from behind. Scales from the last stroke light the rim as the moon moves on. |
 
+## Butterfly Storm
+
+Between 720 and 980 butterflies sleep around a light, wing against wing. They
+wake from the top down, burst apart, whirl over the lake and gather into one
+giant that beats its wings twice. Then they leave, and one of them stays.
+
+| Seed decides | From |
+| --- | --- |
+| How many come, and of which species | [flight.js](../src/packs/butterflies/storm/flight.js) |
+| A funnel, three rings or two streams, and the way round | `whirl` in [flight.js](../src/packs/butterflies/storm/flight.js) |
+| Whose outline the giant borrows and the picture on its wings | `SHAPES` and `PICTURES` in [score.js](../src/packs/butterflies/storm/score.js) |
+| Which one stays with you | `crowd` in [flight.js](../src/packs/butterflies/storm/flight.js) |
+
+[score.js](../src/packs/butterflies/storm/score.js) holds every moment of the
+take in seconds. The flight is worked out once, when the effect is built. Each
+butterfly has a weight, a pace and a will of its own. It is pulled to its place
+in the storm, overshoots, glides and turns no faster than a body can. Place and
+wing angle are stored sixty times a second, turn and size thirty times. A
+picture only reads them, so you can seek, slow down and rebuild the take.
+
+[giant.js](../src/packs/butterflies/storm/giant.js) seats them. It fills the
+outline of a wing with as many places as there are butterflies and drives the
+hinge with a spring. The tip follows the shoulder.
+
+[book.js](../src/packs/butterflies/storm/book.js) prints the wings of all
+sixteen species once, from the same [pigments](../src/packs/butterflies/insect/wings.js)
+the single flights use. [insects.js](../src/packs/butterflies/storm/insects.js)
+draws everybody in two calls: the 36 closest to the lens with a full body and
+soft wings, the rest with a light mesh. Lower levels of detail bring fewer
+butterflies and drop the fine ones.
+
 ## Following the motion
 
 Start in [list.js](../src/packs/butterflies/list.js) for the seed ranges, palette
@@ -40,7 +73,7 @@ for the order of construction and visibility during a take.
 | Forewing and hindwing contours | [Outline stations](../src/packs/butterflies/insect/outlines.js) and [polar interpolation](../src/packs/butterflies/insect/margin.js) |
 | Route, bank and hinge motion | [Route keys](../src/packs/butterflies/insect/routes.js), [timing and tracking](../src/packs/butterflies/insect/route.js), [stroke plans](../src/packs/butterflies/insect/beats.js) and [flight rig](../src/packs/butterflies/insect/flight.js) |
 | Body, legs and antennae | [Anatomy](../src/packs/butterflies/insect/body.js) |
-| Iridescence and wing patterns | [Wing surfaces](../src/packs/butterflies/insect/wings.js) and [pigment by habitat](../src/packs/butterflies/insect/pigment) |
+| Iridescence and wing patterns | [Wing surfaces](../src/packs/butterflies/insect/wings.js), [ribs, folds and scales](../src/packs/butterflies/insect/membrane.js) and [pigment by habitat](../src/packs/butterflies/insect/pigment) |
 | Dissolving edges and flight of detached scales | [Release times](../src/packs/butterflies/insect/shedding.js) and [particle motion](../src/packs/butterflies/insect/scales.js) |
 
 A habitat places its focus at `[0, origin, 0]` at birth. The thorax reaches
@@ -89,7 +122,7 @@ resources outside the render tree.
 
 ## Checks
 
-Run `node --test tests/butterflies.test.mjs tests/join-parts.test.mjs`.
+Run `node --test tests/butterflies.test.mjs tests/butterfly-storm.test.mjs tests/join-parts.test.mjs`.
 The tests compare silhouettes, guard against folded margins, exercise the
 flight plans, unfolding order, tip lag, lift and both contacts, check landing slots and verify resource
 release through LOD changes. Set `VFX_BROWSER_TESTS=1` for the WebGL playback

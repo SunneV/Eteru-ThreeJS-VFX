@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"灰烬中的帝王蝶",
   fx5105Title:"风暴绿斑凤蝶",
   fx5106Title:"落日镶嵌画",
-  fx5107Title:"日食鸟翼凤蝶"
+  fx5107Title:"日食鸟翼凤蝶",
+  fx5108Title:"蝴蝶风暴"
 }
 
 export const filters={

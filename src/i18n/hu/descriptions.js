@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"A fény lebegő üvegdarabok mozaikján szűrődik át.",
   fx5106Part2:"Egy madagaszkári uránialepke magával viszi a színeket, majd visszaadja őket a törött üvegtábláknak.",
   fx5107:"Fekete hold takarja el az aranyló napot, és egy óriási madárszárnyú lepke tör ki a napkoronából.",
-  fx5107Part2:"Zöld pikkelyei a napkorong peremén jelzik a nappali fény visszatértét."
+  fx5107Part2:"Zöld pikkelyei a napkorong peremén jelzik a nappali fény visszatértét.",
+  fx5108:"Tizenhat faj több száz pillangója alszik egy fény körül, szárny szárny mellett.",
+  fx5108Part2:"Felébrednek, szétrobbannak, és egyetlen viharként kavarognak.",
+  fx5108Part3:"Aztán egyetlen, szárnyaival verdeső óriássá állnak össze, végül pedig egyikük veled marad."
 }

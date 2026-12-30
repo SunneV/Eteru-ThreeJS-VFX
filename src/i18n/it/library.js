@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Monarca di cenere",
   fx5105Title:"Agamennone della tempesta",
   fx5106Title:"Mosaico del tramonto",
-  fx5107Title:"Ornitottera dell’eclissi"
+  fx5107Title:"Ornitottera dell’eclissi",
+  fx5108Title:"Tempesta di farfalle"
 }
 
 export const filters={

@@ -9,13 +9,13 @@ const edit=f=>Object.fromEntries(Object.entries(sliders).map(([key,row])=>[key,f
 
 // Catalog construction stays renderer-free. One time base drives hit events,
 // labels, camera keys and the matching stage even when a take is retimed.
-export function choreographedPack({key,title,first,records,tags}){
+export function choreographedPack({key,cat=key,title,first,records,tags}){
   const recordOf=s=>records[s.variant]??records[0]
   function preset(record,variant){
     const {short,name,element,keywords,duration,colors,hit,point,previewAt,echoes=[],phases}=record
     const strikes=[[hit,1.2,point,'impact'],...echoes].sort((a,b)=>a[0]-b[0])
     return {
-      id:first+variant,cat:key,kind:key,variant,short,name,element,inspiration:title,
+      id:first+variant,cat,kind:key,variant,short,name,element,inspiration:title,
       scaleTag:record.scale??'epic',keywords:record.reference?record.reference+' '+keywords:keywords,colors:[...colors],duration,loop:false,size:1,energy:1,mods:[],previewAt,
       contacts:strikes.map(([t,power,spot,type])=>({at:t/duration,type,power,span:.2,x:spot[0],y:spot[1],point:[...spot]})),
       phases:phases.map(([t,label])=>[t/duration,label])

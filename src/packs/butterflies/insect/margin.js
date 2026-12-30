@@ -13,11 +13,11 @@ function cubic(points,i,k,x){
   return a+x*(p+x*(3*d-2*p-q+x*(p+q-2*d)))
 }
 
-const steps=256
-export function margin(outline,own){
-  // RG and BA hold the two lobes. The wing, shed scales and downstroke wake
-  // all sample the same boundary, including the last point of a narrow tail.
-  const data=new Uint16Array((steps+1)*4)
+export const steps=256
+// Both lobes of one wing as points in metres from the hinge: x, y of the front
+// one, then x, y of the one behind it.
+export function rimOf(outline,own){
+  const data=new Float32Array((steps+1)*4)
   for(const [k,lobe] of [outline.fore,outline.hind].entries()){
     const points=lobe.map(([x,y])=>[Math.atan2(y,x),Math.hypot(x,y)])
     for(let n=0;n<=steps;n++){
@@ -30,10 +30,17 @@ export function margin(outline,own){
       const bulge=1+.035*(own.layout-1)*Math.sin(7.5*v+.4*k)
       const width=own.size*(1-notch)*bulge
       const height=(1-notch)*(1+.17*(own.path-1))
-      data[4*n+2*k]=DataUtils.toHalfFloat(Math.cos(a)*r*width)
-      data[4*n+2*k+1]=DataUtils.toHalfFloat(Math.sin(a)*r*height)
+      data[4*n+2*k]=Math.cos(a)*r*width
+      data[4*n+2*k+1]=Math.sin(a)*r*height
     }
   }
+  return data
+}
+
+export function margin(outline,own){
+  // RG and BA hold the two lobes. The wing, shed scales and downstroke wake
+  // all sample the same boundary, including the last point of a narrow tail.
+  const data=Uint16Array.from(rimOf(outline,own),DataUtils.toHalfFloat)
   const map=new DataTexture(data,steps+1,1,RGBAFormat,HalfFloatType)
   map.minFilter=map.magFilter=LinearFilter
   map.needsUpdate=true

@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Monarque de cendre",
   fx5105Title:"Voilier de l’orage",
   fx5106Title:"Mosaïque du couchant",
-  fx5107Title:"Ornithoptère de l’éclipse"
+  fx5107Title:"Ornithoptère de l’éclipse",
+  fx5108Title:"Tempête de papillons"
 }
 
 export const filters={

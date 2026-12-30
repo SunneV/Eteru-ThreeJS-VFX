@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"Světlo prochází mozaikou ze zavěšených sklíček.",
   fx5106Part2:"Duhová můra odnese barvy na křídlech a vrátí je skleněným střepům.",
   fx5107:"Černý měsíc zakryje zlaté slunce a z koróny se vyprostí obří ptakokřídlec.",
-  fx5107Part2:"Jeho zelené šupinky lemují okraj slunce, kam se vrací denní světlo."
+  fx5107Part2:"Jeho zelené šupinky lemují okraj slunce, kam se vrací denní světlo.",
+  fx5108:"Stovky motýlů šestnácti druhů spí kolem světla, křídlo vedle křídla.",
+  fx5108Part2:"Probudí se, rozletí se do všech stran a víří jako jediná bouře.",
+  fx5108Part3:"Pak se složí v jednoho obra, který mávne křídly, a nakonec jeden z nich zůstane s tebou."
 }

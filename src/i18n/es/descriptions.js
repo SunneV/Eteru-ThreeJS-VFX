@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"La luz atraviesa un mosaico de cristales suspendidos en el aire.",
   fx5106Part2:"Una mariposa del ocaso se lleva sus colores y los devuelve a los cristales rotos.",
   fx5107:"Una luna negra oculta un sol dorado y una ornitóptera gigante se desprende de la corona solar.",
-  fx5107Part2:"Sus escamas verdes señalan el regreso de la luz del día en el borde del sol."
+  fx5107Part2:"Sus escamas verdes señalan el regreso de la luz del día en el borde del sol.",
+  fx5108:"Cientos de mariposas de dieciséis especies duermen alrededor de una luz, ala contra ala.",
+  fx5108Part2:"Despiertan, estallan en todas direcciones y giran como una sola tormenta.",
+  fx5108Part3:"Después forman una única mariposa gigante que bate las alas y, al final, una de ellas se queda contigo."
 }

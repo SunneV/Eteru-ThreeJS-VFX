@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Монарх попелу",
   fx5105Title:"Грозовий вітрильник",
   fx5106Title:"Мозаїка заходу сонця",
-  fx5107Title:"Птахокрил затемнення"
+  fx5107Title:"Птахокрил затемнення",
+  fx5108Title:"Буря метеликів"
 }
 
 export const filters={

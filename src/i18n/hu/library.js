@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"A hamu királylepkéje",
   fx5105Title:"A vihar pillangója",
   fx5106Title:"Alkonyi mozaik",
-  fx5107Title:"A napfogyatkozás óriáslepkéje"
+  fx5107Title:"A napfogyatkozás óriáslepkéje",
+  fx5108Title:"Pillangóvihar"
 }
 
 export const filters={

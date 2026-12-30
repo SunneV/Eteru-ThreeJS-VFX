@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"La lumière traverse une mosaïque de fragments de verre en suspension.",
   fx5106Part2:"Une uranie de Madagascar emporte les couleurs du vitrail et les rend aux carreaux brisés.",
   fx5107:"Une lune noire masque un soleil d’or et un ornithoptère géant se dégage de la couronne solaire.",
-  fx5107Part2:"Ses écailles vertes annoncent le retour du jour tout autour du disque."
+  fx5107Part2:"Ses écailles vertes annoncent le retour du jour tout autour du disque.",
+  fx5108:"Des centaines de papillons de seize espèces dorment autour d'une lumière, aile contre aile.",
+  fx5108Part2:"Ils s'éveillent, jaillissent de toutes parts et tourbillonnent comme une seule tempête.",
+  fx5108Part3:"Puis ils forment un unique géant qui bat des ailes et, à la fin, l'un d'eux reste avec toi."
 }

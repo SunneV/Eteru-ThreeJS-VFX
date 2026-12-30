@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"灰のオオカバマダラ",
   fx5105Title:"嵐のコモンタイマイ",
   fx5106Title:"夕映えのモザイク",
-  fx5107Title:"日食のトリバネアゲハ"
+  fx5107Title:"日食のトリバネアゲハ",
+  fx5108Title:"蝶の嵐"
 }
 
 export const filters={

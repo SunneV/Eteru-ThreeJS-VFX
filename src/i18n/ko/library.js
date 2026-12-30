@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"잿더미의 제왕나비",
   fx5105Title:"폭풍의 제비나비",
   fx5106Title:"노을 모자이크",
-  fx5107Title:"일식의 금비단제비나비"
+  fx5107Title:"일식의 금비단제비나비",
+  fx5108Title:"나비 폭풍"
 }
 
 export const filters={

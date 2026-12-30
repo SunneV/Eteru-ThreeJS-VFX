@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Monarcha z popela",
   fx5105Title:"Bouřný otakárek",
   fx5106Title:"Mozaika soumraku",
-  fx5107Title:"Ptakokřídlec zatmění"
+  fx5107Title:"Ptakokřídlec zatmění",
+  fx5108Title:"Motýlí bouře"
 }
 
 export const filters={

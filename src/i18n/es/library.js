@@ -333,7 +333,8 @@ export const catalogTerms={
   fx5104Title:"Monarca de ceniza",
   fx5105Title:"Agamenón de la tormenta",
   fx5106Title:"Mosaico del ocaso",
-  fx5107Title:"Ornitóptera del eclipse"
+  fx5107Title:"Ornitóptera del eclipse",
+  fx5108Title:"Tormenta de mariposas"
 }
 
 export const filters={

@@ -3342,5 +3342,8 @@ export const prose={
   fx5106:"La luce attraversa un mosaico di frammenti di vetro sospesi.",
   fx5106Part2:"Una falena del tramonto porta via i colori e li restituisce ai vetri infranti.",
   fx5107:"Una luna nera copre un sole dorato e un’ornitottera gigante si libera dalla corona solare.",
-  fx5107Part2:"Le sue scaglie verdi annunciano il ritorno della luce lungo il bordo del disco."
+  fx5107Part2:"Le sue scaglie verdi annunciano il ritorno della luce lungo il bordo del disco.",
+  fx5108:"Centinaia di farfalle di sedici specie dormono intorno a una luce, ala contro ala.",
+  fx5108Part2:"Si svegliano, esplodono in ogni direzione e vorticano come un'unica tempesta.",
+  fx5108Part3:"Poi formano una sola farfalla gigante che batte le ali e, alla fine, una di loro resta con te."
 }
