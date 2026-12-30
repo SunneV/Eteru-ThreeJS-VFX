@@ -64,6 +64,8 @@ Give an effect a speed ramp with `retime`, a list of pairs `[part of its window,
 
 Write `"camera": "<actor>"` in a shot to let an effect film itself. The shot then follows the camera that the effect has on its own, with its answers to the hits and its wider lens on a narrow screen. Such a shot needs no `eye` and `aim`. Effects with a camera path of their own can do this, for example Living Wonders, Archmage Duel and the volleys. In front of any other effect the camera stands still. `christmas-eve` uses both.
 
+An effect that has the stage to itself also decides what happens to the picture: it can darken what is around it, smear and bend it with a blow or draw it in black and white. A scene with a second actor or a figure leaves that to the scene.
+
 [Staff wakes](../src/actors/castWake.js) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
 
 #### Sound

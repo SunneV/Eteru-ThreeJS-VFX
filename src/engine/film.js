@@ -168,7 +168,10 @@ export function createFilm(renderer){
     if(post.ripple?.power>.0004&&!alpha&&!black&&projectContact(s,camera,post.ripple.at)){
       // Metres of the front turn into heights of the picture at that distance.
       const far=camera.position.distanceTo(center.fromArray(post.ripple.at).multiplyScalar((s.scale??1)*(s.size??1)))
-      a.ripple.value.set(.5+point.x*.5,.5+point.y*.5,post.ripple.radius*(s.scale??1)*(s.size??1)*camera.projectionMatrix.elements[5]/(2*Math.max(1,far)),post.ripple.power)
+      const wide=post.ripple.radius*(s.scale??1)*(s.size??1)*camera.projectionMatrix.elements[5]/(2*Math.max(1,far))
+      // Bent further than its front is wide, the picture folds: seen from afar a ring
+      // would be a ball of glass. `even` keeps it a ring from any distance.
+      a.ripple.value.set(.5+point.x*.5,.5+point.y*.5,wide,post.ripple.even?Math.min(post.ripple.power,.42*(.022+.085*wide)):post.ripple.power)
     }
     a.fringe.value=(s.fringe??0)+.33*impact
     a.softness.value=s.softness??0

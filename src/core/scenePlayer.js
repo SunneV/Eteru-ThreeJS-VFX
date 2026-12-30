@@ -3,6 +3,7 @@ import {clamp,positionAt} from './ballistics.js'
 import {hitPlace,impactAnswer} from './impacts.js'
 
 const reach=l=>(l.intensity??4)*(l.distance??12)
+const ASKED=['hush','shaft','blur','contact','ripple','inkFlip']
 const smooth01=x=>{const c=clamp(x,0,1);return c*c*(3-2*c)}
 
 // The camera and socket samplers may seek independently. Consume the pair
@@ -24,6 +25,19 @@ export function scenePlayer(schedule,opts,{
     postState.fadeBlack=Math.max(postState.fadeBlack,pf.fadeBlack??0)
     postState.rush=Math.max(postState.rush,pf.rush??0)
     postState.impact=Math.max(postState.impact,pf.impact??0)
+  }
+
+  // An effect alone on the stage may bend, darken and draw the picture as it does
+  // when it is shown by itself. Among others it would do so over their heads.
+  const alone=actorInsts.length===1&&!rigActors.size?actorInsts[0]:null,spot=p=>lightPos.fromArray(p).multiplyScalar(alone.spec.scale).applyQuaternion(alone.node.quaternion).add(alone.node.position).toArray()
+  function askedOfPicture(){
+    for(const k of ASKED)delete postState[k]
+    const own=alone?.node.visible&&alone.comp.getPicture?.()
+    if(!own)return
+    mergeCompPost(own)
+    for(const k of ASKED)if(own[k]!=null)postState[k]=own[k]
+    if(own.contact)postState.contact=spot(own.contact)
+    if(own.ripple)postState.ripple={...own.ripple,at:spot(own.ripple.at),radius:own.ripple.radius*alone.spec.scale}
   }
 
   return function play(curT,tSim,wind,isolated){
@@ -83,6 +97,7 @@ export function scenePlayer(schedule,opts,{
       }
       mergeCompPost(comp.getPostFx?.())
     }
+    askedOfPicture()
 
     // 4. Update volley spawns deterministically along Bezier flight curves
     for(const sv of spawnVisuals){
