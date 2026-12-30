@@ -44,7 +44,7 @@ function beatTable(strokes,until){
   }
 }
 // How far each pair goes along with the great one.
-const SHARE=[1,.74,.56]
+const SHARE=[1,.86,.76]
 const swung=(T,from,long=.85)=>{const u=(T-from)/long;return u<=0?0:1-Math.exp(-3.1*u)*Math.cos(3.3*u)}
 
 // How much its wings beat between its back and its breast, like those of a bird

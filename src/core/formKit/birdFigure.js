@@ -146,7 +146,7 @@ const flame=richFire('float lagOf(float k){return 0.;}\n',beats)+`
 ${budding}
 uniform vec3 prey;
 ${acts?.strain??`float diveAt(float T){return smoothstep(${n2(LEAVES+.6)},${n2(HITS-.35)},T);}`}
-${sunlit}
+${sunlit}${acts?.graded??''}
 vec4 paint(Hit h){
   float T=life*${S},v=h.uv.y,k=h.seat.z,burnt=0.,power=1.,born=1.;
   if(k>8.5){float s=(T-${(OPENS+.12).toFixed(2)}-.3*h.seat.w)/(1.7+1.1*h.trait.x);burnt=1.9*smoothstep(.6,1.05,s+.25*v);power=1.7;}
@@ -168,7 +168,7 @@ vec4 paint(Hit h){
     c.rgb*=mix(1.,.62+.38*front,lit);
     c.rgb+=mix(deep,body,.45+.4*far)*lit*(k>5.5?.3:.3+.7*front)*(.75*thin+.34*far*far)*(.25+.75*smoothstep(.0,.3,bright));
   }
-  return vec4(c.rgb*power,c.a);
+  return vec4(${acts?.graded?'graded(c.rgb,h)':'c.rgb'}*power,c.a);
 }
 `
 // Flames of the bird. seat.x 0: plumes of the tail, 1: crest, 2: the fire
@@ -203,7 +203,7 @@ float powerOf(vec4 seat,vec4 trait,float v){
   float T=life*${S};
   if(seat.x>2.5){
     warm=-.3+.12*v;
-    return smoothstep(0.,.45,v)*.62*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*${from(LEAVES+.7,HITS-.4)})*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
+    return smoothstep(0.,.45,v)*${acts?.trails??'.62'}*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*${from(LEAVES+.7,HITS-.4)})*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
   }
   if(T<2.6||T>${HITS.toFixed(2)})return 0.;
   // The crest leaves the skull before it burns, so it never lies over the face.

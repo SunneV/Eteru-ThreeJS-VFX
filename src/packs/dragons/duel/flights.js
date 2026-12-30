@@ -23,7 +23,7 @@ export const HITS=[[hitA,1.2],[hitB,1.1],[hitC,1.1],[pierces,1.1],[breaks,1],...
 export const middle=(T,out)=>out.copy(birdAt(T,a1)).add(dragonAt(T,b1)).multiplyScalar(.5)
 const a1=new Vector3(),b1=new Vector3()
 // Wings laid back, a shot of fire and one of lightning.
-const DASH=[[rushes+.25,hitA-.02,.3,.05],[hitB-.6,hitB+.25,.3,.2],[hitC-.5,hitC-.02,.3,.05],[five-.42,five+.05,.25,.1],...[.6,1.2,1.8,2.4].map(x=>[five+x-.09,five+x+.03,.13,.14,.75]),[again-.45,again-.02,.3,.05],...[1,2,3].map(k=>[again+BAR*k-.16,again+BAR*k+.04,.22,.2,.85]),...Array.from({length:8},(_,k)=>[winds+BAR*k-.14,winds+BAR*k+.06,.24,.22,.85]),[above-.3,above+.6,.3,.4],[last-1.1,last,.8,.05]]
+const DASH=[[rushes+.25,hitA-.02,.3,.05],[hitB-.6,hitB+.25,.3,.2],[hitC-.5,hitC-.02,.3,.05],[five-.42,five+.05,.25,.1],...[.6,1.2,1.8,2.4].map(x=>[five+x-.09,five+x+.03,.13,.14,.75]),[again-.45,again-.02,.3,.05],...[1,2,3].map(k=>[again+BAR*k-.16,again+BAR*k+.04,.22,.2,.85]),...Array.from({length:8},(_,k)=>[winds+BAR*k-.14,winds+BAR*k+.06,.24,.22,.85]),[above-.3,above+.6,.3,.4],[last-1.6,last,.9,.05]]
 const windows=(list,wide)=>soft(T=>on(list,T),wide)
 export const birdDash=windows([...DASH,[pierces+.1,pierces+.8,.1,.4,.7],[breaks+.05,breaks+.5,.1,.3,.6],[crash-.8,crash+1.62,.7,.4,.62],[crash+.1,crash+1.5,.2,.4],[reborn-.8,reborn+.35,.4,.5]]),dragonDash=windows([...DASH,[crash-.7,crash+2.42,.7,.45,.66],[crash+.1,crash+2.3,.2,.45],[bursts+1.1,bursts+3,.6,1,.5],[hitC+.05,hitC+.45,.1,.2,.8],[pierces-.5,pierces+.35,.3,.3],[breaks-.4,breaks+.3,.3,.3]])
 // Thrown back by a blow it is still turned to the other one.
@@ -44,8 +44,8 @@ export const birdFaces=T=>.62*towards(birdAt,dragonAt,T),dragonFaces=T=>.62*towa
 export const looks=T=>{birdAt(T,a1);dragonAt(T,b1);let a=birdFaces(T)+Math.atan2(b1.z-a1.z,b1.x-a1.x);while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return poised(T)*mix(a,Math.PI/2+.42*Math.sin(T*5.7),gripped(T))}
 // Rolls: out of the way of a beam, and out of a blow. [from, to, whole turns].
 const turns=list=>T=>sum(list,T)*2*Math.PI
-const birdRolls=turns([[bird+2.1,bird+3.3,1],[hitB-.05,hitB+1.15,-1],[pierces-.05,pierces+1.15,1],[breaks+.55,breaks+1.95,-1],[duels+1.35,duels+2.6,1],[again+.2,again+1.4,1],[again+3.3,again+4.6,-1],[above-.3,above+1,1],[last-1.7,last+.1,1]])
-const dragonRolls=turns([[dragon+1.8,dragon+3.1,-1],[hitB-.05,hitB+1.25,1],[hitC+.05,hitC+1.35,-1],[rains+1.9,rains+3.3,1],[pierces-.1,pierces+1.2,1],[breaks-.05,breaks+1.3,1],[duels+2.2,duels+3.6,-1],[again+.2,again+1.5,-1],[again+1.8,again+3.1,1],[above-.3,above+1.1,-1],[last-1.8,last+.1,-1]])
+const birdRolls=turns([[bird+2.1,bird+3.3,1],[hitB-.05,hitB+1.15,-1],[pierces-.05,pierces+1.15,1],[breaks+.55,breaks+1.95,-1],[duels+1.35,duels+2.6,1],[again+.2,again+1.4,1],[again+3.3,again+4.6,-1],[above-.3,above+1,1],[last-1.2,last+.1,1]])
+const dragonRolls=turns([[dragon+1.8,dragon+3.1,-1],[hitB-.05,hitB+1.25,1],[hitC+.05,hitC+1.35,-1],[rains+1.9,rains+3.3,1],[pierces-.1,pierces+1.2,1],[breaks-.05,breaks+1.3,1],[duels+2.2,duels+3.6,-1],[again+.2,again+1.5,-1],[again+1.8,again+3.1,1],[above-.3,above+1.1,-1],[last-1.2,last+.1,-1]])
 // Out of the way of every other beam it only leans, from one side to the other.
 const leans=(list,most)=>soft(T=>list.reduce((n,[t,much])=>n+most*much*Math.exp(-(((T-t)/.34)**2)),0),.05)
 const birdLeans=leans([[duels+.2,-1],[duels+3.4,1],[duels+5,-1],[storms+.75,.7],[storms+2.1,-.7]],1.05),dragonLeans=leans([[duels+1.0,1],[duels+4.2,-1],[duels+5.8,.8]],.9)
@@ -170,8 +170,8 @@ export function birdBack(T,out){lies??=birdTurns(bird-.6,last+.8,null,true);lies
 // A flight is written in three maps, each with a clock of its own. One goes over
 // into the next where nobody can see it: under the water, inside the cloud. The
 // next one begins a while before, so its wings have long found their swing.
-export const BIRD_LIVES=[[bird-.6,crash+1,20],[crash-1.6,bursts+3.1,30],[bursts+1.2,last+.5,30]].map(([from,to,at])=>({from,to,at}))
-export const DRAGON_LIVES=[[dragon-.8,crash+1.7],[crash-1,reborn+.6],[bursts+.8,last+.5]].map(([from,to])=>({from,to}))
+export const BIRD_LIVES=[[bird-.6,crash+1,20],[crash-1.6,bursts+3.1,30],[bursts+1.2,last+.13,30]].map(([from,to,at])=>({from,to,at}))
+export const DRAGON_LIVES=[[dragon-.8,crash+1.7],[crash-1,reborn+.6],[bursts+.8,last+.14]].map(([from,to])=>({from,to}))
 const SWAPS=new Map([[BIRD_LIVES,[crash+.8,bursts+2.6]],[DRAGON_LIVES,[crash+1.4,reborn]]])
 export const lifeAt=(lives,T)=>SWAPS.get(lives).filter(t=>T>=t).length
 // How big: after her second birth she is greater.

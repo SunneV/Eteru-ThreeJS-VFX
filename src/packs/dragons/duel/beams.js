@@ -24,14 +24,16 @@ vec3 surface(vec2 u){
   float d=u.y*whole,a=u.x*6.2832,k=u.y,l=seat.y,big=kind.z,run=.13/big;z/=whole;vWay=z;
   vec3 x=normalize(cross(z,vec3(.13,1.,.2))),y=cross(x,z);
   vFar=d/big;vLeft=whole-d;
-  float lump=grit(vec3(d*run-uT*6.5,l*3.+kind.w*7.,1.)).x,rough=grit(vec3(cos(a)*.8,sin(a)*.8+l*3.,d*run*1.4-uT*7.6)).x-.5,near=smoothstep(0.,.10*whole,d);
-  float full=mix(.34,1.45,near)*(1.+.12*k)*(.80+.42*lump)*(1.+.9*exp(-kind.y*9.)+.05*sin(uT*47.));
+  float lump=grit(vec3(d*run-uT*6.5,l*3.+kind.w*7.,1.)).x,rough=grit(vec3(cos(a)*.8,sin(a)*.8+l*3.,d*run*1.4-uT*7.6)).x-.5,near=min(1.,d/min(.45*whole,13.*big));
+  // It comes out of a throat: there it is no wider than the jaws, and opens on its way.
+  near=mix(near,smoothstep(0.,1.,near),.6);
+  float full=mix(.10,1.45,near)*(1.+.12*k)*(.80+.42*lump)*(1.+.9*exp(-kind.y*9.)+.05*sin(uT*47.));
   float wide=mix(.085+.03*k,full,vOpen)*mix(1.,mix(1.5,2.2,step(1.5,l))+1.3*rough,step(.5,l));
   // Never thinner than a pixel and a half, or it falls apart into dashes.
   if(l<.5)wide=max(wide,.0017*distance(cameraPosition,at+z*d)/big);
   // Where it strikes it is dammed up and runs apart.
   wide*=1.+(l<.5?.8:.5)*vOpen*smoothstep(3.5*big,0.,vLeft);
-  wide*=mix(1.,mix(.10,1.,smoothstep(0.,7.5,d)),step(.5,l));
+  wide*=mix(1.,mix(.04,1.,near),step(.5,l));
   vec3 off=(grit(vec3(d*run*.55-uT*3.2,4.+kind.w,2.)).xyz-.5)*sin(3.1416*k)*1.2*vOpen;
   // A needle is never drawn with a ruler: the storm's jumps, the fire's wavers,
   // and current winds itself round both.

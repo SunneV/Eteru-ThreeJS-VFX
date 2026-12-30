@@ -31,6 +31,8 @@ const SPLIT=`
   float thread=smoothstep(.013,.002,abs(.72*j1.x+.28*j2.x-.5))*smoothstep(.50,.16,abs(j2.y-.5)*2.+.35*fold)*smoothstep(.52,.62,j1.w);
   cold+=vec3(.62,.80,1.15)*thread*2.6*(1.-late)*exp(-t*2.8)*smoothstep(.04,.14,t);
   lit=mix(lit,cold,half1);
+  // Over the clouds its smoke is no rock: the fire in it shines through all of it.
+  if(uSort>1.5)lit+=mix(vec3(.34,.105,.022),vec3(.022,.095,.31),half1)*(.30+.70*(1.-fold))*(.55+.45*(1.-small))*smoothstep(.10,.55,t)*exp(-t*.75);
 `
 // The blows in their order, as the bursts, the sparks and the shells need them.
 const blowList=()=>{
@@ -40,7 +42,7 @@ const blowList=()=>{
     return {t,k,at,way:way.normalize(),size:9.5*k,lasts:.42+.24*k,spray:9.5*k,power:1}
   })
   list.push({t:meetsA,k:.8,at:new Vector3(0,2.7,1.2),way:X.clone(),size:5.2,lasts:.75,spray:6,power:.8},{t:goesOff,k:4,at:clashAt(goesOff,new Vector3()),way:new Vector3(.94,.10,-.32).normalize(),size:30,lasts:1.25,spray:17,power:1.5})
-  Object.assign(list.find(b=>b.t===last),{size:24,lasts:1.1,spray:16,power:1.5})
+  Object.assign(list.find(b=>b.t===last),{size:44,lasts:1.5,spray:44,power:1.6})
   Object.assign(list.find(b=>b.t===crash),{size:0,spray:15})
   return list.sort((a,b)=>a.t-b.t)
 }
@@ -65,11 +67,11 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckB
   const sort={value:0},blow=createDetonation(group,{uniforms:{...uniforms,uSort:sort},detail,seed:roll.int(1,16),look:{low:11,high:8,lasts:2.0,cool:.40,char:.80,quiet:5.5,head:'uniform float uSort;',
     form:'uSort<.5?vec3(.90,1.75,.85):uSort<1.5?vec3(.62,.70,1.9):vec3(1.32,.80,.55)',dark:'vec3(.0052,.0050,.0066)',pale:'vec3(.036,.034,.042)',extra:SPLIT}})
   const look={pale:'vec3(.13,.13,.15)',tone:'mix(vec3(.55,.66,.85),vec3(1.,.94,.88),.5)',shine:1}
-  const pressed=[...blows.map(b=>({t:b.t,at:b.at,size:b.t===goesOff?92:b.t===last?74:b.t===crash?58:24*b.k,power:Math.min(.9,.5+.2*b.k)})),{t:bird,at:new Vector3(-PITCH,5,-5),size:24,power:.9},{t:dragon,at:new Vector3(PITCH,5,-5),size:24,power:.9},{t:widens,at:clashAt(widens,new Vector3()),size:40,power:1.1},{t:gears,at:clashAt(gears,new Vector3()),size:56,power:1.2},{t:reborn+.05,at:birdAt(reborn+.12,new Vector3()),size:48,power:1.1}].sort((a,b)=>a.t-b.t)
-  const shells=[0,1].map(k=>{const mine=pressed.filter((_,i)=>i%2===k),play=createPressure(group,{uniforms,detail,look,waves:mine.map(w=>({at:w.t,size:w.size,power:w.power,lasts:w.size>50?1.2:.75}))});return T=>play(T,(i,p)=>p.copy(mine[i].at))})
+  const pressed=[...blows.map(b=>({t:b.t,at:b.at,size:b.t===goesOff?92:b.t===last?250:b.t===crash?58:24*b.k,power:b.t===last?.35:Math.min(.9,.5+.2*b.k)})),{t:bird,at:new Vector3(-PITCH,5,-5),size:24,power:.9},{t:dragon,at:new Vector3(PITCH,5,-5),size:24,power:.9},{t:widens,at:clashAt(widens,new Vector3()),size:40,power:1.1},{t:gears,at:clashAt(gears,new Vector3()),size:56,power:1.2},{t:reborn+.05,at:birdAt(reborn+.12,new Vector3()),size:48,power:1.1}].sort((a,b)=>a.t-b.t)
+  const shells=[0,1].map(k=>{const mine=pressed.filter((_,i)=>i%2===k),play=createPressure(group,{uniforms,detail,look,waves:mine.map(w=>({at:w.t,size:w.size,power:w.power,lasts:w.size>200?1.8:w.size>50?1.2:.75}))});return T=>play(T,(i,p)=>p.copy(mine[i].at))})
   const beak=new Vector3(),jaws=new Vector3(),goal=new Vector3(),place=new Vector3(),hand=new Vector3(),root=birdAt(reborn,new Vector3()).setY(-.5),sky=root.clone().setY(80)
   // Where a great blow stands: on the lake, on the lake, on the sea of clouds.
-  const stands=[[crash,middle(crash,new Vector3()).setY(.05),10.5],[goesOff,new Vector3(clashAt(goesOff,place).x,.05,place.z),48],[last,new Vector3(0,88,-60),42]]
+  const stands=[[crash,middle(crash,new Vector3()).setY(.05),10.5],[goesOff,new Vector3(clashAt(goesOff,place).x,.05,place.z),48],[last,new Vector3(0,92,-60),124]]
   const lives=(all,T)=>{const l=all[lifeAt(all,T)];return T>l.from&&T<l.to?1:0}
   // A needle first, then in one blow its whole width, gone at `to`.
   const bolt=(T,from,to,opens)=>({open:eased(opens-.015,opens+.05,T),power:eased(from-.01,from+.03,T)*(1-eased(to-.10,to,T)),age:Math.max(0,T-opens)})
@@ -100,7 +102,7 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckB
       else whirl({t:T,at:place,size:Math.max(0,size),flash:T>widens?struck(widens,.12,T)+struck(gears,.12,T)*(T>gears?1:0):0,a:{mouth:beak,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide},b:{mouth:jaws,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide}})
       goOff(T);fly(T);shield(T);lake(T,touches);tail(T);crown(T);for(const m of throwIt)m.tick(T)
       line(T,(s,t)=>lives(s?DRAGON_LIVES:BIRD_LIVES,T)*(t>(s?dragon:bird)+.1&&(t<crash||t>LEAVES[s]&&(s||t<SINKS||t>reborn+.55))?1:0))
-      const [when,ground,reach]=stands.findLast(s=>T>=s[0])??stands[0];sort.value=stands.findIndex(s=>s[0]===when);blow(clears(T-when)*(when===last?2.3:when===crash?1.9:1.45),ground,{reach})
+      const [when,ground,reach]=stands.findLast(s=>T>=s[0])??stands[0];sort.value=stands.findIndex(s=>s[0]===when);blow(when===last?.78*(T-when)+2.2*Math.max(0,T-when-1.6)**1.5:clears(T-when)*(when===crash?1.9:1.45),ground,{reach})
       for(const s of shells)s(T)
       return bends(T,touches)
     },dispose(){for(const m of throwIt)m.dispose()}}

@@ -1,4 +1,5 @@
 import {Quaternion,Vector3} from 'three'
+import {MOON} from './moon.js'
 import {LATERS,REBIRTH,birdAt,birdBack,birdFaces,clashAt,dragonAt,dragonFaces,dragonGrown,middle,sweptAt} from './flights.js'
 import {PILLAR} from './course.js'
 import {KICKS,SLAMS} from './fall.js'
@@ -52,6 +53,11 @@ const before=(at,far,far2,side,side2,up,lens,bank=0,leans=.65)=>(u,T)=>{
 const facing=(at,yaw,far,far2,side,up,over,lens)=>(u,T)=>{
   soft(at,T,A,.02);const k=share(at),a=yaw(T)+side,d=k*mix(far,far2,drift(u))
   return {eye:[A.x+Math.sin(a)*d,Math.max(1.3,A.y+up*k),A.z+Math.cos(a)*d],aim:[A.x+over[0]*k,A.y+over[1]*k,A.z+over[2]*k],lens,bank:0}
+}
+// Far off with a long lens, the moon behind it: it flies through the disc.
+const moonlit=(at,far,far2,through,lens,over=0)=>(u,T)=>{
+  soft(at,T,A,.02);C.fromArray(MOON).sub(A).normalize();const d=mix(far,far2,u),x=mix(-through,through,u)
+  return {eye:[A.x-C.x*d-x*.15,A.y-C.y*d+over,A.z-C.z*d],aim:[A.x-x,A.y+over*.4,A.z],lens,bank:0}
 }
 // Both in the picture, whatever they do: the lens turns round their middle and
 // steps back until there is `room` metres beside each of them.
@@ -213,22 +219,27 @@ const cut=[
   [winds+10.4,before(dragonAt,15,12,6,-4,-11,62,.12)],
   // Over the clouds, and the last rush.
   [above-.2,(u,T)=>{middle(T,A);return {eye:[3,mix(100,122,u),-2+8*u],aim:[A.x,A.y,A.z],lens:64,bank:0}},1.2],
-  [above+1.4,before(dragonAt,19,15,7,3,-9,58,.10)],
+  [above+1.4,moonlit(dragonAt,66,58,5,30)],
   [above+2.7,before(birdAt,18,14,-6,-3,-3,56,0,0)],
   [above+4,facing(birdAt,birdFaces,16,12.5,-.55,1.5,[1,.8,0],54),1.2],
-  [above+5.2,facing(dragonAt,dragonFaces,17,14,.42,.5,[-1,1.2,0],54)],
-  [above+6,before(dragonAt,17,14,7,4,-12,62,.10),1],
-  [above+7.1,beside(birdAt,[9,-4,22],[4,-2,19],[1.5,1,0],56,.10,-.08)],
-  [last-.8,two({yaw:-.05,yaw2:0,up:.07,room:13,lens:60,least:38}),1],
+  [above+5.2,facing(dragonAt,dragonFaces,21,17,1.02,-2.6,[-2.6,2.2,0],54)],
+  // Both rush: before her face, before its face, then both and the
+  // moon between them. White, and the lens stands far off over the clouds.
+  [last-3.1,before(birdAt,11,13,-10,-8,-3,60,0,0)],
+  [last-2.1,before(dragonAt,10.5,9.5,5.5,3.5,-1.2,58,.05,0)],
+  [last-1.25,two({yaw:-.05,yaw2:0,up:.05,room:20,lens:48,least:44})],
+  [last+.10,glide([8,176,96],[-8,232,146],[0,100,-60],[0,92,-54],62,60)],
+  // From the lake: the whole sky is torn open, and then it is quiet.
+  [last+1.25,glide([-5.6,1.5,24],[-5.0,1.45,22.6],[-1,36,-12],[-1.2,31,-10],72,70)],
   // What is left: two who still stand, and one light.
-  [last+1.3,glide([-5.6,1.5,24],[-3.7,1.35,20.6],[-1.2,8.4,1],[-1.1,4.6,1.6],64,60)],[fades+1,glide([-3.7,1.35,20.6],[-3.6,1.3,19.4],[-1.1,4.6,1.6],[-1.1,3.7,1.8],60,58),1.2]]
+  [last+2.2,glide([-4.7,1.42,22],[-3.7,1.35,20.6],[-1.2,9.4,1],[-1.1,4.6,1.6],66,60),1.2],[fades+1.6,glide([-3.7,1.35,20.6],[-3.6,1.3,19.4],[-1.1,4.6,1.6],[-1.1,3.7,1.8],60,58),1.2]]
 const starts=cut.map(c=>c[0]),ways=cut.map(c=>c[2]??0)
 starts.forEach((t,i)=>{if(i&&t<=starts[i-1])throw Error(`shots of the duel out of order at ${t}`)})
 // Seconds of the take at which the picture changes.
 export const cuts=[...starts.filter((_,i)=>i&&!ways[i]),ends]
 // Blows that go through the lens: how hard, for how long. It is pushed and swings
 // back like something heavy that somebody holds, twice or three times.
-const blows=[[meetsA,.4,.3],[bird,.5,.34],[dragon,.6,.34],[cries+BAR,.3,.4],[hitA,.9,.32],[hitB,.8,.32],[hitC,.8,.32],[pierces,.7,.3],[breaks,.7,.3],[locks,.6,.3],[crash,1.5,.5],[widens,.8,.5],[gears,1,.5],[bursts,1.5,.55],[reborn,.9,.45],...LATERS.map((t,i)=>[t,i%2?1:.5,.32]),[winds,.6,.32],[last,1.6,.5]]
+const blows=[[meetsA,.4,.3],[bird,.5,.34],[dragon,.6,.34],[cries+BAR,.3,.4],[hitA,.9,.32],[hitB,.8,.32],[hitC,.8,.32],[pierces,.7,.3],[breaks,.7,.3],[locks,.6,.3],[crash,1.5,.5],[widens,.8,.5],[gears,1,.5],[bursts,1.5,.55],[reborn,.9,.45],...LATERS.map((t,i)=>[t,i%2?1:.5,.32]),[winds,.6,.32],[last,1.7,.6]]
 const jolt=(T,s)=>{let sum=0;for(const [at,power,lasts] of blows){const t=T-at;if(t>0&&t<lasts*6)sum+=power*(1-Math.exp(-((t/.07)**2)))*Math.exp(-t/lasts)*Math.sin(t*(12.5+s*1.3)+s*2.1)}return sum}
 // A lens has weight: where it stands and where it looks run through a bell, the
 // way it goes more than the way it turns. All moments between two cuts are written

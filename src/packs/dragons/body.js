@@ -84,13 +84,13 @@ void main(){
   vec3 moon=turned(vec4(-q.xyz,q.w),MOON);moon-=flat1*dot(moon,flat1);
   float dark1=near>.05?1.-.75*near*smoothstep(.02,.30,hide(at+moon*.030/size,flat1,size,id2).w-a.w):1.;
   float seam=smoothstep(.34,.08,high),hid=mix(1.,.16,seam)*mix(1.,dark1,1.-under);
-  vec3 tone=mix(vec3(.0070,.0072,.0082),vec3(.032,.033,.037),.60*id+.40*stain.x);
-  tone=mix(tone,vec3(.058,.060,.068),under*(.5+.5*stain.y));
+  vec3 tone=mix(vec3(.0042,.0048,.0066),vec3(.019,.0215,.028),.60*id+.40*stain.x);
+  tone=mix(tone,vec3(.038,.043,.055),under*(.5+.5*stain.y));
   // Scars and dust on the edges of the plates.
-  tone+=vec3(.044,.045,.047)*smoothstep(.52,.86,high)*(.15+.85*stain.z)*(.4+.6*fine.w);
+  tone+=vec3(.026,.030,.039)*smoothstep(.52,.86,high)*(.15+.85*stain.z)*(.4+.6*fine.w);
   // Blue lies on the black like on the wing of a beetle.
   tone=mix(tone,tone*.5+body*.05,.35*pow(1.-abs(dot(n,v)),2.)*(.4+.6*id));
-  vec3 col=lit(tone,n,v,vPos,mix(.58,.42,under)*(.45+.55*fine.y)*(1.-.5*seam)*(.55+.45*near),hid)*NIGHT;
+  vec3 col=lit(tone,n,v,vPos,mix(.80,.58,under)*(.45+.55*fine.y)*(1.-.5*seam)*(.55+.45*near),hid)*NIGHT;
   // Round the eye the skin is black.
   col*=1.-.55*round1;
   // What it holds back shines through the seams, first at the tail: a net of

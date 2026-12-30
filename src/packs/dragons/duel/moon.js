@@ -5,12 +5,13 @@ import {grit,gritTile} from '../../../core/matter/grit.js'
 // The moon that stands behind the last blow: over the sea of clouds, and
 // afterwards lower, in the hole both have torn into the deck, over the lake.
 const WIDE=78
+export const MOON=[0,192,-700]
 const vertex=`
 uniform float uTall;
 varying vec2 vAt;
 void main(){
   vAt=position.xy*2.6;
-  vec4 v=modelViewMatrix*vec4(0.,uTall,-700.,1.);v.xy+=vAt*${WIDE.toFixed(1)};
+  vec4 v=modelViewMatrix*vec4(${MOON[0].toFixed(1)},uTall,${MOON[2].toFixed(1)},1.);v.xy+=vAt*${WIDE.toFixed(1)};
   gl_Position=projectionMatrix*v;
 }`
 const paint=grit+`
@@ -29,8 +30,8 @@ void main(){
   gl_FragColor=vec4(col,disc);
 }`
 export function moon(group,{uniforms}){
-  const tall={value:192},mesh=new Mesh(new PlaneGeometry(2,2),fxMaterial({vertex,fragment:paint,transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{...uniforms,uTall:tall,uGrit:{value:gritTile()}}}))
+  const tall={value:MOON[1]},mesh=new Mesh(new PlaneGeometry(2,2),fxMaterial({vertex,fragment:paint,transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{...uniforms,uTall:tall,uGrit:{value:gritTile()}}}))
   mesh.name='Moon behind the last blow';mesh.frustumCulled=false;mesh.renderOrder=.4
   group.add(mesh)
-  return (on,after)=>{mesh.visible=on;tall.value=after?112:192}
+  return (on,after)=>{mesh.visible=on;tall.value=after?112:MOON[1]}
 }
