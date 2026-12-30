@@ -18,13 +18,13 @@ float topOf(float x){return (1.-exp(-8.*x))*(1.-x*x)*1.18;}
 `
 const shape=common+`
 varying vec2 vWay;
-varying float vAge,vKind,vRough;
+varying float vAge,vKind,vRough,vTall;
 vec3 surface(vec2 u){
   int k=int(seat.x);
   vec4 at=uAt[k],how=uHow[k];
   float x=how.w<0.?-how.w:(uT-at.w)/how.w,l=seat.y,a=u.x*6.2832,v=u.y;
   if(x<=0.||x>=1.||how.x<=0.)return vec3(0.,-99.,0.);
-  vAge=x;vKind=how.z;
+  vAge=x;vKind=how.z;vTall=how.x;
   vec4 g=grit(vec3(cos(a)*.9+at.x,sin(a)*.9+at.z,v*1.6-x*2.6+l*3.)),h=grit(vec3(cos(a)*2.6,sin(a)*2.6+at.x,v*3.8-x*5.+l));
   vRough=.6*g.x+.4*h.x;vWay=vec2(v,l);
   // The inner jet is thin and highest, the crown wide, low and open.
@@ -39,12 +39,13 @@ const paint=common+both+`
 uniform vec4 uFlash;
 uniform vec3 uTint;
 varying vec2 vWay;
-varying float vAge,vKind,vRough;
+varying float vAge,vKind,vRough,vTall;
 vec4 paint(Hit h){
   float v=vWay.x,a=h.uv.x*6.2832,nv=abs(dot(h.normal,h.view));
   vec4 g=grit(vec3(cos(a)*2.1,sin(a)*2.1,v*3.4-vAge*7.)+h.seat.xyz),m=grit(vec3(cos(a)*5.3+g.x,sin(a)*5.3,v*9.-vAge*13.)),e=grit(vec3(cos(a)*12.,sin(a)*12.+m.x,v*21.-vAge*20.));
   float body1=.5*g.x+.3*m.x+.2*e.x,torn=smoothstep(.28+.42*v*v+.50*vAge*vAge,.40+.42*v*v+.50*vAge*vAge,body1+.12*(1.-v));
-  float p=torn*smoothstep(0.,.5,nv)*(1.-vAge*vAge)*smoothstep(4.,15.,distance(cameraPosition,h.pos));
+  // The higher one is, the further it has to stand from the lens: sheets of water across the picture hide the fight.
+  float p=torn*smoothstep(0.,.5,nv)*(1.-vAge*vAge)*smoothstep(max(4.,.42*vTall),max(15.,1.05*vTall),distance(cameraPosition,h.pos));
   if(p<.01)discard;
   float thick=smoothstep(.35,.7,body1),up=max(0.,dot(h.normal,normalize(vec3(-.42,.82,.38))));
   vec3 l=uFlash.xyz-h.pos;float near=uFlash.w*9./(30.+dot(l,l));
