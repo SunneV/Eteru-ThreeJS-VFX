@@ -1,6 +1,7 @@
 import {twigs} from './structure/twigs.js'
 import {link} from './structure/joints.js'
 import {mulberry32} from '../../../core/rng.js'
+import {crownPlan,specimenSeed} from '../../../core/formKit/grove.js'
 import {species} from '../species.js'
 import {entries} from './list.js'
 import {grow as northern} from './families/north/index.js'
@@ -15,8 +16,8 @@ const growers={conifers:northern,sculpted:northern,broadleaf:temperate,orchard:t
 
 // Separate streams for architecture and surface detail: a cheaper mesh must
 // have the exact same branch forks, flowers, buds and distribution of fruit.
-function nursery(spec,seed,stage){
-  const stream=(Math.imul(spec.id,0x85ebca6b)^Math.imul(seed,0x9e3779b1))>>>0
+function nursery(spec,seed,stage,refined){
+  const stream=specimenSeed(spec.id,seed)
   const random=mulberry32(stream)
   const scale=[.63,1,1.26][stage]
   const point=xyz=>xyz.map(v=>v*scale)
@@ -28,7 +29,7 @@ function nursery(spec,seed,stage){
         hub:point(hub),base:point(base),shade,facets:facets.map(edge=>edge.map(point))
       }))}
     },
-    key:spec.key,seed,stage,random,sap:spec.sap,
+    key:spec.key,seed,stage,refined,random,sap:spec.sap,
     between:(lo,hi)=>lo+(hi-lo)*random(),spread:amp=>amp*(2*random()-1),
     count:(lo,hi)=>lo+Math.floor(random()*(hi-lo+1)),pick:a=>a[Math.floor(random()*a.length)],
     branch:(path,base,tip,o={})=>{
@@ -42,7 +43,7 @@ function nursery(spec,seed,stage){
     accent:(at,radius,o={})=>accents.push({...o,at:point(at),radius:radius*scale})
   }
   growers[spec.group](api)
-  return {branches,sprays,clouds,accents,stream,scale,mount}
+  return {branches,sprays,clouds,accents,stream,streams:crownPlan(stream),scale,mount}
 }
 
 function bounds({branches,sprays,clouds,accents,mount}){
@@ -75,14 +76,14 @@ function bounds({branches,sprays,clouds,accents,mount}){
 }
 
 const cache=new Map()
-export function layout(variant,seed,stage=1){
+export function layout(variant,seed,stage=1,refined=false){
   const spec=entries[variant-species.length]
   if(!spec)throw Error('Unknown garden plant '+variant)
   seed=(seed??spec.id)>>>0
   stage=Math.max(0,Math.min(2,Math.round(stage)))
-  const key=variant+'/'+seed+'/'+stage
+  const key=variant+'/'+seed+'/'+stage+'/'+Number(refined)
   if(cache.has(key))return cache.get(key)
-  const parts=nursery(spec,seed,stage),box=bounds(parts)
+  const parts=nursery(spec,seed,stage,refined),box=bounds(parts)
   parts.twigs=twigs(parts,box.height,link(parts,box.height))
   const template=species[spec.group==='shrubs'||spec.group==='flowers'?2:0]
   const {motion}=template,wind=spec.wind

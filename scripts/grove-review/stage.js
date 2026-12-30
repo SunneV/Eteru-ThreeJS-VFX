@@ -19,7 +19,7 @@ export function study(canvas,orbit=canvas){
   controls.rotateSpeed=.64
   controls.autoRotateSpeed=.78
   const mouse=new Vector2()
-  let fit,target,group,plant,tick,distance=1,dirty=true
+  let fit,target,group,plant,peer,tick,distance=1,dirty=true
   function aim(e){
     if(!group)return
     if(!e||!e.shiftKey||e.buttons||e.pointerType==='touch'){group.userData.aimRay(camera,null);return}
@@ -55,8 +55,9 @@ export function study(canvas,orbit=canvas){
     camera.updateProjectionMatrix()
     frame(false)
   }
-  function open({variant,seed,stage=1,lod=0,snow=0,natural=0,ribbons=.65,detail=0},home=true){
-    const next=new Group(),value=plantFor(variant,seed,stage)
+  function open({variant,seed,stage=1,lod=0,snow=0,natural=0,ribbons=.65,detail=0,refined=true,compare=false},home=true){
+    const next=new Group(),value=plantFor(variant,seed,stage,refined)
+    peer=compare?plantFor(variant,seed,stage,!refined):null
     const update=growPlant(next,value,{seed,colors:value.colors,density:1,lod,naturalLight:natural,
       snowLoad:snow,windRibbons:ribbons,paperGrain:.9,touchResponse:.6})
     if(group)disposeTree(group)
@@ -66,7 +67,7 @@ export function study(canvas,orbit=canvas){
     return {width:plant.extent[0]*2,height:plant.extent[1]}
   }
   function focus(detail,home=true){
-    const frameArea=studyArea(plant,detail)
+    const frameArea=studyArea(plant,detail,peer)
     fit=frameArea.fit
     target=frameArea.target
     frame(home)

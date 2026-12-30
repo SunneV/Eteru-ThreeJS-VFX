@@ -2,7 +2,7 @@ import {framing} from '../../src/packs/grove/garden/framing.js'
 
 // Close views track the point where this seed actually grows. In particular
 // the foot of a cliff tree is on the ledge, above the bottom of the rock.
-export function studyArea(plant,detail){
+function area(plant,detail){
   const [radius,h]=plant.extent
   const whole={target:[...plant.focus,0],fit:framing(plant)}
   if(!detail)return whole
@@ -27,4 +27,19 @@ export function studyArea(plant,detail){
     return score(lobe)>score(best)?lobe:best
   })
   return close(crown.slice(0,3),radius*.91,Math.min(radius*.98,h*.59),radius*.4)
+}
+
+
+// Comparing silhouettes needs one scale and pivot, including when a
+// different seed puts the most distant branch behind the camera target.
+export function studyArea(plant,detail,peer){
+  const first=area(plant,detail)
+  if(!peer)return first
+  const other=area(peer,detail)
+  const target=first.target.map((x,i)=>(x+other.target[i])*.5)
+  function lens(model,frame){
+    return detail?frame.fit:framing({...model,focus:target})
+  }
+  const a=lens(plant,first),b=lens(peer,other)
+  return {target,fit:(...view)=>Math.max(a(...view),b(...view))}
 }

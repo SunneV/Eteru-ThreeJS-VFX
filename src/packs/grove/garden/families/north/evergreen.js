@@ -1,10 +1,13 @@
+import {platforms,rootedLeader} from './terraces.js'
 import {across,golden,join,leader,offset,turn} from './bough.js'
 
 export function cedar(g){
   const {spread,between,stage}=g,h=between(6.7,7.8),b=spread(.72)
-  const at=leader(g,[[0,-.04,0],[.21,h*.26,.03],[b,h*.55,.21],[b*.68,h*.83,.06],[b,h,0]],
+  const trunk=g.refined?rootedLeader:leader
+  const at=trunk(g,[[0,-.04,0],[.21,h*.26,.03],[b,h*.55,.21],[b*.68,h*.83,.06],[b,h,0]],
     .22+stage*.064,.04)
   const angle=between(0,turn),n=10+stage
+  if(g.refined)return platforms(g,at,h,angle)
   for(let i=0;i<n;i++){
     const u=i/n,root=at(.26+u*.72),a=angle+golden*i+spread(.18)
     const r=between(2.4,3.54)*(1-.66*u**3)

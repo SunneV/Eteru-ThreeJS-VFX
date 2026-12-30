@@ -1,5 +1,6 @@
 // Every authored form at once, for Node, exports of the full library and tests.
 // The editor loads single modules through src/loaders.js.
+export {default as layeredCrown} from './forms/layeredCrown.js'
 export {default as swordRain} from './forms/swordRain.js'
 export {default as iceLance} from './forms/iceLance.js'
 export {default as fireball} from './forms/fireball.js'

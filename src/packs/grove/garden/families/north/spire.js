@@ -1,4 +1,5 @@
 import {across,cone,golden,leader,mix,offset,turn} from './bough.js'
+import {larchTop,trailingShoot} from './larch.js'
 
 // Leader, number of whorls, radial span, clearance, degree of sweep,
 // lateral spread and inclination at the very end. A fir carries its cones
@@ -38,8 +39,11 @@ export function spire(g){
     const p=at(t+spread(.018)),r=radius*(1-t)*between(.42,.93)
     const end=offset(p,a,r,.13+spread(.16))
     g.branch([p,offset(p,a+.21,r*.56,.05),end],.026,.007)
-    g.cloud(end,[.24+r*.43,larch?.35:.3,.27+r*.19],{form:'needle',turn:-a,shade:-.089,tilt:.13})
+    const radii=[.24+r*.43,larch?.35:.3,.27+r*.19]
+    if(larch&&g.refined)radii[1]*=1-Math.max(0,t-.76)*2.12
+    g.cloud(end,radii,{form:'needle',turn:-a,shade:-.089,tilt:.13})
   }
+  if(larch&&g.refined)return larchTop(g,at,angle)
   for(let i=0;i<5;i++){
     const a=angle+i*golden,p=at(.927+.012*i)
     const q=offset(p,a,(5-i)*.066,.39+spread(.12))
@@ -57,8 +61,14 @@ function spray(g,spec,root,a,r,u){
   const tip=offset(root,a+k*1.2,r,tilt-r*slope*.15)
   const path=[root,middle,outer,tip]
   const width=Math.max(.25,(spec.width+(lateral?.085:.06))*r**.62)*between(.84,1.13)
-  g.branch(path,r*.021+.012,.007,{flex:.32})
-  g.spray(path,width,{form:'needle',style,count:lateral?16:21,flex:.82,shade:spread(.08),side:across(a+k)})
+  const fresh=lateral&&g.refined
+  g.branch(path,r*.021+.012,.007,{flex:fresh?.42+.11*u:.32})
+  if(fresh){
+    const side=across(a+k)
+    side[1]=k*1.7
+    g.spray(path,width*.94,{form:'needle',style,count:16,flex:.97,side,
+      color:u>.46?'#48934a':'#47863d',shade:spread(.08)-.125})
+  }else g.spray(path,width,{form:'needle',style,count:lateral?16:21,flex:.82,shade:spread(.08),side:across(a+k)})
   // A thin shoot on either side projects beyond the flat spine. The sweep
   // is tallest on the lower whorls, where a branch has hung for many years.
   for(const s of [-1,1]){
@@ -66,13 +76,19 @@ function spray(g,spec,root,a,r,u){
     if(s===-1&&random()<(drape?.16:.58))continue
     const drop=r*between(.13,.33)*(drape?1:-.19)
     const cord=a+s*between(.58,1.09)
+    if(fresh){
+      trailingShoot(g,from,cord,s,width,drop,u)
+      continue
+    }
     const b=offset(from,cord,width*.23,-drop*.39)
     const c=offset(b,cord+.2,width*(drape?.07:.15),-drop*.62)
     g.spray([from,b,c],width*(drape?.31:.37),{form:'needle',style,count:9,flex:.93,shade:-.048})
   }
   if(r>.39&&(!lateral||random()<.87)){
-    const leafHeight=width*(lateral?.423:.311)
-    g.cloud(middle,[r*(lateral?.53:.43),leafHeight,width*.44],{turn:-a,tilt:tilt/r-slope*.44,form:'needle',density:.92})
+    const leafHeight=width*(fresh?.37:lateral?.423:.311)
+    const paint={turn:-a,tilt:tilt/r-slope*.44,form:'needle',density:.92}
+    if(fresh)paint.shade=-.041-.068*u
+    g.cloud(middle,[r*(lateral?.53:.43),leafHeight,width*.44],paint)
   }
   if(u>.39&&u<.91&&random()<(style==='fir'?.48:.23)){
     const up=style==='fir'||lateral

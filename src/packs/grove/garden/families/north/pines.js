@@ -1,3 +1,4 @@
+import {rootedLeader,umbrella} from './terraces.js'
 import {across,cone,golden,join,leader,mix,offset,turn} from './bough.js'
 
 // A pine does not carry its needles all the way to the trunk. Each bare
@@ -66,8 +67,10 @@ export const blackPine=g=>ordinary(g,true)
 export function stonePine(g){
   const {between,spread,stage}=g
   const h=between(5.47,6.38),lean=spread(.38),twist=between(0,turn)
-  const at=leader(g,[[0,-.048,0],[.17,h*.31,0],[lean,h*.63,.12],[lean+.07,h*.91,0],[lean,h,0]],
+  const trunk=g.refined?rootedLeader:leader
+  const at=trunk(g,[[0,-.048,0],[.17,h*.31,0],[lean,h*.63,.12],[lean+.07,h*.91,0],[lean,h,0]],
     .195+.056*stage,.065)
+  if(g.refined)return umbrella(g,at,h,twist)
   const count=7+stage
   for(let i=0;i<count;i++){
     const a=twist+i*golden+spread(.1)

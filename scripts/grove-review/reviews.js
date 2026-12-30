@@ -11,9 +11,9 @@ export const reviews={
     "Boczne kępy miejscami układają się w równie duże kule. Rozluźniłbym ich obrys."
   ],
   stonePine:[
-    6.5,
-    "Szeroki parasol i długi, czysty pień czytelnie odróżniają pinię od pozostałych sosen.",
-    "Z boku są już widoczne wyższe i niższe kępy. Od góry środkowy pas igieł nadal miejscami zlewa się w jedną plamę."
+    8.1,
+    "Pod parasolem widać łuki konarów. Niższe gałązki w cieniu i jasny, przesunięty wierzchołek różnicują koronę także z góry.",
+    "Od strony najniższego konaru korona wygląda dość wąsko. Pod pełnym śniegiem część górnych kęp łączy się w jasny pas."
   ],
   mugo:[
     7.2,
@@ -36,9 +36,9 @@ export const reviews={
     "Pionowe szyszki są mało widoczne na tle górnych gałązek."
   ],
   larch:[
-    6.8,
-    "Lekka korona przepuszcza światło, a krótkie igły dobrze kontrastują z korą.",
-    "Górne piętra są pełniejsze. Przy ostrym świetle jasne igły na przewodniku nadal wpadają w żółć."
+    7.8,
+    "Jasne końcówki są teraz zielone nawet w słońcu. Na wietrze widać, jak młody czubek ugina się za cięższymi piętrami.",
+    "Z profilu wciąż powtarza się rytm dolnych okółków. Najkrótsze igły u góry znikają w oddaleniu."
   ],
   willow:[
     8.1,
@@ -51,9 +51,9 @@ export const reviews={
     "Od strony zacienionej kora przyciąga uwagę mocniej niż delikatne gałązki."
   ],
   weepingLarch:[
-    6.7,
-    "Skręcony przewodnik i opadające ramiona tworzą charakterystyczny, stary pokrój.",
-    "Dolne końce najcieńszych zwisów wciąż łatwo zgubić na ciemnym tle."
+    8,
+    "Jaśniejsze pędy spływają z konarów na kilku głębokościach. Przy powrocie po podmuchu dobrze widać ruch ich końcówek.",
+    "W gęstszym profilu środkowe zwisy częściowo się pokrywają. Po zmroku najcieńsze końce są nadal subtelne."
   ],
   weepingBeech:[
     7.8,
@@ -61,9 +61,9 @@ export const reviews={
     "Po stronie cienia czerwień staje się zbyt jednolita przy długich zwisach."
   ],
   cedar:[
-    6.4,
-    "Szerokie, zachodzące na siebie piętra dobrze oddają wiek drzewa. Śnieg rysuje na nich nieregularne półki.",
-    "Boczne piętra nabrały grubości. W widoku od góry w paru miejscach sąsiadujące kępy trudno rozdzielić."
+    8.2,
+    "Drugi przewodnik wyrasta z pnia i podtrzymuje boczną część korony. Śnieg podkreśla ugięcie kolejnych pięter.",
+    "W pionowym ujęciu nakładają się dwie półki po słonecznej stronie. Na ciemnym tle wnęki przy korzeniach tracą szczegóły."
   ],
   cypress:[
     7.2,
@@ -136,9 +136,9 @@ export const reviews={
     "Gruszki są skupione głównie na obwodzie. Brakuje kilku częściowo schowanych w cieniu."
   ],
   magnolia:[
-    6.6,
-    "Kielichowate kwiaty są czytelne z góry, a róż i krem dobrze współgrają.",
-    "Zielone działki lepiej podpierają płatki. W pełnym słońcu góra kilku jasnych kwiatów traci różowy odcień."
+    8.4,
+    "Ciemny róż wewnątrz kielicha oddziela trzy okółki płatków. W zbliżeniu widać pręciki, słupek i pąki na bocznych pędach.",
+    "Przy maksymalnym zbliżeniu niektóre brzegi płatków są kanciaste. Od spodu środek korony jest mocno zacieniony."
   ],
   cherryPlum:[
     7.6,
@@ -176,9 +176,9 @@ export const reviews={
     "Od spodu sucha warstwa wygląda na mało zróżnicowaną, a pień na zbyt równy."
   ],
   bismarckia:[
-    6.9,
-    "Stalowoniebieskie wachlarze dobrze kontrastują z ciepłymi nasadami liści.",
-    "Palczaste końcówki z boku bywają zbyt równym grzebieniem. Korzenie odciągają uwagę od korony."
+    8.1,
+    "Fałdy rozchodzą się od wspólnej nasady. Widać różnicę między ciasno zwiniętym środkiem a szerokimi, rozciętymi wachlarzami.",
+    "W niskim ujęciu widać kilka długich ogonków. W widoku z góry najgłębsze fałdy bywają zbyt ciemne."
   ],
   chamaerops:[
     7.2,
@@ -186,9 +186,9 @@ export const reviews={
     "W niektórych ujęciach widać za dużo prostych ogonków między liśćmi."
   ],
   bottle:[
-    6.7,
-    "Wyraźne zgrubienie przechodzi w wąską zieloną szyję, a liście silnie się wyginają.",
-    "Pień ma zbyt regularny profil i powtarzalne pierścienie. Wewnętrzny pęk jest za mały."
+    7.8,
+    "Pień płynnie zmienia grubość, a odstępy pierścieni zwężają się przy nasadzie liści. Młode pióropusze wypełniają środek.",
+    "Przejście kory w zieloną szyję jest wciąż dość ostre. Z boku najdłuższe liście miejscami nakładają się na siebie."
   ],
   areca:[
     7.2,
@@ -399,5 +399,43 @@ export const reviews={
     7.8,
     "Skręt pnia jest widoczny między szerokimi piętrami igliwia również z boku.",
     "Od spodu najwyższe piętra są trudniejsze do rozróżnienia."
+  ]
+}
+
+export const firstReviews={
+  stonePine:[
+    6.5,
+    "Szeroki parasol i długi, czysty pień czytelnie odróżniają pinię od pozostałych sosen.",
+    "Z boku są już widoczne wyższe i niższe kępy. Od góry środkowy pas igieł nadal miejscami zlewa się w jedną plamę."
+  ],
+  cedar:[
+    6.4,
+    "Szerokie, zachodzące na siebie piętra dobrze oddają wiek drzewa. Śnieg rysuje na nich nieregularne półki.",
+    "Boczne piętra nabrały grubości. W widoku od góry w paru miejscach sąsiadujące kępy trudno rozdzielić."
+  ],
+  larch:[
+    6.8,
+    "Lekka korona przepuszcza światło, a krótkie igły dobrze kontrastują z korą.",
+    "Górne piętra są pełniejsze. Przy ostrym świetle jasne igły na przewodniku nadal wpadają w żółć."
+  ],
+  weepingLarch:[
+    6.7,
+    "Skręcony przewodnik i opadające ramiona tworzą charakterystyczny, stary pokrój.",
+    "Dolne końce najcieńszych zwisów wciąż łatwo zgubić na ciemnym tle."
+  ],
+  magnolia:[
+    6.6,
+    "Kielichowate kwiaty są czytelne z góry, a róż i krem dobrze współgrają.",
+    "Zielone działki lepiej podpierają płatki. W pełnym słońcu góra kilku jasnych kwiatów traci różowy odcień."
+  ],
+  bismarckia:[
+    6.9,
+    "Stalowoniebieskie wachlarze dobrze kontrastują z ciepłymi nasadami liści.",
+    "Palczaste końcówki z boku bywają zbyt równym grzebieniem. Korzenie odciągają uwagę od korony."
+  ],
+  bottle:[
+    6.7,
+    "Wyraźne zgrubienie przechodzi w wąską zieloną szyję, a liście silnie się wyginają.",
+    "Pień ma zbyt regularny profil i powtarzalne pierścienie. Wewnętrzny pęk jest za mały."
   ]
 }

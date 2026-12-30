@@ -1,4 +1,5 @@
-import {across,golden,leader,offset,turn} from './bough.js'
+import {across,curve,golden,leader,offset,turn} from './bough.js'
+import {larchPendant} from './larch.js'
 
 // Each crown has an armature above and hanging shoots below. The birch is
 // grafted high on a pale trunk. A weeping beech arches out like a tent.
@@ -9,7 +10,7 @@ const habits={
   weepingBeech:{h:7.18,span:3.2,legs:9,tip:.68,tuft:1,chains:4,leaf:'vine',bark:'silver'}
 }
 
-function fringe(g,c,root,a,len,side){
+function fringe(g,c,root,a,len,side,fork=true){
   const {spread,between}=g,wide=c.tuft*(c.leaf==='needle'?between(.41,.70):between(.26,.55))
   const dist=between(.12,.42)*c.tuft
   const p=offset(root,a,dist,-len*.17)
@@ -18,12 +19,14 @@ function fringe(g,c,root,a,len,side){
   // Vary the exposed end. The longest shoots come within a hand of
   // the ground. A pendant can still clear the soil under a full load.
   end[1]=Math.max(.19,end[1])
-  g.spray([root,p,q,end],wide,{form:c.leaf,style:g.key,count:Math.min(33,Math.round(len*5.2)+8),
-    side:across(a),shade:spread(.14),flex:between(.82,1.08)})
-  if(c.leaf!=='trail'&&len>1.3){
+  const count=Math.min(33,Math.round(len*5.2)+8),shade=spread(.14),flex=between(.82,1.08)
+  const fresh=g.refined&&g.key==='weepingLarch'
+  if(fresh)larchPendant(g,[root,p,q,end],a,side,wide,{shade,flex:Math.min(1,flex),count})
+  else g.spray([root,p,q,end],wide,{form:c.leaf,style:g.key,count,side:across(a),shade,flex})
+  if(c.leaf!=='trail'&&len>1.3&&(!fresh||fork)){
     const twig=offset(p,a+.65,wide,.12)
     g.spray([p,twig,offset(twig,a-.29,.069,-len*.44)],wide*.72,
-      {form:c.leaf,style:g.key,count:10,side:across(a+.68),flex:.94,shade:.08})
+      {form:c.leaf,style:g.key,count:10,side:across(a+.68),flex:.94,shade:fresh?.17:.08})
   }
 }
 
@@ -45,7 +48,7 @@ function bough(g,c,root,a,r,level){
       const start=offset(bud,way,c.tuft*between(.28,.64),spread(.17))
       g.branch([bud,offset(bud,way,c.tuft*.16,.04),start],c.tuft*.022,c.tuft*.008,{bark:c.bark,flex:.58})
       const trail=(i%3===0?between(.77,.96):between(.34,.89))*(start[1]-.26)
-      fringe(g,c,start,way,trail,sign*.59)
+      fringe(g,c,start,way,trail,sign*.59,i%2===0)
     }
   }
 }
@@ -91,7 +94,13 @@ export function pendulous(g){
   }
   if(larch){
     const p=at(1),q=offset(p,0,lean*.41,h*.16)
-    g.branch([p,q,offset(q,0,lean*.64,-.25)],.065,.017)
-    for(let k=0;k<8;k++)fringe(g,c,offset(q,0,lean*.13*k,.02),k*golden,between(.74,1.93),.4)
+    const hook=[p,q,offset(q,0,lean*.64,-.25)]
+    g.branch(hook,.065,.017)
+    const start=g.refined?curve(hook):null
+    if(start)g.cloud(hook[2],[.24,.19,.28],{form:'needle',tilt:-.54,shade:.045,density:.71})
+    for(let k=0;k<8;k++){
+      const bud=start?start(.44+.08*k):offset(q,0,lean*.13*k,.02)
+      fringe(g,c,bud,k*golden,between(.74,1.93),.4)
+    }
   }
 }

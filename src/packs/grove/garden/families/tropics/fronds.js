@@ -14,8 +14,8 @@ export function feather(g,base,angle,length,launch,bend,width,{flex=.88,count=23
   })
 }
 
-export function fan(g,base,angle,stalk,blade,pitch,width,{drape=.17,unfold=0,count=19,flex=.8,shade=0,bark='green'}={}){
-  const lift=pitch+g.between(.08,.26),roll=g.spread(.79)
+export function fan(g,base,angle,stalk,blade,pitch,width,{drape=.17,unfold=0,count=19,flex=.8,shade=0,bark='green',aperture}={}){
+  const lift=pitch+g.between(.08,.26),roll=g.spread(aperture ? .52 : .79)
   const elbow=out(base,angle,stalk*.5*Math.cos(lift),stalk*.5*Math.sin(lift))
   const hinge=out(elbow,angle,stalk*.5*Math.cos(pitch),stalk*.5*Math.sin(pitch))
   // The blade can stand well above the angle of its supporting petiole.
@@ -24,7 +24,7 @@ export function fan(g,base,angle,stalk,blade,pitch,width,{drape=.17,unfold=0,cou
   const tip=out(middle,angle,blade*.5*Math.cos(tilt-.2),blade*.5*Math.sin(tilt-.2))
   g.branch([base,elbow,hinge],blade*.057,blade*.022,{bark,flex:flex*.53,rings:0})
   g.spray([hinge,middle,tip],width,{
-    form:'fan',side:side(angle,tilt-.1,roll),drape,count,flex,shade
+    form:'fan',side:side(angle,tilt-.1,roll),drape,count,flex,shade,...(aperture?{aperture}:null)
   })
 }
 

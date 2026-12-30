@@ -1,13 +1,14 @@
 import {fixed} from '../structure/load.js'
 import {BufferGeometry,CatmullRomCurve3,Float32BufferAttribute,Vector3} from 'three'
 import {mulberry32} from '../../../../core/rng.js'
+import {partSeed} from '../../../../core/formKit/grove.js'
 
 export const vec=a=>new Vector3(...a)
 export const up=new Vector3(0,1,0)
 export const tau=Math.PI*2
 export const ink=color=>color?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255):[-1,0,0]
 export const clamp=x=>Math.max(0,Math.min(1,x))
-export const stream=(seed,i)=>mulberry32((seed^Math.imul(i+1,0x9e3779b1))>>>0)
+export const stream=(seed,i)=>mulberry32(partSeed(seed,i))
 
 // Merge the geometry of a whole plant into a few material passes.
 export function surface(){

@@ -169,3 +169,9 @@ body:has(.expanded){overflow:hidden}
   .caption{font-size:10px}
 }
 @media(max-width:400px){.brand span,nav [aria-current]{display:none}.brand{gap:6px}#camera button{font-size:10px;padding:6px 5px}.transport{gap:6px}#seedRow{gap:4px}aside{padding:16px}}
+
+#editions{margin:0 0 9px;border:1px solid #7ac9a65c}
+#editions button{font-size:13px;font-weight:600;white-space:nowrap}
+#filters [data-key=revised]{border-color:#7ac9a69c}
+.card[data-revised] span{color:var(--tone)}
+@media(max-width:540px){header .brand span{display:none}header nav{gap:11px}}

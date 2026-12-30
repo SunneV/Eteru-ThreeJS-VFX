@@ -1,3 +1,4 @@
+import {magnoliaCup} from '../families/broadleaf/tepals.js'
 import {clamp,ink,stream,surface,tangent,tau,vec} from './geometry.js'
 
 function fruit(out,at,axis,r,aspect,rgb,kind,flex,lod,rig){
@@ -62,7 +63,8 @@ export function accentGeometry({accents,stream:seed},lod){
   for(const [i,a] of accents.entries()){
     const {at,radius,axis=[0,1,0],aspect=1,form,color,weight:flex}=a
     const v=vec(axis).normalize(),center=vec(at),rgb=ink(color??'#e3aa5e')
-    if(form==='flower')blossom(out,center,v,radius,aspect,rgb,flex,lod,stream(seed,i),a.rig)
+    if(a.style==='magnolia')magnoliaCup(out,center,v,a,rgb,lod,stream(seed,i))
+    else if(form==='flower')blossom(out,center,v,radius,aspect,rgb,flex,lod,stream(seed,i),a.rig)
     else fruit(out,center,v,radius,aspect,rgb,form==='heart'?4:form==='cone'?1:0,flex,lod,a.rig)
   }
   return out.build()

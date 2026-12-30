@@ -84,6 +84,9 @@ export function canopyGeometry(plant,lod,density){
       const elastic=c.weight+flex*(inner?.06:.17)
       const phase=rand()
       add(at,n,u,v,tone,phase,role,load,elastic)
+      // Crowded shelves share a dark interior. Keep the primary mark
+      // there, and reserve the second spray for the exposed edge.
+      if(inner&&c.openCore)continue
       // An oblique fork leaves a wedge of air between the two bent
       // sprays even when the camera sights along their common axis.
       const tip=phase>.5?1:-1

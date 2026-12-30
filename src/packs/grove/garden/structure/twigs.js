@@ -17,8 +17,8 @@ function bough(parent,tip,radius,random,order){
 
 // A few orders of finer wood inside the broad washes are visible from below.
 // Grow towards different points of the ellipsoid, never through its surface.
-export function twigs({clouds,stream},height,support){
-  const random=mulberry32(stream^0x28092bc7)
+export function twigs({clouds,streams},height,support){
+  const random=mulberry32(streams.path)
   const result=[]
   for(const cloud of clouds){
     if(cloud.fixed||cloud.form==='bloom'||cloud.form==='berry')continue

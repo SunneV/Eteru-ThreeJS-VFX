@@ -4,7 +4,7 @@ import {railFit} from './garden/framing.js'
 import {growPlant} from './plant.js'
 import {plantFor} from './variants.js'
 
-const plantOf=r=>plantFor(r.variant,r.seed,r.growthStage)
+const plantOf=r=>plantFor(r.variant,r.seed,r.growthStage,r.form==='layeredCrown')
 
 const render=(group,r)=>growPlant(group,plantOf(r),r)
 

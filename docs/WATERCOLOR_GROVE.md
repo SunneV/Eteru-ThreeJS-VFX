@@ -25,22 +25,38 @@ Each of the 80 new plants has a ten-second wind cycle and three growth stages. C
 
 The standalone Studio preview fits ancient oaks into its mountain clearing at one eighth scale. It scales both the plant and the view, preserving branch proportions and the size of the walk-behind figure relative to the tree. Saved effects and authored scenes retain world scale.
 
+## Seven alternative crowns
+
+Studio opens the published specimen as V1. Select V2 on the version bar to keep your seed, growth stage, light and weather while changing the plant. Both versions use the same material pipeline and wind clock.
+
+| ID | Plant | What to look for in V2 |
+|---|---|---|
+| 5110 | Stone pine | Follow the roots into the fluted trunk and look up between the ribs of the canopy. |
+| 5115 | European larch | Inspect the flexible leader and the green tips of the upper whorls. |
+| 5118 | Weeping larch | Watch light pass between the hanging shoots as they recover from a gust. |
+| 5120 | Cedar of Lebanon | Trace the second leader from the trunk into the uneven shelves of needles. |
+| 5135 | Magnolia | Look down into the three whorls of curved tepals surrounding the stamens. |
+| 5143 | Bismarck palm | Follow the pleats along a fan to the splits in its outer edge. |
+| 5145 | Bottle palm | Compare the changing girth and ring spacing with the young fronds above the neck. |
+
 ## Local review
 
 Run `npm run review:grove` from the VFX checkout with Node, the installed dependencies and a Chromium browser. Open `build/grove-review/stan.html`. Pass a different output directory with `npm run review:grove -- <directory>`. The optional `--atelier` flag includes links to the neighbouring effects gallery and feedback board. Generated portraits, bundles and reviews stay in the output directory.
 
 The review is in Polish. Choose a plant, then drag to orbit, scroll to zoom, or use the camera buttons above the plant. Hold Shift while moving the pointer to touch the leaves. Use the selectors at the lower left for close views and light. The snow comparison links both cameras and synchronises the wind. Space pauses playback, the arrow keys change specimens and Escape leaves the expanded view.
 
-A link can recall the specimen, for example `stan.html#5172/5172/2/0/2.4/0/1/45`. The fields are ID, unsigned seed, stage (0–2), snow percent, wind (0–4.8), paired view (0 or 1), optional close view (0–3) and optional light percent (0, 45 or 100). A saved seed describes the same plant across camera changes and mesh detail levels.
+The review shows V2 where available. Open `stan.html#poprawki` or select **Poprawione** to see those seven specimens. Choose **Przed** for V1, **Po korekcie** for V2 or **Obok siebie** for a synchronized comparison. The camera pivots around a shared target and uses the same scale for both versions. Snow applies equally to both. The snow comparison uses a single version with and without snow.
+
+A link can recall the specimen. Try `stan.html#5110/5110/1/0/2.4/2` to compare pine silhouettes. The fields are ID, unsigned seed, stage (0–2), snow percent, wind (0–4.8), paired view (0 for single, 1 for snow, 2 for editions), optional close view (0–3) and optional light percent (0, 45 or 100). Append a ninth field of 1 after the light setting to select V1 for single and snow views. A saved seed describes the same plant across camera changes and mesh detail levels.
 
 ## Renderer notes
 
 - [Catalog](../src/packs/grove/garden/list.js) binds public records to garden variants. The [pack](../src/packs/grove/pack.js) supplies the shared controls, phases and wind cycle. Species definitions and growth functions live together under [families](../src/packs/grove/garden/families/). Preserve existing IDs and variant order when extending the collection.
-- [Layout](../src/packs/grove/garden/plan.js) caches at most twelve plant plans. Independent random streams keep branches in place when mesh detail changes. The seed and growth stage select the plan. Snow, the clock and the camera do not reseed it.
+- [Layout](../src/packs/grove/garden/plan.js) caches at most twelve plant plans. Independent random streams keep branches in place when mesh detail changes. The species, seed, growth stage and edition select the plan. Snow, the clock and the camera do not reseed it.
 - [Framing](../src/packs/grove/garden/framing.js) fits the actual branches, foliage, flowers and cliff faces into the field of view. Studio uses one cached envelope for the entire shot. The review fits the same shapes at the current orbit angle.
 - [Structure](../src/packs/grove/garden/structure/) accumulates loads from tips towards the trunk. Shared knots transmit deflection to their children. A bounded cantilever approximation gives each part a sag, extra load, drag and delay. The [wind shader](../src/packs/grove/garden/paint/wind.js) evaluates these at an absolute time for repeatable playback. This is a stylised response, without a rigid-body solver or branch-to-branch collisions.
 - [Meshes](../src/packs/grove/garden/mesh/) follow splines with transported cross sections. Large folds displace real wood vertices. Normals follow the slopes between neighbouring rings, including the texture seam. The [shared bark map](../src/packs/grove/garden/paint/relief.js) stores fine tangent normals, relief and crack depth. Fronds, needles, hanging sprays, snow shelves and rock strata have geometry. The soft crowns place instanced sprays at staggered points throughout each lobe. Two triangles meet at a raised diagonal rib that flattens under load. A [shared atlas](../src/packs/grove/garden/paint/impressions.js) holds four painted shapes for oval leaves, oak leaves, needles and petals. Each spray has depth while individual leaves within it are brush marks.
 - [Light](../src/packs/grove/garden/paint/volume.js) uses a local 3D field of direct transmission, sky exposure, density and lateral visibility. The alpha channel combines four horizontal rays for reflected light under the canopy. The canopy, bark, ground and shafts share that field. It is calculated once at rest, so broad shadows remain stable as tips move. Resolution falls from 48 to 20 cells per axis over four detail levels. A second [shared 3D field](../src/core/matter/grit.js) breaks up the pigment and patches of snow in the plant’s resting coordinates, including on horizontal branches viewed from above.
 - [Rendering](../src/packs/grove/garden/render.js) batches parts by material. At close range an optional alpha-tested depth pass shares the foliage mesh where coverage is high and the extra work fits. The first nonzero snow value allocates the snow mesh. Subsequent changes use the same buffers. `quality: 'eco'` selects at least detail level 2. Call `disposeTree` to release local resources. Atlases are shared.
 
-Run `node --test tests/grove.test.mjs tests/garden.test.mjs tests/survival-grove.test.mjs` to check layout, seeds, resource lifetime, shading data, attachment, pointer response, review framing and mesh budgets. Set `VFX_BROWSER_TESTS=1` to check rendered frames across seed changes and reverse seeks in WebGL.
+Run `node --test tests/grove.test.mjs tests/garden.test.mjs tests/garden-versions.test.mjs tests/survival-grove.test.mjs` to check layouts, editions, seeds, resource lifetime, shading data, attachment, pointer response, review framing and mesh budgets. Set `VFX_BROWSER_TESTS=1` to check rendered frames across seed changes and reverse seeks in WebGL.

@@ -45,17 +45,8 @@ export function washingtonia(g){
   }
 }
 
-export function bismarckia(g){
-  const {stage}=g,h=[1.43,2.64,3.8][stage]+g.spread(.21),r=.308+.059*stage+g.spread(.027)
-  const a=heading(g),foot=[0,.22,0]
-  const seat=out([0,h,0],a,g.between(.09,.28)),heart=out(seat,a,.084,.72)
-  const collar=along(foot,seat,.48)
-  g.branch([[0,-.09,0],foot,collar,seat],r,r*.84,{bark:'palm',flex:.12,rings:Math.round(h*3.9),flare:.56})
-  g.branch([seat,heart],r*.95,.196,{bark:'dark',flex:.15})
-  roots(g,foot,r*.73,7)
-  heels(g,collar,seat,r*.93,g.count(13,17)+4*stage)
-  heels(g,seat,heart,r*.93,11)
-  const start=g.random()*TAU,n=g.count(18,21)+stage*4,reach=g.between(1.09,1.34)
+function openFans(g,seat,heart,start){
+  const {stage}=g,n=g.count(18,21)+stage*4,reach=g.between(1.09,1.34)
   for(let i=0;i<n;i++){
     const angle=start+i*GOLDEN+g.spread(.11),t=i/(n-1)
     const blade=reach*g.between(.94,1.1),stalk=reach*g.between(.7,.97)
@@ -72,6 +63,51 @@ export function bismarckia(g){
     fan(g,along(seat,heart,.21+.042*i),angle,reach*.51,blade,g.between(.1,.25),blade*1.93,
       {drape:.09,unfold,count:18,shade:-.083,flex:.61,bark:'silver'})
   }
+}
+
+function silverFans(g,seat,heart,start){
+  const n=g.count(17,19)+g.stage*3,reach=g.between(1.26,1.43)
+  for(let i=0;i<n;i++){
+    const t=i/(n-1),angle=start+i*GOLDEN+g.spread(.13)
+    const arch=Math.sin(t*Math.PI),pitch=(g.stage?-.26:.2)*(1-t)+1.19*t+g.spread(.105)
+    const blade=reach*g.between(.96,1.13)*(1-.18*t**4)
+    const stalk=reach*g.between(.78,1.08)*(.91+.19*arch)
+    fan(g,along(seat,heart,t),angle,stalk,blade,pitch,blade*1.94,{
+      aperture:g.between(1.53,1.86),unfold:.2+.33*arch+g.spread(.16),bark:'silver',
+      drape:.12+.31*(1-t)+g.spread(.075),shade:.36*t-.02,count:g.count(19,25),flex:.62
+    })
+  }
+  // Older leaf bases hold a low ruff of blades facing out and down.
+  for(let i=0;i<5;i++){
+    const angle=start+(i+.66)*TAU/5+g.spread(.15),blade=reach*g.between(.73,.88)
+    const pitch=g.stage?g.between(-.06,.22):.38
+    fan(g,along(seat,heart,.16+.05*i),angle,.57*reach,blade,pitch,blade*1.95,{
+      aperture:g.between(1.48,1.74),unfold:-.72,drape:.16,shade:-.08,count:18,flex:.59,bark:'silver'
+    })
+  }
+  // The youngest leaves are still unfolding along the strong central costa.
+  for(let i=0;i<7;i++){
+    const t=i/6,angle=start+.65+i*GOLDEN,blade=reach*g.between(.89,1.02)
+    const aperture=1.53-.84*t
+    fan(g,along(seat,heart,.36+.63*t),angle,.38*reach,blade,.3+1.02*t,2*blade*Math.sin(aperture),{
+      aperture,unfold:.39-.96*t,drape:.11,shade:.14+.23*t,count:15,flex:.53,bark:'silver'
+    })
+  }
+}
+
+export function bismarckia(g){
+  const {stage,refined}=g,h=[1.43,2.64,3.8][stage]+g.spread(.21),r=.308+.059*stage+g.spread(.027)
+  const a=heading(g),foot=[0,refined?.16:.22,0]
+  const seat=out([0,h,0],a,g.between(.09,.28)),heart=out(seat,a,.084,.72)
+  const collar=along(foot,seat,.48)
+  g.branch([[0,-.09,0],foot,collar,seat],r,r*.84,{bark:'palm',flex:.12,rings:Math.round(h*3.9),flare:refined?.21:.56})
+  g.branch([seat,heart],r*.95,.196,{bark:'dark',flex:.15})
+  roots(g,foot,r*(refined?.45:.73),7)
+  heels(g,collar,seat,r*.93,g.count(13,17)+4*stage)
+  heels(g,seat,heart,r*.93,11)
+  const start=g.random()*TAU
+  if(refined)silverFans(g,seat,heart,start)
+  else openFans(g,seat,heart,start)
   for(let i=0;i<2;i++)spear(g,heart,start+i*2.7,g.between(1.57,1.84),.21)
   if(stage)panicle(g,seat,start,1,.96,'#9b5836')
 }

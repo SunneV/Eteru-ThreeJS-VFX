@@ -1,5 +1,6 @@
 import {InstancedBufferGeometry,InstancedInterleavedBuffer,InterleavedBufferAttribute,PlaneGeometry} from 'three'
 import {inked} from '../../shaders.js'
+import {mulberry32} from '../../../../core/rng.js'
 import {ink,stream} from '../mesh/geometry.js'
 import {displacement} from './wind.js'
 
@@ -14,7 +15,7 @@ export function driftGeometry(plant,lod,density){
   }
   for(const c of plant.clouds)if(!c.fixed)anchors.push(c)
   if(!anchors.length)return
-  const rand=stream(plant.stream,31073),data=[]
+  const rand=mulberry32(plant.streams.debris),data=[]
   const n=Math.floor([110,78,43,24][lod]*Math.min(1,density))
   for(let i=0;i<n;i++){
     const anchor=anchors[Math.floor(rand()*anchors.length)]

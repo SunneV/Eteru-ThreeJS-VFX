@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Switch to V2 in [Watercolor Grove](docs/WATERCOLOR_GROVE.md) to see seven revised trees. Follow new branch forks on two conifers, bright hanging larch shoots, magnolia petals and folded palm leaves. The local review compares both versions with the same seed, wind and camera.
+
 - Explore 80 new [Watercolor Grove plants](docs/WATERCOLOR_GROVE.md). Change their seed, compare three growth stages and watch exposed branches shed snow as a gust passes. Eight ancient oaks and eight trees rooted in cliffs join the conifers, weeping trees, palms, garden trees and shrubs.
 
 - Try [Refraction](docs/REFRACTION.md), 25 new effects inspired by GameDev-AI. A dragon rises out of a cyclone of leaves, a steel shield catches a lance and a falling star unfolds into a swallowtail. Change the seed to vary each effect's shape and motion. Search for `gamedev-ai` to find the whole set.

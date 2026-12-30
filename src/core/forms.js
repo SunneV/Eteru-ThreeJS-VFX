@@ -7,6 +7,7 @@ const winged=count=>({count,layout:3,rhythm:3,shape:true,size:true,path:true,pat
 // The value tells what the seed decides: a range of counts, the number of
 // versions, or true for a free change. tests/forms.test.mjs checks the claims.
 export const forms={
+  layeredCrown:{layout:true,path:true,shape:true,debris:true},
   thawingSpell:gained([9,16],[360,520]),
   snowVeil:gained([3,5],[520,740]),
   frozenWave:{layout:3,order:3,count:[3,7],direction:true,pattern:true,path:true,size:true,debris:[60,110]},

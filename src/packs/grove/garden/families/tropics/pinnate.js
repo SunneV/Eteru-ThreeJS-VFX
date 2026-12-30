@@ -87,17 +87,70 @@ export function date(g){
   }
 }
 
+// Leaf scars mark successive growth intervals. Closer knots at the base
+// and on the shoulder bunch the scars without pinching the swollen trunk.
+function swollenStem(g,base,neck,a,lean,h,r){
+  const levels=[0,.062,.157,.294,.532,.727,.866,1]
+  const crown=.184,belly=r*([1.37,1.56,1.64][g.stage]+g.spread(.07))
+  const peak=g.between(.224,.367),bow=r*g.between(.27,.44),drift=r*g.spread(.21)
+  const path=levels.map((level,i)=>{
+    if(!level)return base
+    if(level===1)return neck
+    const t=level+g.spread(i===1 ? .013 : .027),arc=Math.sin(Math.PI*t)
+    return out([0,h*t,0],a,lean*t-bow*arc*(.43+t),0,drift*arc*Math.sin(5*t))
+  })
+  const shoulder=g.between(1.39,1.77),steps=5
+  const profile=Array.from({length:(path.length-1)*steps+1},(_,i)=>{
+    const k=Math.min(path.length-2,Math.floor(i/steps))
+    const t=along(path[k],path[k+1],i/steps-k)[1]/h
+    if(t<peak)return r+(belly-r)*Math.sin(Math.max(0,t)*Math.PI*.5/peak)
+    const u=Math.min(1,(t-peak)/(1-peak))
+    return crown+(belly-crown)*((1-u)**2*(1+2*u))**shoulder
+  })
+  g.branch(path,r,crown,{bark:'palm',rings:g.count(6,8)+g.stage,profile,flex:.085})
+  return path[1]
+}
+
+function sheaths(g,neck,seat,turn){
+  // The rolled lower edges of old leaf sheaths hug the crownshaft.
+  for(let i=0;i<5;i++){
+    const a=turn+i*GOLDEN
+    const heel=out(along(neck,seat,.12),a,.183)
+    const fold=out(along(neck,seat,.34),a+.24,.201)
+    const tip=out(along(neck,seat,g.between(.5,.91)),a+.48,g.between(.179,.217))
+    g.branch([neck,heel,fold,tip],.032,.006,{bark:'green',flex:.17})
+  }
+}
+
+function bottleHeart(g,seat,heart,turn,span){
+  // Successively narrower leaves overlap the sheaths above the green neck.
+  for(let i=0;i<4;i++){
+    const t=i/3,angle=turn+i*GOLDEN+g.spread(.17)
+    const length=span*(.72+.16*t+g.spread(.048))
+    feather(g,along(seat,heart,.61+.39*t),angle,length,1.09+.39*t,1.19-.75*t,length*(.34-.125*t),
+      {count:g.count(19,25),shade:.11+.16*t,flex:.73})
+  }
+  spear(g,heart,turn+.48,span*.84,.166)
+  spear(g,heart,turn+2.94,span*.53,.139)
+}
+
 export function bottle(g){
   const {stage}=g,a=heading(g),lean=g.between(.07,.38)
   const h=[1.43,2.47,3.03][stage]+g.spread(.24),r=[.31,.397,.482][stage]+g.spread(.023)
-  const base=[0,-.085,0],waist=out([0,h*.32,0],a,lean*.41,.046)
-  const foot=along(base,waist,.29),neck=out([0,h,0],a,lean)
+  const base=[0,-.085,0]
+  const neck=out([0,h,0],a,lean)
   const seat=out(neck,a,.074,.72),heart=up(seat,.28)
-  // Mesh swelling peaks near the second knot of a four-knot path.
-  g.branch([base,waist,out([0,h*.68,0],a,lean*.84,.068),neck],r,.19,
-    {bark:'palm',rings:g.count(9,12)+stage*2,bulge:[.68,.89,1.02][stage],flex:.085})
-  g.branch([neck,seat,heart],.194,.152,{bark:'green',bulge:.19,flex:.22})
-  roots(g,foot,r*.64,5+stage)
+  if(g.refined){
+    const foot=swollenStem(g,base,neck,a,lean,h,r)
+    g.branch([neck,seat,heart],.155,.118,{bark:'green',profile:[.155,.141,.15,.167,.191,.18,.17,.142,.118],flex:.22})
+    roots(g,foot,r*.49,5+stage)
+  }else{
+    const waist=out([0,h*.32,0],a,lean*.41,.046)
+    g.branch([base,waist,out([0,h*.68,0],a,lean*.84,.068),neck],r,.19,
+      {bark:'palm',rings:g.count(9,12)+stage*2,bulge:[.68,.89,1.02][stage],flex:.085})
+    g.branch([neck,seat,heart],.194,.152,{bark:'green',bulge:.19,flex:.22})
+    roots(g,along(base,waist,.29),r*.64,5+stage)
+  }
   const turn=g.random()*TAU,n=g.count(8,10)+stage,span=g.between(2.48,2.9)
   for(let i=0;i<n;i++){
     const t=i/(n-1),angle=turn+i*GOLDEN+g.spread(.12)
@@ -105,8 +158,10 @@ export function bottle(g){
     feather(g,along(seat,heart,t),angle,length,.61+.83*t,1.96-.88*t+g.spread(.18),length*.33,
       {shade:.39*t-.16,count:24,flex:g.between(.72,.93),bark:'green'})
   }
-  spear(g,heart,turn+.48,1.6,.15)
+  if(g.refined)bottleHeart(g,seat,heart,turn+n*GOLDEN,span)
+  else spear(g,heart,turn+.48,1.6,.15)
   if(stage)panicle(g,neck,Math.PI*.5+g.spread(1),.68,.64,g.pick(['#b3b243','#5f3c45']))
+  if(g.refined)sheaths(g,neck,seat,turn)
 }
 
 function arecaCane(g,base,angle,height,reach,thickness){

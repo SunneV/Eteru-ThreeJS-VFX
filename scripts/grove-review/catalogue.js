@@ -1,17 +1,20 @@
 import {catalogTerms} from '../../src/i18n/pl/library.js'
 import {prose} from '../../src/i18n/pl/descriptions.js'
 import {entries} from '../../src/packs/grove/garden/list.js'
-import {reviews} from './reviews.js'
+import {redraws} from '../../src/catalog/authored.js'
+import {reviews,firstReviews} from './reviews.js'
 
-const version=new URL(document.currentScript?.src??location.href).search
+const revised=new Set(redraws[0].layeredCrown)
+
+const revision=new URL(document.currentScript?.src??location.href).search
 const references=[
   ['Drzewo akwarelowe','Wysoka korona pochyla się przy podmuchu i wraca do pionu.'],
   ['Drzewo rozłożyste','Szerokie konary opadają i kolejno unoszą się po przejściu wiatru.'],
   ['Krzew akwarelowy','Fala wiatru przechodzi po liściach od jednej kępy do następnej.']
 ].map(([pl,opis],variant)=>({variant,pl,opis,id:4928+variant,group:'original'}))
-const labels={all:'Wszystkie',ancients:'Dęby Eteru',cliffs:'Na klifach',conifers:'Iglaste',sculpted:'Płaczące i formowane',broadleaf:'Liściaste',
+const labels={all:'Wszystkie',revised:'Poprawione · '+revised.size,ancients:'Dęby Eteru',cliffs:'Na klifach',conifers:'Iglaste',sculpted:'Płaczące i formowane',broadleaf:'Liściaste',
   orchard:'Ogrodowe',palms:'Palmy',exotic:'Egzotyczne',shrubs:'Krzewy',flowers:'Kwitnące',original:'Wzorce'}
-export const records=entries.map(e=>({...e,pl:catalogTerms['fx'+e.id+'Title'],opis:prose['fx'+e.id]})).concat(references)
+export const records=entries.map(e=>({...e,revised:revised.has(e.id),pl:catalogTerms['fx'+e.id+'Title'],opis:prose['fx'+e.id]})).concat(references)
 const get=id=>document.getElementById(id)
 const fold=s=>s.toLowerCase().replaceAll('ł','l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const decimal=n=>Number(n).toFixed(1).replace('.',',')
@@ -21,12 +24,14 @@ const element=(name,value)=>{
   return el
 }
 
-function describe(entry){
-  const review=reviews[entry.key]
+function describe(entry,edition){
+  const first=firstReviews[entry.key]
+  const review=edition===1?first:reviews[entry.key]
+  const change=edition===3?decimal(first[0])+' → ':''
   get('name').textContent=entry.pl
   get('description').textContent=entry.opis
   get('group').textContent=labels[entry.group]+' · #'+entry.id
-  get('rating').textContent=review?decimal(review[0])+' / 10':entry.variant<3?'Wzorzec':'W ocenie'
+  get('rating').textContent=review?change+decimal(review[0])+' / 10':entry.variant<3?'Wzorzec':'W ocenie'
   get('goodHead').textContent=review?'Co działa':'Jak obejrzeć ruch'
   get('good').textContent=review?.[1]??'Zwolnij do ¼× i poruszaj suwakiem czasu. Podmuch zaczyna się po 1,4 sekundy.'
   get('badHead').textContent=review?'Co dopracować':'Na co zwrócić uwagę'
@@ -39,7 +44,8 @@ export function catalogue(choose){
   get('size').textContent=entries.length
   const search=get('search'),filters=get('filters'),cards=new Map()
   const table=get('oceny'),rows=new Map()
-  let group='all',visible=records,active,sort=0,marks=location.hash==='#oceny'
+  let group=location.hash==='#poprawki'?'revised':'all'
+  let visible=records,active,activeEdition,sort=0,marks=location.hash==='#oceny'
   function renderTable(){
     const body=table.tBodies[0]
     for(const entry of visible){
@@ -50,7 +56,7 @@ export function catalogue(choose){
         identity.scope='row'
         name.href=cards.get(entry).href
         name.onclick=cards.get(entry).onclick
-        identity.append(name,element('span','#'+entry.id+' · '+labels[entry.group]))
+        identity.append(name,element('span','#'+entry.id+' · '+labels[entry.group]+(entry.revised?' · V2':'')))
         row.append(identity,element('td',review?decimal(review[0])+' / 10':'Wzorzec'),
           element('td',review?.[1]??entry.opis),element('td',review?.[2]??'Punkt odniesienia dla nowych roślin.'))
         rows.set(entry,row)
@@ -61,7 +67,7 @@ export function catalogue(choose){
   const filter=()=>{
     const q=fold(search.value.trim())
     visible=records.filter(e=>{
-      const match=(group==='all'||group===e.group)&&fold([e.pl,e.id,e.name,e.tags,labels[e.group]].join(' ')).includes(q)
+      const match=(group==='all'||group===e.group||(group==='revised'&&e.revised))&&fold([e.pl,e.id,e.name,e.tags,labels[e.group]].join(' ')).includes(q)
       cards.get(e).hidden=!match
       return match
     })
@@ -86,11 +92,12 @@ export function catalogue(choose){
     card.className='card'
     card.href='#'+entry.id
     card.dataset.id=entry.id
+    if(entry.revised)card.dataset.revised='2'
     const picture=new Image()
     picture.alt=''
     picture.loading='lazy'
-    picture.src='grove/portraits/'+entry.id+'.png'+version
-    card.append(picture,element('b',entry.pl),element('span','#'+entry.id+' · '+labels[entry.group]))
+    picture.src='grove/portraits/'+entry.id+'.png'+revision
+    card.append(picture,element('b',entry.pl),element('span','#'+entry.id+' · '+labels[entry.group]+(entry.revised?' · V2':'')))
     if(reviews[entry.key])card.append(element('em',decimal(reviews[entry.key][0])+' / 10'))
     card.onclick=e=>{
       if(e.metaKey||e.ctrlKey||e.shiftKey)return
@@ -102,7 +109,7 @@ export function catalogue(choose){
     cards.set(entry,card)
   }
   for(const [key,name] of Object.entries(labels)){
-    if(key!=='all'&&!records.some(e=>e.group===key))continue
+    if(key!=='all'&&key!=='revised'&&!records.some(e=>e.group===key))continue
     const button=element('button',name)
     button.dataset.key=key
     button.onclick=()=>{group=key;filter()}
@@ -126,9 +133,12 @@ export function catalogue(choose){
   }
   get('prev').onclick=()=>move(-1)
   get('next').onclick=()=>move(1)
-  return entry=>{
+  return (entry,edition)=>{
+    if(active===entry&&activeEdition===edition)return
+    if(active)cards.get(active).setAttribute('aria-current','false')
+    cards.get(entry).setAttribute('aria-current','true')
     active=entry
-    for(const [item,card] of cards)card.setAttribute('aria-current',String(item===entry))
-    describe(entry)
+    activeEdition=edition
+    describe(entry,edition)
   }
 }
