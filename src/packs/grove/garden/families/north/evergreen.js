@@ -1,4 +1,5 @@
 import {platforms,rootedLeader} from './terraces.js'
+import {column,groveOlive} from './mediterranean.js'
 import {across,golden,join,leader,offset,turn} from './bough.js'
 
 export function cedar(g){
@@ -46,6 +47,7 @@ export function cedar(g){
 }
 
 export function cypress(g){
+  if(g.refined)return column(g)
   const {spread,between,stage}=g,h=between(7.23,9.12),lean=spread(.4)
   const at=leader(g,[[0,-.035,0],[0,h*.36,.06],[lean*.65,h*.78,.02],[lean,h,0]],.159+.026*stage,.014)
   const n=28+stage*5,a=between(0,turn)
@@ -61,6 +63,7 @@ export function cypress(g){
 }
 
 export function olive(g){
+  if(g.refined)return groveOlive(g)
   const {between,spread,stage}=g,h=between(2.48,3.15),lean=spread(.51)
   const at=leader(g,[[0,-.08,0],[-.19,.67,0],[.08,1.22,.13],[lean,h*.8,.04],[lean+.46,h,.18]],
     .284+stage*.119,.097,'bark',6)

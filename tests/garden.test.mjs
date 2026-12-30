@@ -321,16 +321,18 @@ function checkFrame(a,b,label){
 }
 
 test('WebGL: garden motion replays after both a seek and a seed change', {
-  skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:120000
+  skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:360000
 },async t=>{
   const {createRenderer}=await import('../mcp/render/browser.mjs')
   const root=fileURLToPath(new URL('../',import.meta.url))
   const renderer=createRenderer({root,profiles:'build/garden/browser'})
   t.after(()=>renderer.close())
-  for(const [i,{id,key}] of entries.entries()){
+  const cases=entries.flatMap(({id,key},i)=>{
     const versions=versionsOf(id)
-    if(i%8&&versions.length===1)continue
-    const state=withVersion(defaultState(id),versions.at(-1))
+    const sample=i%8===0?versions:[versions.at(-1)]
+    return sample.map(version=>({id,key:key+' V'+version,state:withVersion(defaultState(id),version)}))
+  })
+  for(const {id,key,state} of cases){
     const shot=(seed,times)=>renderer.render({
       settings:{...state,seed,lod:0,growthStage:2,naturalLight:.45,snowLoad:1},
       width:256,height:256,times,transparent:true

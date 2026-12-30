@@ -43,13 +43,14 @@ function ground(add,plant,scene){
 export function atmosphere(add,plant,scene,lod,density,brush,amount){
   if(scene.natural.value)ground(add,plant,scene)
   const drift=driftGeometry(plant,lod,density)
-  if(drift)add('Drift',drift,fxMaterial({...translucent,vertex:driftVertex,fragment:driftFragment,
+  if(drift)add('Drift',drift,fxMaterial({...translucent,defines:plant.refined?{LAYERED:1}:{},vertex:driftVertex,fragment:driftFragment,
     uniforms:{...scene,leafRect:value(new Vector4(...uvRect('leaf')))}}),1)
   const ribbons=value(0)
   if(amount>0&&lod<3){
-    const glow=scene.light.value.clone().lerp(new Vector3(1,1,.62),.44)
+    const glow=scene.light.value.clone().lerp(new Vector3(1,1,.62),plant.refined?.62:.44)
     const uniforms={...scene,brush:value(brush),ribbons,glow:value(glow),ripple:value(plant.height*.012),
-      gain:value(new Vector4(.055,.71,.22,.65)),swirl:value(new Vector4(.35,.38,0,0))}
+      gain:value(plant.refined?new Vector4(.05,.46,.17,.55):new Vector4(.055,.71,.22,.65)),
+      swirl:value(plant.refined?new Vector4(.21,.29,0,0):new Vector4(.35,.38,0,0))}
     add('Air',airGeometry(currents(plant),lod>1?18:40),
       fxMaterial({...translucent,vertex:airVertex,fragment:shafts,uniforms,defines:{NATURAL:1}}),2)
   }

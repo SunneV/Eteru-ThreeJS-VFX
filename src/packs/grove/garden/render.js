@@ -15,13 +15,15 @@ import {createTouch} from '../touch.js'
 import {accentGeometry} from './mesh/accents.js'
 import {canopyGeometry} from './mesh/canopy.js'
 import {clamp,ink,vec} from './mesh/geometry.js'
-import {snowGeometry} from './mesh/snow.js'
+import {snowGeometry,snowAllowance} from './mesh/snow.js'
 import {sprayGeometry} from './mesh/sprays.js'
 import {barkGeometry} from './mesh/wood.js'
 import {fragment} from './paint/pigment.js'
 import {vertex} from './paint/surface.js'
 
+const vertexBudget=110000
 const value=v=>({value:v})
+const sizeOf=g=>g?g.attributes.position.count*(g.instanceCount??1):0
 const paint=hex=>value(vec(ink(hex)))
 
 export function drawGarden(group,plant,r){
@@ -58,7 +60,7 @@ export function drawGarden(group,plant,r){
   const bounds=new Sphere(new Vector3(0,height*.5,0),radius+height)
   let vertices=0,prepass
   function add(name,geometry,material,order=0){
-    vertices+=geometry.attributes.position.count*(geometry.instanceCount??1)
+    vertices+=sizeOf(geometry)
     geometry.boundingSphere=bounds
     const mesh=new Mesh(geometry,material)
     mesh.name=name
@@ -68,7 +70,7 @@ export function drawGarden(group,plant,r){
   }
   function layer(name,geometry,tag){
     if(!geometry)return
-    const defines={[tag]:1,...(scene.sap&&(tag==='BARK'||tag==='ACCENT')&&{SAP:1}),...(bush&&tag==='CANOPY'&&{SHRUB:1}),...((r.touchResponse??1)>0&&{TOUCH:1})}
+    const defines={[tag]:1,...(plant.refined&&{LAYERED:1}),...(scene.sap&&(tag==='BARK'||tag==='ACCENT')&&{SAP:1}),...(bush&&tag==='CANOPY'&&{SHRUB:1}),...((r.touchResponse??1)>0&&{TOUCH:1})}
     const options={vertex,fragment,fragmentChunks:['hash21_a','noise2d'],side:DoubleSide,uniforms:scene,defines}
     // Depth first only wins on dense crowns with a light wood pass. Keep
     // the same positions, alpha threshold and reveal in both passes.
@@ -78,14 +80,19 @@ export function drawGarden(group,plant,r){
     return add(name,geometry,fxMaterial(options))
   }
   if(plant.mount){
-    const material=fxMaterial({vertex:stoneVertex,fragment:stoneFragment,
+    const material=fxMaterial({vertex:stoneVertex,fragment:stoneFragment,defines:plant.refined?{LAYERED:1}:{},
       fragmentChunks:['hash21_a','noise2d'],side:DoubleSide,uniforms:{...scene}})
     add('Cliff',cliffGeometry(plant,lod),material)
   }
   layer('Wood',barkGeometry(plant,lod),'BARK')
-  const leaves=layer('Foliage',canopyGeometry(plant,lod,density),'CANOPY')
-  layer('Sprays',sprayGeometry(plant,lod,density),'BLADE')
-  layer('Flowers and fruit',accentGeometry(plant,lod),'ACCENT')
+  const sprays=sprayGeometry(plant,lod,density),accents=accentGeometry(plant,lod)
+  // Allocate the remaining vertices to paint. Leave 2k for ground, eddies
+  // and drift, and reserve every cap before the first change in snowfall.
+  const room=vertexBudget-vertices-sizeOf(sprays)-sizeOf(accents)-2048
+  const allowance=plant.refined?room-snowAllowance(plant,lod):Infinity
+  const leaves=layer('Foliage',canopyGeometry(plant,lod,density,allowance),'CANOPY')
+  layer('Sprays',sprays,'BLADE')
+  layer('Flowers and fruit',accents,'ACCENT')
   const air=atmosphere(add,plant,scene,lod,density,brush,r.windRibbons??1)
   let settled,depth
   function snowCover(amount){
@@ -96,7 +103,7 @@ export function drawGarden(group,plant,r){
       const cover=leaves.geometry
       const extra=depth?0:cover.instanceCount*cover.attributes.position.count
       const off=settled&&!settled.visible?settled.geometry.attributes.position.count:0
-      const fits=vertices-off+extra<=110000
+      const fits=vertices-off+extra<=vertexBudget
       if(fits&&!depth)depth=prepass()
       if(depth)depth.visible=fits
     }

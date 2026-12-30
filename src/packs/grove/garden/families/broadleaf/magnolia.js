@@ -67,8 +67,8 @@ function cupsAt(g,base,a,shade,slim=false){
   }
   const scale=g.between(.72,1.15)
   if(refined){
-    const width=scale*(slim?.41:.49),tilt=.23+.29*Math.sin(a)
-    g.cloud(base,[width,.21*scale,.32*scale],{form:'round',turn:a,tilt,shade,flex:.59,density:.72})
+    const width=scale*(slim?.38:.47),tilt=.23+.29*Math.sin(a)
+    g.cloud(base,[width,.19*scale,.3*scale],{form:'round',turn:a,tilt,shade:shade+.04,flex:.59,density:.72})
   }else g.cloud(base,[.48*scale,.24*scale,.36*scale],{form:'round',turn:a,tilt:.29,shade,flex:.59,density:.82})
 }
 
@@ -99,7 +99,7 @@ export function magnolia(g){
   for(let i=0;i<n;i++){
     const t=i/(n-1),a=heading+i*spiral+g.spread(.32)
     const start=stem[Math.floor(t*4.45)]
-    const reach=(1.84-.91*t)*g.between(.88,1.12)*(.81+.18*g.stage)
+    const reach=(1.84-.91*t)*g.between(.88,1.12)*(.81+.18*g.stage)*(g.refined?1+.13*(1-t):1)
     const rise=g.between(1.44,2.06)-.61*t,side=g.pick([-1,1])*g.between(.21,.41)
     const low=at(start,a,reach*.34,rise*.46,-side*.41)
     const fork=at(start,a,reach*.59,rise*.53,side*.54)
@@ -107,12 +107,14 @@ export function magnolia(g){
     const tip=at(start,a,reach,rise,side*.83)
     const base=r*(.53-.27*t),shade=t*.19-.1
     g.branch([start,low,fork,joint,tip],base,.019,{flex:.4})
-    if(i%2===0)g.cloud(fork,[.52,.31,.41],{form:'round',turn:a,tilt:.36,shade:shade-.09,density:.82})
+    if(i%2===0)g.cloud(fork,g.refined?[.41,.22,.33]:[.52,.31,.41],{
+      form:'round',turn:a,tilt:.36,shade:shade-(g.refined?.02:.09),density:.82
+    })
     cupsAt(g,tip,a,shade)
     const b=a-Math.sign(side)*1.24
     const [twin,spur]=forked(g,fork,b,.77,g.between(.71,1.23),base*.62,-Math.sign(side),{bend:-.16})
     cupsAt(g,twin,b,shade+.05)
-    g.cloud(spur,[.46,.31,.43],{turn:b+.73,tilt:.37,shade:shade-.08})
+    g.cloud(spur,g.refined?[.41,.27,.39]:[.46,.31,.43],{turn:b+.73,tilt:.37,shade:shade-.08})
     const bud=twig(g,spur,b-.94,.18,.35,.013,{bend:-.12})
     const axis=at([0,0,0],b,.24,1)
     if(g.refined)g.accent(bud,.057,{form:'bud',style:'magnolia',axis,aspect:2.23,color:'#c6647c'})

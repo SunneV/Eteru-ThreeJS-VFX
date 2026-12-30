@@ -35,7 +35,7 @@ function patchBuffer(data){
 
 // Inner and outer sprays grow at staggered points. A third, overhanging
 // spray keeps the volume from above. Single leaves break up the silhouette.
-export function canopyGeometry(plant,lod,density){
+export function canopyGeometry(plant,lod,density,allowance=Infinity){
   const {stream:seed,clouds,height}=plant
   let cover=0
   const data=[],share=[1,.66,.295,.185][lod]
@@ -43,7 +43,19 @@ export function canopyGeometry(plant,lod,density){
     const area=(x*y+y*z+x*z)/(height*height)
     return Math.min(544,36+Math.sqrt(area)*624)*Math.max(.35,Math.min(1.7,density))
   })
-  const budget=Math.min(1,9050/Math.max(1,strokes.reduce((a,b)=>a+b,0)))
+  // Flower heads share much of their interior. Retain the same painted
+  // area with wider marks there, leaving headroom for the depth pass.
+  const dense=plant.refined&&['shrubs','flowers'].includes(plant.garden.group)
+  const limit=dense?7480:9050
+  const total=strokes.reduce((a,b)=>a+b,0)
+  const budget=Math.min(1,limit/Math.max(1,total))
+  // Pairs, exterior leaves and occasional horizontal strokes use at most
+  // one quad per mark plus rounding. Redistribute before sampling, so all
+  // lobes remain populated even when a long curtain uses most of the budget.
+  const floor=lod>1?6:11
+  const slots=Math.floor(allowance/4)-(floor+2)*clouds.length
+  const fill=Math.min(1,Math.max(0,slots)/Math.max(1,total*budget*share*density**.56))
+  const gain=1+.22*(1-fill)
   for(const [i,c] of clouds.entries()){
     const {form='leaf',shade=0,color,flex=.66}=c
     const flower=form==='bloom'||form==='berry',needle=form==='needle',lance=form==='lance'
@@ -51,8 +63,8 @@ export function canopyGeometry(plant,lod,density){
     const {center,axis,normal}=lobe(c),rgb=ink(color),rand=stream(seed,i)
     const marks=strokes[i]*budget
     const rot=tau*rand()
-    const size=Math.max(.56,Math.min(1.33,Math.sqrt(105/marks)))*share**-.36
-    const count=Math.max(lod>1?6:11,Math.round(marks*share*density**.56))
+    const size=Math.max(.56,Math.min(1.33,Math.sqrt(105/marks)))*share**-.36*gain
+    const count=Math.max(floor,Math.round(marks*share*density**.56*fill))
     const tuples=Math.max(2,Math.floor(count*.41))
     const depth=clamp(center.y/height)
     const tint=shade*.85+.22*(depth-.61)+.09*(rand()-.5)
@@ -80,7 +92,8 @@ export function canopyGeometry(plant,lod,density){
       const v=axis(peak).multiplyScalar(r*(.84+.24*rand())*(needle?.73:lance?.84:1))
       const b=axis(facing).multiplyScalar(r*.94)
       const tone=tint+rand()*.09-(inner?.26:.047)
-      const load=clamp(.24+n.y*.49+.28*y+.18*rand())
+      const catchment=plant.refined&&flower?.74:1
+      const load=clamp(.24+n.y*.49+.28*y+.18*rand())*catchment
       const elastic=c.weight+flex*(inner?.06:.17)
       const phase=rand()
       add(at,n,u,v,tone,phase,role,load,elastic)

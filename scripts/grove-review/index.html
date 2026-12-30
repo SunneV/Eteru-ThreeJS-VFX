@@ -31,16 +31,17 @@
             <button id="full" title="Powiększ widok" aria-label="Powiększ widok">⛶</button>
           </div>
           <div id="details">
-            <select id="focus" aria-label="Zbliżenie">
+            <select id="focus" aria-label="Widok modelu">
               <option value="0">Całość</option><option value="1">Nasada</option>
               <option value="2">Pień</option><option value="3">Korona</option>
+              <option value="4">Gałęzie</option>
             </select>
             <select id="sun" aria-label="Światło">
               <option value="0">Akwarela</option><option value="45" selected>Poranek</option><option value="100">Słońce</option>
             </select>
           </div>
           <span id="motion"></span>
-          <span class="tip">Przeciągnij, by obrócić · Shift + ruch myszy porusza liście</span>
+          <span id="tip" class="tip"></span>
         </div>
         <div class="transport">
           <button id="play" aria-label="Pauza">Ⅱ</button>

@@ -1,5 +1,7 @@
 import {across,cone,golden,leader,mix,offset,turn} from './bough.js'
 import {larchTop,trailingShoot} from './larch.js'
+import {rootedLeader} from './terraces.js'
+import {evergreenArm,sideBuds,tipWhorl} from './whorls.js'
 
 // Leader, number of whorls, radial span, clearance, degree of sweep,
 // lateral spread and inclination at the very end. A fir carries its cones
@@ -21,29 +23,50 @@ export function spire(g){
     const t=i/5
     return [lean*t*t+bow*Math.sin(3*t),h*t-.045,bow*t]
   })
-  const at=leader(g,spine,(.145+.034*stage)*between(.94,1.13),.015,g.key==='fir'?'silver':'bark')
+  const stem=g.refined?rootedLeader:leader
+  const at=stem(g,spine,(.145+.034*stage)*between(.94,1.13),.015,g.key==='fir'?'silver':'bark')
   const rows=tiers+stage-1,foot=start+spread(.024)+.017*stage+(blue?.026:0)
+  const clearance=g.refined?(blue?.054:g.key==='spruce'?.047:.006):0
+  const knots=g.refined&&(larch||g.key==='spruce')?[]:null
+  // Reserve the youngest whorls before adding surplus lower limbs. A
+  // larch can carry one more hanging fork per arm, so it needs more of
+  // the 240 sprays for fine shoots than a spruce of the same age.
+  let remaining=larch?58:82
   for(let row=0;row<rows;row++){
-    const u=row/rows,level=mix(foot,.978,u)+Math.sin(row*17.28+angle)*.017
+    const u=row/rows,level=mix(foot+clearance,.978,u)+Math.sin(row*17.28+angle)*(g.refined?.027:.017)
     const wide=radius*(1-u)**(blue?.81:larch?.686:.76)*between(.91,1.055)
-    const n=arms+g.count(-1,1)-(row>=rows-2?2:0)
+    const proposed=arms+g.count(-1,1)-(row>=rows-2?2:0)-(blue&&g.refined?1:0)
+    const later=rows-row-1,reserve=(arms-1)*later-2*Math.min(2,later)
+    const n=knots?Math.min(proposed,remaining-reserve):proposed
+    remaining-=n
     const base=angle+row*golden+spread(.16)
     for(let i=0;i<n;i++){
-      const a=base+turn*(i+spread(.1))/n
-      const root=at(level+spread(.023))
-      spray(g,spec,root,a,wide*between(larch?.69:.79,1.07),u)
+      const a=base+turn*(i+spread(g.refined?.177:.1))/n
+      const t=level+spread(g.refined?.034:.023)
+      const root=at(t)
+      if(knots)knots.push({a,t})
+      const reach=wide*between(larch?.69:.79,1.07)
+      const r=g.refined?reach*(1+.114*Math.cos(3*a+u*4.12)):reach
+      if(g.refined&&!larch)evergreenArm(g,spec,root,a,r,u,i)
+      else spray(g,spec,root,a,r,u)
     }
   }
   for(let i=0;i<(larch?12:9);i++){
-    const a=angle+i*golden*1.41,t=.49+.47*i/(larch?12:9)
+    const a=angle+i*golden*1.41,t=larch&&g.refined?.29+.67*i/12:.49+.47*i/(larch?12:9)
     const p=at(t+spread(.018)),r=radius*(1-t)*between(.42,.93)
     const end=offset(p,a,r,.13+spread(.16))
     g.branch([p,offset(p,a+.21,r*.56,.05),end],.026,.007)
     const radii=[.24+r*.43,larch?.35:.3,.27+r*.19]
     if(larch&&g.refined)radii[1]*=1-Math.max(0,t-.76)*2.12
     g.cloud(end,radii,{form:'needle',turn:-a,shade:-.089,tilt:.13})
+    if(larch&&g.refined&&i<6){
+      const b=a-.76,elbow=offset(end,b,.27,-.054)
+      const drop=offset(elbow,b+.28,.17,-.41+.088*i)
+      g.spray([end,elbow,drop],.29,{form:'needle',style:g.key,count:10,side:across(b),shade:.056,flex:.97})
+    }
   }
-  if(larch&&g.refined)return larchTop(g,at,angle)
+  if(knots)sideBuds(g,at,knots)
+  if(g.refined)return larch?larchTop(g,at,angle):tipWhorl(g,at,angle)
   for(let i=0;i<5;i++){
     const a=angle+i*golden,p=at(.927+.012*i)
     const q=offset(p,a,(5-i)*.066,.39+spread(.12))

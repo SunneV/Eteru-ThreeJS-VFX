@@ -57,8 +57,20 @@ export function catalogue(choose){
         name.href=cards.get(entry).href
         name.onclick=cards.get(entry).onclick
         identity.append(name,element('span','#'+entry.id+' · '+labels[entry.group]+(entry.revised?' · V2':'')))
-        row.append(identity,element('td',review?decimal(review[0])+' / 10':'Wzorzec'),
-          element('td',review?.[1]??entry.opis),element('td',review?.[2]??'Punkt odniesienia dla nowych roślin.'))
+        const score=element('td',review?decimal(review[0])+' / 10':entry.variant<3?'Wzorzec':'W ocenie')
+        if(entry.revised){
+          const compare=element('a','Porównaj z V1')
+          compare.className='pairLink'
+          compare.href='#'+entry.id+'/'+entry.id+'/1/0/2.4/2'
+          compare.setAttribute('aria-label','Porównaj z V1 · '+entry.pl)
+          compare.onclick=()=>{
+            if(location.hash===compare.hash)get('viewer').scrollIntoView()
+          }
+          identity.append(compare)
+          score.append(element('span','V1 · '+decimal(firstReviews[entry.key][0])))
+        }
+        row.append(identity,score,
+          element('td',review?.[1]??entry.opis),element('td',review?.[2]??(entry.variant<3?'Punkt odniesienia dla nowych roślin.':'Trwa przegląd ruchu i geometrii.')))
         rows.set(entry,row)
       }
     }

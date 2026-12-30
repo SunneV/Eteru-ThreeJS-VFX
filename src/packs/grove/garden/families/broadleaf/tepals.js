@@ -28,12 +28,14 @@ function tepal(cup,angle,rank,green){
     const t=i/(rows-1)
     const width=breadth*(.062+.94*Math.sin(green||bud?Math.PI*t:2.43*t**.84))
     for(let j=0;j<cols;j++){
-      const u=j/(cols-1),d=2*u-1
+      const u=j/(cols-1),arc=Math.PI*(u-.5)
+      const d=green||bud?2*u-1:Math.sin(arc)
       // Roll the shoulders down from the rounded lip and pinch the foot.
-      const lip=.234*d*d+.12*d*twist+.022*Math.sin(d*4+roll*5)
+      const lip=.237*(1-Math.cos(arc))+.107*d*twist+.018*Math.sin(d*4+roll*5)
       const v=t-(green||bud?0:lip)*t**3
       const curve=bud?.67*Math.sin(Math.PI*v**.89):reach*Math.sin(1.75*v)+(.24*open-.12)*v**4
-      const x=(green?.006+reach*v:.035+curve)-width*(.32*d*d+roll*d*.14)
+      const fold=green||bud?.32:.34-.16*t**3
+      const x=(green?.006+reach*v:.035+curve)-width*(fold*d*d+roll*d*.14)
       const y=height*(v+.17*outer*open*v*(1-v))+(green?-.035:rank*.046)
       const z=width*d+twist*v*v*(bud?.04:.36)
       const p=at.clone().addScaledVector(radius,x*r).addScaledVector(axis,y*r).addScaledVector(side,z*r)
@@ -46,7 +48,7 @@ function tepal(cup,angle,rank,green){
       const color=green?bract:mix(mix(throat,rgb,clamp(.17+v*1.72)),shell,pale)
       // Fan the fine striations along the length of the petal.
       const vein=.5+d*(.28+.09*v)+twist*.09*v*v
-      const tint=.04*rank-.055+.059*d*d+roll*.08+.18*(v-.5)
+      const tint=.03*rank-.019+.059*d*d+roll*.08+.14*(v-.5)
       const id=out.point(p,n,u,vein,2,tint,weight+.054*t*t,.16,color,rig)
       if(i&&j)out.stitch(id,cols)
     }

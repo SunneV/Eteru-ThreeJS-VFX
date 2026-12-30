@@ -1,3 +1,4 @@
+import {tier} from './habit.js'
 import {mix,out,turn,wood} from './grove.js'
 
 function hank(g,at,a,r){
@@ -10,6 +11,7 @@ function hank(g,at,a,r){
 }
 
 function tuft(g,s,p,a,r,shade,main=false){
+  if(g.refined)return tier(g,s,p,a,r,shade,main)
   const deep=s.spire?.99:s.aurora?.56:.78
   const lift=main?.14:0
   g.cloud(p,[r*1.14,r*deep*(.88+g.random()*.28),r*.92],{
@@ -24,12 +26,12 @@ export function crown(g,s,spine,a,r,i){
   const shade=g.spread(.073)-.041
   tuft(g,s,end,a,r,shade,true)
   const sign=i%2===0?1:-1
-  const n=3+Number(g.stage===2)
+  const n=3+Number(g.stage===2&&(!g.refined||i%2===0))
   for(let j=0;j<n;j++){
     const start=j===0?knee:j===1?near:end
     const ang=a+sign*(j===0?1.31:j===1?-1.26:j===2?.82:-.21)
-    const span=r*g.between(.67,1.09)
-    const rise=r*(j===0?.66:j===1?.65:j===2?.33:.11)
+    const span=r*(g.refined?g.between(.71,1.27):g.between(.67,1.09))
+    const rise=r*(j===0?.66:j===1?.65:j===2?.33:.11)+(g.refined?r*g.spread(.225):0)
     const shoulder=out(start,ang,span*.36,rise*.46+.23,sign*.59)
     const neck=out(start,ang,span*.78,rise*.61,-sign*.71)
     const tip=out(start,ang,span,rise)

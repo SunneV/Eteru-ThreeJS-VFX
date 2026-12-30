@@ -3,6 +3,7 @@ import {surface} from '../../light.js'
 import {inked,shrubPaint,treePaint} from '../../shaders.js'
 import {channel} from './surface.js'
 import {sapLight} from './sap.js'
+import {leafLight} from './bounce.js'
 import {wood} from './timber.js'
 
 const grove=`
@@ -43,6 +44,28 @@ const leaves=`
       float l=mark.y;
       float rib=1.-smoothstep(.0,.066,side);
       #ifdef BLADE
+        #ifdef LAYERED
+          if(k>5.85&&k<8.38){
+            float wet=4.*l*(1.-l);
+            float curve;
+            // The broad shoulder of a birch leaf breaks into small
+            // teeth and narrows to a long triangular drip tip.
+            if(k>7.5){
+              float saw=abs(fract(l*13.+.22*value)-.5);
+              curve=min(.11+smoothstep(.0,.32,l),(1.-l)*(1.96-.82*l))*(.924+.152*saw);
+            }else curve=k<6.55?wet*(1.07-.35*l):pow(max(.0,wet),.70)*(1.08-.32*l);
+            float steps=fract(k+.03)>.15?2.:3.;
+            float edge=side*(.43+.57*min(1.,min(l,1.-l)*steps));
+            float vein=abs(fract(l*7.+.094*value-edge*.88)-.5);
+            float margin=curve*(.97+.052*vein+.043*(value-.51));
+            if(edge>margin)discard;
+            float depth=edge/max(margin,.001);
+            float ribs=(1.-smoothstep(.0,.11,vein))*depth*(1.-depth);
+            tone+=.52*ribs-.073*depth+.093*step(.5,mark.x);
+            n=normalize(n+vec3(.11*depth,.28*ribs,.085*sign(mark.x-.5)));
+            border=smoothstep(.86,1.,depth);
+          }else
+        #endif
         if(abs(k-1.)<.1){
           float needle=abs(fract(l*14.-side*1.61+value*.27)-.5);
           if(side>.28+needle*1.51+value*.15)discard;
@@ -56,8 +79,22 @@ const leaves=`
           tone+=sin(mark.x*20.)*.061-.072*side+.043*sin(l*47.-side*3.);
         }else if(side>.94+.065*value)discard;
         tone+=.13*rib;
-        border=smoothstep(.91,1.,side);
+        border=max(border,smoothstep(.91,1.,side));
       #else
+        #ifdef LAYERED
+          // Keep the notch and the pale margin when the cupped petal is
+          // smaller than a few pixels. Narrow veins fan out from the tube.
+          if(k>4.5){
+            float d=side*side;
+            float cleft=k>5.5?.046*(1.-smoothstep(.0,.28,side)):0.;
+            float edge=1.-.23*d*d-cleft-.024*(.66-value);
+            if(l>edge)discard;
+            float streak=abs(fract(mark.x*7.+.06*value+.14*l)-.5);
+            float highlight=smoothstep(.014,.128,edge-l);
+            float fan=(1.-smoothstep(.0,.10,streak))*(1.-l);
+            tone+=.15*fan+.105*(1.-highlight)+.067*side-.158*(1.-l);
+          }
+        #endif
         if(k>.5&&k<1.5){
           float cone=fract(8.*l+.12*cos(44.*mark.x+floor(l*8.)*3.14));
           tone+=cone*.42-.24;
@@ -82,7 +119,7 @@ export const fragment=channel+inked+surface+grit+`
   uniform vec3 shade,body,light,glow,moss,umber,ochre,sun,seen;
   uniform sampler2D sheet;
   uniform float shine,grain,height,natural,gate,stump,snow,time;
-`+wood+grove+leaves+sapLight+`
+`+wood+grove+leaves+sapLight+leafLight+`
   void main(){
     #ifdef CANOPY
       vec4 texel=texture2D(sheet,mark);
@@ -127,6 +164,9 @@ export const fragment=channel+inked+surface+grit+`
       float foot=smoothstep(.0,.052,p.y);
       c*=mix(.54+.16*value,1.,foot);
       c+=vec3(.085,.091,.115)*(.3+.70*rim)*(1.-pass)*(.41+.59*max(-n.y,0.));
+      #ifdef LAYERED
+        c=reflectedWood(c,n,viewDir,pass,seam,value);
+      #endif
       if(natural>0.){
         vec3 woodLight=inked(c*mix(1.38,.94,white)+.018);
         c=mix(c,natural_(woodLight,n,viewDir,sun,clear,open+.27*bounce,.78,0.),natural*.84);
@@ -147,6 +187,9 @@ export const fragment=channel+inked+surface+grit+`
         vec3 sunlit=natural_(inked(albedo)*(.55+.75*pigment_),n,viewDir,sun,clear,open*(.45+.55*pigment_),.48,.88);
         c=mix(c,sunlit,natural*.82);
       }
+      #ifdef LAYERED
+        c=bounced(c,n,viewDir,pass,clear,open,value,pigment_);
+      #endif
     #endif
     #ifdef CANOPY
       // Retain the veins in direct light. Subtract the alpha-weighted
@@ -164,9 +207,25 @@ export const fragment=channel+inked+surface+grit+`
     float sky=clamp(.26+.75*p.y+.15*n.y,0.,1.);
     if(snow>0.){
       float crystals=pool.y*.38+grain3.y*.62;
-      float thickness=stroke.z*(.68+.32*visibility.y)+.88*(value-.5)+.55*(crystals-.51);
+      #ifdef LAYERED
+        float flakes=.88*(value-.5)+.55*(crystals-.51);
+        float thickness=stroke.z*(.68+.32*visibility.y)+flakes*smoothstep(.0,.32,stroke.z);
+      #else
+        float thickness=stroke.z*(.68+.32*visibility.y)+.88*(value-.5)+.55*(crystals-.51);
+      #endif
       #ifdef BLADE
-        thickness*=.69;
+        #ifdef LAYERED
+          // Broad pleated fans and palm pinnae are their own snow
+          // surface. A film collects along the keel before the tips.
+          bool wide=stroke.x>2.5&&stroke.x<4.5;
+          float ridge=1.-abs(2.*mark.x-1.);
+          // Both halves of a pleat can have opposite winding. Test the
+          // transported upper normal, never the triangle winding.
+          float upper=dot(viewDir,outward/max(.0001,length(outward)));
+          thickness*=(wide?1.12+.09*ridge:.69)*smoothstep(-.075,.115,upper);
+        #else
+          thickness*=.69;
+        #endif
       #endif
       #ifdef BARK
         thickness*=.64;
@@ -180,9 +239,24 @@ export const fragment=channel+inked+surface+grit+`
       float floc=.39*(value-.5)+.20*(crystals-.5);
       vec3 drift=mix(vec3(.29,.42,.653),vec3(1.,.99,.926),clamp(sunlight+floc,.09,1.));
       drift.b+=.083*(1.-clear)+.041*(1.-frosting);
+      #ifdef LAYERED
+        float ice=clamp(sunlight+.57*floc-.216*visibility.w,0.,1.);
+        float lip=smoothstep(.04,.65,.62-thickness);
+        vec3 blue=mix(vec3(.245,.336,.553),vec3(.666,.806,.948),smoothstep(.0,.68,ice));
+        drift=mix(blue,vec3(1.,.992,.934),smoothstep(.49,1.,ice));
+        drift+=vec3(.89,.94,1.)*(.44*floc+.037*lip);
+        drift+=mix(body,light,.61)*lip*.071;
+        drift+=vec3(.126,.145,.16)*smoothstep(.713,.872,crystals)*clear;
+      #endif
       c=mix(c*mix(vec3(1.),vec3(.86,.95,1.08),snow),drift,frosting);
     }
     c+=(grain3.w-.5)*.042*grain;
+    #ifdef LAYERED
+      // A soft shoulder preserves warm fibres in white flowers and ice.
+      float peak=max(max(c.r,c.g),c.b);
+      float excess=max(0.,peak-.79);
+      c*=1.-excess*excess/((.224+excess)*max(.79,peak));
+    #endif
     gl_FragColor=vec4(inked(c),1.);
   }
 `

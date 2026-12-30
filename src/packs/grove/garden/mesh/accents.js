@@ -1,4 +1,6 @@
 import {magnoliaCup} from '../families/broadleaf/tepals.js'
+import {orchardFlower,orchardFruit} from '../families/broadleaf/orchard.js'
+import {corolla,hasCorolla} from '../families/shrubs/florets.js'
 import {clamp,ink,stream,surface,tangent,tau,vec} from './geometry.js'
 
 function fruit(out,at,axis,r,aspect,rgb,kind,flex,lod,rig){
@@ -58,12 +60,16 @@ function blossom(out,at,axis,r,aspect,color,flex,lod,random,rig){
   fruit(out,at.clone().addScaledVector(axis,.18*r),axis,r*.22,.91,[1,.69,.19],3,flex,3,rig)
 }
 
-export function accentGeometry({accents,stream:seed},lod){
+export function accentGeometry(plant,lod){
+  const {accents,stream:seed}=plant
   const out=surface()
   for(const [i,a] of accents.entries()){
     const {at,radius,axis=[0,1,0],aspect=1,form,color,weight:flex}=a
     const v=vec(axis).normalize(),center=vec(at),rgb=ink(color??'#e3aa5e')
     if(a.style==='magnolia')magnoliaCup(out,center,v,a,rgb,lod,stream(seed,i))
+    else if(a.style==='sakura'||a.style==='lime')orchardFlower(out,center,v,a,rgb,lod,stream(seed,i))
+    else if(a.style==='apple'||a.style==='pear'||a.style==='plum')orchardFruit(out,center,v,a,rgb,lod,stream(seed,i))
+    else if(hasCorolla(a,plant))corolla(out,center,v,a,rgb,lod,stream(seed,i),plant.key)
     else if(form==='flower')blossom(out,center,v,radius,aspect,rgb,flex,lod,stream(seed,i),a.rig)
     else fruit(out,center,v,radius,aspect,rgb,form==='heart'?4:form==='cone'?1:0,flex,lod,a.rig)
   }

@@ -1,4 +1,5 @@
 import {rootedLeader,umbrella} from './terraces.js'
+import {flagPine,scrub,woodland} from './pinewood.js'
 import {across,cone,golden,join,leader,mix,offset,turn} from './bough.js'
 
 // A pine does not carry its needles all the way to the trunk. Each bare
@@ -35,6 +36,7 @@ function broken(g,at,t,a,len){
 }
 
 function ordinary(g,black){
+  if(g.refined)return woodland(g,black)
   const {between,spread,stage}=g,h=between(7.5,8.75)*(black?.87:1)
   const lean=spread(black?.44:1.12),kink=spread(.55),az=between(0,turn)
   const at=leader(g,[[0,-.06,0],[.09,h*.22,.09],[kink,h*.49,.04],
@@ -95,6 +97,7 @@ export function stonePine(g){
 }
 
 export function mugo(g){
+  if(g.refined)return scrub(g)
   const {between,spread,stage}=g,twist=between(0,turn),n=7+stage*2
   for(let i=0;i<n;i++){
     const a=i*golden+twist,r=between(.45,1.24),rise=between(.31,.67)
@@ -117,6 +120,7 @@ export function mugo(g){
 }
 
 export function windPine(g){
+  if(g.refined)return flagPine(g)
   const {between,spread,stage}=g,sign=g.pick([-1,1]),h=between(4.5,5.3)
   const drift=between(1.65,2.66)*sign
   const at=leader(g,[[0,-.05,0],[.19*sign,.88,.09],[drift*.51,h*.42,.23],

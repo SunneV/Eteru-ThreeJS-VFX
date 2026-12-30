@@ -36,7 +36,7 @@ export function riftBirch(g,at){
   const second=stem(g,tree[1],[
     [0,0,0],[-.61,1.35,-.29],[-.72,2.43,-.33],[-.21,3.52,-.65],[-.09,5.61,-.72]
   ],.16,upright)
-  const habit={...upright,width:.98,deep:.96,tilt:.24,drop:-.21,r:.82,drape:true}
+  const habit={...upright,width:g.refined?.869:.98,deep:g.refined?.828:.96,tilt:.24,drop:-.21,r:.82,drape:true}
   limbs(g,tree,habit,[
     [2,.19,1.72,.59,.77],[3,1.31,1.24,.69,.76],[4,-1.41,1.43,.45,.93],
     [4,.26,1.92,.36,.91],[5,2.23,1.45,.61,.89],[5,-.41,1.66,.58,.82],[6,.98,.92,.44,.69]

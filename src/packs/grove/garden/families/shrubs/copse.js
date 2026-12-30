@@ -19,7 +19,10 @@ function nutBough(g,node,a,reach,rise,girth){
     if(j===1){
       const husk=twig(g,end,b,.089,-.146,.006,.681,'green')
       sprig(g,husk,b,.107,-.048,.119,{form:'lance',count:4,shade:.137})
-      berries(g,husk,b,2,.041,['#bf7b30','#db9d3e','#d7bb5c'],-1.34,1.237)
+      if(g.refined){
+        berries(g,husk,b,2,.044,['#65381a','#915022','#a76129'],-1.42,1.12)
+        sprig(g,husk,b-.72,.054,-.082,.071,{count:3,shade:-.162,color:'#49821c'})
+      }else berries(g,husk,b,2,.041,['#bf7b30','#db9d3e','#d7bb5c'],-1.34,1.237)
     }
   }
 }
@@ -35,13 +38,21 @@ export function hazel(g){
     const h=high*(1.106-.334*t+spread(.091)),r=width*Math.sqrt(t)
     const girth=between(.037,.052)+stage*.008
     const foot=i<2?base:offsetStock(g,base,a,between(.104,.218)+.041*stage,girth)
-    const knee=step(foot,a-.324,r*.129,h*.188,spread(.057))
+    const knee=step(foot,a-.324,r*(g.refined?between(.09,.26):.129),h*.188,spread(.057))
     const elbow=step(knee,a+.448,r*.134,h*.179,spread(.091))
     const joint=step(elbow,a-.208,r*.167,h*.211,spread(.131))
     g.branch([foot,knee,elbow,joint],girth,girth*.552,{flex:between(.217,.331)})
     nutBough(g,joint,a,r*.57,h*.422,girth*.578)
     nutBough(g,elbow,a-between(.66,1.358),r*.761,h*between(.314,.479),girth*.474)
     if(i%2===0)nutBough(g,joint,a+1.316,r*.658,h*.217,girth*.422)
+    if(g.refined&&i%2===1){
+      const angle=a-1.42
+      const outer=twig(g,foot,angle,between(.281,.53),between(.358,.61),.023,.39)
+      const spur=twig(g,outer,angle+.51,.238,.286,.012,.67)
+      g.cloud(outer,[.235,.16,.17],{form:'round',tilt:.59,turn:-angle,shade:-.16,openCore:true})
+      g.cloud(spur,[.196,.17,.138],{form:'round',tilt:1.04,turn:-angle-.51,shade:.03})
+      sprig(g,spur,angle,.132,.138,.152)
+    }
     const shoot=twig(g,knee,a+.627,between(.146,.463),between(.351,.717),.019,.544)
     g.cloud(shoot,[.246,.189,.218],{form:'round',shade:-.137,turn:-a,tilt:1.027,flex:.611})
     sprig(g,shoot,a+.785,.212,.233,.151,{count:6,shade:.126})
@@ -62,7 +73,7 @@ export function barberry(g){
     const elbow=step(heel,a,reach*.23,h*.31,spread(.072))
     const crest=step(elbow,a,reach*.28,h*.18,spread(.047))
     const bend=step(crest,a,reach*.177,upright?.087:spread(.093))
-    const tip=step(bend,a+spread(.5),reach*.145,upright?.12:-between(.073,.214))
+    const tip=step(bend,a+spread(.5),reach*(g.refined?.088:.145),upright?.12:-between(.073,.214))
     g.branch([foot,heel,elbow,crest,bend,tip],girth,.0034,{flex:between(.38,.57)})
     g.cloud(heel,[.304,.166,.226],{form:'round',tilt:.355,shade:-.17,turn:-a,flex:.42})
     g.cloud(elbow,[.341,.177,.234],{form:'round',tilt:.569,turn:-a,shade:-.052,flex:.58})
@@ -81,7 +92,12 @@ export function barberry(g){
       if(j>=2)g.cloud(joint,[.164,.091,.119],{form:'round',turn:-dir,tilt:.027,shade:-.034,flex:.682})
       const r=between(.136,.214)*(1.14-j*.117)
       g.cloud(end,[r,r*.61,r*.719],{form:'round',turn:-dir,tilt:.55-j*.209,shade:between(.017,.149),flex:.71})
-      sprig(g,end,dir,.179,between(-.081,.167),.113,{count:5,shade:.197})
+      if(g.refined&&j>1){
+        const plume=step(end,dir+.79,.026,.057)
+        g.branch([end,plume],.0037,.0011,{flex:.76})
+        g.cloud(plume,[.106,.084,.093],{form:'round',shade:.071,turn:-dir-.7,openCore:true})
+      }
+      sprig(g,end,dir,g.refined?.108:.179,between(-.081,.167),.113,{count:5,shade:.197})
       // A single spine faces away from the spur's cluster of little leaves.
       g.branch([end,step(end,dir,.054,-.057)],.0046,.0008,{bark:'pale',flex:.72})
       if(j>=2)berries(g,end,a,g.count(1,2),.023,['#ff4924','#ef281c','#ff7232'],-2.84,1.65)
@@ -107,12 +123,12 @@ export function ninebark(g){
   const base=stock(g,.068+stage*.024,.074,'dark')
   for(let i=0;i<n;i++){
     const a=phase+spiral*i+spread(.33),r=width*between(.76,1.22)*(i<2?.55:1)
-    const h=between(1.195,1.698)+(i<2?.348:0)
+    const h=between(1.195,1.698)+(i<2?.348:0)+(g.refined?.16*Math.sin(i*2.7):0)
     const girth=between(.025,.037)+stage*.009
     const foot=i<2?base:offsetStock(g,base,a,between(.114,.27)+.049*stage,girth)
     const heel=step(foot,a-.17,r*.073,h*.183,spread(.044))
     const knee=step(heel,a+.316,r*.158,h*.223,spread(.086))
-    const elbow=step(knee,a,r*.188,h*.337,spread(.106))
+    const elbow=step(knee,a,r*.188,h*.337,spread(g.refined?.231:.106))
     const crest=step(elbow,a,r*.3,h*.25,spread(.091))
     const hand=step(crest,a+.28,r*.213,spread(.07))
     const tip=step(hand,a+spread(.47),r*.141,-between(.056,.241))
@@ -130,7 +146,7 @@ export function ninebark(g){
     g.cloud(lower,[.269,.161,.197],{turn:-a+.775,tilt:.832,shade:-.097,flex:.527})
     sprig(g,sprout,a-.852,.214,.149,.158,{count:7,shade:.053})
     if(i<4){
-      const inward=a+Math.PI-.438
+      const inward=a+Math.PI-(g.refined?between(.13,1.3):.438)
       const stem=twig(g,knee,inward,r*.355,h*.447,.021,.517)
       const branch=twig(g,stem,inward+1.062,.192,.317,.011,.64)
       g.cloud(stem,[.392,.228,.255],{turn:-inward,tilt:.961,shade:-.061,flex:.497})
@@ -168,8 +184,17 @@ export function dogwood(g){
     const h=high*(1.14-.392*i/n+spread(.129))
     const girth=between(.019,.032)+.003*stage
     const root=i<2?base:offsetStock(g,base,a+spread(.637),between(.081,.191)+.075*stage,girth)
-    const ankle=step(root,a+.419,reach*.181,h*.158,spread(.061))
+    const ankle=step(root,a+.419,reach*.181,h*.158,spread(g.refined?.107:.061))
     const knee=step(ankle,a-.297,reach*.227,h*.155,spread(.082))
+    if(g.refined&&i%3===0){
+      const side=a+1.046
+      const low=twig(g,ankle,side,between(.214,.412),.106,.013,.52)
+      const raised=twig(g,low,side-.73,.19,.31,.011,.64)
+      const tip=twig(g,low,side+.96,.12,.19,.009,.70)
+      g.cloud(raised,[.283,.166,.226],{form:'leaf',tilt:.78,shade:-.11,turn:-side,flex:.62})
+      sprig(g,raised,side-.76,.145,.116,.153)
+      sprig(g,tip,side+.53,.114,.103,.119,{count:5})
+    }
     const joint=step(knee,a,reach*.321,h*.357,spread(.106))
     const end=step(joint,a,reach*.24,h*.23,spread(.076))
     const tip=step(end,a+.58,.038,h*.1)

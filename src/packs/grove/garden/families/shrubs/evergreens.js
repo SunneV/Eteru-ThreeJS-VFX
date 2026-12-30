@@ -3,7 +3,14 @@ import {berries,circle,spiral,sprig,step,stock,twig} from './habit.js'
 function groundFan(g,node,a,reach,high,wide,pitch,shade,flex){
   // Flatten the fan against the soil, including the vertical reach of its tilt.
   const y=node[1],tilt=Math.min(pitch,.582*y/reach)
-  g.cloud(node,[reach,Math.min(high,.79*y),wide],{form:'scale',turn:-a,tilt,shade,flex})
+  if(g.refined){
+    // Leave daylight beneath the younger fans and preserve the radial
+    // direction of each runner even in the middle of the thicket.
+    const tip=y>.152,fan=tip?.82:.97
+    const dye=tip&&tilt>.29&&shade>.121?'#267053':undefined
+    g.cloud(node,[reach*(tip?1.12:.94),Math.min(high*fan,.69*y),wide*fan],
+      {form:'scale',turn:-a,tilt,shade:shade+(tip?.048:-.033),flex,color:dye,openCore:true})
+  }else g.cloud(node,[reach,Math.min(high,.79*y),wide],{form:'scale',turn:-a,tilt,shade,flex})
 }
 
 // The oldest runners rest on the soil. Their younger side fans turn upwards.
@@ -15,11 +22,13 @@ export function juniper(g){
   for(let i=0;i<runners;i++){
     const a=phase+i*circle/runners+spread(.32),bend=spread(.42)
     const length=between(.71,1.12)*broad*(.92+.1*stage+.17*Math.cos(2*(a-phase)))
-    const lift=between(.224,.377)-.019*stage
+    const bow=g.refined?.16+.104*Math.cos(a*2.7)+.143*Math.max(0,Math.sin(3*a+phase)):0
+    const lift=between(.224,.377)-.019*stage+bow
     const heel=step(base,a+bend,length*.24,between(.01,.13))
-    const elbow=step(heel,a-bend*1.3,length*.32,between(.09,.15)-heel[1])
-    const wrist=step(elbow,a+bend,length*.25,lift*.76-elbow[1])
-    const toe=step(wrist,a-bend,length*.19,between(-.044,.077))
+    const elbow=step(heel,a-bend*1.3,length*.32,between(.09,.15)-heel[1]+(g.refined?.042:0))
+    const wrist=step(elbow,a+bend,length*.25,lift*(g.refined?.89:.76)-elbow[1])
+    const spill=g.refined?Math.max(0,Math.sin(1.86*a-phase+.53)):0
+    const toe=step(wrist,a-bend,length*(.19+.129*spill),between(-.044,.077)+bow*.26-lift*.48*spill)
     g.branch([base,heel,elbow,wrist,toe],between(.021,.036)+stage*.004,.007,{flex:.26})
     // Secondary runners run across the spokes of the old wood.
     const crossing=a+between(.83,1.36)
@@ -32,9 +41,30 @@ export function juniper(g){
     const shoulder=twig(g,hip,a-.96,between(.13,.239),between(.068,.211),.012,.471,'dark')
     groundFan(g,shoulder,a-.96,.266,.144,.159,.452,between(.042,.169),.61)
     sprig(g,shoulder,a-1.17,.179,between(.093,.156),.149,{form:'needle',count:12,shade:.164})
-    groundFan(g,wrist,a,length*.34,.118,.185,.14,spread(.14),.47)
+    groundFan(g,wrist,a,length*.34,.118,.185,.14+bow*.49,spread(.14),.47+bow*.46)
     sprig(g,toe,a-bend,length*.19,between(.023,.132),.113,{form:'scale',count:10})
     const hand=i%2?1:-1
+    if(g.refined){
+      // A runner can turn back up to find daylight over the neighbouring
+      // fan. Its short inner spur catches a cooler pool of light.
+      const turn=crossing-.61*hand,open=.5+.5*Math.sin(2.61*i+phase)
+      const reach=.14+.127*open,dy=.188+.248*open
+      const crook=step(hip,turn,reach*.23,dy*.58)
+      const peak=step(crook,turn-.51*hand,reach*.77,dy*.42)
+      g.branch([hip,crook,peak],.014,.0038,{bark:'dark',flex:.54})
+      groundFan(g,crook,turn,reach*.82,.115,.091,.78,-.079,.54)
+      groundFan(g,peak,turn-.51*hand,reach,.094,.127,.53,.072+.043*open,.69)
+      // A few staggered blue cones sit in the fork under a green point.
+      if(open>.41){
+        const spur=step(peak,turn+.99*hand,.106,.017+.039*open)
+        const bud=step(spur,turn-.46,.041,.045)
+        g.branch([peak,spur,bud],.006,.002,{flex:.61})
+        g.accent(spur,.024,{form:'fruit',color:'#45528a',aspect:.97,flex:.71})
+        g.accent(bud,.028,{form:'fruit',color:'#7689bf',aspect:.98,flex:.71})
+      }
+      const lip=step(peak,turn,.118,.123,.064*hand)
+      g.spray([crook,peak,lip],.117,{form:'scale',count:9,shade:.199,flex:.729})
+    }
     for(const [j,node] of [heel,elbow,wrist,toe].entries()){
       const dir=a+hand*(j%2?1:-1)*between(.48,1.18)
       const reach=between(.19,.31)*(1.12-.092*j)
@@ -53,6 +83,12 @@ export function juniper(g){
 
 function yewBough(g,node,a,reach,rise,girth){
   const {between,spread}=g
+  if(g.refined){
+    const stroke=Math.sin(a*2.77+node[1]*3.18)
+    reach*=.93+.26*stroke
+    rise+=reach*(.14-.21*stroke)
+    a+=.16*Math.sin(5.34*node[1])
+  }
   const shoulder=step(node,a,reach*.38,rise*.23,spread(.108))
   const elbow=step(shoulder,a,reach*.358,rise*.316,spread(.091))
   const tip=step(elbow,a,reach*.257,rise*.454+.071,spread(.085))
@@ -84,8 +120,15 @@ export function yew(g){
   for(let i=0;i<6;i++)spine.push(step(spine[i],phase+i*spiral,between(.068,.131),h/6,spread(.097)))
   g.branch(spine,radius*.861,.017,{flex:.216})
   for(let i=1;i<=6;i++){
-    const joint=spine[i],t=i/6,span=wide*(1.029-.789*t*t)
+    const joint=spine[i],t=i/6,span=wide*(1.029-.789*t*t)*(g.refined&&i===5?.77:1)
     const a=phase+spiral*i+spread(.437)
+    if(g.refined&&i===1){
+      for(const side of [-1,1]){
+        const end=twig(g,base,a+side*1.03,.49,.21,.019,.41)
+        g.cloud(end,[.294,.126,.184],{form:'needle',tilt:.25,turn:-a-side*1.03,shade:-.135,openCore:true})
+        sprig(g,end,a+side*1.16,.19,.09,.13,{form:'needle',count:11})
+      }
+    }
     g.cloud(joint,[span*.441+.146,.312,.313],{form:'needle',shade:-.135,flex:.422,turn:-a,tilt:.409})
     for(const s of [0,1]){
       const dir=a+s*Math.PI+spread(.351)
@@ -107,12 +150,12 @@ export function yew(g){
 function hollySpur(g,from,a,high,fruit){
   const {between}=g
   const elbow=step(from,a,.118,high*.422)
-  const end=step(elbow,a,.13,high*.542)
+  const end=step(elbow,a,g.refined?.168:.13,high*.542)
   g.branch([from,elbow,end],.009,.0032,{bark:'green',flex:.51})
-  g.cloud(elbow,[.243,.133,.146],{form:'leaf',turn:-a,tilt:.55,shade:.11,flex:.523})
-  for(const s of [-1,1])sprig(g,end,a+s*.78,between(.119,.176),between(-.064,.122),.128,
+  g.cloud(elbow,g.refined?[.218,.108,.122]:[.243,.133,.146],{form:'leaf',turn:-a,tilt:.55,shade:.11,flex:.523})
+  for(const s of [-1,1])sprig(g,end,a+s*.78,between(.119,.176),between(-.064,.122),g.refined?.181:.128,
     {form:'leaf',count:4,shade:between(-.023,.144),flex:.626})
-  if(fruit)berries(g,end,a,g.count(3,4),.031,['#c9191b','#fc3522','#ff5730'],-1.124)
+  if(fruit)berries(g,end,a,g.count(3,4),g.refined?.036:.031,['#c9191b','#fc3522','#ff5730'],-1.124)
 }
 
 export function holly(g){
@@ -134,7 +177,7 @@ export function holly(g){
       g.branch([joint,shoulder,hand,tip],.034*(1.3-t),.0046,{bark:'silver',flex:.349})
       g.cloud(hand,[.246+.251*length,.203,.219+.109*length],
         {form:'leaf',turn:-dir,tilt:between(.386,.874),shade:spread(.142),flex:.45})
-      sprig(g,tip,dir,between(.045,.157),between(.116,.219),.149,{form:'leaf',shade:.169,count:5,flex:.583})
+      sprig(g,tip,dir,between(.045,.157),between(.116,.219),g.refined?.19:.149,{form:'leaf',shade:.169,count:5,flex:.583})
       const b=dir+between(.53,1.184)
       const fork=twig(g,shoulder,b,between(.139,.294),between(.114,.242),.014,.436,'silver')
       hollySpur(g,fork,b+.331,between(.034,.144),i<6&&g.random()<.493)
@@ -150,13 +193,25 @@ function boxFan(g,node,a,reach,rise,shade){
   const knee=step(node,a,reach*.46,rise*.43,spread(.049))
   const end=step(knee,a,reach*.54,rise*.57)
   g.branch([node,knee,end],.018,.004,{flex:.267})
-  const turn=-a,tilt=Math.atan2(rise,reach)*.43
-  g.cloud(knee,[.261,.187,.219],{form:'round',turn,tilt,shade:shade-.047,density:1.123,flex:.33})
-  g.cloud(end,[.239,.158,.218],{form:'round',turn,tilt:tilt-.226,shade,flex:.399})
+  const opening=g.refined?Math.sin(4*a+node[1]*9.7):0
+  const turn=-a,tilt=Math.atan2(rise,reach)*.43+opening*.118
+  if(g.refined){
+    // Cool mature leaves line the shallow gullies between the sunny
+    // clusters. Taper pairs on opposite sides to avoid a single flat lid.
+    const tint=opening<-.16?{color:'#2d752b'}:{}
+    g.cloud(knee,[.234,.163,.203],{form:'round',turn,tilt,shade:shade-.093,density:1.16,flex:.33,...tint})
+    g.cloud(end,[.219+.023*opening,.139,.174-.024*opening],{form:'round',
+      turn,tilt:tilt-.172,shade:shade+.068*opening,flex:.399,openCore:true,...tint})
+  }else{
+    g.cloud(knee,[.261,.187,.219],{form:'round',turn,tilt,shade:shade-.047,density:1.123,flex:.33})
+    g.cloud(end,[.239,.158,.218],{form:'round',turn,tilt:tilt-.226,shade,flex:.399})
+  }
   for(const s of [-1,1]){
     const b=a+s*between(.59,1.11)
-    const tip=twig(g,end,b,.076,between(.024,.116),.006,.41,'green')
-    g.cloud(tip,[.134,.084,.093],{form:'round',turn:-b,tilt:between(.22,.747),shade:between(.031,.153),flex:.463})
+    const lift=g.refined?.037+.049*s*opening:0
+    const tip=twig(g,end,b,.076+lift,between(.024,.116)+lift,.006,.41+lift*3,'green')
+    const fresh=g.refined&&lift>.058?{color:'#549123',openCore:true}:{}
+    g.cloud(tip,[.134,.084,.093],{form:'round',turn:-b,tilt:between(.22,.747),shade:between(.031,.153)-lift*.87,flex:.463+lift*3.6,...fresh})
     sprig(g,tip,b,.077,between(.048,.107),.078,{form:'leaf',count:5,shade:.174,flex:.547})
   }
 }
@@ -177,10 +232,15 @@ export function boxwood(g){
     const elbow=step(root,a,d*.601,between(.052,.126),spread(.067))
     const knot=step(elbow,a,d*.399,between(.133,.216),spread(.037))
     g.branch([root,elbow,knot],between(.023,.037),.011,{flex:.219})
-    const h=high*(.928+.057*Math.cos(a-phase))
+    const h=high*(.928+.057*Math.cos(a-phase)+(g.refined?.079*Math.sin(3*a)+.048*Math.sin(5.1*a):0))
+    if(g.refined&&i%2===0){
+      const baseFan=twig(g,knee,a+.61,width*.46,-knee[1]*.19,.019,.28)
+      g.cloud(baseFan,[.187,.127,.148],{form:'round',turn:-a-.61,tilt:-.14,shade:-.173,flex:.23})
+      sprig(g,baseFan,a+.48,.19,.037,.106,{count:5,shade:-.09})
+    }
     boxFan(g,elbow,a-.492,width*.636,.053,-.093)
     boxFan(g,knot,a+.257,width*.684,h*.733-knot[1],.025)
     boxFan(g,knot,a+1.228,width*.422,h-knot[1],.081)
-    boxFan(g,crown,a,width*.382,h*1.173-crown[1],.137)
+    if(!g.refined||i%3!==0)boxFan(g,crown,a,width*.382,h*1.173-crown[1],.137)
   }
 }

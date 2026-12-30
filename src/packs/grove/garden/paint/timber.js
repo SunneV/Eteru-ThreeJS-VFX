@@ -64,7 +64,29 @@ export const wood=`
         float oil=ring(vec2(mark.x*4.,ramp*43.),4.);
         c=mix(vec3(.33,.31,.36),vec3(.95,.94,.84),.40+tone*.84);
         c=mix(c,umber,smoothstep(.66,.88,line*.75+oil*.36)*.94);
-        white=.79;
+        #ifdef LAYERED
+          // Birch bark breaks into short, overlapping horizontal strips.
+          // Let dark cambium show through at torn margins and near soil.
+          float peel=ring(vec2(mark.x*7.+.06*value,ramp*87.+coarse.b*.36),7.);
+          float sliver=ring(vec2(mark.x*4.,ramp*142.+fine.b*.43),4.);
+          float torn=smoothstep(.71,.91,peel*.53+sliver*.39+.27*value);
+          float seam_=smoothstep(.64,.82,line*.68+oil*.22+.27*coarse.b);
+          float base_=1.-smoothstep(.0,.136,localPos.y/height);
+          vec3 birch=mix(vec3(.29,.284,.34),vec3(.923,.91,.819),.37+.66*tone);
+          birch+=vec3(.094,.088,.087)*(peel-.4)+.065*(fine.b-.52);
+          // Overlapping paper lips catch warm light above short cool
+          // shadows. A sheltered trunk takes some colour from its crown.
+          float lip=smoothstep(.52,.89,peel+.31*(oil-.5));
+          float patina=1.-smoothstep(.0,.32,localPos.y/height+.24*(fibers-.5));
+          float seenSky=clamp(visibility.x*.67+visibility.y*.33,0.,1.);
+          birch*=mix(vec3(.79,.86,.88),vec3(.95,.954,.93),seenSky);
+          birch+=vec3(.127,.11,.08)*lip*(1.-torn)-.061*(1.-lip)*sliver;
+          c=mix(birch,umber,clamp(.2*base_+.81*seam_+.53*torn,0.,.94));
+          c=mix(c,c*vec3(.64,.74,.58),patina*(.57+.43*peel));
+          white=.53+.21*seenSky;
+        #else
+          white=.79;
+        #endif
       }else if(abs(kind-7.)<.1){
         c=mix(c,mix(vec3(.17,.21,.23),vec3(.76,.71,.64),tone),.58);
       }else if(green){
@@ -73,7 +95,15 @@ export const wood=`
       }else{
         float foot=kind==0.?.87:kind==5.?.42:.16;
         foot*=paleBase*(1.-.81*smoothstep(.032,.067,customInk.z));
-        c=mix(c,wash,mix(.41,foot,white));
+        #ifdef LAYERED
+          // Let warm bark show through the old lime wash, feathering it
+          // along the longitudinal fibres instead of a horizontal band.
+          float taper=1.-smoothstep(.002,.171,localPos.y/height+.15*(.5-fibers));
+          foot*=.12+.32*taper;
+          c=mix(c,wash,mix(.39,foot,white));
+        #else
+          c=mix(c,wash,mix(.41,foot,white));
+        #endif
         white*=foot;
         if(abs(kind-6.)<.1)c*=.65;
       }
@@ -83,6 +113,19 @@ export const wood=`
       c*=1.+grain*(.24*(paper-.5)+.66*dry*(fibers-.5)-.71*crack)+.79*stroke.y-.49*joint;
       c+=ochre*(.142*edge-.065*crack)*exposed;
       if(rings>.5)c+=vec3(.12,.10,.079)*smoothstep(.85,1.,ringPos);
+      #ifdef LAYERED
+        // Tightly crossing red shoots and exposed root flares have a
+        // deep contact shadow that goes away as the stems separate.
+        float low=1.-smoothstep(.0,.27,localPos.y/height);
+        float shelter=clamp(.19+.70*visibility.w+.26*(1.-visibility.y),0.,1.);
+        c*=1.-low*shelter*(.28+.17*(1.-bevel));
+        float field=coarse.b-.43;
+        float split=clamp(.19+crack*1.14-.35*field,0.,1.);
+        float sheen=abs(dot(n,eye));
+        float ridges=exposed*(1.-smoothstep(.0,.14,abs(field-.26)));
+        c*=1.+grain*exposed*(field*.36-.28*split);
+        c+=ochre*(.09+.17*(1.-sheen))*ridges*(.53+.47*bevel);
+      #endif
       return max(c,vec3(0.));
     }
   #endif

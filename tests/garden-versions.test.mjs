@@ -1,4 +1,7 @@
 import test from 'node:test'
+import {createHash} from 'node:crypto'
+import {windAt} from '../src/engine/engine.js'
+import {railFit} from '../src/packs/grove/garden/framing.js'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
 import {Group} from 'three'
@@ -17,7 +20,9 @@ const revised=entries.filter(e=>ids.includes(e.id))
 const shape=p=>[p.branches,p.sprays,p.clouds,p.accents,p.extent]
 
 test('a revised crown is opt-in and does not replace a published specimen',()=>{
-  assert.equal(revised.length,7)
+  assert.equal(revised.length,entries.length)
+  assert.deepEqual([...ids].sort(),entries.map(e=>e.id).sort())
+  assert.deepEqual(Object.keys(reviews).sort(),Object.keys(firstReviews).sort())
   assert.deepEqual(revised.map(e=>e.key).sort(),Object.keys(firstReviews).sort())
   for(const {id,key,variant} of entries){
     const a=defaultState(id),has=ids.includes(id)
@@ -55,9 +60,10 @@ test('the seed rebuilds both editions after cache eviction, in either order',()=
 test('paired views have a common pivot and lens, from root to crown',()=>{
   for(const {variant,key} of revised){
     const first=plantFor(variant,11,1,false),second=plantFor(variant,11,1,true)
-    for(const focus of [0,1,2,3]){
+    for(const focus of [0,1,2,3,4]){
       const a=studyArea(first,focus,second),b=studyArea(second,focus,first)
       assert.deepEqual(a.target,b.target,key)
+      assert.equal(a.pitch,b.pitch,key)
       for(const aspect of [.44,1,16/9])for(const polar of [.012,1.42,2.48]){
         const view=[.14,polar,{fov:35,aspect}]
         const distance=a.fit(...view)
@@ -71,7 +77,7 @@ test('paired views have a common pivot and lens, from root to crown',()=>{
 function build(s,lod,form){
   const group=new Group()
   const render=form?formOf(s.form):runtimeOf(s.kind).render
-  const tick=render(group,{...s,density:1,lod,naturalLight:.45,snowLoad:1})
+  const tick=render(group,{density:1,...s,lod,naturalLight:.45,snowLoad:1})
   tick(3.2,2.4,0)
   // Snow sits directly on pleated and feathered palm blades. Trees
   // with needle sprays or lobes have an extra layer of rounded caps.
@@ -91,9 +97,9 @@ function build(s,lod,form){
   return sizes
 }
 
-test('Studio, export and distant views use the same seven recipes within the geometry budget',()=>{
+test('Studio, export and distant views use the same revised recipes within the geometry budget',()=>{
   const cost=sizes=>sizes.reduce((n,[,vertices])=>n+vertices,0)
-  for(const {id,key,group} of revised){
+  for(const {id,key} of revised){
     const before={...defaultState(id),growthStage:2}
     const s=withVersion(before,2)
     const high=build(s,0,true),low=build(s,2,true)
@@ -101,6 +107,106 @@ test('Studio, export and distant views use the same seven recipes within the geo
     assert.notDeepEqual(build(before,0,false),high,key)
     assert.ok(high.length<=12&&cost(high)<=110000,key)
     assert.ok(cost(low)>0&&cost(low)<.4*cost(high),key)
-    assert.equal(high.some(([name])=>name==='Snow'),group!=='palms',key)
+    for(const pass of [high,low]){
+      assert.ok(pass.some(([name,n])=>n>0&&(name==='Snow'||name==='Sprays')),key)
+    }
+  }
+})
+
+// Freeze only structural values. Round lengths before hashing so small
+// changes in transcendental functions do not become platform differences.
+function structure(plant){
+  const paths=parts=>parts.map(p=>[p.path,p.base??p.width,p.tip??p.count,p.form??p.bark])
+  const shapes=parts=>parts.map(p=>[p.at,p.radii??p.radius,p.form])
+  return [paths(plant.branches),paths(plant.sprays),shapes(plant.clouds),shapes(plant.accents)]
+}
+
+function layoutSignature(group){
+  const rows=entries.filter(s=>s.group===group).map(s=>structure(plantFor(s.variant,s.id,1,false)))
+  const data=JSON.stringify(rows,(_k,v)=>typeof v==='number'?Math.round(v*100000):v)
+  return createHash('sha256').update(data).digest('hex').slice(0,20)
+}
+
+test('published V1 branch, leaf and flower positions match the original catalogue',()=>{
+  const published={
+    conifers:'459691028735a2e1513a',
+    sculpted:'0829ce41bafb96e73ea8',
+    broadleaf:'f6410a3381d6d64c3c62',
+    orchard:'d6a446f7f0f762d29010',
+    palms:'0608c3e06dac970e4b1f',
+    exotic:'f35efc9379b13fa551bc',
+    shrubs:'10f981a62023c4d02fef',
+    flowers:'fbedd0b2f700a33cf308',
+    ancients:'3f66be85ceb974871d12',
+    cliffs:'2950d78c5b098beade3d'
+  }
+  for(const [group,expected] of Object.entries(published))assert.equal(layoutSignature(group),expected,group)
+})
+
+test('revised connecting wood shares its tip load with every shoot at the fork',()=>{
+  let count=0
+  for(const {variant,key} of revised){
+    const p=plantFor(variant,undefined,1,true),joints=new Map()
+    for(const twig of p.twigs)for(const [i,point] of twig.path.entries()){
+      const address=point.join(',')
+      const state=[twig.weights[i],...twig.rig[i]]
+      if(joints.has(address)){
+        assert.deepEqual(state,joints.get(address),key)
+        count++
+      }else joints.set(address,state)
+    }
+  }
+  assert.ok(count>1000)
+})
+
+test('Studio gusts close at the playback rate and the rail fits the peak once',()=>{
+  const s=withVersion(defaultState(5119),2)
+  for(const rate of [.5,1,1.25,2]){
+    const settings={...s,rate,direction:143,gusts:.76}
+    const period=s.duration/(s.energy*rate)
+    assert.deepEqual(windAt(settings,0),windAt(settings,period))
+    assert.notDeepEqual(windAt(settings,0),windAt(settings,period*.27))
+    const [x,z]=windAt(settings,0),[a,b]=windAt(settings,period-.001)
+    assert.ok(Math.hypot(x-a,z-b)<.01)
+  }
+  for(const {variant,key} of revised){
+    const p=plantFor(variant,undefined,1,true)
+    const {fit}=studyArea(p,0)
+    const view=[.14,1.435,{fov:35,aspect:.53}]
+    assert.ok(fit(...view,4.8)>=fit(...view,0),key)
+    const a=railFit(p,false,4.8,280,.28)
+    assert.equal(a,railFit(p,false,4.8,280,.28),key)
+    assert.notEqual(a,railFit(p,false,4.8,90,.28),key)
+    assert.ok(a.half>0&&a.fitAspect>0,key)
+  }
+})
+
+test('double density leaves room for full snow and an optional depth pass',()=>{
+  for(const {id,key,variant} of revised){
+    const base=withVersion(defaultState(id),2)
+    const s={...base,growthStage:2,density:2}
+    const sum=passes=>passes.reduce((v,[,count])=>v+count,0)
+    const full=sum(build(s,0,true)),far=sum(build(s,2,true))
+    assert.ok(full<=110000&&far<.4*full,key+' '+full+' / '+far)
+    if(variant%8===3){
+      const young={...s,seed:42,growthStage:0}
+      assert.ok(sum(build(young,0,true))<=110000,key)
+    }
+  }
+})
+
+test('the three hanging broadleaf trees keep their own blade margins across detail levels',()=>{
+  for(const [id,kind] of [[5116,6],[5117,8],[5119,7]])for(const lod of [0,2]){
+    const s=withVersion(defaultState(id),2),group=new Group()
+    const draw=formOf(s.form)
+    draw(group,{...s,density:1,lod})(2.9,2.4,0)
+    const {pigment}=group.getObjectByName('Sprays').geometry.attributes
+    const tags=new Set()
+    for(let i=0;i<pigment.count;i++){
+      const blade=pigment.getX(i)
+      if(blade>5.85)tags.add(blade)
+    }
+    assert.deepEqual([...tags],[kind+(lod===0?0:.25)],String(id))
+    disposeTree(group)
   }
 })

@@ -84,11 +84,11 @@ export function layout(variant,seed,stage=1,refined=false){
   const key=variant+'/'+seed+'/'+stage+'/'+Number(refined)
   if(cache.has(key))return cache.get(key)
   const parts=nursery(spec,seed,stage,refined),box=bounds(parts)
-  parts.twigs=twigs(parts,box.height,link(parts,box.height))
+  parts.twigs=twigs(parts,box.height,link(parts,box.height),refined)
   const template=species[spec.group==='shrubs'||spec.group==='flowers'?2:0]
   const {motion}=template,wind=spec.wind
   const plant={garden:spec,key:spec.key,seed,stage,colors:spec.colors,wood:parts.branches.length>0,
-    ...parts,...box,light:template.light,
+    ...parts,...box,...(refined&&{refined:true}),light:template.light,
     motion:{...motion,lag:.16+.12*wind,crown:1+.16*wind}}
   if(cache.size>=12)cache.delete(cache.keys().next().value)
   cache.set(key,plant)

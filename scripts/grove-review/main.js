@@ -29,6 +29,7 @@ function writeLink(){
 }
 function describe(){
   const shrub=['shrubs','flowers'].includes(current.group)||current.variant===2
+  detail.options[4].hidden=current.variant<3
   detail.options[2].textContent=shrub?'Pędy':'Pień'
   detail.options[1].textContent=current.group==='ancients'?'Korzenie':current.group==='cliffs'?'Skała':'Nasada'
   get('cover').textContent=snow.value+'%'
@@ -44,13 +45,23 @@ function describe(){
   press(get('compare'),paired&&!before)
   get('compare').textContent=paired&&!before?'Wróć do jednego widoku':'Porównaj ruch bez śniegu i pod śniegiem'
 }
-function open(home=false){
+let cream=false,bonePaper=true
+function paper(){
+  const wood=detail.value==='4'
+  get('tip').textContent=wood?'Przeciągnij, by obrócić · kółko myszy przybliża konary':
+    'Przeciągnij, by obrócić · Shift + ruch myszy porusza liście'
+  const pale=wood?bonePaper:cream
+  stage.classList.toggle('cream',pale)
+  press(get('paper'),pale)
+}
+function open(home=false,keepSection=false){
   const original=current.variant<3
   if(!current.revised){
     if(beforeAfter())paired=false
     edition=2
   }
   if(original)paired=false
+  if(original&&detail.value==='4')detail.value=0
   if(paired&&!twin){
     twin=study(get('winter'))
     twin.controls.disconnect()
@@ -59,7 +70,8 @@ function open(home=false){
   const change=paired===pair.hidden
   pair.hidden=!paired
   stage.classList.toggle('paired',paired)
-  const macro=detail.value!=='0'
+  paper()
+  const macro=detail.value!=='0'&&detail.value!=='4'
   const reframe=macro!==stage.classList.contains('macro')
   stage.classList.toggle('macro',macro)
   if(change||reframe)resize()
@@ -73,7 +85,7 @@ function open(home=false){
   if(paired)twin.open({...main,refined:edition!==1,snow:cover},home)
   show(current,edition)
   describe()
-  writeLink()
+  if(!keepSection)writeLink()
   refresh=true
   previous=0
 }
@@ -83,18 +95,18 @@ function choose(record){
   seed.value=current.id
   open(true)
 }
-function loadLink(){
+function loadLink(keepSection=false){
   const [id,key,growth,amount,force,compare,view,sun,version]=location.hash.slice(1).split('/').map(Number)
   current=records.find(r=>r.id===id)??records.find(r=>r.key==='heartOak')
   age=[0,1,2].includes(growth)?growth:1
   seed.value=Number.isFinite(key)?key>>>0:current.id
   snow.value=Number.isFinite(amount)?amount:0
   wind.value=Number.isFinite(force)?force:2.4
-  detail.value=[1,2,3].includes(view)?view:0
+  detail.value=[1,2,3,4].includes(view)?view:0
   light.value=[0,100].includes(sun)?sun:45
   edition=compare===2?3:version===1?1:2
   paired=compare===1||beforeAfter()
-  open(true)
+  open(true,keepSection)
 }
 
 function pause(on){
@@ -106,7 +118,8 @@ function camera(){
   const rotate=get('rotate')
   function spin(on){press(rotate,tree.controls.autoRotate=on)}
   detail.onchange=()=>{
-    stage.classList.toggle('macro',detail.value!=='0')
+    paper()
+    stage.classList.toggle('macro',detail.value!=='0'&&detail.value!=='4')
     resize()
     tree.focus(Number(detail.value))
     if(paired)twin.focus(Number(detail.value))
@@ -122,7 +135,11 @@ function camera(){
       refresh=true
     }
   }
-  get('paper').onclick=()=>stage.classList.toggle('cream')
+  get('paper').onclick=()=>{
+    if(detail.value==='4')bonePaper=!bonePaper
+    else cream=!cream
+    paper()
+  }
   function expand(on){
     viewer.classList.toggle('expanded',on)
     get('full').setAttribute('aria-label',on?'Zmniejsz widok':'Powiększ widok')
@@ -226,7 +243,7 @@ try{
   tree=study(get('tree'),get('orbit'))
   resize()
   const catalogueLink=['#katalog','#oceny','#poprawki'].includes(location.hash)
-  loadLink()
+  loadLink(catalogueLink)
   bind()
   if(catalogueLink)requestAnimationFrame(()=>get('katalog').scrollIntoView())
   get('status').hidden=true

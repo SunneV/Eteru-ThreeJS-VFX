@@ -16,6 +16,10 @@ function lavenderSpike(g,foot,a,reach,rise,inks){
   g.branch([foot,blade,neck,joint,tip],.0032,.00094,{bark:'green',flex:flex*.864})
   g.cloud(joint,[r,.139*rise,r*.927],{form:'bloom',turn:-a,tilt,color:g.pick(inks.slice(1,3)),flex,density:1.28})
   g.spray([neck,joint,tip],r*2.15,{form:'bloom',color:inks[2],side:tangent(a),count:11,flex})
+  if(g.refined){
+    const lip=step(joint,a+1.93,r*.83,.018*rise)
+    g.accent(lip,r*.64,{form:'flower',axis:step([0,0,0],a+1.93,.84,.54),color:inks[2],flex})
+  }
   g.accent(neck,r*.728,{form:'flower',axis:step([0,0,0],a,.6,.8),color:inks[0],flex})
   const facing=step([0,0,0],a,.8,.6)
   g.accent(tip,r*.342,{form:'flower',axis:facing,color:g.pick(inks.slice(1)),flex})
@@ -41,7 +45,8 @@ export function lavender(g){
       const foot=twig(g,j===0?knee:hand,b,between(.044,.109),between(.016,.052),.0057,.53,'green')
       sprig(g,foot,b,.094,between(.064,.137),.112,{form:'lance',count:9,shade:.152,flex:.769})
       const rise=height*(1.027-.432*t+.061*Math.cos(a-phase))*between(.79,1.156)
-      lavenderSpike(g,foot,b+spread(.617),between(.067,.153)+.15*t,rise,inks)
+      const arch=g.refined?1+.13*Math.cos(2.73*i+.74*j)-.06*(j%2):1
+      lavenderSpike(g,foot,b+spread(.617),between(.067,.153)+.15*t,rise*arch,inks)
     }
   }
 }
@@ -65,8 +70,13 @@ function heatherSprig(g,root,a,reach,rise,inks){
   g.spray([joint,first,hand,last],r*2.331,{form:'bloom',side,count:12,color,flex})
   const tilt=-Math.atan2(reach*.54,rise*.608),turn=-a
   g.cloud(hand,[r,rise*.223,r*.92],{form:'bloom',color,flex,turn,tilt,density:1.278})
+  if(g.refined){
+    const lip=step(first,a-.97,r*.69,-.38*r)
+    g.accent(lip,r*.82,{form:'flower',axis:step([0,0,0],a-.97,.72,-.71),color:inks[2],flex})
+    g.spray([joint,first],r*2.35,{form:'lance',side,count:5,shade:.046,flex})
+  }
   g.accent(first,r*.543,{form:'flower',axis,color:inks[0],aspect:1.137,flex})
-  g.accent(last,r*.377,{form:'flower',axis,color:inks[3],flex})
+  g.accent(last,r*(g.refined?.66:.377),{form:'flower',axis,color:inks[3],flex})
 }
 
 export function heather(g){

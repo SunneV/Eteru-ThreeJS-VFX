@@ -19,7 +19,7 @@ export function study(canvas,orbit=canvas){
   controls.rotateSpeed=.64
   controls.autoRotateSpeed=.78
   const mouse=new Vector2()
-  let fit,target,group,plant,peer,tick,distance=1,dirty=true
+  let fit,target,homePitch,group,plant,peer,tick,distance=1,dirty=true,windStrength=2.4
   function aim(e){
     if(!group)return
     if(!e||!e.shiftKey||e.buttons||e.pointerType==='touch'){group.userData.aimRay(camera,null);return}
@@ -37,8 +37,8 @@ export function study(canvas,orbit=canvas){
   function frame(home){
     if(!plant)return
     const zoom=home?1:camera.position.distanceTo(controls.target)/distance
-    const az=home?.14:controls.getAzimuthalAngle(),el=home?1.435:controls.getPolarAngle()
-    distance=fit(az,el,camera)
+    const az=home?.14:controls.getAzimuthalAngle(),el=home?Math.PI*.5-homePitch:controls.getPolarAngle()
+    distance=fit(az,el,camera,windStrength)
     controls.target.fromArray(target)
     controls.minDistance=distance*.18
     controls.maxDistance=distance*2.7
@@ -63,19 +63,26 @@ export function study(canvas,orbit=canvas){
     if(group)disposeTree(group)
     group=next;plant=value;tick=update
     scene.add(group)
+    // Keep snow and depth visibility intact while exposing the woody skeleton.
+    for(const mesh of group.children){
+      if(['Wood','Cliff'].includes(mesh.name))mesh.layers.enable(1)
+    }
     focus(detail,home)
     return {width:plant.extent[0]*2,height:plant.extent[1]}
   }
   function focus(detail,home=true){
+    camera.layers.set(detail===4&&plant.garden?1:0)
     const frameArea=studyArea(plant,detail,peer)
+    homePitch=frameArea.pitch
     fit=frameArea.fit
     target=frameArea.target
     frame(home)
   }
   function draw(time,wind=2.4,force=true){
     controls.update()
+    if(wind!==windStrength){windStrength=wind;dirty=true}
     if(fit&&dirty){
-      const next=fit(controls.getAzimuthalAngle(),controls.getPolarAngle(),camera)
+      const next=fit(controls.getAzimuthalAngle(),controls.getPolarAngle(),camera,windStrength)
       if(Math.abs(next-distance)>1e-5){
         camera.position.sub(controls.target).multiplyScalar(next/distance).add(controls.target)
         controls.minDistance=next*.18
@@ -93,7 +100,7 @@ export function study(canvas,orbit=canvas){
     return [controls.getAzimuthalAngle(),Math.PI*.5-controls.getPolarAngle(),camera.position.distanceTo(controls.target)/distance]
   }
   function turn(yaw,pitch=.136,zoom=1){
-    distance=fit(yaw,Math.PI*.5-pitch,camera)
+    distance=fit(yaw,Math.PI*.5-pitch,camera,windStrength)
     controls.minDistance=distance*.18
     controls.maxDistance=distance*2.7
     camera.position.setFromSphericalCoords(distance*zoom,Math.PI*.5-pitch,yaw).add(controls.target)

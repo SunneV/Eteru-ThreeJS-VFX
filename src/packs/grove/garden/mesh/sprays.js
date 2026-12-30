@@ -1,3 +1,6 @@
+import {raceme} from '../families/shrubs/raceme.js'
+import {leafyStems} from '../families/shrubs/blades.js'
+import {branchSpray} from '../families/broadleaf/blades.js'
 import {rigAt} from '../structure/load.js'
 import {pendant} from './pendants.js'
 import {weightAt} from '../structure/joints.js'
@@ -88,11 +91,14 @@ function paired({out,rgb,random,lod,s,density,share}){
 export function sprayGeometry(plant,lod,density){
   const out=surface()
   const leaves=plant.sprays.reduce((n,s)=>n+(s.count??13),0)
-  const share=[1,.73,.39,.27][lod]*Math.min(1,159/Math.max(1,plant.sprays.length),2910/Math.max(1,leaves))
+  const capacity=Math.min(1,159/Math.max(1,plant.sprays.length),2910/Math.max(1,leaves))
+  const share=[1,.73,.39,.27][lod]*capacity
+  const fullness=.78+.22*density
   for(const [i,s] of plant.sprays.entries()){
     const hanging=s.form==='trail'||s.form==='vine'||s.style==='weepingLarch'
-    const make=hanging?pendant:s.form==='fan'?fan:s.form==='blade'||s.form==='strap'?blade:paired
-    make({out,s,rgb:ink(s.color),random:stream(plant.streams.shape,i),lod,density,share})
+    const make=s.raceme?raceme:s.blade?leafyStems:s.botany?branchSpray:
+      hanging?pendant:s.form==='fan'?fan:s.form==='blade'||s.form==='strap'?blade:paired
+    make({out,s,rgb:ink(s.color),random:stream(plant.streams.shape,i),lod,density,share,fullness:fullness*capacity,refined:plant.refined})
   }
   return out.build()
 }

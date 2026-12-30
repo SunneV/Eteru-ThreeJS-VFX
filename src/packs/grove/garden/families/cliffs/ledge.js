@@ -1,3 +1,5 @@
+import {anchors} from './anchors.js'
+
 // A broken lip in front of a stack of vertical joints. Roots and the rock
 // mesh follow the very same edges. The seed can move the faces independently
 // without pulling the tree off them. The +X side overlooks the drop.
@@ -42,6 +44,18 @@ export function ledge(g,h){
     rocks.push(column(g,x,z,g.between(.32,.68),g.between(.33,.63),h-g.between(.63,1.78),
       g.between(.08,.47),6,.64*i))
   }
+  if(g.refined){
+    // A fallen flake and two lower steps break the cliff face. Index zero
+    // stays the load-bearing block for both the roots and the camera.
+    const facing=g.spread(.22)
+    for(const sign of [-1,1]){
+      const shelf=column(g,-.91+sign*.16,sign*1.28,.82,.71,
+        h*(.61+sign*facing),g.between(.03,.216),8,sign*.77)
+      rocks.push(shelf)
+    }
+    const ledge=rocks[9].facets[2][4]
+    rocks.push(column(g,ledge[0]-.21,ledge[2],.63,.69,ledge[1]-.08,.09,7,.55))
+  }
   const at=[-.49,h,.0]
   g.mount({rocks,at})
   return {at,top,rocks}
@@ -49,6 +63,7 @@ export function ledge(g,h){
 
 const mix=(p,q,t)=>p.map((x,i)=>x+t*(q[i]-x))
 export function hold(g,{at,top},base,r){
+  if(g.refined)return anchors(g,top,base,r)
   const {facets}=top
   for(let i=0;i<12;i++){
     const side=(i*2+12)%15
@@ -86,8 +101,18 @@ export function hold(g,{at,top},base,r){
 
 export function verge(g,{rocks}){
   for(const [i,rock] of rocks.entries()){
-    if(i===0||i>11)continue
+    if(i===0||i>11&&(!g.refined||i<17))continue
     const p=rock.facets[1][5],size=g.between(.16,.33)
+    if(g.refined&&i%2===0){
+      const lip=rock.facets[2][5],fall=rock.facets[2][4]
+      const anchor=mix(p,lip,.55)
+      const side=mix(fall,rock.facets[2][3],.48)
+      side[2]+=Math.sign(side[2])*.083
+      g.spray([anchor,lip,fall,side],size*.74,
+        {form:'vine',color:'#759448',flex:.21,fixed:true,count:11})
+      g.cloud(lip,[size,size*.37,size*.73],
+        {shade:-.19,color:'#55773b',openCore:true,flex:.05,fixed:true,density:.61})
+    }
     const color=g.pick(['#4d7722','#6c932b','#9dbd36','#49662a'])
     g.cloud(p,[size*1.35,size*.57,size],{shade:-.12,color,flex:.05,fixed:true,density:.64})
     for(let j=0;j<4;j++){

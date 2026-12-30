@@ -18,6 +18,7 @@ export function root(g,s,i,[foot,base,shoulder],a,r){
     // around its foot while keeping the open passage between both sides.
     const point=polar(angle,span*.76,h)
     point[0]+=foot[0]
+    if(g.refined)point[2]+=foot[2]
     return point
   }
   const reach=ground(a,w,-.28)

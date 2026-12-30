@@ -11,9 +11,9 @@ function plantainLeaf(g,base,a,length,pitch,bend,shade){
   const width=length*g.between(.31,.41)
   g.spray(path.slice(2),width,{
     form:'blade',count:g.count(13,19),side:side(a+curve*.61,pitch-bend*.42,g.spread(.57)),
-    flex:g.between(.83,.99),shade
+    flex:g.between(.83,.99),shade,...(g.refined?{musa:Math.max(.09,1.31-.78*pitch)}:null)
   })
-  if(pitch<.89&&length>2){
+  if(!g.refined&&pitch<.89&&length>2){
     const sign=g.pick([-1,1]),angle=a+sign*1.32
     for(let i=0;i<2;i++){
       const start=path[4+i]
@@ -35,13 +35,14 @@ function bananaHand(g,base,a,rank){
     const lower=along(base,knee,.62),upper=along(knee,tip,.45)
     g.branch([base,lower,knee,upper,tip],.037,.018,{bark:'green',flex:.37})
     g.accent(lower,.056,{form:'fruit',color,axis:direction(angle,.13),aspect:2.11,flex:.37})
-    g.accent(upper,.051,{form:'fruit',color,axis:direction(angle,1.02),aspect:2.41,flex:.37})
+    const tint=g.refined&&i%3===0?['#f5da52','#f2d854','#ccd34b','#a1b841','#8aa33a'][rank]:color
+    g.accent(upper,.051,{form:'fruit',color:tint,axis:direction(angle,1.02),aspect:2.41,flex:.37})
     g.accent(tip,.018,{form:'bud',axis:direction(angle,1.18),color:'#6e3d25',flex:.37})
   }
 }
 
 function bananaHeart(g,seat,a){
-  const arch=out(seat,a,.51,.21),hook=out(seat,a,.91,-.091)
+  const arch=out(seat,a,.51,.21),hook=out(seat,a,g.refined?1.09:.91,-.091)
   const n=g.count(3,5),first=out(hook,a,.12,-.33)
   const hands=Array.from({length:n},(_,i)=>out(first,a,.018*i,-.206*i))
   const bud=up(hands.at(-1),-.48)
@@ -61,13 +62,15 @@ function bananaStem(g,base,a,h,r,main){
   const foot=up(base,.22),lean=g.between(.28,.61)
   const skirt=out(foot,a,lean*.71,h*.68)
   const seat=out(foot,a,lean,h),heart=out(seat,a,.09,h*.18)
-  g.branch([base,foot,skirt,seat,heart],r,r*.49,{bark:'green',flex:.29,flare:.28})
+  const relief=g.refined?{profile:[r,r*.97,r*.843,r*.67,r*.49]}:null
+  g.branch([base,foot,skirt,seat,heart],r,r*.49,{bark:'green',flex:.29,flare:.28,...relief})
   // Old leaf bases split away from the sheathed pseudostem.
   const n=main?5:3
   for(let i=0;i<n;i++){
     const angle=a+i*GOLDEN,hinge=out(skirt,angle,r*1.04,r*.6)
     const end=out(hinge,angle,r*g.between(.4,1.47),-h*g.between(.24,.56))
-    g.spray([skirt,hinge,end],r*.72,{
+    const curl=out(along(hinge,end,.58),angle+.74,r*.43,.08)
+    g.spray(g.refined?[skirt,hinge,curl,end]:[skirt,hinge,end],r*.72,{
       form:'strap',side:side(angle),color:g.pick(['#a8703e','#b79545','#79842f']),count:9,flex:.7
     })
   }
@@ -106,17 +109,19 @@ function bambooSprig(g,base,a,length,pitch){
   const end=out(joint,a,length*.49,length*g.between(-.21,.19))
   g.branch([base,bend,joint,end],.028,.007,{bark:'green',flex:.68})
   g.spray([bend,joint,end,out(end,a,.36,-.21)],.43,{
-    form:'lance',side:side(a,pitch,g.spread(.54)),count:13,flex:.95,shade:g.spread(.15)-.07
+    form:'lance',side:side(a,pitch,g.spread(.54)),count:13,flex:.95,shade:g.spread(.15)-.07,
+    ...(g.refined?{form:'blade',pinnae:'bamboo',count:6}:null)
   })
   for(const sign of [-1,1]){
     const angle=a+sign*g.between(.51,1.16)
     const fork=sign===1?joint:bend
     const shoulder=out(fork,angle,.31,.17)
-    const tip=out(shoulder,angle,g.between(.21,.53),g.between(-.23,.14))
+    const tip=out(shoulder,angle,g.between(.21,g.refined?.406:.53),g.between(-.23,.14))
     g.branch([fork,shoulder,tip],.017,.005,{bark:'green',flex:.74})
     const curl=out(tip,angle,.21,g.between(-.24,-.11))
     g.spray([fork,shoulder,tip,curl],.38,{
-      form:'lance',side:side(angle,.19,g.spread(.64)),count:11,flex:.98,shade:g.spread(.15)-.11
+      form:'lance',side:side(angle,.19,g.spread(.64)),count:11,flex:.98,shade:g.spread(.15)-.11,
+      ...(g.refined?{form:'blade',pinnae:'bamboo',count:5}:null)
     })
     if(sign===-1){
       const twig=out(shoulder,angle-.66,.41,.19)
@@ -134,24 +139,30 @@ function bambooSprig(g,base,a,length,pitch){
 function culm(g,base,a,h,lean,r){
   const rings=g.count(10,13)+g.stage
   const bow=g.spread(.36)
-  const point=t=>out(base,a,lean*(.54*t+.46*t*t),h*t,bow*Math.sin(Math.PI*t))
+  const point=t=>out(base,a,lean*(.54*t+.46*t*t),h*t*(g.refined?1.21-.21*t:1),bow*Math.sin(Math.PI*t))
   const path=Array.from({length:7},(_,i)=>point(i/6))
   g.branch(path,r,r*.29,{bark:'bamboo',rings,flex:.59,flare:.17})
   const first=g.count(4,6),n=g.count(5,6),start=a+g.spread(.24)
   for(let i=0;i<n;i++){
     const node=Math.round(first+(rings-1-first)*i/(n-1))
     const angle=start+i*Math.PI+g.spread(.68)
-    const length=g.between(.62,1.14)*(1-.47*i/n)
+    const length=g.between(.62,1.14)*(1-.47*i/n)*(g.refined?.87-.095*Math.cos(angle-a):1)
     bambooSprig(g,point(node/rings),angle,length,.22+.39*i/n+g.spread(.17))
+    if(g.refined&&i<(g.stage===2?1:2)){
+      const start=point(node/rings),knee=out(start,angle+.47,r,.14)
+      const curl=out(knee,angle+.71,.16,.13),tip=out(curl,angle+.59,.15,-.06)
+      g.spray([start,knee,curl,tip],r*1.3,{form:'strap',color:'#b48e42',side:side(angle),count:7,flex:.58})
+    }
   }
   const top=path.at(-1),knee=out(top,a,.12,.33),tip=out(knee,a,.24,.28)
   g.branch([top,knee,tip],r*.29,.007,{bark:'green',flex:.77})
-  g.spray([top,knee,tip,out(tip,a,.24,.08)],.39,
-    {form:'lance',count:13,side:side(a),flex:.98,shade:.08})
+  const crown=g.refined?{form:'blade',pinnae:'bamboo',count:6}:{form:'lance',count:13}
+  g.spray([top,knee,tip,out(tip,a,.24,.08)],.39,{...crown,side:side(a),flex:.98,shade:.08})
   for(const sign of [-1,1]){
     const angle=a+sign*1.24
     g.spray([top,out(top,angle,.28,.26),out(top,angle,.57,.21)],.31,
-      {form:'lance',side:side(angle),count:9,flex:.91,shade:-.05})
+      {form:'lance',side:side(angle),count:9,flex:.91,shade:-.05,
+        ...(g.refined?{form:'blade',pinnae:'bamboo',count:4}:null)})
   }
 }
 
@@ -163,7 +174,7 @@ export function bamboo(g){
     const angle=a+i*GOLDEN+g.spread(.11)
     const base=out([0,-.09,0],angle,g.between(.34,.91))
     const age=1-i/n,h=height*(.51+.51*age)+g.spread(.32)
-    culm(g,base,angle,h,spread*g.between(.64,1.21),.047+age*.053)
+    culm(g,base,angle,h,spread*g.between(.64,g.refined?1.03:1.21),.047+age*.053)
   }
   for(let i=0;i<stage+1;i++){
     const angle=a+Math.PI+i*GOLDEN,base=out([0,-.067,0],angle,g.between(.69,1.13))
