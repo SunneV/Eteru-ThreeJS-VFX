@@ -24,7 +24,10 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 - Call a [Sky Pillar](docs/COMBAT.md#implementation-and-extension) down properly. Stones float, energy climbs around the caster into the sky, the clouds turn and an eye opens over the target before the pillar falls.
 - Look at real matter. Fireballs are flames, meteors are broken rock with fire in the cracks, ice is a cluster of clear needles, the moon has craters. Arrows cut the air and leave their wake standing in it: two woven bands for the moon, a sheet of ice that cracks and drops, a black thread that winds itself up.
 - Hold your breath for the big ones. A beam finds its target as a thin needle, then breaks loose at full width. The world goes dark around a spell in flight, the blow lights it up again, a rolling cloud with real shadows rises, and the ground shakes.
-- See the effect sooner when you open a link. All its shaders are prepared at once now, and effects built from living surfaces, wings, petals and flames among them, compile in a fraction of the time. They look the same.
+
+## [2026.12.31] - 2026-12-31 · Links open sooner
+
+- See the effect sooner when you open a link. All its shaders are prepared at once now, on phones too, and effects built from living surfaces, wings, petals and flames among them, compile in a fraction of the time. They look the same.
 
 ## [2026.12.30] - 2026-12-28 · Eteru Starfield Command
 
