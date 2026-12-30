@@ -53,9 +53,10 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
       const cached=cache.take(key)
       const replacement=cached||buildPreview(s,bladePaths)
       const series=s.id+'-'+state.style
-      // Only a new selection needs linking. Hover and revisits already have
-      // programs, and the initial frame has its own startup budget.
-      state.prepareSelection=!!(state.fx&&!cached&&lastSeries!==series&&!modest&&
+      // A new selection needs linking, and most of all the very first one: whoever
+      // follows a link waits for it, on a phone too. Hover and revisits already
+      // have programs.
+      state.prepareSelection=!!(!cached&&lastSeries!==series&&(!modest||!state.fx)&&
         !state.previewActor&&state.film&&renderer.extensions?.has('KHR_parallel_shader_compile'))
       if(state.fx)cache.put(prev,state.fx,lastSeries)
       lastSeries=series

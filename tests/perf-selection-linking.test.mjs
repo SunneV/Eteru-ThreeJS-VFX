@@ -33,8 +33,11 @@ function preview(t,{modest=false,parallel=true,film=true}={}){
   const {renderFrame}=stagePlayback(state,context,{releaseOutgoing(){},render(){calls.push('draw')}})
   t.after(()=>{state.fx.dispose();cache.clear()})
   configure(state.settings)
+  // Whoever follows a link waits for this one, with little memory too.
   renderFrame(.01)
-  assert.equal(links.length,0)
+  assert.equal(links.length,parallel&&film?1:0)
+  assert.deepEqual(calls,parallel&&film?['pose','link','draw']:['pose','draw'])
+  links.length=calls.length=0
   return {state,links,calls,configure,preparePreview,renderFrame}
 }
 
@@ -55,6 +58,17 @@ test('link only the visible pose once, after update and before the first positiv
   configure({...state.settings,seed:123})
   renderFrame(.75)
   assert.equal(links.length,1)
+})
+
+test('a first picture of second zero links what it shows, and the rest with the next frame',t=>{
+  const {configure,state,links,renderFrame}=preview(t)
+  state.drawn=false
+  configure(defaultState(4767))
+  renderFrame(0)
+  renderFrame(.25)
+  renderFrame(.5)
+  assert.equal(links.length,2)
+  assert(links[1].length>=links[0].length)
 })
 
 test('revisits, completed hover previews and superseded selections do not queue another batch',t=>{
