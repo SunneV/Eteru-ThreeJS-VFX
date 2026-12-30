@@ -35,7 +35,7 @@ export const DUEL={take:163.2,
   fades:159,one:160.8,ends:163.2}
 // The take opens with both of them breast to breast, two of the five blows and a piece of the whirl:
 // who is here has to be seen before anything flashes. [second of the take, second of the story]
-export const HOOK=[[0,76.02],[.6,72.82],[1.6,112.8],[3.2,3.2]]
+export const HOOK=[[0,76.98],[.6,72.87],[1.6,112.8],[3.2,3.2]]
 export const plainAt=t=>{const [from,at]=HOOK.findLast(h=>t>=h[0])??HOOK[0];return t-from+at}
 // Every blow has a wind-up: half a second before it time drags, then it is
 // quicker than the clock, on the blow itself all but stands for a blink, and

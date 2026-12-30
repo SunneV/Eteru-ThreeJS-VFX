@@ -32,6 +32,8 @@ float ridge(float x){return min(1.,abs(2.*x-1.)*1.75);}
 // What flows in it: threads that lie along its arms and are drawn into its
 // middle. coil: the way round it, unwound.
 float coil;
+// How near the lens the place is that is looked at: there it has finer folds.
+float closeUp,fibre,vein;
 vec4 drawn(vec3 s,float r,float fine1,vec3 warp,float off){
   vec3 q=vec3(cos(coil),sin(coil),0.)*fine1*(1.+.7*s.z)*(.55+.45*r);
   q.z=s.z*fine1*.6+r*fine1*.26+uRun.x*(.75+.16*fine1);
@@ -55,7 +57,7 @@ float field(vec3 p,float fine){
   // Close to the whirl everything moves with it.
   float share=R>.2?1.-smoothstep(.98,1.42,length(q)/R+.12*sin(q.y*.7/max(1.,R*.2)+uRun.x*2.)):0.;
   side=mix(a.x<b.x?-1.:1.,c*smoothstep(0.,.16,r),share);near1=share;
-  big=pit=tiny=.45;late=0.;
+  big=pit=tiny=.45;late=vein=fibre=0.;
   float size=max(1.2,mix(max(uMouthA.w,uMouthB.w)*1.1,R*.42,share));
   vec3 own=a.x<b.x?a:b;
   // A breath opens like a cone: its folds grow with it, or it would be a skin.
@@ -70,7 +72,17 @@ float field(vec3 p,float fine){
   float lobes=1.15;
   if(uRun.z>.01)lobes+=.24*length(p-uMouthA.xyz-normalize(uEndA.xyz-uMouthA.xyz)*own.y);
   vec3 along=vec3(cos(ang)*lobes,sin(ang)*lobes,run+turn*3.);
-  if(share<.99){g=grit(along);h=grit(along*vec3(2.2,2.2,2.6)+(g.yzw-.5)*mix(.9,1.9,smoothstep(3.4,5.6,size)));if(fine>.5)e=grit(along*vec3(5.,5.,6.4)+(h.yzw-.5)*1.1);g.x=ridge(g.x);h.x=ridge(h.x);e.x=ridge(e.x);}
+  if(share<.99){g=grit(along);h=grit(along*vec3(2.2,2.2,2.6)+(g.yzw-.5)*mix(.9,1.9,smoothstep(3.4,5.6,size)));if(fine>.5)e=grit(along*vec3(5.,5.,6.4)+(h.yzw-.5)*1.1);g.x=ridge(g.x);h.x=ridge(h.x);e.x=ridge(e.x);
+    if(fine>.5&&closeUp>.02){
+      // Fibres that lie along the river and wind round it, not a skin of bubbles.
+      vec2 rim=vec2(cos(ang),sin(ang));
+      vec4 k=grit(vec3(rim*4.6,run*.62+turn*3.)+(g.yzw-.5)*.8),o=grit(vec3(rim*11.,run*1.3+turn*7.)+(k.yzw-.5)*.9);
+      fibre=smoothstep(.30,.70,.55*k.x+.45*o.x);
+      // Current jumps in it: long veins, another set every sixteenth of a second.
+      float jump1=floor(uRun.x*16.);vec4 v1=grit(vec3(rim*1.7,own.y*.055+jump1*.37)+(k.yzw-.5)*.42);
+      vein=smoothstep(.040,.004,abs(v1.y-.5))*smoothstep(.34,.52,v1.z)+.8*smoothstep(.028,.003,abs(v1.w-.5))*smoothstep(.42,.58,v1.x);
+      g.x=mix(g.x,.35*g.x+.65*(1.-fibre),closeUp*.8);h.x=mix(h.x,1.-fibre,closeUp*.8);e.x=mix(e.x,ridge(o.x),closeUp*.85);}
+  }
   if(share>.01){
     vec4 g2=drawn(s,r,1.5,vec3(0.),0.),h2=drawn(s,r,4.1,(g2.yzw-.5)*.7,3.);g2.x=ridge(g2.x);h2.x=ridge(h2.x);
     g=share<.99?mix(g,g2,share):g2;h=share<.99?mix(h,h2,share):h2;
@@ -88,7 +100,8 @@ void main(){
   vec3 light=vec3(0.);
   for(int i=0;i<STEPS;i++){
     vec3 q=vEye+d*x;
-    float D=field(q,1.),fold=big,small=pit,crumb=tiny,which=side,share=near1,old=late;
+    closeUp=smoothstep(46.,14.,x);
+    float D=field(q,1.),fold=big,small=pit,crumb=tiny,which=side,share=near1,old=late,spun=fibre,lines=vein;
     unit=mix(thin,coarse,share);
     float mass=smoothstep(.05*unit,mix(-.55,-.34,share)*unit,D),pace=D>0.?max(D*.85,unit*.30):unit*(.32+.36*float(i)/float(STEPS));
     if(mass>.004){
@@ -103,10 +116,11 @@ void main(){
       vec3 flame=mix(heated(hot*1.05)*(.75+.55*(1.-crumb)),smoke+mix(body,glow,.15)*open*mix(.55,.30,share)*exp(-l*1.5)*(1.-.75*fold)*(1.-.7*small)*(1.3-crumb),soot);
       // Storm: a dark cloud that burns blue from the inside, with threads of
       // current that jump in its folds.
-      float beat=floor(uRun.x*17.);vec3 jump=vec3(0.);jump.xz=beat*vec2(.37,.11);float j=mix(grit(q*(.256/thin)+jump).x,grit(q*(.256/coarse)+jump).x,share),thread=smoothstep(.055,.0,abs(j-.5))*smoothstep(.75,.25,fold);
+      float beat=floor(uRun.x*17.);vec3 jump=vec3(0.);jump.xz=beat*vec2(.37,.11);float j=mix(grit(q*(.256/thin)+jump).x,grit(q*(.256/coarse)+jump).x,share),thread=mix(smoothstep(.055,.0,abs(j-.5))*smoothstep(.75,.25,fold),lines,closeUp*(1.-share));
       vec3 cloud=mix(vec3(.007,.010,.018),mix(vec3(.075,.098,.150),vec3(.034,.050,.092),share),crease*(.35+.65*max(0.,slope)))*(.35+1.6*shade*max(0.,.3+.7*slope));
       float core1=smoothstep(.62,1.35,hot+.25*deepIn);
       vec3 volt=cloud+mix(deep2,body2,.6)*(mix(.18,.24,share)+.9*core1)*(1.-.75*fold)+vec3(.62,.90,1.30)*(1.1*core1*core1*core1+1.5*thread)+mix(body2,glow2,.4)*open*.45*exp(-l*1.4);
+      volt+=closeUp*(1.-share)*(mix(body2,glow2,.22)*1.45*pow(spun,2.2)+vec3(.50,.84,1.36)*.55*smoothstep(.76,1.,spun)-cloud*.72);
       vec3 lit=mix(flame,volt,storm)+vec3(1.45,1.30,1.50)*seam*(.10+1.1*exp(-l*3.2))*(1.-.6*top);
       lit+=mix(vec3(1.,.95,.9),mix(glow,glow2,storm),.35)*(1.9*exp(-l*l*15.)*share*(1.2-.8*top)+uRun.y*1.6*exp(-l*1.7));
       float cut=1.-exp(-mass*pace/unit*1.55);

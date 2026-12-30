@@ -88,6 +88,7 @@ const cut=[
   // The dragon.
   [dragon-.02,u=>{const T=dragon+u*1.6;dragonAt(T-.08,A);const w=eased(.10,.36,u);return {eye:[7.0-1.4*u,2.0,17.6],aim:[mix(R-.8,A.x,w),mix(7,A.y,w),mix(-4,A.z,w)],lens:62,bank:.06*w}}],
   [dragon+1.6,before(dragonAt,16,12,-7,4,11,60,-.14)],
+  [dragon+2.34,two({yaw:.55,yaw2:.30,up:-.30,room:10,lens:60,least:24,bank:.06})],
   [dragon+3.2,before(dragonAt,-14,-11,5,-4,11,60,.10)],
   [dragon+4.8,before(dragonAt,15,11,6,-4,-11,60,.12)],
   [dragon+5.9,chase(birdAt,dragonAt,18,7,8,58,.08,15)],
@@ -135,7 +136,7 @@ const cut=[
   [five+2.22,two({yaw:.10,yaw2:-.10,up:-.38,room:12,lens:62,least:28})],
   // Claw in claw, down into the lake.
   [locks,two({yaw:.5,yaw2:-.3,up:-.18,room:9.5,lens:58,least:21,bank:.10})],
-  [locks+1.6,(u,T)=>{middle(T,A);const a=-.4-1.1*u;return {eye:[A.x+Math.sin(a)*18.5,A.y+5-7*u,A.z+Math.cos(a)*18.5],aim:[A.x,A.y+.6,A.z],lens:58,bank:.24*Math.sin(u*3.1)}}],
+  [locks+1.6,(u,T)=>{middle(T,A);const a=-.4-1.1*u;return {eye:[A.x+Math.sin(a)*25,A.y+6-8.5*u,A.z+Math.cos(a)*25],aim:[A.x,A.y+.6,A.z],lens:46,bank:.24*Math.sin(u*3.1)}}],
   [locks+3.2,(u,T)=>{middle(T,A);return {eye:[A.x+3,A.y+17-3*u,A.z+13],aim:[A.x,A.y-5,A.z],lens:62,bank:-.28+.5*u}}],
   [locks+4.8,still([4,1.5,30],[1,1.7,25],middle,64,[0,1,0])],
   [crash-.06,glide([1,3.4,33],[-1,5.4,42],[0,8,-3],[0,17,-3],62,64)],
