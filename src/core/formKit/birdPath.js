@@ -112,15 +112,15 @@ const mapOf=(data,columns,h,type,filter)=>{
   return texture
 }
 // A flight that is written elsewhere: maps {from,hz,columns}, place(T,out) and
-// turn(T,out), size(T): metres of the world in one of the bird, both rows of
+// turn(T,out), size(T): metres of the world in one of the bird, the three rows of
 // what it does `acting(T)` (see birdPathOf), its strokes and its wings `acts`.
 export function bakeFlight({maps:{from,hz,columns},place,turn,size,acting,strokes,acts,pairs,reach}){
-  const way=new Float32Array(columns*4*4),rows=pairs.length*24
+  const way=new Float32Array(columns*5*4),rows=pairs.length*24
   const wings=heaves({from,hz,columns,rows,pairs,reach,tall:size,strokes,acts,place,turn,write:(i,p,q)=>{
-    const [a,b]=acting(from+i/hz)
-    way.set([p.x,p.y,p.z,0],i*4);way.set([q.x,q.y,q.z,q.w],(columns+i)*4);way.set(a,(columns*2+i)*4);way.set(b,(columns*3+i)*4)
+    const [a,b,c]=acting(from+i/hz)
+    way.set([p.x,p.y,p.z,0],i*4);way.set([q.x,q.y,q.z,q.w],(columns+i)*4);way.set(a,(columns*2+i)*4);way.set(b,(columns*3+i)*4);way.set(c,(columns*4+i)*4)
   }})
-  return {bodyMap:mapOf(way,columns,4,FloatType,NearestFilter),wingMap:mapOf(wings,columns,rows,HalfFloatType,LinearFilter)}
+  return {bodyMap:mapOf(way,columns,5,FloatType,NearestFilter),wingMap:mapOf(wings,columns,rows,HalfFloatType,LinearFilter)}
 }
 function bake({prey,pairs,reach,tall,grow=0,...bird}){
   const place=new Float32Array(columns*2*4),rows=pairs.length*24
@@ -143,9 +143,10 @@ export function birdFlights(bird,places){
 }
 const f=x=>x.toFixed(3)
 // GLSL of a flight. Marks are the moments of the take, maps: where its columns
-// begin, how many a second, how many. One that is `acted` brings two more rows
-// of its map: how much it flies, strains, draws breath and cries, and how far
-// its wings are closed, how burnt it is, how big and where it looks.
+// begin, how many a second, how many. One that is `acted` brings three more rows
+// of its map: how much it flies, strains, draws breath and cries, how far its
+// wings are closed, how burnt it is, how big and where it looks, and what it
+// spits at: the way there in its own space and how much its neck obeys.
 // Its columns may also begin at a uniform: then one program flies several maps.
 export const birdPathOf=({opens,climbs,stops,leaves},{from,hz,columns},acted)=>{const start=typeof from==='string'?from:f(from);return `
 uniform float heading,tall,grow${typeof from==='string'?','+from:''};

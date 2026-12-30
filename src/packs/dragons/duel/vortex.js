@@ -61,9 +61,10 @@ export function vortexTable(){
 // GLSL. `carried(row, share, turned)`: where something is after that share of
 // its way, in metres round the foot of the axis, which sways like a rope. Needs
 // the seconds `uT`.
+export const ropeOf=(uT='uT',name='rope')=>`vec2 ${name}(float y){float h=y/${CLOUDS}.,w=.35+.65*clamp(1.-h,0.,1.);return vec2(5.6*sin(h*2.9-${uT}*.62)+2.6*sin(h*5.6-${uT}*1.13+1.),4.6*cos(h*2.5-${uT}*.55))*w;}`
 export const vortexCode=girthCode+`
 uniform highp sampler2D uWays;
-vec2 rope(float y){float h=y/${CLOUDS}.,w=.35+.65*clamp(1.-h,0.,1.);return vec2(5.6*sin(h*2.9-uT*.62)+2.6*sin(h*5.6-uT*1.13+1.),4.6*cos(h*2.5-uT*.55))*w;}
+${ropeOf()}
 vec4 wayAt(float row,float u){
   float x=clamp(u,0.,1.)*${(SAMPLES-1).toFixed(1)};int i=int(min(floor(x),${(SAMPLES-2).toFixed(1)}));
   return mix(texelFetch(uWays,ivec2(i,int(row)),0),texelFetch(uWays,ivec2(i+1,int(row)),0),x-float(i));

@@ -1,121 +1,229 @@
+import {Vector4} from 'three'
 import {copiesOf,surface,tornFire} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
-import {BEAT,DUEL,PITCH,RINGS,eased,struck} from './score.js'
+import {heat} from '../../../core/matter/fire.js'
+import {DEEP,TUBE} from './tunnel.js'
+import {BEAT,DUEL,RINGS,eased,struck} from './score.js'
 
-// What opens inside the great wheels: two throats that go deep behind them. In
-// the left one a fire turns, in the right one the cloud of the storm that is
-// sucked in from the sky. Out of them come the two that are called.
-const {meets,hushes,bird,dragon,rushes}=DUEL
-const WIDE=RINGS[3].radius-RINGS[3].wide*.42,DEEP=19,f=x=>x.toFixed(3)
-// How far a throat is open. It first draws all light in and closes, then it is
-// torn open in one blow.
+// What opens inside the great wheels: two doors into other worlds. Behind the left
+// one lies the forge of the sun, a shaft of black rock with fire in its seams and
+// ring after ring of stone before a burning star; behind the right one the heart
+// of the storm, a gorge of cloud that turns round its eye. Nothing of it is a
+// picture on a disc: every ray goes on through the door and meets things that
+// stand at real distances, so what is near slides past what is far. Out of that
+// depth come the two that are called, and nobody sees them past the door's edge.
+const {meets,hushes,bird,dragon,rushes}=DUEL,f=x=>x.toFixed(3)
+export const WIDE=RINGS[3].radius-RINGS[3].wide*.42
+// How far a door is open: torn open with a swing on a beat, it draws itself
+// together before it gives birth, and is thrown wide by it.
+export const opensAt=storm=>meets+BEAT*(storm?1:.5)
 export const openOf=(storm,T)=>{
-  const at=storm?dragon:bird,u=T-(storm?bird+.12:bird-.02),draws=.34*eased(meets+BEAT,hushes-.2,T)*(1-eased(hushes-.1,hushes+.22,T))
-  // The cloud is seen turning for a bar before the dragon breaks through it.
-  const grown=u<=0?0:storm?.72*(1-Math.exp(-u*2.6))+.30*(T>at?1-Math.exp(-(T-at)*9)*Math.cos((T-at)*16):0):1-Math.exp(-u*6.5)*Math.cos(u*11)
-  return Math.max(draws,grown*(1-eased(rushes-1.6,rushes+.6,T)))
+  const at=storm?dragon:bird,u=T-opensAt(storm)
+  if(u<=0)return 0
+  const grown=1-Math.exp(-u*4.6)*Math.cos(u*8.4),drawn=1-.10*eased(at-.62,at-.10,T)*(1-eased(at-.03,at+.09,T)),swing=.05*struck(at,.22,T)*Math.sin((T-at)*17)
+  return Math.min(1.02,grown*drawn+swing)*(1-eased(rushes-1.6,rushes+.6,T))
 }
-const throat=grit+`
+// Lightning inside the gorge: where, and when. Each stands behind the dragon, nearer every time.
+export const FLASHES=[]
+for(let t=opensAt(1)+.05,i=0;t<rushes;i++){const a=i*2.39996+1;FLASHES.push([t,Math.cos(a)*15,Math.sin(a)*11+4,-22-((i*37)%90),1.0+.5*((i*7)%3)]);t+=.17+.34*((i*5)%4)/3}
+for(const [t,z] of [[dragon-2.55,-134],[dragon-1.85,-108],[dragon-1.25,-84],[dragon-.72,-62],[dragon-.30,-42]])FLASHES.push([t,3,9,z,3.2])
+FLASHES.sort((a,b)=>a[0]-b[0])
+const world=grit+heat+TUBE+`
 uniform float uT;
-uniform vec2 uOpen;
-uniform vec4 uGate[2];
+uniform vec4 uGate[2],uPierce[2],uBolt[3];
+uniform vec3 deep2,body2,glow2;
 varying vec3 vIn;
-varying float vHere;
-vec3 surface(vec2 u){
-  int s=int(seat.x);
-  float open=s==0?uOpen.x:uOpen.y,a=u.x*6.2832,d=pow(u.y,1.35),turn=(s==0?1.:-1.);
-  vHere=open;
-  if(open<.01)return vec3(0.,-60.,0.);
-  // It turns as one piece: a screw that winds up by itself becomes stripes.
-  // A bell that narrows to a throat and hangs down a little at its end.
-  float r=mix(${f(WIDE)},1.6,pow(u.y,.62))*min(1.06,open),w=a+turn*(d*3.4-uT*1.55);
-  vec4 g=grit(vec3(cos(w)*1.5,sin(w)*1.5,d*3.2-uT*.5+float(s)*9.)),h=grit(vec3(cos(w)*4.,sin(w)*4.,d*8.-uT*1.1+float(s)*5.));
-  r*=1.+smoothstep(.02,.16,u.y)*((s==0?.22:.34)*(g.x-.5)+(s==0?.12:.17)*(h.x-.5));
-  vIn=vec3(w,d,r);
-  return uGate[s].xyz+vec3(cos(a)*r,sin(a)*r,-d*${f(DEEP)}*mix(.35,1.,min(1.,open)));
+mat2 rot2(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+// Small bright things that come towards the door, sheet behind sheet.
+float embers(vec3 o,vec3 d,float before,float quick,float much){
+  float sum=0.;
+  for(int i=0;i<5;i++){
+    float k=float(i),z=2.+mod(k*13.3-uT*quick,66.),s=(z+o.z)/max(.03,-d.z);
+    if(s>before)continue;
+    vec2 at=(o+d*s).xy/2.6+k*7.3,cell=floor(at),w=at-cell-.5;
+    vec4 r=texelFetch(uGrit,ivec3(ivec2(cell+128.)&31,int(k)*3+1+int(floor((k*13.3-uT*quick)/66.))&31),0);
+    w-=(r.xy-.5)*.7;
+    sum+=step(1.-much,r.z)*exp(-dot(w,w)*(90.+260.*r.w))*smoothstep(2.,7.,z)*smoothstep(68.,40.,z);
+  }
+  return sum;
+}
+// The forge. Rock and fire: a wall that is met, rings before it, flames in its air.
+vec3 forge(vec3 o,vec3 d){
+  float across=length(d.xy),t=.05,shut=0.;
+  vec4 g=vec4(.5);vec3 p=o;
+  for(int i=0;i<WALLS;i++){
+    p=o+d*t;
+    vec2 v=p.xy-tunnel(p.z,0.);float r=length(v)+1e-4;
+    vec2 w=rot2(-p.z*.021)*(v/r);
+    g=grit(vec3(w*2.7,p.z*.105));
+    vec4 g2=grit(vec3(w*7.5+g.yz,p.z*.29));
+    float away=tubeWide(p.z)+((g.x-.5)*8.5+(g2.x-.5)*2.6)*smoothstep(-1.,-14.,p.z)-r;
+    shut=away;
+    if(away<.05+.004*t||t>DEEPEST)break;
+    t+=clamp(away*.62/max(across,.20),.12,13.);
+  }
+  vec3 end=vec3(tunnel(-DEEPEST,0.),-DEEPEST-14.),toEnd=normalize(end-o);
+  float star=acos(clamp(dot(d,toEnd),-1.,1.));
+  vec3 col;
+  // The star at the end: a boiling face and what streams off it.
+  vec4 boil=grit(vec3((d.xy/-d.z-toEnd.xy/-toEnd.z)*34.,uT*.9)),boil2=grit(vec3((d.xy/-d.z-toEnd.xy/-toEnd.z)*92.+boil.yz*1.6,uT*1.7));
+  float ragged=star+.012*(boil.x-.5)+.008*(boil2.x-.5);
+  vec3 face=heated(.86+.62*(boil.x-.5)+.42*(boil2.y-.5))*1.5;
+  vec3 corona=mix(body,glow,.55)*1.25*exp(-max(0.,ragged-.085)*26.)+mix(deep,body,.55)*.30*exp(-max(0.,ragged-.085)*8.5);
+  if(t<DEEPEST){
+    // Slabs of black rock with fire between them. The near ones are cold.
+    vec2 v=p.xy-tunnel(p.z,0.);float a=atan(v.y,v.x)-p.z*.021;
+    vec2 slab=broken2(vec2(a*5.2,p.z*.17)+g.yz*.5);
+    float seam=smoothstep(.15+.16*g.z,.0,slab.x),runs=.62+.38*sin(p.z*.22-uT*5.+slab.y*6.);
+    vec4 fine=grit(vec3(a*21.,p.z*.8,slab.y*9.));
+    float lit=exp((p.z+DEEPEST)*-.013);
+    vec3 rock=mix(vec3(.007,.0045,.004),vec3(.052,.026,.016),fine.x*.7+.3*g.w)*(.30+1.9*lit)+mix(deep,body,.55)*lit*lit*.22*smoothstep(.35,.8,g.y);
+    col=rock+heated(seam*runs*.80+.12*fine.y)*seam*(.80+.5*lit);
+  }else col=face;
+  // Ring behind ring of stone, each turning against the last, lit from behind.
+  for(int k=0;k<8;k++){
+    float z=-9.-15.*float(k)-1.3*float(k*k)*.35,s=(z-o.z)/d.z;
+    if(s>t)break;
+    vec3 q=o+d*s;vec2 v=q.xy-tunnel(z,0.);float r=length(v),far=float(k),inner=tubeWide(z)*(.70-.012*far);
+    if(r<inner-1.2)continue;
+    float a=atan(v.y,v.x)+(mod(far,2.)<.5?1.:-1.)*(uT*(.34+.05*far))+far*1.7,cells=20.+4.*mod(far,3.),cell=fract(a*cells/6.28318);
+    float tooth=smoothstep(.06,.12,cell)*smoothstep(.56,.50,cell),edge=r-inner+1.1*tooth;
+    if(edge<0.)continue;
+    vec4 grain=grit(vec3(v*.8,far*3.7)),grain2=grit(vec3(v*2.9,far*2.3));
+    float lit=exp((z+DEEPEST)*-.013),thick=2.9+.25*far;
+    float line1=exp(-abs(edge-thick*.32)*11.)+exp(-abs(edge-thick)*9.),beat=.55+.45*sin(a*3.-uT*6.+far);
+    vec3 stone=mix(vec3(.010,.008,.008),vec3(.080,.058,.046),.6*grain.x+.4*grain2.x)*(.55+1.6*lit);
+    // Its inner edge catches the star, the joints of its stones are dark.
+    stone+=mix(deep,body,.80)*(1.25*exp(-edge*3.4)*(.30+lit)+line1*beat*.62+.08*lit*smoothstep(.5,.8,grain.y));
+    stone*=1.-.75*smoothstep(.030,.0,min(cell,1.-cell));
+    col=stone;t=s;break;
+  }
+  // What hangs between: the further, the more of the star's light.
+  float veil=1.-exp(-t*.0095);
+  vec3 air=mix(mix(deep,body,.22)*.085,mix(body,glow,.25)*.62,exp(-star*11.));
+  col=mix(col,air,t<DEEPEST?veil:.12)+(t<DEEPEST?corona*veil*.85:corona*.4);
+  // Fire turns round the middle and is drawn towards the door.
+  float to=min(t,120.),left=1.,spread=.5+.5*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671106,.00583715)))+floor(uT*240.)*.618034);
+  vec3 flames=vec3(0.);
+  for(int i=0;i<FLAMES;i++){
+    float u=(float(i)+spread)/float(FLAMES),s=to*u*sqrt(u);
+    vec3 q=o+d*s;vec2 v=q.xy-tunnel(q.z,0.);float r=length(v);
+    vec2 w=rot2(q.z*.060-uT*1.5)*v;
+    vec4 a=grit(vec3(w*.13,q.z*.040+uT*1.15)),b=grit(vec3(w*.36+(a.yz-.5)*1.4,q.z*.12+uT*2.3));
+    float ridge=1.-abs(2.*(.62*a.x+.38*b.x)-1.),tongue=smoothstep(.80,.985,ridge)*smoothstep(4.,12.,r)*smoothstep(27.,17.,r);
+    flames+=heated(.30+.50*tongue+.34*(b.y-.5))*tongue*exp(-s*.011)*(1.0+1.0*u)*to/float(FLAMES)*.036;
+  }
+  return col+flames+mix(body,glow,.35)*embers(o,d,t,30.,.40)*2.0;
+}
+// The gorge: cloud is not met, it gets thicker. Its own lightning lights it from
+// inside, the eye at its end from behind.
+vec3 gale(vec3 o,vec3 d){
+  vec3 sum=vec3(0.),end=vec3(tunnel(-DEEPEST,1.),-DEEPEST-10.),toEnd=normalize(end-o);
+  float left=1.,spread=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671106,.00583715)))+floor(uT*240.)*.618034),met=DEEPEST;
+  for(int i=0;i<CLOUDS;i++){
+    float u=(float(i)+spread)/float(CLOUDS),t=.3+DEEPEST*pow(u,1.65),dt=DEEPEST*1.65*pow(u,.65)/float(CLOUDS);
+    vec3 p=o+d*t;vec2 v=p.xy-tunnel(p.z,1.);float r=length(v);
+    vec2 w=rot2(-p.z*.030+uT*.62)*v;
+    vec4 a=grit(vec3(w*.082,p.z*.055+uT*.42)),b=grit(vec3(w*.215+(a.yz-.5)*1.5,p.z*.15+uT*.75)),c=grit(vec3(w*.60+(b.yz-.5)*1.3,p.z*.42+uT*1.1)),e=grit(vec3(w*1.55+(c.yz-.5)*1.4,p.z*1.1+uT*1.6));
+    float n=.43*a.x+.31*b.x+.17*c.x+.09*e.x,thick=smoothstep(.485,.585,n+(r-tubeWide(p.z)*.80)/19.);
+    if(thick<.004)continue;
+    if(met>DEEPEST-1.)met=t;
+    // The skin of a roll is lit, its folds are not.
+    vec3 on=p+toEnd*5.5;vec4 past=grit(vec3((rot2(-on.z*.030+uT*.62)*(on.xy-tunnel(on.z,1.)))*.082,on.z*.055+uT*.42));
+    float edge=clamp(.22+(a.x-past.x)*2.3+(b.x-.5)*1.1+(c.x-.5)*.8,0.,1.6),fold=smoothstep(.62,.42,.40*b.y+.36*c.y+.24*e.y),skin=edge*(1.-.72*fold),lit=exp((p.z+DEEPEST)*-.0145);
+    vec3 col=mix(vec3(.0025,.0034,.0062),vec3(.026,.036,.058),n)*(.30+.9*skin)+mix(body2,glow2,.40)*(lit*1.15+.075*exp(p.z*.045))*skin;
+    for(int k=0;k<3;k++){vec3 l=uBolt[k].xyz-p;col+=mix(body2,glow2,.55)*uBolt[k].w*(.05+1.3*skin)/(1.+dot(l,l)/110.);}
+    float cover=1.-exp(-thick*dt*.52);
+    sum+=left*cover*col;left*=1.-cover;
+    if(left<.015)break;
+  }
+  // The eye of the storm.
+  float star=acos(clamp(dot(d,toEnd),-1.,1.));vec2 seen=rot2(uT*.9+star*17.)*((d.xy/-d.z-toEnd.xy/-toEnd.z)*30.);
+  vec4 whirl=grit(vec3(seen,uT*.4)),whirl2=grit(vec3(seen*2.7+whirl.yz,uT*.8));
+  vec3 eye=mix(body2,glow2,.45+.5*whirl.x)*(.35+1.5*smoothstep(.135,.03,star+.05*(whirl2.x-.5)))+glow2*1.6*smoothstep(.050,.012,star+.02*(whirl2.y-.5));
+  sum+=left*eye;
+  sum+=mix(body2,glow2,.45)*(.34*exp(-star*13.)+.05*exp(-star*4.));
+  for(int k=0;k<3;k++){vec3 l=normalize(uBolt[k].xyz-o);sum+=mix(body2,glow2,.6)*uBolt[k].w*.13*exp(-acos(clamp(dot(l,d),-1.,1.))*13.)*(.25+.75*left);}
+  return sum+glow2*embers(o,d,met,38.,.26)*.9;
 }
 `
-const walls=grit+`
-uniform float uT;
-uniform vec4 uFlash;
-uniform vec2 uHeat;
-uniform vec4 uGate[2];
-uniform vec3 deep,body,glow,deep2,body2,glow2;
+const disc=`
 varying vec3 vIn;
-varying float vHere;
+uniform vec4 uGate[2];
+uniform vec2 uOpen;
+vec3 surface(vec2 u){
+  int s=int(seat.x);float open=s==0?uOpen.x:uOpen.y;
+  if(open<.004)return vec3(0.,-60.,0.);
+  float a=u.x*6.28319,r=u.y*(${f(WIDE)}*min(1.,open)+1.7);
+  vIn=vec3(cos(a)*r,sin(a)*r,open);
+  return uGate[s].xyz+vec3(vIn.xy,0.);
+}
+`
+const door=world+`
 vec4 paint(Hit h){
-  bool storm=h.seat.x>.5;
-  float d=vIn.y,w=vIn.x,heat=storm?uHeat.y:uHeat.x;
-  vec2 round1=vec2(cos(w),sin(w));
-  // Streaks that are drawn in: long into the depth, so they turn as a screw.
-  float run=d*5.5+uT*(storm?1.3:2.6);
-  vec4 a=grit(vec3(round1*2.6,run*.16)),b=grit(vec3(round1*6.5+(a.xy-.5)*3.6,run*.26+a.z*1.2)),c=grit(vec3(round1*15.+(b.xy-.5)*4.2,run*.46+b.z*1.4)),e=grit(vec3(round1*34.+(c.xy-.5)*4.,run*.85+c.z*1.4));
-  float fold=.46*a.x+.30*b.x+.16*c.x+.08*e.x,crease=smoothstep(.62,.36,fold),rim=smoothstep(.0,.07,h.uv.y);
-  vec3 n=h.normal,toDeep=normalize(uGate[int(h.seat.x)].xyz+vec3(0.,1.,-${f(DEEP)}*.75)-h.pos);
-  vec3 col;
-  float cover=1.;
+  bool storm=h.seat.x>.5;int s=storm?1:0;
+  float open=vIn.z,turn=storm?-1.:1.,tm=uT;vec2 q=vIn.xy;float r=length(q)+1e-4;
+  // The rim is torn: matter that is flung round and never closes to a circle.
+  float a=atan(q.y,q.x);vec2 way=q/r,w=rot2(-turn*tm*2.6+r*.10)*way;
+  vec4 n1=grit(vec3(w*2.1,tm*1.3+h.seat.x*9.)),n2=grit(vec3(w*6.3+n1.yz,tm*2.6)),n3=grit(vec3(w*19.+n2.yz*1.4,tm*4.4));
+  float fresh=1.-smoothstep(.55,1.,open),torn=(n1.x-.5)*(1.5+3.4*fresh)+(n2.x-.5)*(.9+1.2*fresh)+(n3.x-.5)*.45,edge=${f(WIDE)}*open-r+torn;
+  if(edge<-1.1)discard;
+  vec3 far=h.pos-cameraPosition,d=normalize(far);
+  // From behind one looks into the same depth: a door has no back.
+  if(d.z>0.)d.z=-d.z;
+  // The air bends at the rim, and where something breaks through a ring runs out.
+  vec4 hit=uPierce[s];vec2 off=q-hit.xy;float ring=length(off)+1e-3,wave=hit.w*exp(-pow((ring-hit.z*25.)/1.6,2.))*exp(-hit.z*2.4);
+  d.xy+=way*.42*exp(-max(0.,edge)*1.25)+off/ring*wave*.42;
+  d.z=min(d.z,-.05);d=normalize(d);
+  vec3 o=vec3(q,0.),col=storm?gale(o,d):forge(o,d);
+  col*=smoothstep(0.,.5,edge+.4)*(1.+(s==0?.8:.25)*wave);
+  // Rim: fire that pours round, or current that jumps.
+  float band=exp(-max(0.,edge)*1.5)*smoothstep(-1.1,.1,edge),hot;
   if(storm){
-    // Black cloud in rolls, lit by the lightning at its bottom and by its own.
-    float lit=max(0.,.25+.75*dot(n,toDeep)),beat=floor(uT*13.),far=grit(vec3(beat*.37,2.,5.)).x,flick=smoothstep(.55,.9,far)*1.6+.35;
-    col=mix(vec3(.012,.017,.027),vec3(.120,.150,.205),smoothstep(.34,.70,fold));
-    col*=.45+1.25*lit;
-    col+=mix(body2,glow2,.35)*(lit*lit*(.12+.9*crease)*exp(-(1.-d)*1.7)*flick*2.6+.055*crease)*(.6+heat);
-    // Threads of current that crawl round the wall.
-    float j=grit(vec3(round1*3.+b.xy*.5,d*4.+beat*.41)).y,t1=smoothstep(.030,.004,abs(j-.5))*smoothstep(.5,.8,grit(vec3(round1*1.3,beat*.7)).x);
-    col+=mix(body2,glow2,.7)*t1*(1.+2.5*heat);
-    col+=glow2*.9*exp(-pow((1.-d)*7.,2.))*flick*(.3+heat);
+    // Black cloud that is torn round the edge, and current that glows through it.
+    float rag=smoothstep(.30,.70,band+.9*(n2.x-.5)+.5*(n3.x-.5));
+    col=mix(col,vec3(.006,.009,.016)+mix(deep2,body2,.6)*.10*n1.y,rag*.85)+mix(body2,glow2,.45)*band*band*(.25+1.5*smoothstep(.50,.78,n2.y))+vec3(.16,.42,1.05)*wave*(.15+1.15*smoothstep(.36,.70,n2.y));
   }else{
-    // Fire that turns: white in the depth, red folds, soot on the backs.
-    float vein=1.-abs(2.*b.w-1.),hot=(.16+.62*crease+.34*vein*vein+.62*(c.y-.5)+.55*(e.y-.5))*(.40+.80*pow(d,.6))*(.70+.42*heat);
-    vec3 fire=mix(vec3(.010,.005,.004),deep*.8+vec3(.16,.012,.0),smoothstep(.10,.34,hot));
-    fire=mix(fire,body*1.15,smoothstep(.34,.62,hot));
-    fire=mix(fire,glow*1.6,smoothstep(.62,.98,hot));
-    fire=mix(fire,mix(glow,vec3(1.),.5)*2.4,smoothstep(1.02,1.5,hot));
-    col=fire;
+    hot=.30+.95*band+.75*(n2.y-.5)+.5*(n3.y-.5);
+    col=mix(col,heated(hot)*1.25,smoothstep(.12,.62,band+.35*(n3.x-.5)))+mix(body,glow,.6)*wave*1.2;
   }
-  col+=(storm?mix(body2,glow2,.5):mix(body,glow,.4))*uFlash.w*.010*crease;
-  // At its mouth it frays into rags instead of ending in a circle.
-  float edge=h.uv.y*9.+1.1*(b.x-.5)+.9*(c.x-.5);
-  cover=smoothstep(.05,.75,edge)*smoothstep(0.,.10,vHere);
-  // Seen from behind it is no funnel of cloth: smoke covers its back, and it is
-  // torn away long before its end. Seen from the front it stays whole.
-  float back=smoothstep(-.05,.30,dot(normalize(vec3(normalize(h.pos.xy-uGate[int(h.seat.x)].xy),-.45)),normalize(cameraPosition-h.pos)));
-  float far1=d+.62*(a.x-.5)+.42*(b.x-.5)+.22*(c.x-.5);
-  col=mix(col,(storm?vec3(.020,.026,.038):vec3(.020,.015,.013))*(.6+1.2*fold)+col*.55*smoothstep(.50,.34,fold),back*.82);
-  vec3 stands=normalize(cameraPosition-uGate[int(h.seat.x)].xyz);
-  float aside=max(back,1.-smoothstep(.45,.80,stands.z));
-  cover*=1.-smoothstep(mix(.90,.14,aside),mix(1.02,.42,aside),far1)*mix(step(.8,d),1.,aside);
-  return vec4(col,cover);
+  col*=1.+1.3*fresh*band;
+  return vec4(col,smoothstep(-1.1,-.15,edge)*smoothstep(.004,.05,open));
 }
 `
 // Tongues on the rim of the wheel of fire. When the bird comes they are thrown
-// out at the lens, later they lick round it. seat: angle, start, layer, number.
+// out at the lens, else they lick round it. seat: angle, start, layer, number.
 const lick=grit+`
 uniform float life,uT;
 uniform vec4 uGate[2];
 uniform vec2 uOpen;
 vec3 wayOf(float v){
-  float s=uT-${f(bird)},born=exp(-max(0.,s)*1.7)*step(0.,s),a=seat.x+uT*.55+v*(.55+.35*trait.x)*(1.-.6*born),r=${f(WIDE)}*min(1.05,uOpen.x)*(1.-.10*seat.z)-v*(1.4+1.8*trait.y)*(1.-born)+born*v*(2.+3.*trait.x);
+  float s=uT-${f(bird)},born=exp(-max(0.,s)*1.7)*step(0.,s),a=seat.x+uT*.85+v*(.55+.35*trait.x)*(1.-.6*born),r=${f(WIDE)}*min(1.05,uOpen.x)*(1.-.10*seat.z)-v*(1.4+1.8*trait.y)*(1.-born)+born*v*(2.+3.*trait.x);
   return uGate[0].xyz+vec3(cos(a)*r,sin(a)*r+v*v*1.3,(.6+1.6*trait.z)*v+born*v*(9.+9.*trait.y))+wander(uT*.8-v*.7+trait.y*9.,seat.w*5.)*(.35+.9*born)*v;
 }
-float girthOf(float v){float s=uT-${f(bird)},born=exp(-max(0.,s)*1.7)*step(0.,s);return (.55+.55*trait.z+.9*born)*(.7+.5*v);}
+float girthOf(float v){float s=uT-${f(bird)},born=exp(-max(0.,s)*1.7)*step(0.,s);return (.42+.42*trait.z+1.0*born)*(.7+.5*v);}
 `
 const lickPower=`uniform float life,pattern,uT;
 uniform vec2 uOpen;
 float powerOf(vec4 seat,vec4 trait,float v){
   float s=uT-${f(bird)};
-  if(uOpen.x<.25||s<0.)return 0.;
-  warm=.22*exp(-s*1.4)-.05;
-  return smoothstep(.25,.7,uOpen.x)*(.72+.28*sin(uT*9.+seat.w*3.))*(1.-.35*v);
+  if(uOpen.x<.12)return 0.;
+  warm=s<0.?-.03:.22*exp(-s*1.4)-.05;
+  return smoothstep(.12,.6,uOpen.x)*(.72+.28*sin(uT*9.+seat.w*3.))*(1.-.35*v);
 }
 `
 export function castGates(group,{roll,uniforms,detail,sides=[0,1]}){
-  const own={...uniforms,uGrit:{value:gritTile()},uOpen:{value:[0,0]},uHeat:{value:[0,0]},uGate:uniforms.uMouth}
-  surface(group,{name:'Throats of the wheels',columns:detail.pick(88,56,32),rows:detail.pick(64,40,22),closed:true,transparent:true,order:1.5,uniforms:own,detail,shape:throat,paint:walls,copies:copiesOf(sides.length,i=>[[sides[i],0,0,0],[roll.next(),0,0,0]])})
+  const own={...uniforms,uGrit:{value:gritTile()},uOpen:{value:[0,0]},uGate:uniforms.uMouth,uPierce:{value:[0,1].map(()=>new Vector4(0,4,9,0))},uBolt:{value:[0,1,2].map(()=>new Vector4(0,0,-60,0))}}
+  const door1=surface(group,{name:'Doors in the wheels',columns:detail.pick(64,48,32),rows:2,flat:true,transparent:true,order:2.05,uniforms:own,detail,shape:disc,paint:door,copies:copiesOf(sides.length,i=>[[sides[i],0,0,0],[roll.next(),0,0,0]])})
+  Object.assign(door1.material.defines,{WALLS:detail.pick(30,20,12),FLAMES:detail.pick(16,9,4),CLOUDS:detail.pick(38,24,13),DEEPEST:f(DEEP)})
   if(sides.includes(0))tornFire(group,{name:'Tongues on the wheel of fire',uniforms:own,detail,way:lick,power:lickPower,long:2.4,run:44,torn:1.1,soot:.8,order:4,
     rows:Array.from({length:detail.pick(54,34,18)},(_,i)=>[[i*2.39996,0,i%3,i+1],[roll.next(),roll.next(),roll.next(),roll.next()]])})
-  return T=>{
-    own.uOpen.value[0]=sides.includes(0)?openOf(0,T):0;own.uOpen.value[1]=sides.includes(1)?openOf(1,T):0
-    own.uHeat.value[0]=.35+1.4*struck(bird,.55,T);own.uHeat.value[1]=.30+1.6*struck(dragon,.5,T)+.5*struck(bird+.12,.5,T)
-  }
+  return Object.assign(T=>{
+    const open=own.uOpen.value;open[0]=sides.includes(0)?openOf(0,T):0;open[1]=sides.includes(1)?openOf(1,T):0
+    door1.visible=open[0]>.004||open[1]>.004
+    if(!door1.visible)return
+    ;[bird,dragon].forEach((at,s)=>{const age=T-at-.17;own.uPierce.value[s].set(s?.2:-.2,5,Math.max(0,age),age>0&&age<1.6?1:0)})
+    const now=FLASHES.filter(([t])=>T>=t&&T<t+.7).slice(-3)
+    own.uBolt.value.forEach((b,k)=>{const q=now[k];if(!q){b.w=0;return}const age=T-q[0];b.set(q[1],q[2],q[3],q[4]*2.1*Math.min(1,age/.02)*(.75*Math.exp(-age*13)+.45*Math.exp(-age*5)*(.6+.4*Math.sin(age*97))))})
+  },{open:own.uOpen})
 }

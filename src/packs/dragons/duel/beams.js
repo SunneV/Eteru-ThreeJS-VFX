@@ -86,7 +86,8 @@ export function beams(group,{uniforms,detail}){
   surface(group,{name:'Beams of both powers',columns:detail.pick(24,16,9),rows:detail.pick(72,46,26),closed:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uFrom:from,uTo:to,uKindOf:kind},shape:beam,paint:beamPaint,copies:copiesOf(BEAMS*3,i=>[[i%BEAMS,Math.floor(i/BEAMS),0,0],[0,0,0,0]])})
   return list=>{for(let i=0;i<BEAMS;i++){
     const b=list[i]
-    if(!b){to.value[i].w=0;continue}
+    // Who does not shoot leaves nothing behind, wherever the clock was before.
+    if(!b){from.value[i].set(0,0,0,1);to.value[i].set(0,0,0,0);kind.value[i].set(0,0,0,1);continue}
     from.value[i].set(b.from.x,b.from.y,b.from.z,b.open);to.value[i].set(b.to.x,b.to.y,b.to.z,b.power);kind.value[i].set(b.s,b.age,b.wide,i)
   }}
 }

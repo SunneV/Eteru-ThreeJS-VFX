@@ -19,11 +19,12 @@ vec3 surface(vec2 q){
   vec4 a=texelFetch(uWays,ivec2(k,0),0),b=texelFetch(uWays,ivec2(k,1),0),c=texelFetch(uWays,ivec2(k,2),0);
   // It is a spark in the hand that throws it and grows on its way.
   float t=uT-a.w,u=t/b.w,big=c.w*(c.w>1.5?mix(.12,1.,smoothstep(0.,.42,u)):1.);
-  if(u<=0.||u>1.02||big<=0.)return vec3(0.,-99.,0.);
+  // What it hits ends the ball at once. Its flame still runs into that place.
+  if(u<=0.||t>b.w*1.02+(seat.y<.5?0.:seat.y<1.5?.30:.62)||big<=0.)return vec3(0.,-99.,0.);
   // It gets faster on its way; its flame hangs behind it.
   float l=seat.y,back=l<.5?.035:l<1.5?.30:.62,v=q.y,s=max(0.,t-back*v)/b.w,z1=min(1.,s*s*.55+s*.45),z2=min(1.,z1+.02);
   vec3 p=wayAt(a.xyz,b.xyz,c.xyz,z1),z=normalize(wayAt(a.xyz,b.xyz,c.xyz,z2+.001)-p+vec3(0.,1e-4,0.));
-  vV=v;vLeft=1.-smoothstep(.97,1.02,u);vKind=l;vBig=c.w;
+  vV=v;vLeft=l<.5?1.-smoothstep(.97,1.02,u):1.-smoothstep(b.w,b.w+back,t)*.7;vKind=l;vBig=c.w;
   // None passes right before the lens: there it would be a sheet over the picture.
   big*=smoothstep(3.5,11.,length((modelViewMatrix*vec4(p,1.)).xyz));
   if(big<=.001)return vec3(0.,-99.,0.);
@@ -41,7 +42,7 @@ vec3 surface(vec2 q){
     return p-z*(v-.35)*3.7*big+(x*cos(turn)+y*sin(turn))*cos(an)*w*big+(y*cos(turn)-x*sin(turn))*sin(an)*.05;
   }
   float n=grit(vec3(cos(an),sin(an)+seat.x,v*2.-uT*7.)).x;
-  float w=(l<1.5?.42:.17)*sqrt(min(1.,v*9.))*pow(max(0.,1.-v),.75)*(.5+n)*big*clamp((t-back*v)*9.,0.,1.);
+  float w=(l<1.5?.42:.17)*sqrt(min(1.,v*9.))*pow(max(0.,1.-v),.75)*(.5+n)*big*clamp((t-back*v)*9.,0.,1.)*clamp((1.-z1)*24.,0.,1.);
   p+=(grit(vec3(p*.20-vec3(0.,uT*.5,0.))).xyz-.5)*v*(l<1.5?.7:1.5);
   return p+(x*cos(an)+y*sin(an))*w;
 }
@@ -73,7 +74,7 @@ export function missiles(group,{uniforms,detail,list,round=false}){
   list.slice(0,many).forEach(({t,from,over,to,long,big=1},k)=>{data.set([...from.toArray(),t],k*4);data.set([...over.toArray(),long],(WIDTH+k)*4);data.set([...to.toArray(),big],(WIDTH*2+k)*4)})
   const ways=new DataTexture(data,WIDTH,3,RGBAFormat,FloatType);ways.minFilter=ways.magFilter=NearestFilter;ways.needsUpdate=true
   const mesh=surface(group,{name:round?'Comets':'Burning feathers',columns:round?detail.pick(28,18,10):detail.pick(8,6,4),rows:round?detail.pick(30,20,12):detail.pick(16,10,6),closed:true,transparent:true,premultiplied:true,order:6,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uWays:{value:ways}},shape,paint,copies:copiesOf(many*3,i=>[[Math.floor(i/3),i%3,0,0],[0,0,0,0]])})
-  return {tick(T){if(mesh?.isObject3D)mesh.visible=list.some(m=>T>m.t&&T<m.t+m.long*1.02)},dispose(){ways.dispose()}}
+  return {tick(T){if(mesh?.isObject3D)mesh.visible=list.some(m=>T>m.t&&T<m.t+m.long*1.02+.62)},dispose(){ways.dispose()}}
 }
 // Seven comets on the ward of the other mage, one on every beat.
 export const COMETS=Array.from({length:6},(_,k)=>comets+.1+.4*k)

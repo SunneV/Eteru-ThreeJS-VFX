@@ -1,0 +1,89 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Vector3} from 'three'
+import '../src/runtime.js'
+import {instantiate} from '../src/api/index.js'
+import {CHARGE,COMES,birdAt,dragonAt} from '../src/packs/dragons/duel/course.js'
+import {openOf,opensAt} from '../src/packs/dragons/duel/gates.js'
+import {DRAGON_LIVES,bakeDragon,lifeAt} from '../src/packs/dragons/duel/flights.js'
+import {DUEL,HOLD,STOP,filmAt,stillAt,storyAt} from '../src/packs/dragons/duel/score.js'
+import {cuts,shotAt} from '../src/packs/dragons/duel/shots.js'
+
+const scene=()=>JSON.parse(readFileSync(new URL('../scenes/duel-of-the-summons.scene.json',import.meta.url)))
+
+test('the story runs forward, stands still for one beat before the last blow and ends on time',()=>{
+  let last=storyAt(3.2)
+  for(let t=3.2;t<=DUEL.take;t+=1/60){const T=storyAt(t);assert.ok(T>=last-1e-9,`runs back at ${t.toFixed(2)}`);last=T}
+  assert.equal(storyAt(STOP+.01),storyAt(STOP+HOLD-.01))
+  assert.equal(stillAt(STOP-.01),-1)
+  assert.ok(Math.abs(stillAt(STOP+HOLD/2)-.5)<1e-6)
+  assert.ok(Math.abs(filmAt(DUEL.last)-DUEL.last-HOLD)<1e-3)
+  assert.ok(Math.abs(storyAt(DUEL.take)-DUEL.take)<.05)
+})
+
+test('the doors open once, never past their ring, and are shut before both rush',()=>{
+  for(const s of [0,1]){
+    assert.equal(openOf(s,opensAt(s)-.01),0)
+    assert.equal(openOf(s,DUEL.rushes+.7),0)
+    for(let T=opensAt(s);T<DUEL.rushes;T+=.02)assert.ok(openOf(s,T)<=1.02&&openOf(s,T)>=0,`side ${s} at ${T}`)
+    assert.ok(openOf(s,s?DUEL.dragon:DUEL.bird)>.85)
+  }
+})
+
+test('each comes out of the depth of its door without a jump and hangs before it',()=>{
+  for(const [at,born] of [[birdAt,DUEL.bird],[dragonAt,DUEL.dragon]]){
+    const p=new Vector3(),h=1/60,seen=[]
+    for(let T=born-COMES+.05;T<born+3;T+=h)seen.push(at(T,p).clone())
+    assert.ok(seen[0].z<-80,'far down')
+    for(let i=2;i<seen.length;i++){
+      const pull=seen[i].clone().sub(seen[i-1]).sub(seen[i-1].clone().sub(seen[i-2])).length()/h/h
+      assert.ok(pull<900,`${pull.toFixed(0)} m/s² at ${(born-COMES+.05+i*h).toFixed(2)}`)
+    }
+    assert.ok(at(born+1.45,new Vector3()).distanceTo(at(born+1.0,new Vector3()))<3,'hangs')
+  }
+})
+
+test('before the last blow both are as far apart as the sky is wide, and then faster than sound feels',()=>{
+  const gap=T=>birdAt(T,new Vector3()).distanceTo(dragonAt(T,new Vector3())),speed=(at,T)=>at(T+.02,new Vector3()).distanceTo(at(T-.02,new Vector3()))/.04
+  assert.ok(gap(CHARGE)>300)
+  for(const at of [birdAt,dragonAt])assert.ok(speed(at,DUEL.last-.1)>120)
+  assert.ok(gap(DUEL.last)<14)
+})
+
+test('the dragon that hardly moves does not spin',()=>{
+  const flights=DRAGON_LIVES.map(()=>null),nose=T=>{
+    const i=lifeAt(DRAGON_LIVES,T),life=DRAGON_LIVES[i],f=flights[i]??=bakeDragon(life),t=T-life.from
+    return f.point('chest',new Vector3(0,.05,1.45),t,new Vector3()).sub(f.point('chest',new Vector3(0,.05,.45),t,new Vector3())).normalize()
+  }
+  for(let T=DUEL.above+3;T<CHARGE;T+=.05){
+    const turns=nose(T-1/60).angleTo(nose(T+1/60))*30*180/Math.PI
+    assert.ok(turns<330,`${turns.toFixed(0)}°/s at ${T.toFixed(2)}`)
+  }
+})
+
+test('every cut has a camera that stands over the lake, also while the world stands still',()=>{
+  for(const t of [...cuts,STOP+.01,STOP+HOLD*.4,STOP+HOLD*.8]){
+    const v=shotAt(t+.001)
+    assert.ok([...v.eye,...v.aim,v.lens,v.bank].every(Number.isFinite),`at ${t}`)
+    assert.ok(v.eye[1]>.3&&v.lens>20&&v.lens<100)
+  }
+})
+
+test('an effect alone on a stage is heard by the picture, one among others is not',async t=>{
+  const one=await instantiate(scene())
+  t.after(()=>one.dispose())
+  one.update(STOP+.1)
+  assert.equal(one.getPostFx().impactInk,1)
+  one.update(filmAt(DUEL.last)+.12)
+  const post=one.getPostFx()
+  assert.equal(post.impactInk,0)
+  assert.ok(post.blur>.3&&post.contact.length===3&&post.ripple.radius>1)
+  one.update(20)
+  assert.equal(one.getPostFx().ripple,undefined)
+  const doc=scene();doc.actors.push({as:'other',use:'fx:419',at:[0,1]})
+  const two=await instantiate(doc)
+  t.after(()=>two.dispose())
+  two.update(filmAt(DUEL.last)+.12)
+  assert.equal(two.getPostFx().ripple,undefined)
+})

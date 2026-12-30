@@ -212,7 +212,7 @@ float powerOf(vec4 seat,vec4 trait,float v){
   return max(${from(LEAVES+.75,HITS-.3)},.8*smoothstep(${n2(SOARS+.12)},${n2(SOARS+.4)},T)*(1.-smoothstep(${n2(STOPS-.05)},${n2(STOPS+.04)},T)))*(.56-.30*v)*smoothstep(0.,.06,v);
 }
 `
-return {flight,quillEnd,birdFlame,birdPower,sunlit,feather,mantle,flame,head:headPose(flight+birdSpine,marks),headPaint:headPaint({...marks,sunlit,cryOf,trunk:birdBodyPaint})}
+return {flight,quillEnd,birdFlame,birdPower,sunlit,feather,mantle,flame,head:headPose(flight+birdSpine,{...marks,acted:!!acts}),headPaint:headPaint({...marks,sunlit,cryOf,trunk:birdBodyPaint})}
 }
 export const phoenixFigure=birdFigureOf(BIRD)
 

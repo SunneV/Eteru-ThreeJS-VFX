@@ -1,5 +1,5 @@
 import {Matrix4,Quaternion,Vector3} from 'three'
-import {DUEL,eased,swayed} from './score.js'
+import {DUEL,eased,phased,swayed} from './score.js'
 
 // The fall into the lake. Both hold each other, breast to breast, and are one
 // body that tumbles: up into the clouds, there it bites and presses her down on
@@ -35,23 +35,23 @@ function pair(T){
 export const windsAt=T=>turned(T)
 // It is the heavier one: she is thrown about more. s: -1 the bird, 1 the dragon.
 export const claws=s=>T=>{
-  pair(T);const t=T-L,d=(between(T)+.4*Math.sin(T*6.9)+.25*Math.sin(T*10.7))*(s<0?-.56:.44)
-  return [aside(T)+.7*Math.sin(T*4.7)+E.x*d,52+15*t-3.563*t*t+.5*Math.sin(T*5.9)+E.y*d,behind(T)+E.z*d]
+  pair(T);const t=T-L,d=(between(T)+.4*Math.sin(phased(T)*6.9)+.25*Math.sin(phased(T)*10.7))*(s<0?-.56:.44)
+  return [aside(T)+.7*Math.sin(phased(T)*4.7)+E.x*d,52+15*t-3.563*t*t+.5*Math.sin(phased(T)*5.9)+E.y*d,behind(T)+E.z*d]
 }
 // How much the pair and not its own flight decides how each lies in the air.
 export const gripped=T=>swayed(L-.32,L+.10,T)*(1-swayed(C+.05,C+.55,T))
 // They tear at each other: neither lies still in the grip.
-const pulls=(T,f)=>.62*Math.sin(T*5.3+f)+.38*Math.sin(T*8.9+f*2.3)
+const pulls=(t,f)=>.62*Math.sin(t*5.3+f)+.38*Math.sin(t*8.9+f*2.3)
 export function heldBird(T,out){
   pair(T);S.crossVectors(U,E)
   const loose=eased(KICKS,KICKS+.3,T)*(1-eased(SLAMS-.3,SLAMS,T))
   // Bent back by the bite, thrown forward by the kick.
   const bent=-.34*eased(BITES-.1,BITES+.2,T)*(1-eased(KICKS-.35,KICKS-.05,T))+.42*eased(KICKS-.1,KICKS+.12,T)*(1-eased(KICKS+.2,KICKS+.8,T))
-  return out.setFromRotationMatrix(M.makeBasis(S,U,E)).multiply(K.setFromAxisAngle(RIGHT,.17*pulls(T,0)+bent)).multiply(K.setFromAxisAngle(AHEAD,.22*pulls(T*.8,1.7))).multiply(K.setFromAxisAngle(ALONG,.9*loose*Math.sin((T-KICKS)*2.6)))
+  return out.setFromRotationMatrix(M.makeBasis(S,U,E)).multiply(K.setFromAxisAngle(RIGHT,.17*pulls(phased(T),0)+bent)).multiply(K.setFromAxisAngle(AHEAD,.22*pulls(phased(T)*.8,1.7))).multiply(K.setFromAxisAngle(ALONG,.9*loose*Math.sin((T-KICKS)*2.6)))
 }
 export function heldDragon(T,out){
   pair(T);S.crossVectors(E,U)
   // Off its feet it rolls once round itself before it has its wings again.
   const roll=2*Math.PI*swayed(KICKS+.02,SLAMS+.1,T)
-  return out.setFromRotationMatrix(M.makeBasis(S,E,U)).multiply(K.setFromAxisAngle(RIGHT,.20+.15*pulls(T,2.1)+.30*eased(BITES-.2,BITES,T)*(1-eased(BITES+.2,BITES+.6,T)))).multiply(K.setFromAxisAngle(AHEAD,roll+.2*pulls(T*.7,.4)))
+  return out.setFromRotationMatrix(M.makeBasis(S,E,U)).multiply(K.setFromAxisAngle(RIGHT,.20+.15*pulls(phased(T),2.1)+.30*eased(BITES-.2,BITES,T)*(1-eased(BITES+.2,BITES+.6,T)))).multiply(K.setFromAxisAngle(AHEAD,roll+.2*pulls(phased(T)*.7,.4)))
 }

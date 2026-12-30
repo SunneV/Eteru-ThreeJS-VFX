@@ -1,10 +1,10 @@
-import {BufferAttribute,PlaneGeometry,SphereGeometry,Vector3} from 'three'
+import {BufferAttribute,PlaneGeometry,Quaternion,SphereGeometry,Vector3} from 'three'
 import {buildGeometry} from '../geometry/index.js'
 import {flesh} from '../geometry/flesh.js'
 import {grit} from '../matter/grit.js'
 import {heat} from '../matter/fire.js'
 import {limb} from './solids.js'
-import {ENDS} from './birdBody.js'
+import {ENDS,SPITS} from './birdBody.js'
 
 // The head of the phoenix, an eagle's, and the neck and the trunk it sits on.
 // Skull, brow, cheeks, cere, both halves of the beak and the start of the neck
@@ -90,13 +90,25 @@ export function birdSkull(level){
 
 // The mouth of a grown bird, for whoever lets something come out of it: the
 // twin of `spineAt` and `headAt`. How far it flies stretched out (aim), draws
-// its breath, cries and turns its head. Metres of the bird round its shoulders.
-const from=new Vector3(),ahead=new Vector3(),over=new Vector3()
-export function mouthOf({aim=0,draws=0,cries=0,looks=0},out){
+// its breath, cries and turns its head, and what it spits at: [x, y, z in its own
+// space, how much]. Metres of the bird round its shoulders.
+const from=new Vector3(),ahead=new Vector3(),over=new Vector3(),goal=new Vector3(),bare=new Vector3(),swing=new Quaternion()
+export function mouthOf({aim=0,draws=0,cries=0,looks=0,spits=[0,1,0,0]},out){
   const mix=(a,b)=>a+(b-a)*aim,p=[mix(-.10,0)-.04*draws+.02*cries,mix(3.43,3.4)-.16*draws+.10*cries,mix(.09,.03)+.04*draws+.06*cries],b=[mix(.46,0)-.10*draws+.08*cries,mix(-.06,.44)-.24*draws+.36*cries,mix(.03,0)+.02*draws+.04*cries],a=looks*(1-aim)
   from.fromArray(p);ahead.set(b[0]*Math.cos(a),b[1]-.05*Math.abs(Math.sin(a)),b[2]+Math.abs(b[0])*Math.sin(a)).normalize()
-  over.set(0,1.02-aim,-.10-.92*aim).addScaledVector(ahead,-ahead.dot(over)).normalize()
-  return out.copy(from).addScaledVector(ahead,SIZE*1.62-.03).addScaledVector(over,-.42*SIZE).add(from.set(0,-2.3,0)).multiplyScalar(1.75).add(from.set(0,-.05,0))
+  over.set(0,1.02-aim,-.10-.92*aim)
+  const much=spits[3];let far=1.49,low=-.42
+  if(much>0){
+    goal.fromArray(spits).normalize();bare.copy(ahead);const a=bare.angleTo(goal),s=Math.sin(a),lean=much*SPITS.lean
+    if(s>.01)ahead.multiplyScalar(Math.sin(a-a*much)).addScaledVector(goal,Math.sin(a*much)).normalize()
+    over.applyQuaternion(swing.setFromUnitVectors(bare,ahead)).addScaledVector(ahead,-ahead.dot(over)).normalize()
+    ahead.addScaledVector(over,SPITS.tan*much).normalize()
+    from.x+=lean*spits[0];from.y+=lean*.7*Math.min(0,spits[1]);from.z+=lean*spits[2]
+    // Out of the middle between both jaws, from far inside.
+    const c=1/Math.hypot(1,SPITS.tan),deep=1.0;far+=(HINGE[2]+deep*c-far)*much;low+=(HINGE[1]-deep*SPITS.tan*c-low)*much
+  }
+  over.addScaledVector(ahead,-ahead.dot(over)).normalize()
+  return out.copy(from).addScaledVector(ahead,SIZE*far).addScaledVector(over,low*SIZE).add(from.set(0,-2.3,0)).multiplyScalar(1.75).add(from.set(0,-.05,0))
 }
 
 // GLSL. Needs `birdSpine` and `inWorld`. `skull` and `nape` turn a direction of
@@ -106,7 +118,7 @@ const vec3 HINGE=vec3(${text(HINGE)}),NAPE=vec3(${text(NAPE)}),DOWN=vec3(${text(
 struct Bearing{vec3 at;mat3 skull,nape;float size;};
 Bearing headAt(float T){
   float aim=flies(T);
-  vec3 o=spineAt(${f(SEAT)},T),z=normalize(spineAt(1.,T)-o),x=normalize(cross(normalize(vec3(0.,1.02-aim,-.10-.92*aim)),z));
+  vec3 o=spineAt(${f(SEAT)},T),z=normalize(spineAt(1.,T)-o),x=normalize(cross(normalize(overAt(T)),z));
   // The neck follows the spine below it. At rest: x, DOWN and the cross of both.
   vec3 down=normalize(spineAt(.665,T)-spineAt(.80,T)),a=normalize(x-down*dot(x,down));
   return Bearing(o,mat3(x,cross(z,x),z),mat3(a,down,cross(a,down)),${f(SIZE)}*stoutAt(T));
@@ -128,7 +140,7 @@ void pose(inout vec3 p,inout vec3 n){
   }
   Bearing b=headAt(T);
   // The jaw turns about its hinge.
-  float open=.03+.62*cryAt(T).y-${f(GAPE)},c=cos(open),s=sin(open);
+  float open=.03+.62*${shown.acted?'max(cryAt(T).y,.8*bodyAt(T,4).w)':'cryAt(T).y'}-${f(GAPE)},c=cos(open),s=sin(open);
   vec3 q=p-HINGE,jaw=HINGE+vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c),jn=vec3(n.x,n.y*c-n.z*s,n.y*s+n.z*c);
   n=normalize(birdTurned(T,b.skull*(rim.x*n+rim.y*jn)+rim.z*turnedNape(b,n)));
   p=inWorld(rim.x*headed(b,p,0.)+rim.y*headed(b,jaw,0.)+rim.z*headed(b,p,1.),T);

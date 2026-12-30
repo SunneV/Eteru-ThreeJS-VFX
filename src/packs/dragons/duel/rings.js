@@ -198,6 +198,10 @@ export function castRings(group,{roll,plan,uniforms,detail,sides=[0,1]}){
 const pace=track([[0,0],[meets,0],[meets+.05,.10],[meets+.8,.42],[hushes,1.5],[hushes+.15,1.6],[bird,.9],[bird+1.4,.30],[rushes,.24],[hitA,.30],[five,.55],[five+.3,.95],[crash,1.9],[take,1.9]])
 const STEP=1/60,turned=[0];for(let t=0;t<take;t+=STEP)turned.push(turned.at(-1)+pace(t)*STEP)
 export const wheelTurn=T=>{const x=held(T/take)*(turned.length-2),i=Math.floor(x);return mix(turned[i],turned[i+1],x-i)}
+// Before one comes through the door the two free rings lie down on the lake round
+// the mage, one within the other, and nothing crosses the look into the depth.
+const LINED=[bird,DUEL.dragon],plane=new Quaternion(),raw=new Quaternion()
+export const linedUp=(storm,T)=>eased(LINED[storm]-3.9,LINED[storm]-3.0,T)*(1-eased(LINED[storm]+1.9,LINED[storm]+3.2,T))
 const X=new Vector3(1,0,0),Y=new Vector3(0,1,0),Z=new Vector3(0,0,1)
 // How bright the grooves are. Before the birth all light is drawn out of them.
 export const powerOf=T=>(.42+.30*eased(builds,meets,T)+.45*eased(meets,hushes,T))*(1-.97*eased(hushes,hushes+.12,T)*(1-eased(bird-.02,bird+.04,T)))
@@ -205,7 +209,7 @@ export const powerOf=T=>(.42+.30*eased(builds,meets,T)+.45*eased(meets,hushes,T)
 // Where a ring is, how it lies and turns: k 0 to 3 from the smallest, 4 the
 // stone under the mage. storm: 0 or 1.
 export function ringPose(plan){
-  const q=new Quaternion(),out={at:new Vector3(),turn:new Quaternion(),spin:0,power:0,burst:99,crack:0},way=plan.turn
+  const flips=[0,1].map(()=>[]),q=new Quaternion(),out={at:new Vector3(),turn:new Quaternion(),spin:0,power:0,burst:99,crack:0},way=plan.turn
   return (k,storm,T)=>{
     const s=storm?1:-1,x=s*PITCH,wheel=wheelTurn(T)*way,rise=eased(builds+BEAT*2*(k-1)+.75,builds+BEAT*2*(k-1)+1.7,T),free=Math.max(0,T-builds)
     out.power=powerOf(T);out.burst=k===4?999:crash+.03*(3-k);out.crack=k===4?0:held(.75*eased(five+2,crash,T)+.35*eased(hitA,five,T))*(k===0?.6:1)
@@ -221,6 +225,13 @@ export function ringPose(plan){
       const flat=-Math.PI/2,own=k===1?1:-1
       out.at.set(x,mix(.45,k===1?3.3:3.9,rise),k===1?0:-.6)
       out.turn.setFromAxisAngle(Y,own*s*(.25+.16*free*rise+.45*wheelTurn(T))).multiply(q.setFromAxisAngle(X,mix(flat,flat+own*(k===1?.62:1.08),rise)))
+      const lined=linedUp(storm,T)
+      if(lined>0){
+        // It takes the nearer of both faces, chosen once.
+        const flip=flips[storm][k]??=(()=>{const t=LINED[storm]-3.4;raw.setFromAxisAngle(Y,own*s*(.25+.16*(t-builds)+.45*wheelTurn(t))).multiply(q.setFromAxisAngle(X,flat+own*(k===1?.62:1.08)));return raw.angleTo(plane.setFromAxisAngle(X,-Math.PI/2))<=raw.angleTo(q.setFromAxisAngle(X,Math.PI/2))})()
+        plane.setFromAxisAngle(X,flip?-Math.PI/2:Math.PI/2)
+        out.turn.slerp(plane,lined);out.at.z=mix(out.at.z,0,lined);out.at.y=mix(out.at.y,k===1?.34:.62,lined)
+      }
       out.spin=own*way*s*(.2*free+1.7*wheelTurn(T)/GOLD**(k-2))
     }else{
       // The great wheel stands up out of the lake behind the mage and is

@@ -5,9 +5,13 @@ import {duelBird,duelDragon} from './creatures.js'
 import {HITS,clashAt,dragonAt,middle} from './flights.js'
 import {lastLight} from './ember.js'
 import {castGates,openOf} from './gates.js'
+import {grinding} from './grind.js'
+import {whirlUniforms} from './hidden.js'
+import {lances} from './lance.js'
+import {nova} from './nova.js'
 import {duelists} from './mages.js'
 import {castRings,powerOf} from './rings.js'
-import {DUEL,PITCH,dark,eased,held,planOf,storyAt,struck} from './score.js'
+import {DUEL,PITCH,dark,eased,held,planOf,stillAt,storyAt,struck} from './score.js'
 import {shotAt} from './shots.js'
 import {glowsOf} from './water.js'
 import {REBIRTH} from './course.js'
@@ -25,9 +29,12 @@ function pictureOf(T){
   const now=blows.filter(([t])=>T>=t&&T<t+1.4),boom=now.reduce((n,[t,k])=>Math.max(n,Math.min(1,k*1.4)*struck(t,.24,T)),0)
   return {exposureBoost:now.reduce((n,[t,k])=>n*blind(t,k),1),bloomSpike:now.reduce((n,[t,k])=>n+.34*k*Math.exp(-(((T-t-.02)/.09)**2)),0),
     // The light goes out of the picture while a great blow is drawn in.
-    hush:Math.max(.88*dark(T),lull(sweeps-.7,sweeps-.02,.45),lull(flames-.5,flames+.3,.4),lull(five-.7,five-.1,.4),lull(crash-.9,crash-.06,.55),lull(widens-1.5,widens-.03,.62),lull(gears-.5,gears-.03,.45),lull(bursts-.5,bursts-.02,.72),.80*eased(bursts+1.6,bursts+2.6,T)*(1-eased(reborn-.12,reborn,T)),lull(last-1.2,last-.02,.60),...HEAVY.map(t=>lull(t-.42,t-.03,.42)),.55*eased(last+1.9,one+.3,T)),
+    hush:Math.max(.80*dark(T),.60*eased(dragon-1.2,dragon-.7,T)*(1-eased(dragon-.06,dragon,T)),lull(sweeps-.7,sweeps-.02,.45),lull(flames-.5,flames+.3,.4),lull(five-.7,five-.1,.4),lull(crash-.9,crash-.06,.55),lull(widens-1.5,widens-.03,.62),lull(gears-.5,gears-.03,.45),lull(bursts-.5,bursts-.02,.72),.80*eased(bursts+1.6,bursts+2.6,T)*(1-eased(reborn-.12,reborn,T)),lull(last-1.2,last-.02,.60),...HEAVY.map(t=>lull(t-.42,t-.03,.42)),.55*eased(last+1.9,one+.3,T)),
     blur:.9*boom,contact:middle(T,place).toArray()}
 }
+// The beat in which the world stands still is drawn with a brush: white on black,
+// black on white, and white once more, before the light tears the paper.
+const inked=u=>u<0?{}:{impactInk:1,inkFlip:u>=.25&&u<.55?1:0,blur:.9,hush:0,exposureBoost:1,bloomSpike:0,whiteout:eased(.93,1,u)}
 // It is black: where no blow lights it, the sky behind it does, as an edge.
 const rim=new Vector4(),far1=new Vector3()
 const rimmed=(T,lamp)=>{
@@ -40,27 +47,29 @@ export function renderDuel(root,recipe){
   const [deep2,body2,glow2]=(recipe.stormColors??STORM).map(c=>({value:new Color(c)}))
   const mouths=[new Vector4(-PITCH,1.2,-4.2,0),new Vector4(PITCH,1.2,-4.2,0)],flash=new Vector4(0,8,0,0),life={value:0}
   const uniforms={...a.uniforms,life,deep2,body2,glow2,uT:{value:0},uMouth:{value:mouths},uFlash:{value:flash},uTint:{value:new Color(1,1,1)}}
+  Object.assign(uniforms,whirlUniforms(uniforms.uT))
   const cold={...uniforms,deep:deep2,body:body2,glow:glow2}
-  const rings=castRings(group,{roll,plan,uniforms,detail}),mages=duelists(group,{uniforms,detail,signs:rings.signs}),gates=castGates(group,{roll,uniforms,detail})
+  const rings=castRings(group,{roll,plan,uniforms,detail}),mages=duelists(group,{uniforms,detail,signs:rings.signs}),gates=castGates(group,{roll,uniforms,detail}),grinds=grinding(group,{roll,plan,uniforms,detail,open:gates.open})
   const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm}),clash=castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckBy:air.struckAt})
   lastLight(group,{roll,uniforms,detail})
+  const rush=lances(group,{roll,uniforms,detail}),goes=nova(group,{roll,uniforms,detail})
   const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(REBIRTH[0],8,REBIRTH[1]),34]].sort((p,q)=>p[0]-q[0])
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
-    const T=storyAt(held(t*pace/take)*take)
+    const film=held(t*pace/take)*take,T=storyAt(film),still=stillAt(film)
     uniforms.uT.value=T;life.value=T/take
     const power=powerOf(T)*(1-eased(crash,crash+.6,T))
-    mouths[0].w=(power*.8+4.5*openOf(0,T)*(T<cries?1:.6))*force;mouths[1].w=(power*.8+2.8*openOf(1,T)*(1+struck(dragon,.4,T)))*force
+    mouths[0].w=(power*.8+5.5*openOf(0,T)*(T<cries?1:.6)*(1+.8*struck(bird,.4,T)))*force;mouths[1].w=(power*.8+4.2*openOf(1,T)*(T<cries?1:.6)*(1+struck(dragon,.4,T)))*force
     const {flash:lamp,one,hue}=air.tick(T)
     if(T<crash+4)rings.tick(T,rings.pose)
-    mages.tick(T);gates(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
+    mages.tick(T);gates(T);grinds(T);rush(T);goes(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
     root.userData.water={...clash.tick(T,force),under:eased(above-.3,above+.5,T)*(1-eased(last+1,last+1.3,T)),below:glowsOf(T),lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
     // One lamp of the stage stands where the strongest light is.
     root.userData.light={position:[one.x,one.y,one.z],intensity:(6-5*Math.max(dark(T),eased(last+1.8,fades+1.2,T))+Math.min(16,one.w)*34)*force,distance:260,color:hue.getHex(),air:false}
     // Each blow bends the picture a little, and only once its ring stands clear
     // of those who strike: a narrow or a strong one would be a ball of glass.
     const shock=shocks.findLast(s=>T>s[0]&&T<s[0]+.9),age=shock?T-shock[0]:0,ring=shock?shock[2]*(1-Math.exp(-age*3.2)):0
-    root.userData.picture={...pictureOf(T),ripple:shock&&{at:shock[1].toArray(),radius:ring,power:.060*held((ring-4)/9)*(1-age/.9)**1.6}}
+    root.userData.picture={...pictureOf(T),...inked(still),ripple:shock&&{even:true,at:shock[1].toArray(),radius:ring,power:.060*held((ring-4)/9)*(1-age/.9)**1.6}}
   }
   tick.dispose=()=>{a.tick.dispose();for(const part of [rings,mages,phoenix,wyrm,clash])part.dispose()}
   return tick

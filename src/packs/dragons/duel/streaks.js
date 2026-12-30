@@ -4,6 +4,7 @@ import {grit,gritTile} from '../../../core/matter/grit.js'
 import {both} from '../marched.js'
 import {birdAt,birdGrown,dragonAt,dragonGrown} from './flights.js'
 import {speedOf} from './course.js'
+import {hides} from './hidden.js'
 import {eased} from './score.js'
 
 // Who is fast enough is a shot: the air in front of it is pressed to a glowing
@@ -87,7 +88,7 @@ export function streaks(group,{uniforms,detail}){
   const spine={value:Array.from({length:POINTS*2},()=>new Vector4())},big={value:new Vector2(1,1)},v=new Vector3()
   // The line behind the dragon is a bolt: a film draws it once, sharp, and does not smear it.
   for(const [name,seats] of [['Shots of fire and storm',[[0,0],[0,1],[1,1],[0,2],[1,2]]],['Lightning behind the dragon',[[1,0]]]])
-    surface(group,{name,columns:detail.pick(22,14,8),rows:detail.pick(170,84,36),closed:true,transparent:true,blending:AdditiveBlending,order:6.1,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uSpine:spine,uBig:big},shape,paint,copies:copiesOf(seats.length,i=>[[...seats[i],0,0],[0,0,0,0]])})
+    hides(surface(group,{name,columns:detail.pick(22,14,8),rows:detail.pick(170,84,36),closed:true,transparent:true,blending:AdditiveBlending,order:6.1,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uSpine:spine,uBig:big},shape,paint,copies:copiesOf(seats.length,i=>[[...seats[i],0,0],[0,0,0,0]])}),uniforms)
   // alive(s, T): how much of it there is to be seen.
   return (T,alive)=>{
     big.value.x=birdGrown(T);big.value.y=dragonGrown(T)

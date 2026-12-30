@@ -1,5 +1,6 @@
 import {Group,Vector2,Vector3,Vector4} from 'three'
 import {marched} from '../marched.js'
+import {hiddenCode} from './hidden.js'
 import {CLOUDS,vortexCode,vortexTable} from './vortex.js'
 import {whirled} from './whirled.js'
 
@@ -10,12 +11,10 @@ import {whirled} from './whirled.js'
 // to the core, inside of a torn veil, round a hollow that burns. At its foot
 // boils a wreath of spray, above it the clouds are drawn down to it.
 const TOP=84,REACH=84
-const paint=vortexCode+`
+const paint=vortexCode+hiddenCode.replace('uniform float uWhirlT;\n','').replace(/uWhirlT/g,'uT')+`
 uniform vec4 uFlash;
 uniform vec3 uTint;
-// How far it has come down, how hard it burns, how far it is torn.
-uniform vec4 uStorm;
-uniform vec2 uFoot;
+// uStorm: how far it has come down, how hard it burns, how far it is torn.
 // Who flies near it: place, and how far the air gives way.
 uniform vec4 uGuest[2];
 float fold(float x){return 1.-min(1.,abs(2.*x-1.)*1.6);}
@@ -95,6 +94,8 @@ float clear1(vec3 p){
 void main(){
   vec3 d;vec2 way=through1(d);
   if(way.y<=way.x)discard;
+  // Who flies before it is not lost in its haze, who flies behind it is.
+  float before1=uGuest[0].w>.1?1.-smoothstep(.0,.35,behindWhirl(vEye,uGuest[0].xyz)):0.;
   float grain=dither(),veil=1.,x=way.x+.7*grain,far=.35;
   vec3 light=vec3(0.),fire=mix(body,glow,.30),volt=mix(body2,glow2,.35);
   for(int i=0;i<STEPS;i++){
@@ -105,9 +106,7 @@ void main(){
     float size=girth(q.y),pace=mix(size*.105,1.9,smoothstep(1.,2.4,length(q.xz-uFoot-rope(q.y))/size))*(1.+.9*float(i)/float(STEPS))*PACE;
     // The step that lands in it is taken from inside of it, not before it.
     Air air=airOf(q,1.);
-    // Her wings are drawn over the whirl. Vapour before her body would leave them
-    // without one, so between the lens and her there is next to none.
-    if(uGuest[0].w>.1){vec3 g=uGuest[0].xyz-vEye;float to=dot(g,d),off=length(g-d*to)/(uGuest[0].w*.66);air.rho*=1.-.95*exp(-off*off*1.4)*smoothstep(to+uGuest[0].w,to+uGuest[0].w*.3,x);}
+    if(before1>.01){vec3 g=uGuest[0].xyz-vEye;float to=dot(g,d),off=length(g-d*to)/(uGuest[0].w*.66);air.rho*=1.-.95*before1*exp(-off*off*1.4)*smoothstep(to+uGuest[0].w,to+uGuest[0].w*.3,x);}
     // The clouds make way for the lens.
     air.rho*=mix(1.,smoothstep(5.,34.,x),max(0.,air.kind-1.));
     if(air.rho>.012){
@@ -151,15 +150,15 @@ void main(){
 // (T, {down, burns, torn, guests}): 0 to 1 how far it has come down, burns and
 // is torn apart, and the places of those that fly near it. at: [x, z] of its foot.
 export function tornado(group,{roll,uniforms,detail,at}){
-  const guests=[new Vector4(),new Vector4()],state=new Vector4(),root=new Group(),own={uWays:{value:vortexTable()},uStorm:{value:state},uFoot:{value:new Vector2(...at)},uGuest:{value:guests}}
+  const guests=[new Vector4(),new Vector4()],root=new Group(),own={uWays:{value:vortexTable()},uStorm:uniforms.uStorm??{value:new Vector4()},uFoot:{value:new Vector2(...at)},uGuest:{value:guests}},state=own.uStorm.value
   const {mesh,reset,span,fit}=marched(root,{name:'Tornado of fire and storm',order:2.1,steps:detail.pick(78,46,24),uniforms,own,paint}),low=new Vector3(at[0]-REACH,0,at[1]-REACH),high=new Vector3(at[0]+REACH,TOP,at[1]+REACH)
   mesh.material.defines.PACE=detail.pick('1.','1.5','2.4')
   root.name='The whirl';group.add(root)
   whirled(root,{roll,uniforms:{...uniforms,...own},detail})
   return ({down,burns=1,torn=0,near=[]})=>{
     root.visible=down>.02&&torn<.98
-    if(!root.visible)return
     state.set(down,burns,torn,0)
+    if(!root.visible)return
     guests.forEach((g,i)=>{const p=near[i];if(p)g.set(p.x,p.y,p.z,p.w);else g.set(0,0,0,0)})
     reset();span(low,high);fit()
   }

@@ -7,6 +7,9 @@ import {BIRD} from './birdPath.js'
 // from the root of the tail (0) to the tip of the beak (1).
 // The neck ends inside of the skull.
 export const ENDS=.83
+// Who spits holds its skull above the way of what comes out by this much (tangent),
+// and stretches its neck there by `lean` metres of the bird.
+export const SPITS={tan:.445,lean:.24}
 const f=x=>x.toFixed(2)
 // `acts` replaces the turns of the head and the moments of a cry, see birdPath.js.
 export function birdBodyOf({take:TAKE,rises:RISES,opens:OPENS,cries:CRIES,leaves:LEAVES,hits:HITS},acts){
@@ -18,6 +21,18 @@ float stoutAt(float T){return mix(1.,1.75,smoothstep(${f(OPENS)},${f(OPENS+.7)},
 ${acts?.looks??`float looksAt(float T){
   return 1.15*smoothstep(4.72,4.98,T)*(1.-smoothstep(5.45,5.68,T))+.75*smoothstep(10.95,11.15,T)*(1.-smoothstep(${f(CRIES-.6)},${f(CRIES-.3)},T));
 }`}
+${acts?`// It spits at something: the head turns there on the shortest way, and because
+// what it spits runs out between its jaws, the skull is held a little above it.
+vec3 bare,bound;
+vec3 swung(vec3 v,vec3 a,vec3 b){float c=dot(a,b);vec3 x=cross(a,b);return v*c+cross(x,v)+x*dot(x,v)/(1.+max(c,-.98));}
+vec3 spitting(vec3 b1,vec3 over,vec4 to){
+  bare=normalize(b1);
+  float a=acos(clamp(dot(bare,to.xyz),-1.,1.)),s=sin(a);
+  bound=s<.01?bare:normalize(bare*sin(a-a*to.w)+to.xyz*sin(a*to.w));
+  over=swung(over,bare,bound);over=normalize(over-bound*dot(over,bound));
+  return bound=normalize(bound+over*${SPITS.tan}*to.w);
+}
+vec3 overAt(float T){float aim=flies(T);return swung(vec3(0.,1.02-aim,-.10-.92*aim),bare,bound);}`:'vec3 overAt(float T){float aim=flies(T);return vec3(0.,1.02-aim,-.10-.92*aim);}'}
 vec3 spineAt(float v,float T){
   float aim=flies(T),bow=1.-smoothstep(${f(OPENS)},${f(OPENS+.45)},T),h=heading;
   vec3 P[7];
@@ -38,7 +53,10 @@ vec3 spineAt(float v,float T){
   float a=looksAt(T)*calm*h;
   vec3 b1=P[6]-P[5];
   P[6]=P[5]+vec3(b1.x*cos(a),b1.y-.05*abs(sin(a)),b1.z+abs(b1.x)*sin(a));
-  float g=clamp(v,0.,1.)*6.,i=min(5.,floor(g)),u=g-i;
+${acts?`  vec4 to=bodyAt(T,4);b1=P[6]-P[5];to.xyz=normalize(to.xyz+vec3(0.,1e-5,0.));
+  vec3 out1=spitting(b1,vec3(0.,1.02-aim,-.10-.92*aim),to)*length(b1),lean=to.w*vec3(to.x,.7*min(0.,to.y),to.z)*${SPITS.lean};
+  P[4]+=lean*.35;P[5]+=lean;P[6]=P[5]+out1;
+`:''}  float g=clamp(v,0.,1.)*6.,i=min(5.,floor(g)),u=g-i;
   int n=int(i);
   vec3 p0=P[max(0,n-1)],p1=P[n],p2=P[n+1],p3=P[min(6,n+2)];
   const vec3 S=vec3(0.,2.3,0.);

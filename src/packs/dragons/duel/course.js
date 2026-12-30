@@ -1,7 +1,8 @@
 import {girth} from './vortex.js'
 import {Vector3} from 'three'
-import {DUEL,eased,held,mix} from './score.js'
+import {DUEL,eased,held,mix,phased} from './score.js'
 import {claws} from './fall.js'
+import {GATE,tunnelAt} from './tunnel.js'
 
 // Where the two are, second by second of the story, in metres of the lake. The
 // fire keeps the left, the storm the right half. A mark is [second, [x, y, z],
@@ -10,10 +11,18 @@ import {claws} from './fall.js'
 // a bend and falls from there into the next thing. They strike in passing and
 // fly on: no blow turns a way round on the spot.
 const {bird,dragon,faces,rushes,hitA,hitB,hitC,pierces,flames,breaks,five,locks,crash,duels,widens,gears,bursts,reborn,drinks,last,again,winds,above,gathers2}=DUEL
-// The last rush: from where each stands, two hundred metres apart, straight at
-// the other, slow at first and then faster all the way.
-export const CHARGE=last-3.1
-const charge=s=>T=>{const u=(T-CHARGE)/(last-CHARGE);return [s*(104.5-102*u**2.4),118-6*u*u+2.4*Math.sin(u*8)*(1-u),-61.5+1.5*u+s*7*Math.sin(u*6.28)*(1-u)]}
+// Apart over the clouds each comes round in one wide bow: out on the near side,
+// back on the far one. There it throws its wings open and hangs, and from there it
+// rushes. It never stands: whoever has no speed has no direction either, and spins.
+// [from, to, how far out, middle and half of the bow in depth].
+export const CHARGE=last-2.7
+export const WHEELS=[{from:above+2.55,to:above+4.2,x:178,z:-36,r:20},{from:above+3.4,to:above+5.25,x:192,z:-38,r:20.5}]
+const OPEN=.5,CREEPS=3.2
+const wheel=(s,{from,to,x,z,r})=>T=>{const u=(T-from)/(to-from),a=Math.PI*(1.24*u-.24*u*u);return [s*(x+r*Math.sin(a)),126.5+5*Math.sin(a)-8*u*u,z+r*Math.cos(a)]}
+const stands=({to,x})=>x-5.4-CREEPS*(CHARGE-to-OPEN)
+const hangs=(s,own)=>T=>[s*(stands(own)+CREEPS*(CHARGE-T)),118.4+.9*Math.sin((T-CHARGE)*2.2)+1.1*eased(own.to+1.1,own.to+.3,T),own.z-own.r-.5*Math.sin((T-CHARGE)*1.9)]
+// The last rush, straight at the other, slow at first and then faster all the way.
+const charge=(s,own)=>T=>{const u=(T-CHARGE)/(last-CHARGE),w=eased(.12,.62,u),slow=CREEPS*(last-CHARGE);return [s*(stands(own)-slow*u-(stands(own)-2.5-slow)*(.24*u**1.6+.76*u**3.6)),118.4-6.4*u*u+w*1.8*Math.sin(u*8)*(1-u),mix(own.z-own.r,-60,u*u*(3-2*u))+s*w*3*Math.sin(u*6.28)*(1-u)]}
 const list=(from,to,step,at)=>{const n=Math.round((to-from)/step);return Array.from({length:n+1},(_,i)=>{const T=from+(to-from)*i/n;return [T,at(T)]})}
 // Blow after blow on one great bow through the sky: both wind themselves round
 // it like two strands and cross at every one.
@@ -28,11 +37,11 @@ const braid=(places,times,s,wide)=>places.flatMap(([x,y,z],i)=>{
 // Round each other while they shoot: past each beam with a roll.
 const roundAt=T=>-.12+.028*(T-widens)+6.0832*(eased(duels-1.2,gathers2+1.6,T)-1)
 // Whoever strains or waits treads the air: a slow wheel, never a stop.
-const treads=(T,s,quick,wide)=>[wide*Math.sin(T*quick+s*1.3),wide*1.15*Math.cos(T*quick+s*1.3)]
+const treads=(T,s,quick,wide)=>[wide*Math.sin(phased(T)*quick+s*1.3),wide*1.15*Math.cos(phased(T)*quick+s*1.3)]
 const orbit=s=>T=>{const a=roundAt(T),[y,z]=treads(T,s,1.35,4.6),w=eased(gathers2-.5,gathers2+1.5,T),r=mix(40,78,eased(gathers2-1.5,gathers2+2.4,T))-3*Math.sin((T-duels)*3.93);return [s*r*Math.cos(a)*1.0,35+s*6*Math.sin((T-duels)*3.93+.6)*(1-eased(gathers2-.8,gathers2+.6,T))+w*y,-12-s*r*.52*Math.sin(a)+w*z]}
 // Drawn in by the whirl between them, driven back by the second gear, and drawn
 // in once more, helpless, before all of it goes off.
-const strain=s=>T=>{const a=roundAt(T),[y,z]=treads(T,s,1.35,4.6),r=78-15*eased(widens,gears-1,T)+9*eased(gears-.1,gears+2.5,T)-22*eased(bursts-3.4,bursts+.2,T)+1.4*Math.sin(T*1.45+s);return [s*r*Math.cos(a),35+y+3*eased(gears,gears+3,T)*s,-12-s*r*.52*Math.sin(a)+z]}
+const strain=s=>T=>{const a=roundAt(T),[y,z]=treads(T,s,1.35,4.6),r=78-15*eased(widens,gears-1,T)+9*eased(gears-.1,gears+2.5,T)-22*eased(bursts-3.4,bursts+.2,T)+1.4*Math.sin(phased(T)*1.45+s);return [s*r*Math.cos(a),35+y+3*eased(gears,gears+3,T)*s,-12-s*r*.52*Math.sin(a)+z]}
 const waits=s=>T=>{const [y,z]=treads(T,s,1.5,5);return [s*(54+2.4*Math.sin((T-faces)*1.1)),31+y,2+z*1.2]}
 // Up round the tornado, against each other: they meet on every bar, in front of
 // it and behind it.
@@ -42,8 +51,14 @@ const climb=s=>T=>{const t=T-winds,a=Math.PI/2+s*WIND*t,y=27+44*held(t/12.8)**1.
 // Where she falls into the lake, burns under it and comes out of it again: one place.
 export const REBIRTH=[-50,-6]
 const five5=[five,five+.6,five+1.2,five+1.8,five+2.4,locks],later=[again,again+1.6,again+3.2,again+4.8,winds]
-const fire=[[bird-.6,[-14.7,4.2,-29]],[bird-.2,[-14.7,4.5,-21]],[bird,[-14.5,5.2,-12]],[bird+.25,[-13.6,7,-1]],[bird+.6,[-9,12,10]],[bird+1.05,[2,20,17]],[bird+1.7,[18,29,8]],[bird+2.5,[19,36,-16]],[bird+3.4,[-4,38,-36]],[bird+4.4,[-34,33,-34]],[bird+5.4,[-52,26,-10]],[bird+6.4,[-44,23,17]],
-  [bird+7.4,[-20,27,28]],[bird+8.4,[2,35,16]],[bird+9.4,[-2,41,-12]],[bird+10.4,[-26,38,-28]],[bird+11.5,[-50,31,-18]],...list(faces,faces+4.4,.4,waits(-1)),[rushes+.1,[-55,33.4,0],[34,-1,1]],[hitA,[-2.7,30,0],[104,-4,-10]],[hitA+.42,[33,31,-9]],[hitA+.95,[49,39,-31]],[hitA+1.5,[22,48,-54]],[hitA+2.1,[-19,36,-61]],[hitA+2.65,[-37,14,-43]],[hitB,[-2,5.6,-12],[80,5,40]],[hitB+.5,[31,16,7]],[hitB+1.1,[50,36,4]],[hitB+1.8,[46,56,-16]],[hitC-.6,[28,62,-24]],[hitC,[1.6,45,-6],[-56,-40,28]],[hitC+.5,[-22,36,10]],
+// Out of the depth behind its door, along the middle of its way, as fast as they
+// come out of it: `t` seconds before that. They are first seen before the light at its end.
+export const COMES=3.2
+const depths=(s,quick,more,x,y)=>t=>{const z=-(s?11:12)-quick*t-more*t*t,[a,,b]=tunnelAt(s,z-GATE[2]);return [x+a,y+b+.4*Math.sin(t*3.1)*held(t),z]}
+const fire=[...list(-COMES,-.2,.2,T=>depths(0,33,2.9,-12.6,7.2)(-T)).map(([t,p])=>[bird+t,p]),[bird,[-12.6,7.2,-12]],
+  // Behind the door she brakes with her whole breast, hangs before it for a bar, and is off over the lens.
+  [bird+.30,[-12.4,7.6,-3.7]],[bird+.70,[-12.4,8.3,.9]],[bird+1.20,[-12.5,8.9,2.4]],[bird+1.75,[-12.2,9.4,2.2]],[bird+2.2,[-9.8,10.8,7.2]],[bird+2.6,[-4,14.8,15.4]],
+  ...[[3.05,[5,21,17.5]],[3.75,[19,29.5,8]],[4.6,[19,36,-16]],[5.6,[-4,38,-36]],[6.7,[-34,33,-34]],[7.8,[-52,26,-10]],[8.9,[-50,24,14]],[10,[-37,27,35]],[11.1,[-11,33,45]],[12.2,[15,39,34]],[13.2,[20,42,5]],[14.2,[-4,39,-18]],[15.1,[-34,34,-17]]].map(([t,p])=>[bird+t,p]),...list(faces,faces+4.4,.4,waits(-1)),[rushes+.1,[-55,33.4,0],[34,-1,1]],[hitA,[-2.7,30,0],[104,-4,-10]],[hitA+.42,[33,31,-9]],[hitA+.95,[49,39,-31]],[hitA+1.5,[22,48,-54]],[hitA+2.1,[-19,36,-61]],[hitA+2.65,[-37,14,-43]],[hitB,[-2,5.6,-12],[80,5,40]],[hitB+.5,[31,16,7]],[hitB+1.1,[50,36,4]],[hitB+1.8,[46,56,-16]],[hitC-.6,[28,62,-24]],[hitC,[1.6,45,-6],[-56,-40,28]],[hitC+.5,[-22,36,10]],
   // Above it, round it, feathers all the time.
   [hitC+1.05,[-36,48,18]],[hitC+1.9,[-39,59,13]],[hitC+2.8,[-47,55,-4]],[hitC+3.8,[-42,51,-26]],[hitC+4.8,[-24,49,-38]],[pierces-.5,[-11,46,-34]],[pierces,[-8,42.5,-25]],
   // Away, close over the water.
@@ -51,24 +66,24 @@ const fire=[[bird-.6,[-14.7,4.2,-29]],[bird-.2,[-14.7,4.5,-21]],[bird,[-14.5,5.2
   [breaks+.6,[-29,37,-14]],[breaks+1.1,[-47,28,-4]],[breaks+1.6,[-60,33,8]],[breaks+2.15,[-66,24,-5]],[breaks+2.7,[-58,31,-8]],[five-.45,[-39,33,-1],[62,-1,1]],...braid(FIVE,five5,-1,13).slice(0,-1),
   ...list(locks,crash,.08,claws(-1)),
   // Under the water both let go of each other, and each breaks out on its own side.
-  [crash+.25,[-6,-8,1]],[crash+.65,[-16,-16,-1]],[crash+1.05,[-26,-15,-4]],[crash+1.4,[-33,-4,-6]],[crash+1.65,[-37,11,-7]],[crash+2.15,[-44,31,-8]],[crash+2.9,[-55,40,-8]],[crash+3.9,[-53,38,-15]],[duels-1.3,[-42,38,-17]],...list(duels,widens-.4,.4,orbit(-1)),...list(widens,bursts,.4,strain(-1)),
+  [crash+.25,[-6,-8,1]],[crash+.65,[-16,-16,-1]],[crash+1.05,[-26,-15,-4]],[crash+1.4,[-33,-4,-6]],[crash+1.65,[-37,11,-7]],[crash+2.15,[-44,31,-8]],[crash+2.8,[-54,40,-9]],[crash+3.4,[-58,42,-16]],[crash+4,[-54,41,-24]],[crash+4.7,[-46,39,-26]],[crash+5.3,[-41,36.5,-21]],...list(duels,widens-.4,.4,orbit(-1)),...list(widens,bursts,.4,strain(-1)),
   // Thrown back, no wing beats any more: she falls, burning, where all can see it.
   [bursts+.3,[-61,42,2]],[bursts+.75,[-67,43,1]],[bursts+1.2,[-65,30,-1]],[bursts+1.6,[-60,11,-3]],[bursts+1.85,[-56,-3,-4]],[bursts+2.3,[-52,-17,-5]],[bursts+2.75,[REBIRTH[0],-19,REBIRTH[1]]],
   // Out of the same place, a pillar of fire.
   [reborn,[REBIRTH[0],0,REBIRTH[1]],[0,62,0]],[reborn+.75,[-49.5,40,-6]],[reborn+1.55,[-47,56,-4]],[reborn+2.6,[-41,61,3]],[reborn+3.6,[-38,57,11]],[reborn+4.6,[-44,52,12]],[reborn+5.35,[-48,48,6]],[again-.5,[-38,44,1],[52,-4,0]],...braid(LATER,later,-1,24).slice(0,-1),
-  ...list(winds,above-.4,.2,climb(-1)),[above,[-9,77,-30]],[above+.7,[-15,108,-27]],[above+1.7,[-38,128,-20]],[above+2.9,[-74,127,-24]],[above+4.1,[-99,121,-42]],[above+5.1,[-103,118,-57]],[CHARGE-.4,[-104,118.6,-61]],...list(CHARGE,last-.3,.35,charge(-1)),[last,[-2.4,112,-60],[86,-3,0]],[last+.5,[38,110,-60]]]
-const storm=[[dragon-.8,[14.7,4.4,-31]],[dragon-.25,[14.7,4.7,-20.5]],[dragon,[14.5,5.6,-11]],[dragon+.25,[13.4,8,-1]],[dragon+.6,[9.5,14,10]],[dragon+1.05,[6,24,16]],[dragon+1.7,[13,37,9]],[dragon+2.5,[31,45,-9]],[dragon+3.5,[52,42,-28]],[dragon+4.6,[65,34,-22]],[dragon+5.5,[63,29,-6]],...list(faces,faces+4.4,.4,waits(1)),
+  ...list(winds,above-.4,.2,climb(-1)),[above,[-9,77,-30]],[above+.7,[-21,108,-27]],[above+1.25,[-60,121.5,-24]],[above+1.85,[-112,128,-20]],...list(WHEELS[0].from,WHEELS[0].to,.155,wheel(-1,WHEELS[0])),...list(WHEELS[0].to+OPEN,CHARGE-.3,.3,hangs(-1,WHEELS[0])),...list(CHARGE,last-.3,.35,charge(-1,WHEELS[0])),[last,[-2.4,112,-60],[86,-3,0]],[last+.5,[38,110,-60]]]
+const storm=[...list(-COMES,-.2,.2,T=>depths(1,31,3.4,12.8,7.6)(-T)).map(([t,p])=>[dragon+t,p]),[dragon,[12.8,7.6,-11]],[dragon+.32,[12.5,8.1,-3]],[dragon+.76,[12.4,9,1.4]],[dragon+1.3,[12.5,9.8,2.9]],[dragon+1.85,[12.2,10.4,2.8]],[dragon+2.3,[10.2,12.6,7.8]],[dragon+2.75,[7.4,20.5,15]],[dragon+3.3,[11,32,13]],[dragon+3.95,[27,43,-5]],[dragon+4.7,[48,42,-23]],[dragon+5.5,[62,34,-17]],...list(faces,faces+4.4,.4,waits(1)),
   [rushes+.1,[55,33.6,0],[-34,-1,-1]],[hitA,[2.8,30.6,0],[-104,4,10]],[hitA+.42,[-33,35,9]],[hitA+.95,[-48,45,28]],[hitA+1.5,[-19,51,46]],[hitA+2.1,[25,41,37]],[hitA+2.65,[41,20,6]],[hitB,[1.6,7,-17],[-84,5,3]],[hitB+.5,[-36,15,-12]],[hitB+1.1,[-56,31,1]],[hitB+1.8,[-46,44,13]],[hitC-.6,[-26,42,6]],[hitC,[-1,41.5,-5],[60,4,-18]],
   // Through the rain of feathers, from side to side, and up through her.
   [hitC+.45,[23,39,-12]],[hitC+.9,[40,26,-14]],[hitC+1.35,[48,16,-5]],[hitC+1.8,[46,15,9]],[hitC+2.35,[33,25,22]],[hitC+2.95,[16,15,21]],[hitC+3.55,[25,9,-1]],[hitC+4.15,[13,20,-17]],[hitC+4.75,[12,13,-40]],[pierces-.8,[0,15,-53]],[pierces-.35,[-6,25,-44]],[pierces,[-6.5,40,-25.5],[4,52,50]],
   [pierces+.6,[2,63,-1]],[pierces+1.4,[17,66,8]],[pierces+2.3,[29,56,2]],[pierces+3.4,[23,48,6]],[pierces+4.5,[10,45,14]],[pierces+5.6,[-9,43,12]],[flames+.3,[-25,37,3]],[flames+1,[-39,27,6]],[flames+1.7,[-41,25,23]],[flames+2.4,[-28,29,29]],[breaks-.35,[-15,31,17]],[breaks,[-1.6,31,3.6],[44,10,-40]],
   [breaks+.65,[24,47,-20]],[breaks+1.4,[48,58,-29]],[breaks+2.1,[62,55,-15]],[breaks+2.75,[58,43,-3]],[five-.45,[40,35,0],[-62,-3,0]],...braid(FIVE,five5,1,13).slice(0,-1),
   ...list(locks,crash,.08,claws(1)),
-  [crash+.25,[6,-8,-9]],[crash+.7,[15,-19,-10]],[crash+1.3,[27,-23,-10]],[crash+1.85,[36,-17,-9]],[crash+2.2,[40,-4,-8]],[crash+2.45,[43,11,-6]],[crash+2.95,[50,32,-2]],[crash+3.7,[57,42,4]],[duels-1.3,[42,38,-7]],...list(duels,widens-.4,.4,orbit(1)),...list(widens,bursts,.4,strain(1)),
+  [crash+.25,[6,-8,-9]],[crash+.7,[15,-19,-10]],[crash+1.3,[27,-23,-10]],[crash+1.85,[36,-17,-9]],[crash+2.2,[40,-4,-8]],[crash+2.45,[43,11,-6]],[crash+2.95,[49,31,-1]],[crash+3.4,[55,43,7]],[crash+3.95,[54,49,18]],[crash+4.5,[45,48,24]],[crash+5.1,[37,43,17]],[crash+5.75,[38,39,3]],...list(duels,widens-.4,.4,orbit(1)),...list(widens,bursts,.4,strain(1)),
   // Thrown up into the clouds: there it hangs until it has drunk the storm, and
   // out of the same cloud it comes back.
   [bursts+.3,[61,43,-26]],[bursts+.8,[72,55,-32]],[bursts+1.5,[78,69,-38]],[bursts+2.4,[78,80,-42]],[reborn+.6,[72,86,-44]],[reborn+1.8,[62,83,-40]],[drinks-.5,[55,72,-32]],[drinks+.3,[51,60,-19]],[drinks+1.1,[53,53,-7]],[again-1.2,[56,48,5]],[again-.5,[39,44,1],[-54,-4,0]],...braid(LATER,later,1,24).slice(0,-1),
-  ...list(winds,above-.4,.2,climb(1)),[above,[9,78,-30]],[above+.7,[15,110,-29]],[above+1.7,[40,129,-26]],[above+2.9,[76,127,-30]],[above+4.1,[100,121,-47]],[above+5.1,[103,118,-60]],[CHARGE-.4,[104,118.4,-61]],...list(CHARGE,last-.3,.35,charge(1)),[last,[2.6,112.6,-60],[-86,-3,0]],[last+.5,[-38,110,-60]]]
+  ...list(winds,above-.4,.2,climb(1)),[above,[9,78,-30]],[above+.7,[20,110,-29]],[above+1.7,[82,129,-25]],[above+2.6,[141,129.5,-20]],...list(WHEELS[1].from,WHEELS[1].to,.185,wheel(1,WHEELS[1])),...list(WHEELS[1].to+OPEN,CHARGE-.3,.3,hangs(1,WHEELS[1])),...list(CHARGE,last-.3,.35,charge(1,WHEELS[1])),[last,[2.6,112.6,-60],[-86,-3,0]],[last+.5,[-38,110,-60]]]
 const FINE=120,WEIGHT=.095
 const course=marks=>{
   const n=marks.length,t=marks.map(m=>m[0]),p=marks.map(m=>m[1]),into=[],away=[]

@@ -1,5 +1,6 @@
 import {Vector3,Vector4} from 'three'
 import {marched} from '../marched.js'
+import {hides} from './hidden.js'
 
 // Two shots that meet in the air: what is pressed out between them is thrown
 // away as a disc across their way, what they bring along goes on as two cones,
@@ -47,12 +48,15 @@ void main(){
       float top=fold*.50+small*.31+crumb*.19,storm=smoothstep(-.045,.045,which),seam=exp(-abs(which)*13.)*(1.-old),deepIn=smoothstep(0.,-1.8*unit,D);
       float hot=1.30-1.42*top-1.05*old+.60*young+.35*exp(-l*2.6)+.20*deepIn;
       float soot=smoothstep(.18,.56,top+.95*old-.40-.25*deepIn-.6*young),crease=smoothstep(.05,.6,fold)*(.35+.65*small)*(.6+.4*crumb);
-      vec3 smoke=mix(vec3(.006,.0055,.007),vec3(.052,.046,.050),crease*(.3+.7*max(0.,slope)))*(.25+1.6*shade*max(0.,.3+.7*slope));
-      vec3 flame=mix(heated(hot)*(.62+.6*(1.-crumb)),smoke+mix(body,glow,.25)*exp(-l*2.4)*(1.-old)*.8*(1.-.6*fold),soot);
+      // Against the night it is black: only an edge turned to the light is grey.
+      vec3 smoke=mix(vec3(.0010,.0009,.0012),vec3(.030,.027,.031),crease*crease*pow(max(0.,slope),1.4))*(.12+1.5*shade*max(0.,.15+.85*slope));
+      // The light sits in the creases of its smoke, the heaps before it stay black.
+      float open1=pow(max(0.,1.-fold),1.5)*(.25+.75*(1.-small)),grain=.26+1.15*pow(max(0.,1.-crumb),1.3)*(1.-.45*small);
+      vec3 flame=mix(heated(hot+.22*(open1-.4))*mix(vec3(1.,.66,.36),vec3(1.),young)*mix(1.,grain,smoothstep(.02,.20,old)),smoke+mix(body,glow,.12)*exp(-l*2.0)*(1.-old)*.55*open1*open1,soot);
       float beat=floor(uAge.x*17.),j=grit(q*(.24/unit)+vec3(beat*.37,0.,beat*.11)).x,thread=smoothstep(.055,.0,abs(j-.5))*smoothstep(.8,.25,fold)*(1.-old);
       float core1=smoothstep(.55,1.45,hot);
-      vec3 volt=smoke*vec3(.80,1.,1.42)+(mix(deep2,body2,.6)*(.12+1.1*core1)*(1.-.7*fold))*(1.-soot*.75)+vec3(.62,.90,1.30)*(1.7*core1*core1*core1+1.8*thread)+mix(body2,glow2,.4)*exp(-l*2.4)*(1.-old)*.5*(1.-.6*fold);
-      vec3 lit=mix(flame,volt,storm)+vec3(1.4,1.3,1.45)*seam*.8*young*(1.-.5*top)+vec3(1.5,1.42,1.5)*young*(.35+1.6*exp(-l*2.));
+      vec3 volt=smoke*vec3(.80,1.,1.42)+(mix(deep2,body2,.6)*(.12+1.1*core1)*(1.-.7*fold))*(1.-soot*.75)+vec3(.62,.90,1.30)*(1.7*core1*core1*core1+1.8*thread)*mix(1.,grain,smoothstep(.02,.20,old))+mix(body2,glow2,.35)*exp(-l*2.0)*(1.-old)*.45*open1*open1;
+      vec3 lit=mix(flame,volt,storm)+vec3(1.4,1.3,1.45)*seam*.8*young*young*(1.-.5*top)+vec3(1.5,1.42,1.5)*young*young*(.35*young+1.7*exp(-l*2.4));
       float cut=1.-exp(-mass*pace/unit*1.35*(1.-.8*old*old));
       light+=veil*cut*lit;veil*=1.-cut;
       if(veil<.02)break;
@@ -68,10 +72,10 @@ void main(){
 // take turns, so one may still smoke while the next goes off.
 export function bursts(group,{uniforms,detail,hits}){
   const pool=[0,1].map(k=>{
-    const own={uHeart:{value:new Vector4()},uWay:{value:new Vector4()},uAge:{value:new Vector4()}},body=marched(group,{name:'Burst of the blow',order:5.6+k*.05,steps:detail.pick(44,28,16),uniforms,own,paint}),mine=hits.filter((_,i)=>i%2===k)
+    const own={uHeart:{value:new Vector4()},uWay:{value:new Vector4()},uAge:{value:new Vector4()}},body=marched(group,{name:'Burst of the blow',order:5.6+k*.05,steps:detail.pick(44,28,16),uniforms,own,paint}),mesh=hides(body.mesh,uniforms,'vEye+normalize(vAt-vEye)*distance(vEye,uHeart.xyz)'),mine=hits.filter((_,i)=>i%2===k)
     return T=>{
       const h=mine.findLast(h=>T>=h.t),age=h?(T-h.t)/h.lasts:1
-      body.mesh.visible=age<1
+      mesh.visible=age<1
       if(age>=1)return
       const R=h.size*(.34+.66*(1-Math.exp(-age*h.lasts*7.5)))*(1+.55*age)
       own.uHeart.value.set(h.at.x,h.at.y+1.6*age*age*h.size*.12,h.at.z,R);own.uWay.value.set(h.way.x,h.way.y,h.way.z,age);own.uAge.value.set(T,h.t*1.7%9,0,0)

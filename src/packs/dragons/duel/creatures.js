@@ -1,4 +1,4 @@
-import {Group,Quaternion,Vector3} from 'three'
+import {Color,Group,Quaternion,Vector3} from 'three'
 import {birdFigure,birdFigureOf,birdPathOf,mouthOf,quillsOf,wingsOf} from '../../../core/formKit/index.js'
 import {strokeSum} from '../../../core/formKit/birdWings.js'
 import {shelf} from '../../../core/shelf.js'
@@ -11,14 +11,27 @@ import {pulse,pulsesOf} from '../pulse.js'
 import {boneOf} from '../rig.js'
 import {dragonTrail} from '../trail.js'
 import {dragonWings} from '../wings.js'
-import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAims,birdAt,birdDoes,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on} from './flights.js'
+import {BIRD_COLUMNS,BIRD_HZ,BIRD_LIVES,DRAGON_LIVES,HITS,bakeBird,bakeDragon,birdAims,birdAt,birdDoes,birdGrown,birdStrokes,dragonAt,dragonGrown,dragonStrokes,lifeAt,looks,on,spitsAt} from './flights.js'
 import {DUEL,eased,struck} from './score.js'
 import {eyeAt} from './shots.js'
+import {COMES} from './course.js'
+import {WIDE,openOf} from './gates.js'
+import {lanceOf} from './lance.js'
+import {GATE} from './tunnel.js'
+import {throughDoor} from './through.js'
 import {heartAt} from './heart.js'
 
 // The two that are called: the phoenix and the storm dragon as they are in
 // their own summonings, with the flights and the acting of the duel. Each flight
 // is written in three maps, all of them share the same programs.
+// The door one comes through, in the space of the creature. Once all of it is out
+// the opening runs apart, so nothing of it appears at once.
+const doorOf=(pane,storm,T,at,s=1)=>{
+  const u=T-(storm?dragon:bird)-(storm?.62:.42),on=u<.6
+  pane.set(((storm?1:-1)*GATE[0]-at.x)/s,(GATE[1]-at.y)/s,(GATE[2]-at.z)/s,on?Math.max(.01,WIDE*.985*Math.min(1,openOf(storm,T))*(1+Math.max(0,u)*40))/s:0)
+  return on
+}
+const NONE=new Vector3()
 const {bird,dragon,cries,sweeps,swept,duels,widens,bursts,drinks,last}=DUEL
 // Three flights take a second or two to work out. The dragon's are always the
 // same, those of the bird change with its wings, none with the level of detail.
@@ -47,12 +60,17 @@ export function duelBird(group,{plan,uniforms,detail}){
   const own={...uniforms,life:{value:0},mapFrom:{value:20},uStrain:{value:0},uSun:{value:0},uCry:{value:0},uGrit:{value:gritTile()},lively:{value:.6},pace:{value:4},slender:{value:slims[0]},second:{value:CLOCK},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:1},prey:{value:new Vector3()},tall:{value:SIZE},grow:{value:0},
     strokes:{value:Array.from({length:BEATS},()=>new Vector3(-9,-8,0))},bodyMap:{value:lives[0].bodyMap},wingMap:{value:lives[0].wingMap}}
   birdFigure(root,{figure,roll,uniforms:own,detail,quills:quillsOf(form,wings,detail.level).filter(([seat])=>seat[2]<7.5),tails:form.tails,hides:true})
+  // Her body lies in the same air as her wings: the haze of the valley is drawn
+  // over what is solid, and a breast that turns pale between burning wings is wrong.
+  root.traverse(m=>{if(m.material&&!m.material.transparent){m.material.transparent=true;m.renderOrder=2.9}})
+  const door=throughDoor(root,new Color(.34,.075,.012),2.1,uniforms)
   const q=new Vector3()
   return {group:root,
     tick(T){
       const i=lifeAt(BIRD_LIVES,T),{from,to,at}=BIRD_LIVES[i],t=T-from+at
-      root.visible=T>bird-.35&&T<to-.04&&birdAt(T,q).y>-15
+      root.visible=T>bird-COMES+.12&&T<to-.04&&birdAt(T,q).y>-15
       if(!root.visible)return
+      doorOf(door.pane,0,T,NONE);door.blaze.set(2.9,1.35,.36,lanceOf(0,T))
       own.life.value=t/CLOCK;own.mapFrom.value=at;own.bodyMap.value=lives[i].bodyMap;own.wingMap.value=lives[i].wingMap
       const does=birdDoes(T);own.uStrain.value=does.strain;own.uSun.value=does.sun;own.uCry.value=does.cries
       // Only the strokes of this moment.
@@ -61,7 +79,8 @@ export function duelBird(group,{plan,uniforms,detail}){
     },
     // Its mouth: the flame comes out of it.
     beak(T,out){
-      return mouthOf({aim:birdAims(T),...birdDoes(T),looks:looks(T)},out).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(lives[lifeAt(BIRD_LIVES,T)].turn(T,turned)).add(birdAt(T,q))
+      lives[lifeAt(BIRD_LIVES,T)].turn(T,turned)
+      return mouthOf({aim:birdAims(T),...birdDoes(T),looks:looks(T),spits:spitsAt(T,turned,SIZE)},out).multiplyScalar(SIZE*birdGrown(T)).applyQuaternion(turned).add(birdAt(T,q))
     },
     dispose(){birds.giveBack(key)}}
 }
@@ -78,7 +97,7 @@ export function duelDragon(group,{plan,uniforms,detail}){
   dragonWings(root,{roll,uniforms:own,detail})
   dragonAura(root,{roll,uniforms:own,detail})
   dragonTrail(root,{roll,uniforms:own,detail,story})
-  const beats=pulsesOf(dragonStrokes,dragon+.4,last+2)
+  const door=throughDoor(root,new Color(.020,.038,.075),2.6,uniforms),beats=pulsesOf(dragonStrokes,dragon-2.6,last+2)
   // It grows round its own breast.
   const grown=(T,v)=>{const s=dragonGrown(T);return s>1?v.sub(dragonAt(T,p)).multiplyScalar(s).add(p):v}
   const life=T=>lifeAt(DRAGON_LIVES,T),joint=(w,j,T,out)=>{const i=life(T);return grown(T,lives[i].joint(w,j,T-DRAGON_LIVES[i].from,out))}
@@ -87,9 +106,10 @@ export function duelDragon(group,{plan,uniforms,detail}){
     head(T,out){const i=life(T);return grown(T,lives[i].point('head',mouth,T-DRAGON_LIVES[i].from,out))},
     tick(T,flash){
       const i=life(T),{from,to}=DRAGON_LIVES[i],t=T-from,s=dragonGrown(T),flight=lives[i]
-      root.visible=t>.2&&T<to-.05&&dragonAt(T,p).y>-20
+      root.visible=t>.12&&T<to-.05&&dragonAt(T,p).y>-20
       if(!root.visible)return
       dragonAt(T,p);root.scale.setScalar(s);root.position.copy(p).multiplyScalar(1-s)
+      door.after(doorOf(door.pane,1,T,root.position,s));door.blaze.set(.75,1.55,2.9,lanceOf(1,T));door.home.set(root.position.x,root.position.y,root.position.z,s)
       own.uPose.value=flight.map;own.uSkin.value=flight.skin
       own.uT.value=t;own.uFrame.value=Math.min(flight.count-1.001,Math.max(0,t)*HZ)
       own.uFlash.value.splice(0,4,(flash.x-root.position.x)/s,(flash.y-root.position.y)/s,(flash.z-root.position.z)/s,flash.w/(s*s))
@@ -97,7 +117,7 @@ export function duelDragon(group,{plan,uniforms,detail}){
       // Its seams fill with light from the tail to the head before it breathes.
       const fires=on(shoots,T),storm=on([[drinks,last,.6,.1]],T),hit=HITS.reduce((n,[h,k])=>Math.max(n,k*struck(h,.35,T)),0)
       own.uCharge.value=fires>0?Math.min(1,fires+.0):1
-      own.uBurn.value=Math.max(.34*on([[dragon,dragon+2,.1,1.2]],T),.75*on([[cries+1.4,cries+2.7,.4,.5]],T),(.35+.9*fires)*Math.min(1,fires*4),.6*hit,.75*storm)
+      own.uBurn.value=Math.max(.90*on([[dragon-.1,dragon+2.1,.25,1.0]],T),.75*on([[cries+1.4,cries+2.7,.4,.5]],T),(.35+.9*fires)*Math.min(1,fires*4),.6*hit,.75*storm)
       pulse(beats,T,own)
       const beat=t>0?Math.max(0,strokeSum(dragonStrokes,T)[2]):0
       own.uSpark.value=Math.min(1,.18+beat*.8+flash.w*.03+.6*struck(dragon,.6,T)+.8*fires+.6*storm+.9*hit)

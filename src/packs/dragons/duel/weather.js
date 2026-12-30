@@ -9,6 +9,8 @@ import {BITES,KICKS,SLAMS} from './fall.js'
 import {HITS,SHOTS,birdAt,clashAt,dragonAt,middle,sweptAt} from './flights.js'
 import {lastPower} from './ember.js'
 import {heartAt} from './heart.js'
+import {FLASHES,openOf} from './gates.js'
+import {BITING,grindAt} from './grind.js'
 import {BAR,BEAT,DUEL,PITCH,RINGS,SIGNS,clears,dark,eased,held,signAt,struck,mix} from './score.js'
 import {moon} from './moon.js'
 import {tornado} from './tornado.js'
@@ -21,8 +23,8 @@ import {LINES} from './water.js'
 // drives over it, the tornado that comes down and turns with both powers, and
 // all the lightning. One light speaks at a time: the strongest blow. `flash`
 // holds its place and its power, `uTint` its colour.
-const {take,meetsA,builds,meets,hushes,bird,dragon,faces,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
-const DECK=72,deck={low:[-240,58,-270],high:[240,110,150],floor:DECK,tops:17,second:true,full:.30,grain:.021,quiet:1.6,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.054,.074,.122)',far:300}
+const {take,meetsA,builds,meets,bird,dragon,faces,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
+const DECK=72,deck={low:[-330,58,-270],high:[330,110,150],floor:DECK,tops:17,second:true,full:.30,grain:.021,quiet:1.6,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.054,.074,.122)',far:300}
 const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true}
 const spray={tone:'glow',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
 const lasts=(age,quick=7,slow=2.1)=>age<0?0:held(age/.03)*(.72*Math.exp(-age*quick)+.28*Math.exp(-age*slow))
@@ -36,7 +38,7 @@ export function weather(group,{roll,uniforms,detail,wyrm}){
   // Fire on a cloud is a deep orange: what is pale turns brown when it is dim.
   const tone1=EMBER.clone(),tone2=new Color(.40,.63,1),lamp=new Color(1,1,1),HOT=new Color(0xffa45c),ICE=new Color(0x9dc4ff)
   valleyHaze(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:burning},body:{value:burning},uOther:{value:strikes},uOtherTint:{value:striking}},look:haze})
-  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:tone1},body:{value:tone1},uOther:{value:strikes},uOtherTint:{value:tone2}},detail,look:deck}),wave=dustWave(group,{roll,uniforms:lit,detail,take,blows:[[meetsA,.3,8],[meets,.30,3],[bird,.8,15],[dragon,.7,14],[bursts,1.1,28]],look:spray}),twister=tornado(group,{roll,uniforms,detail,at:PILLAR}),flyers=[new Vector4(),new Vector4()]
+  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:tone1},body:{value:tone1},uOther:{value:strikes},uOtherTint:{value:tone2}},detail,look:deck}),wave=dustWave(group,{roll,uniforms:lit,detail,take,blows:[[meetsA,.3,8],[meets,.30,3],[bird,.42,13],[dragon,.42,13],[bursts,1.1,28]],look:spray}),twister=tornado(group,{roll,uniforms,detail,at:PILLAR}),flyers=[new Vector4(),new Vector4()]
   const rays=moonrays(group,{uniforms,detail}),high=new Vector3()
   const ends=stormBolts(group,{roll,uniforms:{...uniforms,deep:uniforms.deep2,body:uniforms.body2,glow:uniforms.glow2},detail,many:MANY,girth:1.7}),list=[],struckAt=[]
   // An end that hangs on nothing is chosen once: a bolt flickers, it does not wander.
@@ -57,12 +59,14 @@ export function weather(group,{roll,uniforms,detail,wyrm}){
   for(let i=0;i<SIGNS;i++){const {lit:on,locks:l}=signAt(i,0);add(on,new Vector3(-right,2,0),.7,[],1);add(l,new Vector3(-right,3,-1),.8,[],1)}
   // Each great ring stands: a strike runs into it.
   for(let k=1;k<4;k++){const t=builds+BEAT*2*(k-1)+1.35,r=RINGS[k].radius;add(t,new Vector3(right,r+1,-4),2.4,[[()=>up(right+roll.range(-8,8),-34),()=>new Vector3(right,r+1,k===3?-4.2:0)]]);add(t-.4,new Vector3(-right,r*.6,2),1.3+.4*k,[],1)}
-  // Where the wheels touch they strike sparks at each other, on every half beat.
-  for(let t=meets;t<hushes-.05;t+=BEAT/2)add(t,new Vector3(0,1.6,-3),1.2+1.6*eased(meets,hushes,t),[[()=>new Vector3(roll.range(1,5),roll.range(3,9),-4),()=>new Vector3(0,.8,-4.2)]],.5)
+  // Where the wheels touch every tooth that bites strikes a light.
+  for(const t of BITING)add(t,new Vector3(0,1.6,-2.6),2.6*grindAt(t),[],.5)
+  // In the gorge behind the right door it strikes from wall to wall.
+  for(const [t,x,y,z] of FLASHES)if(t<bird-3.4||t>dragon-2.9&&t<dragon)add(t,new Vector3(right,4,-20),0,[[()=>new Vector3(right+x,y+3,z),()=>new Vector3(right-x*.5+roll.range(-4,4),4-y*.4,z-9)]])
   add(bird-.01,new Vector3(-right,5,-1),6,[],1)
-  for(let i=0;i<4;i++)add(bird+4.4+i*BEAT,new Vector3(right,6,-10),2.4,[[()=>up(right+roll.range(-16,16),-30),()=>new Vector3(right+roll.range(-9,9),roll.range(8,13),-4.4)]])
+  for(let i=0;i<4;i++)add(dragon-2-BEAT*2+i*BEAT,new Vector3(right,6,-10),2.4,[[()=>up(right+roll.range(-16,16),-30),()=>new Vector3(right+roll.range(-9,9),roll.range(8,13),-4.4)]])
   // While it shows itself for the first time the deck behind it is lit.
-  for(let t=dragon+.9,i=0;t<faces-.2;t+=.62,i++)add(t,at(dragonAt,t+.1,i%2?-7:7,9,-20),3.4,[],0)
+  for(let t=dragon+1.1,i=0;t<faces-.2;t+=.62,i++)add(t,at(dragonAt,t+.1,i%2?-7:7,9,-20),3.4,[],0)
   add(dragon-.01,new Vector3(right,6,-2),6.5,[0,1].flatMap(w=>[7,9].map(j=>[tip(w,j),()=>new Vector3(right+(w?1:-1)*roll.range(6,12),roll.range(1,12),-4.4)])))
   add(cries,at(birdAt,cries,0,4,6),2.8,[],1)
   for(let i=0;i<6;i++){const w=i%2,t=cries+BAR+i*.2,p=at(dragonAt,t);add(t,p.clone().setY(56),3.4-.2*i,[[()=>up(p.x+(w?1:-1)*roll.range(4,18),p.z-16),tip(w,7+i%2)],[tip(w,8),()=>spot(p.x,p.z,roll.range(8,18))]])}
@@ -107,6 +111,8 @@ export function weather(group,{roll,uniforms,detail,wyrm}){
     const lay=(p,w,hue,slow=w)=>{put(hot,p,w*Math.min(1,hue*1.24));put(cool,p,w*Math.min(1,(1-hue)*1.24));if(slow>0){hues+=slow*hue;all+=slow}}
     const alive=eased(bird,bird+.2,T)*eased(-7,0,birdAt(T,b).y)
     if(T<last)lay(b,alive*1.6,1)
+    // What shines out of the doors.
+    for(const s of [0,1]){const w=openOf(s,T)*(T<faces?1:.5);if(w>0)lay(d.set(s?PITCH:-PITCH,5,-2),(s?1.7:2.1)*w,1-s)}
     if(T>widens-1.5&&T<bursts)lay(clashAt(T,d),1+5*eased(widens-.02,widens+.05,T)+2*eased(gears,gears+.1,T)+1.2*Math.sin(T*51)*eased(widens,widens+.1,T),.5)
     if(T>=bursts)lay(clashAt(bursts,d),9*struck(bursts,.6,T),.5);if(T>=last)lay(middle(last,d),30*struck(last,.5,T),.5)
     if(T>=crash)lay(d.set(0,8,0),8*struck(crash,.5,T),.5);if(T>fades-.7)lay(d.set(0,1.5,2.4),.15*lastPower(T),1)

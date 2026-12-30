@@ -254,55 +254,55 @@ export const SUMMONS_DUEL_CHAPTERS=Object.freeze([
   }),
   Object.freeze({
     id:'sd-act-4',act:'Act IV',title:'Fire and storm',
-    timeRange:[26,39.4],
+    timeRange:[26,45.8],
     summary:'A phoenix tears out of the wheel of fire, a dragon out of the wheel of storm.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-5',act:'Act V',title:'Full force',
-    timeRange:[39.4,52.4],
+    timeRange:[45.8,58.8],
     summary:'A hundred metres apart they turn into two shots and strike each other at full speed.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-6',act:'Act VI',title:'Feathers and flame',
-    timeRange:[52.4,68],
+    timeRange:[58.8,74.4],
     summary:'Burning feathers rain down, a thin ray hunts the phoenix, and her flame answers.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-7',act:'Act VII',title:'Claw in claw',
-    timeRange:[68,80.8],
+    timeRange:[74.4,87.2],
     summary:'They race past each other over the water, lock their claws and fall.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-8',act:'Act VIII',title:'Beam after beam',
-    timeRange:[80.8,100],
+    timeRange:[87.2,106.4],
     summary:'Eight beams cross the valley, and each time one of them slips past the light.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-9',act:'Act IX',title:'River against river',
-    timeRange:[100,122.4],
+    timeRange:[106.4,128.8],
     summary:'Two thin rays meet and open into rivers. The ball between them goes off.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-10',act:'Act X',title:'Reborn',
-    timeRange:[122.4,135.2],
+    timeRange:[128.8,141.6],
     summary:'She comes back in a pillar of fire. The dragon drinks the storm.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-11',act:'Act XI',title:'Round the tornado',
-    timeRange:[135.2,148],
+    timeRange:[141.6,154.4],
     summary:'Blow after blow they climb round the storm and break through the clouds.',
     blocks:[]
   }),
   Object.freeze({
     id:'sd-act-12',act:'Act XII',title:'One light',
-    timeRange:[148,163.2],
+    timeRange:[154.4,169.6],
     summary:'Both fall into each other out of the clouds. A feather and a spark become one light.',
     blocks:[]
   })
@@ -417,14 +417,14 @@ export const SCENES=Object.freeze([
     categoryKey:'boss-encounters',
     scale:'epic',
     stage:'Still Lake at Night',
-    duration:163.2,
+    duration:169.6,
     shotCount:1,
     actorCount:1,
     addedAt:'2026-12-29',
     palette:['#ee3412','#ff9317','#2f9dff'],
     actors:Object.freeze([]),
     flagshipPacks:Object.freeze(['dragons']),
-    tags:Object.freeze(['163s','duel','summon','phoenix','dragon','incantation','rings','lake','flagship']),
+    tags:Object.freeze(['170s','duel','summon','phoenix','dragon','incantation','rings','lake','flagship']),
     chapters:SUMMONS_DUEL_CHAPTERS
   })
 ])

@@ -45,7 +45,7 @@ export function waterList(roll,{strikes=[],bolts=[]}){
   COMETS.forEach(t=>add(t+.03,PITCH-roll.range(2.8,4.4),roll.range(-2.5,2.5),roll.range(2,3.6),.8,0,.8))
   LINES.forEach((t,k)=>{for(const s of [0,1])for(let i=0;i<9;i++){const u=(i+.5)/9;lineAt(k,s,u,p);add(t+.10+.66*u,p.x,p.z,mix(2.4,5.2,u)*(1+.25*k),mix(.7,1.15,u),s,.85)}add(t+.80,0,1.2,7+2*k,1.8,2,1.1)})
   crown(meetsA,0,1.2,7,2.6,6,1.4,halves,1.2);add(meetsA,0,1.2,13,2.6,2,1.5)
-  crown(bird+.05,-PITCH,1,6,6,6,1.5,0,1.1);crown(dragon+.05,PITCH,1,6,6,6,1.5,1,1.1)
+  crown(bird+.05,-PITCH,2,11,9.5,2.3,.8,2,.8);crown(dragon+.05,PITCH,2,11,9.5,2.3,.8,2,.8)
   // What falls out of the sky.
   strikes.forEach((m,i)=>add(m.t,m.x,m.z,roll.range(4,9),roll.range(.9,1.6),i%3?0:2,roll.range(.6,.95)))
   bolts.forEach(b=>add(b.t+.04,b.x,b.z,roll.range(9,17),roll.range(1.4,2.4),1,roll.range(.8,1.1)))
