@@ -105,6 +105,9 @@ void main(){
     float size=girth(q.y),pace=mix(size*.105,1.9,smoothstep(1.,2.4,length(q.xz-uFoot-rope(q.y))/size))*(1.+.9*float(i)/float(STEPS))*PACE;
     // The step that lands in it is taken from inside of it, not before it.
     Air air=airOf(q,1.);
+    // Her wings are drawn over the whirl. Vapour before her body would leave them
+    // without one, so between the lens and her there is next to none.
+    if(uGuest[0].w>.1){vec3 g=uGuest[0].xyz-vEye;float to=dot(g,d),off=length(g-d*to)/(uGuest[0].w*.66);air.rho*=1.-.95*exp(-off*off*1.4)*smoothstep(to+uGuest[0].w,to+uGuest[0].w*.3,x);}
     // The clouds make way for the lens.
     air.rho*=mix(1.,smoothstep(5.,34.,x),max(0.,air.kind-1.));
     if(air.rho>.012){

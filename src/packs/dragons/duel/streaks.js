@@ -40,13 +40,14 @@ vec3 surface(vec2 u){
     // Behind the dragon the air stays charged: its line is a bolt that jumps.
     if(s==1){float beat=floor(uT*24.)*.37;p.xyz+=((grit(vec3(t*3.4,beat,.2)).yzw-.5)*3.4+(grit(vec3(t*9.5,beat,.7)).yzw-.5)*1.1)*smoothstep(.0,.22,t)*big1;wide=max(wide*.20,.0022*distance(eyePoint(),p.xyz));}
     // Whoever looks after her sees no pole that comes out of the lens.
-    float near1=distance(eyePoint(),p.xyz);wide=min(wide,.03*near1);
+    float near1=distance(eyePoint(),p.xyz);wide=min(wide,.013*near1);
   }else{
     float nose=sqrt(clamp(u.y*(l<1.5?4.2:3.),0.,1.)),tail=pow(1.-u.y,l<1.5?.8:1.3);
     wide=(l<1.5?2.5:3.3)*nose*mix(.16,1.,tail)*(1.+n1*mix(.35,1.5,u.y))*big1*p.w;
     p.xyz-=z*(l<1.5?3.4:5.2)*(1.-u.y)*(1.-u.y)*big1*p.w;
   }
-  vPower*=smoothstep(6.,20.,distance(eyePoint(),p.xyz));
+  // The line that stays in the sky would be a flat band right before the lens.
+  vPower*=l<.5?smoothstep(13.,42.,distance(eyePoint(),p.xyz)):smoothstep(6.,20.,distance(eyePoint(),p.xyz));
   return p.xyz+(x*cos(a)+y*sin(a))*wide;
 }
 `
@@ -65,7 +66,7 @@ vec4 paint(Hit h){
     vec4 n=grit(vec3(cos(swing)*1.1,sin(swing)*1.1,vLong*.045-uT*1.2)),k=grit(vec3(cos(swing)*2.7+n.y,sin(swing)*2.7,vLong*.15-uT*2.6));
     float torn=smoothstep(mix(.34,.54,vOld),mix(.60,.78,vOld),.5*n.x+.5*k.x);
     p=left*(torn*pow(nv,1.5)*1.15+(storm?.95:.42)*left*pow(nv,6.)*smoothstep(.22,.55,k.z));
-    col=storm?mix(body2,glow2,.35+.65*left)*(1.1+1.6*left*left)*(.7+.6*step(.5,fract(uT*19.+vOld*7.))):heated(min(.30+.95*left,.50+.75*p));
+    col=storm?mix(body2,glow2,.35+.65*left)*(1.1+1.6*left*left)*(.7+.6*step(.5,fract(uT*19.+vOld*7.))):heated(min(.22+.80*left,.34+.62*p));
     return vec4(col*p,min(1.,p)*.6);
   }
   float twist=a+vLong*.05*(storm?1.:-1.);
@@ -84,7 +85,9 @@ vec4 paint(Hit h){
 `
 export function streaks(group,{uniforms,detail}){
   const spine={value:Array.from({length:POINTS*2},()=>new Vector4())},big={value:new Vector2(1,1)},v=new Vector3()
-  surface(group,{name:'Shots of fire and storm',columns:detail.pick(22,14,8),rows:detail.pick(170,84,36),closed:true,transparent:true,blending:AdditiveBlending,order:6.1,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uSpine:spine,uBig:big},shape,paint,copies:copiesOf(6,i=>[[i%2,Math.floor(i/2),0,0],[0,0,0,0]])})
+  // The line behind the dragon is a bolt: a film draws it once, sharp, and does not smear it.
+  for(const [name,seats] of [['Shots of fire and storm',[[0,0],[0,1],[1,1],[0,2],[1,2]]],['Lightning behind the dragon',[[1,0]]]])
+    surface(group,{name,columns:detail.pick(22,14,8),rows:detail.pick(170,84,36),closed:true,transparent:true,blending:AdditiveBlending,order:6.1,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uSpine:spine,uBig:big},shape,paint,copies:copiesOf(seats.length,i=>[[...seats[i],0,0],[0,0,0,0]])})
   // alive(s, T): how much of it there is to be seen.
   return (T,alive)=>{
     big.value.x=birdGrown(T);big.value.y=dragonGrown(T)
