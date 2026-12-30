@@ -97,7 +97,7 @@ export function duelDragon(group,{plan,uniforms,detail}){
   dragonWings(root,{roll,uniforms:own,detail})
   dragonAura(root,{roll,uniforms:own,detail})
   dragonTrail(root,{roll,uniforms:own,detail,story})
-  const door=throughDoor(root,new Color(.020,.038,.075),2.6,uniforms),beats=pulsesOf(dragonStrokes,dragon-2.6,last+2)
+  const door=throughDoor(root,new Color(.020,.038,.075),2.6,uniforms,1.65),beats=pulsesOf(dragonStrokes,dragon-2.6,last+2)
   // It grows round its own breast.
   const grown=(T,v)=>{const s=dragonGrown(T);return s>1?v.sub(dragonAt(T,p)).multiplyScalar(s).add(p):v}
   const life=T=>lifeAt(DRAGON_LIVES,T),joint=(w,j,T,out)=>{const i=life(T);return grown(T,lives[i].joint(w,j,T-DRAGON_LIVES[i].from,out))}
