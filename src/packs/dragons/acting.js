@@ -1,10 +1,11 @@
-import {SPIN,STORM,eased,held,track} from './timing.js'
+import {SPIN,STORM,eased,held,rounded,track as keyed} from './timing.js'
 import {spline} from '../../shared/showFlight.js'
 
 // What the dragon wants to do, second by second. Everything else, the bank of
 // a turn, the bend of a wing, the swing of the tail, follows from its weight in
 // flight.js. Metres of the dragon, angles in radians, x is turned over by the
 // seed.
+const track=keys=>rounded(keyed(keys),.075)
 const {opens,spits,widens,spent,lands,slams,looks,roars,quiet,crouches,leaps}=STORM
 const course=keys=>{const times=keys.map(k=>k[0]),ways=[1,2,3].map(k=>spline(times,keys.map(v=>v[k]))),at=(t,out,side)=>{
   const s=Math.min(times.at(-1),Math.max(times[0],t))
@@ -20,7 +21,7 @@ export {comes,goes}
 // How much its pose is acted and not the outcome of its way through the air.
 export const acted=t=>eased(8.48,8.84,t)*(1-eased(leaps+.15,leaps+.75,t))
 // How much the ground carries it.
-export const grounded=t=>eased(lands-.22,lands+.05,t)*(1-eased(leaps+.12,leaps+.55,t))
+export const grounded=t=>eased(lands-.42,lands+.08,t)*(1-eased(leaps+.12,leaps+.55,t))
 // How much its head is held on the place it burns.
 export const aims=t=>eased(10.1,11.1,t)*(1-eased(spent+.25,spent+.75,t))
 
@@ -28,7 +29,7 @@ export const aims=t=>eased(10.1,11.1,t)*(1-eased(spent+.25,spent+.75,t))
 export const stand={
   y:track([[lands,2.35],[slams,1.32],[slams+.13,1.02],[slams+.5,1.42],[slams+.8,2.0],[looks+.35,2.10],[roars-.52,1.66],[roars-.14,2.26],[roars+.16,1.86],[roars+.7,2.10],[quiet,2.0],[crouches,1.42],[crouches+.42,1.12],[leaps,1.75],[leaps+.17,2.9]]),
   z:track([[lands,0],[slams+.1,.40],[slams+.7,.05],[roars-.52,-.30],[roars-.12,-.52],[roars+.15,.52],[roars+.8,.24],[quiet,.05],[crouches+.3,-.24],[leaps,.15],[leaps+.17,.7]]),
-  pitch:track([[8.42,.20],[8.74,1.02],[8.96,1.30],[9.7,1.36],[10.3,.95],[10.9,.72],[11.9,.80],[spits-.15,.92],[widens+.1,.66],[widens+.5,.80],[spent,.76],[14.68,1.20],[14.90,.98],[15.14,.45],[15.5,-.72],[15.76,-.62],[16.0,.40],[lands,.52],[slams,.02],[slams+.16,-.17],[slams+.7,.20],[looks+.5,.18],[roars-.52,-.03],[roars-.13,.50],[roars+.15,.04],[roars+.75,.30],[quiet,.18],[crouches+.1,-.04],[crouches+.45,.1],[leaps,.62],[leaps+.35,1.12]]),
+  pitch:track([[8.30,.12],[8.76,1.0],[9.06,1.30],[9.7,1.36],[10.3,.95],[10.9,.72],[11.9,.80],[spits-.15,.92],[widens+.1,.66],[widens+.5,.80],[spent,.76],[14.68,1.20],[14.90,.98],[15.14,.45],[15.5,-.72],[15.76,-.62],[16.0,.40],[lands,.52],[slams,.02],[slams+.16,-.17],[slams+.7,.20],[looks+.5,.18],[roars-.52,-.03],[roars-.13,.50],[roars+.15,.04],[roars+.75,.30],[quiet,.18],[crouches+.1,-.04],[crouches+.45,.1],[leaps,.62],[leaps+.35,1.12]]),
   yaw:track([[9,0],[10,.06],[11.2,-.08],[spits,.0],[15,0],[lands,-.18],[looks+.4,-.24],[roars-.36,-.30],[roars,.06],[19.2,.14],[quiet,.02],[leaps,-.1]]),
   roll:track([[9.8,0],[10.6,.05],[11.6,-.05],[spits,0],[13.8,.03],[lands,.10],[slams+.12,-.08],[slams+.7,.03],[roars-.42,.03],[roars,-.02],[quiet,.02]])
 }
@@ -44,7 +45,7 @@ export const neck={
 // the hand hangs, how far forward the arm reaches.
 export const wings={
   // Unborn it lies wrapped in them.
-  fold:track([[0,1.0],[1.5,.98],[2.2,.30],[2.5,0],[3.75,.05],[4.05,.72],[4.45,.70],[4.75,0],[5.9,.05],[6.4,.12],[7.05,.97],[8.38,1.0],[8.68,-.03],[14,-.02],[15,.05],[15.35,.90],[15.72,.88],[15.96,-.04],[lands,0],[slams+.5,.10],[looks,.36],[looks+.45,.44],[roars-.42,.40],[roars-.12,.52],[roars+.24,-.06],[quiet,-.02],[quiet+.5,.18],[crouches+.3,.1],[leaps,0]]),
+  fold:track([[0,1.0],[1.5,.98],[2.2,.30],[2.5,0],[3.75,.05],[4.05,.72],[4.45,.70],[4.75,0],[5.9,.05],[6.4,.12],[7.05,.97],[8.24,1.0],[8.70,-.03],[14,-.02],[15,.05],[15.35,.90],[15.72,.88],[15.96,-.04],[lands,0],[slams+.5,.10],[looks,.36],[looks+.45,.44],[roars-.42,.40],[roars-.12,.52],[roars+.24,-.06],[quiet,-.02],[quiet+.5,.18],[crouches+.3,.1],[leaps,0]]),
   lift:track([[0,-.35],[1.5,-.3],[2.2,.45],[2.9,.12],[4.0,.1],[5.0,.14],[6.3,.15],[7.0,0],[8.4,0],[8.70,.02],[8.98,.30],[9.25,.40],[9.75,.34],[10.2,.22],[12.2,.42],[spits,.50],[widens+.2,.72],[14.2,.62],[15.3,.05],[15.7,.02],[15.96,.60],[lands,.72],[slams+.15,.60],[slams+.8,.74],[looks+.5,.80],[roars-.42,.94],[roars-.12,.62],[roars+.26,.70],[18.9,.62],[quiet,.72],[crouches+.3,1.05],[leaps,.4],[leaps+.45,.12]]),
   droop:track([[0,1.0],[1.6,.9],[2.3,.1],[2.8,.05],[lands,.05],[slams+.13,.50],[slams+.7,.72],[looks+.35,.95],[roars-.42,.80],[roars-.1,.95],[roars+.26,.16],[quiet-.1,.22],[quiet+.6,.55],[crouches+.3,.45],[leaps,0]]),
   face:track([[8.0,0],[8.4,.05],[8.78,.42],[9.6,.44],[10.2,.42],[12,.55],[widens+.2,.72],[14.4,.6],[15.2,0],[15.7,0],[16,.45],[lands,.55],[slams+.13,.82],[looks,.6],[roars-.42,.62],[roars-.1,.4],[roars+.28,1.12],[quiet-.1,1.05],[quiet+.6,.5],[crouches+.3,.2],[leaps,0]]),

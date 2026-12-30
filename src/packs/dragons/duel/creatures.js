@@ -16,9 +16,9 @@ import {DUEL,eased,struck} from './score.js'
 import {eyeAt} from './shots.js'
 
 // The two that are called: the phoenix and the storm dragon as they are in
-// their own summonings, with the flights and the acting of the duel. Each lives
-// three times with maps of its own, all lives share the same programs.
-const {bird,dragon,cries,sweeps,swept,flames,breaks,storms,duels,gathers2,widens,bursts,reborn,drinks,again,last,crash}=DUEL
+// their own summonings, with the flights and the acting of the duel. Each flight
+// is written in three maps, all of them share the same programs.
+const {bird,dragon,cries,sweeps,swept,duels,widens,bursts,drinks,last}=DUEL
 // Three flights take a second or two to work out. The dragon's are always the
 // same, those of the bird change with its wings, none with the level of detail.
 const birds=shelf(3,lives=>{for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}),wyrms=shelf(1,lives=>{for(const l of lives){l.map.dispose();l.skin.dispose()}})
@@ -39,7 +39,7 @@ export function duelBird(group,{plan,uniforms,detail}){
   return {group:root,
     tick(T){
       const i=lifeAt(BIRD_LIVES,T),{from,to,at}=BIRD_LIVES[i],t=T-from+at
-      root.visible=T>bird-.35&&T<to-.04&&!(T>bursts+1.4&&T<reborn-.75)
+      root.visible=T>bird-.35&&T<to-.04&&birdAt(T,q).y>-15
       if(!root.visible)return
       own.life.value=t/CLOCK;own.mapFrom.value=at;own.bodyMap.value=lives[i].bodyMap;own.wingMap.value=lives[i].wingMap
       const does=birdDoes(T);own.uStrain.value=does.strain;own.uSun.value=does.sun;own.uCry.value=does.cries
@@ -75,7 +75,7 @@ export function duelDragon(group,{plan,uniforms,detail}){
     head(T,out){const i=life(T);return grown(T,lives[i].point('head',mouth,T-DRAGON_LIVES[i].from,out))},
     tick(T,flash){
       const i=life(T),{from,to}=DRAGON_LIVES[i],t=T-from,s=dragonGrown(T),flight=lives[i]
-      root.visible=t>.2&&T<to-.05&&!(T>bursts+1.6&&T<reborn+.35)
+      root.visible=t>.2&&T<to-.05&&dragonAt(T,p).y>-20
       if(!root.visible)return
       dragonAt(T,p);root.scale.setScalar(s);root.position.copy(p).multiplyScalar(1-s)
       own.uPose.value=flight.map;own.uSkin.value=flight.skin

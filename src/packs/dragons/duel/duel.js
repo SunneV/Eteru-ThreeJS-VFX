@@ -9,6 +9,8 @@ import {duelists} from './mages.js'
 import {castRings,powerOf} from './rings.js'
 import {DUEL,PITCH,dark,eased,held,planOf,storyAt,struck} from './score.js'
 import {shotAt} from './shots.js'
+import {glowsOf} from './water.js'
+import {REBIRTH} from './course.js'
 import {weather} from './weather.js'
 
 const {take,meetsA,bird,dragon,cries,sweeps,flames,five,crash,widens,gears,bursts,reborn,above,last,fades,one}=DUEL
@@ -42,7 +44,7 @@ export function renderDuel(root,recipe){
   const rings=castRings(group,{roll,plan,uniforms,detail}),mages=duelists(group,{uniforms,detail,signs:rings.signs}),gates=castGates(group,{roll,uniforms,detail})
   const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm}),clash=castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckBy:air.struckAt})
   lastLight(group,{roll,uniforms,detail})
-  const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(-9,8,-14),34]].sort((p,q)=>p[0]-q[0])
+  const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(REBIRTH[0],8,REBIRTH[1]),34]].sort((p,q)=>p[0]-q[0])
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
     const T=storyAt(held(t*pace/take)*take)
@@ -52,7 +54,7 @@ export function renderDuel(root,recipe){
     const {flash:lamp,one,hue}=air.tick(T)
     if(T<crash+4)rings.tick(T,rings.pose)
     mages.tick(T);gates(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
-    root.userData.water={...clash.tick(T,force),under:eased(above-.3,above+.5,T)*(1-eased(last+1,last+1.3,T)),below:[-9,-14,8,1.7*eased(reborn-1.7,reborn-.1,T)**1.5*(1-eased(reborn+.25,reborn+1.5,T)),1,.30,.045],lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
+    root.userData.water={...clash.tick(T,force),under:eased(above-.3,above+.5,T)*(1-eased(last+1,last+1.3,T)),below:glowsOf(T),lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
     // One lamp of the stage stands where the strongest light is.
     root.userData.light={position:[one.x,one.y,one.z],intensity:(6-5*Math.max(dark(T),eased(last+1,fades+.3,T))+one.w*34)*force,distance:260,color:hue.getHex(),air:false}
     // Each blow bends the picture a little, and only once its ring stands clear

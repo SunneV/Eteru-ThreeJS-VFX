@@ -16,6 +16,17 @@ export const held=x=>Math.min(1,Math.max(0,x))
 export const eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)}
 export const mix=(a,b,u)=>a+(b-a)*u
 
+// What muscles do begins and ends softly, however short it is told: an order runs
+// through a bell of `wide` seconds. It is written down once, when it is first asked for.
+const PER=90
+export function rounded(f,wide,from=-1,to=STORM.take+1){
+  const n=Math.ceil((to-from)*PER)+1,half=Math.ceil(wide*3*PER),bell=Array.from({length:half*2+1},(_,i)=>Math.exp(-.5*((i-half)/PER/wide)**2)),whole=bell.reduce((a,b)=>a+b)
+  let way
+  return T=>{
+    if(!way){const raw=Float64Array.from({length:n},(_,i)=>f(from+i/PER));way=raw.map((_,i)=>{let sum=0;for(let j=-half;j<=half;j++)sum+=bell[j+half]*raw[Math.max(0,Math.min(n-1,i+j))];return sum/whole})}
+    const x=Math.max(0,Math.min(n-1.001,(T-from)*PER)),i=Math.floor(x);return way[i]+(way[i+1]-way[i])*(x-i)
+  }
+}
 // One value over the take, given by keys [second, value]. It runs through
 // them without a stop and never swings past one.
 export function track(keys){

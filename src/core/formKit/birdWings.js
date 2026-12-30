@@ -5,6 +5,9 @@ import {DataUtils,Quaternion,Vector3} from 'three'
 // draw them to a pose, but the body pulls the shoulder first and the rest
 // follows as its inertia and the air allow: in a dive the wings stay behind,
 // swing in and trail, at a sudden stop they fly on.
+// All pairs hang on one girdle of muscles and are one motion: only the great pair
+// beats. The others go the same way at the same moment, each around its own pose
+// and by its own share, and follow it as closely as their weight allows.
 const J=6,long=(a,b,c)=>Math.sqrt(a*a+b*b+c*c)
 const held=x=>Math.min(1,Math.max(0,x)),eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)},mix=(a,b,u)=>a+(b-a)*u
 // A stroke: the shoulder lifts the arm, holds it for a blink and drives it
@@ -40,6 +43,8 @@ function beatTable(strokes,until){
     for(let k=0;k<3;k++)out[o+k]=table[i+k]+(table[i+3+k]-table[i+k])*u
   }
 }
+// How far each pair goes along with the great one.
+const SHARE=[1,.74,.56]
 const swung=(T,from,long=.85)=>{const u=(T-from)/long;return u<=0?0:1-Math.exp(-3.1*u)*Math.cos(3.3*u)}
 
 // How much its wings beat between its back and its breast, like those of a bird
@@ -48,7 +53,7 @@ const levels=(T,{climbs,soars})=>eased(climbs-.10,climbs+.26,T)*(1-eased(soars-.
 // What the muscles want of a pair: lift, spread, scale, strength of the beat,
 // how far its feathers are laid together and the way they then share.
 function wish(k,T,[lift,spread,scale,beat],{opens,climbs,soars,stops,shows,cries,leaves,hits}){
-  const o=swung(T,opens+.13*k),shut=1-Math.min(1,o)
+  const o=swung(T,opens+.04*k),shut=1-Math.min(1,o)
   const pose=[mix(.84-.24*k,lift,o),mix(.86,spread,o),mix(1.46,scale,Math.min(1.1,o)),beat,shut,-1.5]
   const to=(goal,u)=>{if(u>0)for(let i=0;i<6;i++)pose[i]=mix(pose[i],goal[i],u)}
   // Level and as wide as it can on its way round.
@@ -62,7 +67,7 @@ function wish(k,T,[lift,spread,scale,beat],{opens,climbs,soars,stops,shows,cries
   to([1.02-.42*k+own,spread*1.12,scale*1.12,beat*1.05,0,-1.6],eased(cries-.6,cries-.05,T)*(1-eased(cries+.7,cries+1.1,T)))
   // It reaches up once more before it lets itself fall.
   to([1.15-.3*k,spread*1.02,scale*1.08,beat*.5,0,-1.6],eased(leaves-.45,leaves-.02,T)*.8)
-  to([-.30-.22*k,.96,scale*1.02,0,.3,-1.6],eased(leaves+.18+.07*k,leaves+.8+.07*k,T))
+  to([-.30-.22*k,.96,scale*1.02,0,.3,-1.6],eased(leaves+.18+.03*k,leaves+.8+.03*k,T))
   to([-.86-.16*k,.88,scale,0,.6,-1.66],eased(hits-.62,hits-.12,T))
   return pose
 }
@@ -81,17 +86,21 @@ const actsOf=BIRD=>{
 export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=actsOf(BIRD),place,turn,write}){
   const data=new Uint16Array(columns*rows*4),steps=2,dt=1/(hz*steps)
   const p=new Vector3(),q=new Quaternion(),v=new Vector3(),inverse=new Quaternion()
-  const goal=pairs.map(()=>new Float64Array(J*2*3)),load=pairs.map(()=>new Float64Array(J)),size=pairs.map(()=>1)
+  const goal=pairs.map(()=>new Float64Array(J*2*3)),lead=new Float64Array(J*2*3),load=pairs.map(()=>new Float64Array(J)),size=pairs.map(()=>1)
   // Two wings a pair, two rows of masses a wing: now, before, and where the
   // muscles want them.
   const wings=pairs.flatMap((_,k)=>[-1,1].map(side=>({k,side,x:new Float64Array(J*6),was:new Float64Array(J*6),want:new Float64Array(J*6),wanted:new Float64Array(J*6)})))
-  const beatAt=beatTable(strokes,acts.struck+1),w=new Float64Array(12)
+  const beatAt=beatTable(strokes,acts.struck+1),stands=(t,out,o)=>{out[o]=out[o+1]=out[o+2]=0},w=new Float64Array(12)
   const near=w.subarray(0,3),far=w.subarray(3,6),now=w.subarray(6,9),there=w.subarray(9,12)
+  let flat=1,deep=0
   function poses(T){
-    const level=acts.level(T),flat=Math.cos(level*Math.PI/2),deep=Math.sin(level*Math.PI/2)
-    pairs.forEach((pair,k)=>{
-      if(!pair[2])return
-      const late=.13*k,t=T-late,[lift,spread,scale,beat,fold,way]=acts.wish(k,T,pair),g=goal[k],wide=spread*scale
+    const level=acts.level(T);flat=Math.cos(level*Math.PI/2);deep=Math.sin(level*Math.PI/2)
+    // The great pair with its beat, then every pair as it would stand without one.
+    pose(0,T,goal[0],beatAt)
+    for(let k=1;k<pairs.length;k++)if(pairs[k][2])pose(k,T,goal[k],stands)
+    if(pairs.some((pair,k)=>k&&pair[2]))pose(0,T,lead,stands)
+    function pose(k,t,g,beatAt){
+      const [lift,spread,scale,beat,fold,way]=acts.wish(k,T,pairs[k]),wide=spread*scale
       beatAt(t,w,0);beatAt(t-.13,w,3)
       const hand=1-.09*near[1]*beat
       const bend=s=>{
@@ -110,10 +119,32 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=
         g[j*3]=.13+a*l;g[j*3+1]=2.35-.16*near[0]*beat*flat+b*l*flat+level*l*(.20*Math.sin(Math.PI*s)-.16*s*s);g[j*3+2]=-.12-.42*s*s*wide*flat-s*wide*(.42*near[0]-.34*far[2])*beat*flat-b*l*deep
         const fan=mix(-1.74,tip+.1,eased(0,1,s))+(.3*there[2]-.26*there[1])*beat*(.3+.7*s),lay=mix(mix(fan,way,fold),mix(-1.64,-.74,eased(.3,1,s)),level),e=(J+j)*3
         g[e]=g[j*3]+Math.cos(lay)*1.3*scale;g[e+1]=g[j*3+1]+Math.sin(lay)*1.3*scale;g[e+2]=g[j*3+2]+.12*scale*flat+.30*(there[2]-there[1])*scale*s*beat*deep
-        load[k][j]=there[2]*beat
+        if(g===goal[0])load[0][j]=there[2]*beat
+        else if(k)load[k][j]=load[0][j]*SHARE[k]
       }
-    })
+    }
   }
+  // Where the great wing of its side takes a wing with it: what that one is away
+  // from its standing pose, as a turn round the shoulder and a shift along it.
+  const local=new Float64Array(J*2*3),spot=new Vector3(),back=new Quaternion()
+  function seen(x){for(let i=0;i<J*6;i+=3){v.set(x[i],x[i+1],x[i+2]).sub(p).applyQuaternion(back).divideScalar(size1);local[i]=v.x;local[i+1]=v.y+2.35;local[i+2]=v.z}}
+  const turned=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+  function along(k,side,want){
+    const own=goal[k],share=SHARE[k]
+    for(let j=0;j<J*2;j++){
+      // The arm is seen from the shoulder, the feathers from their place on it.
+      const n=j*3,on=j<J?0:(j-J)*3,part=(g,s)=>{const x=(g[n]-g[on])*s,y=g[n+1]-g[on+1],z=g[n+2]-g[on+2];return [x,y*flat-z*deep,y*deep+z*flat]}
+      if(!j){spot.fromArray(own,0)}
+      else{
+        const [x0,s0,n0]=part(lead,1),[x1,s1,n1]=part(local,side),[x2,s2,n2]=part(own,1),far=Math.hypot(x2,s2),a=Math.atan2(s2,x2)+share*turned(Math.atan2(s1,x1),Math.atan2(s0,x0)),r=far*Math.min(1.25,Math.max(.6,Math.hypot(x1,s1)/(Math.hypot(x0,s0)||1))),rise=n2+share*(n1-n0)*far/(Math.hypot(x0,s0)||1)
+        const s=Math.sin(a)*r
+        spot.set(Math.cos(a)*r,s*flat+rise*deep,rise*flat-s*deep).add(v.fromArray(j<J?own:held1,on))
+      }
+      spot.toArray(held1,n)
+      v.set(spot.x*side,spot.y-2.35,spot.z).multiplyScalar(size1).applyQuaternion(q).add(p).toArray(want,n)
+    }
+  }
+  const held1=new Float64Array(J*2*3)
   let size1=1
   const world=(wing,i,out,o)=>{const g=goal[wing.k];v.set(g[i]*wing.side,g[i+1]-2.35,g[i+2]).multiplyScalar(size1).applyQuaternion(q).add(p);out[o]=v.x;out[o+1]=v.y;out[o+2]=v.z}
   // Keeps a mass at its distance from the one that carries it.
@@ -125,20 +156,21 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=
     // Strength of the muscles at the shoulder and at the tip, and the air.
     const limp=acts.limp(T),struck=T>acts.struck?1:0,low=acts.near(T)
     const soar=acts.soar(T),brace=acts.brace(T),root=(mix(mix(20,13,soar),9,limp)+16*brace)*(1-.9*struck),tip=(mix(mix(9.5,5,soar),2.7,limp)+4*brace)*(1-.9*struck),air=mix(.035,.075,Math.max(limp,soar))
+    back.copy(q).conjugate()
     for(const wing of wings){
       if(!pairs[wing.k][2])continue
-      const {x,was,want,wanted}=wing
+      const {k,side,x,was,want,wanted}=wing
       wanted.set(want)
-      for(let i=0;i<J*6;i+=3)world(wing,i,want,i)
+      if(k){seen(wings[side<0?0:1].x);along(k,side,want)}
+      else for(let i=0;i<J*6;i+=3)world(wing,i,want,i)
       if(!free){x.set(want);was.set(want);continue}
       for(let i=0;i<J*2;i++){
-        const n=i*3,s=(i%J)/(J-1),ends=i>=J,w=(mix(root,tip,Math.sqrt(s))*(ends?.72:1))*(1-.06*wing.k)*(1+.035*wing.side),damp=2*(ends?.34:.5)*w
+        const n=i*3,s=(i%J)/(J-1),ends=i>=J,w=k?mix(34,19,Math.sqrt(s))*(ends?.86:1)*(1-.9*struck):mix(root,tip,Math.sqrt(s))*(ends?.72:1),damp=2*(k?.62:ends?.34:.5)*w
         if(!i){x.set(want.subarray(0,3));continue}
         let a=(x[n]-was[n])/dt,b=(x[n+1]-was[n+1])/dt,c=(x[n+2]-was[n+2])/dt
         const share=struck?0:1
-        // No two wings meet the same air: each is a little late or early, and a
-        // gust lifts it for a moment.
-        const lively=(1-struck)*s*(1.9*Math.sin(T*2.3+wing.side*1.4+wing.k)+1.3*Math.sin(T*5.1-wing.side*2.2+i*.35))
+        // A gust lifts the wings for a moment, one side a little before the other.
+        const lively=k?9.8*share:(1-struck)*s*(1.9*Math.sin(T*2.3+side*.4)+1.3*Math.sin(T*4.1-side*.5+i*.1))
         a+=dt*(w*w*(want[n]-x[n])+damp*((want[n]-wanted[n])/dt*share-a))
         b+=dt*(w*w*(want[n+1]-x[n+1])+damp*((want[n+1]-wanted[n+1])/dt*share-b)-9.8+lively)
         c+=dt*(w*w*(want[n+2]-x[n+2])+damp*((want[n+2]-wanted[n+2])/dt*share-c))
