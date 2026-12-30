@@ -22,8 +22,8 @@ float water(vec3 p,float fine){
   float t=uRun.x,w=uSeat.z,up=sqrt(${f(2*G)}*uSeat.w);
   vec2 q=p.xz-uSeat.xy;float r=length(q)+1e-3;vec2 way=q/r;
   vec4 g=grit(vec3(way*.95,uRun.w)),h=grit(vec3(way*3.1,uRun.w+2.7));
-  float finger=.45*g.x+.55*h.x,v=up*(.70+.52*finger),top=max(.4,v*t-${f(G/2)}*t*t),k=clamp(p.y/top,0.,1.4);
-  float base=w*(.66+.34*min(1.,t*2.6))+1.6*t,lean=(w*.30+.12*up)*(1.-exp(-1.1*t)),wall=base+lean*k*k*(.45+1.1*g.y);
+  float finger=smoothstep(.30,.70,.45*g.x+.55*h.x),v=up*(.60+.58*finger),top=max(.4,v*t-${f(G/2)}*t*t),k=clamp(p.y/top,0.,1.4);
+  float base=w*(.66+.34*min(1.,t*2.6))+1.6*t,lean=(w*.52+.20*up)*(1.-exp(-1.3*t)),wall=base+lean*k*k*(.35+1.3*g.y)*(.30+.70*finger);
   float d=abs(r-wall)-mix(.13*w+.45,.05*w+.20,min(1.,k))*(1.+.7*t);
   d=under(d,(p.y-top)*.55,1.2);
   // The hollow has closed: a jet.
@@ -56,7 +56,7 @@ void main(){
       vec3 l=uFlash.xyz-p,in1=mid-p;float l2=dot(l,l),far2=dot(in1,in1);
       float key1=clamp(.5+(water(p+KEY*unit*1.6,0.)-D)/(unit*1.9),0.,1.),shade=exp(-max(0.,-water(p+KEY*unit*4.,0.))*.55);
       float near=min(4.,10.*uFlash.w/(45.+l2)),white=smoothstep(.34,.80,.30*thick+.70*fine1);
-      vec3 col=mix(vec3(.007,.013,.021),vec3(.33,.42,.53),(.06+.94*white*white)*(.12+.88*key1*sqrt(shade)));
+      vec3 col=mix(vec3(.005,.012,.022),vec3(.34,.45,.60),(.05+.95*white*white)*(.12+.88*key1*sqrt(shade)));
       col+=uTint*near*(.05+.42*white)*(.30+.70*key1);
       // From the inside: only where little water is in its way.
       float inner=exp(-t*2.3)*w*w*.55/(w*w*.22+far2)*(1.15-.75*white),side=smoothstep(-.28,.28,(p.x-uSeat.x)/(length(p.xz-uSeat.xy)+.2)+.7*(thick-.5));
@@ -81,7 +81,7 @@ vec4 mote(float x){
   if(how.x<=0.||t<=0.)return vec4(0.);
   // The same throw as that of the wall, each a little harder or softer.
   vec4 g=grit(vec3(cos(a)*.95,sin(a)*.95,how.w)),h=grit(vec3(cos(a)*3.1,sin(a)*3.1,how.w+2.7));
-  float v=up*(.62+.52*(.45*g.x+.55*h.x)+.34*trait.y),far=at.w*(.80+.25*trait.z)+(at.w*.30+.12*up)*(.6+1.9*trait.z)*(1.-exp(-1.1*t));
+  float v=up*(.54+.58*smoothstep(.30,.70,.45*g.x+.55*h.x)+.34*trait.y),far=at.w*(.80+.25*trait.z)+(at.w*.52+.20*up)*(.5+1.6*trait.z)*(1.-exp(-1.3*t));
   vec3 p=vec3(at.x+cos(a)*far,v*t-${f(G/2)}*t*t,at.y+sin(a)*far);
   if(p.y<0.)return vec4(0.);
   vLit=vec3(smoothstep(0.,.12,t)*(.35+.65*trait.y),exp(-p.y*.07)*exp(-t*1.4),cos(a)>0.?how.z:-how.y);
@@ -110,7 +110,7 @@ export function splashes(group,{roll,uniforms,detail,list}){
       const c=mine.findLast(c=>c.i%SLOTS===k&&T>=c.t),lives=c&&T<c.t+flies(c)
       wall.mesh.visible=Boolean(lives)
       if(!lives){how.value[k].set(0,0,0,0);return}
-      const age=T-c.t,up=Math.sqrt(2*G*c.high),top=age<up/G*1.2?1.22*up*Math.min(age,1.22*up/G)-G/2*Math.min(age,1.22*up/G)**2:1.5*c.high,far=c.wide+1.6*age+Math.max(c.wide*.7,(c.wide*.3+.12*up)*1.6*(1-Math.exp(-1.1*age)))+3
+      const age=T-c.t,up=Math.sqrt(2*G*c.high),top=age<up/G*1.2?1.22*up*Math.min(age,1.22*up/G)-G/2*Math.min(age,1.22*up/G)**2:1.5*c.high,far=c.wide+1.6*age+Math.max(c.wide*.7,(c.wide*.52+.20*up)*1.65*(1-Math.exp(-1.3*age)))+3
       any=true;at.value[k].set(c.x,c.z,c.t,c.wide);how.value[k].set(c.high,c.fire,c.storm,c.i*3.7)
       wall.seat.set(c.x,c.z,c.wide,c.high);wall.run.set(age,c.fire,c.storm,c.i*3.7)
       wall.reset();wall.span(low.set(c.x-far,0,c.z-far),high.set(c.x+far,top+3,c.z+far));wall.fit()
