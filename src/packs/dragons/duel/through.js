@@ -1,4 +1,4 @@
-import {AdditiveBlending,Vector4} from 'three'
+import {AdditiveBlending,Vector3,Vector4} from 'three'
 import {shaderMain} from '../../../core/glsl/envelope.js'
 import {hiddenCode} from './hidden.js'
 
@@ -6,22 +6,22 @@ import {hiddenCode} from './hidden.js'
 // where the look goes through the opening, and the deeper it still is, the more
 // of the other world's air lies before it. Everything else of the creature stays
 // as it was made. `burns`: how much brighter it is in there. Returns the opening in the space of the creature: middle and
-// radius. A radius of 0 ends it. `blaze`: a colour it burns up in, and how far it has. `home`: where its own space lies in the world, and how great it is.
+// radius, and `way`, out of it. A radius of 0 ends it. `blaze`: a colour it burns up in, and how far it has. `home`: where its own space lies in the world, and how great it is.
 export function throughDoor(group,air,burns=0,{uStorm,uFoot,uWhirlT}={}){
-  const pane={value:new Vector4(0,0,0,0)},blaze={value:new Vector4(0,0,0,0)},home={value:new Vector4(0,0,0,1)},own=[]
+  const pane={value:new Vector4(0,0,0,0)},way={value:new Vector3(0,0,1)},blaze={value:new Vector4(0,0,0,0)},home={value:new Vector4(0,0,0,1)},own=[]
   group.traverse(mesh=>{
     const m=mesh.material
     if(!m?.isShaderMaterial||!m.fragmentShader.includes('vEye'))return
     const glows=m.blending===AdditiveBlending
-    m.uniforms={...m.uniforms,uPane:pane,uBlaze:blaze,uDoorAir:{value:air},...m.transparent&&uStorm?{uHome:home,uStorm,uFoot,uWhirlT}:{}}
+    m.uniforms={...m.uniforms,uPane:pane,uPaneWay:way,uBlaze:blaze,uDoorAir:{value:air},...m.transparent&&uStorm?{uHome:home,uStorm,uFoot,uWhirlT}:{}}
     // What is solid was there before the vapour, which is drawn over it.
     const hides=m.transparent&&uStorm
-    m.fragmentShader='uniform vec4 uPane,uBlaze,uHome;\nuniform vec3 uDoorAir;\n'+(hides?hiddenCode:'')+m.fragmentShader.replace(shaderMain,'void inTheOpen()')+`
+    m.fragmentShader='uniform vec4 uPane,uBlaze,uHome;\nuniform vec3 uPaneWay,uDoorAir;\n'+(hides?hiddenCode:'')+m.fragmentShader.replace(shaderMain,'void inTheOpen()')+`
 void main(){
-  float behind=uPane.w>0.?uPane.z-vPos.z:-1.;
+  float behind=uPane.w>0.?dot(uPane.xyz-vPos,uPaneWay):-1.;
   if(behind>0.){
-    vec3 go=vPos-vEye;float s=(uPane.z-vEye.z)/go.z;
-    if(s<0.||s>1.||length(vEye.xy+go.xy*s-uPane.xy)>uPane.w)discard;
+    vec3 go=vPos-vEye;float s=dot(uPane.xyz-vEye,uPaneWay)/dot(go,uPaneWay);
+    if(s<0.||s>1.||length(vEye+go*s-uPane.xyz)>uPane.w)discard;
   }
   inTheOpen();
   if(behind>0.){float clear=exp(-behind*.0060);gl_FragColor.rgb*=1.+${burns.toFixed(2)}*(1.-exp(-behind*.05));gl_FragColor.rgb=${glows?'gl_FragColor.rgb*clear':'mix(uDoorAir*gl_FragColor.a,gl_FragColor.rgb,clear)'};}
@@ -32,5 +32,5 @@ void main(){
     if(!m.transparent)own.push([mesh,m,mesh.renderOrder])
   })
   let late=false
-  return {pane:pane.value,blaze:blaze.value,home:home.value,after(on){if(on===late)return;late=on;for(const [mesh,m,order] of own){m.transparent=on;mesh.renderOrder=on?2.9:order}}}
+  return {pane:pane.value,way:way.value,blaze:blaze.value,home:home.value,after(on){if(on===late)return;late=on;for(const [mesh,m,order] of own){m.transparent=on;mesh.renderOrder=on?2.9:order}}}
 }

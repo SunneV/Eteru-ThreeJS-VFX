@@ -1,8 +1,9 @@
 import {girth} from './vortex.js'
 import {Vector3} from 'three'
 import {DUEL,eased,held,mix,phased} from './score.js'
+import {outOf} from './doors.js'
 import {claws} from './fall.js'
-import {GATE,tunnelAt} from './tunnel.js'
+import {tunnelAt} from './tunnel.js'
 
 // Where the two are, second by second of the story, in metres of the lake. The
 // fire keeps the left, the storm the right half. A mark is [second, [x, y, z],
@@ -51,14 +52,15 @@ const climb=s=>T=>{const t=T-winds,a=Math.PI/2+s*WIND*t,y=27+44*held(t/12.8)**1.
 // Where she falls into the lake, burns under it and comes out of it again: one place.
 export const REBIRTH=[-50,-6]
 const five5=[five,five+.6,five+1.2,five+1.8,five+2.4,locks],later=[again,again+1.6,again+3.2,again+4.8,winds]
-// Out of the depth behind its door, along the middle of its way, as fast as they
-// come out of it: `t` seconds before that. They are first seen before the light at its end.
+// Out of the depth behind its door in the sky, along the middle of its way, as fast
+// as they come out of it: `t` seconds before that. They are first seen before the light at its end.
 export const COMES=3.2
-const depths=(s,quick,more,x,y)=>t=>{const z=-(s?11:12)-quick*t-more*t*t,[a,,b]=tunnelAt(s,z-GATE[2]);return [x+a,y+b+.4*Math.sin(t*3.1)*held(t),z]}
-const fire=[...list(-COMES,-.2,.2,T=>depths(0,33,2.9,-12.6,7.2)(-T)).map(([t,p])=>[bird+t,p]),[bird,[-12.6,7.2,-12]],
-  // Behind the door she brakes with her whole breast, hangs before it for a bar, and is off over the lens.
-  [bird+.30,[-12.4,7.6,-3.7]],[bird+.70,[-12.4,8.3,.9]],[bird+1.20,[-12.5,8.9,2.4]],[bird+1.75,[-12.2,9.4,2.2]],[bird+2.2,[-9.8,10.8,7.2]],[bird+2.6,[-4,14.8,15.4]],
-  ...[[3.05,[5,21,17.5]],[3.75,[19,29.5,8]],[4.6,[19,36,-16]],[5.6,[-4,38,-36]],[6.7,[-34,33,-34]],[7.8,[-52,26,-10]],[8.9,[-50,24,14]],[10,[-37,27,35]],[11.1,[-11,33,45]],[12.2,[15,39,34]],[13.2,[20,42,5]],[14.2,[-4,39,-18]],[15.1,[-34,34,-17]]].map(([t,p])=>[bird+t,p]),...list(faces,faces+4.4,.4,waits(-1)),[rushes+.1,[-55,33.4,0],[34,-1,1]],[hitA,[-2.7,30,0],[104,-4,-10]],[hitA+.42,[33,31,-9]],[hitA+.95,[49,39,-31]],[hitA+1.5,[22,48,-54]],[hitA+2.1,[-19,36,-61]],[hitA+2.65,[-37,14,-43]],[hitB,[-2,5.6,-12],[80,5,40]],[hitB+.5,[31,16,7]],[hitB+1.1,[50,36,4]],[hitB+1.8,[46,56,-16]],[hitC-.6,[28,62,-24]],[hitC,[1.6,45,-6],[-56,-40,28]],[hitC+.5,[-22,36,10]],
+const depths=(s,quick,more)=>t=>{const z=-1.5-quick*t-more*t*t,[a,b]=tunnelAt(s,z);return outOf(2+s,[a,b+.4*Math.sin(t*3.1)*held(t),z]).toArray()}
+const fire=[...list(-COMES,-.2,.2,T=>depths(0,33,2.9)(-T)).map(([t,p])=>[bird+t,p]),[bird,depths(0,33,2.9)(0)],
+  // She falls out of the sky at the lake, pulls out over the wheels, brakes with her whole breast on the
+  // third beat, hangs there for a bar, and is off over the lens.
+  [bird+.35,[-22.3,33,-25.5]],[bird+.70,[-19.2,24.8,-10]],[bird+.95,[-16,19.6,-.6]],[bird+1.15,[-13.8,16.3,4.3]],[bird+1.40,[-12.6,14.8,6.7]],[bird+1.80,[-12.3,15.2,6.9]],[bird+2.25,[-12.1,16.2,6.2]],[bird+2.6,[-9.4,18.2,10.5]],
+  ...[[2.95,[-3.6,21.5,16]],[3.4,[5.5,26,17]],[3.95,[17,31.5,7]],[4.7,[19,35.5,-12]],[5.6,[-4,36,-28]],[6.7,[-33,32,-27]],[7.8,[-52,26,-10]],[8.9,[-50,24,14]],[10,[-37,27,35]],[11.1,[-22,32,38]],[12.2,[-17,40,20]],[13.2,[-24,43,0]],[14.2,[-37,41,-15]],[15.1,[-47,36,-15]]].map(([t,p])=>[bird+t,p]),...list(faces,faces+4.4,.4,waits(-1)),[rushes+.1,[-55,33.4,0],[34,-1,1]],[hitA,[-2.7,30,0],[104,-4,-10]],[hitA+.42,[33,31,-9]],[hitA+.95,[49,39,-31]],[hitA+1.5,[22,48,-54]],[hitA+2.1,[-19,36,-61]],[hitA+2.65,[-37,14,-43]],[hitB,[-2,5.6,-12],[80,5,40]],[hitB+.5,[31,16,7]],[hitB+1.1,[50,36,4]],[hitB+1.8,[46,56,-16]],[hitC-.6,[28,62,-24]],[hitC,[1.6,45,-6],[-56,-40,28]],[hitC+.5,[-22,36,10]],
   // Above it, round it, feathers all the time.
   [hitC+1.05,[-36,48,18]],[hitC+1.9,[-39,59,13]],[hitC+2.8,[-47,55,-4]],[hitC+3.8,[-42,51,-26]],[hitC+4.8,[-24,49,-38]],[pierces-.5,[-11,46,-34]],[pierces,[-8,42.5,-25]],
   // Away, close over the water.
@@ -72,7 +74,7 @@ const fire=[...list(-COMES,-.2,.2,T=>depths(0,33,2.9,-12.6,7.2)(-T)).map(([t,p])
   // Out of the same place, a pillar of fire.
   [reborn,[REBIRTH[0],0,REBIRTH[1]],[0,62,0]],[reborn+.75,[-49.5,40,-6]],[reborn+1.55,[-47,56,-4]],[reborn+2.6,[-41,61,3]],[reborn+3.6,[-38,57,11]],[reborn+4.6,[-44,52,12]],[reborn+5.35,[-48,48,6]],[again-.5,[-38,44,1],[52,-4,0]],...braid(LATER,later,-1,24).slice(0,-1),
   ...list(winds,above-.4,.2,climb(-1)),[above,[-9,77,-30]],[above+.7,[-21,108,-27]],[above+1.25,[-60,121.5,-24]],[above+1.85,[-112,128,-20]],...list(WHEELS[0].from,WHEELS[0].to,.155,wheel(-1,WHEELS[0])),...list(WHEELS[0].to+OPEN,CHARGE-.3,.3,hangs(-1,WHEELS[0])),...list(CHARGE,last-.3,.35,charge(-1,WHEELS[0])),[last,[-2.4,112,-60],[86,-3,0]],[last+.5,[38,110,-60]]]
-const storm=[...list(-COMES,-.2,.2,T=>depths(1,31,3.4,12.8,7.6)(-T)).map(([t,p])=>[dragon+t,p]),[dragon,[12.8,7.6,-11]],[dragon+.32,[12.5,8.1,-3]],[dragon+.76,[12.4,9,1.4]],[dragon+1.3,[12.5,9.8,2.9]],[dragon+1.85,[12.2,10.4,2.8]],[dragon+2.3,[10.2,12.6,7.8]],[dragon+2.75,[7.4,20.5,15]],[dragon+3.3,[11,32,13]],[dragon+3.95,[27,43,-5]],[dragon+4.7,[48,42,-23]],[dragon+5.5,[62,34,-17]],...list(faces,faces+4.4,.4,waits(1)),
+const storm=[...list(-COMES,-.2,.2,T=>depths(1,31,3.4)(-T)).map(([t,p])=>[dragon+t,p]),[dragon,depths(1,31,3.4)(0)],[dragon+.36,[22.2,33.2,-25.8]],[dragon+.72,[19,25.4,-10.6]],[dragon+1,[15.9,20,-.8]],[dragon+1.22,[13.8,16.9,4.2]],[dragon+1.5,[12.7,15.5,6.6]],[dragon+1.95,[12.4,16.1,7.2]],[dragon+2.45,[12.2,17.2,6.6]],[dragon+2.85,[10.2,19.4,10.6]],[dragon+3.25,[7.6,25,16]],[dragon+3.75,[11,33.5,13]],[dragon+4.3,[26,43,-5]],[dragon+4.95,[47,41.5,-21]],[dragon+5.6,[61,34.5,-17]],...list(faces,faces+4.4,.4,waits(1)),
   [rushes+.1,[55,33.6,0],[-34,-1,-1]],[hitA,[2.8,30.6,0],[-104,4,10]],[hitA+.42,[-33,35,9]],[hitA+.95,[-48,45,28]],[hitA+1.5,[-19,51,46]],[hitA+2.1,[25,41,37]],[hitA+2.65,[41,20,6]],[hitB,[1.6,7,-17],[-84,5,3]],[hitB+.5,[-36,15,-12]],[hitB+1.1,[-56,31,1]],[hitB+1.8,[-46,44,13]],[hitC-.6,[-26,42,6]],[hitC,[-1,41.5,-5],[60,4,-18]],
   // Through the rain of feathers, from side to side, and up through her.
   [hitC+.45,[23,39,-12]],[hitC+.9,[40,26,-14]],[hitC+1.35,[48,16,-5]],[hitC+1.8,[46,15,9]],[hitC+2.35,[33,25,22]],[hitC+2.95,[16,15,21]],[hitC+3.55,[25,9,-1]],[hitC+4.15,[13,20,-17]],[hitC+4.75,[12,13,-40]],[pierces-.8,[0,15,-53]],[pierces-.35,[-6,25,-44]],[pierces,[-6.5,40,-25.5],[4,52,50]],

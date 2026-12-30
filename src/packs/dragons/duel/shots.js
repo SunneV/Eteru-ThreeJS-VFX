@@ -3,7 +3,8 @@ import {MOON} from './moon.js'
 import {LATERS,REBIRTH,birdAt,birdBack,birdFaces,clashAt,dragonAt,dragonFaces,dragonGrown,middle,sweptAt} from './flights.js'
 import {CHARGE,PILLAR} from './course.js'
 import {KICKS,SLAMS} from './fall.js'
-import {BAR,DUEL,HOLD,PITCH,STOP,eased,filmAt,held,mix,plainAt,stillAt,swayed} from './score.js'
+import {DOORS} from './doors.js'
+import {BAR,DUEL,HOLD,PITCH,SKY,STOP,eased,filmAt,held,mix,plainAt,stillAt,swayed} from './score.js'
 
 // The cut of the duel. The lens stands low on the water, flies with one of the
 // two, or keeps both in the picture however far apart they are. What a shot is
@@ -48,6 +49,15 @@ const before=(at,far,far2,side,side2,up,lens,bank=0,leans=.65)=>(u,T)=>{
   const aim=[A.x+C.x*1.2,A.y+C.y*1.2,A.z+C.z*1.2]
   F.set(aim[0]-e[0],aim[1]-e[1],aim[2]-e[2]).normalize();W.set(-F.z,0,F.x).normalize();D.crossVectors(W,F)
   return {eye:e,aim,lens,bank:bank*(1-2*u)-leans*Math.atan2(U.dot(W),Math.max(.25,Math.abs(U.dot(D)))*(U.dot(D)<0?-1:1))}
+}
+// Under a door of the sky: the lens climbs from `from` to `to` behind the wheel on the lake
+// and looks through a long glass into its depth. Who comes out of it falls at the
+// lens, which opens and only at the last moment gives way, back to the water at
+// `end`, where they throw their wings open before it. No cut in it.
+const under=(storm,from,to,end,bank)=>(u,T)=>{
+  const born=storm?dragon:bird,climbs=swayed(born-2.9,born-.1,T),falls=swayed(born+.12,born+1.36,T),opens=swayed(born-.12,born+1.12,T),follows=eased(born-.1,born+.5,T),{at}=DOORS[2+storm]
+  ;(storm?dragonAt:birdAt)(T-.03,A)
+  return {eye:line(line(from,to,climbs),end,falls),aim:[mix(at.x,A.x,follows),mix(at.y,A.y-1.4,follows),mix(at.z,A.z,follows)],lens:mix(mix(47,40,climbs),62,opens),bank:bank*Math.sin(3.1416*opens)+.3*bank*(1-climbs)}
 }
 // In front of one that hangs in the air.
 const facing=(at,yaw,far,far2,side,up,over,lens)=>(u,T)=>{
@@ -96,21 +106,18 @@ const cut=[
   [builds+1.6,glide([R-10.5,1.1,11.5],[R-8,3.2,16.6],[R-1,5.0,-2],[R-2.2,9.0,-4],62),1.2],
   [meets,glide([0,4.6,27],[0,5.4,31.5],[0,6.6,-4],[0,7.4,-4],60,60),1.2],
   // Tooth against tooth, close by: what is ground off flies at the lens.
-  [meets+1.18,glide([1.9,2.3,4.6],[.7,1.5,3.3],[-.5,2.6,-4.2],[0,2.2,-4.2],54,50,.06)],
-  // The look into the depth of the first door: a spark before the star, a shape,
-  // and then wings from wall to wall.
-  [bird-3.2,u=>{const T=bird-3.2+2.62*u;birdAt(T,A);const w=eased(.45,1,u);return {eye:[-R+7.6-2.4*u,5.0+1.5*u,17.4-4.2*drift(u)],aim:[mix(-R+1.2,A.x+1,w*.5),mix(6.6,A.y+.8,w*.5),-16],lens:mix(60,54,u),bank:.04*(1-2*u)}}],
-  // All light runs in. She breaks out, throws herself open before the door and
-  // cries; the lens gives way before her and sinks to the water. No cut in it.
-  [bird-.60,(u,T)=>{const w=eased(bird-.02,bird+.9,T),far=eased(bird-.10,bird+.75,T);birdAt(T-.06,A);const o=eased(bird+.4,bird+2.2,T);return {eye:[-R+7.4-5.6*o,5.2-3.2*far+.5*o,15.6+6.0*far-1.4*o],aim:[mix(-R+.6,A.x,w),mix(6.4,A.y+.6,w),mix(-10,A.z,w)],lens:62,bank:.05*(1-2*o)}},.3],
-  [bird+2.32,before(birdAt,15,11,5,-4,-12,62,.08)],
+  [meets+.95,glide([1.9,2.3,4.6],[.7,1.5,3.3],[-.5,2.6,-4.2],[0,2.2,-4.2],54,50,.06)],
+  // It goes up at the clouds, stones and all, and closes there to a second pair.
+  [SKY.spouts-.12,(u,T)=>{const w=swayed(SKY.spouts-.1,SKY.spouts+1.1,T),k=drift(u);return {eye:line([2.4,1.3,26],[-5,3.4,41],k),aim:line([0,8,-10],[-3,24,-38],w),lens:mix(66,64,k),bank:-.04*(1-2*u)}}],
+  // The look into the depth of the first door: a spark before the star, a shape, wings,
+  // and then she falls out of the sky.
+  [bird-1.9,under(0,[-9,6.5,23],[-14.5,9.5,13],[-9.8,2.1,27.5],.10),1.4],
+  [bird+2.95,before(birdAt,15,11,5,-4,-12,62,.08)],
   [bird+4.5,before(birdAt,-13,-9,6,-4,11,60,.12),1.4],
   // The dragon. Lightning shows it in the depth of its gorge, each time nearer.
-  [dragon-3.0,u=>{const T=dragon-3+2.42*u;dragonAt(T,A);const w=eased(.45,1,u);return {eye:[R-7.8+2.6*u,5.0+1.6*u,18.2-4.4*drift(u)],aim:[mix(R-1.2,A.x-1,w*.5),mix(6.8,A.y+.8,w*.5),-16],lens:mix(60,54,u),bank:-.04*(1-2*u)}}],
-  [dragon-.60,(u,T)=>{const w=eased(dragon-.02,dragon+.9,T),far=eased(dragon-.10,dragon+.75,T);dragonAt(T-.06,A);const o=eased(dragon+.4,dragon+2.3,T);return {eye:[R-7.6+6.0*o,5.2-3.4*far+.5*o,16.6+8.4*far-1.6*o],aim:[mix(R-.6,A.x,w),mix(6.6,A.y+.6,w),mix(-10,A.z,w)],lens:62,bank:-.05*(1-2*o)}},.3],
-  [dragon+2.42,before(dragonAt,12.5,10,-6,3,-8,60,-.12)],
-  [dragon+3.5,beside(dragonAt,[-12,-7,13],[-15,-3,12],[1,0,0],58,.08,.10),1],
-  [dragon+4.5,before(dragonAt,-14,-11,5,-4,11,60,.10),1.1],
+  [dragon-3.0,under(1,[8.5,5.5,24],[14,9,13],[8.6,2.0,26],-.10)],
+  // From under it, so that the wheels and the bird are seen below: one take.
+  [dragon+3.4,before(dragonAt,14,9,7,1,-8.5,60,.06,.34),1.3],
   [dragon+5.7,chase(birdAt,dragonAt,18,7,8,58,.08,15)],
   // Face to face, each cry, and off.
   [cries-.02,facing(birdAt,birdFaces,13,9.6,-.50,-2.4,[1.2,1.4,0],52)],

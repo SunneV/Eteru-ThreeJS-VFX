@@ -1,9 +1,10 @@
 import {Vector4} from 'three'
-import {copiesOf,surface,tornFire} from '../../../core/formKit/index.js'
+import {copiesOf,dice,surface,tornFire} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
 import {heat} from '../../../core/matter/fire.js'
 import {DEEP,TUBE} from './tunnel.js'
-import {BEAT,DUEL,RINGS,eased,struck} from './score.js'
+import {DOORS,turning} from './doors.js'
+import {BEAT,DUEL,RINGS,SKY,eased,struck} from './score.js'
 
 // What opens inside the great wheels: two doors into other worlds. Behind the left
 // one lies the forge of the sun, a shaft of black rock with fire in its seams and
@@ -12,25 +13,30 @@ import {BEAT,DUEL,RINGS,eased,struck} from './score.js'
 // picture on a disc: every ray goes on through the door and meets things that
 // stand at real distances, so what is near slides past what is far. Out of that
 // depth come the two that are called, and nobody sees them past the door's edge.
+// The same worlds lie behind the doors of the sky, and there they come out: the
+// two on the lake drive the machine. Doors are counted as in `DOORS`.
 const {meets,hushes,bird,dragon,rushes}=DUEL,f=x=>x.toFixed(3)
 export const WIDE=RINGS[3].radius-RINGS[3].wide*.42
-// How far a door is open: torn open with a swing on a beat, it draws itself
+// How far door `k` is open: torn open with a swing on a beat, it draws itself
 // together before it gives birth, and is thrown wide by it.
-export const opensAt=storm=>meets+BEAT*(storm?1:.5)
-export const openOf=(storm,T)=>{
-  const at=storm?dragon:bird,u=T-opensAt(storm)
+export const opensAt=k=>k>1?SKY.opens[k-2]:meets+BEAT*(k?1:.5)
+export const openOf=(k,T)=>{
+  const at=k%2?dragon:bird,u=T-opensAt(k)
   if(u<=0)return 0
   const grown=1-Math.exp(-u*4.6)*Math.cos(u*8.4),drawn=1-.10*eased(at-.62,at-.10,T)*(1-eased(at-.03,at+.09,T)),swing=.05*struck(at,.22,T)*Math.sin((T-at)*17)
-  return Math.min(1.02,grown*drawn+swing)*(1-eased(rushes-1.6,rushes+.6,T))
+  // Behind the one it gave birth to a door of the sky goes out.
+  return Math.min(1.02,grown*drawn+swing)*(1-(k<2?eased(rushes-1.6,rushes+.6,T):eased(at+(k>2?1.05:.55),at+(k>2?1.75:1.5),T)))
 }
 // Lightning inside the gorge: where, and when. Each stands behind the dragon, nearer every time.
 export const FLASHES=[]
 for(let t=opensAt(1)+.05,i=0;t<rushes;i++){const a=i*2.39996+1;FLASHES.push([t,Math.cos(a)*15,Math.sin(a)*11+4,-22-((i*37)%90),1.0+.5*((i*7)%3)]);t+=.17+.34*((i*5)%4)/3}
 for(const [t,z] of [[dragon-2.55,-134],[dragon-1.85,-108],[dragon-1.25,-84],[dragon-.72,-62],[dragon-.30,-42]])FLASHES.push([t,3,9,z,3.2])
 FLASHES.sort((a,b)=>a[0]-b[0])
-const world=grit+heat+TUBE+`
+const world=grit+heat+TUBE+turning+`
 uniform float uT;
-uniform vec4 uGate[2],uPierce[2],uBolt[3];
+// Middle and size of each door, how it is turned.
+uniform vec4 uGate[4],uGateTurn[4],uPierce[4],uBolt[3];
+uniform float uGlare;
 uniform vec3 deep2,body2,glow2;
 varying vec3 vIn;
 mat2 rot2(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
@@ -140,35 +146,37 @@ vec3 gale(vec3 o,vec3 d){
   // The eye of the storm.
   float star=acos(clamp(dot(d,toEnd),-1.,1.));vec2 seen=rot2(uT*.9+star*17.)*((d.xy/-d.z-toEnd.xy/-toEnd.z)*30.);
   vec4 whirl=grit(vec3(seen,uT*.4)),whirl2=grit(vec3(seen*2.7+whirl.yz,uT*.8));
-  vec3 eye=mix(body2,glow2,.45+.5*whirl.x)*(.35+1.5*smoothstep(.135,.03,star+.05*(whirl2.x-.5)))+glow2*1.6*smoothstep(.050,.012,star+.02*(whirl2.y-.5));
+  vec3 eye=mix(body2,glow2,.45+.5*whirl.x)*(.35+1.5*smoothstep(.27,.04,star+.17*(whirl2.x-.5)+.13*(whirl.y-.5)))+glow2*1.1*smoothstep(.14,.0,star+.075*(whirl2.y-.5)+.05*(whirl.z-.5));
   sum+=left*eye;
-  sum+=mix(body2,glow2,.45)*(.34*exp(-star*13.)+.05*exp(-star*4.));
+  sum+=mix(body2,glow2,.45)*(.42*exp(-star*8.)+.07*exp(-star*3.))+glow2*.85*exp(-star*star*110.);
   for(int k=0;k<3;k++){vec3 l=normalize(uBolt[k].xyz-o);sum+=mix(body2,glow2,.6)*uBolt[k].w*.13*exp(-acos(clamp(dot(l,d),-1.,1.))*13.)*(.25+.75*left);}
+  // What comes out of it is seen against its light.
+  sum*=1.+1.35*uGlare;
   return sum+glow2*embers(o,d,met,38.,.26)*.9;
 }
 `
-const disc=`
+const disc=turning+`
 varying vec3 vIn;
-uniform vec4 uGate[2];
-uniform vec2 uOpen;
+uniform vec4 uGate[4],uGateTurn[4];
+uniform vec4 uOpen;
 vec3 surface(vec2 u){
-  int s=int(seat.x);float open=s==0?uOpen.x:uOpen.y;
+  int s=int(seat.x);float open=uOpen[s];
   if(open<.004)return vec3(0.,-60.,0.);
   float a=u.x*6.28319,r=u.y*(${f(WIDE)}*min(1.,open)+1.7);
   vIn=vec3(cos(a)*r,sin(a)*r,open);
-  return uGate[s].xyz+vec3(vIn.xy,0.);
+  return uGate[s].xyz+turnBy(uGateTurn[s],vec3(vIn.xy,0.))*uGate[s].w;
 }
 `
 const door=world+`
 vec4 paint(Hit h){
-  bool storm=h.seat.x>.5;int s=storm?1:0;
+  int s=int(h.seat.x+.5);bool storm=(s&1)==1;
   float open=vIn.z,turn=storm?-1.:1.,tm=uT;vec2 q=vIn.xy;float r=length(q)+1e-4;
   // The rim is torn: matter that is flung round and never closes to a circle.
   float a=atan(q.y,q.x);vec2 way=q/r,w=rot2(-turn*tm*2.6+r*.10)*way;
   vec4 n1=grit(vec3(w*2.1,tm*1.3+h.seat.x*9.)),n2=grit(vec3(w*6.3+n1.yz,tm*2.6)),n3=grit(vec3(w*19.+n2.yz*1.4,tm*4.4));
   float fresh=1.-smoothstep(.55,1.,open),torn=(n1.x-.5)*(1.5+3.4*fresh)+(n2.x-.5)*(.9+1.2*fresh)+(n3.x-.5)*.45,edge=${f(WIDE)}*open-r+torn;
   if(edge<-1.1)discard;
-  vec3 far=h.pos-cameraPosition,d=normalize(far);
+  vec3 d=normalize(turnBack(uGateTurn[s],h.pos-cameraPosition));
   // From behind one looks into the same depth: a door has no back.
   if(d.z>0.)d.z=-d.z;
   // The air bends at the rim, and where something breaks through a ring runs out.
@@ -176,7 +184,7 @@ vec4 paint(Hit h){
   d.xy+=way*.42*exp(-max(0.,edge)*1.25)+off/ring*wave*.42;
   d.z=min(d.z,-.05);d=normalize(d);
   vec3 o=vec3(q,0.),col=storm?gale(o,d):forge(o,d);
-  col*=smoothstep(0.,.5,edge+.4)*(1.+(s==0?.8:.25)*wave);
+  col*=smoothstep(0.,.5,edge+.4)*(1.+(storm?.25:.8)*wave);
   // Rim: fire that pours round, or current that jumps.
   float band=exp(-max(0.,edge)*1.5)*smoothstep(-1.1,.1,edge),hot;
   if(storm){
@@ -191,38 +199,43 @@ vec4 paint(Hit h){
   return vec4(col,smoothstep(-1.1,-.15,edge)*smoothstep(.004,.05,open));
 }
 `
-// Tongues on the rim of the wheel of fire. When the bird comes they are thrown
-// out at the lens, else they lick round it. seat: angle, start, layer, number.
-const lick=grit+`
+// Tongues on the rims of the wheels of fire. When the bird comes those in the sky are
+// thrown after her, else they lick round it. seat: angle, door, layer, number.
+const lick=grit+turning+`
 uniform float life,uT;
-uniform vec4 uGate[2];
-uniform vec2 uOpen;
+uniform vec4 uGate[4],uGateTurn[4],uOpen;
+float bornAt(){float s=uT-${f(bird)};return exp(-max(0.,s)*1.7)*step(0.,s)*step(.5,seat.y);}
 vec3 wayOf(float v){
-  float s=uT-${f(bird)},born=exp(-max(0.,s)*1.7)*step(0.,s),a=seat.x+uT*.85+v*(.55+.35*trait.x)*(1.-.6*born),r=${f(WIDE)}*min(1.05,uOpen.x)*(1.-.10*seat.z)-v*(1.4+1.8*trait.y)*(1.-born)+born*v*(2.+3.*trait.x);
-  return uGate[0].xyz+vec3(cos(a)*r,sin(a)*r+v*v*1.3,(.6+1.6*trait.z)*v+born*v*(9.+9.*trait.y))+wander(uT*.8-v*.7+trait.y*9.,seat.w*5.)*(.35+.9*born)*v;
+  int k=int(seat.y);
+  float born=bornAt(),a=seat.x+uT*.85+v*(.55+.35*trait.x)*(1.-.6*born),r=${f(WIDE)}*min(1.05,uOpen[k])*(1.-.10*seat.z)-v*(1.4+1.8*trait.y)*(1.-born)+born*v*(2.+3.*trait.x);
+  return uGate[k].xyz+uGate[k].w*turnBy(uGateTurn[k],vec3(cos(a)*r,sin(a)*r+v*v*1.3,(.6+1.6*trait.z)*v+born*v*(9.+9.*trait.y))+wander(uT*.8-v*.7+trait.y*9.,seat.w*5.)*(.35+.9*born)*v);
 }
-float girthOf(float v){float s=uT-${f(bird)},born=exp(-max(0.,s)*1.7)*step(0.,s);return (.42+.42*trait.z+1.0*born)*(.7+.5*v);}
+float girthOf(float v){return (.42+.42*trait.z+1.0*bornAt())*(.7+.5*v)*uGate[int(seat.y)].w;}
 `
 const lickPower=`uniform float life,pattern,uT;
-uniform vec2 uOpen;
+uniform vec4 uOpen;
 float powerOf(vec4 seat,vec4 trait,float v){
   float s=uT-${f(bird)};
-  if(uOpen.x<.12)return 0.;
+  float open=uOpen[int(seat.y+.5)];
+  if(open<.12)return 0.;
   warm=s<0.?-.03:.22*exp(-s*1.4)-.05;
-  return smoothstep(.12,.6,uOpen.x)*(.72+.28*sin(uT*9.+seat.w*3.))*(1.-.35*v);
+  return smoothstep(.12,.6,open)*(.72+.28*sin(uT*9.+seat.w*3.))*(1.-.35*v);
 }
 `
-export function castGates(group,{roll,uniforms,detail,sides=[0,1]}){
-  const own={...uniforms,uGrit:{value:gritTile()},uOpen:{value:[0,0]},uGate:uniforms.uMouth,uPierce:{value:[0,1].map(()=>new Vector4(0,4,9,0))},uBolt:{value:[0,1,2].map(()=>new Vector4(0,0,-60,0))}}
-  const door1=surface(group,{name:'Doors in the wheels',columns:detail.pick(64,48,32),rows:2,flat:true,transparent:true,order:2.05,uniforms:own,detail,shape:disc,paint:door,copies:copiesOf(sides.length,i=>[[sides[i],0,0,0],[roll.next(),0,0,0]])})
+export function castGates(group,{roll,plan,uniforms,detail}){
+  const own1=dice(plan.seed,23)
+  const own={...uniforms,uGrit:{value:gritTile()},uOpen:{value:new Vector4()},uGate:{value:DOORS.map(({at,size})=>new Vector4(...at.toArray(),size))},uGateTurn:{value:DOORS.map(({turn})=>turn)},uPierce:{value:DOORS.map(()=>new Vector4(0,4,9,0))},uGlare:{value:0},uBolt:{value:[0,1,2].map(()=>new Vector4(0,0,-60,0))}}
+  const door1=surface(group,{name:'Doors in the wheels',columns:detail.pick(64,48,32),rows:2,flat:true,transparent:true,order:2.05,uniforms:own,detail,shape:disc,paint:door,copies:copiesOf(DOORS.length,i=>[[i,0,0,0],[(i<2?roll:own1).next(),0,0,0]])})
   Object.assign(door1.material.defines,{WALLS:detail.pick(30,20,12),FLAMES:detail.pick(16,9,4),CLOUDS:detail.pick(38,24,13),DEEPEST:f(DEEP)})
-  if(sides.includes(0))tornFire(group,{name:'Tongues on the wheel of fire',uniforms:own,detail,way:lick,power:lickPower,long:2.4,run:44,torn:1.1,soot:.8,order:4,
-    rows:Array.from({length:detail.pick(54,34,18)},(_,i)=>[[i*2.39996,0,i%3,i+1],[roll.next(),roll.next(),roll.next(),roll.next()]])})
+  const tongues=detail.pick(54,34,18)
+  tornFire(group,{name:'Tongues on the wheels of fire',uniforms:own,detail,way:lick,power:lickPower,long:2.4,run:44,torn:1.1,soot:.8,order:4,
+    rows:Array.from({length:tongues*2},(_,i)=>[[i*2.39996,i<tongues?0:2,i%3,i+1],[0,0,0,0].map(()=>(i<tongues?roll:own1).next())])})
   return Object.assign(T=>{
-    const open=own.uOpen.value;open[0]=sides.includes(0)?openOf(0,T):0;open[1]=sides.includes(1)?openOf(1,T):0
-    door1.visible=open[0]>.004||open[1]>.004
+    const open=own.uOpen.value.set(openOf(0,T),openOf(1,T),openOf(2,T),openOf(3,T))
+    door1.visible=Math.max(open.x,open.y,open.z,open.w)>.004
     if(!door1.visible)return
-    ;[bird,dragon].forEach((at,s)=>{const age=T-at-.17;own.uPierce.value[s].set(s?.2:-.2,5,Math.max(0,age),age>0&&age<1.6?1:0)})
+    ;[bird,dragon].forEach((at,s)=>{const age=T-at-.04;own.uPierce.value[2+s].set(0,0,Math.max(0,age),age>0&&age<1.6?1:0)})
+    own.uGlare.value=eased(dragon-.7,dragon+.05,T)*(1-eased(dragon+1.6,dragon+2.6,T))
     const now=FLASHES.filter(([t])=>T>=t&&T<t+.7).slice(-3)
     own.uBolt.value.forEach((b,k)=>{const q=now[k];if(!q){b.w=0;return}const age=T-q[0];b.set(q[1],q[2],q[3],q[4]*2.1*Math.min(1,age/.02)*(.75*Math.exp(-age*13)+.45*Math.exp(-age*5)*(.6+.4*Math.sin(age*97))))})
   },{open:own.uOpen})

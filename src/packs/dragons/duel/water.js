@@ -4,7 +4,8 @@ import {COMETS} from './feathers.js'
 import {WAVES,ageOf,lastsOf,swellHeight} from '../../../core/matter/swell.js'
 import {HITS,SHOTS,birdAt,clashAt,dragonAt,middle,pastAt,sweptAt} from './flights.js'
 import {PILLAR,REBIRTH} from './course.js'
-import {BAR,DUEL,PITCH,eased,mix} from './score.js'
+import {TOUCH} from './doors.js'
+import {BAR,DUEL,PITCH,SKY,eased,mix} from './score.js'
 
 // Everything that throws up the lake, as one list of columns: the lines both
 // mages send over it, what falls into it, the wake of every beam, and the crowns
@@ -36,7 +37,7 @@ export const FLIES=.07
 export const LINES=[0,1,2].map(k=>lines+BAR*k)
 // The way of line `k` of side `s`: straight, in a bow, and as two waves.
 export const lineAt=(k,s,u,out)=>{const x=(s?1:-1)*mix(PITCH-2.4,.5,u);return out.set(x,0,k===0?1.2:k===1?1.2+(s?-1:1)*7*Math.sin(u*Math.PI):1.2+3.2*Math.sin(u*9+s*1.6)*(1-u))}
-export function waterList(roll,{strikes=[],bolts=[]}){
+export function waterList(roll,{strikes=[],bolts=[],stones}){
   const list=[],p=new Vector3(),q=new Vector3()
   const add=(t,x,z,high,wide,kind,lasts)=>list.push({t,x,z,high,wide,kind,lasts})
   const crown=(t,x,z,many,r,high,wide,kind,lasts)=>{const a0=roll.range(0,6.2832);for(let i=0;i<many;i++){const a=a0+i/many*6.2832+roll.range(-.12,.12),far=r*roll.range(.88,1.14);add(t+roll.range(0,.07),x+Math.cos(a)*far,z+Math.sin(a)*far,high*roll.range(.7,1.25),wide*roll.range(.8,1.2),typeof kind==='function'?kind(Math.cos(a)):kind,lasts*roll.range(.85,1.1))}}
@@ -45,7 +46,12 @@ export function waterList(roll,{strikes=[],bolts=[]}){
   COMETS.forEach(t=>add(t+.03,PITCH-roll.range(2.8,4.4),roll.range(-2.5,2.5),roll.range(2,3.6),.8,0,.8))
   LINES.forEach((t,k)=>{for(const s of [0,1])for(let i=0;i<9;i++){const u=(i+.5)/9;lineAt(k,s,u,p);add(t+.10+.66*u,p.x,p.z,mix(2.4,5.2,u)*(1+.25*k),mix(.7,1.15,u),s,.85)}add(t+.80,0,1.2,7+2*k,1.8,2,1.1)})
   crown(meetsA,0,1.2,7,2.6,6,1.4,halves,1.2);add(meetsA,0,1.2,13,2.6,2,1.5)
-  crown(bird+.05,-PITCH,2,11,9.5,2.3,.8,2,.8);crown(dragon+.05,PITCH,2,11,9.5,2.3,.8,2,.8)
+  crown(bird+SKY.brakes+.05,-12.5,6,11,9.5,2.3,.8,2,.8);crown(dragon+SKY.brakes+.05,12.6,7,11,9.5,2.3,.8,2,.8)
+  // The pillar leaves the lake, and at last the stones it took along come back.
+  if(stones){
+    for(let i=0;i<9;i++){const a=i*.698,r=i%2?5.5:2.6;add(SKY.spouts+.02*i,Math.cos(a)*r,TOUCH[0].z+Math.sin(a)*r,stones.range(4,8),stones.range(.9,1.4),i%3,1)}
+    for(let i=0;i<24;i++)add(SKY.breaks+2.15+i*.052+stones.range(0,.1),stones.range(-58,58),stones.range(-82,-22),stones.range(6,13),stones.range(1.2,2.2),2,stones.range(.8,1.2))
+  }
   // What falls out of the sky.
   strikes.forEach((m,i)=>add(m.t,m.x,m.z,roll.range(4,9),roll.range(.9,1.6),i%3?0:2,roll.range(.6,.95)))
   bolts.forEach(b=>add(b.t+.04,b.x,b.z,roll.range(9,17),roll.range(1.4,2.4),1,roll.range(.8,1.1)))
@@ -69,7 +75,7 @@ export function waterList(roll,{strikes=[],bolts=[]}){
 function strokesOf(strikes,bolts){
   const list=[],p=new Vector3(),add=(t,q,wide,deep)=>list.push([t,q.x,q.z,wide,deep])
   LINES.forEach((t,k)=>add(t+.80,p.set(0,0,1.2),1.6,.45+.2*k))
-  add(meetsA,p.set(0,0,1.2),3,1.2);add(bird,p.set(-PITCH,0,-3),5,1.5);add(dragon,p.set(PITCH,0,-3),5,1.5)
+  add(meetsA,p.set(0,0,1.2),3,1.2);add(SKY.spouts,TOUCH[0],3.4,1.6);add(bird+SKY.brakes,p.set(-12.5,0,6),6,1.7);add(dragon+SKY.brakes,p.set(12.6,0,7),6.5,1.9);add(SKY.breaks+2.3,p.set(-26,0,-46),7,1.6);add(SKY.breaks+2.6,p.set(26,0,-46),7,1.6)
   strikes.forEach(m=>add(m.t,m,1.7,.6));bolts.forEach(b=>add(b.t,b,2.1,.8))
   for(let t=sweeps+.1;t<swept;t+=.34)add(t,sweptAt(t,p),2.7,1.3)
   for(const {s,from,to} of SHOTS)for(const [t,wide,deep] of [[from+FLIES,4.4,2.6],[to-.12,3,1.3]])if(pastAt(s,t,p).y<.6)add(t,p,wide,deep)

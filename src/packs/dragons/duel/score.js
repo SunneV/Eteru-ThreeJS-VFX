@@ -72,6 +72,13 @@ export const RINGS=[
   // Its teeth reach .45 past the pitch circle.
   {radius:PITCH-1.30,wide:1.70,thick:.92,sectors:32,teeth:.9}
 ]
+// The second pair of wheels: what the first two grind off each other shoots up at
+// the clouds, stones are torn along with it and lock into wheels there. When each
+// of its doors opens; how long after its birth one brakes over the lake, on the
+// third beat; and when the wheels break: on the wings of the dragon.
+export const SKY={spouts:DUEL.meets+BEAT*5,spent:DUEL.meets+BEAT*9.5,opens:[DUEL.bird-2.3,DUEL.dragon-2.8],brakes:BEAT*3,breaks:DUEL.dragon+BEAT*3}
+// How much of the pillar between both pairs stands.
+export const spoutOf=T=>eased(SKY.spouts,SKY.spouts+.06,T)*(1-eased(SKY.spent-.8,SKY.spent,T))
 // The way from the middle of the ward of side `s` to the place its blow number `i` meets.
 export const metAt=(s,i,out)=>out.set(s?-.8:.8,.55*Math.sin(i*2.4+1),.55*Math.cos(i*2.4+1)).normalize()
 export const held=x=>Math.min(1,Math.max(0,x))

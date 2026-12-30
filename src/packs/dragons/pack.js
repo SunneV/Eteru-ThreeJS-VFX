@@ -19,7 +19,7 @@ const catalog=()=>[{
   phases:[[0,'Gather'],[at(leaves),'Release'],[at(charges),'Charge'],[at(widens),'Burst'],[at(slams),'Impact'],[at(leaps),'Dissolve']]
 },{
   id:5066,cat:'dragons',kind:'summons',short:'Duel of the Summons',inspiration:title,element:'Fire',scaleTag:'epic',
-  name:'Two spirits of flame write burning signs into a night lake. The signs lock into great rings that drive each other like one machine. A phoenix and a storm dragon are born, race, claw and burn at each other. One last blow leaves a single light over the water.',
+  name:'Two spirits of flame write burning signs into a lake. The signs lock into wheels, and a pillar of fire and lightning builds two greater ones in the sky. A phoenix and a storm dragon dive out of them and fight. One last blow leaves a single light.',
   keywords:'duel summon phoenix dragon incantation hieroglyph rings fire lightning battle epic',
   colors:['#ee3412','#ff9317','#fff6a1'],size:1,energy:1,mods:[],loop:false,duration:DUEL.take,contacts:[],phases:[[0,'Gather'],[DUEL.bird,'Release'],[DUEL.hitA,'Impact'],[DUEL.widens,'Charge'],[DUEL.bursts,'Burst'],[DUEL.last,'Impact'],[DUEL.fades,'Dissolve']].map(([t,name])=>[+(t/DUEL.take).toFixed(4),name])
 }]

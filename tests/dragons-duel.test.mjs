@@ -5,11 +5,13 @@ import {Vector3} from 'three'
 import '../src/runtime.js'
 import {instantiate} from '../src/api/index.js'
 import {CHARGE,COMES,birdAt,dragonAt} from '../src/packs/dragons/duel/course.js'
+import {DOORS} from '../src/packs/dragons/duel/doors.js'
 import {openOf,opensAt} from '../src/packs/dragons/duel/gates.js'
 import {DRAGON_LIVES,bakeDragon,lifeAt} from '../src/packs/dragons/duel/flights.js'
-import {DUEL,HOLD,STOP,filmAt,stillAt,storyAt} from '../src/packs/dragons/duel/score.js'
+import {DUEL,HOLD,SKY,STOP,filmAt,stillAt,storyAt} from '../src/packs/dragons/duel/score.js'
 import {cuts,shotAt} from '../src/packs/dragons/duel/shots.js'
 
+const speed=(at,T)=>at(T+.02,new Vector3()).distanceTo(at(T-.02,new Vector3()))/.04
 const scene=()=>JSON.parse(readFileSync(new URL('../scenes/duel-of-the-summons.scene.json',import.meta.url)))
 
 test('the story runs forward, stands still for one beat before the last blow and ends on time',()=>{
@@ -23,29 +25,33 @@ test('the story runs forward, stands still for one beat before the last blow and
 })
 
 test('the doors open once, never past their ring, and are shut before both rush',()=>{
-  for(const s of [0,1]){
-    assert.equal(openOf(s,opensAt(s)-.01),0)
-    assert.equal(openOf(s,DUEL.rushes+.7),0)
-    for(let T=opensAt(s);T<DUEL.rushes;T+=.02)assert.ok(openOf(s,T)<=1.02&&openOf(s,T)>=0,`side ${s} at ${T}`)
-    assert.ok(openOf(s,s?DUEL.dragon:DUEL.bird)>.85)
+  // Two stand on the lake, two hang under the clouds.
+  for(const k of [0,1,2,3]){
+    assert.equal(openOf(k,opensAt(k)-.01),0)
+    assert.equal(openOf(k,DUEL.rushes+.7),0)
+    for(let T=opensAt(k);T<DUEL.rushes;T+=.02)assert.ok(openOf(k,T)<=1.02&&openOf(k,T)>=0,`door ${k} at ${T}`)
+    assert.ok(openOf(k,k%2?DUEL.dragon:DUEL.bird)>.85)
   }
+  for(const k of [2,3])assert.ok(DOORS[k].at.y>DOORS[k-2].at.y+30&&opensAt(k)>SKY.spouts,'made in the sky by the pillar')
 })
 
-test('each comes out of the depth of its door without a jump and hangs before it',()=>{
+test('each falls out of the depth of its door in the sky without a jump, brakes and hangs over the lake',()=>{
   for(const [at,born] of [[birdAt,DUEL.bird],[dragonAt,DUEL.dragon]]){
     const p=new Vector3(),h=1/60,seen=[]
     for(let T=born-COMES+.05;T<born+3;T+=h)seen.push(at(T,p).clone())
-    assert.ok(seen[0].z<-80,'far down')
+    assert.ok(seen[0].distanceTo(DOORS[at===birdAt?2:3].at)>45,'far down')
+    assert.ok(at(born,p).distanceTo(DOORS[at===birdAt?2:3].at)<4,'out of its door')
+    assert.ok(speed(at,born+.4)>45,'falls with force')
     for(let i=2;i<seen.length;i++){
       const pull=seen[i].clone().sub(seen[i-1]).sub(seen[i-1].clone().sub(seen[i-2])).length()/h/h
       assert.ok(pull<900,`${pull.toFixed(0)} m/s² at ${(born-COMES+.05+i*h).toFixed(2)}`)
     }
-    assert.ok(at(born+1.45,new Vector3()).distanceTo(at(born+1.0,new Vector3()))<3,'hangs')
+    assert.ok(at(born+2.2,new Vector3()).distanceTo(at(born+1.7,new Vector3()))<3,'hangs')
   }
 })
 
 test('before the last blow both are as far apart as the sky is wide, and then faster than sound feels',()=>{
-  const gap=T=>birdAt(T,new Vector3()).distanceTo(dragonAt(T,new Vector3())),speed=(at,T)=>at(T+.02,new Vector3()).distanceTo(at(T-.02,new Vector3()))/.04
+  const gap=T=>birdAt(T,new Vector3()).distanceTo(dragonAt(T,new Vector3()))
   assert.ok(gap(CHARGE)>300)
   for(const at of [birdAt,dragonAt])assert.ok(speed(at,DUEL.last-.1)>120)
   assert.ok(gap(DUEL.last)<14)

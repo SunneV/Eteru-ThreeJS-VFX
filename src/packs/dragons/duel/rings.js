@@ -1,9 +1,10 @@
 import {Quaternion,Vector3,Vector4} from 'three'
-import {copiesOf,surface} from '../../../core/formKit/index.js'
+import {copiesOf,dice,surface} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
 import {track} from '../timing.js'
 import {glyphAtlas,glyphGLSL} from './glyphs.js'
-import {BEAT,DUEL,GOLD,PITCH,RINGS,SIGNS,eased,held,mix,signAt,struck} from './score.js'
+import {DOORS,TOUCH} from './doors.js'
+import {BEAT,DUEL,GOLD,PITCH,RINGS,SIGNS,SKY,eased,held,mix,signAt,struck} from './score.js'
 
 // The incantation as a machine of stone and iron. The signs are written on the
 // lake, tear themselves out and lock into a ring. Three greater rings follow,
@@ -11,10 +12,13 @@ import {BEAT,DUEL,GOLD,PITCH,RINGS,SIGNS,eased,held,mix,signAt,struck} from './s
 // turn against each other, and the greatest of both sides meet in the middle
 // with their teeth and drive each other. The left half is black basalt with
 // fire in its grooves, the right half black iron with current in them.
-// They stand until both that were called fall into them.
+// They stand until both that were called fall into them. A fifth ring of each side,
+// the greatest once more by the golden ratio, is torn out of the lake along the
+// pillar and closes under the clouds: out of that one they come, and it breaks on
+// the wings of the second.
 const {tears,builds,meets,hushes,bird,cries,rushes,hitA,five,crash,take}=DUEL
-// Rings of one side: the four of the score and the stone the mage stands on.
-const ALL=[...RINGS,{radius:1.31,wide:2.6,thick:.36,sectors:5}],EACH=ALL.length
+// Rings of one side: the four of the score, the stone the mage stands on, and the one in the sky.
+const last3=RINGS[3],ALL=[...RINGS,{radius:1.31,wide:2.6,thick:.36,sectors:5},{radius:last3.radius*GOLD,wide:last3.wide*GOLD,thick:last3.thick*GOLD,teeth:last3.teeth*GOLD,sectors:last3.sectors}],EACH=ALL.length
 const f=x=>x.toFixed(3)
 const shape=grit+`
 uniform vec4 uRing[${EACH*2}],uTurn[${EACH*2}],uLife[${EACH*2}];
@@ -52,23 +56,26 @@ vec3 surface(vec2 u){
     // round the mage, the stones of the great rings on the ground of it.
     float i=floor(seat.y/6.2832*${SIGNS}.+.5),g=k==0?i*2.39996*side+spiral:a0+1.7*(cellular(vec3(id,2.,1.))-.5),far=k==0?2.55+.50*i:rad*(.85+.3*cellular(vec3(id,5.,3.)));
     float shows=k==0?smoothstep(0.,.10,uT-lit)*(1.+.35*exp(-6.*(uT-lit))*sin(26.*(uT-lit))):1.;
-    vec3 low=vec3(side*${f(PITCH)}+cos(g)*far,k==0?mix(-.7,.02,shows):-1.4-z.y,sin(g)*far+(k==3?-4.2:0.));
+    if(k==5)far=3.+9.*cellular(vec3(id,5.,3.));
+    vec3 low=k==5?vec3(cos(g)*far,-1.4-z.y,${f(TOUCH[0].z)}+sin(g)*far):vec3(side*${f(PITCH)}+cos(g)*far,k==0?mix(-.7,.02,shows):-1.4-z.y,sin(g)*far+(k==3?-4.2:0.));
     if(uT<(k==0?lit:trait.x))return vec3(0.,-30.,0.);
     float w=clamp((uT-trait.x)/(trait.y-trait.x),0.,1.),e=w*w*(1.6*w+.4*(1.-w)+.6*w*(1.-w));
     e=min(1.,e);
     // Out of the water, up, over and into its place, faster and faster.
-    vec4 flat1=joined(about(vec3(0.,1.,0.),-g),about(vec3(1.,0.,0.),-1.5708)),spin=about(normalize(cellular3(vec3(id,1.,7.))-.5),sin(3.1416*e)*(2.4+2.*cellular(vec3(id,8.,2.)))*(k==0?.55:1.));
+    vec4 flat1=joined(about(vec3(0.,1.,0.),-g),about(vec3(1.,0.,0.),-1.5708)),spin=about(normalize(cellular3(vec3(id,1.,7.))-.5),sin(3.1416*e)*(2.4+2.*cellular(vec3(id,8.,2.)))*(k==0?.55:k==5?2.2:1.));
     if(dot(flat1,q)<0.)flat1=-flat1;
     q=normalize(joined(mix(flat1,q,e),spin));
-    at=mix(low,at,e)+vec3(0.,1.,0.)*4.*w*(1.-w)*(k==0?1.5:2.+1.2*cellular(vec3(id,3.,3.)));
+    // Those for the sky wind themselves round the pillar on their way.
+    if(k==5){float round1=g+(4.+3.*cellular(vec3(id,6.,3.)))*w*side,wide1=far*(1.-w)*(1.+5.*w);at=mix(low,at,e)+vec3(cos(round1)-cos(g)*(1.-w),0.,sin(round1)-sin(g)*(1.-w))*wide1*smoothstep(0.,.25,w)*(1.-e);}
+    else at=mix(low,at,e)+vec3(0.,1.,0.)*4.*w*(1.-w)*(k==0?1.5:2.+1.2*cellular(vec3(id,3.,3.)));
   }else{
     // It hits its neighbour and rings.
     at+=turnBy(q,vec3(-.16,0.,0.))*exp(-t*13.)*cos(t*60.);
     float gone=uT-burst;
     if(gone>0.){
       vec3 r3=cellular3(vec3(id,4.,9.)),out1=normalize(at-ring.xyz+vec3(0.,.01,0.));
-      float push=k==0?.5:1.;
-      at+=(out1*(4.+13.*r3.x)*push+vec3(0.,3.+9.*r3.y*push,(r3.z-.35)*14.*push))*(1.-exp(-1.2*gone))/1.2+vec3(0.,-7.5*gone*gone,0.);
+      float push=k==0?.5:k==5?1.7:1.;
+      at+=(out1*(4.+13.*r3.x)*push+vec3(0.,3.+9.*r3.y*push,(r3.z-.35)*14.*push))*(1.-exp(-1.2*gone))/1.2+vec3(0.,(k==5?-12.5:-7.5)*gone*gone,0.);
       q=normalize(joined(about(normalize(r3-.5),gone*(2.+5.*r3.z)),q));
       power*=exp(-gone*(k==0?6.:1.1));
       if(at.y<-4.)return vec3(0.,-30.,0.);
@@ -83,8 +90,8 @@ vec3 surface(vec2 u){
 const paint=grit+glyphGLSL+`
 uniform float uT;
 uniform vec3 deep,body,glow,deep2,body2,glow2;
-// The mouth of light of each side and the strongest blow: place, power.
-uniform vec4 uMouth[2],uFlash;
+// The mouth of light of each door and the strongest blow: place, power.
+uniform vec4 uMouth[4],uFlash;
 varying vec3 vAlong,vOut,vAxis,vGlow;
 varying vec4 vFace;
 const vec3 MOON=vec3(-.459,.788,.410);
@@ -92,11 +99,13 @@ vec4 paint(Hit h){
   int r=int(h.seat.x+.5),k=r-(r/${EACH})*${EACH};
   bool storm=r>=${EACH};
   vec3 d1=storm?deep2:deep,b1=storm?body2:body,g1=storm?glow2:glow,v=h.view,n=h.normal;
-  float power=vFace.w,id=h.seat.w,half1=k==0?.75:k==1?.465:k==2?.62:k==3?.85:1.3,thick=k==0?.2:k==1?.21:k==2?.29:k==3?.46:.18;
+  // The wheel in the sky is that on the lake, seen through a glass.
+  float z1=k==5?${f(GOLD)}:1.;
+  float power=vFace.w,id=h.seat.w,half1=k==0?.75:k==1?.465:k==2?.62:k==4?1.3:.85,thick=k==0?.2:k==1?.21:k==2?.29:k==4?.18:.46;
   // Which side of the stone is this, and where on it, in metres.
   vec3 local=vec3(dot(n,vAlong),dot(n,vOut),dot(n,vAxis));
   bool front=abs(local.z)>.6;
-  float long1=vGlow.z;
+  float long1=vGlow.z/z1;
   vec2 m=front?vec2(vFace.x*long1*(local.z>0.?-1.:1.),vFace.y*half1):vec2(vFace.x*long1,vFace.z*thick);
   vec3 across=front?vAlong*(local.z>0.?-1.:1.):vAlong,up1=front?vOut:vAxis,inside=front?vAxis*sign(local.z):vOut*sign(local.y);
   vec4 a=grit(vec3(m*1.7,id*3.1+h.seat.y)),b=grit(vec3(m*4.9+a.xy,id)),c=grit(vec3(m*(storm?vec2(5.,31.):vec2(15.,15.))+b.zw*.7,id+4.));
@@ -124,7 +133,7 @@ vec4 paint(Hit h){
   float crack=vGlow.x*smoothstep(.02+.13*vGlow.x*vGlow.x,.0,slab.x);
   // Height of the stone by its picture: the slope catches the light.
   // Grain that is finer than a pixel is left out, or it would glitter.
-  float px=length(fwidth(m)),relief=.5*a.x*smoothstep(.45,.10,px)+.3*b.x*smoothstep(.16,.03,px)+.2*c.x*smoothstep(.055,.01,px),lift=(relief*(storm?.016:.060)-.05*cut*smoothstep(.14,.03,px)-.05*crack-.03*smoothstep(.05,.0,slab.x)*(storm?0.:1.));
+  float px=length(fwidth(m)),relief=.5*a.x*smoothstep(.45,.10,px)+.3*b.x*smoothstep(.16,.03,px)+.2*c.x*smoothstep(.055,.01,px),lift=(relief*(storm?.016:.060)-.05*cut*smoothstep(.14,.03,px)-.05*crack-.03*smoothstep(.05,.0,slab.x)*(storm?0.:1.))*z1;
   vec3 dx=dFdx(h.pos),dy=dFdy(h.pos),r1=cross(dy,n),r2=cross(n,dx);
   float det=dot(dx,r1);
   n=normalize(abs(det)*n-sign(det)*(dFdx(lift)*r1+dFdy(lift)*r2)+n*1e-9);
@@ -139,7 +148,8 @@ vec4 paint(Hit h){
   col+=vec3(.30,.40,.55)*(.02+edge1)*(.15+.5*shine)*smoothstep(-.4,.6,reflect(-v,n).y);
   // The mouths of both sides, each in its own light, and the great blow.
   for(int i=0;i<2;i++){
-    vec3 l=uMouth[i].xyz-h.pos;float l2=dot(l,l)+.5,s1=uMouth[i].w/(1.+l2/90.);l/=sqrt(l2);
+    vec4 lamp=uMouth[k==5?i+2:i];
+    vec3 l=lamp.xyz-h.pos;float l2=dot(l,l)+.5,s1=lamp.w/(1.+l2/(90.*z1*z1));l/=sqrt(l2);
     vec3 tint1=i==0?mix(body,glow,.35):mix(body2,glow2,.45);
     col+=tint1*s1*(tone*3.2*max(0.,.15+.85*dot(n,l))+pow(max(0.,dot(n,normalize(l+v))),pw*.4)*(pw+8.)*.012*(.05+.4*shine)*(storm?.35:.8)+.10*edge1*max(0.,dot(-v,l)));
   }
@@ -166,19 +176,25 @@ vec4 paint(Hit h){
 `
 export function castRings(group,{roll,plan,uniforms,detail,sides=[0,1]}){
   const rows=[],signs=glyphAtlas(roll,detail)
+  const own1=dice(plan.seed,29)
   for(const storm of sides)ALL.forEach((ring,k)=>{
-    const n=ring.sectors,start=roll.next()*6.2832
+    const high=k===5,dicer=high?own1:roll,n=ring.sectors,start=dicer.next()*6.2832
     for(let i=0;i<n;i++){
       const angle=i/n*6.2832,gap=k===4?1:.955
       let from,locks,lit=0,sign=0
       if(k===0){const w=signAt(i,storm);from=w.torn;locks=w.locks;lit=w.lit;sign=plan.orders[storm][i]%8+(storm?8:0)}
       else if(k===4){from=-2;locks=-1;sign=storm?9:0}
+      else if(high){
+        // It begins where both touch and closes on the far side.
+        const spin=(storm?-1:1)*plan.turn*wheelTurn(SKY.spouts+1.1),away=angle+spin-(storm?Math.PI:0),u=Math.abs(Math.atan2(Math.sin(away),Math.cos(away)))/Math.PI
+        from=SKY.spouts+.10+.72*u+own1.range(0,.08);locks=from+own1.range(.60,.80);sign=own1.int(0,7)+(storm?8:0)
+      }
       else{
         // The stones of a great ring run in one after another, round it.
         const u=((i/n+start/6.2832)%1),t=builds+BEAT*2*(k-1)
         locks=t+BEAT*(1+1.7*u);from=locks-roll.range(.42,.62);sign=k===3?(roll.int(0,7)+(storm?8:0)):storm?8:0
       }
-      rows.push([[k+storm*EACH,k===0?i/n*6.2832:angle+(k===4?start:0),Math.PI/n*gap,sign],[from,locks,roll.next(),lit]])
+      rows.push([[k+storm*EACH,k===0?i/n*6.2832:angle+(k===4?start:0),Math.PI/n*gap,sign],[from,locks,dicer.next(),lit]])
     }
   })
   const own={uRing:{value:Array.from({length:EACH*2},()=>new Vector4(0,-50,0,0))},uTurn:{value:Array.from({length:EACH*2},()=>new Vector4(0,0,0,1))},uLife:{value:Array.from({length:EACH*2},()=>new Vector4(0,99,0,0))},
@@ -214,7 +230,11 @@ export function ringPose(plan){
     const s=storm?1:-1,x=s*PITCH,wheel=wheelTurn(T)*way,rise=eased(builds+BEAT*2*(k-1)+.75,builds+BEAT*2*(k-1)+1.7,T),free=Math.max(0,T-builds)
     out.power=powerOf(T);out.burst=k===4?999:crash+.03*(3-k);out.crack=k===4?0:held(.75*eased(five+2,crash,T)+.35*eased(hitA,five,T))*(k===0?.6:1)
     out.turn.identity()
-    if(k===4){out.at.set(x,.02,0);out.turn.setFromAxisAngle(X,-Math.PI/2);out.spin=0;out.power*=.8}
+    if(k===5){
+      const {at,turn}=DOORS[2+storm];out.at.copy(at);out.turn.copy(turn);out.spin=-s*wheel+(storm?Math.PI/32:0)
+      // Whoever breaks through it cracks it, and it goes on turning until it bursts.
+      out.power*=storm?1.15:1-.5*eased(bird+1.4,bird+3,T);out.burst=SKY.breaks+(storm?0:.14);out.crack=.9*eased((storm?DUEL.dragon:bird)-.02,SKY.breaks,T)
+    }else if(k===4){out.at.set(x,.02,0);out.turn.setFromAxisAngle(X,-Math.PI/2);out.spin=0;out.power*=.8}
     else if(k===0){
       // The ring of signs stands behind the mage like a halo.
       out.at.set(x,3.05+.10*Math.sin(T*1.7+storm),-1.35)

@@ -4,7 +4,7 @@ import {fly} from '../flight.js'
 import {rounded} from '../timing.js'
 import {CHARGE,COMES,REBIRTH,WHEELS,birdAt,dragonAt,speedOf} from './course.js'
 import {BITES,KICKS,SLAMS,gripped,heldBird,heldDragon} from './fall.js'
-import {BAR,BEAT,DUEL,PITCH,eased,held,mix,phased,swayed} from './score.js'
+import {BAR,BEAT,DUEL,PITCH,SKY,eased,held,mix,phased,swayed} from './score.js'
 
 // What both do on their ways: how they lie in the air, when they beat their
 // wings, fold them into a shot, throw them open, breathe and cry. All of it is
@@ -25,8 +25,10 @@ const a1=new Vector3(),b1=new Vector3()
 // Wings laid back, a shot of fire and one of lightning.
 const DASH=[[rushes+.25,hitA-.02,.3,.05],[hitB-.6,hitB+.25,.3,.2],[hitC-.5,hitC-.02,.3,.05],[five-.42,five+.05,.25,.1],...[.6,1.2,1.8,2.4].map(x=>[five+x-.09,five+x+.03,.13,.14,.75]),[again-.45,again-.02,.3,.05],...[1,2,3].map(k=>[again+BAR*k-.16,again+BAR*k+.04,.22,.2,.85]),...Array.from({length:8},(_,k)=>[winds+BAR*k-.14,winds+BAR*k+.06,.24,.22,.85]),[above-.3,above+.6,.3,.4],[CHARGE+.30,last,.40,.05]]
 const windows=(list,wide)=>soft(T=>on(list,T),wide)
-// Through the door with wings laid back, and behind it thrown open.
-export const birdDash=windows([...DASH,[bird-.12,bird+.05,.20,.30,.40],[bird+2.05,bird+2.5,.30,.40,.62],[pierces+.1,pierces+.8,.1,.4,.7],[breaks+.05,breaks+.5,.1,.3,.6],[crash-.8,crash+1.62,.7,.4,.62],[crash+.1,crash+1.5,.2,.4],[reborn-.8,reborn+.35,.4,.5]]),dragonDash=windows([...DASH,[dragon-.14,dragon+.05,.22,.34,.42],[dragon+2.05,dragon+2.6,.32,.45,.62],[crash-.7,crash+2.42,.7,.45,.66],[crash+.1,crash+2.3,.2,.45],[bursts+1.1,bursts+3,.6,1,.5],[hitC+.05,hitC+.45,.1,.2,.8],[pierces-.5,pierces+.35,.3,.3],[breaks-.4,breaks+.3,.3,.3]])
+// Out of the door like a falcon, wings laid back, and thrown open over the lake: they
+// stand at their widest at the very moment in which they brake.
+const BRAKES=SKY.brakes
+export const birdDash=windows([...DASH,[bird-.15,bird+.62,.25,.36,.26],[bird+2.5,bird+2.9,.30,.40,.34],[pierces+.1,pierces+.8,.1,.4,.7],[breaks+.05,breaks+.5,.1,.3,.6],[crash-.8,crash+1.62,.7,.4,.62],[crash+.1,crash+1.5,.2,.4],[reborn-.8,reborn+.35,.4,.5]]),dragonDash=windows([...DASH,[dragon-.15,dragon+.62,.25,.40,.42],[dragon+2.65,dragon+3.15,.32,.45,.62],[crash-.7,crash+2.42,.7,.45,.66],[crash+.1,crash+2.3,.2,.45],[bursts+1.1,bursts+3,.6,1,.5],[hitC+.05,hitC+.45,.1,.2,.8],[pierces-.5,pierces+.35,.3,.3],[breaks-.4,breaks+.3,.3,.3]])
 // Thrown back by a blow it is still turned to the other one.
 const KNOCK=[[hitA,hitA+.42,.03,.35],[hitC,hitC+.3,.03,.3,.8],[again,again+.2,.03,.25,.5]]
 const GRIP=[[locks-.02,crash,.14,.15]]
@@ -35,12 +37,13 @@ const FALLS=[[bursts+.25,bursts+2.4,.35,.4],[BITES+.15,KICKS-.25,.3,.15,.45],[SL
 export const falling=windows(FALLS)
 const FAR=[[gathers2+1.1,bursts+.1,.7,.12]],WAIT=[[faces-.2,rushes-.25,.5,.35]]
 // How much each holds itself in the air and faces the other instead of flying.
-export const poised=windows([...WAIT,[bird+.52,bird+1.70,.42,.45,.97],...KNOCK,...GRIP,...FAR,[rains+.5,pierces-1,.6,.5,.75],[flames-.1,breaks-.2,.5,.15,.9],[breaks,breaks+.3,.03,.3,.8],[crash+3.5,duels-.9,.6,.5,.8],[duels+5.3,gathers2+1.4,.35,.3,.95],[reborn+1.9,reborn+4.2,.8,.7,.95],[WHEELS[0].to+.2,CHARGE,.5,.45]])
-const holds=windows([...WAIT,[dragon+.58,dragon+1.85,.45,.45,.97],...KNOCK,...GRIP,...FAR,[sweeps-.1,swept+.1,.6,.5],[storms+.9,five-1.1,.5,.35],[crash+4.9,duels-.7,.6,.5,.7],[bursts+1.2,drinks-1.4,.8,.8,.9],[drinks-.3,again-1.3,.6,.4],[WHEELS[1].to+.2,CHARGE,.5,.45]])
+export const poised=windows([...WAIT,[bird+BRAKES+.04,bird+2.28,.40,.45,.97],...KNOCK,...GRIP,...FAR,[rains+.5,pierces-1,.6,.5,.75],[flames-.1,breaks-.2,.5,.15,.9],[breaks,breaks+.3,.03,.3,.8],[crash+3.5,duels-.9,.6,.5,.8],[duels+5.3,gathers2+1.4,.35,.3,.95],[reborn+1.9,reborn+4.2,.8,.7,.95],[WHEELS[0].to+.2,CHARGE,.5,.45]])
+// The dragon falls breast first, claws and wings before the lens, like an eagle on its prey.
+const holds=windows([...WAIT,[dragon-2.4,dragon+.95,.6,.40,.72],[dragon+BRAKES+.06,dragon+2.5,.42,.45,.97],...KNOCK,...GRIP,...FAR,[sweeps-.1,swept+.1,.6,.5],[storms+.9,five-1.1,.5,.35],[crash+4.9,duels-.7,.6,.5,.7],[bursts+1.2,drinks-1.4,.8,.8,.9],[drinks-.3,again-1.3,.6,.4],[WHEELS[1].to+.2,CHARGE,.5,.45]])
 // Which way they face: at the other one, and with a part of their wings at the lens.
 const towards=(from,to,T)=>{from(T,a1);to(T,b1);return Math.atan2(b1.x-a1.x,b1.z-a1.z)}
 // Before its door each shows itself to whoever stands before it, and only then to the other.
-export const birdFaces=T=>.62*towards(birdAt,dragonAt,T)*eased(bird+2.4,bird+4,T),dragonFaces=T=>.62*towards(dragonAt,birdAt,T)*eased(dragon+2.4,dragon+4,T)
+export const birdFaces=T=>.62*towards(birdAt,dragonAt,T)*eased(bird+2.8,bird+4.3,T),dragonFaces=T=>.62*towards(dragonAt,birdAt,T)*eased(dragon+2.8,dragon+4.3,T)
 // Where its beak points while its body stands, seen from the body. In the grip it
 // strikes at what it holds before its breast.
 export const looks=T=>{birdAt(T,a1);dragonAt(T,b1);let a=birdFaces(T)+Math.atan2(b1.z-a1.z,b1.x-a1.x);while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return poised(T)*mix(a,Math.PI/2+.42*Math.sin(phased(T)*5.7),gripped(T))}
@@ -79,7 +82,7 @@ const aimsAt=soft(T=>on([[sweeps-.1,swept,.35,.3],[locks+.55,locks+.8,.25,.25,.7
 export const beamTarget=T=>(gripped(T)>.01?birdAt(T,new Vector3()).add(new Vector3(0,2.4,.6).applyQuaternion(heldBird(T,G))):T<swept+.6?sweptAt(T,new Vector3()):T<gathers2?pastAt(1,T,new Vector3()):clashAt(T,new Vector3())).toArray()
 // Its voice. x: it draws its breath, y: it cries.
 const voice=list=>{const draws=list.map(([t,,b=.7])=>[t-.18,t-.10,b-.1,.14]),sings=list.map(([t,long])=>[t+.02,t+long,.12,.35]);const breath=soft(T=>on(draws,T),.05),song=soft(T=>on(sings,T),.05);return kept(T=>[breath(T),song(T)])}
-const birdVoice=voice([[bird+.62,.95,.7],[cries,1.1],[KICKS-.1,.6,.5],[SLAMS,.5,.5],[flames+.25,breaks-flames-.5],...SHOTS.filter(q=>!q.s).map(q=>[q.from,.5,.4]),[widens,bursts-widens-.1,2.6],[reborn+2.2,1.3],[WHEELS[0].to+.45,.8,.6],[last-2.6,1]]),dragonVoice=voice([[dragon+.70,1.05,.7],[cries+BAR,1.2],[KICKS+.35,.6,.6],[SLAMS+1.0,.9,.6],[sweeps,swept-sweeps,.8],[storms+1.1,1.0],...SHOTS.filter(q=>q.s).map(q=>[q.from,.5,.4]),[widens,bursts-widens-.1,2.6],[drinks+.9,1.6,1.1],[WHEELS[1].to+.45,.65,.6],[last-2.6,1]])
+const birdVoice=voice([[bird+BRAKES+.42,.95,.7],[cries,1.1],[KICKS-.1,.6,.5],[SLAMS,.5,.5],[flames+.25,breaks-flames-.5],...SHOTS.filter(q=>!q.s).map(q=>[q.from,.5,.4]),[widens,bursts-widens-.1,2.6],[reborn+2.2,1.3],[WHEELS[0].to+.45,.8,.6],[last-2.6,1]]),dragonVoice=voice([[dragon+BRAKES+.50,1.05,.7],[cries+BAR,1.2],[KICKS+.35,.6,.6],[SLAMS+1.0,.9,.6],[sweeps,swept-sweeps,.8],[storms+1.1,1.0],...SHOTS.filter(q=>q.s).map(q=>[q.from,.5,.4]),[widens,bursts-widens-.1,2.6],[drinks+.9,1.6,1.1],[WHEELS[1].to+.45,.65,.6],[last-2.6,1]])
 
 // Wing beats: slow ones on the spot, quick ones on the way, one with all it has
 // into every rush and one out of every blow. [start, seconds, strength].
@@ -102,15 +105,17 @@ function rhythm({from,to,waits,dashes,quick,slow,rush=.70}){
 const plain=list=>list.map(([a,b])=>[a,b]),hold=[locks-.6,crash+1.62],chain=[five-.42,five+2.5]
 // In the grip they beat at each other with all they have.
 const own=list=>list.map(([t,long,much])=>[locks+t,long,much]),sorted=list=>list.sort((a,b)=>a[0]-b[0])
-export const birdStrokes=sorted([...own([[.12,.62,1.25],[.74,.6,1.3],[1.36,.6,1.05],[2.1,.52,1.2],[2.64,.62,1.6],[3.62,.52,1.5],[4.2,.6,1.1]]),...rhythm({from:bird-3.1,to:last-1.3,waits:poised,quick:.90,slow:1.14,dashes:[[bird-.45,bird-.05],[bird+1.75,bird+2.3],[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC],[pierces-.3,pierces+.7],[breaks-.2,breaks+.2],chain,hold,[bursts-.1,reborn+1.0],[again-.45,again],[above-.3,above+.4]]})])
-export const dragonStrokes=sorted([...own([[.05,.84,1.2],[.9,.8,1.25],[1.72,.8,1.1],[2.5,.66,.9],[3.16,.8,1.5],[4.1,.74,1.25]]),...rhythm({from:dragon-3.1,to:last-1.3,waits:holds,quick:1.26,slow:1.52,rush:.86,dashes:[[dragon-.48,dragon-.05],[dragon+1.8,dragon+2.4],[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC+.45],[pierces-.6,pierces+.2],[breaks-.5,breaks+.2],chain,[hold[0],crash+2.4],[bursts-.1,bursts+.8],[again-.45,again],[above-.3,above+.4]]})])
+export const birdStrokes=sorted([...own([[.12,.62,1.25],[.74,.6,1.3],[1.36,.6,1.05],[2.1,.52,1.2],[2.64,.62,1.6],[3.62,.52,1.5],[4.2,.6,1.1]]),...rhythm({from:bird-3.1,to:last-1.3,waits:poised,quick:.90,slow:1.14,dashes:[[bird-2.3,bird+.40],[bird+2.1,bird+2.3],[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC],[pierces-.3,pierces+.7],[breaks-.2,breaks+.2],chain,hold,[bursts-.1,reborn+1.0],[again-.45,again],[above-.3,above+.4]]})])
+// Hard ones hold it over the lake.
+const brakesBy=[[dragon+.39,1.02,1.5],[dragon+1.41,1.04,1.45]]
+export const dragonStrokes=sorted([...brakesBy,...own([[.05,.84,1.2],[.9,.8,1.25],[1.72,.8,1.1],[2.5,.66,.9],[3.16,.8,1.5],[4.1,.74,1.25]]),...rhythm({from:dragon-3.1,to:last-1.3,waits:holds,quick:1.26,slow:1.52,rush:.86,dashes:[[dragon-2.2,dragon+2.4],[rushes+.2,hitA],[hitB-.6,hitB+.2],[hitC-.5,hitC+.45],[pierces-.6,pierces+.2],[breaks-.5,breaks+.2],chain,[hold[0],crash+2.4],[bursts-.1,bursts+.8],[again-.45,again],[above-.3,above+.4]]})])
 
 // On her way she lies in the air like something heavy that is carried: breast up,
 // the more the slower she is, and flat only in a shot. So her wings show their
 // feathers to whoever sees her come. In radians.
 const quick=T=>(speedOf(birdAt,T-.16)+speedOf(birdAt,T)+speedOf(birdAt,T+.16))/3
 // Out of the depth of her door she comes breast first, both wings spread before the lens.
-export const birdRears=soft(T=>Math.max(1.12*on([[bird-COMES,bird-.20,.1,.30]],T),.72*(1-poised(T))*(1-birdDash(T))*(1-eased(46,92,quick(T)))*(1-falling(T))),.12)
+export const birdRears=soft(T=>Math.max(1.12*on([[bird-COMES,bird+BRAKES-.1,.1,.40]],T),.72*(1-poised(T))*(1-birdDash(T))*(1-eased(46,92,quick(T)))*(1-falling(T))),.12)
 const Y=new Vector3(0,1,0),X=new Vector3(1,0,0),RATE=120
 // Runs a bell of `wide` seconds over a row of vectors.
 function belled(list,wide){
@@ -121,6 +126,8 @@ function belled(list,wide){
 // pushes, but hardly ever down: nothing with such wings flies on its back; poised it stands upright with its breast to the other.
 // Every way it points is weighed over the time before and after: it leans into
 // a bend before the bend begins and nothing of it comes in a jerk.
+// In the depth of her door she is carried and leans into nothing.
+const woken=T=>.12+.88*eased(bird+.1,bird+.9,T)
 function birdTurns(from,to,eyeAt,bare=false){
   const n=Math.ceil((to-from)*RATE)+1,at=i=>from+i/RATE,ahead=[],pushed=[],seen=[],v=new Vector3(),p=new Vector3(),x=new Vector3(),z=new Vector3(),back=new Vector3(0,1,0),m=new Matrix4(),q=new Quaternion(),up=new Quaternion(),more=new Quaternion(),turn=[]
   for(let i=0;i<n;i++){birdAt(at(i)+.025,v).sub(birdAt(at(i)-.025,p)).multiplyScalar(20);ahead.push(v.clone().addScaledVector(Y,.6).multiplyScalar(1/(8+v.length())))}
@@ -128,7 +135,7 @@ function birdTurns(from,to,eyeAt,bare=false){
   for(let i=0;i<n;i++){
     // In a tight bend it leans by fifty degrees and no more: wings that stand on
     // their edge are ropes from every side.
-    const h=.09;birdAt(at(i),p);pushed.push(birdAt(at(i)+h,new Vector3()).add(birdAt(at(i)-h,v)).addScaledVector(p,-2).multiplyScalar(1/h/h).clampLength(0,42).addScaledVector(Y,34))
+    const h=.09;birdAt(at(i),p);pushed.push(birdAt(at(i)+h,new Vector3()).add(birdAt(at(i)-h,v)).addScaledVector(p,-2).multiplyScalar(1/h/h).clampLength(0,42*woken(at(i))).addScaledVector(Y,34))
   }
   const pulls=belled(pushed,.13)
   // Seen along her wings she would be a rope of feathers: she banks a little
@@ -139,7 +146,7 @@ function birdTurns(from,to,eyeAt,bare=false){
       const a=ways[i],lens=new Vector3().fromArray(eyeAt(at(i))).sub(birdAt(at(i),p)).normalize()
       back.copy(pulls[i]).addScaledVector(a,-pulls[i].dot(a)).normalize()
       const rears=birdRears(at(i)),open=Math.cos(rears)*back.dot(lens)-Math.sin(rears)*a.dot(lens)
-      seen.push(lens.addScaledVector(a,-lens.dot(a)).multiplyScalar((open<0?-1:1)*30*Math.max(0,1-Math.abs(open)*1.25)*(1-.7*birdDash(at(i)))))
+      seen.push(lens.addScaledVector(a,-lens.dot(a)).multiplyScalar((open<0?-1:1)*30*Math.max(0,1-Math.abs(open)*1.25)*(1-.7*birdDash(at(i)))*woken(at(i))))
     }
     belled(seen,.30).forEach((s,i)=>pulls[i].add(s))
   }
@@ -198,7 +205,7 @@ export function spitsAt(T,turn,size){
   return [S1.x,S1.y,S1.z,much]
 }
 export function bakeBird({from,to,at},{pairs,reach,size,eyeAt}){
-  const turn=birdTurns(from-.3,to+.4,eyeAt),story=t=>t-at+from,level=T=>birdFlies(T)*(1-.75*birdDash(T)),grip=windows(GRIP),knock=windows([...KNOCK,...THROWN,[KICKS,KICKS+.35,.06,.35]]),opens=windows([[reborn+.75,reborn+4.2,.45,.8],[crash+1.85,crash+3,.3,.8,.8],[WHEELS[0].to,WHEELS[0].to+.5,.3,.6,.9],[bird-.30,bird+1.75,.34,.45,.95]],.07)
+  const turn=birdTurns(from-.3,to+.4,eyeAt),story=t=>t-at+from,level=T=>birdFlies(T)*(1-.75*birdDash(T)),grip=windows(GRIP),knock=windows([...KNOCK,...THROWN,[KICKS,KICKS+.35,.06,.35]]),opens=windows([[reborn+.75,reborn+4.2,.45,.8],[crash+1.85,crash+3,.3,.8,.8],[WHEELS[0].to,WHEELS[0].to+.5,.3,.6,.9],[bird-2.2,bird+.5,.6,.35,.90],[bird+BRAKES,bird+2.35,.36,.45,.98]],.07)
   function wish(k,t,[lift,spread,scale,beat]){
     const T=story(t),own=.5*(lift-[1.08,.12,-.5][k]),pose=[.80-.42*k+own,spread*1.08,scale*1.08,beat*.85,0,-1.6],[draws]=birdVoice(T)
     const to=(goal,u)=>{if(u>0)for(let i=0;i<6;i++)pose[i]=mix(pose[i],goal[i],Math.min(1,u))}
@@ -223,7 +230,7 @@ export function bakeBird({from,to,at},{pairs,reach,size,eyeAt}){
 export function bakeDragon({from,to}){
   const at=(f,wide=.09)=>{const s=soft(f,wide);return t=>s(t+from)},exact=f=>t=>f(t+from),never=900,within=t=>t>from&&t<to?t-from:never,roars=[cries+BAR,storms+1.1,drinks+.9].find(t=>t>from&&t<to)
   const marks={take:to-from,falls:never,opens:never,brakes:never,lands:never,slams:never,leaps:never,looks:never,roars:within(roars??never),quiet:roars?roars-from+1.2:never,crouches:never,widens:within(widens),spent:within(bursts)}
-  const say=T=>dragonVoice(T),burst=windows([[widens,bursts,.05,.1],[sweeps,swept,.05,.1],...SHOTS.filter(q=>q.s).map(q=>[q.from,q.to,.05,.1])]),grip=windows(GRIP),knock=windows([...KNOCK,...THROWN,[BITES-.1,KICKS-.15,.3,.15,.7],[KICKS+.05,KICKS+.3,.06,.3,.8],[SLAMS+.02,SLAMS+.4,.05,.35],[crash+2.5,crash+3,.2,.7,.8],[WHEELS[1].to-.05,WHEELS[1].to+.4,.3,.5,.9],[dragon-.30,dragon+1.75,.36,.45,.92]]),hit=T=>HITS.reduce((n,[t])=>T>=t&&T<t+.8?Math.max(n,Math.exp(-(T-t)*6)):n,0)
+  const say=T=>dragonVoice(T),burst=windows([[widens,bursts,.05,.1],[sweeps,swept,.05,.1],...SHOTS.filter(q=>q.s).map(q=>[q.from,q.to,.05,.1])]),grip=windows(GRIP),knock=windows([...KNOCK,...THROWN,[BITES-.1,KICKS-.15,.3,.15,.7],[KICKS+.05,KICKS+.3,.06,.3,.8],[SLAMS+.02,SLAMS+.4,.05,.35],[crash+2.5,crash+3,.2,.7,.8],[WHEELS[1].to-.05,WHEELS[1].to+.4,.3,.5,.9],[dragon-2.1,dragon+.5,.6,.35,.70],[dragon+BRAKES,dragon+2.4,.38,.45,.95]]),hit=T=>HITS.reduce((n,[t])=>T>=t&&T<t+.8?Math.max(n,Math.exp(-(T-t)*6)):n,0)
   return fly({side:1,wide:1,scale:1},{marks,calm:[4.6,3.1],strokes:dragonStrokes.filter(([a,b])=>a+b*2>from&&a<to).map(([a,b,c])=>[a-from,b,c]),
     acted:at(holds),aims:exact(aimsAt),target:t=>beamTarget(t+from),
     comes:(t,out)=>dragonAt(t+from,out),goes:(t,out)=>dragonAt(t+from,out),grounded:()=>0,roll:exact(T=>dragonRolls(T)+dragonLeans(T)),wag:at(T=>.7+.5*holds(T)-.4*dragonDash(T)),

@@ -59,9 +59,9 @@ float field(vec3 p,float fine){
   side=mix(a.x<b.x?-1.:1.,c*smoothstep(0.,.16,r),share);near1=share;
   big=pit=tiny=.45;late=vein=fibre=0.;
   float size=max(1.2,mix(max(uMouthA.w,uMouthB.w)*1.1,R*.42,share));
-  vec3 own=a.x<b.x?a:b;
+  vec3 own=a.x<b.x?a:b,from1=a.x<b.x?uMouthA.xyz:uMouthB.xyz,to1=a.x<b.x?uEndA.xyz:uEndB.xyz;
   // A breath opens like a cone: its folds grow with it, or it would be a skin.
-  float cone=min(1.,uRun.z),gone=clamp(own.y/distance(uMouthA.xyz,uEndA.xyz),0.,1.2),swell=size*mix(1.,clamp(.16+uRun.z*gone*1.9,1.,3.4),cone*(1.-share));
+  float cone=min(1.,uRun.z),gone=clamp(own.y/distance(from1,to1),0.,1.2),swell=size*mix(1.,clamp(.16+uRun.z*gone*1.9,1.,3.4),cone*(1.-share));
   late=cone*(1.-share)*smoothstep(.40,1.05,gone);
   if(d>swell*.5)return d*.72;
   vec4 g,h,e=vec4(.5);
@@ -70,7 +70,7 @@ float field(vec3 p,float fine){
   float turn=a.x<b.x?1.:-1.,run=own.y*mix(.17,.074,cone)/clamp(max(uMouthA.w,uMouthB.w)*.46,.6,1.5)-uRun.x*(turn>0.?6.2:7.8),ang=own.z+turn*(own.y*mix(.30,.07,max(.94*cone,smoothstep(3.1,5.1,max(uMouthA.w,uMouthB.w))))-uRun.x*6.5);
   // A wide flame has more folds, not greater ones, and its blunt end has them too.
   float lobes=1.15;
-  if(uRun.z>.01)lobes+=.24*length(p-uMouthA.xyz-normalize(uEndA.xyz-uMouthA.xyz)*own.y);
+  if(uRun.z>.01)lobes+=.24*length(p-from1-normalize(to1-from1)*own.y);
   vec3 along=vec3(cos(ang)*lobes,sin(ang)*lobes,run+turn*3.);
   if(share<.99){g=grit(along);h=grit(along*vec3(2.2,2.2,2.6)+(g.yzw-.5)*mix(.9,1.9,smoothstep(3.4,5.6,size)));if(fine>.5)e=grit(along*vec3(5.,5.,6.4)+(h.yzw-.5)*1.1);g.x=ridge(g.x);h.x=ridge(h.x);e.x=ridge(e.x);
     if(fine>.5&&closeUp>.02){

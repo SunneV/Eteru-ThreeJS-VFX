@@ -1,5 +1,5 @@
 import {Color,Group,Vector3,Vector4} from 'three'
-import {accentOf} from '../../../core/formKit/index.js'
+import {accentOf,dice} from '../../../core/formKit/index.js'
 import {castClash} from './clash.js'
 import {duelBird,duelDragon} from './creatures.js'
 import {HITS,clashAt,dragonAt,middle} from './flights.js'
@@ -11,7 +11,8 @@ import {lances} from './lance.js'
 import {nova} from './nova.js'
 import {duelists} from './mages.js'
 import {castRings,powerOf} from './rings.js'
-import {DUEL,PITCH,dark,eased,held,planOf,stillAt,storyAt,struck} from './score.js'
+import {DOORS} from './doors.js'
+import {DUEL,PITCH,SKY,dark,eased,held,planOf,spoutOf,stillAt,storyAt,struck} from './score.js'
 import {shotAt} from './shots.js'
 import {glowsOf} from './water.js'
 import {REBIRTH} from './course.js'
@@ -20,7 +21,7 @@ import {weather} from './weather.js'
 const {take,meetsA,bird,dragon,cries,sweeps,flames,five,crash,widens,gears,bursts,reborn,above,last,fades,one}=DUEL
 // The storm has colours of its own beside those of the fire.
 const STORM=['#0a3a9c','#2f9dff','#dcf4ff'],place=new Vector3()
-const GREAT=[[crash,1.1],[bursts,1.2],[last,1.8]],blows=[...HITS.filter(([t])=>!GREAT.some(g=>g[0]===t)).map(([t,k])=>[t,.42*k]),[meetsA,.35],[bird,.5],[dragon,.5],[widens,.7],[gears,.7],[reborn,.6],...GREAT]
+const GREAT=[[crash,1.1],[bursts,1.2],[last,1.8]],blows=[...HITS.filter(([t])=>!GREAT.some(g=>g[0]===t)).map(([t,k])=>[t,.42*k]),[meetsA,.35],[bird,.5],[dragon,.5],[SKY.spouts,.28],[bird+SKY.brakes,.36],[dragon+SKY.brakes,.40],[widens,.7],[gears,.7],[reborn,.6],...GREAT]
 // The heavy ones of the last exchange draw the light in before they land.
 const HEAVY=HITS.filter(([t,k])=>t>reborn&&t<last&&k>1.4).map(h=>h[0])
 // What the picture does: it holds its breath before a blow and is blinded by it.
@@ -45,12 +46,12 @@ export function renderDuel(root,recipe){
   const plan=planOf(recipe.seed??recipe.id),group=new Group(),a=accentOf(root,recipe,plan,{spots:[[0,0,0]]}),{detail}=a,{roll}=plan
   group.name='Duel of the summons';root.add(group)
   const [deep2,body2,glow2]=(recipe.stormColors??STORM).map(c=>({value:new Color(c)}))
-  const mouths=[new Vector4(-PITCH,1.2,-4.2,0),new Vector4(PITCH,1.2,-4.2,0)],flash=new Vector4(0,8,0,0),life={value:0}
+  const mouths=DOORS.map(d=>new Vector4(...d.at.toArray(),0)),flash=new Vector4(0,8,0,0),life={value:0}
   const uniforms={...a.uniforms,life,deep2,body2,glow2,uT:{value:0},uMouth:{value:mouths},uFlash:{value:flash},uTint:{value:new Color(1,1,1)}}
   Object.assign(uniforms,whirlUniforms(uniforms.uT))
   const cold={...uniforms,deep:deep2,body:body2,glow:glow2}
-  const rings=castRings(group,{roll,plan,uniforms,detail}),mages=duelists(group,{uniforms,detail,signs:rings.signs}),gates=castGates(group,{roll,uniforms,detail}),grinds=grinding(group,{roll,plan,uniforms,detail,open:gates.open})
-  const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm}),clash=castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckBy:air.struckAt})
+  const rings=castRings(group,{roll,plan,uniforms,detail}),mages=duelists(group,{uniforms,detail,signs:rings.signs}),gates=castGates(group,{roll,plan,uniforms,detail}),grinds=grinding(group,{roll,plan,uniforms,detail,open:gates.open})
+  const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm,high:dice(plan.seed,37)}),clash=castClash(group,{roll,uniforms,detail,stones:dice(plan.seed,41),phoenix,wyrm,mages,struckBy:air.struckAt})
   lastLight(group,{roll,uniforms,detail})
   const rush=lances(group,{roll,uniforms,detail}),goes=nova(group,{roll,uniforms,detail})
   const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(REBIRTH[0],8,REBIRTH[1]),34]].sort((p,q)=>p[0]-q[0])
@@ -60,6 +61,7 @@ export function renderDuel(root,recipe){
     uniforms.uT.value=T;life.value=T/take
     const power=powerOf(T)*(1-eased(crash,crash+.6,T))
     mouths[0].w=(power*.8+5.5*openOf(0,T)*(T<cries?1:.6)*(1+.8*struck(bird,.4,T)))*force;mouths[1].w=(power*.8+4.2*openOf(1,T)*(T<cries?1:.6)*(1+struck(dragon,.4,T)))*force
+    const spout=spoutOf(T);mouths[2].w=(power+6*spout+15*openOf(2,T)*(1+struck(bird,.4,T)))*force;mouths[3].w=(power+6*spout+12*openOf(3,T)*(1+struck(dragon,.4,T)))*force
     const {flash:lamp,one,hue}=air.tick(T)
     if(T<crash+4)rings.tick(T,rings.pose)
     mages.tick(T);gates(T);grinds(T);rush(T);goes(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
