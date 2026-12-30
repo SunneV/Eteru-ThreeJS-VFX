@@ -26,12 +26,6 @@
       "scene": "scenes/new-year.scene.json",
       "sha256": "1c9046e7501ce450a92925b096b29316d0ad5aad42e92b05f62ea644fa07f2ab",
       "description": "Twelve ticks of a great clock, glass, eighteen rockets and a burning year. Song: Thunderous Unison from 1:50, its great drop on midnight and once more when the wall of flags bursts."
-    },
-    {
-      "file": "duel-of-the-summons.mp3",
-      "scene": "scenes/duel-of-the-summons.scene.json",
-      "sha256": "172a6672606437726011f4e8b93b9104881c7f19581c430878717a034279013d",
-      "description": "Two mages, signs, great wheels, a bird and a dragon that strike, shoot and burn at each other, a whirl that goes off, a rebirth and one last blow. Song: Thunderous Unison, uncut, every blow on its beat."
     }
   ],
   "music": "Supplied by the project owner, see assets/audio/music/README.md. No separate licence to redistribute the songs is asserted."
