@@ -19,6 +19,8 @@ varying float vDeep;
 void main(){
   vAt=position;vDeep=-(modelViewMatrix*vec4(position,1.)).z;vEye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  // Drawn after the clouds: who looks from over them does not see the lake.
+  if(cameraPosition.y>76.)gl_Position=vec4(2.,2.,2.,1.);
 }`
 const figure=`
 uniform float uT,uPower,uLean,uSway,uStream,uKind,uGrip[2],uGlow[2],uFire;
