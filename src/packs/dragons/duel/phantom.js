@@ -171,12 +171,14 @@ vec4 flameAt(vec3 p,float d,float tail,float ds){
   float rho=smoothstep(0.,.16,left)*mix(4.2,13.,ink)*mix(.55,1.,low),cut=1.-exp(-rho*ds);
   return vec4(burns(h)*cut*mix(1.,.6,ink),cut*mix(.62,1.,ink));
 }
+// Follows right after map(p): the parts are still those of this place.
 vec4 clothAt(vec3 p,vec3 v,float px){
-  map(p);
   int id=0;float best=9.;
   for(int i=0;i<7;i++)if(part[i]<best){best=part[i];id=i;}
-  vec2 e=vec2(1.,-1.)*max(.0016,px*.8);
-  vec3 n=normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));
+  // A loop no compiler can unroll holds the whole figure once, not four times: a visitor waits half as long.
+  vec3 n=vec3(0.);
+  for(int i=min(0,int(uKind));i<4;i++){vec3 e=vec3(i==0||i==3?1.:-1.,i>1?1.:-1.,i==1||i==3?1.:-1.);n+=e*map(p+e*max(.0016,px*.8));}
+  n=normalize(n);
   float facing=dot(n,v);n*=facing<0.?-1.:1.;
   vec3 arm=armed(p);
   p=swayed(p);
