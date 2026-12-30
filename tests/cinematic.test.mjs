@@ -1,10 +1,11 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import '../src/runtime.js'
 import {PerspectiveCamera,Vector3} from 'three'
 import {effects,timeMarks,byId} from '../src/catalog/collection.js'
+import {SCENES} from '../src/catalog/scenes.js'
 import {filters,queryCards} from '../src/catalog/groups.js'
 import {names} from '../src/i18n/lang.js'
 import {contacts} from '../src/engine/events/index.js'
@@ -162,6 +163,10 @@ test('a scene plays its own mix from the playhead and stays silent until it is a
   monitor.dispose()
 })
 
+// The list of scenes and the loading screen both show it.
+test('every scene has its own picture',()=>{
+  for(const {id} of SCENES)assert.ok(existsSync(new URL('../assets/stills/studio/'+id+'.png',import.meta.url)),id)
+})
 test('both duels bring a mix as long as the scene',()=>{
   const {files}=JSON.parse(readFileSync(new URL('../assets/audio/scenes/source.json',import.meta.url),'utf8'))
   for(const {file,scene,sha256} of files){
