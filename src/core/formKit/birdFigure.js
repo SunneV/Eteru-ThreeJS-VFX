@@ -178,7 +178,7 @@ const birdFlame='uniform float life;\n'+flight+quillEnd+birdSpine+`
 vec3 wayOf(float v){
   if(seat.x>2.5){
     float T=life*${S};
-    return quillAt(seat.x-3.,seat.z,seat.y,T-(.05+.08*flies(T))*v,.55+(.7+.55*trait.x)*v)+wander(life*24.-v*.8+trait.y*7.,seat.w*3.)*.55*v*v+vec3(0.,.55*v*v,0.);
+    return quillAt(seat.x-3.,seat.z,seat.y,T-(.05+.08*flies(T))*v,${acts?.catches?'.12+(1.13':'.55+(.7'}+.55*trait.x)*v)+wander(life*24.-v*.8+trait.y*7.,seat.w*3.)*.55*v*v+vec3(0.,.55*v*v,0.);
   }
   float T=min(life*${S},HIT),fly=flies(T),shut=1.-min(1.,openAt(0.,T)),a=seat.y;
   vec3 sway=wander(life*21.-v*.7+trait.y*7.,seat.w*3.);
@@ -203,7 +203,7 @@ float powerOf(vec4 seat,vec4 trait,float v){
   float T=life*${S};
   if(seat.x>2.5){
     warm=-.3+.12*v;
-    return smoothstep(0.,.45,v)*${acts?.trails??'.62'}*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*${from(LEAVES+.7,HITS-.4)})*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
+    return smoothstep(0.,${acts?.catches??'.45'},v)*${acts?.trails??'.62'}*smoothstep(0.,.6,T-${(OPENS+.35).toFixed(2)}-1.2*seat.z)*(1.-.45*${from(LEAVES+.7,HITS-.4)})*(1.-.6*smoothstep(${n2(SOARS)},${n2(SOARS+.3)},T)*(1.-smoothstep(${n2(STOPS)},${n2(STOPS+.4)},T)))*(1.-smoothstep(${HITS.toFixed(2)},${(HITS+.2).toFixed(2)},T));
   }
   if(T<2.6||T>${HITS.toFixed(2)})return 0.;
   // The crest leaves the skull before it burns, so it never lies over the face.

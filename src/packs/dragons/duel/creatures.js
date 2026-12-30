@@ -41,6 +41,9 @@ const turned=new Quaternion(),never=900,SIZE=1.2,BEATS=6,CLOCK=90
 // herself out of the fire and grows her feathers.
 const marks={take:CLOCK,lands:.01,rises:20.1,opens:20.28,soars:never,stops:never,bursts:never,shows:never,cries:never,leaves:never,hits:CLOCK-.5,reborn:never}
 const acts={looks:'float looksAt(float T){return bodyAt(T,3).w;}',strain:'uniform float uStrain;\nfloat diveAt(float T){return uStrain;}',sunlit:'uniform float uSun;\nfloat sunlit(float T){return uSun;}',cryOf:'uniform float uCry;\nfloat cryOf(float T){return uCry;}',trails:'1.6',
+  // It burns from the quill on: a long feather seen from its edge is no wider than
+  // a hair, and a flame that starts behind it would fly beside the wing.
+  catches:'.16',
   // From far away one orange is a flat shape. The great pair burns, from a deep
   // red arm to its golden ends, and what is behind it glows in its shadow.
   graded:`
