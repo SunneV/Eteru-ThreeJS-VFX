@@ -7,7 +7,8 @@ import {hides} from './hidden.js'
 // and all of it is one torn body. One half is fire, the other storm. It is
 // white for a moment, then it cools into black smoke with light in its folds.
 const paint=`
-// Middle and size, the way of the fire and how old it is (0 to 1), seconds, number, how round.
+// Middle and size, the way of the fire and how old it is (0 to 1), seconds,
+// number, how round, how small: a small one leaves torn wisps, never a ball.
 uniform vec4 uHeart,uWay,uAge;
 float big,pit,tiny,side;
 float field(vec3 p,float fine){
@@ -32,7 +33,7 @@ float field(vec3 p,float fine){
   big=min(1.,abs(2.*g.x-1.)*1.75);pit=min(1.,abs(2.*h.x-1.)*1.75);tiny=min(1.,abs(2.*e.x-1.)*1.75);
   // Its rays are of fire or of storm, never something between.
   side+=.95*(g.y-.5)+.45*(h.z-.5)+1.7*(ray.y-.5)*smoothstep(.04,.45,r);
-  return (d-(.22+.06*old)*(big-.44)-.17*(pit-.42)-(fine>.5?.10*(tiny-.4):0.)+old*(.05+1.9*max(0.,g.z*.55+h.y*.45-.36))+1.15*old*old*max(0.,.42+e.y-.6*g.w))*.55*uHeart.w;
+  return (d-(.22+.06*old)*(big-.44)-.17*(pit-.42)-(fine>.5?.10*(tiny-.4):0.)+old*(.05+1.9*max(0.,g.z*.55+h.y*.45-.36))+1.15*old*old*max(0.,.42+e.y-.6*g.w)+1.5*uAge.w*smoothstep(.10,.55,old)*max(0.,.5*g.w+.5*h.w-.45))*.55*uHeart.w;
 }
 void main(){
   vec3 d;vec2 way=through1(d);
@@ -41,7 +42,7 @@ void main(){
   vec3 light=vec3(0.);
   for(int i=0;i<STEPS;i++){
     vec3 q=vEye+d*x;
-    float D=field(q,1.),fold=big,small=pit,crumb=tiny,which=side,mass=smoothstep(.1*unit,-.7*unit,D),pace=D>0.?max(D*.9,unit*.35):unit*(.42+.5*float(i)/float(STEPS));
+    float D=field(q,1.),fold=big,small=pit,crumb=tiny,which=side,mass=smoothstep(.1*unit,-(.7+1.6*old*uAge.w)*unit,D),pace=D>0.?max(D*.9,unit*.35):unit*(.42+.5*float(i)/float(STEPS));
     if(mass>.004){
       vec3 in1=uHeart.xyz-q;float l=length(in1)/R;
       float slope=clamp((field(q+KEY*unit*.9,0.)-D)/(unit*.56),-1.,1.),shade=exp(-max(0.,-field(q+KEY*unit*2.6,0.))/unit*.9);
@@ -64,7 +65,7 @@ void main(){
     x+=pace;
     if(x>way.y)break;
   }
-  float cover=(1.-veil)*smoothstep(1.,.48,old);
+  float cover=(1.-veil)*mix(smoothstep(1.,.48,old),smoothstep(.95,.24,old),uAge.w);
   if(cover<.004)discard;
   gl_FragColor=vec4(light*cover/max(1e-4,1.-veil),cover);
 }`
@@ -78,7 +79,7 @@ export function bursts(group,{uniforms,detail,hits}){
       mesh.visible=age<1
       if(age>=1)return
       const R=h.size*(.34+.66*(1-Math.exp(-age*h.lasts*7.5)))*(1+.55*age)
-      own.uHeart.value.set(h.at.x,h.at.y+1.6*age*age*h.size*.12,h.at.z,R);own.uWay.value.set(h.way.x,h.way.y,h.way.z,age);own.uAge.value.set(T,h.t*1.7%9,0,0)
+      own.uHeart.value.set(h.at.x,h.at.y+1.6*age*age*h.size*.12,h.at.z,R);own.uWay.value.set(h.way.x,h.way.y,h.way.z,age);own.uAge.value.set(T,h.t*1.7%9,0,1-Math.min(1,Math.max(0,(h.size-10)/14)))
       body.reset();body.reach(h.at,R*(1.75+1.5*age));body.fit()
     }
   })
