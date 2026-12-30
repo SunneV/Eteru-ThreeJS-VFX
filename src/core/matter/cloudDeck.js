@@ -8,11 +8,12 @@ import {grit,gritTile} from './grit.js'
 // a flash is seen as a black shape. `tops`: metres its upper side goes up and
 // down, for a take that also looks at it from above. `uniforms` holds uFlash, the strongest light
 // (place, power), uT in seconds and the colours of the effect. `second`: a light
-// beside it, uOther with its colour uOtherTint, so two never take turns. `full`:
+// beside it, uOther with its colour uOtherTint, so two never take turns, `far2`:
+// how far that one reaches, squared, else as far as the first. `full`:
 // the less, the more of the sky is covered. `grain`: how fine its heaps are, by
 // the metre. `quiet`: how much a weak light is kept from colouring it: a grey that
 // is a little orange is brown.
-const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170,full:.338,grain:.036,quiet:0,crisp:0}
+const plain={low:[-110,17,-120],high:[110,66,30],floor:34,tone:'mix(vec3(.62,.74,1.),glow,.3)*vec3(.56,.78,1.)',dark:'vec3(.0115,.0170,.0280)',pale:'vec3(.150,.202,.290)',far:170,full:.338,grain:.036,quiet:0,crisp:0,far2:0}
 const vertex=`
 varying vec3 vAt,vEye;
 varying float vDeep;
@@ -27,7 +28,7 @@ void main(){
   #endif
 }`
 const vec=a=>`vec3(${a.map(v=>v.toFixed(1)).join()})`
-const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops,full,second,grain,quiet,crisp})=>depthSource+grit+`
+const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops,full,second,grain,quiet,crisp,far2})=>depthSource+grit+`
 varying vec3 vAt,vEye;
 varying float vDeep;
 uniform vec4 uFlash,uHole;
@@ -113,7 +114,7 @@ ${tops?`    // From above its towers stand in the light of the moon.
     }
 ${second?`    // A second light with a place of its own: each comes and goes by itself.
     if(uOther.w>.003){
-      vec3 way2=uOther.xyz-p;float m2=dot(way2,way2),near2=1.5*uOther.w/(1.+m2/${far.toFixed(1)});near2=near2*7./(7.+near2);
+      vec3 way2=uOther.xyz-p;float m2=dot(way2,way2),near2=1.5*uOther.w/(1.+m2/${(far2||far).toFixed(1)});near2=near2*7./(7.+near2);
       col+=uOtherTint*(.02+.98*exp(-3.4*cloud(p+way2*(6.5/(sqrt(m2)+1.)),false))*mix(1.25,.45,min(1.,rho*1.1)))*.56*near2;
     }
 `:''}    light+=veil*cut*col;veil*=1.-cut;

@@ -23,7 +23,7 @@ vec3 river(vec3 p,vec4 from,vec4 to,float turn){
   vec3 x=normalize(cross(way,vec3(.11,1.,.07))),y=cross(way,x);
   float round1=atan(dot(q,y),dot(q,x)),u=h/whole;
   // Thin at the mouth, then the whole width. Strands wind round it.
-  float girth=from.w*(mix(.30,1.,smoothstep(0.,.22,u))+uRun.z*u*(1.2+4.6*u))*(1.+.15*sin(2.*round1+turn*(h*.42-uRun.x*8.5))+.07*sin(3.*round1-turn*(h*.9-uRun.x*13.)));
+  float girth=from.w*(mix(.09,1.,smoothstep(0.,.30,u))+uRun.z*u*(1.2+4.6*u))*(1.+.15*sin(2.*round1+turn*(h*.42-uRun.x*8.5))+.07*sin(3.*round1-turn*(h*.9-uRun.x*13.)));
   // A breath runs out into tongues and has no round end.
   girth*=mix(1.,.06+.94*pow(max(0.,1.-pow(u,3.)),.7),min(1.,uRun.z));
   return vec3(length(q)-girth*to.w,free1,round1);

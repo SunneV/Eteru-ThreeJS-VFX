@@ -24,7 +24,7 @@ import {dragonWings} from './wings.js'
 import {frameDuel,renderDuel} from './duel/duel.js'
 
 const {take,forms,leaves,opens,brakes,lands,slams,charges,roars,spits,widens,spent,quiet,leaps,gone}=STORM
-const HIPS=new Vector3(0,0,-1.3),THROAT=new Vector3(0,-.15,4.6)
+const HEART=[.40,.62,1.],HIPS=new Vector3(0,0,-1.3),THROAT=new Vector3(0,-.15,4.6)
 // A flight is worked out once and shared by the picture and the camera.
 const flights=new Map(),beats=pulsesOf(strokes,STORM.forms+1.4,take)
 const flightOf=({side,wide})=>{const key=side*wide;return flights.get(key)??flights.set(key,fly({side,wide,scale:SCALE})).get(key)}
@@ -52,7 +52,8 @@ function render(root,recipe){
   stormRain(group,{roll,uniforms,detail,flight,vector:()=>new Vector3()})
   valleyHaze(group,{uniforms})
   const shock=stormShock(group,{uniforms,detail,flight})
-  const {hole,seen}=cloudDeck(group,{uniforms,detail,look:{crisp:17}}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
+  const heart=uniforms.uHeart.value;uniforms.uOther={value:[0,0,0,0]};uniforms.uOtherTint={value:HEART}
+  const {hole,seen}=cloudDeck(group,{uniforms,detail,look:{crisp:17,second:true,far2:75}}),ends=stormBolts(group,{roll,uniforms,detail}),strike=flashes({roll,side:own.side,flight})
   const p=new Vector3(),head=new Vector3(),left=new Vector3(),right=new Vector3(),out=flight.place(leaves+.2,new Vector3()),back=flight.place(gone,new Vector3()),pace=take/(recipe.duration||take),force=recipe.hitPower??1
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
@@ -60,6 +61,12 @@ function render(root,recipe){
     uniforms.uT.value=T;uniforms.uFrame.value=Math.min(flight.count-1.001,T*HZ)
     strike(T,uniforms.uFlash.value,ends)
     uniforms.uFlash.value[3]*=4.2*force
+    // The heart of the storm stands behind it while it flies and over the ridge
+    // when it is down. It swells and sinks slowly and breathes with every stroke.
+    flight.place(T,p)
+    const down=eased(opens+.2,brakes,T)*(1-eased(leaps+.2,leaps+1.4,T)),swell=(.80+.20*Math.sin(T*1.7+1)+.12*Math.sin(T*4.1))*eased(.6,2.4,T)*(1-eased(gone+.4,take,T))
+    ;[own.side*5*(1-down)+p.x*(1-down)-own.side*9*down,(p.y+7)*(1-down)+37*down,(p.z-24)*(1-down)-50*down].forEach((v,i)=>{heart[i]=v;uniforms.uOther.value[i]=v})
+    heart[3]=swell*(1-.35*down);uniforms.uOther.value[3]=swell*(9.5+3*down)
     // Where its breath burns the ground stands the strongest light of all.
     const breath=(breathOf(T)*eased(spits+.058,spits+.072,T)*(.86+.14*Math.sin(T*61)*Math.sin(T*23))+(T<spent+.03?0:2.3*Math.exp(-(T-spent-.03)*2.1)))*force
     if(breath*8.5>uniforms.uFlash.value[3])uniforms.uFlash.value.splice(0,4,TARGET[0],5+34*eased(spent,spent+.12,T),TARGET[2],breath*8.5)

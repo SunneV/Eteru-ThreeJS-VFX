@@ -10,6 +10,10 @@ import {claws} from './fall.js'
 // a bend and falls from there into the next thing. They strike in passing and
 // fly on: no blow turns a way round on the spot.
 const {bird,dragon,faces,rushes,hitA,hitB,hitC,pierces,flames,breaks,five,locks,crash,duels,widens,gears,bursts,reborn,drinks,last,again,winds,above,gathers2}=DUEL
+// The last rush: from where each stands, two hundred metres apart, straight at
+// the other, slow at first and then faster all the way.
+export const CHARGE=last-3.1
+const charge=s=>T=>{const u=(T-CHARGE)/(last-CHARGE);return [s*(104.5-102*u**2.4),118-6*u*u+2.4*Math.sin(u*8)*(1-u),-61.5+1.5*u+s*7*Math.sin(u*6.28)*(1-u)]}
 const list=(from,to,step,at)=>{const n=Math.round((to-from)/step);return Array.from({length:n+1},(_,i)=>{const T=from+(to-from)*i/n;return [T,at(T)]})}
 // Blow after blow on one great bow through the sky: both wind themselves round
 // it like two strands and cross at every one.
@@ -52,7 +56,7 @@ const fire=[[bird-.6,[-14.7,4.2,-29]],[bird-.2,[-14.7,4.5,-21]],[bird,[-14.5,5.2
   [bursts+.3,[-61,42,2]],[bursts+.75,[-67,43,1]],[bursts+1.2,[-65,30,-1]],[bursts+1.6,[-60,11,-3]],[bursts+1.85,[-56,-3,-4]],[bursts+2.3,[-52,-17,-5]],[bursts+2.75,[REBIRTH[0],-19,REBIRTH[1]]],
   // Out of the same place, a pillar of fire.
   [reborn,[REBIRTH[0],0,REBIRTH[1]],[0,62,0]],[reborn+.75,[-49.5,40,-6]],[reborn+1.55,[-47,56,-4]],[reborn+2.6,[-41,61,3]],[reborn+3.6,[-38,57,11]],[reborn+4.6,[-44,52,12]],[reborn+5.35,[-48,48,6]],[again-.5,[-38,44,1],[52,-4,0]],...braid(LATER,later,-1,24).slice(0,-1),
-  ...list(winds,above-.4,.2,climb(-1)),[above,[-9,77,-30]],[above+.7,[-15,108,-27]],[above+1.7,[-38,128,-20]],[above+2.9,[-74,127,-24]],[above+4.1,[-99,121,-42]],[above+5.1,[-101,117,-57]],[above+6.2,[-88,115,-62]],[last-1.4,[-63,114,-61],[34,-.5,.5]],[last,[-2.4,112,-60],[96,-2,0]],[last+.5,[38,110,-60]]]
+  ...list(winds,above-.4,.2,climb(-1)),[above,[-9,77,-30]],[above+.7,[-15,108,-27]],[above+1.7,[-38,128,-20]],[above+2.9,[-74,127,-24]],[above+4.1,[-99,121,-42]],[above+5.1,[-103,118,-57]],[CHARGE-.4,[-104,118.6,-61]],...list(CHARGE,last-.3,.35,charge(-1)),[last,[-2.4,112,-60],[86,-3,0]],[last+.5,[38,110,-60]]]
 const storm=[[dragon-.8,[14.7,4.4,-31]],[dragon-.25,[14.7,4.7,-20.5]],[dragon,[14.5,5.6,-11]],[dragon+.25,[13.4,8,-1]],[dragon+.6,[9.5,14,10]],[dragon+1.05,[6,24,16]],[dragon+1.7,[13,37,9]],[dragon+2.5,[31,45,-9]],[dragon+3.5,[52,42,-28]],[dragon+4.6,[65,34,-22]],[dragon+5.5,[63,29,-6]],...list(faces,faces+4.4,.4,waits(1)),
   [rushes+.1,[55,33.6,0],[-34,-1,-1]],[hitA,[2.8,30.6,0],[-104,4,10]],[hitA+.42,[-33,35,9]],[hitA+.95,[-48,45,28]],[hitA+1.5,[-19,51,46]],[hitA+2.1,[25,41,37]],[hitA+2.65,[41,20,6]],[hitB,[1.6,7,-17],[-84,5,3]],[hitB+.5,[-36,15,-12]],[hitB+1.1,[-56,31,1]],[hitB+1.8,[-46,44,13]],[hitC-.6,[-26,42,6]],[hitC,[-1,41.5,-5],[60,4,-18]],
   // Through the rain of feathers, from side to side, and up through her.
@@ -64,7 +68,7 @@ const storm=[[dragon-.8,[14.7,4.4,-31]],[dragon-.25,[14.7,4.7,-20.5]],[dragon,[1
   // Thrown up into the clouds: there it hangs until it has drunk the storm, and
   // out of the same cloud it comes back.
   [bursts+.3,[61,43,-26]],[bursts+.8,[72,55,-32]],[bursts+1.5,[78,69,-38]],[bursts+2.4,[78,80,-42]],[reborn+.6,[72,86,-44]],[reborn+1.8,[62,83,-40]],[drinks-.5,[55,72,-32]],[drinks+.3,[51,60,-19]],[drinks+1.1,[53,53,-7]],[again-1.2,[56,48,5]],[again-.5,[39,44,1],[-54,-4,0]],...braid(LATER,later,1,24).slice(0,-1),
-  ...list(winds,above-.4,.2,climb(1)),[above,[9,78,-30]],[above+.7,[15,110,-29]],[above+1.7,[40,129,-26]],[above+2.9,[76,127,-30]],[above+4.1,[100,121,-47]],[above+5.1,[102,117,-60]],[above+6.2,[89,115,-62]],[last-1.4,[63,114,-61],[-34,-.5,.3]],[last,[2.6,112.6,-60],[-96,-2,0]],[last+.5,[-38,110,-60]]]
+  ...list(winds,above-.4,.2,climb(1)),[above,[9,78,-30]],[above+.7,[15,110,-29]],[above+1.7,[40,129,-26]],[above+2.9,[76,127,-30]],[above+4.1,[100,121,-47]],[above+5.1,[103,118,-60]],[CHARGE-.4,[104,118.4,-61]],...list(CHARGE,last-.3,.35,charge(1)),[last,[2.6,112.6,-60],[-86,-3,0]],[last+.5,[-38,110,-60]]]
 const FINE=120,WEIGHT=.095
 const course=marks=>{
   const n=marks.length,t=marks.map(m=>m[0]),p=marks.map(m=>m[1]),into=[],away=[]
@@ -98,7 +102,7 @@ const birdWay=course(fire),dragonWay=course(storm)
 // Where their ways cross they do not go through each other: one goes over the
 // other, near enough for its claws. Each way is bent aside by half of what is
 // missing, for as long as they are close. [about when, metres between both].
-const CLOSE=[[hitA,11],[hitB,11],[hitC,11.5],[pierces,12],[breaks,11.5],...[0,.6,1.2,1.8,2.4].map(x=>[five+x,11.2]),[locks-.1,10.5],...[0,1.6,3.2,4.8].map(x=>[again+x,12]),...Array.from({length:8},(_,k)=>[winds+1.6*k,12.5]),[last,11]]
+const CLOSE=[[hitA,11],[hitB,11],[hitC,11.5],[pierces,12],[breaks,11.5],...[0,.6,1.2,1.8,2.4].map(x=>[five+x,11.2]),[locks-.1,10.5],...[0,1.6,3.2,4.8].map(x=>[again+x,12]),...Array.from({length:8},(_,k)=>[winds+1.6*k,12.5]),[last,8]]
 const passes=CLOSE.map(([about,room],i)=>{
   const p=new Vector3(),q=new Vector3(),rel=(T,out)=>birdWay(T,out).sub(dragonWay(T,q))
   let t=about,best=1e9

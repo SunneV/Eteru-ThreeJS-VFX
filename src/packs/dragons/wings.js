@@ -69,13 +69,15 @@ vec4 paint(Hit h){
   float web=skin.w*.6;
   vec3 n=leant(h.normal,h.pos,tile,(skin.xy-.5)*1.35+(close.xy-.5)*1.15);
   float deepIn=mix(.62,smoothstep(.20,.75,skin.z*.6+close.z*.4),.62);
-  vec3 tone=mix(vec3(.0075,.0062,.0062),vec3(.043,.035,.034),deepIn*(.40+.75*b.x))*(.70+.5*fold)*(.70+.6*a.y);
-  vec3 col=lit(tone,n,h.view,h.pos,.22+.34*deepIn*c.y,.40+.60*deepIn)*vec3(.66,.60,.60);
+  vec3 tone=mix(vec3(.0038,.0044,.0066),vec3(.024,.027,.039),deepIn*(.40+.75*b.x))*(.70+.5*fold)*(.70+.6*a.y);
+  vec3 col=lit(tone,n,h.view,h.pos,.34+.46*deepIn*c.y,.40+.60*deepIn)*vec3(.62,.68,.82);
   // Thin skin: what shines behind it comes through, dark where vessels run.
-  float thin=(.22+.78*smoothstep(.10,.75,rim))*(1.-.80*web)*(.35+.9*deepIn)*(.6+.6*b.y);
-  vec3 through=vec3(.026,.021,.022)+mix(deep,body,.4)*.045;
+  float thin=(.10+.90*smoothstep(.12,.95,rim))*(1.-.86*web)*(.12+1.15*deepIn*deepIn)*(.35+1.1*b.y*a.w)*(.55+.75*fold);
+  // At the bones it is thick: there it stays black.
+  if(k<3)thin*=.30+.70*smoothstep(0.,.24,min(x,1.-x));
+  vec3 through=vec3(.010,.012,.022)+mix(deep,body,.42)*.21;
   vec3 f=normalize(uFlash.xyz-h.pos),m=normalize(uLamp.xyz-h.pos);
-  col+=through*thin*(reaches(uFlash,h.pos,30.)*1.0*smoothstep(-.1,.9,-dot(n,f))+reaches(uLamp,h.pos,6.)*.9*smoothstep(-.1,.9,-dot(n,m))+.05*smoothstep(0.,1.,-dot(n,MOON))+.10*smoothstep(-.2,.8,-h.view.y));
+  col+=through*thin*(uHeart.w*1.5*smoothstep(-.15,.85,-dot(n,normalize(uHeart.xyz-h.pos+1e-4)))+reaches(uFlash,h.pos,30.)*1.0*smoothstep(-.1,.9,-dot(n,f))+reaches(uLamp,h.pos,6.)*.9*smoothstep(-.1,.9,-dot(n,m))+.22*smoothstep(0.,1.,-dot(n,MOON))+.30*smoothstep(-.2,.8,-h.view.y));
   // Lightning lives in it: it grows out of the wrist, forks on its way to the
   // edge and grows weaker, and light runs out along it.
   if(k<4){
@@ -93,7 +95,8 @@ vec4 paint(Hit h){
     // Finer vessels, dark until it is charged.
     col+=body*skin.w*(.012+.55*power*run)*mix(1.,.3,v)*.5;
   }
-  col*=mix(1.,.55,smoothstep(.12,0.,v)*step(float(k),3.5));
+  // The small sail in front lies in the shade of the arm.
+  col*=k<4?mix(1.,.55,smoothstep(.12,0.,v)):.44;
   return vec4(col,1.);
 }
 `
