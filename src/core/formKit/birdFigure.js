@@ -50,7 +50,7 @@ vec3 laid(vec3 p,vec3 out1,float T,float late){
   return was-n*min(0.,dot(was-now,n));
 }
 // A pair swings open past its end and settles.
-float openAt(float k,float T){float u=(T-${n2(OPENS)}-.13*k)/.85;return u<=0.?0.:1.-exp(-3.1*u)*cos(3.3*u);}
+float openAt(float k,float T){float u=(T-${n2(OPENS)}-.04*k)/.85;return u<=0.?0.:1.-exp(-3.1*u)*cos(3.3*u);}
 // The body strains towards the ground.
 ${acts?'float diveAt(float T){return bodyAt(T,2).y;}':`float diveAt(float T){return smoothstep(${n2(LEAVES+.6)},${n2(HITS-.35)},T);}`}
 // It draws its breath, x, and cries, y.

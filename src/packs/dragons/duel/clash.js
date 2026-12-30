@@ -6,10 +6,12 @@ import {bursts} from './burst.js'
 import {columns} from './columns.js'
 import {cometList,featherList,missiles} from './feathers.js'
 import {maelstrom} from './maelstrom.js'
+import {plunge} from './plunge.js'
 import {sparks} from './sparks.js'
+import {splashes} from './splash.js'
 import {streaks} from './streaks.js'
 import {BOLTS_AT,wards} from './wards.js'
-import {FLIES,lakeOf,waterList} from './water.js'
+import {FLIES,LEAVES,SINKS,crowns,lakeOf,waterList} from './water.js'
 import {BIRD_LIVES,DRAGON_LIVES,HITS,SHOTS,birdAt,clashAt,dragonAt,lifeAt,middle,pastAt,sweptAt} from './flights.js'
 import {DUEL,PITCH,clears,eased,held,struck,metAt} from './score.js'
 
@@ -55,7 +57,7 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckB
   for(const m of comets)mages.palm(0,0,m.t,m.from)
   const strikes=feathers.filter(m=>m.to.y<.3).map(m=>({t:m.t+m.long,x:m.to.x,z:m.to.z}))
   const goOff=bursts(group,{uniforms,detail,hits:blows.filter(b=>b.size)}),fly=sparks(group,{roll,uniforms,detail,hits:blows.map(b=>({...b,size:b.spray}))}),line=streaks(group,{uniforms,detail}),shield=wards(group,{roll,uniforms,detail,mages})
-  const lake=columns(group,{roll,uniforms,detail,list:waterList(roll,{strikes,bolts:struckBy})}),bends=lakeOf({strikes,bolts:struckBy}),shoot=beams(group,{uniforms,detail}),whirl=maelstrom(group,{uniforms,detail})
+  const lake=columns(group,{roll,uniforms,detail,list:waterList(roll,{strikes,bolts:struckBy})}),bends=lakeOf({strikes,bolts:struckBy}),shoot=beams(group,{uniforms,detail}),tail=plunge(group,{roll,uniforms,detail}),crown=splashes(group,{roll,uniforms,detail,list:crowns()}),whirl=maelstrom(group,{uniforms,detail})
   // Both fall into the lake: one blow as two halves, what is right of its middle burns blue.
   // The three great ones are not the same picture: in the lake both powers are
   // wound into each other, out of the whirl the storm is thrown as a shell round
@@ -67,7 +69,7 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckB
   const shells=[0,1].map(k=>{const mine=pressed.filter((_,i)=>i%2===k),play=createPressure(group,{uniforms,detail,look,waves:mine.map(w=>({at:w.t,size:w.size,power:w.power,lasts:w.size>50?1.2:.75}))});return T=>play(T,(i,p)=>p.copy(mine[i].at))})
   const beak=new Vector3(),jaws=new Vector3(),goal=new Vector3(),place=new Vector3(),hand=new Vector3(),root=birdAt(reborn,new Vector3()).setY(-.5),sky=root.clone().setY(80)
   // Where a great blow stands: on the lake, on the lake, on the sea of clouds.
-  const stands=[[crash,middle(crash,new Vector3()).setY(.05),27],[goesOff,new Vector3(clashAt(goesOff,place).x,.05,place.z),48],[last,new Vector3(0,88,-60),42]]
+  const stands=[[crash,middle(crash,new Vector3()).setY(.05),10.5],[goesOff,new Vector3(clashAt(goesOff,place).x,.05,place.z),48],[last,new Vector3(0,88,-60),42]]
   const lives=(all,T)=>{const l=all[lifeAt(all,T)];return T>l.from&&T<l.to?1:0}
   // A needle first, then in one blow its whole width, gone at `to`.
   const bolt=(T,from,to,opens)=>({open:eased(opens-.015,opens+.05,T),power:eased(from-.01,from+.03,T)*(1-eased(to-.10,to,T)),age:Math.max(0,T-opens)})
@@ -96,9 +98,9 @@ export function castClash(group,{roll,uniforms,detail,phoenix,wyrm,mages,struckB
       if(pillar>.01)whirl({t:T,at:sky,size:0,cone:.18,a:{mouth:root,width:.35+5*eased(reborn-.03,reborn+.05,T)*(1-.5*eased(reborn+.6,reborn+2,T))+3*struck(reborn,.15,T)*(T>reborn?1:0),power:pillar,end:sky}})
       else if(flame>.01)whirl({t:T,at:dragonAt(T-.44+.30*eased(breaks-.9,breaks-.4,T),place).sub(beak).multiplyScalar(1.45).add(beak),size:0,cone:1.8,a:{mouth:beak,width:1.35*flame,power:flame,end:place}})
       else whirl({t:T,at:place,size:Math.max(0,size),flash:T>widens?struck(widens,.12,T)+struck(gears,.12,T)*(T>gears?1:0):0,a:{mouth:beak,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide},b:{mouth:jaws,width:(1.9+.7*eased(gears,gears+.5,T))*wide,power:wide}})
-      goOff(T);fly(T);shield(T);lake(T,touches);for(const m of throwIt)m.tick(T)
-      line(T,(s,t)=>lives(s?DRAGON_LIVES:BIRD_LIVES,T)*(t>(s?dragon:bird)+.1&&(s||t<crash+1||t>reborn+.55)?1:0))
-      const [when,ground,reach]=stands.findLast(s=>T>=s[0])??stands[0];sort.value=stands.findIndex(s=>s[0]===when);blow(clears(T-when)*(when===last?2.3:1.45),ground,{reach})
+      goOff(T);fly(T);shield(T);lake(T,touches);tail(T);crown(T);for(const m of throwIt)m.tick(T)
+      line(T,(s,t)=>lives(s?DRAGON_LIVES:BIRD_LIVES,T)*(t>(s?dragon:bird)+.1&&(t<crash||t>LEAVES[s]&&(s||t<SINKS||t>reborn+.55))?1:0))
+      const [when,ground,reach]=stands.findLast(s=>T>=s[0])??stands[0];sort.value=stands.findIndex(s=>s[0]===when);blow(clears(T-when)*(when===last?2.3:when===crash?1.9:1.45),ground,{reach})
       for(const s of shells)s(T)
       return bends(T,touches)
     },dispose(){for(const m of throwIt)m.dispose()}}

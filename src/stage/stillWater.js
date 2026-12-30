@@ -13,11 +13,12 @@ import {createPetals} from './petals.js'
 // A lake (size over 100) is not a picture of water but bends: an effect says
 // what strikes it with `userData.water` = {waves: [[x, z, seconds since, width,
 // depth], …], dents: [[x, z, width, depth], …], lamp: [x, y, z, power, r, g, b],
-// below: what burns under it, [x, z, width, power, r, g, b], under: how far
+// below: what burns under it, [[x, z, width, power, r, g, b], …], two at most, under: how far
 // clouds hide it, 0 to 1},
 // all in metres, see swell.js. A dent is what is pressed in for as long as it is told.
 const RINGS=8
 const DENTS=4
+const BELOW=2
 const bent=swellCode+`
 uniform vec4 uDent[${DENTS}];
 vec3 bend(vec2 p){
@@ -51,7 +52,7 @@ uniform vec4 rings[${RINGS}];
 uniform float second,calm,ready,spread;
 uniform vec3 tint,haze;
 ${noise3}
-${lake?bent+'uniform vec4 lamp,below;\nuniform vec3 lampTint,belowTint;\nuniform float under;':''}
+${lake?bent+`uniform vec4 lamp,below[${BELOW}];\nuniform vec3 lampTint,belowTint[${BELOW}];\nuniform float under;`:''}
 // Slope of the water: a slow swell, fine ripples, and the rings of the blows.
 vec2 slope(vec2 p,out float crest){
   vec2 e=vec2(.05,0.),q=p*.55+vec2(.07,.05)*second,f=p*2.3+vec2(-.16,.11)*second;
@@ -106,13 +107,14 @@ ${lake?`  {
     col=mix(col,(vec3(.150,.180,.215)+lampTint*near*(.25+.75*lit)*.42)*(.45+.75*bubbles),lace*min(1.,churned*1.5+smoothstep(.30,.95,steep)));
   }
 `:''}  col=mix(col,haze,smoothstep(26.,64.,far/spread)*.55);
-${lake?`  if(below.w>.001){
+${lake?`  for(int b=0;b<${BELOW};b++){
+    vec4 fire=below[b];if(fire.w<.001)continue;vec3 hue=belowTint[b];
     // Something that burns comes up from the bottom: the water over it glows from
     // within, in the nets that waves throw, most where one looks straight into it.
-    vec2 q=at.xz-below.xy;float r=length(q)/below.z,dome=max(0.,bend(at.xz).x),net=0.;
+    vec2 q=at.xz-fire.xy;float r=length(q)/fire.z,dome=max(0.,bend(at.xz).x),net=0.;
     for(int i=0;i<3;i++){float k=1.+1.9*float(i);vec3 g=vec3(q*.21*k+vec2(second*.35,-second*.22)*k,second*(.8+.5*float(i)));net+=pow(1.-abs(2.*lattice(g+lattice(g*1.7)*1.3)-1.),4.)/k;}
-    float heat1=below.w*exp(-r*r*1.2)*(.30+1.15*net)*(.7+.5*min(1.,dome)),edge=below.w*exp(-r*r*.35)*.16;
-    col=mix(col,vec3(0.),min(.6,heat1*.5))+belowTint*(heat1*1.1+heat1*heat1*1.8+edge)+mix(belowTint,vec3(1.,.93,.80),.6)*pow(heat1,4.)*.9;
+    float heat1=fire.w*exp(-r*r*1.2)*(.30+1.15*net)*(.7+.5*min(1.,dome)),edge=fire.w*exp(-r*r*.35)*.16;
+    col=mix(col,vec3(0.),min(.6,heat1*.5))+hue*(heat1*1.1+heat1*heat1*1.8+edge)+mix(hue,hue.b>hue.r?vec3(.80,.93,1.):vec3(1.,.93,.80),.6)*pow(heat1,4.)*.9;
   }
   col=mix(col,vec3(.008,.011,.018),under);
   // From high up one sees where the lake ends: there it goes over into the night.
@@ -133,15 +135,15 @@ function wideDisc(size,sectors=208,rows=118){
 }
 // What the effects of the scene do to the lake.
 function strike(scene,{uWave,uHigh,uDent,lamp,lampTint,below,belowTint,under}){
-  let n=0,m=0
-  lamp.value.set(0,0,0,0);below.value.set(0,0,1,0);under.value=0
+  let n=0,m=0,b=0
+  lamp.value.set(0,0,0,0);for(const v of below.value)v.set(0,0,1,0);under.value=0
   scene.traverseVisible(o=>{
     const own=o.userData.water
     if(!own)return
     for(const [x,z,age,wide,deep] of own.waves??[])if(n<WAVES){uWave.value[n].set(x,z,ageOf(age,wide),wide);uHigh.value[n++]=deep}
     for(const [x,z,wide,deep] of own.dents??[])if(m<DENTS)uDent.value[m++].set(x,z,wide,deep)
     under.value=Math.max(under.value,own.under??0)
-    if(own.below){below.value.fromArray(own.below);belowTint.value.fromArray(own.below,4)}
+    for(const one of own.below??[])if(b<BELOW&&one[3]>.001){below.value[b].fromArray(one);belowTint.value[b++].fromArray(one,4)}
     if(own.lamp){lamp.value.fromArray(own.lamp);lampTint.value.fromArray(own.lamp,4)}
   })
   uHigh.value.fill(0,n);for(;m<DENTS;m++)uDent.value[m].set(0,0,1,0)
@@ -151,7 +153,7 @@ export function createStillWater(params={}){
   const group=new T.Group();group.name='stage_still_water'
   const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,petals=[],petalColours}=params
   const lake=size>100,uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
-  if(lake)Object.assign(uniforms,{uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},below:{value:new T.Vector4(0,0,1,0)},belowTint:{value:new T.Vector3()},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)},under:{value:0}})
+  if(lake)Object.assign(uniforms,{uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},below:{value:Array.from({length:BELOW},()=>new T.Vector4(0,0,1,0))},belowTint:{value:Array.from({length:BELOW},()=>new T.Vector3())},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)},under:{value:0}})
   const water=new T.Mesh(lake?wideDisc(size):new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape(lake),fragment:paint(lake),uniforms,defines:{OCTAVES:3}}))
   water.name='Water';water.position.y=.004;water.frustumCulled=false
   group.add(water)

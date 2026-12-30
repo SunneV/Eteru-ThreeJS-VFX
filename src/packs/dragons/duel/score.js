@@ -37,23 +37,19 @@ export const DUEL={take:163.2,
 // who is here has to be seen before anything flashes. [second of the take, second of the story]
 export const HOOK=[[0,76.98],[.6,72.87],[1.6,112.8],[3.2,3.2]]
 export const plainAt=t=>{const [from,at]=HOOK.findLast(h=>t>=h[0])??HOOK[0];return t-from+at}
-// Every blow has a wind-up: half a second before it time drags, then it is
-// quicker than the clock, on the blow itself all but stands for a blink, and
-// then it catches up. On the beat it is always on the beat. [second, how much].
-const {bird:B0,dragon:D0,meetsA:M0,hitA:A1,hitB:A2,hitC:A3,pierces:A4,breaks:A5,five:F0,locks:L0,crash:C0,widens:W0,gears:G0,bursts:U0,reborn:R0,again:N0,winds:I0,last:Z0}=DUEL
-const SNAPS=[[M0,.8],[B0,.6],[D0,.6],[A1,1],[A2,1],[A3,1],[A4,1],[A5,.9],...[0,.6,1.2,1.8,2.4].map(x=>[F0+x,.62]),[L0,.8],[C0,1],[W0,.8],[G0,.8],[U0,1],[R0,.8],...[0,1.6,3.2,4.8].map((x,i)=>[N0+x,i%2?1:.55]),[I0,.8],[Z0,1]],BEFORE=.5,AFTER=.44
-export function snapped(T){
+// Around a great blow time runs softly slower, and what it lost there it takes
+// back before and after: a bell without a corner, never a stop. On the blow
+// itself it is always on the beat. [second, how much of the pace is lost, how wide].
+const {bird:B0,dragon:D0,meetsA:M0,hitA:A1,hitB:A2,hitC:A3,pierces:A4,breaks:A5,locks:L0,crash:C0,widens:W0,gears:G0,bursts:U0,reborn:R0,again:N0,winds:I0,last:Z0}=DUEL
+const SLOWS=[[M0,.34,.34],[B0,.28,.34],[D0,.28,.34],[A1,.46,.40],[A2,.42,.40],[A3,.44,.40],[A4,.36,.36],[A5,.34,.36],[L0,.30,.40],[C0,.46,.46],[W0,.34,.42],[G0,.34,.42],[U0,.46,.46],[R0,.36,.42],[N0+1.6,.40,.36],[N0+4.8,.42,.38],[I0,.30,.36],[Z0,.50,.46]]
+export function softened(T){
   let late=0
-  for(const [at,k] of SNAPS){
-    const x=T-at
-    if(x<=-BEFORE||x>=AFTER)continue
-    if(x<0){const u=1+x/BEFORE;late+=k*.052*6.75*u*u*(1-u)}else{const v=x/AFTER;late+=k*.88*x*(1-v)*(1-v)*(1+2*v)}
-  }
+  for(const [at,k,wide] of SLOWS){const x=(T-at)/wide;if(x>-3.4&&x<3.4)late+=k*wide*x*Math.exp(-x*x)}
   return T-late
 }
-export const storyAt=t=>snapped(plainAt(t))
+export const storyAt=t=>softened(plainAt(t))
 // The second of the take at which the story, past its opening, has come to T.
-export function takeAt(T){let a=T-.05,b=T+.3;for(let i=0;i<30;i++){const m=(a+b)/2;if(snapped(m)<T)a=m;else b=m}return (a+b)/2}
+export function takeAt(T){let a=T-.3,b=T+.3;for(let i=0;i<30;i++){const m=(a+b)/2;if(softened(m)<T)a=m;else b=m}return (a+b)/2}
 // Pitch radius of the greatest rings: the mages stand this far from the middle,
 // so the teeth of both rings meet in it. The others follow by the golden ratio.
 export const GOLD=1.618034,PITCH=14.56,SIGNS=12
@@ -68,6 +64,8 @@ export const RINGS=[
 export const metAt=(s,i,out)=>out.set(s?-.8:.8,.55*Math.sin(i*2.4+1),.55*Math.cos(i*2.4+1)).normalize()
 export const held=x=>Math.min(1,Math.max(0,x))
 export const eased=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*(3-2*u)}
+// The same for a mass: it also takes up speed softly.
+export const swayed=(a,b,x)=>{const u=held((x-a)/(b-a));return u*u*u*(u*(u*6-15)+10)}
 export const mix=(a,b,u)=>a+(b-a)*u
 // A blow that dies out: 1 at `at`, gone after a few `lasts`.
 export const struck=(at,lasts,T)=>T<at?0:Math.exp(-(T-at)/lasts)

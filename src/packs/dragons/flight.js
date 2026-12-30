@@ -28,8 +28,10 @@ const basis=(q,x,y,z,m)=>q.setFromRotationMatrix(m.makeBasis(x,y,z))
 
 // Its own story, told in acting.js. Another one brings the same: `marks` like
 // STORM, those it does not know lie behind its end, `target(t)`: where it burns.
-const story={...solo,marks:STORM,strokes:beats,target:()=>TARGET}
-export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings}=story){
+// `calm`: over how many frames, on each side, what turns it and what swings on it
+// is evened out.
+const story={...solo,marks:STORM,strokes:beats,target:()=>TARGET,calm:[4.4,3.4]}
+export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings,calm=story.calm}=story){
   const {take,falls,opens,brakes,lands,slams,leaps,looks,roars,quiet,crouches,widens,spent}=when
   const count=Math.ceil(take*HZ)+1,rows=ROWS+JOINTS*2,data=new Float32Array(count*rows*4),G=9.8/scale
   const m=new Matrix4(),a=V(),b=V(),c=V(),d=V(),e=V(),f=V(),up=V(0,1,0),p=V(),v=V(),lift=V(),q=new Quaternion(),qf=new Quaternion(),qg=new Quaternion(),k=new Quaternion()
@@ -37,11 +39,11 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
   // Where the ground takes it and where it leaves the ground its mass needs a
   // moment: nothing this heavy stops between two pictures.
   const place=(t,out)=>{
-    const near=1-eased(.10,.26,Math.min(Math.abs(t-lands),Math.abs(t-leaps)))
+    const near=1-eased(.16,.40,Math.min(Math.abs(t-lands),Math.abs(t-leaps)))
     ordered(t,out)
     if(near<=0)return out
     const {x,y,z}=out,sum=[0,0,0]
-    for(const [away,w] of [[-.09,.10],[-.045,.24],[0,.32],[.045,.24],[.09,.10]]){ordered(t+away,part);sum[0]+=part.x*w;sum[1]+=part.y*w;sum[2]+=part.z*w}
+    for(const [away,w] of [[-.16,.05],[-.107,.12],[-.053,.20],[0,.26],[.053,.20],[.107,.12],[.16,.05]]){ordered(t+away,part);sum[0]+=part.x*w;sum[1]+=part.y*w;sum[2]+=part.z*w}
     return out.set(mix(x,sum[0],near),mix(y,sum[1],near),mix(z,sum[2],near))
   }
   // A stroke throws the whole body up and on, between two of them it sinks.
@@ -88,16 +90,20 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     qg.identity();local(qg,[stand.pitch(t),stand.yaw(t)*side,stand.roll(t)*side])
     turn(qg,X,hangs*(-.13*drive[2]+.10*drive[1]))
     q.slerpQuaternions(qf,qg,poses)
+    // Somebody holds it: then the pair decides how it lies.
+    const grip=stand.held?.(t,qg)??0;if(grip>0)q.slerp(qg,grip)
   }
   const laid=[],pulls=new Float32Array(count)
   for(let i=0;i<count;i++){for(let j=i?STEPS-1:0;j>=0;j--)lies(i/HZ-j*DT,i>0);laid.push(q.clone());pulls[i]=load}
-  for(let pass=0;pass<160;pass++){
+  // A pass is a bell of .7 of a frame, and bells add up by their squares.
+  const PASSES=Math.round(2*calm[0]**2),even=Math.round(calm[1]**2*2)
+  for(let pass=0;pass<160+PASSES;pass++){
     let busy=false
     for(let i=1,before=k.copy(laid[0]).clone();i<count-1;i++){
-      const now=laid[i],fast=Math.max(now.angleTo(before),now.angleTo(laid[i+1]))*HZ,soft=pass<3?.5:.5*eased(TURNS,TURNS*1.5,fast)
-      if(soft>0){busy=busy||pass>2;qf.copy(before).slerp(laid[i+1],.5);before.copy(now);now.slerp(qf,soft)}else before.copy(now)
+      const now=laid[i],fast=Math.max(now.angleTo(before),now.angleTo(laid[i+1]))*HZ,soft=pass<PASSES?.5:.5*eased(TURNS,TURNS*1.5,fast)
+      if(soft>0){busy=busy||pass>=PASSES;qf.copy(before).slerp(laid[i+1],.5);before.copy(now);now.slerp(qf,soft)}else before.copy(now)
     }
-    if(!busy&&pass>2)break
+    if(!busy&&pass>=PASSES)break
   }
   const laidAt=(t,out)=>{const x=Math.min(count-1.001,Math.max(0,t*HZ)),i=Math.floor(x);load=pulls[i]+(pulls[i+1]-pulls[i])*(x-i);return out.copy(laid[i]).slerp(laid[i+1],x-i)}
 
@@ -137,18 +143,23 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     // the one below it.
     past.push(aim.slice())
     const parts=[[.46,.04],[.40,-.02],[.14,-.16],[0,-.30],[0,-.32],[0,-.24]]
-    const turned=q.clone(),held1=aims(t)
+    const turned=q.clone();let held1=aims(t)
     if(held1<=0)sees.copy(q)
     let from=B.chest
     // Held on its target the neck bends towards it bone by bone.
     if(held1>0){
       carry(B.chest,R[B.head],c);c.lerp(p,.25)
-      const [tx,ty,tz]=target(t);e.set(tx-c.x,ty-c.y,tz-c.z).normalize();a.copy(Y).addScaledVector(e,-e.y).normalize()
+      const [tx,ty,tz]=target(t);e.set(tx-c.x,ty-c.y,tz-c.z).normalize();a.copy(Y);
+      // Held by another it strikes down at its breast: its brow stays towards its own nose.
+      const grip=stand.held?.(t,k)??0;if(grip>0)a.lerp(c.set(0,.15,1).applyQuaternion(q),grip)
+      a.addScaledVector(e,-a.dot(e)).normalize()
       basis(qf,b.crossVectors(a,e),a,e,m)
       // It looks no further round than its neck reaches, and needs time for it.
       // What it spits out runs between its jaws: so its brow is held over the target.
       turn(qf,X,-.40*Math.min(1,neck.jaw(t)));
-      const off=q.angleTo(qf);if(off>1.7)qf.slerpQuaternions(q,qf.clone(),1.7/off)
+      // What lies behind it it does not follow: there its neck would snap from one
+      // side to the other.
+      const off=q.angleTo(qf);held1*=1-eased(2.0,2.8,off);if(off>1.7)qf.slerpQuaternions(q,qf.clone(),1.7/off)
       if(free)sees.slerp(qf,1-Math.exp(-DT*18));else sees.copy(qf)
     }
     ;['neck0','neck1','neck2','neck3','neck4','head'].forEach((name,i)=>{
@@ -364,15 +375,25 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
   // First everything swings, frame by frame. Then the marks of the masses are
   // smoothed over a few frames, both ways, so nothing comes late, and only
   // then the bones are laid along them.
-  const loose=[...tail.slice(1).map(n=>({n,times:6})),...arms.flatMap(({mass})=>mass.map((n,i)=>({n,times:i>5?4:3})))],marks=loose.map(()=>new Float32Array(count*3)),kept=[],loads=[]
+  const loose=[...tail.slice(1).map(n=>({n,times:6+even})),...arms.flatMap(({mass})=>mass.map((n,i)=>({n,times:(i>5?4:3)+even})))],marks=loose.map(()=>new Float32Array(count*3)),kept=[],loads=[],tails=[]
   for(let i=0;i<count;i++){
     for(let j=i?STEPS-1:0;j>=0;j--){
       const t=i/HZ-j*DT
       body(t,i>0);rope(t,i>0);limbs(t,i>0)
     }
     loose.forEach(({n},k)=>n.x.toArray(marks[k],i*3))
-    kept.push(pose.map(({q,p})=>[q.clone(),p.clone()]));loads.push(arms.map(w=>[w.shoulder.clone(),w.load]))
+    kept.push(pose.map(({q,p})=>[q.clone(),p.clone()]));loads.push(arms.map(w=>[w.shoulder.clone(),w.load]));tails.push(tail[0].x.clone())
   }
+  // What is evened out are the ways of the bones, each seen from the joint it hangs
+  // on, so a chain grows no shorter where it swings round: its length is put back.
+  const onto=n=>{
+    const i=tail.indexOf(n);if(i>0)return tail[i-1]
+    for(const w of arms){const k=w.mass.indexOf(n);if(k>=0)return k?w.mass[k===1?0:k<6?1:k-4]:{x:w.shoulder}}
+  },chain=loose.map(({n},k)=>{
+    const from=onto(n),j=loose.findIndex(o=>o.n===from),s=arms.findIndex(w=>w.shoulder===from.x)
+    return {from,long:new Float32Array(count),own:Float32Array.from({length:count*3},(_,o)=>marks[k][o]-(j>=0?marks[j][o]:(s>=0?loads[(o-o%3)/3][s][0]:tails[(o-o%3)/3]).getComponent(o%3)))}
+  })
+  chain.forEach(({own,long},k)=>{for(let i=0;i<count;i++)long[i]=Math.hypot(own[i*3],own[i*3+1],own[i*3+2]);marks[k]=own})
   loose.forEach(({times},k)=>{
     const m1=marks[k]
     for(let n=0;n<times;n++)for(let axis=0;axis<3;axis++)for(let i=1,before=m1[axis];i<count-1;i++){const o=i*3+axis,now=m1[o];m1[o]=(before+2*now+m1[o+3])/4;before=now}
@@ -384,6 +405,8 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     kept[i].forEach(([q,p],n)=>{pose[n].q.copy(q);pose[n].p.copy(p)})
     loose.forEach(({n},k)=>n.x.fromArray(marks[k],i*3))
     arms.forEach((w,k)=>{w.shoulder.copy(loads[i][k][0]);w.load=loads[i][k][1]})
+    tail[0].x.copy(tails[i])
+    loose.forEach(({n},k)=>{const {from,long}=chain[k];n.x.setLength(long[i]).add(from.x)})
     for(const {mass} of arms)for(let k=0;k<4;k++){layDown(mass[2+k].x,mass[1].x);layDown(mass[6+k].x,mass[2+k].x)}
     tailBones();armBones(t);stepsOn(t)
     FLANK2.forEach(([bone,at],n)=>arms.forEach(({s},w)=>carry(B[bone],a.set(at.x*s,at.y,at.z),b).toArray(sides,(i*2+w)*6+n*3)))
