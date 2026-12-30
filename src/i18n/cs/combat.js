@@ -778,7 +778,9 @@ export const scenesCatalog={
   summonsAct11:"Znovuzrození",
   summonsSummary11:"Fénix se vrací ve sloupu ohně. Drak vypije bouři.",
   summonsAct12:"Kolem tornáda",
-  summonsSummary12:"Úder za úderem stoupají kolem bouře a prorazí mraky."
+  summonsSummary12:"Úder za úderem stoupají kolem bouře a prorazí mraky.",
+  summonsAct13:"Rozťaté jezero",
+  summonsSummary13:"Dva paprsky se řítí jezerem proti sobě. Ohnivé koule loví draka a ten odpovídá."
 }
 
 export const scenesComponents={

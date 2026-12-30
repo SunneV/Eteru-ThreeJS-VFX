@@ -10,6 +10,7 @@ import {createPetals} from './petals.js'
 // params: depth (metres of water over the clearing), rings [[x, z, seconds, power], …], calm (1 a mirror, 0 a breeze),
 // size (metres from the middle to the shore), share (size of the mirrored picture), tint, petals [[x, z, second it lands,
 // size], …] with petalColours [foot, middle, edge].
+// middle [x, z]: where a lake is finest and bends, for what strikes it far from the middle of the stage.
 // A lake (size over 100) is not a picture of water but bends: an effect says
 // what strikes it with `userData.water` = {waves: [[x, z, seconds since, width,
 // depth], …], dents: [[x, z, width, depth], …], lamp: [x, y, z, power, r, g, b],
@@ -33,13 +34,13 @@ vec3 bend(vec2 p){
   return s;
 }
 `
-const shape=lake=>(lake?bent:'')+`
+const shape=lake=>(lake?bent+'uniform vec2 middle;\n':'')+`
 varying vec3 at;
 varying vec4 seen;
 uniform mat4 mirror;
 void main(){
   vec4 p=modelMatrix*vec4(position,1.);
-  ${lake?'p.y+=bend(p.xz).x*smoothstep(150.,90.,length(p.xz));':''}
+  ${lake?'p.y+=bend(p.xz).x*smoothstep(150.,90.,length(p.xz-middle));':''}
   at=p.xyz;seen=mirror*p;
   gl_Position=projectionMatrix*viewMatrix*p;
 }
@@ -52,7 +53,7 @@ uniform vec4 rings[${RINGS}];
 uniform float second,calm,ready,spread;
 uniform vec3 tint,haze;
 ${noise3}
-${lake?bent+`uniform vec4 lamp,below[${BELOW}];\nuniform vec3 lampTint,belowTint[${BELOW}];\nuniform float under;`:''}
+${lake?bent+`uniform vec4 lamp,below[${BELOW}];\nuniform vec3 lampTint,belowTint[${BELOW}];\nuniform float under;\nuniform vec2 middle;`:''}
 // Slope of the water: a slow swell, fine ripples, and the rings of the blows.
 vec2 slope(vec2 p,out float crest){
   vec2 e=vec2(.05,0.),q=p*.55+vec2(.07,.05)*second,f=p*2.3+vec2(-.16,.11)*second;
@@ -118,7 +119,7 @@ ${lake?`  for(int b=0;b<${BELOW};b++){
   }
   col=mix(col,vec3(.008,.011,.018),under);
   // From high up one sees where the lake ends: there it goes over into the night.
-  col=mix(col,haze*1.81,smoothstep(.45,.97,length(at.xz)/(64.*spread))*smoothstep(20.,42.,cameraPosition.y));
+  col=mix(col,haze*1.81,smoothstep(.45,.97,length(at.xz-middle)/(64.*spread))*smoothstep(20.,42.,cameraPosition.y));
 `:''}  gl_FragColor=vec4(col,1.);
 }
 `
@@ -151,11 +152,11 @@ function strike(scene,{uWave,uHigh,uDent,lamp,lampTint,below,belowTint,under}){
 
 export function createStillWater(params={}){
   const group=new T.Group();group.name='stage_still_water'
-  const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,petals=[],petalColours}=params
+  const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,middle=[0,0],petals=[],petalColours}=params
   const lake=size>100,uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
-  if(lake)Object.assign(uniforms,{uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},below:{value:Array.from({length:BELOW},()=>new T.Vector4(0,0,1,0))},belowTint:{value:Array.from({length:BELOW},()=>new T.Vector3())},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)},under:{value:0}})
+  if(lake)Object.assign(uniforms,{middle:{value:new T.Vector2(...middle)},uSwell:{value:swellTable()},uWave:{value:Array.from({length:WAVES},()=>new T.Vector4())},uHigh:{value:new Array(WAVES).fill(0)},uDent:{value:Array.from({length:DENTS},()=>new T.Vector4())},below:{value:Array.from({length:BELOW},()=>new T.Vector4(0,0,1,0))},belowTint:{value:Array.from({length:BELOW},()=>new T.Vector3())},lamp:{value:new T.Vector4()},lampTint:{value:new T.Color(1,1,1)},under:{value:0}})
   const water=new T.Mesh(lake?wideDisc(size):new T.CircleGeometry(size,48).rotateX(-Math.PI/2),fxMaterial({vertex:shape(lake),fragment:paint(lake),uniforms,defines:{OCTAVES:3}}))
-  water.name='Water';water.position.y=.004;water.frustumCulled=false
+  water.name='Water';water.position.set(lake?middle[0]:0,.004,lake?middle[1]:0);water.frustumCulled=false
   group.add(water)
   const fallen=petals.length?createPetals(petals.slice(0,128),petalColours):null
   if(fallen)group.add(fallen.mesh)

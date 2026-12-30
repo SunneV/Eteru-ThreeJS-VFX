@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Renaissance",
   summonsSummary11:"Le phénix revient dans une colonne de feu. Le dragon boit la tempête.",
   summonsAct12:"Autour de la tornade",
-  summonsSummary12:"Coup après coup, ils montent autour de la tempête et percent les nuages."
+  summonsSummary12:"Coup après coup, ils montent autour de la tempête et percent les nuages.",
+  summonsAct13:"Le lac fendu",
+  summonsSummary13:"Deux rayons foncent l’un vers l’autre à travers le lac. Des boules de feu traquent le dragon, et il répond."
 }
 
 export const scenesComponents={

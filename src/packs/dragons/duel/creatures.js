@@ -32,7 +32,7 @@ const doorOf=(door,storm,T,at,s=1)=>{
   return on
 }
 const NONE=new Vector3()
-const {bird,dragon,cries,sweeps,swept,duels,widens,bursts,drinks,last}=DUEL
+const {bird,dragon,slices,first,answers,cries,sweeps,swept,duels,widens,bursts,drinks,last}=DUEL
 // Three flights take a second or two to work out. The dragon's are always the
 // same, those of the bird change with its wings, none with the level of detail.
 const birds=shelf(3,lives=>{for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}),wyrms=shelf(1,lives=>{for(const l of lives){l.map.dispose();l.skin.dispose()}})
@@ -101,7 +101,7 @@ export function duelDragon(group,{plan,uniforms,detail}){
   // It grows round its own breast.
   const grown=(T,v)=>{const s=dragonGrown(T);return s>1?v.sub(dragonAt(T,p)).multiplyScalar(s).add(p):v}
   const life=T=>lifeAt(DRAGON_LIVES,T),joint=(w,j,T,out)=>{const i=life(T);return grown(T,lives[i].joint(w,j,T-DRAGON_LIVES[i].from,out))}
-  const shoots=[[sweeps-.05,swept,.5,.2],[widens-.1,bursts,3.5,.25,1.3],...[0,2,4,6].map(k=>[duels+.8*k,duels+.8*k+.5,.35,.15])]
+  const shoots=[[slices-.05,first,.8,.2],[answers-.05,answers+1.3,.5,.2],[sweeps-.05,swept,.5,.2],[widens-.1,bursts,3.5,.25,1.3],...[0,2,4,6].map(k=>[duels+.8*k,duels+.8*k+.5,.35,.15])]
   return {group:root,uniforms:own,joint,
     head(T,out){const i=life(T);return grown(T,lives[i].point('head',mouth,T-DRAGON_LIVES[i].from,out))},
     tick(T,flash){

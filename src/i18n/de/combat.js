@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Wiedergeburt",
   summonsSummary11:"Der Phönix kehrt in einer Feuersäule zurück. Der Drache trinkt den Sturm.",
   summonsAct12:"Um den Tornado",
-  summonsSummary12:"Schlag um Schlag steigen sie um den Sturm und brechen durch die Wolken."
+  summonsSummary12:"Schlag um Schlag steigen sie um den Sturm und brechen durch die Wolken.",
+  summonsAct13:"Der zerschnittene See",
+  summonsSummary13:"Zwei Strahlen rasen durch den See aufeinander zu. Feuerbälle jagen den Drachen, und er antwortet."
 }
 
 export const scenesComponents={

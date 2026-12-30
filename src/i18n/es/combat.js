@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Renacer",
   summonsSummary11:"El fénix vuelve en una columna de fuego. El dragón bebe la tormenta.",
   summonsAct12:"Alrededor del tornado",
-  summonsSummary12:"Golpe tras golpe suben alrededor de la tormenta y atraviesan las nubes."
+  summonsSummary12:"Golpe tras golpe suben alrededor de la tormenta y atraviesan las nubes.",
+  summonsAct13:"El lago partido",
+  summonsSummary13:"Dos rayos corren uno hacia el otro a través del lago. Bolas de fuego persiguen al dragón, y él responde."
 }
 
 export const scenesComponents={

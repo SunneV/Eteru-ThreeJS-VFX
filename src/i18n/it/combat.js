@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Rinascita",
   summonsSummary11:"La fenice torna in una colonna di fuoco. Il drago beve la tempesta.",
   summonsAct12:"Intorno al tornado",
-  summonsSummary12:"Colpo dopo colpo salgono intorno alla tempesta e bucano le nuvole."
+  summonsSummary12:"Colpo dopo colpo salgono intorno alla tempesta e bucano le nuvole.",
+  summonsAct13:"Il lago squarciato",
+  summonsSummary13:"Due raggi corrono l’uno contro l’altro attraverso il lago. Palle di fuoco inseguono il drago, che risponde."
 }
 
 export const scenesComponents={

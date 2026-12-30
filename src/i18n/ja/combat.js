@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"再誕",
   summonsSummary11:"不死鳥は火柱の中で蘇る。竜は嵐を飲み干す。",
   summonsAct12:"竜巻をめぐって",
-  summonsSummary12:"一撃ごとに嵐の周りを昇り、雲を突き破る。"
+  summonsSummary12:"一撃ごとに嵐の周りを昇り、雲を突き破る。",
+  summonsAct13:"裂かれる湖",
+  summonsSummary13:"二本の光線が湖を裂きながら互いへ突き進む。火の玉がドラゴンを追い、ドラゴンが撃ち返す。"
 }
 
 export const scenesComponents={

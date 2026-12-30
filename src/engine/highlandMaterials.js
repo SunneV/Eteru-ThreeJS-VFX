@@ -12,7 +12,7 @@ const common=`
     uniform sampler2D mineral;
     uniform vec3 haze,zenith,sunTint,cloudTint,sunRay,skylight,sunlight,pointPos,pointFlux;
     uniform float clock,pointSize;
-    uniform vec2 gust,wide;
+    uniform vec2 gust,wide,centre;
     varying vec3 pos,nrm;
     varying vec2 data;
     float sq(float a){return a*a;}
@@ -37,10 +37,11 @@ const common=`
 // Sink only the nearby landscape that could occlude the emitter on a
 // low and distant orbit. Distant crests and forests remain untouched.
 const unmask=`
-    float cR=length(cameraPosition.xz);
-    float ahead=dot(cameraPosition.xz,pos.xz)/max(.01,cR);
-    float facing=ahead/max(.1,length(pos.xz));
-    float lower=smoothstep(.72,.93,facing)*smoothstep(5.,11.,ahead)*(wide.x>1.?step(length(pos.xz),cR):1.);
+    vec2 cAt=cameraPosition.xz-centre,pAt=pos.xz-centre;
+    float cR=length(cAt);
+    float ahead=dot(cAt,pAt)/max(.01,cR);
+    float facing=ahead/max(.1,length(pAt));
+    float lower=smoothstep(.72,.93,facing)*smoothstep(5.,11.,ahead)*(wide.x>1.?step(length(pAt),cR):1.);
     lower*=1.-smoothstep(5.,15.,cameraPosition.y);
     float limit=max(.09,(cameraPosition.y-.18)*ahead/max(cR,1.)-.63);
     pos.y-=lower*.986*max(0.,pos.y-limit);
@@ -80,7 +81,7 @@ const wet=`
 export function highlandMaterials(scene,mineral){
   const params={
     mineral:{value:mineral},
-    clock:{value:0},gust:{value:new T.Vector2()},wide:{value:new T.Vector2(1,1)},haze:{value:new T.Color()},
+    clock:{value:0},gust:{value:new T.Vector2()},wide:{value:new T.Vector2(1,1)},centre:{value:new T.Vector2()},haze:{value:new T.Color()},
     zenith:{value:new T.Color()},sunTint:{value:new T.Color()},cloudTint:{value:new T.Color()},
     sunRay:{value:new T.Vector3(-5,10,5).normalize()},
     skylight:{value:new T.Color()},sunlight:{value:new T.Color()},
@@ -191,7 +192,7 @@ export function highlandMaterials(scene,mineral){
       if(close>.01){vec4 sand=texture2D(mineral,pos.xz*1.9+micro.rg*.03),slab=texture2D(mineral,above*.62+.4);col*=mix(1.,(.30+1.1*sand.a)*(.25+1.25*smoothstep(.28,.66,slab.a))*(.62+.5*grit.a),close);}
       col=aerial(col,pos,d);
       gl_FragColor=vec4(col,1.);END
-    }`,'pos*=wide.xyx;nrm/=wide.xyx;'+unmask)
+    }`,'pos*=wide.xyx;nrm/=wide.xyx;pos.xz+=centre;'+unmask)
 
   function soil(ao){
     const soilMat=material(wet+`
@@ -329,5 +330,5 @@ export function highlandMaterials(scene,mineral){
       }
     `,'pos.y+=3.1;',{depthWrite:false,transparent:true,side:T.BackSide})
 
-  return {wide:params.wide.value,setMood,setPlatform,update,sky,ridge,soil,scree,meadow,pines,mist}
+  return {wide:params.wide.value,centre:params.centre.value,setMood,setPlatform,update,sky,ridge,soil,scree,meadow,pines,mist}
 }

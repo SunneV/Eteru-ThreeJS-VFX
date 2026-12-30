@@ -1,17 +1,23 @@
 import {Quaternion,Vector3} from 'three'
 import {MOON} from './moon.js'
-import {LATERS,REBIRTH,birdAt,birdBack,birdFaces,clashAt,dragonAt,dragonFaces,dragonGrown,middle,sweptAt} from './flights.js'
+import {LATERS,MEETS,REBIRTH,birdAt,birdBack,birdFaces,clashAt,dragonAt,dragonFaces,dragonGrown,middle,sweptAt} from './flights.js'
 import {CHARGE,PILLAR} from './course.js'
 import {KICKS,SLAMS} from './fall.js'
-import {DOORS} from './doors.js'
-import {BAR,DUEL,HOLD,PITCH,SKY,STOP,eased,filmAt,held,mix,plainAt,stillAt,swayed} from './score.js'
+import {HIGH} from './doors.js'
+import {BAR,DUEL,FIELD,HOLD,PITCH,SKY,STOP,eased,filmAt,held,mix,plainAt,stillAt,swayed} from './score.js'
 
 // The cut of the duel. The lens stands low on the water, flies with one of the
 // two, or keeps both in the picture however far apart they are. What a shot is
 // about lies on the golden section. Most shots do not end in a cut: the lens
 // flows round what it looks at into the next place, for as many seconds as a shot
 // says, and a cut is kept for a blow and for a new place.
-const {bolts,comets,lines,meetsA,writes,tears,builds,meets,bird,dragon,faces,cries,rushes,hitA,hitB,hitC,rains,pierces,sweeps,swept,flames,breaks,storms,five,locks,crash,duels,gathers2,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades,ends}=DUEL
+// The rules of the cut: the lens stays on the near side of the line between both, so
+// the fire comes from the left and the storm from the right, and who crosses the
+// line does it before our eyes. It is cut in the middle of a movement, and that
+// movement goes on the same way in the next picture. A wide one shows the place, a
+// near one the will, a wide one what came of it. The line is broken once: when
+// both have fallen into the lake.
+const {bolts,comets,lines,meetsA,writes,tears,builds,meets,bird,dragon,climbA,climbB,faces,cries,parts,slices,first,showers,answers,rushes,hitA,hitB,hitC,rains,pierces,sweeps,swept,flames,breaks,storms,five,locks,crash,duels,gathers2,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades,ends}=DUEL
 const A=new Vector3(),B=new Vector3(),C=new Vector3(),D=new Vector3(),R=PITCH
 const line=(a,b,u)=>a.map((v,i)=>mix(v,b[i],u))
 // On its way from one end of a shot to the other the lens slows down and never
@@ -19,16 +25,19 @@ const line=(a,b,u)=>a.map((v,i)=>mix(v,b[i],u))
 const drift=u=>u*(1.4-.4*u)
 // A still place that drifts: eye and aim from one to the other.
 const glide=(from,to,aim,aim2,lens,lens2=lens,bank=0)=>u=>{const k=drift(u);return {eye:line(from,to,k),aim:line(aim,aim2,k),lens:mix(lens,lens2,k),bank:bank*(1-2*u)}}
+// The same, told from the middle of the fight.
+const out=p=>[p[0],p[1],p[2]+FIELD],field=(from,to,aim,aim2,...more)=>glide(out(from),out(to),out(aim),out(aim2),...more)
 const soft=(at,T,out,late=.10)=>{out.set(0,0,0);for(const [back,w] of [[.03,.3],[.12,.4],[.24,.3]])out.addScaledVector(at(T-back-late+.10,D),w);return out}
 // Beside something that flies: `off` seen from it, `late` seconds behind it.
 const beside=(at,off,off2,over,lens,late=.10,bank=0)=>(u,T)=>{
   soft(at,T,A,late);at(T,B);const o=line(off,off2,u)
   return {eye:[A.x+o[0],Math.max(1.3,A.y+o[1]),A.z+o[2]],aim:[mix(A.x,B.x,.6)+over[0],mix(A.y,B.y,.6)+over[1],mix(A.z,B.z,.6)+over[2]],lens,bank:bank*(1-u)}
 }
-// Behind one, along its way, the other before it. `back` metres, `side`, `up`.
-const chase=(at,to,back,side,up,lens,bank=0,back2=back)=>(u,T)=>{
-  soft(at,T,A,.16);to(T,B);C.copy(B).sub(A).normalize();const d=mix(back,back2,u),x=C.z,z=-C.x
-  return {eye:[A.x-C.x*d+x*side,Math.max(1.3,A.y-C.y*d*.6+up),A.z-C.z*d+z*side],aim:[mix(A.x,B.x,.42),mix(A.y,B.y,.42),mix(A.z,B.z,.42)],lens,bank:bank*(1-2*u)}
+// Over the shoulder of one, the other before it and what it strikes behind that:
+// `back` metres, `side` always to the near side of the line, `up`.
+const over=(at,to,back,side,up,lens,bank=0,back2=back,ahead=.46)=>(u,T)=>{
+  soft(at,T,A,.16);to(T,B);C.copy(B).sub(A).normalize();const d=mix(back,back2,u),flip=C.x>0?1:-1,x=-C.z*flip,z=C.x*flip,l=Math.hypot(x,z)||1
+  return {eye:[A.x-C.x*d+x/l*side,Math.max(1.3,A.y-C.y*d*.6+up),A.z-C.z*d+z/l*side],aim:[mix(A.x,B.x,ahead),mix(A.y,B.y,ahead),mix(A.z,B.z,ahead)],lens,bank:bank*(1-2*u)}
 }
 // She flies breast up: her wings lie open to a lens before and under her, or
 // behind and over her, and are two ropes from everywhere else. So `up` is never
@@ -39,29 +48,22 @@ const chase=(at,to,back,side,up,lens,bank=0,back2=back)=>(u,T)=>{
 // bend: so both wings lie open before the lens and are no two ropes.
 const U=new Vector3(),side1=new Vector3()
 const F=new Vector3(),W=new Vector3()
+// `ROOM`: her span is forty metres, and all of it belongs into the picture.
+const ROOM=1.36
 const before=(at,far,far2,side,side2,up,lens,bank=0,leans=.65)=>(u,T)=>{
   soft(at,T,A,.02);A.lerp(at(T,B),.5);C.set(0,0,0);U.set(0,1,0)
   for(const d of [.12,.22,.32]){at(T+d,D);at(T-d,B);C.add(D).sub(B);U.add(side1.copy(D).add(B).addScaledVector(at(T,D),-2).multiplyScalar(.024/(d*d)))}
   C.normalize();if(at===birdAt)birdBack(T-.12,U).add(birdBack(T,side1)).add(birdBack(T+.12,side1))
   U.addScaledVector(C,-U.dot(C)).normalize();side1.crossVectors(U,C)
-  const k=share(at),d=k*mix(far,far2,u),s=k*mix(side,side2,u),e=[0,1,2].map(i=>A.getComponent(i)+C.getComponent(i)*d+side1.getComponent(i)*s+U.getComponent(i)*up*k)
+  const k=share(at)*ROOM,d=k*mix(far,far2,u),s=k*mix(side,side2,u),e=[0,1,2].map(i=>A.getComponent(i)+C.getComponent(i)*d+side1.getComponent(i)*s+U.getComponent(i)*up*k)
   e[1]=Math.max(1.3,e[1])
   const aim=[A.x+C.x*1.2,A.y+C.y*1.2,A.z+C.z*1.2]
   F.set(aim[0]-e[0],aim[1]-e[1],aim[2]-e[2]).normalize();W.set(-F.z,0,F.x).normalize();D.crossVectors(W,F)
   return {eye:e,aim,lens,bank:bank*(1-2*u)-leans*Math.atan2(U.dot(W),Math.max(.25,Math.abs(U.dot(D)))*(U.dot(D)<0?-1:1))}
 }
-// Under a door of the sky: the lens climbs from `from` to `to` behind the wheel on the lake
-// and looks through a long glass into its depth. Who comes out of it falls at the
-// lens, which opens and only at the last moment gives way, back to the water at
-// `end`, where they throw their wings open before it. No cut in it.
-const under=(storm,from,to,end,bank)=>(u,T)=>{
-  const born=storm?dragon:bird,climbs=swayed(born-2.9,born-.1,T),falls=swayed(born+.12,born+1.36,T),opens=swayed(born-.12,born+1.12,T),follows=eased(born-.1,born+.5,T),{at}=DOORS[2+storm]
-  ;(storm?dragonAt:birdAt)(T-.03,A)
-  return {eye:line(line(from,to,climbs),end,falls),aim:[mix(at.x,A.x,follows),mix(at.y,A.y-1.4,follows),mix(at.z,A.z,follows)],lens:mix(mix(47,40,climbs),62,opens),bank:bank*Math.sin(3.1416*opens)+.3*bank*(1-climbs)}
-}
 // In front of one that hangs in the air.
 const facing=(at,yaw,far,far2,side,up,over,lens)=>(u,T)=>{
-  soft(at,T,A,.02);const k=share(at),a=yaw(T)+side,d=k*mix(far,far2,drift(u))
+  soft(at,T,A,.02);const k=share(at)*1.28,a=yaw(T)+side,d=k*mix(far,far2,drift(u))
   return {eye:[A.x+Math.sin(a)*d,Math.max(1.3,A.y+up*k),A.z+Math.cos(a)*d],aim:[A.x+over[0]*k,A.y+over[1]*k,A.z+over[2]*k],lens,bank:0}
 }
 // Far off with a long lens, the moon behind it: it flies through the disc.
@@ -107,130 +109,144 @@ const cut=[
   [meets,glide([0,4.6,27],[0,5.4,31.5],[0,6.6,-4],[0,7.4,-4],60,60),1.2],
   // Tooth against tooth, close by: what is ground off flies at the lens.
   [meets+.95,glide([1.9,2.3,4.6],[.7,1.5,3.3],[-.5,2.6,-4.2],[0,2.2,-4.2],54,50,.06)],
-  // It goes up at the clouds, stones and all, and closes there to a second pair.
-  [SKY.spouts-.12,(u,T)=>{const w=swayed(SKY.spouts-.1,SKY.spouts+1.1,T),k=drift(u);return {eye:line([2.4,1.3,26],[-5,3.4,41],k),aim:line([0,8,-10],[-3,24,-38],w),lens:mix(66,64,k),bank:-.04*(1-2*u)}}],
-  // The look into the depth of the first door: a spark before the star, a shape, wings,
-  // and then she falls out of the sky.
-  [bird-1.9,under(0,[-9,6.5,23],[-14.5,9.5,13],[-9.8,2.1,27.5],.10),1.4],
-  [bird+2.95,before(birdAt,15,11,5,-4,-12,62,.08)],
-  [bird+4.5,before(birdAt,-13,-9,6,-4,11,60,.12),1.4],
-  // The dragon. Lightning shows it in the depth of its gorge, each time nearer.
-  [dragon-3.0,under(1,[8.5,5.5,24],[14,9,13],[8.6,2.0,26],-.10)],
-  // From under it, so that the wheels and the bird are seen below: one take.
-  [dragon+3.4,before(dragonAt,14,9,7,1,-8.5,60,.06,.34),1.3],
-  [dragon+5.7,chase(birdAt,dragonAt,18,7,8,58,.08,15)],
-  // Face to face, each cry, and off.
-  [cries-.02,facing(birdAt,birdFaces,13,9.6,-.50,-2.4,[1.2,1.4,0],52)],
-  [cries+BAR-.02,facing(dragonAt,dragonFaces,15,10.6,.50,-2.4,[-1.4,1.9,0],54)],
-  [cries+2*BAR,chase(birdAt,dragonAt,22,8,6,57,-.06,18)],
-  [rushes,chase(dragonAt,birdAt,19,-5,8.5,60,.10,15)],
-  [rushes+.4,two({yaw:.08,yaw2:0,up:-.05,room:13,lens:60,least:27}),1.0],
-  [hitA+.62,before(birdAt,13,10,-6,4,-11,62,-.14),1],
-  [hitB-1.2,before(birdAt,-15,-12,5,-4,12,62,.08),1.1],
-  // Low over the water, and then after the dragon, from the side it was seen from.
-  [hitB-.4,(u,T)=>{middle(hitB,A);dragonAt(T+.14,B);const k=eased(hitB-.02,hitB+.34,T);return {eye:[mix(-5,-9,k),1.4,A.z-23-5*k],aim:[mix(0,B.x,k),mix(6.4,B.y,k),mix(A.z,B.z,k)],lens:mix(64,68,k),bank:.10*(1-2*u)}}],
-  [hitB+.46,beside(dragonAt,[7,-9,-23],[-8,-7,-18],[1,.6,0],62,.06,.10),.7],
-  [hitC-1.0,chase(dragonAt,birdAt,18,6,-3,60,.12,14),1],
-  [hitC-.02,two({yaw:-.2,yaw2:.35,up:-.10,room:13,lens:60,least:27}),1],
+  // It goes up at the clouds, stones and all. The lens is driven back over the lake
+  // by it, a hundred metres in three seconds: the mages grow small, and before them
+  // two doors open that look down at the water.
+  [SKY.spouts-.12,(u,T)=>{
+    const w=swayed(SKY.spouts+.1,bird-.5,T),up=eased(SKY.spouts-.1,SKY.spouts+1,T),falls=eased(bird-.05,bird+.7,T);middle(T,A)
+    return {eye:[2.4*(1-w),mix(1.3,2.1,w)+5*Math.sin(3.1416*w),mix(26,FIELD+60,w)],aim:[0,mix(mix(8,30,up),mix(HIGH-9,A.y-2,falls),w),mix(-10,mix(FIELD-42,A.z,falls),w)],lens:mix(66,60,w),bank:-.05*Math.sin(3.1416*w)}}],
+  // Both fall, wings laid back, each for a moment in a picture of its own: down, down.
+  [bird+.52,before(birdAt,17,15,5,3,-7,58,.12,.2)],
+  [bird+.86,before(dragonAt,17,15,-5,-3,-7,58,-.12,.2)],
+  // A hand over the water: down once more, and all of it stops before the lens.
+  [bird+1.18,(u,T)=>{middle(T,A);const back=eased(bird+1.62,bird+2.0,T)*(1-eased(bird+2.0,bird+2.9,T));return {eye:[0,1.7+1.5*back,FIELD+58-7*drift(u)+3*back],aim:[0,Math.max(9.4,A.y*.9+2),mix(A.z,FIELD,.5)],lens:66,bank:0}}],
+  // One stroke, and up: the lens under them, once round while they go round each other.
+  [climbA-1.05,two({yaw:.05,yaw2:.42,up:-.42,room:13,lens:62,least:33,bank:-.06}),.9],
+  [climbA+.35,two({yaw:.42,yaw2:-.30,up:-.16,room:13,lens:62,least:33,bank:.08}),1.1],
+  // Face to face, each cry, and off to both ends of the lake.
+  [climbB+1.05,facing(birdAt,birdFaces,23,12.5,.42,-3.2,[1.4,1.6,0],52)],
+  [cries+1.24,facing(dragonAt,dragonFaces,24,13,-.42,-3.2,[-1.6,2,0],52)],
+  [parts-.32,field([0,4.2,66],[0,2.8,60],[0,27,0],[0,20,2],62,66)],
+  // Low over the lake, she to the right, it to the left, and what they breathe cuts it open.
+  [parts+1.12,beside(birdAt,[17,-5.5,19],[13,-4.5,17],[3,0,0],62,.10,.06)],
+  [slices+.02,beside(dragonAt,[-23,-5.5,22],[-20,-5,20],[-7,-3,0],64,.10,-.06)],
+  // Both cuts run at each other and meet before the lens.
+  [slices+.56,(u,T)=>{const w=eased(first-.02,first+.5,T);return {eye:[1.5-1.5*u,mix(1.8,7.5,w)+1.2*w*Math.sin(u*5),MEETS.z+mix(42,55,w)-3*u],aim:[0,mix(8,15,w),MEETS.z],lens:mix(70,66,w),bank:.03*(1-2*u)}}],
+  // Fire comes down on the dragon: she over it, it close over the water, away from what goes off behind it.
+  [first+1.22,facing(birdAt,()=>.55,24,20,.25,-9,[2,-1,0],58)],
+  [first+1.92,beside(dragonAt,[-24,2.5,21],[-21,-1,25],[2,0,-2],64,.06,-.08)],
+  // It throws itself round and hunts her over the lake.
+  [answers-.24,over(dragonAt,birdAt,26,9,8,62,.08,22,.62)],
+  [answers+.74,beside(birdAt,[-19,-7,20],[-16,-6,19],[5,-2,0],64,.10,-.06)],
+  // At each other, from both ends of the picture.
+  [rushes-.42,two({yaw:-.12,yaw2:.06,up:-.10,room:13,lens:60,least:33,bank:.04})],
+  [hitA+.62,before(birdAt,14,12,-5,3,-10,62,-.14),1],
+  [hitB-1.2,before(birdAt,-14,-13,5,-3,11,62,.08),1.1],
+  // Low over the water, and then after the dragon, on the side it was seen from.
+  [hitB-.42,(u,T)=>{middle(hitB,A);dragonAt(T+.14,B);const k=eased(hitB-.02,hitB+.40,T);return {eye:[mix(6,-3,k),1.6,A.z+33+3*k],aim:[mix(0,B.x,k*.8),mix(7.4,B.y,k*.8),mix(A.z,B.z,k*.8)],lens:mix(64,66,k),bank:.06*(1-2*u)}}],
+  [hitB+.62,beside(dragonAt,[-13,-8,28],[-9,-9,26],[1,.6,0],62,.06,.10),.8],
+  [hitC-1.0,over(dragonAt,birdAt,25,8,-4,60,.10,20),1],
+  [hitC-.06,two({yaw:.28,yaw2:-.10,up:-.14,room:13,lens:60,least:33}),1],
   // The rain of feathers.
-  [rains+.12,facing(birdAt,birdFaces,17,13,.25,-10,[0,0,0],58)],
-  [rains+2.0,chase(birdAt,dragonAt,16,-6,5,62),1.1],
-  [rains+3.2,beside(dragonAt,[13,-2,13],[-13,-3.5,14],[0,1.5,0],62,.14,.20),1.1],
-  [rains+4.4,still([-6,1.5,14],[-2,1.4,8],dragonAt,60,[0,3,0])],
-  [pierces-.6,two({yaw:-.6,yaw2:-.3,up:-.32,room:11,lens:62,least:26}),1],
-  [pierces+.6,before(birdAt,13,10,6,-3,-11,62,.20),1],
-  // The needle that hunts her over the water.
-  [sweeps-.3,facing(dragonAt,dragonFaces,17,14,.55,-4,[0,0,0],56)],
-  [sweeps+.8,(u,T)=>{birdAt(T+.35,A);sweptAt(T,B);C.copy(A).sub(B).setY(0).normalize();return {eye:[A.x+C.x*7+C.z*18,2.4+1.8*u,A.z+C.z*7-C.x*18],aim:[mix(A.x,B.x,.42),7,mix(A.z,B.z,.42)],lens:66,bank:.08*Math.sin(u*6)}}],
-  [sweeps+1.45,before(birdAt,15,11,6,-5,-12,64,.16),1],
-  [sweeps+2.3,(u,T)=>{dragonAt(T,A);sweptAt(T,B);C.copy(B).sub(A).setY(0).normalize();return {eye:[A.x-C.x*17+C.z*7,A.y+9,A.z-C.z*17-C.x*7],aim:[mix(A.x,B.x,.5),mix(A.y,B.y,.55),mix(A.z,B.z,.5)],lens:60,bank:-.08}}],
-  [sweeps+3.4,before(birdAt,-13,-10,-7,5,11,62,-.16),1.1],
+  [rains+.12,facing(birdAt,birdFaces,19,16,.25,-10,[0,0,0],58)],
+  [rains+2.0,over(birdAt,dragonAt,22,8,6,62),1.1],
+  [rains+3.2,beside(dragonAt,[17,-3,20],[-15,-4.5,21],[0,1.5,0],62,.14,.14),1.2],
+  [rains+4.4,still(out([-10,1.6,26]),out([-4,1.5,18]),dragonAt,62,[0,3,0])],
+  [pierces-.6,two({yaw:-.45,yaw2:-.2,up:-.32,room:12,lens:62,least:32}),1],
+  [pierces+.6,before(birdAt,14,12,6,-3,-10,62,.14),1],
+  // The needle that hunts her over the water: who shoots, and always where it strikes.
+  [sweeps-.3,facing(dragonAt,dragonFaces,18,15,.45,-4,[0,0,0],56)],
+  [sweeps+.8,(u,T)=>{birdAt(T+.35,A);sweptAt(T,B);C.copy(A).sub(B).setY(0).normalize();const k=C.x<0?1:-1;return {eye:[A.x+C.x*15+k*C.z*21,3.4+1.8*u,A.z+C.z*15-k*C.x*21],aim:[mix(A.x,B.x,.45),8,mix(A.z,B.z,.45)],lens:66,bank:.05*Math.sin(u*6)}}],
+  [sweeps+1.9,(u,T)=>{dragonAt(T,A);sweptAt(T,B);C.copy(B).sub(A).setY(0).normalize();return {eye:[A.x-C.x*25+C.z*9,A.y+11,A.z-C.z*25-C.x*9],aim:[mix(A.x,B.x,.52),mix(A.y,B.y,.6),mix(A.z,B.z,.52)],lens:62,bank:-.06}}],
+  [sweeps+3.2,before(birdAt,-14,-12,-6,4,10,62,-.12),1.1],
   // Her flame.
-  [flames-.1,facing(birdAt,birdFaces,15,11,-.8,-1.5,[2,.5,0],56)],
-  [flames+.8,two({yaw:.5,yaw2:.15,up:-.12,room:14,lens:60}),1.1],
-  [flames+2.0,beside(dragonAt,[-16,-8,31],[-22,-9,28],[-9,3,0],60,.10,.12),1.2],
-  [breaks-.3,two({yaw:.1,yaw2:.5,up:.05,room:12,lens:60,least:26}),1],
-  // The storm hunts her: from behind over her back, from ahead, both of them, and again over her back.
-  [storms,before(birdAt,-17,-13,3,-3,13,62,0),1.1],
-  [storms+1.36,two({yaw:.42,yaw2:.30,up:-.22,room:12,lens:60,least:27}),1.1],
-  [storms+2.3,(u,T)=>{soft(middle,T,A);return {eye:[-8+4*u,4,62-4*u],aim:[A.x*.7-2,mix(30,A.y,.6),A.z],lens:66,bank:0}}],
+  [flames-.1,facing(birdAt,birdFaces,18,14,.7,-2,[2,.5,0],56)],
+  [flames+.8,two({yaw:.42,yaw2:.12,up:-.12,room:14,lens:60,least:32}),1.1],
+  [flames+2.0,beside(dragonAt,[-18,-9,34],[-24,-10,31],[-9,3,0],60,.10,.10),1.2],
+  [breaks-.3,two({yaw:.1,yaw2:.45,up:.05,room:13,lens:60,least:32}),1],
+  // The storm hunts her: from behind over her back, both of them, and then all of it:
+  // the tornado comes down between them and the mages.
+  [storms,before(birdAt,-16,-14,3,-3,12,62,0),1.1],
+  [storms+1.36,two({yaw:.34,yaw2:.20,up:-.22,room:13,lens:60,least:33}),1.1],
+  [storms+2.2,(u,T)=>{soft(middle,T,A);return {eye:[-10+5*u,3.4,FIELD+66-5*u],aim:[A.x*.6,mix(33,A.y,.5),mix(A.z,FIELD-30,.4)],lens:66,bank:0}}],
   // All five blows in one breath: the lens goes once round them while they wind themselves up the sky.
-  [five-.4,two({yaw:.55,yaw2:-1.15,up:-.30,room:13,lens:62,least:31,bank:.06}),1.1],
+  [five-.4,two({yaw:.50,yaw2:-.85,up:-.30,room:13,lens:62,least:34,bank:.05}),1.1],
   // Claw in claw, down into the lake: one flight of the lens, no cut. It goes round
   // them up to the clouds, looks over its back down on her, steps aside when she
   // kicks it off, falls before them and is at the water first.
-  [locks,rounds(-1.15,-.72,-.30,-.10,26,22,58,.06),1.2],
-  [locks+1.45,rounds(-.72,-1.05,.20,.52,22,24,60,-.05),1.2],
-  [KICKS-.12,two({yaw:-1.0,yaw2:-1.28,up:.06,room:15,lens:62,least:32,bank:.05}),.9],
-  [SLAMS-.2,rounds(-1.24,-.72,-.34,-.60,28,24,62,.08),1],
-  [SLAMS+.95,rounds(-.72,-.10,-.52,-.30,24,24,64,-.10),1],
-  [SLAMS+1.65,(u,T)=>{soft(middle,Math.min(T,crash),A,.02);return {eye:[mix(-1,4,u),mix(6,2.7,drift(u)),30],aim:[A.x*.7,Math.max(3,A.y*.88+1),A.z],lens:66,bank:.03}},1.1],
-  [crash+.02,glide([4,2.8,31],[2,8.5,43],[0,4,-3],[0,11,-3],64,68),.7],
-  // Under the water two lights run apart, and each breaks out before a lens of its own.
-  [crash+1.12,(u,T)=>{soft(birdAt,T,A,.02);return {eye:[-59-3*u,1.7+1.6*u,7+5*u],aim:[mix(-22,A.x,eased(crash+1.05,crash+1.6,T)),Math.max(3.4,A.y),mix(-5,A.z,.7)],lens:64,bank:.07*(1-2*u)}}],
-  [crash+2.02,(u,T)=>{soft(dragonAt,T,A,.02);return {eye:[69+2*u,1.7+1.8*u,9+4*u],aim:[A.x,Math.max(3.8,A.y),A.z],lens:64,bank:-.07*(1-2*u)}}],
-  [crash+3.0,before(dragonAt,-16,-13,5,-4,12,60,.10),1.1],
-  // Beam after beam.
-  [crash+4.0,chase(birdAt,dragonAt,20,7,9,58)],
-  [duels-.98,two({yaw:.35,yaw2:.15,up:.02,room:13,lens:60}),1.1],
-  [duels+.8,chase(dragonAt,birdAt,18,6,8.5,62,.12),1.1],
-  [duels+1.6,before(birdAt,-17,-14,5,-4,13,62,-.08)],
-  [duels+2.4,still([12,1.6,36],[15,1.6,33],middle,68,[0,-9,0])],
-  [duels+4,two({yaw:-.7,yaw2:-.35,up:.16,room:13,lens:60}),1.1],
-  [duels+4.8,facing(dragonAt,dragonFaces,17,13,-.55,-3,[-1,1.2,0],60)],
-  [duels+5.6,facing(birdAt,birdFaces,17,14,-.7,-8,[1,.5,0],58)],
-  [gathers2,facing(birdAt,birdFaces,16,12.5,.5,-2,[1,1,0],58),1.3],
-  [gathers2+1.2,two({yaw:.62,yaw2:.40,up:-.24,room:8,lens:58,least:21,bank:-.05}),1.2],
-  [gathers2+2.4,facing(birdAt,birdFaces,16,11,-.55,-2,[1,1,0],52)],
-  [gathers2+3.6,facing(dragonAt,dragonFaces,17,12,.55,-2,[-1,1.4,0],52)],
+  [locks,rounds(-.95,-.62,-.30,-.10,31,27,58,.05),1.2],
+  [locks+1.45,rounds(-.62,-.95,.20,.52,27,29,60,-.05),1.2],
+  [KICKS-.12,two({yaw:-.9,yaw2:-1.1,up:.06,room:15,lens:62,least:34,bank:.05}),.9],
+  [SLAMS-.2,rounds(-1.06,-.62,-.34,-.60,32,28,62,.06),1],
+  [SLAMS+.95,rounds(-.62,-.10,-.52,-.30,28,28,64,-.08),1],
+  [SLAMS+1.65,(u,T)=>{soft(middle,Math.min(T,crash),A,.02);return {eye:[mix(-1,4,u),mix(6,2.7,drift(u)),FIELD+34],aim:[A.x*.7,Math.max(3,A.y*.88+1),A.z],lens:66,bank:.03}},1.1],
+  [crash+.02,field([4,2.8,35],[2,8.5,48],[0,4,-3],[0,11,-3],64,68),.7],
+  // Under the water two lights run apart, and each breaks out before a lens of its own,
+  // now on the other side: here the line is broken, both come back as others.
+  [crash+1.12,(u,T)=>{soft(birdAt,T,A,.02);return {eye:[-63-3*u,1.8+1.6*u,FIELD+11+5*u],aim:[mix(-22,A.x,eased(crash+1.05,crash+1.6,T)),Math.max(3.4,A.y),mix(FIELD-5,A.z,.7)],lens:66,bank:.05*(1-2*u)}}],
+  [crash+2.02,(u,T)=>{soft(dragonAt,T,A,.02);return {eye:[74+2*u,1.8+1.8*u,FIELD+14+4*u],aim:[A.x,Math.max(3.8,A.y),A.z],lens:66,bank:-.05*(1-2*u)}}],
+  [crash+3.0,before(dragonAt,-16,-14,5,-3,11,60,.08),1.1],
+  // Beam after beam: over the shoulder of whoever shoots, and the lake goes off behind the other.
+  [crash+4.0,over(birdAt,dragonAt,24,8,8,60,0,22)],
+  [duels-.98,over(dragonAt,birdAt,30,11,8,62,.05,27,.5),1.2],
+  [duels+.76,over(birdAt,dragonAt,25,10,7.5,62,-.05,22,.5)],
+  [duels+1.56,field([8,2.2,44],[2,1.8,40],[0,23,-12],[0,22,-12],70)],
+  [duels+3.16,two({yaw:.30,yaw2:.08,up:.30,room:14,lens:62,least:36,bank:.04})],
+  [duels+4.76,over(dragonAt,birdAt,29,10,-5,62,-.05,25,.5)],
+  [duels+5.56,over(birdAt,dragonAt,24,9,6,62,.05,21,.5)],
+  [gathers2,facing(birdAt,birdFaces,18,14.5,.5,-2,[1,1,0],58),1.3],
+  [gathers2+1.2,two({yaw:.42,yaw2:.20,up:-.24,room:9,lens:58,least:30,bank:-.05}),1.2],
+  [gathers2+2.4,facing(birdAt,birdFaces,17,12,.45,-2,[1,1,0],52)],
+  [gathers2+3.6,facing(dragonAt,dragonFaces,18,13,-.45,-2,[-1,1.4,0],52)],
   // Two needles, two rivers, the whirl.
-  [widens-1.62,facing(birdAt,birdFaces,14,11,-.5,-1.8,[1,.8,0],56)],
-  [widens-.70,facing(dragonAt,dragonFaces,15,12,.5,-1.6,[-1,1.2,0],58)],
-  [widens-.02,(u,T)=>{clashAt(T,A);return {eye:[A.x*.7+4-8*u,A.y-9,A.z+44-7*u],aim:[A.x*.8,A.y,A.z],lens:60,bank:.05*(1-2*u)}}],
-  [widens+2.4,(u,T)=>{birdAt(T,A);clashAt(T,C);const z=mix(42,33,u);return {eye:[mix(A.x,C.x,.30)-6+5*u,mix(A.y,C.y,.4)-9+5*u,A.z+z],aim:[mix(A.x,C.x,mix(.36,.48,u)),mix(A.y,C.y,.5)+1,mix(A.z,C.z,.5)],lens:62,bank:.07-.06*u}},1.3],
-  [widens+4,glide([-R-6.4,1.5,5.4],[-R-5.2,1.2,4.4],[-4,13,-6],[-3,15,-7],62)],
-  [widens+5.6,(u,T)=>{clashAt(T,A);const a=.7-.5*u;return {eye:[A.x+Math.sin(a)*27,A.y-6+3*u,A.z+Math.cos(a)*27],aim:[A.x,A.y,A.z],lens:58,bank:.08}}],
-  [widens+7.2,chase(dragonAt,clashAt,8,18,4,62,-.04,5),1.3],
-  [widens+8.8,glide([2,4,64],[-3,7,56],[0,32,-20],[0,36,-20],66,62)],
-  [widens+11.2,facing(birdAt,birdFaces,14,11,-.5,-1.6,[1,.8,0],54)],
-  [gears-.02,(u,T)=>{clashAt(T,A);return {eye:[A.x*.8-5+7*u,A.y-12,A.z+52-4*u],aim:[A.x*.85,A.y+1,A.z],lens:62,bank:-.05*(1-2*u)}}],
-  [gears+1.6,(u,T)=>{clashAt(T,A);const a=-.8+.6*u;return {eye:[A.x+Math.sin(a)*47,A.y+9-6*u,A.z+Math.cos(a)*47],aim:[A.x,A.y,A.z],lens:58,bank:.10}},1.3],
-  [gears+3.2,facing(dragonAt,dragonFaces,15,11,.5,-1.8,[-1,1.2,0],54)],
-  [gears+4.4,glide([R+9,2.0,19],[R+7,1.6,16.5],[4,15,-9],[2,18,-10],64)],
-  [gears+5.4,(u,T)=>{clashAt(T,A);return {eye:[A.x*.5,mix(20,14,u),mix(48,58,u)],aim:[A.x*.6,A.y,A.z],lens:62,bank:0}},1.2],
-  [bursts-.02,glide([0,9,62],[0,11,78],[0,31,-14],[0,36,-14],64,66),.8],
-  // Her mage sees her fall, burning, into the lake; the water closes and glows, and
+  [widens-1.62,facing(birdAt,birdFaces,15,12,.5,-1.8,[1,.8,0],56)],
+  [widens-.70,facing(dragonAt,dragonFaces,16,13,-.5,-1.6,[-1,1.2,0],58)],
+  [widens-.02,(u,T)=>{clashAt(T,A);return {eye:[A.x*.7+4-8*u,A.y-9,A.z+50-6*u],aim:[A.x*.8,A.y,A.z],lens:62,bank:.05*(1-2*u)}}],
+  [widens+2.4,(u,T)=>{birdAt(T,A);clashAt(T,C);const z=mix(46,37,u);return {eye:[mix(A.x,C.x,.30)-6+5*u,mix(A.y,C.y,.4)-9+5*u,A.z+z],aim:[mix(A.x,C.x,mix(.36,.48,u)),mix(A.y,C.y,.5)+1,mix(A.z,C.z,.5)],lens:62,bank:.07-.06*u}},1.3],
+  [widens+4,field([-47,1.7,40],[-39,1.4,33],[-5,24,-12],[-3,26,-12],64)],
+  [widens+5.6,(u,T)=>{clashAt(T,A);const a=.6-.5*u;return {eye:[A.x+Math.sin(a)*34,A.y-7+3*u,A.z+Math.cos(a)*34],aim:[A.x,A.y,A.z],lens:60,bank:.06}}],
+  [widens+7.2,over(dragonAt,clashAt,14,19,4,62,-.04,10),1.3],
+  [widens+8.8,field([2,4,66],[-3,7,58],[0,32,-20],[0,36,-20],66,62)],
+  [widens+11.2,facing(birdAt,birdFaces,15,12,.5,-1.6,[1,.8,0],54)],
+  [gears-.02,(u,T)=>{clashAt(T,A);return {eye:[A.x*.8-5+7*u,A.y-12,A.z+55-4*u],aim:[A.x*.85,A.y+1,A.z],lens:62,bank:-.05*(1-2*u)}}],
+  [gears+1.6,(u,T)=>{clashAt(T,A);const a=-.7+.5*u;return {eye:[A.x+Math.sin(a)*50,A.y+9-6*u,A.z+Math.cos(a)*50],aim:[A.x,A.y,A.z],lens:58,bank:.08}},1.3],
+  [gears+3.2,facing(dragonAt,dragonFaces,16,12,-.5,-1.8,[-1,1.2,0],54)],
+  [gears+4.4,field([48,2.0,42],[41,1.7,36],[5,24,-12],[2,27,-12],64)],
+  [gears+5.4,(u,T)=>{clashAt(T,A);return {eye:[A.x*.5,mix(20,14,u),FIELD+mix(50,60,u)],aim:[A.x*.6,A.y,A.z],lens:62,bank:0}},1.2],
+  [bursts-.02,field([0,8,76],[0,11,95],[0,30,-14],[0,35,-14],62,64),.8],
+  // She falls, burning, into the lake; the water closes and glows, and
   // out of the same place she rises. No cut: nothing here may be missed.
   [bursts+.92,(u,T)=>{
     soft(birdAt,T,A,.02);const under=eased(bursts+1.5,bursts+2.1,T)*(1-eased(reborn-.12,reborn+.32,T)),up=eased(reborn,reborn+1.3,T)
-    return {eye:[-7.5-2.5*u-4*up,1.7+.62*Math.max(0,A.y-22)*up,9.5+1.5*u+3*up],aim:[mix(A.x,REBIRTH[0]+6,under),mix(Math.max(1.5,A.y),4.2,under),mix(A.z,REBIRTH[1],under)],lens:mix(mix(62,44,under),64,up),bank:.03*Math.sin(u*3)}}],
-  [reborn+1.75,facing(birdAt,birdFaces,20,16,-.4,-3,[0,1,0],58),1.2],
+    return {eye:[REBIRTH[0]+27-2.5*u+5*up,1.7+.62*Math.max(0,A.y-22)*up,REBIRTH[1]+34-4*u+8*up],aim:[mix(A.x,REBIRTH[0]+4,under),mix(Math.max(1.5,A.y),4.2,under),mix(A.z,REBIRTH[1],under)],lens:mix(mix(62,44,under),64,up),bank:.03*Math.sin(u*3)}}],
+  [reborn+1.75,facing(birdAt,birdFaces,22,18,.4,-3,[0,1,0],58),1.2],
   // Out of the cloud that took it the dragon comes back.
-  [drinks-.62,beside(dragonAt,[-8,-19,20],[-5,-9,21],[0,2,0],62)],
-  [drinks+1.4,facing(dragonAt,dragonFaces,17,12,-.70,-3,[-1,1.4,0],56),1.1],
+  [drinks-.62,beside(dragonAt,[-10,-22,25],[-6,-11,26],[0,2,0],62)],
+  [drinks+1.4,facing(dragonAt,dragonFaces,18,14,-.60,-3,[-1,1.4,0],56),1.1],
   // Four blows, and before each of them the face of one who comes for it.
-  [again-.7,before(birdAt,14,10,5,-3,-12,62,.10)],
-  [again-.22,two({yaw:.95,yaw2:.62,up:-.36,room:10,lens:60,least:25}),1],
-  [again+.66,before(dragonAt,17,13,-6,4,-12,62,-.10),1.1],
-  [LATERS[1]-.24,two({yaw:-.85,yaw2:-.52,up:.34,room:10,lens:60,least:25}),1],
-  [LATERS[1]+.66,before(birdAt,15,11,-6,3,-12,62,-.10),1.1],
-  [LATERS[2]-.24,two({yaw:.85,yaw2:.50,up:-.40,room:10,lens:60,least:26}),1],
-  [LATERS[2]+.66,before(dragonAt,16,12,6,-4,-12,62,.10),1.1],
-  [LATERS[3]-.24,(u,T)=>{middle(T,A);return {eye:[A.x*.5-15,2.0,mix(36,31,u)],aim:[A.x*.8-1,mix(A.y,10,.5),A.z],lens:66,bank:.06}},1],
-  [LATERS[3]+.70,before(birdAt,14,10,6,-4,-12,62,.10),1.1],
-  // Up round the pillar.
-  [winds-.4,(u,T)=>({eye:[10-6*u,6+6*u,-4-6*u],aim:[0,mix(28,38,u),PILLAR[1]],lens:68,bank:.06})],
-  // Round it from both sides: each time they meet before it the lens has both,
-  // each time they are behind it it flies with one of them.
-  [winds+.8,before(birdAt,14,11,-7,-3,-12,62,.16),1.2],
-  [winds+2.4,two({yaw:.30,yaw2:-.05,up:.72,room:12,lens:60,least:27,bank:.08}),1.3],
-  [winds+4.2,before(dragonAt,16,13,7,3,-11,62,-.16)],
-  [winds+5.6,two({yaw:-.55,yaw2:-.15,up:-.62,room:11,lens:60,least:25,bank:-.10}),1.3],
-  [winds+7.2,before(birdAt,-13,-9,-6,5,11,62,.14)],
-  [winds+8.75,two({yaw:.35,yaw2:.75,up:.60,room:11,lens:62,least:25,bank:.10})],
-  [winds+10.4,before(dragonAt,15,12,6,-4,-11,62,.12)],
+  [again-.7,before(birdAt,14,12,5,-3,-10,62,.08)],
+  [again-.22,two({yaw:.60,yaw2:.35,up:-.36,room:12,lens:60,least:32}),1],
+  [again+.66,before(dragonAt,15,13,-5,3,-10,62,-.08),1.1],
+  [LATERS[1]-.24,two({yaw:-.60,yaw2:-.35,up:.30,room:12,lens:60,least:32}),1],
+  [LATERS[1]+.66,before(birdAt,14,12,-5,3,-10,62,-.08),1.1],
+  [LATERS[2]-.24,two({yaw:.60,yaw2:.32,up:-.40,room:12,lens:60,least:33}),1],
+  [LATERS[2]+.66,before(dragonAt,15,12,5,-3,-10,62,.08),1.1],
+  [LATERS[3]-.24,(u,T)=>{middle(T,A);return {eye:[A.x*.5-12,2.2,FIELD+mix(42,37,u)],aim:[A.x*.8-1,mix(A.y,10,.5),A.z],lens:66,bank:.04}},1],
+  [LATERS[3]+.70,before(birdAt,-14,-12,-5,3,-10,62,.08),1.1],
+  // Round the tornado, she one way, it the other, higher and higher. First all of it
+  // from the lake, the mages small behind its foot; then with her behind it; both as
+  // they strike before it; with the dragon; from above, down into the eye; from under it.
+  [winds-.62,(u,T)=>{const k=drift(u);return {eye:[26-12*k,mix(2.2,9,k),PILLAR[1]+mix(104,90,k)],aim:[mix(3,0,k),mix(35,38,k),PILLAR[1]],lens:66,bank:.03*(1-2*u)}}],
+  [winds+2.0,before(birdAt,15,13,-6,-3,-10,62,.12)],
+  [winds+2.86,two({yaw:.22,yaw2:-.10,up:-.30,room:13,lens:62,least:34,bank:.05}),1.1],
+  [winds+4.1,before(dragonAt,15,13,5,3,-10,62,-.12)],
+  [winds+5.5,(u,T)=>{const k=drift(u);return {eye:[34-26*k,69-3*k,PILLAR[1]+52-8*k],aim:[2,mix(38,42,k),PILLAR[1]+4],lens:66,bank:.10*(1-2*u)}}],
+  [winds+7.3,before(birdAt,14,12,6,-3,-10,62,.12)],
+  [winds+8.7,two({yaw:-.35,yaw2:.05,up:-.62,room:12,lens:62,least:33,bank:-.08}),1.1],
+  [winds+10.3,before(dragonAt,15,13,5,-3,-10,62,.10),1.1],
+  [winds+11.5,(u,T)=>{soft(middle,T,A,.02);return {eye:[A.x*.4+9-6*u,A.y-22+8*u,PILLAR[1]+46],aim:[A.x*.6,A.y+3,A.z],lens:64,bank:.05}},1.0],
   // Over the clouds, and the last rush.
-  [above-.2,(u,T)=>{middle(T,A);return {eye:[3,mix(100,122,u),-2+8*u],aim:[A.x,A.y,A.z],lens:64,bank:0}},1.2],
+  [above-.2,(u,T)=>{middle(T,A);return {eye:[3,mix(100,122,u),A.z+34+8*u],aim:[A.x,A.y,A.z],lens:64,bank:0}}],
   [above+1.4,moonlit(dragonAt,66,58,5,30)],
   [above+2.7,still([-160,121,-8],[-163,119,-20],birdAt,54)],
   [above+4.0,facing(birdAt,birdFaces,15,11.5,-.50,-1.2,[1,.8,0],52),1.2],
@@ -262,7 +278,7 @@ const inks=[u=>{const v=shotOf(STOP);return {...v,lens:v.lens*(1-.10*u)}},u=>({e
 const inkAt=u=>u<.25?inks[0](u*4):u<.55?inks[1]((u-.25)/.30):inks[2]((u-.55)/.45)
 // Blows that go through the lens: how hard, for how long. It is pushed and swings
 // back like something heavy that somebody holds, twice or three times.
-const blows=[[meetsA,.4,.3],[bird,.5,.34],[dragon,.6,.34],[cries+BAR,.3,.4],[hitA,.9,.32],[hitB,.8,.32],[hitC,.8,.32],[pierces,.7,.3],[breaks,.7,.3],[locks,.6,.3],[crash,1.5,.5],[widens,.8,.5],[gears,1,.5],[bursts,1.5,.55],[reborn,.9,.45],...LATERS.map((t,i)=>[t,i%2?1:.5,.32]),[winds,.6,.32],[last,1.7,.6]]
+const blows=[[meetsA,.4,.3],[bird,.6,.34],[bird+SKY.brakes+.10,1.1,.42],[climbA,.5,.3],[climbB,.6,.3],[cries+1.35,.3,.4],[first,1.35,.5],[answers,.4,.3],[hitA,.9,.32],[hitB,.8,.32],[hitC,.8,.32],[pierces,.7,.3],[breaks,.7,.3],[locks,.6,.3],[crash,1.5,.5],[widens,.8,.5],[gears,1,.5],[bursts,1.5,.55],[reborn,.9,.45],...LATERS.map((t,i)=>[t,i%2?1:.5,.32]),[winds,.6,.32],[last,1.7,.6]]
 const jolt=(T,s)=>{let sum=0;for(const [at,power,lasts] of blows){const t=T-at;if(t>0&&t<lasts*6)sum+=power*(1-Math.exp(-((t/.07)**2)))*Math.exp(-t/lasts)*Math.sin(t*(12.5+s*1.3)+s*2.1)}return sum}
 // A lens has weight: where it stands and where it looks run through a bell, the
 // way it goes more than the way it turns. All moments between two cuts are written
@@ -330,7 +346,7 @@ export const eyeAt=T=>shotOf(T).eye
 export function shotAt(t,{viewMode}={}){
   // The lens keeps to the even clock: only those it looks at slow down in a blow.
   const T=plainAt(t)
-  if(viewMode==='normal'){const v=two({yaw:.1,up:0,room:15,lens:58,least:34})(0,Math.max(T,bird+1));return T<bird+1?{eye:[0,5.8,31],aim:[0,8.2,0],lens:60,fitLens:1.05,bank:0,rush:0,half:18}:{...v,fitLens:1.05,rush:0,half:26}}
+  if(viewMode==='normal'){const v=two({yaw:.1,up:0,room:15,lens:58,least:34})(0,Math.max(T,bird+1.4));return T<bird?{eye:[0,5.8,31],aim:[0,8.2,0],lens:60,fitLens:1.05,bank:0,rush:0,half:18}:{...v,fitLens:1.05,rush:0,half:26}}
   const still1=stillAt(t);if(still1>=0){const v=inkAt(still1);return {...v,fitLens:1.05,rush:0,half:20}}
   const v=shotOf(T)
   // The hand that holds it, and every blow that goes through it.

@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"부활",
   summonsSummary11:"불사조가 불기둥 속에서 돌아온다. 용은 폭풍을 들이마신다.",
   summonsAct12:"토네이도를 돌며",
-  summonsSummary12:"한 방 한 방 주고받으며 폭풍을 돌아 올라 구름을 뚫는다."
+  summonsSummary12:"한 방 한 방 주고받으며 폭풍을 돌아 올라 구름을 뚫는다.",
+  summonsAct13:"갈라지는 호수",
+  summonsSummary13:"두 줄기 광선이 호수를 가르며 서로를 향해 질주합니다. 불덩이가 드래곤을 쫓고, 드래곤이 응수합니다."
 }
 
 export const scenesComponents={

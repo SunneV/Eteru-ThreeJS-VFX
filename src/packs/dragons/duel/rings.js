@@ -12,11 +12,11 @@ import {BEAT,DUEL,GOLD,PITCH,RINGS,SIGNS,SKY,eased,held,mix,signAt,struck} from 
 // turn against each other, and the greatest of both sides meet in the middle
 // with their teeth and drive each other. The left half is black basalt with
 // fire in its grooves, the right half black iron with current in them.
-// They stand until both that were called fall into them. A fifth ring of each side,
+// They stand behind the fight until the wave of the great detonation reaches them. A fifth ring of each side,
 // the greatest once more by the golden ratio, is torn out of the lake along the
 // pillar and closes under the clouds: out of that one they come, and it breaks on
 // the wings of the second.
-const {tears,builds,meets,hushes,bird,cries,rushes,hitA,five,crash,take}=DUEL
+const {tears,builds,meets,hushes,bird,cries,rushes,hitA,five,crash,widens,gears,bursts,take}=DUEL,FALLS=bursts+.42
 // Rings of one side: the four of the score, the stone the mage stands on, and the one in the sky.
 const last3=RINGS[3],ALL=[...RINGS,{radius:1.31,wide:2.6,thick:.36,sectors:5},{radius:last3.radius*GOLD,wide:last3.wide*GOLD,thick:last3.thick*GOLD,teeth:last3.teeth*GOLD,sectors:last3.sectors}],EACH=ALL.length
 const f=x=>x.toFixed(3)
@@ -49,7 +49,7 @@ vec3 surface(vec2 u){
   // Where it belongs.
   vec4 q=joined(uTurn[r],about(vec3(0.,0.,1.),a0));
   vec3 at=ring.xyz+turnBy(uTurn[r],vec3(cos(a0),sin(a0),0.)*rad);
-  float lit=k==0?trait.w:trait.y,t=uT-trait.y,burst=k==0?${f(crash+.10)}+.06*seat.y/6.2832*${SIGNS}.:life1.y;
+  float lit=k==0?trait.w:trait.y,t=uT-trait.y,burst=k==0?${f(FALLS+.10)}+.06*seat.y/6.2832*${SIGNS}.:life1.y;
   float power=smoothstep(0.,.05,uT-lit)*life1.x+1.9*exp(-max(0.,uT-lit)*7.)*step(lit,uT)+1.5*exp(-max(0.,t)*9.)*step(0.,t);
   if(t<0.){
     // Before that it lies in the lake: the signs face up on a golden spiral
@@ -57,7 +57,7 @@ vec3 surface(vec2 u){
     float i=floor(seat.y/6.2832*${SIGNS}.+.5),g=k==0?i*2.39996*side+spiral:a0+1.7*(cellular(vec3(id,2.,1.))-.5),far=k==0?2.55+.50*i:rad*(.85+.3*cellular(vec3(id,5.,3.)));
     float shows=k==0?smoothstep(0.,.10,uT-lit)*(1.+.35*exp(-6.*(uT-lit))*sin(26.*(uT-lit))):1.;
     if(k==5)far=3.+9.*cellular(vec3(id,5.,3.));
-    vec3 low=k==5?vec3(cos(g)*far,-1.4-z.y,${f(TOUCH[0].z)}+sin(g)*far):vec3(side*${f(PITCH)}+cos(g)*far,k==0?mix(-.7,.02,shows):-1.4-z.y,sin(g)*far+(k==3?-4.2:0.));
+    vec3 low=k==5?vec3(cos(g)*far,-1.4-z.y,${f(TOUCH.z)}+sin(g)*far):vec3(side*${f(PITCH)}+cos(g)*far,k==0?mix(-.7,.02,shows):-1.4-z.y,sin(g)*far+(k==3?-4.2:0.));
     if(uT<(k==0?lit:trait.x))return vec3(0.,-30.,0.);
     float w=clamp((uT-trait.x)/(trait.y-trait.x),0.,1.),e=w*w*(1.6*w+.4*(1.-w)+.6*w*(1.-w));
     e=min(1.,e);
@@ -228,7 +228,7 @@ export function ringPose(plan){
   const flips=[0,1].map(()=>[]),q=new Quaternion(),out={at:new Vector3(),turn:new Quaternion(),spin:0,power:0,burst:99,crack:0},way=plan.turn
   return (k,storm,T)=>{
     const s=storm?1:-1,x=s*PITCH,wheel=wheelTurn(T)*way,rise=eased(builds+BEAT*2*(k-1)+.75,builds+BEAT*2*(k-1)+1.7,T),free=Math.max(0,T-builds)
-    out.power=powerOf(T);out.burst=k===4?999:crash+.03*(3-k);out.crack=k===4?0:held(.75*eased(five+2,crash,T)+.35*eased(hitA,five,T))*(k===0?.6:1)
+    out.power=powerOf(T);out.burst=k===4?999:FALLS+.03*(3-k);out.crack=k===4?0:held(.75*eased(gears,bursts,T)+.35*eased(crash,widens,T))*(k===0?.6:1)
     out.turn.identity()
     if(k===5){
       const {at,turn}=DOORS[2+storm];out.at.copy(at);out.turn.copy(turn);out.spin=-s*wheel+(storm?Math.PI/32:0)

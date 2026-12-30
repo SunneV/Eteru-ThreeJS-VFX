@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"重生",
   summonsSummary11:"凤凰在火柱中归来。巨龙饮下风暴。",
   summonsAct12:"环绕龙卷",
-  summonsSummary12:"它们一击接一击，绕着风暴攀升，冲破云层。"
+  summonsSummary12:"它们一击接一击，绕着风暴攀升，冲破云层。",
+  summonsAct13:"劈开的湖面",
+  summonsSummary13:"两道光束劈开湖面，朝彼此疾驰。火球追猎巨龙，巨龙随即还击。"
 }
 
 export const scenesComponents={

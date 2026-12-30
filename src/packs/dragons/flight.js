@@ -29,9 +29,10 @@ const basis=(q,x,y,z,m)=>q.setFromRotationMatrix(m.makeBasis(x,y,z))
 // Its own story, told in acting.js. Another one brings the same: `marks` like
 // STORM, those it does not know lie behind its end, `target(t)`: where it burns.
 // `calm`: over how many frames, on each side, what turns it and what swings on it
-// is evened out.
+// is evened out. `banks`: how hard a bend may lay it on its side, against how much
+// holds it upright, in metres a second squared: without it a tight one stands it on its edge.
 const story={...solo,marks:STORM,strokes:beats,target:()=>TARGET,calm:[4.4,3.4]}
-export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings,calm=story.calm}=story){
+export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings,banks,calm=story.calm}=story){
   const {take,falls,opens,brakes,lands,slams,leaps,looks,roars,quiet,crouches,widens,spent}=when
   const count=Math.ceil(take*HZ)+1,rows=ROWS+JOINTS*2,data=new Float32Array(count*rows*4),G=9.8/scale
   const m=new Matrix4(),a=V(),b=V(),c=V(),d=V(),e=V(),f=V(),up=V(0,1,0),p=V(),v=V(),lift=V(),q=new Quaternion(),qf=new Quaternion(),qg=new Quaternion(),k=new Quaternion()
@@ -81,6 +82,7 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     const land=grounded(t),poses=acted(t),hangs=poses*(1-eased(lands-.6,lands-.2,t)),f1=f.copy(v).normalize()
     const across=c.copy(lift).addScaledVector(f1,-lift.dot(f1)),pull=across.length()/G
     load+=(Math.min(4.5,pull)-load)*Math.min(1,DT*9)
+    if(banks){across.copy(lift);across.y-=G;across.clampLength(0,banks[0]);across.y+=banks[1];across.addScaledVector(f1,-across.dot(f1));if(across.length()>.05)across.setLength(pull*G)}
     up.addScaledVector(f1,-up.dot(f1)).normalize()
     if(pull>.05)up.addScaledVector(across.divideScalar(pull*G),free?DT*8*Math.min(1.6,pull):1).addScaledVector(f1,-up.dot(f1)).normalize()
     basis(qf,a.crossVectors(up,f1),up,f1,m)

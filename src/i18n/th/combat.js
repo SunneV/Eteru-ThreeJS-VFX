@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"เกิดใหม่",
   summonsSummary11:"ฟีนิกซ์กลับมาในเสาเพลิง มังกรดื่มกินพายุ",
   summonsAct12:"รอบพายุหมุน",
-  summonsSummary12:"ทั้งคู่แลกหมัดกันพลางไต่ขึ้นรอบพายุและทะลุเมฆ"
+  summonsSummary12:"ทั้งคู่แลกหมัดกันพลางไต่ขึ้นรอบพายุและทะลุเมฆ",
+  summonsAct13:"ทะเลสาบที่ถูกผ่า",
+  summonsSummary13:"ลำแสงสองสายพุ่งเข้าหากันผ่านทะเลสาบ ลูกไฟไล่ล่ามังกร และมังกรก็โต้กลับ"
 }
 
 export const scenesComponents={

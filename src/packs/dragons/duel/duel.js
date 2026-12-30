@@ -2,7 +2,7 @@ import {Color,Group,Vector3,Vector4} from 'three'
 import {accentOf,dice} from '../../../core/formKit/index.js'
 import {castClash} from './clash.js'
 import {duelBird,duelDragon} from './creatures.js'
-import {HITS,clashAt,dragonAt,middle} from './flights.js'
+import {HITS,MEETS,clashAt,dragonAt,middle} from './flights.js'
 import {lastLight} from './ember.js'
 import {castGates,openOf} from './gates.js'
 import {grinding} from './grind.js'
@@ -18,10 +18,10 @@ import {glowsOf} from './water.js'
 import {REBIRTH} from './course.js'
 import {weather} from './weather.js'
 
-const {take,meetsA,bird,dragon,cries,sweeps,flames,five,crash,widens,gears,bursts,reborn,above,last,fades,one}=DUEL
+const {take,meetsA,bird,dragon,first,cries,sweeps,flames,five,crash,widens,gears,bursts,reborn,above,last,fades,one}=DUEL
 // The storm has colours of its own beside those of the fire.
 const STORM=['#0a3a9c','#2f9dff','#dcf4ff'],place=new Vector3()
-const GREAT=[[crash,1.1],[bursts,1.2],[last,1.8]],blows=[...HITS.filter(([t])=>!GREAT.some(g=>g[0]===t)).map(([t,k])=>[t,.42*k]),[meetsA,.35],[bird,.5],[dragon,.5],[SKY.spouts,.28],[bird+SKY.brakes,.36],[dragon+SKY.brakes,.40],[widens,.7],[gears,.7],[reborn,.6],...GREAT]
+const GREAT=[[first,1.0],[crash,1.1],[bursts,1.2],[last,1.8]],blows=[...HITS.filter(([t])=>!GREAT.some(g=>g[0]===t)).map(([t,k])=>[t,.42*k]),[meetsA,.35],[bird,.6],[SKY.spouts,.28],[bird+SKY.brakes,.50],[widens,.7],[gears,.7],[reborn,.6],...GREAT]
 // The heavy ones of the last exchange draw the light in before they land.
 const HEAVY=HITS.filter(([t,k])=>t>reborn&&t<last&&k>1.4).map(h=>h[0])
 // What the picture does: it holds its breath before a blow and is blinded by it.
@@ -30,7 +30,7 @@ function pictureOf(T){
   const now=blows.filter(([t])=>T>=t&&T<t+1.4),boom=now.reduce((n,[t,k])=>Math.max(n,Math.min(1,k*1.4)*struck(t,.24,T)),0)
   return {exposureBoost:now.reduce((n,[t,k])=>n*blind(t,k),1),bloomSpike:now.reduce((n,[t,k])=>n+.34*k*Math.exp(-(((T-t-.02)/.09)**2)),0),
     // The light goes out of the picture while a great blow is drawn in.
-    hush:Math.max(.80*dark(T),.60*eased(dragon-1.2,dragon-.7,T)*(1-eased(dragon-.06,dragon,T)),lull(sweeps-.7,sweeps-.02,.45),lull(flames-.5,flames+.3,.4),lull(five-.7,five-.1,.4),lull(crash-.9,crash-.06,.55),lull(widens-1.5,widens-.03,.62),lull(gears-.5,gears-.03,.45),lull(bursts-.5,bursts-.02,.72),.80*eased(bursts+1.6,bursts+2.6,T)*(1-eased(reborn-.12,reborn,T)),lull(last-1.2,last-.02,.60),...HEAVY.map(t=>lull(t-.42,t-.03,.42)),.55*eased(last+1.9,one+.3,T)),
+    hush:Math.max(.80*dark(T),lull(first-.8,first-.03,.52),lull(sweeps-.7,sweeps-.02,.45),lull(flames-.5,flames+.3,.4),lull(five-.7,five-.1,.4),lull(crash-.9,crash-.06,.55),lull(widens-1.5,widens-.03,.62),lull(gears-.5,gears-.03,.45),lull(bursts-.5,bursts-.02,.72),.80*eased(bursts+1.6,bursts+2.6,T)*(1-eased(reborn-.12,reborn,T)),lull(last-1.2,last-.02,.60),...HEAVY.map(t=>lull(t-.42,t-.03,.42)),.55*eased(last+1.9,one+.3,T)),
     blur:.9*boom,contact:middle(T,place).toArray()}
 }
 // The beat in which the world stands still is drawn with a brush: white on black,
@@ -54,16 +54,16 @@ export function renderDuel(root,recipe){
   const phoenix=duelBird(group,{plan,uniforms,detail}),wyrm=duelDragon(group,{plan,uniforms:cold,detail}),air=weather(group,{roll,uniforms:{...uniforms,spiral:plan.spiral},detail,wyrm,high:dice(plan.seed,37)}),clash=castClash(group,{roll,uniforms,detail,stones:dice(plan.seed,41),phoenix,wyrm,mages,struckBy:air.struckAt})
   lastLight(group,{roll,uniforms,detail})
   const rush=lances(group,{roll,uniforms,detail}),goes=nova(group,{roll,uniforms,detail})
-  const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(REBIRTH[0],8,REBIRTH[1]),34]].sort((p,q)=>p[0]-q[0])
+  const pace=take/(recipe.duration||take),force=recipe.hitPower??1,shocks=[...clash.blows.filter(b=>b.k>=.8).map(b=>[b.t,b.at,Math.min(80,16+15*b.k)]),[bird+SKY.brakes,MEETS.clone().setY(7),46],[widens,clashAt(widens,new Vector3()),30],[gears,clashAt(gears,new Vector3()),44],[reborn,new Vector3(REBIRTH[0],8,REBIRTH[1]),34]].sort((p,q)=>p[0]-q[0])
   const tick=(t,...wind)=>{
     a.tick(t,...wind)
     const film=held(t*pace/take)*take,T=storyAt(film),still=stillAt(film)
     uniforms.uT.value=T;life.value=T/take
-    const power=powerOf(T)*(1-eased(crash,crash+.6,T))
+    const power=powerOf(T)*(1-eased(bursts+.3,bursts+.9,T))
     mouths[0].w=(power*.8+5.5*openOf(0,T)*(T<cries?1:.6)*(1+.8*struck(bird,.4,T)))*force;mouths[1].w=(power*.8+4.2*openOf(1,T)*(T<cries?1:.6)*(1+struck(dragon,.4,T)))*force
     const spout=spoutOf(T);mouths[2].w=(power+6*spout+15*openOf(2,T)*(1+struck(bird,.4,T)))*force;mouths[3].w=(power+6*spout+12*openOf(3,T)*(1+struck(dragon,.4,T)))*force
     const {flash:lamp,one,hue}=air.tick(T)
-    if(T<crash+4)rings.tick(T,rings.pose)
+    if(T<bursts+4.4)rings.tick(T,rings.pose)
     mages.tick(T);gates(T);grinds(T);rush(T);goes(T);phoenix.tick(T);wyrm.tick(T,rimmed(T,lamp))
     root.userData.water={...clash.tick(T,force),under:eased(above-.3,above+.5,T)*(1-eased(last+1,last+1.3,T)),below:glowsOf(T),lamp:[lamp.x,lamp.y,lamp.z,lamp.w,...uniforms.uTint.value.toArray()]}
     // One lamp of the stage stands where the strongest light is.

@@ -165,10 +165,10 @@ export function makeHighlands(scene) {
     mist.renderOrder=-2-j
   }
   // A valley for great creatures: the ridges move away and grow, and what
-  // covers the small clearing stays behind.
+  // covers the small clearing stays behind. middle [x, z]: what they stand round.
   const near=group.children.filter(o=>o!==sky&&o.name!=='Ridge')
-  function setWide(across=1,high=across){
-    materials.wide.set(across,high)
+  function setWide(across=1,high=across,middle=[0,0]){
+    materials.wide.set(across,high);materials.centre.set(...middle)
     for(const o of near)o.visible=across<=1
   }
   return {group,update,setMood,setPlatform,setWide}

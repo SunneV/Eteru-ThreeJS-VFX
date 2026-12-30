@@ -50,7 +50,7 @@ export function createBackdrop(scene,renderer){
     mood=''
     return world
   }
-  function applyBackdrop(m,platform,farScale=1,stagePreset,combat=false,{depth=WATER_DEPTH,wide=1,tall=wide}={}){
+  function applyBackdrop(m,platform,farScale=1,stagePreset,combat=false,{depth=WATER_DEPTH,wide=1,tall=wide,middle}={}){
     if(!Object.hasOwn(poses,m))m='night'
     const visible=backdropFor(m,platform,stagePreset,combat)
     const changedLight=mood!==m
@@ -73,7 +73,7 @@ export function createBackdrop(scene,renderer){
       renderer.shadowMap.needsUpdate=true
     world.group.visible=visible.landscape
     world.group.position.y=flooded(stagePreset)?-depth:0
-    world.setWide?.(wide,tall)
+    world.setWide?.(wide,tall,middle)
     studio.visible=visible.floor
     studio.material.uniforms.arena.value=combat?farScale*6:0
     world.setPlatform(visible.dais)

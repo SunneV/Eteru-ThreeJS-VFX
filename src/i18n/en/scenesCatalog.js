@@ -134,5 +134,7 @@ export default {
   summonsAct11:'Reborn',
   summonsSummary11:'She comes back in a pillar of fire. The dragon drinks the storm.',
   summonsAct12:'Round the tornado',
-  summonsSummary12:'Blow after blow they climb round the storm and break through the clouds.'
+  summonsSummary12:'Blow after blow they climb round the storm and break through the clouds.',
+  summonsAct13:'The lake cut open',
+  summonsSummary13:'Two beams race at each other through the lake. Balls of fire hunt the dragon, and it answers.'
 }

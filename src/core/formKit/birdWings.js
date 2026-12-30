@@ -75,7 +75,8 @@ function wish(k,T,[lift,spread,scale,beat],{opens,climbs,soars,stops,shows,cries
 // What the phoenix does with its wings in its summoning. Another score brings its
 // own: wish(k, T, pair), level(T): how much they beat before and behind it, not
 // beside it, limp and soar: how little and how high up the muscles pull, brace:
-// how hard they hold against the air, free: from when on they swing, near: when
+// how hard they hold against the air, bends: how far the muscles bend an arm
+// down and up, in radians, free: from when on they swing, near: when
 // the ground may be under them, struck: when they burn away.
 const actsOf=BIRD=>{
   const {opens,soars,stops,leaves,hits}=BIRD
@@ -90,6 +91,8 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=
   // Two wings a pair, two rows of masses a wing: now, before, and where the
   // muscles want them.
   const wings=pairs.flatMap((_,k)=>[-1,1].map(side=>({k,side,x:new Float64Array(J*6),was:new Float64Array(J*6),want:new Float64Array(J*6),wanted:new Float64Array(J*6)})))
+  // Free in the middle, and softer than any stop at both ends.
+  const {low,high}=acts.bends??{},within=low===undefined?x=>x:x=>{const mid=(low+high)/2,half=(high-low)/2;return mid+half*Math.tanh((x-mid)/half)}
   const beatAt=beatTable(strokes,acts.struck+1),stands=(t,out,o)=>{out[o]=out[o+1]=out[o+2]=0},w=new Float64Array(12)
   const near=w.subarray(0,3),far=w.subarray(3,6),now=w.subarray(6,9),there=w.subarray(9,12)
   let flat=1,deep=0
@@ -106,7 +109,7 @@ export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=
       const bend=s=>{
         beatAt(t-.13*s,w,6)
         const x=now[0]*beat,h=eased(.4,.74,s),room=x>0?Math.min(1,Math.max(.16,1.7*(1.5-lift))):1
-        return lift+.24*Math.sin(Math.PI*Math.min(1,s*1.8))-.92*eased(.34,1,s)+(.44+.36*s)*x*room+h*(.62*now[2]*s-.72*now[1])*beat
+        return within(lift+.24*Math.sin(Math.PI*Math.min(1,s*1.8))-.92*eased(.34,1,s)+(.44+.36*s)*x*room+h*(.62*now[2]*s-.72*now[1])*beat)
       }
       const tip=bend(1)
       size[k]=scale

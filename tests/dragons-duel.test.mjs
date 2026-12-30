@@ -7,8 +7,8 @@ import {instantiate} from '../src/api/index.js'
 import {CHARGE,COMES,birdAt,dragonAt} from '../src/packs/dragons/duel/course.js'
 import {DOORS} from '../src/packs/dragons/duel/doors.js'
 import {openOf,opensAt} from '../src/packs/dragons/duel/gates.js'
-import {DRAGON_LIVES,bakeDragon,lifeAt} from '../src/packs/dragons/duel/flights.js'
-import {DUEL,HOLD,SKY,STOP,filmAt,stillAt,storyAt} from '../src/packs/dragons/duel/score.js'
+import {DRAGON_LIVES,MEETS,SHOTS,bakeDragon,cutsAt,goalOf,lifeAt} from '../src/packs/dragons/duel/flights.js'
+import {DUEL,FEUD,HOLD,SKY,STOP,fieldAt,filmAt,stillAt,storyAt} from '../src/packs/dragons/duel/score.js'
 import {cuts,shotAt} from '../src/packs/dragons/duel/shots.js'
 
 const speed=(at,T)=>at(T+.02,new Vector3()).distanceTo(at(T-.02,new Vector3()))/.04
@@ -41,13 +41,40 @@ test('each falls out of the depth of its door in the sky without a jump, brakes 
     for(let T=born-COMES+.05;T<born+3;T+=h)seen.push(at(T,p).clone())
     assert.ok(seen[0].distanceTo(DOORS[at===birdAt?2:3].at)>45,'far down')
     assert.ok(at(born,p).distanceTo(DOORS[at===birdAt?2:3].at)<4,'out of its door')
-    assert.ok(speed(at,born+.4)>45,'falls with force')
+    assert.ok(speed(at,born+.7)>38,'falls with force')
     for(let i=2;i<seen.length;i++){
       const pull=seen[i].clone().sub(seen[i-1]).sub(seen[i-1].clone().sub(seen[i-2])).length()/h/h
       assert.ok(pull<900,`${pull.toFixed(0)} m/s² at ${(born-COMES+.05+i*h).toFixed(2)}`)
     }
     assert.ok(at(born+2.2,new Vector3()).distanceTo(at(born+1.7,new Vector3()))<3,'hangs')
   }
+})
+
+test('both come at the same moment, out of doors that look down and do not touch, and brake a hand over the lake',()=>{
+  assert.equal(DUEL.bird,DUEL.dragon)
+  const [a,b]=[DOORS[2],DOORS[3]]
+  assert.ok(a.at.distanceTo(b.at)>45,'two doors, no wheels that drive each other')
+  for(const at of [birdAt,dragonAt]){
+    const way=at(DUEL.bird+.3,new Vector3()).sub(at(DUEL.bird,new Vector3())).normalize()
+    assert.ok(way.y<-.8,'straight down: '+way.y.toFixed(2))
+    let low=99;for(let T=DUEL.bird;T<DUEL.bird+3;T+=1/60)low=Math.min(low,at(T,new Vector3()).y)
+    assert.ok(low>5&&low<14,'over the water: '+low.toFixed(1))
+  }
+})
+
+test('the fight goes on far before the mages, and they go on behind it',()=>{
+  for(let T=DUEL.bird+1;T<DUEL.winds-1;T+=.25)if(T<DUEL.crash-.5||T>DUEL.crash+1.7)
+    assert.ok((birdAt(T,new Vector3()).z+dragonAt(T,new Vector3()).z)/2>fieldAt(T)-75,'at '+T.toFixed(2))
+  assert.ok(FEUD.length>30&&FEUD.some(f=>f.s)&&FEUD.some(f=>!f.s))
+  assert.ok(FEUD.every((f,i)=>!i||f.t>FEUD[i-1].t))
+})
+
+test('both cuts run at each other over the lake and meet on the beat',()=>{
+  const [a,b]=[0,1].map(s=>T=>cutsAt(s,T,new Vector3()))
+  assert.ok(a(DUEL.slices+.3).distanceTo(b(DUEL.slices+.3))>30)
+  for(const at of [a,b])assert.ok(at(DUEL.first).distanceTo(MEETS)<6)
+  assert.equal(SHOTS.filter(q=>q.goal==='cuts').length,2)
+  for(const q of SHOTS)assert.ok(goalOf(q,(q.from+q.to)/2,new Vector3()).toArray().every(Number.isFinite))
 })
 
 test('before the last blow both are as far apart as the sky is wide, and then faster than sound feels',()=>{

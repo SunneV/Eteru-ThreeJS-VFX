@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Renascimento",
   summonsSummary11:"A fênix volta em uma coluna de fogo. O dragão bebe a tempestade.",
   summonsAct12:"Em volta do tornado",
-  summonsSummary12:"Golpe após golpe, sobem em volta da tempestade e atravessam as nuvens."
+  summonsSummary12:"Golpe após golpe, sobem em volta da tempestade e atravessam as nuvens.",
+  summonsAct13:"O lago cortado",
+  summonsSummary13:"Dois raios correm um contra o outro pelo lago. Bolas de fogo caçam o dragão, e ele responde."
 }
 
 export const scenesComponents={

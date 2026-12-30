@@ -786,7 +786,9 @@ export const scenesCatalog={
   summonsAct11:"Odrodzenie",
   summonsSummary11:"Feniks wraca w słupie ognia. Smok wypija burzę.",
   summonsAct12:"Wokół tornada",
-  summonsSummary12:"Cios za ciosem wspinają się wokół burzy i przebijają chmury."
+  summonsSummary12:"Cios za ciosem wspinają się wokół burzy i przebijają chmury.",
+  summonsAct13:"Rozcięte jezioro",
+  summonsSummary13:"Dwa promienie pędzą przez jezioro na siebie. Kule ognia ścigają smoka, a on odpowiada."
 }
 
 export const scenesComponents={

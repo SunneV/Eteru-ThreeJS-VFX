@@ -25,7 +25,7 @@ export const openOf=(k,T)=>{
   if(u<=0)return 0
   const grown=1-Math.exp(-u*4.6)*Math.cos(u*8.4),drawn=1-.10*eased(at-.62,at-.10,T)*(1-eased(at-.03,at+.09,T)),swing=.05*struck(at,.22,T)*Math.sin((T-at)*17)
   // Behind the one it gave birth to a door of the sky goes out.
-  return Math.min(1.02,grown*drawn+swing)*(1-(k<2?eased(rushes-1.6,rushes+.6,T):eased(at+(k>2?1.05:.55),at+(k>2?1.75:1.5),T)))
+  return Math.min(1.02,grown*drawn+swing)*(1-(k<2?eased(bird+1.7,bird+3.4,T):eased(at+1.15,at+2.0,T)))
 }
 // Lightning inside the gorge: where, and when. Each stands behind the dragon, nearer every time.
 export const FLASHES=[]

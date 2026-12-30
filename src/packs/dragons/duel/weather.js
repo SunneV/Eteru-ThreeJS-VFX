@@ -1,4 +1,4 @@
-import {Color,Vector3,Vector4} from 'three'
+import {Color,Group,Vector3,Vector4} from 'three'
 import {cloudDeck} from '../../../core/matter/cloudDeck.js'
 import {dustWave} from '../../../core/matter/dustWave.js'
 import {valleyHaze} from '../../../core/matter/haze.js'
@@ -6,16 +6,16 @@ import {moonrays} from '../../../core/matter/moonrays.js'
 import {stormBolts} from '../storm.js'
 import {PILLAR,REBIRTH} from './course.js'
 import {BITES,KICKS,SLAMS} from './fall.js'
-import {HITS,SHOTS,birdAt,clashAt,dragonAt,middle,sweptAt} from './flights.js'
+import {HITS,MEETS,SHOTS,birdAt,clashAt,cutsAt,dragonAt,middle,sweptAt} from './flights.js'
 import {lastPower} from './ember.js'
 import {heartAt} from './heart.js'
 import {FLASHES,openOf} from './gates.js'
 import {BITING,grindAt} from './grind.js'
-import {HIGH,TOUCH,outOf} from './doors.js'
-import {BAR,BEAT,DUEL,PITCH,RINGS,SIGNS,SKY,spoutOf,clears,dark,eased,held,signAt,struck,mix} from './score.js'
+import {APART,DOORS,TOUCH,outOf} from './doors.js'
+import {BAR,BEAT,DUEL,FEUD,FIELD,PITCH,RINGS,SIGNS,SKY,spoutOf,clears,dark,eased,held,signAt,struck,mix} from './score.js'
 import {moon} from './moon.js'
 import {tornado} from './tornado.js'
-import {COMETS} from './feathers.js'
+import {COMETS,ballList} from './feathers.js'
 import {BOLTS_AT} from './wards.js'
 import {LINES} from './water.js'
 
@@ -24,12 +24,14 @@ import {LINES} from './water.js'
 // drives over it, the tornado that comes down and turns with both powers, and
 // all the lightning. One light speaks at a time: the strongest blow. `flash`
 // holds its place and its power, `uTint` its colour.
-const {take,meetsA,builds,meets,bird,dragon,faces,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
-const DECK=72,deck={low:[-330,58,-270],high:[330,110,150],floor:DECK,tops:17,second:true,full:.30,grain:.021,quiet:1.6,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.054,.074,.122)',far:300}
-const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true}
+const {take,meetsA,builds,meets,bird,dragon,slices,first,faces,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
+const DECK=72,deck={low:[-330,58,-270],high:[330,110,360],floor:DECK,tops:17,second:true,full:.30,grain:.021,quiet:1.6,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.054,.074,.122)',far:300}
+const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true,mid:[0,FIELD*.55],half:195}
 const spray={tone:'glow',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
 const lasts=(age,quick=7,slow=2.1)=>age<0?0:held(age/.03)*(.72*Math.exp(-age*quick)+.28*Math.exp(-age*slow))
 const WARM=new Color(1,.70,.46),EMBER=new Color(1,.44,.15),COLD=new Color(.56,.76,1),MANY=14,TORN=300,TEARS=1.4,HEART=7
+// Where the pillar of the machine strikes the clouds: between the doors, behind them.
+const ROOF=DOORS[2].at.z-26
 export function weather(group,{roll,high,uniforms,detail,wyrm}){
   const lit={...uniforms,glow:uniforms.uTint,body:uniforms.uTint}
   // In the air a light shows its place: what burns and what strikes stay two.
@@ -39,8 +41,11 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
   // Fire on a cloud is a deep orange: what is pale turns brown when it is dim.
   const tone1=EMBER.clone(),tone2=new Color(.40,.63,1),lamp=new Color(1,1,1),HOT=new Color(0xffa45c),ICE=new Color(0x9dc4ff)
   valleyHaze(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:burning},body:{value:burning},uOther:{value:strikes},uOtherTint:{value:striking}},look:haze})
-  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:tone1},body:{value:tone1},uOther:{value:strikes},uOtherTint:{value:tone2}},detail,look:deck}),wave=dustWave(group,{roll,uniforms:lit,detail,take,blows:[[meetsA,.3,8],[meets,.30,3],[SKY.spouts,.42,16],[bird+SKY.brakes,.42,15],[dragon+SKY.brakes,.42,15],[bursts,1.1,28]],look:spray}),twister=tornado(group,{roll,uniforms,detail,at:PILLAR}),flyers=[new Vector4(),new Vector4()]
-  const rays=moonrays(group,{uniforms,detail}),ray=new Vector3()
+  const {hole,seen}=cloudDeck(group,{uniforms:{...lit,uFlash:{value:burns},glow:{value:tone1},body:{value:tone1},uOther:{value:strikes},uOtherTint:{value:tone2}},detail,look:deck}),field=new Group(),near=new Vector4(),wave=dustWave(field,{roll,uniforms:{...lit,uFlash:{value:near}},detail,take,blows:[[meetsA,.3,8],[meets,.30,3],[SKY.spouts,.42,16],[bird+SKY.brakes-.04,.80,20],[first,.95,24],[bursts,1.1,28]],look:spray}),twister=tornado(group,{roll,uniforms,detail,at:PILLAR}),flyers=[new Vector4(),new Vector4()]
+  // The spray stands where the last blow fell: at the mages, and then out on the lake.
+  field.name='Spray';group.add(field)
+  const sprays=T=>T<bird?0:T<bursts-1?FIELD+6:FIELD-12
+  const rays=moonrays(group,{uniforms,detail,look:{mid:haze.mid,half:haze.half}}),ray=new Vector3()
   const ends=stormBolts(group,{roll,uniforms:{...uniforms,deep:uniforms.deep2,body:uniforms.body2,glow:uniforms.glow2},detail,many:MANY,girth:1.7}),list=[],struckAt=[]
   // An end that hangs on nothing is chosen once: a bolt flickers, it does not wander.
   const fixed=f=>{if(f.length)return f;const p=f();return ()=>p}
@@ -65,19 +70,26 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
   // In the gorge behind the right door it strikes from wall to wall, first in that on the lake.
   for(const [t,x,y,z] of FLASHES)if(t<bird-3.4||t>SKY.opens[1]&&t<dragon){const k=t<bird?1:3;add(t,outOf(k,[0,3,-16]),0,[[()=>outOf(k,[x,y+1.8,z+4.2]),()=>outOf(k,[-x*.5+roll.range(-4,4),2.8-y*.4,z-4.8])]])}
   // The pillar strikes the deck, and what runs down from there welds the stones together.
-  const rim=(k,a,far=RINGS[3].radius)=>outOf(k,[Math.cos(a)*far,Math.sin(a)*far,.6]),roof=()=>new Vector3(high.range(-8,8),DECK-2,-66+high.range(-6,6))
-  add(SKY.spouts,TOUCH[0].clone().setY(4),6,[],.5,high);add(SKY.spouts+.2,new Vector3(0,60,-58),8,[],.5,high)
+  const rim=(k,a,far=RINGS[3].radius)=>outOf(k,[Math.cos(a)*far,Math.sin(a)*far,.6]),roof=()=>new Vector3(high.range(-8,8),DECK-2,ROOF+high.range(-6,6))
+  add(SKY.spouts,TOUCH.clone().setY(4),6,[],.5,high);add(SKY.spouts+.2,new Vector3(0,60,ROOF+8),8,[],.5,high)
   for(let i=0;i<9;i++){const s=i%2,a=(s?Math.PI:0)+(i%4<2?1:-1)*.36*(i+.6);add(SKY.spouts+.62+i*.115,rim(2+s,a),2.6,[[roof,()=>rim(2+s,a)]],1-s,high)}
   add(SKY.opens[0]+.05,outOf(2,[0,0,3]),6,[],1,high)
-  add(bird-.01,outOf(2,[0,0,3]),9,[],1);add(bird+SKY.brakes,at(birdAt,bird+SKY.brakes,0,-2,5),4.4,[],1,high)
-  for(let i=0;i<4;i++)add(dragon-2-BEAT*2+i*BEAT,outOf(3,[0,0,4]),3.4,[[()=>up(HIGH+roll.range(-16,16),-60),()=>rim(3,roll.range(-9,9)*.35,roll.range(8,13))]])
+  add(bird-.01,outOf(2,[0,0,3]),9,[],1);add(bird+SKY.brakes-.10,at(birdAt,bird+SKY.brakes,0,-2,5),5.4,[],1,high)
+  for(let i=0;i<4;i++)add(dragon-2-BEAT*2+i*BEAT,outOf(3,[0,0,4]),3.4,[[()=>up(APART+roll.range(-12,12),DOORS[3].at.z-roll.range(4,16)),()=>rim(3,roll.range(-9,9)*.35,roll.range(8,13))]])
   // While it shows itself for the first time the deck behind it is lit.
   for(let t=dragon+1.1,i=0;t<faces-.2;t+=.62,i++)add(t,at(dragonAt,t+.1,i%2?-7:7,9,-20),3.4,[],0)
   add(dragon-.01,outOf(3,[0,0,3]),9,[0,1].flatMap(w=>[7,9].map(j=>[tip(w,j),()=>outOf(3,[(w?1:-1)*roll.range(6,12),roll.range(1,12)-6,.5])])))
   // Its wings are thrown open: what they carry goes down into the lake.
-  add(dragon+SKY.brakes,at(dragonAt,dragon+SKY.brakes,0,2,6),6.5,[0,1].flatMap(w=>[7,9].map(j=>[tip(w,j),()=>{const a=high.range(0,6.2832),far=high.range(5,16);return new Vector3(12.6+(w?1:-1)*8+Math.cos(a)*far,.05,7+Math.sin(a)*far)}])),0,high)
+  const p0=at(dragonAt,dragon+SKY.brakes)
+  add(dragon+SKY.brakes-.10,p0.clone().add(new Vector3(0,2,6)),6.5,[0,1].flatMap(w=>[7,9].map(j=>[tip(w,j),()=>{const a=high.range(0,6.2832),far=high.range(5,16);return new Vector3(p0.x+(w?1:-1)*9+Math.cos(a)*far,.05,p0.z+Math.sin(a)*far)}])),0,high)
   add(cries,at(birdAt,cries,0,4,6),2.8,[],1)
-  for(let i=0;i<6;i++){const w=i%2,t=cries+BAR+i*.2,p=at(dragonAt,t);add(t,p.clone().setY(56),3.4-.2*i,[[()=>up(p.x+(w?1:-1)*roll.range(4,18),p.z-16),tip(w,7+i%2)],[tip(w,8),()=>spot(p.x,p.z,roll.range(8,18))]])}
+  for(let i=0;i<6;i++){const w=i%2,t=cries+1.35+i*.2,p=at(dragonAt,t);add(t,p.clone().setY(56),3.4-.2*i,[[()=>up(p.x+(w?1:-1)*roll.range(4,18),p.z-16),tip(w,7+i%2)],[tip(w,8),()=>spot(p.x,p.z,roll.range(8,18))]])}
+  // Both cuts through the lake, and where they meet.
+  for(let t=slices+.1,i=0;t<first-.05;t+=.14,i++)add(t,at((T,q)=>cutsAt(i%2,T,q),t,0,3),3.0,[],i%2?0:1)
+  add(first,MEETS.clone().setY(7),17,Array.from({length:6},(_,i)=>[()=>MEETS.clone().setY(9),()=>{const a=i*1.05+high.range(-.4,.4),far=high.range(16,34);return new Vector3(MEETS.x+Math.cos(a)*far,.05,MEETS.z+Math.sin(a)*far)}]),.5,high)
+  for(const m of ballList())add(m.t+m.long,m.to.clone().setY(4),4.6,[],1)
+  // Far behind them two go on with their own war.
+  for(const {t,s} of FEUD)add(t,new Vector3(s?-right+3:right-3,3.4,1),2.3,s?[[()=>new Vector3(right-1,4,.8),()=>new Vector3(-right+2.9,high.range(2,4),high.range(-1,1))]]:[],s?0:1,high)
   // Every blow: what its wings hold jumps out of them.
   for(const [t,k] of HITS)add(t,middle(t,new Vector3()),6.4*k,k<.7?[]:[0,1].map(w=>[tip(w,7+w),()=>middle(t,new Vector3()).add(new Vector3(roll.range(-16,16),-roll.range(6,20),roll.range(-12,12)))]),.5)
   // In the fall current runs from its wings through her, and the storm strikes
@@ -95,7 +107,7 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
   for(const {s,from} of SHOTS)add(from+.13,at(s?dragonAt:birdAt,from+.13),4.6,[],s?0:1)
   add(widens,at(clashAt,widens),10,[],.5);add(gears,at(clashAt,gears),12,[],.5)
   for(let t=widens+BEAT;t<bursts-.1;t+=t<gears?BEAT*2:BEAT){const p=at(clashAt,t),q=spot(p.x,p.z,roll.range(6,30));add(t,p,2.2,[[()=>p,()=>q],[()=>up(p.x+roll.range(-26,26),p.z-roll.range(5,30)),()=>p.clone().add(new Vector3(roll.range(-6,6),7,0))]],.5);if(t>gears)struckAt.push({t,x:q.x,z:q.z})}
-  add(bursts,at(clashAt,bursts),18,Array.from({length:6},(_,i)=>[()=>at(clashAt,bursts),()=>spot(0,-12,18+i*7)]),.5)
+  add(bursts,at(clashAt,bursts),18,Array.from({length:6},(_,i)=>[()=>at(clashAt,bursts),()=>spot(0,FIELD-12,18+i*7)]),.5)
   add(reborn-.08,at(birdAt,reborn+.1),9,[],1);add(reborn+1.2,at(birdAt,reborn+1.2,0,6,-6),4,[],1)
   // It drinks the storm: strike after strike goes into its wings, and every
   // fourth lights the sky. If all did, the picture would only flicker.
@@ -122,10 +134,10 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
     // What shines out of the doors.
     for(const s of [0,1]){const w=openOf(s,T)*(T<faces?1:.5);if(w>0)lay(d.set(s?PITCH:-PITCH,5,-2),(s?1.7:2.1)*w,1-s)}
     for(const s of [0,1]){const w=openOf(2+s,T);if(w>0)lay(outOf(2+s,[0,3,6],d),(s?3.4:3.6)*w,1-s)}
-    if(T>SKY.spouts&&T<SKY.spent)lay(d.set(0,56,-54),5.5*spoutOf(T),.5)
+    if(T>SKY.spouts&&T<SKY.spent)lay(d.set(0,56,ROOF+12),5.5*spoutOf(T),.5)
     if(T>widens-1.5&&T<bursts)lay(clashAt(T,d),1+5*eased(widens-.02,widens+.05,T)+2*eased(gears,gears+.1,T)+1.2*Math.sin(T*51)*eased(widens,widens+.1,T),.5)
     if(T>=bursts)lay(clashAt(bursts,d),9*struck(bursts,.6,T),.5);if(T>=last)lay(middle(last,d),30*struck(last,.5,T),.5)
-    if(T>=crash)lay(d.set(0,8,0),8*struck(crash,.5,T),.5);if(T>fades-.7)lay(d.set(0,1.5,2.4),.15*lastPower(T),1)
+    if(T>=crash)lay(d.set(0,8,FIELD),8*struck(crash,.5,T),.5);if(T>fades-.7)lay(d.set(0,1.5,2.4),.15*lastPower(T),1)
     // The lake glows where she will come out of it.
     if(T>reborn-1.1&&T<reborn)lay(d.set(REBIRTH[0],2.2,REBIRTH[1]),3.4*eased(reborn-1.1,reborn,T)**2,1)
     stay.length=0
@@ -158,8 +170,8 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
     }
     // What goes off under the deck tears it open, and both fly through it.
     const opens=(t,far,quick)=>far*(1-Math.exp(-Math.max(0,T-t)*quick))
-    if(T>=last)hole.splice(0,4,0,92,-60,opens(last,TORN,TEARS));else if(T>=above-.2)hole.splice(0,4,0,84,-38,opens(above-.2,34,3)*(1-eased(above+2,last-1.6,T)))
-    else hole.splice(0,4,0,78,-14,T<bursts?0:opens(bursts+.1,58,1.6)*(1-eased(winds-4,winds,T)))
+    if(T>=last)hole.splice(0,4,0,92,-60,opens(last,TORN,TEARS));else if(T>=above-.2)hole.splice(0,4,0,84,FIELD-38,opens(above-.2,34,3)*(1-eased(above+2,last-1.6,T)))
+    else hole.splice(0,4,0,78,FIELD-14,T<bursts?0:opens(bursts+.1,58,1.6)*(1-eased(winds-4,winds,T)))
     seen.splice(0,4,(birdAt(T,b).x+dragonAt(T,d).x)/2,(b.y+d.y)/2,(b.z+d.z)/2,T>bird&&T<last?.8:0)
     // In the pillar the lens is so near that cloud before her would lie on her body
     // and not on her wings: there it opens as far as she is.
@@ -171,7 +183,8 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
     const second=T>bursts+2.4
     flyers[0].set(b.x,b.y,b.z,T>bird&&T<last?11:0);flyers[1].set(d.x,d.y,d.z,T>dragon&&T<last?11:0)
     twister({down:second?eased(winds-3.2,winds-.4,T):eased(storms-.6,storms+2.4,T),burns:.8+.2*eased(widens,gears,T),torn:second?eased(above+.8,above+1.8,T):eased(bursts+.05,bursts+1.5,T),near:flyers})
-    wave(T>bursts?bursts+clears(T-bursts):T>crash?Math.min(bursts-.01,crash+clears(T-crash)):T)
+    field.position.z=sprays(T);near.set(flash.x,flash.y,flash.z-field.position.z,flash.w)
+    wave(T>bursts?bursts+clears(T-bursts):T>crash?Math.min(bursts-.01,crash+clears(T-crash)):T>first?Math.min(crash-.01,first+clears(T-first)):T)
     return {flash,warm,one:flash,hue:lamp}
   }}
 }

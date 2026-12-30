@@ -1,17 +1,17 @@
 import {Vector3} from 'three'
 import {track} from '../timing.js'
 import {COMETS} from './feathers.js'
-import {FIVES,LATERS,SHOTS,birdAt,dragonAt} from './flights.js'
+import {birdAt,dragonAt} from './flights.js'
 import {CHANNELS,gesture} from './gesture.js'
 import {phantom} from './phantom.js'
-import {BEAT,DUEL,PITCH,SIGNS,eased,held,signAt,struck} from './score.js'
+import {BEAT,DUEL,FEUD,PITCH,SIGNS,eased,held,signAt,struck} from './score.js'
 import {BOLTS_AT} from './wards.js'
 import {LINES,rideAt} from './water.js'
 
 // How the two who call act, and gesture.js gives it weight. Everything they do drives what happens: they fight
 // each other first, then a claw writes each sign, both arms lift the stones,
-// push the wheels together, tear the summons out and then throw every blow of
-// the fight above them. `x` of a hand counts away from the body.
+// push the wheels together and tear the summons out. Then they go on far behind
+// the fight: one strikes, the other holds its ward, on every bar. `x` of a hand counts away from the body.
 const {take,bolts,comets,lines,meetsA,writes,tears,builds,meets,hushes,bird,dragon,faces,cries,rushes,hitA,hitB,hitC,rains,pierces,sweeps,swept,flames,breaks,storms,five,locks,crash,duels,gathers2,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades,one}=DUEL
 // [second, right hand x y z, left hand x y z]
 const thrust=(t,left=false)=>[[t-.26,.66,2.62,-.12,.60,1.96,.12],[t+.07,.18,2.44,1.08,.60,2.02,.18],[t+.55,.46,2.30,.62,.56,2.10,.36]].map(([a,x,y,z,u,v,w])=>left?[a,u,v,w,x,y,z]:[a,x,y,z,u,v,w])
@@ -25,13 +25,11 @@ const script=storm=>{
     [writes+.35,.40,2.05,.62,.50,1.80,.36],[tears-.25,.42,2.15,.70,.55,1.95,.42],same(tears+.15,.46,1.62,.58),same(tears+.9,.74,2.92,.42),same(builds-.3,.70,2.86,.40),
     ...[0,1,2].flatMap(k=>[[ring(k)+.12,.12,2.20,.58,.12,2.12,.62],same(ring(k)+.52,.96,2.42+.12*k,.30)]),
     same(meets-.12,.62,2.20,.05),same(meets+.08,.27,2.36,.98),same(hushes-.35,.25,2.42,1.04),same(hushes+.1,.13,2.06,.44),
-    same(born-.10,.15,2.00,.40),same(born+.12,.92,3.16,.12),same(born+1.1,.86,3.04,.20),same(faces,.62,2.5,.4),same(cries+(storm?1.6:0)+.1,.84,2.96,-.10),...thrust(rushes+.3),
-    ...thrust(hitA+1.2,true),...thrust(hitB-.4),...thrust(hitC-.4,true),...(storm?[]:[same(rains+.3,.7,2.9,.0),same(rains+.8,.4,2.5,.95),same(rains+3,.6,2.8,.4),same(rains+4.2,.35,2.5,.95)]),...thrust(pierces-.1),
-    ...(storm?[same(sweeps-.2,.5,2.6,-.1),[sweeps+.1,.16,2.40,1.10,.5,2.1,.4],[swept,.30,2.30,1.06,.5,2.1,.4]]:[same(flames,.3,2.0,.3),same(flames+.3,.24,2.38,1.08),same(breaks-.4,.26,2.40,1.10)]),...(storm?[]:thrust(breaks,true)),
-    ...(storm?[same(storms-.5,.6,3.2,.0),same(storms+.1,.5,1.5,.9),same(storms+1.4,.72,3.2,-.05),same(storms+1.7,.55,1.5,.9)]:[same(storms+1,.5,2.2,.5)]),...FIVES.flatMap((t,i)=>thrust(t,i%2>0).slice(0,2)),
-    same(locks+.3,.14,2.36,.86),same(crash-.3,.12,2.30,.80),same(crash+.12,.20,2.10,.42),same(crash+1.6,.42,1.8,.3),...SHOTS.filter(q=>q.s===storm).flatMap((q,i)=>thrust(q.from+.06,i%2>0)),
+    same(born-.10,.15,2.00,.40),same(born+.12,.92,3.16,.12),same(born+1.1,.86,3.04,.20),same(faces,.62,2.5,.4),same(cries+(storm?1.35:.2)+.1,.84,2.96,-.10),
+    ...FEUD.flatMap(({t,s},i)=>s===storm?thrust(t-(storm?.12:.98),i%4>1):[same(t-.24,.34,2.24,.98),same(t+.30,.36,2.20,.92)]),
+    same(locks+.3,.14,2.36,.86),same(crash-.3,.12,2.30,.80),same(crash+.12,.20,2.10,.42),same(crash+1.6,.42,1.8,.3),
     same(gathers2+1.4,.60,2.2,-.10),same(widens-1.75,.14,2.0,.28),same(widens-1.55,.22,2.36,1.02),same(widens-.05,.24,2.36,1.02),same(widens+.1,.27,2.46,1.10),same(gears-.1,.26,2.44,1.08),same(gears+.1,.24,2.50,1.14),same(bursts-.05,.25,2.48,1.12),same(bursts+.14,.98,2.70,-.44),same(bursts+1.2,.60,1.7,.10),
-    ...(storm?[same(drinks-.4,.4,1.7,.4),same(drinks+.2,.92,3.16,.05),same(again-.8,.88,3.10,.10)]:[same(reborn-.3,.40,1.4,.4),same(reborn+.1,.95,3.18,.10),same(reborn+2,.86,3.04,.15)]),...LATERS.flatMap((t,i)=>thrust(t,i%2>0)),
+    ...(storm?[same(drinks-.4,.4,1.7,.4),same(drinks+.2,.92,3.16,.05),same(again-.8,.88,3.10,.10)]:[same(reborn-.3,.40,1.4,.4),same(reborn+.1,.95,3.18,.10),same(reborn+2,.86,3.04,.15)]),
     same(winds+.2,.70,2.8,.3),same(above-.3,.80,3.1,.2),same(last-1.4,.62,3.0,.3),same(last+.1,.18,2.4,.66),same(fades,.14,2.34,.56),same(one,.46,1.80,.26),same(take,.44,1.76,.24)].sort((a,b)=>a[0]-b[0])
   // Two hands cannot be in two places: of marks that fall together the later stays.
   return keys.filter((k,i)=>i===keys.length-1||keys[i+1][0]-k[0]>.05)
@@ -41,7 +39,7 @@ const nod=track([[0,.06],[bolts,-.02],[meetsA,-.06],[writes+.4,.02],[tears,.10],
 // The strokes of each hand that throw something: fire gathers in it before.
 const throwsOf=storm=>{
   const both=t=>[[t,0],[t,1]],one1=(t,left)=>[[t,left?1:0]],thrown=storm?BOLTS_AT:COMETS.map(t=>t-.62)
-  return [...thrown.map(t=>[t,0]),...LINES.map(t=>[t+.10,0]),...both(meetsA-.72),...one1(rushes+.37),...one1(hitA+1.27,1),...one1(hitB-.33),...one1(hitC-.33,1),...one1(pierces-.03),...(storm?one1(sweeps+.1):[...both(flames+.3),...one1(breaks+.07,1)]),...FIVES.map((t,i)=>[t+.07,i%2]),...SHOTS.filter(q=>q.s===storm).map((q,i)=>[q.from+.13,i%2]),...both(widens-1.55),...both(bursts+.05),...both((storm?dragon:bird)+.1),...both(storm?drinks+.2:reborn+.1),...LATERS.map((t,i)=>[t+.07,i%2])]
+  return [...thrown.map(t=>[t,0]),...LINES.map(t=>[t+.10,0]),...both(meetsA-.72),...FEUD.filter(f=>f.s===storm).map(({t},i)=>[t-(storm?.05:.91),i%2]),...both(widens-1.55),...both(bursts+.05),...both((storm?dragon:bird)+.1),...both(storm?drinks+.2:reborn+.1)]
 }
 const {HAND,TURN,LEAN,SWAY,LUNGE,LOOK,WIND,GRIP}=CHANNELS,LATE=.062,SIZE=1.1
 export function duelists(group,{uniforms,detail,signs},sides=[0,1]){

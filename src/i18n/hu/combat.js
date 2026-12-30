@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Újjászületés",
   summonsSummary11:"A főnix tűzoszlopban tér vissza. A sárkány kiissza a vihart.",
   summonsAct12:"A tornádó körül",
-  summonsSummary12:"Csapásról csapásra emelkednek a vihar körül, és áttörik a felhőket."
+  summonsSummary12:"Csapásról csapásra emelkednek a vihar körül, és áttörik a felhőket.",
+  summonsAct13:"A kettéhasított tó",
+  summonsSummary13:"Két sugár száguld egymás felé a tavon át. Tűzgolyók űzik a sárkányt, és az visszavág."
 }
 
 export const scenesComponents={

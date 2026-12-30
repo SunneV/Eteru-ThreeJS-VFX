@@ -20,11 +20,13 @@ varying float vDeep;
 void main(){
   vAt=position;vDeep=-(modelViewMatrix*vec4(position,1.)).z;vEye=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-  // Its corners reach further than the camera sees and must not be cut off.
+  // Its corners reach further than the camera sees and behind it. Clamped one by
+  // one they would cut the deck off over the lens along a straight line, and in a
+  // mirror much earlier: all of it is drawn at the end of the room.
   #ifdef USE_REVERSED_DEPTH_BUFFER
-    gl_Position.z=max(gl_Position.z,0.);
+    gl_Position.z=0.;
   #else
-    gl_Position.z=min(gl_Position.z,gl_Position.w*.99999);
+    gl_Position.z=gl_Position.w*.99999;
   #endif
 }`
 const vec=a=>`vec3(${a.map(v=>v.toFixed(1)).join()})`

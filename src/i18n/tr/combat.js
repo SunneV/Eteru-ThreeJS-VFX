@@ -774,7 +774,9 @@ export const scenesCatalog={
   summonsAct11:"Yeniden doğuş",
   summonsSummary11:"Anka bir ateş sütununda geri döner. Ejderha fırtınayı içer.",
   summonsAct12:"Kasırganın çevresinde",
-  summonsSummary12:"Darbe üstüne darbe fırtınanın çevresinde yükselir ve bulutları delerler."
+  summonsSummary12:"Darbe üstüne darbe fırtınanın çevresinde yükselir ve bulutları delerler.",
+  summonsAct13:"Yarılan göl",
+  summonsSummary13:"İki ışın gölü yararak birbirine doğru koşar. Ateş topları ejderhanın peşine düşer, o da karşılık verir."
 }
 
 export const scenesComponents={
