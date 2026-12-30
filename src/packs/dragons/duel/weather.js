@@ -142,7 +142,7 @@ export function weather(group,{roll,uniforms,detail,wyrm}){
     }
     // What goes off under the deck tears it open, and both fly through it.
     const opens=(t,far,quick)=>far*(1-Math.exp(-Math.max(0,T-t)*quick))
-    if(T>=last)hole.splice(0,4,0,92,-60,opens(last,TORN,TEARS));else if(T>=above-.2)hole.splice(0,4,0,84,-38,opens(above-.2,34,3)*(1-.6*eased(above+2,last-1,T)))
+    if(T>=last)hole.splice(0,4,0,92,-60,opens(last,TORN,TEARS));else if(T>=above-.2)hole.splice(0,4,0,84,-38,opens(above-.2,34,3)*(1-eased(above+2,last-1.6,T)))
     else hole.splice(0,4,0,78,-14,T<bursts?0:opens(bursts+.1,58,1.6)*(1-eased(winds-4,winds,T)))
     seen.splice(0,4,(birdAt(T,b).x+dragonAt(T,d).x)/2,(b.y+d.y)/2,(b.z+d.z)/2,T>bird&&T<last?.8:0)
     // In the pillar the lens is so near that cloud before her would lie on her body

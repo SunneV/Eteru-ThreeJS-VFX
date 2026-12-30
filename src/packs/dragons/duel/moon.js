@@ -13,6 +13,8 @@ void main(){
   vAt=position.xy*2.6;
   vec4 v=modelViewMatrix*vec4(${MOON[0].toFixed(1)},uTall,${MOON[2].toFixed(1)},1.);v.xy+=vAt*${WIDE.toFixed(1)};
   gl_Position=projectionMatrix*v;
+  // However far the lens steps back, it never leaves the picture.
+  gl_Position.z=min(gl_Position.z,gl_Position.w*.99999);
 }`
 const paint=grit+`
 varying vec2 vAt;
