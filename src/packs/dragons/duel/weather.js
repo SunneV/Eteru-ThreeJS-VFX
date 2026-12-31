@@ -27,7 +27,7 @@ import {LINES} from './water.js'
 const {take,meetsA,builds,meets,bird,dragon,slices,first,faces,cries,sweeps,swept,flames,breaks,storms,five,crash,widens,gears,bursts,reborn,drinks,again,winds,above,last,fades}=DUEL
 const DECK=72,deck={low:[-330,58,-270],high:[330,110,360],floor:DECK,tops:17,second:true,full:.30,grain:.021,quiet:1.6,tone:'glow',dark:'vec3(.0055,.0062,.0095)',pale:'vec3(.054,.074,.122)',far:300}
 const haze={tone:'glow',near:'vec3(.009,.011,.016)',away:'vec3(.026,.033,.046)',dense:.0075,shine:.0062,two:true,mid:[0,FIELD*.55],half:195}
-const spray={tone:'glow',dark:'vec3(.0180,.0230,.0310)',pale:'vec3(.110,.136,.170)',shine:.085,ends:'vec3(.94,1.,1.06)',burn:1.4,wet:true,fine:1.5,dense:1.1,tall:.9}
+const spray={dark:'vec3(.050,.066,.088)',pale:'vec3(.36,.45,.57)',shine:.12,ends:'vec3(.94,1.,1.06)',burn:.25,wet:true,fine:2.3,dense:.62,tall:.62,near:6}
 const lasts=(age,quick=7,slow=2.1)=>age<0?0:held(age/.03)*(.72*Math.exp(-age*quick)+.28*Math.exp(-age*slow))
 const WARM=new Color(1,.70,.46),EMBER=new Color(1,.44,.15),COLD=new Color(.56,.76,1),MANY=14,TORN=300,TEARS=1.4,HEART=7
 // Where the pillar of the machine strikes the clouds: between the doors, behind them.

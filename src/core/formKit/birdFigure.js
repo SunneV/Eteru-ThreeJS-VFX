@@ -178,7 +178,7 @@ const birdFlame='uniform float life;\n'+flight+quillEnd+birdSpine+`
 vec3 wayOf(float v){
   if(seat.x>2.5){
     float T=life*${S};
-    return quillAt(seat.x-3.,seat.z,seat.y,T-(.05+.08*flies(T))*v,${acts?.catches?'.12+(1.13':'.55+(.7'}+.55*trait.x)*v)+wander(life*24.-v*.8+trait.y*7.,seat.w*3.)*.55*v*v+vec3(0.,.55*v*v,0.);
+    return quillAt(seat.x-3.,seat.z,seat.y,T-(.05+.08*flies(T))*v,${acts?.catches?'.12+(.5+1.25*trait.x*trait.x':'.55+(.7+.55*trait.x'})*v)+wander(life*24.-v*.8+trait.y*7.,seat.w*3.)*${acts?.catches?'1.25*v*sqrt(v)':'.55*v*v'}+vec3(0.,.55*v*v,0.);
   }
   float T=min(life*${S},HIT),fly=flies(T),shut=1.-min(1.,openAt(0.,T)),a=seat.y;
   vec3 sway=wander(life*21.-v*.7+trait.y*7.,seat.w*3.);
@@ -196,7 +196,7 @@ vec3 wayOf(float v){
   // Pressed air glows in a cone ahead of the beak and closes round the body.
   return inWorld(vec3(cos(turned)*r,5.2-(6.4+1.6*trait.x)*v,sin(turned)*r),T-.13*v)+sway*.3*v;
 }
-float girthOf(float v){return seat.x<.5?(.30+.50*smoothstep(.1,.8,v))*(.8+.4*trait.z):seat.x<1.5?.13+.15*sin(3.1416*min(1.,v)):seat.x<2.5?.34+.4*v:(.1+.4*sin(3.1416*min(1.,.05+.95*v)))*(.7+.5*trait.z);}
+float girthOf(float v){return seat.x<.5?(.30+.50*smoothstep(.1,.8,v))*(.8+.4*trait.z):seat.x<1.5?.13+.15*sin(3.1416*min(1.,v)):seat.x<2.5?.34+.4*v:${acts?.catches?'(.05+.36*sin(3.1416*pow(min(1.,.04+.96*v),.8)))*(.4+1.0*trait.z*trait.z)':'(.1+.4*sin(3.1416*min(1.,.05+.95*v)))*(.7+.5*trait.z)'};}
 `
 const birdPower=`uniform float life,pattern;
 float powerOf(vec4 seat,vec4 trait,float v){

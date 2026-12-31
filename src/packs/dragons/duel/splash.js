@@ -43,7 +43,8 @@ float water(vec3 p,float fine){
     float thread=1.-abs(2.*c.x-1.),grain=1.-abs(2.*e.y-1.);
     crumb=.55*thread+.45*grain;push+=1.05*(thread-.62)+.55*(grain-.62);
   }
-  return (d-push*loose*(.7+.6*drawn))*.6;
+  float worn=smoothstep(.35,1.35,t*${f(G)}/up)*drawn;
+  return (d-push*loose*(.7+.6*drawn)+worn*(.35+1.5*abs(2.*b.y-1.)+.9*crumb))*.6;
 }
 void main(){
   vec3 d;vec2 way=through1(d);float to=way.y;if(to<=way.x)discard;
