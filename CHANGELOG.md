@@ -4,7 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
-## [2027.01.1] - 2027-01-01 · Storm Dragon
+## [2027.01.1] - 2026-12-31 · Storm Dragon
 
 - Try [Refraction](docs/REFRACTION.md), 25 new effects inspired by GameDev-AI. A dragon rises out of a cyclone of leaves, a steel shield catches a lance and a falling star unfolds into a swallowtail. Change the seed to vary each effect's shape and motion. Search for `gamedev-ai` to find the whole set.
 - Explore 16 [Butterflies](docs/BUTTERFLIES.md). Each flight has its own wing shape, stroke timing and landing. Search for `lepidoptera` to see the full collection.
