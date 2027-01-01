@@ -2,9 +2,10 @@ import {Vector3,Vector4} from 'three'
 import {copiesOf,surface} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {pondFrame} from './mirror.js'
-import {skim,pull} from './score.js'
+import {skim,waterPass} from './score.js'
 
 const samples=12
+const near=waterPass(1),far=waterPass(-1)
 const wake=frame+pondFrame+`
 uniform vec4 uTrace[${samples}];
 uniform vec4 uChest;
@@ -13,7 +14,7 @@ float ring(vec2 p,float t){
   float q=radius-1.391*t;
   float wall=bell(q*8.)-.336*bell((q+.141)*7.23);
   float trail=sin(q*22.)*bell((q+.112)*4.791);
-  return (.014*wall+.005*trail)*exp(-1.12*t);
+  return (.014*wall+.0043*trail)*exp(-1.29*t)*smoothstep(0.,.068,t)*(1.-smoothstep(1.13,2.38,t));
 }
 float surfaceHeight(vec2 p){
   float wind=lattice(vec3(2.42*p,uPattern+uT*.663));
@@ -23,10 +24,12 @@ float surfaceHeight(vec2 p){
   float elapsed=uT-uHit;
   if(elapsed>0.&&elapsed<3.41){
     for(int i=0;i<${samples};i++){
-      float t=elapsed-float(i)*${(pull-skim)/(samples-1)};
-      if(t<0.)break;
+      float tNear=elapsed-float(i)*${near.duration/(samples-1)};
+      if(tNear<0.)break;
+      float tFar=elapsed-${far.start-skim}-float(i)*${far.duration/(samples-1)};
       vec4 pair=uTrace[i];
-      height+=(ring(p-pair.xy,t)+ring(p-pair.zw,t))*smoothstep(0.,.086,t)*(1.-smoothstep(1.38,2.52,t))*uPower;
+      height+=ring(p-pair.zw,tNear)*uPower;
+      if(tFar>0.)height+=ring(p-pair.xy,tFar)*uPower;
     }
   }
   float d=length(p-uChest.xz);
@@ -81,7 +84,7 @@ vec3 surface(vec2 q){
   int i=min(${samples-2},int(t));
   vec4 pair=mix(uTrace[i],uTrace[i+1],t-float(i));
   vec2 root=seat.x<0.?pair.xy:pair.zw;
-  float age=max(0.,uT-uHit-q.x*${pull-skim});
+  float age=max(0.,uT-seat.y-q.x*seat.z);
   float width=(.011+.074*age+.035*sin(q.x*3.141593))*(2.*q.y-1.);
   float opening=(width+age*(.572-.288*q.x))*seat.x;
   vec2 p=root+vec2(-.128*age*uDirection,opening);
@@ -92,7 +95,7 @@ vec3 surface(vec2 q){
 const foam=frame+pondFrame+`
 vec4 paint(Hit h){
   float u=h.uv.x,v=h.uv.y;
-  float t=uT-uHit-u*${pull-skim};
+  float t=uT-h.seat.y-u*h.seat.z;
   if(t<0.||t>1.91)discard;
   float afloat=smoothstep(.0,.046,t)*(1.-smoothstep(.373,1.67,t));
   float grain=lattice(vec3(h.uv*vec2(57.,4.),uPattern+.83*uT));
@@ -102,14 +105,16 @@ vec4 paint(Hit h){
 }
 `
 
-// Two world points per instant are sufficient to drive both sides. Sample
-// the solved toes, including sway and drag, before the first frame is drawn.
+// A trace pair records equal fractions of two different contact windows.
+// Always solve at each claw's own time, including entry and release.
 export function contactTrace(actor){
   const point=new Vector3()
   return Array.from({length:samples},(_,i)=>{
-    actor.pose(skim+i*(pull-skim)/(samples-1))
+    const u=i/(samples-1)
+    actor.pose(far.start+u*far.duration)
     actor.foot(-1,point)
     const pair=new Vector4(point.x,point.z,0,0)
+    actor.pose(near.start+u*near.duration)
     actor.foot(1,point)
     pair.z=point.x;pair.w=point.z
     return pair
@@ -122,5 +127,8 @@ export function pond({group,detail,uniforms},actor){
     transparent:true,order:4})
   surface(group,{name:'Water · two capillary ridges',detail,uniforms,
     shape:crest,paint:foam,columns:detail.pick(101,65,33),rows:detail.pick(12,7,5),
-    copies:copiesOf(2,i=>[[i?1:-1,0,0,0],[0,0,0,0]]),transparent:true,order:5})
+    copies:copiesOf(2,i=>{
+      const side=i?1:-1,pass=waterPass(side)
+      return [[side,pass.start,pass.duration,0],[0,0,0,0]]
+    }),transparent:true,order:5})
 }

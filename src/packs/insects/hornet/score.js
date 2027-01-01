@@ -1,6 +1,12 @@
 import {dice} from '../../../core/formKit/recipe.js'
 
 export const water=.842,land=1.89,lift=3.97,approach=5.49,skim=6.69,pull=7.47,end=12.73
+// The forward-facing foot breaks the meniscus first. The opposite one
+// drags for longer when the insect rolls away. Times are in scene seconds.
+const pass=(start,end)=>({start,end,duration:end-start})
+const near=pass(skim,pull-.046),far=pass(skim+.057,pull)
+export const waterPass=side=>side>0?near:far
+
 export const hornet={
   form:'hornet',short:'European Hornet · Twin Wakes',element:'Nature',
   colors:['#1c1022','#dd5918','#ffd756'],

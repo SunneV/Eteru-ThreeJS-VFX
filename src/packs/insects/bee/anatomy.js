@@ -52,7 +52,7 @@ function thorax(m,detail){
 }
 
 export const jointPose=bodyFrame+`
-uniform float uSteer;
+uniform float uSteer,uLook;
 void bow(inout vec3 p,inout vec3 n,vec2 hinge,float angle){
   mat2 r=spun(angle); p.xy=hinge+r*(p.xy-hinge); n.xy=r*n.xy;
 }
@@ -71,6 +71,9 @@ void articulate(inout vec3 p,inout vec3 n,float tag){
     }
     if(tag==7.)bow(p,n,vec2(.73,-.26),-1.54*(1.-uJoints.w));
     bow(p,n,vec2(.354,.013),uJoints.y);
+    mat2 glance=spun(uLook);
+    p.xz=vec2(.354,0.)+glance*(p.xz-vec2(.354,0.));
+    n.xz=glance*n.xz;
   }
   carry(p,n);
 }

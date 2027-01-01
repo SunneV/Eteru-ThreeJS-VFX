@@ -27,6 +27,14 @@ vec3 leafPoint(float u,float v,float timeAt){
   return vec3(x*uDirection,high+roll*.216*x,z*cos(fold))*uLeaf.z+vec3(0.,${bed}*(1.-uLeaf.z),0.);
 }
 vec3 placeOnLeaf(float u,float v){return leafPoint(u,v,uT);}
+// Evaluate the deformed blade directly below airborne water. The
+// continuation outside the serrations curves away instead of clipping.
+float supportAt(vec2 xz){
+  float u=clamp((xz.x*uDirection+2.59)/5.17,.0001,.9999);
+  vec3 floorAt=placeOnLeaf(u,clamp(xz.y/halfWidth(u),-1.,1.));
+  float overhang=length(xz-floorAt.xz);
+  return floorAt.y-overhang*(.53+9.71*overhang);
+}
 `
 const shape=blade+`
 vec3 surface(vec2 q){

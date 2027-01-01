@@ -48,8 +48,22 @@ vec4 paint(Hit h){
 }
 `
 
+// The pulse reaches the shoulder hairs first and the fringe of the
+// abdomen last. Only free ends move, even in a steep turn.
+const downwash=frame+jointPose+`
+attribute float yieldAt;
+void pose(inout vec3 p,inout vec3 n){
+  float root=floor(part);
+  float gust=sin(uEffort.x-.91*abs(p.x)-.63*abs(p.z)+.86*fract(part));
+  float power=uEffort.y*yieldAt*(root==0.?1.:.34);
+  vec3 drag=vec3(-.017-.011*gust,.012*gust-.005,sign(p.z)*.012*gust-.026*uEffort.w);
+  p+=power*drag;
+  n=normalize(n+power*drag*1.94);
+  articulate(p,n,root);
+}
+`
 export function coat(s){
   bodies(s.group,{name:'Velvet collar and fringes of the tergites',detail:s.detail,
     geometry:fibres(s),uniforms:s.uniforms,side:DoubleSide,paint:hair,
-    pose:frame+jointPose+'void pose(inout vec3 p,inout vec3 n){articulate(p,n,floor(part));}'})
+    pose:downwash})
 }

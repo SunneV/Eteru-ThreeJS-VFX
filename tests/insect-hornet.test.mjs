@@ -4,7 +4,7 @@ import {Vector3} from 'three'
 import {flight,high} from '../src/packs/insects/hornet/motion.js'
 import {rig} from '../src/packs/insects/hornet/rig.js'
 import {contactTrace} from '../src/packs/insects/hornet/pond.js'
-import {land,lift,plan,pull,skim,water} from '../src/packs/insects/hornet/score.js'
+import {land,lift,plan,pull,skim,water,waterPass} from '../src/packs/insects/hornet/score.js'
 
 const seeds=[0,7,9,13,5191,14649,4294967295]
 
@@ -20,9 +20,11 @@ test('hornet holds an alternating tripod, clears the reed and draws with just th
       for(let leg=0;leg<6;leg++){
         toe.copy(uBones.value[leg*5+4]).applyMatrix3(uAttitude.value).multiplyScalar(f.scale).add(uChest.value)
         if(toe.y<water-.00001)assert.fail('under water '+t)
-        if(t>=skim&&t<=pull)assert.equal(Math.abs(toe.y-water)<1e-5,leg>=4)
+        const pass=waterPass(leg%2?1:-1)
+        const wet=leg>=4&&t>=pass.start&&t<=pass.end
+        assert.equal(Math.abs(toe.y-water)<1e-5,wet,'toe '+leg+' at '+t+' seed '+seed)
         if(t<=land||t>=lift)continue
-        const gap=toe.y-high(toe.x*own.direction,toe.z,f.stem)
+        const gap=toe.y-high(toe.x*own.direction,toe.z,f)
         if(gap<-.00001)assert.fail('through reed '+t)
         if(gap<.00001){
           if(last[leg].y===1){
@@ -44,14 +46,30 @@ test('the two ripples start at the world positions of the toes and survive a see
     const points=contactTrace(actor)
     actor.pose(11.671)
     points.forEach((v,i)=>{
-      actor.pose(skim+i*(pull-skim)/(points.length-1))
+      const far=waterPass(-1),near=waterPass(1),u=i/(points.length-1)
+      actor.pose(far.start+u*far.duration)
       actor.foot(-1,a)
+      actor.pose(near.start+u*near.duration)
       actor.foot(1,b)
       assert.deepEqual(v.toArray(),[a.x,a.z,b.x,b.z])
       assert.ok(Math.abs(a.y-water)<1e-5&&Math.abs(b.y-water)<1e-5)
       assert.ok(b.z-a.z>.54)
     })
     assert.deepEqual(contactTrace(actor),points)
+  }
+})
+
+test('the free reed tip follows the stem with a delay, the two contacts straddle the skim',()=>{
+  const front=waterPass(1),back=waterPass(-1)
+  assert.equal(front.start,skim)
+  assert.equal(back.end,pull)
+  assert.ok(front.end<back.end-.03&&front.start<back.start-.03)
+  for(const seed of seeds){
+    const sample=flight(plan(seed),1)
+    const impact=sample(land+.058,{}),returning=sample(lift+.162,{}),quiet=sample(lift+2.01,{})
+    assert.ok(impact.stem<0&&impact.curl>.05)
+    assert.ok(returning.curl<-.037)
+    assert.ok(Math.abs(quiet.curl)<.009)
   }
 })
 

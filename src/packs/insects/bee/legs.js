@@ -43,6 +43,7 @@ function corbicula(detail,seed){
 
 const skeleton=frame+bodyFrame+`
 uniform vec3 uBones[30];
+uniform vec4 uBaskets;
 void pose(inout vec3 p,inout vec3 n){
   int i=int(seat.x)*5+(part>3.?1:int(part));
   vec3 start=uBones[i],arm=uBones[i+1]-start;
@@ -50,11 +51,15 @@ void pose(inout vec3 p,inout vec3 n){
   vec3 z=cross(y,x)*seat.y;
   float width=.78+.12*seat.z;
   if(part>=6.){
-    float size=pow(max(.006,uTools.x*(1.+seat.y*uBias)),.33333);
+    float packedLoad=seat.y>0.?uBaskets.x:uBaskets.y;
+    float sweep=seat.y>0.?uBaskets.z:uBaskets.w;
+    float size=pow(max(.006,packedLoad*(1.+seat.y*uBias)),.33333);
     vec3 anchor=vec3(0.,.575,.062);
     p=anchor+(p-anchor)*size;
     p.xz*=.91+.108*sin(10.*p.y+uPattern)*sin(p.x*14.+p.z*10.);
     p.x+=.107*(p.y-.65);
+    p.x*=1.+.044*sweep;
+    p.z-=.094*sweep*(p.z-.062);
   }else if(part<4.)p.xz*=width;
   p=start+x*p.x+arm*p.y+z*p.z;
   n=normalize(mat3(x,y/max(.08,length(arm)),z)*n);

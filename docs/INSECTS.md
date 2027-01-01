@@ -16,7 +16,7 @@ planned species separately from the animated studies.
 
 | Insect | Landing | Walking | Preparation | Takeoff | In flight |
 | --- | ---: | --- | --- | ---: | --- |
-| [Honeybee](../src/packs/insects/bee/flight.js) | 2.48 | 2.64–3.86 | Pollen sweeps at 4.53 and 5.51, compression at 5.98 | 6.48 | Loaded bank from 7.42 |
+| [Honeybee](../src/packs/insects/bee/flight.js) | 2.48 | 2.64–3.86 | Alternating pollen transfers near 4.48 and 5.46, compression at 5.98 | 6.48 | Loaded bank from 7.42 |
 | [Ladybird](../src/packs/insects/ladybird/motion.js) | 1.48 | 3.13–5.38 | Cases at 5.63, fans at 6.36 | 7.90 | Bank from 9.02 |
 | [Hornet](../src/packs/insects/hornet/motion.js) | 1.89 | 2.23–3.53 | Wings open at 3.53 | 3.97 | Dive from 5.49, skim from 6.69 to 7.47 |
 
@@ -28,8 +28,13 @@ saturate at the carrying limit. Compare at the same seed and clock time.
 The [motion helpers](../src/shared/meadow/motion.js) combine a directed
 route with springs sampled at 240 Hz. Precomputed tracks keep scrubbing
 and LOD changes repeatable. The leg chains solve contact against the
-moving perch. The hornet's [two wakes](../src/packs/insects/hornet/pond.js)
-sample the solved toe paths. Its [reflected image](../src/packs/insects/hornet/mirror.js)
+moving perch. The [bee's combs](../src/packs/insects/bee/forage.js)
+transfer grains into each basket separately. The forefeet catch the
+bloom first and the loaded hind legs leave last. On the ladybird the
+body rolls onto each supporting tripod before the other feet lift.
+The hornet's [two wakes](../src/packs/insects/hornet/pond.js)
+sample the solved toe paths at two distinct times. The nearer foot touches
+57 ms earlier and leaves 46 ms earlier. Each spray inherits its own toe's speed. Its [reflected image](../src/packs/insects/hornet/mirror.js)
 uses the same pose and is clipped to the water. Wingbeats are slowed
 for readability. The units are artistic and the flight does not solve
 aerodynamics.
@@ -40,12 +45,27 @@ the insects and to the [standalone studies](../src/packs/meadow/runtime.js).
 The latter have their own timing, cameras and seed recipes. They can
 play independently of the insect pack.
 
+Three [outer petals](../src/shared/meadow/cornflower/release.js) inherit the
+pose and velocity of the corolla at their individual release times. They
+turn in air even after the supporting stem swings the other way. The
+[dew solver](../src/shared/meadow/blade/release.js) compares local braking
+with capillary hold. Light impacts can leave beads attached. In the rain,
+the first drop rolls into the second one. A [crown](../src/packs/meadow/crown.js)
+spreads over the bent surface. Each of its eleven crests holds a leading
+bead until its own release. Lower detail levels remove the secondary
+spray first and keep these same eleven paths. At 6.724 s the
+[remaining water](../src/packs/meadow/lens.js) leaves the tip with its last
+supported velocity, just before the blade recoils.
+
 ## Watching a motion
 
 Run `npm run review:insects` and open either page in `build/insect-review/`.
 Both pages play on entry and loop automatically. The buttons under the
-canvas start a motion at normal speed. Detail buttons start at quarter speed.
-Use `Pełny cykl` to play from the beginning. Camera choices include film,
+canvas start a motion at normal speed. Six detail buttons per study choose
+the [macro camera](../scripts/insect-review/macro.js) at quarter speed.
+The camera lifts over the dew for the walking shot and leaves extra room
+for the wing stroke on narrow screens. Choose `Pełny cykl` to return to
+the full film. Other angles include the
 side, top, underside and orbit. Drag to inspect any angle.
 
 | Local review URL | Entry point |
@@ -54,6 +74,8 @@ side, top, underside and orbit. Drag to inspect any angle.
 | `insekty.html#5190/5190/1/1/chodzenie` | Alternating tripods on the leaf |
 | `insekty.html#5191/5191/1/1/detal-dwie-smugi` | Both wakes at quarter speed |
 | `kwiaty.html#5192/5192/1/1/lot-pylku` | Pollen release |
+| `kwiaty.html#5192/5192/1/1/detal-lot-platkow` | Detached outer petals |
+| `kwiaty.html#5193/5193/1/1/detal-oderwanie` | The tip sheds the last bead |
 | `kwiaty.html#5193/5193/1/1/detal-korona-wody` | Splash crown at quarter speed |
 | `insekty.html#5189/5189/1/2` | Two loads just before the bee pushes off |
 

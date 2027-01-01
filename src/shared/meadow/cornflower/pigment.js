@@ -22,10 +22,18 @@ vec4 paint(Hit h){
   float rib=u*4.81+.16*sin(4.*s+h.seat.x)+.26*grain;
   float channel=ink(fract(rib)-.5,.034);
   float fibre=lattice(vec3(78.*u,5.*s,h.seat.w));
-  float vein=(.176*channel+.117*fibre)*smoothstep(.13,.74,s);
+  float fork=abs(fract(rib)-.5);
+  float branch=ink(abs(fork-.17-.78*fract(s*2.7+.23*grain)),.041);
+  float vein=(.187*channel+.137*fibre+.081*branch)*smoothstep(.13,.74,s);
   float rim=ink(1.-s,.014)+.55*ink(1.-abs(u),.027);
-  float age=smoothstep(uDuration-1.074+.15*h.trait.z,uDuration-.083,uT);
-  float height=.43*grain+.24*s+.19*h.trait.w+.131-age;
+  float age=smoothstep(uDuration-1.203+.283*h.trait.z,uDuration-.186+.097*h.trait.z,uT);
+  float breakup=lattice(vec3(3.127*u,5.16*s,h.seat.x));
+  float height=.238*grain+.206*breakup+.21*s+.11*h.trait.w+.189-age;
+  if(h.trait.w>1.){
+    float index=h.trait.w-2.;
+    float fade=smoothstep(uDuration-.952+.103*index,uDuration-.184+.049*index,uT);
+    height=.256*grain+.143*breakup+.118*s+.147*h.trait.z+.298-fade;
+  }
   if(h.pos.y<.012||height<0.||uBloom.y<.01)discard;
   float shine=fresnel(h.normal,h.view,3.);
   vec3 root=vec3(.009,.002,.048),inkBlue=vec3(.024,.043,.382);
@@ -38,6 +46,8 @@ vec4 paint(Hit h){
   c*=.18+.55*keyed(h.normal)+.18*s;
   c*=shade(h.pos)*mix(.63+.3*s,.79+.21*s,h.seat.y);
   c*=.81+.19*cos(2.84*u+1.4*h.seat.w);
+  c*=1.-.172*ink(s-.977,.018)-.21*ink(abs(u)-.942,.037);
+  c+=mix(vec3(.067,.029,.175),tip,.36)*vein*fibre;
   c+=vec3(.21,.42,.76)*(.129*shine+.145*rim+.242*gloss(h.normal,h.view,42.));
   float flash=bell(6.*(uT-uHit-.12-.31*s));
   c+=mix(uGlow,vec3(.43,.64,1.),s)*(.13+.22*channel)*flash*uPower;

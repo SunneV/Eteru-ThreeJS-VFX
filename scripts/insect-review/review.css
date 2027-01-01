@@ -126,7 +126,7 @@ footer{padding:20px 0 35px;border-top:1px solid #29383e;font-size:13px;color:var
  .screen:fullscreen{grid-template-rows:1fr auto auto}
  aside{border:0;border-top:1px solid var(--edge)}
  nav{gap:13px;font-size:12px}header{padding-inline:3%}
- #moments{grid-template-columns:repeat(4,1fr)}
+ #moments{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:600px){
  header{height:auto;min-height:59px;gap:12px;padding:10px 4%}
@@ -141,7 +141,7 @@ footer{padding:20px 0 35px;border-top:1px solid #29383e;font-size:13px;color:var
  small,.caption{font-size:10px;letter-spacing:.099em}
  .caption{left:15px;top:17px}
  #full{top:9px;right:10px;padding:5px}
- #camera button{padding:7px 9px;font-size:11px}
+ #camera button{padding:7px 7px;font-size:11px}
  #quick{padding:9px 6px;gap:4px}
  #quick button{padding:10px 1px;font-size:clamp(10px,2.77vw,12px);border-radius:8px;overflow-wrap:normal}
  .transport{display:grid;grid-template-columns:38px 32px 32px 1fr 60px;gap:5px;padding:6px 14px 14px}
@@ -168,4 +168,4 @@ footer{padding:20px 0 35px;border-top:1px solid #29383e;font-size:13px;color:var
  #quick{grid-template-columns:.79fr 1fr 1fr}
  #quick #cycle{grid-row:span 2}
  #quick button{font-size:11px;padding:8px 0}
- .title small{font-size:8px;letter-spacing:.06em}.jump{padding-inline:7px;gap:4px;white-space:nowrap}aside{padding:15px}#camera button{padding:7px 6px}.transport{padding-inline:7px}.brand{font-size:12px}nav{gap:8px;font-size:11px}h1{font-size:36px}}
+ .title small{font-size:8px;letter-spacing:.06em}.jump{padding-inline:7px;gap:4px;white-space:nowrap}aside{padding:15px}#camera button{padding:7px 5px;font-size:10px}.transport{padding-inline:7px}.brand{font-size:12px}nav{gap:8px;font-size:11px}h1{font-size:36px}}

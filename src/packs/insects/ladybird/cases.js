@@ -27,7 +27,7 @@ vec3 surface(vec2 q){
   float vibration=.018*sin(uEffort.x-.46+q.x*.93)*uTools.w;
   p.yz=spun(.413*spread)*p.yz;
   p.xy=spun(-1.221*spread-vibration)*p.xy;
-  p.xz=spun(-.635*spread+.056*uEffort.z*signZ)*p.xz;
+  p.xz=spun(spread*(-.635+.056*uEffort.z*signZ))*p.xz;
   p+=axis;
   p.z*=signZ*uWidth;
   return world(p);
@@ -45,24 +45,32 @@ float spot(vec3 p,float x,float angle,float radius){
 vec4 paint(Hit h){
   vec3 p=vault(h.uv),n=h.normal,v=h.view;
   float side=h.seat.x;
-  float core=spot(p,.257,.0,.194);
-  float mark=min(core,spot(p,.081,.975,.162));
-  mark=min(mark,spot(p,-.47,.503,.202));
-  mark=min(mark,spot(p,-.769,1.205,.178));
+  float variation=.007*sin(uPattern*.91);
+  float core=spot(p,.257,.0,.194+variation);
+  float mark=min(core,spot(p,.081+variation,.975,.162-variation));
+  mark=min(mark,spot(p,-.47,.503+variation,.202+variation));
+  mark=min(mark,spot(p,-.769+variation,1.205,.178));
   float d=lattice(p*53.+uPattern);
   float pores=lattice(p*128.+uPattern);
-  float burin=smoothstep(.716,.83,pores)*(1.-smoothstep(.23,1.,length(fwidth(p*128.))));
+  float detail=1.-smoothstep(.012,.036,length(fwidth(p)));
+  vec2 pore=vec2(27.*p.x-.81*p.z,19.*p.z+1.69*p.y-1.6*p.x)+.58*(d-.5);
+  pore.y+=.19*sin(floor(pore.x)*16.42+uPattern);
+  float groove=length(fract(pore)-.5);
+  float burin=detail*(1.-smoothstep(.017,.168,groove))*(.36+.64*pores);
+  float poreLip=detail*ink(abs(groove-.147),.057);
   float black=1.-smoothstep(-.012,.013,mark+.012*(d-.48));
   float edge=smoothstep(1.5,1.73,(1.-abs(h.uv.y*2.-1.))*1.734);
   float inside=smoothstep(.495,.507,h.uv.y);
   float hinge=1.-smoothstep(.004,.04,p.z);
-  vec3 ink=vec3(.003,.002,.006);
+  vec3 blackSpot=vec3(.003,.002,.006);
   float warm=.19+.13*sin(uPattern+p.x*2.7+side*.12)+.45*edge;
   vec3 pigment=mix(uBody,uGlow,warm*.126)*vec3(.824,.68,.78);
   float textureBand=.5+.5*sin(p.z*191.+10.*p.x+2.7*d);
   float faint=lattice(p*9.+uPattern);
-  pigment*=.81+.116*d+.096*pores+.034*textureBand+.115*faint-.284*burin;
-  pigment=mix(pigment,ink,black*.998);
+  pigment*=.81+.116*d+.096*pores+.034*textureBand+.115*faint-.32*burin+.135*poreLip;
+  float halo=ink(abs(mark-.022),.025);
+  pigment*=1.-.103*halo;
+  pigment=mix(pigment,blackSpot,black*.998);
   pigment*=1.-.38*hinge;
   pigment=mix(pigment,pigment*.35+vec3(.213,.043,.007),inside);
   vec3 reflection=reflect(-v,n);
@@ -77,6 +85,10 @@ vec4 paint(Hit h){
   c+=vec3(.62,.82,1.)*.28*sky(n,v)*(.54+.46*d);
   c+=vec3(1.,.959,.86)*(shine*.604+edgeLight*(.073+.341*backlit(n)))*(1.-.55*inside);
   c+=vec3(.244,.026,.008)*edge*(1.-black);
+  float film=.5+.5*cos(24.*dot(n,v)+3.*p.x-5.*p.z+uPattern);
+  float line=ink(abs(dot(reflection,normalize(vec3(-.26,.91,.34)))-.75),.038);
+  c+=mix(vec3(.33,.56,.91),vec3(.71,.55,.39),film)*(.058*line+.091*edgeLight)*(.67+.33*d);
+  c*=1.-.074*burin;
   return vec4(c,1.);
 }
 `

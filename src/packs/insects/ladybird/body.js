@@ -68,7 +68,10 @@ vec4 paint(Hit h){
   if(partId==0.){
     float side=smoothstep(.22,.62,abs(p.z));
     float seams=pow(.5+.5*cos(p.x*45.9+1.23+1.8*p.z*p.z),3.);
-    c=c*(.74-.13*seams)+side*vec3(.143,.064,.023)*seams;
+    float ridge=pow(.5+.5*cos(p.x*45.9+.616+1.8*p.z*p.z),6.);
+    float channel=ink(abs(p.y+.091+.036*sin(p.x*5.)),.015);
+    c=c*(.86-.43*seams)+side*vec3(.212,.104,.029)*ridge;
+    c+=side*vec3(.136,.071,.021)*channel*(.61+.28*grain);
     c+=vec3(.018,.012,.033)*smoothstep(.0,.13,p.y);
   }
   return vec4(c,1.);
@@ -77,7 +80,10 @@ vec4 paint(Hit h){
 const jointPaint=light+`
 vec4 paint(Hit h){
   vec3 hue=mix(vec3(.017,.011,.019),vec3(.117,.044,.014),smoothstep(.5,.91,h.rest.y));
-  return vec4(lacquer(h,hue,51.),1.);
+  float band=ink(abs(h.rest.y-.86),.064);
+  vec3 c=lacquer(h,hue,51.)+vec3(.173,.063,.021)*band;
+  c+=vec3(.187,.147,.089)*fresnel(h.normal,h.view,2.1);
+  return vec4(c,1.);
 }
 `
 export function body({group,detail,uniforms}){

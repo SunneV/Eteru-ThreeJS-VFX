@@ -38,6 +38,23 @@ test('ladybird feet hold alternating tripods, then clear the rebound under every
   }
 })
 
+test('the centre of mass alternates with planted tripods and the shell stays closed on the walk',()=>{
+  for(const seed of seeds){
+    const p=plan(seed),sample=flight(p,1)
+    let peak=-Infinity,trough=Infinity
+    for(let i=0;i<200;i++){
+      const f=sample(3.21+i/100,{})
+      peak=Math.max(peak,f.bank)
+      trough=Math.min(trough,f.bank)
+      assert.ok(Math.max(f.left,f.right)<.013)
+      const phase=f.walk%1
+      if(phase>.19&&phase<.26)assert.ok(f.z>0)
+      if(phase>.69&&phase<.76)assert.ok(f.z<0)
+    }
+    assert.ok(peak>.048&&trough<-.048)
+  }
+})
+
 test('a heavier beetle depresses the leaf more and cannot climb as fast',()=>{
   for(const seed of seeds){
     const own=plan(seed),light=flight(own,.4),heavy=flight(own,1.6)

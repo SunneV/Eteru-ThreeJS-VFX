@@ -5,6 +5,8 @@ import {versionsOf} from '../src/catalog/versions.js'
 import {records} from '../src/packs/insects/list.js'
 import {choreographedPack} from '../src/core/choreography/catalog.js'
 import {forms} from '../src/packs/insects/runtime.js'
+import {discHeight} from '../src/shared/meadow/cornflower/support.js'
+import {contact,passes} from '../src/packs/insects/bee/forage.js'
 import {flight} from '../src/packs/insects/bee/flight.js'
 import {rig} from '../src/packs/insects/bee/rig.js'
 import {disc,land,lift} from '../src/packs/insects/bee/score.js'
@@ -35,7 +37,7 @@ test('tarsi meet the flower without skating and do not tunnel during rebound',()
       const t=land-.32+i/60,f=pose(t)
       for(let leg=0;leg<6;leg++){
         toe.copy(uBones.value[leg*5+4]).applyMatrix3(uAttitude.value).multiplyScalar(f.scale).add(uChest.value)
-        const gap=toe.y-(disc+f.stem-.112*(toe.x**2+toe.z**2))
+        const gap=toe.y-discHeight(disc,f,toe.x*plan.direction,toe.z)
         if(gap<-.00001)assert.fail('tunnel at '+t+' seed '+seed)
         if(t<land+1.4||t>lift||(leg>>1)===1)continue
         const reach=leg<2?.59:-.69,side=leg%2?1:-1,z=(leg<2?.46:.644)*side
@@ -64,6 +66,38 @@ test('two sweeps pack the baskets before the downstroke, independent of seed and
       const beat=sample(lift+.046,{})
       assert.ok(beat.drive>.99&&Math.abs(Math.cos(beat.phase)+1)<1e-5)
     }
+  }
+})
+
+test('feet meet the moving head in order and the full hind legs push off last',()=>{
+  assert.equal(contact(land-.072,0),1)
+  assert.ok(contact(land-.072,1)<1&&contact(land-.072,1)>contact(land-.072,2))
+  assert.equal(contact(lift+.057,2),1)
+  assert.ok(contact(lift+.057,0)<contact(lift+.057,1)&&contact(lift+.057,1)<1)
+  for(const seed of seeds){
+    const plan=forms.honeybee.plan(seed)
+    const {pose,uniforms:{uBones,uAttitude,uChest}}=rig(plan,flight(plan)),p=new Vector3()
+    for(const t of [land-.069,land-.033,land,lift+.023,lift+.052]){
+      const f=pose(t)
+      for(let leg=0;leg<6;leg++){
+        if(contact(t,leg>>1)<1)continue
+        p.copy(uBones.value[leg*5+4]).applyMatrix3(uAttitude.value).multiplyScalar(f.scale).add(uChest.value)
+        assert.ok(Math.abs(p.y-discHeight(disc,f,p.x*plan.direction,p.z))<1e-5)
+      }
+    }
+  }
+})
+
+test('the two combs exchange support, pulses and grains follow the loaded leg',()=>{
+  for(const seed of seeds){
+    const plan=forms.honeybee.plan(seed),sample=flight(plan),pass=passes(plan.rhythm)
+    const a=sample(pass.near,{}),b=sample(pass.far,{})
+    assert.ok(a.near>a.far&&a.brushNear>.99&&a.brushFar<.5)
+    assert.ok(b.brushFar>.99&&b.brushNear<.5)
+    assert.ok(a.sway<0&&b.sway>0)
+    assert.ok(sample(pass.followNear,{}).near>b.near&&sample(pass.followFar,{}).far>a.far)
+    assert.ok(Math.abs(a.slopeZ-b.slopeZ)>.01)
+    assert.ok(Math.abs(sample(lift+1.6,{}).slopeX)<.002)
   }
 })
 

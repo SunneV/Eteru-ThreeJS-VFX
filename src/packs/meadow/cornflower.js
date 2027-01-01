@@ -3,6 +3,8 @@ import {motes,copiesOf} from '../../core/formKit/parts.js'
 import {dice} from '../../core/formKit/recipe.js'
 import {frame} from '../../core/choreography/variation.js'
 import {joint,track,smooth,bell,hz} from '../../shared/meadow/motion.js'
+import {discHeight} from '../../shared/meadow/cornflower/support.js'
+import {departures} from '../../shared/meadow/cornflower/release.js'
 import {flower} from '../../shared/meadow/cornflower/bloom.js'
 import {bloom,stemHeight as bed} from './list.js'
 
@@ -46,14 +48,15 @@ function cloud(s,follow){
     const burst=rng.chance(.69),angle=rng.range(0,2*Math.PI),r=.894*Math.sqrt(rng.next())
     const plume=Math.floor((angle+own.pattern)*1.273)
     const phase=Math.sin(plume*4.717)
-    const t=burst?hit+.089+.154*r+.069*phase+rng.range(-.049,.087):rng.range(1.91,7.84)
+    const front=.159+r*(.083+.148*own.direction*Math.cos(angle))
+    const t=burst?hit+front+.036*phase+rng.range(-.023,.047):rng.range(1.91,7.84)
     const v=(burst?1:.36)*power
     follow(t,f);follow(t-.012,a)
     const c=Math.cos(f.lean),d=Math.sin(f.lean)
-    const x=r*Math.cos(angle),z=r*Math.sin(angle),y=bed+f.stem-.116*r*r
+    const x=r*Math.cos(angle),z=r*Math.sin(angle),y=discHeight(bed,f,x*own.direction,z)
     const gust=own.direction*(1.41+1.362*own.path+.83*phase)*v
     const vx=(a.lean-f.lean)*bed/.012
-    const vy=(f.stem-a.stem)/.012
+    const vy=(y-discHeight(bed,a,x*own.direction,z))/.012
     return [[(c*x-d*y)*own.size,(c*y+d*x)*own.size,z*own.size,t],
       [gust+.371*vx+x*1.25,1.01+.391*vy+v*(.74+.719*phase+rng.range(.17,2.78)),1.481*z+rng.range(-.78,.78),rng.next()]]
   })
@@ -62,16 +65,19 @@ function cloud(s,follow){
 }
 
 export function oscillation(p,power){
-  const fold=joint(),tilt=joint(),{hit,duration}=bloom
-  return track(duration,{stem:0,lean:0},(t,f)=>{
+  const fold=joint(),tilt=joint(),bank=joint(),roll=joint(),{hit,duration}=bloom
+  const lastGust=departures(p,duration)[0].time-.144
+  return track(duration,{stem:0,lean:0,slopeX:0,slopeZ:0},(t,f)=>{
     const breeze=.028*Math.sin(t*3.23*p.rhythm+p.pattern)
-    const gust=power*bell((t-hit+.213)*5.31)
+    const gust=power*(bell((t-hit+.213)*5.31)+.462*bell((t-lastGust)*6.37))
     if(Math.round(t*hz)===Math.ceil(hit*hz)){
       fold.kick(1.13*power)
       tilt.kick(.732*p.direction*power)
     }
     f.stem=fold.step(breeze-.188*gust,144,6.12,p.size)
     f.lean=tilt.step(-p.direction*(.055+breeze*1.971+.188*gust),78,4.047,p.size)
+    f.slopeX=bank.step(-.47*f.lean*p.direction-.16*gust+.028*Math.sin(p.pattern+t*4.9),157,7.23,p.size)
+    f.slopeZ=roll.step(.041*Math.cos(t*3.1+p.pattern)-.087*gust*Math.sin(p.pattern),83,5.91,p.size)
   })
 }
 
@@ -80,13 +86,13 @@ export default function show(s){
   s.uniforms.uChest={value:new Vector4(0,0,0,0)}
   axis.scale.setScalar(s.own.size)
   s.group.add(axis)
-  const open=flower({...s,group:axis,base:s.group},follow,bed)
+  const open=flower({...s,group:axis,base:s.group},follow,bed,1.19+.23*s.own.path)
   cloud(s,follow)
   return t=>{
     const f=follow(t,state),pulse=bell((t-s.hit-.135)*6)
     s.group.visible=open(t,f)
     axis.rotation.z=f.lean
-    s.light.intensity=(1.03+2.36*pulse)*smooth(0,.82,t)*(1-smooth(s.duration-1.42,s.duration-.1,t))
+    s.light.intensity=(1.03+1.67*pulse)*smooth(0,.82,t)*(1-smooth(s.duration-1.42,s.duration-.1,t))
     s.light.position[0]=-Math.sin(f.lean)*(bed+f.stem)*s.own.size
     s.light.position[1]=Math.cos(f.lean)*(bed+f.stem)*s.own.size
     s.picture.hush*=.23

@@ -4,7 +4,7 @@ import {dice} from '../../../core/formKit/recipe.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {crystal} from '../../../shared/meadow/blade/dew.js'
 import {pondFrame} from './mirror.js'
-import {skim,pull,water} from './score.js'
+import {waterPass,water} from './score.js'
 
 const gravity=12.8
 const drops=frame+pondFrame+`
@@ -25,8 +25,10 @@ const rings=frame+pondFrame+`
 vec3 surface(vec2 q){
   float age=clamp(uT-seat.w,.0,.913);
   vec2 dir=unitAt(q.x*turn);
-  float radius=age*(.893+.311*seat.z)+(.047*q.y-.021)+.034;
-  float y=.008+.041*seat.z*sin(q.y*3.141593)*exp(-age*3.71);
+  float angle=turn*q.x;
+  float drift=.014*sin(3.*angle+seat.w*3.)+.026*sin(2.*angle-seat.y*12.);
+  float radius=age*(.863+.316*seat.z+drift)+(.038*q.y-.019)+.032;
+  float y=.008+.033*seat.z*sin(q.y*3.141593)*exp(-age*4.2);
   vec2 p=seat.xy+radius*dir;
   return vec3(p.x,water+y,p.y);
 }
@@ -35,33 +37,36 @@ const ripple=frame+pondFrame+`
 vec4 paint(Hit h){
   float age=uT-h.seat.w;
   if(age<0.||age>.913)discard;
-  float fade=(1.-smoothstep(.095,.752,age))*smoothstep(.0,.069,age);
-  float grain=sin(21.*h.uv.x+uPattern+5.22*age);
+  float fade=(1.-smoothstep(.082,.614,age))*smoothstep(.0,.069,age);
+  float grain=sin(turn*3.*h.uv.x+uPattern+5.22*age+h.seat.w*7.);
+  float intact=1.-.61*smoothstep(.03,.37,age)*smoothstep(.06,.68,-grain);
   float rim=sin(3.141593*h.uv.y);
   float w=(1.-smoothstep(.68,.921,shore(h.pos.xz)))*(.76+.221*grain);
   vec3 c=mix(vec3(.021,.161,.218),vec3(.69,.979,1.),rim);
-  return vec4(c,rim*fade*w*h.seat.z*.432);
+  return vec4(c,rim*fade*w*h.seat.z*.306*intact);
 }
 `
 
 // A re-entry ring starts at the end of that droplet's parabolic path.
 // The first sprays define the largest beads and survive detail changes.
 export function spray({group,recipe,uniforms,detail,power},actor){
-  const rng=dice(recipe.seed,699),toe=new Vector3()
-  const ringsCount=detail.pick(27,16,6)
+  const rng=dice(recipe.seed,699),toe=new Vector3(),prior=new Vector3()
+  const ringsCount=detail.pick(21,13,6)
   const returns=[]
   const shots=copiesOf(detail.pick(212,113,47),i=>{
     const side=i%2?1:-1
-    const front=rng.next()
-    const time=i%4===0?skim+.121*front:i%4===1?pull-.098*front:skim+(pull-skim)*front
+    const pass=waterPass(side),front=rng.next(),wave=(i>>1)%5
+    const time=wave===0?pass.start+.113*front:wave===1?pass.end-.119*front:pass.start+pass.duration*front
+    actor.pose(time-.017)
+    actor.foot(side,prior)
     actor.pose(time)
     actor.foot(side,toe)
     const mass=i<ringsCount?rng.range(.78,1.14):rng.range(.31,.77)
     const radius=.051*mass
     const strength=Math.sqrt(power)
-    const vx=-rng.range(.31,2.921)*strength*uniforms.uDirection.value
-    const vy=rng.range(.849,3.669)*strength*(1.-.18*mass)
-    const vz=side*rng.range(.149,1.814)*strength
+    const vx=-rng.range(.31,2.79)*strength*uniforms.uDirection.value+.096*(toe.x-prior.x)/.017
+    const vy=rng.range(.849,3.61)*strength*(1.-.18*mass)+.147*(prior.y-toe.y)/.017
+    const vz=side*rng.range(.149,1.814)*strength+.12*(toe.z-prior.z)/.017
     const age=2*vy/gravity
     if(i<ringsCount)returns.push([toe.x+age*vx,toe.z+age*vz,mass,time+age])
     return [[toe.x,toe.z,radius,time],[vx,vy,vz,water]]

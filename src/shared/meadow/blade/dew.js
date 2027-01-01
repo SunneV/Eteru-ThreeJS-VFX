@@ -2,7 +2,7 @@ import {SphereGeometry} from 'three'
 import {bodies,copiesOf} from '../../../core/formKit/parts.js'
 import {dice} from '../../../core/formKit/recipe.js'
 import {frame} from '../../../core/choreography/variation.js'
-import {smooth,clamp} from '../motion.js'
+import {beadSeats,release} from './release.js'
 import {blade} from './leaf.js'
 
 const pose=blade+`
@@ -21,13 +21,28 @@ void pose(inout vec3 p,inout vec3 n){
     at.x+=uDirection*spray*away*.71*cos(197.*seat.z+trait.z);
   }
   float alive=1.-smoothstep(.41,.669,age);
-  float pinch=exp(-age*7.)*sin(age*31.);
+  float held=1.-smoothstep(.0,.095,age);
+  float flatten=smoothstep(-.156,-.091,uT-seat.w)*(1.-smoothstep(-.091,-.04,uT-seat.w));
+  float pull=smoothstep(-.078,.012,uT-seat.w)*held;
+  float wobble=sin(uT*(22.-36.*seat.z)+11.*u+uPattern);
+  float pinch=.14*exp(-age*6.)*sin(age*36.)+.25*pull-.126*flatten;
+  pinch+=held*(.024+.23*abs(uLeaf.x))*wobble;
+  at.x+=uDirection*seat.z*held*(.53*uLeaf.x+.048*wobble);
   float split=seat.z<.034?smoothstep(0.,.042,age):1.;
   float radius=seat.z*alive*uLeaf.z*split;
-  float high=.795+.352*smoothstep(.0,.11,age)+.17*pinch;
-  p.y*=high;n.y/=high;
-  p.xz*=1.08-.11*pinch;
-  p=at+(p+vec3(0.,.627,0.))*radius;
+  // A low ejection may land again before the serrated edge. Follow its
+  // slope across the blade, then curve the constraint away past the rim.
+  if(age>0.&&alive>0.){
+    float top=supportAt(at.xz);
+    float wet=smoothstep(.0,.048,top-at.y);
+    pinch-=.224*wet;
+    at.y=max(at.y,top);
+  }
+  float high=.82+.18*smoothstep(.0,.134,age)+pinch;
+  vec3 axes=vec3(inversesqrt(high),high,inversesqrt(high));
+  p*=axes;n=normalize(n/axes);
+  p.y+=mix(.69*high,.82,smoothstep(.0,.09,age));
+  p=at+p*radius;
 }
 `
 export const water=frame+`
@@ -55,44 +70,11 @@ vec4 water(Hit h){
 
 export const crystal=water+`vec4 paint(Hit h){return water(h);}`
 
-// Project neighbouring beads apart along each edge once, before
-// sampling the launch velocities. The large bead owns the positive tip.
-export function beadSeats(seed,count,at){
-  const rng=dice(seed,817)
-  const seats=Array.from({length:count},(_,i)=>({
-    u:i?rng.range(.074,.92):.89,
-    v:i?(i%2?1:-1)*rng.range(.726,.961):.344,
-    radius:i?rng.range(.034,.102):.191,
-    leave:at+rng.range(.0,.068),
-    sideways:i?rng.range(-.46,.69):1.13
-  }))
-  const gap=(a,b)=>1.13*(a.radius+b.radius)/5.17
-  for(const sign of [-1,1]){
-    const edge=seats.slice(1).filter(d=>d.v*sign>0).sort((a,b)=>a.u-b.u)
-    for(let i=1;i<edge.length;i++){
-      const left=edge[i-1],right=edge[i]
-      right.u=Math.max(right.u,left.u+gap(left,right))
-    }
-    let next=sign>0?seats[0]:null
-    for(let i=edge.length-1;i>=0;i--){
-      const dot=edge[i]
-      dot.u=Math.min(dot.u,next?next.u-gap(dot,next):.932)
-      next=dot
-    }
-  }
-  return seats
-}
-
-// Launch from the same material point with the local velocity of the
-// recoiling blade. After release the support point no longer pulls the drop.
-export function beads({group,detail,own,uniforms,recipe,hit},sample,delay=.09){
-  const seats=beadSeats(recipe.seed,own.count,hit+delay)
+export function beads({group,detail,own,uniforms,recipe,hit},sample){
+  const seats=release(beadSeats(recipe.seed,own.count),sample,hit)
   const copies=copiesOf(own.count,i=>{
-    const {u,v,radius,leave,sideways}=seats[i]
-    const x=5.17*u-2.59,wing=.718*smooth(.83,2.46,x)
-    const a=sample(leave,{}),b=sample(leave+.004,{})
-    const speed=((b.stem-a.stem)*(1+.274*x)+(b.curl-a.curl)*wing)/.004
-    return [[u,v,radius,leave],[a.stem,a.curl,clamp(.89*speed+.82,1.18,4.35),sideways]]
+    const {u,v,radius,leave,stem,curl,speed,sideways}=seats[i]
+    return [[u,v,radius,leave],[stem,curl,speed,sideways]]
   })
   const geometry=new SphereGeometry(1,detail.pick(24,16,8),detail.pick(18,10,6))
   bodies(group,{name:'Dew · beads released by the returning blade',detail,uniforms,geometry,copies,pose,paint:crystal,

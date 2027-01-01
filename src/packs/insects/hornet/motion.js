@@ -1,9 +1,10 @@
 import {joint,track,route,hz,smooth,clamp,bell,mix} from '../../../shared/meadow/motion.js'
-import {water,end,skim,pull,approach,land,lift} from './score.js'
+import {water,end,skim,pull,approach,land,lift,waterPass} from './score.js'
 
 export const walkLength=.891,perchStart=-1.321
 export const centre=x=>-1.09+.062*x
-export const high=(x,z,sag)=>2.097-.047*(x+1.23)-.034*(x+1.23)**2+.104*(z-centre(x))**2+sag*(1+.238*x)
+export const high=(x,z,f)=>2.097-.047*(x+1.23)-.034*(x+1.23)**2+.104*(z-centre(x))**2
+  +f.stem*(1+.238*x)+f.curl*smooth(-1.37,.93,x)
 
 function routeOverPond(p,mass){
   const k=p.path,z=(p.layout-1)*.172,rest=water+p.size*(.946-.074*mass)
@@ -26,7 +27,7 @@ function routeOverPond(p,mass){
 }
 
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,rate:0,phase:0,flex:0,
-  plant:0,walk:0,stem:0,tuck:0,bob:0,fold:0,drive:0,power:0,sway:0,drag:0,reach:0,
+  plant:0,walk:0,stem:0,curl:0,tuck:0,bob:0,fold:0,drive:0,power:0,sway:0,drag:0,reach:0,
   tilt:0,tip:0,rudder:0,lash:0,leg:0,head:0,feel:0,buzz:0,reed:0,dip:0}
 
 function attitude(mass,p){
@@ -43,7 +44,8 @@ function attitude(mass,p){
     f.yaw=yaw.step(heading+f.plant*.048*Math.sin(step),423,26*mass,mass)
     f.rate=(f.yaw-lastYaw)*hz
     const bankGoal=clamp(across+.106*f.rate,-.671,.671)*(1-.91*f.reach)
-    f.bank=bank.step(mix(bankGoal,.052*Math.sin(step),f.plant),272,17*mass,mass)
+      +.088*bell((t-skim+.039)*12.8)-.104*bell((t-pull+.124)*9.3)
+    f.bank=bank.step(mix(bankGoal,.082*Math.sin(step+.71)*smooth(.0,.13,f.walk)*(1-smooth(1.87,2,f.walk)),f.plant),272,17*mass,mass)
     const angle=.065-thrust+.133*climb+clamp(.069*vy,-.22,.157)+.079*touch
     f.pitch=pitch.step(mix(angle,-.064+.036*Math.cos(step),f.plant),251,19,mass)
     // The thorax initiates each change. The waist carries the first two
@@ -65,7 +67,7 @@ function attitude(mass,p){
 }
 
 function touchdown(mass){
-  const twig=joint(),thorax=joint()
+  const twig=joint(),thorax=joint(),blade=joint()
   return (t,f)=>{
     const press=bell((t-lift+.128)*12.14)
     const stride=smooth(2.226,3.526,t)
@@ -81,6 +83,9 @@ function touchdown(mass){
     const load=smooth(land-.021,land+.111,t)*(1-smooth(lift-.04,lift+.071,t))
     const bob=Math.sin(f.walk*4*Math.PI)
     f.stem=twig.step(-.168*mass*load*(1+.91*press+.146*bob),163,5.81,mass)
+    // Only the free end lags. The impulse travels into the thin point,
+    // leaving a decaying ripple after the feet have let go.
+    f.curl=.809*(blade.step(f.stem,178,11.38,.997)-f.stem)
     f.bob=thorax.step(-.094*press-.029*bob,396,21,mass)
   }
 }
@@ -88,20 +93,22 @@ function touchdown(mass){
 export function flight(p,power){
   const mass=.663+.39*p.load*power,route=routeOverPond(p,mass),aim=[0,0,0,0]
   const turn=attitude(mass,p),bow=joint(),trail=joint(),spar=joint(),film=joint()
-  const brace=touchdown(mass)
+  const brace=touchdown(mass),far=waterPass(-1),near=waterPass(1)
   const sample=track(end,rest,(t,f)=>{
     brace(t,f)
     const brake=.207*(mass-.746)*smooth(pull,pull+.431,t)*(1-smooth(10.43,12.05,t))
       +.226*(mass-.817)*smooth(lift,lift+.413,t)*(1-smooth(4.53,5.36,t))
     route(t-brake,aim)
     f.reach=smooth(skim-.401,skim,t)*(1-smooth(pull,pull+.225,t))
-    f.drag=trail.step(f.reach*smooth(skim-.053,skim+.181,t),198,14,mass)
-    f.dip=bow.step(-.069*mass*bell((t-skim+.008)*12),414,13)
+    const bowWave=bell((t-skim+.008)*15)+.69*bell((t-far.start-.019)*19)
+    const release=.5+.5*(1-smooth(near.end-.037,near.end+.043,t))
+    f.drag=trail.step(f.reach*release*smooth(skim-.035,far.start+.116,t),198,14,mass)
+    f.dip=bow.step(-.057*mass*bowWave,414,13)
     const hum=8.61*p.rhythm*t+p.pattern,air=1.-f.reach
     f.buzz=Math.sin(hum*1.41)
     f.x=mix(aim[0]+air*.043*Math.sin(hum),perchStart+.5*walkLength*f.walk,f.plant)
-    f.z=mix(aim[2]+.066*air*Math.cos(hum*.855),centre(f.x)+.026*Math.sin(f.walk*Math.PI*2),f.plant)
-    const perch=high(f.x,f.z,f.stem)+p.size*.703+f.bob
+    f.z=mix(aim[2]+.066*air*Math.cos(hum*.855),centre(f.x)+.047*Math.sin(f.walk*Math.PI*2),f.plant)
+    const perch=high(f.x,f.z,f)+p.size*.703+f.bob
     f.y=mix(aim[1]+f.dip+.041*air*f.buzz+.022*Math.sin(hum),perch,f.plant)
     f.scale=p.size*smooth(.28,1.01,t)*(1-smooth(11.71,end-.1,t))
     // Clear the rebound before the first steep bank.

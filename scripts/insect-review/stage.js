@@ -15,7 +15,7 @@ export function study(canvas,manual,{render,camera:rail}){
   controls.minDistance=1.6
   controls.maxDistance=28
   controls.autoRotateSpeed=1.02
-  let studies=[],settings,shot='film',dirty=true,stacked=false
+  let studies=[],settings,focus,shot='film',dirty=true,stacked=false
   controls.addEventListener('change',()=>{dirty=true})
   controls.addEventListener('start',()=>{
     shot='manual'
@@ -50,7 +50,8 @@ export function study(canvas,manual,{render,camera:rail}){
     }
     dirty=true
   }
-  function load(preset,seed,power,compare){
+  function load(preset,seed,power,compare,focusAt){
+    focus=focusAt
     for(const {root,tick} of studies){
       tick.dispose?.()
       disposeTree(root)
@@ -88,8 +89,10 @@ export function study(canvas,manual,{render,camera:rail}){
   function frame(t,elapsed,playing){
     if(shot==='orbit')controls.update(elapsed)
     if(!playing&&!dirty)return
-    if(shot==='film'){
-      const {eye,aim,lens,fitLens}=rail.frame(settings,t/settings.duration)
+    if(shot==='film'||shot==='macro'){
+      const framing=rail.frame(settings,t/settings.duration)
+      if(shot==='macro')focus(t,framing)
+      const {eye,aim,lens,fitLens}=framing
       controls.target.fromArray(aim)
       const fit=Math.max(studies.length===2?1.054:1,fitLens/camera.aspect)
       camera.position.fromArray(eye).sub(controls.target).multiplyScalar(fit).add(controls.target)

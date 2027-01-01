@@ -3,7 +3,7 @@ import {buildGeometry} from '../../core/geometry/attributes.js'
 // Tapered, swept fibres. The normal belongs to the coat rather than the
 // ribbon face, so a change of view never makes the silhouette sparkle.
 export function strands(rng,detail){
-  const position=[],normal=[],part=[],index=[]
+  const position=[],normal=[],part=[],yieldAt=[],index=[]
   function tuft(x,y,z,nx,ny,nz,length,id){
     const i=part.length,a=rng.next()*Math.PI*2
     const width=rng.range(.003,.0088)*detail.pick(1,1.33,1.69)
@@ -17,10 +17,11 @@ export function strands(rng,detail){
     position.push(x+(u-.61*drift)*l,y+(v-.112)*l,z+w*l)
     for(let k=0;k<5;k++){
       part.push(tag)
+      yieldAt.push(k<2?0:k<4?.27:1)
       normal.push(nx+.15*toss,ny,nz)
     }
     index.push(i,i+1,i+2,i+1,i+3,i+2,i+2,i+3,i+4)
   }
-  const finish=()=>buildGeometry({position:[position,3],normal:[normal,3],part:[part,1]},index)
+  const finish=()=>buildGeometry({position:[position,3],normal:[normal,3],part:[part,1],yieldAt:[yieldAt,1]},index)
   return {tuft,finish}
 }

@@ -1,17 +1,19 @@
 import insects from '../../src/packs/insects/pack.js'
 import meadow from '../../src/packs/meadow/pack.js'
-import flight from '../../src/packs/insects/runtime.js'
-import flora from '../../src/packs/meadow/runtime.js'
+import flight,{forms as insectsByForm} from '../../src/packs/insects/runtime.js'
+import flora,{forms as plantsByForm} from '../../src/packs/meadow/runtime.js'
 import {records as animals} from '../../src/packs/insects/list.js'
 import {records as plants} from '../../src/packs/meadow/list.js'
 import * as bugs from './catalogue.js'
 import * as leaves from './plants.js'
+import {closeUp} from './macro.js'
 import {study} from './stage.js'
 import {validSeed,cueKey,studyLink,readLink} from './links.js'
 
 const garden=document.documentElement.dataset.book==='meadow'
 const [pack,records,runtime,{pages,collection}]=garden?[meadow,plants,flora,leaves]:[insects,animals,flight,bugs]
 
+const forms=garden?plantsByForm:insectsByForm
 const get=id=>document.getElementById(id)
 const seed=get('seed'),time=get('time'),speed=get('speed'),weight=get('weight')
 const play=get('play'),full=get('full'),screen=get('screen')
@@ -30,22 +32,27 @@ function run(on){
   play.setAttribute('aria-label',on?'Pauza':'Odtwórz')
   get('icon').setAttribute('d',on?'M8 5v14m8-14v14':'M6 5l12 7-12 7Z')
 }
+function syncClock(){
+  time.value=String(t)
+  get('clock').textContent=fixed(t)+' / '+line(record.duration)
+  const phase=page.phases.findLast(([at])=>at<=t)[1]
+  if(phase!==previousPhase)get('phase').textContent=previousPhase=phase
+}
 function jump(at){
   t=Math.min(record.duration,Math.max(0,at))
-  time.value=String(t)
+  syncClock()
   stage.refresh()
 }
 function draw(now){
   const dt=last?Math.min(.08,(now-last)/1000):0
   last=now
   if(!document.hidden){
-    if(playing)t=(t+dt*Number(speed.value))%record.duration
+    if(playing){
+      t=(t+dt*Number(speed.value))%record.duration
+      syncClock()
+    }
     stage.frame(t,dt,playing)
-    time.value=String(t)
-    get('clock').textContent=fixed(t)+' / '+line(record.duration)
-    const phase=page.phases.findLast(([at])=>at<=t)[1]
-    if(phase!==previousPhase)get('phase').textContent=previousPhase=phase
-    get('status').hidden=true
+    if(!get('status').hidden)get('status').hidden=true
   }
   requestAnimationFrame(draw)
 }
@@ -62,7 +69,8 @@ function change(){
   screen.classList.toggle('paired',paired)
   get('sync').hidden=get('captions').hidden=!paired
   get('marks').hidden=weight.hidden=paired
-  stage.load(active,value,Number(weight.value),paired)
+  const focus=closeUp(record.form,forms[record.form].plan(value))
+  stage.load(active,value,Number(weight.value),paired,focus)
   currentSeed=value
   address()
 }
@@ -72,11 +80,17 @@ function address(){
 function playFrom(at,rate,name=''){
   action=name
   address()
+  if(name.startsWith('detal-'))selectCamera('macro')
+  else if(!name||get('camera').querySelector('[data-shot=macro][aria-pressed=true]'))selectCamera('film')
   jump(at)
   speed.value=rate
   last=0
   run(true)
   if(screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
+}
+function selectCamera(name){
+  stage.view(name)
+  mark(name)
 }
 function cues(id,items,rate){
   const row=get(id)
@@ -111,8 +125,7 @@ function open(id,number,power=1,views=1,start=''){
   cues('motions',page.motions,'1')
   cues('moments',page.moments,'.25')
   change()
-  stage.view('film')
-  mark('film')
+  selectCamera('film')
   speed.value=paired?'.25':'1'
   const jumpTo=[...document.querySelectorAll('[data-cue]')].find(button=>button.dataset.cue===start)
   if(jumpTo)jumpTo.click()
@@ -161,7 +174,7 @@ function bind(){
   get('next').onclick=()=>{run(false);jump(t+1/60)}
   time.oninput=()=>{run(false);jump(Number(time.value))}
   speed.onchange=()=>run(true)
-  for(const button of shots)button.onclick=()=>{stage.view(button.dataset.shot);mark(button.dataset.shot)}
+  for(const button of shots)button.onclick=()=>selectCamera(button.dataset.shot)
   get('seeds').onsubmit=e=>{e.preventDefault();change()}
   seed.oninput=()=>seed.setCustomValidity('')
   get('dice').onclick=()=>{

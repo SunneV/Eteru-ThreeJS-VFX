@@ -16,6 +16,11 @@ export const cuticle=eyes+`vec4 paint(Hit h){
     float seam=.64+.36*smoothstep(.025,.168,min(band,1.-band));
     c=lacquer(h,dye*seam,53.)+trim*uGlow*.42;
     c*=.62+.38*smoothstep(.075,.32,abs(p.x+.397));
+    float textureScale=1.-smoothstep(.009,.031,length(fwidth(p)));
+    float fibre=sin(203.*p.y+52.*p.x+5.9*noise);
+    float vent=length(vec2((band-.11)*5.31,(p.y+.069)*33.41));
+    c*=1.+.117*textureScale*fibre-.77*(1.-smoothstep(.23,.66,vent));
+    c+=uGlow*.124*ink(vent-.596,.062)*smoothstep(.128,.261,abs(p.z));
   }else if(shellPart==0.||shellPart==2.){
     float neck=smoothstep(.018,.21,abs(p.x-.39));
     float nap=lattice(p*vec3(28.,71.,61.)+uPattern);
@@ -25,7 +30,11 @@ export const cuticle=eyes+`vec4 paint(Hit h){
   }else{
     float amber=shellPart==1.?.071:shellPart==7.?.21:.055;
     c=lacquer(h,dark+uBody*amber*(.55+noise),41.);
-    if(shellPart==6.)c+=uBody*.26*ink(fract(p.x*27.)-.23,.068)*smoothstep(1.08,1.25,p.x);
+    if(shellPart==6.){
+      float ring=ink(fract((p.x-.311*p.y)*23.)-.25,.109);
+      c*=1.-.53*ring;
+      c+=uBody*.42*ring*smoothstep(1.04,1.22,p.x);
+    }
   }
   return vec4(c*(.88+.23*noise),1.);
 }

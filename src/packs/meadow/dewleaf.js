@@ -5,7 +5,7 @@ import {leaf} from '../../shared/meadow/blade/leaf.js'
 import {beads} from '../../shared/meadow/blade/dew.js'
 import {dew} from './list.js'
 import {rain} from './rain.js'
-import {contactLight} from './lens.js'
+import {contactLight,release} from './lens.js'
 
 export function plan(seed){
   const rng=dice(seed,269)
@@ -24,9 +24,10 @@ export function bounce(p,power){
     const impact=Math.round(t*hz)
     if(impact===Math.ceil(first*hz))bend.kick(-1.54*power)
     if(impact===Math.ceil(hit*hz))bend.kick(-5.83*power)
+    if(impact===Math.ceil((hit+release)*hz)+1)tip.kick(1.056*Math.cbrt(power))
     const tail=Math.max(0,t-hit)
     const weight=.082*power*(1-Math.exp(-tail*13))*Math.exp(-tail*1.72)
-    const hem=.128*bell((t-6.428)*3.76)*p.path
+    const hem=.128*bell((t-hit-release+.297)*3.76)*p.path
     f.stem=bend.step(.041*breeze-weight-hem,167,5.83,p.size)
     f.curl=tip.step(.923*f.stem+.106*breeze+.023*Math.sin(t*7.9)-hem,98,5.11,p.size)
     f.reach=smooth(.028,1.086,t)*(1-smooth(duration-1.58,duration-.031,t))
@@ -40,10 +41,11 @@ export default function show(s){
   s.group.add(axis)
   const stage={...s,group:axis}
   leaf(stage,contactLight)
-  beads(stage,sample,.207)
-  rain(stage,sample)
+  beads(stage,sample)
+  const water=rain(stage,sample)
   return t=>{
     const f=sample(t,state),pulse=bell((t-s.hit-.163)*8.)
+    water(t)
     values.set(f.stem,f.curl,f.reach,100)
     s.group.visible=f.reach>.0001
     s.light.intensity=(1.03+2.18*pulse)*f.reach

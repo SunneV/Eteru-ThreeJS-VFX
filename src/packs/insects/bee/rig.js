@@ -1,4 +1,6 @@
 import {Euler,Matrix3,Matrix4,Vector3,Vector4} from 'three'
+import {discHeight} from '../../../shared/meadow/cornflower/support.js'
+import {contact} from './forage.js'
 import {disc} from './score.js'
 import {stepPhase} from '../../../shared/meadow/motion.js'
 import {solve} from '../armature.js'
@@ -14,33 +16,35 @@ function legs(own){
       const sign=i%2?1:-1,k=i>>1,a=5*i
       const hip=bones[a],knee=bones[a+1],ankle=bones[a+2],heel=bones[a+3],tip=bones[a+4]
       const hind=k===2,fore=k===0,reach=hind?-.69:fore?.59:-.024
-      const brush=k===1?f.brush:0
+      const brush=k===1?(sign>0?f.brushNear:f.brushFar):0
+      const share=(sign>0?f.near:f.far)*(1+sign*own.bias)
       const swing=stepPhase(f.walk,k,sign)
       const behind=1-(Math.floor(f.walk)+swing)*.5
       const toe=reach+.09*sign-(hind?.153:.292)*behind,z=(.46+.092*k)*sign
       // Track one point on the moving disc while the body leans to feed.
       const x=.949*toe-.315*z,w=.315*toe+.949*z
-      const pad=disc+f.stem-.112*(x*x+w*w)+.115*Math.sin(swing*Math.PI)
+      const pad=discHeight(disc,f,x,w)+.115*Math.sin(swing*Math.PI)
       perch.set(x-f.x,pad-f.y,w-f.z).applyMatrix3(back).multiplyScalar(1/Math.max(.7,f.scale))
-      const trail=hind?.42:fore?.025:.23
+      const trail=hind?.398+.069*share:fore?.025:.23
       const flutter=.037*Math.sin(t*7.9+sign+3*k+own.pattern)
-      foot.set(reach-trail-f.leg*(hind?.58:.19),-.57-.089*k-.15*f.load*Number(hind)+flutter,
-        sign*(.28+.134*k+flutter)+(.08+.072*k)*f.pendulum)
+      foot.set(reach-trail-f.leg*(hind?.58:.19),-.57-.089*k-.157*share*Number(hind)+flutter,
+        sign*(.28+.134*k+flutter)+(.081+.072*k)*f.pendulum*(hind?.971+share*.294:.8))
       // A foot cannot pass through the rebounding flower. Project it onto
       // the moving disc along world up, blending into free flight above it.
-      foot.lerp(perch,f.plant)
+      foot.lerp(perch,contact(t,k))
       if(brush>.001){
         const shin=sign>0?26:21
         axis.copy(bones[shin]).lerp(bones[shin+1],.72)
         axis.x+=.107
         axis.z+=sign*.122
         foot.lerp(axis,brush)
-        foot.y+=.063*Math.sin(brush*Math.PI)
+        foot.y+=.098*Math.sin(brush*Math.PI)
+        foot.z+=sign*.083*Math.sin(brush*Math.PI)
       }
       if(f.scale>.7){
         axis.copy(foot).applyMatrix3(rotation).multiplyScalar(f.scale)
         const r2=(axis.x+f.x)**2+(axis.z+f.z)**2
-        const clearance=axis.y+f.y-disc-f.stem+.112*r2
+        const clearance=axis.y+f.y-discHeight(disc,f,axis.x+f.x,axis.z+f.z)
         if(r2<2.1&&clearance<0)foot.add(bend.set(0,-clearance/f.scale,0).applyMatrix3(back))
       }
       hip.set(.246-.23*k,-.186,sign*(.162+.025*k))
@@ -62,8 +66,8 @@ function legs(own){
 export function rig(own,follow){
   const rotation=new Matrix3(),euler=new Euler(),matrix=new Matrix4()
   const feet=legs(own),f={},chest=new Vector4(),joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
-  const spar=new Vector3()
-  const uniforms={uFlex:{value:spar},uAttitude:{value:rotation},uChest:{value:chest},uJoints:{value:joints},uEffort:{value:effort},uSteer:{value:0},
+  const spar=new Vector3(),baskets=new Vector4()
+  const uniforms={uBaskets:{value:baskets},uLook:{value:0},uFlex:{value:spar},uAttitude:{value:rotation},uChest:{value:chest},uJoints:{value:joints},uEffort:{value:effort},uSteer:{value:0},
     uTools:{value:tools},uBones:{value:feet.bones}}
   function pose(t){
     follow(t,f)
@@ -74,6 +78,8 @@ export function rig(own,follow){
     chest.set(f.x*own.direction,f.y,f.z,f.scale)
     joints.set(f.tail,f.nod,f.feel,f.feed)
     uniforms.uSteer.value=f.steer
+    uniforms.uLook.value=f.look
+    baskets.set(f.near,f.far,f.brushNear,f.brushFar)
     spar.set(f.flex,f.bend,f.effort)
     effort.set(f.phase,f.drive,f.spread,f.bank)
     tools.set(f.load,f.stem,f.brush,f.plant)
@@ -84,7 +90,7 @@ export function rig(own,follow){
     const i=sign>0?26:21
     limb.subVectors(feet.bones[i+1],feet.bones[i]).normalize()
     across.set(-limb.y,limb.x,0).normalize().cross(limb)
-    const reach=.062+.152*Math.cbrt(f.load*(1+sign*own.bias))
+    const reach=.062+.152*Math.cbrt((sign>0?f.near:f.far)*(1+sign*own.bias))
     return out.copy(feet.bones[i]).lerp(feet.bones[i+1],.575).addScaledVector(across,-sign*reach)
       .applyMatrix3(rotation).multiplyScalar(f.scale).add(chest)
   }

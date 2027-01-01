@@ -6,6 +6,7 @@ import {pondFrame} from './mirror.js'
 // in motion.js. Only the free margins flutter. Curl them away on takeoff.
 const frameOfReed=frame+pondFrame+`
 uniform vec4 uPerch;
+uniform float uPerchTip;
 vec3 reach(float u,float v){
   float x=4.4*u-3.46;
   float width=1.054*pow(max(0.,sin(3.141593*u)),.532)*(1.118-.297*u);
@@ -13,6 +14,7 @@ vec3 reach(float u,float v){
   float r=v*width;
   float z=-1.09+.062*x+r;
   float y=2.097-.047*(x+1.23)-.034*(x+1.23)*(x+1.23)+.104*r*r+uPerch.x*(1.+.238*x);
+  y+=uPerchTip*smoothstep(-1.37,.93,x);
   y+=.043*sin(17.16*u-3.34*uT+uPattern)*smoothstep(.751,1.,abs(v));
   y+=away*(.228*r*r-.785*u);
   z-=away*(1.64*u+.71*r);
@@ -59,7 +61,11 @@ vec4 paint(Hit h){
   vec3 shade=vec3(.003,.026,.023);
   vec3 c=mix(shade,vec3(.129,.301,.068),.41*dappling+.24*grain+.31*u+.14*abs(v));
   if(h.uv.y>.5)c=mix(c,vec3(.012,.138,.076),.32);
-  c=mix(c,vec3(.379,.488,.103),.78*mainRib+.31*rim+.124*fibres);
+  float thread=ink(fract(vein*1.76+.15*dappling)-.5,.049);
+  float gleam=ink(abs(v)-.054*(1.-.713*u),.015);
+  c=mix(c,vec3(.379,.488,.103),.78*mainRib+.32*rim+.152*fibres);
+  c*=.83+.146*dappling+.132*grain-.233*gleam;
+  c+=vec3(.044,.094,.035)*thread*(.31+.66*dappling);
   c*=vec3(.26,.39,.43)+vec3(.93,.88,.62)*keyed(n);
   c+=vec3(.215,.249,.113)*(.337*gloss(n,h.view,37.)+.162*fresnel(n,h.view,3.));
   vec3 dist=h.pos-uChest.xyz;
@@ -72,7 +78,7 @@ vec3 surface(vec2 q){
   float u=q.y,v=2.*q.x-1.;
   float curve=sin(u*1.573);
   float wind=.083*sin(3.16*uT+4.*u+trait.w)+.083*dot(vec2(seat.x,seat.y),breeze);
-  float gust=wind+uPond.y*.57;
+  float gust=wind+uPond.y*(.496+.12*trait.y)+.034*sin(uT*6.+trait.w)*u;
   vec3 tip=vec3(seat.x*(1.218+.491*trait.y)+gust,seat.z,seat.y*.821);
   float width=seat.w*(.236+.764*sin(3.14159*u))*(1.-pow(u,7.));
   vec3 p=vec3(-2.84,water,-1.19)+vec3(.1*trait.z,0.,.32*trait.x);

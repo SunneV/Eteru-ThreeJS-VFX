@@ -17,7 +17,8 @@ vec3 enamel(Hit h,vec3 pigment,float rough){
   float g=lattice(h.rest*116.+uPattern);
   float grit=lattice(h.rest*34.);
   float pits=smoothstep(.71,.91,g);
-  n=normalize(n+.064*(cellular3(floor(h.rest*165.))-.5));
+  float detail=1.-smoothstep(.008,.025,length(fwidth(h.rest)));
+  n=normalize(n+.052*detail*(cellular3(floor(h.rest*152.))-.5));
   float light=keyed(n),edge=fresnel(n,v,2.52);
   vec3 c=pigment*(.749+.198*grit+.218*g-.33*pits)*(.19+.872*light);
   float lobe=gloss(n,v,rough)*(.681+.319*grit);
@@ -47,7 +48,11 @@ vec3 bands(Hit h,float segment){
   vec3 c=enamel(h,dye,101.);
   float seam=ink(fract(u-.203*notch)-.367,.018);
   float vent=length(vec2((fract(u)-.56)*7.42,(a+.137)*11.3));
-  c*=1.-.622*(1.-smoothstep(.384,.526,vent));
+  float collar=ink(abs(vent-.52),.132);
+  float hairs=sin(151.*a+7.*fleck+5.33*u);
+  c*=1.-.702*(1.-smoothstep(.384,.526,vent))+.053*hairs;
+  c+=vec3(.195,.082,.021)*collar;
+  c*=1.-.181*ink(abs(fract(u)-.941),.034);
   c+=vec3(.29,.146,.018)*lap*(.164+.24*fill);
   c+=vec3(.19,.097,.022)*seam;
   return c;
@@ -98,6 +103,9 @@ vec4 paint(Hit h){
   float ring=ink(h.rest.y-.89,.056);
   vec3 dye=mix(vec3(.052,.006,.003),uBody,.225*smoothstep(.27,.76,h.rest.y)+.349*ring);
   dye=mix(dye,umber(),.857*smoothstep(1.63,2.76,h.part+h.rest.y*.4));
-  return finishImage(h,vec4(lacquer(h,dye,67.),1.));
+  vec3 c=lacquer(h,dye,67.);
+  float wet=1.-smoothstep(.0,.17,abs(h.pos.y-water));
+  c+=vec3(.542,.78,.924)*wet*(.61*fresnel(h.normal,h.view,2.1)+.52*gloss(h.normal,h.view,62.));
+  return finishImage(h,vec4(c,1.));
 }
 `

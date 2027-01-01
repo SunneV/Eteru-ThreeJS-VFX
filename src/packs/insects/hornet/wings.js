@@ -45,23 +45,28 @@ vec4 paint(Hit h){
   float slope=abs(dot(n,eye));
   float grain=lattice(vec3(h.uv*vec2(69.,18.),uPattern));
   float stripe=sin(53.*s-12.*v+7.*slope);
-  float shift=.13*s+.18*v+.74*slope+.022*grain+.019*stripe;
+  float membrane=sin(159.*v+25.7*s+3.46*grain+1.23*sin(s*36.));
+  float shift=.19*s+.26*v+.82*slope+.034*grain+.029*stripe+.012*membrane;
   vec3 spectrum=.5+.5*cos(turn*(vec3(.23,.621,.811)+shift));
   float beam=gloss(n,eye,117.)+.461*sky(n,eye);
   float sun=keyed(n),edge=1.-slope;
   vec3 honeycomb=mix(vec3(.33,.041,.002),vec3(.981,.546,.121),.47+.51*sun);
-  vec3 bronze=mix(honeycomb,vec3(.66,.728,.84)*spectrum,.082+.294*s+.071*grain);
+  vec3 bronze=mix(honeycomb,vec3(.66,.728,.84)*spectrum,.096+.33*s+.092*grain);
   float rib=ink(min(v,1.-v),.013+.023*(1.-v)*(1.-s));
   vec2 veinUV=vec2(s*(.966+.034*s),v+.108*s*sin(3.14*v));
   float vein=cells(veinUV,hind);
-  float line=ink(vein,.0127-.0081*s);
+  float line=ink(vein,.0155-.0083*s);
+  float relief=ink(vein-(.024-.01*s),.0064);
+  float crease=ink(abs(v-.351)-.006,.012);
+  float panel=ink(vein-.051-.012*sin(s*18.),.015);
   float node=1.-smoothstep(.72,1.04,length((h.uv-vec2(.65,.044))*vec2(19.,14.)));
   float skeleton=max(node,max(line,rib));
-  vec3 gold=mix(umber(),uBody,.114+.163*sun);
+  vec3 gold=mix(umber(),uBody,.055+.067*sun);
   vec3 c=mix(bronze,gold,skeleton);
-  c+=mix(vec3(.63,.874,1.),uGlow,.739)*(.374*ink(vein-.011,.0029)+.422*rib)*sun;
+  c*=.93+.057*membrane+.109*grain-.079*panel;
+  c+=mix(vec3(.63,.874,1.),uGlow,.659)*(.411*relief+.416*rib+.107*crease)*sun;
   c+=vec3(.986,.94,.879)*beam*(.62+.37*edge)+.036*stripe*uGlow;
-  float alpha=.31+.126*sun+.13*edge+.087*grain+.431*skeleton+.256*beam;
+  float alpha=.265+.112*sun+.14*edge+.083*grain+.556*skeleton+.256*beam+.119*relief;
   return finishImage(h,vec4(c,min(.961,alpha)));
 }
 `

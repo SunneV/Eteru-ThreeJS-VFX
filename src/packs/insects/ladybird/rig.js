@@ -12,7 +12,8 @@ function tripod(p){
     const stride=walkLength*((cycles+swing)/p.steps-1)
     const x=(.549-.574*row)*p.size+stride
     const z=(.47+.173*Math.sin(row*1.95))*side*p.size
-    const ground=leafHeight(x,z,f.stem)+.114*Math.sin(swing*Math.PI)
+    const lift=Math.sin(swing*Math.PI)
+    const ground=leafHeight(x,z,f.stem)+(.136+.019*(1-row))*lift
     const scale=Math.max(.67,f.scale)
     planted.set(x-f.x,ground-f.y,z-f.z).applyMatrix3(back).multiplyScalar(1/scale)
     hip.set(.292-.278*row,-.043,side*.244)
@@ -27,13 +28,17 @@ function tripod(p){
       if(gap<0)toe.add(bend.set(0,-gap/scale,0).applyMatrix3(back))
     }
     heel.copy(toe)
-    heel.y+=.136
-    heel.x+=.12*(row-1)+.068*(1-f.plant)
+    // Roll the pads up behind the lifting toe and reach forward before
+    // planting it. The tip remains locked during the support phase.
+    const roll=lift*(1-2*swing)
+    heel.y+=.136+.047*lift+.043*roll
+    heel.x+=.12*(row-1)+.068*(1-f.plant)+.083*roll
     heel.z-=.067*side
     bend.set(.81-.87*row,.18,.98*side)
     solve(hip,knee,heel,bend,axis,.297+.028*row,.335+.023*row)
     pad.copy(heel).lerp(toe,.68)
-    pad.z+=side*.036
+    pad.z+=side*(.036+.035*lift)
+    pad.y+=.027*roll
   }
 }
 
