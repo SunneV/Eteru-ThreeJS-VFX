@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Cèdre du col",
   fx5188Title:"Pin sylvestre",
   insects:"Insectes",
-  fx5189Title:"Abeille mellifère · Corbeilles à pollen"
+  fx5189Title:"Abeille mellifère · Corbeilles à pollen",
+  fx5190Title:"Coccinelle à sept points · Rosée du matin",
+  fx5191Title:"Frelon européen · Double sillage",
+  flowersAndLeaves:"Fleurs et feuilles",
+  fx5192Title:"Bleuet · Pollen au vent",
+  fx5193Title:"Feuille dentée · Goutte de pluie"
 }
 
 export const filters={

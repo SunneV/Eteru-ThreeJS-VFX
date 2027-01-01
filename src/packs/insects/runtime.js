@@ -4,8 +4,10 @@ import {play} from '../../core/choreography/stage.js'
 import {varyStage} from '../../core/choreography/variation.js'
 import {records} from './list.js'
 import * as honeybee from './bee/stage.js'
+import * as ladybird from './ladybird/stage.js'
+import * as hornet from './hornet/stage.js'
 
-export const forms={honeybee}
+export const forms={honeybee,ladybird,hornet}
 
 function render(group,recipe){
   const record=records[recipe.variant]??records[0],form=forms[record.form]

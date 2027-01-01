@@ -13,9 +13,13 @@ export function choreographedPack({key,cat=key,title,first,records,tags}){
   const recordOf=s=>records[s.variant]??records[0]
   function preset(record,variant){
     const {short,name,element,keywords,duration,colors,hit,point,previewAt,echoes=[],phases}=record
+    // Interleaved collections own stable IDs per score. Older packs keep
+    // their contiguous block and their existing variant numbers.
+    const id=first===undefined?record.id:first+variant
+    if(!Number.isSafeInteger(id)||id<1)throw Error('Missing catalog ID for '+short)
     const strikes=[[hit,1.2,point,'impact'],...echoes].sort((a,b)=>a[0]-b[0])
     return {
-      id:first+variant,cat,kind:key,variant,short,name,element,inspiration:title,
+      id,cat,kind:key,variant,short,name,element,inspiration:title,
       scaleTag:record.scale??'epic',keywords:record.reference?record.reference+' '+keywords:keywords,colors:[...colors],duration,loop:false,size:1,energy:1,mods:[],previewAt,
       contacts:strikes.map(([t,power,spot,type])=>({at:t/duration,type,power,span:.2,x:spot[0],y:spot[1],point:[...spot]})),
       phases:phases.map(([t,label])=>[t/duration,label])

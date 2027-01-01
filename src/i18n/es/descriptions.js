@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Amplios pisos de acículas se equilibran sobre el tronco curvado por los vientos de montaña.",
   fx5188:"Sobre el tronco cobrizo y retorcido por el viento se mecen mechones de acículas verdeazuladas.",
   fx5189:"Una abeja se posa en un aciano y recoge polen en las cestas de sus patas traseras.",
-  fx5189Part2:"Al alzar el vuelo, el tallo se endereza y unos granos dorados flotan en el aire."
+  fx5189Part2:"Al alzar el vuelo, el tallo se endereza y unos granos dorados flotan en el aire.",
+  fx5190:"La mariquita levanta los élitros rojos y despliega las alas que ocultan.",
+  fx5190Part2:"Al emprender el vuelo, la hoja rebota y lanza al aire las gotas de rocío.",
+  fx5191:"Un avispón aterriza en un junco, recorre la hoja y alza el vuelo sobre el agua.",
+  fx5191Part2:"Las puntas de las patas traseras trazan dos estelas y, al girar, su reflejo se rompe entre las ondas.",
+  fx5192:"El aciano abre sus pétalos ondulados y se inclina con una ráfaga.",
+  fx5192Part2:"Al enderezarse el tallo, el polen dorado sale del centro y los bordes de los pétalos siguen temblando.",
+  fx5193:"La lluvia se acumula en el borde dentado de la hoja hasta que una gota grande dobla el nervio central.",
+  fx5193Part2:"La hoja rebota y lanza el rocío al aire."
 }

@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"A hágó cédrusa",
   fx5188Title:"Erdeifenyő",
   insects:"Rovarok",
-  fx5189Title:"Háziméh · Virágporkosarak"
+  fx5189Title:"Háziméh · Virágporkosarak",
+  fx5190Title:"Hétpettyes katicabogár · Reggeli harmat",
+  fx5191Title:"Európai lódarázs · Kettős nyom",
+  flowersAndLeaves:"Virágok és levelek",
+  fx5192Title:"Búzavirág · Virágpor a szélben",
+  fx5193Title:"Fűrészes szélű levél · Esőcsepp"
 }
 
 export const filters={

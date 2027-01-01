@@ -1,0 +1,116 @@
+import {joint,track,route,hz,smooth,clamp,bell,mix} from '../../../shared/meadow/motion.js'
+import {water,end,skim,pull,approach,land,lift} from './score.js'
+
+export const walkLength=.891,perchStart=-1.321
+export const centre=x=>-1.09+.062*x
+export const high=(x,z,sag)=>2.097-.047*(x+1.23)-.034*(x+1.23)**2+.104*(z-centre(x))**2+sag*(1+.238*x)
+
+function routeOverPond(p,mass){
+  const k=p.path,z=(p.layout-1)*.172,rest=water+p.size*(.946-.074*mass)
+  return route([
+    [0,-5.3,1.92,-17,1.18],[.41,-4.52,2.1,-13,1.18],
+    [1.01,-2.16,4.14,-3.96,1.05],[1.35,-1.69,3.8,-1.89,.71],
+    [1.71,-1.466,3.07,-1.233,.107],
+    [land,perchStart,2.691,-1.171,.028],[lift,perchStart+walkLength,2.631,-1.14,.043],
+    [4.33,.061,3.562,.093,1.93],[4.62,-.54*k,3.539,.21,2.73],
+    [4.99,-1.19*k,3.415,-.114,3.83],[5.27,-1.52*k,3.547,-.52,5.874],
+    [approach,-1.53*k,3.45+z,-.58,6.399],[6.2,-.99*k,2.51,-.26,6.446],
+    [skim,-.31,rest,0,6.387],[pull,1.16,rest+.12,.206,6.603],
+    [7.67,1.377*k,2.68,.37,7.03],[8.12,1.246*k,3.7,.76,8.143],
+    [8.51,.68,3.56,1.01,9.163],[9.01,-.556*k,2.94+z,1.03,9.643],
+    [9.44,-1.216*k,2.83,.56,10.354],[9.97,-1.014*k,3.42,-.42,12.223],
+    [10.52,-.049,2.648,.24,13.763],[10.78,.234,2.84,.49,13.513],
+    [11.26,1.24*k,3.57,.14,12.403],[11.77,2.19,3.85,-1.94,11.903],
+    [12.41,5.74,4.72,-12,11.213],[end,7.51,5.32,-18,11.143]
+  ])
+}
+
+const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,rate:0,phase:0,flex:0,
+  plant:0,walk:0,stem:0,tuck:0,bob:0,fold:0,drive:0,power:0,sway:0,drag:0,reach:0,
+  tilt:0,tip:0,rudder:0,lash:0,leg:0,head:0,feel:0,buzz:0,reed:0,dip:0}
+
+function attitude(mass,p){
+  const yaw=joint(1.18),bank=joint(),pitch=joint(),tail=joint(),tip=joint(),hinge=joint(),rudder=joint()
+  const head=joint(),antenna=joint(),swing=joint(),leg=joint(),bend=joint()
+  let prevX=-5.3,prevY=1.92,prevZ=-17,dx=0,dy=0,dz=0,lastYaw=1.18
+  return (t,f,heading)=>{
+    const vx=(f.x-prevX)*hz,vy=(f.y-prevY)*hz,vz=(f.z-prevZ)*hz
+    const ax=(vx-dx)*hz,ay=(vy-dy)*hz,az=(vz-dz)*hz
+    const c=Math.cos(heading),s=Math.sin(heading)
+    const across=clamp(.015*(az*c-ax*s),-.45,.45),thrust=clamp(.013*(ax*c+az*s),-.26,.32)
+    const climb=bell((t-pull-.052)*6.93),touch=bell((t-skim-.047)*10)
+    const step=f.walk*2*Math.PI
+    f.yaw=yaw.step(heading+f.plant*.048*Math.sin(step),423,26*mass,mass)
+    f.rate=(f.yaw-lastYaw)*hz
+    const bankGoal=clamp(across+.106*f.rate,-.671,.671)*(1-.91*f.reach)
+    f.bank=bank.step(mix(bankGoal,.052*Math.sin(step),f.plant),272,17*mass,mass)
+    const angle=.065-thrust+.133*climb+clamp(.069*vy,-.22,.157)+.079*touch
+    f.pitch=pitch.step(mix(angle,-.064+.036*Math.cos(step),f.plant),251,19,mass)
+    // The thorax initiates each change. The waist carries the first two
+    // tergites and then the distal segments catch up with the bend.
+    const slope=.087+clamp(.0067*ay,-.134,.124)-.113*f.reach+.054*f.drag
+    f.tilt=tail.step(mix(slope,-.044,f.plant),171,13,mass*p.length)
+    f.tip=tip.step(f.tilt,96,10,mass)
+    f.rudder=hinge.step(clamp(.089*f.rate+.26*across,-.42,.42),164,13,mass)
+    f.lash=rudder.step(f.rudder,91,9,mass)
+    f.leg=leg.step(clamp(.059*vy+.57*thrust,-.36,.41),159,12,mass)
+    f.sway=swing.step(-.069*f.rate-.31*across,137,11,mass)
+    f.feel=antenna.step(clamp(-.138*vy-.016*ay,-.742,.73),115,11)
+    f.head=head.step(-.73*f.pitch-.129*f.reach+.077*Math.sin(t*5.7+p.pattern),283,22)
+    const gust=bell((t-1.91)*4)+.92*bell((t-3.96)*5.91)+1.08*bell((t-9.65)*4.88)
+    f.reed=bend.step(.372*gust*mass+.137*touch,92,4.34,1)
+    f.power=1+.095*(mass-1)+.07*clamp(vy,0,2)+.163*touch+.141*climb
+    prevX=f.x;prevY=f.y;prevZ=f.z;dx=vx;dy=vy;dz=vz;lastYaw=f.yaw
+  }
+}
+
+function touchdown(mass){
+  const twig=joint(),thorax=joint()
+  return (t,f)=>{
+    const press=bell((t-lift+.128)*12.14)
+    const stride=smooth(2.226,3.526,t)
+    f.walk=2*stride
+    f.plant=smooth(land-.229,land,t)*(1-smooth(lift,lift+.206,t))
+    f.tuck=smooth(lift+.23,approach-.034,t)*(1-smooth(pull+.67,pull+2.106,t))
+    f.fold=smooth(land+.14,land+.437,t)*(1-smooth(lift-.532,lift-.288,t))
+    f.drive=1-smooth(land-.199,land+.181,t)+smooth(lift-.368,lift-.026,t)
+    if(Math.round(t*hz)===Math.ceil(land*hz)){
+      twig.kick(-1.799*mass)
+      thorax.kick(-2.282*mass)
+    }
+    const load=smooth(land-.021,land+.111,t)*(1-smooth(lift-.04,lift+.071,t))
+    const bob=Math.sin(f.walk*4*Math.PI)
+    f.stem=twig.step(-.168*mass*load*(1+.91*press+.146*bob),163,5.81,mass)
+    f.bob=thorax.step(-.094*press-.029*bob,396,21,mass)
+  }
+}
+
+export function flight(p,power){
+  const mass=.663+.39*p.load*power,route=routeOverPond(p,mass),aim=[0,0,0,0]
+  const turn=attitude(mass,p),bow=joint(),trail=joint(),spar=joint(),film=joint()
+  const brace=touchdown(mass)
+  const sample=track(end,rest,(t,f)=>{
+    brace(t,f)
+    const brake=.207*(mass-.746)*smooth(pull,pull+.431,t)*(1-smooth(10.43,12.05,t))
+      +.226*(mass-.817)*smooth(lift,lift+.413,t)*(1-smooth(4.53,5.36,t))
+    route(t-brake,aim)
+    f.reach=smooth(skim-.401,skim,t)*(1-smooth(pull,pull+.225,t))
+    f.drag=trail.step(f.reach*smooth(skim-.053,skim+.181,t),198,14,mass)
+    f.dip=bow.step(-.069*mass*bell((t-skim+.008)*12),414,13)
+    const hum=8.61*p.rhythm*t+p.pattern,air=1.-f.reach
+    f.buzz=Math.sin(hum*1.41)
+    f.x=mix(aim[0]+air*.043*Math.sin(hum),perchStart+.5*walkLength*f.walk,f.plant)
+    f.z=mix(aim[2]+.066*air*Math.cos(hum*.855),centre(f.x)+.026*Math.sin(f.walk*Math.PI*2),f.plant)
+    const perch=high(f.x,f.z,f.stem)+p.size*.703+f.bob
+    f.y=mix(aim[1]+f.dip+.041*air*f.buzz+.022*Math.sin(hum),perch,f.plant)
+    f.scale=p.size*smooth(.28,1.01,t)*(1-smooth(11.71,end-.1,t))
+    // Clear the rebound before the first steep bank.
+    f.y+=.243*bell((t-lift-.344)*6.81)*smooth(lift,lift+.288,t)
+    turn(t,f,aim[3])
+    f.phase+=Math.PI*2*7.83*p.rhythm*f.power*(.138+.862*f.drive)/hz
+    const edge=spar.step(f.phase,26200,181)
+    f.flex=film.step(edge,14520,124,p.span*p.span)-edge
+  })
+  const pin=Math.PI-sample(lift+.039,{}).phase%(2*Math.PI)
+  return (t,out)=>{sample(t,out);out.phase+=pin;return out}
+}

@@ -1,13 +1,14 @@
 import {NormalBlending} from 'three'
 import {surface,copiesOf,mark} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
+import {bed} from '../level.js'
 import {pigment} from './pigment.js'
 
 const shape=frame+`
 uniform vec4 uBloom;
 vec3 stemAt(float t){
   float bow=sin(3.141593*t);
-  float bend=.136-.73*(uBloom.x-1.48)+.096*sin(2.*uT+uPattern);
+  float bend=.136-.73*(uBloom.x-${bed})+.096*sin(2.*uT+uPattern);
   vec2 xz=unitAt(uPattern)*bow*bend+breeze*.036*bow;
   return vec3(xz.x,(uBloom.x-.245*uBloom.y)*t,xz.y);
 }
@@ -55,12 +56,12 @@ vec4 paint(Hit h){
 }
 `
 
-export function greenery({group,detail,uniforms,roll}){
+export function greenery({group,base=group,detail,uniforms,roll,own}){
   surface(group,{name:'Curved stem with lanceolate leaves',detail,uniforms,shape,paint,
     columns:detail.pick(12,10,7),rows:detail.pick(16,12,7),
-    copies:copiesOf(22,i=>[i<6?[i?i*2.4:-1,.09*i,.16*i,roll.range(-.39,.18)]:
+    copies:copiesOf(22,i=>[i<6?[i?i*2.4:-1,(.079+.009*own.layout)*i,.16*i,roll.range(-.39,.18)]:
       [(i-6)*Math.PI/8,-1,roll.next(),0],[0,0,0,0]])})
-  mark(group,{name:'Pool of shade under the flower',detail,uniforms,radius:2.73,blending:NormalBlending,
+  mark(base,{name:'Pool of shade under the flower',detail,uniforms,radius:2.73,blending:NormalBlending,
     paint:pigment+`
 vec4 mark(vec2 p,float r,float a){
   float shadow=.55*exp(-r*r*.74)+.38*exp(-r*r*9.);

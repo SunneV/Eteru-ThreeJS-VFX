@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"山隘雪松",
   fx5188Title:"欧洲赤松",
   insects:"昆虫",
-  fx5189Title:"蜜蜂与花粉篮"
+  fx5189Title:"蜜蜂与花粉篮",
+  fx5190Title:"七星瓢虫与晨露",
+  fx5191Title:"欧洲大黄蜂与两道水痕",
+  flowersAndLeaves:"花与叶",
+  fx5192Title:"矢车菊与随风飘散的花粉",
+  fx5193Title:"锯齿叶上的雨滴"
 }
 
 export const filters={

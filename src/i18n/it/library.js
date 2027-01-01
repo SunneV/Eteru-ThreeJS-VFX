@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Cedro del valico",
   fx5188Title:"Pino silvestre",
   insects:"Insetti",
-  fx5189Title:"Ape mellifera · Cestelle del polline"
+  fx5189Title:"Ape mellifera · Cestelle del polline",
+  fx5190Title:"Coccinella dai sette punti · Rugiada mattutina",
+  fx5191Title:"Calabrone europeo · Doppia scia",
+  flowersAndLeaves:"Fiori e foglie",
+  fx5192Title:"Fiordaliso · Polline al vento",
+  fx5193Title:"Foglia dentata · Goccia di pioggia"
 }
 
 export const filters={

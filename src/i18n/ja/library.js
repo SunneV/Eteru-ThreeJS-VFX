@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"峠のシダー",
   fx5188Title:"ヨーロッパアカマツ",
   insects:"昆虫",
-  fx5189Title:"ミツバチと花粉かご"
+  fx5189Title:"ミツバチと花粉かご",
+  fx5190Title:"ナナホシテントウと朝露",
+  fx5191Title:"モンスズメバチと二筋の波跡",
+  flowersAndLeaves:"花と葉",
+  fx5192Title:"ヤグルマギクと風に舞う花粉",
+  fx5193Title:"ギザギザの葉と雨粒"
 }
 
 export const filters={

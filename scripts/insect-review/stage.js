@@ -1,14 +1,12 @@
 import {Group,PerspectiveCamera,Scene,WebGLRenderer} from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {disposeTree} from '../../src/core/dispose.js'
-import runtime from '../../src/packs/insects/runtime.js'
 
 const positions={side:[.05,.08],top:[0,1.54],under:[.22,-.33],orbit:[-.38,.28]}
-const {render,camera:rail}=runtime.kinds[0]
 
 // Same renderer, palette, load and flight clock as the library. Only the
 // backdrop and the inspection camera belong to the review page.
-export function study(canvas,manual){
+export function study(canvas,manual,{render,camera:rail}){
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true})
   const camera=new PerspectiveCamera(38,1,.04,128)
   const controls=new OrbitControls(camera,canvas)
@@ -40,8 +38,10 @@ export function study(canvas,manual){
     shot=name
     controls.autoRotate=shot==='orbit'
     if(positions[name]){
-      const [az,elev]=positions[name],d=7.65*Math.max(1,1.14/camera.aspect)
-      controls.target.set(0,1.98,0)
+      const [az,elev]=positions[name]
+      const plant=settings?.kind==='meadow'
+      const d=(plant?7.88:9.66)*Math.max(1,1.17/camera.aspect)
+      controls.target.set(0,plant?1.57:2.748,0)
       camera.position.set(Math.sin(az)*Math.cos(elev),Math.sin(elev),Math.cos(az)*Math.cos(elev))
         .multiplyScalar(d).add(controls.target)
       camera.fov=42
@@ -89,9 +89,9 @@ export function study(canvas,manual){
     if(shot==='orbit')controls.update(elapsed)
     if(!playing&&!dirty)return
     if(shot==='film'){
-      const {eye,aim,lens}=rail.frame(settings,t/settings.duration)
+      const {eye,aim,lens,fitLens}=rail.frame(settings,t/settings.duration)
       controls.target.fromArray(aim)
-      const fit=Math.max(studies.length===2?1.054:.966,1.085/camera.aspect)
+      const fit=Math.max(studies.length===2?1.054:1,fitLens/camera.aspect)
       camera.position.fromArray(eye).sub(controls.target).multiplyScalar(fit).add(controls.target)
       camera.fov=lens
       camera.lookAt(controls.target)

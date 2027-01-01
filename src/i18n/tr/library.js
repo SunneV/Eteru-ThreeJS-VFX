@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Dağ geçidinin sediri",
   fx5188Title:"Sarıçam",
   insects:"Böcekler",
-  fx5189Title:"Bal arısı · Polen sepetleri"
+  fx5189Title:"Bal arısı · Polen sepetleri",
+  fx5190Title:"Yedi benekli uğur böceği · Sabah çiyi",
+  fx5191Title:"Avrupa eşek arısı · Çifte iz",
+  flowersAndLeaves:"Çiçekler ve yapraklar",
+  fx5192Title:"Peygamber çiçeği · Rüzgârda polen",
+  fx5193Title:"Dişli yaprak · Yağmur damlası"
 }
 
 export const filters={

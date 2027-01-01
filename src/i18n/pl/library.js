@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Cedr przełęczy",
   fx5188Title:"Sosna zwyczajna",
   insects:"Insekty",
-  fx5189Title:"Pszczoła miodna · Koszyczki z pyłkiem"
+  fx5189Title:"Pszczoła miodna · Koszyczki z pyłkiem",
+  fx5190Title:"Biedronka siedmiokropka · Poranna rosa",
+  fx5191Title:"Szerszeń europejski · Podwójny ślad",
+  flowersAndLeaves:"Kwiaty i liście",
+  fx5192Title:"Chaber bławatek · Pyłek na wietrze",
+  fx5193Title:"Liść po deszczu · Kropla wody"
 }
 
 export const filters={

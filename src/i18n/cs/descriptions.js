@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Nad kmenem ohnutým horskými větry se do stran rozkládají široká patra jehličí.",
   fx5188:"Na větrem zkrouceném kmeni s měděnou kůrou se kolébají chomáče modrozeleného jehličí.",
   fx5189:"Včela usedá na chrpu a češe pyl do košíčků na zadních nohách.",
-  fx5189Part2:"Při vzletu se stonek narovná a ve vzduchu zůstanou zlatá zrnka."
+  fx5189Part2:"Při vzletu se stonek narovná a ve vzduchu zůstanou zlatá zrnka.",
+  fx5190:"Slunéčko zvedne červené krovky a rozvine křídla složená pod nimi.",
+  fx5190Part2:"Při vzletu se list vymrští a kapky rosy vyletí do vzduchu.",
+  fx5191:"Sršeň přistane na rákosu, přejde po listu a vzlétne nad vodu.",
+  fx5191Part2:"Špičkami zadních nohou kreslí na hladině dvě stopy a při obratu se její odraz rozpadne ve vlnách.",
+  fx5192:"Chrpa rozvine zvlněné lístky a skloní se v poryvu větru.",
+  fx5192Part2:"Když se stonek narovná, ze středu vyletí zlatý pyl a okraje kvítků se dál chvějí.",
+  fx5193:"Na zubatých okrajích listu se hromadí voda, až velká kapka ohne hlavní žilku.",
+  fx5193Part2:"List se vymrští a kapky rosy vyletí do vzduchu."
 }

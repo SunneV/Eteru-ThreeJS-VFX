@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Zeder am Bergpass",
   fx5188Title:"Waldkiefer",
   insects:"Insekten",
-  fx5189Title:"Honigbiene · Pollenkörbchen"
+  fx5189Title:"Honigbiene · Pollenkörbchen",
+  fx5190Title:"Siebenpunkt-Marienkäfer · Morgentau",
+  fx5191Title:"Europäische Hornisse · Zwei Spuren",
+  flowersAndLeaves:"Blüten und Blätter",
+  fx5192Title:"Kornblume · Pollen im Wind",
+  fx5193Title:"Gezähntes Blatt · Regentropfen"
 }
 
 export const filters={

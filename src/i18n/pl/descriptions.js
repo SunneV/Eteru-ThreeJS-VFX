@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Szerokie piętra igliwia równoważą pień wygięty przez górski wiatr.",
   fx5188:"Niższe gałęzie obumarły, a nad miedzianą korą kołyszą się kępy sinych igieł.",
   fx5189:"Pszczoła siada na chabrze i zgarnia pyłek do koszyczków na tylnych nogach.",
-  fx5189Part2:"Przy starcie łodyga odbija, a w powietrzu zostają drobiny złotego pyłku."
+  fx5189Part2:"Przy starcie łodyga odbija, a w powietrzu zostają drobiny złotego pyłku.",
+  fx5190:"Biedronka unosi czerwone pokrywy i rozprostowuje ukryte pod nimi skrzydła.",
+  fx5190Part2:"Gdy odbija się do lotu, liść sprężynuje i wyrzuca w górę krople rosy.",
+  fx5191:"Szerszeń ląduje na trzcinie, przechodzi po liściu i rusza nad wodę.",
+  fx5191Part2:"Końcami tylnych nóg kreśli dwie smugi na tafli, a gdy skręca, jego odbicie rozpada się na falach.",
+  fx5192:"Chaber rozwija pofałdowane płatki i ugina się pod podmuchem.",
+  fx5192Part2:"Gdy łodyga się prostuje, ze środka unosi się złoty pyłek, a brzegi płatków jeszcze drżą.",
+  fx5193:"Na ząbkowanych brzegach liścia zbierają się krople, aż większa kropla ugina nerw główny.",
+  fx5193Part2:"Liść odbija i wyrzuca rosę w powietrze."
 }

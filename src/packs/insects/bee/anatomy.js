@@ -2,7 +2,7 @@ import {DoubleSide} from 'three'
 import {bodies} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {model} from '../model.js'
-import {bodyFrame} from './rig.js'
+import {bodyFrame} from '../armature.js'
 
 // The abdomen has six overlapping tergites. Preserve its arched dorsal
 // contour across the lap joints, including the much narrower last ring.

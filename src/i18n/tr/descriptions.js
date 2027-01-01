@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Kat kat yayılan geniş iğne yapraklı dallar, dağ rüzgârlarının eğdiği gövdeyi dengeler.",
   fx5188:"Rüzgârın büktüğü bakır renkli gövdenin üstünde mavi yeşil ibre demetleri sallanır.",
   fx5189:"Bir bal arısı peygamber çiçeğine konup polenleri arka bacaklarındaki sepetlere tarar.",
-  fx5189Part2:"Havalanınca sap doğrulur ve altın renkli tanecikler havada süzülür."
+  fx5189Part2:"Havalanınca sap doğrulur ve altın renkli tanecikler havada süzülür.",
+  fx5190:"Uğur böceği kırmızı kanat örtülerini kaldırır ve altlarında katlı duran kanatlarını açar.",
+  fx5190Part2:"Havalanınca yaprak geri yaylanır ve çiy damlalarını havaya savurur.",
+  fx5191:"Eşek arısı bir saza konar, yaprağın üzerinde yürür ve suyun hemen üzerinde uçmaya başlar.",
+  fx5191Part2:"Arka bacaklarının uçları suya iki çizgi çizer ve dönerken yansıması dalgalar arasında dağılır.",
+  fx5192:"Peygamber çiçeği kıvrımlı taç yapraklarını açar ve rüzgârla eğilir.",
+  fx5192Part2:"Sapı doğrulunca ortasından altın renkli polenler havalanır ve yaprak uçları bir süre daha titrer.",
+  fx5193:"Yaprağın dişli kenarlarında su birikir ve ağır bir damla orta damarı büker.",
+  fx5193Part2:"Yaprak geri yaylanarak çiy damlalarını yelpaze gibi havaya savurur."
 }

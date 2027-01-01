@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Ampi palchi di aghi si tengono in equilibrio sul tronco piegato dai venti di montagna.",
   fx5188:"Ciuffi di aghi verdeazzurri ondeggiano sul tronco ramato e contorto dal vento.",
   fx5189:"Un'ape si posa su un fiordaliso e raccoglie il polline nelle cestelle delle zampe posteriori.",
-  fx5189Part2:"Quando riparte lo stelo si rialza e in aria restano granelli dorati."
+  fx5189Part2:"Quando riparte lo stelo si rialza e in aria restano granelli dorati.",
+  fx5190:"La coccinella solleva le elitre rosse e distende le ali ripiegate sotto di esse.",
+  fx5190Part2:"Al decollo, la foglia scatta verso l'alto e lancia in aria le gocce di rugiada.",
+  fx5191:"Un calabrone si posa su una canna, cammina sulla foglia e riparte a pelo d'acqua.",
+  fx5191Part2:"Con le punte delle zampe posteriori traccia due scie e, mentre vira, il suo riflesso si spezza tra le onde.",
+  fx5192:"Il fiordaliso apre i petali increspati e si piega sotto una raffica.",
+  fx5192Part2:"Quando lo stelo si raddrizza, dal centro si leva del polline dorato e i bordi dei petali tremano ancora.",
+  fx5193:"L'acqua si raccoglie lungo il bordo dentato della foglia finché una goccia pesante ne piega la nervatura centrale.",
+  fx5193Part2:"La foglia scatta verso l'alto e lancia in aria la rugiada."
 }

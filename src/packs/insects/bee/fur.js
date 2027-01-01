@@ -1,33 +1,14 @@
 import {DoubleSide} from 'three'
-import {buildGeometry} from '../../../core/geometry/attributes.js'
+import {strands} from '../filaments.js'
 import {bodies} from '../../../core/formKit/parts.js'
 import {dice} from '../../../core/formKit/recipe.js'
 import {jointPose,rings} from './anatomy.js'
 import {frame} from '../../../core/choreography/variation.js'
-import {light} from './chitin.js'
+import {light} from '../cuticle.js'
 
-// Tapered, swept fibres. The normal belongs to the coat rather than the
-// ribbon face, so a change of view never makes the silhouette sparkle.
 function fibres({recipe,detail,own}){
   const rng=dice(recipe.seed,698)
-  const position=[],normal=[],part=[],index=[]
-  function tuft(x,y,z,nx,ny,nz,length,id){
-    const i=part.length,a=rng.next()*Math.PI*2
-    const width=rng.range(.003,.0088)*detail.pick(1,1.33,1.69)
-    const dx=Math.cos(a)*width,dy=Math.sin(a)*width,dz=rng.range(-width,width)
-    const drift=rng.range(.16,.76),toss=rng.range(-.25,.25)
-    const u=nx-.32*drift,v=ny+.2,w=nz+toss
-    const l=length*rng.range(.52,1.18),tag=id+.39*rng.next()
-    position.push(x-dx,y-dy,z-dz,x+dx,y+dy,z+dz)
-    const xx=x+u*l*.52,yy=y+v*l*.52,zz=z+w*l*.52
-    position.push(xx-dx*.61,yy-dy*.61,zz-dz*.61,xx+dx*.61,yy+dy*.61,zz+dz*.61)
-    position.push(x+(u-.61*drift)*l,y+(v-.112)*l,z+w*l)
-    for(let k=0;k<5;k++){
-      part.push(tag)
-      normal.push(nx+.15*toss,ny,nz)
-    }
-    index.push(i,i+1,i+2,i+1,i+3,i+2,i+2,i+3,i+4)
-  }
+  const {tuft,finish}=strands(rng,detail)
   function velvet(count,head){
     for(let i=0;i<count;i++){
       const a=rng.next()*Math.PI*2,u=rng.range(-1,1),r=Math.sqrt(1-u*u)
@@ -50,7 +31,7 @@ function fibres({recipe,detail,own}){
       tuft(x+.016,y+(v>0?b:c)*v*own.waist,a*w*own.waist,-.46,v,w,rng.range(.019,.044),11)
     }
   }
-  return buildGeometry({position:[position,3],normal:[normal,3],part:[part,1]},index)
+  return finish()
 }
 
 const hair=light+`

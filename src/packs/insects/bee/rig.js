@@ -1,24 +1,7 @@
 import {Euler,Matrix3,Matrix4,Vector3,Vector4} from 'three'
 import {disc} from './score.js'
-
-export const bodyFrame=`
-uniform mat3 uAttitude;
-uniform vec4 uChest,uJoints,uEffort,uTools;
-vec3 world(vec3 p){return uChest.xyz+uAttitude*p*uChest.w;}
-void carry(inout vec3 p,inout vec3 n){p=world(p);n=uAttitude*n;}
-`
-
-// Two hinged segments of fixed length meet at the knee. Project the outside
-// bend onto the plane through the leg, perpendicular to hip -> ankle.
-function solve(hip,knee,ankle,bend,axis,femur,tibia){
-  axis.subVectors(ankle,hip)
-  const d=axis.length(),length=Math.min(d,femur+tibia-.002)
-  axis.multiplyScalar(1/d)
-  ankle.copy(hip).addScaledVector(axis,length)
-  const along=(femur*femur-tibia*tibia+length*length)/(2*length)
-  bend.addScaledVector(axis,-bend.dot(axis)).normalize()
-  knee.copy(hip).addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,femur*femur-along*along)))
-}
+import {stepPhase} from '../../../shared/meadow/motion.js'
+import {solve} from '../armature.js'
 
 function legs(own){
   const bones=Array.from({length:30},()=>new Vector3())
@@ -32,10 +15,12 @@ function legs(own){
       const hip=bones[a],knee=bones[a+1],ankle=bones[a+2],heel=bones[a+3],tip=bones[a+4]
       const hind=k===2,fore=k===0,reach=hind?-.69:fore?.59:-.024
       const brush=k===1?f.brush:0
-      const toe=reach+.09*sign,z=(.46+.092*k)*sign
+      const swing=stepPhase(f.walk,k,sign)
+      const behind=1-(Math.floor(f.walk)+swing)*.5
+      const toe=reach+.09*sign-(hind?.153:.292)*behind,z=(.46+.092*k)*sign
       // Track one point on the moving disc while the body leans to feed.
       const x=.949*toe-.315*z,w=.315*toe+.949*z
-      const pad=disc+f.stem-.112*(x*x+w*w)
+      const pad=disc+f.stem-.112*(x*x+w*w)+.115*Math.sin(swing*Math.PI)
       perch.set(x-f.x,pad-f.y,w-f.z).applyMatrix3(back).multiplyScalar(1/Math.max(.7,f.scale))
       const trail=hind?.42:fore?.025:.23
       const flutter=.037*Math.sin(t*7.9+sign+3*k+own.pattern)

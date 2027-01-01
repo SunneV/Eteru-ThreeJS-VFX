@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Largos patamares de agulhas equilibram-se sobre o tronco curvado pelos ventos da serra.",
   fx5188:"Tufos de agulhas verde-azuladas baloiçam sobre o tronco acobreado e torcido pelo vento.",
   fx5189:"Uma abelha pousa numa centáurea e reúne o pólen nas cestas das patas traseiras.",
-  fx5189Part2:"Ao levantar voo, a haste volta a se erguer e grãos dourados flutuam no ar."
+  fx5189Part2:"Ao levantar voo, a haste volta a se erguer e grãos dourados flutuam no ar.",
+  fx5190:"A joaninha ergue os élitros vermelhos e abre as asas dobradas sob eles.",
+  fx5190Part2:"Quando ela levanta voo, a folha volta à posição inicial e lança gotas de orvalho pelo ar.",
+  fx5191:"Uma vespa pousa num junco, percorre a folha e levanta voo sobre a água.",
+  fx5191Part2:"As pontas das patas traseiras deixam dois rastos e, quando a vespa vira, o reflexo desfaz-se nas ondas.",
+  fx5192:"A centáurea abre as pétalas onduladas e curva-se com uma rajada.",
+  fx5192Part2:"Quando a haste se endireita, o pólen dourado levanta voo e as pontas das pétalas continuam a tremer.",
+  fx5193:"A água acumula-se na margem serrilhada da folha até uma gota pesada dobrar a nervura central.",
+  fx5193Part2:"A folha volta a erguer-se e lança o orvalho no ar."
 }

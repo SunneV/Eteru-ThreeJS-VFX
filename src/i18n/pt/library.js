@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Cedro da portela",
   fx5188Title:"Pinheiro-silvestre",
   insects:"Insetos",
-  fx5189Title:"Abelha melífera · Cestas de pólen"
+  fx5189Title:"Abelha melífera · Cestas de pólen",
+  fx5190Title:"Joaninha de sete pintas · Orvalho da manhã",
+  fx5191Title:"Vespa-europeia · Rasto duplo",
+  flowersAndLeaves:"Flores e folhas",
+  fx5192Title:"Centáurea-azul · Pólen ao vento",
+  fx5193Title:"Folha serrilhada · Gota de chuva"
 }
 
 export const filters={

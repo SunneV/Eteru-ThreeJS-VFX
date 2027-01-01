@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"De larges étages d’aiguilles s’équilibrent au-dessus du tronc courbé par les vents de montagne.",
   fx5188:"Des touffes d’aiguilles bleu-vert coiffent le tronc cuivré que le vent a tordu.",
   fx5189:"Une abeille se pose sur un bleuet et brosse le pollen vers les corbeilles de ses pattes arrière.",
-  fx5189Part2:"À son envol, la tige se redresse et quelques grains dorés restent en suspension."
+  fx5189Part2:"À son envol, la tige se redresse et quelques grains dorés restent en suspension.",
+  fx5190:"La coccinelle soulève ses élytres rouges et déplie les ailes cachées dessous.",
+  fx5190Part2:"Quand elle décolle, la feuille se redresse et projette des gouttes de rosée.",
+  fx5191:"Un frelon se pose sur un roseau, parcourt la feuille et repart au ras de l'eau.",
+  fx5191Part2:"Le bout de ses pattes arrière trace deux sillages et son reflet se brise sur les vaguelettes quand il vire.",
+  fx5192:"Le bleuet ouvre ses pétales plissés et ploie sous une rafale.",
+  fx5192Part2:"Quand la tige se redresse, le pollen doré s'envole et le bord des pétales frémit encore.",
+  fx5193:"L'eau s'accumule sur le bord denté de la feuille jusqu'à ce qu'une grosse goutte fasse plier la nervure centrale.",
+  fx5193Part2:"En se redressant, la feuille projette la rosée dans les airs."
 }

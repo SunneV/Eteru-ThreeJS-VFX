@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Cedr z horského sedla",
   fx5188Title:"Borovice lesní",
   insects:"Hmyz",
-  fx5189Title:"Včela medonosná · Pylové košíčky"
+  fx5189Title:"Včela medonosná · Pylové košíčky",
+  fx5190Title:"Slunéčko sedmitečné · Ranní rosa",
+  fx5191Title:"Sršeň obecná · Dvě stopy na hladině",
+  flowersAndLeaves:"Květiny a listy",
+  fx5192Title:"Chrpa modrá · Pyl ve větru",
+  fx5193Title:"Zubatý list · Dešťová kapka"
 }
 
 export const filters={

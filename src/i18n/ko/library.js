@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"고갯마루의 시다",
   fx5188Title:"구주소나무",
   insects:"곤충",
-  fx5189Title:"꿀벌과 꽃가루 바구니"
+  fx5189Title:"꿀벌과 꽃가루 바구니",
+  fx5190Title:"칠성무당벌레와 아침 이슬",
+  fx5191Title:"말벌과 두 줄의 물결",
+  flowersAndLeaves:"꽃과 잎",
+  fx5192Title:"수레국화와 바람에 날리는 꽃가루",
+  fx5193Title:"톱니 모양 잎과 빗방울"
 }
 
 export const filters={

@@ -24,7 +24,8 @@ vec4 paint(Hit h){
   float fibre=lattice(vec3(78.*u,5.*s,h.seat.w));
   float vein=(.176*channel+.117*fibre)*smoothstep(.13,.74,s);
   float rim=ink(1.-s,.014)+.55*ink(1.-abs(u),.027);
-  float height=wilt(s,grain);
+  float age=smoothstep(uDuration-1.074+.15*h.trait.z,uDuration-.083,uT);
+  float height=.43*grain+.24*s+.19*h.trait.w+.131-age;
   if(h.pos.y<.012||height<0.||uBloom.y<.01)discard;
   float shine=fresnel(h.normal,h.view,3.);
   vec3 root=vec3(.009,.002,.048),inkBlue=vec3(.024,.043,.382);
@@ -40,7 +41,7 @@ vec4 paint(Hit h){
   c+=vec3(.21,.42,.76)*(.129*shine+.145*rim+.242*gloss(h.normal,h.view,42.));
   float flash=bell(6.*(uT-uHit-.12-.31*s));
   c+=mix(uGlow,vec3(.43,.64,1.),s)*(.13+.22*channel)*flash*uPower;
-  c+=uGlow*.88*bell(19.*height);
+  c+=mix(tip,uGlow,.314)*.29*bell(24.*height);
   return vec4(c,1.);
 }
 `

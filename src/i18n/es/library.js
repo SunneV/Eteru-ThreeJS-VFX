@@ -416,7 +416,12 @@ export const catalogTerms={
   fx5187Title:"Cedro del puerto de montaña",
   fx5188Title:"Pino silvestre",
   insects:"Insectos",
-  fx5189Title:"Abeja melífera · Cestas de polen"
+  fx5189Title:"Abeja melífera · Cestas de polen",
+  fx5190Title:"Mariquita de siete puntos · Rocío matinal",
+  fx5191Title:"Avispón europeo · Estela doble",
+  flowersAndLeaves:"Flores y hojas",
+  fx5192Title:"Aciano · Polen al viento",
+  fx5193Title:"Hoja dentada · Gota de lluvia"
 }
 
 export const filters={

@@ -23,13 +23,14 @@ function valueOfCell({value}){
 
 export function suite({kind,first,term,count,records,forms,textureOwners}){
   const {render}=runtimeOf(kind)
-  const variation=(i,patch)=>({...defaultState(first+i),seed:11,density:1,...patch})
+  const ids=records.map((record,i)=>record.id??first+i)
+  const variation=(i,patch)=>({...defaultState(ids[i]),seed:11,density:1,...patch})
 
   test(kind+' keeps seed ranges private when callers edit search results',()=>{
     for(const [i,r] of records.entries()){
       const before=structuredClone(r.seed)
       const plan=forms[r.form].plan(11)
-      const lookup=()=>search('#'+(first+i)).items.find(e=>e.id===first+i).seedDecides
+      const lookup=()=>search('#'+ids[i]).items.find(e=>e.id===ids[i]).seedDecides
       const result=lookup()
       assert.deepEqual(result,before)
       result.count.fill(1)
@@ -42,11 +43,11 @@ export function suite({kind,first,term,count,records,forms,textureOwners}){
   test(kind+' has '+count+' searchable forms with physical contacts and a preview inside the take',()=>{
     const results=search(term,{},{limit:60})
     assert.equal(results.total,count)
-    assert.deepEqual(results.items.map(e=>e.id).sort((a,b)=>a-b),records.map((_,i)=>first+i))
+    assert.deepEqual(results.items.map(e=>e.id).sort((a,b)=>a-b),ids)
     assert.deepEqual(Object.keys(forms).sort(),records.map(r=>r.form).sort())
     assert.equal(new Set(records.map(r=>r.short)).size,records.length)
     for(const [i,r] of records.entries()){
-      const preset=recordOf(first+i)
+      const preset=recordOf(ids[i])
       assert.equal(preset.short,r.short)
       const query=r.reference??r.short
       assert.ok(search(query).items.some(item=>item.id===preset.id),query)

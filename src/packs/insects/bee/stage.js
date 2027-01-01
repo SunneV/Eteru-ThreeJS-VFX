@@ -9,8 +9,8 @@ import {cuticle,shin,load} from './chitin.js'
 import {coat} from './fur.js'
 import {film} from './film.js'
 import {pollen} from './pollen.js'
-import {flower} from '../cornflower/bloom.js'
-import {bell,smooth} from '../motion.js'
+import {flower} from '../../../shared/meadow/cornflower/bloom.js'
+import {bell,smooth} from '../../../shared/meadow/motion.js'
 
 export {plan} from './plan.js'
 

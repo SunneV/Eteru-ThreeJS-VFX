@@ -41,9 +41,10 @@ import dragons from './dragons/runtime.js'
 import refraction from './refraction/runtime.js'
 import butterflies from './butterflies/runtime.js'
 import insects from './insects/runtime.js'
+import meadow from './meadow/runtime.js'
 
 export const packRuntimes=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,electric,breaker,
-  atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space,dragons,refraction,butterflies,insects
+  atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space,dragons,refraction,butterflies,insects,meadow
 ]

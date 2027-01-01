@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"Breite Etagen aus Nadeln halten den vom Bergwind gebogenen Stamm im Gleichgewicht.",
   fx5188:"Ein vom Wind verdrehter Stamm mit kupferroter Rinde trägt Büschel blaugrüner Nadeln.",
   fx5189:"Eine Honigbiene landet auf einer Kornblume und kämmt Pollen in die Körbchen an ihren Hinterbeinen.",
-  fx5189Part2:"Beim Abflug federt der Stängel zurück und goldene Körnchen schweben in der Luft."
+  fx5189Part2:"Beim Abflug federt der Stängel zurück und goldene Körnchen schweben in der Luft.",
+  fx5190:"Der Marienkäfer hebt die roten Deckflügel und entfaltet die dünnen Flügel darunter.",
+  fx5190Part2:"Beim Abflug federt das Blatt zurück und schleudert Tautropfen in die Luft.",
+  fx5191:"Eine Hornisse landet im Schilf, läuft über ein Blatt und fliegt dicht über das Wasser.",
+  fx5191Part2:"Ihre Hinterbeine ziehen zwei Spuren auf der Oberfläche, und in der Kurve zerfällt ihr Spiegelbild in den Wellen.",
+  fx5192:"Die Kornblume öffnet ihre gewellten Blütenblätter und beugt sich unter einer Böe.",
+  fx5192Part2:"Als sich der Stängel aufrichtet, wirbelt goldener Pollen aus der Mitte und die Blütenränder zittern nach.",
+  fx5193:"Am gezähnten Blattrand sammelt sich Wasser, bis ein schwerer Tropfen die Mittelrippe biegt.",
+  fx5193Part2:"Das Blatt federt zurück und schleudert die Tautropfen in die Luft."
 }

@@ -3427,5 +3427,13 @@ export const prose={
   fx5187:"A széles ágemeletek ellensúlyozzák a hegyi szélben meghajlott törzset.",
   fx5188:"A széltől megcsavarodott, rézvörös kérgű törzs fölött kékeszöld tűcsomók ringanak.",
   fx5189:"A méh leszáll egy búzavirágra, és a hátsó lábán lévő kosarakba fésüli a virágport.",
-  fx5189Part2:"Amikor felszáll, a szár visszarugózik, és aranyló szemcsék lebegnek a levegőben."
+  fx5189Part2:"Amikor felszáll, a szár visszarugózik, és aranyló szemcsék lebegnek a levegőben.",
+  fx5190:"A katica felemeli piros szárnyfedőit és kibontja az alattuk megbúvó szárnyakat.",
+  fx5190Part2:"Amikor elrugaszkodik, a levél visszacsap, és a magasba röpíti a harmatcseppeket.",
+  fx5191:"A lódarázs leszáll a nádra, végiglépked a levélen, majd a víz fölé repül.",
+  fx5191Part2:"Hátsó lábai hegyével két csíkot rajzol a vízre, és amikor elfordul, a tükörképe megtörik a hullámokon.",
+  fx5192:"A búzavirág kibontja fodros szirmait, majd meghajlik egy széllökéstől.",
+  fx5192Part2:"Amikor a szár kiegyenesedik, aranyló virágpor száll fel, és a szirmok széle még mindig rezeg.",
+  fx5193:"A levél fűrészes szélén víz gyűlik össze, majd egy súlyos csepp meghajlítja a főeret.",
+  fx5193Part2:"A levél visszacsap, és a magasba röpíti a harmatcseppeket."
 }

@@ -55,3 +55,11 @@ export function track(seconds,initial,advance){
     return out
   }
 }
+
+// A full stride alternates two tripods. The small overlap between swings
+// leaves all six feet planted as weight transfers from one side to the other.
+export function stepPhase(walk,row,sign){
+  const first=(row%2===0)===(sign<0)
+  const offset=first?.055:.555
+  return smooth(offset,offset+.39,walk-Math.floor(walk))
+}

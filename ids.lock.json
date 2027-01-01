@@ -5187,5 +5187,9 @@
 "5186":{"key":"grove:cliff-cherry","level":"effect"},
 "5187":{"key":"grove:mountain-pass-cedar","level":"effect"},
 "5188":{"key":"grove:scots-pine","level":"effect"},
-"5189":{"key":"insects:honeybee-pollen-baskets","level":"effect"}
+"5189":{"key":"insects:honeybee-pollen-baskets","level":"effect"},
+"5190":{"key":"insects:seven-spot-ladybird-morning-dew","level":"effect"},
+"5191":{"key":"insects:european-hornet-twin-wakes","level":"effect"},
+"5192":{"key":"meadow:cornflower-pollen-on-the-wind","level":"effect"},
+"5193":{"key":"meadow:serrated-leaf-a-drop-of-rain","level":"effect"}
 }

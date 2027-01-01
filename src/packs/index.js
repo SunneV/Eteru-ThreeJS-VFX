@@ -44,9 +44,10 @@ import dragons from './dragons/pack.js'
 import refraction from './refraction/pack.js'
 import butterflies from './butterflies/pack.js'
 import insects from './insects/pack.js'
+import meadow from './meadow/pack.js'
 
 export const packs=[
   vault,spirit,biome,frontier,celestia,mythos,gesture,grimoire,curse,pyre,prism,breath,tempest,psyche,umbra,
   ritual,duel,babylon,bastion,tide,combinations,judgment,bolide,siege,conflux,fracture,aureole,current,kiln,
-  electric,breaker,atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space,dragons,refraction,butterflies,insects
+  electric,breaker,atelier,legends,atlas,ultimates,grove,archmage,wonders,flags,space,dragons,refraction,butterflies,insects,meadow
 ]

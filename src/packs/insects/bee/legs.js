@@ -4,37 +4,7 @@ import {dice} from '../../../core/formKit/recipe.js'
 import {bodies,copiesOf} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {model} from '../model.js'
-import {bodyFrame} from './rig.js'
-
-function bristles(detail,r,part,arch){
-  const n=detail.pick(41,17,5),position=[],normal=[]
-  for(let i=0;i<n;i++){
-    const angle=2.4*i+part,u=Math.cos(angle),v=Math.sin(angle),y=.09+i/n*.83
-    const l=r*(1.46+.47*Math.sin(i*1.72))
-    const bow=Math.sin(y*Math.PI),x=arch*bow,z=.009*bow
-    const a=x+r*.48*u,b=z+r*.48*v
-    position.push(a-.006*v,y,b+.006*u,a+.006*v,y,b-.006*u,x+l*u,y+.138,z+l*v)
-    for(let k=0;k<3;k++)normal.push(u,.16,v)
-  }
-  return buildGeometry({position:[position,3],normal:[normal,3]})
-}
-
-function limbs(detail){
-  const m=model(detail)
-  for(let i=0;i<4;i++){
-    const r=[.059,.063,.043,.028][i]
-    const arch=i===1?-.033:.024
-    m.line(i,[[0,0,0],[arch,.43,.009],[0,1,0]],
-      q=>r*(.49+.54*Math.sin(q*2.97)+.43*Math.pow(q,7)),detail.pick(9,6,4))
-    m.oval(i,[0,0,0],[r*.86,.131,r*.86],-.12,0,detail.pick(10,8,5))
-    if(i<2)m.add(i+.5,bristles(detail,r,i,arch))
-    if(i===2){
-      for(const y of [.24,.49,.76])m.oval(i,[-.008,y,0],[.052,.108,.051],0,0,detail.pick(8,6,4))
-    }
-  }
-  for(const z of [-1,1])m.line(3,[[0,.78,0],[.047,.931,z*.028],[.055,1,z*.021]],q=>.021-.018*q,4)
-  return m.finish()
-}
+import {bodyFrame,limbs} from '../armature.js'
 
 // Grains caught by the bristles break the outline in silhouette. Positions
 // are in the same tibial frame as the compact core, not a second emitter.

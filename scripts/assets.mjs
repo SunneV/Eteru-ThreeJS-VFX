@@ -78,6 +78,7 @@ const packRuntimeImports={
   refraction:"./src/packs/refraction/runtime.js",
   butterflies:"./src/packs/butterflies/runtime.js",
   insects:"./src/packs/insects/runtime.js",
+  meadow:"./src/packs/meadow/runtime.js",
   spacefield:"./src/packs/space/runtime.js",spaceweapon:"./src/packs/space/runtime.js"
 }
 const collectionRuntimeSpecs={

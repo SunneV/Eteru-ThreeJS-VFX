@@ -1,7 +1,16 @@
-import pack from '../../src/packs/insects/pack.js'
-import {records} from '../../src/packs/insects/list.js'
-import {collection,pages} from './catalogue.js'
+import insects from '../../src/packs/insects/pack.js'
+import meadow from '../../src/packs/meadow/pack.js'
+import flight from '../../src/packs/insects/runtime.js'
+import flora from '../../src/packs/meadow/runtime.js'
+import {records as animals} from '../../src/packs/insects/list.js'
+import {records as plants} from '../../src/packs/meadow/list.js'
+import * as bugs from './catalogue.js'
+import * as leaves from './plants.js'
 import {study} from './stage.js'
+import {validSeed,cueKey,studyLink,readLink} from './links.js'
+
+const garden=document.documentElement.dataset.book==='meadow'
+const [pack,records,runtime,{pages,collection}]=garden?[meadow,plants,flora,leaves]:[insects,animals,flight,bugs]
 
 const get=id=>document.getElementById(id)
 const seed=get('seed'),time=get('time'),speed=get('speed'),weight=get('weight')
@@ -10,9 +19,9 @@ const compare=get('compare')
 const shots=document.querySelectorAll('[data-shot]')
 const catalogue=pack.catalog()
 const fixed=(n,d=2)=>Number(n).toFixed(d).replace('.',',')
-const decimal=value=>Number.isInteger(value)&&value>=0&&value<=4294967295
 const line=time=>fixed(time)+' s'
 let last=0,paired=false,playing=true,t=0,page,record,active,stage,previousPhase
+let currentSeed,action=''
 function mark(name){
   for(const button of shots)button.setAttribute('aria-pressed',String(button.dataset.shot===name))
 }
@@ -23,6 +32,7 @@ function run(on){
 }
 function jump(at){
   t=Math.min(record.duration,Math.max(0,at))
+  time.value=String(t)
   stage.refresh()
 }
 function draw(now){
@@ -41,55 +51,81 @@ function draw(now){
 }
 function change(){
   const value=Number(seed.value)
-  if(!seed.value||!decimal(value)){
+  if(!seed.value||!validSeed(value)){
     seed.setCustomValidity('Wpisz liczbę od 0 do 4294967295.')
     seed.reportValidity()
     return
   }
   get('factor').textContent=paired?'0,4×  /  1,6×':fixed(weight.value,1)+'×'
   compare.setAttribute('aria-pressed',String(paired))
-  compare.textContent=paired?'Wróć do jednego widoku':'Porównaj obciążenia'
+  compare.textContent=paired?'Wróć do jednego widoku':page.compare??'Porównaj obciążenia'
   screen.classList.toggle('paired',paired)
   get('sync').hidden=get('captions').hidden=!paired
   get('marks').hidden=weight.hidden=paired
   stage.load(active,value,Number(weight.value),paired)
-  const link=[active.id,value,weight.value]
-  if(paired)link.push(2)
-  history.replaceState(null,'','#'+link.join('/'))
+  currentSeed=value
+  address()
 }
-function open(id,number,power=1,views=1){
+function address(){
+  history.replaceState(null,'',studyLink(active.id,currentSeed,weight.value,paired,action))
+}
+function playFrom(at,rate,name=''){
+  action=name
+  address()
+  jump(at)
+  speed.value=rate
+  last=0
+  run(true)
+  if(screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
+}
+function cues(id,items,rate){
+  const row=get(id)
+  row.replaceChildren()
+  for(const [text,at] of items){
+    const button=document.createElement('button')
+    button.textContent=text
+    button.title='Odtwórz od '+line(at)
+    const cue=cueKey(id,text)
+    button.dataset.cue=cue
+    button.onclick=()=>playFrom(at,rate,cue)
+    row.append(button)
+  }
+}
+function open(id,number,power=1,views=1,start=''){
+  action=''
   paired=views===2
   active=catalogue.find(c=>c.id===id)??catalogue[0]
+  for(const a of get('choices').children)a.setAttribute('aria-current',a.dataset.id===String(active.id)?'true':'false')
   record=records[active.variant]
   page=pages[record.form]
   seed.setCustomValidity('')
-  seed.value=String(decimal(number)?number:active.id)
+  seed.value=String(validSeed(number)?number:active.id)
   weight.value=String(power>=.4&&power<=1.6?power:1)
   get('number').textContent='#'+active.id+' · V1'
   get('name').textContent=collection.flatMap(row=>row.slice(1)).find(([,key])=>key===record.form)[0]
   for(const key of ['latin','story','mass'])get(key).textContent=page[key]
+  const marks=page.marks??['Lżejszy','Według seeda','Cięższy']
+  marks.forEach((v,i)=>get('marks').children[i].textContent=v)
+  get('sync').textContent='Ten sam seed, czas i kamera. Porównaj ruch w obu ujęciach.'
   time.max=String(record.duration)
-  get('moments').replaceChildren()
-  for(const [text,at] of page.moments){
-    const button=document.createElement('button')
-    button.textContent=text
-    button.title='Pokaż od '+line(at)+' w zwolnionym tempie'
-    button.onclick=()=>{
-      jump(at)
-      speed.value='.25'
-      run(true)
-      if(screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
-    }
-    get('moments').append(button)
-  }
+  cues('motions',page.motions,'1')
+  cues('moments',page.moments,'.25')
   change()
   stage.view('film')
   mark('film')
   speed.value=paired?'.25':'1'
-  jump(paired?record.hit-.48:record.previewAt)
-  run(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const jumpTo=[...document.querySelectorAll('[data-cue]')].find(button=>button.dataset.cue===start)
+  if(jumpTo)jumpTo.click()
+  else playFrom(paired?record.hit-.48:0,speed.value)
 }
 function list(){
+  for(const preset of catalogue){
+    const a=document.createElement('a')
+    a.textContent=pages[records[preset.variant].form].label
+    a.href='#'+preset.id+'/'+preset.id+'/1'
+    a.dataset.id=String(preset.id)
+    get('choices').append(a)
+  }
   let n=0
   for(const [title,...species] of collection){
     const article=document.createElement('article'),head=document.createElement('h3'),rows=document.createElement('ol')
@@ -119,6 +155,7 @@ function list(){
   get('total').textContent=records.length+' z '+n+' w 3D'
 }
 function bind(){
+  get('again').onclick=get('cycle').onclick=()=>playFrom(0,'1')
   play.onclick=()=>run(!playing)
   get('back').onclick=()=>{run(false);jump(t-1/60)}
   get('next').onclick=()=>{run(false);jump(t+1/60)}
@@ -132,11 +169,11 @@ function bind(){
     seed.value=String(crypto.getRandomValues(new Uint32Array(1))[0])
     change()
   }
-  get('reset').onclick=()=>{paired=false;seed.value=String(active.id);seed.setCustomValidity('');weight.value='1';change()}
+  get('reset').onclick=()=>{paired=false;action='';seed.value=String(active.id);seed.setCustomValidity('');weight.value='1';change()}
   weight.oninput=()=>get('factor').textContent=fixed(weight.value,1)+'×'
   weight.onchange=change
   compare.onclick=()=>{
-    if(!get('seeds').reportValidity()||!decimal(Number(seed.value)))return
+    if(!get('seeds').reportValidity()||!validSeed(Number(seed.value)))return
     paired=!paired
     change()
     if(paired&&screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
@@ -151,15 +188,15 @@ function bind(){
   document.querySelector('.jump').onclick=e=>{e.preventDefault();get('gatunki').scrollIntoView()}
   window.addEventListener('hashchange',()=>{
     if(location.hash==='#gatunki')return
-    open(...location.hash.slice(1).split('/').map(Number))
+    open(...readLink(location.hash))
   })
 }
 try{
-  stage=study(get('canvas'),()=>mark('manual'))
+  stage=study(get('canvas'),()=>mark('manual'),runtime.kinds[0])
   bind()
   list()
   const plan=location.hash==='#gatunki'
-  open(...location.hash.slice(1).split('/').map(Number))
+  open(...readLink(location.hash))
   if(plan)get('gatunki').scrollIntoView()
   requestAnimationFrame(draw)
 }catch(error){

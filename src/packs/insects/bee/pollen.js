@@ -44,7 +44,7 @@ export function pollen(s,actor){
     let t,life
     if(pick<.41){
       const sign=rng.sign()
-      t=rng.range(lift+.04,9.3)
+      t=rng.range(lift+.04,10.5)
       actor.pose(t-.021)
       actor.basket(sign,prior)
       actor.pose(t)
@@ -57,7 +57,7 @@ export function pollen(s,actor){
       life=rng.range(.48,1.45)
     }else{
       const kick=pick<.74,final=pick>.927
-      t=kick?lift+rng.range(.026,.301):final?rng.range(9.03,9.85):land+rng.range(0,1.94)
+      t=kick?lift+rng.range(.026,.301):final?rng.range(10.23,11.05):land+rng.range(0,3.14)
       const r=final?rng.range(.65,1.91):rng.range(.16,.964)
       const f=actor.pose(t),e=kick?power:final?.81:.34
       const impulse=rng.range(1.57,5.25)*e

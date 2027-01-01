@@ -27,7 +27,7 @@ function makeCamera(aspect=16/9){
 test('cinematic families keep their own titles, timelines and actual impact times',()=>{
   const select=group=>queryCards({...filters(),group})
   const recent=select('new')
-  assert.equal(recent.length,629)
+  assert.equal(recent.length,633)
   for(const entry of select('space'))assert.ok(recent.some(e=>entry.id===e.id))
   assert.deepEqual(select('ultimates').map(e=>e.short),['Angel Strike','Dawn Pillar'])
   for(const entry of select('ultimates'))assert.ok(recent.some(e=>entry.id===e.id))

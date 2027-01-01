@@ -1,6 +1,6 @@
 import {copiesOf,surface} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
-import {bodyFrame} from './rig.js'
+import {bodyFrame} from '../armature.js'
 
 const shape=frame+bodyFrame+`
 uniform float uSpan;

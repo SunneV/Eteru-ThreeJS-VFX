@@ -416,5 +416,10 @@ export default {
   fx5187Title:"Mountain pass cedar",
   fx5188Title:"Scots pine",
   insects:"Insects",
-  fx5189Title:"Honeybee · Pollen Baskets"
+  fx5189Title:"Honeybee · Pollen Baskets",
+  fx5190Title:"Seven-spot Ladybird · Morning Dew",
+  fx5191Title:"European Hornet · Twin Wakes",
+  flowersAndLeaves:"Flowers and Leaves",
+  fx5192Title:"Cornflower · Pollen on the Wind",
+  fx5193Title:"Serrated Leaf · A Drop of Rain"
 }

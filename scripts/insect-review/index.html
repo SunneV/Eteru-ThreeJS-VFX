@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-book="{{book}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10171b">
-  <title>Insekty · Eteru VFX</title>
+  <title>{{title}} · Eteru VFX</title>
   <link rel="stylesheet" href="insects/review.css">
   <script defer src="insects/review.js"></script>
 </head>
 <body>
   <header>
     <a class="brand" href="stan.html"><svg viewBox="0 0 42 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 1 40 12v21L21 45 2 33V12Z M21 1v44M2 12l19 11 19-11M2 33l19-10 19 10"/><path d="m21 10 8 13-8 13-8-13Z" fill="currentColor"/></g></svg>ETERU <span>VFX</span></a>
-    <nav><a href="#gatunki" aria-current="page">Insekty</a><a data-atelier href="stan.html">Drzewa</a><a data-atelier href="efekty.html">41 efektów</a><a data-atelier href="postep.html">Postęp i uwagi</a></nav>
+    <nav><a href="insekty.html"{{insectsNav}}>Insekty</a><a href="kwiaty.html"{{meadowNav}}>Kwiaty i liście</a><a data-atelier href="stan.html">Drzewa</a><a data-atelier href="efekty.html">41 efektów</a><a data-atelier href="postep.html">Postęp i uwagi</a></nav>
   </header>
   <main>
     <div class="title">
-      <div><small>Biblioteka natury · Three.js</small><h1>Insekty</h1></div>
-      <a class="jump" href="#gatunki">Plan kolekcji <b>16</b> <span>↓</span></a>
+      <div><small>Biblioteka natury · Three.js</small><h1>{{title}}</h1></div>
+      <div id="choices" aria-label="{{choose}}" role="group"></div>
+      <a class="jump" href="#gatunki">{{heading}} <b>{{count}}</b> <span>↓</span></a>
     </div>
     <section class="study" aria-label="Podgląd 3D">
       <div class="screen" id="screen">
@@ -30,11 +31,16 @@
           </div>
           <p id="status">Przygotowuję podgląd…</p>
         </div>
+        <div id="quick" role="group" aria-label="Odtwórz ruch">
+          <button type="button" id="cycle" aria-label="Pełny cykl od początku">Pełny cykl ↻</button>
+          <div id="motions"></div>
+        </div>
         <div class="transport">
+          <button id="again" title="Pełny cykl od początku" aria-label="Pełny cykl od początku"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
           <button id="play" aria-label="Pauza"><svg viewBox="0 0 24 24"><path id="icon" d="M8 5v14m8-14v14"/></svg></button>
           <button id="back" title="Klatka wstecz" aria-label="Klatka wstecz"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-13L9 12l9 6Z"/></svg></button>
           <button id="next" title="Następna klatka" aria-label="Następna klatka"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg></button>
-          <input type="range" min="0" max="10.4" step=".001" id="time" aria-label="Czas">
+          <input type="range" min="0" max="1" step=".001" id="time" aria-label="Czas">
           <output id="clock"></output>
           <select id="speed" aria-label="Prędkość"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
         </div>
@@ -57,16 +63,16 @@
         <div class="marks" id="marks"><span>Lżejszy</span><span>Według seeda</span><span>Cięższy</span></div>
         <p id="sync" class="hint" hidden>Ten sam seed, czas i kamera. Porównaj ruch przy dwóch obciążeniach.</p>
         <hr>
-        <span>Obejrzyj z bliska</span>
+        <p class="hint" id="closeup">Detale w ruchu · ¼×</p>
         <div id="moments"></div>
         <p class="hint">Przeciągnij, żeby obrócić model. Kółkiem lub dwoma palcami zmienisz zbliżenie.</p>
       </aside>
     </section>
     <section id="gatunki">
-      <div class="line"><h2>Plan kolekcji</h2><span id="total"></span></div>
+      <div class="line"><h2>{{heading}}</h2><span id="total"></span></div>
       <div id="lineup"></div>
     </section>
-    <footer>Eteru VFX <span>Studium lotu · V1</span></footer>
+    <footer>Eteru VFX <span>{{study}} · V1</span></footer>
   </main>
 </body>
 </html>
