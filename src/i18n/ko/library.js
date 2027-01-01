@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"말벌과 두 줄의 물결",
   flowersAndLeaves:"꽃과 잎",
   fx5192Title:"수레국화와 바람에 날리는 꽃가루",
-  fx5193Title:"톱니 모양 잎과 빗방울"
+  fx5193Title:"톱니 모양 잎과 빗방울",
+  fx5194Title:"푸른 날개 메뚜기 · 모래언덕의 도약",
+  fx5195Title:"서양뒤영벌 · 꽃가루 구름",
+  fx5196Title:"붉은 가위벌 · 구릿빛 솔",
+  fx5197Title:"보랏빛 어리호박벌 · 공중 정지",
+  fx5198Title:"황금꽃무지 · 황금빛 비행",
+  fx5199Title:"유럽사슴벌레 · 호박빛 참나무",
+  fx5200Title:"유럽장수풍뎅이 · 지렛대",
+  fx5201Title:"등검은말벌 · 수면을 향한 급강하",
+  fx5202Title:"독일땅벌 · 두 번의 스침",
+  fx5203Title:"쌍살벌 · 굽은 물결",
+  fx5204Title:"황제왕잠자리 · 공중 사냥",
+  fx5205Title:"물잠자리 · 남빛 부채",
+  fx5206Title:"반딧불이 · 황혼의 신호",
+  fx5207Title:"풀잠자리 · 비단 요람"
 }
 
 export const filters={

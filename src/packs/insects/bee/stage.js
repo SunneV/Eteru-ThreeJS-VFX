@@ -4,7 +4,7 @@ import {rig} from './rig.js'
 import {body} from './anatomy.js'
 import {legs} from './legs.js'
 import {wings} from './wings.js'
-import {disc,home,land,lift} from './score.js'
+import {disc,home} from './score.js'
 import {cuticle,shin,load} from './chitin.js'
 import {coat} from './fur.js'
 import {film} from './film.js'
@@ -16,16 +16,22 @@ export {plan} from './plan.js'
 
 const paths=shelf(6)
 
-export default function show(s){
-  const key=s.recipe.seed+'/'+s.power
-  const follow=paths.borrow(key,()=>flight({...s.own,load:Math.min(1.24,s.own.load*s.power)})),actor=rig(s.own,follow)
-  Object.assign(s.uniforms,actor.uniforms)
+function worker(s){
   body(s,cuticle)
   coat(s)
   legs(s,shin,load)
   wings(s,film)
-  const bloom=flower(s,follow,disc)
-  const loose=pollen(s,actor)
+}
+
+export function visit(s,fly,build,release,corolla){
+  const key=s.record.form+'/'+s.recipe.seed+'/'+s.power
+  const follow=paths.borrow(key,()=>fly({...s.own,load:Math.min(1.24,s.own.load*s.power)})),actor=rig(s.own,follow)
+  Object.assign(s.uniforms,actor.uniforms)
+  build(s)
+  const meadow=corolla?{...s,uniforms:{...s.uniforms,...corolla.pollen}}:s
+  const bloom=flower(meadow,follow,disc,-.38,corolla)
+  const loose=release(meadow,actor)
+  const {land,lift}=follow.timing
   function tick(t){
     const f=actor.pose(t)
     const open=smooth(0,.92,t)*(1-smooth(home-1.42,home-.09,t))
@@ -41,4 +47,8 @@ export default function show(s){
   }
   tick.dispose=()=>paths.giveBack(key)
   return tick
+}
+
+export default function show(s){
+  return visit(s,flight,worker,pollen)
 }

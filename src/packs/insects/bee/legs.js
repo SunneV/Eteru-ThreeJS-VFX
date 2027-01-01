@@ -71,5 +71,5 @@ export function legs(s,shell,grains){
     detail:s.detail,uniforms:s.uniforms,side:DoubleSide,
     copies:copiesOf(count,i=>[[offset+i,i%2?1:-1,(offset+i)>>1,0],[0,0,0,0]])})
   draw('Six jointed legs and hooked feet',limbs(s.detail),6,0,shell)
-  draw('Hind tibiae · paired pollen baskets',corbicula(s.detail,s.recipe.seed),2,4,grains)
+  if(grains)draw('Hind tibiae · paired pollen baskets',corbicula(s.detail,s.recipe.seed),2,4,grains)
 }

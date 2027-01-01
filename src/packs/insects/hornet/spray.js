@@ -6,12 +6,13 @@ import {crystal} from '../../../shared/meadow/blade/dew.js'
 import {pondFrame} from './mirror.js'
 import {waterPass,water} from './score.js'
 
-const gravity=12.8
+const gravity=12.8,ringLife=.614
 const drops=frame+pondFrame+`
 void pose(inout vec3 p,inout vec3 n){
   float t=uT-seat.w;
   float g=${gravity/2};
   float height=t*(trait.y-g*t);
+  if(t<=0.||height<=0.){p=vec3(0.);return;}
   float exist=smoothstep(.0,.051,height);
   vec3 center=vec3(seat.x,water,seat.y)+vec3(trait.x*t,height,trait.z*t);
   float radius=seat.z*exist*(1.-smoothstep(.831,.97,shore(center.xz)));
@@ -37,7 +38,7 @@ const ripple=frame+pondFrame+`
 vec4 paint(Hit h){
   float age=uT-h.seat.w;
   if(age<0.||age>.913)discard;
-  float fade=(1.-smoothstep(.082,.614,age))*smoothstep(.0,.069,age);
+  float fade=(1.-smoothstep(.082,${ringLife},age))*smoothstep(.0,.069,age);
   float grain=sin(turn*3.*h.uv.x+uPattern+5.22*age+h.seat.w*7.);
   float intact=1.-.61*smoothstep(.03,.37,age)*smoothstep(.06,.68,-grain);
   float rim=sin(3.141593*h.uv.y);
@@ -49,13 +50,14 @@ vec4 paint(Hit h){
 
 // A re-entry ring starts at the end of that droplet's parabolic path.
 // The first sprays define the largest beads and survive detail changes.
-export function spray({group,recipe,uniforms,detail,power},actor){
+export function spray({group,recipe,uniforms,detail,power},actor,window=waterPass){
   const rng=dice(recipe.seed,699),toe=new Vector3(),prior=new Vector3()
   const ringsCount=detail.pick(21,13,6)
   const returns=[]
+  let first=Infinity,last=-Infinity,firstRing=Infinity,lastRing=-Infinity
   const shots=copiesOf(detail.pick(212,113,47),i=>{
     const side=i%2?1:-1
-    const pass=waterPass(side),front=rng.next(),wave=(i>>1)%5
+    const pass=window(side),front=rng.next(),wave=(i>>1)%5
     const time=wave===0?pass.start+.113*front:wave===1?pass.end-.119*front:pass.start+pass.duration*front
     actor.pose(time-.017)
     actor.foot(side,prior)
@@ -68,13 +70,24 @@ export function spray({group,recipe,uniforms,detail,power},actor){
     const vy=rng.range(.849,3.61)*strength*(1.-.18*mass)+.147*(prior.y-toe.y)/.017
     const vz=side*rng.range(.149,1.814)*strength+.12*(toe.z-prior.z)/.017
     const age=2*vy/gravity
-    if(i<ringsCount)returns.push([toe.x+age*vx,toe.z+age*vz,mass,time+age])
+    const landing=time+age
+    first=Math.min(first,time)
+    last=Math.max(last,landing)
+    if(i<ringsCount){
+      returns.push([toe.x+age*vx,toe.z+age*vz,mass,landing])
+      firstRing=Math.min(firstRing,landing)
+      lastRing=Math.max(lastRing,landing+ringLife)
+    }
     return [[toe.x,toe.z,radius,time],[vx,vy,vz,water]]
   })
-  bodies(group,{name:'Spray · beads lifted from the two trails',uniforms,detail,
+  const beads=bodies(group,{name:'Spray · beads lifted from the two trails',uniforms,detail,
     geometry:new SphereGeometry(1,detail.pick(9,7,5),detail.pick(7,5,4)),
     pose:drops,paint:crystal,copies:shots,transparent:true,order:6})
-  surface(group,{name:'Rings · bead re-entry on the water',uniforms,detail,
+  const arcs=surface(group,{name:'Rings · bead re-entry on the water',uniforms,detail,
     shape:rings,paint:ripple,copies:copiesOf(returns.length,i=>[returns[i],[0,0,0,0]]),
     columns:detail.pick(39,26,18),rows:detail.pick(6,4,3),closed:true,transparent:true,order:5})
+  return t=>{
+    beads.visible=t>=first&&t<last
+    arcs.visible=t>=firstRing&&t<lastRing
+  }
 }

@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"欧洲大黄蜂与两道水痕",
   flowersAndLeaves:"花与叶",
   fx5192Title:"矢车菊与随风飘散的花粉",
-  fx5193Title:"锯齿叶上的雨滴"
+  fx5193Title:"锯齿叶上的雨滴",
+  fx5194Title:"蓝翅蝗 · 沙丘飞跃",
+  fx5195Title:"地熊蜂 · 花粉云",
+  fx5196Title:"红壁蜂 · 铜色毛刷",
+  fx5197Title:"紫木蜂 · 悬停",
+  fx5198Title:"金色花金龟 · 流金飞舞",
+  fx5199Title:"欧洲锹甲 · 琥珀色橡树",
+  fx5200Title:"欧洲犀金龟 · 角的杠杆",
+  fx5201Title:"黄脚胡蜂 · 俯冲掠水",
+  fx5202Title:"德国黄胡蜂 · 两次点水",
+  fx5203Title:"长脚蜂 · 弧形尾波",
+  fx5204Title:"帝王蜻蜓 · 空中捕猎",
+  fx5205Title:"蓝翅色蟌 · 靛蓝折扇",
+  fx5206Title:"萤火虫 · 暮色信号",
+  fx5207Title:"普通草蛉 · 丝线摇篮"
 }
 
 export const filters={

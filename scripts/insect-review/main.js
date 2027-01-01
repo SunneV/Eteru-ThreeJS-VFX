@@ -8,6 +8,7 @@ import * as bugs from './catalogue.js'
 import * as leaves from './plants.js'
 import {closeUp} from './macro.js'
 import {study} from './stage.js'
+import {lineup,navigatorFor} from './navigation.js'
 import {validSeed,cueKey,studyLink,readLink} from './links.js'
 
 const garden=document.documentElement.dataset.book==='meadow'
@@ -22,8 +23,8 @@ const shots=document.querySelectorAll('[data-shot]')
 const catalogue=pack.catalog()
 const fixed=(n,d=2)=>Number(n).toFixed(d).replace('.',',')
 const line=time=>fixed(time)+' s'
-let last=0,paired=false,playing=true,t=0,page,record,active,stage,previousPhase
-let currentSeed,action=''
+let nav,last=0,paired=false,playing=true,t=0,page,record,active,stage,previousPhase
+let currentSeed,pinnedSeed,action=''
 function mark(name){
   for(const button of shots)button.setAttribute('aria-pressed',String(button.dataset.shot===name))
 }
@@ -48,7 +49,8 @@ function draw(now){
   last=now
   if(!document.hidden){
     if(playing){
-      t=(t+dt*Number(speed.value))%record.duration
+      t+=dt*Number(speed.value)
+      if(t>=record.duration&&!nav.advance())t%=record.duration
       syncClock()
     }
     stage.frame(t,dt,playing)
@@ -73,6 +75,10 @@ function change(){
   stage.load(active,value,Number(weight.value),paired,focus)
   currentSeed=value
   address()
+}
+function applySeed(){
+  change()
+  pinnedSeed=currentSeed===active.id?undefined:currentSeed
 }
 function address(){
   history.replaceState(null,'',studyLink(active.id,currentSeed,weight.value,paired,action))
@@ -101,22 +107,29 @@ function cues(id,items,rate){
     button.title='Odtwórz od '+line(at)
     const cue=cueKey(id,text)
     button.dataset.cue=cue
-    button.onclick=()=>playFrom(at,rate,cue)
+    button.onclick=()=>{nav.stop();playFrom(at,rate,cue)}
     row.append(button)
   }
 }
-function open(id,number,power=1,views=1,start=''){
+function cycle(id){
+  open(id,pinnedSeed,Number(weight.value),paired?2:1,'',true)
+}
+function open(id,number,power=1,views=1,start='',automatic=false){
   action=''
   paired=views===2
   active=catalogue.find(c=>c.id===id)??catalogue[0]
-  for(const a of get('choices').children)a.setAttribute('aria-current',a.dataset.id===String(active.id)?'true':'false')
+  nav.select(active.id,automatic)
   record=records[active.variant]
   page=pages[record.form]
   seed.setCustomValidity('')
   seed.value=String(validSeed(number)?number:active.id)
   weight.value=String(power>=.4&&power<=1.6?power:1)
   get('number').textContent='#'+active.id+' · V1'
-  get('name').textContent=collection.flatMap(row=>row.slice(1)).find(([,key])=>key===record.form)[0]
+  const rating=get('rating')
+  if(rating){
+    rating.href='ratings.html#fx'+active.id
+    rating.setAttribute('aria-label','Oceń film · '+page.label)
+  }
   for(const key of ['latin','story','mass'])get(key).textContent=page[key]
   const marks=page.marks??['Lżejszy','Według seeda','Cięższy']
   marks.forEach((v,i)=>get('marks').children[i].textContent=v)
@@ -124,48 +137,15 @@ function open(id,number,power=1,views=1,start=''){
   time.max=String(record.duration)
   cues('motions',page.motions,'1')
   cues('moments',page.moments,'.25')
-  change()
+  // A pinned seed can equal the next catalog ID. Only a manual choice
+  // decides whether to follow the default seeds again.
+  if(automatic)change()
+  else applySeed()
   selectCamera('film')
-  speed.value=paired?'.25':'1'
+  if(!automatic)speed.value=paired?'.25':'1'
   const jumpTo=[...document.querySelectorAll('[data-cue]')].find(button=>button.dataset.cue===start)
   if(jumpTo)jumpTo.click()
-  else playFrom(paired?record.hit-.48:0,speed.value)
-}
-function list(){
-  for(const preset of catalogue){
-    const a=document.createElement('a')
-    a.textContent=pages[records[preset.variant].form].label
-    a.href='#'+preset.id+'/'+preset.id+'/1'
-    a.dataset.id=String(preset.id)
-    get('choices').append(a)
-  }
-  let n=0
-  for(const [title,...species] of collection){
-    const article=document.createElement('article'),head=document.createElement('h3'),rows=document.createElement('ol')
-    head.textContent=title
-    article.append(head,rows)
-    get('lineup').append(article)
-    for(const [common,key] of species){
-      const i=records.findIndex(r=>r.form===key)
-      const li=document.createElement('li'),index=document.createElement('b')
-      index.textContent=String(++n).padStart(2,'0')
-      li.append(index)
-      if(i<0)li.append(common)
-      else{
-        const a=document.createElement('a'),id=catalogue[i].id
-        a.textContent=common
-        a.href='#'+id+'/'+id+'/1'
-        a.onclick=e=>{
-          e.preventDefault()
-          open(id)
-          screen.scrollIntoView({block:'center'})
-        }
-        li.append(a)
-      }
-      rows.append(li)
-    }
-  }
-  get('total').textContent=records.length+' z '+n+' w 3D'
+  else playFrom(paired&&!automatic?record.hit-.48:0,speed.value)
 }
 function bind(){
   get('again').onclick=get('cycle').onclick=()=>playFrom(0,'1')
@@ -175,14 +155,14 @@ function bind(){
   time.oninput=()=>{run(false);jump(Number(time.value))}
   speed.onchange=()=>run(true)
   for(const button of shots)button.onclick=()=>selectCamera(button.dataset.shot)
-  get('seeds').onsubmit=e=>{e.preventDefault();change()}
+  get('seeds').onsubmit=e=>{e.preventDefault();applySeed()}
   seed.oninput=()=>seed.setCustomValidity('')
   get('dice').onclick=()=>{
     seed.setCustomValidity('')
     seed.value=String(crypto.getRandomValues(new Uint32Array(1))[0])
-    change()
+    applySeed()
   }
-  get('reset').onclick=()=>{paired=false;action='';seed.value=String(active.id);seed.setCustomValidity('');weight.value='1';change()}
+  get('reset').onclick=()=>{paired=false;action='';seed.value=String(active.id);seed.setCustomValidity('');weight.value='1';applySeed()}
   weight.oninput=()=>get('factor').textContent=fixed(weight.value,1)+'×'
   weight.onchange=change
   compare.onclick=()=>{
@@ -207,7 +187,7 @@ function bind(){
 try{
   stage=study(get('canvas'),()=>mark('manual'),runtime.kinds[0])
   bind()
-  list()
+  nav=navigatorFor(lineup(collection,records,catalogue,pages),open,cycle)
   const plan=location.hash==='#gatunki'
   open(...readLink(location.hash))
   if(plan)get('gatunki').scrollIntoView()

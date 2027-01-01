@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Vespa-europeia · Rasto duplo",
   flowersAndLeaves:"Flores e folhas",
   fx5192Title:"Centáurea-azul · Pólen ao vento",
-  fx5193Title:"Folha serrilhada · Gota de chuva"
+  fx5193Title:"Folha serrilhada · Gota de chuva",
+  fx5194Title:"Gafanhoto-de-asas-azuis · Salto nas dunas",
+  fx5195Title:"Abelhão-terrestre · Nuvens de pólen",
+  fx5196Title:"Abelha-pedreira-vermelha · Escova de cobre",
+  fx5197Title:"Abelha-carpinteira-violeta · Voo suspenso",
+  fx5198Title:"Cetónia-dourada · Voo dourado",
+  fx5199Title:"Vaca-loura · Carvalho de âmbar",
+  fx5200Title:"Escaravelho-rinoceronte · Alavanca",
+  fx5201Title:"Vespa-asiática · Mergulho sobre a água",
+  fx5202Title:"Vespa-germânica · Dois toques",
+  fx5203Title:"Vespa-do-papel · Rasto curvo",
+  fx5204Title:"Libélula-imperador · Caça aérea",
+  fx5205Title:"Donzelinha · Leque índigo",
+  fx5206Title:"Pirilampo · Sinal ao anoitecer",
+  fx5207Title:"Crisopa-verde · Berço de seda"
 }
 
 export const filters={

@@ -1,11 +1,33 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {execFile} from 'node:child_process'
+import {mkdtemp,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {setTimeout as wait} from 'node:timers/promises'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import {promisify} from 'node:util'
+import {launch} from '../scripts/cdp.mjs'
 import {records as animals} from '../src/packs/insects/list.js'
 import {records as plants} from '../src/packs/meadow/list.js'
 import * as insects from '../scripts/insect-review/catalogue.js'
 import * as meadow from '../scripts/insect-review/plants.js'
+import {lineup} from '../scripts/insect-review/navigation.js'
+import pack from '../src/packs/insects/pack.js'
 import {closeUp} from '../scripts/insect-review/macro.js'
 import {cueKey,validSeed,studyLink,readLink} from '../scripts/insect-review/links.js'
+
+test('the gallery and continuous tour visit every published insect once, without the plant IDs',()=>{
+  const rows=lineup(insects.collection,animals,pack.catalog(),insects.pages)
+  assert.equal(new Set(rows.map(r=>r.group)).size,4)
+  assert.deepEqual(rows.map(r=>r.id).sort((a,b)=>a-b),animals.map(r=>r.id))
+  for(const {form,id} of animals){
+    const row=rows.find(entry=>entry.id===id)
+    assert.ok(row.name&&row.latin)
+    assert.equal(row.latin,insects.pages[form].latin)
+  }
+  assert.throws(()=>lineup(insects.collection,animals.slice(1),pack.catalog(),insects.pages),/Missing/)
+})
 
 test('each study has four actions and six detail cues inside its own cycle',()=>{
   for(const [book,records] of [[insects,animals],[meadow,plants]]){
@@ -81,4 +103,49 @@ test('links preserve the exact seed, load, view count and selected action',()=>{
   }
   for(const seed of [undefined,NaN,-1,.1,4294967296])assert.ok(!validSeed(seed))
   assert.equal(readLink('#5189//1')[1],undefined)
+})
+
+test('browser: a tour carries a chosen seed, tempo and both loads past a matching preset ID',{
+  skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:60000
+},async t=>{
+  const root=await mkdtemp(join(tmpdir(),'eteru-insect-tour-'))
+  const gallery=join(root,'review')
+  let browser
+  t.after(async()=>{
+    await browser?.close()
+    await rm(root,{recursive:true,force:true,maxRetries:5})
+  })
+  const script=fileURLToPath(new URL('../scripts/insect-review/build.mjs',import.meta.url))
+  await promisify(execFile)(process.execPath,[script,gallery,'--atelier'],{windowsHide:true})
+  browser=await launch({profile:join(root,'profile')})
+  const page=await browser.page()
+  const run=expression=>page.evaluate(expression,10000)
+  const waitFor=async expression=>{
+    for(let i=0;i<120&&!page.errors.length;i++){
+      if(await run(expression))return
+      await wait(60)
+    }
+    assert.fail(expression+' '+page.errors.join(' | '))
+  }
+  const rows=lineup(insects.collection,animals,pack.catalog(),insects.pages)
+  const [{id:first},{id:chosen}]=rows
+  const url=pathToFileURL(join(gallery,'insekty.html'))
+  url.hash=studyLink(first,chosen,1.6,true)
+  await page.goto(url.href)
+  await run("window.el=id=>document.getElementById(id);true")
+  await waitFor("el('status').hidden")
+  await run("el('speed').value='.5';el('tour').click();true")
+  for(const {id} of rows.slice(0,3)){
+    await waitFor("el('species').value==='"+id+"' && Number(el('time').value)>.008")
+    assert.equal(await run('location.hash'),studyLink(id,chosen,1.6,true))
+    assert.equal(await run("el('speed').value"),'.5')
+    assert.equal(await run("el('rating').getAttribute('href')"),'ratings.html#fx'+id)
+    assert.ok(await run("Number(el('time').value)<2"))
+    await run("el('time').value=el('time').max;el('time').dispatchEvent(new Event('input'));el('play').click();true")
+  }
+  await waitFor("el('species').value==='"+rows[3].id+"'")
+  await run("el('moments').firstChild.click();true")
+  assert.equal(await run("el('tour').getAttribute('aria-pressed')"),'false')
+  assert.equal(await run("el('speed').value"),'.25')
+  assert.deepEqual(page.errors,[])
 })

@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Sršeň obecná · Dvě stopy na hladině",
   flowersAndLeaves:"Květiny a listy",
   fx5192Title:"Chrpa modrá · Pyl ve větru",
-  fx5193Title:"Zubatý list · Dešťová kapka"
+  fx5193Title:"Zubatý list · Dešťová kapka",
+  fx5194Title:"Saranče modrokřídlá · Skok z trávy",
+  fx5195Title:"Čmelák zemní · Obláčky pylu",
+  fx5196Title:"Zednice rezavá · Měděný kartáček",
+  fx5197Title:"Drvodělka fialová · Visení ve vzduchu",
+  fx5198Title:"Zlatohlávek zlatý · Zlatavý let",
+  fx5199Title:"Roháč obecný · Jantarový dub",
+  fx5200Title:"Nosorožík kapucínek · Páka",
+  fx5201Title:"Sršeň asijská · Výpad ze vzduchu",
+  fx5202Title:"Vosa útočná · Dva doteky",
+  fx5203Title:"Vosík francouzský · Oblouk na vodě",
+  fx5204Title:"Šídlo královské · Lov ve vzduchu",
+  fx5205Title:"Motýlice obecná · Indigový vějíř",
+  fx5206Title:"Světluška · Signál za soumraku",
+  fx5207Title:"Zlatoočka obecná · Hedvábná kolébka"
 }
 
 export const filters={

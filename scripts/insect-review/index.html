@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-book="{{book}}">
+<html lang="pl" data-book="{{book}}" data-stamp="{{stamp}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,13 @@
   <main>
     <div class="title">
       <div><small>Biblioteka natury · Three.js</small><h1>{{title}}</h1></div>
-      <div id="choices" aria-label="{{choose}}" role="group"></div>
+      <div id="choices" aria-label="{{choose}}" role="group">
+        <button id="prevStudy" aria-label="Poprzedni efekt"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+        <span id="index" aria-hidden="true"></span>
+        <select id="species" aria-label="{{choose}}"></select>
+        <button id="nextStudy" aria-label="Następny efekt"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <button id="tour" aria-pressed="false" title="Odtwarzaj od wybranego efektu. Pokaz zachowuje własny seed, obciążenie i tempo."><svg viewBox="0 0 24 24"><path id="tourIcon" d="M7 5l11 7-11 7z"/></svg><span id="tourTitle">Odtwórz wszystkie</span></button>
       <a class="jump" href="#gatunki">{{heading}} <b>{{count}}</b> <span>↓</span></a>
     </div>
     <section class="study" aria-label="Podgląd 3D">
@@ -46,8 +52,8 @@
         </div>
       </div>
       <aside>
-        <div class="line"><small id="number"></small><span class="state" id="state">Do oceny</span></div>
-        <h2 id="name"></h2>
+        <div class="line"><small id="number"></small><a data-atelier id="rating" class="state" href="ratings.html">Oceń film ↗</a></div>
+        <h2 id="name" aria-live="polite"></h2>
         <em id="latin"></em>
         <p id="story"></p>
         <hr>

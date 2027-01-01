@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Avrupa eşek arısı · Çifte iz",
   flowersAndLeaves:"Çiçekler ve yapraklar",
   fx5192Title:"Peygamber çiçeği · Rüzgârda polen",
-  fx5193Title:"Dişli yaprak · Yağmur damlası"
+  fx5193Title:"Dişli yaprak · Yağmur damlası",
+  fx5194Title:"Mavi kanatlı çekirge · Kum tepelerinden sıçrayış",
+  fx5195Title:"Toprak bombus arısı · Polen bulutları",
+  fx5196Title:"Kızıl duvarcı arı · Bakır fırça",
+  fx5197Title:"Mor marangoz arı · Havada asılı",
+  fx5198Title:"Altın böceği · Altın uçuş",
+  fx5199Title:"Geyik böceği · Kehribar meşe",
+  fx5200Title:"Gergedan böceği · Kaldıraç",
+  fx5201Title:"Asya eşek arısı · Suya dalış",
+  fx5202Title:"Alman yaban arısı · Çifte dokunuş",
+  fx5203Title:"Kâğıt yaban arısı · Kıvrılan iz",
+  fx5204Title:"İmparator yusufçuk · Havada av",
+  fx5205Title:"Kız böceği · Çivit mavisi yelpaze",
+  fx5206Title:"Ateş böceği · Alacakaranlık işareti",
+  fx5207Title:"Yeşil dantel kanat · İpek beşik"
 }
 
 export const filters={

@@ -2,6 +2,8 @@ import {joint,track,hz,clamp,smooth,mix,bell,route} from '../../../shared/meadow
 import {foothold,gather,passes} from './forage.js'
 import {land,press,lift,home,disc} from './score.js'
 
+const defaults={land,press,lift}
+
 // x points towards the mandibles, +z comes out of the picture. Heading is
 // unwrapped so a crossed axis cannot introduce a sudden half-turn.
 function course({path,layout,size}){
@@ -24,11 +26,13 @@ const initial={x:0,y:0,z:0,yaw:0,pitch:0,bank:0,scale:0,load:0,bob:0,stem:0,
   near:0,far:0,brushNear:0,brushFar:0,slopeX:0,slopeZ:0,sway:0,look:0,
   tail:0,steer:0,feel:0,leg:0,pendulum:0,phase:0,flex:0,bend:0,effort:0,drive:0,spread:0,nod:0,feed:0,brush:0,plant:0,walk:0}
 
-function wingMotor({rhythm,span}){
+function wingMotor({rhythm,span},visit){
+  const {land,press,lift}=visit?.timing??defaults
   const leading=joint(),tip=joint(),twist=joint()
   return (f,t,dy)=>{
     f.drive=1-smooth(land-.04,land+.36,t)+smooth(press-.21,lift-.038,t)
     f.spread=1-smooth(land+.19,land+.63,t)+smooth(press-.45,press+.04,t)
+    visit?.unfold?.(f,t)
     const effort=1+.081*f.load+.168*bell((t-lift-.02)*5)+.059*clamp(dy,0,2)
     f.effort=effort
     // Integrate an unwrapped motor phase at slow-motion speed. Two springs
@@ -40,30 +44,33 @@ function wingMotor({rhythm,span}){
   }
 }
 
-export function flight(own){
+export function flight(own,visit){
   const {size,rhythm,pattern,load,bias}=own
-  const guide=course(own),aim=[0,0,0,0]
+  const timing=visit?.timing??defaults,{land,press,lift}=timing
+  const guide=visit?.guide??course(own),aim=[0,0,0,0]
   const head=joint(),tail=joint(),roll=joint(),pitch=joint(),turn=joint(1.32)
   const rudder=joint(),leg=joint(),swing=joint(),thorax=joint(),stem=joint(),feel=joint()
-  const beat=wingMotor(own),transfer=foothold(),gaze=joint(),pass=passes(rhythm)
+  const beat=wingMotor(own,visit),transfer=foothold(timing),gaze=joint(),pass=passes(rhythm)
   let prevX=-5,prevY=2.1,prevZ=-13,vx=0,vy=0,vz=0,lastYaw=1.32
-  const sample=track(home,initial,(t,f)=>{
+  const state=visit?{...initial,scoop:0,vibration:0,brace:0,heave:0,prowl:0}:initial
+  const sample=track(home,state,(t,f)=>{
     const settled=smooth(land-.05,land+.15,t)*(1-smooth(lift-.15,lift+.04,t))
     const dip=bell((t-press-.21)*9),comb=2*Math.PI*(t-land-1.2)*rhythm
     f.walk=2*smooth(land+.143,land+1.383,t)
-    const gait=f.walk*Math.PI*2,offset=.292*(1-f.walk*.5)*smooth(1.43,land-.05,t)
     f.feed=smooth(land+1.32,land+1.64,t)*(1-smooth(press-.2,press+.08,t))
-    gather(f,t,pass,load)
-    const mass=1+.32*f.load
+    if(visit)visit.gather(f,t,pass)
+    else gather(f,t,pass,load)
+    const gait=f.walk*Math.PI*2,offset=.292*(1-f.walk*.5)*smooth(1.43,land-.05,t)
+    const mass=(1+.32*f.load)*(visit?.weight??1)
     f.plant=smooth(land-.237,land-.017,t)*(1-smooth(lift+.04,lift+.235,t))
     transfer(f,t,gait,settled,mass,dip)
     // The leg spring takes the first impulse. The slower receptacle bends
     // under static weight, then releases the load of the push-off.
     const frame=Math.round(t*hz)
-    if(frame===Math.ceil(land*hz))thorax.kick(-2.44)
+    if(frame===Math.ceil(land*hz))thorax.kick(-2.44*(visit?.weight??1))
     if(frame===Math.ceil((land-.062)*hz))stem.kick(-.49)
-    if(frame===Math.ceil((land+.023)*hz))stem.kick(-1.16)
-    const pressure=settled*(1+.145*Math.sin(gait*2)+.097*f.brush+.64*dip+.47*bell((t-lift+.063)*23))
+    if(frame===Math.ceil((land+.023)*hz))stem.kick(-1.16*(visit?.weight??1))
+    const pressure=settled*(1+.145*Math.sin(gait*2)+.097*f.brush+(f.brace??0)+.64*dip+.47*bell((t-lift+.063)*23))
     f.bob=thorax.step(-.107*pressure,405,19,mass)
     f.stem=stem.step(-.174*mass*pressure,133,6.3,1+.11*mass)
     const after=t-lift
@@ -78,33 +85,37 @@ export function flight(own){
     f.y=aim[1]+.031*Math.sin(2*gait)+f.bob+f.stem*f.plant-.036*f.brush+.275*bell((after-.217)*9)*smooth(0,.12,after)+hover*(.052*Math.sin(flutter)+.028*Math.cos(2.16*flutter))
     f.z=aim[2]-.315*offset+.319*f.sway+.025*Math.sin(gait)+.071*hover*Math.sin(flutter*.72)+.042*f.feed*Math.cos(comb)
     f.scale=size*close
+    visit?.shift(f,t,settled)
     const dx=(f.x-prevX)*hz,dy=(f.y-prevY)*hz,dz=(f.z-prevZ)*hz
     const ax=(dx-vx)*hz,ay=(dy-vy)*hz,az=(dz-vz)*hz
     prevX=f.x;prevY=f.y;prevZ=f.z;vx=dx;vy=dy;vz=dz
     const c=Math.cos(aim[3]),s=Math.sin(aim[3])
     const across=clamp((az*c-ax*s)*.018,-.53,.53)
     const thrust=clamp((ax*c+az*s)*.013,-.27,.27)
-    f.yaw=turn.step(aim[3]+.052*Math.sin(gait)+.108*f.feed*Math.sin(comb-.4),348,29+27*f.load,1+f.load*1.65)
+    f.yaw=turn.step(aim[3]+.052*Math.sin(gait)+.108*f.feed*Math.sin(comb-.4)+(f.prowl??0),348,29+27*f.load,1+f.load*1.65)
     const rate=(f.yaw-lastYaw)*hz
     lastYaw=f.yaw
     const ahead=clamp(.65*(aim[3]-f.yaw)+.032*rate,-.34,.34)
     f.look=gaze.step(air*ahead+.126*(f.brushNear-f.brushFar)+.45*f.sway,217,17)
     f.bank=roll.step(air*clamp(across+.104*rate,-.767,.767)+bias*f.load+f.sway,247,20+15*f.load,1+1.35*f.load)
     f.pitch=pitch.step(air*(.077-thrust+clamp(.047*dy,-.16,.145))-.146*settled-.148*dip+.022*Math.cos(2*gait)*settled+.207*bell((after-.07)*9),357,24)
-    f.tail=tail.step(.07+.081*f.load+clamp(ay*.009,-.205,.249)-.106*settled+.026*f.brush,162,12,mass)
+    f.tail=tail.step(.07+.081*f.load+clamp(ay*.009,-.205,.249)-.106*settled+.026*f.brush+(f.heave??0),162,12,mass)
     f.steer=rudder.step(air*clamp(.065*rate-.16*across,-.25,.25),133,12,mass)
     f.leg=leg.step(clamp(.108*dy+thrust,-.374,.47),136,11,1+1.037*f.load)
     f.pendulum=swing.step(-across-.109*rate,105,9.3,1+1.12*f.load)
     f.nod=head.step(clamp(-.105*dy,-.22,.16)-.19*f.feed+.118*f.brush+.048*f.feed*Math.sin(2*comb-.82),263,19)
     f.feel=feel.step(clamp(-.14*dy-.04*ay,-.63,.65),126,9)
+    visit?.settle?.(f,t)
     beat(f,t,dy)
   })
   // Anchor the strongest downstroke to release for every load and seed.
   // Phase shifts are invisible while the wings rest on the abdomen.
   const phaseShift=Math.PI-sample(lift+.046,{}).phase%(2*Math.PI)
-  return (t,out)=>{
+  function follow(t,out){
     sample(t,out)
     out.phase+=phaseShift*smooth(land+.49,press-.59,t)
     return out
   }
+  follow.timing=timing
+  return follow
 }

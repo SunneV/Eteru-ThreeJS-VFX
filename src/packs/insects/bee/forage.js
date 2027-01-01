@@ -1,7 +1,8 @@
 import {joint,smooth,bell,hz} from '../../../shared/meadow/motion.js'
 import {land,lift} from './score.js'
 
-export const contact=(t,row)=>{
+const defaults={land,lift}
+export const contact=(t,row,{land,lift}=defaults)=>{
   // The forefeet catch the head, then the middle pair take the load.
   // At push-off the back pair follow the toes in front of them.
   const touch=land-.036*(2-row)
@@ -27,7 +28,7 @@ export function gather(f,t,pass,load){
   f.load=.5*(f.near+f.far)
 }
 
-export function foothold(){
+export function foothold({land,lift}=defaults){
   const side=joint(),fore=joint(),lateral=joint()
   return (f,t,gait,settled,mass,dip)=>{
     const step=smooth(0,.154,f.walk)*(1-smooth(1.86,2,f.walk))

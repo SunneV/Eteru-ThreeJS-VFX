@@ -3,7 +3,7 @@ import {bodies} from '../../../core/formKit/parts.js'
 import {dice} from '../../../core/formKit/recipe.js'
 import {light} from '../cuticle.js'
 import {strands} from '../filaments.js'
-import {sections,jointPose} from './body.js'
+import {sections,jointPose,observing} from './body.js'
 import {images,reflected} from './mirror.js'
 
 const silk=light+reflected+`
@@ -19,10 +19,10 @@ vec4 paint(Hit h){
 }
 `
 
-export function bristles({group,recipe,detail,own,uniforms}){
+export function bristles({group,recipe,detail,own,uniforms},study){
   const rng=dice(recipe.seed,991),{tuft,finish}=strands(rng,detail)
   for(const head of [false,true]){
-    const count=head?detail.pick(632,286,84):detail.pick(1560,715,238)
+    const count=Math.round((head?detail.pick(632,286,84):detail.pick(1560,715,238))*(study?.coat??1))
     for(let i=0;i<count;i++){
       const a=rng.next()*Math.PI*2,u=rng.range(-1,1),r=Math.sqrt(1-u*u)
       const v=r*Math.cos(a),w=r*Math.sin(a)
@@ -34,13 +34,13 @@ export function bristles({group,recipe,detail,own,uniforms}){
       }
     }
   }
-  for(const [x,y,a,b,c] of sections.slice(3,8)){
+  for(const [x,y,a,b,c] of (study?.sections??sections).slice(3,8)){
     const count=detail.pick(103,46,15)
     for(let i=0;i<count;i++){
       const phi=rng.next()*2*Math.PI,v=Math.cos(phi),w=Math.sin(phi)
       tuft(-.409+(x+.423)*own.length,y+(v>0?b:c)*v*own.girth,a*w*own.girth,-.74,v,w,rng.range(.017,.036),11)
     }
   }
-  bodies(group,{name:'Hornet · fine thoracic bristles and fringes',detail,uniforms,
-    side:DoubleSide,pose:jointPose,geometry:finish(),paint:silk,copies:images(1,()=>[0,0,0,0])})
+  bodies(group,{name:study?'Sensory hairs and tergite fringe':'Hornet · fine thoracic bristles and fringes',detail,uniforms,
+    side:DoubleSide,pose:study?observing:jointPose,geometry:finish(),paint:study?.silk??silk,copies:images(1,()=>[0,0,0,0])})
 }

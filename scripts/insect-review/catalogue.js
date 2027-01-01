@@ -1,11 +1,29 @@
+import {pages as hymenoptera} from './pollinators.js'
+import {pages as beetles} from './beetles.js'
+import {pages as veils} from './veils.js'
+
 export const collection=[
-  ['Pszczoły i trzmiele',['Pszczoła miodna','honeybee'],['Trzmiel ziemny'],['Murarka ogrodowa'],['Zadrzechnia fioletowa']],
-  ['Chrząszcze',['Biedronka siedmiokropka','ladybird'],['Kruszczyca złotawka'],['Jelonek rogacz'],['Rohatyniec nosorożec']],
-  ['Szerszenie i osy',['Szerszeń europejski','hornet'],['Szerszeń azjatycki'],['Osa dachowa'],['Klecanka']],
-  ['Pozostali lotnicy',['Husarz władca'],['Świtezianka'],['Świetlik'],['Złotook']]
+  ['Pszczoły i trzmiele',['Pszczoła miodna','honeybee'],['Trzmiel ziemny','bumblebee'],
+    ['Murarka ogrodowa','masonbee'],['Zadrzechnia fioletowa','carpenter']],
+  ['Chrząszcze',['Biedronka siedmiokropka','ladybird'],['Kruszczyca złotawka','rosechafer'],
+    ['Jelonek rogacz','stagbeetle'],['Rohatyniec nosorożec','rhinoceros'],['Świetlik','firefly']],
+  ['Szerszenie i osy',['Szerszeń europejski','hornet'],['Szerszeń azjatycki','asianhornet'],
+    ['Osa dachowa','yellowjacket'],['Klecanka','paperwasp']],
+  ['Nad łąką i wodą',['Konik polny · Siwoszek błękitny','grasshopper'],['Husarz władca','emperor'],
+    ['Świtezianka dziewica','demoiselle'],['Złotook pospolity','lacewing']]
 ]
 
 export const pages={
+  ...hymenoptera,...beetles,...veils,
+  grasshopper:{
+    label:'Konik polny',latin:'Oedipoda caerulescens',mass:'Ciężar konika',
+    story:'Siwoszek przysiada i ugina źdźbło tylnymi nogami. Wybija się, zostawiając za sobą wirujące nasiona. Dopiero w powietrzu odsłania błękitne skrzydła.',
+    phases:[[0,'Podejście'],[1.64,'Lądowanie'],[1.83,'Składanie wachlarzy'],[2.57,'Chodzenie'],
+      [4.96,'Przysiad'],[6.01,'Wyprost nóg'],[6.25,'Wybicie'],[6.51,'Skrzydła'],
+      [6.99,'Zakręt'],[7.93,'Szybowanie'],[9.21,'Wznoszenie'],[11.53,'Odlot']],
+    motions:[['Start',5.38],['Lądowanie',.913],['Lot',6.31],['Chodzenie',2.55]],
+    moments:[['Chwyt',1.51],['Krok',3.24],['Przysiad',5.31],['Wyprost',5.97],['Nasiona',6.28],['Wachlarze',7.72]]
+  },
   honeybee:{
     label:'Pszczoła',
     latin:'Apis mellifera',mass:'Ładunek pyłku',

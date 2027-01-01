@@ -5,7 +5,7 @@ import {support} from './support.js'
 import {bed} from '../level.js'
 import {pigment} from './pigment.js'
 
-const shape=frame+support+`
+const shapeOf=droop=>frame+support+`
 vec3 stemAt(float t){
   float bow=sin(3.141593*t);
   float bend=.136-.73*(uBloom.x-${bed})+.096*sin(2.*uT+uPattern);
@@ -26,7 +26,7 @@ vec3 surface(vec2 q){
     // Bud scales overlap the receptacle and shelter the petal roots.
     float b=pow(max(0.,sin(3.141593*v)),.72);
     float r=.051+v*(.94+.14*seat.z)+.079*b;
-    float y=-.625+.186*v+.18*v*v-.074*b+.079*w*w*b;
+    float y=-.625+.186*v+.18*v*v-.074*b+.079*w*w*b;${droop?'y-=.161*v*v;':''}
     vec2 scale=spun(a-.19*v)*vec2(r,.235*w*b);
     return onDisc(scale,y);
   }
@@ -40,7 +40,12 @@ vec3 surface(vec2 q){
   float r=u*(1.71+seat.w)*slender;
   vec2 xz=spun(a)*vec2(r,w*width*cos(roll));
   float y=u*(.56+.21*seat.w)+.32*sin(4.61*u)+v*v*wave+width*(.37*abs(w)+w*(wave+sin(roll))-.074*cos(w*5.));
-  return stemAt(seat.y)+vec3(xz.x,y,xz.y)*uBloom.y;
+  ${droop?`// Lower the blades as a loaded, reflexed corolla settles over them.
+  vec3 p=stemAt(seat.y)+vec3(xz.x,y,xz.y)*uBloom.y;
+  float ceiling=uBloom.x-(.451+.431*smoothstep(.61,1.921,r))*uBloom.y;
+  float d=p.y-ceiling;
+  p.y-=.5*(d+sqrt(d*d+.008))*smoothstep(.0,.391,v);
+  return p;`:'return stemAt(seat.y)+vec3(xz.x,y,xz.y)*uBloom.y;'}
 }
 `
 const paint=pigment+`
@@ -66,7 +71,8 @@ vec4 paint(Hit h){
 }
 `
 
-export function greenery({group,base=group,detail,uniforms,roll,own}){
+export function greenery({group,base=group,detail,uniforms,roll,own},droop=false){
+  const shape=shapeOf(droop)
   surface(group,{name:'Curved stem with lanceolate leaves',detail,uniforms,shape,paint,
     columns:detail.pick(14,10,7),rows:detail.pick(25,15,7),
     copies:copiesOf(22,i=>[i<6?[i?i*2.4:-1,(.079+.009*own.layout)*i,.16*i,roll.range(-.39,.18)]:

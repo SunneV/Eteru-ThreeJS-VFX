@@ -421,5 +421,19 @@ export default {
   fx5191Title:"European Hornet · Twin Wakes",
   flowersAndLeaves:"Flowers and Leaves",
   fx5192Title:"Cornflower · Pollen on the Wind",
-  fx5193Title:"Serrated Leaf · A Drop of Rain"
+  fx5193Title:"Serrated Leaf · A Drop of Rain",
+  fx5194Title:"Blue-winged Grasshopper · Spring of the Dunes",
+  fx5195Title:"Buff-tailed Bumblebee · Pollen Tremor",
+  fx5196Title:"Red Mason Bee · Copper Brush",
+  fx5197Title:"Violet Carpenter Bee · Hover",
+  fx5198Title:"Rose Chafer · Gilded Flight",
+  fx5199Title:"Stag Beetle · Amber Oak",
+  fx5200Title:"Rhinoceros Beetle · Bark Lever",
+  fx5201Title:"Asian Hornet · Hover Strike",
+  fx5202Title:"German Yellowjacket · Double Tap",
+  fx5203Title:"Paper Wasp · Curved Wake",
+  fx5204Title:"Emperor Dragonfly · Aerial Hunt",
+  fx5205Title:"Beautiful Demoiselle · Indigo Fan",
+  fx5206Title:"Firefly · Dusk Signal",
+  fx5207Title:"Green Lacewing · Silken Cradle"
 }

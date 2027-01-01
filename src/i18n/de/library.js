@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Europäische Hornisse · Zwei Spuren",
   flowersAndLeaves:"Blüten und Blätter",
   fx5192Title:"Kornblume · Pollen im Wind",
-  fx5193Title:"Gezähntes Blatt · Regentropfen"
+  fx5193Title:"Gezähntes Blatt · Regentropfen",
+  fx5194Title:"Blauflügelige Ödlandschrecke · Sprung aus dem Gras",
+  fx5195Title:"Dunkle Erdhummel · Blütenstaub",
+  fx5196Title:"Rostrote Mauerbiene · Kupferrote Bauchbürste",
+  fx5197Title:"Blauschwarze Holzbiene · Schwebeflug",
+  fx5198Title:"Goldglänzender Rosenkäfer · Goldener Flug",
+  fx5199Title:"Hirschkäfer · Honigfarbener Eichensaft",
+  fx5200Title:"Nashornkäfer · Hebelkraft",
+  fx5201Title:"Asiatische Hornisse · Stoß aus dem Schwebeflug",
+  fx5202Title:"Deutsche Wespe · Doppelte Berührung",
+  fx5203Title:"Haus-Feldwespe · Bogenspur",
+  fx5204Title:"Große Königslibelle · Jagd in der Luft",
+  fx5205Title:"Blauflügel-Prachtlibelle · Indigofächer",
+  fx5206Title:"Leuchtkäfer · Lichtsignal in der Dämmerung",
+  fx5207Title:"Gemeine Florfliege · Seidene Wiege"
 }
 
 export const filters={

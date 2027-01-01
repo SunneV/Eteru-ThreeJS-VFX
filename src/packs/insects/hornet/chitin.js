@@ -1,7 +1,7 @@
 import {eyes,light} from '../cuticle.js'
 import {reflected} from './mirror.js'
 
-const pigment=eyes+reflected+`
+export const enamel=eyes+reflected+`
 uniform float uLength;
 vec3 mahogany(){
   return vec3(.059,.006,.003)+.102*uBody;
@@ -28,7 +28,8 @@ vec3 enamel(Hit h,vec3 pigment,float rough){
   c+=.38*vec3(.56,.774,1.)*sky(n,v)+.47*uGlow*edge*backlit(n);
   return c;
 }
-vec3 bands(Hit h,float segment){
+`
+const pigment=enamel+`vec3 bands(Hit h,float segment){
   vec3 p=h.rest;
   float x=(-p.x-.41)/uLength;
   float a=atan(p.y+.036,abs(p.z)+.0001);

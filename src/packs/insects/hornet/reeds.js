@@ -48,7 +48,7 @@ vec3 surface(vec2 q){
   return place(p+section.x*b+section.y*n);
 }
 `
-const green=frame+pondFrame+`
+const green=(tint='')=>frame+pondFrame+`
 uniform vec4 uChest,uPerch;
 vec4 paint(Hit h){
   float u=h.uv.x,v=1.-abs(h.uv.y*4.-2.);
@@ -61,7 +61,7 @@ vec4 paint(Hit h){
   vec3 shade=vec3(.003,.026,.023);
   vec3 c=mix(shade,vec3(.129,.301,.068),.41*dappling+.24*grain+.31*u+.14*abs(v));
   if(h.uv.y>.5)c=mix(c,vec3(.012,.138,.076),.32);
-  float thread=ink(fract(vein*1.76+.15*dappling)-.5,.049);
+  ${tint}float thread=ink(fract(vein*1.76+.15*dappling)-.5,.049);
   float gleam=ink(abs(v)-.054*(1.-.713*u),.015);
   c=mix(c,vec3(.379,.488,.103),.78*mainRib+.32*rim+.152*fibres);
   c*=.83+.146*dappling+.132*grain-.233*gleam;
@@ -102,14 +102,14 @@ vec4 paint(Hit h){
   return vec4(c*(.41+.66*keyed(h.normal)),1.);
 }
 `
-export function reeds({group,detail,own,uniforms,roll}){
+export function reeds({group,detail,own,uniforms,roll},bank){
   surface(group,{name:'Reed · walking surface and folding margins',uniforms,detail,
-    shape:blade,paint:green,columns:detail.pick(104,72,31),rows:detail.pick(56,36,18)})
+    shape:blade,paint:green(bank?.leaf),columns:detail.pick(104,72,31),rows:detail.pick(56,36,18)})
   surface(group,{name:'Reed · flexible culm',uniforms,detail,shape:stem,paint:rushDye,closed:true,
     columns:detail.pick(14,9,6),rows:detail.pick(26,16,8)})
-  surface(group,{name:'Reed · narrow leaves in downwash',uniforms,detail,
-    shape:rush,paint:rushDye,columns:detail.pick(10,6,4),rows:detail.pick(26,16,9),
-    copies:copiesOf(own.count,i=>{
+  surface(group,{name:bank?.name??'Reed · narrow leaves in downwash',uniforms,detail,
+    shape:bank?.rush??rush,paint:bank?.rushDye??rushDye,columns:detail.pick(10,6,4),rows:detail.pick(26,16,9),
+    copies:bank?bank.shoots(own,roll):copiesOf(own.count,i=>{
       const a=i*2.39+own.pattern
       return [[Math.cos(a),Math.sin(a),roll.range(.528,1.49),roll.range(.092,.188)],
         [roll.next(),roll.next(),roll.next(),roll.range(0,5.2)]]

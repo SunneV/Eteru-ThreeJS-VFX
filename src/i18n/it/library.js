@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Calabrone europeo · Doppia scia",
   flowersAndLeaves:"Fiori e foglie",
   fx5192Title:"Fiordaliso · Polline al vento",
-  fx5193Title:"Foglia dentata · Goccia di pioggia"
+  fx5193Title:"Foglia dentata · Goccia di pioggia",
+  fx5194Title:"Cavalletta dalle ali azzurre · Salto sulle dune",
+  fx5195Title:"Bombo terrestre · Nuvole di polline",
+  fx5196Title:"Osmia rossa · Spazzola di rame",
+  fx5197Title:"Ape legnaiola viola · Volo stazionario",
+  fx5198Title:"Cetonia dorata · Volo d’oro",
+  fx5199Title:"Cervo volante · Quercia d’ambra",
+  fx5200Title:"Scarabeo rinoceronte · Leva",
+  fx5201Title:"Calabrone asiatico · Discesa sull’acqua",
+  fx5202Title:"Vespa germanica · Doppio tocco",
+  fx5203Title:"Vespa cartonaia · Scia curva",
+  fx5204Title:"Libellula imperatore · Caccia aerea",
+  fx5205Title:"Damigella vergine · Ventaglio indaco",
+  fx5206Title:"Lucciola · Segnale al crepuscolo",
+  fx5207Title:"Crisopa verde · Culla di seta"
 }
 
 export const filters={

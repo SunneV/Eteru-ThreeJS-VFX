@@ -4,7 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
-- [Insects, flowers and leaves](docs/INSECTS.md) adds a seven-spot ladybird, a European hornet, a cornflower in the wind and a leaf in the rain. Watch all three insects land, walk, take off and fly. Watch each pollen basket fill, the reed spring back, three petals flutter away and a water drop leave the leaf tip. The local review includes 30 macro views at quarter speed and plays two loads in sync.
+- [Insects, flowers and leaves](docs/INSECTS.md) now includes 17 insects and two independent plant studies. Watch a grasshopper kick off a bending blade, a beetle lever bark away or a lacewing lay an egg on a thread. The local gallery loops through all 17 insects. Pick a landing, walk, takeoff or flight, slow down for one of 102 insect close-ups, or compare two loads in sync.
 
 - [Watercolor Grove](docs/WATERCOLOR_GROVE.md) now opens each of the 80 plants with its finished crown and a richer wash of colour. Existing seeds work in the single edition. The local review matches the camera and wind when comparing bare and snow-covered branches.
 

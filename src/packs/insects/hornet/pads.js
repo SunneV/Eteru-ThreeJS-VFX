@@ -46,10 +46,10 @@ const margins=[
   [2.614,.518,.396,-.38],[2.473,1.016,.226,1.66],[2.104,1.307,.169,-2.14],
   [2.84,-.237,.277,.85],[2.441,-.392,.137,-2.21]
 ]
-export function pads({group,uniforms,detail,roll,own}){
-  surface(group,{name:'Water lily · split margins riding the wake',uniforms,detail,shape:position,paint:wax,
+export function pads({group,uniforms,detail,roll,own},bank){
+  surface(group,{name:'Water lily · split margins riding the wake',uniforms,detail,shape:bank?.pads??position,paint:bank?.wax??wax,
     columns:detail.pick(38,25,15),rows:detail.pick(16,12,8),
-    copies:copiesOf(margins.length,i=>{
+    copies:bank?bank.leaves(own,roll):copiesOf(margins.length,i=>{
       const [x,z,r,a]=margins[i]
       return [[x,z+.034*(own.layout-1),r*roll.range(.831,1.041),a+roll.range(-.42,.42)],
         [roll.next(),roll.next(),roll.range(0,20),roll.next()]]

@@ -50,7 +50,7 @@ vec4 paint(Hit h){
 
 // The pulse reaches the shoulder hairs first and the fringe of the
 // abdomen last. Only free ends move, even in a steep turn.
-const downwash=frame+jointPose+`
+export const downwash=frame+jointPose+`
 attribute float yieldAt;
 void pose(inout vec3 p,inout vec3 n){
   float root=floor(part);

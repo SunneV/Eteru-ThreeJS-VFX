@@ -2,8 +2,9 @@ import {copiesOf,surface} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {bodyFrame} from '../armature.js'
 
-const shape=frame+bodyFrame+`
-uniform float uSpan;
+function membrane(custom){
+  return frame+bodyFrame+`
+uniform float uSpan;${custom?'uniform float uChord,uSocket;':''}
 uniform vec3 uFlex;
 vec3 surface(vec2 q){
   float side=seat.x,hind=seat.y;
@@ -23,7 +24,7 @@ vec3 surface(vec2 q){
   float recovery=sin(beat-.611-1.42*s-.616*across);
   float billow=work*.069*recovery*sin(3.141593*across)*s;
   float taper=sqrt(max(.0,1.-s*s*s*s*s));
-  float width=(.12+.624*pow(max(0.,sin(2.22*s)),.78))*taper;
+  float width=(.12+.624*pow(max(0.,sin(2.22*s)),.78))*taper;${custom?'width*=uChord;':''}
   float leading=.137+.206*s-.19*s*s-.29*(1.-taper);
   float chord=leading-width*mix(v,.984+.53*v*web,hind);
   float turnOver=(.523*cos(beat)+.154*sin(2.*beat)+.127*s*recovery)*work;
@@ -35,13 +36,14 @@ vec3 surface(vec2 q){
   p.yz=spun(-rise)*p.yz;
   p.xz=spun(sweep)*p.xz;
   p+=vec3(.056-.016*flap,.253-.032*flap+.112*(1.-spread),.231+.038*flap);
-  p.z*=side;
+  ${custom?'p.y+=uSocket;p.z+=.77*uSocket;':''}p.z*=side;
   return world(p);
 }
 `
+}
 
 export function wings(s,paint){
-  const {detail,group,uniforms}=s
+  const {detail,group,uniforms}=s,shape=membrane(Boolean(uniforms.uChord))
   return surface(group,{name:'Coupled forewings and hindwings',detail,uniforms,shape,paint,
     copies:copiesOf(4,i=>[[i%2?1:-1,i>>1,0,0],[0,0,0,0]]),
     columns:detail.pick(55,36,21),rows:detail.pick(22,14,9),transparent:true,order:4})

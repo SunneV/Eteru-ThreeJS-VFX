@@ -61,15 +61,17 @@ vec3 surface(vec2 q){
 }
 `
 
-export function flower(s,follow,height,lift=-.38){
+const cornflower={name:'Cornflower · two whorls of fluted petals',shape,paint:petal}
+
+export function flower(s,follow,height,lift=-.38,rays=cornflower){
   const {group,uniforms,detail,own,recipe,duration}=s
   const balance=supportFrame(s),roll=dice(recipe.seed,8171)
   const bloom=new Vector4(),near={},far={}
   uniforms.uBloom={value:bloom}
   const peel=falling(s,follow,height,lift)
-  greenery(s)
+  greenery(s,rays.droop)
   pistils(s)
-  surface(group,{name:'Cornflower · two whorls of fluted petals',uniforms,detail,shape,paint:petal,
+  surface(group,{name:rays.name,uniforms,detail,shape:rays.shape,paint:rays.paint,
     columns:detail.pick(27,18,11),rows:detail.pick(24,16,10),
     copies:copiesOf(own.count*2,i=>[[(i%own.count+(i>=own.count?.367+.102*own.layout:0))*2*Math.PI/own.count+own.pattern,
       i>=own.count?1:0,roll.range(.91,1.116),roll.range(-1,1)],[roll.next(),roll.next(),roll.next(),peel(i,roll.next())]])})

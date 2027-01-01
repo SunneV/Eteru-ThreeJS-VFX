@@ -13,8 +13,8 @@ export const rings=[
   [-.553,.006,.265,.27,.249],[-.389,-.036,.139,.166,.146],[-.274,-.045,.089,.092,.091]
 ]
 
-function abdomen({hull},own){
-  const points=rings.map(([x,y,a,b,c])=>[x,y,a*own.waist,b*own.waist,c*own.waist])
+export function abdomen({hull},own,profile=rings){
+  const points=profile.map(([x,y,a,b,c])=>[x,y,a*own.waist,b*own.waist,c*own.waist])
   const interpolate=(a,b,q,r)=>a.map((v,k)=>(k<2?1:r)*(v+(b[k]-v)*q))
   for(let i=1;i<points.length;i++){
     const a=points[i-1],b=points[i]
@@ -23,7 +23,7 @@ function abdomen({hull},own){
   }
 }
 
-function face({oval,hull,line},detail){
+export function face({oval,hull,line},detail){
   hull(2,[[.294,.014,.134,.18,.183],[.41,.016,.266,.274,.25],[.578,-.015,.337,.329,.304],
     [.704,-.041,.322,.292,.302],[.809,-.085,.211,.218,.193],[.867,-.134,.091,.119,.114]])
   for(const s of [-1,1]){
@@ -41,7 +41,7 @@ function face({oval,hull,line},detail){
   line(7,[[.731,-.262,0],[.81,-.345,0],[.814,-.459,0],[.791,-.612,0]],q=>.032-.019*q)
 }
 
-function thorax(m,detail){
+export function thorax(m,detail){
   m.oval(0,[0,0,0],[.455,.4,.387],.1,0,detail.pick(32,21,13))
   m.oval(0,[-.186,.104,0],[.274,.305,.338])
   for(const s of [-1,1]){

@@ -6,8 +6,13 @@ import {records} from './list.js'
 import * as honeybee from './bee/stage.js'
 import * as ladybird from './ladybird/stage.js'
 import * as hornet from './hornet/stage.js'
+import * as grasshopper from './grasshopper/stage.js'
+import {stages as apids} from './apids/stages.js'
+import {stages as beetles} from './beetles/stages.js'
+import {stages as wasps} from './wasps/stages.js'
+import {stages as veils} from './veils/stages.js'
 
-export const forms={honeybee,ladybird,hornet}
+export const forms={honeybee,ladybird,hornet,grasshopper,...apids,...beetles,...wasps,...veils}
 
 function render(group,recipe){
   const record=records[recipe.variant]??records[0],form=forms[record.form]

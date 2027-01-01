@@ -2,11 +2,10 @@ import {Vector3,Vector4} from 'three'
 import {copiesOf,surface} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {pondFrame} from './mirror.js'
-import {skim,waterPass} from './score.js'
+import {waterPass} from './score.js'
 
-const samples=12
-const near=waterPass(1),far=waterPass(-1)
-const wake=frame+pondFrame+`
+const samples=12,crestLife=1.67
+const wake=(near,far)=>frame+pondFrame+`
 uniform vec4 uTrace[${samples}];
 uniform vec4 uChest;
 float ring(vec2 p,float t){
@@ -26,7 +25,7 @@ float surfaceHeight(vec2 p){
     for(int i=0;i<${samples};i++){
       float tNear=elapsed-float(i)*${near.duration/(samples-1)};
       if(tNear<0.)break;
-      float tFar=elapsed-${far.start-skim}-float(i)*${far.duration/(samples-1)};
+      float tFar=elapsed-${far.start-near.start}-float(i)*${far.duration/(samples-1)};
       vec4 pair=uTrace[i];
       height+=ring(p-pair.zw,tNear)*uPower;
       if(tFar>0.)height+=ring(p-pair.xy,tFar)*uPower;
@@ -43,7 +42,7 @@ vec3 surface(vec2 q){
   return vec3(p.x,water+surfaceHeight(p)*uPond.x,p.y);
 }
 `
-const glass=frame+pondFrame+`
+const glass=(tint='')=>frame+pondFrame+`
 uniform vec4 uChest;
 vec4 paint(Hit h){
   vec2 p=h.pos.xz;
@@ -58,7 +57,7 @@ vec4 paint(Hit h){
   float opacity=1.-smoothstep(.732,.977,shoreLine);
   opacity*=1.-smoothstep(.897,.999,r);
   vec3 inkBlue=vec3(.001,.01,.025),sky=vec3(.031,.158,.24);
-  vec3 c=mix(inkBlue,sky,.638*stain+.09*ripple+.154*ray.y);
+  ${tint}vec3 c=mix(inkBlue,sky,.638*stain+.09*ripple+.154*ray.y);
   float lip=fresnel(n,v,2.19);
   float caustic=pow(.5+.5*cos(32.4*stain+2.88*ripple+5.88*n.z),11.);
   float streak=gloss(n,v,167.)+.671*gloss(n,v,54.);
@@ -97,7 +96,7 @@ vec4 paint(Hit h){
   float u=h.uv.x,v=h.uv.y;
   float t=uT-h.seat.y-u*h.seat.z;
   if(t<0.||t>1.91)discard;
-  float afloat=smoothstep(.0,.046,t)*(1.-smoothstep(.373,1.67,t));
+  float afloat=smoothstep(.0,.046,t)*(1.-smoothstep(.373,${crestLife},t));
   float grain=lattice(vec3(h.uv*vec2(57.,4.),uPattern+.83*uT));
   float beam=sin(v*3.141593);
   vec3 c=mix(vec3(.029,.244,.391),vec3(.701,.913,.964),beam*(.47+.61*grain));
@@ -107,8 +106,8 @@ vec4 paint(Hit h){
 
 // A trace pair records equal fractions of two different contact windows.
 // Always solve at each claw's own time, including entry and release.
-export function contactTrace(actor){
-  const point=new Vector3()
+export function contactTrace(actor,window=waterPass){
+  const point=new Vector3(),near=window(1),far=window(-1)
   return Array.from({length:samples},(_,i)=>{
     const u=i/(samples-1)
     actor.pose(far.start+u*far.duration)
@@ -120,15 +119,17 @@ export function contactTrace(actor){
     return pair
   })
 }
-export function pond({group,detail,uniforms},actor){
-  uniforms.uTrace={value:contactTrace(actor)}
+export function pond({group,detail,uniforms},actor,window=waterPass,bank){
+  uniforms.uTrace={value:contactTrace(actor,window)}
   surface(group,{name:'Water · two travelling wakes driven by the tarsi',detail,uniforms,
-    columns:detail.pick(162,93,42),rows:detail.pick(106,63,29),shape:wake,paint:glass,
+    columns:detail.pick(162,93,42),rows:detail.pick(106,63,29),shape:wake(window(1),window(-1)),paint:glass(bank?.tint),
     transparent:true,order:4})
-  surface(group,{name:'Water · two capillary ridges',detail,uniforms,
+  const ridges=surface(group,{name:'Water · two capillary ridges',detail,uniforms,
     shape:crest,paint:foam,columns:detail.pick(101,65,33),rows:detail.pick(12,7,5),
     copies:copiesOf(2,i=>{
-      const side=i?1:-1,pass=waterPass(side)
+      const side=i?1:-1,pass=window(side)
       return [[side,pass.start,pass.duration,0],[0,0,0,0]]
     }),transparent:true,order:5})
+  const start=window(1).start,end=window(-1).end+crestLife
+  return t=>{ridges.visible=t>=start&&t<end}
 }

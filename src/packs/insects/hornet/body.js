@@ -16,8 +16,8 @@ export const sections=[
   [-2.016,-.163,.118,.128,.097],[-2.139,-.18,.013,.024,.016]
 ]
 
-function abdomen(m,p){
-  const rings=sections.map(([x,y,a,b,c])=>[-.41+(x+.41)*p.length,y,a*p.girth,b*p.girth,c*p.girth])
+function abdomen(m,p,profile=sections){
+  const rings=profile.map(([x,y,a,b,c])=>[-.41+(x+.41)*p.length,y,a*p.girth,b*p.girth,c*p.girth])
   for(let i=1;i<rings.length;i++){
     const a=rings[i-1],b=rings[i]
     const section=(u,bulge)=>a.map((v,k)=>(v+u*(b[k]-v))*(k<2?1:bulge))
@@ -60,7 +60,8 @@ function head(m,detail){
   m.oval(5,[.65,.366,0],[.047,.044,.043])
 }
 
-export const jointPose=frame+reflection+`
+function poseOf(custom){
+  return frame+reflection+`${custom?'uniform vec4 uWatch;':''}
 void pose(inout vec3 p,inout vec3 n){
   if(part>10.){
     float at=smoothstep(.419,2.073,-p.x);
@@ -76,7 +77,7 @@ void pose(inout vec3 p,inout vec3 n){
     if(part==8.){
       float along=smoothstep(.85,1.625,p.x);
       float a=along*(.334*uJoints.y+.066*sin(uT*12.7+side+uPattern));
-      p.x-=.839;
+      ${custom?'p.y-=.168*(side>0.?uWatch.y:uWatch.z)*smoothstep(.84,1.223,p.x);':''}p.x-=.839;
       p.xy=spun(a)*p.xy;n.xy=spun(a)*n.xy;
       p.z+=along*along*(side*.079*cos(uT*7.68+side)+.17*uTools.y);
       p.x+=.839;
@@ -85,23 +86,27 @@ void pose(inout vec3 p,inout vec3 n){
     p.x-=.375;
     p.xy=spun(uJoints.x)*p.xy;n.xy=spun(uJoints.x)*n.xy;
     p.yz=spun(-.66*uEffort.z)*p.yz;n.yz=spun(-.66*uEffort.z)*n.yz;
-    p.x+=.375;
+    ${custom?'p.xz=spun(uWatch.x)*p.xz;n.xz=spun(uWatch.x)*n.xz;':''}p.x+=.375;
   }
   carry(p,n);
   imageOf(p,n);
 }
 `
-export function body({group,detail,own,uniforms}){
+}
+export const jointPose=poseOf(false),observing=poseOf(true)
+
+export function body({group,detail,own,uniforms},study){
   const m=model(detail)
-  abdomen(m,own)
+  abdomen(m,own,study?.sections)
   thorax(m,detail)
   head(m,detail)
-  bodies(group,{name:'Hornet · copper head, thorax and nine nested plates',detail,uniforms,
-    side:DoubleSide,pose:jointPose,geometry:m.finish(),paint:shell,copies:images(1,()=>[0,0,0,0])})
+  study?.details(m,detail)
+  bodies(group,{name:study?.name??'Hornet · copper head, thorax and nine nested plates',detail,uniforms,
+    side:DoubleSide,pose:study?observing:jointPose,geometry:m.finish(),paint:study?.shell??shell,copies:images(1,()=>[0,0,0,0])})
   const bones=bonePlacement+`
 void pose(inout vec3 p,inout vec3 n){placeLimb(p,n);imageOf(p,n);}
 `
-  bodies(group,{name:'Hornet · articulated legs and water contact',detail,uniforms,
-    geometry:limbs(detail),side:DoubleSide,pose:frame+reflection+bones,paint:foot,
-    copies:images(6,i=>[i,i%2?1:-1,.813+.12*(i>>1),0])})
+  bodies(group,{name:study?'Hinged tarsi and water contact':'Hornet · articulated legs and water contact',detail,uniforms,
+    geometry:limbs(detail),side:DoubleSide,pose:frame+reflection+bones,paint:study?.foot??foot,
+    copies:images(6,i=>[i,i%2?1:-1,(.813+.12*(i>>1))*(study?.width??1),0])})
 }

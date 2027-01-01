@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Avispón europeo · Estela doble",
   flowersAndLeaves:"Flores y hojas",
   fx5192Title:"Aciano · Polen al viento",
-  fx5193Title:"Hoja dentada · Gota de lluvia"
+  fx5193Title:"Hoja dentada · Gota de lluvia",
+  fx5194Title:"Saltamontes de alas azules · Salto en la duna",
+  fx5195Title:"Abejorro terrestre · Nubes de polen",
+  fx5196Title:"Abeja albañil roja · Cepillo de cobre",
+  fx5197Title:"Abeja carpintera violeta · Vuelo suspendido",
+  fx5198Title:"Cetonia dorada · Vuelo de oro",
+  fx5199Title:"Ciervo volante · Roble de ámbar",
+  fx5200Title:"Escarabajo rinoceronte · Palanca",
+  fx5201Title:"Avispón asiático · Descenso al agua",
+  fx5202Title:"Avispa alemana · Dos roces",
+  fx5203Title:"Avispa papelera · Estela curva",
+  fx5204Title:"Libélula emperador · Caza en el aire",
+  fx5205Title:"Caballito del diablo · Abanico añil",
+  fx5206Title:"Luciérnaga · Señal al anochecer",
+  fx5207Title:"Crisopa verde · Cuna de seda"
 }
 
 export const filters={

@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Szerszeń europejski · Podwójny ślad",
   flowersAndLeaves:"Kwiaty i liście",
   fx5192Title:"Chaber bławatek · Pyłek na wietrze",
-  fx5193Title:"Liść po deszczu · Kropla wody"
+  fx5193Title:"Liść po deszczu · Kropla wody",
+  fx5194Title:"Konik polny · Błękitny skok",
+  fx5195Title:"Trzmiel ziemny · Obłoki pyłku",
+  fx5196Title:"Murarka ogrodowa · Miedziana szczoteczka",
+  fx5197Title:"Zadrzechnia fioletowa · Zawis",
+  fx5198Title:"Kruszczyca złotawka · Złocisty lot",
+  fx5199Title:"Jelonek rogacz · Bursztynowy dąb",
+  fx5200Title:"Rohatyniec nosorożec · Dźwignia",
+  fx5201Title:"Szerszeń azjatycki · Z zawisu do wody",
+  fx5202Title:"Osa dachowa · Dwa muśnięcia",
+  fx5203Title:"Klecanka · Łuk na wodzie",
+  fx5204Title:"Husarz władca · Łowy w powietrzu",
+  fx5205Title:"Świtezianka dziewica · Wachlarz indygo",
+  fx5206Title:"Świetlik · Sygnał o zmierzchu",
+  fx5207Title:"Złotook pospolity · Jedwabna kołyska"
 }
 
 export const filters={

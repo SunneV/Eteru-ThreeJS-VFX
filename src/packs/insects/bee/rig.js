@@ -5,7 +5,7 @@ import {disc} from './score.js'
 import {stepPhase} from '../../../shared/meadow/motion.js'
 import {solve} from '../armature.js'
 
-function legs(own){
+function legs(own,timing){
   const bones=Array.from({length:30},()=>new Vector3())
   const bend=new Vector3(),axis=new Vector3(),foot=new Vector3(),perch=new Vector3()
   const back=new Matrix3()
@@ -31,7 +31,7 @@ function legs(own){
         sign*(.28+.134*k+flutter)+(.081+.072*k)*f.pendulum*(hind?.971+share*.294:.8))
       // A foot cannot pass through the rebounding flower. Project it onto
       // the moving disc along world up, blending into free flight above it.
-      foot.lerp(perch,contact(t,k))
+      foot.lerp(perch,contact(t,k,timing))
       if(brush>.001){
         const shin=sign>0?26:21
         axis.copy(bones[shin]).lerp(bones[shin+1],.72)
@@ -41,11 +41,18 @@ function legs(own){
         foot.y+=.098*Math.sin(brush*Math.PI)
         foot.z+=sign*.083*Math.sin(brush*Math.PI)
       }
+      // A mason bee combs the underside of her abdomen with the hind
+      // legs while the fore and middle pairs keep their planted tripod.
+      if(hind&&f.scoop>0){
+        const stroke=f.scoop*(.82+.18*sign*Math.sin(t*14.5))
+        axis.set(-.718-.218*stroke,-.454-.095*f.tail,.192*sign)
+        foot.lerp(axis,stroke)
+      }
       if(f.scale>.7){
         axis.copy(foot).applyMatrix3(rotation).multiplyScalar(f.scale)
         const r2=(axis.x+f.x)**2+(axis.z+f.z)**2
         const clearance=axis.y+f.y-discHeight(disc,f,axis.x+f.x,axis.z+f.z)
-        if(r2<2.1&&clearance<0)foot.add(bend.set(0,-clearance/f.scale,0).applyMatrix3(back))
+        if(r2<(own.pelt!==undefined?3.46:2.1)&&clearance<0)foot.add(bend.set(0,-clearance/f.scale,0).applyMatrix3(back))
       }
       hip.set(.246-.23*k,-.186,sign*(.162+.025*k))
       ankle.set(foot.x+(hind?.14:fore?-.12:.05),foot.y+.145+.055*k,
@@ -65,7 +72,7 @@ function legs(own){
 // position of detached pollen. Reflection is applied only once, here.
 export function rig(own,follow){
   const rotation=new Matrix3(),euler=new Euler(),matrix=new Matrix4()
-  const feet=legs(own),f={},chest=new Vector4(),joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
+  const feet=legs(own,follow.timing),f={},chest=new Vector4(),joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
   const spar=new Vector3(),baskets=new Vector4()
   const uniforms={uBaskets:{value:baskets},uLook:{value:0},uFlex:{value:spar},uAttitude:{value:rotation},uChest:{value:chest},uJoints:{value:joints},uEffort:{value:effort},uSteer:{value:0},
     uTools:{value:tools},uBones:{value:feet.bones}}

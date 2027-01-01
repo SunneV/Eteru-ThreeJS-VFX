@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Európai lódarázs · Kettős nyom",
   flowersAndLeaves:"Virágok és levelek",
   fx5192Title:"Búzavirág · Virágpor a szélben",
-  fx5193Title:"Fűrészes szélű levél · Esőcsepp"
+  fx5193Title:"Fűrészes szélű levél · Esőcsepp",
+  fx5194Title:"Kékszárnyú sáska · Ugrás a dűnéről",
+  fx5195Title:"Földi poszméh · Virágporfelhők",
+  fx5196Title:"Vörös faliméh · Rézszínű kefe",
+  fx5197Title:"Kék fadongó · Lebegés",
+  fx5198Title:"Aranyos rózsabogár · Aranyló röppenés",
+  fx5199Title:"Nagy szarvasbogár · Borostyánszínű tölgy",
+  fx5200Title:"Orrszarvúbogár · Emelő",
+  fx5201Title:"Ázsiai lódarázs · Lebegés a víz felett",
+  fx5202Title:"Német darázs · Kettős érintés",
+  fx5203Title:"Papírdarázs · Ívelt hullámok",
+  fx5204Title:"Óriás szitakötő · Légi vadászat",
+  fx5205Title:"Kisasszony-szitakötő · Indigólegyező",
+  fx5206Title:"Szentjánosbogár · Alkonyi fényjel",
+  fx5207Title:"Közönséges fátyolka · Selyembölcső"
 }
 
 export const filters={

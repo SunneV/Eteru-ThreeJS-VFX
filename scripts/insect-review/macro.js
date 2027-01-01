@@ -1,9 +1,24 @@
 import {route,bell} from '../../src/shared/meadow/motion.js'
+import {tracks as bees} from './pollinators.js'
+import {tracks as beetles} from './beetles.js'
+import {tracks as veils} from './veils.js'
+import {pages} from './catalogue.js'
+
+const paths={...bees,...beetles,...veils}
 
 // Seconds, framing distance, lateral shift, rise and depth relative to
 // the authored camera. Preserve its direction, including mirrored seeds.
 // Both loads get the exact same camera, even during the close-up.
 const tracks={
+  ...Object.fromEntries(Object.entries(paths).map(([name,keys])=>[name,route(keys)])),
+  grasshopper:route([
+    [0,1,0,0,0],[1.12,.91,-.29,.341,-.02],[1.64,.78,-.07,.041,.14],
+    [2.41,.814,-.061,.124,.091],[3.52,.824,.151,.128,.09],[4.58,.785,.04,.12,.128],
+    [5.69,.674,-.166,.149,.148],[6.06,.705,-.21,.161,.157],[6.29,.823,.098,.064,.175],
+    [6.59,.941,-.087,.012,.14],[7.28,.938,.13,.242,0],[7.74,.977,.072,.126,.184],
+    [8.52,.922,-.014,.166,.23],[9.631,.931,-.241,.245,0],[10.363,.819,.029,.264,.141],
+    [11.235,.89,.063,.133,.237],[12.6,1,0,0,0]
+  ]),
   honeybee:route([
     [0,1,0,0,0],[1.28,.828,0,.262,.11],[1.84,.847,-.112,.391,.161],
     [2.41,.777,-.168,.176,.156],
@@ -56,7 +71,7 @@ const tracks={
 // per-frame camera objects. A time seek always lands on the same framing.
 export function closeUp(form,plan){
   const path=tracks[form],key=[1,0,0,0]
-  const wings=form==='honeybee'||form==='ladybird'||form==='hornet'
+  const wings=Object.hasOwn(pages,form)
   return (t,frame)=>{
     if(!path)return
     const {eye,aim}=frame

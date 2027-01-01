@@ -421,7 +421,21 @@ export const catalogTerms={
   fx5191Title:"Frelon européen · Double sillage",
   flowersAndLeaves:"Fleurs et feuilles",
   fx5192Title:"Bleuet · Pollen au vent",
-  fx5193Title:"Feuille dentée · Goutte de pluie"
+  fx5193Title:"Feuille dentée · Goutte de pluie",
+  fx5194Title:"Œdipode turquoise · Bond des dunes",
+  fx5195Title:"Bourdon terrestre · Nuées de pollen",
+  fx5196Title:"Osmie rousse · Brosse de cuivre",
+  fx5197Title:"Xylocope violet · Vol stationnaire",
+  fx5198Title:"Cétoine dorée · Envol doré",
+  fx5199Title:"Lucane cerf-volant · Chêne d’ambre",
+  fx5200Title:"Scarabée rhinocéros · Levier",
+  fx5201Title:"Frelon asiatique · Plongée sur l’eau",
+  fx5202Title:"Guêpe germanique · Double effleurement",
+  fx5203Title:"Poliste · Sillage en courbe",
+  fx5204Title:"Anax empereur · Chasse au vol",
+  fx5205Title:"Caloptéryx vierge · Éventail indigo",
+  fx5206Title:"Luciole · Signal du crépuscule",
+  fx5207Title:"Chrysope verte · Berceau de soie"
 }
 
 export const filters={

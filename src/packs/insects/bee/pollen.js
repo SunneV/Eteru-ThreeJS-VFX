@@ -9,7 +9,7 @@ import {passes} from './forage.js'
 
 // Negative lifetimes describe attached grains. The fore end follows the
 // middle tarsus and the destination follows the moving outer tibial face.
-const drift=frame+bodyFrame+`
+export const drift=frame+bodyFrame+`
 uniform float uBias;
 uniform vec3 uBones[30];
 uniform vec4 uBaskets;
@@ -45,7 +45,7 @@ vec4 mote(float q){
   return vec4(p,p.y>.028?radius:0.);
 }
 `
-const gold=frame+`
+export const gold=frame+`
 vec4 speck(vec2 f,float speed){
   float r=length(f),id=cellular(vSeat.xyz*54.);
   float core=1.-smoothstep(.16,.47,r);
