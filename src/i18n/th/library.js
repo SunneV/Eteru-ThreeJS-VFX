@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"สนไซเปรสผาริมทะเล",
   fx5186Title:"ซากุระชะง่อนผา",
   fx5187Title:"สนซีดาร์ช่องเขา",
-  fx5188Title:"สนสกอตส์"
+  fx5188Title:"สนสกอตส์",
+  insects:"แมลง",
+  fx5189Title:"ผึ้งน้ำหวาน · ตะกร้าเกสร"
 }
 
 export const filters={

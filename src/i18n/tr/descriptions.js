@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"Tuzlu deniz rüzgârı yassı tacın dallarını geniş, yatay katlar hâlinde şekillendirir.",
   fx5186:"Eğilmiş daldan sarkan pembe çiçekler köklerin çok altına kadar uzanır.",
   fx5187:"Kat kat yayılan geniş iğne yapraklı dallar, dağ rüzgârlarının eğdiği gövdeyi dengeler.",
-  fx5188:"Rüzgârın büktüğü bakır renkli gövdenin üstünde mavi yeşil ibre demetleri sallanır."
+  fx5188:"Rüzgârın büktüğü bakır renkli gövdenin üstünde mavi yeşil ibre demetleri sallanır.",
+  fx5189:"Bir bal arısı peygamber çiçeğine konup polenleri arka bacaklarındaki sepetlere tarar.",
+  fx5189Part2:"Havalanınca sap doğrulur ve altın renkli tanecikler havada süzülür."
 }

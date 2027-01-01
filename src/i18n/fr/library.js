@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Cyprès des falaises marines",
   fx5186Title:"Cerisier de la corniche",
   fx5187Title:"Cèdre du col",
-  fx5188Title:"Pin sylvestre"
+  fx5188Title:"Pin sylvestre",
+  insects:"Insectes",
+  fx5189Title:"Abeille mellifère · Corbeilles à pollen"
 }
 
 export const filters={

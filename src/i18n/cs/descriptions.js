@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"Slaný vítr tvaruje plochou korunu do širokých vodorovných pater.",
   fx5186:"Z prohnuté větve splývají růžové květy až hluboko pod kořeny.",
   fx5187:"Nad kmenem ohnutým horskými větry se do stran rozkládají široká patra jehličí.",
-  fx5188:"Na větrem zkrouceném kmeni s měděnou kůrou se kolébají chomáče modrozeleného jehličí."
+  fx5188:"Na větrem zkrouceném kmeni s měděnou kůrou se kolébají chomáče modrozeleného jehličí.",
+  fx5189:"Včela usedá na chrpu a češe pyl do košíčků na zadních nohách.",
+  fx5189Part2:"Při vzletu se stonek narovná a ve vzduchu zůstanou zlatá zrnka."
 }

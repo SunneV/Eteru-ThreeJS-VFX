@@ -4,6 +4,8 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+- Open [Insects](docs/INSECTS.md) to watch a honeybee pack both pollen baskets, launch from a cornflower and bank under the extra weight. The local review plays two different loads in sync.
+
 - [Watercolor Grove](docs/WATERCOLOR_GROVE.md) now opens each of the 80 plants with its finished crown and a richer wash of colour. Existing seeds work in the single edition. The local review matches the camera and wind when comparing bare and snow-covered branches.
 
 - Explore 80 new [Watercolor Grove plants](docs/WATERCOLOR_GROVE.md). Change their seed, compare three growth stages and watch exposed branches shed snow as a gust passes. Eight ancient oaks and eight trees rooted in cliffs join the conifers, weeping trees, palms, garden trees and shrubs.

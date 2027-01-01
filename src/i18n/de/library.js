@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Küstenzypresse",
   fx5186Title:"Kirsche am Felsvorsprung",
   fx5187Title:"Zeder am Bergpass",
-  fx5188Title:"Waldkiefer"
+  fx5188Title:"Waldkiefer",
+  insects:"Insekten",
+  fx5189Title:"Honigbiene · Pollenkörbchen"
 }
 
 export const filters={

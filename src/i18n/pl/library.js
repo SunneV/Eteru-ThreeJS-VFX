@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Cyprys nadmorski",
   fx5186Title:"Wiśnia na skalnej półce",
   fx5187Title:"Cedr przełęczy",
-  fx5188Title:"Sosna zwyczajna"
+  fx5188Title:"Sosna zwyczajna",
+  insects:"Insekty",
+  fx5189Title:"Pszczoła miodna · Koszyczki z pyłkiem"
 }
 
 export const filters={

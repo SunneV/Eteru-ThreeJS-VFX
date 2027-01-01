@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"Der salzige Seewind streicht die flache Krone in weiten, waagerechten Schichten zur Seite.",
   fx5186:"An einem gebogenen Ast hängen rosa Blüten bis weit unter die Wurzeln hinab.",
   fx5187:"Breite Etagen aus Nadeln halten den vom Bergwind gebogenen Stamm im Gleichgewicht.",
-  fx5188:"Ein vom Wind verdrehter Stamm mit kupferroter Rinde trägt Büschel blaugrüner Nadeln."
+  fx5188:"Ein vom Wind verdrehter Stamm mit kupferroter Rinde trägt Büschel blaugrüner Nadeln.",
+  fx5189:"Eine Honigbiene landet auf einer Kornblume und kämmt Pollen in die Körbchen an ihren Hinterbeinen.",
+  fx5189Part2:"Beim Abflug federt der Stängel zurück und goldene Körnchen schweben in der Luft."
 }

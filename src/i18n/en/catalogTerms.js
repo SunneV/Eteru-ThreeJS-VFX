@@ -414,5 +414,7 @@ export default {
   fx5185Title:"Sea cliff cypress",
   fx5186Title:"Cliff cherry",
   fx5187Title:"Mountain pass cedar",
-  fx5188Title:"Scots pine"
+  fx5188Title:"Scots pine",
+  insects:"Insects",
+  fx5189Title:"Honeybee · Pollen Baskets"
 }

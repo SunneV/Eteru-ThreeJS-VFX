@@ -122,7 +122,7 @@ test('gallery references pair the same preset and timestamp; all study frames an
   assert.equal(Object.keys(previous).length,58)
   assert.equal(Object.keys(stills).length,533)
   assert.equal(Object.keys(featured).length,24)
-  assert.equal(Object.keys(previews).length,43)
+  assert.equal(Object.keys(previews).length,44)
   assert.equal(Object.keys(plates).length,19)
   for(const entry of effects.filter(e=>e.kind==='breaker')){
     const [moment,url]=stills[entry.id]

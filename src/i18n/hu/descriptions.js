@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"A sós tengeri szél széles, vízszintes rétegekbe rendezi a lapos lombkoronát.",
   fx5186:"A meghajló ágról rózsaszín virágok csüngenek mélyen a gyökerek alá.",
   fx5187:"A széles ágemeletek ellensúlyozzák a hegyi szélben meghajlott törzset.",
-  fx5188:"A széltől megcsavarodott, rézvörös kérgű törzs fölött kékeszöld tűcsomók ringanak."
+  fx5188:"A széltől megcsavarodott, rézvörös kérgű törzs fölött kékeszöld tűcsomók ringanak.",
+  fx5189:"A méh leszáll egy búzavirágra, és a hátsó lábán lévő kosarakba fésüli a virágport.",
+  fx5189Part2:"Amikor felszáll, a szár visszarugózik, és aranyló szemcsék lebegnek a levegőben."
 }

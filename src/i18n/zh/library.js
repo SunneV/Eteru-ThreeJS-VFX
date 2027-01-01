@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"海崖柏",
   fx5186Title:"岩台樱",
   fx5187Title:"山隘雪松",
-  fx5188Title:"欧洲赤松"
+  fx5188Title:"欧洲赤松",
+  insects:"昆虫",
+  fx5189Title:"蜜蜂与花粉篮"
 }
 
 export const filters={

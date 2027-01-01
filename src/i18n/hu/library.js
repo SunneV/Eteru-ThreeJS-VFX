@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Tengerparti ciprus",
   fx5186Title:"Szirti cseresznyefa",
   fx5187Title:"A hágó cédrusa",
-  fx5188Title:"Erdeifenyő"
+  fx5188Title:"Erdeifenyő",
+  insects:"Rovarok",
+  fx5189Title:"Háziméh · Virágporkosarak"
 }
 
 export const filters={

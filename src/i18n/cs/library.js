@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Cypřiš na mořském útesu",
   fx5186Title:"Třešeň na skalní římse",
   fx5187Title:"Cedr z horského sedla",
-  fx5188Title:"Borovice lesní"
+  fx5188Title:"Borovice lesní",
+  insects:"Hmyz",
+  fx5189Title:"Včela medonosná · Pylové košíčky"
 }
 
 export const filters={

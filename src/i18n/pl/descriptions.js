@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"Morski wiatr układa spłaszczoną koronę w poziome warstwy.",
   fx5186:"Wygięty konar spuszcza różowe kwiaty daleko poniżej korzeni.",
   fx5187:"Szerokie piętra igliwia równoważą pień wygięty przez górski wiatr.",
-  fx5188:"Niższe gałęzie obumarły, a nad miedzianą korą kołyszą się kępy sinych igieł."
+  fx5188:"Niższe gałęzie obumarły, a nad miedzianą korą kołyszą się kępy sinych igieł.",
+  fx5189:"Pszczoła siada na chabrze i zgarnia pyłek do koszyczków na tylnych nogach.",
+  fx5189Part2:"Przy starcie łodyga odbija, a w powietrzu zostają drobiny złotego pyłku."
 }

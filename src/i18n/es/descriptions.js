@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"El viento salino peina la copa aplanada en amplias capas horizontales.",
   fx5186:"De una rama arqueada cuelgan flores rosas que llegan muy por debajo de las raíces.",
   fx5187:"Amplios pisos de acículas se equilibran sobre el tronco curvado por los vientos de montaña.",
-  fx5188:"Sobre el tronco cobrizo y retorcido por el viento se mecen mechones de acículas verdeazuladas."
+  fx5188:"Sobre el tronco cobrizo y retorcido por el viento se mecen mechones de acículas verdeazuladas.",
+  fx5189:"Una abeja se posa en un aciano y recoge polen en las cestas de sus patas traseras.",
+  fx5189Part2:"Al alzar el vuelo, el tallo se endereza y unos granos dorados flotan en el aire."
 }

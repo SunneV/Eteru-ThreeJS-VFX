@@ -77,6 +77,7 @@ const packRuntimeImports={
   countryflag:"./src/packs/flags/runtime.js",dragon:"./src/packs/dragons/runtime.js",
   refraction:"./src/packs/refraction/runtime.js",
   butterflies:"./src/packs/butterflies/runtime.js",
+  insects:"./src/packs/insects/runtime.js",
   spacefield:"./src/packs/space/runtime.js",spaceweapon:"./src/packs/space/runtime.js"
 }
 const collectionRuntimeSpecs={

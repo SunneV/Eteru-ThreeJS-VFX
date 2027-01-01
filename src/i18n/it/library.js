@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Cipresso della scogliera",
   fx5186Title:"Ciliegio della cengia",
   fx5187Title:"Cedro del valico",
-  fx5188Title:"Pino silvestre"
+  fx5188Title:"Pino silvestre",
+  insects:"Insetti",
+  fx5189Title:"Ape mellifera · Cestelle del polline"
 }
 
 export const filters={

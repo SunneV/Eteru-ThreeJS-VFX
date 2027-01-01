@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171b">
+  <title>Insekty · Eteru VFX</title>
+  <link rel="stylesheet" href="insects/review.css">
+  <script defer src="insects/review.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="stan.html"><svg viewBox="0 0 42 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 1 40 12v21L21 45 2 33V12Z M21 1v44M2 12l19 11 19-11M2 33l19-10 19 10"/><path d="m21 10 8 13-8 13-8-13Z" fill="currentColor"/></g></svg>ETERU <span>VFX</span></a>
+    <nav><a href="#gatunki" aria-current="page">Insekty</a><a data-atelier href="stan.html">Drzewa</a><a data-atelier href="efekty.html">41 efektów</a><a data-atelier href="postep.html">Postęp i uwagi</a></nav>
+  </header>
+  <main>
+    <div class="title">
+      <div><small>Biblioteka natury · Three.js</small><h1>Insekty</h1></div>
+      <a class="jump" href="#gatunki">Plan kolekcji <b>16</b> <span>↓</span></a>
+    </div>
+    <section class="study" aria-label="Podgląd 3D">
+      <div class="screen" id="screen">
+        <div id="flight">
+          <canvas id="canvas" aria-label="Animacja 3D sterowana myszą lub dotykiem"></canvas>
+          <div id="captions" hidden><span>0,4×</span><span>1,6×</span></div>
+          <div class="caption"><i></i><span id="phase"></span></div>
+          <button id="full" aria-label="Pełny ekran" title="Pełny ekran"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+          <div id="camera" class="switch" aria-label="Kamera">
+            <button data-shot="film" aria-pressed="true">Film</button><button data-shot="side">Bok</button><button data-shot="top">Góra</button><button data-shot="under">Spód</button><button data-shot="orbit">Obrót 360°</button>
+          </div>
+          <p id="status">Przygotowuję podgląd…</p>
+        </div>
+        <div class="transport">
+          <button id="play" aria-label="Pauza"><svg viewBox="0 0 24 24"><path id="icon" d="M8 5v14m8-14v14"/></svg></button>
+          <button id="back" title="Klatka wstecz" aria-label="Klatka wstecz"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-13L9 12l9 6Z"/></svg></button>
+          <button id="next" title="Następna klatka" aria-label="Następna klatka"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg></button>
+          <input type="range" min="0" max="10.4" step=".001" id="time" aria-label="Czas">
+          <output id="clock"></output>
+          <select id="speed" aria-label="Prędkość"><option value=".125">⅛×</option><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+        </div>
+      </div>
+      <aside>
+        <div class="line"><small id="number"></small><span class="state" id="state">Do oceny</span></div>
+        <h2 id="name"></h2>
+        <em id="latin"></em>
+        <p id="story"></p>
+        <hr>
+        <div class="line"><label for="seed">Seed</label><button class="link" id="reset">Przywróć wzór</button></div>
+        <form id="seeds">
+          <input id="seed" inputmode="numeric" maxlength="10" autocomplete="off" required pattern="[0-9]{1,10}">
+          <button type="submit">Pokaż</button>
+          <button type="button" class="primary" id="dice">Losuj</button>
+        </form>
+        <div class="line"><label for="weight" id="mass">Ładunek pyłku</label><output id="factor"></output></div>
+        <button id="compare" aria-pressed="false">Porównaj obciążenia</button>
+        <input id="weight" type="range" min=".4" max="1.6" step=".1" value="1">
+        <div class="marks" id="marks"><span>Lżejszy</span><span>Według seeda</span><span>Cięższy</span></div>
+        <p id="sync" class="hint" hidden>Ten sam seed, czas i kamera. Porównaj ruch przy dwóch obciążeniach.</p>
+        <hr>
+        <span>Obejrzyj z bliska</span>
+        <div id="moments"></div>
+        <p class="hint">Przeciągnij, żeby obrócić model. Kółkiem lub dwoma palcami zmienisz zbliżenie.</p>
+      </aside>
+    </section>
+    <section id="gatunki">
+      <div class="line"><h2>Plan kolekcji</h2><span id="total"></span></div>
+      <div id="lineup"></div>
+    </section>
+    <footer>Eteru VFX <span>Studium lotu · V1</span></footer>
+  </main>
+</body>
+</html>

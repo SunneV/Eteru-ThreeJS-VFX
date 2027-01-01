@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"Il vento salmastro distende la chioma appiattita in ampi strati orizzontali.",
   fx5186:"Da un ramo arcuato pendono fiori rosa che scendono ben al di sotto delle radici.",
   fx5187:"Ampi palchi di aghi si tengono in equilibrio sul tronco piegato dai venti di montagna.",
-  fx5188:"Ciuffi di aghi verdeazzurri ondeggiano sul tronco ramato e contorto dal vento."
+  fx5188:"Ciuffi di aghi verdeazzurri ondeggiano sul tronco ramato e contorto dal vento.",
+  fx5189:"Un'ape si posa su un fiordaliso e raccoglie il polline nelle cestelle delle zampe posteriori.",
+  fx5189Part2:"Quando riparte lo stelo si rialza e in aria restano granelli dorati."
 }

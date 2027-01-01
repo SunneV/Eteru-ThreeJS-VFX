@@ -47,7 +47,7 @@ const collections={
   grove:'watercolorGrove',
   archmage:'archmageDuel',
   wonder:'livingWonders',gift:'livingWonders',midnight:'livingWonders',wish:'livingWonders',yearfire:'livingWonders',firewords:'livingWonders',
-  countryflag:'flags',dragon:'dragons',summons:'dragons',refraction:'refraction',butterflies:'butterflies',butterflystorm:'butterflies',
+  countryflag:'flags',dragon:'dragons',summons:'dragons',refraction:'refraction',butterflies:'butterflies',butterflystorm:'butterflies',insects:'insects',
   spacefield:'forceFields',spaceweapon:'spaceWeapons'
 }
 

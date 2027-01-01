@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"Le vent du large étire la cime aplatie en larges strates horizontales.",
   fx5186:"Une branche arquée laisse pendre ses fleurs roses bien plus bas que les racines.",
   fx5187:"De larges étages d’aiguilles s’équilibrent au-dessus du tronc courbé par les vents de montagne.",
-  fx5188:"Des touffes d’aiguilles bleu-vert coiffent le tronc cuivré que le vent a tordu."
+  fx5188:"Des touffes d’aiguilles bleu-vert coiffent le tronc cuivré que le vent a tordu.",
+  fx5189:"Une abeille se pose sur un bleuet et brosse le pollen vers les corbeilles de ses pattes arrière.",
+  fx5189Part2:"À son envol, la tige se redresse et quelques grains dorés restent en suspension."
 }

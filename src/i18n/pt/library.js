@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Cipreste da costa",
   fx5186Title:"Cerejeira da escarpa",
   fx5187Title:"Cedro da portela",
-  fx5188Title:"Pinheiro-silvestre"
+  fx5188Title:"Pinheiro-silvestre",
+  insects:"Insetos",
+  fx5189Title:"Abelha melífera · Cestas de pólen"
 }
 
 export const filters={

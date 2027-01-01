@@ -14,6 +14,7 @@
     "review:reel":"node scripts/review/reel.mjs",
     "review":"node scripts/review/server.mjs",
     "review:grove":"node scripts/grove-review/build.mjs",
+    "review:insects":"node scripts/insect-review/build.mjs",
     "review:ships":"node scripts/fleet-review/server.mjs",
     "review:ships:photos":"node scripts/fleet-review/photos.mjs",
     "review:ships:panel":"node scripts/fleet-review/build.mjs",

@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"해안 절벽의 사이프러스",
   fx5186Title:"바위턱 벚나무",
   fx5187Title:"고갯마루의 시다",
-  fx5188Title:"구주소나무"
+  fx5188Title:"구주소나무",
+  insects:"곤충",
+  fx5189Title:"꿀벌과 꽃가루 바구니"
 }
 
 export const filters={

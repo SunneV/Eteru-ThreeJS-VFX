@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Kıyı kayalıklarındaki servi",
   fx5186Title:"Kaya çıkıntısındaki kiraz",
   fx5187Title:"Dağ geçidinin sediri",
-  fx5188Title:"Sarıçam"
+  fx5188Title:"Sarıçam",
+  insects:"Böcekler",
+  fx5189Title:"Bal arısı · Polen sepetleri"
 }
 
 export const filters={

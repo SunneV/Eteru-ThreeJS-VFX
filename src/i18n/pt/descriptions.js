@@ -3425,5 +3425,7 @@ export const prose={
   fx5185:"O vento salgado do mar estende a copa achatada em largas camadas horizontais.",
   fx5186:"De um ramo arqueado pendem flores cor-de-rosa que descem muito abaixo das raízes.",
   fx5187:"Largos patamares de agulhas equilibram-se sobre o tronco curvado pelos ventos da serra.",
-  fx5188:"Tufos de agulhas verde-azuladas baloiçam sobre o tronco acobreado e torcido pelo vento."
+  fx5188:"Tufos de agulhas verde-azuladas baloiçam sobre o tronco acobreado e torcido pelo vento.",
+  fx5189:"Uma abelha pousa numa centáurea e reúne o pólen nas cestas das patas traseiras.",
+  fx5189Part2:"Ao levantar voo, a haste volta a se erguer e grãos dourados flutuam no ar."
 }

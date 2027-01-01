@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"潮風のイトスギ",
   fx5186Title:"岩棚のサクラ",
   fx5187Title:"峠のシダー",
-  fx5188Title:"ヨーロッパアカマツ"
+  fx5188Title:"ヨーロッパアカマツ",
+  insects:"昆虫",
+  fx5189Title:"ミツバチと花粉かご"
 }
 
 export const filters={

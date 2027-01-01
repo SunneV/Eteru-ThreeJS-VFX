@@ -414,7 +414,9 @@ export const catalogTerms={
   fx5185Title:"Кипарис над морем",
   fx5186Title:"Вишня на скельному виступі",
   fx5187Title:"Кедр гірського перевалу",
-  fx5188Title:"Сосна звичайна"
+  fx5188Title:"Сосна звичайна",
+  insects:"Комахи",
+  fx5189Title:"Медоносна бджола · Кошики з пилком"
 }
 
 export const filters={
