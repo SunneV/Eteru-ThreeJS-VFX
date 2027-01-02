@@ -5,8 +5,8 @@ import {sceneFlight} from '../src/engine/sceneFlight.js'
 
 function setup(t){
   const before={window:globalThis.window,document:globalThis.document}
-  globalThis.window=new EventTarget()
-  globalThis.document=new EventTarget()
+  Object.assign(globalThis,{window:new EventTarget()})
+  Object.assign(globalThis,{document:new EventTarget()})
   const canvas=Object.assign(new EventTarget(),{style:{} as Record<string,string>,dataset:{} as Record<string,string>,clientHeight:540})
   const controls={enabled:true},camera=new PerspectiveCamera(47,1,.05,900)
   camera.position.set(1,2,6)
@@ -86,7 +86,7 @@ test('drag and wheel work while paused, release and focus changes stop lingering
   event(document,'keyup',{code:'KeyD'})
   flight.step(.02)
   assert.deepEqual(flight.pose.eye,prev)
-  document.activeElement={matches:()=>true}
+  Object.assign(document,{activeElement:{matches:()=>true}})
   press('KeyW')
   flight.step(.02)
   assert.deepEqual(flight.pose.eye,prev)

@@ -33,7 +33,7 @@ function built(state){
   root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   return {root,tick,meshes,free(){tick.dispose();disposeTree(root)}}
 }
-const plain=v=>typeof v==='number'?+v.toFixed(5):ArrayBuffer.isView(v)||Array.isArray(v)?Array.from(v,plain):v?.toArray?v.toArray().map(plain):null
+const plain=v=>typeof v==='number'?+v.toFixed(5):ArrayBuffer.isView(v)||Array.isArray(v)?Array.from(v as ArrayLike<unknown>,plain):v?.toArray?v.toArray().map(plain):null
 const inputs=({root,meshes})=>JSON.stringify([root.userData.light,meshes.map(m=>Object.entries<import('three').IUniform>(m.material.uniforms??{}).map(([k,u])=>[k,plain(u.value)]))])
 const sparksOf=({meshes})=>meshes.find(m=>m.name==='Sparks of the flag').geometry
 const kindsIn=geometry=>{
@@ -247,7 +247,7 @@ test('the seed changes the ways of a flag, not only its noise',()=>{
   const plans=seeds.map(plan),entry=byId.get(4966)
   assert.equal(new Set(plans.map(p=>JSON.stringify(p))).size,seeds.length)
   assert.equal(new Set(plans.map(p=>p.forming+' '+p.ending)).size,21,'every way to form meets every way to end')
-  for(const [key,claim] of Object.entries(controlsOf(entry).seedPlan(entry))){
+  for(const [key,claim] of Object.entries<number|true|number[]>(controlsOf(entry).seedPlan(entry))){
     const values=plans.map(p=>p[key])
     assert.ok(values.every(v=>v!==undefined),key+' is missing from the plan')
     if(claim===true)assert.ok(new Set(values.map(v=>JSON.stringify(v))).size>1,key)

@@ -8,7 +8,7 @@ import {createThumbEngine} from '../src/ui/thumbs.js'
 
 test('a late module, stale first frame and GPU exception cannot close the next effect or leave a blocker',async()=>{
   const {document}=parseHTML('<main hidden></main>')
-  const loader=document.querySelector('main'),first=Promise.withResolvers(),messages=[]
+  const loader=document.querySelector('main'),first=Promise.withResolvers<void>(),messages=[]
   const session={state:byId.get(5211),stage:{prewarm:progress=>{progress('upload');return first.promise}}}
   const clock={time:0,now:12}
   const previews=createPreviewLoading(loader,{session,clock,sound:{stop(){}},toast:text=>messages.push(text)})
@@ -39,7 +39,7 @@ test('a late module, stale first frame and GPU exception cannot close the next e
 
 test('an active scene keeps its panel when a superseded preview returns',async()=>{
   const {document}=parseHTML('<main hidden></main>'),loader=document.querySelector('main')
-  const old=Promise.withResolvers(),current=Promise.withResolvers()
+  const old=Promise.withResolvers<void>(),current=Promise.withResolvers<void>()
   const first=withSceneLoader(loader,{effect:byId.get(5211)},()=>old.promise)
   const next=withSceneLoader(loader,{name:'Second'},()=>current.promise)
   old.resolve()

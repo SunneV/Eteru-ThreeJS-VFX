@@ -14,7 +14,7 @@ test('active GIF selection keeps the document and restores combat framing on fai
       return fields[selector.match(/data-output="(\w+)"/)?.[1]]
     }
   }
-  const dialog:typeof baseDialog & {change?:number}=baseDialog
+  const dialog:typeof baseDialog & {change?:(event:{target:{dataset:{output:string}}})=>void}=baseDialog
   const media=delivery({btn:()=>'',icon:()=>'',esc:s=>s,dialog,showModal(){}})
   const settings={duration:10,energy:1,rate:1}
   const stage={

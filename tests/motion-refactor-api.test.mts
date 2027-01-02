@@ -100,14 +100,14 @@ test('ward projection preserves optional contact defaults and hidden states for 
 test('mist samples keep positional arity and independent wave payloads outside the reusable GPU records',t=>{
   const fx=encounter(t,{type:'volley',variant:'rain',shots:24,enemies:4,defenses:['hit','evade']})
   const ext=[],gpu=[],waves=[],sizes=new Set(),motionRecords=new Set(),profiles=new Set(),fronts=new Set()
-  const capture=([a,b,r,v,push,spin,clear,heat,reach,pulse]:readonly number[])=>
+  const capture=([a,b,r,v,push,spin,clear,heat,reach,pulse]:[number[],number[],number,number[],number,number,number,number,number,object?])=>
     [...a,...b,r,...v,push,spin,clear,heat,reach,pulse&&{...pulse}]
   const sampler=mistForces(fx.plan,fx.cast,(...args)=>{
     sizes.add(args.length)
     const pulse=args[9]
     if(pulse?.band)waves.push(pulse)
     else if(pulse)assert.ok(wakeSamples.includes(pulse))
-    ext.push(capture(args))
+    ext.push(capture(args as Parameters<typeof capture>[0]))
   })
   const writer=bindMistForces(fx.plan,fx.cast,(a,b,motion,shape,front)=>{
     motionRecords.add(motion);profiles.add(shape)

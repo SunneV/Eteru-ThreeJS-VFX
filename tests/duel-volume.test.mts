@@ -19,7 +19,7 @@ test('a standalone block module builds a native effect with its original shader'
   const file=new URL('../tmp-furnace-'+randomUUID()+'.mjs',import.meta.url)
   await writeFile(file,result.files[0].data,{flag:'wx'})
   t.after(()=>unlink(file))
-  const {createEffect}=await import(file)
+  const {createEffect}=await import(file.href)
   const fx=createEffect()
   t.after(()=>fx.dispose())
   fx.update(1.6)

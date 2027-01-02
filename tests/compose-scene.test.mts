@@ -51,7 +51,7 @@ test('scene compiler is deterministic and barrier strength flips protect <-> bre
   const protectDoc=await exLib.get('scene:volley-vs-barrier-protect')
   const breakDoc=await exLib.get('scene:volley-vs-barrier-break')
   const reuseDoc=await exLib.get('scene:fireball-reuse')
-  for(const d of [protectDoc,breakDoc,reuseDoc])assert.ok(api.validate(d,{refExists:()=>true}).ok)
+  for(const d of [protectDoc,breakDoc,reuseDoc])assert.ok(api.validate(d).ok)
 
   const schedProtectA=await api.compileScene(protectDoc,{library:exLib})
   const schedProtectB=await api.compileScene(protectDoc,{library:exLib})

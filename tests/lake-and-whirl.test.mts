@@ -19,10 +19,10 @@ test('water gives way, comes back as a hill, runs out in rings and lies still',(
 test('the lake of a scene is bent by what an effect tells it, a pond is not',()=>{
   const lake=createStillWater({size:330}),pond=createStillWater({}),scene=new Scene(),water:RenderNode=lake.group.getObjectByName('Water')
   scene.add(lake.group);scene.userData.water={waves:[[3,-4,.5,4,2]],dents:[[1,1,2,1]],lamp:[0,9,0,2,1,.5,.2]}
-  water.onBeforeRender({getRenderTarget(){}},scene,{isPerspectiveCamera:false})
+  Reflect.apply(water.onBeforeRender,water,[{getRenderTarget(){}},scene,{isPerspectiveCamera:false}])
   const u=water.material.uniforms
   assert.equal(u.uHigh.value[0],2);assert.equal(u.uWave.value[0].w,4);assert.equal(u.uDent.value[0].w,1);assert.equal(u.lamp.value.w,2)
-  delete scene.userData.water;water.onBeforeRender({},scene,{isPerspectiveCamera:false})
+  delete scene.userData.water;Reflect.apply(water.onBeforeRender,water,[{},scene,{isPerspectiveCamera:false}])
   assert.ok(u.uHigh.value.every(h=>h===0)&&u.uDent.value.every(d=>d.w===0))
   assert.equal((pond.group.getObjectByName('Water') as RenderNode).material.uniforms.uWave,undefined)
   lake.dispose();pond.dispose();assert.ok(new PerspectiveCamera().isPerspectiveCamera)

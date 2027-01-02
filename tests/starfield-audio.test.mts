@@ -82,7 +82,7 @@ test('unlock is synchronous and the only gesture that opens audio or reads local
 })
 
 test('console sweeps work during download and a stale burst never catches up',async()=>{
-  const {promise,resolve}=Promise.withResolvers()
+  const {promise,resolve}=Promise.withResolvers<void>()
   const {audio,ctx,playing}=graph({gate:promise})
   audio.unlock()
   for(let i=0;i<100;i++)audio.play('shot',{weapon:'rail'})
@@ -211,7 +211,7 @@ test('a lone surviving fracture take alternates pitch and a heavy hull pitches t
 })
 
 test('a late decode cannot restart cancelled voices and disposal aborts all remaining work',async()=>{
-  const {promise,resolve}=Promise.withResolvers()
+  const {promise,resolve}=Promise.withResolvers<void>()
   const {audio,ctx,requests,playing,created}=graph({gate:promise})
   audio.unlock()
   audio.play('shot')

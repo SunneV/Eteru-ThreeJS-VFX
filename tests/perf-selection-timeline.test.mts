@@ -93,7 +93,7 @@ test('custom sequencers keep eager mounting and the fourth scroll argument, incl
   assert.deepEqual(f.seeks,[total*.67])
   timeline.sync(f.state,total*.97,total,true)
   assert.deepEqual(calls.at(-1),[total*.97,total,2,offset])
-  scrub.onchange()
+  scrub.onchange(new Event('change'))
   timeline.sync(f.state,total*.97,total,true)
   assert.ok(lanes.scrollLeft>offset)
   lanes.onwheel({deltaY:-31,preventDefault(){}})

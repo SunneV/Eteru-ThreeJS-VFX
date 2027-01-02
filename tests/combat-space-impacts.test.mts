@@ -10,7 +10,7 @@ const fleet={type:'space',tactic:'line',entry:'rift',attacker:'aureole',leftWing
   defender:'crucible',rightWing:['rivet','anvil','aerie'],response:'break',distance:46,salvos:2,
   weaponId:5040,fieldId:5017,returnFire:true,counterWeaponId:5036,counterFieldId:5026,screen:8,seed:731}
 const layers=['Contact star','Pressure waves','Expanding fragments']
-const whole={intersectsSphere:()=>true},none={intersectsSphere:()=>false}
+const whole=Object.assign(new T.Frustum(),{intersectsSphere:()=>true}),none=Object.assign(new T.Frustum(),{intersectsSphere:()=>false})
 
 function checkStrip(batch,owners,seen){
   const g=batch.geometry,a=g.attributes
@@ -53,7 +53,7 @@ test('world and hull strikes retain each lane, camera frame and colour across se
     root.updateMatrixWorld()
     return batches.map((batch:RenderNode,i)=>{
       if(!batch.visible)return []
-      batch.onBeforeRender(null,null,camera)
+      Reflect.apply(batch.onBeforeRender,batch,[null,null,camera])
       const active=sources[i].filter(mesh=>{
         for(let o=mesh.parent;o!==root;o=o.parent)if(!o.visible)return false
         const u=mesh.material.uniforms

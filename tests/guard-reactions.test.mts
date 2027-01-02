@@ -119,7 +119,7 @@ test('missed attacks and bare targets never allocate receiver effects',()=>{
 })
 
 test('compact preserves collisions and cut direction while reducing chips and sparks',()=>{
-  for(const [settings,label] of [[combo,'Tangential parry sparks'],[ice,'Broken rime']]){
+  for(const [settings,label] of [[combo,'Tangential parry sparks'],[ice,'Broken rime']] as const){
     const full=createCombat(settings),low=createCombat({...settings,compact:true})
     try{
       const contacts=take=>take.plan.events.map(e=>[e.contact,e.end.toArray(),e.damage,e.absorbed])

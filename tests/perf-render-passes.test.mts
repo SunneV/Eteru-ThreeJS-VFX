@@ -76,7 +76,7 @@ test('light reduction retains every consumer and resumes after seeks, edits and 
   }
   check(4,{bloom:.5},false,{whiteout:.999,fadeBlack:.999})
   // A fight asks for clean outlines: one more pass, and all later ones read it.
-  for(const [edits,alpha,passes] of [[{},false,3],[{quality:'eco'},false,2],[{},true,2]]){
+  for(const [edits,alpha,passes] of [[{},false,3],[{quality:'eco'},false,2],[{},true,2]] as const){
     renderer.calls.length=0
     film.draw(scene,camera,1,{...settings,...edits},alpha,.17,.22,{smooth:true})
     assert.equal(renderer.calls.length,passes)

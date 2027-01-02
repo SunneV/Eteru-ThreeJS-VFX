@@ -255,7 +255,7 @@ test('paired wing stations, separate roots, fold lag and clean exit hold across 
     try{
       const membranes=group.children.filter((m:RenderNode)=>m.material.uniforms.uWing)
       assert.equal(membranes.length,1)
-      const [{geometry,material}]:RenderNode=membranes,{seat,uv}=geometry.attributes
+      const [{geometry,material}]:RenderNode[]=membranes,{seat,uv}=geometry.attributes
       const {uHinge,uCells,uPair,uChest}=material.uniforms
       assert.equal(geometry.instanceCount,wasp?8:4)
       assert.deepEqual(Array.from({length:4},(_,i)=>[seat.getX(i),seat.getY(i)]),[[-1,0],[1,0],[-1,1],[1,1]])

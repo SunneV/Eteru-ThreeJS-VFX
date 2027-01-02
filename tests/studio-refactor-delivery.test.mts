@@ -123,7 +123,7 @@ test('aborting between progress and the animation frame releases the batch befor
   })
   globalThis.document=document
   document.createElement=()=>({getContext:()=>({})})
-  globalThis.requestAnimationFrame=resume=>{control.abort();resume()}
+  globalThis.requestAnimationFrame=resume=>{control.abort();resume(0);return 0}
   let released=0
   const stage={beginCapture:()=>({frame:assert.fail,close(){released++}})}
   await assert.rejects(atlas.makePort(defaultState(2),stage,{columns:4,size:128},()=>{},control.signal),

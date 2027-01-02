@@ -17,7 +17,7 @@ function setup(context){
   const dialog=document.querySelector('section')
   const state={...defaultState(2),energy:1,rate:1,duration:7.5}
   const currentDoc={raw:{name:'<img src=x> Fire & Ice'},resolved:{level:'composition'}}
-  const baseSnapshot={state,currentDoc,creativeMode:true,time:1.75,stage:{flat:true},canvas:{}}
+  const baseSnapshot={state,currentDoc,creativeMode:true,time:1.75,stage:{flat:true} as {flat?:boolean,configure?:()=>void,invalidate?:()=>void,capture?:()=>unknown},canvas:{}}
   const snapshot:typeof baseSnapshot & {modal?:unknown}=baseSnapshot
   const options={
     btn,icon,esc:escapeHtml,dialog,sound:{enabled:false},timeline:{selection:[.2,.8]},
@@ -107,7 +107,7 @@ test('switching while encoding keeps the current frame and cancellation wired to
 test('style comparisons retain captured canvases and the same frame on a locale switch',async context=>{
   const {document,get,options,snapshot}=setup(context)
   const previous=globalThis.requestAnimationFrame
-  globalThis.requestAnimationFrame=callback=>callback()
+  globalThis.requestAnimationFrame=callback=>{callback(0);return 0}
   context.after(()=>{
     if(previous===undefined)delete globalThis.requestAnimationFrame
     else globalThis.requestAnimationFrame=previous

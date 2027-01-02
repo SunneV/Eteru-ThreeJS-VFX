@@ -68,7 +68,7 @@ for(const hero of HEROES){
     frame()
     assert.equal(geometry.drawRange.count,0)
     assert.equal(armorMesh.visible,true)
-    armorMesh.onAfterRender()
+    Reflect.apply(armorMesh.onAfterRender,armorMesh,[])
     assert.equal(armorMesh.visible,false)
     assert.equal(map.image.data.some(Boolean),false)
     const startGlow=light.emissiveIntensity

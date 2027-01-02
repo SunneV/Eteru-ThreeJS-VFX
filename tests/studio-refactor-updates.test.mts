@@ -22,7 +22,7 @@ test('visible preset buttons survive small scrolls and empty filters detach both
   assert.equal(grid.querySelector('img'),null)
   assert.equal(grid.querySelectorAll('.crPresetRow').length,34)
   grid.scrollTop=31*16
-  grid.onscroll()
+  grid.onscroll(new Event('scroll'))
   assert.equal(find(23),kept)
   assert.equal(find(1),null)
   assert.ok(find(40))

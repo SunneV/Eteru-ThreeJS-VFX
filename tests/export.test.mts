@@ -101,7 +101,7 @@ test('the split production catalog initializes its packs before resolving reacti
   }))
   // Loading just this chunk exposes accidental dependence on side effects
   // from unrelated UI chunks. Public IDs must match the unbundled catalog.
-  const chunk=await import(pathToFileURL(path.resolve(root,catalog)))
+  const chunk=await import(pathToFileURL(path.resolve(root,catalog)).href)
   const {effects,keyOfId}=await import('../src/catalog/collection.js')
   const lock=readLock()
   // esbuild may rename exports, or expose the ID map instead of the array.

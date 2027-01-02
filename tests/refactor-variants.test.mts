@@ -90,7 +90,7 @@ test('seed and blossom timing stay independent while sharing compiled shader sou
         if(!(m.vertexShader+m.fragmentShader).includes(key))return
         for(let i=0;i<2;i++){
           const program={uniforms:m.uniforms}
-          m.onBeforeCompile(program)
+          Reflect.apply(m.onBeforeCompile,m,[program])
           assert.notEqual(program.uniforms,m.uniforms)
           const value=program.uniforms[key].value
           assert.equal(value,key==='dischargeOffset'?+(seed*.013).toFixed(6):Math.fround(1/Math.fround(+duration.toFixed(5))))

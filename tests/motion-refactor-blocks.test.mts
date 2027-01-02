@@ -203,7 +203,7 @@ test('flame and charge shells share programs and preserve per-layer uniforms',t=
     assert.equal(new Set(materials.map(m=>m.userData.fxShaderKey)).size,variants)
     const draws=materials.map(material=>{
       const shader={uniforms:material.uniforms}
-      material.onBeforeCompile(shader)
+      Reflect.apply(material.onBeforeCompile,material,[shader])
       assert.equal(shader.uniforms.uTime,material.uniforms.uTime)
       assert.ok(!material.uniforms.uRing&&!material.uniforms.uShell)
       return shader.uniforms

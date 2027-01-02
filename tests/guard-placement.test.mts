@@ -48,7 +48,7 @@ test('wall, disc and curved shield keep every caster vertex on the defended side
 })
 
 test('tiny domes contain the staff and the narrowest shell keeps hands clear through a seek',t=>{
-  for(const [id,overrides] of [[4761,{size:.45,stretch:.7,girth:.85}],[4514,{}],[4526,{}]]){
+  for(const [id,overrides] of [[4761,{size:.45,stretch:.7,girth:.85}],[4514,{}],[4526,{}]] as const){
     const s={...defaultState(id),...overrides}
     const actor=createActor(actionPlan(s,'auto'))
     t.after(()=>actor.dispose())

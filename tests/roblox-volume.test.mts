@@ -20,7 +20,7 @@ function surfaces(id){
   return {list,dispose:()=>fx.dispose()}
 }
 
-const cases=[
+const cases:[number,string[]][]=[
   [424,['Drained ground','Black flames','Light']],
   [407,['Burning line','Wall','Light']],
   [4888,['Medium']],

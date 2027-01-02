@@ -36,7 +36,7 @@ test('all hits of an attack share one batch per layer, on every element and qual
       const take=createCombat({type:'lightning',variant:'thunder',skin,compact,defenses:['hit','ward','hit'],enemies:3})
       const meshes=layers(take.group)
       assert.ok(meshes.length<=9,`${skin} draws ${meshes.length} layers`)
-      count[compact]=meshes.reduce((n,m)=>n+(m.geometry.instanceCount??1)*(m.geometry.index?.count??m.geometry.attributes.position.count),0)
+      count[String(compact)]=meshes.reduce((n,m)=>n+(m.geometry.instanceCount??1)*(m.geometry.index?.count??m.geometry.attributes.position.count),0)
       take.dispose()
     }
     assert.ok(count.true<count.false*.62,`${skin}: the light variant keeps ${(count.true/count.false).toFixed(2)}`)

@@ -32,7 +32,7 @@ function built(state){
   return {root,tick,meshes,free(){tick.dispose();disposeTree(root)}}
 }
 // Everything the script hands to the shaders at a moment.
-const plain=v=>typeof v==='number'?+v.toFixed(5):ArrayBuffer.isView(v)||Array.isArray(v)?Array.from(v,plain):v?.isTexture?'texture':v?.toArray?v.toArray().map(plain):null
+const plain=v=>typeof v==='number'?+v.toFixed(5):ArrayBuffer.isView(v)||Array.isArray(v)?Array.from(v as ArrayLike<unknown>,plain):v?.isTexture?'texture':v?.toArray?v.toArray().map(plain):null
 const inputs=({root,meshes})=>JSON.stringify([root.userData.light,meshes.map(m=>Object.entries<import('three').IUniform>(m.material.uniforms??{}).map(([k,u])=>[k,plain(u.value)]))])
 
 test('the three parts of the show keep their numbers, and their blows fall on the moments of the show',()=>{
@@ -134,7 +134,7 @@ for(const {id,kind,part,when,hits} of show){
     const plans=seeds.map(part.plan),pictures=new Set(plans.map(p=>JSON.stringify(p)))
     assert.equal(pictures.size,seeds.length)
     assert.equal(JSON.stringify(part.plan(77)),JSON.stringify(part.plan(77)))
-    const claims=Object.entries(controlsOf(entry).seedPlan(entry))
+    const claims=Object.entries<number|true|number[]>(controlsOf(entry).seedPlan(entry))
     assert.ok(claims.length>=5,entry.short)
     for(const [key,claim] of claims){
       const values=plans.map(p=>p[key])

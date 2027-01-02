@@ -16,7 +16,7 @@ function make(t,index,hangar=false){
 }
 
 function surface(actor){
-  const shader={...T.ShaderLib.standard,uniforms:{} as {woundCount?:number,breaches?:unknown[]}}
+  const shader={...T.ShaderLib.standard,uniforms:{} as {woundCount?:T.IUniform<number>,breaches?:T.IUniform<T.Vector4[]>}}
   actor.armor.material.onBeforeCompile(shader)
   return shader.uniforms
 }

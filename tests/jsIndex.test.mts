@@ -17,7 +17,7 @@ test('copyable JS preserves every variant, stable order and exactly three reques
   assert.equal(rows.length,effects.length)
   assert.equal(runInNewContext(text+'effects.length'),effects.length)
   for(const [index,e] of effects.entries()){
-    const [name,description]=names(e,'en')
+    const [name,description]=names(e)
     assert.deepEqual(rows[index],{name,type:e.kind,description},'#'+e.id)
   }
   assert.equal(rows.filter(row=>row.type==='volley').length,effects.filter(e=>e.kind==='volley').length)

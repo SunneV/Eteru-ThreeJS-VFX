@@ -98,7 +98,7 @@ test('a render-only backend never waits on unsupported shader precompilation',as
 
 for(const phase of ['assets','shaders'])test('a later choice can interrupt pending '+phase,{timeout:5000},async t=>{
   const {state,context,configure,prewarm,calls}=preview(t)
-  const entered=Promise.withResolvers(),pending=Promise.withResolvers()
+  const entered=Promise.withResolvers<void>(),pending=Promise.withResolvers<void>()
   const start=()=>{entered.resolve();return pending.promise}
   if(phase==='assets')context.providers.whenAssetsReady=start
   else context.renderer.compileAsync=start

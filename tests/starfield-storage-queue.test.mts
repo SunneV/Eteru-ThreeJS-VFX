@@ -8,7 +8,7 @@ import {serializeCareer} from '../src/starfield/storageQueue.js'
 
 interface StoreTransaction {
   key?:string
-  written?:{value:unknown}
+  written?:{value:unknown,key:string}
   store?:string
   mode?:string
   onabort?:()=>void
@@ -27,7 +27,7 @@ function browser(t,locks,indexedDB?){
 }
 
 function database(){
-  const read:Partial<IDBRequest>={},baseTx={objectStore:()=>({
+  const read:{result?:number,onsuccess?:()=>void,onerror?:()=>void}={},baseTx={objectStore:()=>({
     get(key){tx.key=key;return read},
     put(value,key){tx.written={value,key}}
   })},tx:typeof baseTx & StoreTransaction=baseTx
@@ -36,7 +36,7 @@ function database(){
     transaction(name,mode){tx.store=name;tx.mode=mode;return tx},
     close(){db.closed=true}
   }
-  const db:typeof baseDb & {store?:string}=baseDb
+  const db:typeof baseDb & {store?:string,closed?:boolean}=baseDb
   const baseRequest={result:db}
   const request:typeof baseRequest & {onupgradeneeded?:()=>void,onsuccess?:()=>void,onblocked?:()=>void}=baseRequest
   const factory={open(){return request}}

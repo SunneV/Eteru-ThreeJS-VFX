@@ -32,7 +32,7 @@ test('Creative block groups, descriptions, material controls and physics hints h
   }
   for(const {controls} of allKinds()){
     if(controls?.physicsHint)parameter(controls.physicsHint)
-    for(const [name] of Object.values(controls?.dynamics??{}))parameter(name)
+    for(const [name] of Object.values<[string,...unknown[]]>(controls?.dynamics??{}))parameter(name)
   }
 })
 

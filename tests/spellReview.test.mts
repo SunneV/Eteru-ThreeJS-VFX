@@ -54,7 +54,7 @@ test('depth is copied once, shared and released, with an unbound fallback outsid
   installSoftParticles(points)
   const mat=points.material
   const shader={uniforms:{} as Record<string,import('three').IUniform>,fragmentShader:mat.fragmentShader}
-  mat.onBeforeCompile(shader)
+  Reflect.apply(mat.onBeforeCompile,mat,[shader])
   const u=shader.uniforms
   assert.ok(u.uSoftDistance)
   const frame={width:4,height:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)}
@@ -64,7 +64,7 @@ test('depth is copied once, shared and released, with an unbound fallback outsid
     copyTextureToTexture(source,dest){assert.notEqual(source,dest);copies++},
     render(){
       for(let i=0;i<2;i++){
-        mat.onBeforeRender(this,null,camera)
+        Reflect.apply(mat.onBeforeRender,mat,[this,null,camera])
         assert.equal(u.uSoftDistance.value,.12)
         assert.ok(u.uParticleDepth.value.isDepthTexture)
       }
@@ -74,7 +74,7 @@ test('depth is copied once, shared and released, with an unbound fallback outsid
   pass.render(null,camera)
   assert.equal(copies,1)
   assert.equal(u.uParticleDepth.value,null)
-  mat.onBeforeRender(renderer,null,camera)
+  Reflect.apply(mat.onBeforeRender,mat,[renderer,null,camera])
   assert.equal(u.uSoftDistance.value,0)
   pass.dispose();mat.dispose();geometry.dispose();frame.depthTexture.dispose()
 })

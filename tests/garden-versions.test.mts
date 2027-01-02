@@ -65,10 +65,10 @@ test('both snow views use the same pivot and lens, from root to crown',()=>{
       assert.ok(a.target.every(Number.isFinite)&&Number.isFinite(a.pitch),key)
       assert.deepEqual(a.target,b.target,key)
       for(const aspect of [.44,1,16/9])for(const polar of [.012,1.42,2.48]){
-        const view=[.14,polar,{fov:35,aspect},4.3]
-        const distance=a.fit(...view as Parameters<typeof a.fit>)
+        const view=[.14,polar,{fov:35,aspect},4.3] as const
+        const distance=a.fit(...view)
         assert.ok(Number.isFinite(distance)&&distance>0,key)
-        assert.equal(distance,b.fit(...view as Parameters<typeof b.fit>),key)
+        assert.equal(distance,b.fit(...view),key)
       }
     }
   }

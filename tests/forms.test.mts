@@ -16,11 +16,11 @@ import {english} from './fixtures/seedPlan.mjs'
 const effectsFolder=new URL('../src/effects/',import.meta.url)
 const formFiles=readdirSync(new URL('forms/',effectsFolder))
 const files=formFiles.filter(f=>f.endsWith('.ts')).map(f=>f.slice(0,-3)).sort()
-const modules=await Promise.all(formNames.map(async name=>[name,await import(new URL('forms/'+name+'.js',effectsFolder))]))
+const modules=await Promise.all(formNames.map(async name=>[name,await import(new URL('forms/'+name+'.js',effectsFolder).href)]))
 const settled=effects.filter(e=>e.form)
 // Every form with its presets: those that open with it and those that offer
 // it as a further version.
-const authored=Object.fromEntries(Object.entries(redraws.reduce((all,list)=>({...all,...list}),{})).map(([name,ids])=>[name,[...ids]]))
+const authored=Object.fromEntries(Object.entries<number[]>(redraws.reduce((all,list)=>({...all,...list}),{})).map(([name,ids])=>[name,[...ids]]))
 for(const e of settled)(authored[e.form]??=[]).push(e.id)
 const seeds=Array.from({length:400},(_,i)=>i*7919+13)
 const newest=id=>withVersion(byId.get(id),versionsOf(id).at(-1))
@@ -83,7 +83,7 @@ test('a preset opens as published and every redraw is a further version',()=>{
 for(const [name,{plan}] of modules)test(name+': the seed decides what the description says',()=>{
   const plans=seeds.map(plan),claims=forms[name]
   assert.ok(Object.keys(claims).length>=4,'at least four aspects')
-  for(const [key,claim] of Object.entries(claims)){
+  for(const [key,claim] of Object.entries<number|true|number[]>(claims)){
     assert.ok(english.includes(key),'unknown aspect '+key)
     const values=plans.map(p=>p[key])
     assert.ok(values.every(v=>v!==undefined&&!Number.isNaN(v)),key+' is missing from the plan')

@@ -13,7 +13,7 @@ import {damageRock,rockDistance,stoneCut} from '../src/starfield/rockSdf.js'
 const steps=[.1,1/30,1/60,1/120]
 const close=(a,b,tolerance=.001)=>assert.ok(Math.abs(a-b)<tolerance,a+' ≠ '+b)
 
-function lane({key='shrike',speed,place=12,rock={}}={}){
+function lane({key='shrike',speed,place=12,rock={}}:{key?:string,speed?:number,place?:number,rock?:object}={}){
   const b=battleFor(campaign({ship:key,ships:[key],auto:false}),0)
   const [pilot,foe]=b.units
   const baseStone={id:0,x:0,y:0,z:0,vx:0,vz:0,hp:3,radius:3,...rock}
