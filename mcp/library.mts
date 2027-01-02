@@ -62,7 +62,7 @@ export function libraryBroker(folder){
         reject:error=>{clearTimeout(timer);reject(error)}})
     })
   }
-  let pending=Promise.resolve()
+  let pending:Promise<void|Awaited<ReturnType<typeof pulse>>>=Promise.resolve()
   return async(req,res,port)=>{
     const origin=req.headers.origin
     const key=req.headers['x-eteru-library']
@@ -83,7 +83,7 @@ export function libraryBroker(folder){
     }catch(error){res.writeHead(409).end(error.message)}
   }
 }
-export async function readMyFx(folder,{action='list',id,query,version,limit=25,offset=0}){
+export async function readMyFx(folder,{action='list',id,query,version,limit=25,offset=0}:{action?:string,id?:string,query?:string,version?:number,limit?:number,offset?:number}){
   if(!actions.includes(action)||action!=='list'&&(!id||typeof id!=='string'))throw Error('Specify the My FX action and project ID')
   if(!Number.isInteger(limit)||limit<1||limit>100||!Number.isInteger(offset)||offset<0||
     version!=null&&(!Number.isInteger(version)||version<1))throw Error('Invalid library window or version')

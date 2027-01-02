@@ -19,7 +19,7 @@ export function writeCandidates(outDir,{accepted,rejected,summary}){
 
 export function publishBatch(batchDir,{lockFile=path.join(repoRoot,'ids.lock.json'),outShardsDir=path.join(repoRoot,'recipes/generated')}={}){
   if(!existsSync(batchDir))throw Error('Batch directory not found: '+batchDir)
-  const lock=existsSync(lockFile)?JSON.parse(readFileSync(lockFile,'utf8')):{}
+  const lock:import('../ids.mjs').IdLock=existsSync(lockFile)?JSON.parse(readFileSync(lockFile,'utf8')):{}
   const usedKeys=new Set(Object.values(lock).map(v=>v.key))
   let nextId=Object.keys(lock).reduce((m,k)=>Math.max(m,Number(k)||0),0)+1
   mkdirSync(outShardsDir,{recursive:true})

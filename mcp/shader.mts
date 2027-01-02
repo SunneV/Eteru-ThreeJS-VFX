@@ -107,7 +107,7 @@ export function shaderHandler({renderer,workspace}){
     const code=generateShader(args)
     const {size=256,time=.75,preview=true}=args
     const png=preview?await renderer().shader({vertex,fragment:code.fragment,size,time}):null
-    const entries=[{name:'effect.vert',data:vertex},{name:'effect.frag',data:code.fragment},
+    const entries:{name:string,data:string|Uint8Array}[]=[{name:'effect.vert',data:vertex},{name:'effect.frag',data:code.fragment},
       {name:'material.mjs',data:code.module},{name:'recipe.json',data:JSON.stringify(code.recipe,null,2)}]
     if(png)entries.push({name:'preview.png',data:Buffer.from(png,'base64')})
     const dest=await workspace.writeExport('shader-'+slug(args.name||'material').slice(0,34)+'-'+randomUUID().slice(0,12),entries)

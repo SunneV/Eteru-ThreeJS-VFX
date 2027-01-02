@@ -18,7 +18,7 @@ function alive(pid){
 
 // Only a ChildProcess handle is safe to terminate synchronously. An old
 // browser PID may belong to a different process by the time we shut down.
-export function terminateBrowser({child},log){
+export function terminateBrowser({child}:{child:Pick<import('node:child_process').ChildProcess,'kill'|'exitCode'|'signalCode'>,pid?:number},log){
   if(!running(child))return
   try{
     if(child.kill()===false)log('Browser process did not accept the shutdown signal')

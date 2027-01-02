@@ -235,7 +235,7 @@ export async function makeTemplate(kinds=null){
   return template
 }
 
-export const distOptions={absWorkingDir:root,bundle:true,target:'es2022',charset:'utf8',minify:true,write:false,legalComments:'inline'}
+export const distOptions={absWorkingDir:root,bundle:true,target:'es2022',charset:'utf8',minify:true,write:false,legalComments:'inline'} satisfies import('esbuild').BuildOptions
 
 export function bundleEditor(entry,outdir,{metafile=false}={}){
   return build({...distOptions,entryPoints:[entry],format:'esm',splitting:true,outdir,entryNames:'app',

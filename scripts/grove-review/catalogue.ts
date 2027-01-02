@@ -3,7 +3,7 @@ import {prose} from '../../src/i18n/pl/descriptions.js'
 import {entries} from '../../src/packs/grove/garden/list.js'
 import {reviews} from './reviews.js'
 
-const revision=new URL(document.currentScript?.src??location.href).search
+const revision=new URL((document.currentScript as HTMLScriptElement)?.src??location.href).search
 const references=[
   ['Drzewo akwarelowe','Wysoka korona pochyla się przy podmuchu i wraca do pionu.'],
   ['Drzewo rozłożyste','Szerokie konary opadają i kolejno unoszą się po przejściu wiatru.'],
@@ -11,7 +11,8 @@ const references=[
 ].map(([pl,opis],variant)=>({variant,pl,opis,id:4928+variant,group:'original'}))
 const labels={all:'Wszystkie',ancients:'Dęby Eteru',cliffs:'Na klifach',conifers:'Iglaste',sculpted:'Płaczące i formowane',broadleaf:'Liściaste',
   orchard:'Ogrodowe',palms:'Palmy',exotic:'Egzotyczne',shrubs:'Krzewy',flowers:'Kwitnące',original:'Wzorce'}
-export const records=entries.map(e=>({...e,pl:catalogTerms['fx'+e.id+'Title'],opis:prose['fx'+e.id]})).concat(references)
+type GroveItem={id:number,pl:string,opis:string,group:string,variant?:number,name?:string,key?:string,tags?:string|string[]}
+export const records=entries.map<GroveItem>(e=>({...e,pl:catalogTerms['fx'+e.id+'Title'],opis:prose['fx'+e.id]})).concat(references)
 const get=id=>document.getElementById(id)
 const fold=s=>s.toLowerCase().replaceAll('ł','l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const decimal=n=>Number(n).toFixed(1).replace('.',',')
@@ -87,7 +88,7 @@ export function catalogue(choose){
     const card=element('a','')
     card.className='card'
     card.href='#'+entry.id
-    card.dataset.id=entry.id
+    card.dataset.id=String(entry.id)
     const picture=new Image()
     picture.alt=''
     picture.loading='lazy'
@@ -115,8 +116,9 @@ export function catalogue(choose){
   get('pictures').onclick=()=>{marks=false;filter()}
   get('sort').onclick=e=>{
     sort=sort===1?-1:1
-    e.currentTarget.textContent=sort===1?'Ocena ↑':'Ocena ↓'
-    e.currentTarget.parentElement.setAttribute('aria-sort',sort===1?'ascending':'descending')
+    const target=e.currentTarget as HTMLElement
+    target.textContent=sort===1?'Ocena ↑':'Ocena ↓'
+    target.parentElement.setAttribute('aria-sort',sort===1?'ascending':'descending')
     filter()
   }
   search.oninput=filter

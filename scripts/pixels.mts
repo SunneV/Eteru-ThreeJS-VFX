@@ -40,7 +40,7 @@ export const limits={mean:.01,share8:0,max:2}
 export async function sampleIds(){
   const url=file=>pathToFileURL(path.join(root,file)).href
   const [{effects},{featuredIds}]=await Promise.all([import(url('src/catalog/collection.js')),import(url('src/catalog/groups.js'))])
-  const known=new Set(effects.map(e=>e.id)),ids=new Set(featuredIds.filter(id=>known.has(id)))
+  const known=new Set(effects.map(e=>e.id)),ids=new Set<number>(featuredIds.filter(id=>known.has(id)))
   const ends=new Map()
   for(const e of effects){const v=ends.get(e.kind)||[e.id,e.id];v[1]=e.id;ends.set(e.kind,v)}
   for(const [a,b] of ends.values()){ids.add(a);ids.add(b)}
@@ -117,7 +117,7 @@ function sheet(rows){
   const {width:w,height:h}=rows[0].a,gap=2,cols=3
   const W=cols*w+(cols+1)*gap,H=rows.length*(h+gap)+gap
   const out=new Uint8Array(W*H*4).fill(255)
-  const blit=(img,x0,y0,f=v=>v)=>{
+  const blit=(img,x0,y0,f:(v:number,pixel:number,channel:number)=>number=v=>v)=>{
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<4;c++)
       out[((y0+y)*W+x0+x)*4+c]=c===3?255:f(img[(y*w+x)*4+c],y*w+x,c)
   }

@@ -166,7 +166,7 @@ $('#recheckTab').onclick=()=>select('poprawione')
 $('#next').onclick=()=>move(1)
 $('#prev').onclick=()=>move(-1)
 document.addEventListener('keydown',e=>{
-  if(e.target.matches('input,select,textarea')||$('dialog').open||e.altKey||e.ctrlKey||$('main').hidden)return
+  if((e.target as Element).matches('input,select,textarea')||$('dialog').open||e.altKey||e.ctrlKey||$('main').hidden)return
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
     e.preventDefault()
     if(!e.repeat)comments.rate(id,e.key==='ArrowUp'?'👍':'👎')

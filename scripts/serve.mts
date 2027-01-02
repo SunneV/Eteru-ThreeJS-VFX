@@ -165,7 +165,7 @@ const server=createServer(async (req,res)=>{
     res.writeHead(500).end('Build error. See the terminal.')
   }
 })
-server.on('error',error=>{
+server.on('error',(error:NodeJS.ErrnoException)=>{
   log('Listen failed',error.code,error.code==='EADDRINUSE'?'Port '+port+' is busy. Close the other server or set PORT=0 for a free port.':error.message)
   process.exitCode=1
 })

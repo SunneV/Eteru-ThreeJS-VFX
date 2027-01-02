@@ -3,8 +3,11 @@ import {Worker} from 'node:worker_threads'
 
 // Each worker announces the same catalog, processes a bounded batch at a
 // time and closes its port on {}. Never accept a partially sampled catalog.
-export async function presetPool(url,workerData,{
+export async function presetPool<Ready=number[]>(url,workerData,{
   workers=Math.max(1,availableParallelism()-2),batch,select,request=ids=>({ids}),onProgress,timeout=180000
+}:{
+  workers?:number,batch:number,select:(ready:Ready)=>Iterable<number>,request?:(ids:number[])=>object,
+  onProgress?:(finished:number,total:number)=>void, timeout?:number
 }){
   if(!Number.isSafeInteger(workers)||workers<1)throw Error('Invalid worker count')
   if(!Number.isSafeInteger(batch)||batch<1)throw Error('Invalid preset batch size')

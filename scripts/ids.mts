@@ -11,12 +11,13 @@ import {slug} from '../src/core/slug.js'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
 export const lockFile=path.join(root,'ids.lock.json')
-export const readLock=()=>JSON.parse(readFileSync(lockFile,'utf8'))
+export type IdLock=Record<string,{key:string,level:string}>
+export const readLock=():IdLock=>JSON.parse(readFileSync(lockFile,'utf8'))
 // One entry per line keeps appended IDs readable in a diff.
-export const formatLock=lock=>'{\n'+Object.entries(lock).sort((a,b)=>a[0]-b[0])
+export const formatLock=(lock:IdLock)=>'{\n'+Object.entries(lock).sort((a,b)=>Number(a[0])-Number(b[0]))
   .map(([id,v])=>JSON.stringify(id)+':'+JSON.stringify(v)).join(',\n')+'\n}\n'
 
-export async function audit(lock){
+export async function audit(lock:IdLock){
   const {effects,packKeyOf}=await import(pathToFileURL(path.join(root,'src/catalog/collection.js')).href)
   const problems=[],missing=[],keys=new Map()
   for(const [id,{key,level}] of Object.entries(lock)){

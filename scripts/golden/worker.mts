@@ -5,7 +5,7 @@ import {loadEngine,samplePreset} from './run.mjs'
 // entry maps for one preset; `repeat` IDs also run the determinism checks.
 const {root,dump}=workerData
 const api=await loadEngine(root)
-const byId=new Map(api.effects.map(e=>[e.id,e]))
+const byId=new Map<number,{kind:string,id:number}>(api.effects.map(e=>[e.id,e]))
 parentPort.on('message',({ids,repeat=[]})=>{
   if(!ids){parentPort.close();return}
   const again=new Set(repeat),out=[]

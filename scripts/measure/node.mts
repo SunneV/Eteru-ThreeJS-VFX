@@ -21,7 +21,7 @@ export async function catalogImport(){
 }
 // npm needs a shell on Windows (npm.cmd); Node itself does not.
 function timed(command,argv=[]){
-  return new Promise((resolve,reject)=>{
+  return new Promise<{ms:number,code:number|string,out:string}>((resolve,reject)=>{
     const t0=performance.now()
     const child=command==='npm'?spawn('npm '+argv.join(' '),{cwd:root,stdio:['ignore','pipe','pipe'],shell:true}):
       spawn(command,argv,{cwd:root,stdio:['ignore','pipe','pipe']})

@@ -25,7 +25,7 @@ function library(dir,editor){
     const next=statSync(media).mtimeMs
     if(stamp!==next){
       const files=readdirSync(media,{withFileTypes:true})
-      const found:Record<string,string>={}
+      const found:Record<string,number>={}
       for(const file of files)if(file.isFile()&&/^\d+-[a-z]+\.gif$/.test(file.name)){
         found[file.name.slice(0,-4)]=Math.floor(statSync(join(media,file.name)).mtimeMs)
       }

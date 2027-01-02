@@ -11,7 +11,7 @@ export const slug=text=>String(text??'').toLowerCase().normalize('NFD').replace(
   .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64).replace(/-+$/,'')
 const segment=/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
 
-export async function openWorkspace(folder,{publishSaves=true,log=()=>{}}={}){
+export async function openWorkspace(folder,{publishSaves=true,log=()=>{}}:{publishSaves?:boolean,log?:(...message:string[])=>void}={}){
   const root=path.resolve(folder)
   await mkdir(path.join(root,'drafts'),{recursive:true})
   await mkdir(path.join(root,'exports'),{recursive:true})
@@ -30,7 +30,7 @@ export async function openWorkspace(folder,{publishSaves=true,log=()=>{}}={}){
   const draftFile=name=>path.join(real,'drafts',draftName(name)+'.vfx.json')
   const liveFile=path.join(real,'.live.json')
   const editor=editorLease(real),publish=activityLog(liveFile)
-  let lastLive={state:'idle',updatedAt:0}
+  let lastLive:{state:string,updatedAt:number,id?:number}={state:'idle',updatedAt:0}
   async function writeLive(payload){
     const next={...payload,updatedAt:payload.updatedAt??Date.now()}
     await publish(next)

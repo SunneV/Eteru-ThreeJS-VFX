@@ -100,7 +100,7 @@ export function reviewHandler(deps){
     const images=[{mimeType:'image/png',data:Buffer.from(await api.encodePng(sheet)).toString('base64')}]
     if(seen){
       data.look=seen.look
-      checks.push(...(seen.look.findings??[]).filter(f=>f.level!=='note')
+      checks.push(...('findings' in seen.look?seen.look.findings??[]:[]).filter(f=>f.level!=='note')
         .map(({code,level,hint,at})=>({code:'look-'+code,level,times:at==null?[]:[at],detail:hint})))
       if(seen.sheet)images.push({mimeType:'image/jpeg',data:Buffer.from(seen.sheet).toString('base64')})
     }

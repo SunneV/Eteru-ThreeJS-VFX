@@ -54,7 +54,7 @@ export function liveStream(status,limit=32){
   }
 }
 
-export function acceptsLoopback({host,origin}){
+export function acceptsLoopback({host,origin}:{host?:string,origin?:string}){
   const local=/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i
   if(!host||!local.test(host))return false
   if(origin===undefined)return true

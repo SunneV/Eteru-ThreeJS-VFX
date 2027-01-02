@@ -72,7 +72,7 @@ export function value(v,depth=0){
     case 'bigint':return String(v)
     case 'function':case 'symbol':return undefined
   }
-  if(ArrayBuffer.isView(v))return {array:v.constructor.name,n:v.length,h:digest(codes(v,false)).slice(0,12)}
+  if(ArrayBuffer.isView(v))return {array:v.constructor.name,n:(v as import('three').TypedArray).length,h:digest(codes(v,false)).slice(0,12)}
   if(v.isTexture)return texture(v)
   for(const k of mathKinds)if(v[k]){
     const a=v.isMatrix3||v.isMatrix4?v.elements:v.toArray()
@@ -137,8 +137,8 @@ function attribute(emit,key,a,keep,range){
 function geometry(emit,p,o,g,keep){
   const index=g.index,start=Math.max(0,g.drawRange.start),end=g.drawRange.start+g.drawRange.count
   const live=o.isInstancedMesh?o.count:g.isInstancedBufferGeometry&&Number.isFinite(g.instanceCount)?g.instanceCount:Infinity
-  const perVertex=g.attributes.position??Object.values<import('../src/core/renderNode.js').RenderAttribute>(g.attributes).find(a=>!a.isInstancedBufferAttribute)
-  let vertex={from:start,to:end},span=[start,Math.min(end,perVertex?.count??0)]
+  const perVertex=g.attributes.position??Object.values<import('../../src/core/renderNode.js').RenderAttribute>(g.attributes).find(a=>!a.isInstancedBufferAttribute)
+  let vertex:{from?:number,to?:number,mask?:Uint8Array}={from:start,to:end},span=[start,Math.min(end,perVertex?.count??0)]
   if(index){
     span=[start,Math.min(end,index.count)]
     vertex={}

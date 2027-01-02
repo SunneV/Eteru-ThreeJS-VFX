@@ -2,7 +2,9 @@
 export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX_RENDER_TIMEOUT||120000}={}){
   if(typeof WebSocket!=='function')throw Error('Previews and baked exports need Node.js 22 or later (global WebSocket).')
   const ws=new WebSocket(url)
-  const pending=new Map(),listeners=new Set(),waiting=new Set()
+  const pending=new Map()
+  const listeners=new Set<(message:{method:string,sessionId?:string,params?:object})=>void>()
+  const waiting=new Set<(error:Error)=>void>()
   let next=1,closed=false
 
   function finish(id,error,result?){
@@ -54,7 +56,7 @@ export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX
     }else for(const listener of listeners)listener(message)
   }
   return {
-    async send(method,params={},sessionId?,limit=commandTimeout){
+    async send(method,params={},sessionId?,limit=commandTimeout):Promise<Record<string,unknown>>{
       if(closed)throw Error('CDP connection closed')
       const id=next++
       const payload=JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})})
@@ -65,7 +67,7 @@ export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX
         try{ws.send(payload)}catch(error){close(error)}
       })
     },
-    waitFor(method,sessionId,{signal,timeout=commandTimeout}={}){
+    waitFor(method,sessionId,{signal,timeout=commandTimeout}:{signal?:AbortSignal,timeout?:number}={}){
       return new Promise((resolve,reject)=>{
         if(closed)throw Error('CDP connection closed')
         signal?.throwIfAborted()

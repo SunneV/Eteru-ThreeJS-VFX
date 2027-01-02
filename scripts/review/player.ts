@@ -1,7 +1,7 @@
 import {referenceTime,variants} from './model.js'
 
 const $=q=>document.querySelector(q)
-const videos=()=>[...document.querySelectorAll('#pair video')]
+const videos=()=>[...document.querySelectorAll<HTMLVideoElement>('#pair video')]
 
 export function player(){
   let playing=true,rate=1,token='',hidden=false,sound=false
@@ -55,13 +55,13 @@ export function player(){
   $('#seek').oninput=e=>{
     playing=false
     apply()
-    const [a,b]=videos(),current=b||a as HTMLVideoElement
+    const [a,b]=videos(),current=b||a
     if(current?.duration)current.currentTime=e.target.value/1000*current.duration
     align(a,b,true)
   }
   setInterval(()=>{
     if(hidden)return
-    const [a,b]=videos(),v=b||a as HTMLVideoElement
+    const [a,b]=videos(),v=b||a
     if(!v?.duration)return
     const progress=v.currentTime/v.duration
     if(playing)align(a,b)

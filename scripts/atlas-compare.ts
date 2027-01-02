@@ -9,7 +9,7 @@ const node=(tag,text='')=>{
   return el
 }
 const labelOf=key=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase())
-const localParams=Object.fromEntries(Object.entries(atlas.kinds[0].controls.dynamics).map(
+const localParams=Object.fromEntries(Object.entries<[string,number,number,number,string,number,string]>(atlas.kinds[0].controls.dynamics).map(
   ([key,[label,min,max,step,unit,value,meaning]])=>[key,{label,min,max,step,unit,default:value,meaning}]
 ))
 

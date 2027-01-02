@@ -129,7 +129,7 @@ function camera(){
   get('full').onclick=()=>expand(!viewer.classList.contains('expanded'))
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape')expand(false)
-    if(e.target.matches('input,button,select,a'))return
+    if((e.target as Element).matches('input,button,select,a'))return
     if(e.key===' '){e.preventDefault();pause(playing)}
     if(e.key==='ArrowRight')get('next').click()
     if(e.key==='ArrowLeft')get('prev').click()

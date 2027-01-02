@@ -36,7 +36,7 @@ function staticServer(root){
       res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream'}).end(data)
     }catch{res.writeHead(404).end()}
   })
-  return new Promise((resolve,reject)=>{
+  return new Promise<typeof server>((resolve,reject)=>{
     server.on('error',reject)
     server.listen(0,'127.0.0.1',()=>resolve(server))
   })
@@ -61,7 +61,8 @@ async function devtoolsPort(dir,child,session,timeout=90000){
 // without direct base64 decoding. The compatibility view shares the bytes.
 export function decodeFrame(text,width,height){
   let data
-  if(Uint8Array.fromBase64)data=Uint8Array.fromBase64(text)
+  const bytesType=Uint8Array as typeof Uint8Array & {fromBase64?:(s:string)=>Uint8Array}
+  if(bytesType.fromBase64)data=bytesType.fromBase64(text)
   else{
     const bytes=Buffer.from(text,'base64')
     data=new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength)
@@ -70,7 +71,7 @@ export function decodeFrame(text,width,height){
   return {width,height,data}
 }
 
-export function createRenderer({root,profiles,log=()=>{}}){
+export function createRenderer({root,profiles,log=()=>{}}:{root:string,profiles:string,log?:(message:string)=>void}){
   let current
   async function start(){
     const browser=findBrowser()
@@ -151,7 +152,7 @@ export function createRenderer({root,profiles,log=()=>{}}){
       if(geometry){
         const args=JSON.stringify([settings,doc,geometry])
         const spec=await evaluate(s,'__vfx.geometry(...'+args+')',600000)
-        const frames=[]
+        const frames:Buffer[]=[]
         while(frames.length<spec.frames){
           const chunk=await evaluate(s,'__vfx.geometryChunk('+frames.length+')')
           if(!chunk.length)throw Error('Missing geometry frames')
@@ -163,7 +164,7 @@ export function createRenderer({root,profiles,log=()=>{}}){
       if(shutter&&(transparent||matte||window||!writeJpeg))throw Error('Shutter requires full-frame opaque video')
       const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario,matte,window,shutter}]
       await evaluate(s,'__vfx.begin(...'+JSON.stringify(args)+')')
-      const frames=[]
+      const frames:ReturnType<typeof decodeFrame>[] & {view?:unknown}=[]
       for(const t of times){
         const encoded=await evaluate(s,'__vfx.frame('+Number(t)+','+!!writeJpeg+')')
         if(writeJpeg)await writeJpeg(Buffer.from(encoded,'base64'))

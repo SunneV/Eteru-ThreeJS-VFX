@@ -76,13 +76,13 @@ export const ratingsTool={name:'vfx_ratings',title:'Read effect ratings',
 
 // `describe` gives {id,name,versions} for an ID. Listed are the effects with a
 // choice of versions and every other effect that got a rating.
-export async function readRatings(folder,redrawn,describe,{id,max_score:max,unrated=false,noted=false}={}){
+export async function readRatings(folder,redrawn,describe,{id,max_score:max,unrated=false,noted=false}:{id?:number,max_score?:number,unrated?:boolean,noted?:boolean}={}){
   const {general,effects}=await ratingStore(folder).read()
   const ids=[...new Set([...redrawn,...Object.keys(effects).map(Number)])].sort((a,b)=>a-b)
   const items=ids.map(n=>({...describe(n),ratings:effects[n]??{}})).filter(e=>{
     const score=e.ratings[e.versions.at(-1)]?.score
     return (id===undefined||e.id===id)&&(max===undefined||score<=max)&&(!unrated||score===undefined)&&
-      (!noted||Object.values(e.ratings).some(r=>r.note))
+      (!noted||Object.values<{note?:string}>(e.ratings).some(r=>r.note))
   })
   return {general,total:items.length,items}
 }

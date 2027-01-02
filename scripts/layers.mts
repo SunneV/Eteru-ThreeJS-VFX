@@ -67,6 +67,6 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   const pairs={}
   for(const v of list)pairs[v.from+' → '+v.to]=(pairs[v.from+' → '+v.to]||0)+1
   if(process.argv.includes('--list'))for(const v of list)console.log(v.file+'  '+v.spec)
-  for(const [k,n] of Object.entries(pairs).sort((a,b)=>b[1]-a[1]))console.log(String(n).padStart(5)+'  '+k)
+  for(const [k,n] of Object.entries<number>(pairs).sort((a,b)=>b[1]-a[1]))console.log(String(n).padStart(5)+'  '+k)
   console.log(list.length+' layer violations')
 }

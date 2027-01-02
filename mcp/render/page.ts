@@ -33,10 +33,10 @@ function prepare(settings,doc=null,actor='off',options:{distance?:number,weapon?
     stage.setPreviewActor(actor,options.distance,options.weapon,options.scenario)
   }
 }
-window.__vfx={
+const renderPage={
   ready:true,
   shader:renderShader,
-  begin(settings,width,height,transparent,doc=null,actor='off',options:{matte?:string,window?:number[],shutter?:number}={}){
+  begin(settings,width,height,transparent,doc=null,actor='off',options:{matte?:string,window?:number[],shutter?:number,distance?:number,weapon?:string,scenario?:string}={}){
     if(batch)this.end()
     prepare(settings,doc,actor,options)
     matted=!!options.matte
@@ -110,3 +110,5 @@ window.__vfx={
     return base64(new Uint8Array(await blob.arrayBuffer()))
   }
 }
+declare global { interface Window { __vfx:typeof renderPage } }
+window.__vfx=renderPage

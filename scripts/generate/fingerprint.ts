@@ -60,8 +60,8 @@ export async function computeFingerprint(doc){
   norm=Math.sqrt(norm)||1
   for(let i=0;i<16;i++)grid[i]/=norm
 
-  const paramHash=Object.entries<import('../../src/core/parameterTypes.js').ParameterSpec>(doc.render?.params||doc.layers?.[0]?.effect?.render?.params||{})
-    .filter(([,v])=>typeof v==='number')
+  const paramHash=Object.entries<unknown>(doc.render?.params||doc.layers?.[0]?.effect?.render?.params||{})
+    .filter((pair):pair is [string,number]=>typeof pair[1]==='number')
     .reduce((acc,[k,v],i)=>acc+(Math.abs(v)*((i%5)+1)*0.07),0)
 
   return {

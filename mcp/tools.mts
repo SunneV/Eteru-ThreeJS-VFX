@@ -25,7 +25,14 @@ export {tools}
 
 const json=value=>JSON.stringify(value,null,2)
 const fail=(message,code='invalid')=>{throw Object.assign(Error(message),{code})}
-export function createHandlers({workspace,template,renderer,limits={}}){
+type Workspace=Awaited<ReturnType<typeof import('./workspace.mjs').openWorkspace>>
+interface HandlerOptions {
+  workspace?:Partial<Workspace>
+  template?:(kinds:string[])=>Promise<string>
+  renderer?:()=>Pick<ReturnType<typeof import('./render/browser.mjs').createRenderer>,'render'>
+  limits?:{inline?:number}
+}
+export function createHandlers({workspace,template,renderer,limits={}}:HandlerOptions){
   const ctx={library:{get:ref=>workspace.loadDraft(ref)}}
   const frames=request=>renderer().render(request)
   // The browser has no access to the MCP draft directory. Only expand
@@ -62,7 +69,7 @@ export function createHandlers({workspace,template,renderer,limits={}}){
     await api.settings(doc,{},ctx)
     const revision=args.ref==='editor:active'?args.revision:undefined
     const baseData={...extra,doc,validation,revision,proposal:true,instantiable:true}
-    const data:typeof baseData & {variants?:unknown[],saved?:unknown}=baseData
+    const data:typeof baseData & {variants?:{doc:typeof doc,changes?:ReturnType<typeof changeList>}[],saved?:unknown}=baseData
     if(data.variants){
       for(const variant of data.variants){
         variant.changes=changeList(original,variant.doc)

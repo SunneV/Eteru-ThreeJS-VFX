@@ -59,7 +59,7 @@ export const ELEMENT_PALETTES={
 }
 export const ELEMENTS=Object.keys(ELEMENT_PALETTES)
 
-function hexToRgb(hex){
+function hexToRgb(hex):[number,number,number]{
   const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''))
   if(!m)return [0.5,0.5,0.5]
   const n=parseInt(m[1],16)

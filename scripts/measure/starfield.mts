@@ -36,7 +36,7 @@ async function measure(key,total,timers,graphics,squadrons){
   const info=gl.getExtension('WEBGL_debug_renderer_info')
   const renderer=gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER)
   const queries=[],cpu=[],gpu=[],calls=[],triangles=[],intervals=[]
-  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+  const frame=()=>new Promise<number>(resolve=>requestAnimationFrame(resolve))
   const stats=list=>{
     if(!list.length)return null
     list.sort((a,b)=>a-b)

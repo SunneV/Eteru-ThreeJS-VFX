@@ -26,7 +26,7 @@ export async function dictionaries(){
         const suffix=key.match(/(Few|Many|Zero|Two)$/)?.[0]
         const base=suffix?key.slice(0,-suffix.length):''
         const original=en[key]??(suffix&&has(ns,base+'One')&&has(ns,base+'Other')&&
-          categories.includes(suffix.toLowerCase())?en[base+'Other']:undefined)
+          categories.includes(suffix.toLowerCase() as Intl.LDMLPluralRule)?en[base+'Other']:undefined)
         const id=code+' '+ns+'.'+key
         if(original===undefined)failures.push(id+' is not in the source')
         else if(!validText(text))failures.push(id+' must contain plain text')
@@ -68,32 +68,35 @@ export function auditSource(text,file){
   }
   for(const stmt of tree.body){
     if(stmt.type!=='ImportDeclaration')continue
-    for(const spec of stmt.specifiers)if(['translatedHtml','t'].includes(spec.imported?.name))translate.add(spec.local.name)
+    for(const spec of stmt.specifiers)if(spec.type==='ImportSpecifier'&&spec.imported.type==='Identifier'&&['translatedHtml','t'].includes(spec.imported.name))translate.add(spec.local.name)
   }
   ancestor(tree,{
     ObjectExpression(node){
       if(!file.startsWith('src/i18n/'))return
       const seen=new Set()
       for(const prop of node.properties){
-        if(!prop.key||prop.computed)continue
-        const k=prop.key.name??prop.key.value
+        if(prop.type!=='Property'||prop.computed)continue
+        const k=prop.key.type==='Identifier'?prop.key.name:prop.key.type==='Literal'?prop.key.value:undefined
         if(seen.has(k))fail(prop,'duplicate key '+k)
         seen.add(k)
       }
     },
     CallExpression(node){
-      const name=node.callee.name??node.callee.property?.name
+      const callee=node.callee
+      const name=callee.type==='Identifier'?callee.name:
+        callee.type==='MemberExpression'&&callee.property.type==='Identifier'?callee.property.name:undefined
       const [a,b]=node.arguments
-      const id=a?.value
+      const id=a?.type==='Literal'?a.value:undefined
       if(translate.has(name)&&typeof id==='string'&&/^\w+\.\w+$/.test(id)){
         const [ns,key]=id.split('.')
         if(!has(ns,key)&&!(has(ns,key+'One')&&has(ns,key+'Other')))fail(a,'missing '+id)
       }
       if(messageSinks.has(name)&&typeof id==='string')check(a,id)
-      if(name==='setAttribute'&&copyAttributes.has(id)&&typeof b?.value==='string')check(b,b.value)
+      if(name==='setAttribute'&&typeof id==='string'&&copyAttributes.has(id)&&b?.type==='Literal'&&typeof b.value==='string')check(b,b.value)
     },
     AssignmentExpression(node){
-      if(textProps.has(node.left.property?.name)&&typeof node.right.value==='string')check(node,node.right.value)
+      if(node.left.type==='MemberExpression'&&node.left.property.type==='Identifier'&&
+        textProps.has(node.left.property.name)&&node.right.type==='Literal'&&typeof node.right.value==='string')check(node,node.right.value)
     },
     Literal(node){
       if(typeof node.value==='string'&&!file.startsWith('src/i18n/'))html(node,node.value)

@@ -15,7 +15,7 @@ const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'
 export async function generateBatch({count=240,maxAttempts=Math.max(1200,count*8),seed=90001,threshold=DEFAULT_NOVELTY_THRESHOLD,outDir=null,checkRuntime=true}={}){
   const accepted=[]
   const rejected=[]
-  const knownFps=effects.slice(0,600).map(fingerprintFromRecord)
+  const knownFps:Array<ReturnType<typeof fingerprintFromRecord>|Awaited<ReturnType<typeof computeFingerprint>>>=effects.slice(0,600).map(fingerprintFromRecord)
   const seenTitles=new Set(effects.map(e=>String(e.short||'').trim().toLowerCase()))
 
   for(let attempt=0;attempt<maxAttempts&&accepted.length<count;attempt++){

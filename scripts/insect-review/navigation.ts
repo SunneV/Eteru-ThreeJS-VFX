@@ -4,7 +4,7 @@ import {matcher,filterGallery} from './finder.js'
 // One ordering for keyboard navigation, the selector, the image gallery
 // and continuous playback, even when catalog IDs belong to other packs.
 export function lineup(collection,records,catalogue,pages){
-  const byName=new Map(records.map((record,i)=>[record.form,catalogue[i]]))
+  const byName=new Map<string,{id:number}>(records.map((record,i)=>[record.form,catalogue[i]]))
   return collection.flatMap(([group,...species])=>species.map(([name,form])=>{
     const preset=byName.get(form)
     if(!preset||!pages[form])throw Error('Missing insect or plant study '+form)

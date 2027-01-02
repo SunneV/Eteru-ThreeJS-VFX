@@ -23,7 +23,7 @@ export function diffEntries(a,b,limit){
     const x=a.get(key),y=b.get(key)
     if(ArrayBuffer.isView(x)&&ArrayBuffer.isView(y)){
       const float=/Float/.test(a.get(key+'.meta')?.[1]??b.get(key+'.meta')?.[1]??'')
-      const n=Math.max(x.length,y.length)
+      const n=Math.max((x as import('three').TypedArray).length,(y as import('three').TypedArray).length)
       let d=0,first=-1
       for(let i=0;i<n;i++)if(x[i]!==y[i]){d++;if(first<0)first=i}
       if(!d)continue

@@ -40,7 +40,7 @@ export function jobs(rows,options,baseline?){
 
 async function scene(row,mode,baseline){
   if(mode==='before'){
-    const original=await import(pathToFileURL(join(baseline,'src/api/index.js')))
+    const original=await import(pathToFileURL(join(baseline,'src/api/index.js')).href)
     const {state:settings}=await original.settings(await original.get(row.id),{})
     if(row.seed!=null)settings.seed=row.seed
     return {settings}

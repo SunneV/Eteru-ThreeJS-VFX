@@ -16,6 +16,16 @@ if(![width,height,frames].every(n=>Number.isSafeInteger(n)&&n>=60&&n<=20000))thr
 if(!['auto','low','medium','high'].includes(values.quality))throw Error('Unknown quality')
 if(positionals.some(name=>!scenes.includes(name)))throw Error('Scenes available: '+scenes.join(', '))
 
+declare global {
+  interface Window {
+    __eteruSurvival:{
+      getEngine():ReturnType<typeof import('../../src/survival/engine.js').createSurvivalEngine>
+      getSave():ReturnType<typeof import('../../src/survival/storage.js').loadSurvivalSave>
+      getScreen():string
+      showScreen(name:string,at?:number):void
+    }
+  }
+}
 async function measure(name,quality,frames,gpuTimers){
   const api=window.__eteruSurvival,engine=api.getEngine()
   const {raiseWard}=await import('/src/survival/enemyWard.js')
@@ -25,7 +35,7 @@ async function measure(name,quality,frames,gpuTimers){
   const size=wards||name==='salvo'||name==='arrival'?MAX_ENEMIES:48
   const {ULTIMATES}=await import('/src/survival/data.js')
   const ultimate=Object.hasOwn(ULTIMATES,name)
-  const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+  const frame=()=>new Promise<number>(resolve=>requestAnimationFrame(resolve))
   const entry=name==='entry'
   engine.configure({...api.getSave(),quality})
   if(entry){

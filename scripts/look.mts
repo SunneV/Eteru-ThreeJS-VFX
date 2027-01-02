@@ -79,7 +79,7 @@ export async function look({ids,out,workers=2,sheets=false,again=false,log=conso
   const picture=id=>path.join(out,'sheets',id+'.jpg')
   const left=ids.filter(id=>again||open(done.get(id))||(sheets&&!done.get(id).error&&!existsSync(picture(id)))),runs=inRuns(left),started=Date.now()
   let count=0
-  const live=new Set(),kill=()=>{for(const renderer of live)renderer.kill()}
+  const live=new Set<{kill():void}>(),kill=()=>{for(const renderer of live)renderer.kill()}
   process.once('exit',kill)
   async function worker(index){
     const profiles=path.join(out,'.browser'+index)

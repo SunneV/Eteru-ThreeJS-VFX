@@ -47,7 +47,7 @@ export function editorLease(folder){
   }
 }
 
-export function historyEntry(name,args:Record<string,unknown>={}){
+export function historyEntry(name,args:Record<string,unknown>&{doc?:{name?:string}}={}){
   const subject=args.query||args.name||args.ref||args.doc?.name||args.of||args.scope||''
   const detail=[subject,args.target].filter(Boolean).join(' · ').slice(0,120)
   return {id:randomUUID(),started:Date.now(),state:'cooking',tool:name,label:detail||name}

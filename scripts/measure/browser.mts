@@ -64,7 +64,7 @@ const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s.length%2?s[s.
 
 // The first start also warms the browser's own caches, so it is reported
 // separately from the median of the following starts.
-export async function browserNumbers({profileRoot,starts=5,directory}){
+export async function browserNumbers({profileRoot,starts=5,directory}:{profileRoot:string,starts?:number,directory?:string}){
   const server=await serve({directory})
   let browser
   try{
