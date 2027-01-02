@@ -39,6 +39,8 @@
     "pixels": "node scripts/pixels.mjs",
     "look": "node scripts/look.mjs",
     "measure": "node scripts/measure.mjs",
+    "premeasure:catalog": "npm run compile",
+    "measure:catalog": "node scripts/measure/catalog.mjs",
     "measure:survival": "node scripts/measure/survival.mjs",
     "measure:starfield": "node scripts/measure/starfield.mjs",
     "measure:career": "node scripts/measure/starfield-career.mjs",

@@ -34,6 +34,18 @@ The studio keeps the active catalog in memory. [Card queries](../src/catalog/gro
 
 The separate [static index client](../src/catalog/indexClient.ts) loads a manifest, relevant term buckets and only the rows required by a page. Its token-based search has different semantics from the editor's substring and localized search. [Index generation](../scripts/indexData.mts) keeps the public `eteru-index/2` format. A large-index benchmark measures retrieval and JSON parsing separately from the cost of loading a complete editor catalog.
 
+### Reproduce a scale test
+
+Run each case in a fresh process. The default row count is 100,000. The million-row static builder needs several gigabytes of free memory.
+
+```sh
+npm run measure:catalog -- editor 1000000
+npm run measure:catalog -- static 1000000
+npm run measure:catalog -- static 1000000 --no-sparse-cards
+```
+
+The editor case repeats real catalog descriptions in synthetic families of four. It reports construction time, first page, subsequent pages, typing through several queries and peak process memory. The static cases generate the same records with and without embedding selected rows for rare words. Compare `sparseq` to see how many files and bytes a scattered result needs. File reads are simulated in memory. Reported gzip bytes estimate a compressed transfer. Measure network latency, UI paint time and GPU cost separately.
+
 ## Verify and distribute
 
 ```sh
