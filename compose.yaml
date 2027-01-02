@@ -1,0 +1,23 @@
+name: eteru-vfx
+services:
+  studio:
+    image: eteru-vfx:${VFX_TAG:-local}
+    build:
+      context: .
+      target: ${VFX_TARGET:-release}
+    ports:
+      - "${VFX_BIND:-127.0.0.1}:${VFX_PORT:-8082}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 192m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

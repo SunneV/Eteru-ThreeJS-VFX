@@ -11,11 +11,12 @@ export const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
 if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in package.json')
 export const release='Eteru-VFX-'+pkg.version
-const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp','tools']
+const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp','tools','docker']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const vendorNotices=['three','bree-serif','nunito','nixie-fx','watercolor-plants'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const readmeLogos=['docs/media/eteru-on-light.svg','docs/media/eteru-on-dark.svg']
-const baseFiles=['index.html','README.md','package.json','package-lock.json','tsconfig.json','tsconfig.strict.json','ids.lock.json','run.bat',...projectNotices,...readmeLogos]
+const baseFiles=['index.html','README.md','package.json','package-lock.json','tsconfig.json','tsconfig.strict.json','ids.lock.json','run.bat',
+  'run.sh','deploy.bat','compose.yaml','Dockerfile','.dockerignore','.gitignore','ratchet.json',...projectNotices,...readmeLogos]
 
 export async function noticeText(effect=false){
   const files=effect?['NOTICE','LICENSE','vendor/three.LICENSE.txt']:[...projectNotices,...vendorNotices,'assets/flags/LICENSE']

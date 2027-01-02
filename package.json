@@ -9,6 +9,8 @@
   "scripts": {
     "compile": "esbuild tools/compile.mts --platform=node --target=node20 --format=esm --log-level=error --outfile=build/compile.mjs && node build/compile.mjs",
     "watch": "npm run compile -- --watch",
+    "docker:deploy": "esbuild tools/deploy.mts --platform=node --target=node20 --format=esm --log-level=error --outfile=build/deploy.mjs && node build/deploy.mjs",
+    "docker:up": "docker compose up --build --detach --wait",
     "typecheck": "tsc -p tsconfig.strict.json && tsc -p tsconfig.json",
     "prepare": "npm run compile",
     "predev": "npm run compile",

@@ -1,0 +1,5 @@
+docker/*.sh text eol=lf
+docker/*.conf text eol=lf
+Dockerfile text eol=lf
+compose.yaml text eol=lf
+*.bat text eol=crlf
