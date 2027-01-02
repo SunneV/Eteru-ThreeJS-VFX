@@ -1,3 +1,4 @@
+import {mockRect} from './lib/layout.mjs'
 import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -36,7 +37,7 @@ function viewport(layer = makeLayer(), anchorOffset = [0,0,0]) {
     }
   }
   const g = createCreativeGizmos({
-    canvas, getStage:()=>({camera,controls}), getDoc:()=>({raw:doc}), getSelectedLayer:()=>layer.as,
+    canvas:canvas as unknown as HTMLElement, getStage:()=>({camera,controls}), getDoc:()=>({raw:doc}), getSelectedLayer:()=>layer.as,
     onSelectLayer:as=>selected.push(as),
     onDragging:value=>pauses.push(value),
     onMutateLayer(as,mutate,{preview:live,cancelFrom,commitFrom}:{preview?:boolean,cancelFrom?:unknown,commitFrom?:unknown}={}) {
@@ -70,7 +71,7 @@ function viewport(layer = makeLayer(), anchorOffset = [0,0,0]) {
 test('all ruler labels stay distinct at overlapping knots and update during edits',()=>{
   const {document}=parseHTML('<main></main>')
   const host=document.querySelector('main')
-  host.getBoundingClientRect=()=>({left:0,top:0,width:1920,height:1080,bottom:1080})
+  host.getBoundingClientRect=()=>mockRect(0,0,1920,1080)
   const camera=new PerspectiveCamera(38,1920/1080,.1,100)
   camera.position.set(0,4,10)
   camera.lookAt(0,1,0)

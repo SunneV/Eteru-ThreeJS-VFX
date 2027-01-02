@@ -25,7 +25,7 @@ const order=('Poland United-States Germany United-Kingdom Japan South-Korea Chin
 const stateOf=(id,patch?)=>({...defaultState(id),...patch}),copies=g=>g.instanceCount<1e9?g.instanceCount??1:1
 // Sparks of a field near and far, as an effect and over a greeting.
 const levels=[2300,1850,1200,980,600,480]
-const nearest=(spots,[x,y])=>spots.reduce((best,s)=>{const d=Math.hypot((s[0]-x)*1.5,s[1]-y);return d<best[0]?[d,s]:best},[9])
+const nearest=(spots,[x,y]:number[])=>spots.reduce((best,s)=>{const d=Math.hypot((s[0]-x)*1.5,s[1]-y);return d<best[0]?[d,s]:best},[9])
 const total=(meshes,of)=>meshes.reduce((n,m)=>n+of(m),0)
 function built(state){
   const root=new Group(),tick=runtimeOf(state.kind).render(root,state),meshes=[]
@@ -231,7 +231,7 @@ test('few draws, and far fewer corners far away',()=>{
       for(let t=0;t<=SHOW.last;t+=.4)tick(t,.3,-.1)
       assert.ok(meshes.length<=12,meshes.map(m=>m.name).join())
       assert.equal(meshes.filter(m=>/of the flag/.test(m.name)).length,2,'flag, seam, staff and loose sparks are two draws')
-      for(const m of meshes)for(const [name,{array}] of Object.entries(m.geometry.attributes))assert.ok(array.every(Number.isFinite),m.name+' '+name)
+      for(const m of meshes)for(const [name,{array}] of Object.entries<import('three').BufferAttribute>(m.geometry.attributes))assert.ok(array.every(Number.isFinite),m.name+' '+name)
       for(const {name,material} of meshes)for(const text of [material.vertexShader,material.fragmentShader])
         assert.doesNotMatch((text??'').replace(/\/\/.*/g,''),/NaN|Infinity|undefined/,name)
       const size={copies:total(meshes,m=>copies(m.geometry)),corners:total(meshes,m=>m.geometry.attributes.position.count*copies(m.geometry))}

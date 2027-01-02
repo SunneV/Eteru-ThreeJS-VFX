@@ -70,7 +70,7 @@ test('chart ruler measures km at the pilot and a tight enemy group stays selecta
   for(const [w,h,frame] of screens){
     const lens=director(),battle=view('shrike',6)
     const {side,y,height}=frame
-    const layout=frame.layout?labelLayout(side,y,w,y+height):undefined
+    const layout='layout' in frame&&frame.layout?labelLayout(side,y,w,y+height):undefined
     lens.resize(w,h,{...frame,layout})
     lens.chart()
     lens.tactical(battle,1/60,0)

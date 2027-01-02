@@ -7,14 +7,16 @@ import {wrapPlayEnvelope} from '../src/core/glsl/envelope.js'
 import {createVFX} from '../src/engine/engine.js'
 import {volumeSource} from '../src/export/ports/roblox/geometry/gpu/volume/index.js'
 
-type Parts = Record<string,{o:RenderNode,count:number,shape:ReturnType<typeof volumeSource>}>
+type MeshNode=RenderNode & Required<Pick<RenderNode,'geometry'|'material'>>
+type Parts = Record<string,{o:MeshNode,count:number,shape:ReturnType<typeof volumeSource>}>
 function inspect<V>(id,options,visit:(parts:Parts)=>V){
   const state={...defaultState(id),...options}
   const fx=createVFX(state),list:Parts={}
   try{
     fx.update(state.duration*.58,[0,0])
-    fx.group.traverse((o:RenderNode)=>{
-      if(!o.isMesh||!o.material.isShaderMaterial)return
+    fx.group.traverse((node:RenderNode)=>{
+      if(!node.isMesh||!node.material.isShaderMaterial)return
+      const o=node as MeshNode
       const count=o.instanceMatrix?.count??o.geometry.instanceCount??1
       const shape=volumeSource(o,o.material,count)
       if(shape?.importance)list[o.name]={o,count,shape}

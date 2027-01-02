@@ -29,7 +29,9 @@ test('startup preserves explicit scene and creative links, review and project pr
   assert.deepEqual(route('',{home:true,hashDoc:true}),{type:'preview'})
   assert.deepEqual(route('project=stored&combat=special&library=attacks'),{type:'project',id:'stored'})
   assert.deepEqual(route('project=stored&combat=special&library=attacks',{hashDoc:true}),{type:'preview'})
-  assert.equal(route('combat=special&shuffle=1').config.shuffle,true)
+  const shuffled=route('combat=special&shuffle=1').config
+  assert.ok('shuffle' in shuffled)
+  assert.equal(shuffled.shuffle,true)
   assert.deepEqual(route('library=attacks'),{type:'combat',config:undefined,browse:true})
   const scene={scene:id,library:'vfx',t:'1.25',solo:'hero'}
   assert.equal(startsInScene(new URLSearchParams(scene)),true)

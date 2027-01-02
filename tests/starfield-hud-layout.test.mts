@@ -19,7 +19,7 @@ async function measure(language){
   const root=document.createElement('section')
   root.id='starfieldStudio'
   root.dataset.view='battle'
-  root.style.zIndex=9999
+  root.style.zIndex='9999'
   root.innerHTML='<div class="sf-interface">'+bridge(battle)+'</div>'
   root.insertAdjacentHTML('beforeend','<output class="sf-toast">Działo jonowe · 2 × 72° · 0–31 km</output>')
   document.body.append(root)
@@ -42,7 +42,7 @@ async function measure(language){
       find('.is-selected b').textContent='Recalibrating · 102.2 s'
       for(const post of root.querySelectorAll('.sf-post small'))post.textContent='+125'
     }
-    const rects:Record<string,DOMRect>={}
+    const rects:Record<string,[number,number,number,number]>={}
     for(const s of slots){
       const {x,y,width,height}=find(s).getBoundingClientRect()
       rects[s]=[x,y,width,height]
@@ -141,7 +141,7 @@ test('browser: target, scanning and reloads keep both scopes and flight controls
       assert.ok(before['.sf-track canvas'][2]>50,at+' unreadable scope')
       assert.equal(before['.sf-track canvas'][2],before['.sf-deck canvas'][2],at+' mismatched scopes')
       for(const {name,rects} of data.rows){
-        for(const [key,r] of Object.entries<DOMRect>(rects)){
+        for(const [key,r] of Object.entries<[number,number,number,number]>(rects)){
           assert.ok(r.every((v,i)=>Math.abs(v-before[key][i])<.5),at+' '+name+' moved '+key+' '+before[key]+' → '+r)
         }
       }

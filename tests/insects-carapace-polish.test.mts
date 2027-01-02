@@ -13,12 +13,12 @@ import * as jumper from '../src/packs/insects/grasshopper/score.js'
 import {flight as jump,blade} from '../src/packs/insects/grasshopper/motion.js'
 import {rig as jumpRig} from '../src/packs/insects/grasshopper/rig.js'
 
-const studies=scores.map(record=>({
+const studies=[...scores.map(record=>({
   record,plan:planFor(record),clock:cues[record.form],rig,floor:perchFor(record.form),
   flight:(own,power)=>flight(record.form,own,power)
-}))
-studies.push({record:ladybird.ladybird,clock:ladybird,plan:ladybird.plan,rig:ladyRig,floor:supportAt,flight:fly},
-  {record:jumper.grasshopper,clock:jumper,plan:jumper.plan,rig:jumpRig,floor:blade,flight:jump})
+})),
+  {record:ladybird.ladybird,clock:ladybird,plan:ladybird.plan,rig:ladyRig,floor:supportAt,flight:fly},
+  {record:jumper.grasshopper,clock:jumper,plan:jumper.plan,rig:jumpRig,floor:blade,flight:jump}]
 
 for(const study of studies){
   const {record,clock:{land,lift,end}}=study
@@ -55,6 +55,7 @@ for(const study of studies){
       const previous=Array.from({length:6},()=>new Vector3()),world=new Vector3()
       for(let j=0;j<=Math.floor(end*hz);j++){
         const t=j/hz,f=pose(t)
+        assert.ok('scale' in f)
         for(let leg=0;leg<6;leg++){
           const k=leg*5,knee=bones[k+1],heel=bones[k+2],toe=bones[k+4]
           // In particular, do not project a departing foot up a quadratic

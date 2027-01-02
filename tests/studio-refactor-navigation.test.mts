@@ -57,7 +57,7 @@ test('scene and effect workspaces restore independent settings, playhead, histor
   navigation.sessions.suspendEffect()
   const scene={raw:{},resolved:{level:'scene'},sceneId:'arena'}
   session.state={...original,viewMode:'cinema'}
-  session.settingsHistory={}
+  session.settingsHistory={...history}
   session.currentDoc=scene
   session.soloContext={scene:'arena',partLabel:'player arc'}
   session.panel=''

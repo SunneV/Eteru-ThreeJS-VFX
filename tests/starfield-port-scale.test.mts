@@ -16,10 +16,10 @@ async function measure(locale){
   const state=initial(campaign({ship:'meridian',ships:['meridian'],credits:23,fund:783}))
   const root=document.createElement('section')
   root.id='starfieldStudio'
-  root.style.zIndex=9999
+  root.style.zIndex='9999'
   root.innerHTML='<div class="sf-interface"></div>'
   document.body.append(root)
-  const main=root.firstChild,issues=new Set(),fixed=new Map()
+  const main=root.firstElementChild,issues=new Set(),fixed=new Map()
   const q=s=>root.querySelector(s)
   const values=key=>[...root.querySelectorAll('[data-sf='+key+']')].map((e:HTMLElement)=>e.dataset.value)
   function draw(delta){

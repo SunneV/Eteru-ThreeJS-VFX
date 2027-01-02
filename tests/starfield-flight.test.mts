@@ -16,7 +16,7 @@ test('a frigate refit funds a carrier with nine fighters and point defense befor
   const save=campaign()
   assert.equal(journey.length,systems.length)
   for(const [index,orders] of journey.entries()){
-    for(const [category,key] of orders)assert.ok(equip(save,category,key),key)
+    for(const [category,key] of orders)assert.ok(equip(save,category,key),String(key))
     if(index===6)assert.ok(install(save,0,'sirocco'))
     assert.ok(quote(save,'ship','meridian')>save.credits)
     const battle=battleFor(save,index),hero=battle.units[0]

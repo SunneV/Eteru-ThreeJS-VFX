@@ -157,7 +157,7 @@ test('a retained composition no longer owns children or rebuilds after disposal'
   assert.equal(fx.group.children.length,0)
 })
 test('field queries can reuse a caller-owned buffer without exposing mutable defaults',()=>{
-  const fields=[
+  const fields:{type:string,at?:number[],direction?:number[],strength?:number,position?:number[],radius?:number,bounce?:number}[]=[
     {type:'wind',direction:[3,0,-1],strength:2},
     {type:'wind',strength:1},{type:'gravity',strength:-6},
     {type:'attractor',position:[1,1,1]},{type:'attractor',position:[0,0,1]},

@@ -44,7 +44,7 @@ test('the plume uses one bounded 3D volume, with fewer ray samples at lower deta
 })
 
 test('height overrides legacy rise, speed changes growth and rewinding reproduces a pose',()=>{
-  assert.equal(kindParams(kind).properties.height.maximum,8)
+  assert.equal((kindParams(kind).properties.height as import('../src/core/parameterTypes.js').ParameterSpec).maximum,8)
   const a=build({rise:3.7}),b=build({height:3.7,rise:1}),c=build({height:3.7,speed:2.6})
   assert.deepEqual(a.mesh.scale,b.mesh.scale)
   assert.ok(c.mesh.scale.y>b.mesh.scale.y)

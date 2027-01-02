@@ -8,5 +8,5 @@ import {get,instantiate,settings} from '../src/api/index.js'
 for(const [id,seconds,step] of [[5065,24,.2],[5066,170,.4]])test(`effect ${id} plays through all of its seconds`,async()=>{
   const {resolved}=await settings(await get(id),{}),effect=await instantiate(resolved)
   let last=0
-  for(let t=0;t<seconds;t+=step){assert.doesNotThrow(()=>effect.update(t-last,t),`second ${t.toFixed(1)}`);last=t}
+  for(let t=0;t<seconds;t+=step){assert.doesNotThrow(()=>Reflect.apply(effect.update,effect,[t-last,t]),`second ${t.toFixed(1)}`);last=t}
 })

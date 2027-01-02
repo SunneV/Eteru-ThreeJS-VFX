@@ -116,7 +116,7 @@ test('a legacy licence and a new gun survive a purchase, two save loads and a fr
   const previous=globalThis.localStorage
   const storage=new Map([[storageKey,JSON.stringify({revision:2,unlocked:{beam:1},fitted:{beam:1},
     racks:{shrike:['pulse','beam']},grades:{shrike:[0,1]},credits:1e6,cleared:8,patrol:504})]])
-  globalThis.localStorage={getItem:key=>storage.get(key),setItem:(key,raw)=>storage.set(key,raw)}
+  Object.assign(globalThis,{localStorage:{getItem:key=>storage.get(key),setItem:(key,raw)=>storage.set(key,raw)}})
   t.after(()=>{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous})
   const save=load(),price=armQuote(save,0,'lark',1)
   assert.deepEqual(save.racks.shrike,['beam','pulse'])

@@ -102,7 +102,7 @@ test('all trait ranks, combined traits and evolution affect the same stroke',()=
     return count
   }
   const baseCount=signature({})
-  for(const {id,category,maxRank,basePower} of Object.values(SLASH_UPGRADES)){
+  for(const {id,category,maxRank,basePower} of Object.values<import('../src/core/capabilities.js').VariantValue<typeof SLASH_UPGRADES>>(SLASH_UPGRADES)){
     if(category!=='trait')continue
     for(let rank=1;rank<=maxRank;rank++){
       all[id]={rank,power:rank*basePower}
@@ -117,7 +117,7 @@ test('all trait ranks, combined traits and evolution affect the same stroke',()=
 test('six concurrent cross strikes stay pooled, reversible and cheaper at low detail',()=>{
   const scene=new T.Scene(),fx=createSlashFx(scene)
   const swings=Array.from({length:6},(_,i)=>({...swing(4,.59),id:i+1,angle:i}))
-  const owned=new Set()
+  const owned=new Set<import('../src/core/renderNode.js').RenderNode>()
   scene.traverse((mesh:RenderNode)=>{if(mesh.isMesh)owned.add(mesh)})
   const full=frame(fx,scene,swings)
   const sample=edges(full).map(mesh=>mesh.geometry.attributes.position.array.slice())

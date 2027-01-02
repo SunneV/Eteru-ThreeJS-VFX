@@ -13,7 +13,7 @@ const fixture=()=>{
   const root=group.getObjectByName('Orb detonation')
   const wave=root.getObjectByName('Blast wave'),corona=root.getObjectByName('Stellar corona')
   const cloud:RenderNode=root.getObjectByName('Rolling fire cloud')
-  function seek(age,e=event){
+  function seek(age,e:typeof event & {groupWard?:{primary:boolean}}=event){
     pool.length=0
     blast(e.contact+age,{},[e])
     return {visible:root.visible,pool:pool.slice(),radius:wave.scale.x,corona:corona.visible,

@@ -15,7 +15,7 @@ function battle(t,fieldId=5017){
     group.position.x=id?14:-14
     group.add(armor)
     root.add(group)
-    return {group,armor,unit:{key,id},radii:V(5,2,3),fieldId}
+    return {group,armor,unit:{key,id} as {key:string,id:number,sectors?:number[]},radii:V(5,2,3),fieldId}
   })
   const fx=createOrdnance(root,actors)
   const ord=root.getObjectByName('Starfield ordnance')
@@ -160,7 +160,7 @@ test('bounded reuse handles rapid salvos and releases private GPU resources exac
   for(let i=0;i<32;i++)fx.shot({...event,serial:200+i,time:11})
   assert.ok(slots().length<=16)
   const mesh:RenderNode=get('Reactive armour')
-  const resources=[mesh.geometry,mesh.material,get('Molten armor')]
+  const resources=[mesh.geometry,mesh.material,get('Molten armor')] as import('../src/core/renderNode.js').DisposeSource[]
   let disposed=0
   for(const item of resources)item.addEventListener('dispose',()=>disposed++)
   fx.dispose()

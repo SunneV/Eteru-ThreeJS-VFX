@@ -102,7 +102,7 @@ test('keyboard firing addresses physical racks 10–12 and keeps empty sockets s
   assert.ok(install(save,10,null))
   const state={battle:battleFor(save,0)},actions=[]
   const old=globalThis.window
-  globalThis.window=new EventTarget()
+  Object.assign(globalThis,{window:new EventTarget()})
   t.after(()=>{
     if(old===undefined)delete globalThis.window
     else globalThis.window=old

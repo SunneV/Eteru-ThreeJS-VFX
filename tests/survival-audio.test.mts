@@ -49,15 +49,15 @@ function graph({gate,broken,music=0}:{gate?:Promise<unknown>,broken?:string,musi
       start(when=ctx.currentTime,offset=0){this.when=when;this.offset=offset;playing.push(this)},
       stop(t){this.stopTime=t??ctx.currentTime}
     }),
-    async decodeAudioData(file){return {...buffer(),file}}
+    async decodeAudioData(bytes:ArrayBuffer){return {...buffer(),file:new TextDecoder().decode(bytes)}}
   }
   const audio=createSurvivalAudio({
     createContext(){created.push(ctx);return ctx},
-    async fetchAsset(path,{signal}){
-      const file=path.split('/').pop()
+    async fetchAsset(path,{signal}:RequestInit={}){
+      const file=String(path).split('/').pop()
       requests.push({file,signal})
       if(gate)await gate
-      return {ok:file!==broken,status:404,json:async()=>manifest,arrayBuffer:async()=>file}
+      return Object.assign(new Response(file,{status:file===broken?404:200}),{json:async()=>manifest})
     }
   })
   audio.setMusic(music)

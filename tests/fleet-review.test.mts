@@ -35,7 +35,7 @@ async function host(t,dir=workspace(t),images=fixture,port=0){
   const state=async()=>await (await get('/state')).json()
   const send=(data,from=origin,type='application/json')=>fetch(origin+'/note',{
     method:'POST',headers:{origin:from,'Content-Type':type},
-    body:Buffer.isBuffer(data)?data:JSON.stringify(data)
+    body:Buffer.isBuffer(data)?new Uint8Array(data):JSON.stringify(data)
   })
   return {dir,origin,state,get,send,server}
 }

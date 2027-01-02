@@ -63,7 +63,7 @@ test('an opaque frame never flashes black between sheets or across the loop',()=
   for(const [duration,columns] of [[.377804,2],[1.6,2],[7.3,4],[166.4,8]]){
     const xml=pack(duration,columns,true)['EteruEffect.rbxmx']
     const sheets=[...xml.matchAll(/name="Lifetime">([\d.]+)[\s\S]*?name="Transparency">([\d. ]+)</g)]
-      .map(([,life,points])=>[+life,points.trim().split(/ +/).map(Number)])
+      .map(([,life,points]):[number,number[]]=>[+life,points.trim().split(/ +/).map(Number)])
     const step=duration/sheets.length
     assert.ok(sheets.length>1)
     for(const [i,sheet] of sheets.entries()){

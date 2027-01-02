@@ -9,7 +9,7 @@ import {icon} from '../src/ui/icons.js'
 import {createRail} from '../src/ui/rail.js'
 import {disposeThumbs} from '../src/ui/thumbs.js'
 
-function picker(t,{defer=false,beforeSelect}={}){
+function picker(t,{defer=false,beforeSelect}:{defer?:boolean,beforeSelect?:(id:number)=>void}={}){
   const {window,document}=parseHTML('<html><body><button id="railToggle"></button><aside id="rail"></aside></body></html>')
   const env={window,document,innerWidth:1280,requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}}
   for(const [key,value] of Object.entries(env)){

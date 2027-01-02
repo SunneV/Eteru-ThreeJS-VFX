@@ -19,7 +19,7 @@ const raw=(flight,side,s,v,t,late)=>wingAt(flight,side,s,v,t-late)
 
 test('an open wing stays open at the blow, one that is folded is shut',()=>{
   let shut=0
-  for(const [seed,flight] of [...[1,7].map(n=>[n,flightOf(n)]),...[3297,3210,4247].map(id=>[id,birdOf(id)])]){
+  for(const [seed,flight] of [...[1,7].map(n=>[n,flightOf(n)] as const),...[3297,3210,4247].map(id=>[id,birdOf(id)] as const)]){
     const from=flight.plan.opens+1.1*flight.plan.unfolds
     for(let t=from;t<flight.plan.leaves;t+=.03)for(const side of [-1,1]){
       const {wide,crossed}=spread(flight,side,t,givenAt)

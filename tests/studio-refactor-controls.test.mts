@@ -138,6 +138,7 @@ test('comparison restores preview state after each snapshot and stops when the m
   temporary(t,'requestAnimationFrame',fn=>{if(++frames===3)dialog.replaceChildren();fn()})
   const media=createEditorExports({
     dialog,btn,icon,esc:escapeHtml,read:()=>({state,stage,time:11}),
+    closeModal(){},sound:{},timeline:{},positionInCycle:()=>11,syncHud(){},toast(){},setWorking(){},setPlayback(){},resetClock(){},
     showModal(type,title,image,html){dialog.innerHTML=html}
   })
   t.after(()=>media.dispose())

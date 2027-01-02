@@ -27,7 +27,7 @@ test('rankings agree with effective damage, while evolution goals change as the 
   const r=createRun({ultimateId:'angel'})
   r.weapons.bolt=3
   r.damage=400
-  r.score={slash:{damage:100},bolt:{damage:300}}
+  r.score={slash:{damage:100,hits:0,best:0,kills:0},bolt:{damage:300,hits:0,best:0,kills:0}}
   rebuild(r)
   assert.deepEqual(rankedSkills(r),['bolt','slash','ultimate','dash'])
   const html=buildScreen(r)
@@ -76,7 +76,7 @@ test('the ultimate readout uses cinematic seconds for the selected attack',()=>{
     const info=skillInfo(r,'ultimate')
     r.ultimaCharge=100
     triggerUltimate(r)
-    assert.equal(parseFloat(info.metrics.Impact),Number(r.cast.impact.toFixed(2)))
-    assert.equal(parseFloat(info.metrics.Film),Number(r.cast.duration.toFixed(2)))
+    assert.equal(parseFloat(String(info.metrics.Impact)),Number(r.cast.impact.toFixed(2)))
+    assert.equal(parseFloat(String(info.metrics.Film)),Number(r.cast.duration.toFixed(2)))
   }
 })

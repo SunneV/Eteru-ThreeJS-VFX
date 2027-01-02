@@ -21,7 +21,7 @@ function put(r,x,z=0){
 }
 
 test('Moonstep begins with one shade and expands one slot at a time even with global extra projectiles',()=>{
-  for(const [rank,ascended,expected] of [[1,false,1],[2,false,2],[3,false,2],[4,false,3],[6,false,4],[6,true,5]]){
+  for(const [rank,ascended,expected] of [[1,false,1],[2,false,2],[3,false,2],[4,false,3],[6,false,4],[6,true,5]] as const){
     const r=phantom(rank,ascended)
     r.passives.echo_duplicator=1
     r.tuning.moonstep={count:3}

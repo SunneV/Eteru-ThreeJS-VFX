@@ -146,7 +146,7 @@ test('gallery references pair the same preset and timestamp; all study frames an
   const platesManifest=JSON.parse(await readFile(path.join(root,'assets/plates/manifest.json'),'utf8'))
   const manifestFiles=new Set([
     ...Object.values(stillsManifest.sets).flatMap(set=>Object.values(set).map(x=>x.file)),
-    ...Object.values(platesManifest).map(x=>x.file)
+    ...Object.values<{file:string}>(platesManifest).map(x=>x.file)
   ])
   const walk=async dir=>{
     const out=[]

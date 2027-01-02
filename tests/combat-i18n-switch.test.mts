@@ -177,7 +177,7 @@ test('scene and effect browsers preserve expanded shots, filter input and in-fli
   assert.equal(get('.scExpanded .acText b').textContent,sceneLabel(scene,scene.name))
   assert.equal(sceneLabel({...scene},scene.name),scene.name)
   let resolve,count=0
-  globalThis.fetch=()=>new Promise(done=>{resolve=done;count++})
+  globalThis.fetch=()=>new Promise<Response>(done=>{resolve=done;count++})
   const pending=effects.open(scene.id)
   const input=get('.sceneFxBar input')
   await setLanguage('ja')

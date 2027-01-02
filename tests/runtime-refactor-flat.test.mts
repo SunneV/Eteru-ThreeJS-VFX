@@ -99,7 +99,7 @@ test('flat stage releases pointer captures, listeners, observations and pending 
     stage.dispose()
     stage.draw(.6,.01,true)
     assert.equal(commands.length,total)
-    assert.equal(canvas.id,null)
+    assert.equal(Reflect.get(canvas,'id'),null)
     assert.deepEqual(canvas.style,{filter:'none',touchAction:'auto'})
     assert.equal(images[i].onload,null)
     assert.equal(getEventListeners(window,'resize').length,0)

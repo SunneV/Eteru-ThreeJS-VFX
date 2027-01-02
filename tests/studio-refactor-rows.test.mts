@@ -1,3 +1,4 @@
+import {mockRect} from './lib/layout.mjs'
 import {createNodeGraphDrawer} from '../src/ui/nodeGraph.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,7 +16,7 @@ test('sequencer cancels an active drag and removes all input bindings on remount
   const seq=createSequencer({onAddLayer:()=>add.push(1),onDragging:v=>drag.push(v),onPreviewDoc:doc=>previews.push(doc)})
   seq.mount(first)
   seq.setData({doc:{raw}})
-  first.querySelector('.nleTrackCanvas').getBoundingClientRect=()=>({left:0,width:500})
+  first.querySelector('.nleTrackCanvas').getBoundingClientRect=()=>mockRect(0,0,500,0)
   const send=(el,type,x)=>el.dispatchEvent(Object.assign(new window.Event(type,{bubbles:true}),{
     pointerId:22,button:0,clientX:x,clientY:100
   }))
@@ -71,7 +72,7 @@ test('sequencer can skip unchanged revisions while retaining support for mutable
   const {document}=parseHTML('<main></main>')
   const host=document.querySelector('main')
   let reads=0
-  const layers=[{as:'core',at:[.1,.5]}]
+  const layers:import('../src/core/editorPorts.js').EditableLayer[]=[{as:'core',at:[.1,.5]}]
   const raw={level:'composition',get layers(){reads++;return layers},beats:[{id:'one',label:'One',at:.4}]}
   const seq=createSequencer()
   seq.mount(host)
@@ -130,7 +131,7 @@ test('graph index preserves focus targets across mute, timing, rename, reorderin
   const {document}=parseHTML('<main></main>')
   globalThis.document=document
   const get=selector=>document.querySelector(selector)
-  let raw={level:'composition',name:'Project',duration:4,layers:[{as:'core',at:[.1,.5]},{as:'side:one',at:[.25,.8]}]}
+  let raw:import('../src/core/editorPorts.js').Project={level:'composition',name:'Project',duration:4,layers:[{as:'core',at:[.1,.5]},{as:'side:one',at:[.25,.8]}]}
   const graph=createNodeGraphDrawer({
     stageEl:get('main'),getDoc:()=>({raw}),getRevision:()=>raw,getTime:()=>0
   })

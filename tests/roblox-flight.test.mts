@@ -71,8 +71,8 @@ test('Six moving fans keep their own lifted coverts and separate tips',()=>{
     const count=lift>.1?4:8
     for(let i=0;i<count;i++)seats.push([side,i/(count-1),pair,lift])
   }
-  const a=chart(seats.length,5,13),seat=a.geometry.attributes.seat
-  Object.assign(seat,{getX:i=>seats[i][0],getY:i=>seats[i][1],getZ:i=>seats[i][2],getW:i=>seats[i][3]})
+  const a=chart(seats.length,5,13)
+  const seat=Object.assign(a.geometry.attributes.seat,{getX:i=>seats[i][0],getY:i=>seats[i][1],getZ:i=>seats[i][2],getW:i=>seats[i][3]})
   for(const capacity of [117,252,430,700]){
     const shape=feathers(a,capacity)
     check(a,shape,capacity)

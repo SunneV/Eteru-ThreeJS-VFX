@@ -31,7 +31,7 @@ test('one static interleaved buffer retains eight world scales at every graphics
     quality.density=density
     pilot.x+=2
     dust.update(pilot,5-density,1920,1080)
-    const scales=new Set()
+    const scales=new Set<number>()
     const n=geometry.drawRange.count
     assert.ok(n<=budget)
     for(let i=0;i<n;i++)if(band.getX(i)>0)scales.add(band.getX(i))

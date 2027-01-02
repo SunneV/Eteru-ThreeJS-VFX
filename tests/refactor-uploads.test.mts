@@ -105,7 +105,7 @@ for(const kind of ['fracture','cataclysm']){
 
 test('kinetic upload covers only visible instances and tracks moved sockets while paused',()=>{
   let x=0
-  const ctx=createBlockContext({duration:2,anchors:{sample:ref=>[ref==='start'?x:4,1,0]}})
+  const ctx=createBlockContext({duration:2,anchors:{get:assert.fail,set:assert.fail,sample:ref=>[ref==='start'?x:4,1,0]}})
   const fx=kinetic(ctx,{medium:'collision',from:'start',to:'end'})
   const bits:RenderNode=ctx.group.children[0],attr=bits.instanceMatrix
   fx.update(1.3,{})

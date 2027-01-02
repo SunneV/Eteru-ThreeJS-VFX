@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {mockRect} from './lib/layout.mjs'
 import assert from 'node:assert/strict'
 import {parseHTML} from 'linkedom'
 import {arrange,between} from '../src/ui/guideLayout.js'
@@ -53,7 +54,7 @@ function mount(context,{width=1280,height=720}={}){
   const place=[0,0,30,30]
   window.HTMLElement.prototype.getBoundingClientRect=function(){
     const [left,top,w,h]=boxes[this.id]??boxes[this.classList[0]]??place
-    return {left,top,width:w,height:h,right:left+w,bottom:top+h}
+    return mockRect(left,top,w,h)
   }
   for(const [name,k] of [['offsetWidth',2],['offsetHeight',3]])
     Object.defineProperty(window.HTMLElement.prototype,name,{configurable:true,get(){return (boxes[this.classList[0]]??place)[k]}})

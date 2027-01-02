@@ -14,7 +14,7 @@ function param(){
     setTargetAtTime(value){this.value=value}
   }
 }
-function graph({gate,broken}:{gate?:unknown,broken?:boolean}={}){
+function graph({gate,broken}:{gate?:unknown,broken?:string}={}){
   const nodes=[],requests=[],playing=[]
   const node=props=>{
     const item={connect(out){this.out=out;return out},disconnect(){this.closed=true},...props}
@@ -38,7 +38,8 @@ function graph({gate,broken}:{gate?:unknown,broken?:boolean}={}){
       start(){playing.push(this)},
       stop(time=ctx.currentTime){this.stopTime=time}
     }),
-    async decodeAudioData(take){
+    async decodeAudioData(bytes:ArrayBuffer){
+      const take=new TextDecoder().decode(bytes)
       const file=take.split('-')[0]
       return {...buffer(2,file==='drive'?48000:100,8000),file,take}
     }
@@ -46,11 +47,11 @@ function graph({gate,broken}:{gate?:unknown,broken?:boolean}={}){
   let created=0
   const audio=createAudio({
     createContext(){created++;return ctx},
-    async fetchAsset(path,{signal}){
-      const file=path.split('/').pop().split('.')[0]
+    async fetchAsset(path,{signal}:RequestInit={}){
+      const file=String(path).split('/').pop().split('.')[0]
       requests.push({signal,path,file})
       if(gate)await gate
-      return {ok:file!==broken,status:404,arrayBuffer:async()=>file}
+      return new Response(file,{status:file===broken?404:200})
     }
   })
   return {audio,ctx,nodes,requests,playing,created:()=>created}

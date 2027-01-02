@@ -47,4 +47,7 @@ function info(){
     vendor:debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):gl?.getParameter(gl.VENDOR),
     halfFloat:!!gl?.getExtension('EXT_color_buffer_float'),presets:effects.length}
 }
+declare global {
+  interface Window {pixels:{shoot:typeof shoot,info:typeof info,ready:boolean}}
+}
 window.pixels={shoot,info,ready:true}

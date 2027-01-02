@@ -20,7 +20,7 @@ test('every new block of the two duels is part of a spell in the library',()=>{
   const used=new Set(spells.flatMap(s=>s.build(decide(1,s)).map(l=>l.block)))
   for(const file of ['archmage-gothic-duel','meadow-aqueduct-duel']){
     const {actors}=JSON.parse(readFileSync(new URL('../scenes/'+file+'.scene.json',import.meta.url),'utf8'))
-    for(const kind of new Set(actors.map(a=>a.effect?.render?.kind))){
+    for(const kind of new Set<string>(actors.map(a=>a.effect?.render?.kind))){
       const spell=/^blk-(force|spell|sun|ward|comet|wind-crescent|flight-wake|twin-gale|nova|event-horizon|impact-(burst|mark)|cloud-parting|butterfly)/.test(kind??'')
       if(spell)assert.ok(used.has(kind),kind+' has no effect of its own')
     }

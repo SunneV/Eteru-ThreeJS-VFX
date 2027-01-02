@@ -15,7 +15,7 @@ import {practiceInput} from '../src/ui/practice.js'
 
 const vector=p=>new T.Vector3().fromArray(p)
 const load=async file=>resolve(JSON.parse(await readFile(new URL('../scenes/'+file+'.scene.json',import.meta.url),'utf8')))
-const sides={
+const sides:Record<string,[name:string,at:number][]>= {
   'archmage-gothic-duel':[
     ['opening_golden_beam',2.93],['hat_graze_laser',9.38],['golden_homing_ribbons',13.59],['ivory_inferno_torrent',19.85],
     ['witch_ice_volley_fx',6.9],['violet_counterwound_helix_fx',27.62],['climax_dual_beam_clash',41.3]
@@ -48,9 +48,9 @@ for(const [file,shots] of Object.entries(sides)){
     const scene=instantiateScene(compileScene(doc,{actorSolver}),{createActor,createStage,style:'cinematic',lod:0,palette:doc.palette})
     t.after(()=>scene.dispose())
     const point=key=>vector(scene.anchors.get(key))
-    const samples=shots.flatMap(([name,at])=>{
+    const samples=shots.flatMap(([name,at]):[string,number][]=>{
       const [a,b]=doc.actors.find(x=>x.as===name).at
-      return [[name,at],...Array.from({length:9},(_,i)=>[name,doc.duration*(a+(b-a)*(i+1)/10)])]
+      return [[name,at],...Array.from({length:9},(_,i):[string,number]=>[name,doc.duration*(a+(b-a)*(i+1)/10)])]
     })
     for(const [name,time] of samples.toReversed()){
       const spec=doc.actors.find(a=>a.as===name)

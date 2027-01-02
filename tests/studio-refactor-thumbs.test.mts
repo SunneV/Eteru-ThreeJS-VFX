@@ -82,7 +82,7 @@ test('failed thumbnail jobs can retry the same key even when persistent storage 
         }
       }
     },
-    schedule:()=>{},now:()=>0,Observe:null,onError:error=>errors.push(error.message),
+    schedule:()=>{},now:()=>0,Observe:null,onError:error=>errors.push(error instanceof Error?error.message:String(error)),
     store:{get(){throw Error('blocked')},async put(){throw Error('quota')}}
   })
   for(let i=0;i<3;i++){

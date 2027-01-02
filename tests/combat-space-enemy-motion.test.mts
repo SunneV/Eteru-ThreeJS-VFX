@@ -17,7 +17,7 @@ test('opposing hull hinges stay inside the shield and rewind with the replay clo
     ship.armor.material.onBeforeCompile(shader)
     const {position,joint}=ship.armor.geometry.attributes
     const matrices=shader.uniforms.joints.value
-    const moving=Array.from(joint.array.keys()).filter(i=>joint.getX(i)!==0)
+    const moving=Array.from<number>(joint.array.keys()).filter(i=>joint.getX(i)!==0)
     assert.ok(moving.length,key)
     ship.power(0,0)
     const start=matrices.map(matrix=>matrix.clone())

@@ -51,7 +51,7 @@ test('cacheKey depends deterministically on key, recipeHash, look and renderer v
 test('a visible duplicate wakes the hidden rail request and both receive one render',async()=>{
   let notify,scheduled=0,renders=0
   const engine=createThumbEngine({
-    Observe:class{constructor(cb){notify=cb} observe(){} unobserve(){}},
+    Observe:class{constructor(cb){notify=cb} observe(){} unobserve(){} disconnect(){}},
     store:{async get(){return null},async put(){}},
     renderer:{prepare(){return {async render(){renders++;return 'blob:shore'},dispose(){}}}},
     now:()=>0,schedule:()=>scheduled++
@@ -83,6 +83,7 @@ test('thumb engine prioritizes visible cards, respects 4ms budget and caches in 
     constructor(cb){observeCb=cb}
     observe(el){observed.add(el)}
     unobserve(el){observed.delete(el)}
+    disconnect(){observed.clear()}
   }
   const renderer={
     prepare(e){
@@ -102,7 +103,7 @@ test('thumb engine prioritizes visible cards, respects 4ms budget and caches in 
     now:()=>clock,
     schedule:cb=>{nextCb=cb},
     Observe:MockObserver,
-    toUrl:x=>'url:blob:'+x.id
+    toUrl:x=>'url:blob:'+Reflect.get(x,'id')
   })
 
   const cHidden=mockContainer(true)

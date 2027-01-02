@@ -106,7 +106,7 @@ test('the split production catalog initializes its packs before resolving reacti
   const lock=readLock()
   // esbuild may rename exports, or expose the ID map instead of the array.
   const candidates=Object.values(chunk).map(v=>v instanceof Map?[...v.values()]:v)
-  const records=candidates.find(v=>Array.isArray(v)&&v.length===effects.length&&v.every(e=>Number.isSafeInteger(e?.id)&&e.kind))
+  const records=candidates.find((v):v is {id:number,kind:string}[]=>Array.isArray(v)&&v.length===effects.length&&v.every(e=>Number.isSafeInteger(e?.id)&&e.kind))
   assert.ok(records,'missing preset records in the production catalog')
   assert.deepEqual(Object.fromEntries(records.map(e=>[e.id,keyOfId(e.id)])),
     Object.fromEntries(Object.entries<{key:string}>(lock).map(([id,e])=>[id,e.key])))

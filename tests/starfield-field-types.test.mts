@@ -168,7 +168,7 @@ test('no field protects an exposed sector or changes unshielded damage',()=>{
 })
 
 test('the crown spends ten energy on the fourth direct hit and never reflects a ricochet',()=>{
-  for(const [reserve,ricochet,expected] of [[0,false,true],[95,false,false],[0,true,false]]){
+  for(const [reserve,ricochet,expected] of [[0,false,true],[95,false,false],[0,true,false]] as const){
     const battle=battleFor(campaign({auto:false}),0)
     battle.rocks=[]
     const unit=battle.units[0]=ship('crown'),enemy=battle.units[1]

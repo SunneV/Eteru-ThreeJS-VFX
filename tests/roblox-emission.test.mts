@@ -94,7 +94,7 @@ test('light widths change in the export pass only and retain the authored animat
 test('a short flare is a closed star or rim and never links to the adjacent stroke',()=>{
   const material={uniforms:{mid:{value:{isColor:true}},tip:{value:{isColor:true}}},
     vertexShader:'attrs.w==4.',fragmentShader:'skin<4.5'}
-  const strips={ends:[3,6,14]}
+  const strips:{ends:number[],flares?:Map<number,boolean>}={ends:[3,6,14]}
   const g={attributes:{attrs:{getW:()=>4},modes:{getY:i=>i===0?9:0}}}
   markFlares(strips,g,material)
   assert.deepEqual([...strips.flares],[[0,true],[3,false]])

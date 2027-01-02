@@ -16,7 +16,7 @@ function project() {
   ]
   const result={format:'eteru-vfx/1',name:'Meteor',level:'composition',layers:effects,duration:4,
     beats:[{id:'strike',at:.45}],cameraTrack:{keys:[{at:.88,eye:[0,6,9],aim:[0,0,0],fov:51}]}}
-  return result as typeof result & {timeWarp?:{at:number,rate:number}[]}
+  return result as typeof result & {timeWarp?:{at:[number,number],rate:number,rampSeconds?:number}[]}
 }
 function setup(shared=project()) {
   const writes = []

@@ -107,7 +107,7 @@ test('disposal releases shared meshes, materials and geometry once without unmou
   const fx=createUltimateFx(scene)
   const released=new Map()
   scene.traverse((o:RenderNode)=>{
-    for(const resource of [o.geometry,o.material,o.isInstancedMesh?o:null]){
+    for(const resource of [o.geometry,o.material,o.isInstancedMesh?o:null] as import('../src/core/renderNode.js').DisposeSource[]){
       if(!resource||released.has(resource))continue
       released.set(resource,0)
       resource.addEventListener('dispose',()=>released.set(resource,released.get(resource)+1))

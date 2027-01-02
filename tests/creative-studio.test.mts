@@ -231,7 +231,8 @@ test('Creative composition instantiates with arrays + trajectories, passes seek 
 
   const doc = createBlankCreativeDoc('Arcane Volley Barrage')
   const usedNames = new Set(doc.layers.map(l => l.as))
-  doc.layers.push(
+  const layers:(ReturnType<typeof createBlockLayer>|ReturnType<typeof createPresetLayer>)[]=doc.layers
+  layers.push(
     createBlockLayer('blk-crescent-wave', {
       usedNames,
       name: 'fan-blades',
@@ -278,6 +279,7 @@ test('Creative composition instantiates with arrays + trajectories, passes seek 
   const nextDirector = normalizeColorDirector(CREATIVE_THEMES.find(t => t.key === 'glacial-spire'))
   inst.recolorLive(nextDirector)
   assert.equal(inst.group.children.length, childCountBefore)
+  assert.ok('palette' in inst.layers[0] && 'palette' in inst.layers[1])
   assert.deepEqual(inst.layers[0].palette, lockedOriginal)
   assert.notDeepEqual(inst.layers[1].palette, lockedOriginal)
 

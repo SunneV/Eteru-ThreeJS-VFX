@@ -100,7 +100,7 @@ test('a late patrol splits its two escorts across opposite flanks, then both ret
 test('forged routes cannot skip previous circuits or pay on a defeated attempt',()=>{
   const save=career()
   for(const value of [-1,1.3,NaN,Infinity,'0',3]){
-    assert.throws(()=>battleFor(save,0,value),/Unavailable/)
+    assert.throws(()=>Reflect.apply(battleFor,undefined,[save,0,value]),/Unavailable/)
     assert.equal(settle(save,{done:'won',tour:value,index:0}),0)
   }
   for(const index of [7,9,-1,null,.5])assert.equal(available(save,index,2),false)

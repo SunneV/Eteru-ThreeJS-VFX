@@ -118,6 +118,7 @@ test('the bumblebee shakes pollen with folded wings and transfers it into both b
 test('the mason bee lowers her ventral brush into the florets instead of filling hind baskets',()=>{
   for(const seed of seeds){
     const {actor,p}=specimen('masonbee',seed)
+    assert.ok('basket' in actor)
     let load=0
     for(const at of sweeps(p.rhythm)){
       let low=Infinity
@@ -153,6 +154,7 @@ test('each wasp leaves two independently timed traces exactly at the tarsi',()=>
   const toe=new Vector3()
   for(const form of Object.keys(wasps))for(const seed of seeds){
     const {actor,study}=specimen(form,seed)
+    assert.ok('foot' in actor)
     const trace=contactTrace(actor,study.pass)
     const near=study.pass(1),far=study.pass(-1)
     if(form==='yellowjacket')assert.ok(far.start-near.end>.201)

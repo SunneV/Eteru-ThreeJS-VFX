@@ -41,7 +41,7 @@ test('Bevy playback pins a single interior contact and keeps all other timestamp
 test('Native Bevy captures use identical WebGL dimensions, timestamps and RGBA data',async()=>{
   const captured={width:6,height:3,data:new Uint8Array(72).fill(81)}
   const png=Buffer.from(await encodePng(captured)).toString('base64')
-  const handlers=createHandlers({renderer:()=>({render({width,height,times,transparent}){
+  const handlers=createHandlers({renderer:()=>({async render({width,height,times,transparent}){
     assert.deepEqual([width,height,times,transparent],[6,3,[.78],true])
     return [captured]
   }})})

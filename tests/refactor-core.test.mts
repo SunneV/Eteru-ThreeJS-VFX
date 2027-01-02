@@ -147,7 +147,7 @@ test('SDF uses bounded reads and preserves the exact relief border, pressure and
   const field=[0,.003,.004,.005,.006,.02,-.1,-.2,.1]
   const press=field.map((_,i)=>i/8)
   const guarded=new Proxy(field,{get(values,key){
-    assert.ok(key in values,'Out-of-range sample '+key)
+    assert.ok(key in values,'Out-of-range sample '+String(key))
     return values[key]
   }})
   const {bytes,edge,core}=encodeTrackMask(guarded,press,3)
@@ -169,7 +169,7 @@ test('compiling a barrier only changes schedule-owned fields on the targeted act
   assert.equal(wall.doc.render.params.shieldMode,'break')
   assert.equal(wall.doc.loop,false)
   assert.equal(second.doc,effect)
-  assert.equal(effect.render.params.damage,undefined)
+  assert.equal(Reflect.get(effect.render.params,'damage'),undefined)
   assert.equal(effect.loop,true)
 })
 test('disposing a scene twice leaves stage and actor resources released once',()=>{

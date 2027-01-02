@@ -86,7 +86,7 @@ test('all blast LODs stay within their published vertex and draw budgets even at
         let draws=0
         fx.group.traverseVisible((o:RenderNode)=>{if(o.isMesh)draws++})
         assert.ok(draws<=budget.draws)
-        for(const {value} of Object.values(uniforms(fx))){
+        for(const {value} of Object.values<import('three').IUniform>(uniforms(fx))){
           if(typeof value==='number')assert.ok(Number.isFinite(value))
         }
       }

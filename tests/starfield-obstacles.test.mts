@@ -8,7 +8,7 @@ const steps=[.1,1/60,1/120]
 const target={x:20,y:0,z:0,radius:2}
 const shot=(weapon='pulse',flight=1,serial=1)=>{const value={
   origin:{x:0,y:0,z:0},source:0,target:1,power:1,time:0,weapon,flight,serial
-};return value as typeof value & {rock?:number,miss?:unknown}}
+};return value as typeof value & {rock?:number,miss?:{x:number,y:number,z:number}}}
 const rock=(x,changes={})=>({x,y:0,z:0,vx:0,vz:0,hp:3,radius:1,...changes})
 const field=(...rocks)=>{const value={time:0,events:[],rocks:rocks.map((r,id)=>({...r,id}))};return value as typeof value & {rockImpacts?:unknown[]}}
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`)

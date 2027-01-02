@@ -100,7 +100,7 @@ test('rapid hero selection queues only the last choice and reuses an unchanged h
 test('a reduced-motion preference skips the pan without starting a second actor',t=>{
   const previous=Object.getOwnPropertyDescriptor(globalThis,'matchMedia')
   t.after(()=>previous?Object.defineProperty(globalThis,'matchMedia',previous):Reflect.deleteProperty(globalThis,'matchMedia'))
-  globalThis.matchMedia=()=>({matches:true})
+  Object.assign(globalThis,{matchMedia:()=>({matches:true})})
   const {rail,calls}=harness()
   rail.select(portrait('knight'))
   rail.select(portrait('mage'))

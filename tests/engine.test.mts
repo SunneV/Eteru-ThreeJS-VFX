@@ -152,7 +152,7 @@ test('shared meshes, textures, materials and instances are disposed exactly once
   const geometry = new THREE.BoxGeometry()
   const instance = new THREE.InstancedMesh(geometry, material, 2)
   root.add(instance, new THREE.Mesh(geometry, [material, shader]))
-  const counters = [geometry, material, shader, texture, instance].map(resource => {
+  const counters = [geometry, material, shader, texture, instance].map((resource:import('../src/core/renderNode.js').DisposeSource) => {
     const count = {value: 0}
     resource.addEventListener('dispose', () => count.value++)
     return count

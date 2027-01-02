@@ -22,7 +22,7 @@ function releases(t){
       watch(node.geometry)
       for(const m of [].concat(node.material??[])){
         watch(m)
-        for(const {value} of Object.values(m.uniforms??{}))if(value?.isTexture)watch(value)
+        for(const {value} of Object.values<import('three').IUniform>(m.uniforms??{}))if(value?.isTexture)watch(value)
       }
     })
   }
@@ -93,7 +93,7 @@ test('real plume, blast and furnace release each texture once on LOD swaps and f
       for(const item of previous)item.check()
       const current=releases(t)
       current.watchGroup(root)
-      assert.equal([...current.events.keys()].filter(x=>x.isData3DTexture).length,1,kind)
+      assert.equal([...current.events.keys()].filter(x=>x.isData3DTexture).length,1,String(kind))
       fx.update(.42)
       fx.setLOD(lod)
       current.check(0)

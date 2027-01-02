@@ -8,7 +8,7 @@ const tick=1/30
 // Inspect actual instance data submitted by the simulation. No browser or
 // timing dependency is needed to reproduce a short frame or an interrupted draw.
 function setup(t){
-  const batches=[],lights=[],views=[],traces=[],banks=[],listeners=new Set(),targets=new Set()
+  const batches=[],lights=[],views=[],traces=[],banks=[],listeners=new Set<(event?:{type:string})=>void>(),targets=new Set<import('../src/core/renderNode.js').DisposeSource>()
   const original=new T.WebGLRenderTarget(60,40)
   let target=original,clearAlpha=.75
   const renderer={

@@ -50,7 +50,7 @@ test('Space Game has 34 individually addressable V1 effects in two shelves',()=>
       const doc=toDoc(entry)
       assert.equal(doc.format,'eteru-vfx/1')
       assert.equal(doc.render.kind,kind)
-      assert.equal(doc.render.params.variant,variant)
+      assert.equal((doc.render.params as {variant:number}).variant,variant)
       assert.deepEqual(validate(doc).errors,[])
       assert.deepEqual(toRecord(doc),entry)
       assert.equal(stateOf(toRecord(doc)).duration,entry.duration)
@@ -171,7 +171,7 @@ function signature(fx){
 test('every field and weapon animates, seeks, changes with the seed and survives LOD eviction',()=>{
   for(const row of records){
     const create=seed=>createVFX({...defaultState(row.id),seed,lod:0})
-    const t=row.flight?(.6+.8*row.flight):2.32
+    const t='flight' in row&&row.flight?(.6+.8*row.flight):2.32
     const fx=create(81)
     fx.update(t)
     const first=signature(fx)

@@ -79,7 +79,7 @@ test('wide and close cameras can query the same battle without touching visibili
         const sortingBounds=mesh.geometry.boundingSphere
         const seen=mesh.intersectsFrustum(frustum)
         if(!seen)culled++
-        mesh.intersectsFrustum({intersectsSphere:()=>true})
+        mesh.intersectsFrustum(Object.assign(new T.Frustum(),{intersectsSphere:()=>true}))
         assert.equal(mesh.intersectsFrustum(frustum),seen)
         assert.equal(mesh.geometry.boundingSphere,sortingBounds)
         assert.ok(mesh.visible)

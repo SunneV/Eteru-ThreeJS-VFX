@@ -58,12 +58,12 @@ test('the editor clock excludes initial warm-up and a fast second selection',t=>
   const session={stage,state:{repeat:true}}
   const env={session,clock,dialogs:{},timeline:{},view:{hidden:true,updateCompass(){}},
     sound:{sync(){}},inputs:{},playback:value=>busy.push(value),
-    previews:{warmPreview(){stage.preparing=true;started.push(clock.time)}}}
+    previews:{waiting:false,warmPreview(){stage.preparing=true;started.push(clock.time)}}}
   const frame=globalThis.requestAnimationFrame,cancel=globalThis.cancelAnimationFrame,doc=globalThis.document
   let next
   globalThis.requestAnimationFrame=callback=>{next=callback;return 1}
   globalThis.cancelAnimationFrame=()=>{}
-  globalThis.document={hidden:false}
+  Object.assign(globalThis,{document:{hidden:false}})
   const animation=createEditorAnimation(env)
   t.after(()=>{
     animation.dispose()
@@ -102,7 +102,7 @@ test('a parked thumbnail renderer serves baked and stored images and resumes onl
   const engine=createThumbEngine({
     Observe:null,now:()=>0,schedule:step=>jobs.push(step),
     store:{async get(){return index++?null:'blob:stored'},async put(){}},
-    renderer:{prepare(e){calls.push(e.id);return {async render(){return 'blob:ready'},dispose(){}}}}
+    renderer:{prepare(e:{id:number}){calls.push(e.id);return {async render(){return 'blob:ready'},dispose(){}}}}
   })
   t.after(()=>engine.dispose())
   engine.defer(true)

@@ -10,7 +10,7 @@ function audio(t,blocked=false){
   const original=globalThis.AudioContext
   const loads=[],starts=[],stops=[]
   let scene=false,allowed=!blocked
-  globalThis.AudioContext=class{
+  Object.assign(globalThis,{AudioContext:class{
     state='suspended'
     currentTime=0
     async resume(){if(allowed)this.state='running'}
@@ -22,10 +22,10 @@ function audio(t,blocked=false){
         stop(){stops.push(true)}
       }
     }
-  }
+  }})
   const player=createMonitor(async url=>{
     loads.push(url)
-    return {ok:true,arrayBuffer:async()=>new ArrayBuffer(50)}
+    return new Response(new ArrayBuffer(50))
   },()=>scene)
   t.after(()=>{player.dispose();globalThis.AudioContext=original})
   return {player,loads,starts,stops,enter(){scene=true},leave(){scene=false},allow(){allowed=true}}

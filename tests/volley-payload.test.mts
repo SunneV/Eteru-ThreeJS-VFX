@@ -86,7 +86,7 @@ test('Tune exposes seven named toggle buttons with exactly one selected',()=>{
   for(const payload of payloadTypes){
     const panel=shotControls({...state,payload},{
       btn:(k,html,title,cls,attrs)=>'<button data-act="'+k+'" title="'+title+'" '+(attrs??'')+'>'+html+'</button>',
-      range:()=>'',optionsList:()=>'',span:3
+      range:()=>'',encounter:undefined,span:3
     })
     const {document}=parseHTML('<html><body>'+panel+'</body></html>')
     const buttons=[...document.querySelectorAll('[data-act^="payload:"]')]

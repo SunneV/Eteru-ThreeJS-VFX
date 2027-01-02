@@ -74,7 +74,7 @@ export function suite({kind,first=undefined,term,count,records,forms,textureOwne
       const plans=Array.from({length:400},(_,i)=>plan(i*7919+3))
       assert.deepEqual(plan(3),plans[0],short)
       assert.ok(Object.keys(claims).length>=5,short)
-      for(const [key,claim] of Object.entries(claims)){
+      for(const [key,claim] of Object.entries<true|number|number[]>(claims)){
         const name=short+' / '+key
         assert.ok(Object.hasOwn(seedWords,key),name)
         const values=[...new Set(plans.map(p=>p[key]))]

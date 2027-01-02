@@ -17,6 +17,7 @@ test('zoom reuses fog and sky, keeps shadows cached and tolerates unknown moods'
   backdrop.selectWorld(true)
   backdrop.applyBackdrop('day',false)
   const {fog,background}=scene
+  assert.ok(fog instanceof T.Fog)
   const far=fog.far
   renderer.shadowMap.needsUpdate=false
   backdrop.applyBackdrop('day',false,2)
@@ -28,6 +29,7 @@ test('zoom reuses fog and sky, keeps shadows cached and tolerates unknown moods'
   assert.equal(scene.fog,null)
   backdrop.applyBackdrop('constructor',false)
   assert.equal(scene.fog,fog)
+  assert.ok(scene.background instanceof T.Color)
   assert.equal(scene.background.getHex(),0x162538)
   backdrop.dispose()
 })

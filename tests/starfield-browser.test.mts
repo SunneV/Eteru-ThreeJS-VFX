@@ -159,7 +159,7 @@ test('browser: launch, scan, fight, buy, resume a save and switch back to the ga
   assert.equal(balance.cleared,1)
   assert.equal(balance.wins,1)
   assert.ok(balance.credits>=shipFor('manta').price)
-  assert.ok(Object.values(balance.crew).every(x=>x>0))
+  assert.ok(Object.values<number>(balance.crew).every(x=>x>0))
   assert.equal(await run('document.querySelectorAll(".sf-earned span").length'),5)
   await click('leave')
   await shown(entry)

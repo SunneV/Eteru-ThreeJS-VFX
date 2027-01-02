@@ -37,7 +37,7 @@ test('the entire grove uses the plant port, composite scenes keep the general co
 
 test('the plant export rejects broken ranges before allocating animation buffers',async()=>{
   for(const patch of [{start:-1},{duration:Infinity},{frames:999999},{frames:1.5}]){
-    await assert.rejects(grovePort(settings(5188),{start:0,duration:1,frames:24,...patch}),/Invalid plant/)
+    await assert.rejects(grovePort(settings(5188),{...short(settings(5188)),start:0,duration:1,frames:24,...patch}),/Invalid plant/)
   }
 })
 

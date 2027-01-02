@@ -111,6 +111,6 @@ for(const [name,ids] of Object.entries(authored))test(name+': few draws, real le
   assert.notEqual(near.build,other.build)
   // A seed must not lead to a missing choice: that is a layer that never shows.
   const seeded=[1,2,3,5,8,13].map(seed=>drawn(id,{seed}))
-  for(const {meshes} of [near,far,...seeded])for(const m of meshes)for(const [key,{array}] of Object.entries(m.geometry.attributes))assert.ok(array.every(Number.isFinite),m.name+' '+key)
+  for(const {meshes} of [near,far,...seeded])for(const m of meshes)for(const [key,{array}] of Object.entries<import('three').BufferAttribute>(m.geometry.attributes))assert.ok(array.every(Number.isFinite),m.name+' '+key)
   for(const view of [near,far,again,other,...seeded])view.fx.dispose()
 })

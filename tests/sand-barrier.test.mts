@@ -58,7 +58,7 @@ test('stone and translucent panels share one indexed grid, including a split at 
       const arrays=new Set<import('three').TypedArray>()
       group.traverse((o:RenderNode)=>{
         if(!o.geometry)return
-        for(const v of Object.values<import('three').BufferAttribute>(o.geometry.attributes))arrays.add(v.array)
+        for(const v of Object.values(o.geometry.attributes))arrays.add(v.array)
         if(o.geometry.index)arrays.add(o.geometry.index.array)
       })
       const size=[...arrays].reduce((sum,array)=>sum+array.byteLength,0)

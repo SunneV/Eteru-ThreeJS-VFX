@@ -72,7 +72,7 @@ test('the loader appears before the document arrives and releases the UI after f
 test('a large scene gallery pages cards but searches all acts and keeps its input',()=>{
   const {document,Event}=parseHTML('<main></main>')
   const dialog=document.querySelector('main')
-  const scenes=Array.from({length:501},(_,i)=>({...SCENES[0],id:'scene-'+i,name:'Scene '+i}))
+  const scenes=Array.from({length:501},(_,i)=>({...SCENES[0],id:'scene-'+i,name:'Scene '+i,chapters:SCENES[0].chapters.map(ch=>({...ch,title:String(ch.title)}))}))
   scenes[500].chapters=[{...scenes[500].chapters[0],title:'Hidden nebula'}]
   const gallery=createSceneCatalog({dialog,scenes,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html}})
   gallery.open()
@@ -93,7 +93,7 @@ test('opening a card fetches only its scene and late responses cannot replace a 
   const dialog=document.querySelector('main')
   const pending=[],original=globalThis.fetch
   t.after(()=>{globalThis.fetch=original})
-  globalThis.fetch=(path,{signal})=>new Promise(resolve=>pending.push({path,signal,resolve}))
+  globalThis.fetch=(path,{signal})=>new Promise<Response>(resolve=>pending.push({path,signal,resolve}))
   const library=createSceneEffects({dialog,esc:String,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html}})
   const first=library.open(SCENES[0].id)
   assert.deepEqual(pending.map(x=>x.path),['./'+SCENES[0].file])

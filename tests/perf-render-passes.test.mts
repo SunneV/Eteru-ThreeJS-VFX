@@ -24,14 +24,14 @@ function device(){
     getDrawingBufferSize:v=>v.set(511,293),
     setRenderTarget(t){target=t},getRenderTarget:()=>target,
     clear(){},getClearAlpha:()=>1,getClearColor:v=>v.set(0),setClearColor(){},
-    render(object){
+    render(object,view?:T.Camera){
       const u=object.material?.uniforms
       calls.push({target,clear:this.autoClear,
         pass:!u?'scene':u.threshold?'reduce':u.exposure?'grade':u.worldFromClip?'composite':u.columns?'density':'other',
         source:u?.image?.value,glare:u?.glare?.value,last:u?.m4?.value,eye:u?.eye?.value.clone()})
     }
   }
-  return result as typeof result & {compile?:()=>void}
+  return result as typeof result & {compile?:(source:T.Object3D,view:T.Camera,target?:T.Object3D)=>void}
 }
 
 test('light reduction retains every consumer and resumes after seeks, edits and transparent captures',t=>{
@@ -225,7 +225,7 @@ test('warmup includes hidden cast phases but no parked preview, dormant world or
     const collect=o=>{if(o.isLight)lights.push(o)}
     target.traverseVisible(collect)
     if(source!==target)source.traverseVisible(collect)
-    source.traverse(o=>{if(o.material)compiled.push(o)})
+    source.traverse((o:import('../src/core/renderNode.js').RenderNode)=>{if(o.material)compiled.push(o)})
   }
   await warmScene(renderer,scene,camera,cast,()=>{})
   assert.deepEqual(compiled,[phase,receiver])
@@ -237,7 +237,7 @@ test('warmup includes hidden cast phases but no parked preview, dormant world or
   assert.equal(phase.frustumCulled,true)
   assert.equal(parked.visible,false)
   assert.equal(renderer.getRenderTarget(),null)
-  for(const node of [phase,receiver,unused,preview]){node.geometry.dispose();node.material.dispose()}
+  for(const node of [phase,receiver,unused,preview]){node.geometry.dispose();(node.material as T.Material).dispose()}
 })
 
 test('unversioned density shaders are never assumed to be static',()=>{

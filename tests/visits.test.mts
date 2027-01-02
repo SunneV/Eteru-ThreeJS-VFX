@@ -10,7 +10,7 @@ import {parseHTML} from 'linkedom'
 import {studioVisits,counterURL} from '../src/ui/visits.js'
 
 const studio='https://sunnev.github.io/Eteru-ThreeJS-VFX/'
-function setup(url=studio,navigator={},response={ok:true,json:async()=>({count:'12,345'})}){
+function setup(url=studio,navigator={},response:Error|{ok:boolean,status?:number,json?:()=>Promise<unknown>}={ok:true,json:async()=>({count:'12,345'})}){
   const requests=[]
   const host={location:new URL(url),navigator,async fetch(url,options){
     requests.push({url,options})
@@ -99,7 +99,7 @@ test('offline copies, other projects and opted-out visitors make no counter requ
     ['http://127.0.0.1:4826/?fx=4868'],['file:///dist/index.html'],['https://sunnev.github.io/'],
     [studio+'compare/'],[studio.replace('sunnev','fork')],[studio.replace('https','http')],
     [studio,{doNotTrack:'1'}],[studio,{globalPrivacyControl:true}]
-  ]){
+  ] as const){
     const {requests,visits,element}=setup(url,preferences)
     await visits.record()
     await visits.display(element)

@@ -122,7 +122,7 @@ test('aborting between progress and the animation frame releases the batch befor
     else globalThis.requestAnimationFrame=prior.raf
   })
   globalThis.document=document
-  document.createElement=()=>({getContext:()=>({})})
+  Object.assign(document,{createElement:()=>({getContext:()=>({})})})
   globalThis.requestAnimationFrame=resume=>{control.abort();resume(0);return 0}
   let released=0
   const stage={beginCapture:()=>({frame:assert.fail,close(){released++}})}

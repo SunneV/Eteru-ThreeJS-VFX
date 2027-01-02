@@ -1,5 +1,6 @@
 // The integration test runs the real controls, orbit camera, timing, Three
 // scene graph and postprocessing. Only the GPU and browser storage are mocked.
+import {mockRect} from './lib/layout.mjs'
 import test from 'node:test'
 import {stills} from '../src/ui/frames.js'
 import assert from 'node:assert/strict'
@@ -12,13 +13,13 @@ test('dragging a panel stays in bounds, ignores buttons and resets from the head
   const {window,document}=parseHTML(read('index.html','utf8'))
   const host=document.querySelector('#panels'),panel=document.querySelector<HTMLElement>('#editor')
   panel.innerHTML='<header><h2>Wind</h2><button>Close</button></header>'
-  host.getBoundingClientRect=()=>({left:10,top:50,width:920,height:500})
-  panel.getBoundingClientRect=()=>({left:10,top:50,width:280,height:300})
+  host.getBoundingClientRect=()=>mockRect(10,50,920,500)
+  panel.getBoundingClientRect=()=>mockRect(10,50,280,300)
   const header=panel.querySelector('header')
   let captured
   header.setPointerCapture=id=>captured=id
   bindPanels(host)
-  const send=(type,x,y,target=header)=>target.dispatchEvent(Object.assign(
+  const send=(type,x,y,target:Element=header)=>target.dispatchEvent(Object.assign(
     new window.Event(type,{bubbles:true}),{clientX:x,clientY:y,pointerId:3,isPrimary:true,button:0}))
   send('pointerdown',30,60,panel.querySelector('button'))
   assert.equal(captured,undefined)
@@ -42,12 +43,13 @@ test('editor, collections and real Three scene stay in sync',async()=>{
   window.devicePixelRatio=1
   Object.defineProperties(document.querySelector('#view'),{clientWidth:{value:1300},clientHeight:{value:900}})
   const ctx={createRadialGradient(){return this},addColorStop(){},fillRect(){},save(){},restore(){},translate(){},scale(){},drawImage(){}}
-  window.HTMLCanvasElement.prototype.getContext=function(){return ctx}
+  Object.assign(window.HTMLCanvasElement.prototype,{getContext(){return ctx}})
   let callback,frames=0,time=0
   const cache=new Map()
   const localStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
   Object.assign(globalThis,{window,document,devicePixelRatio:1,innerWidth:1300,innerHeight:900,requestAnimationFrame:c=>{callback=c},localStorage})
   globalThis.TestRenderer=class{
+    declare r:number
     getDrawingBufferSize(v){return v.set(1300,900)}
     setRenderTarget(){};shadowMap={};setPixelRatio(r){this.r=r};getPixelRatio(){return this.r}
     setSize(){};setClearColor(){}

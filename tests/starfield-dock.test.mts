@@ -87,7 +87,7 @@ test('docking hardware is batched, shared and released exactly once',t=>{
     draws++
     triangles+=(o.geometry.instanceCount??o.count??1)*o.geometry.index.count/3
     for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite))
-    for(const r of o.isInstancedMesh?[o,o.geometry,o.material]:[o.geometry,o.material]){
+    for(const r of (o.isInstancedMesh?[o,o.geometry,o.material]:[o.geometry,o.material]) as import('../src/core/renderNode.js').DisposeSource[]){
       if(resources.has(r))continue
       resources.set(r,0)
       r.addEventListener('dispose',()=>resources.set(r,resources.get(r)+1))

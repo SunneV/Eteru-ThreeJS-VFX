@@ -18,7 +18,7 @@ const layers=group=>{
 
 test('every element owns its paths, its mark and its flash, and no two share them',()=>{
   const seen=new Map()
-  for(const [name,n] of Object.entries(natures)){
+  for(const [name,n] of Object.entries<import('../src/core/capabilities.js').VariantValue<typeof natures>>(natures)){
     assert.ok(n.picture,name+' answers in the picture')
     for(const [part,code] of [['spikes',n.spikes.place],['embers',n.embers.path],['scar',n.scar.mark]]){
       assert.ok(code?.includes('{'),`${name} has ${part}`)
@@ -66,7 +66,7 @@ test('power and seed change the reach, and even a quick hit is larger than the p
 
 test('drawn frames belong to a heavy eclipse, at most one pair in a second',()=>{
   const point=new T.Vector3(),strikes=[1,1.3,1.6,2.3].map(contact=>({mode:0,e:{contact,end:point,heading:point}}))
-  for(const [skin,nature] of Object.entries(natures))for(const power of ['quick','normal','heavy','ultimate']){
+  for(const [skin,nature] of Object.entries<import('../src/core/capabilities.js').VariantValue<typeof natures>>(natures))for(const power of ['quick','normal','heavy','ultimate']){
     const marks=strikeMarks({type:'orb',power},strikes,nature),drawn=marks.filter(m=>m.drawn)
     if(skin!=='eclipse'||power==='quick'||power==='normal'){assert.equal(drawn.length,0);continue}
     assert.deepEqual(drawn.map(m=>+(m.at-nature.delay).toFixed(3)),[1,2.3])
@@ -78,7 +78,7 @@ test('drawn frames belong to a heavy eclipse, at most one pair in a second',()=>
 
 test('the light sinks before a blow and comes back after it',()=>{
   const point=new T.Vector3(),strikes=[{mode:0,e:{contact:2,end:point,heading:point}}]
-  for(const nature of Object.values(natures)){
+  for(const nature of Object.values<import('../src/core/capabilities.js').VariantValue<typeof natures>>(natures)){
     const post=strikePost(strikeMarks({type:'orb',power:'heavy'},strikes,nature),nature)
     assert.equal(post(1),null)
     assert.ok(post(1.99+(nature.delay??0)).exposureBoost<.97)

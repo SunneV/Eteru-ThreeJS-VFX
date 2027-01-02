@@ -103,7 +103,7 @@ test('the fire and moon programs only receive their authored surface types at ea
   for(const id of [4817,4825,4821,4818,4817,4821]){
     const record=byId.get(id)
     const allowed=id===4817?[4]:id===4821?[0,3,5]:null
-    const observed=new Set()
+    const observed=new Set<number>()
     const pose=allowed?record.short:'shared'
     for(const [lod,style] of ['cinematic','natural','stylized','toon'].entries()){
       const group=new Group()

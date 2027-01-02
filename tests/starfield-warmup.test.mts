@@ -55,7 +55,7 @@ test('software warmup never inspects a medium or high renderer or draws on hardw
   const {renderer,prepare}=setup()
   renderer.getContext=()=>({getExtension:()=>({}),getParameter:()=>'NVIDIA'})
   assert.equal(prepare(),undefined)
-  renderer.getContext=()=>({getExtension:()=>null})
+  renderer.getContext=()=>({getExtension:()=>null,getParameter:()=>null})
   assert.equal(prepare(),undefined)
 })
 

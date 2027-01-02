@@ -66,7 +66,7 @@ test('portal shadow passes and instanced props release once while shared maps su
       watch(material)
       watch(material.gradientMap)
       watch(material.map)
-      for(const {value} of Object.values(material.uniforms??{}))if(value?.isTexture)watch(value)
+      for(const {value} of Object.values<import('three').IUniform>(material.uniforms??{}))if(value?.isTexture)watch(value)
     }
   })
   assert.ok([...counts.keys()].some(o=>o.isMeshDepthMaterial))

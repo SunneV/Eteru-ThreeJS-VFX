@@ -78,11 +78,11 @@ test('old oak forks and attached rock roots survive cache eviction',()=>{
 test('an attached twig inherits deflection, a thicker arm resists the same snow',()=>{
   function plant(r){
     const baseBase={path:[[0,0,0],[0,2,0],[2,2.2,0]],base:r,tip:r*.6}
-    const base:typeof baseBase & {rig?:string}=baseBase
+    const base:typeof baseBase & {rig?:number[][]}=baseBase
     const baseTwig={path:[[2,2.2,0],[2.5,2.3,.52]],base:.018,tip:.005}
-    const twig:typeof baseTwig & {rig?:string}=baseTwig
+    const twig:typeof baseTwig & {rig?:number[][]}=baseTwig
     const baseCloud={at:twig.path.at(-1),radii:[.81,.78,.85]}
-    const cloud:typeof baseCloud & {rig?:string}=baseCloud
+    const cloud:typeof baseCloud & {rig?:number[]}=baseCloud
     link({branches:[base,twig],sprays:[],accents:[],clouds:[cloud]},4)
     assert.deepEqual(base.rig.at(-1),twig.rig[0])
     assert.deepEqual(twig.rig.at(-1),cloud.rig)

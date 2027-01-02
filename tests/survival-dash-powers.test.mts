@@ -56,7 +56,7 @@ test('offensive effects are offered after Blink, independent of the trail, with 
   assert.deepEqual(gifts(finished).map(c=>c.id),[...Object.keys(DASH_POWERS),'fire','ice','earth'])
   const info=skillInfo(finished,'dash')
   assert.equal(info.metrics.Walls,'Pass through')
-  assert.match(info.metrics.Collapse,/2 ×/)
+  assert.match(String(info.metrics.Collapse),/2 ×/)
   assert.doesNotMatch(JSON.stringify(info),/NaN|undefined/)
   const demo=createPreview(gate,pick(gate,'collapse'),{})
   for(let i=0;i<50;i++)demo.step(1/60)

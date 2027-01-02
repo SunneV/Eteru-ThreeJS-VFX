@@ -166,7 +166,7 @@ test('every feather of a fan has its own place in the row',()=>{
   const group=new T.Group()
   celestia(group,{colors:['#112233','#667788','#ddeeff'],duration:3,style:'cinematic',density:1,seed:11,score:['feathers','sun','moon','rose']})
   try{
-    const {modes,attrs}=(group.children[0] as RenderNode).geometry.attributes,ids=new Set()
+    const {modes,attrs}=(group.children[0] as RenderNode).geometry.attributes,ids=new Set<number>()
     for(let i=0;i<modes.count;i++)if(modes.getY(i)>=15&&modes.getY(i)<16)ids.add(modes.getY(i))
     assert.deepEqual([...ids].sort((a,b)=>a-b),Array.from({length:23},(_,i)=>15+i/32))
     assert.equal(attrs.count,modes.count)

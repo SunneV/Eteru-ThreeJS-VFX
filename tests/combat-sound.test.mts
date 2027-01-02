@@ -13,7 +13,7 @@ import {mixCues,places,sampleRate} from '../src/combat/mixer.js'
 import {battleCues,takes as spaceTakes} from '../src/combat/space/sound.js'
 
 test('both sound banks are local and hold exactly the takes the cue sheets ask for',()=>{
-  for(const [folder,takes] of [['space',spaceTakes],['combat',duelTakes]]){
+  for(const [folder,takes] of [['space',spaceTakes],['combat',duelTakes]] as const){
     const base=join('assets/audio',folder)
     const {effects}=JSON.parse(readFileSync(join(base,'source.json'),'utf8'))
     assert.deepEqual(Object.fromEntries(effects.map(e=>[e.id,e.takes])),takes)

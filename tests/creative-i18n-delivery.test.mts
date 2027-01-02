@@ -22,6 +22,7 @@ function setup(context){
   const options={
     btn,icon,esc:escapeHtml,dialog,sound:{enabled:false},timeline:{selection:[.2,.8]},
     read:()=>snapshot,positionInCycle:()=>snapshot.time,
+    closeModal(){},syncHud(){},toast(){},setWorking(){},setPlayback(){},resetClock(){},
     showModal(type,title,image,html){
       snapshot.modal=type
       dialog.innerHTML='<header><h2 id="modalName">'+escapeHtml(title)+'</h2></header>'+html

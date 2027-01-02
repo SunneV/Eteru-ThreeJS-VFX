@@ -29,7 +29,7 @@ test('active GIF selection keeps the document and restores combat framing on fai
   assert.match(budget.textContent,/120 frames/)
   const prior=globalThis.document
   try{
-    globalThis.document={createElement(){throw Error('Canvas unavailable')}}
+    Object.assign(globalThis,{document:{createElement(){throw Error('Canvas unavailable')}}})
     await assert.rejects(media.bake(settings,stage),/Canvas unavailable/)
     assert.deepEqual(calls,['prepare','restore','invalidate'])
   }finally{

@@ -46,7 +46,7 @@ function frame(scene,fx,run,lod){
 test('crystals follow the simulated rise and flight exactly at all levels of detail',()=>{
   const scene=new T.Scene(),fx=createSkyFx(scene)
   const p=new T.Vector3(),matrix=new T.Matrix4()
-  for(const [level,evolved] of [[1,false],[2,false],[4,false],[6,true]]){
+  for(const [level,evolved] of [[1,false],[2,false],[4,false],[6,true]] as const){
     const run=encounter(level,evolved)
     raiseNeedles(run,run.profiles.needles)
     assert.ok(run.needles.every(n=>n.y===run.sigils.needles.y&&n.base===n.y))
@@ -69,7 +69,7 @@ test('crystals follow the simulated rise and flight exactly at all levels of det
 
 test('blind fire emits no aim lines, locked shards mark each live target only once',()=>{
   const scene=new T.Scene(),fx=createSkyFx(scene)
-  for(const [level,evolved] of [[1,false],[2,false],[4,false],[6,true]]){
+  for(const [level,evolved] of [[1,false],[2,false],[4,false],[6,true]] as const){
     const run=encounter(level,evolved)
     const p=run.profiles.needles
     raiseNeedles(run,p)

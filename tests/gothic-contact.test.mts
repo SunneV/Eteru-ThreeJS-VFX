@@ -120,7 +120,7 @@ test('cathedral batches keep fracture pivots and deterministic rubble without a 
       meshes++
     })
     assert.ok(meshes<35,'avoid one draw per pillar flute or slab')
-    return Array.from(rubble.instanceMatrix.array)
+    return Array.from<number>(rubble.instanceMatrix.array)
   }
   capture(1)
   assert.equal(rubble.count,0)

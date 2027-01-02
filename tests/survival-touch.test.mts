@@ -13,7 +13,7 @@ import {welcome} from '../src/survival/screens.js'
 // A phone on its side with the hero in the middle: ten pixels are one metre.
 function phone(t){
   const run=createRun({arena:false}),handlers=new Map()
-  globalThis.window??=new EventTarget()
+  if(!globalThis.window)Object.assign(globalThis,{window:new EventTarget()})
   const canvas={clientWidth:800,clientHeight:360,setPointerCapture(){},
     getBoundingClientRect:()=>({left:0,top:0}),removeEventListener(){},
     addEventListener(type,handler){handlers.set(type,handler)}}

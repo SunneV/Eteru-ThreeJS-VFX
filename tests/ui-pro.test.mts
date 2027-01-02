@@ -157,7 +157,7 @@ test('liveBridge parses SSE events, round-trips #doc= hashes, and drives cooking
   assert.equal(evCook.label,'Composing duel…')
   const evReady=parseLiveEvent(JSON.stringify({state:'ready',name:'Duel',doc:comp,updatedAt:123}))
   assert.equal(evReady.state,'ready')
-  assert.equal(evReady.doc.name,'Fireball')
+  assert.equal((evReady.doc as {name:string}).name,'Fireball')
   const evErr=parseLiveEvent(JSON.stringify({label:'Boom'}),'error')
   assert.equal(evErr.state,'error')
 
@@ -249,12 +249,13 @@ test('Studio Pro toolbar, Node Graph, NLE Sequencer and Debug drawer work withou
   window.devicePixelRatio=1
   Object.defineProperties(document.querySelector('#view'),{clientWidth:{value:1300},clientHeight:{value:900}})
   const ctx={createRadialGradient(){return this},addColorStop(){},fillRect(){},save(){},restore(){},translate(){},scale(){},drawImage(){}}
-  window.HTMLCanvasElement.prototype.getContext=function(){return ctx}
+  Object.assign(window.HTMLCanvasElement.prototype,{getContext(){return ctx}})
   let callback,time=0
   const cache=new Map()
   const localStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
   Object.assign(globalThis,{window,document,devicePixelRatio:1,innerWidth:1300,innerHeight:900,requestAnimationFrame:c=>{callback=c},localStorage})
   globalThis.TestRenderer=class{
+    declare r:number
     info={render:{calls:2,triangles:1280},memory:{geometries:4,textures:2},programs:[{}]}
     getDrawingBufferSize(v){return v.set(1300,900)}
     setRenderTarget(){};shadowMap={};setPixelRatio(r){this.r=r};getPixelRatio(){return this.r}

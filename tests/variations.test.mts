@@ -49,7 +49,7 @@ test('bouquet seeds span 384 structural combinations before placement and stay s
 test('seed links reproduce presets, custom palettes and independent ice motion',()=>{
   for(const theme of Object.keys(themes))for(const seed of [0,4868,4294967295]){
     const s=defaultState(4868)
-    readVariation(s,new URLSearchParams({seed,theme}))
+    readVariation(s,new URLSearchParams({seed:String(seed),theme}))
     for(const key of Object.keys(themes.ice))assert.deepEqual(s[key],themes[theme][key])
     for(const patch of [{},roseSelection(s,'rosePart','auraPalette','ice'),
       {leafPalette:['#112233','#abcdef','#123456'],roseIce:false}]){

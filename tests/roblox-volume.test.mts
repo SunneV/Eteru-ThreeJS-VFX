@@ -14,7 +14,7 @@ function surfaces(id){
   fx.group.traverse((o:RenderNode)=>{
     if(!o.isMesh||!o.material.isShaderMaterial)return
     const n=o.instanceMatrix?.count??o.geometry.instanceCount??1
-    const volume=volumeSource(o,o.material,n)
+    const volume=volumeSource({geometry:o.geometry},o.material,n)
     if(volume)list.push({o,volume,n})
   })
   return {list,dispose:()=>fx.dispose()}

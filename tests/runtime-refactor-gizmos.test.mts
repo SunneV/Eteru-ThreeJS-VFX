@@ -1,3 +1,4 @@
+import {mockRect} from './lib/layout.mjs'
 import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -67,7 +68,7 @@ function creativeFixture({canvas,overlayHost}:{canvas?:HTMLElement,overlayHost?:
   const baseLayer = {as:'arrow',transform:{position:[0,1,0]},
     motion:{mode:'spline',points:[[-2,1,-1],[0,2,0],[2,1,1]]}}
   const layer:typeof baseLayer & {array?:Record<string,unknown>}=baseLayer
-  const raw = {level:'composition',layers:[layer]}
+  const raw:import('../src/core/editorPorts.js').Project = {level:'composition',layers:[layer]}
   const clones = [[0,0,0],[1,.1,1],[2,1,1]]
   const instance = {
     getLayerStates({motionCurves}) {
@@ -137,7 +138,7 @@ test('label and guide layout batches reads, tracks moved and replaced panels, an
   const {document} = parseHTML('<body><main></main><div id="hud"><div class="wsDock"></div></div>'+
     '<div id="score"></div><div id="studioProBar"></div><div id="creativeInspector"></div>'+
     '<div id="creativeToolbelt"></div><div id="creativeShelf"></div></body>')
-  const view = new EventTarget()
+  const view:EventTarget & {ResizeObserver?:new(cb:()=>void)=>object,MutationObserver?:new(cb:()=>void)=>object} = new EventTarget()
   const watching = new Set()
   let resize,change,pending = [],disconnects = 0,reads = 0
   view.ResizeObserver = class {
@@ -152,14 +153,14 @@ test('label and guide layout batches reads, tracks moved and replaced panels, an
     takeRecords(){return pending.splice(0)}
     disconnect(){disconnects++}
   }
-  const viewport = {left:0,top:0,bottom:600,right:900,width:900,height:600}
-  const panelBox = {left:0,top:0,bottom:35,right:90}
+  const viewport = mockRect(0,0,900,600)
+  const panelBox = mockRect(0,0,90,35)
   const canvas = Object.assign(new EventTarget(),{
     ownerDocument:{defaultView:view,querySelector:selector=>document.querySelector(selector)},
     getBoundingClientRect(){reads++;return viewport}
   })
   const host = document.querySelector('main')
-  const {g,frame,raw} = creativeFixture({canvas,overlayHost:host})
+  const {g,frame,raw} = creativeFixture({canvas:canvas as unknown as HTMLElement,overlayHost:host})
   const overlay = host.querySelector('#creativeViewportOverlay')
   overlay.getBoundingClientRect = canvas.getBoundingClientRect
   for (const panel of document.querySelectorAll('div:not(#creativeViewportOverlay)')) {
@@ -220,7 +221,7 @@ test('overlapping pins cycle only for clicks, including Alt solo and cancelled d
     as,transform:{position:[0,0,1-index*2]}
   }))}
   const g=createCreativeGizmos({
-    canvas,getStage:()=>({camera}),getDoc:()=>({raw:doc}),
+    canvas:canvas as unknown as HTMLElement,getStage:()=>({camera}),getDoc:()=>({raw:doc}),
     onSelectLayer:as=>actions.push('select-'+as),onToggleSolo:as=>actions.push('solo-'+as)
   })
   t.after(()=>g.dispose())

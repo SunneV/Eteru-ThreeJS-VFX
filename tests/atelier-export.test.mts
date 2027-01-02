@@ -66,6 +66,6 @@ test('native export explains non-uniform transforms and the default preview for 
 test('a missing canvas context fails before the first capture',async t=>{
   const original=globalThis.document
   t.after(()=>{if(original===undefined)delete globalThis.document;else globalThis.document=original})
-  globalThis.document={createElement:()=>({getContext:()=>null})}
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>null})}})
   await assert.rejects(saveSheet({},null,0,()=>assert.fail('unexpected capture')),/2D context/)
 })

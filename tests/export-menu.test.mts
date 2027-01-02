@@ -51,7 +51,7 @@ test('a failed still uses the selected timestamp and restores combat framing',as
   const stage={capture(...args){events.push(args);throw Error('capture failed')}}
   const original=globalThis.window
   try{
-    globalThis.window={innerWidth:640,innerHeight:480}
+    Object.assign(globalThis,{window:{innerWidth:640,innerHeight:480}})
     await assert.rejects(saveFrame({},stage,capture.time,false,capture),/capture failed/)
     assert.deepEqual(events,['prepare',[1.75,1920,1080,false],'restore'])
   }finally{
