@@ -54,9 +54,9 @@ function fixture(ctx){
   const prior=Object.getOwnPropertyDescriptor(globalThis,'document')
   globalThis.document=document
   const pending=[],events=[]
-  const selection=createEditorSelection({})
+  const selection=createEditorSelection({read:assert.fail,apply:assert.fail,toast:assert.fail,loading:assert.fail})
   const baseSession={stage:{invalidate(){}},inScene:()=>false}
-  const session:typeof baseSession & {starfield?:()=>Promise<unknown>,survival?:()=>Promise<unknown>}=baseSession
+  const session:typeof baseSession & Partial<Record<'starfield'|'survival',{close:(route:string|null)=>void}>>=baseSession
   const record=message=>events.push(message)
   const load=key=>()=>new Promise((resolve,reject)=>pending.push({key,resolve,reject}))
   const noop=()=>{}

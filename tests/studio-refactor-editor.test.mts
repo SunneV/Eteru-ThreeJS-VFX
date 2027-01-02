@@ -109,7 +109,7 @@ test('export metadata and menu refer to the current take, project, or preset',as
   const time=()=>1.25
   const media=createEditorExports({
     read:()=>snapshot,dialog,btn,icon,esc:escapeHtml,sound:{enabled:false},timeline:{selection:[.1,.4]},
-    positionInCycle:time,showModal(type,title,image,html){snapshot.modal=type;dialog.innerHTML=html}
+    positionInCycle:time,closeModal(){},syncHud(){},toast(){},setWorking(){},setPlayback(){},resetClock(){},showModal(type,title,image,html){snapshot.modal=type;dialog.innerHTML=html}
   })
   try{
     assert.equal(activeCapture({},time),null)

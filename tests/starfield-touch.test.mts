@@ -21,15 +21,15 @@ function surface(selector,dataset:Record<string,string>={}){
 }
 
 function cockpit(t){
-  const old=globalThis.window,win=globalThis.window=new EventTarget()
-  const root=new EventTarget()
-  root.getBoundingClientRect=()=>({left:25,top:15,width:844,height:390})
+  const old=globalThis.window,win=new EventTarget()
+  Object.assign(globalThis,{window:win})
+  const root=Object.assign(new EventTarget(),{getBoundingClientRect:()=>({left:25,top:15,width:844,height:390})})
   const space=surface('[data-space]'),stick=surface('.sf-stick'),orbit=surface('[data-orbit]')
   const battle=battleFor(campaign(),0),ship=battle.units[0]
   ship.throttle=.5
   const state={battle,elapsed:13,intro:0,dialog:'',cursor:null,waypoint:null}
   const actions=[],zooms=[],drags=[],picks=[]
-  const stage={
+  const baseStage={
     hit:null,hover:false,slot:-1,
     pick(owner,x,y,r){picks.push([x,y,r]);stage.hover=true;return stage.hit},
     unhover(){stage.hover=false},
@@ -37,6 +37,7 @@ function cockpit(t){
     lens:{courseAt:()=>({heading:Math.PI/2,range:20}),
       scale:n=>zooms.push(n),drag:(x,y)=>drags.push([x,y])}
   }
+  const stage:typeof baseStage & {lens:{orbit?:{held:boolean,hold(subject:unknown):void,drag(x:number,y:number):void,release():void},chasing?:boolean,cinema?:boolean}}=baseStage
   const action=(key,value)=>{
     actions.push([key,value])
     if(key==='speed')ship.throttle=value

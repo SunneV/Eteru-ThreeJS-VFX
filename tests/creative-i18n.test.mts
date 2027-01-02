@@ -129,7 +129,7 @@ test('translated graph labels cannot rename an actor or discard a pending timing
   ]}
   const saved=structuredClone(raw)
   const mutations=[]
-  const drawer=createNodeGraphDrawer({stageEl,getDoc:()=>({raw}),getRevision:()=>1,onMutateDoc:doc=>mutations.push(doc)})
+  const drawer=createNodeGraphDrawer({stageEl,getDoc:()=>({raw}),getRevision:()=>1,onMutateDoc:doc=>{mutations.push(doc)}})
   context.after(()=>drawer.dispose())
   drawer.setOpen(true)
   const query=get('.ngSearch input')

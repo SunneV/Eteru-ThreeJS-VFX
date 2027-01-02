@@ -64,7 +64,7 @@ for(const hero of HEROES){
     const {actor,frame,find,outer}=fixture(t,id)
     const armorMesh:RenderNode=find('hero_armor'),geometry=armorMesh.geometry
     const light=(find('eye_L_glow') as RenderNode).material
-    const map=(outer as RenderNode).material.emissiveMap
+    const map=(outer as RenderNode).material.emissiveMap as import('three').DataTexture
     frame()
     assert.equal(geometry.drawRange.count,0)
     assert.equal(armorMesh.visible,true)

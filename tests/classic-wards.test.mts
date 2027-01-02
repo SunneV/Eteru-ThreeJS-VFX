@@ -87,12 +87,12 @@ function probe(e,options={}){
   const group=new Group(),state={...stateFor(e),lod:0,...options}
   const tick=wardOf(state)(group,state)
   try{
-    const arrays=new Set()
+    const arrays=new Set<import('three').TypedArray>()
     let meshes=0,clock
     group.traverse((o:RenderNode)=>{
       if(!o.geometry)return
       meshes++
-      for(const attr of Object.values<import('three').BufferAttribute>(o.geometry.attributes))arrays.add(attr.array)
+      for(const attr of Object.values(o.geometry.attributes))arrays.add(attr.array)
       if(o.geometry.index)arrays.add(o.geometry.index.array)
       const u=o.material.uniforms
       if(u?.age&&u?.shift&&u?.turn)clock=u

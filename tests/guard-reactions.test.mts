@@ -60,7 +60,7 @@ test('shatter keeps two distinct scars on the original moving panel through a se
 })
 
 test('ice chips appear only on confirmed breaks of a previously frozen receiver',()=>{
-  for(const settings of [ice,{...ice,protector:1,fortitude:2,shell:'tide'}]){
+  for(const settings of [ice as typeof ice & {protector?:number},{...ice,protector:1,fortitude:2,shell:'tide'}]){
     const take=createCombat(settings)
     try{
       const films=take.group.children.filter(o=>o.name==='Frost contact')

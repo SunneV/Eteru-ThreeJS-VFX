@@ -12,7 +12,7 @@ import {stagePlayback} from '../src/engine/stagePlayback.js'
 interface PreviewState {
   film?:Record<string,unknown>
   quality?:string
-  fx?:unknown
+  fx?:{dispose():void,group:T.Group}
   drawn?:boolean
   sceneDoc?:unknown
   previewActor?:unknown
@@ -80,8 +80,8 @@ test('link only the visible pose once, after update and before the first positiv
   renderFrame(.25)
   assert.deepEqual(calls,['pose','link','draw'])
   const visible=[],all=[]
-  state.fx.group.traverseVisible(o=>{if(o.isMesh&&o.material.visible)visible.push(o)})
-  state.fx.group.traverse(o=>{if(o.isMesh)all.push(o)})
+  state.fx.group.traverseVisible((o:RenderNode)=>{if(o.isMesh&&o.material.visible)visible.push(o)})
+  state.fx.group.traverse((o:RenderNode)=>{if(o.isMesh)all.push(o)})
   assert(visible.length>0&&visible.length<all.length)
   assert.deepEqual(links[0].map(o=>o.uuid),visible.map(o=>o.uuid))
   renderFrame(.5)
@@ -138,7 +138,7 @@ test('do not link a standalone preview while a scene or actor owns the frame',t=
 test('the compile view skips hidden descendants, hidden materials and duplicate lights without reparenting',()=>{
   const root=new T.Group(),hidden=new T.Group(),active=new T.Mesh(),muted=new T.Mesh()
   hidden.visible=false
-  muted.material.visible=false
+  ;(muted.material as T.Material).visible=false
   hidden.add(new T.Mesh())
   root.add(hidden,active,muted,new T.PointLight())
   const view=visibleMaterials(root),nodes=[]

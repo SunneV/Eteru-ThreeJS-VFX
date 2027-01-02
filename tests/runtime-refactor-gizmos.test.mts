@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -25,7 +25,7 @@ test('debug markers and bounds are pooled, update live positions and hide stale 
   const initial=debug.getReadout()
   assert.equal(initial.sockets.length,32)
   assert.deepEqual(initial.bounds.min,[-1,-1,-1])
-  const tracked=new Set()
+  const tracked=new Set<DisposeSource>()
   debug.group.traverse((o:RenderNode)=>{
     if(o.geometry)tracked.add(o.geometry)
     if(o.material)tracked.add(o.material)

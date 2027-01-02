@@ -7,7 +7,7 @@ import {prepareEditor,startupRoute} from '../src/ui/editorStartup.js'
 
 interface ModeState {
   creativeMode?:boolean
-  combat?:unknown
+  combat?:{close:(...args:unknown[])=>void}
   working?:boolean
   warming?:boolean
   panel?:string
@@ -29,10 +29,10 @@ function editor(t,{webgl=true}={}){
   const record=key=>()=>events.push(key)
   const baseSession={
     stage:webgl?{configureCombat(){},configure(){},invalidate(){}}:{},
-    state:{style:'cinema'},settings:{linkedTheme:true},inScene:()=>false
+    state:{style:'cinema'} as {style:string,surfaceResponse?:string},settings:{linkedTheme:true},inScene:()=>false
   }
   const session:typeof baseSession & ModeState=baseSession
-  const selection=createEditorSelection({})
+  const selection=createEditorSelection({read:assert.fail,apply:assert.fail,toast:assert.fail,loading:assert.fail})
   const navigation=createWorkspaceNavigation({
     session,clock:{},timeline:{},catalog:{rail:{}},selection,
     actors:{endPractice:record('practice')},sound:{stop:record('sound')},
@@ -255,7 +255,7 @@ test('a slow home selection shows progress in its own card and restores the desc
   const button=document.querySelector('button')
   button.dataset.act='workspace:context'
   button.innerHTML='<small>Combat description</small>'
-  const hint=button.firstChild
+  const hint=button.firstChild as HTMLElement
   let show
   t.mock.method(globalThis,'setTimeout',callback=>{show=callback})
   const open=navigation.switchWorkspace('context')

@@ -1,7 +1,24 @@
 // The wonders in catalogue order. Seconds and metres. `seed` tells what the
 // seed decides (each form has a `plan` that keeps the promise), `camera` is
 // [phase, eye, aim, lens].
-export const wonders=[
+interface Wonder {
+  form:string
+  short:string
+  element:string
+  scale:string
+  colors:string[]
+  duration:number
+  name:string
+  keywords:string
+  hits:[at:number,strength:number,extent:number,kind?:string,amount?:number][]
+  phases:[time:number,name:string][]
+  sort:{type:string,role:string}
+  seed:Record<string,true|number|[number,number]>
+  camera:[phase:number,eye:number[],aim:number[],lens:number][]
+  flight?:number[][]
+  fit?:number
+}
+export const wonders:Wonder[]=[
   {form:'devouredStar',short:'Devoured Star',element:'Cosmos',scale:'epic',colors:['#c2300a','#ff9a3d','#fff3da'],duration:10,
     name:'A star strays too close to a black hole. It is drawn out into a glowing thread, the disc catches fire and two jets break out of the poles.',
     keywords:'black hole singularity gravity lens accretion disc star tidal disruption jet cosmos space gargantua',

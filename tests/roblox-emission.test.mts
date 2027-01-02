@@ -15,7 +15,7 @@ function visit(id,fn){
   try{
     fx.update(settings.duration*.56,[0,0])
     let hits=0
-    fx.group.traverse(o=>{if(o.isMesh&&o.material?.isShaderMaterial&&fn(o,o.material))hits++})
+    fx.group.traverse((o:import('../src/core/renderNode.js').RenderNode)=>{if(o.isMesh&&o.material?.isShaderMaterial&&fn(o,o.material))hits++})
     return hits
   }finally{fx.dispose()}
 }

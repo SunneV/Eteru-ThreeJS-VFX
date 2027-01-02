@@ -30,7 +30,7 @@ test('a relaunched browser is tracked separately from the launcher and renderer'
   assert.equal(await query(42),42)
   for(const id of [null,undefined,process.pid,-1,0,1,'42',1.25])assert.equal(await query(id),undefined)
   const events=[]
-  const child={pid:42,exitCode:null,signalCode:null,kill(){events.push('kill');this.signalCode='SIGTERM'}}
+  const child={pid:42,exitCode:null,signalCode:null,kill(){events.push('kill');this.signalCode='SIGTERM';return true}}
   const cdp={async send(method){events.push(method);child.exitCode=0},close(){events.push('close')}}
   await closeBrowser({child,cdp,pid:child.pid},assert.fail)
   assert.deepEqual(events,['Browser.close','close'])
@@ -42,7 +42,7 @@ test('a relaunched browser is tracked separately from the launcher and renderer'
 
 test('a disconnected browser can be closed through its own private endpoint only',async t=>{
   const endpoint='ws://127.0.0.1:8080/devtools/browser/original'
-  const child={pid:42,exitCode:0,signalCode:null}
+  const child={pid:42,exitCode:0,signalCode:null,kill:()=>assert.fail('an exited process must never receive signals')}
   const messages=[],logs=[],probes=[]
   const original=globalThis.WebSocket,kill=process.kill
   t.after(()=>{globalThis.WebSocket=original;process.kill=kill})

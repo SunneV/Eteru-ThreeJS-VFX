@@ -41,7 +41,7 @@ export function campaign(data:Record<string,unknown>={}){
   const ship=ships.includes(data?.ship)?data.ship:initial
   const cleared=integer(data?.cleared,systems.length)
   const patrol=cleared===systems.length?integer(data?.patrol,1e8):0
-  const racks:Record<string,number[]>={},grades:Record<string,number>={},berths:Record<string,unknown>={},active=kit(data,ship,cleared+patrol)
+  const racks:Record<string,number[]>={},grades:Record<string,number>={},berths:Record<string,ReturnType<typeof kit>>={},active=kit(data,ship,cleared+patrol)
   for(const key of ships){
     // A legacy career shared its upgrades across all ships it already owned.
     // Copy those purchases once, never grant them to a future acquisition.

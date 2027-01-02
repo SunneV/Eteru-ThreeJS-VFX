@@ -158,7 +158,7 @@ test('port controls follow affordability and route locks, and neither arrival no
   for(const tab of ['arm','core','tech']){
     action('tab',tab)
     const query=tab==='arm'?'[data-sf=install][data-value$="/1"]':'[data-sf='+tab+']'
-    const offers=dom(port(state)).querySelectorAll(query)
+    const offers=[...dom(port(state)).querySelectorAll<HTMLButtonElement>(query)]
     assert.ok(offers.length&&offers.every(el=>el.disabled))
   }
   action('view','map')
@@ -257,7 +257,7 @@ test('a shield hit uses exactly one of six local sectors, then spills only resid
 test('shield and scan buttons enforce the same limits as simulation commands',()=>{
   const battle=sortie(),hero=battle.units[0],enemy=battle.units[1]
   const root=dom(bridge(battle)),refresh=()=>updateBridge(root,{battle,slot:0,intro:0},false)
-  const scan=root.querySelector<HTMLButtonElement>('[data-sf=scan]'),sectors=root.querySelectorAll('[data-sf=reinforce]')
+  const scan=root.querySelector<HTMLButtonElement>('[data-sf=scan]'),sectors=[...root.querySelectorAll<HTMLButtonElement>('[data-sf=reinforce]')]
   assert.equal(sectors.length,6)
   const check=(scanDisabled,sectorDisabled)=>{
     refresh()
@@ -299,7 +299,7 @@ test('shield and scan buttons enforce the same limits as simulation commands',()
 })
 
 test('alert priorities favor speed, shield recovery or reload without generating excess energy',()=>{
-  const modes={}
+  const modes:Record<string,{speed:number,shield:number,delay:number}>={}
   for(const alert of Object.keys(configs)){
     const battle=sortie(),ship=battle.units[0]
     assert.equal(command(battle,'alert','missing'),false)

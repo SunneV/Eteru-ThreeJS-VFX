@@ -1,4 +1,4 @@
-import type {ExportOptions} from './options.js'
+import type {ExportOptions, GeometryRenderer} from './options.js'
 import {kindsOf} from '../core/registry.js'
 import {indexFilename,serialize} from '../export/jsIndex.js'
 import {renderModule} from '../export/module.js'
@@ -127,7 +127,7 @@ export async function exportState(s,target,opts:ExportOptions={}){
     const settings={...s,viewMode:'normal',shot:'fixed',repeat:loop}
     const result=await geometryPort(settings,{range:opts.range,loop},geometry=>{
       if(typeof opts.frames!=='function')fail('Roblox 3D needs a WebGL renderer with geometry support.','needs_renderer')
-      return opts.frames({settings,doc:opts.doc,geometry})
+      return (opts.frames as GeometryRenderer)({settings,doc:opts.doc,geometry})
     },opts.doc)
     const {files,spec}=result
     const name=filePrefix+tag+'-roblox-3d.zip',out:{name:string,data:Uint8Array|string}[]=[{name,data:await bytes(zip(files))}]

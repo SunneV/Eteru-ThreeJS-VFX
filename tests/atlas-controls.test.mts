@@ -17,7 +17,7 @@ const pick=state=>Object.fromEntries(keys.map(key=>[key,state[key]]))
 const atlas=effects.filter(e=>e.kind==='atlas')
 
 test('all Volume Atlas controls are local, bounded and preserved in both project formats',()=>{
-  const schema=kindParams('atlas').properties
+  const schema=kindParams('atlas').properties as Record<string,import('../src/core/parameterTypes.js').ParameterSpec>
   assert.ok(atlas.length)
   for(const record of atlas){
     const state=defaultState(record.id)
@@ -58,7 +58,7 @@ test('the Tune panel and Creative Motion tab edit the same six fields',async()=>
   const studio=createCreativeStudio({
     stageEl:document.querySelector('main'),getStage:()=>null,getTime:()=>0,
     getState:()=>state,getDoc:()=>({raw}),getDuration:()=>raw.duration,
-    onCommitDoc:next=>{raw=next},onPreviewDoc:next=>{preview=next}
+    onCommitDoc:(next:typeof raw)=>{raw=next},onPreviewDoc:next=>{preview=next}
   })
   try{
     studio.setActive(true)

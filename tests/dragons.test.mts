@@ -22,7 +22,7 @@ function built(state){
   root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   const copies=m=>m.geometry.instanceCount<1e9?m.geometry.instanceCount??1:1
   const out={draws:meshes.length,names:meshes.map(m=>m.name),vertices:meshes.reduce((n,m)=>n+m.geometry.attributes.position.count*copies(m),0),
-    print:JSON.stringify(meshes.map(m=>[m.name,copies(m),...['seat','trait'].map(k=>m.geometry.attributes[k]?Array.from(m.geometry.attributes[k].array.slice(0,200),x=>+x.toFixed(4)).join():'')])),picture:root.userData.picture}
+    print:JSON.stringify(meshes.map(m=>[m.name,copies(m),...['seat','trait'].map(k=>m.geometry.attributes[k]?Array.from(m.geometry.attributes[k].array.slice(0,200),(x:number)=>+x.toFixed(4)).join():'')])),picture:root.userData.picture}
   tick.dispose()
   return out
 }

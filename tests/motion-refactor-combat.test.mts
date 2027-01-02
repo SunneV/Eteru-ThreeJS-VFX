@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -106,7 +106,7 @@ test('sparks replace the pending GPU range after a seek and respect pool capacit
 test('a moving endpoint still invalidates a ribbon sampled at the same timestamp',t=>{
   const group=new T.Group(),ribbon=strip(group,colors,1,8)
   t.after(()=>disposeTree(group))
-  const pos=ribbon.mesh.geometry.attributes.position
+  const pos=ribbon.mesh.geometry.attributes.position as import('three').BufferAttribute
   let anchor=1
   const sample=(u,a,b)=>{a.set(u,1.13,0);b.set(u,u===1?anchor:1,3)}
   ribbon.draw(.4,.8,sample)
@@ -199,7 +199,7 @@ test('standalone impact and overlay owners detach only their own subtree and rel
   const overlay=createBarrierOverlay(parent,barrierCatalog.find(e=>!e.native).id)
   const releases=new Map()
   parent.traverse((node:RenderNode)=>{
-    for(const asset of [node.geometry,node.material,node.isInstancedMesh?node:null]){
+    for(const asset of [node.geometry,node.material,node.isInstancedMesh?node:null] as DisposeSource[]){
       if(!asset||releases.has(asset))continue
       releases.set(asset,0)
       asset.addEventListener('dispose',()=>releases.set(asset,releases.get(asset)+1))

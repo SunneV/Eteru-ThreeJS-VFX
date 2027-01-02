@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {parseHTML} from 'linkedom'
 import {buildGraphModel,createNodeGraphDrawer} from '../src/ui/nodeGraph.js'
 
-const scene={
+const scene:import('../src/core/editorPorts.js').Project={
   level:'scene',name:'Trial',duration:10,
   stage:{preset:'meadow'},
   actors:[

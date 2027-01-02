@@ -8,14 +8,14 @@ function grow(source){
 
 // Indexed triangles use one UV pair per position. Estimate capacity for
 // each seeded feature and grow on demand when a preset exceeds it.
-export class HighlandBatch {
+export class HighlandBatch<Output=T.Mesh> {
   declare positions:Float32Array
   declare uv:Float32Array
   declare indices:Uint32Array
-  declare addMesh:(name:string,geometry:T.BufferGeometry,material:T.Material)=>T.Mesh
+  declare addMesh:(name:string,geometry:T.BufferGeometry,material:T.Material)=>Output
   count=0
   indexCount=0
-  constructor(addMesh:HighlandBatch['addMesh'],capacity:number){
+  constructor(addMesh:HighlandBatch<Output>['addMesh'],capacity:number){
     this.addMesh=addMesh
     this.positions=new Float32Array(capacity*3)
     this.uv=new Float32Array(capacity*2)

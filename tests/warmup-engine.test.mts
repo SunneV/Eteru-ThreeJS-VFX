@@ -10,7 +10,7 @@ import {stagePlayback} from '../src/engine/stagePlayback.js'
 
 interface WarmupState {
   quality?:string
-  fx?:unknown
+  fx?:{dispose():void,group:Group}
   cold?:boolean
   prepareSelection?:(...args:never[])=>unknown
   warming?:boolean

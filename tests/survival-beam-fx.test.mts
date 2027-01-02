@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -126,10 +126,10 @@ test('maximum concurrent beams and waves retain every attack and release the ent
     beams:Array.from({length:MAX_BEAMS},(_,i)=>({...beam(i),evolved:true})),
     aetherWaves:Array.from({length:MAX_WAVES},(_,i)=>({...wave(i),source:'wave',evolved:true}))
   }
-  const resources=new Set()
+  const resources=new Set<DisposeSource>()
   scene.traverse((n:RenderNode)=>{
     if(n.isMesh)resources.add(n.geometry).add(n.material)
-    if(n.isInstancedMesh)resources.add(n)
+    if(n.isInstancedMesh)resources.add(n as import('three').InstancedMesh)
   })
   let released=0
   for(const resource of resources)resource.addEventListener('dispose',()=>released++)

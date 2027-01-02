@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -140,10 +140,10 @@ test('all orbit shuriken share a draw, retain upgraded size and release all owne
   actors.syncOrbitBlades([])
   assert.equal(batch.visible,false)
   actors.syncEnemies(entries.map((name,i)=>enemy(i,name)),.3)
-  const resources=new Set()
+  const resources=new Set<DisposeSource>()
   scene.traverse((n:RenderNode)=>{
     if(n.isMesh){
-      for(const obj of [n.geometry,n.material,n.isInstancedMesh?n:null]){
+      for(const obj of [n.geometry,n.material,n.isInstancedMesh?n as import('three').InstancedMesh:null]){
         if(obj&&!obj.userData?.shared)resources.add(obj)
       }
     }

@@ -31,7 +31,7 @@ export interface RockImpact {
   power:number
   through:boolean
 }
-interface DebrisRock {
+export interface DebrisRock {
   id?:number
   x:number
   y?:number

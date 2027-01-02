@@ -8,8 +8,9 @@ import {armorSpray} from '../src/starfield/impacts.js'
 
 function fixture(density=1,seed=12){
   const root=new Group(),group=new Group()
-  const actor={group,fieldId:5017,radii:new Vector3(4,2,3),
+  const baseActor={group,fieldId:5017,radii:new Vector3(4,2,3),
     unit:{id:1,key:'anvil',velocity:3,heading:Math.PI*.5,climb:.2,deadAt:7}}
+  const actor:typeof baseActor & {unit:{hp?:number,faults?:Record<string,number>,repair?:{live:boolean,focus:string}}}=baseActor
   const sparks=createSparks(root,seed,{density})
   const mesh:RenderNode=root.children[0]
   const shot={seed:16,actor,point:new Vector3(4,0,0),contact:2,split:1,size:1}

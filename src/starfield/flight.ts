@@ -10,6 +10,7 @@ import {flightDeck} from './squadrons.js'
 import {angleTo,bearing,clamp,degrees,distance,wrap} from './tactics.js'
 
 interface FlightState {
+  flashAt?:number
   batteryPower?:number
   lock?:{gun:unknown,at:number,seconds:number,x:number,y:number,z:number}
   inbound?:boolean

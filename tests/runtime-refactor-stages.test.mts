@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
@@ -33,7 +33,7 @@ test('pillars reuse local geometry, keep separate pivots, and dispose every inst
 
 test('a moonlit hall releases every retained glass, shaft, pool and slate texture once',()=>{
   const stage=createDungeonHall({mood:'moonlit',hallScale:1.55})
-  const maps=new Set(),materials=new Set(),geometries=new Set()
+  const maps=new Set<DisposeSource>(),materials=new Set<DisposeSource>(),geometries=new Set<DisposeSource>()
   stage.group.traverse((o:RenderNode)=>{
     if(!o.material?.map)return
     maps.add(o.material.map)

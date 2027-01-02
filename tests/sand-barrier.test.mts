@@ -55,7 +55,7 @@ test('stone and translucent panels share one indexed grid, including a split at 
       assert.ok(flow.instanceCount>4000)
       if(!lod)original=flow.instanceCount
       else assert.ok(flow.instanceCount<.5*original)
-      const arrays=new Set()
+      const arrays=new Set<import('three').TypedArray>()
       group.traverse((o:RenderNode)=>{
         if(!o.geometry)return
         for(const v of Object.values<import('three').BufferAttribute>(o.geometry.attributes))arrays.add(v.array)

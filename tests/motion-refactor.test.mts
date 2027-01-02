@@ -28,9 +28,9 @@ test('editing a sampled joint never mutates the procedural defaults or other pos
   for(const clip of MOTION_CLIPS){
     const sample=()=>solvePose([{clip,at:[0,1]}],.47)
     const a=sample(),b=sample()
-    for(const rotation of Object.values(a.bones))rotation.fill(100)
+    for(const rotation of Object.values<number[]>(a.bones))rotation.fill(100)
     assert.deepEqual(sample(),b,clip)
-    for(const rotation of Object.values(b.bones))assert.ok(!rotation.includes(100),clip)
+    for(const rotation of Object.values<number[]>(b.bones))assert.ok(!rotation.includes(100),clip)
   }
 })
 

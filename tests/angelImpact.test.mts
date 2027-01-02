@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -37,7 +37,7 @@ function setup(compact=false){
 test('the first warning, hot contact, airborne debris and cooling fissures replay exactly on random seeks',()=>{
   const {scene,sample,impact,mesh}=setup()
   assert.deepEqual(sample(-1),[])
-  const snapshots=[-.19,.005,.17,.4,.82,1.11].map(t=>[t,sample(t)])
+  const snapshots=[-.19,.005,.17,.4,.82,1.11].map(t=>[t,sample(t)] as const)
   assert.ok(snapshots.every(([,v])=>v.length>0))
   assert.equal(snapshots[0][1].some(row=>row.name==='Solar column'),false)
   assert.ok(snapshots[2][1].some(row=>row.name==='Ejected basalt'))
@@ -49,10 +49,10 @@ test('the first warning, hot contact, airborne debris and cooling fissures repla
   }
   const pos=mesh('Angelic Strike impact').position
   assert.deepEqual(pos.toArray(),[point.x,STUDIO_FLOOR_Y+.033,point.z])
-  const resources=new Set()
+  const resources=new Set<DisposeSource>()
   scene.traverse((o:RenderNode)=>{
     if(o.geometry){resources.add(o.geometry);resources.add(o.material)}
-    if(o.isInstancedMesh)resources.add(o)
+    if(o.isInstancedMesh)resources.add(o as import('three').InstancedMesh)
   })
   for(const resource of resources)resource.addEventListener('dispose',()=>resources.delete(resource))
   impact.dispose()

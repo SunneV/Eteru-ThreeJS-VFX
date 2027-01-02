@@ -12,7 +12,7 @@ test('both scale emissions keep seeded flight samples in the six-point particle 
     try{
       fx.update(state.duration*.57,[0,0])
       let emitter
-      fx.group.traverse(o=>{if(o.isMesh&&o.material?.uniforms?.uAir&&o.material?.uniforms?.uMargin)emitter=o})
+      fx.group.traverse((o:import('../src/core/renderNode.js').RenderNode)=>{if(o.isMesh&&o.material?.uniforms?.uAir&&o.material?.uniforms?.uMargin)emitter=o})
       assert.ok(emitter)
       const {geometry,material}=emitter
       const first=volumeSource(emitter,material,geometry.instanceCount)

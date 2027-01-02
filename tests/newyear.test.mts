@@ -108,7 +108,7 @@ for(const {id,kind,part,when,hits} of show){
       const take=built(stateOf(id,{lod})),{tick,meshes}=take
       for(const t of moments)assert.doesNotThrow(()=>tick(t,.4,-.2),kind+' at '+t)
       assert.ok(meshes.length>0&&meshes.length<=12,meshes.length+' draws: '+meshes.map(m=>m.name).join(', '))
-      for(const m of meshes)for(const [name,{array}] of Object.entries(m.geometry.attributes))assert.ok(array.every(Number.isFinite),m.name+' '+name)
+      for(const m of meshes)for(const [name,{array}] of Object.entries<import('three').BufferAttribute>(m.geometry.attributes))assert.ok(array.every(Number.isFinite),m.name+' '+name)
       // A number that went wrong in the script would stand in the text of a shader.
       for(const {name,material} of meshes)for(const text of [material.vertexShader,material.fragmentShader])
         assert.doesNotMatch((text??'').replace(/\/\/.*/g,''),/NaN|Infinity|undefined/,name)
@@ -124,14 +124,14 @@ for(const {id,kind,part,when,hits} of show){
 
   test(entry.short+': any second can be asked for, in any order',()=>{
     const take=built(stateOf(id,{lod:2})),{tick,root}=take,seen=moments.map(t=>{tick(t);return inputs(take)})
-    for(const i of moments.keys().toArray().reverse()){tick(moments[i]);assert.equal(inputs(take),seen[i],kind+' at '+moments[i])}
+    for(const i of [...moments.keys()].reverse()){tick(moments[i]);assert.equal(inputs(take),seen[i],kind+' at '+moments[i])}
     tick(when.blow+.1)
     assert.ok(root.userData.light?.intensity>0,'its blow lights the stage')
     take.free()
   })
 
   test(entry.short+': the seed changes what the editor says it changes',()=>{
-    const plans=seeds.map(part.plan),pictures=new Set(plans.map(p=>JSON.stringify(p)))
+    const plans=seeds.map(seed=>part.plan(seed)),pictures=new Set(plans.map(p=>JSON.stringify(p)))
     assert.equal(pictures.size,seeds.length)
     assert.equal(JSON.stringify(part.plan(77)),JSON.stringify(part.plan(77)))
     const claims=Object.entries<number|true|number[]>(controlsOf(entry).seedPlan(entry))
@@ -148,7 +148,7 @@ for(const {id,kind,part,when,hits} of show){
   })
 
   test(entry.short+': it frees everything it built',()=>{
-    const take=built(stateOf(id,{lod:2})),held=new Set(),count=take.meshes.length
+    const take=built(stateOf(id,{lod:2})),held=new Set<{type:string}>(),count=take.meshes.length
     for(const {geometry,material} of take.meshes)for(const thing of [geometry,material,...Object.values<import('three').IUniform>(material.uniforms??{}).map(u=>u.value).filter(v=>v?.isTexture)])
       if(!thing.userData?.shared&&!held.has(thing)){held.add(thing);thing.addEventListener('dispose',()=>held.delete(thing))}
     assert.ok(held.size>count)
@@ -202,8 +202,8 @@ test('any year burns, and its wishes can stay away',()=>{
   const prints=new Set()
   for(const number of [0,7,476,1111,1999,2027,2028,9999]){
     const take=built(stateOf(4965,{lod:2,year:number})),{meshes}=take
-    assert.ok(meshes.every(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),number)
-    prints.add(JSON.stringify(meshes.map(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).map(a=>a.array.reduce((s,x,i)=>s+x*(i%97+1),0)))) +
+    assert.ok(meshes.every(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),String(number))
+    prints.add(JSON.stringify(meshes.map(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).map(a=>Array.prototype.reduce.call(a.array,(s:number,x:number,i:number)=>s+x*(i%97+1),0)))) +
       JSON.stringify(meshes.map(m=>Object.values<import('three').IUniform>(m.material.uniforms).filter(u=>u.value?.isTexture).map(u=>u.value.image.data.reduce((s,x,i)=>s+x*(i%97+1),0)))))
     take.free()
   }

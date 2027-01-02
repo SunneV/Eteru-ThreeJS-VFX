@@ -17,7 +17,7 @@ function lane({key='shrike',speed,place=12,rock={}}:{key?:string,speed?:number,p
   const b=battleFor(campaign({ship:key,ships:[key],auto:false}),0)
   const [pilot,foe]=b.units
   const baseStone={id:0,x:0,y:0,z:0,vx:0,vz:0,hp:3,radius:3,...rock}
-  const stone:typeof baseStone & {struck?:number,cuts?:Record<string,number>[]}=baseStone
+  const stone:typeof baseStone & {struck?:number,cuts?:import('../src/starfield/battle.js').DebrisRock['cuts']}=baseStone
   pilot.x=-place
   pilot.velocity=speed??pilot.spec.speed
   pilot.throttle=pilot.velocity/pilot.spec.speed
@@ -296,7 +296,7 @@ test('a glancing rock hits the field at the true contact, even across a sector b
   for(const [key,x,z,stone] of [
     ['shrike',4.42687,2.67086,false],['meridian',8.09458,5.52515,false],
     ['shrike',4.251495,2.555341,true],['meridian',7.917933,5.320955,true]
-  ]){
+  ] as const){
     for(const offline of [null,0,1]){
       const {b,pilot}=lane({key,place:0,speed:2,rock:{x,z,stone,hp:6,phase:0,spin:stone?.03:0}})
       b.time=.25

@@ -26,7 +26,7 @@ const snapshotGroup=group=>{
       }
     }
     const posAttr=o.geometry?.attributes?.position
-    const posSample=posAttr?Array.from(posAttr.array.slice(0,Math.min(18,posAttr.array.length)),n=>+n.toFixed(5)):null
+    const posSample=posAttr?Array.from(posAttr.array.slice(0,Math.min(18,posAttr.array.length)),(n:number)=>+n.toFixed(5)):null
     out.push({
       name:o.name,
       visible:o.visible,

@@ -57,7 +57,7 @@ test('each mirrored cut keeps its vertical direction, thrust line, contact and b
 
 test('the wrist leads the blade and only a solid contact interrupts the follow-through',t=>{
   for(const variant of swords){
-    const result={}
+    const result:Record<string,{hero:number,enemy:number}>={}
     for(const defense of ['hit','guard','evade']){
       const {plan,sample}=scene(t,variant,{count:1,defenses:[defense]})
       const b=plan.beats[0],{contact:at,heading}=plan.events[0]

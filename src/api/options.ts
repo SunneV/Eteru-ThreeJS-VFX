@@ -13,6 +13,23 @@ export interface InstanceOptions {
   lod?:number
 }
 
+export interface RasterRequest {
+  times:number[]
+  width:number
+  height:number
+  transparent:boolean
+  settings:Settings
+  doc?:ExportOptions['doc']
+  [key:string]:unknown
+}
+
+export interface GeometryRequest {
+  settings:Settings
+  doc?:ExportOptions['doc']
+  geometry:unknown
+}
+
+export type GeometryRenderer=(request:GeometryRequest)=>unknown
 export interface ExportOptions extends InstanceOptions {
   doc?:{name?:string,level?:string,[key:string]:unknown}
   template?:string
@@ -26,7 +43,7 @@ export interface ExportOptions extends InstanceOptions {
   robloxMode?:string
   range?:readonly number[]|{from:number,to:number}
   loop?:boolean
-  frames?:(request:{times?:number[],width?:number,height?:number,[key:string]:unknown})=>unknown
+  frames?:((request:RasterRequest)=>unknown)|GeometryRenderer
   columns?:number
   size?:number
   interpolate?:boolean

@@ -20,9 +20,9 @@ function built(state){
   tick(state.duration*.3,0,0)
   root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   const vertices=meshes.reduce((n,m)=>n+m.geometry.attributes.position.count*(m.geometry.instanceCount<1e9?m.geometry.instanceCount??1:1),0)
-  const numbers=u=>typeof u==='number'?+u.toFixed(5):ArrayBuffer.isView(u)||Array.isArray(u)?Array.from(u,numbers):u?.isColor?u.getHex():u?.isVector4||u?.isVector3||u?.isVector2?u.toArray():null
+  const numbers=u=>typeof u==='number'?+u.toFixed(5):ArrayBuffer.isView(u)||Array.isArray(u)?Array.from(u as ArrayLike<number>,numbers):u?.isColor?u.getHex():u?.isVector4||u?.isVector3||u?.isVector2?u.toArray():null
   const print=meshes.map(m=>[m.name,m.geometry.instanceCount<1e9?m.geometry.instanceCount:1,
-    ...['seat','trait'].map(k=>m.geometry.attributes[k]?Array.from(m.geometry.attributes[k].array.slice(0,400),x=>+x.toFixed(4)).join():''),
+    ...['seat','trait'].map(k=>m.geometry.attributes[k]?Array.from(m.geometry.attributes[k].array.slice(0,400),(x:number)=>+x.toFixed(4)).join():''),
     JSON.stringify(Object.entries<import('three').IUniform>(m.material.uniforms??{}).map(([k,v])=>[k,numbers(v.value)]))])
   const out={draws:meshes.length,vertices,print:JSON.stringify(print),light:JSON.stringify(root.userData.light),names:meshes.map(m=>m.name)}
   tick.dispose()
@@ -151,7 +151,7 @@ test('the lit tree can stand behind another effect without its greeting and flyi
 })
 
 test('wind and lamps of the tree run on while its story is held',()=>{
-  const state=stateOf(wonders.findIndex(w=>w.form==='evergreen'),{lod:2}),root=new Group(),tick=forms.evergreen(root,state,{alone:false}),clocks=new Set()
+  const state=stateOf(wonders.findIndex(w=>w.form==='evergreen'),{lod:2}),root=new Group(),tick=forms.evergreen(root,state,{alone:false}),clocks=new Set<import('three').IUniform<number>>()
   root.traverse((o:RenderNode)=>{const u=o.material?.uniforms;if(u?.beyond)clocks.add(u.beyond);if(/live\(t\)/.test(o.material?.vertexShader??''))assert.ok(u.beyond,o.name)})
   assert.equal(clocks.size,1,'one clock for everything that lives')
   tick.beyond(7.5)

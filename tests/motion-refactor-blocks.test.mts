@@ -31,7 +31,7 @@ test('forged parts keep all authored bones and independent identity padding at m
       const mesh:RenderNode=group.children[0]
       const frames=mesh.material.uniforms.frames.value
       const body=mesh.geometry.attributes.metalPart
-      const used=new Set()
+      const used=new Set<number>()
       for(let i=0;i<body.count;i++)used.add(body.getX(i))
       assert.equal(used.size,bones)
       assert.equal(Math.max(...used),bones-1)

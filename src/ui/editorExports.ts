@@ -12,7 +12,7 @@ import {applyLook} from './profiles.js'
 import {collectDocKinds} from './editorDocument.js'
 import {saveProject,saveDocument,saveFrame,saveModule,saveSheet,saveOffline,recordClip} from '../export/mediaFiles.js'
 
-export function activeCapture({combat,currentDoc},positionInCycle){
+export function activeCapture<Capture=never>({combat,currentDoc}:{combat?:{capture:Capture},currentDoc?:{raw:{name?:string}}},positionInCycle:()=>number){
   if(combat)return combat.capture
   if(!currentDoc)return null
   const name=currentDoc.raw.name||'Composition'

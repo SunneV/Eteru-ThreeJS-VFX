@@ -25,7 +25,7 @@ export async function serve({directory,workspace}:{directory?:string,workspace?:
   const child=spawn(process.execPath,[path.join(root,'scripts','serve.mjs')],{cwd:root,env,stdio:['ignore','pipe','pipe'],windowsHide:true})
   let errors=''
   child.stderr.on('data',d=>{errors=(errors+d).slice(-2000)})
-  const origin=await new Promise((resolve,reject)=>{
+  const origin=await new Promise<string>((resolve,reject)=>{
     let text=''
     const timer=setTimeout(()=>{
       child.kill()

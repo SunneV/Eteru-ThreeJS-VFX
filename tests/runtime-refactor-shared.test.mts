@@ -18,7 +18,7 @@ const settings=Object.freeze({
 })
 
 function contract(tools){
-  return Object.fromEntries(Object.entries(tools).filter(([,v])=>typeof v==='function').map(([key,v])=>[key,v.length]))
+  return Object.fromEntries(Object.entries(tools).filter((entry):entry is [string,Function]=>typeof entry[1]==='function').map(([key,v])=>[key,v.length]))
 }
 
 test('standalone renderers preserve extension tools, arity and stable cue ordering',t=>{

@@ -46,7 +46,7 @@ test('links and direct inputs enforce safe counts, valid colors and available ta
   assert.equal(planCombat(hostile).events.length,6*maxShots)
   const low=combatConfig({type:'__proto__',enemies:0,focus:-2,count:-1,shots:0,seed:-1,force:0})
   assert.deepEqual([low.type,low.enemies,low.focus,low.count,low.shots,low.force,low.seed],['wave',1,0,1,1,30,0])
-  assert.deepEqual(combatConfig({type:['slash'],motion:['dash'],colors:[['#010203']]}),combatConfig())
+  assert.deepEqual(Reflect.apply(combatConfig,undefined,[{type:['slash'],motion:['dash'],colors:[['#010203']]}]),combatConfig())
 })
 
 test('approach modes land at the planned stance and combos keep consecutive targets',()=>{

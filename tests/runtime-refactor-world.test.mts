@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -41,7 +41,7 @@ test('indexed batches grow through the 16-bit restart sentinel without losing tr
 test('the backdrop owns every highland material, the three shared maps and the dais',()=>{
   const scene=new T.Scene(),backdrop=createBackdrop(scene,{shadowMap:{}})
   const highlands=backdrop.selectWorld(true)
-  const all=new Set(),textures=new Set()
+  const all=new Set<DisposeSource>(),textures=new Set<DisposeSource>()
   for(const root of [highlands.group,backdrop.studio,backdrop.dais])root.traverse(o=>{
     if(!o.geometry)return
     all.add(o.geometry)

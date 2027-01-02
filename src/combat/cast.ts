@@ -38,7 +38,7 @@ function makeUnit(parent,name,style,weapon){
   // positions for callers that retain a launch or contact pose.
   const point=(key,out=new T.Vector3())=>(rig.sockets[key]??rig.sockets.origin).getWorldPosition(out)
   const baseUnit={rig,point,pose,torso}
-  const unit:typeof baseUnit & {backFrame?:unknown}=baseUnit
+  const unit:typeof baseUnit & {backFrame?:()=>{left:T.Vector3,right:T.Vector3,center:T.Vector3,quaternion:T.Quaternion}}=baseUnit
   function pose(clip,u,pos,yaw,options:{aim?:number[],reverse?:boolean,adjust?:unknown,deferWorld?:boolean}={}){
     motion.clip=clip
     motion.from=pos

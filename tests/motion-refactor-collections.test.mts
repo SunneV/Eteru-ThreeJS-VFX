@@ -66,7 +66,7 @@ test('disposing a print leaves the other surface of its footprint usable',()=>{
 })
 
 function materialsOf(group){
-  const materials=new Set()
+  const materials=new Set<import('three').Material>()
   group.traverse(o=>{if(o.material)materials.add(o.material)})
   return materials
 }

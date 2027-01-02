@@ -4,6 +4,11 @@ import type {
   InstancedBufferAttribute, MeshToonMaterial, MeshBasicMaterial
 } from 'three'
 
+/** Shared event exposed by textures, meshes, materials and geometries. */
+export interface DisposeSource {
+  addEventListener(event:'dispose',listener:()=>void):void
+}
+
 // A scene traversal can visit groups, lights and renderables. These capabilities
 // are optional. Inspect the flags or the attribute before using it on a new node.
 // Array-backed and interleaved attributes share accessors, but have different

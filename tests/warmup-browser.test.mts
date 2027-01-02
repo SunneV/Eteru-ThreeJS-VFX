@@ -7,6 +7,10 @@ import {launch,serve} from '../scripts/cdp.mjs'
 const options={skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:180000}
 
 // Count the actual preview context only. A thumbnail can have its own canvas.
+declare global {
+  interface Window {warmup:{links:number,maps:number,late:string[],phases:string[]}}
+}
+
 function observe(){
   const stats=window.warmup={links:0,late:[],maps:0,phases:[]}
   const proto=WebGL2RenderingContext.prototype

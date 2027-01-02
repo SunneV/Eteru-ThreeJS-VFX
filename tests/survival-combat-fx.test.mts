@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -141,15 +141,15 @@ test('LOD always covers the entire volley and gives detailed slots to nearby sho
 
 test('impact burst buffers stay bounded, reset cleanly and release owned resources once',t=>{
   const {scene,fx,run,visible}=fixture(t)
-  const resources=new Set()
+  const resources=new Set<DisposeSource>()
   scene.traverse((node:RenderNode)=>{
-    if(node.isInstancedMesh)resources.add(node)
+    if(node.isInstancedMesh)resources.add(node as import('three').InstancedMesh)
     if(node.isMesh)resources.add(node.geometry).add(node.material)
   })
   let disposed=0
   for(const resource of resources)resource.addEventListener('dispose',()=>disposed++)
   function burst(count){
-    for(let i=0;i<count;i++)fx.orbImpact(i,2,1,-1,2,i%2)
+    for(let i=0;i<count;i++)fx.orbImpact(i,2,1,-1,2,Boolean(i%2))
     fx.sync(run,1,.04,2)
     return visible().length
   }

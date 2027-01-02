@@ -4,7 +4,8 @@ const palette=[
   '392a9a 7299ff e6faff','074e97 31d5ff eaffff','8347aa b295ff fef5ff',
   '973303 ffad31 fff6ca','064a56 25edc8 e7fff7','951735 ff4669 fff1c0'
 ]
-const rows=[
+type ElectricRow=[key:string,name:string,duration:number,tone:number,branches:number,voltage:number,width:number,description:string]
+const rows:ElectricRow[]=[
   ['summit','Summit thunderstorm',4.6,0,17,1.14,1,
     'Three successive lightning strokes descend from a charged cloud. Each leaves a luminous footprint.'],
   ['vertical','Vertical lightning',2.4,1,0,.87,.82,

@@ -6,7 +6,9 @@ const w=x=>S(x*PI), arch=x=>4*x*(1-x)
 const radial=(a,h,r)=>[C(a)*r,h,S(a)*r]
 const wall=(a,h,r)=>[C(a)*r,S(a)*r,h]
 // args: length ratio, azimuth, signed ordinal, stable random, side, index
-export const shapes={
+type Centerline=(u:number,a:number,q:number,b:number,side:number,index:number)=>number[]
+type Shape=[count:number,mode:number,halfWidth:number,path:Centerline]
+export const shapes:Record<string,Shape>={
   // Storm school. Vapor enters the kernel along curved inlets, while
   // short-lived compressed bolts follow a different ballistic envelope.
   dew:[39,5,.092,(u,a,q,b)=>radial(a+.37*S(u*5+q),(-2.31+4.41*b)*(1-u),.15+(2.2+q*.6)*P(1-u,1.52))],

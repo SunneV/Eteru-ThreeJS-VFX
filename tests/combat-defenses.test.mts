@@ -1,4 +1,4 @@
-import type {RenderNode} from '../src/core/renderNode.js'
+import type {DisposeSource,RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -74,7 +74,7 @@ test('beam holds its barrier until the end of the channel and fragments stay on 
   // The splinters are the pieces of the pane, not a second set of shapes.
   assert.equal(panel.geometry,shards.geometry)
   const disposed=[]
-  const owned=new Set()
+  const owned=new Set<DisposeSource>()
   root.traverse((obj:RenderNode)=>{if(obj.isMesh)owned.add(obj.geometry).add(obj.material)})
   for(const res of owned)res.addEventListener('dispose',()=>disposed.push(res))
   const u=panel.material.uniforms

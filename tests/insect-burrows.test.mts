@@ -29,7 +29,7 @@ test('burrow studies have distinct entry points and ordered close-ups inside the
 })
 
 function inspect(meshes){
-  const cells=new Set()
+  const cells=new Set<import('three').IUniform<unknown>>()
   let vertices=0
   for(const {name,geometry,material} of meshes){
     vertices+=geometry.attributes.position.count*geometry.instanceCount
