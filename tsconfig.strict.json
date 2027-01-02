@@ -15,6 +15,7 @@
     "src/catalog/searchBits.ts",
     "src/core/capabilities.ts", "src/core/renderNode.ts", "src/core/frameTypes.ts",
     "src/combat/options.ts", "src/api/options.ts",
-    "tests/search-pages.test.mts", "tests/index-window.test.mts", "tests/offline-package.test.mts"
+    "tests/search-pages.test.mts", "tests/index-window.test.mts", "tests/offline-package.test.mts",
+    "tests/compile.test.mts"
   ]
 }

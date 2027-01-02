@@ -20,43 +20,65 @@ function list(dir:string,files:string[]){
   }
 }
 
+function compileModule(file:string,force:boolean){
+  const dest=file.replace(source,'.$1js')
+  const previous=lstatSync(dest,{throwIfNoEntry:false})
+  if(previous){
+    if(!previous.isFile())throw Error('Unexpected output path '+dest)
+    // An editor or another checkout can leave a newer file at the public URL.
+    // Never serve that file silently or replace it when running with --force.
+    if(!readFileSync(dest,'utf8').endsWith(signature))throw Error('Unmanaged output '+dest)
+    if(!force&&previous.mtimeMs>=lstatSync(file).mtimeMs)return false
+  }
+  const js=erase(readFileSync(file,'utf8'),node=>{
+    throw Error(file+': unsupported TypeScript syntax at '+node.pos)
+  })
+  // Readers (the editor, a render worker) must see one complete module.
+  const temp=dest+'.'+process.pid+'.tmp'
+  writeFileSync(temp,js+signature,{flag:'wx'})
+  try{renameSync(temp,dest)}
+  catch(error){unlinkSync(temp);throw error}
+  return true
+}
+
 function compile(){
   const files:string[]=[]
   for(const dir of roots)list(dir,files)
   const entries=new Set(files)
+  const force=process.argv.includes('--force')
   let changed=0
-  for(const file of files){
-    if(!isSource(file))continue
-    const dest=file.replace(source,'.$1js')
-    const previous=lstatSync(dest,{throwIfNoEntry:false})
-    if(previous&&!previous.isFile())throw Error('Unexpected output path '+dest)
-    if(previous&&previous.mtimeMs>=lstatSync(file).mtimeMs&&!process.argv.includes('--force'))continue
-    if(previous&&!readFileSync(dest,'utf8').endsWith(signature))throw Error('Unmanaged output '+dest)
-    const js=erase(readFileSync(file,'utf8'),node=>{
-      throw Error(file+': unsupported TypeScript syntax at '+node.pos)
-    })
-    // Readers (the editor, a render worker) must see one complete module.
-    const temp=dest+'.'+process.pid+'.tmp'
-    writeFileSync(temp,js+signature,{flag:'wx'})
-    renameSync(temp,dest)
-    changed++
-  }
+  for(const file of files)if(isSource(file)&&compileModule(file,force))changed++
   for(const file of files){
     if(!output.test(file)||entries.has(file.replace(output,'.$1ts')))continue
     // Only prune our own outputs when a module was renamed or removed.
     if(readFileSync(file,'utf8').endsWith(signature))unlinkSync(file)
   }
   if(changed)console.error('Eteru VFX · compiled '+changed+' TypeScript modules')
+  return entries
 }
 
-compile()
+let entries=compile()
 if(process.argv.includes('--watch')){
-  let timer:NodeJS.Timeout
-  for(const dir of roots)watch(dir,{recursive:true},(_,file)=>{
-    if(file&&!isSource(file))return
+  // Avoid scanning all presets and tests on each save. Re-enumerate the
+  // tree for moves, new files, deletions and ambiguous directory events.
+  let timer:NodeJS.Timeout,rescan=false
+  const pending=new Set<string>()
+  function flush(){
+    try{
+      if(rescan)entries=compile()
+      else for(const file of pending)compileModule(file,true)
+    }catch(error){console.error(error)}
+    finally{rescan=false;pending.clear()}
+  }
+  for(const dir of roots)watch(dir,{recursive:true},(event,file)=>{
+    if(!file)rescan=true
+    else if(isSource(file)){
+      const name=join(dir,file)
+      if(!entries.has(name)||event==='rename')rescan=true
+      else pending.add(name)
+    }else if(event==='rename'&&!output.test(file)&&!file.endsWith('.tmp'))rescan=true
+    else return
     clearTimeout(timer)
-    timer=setTimeout(()=>{
-      try{compile()}catch(error){console.error(error)}
-    },80)
+    timer=setTimeout(flush,80)
   })
 }
