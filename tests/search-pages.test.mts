@@ -68,3 +68,38 @@ test('dense, sparse and duplicate ids retain the first occurrence and type',()=>
   assert.equal(idx.indexOf(-3),6)
   assert.equal(idx.indexOf(2),undefined)
 })
+
+test('one cached text result serves disjoint pages without leaking selection or array mutations',()=>{
+  const rows=Array.from({length:65540},(_,i)=>({id:i,name:'torch',family:i,role:i%2?'odd':'even'}))
+  const idx=createSearchIndex(rows,{getTaxonomy:e=>e,getText:e=>e.name})
+  const page=idx.page({query:'torch'},500,3)
+  page.items.length=0
+  assert.equal(page.total,rows.length)
+  assert.deepEqual(idx.page({query:'TORCH'},0,3).items,rows.slice(0,3))
+  assert.deepEqual(idx.page({query:'torch'},500,3).items,rows.slice(500,503))
+  assert.deepEqual(idx.page({query:'torch'},65533,10).items,rows.slice(65533))
+  assert.deepEqual(idx.page({query:'torch'},90000,10),{items:[],total:rows.length})
+  assert.deepEqual(idx.page({query:'torch'},12,0),{items:[],total:rows.length})
+  assert.deepEqual(idx.page({query:'torch',indices:[5,1,1]},0,2).items,[rows[5],rows[1]])
+  assert.deepEqual(idx.page({query:'torch',filters:{role:'odd'}},0,2).items,[rows[1],rows[3]])
+  assert.equal(idx.search({query:'torch',predicate:e=>e.id===7})[0],rows[7])
+  assert.equal(idx.page({query:'torch'},1,1).items[0],rows[1])
+  assert.equal(idx.search({query:'torch'}).length,rows.length)
+})
+
+test('mixed codes keep digits, non-Latin characters and punctuation in the final match',()=>{
+  const rows=['béam-17火','beam18火','be am17火','beam17水','beam19火','21火a','21火b']
+    .map((name,i)=>({name,id:100+i,family:Math.floor(i/2)}))
+  const idx=createSearchIndex(rows,{getTaxonomy:e=>e,getText:e=>e.name})
+  const initial=idx.page({},1,2)
+  assert.deepEqual(initial,{items:[rows[2],rows[4]],total:4})
+  initial.items.reverse()
+  assert.deepEqual(idx.page({},0,2).items,[rows[0],rows[2]])
+  assert.deepEqual(idx.search({query:'beam17火'}),[rows[0]])
+  assert.deepEqual(idx.search({query:'BEAM 18火'}),[rows[1]])
+  assert.deepEqual(idx.search({query:'beam17水'}),[rows[3]])
+  assert.deepEqual(idx.search({query:'21火b'}),[rows[6]])
+  assert.deepEqual(idx.search({query:'火'}),[rows[0],rows[2],rows[4],rows[6]])
+  assert.deepEqual(idx.search({query:'beam18水'}),[])
+  assert.deepEqual(idx.page({},2,3).items,[rows[4],rows[6]])
+})

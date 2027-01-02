@@ -52,10 +52,13 @@ function indexText(columns:Columns,stride:number,text:string,row:number){
 function candidatesFor(columns:Columns,words:string[]){
   const keys=new Set<number>()
   for(const word of words){
-    if(!/^[a-z]+$/.test(word))continue
-    if(word.length===1)keys.add(word.charCodeAt(0)-97)
-    for(let i=1;i<word.length;i++){
-      keys.add(pairKey(word.charCodeAt(i-1)-97,word.charCodeAt(i)-97))
+    // A code such as "beam17" still contains every adjacent pair in "beam".
+    // The full substring check below keeps digits and non-Latin text exact.
+    for(const run of word.match(/[a-z]+/g)??[]){
+      if(run.length===1)keys.add(run.charCodeAt(0)-97)
+      for(let i=1;i<run.length;i++){
+        keys.add(pairKey(run.charCodeAt(i-1)-97,run.charCodeAt(i)-97))
+      }
     }
   }
   let mask:Uint32Array|null=null
@@ -96,7 +99,8 @@ function wordMatcher(texts:string[]){
 // The editor's main path has no per-card callback or secondary filters.
 // Count the whole result, but only allocate cards inside the requested page.
 function matchingCards<Item>(items:readonly Item[],mask:Uint32Array,matches:Match|null,
-  families:ArrayLike<number>,seen:Uint32Array,stamp:number,start:number,end:number):Page<Item>{
+  families:ArrayLike<number>,seen:Uint32Array,stamp:number,start:number,end:number,
+  remember?:Uint32Array):Page<Item>{
   const out:Item[]=[]
   let total=0
   for(let block=0;block<mask.length;block++){
@@ -107,6 +111,7 @@ function matchingCards<Item>(items:readonly Item[],mask:Uint32Array,matches:Matc
       const family=families[i]
       if(seen[family]===stamp||(matches&&!matches(i)))continue
       seen[family]=stamp
+      if(remember&&total<remember.length)remember[total]=i
       if(total>=start&&total<end)out.push(items[i])
       total++
     }
@@ -121,6 +126,7 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
   const texts=new Array<string>(n)
   const columns:Columns=new Array(26+26*26),stride=Math.ceil(n/32)
   const facets=createFacets(n)
+  const firstInFamily:Item[]=[]
   // Most published IDs are contiguous. Row + 1 reserves zero for a missing ID.
   const dense=new Uint32Array(n+1),other=new Map<number|string,number>()
   function indexOf(id:number|string){
@@ -139,12 +145,17 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
     texts[i]=folded
     indexText(columns,stride,folded,i)
     facets.add(i,t,getGroupKey?getGroupKey(entry):t.family)
+    if(facets.family.ids.size>firstInFamily.length)firstInFamily.push(entry)
   }
 
   const families=facets.family.codes,familyCount=facets.family.ids.size
   const seen=new Uint32Array(familyCount)
   const matcher=wordMatcher(texts)
-  let epoch=0,all:Item[]|undefined,active=false
+  let epoch=0,active=false
+  // The UI can request the same results again for a new page or preview.
+  // Retain row numbers for one exact text query, at most 256 KiB. Never
+  // derive a longer query from these rows: it can select different siblings.
+  let lastQuery='',lastTotal=0,lastRows:Uint32Array|undefined
 
   function page({query='',filters={},deduplicate=true,indices=null,predicate=null}:SearchOptions<Item>={},
     offset=0,limit=Infinity):Page<Item>{
@@ -162,7 +173,16 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
     const constraints=selected
     const unfiltered=!q&&!constraints.length&&!indices&&!predicate
     if(unfiltered&&!deduplicate)return {items:items.slice(start,end),total:n}
-    if(unfiltered&&all)return {items:all.slice(start,end),total:all.length}
+    if(unfiltered)return {items:firstInFamily.slice(start,end),total:familyCount}
+
+    const reuse=!!q&&deduplicate&&!constraints.length&&!indices&&!predicate&&!active
+    if(reuse&&q===lastQuery&&lastRows){
+      const stop=Math.min(end,lastTotal)
+      if(start>=stop||stop<=lastRows.length){
+        for(let i=start;i<stop;i++)out.push(items[lastRows[i]])
+        return {items:out,total:lastTotal}
+      }
+    }
 
     const words=q?q.split(/\s+/).filter(Boolean):[]
     let mask=candidatesFor(columns,words)
@@ -177,7 +197,12 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
     if(!nested&&++epoch===0xffffffff){seen.fill(0);epoch=1}
     const stamp=nested?1:epoch
     if(mask&&deduplicate&&!constraints.length&&!predicate&&!indices){
-      return matchingCards(items,mask,matches,families,stamps,stamp,start,end)
+      if(!reuse)return matchingCards(items,mask,matches,families,stamps,stamp,start,end)
+      lastRows??=new Uint32Array(Math.min(familyCount,65536))
+      const page=matchingCards(items,mask,matches,families,stamps,stamp,start,end,lastRows)
+      lastQuery=q
+      lastTotal=page.total
+      return page
     }
     let total=0
     function visit(i:number){
@@ -215,7 +240,6 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
       }else for(let i=0;i<n;i++)visit(i)
     }finally{active=nested}
 
-    if(unfiltered&&start===0&&end>=total)all=out.slice()
     return {items:out,total}
   }
 
