@@ -89,7 +89,7 @@ test('Tune exposes seven named toggle buttons with exactly one selected',()=>{
       range:()=>'',encounter:undefined,span:3
     })
     const {document}=parseHTML('<html><body>'+panel+'</body></html>')
-    const buttons=[...document.querySelectorAll('[data-act^="payload:"]')]
+    const buttons=[...document.querySelectorAll<HTMLElement>('[data-act^="payload:"]')]
     assert.deepEqual(buttons.map((b:HTMLElement)=>b.dataset.act),payloadTypes.map(k=>'payload:'+k))
     assert.ok(buttons.every((b:HTMLElement)=>b.title&&b.querySelector('svg path')))
     assert.deepEqual(buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map((b:HTMLElement)=>b.dataset.act),['payload:'+payload])

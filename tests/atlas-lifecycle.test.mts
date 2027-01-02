@@ -47,8 +47,8 @@ function observe(){
   const observers=new Set()
   window.loads=window.ticks=window.disposals=window.resets=0
   window.ResizeObserver=class extends ResizeObserver{
-    observe(node){observers.add(this);super.observe(node)}
-    disconnect(){observers.delete(this);super.disconnect()}
+    override observe(node){observers.add(this);super.observe(node)}
+    override disconnect(){observers.delete(this);super.disconnect()}
   }
   window.resources=()=>({loads:window.loads,disposals:window.disposals,ticks:window.ticks,resets:window.resets,
     observers:observers.size,programs:window.__vfxProbe.programs()})

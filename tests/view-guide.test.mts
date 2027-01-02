@@ -87,7 +87,7 @@ test('the guide points at visible areas only, names bare icons and closes again'
 test('a small screen shows one note at a time',context=>{
   const {document,guide,press}=mount(context,{width:390,height:844})
   guide.open()
-  const shown=()=>[...document.querySelectorAll('.guideNote')].filter((node:HTMLElement)=>!node.hidden).map((node:HTMLElement)=>node.dataset.note)
+  const shown=()=>[...document.querySelectorAll<HTMLElement>('.guideNote')].filter((node:HTMLElement)=>!node.hidden).map((node:HTMLElement)=>node.dataset.note)
   assert.ok(document.querySelector('#viewGuide').classList.contains('single'))
   assert.deepEqual(shown(),['0'])
   press('ArrowRight')

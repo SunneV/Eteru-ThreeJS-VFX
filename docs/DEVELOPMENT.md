@@ -26,7 +26,7 @@ For a shared site use [Docker](docker.md). The web distribution is static. Local
 
 Edit the TypeScript file, including for tests. Keep the emitted extension in import specifiers, worker URLs and integrations. The [compiler](../tools/compile.mts) strips erasable TypeScript syntax and writes adjacent, ignored ESM files. This preserves existing URLs, embedded shader code and unbundled examples. `npm ci`, `npm test`, `npm run dev`, `npm run mcp` and `npm run build` compile automatically. Use `npm run compile` before running an individual script directly. Use `npm run compile -- --force` to regenerate all managed outputs.
 
-The project-wide [configuration](../tsconfig.json) checks every first-party module. The [strict configuration](../tsconfig.strict.json) adds stricter checks to the catalog indexes, shared contracts, deployment and portable launcher. Extend that list as modules acquire complete boundary types. Keep external JavaScript under `vendor/` and maintain licenses when updating it.
+The [project configuration](../tsconfig.json) checks every first-party module, including callbacks, `this` bindings, overrides, side-effect imports and switch fallthrough. The [strict configuration](../tsconfig.strict.json) also requires explicit parameter types where inference is missing and checks nullability in the catalog indexes, ballistics, shared contracts, deployment and portable launcher. Extend that list as modules acquire complete boundary types. Keep external JavaScript under `vendor/` and maintain licenses when updating it.
 
 ## Search and load behavior
 

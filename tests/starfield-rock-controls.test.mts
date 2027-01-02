@@ -130,7 +130,7 @@ test('aiming at an imminent collision preserves the countdown, signal color and 
   const ctx=new Proxy({
     measureText:text=>({width:text.length*7}),
     fillText(text){labels.push(text)},
-    stroke(){arcs.push([this.strokeStyle,this.lineWidth])}
+    stroke(this:CanvasRenderingContext2D){arcs.push([this.strokeStyle,this.lineWidth])}
   },{get:(target,key)=>target[key]??(()=>{})})
   const sight=rockSight(ctx,lens)
   const clock=(collisionCourse(battle).t/.5).toFixed(1)+' s'

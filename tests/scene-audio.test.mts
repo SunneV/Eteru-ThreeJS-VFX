@@ -18,7 +18,7 @@ function audio(t,blocked=false){
     createBufferSource(){
       return {
         playbackRate:{},connect(){},disconnect(){},
-        start(_,offset){starts.push([offset,this.playbackRate.value,this.buffer.duration])},
+        start(this:AudioBufferSourceNode,_,offset){starts.push([offset,this.playbackRate.value,this.buffer.duration])},
         stop(){stops.push(true)}
       }
     }

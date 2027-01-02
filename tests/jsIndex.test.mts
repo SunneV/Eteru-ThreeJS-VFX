@@ -97,7 +97,7 @@ test('JS modal changes data, copies only matches, then selects the full source o
   assert.equal(parse(code.value)[0].id,4549)
   let saved,blob
   t.mock.method(URL,'createObjectURL',value=>{blob=value;return 'blob:test'})
-  t.mock.method(window.HTMLAnchorElement.prototype,'click',function(){saved=this.download})
+  t.mock.method(window.HTMLAnchorElement.prototype,'click',function(this:HTMLAnchorElement){saved=this.download})
   t.mock.method(globalThis,'setTimeout',()=>0)
   ;($('download') as HTMLElement).click()
   assert.equal(saved,'Eteru-VFX-effects.js')

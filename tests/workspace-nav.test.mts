@@ -9,13 +9,13 @@ import {SCENES} from '../src/catalog/scenes.js'
 test('Workspace navigation keeps Library and Random in the same order with one active tab',()=>{
   for(const key of ['effects','context','scenes','creative']){
     const {document}=parseHTML(workspaceNav(key))
-    const tabs=[...document.querySelectorAll('.wsTabs [data-act^="switch:"]')]
+    const tabs=[...document.querySelectorAll<HTMLElement>('.wsTabs [data-act^="switch:"]')]
     assert.deepEqual(tabs.map(b=>b.textContent),['Creative','VFX','Combat','Scenes','Eteru Game'])
     assert.deepEqual(tabs.map((b:HTMLElement)=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes','Eteru Game'])
     assert.equal(document.querySelectorAll('[aria-current]').length,1)
     assert.equal(document.querySelector<HTMLElement>('[aria-current]').dataset.act,'switch:'+key)
     assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru VFX/)
-    const [library,...rest]=document.querySelectorAll('.wsLibrary>button'),random=rest.find((b:HTMLElement)=>/random|roll/.test(b.dataset.act??b.dataset.battle)) as HTMLElement
+    const [library,...rest]=document.querySelectorAll<HTMLElement>('.wsLibrary>button'),random=rest.find((b:HTMLElement)=>/random|roll/.test(b.dataset.act??b.dataset.battle)) as HTMLElement
     assert.equal((rest[0] as HTMLElement).dataset.act==='panel:info',key==='effects')
     assert.match((library as HTMLElement).title,/library \(K\)/)
     assert.match(random.title,/Random .* \(L\)/)
@@ -26,7 +26,7 @@ test('Workspace navigation keeps Library and Random in the same order with one a
   assert.equal(surv.querySelector<HTMLElement>('[aria-current]').dataset.act,'switch:games')
   assert.ok(surv.querySelector('.wsSurvivalTag'))
   const {document}=parseHTML(sceneLooks())
-  assert.deepEqual([...document.querySelectorAll('[data-scene-look]')].map((b:HTMLElement)=>b.dataset.sceneLook),Object.keys(looks))
+  assert.deepEqual([...document.querySelectorAll<HTMLElement>('[data-scene-look]')].map((b:HTMLElement)=>b.dataset.sceneLook),Object.keys(looks))
 })
 
 test('Scene search, saved entries and random playback use the same filtered results',()=>{

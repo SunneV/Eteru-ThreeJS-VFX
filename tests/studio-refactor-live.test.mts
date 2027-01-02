@@ -26,7 +26,7 @@ function setup(prepareDocument=async value=>value){
     createStage(canvas){
       const stage={
         canvas,draw(){},resize(){},
-        configureDoc(value){this.name=value.name},
+        configureDoc(this:{name?:string},value){this.name=value.name},
         dispose(options){disposed.push({canvas,options})}
       }
       stages.push(stage)

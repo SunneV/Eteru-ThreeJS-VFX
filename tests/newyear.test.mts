@@ -199,12 +199,17 @@ test('every flag hangs clear over its greeting, and both fit into a square pictu
 })
 
 test('any year burns, and its wishes can stay away',()=>{
+  function checksum(data:ArrayLike<number>){
+    let sum=0
+    for(let i=0;i<data.length;i++)sum+=data[i]*(i%97+1)
+    return sum
+  }
   const prints=new Set()
   for(const number of [0,7,476,1111,1999,2027,2028,9999]){
     const take=built(stateOf(4965,{lod:2,year:number})),{meshes}=take
     assert.ok(meshes.every(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),String(number))
-    prints.add(JSON.stringify(meshes.map(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).map(a=>Array.prototype.reduce.call(a.array,(s:number,x:number,i:number)=>s+x*(i%97+1),0)))) +
-      JSON.stringify(meshes.map(m=>Object.values<import('three').IUniform>(m.material.uniforms).filter(u=>u.value?.isTexture).map(u=>u.value.image.data.reduce((s,x,i)=>s+x*(i%97+1),0)))))
+    prints.add(JSON.stringify(meshes.map(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).map(a=>checksum(a.array)))) +
+      JSON.stringify(meshes.map(m=>Object.values<import('three').IUniform>(m.material.uniforms).filter(u=>u.value?.isTexture).map(u=>checksum(u.value.image.data)))))
     take.free()
   }
   assert.equal(prints.size,8,'two years look the same')

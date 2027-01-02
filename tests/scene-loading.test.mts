@@ -93,7 +93,7 @@ test('opening a card fetches only its scene and late responses cannot replace a 
   const dialog=document.querySelector('main')
   const pending=[],original=globalThis.fetch
   t.after(()=>{globalThis.fetch=original})
-  globalThis.fetch=(path,{signal})=>new Promise<Response>(resolve=>pending.push({path,signal,resolve}))
+  globalThis.fetch=(path,{signal}:RequestInit={})=>new Promise<Response>(resolve=>pending.push({path,signal,resolve}))
   const library=createSceneEffects({dialog,esc:String,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html}})
   const first=library.open(SCENES[0].id)
   assert.deepEqual(pending.map(x=>x.path),['./'+SCENES[0].file])

@@ -109,7 +109,7 @@ async function exercise(){
   const restored=location.search,fleet=q('#combatStudio header b').textContent
   const mistVisible=button('mist').getClientRects().length!==0
   click('examples')
-  const plans=Object.fromEntries([...document.querySelectorAll('.cbPlan')].map((button:HTMLElement)=>
+  const plans=Object.fromEntries([...document.querySelectorAll<HTMLElement>('.cbPlan')].map((button:HTMLElement)=>
     [button.dataset.battle.split(':')[1],button.querySelector('b').textContent]))
   click('deployment:line')
   click('page:2')

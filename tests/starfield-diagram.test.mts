@@ -47,10 +47,10 @@ function canvas(){
   }
   const baseCtx={
     save(){},restore(){},translate(){},scale(){},setLineDash(){},
-    stroke(path){strokes.push({path,color:this.strokeStyle,width:this.lineWidth})},
-    fill(path){fills.push({path,color:this.fillStyle})},
+    stroke(this:CanvasRenderingContext2D,path){strokes.push({path,color:this.strokeStyle,width:this.lineWidth})},
+    fill(this:CanvasRenderingContext2D,path){fills.push({path,color:this.fillStyle})},
     fillText(label,x,y,w){texts.push({label,x,y,w})},
-    drawImage(sheet,x,y,width,height){this.projected={sheet,x,y,width,height}}
+    drawImage(this:DiagramCanvas,sheet,x,y,width,height){this.projected={sheet,x,y,width,height}}
   }
   const ctx:typeof baseCtx & DiagramCanvas=baseCtx
   return {ctx,sheets,fills,texts,strokes,...createDiagram({Path,makeSurface})}

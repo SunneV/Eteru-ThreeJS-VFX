@@ -126,7 +126,7 @@ test('the preview is initially muted and recording uses an isolated stereo sourc
   t.after(()=>{globalThis.AudioContext=ctx})
   Object.assign(globalThis,{AudioContext:class{
     resume(){}
-    createBufferSource(){return {connect(){},disconnect(){},playbackRate:{},start(){assert.equal(this.playbackRate.value,1.75);startCount++},stop(){stopCount++}}}
+    createBufferSource(){return {connect(){},disconnect(){},playbackRate:{},start(this:AudioBufferSourceNode){assert.equal(this.playbackRate.value,1.75);startCount++},stop(){stopCount++}}}
     createBuffer(channels,length,hz){assert.equal(channels,2);return {copyToChannel(values){assert.equal(values.length,length)}}}
     createMediaStreamDestination(){return {stream:{getAudioTracks:()=>[track]},disconnect(){}}}
   }})
@@ -147,7 +147,7 @@ test('a scene plays its own mix from the playhead and stays silent until it is a
     currentTime=0
     resume(){}
     decodeAudioData(data){return Promise.resolve({duration:data.byteLength})}
-    createBufferSource(){return {connect(){},disconnect(){},playbackRate:{},start(when,offset){started.push([this.buffer.duration,offset,this.playbackRate.value])},stop(){}}}
+    createBufferSource(){return {connect(){},disconnect(){},playbackRate:{},start(this:AudioBufferSourceNode,when,offset){started.push([this.buffer.duration,offset,this.playbackRate.value])},stop(){}}}
   }})
   const monitor=createMonitor(async url=>{asked.push(url);return new Response(new ArrayBuffer(52))})
   const scene={rate:1,energy:1,duration:52,repeat:false},track={src:'assets/audio/scenes/archmage-gothic-duel.mp3'}

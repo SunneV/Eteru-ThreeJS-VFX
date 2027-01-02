@@ -53,7 +53,9 @@ test('growth selects 32-bit indices before the 16-bit restart value is needed',(
     const geometry=growthGeometry(context(),{blossom:true,count,sides:16})
     const {array}=geometry.index
     assert.equal(array.BYTES_PER_ELEMENT,count===127?2:4)
-    assert.equal(Array.prototype.reduce.call(array,(max:number,i:number)=>Math.max(max,i),0),count*512-1)
+    let largest=0
+    for(const i of array)largest=Math.max(largest,i)
+    assert.equal(largest,count*512-1)
     geometry.dispose()
   }
 })

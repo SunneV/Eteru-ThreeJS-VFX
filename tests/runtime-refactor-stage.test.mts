@@ -189,7 +189,7 @@ async function checkStage(){
   const {stateFor}=await import('./pixels.js')
   const {Group}=await import('three')
   const canvas=document.querySelector('#view')
-  const targets=new Set([window,document,canvas]),listeners=[]
+  const targets=new Set<EventTarget>([window,document,canvas]),listeners=[]
   const original=EventTarget.prototype
   const {addEventListener,removeEventListener}=original
   const capture=options=>options===true||!!options?.capture
@@ -205,8 +205,8 @@ async function checkStage(){
   const NativeObserver=window.ResizeObserver
   let observers=0
   window.ResizeObserver=class extends NativeObserver{
-    observe(el){observers++;super.observe(el)}
-    disconnect(){observers--;super.disconnect()}
+    override observe(el){observers++;super.observe(el)}
+    override disconnect(){observers--;super.disconnect()}
   }
   const run=[]
   try{

@@ -21,7 +21,7 @@ async function measure(locale){
   document.body.append(root)
   const main=root.firstElementChild,issues=new Set(),fixed=new Map()
   const q=s=>root.querySelector(s)
-  const values=key=>[...root.querySelectorAll('[data-sf='+key+']')].map((e:HTMLElement)=>e.dataset.value)
+  const values=key=>[...root.querySelectorAll<HTMLElement>('[data-sf='+key+']')].map((e:HTMLElement)=>e.dataset.value)
   function draw(delta){
     const restore=retainPanels(main)
     Object.assign(state,delta)

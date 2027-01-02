@@ -58,7 +58,7 @@ test('the Tune panel and Creative Motion tab edit the same six fields',async()=>
   const studio=createCreativeStudio({
     stageEl:document.querySelector('main'),getStage:()=>null,getTime:()=>0,
     getState:()=>state,getDoc:()=>({raw}),getDuration:()=>raw.duration,
-    onCommitDoc:(next:typeof raw)=>{raw=next},onPreviewDoc:next=>{preview=next}
+    onCommitDoc:next=>{raw=next as typeof raw},onPreviewDoc:next=>{preview=next}
   })
   try{
     studio.setActive(true)

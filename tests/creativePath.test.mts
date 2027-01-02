@@ -79,7 +79,7 @@ test('all ruler labels stay distinct at overlapping knots and update during edit
   const draw=pathGuides(host)
   const measures=Array.from({length:16},(_,i)=>new Vector3(0,i===0?0:1,0))
   const info={pos:measures[0],measures,focus:1,allHeights:true}
-  const visible=()=>[...host.querySelectorAll('[data-node]')].filter((el:HTMLElement)=>el.style.display!=='none')
+  const visible=()=>[...host.querySelectorAll<HTMLElement>('[data-node]')].filter((el:HTMLElement)=>el.style.display!=='none')
   draw(host,camera,info)
   const labels=visible()
   assert.equal(labels.length,16)

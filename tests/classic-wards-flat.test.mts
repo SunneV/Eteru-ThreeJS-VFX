@@ -62,7 +62,7 @@ test('the classic flat dispatch uses the same low detail mesh and strike point f
 
 test('one projection per stage is retained across seeks and released on seed, shape or recipe changes',t=>{
   const dispose=BufferGeometry.prototype.dispose,released=[]
-  t.mock.method(BufferGeometry.prototype,'dispose',function(){released.push(this);dispose.call(this)})
+  t.mock.method(BufferGeometry.prototype,'dispose',function(this:BufferGeometry){released.push(this);dispose.call(this)})
   const a=preview(),b=preview(),lotus=preset(833)
   const frame=a.render(lotus,.17)
   const other=b.render(lotus,.17)

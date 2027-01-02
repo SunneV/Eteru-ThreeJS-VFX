@@ -119,7 +119,8 @@ test('late enable, seek, redraw and teardown use real checkpoints and release ev
   const targets=new Set(),released=new Set(),calls=[]
   const renderer={
     extensions:{has:()=>true},capabilities:{maxTextureSize:2048},shadowMap:{needsUpdate:true},
-    getRenderTarget(){return this.rt??null},setRenderTarget(rt){this.rt=rt},
+    getRenderTarget(){return this.rt??null},
+    setRenderTarget(rt){this.rt=rt},
     getClearAlpha:()=>.6,getClearColor:out=>out.copy(new Color(0x776655)),
     autoClear:true,clear(){},setClearColor(){},
     render(mesh){
@@ -137,7 +138,7 @@ test('late enable, seek, redraw and teardown use real checkpoints and release ev
         assert.ok(u.field.value?.isTexture,'restore requires an initialized snapshot')
       }
     }
-  }
+  } satisfies ThisType<{rt?:import('three').WebGLRenderTarget}>
   fx.attachRenderer(renderer,'ultra')
   fx.update(1.7)
   const point=fx.cast.hero.point('weapon_tip')

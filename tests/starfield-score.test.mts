@@ -21,8 +21,8 @@ function rig(t,wins=0){
   function media(){
     const song={
       paused:true,currentTime:0,duration:180,ended:false,
-      play(){this.paused=false;return this.request},
-      pause(){this.paused=true},load(){this.loaded=true},
+      play(this:{paused:boolean,request?:Promise<void>}){this.paused=false;return this.request},
+      pause(){this.paused=true},load(this:{loaded?:boolean}){this.loaded=true},
       removeAttribute(name){delete this[name]}
     }
     decks.push(song)

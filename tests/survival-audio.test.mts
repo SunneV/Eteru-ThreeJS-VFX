@@ -23,8 +23,8 @@ function graph({gate,broken,music=0}:{gate?:Promise<unknown>,broken?:string,musi
   const created=[],requests=[],playing=[],nodes=[]
   function node(fields={}){
     const value={
-      connect(out){this.out=out;return out},
-      disconnect(){this.disconnected=true},
+      connect(this:{out?:unknown},out){this.out=out;return out},
+      disconnect(this:{disconnected?:boolean}){this.disconnected=true},
       ...fields
     }
     nodes.push(value)
@@ -46,8 +46,8 @@ function graph({gate,broken,music=0}:{gate?:Promise<unknown>,broken?:string,musi
     createStereoPanner:()=>node({pan:param()}),
     createBufferSource:()=>node({
       playbackRate:param(),
-      start(when=ctx.currentTime,offset=0){this.when=when;this.offset=offset;playing.push(this)},
-      stop(t){this.stopTime=t??ctx.currentTime}
+      start(this:{when:number,offset:number},when=ctx.currentTime,offset=0){this.when=when;this.offset=offset;playing.push(this)},
+      stop(this:{stopTime:number},t){this.stopTime=t??ctx.currentTime}
     }),
     async decodeAudioData(bytes:ArrayBuffer){return {...buffer(),file:new TextDecoder().decode(bytes)}}
   }

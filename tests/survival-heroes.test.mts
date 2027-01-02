@@ -85,7 +85,8 @@ for(const hero of HEROES){
       count=geometry.drawRange.count
       assert.equal(find('hero_gauntlet').visible,armor>=3)
       assert.equal(map,(outer as RenderNode).material.emissiveMap)
-      const ink=Array.prototype.reduce.call(map.image.data,(sum:number,v:number)=>sum+v,0)
+      let ink=0
+      for(const value of map.image.data)ink+=value
       assert.ok(ink>runes)
       runes=ink
       const version=map.version

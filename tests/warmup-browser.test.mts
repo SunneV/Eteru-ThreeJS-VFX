@@ -16,7 +16,7 @@ function observe(){
   const proto=WebGL2RenderingContext.prototype
   for(const key of ['linkProgram','bufferData','texStorage2D','createVertexArray']){
     const original=proto[key]
-    proto[key]=function(...args){
+    proto[key]=function(this:WebGL2RenderingContext & {canvas:HTMLCanvasElement},...args){
       if(this.canvas.id==='view'){
         if(key==='linkProgram')stats.links++
         const pose=key==='texStorage2D'&&args[3]>2000&&args[4]>1

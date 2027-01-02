@@ -21,11 +21,11 @@ function canvas2D(){
   const commands=[],stack=[]
   const canvas=Object.assign(new EventTarget(),{
     clientWidth:500,clientHeight:250,style:{filter:'none',touchAction:'auto'},
-    setPointerCapture(id){this.id=id},
-    hasPointerCapture(id){return this.id===id},
-    releasePointerCapture(id){assert.equal(id,this.id);this.id=null},
+    setPointerCapture(this:{id?:number},id){this.id=id},
+    hasPointerCapture(this:{id?:number},id){return this.id===id},
+    releasePointerCapture(this:{id?:number},id){assert.equal(id,this.id);this.id=null},
     getContext:()=>context,
-    emit(type,params){this.dispatchEvent(Object.assign(new Event(type),params))}
+    emit(this:EventTarget,type,params){this.dispatchEvent(Object.assign(new Event(type),params))}
   })
   const context=new Proxy({
     canvas,globalAlpha:1,save(){stack.push(this.globalAlpha)},restore(){this.globalAlpha=stack.pop()},
@@ -43,7 +43,7 @@ test('flat Vault releases aliased meshes on replacement and only once on repeate
   const released=new Map()
   for(const owner of [BufferGeometry,Material,InstancedMesh]){
     const dispose=owner.prototype.dispose
-    t.mock.method(owner.prototype,'dispose',function(){
+    t.mock.method(owner.prototype,'dispose',function(this:BufferGeometry|Material|InstancedMesh){
       released.set(this,(released.get(this)??0)+1)
       dispose.call(this)
     })

@@ -12,12 +12,12 @@ function storage(t,raw=null){
   const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
   const baseDisk={
     raw,writes:0,
-    getItem(key){
+    getItem(this:{unreadable?:boolean,raw:string},key){
       assert.equal(key,storageKey)
       if(this.unreadable)throw Error('Storage disabled')
       return this.raw
     },
-    setItem(key,value){
+    setItem(this:{full?:boolean,raw:string,writes:number},key,value){
       assert.equal(key,storageKey)
       if(this.full)throw Error('Quota exceeded')
       this.raw=value
