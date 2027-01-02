@@ -2,6 +2,7 @@ import {needsNeighbours,vertexTable} from './normals.js'
 import {Color,FloatType,NearestFilter,Points,Scene,WebGLRenderTarget} from 'three'
 import {strokeMaterial} from '../strips/pigment.js'
 import {lightMaterial} from './light.js'
+import {lightFootprint} from './footprint.js'
 import {vertexMaterial} from './shaders.js'
 
 function carrier(object,geometry,material){
@@ -26,7 +27,7 @@ export function vertexReader(renderer,camera,items){
     const n=geometry.attributes.position.count
     const adjacent=needsNeighbours(material)
     const source=item.strips?strokeMaterial(material,geometry):lightMaterial(material,item.mode)
-    const mat=vertexMaterial(source,total,n,adjacent,item.volume)
+    const mat=vertexMaterial(item.volume?source:lightFootprint(source),total,n,adjacent,item.volume)
     const points=carrier(object,vertexTable(item,adjacent),mat)
     scene.add(points)
     rows.push({points,item,adjacent})
