@@ -1,23 +1,41 @@
 import {renderFoley} from '../engine/foley.js'
 
-// The AudioContext is created by a user gesture and starts
-// muted on every page load. Avoid rebuilding samples while dragging a slider.
-// An effect is voiced from its contacts. A scene brings a finished mix, which
-// is fetched the first time it is heard.
-export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
-  let ctx,on=false,source,key,buffer,loading,stamp=0,rate=1,looping=false
+// A scene has its own mix and mute preference. Effect and combat previews
+// stay opt-in even after the viewer has watched a scene.
+export function createMonitor(fetchAsset=(url,options)=>fetch(url,options),inScene=()=>false){
+  let ctx,on=false,sceneOn=true,source,key,buffer,loading,stamp=0,rate=1,looping=false
+  const enabled=()=>inScene()?sceneOn:on
   function stop(){
     if(!source)return
     source.stop();source.disconnect();source=null
   }
-  async function toggle(){
-    if(on){stop();on=false;return false}
+  function context(){
     const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext
     if(!Constructor)throw Error('Web Audio')
-    ctx??=new Constructor()
-    await ctx.resume()
-    on=true
-    return true
+    return ctx??=new Constructor()
+  }
+  // Request playback inside the catalog gesture, before loading the scene.
+  // A direct link can leave resume() pending until the next interaction.
+  function beginScene(){
+    if(!sceneOn)return
+    try{
+      context()
+      wake()
+    }catch{sceneOn=false}
+  }
+  function wake(){
+    if(ctx?.state==='suspended'||ctx?.state==='interrupted')ctx.resume().catch(()=>{})
+  }
+  function warmScene(track){
+    if(sceneOn&&ctx&&track)prepare(null,track)
+  }
+  async function toggle(){
+    const scene=inScene(),next=!enabled()
+    if(next)await context().resume()
+    else stop()
+    if(scene)sceneOn=next
+    else on=next
+    return next
   }
   async function load(src){
     loading?.abort()
@@ -31,7 +49,7 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
       const response=await fetchAsset('./'+src,{signal:request.signal})
       if(!response.ok)throw Error('HTTP '+response.status)
       const decoded=await ctx.decodeAudioData(await response.arrayBuffer())
-      if(key===src)buffer=decoded
+      if(key===src&&!request.signal.aborted)buffer=decoded
     }catch(error){
       if(!request.signal.aborted)console.warn('Scene sound unavailable: '+src,error?.message)
     }
@@ -57,7 +75,7 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
   // Recording has its own output so there is no speaker feedback. A muted
   // preview produces a video-only WebM, with no silent audio track.
   function recording(s,stream,track){
-    if(!on||!prepare(s,track))return
+    if(!enabled()||!ctx||!prepare(s,track))return
     const out=ctx.createMediaStreamDestination()
     const node=ctx.createBufferSource()
     node.buffer=buffer
@@ -71,8 +89,7 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
     }
   }
   function sync(s,seconds,speed,playing,track){
-    if(!on)return
-    if(!playing){stop();return}
+    if(!enabled()||!playing||!ctx||ctx.state==='suspended'||ctx.state==='interrupted'){stop();return}
     prepare(s,track)
     if(!buffer)return
     const target=s.rate*s.energy*speed
@@ -88,10 +105,10 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
   }
   function dispose(){
     stop()
-    on=false
+    on=sceneOn=false
     loading?.abort()
     ctx?.close?.()
     ctx=buffer=key=null
   }
-  return {toggle,sync,stop,recording,dispose,get enabled(){return on}}
+  return {beginScene,warmScene,wake,toggle,sync,stop,recording,dispose,get enabled(){return enabled()}}
 }
