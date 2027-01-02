@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"# numarasına dön",
   returnToFullPreset:"Tam ön ayara dön",
   returnToComponentGraph:"Bileşen Grafiğine dön",
+  freeCamera:"Serbest kamera",
+  flightControls:"WASD hareket · Bakmak için sürükle · Q/E aşağı/yukarı · Shift hızlan · Esc dön",
   sideView:"Yan görünüm",
   static:"Sabit",
   loop:"Döngü",

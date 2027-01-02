@@ -113,4 +113,4 @@ function frame(s,p){
 }
 const camera={story:true,rail:true,frame,overview:s=>frame({...s,viewMode:'normal'},.68),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]}
 export default definePackRuntime({key:'dragons',kinds:[defineRuntime({kind:'dragon',render,camera,look:{glow:2,light:6},loopRestart:true}),
-  defineRuntime({kind:'summons',render:renderDuel,camera:{story:true,rail:true,frame:frameDuel,overview:s=>frameDuel(s,.5),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]},look:{glow:2,light:6},loopRestart:true})]})
+  defineRuntime({kind:'summons',render:renderDuel,camera:{story:true,rail:true,frame:frameDuel,side:frameDuel,overview:s=>frameDuel(s,.5),shots:s=>s.phases??[[0,'Gather']],cuts:()=>[]},look:{glow:2,light:6},loopRestart:true})]})

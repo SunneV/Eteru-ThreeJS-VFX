@@ -71,6 +71,8 @@ export default {
   backTo:"Back to #",
   returnToFullPreset:"Return to full preset",
   returnToComponentGraph:"Return to Component Graph",
+  freeCamera:"Free camera",
+  flightControls:"WASD move · Drag to look · Q/E down/up · Shift boost · Esc return",
   sideView:"Side view",
   static:"Static",
   loop:"Loop",

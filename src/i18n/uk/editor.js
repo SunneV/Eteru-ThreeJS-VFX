@@ -2561,6 +2561,8 @@ export const navigation={
   backTo:"Назад до №",
   returnToFullPreset:"Повернутися до повного пресета",
   returnToComponentGraph:"Повернутися до графа компонентів",
+  freeCamera:"Вільна камера",
+  flightControls:"WASD рух · Потягніть мишею для огляду · Q/E вниз/вгору · Shift швидше · Esc назад",
   sideView:"Вигляд збоку",
   static:"Статичний",
   loop:"Цикл",

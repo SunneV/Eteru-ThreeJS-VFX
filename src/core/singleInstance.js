@@ -63,7 +63,7 @@ export function singleInstance(doc,opts){
     anchors:{origin:[0,0,0],impact:[0,1.2,0],...(legacy?{ground:[0,0,0]}:{}),...(doc.anchors??{})},
     layers:[{as:doc.name||(legacy?'main':'effect'),kind:cfg.kind,at:[0,1],u:0,active:true,muted:false}],
     update:legacy?(t,w=windAt(cfg,t),extra)=>fx.update(t,w,undefined,extra?.beyond):(t,w,extra)=>fx.update(t,w,undefined,extra?.beyond),
-    view:(t,aspect)=>effectView(cfg,t,aspect),
+    view:(t,aspect,side)=>effectView(cfg,t,aspect,side),
     setLOD:n=>fx.setLOD(n),
     setDistance:d=>fx.setDistance(d),
     setTransform:(...a)=>fx.setTransform(...a),

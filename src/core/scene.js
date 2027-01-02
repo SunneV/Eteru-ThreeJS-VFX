@@ -57,13 +57,13 @@ export function instantiateScene(schedule,opts={}){
   }
 
   // A shot can hand the camera to an effect that has a rail of its own.
-  function viewOf(as,tDisplay,aspect){
+  function viewOf(as,tDisplay,aspect,side=false){
     const {spec,comp,node}=actorsByName.get(as)??{}
     if(!comp?.view)return null
     const [a0,a1]=spec.at,now=(schedule.held?.(tDisplay)??tDisplay)/Math.max(1e-5,schedule.duration)
     const part=T.MathUtils.clamp((now-a0)/Math.max(1e-5,a1-a0),0,1)
     const run=part*spec.speed
-    const view=comp.view(spec.clock?.local(part)??(spec.doc.loop?run%1:Math.min(1,run))*comp.duration,aspect)
+    const view=comp.view(spec.clock?.local(part)??(spec.doc.loop?run%1:Math.min(1,run))*comp.duration,aspect,side)
     const world=p=>new T.Vector3().fromArray(p).multiplyScalar(spec.scale).applyQuaternion(node.quaternion).add(node.position).toArray()
     return view&&{...view,eye:world(view.eye),aim:world(view.aim)}
   }
@@ -113,6 +113,13 @@ export function instantiateScene(schedule,opts={}){
     setClassicActors(classic){if(!disposed)finish?.setClassic(classic)},
     update,
     getCamera,isolate,
+    // A single cast can provide an overview that follows a large encounter.
+    // Other scenes keep their stationary side view and interactive orbit.
+    getSideCamera(tDisplay,aspect){
+      if(disposed||isolated||schedule.shots.length!==1)return null
+      const actor=schedule.shots[0].camera
+      return actor?viewOf(actor,tDisplay,aspect,true):null
+    },
     // True when effects in here bring a lamp of their own.
     get lit(){return ownLamps()},
     getLights({live=false}={}){

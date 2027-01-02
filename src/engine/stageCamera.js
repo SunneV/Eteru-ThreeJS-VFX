@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from '../../vendor/OrbitControls.js'
 import {groundNavigation} from './groundNavigation.js'
+import {sceneFlight} from './sceneFlight.js'
 import {listeners} from './listeners.js'
 
 export const stageFov=(cinematic,aspect)=>(cinematic?37:36)+Math.max(0,1-aspect)*23
@@ -12,10 +13,12 @@ export function createStageCamera(canvas,camera,{invalidate,takeOrbit,aimRay,res
   controls.minDistance=5.1;controls.maxDistance=30
   controls.enableDamping=true;controls.dampingFactor=.15
   controls.zoomSpeed=.84
+  const flight=sceneFlight(canvas,controls,invalidate)
   const navigation=groundNavigation(canvas,camera,controls,takeOrbit,invalidate)
   const events=listeners(),delta=new T.Vector3()
   let observer,orbitPending=false
   function reset({docMode,sceneDoc,sceneRef,previewBinding,nearView,cinematic}){
+    flight.reset()
     camera.fov=stageFov(cinematic,camera.aspect)
     camera.updateProjectionMatrix()
     controls.update()
@@ -113,6 +116,7 @@ export function createStageCamera(canvas,camera,{invalidate,takeOrbit,aimRay,res
     }
   }
   function magnify(ratio){
+    if(flight.active)return flight.dolly(ratio)
     takeOrbit()
     delta.copy(camera.position).sub(controls.target)
     delta.setLength(T.MathUtils.clamp(delta.length()*ratio,controls.minDistance,controls.maxDistance))
@@ -152,8 +156,9 @@ export function createStageCamera(canvas,camera,{invalidate,takeOrbit,aimRay,res
   function dispose(){
     observer?.disconnect()
     events.dispose()
+    flight.dispose()
     navigation.dispose()
     controls.dispose()
   }
-  return {controls,navigation,reset,cameraTool,magnify,drawPractice,watchResize,dispose}
+  return {controls,navigation,flight,reset,cameraTool,magnify,drawPractice,watchResize,dispose}
 }

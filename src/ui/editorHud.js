@@ -153,11 +153,19 @@ export function updateHud(hud,{state,currentDoc,soloContext,sceneView,creativeMo
   }
   const quickSeed=$('#quickSeed')
   if(quickSeed&&document.activeElement!==quickSeed)quickSeed.value=s.seed
-  const viewKey=s.viewMode+'-'+sceneView
+  const canFly=!!(sceneView&&stage?.flight),flying=canFly&&stage.flight.active
+  const viewKey=s.viewMode+'-'+sceneView+'-'+canFly+'-'+flying
   if(group.dataset.key!==viewKey){
     group.dataset.key=viewKey
-    group.innerHTML=[['normal','eye',sceneView?t('navigation.sideView'):t('controls.normal')],['cinema','film',t('controls.cinematic')]].map(([k,symbol,title])=>
-      btn('view:'+k,icon(symbol)+'<span>'+title+'</span>',title+' (C)','',pressed(s.viewMode===k))).join('')
+    const modes=[['normal','eye',sceneView?t('navigation.sideView'):t('controls.normal')],['cinema','film',t('controls.cinematic')]]
+    const buttons=modes.map(([k,symbol,title])=>
+      btn('view:'+k,icon(symbol)+'<span>'+esc(title)+'</span>',title+' (C)','',pressed(!flying&&s.viewMode===k)))
+    if(canFly){
+      const label=t('navigation.freeCamera')
+      buttons.push(btn('view:free',icon('camera')+'<span>WASD</span>',label+' (V) · '+t('navigation.flightControls'),'flyCamera',pressed(flying)))
+      if(flying)buttons.push('<div class="paper flyHelp" role="status"><b>'+esc(label)+'</b> '+th('navigation.flightControls')+'</div>')
+    }
+    group.innerHTML=buttons.join('')
   }
   const entry=SCENE_BY_ID[currentDoc?.sceneId]
   const [label,desc]=currentDoc?[sceneLabel(entry,projectTitle(currentDoc.raw))||t('common.scene'),

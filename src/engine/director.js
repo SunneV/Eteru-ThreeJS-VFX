@@ -178,8 +178,10 @@ function fitted(s,frame,aspect){
 }
 // The view an effect has of itself, for a shot of a scene that hands over to
 // it: the same rail and the same answers to its hits, without the user's orbit.
-export function effectView(settings,t,aspect=16/9){
-  const s={...settings,viewMode:'cinema',shot:'auto'},m=motionAt(s,t),frame=frameAt(s,t,m)
+export function effectView(settings,t,aspect=16/9,side=false){
+  const s={...settings,viewMode:side?'normal':'cinema',shot:'auto'}
+  const m=side?still:motionAt(s,t)
+  const frame=side?cameraOf(s).side?.(s,cameraPhase(s,t)):frameAt(s,t,m)
   if(!frame)return null
   const scale=(s.size||1)*(s.scale||1),{fit,vfov,back}=fitted(s,frame,aspect)
   const aim=new Vector3().fromArray(frame.aim),way=new Vector3().fromArray(frame.eye).sub(aim)

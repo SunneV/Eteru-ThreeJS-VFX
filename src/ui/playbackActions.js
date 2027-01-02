@@ -4,7 +4,22 @@ import {cueTime} from './playbackMenu.js'
 export function createPlaybackActions({session,clock,timeline,dialogs,view,sound,edit,seek,toast}){
   function setView(mode){
     const {state,stage}=session
-    if(mode===state.viewMode)return
+    if(mode==='free'){
+      if(!session.inScene()||!stage.flight)return
+      stage.navigation?.clear()
+      if(stage.flight.active)stage.flight.stop()
+      else stage.flight.start()
+      view.syncHud()
+      return
+    }
+    if(stage.flight?.active){
+      stage.flight.stop()
+      view.syncHud()
+    }
+    if(mode===state.viewMode){
+      if(session.inScene())stage.setSceneView?.(mode)
+      return
+    }
     if((session.creativeMode||session.inScene())&&stage.setSceneView){
       session.state={...state,viewMode:mode}
       stage.setSceneView(mode)
@@ -74,7 +89,7 @@ export function createPlaybackActions({session,clock,timeline,dialogs,view,sound
       if(key==='speed'){clock.speed=+value;view.syncHud()}
       else edit({quality:value})
     },
-    resetView(){session.stage.reset()},
+    resetView(){session.stage.reset();view.syncHud()},
     in(){session.stage.magnify(.84)},
     out(){session.stage.magnify(1/.84)}
   }

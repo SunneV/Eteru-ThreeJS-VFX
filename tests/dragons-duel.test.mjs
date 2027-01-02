@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Vector3} from 'three'
+import {PerspectiveCamera,Vector3} from 'three'
 import '../src/runtime.js'
 import {instantiate} from '../src/api/index.js'
 import {CHARGE,COMES,birdAt,dragonAt} from '../src/packs/dragons/duel/course.js'
@@ -119,4 +119,44 @@ test('an effect alone on a stage is heard by the picture, one among others is no
   t.after(()=>two.dispose())
   two.update(filmAt(DUEL.last)+.12)
   assert.equal(two.getPostFx().ripple,undefined)
+})
+
+test('the side camera holds both flyers on screen across cuts, portrait and landscape',async t=>{
+  const one=await instantiate(scene())
+  t.after(()=>one.dispose())
+  const cam=new PerspectiveCamera(),p=new Vector3()
+  for(const aspect of [16/9,430/850]){
+    cam.aspect=aspect
+    for(let i=0;i<=Math.floor(DUEL.take*5);i++){
+      const time=i/5,T=storyAt(time)
+      const {eye,aim,fov,roll}=one.getSideCamera(time,aspect)
+      assert.ok([...eye,...aim,fov].every(Number.isFinite)&&eye[1]>0&&fov>0&&fov<180)
+      assert.equal(roll,0)
+      if(T<DUEL.bird||T>DUEL.last)continue
+      cam.position.fromArray(eye)
+      cam.lookAt(...aim)
+      cam.fov=fov
+      cam.updateProjectionMatrix()
+      cam.updateMatrixWorld()
+      for(const path of [birdAt,dragonAt]){
+        path(T,p).project(cam)
+        assert.ok(Math.abs(p.x)<.88&&Math.abs(p.y)<.88&&Math.abs(p.z)<1,`out of shot at ${time}s, aspect ${aspect}`)
+      }
+    }
+  }
+})
+
+test('beam surfaces and the volume share the changing location and strength of the funnel',async t=>{
+  const one=await instantiate(scene())
+  t.after(()=>one.dispose())
+  const material=name=>one.group.getObjectByName(name).material
+  const light=material('Beams of both powers'),rivers=material('Rivers and the whirl')
+  one.update(108.5)
+  for(const key of ['uStorm','uFoot','uWhirlT'])assert.equal(light.uniforms[key],rivers.uniforms[key])
+  const storm=light.uniforms.uStorm.value
+  assert.ok(storm.x>.5)
+  assert.match(rivers.fragmentShader,/whirlCover\(shadow,x\)/)
+  assert.match(light.fragmentShader,/behindWhirl\(vEye,vPos\)/)
+  one.update(8)
+  assert.ok(storm.x<.03)
 })

@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"돌아가기 · #",
   returnToFullPreset:"전체 프리셋으로 돌아가기",
   returnToComponentGraph:"컴포넌트 그래프로 돌아가기",
+  freeCamera:"자유 카메라",
+  flightControls:"WASD 이동 · 드래그로 시점 조절 · Q/E 하강/상승 · Shift 가속 · Esc 돌아가기",
   sideView:"측면 뷰",
   static:"고정",
   loop:"반복 재생",

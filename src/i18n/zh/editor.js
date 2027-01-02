@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"返回 #",
   returnToFullPreset:"返回完整预设",
   returnToComponentGraph:"返回组件图",
+  freeCamera:"自由镜头",
+  flightControls:"WASD 移动 · 拖动环顾 · Q/E 下降/上升 · Shift 加速 · Esc 返回",
   sideView:"侧视图",
   static:"静态",
   loop:"循环",

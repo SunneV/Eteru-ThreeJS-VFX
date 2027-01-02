@@ -2,6 +2,7 @@ import {AdditiveBlending,Vector4} from 'three'
 import {copiesOf,surface} from '../../../core/formKit/index.js'
 import {grit,gritTile} from '../../../core/matter/grit.js'
 import {both} from '../marched.js'
+import {hides} from './hidden.js'
 
 // Beams of both powers. Each begins as a needle that is white all through, and
 // then in one blow has its whole width: a hot core and two skins that are torn
@@ -83,7 +84,7 @@ vec4 paint(Hit h){
 // The tick takes a list: {s, from, to, open 0..1, power, wide, age}.
 export function beams(group,{uniforms,detail}){
   const V=()=>({value:Array.from({length:BEAMS},()=>new Vector4())}),from=V(),to=V(),kind=V()
-  surface(group,{name:'Beams of both powers',columns:detail.pick(24,16,9),rows:detail.pick(72,46,26),closed:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uFrom:from,uTo:to,uKindOf:kind},shape:beam,paint:beamPaint,copies:copiesOf(BEAMS*3,i=>[[i%BEAMS,Math.floor(i/BEAMS),0,0],[0,0,0,0]])})
+  hides(surface(group,{name:'Beams of both powers',columns:detail.pick(24,16,9),rows:detail.pick(72,46,26),closed:true,transparent:true,blending:AdditiveBlending,order:6,detail,uniforms:{...uniforms,uGrit:{value:gritTile()},uFrom:from,uTo:to,uKindOf:kind},shape:beam,paint:beamPaint,copies:copiesOf(BEAMS*3,i=>[[i%BEAMS,Math.floor(i/BEAMS),0,0],[0,0,0,0]])}),uniforms)
   return list=>{for(let i=0;i<BEAMS;i++){
     const b=list[i]
     // Who does not shoot leaves nothing behind, wherever the clock was before.

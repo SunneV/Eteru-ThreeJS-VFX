@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"กลับไปที่ #",
   returnToFullPreset:"กลับไปยังพรีเซ็ตเต็ม",
   returnToComponentGraph:"กลับไปยังกราฟคอมโพเนนต์",
+  freeCamera:"กล้องอิสระ",
+  flightControls:"WASD เคลื่อนที่ · ลากเพื่อมองรอบ ๆ · Q/E ลง/ขึ้น · Shift เร่ง · Esc กลับ",
   sideView:"มุมมองด้านข้าง",
   static:"อยู่กับที่",
   loop:"เล่นวนซ้ำ",

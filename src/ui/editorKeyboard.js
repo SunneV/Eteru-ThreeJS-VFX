@@ -18,6 +18,11 @@ export function editorShortcuts({session,clock,rail,selection,changes,handle,see
       return
     }
     if(e.altKey)return
+    if(key==='v'&&!e.shiftKey&&session.inScene?.()){
+      e.preventDefault()
+      if(!e.repeat)handle('view:free')
+      return
+    }
     if(liveAvailable&&e.shiftKey&&key==='l'){e.preventDefault();handle('liveToggle');return}
     if(e.shiftKey&&key==='s'){e.preventDefault();handle('scenes');return}
     if(key===','||key==='.'){
@@ -57,6 +62,21 @@ export function bindEditorKeyboard(events,{session,dialogs,studio,view,media,act
     const {creativeMode,combat,working,practice,stage}=session
     const game=activeGame(session)
     if(game&&!dialogs.modal&&!working){game.key(e);return}
+    const flight=stage.flight
+    if(!working&&!dialogs.modal&&!dialogs.pop&&!practice&&!combat&&!creativeMode&&session.inScene?.()&&flight){
+      if(flight.active&&e.key==='Escape'){
+        e.preventDefault()
+        flight.stop()
+        view.syncHud()
+        return
+      }
+      if(!flight.active&&!e.repeat&&e.code==='KeyW'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+        !e.target?.closest?.('input,select,textarea,[contenteditable=true]')){
+        stage.navigation?.clear()
+        if(flight.start())view.syncHud()
+      }
+      if(flight.key(e))return
+    }
     const navigating=creativeMode||combat&&!combat.player
     if(navigating&&!working&&!dialogs.modal&&!dialogs.pop&&!practice&&stage.navigation?.key(e))return
     if(combat&&!dialogs.modal&&!working){combat.key(e);return}

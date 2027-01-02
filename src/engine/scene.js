@@ -40,7 +40,7 @@ export function createStage(canvas,initial) {
 
   function draw(t,dt,running) {
     if(state.disposed)return
-    if(!captureSession.active)navigation.step(dt)
+    if(!captureSession.active)(view.flight.active?view.flight:navigation).step(dt)
     const moved=controls.update()
     if(!running&&!state.changed&&!moved)return
     viewport.adjustResolution(dt,running)
@@ -109,7 +109,7 @@ export function createStage(canvas,initial) {
     get cold(){return state.cold&&!state.sceneDoc},
     get preparing(){return !!state.warming&&!state.warming.signal.aborted},
     clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>state.sceneDoc?null:state.previewBinding,
-    resize,preparePreview,navigation,
+    resize,preparePreview,navigation,flight:view.flight,
     takeCombat:combatPreviews.take,
     configureCombat(take,s,manual){return configureDoc({palette:s.colors},s,take,state.userOrbit&&!manual)},
     setSceneView(viewMode){

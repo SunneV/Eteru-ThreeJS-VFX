@@ -46,6 +46,7 @@ export function createEditorAnimation({session,clock,timeline,dialogs,view,sound
     playback?.(!!(working||preparing||!dialogs.modal&&(game||combat||clock.playing||stage.cold)))
     if(game){game.frame(ms,!!dialogs.modal||working);return}
     if(combat){combat.frame(ms,!!dialogs.modal||working);return}
+    if(stage.flight?.active&&(dialogs.modal||dialogs.pop||working||preparing))stage.flight.clear()
     if(preparing||dialogs.modal&&(!working||dialogs.modal==='progressOut')){clock.now=0;return}
     if(!working&&previews&&stage.cold){
       clock.now=0

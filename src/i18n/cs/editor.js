@@ -2560,6 +2560,8 @@ export const navigation={
   backTo:"Zpět na #",
   returnToFullPreset:"Zpět na celou předvolbu",
   returnToComponentGraph:"Zpět na graf komponent",
+  freeCamera:"Volná kamera",
+  flightControls:"WASD pohyb · Tažením se rozhlížej · Q/E dolů/nahoru · Shift zrychlit · Esc zpět",
   sideView:"Boční pohled",
   static:"Statický",
   loop:"Smyčka",

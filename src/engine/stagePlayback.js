@@ -90,8 +90,14 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
         state.blockCamera.userData.blockCamera?.(camera.aspect):null
       const shot=!tracked&&state.docMode==='composition'&&state.clipShot&&state.settings.viewMode==='cinema'?state.clipShot:null
       const frame=shot?cameraPose(shot,t/state.sceneDoc.duration):null
-      const camPose=tracked??(shot?(!state.manualFrame||captureSession.active?frame:null):!state.userOrbit&&state.settings.viewMode!=='normal'?state.sceneDoc.getCamera?.(t,camera.aspect):null)
-      if(!captureSession.active)state.lastPose=camPose
+      const flight=state.docMode==='scene'&&!captureSession.active?view.flight:null
+      let camPose=flight?.pose??tracked
+      if(!camPose&&shot)camPose=!state.manualFrame||captureSession.active?frame:null
+      if(!camPose&&!shot&&!state.userOrbit){
+        camPose=state.settings.viewMode==='normal'?state.sceneDoc.getSideCamera?.(t,camera.aspect):
+          state.sceneDoc.getCamera?.(t,camera.aspect)
+      }
+      if(!captureSession.active&&!flight?.active)state.lastPose=camPose
       const oldFov=camera.fov
       if(camPose||shot){
         savedEye.copy(camera.position)
@@ -110,7 +116,8 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
         }
         if(fov&&fov!==camera.fov){camera.fov=fov;camera.updateProjectionMatrix()}
       }
-      const post=state.settings.viewMode==='normal'&&state.docMode!=='composition'?{}:state.sceneDoc.getPostFx?.()??{}
+      flight?.remember(camera,state.sceneRef?.stage?.params?.wide)
+      const post=flight?.active||state.settings.viewMode==='normal'&&state.docMode!=='composition'?{}:state.sceneDoc.getPostFx?.()??{}
       if(shot){
         if(!camPose&&frame?.roll)camera.rotateZ(frame.roll*Math.PI/180)
         const motion=impactMotion(shot,t/state.sceneDoc.duration)

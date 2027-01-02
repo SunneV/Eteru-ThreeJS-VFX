@@ -4,7 +4,7 @@ import {LATERS,MEETS,REBIRTH,birdAt,birdBack,birdFaces,clashAt,dragonAt,dragonFa
 import {CHARGE,PILLAR} from './course.js'
 import {KICKS,SLAMS} from './fall.js'
 import {HIGH} from './doors.js'
-import {BAR,DUEL,FIELD,HOLD,PITCH,SKY,STOP,eased,filmAt,held,mix,plainAt,stillAt,swayed} from './score.js'
+import {BAR,DUEL,FIELD,HOLD,PITCH,SKY,STOP,eased,filmAt,held,mix,plainAt,stillAt,storyAt,swayed} from './score.js'
 
 // The cut of the duel. The lens stands low on the water, flies with one of the
 // two, or keeps both in the picture however far apart they are. What a shot is
@@ -343,10 +343,28 @@ function shotOf(T){
 }
 // Where the lens stands at a second of the story, before a hand moves it.
 export const eyeAt=T=>shotOf(T).eye
+// In side view a single lens follows the midpoint without cuts, bank or
+// impact shake. Leave room for both wingtips on narrow displays.
+const followBoth=two({yaw:.065,up:.105,room:25,lens:58,least:46})
+function sideAt(T){
+  const framed={eye:[0,6.6,34],aim:[0,8.2,0],lens:59,fitLens:1.55,bank:0,rush:0,half:19}
+  const up=eased(SKY.spouts-1.6,bird-.65,T)
+  if(!up)return framed
+  const travel=eased(bird,bird+2.25,T)
+  const pair=followBoth(0,Math.max(bird,T))
+  const eye=[0,39,137],aim=[0,33,45]
+  for(let i=0;i<3;i++){
+    framed.eye[i]=mix(framed.eye[i],mix(eye[i],pair.eye[i],travel),up)
+    framed.aim[i]=mix(framed.aim[i],mix(aim[i],pair.aim[i],travel),up)
+  }
+  framed.fitLens=mix(1.55,1.88,up)
+  framed.half=mix(19,26,up)
+  return framed
+}
 export function shotAt(t,{viewMode}={}){
   // The lens keeps to the even clock: only those it looks at slow down in a blow.
   const T=plainAt(t)
-  if(viewMode==='normal'){const v=two({yaw:.1,up:0,room:15,lens:58,least:34})(0,Math.max(T,bird+1.4));return T<bird?{eye:[0,5.8,31],aim:[0,8.2,0],lens:60,fitLens:1.05,bank:0,rush:0,half:18}:{...v,fitLens:1.05,rush:0,half:26}}
+  if(viewMode==='normal')return sideAt(storyAt(t))
   const still1=stillAt(t);if(still1>=0){const v=inkAt(still1);return {...v,fitLens:1.05,rush:0,half:20}}
   const v=shotOf(T)
   // The hand that holds it, and every blow that goes through it.

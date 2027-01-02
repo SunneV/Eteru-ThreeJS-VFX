@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"戻る #",
   returnToFullPreset:"全体プリセットに戻る",
   returnToComponentGraph:"コンポーネントグラフに戻る",
+  freeCamera:"自由カメラ",
+  flightControls:"WASD 移動 · ドラッグで見回す · Q/E 下降/上昇 · Shift 加速 · Esc 戻る",
   sideView:"側面ビュー",
   static:"固定",
   loop:"ループ",

@@ -1,5 +1,6 @@
 import {Vector3,Vector4} from 'three'
 import {marched} from '../marched.js'
+import {hiddenCode} from './hidden.js'
 
 // Two rivers of power and the whirl they turn into where they meet, as one
 // body: every part of it is joined softly to the next, so nothing sits on
@@ -7,7 +8,7 @@ import {marched} from '../marched.js'
 // whirl that winds itself up: one arm is fire, the other is storm, and between
 // them lies a seam of white light. It is marched through in metres of the lake.
 // A single river without a whirl is a breath: `cone` lets it open on its way.
-const paint=`
+const paint=hiddenCode+`
 // Mouths: place and width of each river. The whirl: its middle and its size.
 uniform vec4 uMouthA,uMouthB,uWhirl;
 // Where each river ends and how much of it is there.
@@ -95,9 +96,11 @@ float field(vec3 p,float fine){
 void main(){
   vec3 d;vec2 way=through1(d);float to=way.y;
   if(to<=way.x)discard;
+  vec3 shadow=whirlRay(vEye,vEye+d*to);
   // How coarse the walk is: fine in a river, coarser in the whirl.
   float R=uWhirl.w,thin=clamp(.15*max(uMouthA.w,uMouthB.w),.26,.60)*(1.+1.3*min(1.,uRun.z)),coarse=max(.34,R*.046),unit=thin,veil=1.,x=way.x+unit*dither()*.6;
   vec3 light=vec3(0.);
+  float cover=0.;
   for(int i=0;i<STEPS;i++){
     vec3 q=vEye+d*x;
     closeUp=smoothstep(46.,14.,x);
@@ -123,14 +126,16 @@ void main(){
       volt+=closeUp*(1.-share)*(mix(body2,glow2,.22)*1.45*pow(spun,2.2)+vec3(.50,.84,1.36)*.55*smoothstep(.76,1.,spun)-cloud*.72);
       vec3 lit=mix(flame,volt,storm)+vec3(1.45,1.30,1.50)*seam*(.10+1.1*exp(-l*3.2))*(1.-.6*top);
       lit+=mix(vec3(1.,.95,.9),mix(glow,glow2,storm),.35)*(1.9*exp(-l*l*15.)*share*(1.2-.8*top)+uRun.y*1.6*exp(-l*1.7));
+      // Hidden samples still absorb the river behind them. Attenuate only
+      // their contribution, otherwise a dense beam would shine through.
       float cut=1.-exp(-mass*pace/unit*1.55);
-      light+=veil*cut*lit;veil*=1.-cut;
+      float visible=veil*cut*(1.-whirlCover(shadow,x));
+      light+=visible*lit;cover+=visible;veil*=1.-cut;
       if(veil<.02)break;
     }
     x+=pace;
     if(x>to)break;
   }
-  float cover=1.-veil;
   if(cover<.004)discard;
   gl_FragColor=vec4(light,cover);
 }`

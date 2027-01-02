@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"Volver a #",
   returnToFullPreset:"Volver al ajuste completo",
   returnToComponentGraph:"Volver al grafo de componentes",
+  freeCamera:"Cámara libre",
+  flightControls:"WASD mover · Arrastra para mirar · Q/E bajar/subir · Shift acelerar · Esc volver",
   sideView:"Vista lateral",
   static:"Estático",
   loop:"Bucle",

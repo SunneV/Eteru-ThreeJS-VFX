@@ -15,15 +15,24 @@ uniform vec2 uFoot;
 uniform float uWhirlT;
 ${girthCode.replace('float girth','float whirlGirth')}
 ${ropeOf('uWhirlT','whirlRope')}
-float behindWhirl(vec3 eye,vec3 p){
-  if(uStorm.x<.03||uStorm.z>.97)return 0.;
+// Trace once per ray, then sample the cover at the depth of each light.
+// x = peak cover, y = distance to axis, z = inverse projected radius.
+vec3 whirlRay(vec3 eye,vec3 p){
+  if(uStorm.x<.03||uStorm.z>.97)return vec3(0.);
   vec2 d=p.xz-eye.xz;float long1=dot(d,d)+1e-3,s=clamp(dot(uFoot-eye.xz,d)/long1,0.,1.),y=mix(eye.y,p.y,s);
   vec2 c=uFoot+whirlRope(y);s=clamp(dot(c-eye.xz,d)/long1,0.,1.);y=mix(eye.y,p.y,s);
   float tip=72.*(1.-uStorm.x*1.45),there=max(smoothstep(tip-1.,tip+30.,y),smoothstep(.42,.80,uStorm.x)*smoothstep(34.,5.,y)*.8),g=whirlGirth(y)*(1.+.9*uStorm.z)*(.16+.84*sqrt(there));
   // A lens inside of the vapour sees whatever is before it.
   float in1=length(eye.xz-uFoot-whirlRope(eye.y))/(whirlGirth(eye.y)*(.16+.84*sqrt(there)));
-  float off=length(eye.xz+d*s-c)/g,past=sqrt(long1)*(1.-s)/g;
-  return .97*smoothstep(1.12,.66,off)*smoothstep(.15,.95,past)*smoothstep(.02,.4,there)*(1.-uStorm.z)*step(y,80.)*smoothstep(.95,1.45,in1);
+  float off=length(eye.xz+d*s-c)/g,reach=max(.001,length(p-eye));
+  float cover=.97*(1.-smoothstep(.66,1.12,off))*smoothstep(.02,.4,there)*(1.-uStorm.z)*step(y,80.)*smoothstep(.95,1.45,in1);
+  return vec3(cover,reach*s,sqrt(long1)/(g*reach));
+}
+float whirlCover(vec3 ray,float distanceToLight){
+  return ray.x*smoothstep(.15,.95,(distanceToLight-ray.y)*ray.z);
+}
+float behindWhirl(vec3 eye,vec3 p){
+  return whirlCover(whirlRay(eye,p),distance(eye,p));
 }
 `
 // For a mesh that both of them share: `place` is GLSL for where a pixel of it lies.

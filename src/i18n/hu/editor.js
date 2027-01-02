@@ -2559,6 +2559,8 @@ export const navigation={
   backTo:"Vissza ide: #",
   returnToFullPreset:"Vissza a teljes előbeállításhoz",
   returnToComponentGraph:"Vissza a komponensgráfhoz",
+  freeCamera:"Szabad kamera",
+  flightControls:"WASD mozgás · Húzással nézz körül · Q/E le/fel · Shift gyorsítás · Esc vissza",
   sideView:"Oldalnézet",
   static:"Statikus",
   loop:"Ismétlés",
