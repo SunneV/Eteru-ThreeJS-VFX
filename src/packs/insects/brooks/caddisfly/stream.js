@@ -106,7 +106,8 @@ vec3 surface(vec2 q){
   float profile=sin(3.141593*t);
   float width=(.294+.761*profile)*seat.w*(1.-smoothstep(.723,1.,t));
   float phase=uT*2.419+trait.z-3.186*t;
-  float drift=.527+.416*uTools.x+.149*sin(phase);
+  float flex=uTools.x*(1.-.311*t)+.243*t*sin(phase-.7);
+  float drift=.493+.514*flex+.127*sin(phase);
   float sway=seat.z*t*t*drift;
   vec2 p=seat.xy+spun(trait.x)*vec2(t*.176,v*width);
   p.x-=uDirection*sway;
@@ -147,16 +148,21 @@ export function current({group,detail,own,uniforms,loose,roll}){
       float f=uTools.z+(t-uT)*uTools.x;
       float phase=fract(seat.x-(t*.051+f*.328)*trait.y);
       float x=(phase-.5)*8.71*uDirection;
-      float z=seat.z+.113*sin(trait.x+t*2.46)+.096*f;
-      float h=seat.y+.053*cos(trait.x+t*1.811)+.079*uTools.x;
+      float eddy=trait.x+2.467*t+f*7.42;
+      float z=seat.z+.118*sin(eddy)+.096*f;
+      float h=seat.y+.077*cos(eddy)+.039*uTools.x;
+      if(trait.z>.772)h+=.179*sin(t*1.216+trait.x)+.129*f;
       float size=.813*seat.w*(1.-smoothstep(.563,.806,edgeAt(vec2(x,z))));
       return vec4(x,height(vec2(x,z))+h,z,size);
     }`,
     speck:`
     vec4 speck(vec2 q,float speed){
       float r=dot(q,q);
-      float bead=1.-smoothstep(.24,1.,r);
-      if(vTrait.z>.772)bead=exp(-41.*(r-.55)*(r-.55))*(.54+.33*q.y);
-      return vec4(.619,.854,.921,.321*bead);
+      float bead=(1.-smoothstep(.017,1.,r))*(.427+.483*vTrait.z);
+      if(vTrait.z>.772){
+        vec2 d=q-vec2(-.29,.43);
+        bead=exp(-37.*(r-.55)*(r-.55))*(.371+.296*q.y)+.79*exp(-23.*dot(d,d));
+      }
+      return vec4(.619,.854,.921,.304*bead);
     }`})
 }

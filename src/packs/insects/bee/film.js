@@ -23,7 +23,8 @@ vec4 paint(Hit h){
   vec3 opal=mix(vec3(.29,.55,.72),colours,.56);
   vec3 pane=mix(uBody*.71,opal,smoothstep(.03,.54,s))*(.55+.45*sun);
   pane+=uGlow*(.18*(1.-dotWing)+.072*grain+.063*stripe);
-  pane+=vec3(.125,.221,.28)*(.19*silk+.47*relief);
+  float band=bell((s-.293-.418*dotWing+.151*v-.038*grain)*6.18);
+  pane+=vec3(.125,.221,.28)*(.19*silk+.47*relief+.74*band);
   vec3 gold=mix(umber(),uBody,.22+.44*edgeLight);
   float node=stigma(h.uv,k);
   vec3 c=mix(pane,gold,max(rim,node));

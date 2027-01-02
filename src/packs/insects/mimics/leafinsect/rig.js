@@ -46,7 +46,7 @@ export function rig(p,at){
     shadows()
     chain.joints.set(f.bough,f.whip,f.flex,f.wave)
     chain.tools.set(f.lean,f.turn,f.nod,f.rattle)
-    chain.effort.set(f.wind,f.probe,f.load,f.swing)
+    chain.effort.set(f.wind,f.probe,f.load,f.press)
     return f
   }
   return {pose,uniforms:chain.uniforms}

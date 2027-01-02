@@ -5,6 +5,13 @@ export const walkLength=1.13
 const stop=5.38
 export const leafHeight=(x,z,sag)=>bed-.074*x+.019*x*x+.134*z*z+.047*z+sag*(1+.274*x)
 
+// Only the blade can catch a foot. Outside its widest section the curved
+// height field would grow without bound and drag the claws up on departure.
+export function supportAt(x,z,sag){
+  const beyond=Math.max(0,Math.abs(z)-1.78),end=Math.max(0,Math.abs(x)-2.59)
+  return leafHeight(x,z,sag)-3.47*(beyond*beyond+end*end)
+}
+
 function circuit(p){
   const k=p.path,side=.14*(p.layout-1)
   return route([
@@ -60,7 +67,7 @@ export function flight(p,power){
   const mass=.78+.38*p.load*power,travel=circuit(p),guide=[0,0,0,0]
   const hinge=hinges(p,mass),stem=joint(),leafTip=joint(),chest=joint(),leg=joint()
   const head=joint(),neck=joint(),yaw=joint(1.12),roll=joint(),pitch=joint(),swing=joint()
-  let prevY=bed+2.15,lastYaw=1.12,lastX=-walkLength-2.16,vx=0
+  let prevY,lastX,lastYaw=1.12,vx=0
   const sample=track(end,rest,(t,f)=>{
     const age=t-lift,dip=bell((age+.19)*9),brake=bell((t-stop)*8)
     f.plant=smooth(land-.241,land,t)*(1-smooth(lift,lift+.227,t))
@@ -69,28 +76,30 @@ export function flight(p,power){
     const crossing=smooth(.0,.21,f.walk)*(1-smooth(p.steps-.21,p.steps,f.walk))
     const lean=crossing*Math.sin(step+.38)
     const pressure=weight*(1+.27*brake+.65*dip+.47*bell(age*28)+.15*Math.sin(2*step)*bell(t-4.4))
-    if(Math.round(t*hz)===Math.ceil(land*hz)){
-      stem.kick(-1.35*mass)
-      chest.kick(-1.89*mass)
-    }
-    f.stem=stem.step(-.168*mass*pressure,149,5.83,1+.079*mass)
+    // The tarsi take the first load. The thorax settles a little later
+    // as the leaf continues past its loaded equilibrium.
+    const touch=bell((t-land)*27.3),sink=bell((t-land-.019)*29.6)
+    f.stem=stem.step(-mass*(.168*pressure+.156*touch),149,5.83,1+.079*mass)
     f.curl=leafTip.step(f.stem,142,8.52)-f.stem
-    f.bob=chest.step(-.11*dip-.052*brake-.04*bell((t-unlock)*10),490,21,mass)
+    f.bob=chest.step(-.068*mass*mass*sink-.108*dip-.068*brake-.057*bell((t-unlock)*10),490,21,mass)
     const lag=.249*(mass-.85)*smooth(0,.41,age)*(1-smooth(3.35,4.76,age))
     travel(t-lag,guide)
     const air=1-f.plant,hum=(t-2.8)*7.9*p.rhythm+p.pattern
     f.reach=1-smooth(end-1.39,end-.11,t)
     f.scale=p.size*smooth(.389,1.008,t)*(1-smooth(11.92,end-.15,t))
-    f.x=guide[0]+walkLength*(f.walk/p.steps-1)+air*.037*Math.sin(hum)
+    const lunge=.038*crossing*Math.sin(2*step-.27)-.087*dip+.049*brake
+    f.x=guide[0]+walkLength*(f.walk/p.steps-1)+air*.037*Math.sin(hum)+lunge
     f.z=guide[2]+.051*lean+.032*air*Math.cos(hum)
     const height=leafHeight(f.x,f.z,f.stem)*f.plant+bed*air
-    f.y=height+.43*f.scale+guide[1]+f.bob-.032*crossing*Math.cos(2*step-.53)+air*.055*Math.sin(hum*.86)
+    f.y=height+.466*f.scale+guide[1]+f.bob-.032*crossing*Math.cos(2*step-.53)+air*.055*Math.sin(hum*.86)
     f.yaw=yaw.step(guide[3]+.069*lean,384,24*mass,1.27*mass)
-    const speed=(f.x-lastX)*hz,vy=(f.y-prevY)*hz,spin=(f.yaw-lastYaw)*hz
-    const ax=clamp((speed-vx)*hz,-17,17)
+    const speed=t?(f.x-lastX)*hz:0,vy=t?(f.y-prevY)*hz:0,spin=(f.yaw-lastYaw)*hz
+    const ax=t>1/hz?clamp((speed-vx)*hz,-17,17):0
     f.bank=roll.step(.097*crossing*Math.sin(step+1.04)+.113*spin*air,196+162*crossing,(16+6*crossing)*mass,mass)
-    f.pitch=pitch.step(-.12*f.plant-.163*dip+.16*air+.256*bell((age-.113)*6)-.009*ax,221,17,mass)
-    f.feel=head.step(-.1*vy+.047*ax+.143*Math.cos(hum),237,12)
+    const flare=bell((t-land+.237)*5.67)
+    const brace=.083*dip-.064*bell((age+.379)*8.71)
+    f.pitch=pitch.step(-.12*f.plant+brace+.16*air+.191*flare+.256*bell((age-.113)*6)-.006*ax,221,17,mass)
+    f.feel=head.step(clamp(-.1*vy+.028*ax+.143*Math.cos(hum),-.47,.47),237,12)
     f.jaw=neck.step(.105*Math.sin(step-.43)*crossing-.09*brake-.1*bell((t-unlock)*6)+.026*vy,245,21)
     f.leg=leg.step(clamp(.1*vy+.01*ax,-.38,.36),186,13,mass)
     f.sway=swing.step(-.127*spin,121,13,mass)
@@ -98,9 +107,13 @@ export function flight(p,power){
     lastX=f.x;prevY=f.y;lastYaw=f.yaw;vx=speed
   })
   const zero=Math.PI-sample(lift+.05,{}).phase%(2*Math.PI)
+  const strength=.032/Math.sqrt(mass)
   return (t,out)=>{
     sample(t,out)
     out.phase+=zero*smooth(unlock,spread,t)
+    const stroke=strength*out.drive*(.17+.83*(1-out.plant))
+    out.y+=stroke*Math.cos(out.phase-.55*mass)
+    out.pitch-=.62*stroke*Math.sin(out.phase-.72*mass)
     return out
   }
 }

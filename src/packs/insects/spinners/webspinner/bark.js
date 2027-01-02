@@ -39,7 +39,7 @@ vec4 paint(Hit h){
   float dust=lattice(q*19.61);
   float fissure=1.-smoothstep(.32,.43,split);
   float scale=smoothstep(.472,.694,split);
-  vec3 c=mix(vec3(.067,.029,.019),vec3(.317,.144,.082),split+.26*flake);
+  vec3 c=mix(vec3(.047,.021,.019),vec3(.217,.109,.067),split+.26*flake);
   float ridge=sin(z*39.7+2.291*x+7.13*split);
   c*=.396+.42*dust+.186*ridge;
   c*=1.-.831*fissure;

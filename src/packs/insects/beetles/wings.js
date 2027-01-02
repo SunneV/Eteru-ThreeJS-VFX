@@ -26,18 +26,21 @@ vec4 paint(Hit h){
   float key=keyed(n),edgeLight=fresnel(n,eye,2.1);
   float oil=dot(n,eye)*10.13+5.73*s+1.473*v+.45*sin(v*11.+s*24.)+.792*node.a;
   vec3 prism=.5+.5*cos(oil+vec3(.31,2.36,4.27));
+  vec3 tint=uBreed<.5?vec3(.717,1.,.823):uBreed<1.5?vec3(1.,.761,.542):
+    uBreed<2.5?vec3(.649,.811,1.):vec3(.799,1.,.586);
   float open=.284+.716*uHinges.y;
-  vec3 c=(vec3(.153,.138,.136)+.291*prism+.193*edgeLight)*(.66+.56*key);
+  vec3 c=(vec3(.149,.127,.121)+.274*prism+.23*edgeLight)*(.66+.56*key)*tint;
   c*=.886+.228*node.a;
   c+=vec3(.742,.871,.947)*(.681*sky(n,eye)+.462*gloss(n,eye,35.));
-  c+=vec3(.162,.143,.178)*(.46*fibres+.961*rim+.957*crease);
+  c+=vec3(.172,.171,.187)*(.54*fibres+.993*rim+.927*crease);
+  c+=tint*(.106+.194*edgeLight)*outer;
   vec3 vein=mix(vec3(.146,.069,.037),uGlow,.089+.269*key+.193*edgeLight);
   if(uBreed>1.5&&uBreed<2.5)vein=mix(vein,vec3(.423,.337,.226),.413);
   vein+=vec3(.241,.199,.097)*node.r*(.493+.5*key);
   c=mix(c,vein,spine)*(.677+.323*open);
   vec3 delta=h.pos-uLamp;
   c+=uGlow*uEffort.w*.101/(.136+dot(delta,delta));
-  float opacity=.239+.177*edgeLight+.693*spine+.173*crease+.107*rim+.083*fibres+.099*node.a;
+  float opacity=.281+.193*edgeLight+.661*spine+.173*crease+.107*rim+.083*fibres+.099*node.a;
   return vec4(c,clamp(opacity,.259,.986));
 }
 `

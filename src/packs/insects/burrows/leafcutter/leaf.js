@@ -55,9 +55,11 @@ vec4 paint(Hit h){
   float net=ink(cells.y-cells.x,.034);
   vec3 c=mix(vec3(.009,.051,.011),vec3(.163,.426,.027),.113+.356*grain+.227*wash);
   c*=.632+.31*grain+.246*fine+.14*cos(2.*u)+.061*net;
-  c=mix(c,vec3(.416,.673,.103),.26*fineVein+.293*vein+.232*edge+.41*midrib);
+  c=mix(c,vec3(.416,.673,.103),.197*fineVein+.228*vein+.291*edge+.43*midrib);
   c=mix(c,vec3(.378,.183,.034),smoothstep(.74,.895,wash)*smoothstep(.838,1.72,a));
-  c=mix(c,vec3(.886,.933,.327),fresh*(.54+.303*fine));
+  float cutEdge=ink(z-wound(x),.086)*smoothstep(0.,.047,uCut.y-cell.z);
+  c=mix(c,vec3(.886,.933,.327),fresh*(.61+.324*fine));
+  c+=vec3(.213,.138,.016)*cutEdge*step(.0,cell.z);
   float light=keyed(h.normal);
   c*=.562+.378*light+.491*h.seat.x*(1.-light);
   c+=vec3(.129,.203,.016)*backlit(h.normal)*(.63+.389*grain);

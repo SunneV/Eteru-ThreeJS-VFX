@@ -5,34 +5,45 @@ import {puppet} from '../stage.js'
 import {cues} from '../scores.js'
 import {height,travel} from './path.js'
 
-const {hit,settle,end}=cues.snowflea
+const {leap,hit,hop,settle,end}=cues.snowflea
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,look:0,nod:0,tail:0,feel:0,bob:0,thump:0,
   swing:0,tuck:0,gather:0,release:0,landing:0,rise:0}
 export function motion(p,power=1){
   const mass=.669+.331*p.load*power,path=travel(p,power)
   const trunk=joint(),head=joint(),pitch=joint(),bank=joint(),tail=joint(),feel=joint()
   const main=Math.ceil(hit*hz),second=Math.ceil(settle*hz)
+  const lift=Math.ceil(leap*hz),skip=Math.ceil(hop*hz)
+  const crush=(t,at)=>smooth(0,.067,t-at)*bell((t-at-.076)*8.74)
   const sample=track(end,rest,(t,f)=>{
     path.phase(t,f)
     const step=Math.sin(f.walk*4*Math.PI)
     const breath=Math.sin(t*5.247*p.rhythm+p.pattern)
     const i=Math.round(t*hz)
+    if(i===lift||i===skip){
+      const thrust=(i===lift?1:.64)/mass
+      tail.kick(-1.78*thrust)
+      feel.kick(-3.11*thrust)
+      bank.kick(.54*thrust)
+    }
     if(i===main||i===second){
       const strength=mass*(i===main?1:.64)
-      pitch.kick(-2.427*strength)
+      pitch.kick(-3.244*strength)
+      bank.kick(-1.083*strength)
+      tail.kick(1.48*strength)
       feel.kick(-3.643*strength)
     }
     const sway=.036*step+.021*breath
     f.bob=trunk.step(sway,288,15,mass)*(1-f.still)
-    f.yaw=.058*f.swing+.039*breath+.088*f.tuck
-    f.bank=bank.step(.081*f.swing+.024*breath+.063*f.tuck,278,15,mass)
-    const up=.419*f.release+.113*f.gather-.129*f.landing
-    f.pitch=pitch.step(.093+up+.064*step+.292*f.tuck,234,17,mass)
+    const trim=f.tuck*path.arc(t)
+    f.yaw=.058*f.swing+.039*breath+.088*f.tuck+.143*trim
+    f.bank=bank.step(.081*f.swing+.024*breath+.096*f.tuck+.176*trim,278,15,mass)
+    const up=.374*f.release+.168*f.gather-.119*f.landing
+    f.pitch=pitch.step(.093+up+.064*step+.197*f.tuck+.434*trim,234,17,mass)
     f.tail=tail.step(-.82*f.pitch-.127*f.release+.046*breath,134,11,mass)
-    f.feel=feel.step(.076*breath-.124*f.gather-.201*f.release+.23*f.landing,178,11,mass)
+    f.feel=feel.step(.076*breath-.124*f.gather-.26*f.release-.32*trim+.23*f.landing,178,11,mass)
     f.look=.193*breath+.18*f.swing+.316*bell((t-3.74)*5.1)
     f.nod=head.step(-.46*f.pitch+.121*step-.186*bell((t-3.68)*5.1),213,15)
-    f.thump=bell((t-hit-.063)*8.74)+.633*bell((t-settle-.047)*10.15)
+    f.thump=crush(t,hit)+.633*crush(t,settle)
     f.y=f.floor+(.763+f.bob+f.bend)*p.size+f.rise
   })
   return {sample,path}

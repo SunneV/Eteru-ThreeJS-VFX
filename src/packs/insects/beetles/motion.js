@@ -1,6 +1,6 @@
 import {bell,clamp,hz,joint,smooth,track} from '../../../shared/meadow/motion.js'
 import {bed} from '../../../shared/meadow/level.js'
-import {leafHeight} from '../ladybird/motion.js'
+import {supportAt} from '../ladybird/motion.js'
 import {cues} from './scores.js'
 import {profiles} from './profiles.js'
 import {course} from './routes.js'
@@ -9,7 +9,7 @@ import {hinges} from './hinges.js'
 export function barkHeight(x,z,sag){
   return bed+.041*x+.037*Math.sin(2.42*x)+sag*(1+.175*x)-.737*(1-Math.sqrt(Math.max(0,1-z*z/1.53)))
 }
-export const perchFor=form=>profiles[form].wood?barkHeight:leafHeight
+export const perchFor=form=>profiles[form].wood?barkHeight:supportAt
 
 // Extension starts at the front. During push-off the outer claws of the
 // rear pair carry the load for one more beat before folding aft.
@@ -59,19 +59,22 @@ function support(form,p,mass,{land,walk,stop,act,lift}){
     const weight=smooth(land-.037,land+.127,t)*(1-smooth(lift-.061,lift+.074,t))
     const strain=rhino?bell((t-act+.29)*5.12):stag?bell((t-act)*12.6):0
     const pressure=weight*(1+.21*brake+.61*dip+.47*bell(age*29)+.163*transfer+.48*strain)
-    if(Math.round(t*hz)===Math.ceil(land*hz)){
-      stem.kick(-compliance*8.46*mass)
-      chest.kick(-1.51*mass)
-    }
-    if(stag&&Math.round(t*hz)===Math.ceil(act*hz))chest.kick(-1.31*mass)
-    if(rhino&&Math.round(t*hz)===Math.ceil(act*hz))chest.kick(1.42*mass)
-    f.stem=stem.step(-compliance*pressure*mass,wood?328:151,wood?9.27:6.42,1+.091*mass)
+    // Load the perch before the thorax catches up. A finite contact time
+    // prevents a single sample from carrying the whole impact.
+    const toe=bell((t-land)*27.46),absorb=bell((t-land-.016)*29.41)
+    const recoil=(rhino?.086:stag?-.067:0)*bell((t-act-.008)*32.8)
+    const landing=(wood?.447:.936)*toe
+    f.stem=stem.step(-compliance*(pressure+landing)*mass,wood?328:151,wood?9.27:6.42,1+.091*mass)
     f.curl=tip.step(f.stem,146,8.48)-f.stem
-    f.bob=chest.step(-.107*dip-.052*brake+(rhino?-.023:-.077)*strain+.027*transfer,507,22,mass)
+    const squat=-.122*dip-.061*brake+(rhino?-.023:-.077)*strain+.027*transfer
+    f.bob=chest.step(squat+(recoil-.051*absorb)*mass*mass,507,22,mass)
+    const gather=(wood?.095:.068)*mass*dip
+    const thrust=stag?.079*bell((t-act+.072)*9.13):0
+    f.shift=.043*brake+.024*transfer-gather+thrust
   }
 }
 
-function attitude(profile,form,mass,act){
+function attitude(profile,form,mass,act,land){
   const yaw=joint(1.16),bank=joint(),pitch=joint()
   const feel=joint(),leg=joint(),sway=joint()
   return (f,t,heading,step,lean,age,speed,accel,hum)=>{
@@ -82,10 +85,11 @@ function attitude(profile,form,mass,act){
     f.yaw=yaw.step(heading+.073*lean,394,26*mass,1.21*mass)
     const spin=(f.yaw-previous)*hz
     f.bank=bank.step(lean*.119+.131*air*spin,298,17*mass,mass)
-    const climb=profile.pitch+.142*bell((age-.139)*5.84)+.026*clamp(speed,-3,3)
-    const push=-.113*bell((age+.214)*8.45)
+    const flare=bell((t-land+.422)*5.79),brake=smooth(land-.48,land-.167,t)*(1-smooth(-.37,.032,age))
+    const climb=profile.pitch*(1-.773*brake)+.142*bell((age-.139)*5.84)+.026*clamp(speed,-3,3)+.168*flare
+    const push=(profile.wood?-.093:.062)*bell((age+.214)*8.45)-.054*bell((age+.397)*8.1)
     f.pitch=pitch.step(stand*f.plant+air*climb+lift+lever+push-.0062*accel*(1-(form==='rhinoceros'?.91:0)*f.plant),241,18,mass)
-    f.feel=feel.step(-.072*speed+.019*accel+.137*Math.cos(hum),237,12,mass)
+    f.feel=feel.step(clamp(-.072*speed+.019*accel+.137*Math.cos(hum),-.429,.429),237,12,mass)
     f.leg=leg.step(clamp(.088*speed+.011*accel,-.34,.34),186,13,mass)
     f.sway=sway.step(-.121*spin+.034*Math.cos(step),131,13,mass)
   }
@@ -96,9 +100,9 @@ export function flight(form,p,power=1){
   const {act,land,run,open,lift,end}=cue
   const mass=profile.mass*(.71+.31*power*p.load)
   const travel=course(form,p,cue),guide=[0,0,0,0]
-  const move=support(form,p,mass,cue),tilt=attitude(profile,form,mass,act)
+  const move=support(form,p,mass,cue),tilt=attitude(profile,form,mass,act,land)
   const wing=hinges(form,profile,p,mass,cue),gesture=action(form,p,act,mass)
-  let lastX=-run-2.36,lastY=bed+2.47,vx=0
+  let lastX,lastY,vx=0
   const sample=track(end,rest,(t,f)=>{
     move(f,t)
     const age=t-lift,air=1-f.plant,step=f.walk*2*Math.PI
@@ -109,7 +113,7 @@ export function flight(form,p,power=1){
     const hum=t*8.23*p.rhythm+p.pattern
     f.reach=1-smooth(end-1.29,end-.123,t)
     f.scale=p.size*smooth(.28,.65*land,t)*(1-smooth(end-.891,end-.151,t))
-    f.x=guide[0]+run*(f.walk/p.steps-1)+air*.037*Math.sin(hum)
+    f.x=guide[0]+run*(f.walk/p.steps-1)+air*.037*Math.sin(hum)+f.shift
     if(form==='rhinoceros'){
       // Recoil onto planted hind feet before slipping the tip beneath
       // the bark. The motion happens while all six ground targets stay put.
@@ -117,8 +121,12 @@ export function flight(form,p,power=1){
     }
     f.z=guide[2]+.057*lean+.032*air*Math.cos(hum)
     const y=floor(f.x,f.z,f.stem)*f.plant+bed*air
-    f.y=y+profile.ground*f.scale+guide[1]+f.bob-.024*moving*Math.cos(2*step-.53)+air*.042*Math.sin(hum*.91)
-    const velocity=(f.x-lastX)*hz,speed=(f.y-lastY)*hz,accel=clamp((velocity-vx)*hz,-17,17)
+    const strut=profile.ground+(profile.wood?0:form==='firefly'?.065:.041)*f.plant
+    f.y=y+strut*f.scale+guide[1]+f.bob-.024*moving*Math.cos(2*step-.53)+air*.042*Math.sin(hum*.91)
+    // The approach includes seeded sway, so the first sample itself
+    // defines rest. Acceleration needs two complete intervals.
+    const velocity=t?(f.x-lastX)*hz:0,speed=t?(f.y-lastY)*hz:0
+    const accel=t>1/hz?clamp((velocity-vx)*hz,-17,17):0
     tilt(f,t,guide[3],step,lean,age,speed,accel,hum)
     gesture(f,t,.076*moving*Math.sin(step-.541),speed)
     wing(f,t,speed)
@@ -134,8 +142,8 @@ export function flight(form,p,power=1){
     // the body restrained during priming, then transfer the load in order.
     const recoil=(out.drive+.347*out.prime)*response
     const air=1-out.plant,beat=out.phase-.471*mass
-    out.y+=recoil*(.006+.021*air)*Math.cos(beat)
-    out.pitch-=recoil*(.004+.013*air)*Math.sin(beat)
+    out.y+=recoil*(.006+.029*air)*Math.cos(beat)
+    out.pitch-=recoil*(.004+.018*air)*Math.sin(beat)
     out.tail+=recoil*(.009+.021*air)*Math.sin(beat-.68)
     out.tail+=.041*out.sweep*(1-out.outer)*Math.sin(t*23.14+p.pattern)
     return out

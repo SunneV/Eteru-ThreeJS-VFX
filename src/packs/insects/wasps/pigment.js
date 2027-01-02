@@ -62,9 +62,12 @@ vec3 thorax(Hit h,float tag){
   float shield=apron*smoothstep(.16,.29,p.y);
   float detail=max(max(collar,shoulder),max(shield,ridge));
   vec3 dye=jet()+.024*uBody;
-  if(uMark<.5)dye+=uBody*(.052*detail+.024*ridge+.018*step(1.5,tag));
+  if(uMark<.5)dye+=uBody*(.077*detail+.051*ridge+.023*step(1.5,tag));
   else dye=mix(dye,brass(),detail*(uMark<1.5?.92:.873));
   vec3 c=enamel(h,dye,68.);
+  // A cool sky reflection separates the raised plate from the dark
+  // shoulder of the hornet and catches the narrow paper wasp waist.
+  c+=vec3(.049,.082,.141)*(ridge+.396*collar)*(.33+.67*keyed(h.normal));
   return c*(.912+.081*sin(7.*p.x+12.*p.z));
 }
 vec3 face(Hit h,float tag){

@@ -17,7 +17,10 @@ function ambush(f,t,p,mass){
   f.hover=smooth(4.493,4.987,t)*(1-smooth(5.849,6.254,t))
   f.y+=hover*(.077*Math.sin(t*5.91+p.pattern)+.03*Math.sin(t*13.97))
   f.scan+=.274*hover*Math.sin((t-4.786)*6.41)
-  f.glance-=.241*hover
+  // Briefly lift and sight down the face before the vertical dive.
+  const sight=bell((t-5.824)*8.71)
+  f.y+=.129*sight
+  f.glance-=.241*hover+.096*sight
   const skim=contact.asianhornet[0].start
   f.heel=.052*hover*Math.sin(t*5.67)-.071*bell((t-5.38)*4.42)
   f.y-=.11*mass*bell((t-skim-.052)*11.3)
@@ -59,7 +62,9 @@ function skips(f,t){
   const gap=.5*(first.end+second.start)
   f.heel=.269*bell((t-first.start-.039)*9.83)-.263*bell((t-second.start-.044)*9.57)
   f.reach*=1-.537*bell((t-gap)*17.23)
-  f.y+=.148*bell((t-gap)*14.28)
+  // Leave the first footprint before banking to set down the other.
+  f.y+=.184*bell((t-gap)*13.56)
+  f.glance-=.088*bell((t-gap+.071)*13.72)
   f.glance+=.14*bell((t-second.end-.048)*11.48)
 }
 
@@ -76,12 +81,15 @@ function arc(f,t){
   const skim=contact.paperwasp[0].start
   f.heel=-.317*hold(skim-.318,skim+1.267,t)+.172*bell((t-skim-1.228)*5.5)
   f.glance-=.093*f.reach
+  // Follow the inside foot into the curve. Countersteer the head as
+  // the shoulders roll back out of the low pass.
+  f.scan+=.156*f.reach-.146*bell((t-skim-1.228)*5.5)
 }
 
 const studies={
-  asianhornet:{start:2.05,stop:3.11,unfold:.481,clearance:.734,gesture:scan,soar:ambush},
-  yellowjacket:{start:2.265,stop:2.961,unfold:.416,clearance:.717,gesture:groom,soar:skips,comb},
-  paperwasp:{start:1.934,stop:3.897,skate:-.229,unfold:.655,clearance:.812,gesture:stalk,soar:arc}
+  asianhornet:{start:2.05,stop:3.11,thrust:2.714,unfold:.481,clearance:.734,gesture:scan,soar:ambush},
+  yellowjacket:{start:2.265,stop:2.961,thrust:3.584,unfold:.416,clearance:.717,gesture:groom,soar:skips,comb},
+  paperwasp:{start:1.934,stop:3.897,thrust:2.089,skate:-.229,unfold:.655,clearance:.812,gesture:stalk,soar:arc}
 }
 
 export function studyOf(form){

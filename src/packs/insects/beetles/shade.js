@@ -13,11 +13,12 @@ vec3 lightThroughWater(vec3 color,vec2 uv){
   float y=${bed}-.074*x+.019*x*x+.134*z*z+.047*z+uPerch.x*(1.+.274*x);
   vec3 p=vec3(x*uDirection,y,z);
   float shade=shadowAt(p);
-  if(uBreed<.5)return color*shade;
+  if(uBreed<.5)return color*vec3(.958,.832,.749)*shade;
   vec3 delta=uLamp-p;
   float climb=max(0.,delta.y-.483);
   float glow=uEffort.w*max(0.,delta.y)/((dot(delta,delta)+.083)*(1.+3.81*climb*climb));
   vec3 c=color*vec3(.192,.357,.728)+vec3(.002,.003,.021);
-  return (c+uGlow*(.22+1.81*color.g)*glow)*shade;
+  float vein=ink(z,.037)+.52*ink(sin(6.11*x-4.77*abs(z)-1.378*z*z),.119);
+  return (c+uGlow*(.184+1.674*color.g+.186*vein)*glow)*shade;
 }
 `

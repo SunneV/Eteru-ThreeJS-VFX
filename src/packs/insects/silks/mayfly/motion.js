@@ -1,6 +1,6 @@
 import {bell,route,smooth,track} from '../../../../shared/meadow/motion.js'
 import {initial,steering} from '../choreography.js'
-import {end,skim} from './score.js'
+import {end,free,skim} from './score.js'
 
 function column(p){
   const k=p.layout-1,w=p.path
@@ -30,19 +30,24 @@ export function motion(p,power=1){
     const drift=bell((t-3.221)*1.99)+bell((t-5.837)*1.788)+bell((t-10.062)*1.914)
     const frost=t*6.563*p.rhythm+p.pattern
     f.skim=smooth(6.287,skim,t)*(1-smooth(7.046,7.586,t))
+    const snag=bell((t-skim-.062)*12.719)
+    const release=bell((t-free-.19)*7.773)
+    const flare=bell((t-4.109)*5.411)+bell((t-10.847)*4.217)
     f.drift=drift
-    f.fan=.113+.557*drift+.218*f.skim+.074*Math.sin(frost+.82)
+    f.fan=.113+.557*drift+.218*f.skim+.074*Math.sin(frost+.82)+.196*flare+.137*snag
     f.power=(.937-.839*drift+.114*bell((t-7.293)*5.82))*(1-.459*f.skim)
-    f.phase=(t-skim)*37.923*p.rhythm+.232*Math.sin(frost)+.796
+    f.power+=.143*release+.089*flare
+    const beat=(t-skim)*37.923*p.rhythm+.232*Math.sin(frost)+.796
+    f.phase=beat-.183*Math.sin(beat+.169)+.157*release
     f.flex=.117*Math.sin(f.phase-1.11)*f.power
     f.scale=p.size
-    f.x=key[0]+.069*Math.cos(frost*.663)
-    f.y=key[1]+.029*Math.sin(frost)+.012*f.power*Math.sin(f.phase)
+    f.x=key[0]+.069*Math.cos(frost*.663)-.038*snag
+    f.y=key[1]+.029*Math.sin(frost)+.012*f.power*Math.sin(f.phase)-.039*snag+.118*release+.073*flare
     f.z=key[2]+.051*Math.sin(frost*.849)
     const lift=.198+.171*bell((t-1.724)*2.46)+.119*bell((t-7.629)*2.357)
-    steer(f,key[3],lift-.186*drift-.146*f.skim)
+    steer(f,key[3],lift-.186*drift-.146*f.skim+.074*snag+.091*release+.101*flare)
     f.head+=.078*Math.sin(frost)
     f.look+=.123*Math.sin(frost*.77)
-    f.tail+=.085*Math.sin(frost*.644)-.084*drift
+    f.tail+=.085*Math.sin(frost*.644)-.084*drift+.063*snag-.091*release
   })
 }

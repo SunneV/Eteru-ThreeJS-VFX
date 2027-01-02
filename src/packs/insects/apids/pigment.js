@@ -65,6 +65,11 @@ vec4 paint(Hit h){
   }else{
     vec3 dye=umber()+uBody*(tag==7.?.22:tag==1.?.051:.018);
     c=lacquer(h,dye,64.)*(.84+.241*grain);
+    if(tag==1.){
+      // Catch the seam of the tegula just above the paired sockets.
+      float seam=ink(p.y-.247-.139*p.x,.013);
+      c+=uBody*(.052+.129*seam+.044*grain)*(.37+.63*keyed(n));
+    }
     if(tag==6.){
       float thread=ink(fract((p.x-.244*p.y)*23.)-.25,.089);
       c=mix(c,dye*.29,thread*.79);
@@ -96,7 +101,10 @@ vec4 paint(Hit h){
   if(tag>20.){
     float lip=smoothstep(-.462,-.301,h.rest.y);
     c=mix(vec3(.066,.007,.009)+.126*c,c,lip);
-    c+=vec3(.904,.294,.041)*smoothstep(.61,.95,tone)*uTools.x*lip;
+    // The short inner brush darkens below the load. Copper guard hairs
+    // pick up grains out to their tips as the abdomen passes the florets.
+    float grain=smoothstep(.55,.91,tone)*uTools.x;
+    c+=vec3(1.,.476,.081)*grain*(.47+.66*lip);
   }
   return vec4(c,1.);
 }

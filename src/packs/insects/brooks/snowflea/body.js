@@ -80,14 +80,21 @@ vec3 coat(Hit h){
   vec3 dye=mix(umber(),uBody,amber);
   if(plate>9.9){
     dye=mix(vec3(.096,.023,.004),vec3(.517,.174,.029),.641*grain);
-    dye=mix(dye,umber(),.729*smoothstep(.046,.157,p.y)*smoothstep(.064,.239,-p.x));
+    float arch=sin((plate-10.)*3.53);
+    float seam=sin(68.1*p.x+arch*1.17);
+    float band=p.y-.045*arch+.017*seam;
+    dye=mix(dye,umber(),.867*smoothstep(.013,.113,band)*smoothstep(.064,.239,-p.x));
+    float lip=smoothstep(.36,1.,seam)*smoothstep(.019,.084,band);
+    dye+=vec3(.132,.059,.013)*lip*grain;
+    dye+=vec3(.107,.058,.018)*bell((band+.016)*97.)*(.323+grain);
   }
   if(plate>2.91&&plate<8.)dye=mix(umber(),vec3(.073,.029,.009),grain);
   if(abs(plate-2.14)<.017||abs(plate-2.42)<.024)dye=honey()*.449;
-  if(abs(plate-2.6)<.027)dye=mix(vec3(.238,.099,.039),uGlow,.197+.446*uSpring.x);
+  if(abs(plate-2.6)<.027)dye=mix(vec3(.238,.099,.039),uGlow,.173+.529*uSpring.x);
   if(abs(plate-9.)<.08||abs(plate-6.)<.061)dye=vec3(.375,.174,.029);
   if(abs(plate-9.4)<.014||plate>10.9)dye=umber();
   vec3 c=lacquer(h,dye,94.);
+  c+=.092*honey()*fuzz*pow(1.-abs(dot(n,h.view)),3.);
   c+=mix(vec3(.061,.144,.174),vec3(.198,.128,.021),bronze)*(.278+.31*fuzz)*keyed(n);
   return c+.123*honey()*sky(n,h.view);
 }

@@ -31,8 +31,9 @@ float top(float x,float z){
 void carried(inout vec3 p,inout vec3 n){
   float tip=width(uRadius);
   p-=vec3(uRadius,top(uRadius,tip),tip);
-  p.y+=uHaul.w*p.x*p.x;
-  n.xy=spun(2.*uHaul.w*p.x)*n.xy;
+  float curl=.159*uSail.w;
+  p.y+=uHaul.w*p.x*p.x+curl*p.x*p.z;
+  n=normalize(n-n.y*vec3(2.*uHaul.w*p.x+curl*p.z,0.,curl*p.x));
   p.yz=spun(uSail.y)*p.yz;n.yz=spun(uSail.y)*n.yz;
   p.xy=spun(-uSail.x)*p.xy;n.xy=spun(-uSail.x)*n.xy;
   p.xz=spun(uSail.z)*p.xz;n.xz=spun(uSail.z)*n.xz;

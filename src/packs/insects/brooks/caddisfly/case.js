@@ -32,12 +32,14 @@ vec4 paint(Hit h){
   float k=fract(h.trait.w*.61347);
   vec3 c=mineral(h,k);
   float edge=length(h.rest);
-  c*=.76+.213*edge;
+  c*=.614+.379*edge;
   float band=h.trait.y;
   float shade=smoothstep(.121,.469,band);
   float stripe=bell((band-.569)*8.138);
   c*=mix(vec3(.136,.071,.036),vec3(.987,.871,.779),shade);
-  c+=vec3(.281,.167,.077)*stripe*(.461+.593*k);
+  c+=vec3(.243,.147,.072)*stripe*(.461+.593*k);
+  c*=.81+.19*smoothstep(-.78,.45,h.seat.y);
+  c+=vec3(.049,.111,.125)*gloss(h.normal,h.view,39.);
   return vec4(haze(c,h),1.);
 }
 `

@@ -30,10 +30,11 @@ function perch(p,mass){
     f.walk=steps*smooth(start,stop,t)
     const transfer=Math.sin(f.walk*Math.PI*2)
     const support=smooth(landing-.064,landing+.048,t)*(1-smooth(lift-.014,lift+.062,t))
-    const pressure=support*(1+.556*bell((t-landing-.055)*17)+1.42*bell((t-lift+.051)*16))
+    const dip=bell((t-4.702)*7.23)+.82*bell((t-5.144)*7.41)
+    const pressure=support*(1+.719*bell((t-landing-.055)*17)+1.62*bell((t-lift+.051)*16)+.229*dip)
     const air=Math.sin(t*3.35+p.pattern)
     f.stem=stalk.step(-.069*mass*pressure+.008*air,279,7.19,1.08)
-    f.slopeX=tip.step(-.095*mass*support*(first+stride*f.walk)+.014*air,182,6.42)
+    f.slopeX=tip.step(-.114*mass*support*(first+stride*f.walk+.127*dip)+.014*air,182,6.42)
     f.slopeZ=rock.step(.035*support*transfer+.01*air+.04*bell((t-lift)*14),208,6.74)
     return transfer
   }
@@ -52,17 +53,23 @@ export function motion(p,power=1){
     f.feed=bell((t-4.691)*6.92)+.923*bell((t-5.111)*7.072)
     f.power=(1-smooth(landing-.37,landing+.096,t)+smooth(lift-.23,lift+.252,t))*
       (1-.73*bell((t-8.661)*3.613)-.56*bell((t-10.414)*4.176))
-    f.phase=(t-lift)*25.916*p.rhythm-.391+.114*Math.sin(hum)
-    f.flex=tip.step(.136*Math.sin(f.phase-1.11)*f.power,1246,46,mass)
+    const brake=bell((t-landing+.243)*8.71)
+    const stroke=(t-lift)*25.916*p.rhythm-.391+.114*Math.sin(hum)
+    f.phase=stroke-.186*Math.sin(stroke-.418)+.231*brake
+    f.flex=tip.step(.192*Math.sin(f.phase-1.11)*f.power+.21*push-.13*set,1246,46,mass)
     f.scale=p.size
-    f.x=air*key[0]+f.plant*(first+stride*f.walk+.008*gait)
+    // Change the centre of pressure before the toes release, then unload
+    // the flower. The stem and pendant wings carry the reaction separately.
+    const recoil=bell((t-lift-.178)*9.14)*smooth(lift,lift+.129,t)
+    f.x=air*key[0]+f.plant*(first+stride*f.walk+.012*gait-.039*push+.033*f.feed)
     f.z=air*(key[2]+.036*Math.sin(hum))+f.plant*.022*gait
     const height=surfaceY(f.x,f.z,f)+p.size*(.39-.069*set-.111*push-.041*f.feed+.013*gait*gait)
     f.y=f.plant*height+air*(key[1]+.067*Math.sin(hum)+.012*Math.cos(f.phase))
-    const nod=-.071-.113*f.feed+.179*bell((t-lift+.036)*13.2)
-    steer(f,key[3]+.042*gait,.114*air+nod*f.plant,.056*gait)
+    f.y+=.138*recoil+.074*brake
+    const nod=-.071-.129*f.feed+.206*bell((t-lift+.036)*13.2)
+    steer(f,key[3]+.051*gait,.114*air+nod*f.plant+.13*brake-.079*recoil,.071*gait)
     f.head+=.06*Math.sin(hum)-.291*f.feed
     f.look+=f.plant*(.09*Math.sin(5.33*t)-.098*f.feed)
-    f.tail+=.039*Math.sin(3.82*t+p.pattern)
+    f.tail+=.039*Math.sin(3.82*t+p.pattern)+.081*push-.073*recoil+.092*set
   })
 }

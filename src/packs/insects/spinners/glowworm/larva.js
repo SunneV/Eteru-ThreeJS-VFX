@@ -5,17 +5,25 @@ import {model} from '../../model.js'
 import {light} from '../../materials/satin.js'
 
 export const life=`
-uniform vec4 uMouth,uPulse,uClamp;
+uniform vec4 uMouth,uPulse,uClamp,uMuscles;
 uniform vec3 uLamp;
 `
 
 export const spine=life+`
+float compression(float u){
+  vec4 d=vec4(u)-vec4(.163,.386,.614,.837);
+  vec4 w=max(vec4(0.),1.-d*d*11.83);
+  return dot(w*w,uMuscles);
+}
 vec3 axis(float u){
-  vec3 from=uLamp,to=uMouth.xyz+vec3(-.263*uDirection,.121,.0);
+  vec2 root=spun(-uMouth.w)*vec2(-.263,.121);
+  vec3 from=uLamp,to=uMouth.xyz+vec3(root.x*uDirection,root.y,.0);
   float branch=sin(3.141593*u);
   vec3 p=mix(from,to,u);
-  p.y+=branch*(.084+.047*cos(8.43*u-uPulse.z*3.47)+.061*uClamp.w-.036*uClamp.z);
-  p.z+=branch*(.083*sin(u*7.61+uPulse.z*2.35)+.12*uClamp.w);
+  float drive=compression(u);
+  p.x+=uDirection*branch*.087*(compression(u+.135)-compression(u-.135));
+  p.y+=branch*(.081+.064*cos(8.43*u-uPulse.z*3.47)+.062*uClamp.w+.201*drive);
+  p.z+=branch*(.102*sin(u*7.61+uPulse.z*2.35)+.124*uClamp.w+.081*drive);
   return p;
 }
 `
@@ -28,8 +36,8 @@ vec3 surface(vec2 uv){
   float ripple=sin(17.31*u-4.91*uPulse.z);
   float seg=fract(12.*u+.113*ripple+.049*cos(a));
   float furrow=bell((seg-.092)*13.);
-  float r=.117+.043*sin(u*3.14159)+.013*ripple;
-  r*=.977-.209*furrow+.049*cos(3.*a+2.6*u);
+  float r=.118+.044*sin(u*3.14159)+.013*ripple;
+  r*=.977-.247*furrow+.049*cos(3.*a+2.6*u)+.185*compression(u);
   r+=.051*bell((u-.047)*14.)+.021*bell((u-.86)*16.);
   r*=sqrt(smoothstep(.0,.034,u))*(1.-.313*smoothstep(.923,1.,u));
   return p+(z*cos(a)+y*sin(a))*r*uSize;
@@ -45,7 +53,7 @@ vec4 paint(Hit h){
   curtain(h);
   float t=h.uv.x,u=h.uv.y,a=t*turn;
   float seg=fract(12.*u+.113*sin(17.31*u-4.91*uPulse.z)+.049*cos(a));
-  float line=ink(seg-.092,.031);
+  float line=ink(seg-.172,.052);
   float wax=lattice(vec3(16.87*u,unitAt(a)*3.91)+uPattern);
   float tissue=lattice(vec3(161.71*u,unitAt(a)*4.91));
   float edge=fresnel(h.normal,h.view,2.77);
@@ -54,9 +62,11 @@ vec4 paint(Hit h){
   float hairline=ink(atrium-.493+.071*sin(62.*u),.023);
   vec3 body=mix(vec3(.092,.216,.231),vec3(.739,.716,.406),.123+.429*wax+.11*tissue+uHue*u);
   body*=.693+.361*keyed(h.normal);
-  body=mix(body,vec3(.111,.088,.081),.567*gut);
-  body+=vec3(.164,.209,.143)*hairline;
-  body+=vec3(.084,.169,.142)*line;
+  body=mix(body,vec3(.077,.061,.041),.742*gut);
+  float branch=ink(abs(seg-.52)-.44*atrium,.039)*smoothstep(.234,.463,atrium);
+  body+=vec3(.214,.246,.151)*(hairline+.38*branch);
+  body*=1.-.453*ink(seg-.092,.054);
+  body+=vec3(.111,.181,.144)*line;
   body*=.726+.261*keyed(h.normal);
   float behind=bell((u-.077)*7.16);
   float bud=bell((u-.056)*27.);

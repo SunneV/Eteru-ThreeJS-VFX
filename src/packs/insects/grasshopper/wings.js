@@ -25,7 +25,8 @@ vec3 surface(vec2 q){
   float width=(.344+.162*sin(s*3.31))*end;
   float chord=(v-.489)*width;
   float pitch=(.395-.229*s)*uEffort.w*cos(phase);
-  float camber=.074*width*sin(v*3.14159)+.073*sin(s*3.91);
+  float bow=.079+.034*uEffort.w*cos(phase-.61);
+  float camber=bow*width*sin(v*3.14159)+.073*sin(s*3.91);
   vec3 p=vec3(-lengthwise,mix(roof,camber+chord*sin(pitch),r)*cuff,
     mix(flank*uGirth,chord*cos(pitch),r)*cuff);
   float rise=.224+.92*stroke(phase,side,s);
@@ -45,14 +46,15 @@ vec3 surface(vec2 q){
   float s=q.x,v=q.y,side=seat.x;
   float root=side>0.?uTools.z:uTools.w;
   float a=smoothstep(.114*v,1.,root);
-  float phase=uEffort.x+uEffort.y*s*s-.241*v*s+.126*side*uEffort.z;
+  float phase=uEffort.x+1.18*uEffort.y*s*s-.307*v*s+.126*side*uEffort.z;
   float ridge=cos(v*turn*10.),thrust=cos(phase)*uEffort.w;
   float recover=smoothstep(-.35,.956,thrust);
   float radius=(2.058+.259*sin(v*3.984)-.462*v*v+.016*ridge)*s*uSpan;
   float fan=1.232*(1.-.268*recover);
   float open=a*(1.439-fan*v+.034*thrust);
   float fold=mix(.018,.012+.019*recover,a)*ridge;
-  float curl=(fold+a*(.139-.231*recover)*sin(v*3.141593))*s;
+  float wash=.046*uEffort.w*s*sin(phase-.871)*v;
+  float curl=(fold+a*(.156-.247*recover)*sin(v*3.141593)+a*wash)*s;
   float along=radius/(2.2*uSpan);
   float folded=.071*(.5-v)*(1.-.49*along)-.126*along;
   float slope=stroke(phase,side,s)*(1.-.805*v);
@@ -80,7 +82,7 @@ vec4 paint(Hit h){
   float rim=ink(min(v,1.-v),.034);
   float strake=smoothstep(.137,.34,s)*ink(v-.508-.096*sin(6.7*s),.017);
   float fork=ink(lane-.862+.561*smoothstep(.32,.998,s),.009)*smoothstep(.26,.39,s);
-  vec3 moss=mix(vec3(.136,.218,.048),vec3(.69,.544,.157),noise);
+  vec3 moss=mix(vec3(.087,.174,.026),vec3(.69,.544,.157),noise);
   vec3 dye=mix(moss,vec3(.033,.023,.014),bars*(.84+.12*grain));
   dye*=.75+.426*grain-.432*mesh-.223*bridges;
   dye*=1.-.49*ink(abs(v-.223)-.024,.016);
@@ -105,16 +107,16 @@ vec4 paint(Hit h){
   float glimmer=sky(h.normal,h.view),key=keyed(h.normal);
   float rim=fresnel(h.normal,h.view,2.1);
   vec3 iris=.5+.5*cos(turn*(dot(h.view,h.normal)+.237*s+.183*v)+vec3(3.2,1.81,.18));
-  vec3 dye=mix(uBody*1.136,vec3(.039,.344,.869),smoothstep(.126,.76,s));
-  dye+=.126*iris+.253*rim*vec3(.513,.821,1.);
+  vec3 dye=mix(uBody*1.217,vec3(.023,.321,1.08),smoothstep(.126,.76,s));
+  dye+=.097*iris+.263*rim*vec3(.363,.821,1.);
   dye=mix(dye,vec3(.577,.631,.602),smoothstep(.818,.936,x));
-  dye*=.671+.317*key+.076*cos(sector*turn);
+  dye*=.637+.379*key+.103*cos(sector*turn);
   dye=mix(dye,vec3(.012,.017,.024)+.021*iris,edge);
   float vein=max(inner,max(lip,max(.76*divide,.57*fork)));
   dye=mix(dye,vec3(.018,.061,.118),.818*vein+.187*wires);
   dye+=vec3(.47,.619,.712)*(.36*glimmer+.304*gloss(h.normal,h.view,77.));
   dye+=vec3(.201,.337,.441)*ink(arc+.441,.026)*(.57+.36*key);
-  float a=mix(.694,.197,smoothstep(.78,.956,x))+.39*edge+.37*vein+.174*wires;
+  float a=mix(.742,.231,smoothstep(.78,.956,x))+.39*edge+.37*vein+.174*wires;
   return vec4(dye,min(.97,a));
 }
 `

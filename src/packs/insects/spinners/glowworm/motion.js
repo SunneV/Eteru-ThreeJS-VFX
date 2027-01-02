@@ -18,8 +18,10 @@ const dance=route([
 export function pull(p,power){
   const mass=p.load*power,rate=Math.sqrt(mass),sway=joint(),fore=joint()
   const droop=joint(),arch=joint(),tail=joint(),stretch=joint(),nod=joint()
+  const throat=joint(),front=joint(),rear=joint(),hind=joint(),lamp=joint(-.493)
   const initial={head:0,turn:0,feel:0,bob:0,grip:0,sag:0,length:0,
-    theta:0,phi:0,lure:0,flux:0,neck:0,gulp:0,travel:0,wave:0}
+    theta:0,phi:0,lure:0,flux:0,neck:0,gulp:0,travel:0,wave:0,
+    throat:0,front:0,rear:0,hind:0,tail:0}
   let struck=false
   return track(duration,initial,(t,f)=>{
     const air=t*p.rhythm,age=t-hit,lure=.51+.49*Math.cos(2.18*air+p.pulse)
@@ -42,6 +44,15 @@ export function pull(p,power){
     f.feel=arch.step(.146*Math.sin(air*2.813)-.169*inhale+.138*bell(3.181*age),153,12,rate)
     f.bob=.081*inhale+.047*Math.sin(air*3.47)*(1-follow)
     f.gulp=inhale
+    // Each grip compresses the anterior segments before the rest of the
+    // column takes the load. The last spring carries the actual light.
+    const brace=bell((age-.123)*7.3)
+    const crawl=(1-follow)*(.34*Math.sin(3.21*air)+.19*Math.sin(5.71*air))
+    f.throat=throat.step(crawl+.88*brace+inhale-.37*jaw,266,16,mass)
+    f.front=front.step(f.throat,149,14,mass)
+    f.rear=rear.step(f.front,137,13,mass)
+    f.hind=hind.step(f.rear,127,13,mass)
+    f.tail=lamp.step(-(.477+creep)*(1-reach)-.113*f.hind,59,11,mass)
     if(t>=hit&&!struck){
       sway.kick(1.341/rate)
       fore.kick(-.641/rate)
@@ -66,9 +77,10 @@ export function rig(p,at){
   const f={},arc=[],ref={}
   const hook=new Vector3(),end=new Vector3(),fly=new Vector4(),buzz=new Vector4()
   const head=new Vector4(),pulse=new Vector4(),jaw=new Vector4(),lamp=new Vector3()
-  const anchor=new Vector3(),offset=new Vector3()
+  const anchor=new Vector3(),offset=new Vector3(),muscles=new Vector4()
   const uniforms={uHook:{value:hook},uEnd:{value:end},uMidge:{value:fly},uBuzz:{value:buzz},
-    uMouth:{value:head},uPulse:{value:pulse},uClamp:{value:jaw},uLamp:{value:lamp}}
+    uMouth:{value:head},uPulse:{value:pulse},uClamp:{value:jaw},uLamp:{value:lamp},
+    uMuscles:{value:muscles}}
   const sign=p.direction
   function line(f){
     hook.set((p.anchor-.056*f.gulp)*sign,knotY+f.sag+f.bob*f.turn,knotZ)
@@ -85,7 +97,9 @@ export function rig(p,at){
     const elapsed=t-hit,reach=f.turn
     const tug=elapsed<0?1:Math.exp(-1.11*elapsed)
     head.set(f.head*sign,hook.y+.006+(.166+f.bob)*(1-reach),knotZ-.378*(1-reach),f.neck)
-    lamp.set(head.x-2.816*p.reach*sign,3.593+.063*f.sag+.38*f.flux,-.119+f.feel*.513)
+    lamp.set((p.anchor+f.tail-2.816*p.reach)*sign,3.593+.106*f.sag+.38*f.flux+.074*f.hind,
+      -.119+f.feel*.513-.083*f.rear)
+    muscles.set(f.hind,f.rear,f.front,f.throat)
     pulse.set(f.lure,f.flux,f.wave,f.sag)
     jaw.set(f.grip,f.turn,f.gulp,f.feel)
     if(t<hit){

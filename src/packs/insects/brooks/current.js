@@ -40,9 +40,10 @@ vec4 finishBody(Hit h,vec4 color){
   vec2 foot=h.pos.xz+h.view.xz*path;
   if(beach(foot)>.93)discard;
   float bands=.791+.19*sin(52.*foot.y+7.13*foot.x-6.88*uT);
-  float visibility=bands*exp(-.324*path)*(1.-smoothstep(.76,.93,beach(foot)));
+  float visibility=bands*exp(-.276*path)*(1.-smoothstep(.76,.93,beach(foot)));
   vec3 scatter=vec3(.014,.092,.127);
-  return vec4(mix(scatter,color.rgb*vec3(.78,.97,1.),visibility),color.a);
+  vec3 reflected=color.rgb*vec3(.761,.927,.986);
+  return vec4(mix(scatter,reflected,visibility),color.a);
 }
 `
 export const doubles=(count,pose)=>copiesOf(2*count,i=>[pose(i%count),[Number(i>=count),0,0,0]])

@@ -23,11 +23,14 @@ vec3 wing(float u,float v,vec2 rim){
   width=(width+fan)*mix(.546-.199*hind,1.,lift);
   float pleats=.009*sin(18.64*v+1.47*s);
   pleats+=hind*.018*(1.-.53*lift)*sin(36.42*v)*smoothstep(.431,.911,v);
-  float belly=(.069+.17*uSail.w)*sin(v*3.141593);
-  float bow=width*(pleats+belly)+uSail.z*.34*s*s;
+  float gust=sin(9.71*uTools.w-3.63*s-1.42*v+.52*side+uPattern);
+  float load=uSail.w*(.83+.146*gust);
+  float belly=(.089+.221*load)*sin(v*3.141593);
+  float bow=width*(pleats+belly)+uSail.z*s*s*(.21+.46*v);
+  bow+=s*load*(.069*gust*v*v+.059*sin(s*3.141593));
   float chord=(.424-v)*width;
   vec3 p=vec3(-s*seat.z,bow+rim.x,chord+rim.y);
-  p.yz=spun(-.26+.174*lift+.146*lift*s)*p.yz;
+  p.yz=spun(-.26+.174*lift+.146*lift*s+load*.139*s*gust)*p.yz;
   p.xy=spun(-(-.079+lift*(1.407-.157*hind)+uSail.z*.39*s))*p.xy;
   p.yz=spun(lift*(.357+.173*hind)+.065*side*uTools.y)*p.yz;
   p.z+=.127+(.054*lift-.076)*s;
@@ -88,12 +91,14 @@ vec4 paint(Hit h){
   vec3 spectrum=.5+.5*cos(turn*(vec3(.02,.288,.627)+hue));
   float sun=mix(uSail.x,uSail.y,h.seat.y)*(.526+.474*keyed(n));
   vec3 bronze=mix(vec3(.149,.079,.04),vec3(.372,.415,.452),s);
-  vec3 c=bronze*.721+.216*spectrum*(.573+keyed(n));
-  c+=mix(vec3(.639,.348,.113),uGlow,.384)*sun*(.247+.126*s);
+  vec3 c=bronze*.634+.249*spectrum*(.527+keyed(n));
+  c+=mix(vec3(.639,.348,.113),uGlow,.384)*sun*(.184+.123*s);
+  float fold=ink(v-medianAt(s)+.039,.014);
+  c+=vec3(.114,.351,.464)*fold*(.58+edge);
   c+=mix(vec3(.168,.336,.601),uGlow,.341)*(.336*edge+.173*grain);
   c=mix(c,vec3(.046,.029,.026)+.106*uGlow*keyed(n),net);
   c+=vec3(.713,.894,1.)*shine*(.578-.388*net);
-  float alpha=.381+.277*edge+.441*net+.15*grain+.321*shine+.082*sun;
+  float alpha=.279+.254*edge+.468*net+.139*grain+.335*shine+.064*sun;
   return finishBody(h,vec4(c,min(.98,alpha)));
 }
 `

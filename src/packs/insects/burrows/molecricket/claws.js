@@ -66,10 +66,11 @@ vec4 paint(Hit h){
     dye+=vec3(.11,.043,.018)*ink(p.x-.061,.028);
   }
   if(k==1.)dye*=.669+.413*grain;
-  if(k==2.)dye=mix(uGlow*.631,umber(),.32+.642*polished);
+  if(k==2.)dye=mix(uGlow*.818,umber(),.158+.832*polished)+uGlow*.265*ink(p.x-.451,.014);
   if(k>=3.)dye=mix(uBody,uGlow,.254+.283*grain);
   if(k==5.)dye*=.271+.268*grain;
-  vec3 c=lacquer(h,dye,78.)+.237*sky(h.normal,h.view);
+  vec3 c=lacquer(h,dye,78.)+.31*sky(h.normal,h.view);
+  c+=uGlow*.287*fresnel(h.normal,h.view,2.2)*smoothstep(.247,.529,p.x);
   return vec4(c,1.);
 }
 `

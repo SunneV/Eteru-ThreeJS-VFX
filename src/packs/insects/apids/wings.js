@@ -36,9 +36,12 @@ vec4 paint(Hit h){
   vec3 spar=mix(umber(),uBody,.227+.178*key-.232*violet);
   colour=mix(colour,spar,bone);
   colour+=mix(uGlow,vec3(.711,.899,1.),.43)*(.431*lit+.628*border)*(.319+.681*key);
-  colour+=vec3(.641,.862,1.)*(.84*flash+.079*ridge+.033*grain);
+  float band=bell((u-.246-.496*angle+.093*v-.039*dust)*7.31);
+  vec3 glint=mix(vec3(.352,.201,.054),vec3(.169,.173,.703),violet);
+  colour+=glint*band*(1.-bone)*(.226+.534*violet);
+  colour+=vec3(.641,.862,1.)*((.748-.208*violet)*flash+.079*ridge+.033*grain);
   float sheen=(1.-angle)*(.12+.37*violet);
-  colour+=uGlow*sheen*(.42+.23*crease);
+  colour+=uGlow*sheen*(.374+.194*crease);
   float alpha=.26+.168*key+.156*(1.-angle)+.082*grain+.277*violet;
   float closed=uPair.x*(.799+.201*violet);
   vec3 sheenDye=mix(uGlow,vec3(.454,.663,.99),violet);

@@ -34,11 +34,14 @@ function wingMotor({rhythm,span},visit){
     f.drive=1-smooth(land-.04,land+.36,t)+smooth(press-.21,lift-.038,t)
     f.spread=1-smooth(land+.19,land+.63,t)+smooth(press-.45,press+.04,t)
     visit?.unfold?.(f,t)
-    const effort=1+.081*f.load+.168*bell((t-lift-.02)*5)+.059*clamp(dy,0,2)
-    f.effort=effort
+    // A worker carrying a load opens a wider stroke. Keep the tempo
+    // almost constant, with a short acceleration on the push from the disc.
+    const launch=bell((t-lift-.071)*6.89),climb=clamp(dy,0,2)
+    const tempo=1+.026*f.load+.106*launch+.035*climb
+    f.effort=1+.172*f.load+.084*launch+.032*climb
     // Integrate an unwrapped motor phase at slow-motion speed. Two springs
     // transmit it to the leading edge and the more compliant distal membrane.
-    f.phase+=Math.PI*2*rhythm*mix(1.17,6.16*effort,f.drive)/hz
+    f.phase+=Math.PI*2*rhythm*mix(1.17,6.16*tempo,f.drive)/hz
     const spar=leading.step(f.phase,25800,172)
     f.flex=tip.step(spar,16300,128,span*span)-spar
     f.bend=twist.step(f.flex,9900,119)
@@ -53,6 +56,7 @@ export function flight(own,visit){
   const rudder=joint(),leg=joint(),swing=joint(),thorax=joint(),stem=joint(),feel=joint()
   const actuate=jointDrive(own,land,lift,visit?.weight??1)
   const beat=wingMotor(own,visit),transfer=foothold(timing),gaze=joint(),pass=passes(rhythm)
+  const release=Math.ceil((lift+.064)*hz)
   let prevX=-5,prevY=2.1,prevZ=-13,vx=0,vy=0,vz=0,lastYaw=1.32
   const state=visit?{...initial,scoop:0,vibration:0,brace:0,heave:0,prowl:0}:initial
   const sample=track(home,state,(t,f)=>{
@@ -84,7 +88,9 @@ export function flight(own,visit){
     const close=smooth(.19,1.27,t)*(1-smooth(10.34,11.42,t))
     const hover=air*close,flutter=(t-1.2*smooth(land,lift,t))*6.7*rhythm+pattern
     f.x=aim[0]-.949*offset-.09*f.sway+.069*hover*Math.cos(flutter)+.044*f.feed*Math.sin(comb)
-    f.y=aim[1]+.031*Math.sin(2*gait)+f.bob+f.stem*f.plant-.036*f.brush+.275*bell((after-.217)*9)*smooth(0,.12,after)+hover*(.052*Math.sin(flutter)+.028*Math.cos(2.16*flutter))
+    const push=.276/mass*bell((after-.212)*7.94)*smooth(0,.12,after)
+    f.y=aim[1]+.031*Math.sin(2*gait)+f.bob+f.stem*f.plant-.036*f.brush+push+
+      hover*(.052*Math.sin(flutter)+.028*Math.cos(2.16*flutter))
     f.z=aim[2]-.315*offset+.319*f.sway+.025*Math.sin(gait)+.071*hover*Math.sin(flutter*.72)+.042*f.feed*Math.cos(comb)
     f.scale=size*close
     visit?.shift(f,t,settled)
@@ -108,6 +114,8 @@ export function flight(own,visit){
     f.pitch=pitch.step(angle+.022*Math.cos(2*gait)*settled+brake*mass+liftAngle,357,24,.834+.166*mass)
     f.tail=tail.step(.07+.081*f.load+clamp(ay*.009,-.205,.249)-.106*settled+.026*f.brush+(f.heave??0),162,12,mass)
     f.steer=rudder.step(air*clamp(.065*rate-.16*across,-.25,.25),133,12,mass)
+    // The hind legs trail the thorax when their baskets are full.
+    if(frame===release)leg.kick(.92*(f.near+f.far))
     f.leg=leg.step(clamp(.108*dy+thrust,-.374,.47),136,11,1+1.037*f.load)
     f.pendulum=swing.step(-across-.109*rate,105,9.3,1+1.12*f.load)
     f.nod=head.step(clamp(-.105*dy,-.22,.16)-.19*f.feed+.118*f.brush+.048*f.feed*Math.sin(2*comb-.82),263,19)
@@ -122,6 +130,13 @@ export function flight(own,visit){
   function follow(t,out){
     sample(t,out)
     out.phase+=phaseShift*smooth(land+.49,press-.59,t)
+    // Keep the small reaction to the stroke out of the differentiated
+    // flight path and the planted pose. The head stabilises the horizon.
+    const thrust=out.drive*(1-out.plant)*out.spread/(1+.32*out.load)
+    const stroke=Math.sin(out.phase-.21)*thrust
+    out.y-=.016*stroke
+    out.pitch-=.012*stroke
+    out.nod+=.01*stroke
     return out
   }
   follow.timing=timing

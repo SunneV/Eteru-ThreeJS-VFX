@@ -14,7 +14,7 @@ vec3 patina(Hit h,vec3 p,float groove){
   float area=dot(a,x);
   float grain=lattice(97.*p+uPattern),d=lattice(33.*p+uPattern);
   float scale=1.-smoothstep(.006,.026,length(fwidth(p)));
-  float relief=scale*(.00068*(grain-.53)+.00043*d-.00179*groove);
+  float relief=scale*(.00074*(grain-.53)+.00048*d-.00233*groove);
   n=normalize(n-(dFdx(relief)*x+dFdy(relief)*y)*sign(area)/max(.000001,abs(area)));
   vec3 ray=reflect(-v,n);
   float edge=fresnel(n,v,2.38);
@@ -30,29 +30,33 @@ vec3 patina(Hit h,vec3 p,float groove){
     float phase=9.71*facing+1.24*p.x+.63*p.z+1.03*d+.82*sin(uPattern)+.89;
     vec3 foil=.5+.5*cos(phase+vec3(-.2,1.37,3.8));
     float brass=smoothstep(.467,.92,1.-facing+.131*p.y);
-    dye=.492*uBody+vec3(.001,.028,.021)+vec3(.036,.103,.071)*foil;
-    dye=mix(dye,vec3(.616,.278,.003),.683*brass);
-    reflection=mix(reflection,vec3(.231,.976,.539)+.5*foil,.591);
+    dye=.271*uBody+vec3(.001,.014,.026)+vec3(.021,.089,.074)*foil;
+    dye=mix(dye,vec3(.673,.285,.003),.754*brass);
+    reflection=mix(reflection,vec3(.139,1.08,.536)+.46*foil,.684);
     dye+=vec3(.113,.041,.002)*edge+vec3(.129,.079,.005)*line;
-    dye+=.061*foil*skyBand+.062*foil*gloss(n,v,37.);
-    light*=.613;
+    dye+=.092*foil*skyBand+.074*foil*gloss(n,v,37.);
+    light*=.749;
   }else if(uBreed<1.5){
     float copper=.5+.5*sin(p.z*11.41+4.7*p.x+uPattern+1.99*d);
-    dye*=.27+.411*copper;
-    dye+=vec3(.013,.005,.006)*d;
-    reflection=mix(reflection,vec3(.927,.432,.221),.351+.32*edge);
+    dye*=.231+.484*copper;
+    dye+=vec3(.032,.009,.006)*d;
+    reflection=mix(reflection,vec3(1.03,.473,.187),.388+.32*edge);
   }else if(uBreed<2.5){
-    dye=vec3(.003,.005,.009)+vec3(.009,.013,.024)*d+.019*uBody;
-    reflection=mix(vec3(.139,.252,.414),vec3(.547,.741,.929),blue);
+    dye=vec3(.004,.006,.013)+vec3(.009,.015,.028)*d+.031*uBody;
+    reflection=mix(vec3(.149,.283,.479),vec3(.663,.813,1.),blue);
+    reflection+=vec3(.473,.209,.061)*smoothstep(.261,.83,-ray.y);
     light*=.81;
   }else{
     dye=mix(vec3(.017,.016,.034),vec3(.051,.042,.054),d);
     reflection*=.73;
     light*=.584;
   }
-  dye*=.784+.217*d+.193*grain-.414*groove;
+  dye*=.714+.217*d+.193*grain-.558*groove;
   vec3 c=dye*(vec3(.199,.237,.251)+vec3(.953,.91,.777)*sun);
-  c+=reflection*(.004+.064*skyBand+.051*line+.157*rim+.029*blue);
+  float horizon=1.-smoothstep(.0,.137,abs(ray.y-.237+.132*ray.x));
+  float ribbon=1.-smoothstep(.06,.274,abs(ray.x+.31*ray.z-.341));
+  c+=reflection*(.003+.053*skyBand+.073*line+.197*rim+.021*blue+.073*horizon+.052*ribbon*blue);
+  c+=vec3(.229,.326,.421)*edge*(.13+.45*backlit(n));
   c+=vec3(1.,.927,.778)*(.649*light+rim*.177)*(1.-.52*groove);
   return c;
 }

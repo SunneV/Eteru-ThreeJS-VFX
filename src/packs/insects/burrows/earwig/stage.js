@@ -14,7 +14,7 @@ export default stage(motion,s=>{
     skin.pose(f)
     skin.joints.set(f.tail,f.bite,f.head,f.leg)
     skin.tools.set(f.shell,f.release,f.a,f.b)
-    skin.uFan.set(f.left,f.right,f.raise,f.press)
+    skin.uFan.set(f.left,f.right,f.raise,f.flare)
     skin.effort.set(f.phase,f.lag,f.bank,f.drive)
     skin.uCork.set(f.stem,f.press,f.x,f.z)
     contact[1]=cork(0,0,f.stem)

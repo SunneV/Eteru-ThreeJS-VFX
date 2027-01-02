@@ -41,8 +41,8 @@ function torso(m){
     for(const x of [.163,.016,-.143])m.oval(2,[x,-.084,.121*z],[.072,.081,.072],-.891)
     for(let i=0;i<2;i++){
       const x=.048-.157*i,y=.199-.042*i
-      m.oval(8,[x+.032,y-.058,.101*z],[.113,.069,.073],.29)
-      m.oval(9,[x,y-.006,.104*z],[.054,.031,.047],-.364)
+      m.oval(8,[x+.032,y-.052,.101*z],[.109,.056,.073],.19)
+      m.oval(9,[x-.008,y-.013,.104*z],[.067,.021,.054],-.227)
     }
   }
   tergites(m,[[-.191,-.017,.148,.118,.123],[-.283,-.036,.172,.137,.161],
@@ -75,6 +75,8 @@ vec4 paint(Hit h){
   vec3 p=h.rest;
   float x=p.x,y=p.y,z=abs(p.z);
   float grain=lattice(p*88.+uPattern);
+  float etch=lattice(p*vec3(34.,103.,96.)+uPattern);
+  float amber=smoothstep(.35,.68,grain+.24*etch);
   float pit=bell(19.*(x-.313))*ink(z-.109,.032);
   vec3 dark=umber()+vec3(.039,.011,.002);
   vec3 c=mix(dark,vec3(.153,.047,.021),.36+.19*grain-.276*pit);
@@ -86,13 +88,22 @@ vec4 paint(Hit h){
     float seam=ink(t-.073,.066),belt=ink(y+.104+.061*cos(6.713*x),.023);
     float belly=1.-smoothstep(-.161,-.089,y);
     c=mix(dark,vec3(.263,.099,.034),clamp(.17+.294*belly+.174*belt+.494*seam,0.,1.));
-    c*=.77+.314*grain+.129*t;
-  }else if(h.part>8.5)c=honey()*.736;
-  else if(h.part>7.5)c=mix(umber(),uBody,.279);
+    float rim=ink(t-.218,.044);
+    float spiracle=length(vec2((t-.58)*2.89,(y+.058)*36.));
+    float pores=1.-smoothstep(.154,.419,spiracle);
+    float shell=ink(spiracle-.451,.109);
+    c*=.636+.281*grain+.114*etch+.181*t+.203*rim+.294*shell;
+    c+=uGlow*(.119*rim+.052*shell+.018*amber)*smoothstep(.01,.136,z);
+    c=mix(c,umber(),pores*.941);
+  }else if(h.part>8.5){
+    float hinge=min(abs(x-.048),abs(x+.109));
+    c=mix(umber(),honey(),.18+.23*amber+.392*ink(hinge-.039,.008));
+  }else if(h.part>7.5)c=mix(umber(),uBody,.136+.17*etch);
   else if(h.part>6.5)c=mix(vec3(.151,.054,.021),honey(),.424*grain);
   else if(h.part>5.5)c=mix(umber(),uBody,.276);
   else if(h.part>2.5)c+=vec3(.06,.029,.009)*smoothstep(.461,.656,x);
-  return vec4(lacquer(h,c,63.)+c*.143*grain,1.);
+  float cheek=ink(y+.01+.047*cos(x*18.),.012)*smoothstep(.473,.593,x);
+  return vec4(lacquer(h,c,57.+32.*etch)+c*.229*grain+uGlow*.124*cheek,1.);
 }
 `
 export function body(s,role){

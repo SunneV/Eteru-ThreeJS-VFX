@@ -18,7 +18,7 @@ export function beats(p){
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,walk:0,force:0,face:0,
   reach:0,open:0,lag:0,drive:0,feel:0,bob:0,tail:0,bow:0,load:0,fall:0,cut:0}
 function strokes(p,mass){
-  const events=beats(p),root=joint(),sod=joint(),brace=joint()
+  const events=beats(p),root=joint(),sod=joint(),brace=joint(),surge=joint(),heel=joint()
   return (t,f)=>{
     let travel=0,wall=0,thrust=0,sweep=0,lift=0,press=0
     for(const beat of events){
@@ -45,12 +45,17 @@ function strokes(p,mass){
     f.walk=2*smooth(.42,1.795,t)+travel+smooth(11.98,13.314,t)
     f.face=-1.389+1.172*p.size+advance(p)*wall
     f.cut=wall
+    // Both hind pairs take the preload. The chest starts back before
+    // the claws clear the face and the abdomen follows through later.
+    const recoil=bell((t-hit-.138)*10.7)
+    f.driveX=surge.step(.108*press-.139*jam-.112*recoil,496,21,mass)
+    f.weight=heel.step(.091*jam-.094*press+.132*recoil,246,14,mass)
     const strain=smooth(4.01,5.046,t)*(.359+.551*pause+.164*jam)
     const bend=strain+.472*smooth(hit-.116,hit+.246,t)*(1-smooth(8.23,10.47,t))
     f.bow=root.step(bend*p.root,148,6.31,mass)
     f.load=sod.step(.018*press+.034*jam,329,12,mass)
     f.fall=smooth(hit+.041,hit+.796,t)
-    f.bob=brace.step(-.036*press-.049*jam+.034*pause,362,14,mass)
+    f.bob=brace.step(-.056*press-.061*jam+.054*pause+.031*lift,362,14,mass)
   }
 }
 
@@ -61,13 +66,13 @@ export function motion(p,power){
     dig(t,f)
     const step=Math.sin(f.walk*6.283185)
     f.scale=p.size
-    f.x=origin(p)+.301*p.path*Math.min(f.walk,2)+advance(p)*Math.max(0,f.walk-2)+.052*f.force
-    f.z=.043*step+.019*Math.sin(6.128*t+p.pattern)
+    f.x=origin(p)+.301*p.path*Math.min(f.walk,2)+advance(p)*Math.max(0,f.walk-2)+f.driveX
+    f.z=.067*step+.019*Math.sin(6.128*t+p.pattern)
     f.y=floor(f.x,f.z)+.394*p.size+f.bob-.014*step
-    f.pitch=-.068-.092*f.force+.063*f.drive+.082*bell((t-5.181)*4.12)
-    f.bank=.083*step+.031*f.force
+    f.pitch=-.068-.068*f.force+.081*f.drive+.082*bell((t-5.181)*4.12)+f.weight
+    f.bank=.115*step+.049*f.force
     f.yaw=.044*step+.035*Math.sin(t*5.87)
-    f.tail=tail.step(.084*step+.081*f.force,267,13,mass)
+    f.tail=tail.step(.108*step+.081*f.force-.59*f.weight,189,12,mass)
     f.lag=wing.step(f.pitch,196,12,mass)-f.pitch
     f.feel=head.step(.138*Math.cos(7.37*t*p.rhythm)-.053*f.force+.148*bell((t-5.52)*6),244,17)
   })

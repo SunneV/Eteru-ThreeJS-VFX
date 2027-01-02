@@ -6,8 +6,8 @@ vec3 chlorophyll(Hit h,float glaze){
   vec3 p=h.rest;
   float fiber=lattice(p*vec3(19.,11.,28.)+uPattern);
   float ochre=.098+.36*fiber+.39*glaze;
-  vec3 deep=mix(uBody*.45,vec3(.066,.131,.011),.36);
-  return mix(deep,mix(uBody,vec3(.791,.814,.083),.49),ochre);
+  vec3 deep=mix(uBody*.362,vec3(.042,.133,.011),.46);
+  return mix(deep,mix(uBody,vec3(.754,.793,.056),.43),ochre);
 }
 `
 
@@ -42,7 +42,7 @@ vec4 paint(Hit h){
   float scorch=smoothstep(.586,.896,detail+.226*wash+.077*side)*edge;
   c=mix(c,gold,.214*edge+.23*vein+.17*small+.114*net);
   c=mix(c,rust,.77*scorch*uBlush);
-  c*=.742+.224*grain+.131*sin(6.283*run);
+  c*=.699+.242*grain+.163*sin(6.283*run);
   if(k<1.998){
     float stripe=smoothstep(.361,.854,v+.152*wash);
     c=mix(c,vec3(.394,.542,.061),.35)*(.44+.51*stripe);
@@ -51,7 +51,8 @@ vec4 paint(Hit h){
     if(k>1.084&&k<1.16)c=vec3(.106,.022,.004);
   }else if(k<2.061){
     float axis=ink(z,.019+.009*wash);
-    c=mix(c,mix(gold,uGlow,.18),.661*axis);
+    c=mix(c,mix(gold,uGlow,.18),.723*axis);
+    c*=1.-.389*ink(z-.049,.021)-.193*ink(fract(run)-.455,.029);
     vec2 polar=(p.xz-vec2(-1.116+.066*side,.433*side))*vec2(.849,1.051);
     float r=length(polar)/uSpot+.018*(detail-.5);
     c=mix(c,gold,1.-smoothstep(.068,.095,r));
@@ -63,7 +64,8 @@ vec4 paint(Hit h){
     if(k>2.171)c*=.833;
   }
   float back=.242+.178*edge;
-  c=silk(h,c,.153,back);
+  c=silk(h,c,.174,back);
+  c+=uGlow*.246*fresnel(h.normal,h.view,2.7)*smoothstep(.52,.91,v);
   c*=.747+.279*smoothstep(.093,.257,u);
   return vec4(c,1.);
 }
@@ -81,6 +83,7 @@ vec4 paint(Hit h){
   vec3 c=chlorophyll(h,.321+.132*side);
   float spine=ink(p.z,.017);
   c+=vec3(.481,.378,.062)*spine*smoothstep(.077,.134,p.y);
+  c*=.639+.419*smoothstep(-.123,.067,p.y);
   if(k>.191&&k<.249)c+=vec3(.076,.124,.03);
   if(k>.271&&k<.401)c*=.47;
   if(k>.484&&k<.931)c=vec3(.652,.617,.031);
@@ -99,7 +102,8 @@ vec4 paint(Hit h){
   float rip=lattice(23.*p+uPattern);
   float line=ink(fract((p.y-a*.83)*8.13)-.5,.06);
   float outer=smoothstep(.063,.188,a+.11*end+.063*(rip-.42));
-  c=mix(c,vec3(.766,.748,.183),.3*line+.33*outer);
+  c=mix(c,vec3(.766,.748,.183),.3*line+.41*outer);
+  c*=1.-.414*ink(end-.826,.051);
   c=mix(c,vec3(.291,.079,.014),.755*outer*smoothstep(.41,.89,rip)*uBlush);
   if(k>1.962)c=mix(vec3(.151,.04,.003),vec3(.487,.396,.026),.5+.43*cos(19.*p.y));
   if(fract(k+.022)>.22&&k<1.92)c=mix(c,uGlow,.41);

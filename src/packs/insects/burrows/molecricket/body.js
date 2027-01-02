@@ -88,19 +88,22 @@ vec4 paint(Hit h){
     float lip=ink(.118+p.x,.016)+ink(p.x-.583,.031);
     float cup=length(vec2(p.x-.218,abs(p.z)-.134));
     float arch=ink(cup-.073,.018)+.57*ink(p.x-.057-p.z*p.z*.589,.019);
-    base=mix(uBody*.37,uGlow,.022+.054*grain+.108*lip);
-    base*=.761+.321*grain-.272*ink(p.z,.022)-.251*arch;
+    float ridge=ink(p.y-.076-.023*sin(p.x*7.),.016);
+    base=mix(uBody*.315,uGlow,.023+.073*grain+.31*lip+.152*ridge);
+    base*=.821+.36*grain-.324*ink(p.z,.022)-.394*arch;
   }
   if(k==2.)base*=.79-.426*ink(p.x-.687,.017);
   if(k==3.){
     float ring=fract((p.x+1.549)/.133);
-    base*=.533+.391*ink(ring-.31,.073)+.174*smoothstep(.22,.621,ring);
+    base*=.426+.358*smoothstep(.18,.628,ring);
+    base+=uGlow*.127*ink(ring-.31,.091);
   }
   if(k==5.||k==7.)base=mix(uBody*.573,uGlow,.092+.147*flute);
   if(k==8.)base=umber();
-  if(k==10.)base=mix(uBody*.486,uGlow,.074+.132*grain);
+  if(k==10.)base=mix(uBody*.517,uGlow,.108+.239*grain);
   vec3 c=lacquer(h,base,k==1.?89.:47.);
-  c+=vec3(.437,.584,.739)*sky(h.normal,h.view)*(.269+.312*grain);
+  c+=vec3(.437,.584,.739)*sky(h.normal,h.view)*(.339+.362*grain);
+  c+=vec3(.217,.409,.683)*fresnel(h.normal,h.view,2.4)*smoothstep(-.07,.154,p.y);
   c*=.632+.373*smoothstep(-.195,.049,p.y);
   return vec4(c,1.);
 }

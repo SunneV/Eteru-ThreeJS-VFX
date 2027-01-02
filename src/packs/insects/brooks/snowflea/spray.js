@@ -58,10 +58,10 @@ export function spray({group,roll,detail,own,uniforms,loose},actor){
   const eject=i=>{
     const {x,z,t,i:foot,force,land}=events[i%events.length]
     const outward=foot%2?1:-1,az=roll.range(-1.183,1.183)
-    const vx=(Math.sin(az)+(land?.418:-.914))*own.direction
+    const vx=(Math.sin(az)+(land?.619:-1.152))*own.direction
     const vz=Math.cos(az)*outward
-    const speed=roll.range(1.113,3.54)*force
-    const w=roll.range(.011,.046)*(.69+.31*force)
+    const w=roll.range(.009,.039)*(.69+.31*force)
+    const speed=roll.range(1.36,3.74)*force*(1.29-11.71*w)
     return [[x,z,t+roll.range(.001,.08),w],[vx*speed*.841,speed,vz*speed*.834,roll.range(0,7)]]
   }
   bodies(group,{name:'Snow · chunks tumble, rebound and settle',uniforms,detail,
@@ -73,8 +73,13 @@ export function spray({group,roll,detail,own,uniforms,loose},actor){
     vec4 mote(float clock){
       float t=clock*uDuration;
       vec4 q=flight(t);
-      q.y+=.17*max(0.,t-seat.z)*trait.y;
-      q.w*=.498*(1.-smoothstep(.261,.629,t-seat.z));
+      // Fine powder drifts out of the fan and settles under drag.
+      float age=max(0.,t-seat.z);
+      float drift=age*(1.-smoothstep(.037,.82,age));
+      q.x+=.39*age*trait.x;
+      q.y+=.391*drift*trait.y;
+      q.z+=.242*age*trait.z;
+      q.w*=.557*(1.-smoothstep(.169,.692,age));
       return q;
     }`,
     speck:`
@@ -96,6 +101,8 @@ export function spray({group,roll,detail,own,uniforms,loose},actor){
     }`,
     speck:`
     vec4 speck(vec2 q,float speed){
-      return vec4(.914,.958,1.,.889*(1.-smoothstep(.13,1.,dot(q,q))));
+      float sparkle=.638+.212*cos(vTrait.x+11.*vTrait.y);
+      float flake=max(abs(q.x),.5*abs(q.x)+.866*abs(q.y));
+      return vec4(.854,.928,1.,sparkle*(1.-smoothstep(.09,.941,flake)));
     }`})
 }

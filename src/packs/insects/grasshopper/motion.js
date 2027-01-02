@@ -49,7 +49,8 @@ function valves(p,mass){
     f.phase+=Math.PI*2*mix(.7,beat,f.drive)/hz
     const front=shaft.step(f.phase,23000,172)
     f.lag=tip.step(front,11200,144,p.span*p.span)-front
-    f.gaze=head.step(.166*bell((t-stop-.21)*6)-.12*bell((t-walk+.24)*7)-.56*f.pitch+.059*turn,247,16)
+    const scan=.098*Math.sin(t*5.87+p.pattern)*(1-f.charge)*f.load
+    f.gaze=head.step(.166*bell((t-stop-.21)*6)-.12*bell((t-walk+.24)*7)-.56*f.pitch+.059*turn+scan,247,16)
     // The closed tegmina limit upward flexion until the hindwings clear.
     const tail=abdomen.step(.29*f.pitch-.041*vy+.003*ax+.019*Math.sin(f.phase)*f.drive,125,13,mass)
     const clearance=smooth(.28,.92,Math.min(f.fanL,f.fanR))
@@ -67,8 +68,10 @@ export function flight(p,power){
   const {arrive,arc}=paths(p,mass),guide=[0,0,0,0],hinges=valves(p,mass)
   const stem=joint(),tip=joint(),chest=joint(),roll=joint(),attitude=joint()
   const yaw=joint(1.05),leg=joint(),drift=joint(),tuck=joint()
-  let leaveY=0,prevY=4.5,prevX=-5.1,lastYaw=1.05,lastSpeed=0
-  return track(end,rest,(t,f)=>{
+  arc(1/hz,guide)
+  const railX=guide[0]*hz,railY=guide[1]*hz
+  let leaveY=0,launchX=0,launchY=0,prevY,prevX,lastYaw=1.05,lastSpeed=0
+  const sample=track(end,rest,(t,f)=>{
     const dt=t-lift,dip=smooth(stop+.173,push-.142,t),stroke=clamp((t-push)/(lift-push))
     const extend=stroke*stroke*(1.63-.63*stroke)
     f.charge=dip*(1-extend)
@@ -78,13 +81,10 @@ export function flight(p,power){
     const effort=f.charge+.66*bell((t-push-.103)*11.23)
     f.load=smooth(land-.138,land+.027,t)*(1-smooth(lift-.01,lift+.024,t))
     const pressure=f.load*(1+.88*effort+.136*stepping*Math.cos(2*beat)+.28*bell((t-stop)*10))
-    if(Math.round(t*hz)===Math.ceil(land*hz)){
-      stem.kick(-1.39*mass)
-      chest.kick(-2.39*mass)
-    }
-    f.stem=stem.step(-.168*mass*pressure,177,6.31,1+.067*mass)
+    const touch=bell((t-land)*27.3),sink=bell((t-land-.019)*29.6)
+    f.stem=stem.step(-mass*(.168*pressure+.136*touch),177,6.31,1+.067*mass)
     f.curl=tip.step(f.stem,125,7.23)-f.stem
-    const absorb=chest.step(-.062*bell((t-stop)*9)-.023*stepping*Math.cos(2*beat),531,19,mass)
+    const absorb=chest.step(-.076*mass*mass*sink-.079*bell((t-stop)*9)-.027*stepping*Math.cos(2*beat),531,19,mass)
     f.scale=p.size*smooth(.276,1.048,t)*(1-smooth(11.79,end-.11,t))
     f.reach=1-smooth(11.41,end-.141,t)
     const delay=.27*(mass-1)*smooth(.237,.631,dt)*(1-smooth(4.27,5.34,dt))
@@ -93,18 +93,26 @@ export function flight(p,power){
     const air=1-smooth(land-.47,land,t)+smooth(lift+.156,lift+.728,t)
     const hum=t*9.31*p.rhythm+p.pattern
     const launch=1.31*flex
+    const pressureShift=.044*bell((t-stop)*8.67)-.087*mass*f.charge+.026*stepping*Math.sin(2*beat)
+    // Carry the actual velocity off the yielding grass into the ballistic
+    // arc. Keeping position alone would change speed at toe release.
+    const join=dt>0&&dt<.157?dt*(1-dt/.157)**2:0
     f.x=guide[0]+(dt<=0?distance*f.walk/p.steps+launch*extend:launch)+.034*air*Math.sin(hum)
+    f.x+=pressureShift+(launchX-railX)*join
     f.z=guide[2]+.057*lean+.032*air*Math.cos(hum)
     const floor=blade(Math.min(f.x,0),f.z,f.stem)
     const h=floor+(.649-.121*dip)*p.size+absorb+1.159*flex*extend
     if(dt<=0)leaveY=h
     f.y=(dt<=0?mix(h,bed+.65*p.size,air):leaveY)+guide[1]+.052*air*Math.sin(.873*hum)
+    f.y+=(launchY-railY)*join
     f.yaw=yaw.step(guide[3]+.052*lean,722,37,mass)
-    const vx=(f.x-prevX)*hz,vy=clamp((f.y-prevY)*hz,-7,7),turn=(f.yaw-lastYaw)*hz
-    const ax=clamp((vx-lastSpeed)*hz,-23,23)
+    const vx=t?(f.x-prevX)*hz:0,turn=(f.yaw-lastYaw)*hz
+    const vy=t?clamp((f.y-prevY)*hz,-7,7):0
+    if(dt===0){launchX=vx;launchY=(f.y-prevY)*hz}
+    const ax=t>1/hz?clamp((vx-lastSpeed)*hz,-23,23):0
     f.bank=roll.step(.098*stepping*Math.sin(beat+.75)+.133*turn*air,279,17,mass)
     const aim=.092+.041*air+.165*dip*(1-smooth(lift+.18,lift+.769,t))+.036*vy*air
-    f.pitch=attitude.step(aim+.086*bell((t-land+.1)*8)-.006*ax*air,235,16,mass)
+    f.pitch=attitude.step(aim+.151*bell((t-land+.18)*6.7)-.088*f.charge-.006*ax*air,235,16,mass)
     f.spring=1-smooth(lift+.031,lift+.519,t)
     const tuckTarget=smooth(lift+.257,lift+.741,t)*(.846-.087*vy-.077*Math.abs(turn))
     f.tuck=clamp(tuck.step(tuckTarget,151,15,mass))
@@ -113,4 +121,11 @@ export function flight(p,power){
     hinges(t,f,vy,ax,turn)
     prevY=f.y;prevX=f.x;lastSpeed=vx;lastYaw=f.yaw
   })
+  return (t,out)=>{
+    sample(t,out)
+    const work=out.drive*(1-out.load)*.033/mass
+    out.y+=work*Math.cos(out.phase-.46*mass)
+    out.pitch-=work*.59*Math.sin(out.phase-.73*mass)
+    return out
+  }
 }

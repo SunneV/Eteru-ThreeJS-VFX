@@ -44,8 +44,9 @@ export function depth({group,detail,own,uniforms,loose,roll},actor){
       float u=clamp(age/(1.28+.711*trait.z),.0,1.);
       float rise=sin(u*3.141593);
       float x=seat.x-(1.26+.54*trait.w)*grow(age,1.34)*uPower;
-      float y=seat.y+trait.y*rise;
-      float z=seat.z+.286*u*trait.z+.114*sin(u*5.31+trait.w);
+      float curve=u*6.79+trait.w*6.28;
+      float y=seat.y+trait.y*rise*(1.34-.714*u+.203*sin(curve));
+      float z=seat.z+.286*u*trait.z+.213*rise*cos(curve);
       return vec4(x*uDirection,y,z,seat.w*rise);
     }`,
     speck:`

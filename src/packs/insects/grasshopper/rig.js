@@ -34,7 +34,7 @@ function struts(p){
     hip.set(.4-.332*row,-.089,side*(hind?.409:.183)*p.girth)
     if(hind){
       const swing=side*(.119*f.sway-.105*f.bank)
-      const kick=Math.max(f.t>=lift?f.spring:0,.797*Math.max(f.fanL,f.fanR))*(1-.767*f.tuck)
+      const kick=Math.max(smooth(push+.067,lift,f.t)*f.spring,.797*Math.max(f.fanL,f.fanR))*(1-.767*f.tuck)
       toe.set(mix(-1.419-.092*f.leg,-2.513,kick)+(swing-.906)*f.tuck,
         mix(-.602-.5*f.leg,-1.167,kick)+f.tuck*(.536+swing),
         side*(.456+.106*kick+.115*f.tuck)+f.sway*.36)
@@ -44,7 +44,8 @@ function struts(p){
     toe.lerp(plant,grip)
     if(f.scale>.71){
       axis.copy(toe).applyMatrix3(back.transpose()).multiplyScalar(f.scale)
-      const gap=f.y+axis.y-blade(f.x+axis.x,f.z+axis.z,f.stem)
+      const z=axis.z+f.z,overhang=Math.max(0,Math.abs(z)-2.36)
+      const gap=f.y+axis.y-blade(f.x+axis.x,z,f.stem)+3.47*overhang*overhang
       back.transpose()
       if(gap<0)toe.add(bend.set(0,-gap/size,0).applyMatrix3(back))
     }
@@ -55,6 +56,14 @@ function struts(p){
     ankle.y+=.112+.075*rise+.042*roll
     ankle.z-=side*.041
     if(hind){
+      // The tarsus takes the last few degrees of extension. A hard
+      // stop at full length makes the knee snap straight for one frame.
+      const d=hip.distanceTo(ankle),soft=.145*p.spring
+      const onset=(femora[row]+tibiae[row]-.164)*p.spring
+      if(d>onset){
+        const reach=onset+soft*(1-Math.exp((onset-d)/soft))
+        ankle.lerp(hip,1-reach/d)
+      }
       // Opening the coxa splays the knees while the wings roll shut.
       // After the costal edges have passed, raise the knees for walking.
       const sweep=smooth(land-.393,land-.107,f.t)*(1-smooth(land+.629,land+.996,f.t))

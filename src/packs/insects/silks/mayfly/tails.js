@@ -34,13 +34,16 @@ export function filaments(p,sample,uniforms){
         const s=(j-.5)/knots
         sample(f.time-(.108+.313*s)*s*f.load,q)
         const spread=(.137+.456*q.fan+.117*Math.sin(5.193*q.y+side))*side
-        const heading=q.yaw+q.sway*.239-spread*(.734+.621*s)
+        const heading=q.yaw+q.sway*.239-spread*(.734+.621*s)-.081*s*Math.tanh(q.yawRate*.39)
         const lag=.167*Math.sin(6.813*q.y+side*.533+s*1.83)
         const descent=-.193-.537*q.pitch-.541*q.tail+lag+.073*s+side*(.053+.066*q.fan)
         const clearance=.123+f.skim*(.081+.071*side)
         const free=Math.max(target+clearance,descent)
         const touch=side===0?f.skim:0
-        const up=clamp((1-touch)*free+touch*(target+.097*(1-2*s)),-.934,.74)
+        // A capillary tug arches the middle filament. Both wave terms
+        // sum to zero over the links, preserving the constrained contact.
+        const arc=.109*(1-2*s)+.067*Math.sin(6.283185307179586*s)
+        const up=clamp((1-touch)*free+touch*(target+arc),-.934,.74)
         const horizontal=Math.sqrt(1-up*up)
         const prev=nodes[k+j-1]
         nodes[k+j].set(prev.x-d*step*horizontal*Math.cos(heading),
@@ -70,7 +73,8 @@ vec4 paint(Hit h){
   float t=h.uv.y;
   float ring=ink(sin(turn*(t*18.6-.364*t*t)),.396);
   float tooth=ink(sin(turn*(t*18.6-.364*t*t)+.64),.134);
-  vec3 c=mix(uGlow,umber(),.448*ring+.192*tooth+.233*t);
+  vec3 c=mix(uGlow,umber(),.589*ring+.193*tooth+.176*t);
+  c+=vec3(.113,.295,.451)*smoothstep(.72,.989,t)*fresnel(h.normal,h.view,2.);
   return reflection(h,vec4(lacquer(h,c,67.)+.147*uGlow,1.));
 }
 `})

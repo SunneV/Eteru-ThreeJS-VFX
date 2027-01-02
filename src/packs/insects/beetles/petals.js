@@ -24,8 +24,8 @@ vec3 surface(vec2 q){
   float curve=pow(max(0.,sin(u*2.519)),.689)*sqrt(max(0.,1.-pow(u,7.)));
   float width=curve*(.592+.461*u);
   float fold=smoothstep(.61,.974,u)*bell(v*5.19);
-  vec3 p=vec3(2.*u-1.-.171*fold,.169*v*v*curve+.209*u*u,width*v);
-  p.y+=.043*sin(v*8.46+trait.w)*u*u+.078;
+  vec3 p=vec3(2.*u-1.-.171*fold,.291*v*v*curve+.348*u*u,width*v);
+  p.y+=.075*sin(v*8.46+trait.w)*u*u+.062;
   p.y+=peel*.337*u*u+.184*away*sin(17.1*age+trait.w+3.17*u)*curve;
   p.xy=spun(.064+away*(2.89+2.31*sin(trait.w)))*p.xy;
   p.yz=spun(.129*side+away*4.137*sin(trait.w)+.307*away*sin(age*12.01))*p.yz;
@@ -40,12 +40,13 @@ const paint=frame+`
 vec4 paint(Hit h){
   float x=h.uv.x,y=abs(2.*h.uv.y-1.);
   float grain=lattice(vec3(h.uv*33.,h.trait.w));
-  float vein=pow(.5+.5*cos(y*46.+x*7.+1.347*grain),4.);
-  vec3 burgundy=vec3(.243,.006,.029),pink=vec3(.974,.119,.237);
-  vec3 c=mix(burgundy,pink,clamp(.193+.646*x+.207*sin(h.trait.w),0.,1.));
-  c+=vec3(.361,.136,.107)*(smoothstep(.782,1.,y)+.18*vein+.272*grain);
-  c*=.514+.624*keyed(h.normal);
-  c+=vec3(.381,.14,.208)*fresnel(h.normal,h.view,2.17);
+  float vein=pow(.5+.5*cos(y*37.+x*6.+1.347*grain),5.);
+  float hem=max(smoothstep(.771,1.,y),smoothstep(.838,.968,x));
+  vec3 burgundy=vec3(.168,.002,.023),pink=vec3(.961,.113,.221);
+  vec3 c=mix(burgundy,pink,clamp(.089+.764*x+.198*sin(h.trait.w),0.,1.));
+  c+=vec3(.438,.174,.149)*(.64*hem+.19*vein+.176*grain);
+  c*=.337+.748*keyed(h.normal);
+  c+=vec3(.429,.132,.197)*fresnel(h.normal,h.view,2.17);
   if(h.seat.w>uDuration){
     float dew=gloss(h.normal,h.view,63.);
     c=c*.753+vec3(.62,.694,.781)*dew;

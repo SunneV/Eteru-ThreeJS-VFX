@@ -30,6 +30,8 @@ export function hinges(form,plan){
     const brace=Math.max(f.plant,smooth(lift-.15,lift,t)*(1-smooth(lift+.323,lift+.593,t)))
     const launch=bell((t-lift-.071)*3.58),brake=bell((t-land+.167)*4.12)
     const power=1+.097*launch+.085*brake+.072*f.basket
+    // Raise the forewings just enough to expose the silk as it sets.
+    const canopy=lace?f.probe*f.draw:0
     const low=1-smooth(.97,2.4,f.y-bed)
     for(let i=0;i<4;i++){
       const side=i%2?1:-1,hind=i>>1
@@ -43,25 +45,30 @@ export function hinges(form,plan){
       // The leading edge changes pitch first. Washout, then elastic
       // recoil, travel outwards as the spar changes direction.
       const sweep=prime+f.drive*(.044*slope+.017*Math.sin(2*a))-.061*brake
-      const dihedral=emperor?.082-.09*hind:.255-.073*hind-.106*f.fan
+      // In the standing display the larger rear blades follow the
+      // forewings into an open fan and rebound a fraction later.
+      const fan=f.fan>0?f.fan*bell((t-4.913-.099*hind)*10.13):0
+      const dihedral=emperor?.082-.09*hind+.119*bell((t-4.314-.143*hind)*8.71):
+        .255-.073*hind-.106*f.fan+.221*fan
       const powered=mix(dihedral,rise-.069*hind,f.drive)+wind+
         amplitude*liftForce*stroke+bank*(.463+.215*low)*f.drive+brace*f.drive*(lace?.298:.138)*(1-.68*stroke)
       const elevation=limit(powered)-(lace?.086*hind*smooth(.733,1.123,powered):0)
       const split=emperor?0:(hind-.5)*(lace?.372:.443)*smooth(.464,1.14,Math.abs(elevation))
       const sweepUp=(lace?0:.062)*low*f.drive*(1-stroke)
-      const angle=.068+roll*(.93*slope-.196*stroke)*liftForce
+      const angle=.068+roll*(.93*slope-.196*stroke)*liftForce+fan*(.226-.382*hind)
       const pitch=lace?2.482-.073*hind:1.55+.035*hind
       const furl=lace?1.462+.045*hind:1.477+.09*hind
-      const tent=lace?.054-.021*hind+.093*f.probe:.332-.042*hind
+      const tent=lace?.054-.021*hind+.093*f.probe+canopy*(.101-.052*hind):.332-.042*hind
       // Raise the tent before rotating it outward above the egg stalks.
       const unfold=lace?Math.sin(Math.PI*fold)*(.365-.082*hind):0
-      axes[i].set(mix(sweep+split,furl,fold),mix(elevation+sweepUp,tent+.37*wind,fold)+unfold,
+      const flare=f.fan*(hind-.5)*.212
+      axes[i].set(mix(sweep+split+flare,furl,fold),mix(elevation+sweepUp,tent+.37*wind,fold)+unfold,
         mix(angle,pitch,fold),mix(arch+.033*stroke*f.drive,lace?.049:.022,fold))
       const recovery=amplitude*liftForce*(Math.sin(a+f.flex)-stroke)*.79
       const spring=(1+.107*hind)*gain
       const trail=f.recoil*spring*(1-.91*fold)
       bends[i].set(.043*stroke*f.drive-.021*trail,
-        spring*recovery+.39*wind*(1-fold)-.017*trail,
+        spring*recovery+.39*wind*(1-fold)-.017*trail-.067*fan,
         spring*liftForce*(.364*stroke-.088*slope)-.045*trail,fold)
     }
   }

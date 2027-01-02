@@ -1,4 +1,4 @@
-import {bell,joint,route,smooth,track} from '../../../../shared/meadow/motion.js'
+import {bell,hz,joint,route,smooth,track} from '../../../../shared/meadow/motion.js'
 import {duration,hit} from './score.js'
 
 // x impulse, height, bank and turn of the thorax, tilt of the pronotum,
@@ -47,7 +47,7 @@ export function blade(x,z,sag,twist){
 export function hunt(p,power){
   const bend=joint(),twist=joint(),tail=joint(),bow=joint(),wait=joint()
   const face=joint(),chin=joint(),arms=joint(),flutter=joint(),bounce=joint()
-  const mass=p.load*power,rate=Math.sqrt(mass),keys=[],angles=[]
+  const mass=p.load*power,rate=Math.sqrt(mass),keys=[],angles=[],brace=joint()
   const f={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,walk:0,wave:0,tilt:0,stem:0,roll:0,
     turn:0,look:0,tail:0,lift:0,coxa:0,femur:0,claw:0,wind:0,fold:0,flutter:0}
   let wasX=0,last=0
@@ -64,27 +64,34 @@ export function hunt(p,power){
     const tension=smooth(6.12,6.435,t)*(1-smooth(6.677,7.096,t))
     const impulse=bell((offset-.028)*23),support=.74+.29*mass
     r.walk=walk
-    r.x=-.312+.328*(walk-2)+x/support+.033*step
+    // The four feet keep their purchase. Load the hind pair first,
+    // carry the thorax past the wrists, then recoil against the fore pair.
+    const crouch=bell((offset+.329)*7.71)
+    const lunge=bell((offset+.036)*13.17)
+    const transfer=brace.step(-.103*crouch+.149*lunge-.069*impulse,514,22,rate)
+    r.x=-.312+.328*(walk-2)+x/support+.033*step+transfer
     r.z=(.087*p.path*sway*6+.066*step)*(1-.91*quiet)+.023
     r.wave=air
-    const v=(x-wasX)*240
+    const travel=x+transfer
+    const v=t>0?(travel-wasX)*hz:0
     const a=v-last
     if(t>0){tail.kick(-.369*a);bow.kick(-.593*a);arms.kick(-.29*a)}
     last=v
-    wasX=x
+    wasX=travel
     const force=bend.step((-.092-.033*stride-.279*push+.174*impulse)*mass,112,8.35,.72+.26*mass)
     r.stem=force+.055*Math.sin(2.42*air+.31)
     r.roll=twist.step(-.069*step+.217*bank-.083*impulse-.061*Math.sin(air*3.45),121,8.1,rate)
-    r.y=blade(r.x,r.z,r.stem,r.roll)+p.size*(y+.027*stride-.037*(mass-1)+.019*Math.sin(4.41*air))
-    r.bank=bank+.062*step+r.roll*.3
+    const supportY=y+.027*stride-.037*(mass-1)+.019*Math.sin(4.41*air)
+    r.y=blade(r.x,r.z,r.stem,r.roll)+p.size*(supportY-.073*crouch+.064*lunge-.031*impulse)
+    r.bank=bank+.062*step+r.roll*.3+.079*transfer
     r.pitch=bounce.step(-.036*stride+.064*Math.sin(2.72*air)*(1-quiet)-.093*push,195,14,mass)
     r.yaw=yaw+.039*step+p.sweep*(1-.5*quiet)
     r.tilt=tilt+.031*Math.sin(air*4.01)*(1-quiet)
-    r.tail=tail.step(.094*Math.sin(air*2.52)+p.curl+.082*stride-.193*push,116,8.41,mass)
+    r.tail=tail.step(.094*Math.sin(air*2.52)+p.curl+.082*stride-.193*push+.128*crouch,116,8.41,mass)
     r.lift=wait.step(.26*step+.84*push,89,13,rate)
     r.turn=face.step(angles[0],369,25,rate)
     r.look=chin.step(angles[1],346,22,rate)
-    r.wind=bow.step(.176*Math.cos(air*3.12)-.175*stride+.213*impulse,140,7.37,rate)
+    r.wind=bow.step(.133*Math.cos(air*3.12)-.146*stride+.187*impulse+p.bow,140,8.17,rate)
     r.coxa=coxa+.044*step
     r.femur=femur+.037*step
     r.claw=claw

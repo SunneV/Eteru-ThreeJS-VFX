@@ -8,7 +8,7 @@ import {atLip} from './whorl.js'
 
 const {end,pick}=cues.caddisfly
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,nod:0,look:0,
-  shellX:0,shellY:0,shellZ:0,pivot:0,rock:0,tilt:0,flow:0}
+  shellX:0,shellY:0,shellZ:0,pivot:0,rock:0,tilt:0,flow:0,press:0}
 
 export function motion(p,power=1){
   const cycle=path(p,power),anchor=new Vector3()
@@ -22,21 +22,33 @@ export function motion(p,power=1){
     const clear=smooth(pick-.12,pick+.146,t)*(1-smooth(pick+.33,pick+.681,t))
     const stride=Math.sin(4*Math.PI*f.gait)
     const push=bell((t-3.746)*9.14)
-    const seal=bell((t-7.413)*10.61)+.59*bell((t-8.963)*11.47)
-    f.x=anchor.x+p.size*(.036*stride-.124*f.pull-.071*f.current+.024*breath)
+    const stone=grains[f.stone]
+    const force=stone.size/grains[0].size
+    const age=t-stone.pick,contact=t-stone.hit
+    const dip=bell((age+.043)*9.6)*force
+    const tug=bell((age-.329)*8.34)*force
+    const seal=bell((contact-.063)*10.61)*force
+    f.press=dip+.34*tug+seal
+    if(Math.round(t*hz)===Math.ceil(stone.hit*hz)){
+      // The claw seats the stone. The shell reacts, then loads the body.
+      roll.kick(.88*force/mass)
+      pivot.kick(-.61*force/mass)
+      head.kick(-1.26*force)
+    }
+    f.x=anchor.x+p.size*(.036*stride-.124*f.pull-.097*f.current+.024*breath-.029*tug)
     f.z=anchor.z+p.size*(.047*f.step+.091*f.pull+.015*breath)
-    f.y=anchor.y+p.size*(.321+heave.step(.022*stride+.017*breath-.051*f.current+.053*f.pull,318,15,mass))
+    f.y=anchor.y+p.size*(.321+heave.step(.022*stride+.017*breath-.069*f.current+.076*f.pull-.034*dip+.028*tug-.021*seal,318,15,mass))
     f.yaw=.132*f.step+.248*f.current+.157*f.pull+.05*breath-.156*clear
-    f.bank=.101*f.step+.167*f.current+.173*f.pull
-    f.pitch=pitch.step(-.069+.087*stride-.096*f.take+.207*f.pull-.141*seal,238,17,mass)
+    f.bank=.107*f.step+.212*f.current+.197*f.pull-.104*tug
+    f.pitch=pitch.step(-.069+.087*stride-.096*f.take+.231*f.pull-.141*seal-.071*dip+.103*tug,238,17,mass)
     f.look=.193*f.step+.15*breath+.25*f.pull+.113*f.take-.151*clear
-    f.nod=head.step(-.086*breath-.14*f.take+.233*f.pull-.136*seal,213,15)
-    f.shellX=lag.step(anchor.x,184,21,mass)-.58*scale+.117*f.pull+.032*seal
-    f.shellZ=sway.step(anchor.z,168,17,mass)-.012+.064*f.pull
-    f.pivot=pivot.step(-.036*stride+.093*f.current-.159*push+.077*f.pull,129,12,mass)
-    f.rock=roll.step(-.21*f.current+.416*push+.052*f.step-.101*f.pull,143,12,mass)
+    f.nod=head.step(-.086*breath-.14*f.take+.233*f.pull-.141*seal-.116*dip+.16*tug,213,15)
+    f.shellX=lag.step(anchor.x+.137*f.pull-.032*seal,141,16,mass)-.58*scale
+    f.shellZ=sway.step(anchor.z+.081*f.pull,137,16,mass)-.012
+    f.pivot=pivot.step(-.057*stride+.141*f.current-.213*push+.114*f.pull-.043*tug,129,12,mass)
+    f.rock=roll.step(-.26*f.current+.416*push+.062*f.step-.143*f.pull+.057*tug,143,12,mass)
     f.tilt=tilt.step(-.176*f.current+.081*f.step-.092*f.pull,183,12,mass)
-    f.shellY=height(f.shellX+.084,f.shellZ)+scale*(.89+.027*stride+.043*push)
+    f.shellY=height(f.shellX+.084,f.shellZ)+scale*(.89+.023*stride+.048*push+.022*f.pull)
     f.flow+=f.current/hz
   })
   const sample=(t,f)=>{
@@ -56,8 +68,8 @@ function transfer(p,rotation,centre,scale){
     end.copy(sockets[i]).applyMatrix3(rotation).multiplyScalar(scale).add(centre)
     out.set(g.x,height(g.x,g.z)+g.size*.671,g.z).lerp(end,a)
     out.x+=turn*(.029+.103*(1-i)*(1-smooth(.043,.326,a)))
-    out.y+=turn*.184+.046*turn*Math.sin(2*Math.PI*a)
-    out.z+=turn*(.239-.087*i)
+    out.y+=turn*.211+.048*turn*Math.sin(2*Math.PI*a)
+    out.z+=turn*(.273-.097*i)
     return a
   }
 }
@@ -125,7 +137,7 @@ export function rig(p,{sample,cycle,scale}){
   }
   const actor=puppet(p,prepare,feet(p,cycle,place),(skin,f,contact)=>{
     skin.joints.set(f.look,f.nod,f.take,f.pull)
-    skin.tools.set(f.current,f.bank,f.flow,f.step)
+    skin.tools.set(f.current,f.bank,f.flow,f.press)
     for(let i=0;i<locations.length;i++){
       const point=locations[i]
       const stage=place(i,f.time,jaw)

@@ -17,6 +17,10 @@ export function travel(p,power){
     const [start,end]=walks[k]
     return steps[k]*smooth(start+(1-p.rhythm)*.4,end,t)
   }
+  function arc(t){
+    const [start,end]=flights[t<(hit+hop)*.5?0:1]
+    return 1-2*clamp((t-start)/(end-start))
+  }
   function phase(t,f){
     const k=t<hit?0:t<settle?1:2
     const i=t<(hit+hop)*.5?0:1
@@ -76,10 +80,14 @@ export function travel(p,power){
       x=mix(ground[1+2*i][0],ground[2+2*i][0],blend)
       z=mix(ground[1+2*i][1],ground[2+2*i][1],blend)
       const reach=Math.sin(u*Math.PI)
-      x-=reach*(.104+.128*pair)
-      z-=side*reach*.203
+      // The front claws reach down first. Middle and hind pairs trail
+      // the thrust and fold more tightly as the abdomen clears the snow.
+      const close=reach**2*(1+.075*side*Math.sin(p.pattern+pair))
+      const trail=close*(1-2*u)
+      x-=reach*(.104+.128*pair)+trail*(.146+.194*pair)-close*.145*(1-pair)
+      z-=side*(reach*.203+close*(.164-.038*pair)+.21*trail)
       const lift=.751*(end-start)**2/Math.sqrt(mass)
-      up=4*u*(1-u)*(lift+.117+.027*pair)+reach**3*(.145+.102*pair)
+      up=4*u*(1-u)*(lift+.117+.027*pair)+close*(reach*(.211+.138*pair)+trail*.396)
     }
     if(pair===0)up+=.212*smooth(start-.313,start-.027,t)*(1-smooth(start+.034,start+.351,t))
     const [dx,dz]=stance[pair]
@@ -99,5 +107,5 @@ export function travel(p,power){
       stamps.push([mix(start,end,q),tripod,3])
     }
   }
-  return {phase,toe,stamps}
+  return {phase,toe,stamps,arc}
 }

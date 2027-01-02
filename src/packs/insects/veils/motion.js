@@ -42,7 +42,7 @@ function landing(form,p,mass){
     f.plant=smooth(land-.31,land,t)*(1-smooth(lift,lift+.31,t))
     f.probe=form==='lacewing'?smooth(stop,hit,t)*(1-smooth(6.53,6.95,t)):0
     f.draw=form==='lacewing'?smooth(hit+.2,6.53,t):0
-    f.basket=form==='emperor'?smooth(6.84,hit,t)*(1-smooth(hit+.512,hit+.967,t)):0
+    f.basket=form==='emperor'?smooth(7.044,hit,t)*(1-smooth(hit+.512,hit+.967,t)):0
     f.feed=form==='emperor'?smooth(hit+.043,hit+.353,t)*(1-smooth(hit+.448,hit+.813,t)):0
     f.fan=form==='demoiselle'?smooth(4.46,4.91,t)*(1-smooth(5.2,5.66,t)):0
     const weight=smooth(land-.023,land+.114,t)*(1-smooth(lift-.027,lift+.067,t))
@@ -61,7 +61,7 @@ function steering(form,p,mass){
   return (t,f,heading,step)=>{
     const vx=(f.x-prevX)*hz,vy=(f.y-prevY)*hz,ax=(vx-dx)*hz,ay=(vy-dy)*hz
     const scan=.59*bell((t-4.19)*4.84)-.4*bell((t-3.74)*5.01)
-    const turn=form==='emperor'?scan:.13*step
+    const turn=form==='emperor'?scan-.309*bell((t-6.894)*5.8):.13*step
     f.yaw=yaw.step(heading+.107*step+.31*turn,471,24*mass,mass)
     const spin=(f.yaw-lastYaw)*hz,air=1-f.plant
     const bankGoal=mix(clamp(spin*.136,-.64,.64),.106*step,f.plant)
@@ -71,7 +71,10 @@ function steering(form,p,mass){
     f.pitch=pitch.step(mix(angle,-.048+.036*step+.122*f.fan+.046*f.probe,f.plant),251,19,mass)
     const free=form==='lacewing'?smooth(6.488,6.712,t)*(1-smooth(7.236,7.863,t)):0
     const tilt=.037+clamp(.005*ay,-.118,.133)+air*.043-.098*f.fan-.04*step-.071*free
-    f.tail=tail.step(tilt,177,14,mass*p.length)
+    // Counter the nose-up recovery while carrying prey. The long
+    // abdomen follows the waist with enough clearance over the rush.
+    const trim=f.basket*(.146+.5*clamp(f.pitch,0,.27))
+    f.tail=tail.step(tilt-trim,177,14,mass*p.length)
     f.tip=tip.step(f.tail,103,10,mass)
     f.rudder=hinge.step(clamp(spin*.087,-.41,.41)+.078*free,117,13,mass)
     f.sway=swing.step(-.062*spin+.29*thrust,138,11,mass)
@@ -89,10 +92,13 @@ function wingbeat(form,p,mass){
   const emperor=form==='emperor',display=form==='demoiselle'
   return (t,f)=>{
     const down=smooth(land+.12,land+.53,t)*(1-smooth(lift-.59,lift-.24,t))
-    const glide=display?bell((t-7.63)*4.89):emperor?bell((t-8.72)*3.2):.523*bell((t-9.17)*4.11)
+    // The demoiselle coasts over the crests of its bounds. The lacewing
+    // floats more slowly with a shallow beat before the next climb.
+    const glide=display?bell((t-7.63)*4.89)+.58*bell((t-9.492)*5.82)+.31*bell((t-10.426)*5.11):
+      emperor?bell((t-8.72)*3.2):.415*bell((t-8.583)*4.33)+.497*bell((t-10.519)*3.77)
     const brake=bell((t-land+.191)*4.1)
     const kick=bell((t-lift-.118)*3.73)
-    const strike=emperor?bell((t-hit+.083)*3.38):0
+    const strike=emperor?bell((t-hit+.196)*6.14):0
     f.drive=(1-smooth(land-.17,land+.22,t)+smooth(lift-.38,lift-.018,t))*(1-.83*glide)
     const goal=emperor?0:down*(1-.94*f.fan)
     // The hind pair tucks first and emerges last. A separate damped
@@ -108,7 +114,7 @@ function wingbeat(form,p,mass){
     // Anax accelerates with both pairs pulling together, then recovers
     // a counterstroke in the hover. A courtship flight stays less regular.
     if(emperor){
-      const thrust=Math.max(.967*bell((t-lift-.051)*3.4),.978*f.basket)
+      const thrust=Math.max(.967*bell((t-lift-.051)*3.4),.978*f.basket,strike)
       f.beat=mix(2.893+.124*Math.sin(5.09*t+p.pattern),.213,thrust)-.421*brake
     }else if(display)f.beat=1.037+.188*Math.sin(6.11*t+p.pattern)-.616*kick+.148*brake
     else f.beat=.469+.119*Math.sin(4.76*t+p.pattern)-.29*kick
@@ -125,14 +131,20 @@ export function flight(form,p,power=1){
     path(t-lag,aim)
     const u=f.walk/p.steps,step=Math.sin(2*Math.PI*f.walk)
     const hum=t*8.116*p.rhythm+p.pattern,air=1-f.plant
+    // A counterstroking hover almost cancels the heave. Follow the
+    // target with the head while the thorax stays in place.
+    const drift=air*(form==='emperor'?1-.84*bell((t-6.19)*3.38):1)
     f.scale=p.size*smooth(.13,.96,t)*(1-smooth(end-1.41,end-.156,t))
-    f.x=mix(start,finish,u)+aim[0]+air*.038*Math.sin(hum)
+    f.x=mix(start,finish,u)+aim[0]+drift*.038*Math.sin(hum)
     // Shift the weight to the forefeet as the silk takes the egg.
     if(form==='lacewing')f.x+=.121*smooth(6.53,6.909,t)*(1-smooth(7.369,8.049,t))
-    f.z=aim[2]+step*.051+.046*air*Math.cos(hum*.867)
+    f.z=aim[2]+step*.051+.046*drift*Math.cos(hum*.867)
     const top=height(form,f.x,f.z,f)
-    f.y=mix(cues[form].bed,top,f.plant)+rise*p.size+aim[1]+f.bob+air*.042*Math.sin(hum*.762)
-    if(t>land)f.y+=.21*bell((t-lift-.29)*7.17)*smooth(lift,lift+.24,t)
+    f.y=mix(cues[form].bed,top,f.plant)+rise*p.size+aim[1]+f.bob+drift*.042*Math.sin(hum*.762)
+    if(t>land){
+      const pop=form==='lacewing'?.142:form==='emperor'?.276:.212
+      f.y+=pop/mass*bell((t-lift-.29)*7.17)*smooth(lift,lift+.24,t)
+    }
     turn(t,f,aim[3],step)
     wings(t,f)
   })

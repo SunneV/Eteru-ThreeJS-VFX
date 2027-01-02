@@ -9,14 +9,16 @@ const orbit=frame+shore+`
 vec3 eddy(vec4 foot,vec4 arc,float age,float u,float width){
   float expansion=grow(age,3.54);
   float q=.151+.92*u;
-  float sweep=foot.w*uDirection;
+  float sweep=foot.w;
   float spin=(1.-exp(-1.78*age))*5.71;
-  float theta=sweep*(spin-7.427*u+arc.x)+arc.y;
+  float theta=sweep*(spin-7.427*u+arc.x);
   float radius=(.094+expansion*.626)*q*arc.z*(.81+.174*uPower);
   radius+=width+.016*sin(11.*u+foot.w*4.15*age);
-  vec2 p=foot.xy+unitAt(theta)*vec2(1.184,.81)*radius;
-  p.x-=uDirection*expansion*.742*arc.z;
-  p.y+=foot.w*expansion*.155;
+  // Turn the whole footprint into the direction of the stroke, then
+  // mirror it once. A change of heading cannot drag a shed vortex.
+  vec2 curl=unitAt(theta)*vec2(1.126,.816)*radius;
+  vec2 drift=vec2(-.741,.177*foot.w)*expansion*arc.z;
+  vec2 p=foot.xy+vec2(uDirection,1.)*(spun(arc.y)*(curl+drift));
   return vec3(p.x,water+.023+.018*q*expansion,p.y);
 }
 `
@@ -37,20 +39,22 @@ vec4 paint(Hit h){
   float alive=smoothstep(.0,.13,age)*(1.-smoothstep(.37,2.1,age));
   float arc=sin(3.14159*v)*sin(3.14159*u)*(1.-smoothstep(release-.38,release,u));
   float streak=lattice(vec3(h.uv*vec2(18.,4.),uT*.71+h.trait.w));
-  float edge=smoothstep(.16,.88,streak+.17*arc);
+  float edge=smoothstep(.17,.88,streak+.17*arc);
+  float beads=pow(.5+.5*cos(68.*u+4.8*streak-3.1*age),3.);
+  vec3 rim=vec3(.29,.62,.709)*beads*edge;
   vec3 c=mix(vec3(.016,.09,.16),vec3(.633,.925,.954),edge*arc+.076);
-  return vec4(c,alive*arc*(.49+.54*edge)*h.trait.z);
+  return vec4(c+rim,alive*arc*(.39+.65*edge)*h.trait.z);
 }
 `
 
 export function vortices({group,uniforms,detail,own,roll,loose},actor){
   const starts=[]
   for(const [at,power] of strokes){
-    const shed=at+.092/own.rhythm
+    const shed=at+.123/own.rhythm
     const f=actor.pose(shed)
     for(const i of [2,3]){
       const {x,z}=actor.uniforms.uPads.value[i]
-      starts.push([[x,z,shed,i===2?-1:1],[0,-f.yaw*own.direction,.41+.59*power,roll.next()]])
+      starts.push([[x,z,shed,i===2?-1:1],[0,f.yaw,.41+.59*power,roll.next()]])
     }
   }
   const filaments=copiesOf(12,i=>{
@@ -68,7 +72,18 @@ export function vortices({group,uniforms,detail,own,roll,loose},actor){
     mote:orbit+`
     vec4 mote(float clock){
       float age=max(.0,uT-seat.z);
-      vec3 p=eddy(seat,trait,age,trait.w,.011);
+      // A few entrained beads leave the oar as it rises. The remainder
+      // stay on the water and mark the decaying circulation.
+      if(trait.w>.793){
+        float t=max(.0,age-.071-.11*(trait.w-.793));
+        vec2 launch=spun(trait.y)*vec2(-1.28+trait.x,seat.w*(.53+trait.x));
+        vec2 spray=seat.xy+vec2(uDirection,1.)*launch*t;
+        float y=t*((1.17+.77*trait.x)*trait.z-4.836*t);
+        float size=(.008+.009*trait.z)*smoothstep(.0,.017,y);
+        return vec4(spray.x,water+y,spray.y,size);
+      }
+      float spread=.041*sin(13.71*trait.x+6.84*age)*smoothstep(.0,.32,age);
+      vec3 p=eddy(seat,trait,age,trait.w,spread);
       float r=smoothstep(.0,.18,age)*(1.-smoothstep(.412,1.93,age));
       return vec4(p,r*(.006+.012*fract(trait.w*21.274)));
     }`,

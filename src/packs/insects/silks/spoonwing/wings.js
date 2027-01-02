@@ -8,16 +8,20 @@ const wing=transform+`
 uniform vec4 uBed;
 vec3 vane(vec2 q,vec2 lip){
   float s=clamp(q.x,0.,1.),v=q.y;
-  float a=seat.x,power=uEffort.y,phase=uEffort.x-.531*s+.207*a*uEffort.w;
-  float flap=.341+.036*sin(4.83*uT+a)+power*(.137+.91*sin(phase)+.169*a*uEffort.w);
+  float a=seat.x,power=uEffort.y,phase=uEffort.x-.721*s+.207*a*uEffort.w;
+  float set=bell((uT-uHit+.206+.034*a)*8.72);
+  float balance=sin(3.43*uT+.618*a+uPattern);
+  float rest=uTools.x*(.082*balance+.067*sin(5.42*uT+1.714*a)+.414*set);
+  float flap=.341+rest+.036*sin(4.83*uT+a)+power*(.137+.91*sin(phase)+.169*a*uEffort.w);
   float room=uBed.w+a*uEffort.w-flap;
   flap+=.5*(room+sqrt(room*room+.0064));
-  float pitch=power*(.481*cos(phase-.317)+uEffort.z*s);
+  float pitch=power*.489*cos(phase-.317)+uEffort.z*s+.148*rest;
   float sweep=-.191+.213*s-.149*uTools.x+.18*cos(phase)*power;
   float roundTop=sqrt(max(.0,1.-pow(s,5.3)));
   float chord=(.058+.768*pow(max(0.,sin(s*2.293)),.761)+.09*s)*roundTop*uChord;
   float edge=chord*(.547-.126*s)-.071*s*s;
-  float fold=.065*sin(3.14159*v)+.008*sin(v*35.-s*11.74)+.004*sin(v*71.);
+  float fold=(.09-.046*power*sin(phase))*sin(3.14159*v)+.009*sin(v*35.-s*11.74)+.004*sin(v*71.);
+  fold+=s*s*v*(.051*rest+.076*power*cos(phase-.783));
   vec3 p=vec3(edge-v*chord,fold*chord,2.067*uSpan*s);
   p.xy=spun(pitch)*(p.xy+lip);
   p.yz=spun(-flap)*p.yz;
@@ -42,7 +46,7 @@ vec4 paint(Hit h){
   float edge=ink(v-stem,.0098);
   float roots=ink(v-mix(.31,.679,s),.009)+ink(v-.489-.328*s*s,.009);
   float net=max(max(rails,steps),max(edge,min(1.,roots)));
-  float band=s+.053*grain+.181*(v-.5)*cos(8.44*s)+bend*.42;
+  float band=s+.046*grain+.191*(v-.5)*cos(8.44*s)+bend*.496;
   float blotch=ink(band-.333,.061)+ink(band-.691,.078)+ink(band-.862,.031);
   float spots=ink(sin((s*9.31-v*.3)*3.14159),.726)*smoothstep(.633,.933,v);
   float tip=ink(v-.021,.157)*ink(s-.881,.088);
@@ -52,9 +56,12 @@ vec4 paint(Hit h){
   vec3 gold=mix(uBody,uGlow,.36+.17*grain);
   vec3 c=mix(gold,vec3(.019,.007,.013),black);
   c=mix(c,vec3(.013,.005,.009),.74*net);
-  float gleam=gloss(h.normal,h.view,42.)+.237*sky(h.normal,h.view);
+  float gleam=gloss(h.normal,h.view,42.)+.199*sky(h.normal,h.view);
   c*=.417+.763*skyward+.153*grain;
-  c+=vec3(.27,.29,.34)*gleam+.054*net*gold+.102*uGlow*rim;
+  float enamel=smoothstep(.43,.88,grain)*fresnel(h.normal,h.view,2.4);
+  c+=vec3(.271,.287,.32)*gleam+.108*net*gold*grain+.151*uGlow*rim;
+  c+=vec3(.231,.151,.057)*roots*(.43+.547*skyward);
+  c+=mix(vec3(.084,.129,.217),gold*.231,grain)*enamel;
   return vec4(c,clamp(.809-.496*clear+.43*black+.42*net,.29,.994));
 }
 `

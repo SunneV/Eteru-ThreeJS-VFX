@@ -59,7 +59,8 @@ vec4 paint(Hit h){
     vec3 c=facetedEye(h,vec3(.041,.032,.016),vec3(.004,.003,.008),.886,141.);
     return vec4(c,1.);
   }
-  vec3 c=mahogany(h,.244+.112*sin(17.16*z+p.x*4.94));
+  vec3 c=mahogany(h,.369+.112*sin(17.16*z+p.x*4.94));
+  c+=uGlow*.107*ink(z-.057-.1*abs(p.x-.731),.018);
   if(k>.18&&k<.24)c+=vec3(.067,.029,.003);
   if(k>.921)c=mix(c,vec3(.446,.135,.021),smoothstep(1.087,1.214,p.x));
   if(k>1.927){

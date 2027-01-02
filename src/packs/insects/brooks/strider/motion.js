@@ -16,11 +16,12 @@ function stroke(t,p,f){
   for(const [at,power] of strokes){
     const u=(t-at)*p.rhythm
     const draw=smooth(-.79,-.205,u)
-    const drive=smooth(-.205,.204,u),recover=smooth(.214,.948,u)
+    const drive=smooth(-.213,.199,u),recover=smooth(.241,.931,u)
     f.row+=power*(.81*draw-1.602*drive+.792*recover)
     f.press+=power*smooth(-.38,-.114,u)*(1-smooth(.11,.246,u))
     f.lift+=power*(.51*bell((u+.48)*6.32)+bell((u-.508)*6.15))
-    f.thrust+=power*bell(10.21*u)*p.rhythm
+    // The tarsus has to load the meniscus before the body can accelerate.
+    f.thrust+=power*bell(10.21*(u-.019))*p.rhythm
   }
   f.brake=smooth(brake-.352,brake+.186,t)*(1-smooth(9.03,9.96,t))
 }
@@ -36,16 +37,16 @@ export function motion(p,power=1){
     const old=f.yaw
     f.yaw=yaw.step(aim*turn+.05*sway,97,14,mass)
     f.turn=rudder.step((f.yaw-old)*hz,132,15,mass)
-    const force=9.345*f.thrust
+    const force=9.43*f.thrust
     const drag=(.837+.119*f.speed+3.74*f.brake)*f.speed
     f.speed+=(force-drag)/(hz*mass)
     f.x+=(f.speed*Math.cos(f.yaw)+.032*sway)/hz
     f.z+=(f.speed*Math.sin(f.yaw)+.036*Math.sin(t*3.47))/hz
-    const pressure=.106*f.press+.049*f.brake-.019*f.lift
+    const pressure=.118*f.press+.058*f.brake-.029*f.lift
     f.y=water+p.size*(.381+heave.step(-pressure*mass+.012*sway,373,17,mass))
-    f.pitch=pitch.step(.039+.013*(force-drag)-.083*f.brake-.042*f.press,317,15,mass)
-    f.bank=bank.step(.146*f.turn-.037*sway,207,14,mass)
-    f.tail=tail.step(-.707*f.pitch+.031*sway,102,9,mass)
+    f.pitch=pitch.step(.039+.013*(force-drag)-.094*f.brake-.048*f.press+.024*f.lift,317,15,mass)
+    f.bank=bank.step((.146+.027*f.speed)*f.turn-.037*sway,207,14,mass)
+    f.tail=tail.step(-.766*f.pitch+.031*sway-.047*f.lift+.034*f.row,102,9,mass)
     f.nod=neck.step(.051*sway-.537*f.pitch-.124*f.press,186,14,mass)
     f.look=.183*Math.sin(t*4.74)+.207*f.turn+.31*bell((t-4.39)*4.81)
     f.feel=feel.step(clamp(.116*sway-.012*force+.116*f.brake,-.24,.19),143,12,mass)
@@ -67,12 +68,12 @@ function skate(p,power){
     const drift=.036*Math.sin(f.time*4.52+s+p.pattern)
     let angle=.897+.084*s*f.look+drift,rise=0,pressure=.035-.016*f.press+.022*f.brake
     if(row===1){
-      angle=.049+f.row-.094*s*f.turn+.072*f.brake+drift
-      rise=.342*f.lift
-      pressure=.044+.078*f.press+.025*f.brake
+      angle=.049+f.row-.094*s*f.turn+.072*f.brake+drift+.024*f.lift*s
+      rise=.391*f.lift
+      pressure=.044+.081*f.press+.025*f.brake-.024*s*f.bank
     }else if(row===2){
       angle=-1.228+.492*f.brake+.166*s*f.turn+drift
-      pressure=.049+.039*f.brake
+      pressure=.049+.043*f.brake-.039*s*f.bank
     }
     const length=span*p.span,dx=Math.sin(angle),dz=s*Math.cos(angle)
     const height=rise-pressure*load

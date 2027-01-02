@@ -43,11 +43,14 @@ void pose(inout vec3 p,inout vec3 n){
   if(part>2.5&&part<7.5){
     float side=sign(p.z);
     if(part==5.){
-      p.x-=.976;
-      float v=.23*sin(4.7*uT+uPattern+side)+.57*uJoints.x;
+      vec3 base=vec3(.979,.062,side*.197*uWidth);
+      p-=base;
+      float tip=smoothstep(.03,.443,length(p));
+      float v=.21*sin(4.7*uT+uPattern+side-.779*tip)+(.31+.33*tip)*uJoints.x;
       p.xz=spun(side*v)*p.xz;n.xz=spun(side*v)*n.xz;
-      p.y+=smoothstep(.0,.4,p.x)*.049*sin(uT*12.+uPattern+side);
-      p.x+=.976;
+      float nod=tip*(.177*sin(uT*9.41+uPattern+side-tip)+.26*uJoints.x);
+      p.xy=spun(nod)*p.xy;n.xy=spun(nod)*n.xy;
+      p+=base;
     }
     if(part==6.)p.z+=side*.025*sin(14.*uT+uPattern);
     p.x-=.754;
@@ -68,10 +71,12 @@ vec4 paint(Hit h){
   vec3 dye=inkBlue;
   if(partId>7.5)dye=mix(inkBlue,vec3(.272,.093,.027),.294+.156*grain);
   if(partId==2.||partId==3.){
-    float shield=length((vec2(p.x,abs(p.z))-vec2(.705,.524))*vec2(4.93,5.08));
+    float shield=length((vec2(p.x,abs(p.z))-vec2(.705,.524))*vec2(5.41,5.62));
     float cheek=length((vec2(p.x,abs(p.z))-vec2(.946,.147))*vec2(13.7,14.4));
     float ivory=1.-smoothstep(.95,1.05,(partId==2.?shield:cheek)+.066*grain);
-    dye=mix(dye,vec3(.754,.686,.527),ivory*smoothstep(-.02,.108,p.y));
+    float groove=ink(shield-1.11,.043);
+    dye=mix(dye,vec3(.673,.551,.364)*(.77+.31*grain),ivory*smoothstep(-.02,.108,p.y));
+    dye+=vec3(.103,.061,.037)*groove;
   }
   vec3 c=lacquer(h,dye,69.)+vec3(.49,.74,.98)*gloss(h.normal,h.view,190.);
   if(partId==0.){
@@ -93,7 +98,8 @@ vec4 paint(Hit h){
   vec3 hue=mix(vec3(.017,.011,.019),vec3(.117,.044,.014),smoothstep(.5,.91,h.rest.y));
   float band=ink(abs(h.rest.y-.86),.064);
   vec3 c=lacquer(h,hue,51.)+vec3(.173,.063,.021)*band;
-  c+=vec3(.187,.147,.089)*fresnel(h.normal,h.view,2.1);
+  c+=vec3(.214,.163,.098)*fresnel(h.normal,h.view,2.1);
+  c+=vec3(.088,.056,.043)*ink(abs(h.rest.y-.14),.054);
   return vec4(c,1.);
 }
 `

@@ -15,9 +15,10 @@ export function head(d){
   m.oval(2.2,[.176,.068,0],[.025,.022,.021])
   for(const s of [-1,1]){
     const path=(id,pts,radius,rows,sides)=>m.line(id,pts.map(([x,y,z])=>[x,y,z*s]),radius,rows,sides)
-    m.oval(.7,[.009,.078,s*.231],[.164,.157,.129],.33,s*.111,d.pick(28,15,8))
-    m.oval(2,[.063,.092,s*.262],[.142,.142,.118],.337,-.07*s,d.pick(38,23,11))
-    path(.8,[[-.025,.14,.223],[-.036,.208,.278],[-.026,.256,.33]],v=>.085*(1-v)+.003)
+    m.oval(.7,[.009,.073,s*.219],[.142,.128,.116],.33,s*.111,d.pick(28,15,8))
+    m.oval(2,[.066,.084,s*.249],[.13,.106,.102],.416,-.217*s,d.pick(38,23,11))
+    path(.8,[[-.025,.14,.223],[-.036,.201,.263],[-.047,.236,.297]],v=>.061*(1-v)+.003)
+    path(.81,[[.128,.162,.213],[.059,.192,.256],[-.019,.18,.284],[-.062,.129,.288]],v=>.019-.013*v)
     path(.4,[[.041,.149,.207],[.078,.164,.134],[.121,.173,.04],[.129,.226,0]],v=>.038-.028*v)
     path(.45,[[.081,.059,.293],[.139,-.043,.178],[.133,-.142,.126]],v=>.026-.017*v)
     m.oval(3,[.127,-.149,s*.099],[.074,.089,.056],.34,s*.14)
@@ -36,10 +37,10 @@ uniform vec3 uTop;
 void pose(inout vec3 p,inout vec3 n){
   if(part>=4.){
     float reach=max(0.,(p.x-.154)*1.57),s=sign(p.z);
-    float swish=uTools.y+.108*sin(uJoints.z*5.7+s*1.51-reach*2.7);
+    float swish=uTools.y+.096*sin(uJoints.z*5.7+s*1.51-reach*2.7);
     p.y+=swish*reach*reach;
     p.z+=s*reach*(.077*sin(uJoints.z*3.8-s-reach)-.095*reach);
-    p.x+=.052*swish*reach;
+    p.x-=reach*(.104*swish+.241*swish*swish);
   }else if(part>=3.){
     float probe=smoothstep(.132,.279,-p.y);
     float bite=sin(uT*35.+sign(p.z)*.81)*(.007+.024*smoothstep(8.42,9.23,uT));

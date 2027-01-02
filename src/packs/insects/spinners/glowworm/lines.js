@@ -6,8 +6,21 @@ import {life,spine} from './larva.js'
 
 // The upper end of a haul follows the jaws. Beads retain their distance
 // from the *lower* end. They disappear one by one as they reach the mouth.
-const strand=frame+life+`
-uniform vec3 uHook,uEnd;
+const support=`
+uniform vec3 uHook;
+float loadAt(float x){
+  float d=abs(x-uHook.x*uDirection);
+  float lag=uT-uHit-.139*d;
+  float shock=sin(18.9*lag)*exp(-4.37*max(0.,lag))*smoothstep(.0,.137,lag);
+  float haul=dot(uMuscles.wzyx,vec4(.42,.79,.53,.27))*exp(-.726*d);
+  return .57*uPulse.w-.118*shock+.057*haul;
+}
+float anchorY(float x){
+  return 3.407+.112*x*x+.069*sin(3.93*x)+loadAt(x);
+}
+`
+const strand=frame+life+support+`
+uniform vec3 uEnd;
 float span(){
   return seat.w>.5?distance(uHook,uEnd)+.237:seat.z;
 }
@@ -22,13 +35,15 @@ vec3 silkAt(float x){
     return p;
   }
   float anchor=seat.x;
-  vec3 o=vec3(anchor*uDirection,3.407+.112*anchor*anchor+.069*sin(anchor*3.93)+uPulse.w*.57,seat.y);
+  vec3 o=vec3(anchor*uDirection,anchorY(anchor),seat.y);
   float gust=.097*sin(uPulse.z*2.441+anchor*.413+.548*u)+.033*sin(uPulse.z*4.293-u*1.36);
   float d=abs(anchor-uHook.x*uDirection);
-  float response=sin(14.4*(uT-uHit)-d*2.43)*bell((uT-uHit-.173*d-.29)*2.66);
-  o.x+=u*uDirection*(.033*anchor+gust+.032*response);
+  float lag=uT-uHit-.146*d-.122*u;
+  float response=sin(11.8*lag)*exp(-2.27*max(lag,0.))*smoothstep(.0,.083,lag);
+  float pull=(uMuscles.w-uMuscles.y)*exp(-.551*d);
+  o.x+=u*uDirection*(.033*anchor+gust+.169*response+.096*pull);
   o.y-=x*(1.-.0007*cos(2.93*uPulse.z+anchor));
-  o.z+=.094*sin(2.39*uPulse.z+u*1.32+anchor)*u;
+  o.z+=u*(.094*sin(2.39*uPulse.z+u*1.32+anchor)+.123*response-.071*pull);
   return o;
 }
 `
@@ -120,10 +135,9 @@ export function fishing(s){
 
 // Cross-ties land exactly on a hanging line or wrap the moving body.
 // The long upper strands run all the way up to the cave roof.
-const ties=frame+spine+`
-uniform vec3 uHook;
+const ties=frame+spine+support+`
 vec3 rail(float x,float phase){
-  float sag=3.407+.112*x*x+.069*sin(3.93*x)+.57*uPulse.w;
+  float sag=anchorY(x);
   float end=smoothstep(2.428,3.126,abs(x));
   float bow=sin(2.11*x+phase);
   float z=-.137+.296*bow+.179*sin(3.17*x-.37*phase);
@@ -139,7 +153,7 @@ vec3 surface(vec2 uv){
   }else if(seat.w<1.5){
     vec3 anchor=rail(seat.x,phase);
     anchor.z=seat.y;
-    anchor.y=3.407+.112*seat.x*seat.x+.069*sin(3.93*seat.x)+.57*uPulse.w;
+    anchor.y=anchorY(seat.x);
     vec3 end=rail(seat.x+trait.z,phase);
     end.y+=trait.w;
     q=mix(anchor,end,t);

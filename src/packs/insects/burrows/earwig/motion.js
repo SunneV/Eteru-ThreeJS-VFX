@@ -16,7 +16,7 @@ export function grip(p,bend,bite){
   return Math.atan2(y,x)-.023
 }
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:1,walk:0,stem:0,press:0,leg:0,bob:0,
-  tail:0,bite:0,head:0,phase:0,lag:0,drive:0,shell:0,release:0,a:0,b:0,left:0,right:0,raise:0}
+  tail:0,bite:0,head:0,phase:0,lag:0,drive:0,shell:0,release:0,a:0,b:0,left:0,right:0,raise:0,flare:0}
 export function motion(p,power){
   const mass=.673+.326*power*p.load
   const path=route([
@@ -27,16 +27,19 @@ export function motion(p,power){
   ])
   const guide=[0,0,0,0],corkBend=joint(),thorax=joint(),head=joint(),bank=joint(),tail=joint(),jaw=joint()
   const pin=joint(),radial=joint(),apex=joint(),left=joint(),right=joint(),web=joint()
+  const thrust=joint(),drag=joint(),flare=joint()
   let prevYaw=.02,prevY=bed+.34
   return track(end,rest,(t,f)=>{
     const take=t-lift,touch=t-land,air=smooth(-.015,.198,take)*(1-smooth(-.184,.009,touch))
     f.walk=p.steps*smooth(.48,2.233,t)+p.steps*smooth(10.27,12.41,t)
     const cycle=6.283185*f.walk,sway=Math.sin(cycle)*Math.sin(Math.PI*f.walk/p.steps)
     const settle=bell((take+.16)*10),hit=bell(touch*13)
-    f.press=(1-air)*(1+.67*settle+.34*hit+.12*Math.sin(cycle*2))
+    const launch=bell((take-.121)*8.97)
+    f.flare=flare.step(bell((touch+.263)*5.482),321,18,mass)
+    f.press=(1-air)*(1+.79*settle+.69*hit+.12*Math.sin(cycle*2))
     if(Math.round(t*hz)===Math.round(land*hz)){corkBend.kick(-.672*mass);thorax.kick(-1.51*mass)}
     f.stem=corkBend.step(-.062*f.press*mass,211,8.3,1+.12*mass)
-    f.bob=thorax.step(-.078*settle-.057*hit-.02*sway-.027*bell((t-3.39)*8),619,25,mass)
+    f.bob=thorax.step(-.093*settle-.069*hit-.02*sway-.027*bell((t-3.39)*8)+.059*launch,619,25,mass)
     const lag=.173*(mass-1)*smooth(0,.39,take)*(1-smooth(-1.1,-.26,touch))
     path(t-lag,guide)
     f.x=guide[0]+1.235*p.path*(f.walk/p.steps-1)
@@ -46,11 +49,11 @@ export function motion(p,power){
     f.yaw=guide[3]+.042*sway
     const spin=(f.yaw-prevYaw)*hz,vy=clamp((f.y-prevY)*hz,-5,5)
     f.bank=bank.step(.081*sway+.126*spin*air,283,18,mass)
-    f.pitch=.018+.126*bell((take-.172)*6)+.083*hit+.023*vy*air+.027*sway
+    f.pitch=.018+.147*bell((take-.172)*6)+.061*hit+.024*vy*air+.027*sway+.157*f.flare
     f.leg=smooth(-.018,.212,take)*(1-smooth(-.28,-.015,touch))
     f.head=head.step(.158*Math.sin(t*7.33*p.rhythm+p.pattern)-.087*sway+.16*settle,226,19)
     const curl=smooth(2.42,3.318,t)*(1-smooth(3.564,4.199,t))
-    f.tail=tail.step(2.521*curl+.266*bell((t-2.24)*8)+.223*settle+.116*bell((take-.063)*8)+.13*hit-.076*air,515,33,mass)
+    f.tail=tail.step(2.521*curl+.266*bell((t-2.24)*8)+.223*settle+.116*bell((take-.063)*8)+.13*hit-.076*air-.077*f.flare,515,33,mass)
     const snap=.107+.143*Math.cos(t*4.74+.83)+.158*bell((t-2.15)*8)-.08*bell((t-2.39)*19)
     f.bite=jaw.step(mix(snap+.221*bell((t-11.45)*7),.136,curl),739,29,mass)
     const set=(a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t))
@@ -63,9 +66,14 @@ export function motion(p,power){
     f.left=clamp(left.step(spread(p.later*.5),931,23,p.span),0,1.043)
     f.right=clamp(right.step(spread(-p.later*.5),921,23,p.span),0,1.043)
     f.drive=set(4.771,5.43,8.362,8.746)
-    f.phase+=6.283185*mix(1.11,5.729*p.rhythm+.764*mass+.234*vy,f.drive)/hz
+    const rate=5.729*p.rhythm+.764*mass+.234*vy+.93*launch+.54*f.flare
+    f.phase+=6.283185*mix(1.11,rate,f.drive)/hz
     f.lag=web.step(f.phase,13871,131,p.span)-f.phase
     prevY=f.y;prevYaw=f.yaw
+    // Let the thorax answer the downstroke a fraction of a beat later.
+    // The wing clock reads route velocity, never its own lift response.
+    f.y+=air*thrust.step(-.061*Math.cos(f.phase)*f.drive,557,23,mass)
+    f.bank+=air*drag.step(.063*Math.sin(f.phase)*f.bank,328,18,mass)
   })
 }
 
@@ -97,7 +105,11 @@ export function stride(p){
     const up=Math.sin(step*Math.PI)
     bones[k].set(.35-.304*row,-.046,side*.138)
     const toe=bones[k+4]
-    toe.set(.102-.533*row,-.404-.021*row+.115*Math.sin(f.phase-.58*row),side*(.356+.049*row))
+    const trail=f.leg*(1.-.711*f.flare)
+    const sway=Math.sin(f.phase-.71*row+side*.23)
+    const rake=.151-.529*row-.173*trail+.181*f.flare*(1-row)
+    const reach=-.434-.026*row+.176*trail+.042*sway-.068*f.flare
+    toe.set(rake,reach,side*(.381+.055*row-.061*trail)-.107*f.bank)
     const support=contact(f.t,row)
     target(f,back,toe,x,cork(x,z,f.stem)+up*.113,z,support)
     if(support<1)clearBark(f,back,toe)

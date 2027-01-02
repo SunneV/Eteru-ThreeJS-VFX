@@ -23,7 +23,9 @@ void pose(inout vec3 p,inout vec3 n){
   if(part==11.){
     vec3 elbow=vec3(1.139,.346,.539*side);
     float trim=smoothstep(-.186,.248,-uJoints.x);
-    float swing=.231*sin(12.41*uT+uPattern+side*2.7)+.142*uJoints.w+.467*trim;
+    float reach=smoothstep(.03,1.08,length(p-elbow));
+    float swing=.217*sin(12.41*uT+uPattern+side*2.7-1.6*reach)+.142*uJoints.w+.467*trim;
+    swing-=reach*.481*uSail.w;
     float angle=side*(.381*sin(9.71*uT+side)+.479*uJoints.w);
     p-=elbow;
     p.xy=spun(swing)*p.xy;n.xy=spun(swing)*n.xy;
@@ -80,11 +82,12 @@ vec4 paint(Hit h){
   if(k==3.||k==8.)base*=.613;
   if(k==11.)base*=.411+.496*ink(sin(p.x*54.+19.*p.y),.65);
   if(k==12.||k==14.)base=mix(uBody,umber(),smoothstep(.809,1.052,p.x));
-  if(h.seat.x>.5)base*=vec3(.493,.442,.357);
+  if(h.seat.x>.5)base*=vec3(.592,.461,.379);
   vec3 c=lacquer(h,base,118.);
   float sheen=(.491+.387*grain)*sky(h.normal,h.view);
   c+=mix(vec3(.378,.497,.718),vec3(.716,.456,.307),step(3.,k))*sheen;
-  c*=.567+.467*smoothstep(-.183,.09,p.y);
+  c*=.484+.567*smoothstep(-.183,.09,p.y);
+  c+=vec3(.291,.163,.073)*fresnel(h.normal,h.view,2.1)*smoothstep(-.02,.16,p.y);
   return vec4(c,1.);
 }
 `

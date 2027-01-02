@@ -3,12 +3,17 @@ import {bell,clamp,smooth} from '../../../../shared/meadow/motion.js'
 import {ground} from './motion.js'
 import {mound,shed,soil} from './score.js'
 
+export const bones=`
+uniform vec4 uBase[4],uSpar[4],uChordAxis[4];
+uniform vec3 uFilmNormal[4],uFilmArc[4];
+`
+
 export const release=[shed,shed+.134,shed-.234,shed-.109]
 export const fallTime=(i,mass)=>(1.371-.061*i)*(.871+.128*mass)
 
 function plate(){
   return {base:new Vector3(),span:new Vector3(),chord:new Vector3(),normal:new Vector3(),
-    mid:new Vector3(),length:0,depth:0,bend:0,freedom:0}
+    mid:new Vector3(),arc:new Vector3(),length:0,depth:0,bend:0,freedom:0}
 }
 
 // Use a right and a left frame. The radial veins and film keep their
@@ -52,7 +57,10 @@ function attached(p){
     const c=-.083*side*f.bank+.493*f.power*Math.cos(beat)-.14*fold+.17*kick
     w.length=(2.913-.051*rear)*p.span*p.size
     w.depth=p.size*p.chord*(1.-.048*rear)
-    w.bend=f.flex+.09*kick
+    const lag=beat-.72-.29*rear
+    w.bend=.59*f.flex+.151*f.power*Math.cos(lag)+.127*kick
+    w.arc.set(.412*f.power*Math.cos(beat-.188)+.263*kick,
+      .054*f.power*Math.sin(lag)-.079*kick,.239*i+.37*Math.sin(lag)*f.power)
     euler.set(f.bank,-f.yaw,f.pitch,'YZX')
     rotation.setFromMatrix4(matrix.makeRotationFromEuler(euler))
     orient(w,a,b,c,side)
@@ -83,20 +91,45 @@ function trajectory(sample,p,carry,i){
   end.x+=.144*(p.layout-1)+.047*side
   end.y=ground(end.x,end.z)+.037+.007*rear
   const yaw=rear?.096+.023*side:.846-.114*side
+  // Preserve angular momentum too. The leading edge departs first and
+  // the lamina relaxes in its own time as air catches the exposed side.
+  const rateA=clamp((a-Math.atan2(side*before.span.z,-before.span.x))*250,-6,6)
+  const rateB=clamp((b-Math.asin(clamp(before.span.y,-1,1)))*250,-6,6)
+  const rateC=clamp((c-Math.atan2(before.chord.y,before.normal.y))*250,-7,7)
+  const phase=p.pattern+.947*i,flutter=(10.7+1.39*i)*p.rhythm
+  const settle=.781+.027*i
+  const rollEnd=(i===1?-1:i===2?1:0)*Math.PI
   return (t,w)=>{
     const age=t-releaseAt,u=clamp(age/duration)
-    const down=smooth(0,1,u),gust=Math.sin(Math.PI*u)*(1-u)
+    const land=smooth(0,settle,u),down=smooth(0,1,u)
+    const arc=16*u*u*(1-u)*(1-u)
+    const gust=arc*(1-smooth(.61,.97,u))
     const drift=age*Math.exp(-4.312*age)*(1-down)
-    w.length=root.length;w.depth=root.depth
-    w.bend=root.bend*(1-down)+gust*.077*Math.sin(13.45*u)
-    const heading=a+(yaw-a)*down+.37*gust
-    const pitch=b*(1-down)+.423*gust*Math.sin(u*11.419+side)
-    const roll=c*(1-down)+Math.PI*2*down+.893*gust*Math.sin(8.13*u)
+    const pitchWave=Math.sin(flutter*u+phase)
+    const lift=arc*(.287+.119*state.load+.083*pitchWave)
+    const follow=(1-land)*age*Math.exp(-5.71*age)
+    const skid=smooth(settle,1,u)
+    // The aft pair flutter down on their long edges. A half roll on one
+    // side catches the light at a different instant from the other side.
+    const heading=a+(yaw-a)*down+rateA*follow+gust*(.139+.103*pitchWave)
+    const pitch=b*(1-land)+rateB*follow+.216*gust*pitchWave
+    const roll=c+(rollEnd-c)*land+rateC*follow+gust*(.782*Math.sin(flutter*u-.63+phase)+.316*side)
     orient(w,heading,pitch,roll,side)
+    w.length=root.length;w.depth=root.depth
+    w.bend=root.bend*(1-land)+gust*(.121*Math.sin(flutter*u+phase-1.071)-.033)
+    const ripple=.046*arc*Math.sin(29.*u+phase)
+    w.arc.set(root.arc.x*(1-land)+gust*.469*pitchWave,
+      root.arc.y*(1-land)+ripple+gust*.095,root.arc.z+3.33*land)
+    // The final slide is tangential to the soil. Preserve the contact
+    // position on a seek, including the last millimetres of movement.
     w.mid.copy(root.mid).lerp(end,down).addScaledVector(speed,drift)
-    w.mid.y+=gust*(.391+.184*state.load)
+    w.mid.x+=arc*(.159*side-.095*rear)
+    w.mid.z+=side*(.164*gust+.092*(skid-down))
+    w.mid.y+=lift
     const floor=end.y+.5*w.length*Math.abs(w.span.y)+.301*w.depth*Math.abs(w.chord.y)
+    const band=.094*arc,delta=Math.abs(w.mid.y-floor)
     w.mid.y=Math.max(w.mid.y,floor)
+    if(delta<band)w.mid.y+=(band-delta)**2/(4*band)
     w.base.copy(w.mid).addScaledVector(w.span,-.5*w.length)
     w.freedom=down
   }
@@ -107,6 +140,7 @@ export function hinges(p,sample,uniforms){
   const drops=wings.map((w,i)=>trajectory(sample,p,carry,i))
   const bases=wings.map(()=>new Vector4()),spars=wings.map(()=>new Vector4())
   const chords=wings.map(()=>new Vector4()),normals=wings.map(w=>w.normal)
+  uniforms.uFilmArc={value:wings.map(w=>w.arc)}
   uniforms.uBase={value:bases};uniforms.uSpar={value:spars}
   uniforms.uChordAxis={value:chords};uniforms.uFilmNormal={value:normals}
   return (f,t)=>{

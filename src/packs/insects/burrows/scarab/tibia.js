@@ -24,7 +24,8 @@ function rake(d){
 const shade=jointColor+`
 vec4 paint(Hit h){
   float grain=lattice(h.rest*31.+uPattern);
-  vec3 c=mix(umber(),uBody,.045+.211*grain);
+  vec3 c=mix(umber(),uBody,.158+.261*grain);
+  c+=vec3(.017,.175,.21)*ink(h.rest.x-.039,.024)*smoothstep(.064,.561,h.rest.y);
   c+=vec3(.39,.201,.074)*smoothstep(.813,.981,h.rest.y)*grain;
   return vec4(dyedLeg(h,c),1.);
 }

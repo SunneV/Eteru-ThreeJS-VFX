@@ -10,20 +10,25 @@ export const plan=variation(leafcutter,r=>({
 }))
 
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,walk:0,cut:0,sag:0,bob:0,dx:0,dy:0,dz:0,
-  head:0,jaw:0,tail:0,scan:0,haulX:0,haulY:0,haulZ:0,bend:0,lean:0,twist:0,roll:0,ride:0}
+  head:0,jaw:0,tail:0,scan:0,haulX:0,haulY:0,haulZ:0,bend:0,lean:0,twist:0,roll:0,ride:0,load:0}
 function balance(p,mass){
-  const mast=joint(),twist=joint(),tip=joint(),roll=joint()
+  const mast=joint(),twist=joint(),tip=joint(),roll=joint(),brace=joint()
   return (t,f,step)=>{
     const hoist=smooth(lift-.27,lift+.58,t)
     const carry=smooth(6.53,7.21,t)
-    const swing=carry*(.087*step+.07*Math.sin(t*5.13)+.245*bell((t-11.48)*4.1))
-    const lean=p.mast*hoist+carry*.083+mass*swing
+    const swing=carry*(.112*step+.066*Math.sin(t*5.13)+.238*bell((t-11.48)*4.1))
+    f.ride=3*smooth(.67,3.874,t)+2*smooth(7.127,9.79,t)+smooth(10.49,11.97,t)
+    const lever=(p.radius-.623+.178*f.ride)*p.minim
+    const lean=p.mast*hoist+carry*(.058+.091*lever)+mass*swing
     const delay=mast.step(lean,123,9.43,mass*p.radius)
     f.lean=delay
-    f.twist=twist.step(1.379*smooth(lift+.162,lift+1.273,t)-.87*swing,98,12.7,mass)
-    f.bend=tip.step((delay-lean)*.079+.026*swing,181,9.1,mass)
-    f.roll=roll.step(-.29*carry+.12*Math.sin(t*4.631)*carry+swing*.784,79,6.7,mass)
-    f.ride=3*smooth(.67,3.874,t)+2*smooth(7.127,9.79,t)+smooth(10.49,11.97,t)
+    // The corner stays locked between the mandibles. Turn the leaf with
+    // the carrier while its far edge and the passenger trail that turn.
+    const drag=carry*(f.yaw-3.063)
+    f.twist=twist.step(1.379*smooth(lift+.162,lift+1.273,t)-.87*swing-.184*drag,98,12.7,mass)
+    f.bend=tip.step((delay-lean)*.112+.039*swing-.016*lever*hoist,181,9.1,mass)
+    f.roll=roll.step(-.29*carry+.093*Math.sin(t*4.631)*carry+swing*.731+.487*drag,79,6.7,mass)
+    f.load=brace.step((lean-delay)*mass+.47*swing,286,16,mass)
   }
 }
 
@@ -41,21 +46,21 @@ export function motion(p,power){
     march(p,f.walk,f)
     f.scale=p.size
     f.jaw=trim*(.126+.161*tap)+.051*Math.sin(t*9.36)*(1-trim)*(1-carry)
-    f.head=head.step(mix(-.147-.174*trim-.056*brace+.028*tap,.222+.034*step,carry),619,28,mass)
-    f.tail=tail.step(.147*step+.173*brace-.117*carry,229,13,mass)
-    f.scan=.26*Math.sin(t*6.62*p.rhythm+p.pattern)-.274*trim+.175*carry
     f.yaw+=.056*step
-    f.pitch=.041*step-.036*trim+.034*carry
-    f.bank=.083*step-.052*trim
+    sail(t,f,step)
+    f.head=head.step(mix(-.147-.174*trim-.056*brace+.028*tap,.222+.034*step,carry)-.111*f.load,619,28,mass)
+    f.tail=tail.step(.147*step+.173*brace-.117*carry-.263*f.load,229,13,mass)
+    f.scan=.26*Math.sin(t*6.62*p.rhythm+p.pattern)-.274*trim+.175*carry-.359*f.load
+    f.pitch=.041*step-.036*trim+.034*carry-.097*f.load
+    f.bank=.083*step-.052*trim-.112*f.load
     if(Math.round(t*hz)===Math.round(lift*hz)){
       blade.kick(.71*mass)
       chest.kick(.83*mass)
     }
-    const force=(1+.134*step+.413*brace+.097*tap+.286*carry)*mass
+    const force=(1+.134*step+.413*brace+.097*tap+.286*carry+.836*f.load)*mass
     f.sag=blade.step(-.097*force,137,8.94,mass)
-    f.bob=chest.step(.027*step-.047*(mass-.68)*carry-.031*brace,377,17,mass)
+    f.bob=chest.step(.027*step-.047*(mass-.68)*carry-.031*brace-.106*f.load,377,17,mass)
     neck(p,f,smooth(5.835,6.214,t))
-    sail(t,f,step)
   })
 }
 

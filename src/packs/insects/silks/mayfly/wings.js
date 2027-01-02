@@ -9,16 +9,17 @@ import {imaging,reflections,underWater} from './mirror.js'
 export const span=`
 vec3 vane(vec2 q,float a,float hind,float phase,float force,float bank,float span,float depth,vec2 rim){
   float s=clamp(q.x,0.,1.),v=q.y;
-  phase-=.31*s+.257*hind-.217*a*bank;
+  phase-=.54*s+.249*hind-.188*a*bank;
   float lift=.42+force*(.263+.727*sin(phase)+.093*a*bank);
-  float feather=.027+force*.441*cos(phase-.431)+.067*hind;
+  float feather=.027+force*(.419+.137*s)*cos(phase-.349)+.074*hind;
   float sweep=-.119+.82*hind+.103*force*cos(phase);
   float tip=sqrt(max(.0,1.-pow(s,6.42)));
   float fore=.051+.764*pow(max(0.,sin(3.021*s)),.786)+.239*bell((s-.378)*5.191);
   float lower=.048+.463*pow(max(.0,sin(2.786*s)),.667);
   float chord=mix(fore,lower,hind)*tip*depth;
   float costa=mix(.071,.117,hind)*chord-.099*s*s;
-  float fold=.058*sin(v*3.141593)+.011*sin(v*27.-s*11.74)+.0041*sin(v*67.);
+  float fold=(.093-.052*force*sin(phase))*sin(v*3.141593)+.014*sin(v*27.-s*11.74)+.0041*sin(v*67.);
+  fold+=s*s*v*.098*force*cos(phase-.81);
   vec3 p=vec3(costa-v*chord,fold*chord,mix(1.748,.674,hind)*span*s);
   p.xy=spun(feather)*(p.xy+rim);
   p.yz=spun(-lift)*p.yz;
@@ -71,7 +72,8 @@ vec4 paint(Hit h){
   vec3 spectrum=.5+.5*cos(turn*(vec3(.113,.473,.771)+s*.238+v*.317+.79*edge+.08*grain));
   vec3 c=vec3(.211,.418,.543)+spectrum*.294+uGlow*(.149*light+.21*edge);
   c=mix(c,vec3(.026,.019,.013),max(veins,spots));
-  c+=vec3(.231,.418,.562)*(.381*rim+.491*veins*light);
+  c+=vec3(.231,.418,.562)*(.483*rim+.587*veins*light);
+  c+=uGlow*(.169*edge+.104*light)*root;
   float opacity=min(.961,.204+.156*edge+.606*veins+.712*spots+.28*flash);
   return reflection(h,vec4(c+flash*vec3(.62,.68,.77),opacity));
 }

@@ -11,7 +11,8 @@ const rest={x:-1.87,y:0,z:.217,yaw:0,pitch:0,bank:0,speed:0,wind:0,
 export function gale(t,rate){
   const first=.49*bell((t-gather-.64)*1.676)
   const breeze=smooth(load-.19,hit-.24,t)*(1-smooth(slack-1.11,slack+.71,t))
-  const gust=1+.168*bell((t-hit)*7.608)-.22*bell((t-7.64)*4.109)
+  const gust=1+.186*bell((t-hit)*7.608)-.197*bell((t-7.64)*4.109)
+    +.091*bell((t-7.039)*6.81)+.139*bell((t-8.127)*6.57)
   return .053+first+breeze*gust*(1+.029*Math.sin((t-hit)*8.65*rate))
 }
 
@@ -33,7 +34,10 @@ export function motion(p,power=1){
     const projected=Math.sin(1.34*f.sail)
     const force=breeze*breeze*projected*strength
     f.pressure=force
-    f.flex=flex.step(.128*force-.044*rate,312,17,mass)
+    // The gust loads the membrane after the socket has risen. On the
+    // return the hinge leads, with the unsupported tip going slack last.
+    const flutter=Math.sin(f.travel*9.671+p.pattern)*force
+    f.flex=flex.step(.179*force-.059*rate+.039*flutter,258,14,mass)
     const prior=f.yaw
     const steer=-.553*bell((t-3.628)*.826)+.382*bell((t-7.38)*1.106)-.42*bell((t-8.97)*1.69)
     f.yaw=yaw.step(steer*p.path+.047*Math.sin(t*4.74*p.rhythm),68,12,mass)
@@ -45,12 +49,12 @@ export function motion(p,power=1){
     f.x+=f.speed*Math.cos(f.yaw)/hz
     f.z+=f.speed*Math.sin(f.yaw)/hz
     const drift=Math.sin(t*4.947*p.rhythm+p.pattern)
-    f.pitch=pitch.step(-.107*force+.021*rate+.016*drift,278,16,mass)
-    f.bank=bank.step(.146*f.turn-.086*f.yaw*force+.019*drift,238,16,mass)
+    f.pitch=pitch.step(-.122*force+.019*rate+.018*drift,278,16,mass)
+    f.bank=bank.step(.146*f.turn-.098*f.yaw*force+.019*drift+.024*flutter,238,16,mass)
     f.heel=trunk.step(-.047*force-.023*rate+.014*drift,264,16,mass)
     f.y=water+(.403+f.heel)*p.size
     f.nod=head.step(-.061*drift-.661*f.pitch,227,16)
-    f.antenna=antenna.step(.096*drift+.087*force-.067*rate,136,9,mass)
+    f.antenna=antenna.step(.096*drift+.126*force-.067*rate+.059*flutter,136,9,mass)
     f.look=.193*f.turn+.081*Math.sin(t*3.823)+.296*bell((t-1.69)*5.23)
     f.tail=tail.step(-.789*f.pitch-.143*force+.029*drift,177,13,mass)
   })

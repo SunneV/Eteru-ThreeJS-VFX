@@ -35,6 +35,9 @@ const vespid=`
 const bee=`
   float tucked=hind*smoothstep(.041,.932,under)*smoothstep(.0,.117,s);
   x=mix(x,edge-width*(.5625+.633*(v-.5)*tip),tucked);
+  // A small gap under the forewing closes precisely at the first
+  // shared station. Do this before torsion so it survives a steep bank.
+  y-=.023*hind*arch*(1.-smoothstep(.471,.663,u));
   y-=tucked*(.041+.026*arch);
   float yaw=1.-closed;
   float lean=-.433;
@@ -78,10 +81,13 @@ vec3 wingPoint(vec2 q,float side,float hind){
   float lobe=hind*v*tip;
   float across=mix(v,1.+(.16+.356*smoothstep(.151,.492,s))*lobe,hind);
   float bank=${wasp?'uEffort.z':'uEffort.w'};
-  float drive=${wasp?'uEffort.w':'uEffort.y*(.63+.37*uFlex.z)'};
-  float work=drive*(1.-closed);
+  float drive=${wasp?'uEffort.w':'uEffort.y*uFlex.z'};
+  // Vary the two stroke arcs through a bank while keeping the marginal
+  // hooks on the same station, even where the hind blade joins the spar.
+  float work=drive*(1.-closed)*(1.-.094*bank*side);
   float lag=${wasp?'uEffort.y':'uFlex.x'}*s*s+.35*uPair.w*s*across;
-  float phase=uEffort.x+lag+bank*side*.108;
+  ${wasp?'':'lag+=.327*uFlex.y*s*s*across;'}
+  float phase=uEffort.x+lag+bank*side*.152;
   float beat=sin(phase-.164*cos(phase));
   ${watched?'beat=mix(beat,beat*(.7+.3*beat*beat),uWatch.w);':''}
   // The distal trailing edge changes incidence after the leading spar.
@@ -93,7 +99,7 @@ vec3 wingPoint(vec2 q,float side,float hind){
   ${wasp?vespid:bee}
   float roll=work*(.58*cos(phase)+.132*sin(phase*2.)+.119*s*stream);
   float torsion=mix(lean,roll*(.44+.56*s),yaw);
-  float lift=.421+.537*beat*min(1.09,work)+.082*brake+.082*bank*side;
+  float lift=.421+.537*beat*min(1.245,work)+.082*brake+.091*bank*side;
   float pitch=mix(.0,lift,yaw);
   float sweep=mix(uRest.x,.253+uRest.z*work*cos(phase)+.051*bank*side,yaw);
   vec3 p=vec3(x,y,uWing.x*s);

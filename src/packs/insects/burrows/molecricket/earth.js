@@ -21,8 +21,10 @@ float soil(float x,float z){
   float shelf=rise*max(shoulder,face*outAt(.426,.891,z));
   float height=.921+.263*clod+.103*sin(8.76*z+3.68*x);
   float slump=uCut.z*bell((x-.908)*3.18)*smoothstep(.616,1.013,z);
+  float displaced=rise*outAt(uCut.x-.496,uCut.x-.031,x);
+  float bermEdge=bell((abs(z)-1.127-.082*clod)*6.8);
   float berm=heel*(.193*clod+.107*rise+.072*sin(5.81*x)+.117)*outAt(.079,1.502,z);
-  return grade(x,z)+shelf*height+berm+.044*slump;
+  return grade(x,z)+shelf*height+berm+.044*slump+displaced*bermEdge*(.083+.132*clod);
 }
 `
 
@@ -62,8 +64,8 @@ vec3 earthColor(Hit h){
   vec2 crust=plates(9.361*p+.316*silt);
   float crack=ink(crust.y-crust.x,.037+.062*clay);
   float deposit=sin(14.382*p.y+.589*p.x+3.871*silt);
-  vec3 c=mix(vec3(.017,.009,.014),vec3(.183,.073,.035),.792*clay+.138*silt+.117*deposit);
-  c=mix(c,vec3(.357,.201,.084),smoothstep(.761,.976,fleck)*.697);
+  vec3 c=mix(vec3(.014,.009,.018),vec3(.122,.061,.039),.792*clay+.138*silt+.117*deposit);
+  c=mix(c,vec3(.297,.171,.094),smoothstep(.761,.976,fleck)*.499);
   c*=.481+.507*clay+.374*fleck-.311*crack;
   c*=.246+.756*keyed(h.normal);
   c+=vec3(.16,.12,.083)*gloss(h.normal,h.view,46.)*smoothstep(.493,.871,silt);

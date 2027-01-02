@@ -1,10 +1,10 @@
 import {copiesOf} from '../../../../core/formKit/parts.js'
 import {frame} from '../../../../core/choreography/variation.js'
-import {water} from './score.js'
+import {water,free,skim} from './score.js'
 
 export const reflections=(count,pose)=>copiesOf(count*2,i=>[pose(i%count),[Number(i>=count),0,0,0]])
 export const ripple=`
-const float water=${water};
+const float water=${water},contactTime=${+(free-skim).toFixed(6)};
 uniform vec4 uTrace;
 const vec2 basin=vec2(5.96,4.118);
 float shore(vec2 xz){return length(xz/basin);}
@@ -17,7 +17,17 @@ float ring(vec2 p,float age){
 }
 float wake(vec2 p){
   float age=uT-uHit;
-  return uPower*(ring(p-uTrace.xy,age)+.861*ring(p-uTrace.zw,age-.196));
+  if(age<0.||age>4.83)return 0.;
+  vec2 path=uTrace.zw-uTrace.xy;
+  vec2 axis=path/max(.001,length(path));
+  vec2 d=p-uTrace.xy;
+  float along=dot(d,axis),side=dot(d,vec2(-axis.y,axis.x));
+  float glide=smoothstep(.0,contactTime,age);
+  float sweep=length(vec2(along-glide*length(path),1.71*side));
+  float slip=-.83*bell(9.8*sweep)*smoothstep(.0,.049,age)*outAt(contactTime,contactTime+.158,age);
+  float first=ring(d,age)*(.91+.19*along/max(.07,length(d)));
+  float second=ring(p-uTrace.zw,age-contactTime);
+  return uPower*(first+.806*second+slip)*outAt(3.683,4.83,age);
 }
 `
 

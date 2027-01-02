@@ -67,7 +67,16 @@ void face(inout vec3 p,inout vec3 n){
 const pose=casePose+`
 void pose(inout vec3 p,inout vec3 n){
   if(part>2.9){
-    if(abs(part-5.)<.037)p.z*=1.+.419*uJoints.z;
+    float bite=uTools.w;
+    float tip=smoothstep(.484,.62,p.x);
+    if(abs(part-5.)<.037){
+      p.z*=1.+tip*(.65*uJoints.z-.47*bite);
+      p.y-=.03*tip*(uJoints.z-.57*bite);
+    }
+    if(abs(part-6.)<.034){
+      p.y+=tip*(.016*sin(uT*9.17+sign(p.z)*1.64)-.039*bite);
+      p.z+=tip*.019*sin(uT*8.46+uPattern);
+    }
     face(p,n);
   }
   float rear=smoothstep(.156,.568,-p.x);
@@ -88,13 +97,21 @@ vec4 paint(Hit h){
   float tag=h.part;
   float pale=smoothstep(-.19,.33,p.x+.26*p.y);
   vec3 dye=mix(vec3(.096,.028,.007),vec3(.732,.28,.047),.731*grain+.39*pale);
+  if(tag>2.91&&tag<3.41){
+    float stripe=abs(p.z)-.051-.193*(p.x-.311);
+    float cheek=smoothstep(.008,.127,p.y);
+    float soot=bell(stripe*49.)*cheek+.61*spot;
+    dye=mix(dye,vec3(.107,.036,.009),clamp(soot,0.,.84));
+    dye+=vec3(.174,.132,.052)*cheek*bell(p.z*29.);
+  }
   if(tag<1.53)dye=vec3(.742,.643,.396)*(.719+.432*grain);
   if(abs(tag-2.4)<.035||abs(tag-3.44)<.04)dye=vec3(.822,.521,.183);
   if(abs(tag-2.87)<.046||abs(tag-3.74)<.026||abs(tag-5.)<.046)dye=umber();
   if(abs(tag-6.)<.054)dye=vec3(.363,.141,.032);
   if(abs(tag-4.)<.011){
     float shine=gloss(h.normal,h.view,87.);
-    return vec4(vec3(.009,.013,.017)+shine*vec3(.624,.838,.899),1.);
+    float rim=fresnel(h.normal,h.view,2.77);
+    return vec4(vec3(.009,.013,.017)+shine*vec3(.652,.873,.927)+rim*vec3(.027,.079,.084),1.);
   }
   vec3 c=lacquer(h,mix(dye,umber(),.473*spot),71.);
   return vec4(c+vec3(.011,.044,.069)*sky(h.normal,h.view),1.);

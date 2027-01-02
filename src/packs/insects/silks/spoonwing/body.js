@@ -45,7 +45,13 @@ void pose(inout vec3 p,inout vec3 n){
     if(part>5.5&&part<6.5){
       float a=smoothstep(.477,1.411,p.x);
       p.y+=a*(.278*uJoints.z+.106*sin(uT*6.93+sign(p.z)*1.3-a*1.52));
+      p.y+=a*a*(.049*uTools.x-.137*uEffort.z-.059*uEffort.w*sign(p.z));
       p.z+=a*a*(.19*uTools.z+.115*sin(uT*5.61+uPattern-sign(p.z)*1.63));
+    }else if(part>6.5){
+      float feed=uTools.x*smoothstep(.148,.293,-uJoints.x);
+      float tip=feed*smoothstep(.139,.281,-p.y);
+      p.z*=1.+.281*tip*sin(uT*20.78);
+      p.y-=.036*tip;
     }
     rotateHead(p,n,vec2(.269,.016),uJoints.x,uJoints.y,-.661*uEffort.w);
   }
@@ -68,7 +74,9 @@ vec4 paint(Hit h){
   }else if(tag>5.5)marks=.112+.417*ink(sin(p.x*155.),.188);
   else if(tag>2.5)marks=.854-.51*ink(z-.054,.019)*smoothstep(-.04,.047,y);
   vec3 c=mix(umber(),honey(),clamp(marks,0.,1.));
-  c*=.93+.138*lattice(p*158.+uPattern);
+  float hair=lattice(p*vec3(196.,97.,152.)+uPattern);
+  c*=.849+.307*hair;
+  c+=vec3(.19,.109,.024)*smoothstep(.549,.872,hair)*fresnel(h.normal,h.view,1.91);
   return vec4(lacquer(h,c,53.),1.);
 }
 `

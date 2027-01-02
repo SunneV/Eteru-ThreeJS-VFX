@@ -2,7 +2,7 @@ import {copiesOf,surface} from '../../../../core/formKit/parts.js'
 import {frame} from '../../../../core/choreography/variation.js'
 import {light} from '../../cuticle.js'
 import {shade} from '../../contact.js'
-import {bones} from './wings.js'
+import {bones} from './hinges.js'
 import {mound,soil} from './score.js'
 
 export const level=frame+`

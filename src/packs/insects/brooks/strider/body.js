@@ -73,14 +73,17 @@ vec3 coat(Hit h){
   if(abs(tag-2.)<.1)dye=mix(dye,uBody,.18+.14*grain);
   if(tag>9.9){
     float edge=ink(fract(tag)-.71,.141);
-    dye=mix(dye,uBody,.06+.19*edge);
+    float seam=ink(abs(p.z)-.024-.011*sin(14.*p.x),.006);
+    float puncture=ink(sin(p.x*53.+1.2),.21)*smoothstep(.069,.129,abs(p.z));
+    dye=mix(dye,uBody,.062+.192*edge+.143*seam);
+    dye=mix(dye,umber(),.59*puncture);
   }
   if(tag>6.5&&tag<8.)dye=mix(dye,umber(),.533);
   dye=mix(dye,vec3(.811,.78,.63),min(1.,line)*(.722+.22*grain));
   vec3 c=lacquer(h,dye,81.);
   c+=vec3(.12,.19,.23)*silk*(.262+.783*fresnel(n,h.view,1.5));
   float edge=fresnel(n,h.view,1.87);
-  return c+.174*honey()*sky(n,h.view)+edge*vec3(.204,.129,.072);
+  return c+.236*honey()*sky(n,h.view)+edge*vec3(.224,.145,.081);
 }
 `
 export function body(s){

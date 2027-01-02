@@ -1,4 +1,4 @@
-import {bell,joint,route,smooth,track} from '../../../../shared/meadow/motion.js'
+import {bell,hz,joint,route,smooth,track} from '../../../../shared/meadow/motion.js'
 import {duration,hit,start,finish} from './score.js'
 
 export const base=1.573
@@ -18,7 +18,7 @@ const gait=route([
 
 export function spin(p,power){
   const mass=p.load*power,rate=Math.sqrt(mass),keys=[]
-  const head=joint(),tilt=joint(),brace=joint(),tail=joint(),flex=joint(),bounce=joint()
+  const head=joint(),tilt=joint(),brace=joint(),tail=joint(),flex=joint(),bounce=joint(),pull=joint()
   const base={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,walk:0,wave:0,turn:0,look:0,
     bend:0,sweep:0,air:0,pulse:0,reel:0,anchor:0,sag:0}
   let wasX=0,last=0
@@ -28,19 +28,21 @@ export function spin(p,power){
     const retreat=smooth(9.27,9.757,t)*(1-smooth(11.02,11.83,t))
     const lay=smooth(start-.38,start,t)*(1-smooth(finish,finish+.428,t))
     const cycle=cycles(p,t)*Math.PI*2
-    const sway=.033*Math.sin(phase)+.027*Math.sin(cycle)*lay
-    const roll=.071*Math.sin(phase-.484)+.132*lay*Math.sin(cycle+.278)
     const pinch=bell((t-hit)*14.)
+    const tension=pull.step(.064*lay*Math.cos(cycle-.74)-.19*pinch,216,14,mass)
+    const sway=.046*Math.sin(phase)+.033*Math.sin(cycle)*lay
+    const roll=.071*Math.sin(phase-.484)+.132*lay*Math.sin(cycle+.278)
     const push=bell((t-hit-.176)*9.93)
     const x=-1.482+.45*w
-    const v=(x-wasX)*240
+    // At rest on frame zero. The first position is not a displacement.
+    const v=t>0?(x-wasX)*hz:0
     if(t>0)tail.kick(-.552*(v-last))
     wasX=x
     last=v
     f.walk=w
     f.wave=s
     f.anchor=lay
-    f.x=x+.033*Math.sin(2*phase)-.077*push+.019*Math.cos(s*4.42)
+    f.x=x+.033*Math.sin(2*phase)+.61*tension-.064*push+.019*Math.cos(s*4.42)
     f.z=p.path*sway+.077*retreat*Math.sin(s*4.83)
     f.pulse=bounce.step(-.036*Math.sin(2*phase)+.051*lay*Math.cos(cycle)-.17*pinch*mass,287,17,mass)
     f.y=bark(x,f.z,p)+p.size*(.311+f.pulse-.046*retreat+.021*Math.cos(s*5.11))
@@ -53,7 +55,7 @@ export function spin(p,power){
     f.sweep=lay*Math.sin(cycle+.11)
     f.reel=retreat
     f.air=.047*Math.cos(s*4.743)+.087*push
-    f.sag=flex.step(-.057*lay*.5*(1+Math.cos(cycle))-.134*pinch+.048*push,149,7.6,rate)
+    f.sag=flex.step(-.043*lay-.088*tension-.161*pinch+.078*push,183,8.7,rate)
   })
 }
 
@@ -61,6 +63,12 @@ export function spin(p,power){
 // reinforcing stroke lands on the bark at the score impact for every seed.
 export function cycles(p,t){
   const before=Math.round(p.count*.671)
+  if(t<=start)return 0
+  if(t>=finish)return p.count
+  if(t===hit)return before
   const u=t<hit?before*(t-start)/(hit-start):before+(p.count-before)*(t-hit)/(finish-hit)
-  return Math.max(0,Math.min(p.count,u))
+  // Vary the duration of a reach and return without shifting the
+  // reinforcing stamp at the score impact away from its integer stroke.
+  const linger=Math.sin(Math.PI*u)**2
+  return u+linger*(.029*Math.sin(1.913*u+p.pattern)-.019*Math.cos(2.1*u))
 }

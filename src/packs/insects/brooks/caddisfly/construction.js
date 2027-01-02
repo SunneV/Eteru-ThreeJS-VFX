@@ -9,23 +9,24 @@ const placement=`
 uniform vec4 uGrain[2];
 // The grain and its bindings share the same local axes and relief. A
 // circular loop around an unscaled sphere would cut through a long facet.
-vec3 orient(vec3 p,float phase){
+vec3 orient(vec3 p,float carried){
   p.xz=spun(.716)*p.xz;
   p.yz=spun(3.56)*p.yz;
-  p.xy=spun(phase)*p.xy;
+  p.xy=spun(carried*5.57)*p.xy;
+  p=mix(p,uWhorl*p,smoothstep(.71,1.,carried));
   p.x*=uDirection;
   return p;
 }
 const vec3 axes=vec3(1.13,.822,.993);
 vec3 stone(vec3 p,vec4 grain){
   float relief=1.+.037*p.x*p.y-.051*p.z*p.z+.044*sin(4.32*p.x+2.17*p.z);
-  return grain.xyz+seat.y*orient(p*axes*relief,grain.w*5.57);
+  return grain.xyz+seat.y*orient(p*axes*relief,grain.w);
 }
 `
-const lift=frame+placement+`
+const lift=frame+'uniform mat3 uWhorl;'+placement+`
 void pose(inout vec3 p,inout vec3 n){
   vec4 grain=uGrain[int(seat.x)];
-  n=normalize(orient(n/axes,grain.w*5.57));
+  n=normalize(orient(n/axes,grain.w));
   p=stone(p,grain);
 }
 `
@@ -52,34 +53,35 @@ vec3 surface(vec2 q){
   face(lip,n);
   vec3 mouth=world(lip);
   vec4 grain=uGrain[int(seat.x)];
-  float phase=trait.x,laid=smoothstep(-.223,.169,t);
+  float phase=trait.x,laid=smoothstep(-.314,.219,t);
   float angle=phase+turn*mix(laid,s,wrap);
   vec3 axis=vec3(cos(phase),0.,sin(phase)),up=vec3(0.,1.,0.);
   vec3 around=axis*cos(angle)+up*sin(angle);
-  vec3 anchor=stone(around*1.012,grain);
+  vec3 anchor=stone(around*1.033,grain);
   if(wrap>.5){
-    vec3 width=orient(cross(axis,up),grain.w*5.57);
-    return anchor+v*.0061*width;
+    vec3 width=orient(cross(axis,up),grain.w);
+    return anchor+v*.0096*width;
   }
   vec3 p=mix(mouth,anchor,s);
   float sag=sin(s*3.141593);
   // Route the wet strand under the mandibles and outside the cheek.
-  p.y-=sag*(.087+.044*(1.-s));
-  p.z+=sag*(.161+.034*sin(phase-.54*s+.879*t));
+  float tighten=smoothstep(-.274,.136,t);
+  p.y-=sag*(.173-.114*tighten+.048*(1.-s));
+  p.z+=sag*(.197-.079*tighten+.046*sin(phase-.54*s+2.879*t));
   vec3 view=vec3(modelViewMatrix[0].z,modelViewMatrix[1].z,modelViewMatrix[2].z);
   vec3 side=cross(anchor-mouth,view);
-  return p+.0071*v*side/max(.003,length(side));
+  return p+.0113*v*side/max(.003,length(side));
 }
 `
 const lustre=frame+`
 vec4 paint(Hit h){
   float t=uT-h.seat.z;
-  float activeThread=smoothstep(-.389,-.092,t)*(1.-smoothstep(.078,.223,t));
-  float binding=smoothstep(-.044,.036,smoothstep(-.223,.169,t)*1.047-h.uv.x)*smoothstep(-.316,-.217,t);
+  float activeThread=smoothstep(-.613,-.333,t)*(1.-smoothstep(.139,.301,t));
+  float binding=smoothstep(-.044,.036,smoothstep(-.314,.219,t)*1.047-h.uv.x)*smoothstep(-.381,-.314,t);
   float alpha=mix(activeThread,binding,h.seat.w);
   float light=smoothstep(.35,1.,cos(turn*(h.uv.x-.477*t)+h.trait.x));
-  vec3 colour=mix(vec3(.473,.757,.742),vec3(.897,1.119,1.08),light);
-  return vec4(colour,alpha*.792*sin(h.uv.y*3.141593));
+  vec3 colour=mix(vec3(.36,.739,.783),vec3(1.184,1.323,1.158),light);
+  return vec4(colour,alpha*.886*sin(h.uv.y*3.141593));
 }
 `
 

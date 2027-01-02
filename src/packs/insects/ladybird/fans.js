@@ -25,7 +25,7 @@ vec3 surface(vec2 q){
   float side=seat.x,s=q.x,v=q.y,work=uTools.w;
   float sweep=uTools.z,hinge=uHinges.x,tip=uHinges.y,fan=uHinges.z,feed=uHinges.w;
   float taper=mix(v,.5,smoothstep(.88,1.,s));
-  float phase=uEffort.x+uEffort.y*s*s-.24*taper*s+.149*uEffort.z*side;
+  float phase=uEffort.x+1.24*uEffort.y*s*s-.273*taper*s+.149*uEffort.z*side;
   vec2 lines=seams(taper,feed);
   float second=bend(s-lines.x,.017),third=bend(s-lines.y,.017);
   float a=3.141593*(1.-hinge*feed);
@@ -43,10 +43,10 @@ vec3 surface(vec2 q){
   float pleat=sin(v*turn*3.)*.017+curve*.018;
   float width=mix((.465-v)*packed,(.128+.056*s-v)*chord+.037*sin(13.*s)*v*v*margin,fan);
   float stroke=sin(phase-.164*cos(phase)),turning=cos(phase);
-  float pitch=(.595*turning+.127*sin(2.*phase))*(.56+.44*s)*work;
+  float pitch=(.626*turning+.142*sin(2.*phase))*(.56+.44*s)*work;
   float cuff=smoothstep(.0,.057,s);
   width*=cuff;
-  float arch=mix(pleat*packed*3.48,.057*chord*curve,fan)*cuff;
+  float arch=mix(pleat*packed*3.48,(.064+.029*turning*work)*chord*curve,fan)*cuff;
   float route=1.-sweep;
   float gate=smoothstep(.907,1.483,fold.x)*route;
   float back=smoothstep(.37,.96,fold.x);
@@ -122,7 +122,7 @@ vec4 paint(Hit h){
   float pigment=1.-smoothstep(.691,1.21,stigma+.17*filmGrain);
   c*=1.-.48*pigment+.096*(filmGrain-.48)+.043*ridges;
   c+=vec3(.192,.156,.118)*filaments;
-  c+=vec3(.176,.149,.181)*relief*(.56+.44*key);
+  c+=vec3(.218,.187,.233)*relief*(.56+.44*key);
   c=mix(c,vec3(.125,.051,.039)+uGlow*(.082+.41*key+.4*rim),wires);
   c+=crease*vec3(.139,.177,.194)+vec3(.13,.185,.213)*rim;
   return vec4(c,clamp(.339+.17*rim+.58*wires+.16*crease+.099*relief+.096*filaments+.213*pigment,.23,.978));

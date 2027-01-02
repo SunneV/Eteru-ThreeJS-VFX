@@ -20,14 +20,16 @@ void pose(inout vec3 p,inout vec3 n){
   }
   if((part>=3.&&part<=8.)||(part==10.&&uBreed<.5)){
     if(part==5.){
-      float root=uBreed<.5?.92:uBreed<1.5?.941:uBreed<2.5?1.048:.856;
+      float root=uBreed<.5?.92:uBreed<1.5?.916:uBreed<2.5?1.048:.856;
       float joint=uBreed<.5?.179:uBreed<1.5?.401:uBreed<2.5?.179:.067;
-      vec3 base=vec3(root,.04,joint*side);
+      float y=uBreed<.5?.046:uBreed<1.5?.021:uBreed<2.5?.046:.067;
+      vec3 base=vec3(root,y,joint*side);
       p-=base;
       float gust=.137*sin(uT*6.12+uPattern+side)+.541*uJoints.x;
       float up=.141*cos(uT*5.47+uPattern+side)+.341*uJoints.x;
       if(uBreed>1.5&&uBreed<2.5)up-=min(0.,uJoints.y)*.87;
-      float lag=.071*sin(uT*11.+uPattern+side-6.46*length(p));
+      float tip=smoothstep(.017,uBreed>2.5?.941:.548,length(p));
+      float lag=tip*(.081*sin(uT*11.+uPattern+side-3.46*tip)+.321*uJoints.x);
       p*=uArm;
       p.xz=spun(side*gust)*p.xz;n.xz=spun(side*gust)*n.xz;
       p.xy=spun(up+lag)*p.xy;n.xy=spun(up+lag)*n.xy;
@@ -80,9 +82,10 @@ vec4 paint(Hit h){
   }else if(tag==0.||tag==1.){
     float plate=sin(p.x*31.+1.72*p.z*p.z);
     float stripe=smoothstep(.82,.99,plate)*smoothstep(.1,.5,abs(p.z));
-    c*=.216+.083*plate;
+    c*=.247+.097*plate;
     vec3 band=uBreed>1.5&&uBreed<2.5?vec3(.017,.044,.079):vec3(.115,.033,.004);
     c+=band*stripe+vec3(.013,.014,.026)*grain;
+    c+=vec3(.041,.094,.153)*edge*(.518+.347*plate);
   }else if(tag==11.||tag==12.){
     float hinge=tag==12.?1.:.0;
     vec3 plate=mix(vec3(.032,.014,.021),vec3(.078,.046,.026)+uBody*.33,hinge);
@@ -92,13 +95,15 @@ vec4 paint(Hit h){
   }else if(tag==5.||tag==7.){
     float gold=smoothstep(1.034,1.571,p.x);
     c=lacquer(h,mix(vec3(.016,.01,.023),vec3(.134,.049,.008),gold),51.);
-    c+=uGlow*.047*edge;
+    c+=uGlow*.094*edge;
   }else if(tag==6.||tag==8.){
     float worn=smoothstep(.31,.467,p.y)+smoothstep(1.74,2.02,p.x);
     float striation=.5+.5*cos(231.*p.z+9.34*p.x+16.2*p.y+2.01*grain);
-    c*=tag==8.?.243:.786;
+    c*=tag==8.?.424:.783;
     c+=vec3(.067,.017,.004)*(.437+.563*striation)*worn*(.33+.67*sun);
-    c+=vec3(.43,.58,.72)*gloss(n,v,116.)+vec3(.243,.109,.029)*(edge+.265*sky(n,v));
+    float bevel=ink(fract(11.13*p.y+5.73*p.x+.17*grain)-.5,.087)*worn;
+    c+=vec3(.061,.026,.008)*bevel;
+    c+=vec3(.43,.58,.72)*gloss(n,v,116.)+vec3(.369,.174,.046)*(edge+.414*sky(n,v));
   }else if(uBreed>2.5&&tag==2.){
     float hood=length((vec2(p.x,p.z)-vec2(.376,.0))*vec2(4.52,4.29));
     float border=smoothstep(.87,1.019,hood+.04*grain);
@@ -106,7 +111,9 @@ vec4 paint(Hit h){
     vec3 scarlet=mix(uBody,vec3(.972,.63,.131),hem);
     c+=border*scarlet*(.34+.42*sun);
   }else if(uBreed>.5&&uBreed<2.5){
-    c=c*.246+vec3(.006,.007,.009)*grain+vec3(.061,.083,.162)*edge;
+    vec3 collar=uBreed<1.5?vec3(.371,.177,.063):vec3(.139,.246,.414);
+    float ledge=ink(abs(p.x-.293+.128*p.y),.023);
+    c=c*.371+vec3(.006,.007,.009)*grain+collar*(.071*ledge+.773*edge+.104*sky(n,v));
     if(tag==10.)c*=1.49;
   }
   return vec4(c+lowLight(h),1.);
@@ -122,7 +129,9 @@ vec4 paint(Hit h){
   vec3 hue=mix(vec3(.014,.009,.017),vec3(.066,.018,.009),warm);
   if(uBreed<.5)hue+=vec3(.008,.061,.037);
   vec3 c=lacquer(h,hue,51.)+vec3(.057,.023,.009)*ridge;
-  c+=vec3(.103,.091,.077)*fresnel(h.normal,h.view,2.1);
+  float brass=ink(abs(h.rest.y-.076),.038)+.72*ridge;
+  c+=vec3(.139,.071,.016)*brass*(.438+.562*keyed(h.normal));
+  c+=vec3(.149,.16,.193)*fresnel(h.normal,h.view,2.1);
   vec3 delta=uLamp-h.pos;
   c+=uGlow*uEffort.w*.039/(.107+dot(delta,delta));
   return vec4(c,1.);

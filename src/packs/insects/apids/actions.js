@@ -59,8 +59,8 @@ function masonbee(p){
       f.z+=.089*gather*Math.sin((t-a)*5.19)
       f.slopeX+=.043*gather
     },
-    settle(f){
-      f.pitch+=.272*f.scoop
+    settle(f,t){
+      f.pitch+=.272*f.scoop+.123*bell((t-visits.masonbee.lift-.355)*6.31)
     }
   }
 }
@@ -87,6 +87,11 @@ function carpenter(p){
       f.y-=.31*drink
       f.slopeZ+=.049*fan
       f.slopeX+=.052*drink-.024*fan
+      // Settle into a head-on hover, then look across the flower before
+      // banking out of it. The wings keep working through the pause.
+      const hold=envelope(t,7.17,8.17,.302)
+      f.prowl+=hold*.197*Math.sin(5.41*t+p.pattern)
+      f.y+=hold*.055*Math.cos(6.921*t+p.pattern)
     },
     unfold(f,t){
       f.spread=Math.max(f.spread,smooth(press-.784,press-.297,t))

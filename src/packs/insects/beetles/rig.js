@@ -22,11 +22,12 @@ function tripod(form,p){
     const stride=cue.run*((Math.floor(f.walk)+swing)/p.steps-1)
     const place=reach*(1-row)-.047*row+(row===2&&!profile.wood?.161:0)
     const x=place*p.size+stride
-    const z=(lateral+.087+.127*Math.sin(row*1.713))*side*p.size
-    const lift=Math.sin(swing*Math.PI),high=floor(x,z,f.stem)+step*lift
+    const splay=row===1?.061:profile.wood?.048:0
+    const z=(lateral+.087+splay+.127*Math.sin(row*1.713))*side*p.size
+    const lift=Math.sin(swing*Math.PI),high=floor(x,z,f.stem)+step*lift*(profile.wood?1:.839)
     const scale=Math.max(.65,f.scale)
     planted.set(x-f.x,high-f.y,z-f.z).applyMatrix3(back).multiplyScalar(1/scale)
-    hipJoint.set(hip*(1-row),-.136,side*lateral*.47)
+    hipJoint.set(hip*(1-row),-.117,side*lateral*(row===1?.79:.736))
     // Front claws clear first. The rear pair trails the stroke for an
     // extra beat before tucking in. Extend again ahead of touchdown.
     const delay=.057*row
@@ -35,8 +36,8 @@ function tripod(form,p){
     const trail=fold*(.091+.073*row+.039*Math.sin(f.phase-.71*row))
     const drag=.183*row+.148*f.leg+trail
     const height=-ground+.015-.061*row+.114*f.leg+tuck*fold
-    const spread=lateral*(.71+.127*row-.091*fold)+.047*side*f.bank
-    toe.set(hip*(1-row)+.087-drag,height,side*spread+.164*f.sway)
+    const spread=lateral*(.971+.126*row-.069*fold)+.113+.038*side*f.bank
+    toe.set(hip*(1-row)+.087-drag,height,side*spread+.097*f.sway)
       .lerp(planted,contact(f.t,row,cue))
     // Reject a foot below the moving perch even after its nominal release.
     if(f.scale>.65){
@@ -47,10 +48,15 @@ function tripod(form,p){
     }
     const roll=lift*(1-2*swing)
     heel.copy(toe)
-    heel.y+=.138+.052*lift+.043*roll
+    heel.y+=.113-.042*lift+.023*roll
     heel.x+=(.201+.049*row)*(row-1)+.091*(1-f.plant)+.083*roll
-    heel.z-=.094*side
-    bend.set(.153+.093*row-.131*fold,.376+.173*fold,side*(.981-.143*fold))
+    // Let the tarsus roll about its planted tip. The coxa limits how
+    // tightly the shin can fold underneath a banking thorax.
+    heel.z=side*Math.max(side*heel.z-.089-.057*lift,side*hipJoint.z+.094)
+    heel.y=Math.max(toe.y+.059-.033*lift,Math.min(heel.y,hipJoint.y-.101))
+    // Give each knee a distinct plane of flexion. An outward-only pole
+    // aligns with a rising ankle and flips the joint across the shell.
+    bend.set(.356-.391*row-.042*fold,.369+.046*fold,side*(.892-.097*fold))
     const long=.181+.201*ground+.228*lateral+.018*row
     solve(hipJoint,knee,heel,bend,axis,long,long+.054)
     pad.copy(heel).lerp(toe,.654)

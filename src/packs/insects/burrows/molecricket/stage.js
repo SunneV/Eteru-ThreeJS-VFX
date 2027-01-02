@@ -8,11 +8,11 @@ import {plants} from './roots.js'
 import {rubble} from './rubble.js'
 
 export {plan} from './motion.js'
-export default stage(motion,s=>{
+export default stage(motion,(s,sample)=>{
   const skin=rig(s,stride(s.own),['uCut','uArch'])
   tunnel(s)
   plants(s)
-  rubble(s)
+  rubble(s,sample,skin)
   body(s)
   legs(s)
   return (f,contact)=>{

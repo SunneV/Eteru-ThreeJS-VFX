@@ -52,7 +52,8 @@ vec3 surface(vec2 uv){
   float w=.833*pow(max(0.,sin(3.141593*u)),.47);
   float z=v*w*(1.+.014*sin(u*84.+v+uPattern)+.023*sin(29.*u));
   float ripple=.036*sin(39.*u+v*1.72)*pow(abs(v),8.);
-  float y=.079+u*uJoints.z+.165*z*z*smoothstep(.0,.1,u)+.188*sin(4.32*u);
+  float curl=(.165*z*z-uEffort.w*(.56+.667*z)*(1.-u))*smoothstep(.0,.107,u);
+  float y=.079+u*uJoints.z+curl+.188*sin(4.32*u);
   return p+vec3(0.,y+ripple,z);
 }
 `
@@ -67,7 +68,7 @@ vec3 surface(vec2 uv){
   float flare=.51+.49*smoothstep(.05,.21,u);
   float w=seat.w*pow(max(0.,sin(3.141593*u)),.673)*flare;
   float z=w*v*(1.+.039*sin(38.1*u+v+trait.w)+.018*sin(u*72.));
-  float y=reach*trait.x-.266*sin(2.417*u)+u*u*(trait.y+.137*wind+.111*delay);
+  float y=reach*trait.x-.337*sin(2.417*u)+u*u*(trait.y+.137*wind+.111*delay-.174*uEffort.w);
   y+=.128*abs(z)+.21*z*z+.027*margin*sin(29.*u+2.*v);
   vec2 section=spun(trait.z+.139*wind+.121*delay*u)*vec2(y,z);
   vec2 tip=spun(angle)*vec2(reach,section.y);
@@ -88,15 +89,18 @@ vec4 paint(Hit h){
   float small=ink(fract(15.*a+.67*sin(8.*track))-.5,.041);
   float edge=smoothstep(.631,1.,a+.135*(grain-.519));
   float spots=smoothstep(.663,.813,lattice(q*2.941));
-  vec3 sap=alt>.0?vec3(.105,.273,.024):vec3(.241,.439,.052);
+  vec3 sap=alt>.0?vec3(.047,.214,.054):vec3(.124,.337,.044);
   vec3 c=mix(vec3(.011,.082,.026),sap,.132+.541*pulp+.22*grain+.073*sin(track*turn)+.124*a);
-  c+=vec3(.31,.41,.109)*(.528*ink(shaft,.023)+.247*vessel+.115*vein+.079*small);
-  c+=vec3(.158,.126,.019)*edge;
+  c+=vec3(.213,.368,.109)*(.438*ink(shaft,.023)+.191*vessel+.081*vein+.053*small);
+  c+=vec3(.103,.121,.023)*edge;
   c=mix(c,vec3(.267,.099,.009),spots*(.14+.52*edge));
   c*=.658+.341*smoothstep(.0,.132,u);
   float skew=sin(8.791*alt);
   c*=alt>.0?(.78+.176*skew):1.;
-  c=silk(h,c,.158,.172)*shadowAt(h.pos);
+  vec3 shade=h.pos-uChest.xyz;
+  vec2 abdomen=vec2(shade.x*uDirection+.936,shade.z);
+  float cover=exp(-dot(abdomen*vec2(.91,2.1),abdomen*vec2(.91,2.1)));
+  c=silk(h,c,.121,.107)*shadowAt(h.pos)*(1.-.604*cover*smoothstep(.0,.43,-shade.y));
   return vec4(c,1.);
 }
 `

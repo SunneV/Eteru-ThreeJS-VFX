@@ -53,11 +53,13 @@ function florets(s,blooms){
 vec3 surface(vec2 q){
   float u=q.x,v=q.y*2.-1.,r=trait.y;
   float wide=.72*sqrt(max(.0,sin(u*2.83)))*smoothstep(.0,.27,u);
-  float length=u*(1.+.081*trait.w-.123*v*v-.081*bell(v*7.));
-  vec2 xz=seat.xy+spun(trait.x)*vec2(length,v*wide)*r;
+  float reach=u*(1.+.081*trait.w-.123*v*v-.081*bell(v*7.));
+  vec2 xz=seat.xy+spun(trait.x)*vec2(reach,v*wide)*r;
   float curl=(.346*u*u+.177*v*v-.136+trait.z*u)*r;
-  float shake=bell((uT-uHit-.216)*3.76)*sin(uT*28.62+seat.w+trait.x);
-  float y=level(xz)+seat.z+curl-.056+.029*shake*u;
+  float delay=length(seat.xy-vec2(.219,.0))*.069;
+  float t=uT-uHit-delay;
+  float shake=bell((t-.186)*4.17)*sin(t*28.62+seat.w+.25*trait.x);
+  float y=level(xz)+seat.z+curl-.056+.044*shake*u;
   return place(vec3(xz.x,y,xz.y));
 }
 `,paint:petals})

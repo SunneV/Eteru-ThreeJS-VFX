@@ -25,10 +25,16 @@ function legs(own,timing){
       const x=.949*toe-.315*z,w=.315*toe+.949*z
       const pad=discHeight(disc,f,x,w)+.115*Math.sin(swing*Math.PI)
       perch.set(x-f.x,pad-f.y,w-f.z).applyMatrix3(back).multiplyScalar(1/Math.max(.7,f.scale))
-      const trail=hind?.398+.069*share:fore?.025:.23
+      // In flight the filled baskets splay as the leg swings back.
+      // Weight the swing by the actual load on each side. During a
+      // combing pass the moving disc still governs the foot.
+      const cargo=hind?share*(1-f.plant):0
+      const trail=hind?.387+.051*share:fore?.025:.23
       const flutter=.037*Math.sin(t*7.9+sign+3*k+own.pattern)
-      foot.set(reach-trail-f.leg*(hind?.58:.19),-.57-.089*k-.157*share*Number(hind)+flutter,
-        sign*(.28+.134*k+flutter)+(.081+.072*k)*f.pendulum*(hind?.971+share*.294:.8))
+      foot.set(reach-trail-f.leg*(hind?.541+.173*cargo:.19),
+        -.57-.089*k-.136*cargo+flutter+.123*cargo*f.leg,
+        sign*(.28+.134*k+flutter+.169*cargo*Math.abs(f.leg))+
+        (.081+.072*k)*f.pendulum*(hind?.971+.494*cargo:.8))
       // A foot cannot pass through the rebounding flower. Project it onto
       // the moving disc along world up, blending into free flight above it.
       foot.lerp(perch,contact(t,k,timing))

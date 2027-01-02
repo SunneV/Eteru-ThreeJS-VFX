@@ -3,13 +3,12 @@ import {bodies,copiesOf,surface} from '../../../../core/formKit/parts.js'
 import {frame} from '../../../../core/choreography/variation.js'
 import {light} from '../../materials/satin.js'
 import {radius,rise} from './rig.js'
-import {threads,spin,silkColor} from './threads.js'
+import {threads,spin,silkColor,recoil} from './threads.js'
 import {finish} from './score.js'
 
 // A translucent mat of much finer fibres fills the spaces behind the
 // individual load-bearing threads. It advances only where feet have passed.
-const tunnel=frame+`
-uniform vec4 uEffort;
+const tunnel=frame+recoil+`
 uniform float uRoof,uBark;
 vec3 surface(vec2 uv){
   float x=mix(-3.937,1.98,uv.x);
@@ -24,7 +23,7 @@ vec3 surface(vec2 uv){
   float y=1.573+.021*sin(x*3.71+z*2.39+uBark)+.047*sin(z*7.61+x*.67)
     +.013*sin(13.71*z+x*2.87)-.013*z*z;
   float r=1.+.067*sin(6.43*x+uBark)-.19*looseEnd;
-  return vec3(x*uDirection,y+sin(a)*(${rise}*uRoof*r+.84*uEffort.x+pleat)+.013,z);
+  return vec3(x*uDirection,y+sin(a)*(${rise}*uRoof*r+deflection(x)+pleat)+.013,z);
 }
 `
 const film=light+`
@@ -45,7 +44,7 @@ vec4 paint(Hit h){
   float edge=smoothstep(-.156,.136,gap+.117*(nap-.487))*smoothstep(-3.98,-3.645,x+.131*nap);
   float old=1.-smoothstep(-1.621,-.531,x);
   float glint=gloss(h.normal,h.view,62.);
-  float cover=(.027+.034*nap+.023*haze+.119*cord+.075*crossTie+.05*old);
+  float cover=(.024+.029*nap+.017*haze+.098*cord+.072*crossTie+.047*old);
   cover*=.53+.47*(1.-longwise)+.31*fresnel(h.normal,h.view,2.51);
   float sail=strata(vec3(.9*x,3.8*a,uBark));
   cover*=.31+1.029*smoothstep(.33,.73,sail)-.23*longwise;
@@ -60,7 +59,7 @@ vec4 paint(Hit h){
 export function gallery(s,at){
   const {group,detail,own,uniforms}=s
   const head=uniforms.uFront={value:0}
-  const copies=copiesOf(detail.pick(4,3,1),i=>[[1.83*i,Math.min(1,i),0,0],[0,0,0,0]])
+  const copies=copiesOf(detail.pick(3,2,1),i=>[[2.17*i,Math.min(1,i),.0007*i,1-.26*i],[0,0,0,0]])
   bodies(group,{name:'Silk · successive footprints',geometry:threads(detail,own,at),
     detail,uniforms,copies,pose:spin,paint:silkColor,side:DoubleSide,transparent:true,order:4})
   surface(group,{name:'Silk · gallery wall',columns:detail.pick(186,94,46),

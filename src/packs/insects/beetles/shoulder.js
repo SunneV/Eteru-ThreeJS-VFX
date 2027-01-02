@@ -38,10 +38,11 @@ export function shoulders(form,profile,own,uniforms){
   return f=>{
     for(let i=0;i<2;i++){
       const side=i?1:-1,lift=i?f.right:f.left
-      const beat=pulse*(f.drive+f.prime)*Math.sin(f.phase-.214+side*.037)
+      const trail=.231+.147*profile.mass
+      const beat=pulse*(f.drive+f.prime)*Math.sin(f.phase-trail+side*.063)
       const swing=lift*(.42+.58*smooth(.0,.899,lift))
       const unlock=smooth(.0,.317,lift)
-      const scoop=.176*Math.sin(Math.PI*lift)
+      const scoop=(.151+.041*profile.mass)*Math.sin(Math.PI*lift)
       turn(rot[i],spread*swing+lift*(.059*f.bank*side+.31*beat),
         lift*(elevation+beat)+scoop,roll*(.34*unlock+.66*lift))
     }

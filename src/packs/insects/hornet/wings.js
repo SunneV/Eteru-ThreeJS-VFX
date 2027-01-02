@@ -40,15 +40,20 @@ vec4 paint(Hit h){
   float node=stigma(h.uv,hind);
   float skeleton=max(node,max(line,rib));
   vec3 gold=mix(umber(),uBody,.055+.067*sun);
+  // The tinted glass peaks just aft of the spar. Keep the dark
+  // pterostigma and the vein network visible through the highlight.
+  float band=bell((s-.274-.423*slope+.156*v-.034*grain)*6.73);
+  bronze+=mix(vec3(.303,.121,.023),vec3(.113,.276,.387),edge)*band;
   vec3 c=mix(bronze,gold,skeleton);
   c*=.93+.057*membrane+.109*grain-.079*panel;
-  c+=mix(vec3(.63,.874,1.),uGlow,.659)*(.411*relief+.416*rib+.107*crease)*sun;
-  c+=vec3(.986,.94,.879)*beam*(.62+.37*edge)+.036*stripe*uGlow;
+  c+=mix(vec3(.63,.874,1.),uGlow,.659)*(.485*relief+.551*rib+.138*crease)*(.162+.838*sun);
+  c+=vec3(.986,.94,.879)*beam*(.56+.31*edge)*(1.-.53*line)+.036*stripe*uGlow;
   float alpha=.265+.112*sun+.14*edge+.083*grain+.556*skeleton+.256*beam+.119*relief;
   float closed=uPair.x*${custom?'(uMark<.5?.743:uMark<1.5?1.:.866)':'.679'};
   vec3 folded=mix(.457*bronze,.371*gold,skeleton)+.073*sun*relief+.04*beam;
+  folded+=mix(vec3(.157,.081,.013),vec3(.151,.236,.297),edge)*(.87*rib+.62*crease);
   c=mix(c,folded,closed);
-  alpha=mix(alpha,.164+.201*skeleton+.111*edge,closed);
+  alpha=mix(alpha,.174+.218*skeleton+.111*edge+.086*crease,closed);
   c+=microtrichia(h.uv,hind,uGlow)*(.893-.542*closed);
   ${custom?`// In head-on station keeping the sun crosses both foils together.
   // Ground bounce softens the transition onto the unlit underside.

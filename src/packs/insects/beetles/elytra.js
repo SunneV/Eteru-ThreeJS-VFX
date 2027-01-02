@@ -68,7 +68,7 @@ vec4 paint(Hit h){
   float pit=length(fract(q)-.5);
   float scar=fade*(1.-smoothstep(.01,.211,pit));
   float furrow=ink(abs(fract(q.y*.5)-.494),.081);
-  float groove=mix(.196,.114,d)*furrow+.662*scar;
+  float groove=mix(.267,.139,d)*furrow+.713*scar;
   vec3 c=patina(h,p,groove);
   float seam=1.-smoothstep(.0,.038,v);
   float hem=smoothstep(.921,.987,v);
@@ -80,13 +80,13 @@ vec4 paint(Hit h){
     spots+=dash(st,vec2(.794,.687),.079,d)+dash(st,vec2(.711,.215),.046,d);
     spots+=dash(st,vec2(.84,.307),.043,d);
     c=mix(c,vec3(.768,.806,.538)*(.424+.57*keyed(h.normal)),clamp(spots*.9,0.,1.));
-    c+=vec3(.379,.199,.014)*hem;
+    c+=vec3(.407,.228,.027)*hem;
   }else if(uBreed>2.5){
     c+=vec3(.347,.174,.031)*(.11*ridge+.63*hem+.43*(1.-smoothstep(.001,.012,u)));
     c+=lowLight(h);
   }else{
-    vec3 channel=uBreed<1.5?vec3(.121,.021,.006):vec3(.021,.044,.089);
-    c+=channel*(.52*hem+.57*ridge+.45*ink(abs(pit-.192),.054)*fade);
+    vec3 channel=uBreed<1.5?vec3(.188,.051,.011):vec3(.044,.094,.156);
+    c+=channel*(.64*hem+.62*ridge+.41*ink(abs(pit-.192),.054)*fade);
   }
   c*=1.-.53*seam;
   float strut=ink(abs(fract(4.3*v+.241*u+.073*d)-.46),.044);

@@ -57,14 +57,19 @@ export function motion(p,power=1){
     const air=t*p.rhythm*11.407+p.pattern,hover=f.feed
     const retreat=bell((t-4.609)*5.128)+bell((t-9.309)*5.073)
     const dart=bell((t-5.499)*3.905)+bell((t-10.591)*3.133)
+    const brake=bell((t-1.144)*4.81)+bell((t-6.327)*5.48)+.685*bell((t-9.687)*5.14)
+    const recoil=bell((t-withdraw-.187)*8.71)+bell((t-finish-.158)*8.03)
     f.scale=p.size
-    f.x=key[0]+.043*Math.sin(air)+.026*Math.cos(air*1.719)+hover*.014*f.wind
-    f.z=key[2]+.052*Math.cos(air*.596)+.019*Math.sin(air*1.67)
-    f.y=key[1]+.039*Math.sin(air*.863)+.014*Math.cos(air*2.381)-.041*(f.bend+f.lean)
+    f.x=key[0]+.043*Math.sin(air)+.026*Math.cos(air*1.719)+hover*.014*f.wind-.091*recoil+.061*brake
+    f.z=key[2]+.052*Math.cos(air*.596)+.019*Math.sin(air*1.67)+.092*dart-.034*brake
+    f.y=key[1]+.039*Math.sin(air*.863)+.014*Math.cos(air*2.381)-.041*(f.bend+f.lean)+.097*brake-.051*recoil-.063*dart
     f.phase=(t-second)*61.956*p.rhythm+.314+.325*Math.sin(air)+.372*Math.sin(t*5.79)
-    f.power=.932+.109*retreat+.178*dart+.069*bell((t-second)*7.291)
-    f.flex=.089*Math.sin(f.phase-1.11)*f.power
-    steer(f,key[3]+.025*Math.cos(air),.148+.195*retreat-.108*dart-.029*hover)
+    // Compress the power stroke and let the tip unwind on the recovery.
+    f.phase-=.133*Math.sin(f.phase-.491)
+    f.power=.919+.138*retreat+.162*dart+.087*brake+.041*recoil+.049*bell((t-second)*7.291)
+    f.flex=.162*Math.sin(f.phase-1.11)*f.power
+    steer(f,key[3]+.025*Math.cos(air),.136+.218*retreat-.145*dart-.029*hover+.132*brake+.071*recoil)
+    f.tail+=.093*brake-.064*dart+.039*Math.cos(air-.821)
     f.head-=.133*f.draw+.031*Math.sin(air)
     f.look+=.032*Math.sin(air*.633)
     f.antenna+=.032*Math.sin(air*1.29)

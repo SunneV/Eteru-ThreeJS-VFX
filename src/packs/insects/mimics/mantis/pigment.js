@@ -60,8 +60,10 @@ vec4 paint(Hit h){
   vec3 p=h.rest;
   float z=abs(p.z);
   if(k>1.85&&k<2.4){
-    vec3 ivory=mix(vec3(.992,.698,.199),uGlow,.29);
-    vec3 c=facetedEye(h,ivory,mix(vec3(.57,.118,.121),uBody,.5),.958,98.);
+    float band=smoothstep(.011,.142,p.y);
+    vec3 ivory=mix(vec3(.847,.407,.162),vec3(.939,.807,.396),band);
+    vec3 c=facetedEye(h,ivory,mix(vec3(.313,.056,.084),uBody,.237),.982,98.);
+    c*=.713+.251*band;
     return vec4(c,1.);
   }
   vec3 c=orchid(h,.14+.275*smoothstep(.06,.211,z)+.561*smoothstep(.153,.266,p.y));
@@ -75,6 +77,8 @@ vec4 paint(Hit h){
     float streak=abs(z-.174-.492*p.y);
     c=mix(c,ruby,.511*ink(streak,.012)*smoothstep(.011,.096,p.x));
     c*=1.-.231*smoothstep(.181,.266,z);
+    if(k>.681&&k<.742)c*=vec3(.533,.216,.318);
+    if(k>.792&&k<.866)c=mix(ruby,cream,.79);
     if(k>.59&&k<.641)c=vec3(.44,.07,.031);
   }
   return vec4(silk(h,c,.471,.282),1.);

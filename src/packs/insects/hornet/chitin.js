@@ -67,7 +67,10 @@ vec3 face(Hit h,float segment){
     float mask=smoothstep(.594,.788,p.x);
     vec3 dye=mix(mahogany(),mix(.58*uBody,brass(),max(cheek,segment==9.?1.:.0)),mask);
     float brow=1.-smoothstep(.061,.083,abs(p.z)+abs(p.y-.197)*.47);
-    dye=mix(dye,black(),mask*brow);
+    float jaw=ink(abs(p.z)+.139*p.y-.117,.017)*smoothstep(.056,.196,-p.y);
+    float crest=ink(abs(p.z)-.121+.23*p.y,.012)*smoothstep(.046,.195,p.y);
+    dye=mix(dye,black(),mask*max(brow,.728*jaw));
+    dye+=mask*crest*vec3(.167,.055,.006);
     return enamel(h,dye,73.);
   }
   float root=1.-smoothstep(.887,1.396,p.x);

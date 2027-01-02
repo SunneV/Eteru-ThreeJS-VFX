@@ -44,6 +44,7 @@ void pose(inout vec3 p,inout vec3 n){
   float dune=strata(vec3(q*2.17,uPattern+.5));
   h+=(.017*powder-.009)+margin*(.116+.471*dune);
   float pit=0.;
+  vec2 bevel=vec2(0.);
   for(int i=0;i<${maxMarks};i++){
     vec4 printAt=uMarks[i];
     if(printAt.z>uT)continue;
@@ -51,13 +52,17 @@ void pose(inout vec3 p,inout vec3 n){
     float r=dot(d,d)/(printAt.w*printAt.w);
     if(r>.044)continue;
     float push=smoothstep(.0,.066,uT-printAt.z);
-    pit=max(pit,.029*printAt.w*exp(-r*169.)*push);
+    float cut=.037*printAt.w*exp(-r*169.)*push;
+    if(cut>pit){
+      pit=cut;
+      bevel=338.*d*cut/(printAt.w*printAt.w);
+    }
   }
   h-=pit;
   p=vec3(q.x,h,q.y);
   float dx=(terrain(q+vec2(.01,0.))-terrain(q-vec2(.01,0.)))*50.;
   float dz=(terrain(q+vec2(0.,.01))-terrain(q-vec2(0.,.01)))*50.;
-  n=normalize(vec3(-dx,1.,-dz));
+  n=normalize(vec3(-dx-bevel.x,1.,-dz-bevel.y));
 }
 `
 const snow=powder+shade+`
@@ -78,10 +83,10 @@ vec4 paint(Hit h){
   float ice=pow(max(0.,.5+.5*ray.y),9.);
   float sun=keyed(n),grain=.694+.13*arch+.23*fine;
   vec3 blue=vec3(.132,.253,.393),powder=vec3(.867,.961,.987);
-  float crust=.154+.451*sun+.196*dune-.429*pit;
+  float crust=.101+.524*sun+.269*dune-.487*pit-.104*arch;
   vec3 c=mix(blue,powder,clamp(crust,.02,1.))*grain;
   float crystal=smoothstep(.773,.936,lattice(vec3(219.*p,uPattern+1.)));
-  c+=vec3(.716,.886,.98)*crystal*(ice+.154);
+  c+=vec3(.716,.886,.98)*crystal*crystal*(ice+.101)*(.53+.47*fine);
   c=mix(c*vec3(.674,.791,.924),c,shadowAt(h.pos));
   vec3 delta=h.pos-uChest.xyz;
   float drop=exp(-2.87*dot(delta.xz,delta.xz))*exp(-.618*delta.y*delta.y);
@@ -92,7 +97,7 @@ vec4 paint(Hit h){
 // A small elliptical lip remains even at the lowest grid resolution.
 const pit=powder+`
 vec3 surface(vec2 q){
-  float load=smoothstep(-.032,.04,uT-seat.z);
+  float load=smoothstep(0.,.057,uT-seat.z);
   vec2 d=spun(trait.x)*((q-.5)*vec2(.281,.164))*seat.w;
   vec2 p=seat.xy+d;
   float radius=length((q-.5)*2.);
@@ -102,12 +107,14 @@ vec3 surface(vec2 q){
 `
 const rim=powder+`
 vec4 paint(Hit h){
-  float pressure=smoothstep(-.018,.066,uT-h.seat.z);
+  float pressure=smoothstep(0.,.066,uT-h.seat.z);
   float grain=lattice(vec3(h.uv*10.,uPattern));
-  float r=length((h.uv-.5)*2.)+.166*(grain-.5);
+  vec2 claw=(h.uv-.5)*2.;
+  claw.y=abs(claw.y)-.187*(1.-claw.x)*.5;
+  float r=length(claw*vec2(1.18,1.32))+.239*(grain-.5);
   float alpha=(1.-smoothstep(.418,.967,r))*pressure;
   float white=bell((r-.736)*6.52)*(.579+.512*h.uv.y);
-  vec3 c=mix(vec3(.086,.184,.307),vec3(.942,.993,1.),white+.231*grain);
+  vec3 c=mix(vec3(.086,.184,.307),vec3(.942,.993,1.),white+.164*grain);
   return vec4(c,alpha*.687);
 }
 `

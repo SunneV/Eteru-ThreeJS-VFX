@@ -56,7 +56,9 @@ void pose(inout vec3 p,inout vec3 n){
   float q=step(.001,trait.z)*clamp(dt/trait.y,0.,1.);
   float v=q*(1.-q);
   float x=seat.x+q*seat.z,z=seat.y+q*seat.w;
+  float bounce=clamp((dt-trait.y)*8.34,0.,1.);
   float y=sand(x,z)+.624*trait.w+v*trait.z*uPower;
+  y+=bounce*(1.-bounce)*trait.z*.125;
   p.xy=spun(7.32*q)*p.xy;n.xy=spun(7.32*q)*n.xy;
   p=p*trait.w+vec3(x,y,z);
   p.x*=uDirection;n.x*=uDirection;
@@ -73,11 +75,11 @@ export function dune({group,detail,uniforms,own,loose,roll}){
   surface(group,{name:'Sand · track and yielding hollow',detail,uniforms,shape,paint:pigment,
     columns:detail.pick(175,99,44),rows:detail.pick(98,58,26)})
   const copies=copiesOf(loose(own.count*3,34),i=>{
-    const side=roll.sign(),scatter=i%4>0
+    const side=roll.sign(),scatter=i%3>0
     const x=scatter?roll.range(-3.74,3.83):-.687+roll.range(-.43,.398)
     const z=side*(scatter?roll.range(.796,1.291):roll.range(.268,.615))
-    return [[x,z,scatter?0:roll.range(-.533,.41),scatter?0:side*roll.range(.139,.772)],
-      [roll.range(-.041,.139),roll.range(.279,.638),scatter?0:roll.range(.43,1.94),roll.range(.013,.052)]]
+    return [[x,z,scatter?0:roll.range(-.683,.41),scatter?0:side*roll.range(.261,.883)],
+      [roll.range(-.021,.123),roll.range(.279,.53),scatter?0:roll.range(.579,2.48),roll.range(.013,.055)]]
   })
   bodies(group,{name:'Sand · displaced grains',detail,uniforms,pose,paint:chips,side:DoubleSide,
     geometry:new IcosahedronGeometry(1,0),copies})

@@ -75,8 +75,8 @@ void pose(inout vec3 p,inout vec3 n){
     vec3 root=vec3(.804,.057,.168*side);
     p-=root;
     float q=smoothstep(.03,1.15,length(p));
-    float a=side*(.29*sin(5.028*uT+uPattern+side-2.23*q)+.112);
-    float h=.197*cos(6.149*uT+uPattern+side*1.67-2.17*q);
+    float a=side*(.29*sin(5.028*uT+uPattern+side-2.23*q)+.112+.412*q*uJoints.w);
+    float h=.197*cos(6.149*uT+uPattern+side*1.67-2.17*q)-q*.167*uJoints.w;
     p.xz=spun(a)*p.xz;n.xz=spun(a)*n.xz;
     p.xy=spun(h)*p.xy;n.xy=spun(h)*n.xy;p+=root;
   }

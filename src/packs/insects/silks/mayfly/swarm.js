@@ -8,8 +8,10 @@ import {span} from './wings.js'
 // The small dancers share the main character's wing outline. Every pair
 // of wings samples its own climb, damping and descent, even on a seek.
 const motion=`
+uniform vec4 uChest;
 vec3 dance(inout vec3 p,inout vec3 n,float wing){
-  float t=seat.x+trait.x*uT;
+  float beat=seat.x+trait.x*uT;
+  float t=beat+.174*sin(beat-.313);
   float up=smoothstep(-.57,.571,cos(t));
   float power=.119+.911*up;
   float heading=trait.z+.476*sin(t*.762)+.331*cos(t*.375+seat.x);
@@ -26,6 +28,10 @@ vec3 dance(inout vec3 p,inout vec3 n,float wing){
   float pulse=.51*bell((uT-uHit-.37-seat.y*.057)*2.77);
   vec3 center=vec3(seat.y+.41*sin(t*.853),2.638+seat.z*sin(t)+pulse,-2.671-.167*seat.z+.41*cos(t));
   center.z-=.83*cos(seat.y*1.72)+.62*uLayout;
+  vec2 gap=center.xy-vec2(uDirection*uChest.x,uChest.y);
+  float clear=exp(-.47*dot(gap,gap));
+  center.y+=clear*.681;
+  center.z-=clear*.654;
   float scale=(.209+.046*seat.z)*(.829+.097*cos(seat.x));
   p=center+p*scale;
   p.x*=uDirection;
@@ -84,7 +90,8 @@ vec4 paint(Hit h){
   float edge=ink(h.uv.y,.074);
   float gold=keyed(h.normal);
   vec3 c=mix(vec3(.171,.273,.324),vec3(.971,.831,.474),.287+.626*gold);
-  return vec4(c,.282+.214*edge+.147*gold);
+  float vein=ink(sin(17.39*h.uv.y+3.46*h.uv.x),.097);
+  return vec4(c*(.817+.317*vein),.213+.181*edge+.117*gold);
 }
 `})
 }

@@ -7,7 +7,7 @@ uniform float uStripe;
 const vec3 coal=vec3(.024,.015,.017);
 const vec3 wheat=vec3(.908,.692,.262);
 const vec3 russet=vec3(.473,.149,.022);
-const vec3 leaf=vec3(.216,.407,.056);
+const vec3 leaf=vec3(.167,.381,.042);
 float grainAt(vec3 p){
   float resolve=1.-smoothstep(.59,1.82,length(fwidth(p)));
   return mix(.476,lattice(p+uPattern),resolve);
@@ -15,7 +15,7 @@ float grainAt(vec3 p){
 vec3 enamel(Hit h,vec3 dye,float grain){
   float key=keyed(h.normal);
   float edge=fresnel(h.normal,h.view,2.38);
-  vec3 shell=lacquer(h,dye*(.703+.453*grain),62.);
+  vec3 shell=lacquer(h,dye*(.643+.513*grain),79.);
   shell+=wheat*(.167*edge+.022)*(1.-.56*key);
   shell+=vec3(.051,.072,.024)*smoothstep(.648,.881,grain);
   return shell;
@@ -96,11 +96,12 @@ vec4 paint(Hit h){
     float ribs=ink(fract(10.47*t+abs(p.x+.008)*4.42)-.5,.107);
     dye=mix(dye,russet,smoothstep(.016,.16,-p.x));
     dye=mix(dye,coal,.902*bar);
-    dye*=.753+.314*ribs+.259*marble;
+    float cord=ink(abs(p.x-.074*sin(3.21*t))-.034,.013);
+    dye*=.634+.319*ribs+.273*marble+.237*cord;
     dye=mix(dye,wheat,.694*ink(p.x-.009,.011));
     if(id>.04)dye=id<.194?mix(wheat,leaf,.249):id>.334?russet:coal;
   }else if(h.seat.x>3.5&&k<1.5){
-    dye=mix(coal,uBody*(1.09-.46*t),smoothstep(.117,.273,t));
+    dye=mix(coal,uBody*(1.21-.48*t),smoothstep(.117,.273,t));
     dye=mix(dye,wheat,.71*ink(t-.121,.053));
     if(id>.18)dye=mix(coal,wheat,.284*smoothstep(.044,.094,p.x));
   }else{

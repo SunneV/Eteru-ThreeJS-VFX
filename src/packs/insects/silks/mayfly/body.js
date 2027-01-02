@@ -57,7 +57,9 @@ const coat=eyes+underWater+`
 vec4 paint(Hit h){
   if(h.part>4.5&&h.part<6.5){
     float top=smoothstep(.117,.219,h.rest.y);
-    vec3 c=glass(h)+vec3(.137,.041,.006)*top;
+    float field=smoothstep(.11,.18,h.rest.y+.019*sin(14.*h.rest.x));
+    vec3 c=glass(h)*(.848+.217*field)+vec3(.157,.056,.008)*top;
+    c+=vec3(.119,.149,.138)*ink(h.rest.y-.142,.008);
     return reflection(h,vec4(c,1.));
   }
   float x=h.rest.x,y=h.rest.y,z=abs(h.rest.z);
@@ -77,6 +79,9 @@ vec4 paint(Hit h){
     float seam=ink(a-.076,.039);
     float pigment=clamp(.238*chevron+triangle+seam,0.,1.)*(1.-belly);
     c=mix(mix(uGlow,uBody,.176+.436*belly+.173*scale),dark,pigment);
+    float spot=length(vec2((a-.513)*5.3,(y-mid+.021)*55.));
+    c=mix(c,dark,(1.-smoothstep(.27,.64,spot))*.806);
+    c+=uBody*.19*ink(a-.147,.019);
     if(h.part>22.)c=dark;
   }else if(h.part>6.5)c=honey();
   else c=mix(c,uBody,.41*ink(z-.124+.041*sin(15.*x),.019));

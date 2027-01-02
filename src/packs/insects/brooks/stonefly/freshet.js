@@ -31,7 +31,8 @@ vec4 paint(Hit h){
   c*=.514+.574*keyed(n);
   c+=vec3(.394,.699,.847)*(chip*.24+gloss(n,v,41.)*.64+.23*fresnel(n,v,1.67));
   c+=vec3(.433,.619,.753)*ink(h.pos.y-water-.018,.008)*(.24+.5*chip);
-  return vec4(c*.578,1.);
+  float fracture=ink(chip-.578-.164*facet,.023)*edge;
+  return vec4(c*.643+vec3(.151,.234,.302)*fracture,1.);
 }
 `
 const windrows=wind+`
@@ -69,7 +70,7 @@ export function spindrift({group,detail,own,uniforms,loose,roll}){
     columns:detail.pick(24,16,8),rows:detail.pick(6,4,3),shape:windrows,paint:glints,
     copies:copiesOf(loose(48,16),()=>[[roll.next(),roll.range(-2.87,2.87),roll.range(.76,2.71),
       roll.range(.582,1.051)],[0,0,0,0]]),flat:true,transparent:true,order:6})
-  motes(group,{name:'Wind · frost lifted from the edge',detail,uniforms,fit:true,stretch:2.08,
+  motes(group,{name:'Wind · frost lifted from the edge',detail,uniforms,fit:true,stretch:1.518,
     copies:copiesOf(loose(own.count*6,27),()=>[
       [roll.next(),roll.range(-2.68,2.68),roll.range(.006,.019),roll.range(.9,1.69)],
       [roll.range(0,6.3),roll.next(),roll.next(),roll.next()]]),
@@ -86,6 +87,9 @@ export function spindrift({group,detail,own,uniforms,loose,roll}){
     }`,
     speck:`
     vec4 speck(vec2 q,float speed){
-      return vec4(.651,.824,1.,(.289+.412*vTrait.z)*(1.-smoothstep(.07,1.,dot(q,q))));
+      float edge=max(abs(q.y),dot(abs(q),vec2(.866,.5)));
+      float gleam=1.-smoothstep(.1,.47,length(q-vec2(.24,.17)));
+      vec3 c=mix(vec3(.541,.746,.929),vec3(.992,.996,1.),gleam);
+      return vec4(c,(.247+.41*vTrait.z)*(1.-smoothstep(.13,.96,edge)));
     }`})
 }

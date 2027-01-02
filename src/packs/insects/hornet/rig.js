@@ -28,9 +28,11 @@ function feet(p,study){
       side*(.246+.121*row)+f.sway*weight)
     const scale=Math.max(.56,f.scale)
     if(study){
-      toe.x+=weight*length*(.736-.468*f.leg)
+      // Long tarsi bend with the lagging end of the abdomen as they
+      // trail through a bank. The water constraint still owns the tip.
+      toe.x+=weight*length*(.736-.517*f.leg-.141*f.tip)
       toe.y-=weight*length*(1.076-.061*f.buzz)
-      toe.z+=weight*length*(.101*side+.776*f.sway)
+      toe.z+=weight*length*(.101*side+.776*f.sway-.292*f.lash)
     }
     let gap=.059
     if(hind){

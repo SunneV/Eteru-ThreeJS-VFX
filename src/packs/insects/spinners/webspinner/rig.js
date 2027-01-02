@@ -13,8 +13,9 @@ export function cast(p,f,side,to){
   const k=f.stroke,phase=k*2*Math.PI
   const bias=side>0?0:1.482*Math.sin(Math.PI*(k/p.count))
   const sweep=.5-.5*Math.cos(phase+bias)
-  const angle=sweep*(1.696+.094*Math.sin(phase*.5+p.bark))
-  const span=p.path*((.209+.136*Math.sin(k*1.829+p.bark))*Math.sin(phase+bias)-.319*sweep)
+  const stroke=Math.sin(1.719*k+p.pattern+.861*side)
+  const angle=sweep*(1.696+.094*Math.sin(phase*.5+p.bark)+.072*stroke)
+  const span=p.path*((.218+.129*Math.sin(k*1.829+p.bark))*Math.sin(phase+bias)-(.294+.122*stroke)*sweep)
   const x=f.x+.697*p.size+span+.081*Math.sin(phase*.68+1.66*side)
   const opening=1+.088*Math.sin(5.41*x+p.bark)+side*.037*Math.cos(8.13*x)
   const z=side*radius*Math.cos(angle)*p.size*opening
