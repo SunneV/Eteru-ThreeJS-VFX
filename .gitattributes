@@ -3,3 +3,4 @@ docker/*.conf text eol=lf
 Dockerfile text eol=lf
 compose.yaml text eol=lf
 *.bat text eol=crlf
+run.sh text eol=lf

@@ -3,8 +3,10 @@ set -eu
 DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 cd "$DIR"
 
-if [ ! -d node_modules ] && command -v npm >/dev/null 2>&1; then
+if [ ! -x node_modules/.bin/esbuild ] || [ ! -f node_modules/ts-blank-space/package.json ]; then
   npm ci
+else
+  npm run compile
 fi
 
 if [ "${1:-}" != "--web" ] && [ -f "$DIR/../../pyproject.toml" ] && command -v uv >/dev/null 2>&1; then

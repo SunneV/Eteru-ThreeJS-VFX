@@ -84,55 +84,39 @@ if(process.env.VFX_ATLAS_REFERENCES){
   await compareFiles(process.env.VFX_ATLAS_REFERENCES,outDist,common)
 }
 
-const serverScript=`import {createServer} from 'node:http'
-import {readFile,realpath} from 'node:fs/promises'
-import {exec} from 'node:child_process'
-import path from 'node:path'
-import {fileURLToPath} from 'node:url'
-const dist=path.join(path.dirname(fileURLToPath(import.meta.url)),'dist')
-const rootReal=await realpath(dist)
-const mime={'.html':'text/html;charset=utf-8','.css':'text/css;charset=utf-8','.js':'text/javascript;charset=utf-8','.mjs':'text/javascript;charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp3':'audio/mpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.txt':'text/plain;charset=utf-8','.zip':'application/zip'}
-const server=createServer(async (req,res)=>{
-  try{
-    const p=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname)
-    const name=p==='/'?'index.html':p.slice(1)
-    if(name.includes('\\\\')||name.includes('\\0'))return res.writeHead(400).end()
-    const file=await realpath(path.resolve(dist,name))
-    const rel=path.relative(rootReal,file)
-    if(rel.startsWith('..')||path.isAbsolute(rel))return res.writeHead(404).end()
-    const data=await readFile(file)
-    res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Content-Length':data.length})
-    res.end(data)
-  }catch{res.writeHead(404).end()}
+const offline=await build({
+  entryPoints:[path.join(root,'scripts/offline.mjs')],platform:'node',bundle:true,
+  format:'esm',target:'node20',write:false
 })
-// A stable origin lets the browser reopen the same local Survival save.
-const port=Number(process.env.PORT||8080)
-server.on('error',error=>{
-  console.error(error.code==='EADDRINUSE'?'Port '+port+' is busy. Close the other server or set PORT. Saves are linked to the port.':error.message)
-  process.exitCode=1
-})
-server.listen(port,'127.0.0.1',()=>{
-  const url='http://127.0.0.1:'+server.address().port+'/'
-  console.log('Eteru VFX · '+url+' · Ctrl+C to stop')
-  if(!process.env.NO_OPEN)exec((process.platform==='win32'?'start "" ':process.platform==='darwin'?'open ':'xdg-open ')+url)
-})
-`
+const serverScript=offline.outputFiles[0].text
 const runBat=`@echo off
-cd /d "%~dp0"
-where node >nul 2>nul
-if %errorlevel%==0 (
-  node server.mjs
-  goto :eof
+setlocal EnableExtensions
+pushd "%~dp0" || exit /b 1
+if exist "runtime\\node.exe" (
+  "runtime\\node.exe" server.mjs
+  goto :done
 )
-where py >nul 2>nul
-if %errorlevel%==0 (
-  start "" http://127.0.0.1:8080/
-  py -3 -m http.server 8080 --directory dist --bind 127.0.0.1
-  goto :eof
+where node.exe >nul 2>nul
+if not errorlevel 1 (
+  node.exe server.mjs
+  goto :done
 )
-echo Install Node.js or Python 3 to run the local server.
+where py.exe >nul 2>nul
+if not errorlevel 1 (
+  if not defined NO_OPEN start "" http://127.0.0.1:8080/
+  py.exe -3 -m http.server 8080 --directory dist --bind 127.0.0.1
+  goto :done
+)
+echo Install Node.js 20+ or Python 3, or use the Windows x64 portable ZIP.
+popd
 pause
-`
+exit /b 1
+:done
+set "rc=%errorlevel%"
+popd
+if not "%rc%"=="0" if not defined NO_OPEN pause
+exit /b %rc%
+`.replace(/\r?\n/g,'\r\n')
 const runSh=`#!/usr/bin/env sh
 cd "$(dirname "$0")" || exit 1
 if command -v node >/dev/null 2>&1; then
@@ -170,3 +154,12 @@ console.log('dist/app.js      '+entryFile.data.length.toLocaleString('en-US')+' 
 console.log('dist/app.css     '+Buffer.byteLength(css).toLocaleString('en-US')+' B')
 console.log('dist/ total      '+distTotal.toLocaleString('en-US')+' B ('+distEntries.length+' files)')
 console.log('build/'+release+'.zip  '+releaseZip.length.toLocaleString('en-US')+' B')
+
+if(process.argv.includes('--windows-x64')){
+  const {windowsRuntime}=await import('./windowsRuntime.mjs')
+  const files=await windowsRuntime(release)
+  const portable=Buffer.from(await zip(files,releaseZip).arrayBuffer())
+  const name=release+'-windows-x64.zip'
+  await writeFile(path.join(buildDir,name),portable)
+  console.log('build/'+name+'  '+portable.length.toLocaleString('en-US')+' B')
+}

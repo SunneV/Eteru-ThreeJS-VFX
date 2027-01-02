@@ -32,6 +32,7 @@
     "test": "node --test tests/*.test.mjs",
     "i18n:check": "node scripts/localization.mjs",
     "build": "node scripts/build.mjs",
+    "build:windows": "npm run build -- --windows-x64",
     "golden:check": "node scripts/golden.mjs",
     "golden:update": "node scripts/golden.mjs --update",
     "ratchet": "node scripts/ratchet.mjs",

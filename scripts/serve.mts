@@ -1,4 +1,5 @@
 import {createServer} from 'node:http'
+import {openLocal} from './openLocal.mjs'
 import {mkdir,open,readFile,realpath,stat} from 'node:fs/promises'
 import {inOrder,publishFile} from '../mcp/publishFile.mjs'
 import {acceptsLoopback,liveStream} from '../mcp/liveStream.mjs'
@@ -170,6 +171,8 @@ server.on('error',(error:NodeJS.ErrnoException)=>{
   process.exitCode=1
 })
 server.listen(port,host,()=>{
-  console.log('Eteru VFX · http://'+host+':'+(server.address() as import('node:net').AddressInfo).port+' · Ctrl+C to stop')
+  const address=server.address() as import('node:net').AddressInfo
+  if(process.argv.includes('--open'))openLocal(address.port)
+  else console.log('Eteru VFX · http://'+host+':'+address.port+' · Ctrl+C to stop')
   log(serveDir?'Static preview':'Development server','· workspace',workspaceRoot)
 })
