@@ -22,7 +22,7 @@ function valueOfCell({value}){
   return value?.toArray?.()??value
 }
 
-export function suite({kind,first,term,count,records,forms,textureOwners}){
+export function suite({kind,first=undefined,term,count,records,forms,textureOwners}){
   const {render}=runtimeOf(kind)
   const ids=records.map((record,i)=>record.id??first+i)
   const variation=(i,patch)=>({...defaultState(ids[i]),seed:11,density:1,...patch})

@@ -25,7 +25,7 @@ test('clicking the near face leads a moving asteroid, preserves the course and s
   Object.assign(b.rocks[0],{spin:.05,phase:1.6,vz:.34,stone:true})
   const selection=pickStone(b,point(0),point(24))
   assert.equal(selection.rock,0)
-  assert.ok(Math.hypot(...Object.values(selection.offset))<.4)
+  assert.ok(Math.hypot(...Object.values<number>(selection.offset))<.4)
   const preview=stoneReadout(b,0,selection)
   assert.ok(preview.retained>0&&preview.retained<1)
   assert.ok(preview.mark.z>0)

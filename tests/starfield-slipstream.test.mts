@@ -12,7 +12,12 @@ function setup(t){
   const mesh:RenderNode=scene.getObjectByName('Slipstream')
   const actor={x:2,y:-1,z:4,radius:3,heading:Math.PI,axis:new Vector3(3,4,0)}
   const frame=(progress,hold=0)=>tunnel.update((1-progress)*jumpDuration,actor,0,hold)
-  return {actor,frame,quality,tunnel,mesh,...mesh.material.uniforms}
+  type Cell<V>=import('three').IUniform<V>
+  const uniforms=mesh.material.uniforms as {
+    time:Cell<number>,stream:Cell<number>,drive:Cell<import('three').Vector4>,gate:Cell<import('three').Vector4>
+    bow:Cell<Vector3>,eco:Cell<boolean>,sheet:Cell<import('three').DataTexture>,ether:Cell<import('three').Data3DTexture>
+  }
+  return {actor,frame,quality,tunnel,mesh,...uniforms}
 }
 
 test('the jump follows the tilted bow and holds its camera beat through preparation',t=>{

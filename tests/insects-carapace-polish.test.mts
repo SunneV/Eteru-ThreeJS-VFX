@@ -49,7 +49,7 @@ for(const study of studies){
 
   test(record.form+' keeps knees on their bend plane and the ankles clear of the support',()=>{
     for(const [seed,power] of trials){
-      const own=study.plan(seed),uniforms={},sample=study.flight(own,power)
+      const own=study.plan(seed),uniforms:Record<string,import('three').IUniform>={},sample=study.flight(own,power)
       const pose=study.rig({record,own,uniforms},sample)
       const {uBones,uChest,uAttitude}=uniforms,bones=uBones.value
       const previous=Array.from({length:6},()=>new Vector3()),world=new Vector3()

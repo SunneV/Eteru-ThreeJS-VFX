@@ -396,12 +396,13 @@ test('Creative workspace UI, Open in Creative buttons everywhere, Block Shelf, S
   window.devicePixelRatio = 1
   Object.defineProperties(document.querySelector('#view'), {clientWidth: {value: 1360}, clientHeight: {value: 900}})
   const ctx = {createRadialGradient() { return this }, addColorStop() {}, fillRect() {}, save() {}, restore() {}, translate() {}, scale() {}, drawImage() {}}
-  window.HTMLCanvasElement.prototype.getContext = function () { return ctx }
-  let callback = () => {}, time = 0
+  Object.assign(window.HTMLCanvasElement.prototype, {getContext() { return ctx }})
+  let callback:FrameRequestCallback = () => {}, time = 0
   const cache = new Map()
   const localStorage = {getItem: k => cache.get(k), setItem: (k, v) => cache.set(k, v)}
   Object.assign(globalThis, {window, document, devicePixelRatio: 1, innerWidth: 1360, innerHeight: 900, requestAnimationFrame: c => { callback = c }, localStorage})
   globalThis.TestRenderer = class {
+    declare r:number
     info = {render: {calls: 4, triangles: 2400}, memory: {geometries: 6, textures: 2}, programs: [{}]}
     getDrawingBufferSize(v) { return v.set(1360, 900) }
     setRenderTarget() {}; shadowMap = {}; setPixelRatio(r) { this.r = r }; getPixelRatio() { return this.r }

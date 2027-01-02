@@ -21,7 +21,14 @@ function fixture(live=true){
   const update=skin.prepare(panorama(513),plan,unit,[{anchors}])
   const shader={...T.ShaderLib.standard,uniforms:{}}
   skin.bind(shader)
-  return {unit,damage,anchors,update,shader,...shader.uniforms}
+  const uniforms=shader.uniforms as {
+    woundCount:T.IUniform<number>
+    breaches:T.IUniform<T.Vector4[]>
+    breachFace:T.IUniform<T.Vector4[]>
+    breachAxis:T.IUniform<T.Vector4[]>
+    breachState:T.IUniform<T.Vector4[]>
+  }
+  return {unit,damage,anchors,update,shader,...uniforms}
 }
 
 test('live impacts retain all ten anchors after a wrap, ignoring future records on rewind',()=>{

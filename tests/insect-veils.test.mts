@@ -12,7 +12,7 @@ import {rig,grip,cradle} from '../src/packs/insects/veils/rig.js'
 
 const seeds=[0,7,11,44,189,339,4294967295]
 const powers=[.4,1.6]
-const position=(p,{uAttitude,uChest})=>p.applyMatrix3(uAttitude.value).multiplyScalar(uChest.value.w).add(uChest.value)
+const position=(p,{uAttitude,uChest}:Record<string,import('three').IUniform>)=>p.applyMatrix3(uAttitude.value).multiplyScalar(uChest.value.w).add(uChest.value)
 
 for(const {form} of scores){
   const {land,lift,walk,stop}=cues[form]

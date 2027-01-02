@@ -23,7 +23,7 @@ for(const record of scores){
 
   test(form+' supports the load on three locked feet and clears the perch on release',()=>{
     for(const seed of [...seeds,record.id])for(const load of power){
-      const own=plan(seed),uniforms={},floor=perchFor(form)
+      const own=plan(seed),uniforms:Record<string,import('three').IUniform>={},floor=perchFor(form)
       const pose=rig({record,own,uniforms},flight(form,own,load))
       const {uBones,uAttitude,uChest,uPads}=uniforms
       const locked=new Array(6).fill(null)
@@ -74,7 +74,7 @@ for(const record of scores){
 
   test(form+' releases a packed fan on fixed shoulder joints before unfurling its tip',()=>{
     for(const seed of [0,record.id,4294967295])for(const load of power){
-      const own=plan(seed),uniforms={},go=rig({record,own,uniforms},flight(form,own,load))
+      const own=plan(seed),uniforms:Record<string,import('three').IUniform>={},go=rig({record,own,uniforms},flight(form,own,load))
       const mount=axilla(form,profiles[form],own.width)
       const {uRadii,uChords,uSutures,uSlot}=uniforms
       const packed=go(fan)

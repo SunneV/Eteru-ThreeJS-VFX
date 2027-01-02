@@ -51,7 +51,9 @@ test('a disconnected browser can be closed through its own private endpoint only
     probes.push([pid,signal])
     throw Object.assign(Error('no longer running'),{code:'ESRCH'})
   }
-  globalThis.WebSocket=class{
+  Object.assign(globalThis,{WebSocket:class{
+    declare onopen:()=>void
+    declare onmessage:(event:{data:string})=>void
     constructor(url){
       assert.equal(url,endpoint)
       queueMicrotask(()=>this.onopen())
@@ -63,7 +65,7 @@ test('a disconnected browser can be closed through its own private endpoint only
       this.onmessage({data:JSON.stringify({id,result})})
     }
     close(){messages.push('close')}
-  }
+  }})
   const session={child,cdp:{closed:true},pid:77,endpoint}
   const log=line=>logs.push(line)
   assert.equal(await closeBrowser(session,log),true)
@@ -122,13 +124,15 @@ async function link(t,open=true){
   const original=globalThis.WebSocket
   t.after(()=>{globalThis.WebSocket=original})
   let socket
-  globalThis.WebSocket=class{
+  Object.assign(globalThis,{WebSocket:class{
+    declare closed:boolean
+    declare onmessage:(event:{data:string})=>void
     constructor(){socket=this}
     sent=[]
     send(text){this.sent.push(JSON.parse(text))}
     close(){this.closed=true}
     reply(data){this.onmessage({data})}
-  }
+  }})
   const promise=connect('ws://localhost',{timeout:30,commandTimeout:40})
   if(!open){
     await assert.rejects(promise,/connection timed out/)
@@ -140,15 +144,15 @@ async function link(t,open=true){
   t.after(()=>cdp.close())
   return {socket,cdp}
 }
-test('CDP closes a stalled handshake',t=>link(t,false))
+test('CDP closes a stalled handshake',async t=>{await link(t,false)})
 test('CDP rejects a socket that closes before the handshake settles',async t=>{
   const original=globalThis.WebSocket
   t.after(()=>{globalThis.WebSocket=original})
   let socket
-  globalThis.WebSocket=class{
+  Object.assign(globalThis,{WebSocket:class{
     constructor(){socket=this}
     close(){}
-  }
+  }})
   const opening=connect('ws://localhost')
   socket.onopen()
   socket.onclose()
@@ -170,7 +174,7 @@ test('CDP settles each response once, in any order, and removes event listeners'
   assert.deepEqual(messages,['event'])
   assert.equal(cdp.closed,false)
 })
-for(const [mode,pattern] of [['invalid',/Malformed/],['timeout',/timed out/],['disconnect',/closed/]]){
+for(const [mode,pattern] of [['invalid',/Malformed/],['timeout',/timed out/],['disconnect',/closed/]] as const){
   test('CDP rejects outstanding and future requests after '+mode,async t=>{
     const {socket,cdp}=await link(t)
     const requests=[cdp.send('A'),cdp.send('B')].map(p=>assert.rejects(p,pattern))
@@ -283,6 +287,7 @@ test('Live limits open streams and frees their slots on disconnect',t=>{
 
 test('Live coalesces pending reads and writes only the latest state after backpressure',async t=>{
   class Client extends EventEmitter{
+    declare writableNeedDrain:boolean
     writes=[]
     writeHead(){}
     write(text){this.writes.push(text)}

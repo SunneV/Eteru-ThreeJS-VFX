@@ -106,7 +106,7 @@ test('the first reactor vent starts on the fatal plate and glowing pieces inheri
 })
 
 function coating(actor){
-  const program={...T.ShaderLib.standard,uniforms:{}}
+  const program={...T.ShaderLib.standard,uniforms:{} as Record<string,import('three').IUniform>}
   actor.armor.material.onBeforeCompile(program)
   assert.ok(program.fragmentShader.includes('uniform vec4 breaches[6]'))
   return program.uniforms

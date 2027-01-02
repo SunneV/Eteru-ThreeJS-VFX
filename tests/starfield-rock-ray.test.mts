@@ -10,7 +10,7 @@ import {blockRound,coverAlong,moveRocks} from '../src/starfield/obstacles.js'
 const eq=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b)
 const at=(x,y=0,z=0)=>({x,y,z})
 const stone=(x=10,radius=2,id=0)=>{const value={...at(x),id,radius,hp:10};return value as typeof value & {cuts?:Record<string,number>[]}}
-const shot=(id=1,weapon='rail')=>{const value={origin:at(0),time:0,source:0,target:1,power:1,flight:1,serial:id,weapon};return value as typeof value & {rock?:number,pierces?:unknown[],miss?:unknown}}
+const shot=(id=1,weapon='rail')=>{const value={origin:at(0),time:0,source:0,target:1,power:1,flight:1,serial:id,weapon};return value as typeof value & {rock?:number,pierces?:{entry:ReturnType<typeof at>,exit:ReturnType<typeof at>,at:number,leaveAt:number,retained:number}[],miss?:ReturnType<typeof at>}}
 
 test('the analytic solid shares the XYZ rotation and handedness of the rendered mesh',()=>{
   const rand=mulberry32(41717)
@@ -90,7 +90,7 @@ test('projectile profile, calibre, grazing chord and split energy determine pene
 
 test('successive obstacles consume the remaining work once, in flight order',()=>{
   const baseB={rocks:[stone(17,2,0),stone(6,1,1),stone(11,.8,2)],time:0,events:[]}
-  const b:typeof baseB & {rockImpacts?:unknown[]}=baseB
+  const b:typeof baseB & {rockImpacts?:import('../src/starfield/battle.js').RockImpact[]}=baseB
   const round=shot()
   assert.equal(blockRound(b,round,at(20),{size:'XL'}),true)
   assert.deepEqual(b.rockImpacts.map(e=>e.rock),[1,2,0])
@@ -119,7 +119,7 @@ test('arrival time controls both the predicted and the real tunnel through a mov
   const baseRock={...stone(10,1.5),vx:.29,vz:-.3,phase:.81,spin:.083,stone:true}
     const rock:typeof baseRock & {cuts?:Record<string,number>[]}=baseRock
   const baseB={rocks:[rock],time:0,events:[]}
-  const b:typeof baseB & {rockImpacts?:unknown[]}=baseB
+  const b:typeof baseB & {rockImpacts?:import('../src/starfield/battle.js').RockImpact[]}=baseB
   const round=shot()
   assert.equal(blockRound(b,round,at(20),{size:'XL'}),false)
   const [hit]=b.rockImpacts

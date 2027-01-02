@@ -273,7 +273,7 @@ test('thematic shelves partition all Collection series and technique filters wor
     }
   }
   assert.equal(displayed.size,all.length)
-  for(const [technique,title] of techniques){
+  for(const [technique,title] of techniques as [string,string][]){
     assert.ok(title)
     const matches=queryCards({...base,technique})
     assert.ok(matches.length>0,technique)
@@ -284,7 +284,7 @@ test('thematic shelves partition all Collection series and technique filters wor
 })
 
 test('browsing by subject includes classic and cinematic treatments together',()=>{
-  for(const [group,keys] of [['bastion',['shield','bastion','aureole']],['fire',['fireBase','hearth','plasma']],['fluids',['waterBase','tide','current','breaker']],['electric',['electricBase','electric']]]){
+  for(const [group,keys] of [['bastion',['shield','bastion','aureole']],['fire',['fireBase','hearth','plasma']],['fluids',['waterBase','tide','current','breaker']],['electric',['electricBase','electric']]] as const){
     const cards=queryCards({...filters(),group})
     const slots=keys.flatMap(series=>queryCards({...filters(),group,series}))
     assert.equal(slots.length,cards.length,group)

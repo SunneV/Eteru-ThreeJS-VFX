@@ -172,7 +172,7 @@ async function sampleFlow(){
     }
     return {at:read(time),after:read(time+8/60)}
   },'auto'))
-  const difference=key=>Object.fromEntries(Object.entries(wake[key]).map(([k,v])=>[k,v-still[key][k]]))
+  const difference=key=>Object.fromEntries(Object.entries<number>(wake[key]).map(([k,v])=>[k,v-still[key][k]]))
   const bow={at:difference('at'),after:difference('after')}
   const {furrowPoint}=await import('./src/combat/furrows.js')
   const furrows=[4,24].flatMap(distance=>{
@@ -205,7 +205,7 @@ async function sampleFlow(){
 async function sampleArenas(){
   const T=await import('three')
   const {createCombat}=await import('/src/combat/runtime.js')
-  const renderer=new T.WebGLRenderer(),gl=renderer.getContext()
+  const renderer=new T.WebGLRenderer(),gl=renderer.getContext() as WebGL2RenderingContext
   const info=gl.getExtension('WEBGL_debug_renderer_info')
   const device=gl.getParameter(info?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)
   const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')

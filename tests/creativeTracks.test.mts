@@ -8,7 +8,7 @@ function setup(){
   const host=document.querySelector('main')
   const get=selector=>host.querySelector(selector)
   const drag=[],commits=[],previews=[],seeks=[],drops=[]
-  let selected='core',raw={
+  let selected='core',raw:import('../src/core/editorPorts.js').Project={
     level:'composition',duration:4,
     beats:[{id:'hit',at:.25}],
     layers:[{as:'core',at:[.1,.3],beatAnchor:'hit'},{as:'sparks',at:[.4,.7],beatAnchor:'hit'},{as:'tail',at:[.8,.99]}]
@@ -18,7 +18,7 @@ function setup(){
     get('.nleTrackCanvas').getBoundingClientRect=()=>({left:0,width:1000})
     get('.nleTrackScroll').getBoundingClientRect=()=>({top:0,bottom:400})
     Array.from(host.querySelectorAll('.nleHeadRow')).forEach((el,i)=>{
-      el.getBoundingClientRect=()=>({top:40+i*30,height:30})
+      el.getBoundingClientRect=()=>({top:40+i*30,height:30} as DOMRect)
     })
   }
   const sequencer=createSequencer({

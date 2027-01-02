@@ -11,7 +11,7 @@ import {pathGuides} from '../src/engine/pathGuides.js'
 import {parseHTML} from 'linkedom'
 
 const origin = [0,1,0]
-const makeLayer = () => {const value={as:'arrow',transform:{position:origin.slice()},at:[0,1]};return value as typeof value & {motion?:Record<string,unknown>}}
+const makeLayer = () => {const value={as:'arrow',transform:{position:origin.slice()},at:[0,1]};return value as typeof value & {motion?:{points?:number[][],to?:number[],from?:number[],[key:string]:unknown}}}
 const path = [[-2,1,-1],[0,2,0],[2,1,1]]
 
 function viewport(layer = makeLayer(), anchorOffset = [0,0,0]) {

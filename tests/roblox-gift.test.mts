@@ -7,9 +7,10 @@ import {wrapPlayEnvelope} from '../src/core/glsl/envelope.js'
 import {createVFX} from '../src/engine/engine.js'
 import {volumeSource} from '../src/export/ports/roblox/geometry/gpu/volume/index.js'
 
-function inspect(id,options,visit){
+type Parts = Record<string,{o:RenderNode,count:number,shape:ReturnType<typeof volumeSource>}>
+function inspect<V>(id,options,visit:(parts:Parts)=>V){
   const state={...defaultState(id),...options}
-  const fx=createVFX(state),list={}
+  const fx=createVFX(state),list:Parts={}
   try{
     fx.update(state.duration*.58,[0,0])
     fx.group.traverse((o:RenderNode)=>{

@@ -50,7 +50,7 @@ test('wing covers clear the folded fan before the inner and outer hinges open in
 test('ladybird feet hold alternating tripods, then clear the rebound under every load',()=>{
   const toe=new Vector3()
   for(const seed of seeds)for(const weight of [.4,1,1.6]){
-    const own=plan(seed),s={own,uniforms:{}},pose=rig(s,flight(own,weight))
+    const own=plan(seed),s={own,uniforms:{} as Record<string,import('three').IUniform>},pose=rig(s,flight(own,weight))
     const {uBones,uAttitude,uChest,uPads}=s.uniforms
     for(let i=0;i<930;i++){
       const t=1.02+i/120,f=pose(t)

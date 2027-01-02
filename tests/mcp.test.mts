@@ -24,6 +24,28 @@ function readZip(bytes){
   }
   return out
 }
+interface ToolReply {
+  isError:boolean
+  content:{type:string,text?:string,data?:string}[]
+  structuredContent:{
+    items?:unknown[]
+    doc?:{name:string,origin?:string,layers?:{as:string,mod?:boolean}[]}
+    files?:{path:string,bytes:number}[]
+    saved?:string
+    instantiable?:boolean
+    drafts?:{ref:string}[]
+    targets?:Record<string,{language:string,version:string}>
+  }
+}
+interface RpcMessage {
+  result?:ToolReply & {
+    protocolVersion?:string
+    capabilities?:object
+    serverInfo?:{name:string,title:string}
+    tools?:{name:string,description:string,inputSchema:{type:string}}[]
+  }
+  error?:{code:number}
+}
 function startServer(){
   const child=spawn(process.execPath,['mcp/server.mjs'],{env:{...process.env,VFX_WORKSPACE:workspace,
     VFX_BROWSER_PROFILES:process.env.VFX_BROWSER_PROFILES||path.join(workspace,'.profiles')},stdio:['pipe','pipe','pipe']})
@@ -36,7 +58,7 @@ function startServer(){
   })
   child.stderr.on('data',chunk=>stderr.push(chunk))
   const raw=text=>child.stdin.write(text+'\n')
-  const rpc=(method,params?)=>new Promise(resolve=>{
+  const rpc=(method,params?)=>new Promise<RpcMessage>(resolve=>{
     const id=++next
     waiting.set(id,resolve)
     raw(JSON.stringify({jsonrpc:'2.0',id,method,params}))
@@ -118,7 +140,7 @@ test('MCP server over stdio: tools from search to threejs-module export',{timeou
     const unknown=await server.rpc('tools/call',{name:'nope',arguments:{}})
     assert.equal(unknown.error.code,-32602)
     assert.equal((await server.rpc('bogus')).error.code,-32601)
-    const parse=new Promise(resolve=>server.waiting.set(null,resolve))
+    const parse=new Promise<RpcMessage>(resolve=>server.waiting.set(null,resolve))
     server.raw('{not json')
     assert.equal((await parse).error.code,-32700)
     const engines=await server.call('vfx_engines',{})

@@ -16,7 +16,7 @@ test('alien armor and exposed cores follow the live trigger and a rewind in both
   const colors=new Set()
   for(const key of [...living,...prism])for(const compact of [false,true]){
     const ship=buildShip(root,key,compact)
-    const shader={...T.ShaderLib.standard,uniforms:{}}
+    const shader={...T.ShaderLib.standard,uniforms:{} as Record<string,import('three').IUniform>}
     ship.armor.material.onBeforeCompile(shader)
     const {bite,open,time,lumen}=shader.uniforms
     colors.add(lumen.value.getHex())
@@ -37,7 +37,7 @@ test('alien armor and exposed cores follow the live trigger and a rewind in both
     const lamps=ship.group.children[1]
     assert.equal(lamps.material.uniforms.open,open,key+' detached reactor')
     const {nozzle}=lamps.geometry.attributes
-    const speeds=new Set()
+    const speeds=new Set<number>()
     for(let i=0;i<nozzle.count;i++){
       if(nozzle.getW(i)===0)speeds.add(nozzle.getX(i))
     }

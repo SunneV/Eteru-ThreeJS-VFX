@@ -13,8 +13,8 @@ import {sockets} from '../src/starfield/sockets.js'
 import {cycle,sectorAt,TAU,wrap} from '../src/starfield/tactics.js'
 
 interface DiagramCanvas {
-  projected?:Record<string,unknown>
-  canvas?:{width:number,height:number}
+  projected?:{sheet:{image:Uint8ClampedArray,width:number},x:number,y:number,width:number,height:number}
+  canvas?:{width:number,height:number,clientWidth?:number,clientHeight?:number}
   font?:string
   fillRect?:(...args:number[])=>void
 }
@@ -41,7 +41,7 @@ function canvas(){
         putImageData(image){sheet.image=image.data}
       }
     }}
-    const sheet:typeof baseSheet & {image?:unknown}=baseSheet
+    const sheet:typeof baseSheet & {image?:Uint8ClampedArray}=baseSheet
     sheets.push(sheet)
     return sheet
   }
