@@ -12,7 +12,10 @@ const guidedPatterns=new Set(['barrage','pincer','cascade','serpent','bow','swee
 
 // Callers retaining successive samples receive independent arrays by default.
 // The canvas projector can provide scratch storage for a single point.
-export function surfacePoint<T extends number[]|Float32Array|Float64Array=number[]>(u,v,type,out:T=[] as unknown as T){
+type PointBuffer=number[]|Float32Array|Float64Array
+export function surfacePoint(u:number,v:number,type:string):number[]
+export function surfacePoint<T extends PointBuffer>(u:number,v:number,type:string,out:T):T
+export function surfacePoint(u:number,v:number,type:string,out:PointBuffer=[]){
   const z=curvedTargets.has(type)?.325*(1-(u*u+v*v)/surfaceRadius**2):0
   out[0]=wallCenter[0]+.8*u-.6*z
   out[1]=wallCenter[1]+v
