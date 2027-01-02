@@ -122,8 +122,8 @@ interface VisitHost {
   document?:{referrer?:string}
   fetch(url:string|URL,options?:RequestInit):unknown
   performance?:{now():number}
-  setTimeout?:(callback:()=>void,delay:number)=>unknown
-  clearTimeout?:(id:unknown)=>void
+  setTimeout?:(callback:()=>void,delay:number)=>number|NodeJS.Timeout
+  clearTimeout?:(id:number|NodeJS.Timeout)=>void
 }
 export function studioVisits(host:VisitHost=globalThis){
   const {location:site,navigator:preferences,document}=host

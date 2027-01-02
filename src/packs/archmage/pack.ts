@@ -16,7 +16,7 @@ function catalog(){
     return {
       id:first+variant,cat:'archmage-duel',kind:'archmage',variant,short,name,inspiration:title,element,scaleTag:scale,keywords,
       colors:[...colors],size:1,energy:1,mods:[],loop:false,duration,
-      contacts:hits.map(([t,power])=>({at:at(t),type:'impact',power,span:.2,x:0,y:1})),
+      contacts:hits.map(([t,power]:readonly number[])=>({at:at(t),type:'impact',power,span:.2,x:0,y:1})),
       phases:last?[[0,'Gather'],[at(last*.62),'Release'],[at(last),'Impact'],[at(last+(duration-last)*.5),'Dissolve']]:[[0,'Gather'],[.2,'Release'],[.8,'Dissolve']]
     }
   })

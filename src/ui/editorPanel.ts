@@ -51,7 +51,7 @@ export function renderEditorPanel(editor,panel,context){
   const s=state
   editor.hidden=!panel
   document.body.classList.toggle('editing',!!panel)
-  document.querySelectorAll('[data-tool]').forEach((el:HTMLElement)=>{
+  document.querySelectorAll<HTMLElement>('[data-tool]').forEach((el:HTMLElement)=>{
     el.setAttribute('aria-expanded',el.dataset.tool===panel?'true':'false')
   })
   if(!panel){editor.replaceChildren();return}

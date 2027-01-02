@@ -73,8 +73,9 @@ const flags=[
 ]
 export const names=flags.map(f=>f[0])
 const at=t=>+(t/SHOW.last).toFixed(4)
-const contact=([t,power,type,span])=>({at:at(t),type,power,span,x:0,y:MIDDLE,point:[0,MIDDLE,0]})
+type Contact=[time:number,power:number,type:string,span:number]
+const contact=([t,power,type,span]:Contact)=>({at:at(t),type,power,span,x:0,y:MIDDLE,point:[0,MIDDLE,0]})
 export const catalog=()=>flags.map(([,title,name,words],i)=>({id:idOf(i),cat:'flags',kind:'countryflag',country:i+1,short:'Flag of '+title,name,inspiration:'Flags',element:'Light',scaleTag:'epic',
   keywords:'flag country nation national day sparks fireworks celebration sport '+words,colors:lightsOf(countries[i]),size:1,energy:1,mods:[],loop:false,duration:SHOW.last,
-  contacts:[[SHOW.blow,.8,'impact',.2],[SHOW.rip,1,'impact',.2]].map(contact),
+  contacts:([[SHOW.blow,.8,'impact',.2],[SHOW.rip,1,'impact',.2]] satisfies Contact[]).map(contact),
   phases:[[0,'Gather'],[SHOW.climb,'Rise'],[SHOW.blow,'Bloom'],[SHOW.rip,'Impact'],[SHOW.rip+1.1,'Dissolve']].map(([t,label])=>[at(t),label] as const)}))

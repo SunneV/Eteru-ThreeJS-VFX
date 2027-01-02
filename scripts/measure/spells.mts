@@ -53,7 +53,7 @@ async function measure(){
   camera.position.set(0,3.8,9.5);camera.lookAt(0,1.4,0)
   const full=Batch.prototype.flare
   // Same art and contact shader. Reference uses square flares and bypasses culling.
-  const square=function(at,r,tone,gain,style=1){
+  const square=function(this:InstanceType<typeof Batch>,at,r,tone,gain,style=1){
     if(r<.001||gain<.001)return
     this.quad(this.vertices,2)
     for(let i=0;i<4;i++)this.vertex(at,Y,i%2*2-1,i<2?-1:1,tone,gain,style,r)

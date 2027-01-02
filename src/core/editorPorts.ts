@@ -70,7 +70,7 @@ export interface EditorPorts {
   onPathChange?:()=>void
   onMutateDoc?:(next:Project,before?:Project)=>void|boolean|Promise<unknown>
   onPreviewDoc?:(next:Project)=>unknown
-  onCommitDoc?:(...args:unknown[])=>unknown
+  onCommitDoc?:(next:Project,before?:Project|string)=>unknown
   onLiveRecolor?:(...args:unknown[])=>unknown
   onAddLayer?:(...args:unknown[])=>unknown
   onDropLayer?:(...args:unknown[])=>unknown
@@ -97,7 +97,7 @@ export interface LivePorts {
   stageEl?:HTMLElement
   projects?:object
   onDocument?:(...args:unknown[])=>unknown
-  onPlayback?:(...args:unknown[])=>unknown
+  onPlayback?:(command:{action:string,time?:number})=>unknown
   snapshot?:()=>{mode?:string,[field:string]:unknown}
   preview?:(...args:unknown[])=>unknown
   releasePreview?:(...args:unknown[])=>unknown

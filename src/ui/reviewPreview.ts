@@ -43,7 +43,7 @@ export function createEditorLive({session,clock,documents,creative=undefined,sel
       selectedLayer:session.creativeMode?selectedLayer()??null:null,
       playhead:+clock.positionInCycle().toFixed(3),playing:clock.playing
     }),
-    onPlayback({action,time}){
+    onPlayback({action,time}:{action:string,time?:number}){
       if(!session.creativeMode||blocked())return
       if(action==='seek'&&Number.isFinite(time))return seek(time)
       if(action==='restart')return handle('restart')

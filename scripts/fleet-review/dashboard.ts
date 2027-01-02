@@ -20,7 +20,7 @@ function tile(row,image){
 
 export function dashboard(host){
   const root=document.getElementById('eteru-fleet-review')
-  const ui=Object.fromEntries([...root.querySelectorAll('[data-ui]')].map((el:HTMLElement)=>[el.dataset.ui,el])) as
+  const ui=Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-ui]')].map((el:HTMLElement)=>[el.dataset.ui,el])) as
     Record<string,HTMLElement> & {
       note:HTMLTextAreaElement, plain:HTMLTextAreaElement,
       share:HTMLButtonElement, export:HTMLButtonElement

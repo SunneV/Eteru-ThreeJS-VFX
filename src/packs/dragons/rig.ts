@@ -48,7 +48,7 @@ function cones(){
   neck.slice(0,-1).forEach((name,i)=>put(name,spine(name),spine(neck[i+1]),wide[i],wide[i+1],{blend:.12}))
   headCones(put,GAPE)
   for(const [name,s] of [['L',-1],['R',1]] as const){
-    const side=([x,y,z0])=>[x*s,y,z0]
+    const side=([x,y,z0]:readonly number[])=>[x*s,y,z0]
     // Shoulders of the wings: the thickest muscle it has.
     put('chest',[.10*s,.20,.46],[.50*s,.38,.56],.40,.32,{blend:.22})
     const [a,b,w]=wing.map(side)

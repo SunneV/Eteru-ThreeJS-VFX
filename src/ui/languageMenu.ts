@@ -77,7 +77,7 @@ export function mountLanguageMenu(){
   dialog.innerHTML=menuMarkup()
   document.body.append(dialog)
   const heading=dialog.querySelector('h2'),close=dialog.querySelector('.languageClose')
-  const rows=[...dialog.querySelectorAll('[data-locale]')],notice=dialog.querySelector('p')
+  const rows=[...dialog.querySelectorAll<HTMLElement>('[data-locale]')],notice=dialog.querySelector('p')
   let anchor,selection=0
   function update(){
     const preparing=document.querySelector('#preparingScene')
@@ -90,7 +90,7 @@ export function mountLanguageMenu(){
     document.querySelector('#editor')?.setAttribute('aria-label',t('navigation.effectSettings'))
     document.querySelector('#spellReview')?.setAttribute('aria-label',t('navigation.spellReview'))
     if(preparing&&!preparing.closest('[hidden]'))document.querySelector('#view')?.setAttribute('aria-label',t('navigation.text3dPreviewDragToOrbitAndScroll'))
-    for(const button of document.querySelectorAll('eteru-language'))renderButton(button)
+    for(const button of document.querySelectorAll<HTMLElement>('eteru-language'))renderButton(button)
     heading.textContent=t('common.language')
     close.setAttribute('aria-label',t('common.close'))
     for(const row of rows)row.setAttribute('aria-pressed',String((row as HTMLElement).dataset.locale===lang))
@@ -108,7 +108,7 @@ export function mountLanguageMenu(){
     if(!anchor)return
     anchor.setAttribute('aria-expanded','false')
     if(dialog.open)dialog.close()
-    const target=anchor.isConnected?anchor:[...document.querySelectorAll('eteru-language')].find((el:HTMLElement)=>el.offsetWidth)
+    const target=anchor.isConnected?anchor:[...document.querySelectorAll<HTMLElement>('eteru-language')].find((el:HTMLElement)=>el.offsetWidth)
     anchor=undefined
     announce(false)
     target?.focus({preventScroll:true})
@@ -121,7 +121,7 @@ export function mountLanguageMenu(){
     announce(true)
     dialog.showModal()
     position()
-    ;(rows.find((row:HTMLElement)=>row.dataset.locale===lang) as HTMLElement).focus({preventScroll:true})
+    ;rows.find(row=>row.dataset.locale===lang)!.focus({preventScroll:true})
   }
   async function choose(button){
     const token=++selection,home=button.dataset.homeLanguage
@@ -180,8 +180,8 @@ export function mountLanguageMenu(){
       return
     }
     event.stopPropagation()
-    const i=rows.indexOf(document.activeElement)
-    const columns=(rows[0] as HTMLElement).offsetTop===(rows[1] as HTMLElement).offsetTop?2:1
+    const i=(rows as readonly Element[]).indexOf(document.activeElement)
+    const columns=rows[0].offsetTop===rows[1].offsetTop?2:1
     const move={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+columns,ArrowUp:i-columns,Home:0,End:rows.length-1}
     if(event.key==='Escape'){event.preventDefault();hide()}
     else if(Object.hasOwn(move,event.key)){

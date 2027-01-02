@@ -11,7 +11,7 @@ const grid=n=>n+' × '+n+' · '+frameCount(n*n)
 function formLabels({format,range,s,capture,doc,flat},captureName){
   const movie=format==='gif',fight=capture&&!doc
   const length=s.duration/(s.energy*s.rate)
-  const fields=movie?[
+  const fields:[key:string,label:string,choices:Record<string,string>,selected:string|number][]=movie?[
     ['width',t('delivery.width'),numbered([384,480,640,800,960],pixels),640],
     ['fps',t('delivery.frameRate'),numbered([12,15,20,24,30],rate=>t('delivery.fps',{rate})),20]
   ]:[
@@ -27,7 +27,7 @@ function formLabels({format,range,s,capture,doc,flat},captureName){
   ]
   if(!fight)fields.push(['view',t('common.camera'),{normal:t('delivery.fixed'),current:t('delivery.current')},movie?'current':'normal'])
   if(range)fields.push(['part',t('delivery.part'),{all:t('delivery.cycle'),ab:exportRange(length,range)},'ab'])
-  const checks=[['loop',t('delivery.loop'),movie||s.loop||!!range]]
+  const checks:[key:string,label:string,on:boolean][]=[['loop',t('delivery.loop'),movie||s.loop||!!range]]
   if(!fight)checks.push(movie?['alpha',t('delivery.transparent'),s.mood==='none']:['blend',t('delivery.blend'),s.style!=='toon'])
   const name=capture?captureName(capture,doc):'#'+s.id+' · '+names(s)[0]
   return {

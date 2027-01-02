@@ -109,7 +109,7 @@ export function attackLibrary(root,apply,roll){
         '<section>'+group(key,esc(term(key)),counts.get(key)||0,type==='all'&&family===key)+
         Array.from(schools,([kind,label])=>group(kind,equipmentIcon(icons[kind])+esc(term(label)),counts.get(kind)||0,type===kind)).join('')+'</section>'
       ).join(''))
-    dialog.querySelectorAll('[data-power]').forEach((el:HTMLElement)=>el.setAttribute('aria-pressed',String(el.dataset.power===power)))
+    dialog.querySelectorAll<HTMLElement>('[data-power]').forEach((el:HTMLElement)=>el.setAttribute('aria-pressed',String(el.dataset.power===power)))
     $('[data-random]').disabled=!rows.length
     $('[data-shuffle]').disabled=rows.length<2
     updateMarkup($('.acInfo'),'<b>'+th('combatLibrary.variants',{shown:rows.length,total:combatCatalog.length})+

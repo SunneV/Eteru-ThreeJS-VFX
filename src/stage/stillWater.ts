@@ -158,7 +158,7 @@ interface WaterOptions {
   haze?:string
   size?:number
   middle?:number[]
-  petals?:unknown[]
+  petals?:number[][]
   petalColours?:string[]
 }
 export function createStillWater(params:WaterOptions={}){

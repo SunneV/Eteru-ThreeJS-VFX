@@ -16,7 +16,7 @@ const EYE={at:[.475,.120,.625],r:.200}
 // Metres of the bird in one of the head, and where the head sits on the spine.
 const SIZE=.232
 const SEAT=.822
-const jawed=([x,y,z])=>{const c=Math.cos(GAPE),s=Math.sin(GAPE);y-=HINGE[1];z-=HINGE[2];return [x,HINGE[1]+y*c-z*s,HINGE[2]+y*s+z*c]}
+const jawed=([x,y,z]:readonly number[])=>{const c=Math.cos(GAPE),s=Math.sin(GAPE);y-=HINGE[1];z-=HINGE[2];return [x,HINGE[1]+y*c-z*s,HINGE[2]+y*s+z*c]}
 // What is hollow of both halves of the beak.
 const MOUTH:[number,number[],number[],number,number][]=[[0,[0,-.44,.58],[0,-.36,1.66],.205,.075],[1,jawed([0,-.36,.50]),jawed([0,-.37,1.50]),.165,.070]]
 function cones(){

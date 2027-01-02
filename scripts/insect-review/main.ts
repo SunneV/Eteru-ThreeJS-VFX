@@ -190,7 +190,7 @@ function open(id,number,power=1,views=1,start='',automatic=false){
   else applySeed()
   selectCamera('film')
   if(!automatic)speed.value=paired?'.25':'1'
-  const jumpTo=[...document.querySelectorAll('[data-cue]')].find((button:HTMLElement)=>button.dataset.cue===start) as HTMLElement
+  const jumpTo=[...document.querySelectorAll<HTMLElement>('[data-cue]')].find((button:HTMLElement)=>button.dataset.cue===start) as HTMLElement
   if(!garden&&(start==='nasady'||start==='zblizenie'))selectCamera(detail.dataset.shot)
   else if(jumpTo)jumpTo.click()
   else playFrom(paired&&!automatic?record.hit-.48:0,speed.value)

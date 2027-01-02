@@ -44,7 +44,8 @@ function crossSection(sides){
 // Long, narrow ridges can pass Three's sphere test outside the frame.
 // Test the local box against all six planes before issuing the draw.
 const planes=new T.Frustum(),clip=new T.Matrix4()
-function checkBounds(renderer,scene,camera,geometry){
+type CulledMesh=T.Mesh & {skippedCount?:number}
+function checkBounds(this:CulledMesh,renderer,scene,camera,geometry){
   if(!this.frustumCulled)return
   clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(this.matrixWorld)
   planes.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth)
@@ -53,7 +54,7 @@ function checkBounds(renderer,scene,camera,geometry){
     geometry.drawRange.count=0
   }
 }
-function restoreRange(){
+function restoreRange(this:CulledMesh){
   if(this.skippedCount){
     this.geometry.drawRange.count=this.skippedCount
     this.skippedCount=0
