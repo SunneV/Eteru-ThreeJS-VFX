@@ -23,7 +23,15 @@ export async function noticeText(effect=false){
   const sections=await Promise.all(files.map(async file=>file+'\n\n'+await readFile(path.join(root,file),'utf8')))
   return sections.join('\n\n')
 }
-export const publicPath=name=>baseFiles.includes(name)||directories.some(dir=>name.startsWith(dir+'/'))
+// Apply one rule to the ZIP and dev server. A build may run while the
+// compiler is atomically replacing a module or while a local tool is active.
+function publicEntry(name:string){
+  return !!name&&!name.startsWith('.')&&!/[\\:\0]/.test(name)&&
+    !/^(?:node_modules|target)$/i.test(name)&&
+    !/(?:~|\.(?:tmp|pem|key|env|p12|pfx)|token[^/]*\.(?:lock|json))$/i.test(name)
+}
+export const publicPath=(name:string)=>baseFiles.includes(name)||
+  directories.some(dir=>name.startsWith(dir+'/'))&&name.split('/').every(publicEntry)
 
 async function collect(directory:string):Promise<string[]>{
   // An extracted ZIP has no entries for empty optional folders.
@@ -33,7 +41,7 @@ async function collect(directory:string):Promise<string[]>{
   })
   const paths=[]
   for(const entry of entries){
-    if(entry.name.startsWith('.')||entry.name==='node_modules'||entry.name.endsWith('~'))continue
+    if(!publicEntry(entry.name))continue
     const name=directory+'/'+entry.name
     // Golden fingerprints (about 2 MB) are a repository check, not part of the
     // offline source archive embedded in dist/index.html.

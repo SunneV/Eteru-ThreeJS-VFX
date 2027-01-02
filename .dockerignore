@@ -58,6 +58,9 @@ tests/**/*.mjs
 **/*token*.json
 **/*token*.lock
 **/*.env
+**/*.p12
+**/*.pfx
+**/*.tmp
 **/*~
 !dist/.nojekyll
 !.dockerignore

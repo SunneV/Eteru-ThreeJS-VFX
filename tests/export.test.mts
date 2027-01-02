@@ -32,6 +32,11 @@ test('publicPath serves assets and examples while rejecting traversal and dotfil
   assert.equal(publicPath('index.html'),true)
   assert.equal(publicPath('dist/index.html'),false)
   assert.equal(publicPath('.git/config'),false)
+  for(const name of ['src/main.js.123.tmp','mcp/local.env','mcp/access-token.json','tests/api.token.lock',
+    'scripts/cert.pem','src/.private/data.js','examples/node_modules/tmp/file.js','docs/../tools/x.mts',
+    '.vfx-workspace/docker.json','docker/site.key']){
+    assert.equal(publicPath(name),false,name)
+  }
 })
 
 test('source archive includes assets, manifests, src and mcp without base64 bloat',async()=>{
@@ -42,6 +47,11 @@ test('source archive includes assets, manifests, src and mcp without base64 bloa
     'assets/stills/featured/44.webp',
     'assets/plates/plate_night.webp',
     'src/ui/thumbs.js',
+    'src/ui/thumbs.ts',
+    'tools/compile.mts',
+    'tsconfig.strict.json',
+    'docker/activate.sh',
+    'deploy.bat',
     'src/ui/stillManifest.js',
     'mcp/server.mjs'
   ]){
