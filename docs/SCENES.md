@@ -2,11 +2,13 @@
 
 Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 5,223 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
 
-The top-left tabs switch between **VFX**, **Combat** and **Scenes**. The logo returns to the workspace picker. **Library** (K) opens the active workspace's catalog and **Random** (L) picks another entry. In Scenes, the six style buttons change the look at the current playhead. Press C to inspect the action from the side.
+The top-left tabs switch between **VFX**, **Combat** and **Scenes**. The logo returns to the workspace picker. **Library** (K) opens the active workspace's catalog and **Random** (L) picks another entry. In Scenes, the six style buttons change the look at the current playhead. Press **C** to switch between the directed shot and the side view. In [Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons), the side view follows both creatures through the air without cuts. Click the side or film button to resume tracking after orbiting.
+
+**Free camera** starts at the current view, even on a paused frame. Click **WASD** or press **V**. Pressing **W** also starts flying forward. Hold **W/A/S/D** to move, use **Q/E** to descend or climb and hold **Shift** to move faster. Drag with either mouse button to look around and use the wheel to move along the line of sight. **Space** pauses or resumes the action. **Esc** returns to the previous camera. Flying does not change the saved shot or its recording.
 
 **Mist** toggles a low bank of ground fog on staged scenes with floating-point render targets. It is cool in the cathedral and warm in the meadow. The renderer samples wind, moving actors, active spell paths, shields and ground bursts at the current time. Up to 16 simultaneous wakes feed a single GPU density map. Depth and 3D noise use the same volume pass as Combat. A seek can evaluate the selected shot directly. Solo effect previews hide the mist. Exported scene JSON preserves the switch in `stage.params.mist` (default `true`).
 
-Open the [scene gallery](http://127.0.0.1:8080/?library=scenes) to search by character, spell, stage or act. Category, theme and saved filters combine. Only populated categories appear. The gallery's Random button respects those filters. Click a thumbnail to play, or expand the act count and choose a timestamp. Each card also links to its effects, graph and timeline. Set `themes` on a scene catalog entry to expose new filters.
+Open the [scene gallery](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes) to search by character, spell, stage or act. Category, theme and saved filters combine. Only populated categories appear. The gallery's Random button respects those filters. Click a thumbnail to play, or expand the act count and choose a timestamp. Each card also links to its effects, graph and timeline. Set `themes` on a scene catalog entry to expose new filters.
 
 - **Effect Library (`Library`, `K`)** — individual modular VFX building blocks, layered compositions, and grouped packs (`Graph` / `List` views).
 - **Choreography & Scene Catalog (`Scenes`, `Shift+S`)** — multi-actor, socket-driven real-time scenes (`scenes/*.scene.json`) with animated humanoid/creature rigs, procedural stages, wind/gravity fields, NLE timelines, post-FX, and camera rails.
@@ -74,23 +76,23 @@ Set `sound.src` in a scene to a mix as long as the scene, for example `"sound": 
 
 ### 4. Built-in scenes
 
-| Scene | Duration | Shots | Chapters | Characters | Effect uses |
+| Play a scene | Duration | Shots | Chapters | Characters | Effect uses |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `archmage-gothic-duel` | 52 s | 38 | 14 | 2 | 51 |
-| `meadow-aqueduct-duel` | 62.4 s | 34 | 12 | 2 | 35 |
-| `christmas-eve` | 49 s | 12 | 5 | 0 | 15 |
-| `new-year` | 67.2 s | 3 | 4 | 0 | 64 |
-| `duel-of-the-summons` | 166.4 s | 1 | 13 | 0 | 1 |
+| [Archmage Gothic Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel) | 52 s | 38 | 14 | 2 | 51 |
+| [Meadow Aqueduct Duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel) | 62.4 s | 34 | 12 | 2 | 35 |
+| [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christmas-eve) | 49 s | 12 | 5 | 0 | 15 |
+| [Happy New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year) | 67.2 s | 3 | 4 | 0 | 64 |
+| [Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) | 166.4 s | 1 | 13 | 0 | 1 |
 
-[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) follows a single instance of [effect #5066](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema) through 13 chapters. The effect animates both mages, the phoenix, the dragon and the gates. The scene [document](../scenes/duel-of-the-summons.scene.json) assigns one shot to that effect. Its [camera track](../src/packs/dragons/duel/shots.js) controls the cuts within the fight. Select [the opening of the gates at 29.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=29.2), [the return of the phoenix at 125.6 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6) or [the final charge at 151.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=151.2). The speaker button enables the scene mix.
+[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) follows a single instance of [effect #5066](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema&repeat=1&seed=5066) through 13 chapters. The effect animates both mages, the phoenix, the dragon and the gates. The scene [JSON document](../scenes/duel-of-the-summons.scene.json) assigns one shot to that effect. Its [camera track source](../src/packs/dragons/duel/shots.js) controls the cuts within the fight. Select [the opening of the gates at 29.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=29.2), [the return of the phoenix at 125.6 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6) or [the final charge at 151.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=151.2). The speaker button enables the scene mix.
 
-Use **Side view** or `?scene=meadow-aqueduct-duel&view=side&t=24` to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
+Use **Side view** or open [the meadow duel from the side at 24 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&view=side&t=24) to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
 
 ### 5. Scene effects and their origins
 
 The gallery shows up to 12 cards per page. Search and Random use all matching scenes. The **VFX** button on a card reads only that scene's document. **Library → Scene effects → All scenes** reads the complete catalog in batches of four. Switching tabs or leaving the list cancels the pending requests. Search covers all loaded results, with up to 60 effects per page.
 
-A reference such as `scene-fx:archmage-gothic-duel/nocturne_emerald_flight_aura` identifies one use of a block or preset. Keep `actor.as` stable when changing its parameters. **Solo** loops the actor's window with the other draws hidden. Their rigs, stage anchors, fields and time warp remain available. A light-only effect keeps the stage as its receiving surface. **In scene** restores all layers at the same cue. Use `?library=scene-effects&q=emerald` or `?scene=archmage-gothic-duel&solo=nocturne_emerald_flight_aura`.
+A reference such as `scene-fx:archmage-gothic-duel/nocturne_emerald_flight_aura` identifies one use of a block or preset. Keep `actor.as` stable when changing its parameters. **Solo** loops the actor's window with the other draws hidden. Their rigs, stage anchors, fields and time warp remain available. A light-only effect keeps the stage as its receiving surface. **In scene** restores all layers at the same cue. Search for [emerald effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scene-effects&q=emerald) or [play the flight aura on its own](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&solo=nocturne_emerald_flight_aura).
 
 - Aim a cast with `from` and `to` socket references. The cast planner in `src/core/castPlan.js` starts the wind-up before the event. The hand, staff crystal and charge ring share an axis. A subsequent attack waits for the current gesture to release.
 - For a flying crescent, the two sockets are sampled at launch and at the impact beat. Homing ribbons follow live sockets. The `aura` option on `blk-motion-trail` sweeps a tapered shell along the history of `from`. Wider turns and faster motion leave longer wakes.

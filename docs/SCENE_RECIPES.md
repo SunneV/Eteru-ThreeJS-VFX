@@ -1,6 +1,6 @@
 # Reusable scene effects
 
-Use the API facade to detach a component when authoring another scene.
+Preview [the opening beam](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&solo=opening_golden_beam) or [the water serpent dome](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&solo=water_serpent_dome) in the scene. Use the API facade to detach a component when authoring another scene.
 
 ```js
 import {extractSceneEffect, get, instantiate} from './src/api/index.js'

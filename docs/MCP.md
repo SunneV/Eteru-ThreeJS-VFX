@@ -38,7 +38,7 @@ A tactic without a roster loads its complete formation. This example sends four 
 
 ## Run
 
-The static build includes [Heart of the Eclipse](../assets/showcase/heart-of-the-eclipse.vfx.json). Append `?sceneDoc=assets/showcase/heart-of-the-eclipse.vfx.json` to the editor URL to load the eight-layer composition. A self-contained document also works in a `#doc=` link. Both options run client-side. Live editing additionally requires a running event stream and a shared workspace. The development server provides the stream on port 8080. The optional JSON-RPC HTTP endpoint on port 8765 is a separate process.
+Play [Heart of the Eclipse](https://sunnev.github.io/Eteru-ThreeJS-VFX/?sceneDoc=assets/showcase/heart-of-the-eclipse.vfx.json) in the browser or open its [eight-layer JSON document](../assets/showcase/heart-of-the-eclipse.vfx.json). A self-contained document also works in a `#doc=` link. Both options run client-side. Live editing additionally requires a running event stream and a shared workspace. The development server provides the stream on port 8080. The optional JSON-RPC HTTP endpoint on port 8765 is a separate process.
 
 In the editor, Studio uses the grid floor and Wet basalt uses the dark floor. Loading a Live composition respects that choice. Authored stages use their own ground.
 

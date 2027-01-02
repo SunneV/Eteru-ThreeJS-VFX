@@ -1,35 +1,38 @@
 # Butterflies
 
-Search for `lepidoptera` or `motyle` to find all 16 one-shot flights. Open
-`?fx=5105&seed=11&repeat=1` for Storm Jay. Change the seed for a different
+Choose any of the 16 species below to play its full flight in the browser.
+Search for `lepidoptera` or `motyle` in the library to see them together.
+Try [Storm Jay](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5105&view=cinema&repeat=1&seed=11) with seed 11. Change the seed for a different
 turn, wing margin, flight path, pattern and number of receiving stones.
-The collection extends the idea of [Starfall Swallowtail](REFRACTION.md).
+The collection builds on [Starfall Swallowtail](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5091&view=cinema&repeat=1&seed=5091).
 Each species has its own outline, markings, gesture and environment.
 
-All sixteen meet in [Butterfly Storm](#butterfly-storm), `?fx=5108`.
+Watch all sixteen in [Butterfly Storm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9) or [see how the swarm moves](#butterfly-storm).
 
 ## Scene map
 
-| ID | Species and scene source | Habitat | From emergence to landing |
-| --- | --- | --- | --- |
-| 5092 | [Maple Admiral](../src/packs/butterflies/grove/admiral.js) | grove | Maple keys root in the soil. Their updraft lifts the admiral and a second spiral takes root. |
-| 5093 | [Malachite Vine](../src/packs/butterflies/grove/malachite.js) | grove | Vines raise a chrysalis. The stroke bends nearby stems, then scales ignite the buds from tip to root. |
-| 5094 | [Peacock in the Sun Garden](../src/packs/butterflies/grove/peacock.js) | grove | Four eyespots direct light to flowers that turn towards it. |
-| 5095 | [Oakleaf Masquerade](../src/packs/butterflies/grove/oakleaf.js) | grove | Two halves of an oak leaf open in a bank that reveals the reverse. The scales light up acorns. |
-| 5096 | [Silk of the Moon](../src/packs/butterflies/night/luna.js) | night | Moonlit threads unwind behind the folded moth and collect pearls. |
-| 5097 | [Comet of Amber](../src/packs/butterflies/night/comet.js) | night | Two comets cross. Their ribbons sample the actual hindwing tails and return to a double spiral. |
-| 5098 | [Twilight Owl](../src/packs/butterflies/night/owl.js) | night | A bronze iris opens, its moving blades casting spoke shadows beneath the eyespots. |
-| 5099 | [Lantern Atlas](../src/packs/butterflies/night/atlas.js) | night | Folding shutters release the moth. The windows in its wings light other lanterns. |
-| 5100 | [Morpho of the Blue Tide](../src/packs/butterflies/tide/morpho.js) | tide | Colliding waves lift a butterfly. The falling scales disturb the pool. |
-| 5101 | [Rain Glasswing](../src/packs/butterflies/tide/glasswing.js) | tide | Rain collects in a lens, which opens along its front lip. Free droplets hit individual basins. |
-| 5102 | [Frost Orange-Tip](../src/packs/butterflies/tide/frost.js) | tide | Warm orange tips release a frost flower from the ice and melt its petals. |
-| 5103 | [Swordtail of the Reef](../src/packs/butterflies/tide/swordtail.js) | tide | Two jets leave wakes behind a striped swordtail. Shining beads come to rest on coral. |
-| 5104 | [Monarch of Ash](../src/packs/butterflies/sky/monarch.js) | sky | Hot seams open in a bed of coals. The downstroke feeds the embers. |
-| 5105 | [Storm Jay](../src/packs/butterflies/sky/jay.js) | sky | Two branches of current meet before launch. New arcs follow the wingtips back to charged stones. |
-| 5106 | [Sunset Mosaic](../src/packs/butterflies/sky/sunset.js) | sky | Suspended glass focuses coloured light. The downstroke pushes the panes outwards before the colour returns. |
-| 5107 | [Birdwing of the Eclipse](../src/packs/butterflies/sky/birdwing.js) | sky | Two spheres align and open from the centre, framing the folded wings from behind. Scales from the last stroke light the rim as the moon moves on. |
+| ID | Play a flight | Habitat | From emergence to landing | Code |
+| --- | --- | --- | --- | --- |
+| 5092 | [Maple Admiral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5092&view=cinema&repeat=1&seed=5092) | grove | Maple keys root in the soil. Their updraft lifts the admiral and a second spiral takes root. | [Source](../src/packs/butterflies/grove/admiral.js) |
+| 5093 | [Malachite Vine](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5093&view=cinema&repeat=1&seed=5093) | grove | Vines raise a chrysalis. The stroke bends nearby stems, then scales ignite the buds from tip to root. | [Source](../src/packs/butterflies/grove/malachite.js) |
+| 5094 | [Peacock in the Sun Garden](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5094&view=cinema&repeat=1&seed=5094) | grove | Four eyespots direct light to flowers that turn towards it. | [Source](../src/packs/butterflies/grove/peacock.js) |
+| 5095 | [Oakleaf Masquerade](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5095&view=cinema&repeat=1&seed=5095) | grove | Two halves of an oak leaf open in a bank that reveals the reverse. The scales light up acorns. | [Source](../src/packs/butterflies/grove/oakleaf.js) |
+| 5096 | [Silk of the Moon](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5096&view=cinema&repeat=1&seed=5096) | night | Moonlit threads unwind behind the folded moth and collect pearls. | [Source](../src/packs/butterflies/night/luna.js) |
+| 5097 | [Comet of Amber](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5097&view=cinema&repeat=1&seed=5097) | night | Two comets cross. Their ribbons sample the actual hindwing tails and return to a double spiral. | [Source](../src/packs/butterflies/night/comet.js) |
+| 5098 | [Twilight Owl](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5098&view=cinema&repeat=1&seed=5098) | night | A bronze iris opens, its moving blades casting spoke shadows beneath the eyespots. | [Source](../src/packs/butterflies/night/owl.js) |
+| 5099 | [Lantern Atlas](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5099&view=cinema&repeat=1&seed=5099) | night | Folding shutters release the moth. The windows in its wings light other lanterns. | [Source](../src/packs/butterflies/night/atlas.js) |
+| 5100 | [Morpho of the Blue Tide](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5100&view=cinema&repeat=1&seed=5100) | tide | Colliding waves lift a butterfly. The falling scales disturb the pool. | [Source](../src/packs/butterflies/tide/morpho.js) |
+| 5101 | [Rain Glasswing](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5101&view=cinema&repeat=1&seed=5101) | tide | Rain collects in a lens, which opens along its front lip. Free droplets hit individual basins. | [Source](../src/packs/butterflies/tide/glasswing.js) |
+| 5102 | [Frost Orange-Tip](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5102&view=cinema&repeat=1&seed=5102) | tide | Warm orange tips release a frost flower from the ice and melt its petals. | [Source](../src/packs/butterflies/tide/frost.js) |
+| 5103 | [Swordtail of the Reef](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5103&view=cinema&repeat=1&seed=5103) | tide | Two jets leave wakes behind a striped swordtail. Shining beads come to rest on coral. | [Source](../src/packs/butterflies/tide/swordtail.js) |
+| 5104 | [Monarch of Ash](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5104&view=cinema&repeat=1&seed=5104) | sky | Hot seams open in a bed of coals. The downstroke feeds the embers. | [Source](../src/packs/butterflies/sky/monarch.js) |
+| 5105 | [Storm Jay](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5105&view=cinema&repeat=1&seed=5105) | sky | Two branches of current meet before launch. New arcs follow the wingtips back to charged stones. | [Source](../src/packs/butterflies/sky/jay.js) |
+| 5106 | [Sunset Mosaic](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5106&view=cinema&repeat=1&seed=5106) | sky | Suspended glass focuses coloured light. The downstroke pushes the panes outwards before the colour returns. | [Source](../src/packs/butterflies/sky/sunset.js) |
+| 5107 | [Birdwing of the Eclipse](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5107&view=cinema&repeat=1&seed=5107) | sky | Two spheres align and open from the centre, framing the folded wings from behind. Scales from the last stroke light the rim as the moon moves on. | [Source](../src/packs/butterflies/sky/birdwing.js) |
 
 ## Butterfly Storm
+
+Compare [seed 9](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9) and [seed 12](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=12) to see the swarm turn in opposite directions.
 
 Between 720 and 980 butterflies sleep around a light, wing against wing. They
 wake from the top down, burst apart, whirl over the lake and gather into one

@@ -1,6 +1,6 @@
 # Eteru Starfield Command
 
-Open **Eteru Game** in Eteru VFX and choose **Eteru Starfield Command**. Direct links use `?games=1`, `?starfield=1` or `?survival=1`. The two games have independent local saves. The flag in the orbital port changes the studio language.
+Open [Eteru Game](https://sunnev.github.io/Eteru-ThreeJS-VFX/?games=1) or jump straight into [Eteru Starfield Command](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1) or [Eteru Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1). The two games have independent local saves. The flag in the orbital port changes the studio language.
 
 You command **one ship**. One helm sets its course and one crew runs its weapons, shields and repairs. Change hulls in port. Ships left in storage keep their fittings and take no part in a flight. A fighter bay launches autonomous support from the active ship.
 
@@ -132,7 +132,7 @@ Choose **New career** in the port settings or guide and confirm to erase Starfie
 
 ## Display and performance
 
-Use the monitor icon at the dock or the quality controls in the pause menu and flight manual. **Auto** lowers 3D resolution and particle density during sustained frame pressure. **Eco**, **Medium** and **High** hold a chosen budget. The instrument layer keeps its own resolution. The browser chooses multisampling and bakes the sky when the game starts. For a full change to those resources, select the profile, return to the chooser and reopen the game. A direct link such as `?starfield=1&graphics=eco` applies a profile before the first frame.
+Use the monitor icon at the dock or the quality controls in the pause menu and flight manual. **Auto** lowers 3D resolution and particle density during sustained frame pressure. **Eco**, **Medium** and **High** hold a chosen budget. The instrument layer keeps its own resolution. The browser chooses multisampling and bakes the sky when the game starts. For a full change to those resources, select the profile, return to the chooser and reopen the game. A direct link such as [Starfield Command in Eco mode](https://sunnev.github.io/Eteru-ThreeJS-VFX/?starfield=1&graphics=eco) applies a profile before the first frame.
 
 ## Developer checks
 

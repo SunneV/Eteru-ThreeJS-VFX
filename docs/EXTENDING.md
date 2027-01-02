@@ -53,7 +53,7 @@ A form can tell the stage what it does to the place around it. Set both on its g
 
 [birdPicture.js](../src/core/formKit/birdPicture.js) does both. For a blow with a ball of fire, black smoke, flying rock and a crater use `groundBlow` from the form kit, for flames that tear off and end as soot `tornFire` from the form kit.
 
-A creature is one mass. [flesh.js](../src/core/geometry/flesh.js) melts capsules, balls and blades into one closed skin and gives every point its bones, and [hide.js](../src/core/matter/hide.js) paints scales, pores and wet light on it. The [storm dragon](../src/packs/dragons/runtime.js) is built this way: `acting.js` holds what it does, `flight.js` turns that into bones once and bakes them into a texture.
+A creature is one mass. [flesh.js](../src/core/geometry/flesh.js) melts capsules, balls and blades into one closed skin and gives every point its bones, and [hide.js](../src/core/matter/hide.js) paints scales, pores and wet light on it. The [storm dragon](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&seed=5065) uses this technique. In the [dragon renderer](../src/packs/dragons/runtime.js), `acting.js` defines each action and `flight.js` bakes its bone transforms into a texture.
 
 ## Creating a New Effect Pack (`src/packs/<pack>/`)
 
@@ -128,7 +128,7 @@ A light pack (`definePack`) may add `search` and `categories`; a runtime pack (`
 
 ### Stable Identity
 
-`ids.lock.json` is append-only: an ID or a key is never changed, reused or removed, so `?fx=4767`, saved projects and exported lists keep working. Look records up via `src/catalog/identity.js` (`byId`, `keyOf`, `idOf`, `byKey`, `lookup('key:<pack>:<slug>')`) or the `src/api/catalog.js` facade, never by position (`effects[id-1]`) or duplicated key generation.
+`ids.lock.json` is append-only: an ID or a key is never changed, reused or removed, so [`?fx=4767`](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&repeat=1&seed=4767), saved projects and exported lists keep working. Look records up via `src/catalog/identity.js` (`byId`, `keyOf`, `idOf`, `byKey`, `lookup('key:<pack>:<slug>')`) or the `src/api/catalog.js` facade, never by position (`effects[id-1]`) or duplicated key generation.
 
 ### Layer Boundaries
 

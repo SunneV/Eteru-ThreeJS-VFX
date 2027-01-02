@@ -8,13 +8,13 @@ Open a preset in the [editor](https://sunnev.github.io/Eteru-ThreeJS-VFX/). Keep
 
 | Preset | What to look for |
 | --- | --- |
-| [Elemental Shield #199](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=199&mode=impact&seed=199) | Streams of water meet in a crest and separate after contact. |
-| [Hex cells #802](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=802&mode=break&wardBreak=implode) | Fragments converge on the hit. |
-| [Wind #809](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=809&mode=impact) | The projectile turns as it meets the spinning wall. |
-| [Crossed swords #828](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=828&mode=break&wardBreak=cleave) | A cut separates the two sides. |
-| [Lotus](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=833&wardShape=lotus) and [peony](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=833&wardShape=peony) | Two petal arrangements share #833. |
-| [Sand Barrier #842](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=842&mode=impact) | Falling sand and sandstone pillars guard the central hourglass. |
-| [Raven #4507](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4507&mode=raise) | Individual feathers assemble, hold and disperse. |
+| [Elemental Shield #199](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=199&view=cinema&repeat=1&seed=199&mode=impact) | Streams of water meet in a crest and separate after contact. |
+| [Hex cells #802](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=802&view=cinema&repeat=1&seed=802&mode=break&wardBreak=implode) | Fragments converge on the hit. |
+| [Wind #809](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=809&view=cinema&repeat=1&seed=809&mode=impact) | The projectile turns as it meets the spinning wall. |
+| [Crossed swords #828](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=828&view=cinema&repeat=1&seed=828&mode=break&wardBreak=cleave) | A cut separates the two sides. |
+| [Lotus](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=833&view=cinema&repeat=1&seed=833&wardShape=lotus) and [peony](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=833&view=cinema&repeat=1&seed=833&wardShape=peony) | Two petal arrangements share #833. |
+| [Sand Barrier #842](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=842&view=cinema&repeat=1&seed=842&mode=impact) | Falling sand and sandstone pillars guard the central hourglass. |
+| [Raven #4507](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4507&view=cinema&repeat=1&seed=4507&mode=raise) | Individual feathers assemble, hold and disperse. |
 
 ## Controls
 

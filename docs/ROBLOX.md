@@ -13,7 +13,7 @@ Open [Eteru VFX](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx), pick 
 
 1. Extract the ZIP. Drag the model into **Workspace** and position the anchor.
 2. Press **Play**. The 3D player builds the meshes on the client and starts its clock only after preparation. In edit mode the anchor is transparent.
-3. Move around the model. Try [a rose](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868), [a butterfly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5103) and [an oak on a cliff](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5182).
+3. Move around the model. Try [a rose](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4868&view=cinema&repeat=1&seed=4868), [a butterfly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5103&view=cinema&repeat=1&seed=5103) and [an oak on a cliff](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5182&view=cinema&repeat=1&seed=5182).
 4. If nothing appears, look in **Output**. Check [Mesh and Image API requirements](https://create.roblox.com/docs/reference/engine/classes/EditableMesh) before publishing. Editable memory depends on the client and is shared with other models.
 
 Set `AutoPlay` to false before Play to drive the exported geometry from a client script. Set `Speed`, `Scale`, `Loop` and `Pause` on the anchor. Pause is the interval in seconds between loops.
