@@ -1,4 +1,5 @@
 import {foldSearch} from './searchText.js'
+import {createTextBits} from './searchBits.js'
 import {createFacets} from './searchFacets.js'
 import type {Facets,SearchFilters} from './searchFacets.js'
 
@@ -24,51 +25,11 @@ export interface Page<Item> {
   items:Item[]
   total:number
 }
-type Columns=(Uint32Array|undefined)[]
 type Match=(row:number)=>boolean
 
 export function fold(value:unknown){
   const plain=foldSearch(value)
   return /[’'./-]/.test(plain)?plain.replace(/[’'./-]/g,''):plain
-}
-
-// Each column holds one bit per item. Allocate only observed letters and pairs.
-const pairKey=(a:number,b:number)=>26+a*26+b
-function indexText(columns:Columns,stride:number,text:string,row:number){
-  const block=row>>>5,bit=1<<(row&31)
-  let prev=-1
-  for(let i=0;i<text.length;i++){
-    const c=text.charCodeAt(i)-97
-    if(c<0||c>=26){prev=-1;continue}
-    const letter=columns[c]??=new Uint32Array(stride)
-    letter[block]|=bit
-    if(prev>=0){
-      const pair=columns[pairKey(prev,c)]??=new Uint32Array(stride)
-      pair[block]|=bit
-    }
-    prev=c
-  }
-}
-function candidatesFor(columns:Columns,words:string[]){
-  const keys=new Set<number>()
-  for(const word of words){
-    // A code such as "beam17" still contains every adjacent pair in "beam".
-    // The full substring check below keeps digits and non-Latin text exact.
-    for(const run of word.match(/[a-z]+/g)??[]){
-      if(run.length===1)keys.add(run.charCodeAt(0)-97)
-      for(let i=1;i<run.length;i++){
-        keys.add(pairKey(run.charCodeAt(i-1)-97,run.charCodeAt(i)-97))
-      }
-    }
-  }
-  let mask:Uint32Array|null=null
-  for(const key of keys){
-    const column=columns[key]
-    if(!column)return false
-    if(!mask)mask=keys.size===1?column:column.slice()
-    else for(let j=0;j<mask.length;j++)mask[j]&=column[j]
-  }
-  return mask
 }
 
 // When the next word is typed, an earlier long word often stays unchanged.
@@ -124,7 +85,7 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
 ){
   const n=items.length
   const texts=new Array<string>(n)
-  const columns:Columns=new Array(26+26*26),stride=Math.ceil(n/32)
+  const bits=createTextBits(texts)
   const facets=createFacets(n)
   const firstInFamily:Item[]=[]
   // Most published IDs are contiguous. Row + 1 reserves zero for a missing ID.
@@ -143,7 +104,7 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
     const raw=getText?getText(entry,t):[entry.name,entry.short,entry.kind,t.type,t.role,t.archetype,t.element,t.scale,t.playback,t.level,t.collection,t.tags?.join(' ')].join(' ')
     const folded=fold(raw)
     texts[i]=folded
-    indexText(columns,stride,folded,i)
+    bits.add(i)
     facets.add(i,t,getGroupKey?getGroupKey(entry):t.family)
     if(facets.family.ids.size>firstInFamily.length)firstInFamily.push(entry)
   }
@@ -185,10 +146,11 @@ export function createSearchIndex<Item extends RecordFields,Taxonomy extends Fac
     }
 
     const words=q?q.split(/\s+/).filter(Boolean):[]
-    let mask=candidatesFor(columns,words)
-    if(mask===false)return {items:out,total:0}
+    const candidates=bits.select(words)
+    if(!candidates)return {items:out,total:0}
+    let {mask}=candidates
+    const {verify}=candidates
     if(!indices&&!mask&&constraints.length)mask=facets.maskFor(constraints.shift()!)
-    const verify=words.filter(word=>!/^[a-z]{1,2}$/.test(word))
     // A caller-supplied predicate may perform another search. The nested call
     // must not overwrite the outer family's stamp or its word cache.
     const nested=active

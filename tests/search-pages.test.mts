@@ -103,3 +103,19 @@ test('mixed codes keep digits, non-Latin characters and punctuation in the final
   assert.deepEqual(idx.search({query:'beam18水'}),[])
   assert.deepEqual(idx.page({},2,3).items,[rows[4],rows[6]])
 })
+
+test('sampled triples retain exact matches before, at and after the sample boundary',()=>{
+  const rows=Array.from({length:65571},(_,i)=>({
+    id:i,family:Math.floor(i/2),role:i%2?'shield':'strike',
+    name:i>=32768&&i%19===0?'xyz ice17水':i%16===0||i===32767?'ice ring':'ic ce ring'
+  }))
+  const idx=createSearchIndex(rows,{getText:e=>e.name,getTaxonomy:e=>e})
+  for(const query of ['ice','ice17水','ic ce','ice ring','xyz','ce ring','xyz ice','ice17','ring']){
+    const words=query.split(' ')
+    const exact=rows.filter(e=>words.every(w=>e.name.includes(w)))
+    assert.deepEqual(idx.search({query,deduplicate:false}).map(e=>e.id),exact.map(e=>e.id))
+    const expected=exact.filter((e,i)=>e.family!==exact[i-1]?.family)
+    assert.deepEqual(idx.page({query},31,39),{items:expected.slice(31,70),total:expected.length})
+    assert.deepEqual(idx.search({query,filters:{role:'shield'}}),exact.filter(e=>e.role==='shield'))
+  }
+})
