@@ -1,8 +1,49 @@
 // Pure ballistic math shared by both the legacy volley pack and the scene compiler.
 // Zero Three.js or pack imports so src/core/scene.js preserves clean layer boundaries.
+export interface VolleyOptions {
+  count:number
+  pattern:string
+  variant:number
+  target:string
+  id?:number
+  seed?:number
+  aim?:string
+  aimX?:number
+  aimY?:number
+  spread?:number
+  arrow?:string
+  damagePerHit?:number
+  woundRadius?:number
+  healing?:number
+  duration?:number
+  interval?:number
+  cadenceMode?:string
+  lob?:number
+}
+
+export interface FlightPath {
+  i:number
+  delay:number
+  launch:number
+  hit:number
+  base:number
+  p0:number[]
+  p1:number[]
+  p2:number[]
+  end:number[]
+  angle:number
+  spin:number
+  wave:number
+  passes:boolean
+}
+
+export interface VolleyPath extends FlightPath {
+  uv:[number,number]
+}
+
 const {PI,min,max,sin,cos,sqrt}=Math,tau=2*PI
 export const LIMIT=24
-export const clamp=(a,b,c)=>min(c,max(b,a))
+export const clamp=(a:number,b:number,c:number)=>min(c,max(b,a))
 export const wallCenter=[2.19,2.61,-.12]
 export const surfaceRadius=2.36
 
@@ -22,13 +63,13 @@ export function surfacePoint(u:number,v:number,type:string,out:PointBuffer=[]){
   out[2]=wallCenter[2]+.6*u+.8*z
   return out
 }
-export function entropy(seed,index,lane){
+export function entropy(seed:number,index:number,lane:number){
   let x=(seed^Math.imul(index+1,0x45d9f3b)^Math.imul(lane+13,0x27d4eb2d))|0
   x=Math.imul(x^(x>>>16),0x7feb352d)
   x=Math.imul(x^(x>>>15),0x846ca68b)
   return ((x^(x>>>16))>>>0)/4294967296
 }
-export function delayFraction(mode,i,n,seed){
+export function delayFraction(mode:string|undefined,i:number,n:number,seed:number){
   if(n<=1)return 0
   const p=i/(n-1)
   if(mode==='pairs'&&n>2)return (Math.floor(i/2)+.113*(i%2))/(Math.floor((n-1)/2)+.113*((n-1)%2))
@@ -37,7 +78,7 @@ export function delayFraction(mode,i,n,seed){
   if(mode==='jitter'&&i!==0&&i!==n-1)return (i+.86*(entropy(seed,i,31)-.5))/(n-1)
   return p
 }
-export function hitUV(s,i,n,rand){
+export function hitUV(s:VolleyOptions,i:number,n:number,rand:(lane:number)=>number):[number,number]{
   const a=i*2.39996323+.48,spread=(s.spread??.68)*2.12
   const frac=n>1?i/(n-1):.5
   let u=(s.aimX||0)*2,v=(s.aimY||0)*2
@@ -61,11 +102,11 @@ export function hitUV(s,i,n,rand){
   return [u*k,v*k]
 }
 const bladeVariants=new Set([12,20,29])
-export const hasTarget=r=>Boolean(r.target&&r.target!=='none')
-export const guided=r=>hasTarget(r)||r.aim&&r.aim!=='formation'||r.count>10||guidedPatterns.has(r.pattern)
-export const blades=r=>bladeVariants.has(r.variant)&&(!r.arrow||r.arrow==='native')
+export const hasTarget=(r:Pick<VolleyOptions,'target'>)=>Boolean(r.target&&r.target!=='none')
+export const guided=(r:VolleyOptions)=>hasTarget(r)||r.aim&&r.aim!=='formation'||r.count>10||guidedPatterns.has(r.pattern)
+export const blades=(r:Pick<VolleyOptions,'variant'|'arrow'>)=>bladeVariants.has(r.variant)&&(!r.arrow||r.arrow==='native')
 
-export function localLoss(paths,s,t,x,y,priorOnly=false){
+export function localLoss(paths:readonly VolleyPath[],s:VolleyOptions,t:number,x:number,y:number,priorOnly=false){
   let loss=0
   for(const p of paths){
     const age=t-p.hit
@@ -75,15 +116,15 @@ export function localLoss(paths,s,t,x,y,priorOnly=false){
   }
   return loss
 }
-export function planPaths(s){
+export function planPaths(s:VolleyOptions){
   const n=clamp(s.count|0,1,LIMIT),gap=clamp(s.interval||0,0,.25),seed=s.seed??s.id??1
   const base=max(.15,(s.duration||5)-gap*(n-1))
-  const paths=[]
+  const paths:VolleyPath[]=[]
   for(let i=0;i<n;i++){
-    const random=k=>entropy(seed,i,k),angle=tau*i/n+.16*(s.variant||0),bias=n>1?2*i/(n-1)-1:0
+    const random=(k:number)=>entropy(seed,i,k),angle=tau*i/n+.16*(s.variant||0),bias=n>1?2*i/(n-1)-1:0
     const delay=gap*(n-1)*delayFraction(s.cadenceMode,i,n,seed)
     const uv=hitUV(s,i,n,random)
-    const end=surfacePoint(...uv as [number,number],s.target)
+    const end=surfacePoint(...uv,s.target)
     const lift=s.lob??1,side=i%2?1:-1
     let x=-3.41,y=2.16,z=1.09,hy=.74,hz=0,wave=0,spin=0
     switch(s.pattern){
@@ -114,12 +155,15 @@ export function planPaths(s){
     const p1=[x+(end[0]-x)*.31,clamp(y+hy*lift,.34,6.6),z+hz]
     const p2=[end[0]-1.62,clamp(end[1]+.41*(y-end[1])+hy*.74*lift,.13,6.42),end[2]+.86+.25*hz]
     const hit=delay+.699*base,launch=delay+.184*base
-    const passes=hasTarget(s)&&localLoss(paths,s,hit,...uv as [number,number],true)>=1
+    const passes=hasTarget(s)&&localLoss(paths,s,hit,...uv,true)>=1
     paths.push({i,delay,hit,launch,uv,p0,p1,p2,end,wave,spin,angle,base,passes})
   }
   return paths
 }
-export function positionAt<T extends number[]|Float32Array|Float64Array=number[]>(path,u,wx=0,wz=0,turbulence=1,out:T=[] as unknown as T){
+export function positionAt(path:FlightPath,u:number,wx?:number,wz?:number,turbulence?:number):number[]
+export function positionAt<T extends PointBuffer>(path:FlightPath,u:number,wx:number|undefined,
+  wz:number|undefined,turbulence:number|undefined,out:T):T
+export function positionAt(path:FlightPath,u:number,wx=0,wz=0,turbulence=1,out:PointBuffer=[]){
   wx=Number.isFinite(wx)?wx:0
   wz=Number.isFinite(wz)?wz:0
   turbulence=Number.isFinite(turbulence)?turbulence:1
@@ -144,7 +188,7 @@ export function sceneSpawnPaths({count=5,pattern='fan',interval=0.085,from=[0,1,
   const dir=[to[0]-from[0],to[1]-from[1],to[2]-from[2]]
   const len=Math.max(0.001,Math.hypot(...dir))
   const sideVec=[-dir[2]/len,0,dir[0]/len]
-  const out=[]
+  const out:FlightPath[]=[]
   for(let i=0;i<n;i++){
     const bias=n>1?2*i/(n-1)-1:0
     const r1=entropy(seed,i,3)-0.5,r2=entropy(seed,i,4)-0.5

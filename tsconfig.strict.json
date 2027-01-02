@@ -10,6 +10,7 @@
     "src/catalog/indexClient.ts", "src/catalog/indexCache.ts",
     "src/catalog/indexFormat.ts", "src/catalog/postings.ts",
     "src/core/parameterTypes.ts", "src/core/editorPorts.ts",
+    "src/core/ballistics.ts", "src/core/sceneOptions.ts",
     "src/catalog/search.ts", "src/catalog/searchText.ts", "src/catalog/searchFacets.ts",
     "src/catalog/searchBits.ts",
     "src/core/capabilities.ts", "src/core/renderNode.ts", "src/core/frameTypes.ts",
