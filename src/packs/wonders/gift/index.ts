@@ -70,7 +70,7 @@ export function render(group,recipe){
   const base={uniforms:w.uniforms,detail:w.detail},dye=(hex,to,k)=>({value:new Color(hex).lerp(new Color(to),k)})
   const colors={cloth:dye(within.colors[0],within.colors[1],.10),trim:dye(within.colors[1],within.colors[2],.18),silk:dye(recipe.colors[2],recipe.colors[1],.34)}
   const kit={...w,base,colors,motif:wrap,count},snow={shade:{value:new Color('#22314e')},lit:{value:new Color('#a9bfe2')}}
-  const layers=[scenery(group,recipe,own),released(group,recipe,within)]
+  const layers=[scenery(group,recipe,own),released(group,recipe,within)] as const
   const gift=new Group()
   group.add(gift)
   box(gift,kit)

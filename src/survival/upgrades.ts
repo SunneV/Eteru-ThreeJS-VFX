@@ -108,7 +108,7 @@ export function movementChoices(run,tier){
     const step=DASH_LEVELS[level]
     out.push(card('dash','dash',step,tier,48,{level,nextLevel:level+1,icon:step.gate?'portal':'blink'}))
   }
-  for(const [id,power] of Object.entries(DASH_POWERS)){
+  for(const [id,power] of Object.entries<(typeof DASH_POWERS)[keyof typeof DASH_POWERS] & {needs?:unknown,range?:unknown}>(DASH_POWERS)){
     if(!canLearnDashPower(run,id))continue
     const floor=power.needs?UPGRADE_TIERS.epic:UPGRADE_TIERS.rare
     const rarity=tier.rank>=floor.rank?tier:floor

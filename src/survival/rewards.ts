@@ -51,7 +51,7 @@ function candidates(run,tier,rare,guest){
       if(previewBuild(run,option).profiles[id].count>run.profiles[id].count)out.push(option)
     }
   }
-  for(const {id,maxLevel,scope} of Object.values(PASSIVES)){
+  for(const {id,maxLevel,scope} of Object.values<{id:string,maxLevel:number,scope?:string}>(PASSIVES)){
     if(scope==='global'||run.passives[id]>=maxLevel||!owned(run.passives,id,MAX_PASSIVE_SLOTS))continue
     out.push(skillChoice(run,id,tier()))
   }

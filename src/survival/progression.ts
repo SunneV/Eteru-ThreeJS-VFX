@@ -113,7 +113,7 @@ function openTreasure(run,c){
     open(run,{modalType:'elite_chest',...pack})
   }else{
     const before=run.stats
-    const boost=rollBarrierBoost(run,run.draftRng,run.stats.luck)
+    const boost:ReturnType<typeof rollBarrierBoost> & {tier?:string}=rollBarrierBoost(run,run.draftRng,run.stats.luck)
     if(boost.grantWeapon)run.weapons[boost.grantWeapon]=1
     else applyUpgradeChoice(run,{bonusStats:boost.bonus})
     rebuild(run)

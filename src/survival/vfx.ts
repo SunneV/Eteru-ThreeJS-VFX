@@ -185,7 +185,7 @@ export function createSurvivalVfx(actors,{cue,kick,crater,glow}){
     endPortrait()
     if(!keepPose)hero?.reset()
     lighting.reset()
-    for(const layer of layers)layer.reset?.()
+    for(const layer of layers)if('reset' in layer)layer.reset?.()
   }
   function dispose(){
     endPortrait()

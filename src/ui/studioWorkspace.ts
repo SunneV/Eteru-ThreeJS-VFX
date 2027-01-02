@@ -70,7 +70,7 @@ export function createStudioWorkspace({stageEl,session,clock,documents,creative,
     group:new T.Group(),
     update(instance,time){
       debugGizmos.update(instance,time)
-      creativeGizmos.update(instance,time)
+      creativeGizmos.update(instance)
     }
   }
   combinedDebugOverlay.group.add(debugGizmos.group,creativeGizmos.group)

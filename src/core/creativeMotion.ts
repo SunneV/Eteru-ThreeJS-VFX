@@ -263,7 +263,7 @@ export function evalMotionAt(motion, basePos = [0, 0, 0], baseRot = [0, 0, 0], u
 
   const pos = rawMotionPoint(motion, basePos, s)
   const roll=(baseRot[2]||0)+x*(Number(motion?.spinDeg)||0)*DEG2RAD
-  let rotation:(number|string)[]=[baseRot[0]||0,baseRot[1]||0,roll]
+  let rotation:number[]=[baseRot[0]||0,baseRot[1]||0,roll]
   let tangent=[0,0,1]
   if(mode!=='static'){
     const point=t=>rawMotionPoint(motion,basePos,t)

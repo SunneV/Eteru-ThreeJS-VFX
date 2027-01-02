@@ -35,5 +35,5 @@ export function debut(id){
   const actions=def.isBoss?phases.flatMap(p=>p.patterns):elitePatterns[id]||
     (def.ranged?['orb']:def.splits?['split']:def.bodyType==='pawn'?['lunge']:['chase'])
   return {wave,time,hp:enemyHealth(def,wave.index,time),speed:enemySpeed(def,time),
-    ward:wardRules[id],actions:[...new Set(actions)]}
+    ward:wardRules[id],actions:[...new Set<string>(actions)]}
 }

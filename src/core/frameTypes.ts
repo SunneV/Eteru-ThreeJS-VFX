@@ -2,6 +2,20 @@ import type {Object3D, Vector3} from 'three'
 
 /** One simulation step. All times are seconds. Scratch data belongs to the caller. */
 export interface BlockFrame {
+  tDisplay?:number
+  schedule?:{
+    duration:number
+    actors:{
+      as:string
+      muted?:boolean
+      at:number[]
+      speed:number
+      scale:number
+      position?:number[]
+      anchor?:unknown
+      doc?:{duration?:number,render?:{params?:Record<string,number>}}
+    }[]
+  }
   tScene?:number
   wx?:number
   wz?:number

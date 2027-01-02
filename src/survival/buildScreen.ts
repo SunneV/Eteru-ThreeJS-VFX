@@ -61,12 +61,12 @@ function modifiers(run,id){
   const items=[]
   const tune=run.tuning[id]||{}
   const fields={count:t('survivalBuild.extraShots'),power:t('survivalBuild.power'),haste:t('survivalBuild.haste'),scale:t('survivalBuild.size')}
-  for(const [key,value] of Object.entries(tune)){
+  for(const [key,value] of Object.entries<number>(tune)){
     const label=skillText(GUARD_MODS[key]?.name)||fields[key]
     if(value&&label)items.push(label+' +'+(key==='count'?value:key==='repulse'?metres(number(value)):number(value*100)+'%'))
   }
   if(id==='slash'){
-    for(const [key,trait] of Object.entries<{name:string,description:string,level:number}>(run.slash.traits)){
+    for(const [key,trait] of Object.entries<{name:string,description:string,level:number,rank:number}>(run.slash.traits)){
       items.push(itemText(SLASH_UPGRADES[key].name.split(' · ').at(-1))+' '+trait.rank)
     }
   }

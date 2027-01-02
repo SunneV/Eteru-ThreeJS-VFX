@@ -65,7 +65,11 @@ export function sampleGesture(out,e,arrival?){
 }
 const channels=Object.keys(rest) as (keyof typeof rest)[]
 type Gesture = {[K in keyof typeof rest]:number[]} & {energy?:number,cut?:number,grip?:number}
-export const gestureState=()=>Object.fromEntries<number[]>(channels.map(key=>[key,[...rest[key]]])) as Gesture
+export function gestureState():Gesture {
+  const state={} as Gesture
+  for(const key of channels)state[key]=[...rest[key]]
+  return state
+}
 
 export function bindCountPose(rig,face){
   const {group,sockets}=rig

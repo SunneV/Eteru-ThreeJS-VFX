@@ -60,7 +60,7 @@ export function check(value,schema,root=schema,path='',errors=[]){
 
 // Structure, renderer params and references. Published references can be checked
 // by passing hasId/refExists (the API facade supplies them from catalog/identity).
-export function validate(doc,{top=true,hasId=(_id:number)=>true,refExists=(_ref:string)=>true}={}){
+export function validate(doc,{top=true,hasId=(_id:number):boolean=>true,refExists=(_ref:string):boolean=>true}={}){
   const errors=[],warnings=[]
   if(!doc||typeof doc!=='object'||Array.isArray(doc))return {ok:false,errors:[{path:'/',message:'document must be a JSON object'}],warnings}
   check(doc,documentSchema,documentSchema,'',errors)

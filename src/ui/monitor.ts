@@ -88,7 +88,7 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options),inSce
       close(){if(started)node.stop();node.disconnect();out.disconnect()}
     }
   }
-  function sync(s,seconds,speed,playing,track){
+  function sync(s,seconds,speed,playing,track?){
     if(!enabled()||!playing||!ctx||ctx.state==='suspended'||ctx.state==='interrupted'){stop();return}
     prepare(s,track)
     if(!buffer)return

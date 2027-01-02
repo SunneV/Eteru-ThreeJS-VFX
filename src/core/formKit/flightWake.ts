@@ -21,7 +21,7 @@ vec3 surface(vec2 u){
 }
 `
 export function flightRibbons(group,{name='Wake',roll,count,distance=.12,long=.14,wide=.2,turns=1,drift=.4,paint,rows=[40,24,12],...rest}:
-  Pick<Parameters<typeof surface>[1],'detail'|'uniforms'> & {
+  Pick<Parameters<typeof surface>[1],'detail'|'uniforms'|'blending'> & {
     name?:string,roll:{range:(a:number,b:number)=>number,next:()=>number},count:number,distance?:number,long?:number,
     wide?:number,turns?:number,drift?:number,paint:string,rows?:[number,number,number]
   }){

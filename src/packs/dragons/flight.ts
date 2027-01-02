@@ -32,7 +32,11 @@ const basis=(q,x,y,z,m)=>q.setFromRotationMatrix(m.makeBasis(x,y,z))
 // is evened out. `banks`: how hard a bend may lay it on its side, against how much
 // holds it upright, in metres a second squared: without it a tight one stands it on its edge.
 const soloStory={...solo,marks:STORM,strokes:beats,target:(_t:number)=>TARGET,calm:[4.4,3.4]}
-const story:typeof soloStory & {banks?:number[]}=soloStory
+type FlightStory = Omit<typeof soloStory,'marks'|'baseStand'> & {
+  banks?:number[]
+  marks:Pick<typeof STORM,'take'|'falls'|'opens'|'brakes'|'lands'|'slams'|'leaps'|'looks'|'roars'|'quiet'|'crouches'|'widens'|'spent'>
+}
+const story:FlightStory=soloStory
 export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings,banks,calm=story.calm}=story){
   const {take,falls,opens,brakes,lands,slams,leaps,looks,roars,quiet,crouches,widens,spent}=when
   const count=Math.ceil(take*HZ)+1,rows=ROWS+JOINTS*2,data=new Float32Array(count*rows*4),G=9.8/scale

@@ -66,7 +66,7 @@ const build={coin,gem,heal_flask:flask,magnet_orb:magnet,ultima_seal:seal}
 export function createLoot(root,view){
   const pose=new T.Object3D(),color=new T.Color()
   const markers=createMarkers(root,MAX_PICKUPS)
-  const batches:Record<string,import('three').InstancedMesh>={}
+  const batches:Record<string,ReturnType<typeof createBatch>>={}
   const palette={}
   for(const category of Object.values(PICKUP_CATEGORIES)){
     for(const item of Object.values(category.items))palette[item.id]=new T.Color(item.color)

@@ -52,5 +52,5 @@ export function pathRotation(motion,point,s,tangent,roll){
   if(roll)aligned.multiply(new Quaternion().setFromAxisAngle(z,roll))
   if(motion.frontAxis&&motion.frontAxis!=='+Z')
     aligned.multiply(new Quaternion().setFromUnitVectors(frontAxis(motion.frontAxis),z))
-  return new Euler().setFromQuaternion(aligned).toArray().slice(0,3)
+  return new Euler().setFromQuaternion(aligned).toArray().slice(0,3) as [number,number,number]
 }

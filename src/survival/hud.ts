@@ -54,7 +54,7 @@ function write(el,text){
 const TOUCH_NUMBERS=9
 // Whole steps are finer than the bars they fill.
 const part=value=>Math.min(1,Math.max(0,value)).toFixed(2)
-const share=value=>Math.round(part(value)*100)+'%'
+const share=value=>Math.round(Number(part(value))*100)+'%'
 
 export function createHud(root,project,markers){
   root.innerHTML=`

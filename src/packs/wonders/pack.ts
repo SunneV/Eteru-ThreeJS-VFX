@@ -15,7 +15,7 @@ const params={
 const keys=Object.keys(params)
 
 function catalog(){
-  return wonders.map(({short,name,element,scale,keywords,colors,duration,hits,phases,loop=false},variant)=>{
+  return (wonders as ((typeof wonders)[number] & {loop?:boolean})[]).map(({short,name,element,scale,keywords,colors,duration,hits,phases,loop=false},variant)=>{
     const at=t=>+(t/duration).toFixed(4)
     return {
       id:first+variant,cat:'living-wonders',kind:'wonder',variant,short,name,inspiration:title,element,scaleTag:scale,keywords,

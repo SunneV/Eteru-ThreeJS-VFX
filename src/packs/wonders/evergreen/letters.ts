@@ -3,7 +3,7 @@
 // 230. The pen presses on its way down and lifts on its way up, so the width
 // of a line follows from its direction (`penOf` in greeting.js).
 // Letters join at 45 over the line, each brings its own strokes and advance.
-const small={
+const small:Record<string,[number,number[][]]>={
   e:[64,[[0,45, 14,59,46,64,46,84, 46,95,38,101,29,101, 14,101,6,76,6,48, 6,18,16,0,32,0, 44,0,50,31,64,45]]],
   r:[92,[[0,45, 14,59,16,110,28,110, 37,110,34,95,44,93, 56,91,60,92,58,78, 55,58,46,42,46,22, 46,8,51,0,60,0, 72,0,78,31,92,45]]],
   i:[62,[[0,45, 11,56,20,82,26,100],[26,100, 22,78,15,46,15,26, 15,8,21,0,30,0, 42,0,48,31,62,45],[34,146, 33,141,32,137,31,133]]],

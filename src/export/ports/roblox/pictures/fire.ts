@@ -4,7 +4,8 @@ import {blend,held,lattice,mix,painted,plus,ringed,smooth,strata,times} from './
 // and its lace. x from -1 to 1, y from its foot to its end, Y: where on the
 // moving air it lies, which repeats after `rounds` times CELLS. `endless`: it has no end.
 const CELLS=4
-function sheetOf({pattern,deep,body,glow}:Record<string,string>,endless,rounds=1){
+interface FirePalette {pattern:number,deep:number[],body:number[],glow:number[]}
+function sheetOf({pattern,deep,body,glow}:FirePalette,endless,rounds=1){
   const hot=blend(body,glow,.62).map((x,k)=>x*[1.5,1.2,.9][k]),warm=times(blend(deep,body,.9),1.12)
   return (x,y,Y)=>{
     const id=7.31+pattern,z=id*1.7,X=2.4*x+id
@@ -26,14 +27,14 @@ function sheetOf({pattern,deep,body,glow}:Record<string,string>,endless,rounds=1
   }
 }
 // It repeats from its top to its foot, so a Beam can let it stream.
-export function flames({width,height,...look}){
+export function flames({width,height,...look}:FirePalette & {width:number,height:number}){
   const sheet=sheetOf(look,true)
   return painted(width,height,(a,b)=>sheet((a*2-1)*1.04,.5,(1-b)*CELLS))
 }
 // A flipbook of one flame that burns on its foot, for particles. The air rises
 // by whole periods, so the last picture leads to the first one.
 export const FRAMES=8
-export function burning({size,...look}){
+export function burning({size,...look}:FirePalette & {size:number}){
   const sheet=sheetOf(look,false,2),each=size/FRAMES,pad=1.5/each
   return painted(size,size,(a,b)=>{
     const c=Math.floor(a*FRAMES),r=Math.floor(b*FRAMES),u=((a*FRAMES-c)-pad)/(1-2*pad),v=1-((b*FRAMES-r)-pad)/(1-2*pad)

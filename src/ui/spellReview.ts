@@ -6,7 +6,7 @@ const storage='eteru.shio.review.v1'
 const reference='https://github.com/NourMtir0722/shio-vfx-lab/blob/6d145119fc4d87a97f531a712bac0d7eebbe893f/'
 const clips=['fire','ice','kitsunebi','akai-ito','moon','dragon','quake','star','koi']
 export const studies=effects.filter(e=>packKeyOf(e)==='legends')
-const cues=[
+const cues:[number,string,string][]=[
   [.34,'fire','review.followTheHotEdgeOfTheSweep'],
   [.48,'iceWall','review.checkTheDepthOfTheFacetsAnd'],
   [.40,'kitsune','review.checkTheSilhouetteOfTheFanAnd'],

@@ -36,7 +36,7 @@ export function map(state){
     '<strong>'+badge+'</strong>'+
     button('tour',icon('next'),{value:tour+1,off:tour>=latest,hint:label('next')})+
     (tour!==latest?button('tour',icon('jump'),{value:latest,hint:label('available')}):'')+'</div>':''
-  const objective=tour?label('tactics.'+tactics[sys.variant]):label('jobs.'+jobs[index])
+  const objective=tour?label('tactics.'+tactics['variant' in sys?sys.variant:undefined]):label('jobs.'+jobs[index])
   const locked=index>cleared
   const foes=sys.foes.map((foe,i)=>contact(foe,i,locked)).join('')
   const status=locked?label('locked',{name:systems[index-1].name}):index<cleared?label('cleared'):label('available')

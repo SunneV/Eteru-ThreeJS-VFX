@@ -57,7 +57,7 @@ function createComposition(doc,opts={}){
     events,
     anchors,
     get layers(){return entries.map(e=>({as:e.as,kind:e.kind,at:e.at,u:e.u,active:e.active,muted:e.muted,solo:e.solo,colorRole:e.colorRole,palette:e.palette,position:e.livePos,basePosition:e.basePos,rotation:e.liveRot}))},
-    previewLayers:(layers,draft)=>playback?.previewLayers(layers,draft)??false,
+    previewLayers:(layers,draft?)=>playback?.previewLayers(layers,draft)??false,
     getLayerStates({motionCurves=true}={}){
       return entries.map(e=>({
         as:e.as,

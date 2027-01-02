@@ -15,7 +15,7 @@ const seconds='float now(){return life*cycle;}\nfloat rise(float a,float b){retu
 // drawing on the ground (which has a `spot` of its own),
 // M the way of motes, whose vertex code already has `life`.
 const G='uniform float life,cycle,again,size,wild,way,turn,pattern,force;\n'+seconds
-export function wonder(group,recipe,own,{spots=[[0,0,0]],style=SOFT,axis,uniforms={}}:{spots?:number[][],style?:typeof SOFT,axis?:number[],uniforms?:object}={}){
+export function wonder(group,recipe,own,{spots=[[0,0,0]],style=SOFT,axis,uniforms={}}:{spots?:number[][],style?:0|1|2|3,axis?:number[],uniforms?:object}={}){
   const a=accentOf(group,recipe,own,{spots,style,axis,colors:{force:{value:recipe.hitPower??1},...uniforms}})
   const at='uniform float force;\n'+a.at+seconds
   // Far away a wonder keeps its plan and loses copies: `crowd` counts loose

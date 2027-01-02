@@ -50,7 +50,7 @@ export function addCue(doc,type,at){
   if(list.length>=32)return
   const length=warp ? .06 : bloom ? .1 : .045
   const start=clamp(at-(warp ? .01 : length/2),0,1-length)
-  const clip=warp?{rate:.16,rampSeconds:.02,label:'Hit stop'}:bloom?{bloomSpike:2.2,exposure:1.35}:{impactInk:.85,whiteout:.25}
+  const clip:{at?:number[],rate?:number,rampSeconds?:number,label?:string,bloomSpike?:number,exposure?:number,impactInk?:number,whiteout?:number}=warp?{rate:.16,rampSeconds:.02,label:'Hit stop'}:bloom?{bloomSpike:2.2,exposure:1.35}:{impactInk:.85,whiteout:.25}
   clip.at=[round(start),round(start+length)]
   list.push(clip)
   return {key,index:list.length-1}

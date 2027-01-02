@@ -41,7 +41,7 @@ export function createGallery({dialog,btn,showModal,esc}){
   const headline=()=>msg('library.stills')
   const description=()=>msg('library.text3dStillCinematicNight')
   const moment=id=>'#'+id+' · '+timecode(stills[id][0])
-  const families=()=>[['all',msg('library.allFamilies')],['before',msg('library.beforeAndAfter')],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map(k=>[k,category(legacyCategory(k))]),['past',msg('library.moreEffects')]]
+  const families=():[string,string][]=>[['all',msg('library.allFamilies')],['before',msg('library.beforeAndAfter')],...['relic-vault','electricity','light-vaults','water-choreography','living-fire','sky-judgments','meteors','sieges','elemental-clashes','dimensional-fractures'].map((k):[string,string]=>[k,category(legacyCategory(k))]),['past',msg('library.moreEffects')]]
   function gallery(back=false,review=false){
     if(!Object.keys(stills).length)loadBakedStills().then(()=>{if(dialog.classList.contains('gallery'))gallery(back,review)}).catch(()=>{})
     current=null

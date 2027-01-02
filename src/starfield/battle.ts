@@ -237,7 +237,7 @@ function resolveShots(battle){
     const damage=intercept(battle,arriving,gun,defender,units[source])
     if(!source)battle.practice.hits++
     if(!target&&damage.shield)battle.practice.blocks++
-    if(!target&&damage.fault){
+    if(!target&&'fault' in damage&&damage.fault){
       battle.practice.faults++
       pruneVolley(battle,defender)
     }

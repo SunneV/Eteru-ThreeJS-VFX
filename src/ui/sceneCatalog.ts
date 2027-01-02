@@ -9,7 +9,7 @@ import {icon} from './icons.js'
 
 const pageSize=12
 const initial=()=>({category:'all',query:'',theme:'',saved:false,expanded:null,page:0})
-const catalogThemes=scenes=>[...new Set(scenes.flatMap(s=>s.themes??[]))]
+const catalogThemes=scenes=>[...new Set<string>(scenes.flatMap(s=>s.themes??[]))]
 const matches=(sc,theme)=>!theme||sc.themes?.includes(theme)
 const actions=(sc,esc)=>sc.chapters.map(ch=>
   '<button class="scChapterCard" data-act="playScene:'+esc(sc.id)+':'+ch.timeRange[0]+'" title="'+esc(sceneLabel(sc,ch.summary))+'">'+
@@ -89,7 +89,7 @@ export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites
   </div>`
 }
 
-export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite=undefined,current=()=>null,play=undefined,scenes=SCENES}){
+export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set<string>(),onToggleFavorite=undefined,current=()=>null,play=undefined,scenes=SCENES}){
   const events=listeners()
   const themes=catalogThemes(scenes)
   let state=initial()
